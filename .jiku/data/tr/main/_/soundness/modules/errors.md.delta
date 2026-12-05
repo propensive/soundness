@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 4 0 167f4a7d7f8a9c4d11d5d22ca5d2e9f1
++ Bir durum, bir değişken bağlayacağı yerde bir değer adlandırarak bir türün yalnızca bazı hatalarıyla eşleşebilir:
++ `case PortError(80)` yalnızca 80 numaralı porttaki bir başarısızlığa yanıt verir. İşleyiciye türün
++ her hatası verilir; bu yüzden `case PortError(port)` gibi başka bir durum geri kalanlarla eşleşmelidir, o olmadan
++ kod derlenmez.
+
+@ 0 5 0 1e4c5f23f6181f1906b3f598856ebae4
++ `abort` ve `raise` dönüş türlerinde ayrılır. `abort`, `Nothing` döndürür: geri verecek bir değeri
++ yoktur, bu yüzden ayrılır. `raise` ise *ersatz* değer adı verilen bir değer döndürür; bu, hata
++ taktikte kaydedilirken yürütmenin yerel olarak devam etmesini sağlayan bir yer tutucudur.
++ Herhangi bir şey bildirildiğinde, çevreleyen kapsamın nihai sonucu ne olursa olsun
++ atılır ve onun yerine biriken hatalar üretilir.

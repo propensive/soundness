@@ -1,0 +1,139 @@
+jiku 2 language
+
+@ 0 6 0 18bde842eaafb6c2030a76a358be455a
++     Harmanlama türleri dışında her şey `soundness` şemsiye modülüne dışa aktarılır ve
++     beş seçim paketi — `charsets`, `codepages`, `textSanitizers`, `textMetrics` ve
++     `communication` — şemsiyenin aynı adlı kendi paketleriyle birleşir.
++     `import soundness.*` hiçbir given içe aktarmadığından, bir program istediği kodlamayı, temizleyiciyi ve ölçütü
++     adlandırır: `import codepages.utf8Codepage`, `import textSanitizers.strictSanitizer`,
++     `import textMetrics.uniformMetric`.
+
+@ 0 23 0 1d873dff0e4308d807341aebad2d1951
++         `encoding`_. Bir `Tactic[Charset.Error]` aracılığıyla, kodu çözülemeyen ilk dizide `textSanitizers.strictSanitizer`
++         tarafından, her birinde ise `textSanitizers.accrueSanitizer` tarafından
++         (kod çözmeyi sürdürerek) bildirilir. Konum, girdideki bayt uzaklığıdır;
++         bir akışın kodu çözülürken öbekler boyunca sayılır ve girdinin sonunda tamamlanmamış kalan bir dizi
++         girdinin uzunluğunda raporlanır. Atlayan ve yerine koyan temizleyiciler
++         bu hatayı hiçbir zaman bildirmez.
++     entry #position   kodu çözülemeyen dizinin bayt konumu
++     entry #encoding   onun kodunu çözemeyen kodlama
++   entry #encoding   bu charset'in kodunu çözdüğü kodlama
++   entry #sanitizer   kodu çözülemeyen her bayt dizisinde başvurulan temizleyici
++       Charset oluşturulduğunda kapsamda bulunan `TextSanitizer`. Bir `charsets` given'ı onu
++       kullanım yerinden alır; böylece aynı `charsets.utf8Charset` bir blokta katı olur ve
++       orada hangi temizleyicinin içe aktarıldığına göre bir diğerinde hoşgörülüdür.
++   entry #Self   bu charset'in ürettiği: `Text`
++   entry #Form   bu charset'in tükettiği: `Data`
++   entry #decoded   bazı baytların metni ya da bir bayt akışından bir metin akışı
++       `decoded(bytes)`, bir `Data`'nın tamamının kodunu tek bir `Text` olarak çözer. `decoded(stream)` bir
++       `Chain[Data]` alır ve bir `Chain[Text]` verir; her arabellek dolusunu geldiği anda çözer ve
++       tamamlanmamış çok baytlı bir diziyi sonraki öbeğe taşır; böylece girdinin öbeklere bölünüşü
++       metni hiçbir zaman etkilemez; boş öbekler çıktıdan atılır. Her ikisi de her hatada
++       `#sanitizer`'a başvurur ve bu yüzden taktiği aracılığıyla `Charset.Error` bildirebilir:
++       `strictSanitizer` ya da `accrueSanitizer` altında. İki parametreli aşırı yükleme
++       `decoded(bytes, omit)`, `decoded(bytes)` ile aynıdır.
+
+@ 0 6 0 027a366880bc28e70fdf77d69d3c289f
++       Kodlamanın temsil edemediği bir karakter varsayılan olarak (kodlamanın yedek karakteriyle,
++       ASCII için `?`) değiştirilir. `encodingSanitizers.strictEncodingSanitizer` altında ise bunun yerine
++       `Codepage.Error` bildirir; kod sayfasının celbedildiği yerde kapsamda olan `EncodingSanitizer`
++       karar verir. Bir akışı kodlamak artımlıdır
++       ve karakterleri bir arabellek üzerinden aşamalandırır; böylece iki öbeğe bölünmüş bir vekil çifti
++       tek bir astral karakter olarak kodlanır; her öbeği ayrı ayrı kodlamak ise onu bozardı.
+
+@ 0 20 0 0ccaf61ff7ef5bc905e5ba9b37da6bdb
++         Hata `↯/s.35.1`: _character `char` cannot be encoded with the encoding `encoding`_. Bir kodlamanın
++         Bir kodlamanın dağarcığı dışındaki bir karakter için hata türü. `Codepage#encoded`
++         bunu `encodingSanitizers.strictEncodingSanitizer` altında bildirir; varsayılan olarak eşlenemeyen bir
++         karakter, `String#getBytes` nasıl değiştiriyorsa öyle değiştirilir.
++     entry #char   kodlanamayan karakter
++     entry #encoding   onu kodlayamayan kodlama
++   entry #encoding   bu codepage'in kodlamada kullandığı, kodlama yapabildiği bilinen kodlama
++       `Encoding { type CanEncode = true }` olarak türlendirilmiştir.
++   entry #sanitizer   kodlanamayan her karakterde başvurulan `EncodingSanitizer`
++   entry #sanitized   başka bir `EncodingSanitizer` altında aynı kod sayfası
++   entry #Self   bu codepage'in tükettiği: `Text`
++   entry #Form   bu codepage'in ürettiği: `Data`
++   entry #encoded   bir metnin baytları ya da bir metin akışından bir bayt akışı
++       `encoded(text)`, bir `Text`'in tamamını, çözümlenmiş charset ile `String#getBytes` aracılığıyla
++       tek bir `Data` olarak kodlar. `encoded(stream)` bir `Chain[Text]` alır ve bir `Chain[Data]` verir;
++       arabellek dolusu arabellek dolusu kodlar: yarıları farklı öbeklere düşen bir vekil çifti
++       taşınır ve bütün olarak kodlanır, durum tutan bir kodlama sonda bir kez boşaltılır
++       ve boş öbekler çıktıdan atılır. Bozuk ya da eşlenemeyen girdi
++       değiştirilir ya da kod sayfasının `EncodingSanitizer` örneğine bildirilir; katı olanı bunu
++       `Codepage.Error` olarak bildirir.
+
+@ 0 5 0 138fc8d8625833211edf37a0e1c0bbaf
++       Baytların hangi kodlamayla okunacağına kapsamdaki `Charset` given'ı karar verir ve
++       seçim hiçbir zaman örtük değildir: `import soundness.*` bunların hiçbirini getirmez ve biri
++       adıyla içe aktarılır. Her biri kullanım yerinde kapsamdaki `TextSanitizer`'ı çözümler; böylece
++       aynı `utf8Charset`, `strictSanitizer`'ın içe aktarıldığı yerde katı, şunun içe aktarıldığı yerde ise hoşgörülüdür:
++       `skipSanitizer` içe aktarıldığı yerde hoşgörülüdür.
+
+@ 0 9 0 1dda4ae744c35904149839a2db4da54c
++   entry .utf8Charset   UTF-8, kapsamdaki temizleyiciyle
++   entry .utf16Charset   UTF-16; bir bayt sırası işaretini okur ve varsayılan olarak big-endian kabul eder; kapsamdaki temizleyiciyle
++   entry .utf16LeCharset   UTF-16 little-endian, kapsamdaki temizleyiciyle
++   entry .utf16BeCharset   UTF-16 big-endian, kapsamdaki temizleyiciyle
++   entry .asciiCharset   US-ASCII, kapsamdaki temizleyiciyle
++       `0x7f`'in üzerindeki her bayt, temizleyicinin söylediği gibi ele alınan bir hatadır.
++   entry .iso88591Charset   ISO-8859-1 (Latin-1), kapsamdaki temizleyiciyle
++       Her bayt geçerli bir Latin-1 karakteridir; bu nedenle temizleyiciye hiç başvurulmaz, ancak diğer
++       karakter kümelerinde olduğu gibi kapsamda bir tane bulunmalıdır.
+
+@ 0 5 0 0c97b3626f1d4e1c1543be1670b76195
++   entry .utf16Codepage   UTF-16, bir bayt sırası işaretiyle big-endian yazılır
++   entry .utf16LeCodepage   UTF-16 little-endian, bayt sırası işareti olmadan
++   entry .utf16BeCodepage   UTF-16 big-endian, bayt sırası işareti olmadan
++   entry .asciiCodepage   US-ASCII; `0x7f`'in üzerindeki bir karakter `?` olarak yazılır
++   entry .iso88591Codepage   ISO-8859-1 (Latin-1); `0xff`'in üzerindeki bir karakter `?` olarak yazılır
+
+@ 0 1 0 1bc692221253160f18d8f7ecab39c967
++ entry .encodingSanitizers   kodlanamayan karakterler için politikalar; her biri ada göre içe aktarılacak bir `EncodingSanitizer` given'ı
+
+% 1 1 0 1ab2e89e538479b9199f81ef40088bc0
+
+@ 0 4 0 055f70e00e9156cf02611047e6f9478c
++       Bir `Codepage`, kodlamasının temsil edemediği her karakter için celbedildiği yerde kapsamda olan
++       `EncodingSanitizer` örneğine başvurur. Bir `TextSanitizer` aksine, her zaman bir tane
++       bulunur: `EncodingSanitizer` companion nesnesindeki varsayılan sessizce yerine koyar; bu nedenle
++       buradan içe aktarmak yalnızca katı olmak için gerekir.
+
+% 2 1 0 0d265841fd66f0660ee65995c72b9c46
+
+% 3 1 0 06005ff627f1186c053afedd24b76537
+
+% 4 1 0 03853ef122c99fb50c5e2b25bfa3e36b
+
+% 0 1 0 0c7b755c69ee0d141ba010d0da8a937c
+
+% 0 1 0 0e6e5d8e1e031ce3087b20699ab0bd3f
+
+% 1 1 0 0c530ade344c65d91c67e27daf40aeaf
+
+% 0 1 0 0baccc87ced1e1611112b9893061fec9
+
+% 1 1 0 01ee8f0601beefb10a5954e97f18f3c5
+
+@ 0 2 0 18d3d243c215bd8109ed481526b17f43
++   entry .strictEncodingSanitizer   kodlanamayan bir karakter `Codepage.Error` bildirir; bir `Tactic[Codepage.Error]` gerektirir
++   entry .substituteEncodingSanitizer   kodlanamayan bir karakter kodlamanın yedek karakteri olarak yazılır: ada göre varsayılan
+
+@ 0 1 0 068c32a217fbcc0805caabeb0770c513
++ entry .EncodingSanitizer   bir `Codepage` örneğinin, kodlamasının temsil edemediği bir karakterle ne yaptığı
+
+% 1 1 0 0eb394207208d7b719dec6109c4e1d5d
+
+@ 0 5 0 19d8ad7719c3f5bd16cde99f8119495b
++       `TextSanitizer` türünün kodlamadaki karşılığı. Kod sayfası kodlayamadığı her karakterle `#unmappable`
++       metodunu çağırır; bu metot dönerse, karakterin yerine kodlamanın yedek karakteri
++       yazılır. `#substitutes` değeri `true` olan bir örnek hiç çağrılmaz ve
++       yerine koyma JDK'nın kodlayıcısına bırakılır; varsayılanın izlediği hızlı yol
++       budur.
+
+% 0 1 0 14ea65ce9236353e0f565d84047c5f16
+
+@ 0 3 0 0f10f4f4f142417a1415e654ec1b327e
++   entry .substitute   varsayılan: sessizce yerine koy
++   entry #substitutes   kodlanamayan karakterlerin `#unmappable` çağrılmadan değiştirilip değiştirilmediği
++   entry #unmappable   kodlanamayan her karakterle ve kodlamayla çağrılır

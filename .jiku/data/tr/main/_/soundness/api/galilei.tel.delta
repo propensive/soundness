@@ -1,0 +1,138 @@
+jiku 2 language
+
+@ 0 9 0 07e4b58da6f5683e0592ce7a1835de24
++     **Kapsamlar.** `path.open[File](Read & Write)` bir bloğu yalnızca o blok için var olan bir `Handle` ile
++     çalıştırır; `path.open[Directory](…)` ise yolları yeni bir düzlemde yaşayan bir
++     `Directory.Handle` ile; böylece `..` derlenmez ve tanıtıcıdan türetilen hiçbir şey dışarı kaçamaz.
++     `Mode`, tanıtıcının türünde `Grant`'ler olarak taşınır, dolayısıyla salt okunur bir tanıtıcı
++     üzerinden yazmak bir derleme hatasıdır; `Exclusive` ve `Shared` ayrıca işletim sisteminin tavsiye
++     niteliğindeki kilitlerini alır ve süreç içi `AccessRegister`'a kaydolur. `create[File]()` ve `create[Directory]()`,
++     henüz var olmayan bir şey için karşılıklarıdır. `Scratch` ve `Scratch.File`, girdisi
++     yeni oluşturulan ve kapsam nasıl biterse bitsin sona erdiğinde kaldırılan biçimlerdir. `Ram`
++     (JVM) bir dosyayı belleğe eşler, `Slice` ise onun tek bir bayt aralığına pencere açar.
+
+@ 0 5 0 087378f65f71dcf60bc643f07343da8b
++     Tekil yolların ötesinde: `Cas`, bir dizin altındaki blob'ların içerik adresli deposudur;
++     `Searchpaths.Stems` bir XDG arama yolu düzlemini (`Xdg.Data`, `Xdg.Config`) gerçek
++     gerçek dizinlere `discover`, `locations`, `listing` ve `destination` ile çözümler; `Umask` ve `Fdtable`
++     ise bir daemon'un bir istemci adına sağladığı bağlamsal değerlerdir (oluşturduklarının uyduğu
++     maske ve `/dev/fd/N` yollarının üzerinden açıldığı tanımlayıcı tablosu).
+
+@ 0 3 0 05bf334d50fa8d1a0dc7ddc29448f356
++       - `create[…]`: hiçbiri gerekmez. `CreateFlag.Parents` ve `CreateFlag.Replace` niyeti
++         çağrı noktasında belirtir; `create` çağrıldığı yerde kapsamda bir `CreateParents`
++         politikası varsa ona da uyulur.
+
+@ 0 48 0 0d1ecf3d6a3fdfaf1868807515e5766c
++   entry .dereferenceSymlinks   son bileşendeki bir sembolik bağlantıyı izler: işaret ettiği şey üzerinde işlem yapar
++       Serbest `DereferenceSymlinks`: `entry()` hedefin türünü bildirir, `copyTo`
++       hedefin içeriğini kopyalar, `descendants` ve `checksum` bağlı dizinlerin içinden
++       geçer, `hardLinks()` hedefin bağlantılarını sayar.
++   entry .preserveSymlinks   bir sembolik bağlantıyı izlemez: bağlantının kendisi üzerinde işlem yapar
++       Katı `DereferenceSymlinks`: `entry()` `Symlink` bildirir, `copyTo`
++       bağlantıyı kopyalar, bir gezinme bağlı bir dizinin içine inmez. `filesize()` her zaman
++       bunu kullanır, böylece bir bağlantının boyutu bağlantınınkidir.
++   entry .moveAtomically   `moveTo` atomik olmalıdır ve olamadığı yerde `Unsupported`'tır
++       Arka uçtan atomik bir yeniden adlandırma isteyen `MoveAtomically` (JVM'de `ATOMIC_MOVE`).
++       Bir okuyucu hiçbir zaman yarı taşınmış bir girdi görmez; atomik olamayan birimler arası
++       bir taşıma, bir kopyaya geri düşmek yerine `Unsupported` ile `Io.Error` bildirir.
++   entry .moveNonAtomically   `moveTo` bir kopyalama ve ardından bir silme olabilir
++       Atomik olmayan bir taşımaya izin veren `MoveAtomically`; böylece birimler arası bir taşıma
++       başarılı olur, ancak bunun bedeli, yarıda kalan bir hatanın hem kaynağı hem de kısmi bir
++       hedefi bırakabilmesidir.
++   entry .copyAttributes   bir kopya, kaynağın özniteliklerini (zaman damgaları, izinler) beraberinde taşır
++       Serbest `CopyAttributes`. Şu anda hiçbir işlem buna başvurmaz: politika,
++       arka uçlar ona uyduğunda bir kopyanın özniteliklere nasıl davrandığı belirtilmiş olsun diye vardır.
++   entry .discardAttributes   bir kopya yalnızca içeriği alır; kopyanın öznitelikleri yenidir
++       Katı `CopyAttributes`; mevcut durumu için `.copyAttributes`'a bakınız.
++   entry .deleteRecursively   bir dizin üzerinde `delete` ve `wipe`, önce altındaki her şeyi siler
++       `Explorable`'ı ve arka ucu olan herhangi bir düzlem için serbest `DeleteRecursively on <plane>`.
++       Koruduğu işlemden önce çocukları derinlik öncelikli olarak siler, böylece `wipe()`
++       bütün bir ağacı kaldırır. `overwritePreexisting`'in gerektirdiği de budur; böylece bir
++       dizini değiştirmek onu boşaltabilir.
++   entry .deleteOnlyEmpty   `delete` ve `wipe` çocukları olan bir dizini reddeder
++       Katı `DeleteRecursively`: herhangi bir çocuğu olan bir dizin, hiçbir şeye dokunulmadan önce
++       `Operation.Delete` ve `Reason.DirectoryNotEmpty` ile `Io.Error` bildirir. Hiçbir zaman
++       bir seferde birden fazla girdi kaldırmaması gereken bir program bunu içe aktarır.
++   entry .overwritePreexisting   zaten var olan bir hedef önce kaldırılır
++       Serbest `OverwritePreexisting on <plane>`; kapsamda bir `DeleteRecursively on
++       <plane>` gerektirir (değiştirilen bir dizini boşaltmak için). Böylece `copyTo`, `moveTo`,
++       `hardLinkTo`, `symlinkTo` ve `Device.create` `AlreadyExists` bildiremez.
++   entry .failOnPreexisting   zaten var olan bir hedef bir `Io.Error`'dır
++       Katı `OverwritePreexisting`: işlem dokunulmadan ilerler ve arka uç, mevcut bir girdiyle
++       çakıştığında `Reason.AlreadyExists` ile `Io.Error` bildirir;
++       bunu da çağıranın ele alması gerekir.
++   entry .createParents   bir hedefin eksik üst dizinleri oluşturulur
++       Bir arka uç gerektiren, izin verici `CreateParents on <plane>`. İşlemden
++       hedefin bulunmayan her atası en yakından başlayarak yukarı doğru
++       oluşturulur. Dizinler sürecin kendi maskesiyle oluşturulur. `copyInto`,
++       `moveInto` ve `symlinkInto` bunu örtük olarak kullanır, çünkü hedef dizinleri
++       adlandırılmıştır. Bu kapsamdayken `create[…]` da eksik üst dizinleri,
++       `CreateFlag.Parents` verilmiş gibi oluşturur.
++   entry .requireParents   üst dizini eksik olan bir hedef bir `Io.Error`'dır
++       Katı `CreateParents`: hiçbir şey oluşturulmaz ve arka uç, eksik üst dizin için
++       `Reason.Nonexistent` ile `Io.Error` bildirir.
+
+@ 0 7 0 1d23fdb903fa0917170854cdf074927e
++       Tek bir olgu içeren bir bağlamsal değer, `#dereference`; bir girdiyi okuyan ya da
++       kopyalayan işlemler bunu arka uca iletir. `filesystemOptions.dereferenceSymlinks` bağlantıları
++       izler, `filesystemOptions.preserveSymlinks` ise korur. Bir fonksiyon değil, bir `Findable`'dır;
++       bu yüzden özel bir örnek `given DereferenceSymlinks: def
++       dereference = …` biçiminde yazılır. `entry()`, `copyTo`, `copyInto`, `moveTo`, `moveInto`,
++       `symlinkInto`, `descendants`, `glob`, `hardLinks()` ve `checksum` için gereklidir.
++   entry #dereference   son sembolik bağlantıyı izlemek için `true`, bağlantının kendisi üzerinde işlem yapmak için `false`
+
+@ 0 8 0 01ce54825919b00a0d171acf21294f6c
++       `#apply` metodu işlemi saran düzlemsel bir politika (`CreateParents on Linux`).
++       `filesystemOptions.createParents` her eksik üst dizini oluşturur;
++       `filesystemOptions.requireParents` ise `Nonexistent` bildirmeyi arka uca bırakır.
++       `copyTo`, `moveTo`, `hardLinkTo`, `symlinkTo` ve `Device.create` tarafından gerekir. `create[…]`
++       işlemleri buna ihtiyaç duymaz, ancak çağrıldıkları yerde kapsamda olan birine uyar:
++       `createParents` altında eksik üst dizinleri
++       `CreateFlag.Parents` olmadan da oluştururlar.
++   entry #apply   `path` konumunda, eksik atalarını oluşturarak ya da oluşturmadan bir işlem çalıştırır
+
+@ 0 8 0 13276af35555abb513735c287fb8d8c8
++         `create[Directory]` için örnek. Yetkileri `Read & Write`, sonucu ise bir
++         `Directory.Handle { type Under = filesystem }`'dir. Yeni dizinin çağıranın seçtiği, görünür
++         bir adı vardır; bu yüzden bir `Scratch` kapsamının aksine, açık her dizin gibi
++         `AccessRegister`'a katılır ve çakışan bir açılış `Busy` bildirir. Bloktan kaçan
++         fırlatılabilir bir nesne, yayılmadan önce dizini siler.
++     entry #make   `Parents`, `Replace` ve `Umask`'a uyarak dizini oluşturur
++     entry #create   dizini oluşturur ve bloğu onun üzerindeki bir tanıtıcıyla çalıştırır; başarısızlıkta dizini siler
++   entry .FileCreatable   boş bir dosya oluşturur ya da içeriği, başarıda yerine taşınan geçici bir kardeş dosyaya yazar
+
+@ 0 10 0 0beda9dacf006c4a1a82ce7d94e2a148
++         `create[File]` için örnek. Kapsamlı biçim içeriği geçici bir kardeş dosyaya (hedefin
++         adı, başında `.` ve sonunda `part` ekiyle) yazar ve blok tamamlandığında onu atomik olarak
++         hedefin üzerine taşır: oluşturma, atomik değiştirmenin bedava olduğu tek andır, çünkü
++         yolu henüz hiçbir şey tutamaz. Bloktan kaçan fırlatılabilir bir nesne kardeş dosyayı
++         siler, böylece hedef hiçbir zaman yarı yazılmış hâlde bulunmaz. `Replace` olmadan,
++         var olan bir hedef herhangi bir yazmadan önce
++         `AlreadyExists` olur.
++     entry #make   `Parents`, `Replace` ve `Umask`'a uyarak boş bir dosya oluşturur
++     entry #create   bloğun yazmalarını bir kardeş dosyada biriktirir ve başarıda onu hedefin üzerine taşır
++   entry .FifoCreatable   adlandırılmış bir boru oluşturur; kapsamlı biçim reddedilir
+
+@ 0 5 0 172c9a4b41d429071d06019e43ae212f
++         `create[Fifo]` için örnek. Yalnızca `#make` bir şey yapar: `#create`, `Unsupported` ile
++         `Io.Error` hatasını bildirir, çünkü bir FIFO'nun herhangi bir ucunu açmak bir eş ortaya çıkana dek
++         bloklar; bu yüzden kapsamlı bir tanıtıcı hiçbir zaman güvenle sağlanamaz.
++     entry #make   `Parents`, `Replace` ve `Umask`'a uyarak FIFO'yu oluşturur
++     entry #create   `Unsupported` ile `Io.Error` hatasını bildirir
+
+@ 0 6 0 0947a4380680bcb2185c7164604b18a2
++         Adlandırılan dosyayı oluşturur, boyuta genişletir, kapsam boyunca okuma-yazma için eşler
++         ve kapsam başarısız olursa siler. `CreateFlag.Parents` ve `CreateFlag.Replace` dikkate
++         alınır; eksik bir `Size`, pozitif olmayan ya da `Int.MaxValue`'yu aşan bir boyut
++         `Unsupported`, `Replace` olmadan var olan bir dosya ise `AlreadyExists` olur.
++     entry #create   dosyayı oluşturur, boyutlandırır ve eşler, ardından bloğu bir `RamHandle` ile çalıştırır
++   entry .creatable   herhangi bir platform yolu için `path.create[Ram](…)`; bir arka uç ve bir `Tactic[Io.Error]` gerektirir
+
+@ 0 6 0 1daeb7852ad49c840410307abdc236f5
++ entry .socketCreatable   `path.create[Sock]()`: bir bloğun kapsamı için bir POSIX yolunda bir Unix alan soketi bağlar
++     `galilei.jvm` içindeki, `Sock` biçimi için `Creatable` given'ı; bir arka uç ve bir
++     `Tactic[Io.Error]` gerektirir. Blok, bağlı `ServerSocketChannel`'ı tutan bir `Sock`
++     alır; kanal blok bittiğinde kapatılır; `CreateFlag.Parents` ve `CreateFlag.Replace`
++     dikkate alınır. Kapsamdan bir istisna kaçmadıkça soket dosyası daha sonra da
++     kalır.

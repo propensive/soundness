@@ -1,0 +1,652 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 14b7ea2cc44022971599f7702adf9185
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1e79e4695b1c25aa085ae9689953b275
++ info   alanları, kod derlenirken okunan bir şemadan tür alan kayıtlar ve adlandırılmış demetler
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 1e8127f8c079d09919e45f48bafacc90
++     _Polyvinyl_, Soundness'ın şema güdümlü kayıtlarının altında yatan tür sağlayıcı mekanizmasıdır. Bir
++     **belirtim** — `Specification`'ı genişleten bir object — çağıran kod derlenirken bir şemayı (bir JSON Schema, bir
++     XML Schema, bir TEL şema belgesi, bir veritabanının tablo tanımları) okur ve
++     `record` ile `tuple` metotları ham veriyi, alanları şemanın bildirdiği türlerin aynısına sahip bir değere
++     dönüştürür. `record.name`, `Text` olarak tür denetiminden geçer, `record.nope` ise
++     derlenmez; şemayı yansıtmak için hiçbir Scala sınıfı yazılmaz.
+
+@ 0 1 0 0834dd4adcd801ed166db1a53f6f5320
++     Parçalar şöyle bir araya gelir:
+
+@ 0 10 0 0664c3fe8a052e101a4bf2b07848130c
++     - bir `Specification`, şemayı sıralı bir `Specification.Member` listesi olarak ve altta yatan veri üzerinde
++       bir avuç ilkel olarak sağlar: `access`, `absent` ve `repeated`, daha zengin
++       biçimler için de `entries`, `kind`, `elements` ve `pairs`;
++     - her `Specification.Member` bir `Specification.Member.Value` (bir tür etiketiyle adlandırılan bir skaler), başka üyelerden oluşan bir `Specification.Member.Record`
++       ya da seçeneklerden oluşan bir `Specification.Member.Union`'dır ve bir `Specification.Multiplicity` taşır: `One`,
++       `Optional`, `Many` ya da `Keyed`;
++     - her tür etiketi için bir `Intensional` örneği, bir skalerin hangi Scala türüne dönüştüğünü ve
++       onun bir değerinin nasıl okunduğunu söyler; bir `Intensional.Fallible` okuma başarısız olabilir;
++     - `record` ve `tuple` makroları bunları bir araya getirerek ya tembel okunan, `Record`'ın yapısal bir
++       inceltmesini ya da hevesle okunan adlandırılmış bir demeti oluşturur.
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 0 1 0 1a8ec18672c39e03185024ae675e9c25
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 0312b5b1490cf40113dea322c192b2c9
+
+% 0 1 0 138e6f155c61d06f1b614e1acbe56630
+
+% 0 1 0 16e2f0b08bc444f40dc50acffb8c9a1a
+
+% 0 1 0 1854204de30aae1f097a5db828bd42ba
+
+% 0 1 0 1b06eaaee677f79211fa8f98f2a2ea36
+
+% 0 1 0 096cd005e507031b151f4a286aabfd00
+
+% 0 1 0 1e5b4ee5df4d29d0134b95df1bdea303
+
+% 0 1 0 0b5cc8f746dd9f3c0fd26f43b2590475
+
+% 0 1 0 1e1efd36401482cc05976ff2fb8d3853
+
+% 0 1 0 0c09b282f14c934105380f2d61776caf
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 3 0 0ecc7b9abca2d9ef19bb1a3bfec72653
++     Somut belirtimler biçimleriyle birlikte yaşar: jacinta'da `Json.Provider`,
++     xylophone'da `Xml.Provider`, stratiform'da `Tel.Provider` ve OpenAPI istemcisinin
++     `record()`'u. Polyvinyl'in kendisi hiçbir biçim hakkında bir şey bilmez.
+
+@ 0 5 0 13814946ae99b7081ff36a8c97741498
++     **Derleme sırası.** Makrolar, çağrı yeri derlenirken belirtim nesnesini değerlendirir
++     ve sınıfını derleyicinin sınıf yolu üzerinden yükler; bu yüzden nesne, `record` ya da `tuple`'ını
++     çağıran koddan önce derlenmiş olmalıdır: kendine ait bir dosyada
++     bildirilmelidir. Derleyici bunun için tek bir çalıştırmadaki ayrı dosyaları sıralar ve çağıran birimi
++     nesne yayılana dek askıya alır; ikisini birden içeren tek bir dosya sıralanamaz.
+
+@ 0 7 0 03d6defeebaf71970d29dcf683434708
++     Kütüphanenin yayımlanmış tek bir kaynak kümesi vardır: her platform için derlenen ve
++     `soundness` şemsiyesine eksiksiz aktarılan `polyvinyl.core`: `Intensional`, `Specification.Member`,
++     `Specification.Multiplicity`, `Record` ve `Specification`. İkinci bir bileşen olan `polyvinyl.fixtures`
++     içseldir ve yayımlanmaz: testlerin çağrı yerlerinden önce derlenmiş olması gereken test belirtimlerini (küçük bir
++     `Tree` belge türü üzerinde `TreeProvider` ve `PersonRecords` ile `ShapeRecords` gibi nesneler)
++     barındırır ve eksiksiz bir `Specification`'ın derli toplu, işlenmiş bir
++     örneğidir.
+
+@ 0 2 0 1f1a10506a35df8b0632f87cc55271e9
++     Bir kayıt bir `Selectable`'dır, bu yüzden kayıtları okuyan kod yakalama denetiminden geçirilmemelidir:
++     yakalama denetimi altında, inceltilmiş bir `Record`'ın bir `Text` alanını seçmek şu anda reddedilir.
+
+% 0 1 0 0aa68fcad3c751a111ec846d97a35e0a
+
+% 0 1 0 0dca070edc2c86bf1112695f8698ddca
+
+% 0 1 0 16187f063511b01604dea561fe643b12
+
+% 0 1 0 1c71f6f59de9a0780d892be6fd794b68
+
+% 0 1 0 021cb88f010b1f73025cf2443a5423e4
+
+@ 0 1 0 100beaa20e60510717c444d34cb67290
++ entry .Specification   tek bir belge biçimi üzerinde bir tür sağlayıcı: `#fields` olarak bir şema ve okuma ilkelleri
+
+% 1 1 0 1fbc5970b762e715016eccc2ebfd7252
+
+@ 0 3 0 1c5fa61f0dee663c0a0aa9d890177dc1
++       Bir `Specification`, şema güdümlü bir kayıt türünün kaynaklandığı nesnedir. Somut bir belirtim,
++       (genellikle `Json.Provider` gibi bir biçimin sağlayıcı sınıfını genişleten) bir `object`'tir ve şunları
++       belirtir:
+
+@ 0 6 0 011e8977a78be7b000563b4ea5d5da64
++       - ham verinin türü olan `#Origin` (`Json`, `Xml`, `Tel`) ve `Intensional` örneklerinin
++         altında bulunduğu bir işaretçi tür olan `#Form`;
++       - okunurken herhangi bir alanın başarısız olabileceği hata olan `#Failure`;
++       - sıralı bir adlandırılmış `Member` listesi olarak şema olan `#fields`;
++       - `#access`, `#absent` ve `#repeated` ilkelleri ve biçimde varsa
++         `#required`, `#entries`, `#kind`, `#elements`, `#pairs` ve `#unoffered`.
+
+@ 0 4 0 007b8cd4c0642f4805e9307f2f7ce837
++       Ardından başka hiçbir şey bildirilmeden `#record` ve `#tuple`'a sahip olur: ikisi de `transparent
++       inline`'dır ve belirtim nesnesi alıcı olarak çağrıldıkları yerde genişletilir;
++       böylece makro o nesneyi türünden bulur, yükler ve `#fields`'ını değerlendirir. Bu yüzden
++       nesne, çağıran koddan önce, kendine ait bir dosyada derlenmelidir.
+
+% 2 1 0 1ba2a1518413244d046144d495162184
+
+% 3 1 0 115a10cc3936fbe71a094491ee1e4fbc
+
+% 0 1 0 060c8756c5bc68ed03ef8b25b8228dda
+
+% 0 1 0 0b1657291b3efd4d0c5ac8aed6ec388b
+
+% 0 1 0 1fca43ca7261d78c05f46113f329e024
+
+% 0 1 0 0bc89da13a281f5d0a9d1813da65509c
+
+% 0 1 0 19cd78cf64ddf0201e9e5979281cca0b
+
+% 0 1 0 144ffbf443339eba1b39755e26d7410b
+
+% 0 1 0 18f5109599ebad670609d5653e74b597
+
+% 0 1 0 0c4026e4f15aef1514c17d49cf3d3754
+
+% 0 1 0 10234c844f7d73da0b755346d7aefc15
+
+% 0 1 0 12057c34d6bf407a097383a6c4098455
+
+% 0 1 0 1c2e2c134f494a6d1bc2d88ff3d7774d
+
+% 0 1 0 07b4b179c928eee30d3a5756aac40de3
+
+% 0 1 0 13d8ae79615cd9e517477034f73bfee9
+
+% 0 1 0 05042ad12966d193132c46df4bffd617
+
+% 0 1 0 047c59d1efb5309b0c5c45ecfd713942
+
+% 0 1 0 0711717e7789638f1ecefd9bd3906c58
+
+% 0 1 0 1eb3f0e0b5f7491d17ea9c45f88a172f
+
+% 0 1 0 064fc1ca2eee24a4068cf5e62c9a03e0
+
+% 0 1 0 028eb5f288598e2c15416a39418d0873
+
+% 0 1 0 1bd02338c9ee809209f8c3e9ce5c32f3
+
+% 0 1 0 09309df4f1d70f38003a2ee87aba12a1
+
+% 0 1 0 15436800a5b04cd91b753b845975dcf0
+
+% 0 1 0 10f0bbaeb36ee2851a58b00a0ae48660
+
+% 0 1 0 1b7e8e262e48d1d719ca96e099015f99
+
+% 1 1 0 02e618c23026e3680fa1de89cdbc137c
+
+@ 0 4 0 0643bd446b3c111e04aca73da73e8bf8
++       Bununla, başka bir dosyadaki `object People extends TreeProvider(List(t"name" -> Member.Value(t"text")))`,
++       `People.record(tree).name`'i `Text` türünde bir alan yapar.
++       `Intensional` örnekleri `#Form` türünün companion nesnesinde yaşar, bu yüzden içe aktarma
++       olmadan bulunurlar.
+
+@ 0 3 0 0a234a897cd99b70160f71d983b0ef53
++       Okunamayan bir şema `#fields`'tan bir `Specification.Error` olarak bildirilir; makrolar bunu
++       çağrı yerinde bir derleme hatası olarak raporlar; tür etiketinin `Intensional` örneği olmayan
++       bir alanı da aynı şekilde raporlarlar.
+
+% 1 1 0 17be0a99ef75a7420098461be2fa466c
+
+% 0 1 0 006eef61ad47c1da151826df85d6b981
+
+% 0 1 0 14c25f9bf061344b034538f2863046cc
+
+@ 0 1 0 11417341a0d8ec3d0c3a414c426b82f2
++   entry .Error   okunamayan bir şema: `record` ya da `tuple`'ın çağrıldığı yerde derleme hatası olarak raporlanır
+
+% 1 1 0 0847baaf210a3918063f4ddc85607ac8
+
+@ 0 94 0 17fdf5fc09e1c1de1b31c1ff3004b6bd
++         _the specification could not be read because `detail`_. Bir belirtimin
++         `#fields`'ı tarafından, şeması ayrıştırılamadığında ya da birleştirilemediğinde bildirilir — bozuk bir belge,
++         çözümlenmeyen bir başvuru. `record` ve `tuple` makroları alanları derlemeyi durduran bir
++         taktik altında okur, bu yüzden hata çalışma zamanında değil, çağrı yerinde
++         bir derleme hatası olarak görünür.
++     entry #detail   şemada neyin yanlış olduğu
++   entry .Raising   `form` içinde `origin`'den okuyan ve alanları `failure` ile başarısız olan bir belirtim
++       `Specification.Raising[form, origin, failure]`, `(Specification in form from origin) {
++       type Failure = failure }`'dır: bir makronun başvurduğu biçimiyle bir belirtim nesnesinin türü;
++       `.recordExpansion` ve `.tupleExpansion` tarafından kullanılır.
++   entry .record   `Specification#record`'un ardındaki makro gerçeklemesi
++       Doğrudan çağrılmaz: bir belirtim nesnesi üzerindeki `#record` bunu yerleştirir; bu da
++       nesneyi tekil türünden bulur, `#fields`'ını değerlendirir ve inceltilmiş `Record`
++       türünü ve alanlarının okunduğu dönüşümü kurar. Alıcı bir object olmadığında _record and tuple can only be
++       called on a specification object_ ile durur.
++   entry .tuple   `Specification#tuple`'ın ardındaki makro gerçeklemesi
++       Doğrudan çağrılmaz: bir belirtim nesnesi üzerindeki `#tuple` bunu yerleştirir. Adlandırılmış
++       demet türünü ve her alanı bir kerede okuyan kodu kurar; çağrı yerinde hiçbir `Tactic[Failure]` bulunamadığında _the
++       tuple's fields may raise `Failure`, but no Tactic for it is in scope_ ile
++       durur.
++   entry .recordExpansion   açık bir alan listesinden inceltilmiş bir `Record` türü ve onun dönüşümü
++       Bir belgenin bir bölümünün alanlarını zaten elinde tutan başka bir kütüphanenin makrosu için —
++       örneğin bir OpenAPI belgesi içindeki yanıt şeması — ve yalnızca biçimin ilkellerini ve
++       `Intensional` örneklerini sağlayan bir belirtim nesnesi için. İnceltilmiş `Record` türünü
++       ve `#build`'e geçirilecek dönüşümü döndürür. Bir makro içinde, `Quotes` altında
++       çalışır.
++   entry .tupleExpansion   açık bir alan listesinden adlandırılmış bir demet türü ve onu kuran fonksiyon
++       `.recordExpansion` gibidir, adlandırılmış demet biçimi için: adlandırılmış demet türünü ve
++       köken türünden bir değeri ona okuyan kodu döndürür. Bir makro içinde, `Quotes` altında çalışır.
++   entry #Origin   belirtimin okuduğu ham verinin türü, `Json` ya da `Xml` gibi
++   entry #Form   belirtimin `Intensional` örneklerinin altında bulunduğu işaretçi tür
++       `"text"` tür etiketi için bir örnek bir `"text" is Intensional in Form from Origin
++       to Text`'tir. `Form` genellikle sağlayıcı sınıfın kendisidir, bu yüzden örnekler onun
++       companion nesnesinde yaşar ve örtük kapsam üzerinden bulunur.
++   entry #Failure   her alanın okunurken başarısız olabileceği hata
++       Eksik olan zorunlu bir değer, yanlış türde bir değer, şemanın kısıtlarını çiğneyen
++       bir değer. Bir kaydın alanı `Record.Field[result, Failure]` türündedir, bu yüzden her
++       erişim bir `Tactic[Failure]` gerektirir ve çağıran, bir belgedeki her sorunu tek bir taktik
++       altında toplayabilir (`validate` ve `track` ile, alan başına bir `venture`). Bir belirtimin
++       kullandığı her `Intensional.Fallible` örneği `Failure`'ı ya da bir alt türünü bildirmelidir.
++   entry #fields   şema: kaydın alanları sırayla, her biri bir ad ve bir `Member`
++       Çağrı yeri derlenirken makrolar tarafından değerlendirilir. Bir kaydın üyeleri sırasızdır,
++       ama adlandırılmış bir demetin öğeleri bu sırayı izler. Okunamayan bir şema
++       `Specification.Error` bildirir ve bu bir derleme hatasına dönüşür.
++   entry #access   bir değer içindeki adlandırılmış bir alanın değeri ya da eksik bir alan için bir nöbetçi değer
++       Her `Multiplicity.One` ve `Multiplicity.Optional` alanının getirildiği ilkel:
++       bir JSON nesnesinin özelliği, bir XML öğesinin alanın etiketini taşıyan çocuğu. Eksik bir alan
++       burada bir hata değildir; `#absent`'in doğru olduğu bir değerdir.
++   entry #absent   `#access`'in döndürdüğü bir değerin eksik bir alanı temsil edip etmediği
++       Bunun doğru olduğu yerde bir `Optional` alan `Unset`'tir.
++   entry #repeated   herhangi sayıda değer taşıyan bir alanın her değeri, belge sırasıyla
++       `Multiplicity.Many`'nin ardındaki ilkel: bir JSON dizisinin öğeleri ya da bir alanı tekrarlayan
++       bir biçimde alanın anahtar sözcüğünü taşıyan her kardeş. Eksik bir alanın hiçbiri yoktur.
++   entry #required   bulunması zorunlu bir alanın değeri; biçimin söylediği yerde başarısız olur
++       `Multiplicity.One` altında okunan bir alana uygulanır. Varsayılan olarak değeri olduğu gibi
++       döndürür ve eksik değerle alanın `Intensional` örneği karşılaşır; bir belirtim
++       eksik zorunlu bir alan için `#Failure`'ını bildirmek üzere bunu geçersiz kılar.
++   entry #entries   `Multiplicity.Keyed` için, anahtarlı bir alanın değerleri adlarıyla
++       Sözlükleri olan bir biçim bunu geçersiz kılar; varsayılan olarak _this specification
++       has no keyed fields_ ile panic'e yol açar, bu yüzden anahtarlı bir üye yalnızca geçersiz kılındığı yerde kullanılabilir.
++   entry #kind   bir `Member.Union`'ın seçeneğini seçtiği, bir değerin türü
++       `t"leaf"`, `t"node"`, `t"string"`, `t"array"`: belirtimin, değerlerinin alabileceği biçimlere verdiği
++       adlar neyse; birleşimlerinin seçeneklerinin anahtarlandığı türlerle eşleşir.
++       Varsayılan olarak _this specification has no unions_ ile panic'e yol açar.
++   entry #elements   bir birleşimin `Many` seçeneği için, kendisi bir dizi olan bir değerin öğeleri
++       Varsayılan olarak _this specification has no unions_ ile panic'e yol açar.
++   entry #pairs   bir `Keyed` seçeneği için, kendisi bir sözlük olan bir değer içindeki adlandırılmış değerler
++       Varsayılan olarak _this specification has no unions_ ile panic'e yol açar.
++   entry #unoffered   türü, seçeneklerinin hiçbirinin sunmadığı bir birleşim değeri için başarısız olur
++       Değerin türünü ve sunulan türleri alır. Bir belirtim bunu `#Failure`'ını bildirmek üzere
++       geçersiz kılar; varsayılan olarak _the value's kind, `kind`, is none the union
++       offers_ ile panic'e yol açar.
++   entry #Context   kaynağı değerlerinde olmayan bir belirtim için, bir kaydın üyelerinin içinde okunduğu şey
++       Örneğin açık bir dosya; kayıt yalnızca onun içinde nereye bakılacağını söyler.
++       `Specification.recordWith` ile oluşturulan bir kayıt, bir üye seçildiği her yerde bir `Tactic`'in yanı sıra
++       bir bağlam ister ve onu `#accessWith`, `#repeatedWith`, `#entriesWith` ve `#series`'e geçirir.
++       Bağlam geçirildiği her yerde izlenir, bu yüzden adı verilen türün bir yetenek olduğunu
++       söylemesi gerekmez; bir yetenek olabilir. Bağlamı olmayan bir belirtim onu tanımsız bırakır.
++   entry #accessWith   bir bağlam içinde `#access`
++       `recordWith` ile oluşturulan bir kaydın bir alanı getirdiği şey. Varsayılan olarak `#access`'tir.
++   entry #repeatedWith   bir bağlam içinde `#repeated`
++   entry #entriesWith   bir bağlam içinde `#entries`
++   entry #Series   `Series` çokluğundaki bir üyenin okunduğu koleksiyon
++       Belirtimin kendisine ait, kaydın oluşturulduğu bağlama ve bir öğenin
++       türüne bağlı bir tür.
++   entry #series   tek bir öğeyi okuyan bir fonksiyondan, bir `Series` üyesinin koleksiyonunu oluşturur
++       Fonksiyon bir değere, bir bağlama ve bir taktiğe uygulanır ve makronun bir `Many` üyesinin
++       her öğesine uygulayacağı şeydir. Bir koleksiyon onu saklar ve bir öğe istendiğinde, o anda
++       verilen bağlam içinde okur. Varsayılan olarak
++       _this specification has no series_ ile panic'e yol açar.
++   entry #build   bir değeri ve bir alan dönüşümünü bir `Record` olarak sarar
++       Üretilen kod tarafından her kayıt ve iç içe kayıt için çağrılır; varsayılan olarak
++       `Record(data, transform)`. Dönüşüm saf bir fonksiyondur, çünkü kayıt onu saklar.
++   entry #record   bir değer üzerinde, alan başına türlendirilmiş bir üyeyle inceltilmiş, tembel okunan bir kayıt
+
+% 1 1 0 007c1cb5af8091181fa8a2dcd1c3bee1
+
+@ 0 2 0 1a27bd262b87d64316a2fb21450ec03c
++         `spec.record(value)`'nun `Record` döndürdüğü bildirilir, ama `transparent inline` olduğu için
++         çağrısı onun yapısal bir inceltmesine sahiptir: üç alanlı bir şema için,
+
+% 0 1 0 149fcd8c21a180b510eccac2249a0e19
+
+@ 0 2 0 16a12e10bc41f1d71fe57f95badf3c66
++         def employed: Record.Field[Boolean, Failure] }`. Şemada olmayan bir alan
++         derlenmez.
+
+@ 0 4 0 0f0ccf862cb718ca002fa23107baa166
++         Bir kayıt ham değeri tutar ve bir alanı her seçildiğinde okur, bu yüzden
++         bozuk bir alan ancak okunduğunda fark edilir ve iki kez okunan bir alan iki kez
++         dönüştürülür. Her alan erişimi, alanın seçildiği yerde kapsamdaki `Tactic[Failure]` üzerinden
++         başarısız olur.
+
+% 2 1 0 00b4976bd926d33f125bbe7a3b261d25
+
+% 3 1 0 121a94869cd2721e1c6bc9283d4d2795
+
+% 4 1 0 1b812c3e122227de031c36ab55c04c88
+
+% 5 1 0 0c049e0247be77a104c3e9a14e6fb743
+
+% 6 1 0 13088df6c7d6fe6612ce9be68d700b80
+
+% 8 1 0 1b7d57d6d97740ba037a948ee7ae747d
+
+% 0 1 0 1cda08154806309318f088b013407e3d
+
+% 0 1 0 115eaaba5cfad25b03899f5c860e1633
+
+% 1 1 0 0b0653c6fead68b00ec26d7ca826325e
+
+@ 0 3 0 090a62edb826260e1766500faf3935ae
++         İç içe `Member.Record`'lar iç içe kayıtlara, `Many` üyeler `List`'lere, `Optional`
++         üyeler `Optional`'lara, `Keyed` üyeler de `Map[Text, _]`'lere dönüşür.
++   entry #tuple   bir değer üzerinde, şema sırasıyla alan başına bir öğe içeren, hevesle okunan adlandırılmış bir demet
+
+% 1 1 0 04ff8b7e8e4fffdc103afc65640b8d0f
+
+@ 0 4 0 068792a01a52975b110004e26bbc90ba
++         `spec.tuple(value)`, demet kurulduğunda her alanı bir kerede okur: bozuk bir alan,
++         hiç kullanılsın ya da kullanılmasın kurulumu başarısız kılar; bu yüzden öğeler sade
++         türlerine sahiptir (`Record.Field[Int, Failure]` değil, `Int`) ve çağrıda kapsamda bir `Tactic[Failure]`
++         bulunmalıdır; bulunmazsa çağrı derlenmez.
+
+% 2 1 0 144c0768ca524bac028923e839dba54e
+
+% 3 1 0 06ba25ec2e8a8c3217e76e5bc362fdf0
+
+% 4 1 0 13d43eeecb193f8402c6c3c541c6a8ea
+
+% 5 1 0 0955b589a9f2bd2e1190d731f0f31e3a
+
+% 6 1 0 16036521f1651df404cfc8b1dce7ebf0
+
+% 8 1 0 1b9a71e35d0c4ef415b26a2d0454a5ae
+
+% 0 1 0 0acaa67d173345b31443c58194348e1b
+
+% 0 1 0 08b852a2f56771a90983bd9b2cafa156
+
+% 0 1 0 13776354efa1c93a1177916e170d9cc7
+
+% 1 1 0 0e37fdffe4f28a300b8a7f8060880544
+
+@ 0 2 0 01bef1c5f4bc78bf12e2bec4159f883d
++         İç içe bir kayıt üyesi iç içe bir adlandırılmış demete, bir birleşimin kayıt
++         seçeneği de iç içe bir demete dönüşür.
+
+@ 0 1 0 18b4a4cafca3ead31a9fea0dfff7f8ec
++   entry .Member   bir belirtimin şemasının bir alanı: bir skaler, iç içe bir kayıt ya da bir birleşim
+
+% 1 1 0 0b3bf64a5abea3e600d45492aafce34d
+
+@ 0 2 0 1f9074e137c197b3002eca37ca7ca304
++         Bir belirtimin `#fields`'ı, adlandırılmış bir demetin öğelerinin izlediği sırada, adlandırılmış
++         `Member`'lardan oluşan bir listedir. Üç türü vardır:
+
+@ 0 8 0 0dd6d23bbeded09815af083f0e62ce73
++         - `Member.Value(fieldType, params, multiplicity)`: `fieldType` etiketi (`t"text"`, `t"integer"`) için
++           `Intensional` örneği tarafından okunan bir skaler; örnek `params`'ı
++           (bir sınır, bir desen) olduğu gibi alır;
++         - `Member.Record(fields, multiplicity)`: başka üyelerden oluşan, aynı belirtim tarafından
++           alanın kendi değerinden okunan iç içe bir kayıt;
++         - `Member.Union(alternatives, multiplicity)`: her biri onu seçen değer türüyle
++           (`Specification#kind`'ın bildirdiği biçimde) anahtarlanmış seçenekler; türlerinin
++           Scala birleşimi olarak okunur.
+
+@ 0 2 0 0b04922c9a4ab46217a4e5443f26f0f3
++         Her biri bir `Multiplicity` taşır; varsayılanı `One`'dır ve `#optional`, `#many` ve
++         `#keyed` ile belirlenir.
+
+% 2 1 0 1468f666ba2632571dbec997dde2ab02
+
+% 0 1 0 10c83641e9ec49e30ab13c21bd7364fd
+
+% 1 1 0 0207a0cab5a7499a0bf4506eda1da0fb
+
+% 0 1 0 1e2fb9f2e29dd9980021853d34359368
+
+% 0 1 0 00343613fc5ffbdb100127d9a55f59d4
+
+% 1 1 0 00194a939c0357f71032585ee6ef9920
+
+% 0 1 0 12d529a03583becd0c5333702ab09647
+
+% 0 1 0 1956b32af6bb29250457fd2299849140
+
+% 1 1 0 1a382d4db2b976b11296eccb33aef446
+
+% 0 1 0 1166592741ffe09d0f8f67dffc4d3dff
+
+% 0 1 0 13d778ec4e5f83e40a7591aa293dec73
+
+% 1 1 0 1684f67196560de702b99859d6bef2d4
+
+% 0 1 0 124ba4f248340fc20e682d26dbade710
+
+% 0 1 0 01695ae756265dff093df446e8aa7709
+
+% 1 1 0 153518dd4f7d1c101037f60f366e8f67
+
+% 0 1 0 0845c0ee572c6b540865f9198bb5388f
+
+% 0 1 0 1b3bc51b641e4a581eff98734477948e
+
+% 0 1 0 1dd3a30aa1df9d420cddbf3ca2e46bc4
+
+% 1 1 0 196098c5347c0bac0aa5f2d272740a99
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+@ 0 3 0 14317d5ff51da6a40af8640b5aa32b96
++         Bir birleşimin seçeneği kendi çokluğunu taşıyabilir, bu yüzden tek seçenekli bir birleşim
++         bir çokluğu bir başkasının içine yerleştirir (`List[List[Text]]`); tek başına bir `Member` yalnızca
++         bir tane taşır.
+
+% 0 1 0 0a6c368f0b21219e1265105d86c78017
+
+% 0 1 0 1a199b8b1cd93f121f0f321014da98af
+
+@ 0 4 0 143438ebdb3d5af2035a8f09d13a071c
++     entry .Value   tür etiketine ait `Intensional` örneği tarafından okunan skaler bir alan
++       entry #fieldType   alanın `Intensional` örneğinin bulunduğu, `t"text"` gibi tür etiketi
++           Örnekler etiketin tam hâliyle anahtarlanır: `t"Text"`, `"text"` için olan örneği
++           bulmaz ve örneği olmayan bir etiket bir derleme hatasıdır: _could not find an
+
+% 0 1 0 152e2c7431dd489712f7863bb5d60035
+
+@ 0 7 0 090b64e6a1cd29711961e1e1b3aa89c6
++       entry #params   üyenin parametreleri, örneğine olduğu gibi geçirilir
++           `Intensional.parametric` ile oluşturulmuş bir örnek için bir sınır ya da bir desen gibi.
++       entry #multiplicity   alanın kaç değer taşıdığı
++     entry .Record   başka üyelerden oluşan iç içe bir kayıt
++       entry #fields   iç içe kaydın alanları, sırayla
++       entry #multiplicity   alanın kaç iç içe kayıt taşıdığı
++     entry .Union   değeri türüne göre seçilen birkaç biçimden herhangi birini alabilen bir alan
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 20 0 1c273ff4b56e8b440b76f9f0c8d00c9a
++           Her seçenek onu seçen değer türüyle (`Specification#kind`) anahtarlanır
++           ve alan, seçeneklerin türlerinin birleşimi olarak okunur (`Text | List[Text]`). Türünü
++           hiçbir seçeneğin sunmadığı bir değer `Specification#unoffered`'a geçirilir. Bir
++           demette, bir kayıt seçeneği iç içe bir adlandırılmış demete dönüşür.
++       entry #alternatives   her seçenek, onu seçen değer türüyle anahtarlanmış
++       entry #multiplicity   alanın kaç değer taşıdığı
++     entry #multiplicity   alanın kaç değer taşıdığı
++     entry #of   başka bir çoklukla bu üye
++     entry #optional   `Optional` olarak okunan bu üye; değerin eksik olduğu yerde `Unset`
++     entry #many   herhangi sayıda değerden oluşan bir `List` olarak okunan bu üye
++     entry #keyed   her biri bir ad altında değerlerden oluşan bir `Map[Text, _]` olarak okunan bu üye
++     entry #series   öğe öğe, belirtimin kendi koleksiyonu olarak okunan bu üye
++   entry .Multiplicity   bir alanın kaç değer taşıdığı: bir, en fazla bir, herhangi sayıda ya da adlarıyla herhangi sayıda
++       `One`, `Specification#access` ve `Specification#required` üzerinden tam olarak bir değer okur;
++       `Optional`, en fazla birini, `Specification#absent`'in doğru olduğu yerde `Unset` olan bir `Optional` olarak
++       okur; `Many`, herhangi sayıda değeri bir `List` olarak `Specification#repeated` üzerinden okur; `Keyed` ise
++       her biri bir ad altında herhangi sayıda değeri bir `Map[Text, _]` olarak `Specification#entries` üzerinden okur.
++       `Series`, herhangi sayıda değeri belirtimin kendi koleksiyonu olan `#Series` olarak okur; bu koleksiyon
++       `Specification#series` tarafından oluşturulur ve bir öğeyi yalnızca istendiğinde okur; bir
++       `#Context` içinde okunan bir belirtim içindir.
+
+@ 0 3 0 1a386b3bd90c18f41fd2115afe0f2098
++       Makro çokluğu kendisi uygular, bu yüzden bir `Intensional` örneği yalnızca tek bir
++       değeri tanımlar ve bir belirtim isteğe bağlılık ya da tekrar hakkında başka bir şey söylemez. Bir
++       `Member` bir çokluğu `#of` ya da `#optional`, `#many` ve `#keyed` ile alır.
+
+@ 0 1 0 05b2f7a22824f92f09a5ddf9f99bc5a7
++ entry .Record   alanları bir belirtim tarafından türlendirilen, altta yatan verisinden tembel okunan bir değer
+
+% 1 1 0 01256a4c1a3b8fb30ec5a18b8d6b4a02
+
+@ 0 5 0 101d7d3dbee135b20169b2c5891ec48d
++       Bir `Record`, ham bir değer (`#recordData`) ve bir alanın adından alanın okunuşuna giden
++       bir fonksiyon (`#recordAccess`) üzerinde bir `Selectable`'dır. Elle kurulmaz: bir
++       belirtimin `record` metodu, `Record from Origin`'in her şema alanı için bir üye içeren,
++       `Record.Field[result, Failure]` türünde yapısal bir inceltmesini döndürür; böylece seçilen bir
++       alan şemanın türüne sahip olur ve çağıranın `Tactic`'i üzerinden okunur.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 0 1 0 0ff09fd85a6fbb540f3b2a2530c17d7e
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 05e58c57513ff4fb1664b4fb5914cddd
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 05af3bccaae7232102b763a9c4c9bc67
+
+% 0 1 0 120f060ef5cfca661bd1cdd26d5d66d3
+
+% 0 1 0 180089370c1d10780972ae432a4d7076
+
+% 0 1 0 044278a0f086c25013a038d69169575d
+
+% 1 1 0 1b77df62f0be3244068fb7bba1d8d215
+
+@ 0 5 0 0a45ab6df480da940d311ab7fd0cbace
++       Kendi üyelerinin bilerek alışılmadık adları vardır (`recordData`, `recordAccess`); böylece
++       bir şema hemen her alan adını bildirebilir; ham veriye `.data` genişletmesiyle
++       ulaşılır ve `data` adlı bir şema alanı onun önüne geçer. `java.lang.Object`'in bir metodu gibi
++       adlandırılmış bir şema alanına (`notify`, `toString`) seçimle ulaşılamaz,
++       yalnızca `#selectDynamic` ile ulaşılır.
+
+% 1 1 0 037f76c84e5ff13018aa5d45cc0e2d8c
+
+@ 0 20 0 01e5c14f3d076e8d0be0ac6a8e307ab5
++   entry .Field   bir kaydın alanının türü: değeri, onu okuyan kodun `Tactic`'i altında okunur
++       `Record.Field[result, failure]`, saf bağlam fonksiyonu `Tactic[failure]^ ?->
++       result`'tır ve alanın seçildiği her yerde, `result raises failure`'ın uygulanacağı gibi uygulanır.
++       Saf olduğu için, bir kayıttan söz eden bir tür — yük olarak bir kayıt taşıyan bir hata —
++       hiçbir şey yakalamaz.
++   entry .apply   bir değer ve bir alan dönüşümü üzerinde bir kayıt
++       `Record(data, access)`: üretilen kodun, `Specification#build`'in çağırdığı, bir kayıt kurma
++       yolu. Erişimci saf bir fonksiyondur, çünkü kayıt onu saklar.
++   entry .data   belirtimin `Origin`'i olarak türlendirilmiş, kaydın altında yatan verisi
++       Bir üye değil bir genişletmedir; böylece bir şema `data` adlı bir alan bildirebilir
++       ve o alan öncelik kazanır: bir inceltmenin üyesi, bir genişletme denenmeden önce
++       seçilir.
++   entry #recordData   kaydın alanlarını okuduğu ham değer
++   entry #recordAccess   bir alanın adından ve kaydın verisinden alanın okunuşuna giden fonksiyon
++   entry #selectDynamic   inceltilmiş kaydın alan seçimlerinin yaptığı gibi bir alanı adıyla okur
++       Ad JVM kodlamalı gelir (`street-address` için `street$minusaddress`) ve aranmadan önce
++       çözülür. Sonuç alanın okunuşudur: belirtimin `Tactic[Failure]`'ı üzerinde bir bağlam
++       fonksiyonu; inceltilmiş bir alan türü bunu çağrı yerinde uygular;
++       adıyla çağrıldığında ise çağıran onu dönüştürüp uygular. Alan olmayan bir ad
++       _the record has no field named `field`_ ile panic'e yol açar.
+
+@ 0 1 0 1243bb4a6e9beba718cc43f2bcea7086
++ entry .Intensional   skaler bir tür etiketinin nasıl okunduğu: dönüştüğü Scala türü ve bir değerin nasıl okunduğu
+
+% 1 1 0 0da8945ec082949c1cb43f4c0fe55fa2
+
+@ 0 4 0 012b14412e2f378416a0311d64f611e9
++       Bir belirtim, şemalarının adlandırabileceği her skaler tür etiketi için bir örnek bildirir. Bir
++       `"text" is Intensional in Form from Origin to Text`, bir `Specification.Member.Value(t"text")`'i belirtimin
++       `Origin`'inden bir değerden `Text` olarak okur; `Form` belirtimin
++       işaretçi türüdür, bu yüzden örnekler onun companion nesnesinde verilir ve içe aktarma olmadan bulunur.
+
+% 2 1 0 08652242f78d0b2004f187869f0a2fe5
+
+% 3 1 0 1332dfdad31ea9cd13523fb8223948f1
+
+% 0 1 0 0723387d36447c2802dcda6c5b7f85c2
+
+% 0 1 0 08f2ff5a34b9e4c8003f1c36f4420995
+
+% 0 1 0 040f32c4a66024181a3a2330549eff60
+
+% 0 1 0 0008f08f938ccae116a377729ed135f2
+
+% 0 1 0 1aec714bd69579831df92817866abefd
+
+% 0 1 0 087bd9b09db6efb7060285b6318299f2
+
+% 1 1 0 109ff7d3c0ec9ff41ea2e463ed4a9622
+
+@ 0 4 0 06d7cb2c2e1d06e21c5d01a02d5685bf
++       Bir örnek tek bir değer okur: üyenin `Specification.Multiplicity`'si makro tarafından onun
++       etrafında uygulanır. Başarısız olabilen bir okuma ise bir `Intensional.Fallible`'dır ve genellikle
++       `Intensional.Reading` ile oluşturulur. Bir örnek erişimcisini saklar, bu yüzden erişimcinin yakaladığı
++       her şeyi yakalar; saf bir fonksiyon üzerindeki bir örnek de kendisi saftır.
+
+% 1 1 0 05f258209aa23315014eba4d1806de66
+
+% 1 1 0 11df7d05bc42b12b171a55af59535d79
+
+@ 0 1 0 0e56a3fa84abed50152a2a79f81bb276
++   entry .Fallible   okuması kendi `Error`'ı için `Tactic` üzerinden başarısız olabilen bir `Intensional`
+
+% 1 1 0 16b41b321df325520f725efce156c4ea
+
+@ 0 4 0 142977d89304885d158146619359fc09
++         Başarısız olabilen bir okuma — yanlış türde bir değer, sınırlarının dışında bir değer, deseniyle
++         eşleşmeyen bir dize — bir `Fallible`'dır; `#transform`'u bir
++         `Tactic[Error]` alır. Bir kayıtta alan, onu seçen kodun `Tactic`'i altında okunur;
++         bir demette ise demetin kurulduğu yerdekinin altında.
+
+@ 0 9 0 06c8c241ef9c3e770c9892425ef638f5
++         Örneğin `Error`'ı belirtimin `Failure`'ı ya da bir alt türü olmalıdır; böylece her
++         alan tek bir biçimde başarısız olur; başka bir şey bildiren bir örnek bir derleme hatasıdır: _the
++         instance for `label` raises `error`, not the specification's `failure`_. Başarısız olabilirlik
++         bir `raises` sonucu olarak değil burada bildirilir, çünkü yakalama denetimi altında bir
++         `raises` sonucu soyut bir metodu gerçekleyemez.
++     entry #Self   bu örneğin okuduğu tür etiketi
++     entry #Error   okumanın bildirebileceği hata
++     entry #transform   üyenin parametreleriyle tek bir değer okur, `Tactic` üzerinden bildirerek
++   entry .Reading   değer, parametreleri ve `Tactic` üzerinde saf bir fonksiyondan bir `Fallible` örneği
+
+% 1 1 0 17a83e990dde0bc512536346a59c4571
+
+@ 0 4 0 063b0222be71aecd0321528cd7712737
++         `Intensional.Reading[label, form, origin, result, error]` bir sınıftır; böylece bir biçim
++         başarısız olabilen okuyucularının her birini bir sınıf türünün given'ı olarak bildirebilir: inceltilmiş
++         `Fallible` ile türlendirilmiş bir given, `any`'yi yakalayan bir alan olur ve onu tutan nesneyi bir
++         yetenek yapardı.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 1 1 0 11621829530a7bef0191b6af5796467c
+
+% 0 1 0 0d3e9870591dc63401924cece0565571
+
+% 0 1 0 1a1315823408bce809a79f992364962d
+
+% 0 1 0 07009eedece20825038f65815972471c
+
+% 0 1 0 145b92940fec9a39046bcd6d77bf8f09
+
+% 0 1 0 07412f7cbbe51efb0c85f7c54860b0f1
+
+% 0 1 0 0d68c179663c3aea13a937c1f54493ee
+
+% 0 1 0 0e929d0885f3dc501a4c040152ccaa18
+
+% 1 1 0 123b18ed36c9eafe04c35744221ae67d
+
+@ 0 9 0 07f7b98d2ffbfb6415ef0830da83f30a
++   entry .apply   yalnızca değerin bir fonksiyonundan bir örnek
++       `Intensional(accessor)`, üyenin parametrelerini yok sayan bir örnek oluşturur. Etiket,
++       biçim, köken ve sonuç türleri, tanımladığı given'ın beklenen türünden
++       gelir.
++   entry .parametric   değerin ve üyenin parametrelerinin bir fonksiyonundan bir örnek
++       Okunuşu parametrelerine bağlı olan bir tür etiketi için, sınırlı bir tamsayı ya da bir
++       desen gibi: fonksiyon `Specification.Member.Value`'nun `params`'ını olduğu gibi alır.
++   entry #Self   bu örneğin okuduğu tür etiketi, `"text"` gibi değişmez bir `String` türü
++   entry #transform   köken türünden, üyenin parametreleriyle tek bir değer okur

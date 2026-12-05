@@ -1,0 +1,643 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1215aba0f96e415a1fcddaa063eb1a68
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1b54bc16cb4f36f9141571ab3411c8fb
++ info   boyutları türlerinde taşınan, aritmetiğe sahip her eleman üzerinde genel vektörler ve matrisler
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 9 0 191dc8e953fab6d71c6370de25c11f0d
++     _Mosquito_, şekilleri kod derlenirken denetlenen bir doğrusal cebirdir. Bir
++     `Vector[element, size]` sabit sayıda bileşenden, bir `Matrix[element, rows,
++     columns]` bir ızgaradan oluşur ve ikisi de boyutlarını tür argümanları olarak taşır: farklı
++     boyutlardaki iki vektör toplanamaz, matris çarpımı yalnızca iç boyutların uyuştuğu
++     yerde tanımlıdır, `determinant`, `inverse` ve `trace` ise yalnızca kare matriste vardır —
++     her biri çalışma zamanındaki bir şekil denetimi yerine bir derleme hatasıdır. Eleman türü,
++     bir işlemin gerektirdiği aritmetiğe sahip her şey üzerinde geneldir ve symbolism'in tür sınıflarıyla çözülür;
++     böylece `Int`, `Double`, kesin rasyonel sayılar ya da türlendirilmiş nicelikler içeren vektörlerin tümü çalışır
++     ve uzunlukların iç çarpımı bir alandır, çünkü birimler de çarpılmıştır.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 009e5eda30a6d17907732460496aec47
+
+% 0 1 0 144376e231de1cd509285f5eee297eb3
+
+% 0 1 0 090efb631fff0c141965602265691b93
+
+% 0 1 0 1418b23960e501a117609c038c8aacad
+
+% 0 1 0 19c53883930f326d1f1328a71f29f348
+
+% 0 1 0 1d53db87e28b4aa7030d21a5e1e00655
+
+% 0 1 0 0770af2cb597b87f16ad23ef8e237d36
+
+% 0 1 0 168239551f36d8bc1e239869a99fc0b9
+
+% 0 1 0 0f2a396a71fd035a006155b7c916eded
+
+% 0 1 0 00b6c8a2ea8c7ec502ddaba0ec33f117
+
+% 0 1 0 0ffd2706393d28c30b8676f5156f4da2
+
+% 0 1 0 1600c795e2349e0d1933c4db73278b7a
+
+% 0 1 0 15a7ef9394ccd37701e62d8d0b0cc7c4
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 8 0 0717971b4ba7da7c140455312310a480
++     Hiçbiri kutulama yapmaz. Bir `Vector[Double, n]` bir `double[]` saklar (nicelik vektörü de
++     öyledir, çünkü nicelikler opak olarak `Double`'dır), aritmetik örnekleri ve erişimciler
++     `inline`'dır ve elemanın kendi işlemini genişletme noktasında çözer; iki
++     `Vector[Double, 3]`'ün toplamı `daload`, `dadd` ve `dastore`'dan oluşan bir döngüye derlenir. Bedeli,
++     şekillerin literal türler olmasıdır: bir `Vector[Int, 3]` üç elemanlı bir demetten, bir
++     `Matrix[2, 3]` üçer elemanlı iki satırdan kurulur; boyutu yalnızca çalışma zamanında bilinen bir vektör ise
++     bir listeden `Vector.take` ile elde edilir ve argümanın tekil türünün belirttiği boyutta
++     `Optional` bir vektör verir.
+
+@ 0 1 0 1e1e3f50c7e0b95b192252a13b76d1ec
++     Üç tür vardır; hepsi JVM, Scala.js ve Scala Native için `mosquito.core` içindedir:
+
+@ 0 6 0 029b6f8dd464d8f00d0d26ecf7a34877
++     - `Vector` — oluşturma, eleman erişimi, `map`, `norm`, `unitary`, `dot`, `cross` (üç
++       ve yedi boyutta) ve `+`, `-`, tekli `-`, bir skalerle ya da aynı boyuttaki bir vektörle
++       eleman eleman `*` ve `/` aritmetiği.
++     - `Matrix` — satır satır oluşturma, `identity`, `zero`, eleman, satır ve sütun
++       erişimi, `transpose`, `submatrix`, `+`, `-`, tekli `-`, bir skalerle `*` ve `/`
++       aritmetiği, matris ve matris-vektör çarpımları ve kare matris için `determinant`,
+
+% 0 1 0 1f31e097254d061f12a234f41f968959
+
+@ 0 3 0 04d353d365dee70d071234eb69e0cb1d
++       `frobeniusNorm` ve (`Double` elemanlar için) `eigenvalues`.
++     - `Affine` — SVG ve PDF'in altı sayılık sırasında, 3×3 matris olarak bir 2B afin dönüşüm;
++       `transform` ve `andThen` ile.
+
+@ 0 7 0 0cf5cbbbe94daf5f1ca2bf2b914f42b9
++     Her şey `soundness` şemsiyesine dışa aktarılır. Düz bir sayı ile bir vektör ya da matris
++     arasındaki aritmetik, derleyicinin `into` dönüşümlerine dayanır; bu yüzden `import
++     scala.language.experimental.into`, `import soundness.*` ile birlikte yazılır; bir vektörü ya da
++     matrisi köşeli parantezli bir ızgara olarak göstermek bir `Text is Measurable` given'ı gerektirir (`import
++     textMetrics.uniformMetric`); `Affine`'in `transform` ve `andThen` metotları ise
++     adlarıyla, `import mosquito.Affine.{andThen, transform}` biçiminde içe aktarılmalıdır, çünkü `import soundness.*` altında
++     diğer kütüphanelerin aynı adlı genel genişletmeleri onlardan önce gelir.
+
+% 0 1 0 1c0c8cc43e28abb1053adafdbf621ff9
+
+% 0 1 0 0ef17cb65501016f0af8a3634ba205b6
+
+% 0 1 0 13e5aa826c9111650d2e8e26906d3e2e
+
+@ 0 1 0 1692a6c528ed6cc311fe90ea4a405d08
++ entry .Vector   sabit sayıda bileşen, boyutu türünde: `Vector[Int, 3]`
+
+% 1 1 0 1f838cf4b02ff36c1c6a1d11d7725311
+
+@ 0 7 0 1a10743817993e9c1d5466212b5d8ac1
++       `Vector`, burada dışa aktarılan `mosquito.internal.Vector` sınıfıdır: boyutu statik olarak
++       bilinen bir `Tuple` ile elemanları ortak bir türü paylaşan bir koleksiyonun melezi. Bir
++       demetten kurulur; demetin uzunluğu boyut, ortak eleman türü de
++       eleman türü olur — `Vector(1, 2, 3)` bir `Vector[Int, 3]`, `Vector(1.0*Metre, 2.0*Metre)` bir
++       `Vector[Quantity[Metres[1]], 2]`'dir ve tek bileşenli bir vektör `Vector(Mono(42))`'dir — ve
++       bileşenleri elemanın kendi sınıfından bir `Array[element]^{}` içinde, `#data`'da
++       saklanır; böylece `Double`'lardan ya da niceliklerden oluşan bir vektör bir `double[]`'dir.
+
+% 2 1 0 14f4359a817a18800ebc94b4b99c4f49
+
+% 3 1 0 18fa41311df8ddc31ef9fd4f5cd54b4a
+
+% 4 1 0 05acb37d318f56cb03aeeec9e8dba7a3
+
+% 5 1 0 1897662628631e8702498a10f157a60f
+
+% 0 1 0 022946d814015f3c09aada6565bab986
+
+% 0 1 0 015bfe0b0226126d1c6f82b13cd6cfb6
+
+% 0 1 0 1d1900a455fba56012a316194f5847f4
+
+% 0 1 0 017cbd42bff680f7144cf82977aa9b76
+
+% 0 1 0 0edde86379bfb22f1049d1af91cb6aaf
+
+% 0 1 0 1971e90724d527eb1fc02320f2c3555a
+
+% 0 1 0 102ebcee2a9eef6801c4b22a8ae89799
+
+% 0 1 0 1a03dc209c006193034228dbf7d863f6
+
+% 0 1 0 1136682c4c96b9940175109c3a212c79
+
+% 0 1 0 069d4a6b4966bc8517f10b201debd18e
+
+% 0 1 0 1e977043db95f7a815e8590f810e1a13
+
+% 0 1 0 0fcfd79278c579510518a5978b0d79c5
+
+% 0 1 0 0b9d53f058052275190ae54053856824
+
+% 1 1 0 01341e6250f846421abe894278cefde2
+
+@ 0 12 0 0f765946e308cbc6138ca359b7d43666
++       Aritmetik, her biri `inline` olan ve boyuta göre anahtarlanan tür sınıfı örnekleriyle yapılır; bu yüzden
++       bir uyumsuzluk derlenmez: aynı boyuttaki iki vektör arasında `+` ve `-` (`.addable`,
++       `.subtractable`), tekli `-` (`.negatable`), bir skalerle `*` ve `/`
++       (`.scalarMultiplicable`, `.scalarDivisible`) ya da aynı boyuttaki başka bir vektörle
++       eleman eleman (`.vectorMultiplicable`, `.vectorDivisible`). İki vektörün skaler
++       çarpımı `*` değil `dot`'tur; skaler sağa yazılır (`2*v` değil `v*2`) ve
++       sonucu elemanlar belirler: bir fit vektörüne bir metre vektörü eklemek
++       metre verir, iki metre vektörünün eleman eleman çarpımı ise bir metrekare vektörüdür.
++       Örnek olmayan işlemler — `element`, `apply`, `list`, `iarray`,
++       `size`, `norm`, `map`, `unitary`, `dot` ve `cross` — `mosquito.internal` içinde bildirilmiş
++       genişletme metotlarıdır, `import soundness.*` ile kullanılabilir ve her birinin orada
++       kendi sayfası vardır.
+
+@ 0 2 0 01324a22a4c5a42f1f7a714984c8dea9
++       İki vektör, bildirilen eleman türleri ne olursa olsun bileşenleri eşitse eşittir;
++       `hashCode` bununla uyumludur. `toString` ise `Vector(1, 2, 3)` biçimindedir.
+
+@ 0 2 0 00f434c0cd868f101f6169473baeda1d
++       Companion nesnesinin oluşturucuları ve örnekleri ile sınıfın `data` alanı
++       `mosquito.internal.Vector` üzerinde bildirilmiştir; her birinin sayfası oradadır.
+
+% 1 1 0 038544fe5003b799140e8793cf091530
+
+% 0 1 0 0a98c7eac7e184f210978c1cc04892e2
+
+% 0 1 0 134d7649a363840e1501725ec369b335
+
+@ 0 1 0 1d593762e68ab1131f8459c45d5b9cee
++ entry .Matrix   satır ve sütun sayıları türünde olan bir ızgara: `Matrix[Int, 2, 3]`
+
+% 1 1 0 155d8b7734a99313092b64081ed062ac
+
+@ 0 6 0 1142aa69fcea63ac0a428c72794c955c
++       Bir `Matrix[element, rows, columns]`, `#rows`'a `#columns` elemandır ve satır öncelikli olarak
++       `#elements` içinde, bir `Array[element]^{}`'de saklanır. Şekli tür argümanları,
++       satırları ise demetler olarak yazılır, `Matrix[2, 3]((1, 2, 3), (4, 5, 6))`; eleman türü
++       bunlardan çıkarılır. `Matrix.identity[Double, 3]` ve `Matrix.zero[Double, 2, 3]`
++       sabit matrislerdir. Çarpım yalnızca şekillerin uyuştuğu yerde tanımlıdır ve sonucun
++       şekli türde hesaplanır:
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 0f56b93f75e7c6ba0eace23a0c9e4689
++         label Satır satır 2×3 bir matris
+
+% 1 1 0 1d4641a0c2803065162837e05c9a25da
+
+% 0 1 0 1386ffb620a70aab000a6ad84acab8e7
+
+% 1 1 0 0ea218c9bfb71c450e6e77a15f33a0b6
+
+@ 0 1 0 002dfd4b4f9c334d08ed24e0bdf91332
++         label 3×2 bir matris
+
+% 1 1 0 06660a5b4ecec1ea1fa02299c77b540b
+
+% 2 1 0 00e70f05379df0a01d2415769148373e
+
+% 0 1 0 1f9d122d9141fd911232c1c7013dfc07
+
+% 1 1 0 10a487ca401c933210016444289303a0
+
+@ 0 1 0 191b068cc2c906b51de41d67117b86d5
++         label Çarpımları: iç boyutlar uyuşur, bu yüzden sonuç 2×2'dir
+
+% 1 1 0 0cdb70a3a28f80fa1595de2d7c3d5725
+
+% 2 1 0 16f94e638aacaf9000bfa2af7063cde7
+
+% 3 1 0 0f0913edf661429210d11c641b7879f7
+
+% 0 1 0 0c30b73114ff2df31f9de43ce1f2a4e2
+
+% 1 1 0 132d1f35bccb5d2706e42e97160b8ef8
+
+@ 0 1 0 025c19c6d5813f7a1119c96486ce4c5a
++         label Öteki sırada, 3×3
+
+% 1 1 0 1d6b85e32e56e7fa11e9b093c53a1412
+
+% 2 1 0 1010f259ff9065920d06cc707f9eaee6
+
+% 3 1 0 0aad1d6bcd784c320f0540c8a6d29a60
+
+% 0 1 0 12c5be79da91bcf71c653f828065b5db
+
+% 1 1 0 05378bfcc18bfea30c2e1a68d48f0696
+
+@ 0 1 0 0df2fd59684bf2eb014ff4ba80ab3191
++         label Bir matris çarpı doğru uzunlukta bir vektör
+
+% 1 1 0 05baddee8cc83c3306911753c13aafe0
+
+% 2 1 0 0e1036e09bbcb6cf0965ff194b861800
+
+% 0 1 0 0a539ff246d6902d05e67fd29faef369
+
+% 1 1 0 16f63992782c10651218e192e341b250
+
+@ 0 1 0 02509338b2f06439137cd5094b1af2ce
++         label Şekil uyuşmazlığı ise derlenmez
+
+% 1 1 0 08fe87edf43bccc604834839f0cc4b92
+
+% 2 1 0 0c54bda7c1015f531095ce39da6a0383
+
+% 0 1 0 08dc6b39878556b71b262deac4c47b47
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 10 0 1f1ea67d77365bc516df76def10bb59c
++       Aritmetik inline tür sınıfı örnekleriyle yapılır: aynı şekildeki matrisler arasında `+` ve `-`
++       (`.addable`, `.subtractable`), tekli `-` (`.negatable`), bir skalerle `*` ve `/`
++       (`.scalarMultiplicable`, `.scalarDivisible`), matris çarpımı (`.matrixMultiplicable`)
++       ve matris-vektör çarpımı (`.vectorMultiplicable`). İki matris arasındaki `*` her zaman
++       matris çarpımıdır, asla eleman eleman değildir. Kare matris ayrıca
++       `Matrix[element, n, n]` üzerinde genişletme olarak `determinant`, `trace`, `minor`, `cofactor`, `adjugate`, `inverse` ve `solve`'a
++       sahiptir; `Double`'lardan oluşan kare bir matris ise
++       `eigensystem`, `eigenvalues` ve `eigenvectors`'a sahiptir. Her işlem elemanın aritmetiğini
++       çözer; böylece niceliklerden oluşan bir matris toplanır, `Q32` rasyonellerinden oluşan bir matris de
++       kesin olarak çarpılır.
+
+% 2 1 0 02353ecd1d21984c1a4c2a13a8351b19
+
+% 3 1 0 1df33e4167bbde830ccd89fece6db9f9
+
+% 4 1 0 1cc921f5ea12f54208d131f109ceaa78
+
+% 5 1 0 009c3bd4562e08ff0ae3d745d742138a
+
+% 0 1 0 06b21ab1711cd7cb0fd1b6eafff6a708
+
+% 0 1 0 1b097172f6a6987406241e4fdd7fcd67
+
+% 0 1 0 02a4ca99c9dce70811acb1eb55b11344
+
+% 0 1 0 04e7ae1ad18c59ce146cc3b41def4616
+
+% 0 1 0 0c8715c658fcf962101ad4e614f85682
+
+% 0 1 0 06a4d228d9842f53098896943ee02bb8
+
+% 0 1 0 19ead65254a29f2e1c34bd703dc449a4
+
+% 0 1 0 1edf8d945d4f6a840809da822fb4f71f
+
+% 0 1 0 0af32bc81fc93e7313cc41aafb64b369
+
+% 0 1 0 059c03961e872a9d040d44605a583f82
+
+% 0 1 0 10296640812fa6f01be93934d350692d
+
+% 0 1 0 18f14c2699971b4112d5c6654e277be9
+
+% 0 1 0 1533d4359668d0e71ec6312469f7c992
+
+% 0 1 0 0b3895c3ac21d2c10094a678fdb0e329
+
+% 0 1 0 1dfc4d5056cc0f820791823dfce5c270
+
+% 1 1 0 0493b37faa19eb441705d41996785471
+
+@ 0 2 0 162375aab2f6f5411efd13c477d208ed
++       İki matris, bildirilen eleman türleri ne olursa olsun elemanları eşitse
++       eşittir. `toString` düz eleman listesidir, `[1, 2, 3, 4, 5, 6]`.
+
+% 0 1 0 07fa0d29d2b788f00cff9ebbaf1ae246
+
+% 0 1 0 1fd32ae8011feea314f351e48026007b
+
+@ 0 20 0 07d8ea15ce985ad3008938df645a2f8f
++   entry .apply   `Matrix[2, 3]((1, 2, 3), (4, 5, 6))`: satırlarından bir matris, şekil tür argümanları olarak
++       Transparent inline: satır ve sütun sayıları tür argümanı olarak verilir ve satır demetlerinden
++       oluşan demete karşı denetlenir — satır sayısı `Rows` olmalı, her satır
++       `Columns` eleman içermeli ve her eleman tek bir türde olmalıdır; bu tür
++       eleman türü olur. Tek satırlı bir matris `Tuple1` ile yazılır, `Matrix[1, 2](Tuple1((4,
++       6)))`. Eleman için bir `ClassTag` çağrı noktasında bulunur.
++   entry .identity   `Matrix.identity[Double, 3]`: belirli bir boyuttaki birim matris
++       Köşegende birler, başka her yerde sıfırlar; elemanın `Unital` ve `Zeroic`
++       örnekleriyle. Boyut, `ValueOf`'u olan bir tür argümanıdır. Inline'dır, bu yüzden yazmalar
++       türlendirilmiş dizi yazmalarıdır.
++   entry .zero   `Matrix.zero[Double, 2, 3]`: belirli bir şekildeki sıfır matris
++       Her eleman `Zeroic` sıfırıdır; şekil, `ValueOf`'ları olan iki tür argümanıdır.
++   entry .addable   aynı şekildeki iki matris arasında `m + n`: elemanlar çiftler hâlinde toplanır
++       Eleman türleri için `a is Addable by b to result` ve bir `ClassTag[result]` gerektiren
++       inline bir örnek; iki `Matrix[Double, 2, 2]` bir `dadd` döngüsüyle, nicelik
++       matrisleri ise birimi denetlenen toplamla toplanır. Farklı şekiller
++       derlenmez.
++   entry .subtractable   aynı şekildeki iki matris arasında `m - n`: elemanlar çiftler hâlinde çıkarılır
++   entry .negatable   `-m`: her elemanın işareti değiştirilir
++       `-Matrix[2, 2]((1, -2), (3, 4))`, `Matrix[2, 2]((-1, 2), (-3, -4))`'tür ve şuna eşittir:
+
+% 0 1 0 0ee8e3dbcf05297e03fe48952d217a47
+
+@ 0 44 0 1f182bd3c03b13150cd6bb672fe4d7bb
++   entry .scalarMultiplicable   `m*scalar`: her eleman skalerle çarpılır
++       `Matrix[2, 3]((1, 2, 3), (4, 5, 6))*10`, `Matrix[2, 3]((10, 20, 30), (40, 50, 60))`'tır.
++       Skaler yalnızca sağda olabilir. Bir `Matrix` işleneni bunun yerine `.matrixMultiplicable`'a,
++       bir `Vector` işleneni ise `.vectorMultiplicable`'a ulaşır.
++   entry .scalarDivisible   `m/scalar`: her eleman skalere bölünür
++       `Matrix[2, 3]((1, 2, 3), (4, 5, 6))/2`, `Matrix[2, 3]((0, 1, 1), (2, 2, 3))`'tür:
++       elemanlar, türleri nasıl bölünüyorsa öyle bölünür.
++   entry .matrixMultiplicable   `m*n`: matris çarpımı, yalnızca iç boyutların uyuştuğu yerde tanımlı
++       Bir `Matrix[a, rows, columns]` çarpı bir `Matrix[b, columns, rightColumns]` bir
++       `Matrix[result, rows, rightColumns]`'dır; `a is Multiplicable by b to result` ve
++       `result is Addable by result to result` gerektirir; sütun sayıları `ValueOf` olmalıdır. İç
++       boyutları farklı bir çarpım derlenmez. Asla eleman eleman değildir.
++   entry .vectorMultiplicable   `m*v`: bir matris çarpı `columns` uzunluğunda bir sütun vektörü; `rows` uzunluğunda bir vektör
++       `Matrix[2, 3]((1, 2, 3), (4, 5, 6))*Vector(7, 8, 9)`, `Vector(50, 122)`'dir ve
++       `Matrix.identity[Int, 3]*v`, `v`'dir. Yanlış uzunluktaki bir vektör derlenmez.
++   entry .inspectable   tek satırda hata ayıklama gösterimi: `⌈1 ∣ 2 ⫽ 3 ∣ 4⌋`
++       Satırlar `⫽` ile, bir satırdaki elemanlar `∣` ile ayrılır; `show`'un kullandığı uzun
++       köşeli parantezlerin yerini köşe parantezleri tutar. Elemanı `Inspectable` olan her matris için
++       kullanılabilir.
++   entry .showable   bir matrisi, sütunları sağa hizalı olarak uzun köşeli parantezler arasında bir ızgara biçiminde gösterir
++       Matrisin her satırı bir metin satırıdır; üstte `⎡ 1 2 ⎤`, altta `⎣ 3 4 ⎦`, aralarda `⎪ … ⎪`. Sütun genişliklerini
++       ölçmek için elemanın `Showable` olmasını ve kapsamda bir `Text is Measurable` (`import
++       textMetrics.uniformMetric`) bulunmasını gerektirir.
++   entry .determinant   kare bir matrisin determinantı, Laplace açılımıyla
++       `Matrix[element, n, n]` üzerinde bir genişletme; elemanın kendi türünde `Multiplicable`,
++       `Addable` ve `Subtractable` örneklerini gerektirir: `Matrix[3, 3]((2, -3, 1), (2, 0, -1), (1,
++       4, 5)).determinant` 49'dur. Kare olmayan bir matriste çağrılması derlenmez.
++       Açılım `n`'de üsteldir; şekilleri türlerde yazılan küçük matrislere
++       uygundur.
++   entry .trace   kare bir matrisin köşegeninin toplamı
++       Inline'dır, toplama çağrı noktasında çözülür:
++       `Matrix.identity[Int, 4].trace` 4'tür.
++   entry .minor   `m.minor(row, column)`: o satır ve sütun çıkarılmış matrisin determinantı
++   entry .cofactor   `m.cofactor(row, column)`: satır ve sütun indislerinin toplamının tek olduğu yerde işareti ters çevrilmiş minör
++       İşaret değiştirme için elemanın `Zeroic` örneğini gerektirir.
++   entry .adjugate   kofaktör matrisinin devriği; her halka üzerinde tanımlıdır
++       `Matrix[2, 2]((1, 2), (3, 4)).adjugate`, `Matrix[2, 2]((4, -2), (-3, 1))`'dir ve
++       `m*m.adjugate` determinant çarpı birim matristir. Bölme gerektirmez; bu yüzden
++       tamsayı matrisinin, tersi olmadığı yerde de bir ek matrisi vardır.
++   entry .inverse   kare bir matrisin tersi ya da tekilse `Unset`
++       Ek matrisin determinanta bölümüdür; halka işlemlerinin yanı sıra elemanın `Divisible`
++       örneğini de gerektirir: `Matrix[2, 2]((1.0, 2.0), (3.0, 4.0)).inverse`, `Matrix[2,
++       2]((-2.0, 1.0), (1.5, -0.5))`'tir; determinantı elemanın sıfırı olan bir matris ise
++       `Unset` verir. Kare olmayan bir matris derlenmez.
+
+% 2 1 0 1a03c0b479efaa421ce440b0ec255f9b
+
+% 3 1 0 1d1c969e10c6566711dda4f6a7d30621
+
+% 0 1 0 08555ff1d50b527c0265026b6994bbed
+
+% 0 1 0 045e4ae917a4433806522a04c48bad53
+
+% 1 1 0 1cafef948d5be81f0fe2bcb14ad4f3d3
+
+@ 0 39 0 1f80b51814969242047ae8821dbc79e5
++   entry .solve   `m.solve(b)`: Gauss eliminasyonuyla `m*x == b` koşulunu sağlayan `x` ya da tekilse `Unset`
++       Bir `Vector[element, n]` alan, kare bir `Matrix[element, n, n]` üzerinde bir genişletme;
++       kısmi pivotlama kullanır (sıfır pivot satırları takas eder) ve elemanın `Zeroic`,
++       `Subtractable`, `Multiplicable` ve `Divisible` örneklerini gerektirir: `Matrix[2, 2]((2.0, 1.0), (1.0,
++       3.0)).solve(Vector(3.0, 4.0))`, `Vector(1.0, 1.0)`'dir.
++   entry .eigensystem   simetrik bir `Double` matrisinin özdeğerleri ve özvektörleri ya da `Unset`
++       `Matrix[Double, n, n]` üzerinde, yalnızca simetrik bir matris için yakınsayan Jacobi
++       döndürmesiyle çalışan bir genişletme: simetrik olmayan (10⁻¹² toleransla) ya da
++       yakınsamayan bir matris için sonuç `Unset`'tir; aksi hâlde özdeğerlerin
++       bir `Vector[Double, n]` olarak ve özvektörlerin bir `Matrix[Double, n,
++       n]`'nin sütunları olarak oluşturduğu bir çifttir; her özvektör birim vektördür.
++   entry .eigenvalues   simetrik bir `Double` matrisinin özdeğerleri ya da `Unset`
++       `Matrix[2, 2]((2.0, 1.0), (1.0, 2.0)).eigenvalues` 1,0 ve 3,0'ı içerir;
++       `eigensystem`'ın ilk yarısıdır.
++   entry .eigenvectors   simetrik bir `Double` matrisinin sütunlar olarak özvektörleri ya da `Unset`
++       `eigensystem`'ın ikinci yarısı.
++   entry #rows   bir değer olarak satır sayısı
++   entry #columns   bir değer olarak sütun sayısı
++   entry #elements   satır öncelikli olarak, dondurulmuş bir `Array[element]^{}` biçiminde elemanlar
++   entry #apply   `m(row, column)`: sıfırdan başlayan indisle tek bir eleman
++       Inline'dır; bu yüzden bir `Matrix[Double, m, n]`'den okuma bir `daload`'dur. Aynı zamanda
++       bir matris olan `Affine` üzerinde iki sayıya uygulama bu erişimcidir; nokta dönüşümünün
++       `transform` olarak adlandırılmasının nedeni budur.
++   entry #row   `m.row(i)`: bir `Vector[element, columns]` olarak bir satır
++       Inline'dır; çağrı noktasında eleman için bir `ClassTag` varsa türlendirilmiş dizi erişimiyle,
++       yoksa yansıma yoluyla kopyalar; böylece çağırandan asla bir tane istemez.
++   entry #column   `m.column(j)`: bir `Vector[element, rows]` olarak bir sütun
++   entry #transpose   devrik, bir `Matrix[element, columns, rows]`
++       Eleman için bir `ClassTag` gerektirir; `m.transpose.transpose == m`.
++   entry #submatrix   `m.submatrix(row, column)`: o satır ve sütun çıkarılmış, her boyutta bir küçük matris
++       `Matrix[element, rows - 1, columns - 1]` türündedir; `Matrix[2, 3](…).submatrix(0, 1)` bir
++       `Matrix[Int, 1, 2]`'dir.
++   entry #frobeniusNorm   elemanların karelerinin toplamının karekökü
++       Inline'dır; elemanın `Multiplicable`, `Addable` ve `Rootable[2]` örneklerini gerektirir:
++       `Matrix[2, 2]((3.0, 0.0), (0.0, 4.0)).frobeniusNorm` 5,0'dır.
++   entry #rank   Gauss eliminasyonuyla rank
++       Doğrusal bağımsız satırların sayısı; elemanın `Zeroic`,
++       `Subtractable`, `Multiplicable` ve `Divisible` örneklerini gerektirir; her şekil için tanımlıdır:
++       `Matrix[2, 2]((1.0, 2.0), (2.0, 4.0)).rank` 1'dir.
+
+@ 0 1 0 044d376f39c83a6901d7c0eae8715f66
++ entry .Affine   bir 2B afin dönüşüm: SVG ve PDF'in altı sayısından kurulan 3×3 bir matris
+
+% 1 1 0 1db0d5be80fd5da30c163ac94d22e9da
+
+@ 0 3 0 1977e8589f4f181a17ffebd022b81e50
++       `Affine[element]`, `Matrix[element, 3, 3]`'ün opak bir alt türüdür ve iki boyutlu bir afin
++       dönüşümün homojen matrisini tutar; SVG'nin `matrix(a, b, c, d, e, f)` ve PDF'in `a b c d e f cm`
++       ifadelerinin paylaştığı sırayla verilen altı canlı girdiden kurulur:
+
+% 0 1 0 0d2523ced4fb8ce31bd4b9e3b3275137
+
+% 0 1 0 10560dcb6382d41e0af4817d9bfc9334
+
+% 0 1 0 1fa6ddc7f7b9de800aa94e1d45a580f7
+
+@ 0 4 0 145251692c72567f103c9476efa9094d
++       ve sütun vektörleri üzerinde işler. `transform` onu bir noktaya uygular, `andThen` ise ikisini birleştirir;
++       genel matris çarpımının yirmi yedi çarpması yerine sırasıyla altı ve on iki
++       çarpmayla, eleman aritmetiği satır içine alınarak. Birleştirme sırası, SVG ve PDF
++       kurallarının ayrıştığı tek yerdir; bu yüzden `*` yerine adlandırılmış bir işlemdir.
+
+% 2 1 0 1437b632e627b1d507e45bed1438736c
+
+% 3 1 0 02b46cb78d69e0f1008c75bf86c5d613
+
+% 0 1 0 1d8767710e1c95ab06e950ff91f6a026
+
+% 0 1 0 1dc100e003bf2f7b16777ab637bdf2d9
+
+% 0 1 0 124c89b507bd28dd05ba071f1d51e1d2
+
+% 0 1 0 1e840ebd672669f1040a86a9cf979e94
+
+% 0 1 0 1f78056ce8ead34f0dc73ffedef988da
+
+% 1 1 0 0dcc2ec929c6b2f41b28bce59c6bf31c
+
+@ 0 6 0 0f7b9bbbe15588531517972506a412ea
++       `transform` ve `andThen`, `import soundness.*` altında adlarıyla içe aktarılmalıdır:
++       şemsiyenin genel `transform`'u (savagery'nin) ve `andThen`'i (fonksiyonlar üzerinde) orada sözcüksel olarak
++       kapsamdadır ve sözcüksel bir genişletme companion nesnesininkinden önce gelir ve başarısız olduğunda
++       sıradakine geçmek yerine kendi hatasını bildirir. Bir `Matrix` olduğu için `Affine` her matris
++       işlemine de sahiptir, `apply(row, column)` dahil; nokta dönüşümünün
++       `apply` olmamasının nedeni budur.
+
+% 1 1 0 068e4ecebed125c604d561af502913a2
+
+@ 0 14 0 06212cada443bc6e0c448db5fafcd345
++   entry .apply   `Affine[Double](a, b, c, d, e, f)`: altı girdisinden bir dönüşüm
++       Sabit alt satır için elemanın `Zeroic` ve `Unital` örneklerini ve bir `ClassTag` gerektirir.
++       `Matrix` oluşturucularının aksine inline değildir; böylece sonucu çağrı noktasında
++       bir `Affine` olarak görülür.
++   entry .identity   `Affine.identity[Double]`: birim dönüşüm
++   entry .a   ilk girdi: x ölçeği
++   entry .b   ikinci girdi: y eğikliği
++   entry .c   üçüncü girdi: x eğikliği
++   entry .d   dördüncü girdi: y ölçeği
++   entry .e   beşinci girdi: x ötelemesi
++   entry .f   altıncı girdi: y ötelemesi
++   entry .transform   `affine.transform(x, y)`: `(a·x + c·y + e, b·x + d·y + f)` noktası
++       Inline'dır; elemanın kendi türünde `Multiplicable` ve `Addable` örneklerini gerektirir; bir
++       `Affine[Double]` bir noktayı altı `dmul` ve dört `dadd` ile dönüştürür. Adıyla içe aktarılır:
+
+% 0 1 0 0a59f173921ff69e14eb96f85651583c
+
+@ 0 4 0 163386574e4d00310e79cfca4c61b896
++   entry .andThen   `first.andThen(next)`: önce `first`'ü, sonra `next`'i uygulayan dönüşüm
++       Sütun vektörü çarpımı `next*first`; bu, PDF'in satır vektörü çarpımı `first*next`'tir ve
++       altı canlı girdiye özelleştirilmiştir. Elemanın `Multiplicable`, `Addable`,
++       `Zeroic`, `Unital` örneklerini ve bir `ClassTag` gerektirir. Adıyla içe aktarılır: `import mosquito.Affine.andThen`.
+
+@ 0 5 0 118bca2c7278738e074b3c6f9d0c6725
++ entry .slide   `list.slide(n)`: bir listenin kayan pencereleri, `n` boyutlu `Vector`'lerden oluşan tembel bir `Chain` olarak
++     `List[element]` üzerinde bir genişletme (bir `ClassTag` gerektirir): `List(1, 2, 3, 4).slide(2)`
++     `Vector(1, 2)`, `Vector(2, 3)`, `Vector(3, 4)` zinciridir; her biri argümana göre
++     türlendirilmiş bir `Vector[element, n.type]`'dir, `Vector.take` ile kurulur ve
++     `n`'den az eleman kaldığında durur.
+
+@ 0 1 0 131caaa5fe0272d8026e53c2561d7d65
++ entry .internal   `Vector` sınıfının, genişletme metotlarının ve inline eleman aritmetiğinin evi
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 15 0 0383c7df731c4e6b013df1479f34d62c
++       Doğrudan kullanım için değildir: nesne, `Vector`'ün inline örneklerinin elemanın
++       kendi işlemini genişletme noktalarında çözebilmesi için vardır. `Vector` buradan
++       `mosquito` paketine dışa aktarılır ve tam açıklaması oradaki sayfasındadır; oluşturucuları ve
++       örnekleri bu `Vector` girdisinde belgelenmiştir. Burada bildirilen,
++       vektör üzerindeki genişletme metotları — `element`, `apply`, `list`, `iarray`, `size`, `norm`,
++       `map`, `unitary`, `dot` ve iki `cross` çarpımı —
++       `import soundness.*` ile kullanılabilir.
++   entry .Vector   vektör sınıfı ve companion nesnesi; bkz. `mosquito.Vector`
++     entry .apply   `Vector(1, 2, 3)`: bir demetten vektör; boyutu ve eleman türü çıkarılır
++         Her demet üzerinde transparent inline bir oluşturucu: boyut demetinkidir,
++         eleman türü ise bileşenlerinin türüdür ve bunların hepsi aynı olmalıdır — `Vector(1,
++         2.0)` bir `AnyVal` vektörü yerine bir derleme hatasıdır, _Cannot prove that Int | Double =:= Int_.
++         Tek bileşenli bir vektör `Vector(Mono(42))`'dir, çünkü `Vector(42)`
++         42'nin kendisini demet olarak alırdı. Depolama, elemanın sınıfından bir dizidir ve çağrı noktasındaki bir
++         `ClassTag` ile bulunur; böylece bir `Vector(2.0, 4.0)` kutulama olmadan okunur ve hesaplanır.
+
+% 2 1 0 0c4609ce8d51b2ea02f8495b4dfabbc5
+
+% 3 1 0 0f13bab761920b900c2015056e8aa3a0
+
+% 0 1 0 1084ce22168fe358156691d11e979518
+
+% 0 1 0 1259869ebaf041ba07e511bbb577b9f9
+
+% 0 1 0 1a2f2f1fe7e0f3c612b9831bce67bf27
+
+% 1 1 0 1fd8e905092441e90267920889b591c7
+
+@ 0 5 0 0493f46ec9901dcf07dc3056ff155362
++     entry .take   `Vector.take(list, n)`: bir listenin ilk `n` elemanı bir vektör olarak ya da daha azsa `Unset`
++         Boyutu yalnızca çalışma zamanında bilinen durum için oluşturucu: sonuç,
++         argümanın tekil türüyle türlendirilmiş bir `Vector[element, n.type]`'dir ve liste
++         çok kısaysa `Unset`'tir. `Vector.take(Nil, 0)` boş vektördür. Eleman için bir `ClassTag`
++         gerektirir.
+
+% 2 1 0 1465d2f9b11e86d711bbfbbf862b0edd
+
+% 3 1 0 10dac79786bfa60a005fdf784327db74
+
+% 0 1 0 06d0acb42eac51a71a85fc969a4f1c06
+
+% 0 1 0 0c9e66012e2841c0015043e6a40b310c
+
+% 1 1 0 007db9d3fdfab0fa1621780808ada384
+
+@ 0 65 0 0cb21e6c903104ab09b5089d4e2ca758
++     entry .addable   aynı boyuttaki iki vektör arasında `v + w`: elemanlar çiftler hâlinde toplanır
++         İki eleman türü için `value is Addable by value2 to result` ve bir `ClassTag[result]`
++         gerektiren inline bir örnek; sonuç bir `Vector[result, size]`'dır. Eleman
++         toplaması genişletme noktasında çözülür; böylece iki `Vector[Double, n]` bir `dadd`
++         döngüsüyle, iki nicelik vektörü ise quantitative'in birimi denetlenen toplamıyla toplanır:
++         `Vector(1.0*Foot, 1.0*Foot) + Vector(3.0*Metre, 4.0*Metre)` metre cinsindendir.
++         Farklı boyutlar derlenmez.
++     entry .subtractable   aynı boyuttaki iki vektör arasında `v - w`: elemanlar çiftler hâlinde çıkarılır
++         `.addable` gibidir; `value is Subtractable by value2 to result` gerektirir.
++     entry .negatable   `-v`: her elemanın işareti değiştirilir
++         `value is Negatable to result` gerektirir; `-Vector(1, -2, 3)`, `Vector(-1, 2, -3)`'tür.
++     entry .scalarMultiplicable   `v*scalar`: her eleman skalerle çarpılır
++         `value is Multiplicable by scalar to result` gerektirir: `Vector(1, 2, 3)*2`, `Vector(2, 4,
++         6)`'dır ve `Vector(1.0*Metre, 2.0*Metre)*2.0` bir metre vektörüdür. Skaler yalnızca
++         sağda olabilir; `2*v` tanımlı değildir. Bir `Vector` işleneni bunun yerine `.vectorMultiplicable`'a
++         ulaşır, çünkü hiçbir eleman bir vektörle çarpılmaz.
++     entry .scalarDivisible   `v/scalar`: her eleman skalere bölünür
++         `value is Divisible by scalar to result` gerektirir: `Vector(2.0, 4.0)/2.0`, `Vector(1.0,
++         2.0)`'dır ve `Vector(7, 8, 9)/2`, `Vector(3, 4, 4)`'tür; elemanlar nasıl bölünüyorsa öyle,
++         yani tamsayı bölmesiyle.
++     entry .vectorMultiplicable   aynı boyuttaki iki vektör arasında `v*w`: elemanlar çiftler hâlinde çarpılır
++         Hadamard çarpımı; `value is Multiplicable by value2 to result` gerektirir:
++         `Vector(1, 2, 3)*Vector(4, 5, 6)`, `Vector(4, 10, 18)`'dir ve iki metre vektörü
++         çarpılınca bir metrekare vektörü verir. Skaler çarpım `dot`'tur. Farklı boyutlar
++         derlenmez.
++     entry .vectorDivisible   aynı boyuttaki iki vektör arasında `v/w`: elemanlar çiftler hâlinde bölünür
++         `Vector(8, 9)/Vector(2, 3)`, `Vector(4, 3)`'tür.
++     entry .inspectable   tek satırda hata ayıklama gösterimi: `⟨1 ∣ 2 ∣ 3⟩`
++         Elemanı `Inspectable` olan her vektör için kullanılabilir; `∣` ayırıcısı,
++         `Matrix`'in bir satırdaki elemanlar arasında kullandığı ayırıcıdır.
++     entry .showable   bir vektörü uzun parantezler arasında bir sütun olarak gösterir
++         `Vector(1, 3, 6).show` üç satırdır, `⎛ 1 ⎞`, `⎜ 3 ⎟`, `⎝ 6 ⎠`; elemanlar
++         en genişine göre sağa hizalanır. İki bileşenli vektörün orta satırı yoktur, tek bileşenli vektör ise
++         `( 42 )` olur. Elemanın `Showable` olmasını, boyutun bir `ValueOf` olarak bulunmasını ve elemanların
++         genişliklerini ölçmek için kapsamda bir `Text is
++         Measurable` (`import textMetrics.uniformMetric`) bulunmasını gerektirir.
++     entry #data   elemanın kendi sınıfından dondurulmuş bir `Array[element]^{}` olarak bileşenler
++   entry .element   `v.element(i)`: sıfırdan başlayan indisle tek bir bileşen
++       Inline'dır; bu yüzden bir `Vector[Double, n]`'den okuma bir `daload`'dur. Sınır kanıtı
++       gerekmez ve aralık dışındaki bir indis istisna fırlatır.
++   entry .apply   `v(i)`: sıfırdan başlayan indisle tek bir bileşen; `element` ile aynıdır
++   entry .list   bir `List[element]` olarak bileşenler
++   entry .iarray   saklandıkları dondurulmuş `Array[element]^{}` olarak bileşenler
++   entry .size   türdeki boyuttan, bir değer olarak bileşen sayısı
++   entry .norm   Öklid uzunluğu: bileşenlerin karelerinin toplamının karekökü
++       Inline'dır; elemanın, yine elemana dönen `Multiplicable`, `Addable` ve `Rootable[2]` örneklerini
++       gerektirir: `Vector(3.0, 4.0).norm` 5,0'dır ve bir metre vektörünün normu metre cinsindendir.
++   entry .map   `v.map(f)`: her bileşene `f` uygulanmış, aynı boyutta bir vektör
++       Fonksiyon inline'dır, bir `Function1` üzerinden değil döngü gövdesinde uygulanır; bu yüzden
++       ilkel bir eleman yol boyunca kutulanmaz. Sonuç için bir `ClassTag` verildiğinde eleman türünü
++       değiştirebilir (`Vector(1, 2, 3).map(_.toString)`).
++       `Vector(1.0*Metre, 2.0*Metre).map(_*Metre)` bir metrekare vektörüdür.
++   entry .unitary   aynı yöndeki birim vektör, bir `Vector[Double, size]`
++       Her bileşen `norm`'a bölünür: `Vector(3.0, 4.0).unitary`, `Vector(0.6, 0.8)`'dir.
++   entry .dot   `v.dot(w)`: aynı boyuttaki iki vektörün skaler çarpımı
++       Çiftler hâlindeki çarpımların toplamı, elemanın `Multiplicable` örneğinin verdiği türde:
++       `Vector(1, 2, 3).dot(Vector(4, 3, 7))` 31'dir ve `Vector(5*Inch, 2*Inch,
++       Inch).dot(Vector(2*Inch, 3*Inch, 6*Inch))` 22 inç karedir. Inline'dır; eleman
++       aritmetiği çağrı noktasında çözülür. Farklı boyutlar derlenmez.
++   entry .cross   `v.cross(w)`: üç ya da yedi boyutta vektör çarpımı
++       `Vector[left, 3]` ve `Vector[left, 7]` üzerinde iki aşırı yükleme — vektör çarpımının var olduğu
++       yalnızca bu iki boyut — her biri elemanın `Multiplicable`, `Addable`
++       ve `Subtractable` örneklerini gerektirir: `Vector(1, 2, 3).cross(Vector(4, 3, 7))`, `Vector(5, 5, -5)`'tir;
++       ters değişmeli ve her iki işlenene diktir. Yedi boyutlu çarpım
++       Fano düzleminin indis üçlülerini izler. Başka hiçbir boyut derlenmez.

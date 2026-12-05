@@ -1,0 +1,45 @@
+jiku 2 language
+
+% 0 1 0 1bc754d2e778c69a15b91caa7fa0a128
+
+@ 0 1 0 0ad69af0389d574605401f25b185d497
++ Aviation bir saat dilimi veritabanı (TZDB) dosyasını ayrıştıramadığında bildirilir.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Neden
+
+@ 0 3 0 0c3318bdb7a9607608d61d09f67b7918
++ `Tzdb.Error`, IANA TZDB okunurken fırlatılır. Her varyant,
++ bozulmanın ya da beklenmeyen içeriğin türünü belirtir. İleti
++ satır numarasını bildirir: `the timezone could not be parsed
+
+% 0 1 0 07063b8ecab44ce117cfe3aea8edd51c
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Varyantlar
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+% 0 1 0 133607202c453f4d07e389cb8783100f
+
+@ 0 12 0 140359a9d59bc66e0c9225e0ca6b2ad1
++ column  Gerekçe
++ column  Anlam
++ column  İleti
++ column  Çözüm
++ row  `↯/s.73.6.1`  `CouldNotParseTime`  Satırdaki bir zaman değeri ayrıştırılamadı.  `[↯/s.73.6.1] the timezone could not be parsed at line 42: could not parse time 25:00`  Kaynak TZDB dosyasını onarın ya da farklı bir kopya kullanın.
++ row  `↯/s.73.6.2`  `UnexpectedRule`  Ayrıştırıcının beklemediği bir yerde bir `Rule` satırı göründü.  `[↯/s.73.6.2] the timezone could not be parsed at line 42: unexpected rule`  Dosyanın belgelenen TZDB yapısına uyduğunu doğrulayın.
++ row  `↯/s.73.6.3`  `UnexpectedLink`  Beklenmeyen bir konumda bir `Link` satırı göründü.  `[↯/s.73.6.3] the timezone could not be parsed at line 42: unexpected link`  Dosyanın belgelenen TZDB yapısına uyduğunu doğrulayın.
++ row  `↯/s.73.6.4`  `UnexpectedZoneInfo`  Olmaması gereken bir yerde bir bölge bilgisi satırı göründü.  `[↯/s.73.6.4] the timezone could not be parsed at line 42: unexpected zone info`  Dosyanın belgelenen TZDB yapısına uyduğunu doğrulayın.
++ row  `↯/s.73.6.5`  `UnparsableDate`  Satırdaki bir tarih alanı ayrıştırılamadı.  `[↯/s.73.6.5] the timezone could not be parsed at line 42: the date could not be parsed`  Sorunlu satırı onarın.
++ row  `↯/s.73.6.6`  `BadZoneInfo`  Bir bölge bilgisi satırının içeriği yapısal olarak geçersizdi.  `[↯/s.73.6.6] the timezone could not be parsed at line 42: bad zone information: [ Elsinore Hamlet Yorick ]`  Satırın doğru sayıda ve sırada sütuna sahip olduğunu doğrulayın.
++ row  `↯/s.73.6.7`  `BadName`  Bir ad (bölge ya da kural) sözdizimsel olarak geçersizdi.  `[↯/s.73.6.7] the timezone could not be parsed at line 42: the name verona/Juliet! is not valid`  Yalnızca TZDB sözdiziminin izin verdiği karakterleri kullanın.
++ row  `↯/s.73.6.8`  `NoTzdbFile`  Adı verilen TZDB dosyası sınıf yolunda bulunamadı.  `[↯/s.73.6.8] the timezone could not be parsed at line 0: the zonefile europe could not be found on the classpath`  TZDB kaynaklarının sınıf yoluna dahil edildiğinden emin olun; Aviation dağıtımı bunları sağlar.
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Ayrıca bakınız
+
+@ 0 1 0 16d615c5fcec4f8919f3545a78d6afc4
++ - Kaynak: `lib/aviation/src/core/aviation.Tzdb.scala`

@@ -1,0 +1,632 @@
+jiku 2 language
+
+@ 0 1 0 054b0dfa99aa4b250eea7e68995a6f6d
++ ## Test
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Hakkında
+
+@ 0 3 0 068d3dd73fdc22350ecfd544b80a16c4
++ Bir test bir değerdir. Neyi doğruladığını adlandırır ve bir değer üretir; bir doğrulama da o
++ değer için neyin geçerli olması gerektiğini belirtir. Bu çekirdeğin çevresinde, çoğu çatının
++ sahip olmadığı iki yetenek bulunur.
+
+@ 0 3 0 0f5235f33e9db48a1763b2433f865b95
++ Bir eşitlik doğrulaması başarısız olduğunda rapor iki `toString` değildir. Yapısal bir
++ *karşıtlıktır*: beklenen ve gözlenen değerin alan alan, öğe öğe hizalanmış, gerçek farkları
++ vurgulanmış bir farkı.
+
+@ 0 4 0 16bb629289acaff600252b733a8404ce
++ Ayrıca testler, kodun *derlenmediğini* doğrulayabilir. [Derleme zamanında][compiletime] o kadar
++ çok denetim yapılır ki bu önemlidir: reddedilmesi gereken bir blok yakalanır ve derleme hataları
++ incelenecek değerlere dönüşür. Bir şeyin imkânsız olduğunu test etmek, [doğruluk](../../philosophy/correctness.md)
++ üzerine kurulu bir kütüphanenin en çok yapması gereken şeydir.
+
+@ 0 1 0 10843a9f29dc8aba14c96b352c90d891
++ ### Test üzerine
+
+@ 0 2 0 1bf640b15f6ec5c10e9eb15d26d866c8
++ Bir test çatısının asıl ürünü, başarısızlık durumundaki çıktısıdır. İki uzun dize olarak
++ yazdırılmış "X bekleniyordu ama Y bulundu", farkı gözle bulmayı okura bırakır.
+
+@ 0 3 0 0b8243dbe9069c351eaec5b8c0190c21
++ Ayrıca değişmezleri tür sisteminde yaşayan bir kod tabanında, doğrulanması gerekenin yarısı tam
++ olarak belirli kodun yazılamayacağıdır. Sıradan bir test bunu hiç ifade edemez, çünkü önce
++ derlenmesi gerekirdi.
+
+@ 0 2 0 075f946654c196f11d6ee1990a7ddeeb
++ Burada ikisi de ele alınır. Başarısızlıklar yapılandırılmış karşılaştırmalar olarak gösterilir ve
++ derleme hataları kendi başlarına test konusudur. Her şey `soundness` paketinden gelir:
+
+% 2 1 0 1bb0648d0432983507f82d5274dceedf
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 18ae396b9904f6e1093e5037604e75ac
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 1 1 0 136db627b754cbf6014cc8648b37c4d8
+
+@ 0 2 0 13df8692c655857a18f1aabd0569e588
++ Bu sayfadaki örnekler, bir test çalıştırıcısının çalıştıracağı testleri bildirir; bu yüzden
++ burada derlenir ama çalıştırılmaz.
+
+@ 0 1 0 031a6f646f190b7405d86ad531625910
++ ### Süitler ve testler
+
+@ 0 2 0 1050246d7f4275c91cd7d7a33c0fa261
++ Bir süit `run()` metodunu gerçekleştirir. Bir test, incelenen ifadeyi sarar ve değeri üzerinde
++ doğrulama yapar; `suite` ise ilgili testleri gruplar:
+
+% 2 1 0 071bc2dc742d18b9160a395869749436
+
+% 0 1 0 02960b3889d25267088229b73a633bb9
+
+% 0 1 0 07c972ede95ca1f20f3b89f978cb2ef1
+
+% 0 1 0 04164ed437dfb55119c214d188dea4ee
+
+% 0 1 0 1c0affbd98d8be040709a42bd7fe1a20
+
+% 0 1 0 1096a64c01a3bb53107923eca3ef1dbb
+
+% 0 1 0 11b11764a6b3b8b21577e28a4449bf10
+
+% 1 1 0 1f0c3bf25e2c7c9d1bff9f03e3987096
+
+@ 0 1 0 0b898df13494188209b620f31c1ceb22
++ Bir test üç doğrulamadan biriyle biter:
+
+% 2 1 0 17103548346d567811231dd6cf673a7b
+
+@ 0 6 0 1fc282eae73e0ade0510082d94183066
++ column  Doğrulama
++ column  Doğruladığı
++ column  Döndürür
++ row  `assert`  değer için bir yüklem geçerlidir  hiçbir şey
++ row  `check`  değer için bir yüklem geçerlidir  değerin kendisi, üzerinde başka işlemleri zincirlemek için
++ row  `matches`  değer bir örüntüye uyar  hiçbir şey
+
+% 1 1 0 1f059ae58b4ffd9f04fe7ab2201b7a23
+
+@ 0 3 0 1f3bb45fe150f69b01c2e84395c70186
++ Geçmesi *gereken* ama henüz geçmediği bilinen bir test, diğerleri gibi, bir `aspirationally`
++ bloğu içinde yazılır. İçindeki her doğrulama bir hedef olarak kaydedilir. Ne derlemeyi başarısız
++ kılar ne de unutulur; geçmeye başladığında ayrıca raporlanır.
+
+% 2 1 0 02e06008fdbf444404efde30f56ecba9
+
+% 0 1 0 092cb0422a225fcf050c85d6e64ff526
+
+% 0 1 0 1005b761ebf4130f14f34b91b3b9c216
+
+% 0 1 0 078a2cd2aebf32c9171810b26f678622
+
+% 0 1 0 0edca99c6ca6c51601842ec3b7f07b29
+
+% 1 1 0 1cedbbf0c20e74df1cef7a1624e0498d
+
+@ 0 1 0 14382d5e6f84ec0518511fd782d2977a
++ Tam eşitliğin yanlış olduğu sayısal durumlar için yaklaşık karşılaştırma yerleşik olarak gelir:
+
+% 2 1 0 1022639edcbc2fa7122a2feb718f735d
+
+% 0 1 0 10b3b1ef2cf3b8da12c8bbd0493dd4c8
+
+% 0 1 0 11b2467694dae1710cb685eef0622de1
+
+% 0 1 0 12a8597dd839db811476073015213d28
+
+% 0 1 0 1d22717ac18389b01dbc77ffcf88bdef
+
+% 0 1 0 00dc4015f835a51d1139ebd8fb2c223e
+
+% 1 1 0 19b305169aae541105cc530c968a3454
+
+@ 0 3 0 0c6371914fbadb8c094633d22aa35643
++ Bir testin bir *takma adı* da olabilir: onu kalıcı olarak adlandıran, derleme zamanında
++ denetlenen bir tanımlayıcı. Böylece bir seçim ya da bir grafik, açıklaması yeniden yazıldıktan
++ sonra bile teste ulaşabilir:
+
+% 2 1 0 04b5b07b4288e94b157910507857144d
+
+% 0 1 0 1c6d89ab7031ac191aa8d2f7567708f6
+
+% 0 1 0 040e178506172a3806ae0a2658880561
+
+% 1 1 0 1b0cca802640bc011b52ebe9762b9286
+
+@ 0 1 0 0773e0aa35d3de19052386ce871d2207
++ ### Bir test nereye aittir
+
+@ 0 4 0 14313f50e9f4911b08dcb94acdd371dd
++ Bir süitin bir başlığı ve bir *kimliği* vardır. Bir seçim ve bir yol, süiti kimliğiyle tanır.
++ Kimlik ya başlıktan önce bir dize sabiti olarak verilir ya da başlıktan türetilir: harfleri ve
++ rakamları küçük harfle, diğer her şeyin her ardışık dizisi için bir `-` ile. Bu süitlerin
++ ilki `fume run parser` ile, ikincisi `fume run parser-tests` ile çalıştırılır:
+
+% 2 1 0 1b0e488bbe08a34817814d1b33074ee7
+
+% 3 1 0 09140baa45ec49771db578a0f1ab7e24
+
+% 4 1 0 1f2c3b46db08211e0d7fa6252455b261
+
+% 0 1 0 0f8ce00025dd344c1c3c17382c5ad387
+
+% 0 1 0 154e1de62c60320f0aa3edfd5be8c853
+
+% 1 1 0 19e916feef5cca9510fc27bacc1436ad
+
+@ 0 2 0 152ae69d1f5b845114a77496a768c7a1
++ Soundness'ın kendi süitleri her zaman bir kimlik verir; [test standardının](../../standards/testing.md)
++ belirttiği gibi bu kimlik kütüphanenin kendisini değil, ne işe yaradığını adlandırır.
+
+@ 0 5 0 0481a74e6f8bed7e0fbde79e9b688cbb
++ Verilen bir kimlik aynı zamanda bir *türdür*.
++ `Suite("parser", m"Parser tests")` gövdesi içinde, `test` ve `suite`'in aldığı [bağlamsal değer][contextual value]
++ bir `Testable of "parser"`'dır ve her `suite` bloğu aynı türü aktarır. Bu yüzden derleyici,
++ derlediği her testin hangi süit için bildirildiğini bilir ve hiçbiri için bildirilmemiş bir
++ `test`'i reddeder.
+
+@ 0 2 0 11bab6f19208f15208af64b72dbf6fc4
++ Kendi metotlarında yazılan testler, ikinci sürümün gösterdiği gibi, süiti kimliğiyle metodun
++ imzasında adlandırır:
+
+% 2 1 0 1ec25051c131c4740a1011a88ea012cd
+
+% 0 1 0 081300dfc87960c503c491571d55f687
+
+% 1 1 0 0ddedbcb04a5d07b02bf6328d85111ec
+
+% 0 1 0 0157127dc589446d1171f1ee78cbb241
+
+% 1 1 0 0cdc7fbf7b94e14d0f3a2f4062e61eec
+
+% 0 1 0 1dee046c3f7e7eee1b4f98799669803c
+
+% 0 1 0 005b58f2c611d8f71d8eb69bf426213c
+
+% 0 1 0 1fa83e7b0372f96b1ccfa8300782788f
+
+% 0 1 0 18d2279a23523aed01989e084081c5b1
+
+% 0 1 0 019217b26f08dbb505da495488000af7
+
+% 1 1 0 1592fdb1d165c91711230d7ba3042970
+
+% 0 1 0 0a5c938f35c8bffc1d74ba6d6956a906
+
+% 1 1 0 0478911e3903bb830fb1a9a5a04bd82f
+
+% 0 1 0 1457ee408fccd7500ff8a0626c5c90f9
+
+% 0 1 0 194f80834031ff480e8a3f0c4ed07071
+
+% 0 1 0 0505914d45a7d63910e10da63e9d8742
+
+% 0 1 0 1d85cce3795bbdda150fc5b52c3dd455
+
+% 0 1 0 14d52f2e13f4198c1a09a30fb8245797
+
+% 1 1 0 07884a265bb977720afe09914cd2cf65
+
+% 1 1 0 136d267ff733a60e0f6246170d49df5f
+
+@ 0 2 0 0ba661eccfd641c5158ec75433fb9dce
++ Kimliği türetilmiş bir süitin, onu adlandıracak bir sabiti yoktur. Testleri ya gövdesinde ya da
++ süit üzerinde jenerik olan bir metotta yazılır:
+
+% 0 1 0 163d2e424cc69f8e06c676b07b80340a
+
+@ 0 6 0 03a16370831bcb6d18e0ab5316bda40c
++ Bir derleyici eklentisi bunu türlendirilmiş koddan okur ve süit indeksinin yanına,
++ `META-INF/probably/tests` içine testlerin bir indeksini yazar: her testin hiyerarşideki yeri,
++ türü, takma adı, etiketleri ve nerede bildirildiği. Böylece bir araç, hiçbir şey çalıştırmadan bir
++ sınıf yolundaki testleri listeleyebilir, adlarını tamamlayabilir ve onları süitlere düzenleyebilir.
++ Buna karşılık bir süit çalıştırılarak elde edilen bir liste, testlerinin çevresindeki her
++ deyimi yürütür.
+
+@ 0 5 0 0abf6ab1b61082af1597be04c21b9501
++ Bazı testler bu şekilde bilinemez: örneğin bir derlemin her dosyası için bir test ya da
++ programın kendi `Runner`'ı üzerinde çalıştırılan ve hiçbir süite ait olmayan testler. Bunlar
++ bir `impromptu` bloğu içinde bildirilir. Bu blok `test` ve `suite`'i bir `Suite` gibi, varsa
++ çevreleyen süitin konumunda kabul eder, ancak onları indeksin dışında bırakır. Bir araç
++ onları çalıştıkça öğrenir.
+
+% 2 1 0 0135c506667a9f1f1b94a721fba5db74
+
+% 0 1 0 14c504fa3f8d2dde02d7ef76d4f7fd5e
+
+% 0 1 0 144ceeefae5fa16f02d3fdfe9494999f
+
+% 0 1 0 1538783083dbe30b179784ba58f6ff41
+
+% 1 1 0 15c7b9d4affec4521df6b52d39a40645
+
+@ 0 2 0 18ea8f832c7ea3371450a9421104bf1a
++ Hesaplanmış bir ada sahip olup bir `impromptu` bloğu içinde *olmayan* bir test, adının sabit
++ kısımlarıyla yine de indekslenir.
+
+@ 0 1 0 0de98f342d74898b1ca5793e5b9f54d4
++ ### Bir testi eksenlere yaymak
+
+@ 0 3 0 03f2f29c058d12a3094dbffe2cbcfd91
++ Bir test bir ad ve sıfır ya da daha fazla *eksendir*. Bir eksen verildiğinde gövde her değer
++ için bir kez çalışır ve her karar o koordinatta kaydedilir. Böylece tek bir test, başarısızlıkları
++ hep aynı adı bildiren bir döngüye dönüşmeden bir durum ailesini kapsar:
+
+% 2 1 0 05bee991e0be496c1586c4253491641a
+
+% 0 1 0 03e7e76713f3558a037d4d9ef3172c1b
+
+% 0 1 0 019d296b639751ae1700d0da2cca0951
+
+% 0 1 0 09229a96a0526e63005ec53fca4482c7
+
+% 1 1 0 075f6cd36a29c18011872f84f59fc314
+
+@ 0 1 0 0291517cbc5f0c1c1e0a57e5e01e82e5
++ Bir [numaralandırmanın][enumeration] companion nesnesi kendi başına bir eksendir ve bir değer listesi gerektirmez:
+
+% 2 1 0 071bfdf267f6853a143d9d79bb3e1716
+
+% 0 1 0 123d505f90ee85a608de09bdeae6409a
+
+% 0 1 0 10c358af3eeb75c709c7448494fbbe6f
+
+% 0 1 0 11ccb5523572f3ae03c23251512ca338
+
+% 0 1 0 04a7c38fd39230d10c4f7d695c9b0e93
+
+% 0 1 0 0f92c45ebd75bcbc02c6907f553d0819
+
+% 1 1 0 183a2d5aafb663030165ed51d498d631
+
+@ 0 3 0 18349a94680961651b707a217cd740d2
++ İki eksen bir testi bir ızgaraya yayar; bu ızgara her kenarında bir eksen bulunan bir tablo
++ olarak gösterilir. Kısmi bir gövde boşluklar bırakır; bunlar başarısızlık olarak değil boş
++ konumlar olarak görünür. Bu, bir birleşimin geçerli olmadığını söylemenin dürüst bir yoludur:
+
+% 2 1 0 1ea0e4b7147062bf15f2416e8540eaa2
+
+% 0 1 0 15d05158cd4761360b61750f6d665ab5
+
+% 0 1 0 06477f17734255181e19bae73366414a
+
+% 0 1 0 02e7ff853bec117e05640e4de5edaaf2
+
+% 1 1 0 1470ccd0e0cd24480ea62304d550f71a
+
+@ 0 2 0 13488bf34753b768050006337cb097b5
++ Doğrulama, eksenlerin değerlerini sonucun yanında görür; böylece bir yüklem ızgaradaki
++ konumuna bağlı olabilir.
+
+@ 0 1 0 03dc4c3d24ecd16d1587cabab95cecea
++ ### Karşıtlık olarak başarısızlık
+
+@ 0 6 0 053a1c5e85c51589047bd919b7a42fee
++ Bir eşitlik doğrulaması başarısız olduğunda iki değer *ayrıştırılır*: case class'lar alanlarına,
++ koleksiyonlar hizalanmış öğelerine bölünür ve yan yana konur.
++ Rapor, farklı yaprakları işaretlenmiş ağacı gösterir: iki farklı bir yaş, bir öğesi değiştirilmiş bir liste,
++ değişen karakterleri vurgulanmış bir metin. Diziler, başka yerlerde de kullanılan aynı
++ [fark alma](diffing.md) ile hizalanır; böylece bir ekleme, sonraki her öğenin "farklı" olması olarak
++ değil, bir ekleme olarak görünür.
+
+@ 0 7 0 1a52a33aacabd77d0ccb43444f68e1be
++ Karşılaştırma tek başına yalnızca *aynı* ya da *farklı* diyebilir. Bu yüzden iki dizinin ham farkı,
++ değişmiş bir öğeyi ilgisiz bir eklemenin yanında bir silme olarak raporlar ve orada durur.
++ Rapor daha ileri gider. Her fark bölgesinde, kaldırılan bir öğe ile eklenen bir öğenin
++ *benzer* olup olmadığını sorar: aynı role ama farklı bir ada sahip bir yönetim kurulu üyesi ya da
++ aynı tanımlayıcıya ve değişmiş bir alana sahip bir kayıt. Benzer olduklarında
++ ikisi, okurun eşleştirmesi gereken iki ilgisiz girdi olarak değil, değişen alana kadar ayrıştırılmış
++ tek bir yer değiştirme olarak gösterilir.
+
+@ 0 1 0 175cd89ad86073981e04725268fc5289
++ ### Bir başarısızlığı teşhis etmek
+
+@ 0 4 0 07b3568d88740490032f0cc4b6f94880
++ Bir başarısızlığın nasıl gösterileceğine dair hiçbir şey, test derlenirken kararlaştırılmaz.
++ Doğrulamaların çoğu geçer; bu yüzden her birinin değerini nasıl işleyeceğini her derlemede
++ hesaplamak, başarısız olan birkaçına hizmet etmek için binlerce kez ödenirdi. Bir doğrulama
++ yalnızca yükleminin nerede yazıldığını kaydeder.
+
+@ 0 4 0 11aa65c3c8bc2ba40bfd7986168d3914
++ Bir yüklem başarısız olduğunda çalıştırıcı onu derlenmiş süitten geri okur ve başarısız olan
++ değer üzerinde bir kez daha değerlendirir; bu sırada her ara değeri kaydeder. Testin
++ gövdesi yeniden çalıştırılmaz. `x` ve `y` ikisi de 2 iken `x => x*2 < 9 && x*y > 4` gibi bir
++ yüklem için rapor, alt ifadelerinin ağacıdır:
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 1e023046e4bebd131967debc3001184b
+
+% 0 1 0 05825c5d3f80a9ab1e5e81abb79f459f
+
+% 0 1 0 0d5beb20397e25f10d32448719b9b12a
+
+% 0 1 0 1d4e67c8e083ad2718f7d33d2f65e072
+
+% 0 1 0 12aa59dae794c17e03bc415db0db20b5
+
+% 0 1 0 1b8326c8892c21d8105bdbd4794bf47c
+
+% 0 1 0 19f1ddfb274cde8e1f77e20b5a6edc9b
+
+% 0 1 0 13817058a4e6b59a14dc5c6ffac5ee6c
+
+% 1 1 0 1b1729baf5e5b72e16c60a34e6ff21d2
+
+@ 0 3 0 0e0acd4a10c6777a1717f533abf8c2e9
++ Başarısız bir özelliği okunur kılan budur: karşı örnek, ondan hesaplanan her şeyle birlikte
++ gösterilir. Eşitlik olan bir yüklem de iki tarafının bir karşıtlığı olarak
++ gösterilir.
+
+@ 0 5 0 0849cb358ce4cab3051158fed6287450
++ Her değer, o anda türü için bulunan örnek ile, yani bir `Inspectable` ya da bir `Showable` ile
++ işlenir. Bir süit bunu türün companion nesnesinde, doğrulamanın üstündeki bir içe aktarmayla ya
++ da süitin yazıldığı nesnenin bir given'ı olarak sağlar ve bir çalıştırıcının onu isteyip
++ istemeyeceğini bilmesi gerekmez. Bir süitten teşhis, `--diagnose=dissect,contrast,inspect`
++ seçim terimiyle istenir.
+
+@ 0 1 0 1c4c8f5ac6cf8b7d13091d159a8c8882
++ ### Kodun derlenmediğini doğrulamak
+
+@ 0 2 0 1206e18511e9e0c712116d84358364e7
++ `demilitarize`, sardığı kodu derler ve derlemeyi başarısız kılmak yerine derleme hatalarını
++ değerler olarak teslim eder:
+
+% 2 1 0 132c5cc55a08a06e091c5f202916a4c3
+
+% 3 1 0 01ded11372c5bf4a0272c63be8d7845a
+
+% 4 1 0 1e618455b70bcae91b8f2d989eb2b689
+
+% 0 1 0 1c6ebcc10acd18391d9e394993a97f61
+
+% 0 1 0 1b6667015802392c0c6c61f590bf4b90
+
+% 0 1 0 1b6dd9a87f66bfd21e9aeff4a62d64ab
+
+% 0 1 0 07e0211992565f311bd41f2ab1ce634e
+
+% 0 1 0 0e2384aa7a3eeafc1c31bd906ecc3cc0
+
+% 0 1 0 133c39845045cbc614edf156db5bb8cd
+
+% 1 1 0 1aeb7aabd796602a06680758d1707e21
+
+@ 0 4 0 17043f58e743a6ef1d9e1ee6e02b313f
++ Soundness'ın kendi güvenceleri böyle test edilir: yanlış [para biriminde](money.md#arithmetic)
++ tutarları toplamanın, geçersiz bir sabitin ya da bildirilmemiş bir ilişkinin gerçekten derleme
++ hatası verdiği. Değişmezleri türlere yerleştiren her proje aynısına ihtiyaç duyar. Özellik
++ *imkânsızlığın* kendisidir ve bu onu test edilebilir kılar.
+
+@ 0 8 0 070ec030b937d2240be8b274f02a17cb
++ Bir derleyici eklentisiyle çalışır ve kabaca nasıl çalıştığını bilmek, sorun çıkardığında işe yarar.
++ Eklenti ayrıştırmadan sonra, tür denetiminden önce çalışır. Türlendirilmemiş kodda bir
++ `demilitarize` bloğu bulduğunda, aynı dosyanın aynı sınıf yolu üzerinde ama eklenti olmadan
++ *ayrı* bir derlemesini başlatır ve başarısız olmasını bekler. Bloğun içine düşen hatalar
++ yakalanır. Ana derlemede bunların yerini, karşılık gelen `CompileError` değerlerini oluşturan kod
++ alır. Tür denetimi bundan sonra yalnızca bu oluşturmaları görür, hatalı kodu hiç görmez; böylece
++ bir `demilitarize` bloğunun dışındaki hiçbir şey yanlış olmadığı sürece derleme
++ başarılı olur.
+
+@ 0 5 0 168b0c94e73d6e101525c750a85771da
++ Bilinmeye değer bir sonucu vardır. Derleyicinin erken bir aşamasındaki bir hata, sonraki aşamaların
++ çalışmasını engelleyebilir; bu yüzden o aşamalardan gelecek hatalar ilk geçişte yakalanmaz.
++ Eklenti, her seferinde sorunlu kodun daha fazlasını kaldırarak, sonraki aşamalara ulaşılana kadar
++ derlemeyi gerektiği kadar yeniden çalıştırır. Birkaç `demilitarize` bloğu içeren bir dosyanın
++ boyutunun düşündürdüğünden daha yavaş derlenmesinin nedeni budur.
+
+@ 0 1 0 1cb0903d4d41644d05a158e456dd589c
++ ### Yalnızca doğrulamak değil, ölçmek
+
+@ 0 1 0 0262c0dfff43037613c6c7c281d3b67c
++ Bir testin bir kararla bitmesi gerekmez. Üç ek tür ölçüm kaydeder:
+
+% 2 1 0 0fe433abf95138eb1358cf88ea64c467
+
+@ 0 6 0 0f826b64faa0aac7076833602ce4bd67
++ column  Tür
++ column  Kaydettiği
++ row  `test`  bir karar
++ row  `Bench`  hız
++ row  `Stress`  işlem başına bellek ayırma, en yüksek yığın ve sürekli eşzamanlılık altındaki canlı küme
++ row  `Profile`  JFR yürütme örneklerinden, öz süreye göre en sıcak metotlar
+
+% 1 1 0 09128d2f32a7f6600a32a65d988fed55
+
+@ 0 3 0 1c23f072950c619213a5cd0bf37273c2
++ Dördü de aynı rapora düşer: bir ad, eksenleri ve rakamları tek bir kapalı kümeden gelen seyrek
++ bir hücre haritası. Bu yüzden her tür aynı biçimde gösterilir ve aynı biçimde
++ grafiğe dökülür.
+
+@ 0 3 0 0b09373d38faf5db1cefb442b10bfe3c
++ Her ölçüm, burada yerel makine olan bir `BenchmarkDevice` üzerinde derlenir ve çalıştırılır.
++ Bunun için bir sistem, içinde çalışacağı geçici bir dizin ve taşıdığı değerler için bir gömme
++ gerekir; hepsi kapsamda olmalıdır. Bir `Decimalizer` boyutlarını ve oranlarını biçimlendirir:
+
+% 2 1 0 1c66551dd2bf37cd0f549e221d592632
+
+% 0 1 0 1b084ed53cb66d2b0640671c5773c02d
+
+% 0 1 0 049ee78ccae9490c10df891508d8f166
+
+% 0 1 0 03c9874b4d17338b1cba21d2250ea99e
+
+% 0 1 0 0f0fd91a54fdcd91130ed7071e80a4d3
+
+% 0 1 0 1bb5042532ccf1e91d229398d577556f
+
+% 1 1 0 04a4829b95f56abc1042c3a689448bcf
+
+@ 0 3 0 0dd3f95d065721a30ea58485ca2af08a
++ Bir `Bench` hızı ölçer. Gövdesi, [aşamalanan](staging.md) ve ölçümün süitin geri kalanınca
++ bozulmaması için kendi JVM'inde yürütülen alıntılanmış bir
++ ifadedir:
+
+% 2 1 0 0a9e0778a0f8c61e09ebfc76b947ee62
+
+% 3 1 0 11da982dd9133356172bf1d08e915e8e
+
+% 4 1 0 1df36663a196af08013118159f3bd9f0
+
+% 0 1 0 0f51e7c3b5c1f079199ec044f2afe393
+
+% 0 1 0 10b4a4eb86fd97240bef8145071dc16c
+
+% 0 1 0 15a9a795ed95b849190a58eae7e8be3b
+
+% 1 1 0 124c3bce15d2e83115d587138d284a6d
+
+@ 0 3 0 192606a5e78516c9044d1afd524657ba
++ Bir `Stress`, bir verim rakamının gizlediğini ölçer. Belirli bir eşzamanlılıkta, hedeflenen bir
++ geçen süre boyunca çalışır ve kısıtlı bir yığın ya da bir CPU sınırı verilebilir; böylece bir
++ tasarımın önemli olduğu yerde dayandığı gösterilebilir:
+
+% 2 1 0 0f3398e9bf6f46310ee63886a0caaa4e
+
+% 3 1 0 045a7fd78db235430f83c4e67c1034c6
+
+% 4 1 0 1ab6f4a3c3682149197a3172942c223c
+
+% 0 1 0 0cac328595c4173e1ea47b6f00edbe51
+
+% 0 1 0 06f278d369ee408a0ea555eb386b768f
+
+% 0 1 0 17aa8aaef613e6ef02f1425efd65db43
+
+% 0 1 0 0944fa855f0e87851b25d7af7cfc9012
+
+% 0 1 0 1c05717931787f4003f587a6fdc45509
+
+% 1 1 0 13ac032d6413bd71162489dc90736e9f
+
+@ 0 2 0 0685e994e6cef0e8007c34abf8658275
++ Bir `Profile`, zamanın nereye gittiğini yanıtlar. Pakete göre renklendirilmiş, en sıcak
++ metotların bir histogramını verir:
+
+% 2 1 0 026b0dbad7be5ed115e2c435ba03d937
+
+% 3 1 0 0d6fb87ac19f0e9c1b9d93ed2aec439d
+
+% 4 1 0 1ac0ffe5b29820cd12bdefcc725ebbf1
+
+% 0 1 0 0e3ee617259260c91e4547e95f2f5bdd
+
+% 0 1 0 13ba1ebde15be0fa106481f370961178
+
+% 0 1 0 0f17798480c4d28e176a7f805d55d2e7
+
+% 1 1 0 130ed80c16fe514206cd76288405092e
+
+@ 0 5 0 1f50f1cc233ac65005ae591d2216bfd1
++ Kıyaslamalar da testler gibi eksenlere yayılır. Her farklı gerçekleştirim için bir program
++ aşamalanır ve her hücre kendi JVM'inde yürütülür. Bir başlangıç ölçümü bir eksenin bir değerini
++ sabitler, geri kalanlar ona göre gösterilir. Bir stres *taraması*, adımlarını farklı adlara sahip
++ bir test ailesi olarak değil, tek bir testin bir ekseni üzerindeki koordinatlar olarak kaydeder.
++ [Grafikler](charts.md) sonuçları çizer.
+
+@ 0 1 0 0aff83aefa8669f906339e6ed1b766d2
++ ### Çalıştırma ve seçme
+
+@ 0 7 0 15582adb839184730f7437683ea45999
++ Bir `Suite` bir ana sınıf değildir. Bir derleyici eklentisi her `Suite` nesnesini, derlediği
++ jar'ın `META-INF/services/probably.Suite` indeksine kaydeder. Çalıştırıcı,
++ [fume](https://github.com/propensive/fume), derlenmiş bir sınıf yolunda süitleri bu indeksten
++ keşfeder, her birini kendi sürecinde çalıştırır ve bir süitin yaydığı `TestEvent` akışını
++ gösterir: terminalde canlı ilerleme, CI'da düz çıktı, her başarısızlık karşıtlığıyla birlikte ve
++ herhangi bir test başarısız olduysa sıfır olmayan bir çıkış durumu. Bir derlemenin geçit olarak
++ kullanması gereken her şey budur.
+
+@ 0 3 0 19bac9d2522d2c900659f0f9a4a403cb
++ Bir proje sınıf yolunu bir kez, `.pyrocosm/fume/config.tel` içinde adlandırır; böylece yalın bir
++ `fume run` her şeyi çalıştırır. `fume list` ve bir kabukta test adlarının tamamlanması, testlerin
++ indeksini okur ve bu yüzden hiçbir şey çalıştırmaz.
+
+@ 0 1 0 1492c97c1ebc0a10170c56b999d81f90
++ fume ayrıca seçim terimlerini kabul eder; böylece kodu düzenlemeden bir alt küme çalıştırılabilir:
+
+% 2 1 0 0e68683e7a03abb0059d32a7dbeb77fd
+
+% 0 1 0 0871876fb6f1d08e0414d0b6a6b10f1d
+
+@ 0 7 0 00feaed0659f39700d0e2d44b59cb52d
++ column  Seçtiği
++ column  Birleştirme biçimi
++ row  bir karma  o karmaya sahip test  birleşim
++ row  `square` gibi bir takma ad  o takma ada sahip test  birleşim
++ row  `'parser*'` gibi bir ad kalıbı  adları eşleşen testler  birleşim
++ row  `--test`, `--bench`, `--stress`, `--profile`  o türden testler  kesişim
++ row  `parser=jacinta` ya da `'N<32'` gibi bir eksen kısıtı  onunla eşleşen hücreler  kesişim
+
+% 1 1 0 0285a86486ad08ff0e51414fbe53ed0d
+
+@ 0 2 0 15e4a17e40f1dff50116513995d91e1d
++ Testleri tanımlayan terimler birbirleriyle birleştirilir, geri kalanlar ise bu birleşimle
++ kesiştirilir:
+
+% 0 1 0 15a5f1f7e49cceab1ba03bc009fa86b5
+
+% 0 1 0 0579c14281b8babf0d538a4aeb109188
+
+% 0 1 0 1c0bda95762d216d0da537835990a57d
+
+% 0 1 0 01c751a5ad19f164068f0d7e15883e4d
+
+% 0 1 0 0eee9f3e5369b9480a023c385b285c78
+
+% 1 1 0 02207b5e11a960c507a6091269f561f3
+
+@ 0 5 0 0c5f2c8ac74ea6381ecf546deba1dd69
++ Birincisi takma ada, ardından adlar üzerindeki bir kalıba göre seçer; ikincisi yalnızca
++ kıyaslamaları çalıştırır; üçüncüsü yalnızca eksenlerdeki kısıtlarla eşleşen hücreleri çalıştırır;
++ sonuncusu ise eşleşenleri listeler ve hiçbir şey çalıştırmaz. Seçilmeyen doğrulamalar asla
++ yürütülmez ve seçilmeyen kıyaslama hücreleri atlanır; böylece bir seçim yalnızca çalıştırdığı
++ kadar maliyet getirir.
+
+@ 0 4 0 1fdce4ec790b75bb188fbff6fbdffb3d
++ Bir süit bir ana sınıf değildir, ancak düz `java` için, CI için ya da jar'ın olay şemasını okuyamayacak
++ kadar eski bir ana makine için bir giriş noktası tek satırdır.
++ `Suite.main(arguments, Tests)` adı verilen süitleri çalıştırır, tamamlanan her test için bir satır,
++ ayrıntılarını ve bir özet yazdırır ve onların durumuyla çıkar:
+
+% 2 1 0 108e2743e76ab7ab1ec5e1df08984d52
+
+% 0 1 0 00589dbf3b0b58761ad6009321747ff6
+
+@ 0 4 0 15585929c86fe6c000badb7b950b9c14
++ column  Anlam
++ row  `0`  her test geçti
++ row  `1`  bir test başarısız oldu
++ row  `2`  bir süit istisna fırlattı
+
+% 1 1 0 069090adfa0605a00e7a2567e8b22f08
+
+@ 0 1 0 1ef75b2ed3f2156d1d0737d38df5645b
++ `Suite.run` aynısıdır, ancak çıkmaz; kendi ana makinesi olan bir ortam içindir.
+
+% 0 1 0 0647b574ba405a220c6097163df25100
+
+% 1 1 0 03859fbd5cc820c2149d6a6c21aedfeb
+
+% 0 1 0 0d90ec476464df0208c553caed8a709b
+
+% 0 1 0 1dc530dd1a86228d18ed74f36ab935ce
+
+% 0 1 0 0398121f872a86f0157d553c10653580
+
+% 1 1 0 0c05ed608d2926890fbb9aff071469f6
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### İlgili konular
+
+@ 0 7 0 16a406363dff101400e85a66b26112af
++ - [Hatalar](errors.md#inspecting-a-failure-directly), bir testin kodun doğru biçimde başarısız
++   olduğunu doğrulamak için kullandığı `capture`'ı açıklar.
++ - [Fark alma](diffing.md), bir karşıtlığın gösterdiği farkları hesaplar.
++ - [Rastgelelik](randomness.md#reproducing-a-run), yeniden üretilebilir test verisi üretir.
++ - [Terminal öykünmesi](terminal-emulator.md), bir terminal programının gösterdiğini test eder.
++ - [Ortam](environment.md#overriding-for-a-block), bir teste sabit bir ortam verir.
++ - [Tarayıcı DOM'u](dom.md), [web otomasyonu](web-automation.md), [zaman](time.md) ve [yığın izleri](stack-traces.md), testlerin sürdüğü, denetlediği ve raporladığı şeyleri açıklar.

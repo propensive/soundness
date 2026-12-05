@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 5 0 027aa8507cfead550859e240b33d26f4
++ Kilit öğe: `etc/migration.md`, ajanların yürütebileceği
++ geçiş talimatı biçimini tanımlar — ne değişti, etkilenen kod nasıl bulunur, tam yeniden yazım ne
++ ve nasıl doğrulanır — ve CI, geriye uyumsuz olarak etiketlenmiş pull request'lerin bu biçimde
++ talimat taşımasını zorunlu kılar. Birkaç izlek burada sonlanır: `api-6` bundan geçer ve
++ `tool-5` ajanlara bunu sunar.
+
+@ 0 8 0 1fc13f6d9faff5a7091ff85728b72d87
++ Tamamlanma koşulu: `etc/migration.md` kuralı tanımlar, sürüm çıkarma işlemi
++ `etc/migration/<version>.md` olmadan çalışmayı reddeder ve bir CI denetimi, `lib/**/src` altını değiştirip
++ yayımlanmamış geçiş notlarına dokunmayan her pull request'i bir CI denetimi başarısız kılar. İlk ikisi sağlanıyor: kural
++ yazıldı, `0.65.0.md` ve sonrası var ve `etc/release` içindeki `migration` yönergesi, sürümün notları
++ eksikken ya da başka bir sürümün notları yayımlanmamışken etiketi reddeder. Geriye pull request
++ denetimi kalıyor: `main.yml` yalnızca onayı doğrular, başka hiçbir şeyi değil. Kural
++ etiket tabanlı değildir: her önemli değişiklik kendini bir sonraki sürümün
++ `etc/migration/<version>.md` dosyasına kaydeder; bu dosya en baştan o sürümün adını taşır.
+
+% 0 1 0 0b0af992e6bfac6c10ea3d9a4cadef9e

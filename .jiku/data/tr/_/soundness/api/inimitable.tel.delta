@@ -1,0 +1,190 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1e1d180f2d06b6cf03a7e2c4c32ef25e
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0c79fcb9c99bb15116d4276462082f34
++ info   iyi biçimli değerler olarak UUID'ler: üretilir, denetlenen sabitler olarak yazılır, tipli hatalarla ayrıştırılır
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 17956fbe1da8649700504779ce186b54
++     _Inimitable_, bir [UUID](https://en.wikipedia.org/wiki/Universally_unique_identifier) değerini,
++     yani eşgüdüm olmadan atanabilecek kadar benzersiz 128 bitlik bir tanımlayıcıyı, iyi biçimli olduğu
++     bilinen bir `Uuid` değeri olarak temsil eder. Bir dize, biri onu ayrıştırıp başarısız olana dek
++     bozuk bir tanımlayıcı tutabilir; bir `Uuid` tutamaz. `uuid"…"` ile yazılan bir sabit kod
++     derlenirken denetlenir, çalışma zamanında ayrıştırılan metin tipli bir `Uuid.Error` bildirir ve
++     tanımlayıcının iki 64 bitlik yarısına ve on altı baytına doğrudan erişilebilir.
+
+% 2 1 0 1297b56df900fc8604f937b9c1e3a7fd
+
+% 3 1 0 128270408b7eb3e01c001cc58682f4e3
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 090d70cddcbe0a981c3955a735e166c5
+
+% 0 1 0 055a1ba2c68be4150589e0e1f079b2c1
+
+% 0 1 0 0cb21e82a9b1ae3818249283e6d0fec2
+
+% 0 1 0 185b51a993d5f83f1469b901b0a0d57c
+
+% 0 1 0 124db967bd75d01a0b1f9f096fb1a06b
+
+% 0 1 0 01c6c86a2e358b1c1e45d99af2b307f0
+
+% 1 1 0 012c53dd5fa3164715b6f12642db67fa
+
+@ 0 6 0 11853f8d18a036fc0cea59f7bb4808a5
++     Bir `Uuid`, companion nesnesindeki given'lar aracılığıyla kanonik tireli metni olarak gösterilir,
++     kodlanır ve çözülür; böylece `as[Uuid]` hiçbir içe aktarma olmadan metinden bir tane okur. `Uuids`
++     alanı üzerinde genel olan bir tüketici için (`[uuid: Instantiable across Uuids from Text]`),
++     `Uuid`'yi o alanın temsilcisi yapan örnek
++     `uuidInterfaces.soundnessUuid`'dir; bu, adıyla içe aktarılması gereken bir given'dır, çünkü `import
++     uuidInterfaces.*` given'ları içe aktarmaz; `anticipation` paketinde bildirilmiştir.
+
+@ 0 2 0 08e5ae18824579d81a593ef78ad9b24e
++     Kütüphanenin her platform için tek bir kaynak kümesi vardır, `inimitable.core`. Her şey
++     `soundness` şemsiyesine dışa aktarılır.
+
+% 0 1 0 0d2f65ed52a733c71c3edae14a1d4284
+
+% 0 1 0 0b02ceef1a4fe8e50394670b2b36fafc
+
+@ 0 1 0 1824a6144f353f340b36feb184077eac
++ entry .Uuid   128 bitlik evrensel benzersiz bir tanımlayıcı, iki 64 bitlik yarısı olarak
+
+% 1 1 0 0d09c9a43601f4d014b65f97459ecc5f
+
+@ 0 5 0 1dcf837e0617b42313e36dbc7a975305
++       Bir `Uuid`, en anlamlı ve en az anlamlı 64 bitinden (`#msb` ve
++       `#lsb`) oluşan bir case class'tır. `Uuid()` ile taze olarak oluşturulur; bu, rastgele (sürüm 4) bir tanımlayıcıyı
++       `java.util.UUID.randomUUID` üzerinden çeker. `uuid"…"` ile sabit olarak yazılır; metinden
++       `Uuid.Error` bildiren `.parse` ile ya da bir `Optional` veren `.extract` ile
++       ayrıştırılır; ya da doğrudan iki yarısından kurulur.
+
+@ 0 1 0 1a01088173aea14903ce128e13b4e226
++       Companion nesnesi aynı zamanda bir çıkarıcıdır; böylece bir örüntü, geçerli bir UUID olan metinle eşleşir:
+
+% 2 1 0 072034875836d5aa002bea5a08995952
+
+% 3 1 0 073023ce76f27dc01ccf192f60fdf449
+
+% 0 1 0 10cb0856fd036f9e0c358bfee458c332
+
+% 0 1 0 0767d48afe8fef5006b0d983abef1a5f
+
+% 0 1 0 108211a64af5c4ad15bc97f5c3aecf76
+
+% 1 1 0 17504f391b40996b0b490e74c2363c1d
+
+@ 0 4 0 11a4bc68cbc53ee50640542dbd19aa53
++       Bir `Uuid`; `#text`, `show`,
++       `encode`, `inspect` ile ve bir ileti olarak kanonik küçük harfli tireli biçimiyle oluşturulur; `uuid.in[Data]` on altı baytını,
++       en anlamlı yarı önce ve her yarı big-endian olarak verir. `#^` ve `#unary_~` onu, olduğu bit
++       örüntüsü olarak ele alır; böylece başka tanımlayıcılardan bir tanımlayıcı türetilebilir.
+
+% 0 1 0 16f04f54aedec6230b592ac91aefbd49
+
+% 0 1 0 19f0e99cd0b9c4041fc37a5e1773bfed
+
+@ 0 7 0 1461b176a2b6a19f0b2a26e353b3966d
++   entry .apply   taze, rastgele bir UUID
++       `java.util.UUID.randomUUID` üzerinden sürüm 4 bir tanımlayıcı çeker. Her çağrı yeni bir tane
++       verir; `jvmInstanceId` ise çalışan program başına bir kez çekilen bir tanedir. Case class
++       kurucusu `Uuid(msb, lsb)`, iki yarısından bir tane kurar.
++   entry .parse   bir UUID'yi metninden okur; metin bir UUID değilse `Uuid.Error` bildirir
++       `java.util.UUID.fromString` metodunun kabul ettiği biçimleri kabul eder: tirelerle ayrılmış beş grup
++       onaltılık basamak. Bir `Tactic[Uuid.Error]` gerektirir.
+
+% 2 1 0 1bfc80f8639b74f7036aa8a69982b111
+
+% 3 1 0 1065a02dad35869809f993de9213ea14
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 0e7f21646ad12c53110d625a2d2f0bdb
+
+% 1 1 0 15858c53d9b9a5271ad3e777a9291077
+
+@ 0 15 0 0b6f89103b154dfe005e2d81c058e8dd
++   entry .extract   bir UUID'yi metninden okur; metin bir UUID değilse `Unset` verir
++       `.parse` gibidir, ancak taktik olmadan: bozuk bir metin `Unset` verir. Bu aynı zamanda companion
++       nesnesinin `unapply` metodunun ardındaki metottur; böylece `case Uuid(id) =>` geçerli metinle eşleşir.
++   entry .decodable   metinden bir `Uuid` çözer; bozuksa `Uuid.Error` bildirir
++       Bir `Tactic[Uuid.Error]` gerektirir; böylece `t"…".as[Uuid]`, kapsamdaki strateji aracılığıyla hata bildirir.
++       Companion nesnesinin tüm given'ları gibi örtük kapsamdadır.
++   entry .showable   bir UUID'yi kanonik tireli metni olarak gösterir
++   entry .inspectable   bir UUID'yi kanonik tireli metni olarak inceler; `show` ile aynıdır
++       Kanonik biçim her iki yarıyı zaten tam olarak gösterir ve biçimiyle karıştırılamaz; bu
++       yüzden hata ayıklama gösterimi ona bir şey katmaz.
++   entry .communicable   bir UUID'yi bir iletide kanonik metni olarak oluşturur
++   entry .encodable   bir UUID'yi kanonik tireli metni olarak kodlar
++   entry .encodableInData   bir UUID'yi on altı baytı olarak kodlar, en anlamlı yarı önce
++       Her 64 bitlik yarı big-endian yazılır. Buna `uuid.in[Data]` ile ulaşılır: düz bir
++       `uuid.encode`, `Text` kodlamasıyla belirsizlik yaratırdı.
+
+% 2 1 0 0fec794f0dad2c331129d7f2eaa87313
+
+% 3 1 0 06fe6fd66971e8b10f0ebdcb46e43ddc
+
+% 0 1 0 0ca1d077f46fd2041331f1f7a410e8c8
+
+% 1 1 0 05b0f17dadc80ea41b8a89550d00e37a
+
+@ 0 1 0 18fe6c681cbe63561baa9c05f2dc3ae5
++   entry .Error   metin geçerli bir UUID olmadığında bildirilir
+
+% 0 1 0 0eb601d2d8703d0a0cbc3f0c257d69cf
+
+@ 0 15 0 05c5e3189dfb521519e71614aca0a8ba
++         Hata `↯/s.47.1`: _`badUuid` is not a valid UUID_. `Uuid.parse` tarafından ve metinden bir
++         `Uuid` çözülürken bildirilir. `uuid"…"` interpolatörü aynı iletiyi bir derleme
++         hatası olarak raporlar.
++     entry #badUuid   ayrıştırılamayan metin
++   entry #msb   en anlamlı 64 bit
++   entry #lsb   en az anlamlı 64 bit
++   entry #java   bir `java.util.UUID` olarak UUID, buna ihtiyaç duyan bir API için
++   entry #text   kanonik küçük harfli tireli biçim, örneğin `a0cb16f0-d41e-4c28-862f-bd6164bbcc8c`
++   entry #unary_~   UUID'nin bit düzeyinde tersi, `~uuid` olarak yazılır
++       128 bitin tümünü ters çevirir; sonuç genellikle geçerli bir sürüm 4 tanımlayıcı değildir; bu
++       yalnızca sürüm bitlerini inceleyen bir tüketici için önemlidir.
++   entry #^   iki UUID'nin bit düzeyinde dışlayıcı veyası
++       Her iki yarıyı bit bit birleştirir. Dışlayıcı veya kendi tersi olduğundan `(a ^ b) ^ b
++       == a` olur; bu da onu, iki tanımlayıcıdan kararlı bir tanımlayıcı türetmenin ve sonuçtan
++       ikisinden birini geri elde etmenin ucuz bir yolu yapar.
+
+@ 0 4 0 0405fd11a6f9f9c91a2befb5510a3de4
++ entry .uuid   `uuid"…"` interpolatörü: kod derlenirken denetlenen bir UUID sabiti
++     Sabiti derleme zamanında ayrıştıran ve iki yarısı sabit olarak verilmiş `Uuid(msb, lsb)` biçimine
++     genişleyen bir makro; böylece çalışma zamanında hiç ayrıştırma yapılmaz. Bozuk bir sabit bir
++     derleme hatasıdır: _not-a-uuid is not a valid UUID_. İnterpolatör hiçbir yerine koyma kabul etmez.
+
+% 2 1 0 02e5054b42fd4d3b04e96ccc1295e389
+
+% 3 1 0 16738013ba57579e03072c064d53000b
+
+% 0 1 0 0789aea081483de5113864ad0094eb44
+
+% 1 1 0 1a06198b71ff91a01c5bef249bd85443
+
+@ 0 4 0 11b2ac67eed70a310f51fd01f4c4c9f5
++ entry .jvmInstanceId   çalışan program başına bir kez çekilen ve bu süreci tanımlayan bir UUID
++     İlk okunduğunda `Uuid()` ile üretilen ve programın ömrü boyunca sonrasında hep aynı kalan
++     tembel bir değer; böylece çalışan bir örneği diğerinden ayırt eder — günlüklerde ya da
++     sahibini adlandırması gereken bir kilitte veya iletide.
+
+@ 0 1 0 1bde3917f187c91b11a7531f724c17ac
++ entry .internal   `uuid"…"` interpolatörünün ardındaki makro
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 2 0 062abcb811f2f2890e691c611bfe5559
++       Doğrudan kullanım için değildir.
++   entry .uuid   bir `uuid"…"` sabitini derleme zamanında ayrıştırır

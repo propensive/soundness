@@ -1,0 +1,232 @@
+jiku 2 language
+
+% 7 1 0 1a1956cb84a7ec440c0f256248e53526
+
+@ 0 5 0 1c0025c9eaaf9fe40e98071d332871be
++     Tekil yolların ötesinde: `Cas`, bir dizin altındaki blob'ların içerik adresli deposudur;
++     `Searchpaths.Stems` bir XDG arama yolu düzlemini (`Xdg.Data`, `Xdg.Config`) gerçek
++     gerçek dizinlere `discover`, `locations`, `listing` ve `destination` ile çözümler; `Umask` ve `Fdtable`
++     ise bir daemon'un bir istemci adına sağladığı bağlamsal değerlerdir (oluşturduklarının uyduğu
++     maske ve `/dev/fd/N` yollarının üzerinden açıldığı tanımlayıcı tablosu).
+
+% 0 1 0 1e99988133aaec2106bc2130a12d225c
+
+@ 0 5 0 17e0ab60fee4267f02c273f107304bef
++       - `copyTo`, `moveTo`, `hardLinkTo`, `symlinkTo`: `OverwritePreexisting` ve
++         `CreateParents` (kopyalama ve taşıma için ayrıca `DereferenceSymlinks`,
++         taşıma için `MoveAtomically`).
++       - `copyInto`, `moveInto`, `symlinkInto`: `OverwritePreexisting` ve `DereferenceSymlinks`
++         (ve `MoveAtomically`); hedef dizin adlandırıldığından üst dizinler oluşturulur.
+
+@ 0 3 0 0ac53c76d610908a177e3bb3183b3f73
++       - `create[…]`: hiçbiri gerekmez. `CreateFlag.Parents` ve `CreateFlag.Replace` niyeti
++         çağrı noktasında belirtir; `create` çağrıldığı yerde kapsamda bir `CreateParents`
++         politikası varsa ona da uyulur.
+
+% 0 1 0 1abd1fb2681a63ba0899f5a16108fec1
+
+% 0 1 0 0757fee2b534bf971c9e195a7d37d8a0
+
+@ 0 48 0 01453ece02b6183508e6ad33388a35cd
++   entry .dereferenceSymlinks   son bileşendeki bir sembolik bağlantıyı izler: işaret ettiği şey üzerinde işlem yapar
++       Serbest `DereferenceSymlinks`: `entry()` hedefin türünü bildirir, `copyTo`
++       hedefin içeriğini kopyalar, `descendants` ve `checksum` bağlı dizinlerin içinden
++       geçer, `hardLinks()` hedefin bağlantılarını sayar.
++   entry .preserveSymlinks   bir sembolik bağlantıyı izlemez: bağlantının kendisi üzerinde işlem yapar
++       Katı `DereferenceSymlinks`: `entry()` `Symlink` bildirir, `copyTo`
++       bağlantıyı kopyalar, bir gezinme bağlı bir dizinin içine inmez. `filesize()` her zaman
++       bunu kullanır, böylece bir bağlantının boyutu bağlantınınkidir.
++   entry .moveAtomically   `moveTo` atomik olmalıdır ve olamadığı yerde `Unsupported`'tır
++       Arka uçtan atomik bir yeniden adlandırma isteyen `MoveAtomically` (JVM'de `ATOMIC_MOVE`).
++       Bir okuyucu hiçbir zaman yarı taşınmış bir girdi görmez; atomik olamayan birimler arası
++       bir taşıma, bir kopyaya geri düşmek yerine `Unsupported` ile `Io.Error` bildirir.
++   entry .moveNonAtomically   `moveTo` bir kopyalama ve ardından bir silme olabilir
++       Atomik olmayan bir taşımaya izin veren `MoveAtomically`; böylece birimler arası bir taşıma
++       başarılı olur, ancak bunun bedeli, yarıda kalan bir hatanın hem kaynağı hem de kısmi bir
++       hedefi bırakabilmesidir.
++   entry .copyAttributes   bir kopya, kaynağın özniteliklerini (zaman damgaları, izinler) beraberinde taşır
++       Serbest `CopyAttributes`. Şu anda hiçbir işlem buna başvurmaz: politika,
++       arka uçlar ona uyduğunda bir kopyanın özniteliklere nasıl davrandığı belirtilmiş olsun diye vardır.
++   entry .discardAttributes   bir kopya yalnızca içeriği alır; kopyanın öznitelikleri yenidir
++       Katı `CopyAttributes`; mevcut durumu için `.copyAttributes`'a bakınız.
++   entry .deleteRecursively   bir dizin üzerinde `delete` ve `wipe`, önce altındaki her şeyi siler
++       `Explorable`'ı ve arka ucu olan herhangi bir düzlem için serbest `DeleteRecursively on <plane>`.
++       Koruduğu işlemden önce çocukları derinlik öncelikli olarak siler, böylece `wipe()`
++       bütün bir ağacı kaldırır. `overwritePreexisting`'in gerektirdiği de budur; böylece bir
++       dizini değiştirmek onu boşaltabilir.
++   entry .deleteOnlyEmpty   `delete` ve `wipe` çocukları olan bir dizini reddeder
++       Katı `DeleteRecursively`: herhangi bir çocuğu olan bir dizin, hiçbir şeye dokunulmadan önce
++       `Operation.Delete` ve `Reason.DirectoryNotEmpty` ile `Io.Error` bildirir. Hiçbir zaman
++       bir seferde birden fazla girdi kaldırmaması gereken bir program bunu içe aktarır.
++   entry .overwritePreexisting   zaten var olan bir hedef önce kaldırılır
++       Serbest `OverwritePreexisting on <plane>`; kapsamda bir `DeleteRecursively on
++       <plane>` gerektirir (değiştirilen bir dizini boşaltmak için). Böylece `copyTo`, `moveTo`,
++       `hardLinkTo`, `symlinkTo` ve `Device.create` `AlreadyExists` bildiremez.
++   entry .failOnPreexisting   zaten var olan bir hedef bir `Io.Error`'dır
++       Katı `OverwritePreexisting`: işlem dokunulmadan ilerler ve arka uç, mevcut bir girdiyle
++       çakıştığında `Reason.AlreadyExists` ile `Io.Error` bildirir;
++       bunu da çağıranın ele alması gerekir.
++   entry .createParents   bir hedefin eksik üst dizinleri oluşturulur
++       Bir arka uç gerektiren, izin verici `CreateParents on <plane>`. İşlemden
++       hedefin bulunmayan her atası en yakından başlayarak yukarı doğru
++       oluşturulur. Dizinler sürecin kendi maskesiyle oluşturulur. `copyInto`,
++       `moveInto` ve `symlinkInto` bunu örtük olarak kullanır, çünkü hedef dizinleri
++       adlandırılmıştır. Bu kapsamdayken `create[…]` da eksik üst dizinleri,
++       `CreateFlag.Parents` verilmiş gibi oluşturur.
++   entry .requireParents   üst dizini eksik olan bir hedef bir `Io.Error`'dır
++       Katı `CreateParents`: hiçbir şey oluşturulmaz ve arka uç, eksik üst dizin için
++       `Reason.Nonexistent` ile `Io.Error` bildirir.
+
+@ 0 1 0 1296882510845f1b1289f7a791a2f225
++ entry .CreateParents   üst dizini eksik bir hedef için politika: onu oluştur ya da başarısız ol
+
+@ 0 8 0 1d4190ed60324ddb174e9b361d6bd755
++       `#apply` metodu işlemi saran düzlemsel bir politika (`CreateParents on Linux`).
++       `filesystemOptions.createParents` her eksik üst dizini oluşturur;
++       `filesystemOptions.requireParents` ise `Nonexistent` bildirmeyi arka uca bırakır.
++       `copyTo`, `moveTo`, `hardLinkTo`, `symlinkTo` ve `Device.create` tarafından gerekir. `create[…]`
++       işlemleri buna ihtiyaç duymaz, ancak çağrıldıkları yerde kapsamda olan birine uyar:
++       `createParents` altında eksik üst dizinleri
++       `CreateFlag.Parents` olmadan da oluştururlar.
++   entry #apply   `path` konumunda, eksik atalarını oluşturarak ya da oluşturmadan bir işlem çalıştırır
+
+@ 0 9 0 0a2294adcdf9815c0b76589ef0ac24d3
++       Bayrakların yokluğu katılık demektir: üst dizini eksik olan bir girdiyi oluşturmak
++       `Nonexistent` ile `Io.Error` bildirir (`filesystemOptions.createParents`
++       kapsamda değilse); zaten var olan bir girdiyi oluşturmak ise, çağıran çağrı noktasında
++       aksini söylemedikçe `AlreadyExists` bildirir. `Parents`, oluşturur:
++       eksik her ata dizini (kapsamdaki `Umask` altında) oluşturur; `Replace` yoldaki mevcut
++       bir girdiyi önce siler — bir dizinse özyinelemeli olarak. Bayraklar biçimden sonraki
++       argümanlardır: `path.create[Directory](CreateFlag.Parents)`,
++       `path.create[File](CreateFlag.Replace)`. `Replace` bilerek bir politika yapılmamıştır,
++       `filesystemOptions`'tan gelen bir politika değildir: oluşturma sırasındaki yıkıcı amaç, gerçekleştiği yerde belirtilir.
+
+@ 0 8 0 17a4139b13863d8611fb563a80109d2e
++ entry .copyTo   `path.copyTo(destination)`: kapsamdaki politikalara başvurarak bir girdiyi bir yola kopyalar
++     Herhangi bir `Path on <plane: Filesystem>` üzerinde, bir `OverwritePreexisting on
++     plane`, bir `DereferenceSymlinks`, bir `CreateParents on plane`, bir arka uç, bir
++     `Tactic[Io.Error]` ve bir `Io.Event is Loggable` gerektiren bir genişletme. `failOnPreexisting` altında mevcut bir
++     hedef `AlreadyExists` bildirir; `overwritePreexisting` altında önce kaldırılır.
++     `requireParents` altında eksik bir üst dizin `Nonexistent` bildirir. Bir dizin özyinelemeli olarak değil,
++     boş bir dizin olarak kopyalanır (JVM'in `Files.copy`'si). `Io.Event.Copy`'yi günlüğe kaydeder
++     ve hedefi döndürür.
+
+% 7 1 0 0245801bb2136c841da686b0680d804a
+
+@ 0 8 0 1ab020043205a63e14aceafbbfc0774c
++ entry .moveTo   `path.moveTo(destination)`: kapsamdaki politikalara başvurarak bir girdiyi bir yola taşır
++     Herhangi bir `Path on <plane: Filesystem>` üzerinde, bir `OverwritePreexisting on
++     plane`, bir `MoveAtomically`, bir `DereferenceSymlinks`, bir `CreateParents on
++     plane`, bir arka uç, bir `Tactic[Io.Error]` ve bir `Io.Event is Loggable` gerektiren bir genişletme.
++     `moveAtomically` ile taşıma tek bir yeniden adlandırmadır ve birimler arası bir taşıma `Unsupported`'tır;
++     `moveNonAtomically` ile bir kopyalama ve bir silme olabilir. `AlreadyExists` ve
++     `Nonexistent`, katı politikalar altında `copyTo`'daki gibi ortaya çıkar. `Io.Event.Move`'u günlüğe kaydeder ve
++     hedefi döndürür.
+
+% 7 1 0 15e5d40e31eead1b00c12857e960f691
+
+@ 0 6 0 1bbf9af2231e9434158c38a7e76496d9
++ entry .hardLinkTo   `path.hardLinkTo(link)`: `link` konumunda bu girdiye bir sabit bağlantı oluşturur
++     Herhangi bir `Path on <plane: Filesystem>` üzerinde, bir `OverwritePreexisting on
++     plane`, bir `CreateParents on plane`, bir arka uç, bir `Tactic[Io.Error]` ve bir
++     `Io.Event is Loggable` gerektiren bir genişletme. Alıcı mevcut girdidir, argüman ise yeni
++     ad; sonrasında ikisinin de `entryIdentity`'si aynıdır. `Io.Event.HardLink`'i günlüğe kaydeder ve
++     bağlantının yolunu döndürür.
+
+@ 0 6 0 1c6f69fde0af460216c7f82989bfdf38
++ entry .symlinkTo   `path.symlinkTo(link)`: `link` konumunda bu yola işaret eden bir sembolik bağlantı oluşturur
++     Herhangi bir `Path on <plane: Filesystem>` üzerinde, bir `OverwritePreexisting on
++     plane`, bir `CreateParents on plane`, bir arka uç, bir `Tactic[Io.Error]` ve bir
++     `Io.Event is Loggable` gerektiren bir genişletme. Alıcı hedeftir, argüman ise oluşturulan
++     bağlantıdır; bağlantı alıcının tam metnini saklar. `Io.Event.Symlink`'i günlüğe kaydeder ve
++     bağlantının yolunu döndürür.
+
+% 7 1 0 1d0dc59b173b45101e4a5a641f4d9ca0
+
+@ 0 8 0 14255f9cbc7e5a441a48337417dc0a10
++       Birçok dosya tek bir konumda değil, bir konum listesi boyunca aranır — bir simge, onu
++       barındıran XDG veri dizininde; bir yapılandırma dosyası, birkaç yerden ilkinde.
++       Bir ambience `Searchpath` düzlemi (`Xdg.Data`, `Xdg.Config`), tek bir gezinilebilir ağaç olarak sunulan
++       böyle bir listedir ve gerçek platforma çözümleme
++       bağlamsal bir `Searchpaths.Stems` üzerinden yapılır: denenecek sıralı dizinler; baştaki gövde yazılabilir
++       yazılabilir olanıdır. Düzlemdeki göreli bir yol, ardından `discover()` ile onu içeren ilk
++       gövdeye, `locations()` ile onu barındıran her gövdeye, `listing()` ile
++       birleştirilmiş dizin listesine ve `destination()` ile baştaki gövdenin altındaki yerine çözümlenir.
+
+% 0 1 0 1ef3712c378c838d0276d43da971c5a5
+
+% 0 1 0 18568f6ddf325ebe0118d8fa232ea4d0
+
+@ 0 5 0 1b3a0d5251df1ee909b8890539b540b6
++ entry .discover   `path.discover()`: bir arama yolunun, yolun bulunduğu ilk gerçek dizini ya da `Unset`
++     `Path on <plane <: Searchpath>` üzerinde bir genişletme; düzlem için bir `Searchpaths.Stems` ve
++     hedefi için bir `FilesystemBackend` gerektirir. XDG belirtimine göre ilk eşleşen kazanır;
++     belirtimine göre; sonuç bir `Path on stems.Target` değeridir. Adı `locate` ya da `search` yerine
++     `discover` olarak seçilmiştir; zephyrine ve gossamer o adları şemsiye modülde dışa aktarır.
+
+@ 0 4 0 0b310b54a9ef907a1147f3cf8ca85ee0
++ entry .destination   `path.destination()`: yolun baştaki gövdenin altındaki yeri; XDG belirtiminin yazmaları yönlendirdiği yer
++     `Path on <plane <: Searchpath>` üzerinde bir genişletme. Her zaman sonuç verir: diskte hiçbir şey denetlenmez.
++     Eksik ara dizinleri oluşturmak çağıranın işidir; bu, yazmanın kendisinde
++     yazma işleminin kendisinde `filesystemOptions.createParents` ile.
+
+@ 0 4 0 08affb08ea0beeb1106b596931ca7264
++       `galilei.jvm` içindedir. `Device.create(path, Device.Kind.Block, major, minor)`,
++       `mknod` komutunu, kapsamdaki `CreateParents` ve `OverwritePreexisting`
++       politikalarına başvurarak komutu çalıştırır ve komut başarısız olursa `PermissionDenied` ile `Io.Error` bildirir
++       — bir aygıt düğümü oluşturmak genellikle root yetkisi gerektirir.
+
+% 0 1 0 1bfc186d2c6371b41faa2d6a22a08838
+
+@ 0 5 0 0eb553b78dd028881026bb9c909cfbaa
++ entry .mapped   `path.mapped { view => … }`: bütün dosya, bir bloğun süresince, salt okunur olarak belleğe eşlenmiş bir `Terrain`
++     Hiçbir şey kopyalanmaz: tamsayılar yerinde sayfa önbelleğinden yüklenir ve aynı dosyayı
++     eşleyen süreçler onun tek bir kopyasını paylaşır. Blok bittiğinde dosyanın eşlemesi kaldırılır ve görünüm
++     bloğa hapsedilmiş bir yetenektir. JVM ve Scala Native arka uçları dosyaları eşler;
++     WASI `Unsupported` nedeniyle `Io.Error` bildirir.
+
+@ 0 6 0 0319e67535d2aa521b0832ad7f582d74
++ entry .hold   `path.hold(reserve) { holding => … }`: bütün dosya, yerinde değiştirmek için, özel bir kilit altında `Holding` olarak eşlenmiş
++     Dosya yoksa oluşturulur ve `reserve` bayttan kısaysa o boyuta
++     uzatılır; tutamağın `expand` metodu onu daha da uzatır. Kilit dosyanın kendisi üzerindedir ve
++     blok süresince tutulur: dosyanın bu süreçte ya da başka bir süreçte ikinci bir `hold` işlemi
++     `Busy` nedeniyle `Io.Error` bildirir. Saklanan şey blok bittiğinde kalıcıdır. Bir dosyayı
++     değiştirmek için yalnızca JVM ve Scala Native arka uçları eşler; WASI'ninki `Unsupported` bildirir.
+
+@ 0 5 0 15a3d430ea8c7ec50db26d8e610c81a5
++ entry .claim   `path.claim[record] { owner => … }`: bir adın bir bloğun süresince sahipliği; onun altında `record` sürümleri yayımlamak için
++     Kardeş dosya `<name>.lock` üzerinde baştan sona özel bir işletim sistemi kilidi tutulur; böylece
++     ad altında aynı anda bir süreç ve onun içinde bir kapsam yayımlar; ikincisi
++     `Busy` nedeniyle `Io.Error` bildirir. Kilit tavsiye niteliğindedir ve yerel bir dosya sisteminde
++     iş birliği yapan süreçler arasında güvenilirdir.
+
+@ 0 4 0 00e9fb594f49f696182f1a9cda4f790c
++ entry .observe   `path.observe[record] { observer => … }`: bir adın şu anda yayımlanmış sürümü, eşlenmiş olarak, daha yenisine geçme olanağıyla birlikte
++     Hiçbir kilit alınmaz; bu nedenle bir gözlemci sahibi hiç geciktirmez, sahip de gözlemciyi.
++     Eşlenmiş olan her şeyin eşlemesi blok bittiğinde kaldırılır. Altında hiçbir şey
++     yayımlanmamış bir ad `Io.Error` bildirir.
+
+@ 0 2 0 16b4996b5b09ee631003a445d8029a27
++ entry .Edition   yayımlanmış bir sürümün kimliği: adın hangi dosyaya götürdüğü ve dosyanın ne zaman yazıldığı
++     İki baskı tam olarak eşit olduklarında aynı sürümdür; aralarında sıra yoktur.
+
+@ 0 4 0 16c024220c7964ec153f02eb5e566de4
++ entry .Owner   `claim` bloğu için bir adın sahipliği: onun altında `record` sürümleri yayımlama yeteneği
++   entry #publish   yayımlanmış dosyayı bir değerin kodlamasıyla atomik olarak değiştirir ve yeni `Edition` değerini döndürür
++       Değer, geçici kardeş dosya `.<name>.part` içine eşzamanlı olarak yazılır ve
++       adın üzerine taşınır; böylece önceki bir sürümü eşlemiş bir gözlemci etkilenmez.
+
+@ 0 1 0 17f48f2f57de485414f06b97d1cabc9a
++ entry .Observer   `observe` bloğu için bir okuyucunun yayımlanmış bir ad üzerindeki tutuşu: eşlenmiş güncel sürüm ve ilerleme olanağı
+
+% 1 1 0 004ef53efa407ece0a665176c19bce70
+
+@ 0 8 0 1be53bb2b72a06bb1b4200b6b7c0448e
++       Paylaşılan bir yetenek: kilit almaz ve birden çok iş parçacığından kullanılabilir. Eşlediği
++       sürümü, kendisi ilerleyene ya da bloğu bitene kadar var tutar.
++   entry #edition   eşlenmiş sürümün baskısı
++   entry #map   eşlenmiş sürümün bir `Terrain` görünümünü bir bloğun süresince ödünç verir; bu sırada yapılan bir `refresh` onu etkilemez
++   entry #refresh   adın şimdi götürdüğü sürümü, zaten eşlenmiş olan değilse eşler ve eşleyip eşlemediğini döndürür
++   entry #open   eşlenmiş sürümü, `zephyrine.Surveyable` örneği aracılığıyla, bir bloğun süresince `record` olarak açar
++       Gözlemciye verilen tür, sürümünün okunduğu biçimdir: bir
++       `Ratel of Playbill` gözlemcisi bir `Playbill` görüntüsünü açar ve diğerlerini reddeder.

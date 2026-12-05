@@ -1,0 +1,84 @@
+jiku 2 language
+
+% 0 1 0 1a819e12af1e10420b359c15aeb280f7
+
+@ 0 1 0 0c25ae29595f689518db5f24a068e197
++ Tarantula'nın bir WebDriver eylemi tarayıcı içinde başarısız olduğunda bildirilir.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Neden
+
+@ 0 8 0 0b8bdd24dd42c46a079203894535a2f4
++ Uzak WebDriver bir hata yanıtı döndürmüştür: gövdesi W3C hata nesnesini taşıyan
++ 4xx ya da 5xx durum kodlu bir yanıt,
++ `{"value":{"error":…,"message":…,"stacktrace":…}}`. Kurucu;
++ bir `reason: Reason` değerini (`error` alanından çözülür ve W3C WebDriver hata
++ kodlarından biridir), tarayıcının verdiği `message` değerini
++ `detail` olarak, satır sonlarından bölünmüş `stacktrace` değerini
++ `browserStacktrace` olarak ve belirtimin isteğe bağlı `data` nesnesini alır;
++ bu nesne bir `unexpected alert open` durumunda istem metnini taşır. Oluşturulan ileti şudur: `the WebDriver action
+
+% 0 1 0 15e6179172b271ae19d91031f2164c0b
+
+@ 0 2 0 179cdf7f9c3633380ad07e33244dea7c
++ Çözme işlemi totaldir: belirtime sonradan eklenmiş bir kod ya da
++ sürücüye özgü bir kod kaybolmaz, `Other(code)` olur.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Varyantlar
+
+@ 0 4 0 1ee1cc5e9a7963ba187c75ec16dcd4ee
++ Aşağıdaki alt kodlar dondurulmuştur. `↯/s.127.1.1` ile `↯/s.127.1.8` arası,
++ ilk yayımlandıkları anlamları korur — 8 numaralı `Other` da buna dahildir;
++ listenin alfabetik sırada olmamasının nedeni budur — ve sonradan eklenen
++ kodlar 9'dan itibaren sona eklenir.
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+% 0 1 0 133607202c453f4d07e389cb8783100f
+
+@ 0 33 0 08b32fe23fe5327c1c26581747aa3d20
++ column  Varyant
++ column  Aktarım kodu
++ column  Anlam
++ column  Çözüm
++ row  `↯/s.127.1.1`  `NoSuchElement`  `no such element`  Eylemin hedeflediği öğe DOM'da bulunmuyordu.  Konumlandırma stratejisini ve hedefi doğrulayın; öğe üzerinde işlem yapmadan önce görünmesini bekleyin.
++ row  `↯/s.127.1.2`  `StaleElement`  `stale element reference`  Öğe daha önce bulunmuş, ancak o zamandan beri DOM'dan kaldırılmış ya da DOM'da değiştirilmiştir.  Yeniden denemeden önce, gezinme ya da DOM değişikliğinin ardından öğeyi yeniden bulun.
++ row  `↯/s.127.1.3`  `NoSuchWindow`  `no such window`  Eylemin başvurduğu pencere ya da sekme tanıtıcısı mevcut değil.  Pencere tanıtıcısının güncel olduğunu doğrulayın; işlem yapmadan önce geçerli bir pencereye geçin.
++ row  `↯/s.127.1.4`  `JavascriptError`  `javascript error`  WebDriver'ın değerlendirdiği bir betik bir istisna fırlattı.  Altta yatan JavaScript istisnası için betiği ve sağlanan `detail` değerini inceleyin.
++ row  `↯/s.127.1.5`  `ScriptTimeout`  `script timeout`  Eşzamansız bir betik yapılandırılmış zaman aşımı içinde tamamlanmadı.  Betik zaman aşımını artırın ya da betiği hızla sonuçlanacak biçimde düzeltin.
++ row  `↯/s.127.1.6`  `Timeout`  `timeout`  WebDriver işlemi tamamlanmadan zaman aşımına uğradı.  İlgili zaman aşımını artırın ya da beklenen koşulun sağlanabilmesi için sayfayı düzeltin.
++ row  `↯/s.127.1.7`  `UnknownCommand`  `unknown command`  WebDriver verilen komutu tanımıyor.  WebDriver sürümünün bu eylemi desteklediğini doğrulayın; gerekirse sürücüyü yükseltin.
++ row  `↯/s.127.1.8`  `Other`  *(tanınmayan herhangi bir kod)*  WebDriver, diğer durumlardan hiçbirine karşılık gelmeyen bir hata kodu bildirdi. Özgün kod `Other(code)` parametresinde saklanır.  Bildirilen kod için W3C WebDriver belirtimine ya da sürücünün kendi belgelerine başvurun.
++ row  `↯/s.127.1.9`  `ElementClickIntercepted`  `element click intercepted`  Tıklamayı başka bir öğe alacaktı — genellikle bir katman, bir modal pencere ya da yapışkan bir başlık.  Hedefi görünür alana kaydırın, onu örten öğeyi kapatın ya da actions API üzerinden tıklayın.
++ row  `↯/s.127.1.10`  `ElementNotInteractable`  `element not interactable`  Öğe DOM'da bulunuyor, ancak etkileşimi alamıyor.  Öğe görüntülenip etkinleşene kadar bekleyin; boyutunun sıfır olmadığını ya da `pointer-events: none` taşımadığını denetleyin.
++ row  `↯/s.127.1.11`  `InsecureCertificate`  `insecure certificate`  Sayfa güvenilmeyen bir sertifikayla sunulduğu için gezinme engellendi.  Oturum oluşturulurken `acceptInsecureCerts` yeteneğini isteyin.
++ row  `↯/s.127.1.12`  `InvalidArgument`  `invalid argument`  Komuta verilen bir argüman, belirtimin gerektirdiği türde ya da aralıkta değildi.  Argümanı o komutun belirtimine göre denetleyin.
++ row  `↯/s.127.1.13`  `InvalidCookieDomain`  `invalid cookie domain`  Bir çerez, geçerli belgenin alan adından farklı bir alan adı için ayarlandı.  Çerezi ayarlamadan önce çerezin alan adına gidin.
++ row  `↯/s.127.1.14`  `InvalidElementState`  `invalid element state`  Öğenin durumu komuta izin vermiyor — örneğin düzenlenemeyen bir öğenin temizlenmesi.  Öğenin düzenlenebilir olduğunu denetleyin ya da bunun yerine betik çalıştırmayı kullanın.
++ row  `↯/s.127.1.15`  `InvalidSelector`  `invalid selector`  Konumlandırıcı, stratejisi için geçerli değildi.  CSS seçicisini ya da XPath ifadesini denetleyin.
++ row  `↯/s.127.1.16`  `InvalidSessionId`  `invalid session id`  Oturum artık etkin değil: silinmiş ya da tarayıcı sonlanmış.  Yeni bir oturum açın; bir oturum tanıtıcısını kendi bloğunun ötesinde tutmayın.
++ row  `↯/s.127.1.17`  `MoveTargetOutOfBounds`  `move target out of bounds`  Bir işaretçi eylemi görüntü alanının dışındaki koordinatları hedefledi.  Hedefi görünür alana kaydırın ya da öğeye göreli işaretçi başlangıç noktaları kullanın.
++ row  `↯/s.127.1.18`  `NoSuchAlert`  `no such alert`  Açık bir kullanıcı istemi yokken bir uyarı komutu verildi.  İstemi kabul etmeden, kapatmadan ya da okumadan önce açık bir istem olup olmadığını denetleyin.
++ row  `↯/s.127.1.19`  `NoSuchCookie`  `no such cookie`  Geçerli belgeyle ilişkili bu adda bir çerez yok.  Adı, belgenin alan adını ve çerezin yolunu denetleyin.
++ row  `↯/s.127.1.20`  `NoSuchFrame`  `no such frame`  Eylemin başvurduğu çerçeve tanıtıcısı ya da dizini mevcut değil.  Çerçeve dizinini ya da öğesini denetleyin; önce üst düzey bağlama geri dönün.
++ row  `↯/s.127.1.21`  `NoSuchShadowRoot`  `no such shadow root`  Öğe bir gölge kök barındırmıyor.  Öğenin açık bir gölge kök barındırdığını denetleyin; kapalı köklere erişilemez.
++ row  `↯/s.127.1.22`  `DetachedShadowRoot`  `detached shadow root`  Gölge kök bulunmuştu, ancak barındırıcısı o zamandan beri DOM'dan ayrıldı.  DOM değişikliğinden sonra barındırıcı öğeyi ve gölge kökünü yeniden bulun.
++ row  `↯/s.127.1.23`  `SessionNotCreated`  `session not created`  Sürücü bir oturum başlatamadı; bunun nedeni genellikle tarayıcı/sürücü sürüm uyuşmazlığı ya da eksik bir tarayıcı ikili dosyasıdır.  Sürücünün yüklü tarayıcıyla eşleştiğini denetleyin; istenen yetenekleri denetleyin.
++ row  `↯/s.127.1.24`  `UnableToSetCookie`  `unable to set cookie`  Sürücü çerezi ayarlayamadı.  Çerezin alan adı, yol, `secure` ve `sameSite` özniteliklerini geçerli belgeye göre denetleyin.
++ row  `↯/s.127.1.25`  `UnableToCaptureScreen`  `unable to capture screen`  Ekran görüntüsü alınamadı.  Öğenin boş olmayan bir çizim alanı olduğunu ve pencerenin simge durumuna küçültülmediğini denetleyin.
++ row  `↯/s.127.1.26`  `UnexpectedAlertOpen`  `unexpected alert open`  İstem gerektirmeyen bir komut verildiğinde açık bir kullanıcı istemi vardı.  İstemi kabul edin ya da kapatın veya `unhandledPromptBehavior` yeteneğini ayarlayın.
++ row  `↯/s.127.1.27`  `UnknownError`  `unknown error`  Sürücü sınıflandıramadığı bir hata bildirdi. Bu hata, sürücü W3C hata nesnesi olmayan bir gövdeyle yanıt verdiğinde de oluşur — çökmüş bir sürücü ya da araya girmiş bir vekil sunucu gibi; bu durumda `detail` ham gövdedir.  `detail` ve `browserStacktrace` değerlerini inceleyin; sürücünün kendi günlüğünü denetleyin.
++ row  `↯/s.127.1.28`  `UnknownMethod`  `unknown method`  Komut mevcut, ancak kullanılan HTTP metodunu desteklemiyor.  Komutun metodunu belirtime göre denetleyin.
++ row  `↯/s.127.1.29`  `UnsupportedOperation`  `unsupported operation`  Sürücü bu komutu gerçeklemiyor.  Sürücünün uyumluluğunu denetleyin; PDF'e yazdırma gibi bazı komutlar evrensel değildir.
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 049e889922499161174f4ee0d4df31fc
++ **Örnek.** `[↯/s.127.1.1] the WebDriver action failed because the requested element was not found: no such element: Unable to locate element: {"method":"css selector","selector":"#absent"}`
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Ayrıca bakınız
+
+@ 0 1 0 10d9373243515ac1068526c2569edd29
++ - Kaynak: `lib/tarantula/src/core/tarantula.WebDriver.scala`

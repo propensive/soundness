@@ -1,0 +1,362 @@
+jiku 2 language
+
+@ 0 1 0 02ecc937dbb159b71208afd09a136979
++ ## Ortam
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Hakkında
+
+@ 0 5 0 1f4a0217595030e30da9f9c695495c16
++ Bir programın çevresi türlü [bağlamsal değerler][contextual value] olarak kullanılabilir:
++ ortam değişkenleri, JVM'nin sistem özellikleri ve başlatıldığı çalışma
++ dizini. Bir değişkeni okumak, tutması gereken türden bir değer verir. Bu, bir tamsayı beklenen yerde bir
++ `Int`, bir yol beklenen yerde bir yoldur. Ayarlanmamış bir değişken türlü bir hata
++ bildirir. Asla bir `null` ya da boş bir dize vermez.
+
+@ 0 3 0 015f26dff1bbb7000c829477fb8cc651
++ Ortamdaki her girdi kaynağı, bir [given][given] olarak sağlanan bir [yetenektir][capability]. Bu yüzden bir programın ortamına
++ bağımlılığı imzalarında görünür ve bir test ona gerçeğinin yerine sabit bir
++ ortam verebilir.
+
+@ 0 1 0 0cd6373e452f926a1c374fa2b2758408
++ ### Ortam üzerine
+
+@ 0 5 0 03075a674c05ac7b1d5716868a67c5b5
++ Bir programın başladığında devraldığı değerler, ham hâlinde, global statik çağrılarla ulaşılan
++ türsüz dizelerden oluşan bir torbadır. `System.getenv` bir `String` ya da `null` döndürür. Bir sayı olması
++ gereken bir özellik metin olarak gelir. Hiçbir şey bir kod parçasının belirli bir değişkenin
++ ayarlanmış olmasına bağlı olduğunu kaydetmez. Bağımlılık görünmezdir ve ayrıştırmayı doğru yapmak her
++ çağırana bırakılır.
+
+@ 0 6 0 03b320b4b5d134b2107de4928afb4bf1
++ Burada her kaynak bir yetenektir. Bir `Environment`, bir `System` ve bir `WorkingDirectory`,
++ bir metodun onlardan okurken gerektirdiği bağlamsal değerlerdir; böylece bağımlılık,
++ [dürüst imzaların](../../philosophy/honest-signatures.md) gerektirdiği gibi türdedir. Her okuma beklenen türe
++ çözülür ve gerekli bir değer eksik olduğunda gürültüyle başarısız olur. Ayrıca
++ yetenek bir given olduğundan, bir test için ya da bir bileşeni yalıtmak için denetimli bir ortamı yerine koymak
++ farklı bir içe aktarma meselesidir.
+
+@ 0 2 0 11a1ece0411a31510d2d668c2872ebdb
++ Her şey `soundness` paketinden gelir. Gerçek ortam ve sistem özellikleri
++ içe aktarmalarla sağlanır; son içe aktarma örneklerin sonuçlarını yazdırmasını sağlar:
+
+% 2 1 0 14a3807827e8d0921cc320532bb7433e
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 18ae396b9904f6e1093e5037604e75ac
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 049ee78ccae9490c10df891508d8f166
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 1 0 059ff7877f398f380499306372d8cd5d
++ ### Ortam değişkenleri
+
+@ 0 3 0 0af32cce4486a0a405e09a36f59aafb2
++ Bir değişken, `Environment`'ın bir üyesi olarak okunur. Adı camel case yazılır ve
++ alt çizgili geleneksel büyük harf biçimine çevrilir; böylece `Environment.editor`
++ `EDITOR`'ı okur. Sonuç, değişkenin tuttuğu bilinen türdendir ve metninden çözülür:
+
+% 2 1 0 1622687a52eca0db15555bd26a895da6
+
+% 3 1 0 09dd93c4b093930502c88e3a5e2426fe
+
+% 4 1 0 09db27c50f51f26b13639ad956ca1963
+
+% 0 1 0 01fb7de4eedb635b1e2169faee540e72
+
+% 0 1 0 05875ba84d77f669016a0911ae2b2153
+
+% 1 1 0 1565295db44408190e6645dd8b567bc7
+
+@ 0 2 0 1a4c3cb60f40553603cec9d2753ddaef
++ Ayarlanmamış bir değişken bir `Environment.Error` bildirir. Kapsamdaki [strateji][strategy], bunu
++ çağıranın seçimine göre bir istisnaya, yok bir değere ya da ele alınmış bir başarısızlığa çevirir:
+
+% 2 1 0 005526aacc341e93070f69f1d603de05
+
+% 3 1 0 1dd9aac1ce5b73e712aaf85c09a7e7b7
+
+% 0 1 0 036507956a3da5f908cf31ec98bf4ed3
+
+% 1 1 0 07f2b8311cc534e60b2b7413314b03b3
+
+% 0 1 0 1dd6fbdc73f73ea20de1428bafef190e
+
+% 1 1 0 14159f5d34f7cdc30e5283652bee8098
+
+@ 0 1 0 02498f0f4c0d2bc70bd3a361d1aa1ec7
++ ### Bir blok için geçersiz kılmak
+
+@ 0 4 0 09d4af88062f38c30497c62be36a06aa
++ Ortam bir yetenektir, bu yüzden bir blok farklı bir ortama karşı çalıştırılabilir. Bir
++ `Environment` tek bir fonksiyondur: bir değişkenin adından onun
++ [isteğe bağlı](optional-values.md) değerine. Bir test için kurulan ya da gerçek ortamın üzerine
++ geçersiz kılmalar katmanlayan bir ortam birkaç satırdır ve daha dar bir kapsamdaki bir given öncelik alır:
+
+% 2 1 0 138ea1627817115f0332fa7b7787290a
+
+% 3 1 0 147f3b0df5e7948b0ca2474de7eec801
+
+% 4 1 0 1d5f65d053b3ce62149218c65a6fdde0
+
+% 0 1 0 0e34db07470cb8631aaef2f9ede40b25
+
+% 0 1 0 033031f22ce2c04c131b7483cf8efa39
+
+% 0 1 0 0087b51859712c2608cc53ba6fb67a42
+
+% 1 1 0 072cb5b236d114051fc277f608e8ff1f
+
+@ 0 5 0 13ff13aa9c7d67f01032cff008ed98e2
++ Tamamen farklı bir ortamı yerine koymak, kapsamı içindeki her aramayı değiştirir.
++ `environments.emptyEnvironment` böyle bir ortamdır; ortamı okuyan kod böylece
++ çalıştığı makineye bağlı olmadan sınanabilir. `systems.emptySystem` aynısını
++ sistem özellikleri için yapar; böylece bir testin onu çalıştıran JVM'ye de bağlı olması gerekmez.
++ [Test](testing.md), bir testin ihtiyaç duyduğu geri kalanı ele alır.
+
+@ 0 5 0 1a79c57c68d77d881b37af5256ef852d
++ Tek durum testler değildir. Yerleşik bir [daemon](daemons.md), ömrü boyunca her biri kendi ortamına sahip
++ pek çok farklı kabuktan gelen çağrılara hizmet eder ve JVM'nin global
++ ortamı, daemon'ı başlatan kabuk hangisiyse ona aittir. Ortamı bir yetenek olarak
++ almak, her çağrının gerçekte geldiği ortama karşı hizmet görmesini
++ sağlayan şeydir.
+
+@ 0 4 0 129db9435ba56ff2015a28d047e34c3c
++ `variables` bir blok için bir değişken ayarlar. Değişken camel case adlandırılır ve
++ geleneksel büyük harf biçiminde ayarlanır; böylece `gitIndexFile`, `GIT_INDEX_FILE` olur. Kapsamdaki
++ `Environment`'ın üzerine ayarlanır; böylece blok içinde çalıştırılan bir [alt süreç](processes.md)
++ onu devralır:
+
+% 2 1 0 14e8550b371122631713b6c24a85df20
+
+% 3 1 0 0f67e7573e9ffbc01982fa8b21844203
+
+% 4 1 0 14d9066ba7ff653f1bbaaab438a59449
+
+% 0 1 0 12c41bd8f0a8a87c083c5d2f3853f2d0
+
+% 0 1 0 0197cf45f52c25220823cc6a42dee232
+
+% 1 1 0 0fd3e3b2e98054ab0b2ace85ab89e483
+
+@ 0 1 0 0ed839fb011403a807775b4744f0fa8a
++ ### Sistem özellikleri
+
+@ 0 2 0 09eb88b654cc44b0094ebc3776c88bf8
++ İki kaynak, bir JVM'ye metinsel anahtar-değer çiftleri taşımaları bakımından benzerdir. Nereden
++ geldikleri ve nasıl adlandırıldıkları bakımından ayrılırlar:
+
+% 2 1 0 13f8425e361347c91bed84ca7f8e5658
+
+@ 0 7 0 166f134acec770990b725c61ca0f3bf2
++ column  Kaynak
++ column  Geldiği yer
++ column  Adlandırılışı
++ column  Örneğin
++ column  Eksik olduğunda
++ row  ortam değişkenleri  süreci başlatan kabuk  büyük harf  `PATH`, `XDG_CONFIG_HOME`  `Environment.Error`
++ row  sistem özellikleri  `java`'nın kendisine verilen `-D` argümanları  noktalı küçük harf ya da camel case  `default.log.directory`  `Property.Error`
+
+% 1 1 0 1d4dcaac7ef68757140a4e8055501f85
+
+@ 0 3 0 1b040e52040c7ea30837920da41841d3
++ İkisi de yalnızca okuyan programın bildiği bir biçimde, metin olarak gelir. Bu, onları içeriye
++ dize olarak aktarmak yerine okundukları yerde yapılandırılmış türlere [çözmenin](decoding.md)
++ gerekçesidir.
+
+@ 0 2 0 052c4c47566bf506132320769f497613
++ Bir sistem özelliği `System.properties` üzerinden okunur. Noktalı adı, bir uygulamayla biten
++ bir üye yolu olarak yazılır. Her özellik doğal türüne çözülür:
+
+% 2 1 0 0747710122f72776171fe5727905c923
+
+% 3 1 0 060e573a5d07f6dd1a1dffcb54569acc
+
+% 4 1 0 0501bfd203b798c1112f9bae18bec90d
+
+% 0 1 0 12a1e1bc491721630f04516594eeda1f
+
+% 0 1 0 137db50d2b6d4a601342a6b8ec774e03
+
+% 0 1 0 0064dafdba23f7b00b67264a4a43b6f7
+
+% 1 1 0 092aec3eb777c1fb1d15f73594568c0a
+
+@ 0 2 0 0793ace4eafa190e17b4699158e9f8cb
++ Tanımlanmamış bir özellik bir `Property.Error` bildirir; bu da diğer her hata gibi
++ ele alınır.
+
+@ 0 1 0 182fee2537af9aac12dad11599dbe861
++ ### Çalışma dizini
+
+@ 0 4 0 0740a89be5aa137f1f20295a7dc38666
++ Bir programın başlatıldığı dizin bir `WorkingDirectory` yeteneğidir. Gerektiği yerde
++ istenir ve bir global değerden okunmaz. Kapsamda
++ `workingDirectories.javaBaseWorkingDirectory` varken, göreli bir [yolu](paths.md) çalışma dizinine
++ göre çözümleyen bir metot bu ihtiyacı imzasında bildirir.
+
+@ 0 2 0 12752bb2d3e98e77070575a1ebd23cd8
++ `workingDirectory` dizinin kendisini, `temporaryDirectory` ise geçici bir dizini
++ verir. Her biri istenen yol türüne çözümlenir.
+
+@ 0 1 0 0c79b0e645bd89551392f4a70e1320bf
++ ### Standart dizinler
+
+@ 0 5 0 14151918d5c4235110523d5b3dcb48bd
++ Bir programın verisinin, yapılandırmasının, önbelleğinin ve durumunun nereye ait olduğunu
++ [XDG temel dizin belirtimi](https://specifications.freedesktop.org/basedir-spec/latest/)
++ söyler. Belirtim, ayarlanmışsa
++ kullanıcının ortamına uyar, ayarlanmamışsa belirtimin varsayılanlarına
++ geri düşer. `Xdg` her birini ve veri ile yapılandırma için arama yollarını verir:
+
+% 2 1 0 098de8c5715a23291d6659f73d12e37f
+
+% 3 1 0 057fd012f73d8b7c05d28005b9ab4e17
+
+% 4 1 0 11b54c9161f7ec600dc0d9e5ee21f89d
+
+% 0 1 0 192f76a6c5156586131e417dd782493b
+
+% 0 1 0 040e2398c7e282e71d27fecdf295b29f
+
+% 0 1 0 158bf2ea191b01f40ad32bdc36d074df
+
+% 0 1 0 1cc5de73f635c2421a290e57eec26083
+
+% 1 1 0 0918ab30f32f7a531043523f2bfd8870
+
+@ 0 3 0 16c7fadb436e4b5a11ae698a0fd51099
++ `XDG_CONFIG_HOME` aksini söylemedikçe `configHome`, `~/.config`'tir. Sabit kodlanmış bir `~/.myapp` yerine
++ bunları kullanmak, bir programın dosyalarının kullanıcının yedekleme, eşzamanlama ve temizleme
++ araçlarının beklediği yere düşmesini sağlar.
+
+@ 0 4 0 1ae741f8dc6565dd0e9082fd49c48b6e
++ Bir Unix sisteminin geleneksel yerleşimi de türlüdür. `Home` ve `Base` her biri bir
++ `BaseLayout`'tur: kullanıcının ev dizini ve dosya sisteminin kökü altındaki dizinleri adlandıran
++ iç içe nesnelerden oluşan bir ağaç. Birini, tür argümanı olarak yol türüyle uygulamak,
++ onu kapsamdaki `Environment` ve `System`'e göre çözümler:
+
+% 2 1 0 16c95cdda096b18f07ac59441a0c185c
+
+% 3 1 0 020f462c8f4d4c4e05dc6d9030fbef08
+
+% 4 1 0 02589c1a23f07d9f11d18552d5b6d7c8
+
+% 0 1 0 1b177e988e78ec5c01f37e110f6724ff
+
+% 0 1 0 18aa5d66544cfcc415815032b469bda7
+
+% 0 1 0 02711bf9ed7c1b7116c2f89e8d76e8f6
+
+% 1 1 0 0bff173fda8d7e340d87154680adaa5d
+
+@ 0 3 0 1537129b03aa494d1ae381b091fc2cea
++ Bunlar `~/.config`, `~/.local/share` ve `/var/log`'dur. Her yerleşim ayrıca üzerine yazılmak için
++ tasarlanıp tasarlanmadığını bilir. `readOnly`, başkalarının yanı sıra `/usr` ve altındaki her şey için `true`'dur;
++ böylece bir program denemeden önce kontrol edebilir:
+
+% 2 1 0 0b84e0f9201153020ad97e450efd5ab4
+
+% 3 1 0 1587fb5048df5d1c1c93530af99e12ea
+
+% 4 1 0 13c6442abd98870b1e9bcf81e27223b5
+
+% 0 1 0 01e27cf7aa410f7e1a1b5dc22f7bb01e
+
+% 0 1 0 1a5bc83eb82777e80a3ca2ac669c43a9
+
+% 1 1 0 0f03157811fde5630b7e36e4aea0bafc
+
+@ 0 2 0 1959a177ca929bde1a2651b424e44be2
++ Yerleşimler, `readOnly` değerleriyle birlikte, eksiksiz olarak
++ [standart dizinler](filesystem.md#standard-directories) başlığı altında listelenir.
+
+@ 0 1 0 13486d6f9a5b7b740dde3aa3ee6c18d1
++ ### Makine
+
+@ 0 5 0 1cfcc022a80c8dbf1364fe0f6fa71664
++ `Architecture`, bir programın üzerinde çalıştığı işlemciyi adlandırır. Platformun kendi
++ raporundan `X86(64)`, `Arm(64)` ya da `Ppc(64, littleEndian = true)` gibi türlü bir değere
++ ayrıştırılır. Bu yüzden mimariye göre bir yerel kütüphane ya da kod içinden bir yol seçmesi gereken
++ kod, yazılışı platformdan platforma değişen bir dize üzerinde değil, bir değer üzerinde
++ eşleme yapar.
+
+@ 0 2 0 17eb266b7d8e03df0326ab3a4b615ca0
++ `Os`, işletim sistemi için aynısını yapar. `os.name` özelliğinin aldığı pek çok yazılıştan,
++ büyük-küçük harf fark etmeksizin başlangıcı eşlenerek çözülür:
+
+% 2 1 0 1cd02157f38cd6cb1e84b3829323f10c
+
+@ 0 3 0 001d28c96f21a41d11fedc514bba972d
++ column  Durum
++ column  `os.name` şununla başladığında
++ column  Örneğin
+
+% 0 1 0 024196069791c3ff17cd76cd7e5aacb5
+
+@ 0 1 0 0d06f25253aecfc41d8bdbfe7f7efb5e
++ row  `Os.MacOs`  `mac` ya da `darwin`  `Mac OS X`
+
+% 0 1 0 0fcdc034bcb2abf104e692e41060fcaa
+
+% 0 1 0 1022241faf4c037f155d24ddc90b373c
+
+% 0 1 0 140ef6718ad3c2f9083e41f3bc5d8927
+
+% 0 1 0 0fe65a713aa341341f76818171a8a466
+
+@ 0 1 0 1e44bd1021c2ff85100b5961ec34dbed
++ row  `Os.Solaris`  `sunos` ya da `solaris`  `SunOS`
+
+% 0 1 0 053188984e93bd3d1018cd907db7e46c
+
+@ 0 1 0 04aa89d2b7f5c79014d8911a5748ef7f
++ row  `Os.Other(name)`  başka herhangi bir şey, `name` olarak tutulur
+
+% 1 1 0 15f08a2f64092c5a1a6546301aaf8ca6
+
+@ 0 3 0 1d44edf3ba7b445b097c335495c5ca69
++ İkisi de kapsamdaki `System`'den okunur; böylece bir test, sabit bir `System` vererek aynı kodu
++ başka bir platformdaymış gibi çalıştırabilir. Örneğin indirilecek bir sürümü adlandıran bir program,
++ bir özelliğin ham metni üzerinde değil, çift üzerinde eşleme yapar:
+
+% 2 1 0 17052f3236c1cfcd06bec1fb1882caa4
+
+% 0 1 0 01aee804b461ce5e145cbaa09d16540e
+
+% 0 1 0 06064934c25a5a2b0968cff6ffacb827
+
+% 0 1 0 160922db636a257d18651f073eb95a22
+
+% 0 1 0 14f497c0d0407be51ca8861e7a488e45
+
+% 0 1 0 1674bbfce8add2730c02ae647ff8ca43
+
+% 0 1 0 1c28eeef0e96b6710c212bf3fa90d339
+
+% 1 1 0 16f735493bdba72402ae30a43ed9824e
+
+@ 0 3 0 1e7ae87f5522e3121732680ee020df69
++ Platformun üçüncü yüzü sanal makinenin kendisidir. `Vm` onu adlandırır ve
++ VM'nin bildirdiği olayların yakalandığı yerdir: kapanışı, yakalanmamış bir istisna, bir çöp
++ toplama. [Eşzamanlılık](concurrency.md), `Vm.intercept`'i açıklar.
+
+@ 0 3 0 1088402f2d869fb401cbaf32c021fbc2
++ `termcaps.environmentTermcap`, [terminalin](terminal.md) neler yapabildiğini bildirir. Renk derinliğine
++ ayarlıysa `COLORTERM`'den, değilse `tput`'tan karar verir; stilli çıktının onu gösteremeyen bir
++ terminalde doğru biçimde gerilemesi bu sayededir.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### İlgili konular
+
+@ 0 4 0 0b77120f3bb4482b0cac5a6b24ab3926
++ - [Komut satırı arayüzleri](cli.md), bir programın argümanlarını aynı türlü yolla okur.
++ - [Süreçler](processes.md), kapsamdaki ortamı devralan başka programları başlatır.
++ - [Dosya sistemi](filesystem.md), bu dizinlerin tuttuğu dosyaları okur ve yazar.
++ - [Sınıf yolu](classpath.md), sınıf yolunu bir sistem özelliğinden, [uluslararasılaştırma](internationalization.md) ise yerel ayarı ortamdan okur.

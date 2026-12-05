@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 8 0 1226a203efdc8cc01b4d6e7ac38ba60a
++     Her sağlayıcının API'si bir JSON lehçesidir: modeli, o ana dek gelen iletileri ve birkaç
++     ayar düğmesini içeren bir istek; içerik blokları, bir durma nedeni ve token sayıları içeren bir
++     yanıt; sunucu tarafından gönderilen olaylardan oluşan bir akış varyantı; ve bir araç çağırma
++     protokolü. Lehçeler her ayrıntıda ayrışır, her kavramda uzlaşır; bu yüzden kavramlar bir kez modellenir —
++     `Llm.Message`, `Llm.Content`, `Llm.Reply`, `Llm.Usage`, `Llm.Tool`, `Llm.Stop`, `Llm.Event` —
++     ve sağlayıcının `Sessional` örneğinin oluşturduğu özel bir `Llm.Dialect` ile her aktarıma çevrilir.
++     Aktarımın modellemediği bir blok `Llm.Content.Opaque` olarak olduğu gibi korunur; böylece bir
++     döküm asla yalan söylemez.
+
+@ 0 8 0 12a4d456b7e54b93184aa205b3e43a58
++         Bir lehçe iki metot konuşur: tam bir yanıt için `#exchange`, olay akışı için
++         `#stream`, ikisi de saf bir `Exchange`'ten; `#name` aktarımı adlandırır, `#structured` ise
++         `Exchange#format`'a doğal olarak uyup uymadığını söyler. Kütüphanenin dört lehçesi
++         (Anthropic'in Messages API'si, OpenAI'ın Chat Completions ve Responses API'leri, Gemini) özeldir
++         ve her sağlayıcının `Sessional` örneği tarafından, HTTP yeteneklerini ve çağıranın
++         taktiğini yakalayarak oluşturulur; böylece oturum HTTP'ye hiç dokunmaz. Trait, bir testin
++         onu taklit edebilmesi için herkese açıktır; bir lehçe alan `Session` kurucusu ise değildir, bu yüzden özel bir
++         lehçe kütüphanenin dışından bir `Session` aracılığıyla sürülemez.

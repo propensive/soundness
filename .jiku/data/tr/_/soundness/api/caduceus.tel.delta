@@ -1,0 +1,481 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 07e53f3de3fd2d2c0bd6471728e693c3
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 02038a9ec49aa55d1a80d0aef80afd20
++ info   türlendirilmiş parçalardan oluşturulan ve kapsamdakine göre seçilen bir kurye aracılığıyla gönderilen e-posta
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 0ba0d551b9e81bf8068af2d174e23bcf
++     _Caduceus_, bir e-postayı türlendirilmiş parçalardan oluşturur — metin, HTML ya da her ikisinden oluşan bir gövde, satır içi
++     içerik ve ekler — ve onu teslimat hizmeti olan bir `Courier` aracılığıyla gönderir; kurye
++     bir bağlamsal değerdir. MIME yapısı içerikten çıkar (HTML'li metin için `multipart/alternative`,
++     satır içi içerikle `multipart/related`, eklerle
++     `multipart/mixed`), adresler ise urticose'un `EmailAddress`'leridir ve `email"…"` değişmezleri olarak
++     yazıldıklarında kod derlenirken denetlenir.
+
+@ 0 3 0 1e452a5de5abce540cb4270080aed1b0
++     `Sendable` olan her şey — `Text`, HTML sayfası gibi medya türü olan bir belge ya da
++     oluşturulmuş bir `Email` — `send` ile gönderilir; bu metot konuyu ve alıcıları alır ve kapsamda
++     bir `Courier` ile bir `Sender` gerektirir:
+
+% 2 1 0 19131b85c88bf3dc11aba0e458545462
+
+% 3 1 0 0d63d29b8b9158f206a4e322f6fa6a7b
+
+% 4 1 0 17c82306264d1bb6124677c13495db0e
+
+% 5 1 0 03e120a31c951a44097d81d54d5f86fc
+
+% 6 1 0 08c73028ce0bdd321fc8a6d8829a39ab
+
+% 7 1 0 0b9e1d765ba1f3f805b0bd9605b5cafa
+
+% 8 1 0 016ef003097081eb08952e01981ce485
+
+% 9 1 0 126b5c62da9f38900b02fa192014f014
+
+% 0 1 0 055bee1611938ddc0e54e567c7ffef73
+
+% 1 1 0 0fe7a29ee0f5170700e823f985719b0c
+
+% 0 1 0 0b4ee182bacbc5d915f88aa97ff9e12f
+
+% 0 1 0 0ae1e022b087dbfd0cce418b43b2112f
+
+% 1 1 0 0ce1033e2711eaa301c335d7c91a7db3
+
+@ 0 2 0 1bd9ce2956662af50950766cfb01c3cc
++     `send`'in sonucu kuryenin kendi `Result` türüdür: Resend kuryesi bir
++     `Resend.Receipt` döndürür, başka bir kurye başka bir şey ya da `Unit` döndürebilir.
+
+@ 0 1 0 077df09bc24708d50aa8247034b55636
++     Kütüphanenin iki kaynak kümesi vardır:
+
+@ 0 5 0 1a160b5a2c63e2171b0c06a7ed7c3a0b
++     - `caduceus.core` — `Email`, `Envelope`, `Sender`, `Courier`, `Sendable` ve
++       `Attachable` tür sınıfları ve `send` genişletmesi. Herhangi bir şey yapabilmesi için bir kurye gerekir.
++     - `caduceus.resend` — `Resend` ve e-postayı [Resend](https://resend.com/) HTTP API'si
++       aracılığıyla teslim eden `couriers.resendCourier` given'ı. Bir HTTP istemcisine ihtiyaç duyduğu için
++       yalnızca JVM'de çalışır.
+
+@ 0 3 0 03432ec8e08b97bb097df4449282112d
++     Her şey `soundness` şemsiye modülüne aktarılır. Bir kurye, `couriers` seçim paketinden adıyla
++     içe aktarılarak seçilir, çünkü `import couriers.*` given'ları içe aktarmaz;
++     paket, şemsiyenin kendi paketiyle birleşir.
+
+% 0 1 0 14796e252ed6e26c1b77dad1df6a7eea
+
+% 0 1 0 067bb704e114285301e73353f6c80976
+
+% 0 1 0 19e47db073b361d11d987303c5cbed6f
+
+% 0 1 0 1edaa5787b66fe1911389bf194dc2f8a
+
+% 0 1 0 0293a070f9126adc157138b1dc4d75b4
+
+@ 0 5 0 06bb7a67316da708050cb1f1a478748b
++ entry .send   herhangi bir `Sendable` değeri, bir konu ve alıcılarla, kapsamdaki `Courier` aracılığıyla e-posta olarak gönderir
++     `value.send(subject, to, cc, bcc, replyTo)`, değeri `Sendable`'ı ile bir `Email`'e dönüştürür,
++     kapsamdaki `Sender`'dan ve argümanlardan bir `Envelope` oluşturur ve ikisini de
++     kapsamdaki `Courier`'a teslim eder. `to`, `cc`, `bcc` ve `replyTo` parametrelerinin her biri ya tek bir
++     `EmailAddress` ya da bunların bir `List`'ini alır; `to` dışındakilerin hepsi varsayılan olarak boştur.
+
+% 2 1 0 10681245943b095602255db22008ecab
+
+% 3 1 0 008b3a593bebdf0c1f566ce4757d2d62
+
+% 4 1 0 195d7c9259c4b7f01cc7db60d4d20949
+
+% 5 1 0 1bfc6763e8024ade13484d041710d26d
+
+% 6 1 0 1164e8994e8521a712f83da14b5dc6d3
+
+% 7 1 0 02cc9acf5b300c750de48af358571c8a
+
+% 8 1 0 0dea2a4a6c79972804f563b0ea941c5a
+
+% 9 1 0 067781534e8ff7e21f3e97513e9f6596
+
+% 0 1 0 0e3f0fcc8256783d0bb95f5dfc1002e6
+
+% 1 1 0 09f67f9a2ab97bb912ad1a4f7d0ecb4d
+
+% 0 1 0 017fe614f93018621488e05762be9243
+
+% 0 1 0 15f4ae15d0abb29d16ab954696802106
+
+% 0 1 0 0624eed76b04e9cb07a173998d870840
+
+% 0 1 0 03949c3479c5054b141c22a2b5faa942
+
+% 1 1 0 025acb249ecd472104cb589f3090f11b
+
+@ 0 2 0 098e389bc6970c4810d31f1903aa2597
++     Sonuç türü kuryenin `Result`'ıdır ve hataları bildirmek kuryenin işidir:
++     Resend kuryesi `Courier.Error` bildirir.
+
+@ 0 1 0 0537c7925b3332e709cdc14f7b43bb0f
++ entry .Sender   e-postaların gönderildiği adres, bir bağlamsal değer olarak
+
+% 1 1 0 1324b5400a6fde8e09b62d8dfb8446e5
+
+@ 0 4 0 0ac070b473cdd4c11ce01f0f53b14626
++       `given Sender = Sender(email"noreply@example.com")`: `send`, zarfın `from`
++       adresini kapsamdaki `Sender`'dan alır; böylece adres her gönderimde yinelenmek yerine
++       bir program ya da kapsam için bir kez seçilir.
++   entry #email   gönderenin adresi
+
+@ 0 1 0 09e12d46a7e1dc150efc367d783aadb7
++ entry .Envelope   bir e-postanın kimden kime gittiği ve konusu: bir kuryenin iletinin yanında ihtiyaç duyduğu şey
+
+% 1 1 0 03eb80a3c8a059391954613b00fb9832
+
+@ 0 12 0 03bd18b7cc5b69121ce4c347ff93a804
++       Bir `Document[Email]`'in üst verisi: gönderen, `to`, `cc`, `bcc` ve `replyTo`
++       alıcıları ve konu. `send` onu argümanlarından ve kapsamdaki `Sender`'dan
++       oluşturur; bir `Courier` onu belgenin `metadata`'sından okur.
++   entry .many   bir değer ya da bunların bir listesi, liste olarak
++       `Envelope.many(address)`, `List(address)`'tir; `Envelope.many(addresses)` ise listenin
++       kendisidir. `send` her alıcı alanı için iki biçimi de bu yolla kabul eder.
++   entry #from   gönderenin adresi
++   entry #to   birincil alıcılar
++   entry #cc   bir kopyanın alıcıları
++   entry #bcc   diğerlerine gösterilmeyen gizli bir kopyanın alıcıları
++   entry #replyTo   gönderen değilse, yanıtın gitmesi gereken adresler
++   entry #subject   konu satırı
+
+@ 0 1 0 18a1633c8c316d040bac363387f5cdc0
++ entry .Email   bir e-posta iletisi: başlıklar, metin ya da HTML ya da her ikisinden oluşan bir gövde, satır içi içerik ve ekler
+
+% 1 1 0 003dc32dd6fe4edb1087472caf4dc956
+
+@ 0 5 0 15e388d77eedd2ed081b6512bf250870
++       Bir `Email`, ek başlıklardan oluşan bir eşlem ile bir `Email.Message`'dır; ileti,
++       bir `Email.Content`'i (bir `Email.Body` ve varsa `Email.Inline`'lar) her biri bir `Asset` olan
++       ekler listesinin içine yerleştirir. Her katman, tuttuğu şeyden türetilen kendi MIME içerik
++       türünü bildirir. Bir e-posta, üst verisi bir `Envelope` olan bir `Documentary`'dir; bu yüzden bir
++       kurye bir `Document[Email]` alır.
+
+% 2 1 0 1670be706feada051e138bd40b621e7a
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 188bcd9e354a606f0f55a6c0819e8f10
++         label Yalnızca metin
+
+% 1 1 0 0e0ae5c3e10b232b17a2153169e2645c
+
+% 2 1 0 080629a45b31ad8d0adf208962eac9e3
+
+% 0 1 0 0d6ec7600c40e0b203ad68d7f5aab751
+
+% 0 1 0 0aba77f389a48d4b127444835f4b4d3e
+
+% 1 1 0 032e9a7981207afb1b7b71319b7397c2
+
+@ 0 1 0 1f2c9d645d5f2ff21e36ac6b3d1412c4
++         label HTML'li metin
+
+% 1 1 0 199018d2fedd3ca419d1ac254b796dcb
+
+% 2 1 0 1b5e8853a5c4dc9217b0e01c3d08634f
+
+% 4 1 0 0b4d23b2270dbd3e1198a9d536751188
+
+% 0 1 0 169554eba9f06c7b1862b182b25d1e33
+
+% 0 1 0 059eaf49bbed3f670ac7ac1a49bd884b
+
+% 1 1 0 1ebec5aba4e068ea03cba084cdcda264
+
+@ 0 1 0 0261c7ad1f0c7a06045a9cc46bf8ef60
++         label Bir ekle
+
+% 1 1 0 1459fce406f884a613988a9ff5f1ffdc
+
+% 2 1 0 1fb93c9b849c50650332afeaea196f22
+
+% 4 1 0 0531a84d5cdf432c1e4843edd019a6f8
+
+% 0 1 0 105342b7b9425f541a306be932dfebe6
+
+% 0 1 0 17ccd87eb66850940df22c7d406f9979
+
+% 0 1 0 162ccfe9a01cb0ac13eb35974412ebf2
+
+% 1 1 0 1d730ea3f4cbc3e70a35a73edbecd25e
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 2 0 0655973d78a05cc2042d9c85fcdb72b5
++       Bir e-posta parçalarını `#text`, `#html`, `#inlines` ve `#attachments` ile geri bildirir;
++       böylece oluşturulmuş bir ileti gönderilmeden önce denetlenebilir.
+
+% 0 1 0 074e17cc3a2215cf0b1455194bd451bb
+
+% 0 1 0 110fdbcbdad69e970b9ee010fc5d89c4
+
+% 0 1 0 11a23e0551e024510784d2c9437d0488
+
+@ 0 5 0 08fbcce876853c100ccd61221f82ec5f
++   entry .apply   herhangi bir `Sendable` değerden oluşturulan bir e-posta: `Email(t"hello")`
++       Değerin `Sendable`'ını kullanır: metin düz metin gövdesine, bir HTML belgesi yalnızca
++       HTML'den oluşan bir gövdeye dönüşür, bir `Email` ise kendisidir. Sonucun başlıkları, satır içi parçaları ya da
++       ekleri yoktur.
++   entry .Body   bir e-postanın gövdesi: metin, HTML ya da alternatifler olarak her ikisi
+
+% 1 1 0 06c7e9063d3ce7f3170eead1998f7922
+
+@ 0 4 0 0e867e91161d1acf0f8f742d434bfca9
++         Üç durumlu bir numaralandırma: `TextOnly(content)`, `HtmlOnly(content)` ve
++         `Alternatives(textContent, htmlContent)`. Sonuncusu
++         `multipart/alternative` olarak gönderilir; böylece HTML gösterebilen bir istemci onu, diğerleri ise
++         metni gösterir.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 15027c01b2f1e1f41c0d709fa1c6b4c1
+
+% 0 1 0 010b11b3d8c3c96317e7fecfffac221d
+
+% 0 1 0 196b9977168da0fb18655f347d1bdd70
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 5 0 1e83626dddf89c8713716c5daa61d067
++     entry .apply   bir metin gövdesi ya da metin ve HTML alternatifleri: `Email.Body(text, html)`
++     entry #html   HTML sürümü; yalnızca metinden oluşan bir gövde için `Unset`
++     entry #text   metin sürümü; yalnızca HTML'den oluşan bir gövde için `Unset`
++     entry #contentType   gövdenin hangi sürümlere sahip olduğuna göre `text/plain`, `text/html` ya da `multipart/alternative`
++   entry .Inline   bir HTML gövdesinden içerik kimliğiyle başvurulan içerik, örneğin gömülü bir görüntü
+
+% 1 1 0 16afa03eeaa0102c00536c9431cac31a
+
+@ 0 7 0 078e7bec05acec550aaec46a9d3c48ed
++         Satır içi bir parçanın HTML'in `cid:…` olarak başvurduğu bir içerik kimliği, `cid`, bir medya
++         türü ve bir gövdesi vardır. Varlığı içeriği `multipart/related` yapar. Resend
++         kuryesi satır içi parçaları göndermez.
++     entry #cid   HTML'in başvurduğu içerik kimliği
++     entry #contentType   satır içi içeriğin medya türü
++     entry #body   satır içi içerik
++   entry .Content   başvurduğu satır içi içerikle birlikte bir gövde
+
+% 1 1 0 1dc1cf2f24e157b406d5a05d514196c6
+
+% 0 1 0 0a5dc4e5b72c1a9b147c8d17ee2685ac
+
+@ 0 18 0 12671497e1fec5a70ab71157ab852a85
++     entry #body   metin ya da HTML gövdesi
++     entry #inlines   gövdenin başvurduğu satır içi parçalar
++     entry #contentType   satır içi parçalar varsa `multipart/related`, yoksa gövdenin türü
++   entry .Message   bir e-postanın ekleriyle birlikte içeriği
++     entry #content   gövde ve satır içi parçaları
++     entry #attachments   ekli dosyalar, sırasıyla
++     entry #contentType   ekler varsa `multipart/mixed`, yoksa içeriğin türü
++   entry #headers   ada göre ek başlıklar
++   entry #message   gövde, satır içi içerik ve ekler
++   entry #Self   belgesel tür, `Email`'in kendisi
++   entry #Metadata   bir e-posta belgesinin üst verisi: bir `Envelope`
++   entry #html   gövdenin HTML sürümü; yoksa `Unset`
++   entry #text   gövdenin metin sürümü; yoksa `Unset`
++   entry #inlines   içeriğin satır içi parçaları
++   entry #attachments   eklendikleri sırayla ekli dosyalar
++   entry #attach   sonuna bir ek eklenmiş e-posta
++       Herhangi bir `Attachable` değer alır: bir `Asset` ya da adı, medya türü ve
++       bayt akışı olan herhangi bir şey. E-posta değişmezdir; bu yüzden `attach` yeni bir e-posta döndürür.
+
+% 2 1 0 0ff9829287cc373a08b1e3f5ec011c83
+
+% 3 1 0 019d56ed747f519e0c2823efb12164e1
+
+% 0 1 0 1ef7996c4e3931960b260a7edfb87b14
+
+% 0 1 0 0d0083e3e5984721030f99dd3363160c
+
+% 1 1 0 1fb37cccd2ac5af01b26ab0b39087c38
+
+@ 0 1 0 0e6868dee12c87381c751ec1a5aec3ad
++ entry .Sendable   e-posta olarak gönderilebilen değerler için bir tür sınıfı
+
+% 1 1 0 1b143225cda10c640fb795f1ac121987
+
+@ 0 4 0 01dd1738ffb9b28e08912bb790549e21
++       `value.send(…)` ve `Email(value)`, `Sendable`'ı olan her değeri kabul eder; bu tür sınıfı değeri
++       bir `Email`'e dönüştürür. `Text` için, `Email`'in kendisi için ve medya türü olan ve metin olarak akan
++       her belge için örnekler verilmiştir; örneğin honeycomb'dan bir HTML sayfası.
++       Yeni bir tür, zaten gönderilebilir olan bir türe eşlenerek gönderilebilir yapılır:
+
+% 2 1 0 01caba7933f461751b035902f67370d9
+
+% 3 1 0 1e00d9cc3eedf0971d1d2dc6f01bebd3
+
+% 0 1 0 1ccc7f7c4179ab711cb96aa5a2a978a5
+
+% 0 1 0 0d7598ec7a95c78c0307734bbee43cb6
+
+% 1 1 0 05a095e0aa856b7e05c91e613ac6f712
+
+@ 0 8 0 013318d286cfad2d1f87d83fe413eec2
++   entry .text   metin, düz metin gövdesi olarak gönderilir
++   entry .document   medya türü olan bir belge metni olarak gönderilir; `text/html` ise yalnızca HTML olarak
++       Bir `Media`'sı ve bir `Streamable by Text`'i olan her tür için: medya türü
++       `text/html` olan bir belge `HtmlOnly` gövdeye, diğerleri metin gövdesine dönüşür. Belge,
++       e-posta oluşturulurken tamamen okunur.
++   entry .email   bir e-posta kendisi olarak gönderilir
++   entry #email   e-posta olarak değer
++   entry #contramap   başka bir tür için, onu önce bu türe dönüştüren bir `Sendable`
+
+@ 0 1 0 00befc19f7e1e0f61d1995b69a40c75a
++ entry .Attachable   bir e-postaya eklenebilen değerler için bir tür sınıfı
+
+% 1 1 0 099ca588d97d2f0e198ce5fef30a6289
+
+@ 0 10 0 1ee3c0d599a9ba1b03ccfdd8a084063d
++       `Email#attach`, `Attachable`'ı olan her değeri alır; bu tür sınıfı değeri bir `Asset`'e dönüştürür: bir
++       ad, bir medya türü ve baytlar. Bir `Asset` kendisi olarak eklenebilir; adı (`Nominable`),
++       medya türü (`Media`) ve bayt akışı olan her değer de ek bir çaba gerekmeden
++       eklenebilir.
++   entry .generic   adı, medya türü ve bayt akışı olan herhangi bir değeri ekler
++       Bir `Nominable`'ı, bir `Media`'sı ve bir `Streamable by Data`'sı olan türler için: varlık,
++       değerin adını dosya adı olarak, medya türünü ve baytlarını da akış olarak alır.
++   entry .asset   bir `Asset` kendisi olarak eklenir
++   entry #attachment   eklenecek bir varlık olarak değer
++   entry #contramap   başka bir tür için, onu önce bu türe dönüştüren bir `Attachable`
+
+@ 0 1 0 158da013069726a21334ee785ebdf672
++ entry .Courier   bir bağlamsal değer olarak seçilen bir e-posta teslimat hizmeti
+
+% 1 1 0 1aec6a696664da1501e8206ac9214d42
+
+@ 0 3 0 03b068df2dff101d10c4252100b87054
++       Bir `Courier`, bir `Document[Email]`'i — e-postayı ve onun `Envelope`'unu — gönderir ve
++       kendi seçtiği bir `Result` döndürür. Sağlanan kurye `couriers.resendCourier`'dır; başka bir
++       hizmet, tek metodu uygulayarak eklenir:
+
+% 2 1 0 1dbe9805e9072660039cfcca6150d699
+
+% 3 1 0 084c5b80683655e2110a96644de8fc63
+
+% 0 1 0 1fe4bfb356b3bce90f1149b1baac6357
+
+% 0 1 0 19f448fc1bd758f0103f0ad6892c4995
+
+% 0 1 0 061863b080fbea9c03c375486deb7d32
+
+% 0 1 0 0390482d9817f18f1c5a1993b023e38a
+
+% 1 1 0 075b5674b15cd15814c490682f32dfe1
+
+@ 0 2 0 08eb07dc3a004749160b821967bb2a13
++       Bir kurye bir yetenektir: başka yeteneklerden (bir HTTP istemcisi, bir
++       `Tactic`) oluşturulur ve onları tutar.
+
+% 0 1 0 1fdc4baa5e9023620e0a79fc2d7223d7
+
+@ 0 1 0 0b0a3722d1061f2f12ef76e2e3b1d8ba
++   entry .Error   bir kurye bir e-postayı teslim edemediğinde bildirilir
+
+% 1 1 0 1d58274a4431a5371d95e72f74ee607a
+
+@ 0 7 0 129d9df656656c550b75f19a468d0b78
++         `↯/s.107.1` hatası: _unable to send email from `from` to `to` with subject `subject`_. Resend
++         kuryesi bunu her bağlantı hatasında, bir HTTP hata durumunda ya da okuyamadığı bir
++         yanıtta bildirir. `to`, zarfın birincil alıcılarından ilkidir.
++     entry #from   gönderenin adresi
++     entry #to   ilk birincil alıcının adresi
++     entry #subject   e-postanın konusu
++   entry #send   bir e-postayı zarfıyla birlikte teslim eder ve kuryenin `Result`'ını döndürür
+
+@ 0 1 0 1b7dc90d177140b903ffae4b777fa6a3
++ entry .Resend   Resend kuryesinin ayarları ve sonuçları
+
+% 1 1 0 0024329820ebda9a1a74c3ad6d11a366
+
+@ 0 3 0 00d7bc9a87f0848515fcaae80cb613fb
++       [Resend](https://resend.com/), HTTP API'si olan bir e-posta teslimat hizmetidir.
++       Kuryesi `couriers.resendCourier`, API anahtarını bir `Resend.ApiKey` given'ından alır ve
++       gönderilen her e-posta için bir `Resend.Receipt` döndürür.
+
+% 0 1 0 08cb027500f1a5ee0802a6fba8af4b2a
+
+@ 0 1 0 1a49cd5ae364e9e905c3b69c268221da
++   entry .ApiKey   bir bağlamsal değer olarak Resend API anahtarı
+
+% 1 1 0 0bed7bd1d9e20a38038eed4908c638ea
+
+@ 0 5 0 108b360478ac5d4f0e648b5b0bc4be9a
++         `given Resend.ApiKey = Resend.ApiKey(t"re_…")`. Her istekle birlikte taşıyıcı belirteç olarak
++         gönderilir. Kaynak koda yazılmak yerine ortamdan ya da bir gizli bilgi deposundan
++         okunmalıdır.
++     entry #key   metin olarak anahtar
++   entry .Receipt   Resend'in kabul ettiği bir e-posta için verdiği alındı
+
+% 1 1 0 0b857952bce497800550b3236d09ced9
+
+@ 0 3 0 1597fd2ab7ff54b10a323383e379dde3
++         Bir gönderime verilen JSON yanıtından çözülür. Kimlik, e-postayı Resend'in
++         API'sinde ve panelinde tanımlar.
++     entry #id   e-postanın Resend'deki kimliği
+
+@ 0 1 0 014d67d3b3ef54f71c829509d6f082d1
++ entry .couriers   sağlanan e-posta kuryeleri; her biri adıyla içe aktarılacak bir given
+
+% 1 1 0 0ab14400c58df02108680c4eb25d1325
+
+@ 0 3 0 06940dc59a891aa811429ff934332f6d
++       Şemsiyenin `couriers` paketiyle birleşen bir seçim paketi. E-postayı hangi hizmetin
++       teslim edeceğine kapsamdaki `Courier` given'ı karar verir ve `import soundness.*` hiçbirini getirmez:
++       biri adıyla içe aktarılır.
+
+% 2 1 0 001d2d2d6ac8b83516bd1bbfd3e82d17
+
+% 3 1 0 0b5ff29358ffac9a0291a46f30ee5d98
+
+% 2 1 0 1ab22b42e16385d1083cf8240e6bd996
+
+% 1 1 0 120479115a50a4761f5d05ddf97e909f
+
+@ 0 6 0 1e0446e3457a356d01769df6fd95842a
++   entry .resendCourier   e-postayı Resend HTTP API'si aracılığıyla teslim eder ve bir `Resend.Receipt` döndürür
++       Her e-postayı metin ve HTML gövdeleri, ek başlıkları ve
++       ekleriyle (Base64 ile kodlanmış olarak) `https://api.resend.com/emails` adresine, kapsamdaki
++       `Resend.ApiKey` ile yetkilendirilmiş olarak gönderir. Bir `Tactic[Courier.Error]`, `Online` (`internetAccess`'ten),
++       bir `Http.Client` (örneğin `httpBackends.javaNetHttp`) ve
++       API anahtarı gerektirir; HTTP isteklerini `Http.Event`'ler olarak günlüğe yazar.
+
+% 2 1 0 1f18be80eaf84f1015f33f92007d3379
+
+% 0 1 0 0ff09fd85a6fbb540f3b2a2530c17d7e
+
+% 1 1 0 10f090fe19e7ee750458b0e6da583f6b
+
+% 1 1 0 05e58c57513ff4fb1664b4fb5914cddd
+
+% 2 1 0 1a73ed501bc05b9609c7ade416500758
+
+% 0 1 0 1884f26bf28188a80dd0c391c47df8c6
+
+% 0 1 0 0d95e158a2e74a4308f5a7dadf486a7f
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 01d1437f6d67cab0197176d451a04963
+
+% 0 1 0 1687bf0756babc9e1c45ad2e22eaf34f
+
+% 0 1 0 003d1a042ee935141a0456949a47f253
+
+% 1 1 0 1c30cc213fa31402001a60513fcddf7c
+
+@ 0 3 0 171fac63a3e3461601065f5db5ae0e24
++       Başarısız bir bağlantı, bir hata durumu ya da okunamayan bir yanıt
++       `Courier.Error` bildirir; altta yatan neden önce standart çıktıya yazdırılır. Satır içi
++       parçalar gönderilmez; `to` alıcısı olmayan bir e-posta ise hata bildirmek yerine başarısız olur.

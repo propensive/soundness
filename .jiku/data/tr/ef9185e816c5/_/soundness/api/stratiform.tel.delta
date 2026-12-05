@@ -1,0 +1,147 @@
+jiku 2 language
+
+@ 0 4 0 06bfb3df7c62ba2607ff2e46b4a75db1
++ entry .TelRevision   düzenleme günlüğü olan `Tel.Revision` değerini barındıran trait
++   detail
++       `object Tel extends TelRevision`; dolayısıyla `Revision`'a companion nesnesi üzerinden,
++       `Tel.Revision` olarak erişilir.
+
+@ 0 1 0 1509c0b4edc0521e140773335e9e6a24
++   entry #Revision   bir belgeye her seferinde bir işlem olarak uygulanan, birleştirilebilir bir düzenleme günlüğü
+
+@ 0 1 0 05dff70ef02c8bae02867bc8383dc2aa
++ entry .TelMutation   §22.2'deki düzenleme işlemleri olan `Tel.Mutation` değerini barındıran trait
+
+% 1 1 0 0ebc21e4c5ef6314061c5c48731570de
+
+@ 0 1 0 0e3f2e13acebd8850e2df89242a2e954
++       `object Tel extends TelMutation`; dolayısıyla `Mutation`'a companion nesnesi üzerinden erişilir:
+
+% 0 1 0 0bb22d47b43873a215cd0dd6faf5de60
+
+@ 0 1 0 011854171f69420718747641930de1a5
++   entry #Mutation   sunumu koruyan temel düzenleme işlemleri (§22.2) ve bunların yorumlayıcısı
+
+% 1 1 0 09c5c7c6edcea57318feece1ac127ec6
+
+@ 0 5 0 03a6563a211c058e091aac26e9fa266a
++         Her `.Op`, bir `Tel.Pointer` ile adreslenen yerel bir yeniden yazımdır: çevredeki atomlar, yorumlar,
++         boş satırlar ve ilgisiz alt öğeler yapı gereği dokunulmadan kalır; bir programın, bir kişinin
++         yazdığı bir dosyada tek bir değeri değiştirip dosyayı bozulmadan geri yazabilmesini sağlayan budur.
++         `Mutation(tel, op)` tek bir işlemi, `Mutation(tel, ops)` ise bir listeyi sırayla uygular ve
++         yeni bir `Tel` döndürür; `Revision` aynı işlemler üzerine kurulu birleştirilebilir DSL'dir.
+
+% 2 1 0 15dcab498a62d6ab04dca2c09c057ef6
+
+% 3 1 0 0f61f475068ada7a1a25f8e43bbf6e54
+
+% 4 1 0 09103a44a98e09230e84023593f633f4
+
+% 0 1 0 1df2f2e4ad8c45b2111ad7d8764c6b8b
+
+% 0 1 0 1c3a1ca3db3719c41146c2249bb38397
+
+% 0 1 0 0d8d982018413b051c2ae1c03813af7d
+
+% 1 1 0 0583218765dddcea142c2c301cb59feb
+
+@ 0 7 0 0bdbe28195ed1d45177a037d87ad30fd
++         Bir işaretçi adımı, bir anahtar sözcük ile bir oluşum dizininden oluşur ve işlemin uygulandığı
++         belgeye göre çözümlenir; böylece bir işaretçi ilgisiz düzenlemeler boyunca anlamını korur; ancak
++         oluşum dizinli bir işaretçi, aynı anahtar sözcüğün bileşiklerini taşıyan, ekleyen ya da
++         kaldıran işlemler arasında yeniden kullanılmamalıdır. Şemaya bağlı ön koşullar — silinen
++         üyenin zorunlu olmadığı, ayarlanan bayrağın bildirilmiş olduğu, yerine konan değerin doğru
++         türde olduğu — başvuru gerçeklemesinde olduğu gibi kapsam dışıdır: şemadan haberdar bir
++         katman bunları, bu temel işlemlere devretmeden önce denetler.
+
+% 0 1 0 1ec63c4308d070021fc5ac25fe4d2369
+
+% 1 1 0 03bf26a2225a06050b9ca458f4d19132
+
+@ 0 20 0 0dcd6706d124251810739b23466f1845
++     entry .Placement   `ReorderGroups`'un bir grubu diğer grubun hangi yanına yerleştirdiği: `Before` ya da `After`
++     entry .Member   `.construct` için bir struct üyesinin şemadan bağımsız tanımı
++         `Value(keyword, occurrences)`, mevcut oluşumlarıyla bir skaler üyedir (tekil bir üye için
++         bir, yinelenebilir bir üye için birkaç, satır içi diziyi sonlandıran eksik bir üye için hiç);
++         `Flag(keyword)` bir bayrak üyesi; `Child(compound)` hazır bir alt öğe; ve
++         `Break` hiçbir şey katmayan ama satır içi diziyi sonlandıran eksik bir üyedir; tıpkı eksik bir
++         skaler üyenin yaptığı gibi, çünkü atom aşaması bir skaler konumu asla atlamaz.
++     entry .Op   bir `Tel.Pointer` ile adreslenen tek bir temel işlem
++         Hedef adresli işlemler; bunların işaretçisi değiştirdikleri bileşiği adlandırır:
++         `UpdateAtom(pointer, atomIndex, text)` bir atomu yeniden yazar; yeni değer biçimi için
++         güvenli olduğu sürece biçimini korur, değilse satır içi → kaynak → literal yönünde yükseltir, asla
++         geri dönmez; `Delete(pointer)` bileşiği ve boşalan bir bloğu yorumlarıyla birlikte kaldırır;
++         `Replace(pointer, compound)` bir bileşiği, özgün bileşiğin açıklamasını koruyarak yerine koyar;
++         `AttachRemark(pointer, text)` ve `RemoveRemark(pointer)` açıklamayı ayarlar ve temizler;
++         `SetFlag(pointer, keyword)` bileşiğin alt öğesi ve kaynak ya da literal atomu yoksa bir bayrağı
++         satır içi, aksi hâlde alt öğe olarak ekler; bayrak zaten varsa `FlagAlreadySet` ile başarısız olur;
++         `UnsetFlag(pointer, keyword)` satır içi ya da yalın alt öğe olan bir bayrağı kaldırır; bayrak yoksa
++         özdeşlik işlevi görür; `InsertBefore(pointer, compound)` ve `InsertAfter(pointer, compound)`
++         hedefin yanına bir kardeş yerleştirir; hedefin bloğu tablolanmışsa, yeni bileşik bir satır
++         olarak okunmasın diye yeni bir blokta.
+
+@ 0 23 0 14ccf0ecaffdade716db7a4078f0c302
++         Üst adresli işlemler; bunların işaretçisi kapsayıcıyı adlandırır (kök için `Tel.Pointer.Empty`):
++         `Insert(pointer, compound)` üyenin doğal konumuna, yani aynı anahtar sözcüğün son
++         bileşiğinin ardına ya da sondaki yeni bir bloğa ekler;
++         `InsertIntoBlock(parentPointer, blockIndex, compound)` bir bloğa, tablolamasına göre yeniden
++         dolgulanmış bir satır ekler; bir sütun değeri sığmazsa `TabulationOverflow` ile başarısız
++         olur; `ReorderWithinGroup(parentPointer, keyword, oldIndex, newIndex)` bir oluşumu kendi
++         anahtar sözcüğünün grubu içinde taşır; `ReorderGroups(parentPointer, keyword,
++         otherKeyword, placement)` bütün bir üye grubunu bir diğerinin önüne ya da ardına taşır; grupların
++         blokları ayrıksa bütün bloklar taşınır; ve `ResizeTabulation(parentPointer,
++         blockIndex, plannedRows)` bir tablolamanın işaret ofsetlerini, satırlarına ve planlanan
++         satırlara sığacak biçimde yeniden hesaplar ve her satırı yeniden dolgular. Sütun geometrisi kod noktalarıyla ölçülür.
++     entry .apply   bir belgeye tek bir işlemi ya da bir listeyi sırayla uygular
++         `Mutation(tel, op)` ve `Mutation(tel, ops)`; her biri `Mutation.Error` bildirir. Belgenin
++         kendi işaret karakteri (pragmasından; varsayılan olarak `#`) satır içi güvenlik testine girdi olur;
++         böylece özel bir işaret karakteri altında açıklama olarak yeniden ayrıştırılacak güncellenmiş bir
++         değer, biçimini yükseltir.
++     entry .construct   her atomun biçimi §22.3 güvenlik kurallarıyla seçilmiş yeni bir bileşik
++         `construct(keyword, atoms*)` boş olmayan her değer için bir atom üretir — değerde satır sonu,
++         baştaki, sondaki ya da çift boşluk yoksa ve değer işaret karakteri ile bir boşlukla
++         başlamıyorsa satır içi; aksi hâlde boş satırı, boşlukla biten satırı ve baştaki boşluğu
++         yoksa bir kaynak atomu; aksi hâlde hiçbir satırla çakışmayan en kısa `---` sınırlayıcısı
++         altında bir literal atom. Boş bir değer atom üretmez, çünkü baştaki bir boşluk anahtar
++         sözcük satırında sondaki bir boşluk olurdu.
+
+@ 0 7 0 080b2f8885154bc50ebe4864d826f18c
++         `construct(keyword, members)` ve `construct(keyword, members, sigil)` kanonik sunum
++         algoritmasını bir `Member` listesi üzerinde çalıştırır: baştaki tek oluşumlu, satır içi için güvenli
++         skalerler ve bayraklar satır içi atom olur; yinelenebilir bir skaler, her oluşumu satır içi
++         için güvenliyse tamamen satır içi gider, değilse her oluşumu bir alt öğe olur; kalan her üye
++         de yorumsuz, tablolamasız ve boş satırsız tek bir blokta bir alt öğedir.
++         Satır içi atomların önünde, boşluk içeren ilk değere kadar yumuşak boşluk, oradan
++         sonra sert boşluk bulunur; böylece oluşturulan yapı yeniden ayrıştırıldığında aynı atomları verir.
+
+% 2 1 0 03db84943a74235b1e0e4183fcf90275
+
+% 3 1 0 1c9d477f6c39100f1fd9e17e1d68d6fa
+
+% 0 1 0 1df6506c2fab041115325346029233e4
+
+% 0 1 0 010838ec3ff3ed2019cdfe509c15f417
+
+% 0 1 0 193c4595813db4071570bfef9726343a
+
+% 0 1 0 0083b990801a573b090d8544a95ceb78
+
+% 1 1 0 0c99a7cdc3e0320d0380e97abc3fcd34
+
+@ 0 1 0 1210220dfccc22b104fd4553a4bc7331
++     entry .Error   bir işaretçi çözümlenmediğinde ya da bir işlemin değişmezi bozulduğunda bildirilir
+
+% 1 1 0 100c9fd4209bc4850e77c5c1bb963d8c
+
+@ 0 11 0 01151dd09e78d6ca18e924e372da3734
++           Hata `↯/s.118.2`: _the mutation failed because …_. `PointerNotFound`, bir bileşiğe
++           çözümlenmeyen bir işaretçi, blok dizini ya da gruptur; grupları iç içe geçmiş ya da
++           dizinleri aralık dışında olan bir yeniden sıralama ve `ResizeTabulation` işleminin
++           tablolaması olmayan bir bloğa uygulanması da buna dahildir; `AtomIndexOutOfRange`, hedefin atomlarının ötesinde bir `UpdateAtom`;
++           `FlagAlreadySet`, hedefte zaten bulunan bir bayrağın `SetFlag` işlemi; `TabulationOverflow`,
++           sütun değeri sütununun kapasitesini aşan bir `InsertIntoBlock`; ve
++           `WriteUnsupported`, belgenin kaynağı geri yazılamıyorken `open[Tel]` `Write` ile
++           çağrıldığında bildirilir.
++       entry .Reason   her biri bir numara taşıyan beş neden
++         entry .communicable   her nedeni bir ileti olarak görüntüler
++       entry #reason   değişikliğin neden başarısız olduğu

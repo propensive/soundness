@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 9 0 0ffe1fa729118f45146c25fc4b506118
++ - `s`, bolt kodlarının Soundness'ı adlandırdığı harftir;
++ - `m`, hatanın bulunduğu modülün, [modüller
++   listesinin](modules.md) ve `bolt.tel`'in verdiği numaradır: modüller
++   her biri numaralandırıldığı andaki hâliyle bağımlı olduklarından sonra gelecek
++   bir sırayla numaralandırılır ve yeni bir modül bir sonraki numarayı alır;
++ - `n`, hatanın modülü içindeki numarasıdır; hata yazıldığı sırada
++   boşta olan bir sonraki numaradır;
++ - `v`, varsa, hatanın belirli bir varyantını tanımlar (genellikle
++   bir `Reason` enum'unun bir durumunu).
+
+@ 0 8 0 190d5ec87213cd8006246e0294bc0c6e
++ Bu dosyanın yanındaki `bolt.tel`, her kodun kaydıdır: her modülün,
++ hatanın ve varyantın numarası ve adı, `bolt` şemasında orada tutulur.
++ Bolt kodlarının dizini onu Soundness'ın kaydı olarak gösterir ve bir kopyasını tutmaz; bu yüzden
++ eklenen, yeniden adlandırılan ya da emekliye ayrılan bir hata, aynı değişiklikte
++ orada kaydedilir. Bir ad kebab-case ile yazılır ve bir kodun uzun biçimini oluşturur:
++ `↯/s.87.2.1`, `↯/soundness.legerdemain.query.missing` demektir. `Query.Error` hata türü
++ `query` olarak adlandırılır; `BadSignature` gibi bir `Reason` ise
++ `bad-signature` olarak.
+
+@ 0 6 0 0e6d996121bd51fd0c84762bd81f5efa
++ Bir kod asla yeniden kullanılmaz. Bir hata kaldırıldığında sayfası kalır,
++ `(retired)` olarak işaretlenir ve ona ne olduğunu söyler; numarası da emekliye ayrılmış olarak işaretlenir,
++ `bolt.tel` içinde: eski bir sürümden bu koda yapılan bir başvuru yine çözümlenir ve
++ numara yanlışlıkla yeniden ayrılamaz. Emekliye ayrılmış bir sayfa, kodun yerini neyin
++ aldığını bir `Was` ve `Now` tablosunda, tek bir tane olsa bile, kod için ve ardılı olan her
++ varyantı için bir satırla söyler.

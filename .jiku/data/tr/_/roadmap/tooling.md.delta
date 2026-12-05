@@ -1,0 +1,289 @@
+jiku 2 language
+
+@ 0 1 0 1c8f982420a54f811ad8df5c2ea7076d
++ # Araç Zinciri
+
+@ 0 7 0 061c8595138ea8a8086af196e6aa1a7e
++ Soundness kodu, bir Maven çağından kalma, platformun somutlaştırdığı her fikirden önce gelen bir araç zinciriyle değil,
++ onun felsefesini paylaşan — bütünlüklü, dürüst, yerel hissettiren — araçlarla yazılmalı, derlenmeli, test edilmeli, keşfedilmeli
++ ve hata ayıklanmalıdır. Son durum, ekosistemden hiç ayrılmayan bir geliştiricidir, insan ya da ajan:
++ keşif için flame, derleme için fury, test için fume,
++ API bulmak için fluence, her düzenleyicinin içinde exegesis LSP sunucusu, Java değil Soundness
++ konuşan bir hata ayıklayıcı ve ajanlara aynı erişimi programatik olarak sağlayan synesthesia MCP
++ sunucusu.
+
+@ 0 3 0 17b9aa15e0252c911310c74e071a4787
++ Parçalar farklı durumlardadır ve yol haritası hangisinin hangi durumda olduğu konusunda dürüsttür. Başka yerde
++ yaşayan araçlar için bu kol, kendi ilerlemelerini değil, yalnızca Soundness'ın her birine neyi borçlu olduğunu
++ kaydeder:
+
+% 2 1 0 0746e3e2f97349fd1a699b40d4c78c29
+
+@ 0 11 0 0fced98b312fcfbf1a3081b147a366ad
++ column  Araç
++ column  Rol
++ column  Yer
++ column  Durum
++ row  flame  keşif (REPL)  kendi deposu  `etc/tools` içinde sabitlenmiş (0.8.0), `.pyrocosm/` altında yapılandırılmış
++ row  fury  derleme  kendi deposu  henüz bu depoyu derleyemiyor
++ row  fume  test  kendi deposu  `etc/tools` içinde sabitlenmiş (0.8.3), `.pyrocosm/` altında yapılandırılmış; bu deponun paketlerini çalıştırır
++ row  fluence  API bulma  kendi deposu  başlanmadı
++ row  exegesis  LSP sunucusu  bu depo  çalışıyor
++ row  vivisection  hata ayıklayıcı  bu depo  çalışıyor
++ row  synesthesia  MCP sunucusu  bu depo  çalışıyor
+
+% 1 1 0 18791bf40f9540a608c7be26fc5e709e
+
+@ 0 4 0 0afb7d31fa5c6ac41f1d77b37b699c6e
++ fume, kütüphane olarak kalan probably çatısı üzerinde bir ön yüz ve çalıştırıcıdır. TEL —
++ tüm araç zincirinin üzerinde standartlaştığı yapılandırma dili — belirtilmiş ve gerçekleştirilmiştir;
++ başvuru gerçekleştirimi stratiform'dur. Tüm kolun önyükleme testi,
++ Soundness'ın fury ile, onaylama açısından Mill derlemesine eşit biçimde derlenebilmesidir.
+
+@ 0 1 0 0c0d9dd5db7d32ca0190c6fa32c2b6a2
++ Bu kolun maddeleri, ufukları ve kesin bağımlılıklarıyla; her birinin durumunu [`status.tel`](status.tel) kaydeder:
+
+% 2 1 0 1a49486c3b4d2d2d15f5c2c51b85eebd
+
+@ 0 16 0 004f35216f4e62830eb00b3642fc87e3
++ column  Madde
++ column  Başlık
++ column  Ufuk
++ column  Gereksinim
++ row  tool-1  flame güncel sürümleri izler  yakın
++ row  tool-2  fume paketleri çalıştırır  yakın → orta
++ row  tool-3  LSP sunucusu gerçek bir oturuma hizmet eder  yakın → orta
++ row  tool-4  Soundness fury ile derlenir  orta
++ row  tool-5  ajanlar her şeye MCP üzerinden ulaşır  orta
++ row  tool-6  özellik tabanlı test sorusu karara bağlanır  orta
++ row  tool-7  fluence API'lerde arama yapar  uzak  doc-5
++ row  tool-8  fume web'e canlı rapor verir  uzak
++ row  tool-9  her yerde TEL  uzak
++ row  tool-10  Soundness konuşan bir hata ayıklayıcı  yakın → orta
++ row  tool-11  kapsam izlenir  orta  tool-2
++ row  tool-12  her commit'te kıyaslamalar  orta  tool-2
+
+% 1 1 0 0699488e3fee36720c52ee3c880e0d32
+
+@ 0 1 0 057bb8e13af0dd60111d7ee90f27f993
++ ## tool-1: flame güncel sürümleri izler
+
+@ 0 2 0 1aa390cb1eb0ef98059dd7d58723befc
++ Ufuk: yakın
++ Başlangıç ölçümü: flame 0.8.0 `etc/tools` içinde sabitlenmiştir; güncel Soundness sürümü 0.72.0'dır (2026-10-21'de ölçüldü; 2026-09-25'te 0.3.0 ve 0.68.0; 2026-08-01'de flame 0.62.0'a karşı derleniyordu, sürüm ise 0.64.0 idi)
+
+@ 0 5 0 1f24488dfe61490217abec6ed0acd2a4
++ Platformun gerisinde kalan bir REPL platformun ön kapısı olamaz. flame her sürüme, sürüm çıktığı anda
++ karşı derlenir ve güncel kalmak bir niyet olmaktan çıkıp denetlenen bir özellik haline gelir.
++ #2044'ten beri flame, kendi `.pyrocosm/flame/config.tel` dosyası olan sabitlenmiş bir araçtır ve `make
++ doccheck` her eğitimin örneklerini onun üzerinden çalıştırır; henüz hiçbir şey bir Soundness sürümünü
++ yeşil bir flame derlemesine bağlamaz.
+
+@ 0 2 0 0e178bbedbf04672130d13e259310097
++ Tamamlanma koşulu: flame'in CI'si onu her yeni Soundness sürümüne karşı derler ve bir sürüm,
++ o derleme yeşil olana kadar duyurulmaz.
+
+@ 0 1 0 0207c57463cebb281d4dbab2a074e752
++ ## tool-2: fume paketleri çalıştırır
+
+@ 0 2 0 0314ca07b1efaa200fe8aea551c41f81
++ Tamamlandı: #2091 (2026-09-27); orthodoxy'nin paketini yeniden etkinleştirdi
++ Başlangıç ölçümü, 1 test paketi (orthodoxy) devre dışıyken paketi çalıştıran fume 0.4.1 idi (2026-09-25'te ölçüldü; 2026-08-01'de fume yoktu ve 3 paket devre dışıydı); 2026-10-21'de fume 0.8.3 her paketi çalıştırır
+
+@ 0 5 0 0f9355ed7350590d0b54d14700d009d6
++ fume, probably çatısı üzerindeki test aracıdır: çoklu rapor biçimleri, terminalde canlı
++ güncellemeler ve mevcut onaylama notlarının yanında git notları olarak kaydedilen sonuçlar. İlk
++ kilometre taşı — bu deponun kendi paketlerini CI'de çalıştırmak — ulaşılmıştır: `make ci`,
++ `.pyrocosm/fume/config.tel` içinde adı geçen şemsiye birleşimi üzerinde `fume run`'dır ve probably artık
++ kendi raporlarını işlemez. Hiçbir paket devre dışı değildir.
+
+@ 0 1 0 13e8ed562ec5096a18ce26830fe9f457
++ Tamamlanma koşulu: fume tam Soundness paketini CI'de çalıştırır ve
+
+% 0 1 0 179096856be57f2015d8c8b03cbb5c20
+
+@ 0 1 0 04211f0b38c3caa213e7792da69efb3d
++ ## tool-3: LSP sunucusu gerçek bir oturuma hizmet eder
+
+@ 0 1 0 1ab880ee5d02c1ea1d60c0cf49f6c644
++ Ufuk: yakın → orta
+
+@ 0 6 0 1a3e5712de4c97bc1fa070af186c7925
++ exegesis LSP çatısını sağlar; ölçüt, mekanik hale getirilmiş yaşanmış deneyimdir: betiklenmiş bir
++ düzenleyici oturumu — aç, tanıla, tamamla, gezin — CI'de bir Soundness projesine karşı çalışır.
++ exegesis'in kendi paketi zaten JSON-RPC üzerinden süreç içi bir sunucu çalıştırır (initialize,
++ open, diagnose, hover, artımlı change, completion, folding, rename ve inlay hints) ve
++ ileti çerçevelemesi bellek içi bir `Stdio` üzerinde test edilir; gezinme (definition, references) ve
++ CI'de gerçek bir projeye karşı bir oturum, onu ölçütten ayıran şeylerdir (2026-10-21).
+
+@ 0 1 0 0fd4fc347ac863c118dfa0f663a08bac
++ Tamamlanma koşulu: betiklenmiş düzenleyici oturumu testi CI'de geçer.
+
+@ 0 1 0 0192ab7c13424d9204822090aa0c4bc5
++ ## tool-4: Soundness fury ile derlenir
+
+@ 2 1 0 0f4140b3e757116103f81b7270bed095
++ Ufuk: orta
+
+@ 0 5 0 0ecaab5145d7a03508780c16724c605f
++ Önyükleme ölçütün kendisidir: `fury build`, aynı onaylama girdi özeti disipliniyle doğrulanarak,
++ bu depo üzerinde — karşılaşacağı en zor Scala derlemesi — Mill derlemesiyle aynı yapıtları
++ üretir. fury'nin kendisi bir [dış engeldir](index.md#dependencies); bu maddenin
++ izlediği, önyüklemenin Soundness tarafıdır — bir derleme aracının bu deponun kendi
++ kütüphanelerinden ihtiyaç duyduğu şeyler, her biri bir issue olarak açılmış:
+
+% 2 1 0 1cdc986c7638c4c001ba6d0a4871ccdc
+
+@ 0 1 0 1da17ad0983abbd60068c2189fc66202
++ column  İhtiyaç
+
+% 0 1 0 14d2172591cac0f60a7c7f01625b3fb2
+
+@ 0 9 0 02c5ed15ab7d45131c1ceccb3e83929b
++ row  manifestonun `source` kaydı  #2022
++ row  bölüm kapsamlı `Tool` kayıtları ve `Setting`  #2023
++ row  kapalı `Lira.Hash.Domain`  #2024
++ row  deponun türev katmanına karşı `Materializer` önbelleği  #2025
++ row  bir derleyici sürümü erişimcisi  #2026
++ row  `ScalacEdges`'in düşürdüğü tanılamalar  #2027
++ row  bir daemon için tutulan derleyici oturumları  #2028
++ row  LIRA §17 belirlenimciliğine karşı TASTy UUID'leri  #2029
++ row  özel doğrulayıcılar yerine `Tel.Provider` kayıtları (iç içe ve tekrarlanabilir bileşikler tamamlandı)  #2030
+
+% 1 1 0 0a74712f5870351e003df9eae86ba1a6
+
+@ 0 2 0 01efab7c2578843c0a853559109c44b4
++ Tamamlanma koşulu: `fury build`, Soundness'ı temiz bir çalışma kopyasından, onaylama açısından Mill
++ derlemesine eşit biçimde derler.
+
+@ 0 1 0 0cc1c69b36d34ade17a797edc5f4a97c
++ ## tool-5: ajanlar her şeye MCP üzerinden ulaşır
+
+@ 2 1 0 0291f07ee01845ea0327e841224d8b0e
++ Ufuk: orta
+
+@ 0 4 0 1e2c4d1190cd523a00720a3458ea66a5
++ synesthesia platformun bilgisini ajanlara açar: modül belgeleri, hata
++ sayfaları, `status.tel`'den yol haritası durumu ve geçiş talimatları. Bir ajanın "↯/s.42.1 ne anlama gelir?"
++ sorusunu yanıtlamak için depoyu klonlaması asla gerekmemelidir. Bugün synesthesia
++ genel MCP kütüphanesidir — araçlar, kaynaklar ve istemler — ve bu kaynakların hiçbiri mevcut değildir.
+
+@ 0 2 0 145c4d0f97b2b3bf1cefe9296d16ca98
++ Tamamlanma koşulu: betiklenmiş bir MCP oturumu CI'de bir şimşek kodunu sayfasına, bir modülü konu
++ kılavuzuna ve bir yol haritası maddesini durumuna çözümler.
+
+@ 0 1 0 028f842dacc1c3a5049a774024a09f31
++ ## tool-6: özellik tabanlı test sorusu karara bağlanır
+
+@ 2 1 0 1f32101c3825cf6618c6bbf5eb873104
++ Ufuk: orta
+
+@ 0 4 0 0070c1e6ea50579e0a9b830685d11f41
++ probably, `forAll` ve küçültme yerine eksenler ve yayılımlar üzerinden test eder. Ya cevap budur
++ — bu durumda bir felsefe sayfası bunu savunur — ya da küçültmeli üretken test
++ probably'de sunulur. İki yapıttan herhangi biri maddeyi kapatır; kabul edilemez olan, sorunun
++ varsayılan olarak açık kalmasıdır.
+
+@ 0 2 0 078e917d2e33c6a10d40e53329dbc669
++ Tamamlanma koşulu: probably küçültmeli `forAll` tarzı üretim sunar ya da bir felsefe sayfası
++ tasarımın neden eksenler ve yayılımlar olduğunu belgeler.
+
+@ 0 1 0 10b99e60d3ee9852140a381abd10b3d3
++ ## tool-7: fluence API'lerde arama yapar
+
+@ 0 2 0 10d14d1e91367e391c3a63aed3834664
++ Ufuk: uzak
++ Gereksinim: doc-5
+
+@ 0 2 0 19823062ac54ae4e15d9fb469a252e0a
++ fluence, API yüzeyini `doc-5`'in kurduğu çıkarma hattı üzerinden — ada, türe, imzaya göre —
++ aranabilir kılar.
+
+@ 0 2 0 1d26029765e735ca1b4a3666132aa505
++ Tamamlanma koşulu: fluence, güncel sürümün yayımlanmış API belgelerine karşı ad, tür ve imza
++ sorgularını yanıtlar.
+
+@ 0 1 0 0d833e0fe2af89b8171a316654706832
++ ## tool-8: fume web'e canlı rapor verir
+
+@ 2 1 0 19b22567d67abcf5066e082989281ce8
++ Ufuk: uzak
+
+@ 0 2 0 15556929d246fe24109f4bf910db550f
++ fume'un ikinci ön yüzü: HTTP ve WebSocket'ler üzerinden canlı test raporlaması; terminal işleyicisini
++ besleyen verinin aynısı.
+
+@ 0 2 0 1a6a95857bf738b104f02a619f78f9d7
++ Tamamlanma koşulu: bir fume çalıştırması bir tarayıcıda canlı izlenebilir ve kaydedilen git notu raporu
++ akışla gönderilenle eşleşir.
+
+@ 0 1 0 04b7babf9708ab540ea2c2fb6743166f
++ ## tool-9: her yerde TEL
+
+@ 2 1 0 139d45777b4ba12117649e48539c961f
++ Ufuk: uzak
+
+@ 0 4 0 1077283f5b130ff6132311bd3c36cc03
++ Yapılandırmaya ihtiyaç duyan her ekosistem aracı TEL okur; başvuru gerçekleştirimi
++ stratiform'dur. Ekosistemdeki hiçbir araç YAML, JSON ya da HOCON yapılandırması istemez. Bu deponun
++ çalıştırdığı üç araç — flare, flame ve fume — kendi yapılandırmalarını zaten
++ `.pyrocosm/<tool>/config.tel`'den okur.
+
+@ 0 1 0 1150a33981ea2f720e65a4e37da2053a
++ Tamamlanma koşulu: hiçbir ekosistem aracının kendi yapılandırma yüzeyi TEL dışında bir biçim kabul etmez.
+
+@ 0 1 0 0d4d40248ec5c9d41ee1af27e5cc4a97
++ ## tool-10: Soundness konuşan bir hata ayıklayıcı
+
+@ 0 2 0 187e1b4dc166ae9e16e788c443e4b817
++ Tamamlandı: #2306 (2026-10-21)
++ Başlangıç ölçümü: bir JDWP çekirdeği, bir ifade değerlendiricisi ve paketi canlı bir oturumu uçtan uca yürüten bir DAP sunucusu vardı; bir nesne JVM sınıf adı olarak inceleniyordu ve konu yoktu (2026-09-25'te ölçüldü)
+
+@ 0 9 0 13b974a8b07085a3199826a41cfefef3
++ Çalışan bir uygulamada hata ayıklamak barındırılmış değil, yerel hissettirmelidir: kesme noktaları, adım adım ilerleme ve
++ inceleme bir Debug Adapter Protocol sunucusu üzerinden, incelenen değerler Soundness
++ türleri olarak işlenerek — `core-5`'in izlere uyguladığı Java kodlamasız disiplinin aynısı,
++ canlı duruma uygulanmış hali. vivisection o sunucudur: `vivisection.DapServer` istek kümesini işler
++ (launch, attach, breakpoints, threads, stack traces, scopes, variables, evaluate, stepping)
++ ve paketinin `DapClient`'ı, olağan çalıştırmada canlı bir hata ayıklanan süreci bir kesme noktası, bir `next` adımı ve
++ inceleme boyunca yürütür; her yerel değişken `Inspectable` örneği üzerinden işlenir
++ ve bir nesne anlık görüntüsü bir JVM sınıf adıyla değil, basit adı ve kimliğiyle gösterilir.
++ Konu `doc/en/modules/debugging.md`'dir.
+
+@ 0 2 0 0410a4ae5fc4d63d08a62d02d2a2a05c
++ Tamamlanma koşulu: betiklenmiş bir DAP oturumu — bir kesme noktası koy, adım at, Soundness terimleriyle işlenmiş bir değeri incele —
++ CI'de çalışan bir Soundness uygulamasına karşı geçer.
+
+@ 0 1 0 0bd02c939481520e06b6a2b79fca9c9f
++ ## tool-11: kapsam izlenir
+
+@ 2 2 0 16edf826d66e2555172360daf227ae07
++ Ufuk: orta
++ Gereksinim: tool-2
+
+@ 0 5 0 1c2966437a8535bb1e4e0d657c6f94c0
++ probably'nin kendi scoverage okuyucusu, raporlamayı fume devraldığında rapor işleyicisiyle birlikte gitti;
++ kapsam bir fume konusu olarak geri döner; tek seferlik bir rapor olarak değil, izlenen bir özellik olarak: birim test
++ kapsamı her commit için kaydedilir ve test raporlarının yanında git notlarında saklanır; böylece
++ eğilim sorgulanabilir ve bir gerileme inceleme sırasında görünür olur. flare'in güvensizlik sayımı
++ (`safety-7`) kaydını zaten bu şekilde tutar ve izlenecek örüntü odur.
+
+@ 0 2 0 002919cbf698e4821e890e61fc1ab10a
++ Tamamlanma koşulu: her CI çalıştırması kapsamı bir git notuna kaydeder ve tek bir komut herhangi iki commit
++ arasındaki kapsam farkını bildirir.
+
+@ 0 1 0 085206600ce406a70eb047faecb64985
++ ## tool-12: her commit'te kıyaslamalar
+
+@ 2 2 0 19d14190f6d57f5802a1225453f7abbf
++ Ufuk: orta
++ Gereksinim: tool-2
+
+@ 0 3 0 0dd98c795b01b67818b9dead2aa16d26
++ Kıyaslama paketleri her commit için çalışır, sonuçlar test raporları ve onaylamalarla aynı
++ disiplin altında git notlarında saklanır; böylece performans geçmişi depoyla birlikte taşınır
++ ve gerilemeler kullanıcılar fark ettiğinde değil, kodla birlikte geldiklerinde yakalanır.
+
+@ 0 2 0 184919d3c1cf0d9b197ed3b2f69b374f
++ Tamamlanma koşulu: ana daldaki her commit bir kıyaslama git notu taşır ve tek bir komut
++ herhangi iki commit arasındaki kıyaslama farkını bildirir.

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 03327d91e199b4c10b6c13e101d670ff
++ O satırdaki hiçbir şey komşuları için özel olarak ele alınmaz. Sıkıştırma açma, bir dosyadan
++ okuduğunu bilmez; kod çözücü, girdisinin sıkıştırılmış olduğunu bilmez. Her aşama bir değer
++ olduğu için zincir çalışma zamanında kurulabilir, bir değişkende tutulabilir ya da belirli bir
++ işin hangi aşamalara ihtiyaç duyduğuna karar veren bir fonksiyon tarafından oluşturulabilir.

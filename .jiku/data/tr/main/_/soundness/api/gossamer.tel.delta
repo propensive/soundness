@@ -1,0 +1,77 @@
+jiku 2 language
+
+@ 0 6 0 0e2d0338413ecc681a6ecde38b6f0f24
++ entry .txt   `txt"…"` interpolatörü: kaydırılmış kaynak satırları tek satırda birleştirilmiş bir `Text`
++     `t"…"` gibidir, ancak birkaç kaynak satırına yayılan bir değişmezin boşlukları
++     normalleştirilir: her boşluk dizisi (tek bir satır sonu ve ardından gelen girinti dahil)
++     tek bir boşluğa dönüşür ve boş bir satır — iki satır sonu — tek bir `\n` olur; böylece kaynağın
++     okuru için kaydırılmış bir paragraf, çıktının okuru için birleştirilir ve boş bir satır
++     paragrafları ayırır.
+
+@ 0 2 0 1d4a75facd04359911baa100a2b5c9e2
++     Yerine koymalar `t"…"` içinde olduğu gibi `Showable` aracılığıyla metne dönüştürülür ve
++     metnin geri kalanıyla birlikte normalleştirilir.
+
+@ 0 2 0 15c577c6a5fd7c4905bcf6be36a32d14
++ entry .utf16   bir bayt sırası işaretini dikkate alarak bir `Data`'yı UTF-16 metin olarak çözer
++     `bytes.utf16`: işaret yoksa baytlar big-endian olarak okunur.
+
+@ 0 4 0 1c1ffdcb7ef9ea1a0c349024f2a802ab
++ entry .pascal   Pascal biçiminde birleştirilmiş sözcükler: her biri büyük harfle başlar, ayırıcı yoktur
++     Öğeleri `Char` olan metinsel bir türün her `Traversable`'ı üzerinde bir genişletme:
++     `List(t"one", t"two").pascal`, `t"OneTwo"` olur. Her sözcük önce küçük harfe çevrilir, sonra
++     ilk harfi büyütülür; bu yüzden `List(t"ONE", t"two").pascal` de `t"OneTwo"` olur.
+
+@ 0 2 0 1dbfa2c0f3f6c16018eda046c6c63d56
++ entry .punycode   uluslararası bir alan adının ASCII (Punycode) biçimi
++     `t"www.äpfel.com".punycode`, `java.net.IDN` aracılığıyla `t"www.xn--pfel-koa.com"` olur.
+
+@ 0 6 0 1e70b99a2d1ef4cf0fa7c48cdbd51675
++ entry .proximity   kapsamdaki `Proximity` ölçüsüne göre iki `Text` arasındaki uzaklık
++     `t"Hello world".proximity(t"Hello orld")`, `proximities.levenshteinProximity` (ve
++     `caseSensitivity.caseSensitive`) altında `1`'dir: sonuç türü ölçünün `Operand`'ıdır —
++     Levenshtein ve önek ölçüleri için bir `Int`, Jaro, Jaro–Winkler ve normalleştirilmiş
++     Levenshtein için bir `Double`. Hem bir `Proximity` hem de bir `CaseSensitivity` adıyla
++     içe aktarılmalıdır.
+
+@ 0 5 0 1cdce734ddd4e7bf172cdec9597dee3e
++       `Proximity by operand` tek bir metoda, `#distance(left, right)`, sahiptir; sonuç türü
++       `#Operand`'dır: bir düzenleme ya da eşleşen karakter sayısı için bir `Int`, normalleştirilmiş
++       bir puan için bir `Double`. Varsayılan yoktur: bir ölçü `proximities` paketinden adıyla
++       içe aktarılır ve her biri iki karakterin aynı olup olmadığına karar vermek için kapsamdaki
++       `CaseSensitivity`'ye başvurur; bu yüzden o da içe aktarılır.
+
+@ 0 23 0 0f658887098539e00508808fb6b39924
++       Levenshtein ve önek uzaklıkları `Int`'tir ve sıfır özdeş demektir; Jaro,
++       Jaro–Winkler ve normalleştirilmiş Levenshtein ölçüleri `Double`'dır. Jaro ve Jaro–Winkler
++       *benzerliktir* (bir, özdeş demektir), normalleştirilmiş Levenshtein ise bir *uzaklıktır*
++       (sıfır, özdeş demektir); en küçük değere sahip durumu seçen `fuzzy` bir uzaklık
++       bekler.
++   entry .levenshteinProximity   Levenshtein düzenleme uzaklığı: tek karakterlik eklemeler, silmeler ve değiştirmeler
++       `t"kitten".proximity(t"sitting")` `3`'tür. Bir metin ile boş metin arasındaki uzaklık
++       metnin uzunluğudur. Gerçek bir metriktir (`Triangulable = true`), bu yüzden bir
++       `Lexicon` bunun üzerine kurulur. İki tamsayı satırıyla hesaplanır, bu yüzden bellek kısa
++       olan metne göre doğrusaldır.
++   entry .normalizedLevenshteinProximity   uzun olan metnin uzunluğuna bölünmüş Levenshtein uzaklığı, `0.0` ile `1.0` arasında
++       Özdeş metinler için `0.0`, ortak hiçbir şeyi olmayan metinler için `1.0`, iki boş metin için
++       `0.0`. `fuzzy` genellikle bu ölçüyle kullanılır, çünkü üzerindeki bir eşik metinlerin
++       uzunluklarına bağlı değildir.
++   entry .jaroProximity   Jaro benzerliği: bir pencere içinde eşleşen karakterler, eksi yer değiştirmeler
++       Özdeş metinler için `1.0`, birbirinin uzun olanın yarı uzunluğu içinde hiç karakter
++       paylaşmayan metinler için `0.0`. Uzaklık değil, bir benzerlik.
++   entry .jaroWinklerProximity   en fazla dört karakterlik ortak bir önek için güçlendirilmiş Jaro benzerliği
++       Jaro, artı ortak önek uzunluğunun (en çok dört) onda biri çarpı Jaro'nun `1.0`'a
++       ulaşmak için eksik bıraktığı miktar; yazım yanlışlarının sıklıkla yaptığı gibi benzer başlayan metinleri kayırır.
++   entry .prefixProximity   iki metnin ortak önekinin uzunluğu
++       `t"interview".proximity(t"internal")` `5`'tir. Daha büyük bir sayı *daha* benzer demektir;
++       `fuzzy` için bir uzaklık değil, `jaroWinklerProximity`'nin bir yapı taşıdır.
+
+@ 0 3 0 1d65287266df1ebc05c70198068bbe05
++     İnceltme gösterildiği gibi parantez içine alınmalıdır, yoksa süslü parantezler given'ın gövdesi olarak ayrıştırılır.
++     Ters çevirme, sonucu türün `Builder`'ı aracılığıyla öğe öğe oluşturur; böylece biçemli bir
++     metin biçemli kalır.
+
+@ 0 3 0 121340b2cc18548c0c13880318cdb123
++       Kod çözme, snake biçimi given'ının yaptığı gibi, yeniden büyük harfe çevirmeden önce `_`
++       karakterini bir sözcük sınırı olarak ele alır.
++   entry .pascalCaseIdentifiable   `VeryLoud` ↔ `VeryLoud`: bildirildiği gibi durum adı

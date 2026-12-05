@@ -1,0 +1,150 @@
+jiku 2 language
+
+@ 0 1 0 1cc5ff58e471b2fd09d11693e581e23a
++ # Küçük API'ler
+
+@ 0 6 0 01311b0182939be61727a44823f2b8ab
++ Soundness, bir işleme tek bir ad vererek API'lerini küçük tutar. Tek bir çok biçimli
++ metot (`read`, `as`, `show`), yalnızca neye uygulandıklarında farklılaşan bir neredeyse-kopyalar
++ ailesi yerine, onu destekleyen her türe hizmet eder. Bir şeyi yapmanın tek bir bariz
++ yolu vardır; bu yüzden öğrenilecek daha az, hatırlanacak daha az şey ve yanlış varyanta
++ uzanma olasılığı daha düşüktür. Bir API'nin yapabileceklerinin genişliği, sunduğu metot sayısından
++ değil, kapsadığı türlerin yelpazesinden gelir.
+
+@ 0 1 0 0d30399c06d6856204c8d7189762eab5
++ ## Tek fiil, çok tür
+
+@ 0 3 0 107b380f3c36090312f6bc3c016fdbaf
++ `read` bir kaynağı istenen türe ayrıştırır. `readJson`, `parseXml` ya da
++ `fromCsv` yoktur: tür argümanı neyin istendiğini söyler ve o türe ait bir örnek
++ işi yapar:
+
+% 2 1 0 0ab6c2fb4fe0c0471d6f602823cbbea6
+
+% 3 1 0 03d4ffa3067cef1b13ff4a405580ef37
+
+% 4 1 0 028851f4ec4b00340c1f25950fbba6a7
+
+% 0 1 0 0261343a2962e2231f24d866c7504c5d
+
+% 0 1 0 1808423e236c36a918c2826532301366
+
+% 0 1 0 0de5058c5d45be430527e7563a86f1f8
+
+% 0 1 0 1551c54be0c1836e0d7f5cd5fa90b7a2
+
+% 0 1 0 05ae9cd73b3dbbdd12585f9d98bda8ac
+
+% 1 1 0 118d025405b1b36b02d5e2cd7f05b8bc
+
+@ 0 2 0 053717c18e5707400ddaa47fa8f2d4b9
++ Bir biçim eklemek metot değil, örnek ekler. Okuyucunun öğrenmesi gereken sözcük dağarcığı
++ kütüphane büyüdükçe büyümez.
+
+@ 0 2 0 01a156f68551adf71d7f2e09373c2987
++ Aynısı her yerde geçerlidir. Her fiil tek bir metottur ve belirli bir tür için anlamı
++ tek bir tür sınıfından gelir:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+% 0 1 0 044ebdffd36c5bd5128a297944c2aa99
+
+@ 0 10 0 05f97aa396649ea2004c9fd218d76b92
++ column  Yaptığı
++ column  Tür sınıfı
++ row  `read`  bir kaynağı bir değer olarak okur  `Readable`
++ row  `as`  kodunu çözer  `Decodable`
++ row  `show`  bir insan için görüntüler  `Showable`
++ row  `inspect`  bir programcı için görüntüler  `Inspectable`
++ row  `in`  bir biçime kodlar  `Encodable`
++ row  `stream`  bir değeri bir akış olarak sunar  `Streamable`
++ row  `digest`  karmasını alır  `Digestible`
++ row  `serialize`  baytları bir taban kodlamasında görüntüler  `Serializable`
+
+% 1 1 0 19c07f33761a42a90e29bc43a1483b6a
+
+@ 0 1 0 179d16208dec4c761513e9b993eba171
++ Böylece kod çözme, kodlama, karma hesaplama ve serileştirme, tür ne olursa olsun aynı biçimde okunur:
+
+% 2 1 0 0f3685e6299c7da419b59efb88d49a90
+
+% 3 1 0 05e06199f001764214c239e2036faa8a
+
+% 4 1 0 1b14ee70bae375500aeecd48ea6583ed
+
+% 0 1 0 0e78beea83e2d85a0be34afd232fe0d8
+
+% 0 1 0 00406b51bea419fc10e4e04f56142936
+
+% 0 1 0 0d56ae6a2bd7b292037a7d215f0e220e
+
+% 0 1 0 13f6190cb82cdcde147ba8583d66b2d8
+
+% 0 1 0 1ef0595261088b231389c5da1a9da219
+
+% 1 1 0 1c80026de68621a81c05d0c9b1f274e4
+
+@ 0 1 0 090d9c4d4337b992189b18b3b6697412
++ ## Bunu mümkün kılan nedir
+
+@ 0 1 0 0268b1a5380386160c326bb81758f73d
++ Üç şey vardır ve hiçbiri yalnızca adlandırma disiplini değildir.
+
+@ 0 3 0 1adfa566dde23ab20e2af4e53e7454b9
++ **Anlamı tür sınıfları sağlar.** `read`, davranışı bir `Readable` örneğinden gelen
++ tek bir metottur; `as` bir `Decodable` örneğinden, `show` bir `Showable` örneğinden. Metot
++ bir gerçekleştirimin değil, bir *ilişkinin* adıdır.
+
+@ 0 3 0 1c68c9e74e50a81f08631e450caa188b
++ **Niyeti tür argümanı taşır**; aksi hâlde onu daha uzun bir ad taşırdı.
++ `read[Json]`, aynı sayıda karakterle `readJson` kadar şey söyler ve birleşebilir:
++ `read[Person in Json]` için diğer şemada makul bir ad hiç yoktur.
+
+@ 0 5 0 14b37f7b9527a9bd0b139eb58d4fd6fd
++ **Adların benzersizliği şemsiye içe aktarımı güvenli kılar.** `soundness` bütününde tek bir `Path` ve
++ tek bir `Error` olduğundan, tek bir `import soundness.*` asla aynı adı taşıyan iki şey arasında
++ seçim yapmaya zorlamaz; tek bir fiilin birbirini gölgeleyen birkaç fiil değil, gerçekten tek bir fiil
++ olmasını sağlayan budur. Bkz.
++ [adlandırma](naming.md).
+
+@ 0 1 0 16e9ec46d2f5e3bd1a5e5960b4606347
++ ## Karşı baskı
+
+@ 0 3 0 0790b3848c2af75e12be50a58502aa4c
++ Küçük bir API, az yeteneği olan bir API değildir ve ilke "hiç metot
++ ekleme" değildir. Yeteneğin *nasıl* ekleneceğine ilişkin bir kısıttır: bir işlem eklemeden önce,
++ mevcut bir işlemin kapsadığı türlerin yelpazesini genişleterek.
+
+@ 0 1 0 03fea144dd230b3b00665c61eb5ffcfe
++ İki kuvvet diğer yöne iter ve ikisi de yerinde meşrudur.
+
+@ 0 4 0 190657699331960a0f3d141a72fe52d8
++ Birincisi, bir işlemin gerçekten farklı olduğu durumdur. `read` ve `load`,
++ [XML](../en/modules/xml.md) için iki ayrı fiildir, çünkü okumak içeriği, yüklemek ise
++ üst bilgisiyle birlikte belgeyi verir; bu bir varyant değil, gerçek bir ayrımdır. Onları birleştirmek
++ bir bayrak argümanını zorunlu kılardı; bu da aynı şeyi söylemenin daha kötü bir yoludur.
+
+@ 0 4 0 086c1ae4cc94573908f0dd34f83edb12
++ İkincisi, bir alanın, genel bir fiilin bulanıklaştıracağı kendi sözcük dağarcığına sahip olduğu durumdur. Bir
++ `Tarfile` üzerinde `in[Gzip]` değil, `gzip` vardır, çünkü alanın adlandırdığı şey "gzip ile sıkıştırılmış bir tar arşividir".
++ Genel fiilde her yerde ısrar etmek bir API'yi tekdüze ve okunamaz kılar;
++ bu da bir tür öğrenme bedelini bir başkasıyla takas etmektir.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Maliyeti
+
+@ 0 4 0 07cf3277aa5a5ff211d422017883c037
++ Çok biçimli metotlar çıkarıma ve hata iletilerine yük bindirir.
++ `source.read[Person in Json]` bir örnek eksik olduğu için başarısız olduğunda, derleyicinin
++ varsayılan yakınması eksik bir kodek hakkında değil, bir implicit arama hakkındadır; bu da
++ sorundan, "`readPerson` diye bir metot yok" iletisinin olacağından daha uzaktır.
+
+@ 0 4 0 1bf192d8902421401593a60f3c451742
++ Bu bedel inkâr edilmez, azaltılır: `explainMissingContext` içe aktarıldığında
++ çıplak implicit hatası, onu karşılayacak içe aktarımı adlandıran bir tanıya dönüşür. Bu
++ takas (çok daha küçük bir sözcük dağarcığı karşılığında biraz daha kötü bir başarısızlık biçimi) ancak
++ başarısızlık biçimi onarılırsa yapmaya değer; o yüzden onarılmıştır.
+
+@ 0 2 0 00cdc4d4a773a9ea1f03cd64143c4bff
++ Sözcük dağarcığının benzetme yoluyla öğrenilebilir olmasının neden asıl ödül olduğu için [zarif düzyazı](elegant-prose.md)
++ belgesine, tekdüzeliğin kazandırdıkları için [birleşebilirlik](composability.md) belgesine bakınız.

@@ -1,0 +1,228 @@
+jiku 2 language
+
+@ 0 1 0 0122525de495157400daf57bf5e47678
++ # Dağıtım ve Sürüm
+
+@ 0 7 0 12d70c9037649d1210f46bbf2f2a72b5
++ Bir platforma güvenmek, onun sürümlerine güvenmektir: öngörülebilir biçimde gelmelerine, neyin
++ değiştiğini söylemelerine, geriye uyumsuz değişikliklerin bir geçiş yoluyla birlikte gelmesine ve indirilenin
++ derlenenle aynı olmasına. Soundness bunların en nadir olanına zaten sahiptir — her sürüm, tam olarak neyin
++ derlenip test edildiğini kaydeden imzalı ve doğrulanabilir bir notla onaylanır — ancak hikâyenin geri kalanı
++ daha zayıftır: sürüm notları yalnızca pull request gövdelerinde yaşar ve geriye uyumsuz değişiklikler
++ arasında geçiş için yayımlanmış bir kural yoktur; oysa ucuz geçiş, platformun API kararlılığına verdiği
++ yanıtın tamamıdır.
+
+@ 0 13 0 0fa8e171bc927f9e098251a038e3b627
++ Geçiş öncelikli kararlılık kilit taşıdır. API'ler daha iyi ya da daha güvenli bir tasarım bulunduğunda
++ değişir; bunu sürdürülebilir kılan, her geriye uyumsuz değişikliğin bir ajanın alt akıştaki bir kod tabanına
++ uygulayabileceği kadar kesin talimatlarla birlikte gelmesidir. Bunun ötesinde dağıtımın
++ kendisi vardır: LIRA — her kütüphane sürümü için, tüm derlenmiş gösterimleri taşıyan, TEL
++ manifestolu, API'den türetilen sürüm numaralı ve doğrulanabilir imzalı tek bir dosya — Maven Central'ın yerini alır.
++ Gerçeklemesi burada reliquary kütüphanesi olarak başladı, ancak LIRA tıpkı fury gibi başlı başına bir biçim ve
++ bir araçtır; artık `lira` deposunda yaşar (`dist-10`) ve bu yol haritası yalnızca Soundness'ın
++ onun aracılığıyla yayımlanabilmesi için yapması gerekenleri izler. Maven Central'a yayımlama zaten kapatıldı: etiketlenen her
++ sürüm, varlıkları tek tek bileşen jar'ları olan bir GitHub sürümü olarak yayımlanır; bu, LIRA canlıya
++ geçene kadar geçici bir kanaldır. Yayımlanan her jar kendi POM ve ivy.xml dosyasını içerir ve
++ `make sync-releases` bir sürümü `~/.ivy2/local` içine kurar; Mill bileşenleri oradan, hiçbir depo
++ yapılandırması olmadan sürüme göre çözer. Kapı, onaylı LIRA
++ yayımlamasının canlıda olmasını gerektirir.
+
+@ 0 1 0 0c0d9dd5db7d32ca0190c6fa32c2b6a2
++ İzleğin öğeleri, ufukları ve kesin bağımlılıklarıyla; her birinin durumu [`status.tel`](status.tel) dosyasında kayıtlıdır:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 14 0 159e27f5968044ad01c2b0c30977f489
++ column  Öğe
++ column  Başlık
++ column  Ufuk
++ column  Gerektirir
++ row  dist-1  sürümlerin değişiklik günlüğü vardır  yakın
++ row  dist-2  geçiş kuralı  yakın
++ row  dist-3  LIRA vardır  yakın → orta
++ row  dist-4  API'den türetilen sürümleme  orta  doc-5
++ row  dist-5  fury LIRA yayımlar  orta  tool-4
++ row  dist-6  güven altyapısı  orta → uzak
++ row  dist-7  LIRA ile yayımlama, onaylı  orta  dist-3
++ row  dist-8  Maven Central emekliye ayrılır  uzak  dist-5, dist-6, dist-7
++ row  dist-9  güven dışarıdan doğrulanabilir  uzak
++ row  dist-10  LIRA'nın gerçeklemesi bu depodan ayrılır  yakın
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 08d7680cb99acf9e1394ac98fa6939a8
++ ## dist-1: sürümlerin değişiklik günlüğü vardır
+
+@ 0 2 0 04dd90fd236e2dfb0abcbb88b730334c
++ Ufuk: yakın
++ Başlangıç ölçümü: değişiklik günlüğü yok; sürüm notları pull request gövdelerinde yaşıyor (ölçüm 2026-08-01)
+
+@ 0 4 0 0c372c00fe33d868162d4db24dec3b14
++ Her pull request için zaten yazılan sürüm notları bir değişiklik günlüğünde birikir ve
++ sürüm, günlük olmadan çalışmayı reddeder. Bir sürüm artık imzalı bir etiket gönderilerek çıkarılır (#2040):
++ `.github/workflows/release.yml`, işi propensive/.github içindeki ortak `scala-release.yml` dosyasına devreder;
++ bu dosya `etc/release` ile yapılandırılır.
+
+@ 0 4 0 1b8ac9a2cdfc69c0004f9430aafd260b
++ Tamamlanma koşulu: bir değişiklik günlüğü dosyası vardır ve yayımlanan sürümün kaydı yoksa sürüm
++ başarısız olur. Kısmen tamam: `release_notes.py` (propensive/.github) her sürümün
++ **Changes** bölümünü önceki etiketten bu yana birleştirilen her pull request'in gövdesinden derler; böylece
++ değişiklik günlüğü elle tutulmaz, üretilir; ancak boş bir günlük nedeniyle sürümü henüz hiçbir şey *reddetmez*.
+
+@ 0 1 0 03d3c33d950fccf41f5617d8793c7646
++ ## dist-2: geçiş kuralı
+
+@ 2 1 0 086ad677d6e91ece184f11f53c69fee0
++ Ufuk: yakın
+
+@ 0 5 0 12b07005b19fd9f4086b961ca82bf6ed
++ Kilit öğe: `doc/migration.md`, ajanların uygulayabileceği
++ geçiş talimatı biçimini tanımlar — ne değişti, etkilenen kod nasıl bulunur, tam yeniden yazım ne
++ ve nasıl doğrulanır — ve CI, geriye uyumsuz olarak etiketlenmiş pull request'lerin bu biçimde
++ talimat taşımasını zorunlu kılar. Birkaç izlek burada sonlanır: `api-6` bundan geçer ve
++ `tool-5` ajanlara bunu sunar.
+
+@ 0 8 0 193338df9b9d6e260a1d606e3672a277
++ Tamamlanma koşulu: `doc/migration.md` kuralı tanımlar, sürüm
++ `doc/migration/<version>.md` olmadan çalışmayı reddeder ve `lib/**/src` altını değiştirip
++ yayımlanmamış geçiş notlarına dokunmayan her pull request'i bir CI denetimi başarısız kılar. İlk ikisi sağlanıyor: kural
++ yazıldı, `0.65.0.md` ve sonrası var ve `etc/release` içindeki `migration` yönergesi, sürümün notları
++ eksikken ya da başka bir sürümün notları yayımlanmamışken etiketi reddeder. Geriye pull request
++ denetimi kalıyor: `main.yml` yalnızca onayı doğrular, başka hiçbir şeyi değil. Kural
++ etiket tabanlı değildir: her önemli değişiklik kendini bir sonraki sürümün
++ `doc/migration/<version>.md` dosyasına kaydeder; bu dosya baştan o sürümün adını taşır.
+
+@ 0 1 0 1f4d5b3fde26985607bcf2a216639771
++ ## dist-3: LIRA vardır
+
+@ 0 2 0 0eaa4072dbb35307110c1ecf34866e67
++ Ufuk: yakın → orta
++ Başlangıç ölçümü: LIRA biçim gerçeklemesi (o zamanki adıyla reliquary) `*.lira` dosyalarını okur ve birleştirir; ağaçlar, atomlar, deltalar ve manifestolar için birim gidiş-dönüş testleri vardır; bütün bir sürüm için gidiş-dönüş yoktur (ölçüm 2026-09-25)
+
+@ 0 6 0 1baab3bfb59c67381461b49077ef7a3a
++ Belirtim kendi başvuru gerçeklemesine kavuşur: sınıf dosyalarını, TASTy'yi, Scala.js IR'ı ve Native IR'ı
++ bir TEL manifestosuyla taşıyan `*.lira` dosyaları için, mevcut Soundness yapıtlarını gidiş-dönüşle
++ koruyan bir okuyucu ve yazıcı. `lira` deposunun biçim modülleri (`Lira`, `LiraAssembler`
++ ve anthology, degustation, mandible ve xenophile üzerindeki disiplinler) bu
++ gerçeklemedir; ölçütün hâlâ istediği, gerçek bir sürüm üzerinde, ona karşı çalıştırılan
++ betikli testtir.
+
+@ 0 2 0 11c5cec345744519068110c50d24a729
++ Tamamlanma koşulu: başvuru gerçeklemesi bir Soundness sürümünü gidiş-dönüşle korur — yayımlanan her
++ bileşen `*.lira` dosyalarına paketlenir ve bayt bayt aynı biçimde açılır — ve bu betikli bir testle gösterilir.
+
+@ 0 1 0 046d427ae35763d611a8271421b86c80
++ ## dist-4: API'den türetilen sürümleme
+
+@ 0 2 0 06ab1430e3efcb971bc38b6799146a7c
++ Ufuk: orta
++ Gereksinim: doc-5
+
+@ 0 2 0 0ccefb5cf8b9491c1423164bca7c2ba0
++ Sürüm numaraları, niyet beyanları olmaktan çıkıp uyumluluk hakkında, çıkarma hattı aracılığıyla
++ API yüzeyinden hesaplanan ifadelere dönüşür.
+
+@ 0 3 0 1dce9cee051aeebe11d239eeb1d1048e
++ Tamamlanma koşulu: sürüm hattı her bileşenin sürümünü çıkarılan API
++ yüzeyinden hesaplar ve betikli bir test, uyumsuz bir değişikliğin olması gereken sürümü
++ zorladığını gösterir.
+
+@ 0 1 0 0132b5ecc59267e31b8f56a656b45d4a
++ ## dist-5: fury LIRA yayımlar
+
+@ 0 2 0 1b9b06cdfe4fbe0209b7889e06b5ffa4
++ Ufuk: orta
++ Gereksinim: tool-4
+
+@ 0 2 0 064732993cc27e290fbe8be75ac24ba8
++ Yayımlama bir derleme aracı işidir: fury, olağan sürüm akışının bir parçası olarak `*.lira` dosyalarını
++ paketler, imzalar ve yayımlar.
+
+@ 0 1 0 1f78c95bb53248f1028c12327c20d513
++ Tamamlanma koşulu: `fury publish` gerçek bir sürüm için imzalı `*.lira` dosyaları üretir ve yayımlar.
+
+@ 0 1 0 0ecffdbc89b54dea0e171baeab35e650
++ ## dist-6: güven altyapısı
+
+@ 0 1 0 0315e8ae4f26388c058da978ec42a29d
++ Ufuk: orta → uzak
+
+@ 0 2 0 1eeb3e2018ea0440104440f9b4adbde1
++ LIRA dağıtım tasarımının geri kalanı: kuantuma dayanıklı imzalar, DNS ile doğrulanan ad alanları
++ ve bir şeffaflık günlüğü, asgari uygulanabilir ölçekte.
+
+@ 0 2 0 0f2ed1556147faa31bdcfa1c3ffba3dc
++ Tamamlanma koşulu: bir `*.lira` dosyasının imzası, ad alanı ve şeffaflık günlüğüne dahil oluşu,
++ araçlarla birlikte gelen tek bir komutla doğrulanır.
+
+@ 0 1 0 106d9c4a23383aae09a51279ed4a73d6
++ ## dist-7: LIRA ile yayımlama, onaylı
+
+@ 0 2 0 00236ff2e98d13600da2fc9e3a175f21
++ Ufuk: orta
++ Gereksinim: dist-3
+
+@ 0 3 0 1d76df3f59a577bd17cb4edd8c551d64
++ Her sürüm `*.lira` dosyaları olarak yayımlanır ve derlemenin kendisiyle aynı git notu disiplini
++ altında onaylanır. Kapının gereksinimi budur: Maven Central'ın yerini alan kanal,
++ canlı ve doğrulanabilir.
+
+@ 0 2 0 119eca31266c4e810c859b4f82ea79e5
++ Tamamlanma koşulu: bir sürüm LIRA'ya onaylı olarak gönderilir ve `make verify-attest` yayımlanan
++ yapıtları kapsar.
+
+@ 0 1 0 1879521f70cdf4d208c6136742c0e3eb
++ ## dist-8: Maven Central emekliye ayrılır
+
+@ 0 2 0 179a0fa429a95cc61227af902ddac131
++ Ufuk: uzak
++ Gereksinim: dist-5, dist-6, dist-7
+
+@ 0 2 0 0813beefa66a097c0245e39cc549790a
++ Kapının ötesi: fury bağımlılıkları LIRA'dan çözer, yeni bir proje hiç Maven
++ çözümlemesi olmadan derlenir ve sürüm hattı artık Maven Central'a hiç yayımlama yapmaz.
+
+@ 0 2 0 06c526a0250cb6f61e7c2b4268d55069
++ Tamamlanma koşulu: sürüm betiğinde Maven Central'a yayımlama adımı yoktur ve yeni bir fury
++ projesi Maven çözümleyicisi devre dışıyken derlenip çalışır.
+
+@ 0 1 0 0a795ddfac7869a000af7041642956c5
++ ## dist-9: güven dışarıdan doğrulanabilir
+
+@ 2 1 0 176d452a000040f21b61580999f492d1
++ Ufuk: uzak
+
+@ 0 2 0 104c5290e4ad3e41099ac78f53ec11a1
++ Sürüm süreci baştan sona belgelenir; böylece bir üçüncü taraf — bir bakımcı değil — herhangi bir
++ sürümün onayını yalnızca kamuya açık bilgilerden doğrulayabilir.
+
+@ 0 2 0 1d7df400e60021d201e9b8fb70b58d38
++ Tamamlanma koşulu: doğrulama talimatları yayımlanmıştır ve betikli bir üçüncü taraf
++ doğrulaması (bakımcı kimlik bilgisi olmadan, yalnızca kamuya açık verilerle) en son sürüm için başarılı olur.
+
+@ 0 1 0 1587bb27432f3b2c045e83aecb5feee4
++ ## dist-10: LIRA'nın gerçeklemesi bu depodan ayrılır
+
+@ 0 2 0 06d4692f4a08f9761822a686cfb7d47f
++ Tamamlandı: #2111 (2026-09-30)
++ Başlangıç ölçümü `lib/reliquary` (`core`, `derive` ve `test` içinde 7.387 satır) artı dört `lira` bağdaştırıcı bileşeni — `anthology.lira`, `degustation.lira`, `mandible.lira`, `xenophile.lira` — ve bunların testleriydi (ölçüm 2026-09-25)
+
+@ 0 9 0 0654c2e39d08b32f1b492fb609c6ea0d
++ reliquary burada yazıldı (#1700), çünkü ihtiyaç duyduğu kütüphaneler buradaydı; ancak Soundness'ta hiçbir şey
++ ona bağlı değildir: ağaç içindeki tek tüketicileri, her dilin atomlayıcısını ve disiplinini onun SPI'ına takan dört
++ bağdaştırıcı bileşen, onları listeleyen `soundness.tool` paketi ve bu bağdaştırıcıları çalıştıran
++ degustation ve mandible test takımlarıdır. LIRA'yı geliştirmek, fury'yi geliştirmekten daha fazla
++ Soundness işi değildir. reliquary ve dört bağdaştırıcı, Soundness'ı sıradan bir tüketici olarak sabitleyen
++ `lira` deposuna taşınır; `library-archives`
++ konusu, şemsiye dışa aktarımı, uyumluluk satırı ve belge kapsamı kaydı da onlarla birlikte gider.
++ Oraya propensive/lira#26 ile, tümü `lira` paketinde olan `format`, `derive`, `tasty`, `classfile`,
++ `foreign` ve `bundle` modülleri olarak, test takımlarıyla birlikte ulaştılar.
+
+@ 0 1 0 157f55259fa9405e02329e0c993f9b8e
++ Tamamlanma koşulu:
+
+% 0 1 0 00b9091f4514ddb90c48fdb9b42aae3f
+
+% 0 1 0 0848d2dda93556c3184c0c8693b0eaae
+
+% 0 1 0 1aa70d1cbe9b6170158adeb862d93e5c

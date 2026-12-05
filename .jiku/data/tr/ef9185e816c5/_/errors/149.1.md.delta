@@ -1,0 +1,52 @@
+jiku 2 language
+
+% 0 1 0 1ad340d1437ff1b107d49cc79e81bbde
+
+@ 0 1 0 14537c6bfcf2a0de0514d9749caa092c
++ Veri açılamadığında bildirilir.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Neden
+
+@ 0 3 0 0327e6566433932e0540a031b1f0a18f
++ Bir açıcı, bir biçimde olduğunu öne süren baytları okur: gzip, zlib, deflate, XZ, LZMA2,
++ Brotli ya da LZW. Bu hata, o biçimin gerektirdiği gibi olmayan baytları bildirir. İleti
++ `the data could not be decompressed because $reason` biçimindedir.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Varyantlar
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+% 0 1 0 133607202c453f4d07e389cb8783100f
+
+@ 0 2 0 1db5f3bb22f47958123f6ac253b017e2
++ column  Neden
++ column  İleti
+
+% 0 1 0 05695b5272e1983702f865e1ea95ba9c
+
+% 0 1 0 074a36b3a231c9e711ee918ac51897ee
+
+% 0 1 0 1910a4f984f364521dba7cc63ff52724
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Çözüm
+
+@ 0 3 0 1ac089d52b8b92d51c4753d3300da32a
++ `Corrupt` çoğunlukla verinin adı verilen biçimde hiç olmadığı anlamına gelir: `decompress[Gzip]`
++ metoduna verilen metin ya da ham deflate olarak okunan bir zlib akışı. Verinin hangi biçimde olduğunu denetleyin.
++ Aksi hâlde veri hasar görmüştür ve yeniden edinilmelidir.
+
+@ 0 3 0 12cb72948ce6e9851ffaeb968a339753
++ `Truncated`, verinin yarı yolda kesildiği anlamına gelir; yarıda kalan bir indirmede olduğu
++ gibi. `Unsupported`, verinin o biçimde olduğu, ancak biçimin gerçeklenmemiş bir kısmını
++ kullandığı anlamına gelir; örneğin LZMA2 dışında bir XZ süzgeci.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Ayrıca bakınız
+
+@ 0 1 0 0b4735d624a35d4b0178b59b6a64869b
++ - Kaynak: `lib/pneumatic/src/core/pneumatic.Compression.scala`

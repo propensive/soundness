@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 4 0 15641f29390de9c5120182a0dcb08b6d
++       `Typeclass`, beneficence'ın değerleri bağlamsal değerler olarak sağlanan türler için işaretçi
++       trait'i olan `Findable`'ı genişletir (`System`, `Environment` ve `Calendar` da onu
++       taşır); böylece bir tür sınıfı örneği kurulacak değil, bulunacak bir şey
++       olarak tanınır.
+
+@ 0 1 0 08ffb47967e846f200f45e928e7169cf
++ entry .Transferable   bir taşıma üzerindeki bir değerin, bunun türünden fazlasını değiştirdiği durumda başka bir taşımaya nasıl geçirildiği
+
+% 1 1 0 1bc37505a6b87a731bda8314fb14e55a
+
+@ 0 5 0 0b1a2305d427536019ef4f3730d49dcc
++       `(Instant over Unix) is Transferable by Tai to (Instant over Tai)` bir anı
++       bir zaman çizelgesinden diğerine dönüştürür. `value.over[transport]`, bir örnek bulunduğunda onu kullanır;
++       aksi hâlde yalnızca değerin bineceği taşımayı adlandırır. `Self`
++       değerin türü, `Operand` üzerinden geçirildiği taşıma, `Result` ise o zamanki türüdür.
++   entry #transfer   diğer taşıma üzerinden geçirilen değer

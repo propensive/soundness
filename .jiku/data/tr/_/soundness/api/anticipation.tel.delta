@@ -1,0 +1,1708 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 104f03e30b3d2d45037e3b4668192a05
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0b581bc36db2c77001f3bd5d84c383ee
++ info   kütüphanelerin üzerinde uzlaştığı arayüz tür sınıfları; böylece her biri, ötekilerine bağımlı olmadan onların türlerini kabul edebilir
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 8 0 05c7e78f6d38efd81b7e0f36f2194e11
++     _Anticipation_, Soundness kütüphanelerinin ve onun dışındaki kütüphanelerin birbirine
++     bağımlı olmadan değer alışverişi yaptığı küçük tür sınıflarını barındırır. Dosya açan bir kütüphanenin
++     *bir* yola, uyuyan bir kütüphanenin *bir* süreye, veri getiren bir kütüphanenin de *bir* URL'ye
++     ihtiyacı vardır; hiçbiri galilei'nin `Path`'i, `java.nio.file.Path` ve `java.io.File` arasında ya da
++     aviation'ın `Instant`'ı, `java.time.Instant` ve bir `Long` arasında seçim yapmak zorunda kalmamalıdır.
++     Bunun yerine her biri `Abstractable across Paths to Text` ya da
++     `Instantiable across Instants from Long` olan bir tür ister ve örneği, somut türün
++     sahibi olan kütüphane sağlar.
+
+@ 0 5 0 04bbb62b4daa1e1a062abc2eb7b22929
++     Tür sınıfları burada, tüm gerçekleştirimlerden ayrı durur; çünkü bağımlılık her iki taraftan da
++     ortak, neredeyse boş bir modülün *içine* doğru yönelmelidir. Yol tür sınıfını `galilei` tanımlasaydı,
++     yol kabul eden bir kütüphane tüm dosya sistemi kütüphanesine bağımlı olurdu; tür sınıfını o
++     kütüphane tanımlasaydı, `galilei` ona bağımlı olurdu. Burada hiçbiri ötekine bağımlı değildir:
++     ikisi de neredeyse hiçbir şeye bağımlı olmayan `anticipation`'a bağımlıdır.
+
+@ 0 2 0 1e4f72ddae539ae71ee277bb87367a07
++     Trafiğin çoğunu iki tür sınıfı taşır; her biri bir **alan** ile parametrelenir: alışverişi yapılan
++     kavramı adlandıran mühürlü bir işaretçi tür (`Paths`, `Urls`, `Instants`,
+
+% 0 1 0 16d88421184f602a1478f30fab2c0a09
+
+@ 0 6 0 0f8c77ec1e1c25810600c2d597cf2127
++     - `Abstractable across Domain to Result`: bir değer kendi **genel** temsiline dönüşür,
++       `value.generic`: bir yol ya da URL için metin, bir süre için nanosaniye, bir an için
++       epoch milisaniyesi.
++     - `Instantiable across Domain from Origin`: genel bir temsil, çağıranın seçtiği türde bir
++       değere dönüşür; `[target: Instantiable across Paths from Text]` sınırına sahip bir metot içinde
++       `target(origin)`.
+
+@ 0 4 0 10c34431858405da13ea6e5a5159fcee
++     Böylece bir kütüphanenin türündeki bir değer, soyutlanıp sonucu örneklenerek bir başkasınınkine
++     dönüştürülür; hiçbir kütüphane ötekinden haberdar olmaz. Bir galilei yolunun
++     genel biçimi metnidir, `t"/home/work"`; bu metin de içe aktarılan yol arayüzüne göre bir `java.nio.file.Path`
++     ya da bir `java.io.File` olur:
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 0 1 0 168cb8cc01f481151bdc0b37a94d265a
+
+% 1 1 0 06034752de0ee1d41799e86e0ed57dcc
+
+% 2 1 0 0cb053cdb6feb551104f421e408050ad
+
+% 3 1 0 0fecd0800b17909f0b1510bbda3ee089
+
+% 0 1 0 04de6bb38568b12d1bf2c620e8f1d2a1
+
+% 2 1 0 09c53fb3c6d9ce7e0022f297a919d409
+
+% 3 1 0 0c84bd04aa7085b911fde78ba3899843
+
+% 4 1 0 1d4ae9b82077320311a485b46aa114fa
+
+% 6 1 0 0408596233c34168082c49c9140192d5
+
+% 0 1 0 1c1dca966ad30baf0cfeabbf3d92cf21
+
+% 0 1 0 03a60220cf0bf7ef0b9bebf0905fcef8
+
+% 1 1 0 14816b2a065e7998096d4e8d45b878c9
+
+% 2 1 0 1b9d637c8b98244f0b582f2682d64888
+
+% 3 1 0 1ba4dfddd23df10e13b2d60fd58bd8c9
+
+% 0 1 0 009347961a491aaa046c7a72f54131ab
+
+% 2 1 0 1a15157d635938cc10debb2f195d7131
+
+% 3 1 0 06907f182e312c4b09d4904f3ca1b164
+
+% 4 1 0 179ed5a321e56ac218230beb1c7565e2
+
+% 6 1 0 09d293e573825b2b16577b2f01399dbb
+
+% 0 1 0 07b5027d1eb81e0200cb1718da6f41ff
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 5 0 07dab60264c612d414be6389d001a5a4
++     Bir Soundness türünün kendi örnekleri companion nesnesinde durur (`Path.generic`, `Url.abstractable`,
++     `Instant.generic`), bu yüzden içe aktarma gerektirmezler. Ancak `[target: Instantiable
++     across Paths from Text]` sınırına sahip bir metot, companion nesnesi aranabilecek somut bir tür adlandırmaz ve bir
++     Java türünün, Soundness'ın yazabileceği bir companion nesnesi yoktur; bu yüzden bir temsili *seçen* örnekler,
++     alan başına bir tane olmak üzere **seçim paketlerinde** sunulur ve adlarıyla içe aktarılır:
+
+% 0 1 0 1897f104acbc6c6112d504a1b8b2f223
+
+@ 0 9 0 12327eeb5aac04a514cb439d933514f5
++     `uuidInterfaces`, `hostnameInterfaces`, `emailAddressInterfaces` ve
++     `ipAddressInterfaces`. Her paket `anticipation` içinde, sunduğu türün sahibi olan kütüphane
++     tarafından bildirilir: diuretic Java türlerini katar (`javaNioPath`,
++     `javaTimeInstant`, …), aviation kendi `Instant` ve `Quantity` türlerini, galilei ve serpentine
++     yol temsilcilerini, inimitable `Uuid`'yi, urticose da URL ve ağ türlerini. Adları
++     projenin köken sözcüklerini izler: bir Java türü tür yolu adını korur
++     (`javaNioPath`, `javaUtilDate`), Soundness'ın kendi türü ise `soundness…` olur
++     (`soundnessUrl`, `soundnessUuid`). Given'lar adlarıyla içe aktarılır, çünkü `import
++     pkg.*` given'ları içe aktarmaz: `import pathInterfaces.javaNioPath`.
+
+@ 0 3 0 14a846823285f9e00fc54aea80d67e98
++     Yalın bir `Long`, nanosaniye mi milisaniye mi saydığını söyleyemez; bu yüzden birimden bağımsız
++     bir örneği yoktur: `abstractables` ve `instantiables`, her birim için o birimin adını taşıyan bir given
++     barındırır ve bir dosya tam olarak bir süre okumasını içe aktarır.
+
+@ 0 7 0 06949f528373a45311b36fb61a8b4a55
++     Modülün geri kalanı aynı fikrin başka kavramlara uygulanmasıdır: `Text`'in kendisi (her
++     kütüphanenin paylaştığı opak dize), baytlar için `Data`, adlandırılmış bir biçime kodlama için `Encodable`,
++     bir günlükleme çalışma zamanı olmadan günlükleme için `Loggable`/`LogSink`/`Transcribable`,
++     terminal çıktısı için `Printable` ve `Termcap`, renk için `Chromatic`, `Chroma` ve piksel
++     `Channel`'ları, görüntüler için `Graphical`, tarayıcı konumlayıcıları için `Focusable`,
++     adlar için `Nominable`, metne dönüştürme için `Textualizable` ve iş parçacıkları arasında
++     paylaşılması güvenli yetenekler için `Durable`.
+
+@ 0 2 0 17b78dfed92154d31e9ff50c9b98fa79
++     Kütüphane çok sayıda küçük, platformdan bağımsız bileşene bölünmüştür; böylece bir kütüphane
++     yalnızca alışverişini yaptığı kavramlara bağımlı olur: `anticipation.generic` (`Abstractable`,
+
+% 0 1 0 136f728c0fbd86af1a0293c650cddce2
+
+@ 0 4 0 07739d9afc238c9d0a4022dcc994e9b5
++     `http`, `log`, `net`, `path`, `print`, `time`, `url` ve `uuid`. Başka bir kütüphaneninkiyle çakışan
++     ve `anticipation.Channel` olarak erişilen `Channel` dışında her şey `soundness` şemsiyesine
++     dışa aktarılır; seçim paketleri, şemsiyenin aynı adlı kendi bloklarıyla
++     birleşir.
+
+% 0 1 0 0ea153813f892a56128abb4510f5b068
+
+% 0 1 0 019b2165bca4bb8e1a80a35be8bdab0f
+
+% 0 1 0 0eae5ae19c2bddf00eeb65a4a54b248e
+
+% 0 1 0 1cb99be0c6364ae90bcaca8d0f0393d0
+
+% 0 1 0 0096fefc9cb1ad13188f4a7db63833ac
+
+% 0 1 0 17ab5b84ea3244ad108c0b15ead1e019
+
+@ 0 1 0 0d0587df130cc7b70d41a238281b7f49
++ entry .Abstractable   bir değeri bir alanın genel temsiline dönüştüren tür sınıfı
+
+% 1 1 0 04f6e6f6dfbc837614e275e80a245190
+
+@ 0 6 0 1beaac013a01fc2b1466bca2698bc342
++       `value is Abstractable across Domain to Result`, `value`'nun, her kütüphanenin `Domain` için
++       üzerinde uzlaştığı temsil olan bir `Result`'a indirgenebileceğini söyler: `Paths`
++       ve `Urls` için `Text`, `Durations` için nanosaniye cinsinden bir `Long`, `Instants` için
++       epoch'tan bu yana milisaniye cinsinden bir `Long`, `HttpStreams` için bir `HttpStreams.Content`. Yolları,
++       süreleri ya da URL'leri *tüketen* bir kütüphane parametresini bununla sınırlar ve `#generic`'i çağırır;
++       böylece örneği olan her türü kabul eder ve hiçbirine bağımlı olmaz.
+
+% 2 1 0 0aaac7607d66e650032d0620ef2518d3
+
+% 3 1 0 0c04ad7688d57438113251aba7e398c0
+
+% 0 1 0 18e8a255184a4eb50c81631eab224793
+
+% 0 1 0 17137a92cbb1b471104a7b9b8499ef59
+
+% 1 1 0 022dabb688d7f73b01bf6f9857698759
+
+@ 0 5 0 07d40850f52f914017df9eb69f1a807f
++       Örnekler soyutlanan türün companion nesnesinde durur (`Path.generic`,
++       `Url.abstractable`, `Moment.generic`), bu yüzden içe aktarma olmadan bulunur; bir Java
++       türünün örneği `pathInterfaces` ya da `instantInterfaces` gibi bir seçim paketinde
++       sunulur. Yalın bir `Long` süre ya da anın örnekleri yalnızca
++       `abstractables` içinde, birim başına bir tane olarak bulunur ve adıyla içe aktarılır.
+
+@ 0 1 0 0276ffc7e957b6350a4988f042564497
++       `Abstractable` saf bir tür sınıfıdır: bir örnek hiçbir şey yakalamaz.
+
+% 0 1 0 0e2b0002c825fc571c88fc8893fbf3b9
+
+% 1 1 0 15d71a9310f7067e1f241b59d86eed9a
+
+@ 0 8 0 110deabe5b1001f705a2544f97e0c3fe
++   entry #genericize   bir değeri genel temsiline indirger
++       Bir örneğin gerçekleştirdiği metot; çağıranın yazdığı genişletme `#generic`'tir.
++   entry #generic   bir değerin genel temsili: `value.generic`
++       Soyutlanan tür üzerinde bir genişletme. `path.generic` yolun metin hâli,
++       `duration.generic` nanosaniyesi, `instant.generic` epoch milisaniyesidir.
++   entry #contramap   başka bir tür için, onu önce bu türe eşleyerek elde edilen örnek
++       `abstractable.contramap[Wrapper](_.inner)`, bir `Wrapper`'ı aynı alanda aynı sonuca
++       soyutlar. Fonksiyon saf olmalıdır.
+
+@ 0 1 0 1f325206493606650c4d04bc2e7ba9b0
++ entry .Instantiable   bir alanın genel temsilinden bir değer oluşturan tür sınıfı
+
+% 1 1 0 17ad1fb41d1c58900269ae4ee4eeaf84
+
+@ 0 4 0 0e6e7bcd6c3ab9ff1139c5c05df6a3a3
++       `target is Instantiable across Domain from Origin`, bir `target`'ın, her kütüphanenin `Domain` için
++       üzerinde uzlaştığı temsil olan bir `Origin`'den oluşturulabileceğini söyler. Yollar, anlar ya da URL'ler
++       *üreten* bir kütüphane sonuç türünü bununla sınırlar; böylece alacağı türü
++       çağıran seçer:
+
+% 2 1 0 174e3ef59f501d1c1f8d9ea0753a844a
+
+% 3 1 0 0681c5ef441611531dfe27f1418efebb
+
+% 2 1 0 0496f50e3fbf8fe30e289447299b8435
+
+% 1 1 0 1fc71762b371549e1d298e6a1bf8d4da
+
+@ 0 7 0 129c34de89d92b5805478ef7c0ba1db0
++       Bağlam sınırının adı örneğin kendisidir, bu yüzden `path(text)` onu uygular. Bir Soundness
++       türünün örnekleri companion nesnesindedir; ancak bir metodun sınırı somut bir tür adlandırmadığında
++       temsil seçimi, bir seçim paketinden adıyla bir örnek içe aktarılarak yapılır; `import
++       pathInterfaces.javaNioPath` ya da `import
++       urlInterfaces.soundnessUrl` bunu yapar. Ayrıştıran bir örnek (bir `Uuid`, bir `Hostname`, bir
++       `HttpUrl`) hatası için bir `Tactic`'e ihtiyaç duyar ve onu yakalar; bu yüzden
++       `Instantiable` saf değil, izlenen bir tür sınıfıdır.
+
+% 0 1 0 1b31321e4b0a6b1f14931471bc33f912
+
+% 1 1 0 1e65862d9cfccc4e05662bcfb8f148ab
+
+% 1 1 0 03d1d36cc8cd558f15416b01112d29b6
+
+@ 0 6 0 042c94b414c870d91ac99fcc4ecf11ca
++   entry #apply   genel temsilinden bir değer oluşturur
++   entry #instantiate   genel temsilinden bir değer oluşturur: `origin.instantiate`
++       Köken türü üzerinde bir genişletme; kapsamda tam olarak bir uygulanabilir örnek olduğunda
++       kullanılabilir; birden fazla varsa bunun yerine örneği uygulayın (`#apply`).
++   entry #map   bunun oluşturduğu her değeri eşleyerek başka bir tür için elde edilen örnek
++       Sonuç bu örneği ve fonksiyonu yakalar.
+
+@ 0 1 0 182a48c624b34143036274b03cbff48f
++ entry .Representative   bir türün bir alanı temsil edebileceğine dair kanıt; `Paths` için bir yol türü gibi
+
+% 1 1 0 071e0f8a5888b2bf15155b268c072022
+
+@ 0 6 0 06e65c316a5f1be003c5d2aafbe6c6e1
++       `path is Representative of Paths`, API'nin henüz hiçbir şeyi dönüştürmeden çağıranın istediği
++       türü adlandırması gereken yerlerde, bir türü bir alanın kabul edilebilir temsili olarak işaretler:
++       ambience'taki `workingDirectory[path: Representative of Paths]` ve
++       `temporaryDirectory[path: Representative of Paths]` yalnızca bu kanıta sahip bir türü kabul eder
++       ve sonra onu `Paths.Resolver` aracılığıyla örnekler. Mühürlü, üyesiz bir işaretçidir;
++       örnekleri silinir (`inline given … = !!`) ve hiçbir maliyeti yoktur.
+
+% 2 1 0 1f0528eeddbc98a4056ee41375c49f5e
+
+% 3 1 0 08e4f8d78d14187b01bde6453028ece7
+
+% 4 1 0 1f42b8a6c0c685701ef2178a08957b35
+
+% 0 1 0 1cf4664307464f100bbb951c649b1048
+
+% 0 1 0 10ae369a1d08d6a100b85ddc17d77337
+
+% 0 1 0 104da591fb4564b705450a16d2e3b343
+
+% 1 1 0 0090b244b50385a40c08dc1e378e0812
+
+@ 0 4 0 0998b73a421528ac1df97a8d3e094aff
++       galilei'nin platform yolları (`Path on Linux`, `Path on Windows`, `Path on MacOs`, `Path on
++       Local`, `Path on Posix`) kanıtlarını platformlarının companion nesnesinde ve
++       `pathInterfaces` içinde taşır; serpentine `Text`'i bir temsilci yapar (`pathInterfaces.textPath`),
++       diuretic de `java.nio.file.Path` ve `java.io.File`'ı.
+
+% 1 1 0 0757e7d0115a8392054028265d7bd129
+
+% 1 1 0 175820392533a57705f20165e57045b4
+
+@ 0 1 0 0098f007f68ad7b605ae460dd6ec3636
++ entry .Paths   genel temsili metin olan dosya sistemi yolları alanı
+
+% 1 1 0 16239823b8475733079e0dc25825f04a
+
+@ 0 6 0 09d1963f95d8190608a6e77b257688f1
++       Yol kavramını adlandıran, `Abstractable`, `Instantiable` ve `Representative`'in `Domain`'i
++       olarak kullanılan mühürlü bir işaretçi. Bir yolun genel biçimi, dosya sisteminin yazdığı şekliyle
++       metnidir: `path is Abstractable across Paths to Text` herhangi bir türdeki bir yolu okur,
++       `path is Instantiable across Paths from Text` ise bir yol oluşturur. İkinci bir köken olan
++       `Paths.Trusted`, işletim sisteminden gelen ve bu yüzden doğrulama gerektirmeyen
++       metni işaretler.
+
+% 2 1 0 14f9b1103f8a921202e2a4bc55f9b228
+
+% 3 1 0 1a8c9057a51675631f9e1b44d102ac24
+
+% 0 1 0 0a734de4ff3ca96607c69565bb660cdf
+
+% 1 1 0 0edad6a9509119c40e18530ec664554a
+
+@ 0 2 0 1ef2533a937df4811de5f67f79e7b7ce
++       Örnekler: galilei ve serpentine'in `Path`'i companion nesnesinde; `java.nio.file.Path` ve
++       `java.io.File`, diuretic'ten, `pathInterfaces` içinde.
+
+% 1 1 0 1615285336b60fcf05f769a6da69e922
+
+% 1 1 0 1e9a333349c2b50f059d09c29d2c6152
+
+@ 0 1 0 0f5b7e8ef5f7804f1765a1454da6c0cc
++   entry .Trusted   geçerli olduğu bilinen yol metni; işletim sisteminin bildirdiği bir dizin gibi
+
+% 1 1 0 1c1cca5062c700e216c99f32cdb44b2e
+
+@ 0 6 0 18ff8253952e088b038eba12f30c48a8
++         Düz `Text`'ten ayrı bir `Instantiable` kökeni: `Instantiable across Paths from Paths.Trusted`
++         olan bir yol türü, güvenilmeyen metinden örneklemenin gerektirdiği doğrulama
++         (ve `Tactic`) olmadan bundan oluşturulabilir.
++         serpentine'in `Path`'inin böyle bir örneği vardır; `Paths.Resolver` onu tercih eder.
++     entry #text   güvenilir yol metni
++   entry .Resolver   bir dizinin metnini istenen yol türüne çözümler, güvenilir örneklemeyi tercih ederek
+
+% 1 1 0 136b5546990a182005da1feefdde9367
+
+@ 0 10 0 115f0a0432ec1d650ab891e30701f99c
++         ambience'ın `workingDirectory` ve `temporaryDirectory`'sinin arkasındaki bağlamsal değer:
++         işletim sisteminin bildirdiği bir dizinin metni verildiğinde `resolver(text)`, çağıranın
++         seçtiği yol türünü oluşturur. Companion nesnesinin `.trusted` örneği,
++         `Instantiable across Paths from Trusted` aracılığıyla, `Resolver2`'den devralınan ve düz `Text`'ten örnekleyen
++         yedek `fromText` örneğinin önüne geçer. Seçim, satır içi bir `summonFrom` yerine
++         olağan örtük arama ile yapılır; böylece çağıran kod aşamalı bir quote içinde genişletildiğinde
++         de çalışmaya devam eder.
++     entry .trusted   yol türünün `Instantiable across Paths from Trusted` örneği aracılığıyla çözümler
++     entry #apply   bir dizinin metnine karşılık gelen yol
++   entry .Resolver2   `Paths.Resolver` companion nesnesinin düşük öncelikli ebeveyni
+
+% 0 1 0 1d67946842fbefea114a1c07674d3027
+
+% 1 1 0 02a2f799681a6c9808fd96975d2255e2
+
+@ 0 3 0 01e97701d2d9b094055942b6c8d3eb8b
++         Yedek çözümleyiciyi tutar; böylece ikisi de uygulanabildiğinde `Paths.Resolver`'ın companion nesnesindeki
++         güvenilir çözümleyici tercih edilir.
++     entry #fromText   yol türünün `Instantiable across Paths from Text` örneği aracılığıyla çözümler
+
+@ 0 1 0 0a093c6867ce545e060d9ff7c79b10f6
++ entry .Nominable   bir değerin adını metin olarak veren tür sınıfı; bir yolun son bölümü gibi
+
+% 1 1 0 135e540f20d9d57a1bc628e40316936d
+
+@ 0 4 0 03d57b517eba0d430663fe1c70fc104c
++       `value is Nominable`, `#name`'i sağlar: bir serpentine `Path`'i için iniş dizisinin son bölümü,
++       hiç bölümü yoksa kökü. Ada göre görüntüleyen ya da sıralayan bir kütüphane belirli bir yol türü
++       yerine bir `Nominable` ister. Saf bir tür sınıfıdır.
++   entry #name   değerin adı
+
+@ 0 1 0 045b44fbf8aa985d0dfec6b8a8e58f5a
++ entry .Urls   genel temsili metin olan URL'ler alanı
+
+% 1 1 0 0ae4386d699a5e29124b3c489435ca71
+
+@ 0 5 0 0935cf876189a63311cee628e9a4bc39
++       URL kavramını adlandıran mühürlü bir işaretçi. `url is Abstractable across Urls to Text`
++       herhangi bir türdeki bir URL'yi metin olarak okur, `url is Instantiable across Urls from Text` ise
++       bir URL oluşturur. urticose'un `HttpUrl`'inin companion nesnesinde ikisi de vardır ve örnekleme ayrıca
++       adıyla `urlInterfaces.soundnessUrl` olarak sunulur; `java.net.URL` ise diuretic'ten gelen
++       `urlInterfaces.javaNetUrl`'dir.
+
+% 0 1 0 1239d8c416dc753117c18d4544a7b78a
+
+@ 0 1 0 06bdd0f2310987701d510803b8daafd1
++ entry .Instants   genel temsili epoch milisaniyesi olan zaman noktaları alanı
+
+% 1 1 0 099432710f55b2221cfd3a01963155d3
+
+@ 0 4 0 1c66f8bf0c748fe01d97e864a3360c44
++       Bir an kavramını adlandıran mühürlü bir işaretçi. Genel biçim, Unix epoch'undan bu yana
++       **milisaniye** cinsinden bir `Long`'dur: `instant is Abstractable across Instants to Long`
++       ve `instant is Instantiable across Instants from Long`. Zamanlayan ya da zaman damgası basan bir kütüphane
++       aviation'ın `Instant`'ı ya da `java.time` yerine bunlardan birini ister.
+
+% 2 1 0 10b01e1f14ce62740e73598b1888c854
+
+% 3 1 0 0982032437df38980e2a91f20185406d
+
+% 4 1 0 1147547e7b1009bd08446ea2629d498f
+
+% 0 1 0 1f985c8b19433f7c1c3a0405811ad5d0
+
+% 0 1 0 05e31293d65641a30879e316b7614dc3
+
+% 0 1 0 065fa0d1a5cfb31616ace25295cc2f05
+
+% 1 1 0 02b8abc11f7da46a19ecf214650ae97d
+
+@ 0 5 0 0b5efbcaab79f49618b7fe3201f37df0
++       Örnekler: aviation'ın `Instant` ve `Moment` türleri companion nesnelerinde ve adlarıyla
++       `instantInterfaces` içinde; `java.time.Instant`, `java.util.Date` ve ham bir `Long`, diuretic'ten,
++       `instantInterfaces` içinde; yalın bir `Long`, `abstractables` ve
++       `instantiables` içinde `epochMillisecondsAbstractable` ve `epochMillisecondsInstantiable` olarak.
++       `Long`'u nanosaniye sayan `Durations` ile olan asimetriye dikkat edin.
+
+% 0 1 0 1a258d977e2ca21610b0b963fb32ab23
+
+% 1 1 0 032b996083cdef5307ee12aacede193a
+
+@ 0 1 0 197662021fd5a708199c044862c7b907
++ entry .Durations   genel temsili nanosaniye olan zaman uzunlukları alanı
+
+% 1 1 0 162c0700e347c1e2039aff0b05383726
+
+@ 0 5 0 13133c295dba1194028cc56deea87e80
++       Süre kavramını adlandıran mühürlü bir işaretçi. Genel biçim **nanosaniye** cinsinden
++       bir `Long`'dur: `duration is Abstractable across Durations to Long` ve `duration is
++       Instantiable across Durations from Long`. parasite'in `sleep` ve `snooze`'u ile Soundness'taki
++       her zaman aşımı, örneği olan her türü kabul eder; bu yüzden bir aviation `Timespan`'i, bir
++       quantitative `Quantity[Seconds[1]]`'i ve seçilmiş bir birimdeki yalın bir `Long`'un hepsi iş görür.
+
+% 2 1 0 066990e45a8b309b181d8934fb439135
+
+% 3 1 0 1a17b4b6ceae0e4b131ac17285ccbcf8
+
+% 4 1 0 0322828e2c965ce5022bb1f583ed807c
+
+% 0 1 0 0a63c2b8c7a8226f1ad4e7c7dd037945
+
+% 0 1 0 077382325cdd0b590fdd6daa0a96745d
+
+% 0 1 0 029b06ac264e5e27022d134ff61fe296
+
+% 1 1 0 00221f099fadd1070e10bd6ff057f3a1
+
+@ 0 5 0 035c22f359ba8b9e017b66d57ba3d5b5
++       Yalın bir `Long`'un birimi yoktur, bu yüzden yalnızca içe aktarmayla, birim başına bir örneği olur ve
++       üçü aynı türü paylaştığından bir dosyaya tam olarak biri içe aktarılabilir. Örnekler: aviation'ın
++       `Timespan` ve `Quantity` türleri companion nesnelerinde ve adıyla
++       `durationInterfaces.aviationDuration` olarak; ham nanosaniye `Long`'u ise diuretic'ten
++       `durationInterfaces.javaLongDuration` olarak.
+
+% 1 1 0 1b3f9dfe2de9fd5011f051b80a5e9175
+
+% 0 1 0 131f1b58cc929b820db0620c4a068f03
+
+@ 0 6 0 1ba35022842cc5410b34f366c78d1b52
++   entry .ms   nanosaniye ile milisaniye arasında dönüştürür, inline
++       İki aşırı yükleme: `ms(long: Long): Double` bir `Long`'u bir milyon kat büyütür, `ms(double:
++       Double): Long` ise bir `Double`'ı bir milyon kat küçültür ve keser. Yönün
++       addan değil, argümanın türünden belirlendiğine dikkat edin.
++   entry .ns   bir `Long` ile `Double` cinsinden nanosaniye sayısı arasında dönüştürür, inline
++       `ns(long: Long): Double` genişletir; `ns(double: Double): Long` keser.
+
+@ 0 3 0 02c8d91084128666082356872fa45f65
++ entry .Dates   takvim tarihleri alanı, `Abstractable` ve `Instantiable` için bir işaretçi olarak
++     Tarih kavramını adlandıran, kendine ait sabit bir genel temsili olmayan mühürlü bir
++     işaretçi: bir örnek kendi `Result` ya da `Origin` türünü belirtir.
+
+@ 0 3 0 07c2498af6fb5f101a2f834bc69dc659
++ entry .Times   günün saatleri alanı, `Abstractable` ve `Instantiable` için bir işaretçi olarak
++     Günün saati kavramını adlandıran, kendine ait sabit bir genel temsili
++     olmayan mühürlü bir işaretçi: bir örnek kendi `Result` ya da `Origin` türünü belirtir.
+
+@ 0 5 0 1d14c56fbba9ae5d105fdd2308f335c5
++ entry .Uuids   genel temsili metin olan UUID'ler alanı
++     UUID kavramını adlandıran mühürlü bir işaretçi. `uuid is Instantiable across Uuids from
++     Text` bir UUID ayrıştırır; inimitable'ın `Uuid`'si adıyla
++     `uuidInterfaces.soundnessUuid` olarak sunulur, böylece bir kütüphane inimitable'a bağımlı olmadan
++     UUID kabul edebilir.
+
+@ 0 4 0 0900cf469f86047f024dd268bbfd35b8
++ entry .EmailAddresses   genel temsili metin olan e-posta adresleri alanı
++     E-posta adresi kavramını adlandıran mühürlü bir işaretçi. urticose'un `EmailAddress`'i, adıyla içe aktarılan
++     `emailAddressInterfaces.soundnessEmailAddress` given'ı sayesinde
++     `Instantiable across EmailAddresses from Text`'tir.
+
+@ 0 4 0 16f61d8353bfdb2c0fe95073762dd642
++ entry .Hostnames   genel temsili metin olan ana makine adları alanı
++     Ana makine adı kavramını adlandıran mühürlü bir işaretçi. urticose'un `Hostname`'i, adıyla içe aktarılan
++     `hostnameInterfaces.soundnessHostname` given'ı sayesinde `Instantiable
++     across Hostnames from Text`'tir.
+
+@ 0 5 0 03f6946566005a23186db21ac7b6dd74
++ entry .IpAddresses   genel temsili metin olan IP adresleri alanı
++     IP adresi kavramını adlandıran mühürlü bir işaretçi. urticose'un `Ipv4` ve `Ipv6` türleri,
++     `ipAddressInterfaces.soundnessIpv4` ve `ipAddressInterfaces.soundnessIpv6` given'ları
++     sayesinde `Instantiable across IpAddresses from Text`'tir; bu given'lar adlarıyla
++     içe aktarılır.
+
+@ 0 5 0 01fc6dfea91fd67b084dcfd4232b0ca2
++ entry .HttpRequests   HTTP istek gövdeleri alanı, `Instantiable` için bir işaretçi olarak
++     Bir HTTP sunucusunun aldığı şeyi adlandıran mühürlü bir işaretçi. telekinesis bir istek
++     gövdesini `Instantiable across HttpRequests from Text` olan herhangi bir `content` olarak çözebilir; kodek
++     kütüphaneleri (jacinta, xylophone, ypsiloid) kendi türleri için bu tür örnekler sağlar, böylece
++     hiçbir taraf ötekine bağımlı olmaz.
+
+@ 0 1 0 04b7d305966a83491a75afe01f15f268
++ entry .HttpStreams   HTTP ileti gövdeleri alanı; baytları için asgari bir çekme protokolüyle
+
+% 1 1 0 10bcae0587e0e5f6006fc977e8d1fdaf
+
+@ 0 5 0 0bec0eff11ce18aa1acd1ec3d033397c
++       HTTP gövdesi olarak gönderilen şeyi adlandıran mühürlü bir işaretçi. `Abstractable
++       across HttpStreams to HttpStreams.Content` olan bir tür, telekinesis'in istemcisiyle gönderilebilir ya da
++       sunucusuyla sunulabilir: bir `Content`, bir `Body` ile eşleştirilmiş bir medya türüdür. jacinta'nın
++       `Json`'ı, xylophone'un `Xml`'i ve ikili kodekler kendi companion nesnelerinde
++       örnekler sağlar.
+
+% 2 1 0 04755881df680a5f13ff8f932273f94e
+
+% 3 1 0 0698a40b08bf9a001c67222f84581748
+
+% 0 1 0 0bedc855f17376461c07fc5de8e037f4
+
+% 0 1 0 17b8e6705c33e0fa17e9c86d655a64b5
+
+% 1 1 0 0cea11b6acf7cb2b0ae888133cf46d11
+
+@ 0 2 0 1910e573e995e5031b5e390c71fc7917
++       `Body` protokolü kasıtlı olarak bağımlılıksızdır; böylece turbulence'ın altındaki kütüphaneler
++       bir tane üretebilir; turbulence'ın akışları ona ve ondan uyarlanır.
+
+% 0 1 0 0fd32faa29fea94c1c22bc9290168da7
+
+@ 0 1 0 19ccce952aff16e31a8074c8e7f7ea23
++   entry .Body   gövde baytlarının talebe dayalı kaynağı; her seferinde sınırlı bir öbek çekilir
+
+% 1 1 0 0b4fb22ee1148f4c1eb8f1facba6884b
+
+@ 0 10 0 1f6072508a0343951611f585ecf47ccc
++         Bir `Body`'den baytları `#next(limit)` ile istenir; bu, en fazla `limit` baytı tek bir
++         öbek olarak ya da akışın sonunda `null` döndürür ve girdi kullanılabilir olana kadar
++         bloklayabilir.
++     entry .empty   hiç baytı olmayan gövde
++     entry .apply   bütün bir `Data` değerinden, bir öbek yineleyicisinden ya da bir öbek `Chain`'inden bir gövde
++         Bir `Data` değerinden baytlar en fazla `limit` baytlık dilimler hâlinde teslim edilir.
++         Bir stdlib yineleyicisinden ya da öbeklerden oluşan tembel bir `Chain`'den ise her çağrı sonraki öbeği
++         bütün olarak teslim eder, bu yüzden `limit` boyutunu sınırlamaz; bir yineleyiciden gelen gövde onu yakalar.
++     entry #next   en fazla `limit` baytlık sonraki öbek ya da gövdenin sonunda `null`
++   entry .Content   medya türüyle birlikte bir gövde: `(Text, HttpStreams.Body)`
+
+@ 0 1 0 1c5f7d9fe5adea3b0d14bbfb507b8ffc
++ entry .abstractables   yalın bir `Long`'un süre ya da an olarak okunuşları; her biri adıyla içe aktarılacak bir given
+
+% 1 1 0 1c1e3d09786d63930fdfadd97c784e04
+
+@ 0 4 0 0ea3f084817b8999134692ec43669c6b
++       Bir `Long`, nanosaniye mi, mikrosaniye mi, milisaniye mi yoksa epoch'tan bu yana milisaniye mi
++       saydığını söyleyemez; bu yüzden `import soundness.*` ona hiçbir okunuş vermez ve herhangi bir
++       `Abstractable across Durations` ya da `across Instants` alan bir metot, bunlardan biri adıyla içe
++       aktarılıp bir birim seçilene kadar yalın bir `Long`'u reddeder:
+
+% 2 1 0 127e790fce70e4cb08d07448f50cdaec
+
+% 3 1 0 0f33f532c18c91911cdb6698dff47bf0
+
+% 4 1 0 1bab402d48e6fd8517e26b83fa4f9b38
+
+% 0 1 0 1dfe7bdbf2cbdaea1da06ac1ccaab8bd
+
+% 0 1 0 147c7520afeb9607084d381f41b71a23
+
+% 1 1 0 161792fc554a8857089408a53b0b0b27
+
+@ 0 4 0 0f8fcb77e804a0c90f37a2b202856687
++       Üç süre given'ı aynı türü paylaşır, bu yüzden bir dosyaya tam olarak biri içe aktarılabilir;
++       bir süre okunuşunu ve `epochMillisecondsAbstractable`'ı birlikte içe aktarmak, ikisinden birinin kabul edildiği
++       yere geçirilen bir `Long`'u belirsiz kılar. `instantiables` dördünü de
++       ters yönde yansıtır.
+
+% 1 1 0 01e847f219e484980e91b0e518fa1a72
+
+% 1 1 0 190e7ffe181d97341df39c133ba728c5
+
+@ 0 4 0 05d7fae2f712b5cd1829098bdddcef34
++   entry .nanosecondsAbstractable   bir `Long` süreyi nanosaniye olarak okur; genel temsilin kendisi
++   entry .microsecondsAbstractable   bir `Long` süreyi mikrosaniye olarak okur, binle çarparak
++   entry .millisecondsAbstractable   bir `Long` süreyi milisaniye olarak okur, milyonla çarparak
++   entry .epochMillisecondsAbstractable   bir `Long` anı epoch'tan bu yana milisaniye olarak okur; genel temsil
+
+@ 0 1 0 0436d2b0a4948edb1c9ab92c1a57729c
++ entry .instantiables   bir süreyi ya da anı yalın bir `Long` olarak almanın yolları; her biri adıyla içe aktarılacak bir given
+
+% 1 1 0 0b8de2dda783b03516f01081f53b41ae
+
+@ 0 3 0 00e3e87fa7dd93aa01c5ae61253fc0b6
++       `abstractables`'ın `Instantiable` karşılıkları: biri içe aktarıldığında, herhangi bir
++       `Instantiable across Durations from Long` (ya da `across Instants`) döndüren bir metot
++       seçilen birimde bir `Long` döndürebilir. Daha kaba bir birime dönüşümler keser.
+
+% 2 1 0 1103feede49ba1a615b8caf0e04fd94f
+
+% 3 1 0 1b4d1974d0e31d8c0b16d0263069ef9c
+
+% 0 1 0 081d6c21fcfcb9e314a7906e99ef4149
+
+% 0 1 0 07a7617a416581690ea8cbd99e8a9e90
+
+% 0 1 0 1de7a76c5e450163079bf6076073c04c
+
+% 0 1 0 0d64e3bfe31e78f7083e47cae8e87827
+
+% 1 1 0 0c2386b841a2465c1774321d50ede244
+
+@ 0 2 0 1308c1b1bf67c41102c2a9184f263913
++       `abstractables`'ta olduğu gibi, üç süre given'ı aynı türü paylaşır ve kapsamda yalnızca biri
++       bulunabilir.
+
+% 1 1 0 0c22496b3df8d36f1b43c7d60aac1321
+
+@ 0 4 0 050617bd74d6b1450565d140464a1d24
++   entry .nanosecondsInstantiable   bir süreyi nanosaniye cinsinden bir `Long` olarak verir, değiştirmeden
++   entry .microsecondsInstantiable   bir süreyi mikrosaniye cinsinden bir `Long` olarak verir, bine bölerek
++   entry .millisecondsInstantiable   bir süreyi milisaniye cinsinden bir `Long` olarak verir, milyona bölerek
++   entry .epochMillisecondsInstantiable   bir anı epoch'tan bu yana milisaniye cinsinden bir `Long` olarak verir, değiştirmeden
+
+@ 0 1 0 091e19211128e6ff1acc94068f4802ce
++ entry .pathInterfaces   yol üreten bir API'nin döndürebileceği yol türleri; her biri adıyla içe aktarılacak bir given
+
+% 1 1 0 1607bc7a9bd792b10e7c00e822934300
+
+@ 0 4 0 1737971510f7b93d12a330502fab61d0
++       `[path: Instantiable across Paths from Text]` döndüren ya da
++       `[path: Representative of Paths]` isteyen bir metot, yol türünü çağıranın seçmesine izin verir; aranacak
++       companion nesnesi olmayan bir tür için seçim, bu given'lardan biri adıyla içe aktarılarak yapılır,
++       çünkü `import pathInterfaces.*` given'ları içe aktarmaz.
+
+% 2 1 0 002317ab85dc6a1c1cd63335569ac61e
+
+% 3 1 0 0d617ca3b30e0a50127c28cad449376f
+
+% 0 1 0 1dc3da7c008fb4f117e2428d65bc9dea
+
+% 2 1 0 1a7191ec1956d476027634f2bfee8794
+
+% 0 1 0 1d273d6594c2847c05407937bf266aea
+
+% 1 1 0 1c8a24414e6a2efd1945ac46ee626cd0
+
+@ 0 2 0 0f932e129d4095410e3dd5eeca23385e
++       Paket üç kütüphaneden bir araya getirilir: diuretic `javaNioPath` ve
++       `javaIoFile`'ı, galilei platform yol temsilcilerini, serpentine ise `textPath`'i bildirir.
+
+% 1 1 0 1064634d2eac59d508931eec7bd96363
+
+% 1 1 0 056f7c1e24add6551c4e1c8cd4833695
+
+@ 0 21 0 0240066c0919be980a3711d5e798a92c
++   entry .javaNioPath   yol olarak `java.nio.file.Path`; metnine soyutlanır ve metninden örneklenir (diuretic)
++       `diuretic.JavaNioPath` nesnesi olarak hem `Abstractable across Paths to Text` hem de
++       `Instantiable across Paths from Text`. Soyutlama yolun mutlak biçimini verir; göreli bir
++       `java.nio.file.Path`, JVM'in çalışma dizinine göre çözümlenir. Yalnızca JVM.
++   entry .javaIoFile   yol olarak `java.io.File`; metnine soyutlanır ve metninden örneklenir (diuretic)
++       `diuretic.JavaIoFile` nesnesi olarak hem `Abstractable across Paths to Text` hem de
++       `Instantiable across Paths from Text`; soyutlama dosyanın mutlak yolunu verir.
++   entry .pathOnLinux   `Representative of Paths` olarak `Path on Linux` (galilei)
++       Silinmiş kanıt; aynı given `Linux`'un companion nesnesinde de vardır ve orada içe aktarma
++       olmadan bulunur.
++   entry .pathOnWindows   `Representative of Paths` olarak `Path on Windows` (galilei)
++       Silinmiş kanıt; aynı given `Windows`'un companion nesnesinde de vardır.
++   entry .pathOnMacOs   `Representative of Paths` olarak `Path on MacOs` (galilei)
++       Silinmiş kanıt; aynı given `MacOs`'un companion nesnesinde de vardır.
++   entry .pathOnLocal   `Representative of Paths` olarak `Path on Local`, yani ana platformun yolu (galilei)
++       Silinmiş kanıt; aynı given `Local`'ın companion nesnesinde de vardır.
++   entry .pathOnPosix   `Representative of Paths` olarak `Path on Posix` (galilei)
++       Herhangi bir POSIX dosya sistemindeki bir yol için silinmiş kanıt.
++   entry .textPath   `Representative of Paths` olarak `Text`; böylece bir dizin düz metin olarak istenebilir (serpentine)
++       İçe aktarıldığında `workingDirectory[Text]`, bir yol türü seçmeden çalışma dizininin
++       metnini verir.
+
+@ 0 1 0 04a93a94153a4a791bca866fb79152bd
++ entry .urlInterfaces   URL üreten bir API'nin döndürebileceği URL türleri; her biri adıyla içe aktarılacak bir given
+
+% 1 1 0 095c3f231234f9b11e9ec187c2fe63a5
+
+@ 0 2 0 155ede94d5da01cb1830a182a5c72f51
++       `[url: Instantiable across Urls from Text]` sınırına sahip bir metot somut bir URL türü adlandırmaz,
++       bu yüzden örnek, bunlardan biri adıyla içe aktarılarak seçilir.
+
+% 2 1 0 1fcf4767e29f7c6f1306ae02e0d50a86
+
+% 3 1 0 02186b8230dcd2640dde513ae1438ebc
+
+% 4 1 0 13e28de9631ddf5608c57fd11b9f8494
+
+% 0 1 0 1ee8b92874a278991a9d3010d3c8cd51
+
+% 0 1 0 071773aef5c8017f1229706341233e7d
+
+% 0 1 0 14e5b809de59029802c7f453d5780425
+
+% 1 1 0 081e58a143e44de405e7450f01b61e90
+
+% 0 1 0 0fe54c60942c801012f97fe4b6157ecd
+
+@ 0 8 0 1a43e2c940d2581500cbb1272a3adf9e
++   entry .javaNetUrl   URL olarak `java.net.URL`; metnine soyutlanır ve metninden örneklenir (diuretic)
++       `diuretic.JavaNetUrl` nesnesi olarak hem `Abstractable across Urls to Text` hem de `Instantiable across Urls from Text`;
++       örnekleme `java.net.URI` üzerinden yapılır, bu yüzden hatalı biçimlendirilmiş
++       metin, Java API'sinde olduğu gibi istisna fırlatır.
++   entry .soundnessUrl   urticose'un `HttpUrl`'i, metinden ayrıştırılarak örneklenir (urticose)
++       `HttpUrl is Instantiable across Urls from Text`; `HttpUrl`'in companion nesnesindeki `Url.instantiable`
++       örneğinin adıyla sunulmuş hâli. Geçerli bir URL olmayan metinde hatayı bildiren bir
++       `Tactic[Url.Error]`'a ihtiyaç duyar ve onu yakalar.
+
+@ 0 1 0 160b0713db0689111955bae86128e3c4
++ entry .instantInterfaces   zaman üreten bir API'nin döndürebileceği an türleri; her biri adıyla içe aktarılacak bir given
+
+% 1 1 0 035b37704998bf601d9c47ac7f4a2a91
+
+@ 0 2 0 049af7219cecf2f81fb118998f7f2059
++       `[instant: Instantiable across Instants from Long]` sınırına sahip bir metot, epoch'tan bu yana milisaniye
++       cinsinden bir `Long`'dan alacağı an türünü çağıranın seçmesine izin verir.
+
+% 2 1 0 0998e227d8d018ae0bef01e8ce224724
+
+% 3 1 0 1438ec4345484dfd120bae04d5caf089
+
+% 4 1 0 067cbac6eeeb59b21a633377201d0d77
+
+% 0 1 0 1f334b5b2b9a4e3803ab717d1b9f8c47
+
+% 0 1 0 1bf74095c505f83d1fcf41b6612b5f84
+
+% 1 1 0 08bbfc87e8e181b4147ca2308064378b
+
+@ 0 1 0 141f9fcd623f541a18047efcf00412d7
++       diuretic Java türlerini, aviation da kendi `Instant`'ını bildirir.
+
+% 0 1 0 1325dc7d93eb17630096bac18e675441
+
+@ 0 1 0 16760b875cde94a2001ad2e4344911b6
++   entry .aviationInstant   aviation'ın `Instant`'ı, iki yönde de epoch milisaniyesi olarak (aviation)
+
+% 0 1 0 01c4612d3e10a70a09ace4cff28d5399
+
+@ 0 6 0 047595ce53a26b301d43107c84840477
++       Long`; her `transport` için, `Instant.generic`'ten.
++   entry .javaTimeInstant   `java.time.Instant`, iki yönde de epoch milisaniyesi olarak (diuretic)
++       Soyutlama `toEpochMilli`'dir, bu yüzden milisaniyenin altındaki hassasiyet atılır.
++   entry .javaLongInstant   ham bir epoch milisaniyesi `Long`'u, iki yönde de değiştirilmeden (diuretic)
++       Özdeşlik: `Long` zaten genel temsildir.
++   entry .javaUtilDate   `java.util.Date`, iki yönde de epoch milisaniyesi olarak (diuretic)
+
+@ 0 1 0 0d707945d74000b30f3e5d671bcc5c65
++ entry .durationInterfaces   zaman ölçen bir API'nin döndürebileceği süre türleri; her biri adıyla içe aktarılacak bir given
+
+% 1 1 0 0c7df4692dd40f99198a76d90589ad2c
+
+@ 0 2 0 191344b6905738791eda634ef5a437c7
++       `[duration: Instantiable across Durations from Long]` sınırına sahip bir metot, nanosaniye cinsinden
++       bir `Long`'dan alacağı süre türünü çağıranın seçmesine izin verir.
+
+% 2 1 0 04658ffd5792415f0d63851c97b4bf80
+
+% 3 1 0 10f40fc74290daca11c2c1a9be052fbc
+
+% 0 1 0 08510d896ff9d98b1b5ddae155f38275
+
+% 0 1 0 0b5292b740b900e1005de84e3ffa5488
+
+% 0 1 0 0062b16dbb204cec1bc507e9deb68527
+
+% 0 1 0 0628e7fab893ac540de23eb798447093
+
+% 1 1 0 1b1927b7c4f11a7b0a33a5854483847d
+
+% 1 1 0 06f374565a054b720136e5783c81b0c8
+
+% 1 1 0 1b05c5112a716e0610e757875d14a635
+
+@ 0 8 0 06604edfbd6e214c05429326841568a0
++   entry .aviationDuration   quantitative bir zaman `Quantity`'si, iki yönde de nanosaniye olarak (aviation)
++       `Quantity[units] is Abstractable & Instantiable across Durations to Long from Long`,
++       saniyeye normalleştirilebilen her birim için: soyutlama saniyeye normalleştirir ve keserek nanosaniyeye
++       ölçekler; örnekleme `units`'e geri ölçekler.
++   entry .javaLongDuration   ham bir nanosaniye `Long`'u, iki yönde de değiştirilmeden (diuretic)
++       `Long`, epoch milisaniyesi sayan `javaLongInstant`'ın `Long`'unun aksine, genel temsil olan
++       **nanosaniyeyi** sayar. Başka bir birimdeki bir `Long` için bunun yerine `abstractables` ya da
++       `instantiables`'tan bir okunuş içe aktarın.
+
+@ 0 1 0 154774a90d96b4d40393c56ce7739d7a
++ entry .uuidInterfaces   UUID üreten bir API'nin döndürebileceği UUID türleri; her biri adıyla içe aktarılacak bir given
+
+% 1 1 0 00ac1b24c77d054e044b30b539599875
+
+@ 0 2 0 000ca289fc283bfc1fc5d437f93aff00
++       `[uuid: Instantiable across Uuids from Text]` sınırına sahip bir metot somut bir tür adlandırmaz,
++       bu yüzden örneği adıyla içe aktarılır.
+
+% 2 1 0 051177afb882b0b912b808e61e5fd8a0
+
+% 3 1 0 07d454dfa168ceb014602fcbb7b04374
+
+% 4 1 0 1d77a4e5c73351d717b9440c41a3bbb6
+
+% 0 1 0 014898f361a7960013f0547ad25d6b20
+
+% 0 1 0 1602bc44a01e7d601a6519d0ea094a21
+
+% 0 1 0 0a86def87391224d0c7dbc8b07089086
+
+% 1 1 0 00084603a59976cb05fcd5f5e3ee375e
+
+% 0 1 0 0f46a053941076950957ab4ffb4ba32d
+
+@ 0 2 0 02eb41ea38e1cd070efadfb9ec9a9138
++   entry .soundnessUuid   inimitable'ın `Uuid`'si, metinden ayrıştırılır (inimitable)
++       UUID olmayan metinde hatayı bildiren bir `Tactic[Uuid.Error]`'a ihtiyaç duyar ve onu yakalar.
+
+@ 0 1 0 01f528ac6176746409db273983f57dc0
++ entry .emailAddressInterfaces   bir API'nin döndürebileceği e-posta adresi türleri; her biri adıyla içe aktarılacak bir given
+
+% 1 1 0 1302052331424f250ab0d95a0d8a7fdc
+
+@ 0 2 0 15212e1940a002c90f76306002d32391
++       Companion nesnesi örneği tutabilecek somut bir tür adlandırmayan,
++       `[email: Instantiable across EmailAddresses from Text]` sınırına sahip bir metot için.
+
+% 0 1 0 0c9af34597e3bbc7160ce61b61ec1cba
+
+@ 0 3 0 14ed6a7efde0a1e50df8308437edae44
++   entry .soundnessEmailAddress   urticose'un `EmailAddress`'i, metinden ayrıştırılır (urticose)
++       Geçerli bir adres olmayan metinde hatayı bildiren bir `Tactic[EmailAddress.Error]`'a ihtiyaç duyar
++       ve onu yakalar.
+
+@ 0 1 0 0e926f2192ff34a61e74b9afddadf95a
++ entry .hostnameInterfaces   bir API'nin döndürebileceği ana makine adı türleri; her biri adıyla içe aktarılacak bir given
+
+% 1 1 0 1f21a17fc22063d60e9dfad3e0b818d6
+
+@ 0 2 0 1e23d9eee4423a06104d2726c4dd92ae
++       Companion nesnesi örneği tutabilecek somut bir tür adlandırmayan,
++       `[hostname: Instantiable across Hostnames from Text]` sınırına sahip bir metot için.
+
+% 0 1 0 03fb9b2bb4a5f4920bf98cb226e162be
+
+@ 0 3 0 1721dcf396d033c204201c460a70fee8
++   entry .soundnessHostname   urticose'un `Hostname`'i, metinden ayrıştırılır (urticose)
++       Geçerli bir ana makine adı olmayan metinde hatayı bildiren bir `Tactic[Hostname.Error]`'a ihtiyaç duyar
++       ve onu yakalar.
+
+@ 0 1 0 0687c2155109ea5b062e28669a6bf012
++ entry .ipAddressInterfaces   bir API'nin döndürebileceği IP adresi türleri; her biri adıyla içe aktarılacak bir given
+
+% 1 1 0 05ad81f797b275e51fd0d8f356e328c6
+
+@ 0 3 0 1dfa358df028f79e0624f5ae6d56a7c6
++       Companion nesnesi örneği tutabilecek somut bir tür adlandırmayan, `[ip: Instantiable across IpAddresses from Text]`
++       sınırına sahip bir metot için. İki given farklı türleri örnekler,
++       bu yüzden ikisi de içe aktarılabilir.
+
+% 0 1 0 1bdefa9b3a5a12411b8535234966565d
+
+@ 0 4 0 14ed8e1a851a802e0150dd886c0d05df
++   entry .soundnessIpv4   urticose'un `Ipv4`'ü, noktalı ondalık metinden ayrıştırılır (urticose)
++       IPv4 adresi olmayan metinde hatayı bildiren bir `Tactic[IpAddress.Error]`'a ihtiyaç duyar.
++   entry .soundnessIpv6   urticose'un `Ipv6`'sı, metinden ayrıştırılır (urticose)
++       IPv6 adresi olmayan metinde hatayı bildiren bir `Tactic[IpAddress.Error]`'a ihtiyaç duyar.
+
+@ 0 6 0 04fdfe7503fdba361235695841b82881
++ entry .Text   her Soundness kütüphanesinin metin alışverişinde kullandığı saf, opak dize türü
++     `Text`, burada dışa aktarılan opak tür `anticipation.internal.Text`'tir: çalışma zamanında bir
++     `String`, tür düzeyinde hiçbir `String` metodu olmayan ve saf; bu yüzden yakalama denetleyicisi
++     onun bir değerini hiçbir şey yakalamıyor olarak ele alır. Her Soundness API'si `String` yerine `Text`
++     alır ve döndürür; işlemleri `java.lang.String`'ten değil, gossamer'dan ve koleksiyon
++     tür sınıflarından gelir.
+
+% 2 1 0 0f0a3a67717d48231212856e506cbbd0
+
+% 3 1 0 135ea5c48974869f15c00c3b4fb32932
+
+% 0 1 0 0398c0c7b1eba5f10a3a72dae5de3020
+
+% 0 1 0 12f5c13b2b2abe310b6106d008b265f6
+
+% 0 1 0 1c447dedb946920b031793f23df0d284
+
+% 0 1 0 0256d2fefef324030fc1ab3418efd032
+
+% 1 1 0 1ee96d7a7aa9f6f3111d6744c61e3d49
+
+@ 0 6 0 0db7b24efa06d5ee0c3a23b0f023bd2f
++     `Text` beklenen yerde bir `String` örtük olarak dönüştürülür (`Text.conversion`); `tt`
++     ve `s` açıkça dönüştürür. Companion nesnesi `Text` ve `String` ile `+`'yı,
++     bir `Int` ile `*`'ı, `Zeroic` olarak boş metni, koleksiyon tür sınıflarını (`Traversable by
++     Char`, `Reshapable`, `Inclusive`, `Reversible`), kendisiyle ve `String` ile
++     eşitliği, `case text: Text`'in bir `String` ile eşleşmesi için bir `Typeable`'ı ve makrolar için `ToExpr` ile
++     `FromExpr`'i sağlar. Hepsi örtük kapsamdadır; hiçbiri içe aktarma gerektirmez.
+
+@ 0 4 0 0664ee9a8b56f2e9034ea1e8eceb60ae
++     Bir makro yazarı şunu bilmelidir: `Expr(text)`, takma adın saydam olduğu `Text`'in kendi kapsamı
++     içinde türlendirilmiş bir quote aracılığıyla yükseltir; bu yüzden eklenen ağaç `String & caps.Pure` olarak
++     türlendirilir ve ayrılık denetimiyle derlenen bir genişletme noktasında bu, `Text` olarak
++     başarısız olur. Bunun yerine `String`'i yükseltip dönüştürün: `'{${Expr(text.s)}.tt}`.
+
+@ 0 2 0 0eed214d96c22eaf1c03c2026fb97e5c
++ entry .tt   bir `String`'i `Text`'e dönüştürür: `"…".tt`
++     Açık dönüştürme; çalışma zamanında hiçbir şey yapmaz. Sabit metin için bir `t"…"` literal'ini tercih edin.
+
+@ 0 2 0 1adc06d800326cea08b4392dc481efd8
++ entry .ss   bir `Text` koleksiyonunu, Java ve stdlib API'leri için bir `String` koleksiyonuna dönüştürür
++     `texts.ss`, her öğeyi `Text.s` ile eşleyerek bir `Iterable[String]` verir.
+
+@ 0 4 0 124a4624fce80ef0132f3263667e695f
++ entry .subsumes   bir `Text`'in bir başkasını alt dize olarak içerip içermediği
++     `text.subsumes(t"lo")`, `String.indexOf` aracılığıyla alt dize içerme denetimidir; dolaşma ve
++     ara koleksiyon yoktur; genel koleksiyon `subsumes`'undan ayrı bir genişletme olmasının nedeni budur
++     (o hâlâ `murmuration.subsumes` olarak içe aktarılabilir).
+
+% 2 1 0 141ceabb148df9b40c039096271d90ca
+
+% 3 1 0 0129f931e5ff653b04dc379f5caa8233
+
+% 0 1 0 18a43e30661feb3017aa8e23ac1273b3
+
+% 1 1 0 0373a15968c383c9088f92e134aadf9b
+
+@ 0 1 0 0032befe19c2e37e1900238a06d0d050
++ entry .Textualizable   bir değeri `Text`'e dönüştüren tür sınıfı; metinsel olan her şeyi alan API'ler için
+
+% 1 1 0 043d238e2000d2e013b106ecaacabdec
+
+@ 0 7 0 1e8306642fb4871a1c41d357f9abc36f
++       `value is Textualizable`, `#textual` genişletmesini sağlar; böylece bir API, onu tanımlayan kütüphaneye
++       bağımlı olmadan kanonik metinsel biçimi olan her değeri kabul edebilir.
++       Bir insan için işleyen `Showable`'ın aksine, `Textualizable` bir değer başka kılıktaki
++       metnin *ta kendisidir*.
++   entry #convert   `Text` olarak değer
++   entry #textual   `Text` olarak değer: `value.textual`
++   entry #contramap   başka bir tür için, onu önce bu türe eşleyerek elde edilen örnek
+
+@ 0 7 0 0323b7bbfb58ea7b005798a9aa0731cb
++ entry .Durable   bir iş parçacığı sınırı ötesinde tutulabilen paylaşılan yeteneklerin sınıflandırıcısı
++     İzleyiciler, çalışan süreçler, bağlantılar, kanallar, günlükçüler ve günlük hedefleri için bir yakalama denetimi
++     sınıflandırıcısı (bir `caps.SharedCapability`). Bir görevin gövdesi başka bir iş parçacığında çalışır
++     ve bir işçi tarafından tutulur, bu yüzden `->{caps.any.only[Durable]}` olarak türlendirilir: `Durable`
++     yetenekleri yakalayabilir ama örneğin, kurucusunun yığınında bir dönüş noktası tutan bir
++     `caps.Control` yeteneği olan bir `Tactic`'i yakalayamaz. Bir görev hatalarını
++     yalnızca kendi taktiği aracılığıyla bildirir.
+
+@ 0 3 0 03156880bbf2ac3b15ed78ace3c3ebad
++     Bir kütüphane kendi uzun ömürlü yeteneğini `Durable`'ı genişleterek bildirir; ortamda bulunması
++     amaçlanan bir yetenek, polimorfik bir metotla değil, bir *değer* (ya da bir object) olan bir given ile
++     sağlanır; çünkü bir değer her düzeyden görülebilen statik bir yetenektir.
+
+@ 0 4 0 11789a2a231ea63f0786c61fa7a772ab
++ entry .Bidi   konumsal bir işlemin okuma yönü: baştan ya da sondan
++     Başa demirleyen `Ltr` ve sona demirleyen `Rtl` durumlarına sahip
++     bir enum. Koleksiyonlar ve metin üzerindeki genel konumsal işlemlerin (`keep`, `skip`,
++     `snip`) sözcük dağarcığıdır; böylece ikisi tek bir türü paylaşır.
+
+% 2 1 0 06fc493f0bdc76ea1eddd3190479c487
+
+% 3 1 0 0f5ec7563bf6145c09b6ff104b735d46
+
+% 0 1 0 1779fb2cede8b54610df664515ca31de
+
+% 1 1 0 14610b35b88dfdaa0f7512fb4d266ca6
+
+@ 0 2 0 1db8bdebdb5a0fcb0c0e6fabb81c0914
++     Bir yönün isteğe bağlı olduğu her yerde varsayılan `Ltr`'dir. Şemsiye `Bidi`'yi
++     gossamer aracılığıyla dışa aktarır.
+
+@ 0 1 0 16dad94a9a5fc5b30aa28a047be96d33
++ entry .internal   opak `Text` türünün ve companion nesnesi örneklerinin yuvası
+
+% 1 1 0 0fb3e7ee60ed28cb1d961a52115cafbd
+
+% 2 1 0 1716059f8af3c52c10b9f8ea257baddf
+
+@ 0 3 0 09f2aae9999f4800064b07aa37c02ea0
++       Doğrudan kullanım için değildir: `Text` buradan `anticipation` paketine dışa aktarılır ve oradaki
++       sayfası ayrıntılı açıklamayı içerir.
++   entry .Text   opak dize türü; bkz. `anticipation.Text`
+
+% 1 1 0 142732ea1b2c2d0819a16267ab8078b0
+
+@ 0 24 0 083c4b5105c76bac1a73af1ac1c41914
++         Opak tür `Text <: Matchable & caps.Pure`; çalışma zamanında bir `String`. Eşlik
++         nesnesi, onu birinci sınıf bir metin türü yapan örnekleri tutar.
++     entry .apply   bir `String`'den, bir karakter dizisinden ya da bir ASCII bayt dizisinden `Text` oluşturur
++         Baytlar US-ASCII olarak çözülür; başka bir karakter kümesi için bir kod çözücü kullanın.
++     entry .s   `String` olarak `Text`: `text.s`
++     entry .zeroic   `Text`'in sıfırı olarak boş metin
++     entry .concatenable   `text+text`, iki `Text`'i birleştirir
++     entry .addableString   `text+string`, bir `Text`'e bir `String` ekler
++     entry .multiplicable   `text*n`, bir `Text`'i `n` kez tekrarlar; negatif bir sayı boş metni verir
++     entry .fromString   bir `@main` metodunun komut satırından `Text` parametreleri almasını sağlar
++     entry .traversable   bir `Text`'i `Char`'ları olarak dolaşır
++     entry .reshapable   `Char`'ların bir dolaşımından bir `Text`'i yeniden oluşturur
++     entry .inclusive   bir `Text`'in bir `Char` içerip içermediği
++     entry .convertible   `Char`'ların herhangi bir dolaşımını bir `Text`'te toplar
++     entry .reversible   bir `Text`'i vekil çiftleri bozmadan tersine çevirir
++     entry .fromExpr   bir makronun `Expr`'inden sabit bir `Text` okur
++     entry .toExpr   bir `Text`'i bir makronun `Expr`'ine yükseltir
++         Yükseltilen ağaç `String & caps.Pure` olarak türlendirilir; genişletme noktasında ayrılık denetimi
++         altında bunun yerine `String`'i yükseltip `.tt` ile dönüştürün.
++     entry .conversion   `Text` beklenen her yerde bir `String`'i `Text`'e dönüştürür
++     entry .canEqual   katı eşitlik altında iki `Text` arasında `==`'ye izin verir
++     entry .canEqual2   katı eşitlik altında bir `String` ile bir `Text` arasında `==`'ye izin verir
++     entry .canEqual3   katı eşitlik altında bir `Text` ile bir `String` arasında `==`'ye izin verir
++     entry .typeable   bir `case text: Text` örüntüsünün herhangi bir `String` ile eşleşmesini sağlar
+
+@ 0 1 0 19db0f33f2e09cf1018d2afb4ee12161
++ entry .Data   değişmez baytlar: hiçbir şey yakalamayan bir `Array[Byte]`
+
+% 1 1 0 105b71ac0cef0b09052a5db43ca1f3f1
+
+@ 0 3 0 177f3ce278bc171106dc5aa01019b550
++       `Data`, her Soundness kütüphanesinin okuduğu, yazdığı, karmasını aldığı ve kodladığı bayt dizisi olan
++       `Array[Byte]^{}` tür takma adıdır. `apply`, `.build` ya da `.fill` ile oluşturulur ve
++       uzunluğu literal olan bir blok `Sized[n]` ile damgalanır.
+
+% 2 1 0 0614d411c79f78d50b54646fdde7d411
+
+% 3 1 0 1b46925a6483b5d20fe8e36b9f22cf0e
+
+% 0 1 0 184579c1345eb1d21562dd93e24c7468
+
+% 0 1 0 0d8a6283a3ddb5ea12d8b2b79894eb4b
+
+% 1 1 0 0c9c501f229f7272194776b2490c26d9
+
+% 0 1 0 0938c754f8aebe5607a202ce9f4b4013
+
+% 0 1 0 069830e97d8178940251f4d7b9343765
+
+@ 0 7 0 15be6c84800e5e530b8a67b5c1f9c0b4
++   entry .apply   verilen baytlardan `Data`
++   entry .build   belirli uzunlukta, yeni bir diziye yazan bir fonksiyonla doldurulan `Data`
++       `Data.build(n)(array => …)` `n` baytlık bir dizi ayırır, doldurması için fonksiyona
++       geçirir ve onu dondurulmuş olarak döndürür. Literal bir uzunlukla sonuç
++       `Data & Sized[n]` olarak damgalanır; literal olmayan bir uzunlukla düz `Data`'dır.
++   entry .fill   her baytı indeksinden hesaplanan, belirli uzunlukta `Data`
++       Literal bir uzunlukla sonuç `Data & Sized[n]` olarak damgalanır.
+
+@ 0 1 0 03846a35eb724d790f8addc5b31e3f5e
++ entry .Encodable   bir değeri adlandırılmış bir biçime kodlayan tür sınıfı, `value.in[Format]`
+
+% 1 1 0 1f57697eb056a0fb1a0c27be8642dc96
+
+@ 0 5 0 04f8b1fdff6d5e1215d7d0a2669eb31f
++       `value is Encodable in Form`, `value`'nun bir `Form` olarak kodlanabileceğini söyler: `Text`,
++       `Data`, `Json`, `Xml`, bir ikili protokol ya da bir kodek kütüphanesinin tanımladığı herhangi bir taşıyıcı tür.
++       Kodlama değer düzeyinde bir işlemdir: `value.in[Json]` (`in`); örnek eldeyken ise
++       `#encode`. Kodek kütüphaneleri, çoğu zaman türetilmiş olan örnekleri biçimlerinin
++       companion nesnesinde sağlar.
+
+% 2 1 0 123b66935d0ca1b8090c7b1367505606
+
+% 3 1 0 13071c3652515a880fe14c726b6a9821
+
+% 0 1 0 1b69ba22b3ef24d8002e5c0b8b4ee701
+
+% 1 1 0 09e96ebdba44754e1f111b188b8236dd
+
+@ 0 3 0 08aa08f0992f6bf711d9e535ef26c9cd
++       Companion nesnesi ilkel türleri `Text` olarak (`toString` değerleri), `Data`'yı kendisi olarak ve
++       bir `Long`'u sekiz big-endian baytı olarak verir. `Encodable` izlenen bir tür sınıfıdır: hata
++       bildiren kodeklerden türetilen bir örnek onların `Tactic`'ini tutar.
+
+% 0 1 0 1a41471517edeba8076e51f27970b0b7
+
+% 0 1 0 05e218128c0911e81bad02c341a39cf2
+
+@ 0 16 0 10bdf086c4016a0a13c347f16f147df2
++   entry .bytes   `Data`, `Data` içinde kendisi olarak kodlanır
++   entry .sizedBytes   `Data & Sized[n]`, `Data` içinde kendisi olarak kodlanır
++   entry .longData   bir `Long`, `Data` içinde big-endian sekiz baytı olarak kodlanır
++   entry .int   bir `Int`, `Text` içinde ondalık biçimi olarak kodlanır
++   entry .double   bir `Double`, `Text` içinde `toString` ile kodlanır
++   entry .byte   bir `Byte`, `Text` içinde ondalık biçimi olarak kodlanır
++   entry .short   bir `Short`, `Text` içinde ondalık biçimi olarak kodlanır
++   entry .long   bir `Long`, `Text` içinde ondalık biçimi olarak kodlanır
++   entry .float   bir `Float`, `Text` içinde `toString` ile kodlanır
++   entry .text   `Text`, `Text` içinde kendisi olarak kodlanır
++   entry .char   bir `Char`, `Text` içinde tek karakterlik bir metin olarak kodlanır
++   entry .string   bir `String`, `Text` içinde aynı metin olarak kodlanır
++   entry #encoded   bir değeri biçime kodlar
++   entry #encode   bir değeri biçime kodlar: `value.encode`
++   entry #contramap   başka bir tür için, onu önce bu türe eşleyerek elde edilen örnek
++       Sonuç bu örneği ve fonksiyonu yakalar.
+
+@ 0 4 0 01d94a76d71e28b400bf76c793d82c7f
++ entry .in   bir değeri adlandırılmış biçime kodlar: `value.in[Json]`
++     `value is Encodable in Format`'ın değer düzeyindeki karşılığı. Hem biçimi bulunan örnekte örtük
++     olan `.encode`'un hem de `.json` gibi biçime özgü kısaltmaların yerini alır;
++     hedef biçimi çağrı noktasında adlandırır.
+
+% 2 1 0 095bee4cf0f17b9c001b214e51b2634e
+
+% 3 1 0 015e649de1970f8c0482d6bc09581937
+
+% 0 1 0 12590d28fb92f6310072091476973cfe
+
+% 0 1 0 08a23d9daefef1c217d895077fbb6665
+
+% 1 1 0 1d6f0256accd9bfe01fd504a18e6dbc9
+
+@ 0 2 0 0f3bb6a6417e24f819c26b679948136d
++ entry .bytestream   `Encodable in Data` örneği aracılığıyla bayt olarak bir değer
++     `value.bytestream`, `value.in[Data]` demektir.
+
+@ 0 1 0 0aea6762b6b0451b0309326b98ba8cc9
++ entry .Schematic   bir değerin kodlamasının şemasını, seçilen bir şema temsilinde veren tür sınıfı
+
+% 1 1 0 1d110dc39dbf9ce905052cbceb13c286
+
+@ 0 6 0 16a92286ee08477e0f81d21b2a416a61
++       `value is Schematic over JsonSchema`, `#schema`'yı sağlar: değerin kodlamasının
++       `Transport` temsilindeki şeması (jacinta'da `JsonSchema`, stratiform'da
++       `Tels.Type`). `Encodable`'ın kardeşidir ve ikisi çoğunlukla birlikte,
++       `Encodable & Schematic in Json over JsonSchema` biçiminde gerekir; böylece bir değerin
++       kodlaması ve şeması aynı türetmeden gelir. Biçime özgü örnekler kendi
++       biçimleriyle birlikte durur.
+
+% 0 1 0 15e855c377376efa1f2c34650fb647cd
+
+@ 0 1 0 0dbebe862e5b54a4078910a48734356c
++   entry #schema   `Transport` temsilindeki şema
+
+@ 0 1 0 02f358f8d45a33c11361f74884a87e37
++ entry .Schema   metni türlendirilmiş bir biçime ayrıştıran bir şema türü için tür sınıfı
+
+% 1 1 0 092a8bf6e97218650561edb65fb2c90d
+
+@ 0 4 0 075f0cf93fd8acca00479bce9c939135
++       `Form`'u bir `Topic` tür üyesine sahip bir şema: `#parse` bir belgeyi metin olarak okuyup
++       şema tarafından türlendirilmiş bir `Form of Topic`'e dönüştürür.
++   entry #Form   bir `Topic` tür üyesiyle inceltilmiş, ayrıştırılmış biçim
++   entry #parse   tembel bir metin zincirini şemanın türlendirilmiş biçimine ayrıştırır
+
+@ 0 1 0 02789e3955d962ce133191f7eeea1e16
++ entry .Morphology   bir kodlamanın biçimden bağımsız şekli; bir kodek tarafından şemasının yanında taşınır
+
+% 1 1 0 001692b7075bf6f01740e7d16e225f3d
+
+@ 0 5 0 09568a19c5afe47f0aac176a0eb4619a
++       Bir kodek (jacinta'nın `Json.Encodable`'ı, stratiform'un TEL kodekleri) kodladığı değerlerin
++       morfolojisini taşır; böylece kodek ve ondan türetilen şema yapı gereği
++       tutarlıdır; morfoloji daha sonra aşağı akışta biçime özgü bir şemaya, bir
++       `JsonSchema`'ya ya da bir `Tels.Type`'a somutlaştırılır. Yalnızca yapıyı kaydeder; açıklamalar,
++       biçimler ve sınırlar her biçimin kendi şemasına aittir.
+
+@ 0 3 0 0a3ef6c778b3a204018667bc157e29e2
++       Yaprak durumlar `Str` (bir dize), `Whole` (bir tamsayı), `Real` (kesirli bir
++       sayı), `Bool`, `Empty` (null ya da unit) ve `Any`'dir (kısıtsız); bileşik olanlar
++       aşağıdadır.
+
+% 2 1 0 0664accb4f857d8f06e4f06c8bef6ccf
+
+% 3 1 0 06cacd86c582ee15036c4b0c21c1ef5f
+
+% 0 1 0 09c917c1033e97f0103d7f304e9f3f49
+
+% 0 1 0 10709d087d209f771ff49d5a73859b87
+
+% 1 1 0 007a6b7d2a95bad21ccec916bfd383fd
+
+@ 0 14 0 0b864f1b3c3e366e177d711aee270e81
++   entry #optional   bu şekildeki bir değerin bulunmayabileceği: yalnızca `Opt` için true
++       Bir kaydın hangi alanlarının zorunlu olduğunu hesaplamak için kullanılır.
++   entry .Opt   bir şeklin isteğe bağlı değeri
++     entry #shape   bulunduğunda şekil
++   entry .Arr   homojen bir dizi
++     entry #items   her öğenin şekli
++   entry .Dict   rastgele anahtarlardan değerlere bir eşlem
++     entry #key     anahtarların şekli
++     entry #value   değerlerin şekli
++   entry .Obj   adlandırılmış alanlardan oluşan bir kayıt, zorunlu olanlarla birlikte
++     entry #fields     alanların adları ve şekilleri, sırasıyla
++     entry #required   bulunması gereken alanların adları
++   entry .OneOf   şekillerin etiketli ayrışımı
++     entry #variants   her varyantın şekli
+
+@ 0 4 0 101073d9b3da272516cb95de45eacaf9
++ entry .Underlying   bir opak türün bir ilkel tür ile temsil edildiğine dair silinmiş kanıt
++     `Underlying[Alias, Primitive]`, bir opak türün companion nesnesinde silinmiş olarak bildirilir (tıpkı
++     `Chroma`'nın `Underlying[Chroma, Int]` bildirmesi gibi) ve takma adın bir değerini maliyetsiz olarak
++     temsili olarak gören `underlying`'e izin verir. Mühürlüdür ve çalışma zamanı değeri yoktur.
+
+@ 0 3 0 1ce1797c145a7b350e268f84d4419ac0
++ entry .underlying   takma adın izin verdiği yerde, bir opak değeri ilkel temsili olarak görür
++     `value.underlying[Int]` yalnızca silinmiş bir `Underlying[Alias, Int]` kapsamdayken derlenir
++     ve çalışma zamanı maliyeti olmayan bir tür dönüştürmesidir (cast).
+
+@ 0 1 0 1459d6499791256018a8bfeed25da37d
++ entry .Log   bir olayı dört düzeyden birinde günlüğe yazar ve bir olayın ait olabileceği kategorileri adlandırır
+
+% 1 1 0 1dc990e6d908fa90151a11d87df18c7b
+
+@ 0 5 0 109415e072b8533103a19808fe62fa87
++       `Log.fine`, `Log.info`, `Log.warn` ve `Log.fail`, bir değeri kapsamdaki `Loggable`
++       örneği aracılığıyla günlüğe yazar; `Loggable.fanOut` bu örneği örtük kapsamda mevcut her
++       `LogSink`'ten türetir. Argüman adıyla (by-name) alınır ve önce düzey denetlenir; bu yüzden
++       hiçbir hedef düzeyi kabul etmediğinde, hiç hedef olmadığı durum da dahil, değer
++       hiç oluşturulmaz: devre dışı bir günlük ifadesinin maliyeti yoktur ve korumaya ihtiyaç duymaz.
+
+% 2 1 0 07ee760d116811d712d1b6f83ab62279
+
+% 3 1 0 1569bab5e40924e317907ddfb0e79933
+
+% 0 1 0 0bd60a5b900f06e80b4328c7ae6f8e61
+
+% 0 1 0 1930c8d5d8359b041e49b420f15808f5
+
+% 0 1 0 18fd51e70409e7670ff0f4ca4f02fbb6
+
+% 1 1 0 16793a94998ca12200e1ce8347f3a91e
+
+@ 0 1 0 1a9b025cc02e0cce1e887b017775d2a7
++       Bir kütüphane, bir metodun kendi olay türünü günlüğe yazdığını `logs` ile bildirir; örneğin `Long logs
+
+% 0 1 0 0199e937ab39ad290c6f27c1ad9b5f08
+
+@ 0 7 0 07e53f4b99ffb7ed1c98c7a36140a503
++       Nesne ayrıca bir olayın niteliğini tanımlayan, genişletilebilir bir **kategoriler** sözlüğü de tutar:
++       bir olay türü ya da onun enum durumlarından biri, bir ya da daha fazla işaretçi trait'i
++       (`Log.Network`, `Log.Filesystem`, …) mixin olarak alır ve bir `Log.Category` değerleri kümesiyle yapılandırılmış
++       bir hedef (örneğin eucalyptus'un `Logger(…, categories = Set(Log.Network))`'u)
++       yalnızca çalışma zamanı türü bunlardan birini mixin olarak alan olayları kaydeder. Her trait, aynı adlı
++       bir object ile eşleştirilmiştir: çalışma zamanı sınıfını taşıyan `Category` değeri. Filtre
++       kütüphaneler arasında çalışır, böylece her kütüphanenin ağ olayları tek seferde seçilebilir.
+
+% 2 1 0 1dfe74bcd13224b80923e8a9ad75b66b
+
+% 3 1 0 04b0ddaa4d602a650b9a0778c6858772
+
+% 0 1 0 04c2978d70f59de113c7c3b25a8338d7
+
+% 0 1 0 1c14f15b2fb0ea75096f0df32d491f7b
+
+% 0 1 0 0936ffe62a4c4b001d8f150cdb1035d2
+
+% 1 1 0 1b3c3204af62b497149d6172c670e36e
+
+% 1 1 0 16182c854be8173e1fd30ec842df2be4
+
+% 1 1 0 06dab534789db9061e3e3b25e9afeab9
+
+% 1 1 0 03a5293239afdebe0370c796c2883d2e
+
+@ 0 5 0 023d88c2f9d8312407712c050ec88b99
++   entry .fine   bir değeri `Log.Level.Fine` düzeyinde günlüğe yazar: hata ayıklarken yararlı, yüksek sıklıkta ayrıntı
++   entry .info   bir değeri `Log.Level.Info` düzeyinde günlüğe yazar: önemli her işlem için bir satır
++   entry .warn   bir değeri `Log.Level.Warn` düzeyinde günlüğe yazar: kurtarılabilir ya da beklenmedik ama ele alınmış bir durum
++   entry .fail   bir değeri `Log.Level.Fail` düzeyinde günlüğe yazar: kurtarılamaz biçimde başarısız olan bir işlem
++   entry .Category   işaretçi trait'inin çalışma zamanı sınıfını taşıyan bir günlük olayı kategorisi
+
+% 1 1 0 197fa6e21cc0807f16e4238827146702
+
+@ 0 27 0 0afaa1eac3ac1fc518c2566a8f018818
++         Her kategori, aynı adlı bir işaretçi trait ile eşleştirilmiş bir object'tir; bir hedef bir olayı
++         bir kategoriye karşı çalışma zamanında `#reference` ile sınar, çünkü çağrı noktası
++         olayın yalnızca genel türünü bilir.
++     entry #reference   kategorinin işaretçi trait'inin çalışma zamanı sınıfı
++   entry .Memory   bellek kullanımı ve ayırma hakkındaki olaylar; bir işaretçi trait ve onun `Category`'si olarak
++   entry .Cpu   işlemci kullanımı hakkındaki olaylar; bir işaretçi trait ve onun `Category`'si olarak
++   entry .Threading   iş parçacıkları, görevler ve bunların zamanlanması hakkındaki olaylar; bir işaretçi trait ve onun `Category`'si olarak
++   entry .Process   işletim sistemi süreçleri hakkındaki olaylar; bir işaretçi trait ve onun `Category`'si olarak
++   entry .Filesystem   dosyalar ve dizinler hakkındaki olaylar; bir işaretçi trait ve onun `Category`'si olarak
++   entry .Disk   depolama aygıtları ve birimler hakkındaki olaylar; bir işaretçi trait ve onun `Category`'si olarak
++   entry .Network   ağ bağlantıları ve trafiği hakkındaki olaylar; bir işaretçi trait ve onun `Category`'si olarak
++   entry .Database   veritabanı erişimi hakkındaki olaylar; bir işaretçi trait ve onun `Category`'si olarak
++   entry .Cache   önbellekleme, isabetler ve çıkarmalar hakkındaki olaylar; bir işaretçi trait ve onun `Category`'si olarak
++   entry .Serialization   kodlama ve kod çözme hakkındaki olaylar; bir işaretçi trait ve onun `Category`'si olarak
++   entry .Crypto   kriptografik işlemler hakkındaki olaylar; bir işaretçi trait ve onun `Category`'si olarak
++   entry .Auth   kimlik doğrulama ve yetkilendirme hakkındaki olaylar; bir işaretçi trait ve onun `Category`'si olarak
++   entry .Configuration   yapılandırmanın okunması hakkındaki olaylar; bir işaretçi trait ve onun `Category`'si olarak
++   entry .Dependency   bağımlılıkların çözümlenmesi hakkındaki olaylar; bir işaretçi trait ve onun `Category`'si olarak
++   entry .Scheduler   zamanlanmış ve periyodik işler hakkındaki olaylar; bir işaretçi trait ve onun `Category`'si olarak
++   entry .Time   saatler ve zamanlama hakkındaki olaylar; bir işaretçi trait ve onun `Category`'si olarak
++   entry .Ui   kullanıcı arayüzü hakkındaki olaylar; bir işaretçi trait ve onun `Category`'si olarak
++   entry .Protocol   protokol iletileri ve el sıkışmaları hakkındaki olaylar; bir işaretçi trait ve onun `Category`'si olarak
++   entry .Compiler   derleme hakkındaki olaylar; bir işaretçi trait ve onun `Category`'si olarak
++   entry .Runtime   kod yükleme gibi, çalışma zamanı ortamı hakkındaki olaylar; bir işaretçi trait ve onun `Category`'si olarak
++   entry .Gc   çöp toplama hakkındaki olaylar; bir işaretçi trait ve onun `Category`'si olarak
++   entry .Resource   paketlenmiş kaynakların okunması hakkındaki olaylar; bir işaretçi trait ve onun `Category`'si olarak
++   entry .Security   güvenlik açısından önemli durumlar hakkındaki olaylar; bir işaretçi trait ve onun `Category`'si olarak
+
+@ 0 1 0 07e9bef55299903e12ebb24f09ad3352
++   entry .Level   bir günlük olayının önem derecesi: `Fine`, `Info`, `Warn` ya da `Fail`
+
+% 1 1 0 19e73b29be78ca3f1d9fe1c2802ac33c
+
+@ 0 6 0 072c91625ca0830a0fe15b0edb4ee71c
++         En az önemliden en önemliye sıralanmış bir enum. `Fine`, normalde kapalı olan yüksek
++         sıklıkta ayrıntıdır; `Info` önemli her işlem için bir satır; `Warn` kurtarılabilir ya da
++         beklenmedik ama ele alınmış bir durum; `Fail` ise kurtarılamaz biçimde başarısız olan ve bildirilen
++         hatanın yanında günlüğe yazılan bir işlem. Bir hedefin eşiği (`LogSink#accepts`), seçilen bir düzeyin
++         altındaki her şeyi atar; eucalyptus'un `Logger(Out, level = Log.Level.Warn)`'u bunu yapar.
++     entry .comparable   düzeyleri önem derecesine göre, `Fine`'dan `Fail`'e sıralar
+
+@ 0 1 0 092124a07ee3d223034d34473a0114a7
++ entry .Loggable   tek bir türdeki olayları günlüğe yazan, kapsamdaki hedeflerden türetilen tür sınıfı
+
+% 1 1 0 04f40bdddb01eb35004fd82c30547b43
+
+@ 0 7 0 080a740602fa58e9168eee03e41a62c6
++       `event is Loggable`, `Log.info` ve kardeşlerinin ihtiyaç duyduğu şeydir. Nadiren elle
++       yazılır: örtük kapsamdaki `.fanOut`, olayı her hedefin taşıyıcı türüne (`Transcribable`) bir kez
++       aktararak ve kapsamdaki her `LogSink`'e dağıtarak bir örnek türetir;
++       böylece kapsamdaki birden çok hedefin her biri her olayı alır ve her biri kendi eşiğini uygular.
++       Kapsamda hedef yoksa türetilen örnek sessizdir. Açıkça içe aktarılmış bir örnek
++       türetilenin önüne geçer: eucalyptus'tan `import logging.silentLogging`, bir dosyadaki
++       tüm günlüklemeyi bastırır.
+
+@ 0 3 0 002bc3abe93a0cc30fc1d8341f9c7c47
++       Bir `Loggable` paylaşılan bir yetenektir (`Durable`): her görevden aynı anda ona
++       yazılır ve dağıttığı hedefleri yakalar; `logs`'un kanıtını yakalayan bir kanıt
++       yapmasının nedeni budur.
+
+% 1 1 0 04ef2a40688e2dbd1effb63cf18051d5
+
+% 0 1 0 0b8e7e103d78896a03550ddcb4561410
+
+% 1 1 0 1d0ef9b85bf7a41a03cde3f5592ceb06
+
+@ 0 8 0 00be14807644cadb1d08341868b632ab
++   entry .silent   bir olay türü için hiçbir şey kaydetmeyen, saf bir değer olarak günlükçü
++   entry .fanOut   olayın `Transcribable`'ı aracılığıyla kapsamdaki her `LogSink`'ten bir günlükçü türetir
++       Günlüğe yazılan her olay için, herhangi bir hedef düzeyini kabul ederse adıyla geçirilen olay bir kez
++       zorlanır ve `Transcribable#skip` reddetmedikçe taşıyıcıya tembel biçimde aktarılarak
++       eşiği ve kategorileri (`LogSink#admits`) onu kabul eden her hedefe gönderilir.
++   entry #log   bir olayı bir düzeyde ve zaman damgasıyla günlüğe yazar
++   entry #contramap   her olayı önce bu türe eşleyerek başka bir tür için elde edilen günlükçü
++       Günlükçü fonksiyonu tuttuğundan, fonksiyon yalnızca `Durable` yetenekleri yakalayabilir.
+
+@ 0 1 0 189d3aeaff46ed0106ac680e83735d5a
++ entry .LogSink   bir taşıyıcı türündeki günlük olayları için bir hedef; eucalyptus'un `Logger`'ı gibi
+
+% 1 1 0 07ac2229a58cd1df16691522022a4f48
+
+@ 0 4 0 08ce0375be15ea840659c26ee416f6d4
++       Bir `LogSink[Event, Carrier]`, `Carrier`'a (örneğin bir `Message`'a) aktarılmış olayları
++       kaydeder. `Loggable.fanOut`'un kapsamdan topladığı soyutlamadır, bu yüzden bu modül
++       bir günlükleme çalışma zamanı gerektirmez; eucalyptus'un `Logger`'ı onu gerçekleştirir. Olay türünde
++       kontravaryanttır, bu yüzden bir `LogSink[Any, Message]` her olayı toplar.
+
+@ 0 2 0 0b65d4e0fb97f58a06c35afdad44a6d8
++       Hedef bir `Durable` yetenektir: her görev ona yazdığından paylaşılır ve eşzamanlanır;
++       ayrıca ortamdadır, tipik olarak içe aktarılan bir paket given'ıdır.
+
+% 1 1 0 05bbb80b43c4bfc90e6d1ee7f891567b
+
+@ 0 6 0 0163b268cc10e4ca1c0094d6bd8eea02
++   entry #accepts   hedefin bir düzeydeki olayları kaydedip kaydetmediği
++       Olay zorlanmadan önce sorulur, bu yüzden reddedilen bir olay hiç oluşturulmaz.
++   entry #admits   hedefin bu belirli olayı kaydedip kaydetmediği; geçersiz kılınmadıkça true
++       Aktarılmış hâlini değil özgün olayı alır; böylece `Log.Category`'lere göre filtrelenmiş
++       bir hedef olayın çalışma zamanı türünü sınayabilir.
++   entry #submit   önceden aktarılmış bir olayı bir düzeyde ve zaman damgasıyla kaydeder
+
+@ 0 1 0 15f82ef9b5ceeae5141dd50b7cad93bc
++ entry .Transcribable   bir olayı bir hedefin taşıyıcı türüne aktaran tür sınıfı
+
+% 1 1 0 14f098e9038084ac19a4d14926971593
+
+@ 0 3 0 0b89d80f946054aa0c87f665ad1c8eb3
++       `event is Transcribable to Carrier`, bir olayı bir `LogSink`'in kaydettiği türe dönüştürür
++       ve bir kütüphanenin olaylarının bir başkasınınkilerin içinde taşınmasının yoludur. Bir given içinde
++       `transcribes` daha doğal okunur:
+
+% 2 1 0 1ecc3d7259b286dd074af1ba473f958a
+
+% 3 1 0 08d71d08c981067d19ffa3c01e08a911
+
+% 0 1 0 1bef97d983d63cc60c95deb13e56f493
+
+% 0 1 0 1a48be2a7f6a35cb0380e19fab8a207e
+
+% 0 1 0 0dbdcebf678d5abc18796044b6bc5740
+
+% 0 1 0 0093ad08a81d70551415bba751617868
+
+% 0 1 0 0acb785fc8cde11811db63080c640ff1
+
+% 1 1 0 09efc278eff6f47009bb1843b0767d0a
+
+@ 0 2 0 0506b43a13be23d9061800b29ef4c72f
++       Bir ileti türü herhangi bir `Communicable` olaydan aktarılabilir; bu yüzden bir
++       `m"…"` iletisini günlüğe yazmak bildirim gerektirmez.
+
+% 0 1 0 1665f21d4c6abddd1a38f8effef039f9
+
+@ 0 3 0 01a5414344989aff031dde4fa0a017a8
++   entry #record   bir olayı taşıyıcı türe aktarır
++   entry #skip   bir olayın aktarılmak yerine atılıp atılmayacağı; geçersiz kılınmadıkça false
++   entry #contramap   her olayı önce bu türe eşleyerek başka bir tür için elde edilen örnek
+
+@ 0 4 0 043e6bc252313ff413dfdf1fa59f701c
++ entry .logs   belirli bir türde olayları günlüğe yazan kodun hesapladığı bir sonucun türü: `Result logs Event`
++     `Long logs Backup.Event`, yakalayan bir `Backup.Event is
++     Loggable` gerektiren bir bağlam fonksiyonudur; bu yüzden çağıran ya olayı kendisi bildirmeli ya da
++     kapsamında onun için bir hedef bulundurmalıdır. Bildirimler zincirlenir: `Unit logs Http.Event logs Exec.Event`.
+
+% 2 1 0 12f0f0846b4622961e9e4c359dbb69de
+
+% 3 1 0 1ead999fc729988406d1f91e57dddb34
+
+% 0 1 0 01b734d1942766d5033ce57ed0addc24
+
+% 0 1 0 0ab39b983443f6231214fdf5d770603e
+
+% 0 1 0 1cc6b98563e321e80d31a8bd7c53586b
+
+% 0 1 0 1d5e5abf2490d5890354b1ee431b3423
+
+% 1 1 0 1346bd782d75bfc600b898dbbe421832
+
+@ 0 3 0 112b2d5952ea7a28090691b91664d765
++ entry .transcribes   sarmalama yönünde okunan bir `Transcribable` örneğinin türü
++     `Outer transcribes Inner`, `Inner is Transcribable to Outer` demektir: bunun bir given'ı,
++     `Outer` olaylarının kabul edildiği yerde `Inner` olaylarının `Outer` olarak sarmalanıp günlüğe yazılmasını sağlar.
+
+@ 0 1 0 0dcc56428af0e4f71f367ef347caa380
++ entry .Printable   yetenekleri bilinen bir terminal için bir değeri metin olarak işleyen tür sınıfı
+
+% 1 1 0 0c0596ab95cfb43b18196e9c7ff979d5
+
+@ 0 4 0 1286e32e7d6023ac1099ba259f867e8d
++       `value is Printable`, bir `Termcap` verildiğinde bir değeri `Text`'e işler; böylece renk ya da
++       biçem taşıyabilen bir değer (bir escapade `Teletype`'ı, bir `Message`) ANSI desteği olmayan bir
++       terminalde düz metne indirgenir. turbulence'ın `Out.println` ve `Err.println` metotları,
++       kapsamda bir `Termcap` varken herhangi bir `Printable` değeri alır.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 0 1 0 0ff09fd85a6fbb540f3b2a2530c17d7e
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 05e58c57513ff4fb1664b4fb5914cddd
+
+% 2 1 0 0c181d92ecae05bd19ca7f9254fcbf23
+
+% 0 1 0 097beb2d551a40861eb78cf8410cfc61
+
+% 0 1 0 11130178611d4045061ce2bf7fde3d82
+
+% 1 1 0 10b46765b9ab41c4011b7198a102b9f3
+
+@ 0 2 0 09deafb0029cbbc6119e379b857e6f3b
++       Companion nesnesi `Text`, `String` ve `Char`'ı kendileri olarak yazdırılabilir kılar; escapade
++       biçemli metni için örnekler sağlar.
+
+% 1 1 0 10d6a477e28b05f7060ad4fbca7ff1e3
+
+@ 0 7 0 1ce67ee82aa6016615f997056228f62c
++   entry .text   `Text` her terminalde kendisi olarak yazdırılır
++   entry .string   bir `String` aynı metin olarak yazdırılır
++   entry .char   bir `Char` tek karakterlik bir metin olarak yazdırılır
++   entry #print   bir değeri verilen yeteneklere sahip bir terminal için işler
++   entry #contramap   bağlamdaki `Termcap` ile her değeri önce eşleyerek başka bir tür için elde edilen örnek
++       Fonksiyon, `Termcap`'in bir bağlam fonksiyonudur; böylece eşlemenin kendisi terminalin
++       neyi desteklediğine bağlı olabilir.
+
+@ 0 1 0 0134cdaf89d3d21505b4dd901dc9adab
++ entry .Termcap   bir terminalin yetenekleri: ANSI desteği, renk derinliği ve boyut
+
+% 1 1 0 1bc09f23c755fe680f44b8fff0dd981b
+
+@ 0 6 0 1468d884ec9894fe1326dd69240196ff
++       Kapsamdaki bir `Termcap`, bir `Printable`'a nasıl işleyeceğini söyler: ANSI kaçış dizilerinin
++       anlaşılıp anlaşılmadığı, kaç renk bulunduğu ve terminalin genişliği ile yüksekliği; bunlar
++       varsayılan olarak sınırsızdır (`Int.MaxValue`), böylece hiçbir şey kaydırılmaz. Sabit bir tanesi
++       `termcapDefinitions`'tan adıyla içe aktarılır; ambience'ın `termcaps.environmentTermcap`'i
++       terminalin yeteneklerini ortamdan okur ve bir daemon'ın çağrısı istemcisininkileri
++       taşır.
+
+% 0 1 0 17200be02b9e761f13aaea5e1b969e5d
+
+% 0 1 0 1a6e6b9ab8284f7404fee3fb995d1df5
+
+@ 0 4 0 0196afec4c1c3e1516e3e0b5ca355ea9
++   entry #ansi    terminalin ANSI kaçış dizilerini anlayıp anlamadığı
++   entry #color   terminalin kaç renk gösterebildiği
++   entry #width   terminalin sütun cinsinden genişliği; bilinmedikçe sınırsız
++   entry #height   terminalin satır cinsinden yüksekliği; bilinmedikçe sınırsız
+
+@ 0 1 0 0d1b3ff7a42178d10836232c75eb5f32
++ entry .ColorDepth   bir terminalin kaç renk gösterebildiği; hiç renk yoktan 24 bit gerçek renge
+
+% 1 1 0 12c18da1d1fe9e7500f815c6ec13464f
+
+@ 0 3 0 01547346f1faf82c109dc2c24eb682da
++       En az yetenekliden en yetenekliye bir enum: `NoColor`; temel ANSI paletleri olan `Indexed8`
++       ve `Indexed16`; renk küplü 88 ve 256 renkli paletler olan `Cube4` ve `Cube6`;
++       ve 24 bit renk olan `TrueColor`.
+
+% 2 1 0 12df9d23e571fa3d1cf046844aca01b3
+
+% 3 1 0 0a169dab4ab5424404c74bf4a418e1fe
+
+% 0 1 0 168e706517284d621638c1daf770ccd4
+
+% 1 1 0 1672c4952fe5911f0294c33305a3ebf6
+
+@ 0 3 0 0f1d489d63281a4d01bbc9b4094c2311
++   entry .apply   `tput colors`'ın bildirdiği şekliyle, bir terminalin renk sayısına karşılık gelen renk derinliği
++       8, `Indexed8`; 15 ya da 16, `Indexed16`; 52, 64 ya da 88, `Cube4`; 256, `Cube6`; 65536 ya da
++       16777216, `TrueColor`; diğer her şey `NoColor`'dır.
+
+@ 0 1 0 044b7607d41ffd85142539108aa62fac
++ entry .termcapDefinitions   sabit terminal yetenekleri; her biri adıyla içe aktarılacak bir given
+
+% 1 1 0 1610a311f8e9e92b173dc5be31072e4a
+
+@ 0 3 0 1317d5032be7645b125abf3bc0ec20dc
++       Çıktısının nerede işleneceğini bilen bir program ya da çıktısı onu çalıştıran terminale
++       bağlı olmaması gereken bir test veya belge için. Her biri adıyla içe aktarılan bir given'dır,
++       çünkü `import termcapDefinitions.*` given'ları içe aktarmaz:
+
+% 2 1 0 15bd2b27e8edd80612079a5564441ef9
+
+% 3 1 0 1ebab7d5fedc6ec403b3426b1e244195
+
+% 2 1 0 0c565b85b2512ff8183fc9d24d189161
+
+% 1 1 0 13f6d1697358f72c0acea5010937235f
+
+@ 0 1 0 0315b74d7c3d057412827aa0c018288a
++       Hiçbiri bir genişlik ya da yükseklik bildirmez, bu yüzden metin asla kaydırılmaz.
+
+% 1 1 0 0e98ccdf19ba68950ab5ae37a7f00e0a
+
+@ 0 3 0 026d0d2563eb26450b8d65ab5695c8f5
++   entry .basicTermcap   ANSI desteği ve rengi olmayan bir terminal: düz metin
++   entry .xterm256Termcap   256 renk paletli bir ANSI terminali
++   entry .xtermTrueColorTermcap   24 bit gerçek renkli bir ANSI terminali
+
+@ 0 1 0 03885e3c5e3ab5740b4842249fda9a9a
++ entry .Chromatic   herhangi bir temsildeki bir rengi paketlenmiş 24 bit RGB `Chroma`'ya indirgeyen tür sınıfı
+
+% 1 1 0 05d684ce7664315414888b8511c51516
+
+@ 0 3 0 0739f70e09184205067d4513814161b9
++       `color is Chromatic`, çizen ya da biçemlendiren bir API'nin herhangi bir kütüphaneden renk kabul
++       etmesini sağlar: cataclysm'in CSS'i, savagery'nin SVG'si ve escapade'in terminal biçemlemesi
++       birer `Chromatic` değer alır; iridescence'ın renk uzayları ve pikselleri örnekler sağlar.
+
+% 2 1 0 0b651ce05e605f761b7cda53ef30df71
+
+% 3 1 0 114c36314cf59c811a9523ad73f94282
+
+% 0 1 0 0c3d9837ec3236620afd381b46d54a98
+
+% 0 1 0 06f3c2b2603e1ebf00c9d9202b396ca4
+
+% 1 1 0 153aa33622b7a49b1ff2f592a9ee7c79
+
+% 1 1 0 08e1dc0d3329074f105710aac8249d75
+
+@ 0 6 0 1b7e97080f5a6051063703d1eb0ce738
++   entry #convert   `Chroma` olarak renk
++   entry #chroma   `Chroma` olarak renk: `color.chroma`
++   entry #red     rengin kırmızı bileşeni, 0 ile 255 arası
++   entry #green   rengin yeşil bileşeni, 0 ile 255 arası
++   entry #blue    rengin mavi bileşeni, 0 ile 255 arası
++   entry #contramap   başka bir tür için, onu önce bunun bir rengine eşleyerek elde edilen örnek
+
+@ 0 4 0 1390d81e50f0302e0183bb14e3e3565e
++ entry .Chroma   bir `Int` içine paketlenmiş 24 bit RGB olarak bir renk; `Chromatic`'in ortak para birimi
++     `Chroma`, burada dışa aktarılan opak tür `anticipation.internal2.Chroma`'dır: düşük 24 biti,
++     en anlamlısı önce gelmek üzere her biri sekiz bitlik kırmızı, yeşil ve maviyi tutan bir `Int`. Her
++     `Chromatic` örneğinin dönüştürdüğü türdür ve kendisi de `Chromatic`'tir.
+
+% 2 1 0 13e67704a7afa5c215f1fc3947643769
+
+% 3 1 0 1f9bdc50207072160c17fe7c6a87342b
+
+% 0 1 0 1b23ab95bcf0d2b91d7e3e9a02e375bd
+
+% 0 1 0 0b4328b7a03ab8540b9d72320dc9acdd
+
+% 0 1 0 10f6e01c1d0e507202af9fc68989096b
+
+% 1 1 0 11721bf18c2ae3c803d0914466c4be06
+
+@ 0 2 0 0cb305b353392bdb0313cde4af195ead
++     `red`, `green` ve `blue` genişletmeleri bileşeni maskeler, bu yüzden `Int`'in üst sekiz biti
++     asla rengin parçası olmaz; `underlying` paketlenmiş `Int`'i verir.
+
+@ 0 1 0 0bf17c1bf9f3b2191592bb995a8aae59
++ entry .internal2   opak `Chroma` türünün yuvası
+
+% 1 1 0 032cb83370563ea416a1d3ff656db7d4
+
+% 2 1 0 0341b94ec22f22c11d02c3419a235720
+
+@ 0 3 0 02f355686443aec50f3bb766d34ffd08
++       Doğrudan kullanım için değildir: `Chroma` buradan `anticipation` paketine dışa aktarılır ve
++       oradaki sayfası ayrıntılı açıklamayı içerir.
++   entry .Chroma   paketlenmiş 24 bit RGB renk; bkz. `anticipation.Chroma`
+
+% 1 1 0 0062faec9b64f0f80955eef41109d7dd
+
+@ 0 9 0 03dd23278ac88a33011cf6100385aad2
++         Opak tür `Chroma <: Matchable`; çalışma zamanında bir `Int`.
++     entry .apply   paketlenmiş bir `Int`'ten ya da kırmızı, yeşil ve mavi bileşenlerden bir `Chroma`
++         Her bileşen sekiz bite maskelenir.
++     entry .chromatic   bir `Chroma` kendisi olarak `Chromatic`'tir
++     entry .underlying   bir `Chroma`'nın bir `Int` ile temsil edildiğine dair silinmiş kanıt
++   entry .underlying   bir `Chroma`'nın paketlenmiş `Int`'i
++   entry .red     bir `Chroma`'nın kırmızı bileşeni, 0 ile 255 arası
++   entry .green   bir `Chroma`'nın yeşil bileşeni, 0 ile 255 arası
++   entry .blue    bir `Chroma`'nın mavi bileşeni, 0 ile 255 arası
+
+@ 0 1 0 044a562b054a60f5047ef5b7687bd9e3
++ entry .Channel   paketlenmiş bir piksel yerleşiminin `Red[10]` gibi hayalet bir kanalı; yerleşimler üzerinde match türleriyle
+
+% 1 1 0 031a5fe5320889890b2aece8cccbfa15
+
+@ 0 6 0 014fb8fbdc93c7521967739b4c339cfd
++       Kanal, bit derinliği olan ve hiç örneklenmeyen bir renk bileşenidir: `Red[10]` on
++       bitlik kırmızıdır. Bir piksel **yerleşimi**, en anlamlısı önce gelen kanallardan oluşan bir demettir; örneğin
++       `(Red[10], Green[12], Blue[10])`; iridescence'ın piksel türleri birer yerleşimle
++       parametrelenir. Her kanal ailesi, companion nesnesindeki match türlerinin onu bir yerleşim içinde bulmasını sağlayan
++       literal bir etiket (`"red"`, `"cyan"`, …) taşır; hiyerarşi açıktır, bu yüzden bir
++       kütüphane kendi etiketleriyle kanallar ekleyebilir.
+
+% 2 1 0 11abc28b5fa05d62052a403071098ff6
+
+% 3 1 0 00f38fb75f8776ef0f7845184bf55150
+
+% 0 1 0 1abc5330569aef8e0a216ea9f43813b0
+
+% 0 1 0 0314f65fa035323b1b4c8c1ca4aff796
+
+% 0 1 0 0b0716dd0b6dcf4b094d1b022e3b2c16
+
+% 1 1 0 0459d03d9bbd20f912476751c60e569a
+
+@ 0 3 0 0b89adb1ed3b07de146c032892c34eac
++       `Channel`, adın bir WebSocket kanalına ait olduğu `soundness` şemsiyesine dışa aktarılmaz;
++       ona `anticipation.Channel` olarak erişilir. `Red`,
++       `Green`, `Blue` ve diğer kanal aileleri dışa aktarılır.
+
+% 0 1 0 0417d93f766121a303341663266a570b
+
+@ 0 10 0 0fb0be04b4f8c9ec15405b2efd63fe65
++   entry .Label   bir kanalın literal etiketi: `Label[Red[8]]`, `"red"`'dir
++   entry .Bits   bir kanalın bit derinliği: `Bits[Red[8]]`, `8`'dir
++   entry .TotalBits   bir yerleşimin toplam bit genişliği
++   entry .Has   bir yerleşimin belirli bir etiketli kanala sahip olup olmadığı, literal bir `Boolean` olarak
++   entry .Shift   etiketli bir kanalın bir yerleşim içindeki bit kayması
++       Altında paketlenmiş kanalların toplam genişliği. Kanalı içermeyen bir yerleşim için
++       indirgenmez; bu da `.red` ya da `.cyan` gibi erişimcileri statik olarak yalnızca
++       o kanalı içeren yerleşimlerle sınırlar.
++   entry .Depth   etiketli bir kanalın bir yerleşim içindeki bit derinliği
++   entry .Storage   bir yerleşimin bir pikselini tutan en dar ilkel tür: `Byte`, `Short`, `Int` ya da `Long`
+
+@ 0 9 0 0480a9c6e7f256971eb06068bb8ef028
++   entry .Red   belirli bir bit derinliğinde, `"red"` etiketli kırmızı piksel kanalı
++   entry .Green   belirli bir bit derinliğinde, `"green"` etiketli yeşil piksel kanalı
++   entry .Blue   belirli bir bit derinliğinde, `"blue"` etiketli mavi piksel kanalı
++   entry .Alpha   belirli bir bit derinliğinde, `"alpha"` etiketli opaklık piksel kanalı
++   entry .Cyan   CMYK yerleşimleri için, `"cyan"` etiketli camgöbeği piksel kanalı
++   entry .Magenta   CMYK yerleşimleri için, `"magenta"` etiketli macenta piksel kanalı
++   entry .Yellow   CMYK yerleşimleri için, `"yellow"` etiketli sarı piksel kanalı
++   entry .Key   `"key"` etiketli siyah (CMYK'nin K'si) piksel kanalı
++   entry .Grey   tek renkli yerleşimler için, `"grey"` etiketli gri yoğunluk piksel kanalı
+
+@ 0 1 0 0bd1d187bcc33f2d1b663e1d72cce8ac
++ entry .Graphical   herhangi bir görüntüyü `Chroma` piksellerinden oluşan bir ızgara olarak okuyan tür sınıfı
+
+% 1 1 0 0758882cce30e3591ea019784041b487
+
+@ 0 3 0 143f7fbad767d09902cd40985c6156c6
++       `image is Graphical`, bir görüntünün boyutlarını ve piksellerini paketlenmiş RGB olarak sunar; böylece bir
++       tüketici herhangi bir kütüphanenin türündeki bir görüntüyü çizebilir: escapade her `Graphical`
++       değeri bir terminalde işler ve hallucination'ın `Raster`'ı bir örnek sağlar.
+
+% 1 1 0 05fcfc458ae1a80508065449e3c31da9
+
+@ 0 3 0 15e2ff80ded87a871347fe9ce7058c3a
++   entry #width    görüntünün piksel cinsinden genişliği
++   entry #height   görüntünün piksel cinsinden yüksekliği
++   entry #pixel    bir sütun ve satırdaki pikselin rengi
+
+@ 0 1 0 0c45f6ca5b7023310f770e9b4fa26aa9
++ entry .Focusable   bir belgedeki bir öğeyi, bir tarayıcı sürücüsünün terimleriyle konumlayan tür sınıfı
+
+% 1 1 0 09ac9b39a09065bc01a1d1edd9283996
+
+@ 0 6 0 0f08f2c73bf2ad4f1800e6d583bee8ba
++       `value is Focusable`, bir WebDriver konumlama stratejisini (`#strategy`: `css selector`,
++       `xpath`, `link text`, `tag name`) adlandırır ve bir değeri onda işler (`#focus`); böylece tarantula'nın
++       `element` ve `\` metotları bir seçiciyi, bir XPath'i, bir HTML etiketini ya da düz bağlantı metnini, onları tanımlayan
++       kütüphanelere bağımlı olmadan kabul eder. Bu kütüphaneler (cataclysm, xylophone,
++       honeycomb, nomenclature) kendi companion nesnelerinde örnekler sağlar; buradaki companion nesnesi
++       `Text`'in bağlantı metni olarak odaklanmasını sağlar.
+
+% 2 1 0 068232841995a874102eef8d24ee9559
+
+% 3 1 0 011a6ce3dad953341ce463fc9bd395b5
+
+% 0 1 0 1ddab138e2cb3140073e1b1c059f36af
+
+% 0 1 0 1853c678d7166431185ef35eaf226c7b
+
+% 1 1 0 08604fc0ed6e208b195120c09f5275e6
+
+@ 0 5 0 17370b5d74bd4e4f0ee225ce2d38dd23
++       Saf bir tür sınıfıdır: işleme fonksiyonu hiçbir şey yakalamamalıdır.
++   entry .apply   bir strateji adından ve saf bir işleme fonksiyonundan bir `Focusable`
++   entry .text   `Text` bağlantı metni olarak odaklanır: bağlantısı tam olarak o metne sahip öğe
++   entry #strategy   WebDriver konumlama stratejisi; `css selector` ya da `xpath` gibi
++   entry #focus   konumlama stratejisinin sözdiziminde işlenmiş değer

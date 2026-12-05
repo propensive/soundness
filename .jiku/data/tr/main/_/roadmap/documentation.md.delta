@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1768e3d6b7802c86041fe7e64edfc794
++ Belgelendirme, güvenlik hikâyesinin bir parçasıdır. Belgelenmemiş bir API tahmine davet çıkarır ve tahmin,
++ şaşırtıcı hataların ortaya çıkış biçimidir — insanlar için ve daha da keskin biçimde, belgelerin söylemediği
++ her şeyi kendinden emin biçimde uyduracak olan yapay zekâ ajanları için. Ölçüt tam kapsamdır:
++ her modül belgelenmiş, her hata kodu açıklanmış, her özgün fikir belirtilmiş ve her
++ ileti yazılı bir kurala uyuyor olmalıdır.

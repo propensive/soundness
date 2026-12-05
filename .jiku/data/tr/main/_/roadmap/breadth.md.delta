@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 8 0 15cb67c4e010dcc307cf1853f31fbc8d
++ Liste bilerek kapalıdır: her biri platformun zaten anlattığı bir hikâyeyi tamamladığı için seçilmiş
++ beş standart. JOSE/JWT en büyük boşluktur: belirteç tabanlı kimlik doğrulama her yerdedir
++ ve komşu parçalar (COSE, OAuth 2, X.509) zaten vardır. TOML, daha geniş araç dünyasıyla
++ birlikte çalışabilmenin asgari koşuludur. WebAuthn web kimlik doğrulamasını tamamlar.
++ QUIC/HTTP-3 ve IMAP taşımayı ve postayı tamamlar. Yalnızca ilk üçü
++ üretime hazırlık kapısının içinde yer alır; geri kalanı onun ötesindedir. Bir satır,
++ modülü testler, hata sayfaları ve bir konu kılavuzuyla birlikte yayımlandığında tamamlanır; bu, diğer her
++ modül için geçerli olan çıtanın aynısıdır, çünkü belgelenmemiş ya da eksik bir pil dahil değildir, yalnızca mevcuttur.

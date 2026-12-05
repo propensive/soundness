@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 9 0 004be0c045b2290218d5ea60cfd66bdd
++ column  Koordinatlar
++ column  Uygun olduğu
++ row  `Srgb`  `red`, `green`, `blue`  ekran
++ row  `Hsl`  `hue`, `saturation`, `lightness`  sezgisel ayarlama
++ row  `Hsv`  `hue`, `saturation`, `value`  sezgisel ayarlama ve açık ve koyu tonlar
++ row  `Cielab`  `lightness`, `greenRed`, `blueYellow`  algısal uzaklık ve karıştırma
++ row  `Xyz`  `x`, `y`, `z`  cihazdan bağımsız bir referans
++ row  `Cmy`  `cyan`, `magenta`, `yellow`  baskı
++ row  `Cmyk`  `cyan`, `magenta`, `yellow`, `key`  siyah mürekkepli baskı

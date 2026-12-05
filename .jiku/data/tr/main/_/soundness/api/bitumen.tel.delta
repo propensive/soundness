@@ -1,0 +1,79 @@
+jiku 2 language
+
+@ 0 9 0 054c470753a832781edc651fc0521bc2
++     Bir arşiv veridir. Bir `Tarfile`, `Tar.Entry`'lerden oluşan bir `List`'tir — bir dosya, bir dizin, bir sabit
++     ya da sembolik bağlantı, bir aygıt, bir FIFO ya da seyrek bir dosya; her biri Unix kipi, sahibi ve
++     zaman damgası türlü değerler olarak — ve bir `Arfile`, `Ar.Entry` üyelerinden oluşan bir `List`'tir. Her biri
++     bir `Streamable` given'ı aracılığıyla bayt olarak akar; dolayısıyla birini diske yazmak herhangi bir değeri
++     yazmaktan farksızdır ve bir `Tarfile` `gzip`, `zlib` ya da `deflate` ile sıkıştırılır. Bir girdinin adı bir
++     `Tar.Ref`'tir: mutlak olamayan ya da arşivin kökünün üstüne çıkamayan bir `Relative on Tar`
++     yolu; böylece kötü niyetli bir girdi açılırken kaçmak yerine ayrıştırılamaz. Bir girdinin
++     gövdesi bir `Archive.Body`'dir: kaynaktan tembel olarak çeken ve belleğe alan öbekler; böylece
++     her boyuttaki bir arşiv, bütünüyle belleğe alınmadan girdi girdi okunur.
+
+@ 0 43 0 1915b6fb8a4449d01ffb55b6b96fd55d
++         Bir `Tar.Header`, bir USTAR başlık bloğunun on altı alanını çözülmemiş `Data`
++         dilimleri olarak tutar — case class içinde hiçbir şey yorumlanmaz — ve eşlik eden nesnesi
++         okuyucunun bunlara uyguladığı çözücüleri barındırır: `.parse` bir bloğu dilimler, `.verifyChecksum`
++         onu denetler, `.decodeOctal` sayısal bir alanı, `.decodeNulText` NUL ile sonlanan
++         bir metin alanını okur ve `.isZeroBlock` arşiv sonu işaretçisini tanır. Bunlar
++         okuyucunun kendi araçlarıdır; bir arşivi blok düzeyinde incelemesi ya da onarması gereken bir program için
++         herkese açıktır; girdileri okuyan bir program `Tarfile.read` kullanır.
++     entry .blockSize   bir tar bloğunun ve bir başlığın boyutu: 512 bayt
++     entry .checksumOffset   sağlama toplamı alanının başlıkta başladığı yer: 148. bayt
++     entry .checksumLength   sağlama toplamı alanının uzunluğu: 8 bayt
++     entry .parse   512 baytlık bir bloğu bir `Tar.Header`'a dilimler
++         `.blockSize`'dan kısa bir blok `TruncatedStream` nedeniyle `Tar.Error` bildirir ve
++         ardından elden geldiğince dilimlenir; eksik bir tür bayrağı normal dosya olarak okunur.
++     entry .verifyChecksum   bir başlık bloğunun kayıtlı sağlama toplamını baytlarının toplamıyla karşılaştırır
++         Toplam, biçimin öngördüğü gibi sekiz sağlama toplamı baytını boşluk sayar; bir
++         uyuşmazlık, iki değeri de taşıyan `BadChecksum` nedeniyle `Tar.Error` bildirir. Sağlama toplamını
++         tutturamayan bir bloğa hiçbir konuda güvenilemez, bir sonraki başlığın yerini belirleyen
++         boyut dahil; bu yüzden okuyucu, bozuk baytlardan bir hata çağlayanı üretmek yerine
++         dolaşımı o noktada sonlandırır.
++     entry .decodeOctal   sayısal bir alan: isteğe bağlı baştaki boşluklar, sekizlik rakamlar, ardından NUL ya da boşluk
++         Değeri bir `U32` olarak döndürür. Rakamı olmayan ya da NUL veya boşluktan başka bir
++         sonlandırıcısı olan bir alan, alanı adlandıran `BadOctal` nedeniyle `Tar.Error` bildirir.
++     entry .decodeNulText   ilk NUL baytına kadar bir metin alanı, UTF-8 olarak
++     entry .isZeroBlock   bir bloğun tamamen sıfır olup olmadığı: arşiv sonu işaretçisi
++     entry #name   girdi adının ilk 100 baytı
++     entry #mode   izin bitleri, sekizlik
++     entry #uid   sahibin sayısal kimliği, sekizlik
++     entry #gid   grubun sayısal kimliği, sekizlik
++     entry #size   girdinin bayt cinsinden boyutu, sekizlik
++     entry #mtime   epoch'tan bu yana saniye cinsinden değişiklik zamanı, sekizlik
++     entry #checksum   başlığın sağlama toplamı, sekizlik
++     entry #typeFlag   bunun ne tür bir girdi olduğunu söyleyen tek bayt
++         Bir `TypeFlag`'in kodlandığı bayt: dosya için `'0'` ya da NUL, dizin için `'5'`,
++         sembolik bağlantı için `'2'`, pax genişletilmiş başlığı için `'x'` vb.
++     entry #linkName   bir bağlantının hedefinin ilk 100 baytı
++     entry #magic   `ustar` ve NUL okunması gereken altı bayt
++     entry #version   `00` okunması gereken iki bayt
++     entry #uname   sahibin adı, en çok 32 bayt
++     entry #gname   grubun adı, en çok 32 bayt
++     entry #devMajor   bir aygıt girdisinin ana numarası, sekizlik
++     entry #devMinor   bir aygıt girdisinin yan numarası, sekizlik
++     entry #prefix   USTAR öneki: `#name`'in önüne `/` ile eklenen en çok 155 bayt
++   entry .Entry   bir tar arşivinin girdisi: bir dosya, dizin, bağlantı, aygıt, FIFO, seyrek dosya ya da üst veri bloğu
+
+@ 0 6 0 145db4d04fe771660fd62171e1b433ad
++     entry .apply   kapsamdaki `Timekeeper`'ın söylediği şimdiki zamanla damgalanmış bir dosya girdisi
++         `Tar.Entry(name, data, mode, user, group)`, `Streamable by
++         Data` olan herhangi bir şeyden — `Data`, bir kod sayfasındaki `Text`, bir `Stream` — bir `Archive.Body` içine okunup
++         belleğe alınan bir `File` oluşturur. Kip varsayılan olarak `UnixMode()` (`rw-r--r--`), sahip ve grup
++         `0` kimliği ve değişiklik zamanı çağrı anıdır. Yeniden üretilebilir bir arşivin gerektirdiği gibi sabit bir zaman damgası için
++         `.at` kullanın.
+
+@ 0 12 0 1d850421498641f40b798f9241b9c3a4
++   entry .zeroBlock   512 sıfır bayttan oluşan bir blok: her arşiv bunlardan ikisiyle biter
++   entry .streamable   bir `Tarfile`'ı tar blokları olarak akıtır: `tarfile.source[Data]`, `path.write(tarfile)`
++       Bir `Tarfile`'ı `Streamable by Data over Credit` kılan given; örtük kapsamdadır.
++       Akış, her girdinin ön bölümü (`longNameFormat`'ın gerektirdiği pax ya da GNU uzun ad
++       blokları), başlığı ve doldurulmuş yükü, ardından iki sıfır bloktur; her
++       girdinin gövdesi, akış ona ulaştığında açılır.
++   entry .read   bir bayt akışını tar girdileri olarak, tembel biçimde, adım başına bir girdi ayrıştırır
++       `Tarfile.read(stream)`, ilerledikçe doğrudan akıştan ayrıştıran bir `Iterator[Tar.Entry]^`
++       döndürür ve akış hangi öbek sınırlarıyla gelirse gelsin bunları sindirir:
++       arşiv hiçbir zaman bütünüyle belleğe alınmaz. Akışı tüketir — akışın sahipliği
++       yineleyiciye geçer — ve bir `Tactic[Tar.Error]` gerektirir. Sıkıştırılmış bir arşiv,
++       aynı şekilde okunan, sıkıştırması açılmış bir akıştır: `Tarfile.read(stream.decompress[Gzip])`.

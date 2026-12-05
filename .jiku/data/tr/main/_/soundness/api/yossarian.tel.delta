@@ -1,0 +1,115 @@
+jiku 2 language
+
+@ 0 9 0 15d52e1ac413693011e6ac12352d2d4a
++     Öykünücü, gerçek programların ve kabukların kullandığı sözcük dağarcığını gerçekler: imleç adresleme ve
++     hareketi, silme, karakter ve satır ekleme ve silme, kaydırma bölgeleri, on altı renkli palet,
++     256 renkli küp ve 24 bit renkle `SGR` biçemlemesi,
++     alternatif ekran, imleç görünürlüğü, odak ve köşeli yapıştırma (bracketed paste) kipleri, pencere başlıkları ve
++     `OSC 8` köprüleri ile bir programın isteyebileceği aygıt raporları. Unicode
++     grafem kümesi olarak ele alınır: geniş bir karakter iki hücre kaplar ve bir birleştirici işaret
++     solundaki hücreye katılır. Ekranın gösterdiği hiçbir şeyi etkilemeyen diziler — tuş takımı kipleri, karakter kümesi
++     atamaları, klavye protokolü pazarlığı, kabuk bildirimleri — kabul edilir ve
++     yok sayılır; öykünücünün anlamlandıramadığı bir dizi bir `Pty.Error` bildirir.
+
+@ 0 8 0 1ae789e94d38974b0ba53cbe5158be3c
++         Hata `↯/s.132.1`: _an ANSI escape code could not be handled because `reason`_; burada
++         neden bir `Pty.Error.Reason`'dır. Tanımadığı ya da parametreleri geçersiz olan bir kaçış dizisi için
++         `Pty#consume` (ve `Pty.stream`) tarafından bildirilir; böylece bir test,
++         gerçek bir terminalin onları sessizce bozması yerine, bir programın bozuk diziler ürettiğini
++         keşfeder. Hataların çoğu bildirilir ve yürüyüş devam eder, bu yüzden biriktiren bir
++         strateji altında girdinin geri kalanı yine yorumlanır; geçersiz bir `SGR` parametresi,
++         sayısal olmayan bir parametre ya da aralık dışındaki bir renk numarası ise işlemi iptal eder.
++     entry .Reason   bir `Pty`'nin yorumlayamadığı, bir kaçış dizisindeki hata
+
+@ 0 5 0 1861cc12b7fe74ee0e615852aba8724c
++           row  `BadColor(n)`  4  _`n` is not a valid color number_  0 ile 255 aralığı dışında bir 256 renk indeksi
++           row  `BadOscParameter(parameter)`  5  _`parameter` is not a recognized OSC parameter_  bir başlık, bir köprü ya da yok sayılan kabuk bildirimlerinden biri değil
++           row  `BadCsiCommand(param, char)`  6  _`char` (with parameter `param`) is not a valid CSI command_  öykünücünün gerçeklemediği bir son karakter
++           row  `BadCsiEscape(char)`  7  _`char` is not valid in a CSI escape sequence_  bir denetim dizisi içinde bulunamayacak bir bayt
++           row  `BadFeEscape(char)`  8  _`char` is not a valid Fe escape_  ardından bilinen hiçbir diziyi başlatmayan bir karakter gelen bir `ESC`
+
+@ 0 1 0 06265d32a5d867800a8839c85962c0d2
++ entry .Style   bir hücrenin görünüşü: sekiz öznitelik bayrağı, iki renk ve her rengin varsayılan olup olmadığı
+
+@ 0 5 0 1f2c7dbc8a2a121a0c5b44da3296e275
++       `Style`, `yossarian.internal` içinde bildirilen ve buraya dışa aktarılan, bir `Long` üzerinde opak bir türdür;
++       genişletme metotlarıyla okunur: `bold`, `faint`, `italic`, `underline`, `blink`,
++       `reverse`, `conceal` ve `strike` bayraklardır, `foreground` ve `background`
++       `Chroma` olarak renklerdir; `defaultForeground` ve `defaultBackground` ise her rengin
++       çıktının seçtiği bir renk değil, terminalin kendi varsayılanı olup olmadığını söyler.
+
+@ 0 5 0 04a69190b0d364b51c7420eb1b7dcd1f
++       Bu ayrım bir işleyici için önemlidir. Yeni bir hücre ve `SGR 0`,
++       `SGR 39` ya da `SGR 49`'dan sonra yazılan bir hücre varsayılan renklere sahiptir: `Chroma` yalnızca bu öykünücünün
++       onlar için gösterdiği renktir (siyah üzerine beyaz) ve ekranı kendi temasıyla çizen bir işleyici
++       kendi renklerini kullanabilir. Çıktının açıkça ayarladığı her renk, varsayılan renk değerine eşit olsa bile,
++       bayrağı temizler.
+
+@ 0 5 0 1ba11c65ad3de138117c539ea56c9204
++       `SGR 30`–`37` ve `40`–`47` on altı renkli paletten seçer, `90`–`97` ve
++       `100`–`107` onun parlak yarısından, `38;5;n` ve `48;5;n` 256 renkli paletten (on altı renk,
++       6×6×6'lık bir küp ve 24 adımlı bir gri rampası), `38;2;r;g;b` ve `48;2;r;g;b` ise herhangi bir 24 bit
++       renkten. Bir biçem değişikliği, bir terminalde olduğu gibi, ekranda zaten bulunan hücreleri değil,
++       ondan sonra yazılan hücreleri etkiler.
+
+@ 0 2 0 0ea02f650341561b19790d4b04469f20
++       Bir biçem, bayrakları (kapalı olduğunda her adın önüne `!` konur) ve iki
++       rengiyle sıkışık biçimde incelenir: `[Bo !F !I … DF DB … …]`.
+
+@ 0 4 0 0c12c0bda19dcb0c0db3c4dd6123aee4
++         `Style = Long` opak türü. `yossarian` paketi altındaki sayfasında ayrıntılı
++         açıklama vardır; bitleri kodlayan ve çözen üyeleri buradadır.
++     entry .apply   varsayılan biçem: siyah üzerine beyaz, iki renk de varsayılan olarak işaretli
++     entry .Bits   bir biçemin 24 bitlik tek bir renk alanını okur ve yazar
+
+@ 0 9 0 1acf50b745e7b373125d7dd274e678c6
++           Bir renk, `Long`'un bir konumundaki 24 biti kaplar; `Foreground` ve `Background`
++           iki örnektir.
++       entry #apply    bir biçemin alanında saklanan renk, bir `Chroma` olarak
++       entry #update   alanı bir renge ayarlanmış bir biçem kopyası: `Style.Foreground(style) = chroma`
++     entry .Foreground   bir biçemin ön plan rengi alanı
++     entry .Background   bir biçemin arka plan rengi alanı
++     entry .chromaInspectable   bir biçemin incelenmesi için bir `Chroma`'yı paketlenmiş tamsayısıyla işler
++     entry .inspectable   bir biçemi bayrakları ve renkleriyle işler: `[Bo !F … DF DB fg bg]`
++     entry .Bit   bir biçemin tek bir bayrağı: bir öznitelik ya da bir rengin terminalin varsayılanı olup olmadığı
+
+@ 0 9 0 11b84d3a46498c621ce1b2f74f1cf044
++           `Bold`, `Faint`, `Italic`, `Strike`, `Blink`, `Underline`,
++           `Conceal` ve `Reverse` öznitelik bayrakları ile bir renk terminalin varsayılanıyken (bir sıfırlamada
++           ve `SGR 39` ya da `49`'dan sonra) ayarlanan ve çıktının ayarladığı her renkle temizlenen
++           `DefaultForeground` ve `DefaultBackground`. Bir bayrak bir biçemi `Bit.Bold(style)` ile okur ve
++           `Bit.Bold(style) = true` ile yazar.
++       entry #bit      bayrağın biçemin `Long` değerindeki bit konumu
++       entry #apply    bayrağın bir biçemde ayarlı olup olmadığı
++       entry #update   bayrağı ayarlanmış ya da temizlenmiş bir biçem kopyası
++   entry .Screen   biçemli hücrelerden oluşan bir ızgara; bkz. `yossarian.Screen`
+
+@ 0 28 0 10664a7d8251d90e1f932308b1d9c6d3
++     entry #styles    her hücrenin biçeminin dondurulmuş bir kopyası, satır satır okunmuş
++     entry #scroll    ekranın ya da bir bölgenin satırlarını belirli sayıda satır yukarı, negatifse aşağı taşır
++         `scroll(n)` tüm ekranı, `scroll(n, top, bottom)` ise `top`'tan `bottom`'a kadar
++         (dahil) satırları kaydırır; açığa çıkan satırlar boş hücrelerle doldurulur. Ekranı
++         yerinde değiştirir. Dışarı kayan satırlar atılır: geri kaydırma yoktur.
++     entry #set       bir hücreye yerinde bir grafem, biçem ve köprü yazar
++         Sütun ve satırla ya da bir hücre indeksiyle adreslenir; ekran yerinde değiştirilir.
++     entry #copy      ekranın bağımsız bir kopyası; sonradan herhangi birine yapılan yazmalar diğerini etkilemez
++   entry .bold                bir biçemin kalın olup olmadığı; `SGR 1` ile ayarlanır, `SGR 21` ya da `22` ile temizlenir
++   entry .italic              bir biçemin italik olup olmadığı; `SGR 3` ile ayarlanır, `SGR 23` ile temizlenir
++   entry .blink               bir biçemin yanıp sönüp sönmediği; `SGR 5` ile ayarlanır, `SGR 25` ile temizlenir
++   entry .faint               bir biçemin soluk olup olmadığı; `SGR 2` ile ayarlanır, `SGR 22` ile temizlenir
++   entry .conceal             bir biçemin gizli olup olmadığı; `SGR 8` ile ayarlanır, `SGR 28` ile temizlenir
++   entry .strike              bir biçemin üstü çizili olup olmadığı; `SGR 9` ile ayarlanır, `SGR 29` ile temizlenir
++   entry .underline           bir biçemin altı çizili olup olmadığı; `SGR 4` ile ayarlanır, `SGR 24` ile temizlenir
++   entry .reverse             bir biçemin renklerini yer değiştirip değiştirmediği; `SGR 7` ile ayarlanır, `SGR 27` ile temizlenir
++   entry .foreground          bir biçemin ön plan rengi, bir `Chroma` olarak
++       `defaultForeground` true olduğunda bu yalnızca bu öykünücünün terminalin
++       varsayılanı için gösterdiği renktir (beyaz) ve bir işleyici kendininkini kullanabilir.
++   entry .background          bir biçemin arka plan rengi, bir `Chroma` olarak
++       `defaultBackground` true olduğunda bu yalnızca bu öykünücünün terminalin
++       varsayılanı için gösterdiği renktir (siyah) ve bir işleyici kendininkini kullanabilir.
++   entry .defaultForeground   bir biçemin ön planının, çıktının ayarladığı bir renk değil terminalin varsayılanı olup olmadığı
++       Yeni bir hücre için ve `SGR 0` ya da `SGR 39`'dan sonra true; herhangi bir ön plan rengi
++       ayarlandıktan sonra, varsayılanın renk değerine eşit olsa bile, false.
++   entry .defaultBackground   bir biçemin arka planının, çıktının ayarladığı bir renk değil terminalin varsayılanı olup olmadığı
++       Yeni bir hücre için ve `SGR 0` ya da `SGR 49`'dan sonra true; herhangi bir arka plan rengi
++       ayarlandıktan sonra, varsayılanın renk değerine eşit olsa bile, false.

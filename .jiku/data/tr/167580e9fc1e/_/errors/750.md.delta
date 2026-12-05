@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 198496c7999977bd08ee9e3009a45d42
++ CoDL'u ve onun ikili biçimi BCoDL'u gerçekleyen `cellulose` modülü
++ kaldırıldı. Onun rolünü, ikili kodlaması BinTEL olan [TEL](/doc/soundness/modules/tel.md) üstlenir.

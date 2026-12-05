@@ -1,0 +1,470 @@
+jiku 2 language
+
+% 0 1 0 0aa7e74db567b4831d0dc81ff895a17b
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Hakkında
+
+@ 0 3 0 13cb4f68643a8d220eb9db4eab8124ac
++ [CBOR](https://en.wikipedia.org/wiki/CBOR), JSON'un ikili bir akrabasıdır. Aynı veri modeline
++ sahiptir, ancak insanlar için okunaklı değil makineler için sıkı biçimde kodlanır ve
++ [RFC 8949](https://datatracker.ietf.org/doc/html/rfc8949) olarak standartlaştırılmıştır.
+
+@ 0 3 0 015c85d1292c97d01611ae22711fd0e9
++ Metin tabanlı biçimlerle aynı arayüzle okunur ve yazılır. Baytlar bir `Cbor` değerine
++ ayrıştırılır. Case class'lar [türetilmiş][derivation] kodeklerle ona dönüştürülür ve ondan geri alınır.
++ Gezinme, güncellemeler ve mercekler [JSON](json.md) ve [YAML](yaml.md) için olduğu gibi çalışır.
+
+@ 0 1 0 00ba26345b6873d30caa289219891e19
++ ### İkili veri alışverişi üzerine
+
+@ 0 3 0 1d22ec9e4ca0e108098ceefaa69505d1
++ JSON okunabilirliğinin bedelini baytlarla ve ayrıştırma süresiyle öder. Veriyi hiçbir insanın
++ okumadığı yerlerde, örneğin bir cihaz protokolünde, bir önbellek girdisinde ya da bir ileti
++ kuyruğunda, bu bedel hiçbir şey kazandırmaz. CBOR, JSON'un eşlem, dizi, sayı, metin ve bayt dizisi biçimini sıkı bir ikili biçimde korur.
+
+@ 0 4 0 16cdd148f1ebfed41f82ab5b586714e9
++ İkili biçimler genellikle metin tabanlı karşılıklarınınkinden çok daha hantal, bayt kurcalayan
++ API'ler aracılığıyla kullanılır. Burada CBOR, metin tabanlı bir biçimin tüm olanaklarına sahiptir:
++ türetilmiş kodekler, nedenleri olan türlü hatalar, dinamik erişim ve optikler. Sıkı biçimi
++ seçmek koda hiçbir ifade gücü kaybettirmez.
+
+@ 0 3 0 1a7c28911c81c822085fb5a23e17be06
++ Kodek türden türetilir; bu yüzden tür şemanın kendisidir. Kodlamanın
++ [doğruluğu](../../philosophy/correctness.md) testlerden değil, tanımdan
++ kaynaklanır.
+
+@ 0 2 0 0c17d3ff00e9ad521a168794996ea02d
++ Her şey `soundness` paketinden gelir. Örnekler her hatayı bir istisna olarak fırlatır ve son
++ içe aktarma, sonuçlarını yazdırmalarını sağlar:
+
+% 2 1 0 0a014aa077766c0e19cc2515b4eb1aa8
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 126ea9b3e0450b920c7880db223bf337
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 1 0 174e339ee5ceabff091d520aa1b0e1c7
++ ### Kodlama ve kod çözme
+
+@ 0 1 0 0de710a63d1e11940483607e12966092
++ `in[Cbor]` bir değeri bir `Cbor` değeri olarak kodlar, `as` ise birini bir türe çözer:
+
+% 2 1 0 14dc84a2bbb04f7f0cbf531ccbda86ff
+
+% 0 1 0 11d3fce420acb6b31579ecde9a021563
+
+% 0 1 0 06d7e7b4a9cc1f231de1ae705d39655e
+
+% 1 1 0 0ae6af0b355b626508990d4248642059
+
+% 3 1 0 0126fb71f62a13f416bebf2112828b46
+
+% 4 1 0 0457659abc0b791b1db1e73c9187dab5
+
+% 5 1 0 081bf2ead08971d01c53ffda7f3e2701
+
+% 0 1 0 16961ba24f67a8350b17658aad92555a
+
+% 1 1 0 0dc3956086204a5219520a09e0ce0456
+
+@ 0 2 0 175c7ad4fc53307c09c9eb36a74eb112
++ Bir `Cbor` değeri bir ağaçtır. `Cbor.unseal` onu baytlarına serileştirilen bir `Cbor.Ast` olarak
++ açığa çıkarır:
+
+% 2 1 0 0dac70e087744c721fb2f35ae843ad80
+
+% 0 1 0 04776ed941cccf621c4cfc8c6131310b
+
+% 1 1 0 1604747b9dfaadcc0de1b34e8a282761
+
+@ 0 2 0 02a4cffda91603431906c6b49af23af1
++ Baytlar, ister bütün olarak ister öbeklerden oluşan bir [akış](streams.md) olarak gelsin,
++ `read[Person in Cbor]` ile tek adımda doğrudan bir türe geri okunur:
+
+% 2 1 0 107a58b2b1e47bc80460f388b30e06a9
+
+% 3 1 0 040d01adf36aed9e1f96b1e3e1c01017
+
+% 4 1 0 1313dd8d39cc63df0fcaac24603f26b9
+
+% 0 1 0 10ebe3a8bcc51b1c0fbf4d7459fa2180
+
+% 0 1 0 1910d92d472a190a0f38b5ff7442c4bd
+
+% 1 1 0 0711d8665c63e6fc0a37c1ecb3396950
+
+@ 0 2 0 1c30f4e6a2b3ea5618bf0ff9f5388ead
++ Yazmanın iki adımı da aynı şekilde birleşir. `in[Data over Cbor]` bir değeri doğrudan
++ baytlarına kodlar ve `read[Person in Cbor]`'un aynadaki karşılığıdır:
+
+% 2 1 0 10885f3260873d4505fc9f34e7853d22
+
+% 3 1 0 084e1160946a1d841b49e2da168f4aae
+
+% 4 1 0 13aab4f09ba7500d17559b246ee9fb69
+
+% 0 1 0 0d967ba9256e7d53133ab875081346a5
+
+% 1 1 0 0d6b4294cf84f1f507cc032201a05099
+
+@ 0 1 0 1ac58c08105dbde5177030615f2a15ce
++ Aynı `Person`, sıkı [JSON](json.md) olarak yazıldığında 26 bayttır.
+
+@ 0 2 0 197bb7f71cb6e7ec1927b4db86e9526d
++ `@name[Cbor]` [ek açıklaması](annotations.md), kodlanmış eşlemdeki bir alanı yeniden adlandırır.
++ Mühürlü bir hiyerarşi, bir kez bildirilen bir ayırt ediciyle kodlanır:
+
+% 2 1 0 105a21c6926639a513f2bee537a6ddab
+
+% 0 1 0 02db9e1b73d5c5521143ec73eac70fbe
+
+% 0 1 0 1cc829c7966ae5510546cd22e946cc3b
+
+% 0 1 0 18810d85a35ec0131eac8a39663bb6a7
+
+% 0 1 0 18d56cdc91da34b007e9bdbb945fe3d9
+
+% 0 1 0 17cbf1c1b2f88a950c0158720124ea99
+
+% 1 1 0 1c38c0f5c79024af1adb2eee1785e38d
+
+% 3 1 0 09985cddd9e7414d03dd4e2ea7e7f489
+
+% 4 1 0 1bd50b4fb774a3ca1d7b0c15afd448cd
+
+% 5 1 0 1701a4bdf1371b5d05c0c88949500894
+
+% 0 1 0 0bc6e77113dc267b141f2ab6ff708bbb
+
+% 1 1 0 097f7f1719953bfd116b43e7cd67891b
+
+@ 0 1 0 144fe1e096ebc90c106331620bc1b49e
++ ### İsteğe bağlı alanlar
+
+@ 0 3 0 00302a73721be86e1b840ffecec7ccf8
++ Bir `Optional` alan, ayarlanmamış olduğunda eşlemin dışında bırakılır; varsayılanı olan bir
++ alan ise eşlemde bulunmadığında bu varsayılanı alır. Böylece bir ileti, kendisinden eski
++ okuyucuları bozmadan yeni alanlar kazanabilir.
+
+@ 0 3 0 00b41b36d46ad4cf014b02009bf74a2f
++ Bir `Optional` alanın okunması, şu belgenin açıkladığı politikalara uyar:
++ [Kod çözme](decoding.md#policies-for-optional-fields). Her biri ayrı ayrı,
++ `optionalityOptions` paketindeki bir given ile değiştirilir:
+
+% 2 1 0 0cc71aad7ad741f400c005aec8d8cfa3
+
+@ 0 6 0 1f32c166cb54137100466137e13ffafa
++ column  Bir alan şöyleyse
++ column  Şöyle okunur
++ column  Şu durum hariç
++ row  eşlemden çıkarılmış ya da `undefined`  `Unset`  `strictCborAbsence` bunu hata yapar
++ row  bir CBOR `null`  `Unset`  `strictCborNulls` bunu iç kod çözücüye iletir
++ row  mevcut ama iç kod çözücü tarafından reddedilmiş  bir hata  `lenientCborFaults` bunu `Unset` olarak okur
+
+% 1 1 0 15b02f5f43f774eb03af51afac3759dc
+
+@ 0 1 0 0c684a1d814035a205c1555871f0304a
++ Burada bir sayının yerine bir metin konur ve hoşgörülü politika onu `Unset` olarak okur:
+
+% 2 1 0 17bdd22cc9970ded110ffa7b32846d7f
+
+% 0 1 0 1f475b1102b27d1d120eb51f49ad9fc4
+
+% 0 1 0 07ff2c9f0b0eaff2022a98b58d693ac6
+
+% 0 1 0 0b7114d37596942708a6dbd3e3b615fc
+
+% 0 1 0 161be2cda6b84eac16b1d21303956ac2
+
+% 0 1 0 0f2c16441a98695914951dce76cff619
+
+% 1 1 0 10ae5639ef490fb401d3b4b2ff5f9718
+
+% 3 1 0 0bd61d98600006021bd4ee902295507b
+
+% 4 1 0 0c2facd88dac618401ca35069e1c9ea2
+
+% 5 1 0 0e54c3deba3c75161a6cbacf066b1ffb
+
+% 0 1 0 141aa914cc85d2ba18f3063adf07bb9c
+
+% 1 1 0 025a8f2a135c61c505e514d4fa7786b8
+
+@ 0 1 0 0a429356bc825bc3171873cfbd26352d
++ ### Gezinme ve güncelleme
+
+@ 0 2 0 18382c63453d8dfa0d124df00b5c7e4d
++ Dinamik erişim etkinleştirildiğinde bir eşlemin alanları üye olarak okunur ve bir dizi dizinlenir.
++ Bir alana atama yeni bir değer verir; `Unset` atamak ise alanı kaldırır:
+
+% 2 1 0 1cf656f43d618a1b0b42167b9028ea29
+
+% 0 1 0 044fb166331dd0d504a62e2486cae76d
+
+% 0 1 0 0f91e092d72589c31a1c3665709f237a
+
+% 1 1 0 17d1d2d38d697eca17f63912480edf54
+
+% 3 1 0 13f609c0ccb7212b1ede95a81f9b0cb4
+
+% 4 1 0 00920bc560d4bdc40b3f6c2776654944
+
+% 5 1 0 11a909349cf7a5710e1cae9b293df5e3
+
+% 0 1 0 156f6e4c658eaab81898ebd818428fae
+
+% 0 1 0 1533208883c6b0c1163d5a85455bd723
+
+% 1 1 0 1fe25cc573d2fc6a019f13ad94548039
+
+@ 0 3 0 07e617d667e62a91007ee2f5a76f3170
++ İçe aktarma, `Cbor is Dynamical` iznini kapsamının geri kalanına verir.
++ `dynamically[Cbor]:` ise bunu yalnızca tek bir bloğa verir;
++ [JSON](json.md#fields-as-members) bunu açıklar.
+
+@ 0 2 0 013646e4035d8a150837bad8584698e4
++ Daha derin bir güncelleme, birçok öğeyi aynı anda değiştirmek için `Each` ve `Filter`
++ optikleriyle bir [mercek](optics.md) kullanır; tıpkı metin tabanlı biçimlerde olduğu gibi.
+
+@ 0 1 0 0bf26d8387ce219a0f44a7f777d37446
++ ### Doğrudan oluşturmak
+
+@ 0 1 0 0b38fc37b981cbcf0d2dbd7b2bffcd70
++ Hiçbir case class uymadığında, bir CBOR eşlemi adlandırılmış argümanlardan oluşturulur:
+
+% 2 1 0 1e54113d5f0b629e0b0bc1b3a2d6c7f1
+
+% 3 1 0 1e10f0a5c30f9f730eb2d5698a93853b
+
+% 4 1 0 05ba0050ddceab61154b64bf6896a75b
+
+% 0 1 0 1c4ec162c42848a904d9afebccfecb47
+
+% 1 1 0 0a3adf8667cfba5916c940c32329115b
+
+@ 0 1 0 133b7d47e26d887d1ef8815c05a1ce11
++ ### Tanılama gösterimi
+
+@ 0 3 0 06bc0739897b3a6915bbfd6ba93363f6
++ RFC 8949, CBOR'un insan tarafından okunabilir bir gösterimini tanımlar. Bu, biçimin onaltılık
++ dökümün karşılığıdır, ama gerçekten okunabilen bir karşılığı; `show` da bunu üretir. Bir bayt
++ dizisi `h'…'` olarak, diziler ve eşlemler ise JSON benzeri karşılıklarıyla yazılır:
+
+% 2 1 0 1be0d1ed18d497ca1e67a2ad882b2ff1
+
+% 3 1 0 01cc52b028420cb405f67b68c22ff006
+
+% 4 1 0 0ab895f39f8875d718f5c6c304a65bc6
+
+% 0 1 0 1939321c462c7e3106343eeb535dd083
+
+% 0 1 0 1cbb9ed89d817a010dc56278837ba561
+
+% 1 1 0 01dd2de9cc791402156cc6e7c029daea
+
+@ 0 3 0 1b7afe2b4220f08d0950299d333fd38f
++ Bir ileti olması gerektiği gibi olmadığında başvurulacak şey budur. Gösterim, baytların ne
++ anlama geldiğini biçimin kendi sözcükleriyle söyler. [Taban kodlaması](base-encoding.md)
++ `hex"…"` değişmezlerini açıklar.
+
+% 0 1 0 140952e0eb3777530cc4641fed18cda7
+
+@ 0 4 0 14221ced43994d8c1d10c28e8da27ab0
++ CBOR etiketleri bir değeri anlamıyla açıklar. Etiket 1 bir dönem zamanıdır, etiket 2 büyük bir
++ tamsayıdır ve kayıt yüzlerce etikete uzanır. Etiketli bir değer hem etiketini hem de içindeki
++ değeri korur; böylece etiket taşıyan bir belge onları kaybetmeden okunur ve yazılır. Bu baytlar,
++ 1363896240 tamsayısını saran etiket 1'dir:
+
+% 2 1 0 0185d5a2dc44601d0f8dd7b713f79e33
+
+% 0 1 0 12def72eacffbe8f0e95b4d9b32c8d24
+
+% 0 1 0 13d9ba12116c9da50b2346d78b6da5b9
+
+% 1 1 0 0e74c39a6eee4664147558db50ea479c
+
+% 3 1 0 1db63bb2ec0a31c616326d1b15fceff5
+
+% 4 1 0 1a07acbaee13a25a03ae2b01cab69366
+
+% 5 1 0 1a03d3356779c5fc18fb59f67a80f514
+
+% 0 1 0 074ffe19ba0a0d251bedfb374e64c0f4
+
+% 0 1 0 1df9fc1edfcddcca1c325380971173f2
+
+% 1 1 0 049f1107507128241c57e87c9638f8f4
+
+@ 0 1 0 0cc2c6ad40b665a60a8186deeb082e3f
++ ### Hatalar
+
+@ 0 2 0 1b7ffb6f89cc41fd1dff9cf10d043375
++ Bozuk biçimli bir belge ya da yapılamayan bir dönüşüm, belirli bir nedenle bir `Cbor.Error`
++ bildirir. Bir protokol hatası onaltılık dökümden değil, hatadan teşhis edilir:
+
+% 2 1 0 0b56f20454d84bfb0502e0628b783f58
+
+@ 0 13 0 198eeb073557313903d0dae4a3e05a94
++ column  Gerekçe
++ column  Ne zaman bildirilir
++ row  `Truncated(offset)`  girdi bir değerin ortasında biter
++ row  `Reserved(offset, byte)`  bir baş baytı CBOR'un ayırdığı bir bayttır
++ row  `BadSimpleValue(offset, value)`  basit bir değer geçersizdir
++ row  `InvalidUtf8(offset)`  bir metin dizesi geçerli UTF-8 değildir
++ row  `Overflow(offset)`  bir tamsayı bir `Long` için fazla büyüktür
++ row  `UnexpectedBreak(offset)`  bir break durdurma kodu beklenmediktir
++ row  `Trailing(offset)`  değerin sonundan sonra baytlar gelir
++ row  `OutOfRange`  bir dizi dizini aralık dışındadır
++ row  `NotType(found, expected)`  bir değerin türü yanlıştır
++ row  `NonStringKey`  bir eşlem anahtarı dize değildir
++ row  `Absent`  bir değer mevcut değildir
+
+% 1 1 0 1008d72f4a413a8c0fef36afeca5e419
+
+@ 0 4 0 1904ba9f990acc8711c4ea354d2a27ba
++ Bir ayrıştırma hatası, oluştuğu baytın konumunu taşır; bu da ikili bir biçim için teşhisin
++ tamamıdır. Bir değerin ortasında biten girdi, gelmesi gereken baytın konumunu adlandırır.
++ Fazladan baytlar, fazlalığın nerede başladığını adlandırır. Ayrılmış bir baş baytı hem
++ konumunu hem de değerini adlandırır.
+
+@ 0 1 0 12f82d488025786505838c2a831d96b0
++ Bu baytlar üç öğeli bir dizi vaat eder ve iki öğe teslim eder:
+
+% 2 1 0 14a21e218417264e1668b6ec3bab914a
+
+% 3 1 0 17ea6daf390feab102e70e63af54168a
+
+% 4 1 0 1785c2737893c5350e03100b96ccef9c
+
+% 5 1 0 1070e9b05535142e09d6ba644fd5f146
+
+% 0 1 0 11fccc894503e3a2069d2b4ae6b55c90
+
+% 1 1 0 0bd856ffc680e03514f98c113bef3521
+
+% 3 1 0 1b0f2280ee0bfb30181789d932d8be9c
+
+% 4 1 0 136674246305cfdf18c206eeb9bd2fc3
+
+% 5 1 0 0861879966e441aa16a87e91cfd6ee1d
+
+% 0 1 0 12b06cf81e7cb7b717cf84614a682beb
+
+% 1 1 0 1e71bf4bc23290481ea5b41847142105
+
+@ 0 1 0 1126327ccf5ff0bd12013462d50465f4
++ Yanlış türe yapılan bir dönüşüm de aynı açıklıkla bildirilir:
+
+% 2 1 0 16fe39c1896c06811f8869fd9df074ec
+
+% 3 1 0 01b0889db290171c12f158f60c0f434f
+
+% 4 1 0 04e8f17ec9a4baff116a9bd04561fa6e
+
+% 5 1 0 18d13c40cd4fa3cf09c07ad2d1720581
+
+% 0 1 0 19c43a75b6c7388707a712433e6cfa94
+
+% 1 1 0 158a63b0c6c9e2fd0b90a613e72950b5
+
+@ 0 1 0 0d7d72dd795d6afd0ab45189385226ce
++ ### Doğrudan ayrıştırma
+
+@ 0 2 0 08d37d8384e244600779196b79c13f30
++ `Cbor.Parsable` örneği olan bir tür, hiçbir ara ağaç olmadan doğrudan baytlardan okunur.
++ Örnek [derleme zamanında][compiletime] türetilir ve tam o biçim için bir ayrıştırıcı oluşturur:
+
+% 2 1 0 017cf1f5d30a01400b3d63da053fb3dd
+
+% 3 1 0 03f127ddeab0734d1b2f5077cb2d2b4f
+
+% 4 1 0 09c44f6f610f07630bec2de87878c025
+
+% 0 1 0 1f5654498625134507353d6e509f5d7b
+
+% 0 1 0 040cefdfe6867c0c167b3575c426d8d4
+
+% 0 1 0 1a8c4371301e9dbf1b7f41338b79422d
+
+% 1 1 0 073a1aebc91eb3e91a150bac7e5f4cee
+
+@ 0 3 0 13519c187c549a881aebc9814d441fe7
++ Türetme adıyla içe aktarılır. Mühürlü bir hiyerarşi ve türü elle yazılmış bir `Inlinable`'a
++ sahip bir alan, ayrıca ayırt ediciyi ve bu örnekleri kod derlenirken değerlendiren
++ `breviloquence.staged` modülüne de ihtiyaç duyar.
+
+@ 0 4 0 046dd874c9fca23e02c3146609f09117
++ Bir akıştan okuma da aynı şekilde çalışır ve girdi hiçbir zaman önceden birleştirilmez.
++ Ayrıştırıcı her öbeği geldiği anda okur; böylece iki öbeğe bölünmüş bir değer, bütün olarak
++ gelen bir değerle tamamen aynı şekilde okunur. Tutulan bellek belgeyle değil, okunan tek öğeyle
++ sınırlıdır. `read[Cbor]` de öbekleri geldikçe okur, ancak ağacın tamamını oluşturur.
+
+@ 0 1 0 1abd37e896cbdb3e12c3207c12bff33f
++ ### Doğrudan yazdırma
+
+@ 0 2 0 122856a995529971091ec9e963eb1589
++ Aynı türetme yazma tarafını da üretir. Bir `Cbor.Printable`, bir değerin baytlarını hiçbir
++ ağaç olmadan doğrudan yazar ve `in[Data over Cbor]` var olduğu her yerde onu kullanır:
+
+% 2 1 0 09271e6af7bd648110744a593404c8b2
+
+% 3 1 0 10241ae142ecaf1b0ba4035ca2e3d2bd
+
+% 4 1 0 04bfbc7eafa26aa6042dc1712f66a5c6
+
+% 0 1 0 172c69bba48d0ecf07985626ea524527
+
+% 0 1 0 0c1fa88d4b6fd1d80d9318d2cb8c7806
+
+% 1 1 0 0d6943e060b45bb406ae42aa986a2385
+
+@ 0 3 0 1343bc2dc5f9fe3c1310fb53a02f107b
++ Baytlar, türetilmiş kodlamanın yazdığı baytların tam aynısıdır. `Cbor.Printable.emit` onları
++ blok blok yazar ve her blok dolduğunda onu bir fonksiyona iletir; böylece bir değer, kodlamasının
++ tamamı hiçbir zaman tutulmadan gönderilebilir.
+
+@ 0 1 0 1c555ed5399ee61c077ba377bf165e62
++ ### Her tür için yolu seçmek
+
+@ 0 3 0 1fc088dc7f2dc7e01050d70aef829801
++ Bir kayıt, `derives Cbor.Direct` ile her iki örneği aynı anda companion nesnesine üretebilir.
++ Ardından tek bir içe aktarma, kapsamdaki her kayıt için yolu seçer. Kayıt olmayan bir tür,
++ jenerik bir case class ya da mühürlü bir hiyerarşidir:
+
+% 2 1 0 010c759e3f4a64161bddc2668c746bfa
+
+% 0 1 0 045ed05bf2334f7915bbdf3e5346fef9
+
+@ 0 5 0 1e32f01fea447fd2138cb65a4cc61979
++ column  Bir kayıt için
++ column  Başka her tür için
++ row  `codecs.direct`  üretilmiş bir ayrıştırıcı ve yazıcı  kendine ait doğrudan bir örneği yoksa türetilmiş kodekler
++ row  `codecs.derived`  doğrudan bir örnek olsa bile türetilmiş kodekler  türetilmiş kodekler
++ row  `codecs.strict`  üretilmiş bir ayrıştırıcı ve yazıcı  doğrudan bir örneği yoksa türü adlandıran bir derleme hatası
+
+% 1 1 0 0bc3dae46640c00612bedd66e8f1ac1e
+
+@ 0 2 0 15ea4a3415a3ee460a3b16064e0bf359
++ `codecs.strict` altında `read[Play in Cbor]` ve `in[Data over Cbor]` hiçbir zaman ağaca geri
++ dönmez. Kipler birbirinin alternatifidir; bu yüzden her seferinde yalnızca birini içe aktarın.
+
+@ 0 1 0 05e698dc3a16622d191bb8b38a8e39ad
++ ### HTTP üzerinden CBOR
+
+@ 0 3 0 15c3fb684b7921a70ec4566423484d13
++ Bir `Cbor` değeri, `application/cbor` medya türüyle bir istek gövdesi ya da yanıt gövdesidir
++ ve bir gövde vardığında geri ayrıştırılır. Böylece ikili bir API, bir [JSON API'si](json.md#json-over-http)
++ ile aynı kodla tüketilir ve sunulur. Yalnızca biçimin türü farklıdır.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### İlgili konular
+
+@ 0 1 0 1880def239f995951e7c76b15d61a728
++ - [İkili veri](binary-data.md), CBOR'un yazıldığı baytları açıklar.

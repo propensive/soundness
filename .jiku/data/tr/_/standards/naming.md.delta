@@ -1,0 +1,181 @@
+jiku 2 language
+
+@ 0 1 0 03e11e70016f3c9e06b420d724906b93
++ # Metot Adlandırma Gelenekleri
+
+@ 0 5 0 0adab9a619d1f8cc0fe657a8151b4bb3
++ Bu belge, kod tabanı genelinde tutarlı biçimde kullanılan adlandırılmış fabrika ve ilklendirme
++ metotlarının kanonik anlamlarını tanımlar. Adların *neden* oldukları gibi seçildiği için —
++ öbek oluşturan metotlar, sözcük uzunluğunda tür parametreleri ve tüm ad alanı genelinde
++ benzersizlik — [adlandırma](../philosophy/naming.md) ve
++ [zarif düz yazı](../philosophy/elegant-prose.md) belgelerine bakın.
+
+@ 0 1 0 03d183e4e326b30919e360b515dd8617
++ ## Standart adlar
+
+@ 0 1 0 15bdca24cb76d3bf12dff81f81950fea
++ Her adın tek bir anlamı vardır; aşağıdaki bölümler her birini ayrıntılı olarak verir:
+
+% 2 1 0 05111a77653eae0513c69c39cf24d309
+
+% 0 1 0 04c7c11ae2cccb061b912f829b113243
+
+@ 0 11 0 1a6d8b0f3176947d0ebf17ce557c2f90
++ column  Konum
++ column  Anlam
++ column  Örnekler
++ row  `apply`  standart  mümkün olan her yerde kullanılan varsayılan fabrika
++ row  `build`  standart  çağıranın sağladığı bir geri çağırmanın yönettiği birleştirme  `Data.build`, `Text.build`, `Specification.build`
++ row  `create`  standart  dış bir sistemde bir kaynağı var eder  dizinler, dosyalar, soketler, FIFO'lar
++ row  `make`  standart  mevcut bir `apply` yanında, dinamik olarak adlandırılmış girdilerden oluşturma
++ row  `initialize`  standart  yinelenebilir bir işlemin tek bir çalıştırması için yeni bir bağlam  `Hash.initialize`, `Aes.initialize`
++ row  `init`  standart dışı  yalnızca `git init` komutundan sonra gelen `Git.init`  `Git.init`
++ row  `construct`  standart dışı  yalnızca `wisteria.ProductDerivation.construct`  `ProductDerivation.construct`
++ row  `of`  standart dışı  bir türü `X of Y` biçimine daraltan özel bir dönüşüm
+
+% 1 1 0 0f33c31fcdee626301644907633d969a
+
+% 0 1 0 17a0192866c35e6b00588126be21f3f3
+
+@ 0 3 0 194f1dfb395f601919e8db1318a5e76e
++ Standart Scala fabrika metodu. Mümkün olan her yerde kullanılır. Bu belgedeki diğer tüm adlar
++ `apply` kullanılamadığı için vardır — genellikle mevcut bir `apply` ile aşırı yükleme
++ çözümleme çakışmaları nedeniyle.
+
+% 0 1 0 1587cb14a269644a11f50580bfb3040b
+
+@ 0 2 0 1b4ef045e70539751d169607489ca6c5
++ Oluşturmayı yöneten, çağıranın sağladığı bir geri çağırma aracılığıyla bir örneği birleştirir.
++ İki somut biçimi şunlardır:
+
+@ 0 6 0 0732f7cd3592b8bf1056d759a3a43a21
++ - **Ayır → değiştir → dondur**: değişebilir bir ara yapı ayrılır, doldurulmak üzere
++   çağıranın lambdasına geçirilir, ardından değişmez bir sonuca dondurulur.
++   Örnekler: `Data.build`, `Array.scribe`, `Text.build`.
++ - **Kaynak veriden geri çağırmayla yönetilen birleştirme**: çağıran, bir köken değerden
++   alanların nasıl çıkarılacağını ya da dönüştürüleceğini belirten bir fonksiyon sağlar.
++   Örnekler: `Specification.build`, `Addressable.build`.
+
+@ 0 2 0 132ea1f351cdc8be119bc29194023d6d
++ Her iki biçimde de çağıran, bitmiş değeri doğrudan sağlamak yerine fonksiyon argümanı
++ aracılığıyla birleştirme sürecini denetler.
+
+% 0 1 0 0f0f0e2fb7f320fa1cc5a63efc05fc2c
+
+@ 0 4 0 05087d5dcc2e87cd0df908e02785ea74
++ Dış bir sistemde bir kaynağı var eder ve her zaman yan etkileri vardır. Dosya sistemi
++ kaynakları (dizinler, dosyalar, soketler, FIFO'lar) için kullanılır.
++ `apply`/`build` metotlarının saf olmayan işlemler için
++ karşılığıdır.
+
+% 0 1 0 1873a23489c3c36b0f199470c3d85b28
+
+@ 0 4 0 072c23fdde042b491ce667733c2a2e64
++ Dinamik olarak adlandırılmış girdilerden bir değer oluşturur ve bir `applyDynamicNamed`
++ gerçekleştirimine karşılık gelir. Diğer fabrikalar dinamik adlı parametreler kullanabilse de
++ `make`, dinamik olmayan başka bir `apply` metodunun zaten var olduğu yerde
++ kullanılır.
+
+% 0 1 0 09dadde8cb66d43d047503c45ea29022
+
+@ 0 7 0 0bac543749c63a2019f4c54eac969217
++ Yinelenebilir bir işlem için yeni bir işletim bağlamı döndürür. Örnekler arasında
++ yeni bir karma özeti çalıştırması (`Hash.initialize`), bir şifre örneği
++ (`Aes.initialize`), açık bir dosya aktarımı (`Openable.initialize`) ya da yeni bir
++ oturum (`McpServer.initialize`) bulunur. İşlem saf olabilir ya da kaynak edinimini
++ içerebilir; bu durumları birleştiren, sonucun sıfırdan yeniden başlatılabilen bir işlemin
++ tek bir kullanımının başlangıcını
++ temsil etmesidir.
+
+@ 0 1 0 1a58b0e6bb5f83d00fed5a36a97e4ad0
++ ## Standart dışı adlar
+
+% 0 1 0 15dad777cf39f0a4010ae37861b9fb27
+
+@ 0 2 0 1855054d6b9a80c70c3839961d6576b4
++ Yalnızca `git init` CLI komutunun adlandırmasını izleyen `Git.init` için
++ kullanılır. Başka her yerde `initialize` tercih edilir.
+
+% 0 1 0 1e92a0c0e4f46ce8181792b70b39f4d0
+
+@ 0 3 0 18e5aff42653ad911f8af18a8862e953
++ Yalnızca `wisteria.ProductDerivation.construct` için ayrılmıştır. Bu, derleme zamanı
++ tür sınıfı türetmesinde kullanılan bilinçli bir özel durumdur ve genel fabrika adlandırma
++ düzenini izlemez.
+
+% 0 1 0 14e2e0a3a949744e08288c970ed8c21a
+
+@ 0 4 0 0e5462cb1c2bad5a14d377b49f92ad18
++ Yalnızca bir türü hayali parametreli `X of Y` biçimine daraltan bir örnek metodu olarak
++ kullanılır. Gövde her zaman bir dönüşümdür (`asInstanceOf`) ve dönüş türü
++ tam olarak `this.type of topic` olur. Bu metotlar kendi paketlerine
++ özeldir.
+
+@ 0 1 0 09851360f6913ae00e36d0bb49639d4a
++ ## `unsafe` öneki
+
+@ 0 5 0 1c3e739d695f9de00fe56df7961f0db7
++ `vacuous.Unsafe` değerini bir `using` parametresi olarak alan bir metot kapılıdır: çağıranı
++ belirteci tutmalıdır; bu da pratikte `(using Unsafe)` yazmak ya da bir `unsafely` bloğunun
++ içinde bulunmak demektir. Böyle her metot, `unsafe` önekiyle ve ardından büyük bir harfle
++ adlandırılır — `unsafeBuffer`, `unsafeAttested`, `unsafeChild` —
++ böylece sınır yalnızca imzada değil, çağrı noktasında da görünür.
+
+@ 0 4 0 0a3b769253dacf9919964dd01c8de7ea
++ Bu denetlenir. Consequent kuralı `S1.1` her bileşen için `strict` düzeyindedir; bu yüzden sıradan
++ bir adla kapılı bir metot derlemeyi başarısız kılar. Ad bir önek alamadığında metot muaf tutulmak
++ yerine yeniden adlandırılır: `Regex.apply(parts)(using
++ Unsafe)`, `Regex.unsafeFrom(parts)` oldu.
+
+@ 0 3 0 036ec849c45cffc50eaa0c7faba0005c
++ İki tanım kuralın dışındadır, çünkü ikisinin de önek alacak bir adı yoktur: bir
++ yapıcı ve türe göre celbedilen bir `given`. İkisi de yine kapılıdır ve kapının neden sağlam
++ olduğuna ilişkin gerekçe yanlarındaki bir yorumda yer almalıdır.
+
+@ 0 2 0 02fd982e0c8f66941ead3185c26de225
++ Tersi — `unsafe` önekli bir metot kapılı olmalıdır — `S1.2` kuralıdır ve şimdilik katı değil
++ öneri niteliğindedir. Sekiz tanım onu bozar:
+
+% 2 1 0 0fe376c0e9ac1b3618138b344e57a631
+
+@ 0 2 0 04d97bbd107ea5781a8c8760265dea44
++ column  Bileşen
++ column  Tanımlar
+
+% 0 1 0 01f22307b9002ced1028d7065ee284ee
+
+@ 0 1 0 0c8223e0db0ff23a17af6ed4966fec93
++ row  vacuous  `Optional.unsafeGet` (genişletme grubuna özel)
+
+% 0 1 0 03baf2dc658d817f0cf9d236a3d8bd2c
+
+% 0 1 0 04a20e72f90900330a4a0c029413c786
+
+% 1 1 0 1c0e93a3adfa6c2814bd846956d56b4d
+
+@ 0 1 0 04d3eea5f681c6011b566c011fc7a9ac
++ (`archimedes.Ergo.unsafeInterpolate`, ortam stratejisinin eritilmesinden bu yana kapılıdır.)
+
+@ 0 8 0 125d0e603d9b774006380070d124d5eb
++ Bunları kapılı kılmak istenen bir şeydir ve reddedilmemiş, bir takip işi olarak izlenmektedir: bir deneme,
++ değişikliğin yüzlerce çağrı noktasına ulaştığını gösterdi; bunların önemli bir kısmı yeniden yapılandırılmadan
++ ek bir argüman listesi alamayan iki nokta blok çağrılarıdır (girintili bir argüman üzerinde `Array.unsafeFrozen:`).
++ `Optional.unsafeGet` önce kendi
++ değişikliğine ihtiyaç duyar: bir `using
++ Optionality[optional.type]` yan tümcesi taşıyan bir genişletme grubunda yer alır ve açık bir `(using Unsafe)`
++ bunun yerine o öndeki yan tümceye bağlanır; bu yüzden metot kapılı kılınmadan önce
++ gruptan ayrılmalıdır.
+
+@ 0 3 0 0cd3d8201553f7c51ec5e69b9ac52c78
++ O zamana kadar sayım bunları `unsafe-ungated` olarak sayar; güvenilir kayıt budur:
++ derleyici aynı dosyada çevreleyen bir konumda zaten bir şey bildirdiğinde
++ bir `S1.2` uyarısı düşürülür.
+
+@ 0 2 0 00480bd6a9cd8336001ec06974cbccb7
++ Önek bir işarettir, bir izin değil. Bir güvencenin burada sona erdiğini söyler; bu, bunun neden
++ sağlam olduğuna ilişkin bir gerekçenin sonu değil, başlangıcıdır.
+
+@ 0 3 0 1e60644f1f450d7e0a0431151fd8460a
++ `unsafely` kendisi kapsanmaz: önek bütün bir sözcük olmalıdır — tek başına `unsafe`
++ ya da `unsafe` ve ardından büyük bir harf — bu yüzden belirteci sağlayan blok yapısı gereği
++ muaftır, düz `unsafe` adlı bir metot ise değildir.

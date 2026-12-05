@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 1 0 098846f338813e320125925b2770c292
++   entry .Notice   tek bir tanılama: önemi, dosyası, iletisi, aralığı, anlamsal işaretlemesi ve bolt kodu
+
+@ 0 15 0 0b65f9c3c06d5523049be85ac6e89686
++         `#markup` yalnızca `scalacOptions.semanticDiagnostics` altında `Scalac` tarafından ayarlanır: derleyicinin
++         bant içi anlamsal işaretleyicileri (U+E000 ve eşlikçileri) korunmuş ham ileti;
++         delicious kütüphanesi bunu biçemli aralıklardan, yer tutuculardan ve paketlenmiş türlerden oluşan bir `SemanticMessage`'a
++         ayrıştırır; böylece "found `A`, required `B`" iletisi yeniden ayrıştırılacak metin olarak değil,
++         işlenip karşılaştırılacak iki tür olarak gelir.
++
++         `#code` yalnızca `Scalac` tarafından, `scalacOptions.boltCodes` altında ve yalnızca bir hata ya da
++         uyarı için ayarlanır: Proscala'nın tanılamaya verdiği bolt kodu, bir `fulminate.Bolt` olarak; örneğin
++         bir tür uyuşmazlığı için `↯/p.1.7` (upstream'deki `E007`). Proscala kodu iletiye değil, kendi raporunun
++         başlığına yazar; bu nedenle burada tanılamanın kendisinden okunur.
++     entry #importance   bildirimin bilgilendirme mi, uyarı mı yoksa hata mı olduğu
++     entry #file   kaynağa derlendiğinde verilen ad
++     entry #message   tanının metni, anlamsal işaretleyiciler çıkarılmış olarak
++     entry #span   kaynağın bildirimin ilgili olduğu bölgesi ya da `Unset`
++     entry #markup   `-Zsemantic-diagnostics` altında anlamsal işaretleyicileri içeren ham ileti, aksi hâlde `Unset`
+
+@ 0 1 0 19f81d9a56aafe8907b940c614df3aa6
++     entry #code   tanılamanın bolt kodu, `-Zbolt-codes` altında; aksi halde `Unset`
+
+@ 0 12 0 19a020521e8b60771553bf4728b8eafe
++   entry .newSyntax   `-new-syntax`, her sürümde
++   entry .sourceFuture   `-source future`, her sürümde
++   entry .experimental   `-experimental`, 3.4'ten 3.8'e kadar
++   entry .semanticDiagnostics   `-Zsemantic-diagnostics`, 3.9'da: her bildirimin anlamsal işaretlemesini korur
++       Bu seçenek altında derleyici, bir iletinin enterpolasyonlu her argümanını bant içinde işaretler;
++       aralarındaki türler için paketlenmiş TASTy kullanır ve bir `Compiler.Notice` bu işaretlenmiş biçimi
++       düz `message`'ın yanında `markup`'ı olarak saklar; delicious kütüphanesi bunu
++       bir `SemanticMessage`'a ayrıştırır.
++   entry .boltCodes   `-Zbolt-codes`, 3.9'da: her hata ve uyarı bildirimine bolt kodunu verir
++       Bu seçenek altında Proscala her hataya ve uyarıya bir bolt kodu verir, `↯/p.1.7`, ve bir
++       `Compiler.Notice` bunu `code` olarak taşır.
++   entry .warnings   uyarı seçenekleri: `-feature`, `-deprecation`, `-W…` bayrakları ve `-Wunused`

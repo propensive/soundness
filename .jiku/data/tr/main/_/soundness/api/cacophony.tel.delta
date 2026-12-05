@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 16 0 059b923c79e45ab91838baacad07c9c9
++     entry #audible   beklenen biçim; biçim algılanacaksa `Unset`
++   entry #channels   kanal sayısı: mono için 1, stereo için 2
++   entry #bitsPerSample   her örneğin bit derinliği: 8, 16, 24 ya da 32
++   entry #frames   her biri kanal başına bir örnek tutan çerçevelerin sayısı
++   entry #sampleRate   frekans olarak örnekleme hızı: `8000.0*Hertz`
++       Bir `Quantity[Seconds[-1]]`; bu yüzden çıplak bir sayı olmak yerine diğer niceliklerle
++       aritmetik işlemlere katılır.
++   entry #duration   sesin saniye cinsinden uzunluğu: çerçeve sayısının örnekleme hızına bölümü
++       Bir `Quantity[Seconds[1]]`.
++   entry #apply   bir kanal ve çerçevedeki örnek, işaretli bir tamsayı olarak
++       `audio(channel, frame)`, biçimin bayt sırasına ve işaretliliğine uyarak baytlardan tek bir örneği
++       çözer ve işaretini genişletir; böylece 16 bitlik bir örnek −32768 ile
++       32767 arasındadır. Dizinler `#channels` ve `#frames` değerlerine karşı denetlenmez.
++   entry #to   başka bir biçimde yeniden ifade edilmiş aynı ses: `audio.to[Aiff]`
++       Örnekler kopyalanmaz, paylaşılır ve kanal düzeni korunur; yalnızca `Form`
++       değişir, onunla birlikte de değerin okunduğu baytlar ve sunulduğu medya türü.
+
+@ 0 3 0 05eca15e54a9e708152af602619e27a5
++         Kullanılamayan ya da yapılandırmayı karşılayamayan bir girişten kayıt yapmak
++         `Feed.Error` bildirir. macOS'ta JVM'e mikrofon izni verilmiş olmalıdır, aksi hâlde
++         `Feed.list` boştur.
+
+@ 0 4 0 0b1aa6ca1b9516d81143477a4f0f63f8
++ entry .Aiff   `Audio in Aiff` olarak AIFF biçimi
++     Companion'ı, `AIFF` adına ve `audio/x-aiff` medya türüne sahip `Audible` örneği `audibility`'yi tutan
++     mühürlü bir tür; `Aiff()` onu döndürür. Bir AIFF dosyası
++     büyük sonludur; `Audio#apply` bir örneği dizinlerken buna uyar.

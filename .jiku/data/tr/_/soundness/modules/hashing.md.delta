@@ -1,0 +1,428 @@
+jiku 2 language
+
+% 0 1 0 15e4639548c1e39e040f3c52d7d4f3f1
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Hakkında
+
+@ 0 4 0 14952c14c6b34fa202c673f6c07ba1cb
++ Bir [karma fonksiyonu](https://en.wikipedia.org/wiki/Hash_function), herhangi boyuttaki veriyi sabit uzunlukta
++ kısa bir parmak izine indirger. Herhangi bir değerin özeti, ister bir case class, ister bir
++ koleksiyon, ister bir bayt akışı olsun, bir tür olarak adlandırılan algoritmayla hesaplanabilir: `Sha2[256]`, `Sha1`, `Md5`
++ ya da `Blake3`.
+
+@ 0 4 0 18d49b96cb5f9ec402d2107ce6e7ea9b
++ Baytlarını bir karma fonksiyonuna nasıl besleyeceğini tanımlayan her şeyin özeti alınabilir. Bir case class bunu
++ alanlarından [türetilerek][derivation] kendiliğinden yapar; bu nedenle yapılandırılmış bir değerin karmasını almak
++ elle serileştirme gerektirmez. Bir özet bir değerdir ve baytları, her yerde kullanılan aynı
++ [taban kodlaması](base-encoding.md) aracılığıyla onaltılık ya da Base64 olarak yazılır.
+
+@ 0 4 0 05ac4cc5582dfe7111b0d2da9d8d9e45
++ `Crc32`, `Crc64` ve `Adler32` sağlama toplamları da tam olarak aynı API ile hesaplanır. Zayıf
++ olduğu bilinen algoritmalar, MD5 ve SHA-1, yalnızca kullanımlarına açıkça izin verilen yerlerde
++ kullanılabilir. Sağlama toplamları da öyledir; bunlar zayıf karma fonksiyonları değil, hiç karma fonksiyonu değildir: bir
++ sağlama toplamı kazara oluşan bozulmayı saptar, o kadar.
+
+@ 0 1 0 011d9039d8f4233409ee291f6b0b5d15
++ ### Karma alma üzerine
+
+@ 0 2 0 0a6b87bcdbb2a0cb1d996afd94230b6f
++ Alışılmış karma API'si bir bayt dizisi ve bir dizeyle adlandırılmış bir algoritma alır ve geriye
++ başka bir bayt dizisi verir:
+
+@ 0 4 0 0763bda0b6aec4f706ccb1478b15b217
++ - Algoritma denetlenmez, bu yüzden bir yazım hatası [çalışma zamanında][runtime] ortaya çıkan bir başarısızlıktır.
++ - Girdi, karması alınmadan önce elle baytlara serileştirilmelidir.
++ - Çıktı da ardından elle metin olarak yazılmalıdır.
++ - Kırık bir algoritmaya başvurmayı caydıran hiçbir şey yoktur.
+
+@ 0 5 0 1cf2c38f2f97beff10c745d2efea9fdd
++ Burada bunların her biri düzeltilmiştir. Algoritma bir türdür ve kullanıldığı yerde denetlenir; böylece bir
++ algoritmanın özeti bir başkasınınkiyle karıştırılamaz; bu da
++ [yapı gereği güvenliktir](../../philosophy/safety-by-construction.md). `Digestible` örneği olan
++ her değerin karması doğrudan alınır. Sonuç taban kodlamaları aracılığıyla yazılır. Ve
++ zayıf bir algoritma, programın bilinçli olarak seçmesi gereken bir iznin arkasında durur.
+
+@ 0 2 0 10d0626d591a5cf912b908334bfbb6d8
++ Her şey `soundness` paketinden gelir. Bir karma algoritmaları sağlayıcısı ve bir alfabe
++ kapsamdadır; son içe aktarma da örneklerin sonuçlarını yazdırmasını sağlar:
+
+% 2 1 0 0b80a9d382cbc149068a1aa3937298ec
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 0b21de5890a84d8d05926f25583daec4
+
+% 0 1 0 0d72380027637f36161a75b41303b8f1
+
+% 0 1 0 10f3a48df498661a02c4d4f728eadb5c
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 1 0 00059dbd5e037a2e1eaf493b0320ab5c
++ ### Bir değerin karmasını almak
+
+@ 0 1 0 0e1992f9ef1a482d04d49ed93f39d066
++ `digest`, bir değerin özetini adı verilen bir algoritmayla hesaplar; `serialize` ise onu yazar:
+
+% 2 1 0 1b35dfe94df472121e14702bbea1ee45
+
+% 3 1 0 05293c941d2ffbe1162d85acd87ef5e0
+
+% 4 1 0 06b7ad6064b73d9f1002923050aaa311
+
+% 0 1 0 08a6f7a8f5abafbb13c76a8ba48d7dbf
+
+% 1 1 0 1ef831a91c8e0349028d49cb877fcf11
+
+@ 0 2 0 19634f0d4454779c09618ccd8d5363af
++ Kapsamdaki sağlayıcı algoritmaları sağlar. Algoritmalar, her birinin gerektirdiği izin
++ ve JVM'de her birini sunan sağlayıcılar şunlardır:
+
+% 2 1 0 0a60614d140f4c5c145160faecc9969d
+
+@ 0 4 0 0cb062054805e67f0f273e63873d316f
++ column  Algoritma
++ column  Çeşit
++ column  İzin
++ column  Sağlayıcılar
+
+% 0 1 0 10fe7f69a46f33c405cbaa413f2c47cd
+
+@ 0 8 0 1d36dc9534513168015d90c56c67270f
++ row  `Sha2[224]`, `Sha2[256]`, `Sha2[384]`, `Sha2[512]`  karma  yok  `javaBaseProvider`, `soundnessProvider`  224–512
++ row  `Blake3`  karma  yok  `soundnessProvider`  256
++ row  `Sha1`  zayıf karma  `permitDeprecatedCrypto`  `javaBaseProvider`, `soundnessProvider`  160
++ row  `Md5`  zayıf karma  `permitDisallowedCrypto`  `javaBaseProvider`, `soundnessProvider`  128
++ row  `Murmur3`  hızlı karma  `permitNonCryptographicHashes`  `soundnessProvider`  128
++ row  `Crc32`  sağlama toplamı  `permitNonCryptographicHashes`  `javaBaseProvider`, `soundnessProvider`  32
++ row  `Crc64`  sağlama toplamı  `permitNonCryptographicHashes`  `soundnessProvider`  64
++ row  `Adler32`  sağlama toplamı  `permitNonCryptographicHashes`  `javaBaseProvider`, `soundnessProvider`  32
+
+% 1 1 0 04869358e191f7bb18c85aea1ee80ac5
+
+@ 0 1 0 1faa33dfae5768e41e5a39bfa2161fa8
++ İzinler `cryptoPermits` paketinden içe aktarılır.
+
+@ 0 5 0 117e9111fd9ba0df1640158f21aa2a49
++ `javaBaseProvider`, bulunduğu yerde JDK'nın `MessageDigest` sınıfını kullanır. JVM dışında bu sınıf
++ yoktur ve aynı içe aktarma o zaman MD5, SHA-1, SHA-2 ve CRC-32'nin saf Scala gerçekleştirimlerini seçer;
++ bunlar JDK'nınkilere karşı bayt bayt doğrulanmıştır. Bu nedenle karma alan kod JVM'de, bir tarayıcıda
++ ve bir WebAssembly
++ bileşeninin içinde aynı biçimde okunur ve aynı özetleri üretir.
+
+@ 0 1 0 1e7eb70eb97d34861988d751a4909248
++ ### Türdeki algoritma
+
+@ 0 3 0 0f01e536c160957e0fcdaee278cd4de8
++ Bir özetin algoritması, `Digest in Sha2[256]` örneğindeki gibi, türünde yer alır. Beklenen tür
++ hangi algoritmanın istendiğini zaten söylüyorsa `digest` onu adlandırmak zorunda değildir. Bu türle
++ bildirilmiş bir alan, `digest`'in ne hesaplayacağını belirler:
+
+% 2 1 0 0c90edb7390e936e13e7fac9d1e3cb52
+
+% 0 1 0 0db6db932cfdec6015d8519234ec30c2
+
+% 0 1 0 090f44818e2910fc020cb51e404d9cbe
+
+% 0 1 0 17260d0c69e2727f07aa834048364f38
+
+% 1 1 0 044c5ccab1df04bf14dcbdaaaef02b28
+
+% 3 1 0 1d9fea0ce4aaa7651bf7ce7adf7af9b4
+
+% 4 1 0 129643664d63496b0a79665660723633
+
+% 5 1 0 1731960ef5552ee8158c068d011fd6c3
+
+% 0 1 0 04ed00f2458a961607476aa76e160b6c
+
+% 1 1 0 04b34241adb1477815ad12c202ed6d3c
+
+@ 0 3 0 08a5035380e864a10d50d1f4f133ecb1
++ Her yerde örüntü budur. Özetler, HMAC'ler, anahtarlar ve imzaların hepsi, onları üreten algoritma
++ için bir tür parametresi taşıyan baytlardır. Bir algoritmadan gelen değer, başka bir algoritmanın
++ beklendiği yere geçirilemez ve algoritmanın iki kez yazılması nadiren gerekir:
+
+% 2 1 0 09147aa6117b9f540a6ed985e4bfc481
+
+% 3 1 0 15056d948c240faf18412bab5aed0b78
+
+% 4 1 0 0782695a4767ba6f17d9fb930be54123
+
+% 5 1 0 04f5544362d8630903446ee40cf91a5b
+
+% 0 1 0 19eabbbed274830c1e8305e72418c21d
+
+% 1 1 0 1d6c37df0fd5b96b0d0a536a320be52b
+
+@ 0 1 0 18057ef8b15e696d1280c5570e363d9d
++ HMAC'ler, anahtarlar ve imzalar [Kriptografi](cryptography.md) bölümünde ele alınır.
+
+@ 0 1 0 1a53c93c9974d354007b02e0221f0726
++ ### Kendi türlerinizin karmasını almak
+
+@ 0 2 0 01cbb29d3d86ae9003913fd70788fdac
++ Baytlara indirgenebilen her değerin özeti alınabilir. Bir case class bunu alanlarından
++ türetir; böylece yapılandırılmış bir değerin karması tek parça olarak alınır:
+
+% 2 1 0 0e179d9bf265535400a95a388fe8a091
+
+% 0 1 0 11d3fce420acb6b31579ecde9a021563
+
+% 1 1 0 1ab91711beb1ccc002d59cea420ff508
+
+% 3 1 0 1b326a3996312c311aa56bcb72e25bdb
+
+% 4 1 0 041fa391dc5f00210018a05510abd773
+
+% 5 1 0 072543e0666e9e350ad12485286ff453
+
+% 0 1 0 0d32f2081c79269b08a9d0588216a9c7
+
+% 0 1 0 16f57d632bbf9b141bbdad27b7b29663
+
+% 1 1 0 1dbdee16dd41b3df1e3cd9cad8c763c0
+
+@ 0 2 0 1c10252842e178ad056604035c0abbda
++ Bir özetin kendisinin de özeti alınabilir; böylece bir karma daha büyük bir yapıya katılabilir ve
++ yeniden karması alınabilir.
+
+@ 0 1 0 04fa6e4c8611f9501ecccfd354d7c079
++ ### Bir akışın karmasını almak
+
+@ 0 4 0 157931921f633ae60071b8274fa771cd
++ Bellekte tutulamayacak kadar büyük veri, geçerken karması alınarak işlenir. Özet birbirini izleyen
++ öbekler üzerinde birikir ve kısmi blokları aralarındaki sınırlar boyunca taşır. Bu nedenle sonuç,
++ öbekler hangi boyutlarda gelirse gelsin aynıdır ve yukarıdaki metnin tamamının
++ özetidir:
+
+% 2 1 0 1d27f76ad6a0ff3c0f63d7932dcf787a
+
+% 0 1 0 0897db6080f6cf731dbf4b2174711cdf
+
+% 1 1 0 0ef672bd515a114007173140441eec3f
+
+% 3 1 0 1a4f3bfff85c34f2067463f122bda895
+
+% 4 1 0 05eea5147d859c4e038a5e1c20dc0865
+
+% 5 1 0 05abc068e077b4451d19ec4acb2777e6
+
+% 0 1 0 14a4985c0b4e90e5006ed8243b2c3aab
+
+% 1 1 0 1b5ed090ac73324819efa3397fb2b90d
+
+@ 0 3 0 1ca3a3cd78a37a69025eb559bc2bee3f
++ Bir özetin bir [akış](streams.md) üzerinden sınırlı bellekle hesaplanabilmesini sağlayan budur.
++ Karma almanın [sıkıştırma](compression.md) ve
++ [şifreleme](cryptography.md) ile, veri aralarında tutulmadan tek bir boru hattında birleşebilmesinin nedeni de budur.
+
+@ 0 4 0 19157a4ad8b9429119c3ada92e2b3fa3
++ `checksum`, bir değerin *arkasındakinin* özetini alır: bir akışın baytları ve bir
++ [dosya sistemi](filesystem.md) yolu için bir dosyanın ya da dizinin içeriği. Bir dizinin
++ sağlama toplamı, ona göreli yollarının sırasıyla, içindeki düzenli dosyaları kapsar ve her biri
++ göreli yoluna ve içeriğine katkıda bulunur. Dolayısıyla:
+
+@ 0 3 0 0df93e95261ea2ce04107f3b599d6a7d
++ - yeniden adlandırma, taşıma ya da düzenleme sağlama toplamını değiştirir;
++ - aynı dosyaları içeren iki dizin, nerede olurlarsa olsunlar, aynı sağlama toplamına sahiptir;
++ - boş bir dizinin de bir sağlama toplamı vardır.
+
+@ 0 1 0 108561bf68d898140f87d8e587b67dcc
++ Bir derleme sisteminin önbelleklerini anahtarladığı kimlik budur:
+
+% 2 1 0 121229e22a6edff51d635681e81d7deb
+
+% 0 1 0 1f8ced20858dc90d10be2e346d15aee1
+
+% 1 1 0 1ba4c7cb7544bfd613c33004095a9d73
+
+% 0 1 0 1d8ee663c59c4fa2062bbef5eaf41704
+
+% 0 1 0 16dc30250898bc2409d813344f20c8e0
+
+% 0 1 0 192f76a6c5156586131e417dd782493b
+
+% 0 1 0 0739bdcf01f910dc0d486b3e5f3b91e1
+
+% 0 1 0 15cca29ca309f5d3042daa91410e01ba
+
+% 0 1 0 1638390c160220060c5a503dfeb10856
+
+% 0 1 0 0b235343a7b14ae1162136fb1d457041
+
+% 1 1 0 0877e096a7d6dc2d081bebc6ff54eadc
+
+@ 0 1 0 1c6f132aea0085ca06792abdee9a023b
++ ### Bir özeti görüntülemek
+
+@ 0 2 0 13a25dd9d1d3409a1bafcb5b5dff6f49
++ Bir özetin baytları herhangi bir taban kodlamasıyla yazılır: görüntüleme için onaltılık, kompakt olmaları
++ gereken yerde Base64:
+
+% 2 1 0 04297c48ec0a30571e71ceb86d1a7d8c
+
+% 3 1 0 1dc26f4c974ae7ff16170e4075ce356a
+
+% 4 1 0 056a81bbe517eb41017aab5ece17e011
+
+% 5 1 0 1592af61a99bcabe1cedf059b49d56e3
+
+% 0 1 0 05b1da089cc322f0121d2b13f85a919a
+
+% 0 1 0 0826585afb8117bb0371f858000d96e8
+
+% 1 1 0 068139a71d8dcfaf0714fe09521c0412
+
+@ 0 1 0 007803f5ef8e295d0925cd51465da111
++ ### Kendini tanımlayan özetler
+
+@ 0 5 0 0bcf3605c9dafc76134810b698d09aa2
++ Bir özetin baytları, onu üreten algoritma hakkında hiçbir şey söylemez. Tek başına saklanan
++ ya da gönderilen bir özet, yalnızca nasıl üretildiğini zaten bilen bir şey tarafından denetlenebilir. Bir
++ [Multihash](https://multiformats.io/multihash/), özetin önüne algoritmasını ve uzunluğunu belirten
++ bir kod ekler; böylece kendini tanımlar. İçerik adresli depolama ve onun üzerine
++ kurulan dağıtık protokoller multihash'ler alıp verir:
+
+% 2 1 0 16d14fd118107e0d02a11c438e81268e
+
+% 3 1 0 05d235441be3f10a088c5ba0dd1927f8
+
+% 4 1 0 00c3475ef740692718ea72358ce369f8
+
+% 0 1 0 1ed6c81d3aa7a6d21833b244ee80ea6f
+
+% 1 1 0 1a1a3be10fa2aa2e02d0c03caa6c0c1c
+
+@ 0 3 0 19ac15dab91b06691596c9c6c5302ef1
++ `12` ve `20` baytları, ardından otuz iki baytlık bir SHA-256 özetinin geldiğini söyler.
++ Algoritmanın kodu özetin türünden gelir; bu yüzden bir multihash, onu hesaplayan algoritmadan başka
++ bir algoritmayı ileri süremez.
+
+@ 0 1 0 06795db86f0750de1579506f6f70a11f
++ ### Zayıf algoritmalar
+
+@ 0 2 0 139497ee199d2026125970e83dc6ce4e
++ MD5 ve SHA-1 güvenlik amaçları için kırılmıştır ve yalnızca uyumluluk için varlığını sürdürür.
++ Kapsamda bir izin olmadan hiçbiri derlenmez:
+
+% 2 1 0 0e05009dd755e48a1e0000d83de7800d
+
+% 3 1 0 135109a58e1d3f8907b4d632aace2740
+
+% 4 1 0 01b49bb7bab10424180d9df21ff837f4
+
+% 5 1 0 0b6076da5888fee018c5e40b33e651a6
+
+% 0 1 0 159d38339884d7a102a739d5cdb038a7
+
+% 1 1 0 15e13858de4794f212bf67e8359827b8
+
+@ 0 1 0 1cb8ed3d6c7ac8e3151eb79503f1d1e5
++ İzni içe aktarmak, seçimi görünür ve bilinçli kılar:
+
+% 2 1 0 047ec82c2ec2b21c0ca4da38e707f57f
+
+% 3 1 0 1b48ab52a48528f7170da182d491bd80
+
+% 4 1 0 1c33ec9ec4b136dd1455f2c500c0f0de
+
+% 5 1 0 15a94a88d9fa279f0eb03adda8d7de12
+
+% 0 1 0 0a891a7506f473ff0f4f5e4e168f2ac1
+
+% 0 1 0 17cbf9395ac8d81f062726bb951d99b9
+
+% 1 1 0 0758cd5d5e17299c07e00d085ffb2823
+
+@ 0 1 0 03721ecf103c152f173c948ffc24d0db
++ Güçlü algoritmalar izin gerektirmez.
+
+@ 0 1 0 0c578595c9edc84f059f74c44e9f7b88
++ ### Sağlama toplamları
+
+@ 0 3 0 14d9894022c89c7e0e624a30abef91ad
++ `Crc32`, `Crc64` ve `Adler32` karma fonksiyonu değil, sağlama toplamıdır. Kazara oluşan
++ bozulmayı saptarlar ve hiçbir şeye karşı koruma sağlamazlar. Kendilerine ait bir iznin arkasında dururlar; bu izin
++ yalnızca hiçbir saldırgana karşı korunulmadığını kabul eder:
+
+% 2 1 0 10c65cad82b9b00d173f3181f9d26eff
+
+% 0 1 0 0e1affdd8762138d14054d267c5066b2
+
+% 1 1 0 11eee7a5cd049a13104bbf9b4dbcf38b
+
+% 3 1 0 0d3f8cd0cf509ab51f8a4a667fe5c69c
+
+% 4 1 0 0db860accc10e28b17f08bd31bdb92ad
+
+% 5 1 0 11a68be4e46004e613218b40a519c7d1
+
+% 0 1 0 17b9a0adf3d227d204154b0cd7d0eea4
+
+% 1 1 0 1960255c26787d9c12fdd2505a7c094b
+
+@ 0 2 0 06e24b0efbadf4eb14fb142eeb763743
++ Bir dosya ya da bir indirme gibi bir bayt kaynağının sağlama toplamı, bellekte tutulmadan,
++ tıpkı yukarıda `checksum`'ın yaptığı gibi, akışı akarken özeti alınarak hesaplanır.
+
+@ 0 1 0 0ea19f77d3e36b38190baaaa6d101f58
++ ### Hızlı karma
+
+@ 0 5 0 17175c490b955c990b436f7895afbc73
++ `Murmur3`, MurmurHash3'ün 128 bitlik biçimidir. Bir sağlama toplamı değildir, ama
++ kriptografik de değildir. Karma tabloları, [Bloom filtreleri](bloom-filters.md) ve
++ parçalama için yapılmış bir karma fonksiyonudur; buralarda girdi düşmanca değildir ve kriptografik bir özetin turları
++ hiçbir yarar sağlamadan birkaç kat daha fazla iş olurdu. Sağlama toplamlarıyla aynı iznin arkasında durur ve
++ çıktısı Guava'nın `murmur3_128()` fonksiyonunun ürettiğiyle bayt bayt aynıdır:
+
+% 2 1 0 1a569264dcdd63170e3e7a80a7ce35fd
+
+% 3 1 0 133ee93e3e417fbe15344558a154e6e0
+
+% 4 1 0 0d0e7fabb3f13112011963330646af96
+
+% 5 1 0 07eedef8b02f74420920564cd61dbc88
+
+% 0 1 0 077d579a30a9106e126e400de2dad2d9
+
+% 0 1 0 1a434c9963836f390e07bb803fa2e716
+
+% 1 1 0 1b5c9cea17c37cf91c5df11660cfef86
+
+% 0 1 0 11fb4a7b5d9b2ee802bd9a27a07cb1e1
+
+@ 0 2 0 1d3d8f926c47313e1912f569edd20957
++ `Blake3`, `soundnessProvider` tarafından saf Scala ile gerçekleştirilmiştir ve algoritmanın üç
++ kipini sunar:
+
+% 2 1 0 18d59ede3b95d132174508c78b6b6826
+
+@ 0 6 0 021526f533a4198010b1b050bddca364
++ column  Kip
++ column  Girdi
++ column  Kullanım
++ row  karma  veri  sıradan bir özet
++ row  anahtarlı karma  bir anahtar ve veri  ileti doğrulama
++ row  anahtar türetme  bir bağlam dizesi ve anahtar malzemesi  anahtar türetme
+
+% 1 1 0 04658d52f0bbd7a01e6feb0d266335cd
+
+@ 0 2 0 1c7b27457a701ace1751f2091de68b38
++ Üçü de, resmî test verilerine karşı, bu verilerin kapsadığı her girdi uzunluğunda denetlenir;
++ böylece gerçekleştirim yalnızca kendi kendisiyle tutarlılık açısından sınanmış değil, doğrulanmıştır.
+
+@ 0 2 0 112277702b3a19d50926e89deb6e61b9
++ Çıktısı genişletilebilir. Bir BLAKE3 özeti yalnızca 256 bitte değil, herhangi bir uzunlukta alınabilir;
++ onu karma almanın yanı sıra anahtar türetmek için de kullanılabilir kılan budur.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### İlgili konular
+
+@ 0 1 0 088c2c1c35ab43cd0f6b3b05c94267cb
++ - [UUID'ler](uuid.md), [paketleme](packaging.md) ve [konteynerler](docker.md) değerleri özetleriyle tanımlar.

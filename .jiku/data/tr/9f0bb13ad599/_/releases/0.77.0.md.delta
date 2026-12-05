@@ -1,0 +1,67 @@
+jiku 2 language
+
+% 0 1 0 0c9b5709c5b8f33705340a6c4dca7337
+
+@ 0 1 0 0e558e104f395bb811a99398843bc3b1
++ 20 Kasım 2026'da, 0.76.0'dan bu yana 12 pull request ile yayımlandı. Kodun güncellenmesini gerektiren değişiklikler [geçiş notlarında](https://github.com/propensive/soundness/blob/main/etc/migration/0.77.0.md) listelenmiştir.
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## Genel
+
+@ 0 5 0 014828cbb0b10854090b67cced59cd55
++ - Test takımları kullanıcının kendi fume daemon'unda, her biri kendi JVM'inde çalışır; bu, takımların tam bir çalıştırmasının süresini yaklaşık yarıya indirdi. ([#2529](https://github.com/propensive/soundness/pull/2529))
++ - Derleme Flare, Fume ve Flame'in en son sürümlerini çalıştırır ve Fuel'i sabitler; Flare'in katı adlandırma kuralı da bolt koduyla adlandırılır. ([#2513](https://github.com/propensive/soundness/pull/2513))
++ - Fransızca belgeler, bir derleyici bildiriminin bolt kodunu açıklar. ([#2514](https://github.com/propensive/soundness/pull/2514))
++ - İnceleme sonrasında birkaç ad değiştirildi: `createNonexistentParents` artık `createParents`, DNS `query` artık `ask`, `search()` artık `discover()` ve `Coverage` artık `Font.Coverage`. ([#2520](https://github.com/propensive/soundness/pull/2520))
++ - Gastronomy'nin `Sha384` ve `Sha512` türleri kaldırıldı; boş `hallucination-ansi` ve `punctuation-html` yapıtları da öyle. ([#2520](https://github.com/propensive/soundness/pull/2520))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## Çekirdek
+
+@ 0 4 0 04fde36cf5b647af09527cde62ac2584
++ - Bir `Permutation` bir dizinin başına etki eder ve bir `Alphabet` yalnızca, kod derlenirken denetlenen bir literalden oluşturulur. ([#2520](https://github.com/propensive/soundness/pull/2520))
++ - `Spring[Data](…)` ve `Flags#bits` eklendi ve `justify` çalışıyor. ([#2520](https://github.com/propensive/soundness/pull/2520))
++ - Katı bir `encodingSanitizers.strictEncodingSanitizer` eklendi ve ISO 8859-1 karakter kümesi bir `TextSanitizer` ister. ([#2520](https://github.com/propensive/soundness/pull/2520))
++ - Polaris kullanımdan kaldırıldı; Zephyrine bir case class'tan `Structural` olarak sabit bir [ikili yerleşim](../soundness/modules/binary-data.md) türetir, bütün bir kaydı tek bir sınır denetimiyle, her iki bayt sırasında okur ve yazar da. ([#2521](https://github.com/propensive/soundness/pull/2521))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## Komut satırı ve sistem
+
+@ 0 4 0 13f8ac8e80cb59371367204d0c2bee6e
++ - Geçici dosyalar ve dizinler, kapsamları sona erdiğinde oluşturduklarını silen `Scratch` ödünçleri olarak oluşturulur ve JDK'nın kendi geçici dosyaları Soundness genelinde yasaklanmıştır. ([#2524](https://github.com/propensive/soundness/pull/2524))
++ - Ana makinenin kendi [dosya sistemindeki](../soundness/modules/filesystem.md) yolların türü `Path on Linux` yerine `Path on Local` olur; böylece sürücü köklü bir yol derleme, aşamalama, daemon ve git kütüphanelerine verilebilir. ([#2527](https://github.com/propensive/soundness/pull/2527))
++ - `path.hold`, JVM'de olduğu gibi Scala Native'de de bir dosyayı yerinde değiştirmek için eşler. ([#2523](https://github.com/propensive/soundness/pull/2523))
++ - `create`, kapsamda olduğunda `createParents` politikasına uyar; `Home.Config` ve diğer dört yerleşim de [ortamın](../soundness/modules/environment.md) XDG değişkenlerini izler. ([#2520](https://github.com/propensive/soundness/pull/2520))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## Veri
+
+@ 0 2 0 08c75de91f90535d03540c8c554fd7b9
++ - Bir [RaTEL](../soundness/modules/tel.md) görüntüsü biçime şimdi belirtildiği haliyle uyar, hem yayımcının hem de okuyucularının bildirdiği bir case class aracılığıyla paylaşılır ve yerinde değiştirilebilir. 0.76.0 ile yazılmış bir görüntünün yeniden yazılması gerekir. ([#2518](https://github.com/propensive/soundness/pull/2518))
++ - Enigmatic, JOSE ve WebAuthn'in gerektirdiği kriptografik temel öğeleri, COSE ve X.509 desteğini kazandı. ([#2530](https://github.com/propensive/soundness/pull/2530))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## Bilim
+
+@ 0 1 0 07fe52e8a0f4201315949ea6df176307
++ - Acyclicity'nin `Layering` türü ve Dendrology'nin katmanlı [çizge](../soundness/modules/graphs.md) diyagramları Soundness koleksiyonları döndürür. ([#2523](https://github.com/propensive/soundness/pull/2523))
+
+@ 0 1 0 054b0dfa99aa4b250eea7e68995a6f6d
++ ## Test
+
+@ 0 1 0 040ae66e34adb6500ae5bab45239f652
++ - Probably'nin kapsam ölçümü, her [testin](../soundness/modules/testing.md) her yoklamaya yalnızca ulaşıp ulaşmadığını değil, kaç kez ulaştığını sayar. ([#2515](https://github.com/propensive/soundness/pull/2515))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## Araçlar
+
+@ 0 2 0 032365459579839111bb69a820ab1390
++ - Bir [derleyici](../soundness/modules/compiler.md) bildirimi, `scalacOptions.boltCodes` ile etkinleştirilen Proscala bolt kodunu taşır. ([#2512](https://github.com/propensive/soundness/pull/2512))
++ - Bir `Classfile` ve metotlarının bayt kodu, istisna fırlatmak yerine `Classfile.Error` bildirir. ([#2520](https://github.com/propensive/soundness/pull/2520))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 3 0 1632af47ed7f453c086f49873b5c8a29
++ - Yeni bir kütüphane olan Sigillate, algoritmayı anahtarın türüne göre seçerek [JOSE](../soundness/modules/jose.md) belirteçlerini (JWS, JWE, JWK ve JWT) imzalar, şifreler ve doğrular. ([#2530](https://github.com/propensive/soundness/pull/2530))
++ - Orthodoxy, OpenID Connect kimlik belirteçlerini doğrular. ([#2530](https://github.com/propensive/soundness/pull/2530))
++ - Yeni bir kütüphane olan Chatelaine, geçiş anahtarlarıyla oturum açmak için [WebAuthn](../soundness/modules/webauthn.md) protokolünün güvenen taraf tarafıdır. ([#2530](https://github.com/propensive/soundness/pull/2530))

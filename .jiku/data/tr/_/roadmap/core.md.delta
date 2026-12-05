@@ -1,0 +1,165 @@
+jiku 2 language
+
+@ 0 1 0 140e4416644c115e14c1279b02c5c1fc
++ # Standart Kütüphanenin Boşaltılması
+
+@ 0 6 0 1e47e992fff4fcae03a08ae9a36b5319
++ Soundness, kodun çalışma zamanında beklenmedik biçimde başarısız olamayacağını vaat eder. Java ve Scala standart
++ kütüphaneleri böyle bir vaatte bulunmaz: koleksiyonları boş başlarda ve eksik anahtarlarda fırlatır,
++ G/Ç işlemleri denetlenmeden fırlatır, türleri null konusunda kaçamak davranır. Bir Soundness modülünün
++ kendi soyutlamalarının ötesine geçip standart kütüphaneye uzandığı her yer, bu kısmiliğin geri sızdığı
++ bir yerdir ve tek bir sızıntı iddiayı her yerde zayıflatır, çünkü bir kullanıcı mühürlü bir
++ yüzeyi gözenekli bir yüzeyden ayırt edemez.
+
+@ 0 9 0 038bbf1a8a8942731de12d956a9b8b6f
++ Yanıt zaten yerindedir: proscenium opak sınırdır. Koleksiyonları
++ standart kütüphanenin veri yapılarını eksiksiz API'lerin arkasına sarar, `Array` türü değiştirmeyi
++ ayrılık denetimine tabi kılar ve `-Yimports:java.lang,proscenium` ön yüklemesi, özenle seçilmiş yüzeyi
++ her yerde hazır hâle getirirken geri kalan her şeyi bilerek erişim dışında bırakır. Geriye kalan boşaltmadır:
++ `proscenium.compat` içindeki geçiş katmanları tam da çağrı yerlerinin ilk gün değişmeden
++ derlenebilmesi için vardı ve her biri bağımsız olarak silinebilen bir yönlendiriciydi.
++ Boşaltma döngüsü kullanımdan kaldır → çağrı yerlerini düzelt → sil şeklindeydi; compat dosyası artık yok. Bu yol, standart kütüphane
++ proscenium'un kendisi dışında her yerde (imzalarda, yığın izlerinde, görüntülenen değerlerde) görünmez olduğunda
++ tamamlanır.
+
+@ 0 1 0 0c0d9dd5db7d32ca0190c6fa32c2b6a2
++ Yolun maddeleri, ufukları ve kesin bağımlılıklarıyla; her birinin durumunu [`status.tel`](status.tel) kaydeder:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 10 0 0fd0b3e4fac88696116bb76512e70b97
++ column  Madde
++ column  Başlık
++ column  Ufuk
++ column  Gerektirdiği
++ row  core-1  sıralı ve düzenli koleksiyonların Soundness karşılıkları vardır  yakın
++ row  core-2  `proscenium.compat` boştur  yakın → orta  core-1
++ row  core-3  doğrudan `scala.collection` içe aktarımı yoktur  yakın → orta  core-1
++ row  core-4  dizinli erişim, oluşturma yoluyla eksiksizdir  orta
++ row  core-5  hata ayıklama sırasında Java biçimli hiçbir şey yoktur  orta → uzak
++ row  core-6  eksiksizlik denetimi  uzak
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 0c4c19e16c10c64210f8ec0c02dca8d7
++ ## core-1: sıralı ve düzenli koleksiyonların Soundness karşılıkları vardır
+
+@ 0 2 0 1d5d786df4501e040c61da8843687597
++ Ufuk: yakın
++ Başlangıç ölçümü: 31 dosya (2026-10-21'de ölçüldü; 2026-09-25'te 32; 2026-08-01'de 16)
+
+@ 0 5 0 10a3c58f53428642106dc61821f34160
++ `TreeMap`, `TreeSet`, `TrieMap`, `SortedMap` ya da `SortedSet` kullanan dosyaların boşaltılabilecekleri
++ bir opak türü yoktur; boşaltmanın onları alabilmesi için önce karşılıkların var olması gerekir. Sayı
++ yedi haftada ikiye katlandı, çünkü yeni modüller (vivisection, praxinoscope, mandible, sedentary) bir alternatif
++ olmadığından stdlib sıralı türlerine göre yazıldı; bu da karşılıkların önce var olması gerektiğinin
++ gerekçesidir.
+
+@ 2 1 0 1db30e5434e1de2712146ed80b50842f
++ Tamamlanma koşulu:
+
+% 0 1 0 0305f5e9bb7a10231ca736737990fb60
+
+@ 0 1 0 1b4d397e3e91c7f802f5a08eafd68da7
++ ## core-2: `proscenium.compat` boştur
+
+@ 0 7 0 0f804b35a13c0b621a4fb9e8a6a84bad
++ Tamamlandı: #1848 (2026-08-24)
++ Başlangıçta 475 içe aktaran dosya ve 551 satırlık bir compat dosyası vardı (2026-08-01'de ölçüldü). Dosya
++ ve ratchet betiği (`etc/check-compat-ratchet.py`, `etc/compat-baseline.txt`) silindi; artık
++ bekçi derleyicidir. Son kullanım yerleri kanıtlarını tür sistemi üzerinden taşıdı
++ (damgalı sabit değerler, `prim`/`unique`, damgalı taramalar) ya da bir kanıtın programı
++ izleyemediği iki yerde (alıntı sınırları ve dizin aritmetiği) `attested` ve
++ oluşturma yorumlarıyla birlikte `readUnchecked` üzerinden.
+
+@ 0 1 0 1df8de5c62c23f7213e387103ebb7ef0
++ ## core-3: doğrudan `scala.collection` içe aktarımı yoktur
+
+@ 0 3 0 10b2e6c50a105a3d0ed28194fb09e169
++ Ufuk: yakın → orta
++ Gereksinim: core-1
++ Başlangıç ölçümü: 239 dosya, bunlardan 115'i `scala.collection.mutable` içe aktarıyor (2026-10-21'de ölçüldü; 2026-09-25'te 228 ve 106; 2026-08-01'de 219 ve 170)
+
+@ 0 3 0 1370fc5d83a525f30be39808bae671f4
++ `scala.collection` içe aktarmak, ön yüklemenin özenli seçimini tamamen atlatır. Değişebilir içe aktarımlar
++ daha büyük payı oluşturur ve bunların yerini alan şey değişmezlik değil, *güvenli* değişebilirliktir:
++ `proscenium.Array` tarzında, ayrılık denetimine tabi yapılar.
+
+@ 0 5 0 17ef2ae784ad7c01147988bb6dcfb981
++ Gösterge: `etc/check-escape-count.py` betiğinin (`make build` tarafından çalıştırılır) `collectionImport` sütunu,
++ çekirdek ve test kaynaklarında aynı biçimde, içe aktarım satırlarını dosya başına geri gitmeyecek biçimde kilitler; böylece boşaltılmış bir dosya
++ yeniden içe aktarım edinemez; `--totals` sayıyı yazdırır. Yerel bir koleksiyondan stdlib API'sine ulaşmanın
++ diğer yolu olan `xs.stdlib` köprüsü de aynı betik tarafından kilitlenir ve biçimine göre (`--stdlib`)
++ okunur (`safety-7`).
+
+@ 2 1 0 0942fd38fe9a365a0eda6632cc1cda62
++ Tamamlanma koşulu:
+
+% 0 1 0 0ee067afb466e7061f9713b96c868fdd
+
+@ 0 1 0 16c1b0f6ca199b8c1e465999944ee90f
++ ## core-4: dizinli erişim, oluşturma yoluyla eksiksizdir
+
+@ 0 6 0 18f958a14ff8a1b01793df6154bf959e
++ Ufuk: orta
++ Başlangıç ölçümü: `lib/*/src/core` içinde 1669 `while` döngüsü, 993 `readUnchecked` ve 514 `.charAt(`
++ (yorumlar ve dizeler ayıklanarak, 2026-10-21'de ölçüldü; 2026-09-25'te 1606, 476 ve 507). #2274 stdlib
++ `IArray` türünü kaldırdığında ve her dondurulmuş dizi okuması tek erişimciden geçtiğinde `readUnchecked` sayısı
++ ikiye katlandı; bu, Eylül rakamından farklı bir popülasyondur,
++ aynısının gerilemesi değil
+
+@ 0 8 0 04dfa62773204c3108277fe82583bf8d
++ `var i = 0; while i < length` örüntüsü en yüksek düzeyde verimli ve en yüksek düzeyde güvensizdir:
++ dizin yalnızca bir `Int` değeridir ve dizinlediği koleksiyonla kısıtlanmaz.
++ [#1666](https://github.com/propensive/soundness/issues/1666) numaralı tasarım, dizinlemeyi oluşturma yoluyla
++ eksiksiz kılar: `Ordinal in collection.type` türlü bir dizin yalnızca aralık içinde var olabilir; böylece onu alan
++ `inline` `apply` sıfır maliyetle eksiksizdir, nitelenmemiş bir `Ordinal` ise yalnızca
++ `Optional` döndüren yedek `apply` metoduna ulaşır. Ardından yineleme, bağımlı türlü sıra numaraları
++ sağlayan inline birleştiriciler üzerinden akar ve yerini aldıkları döngülerle aynı bayt koduna
++ derlenir.
+
+@ 0 4 0 0a264f4f923151dd1f90f9971723cda7
++ Tamamlanma koşulu: `lib/` içindeki hiçbir koleksiyon kısmi bir dizinli `apply` sunmaz ve kalan her `while`,
++ [`doc/standards/loops.md`](../standards/loops.md) belgesinin onayladığı üç biçimden biridir
++ ve değişmezini adlandıran yorumu taşır. Amaç kelimenin tam anlamıyla sıfır değildir: veriden türetilen
++ dizin aritmetiği ve birleştiricilerin kendi iç yapıları döngü olarak kalır.
+
+@ 0 4 0 15ebe6da972bb5321dcdd3ddb7e31c40
++ Boşaltma, kaç döngü olduğuyla değil, hangi alıcıların bir damga taşıyabildiğiyle sınırlıdır. Değişebilir bir
++ `scala.Array`, bir varargs `Seq` ya da yetenek taşıyan bir
++ `IndexedSeq` üzerindeki bir döngünün hiçbir sınırlandırılmış biçimi yoktur; bu yüzden ulaşılabilir küme, sayının
++ düşündürdüğünden daha küçüktür. `make build` tarafından dosya başına kilitlenen ara gösterge:
+
+% 0 1 0 19cc3aef7c45b8351be0e19f09ec7abf
+
+@ 0 1 0 13fea1ce9268fa841aedd5cd25dc727c
++ ## core-5: hata ayıklama sırasında Java biçimli hiçbir şey yoktur
+
+@ 0 1 0 0315e8ae4f26388c058da978ec42a29d
++ Ufuk: orta → uzak
+
+@ 0 6 0 093bb74a29104b320ed0f5b4580ca65d
++ Bir yığın izi, görüntülenen bir değer ya da bildirilen bir tür adı asla bir Java kodlamasını açığa çıkarmaz:
++ digression izleri Soundness terimleriyle görüntüler ve gösterilen değerler, alttaki temsilleri değil,
++ opak türlerdir. Hata ayıklamayı barındırılmış değil yerel hissettiren budur.
++ digression adları zaten ad çözümler ve #2063'ten bu yana her çerçevenin konumunu tek bir
++ bitişik, iki nokta üst üste hizalı sütun olarak görüntüler; eksik olan, belirli görüntülemelerin varlığını değil,
++ kodlamaların yokluğunu doğrulayan takımdır.
+
+@ 0 2 0 06c929fe2969e4170cf16c959d7a1b0f
++ Tamamlanma koşulu: bir test takımı, temsilî yığın izlerinin, değerlerin ve tür
++ adlarının görüntülenmesinin hiçbir Java kodlaması içermediğini doğrular ve olağan takımda çalışır.
+
+@ 0 1 0 0185c5684f4d7e9211af2cd3046b0916
++ ## core-6: eksiksizlik denetimi
+
+@ 0 1 0 1bb46aa264c11d1404ac4c98f85b6bf8
++ Ufuk: uzak
+
+@ 0 3 0 1e17d1ad1ed4cabc122018cb45abeb75
++ "Kısmi API yok" iddiası öne sürülmekten çıkıp denetlenir hâle gelir: larceny tarzında ya da bayt kodu
++ düzeyinde otomatik bir denetim, dışa aktarılan hiçbir işlemin bildirilmemiş bir istisna
++ fırlatmadığını ya da null döndürmediğini doğrular.
+
+@ 0 1 0 1e7305e26b6e86281962aa9e9a771079
++ Tamamlanma koşulu: denetim CI'da çalışır ve sıfır ihlal bildirir.

@@ -1,0 +1,326 @@
+jiku 2 language
+
+@ 0 1 0 1e96ea0f5d5864e21fc04232e6b5a029
++ ## Yığın İzleri
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Hakkında
+
+@ 0 3 0 06e2947d07476a06161e897e12bd81aa
++ Bir JVM yığın izi, onları üreten Scala kodunu değil, derlenmiş sınıfları betimler. Bir lambda
++ `$anonfun` olarak görünür, bir genişletme metodu `$extension` eki alır ve bir operatör `$plus`
++ olarak yazılır.
+
+@ 0 3 0 035a768aadbefb5805c195e7a0abc46b
++ Bir `StackTrace`, bir izi çerçeveleri, konumları ve nedenler zinciriyle birlikte [değişmez][immutable]
++ bir değer olarak yakalar. Ardından izin *adlarını çözümler*; böylece bir geliştiricinin okuduğu adlar,
++ yazdığı adlara daha yakın olur.
+
+@ 0 2 0 1549fd7482849d03034db40079ea8218
++ Yanında iki küçük ilgili araç bulunur. Bir `Codepoint`, otomatik olarak yakalanan bir çağrı
++ noktasının kaynak konumudur. Bir `Fqcn`, doğrulanmış, tam nitelikli bir sınıf adıdır.
+
+@ 0 1 0 14a7b141559c4132107a8f01da413439
++ ### Yığın izleri üzerine
+
+@ 0 3 0 0c5622f0c8b9f15d1859bc7669cc859f
++ Bir `Throwable` nesnesinin yığın izi, değişebilir ve yazdırılabilir bir durumdur. Standart kalıp onu
++ bir akışa yazar. Onu bir programda incelemek, adları programcının değil derleyicinin olan
++ `StackTraceElement` nesneleri arasında tek tek ayıklamak demektir.
+
+@ 0 4 0 099f9ef88c9b4b020803f4af337ef4ac
++ Burada [hatalar](errors.md) değerdir. İzleri de değer olmalıdır: karşılaştırılabilir,
++ dönüştürülebilir ve programın seçtiği yerde ve biçimde işlenebilir. Değer olarak kırpılabilen,
++ çözümlenebilen ve işlenebilen bir iz, [değişmezliği](../../philosophy/immutability.md) tanılamaya
++ taşır.
+
+@ 0 2 0 0d4a86d72c7bf8530bee6e539f01ffee
++ Her şey `soundness` paketinden gelir; ikinci içe aktarma, örneklerin sonuçlarını
++ yazdırmasını sağlar:
+
+% 2 1 0 1ac8246fb79068c101a1474fc737cb6e
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 1 0 0732179481f356ba1c8d4ea4cf0c876f
++ ### Bir izi yakalamak
+
+@ 0 2 0 08e2654fe8e16f381615f3da61481db5
++ Her `Throwable` bir `StackTrace` değerine dönüşür. Bu değer istisnanın sınıfını, iletisini,
++ çerçevelerini ve başka bir `StackTrace` olarak nedenini tutar:
+
+% 2 1 0 0023f48107075c3011bedd4523c365e3
+
+% 0 1 0 1239eff32dbff65f1ec85be143739def
+
+% 0 1 0 0023b3c844e4c38d1d3929c63231d182
+
+% 1 1 0 0aaf17715e88dde80656703b40c967e4
+
+% 2 1 0 1525a46c87e9e0571e7d21b8e7c42b7a
+
+% 3 1 0 04c049ea837a3e4c17c50ffc346d11a6
+
+% 4 1 0 1025778e8f9b9a8b0fdea80a22512f3a
+
+% 0 1 0 1925dcb6ceccd08715dd847ce69847b4
+
+% 0 1 0 0a282294469711bc1a518d955879ecd4
+
+% 0 1 0 145396a47c8c436e0e0f7b1c5de59ea0
+
+% 1 1 0 1560f6a7cae2a0361c77cb2501f59840
+
+@ 0 4 0 010702f57a590d1b00c11a3679039d1c
++ Her çerçeve, adları zaten çözümlenmiş olarak sınıfını ve metodunu adlandırır. Burada yakalanan
++ bir izin çerçeveleri bu örnekleri çalıştıran mekanizmaya ait olduğundan gösterilmez. `crop` ve
++ `drop`, bir test çatısının giriş noktasının altındaki mekanizma gibi çerçeveleri kırpar; böylece işlenmiş bir iz
++ yalnızca önemli olan çerçeveleri gösterir.
+
+@ 0 1 0 0b1b96455af93be412cb1921ad306eca
++ ### Ad çözümleme
+
+@ 0 3 0 1dbfee19dff0da7e00d624fcf01d1a6c
++ Çerçevelerin adları JVM'nin kodlamasından Scala'nınkine doğru yeniden yazılır. Bunu yapan
++ fonksiyon `StackTrace.rewrite`'tır ve herhangi bir derlenmiş ad üzerinde denenebilir. Bir
++ operatör kendi simgesine dönüşür:
+
+% 2 1 0 02ea3766f0d3dad716d7e94e2d4813d8
+
+% 3 1 0 0300dc92cdee91bd1e4adcee68a1f30f
+
+% 4 1 0 13961497a9e6e1a307eb929781c8dadc
+
+% 0 1 0 01e74328f24ff8f40906fd27015e819a
+
+% 1 1 0 099a8c05fab101c318cb8534502f9781
+
+@ 0 3 0 174e519f279bd81a0f056ea5863bccb4
++ Derleyicinin sentetik işaretleri kompakt glif'lere dönüşür. Bir `$` işaretinden sonraki sayı alt simge
++ olur ve özel bir üyeyi içine genişletildiği sınıfa bağlayan `$$` tek bir
++ ayırıcıya dönüşür:
+
+% 2 1 0 138a1c17178c69240518579bce97ea3a
+
+% 3 1 0 19bd8378340ab34509806fe1994ef933
+
+% 4 1 0 165cda3ba602fd430c6fd1f5d6afa5a4
+
+% 0 1 0 1345264fbdb917d20247e6ad1b4402ba
+
+% 0 1 0 1d2a6d3848937584119f7640c9fdaeee
+
+% 0 1 0 0135268a48d1943d006521d947fef3e3
+
+% 0 1 0 0528cd69cb4df9e00a05b3745aa9b7d7
+
+% 1 1 0 15fd9eec6f00418f0ebd2aebade1ad8e
+
+@ 0 1 0 12c1c4b1cf3a87ad02f7b4401d48dbc1
++ Bir `$uXXXX` kaçış dizisi, kodladığı karaktere dönüşür. Glif'ler şunlardır:
+
+% 2 1 0 03ad5a985a0924f80d1a5bb37552f1b2
+
+@ 0 3 0 1cd396afacd997b20ff8da94ab359494
++ column  Glif
++ column  JVM işareti
++ column  Anlam
+
+% 0 1 0 0386675806182b090d5c977aeb542a81
+
+@ 0 16 0 0cd17957c19a44081dea8485d0cd18a0
++ row  `Λ`  `$adapted`  uyarlanmış lambda: bir lambdanın metodunun üzerinden çağrıldığı köprü
++ row  `α`  `$anon`  anonim sınıf
++ row  `ⲛ`  `<init>`  yapıcı
++ row  `ι`  `<clinit>`, `$init$`  bir sınıfın statik üyelerinin ya da bir trait'in başlatıcısı
++ row  `ℓ`  `$lzyINIT`, `$lzy`, `$lzyHandle`  tembel değer: başlatıcısı, alanı ya da tanıtıcısı
++ row  `↑`  `super$`  super erişimcisi
++ row  `⇢`  `protected$`, `inline$`, `$accessor`  erişimci: protected, inline ya da parametre
++ row  `≔`  `$_setter_$`  trait setter'ı
++ row  `⊢`  `$extension`  genişletme metodu
++ row  `∂`  `$direct`  doğrudan metot, bir bağlam fonksiyonunun silinmiş biçimi
++ row  `δ`  `$default`  varsayılan argüman
++ row  `⊡`  `$retainedBody`  korunan inline gövde
++ row  `⊙`  `$outer`  dış başvuru
++ row  `⁅⁆`  `$package`  paket dosyası
++ row  `Ξ`  sondaki `$`  object
++ row  `Σ`  `$mc…$sp`  imzasıyla birlikte özelleştirilmiş metot
+
+% 1 1 0 164e74b7e8808a9716a9b19296240e59
+
+@ 0 3 0 0e6442ccdcd8f4930b0e6519a20cd72b
++ İşaretler, Scala derleyicisinin `NameKinds` içinde tanımladıklarıdır. `StackTrace.Marker.all` içinde
++ tutulurlar ve bir izin yanında işlenmek üzere `StackTrace.legend` onlardan
++ türetilir:
+
+% 2 1 0 1c2b315e89b66e201aa8a31dde7d9553
+
+% 3 1 0 12f885d67ba14d3d015204e996802639
+
+% 4 1 0 105487b07a60f3841c776690d3037605
+
+% 0 1 0 0e48a4e61af6631205368b1a7be44403
+
+% 0 1 0 178b1245cf831c1118b1a5f8bafe05ca
+
+% 1 1 0 1eeaa4f89261cbd603ccfaedba0dac15
+
+@ 0 1 0 1d22c77cb4778c4a023bf24e47483b83
++ Sonuç, derlendiği gibi değil, programın yazıldığı gibi okunan bir izdir.
+
+@ 0 3 0 1cddddfe30f69b001409d4ad2bdd6a9d
++ Bir hatanın iz yakalayıp yakalamadığı, [hatalar](errors.md) bölümünün açıkladığı `Diagnostics`
++ seçimidir. Bir iz hata ayıklamaya uygundur ve hataların beklendiği ve ele alındığı
++ yerlerde atlanır.
+
+@ 0 1 0 117c25de3a643f8808767f23148cb13d
++ ### Çerçeveleri kaynaklarına çözümlemek
+
+@ 0 4 0 0a6330a84e05a343122d4c0ed8d800cb
++ Ad çözümleme yalnızca derlenmiş bir adı toparlayabilir. `$anonfun$3`, `λ₃` olur; bu bir lambdanın
++ çalıştığını söyler, ama *hangi* lambdanın çalıştığını söylemez. En çok açıklanması gereken adlar, tam da
++ derleyicinin çıktısını pickle ettikten sonra ürettikleridir: anonim fonksiyonlar, başlatıcılar,
++ köprüler, özelleştirmeler. Hiçbir yeniden yazma bunları geri getiremez, çünkü bilgi adın içinde yoktur.
+
+@ 0 3 0 1c1f166d25110f0e0f25d0dd4bc91e54
++ Adın yapamadığını konum yapar. Derleyici her tanımın kapsamını kaydeder; böylece bir çerçevenin
++ zaten taşıdığı satır, onun geldiği tanımı bulmaya yeter. Bir çözümleyiciyi içe aktarmak, kapsamında
++ yakalanan her izin bu bilgiyi taşımasını sağlar:
+
+% 2 1 0 16512a025d27a4261dc53e76ab816d09
+
+% 0 1 0 180fdfe8e4e546ef09308c38f27cb203
+
+% 1 1 0 172df2db186a0606193fdc7a3c2a9925
+
+@ 0 4 0 00af348f152cee151e0e5f9f4d18af38
++ Çözümlenmiş bir `Frame` bir `Source` kazanır: dosyanın yolu, kapsayan tanımlar zinciri, tanımın
++ kaynaktaki kendi adı ve tanımın türü. `displayClass` ve `displayMethod`, bilindiği yerde
++ çözümlenmiş adları verir, bilinmediği yerde ad çözümlenmiş adlara geri düşer; böylece bir
++ işleyicinin kendine ait bir dala ihtiyacı olmaz:
+
+% 2 1 0 06964c0f346a5103090f84928a45e80f
+
+% 0 1 0 1f68fd1cdb77148d0e057af6883d76c1
+
+% 0 1 0 115cdfaf402ad465195f75e3f97d50d0
+
+% 0 1 0 0aa0a0b135f7ff080f0dfa8dcb79e072
+
+% 0 1 0 1249111cd9cf2dbd1c9afb70378ec5c2
+
+% 1 1 0 1fa0a5a6742ad80f0df1c429e9e628ef
+
+@ 0 2 0 147015f7b3511913059e4d15d5970862
++ Bir tanımın `Kind` değeri onun ne olduğunu söyler. `plumbing`, hangi türlerin derleyicinin
++ sentezlediği salt tesisat olduğunu söyler; böylece bir işleyici onları soluklaştırabilir ya da atabilir:
+
+% 2 1 0 009d0a3bae6f01b8170fe590bfab74a3
+
+@ 0 14 0 04c470613d52c1a205db205071229d40
++ column  Tür
++ column  Tesisat
++ row  `Method`  hayır
++ row  `Lambda`  hayır
++ row  `Value`  hayır
++ row  `Class`  hayır
++ row  `Constructor`  hayır
++ row  `Extension`  hayır
++ row  `Default`  hayır
++ row  `Bridge`  evet
++ row  `Forwarder`  evet
++ row  `Initializer`  evet
++ row  `Specialized`  evet
++ row  `Synthetic`  evet
+
+% 1 1 0 1d414b7719ee0d8a09c4632a634361e9
+
+@ 0 3 0 09397087fc87f4f9166108649b746332
++ Çözümleme, izde adı geçen her üst düzey sınıf için bir dosya okumasına mal olur; bu yüzden
++ otomatik değil, seçimlidir. Elde zaten bulunan bir iz, derlenmiş sınıfları bulabilen
++ [sınıf yükleyici](classpath.md#choosing-a-classloader) aracılığıyla açıkça çözümlenir:
+
+% 2 1 0 15fa6d890efdedd30908856304819871
+
+% 0 1 0 1c6ebcc10acd18391d9e394993a97f61
+
+% 0 1 0 1346275f0ca3e4a003aa4260910f7dac
+
+% 0 1 0 1f5e84a4a4dca84a1dfed8aafce7aa62
+
+% 1 1 0 0c3c59ffafb6295514b50877ba77d023
+
+@ 0 4 0 1df74e0f181e42551305a3c5b83954f0
++ Bu dosyaları okuma [yeteneği][capability], bu katmanın kasıtlı olarak sahip olmadığı bir yetenektir.
++ Varsayılan çözümleyici hiçbir şey yapmaz; bir gerçekleştirim ise sınıf yolu olan bir modülden gelir.
++ Böyle bir yeteneğin bulunmadığı yerlerde, yani bir tarayıcıda, yerel bir ikili dosyada ya da bir
++ WebAssembly bileşeninin içinde yığın izlerinin değişmeden çalışmasını sağlayan budur.
+
+% 0 1 0 1c80173d64688bb8112374a1d922df8c
+
+@ 0 2 0 199366848d68b25c1af5ea1b7127edb1
++ Bir `Codepoint`, bir çağrı noktasının kaynak dosyası ve satırıdır. Bir metot onu bir [given][given]
++ olarak istediği her yerde otomatik olarak yakalanır:
+
+% 2 1 0 1915a425d9d09ef41708759e73c8fd15
+
+% 0 1 0 07af0b09e7259bc8159c2e255af51ca8
+
+% 0 1 0 17dd01cc63db361918cde93128a6b871
+
+% 1 1 0 0665ce3554f3cb790c3c13f008566461
+
+@ 0 4 0 0f9642a9487612a11db2e4dc45131ab3
++ `note(t"checkpoint")` gibi bir çağrı, tanımın değil çağrının konumuyla `app.scala:42: checkpoint` gibi
++ bir metin verir. [Günlükler](logging.md), [testler](testing.md) ve [önbellekler](caching.md),
++ nereden çağrıldıklarını bu şekilde bilir; hiçbir çağıran bir konumu elle
++ aktarmaz.
+
+@ 0 1 0 076188a2ed97df4114e9694f9004d111
++ ### Sınıf adları
+
+@ 0 2 0 18d3ad47dafe4b241ba26653c565adf2
++ Bir `Fqcn`, JVM'nin kurallarını karşılayan tam nitelikli bir sınıf adıdır: her bölüt geçerlidir
++ ve hiçbiri bir anahtar sözcük değildir. `fqcn"…"` [interpolatörü][interpolator] bunu [derleme zamanında][compiletime] denetler:
+
+% 2 1 0 08a102d4d9d0cf3301a0bcc972e048b1
+
+% 0 1 0 0e1f76d8b0f4c9450e50649a09dd7c12
+
+% 1 1 0 10b1ea7eaf1a41d2048212f891c29b73
+
+@ 0 1 0 1c892199d0b7317c0e78d05e4300be62
++ Bir Java anahtar sözcüğü geçerli bir bölüt değildir:
+
+% 2 1 0 0141e976b2fed74210d5393c654a311b
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 0 1 0 036507956a3da5f908cf31ec98bf4ed3
+
+% 1 1 0 07f2b8311cc534e60b2b7413314b03b3
+
+% 0 1 0 11e73b45602a023a1a8a5ddc2f6a4d7b
+
+% 1 1 0 05c8e06c4ccc04360d90f2e8ddec6c09
+
+@ 0 3 0 0087c012472781a819a2a9e58a0cf7d4
++ Çalışma zamanında bir sınıf adı ayrıştırılarak denetlenir. Bir sınıf adı, bir manifest dosyasının
++ `Main-Class` alanı ya da yansımalı bir arama gibi nereye giderse gitsin, bir `Fqcn` onun en azından
++ bir sınıfı adlandırabileceği güvencesini taşır.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### İlgili konular
+
+@ 0 7 0 108df70cb7dbabb213169485f71b79ca
++ - [Hatalar](errors.md), izleri bunlar olan hata değerlerini ve `Diagnostics`
++   seçimini açıklar.
++ - [Sınıf yolu](classpath.md), bir çerçeveyi kaynağına çözümleyen sınıf yükleyicileri açıklar.
++ - [Hata ayıklama](debugging.md), izleri ve değerleri inceleme için işler.
++ - [Günlükleme](logging.md) ve [test](testing.md), bir iletinin ya da bir denetimin nereden
++   geldiğini söylemek için codepoint'leri kullanır.
++ - [Eşzamanlılık](concurrency.md) ve [derleyici](compiler.md), başarısızlıklarını değer olarak izlerle bildirir.

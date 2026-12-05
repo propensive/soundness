@@ -1,0 +1,72 @@
+jiku 2 language
+
+@ 0 34 0 05679073b2e8fc4d0775ad6ce595259e
++ - **Güvenlik.** Çalışma zamanında şaşırtıcı biçimde başarısız olan Soundness kodu yazmak zor ya da
++   imkânsızdır. Her API totaldir ya da [bildirdiği hataları beyan eder](../philosophy/error-handling.md).
++   Değişebilirliğe yalnızca ayrılık denetiminin güvenli olduğunu kanıtladığı yerde izin verilir; yakalama denetimi
++   imzaların vaat ettiğini zorunlu kılar. Herhangi bir yerdeki kısmilik — altımızdaki Java ve Scala
++   standart kütüphaneleri dahil — her şeyi baltalar; bu yüzden kısmi API'ler hoş görülmez,
++   değiştirilir.
++ - **Tutarlılık.** API'ler öngörülebilir, açık ve genelleştirilmiştir. Benzer şeyler tek bir API'yi paylaşır;
++   çeşitlilik bir ad değil, bir parametredir. İki şey aynı adı taşıyorsa aynı şeydir;
++   farklı adları varsa değildir.
++ - **Her şey dahil.** CLI uygulamaları, web uygulamaları (sunucu ve
++   ön yüz), test, bilimsel çalışma ve geliştirme araçları için tek platform — özel icatlar yerine
++   açık standartlar üzerine kurulu ve kullanılmayan
++   pillerin hiçbir maliyeti olmayacak kadar modüler.
++ - **Hedeflerin eşitliği.** JVM, Android, JavaScript ve WASM/WASI'nin hepsi uygulanabilir hedeflerdir ve bunlar için derlemek
++   JVM için derlemekten daha zor değildir.
++ - **Yerel hissettiren bir dünya.** Soundness kodunu geliştirmek, hata ayıklamak ve çalıştırmak hiçbir zaman, gelişmiş bir sistemi
++   onun için tasarlanmamış bir ortamda işletmek gibi hissettirmez. Değerlerin Java
++   kodlamaları hiçbir zaman görünmez.
++ - **Öğrenilebilir, belgelenmiş, belirtilmiş.** Her API belgelenmiştir; her hata iletisi
++   bilgilendiricidir ve belgelenmiş bir sayfası vardır; her özgün fikrin bir belirtimi vardır. Belgeler,
++   hem insanların hem de yapay zekâ ajanlarının onlara güvenilir biçimde dayanarak davranabileceği şekilde yazılır.
++ - **Geçiş öncelikli kararlılık.** API'ler daha iyi ya da daha güvenli bir tasarım bulunduğunda değişir. Kararlılık
++   API'leri dondurmaktan değil, geçişi ucuzlatmaktan gelir: her geriye uyumsuz değişiklik, bir
++   ajanın yürütebileceği kadar kesin talimatlarla birlikte gelir.
++ - **Güvenilir bir araç zinciri.** Soundness kodunu derlemek, test etmek, hata ayıklamak, keşfetmek ve dağıtmak
++   kendi araçlarıyla yapılır — `fury`, `fume`, `flame`, `fluence`, `exegesis` LSP
++   sunucusu, `vivisection` hata ayıklayıcısı ve `synesthesia` MCP sunucusu — ve sürümler
++   onaylı, öngörülebilir ve doğrulanabilirdir; kütüphaneler, güvenle birleşeceği
++   garanti edilen LIRA dosyaları olarak dağıtılır. Yapılandırma gereken her yerde yapılandırma dili
++   TEL'dir. Bu deponun modülü olmayan araçlar — fury, fume, flame, fluence —
++   kendi depolarında geliştirilir; bu yol haritası yalnızca Soundness'ın onlar için sağlaması gerekenleri
++   izler. Soundness, güvenlik gerektirdiğinde değiştirilebilen Proscala derleyicisiyle derlenir;
++   tek bir kısıtla: yayımlanan yapıtlar ana hat Scala derleyicisi tarafından
++   okunabilir kalır.
+
+@ 0 19 0 126e198d4e09544111f5d9bc21c23212
++ - **Öğe tanımlayıcıları kalıcıdır.** İzlek önekli ve ardışıktırlar ve asla
++   yeniden kullanılmazlar — bolt kodlarıyla aynı disiplin. Tamamlanan bir öğe başlığını korur ve
++   kapanış commit'ini ya da pull request'ini adlandıran bir `Done:` satırı kazanır. Tek istisna, ölçütü
++   bir yapıtın silinmesi *olan* öğedir.
++ - **Her ölçüt bir komut ya da gözlemlenebilir bir olgudur.** Bir `Done when:` bloğu, beklenen çıktısı
++   sondaki bir yorum olarak verilmiş çalıştırılabilir bir komut içerir ya da bir dosyanın varlığı, boşluğu veya
++   bir CI denetiminin durumu hakkında bir olgu belirtir. Başka hiçbir şey kabul edilmez. "Büyük ölçüde
++   tamamlandı" ve "esasen bitti" ölçüt değildir; sayılamıyor, grep ile aranamıyor ya da
++   gözlemlenemiyorsa buraya ait değildir.
++ - **Başlangıç ölçümleri tarihlidir.** Sayılar iş ilerledikçe kayar; bir başlangıç ölçümünü yeniden ölçen ajan
++   kayma beklemeli ve bunu bildirmeli, eskimiş bir rakama sessizce güvenmemelidir.
++ - **Ufuklar tarih değildir.** *Yakın* mevcut çalışma kümesidir; *orta*, yakın ufkun
++   önünü açtığı şeydir; *uzak*, izleğin son durumuna yaklaşır. İlerleme takvimle değil,
++   her zaman ölçütlerle ölçülür.
++ - **Durum
++   [`status.tel`](https://github.com/propensive/soundness/blob/main/doc/roadmap/status.tel) dosyasında yaşar.**
++   Düzyazı dosyaları ne ve neden sorularını yanıtlar;
++   `status.tel` — öğe başına bir kayıt, makinece okunabilir, TEL ile yazılmış — her öğenin nerede
++   durduğunu söyler. Düzyazı asla tamamlandığını iddia etmez; bağlantı verir.
+
+@ 0 12 0 0784a4e159f446670750dceae9e6274f
++ - Öğe tanımlayıcıları kararlı çapalardır; işi düzyazıyla anlatmak yerine
++   onlara atıf yapın (`core-3`, `dist-2`).
++ - Herhangi bir ilerleme iddiasını öğenin `Done when:` komutunu çalıştırarak doğrulayın; düzyazıya ya da
++   belleğe asla komutun çıktısından fazla güvenmeyin. Başlangıç ölçümlerine dayanmadan önce onları yeniden ölçün ve
++   kaymayı bildirin.
++ - Güncel durum için
++   [`status.tel`](https://github.com/propensive/soundness/blob/main/doc/roadmap/status.tel)
++   dosyasını okuyun; onu, anlattığı işle aynı
++   commit'te güncelleyin.
++ - Bir yol haritası öğesi genel bir API'yi değiştirdiğinde,
++   `dist-2` tarafından `doc/standards/migration.md` içinde tanımlanan geçiş talimatı kuralını izleyin — "API'ler
++   serbestçe değişir" ile "kod çalışmaya devam eder" ifadelerini bağdaştıran bu kuraldır.

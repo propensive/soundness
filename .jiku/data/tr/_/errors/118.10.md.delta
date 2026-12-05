@@ -1,0 +1,51 @@
+jiku 2 language
+
+% 0 1 0 06446e9a39f62e3507ccb9ffef598286
+
+@ 0 1 0 1b38fbff9b18d78e1b0a261b128e2cf8
++ Bir TEL belgesi, bir `Tel.Provider` tarafından okunurken kullanılan şemaya uymadığında bildirilir.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Neden
+
+@ 0 3 0 149605d950edf60a1a88f0b8fad22594
++ Stratiform'un `Tel.Provider` yapısı, bir kaydın alanları okunurken belgeyi şeması aracılığıyla okur
++ ve her uyuşmazlığı alanı okuyan kodun `Tactic` değeri aracılığıyla bildirir; böylece
++ doğrulayan bir okuyucu hepsini toplayabilir. İleti şudur: `the TEL did not conform to its schema
+
+% 0 1 0 0ec2149d5205921b19b89c2f0c0315c4
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Varyantlar
+
+% 0 1 0 1414bac3b0e5ccc61cf4ab26c45b1161
+
+@ 0 1 0 1c8091b1eb0a18cb130521b74f2ef2fb
++ Şemanın gerektirdiği bir alan belgede eksik.
+
+@ 0 1 0 183419b440a5b75f0ef7f8124ae4f7c4
++ **Örnek.** `[↯/s.118.10.1] the TEL did not conform to its schema because the field first-name is required`
+
+@ 0 1 0 003370cb5fc2dedb1dded204d9c65e45
++ **Çözüm.** Alanı ekleyin ya da şemada isteğe bağlı yapın.
+
+% 0 1 0 14428d06f4f508ef03f56b63f7ea2902
+
+@ 0 1 0 0441e219ebeee7af1c58c5446274c489
++ `Sigil` doğrulayıcısı tarafından okunan bir alan, birden fazla karakterden oluşan bir atom içeriyor.
+
+@ 0 1 0 134b87d0a09020b114fdba18b08f1cdc
++ **Örnek.** `[↯/s.118.10.2] the TEL did not conform to its schema because the value ab is not a single character`
+
+@ 0 1 0 070fffe127b5331d02a17136303bb986
++ **Çözüm.** Alana tek bir karakter verin.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Ayrıca bakınız
+
+% 0 1 0 1f718dc1c824c1411f5f8454e02273b2
+
+% 0 1 0 179ff6b5b3b621a911c0d3101a18c746
+
+@ 0 1 0 007e19a11ea4dc8d028056994263800f
++ - Kaynak: `lib/stratiform/src/core/stratiform.Tel4.scala`

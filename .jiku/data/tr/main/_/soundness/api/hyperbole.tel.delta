@@ -1,0 +1,55 @@
+jiku 2 language
+
+@ 0 7 0 03530c16338daa500d81ca71f83e9b37
++   entry .syntax   bir ifadenin türlendirilmiş ağacı, bir `Tasty.Tree` olarak, inline açılmış ya da açılmamış
++       `Introspect.syntax(inlining)(expression)` bir transparent inline makrodur: ifade
++       türlendirilir ve ağacı, düğümleri etiketi, düğümün çeşidini (`Apply`, `Ident`, `Literal`, …),
++       türünü, geldiği kaynağı ve çocuklarını taşıyan bir `Tasty.Tree`'ye serileştirilir.
++       `inlining = true` ile (varsayılan `false`'tur) ağaç inline genişletme sonrasındakidir,
++       dolayısıyla inline metotların ve makroların gövdeleri içinde görünür; `false` ile
++       ifadenin kendi ağacı gösterilir ve inline çağrılar çağrı olarak kalır.
+
+@ 0 7 0 09090c25e5a8d8a319c662db2865c4b4
++ entry .TastyPalette   TASTy ağaçlarının ve sembollerinin işlendiği renkler
++     Her paletin sahip olduğu `background` ve `foreground`'un ötesinde şunları içeren sRGB bir `Palette`:
++     bir tür ya da terim tanımlayan düğümler için `typeDefinition` ve `termDefinition`,
++     birine başvuran düğümler için `typeReference` ve `termReference`, bir sembolün bayrakları ve
++     özellikleri için `flagOn`/`flagOff` ve `propertyOn`/`propertyOff`, türler ve ayrıntı değerleri için `outline`
++     ve parametre adları için `accented`. Bir `Tasty.Tree` ya da `Tasty.Symbol`'ü `Teletype` olarak
++     işlemek için kapsamda bir `TastyPalette` bulunmalıdır; kütüphane hiçbirini sağlamaz.
+
+@ 0 6 0 13473a29924e8a221758c5e742b1e51b
++ entry .tastySymbolTeletypeable   bir `Tasty.Symbol`'ü özelliklerinin iki sütunlu bir tablosu olarak işler
++     `Tasty.Symbol` için, bir `TastyPalette` gerektiren `Teletypeable` given'ı. Tabloda
++     ad için bir satır (önek soluk, ad kalın), ayarlanmış olanları vurgulanan bir bayraklar satırı
++     paletin `flagOn` rengi üzerinde, ayarlananları şu renk üzerinde gösteren bir özellikler satırı:
++     `propertyOn` üzerinde gösterilen bir özellikler satırı ve her ayrıntı için bir satır bulunur. Üst düzey bir given'dır, bu yüzden
++     `hyperbole` içinde içe aktarma olmadan, başka yerlerde ise adıyla çözümlenir:
+
+@ 0 7 0 0094f7e7ba4eecd90166d108c693cf42
++ entry .tastyTreeTeletypeable   bir `Tasty.Tree`'yi tür ve kaynak sütunlarıyla girintili bir diyagram olarak işler
++     `Tasty.Tree` için, bir `TastyPalette` gerektiren `Teletypeable` given'ı. Her düğüm bir satırdır:
++     ağaç çizgileri, açılı ayraçlar içinde düğümün etiketi (etiketsiz bir düğüm için `▪`), bir terim ya da tür
++     tanımı veya başvurusu olarak renklendirilmiş adı ve
++     `accented` renginde bir parametre adı; ardından `StackTrace.rewrite` ile adı çözümlenmiş türü; ardından geldiği
++     kaynak, ortak girinti kırpılmış olarak. Üst düzey bir given'dır; `hyperbole` dışında
++     adıyla içe aktarılır: `import soundness.tastyTreeTeletypeable`.
+
+@ 0 17 0 084d41a0ae4c90791e972255d377194c
++         Bir yığın çerçevesini çözümlemenin bir tanımdan ihtiyaç duyduğu şey. `#name` kaynaktaki addır
++         (bir kurucu için `<init>`); `#owners` çevreleyen tanımlar zinciri,
++         en içteki önce, paket dahil; `#kind` bir `StackTrace.Frame.Kind` (`Method`,
++         `Lambda`, `Value`, `Class`, `Constructor`, …); `#start` ve `#end` kapsamının karakter
++         konumları, `#firstLine` ve `#lastLine` ise satırları. Derleyicinin
++         sentezlediği bir tanım — bir `object`'in kurucusu — o an elde olan konumda
++         boş bir kapsama sahiptir.
++     entry #name   tanımın kaynaktaki adı; bir kurucu için `<init>`
++     entry #owners   çevreleyen tanımlar, en içteki önce, paketle biten
++     entry #kind   tanımın ne olduğu, bir `StackTrace.Frame.Kind` olarak
++     entry #start   tanımın başladığı karakter konumu
++     entry #end   bittiği karakter konumu
++     entry #firstLine   kapsadığı ilk kaynak satırı
++     entry #lastLine   kapsadığı son kaynak satırı
++     entry #span   kapsamın uzunluğu, `end - start`: sentezlenmiş bir tanım için `0`
++     entry #covers   bir satırın `#firstLine` ile `#lastLine` arasında olup olmadığı
++   entry .File   bir üst düzey sınıfın tanımları ve derlendikleri kaynak yolu

@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 10 0 1a5d328bb5bd979b084b05645521cf20
++   entry .apply   bir ömrü olan ya da olmayan bir önbellek; `Cache[Value]()` değerini sonsuza dek tutar
++       Ömür, `Abstractable across Durations to Long` olan herhangi bir süredir — örneğin
++       `durationInterfaces.aviationDuration` içe aktarılmışken saniye cinsinden bir aviation `Quantity`'si —
++       ve milisaniye hassasiyetinde okunur. Ömür, değerin son okunduğu andan değil,
++       son hesaplandığı andan itibaren ölçülür. Zamanı, önbelleğin oluşturulduğu yerde
++       kapsamdaki `Timekeeper` söyler: başka biri verilmedikçe sistem saati; bir test, bir değerin
++       süresinin dolduğunu görmek için başka bir tane verir.
++   entry #establish   önbellekteki değer; hiç yoksa ya da süresi dolmuşsa verilen blokla hesaplanır
++       Blok ada göre geçirilir ve yalnızca gerektiğinde, önbelleğin kilidi tutulurken değerlendirilir;
++       diğer çağıranlar onu bekler ve aynı değeri alır.

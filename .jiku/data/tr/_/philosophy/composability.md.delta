@@ -1,0 +1,166 @@
+jiku 2 language
+
+@ 0 1 0 1de27bad34d972de17dc2bcdab4816dd
++ # Birleştirilebilirlik
+
+@ 0 6 0 0116ef1a43b7e51b06166f6f4e8b3b7f
++ Soundness birleştirilmek üzere kurulmuştur: küçük parçalar özel durumlar olmadan daha büyük
++ parçalara birleşir ve bileşim, parçaların düşündürdüğü gibi davranır. API'ler, bir işlemin
++ sonucu bir sonrakinin girdisi olacak şekilde tasarlanır; türler daha zengin türleri tanımlamak
++ için birleşir ve yetenekler yeteneklerin içine yuvalanır. Birleştirilebilirlik, küçük ve tutarlı
++ bir parça kümesinin çok geniş bir kullanım yelpazesini kapsamasını sağlar ve sonradan umulan bir
++ özellik olarak değil, bilinçli bir tasarım kısıtı olarak ele alınır.
+
+@ 0 1 0 18cebf8a9e35614406a25d325571a6d0
++ ## Değerler birleşir
+
+@ 0 3 0 13a4af7241051ec719a8700c906c7907
++ Bir [akış](../en/modules/streams.md) işlem hattı en açık örnektir. Her aşama bir akış alır
++ ve bir akış verir; bu yüzden aşamalar bağdaştırıcılar olmadan ve anlamlı olan herhangi bir sırayla
++ zincirlenir:
+
+% 2 1 0 1611a49bc250748e04e1e70396e66cfb
+
+% 3 1 0 0e0a1a44677596cf013ccfa1cab9b4bc
+
+% 4 1 0 16dd2002c90898621dc5b16a9e18da8c
+
+% 0 1 0 0a58e03c0d3e074e1d36fca856358544
+
+% 1 1 0 1424e83528131ff910d7b60056eb7e6f
+
+@ 0 4 0 1514909cebb9bc761ac0e370c2b1947f
++ O satırdaki hiçbir şey komşuları için özel olarak ele alınmaz. Sıkıştırma açma, bir dosyadan
++ okuduğunu bilmez; kod çözücü, girdisinin sıkıştırılmış olduğunu bilmez. Her aşama bir değer
++ olduğu için zincir çalışma zamanında kurulabilir, bir değişkende tutulabilir ya da belirli bir
++ işin hangi aşamalara ihtiyaç duyduğuna karar veren bir fonksiyon tarafından oluşturulabilir.
+
+@ 0 1 0 10cf03ab70ba272c0de3cf43634f63a6
++ ## Türler birleşir
+
+@ 0 2 0 0cbb72e2c69cbe510876d3ed39eac3c5
++ Bir [içek tür](infix-types.md), bir köşeli parantezi iç içe koymadan bir yan tümce ekler; böylece
++ kesin bir tür, İngilizce bir betimlemenin kurulduğu gibi kurulur:
+
+% 2 1 0 11db83543d66241c0bc20617cf575713
+
+% 3 1 0 00b9b163d0eae97c1233d1829e8dd03b
+
+% 4 1 0 0bed26b97b5c7c92127ba1e0a449519b
+
+% 0 1 0 108ef8f08033a2c207c2d54517555e93
+
+% 0 1 0 021d8035f62dd30a0018939b0d7afd8f
+
+% 0 1 0 0fb6a82d35c6d65e08ba5ec18939021e
+
+% 0 1 0 0a2a2f80e83aef561494cc52ab2ef156
+
+% 1 1 0 11d2afd3e28e6048128c0d794dce417b
+
+@ 0 3 0 0abd92290243cba30b4efe943dfc3748
++ Her edat göründüğü her yerde aynı anlama gelir; bu yüzden bu türlerden birini anlamış bir okuyucu
++ bir sonrakini benzetme yoluyla okur. Alternatif — `Element["ul", "li", Whatwg]` — aynı bilgiyi
++ taşır, ama okuyucuya hangi parametrenin hangisi olduğu hakkında hiçbir şey söylemez.
+
+@ 0 1 0 0798ad02949405f80320bf7a813e61f7
++ ## Yetenekler birleşir
+
+@ 0 3 0 0d82d6bb25fda5f712e3f1d8f930e2b1
++ Kapsamdaki iki yetenek, iki yetenektir; oluşturulacak birleşik bir tür ya da seçilecek bir
++ sıralama yoktur. Hata verebilen, eşzamansız ve günlük kaydı yapan kod, yan yana yazılarak
++ birleşir:
+
+% 2 1 0 10ebe8f493a2f7fd00f6103de8a72d54
+
+% 3 1 0 071d65707a90e86319d47bce20506d23
+
+% 4 1 0 182a81d7ee98442e1a5aa7fc3136be92
+
+% 0 1 0 11d5de95cbbb427e19f1f566cf419196
+
+% 0 1 0 13d5befb2d1178cb1ef63455361dd122
+
+% 0 1 0 048b8df7a8940f68003ffcbe2eec68df
+
+% 0 1 0 04b68f13292630100c24d6460f2a1679
+
+% 0 1 0 0211f41b10ea266300ebe5131a2a8e16
+
+% 1 1 0 04c70ecc44c049e41e7cbbdfc95bb262
+
+@ 0 4 0 024cb75c444e978b0c79de3e0fa31fa7
++ [Doğrudan stil](direct-style.md), bu özelliği korumak için vardır. Monadik bir
++ kodlamada aynı bileşim bir dönüştürücü yığını gerektirir ve etkilerin hangi sırayla
++ yığıldığı sonuçları olan bir karara dönüşür. Burada bu hiç bir karar
++ değildir.
+
+@ 0 1 0 1cbb2aa8f0fd5619131f3aea11f28ea7
++ ## Kapsamlar birleşir
+
+@ 0 1 0 1c862c93455cc58f142d23073e368aa4
++ Bir yetenek bir blok tarafından tanıtıldığı ve bloklar iç içe geçtiği için, kaynak ömürleri de iç içe geçer:
+
+% 2 1 0 1d27a5510ab52ce003f29162a8686a31
+
+% 3 1 0 08b6ae170b5f6f5e1c0f223856e34316
+
+% 4 1 0 1c3de31e5c288daa1ef8c9792d952ee0
+
+% 0 1 0 04dde33d8f9c709c10a2a6b498ca3c6a
+
+% 0 1 0 0abd480ba69540d51c51797f268e484c
+
+% 0 1 0 066a960f97d387a31fe0c6d71d1b355d
+
+% 1 1 0 0856de1f119eda410c225195ec6f2815
+
+@ 0 4 0 199d9445f2a0233505fef2a05d32743b
++ İç kapsam her iki yeteneği de görür; her biri, blok tamamlansa da başarısız olsa da, kendi sınırında
++ doğru sırayla geri çekilir. Üçüncü bir kaynak eklemek, diğer ikisini yeniden yapılandırmak yerine
++ bir satır ekler — ve [yakalama denetimi](capture-checking.md) hiçbir şeyin dışarı kaçmadığını
++ kanıtlar.
+
+@ 0 1 0 1db1141b7511f2cb0193dfe73eebab7a
++ ## Bunun tasarıma getirdiği kısıt
+
+@ 0 4 0 0f2d7e342e0b31cd1f5fdec8f3bd0dfc
++ Birleştirilebilirliği tanımlamak kolay, korumak zordur; çünkü ona karşı baskı her zaman
++ yereldir. Her özel durum, parçalar yerine çifti alan her "kolaylık" aşırı yüklemesi,
++ yalnızca ilk çağrıldığında çalışan her işlem — her biri, başka birinin ihtiyaç duyduğu bir
++ bileşimi ortadan kaldıran küçük bir kolaylıktır.
+
+@ 0 2 0 111d8b0f4825949f0c83b2258ab9898d
++ Bundan üç kural çıkar ve bazı Soundness API'lerinin olabileceğinden daha sade görünmesinin
++ nedeni bunlardır:
+
+@ 0 2 0 0ecf189696ccdf4101dd7b1a0c1bbbe1
++ **Kabul ettiğiniz türü döndürün.** Bir akış alan işlem bir akış döndürür; böylece yalnızca
++ sonda değil, bir zincirin ortasında da yer alabilir.
+
+@ 0 3 0 1ac8f0df3bf6b24916a30be974124898
++ **Çağıranın birleştirebileceğini kaynaştırmayın.** `readAndDecompress` yoktur; çünkü
++ `stream.decompress[Gzip].read[Text]` zaten vardır ve kaynaştırılmış sürümün her çift için
++ yinelenmesi gerekirdi.
+
+@ 0 3 0 094be0a39832e9a3014e763c01f97248
++ **Genel durumu tek durum yapın.** Bir işlem `List` için çalışıp bir akış için çalışmıyorsa,
++ soyutlama yanlıştır — işlemlerin somut türler yerine tür sınıfları üzerinde
++ tanımlanmasının nedeni budur.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Maliyeti
+
+@ 0 3 0 1d3ff4e10d2198c012b445aca35d9d95
++ Birleştirilebilir bir API, kaynaştırılmış bir API kadar hemen kullanışlı değildir. `dir.archive[Tar]().gzip`,
++ `tarGzip(dir)`'in tek çağrı olacağı yerde iki çağrıdır ve tam olarak kaynaştırılmış
++ işlemi isteyen bir okuyucu, ihtiyaç duymadığı genellik için küçük bir vergi öder.
+
+@ 0 3 0 1b32dba5e99140281b7a410573b80a37
++ Bu vergi kabul edilir; çünkü sınırlıdır, alternatif ise sınırlı değildir: kaynaştırılmış işlemler
++ kombinatoryal olarak çoğalır ve eklenen her biri, genel yol ile kısayolun birbirinden
++ uzaklaşabileceği bir yerdir.
+
+@ 0 2 0 0393bebcbd23aef718458531895bac8f
++ Bunun küçük tuttuğu söz dağarcığı için [küçük API'lere](small-apis.md), bağımsız modüllerin
++ nasıl olup da birleşebildiği için [bağımsızlaştırmaya](decoupling.md) bakın.

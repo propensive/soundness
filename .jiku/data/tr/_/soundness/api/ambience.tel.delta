@@ -1,0 +1,1244 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 05ae0722c90c6237148bcb0a16790148
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0325dc246f6294d401080ab1c59d6889
++ info   bir programın çevresi — ortam değişkenleri, sistem özellikleri, dizinler, platform — türlü bağlamsal değerler olarak
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 5 0 1d7e76ad8678c89b1327d577f137253a
++     _Ambience_, bir programın başlatıldığı yerden devraldığı şeyleri — **ortam değişkenlerini**,
++     JVM'in **sistem özelliklerini**, **çalışma dizinini**, bir
++     **geçici dizini**, **terminalin** yeteneklerini, üzerinde çalıştığı **işletim sistemini** ve
++     **işlemciyi** — ham platformun genel statik çağrılarla erişilen, null olabilen dizeleri yerine
++     türlü, bağlamsal değerler olarak temsil eder.
+
+@ 0 9 0 0f450a662a51d902142490ee73988668
++     Her kaynak küçük bir trait'tir: bir `Environment`, bir değişkenin adına onun isteğe bağlı
++     metniyle yanıt verir, bir `System` bir özelliğin adına yanıt verir, bir `WorkingDirectory` ve bir `TemporaryDirectory`
++     ise birer dizin belirtir. Bunlardan birinden okuyan bir metot onu bir `using` parametresi olarak alır; böylece
++     çevresine olan bağımlılığı imzasında görünür olur ve bir test, bir korumalı alan ya da birçok kabuğa hizmet eden bir
++     daemon farklı bir kaynak sağlayabilir. Okuma türlüdür: bir değişken `Environment`'ın bir üyesi olarak
++     okunur (`Environment.editor[Text]`; burada camel-case ad
++     `EDITOR` olur), bir özellik ise `System.properties`'in noktalı bir üye yolu olarak
++     (`System.properties.user.home[Text]()`); her biri istenen türe çözülür ve değer tanımlı olmadığında
++     `Environment.Error` ya da `Property.Error` bildirir.
+
+% 2 1 0 198d39ceea5367d8138fd92793819f97
+
+% 3 1 0 1a5f85489df042c40e68cdeec815a5bc
+
+% 0 1 0 1fc8caa31dddf31c0d4ed3cae383aa63
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 1411f34d13fb367d1e0236b786102c0b
+
+% 0 1 0 0b7cb11b02bb3caa18ba79acd2078896
+
+% 0 1 0 0ace4261ef6d4a551809f4e58e68044d
+
+% 0 1 0 1964e0c0ab2318060bc72be6ef63c5e4
+
+% 0 1 0 1416e8b10accf58c0b7b1a98ad9aba13
+
+% 1 1 0 096f4d52568a0a7b0741fb04ac0ec519
+
+@ 0 7 0 0c693c224ca3dce2081471a32afd8b29
++     Gerçek ortam ve özellikler hiçbir zaman kendiliğinden kapsamda değildir: her biri bir
++     seçim paketinde bulunan, adıyla içe aktarılan bir given'dır, çünkü `import soundness.*` given'ları içe aktarmaz.
++     Paketler şunlardır: `environments` (`javaBaseEnvironment`, `emptyEnvironment` ve diğer kütüphanelerin eklediği daemon
++     ve WASI ortamları), `systems` (`javaBaseSystem`, `emptySystem`),
++     `workingDirectories`, `temporaryDirectories`, `termcaps` ve `wasiApis`. Bir `Environment`
++     bir addan bir `Optional[Text]` değerine giden tek bir fonksiyondur; bu yüzden bir blok için kurulan ortam bir
++     lambda'dır ve `variables(name = value)` kapsamdaki ortamın üzerine bir değişken yerleştirir.
+
+@ 0 5 0 16face481582b2c6188e92421662a828
++     Ham kaynakların üzerinde, `Xdg` ve `Directories` XDG temel dizin belirtiminin standart dizinlerini
++     (ve Windows karşılıklarını) herhangi bir türden yollar olarak verir; bir
++     `Configurator` bir uygulamanın ayarlarını tek bir önek altındaki özelliklerden ve değişkenlerden okur;
++     `Searchpath` ise bir dizin listesinde arama yapan bir yol düzleminin işaretçisidir; XDG veri ve
++     yapılandırma dizinleri buna örnektir.
+
+@ 0 7 0 15c2bef8503b6fcd164c436d0982811d
++     Kütüphanenin iki kaynak kümesi vardır. `ambience.core` yukarıdakilerin tümünü içerir ve
++     JVM, Scala.js ve Scala Native için derlenir; burada `javaBase…` given'ları `java.lang.System`'ı okur.
++     `ambience.wasi`, bir Wasm bileşeninin `wasi:cli/environment` arayüzünü okuyan `environments.wasiEnvironment` ve
++     `workingDirectories.wasiWorkingDirectory`'yi
++     ekler. Diğer kütüphaneler de seçim paketlerine ekleme yapar: `ethereal`
++     `environments.daemonEnvironment` ve `workingDirectories.daemonClientWorkingDirectory`'yi,
++     `exoskeleton` ise `environments.daemonClientEnvironment`'ı sağlar.
+
+@ 0 5 0 134710ff87567b211304a28aa09c083e
++     Her şey `soundness` şemsiye modülüne dışa aktarılır; bunun bilinmesi gereken bir sonucu vardır:
++     `soundness.System` bu kütüphanenin `System`'ıdır ve `soundness.*`'ı içe aktaran her dosyada
++     `java.lang.System`'ı gölgeler. Böyle bir dosyada yalın bir `System.nanoTime`, `System.out` ya da `System.arraycopy`
++     _value nanoTime is not a member of object ambience.System_ hatasıyla başarısız olur;
++     `java.lang.System.nanoTime` ya da `import java.lang as jl` ve `jl.System.nanoTime` yazılmalıdır.
+
+% 0 1 0 1a3e04a0feab57591fd3a69458462447
+
+% 0 1 0 0a62f8c2677f33ff12490bfd7d7217b0
+
+% 0 1 0 1a367ad8479398ab0f0d2f22876aaafd
+
+% 0 1 0 10bd8e9a57aa9a3417d6f0d432db7fe6
+
+% 0 1 0 0dfdd4c5d9d24c6a0f5632a6ff364be8
+
+% 0 1 0 0c729b8dc575319f1fcb051812e6a706
+
+% 0 1 0 163d836e9113ed981f93e3bffc3da373
+
+@ 0 1 0 09e7b1df389424e6118c7bb6a9b9c3ca
++ entry .Environment   ortam değişkenleri, türlü üye erişimiyle okunan bir bağlamsal değer olarak
+
+% 1 1 0 1d7c12e5f839d8e915e148d784b541ce
+
+@ 0 6 0 0bf46fdebd4aa7f30ec809e67ec051a4
++       Bir `Environment`, bir programın ortam değişkenlerinin kaynağıdır: `#variable` bir ada
++       onun metniyle ya da tanımlı değilse `Unset` ile yanıt verir; `#entries` ise ortamın izin verdiği yerde
++       her değişkeni numaralandırır. Gerçek ortam, adıyla içe aktarılan `environments.javaBaseEnvironment`'dır;
++       `environments.emptyEnvironment` hiçbir şey tanımlamaz; trait'in tek bir soyut metodu
++       olduğundan, addan `Optional[Text]` değerine giden bir lambda, bir test ya da bir blok için
++       bir ortamdır.
+
+@ 0 8 0 1e739b7d7b2632b3169737ff52f8aa90
++       Bir değişkeni okumanın yolu companion nesnesidir. `Environment.editor[Text]`, `EDITOR`'ı okur:
++       camel-case yazılmış bir üye adı geleneksel büyük harfli snake-case değişken adına dönüşür
++       (`xdgConfigHome`, `XDG_CONFIG_HOME` olur) ve tür argümanı değerin neye çözüleceğini
++       belirtir; bu, o ad ve tür için bir `Variable` örneği aracılığıyla yapılır. `Variable`'ın
++       companion nesnesinde iyi bilinen değişkenler için örnekler vardır (`home`, `path`, `shell`, XDG
++       değişkenleri) yol olarak türlenmiş, `columns` bir `Int` olarak; ayrıca herhangi bir ad için
++       `Text` ya da `Decodable in Text` olan herhangi bir tür olarak genel bir geri dönüş örneği bulunur. Geçerli bir tanımlayıcı olmayan
++       ya da yalnızca çalışma zamanında bilinen bir ad `Environment[Text](t"NAME")` ile okunur.
+
+% 2 1 0 1a1989673cd679fe02b089a5cb6ffb4f
+
+% 3 1 0 002f5a1fbcf42e91176ba40fdbf1ea5e
+
+% 4 1 0 00975588de2a7386148c7bfb23c374f9
+
+% 5 1 0 0343515aba20356c055947912966fbe1
+
+% 0 1 0 0b476c8febecfeb40bf175c6fdd1fb12
+
+% 0 1 0 00c56a8c4b2f54d019e0a85925b6d794
+
+% 0 1 0 08885577ed81330510e9f1c8c6000711
+
+% 1 1 0 185d36df378f82b902055d4639d1d5c0
+
+@ 0 2 0 0b7c4ddc7001a15008ee4f87e7124b2b
++       Her iki biçim de kapsamda bir `Environment` gerektirir ve değişken tanımlı olmadığında
++       `Environment.Error` bildirir; okumayı saran bir `safely(…)` eksik değişkeni `Unset`'e çevirir.
+
+@ 0 2 0 1b7cd15d2b9dd31212305eedfea3f2f9
++       Ortam bir yetenektir; bu yüzden bir blok farklı bir ortama karşı çalışabilir ve daha dar bir
++       kapsamdaki given kazanır:
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 0 1 0 0256ac8744d8fca8148b67cc8fc2f4f9
+
+% 1 1 0 001a4d3c1d78540507e27a538e330405
+
+% 2 1 0 02b4ece742652eea1e5ac5553e56a9ef
+
+% 3 1 0 1f76e06923a71b1107ca9d81390692ff
+
+% 0 1 0 0c4919636905be9c0089637c4e456fcf
+
+% 0 1 0 0e9d74ebf196ec1f01b58969a6749a96
+
+% 1 1 0 028151b6884edbe402fff473921963fd
+
+% 2 1 0 12c41b2fa36a0ecd11d190ace3b77b4e
+
+% 0 1 0 05fdee043c624cce18f502be09e782de
+
+% 0 1 0 1d768113772db8ca0ebef4ccddea05c3
+
+% 0 1 0 0952fe6a1d85d5b918e2e6115e54e9b3
+
+% 1 1 0 064c9cda3160844a058ec426b6e81e70
+
+% 2 1 0 07cc003ab7efbfbf14868d78eaaa01b0
+
+% 0 1 0 041099fe0e9195c519c9f6106e1e5c54
+
+% 0 1 0 0d675e9872832c8b1aa563846e2fca1d
+
+% 0 1 0 19b9917ea74aa5ff0aa2d119bfafe8d9
+
+% 1 1 0 05d7a7ce5155b71d031a4b4130c7bd99
+
+% 2 1 0 03a6e6d368e6cd00128e2061eda029ef
+
+% 3 1 0 1f6f245a38d0557508c45fd1eb8bd6fc
+
+% 0 1 0 15874479aae17c2c023c3693c414396c
+
+% 0 1 0 0343df635c53915f0e840f2ab59c92c3
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 4 0 1e7726e78bf941d709ddfd59b31f80fb
++       Yerleşik bir daemon, her biri kendi ortamına sahip birçok kabuktan gelen çağrılara hizmet eder
++       ve JVM'in genel ortamı daemon'ı hangi kabuk başlattıysa ona aittir: bir daemon'da
++       çağrının ortamı `environments.daemonClientEnvironment`'dır (`exoskeleton`'dan),
++       başlatan ortam ise `environments.daemonEnvironment`'dır (`ethereal`'dan).
+
+@ 0 2 0 149d0af039019efa15eb0716ecce9da4
++       Bir `Environment` `Findable`'dır; bu yüzden bir dosya sistemi kütüphanesinin sunduğu yerde
++       bir `Path` ona göre çözümlenebilir.
+
+% 0 1 0 11c98e954ae661ec0e8837f5842581a9
+
+% 0 1 0 014d10d2df187ba61a52410e3badc3ca
+
+% 0 1 0 106f93f9d4d35300075a00109b441520
+
+% 1 1 0 02d842228f65ee861020024dae3faff3
+
+@ 0 20 0 1bd9d7f3355a5dc91d5509efc647b8e0
++   entry .apply   bir değişkeni çalışma zamanındaki adıyla okur ve istenen türe çözer
++       `Environment[Text](t"HOME")`, metnin adlandırdığı değişkeni tür için
++       `Variable[Label, T]` örneği aracılığıyla (`Text` ya da `Decodable in Text` olan herhangi bir tür) okur ve
++       tanımlı değilse `Environment.Error` bildirir. Kapsamda bir `Environment` gerektirir. Bu,
++       çalışma zamanına kadar bilinmeyen ya da tanımlayıcı olmayan bir ad için kullanılan biçimdir;
++       iyi bilinen bir değişken daha basit olarak bir üye erişimiyle okunur: `Environment.home[Text]`.
++   entry .selectDynamic   üye erişimi biçimi: `Environment.xdgConfigHome[Text]`, `XDG_CONFIG_HOME`'u okur
++       Her tanımlayıcı `Environment`'ın bir üyesidir: camel-case ad,
++       `Variable` örneğinin `defaultName`'i tarafından büyük harfli snake-case'e çevrilir (`xdgConfigHome`, `XDG_CONFIG_HOME`'a; `term`, `TERM`'e),
++       değişken kapsamdaki `Environment`'dan
++       okunur ve metni ad ile tür argümanına ait örnek tarafından çözülür.
++       Değişken tanımlı olmadığında, kapsamdaki `Tactic` aracılığıyla `Environment.Error` bildirilir.
++       Tür argümanı genellikle gereklidir: `Environment.home[Text]` ya da
++       `Environment.home[Path on Linux]`; burada `Variable.home` örneği `Instantiable across Paths from Text` olan
++       herhangi bir türden bir yol okur.
++   entry .provided   kapsamdaki herhangi bir `Environment.Provider`'dan elde edilen bir `Environment`
++       Companion nesnesindeki bir given'dır, bu yüzden içe aktarma gerektirmez: bir `Provider`'ın — örneğin çağrıldığı
++       ortamı taşıyan bir CLI çağrısının — given olduğu her yerde, bir
++       `Environment` doğrudan celbedilebilir.
++   entry .Provider   kanonik bir ortam taşıyan bir şey, örneğin bir CLI çağrısı
+
+% 1 1 0 0770fb226302a92809c54bc7a17ab4dd
+
+@ 0 5 0 1ff3ab2fcb8928fd13cb58210bfa994a
++         Tek üyesi `#environment` olan bir trait. Kendi ortamına sahip bir tür
++         (örneğin bir daemon çağrısı) onu genişletir ve `Environment.provided`, sağlayıcının given olduğu her yerde
++         o ortamı kapsamdaki ortam yapar.
++     entry #environment   bu sağlayıcının taşıdığı ortam
++   entry .Error   okunan bir değişken tanımlı olmadığında bildirilir
+
+% 1 1 0 00116a48cc56ffeb16975691b148aeb7
+
+@ 0 12 0 127669a81ef344010da7ff623f3e6438
++         Hata `↯/s.62.2`: _`variable` ortam değişkeni tanımlı değildi_. Kapsamdaki
++         `Tactic[Environment.Error]` aracılığıyla `Environment.apply` ve üye erişimi biçimi tarafından
++         bildirilir; `safely(Environment.editor[Text])` ise bunun yerine `Unset` olarak okunur.
++     entry #variable   tanımlı olmayan değişkenin, arandığı biçimiyle adı (`EDITOR`)
++   entry #variable   bir değişkenin adına göre değeri, ya da tanımlı değilse `Unset`
++       Tek soyut metot: değişkenin çözülmemiş ham metni. `Environment.apply`
++       ve üye erişimi biçimi bunu çağırır ve sonucu çözer.
++   entry #entries   ortamın numaralandırabildiği yerde tüm değişkenler; numaralandıramadığı yerde `Unset`
++       JVM'in ortamı ve boş ortam kendilerini listeleyebilir; bir lambda'dan kurulan ortam
++       listeleyemez ve `Unset` döndürür. Numaralandırılabilen bir ortam altında başlatılan bir alt süreç
++       tam olarak bu değişkenleri alır; `variables(…)`'ın geçersiz kılmalarını hem aramalara
++       hem de girdilere eklemesinin nedeni budur.
+
+@ 0 1 0 0a1020ce0ac9a869098200ce734f8ad6
++ entry .Variable   tek bir ortam değişkeninin, camel-case etiketine göre nasıl adlandırıldığı ve çözüldüğü
+
+% 1 1 0 0d114563a5fbfabc0eea851c42b618e9
+
+@ 0 4 0 0567fbbaf893434d0aa6f3287f893c7d
++       `Variable[alias, T]`, `Environment.alias[T]`'nin arkasındaki tür sınıfıdır: `"xdgConfigHome"` gibi bir
++       etiket için değişkenin gerçek adını (`#defaultName`; örnek onu geçersiz kılıyorsa `#name`,
++       aksi halde büyük harfli snake-case'e çevrilmiş etiket) ve metnini bir `T` olarak nasıl
++       `#read` edeceğini bilir.
+
+@ 0 1 0 09bbb4051fad16c50fc0a96f183bb86c
++       Companion nesnesinde iyi bilinen değişkenler için, her biri etiketiyle anahtarlanmış örnekler bulunur:
+
+% 0 1 0 043bc34b60147f690b77713336e306b0
+
+% 0 1 0 187c497f3cf55e1e0f5f0a2ef41c5f13
+
+@ 0 6 0 1d809ec57d91e6460f19b2d394961e71
++       `xdgCacheHome` ve `xdgRuntimeDir`, `Instantiable across
++       Paths from Text` olan herhangi bir türden tek bir yol okur; `path`, `xdgDataDirs` ve `xdgConfigDirs` kapsamdaki `System`'ın
++       `path.separator` özelliğine göre (ya da özellik yoksa `:` ile) bölünmüş bir yol listesi okur;
++       `columns` bir `Int` okur; `lang`, `display` ve `term` ise `Text` okur.
++       `Protovariable` üst türünden her etiket için iki geri dönüş örneği gelir: `generic` metni olduğu gibi
++       okur, `decoder` ise onu `Decodable in Text` olan herhangi bir tür olarak okur.
+
+% 2 1 0 1affe5879f8eb62a0ab9982977b5828e
+
+% 3 1 0 1233e51fae1678dc1c0e6e0c9b810488
+
+% 4 1 0 072f8d0ec777510709bb8c8633e748fd
+
+% 5 1 0 17e73b5504ec236319883e6ce0a27d57
+
+% 2 1 0 1db942de6b944095175375276bc01e9f
+
+% 0 1 0 158269893f0dd576004514aecc25e00b
+
+% 0 1 0 029553d59986e24208b8a7a40b1e3f2c
+
+% 0 1 0 14e05c31469a27a01cde3b7ee9c72f3d
+
+% 1 1 0 076371086a8acb520bc597e3510a21ed
+
+@ 0 2 0 0fb1a05c1dfb7225158a7b154f738095
++       Bir program bir değişken için kendi örneğini bir given `Variable["myVar",
++       MyType]` olarak bildirebilir ve `Environment.myVar[MyType]` onu okur.
+
+% 1 1 0 1fa89e911652bccb0d7df2a47b920aa8
+
+% 0 1 0 16a5743014b6cd080d83baf50e4ce7de
+
+@ 0 27 0 1efce0b365ae2b840378b051ea3f7a65
++   entry .path   `PATH`, platformun yol ayırıcısına göre bölünmüş bir yol listesi olarak
++       `path.separator` özelliği için bir `System` gerektirir; yoksa `:` kullanılır.
++   entry .xdgDataDirs   `XDG_DATA_DIRS`, bir yol listesi olarak
++   entry .xdgConfigDirs   `XDG_CONFIG_DIRS`, bir yol listesi olarak
++   entry .xdgDataHome   `XDG_DATA_HOME`, bir yol olarak
++   entry .xdgConfigHome   `XDG_CONFIG_HOME`, bir yol olarak
++   entry .xdgBinHome   `XDG_BIN_HOME`, bir yol olarak
++   entry .xdgStateHome   `XDG_STATE_HOME`, bir yol olarak
++   entry .xdgCacheHome   `XDG_CACHE_HOME`, bir yol olarak
++   entry .xdgRuntimeDir   `XDG_RUNTIME_DIR`, bir yol olarak
++   entry .home   `HOME`, bir yol olarak
++   entry .mail   `MAIL`, bir yol olarak
++   entry .shell   `SHELL`, bir yol olarak
++   entry .oldpwd   `OLDPWD`, bir yol olarak
++   entry .windowid   `WINDOWID`, bir yol olarak
++   entry .editor   `EDITOR`, bir yol olarak
++   entry .pager   `PAGER`, bir yol olarak
++   entry .manpager   `MANPAGER`, bir yol olarak
++   entry .sshAuthSock   `SSH_AUTH_SOCK`, bir yol olarak
++   entry .columns   `COLUMNS`, bir `Int` olarak
++   entry .lang   `LANG`, metin olarak
++   entry .display   `DISPLAY`, metin olarak
++   entry .term   `TERM`, metin olarak
++   entry #defaultName   değişkenin gerçek adı: ayarlanmışsa `#name`, aksi halde büyük harfli snake-case'e çevrilmiş etiket
++       `"xdgDataHome"`, `XDG_DATA_HOME` olur ve `"term"`, `TERM` olur.
++   entry #name   türetilen adı geçersiz kılan açık bir değişken adı; varsayılan olarak `Unset`
++   entry #read   değişkenin metnini örneğin türüne çözer
+
+@ 0 1 0 0f83ea4835cfdc30086862bcb919c01a
++ entry .Protovariable   herhangi bir etiket için geri dönüş `Variable` örnekleri: metin olarak ya da çözülebilir herhangi bir tür olarak
+
+% 1 1 0 194f85c634f85aae02792332c85b3763
+
+@ 0 7 0 17b9882047c7229c1eebfaa1456c43f4
++       `Variable` companion nesnesinin üst türüdür ve her etikete uygulanan iki örneği,
++       `Variable`'ın kendisindeki adlandırılmış örneklerden daha düşük öncelikle barındırır: böylece
++       `Environment.anything[Text]` herhangi bir değişkeni metin olarak okur, `Environment.anything[Int]` ise
++       onu `Int is Decodable in Text` örneğiyle çözer. Normalde doğrudan
++       başvurulmaz.
++   entry #generic   herhangi bir değişken, ham metni olarak
++   entry #decoder   herhangi bir değişken, `Decodable in Text` olan bir türe çözülmüş olarak
+
+@ 0 1 0 1e95c5e7fb844ef702db36ac540a0a44
++ entry .variables   bir bloğu, kapsamdaki ortamın üzerine yerleştirilmiş adlandırılmış değişkenlerle çalıştırır
+
+% 1 1 0 03b9973a9eb7a9cb1a65f8e28263487e
+
+@ 0 6 0 1de2ad24be9a060809fa892119680a05
++       `variables(name = value, …)(block)` her değişkeni camel-case olarak adlandırır ve onu
++       geleneksel büyük harfli snake-case biçiminde — `gitIndexFile`, `GIT_INDEX_FILE` olur — kapsamdaki
++       `Environment`'ın üzerine, yeni ortamı bir bağlam parametresi olarak alan blok süresince
++       ayarlar. Diğer adların aramaları dış ortama düşer ve
++       geçersiz kılmalar `Environment#entries`'e de eklenir; böylece blok içinde başlatılan bir alt süreç
++       onları devralır.
+
+% 2 1 0 1414ae2358a23dba0a6b655478ec52b5
+
+% 3 1 0 1448e1d2ec6b8b2a1bbbf2d00cd55f76
+
+% 4 1 0 05393be4fef8b3700331a9de5540c914
+
+% 5 1 0 198ec65b9b7565a30ee96bca53156f80
+
+% 0 1 0 16ce3674082ca7c1008b4d3830316240
+
+% 0 1 0 0cdde077800b59d303517d825b887fa4
+
+% 1 1 0 054d5dfd2f270dad007de0004eb7593e
+
+@ 0 5 0 1182492daddec909020f04285da1bd6c
++       Değerler `Text`'tir; bir dış `Environment` gereklidir.
++   entry .applyDynamicNamed   `variables(name = value)(block)`'un arkasındaki adlandırılmış argümanlı uygulama
++       Adıyla çağrılmaz: derleyici `variables(gitIndexFile = t"…")` ifadesini buna dönüştürür. Her
++       argüman adı camel-case'ten büyük harfli snake-case'e çevrilir ve blok
++       genişletilmiş `Environment`'ı bir bağlam parametresi olarak alır.
+
+@ 0 1 0 094804a0177fb1da0803d726eb986741
++ entry .System   sistem özellikleri, bir bağlamsal değer olarak, ve onlardan okunan platform
+
+% 1 1 0 1bb25ce51598f9ba0c0700aaa0d1862f
+
+@ 0 3 0 02301ebd09c52d8512dbf2f351dce777
++       Bir `System`, bir özelliğin adına onun metniyle ya da `Unset` ile yanıt verir; JVM'in kendisininki
++       adıyla içe aktarılan `systems.javaBaseSystem`'dır, `systems.emptySystem` ise hiçbir şey tanımlamaz.
++       Addan `Optional[Text]` değerine giden bir lambda, bir test için bir `System`'dır.
+
+@ 0 7 0 1469945d832d587a0b4ad707f0d2d336
++       Özellikler `.properties` aracılığıyla okunur; noktalı ad, tür argümanı değerin neye çözüleceğini
++       belirten bir uygulamayla biten bir üye yolu olarak yazılır:
++       `System.properties.user.home[Text]()`, `System.properties.file.separator[Char]()`.
++       Companion nesnesinin `Property` örnekleri standart özelliklerin türlerini bilir (`java.home`
++       ve `user.home` yol olarak, `os.arch` bir `Architecture` olarak, `java.class.version` bir
++       `Int` olarak); diğer her özellik `Text` olarak ya da `Decodable in Text` olan herhangi bir tür olarak okunur.
++       Tanımlı olmayan bir özellik `Property.Error` bildirir.
+
+% 2 1 0 19956707363a88110a0990b3a39cc3a2
+
+% 3 1 0 1c845264d8b077eb0d8e728d3be855d2
+
+% 1 1 0 08179c3df5912f8c1f58536a294a48ae
+
+% 2 1 0 087b335af072e54313f73e94aaa91dfd
+
+% 0 1 0 1f54db1f7aab7b201b30e4478a3d1616
+
+% 0 1 0 06b1d9e830c3722c1be85b8459e97bf3
+
+% 0 1 0 16f80f6518dde20a0751fedf1730d626
+
+% 0 1 0 1f17ae85827c54680c0fe828fa43b3ba
+
+% 1 1 0 0d286dea9c6b29971ab1091cc3088b05
+
+@ 0 4 0 02453407a24e860215fdf4e5474104b1
++       Özellikler ve ortam değişkenleri metinsel anahtar/değer verileri olmaları bakımından benzerdir,
++       nereden geldikleri bakımından ise farklıdır: bir özellik JVM'e bir `-D` argümanı olarak geçirilir ve
++       noktalı küçük harflerle adlandırılır, bir değişken ise kabuktan devralınır ve büyük harfli
++       snake-case ile adlandırılır. Her biri metin olarak içeri aktarılmak yerine okunduğu noktada çözülür.
+
+@ 0 2 0 1ea8c3bb606158320b7dc47f24471932
++       `soundness.*`'ı içe aktaran bir dosyada bu `System`, `java.lang.System`'ı gölgeler: Java'nınki için
++       `java.lang.System.nanoTime` yazılmalıdır.
+
+% 0 1 0 1b38210a2abcbdf40bdf0d2d20009f4a
+
+% 0 1 0 1d35dbfba5489b2411c6b352fbd50c75
+
+% 1 1 0 0849b07617ed304f1ce0bd2f8c5ac46f
+
+% 1 1 0 012039e2d429496d0ec7b8ab7f3a1cd8
+
+@ 0 9 0 0ac70d5e5807efac072737c98d6f84df
++   entry .os   çalışan işletim sistemi, `os.name` özelliğinden çözülmüş olarak
++       `System.os`, kapsamdaki `System`'dan `os.name`'i okur ve onu bir `Os` olarak çözer; böylece bir
++       program, özelliğin aldığı birçok yazım yerine `Os.MacOs` üzerinde eşleme yapar.
++       Türlü özellik okumalarında olduğu gibi, özellik tanımlı değilse hata bildirmek yerine panik yapar;
++       hoşgörülü bir denetim `system(t"os.name").let(_.as[Os])` biçimindedir.
++   entry .architecture   çalışan işlemci mimarisi, `os.arch` özelliğinden çözülmüş olarak
++       `System.architecture`, `os.arch`'ı okur ve onu bir `Architecture` olarak çözer; `aarch64` ya da
++       `arm64` için `Arm(64)`. Özellik tanımlı değilse panik yapar.
++   entry .properties   bir özelliği okumak için noktalı ad yolunun kökü
+
+% 1 1 0 1f555c67d2e24e2318538377a349c3ee
+
+@ 0 4 0 008f1a4d072d26e115ab986484b67189
++         `System.properties.a.b.c[T]()`, `a.b.c` özelliğini okur: her üye erişimi bir
++         `Property.Access`'i bir bölüt daha genişletir ve son uygulama, özelliği
++         kapsamdaki `System`'dan o ad ve tür için olan `Property` örneği aracılığıyla
++         okur. `System.properties[T](t"a.b.c")` bir özelliği çalışma zamanındaki adıyla okur.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 0 1 0 0c768c6e82769c890f2f559fbfa153a3
+
+% 0 1 0 0f424c3bd82258290ca5264e02688012
+
+% 0 1 0 01fee8fb56043e7b06894305cef3b4ca
+
+% 0 1 0 1fa8088dd27ac886097738cc33374440
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 6 0 1767b6a2284e073d1a985bd50f37a5d0
++     entry .apply   bir özelliği çalışma zamanındaki adıyla okur ve istenen türe çözer
++         Bir `System` ve tür için bir `Property` örneği gerektirir: `Text` ya da
++         `Decodable in Text` olan herhangi bir tür. Özellik tanımlı değilse `Property.Error` bildirir.
++     entry .selectDynamic   noktalı bir özellik adını başlatır: `System.properties.user` bir `Property.Access["user"]`'dır
++   entry #apply   bir özelliğin adına göre değeri, ya da tanımlı değilse `Unset`
++       Tek soyut metot, ham metin. Türlü okumalar bunu çağırır ve sonucu çözer.
+
+@ 0 1 0 1f071c669121416502dd5fc668aa0c0a
++ entry .Property   tek bir sistem özelliğinin, noktalı adına göre bir türe nasıl çözüldüğü
+
+% 1 1 0 01bfb6185fa03a97182bb9f0a52c5b58
+
+@ 0 11 0 13fc4425408a450e087e0eb470e135b5
++       `name is Property of T`, `System.properties.<name>[T]()`'nin arkasındaki tür sınıfıdır:
++       özelliğin literal adı için isteğe bağlı metni bir `T` olarak nasıl `#read` edeceğini ve özellik eksik olduğunda
++       ne yapacağını bilir. Companion nesnesinde standart JVM
++       özellikleri için örnekler vardır; böylece her biri doğal türünde okunur: `java.home`, `user.home` ve `user.dir`
++       `Instantiable across Paths from Text` olan herhangi bir türden bir yol olarak; `file.separator` ve
++       `path.separator` bir `Char` olarak; `os.arch` bir `Architecture` olarak; `java.class.version` bir
++       `Int` olarak (Java 21 için `65`); `java.version`, `java.vendor`, `java.vendor.url`,
++       `java.runtime.version`, `line.separator`, `user.name`, `os.name` ve `os.version` ise
++       `Text` olarak. Diğer her özellik `Text` olarak (`.generic`) ya da `Decodable in
++       Text` olan herhangi bir tür olarak (`.decoder`) okunur; her biri tanımlı değilse kapsamdaki `Tactic` aracılığıyla
++       `Property.Error` bildirir.
+
+@ 0 3 0 125d677733cb047e0bf299add87317d8
++       Sabit türlü standart örnekler, eksik bir özellikte hata bildirmek yerine panik yapar,
++       çünkü bir JVM onları her zaman tanımlar; genel örnekler ile `javaRuntimeVersion` ve
++       `javaClassVersion` ise bir `Tactic[Property.Error]` gerektirir.
+
+% 2 1 0 11deb9504159bb8d04d6106817561c8a
+
+% 3 1 0 1ac7f8570ab6e2b01dc3e249cd474a87
+
+% 4 1 0 00a630d33852e98b179711b72ec812b2
+
+% 2 1 0 1e118d80a98b6e58146e844ea4a69a16
+
+% 2 1 0 1c6f19df4592e92f0505f9dabfe33a55
+
+% 0 1 0 1a36588bd13bc7761b5f272d62408ca5
+
+% 0 1 0 154a33a426ce4bea1cd581ec48bca12f
+
+% 0 1 0 03e9248d87d000ab17e56961da312e01
+
+% 1 1 0 007e75e469a97f9d026d06260729f01f
+
+@ 0 2 0 0dfaba1eb2b4d651131a59ba0fc1c0da
++       `java.class.path` içindeki `class` gibi Scala anahtar sözcüğü olan bir özellik adı
++       ters tırnak içinde yazılır.
+
+% 1 1 0 14e9fa31ecbfc4370518c70bb12caa2f
+
+@ 0 24 0 1dd13fa3288ba26f17f6f871363a713c
++   entry .apply   özelliğin metni üzerindeki bir fonksiyondan bir `Property` örneği oluşturur
++       `Property[name, T](text => …)`, tanımlı bir özelliği fonksiyonla çözen ve tanımsızsa
++       panik yapan örnektir; companion nesnesinin sabit türlü örnekleri bu şekilde yazılır
++       ve bir program kendi özelliğinin türünü bu şekilde bildirir.
++   entry .generic   herhangi bir özellik, ham metni olarak; tanımsızsa `Property.Error` bildirir
++   entry .decoder   herhangi bir özellik, `Decodable in Text` olan bir türe çözülmüş olarak; tanımsızsa `Property.Error` bildirir
++   entry .javaHome   `java.home`, herhangi bir türden bir yol olarak
++   entry .javaVersion   `java.version`, metin olarak
++   entry .javaVendor   `java.vendor`, metin olarak
++   entry .javaVendorUrl   `java.vendor.url`, metin olarak
++   entry .javaRuntimeVersion   `java.runtime.version`, metin olarak (`21.0.2+13-LTS`); tanımsızsa `Property.Error` bildirir
++   entry .javaClassVersion   `java.class.version`, ana sınıf dosyası sürümü olarak (Java 21 için `65`)
++       Özellik `65.0` gibi bir ondalık sayıdır; istenen onun tam sayı kısmıdır. Özellik tanımsızsa
++       ya da ayrıştırılamıyorsa `Property.Error` bildirir.
++   entry .fileSeparator   `file.separator`, bir `Char` olarak
++   entry .pathSeparator   `path.separator`, bir `Char` olarak
++   entry .lineSeparator   `line.separator`, metin olarak
++   entry .userName   `user.name`, metin olarak
++   entry .userHome   `user.home`, herhangi bir türden bir yol olarak
++   entry .userDir   `user.dir`, herhangi bir türden bir yol olarak
++   entry .osName   `os.name`, metin olarak; `System.os` onu bir `Os` olarak çözer
++   entry .osVersion   `os.version`, metin olarak
++   entry .osArch   `os.arch`, bir `Architecture` olarak
++   entry .Access   kısmen yazılmış, üye erişimiyle genişletilen ve uygulamayla okunan noktalı bir özellik adı
+
+% 1 1 0 14c9825ca80392e700962be76ebbb942
+
+@ 0 8 0 0ef522fa16c1ae2d00ffb807b82d7e00
++         `System.properties.user` bir `Property.Access["user"]`'dır; `.home` onu
++         `Property.Access["user.home"]`'a genişletir ve `[Text]()` onu okur. Ad türde taşınır;
++         bu yüzden `Property` örneği derleme zamanında tam noktalı ada göre seçilir.
++     entry #selectDynamic   adı noktalı bir bölüt kadar genişletir
++     entry #applyDynamic   adı bir bölüt kadar genişletir ve özelliği tek adımda okur
++     entry #property   şimdiye kadar yazılmış noktalı özellik adı, bir dize olarak
++     entry #apply   adlandırılmış özelliği kapsamdaki `System`'dan okur ve tür argümanına çözer
++   entry .Error   okunan bir özellik tanımlı olmadığında bildirilir
+
+% 1 1 0 18b579df03306f341c3d064d42215466
+
+@ 0 7 0 1407dcb62b7edd2713de2a33e0857912
++         Hata `↯/s.62.1`: _`property` sistem özelliği tanımlı değildi_. Kapsamdaki `Tactic[Property.Error]` aracılığıyla
++         `generic` ve `decoder` örnekleri ile `javaRuntimeVersion` ve `javaClassVersion` tarafından
++         bildirilir; ayrıca ihtiyaç duydukları bir özelliği okuyan diğer kütüphaneler tarafından da bildirilir;
++         örneğin `path.separator`'ı okuyan `LocalClasspath`.
++     entry #property   tanımlı olmayan özelliğin noktalı adı
++   entry #read   bir özelliğin isteğe bağlı metnini, adı verildiğinde, örneğin türüne çözer
++   entry #Self   özelliğin adı, literal bir dize türü olarak
+
+@ 0 1 0 0c0ffe09742f3bec05963b9aeedd57b0
++ entry .Os   bir programın üzerinde çalıştığı işletim sistemi, `os.name`'den çözülmüş bir değer olarak
+
+% 1 1 0 05b2ee11de9c0ca41f2a713a89c626d5
+
+@ 0 5 0 08585d286048eb04071a66e6b09c28ba
++       JVM'in bildirdiği işletim sistemlerinin bir enum'ı — `Linux`, `MacOs`, `Windows`,
++       `FreeBsd`, `OpenBsd`, `NetBsd`, `Solaris`, `Aix` — ve tanımadığı biri için adını koruyan
++       `Other(name)`. `System.os`, çalışanı kapsamdaki `System`'dan okur
++       ve `text.as[Os]` herhangi bir `os.name` metnini küçük harfe çevrilmiş önekine göre eşleyerek çözer; böylece
++       `Mac OS X`, `Windows Server 2022` ve `SunOS` her biri beklendiği gibi çözülür.
+
+% 2 1 0 01195e2fdfbe5db315124042bbb46fd7
+
+% 3 1 0 014c928cd6d53f720fa64e832b635487
+
+% 4 1 0 187952b2457681741c9a4d346fdc03f3
+
+% 0 1 0 1220e20f34579bf212c889064351e978
+
+% 0 1 0 1cbf715806d4298901ba7e70d5264e7e
+
+% 0 1 0 136340b1f787c34717a33394e4fddfc8
+
+% 0 1 0 1edeb008775f795c01c0befbf6d824fc
+
+% 0 1 0 078b75a71c5f865a1d0de5b4fc6d7534
+
+% 0 1 0 0a9e8869826248051d375545acf80354
+
+% 0 1 0 0ca450fa96fece13019541dce60d30ef
+
+% 1 1 0 16264cb2f124b9ed1bd596359b3fb918
+
+@ 0 2 0 175331663abcc8131cbd091e909c15e3
++       `Os`, `Vm.intercept`'in hedefi değildir; sanal makinenin olayları
++       `Vm` aracılığıyla yakalanır.
+
+% 1 1 0 1e6cddd58a414e77147e9a39aee1fd4c
+
+% 1 1 0 1444876cb50919f113c779a702a8c765
+
+@ 0 3 0 0f42c4f286e74fca1c64b79c814a907f
++   entry .decodable   bir `os.name` metnini küçük harfe çevrilmiş önekine göre bir `Os` olarak okur
++       `linux`; `mac` ya da `darwin`; `windows`; `freebsd`; `openbsd`; `netbsd`; `sunos` ya da
++       `solaris`; `aix`; başka her şey `Other(name)` olur. Çözme hiçbir zaman başarısız olmaz.
+
+@ 0 1 0 12b57ffc905b7ce40bd6e1a7dc886da2
++ entry .Architecture   işlemci mimarisi, `os.arch`'tan çözülmüş bir değer olarak
+
+% 1 1 0 15331d44f8d6658614f397de8fd9425e
+
+@ 0 1 0 02471868b0da9bf91b50b1205f8541d6
++       Sözcük boyutlarıyla birlikte işlemci ailelerinin bir enum'ı: `X86(32 | 64)`, `Arm(32 | 64)`,
+
+% 0 1 0 1e3576c3acfa9e45110bed17678fa0c9
+
+@ 0 4 0 0d861a8cfc4c1e8a100e559cd04b134f
++       `RiscV` ve tanımadığı biri için `Other(name)`. `System.architecture`, çalışanı
++       kapsamdaki `System`'dan okur; böylece mimariye göre yerel bir kütüphane ya da bir kod
++       yolu seçen kod, yazımı platforma göre değişen bir dize yerine bir değer üzerinde
++       eşleme yapar.
+
+% 2 1 0 1e51da224403fa8a1493b14d693873f0
+
+% 3 1 0 0b52713bae955a4807935bbc15724a89
+
+% 0 1 0 080a4de4179f6d0b1ae8480a6d4b0338
+
+% 0 1 0 0d00e155056ed7c00dc60bb188137a1e
+
+% 0 1 0 13b2b22fd4e8504608b26b97b361ca2c
+
+% 1 1 0 07999a09aabfdc361ee891209fafe515
+
+% 1 1 0 10767315774c248615edc017fb5c82eb
+
+% 1 1 0 007fe401b42c65c3016f696874bb2165
+
+@ 0 2 0 0a4537fbffbcd8f211b47bded4a48631
++   entry .decodable   bir `os.arch` metnini bir `Architecture` olarak okur
++       Çözme hiçbir zaman başarısız olmaz; tanınmayan bir ad `Other(name)` olarak korunur:
+
+% 0 1 0 16a4f2fae7bcd8cc1df54f58ca7e7d4d
+
+% 0 1 0 0bb3d2f9ecf5719e1030ff89f146c273
+
+@ 0 1 0 1fea34b488c9e575090cfaadadeef366
++       column  Mimari
+
+% 0 1 0 1b41c302e0b78e960e0bd4c4ce1f53c3
+
+% 0 1 0 14f1f3aa299b6f771d83effb086e45b4
+
+% 0 1 0 17f1beda082592a314be602788e3e539
+
+% 0 1 0 0b0955c91e2ebc8c19a79fcb437fe8a0
+
+% 0 1 0 1edd57828f6229451d25c9b9c7bea453
+
+% 0 1 0 15e6459a87081ec807eb921f319c01b7
+
+% 0 1 0 1efb3b7db1ccc9ca0dedfac6b8842270
+
+% 0 1 0 07ccb0649395579e0fbc9e94364eb01d
+
+% 0 1 0 0f264fb83952242b03a0e79df7511262
+
+% 0 1 0 1bc4a759e74bfa500f58137070c0084e
+
+% 0 1 0 0477af65dc1641dc1da4989d20afe196
+
+% 0 1 0 139345cb9ce11e581d2b9cb4f2c9a31e
+
+% 0 1 0 089794724002307b1bd99c2ff71ef626
+
+% 0 1 0 10992186dd28f66a0d009fcfe4e91280
+
+@ 0 1 0 117e71103d41fd7100c41e7bfc0a0071
++       row  başka herhangi bir ad  `Other(name)`
+
+% 1 1 0 16cb0dc7fe44f38d1ba13441370ad6ee
+
+@ 0 7 0 02550e117b84ec981ff2895dba2086cd
++ entry .Vm   programın içinde çalıştığı sanal makine: `Vm.intercept`'in hedefi
++     Kendine ait üyesi olmayan bir object. Sanal makinenin ürettiği olaylar —
++     kapanması, yakalanmamış bir istisna, bir çöp toplama — burada yakalanır; bunu
++     `parasite` kütüphanesindeki `Vm.intercept[Shutdown]`, `Vm.intercept[Fault]` ve `Vm.intercept[GarbageCollection]` yapar;
++     bu kütüphane o olayları bu hedef üzerinde yakalanabilir olarak bildirir. Bugün olayları
++     yalnızca JVM sağlar, ancak ilke olarak hiçbiri JVM'e özgü değildir; hedefin
++     aşamalama düzeneği `Jvm` değil de `Vm` olmasının nedeni budur.
+
+% 2 1 0 06aff328f3d275d50c1367dbcc480db4
+
+% 3 1 0 13f4b4dadf37bfbf18ea07af5f51bf5b
+
+% 0 1 0 165462afad97f91204a9c33272297e1b
+
+% 0 1 0 1334ebfb7f1c19870ee5acdbaefefb39
+
+% 1 1 0 1a6a52a25899c6ca078ad125828d4a05
+
+@ 0 1 0 0afc52d4b273fe2f0f81f51707adbf88
++ entry .WorkingDirectory   bir programın başlatıldığı dizin, bir bağlamsal değer olarak
+
+% 1 1 0 09001a04b14f07da17c0d5812b91f678
+
+@ 0 9 0 0b3f4424ca8527701540a9845dbda81d
++       Bir `WorkingDirectory`, bir dizini `#directory()` metni olarak belirtir; göreli bir yolu
++       çalışma dizinine göre çözümleyen bir metot, `user.dir`'i genel bir değişkenden okumak yerine
++       onu bir `using` parametresi olarak alır. Adıyla içe aktarılacak olanlar
++       `workingDirectories` paketindedir: `javaBaseWorkingDirectory` JVM'in `user.dir`'idir,
++       `systemWorkingDirectory` kapsamdaki `System`'dan `user.dir`'i okur,
++       `wasiWorkingDirectory` bir Wasm bileşeninin başlangıç dizinidir ve
++       `daemonClientWorkingDirectory` (`ethereal`'dan) bir daemon'ın her çağrısının yapıldığı
++       dizindir. `WorkingDirectory(path)` herhangi bir yol değerinden bir tane oluşturur ve
++       üst düzey `workingDirectory[Path on Linux]` kapsamdakini bir yol türüne çözümler.
+
+% 2 1 0 01b033a4b739d5ad011265a97418ff46
+
+% 3 1 0 054b9ff855c313650b66c7fd507f5831
+
+% 4 1 0 1ad427f18900ed511ccf4688e2e3a152
+
+% 1 1 0 06a942ff3853a560118ebcb82d23fca2
+
+% 0 1 0 02ab150339f5b3121d8aa703e8ffadb7
+
+% 0 1 0 07d1673df12056240cdd99dc28a89592
+
+% 0 1 0 0f1640e4ec19692916b0da9338a2acb9
+
+% 1 1 0 175b8efdcbbe57e71f0cd95e5fc54e5b
+
+% 0 1 0 07653f6d3bf18c5f08320d45a283d1fc
+
+% 0 1 0 01ba52eeeb1156d418e416e22d0e88ac
+
+@ 0 5 0 02d56471e87cd93f01befbe441e3f981
++   entry .apply   `Abstractable across Paths to Text` olan herhangi bir yol türünden bir çalışma dizini
++   entry .provided   kapsamdaki herhangi bir `WorkingDirectory.Provider`'dan elde edilen bir `WorkingDirectory`
++       Companion nesnesindeki bir given'dır, bu yüzden içe aktarma gerektirmez: bir CLI
++       çağrısı gibi bir sağlayıcının given olduğu her yerde, onun çalışma dizini doğrudan celbedilebilir.
++   entry .Provider   kanonik bir çalışma dizini taşıyan bir şey, örneğin bir CLI çağrısı
+
+% 1 1 0 0e470651f2a5735a13ef093fa94639bf
+
+@ 0 5 0 0c4ba2d9e366c8ec06c68e4374000925
++         Tek üyesi `#workingDirectory` olan bir trait. Bir daemon'ın her istemcisinin kendine ait bir çalışma
++         dizini vardır; bu yüzden çağrı türü onu sağlar ve `WorkingDirectory.provided`
++         onu kapsamdaki çalışma dizini yapar.
++     entry #workingDirectory   bu sağlayıcının taşıdığı çalışma dizini
++   entry .Error   bir çalışma dizini gerektiğinde ve hiç yokken bildirilir
+
+% 1 1 0 1db732683ab7fbc50039d7b02136fe5c
+
+@ 0 4 0 05ced1bf6ec5a2bc023d6ff764848317
++         Hata `↯/s.62.3`: _çalışma dizini yok_. Göreli bir yolu çözümlemek zorunda olan
++         ve onu çözümleyecek bir `WorkingDirectory`'si olmayan kod tarafından bildirilir; örneğin istemcisi
++         bir çalışma dizini bildiremeyen bir daemon çağrısı.
++   entry #directory   çalışma dizini, metin olarak
+
+@ 0 1 0 173421742de01ad212fd4754558baba1
++ entry .TemporaryDirectory   geçici dosyalar için bir dizin, bir bağlamsal değer olarak
+
+% 1 1 0 1e9b6f8f4feda3c2179e8e601420e056
+
+@ 0 7 0 123bf059d50b55c315c4d575916012d8
++       Bir `TemporaryDirectory` bir dizini `#directory()` metni olarak belirtir ve `#path[T]`
++       onu herhangi bir yol türü olarak örnekler. Adıyla içe aktarılacak olanlar
++       `temporaryDirectories` paketindedir: `javaBaseTemporaryDirectory` JVM'in
++       `java.io.tmpdir`'ini okur, `systemTemporaryDirectory` aynı özelliği kapsamdaki `System`'dan okur,
++       `environmentTemporaryDirectory` ise kapsamdaki `Environment`'dan `TMPDIR`, `TMP` ve `TEMP`'in
++       ilkini okur. Üst düzey `temporaryDirectory[Path on Linux]`
++       kapsamdakini bir yol türüne çözümler.
+
+% 2 1 0 1331aab65dd429ce058084c66f1de237
+
+% 3 1 0 0c308ee9b93d428612a8c6f67e8fba93
+
+% 4 1 0 14feef47ac7ab656165a42a4ddca494e
+
+% 1 1 0 1d2f89ca805c77dc1ae07a68ba3ee9a6
+
+% 0 1 0 024a9a989c160a771559e8ae038c8e65
+
+% 1 1 0 19d0f14375d19684068264ca45199c1b
+
+% 0 1 0 184f2bb714060bc80993d6ed18bcbb2c
+
+% 0 1 0 066ea94f4552b7c3070d2bdde9078ad3
+
+@ 0 2 0 0ce9262043a90a1b14ea413bb0e52020
++   entry #directory   geçici dizin, metin olarak
++   entry #path   geçici dizin, `Instantiable across Paths from Text` olan herhangi bir türden bir yol olarak
+
+@ 0 5 0 0d05d317f9d6a2851e7e3ba7a550e2f6
++ entry .workingDirectory   kapsamdaki `WorkingDirectory`, bir yol türüne çözümlenmiş olarak: `workingDirectory[Path on Linux]`
++     Bir `WorkingDirectory` ve `Representative of Paths` olan bir yol türü gerektirir. Metin,
++     varsa türün güvenilir örneklemesiyle örneklenir — bir çalışma
++     dizini işletim sisteminden geldiği için doğrulanmaz —, yoksa
++     düz metinden. Metot `inline`'dır; bu yüzden bir daemon'ın `cli` bloğu içinde genişletilebilir.
+
+% 2 1 0 078856e95be189021eb62f49ce3054ac
+
+% 3 1 0 12eb4f531cc93eca07fc4199959a0dee
+
+% 4 1 0 0721ebfb25f9111c008e5b5960c64e2d
+
+% 0 1 0 1daff35678ce6b8600453c8e520497ad
+
+% 0 1 0 0e659f2b8aacbd33091432e0917fd237
+
+% 1 1 0 1e6d856f1f4cf30a1fe12c664648e9b8
+
+@ 0 3 0 166e9a132d46ab7603dad8d47b7f7c65
++ entry .temporaryDirectory   kapsamdaki `TemporaryDirectory`, bir yol türüne çözümlenmiş olarak: `temporaryDirectory[Path on Linux]`
++     Bir `TemporaryDirectory` ve `Representative of Paths` olan bir yol türü gerektirir; metin,
++     `workingDirectory`'de olduğu gibi türün güvenilir örneklemesiyle örneklenir.
+
+% 2 1 0 146e1fb118e898c0154087cd98ab2e3c
+
+% 3 1 0 08114d4895a2e535130aabf79de230ca
+
+% 4 1 0 15214bff81f30ea11ba959cd8b78fec5
+
+% 0 1 0 037c3d11b9a634a1015cf79f672406ef
+
+% 0 1 0 18110d55acc0a0fe1014aea42bb09efa
+
+% 1 1 0 054151ef2fc37d7214dc4d0294d55ad4
+
+@ 0 1 0 0b0dde005d4773cd00e6a841b27c0a31
++ entry .Xdg   XDG temel dizinleri, ayarlı olduğu yerde ortamdan, olmadığı yerde belirtimin varsayılanlarından
+
+% 1 1 0 0dbfe5cdb1ad6b551cb808954931907a
+
+@ 0 7 0 1bc8b197fe20eb68104e604656cd8626
++       XDG temel dizin belirtimi, bir programın verilerinin, yapılandırmasının, önbelleğinin
++       ve durumunun nereye ait olduğunu söyler; ayarlı olduğu yerde kullanıcının ortamına (`XDG_DATA_HOME`, `XDG_CONFIG_DIRS`,
++       …) uyar, olmadığı yerde ise ev dizininin altındaki belirtim varsayılanlarına
++       (`user.home` özelliğinden) geri döner. Her metot döndürülecek yol
++       türünü bir tür argümanı olarak alır ve kapsamda bir `Environment` ile bir `System` gerektirir.
++       `Directories`, Windows'ta Windows konumlarıyla değiştirilmiş olarak aynı dizin
++       kümesidir.
+
+% 2 1 0 01175245239c855b0967dd4e55519a3d
+
+% 3 1 0 1d847361c1b15f4b16eeff0963f9902c
+
+% 4 1 0 085afba393a9f33e1501ae27a25cb222
+
+% 5 1 0 00c4d62322d494581730e29925e3482c
+
+% 6 1 0 0225916e262914c61f589d7ede78b504
+
+% 0 1 0 0539575999d841d41d4bb44d725b6f85
+
+% 0 1 0 1554a67897f2fc6b08d630da33ddbebd
+
+% 0 1 0 17510b5afba3525d0532d48b8897c418
+
+% 1 1 0 0ee376145b5a5f0e046025f684c81b87
+
+@ 0 2 0 1197680b12499580026ee0fd03dd963e
++       Sabit kodlanmış bir `~/.myapp` yerine bunları kullanmak, bir programın dosyalarının
++       kullanıcının yedekleme, eşitleme ve temizleme araçlarının beklediği yere düşmesini sağlar.
+
+@ 0 4 0 0fb364795bee41fa087646c7eeb1aa92
++       `Xdg.Data` ve `Xdg.Config` iki XDG arama yolu düzlemidir: bir `Path on Xdg.Data`,
++       `dataHome` ve `dataDirs`'ün her girdisi boyunca, bu öncelik sırasıyla aranan bir alt yolu
++       belirtir; `Path on Xdg.Config` de benzer şekilde `configHome` ve
++       `configDirs` boyunca. Aramanın kendisi `galilei` kütüphanesindedir.
+
+% 0 1 0 023f67cec20ed9f4125a58a5f411ef34
+
+% 0 1 0 06046212a76742f008400e63f2f842c2
+
+% 1 1 0 14ab07b5603d38a7075d9a95f75b3a5c
+
+@ 0 12 0 1909db4f66579187024b95f3daad609f
++   entry .Data   `dataHome` ve `dataDirs` üzerindeki arama yolu düzlemi, bir `Searchpath`
++       Bir `Path on Xdg.Data`, `myapp/schema.json` gibi bir alt yoldur; önce veri ana dizininde,
++       sonra her veri dizininde aranarak çözümlenir. Çözümleme `galilei`'dedir.
++   entry .Config   `configHome` ve `configDirs` üzerindeki arama yolu düzlemi, bir `Searchpath`
++   entry .dataHome   `$XDG_DATA_HOME` ya da `~/.local/share`
++   entry .configHome   `$XDG_CONFIG_HOME` ya da `~/.config`
++   entry .cacheHome   `$XDG_CACHE_HOME` ya da `~/.cache`
++   entry .stateHome   `$XDG_STATE_HOME` ya da `~/.local/state`
++   entry .runtimeDir   `$XDG_RUNTIME_DIR` ya da `Unset`: belirtim bunun için varsayılan vermez
++   entry .bin   `$XDG_BIN_HOME` ya da `~/.local/bin`
++   entry .dataDirs   yol ayırıcısına göre bölünmüş `$XDG_DATA_DIRS` ya da `/usr/local/share` ve `/usr/share`
++   entry .configDirs   yol ayırıcısına göre bölünmüş `$XDG_CONFIG_DIRS` ya da `/etc/xdg`
+
+@ 0 1 0 1743797024c97a9a0f96c8e47c353712
++ entry .Directories   standart kullanıcı dizinleri, Windows'ta Windows konumlarıyla, başka yerlerde XDG'ninkilerle
+
+% 1 1 0 10f049cf462dbcbd0244508e41418353
+
+@ 0 8 0 07caa6fd7f80c57d12e168f3fff5c586
++       `Xdg` ile aynı dizinler, platforma göre seçilmiş olarak: kapsamdaki `System`
++       `Os.Windows` olarak çözülen bir `os.name` bildirdiğinde, veri, yapılandırma, önbellek ve durum ana dizinleri
++       dolaşan ya da yerel `AppData` dizinleridir (`APPDATA` ve `LOCALAPPDATA`'dan; ayarlı olmadıkları yerde
++       ev dizini altındaki geleneksel varsayılanlarla), çalışma zamanı
++       dizini ve `bin` yerel `AppData` altında bulunur, veri ve yapılandırma dizinleri ise
++       `PROGRAMDATA`'dır; diğer her platformda ya da `os.name` bulunmadığında her biri aynı addaki `Xdg`
++       dizinidir. Her metot yol türünü bir tür argümanı olarak alır ve
++       bir `Environment` ile bir `System` gerektirir.
+
+% 2 1 0 0f7b5a0d3cd65d2e1af24410cb9ebbc1
+
+% 3 1 0 1aba79a7c819a3200c6455ca8e7891b1
+
+% 4 1 0 16cab6c210e738da018746555d1430e0
+
+% 5 1 0 0607ccf1380205f90cd444f4117e2d24
+
+% 6 1 0 09662ba56456b4bb13a8f561ba1456a6
+
+% 0 1 0 110340846c4383ca0c4088c52ba7329a
+
+% 0 1 0 05addcb1e6fdb0f1191e1afade21d28a
+
+% 1 1 0 16b84b03aab0beb6116f1c8164d7be37
+
+% 1 1 0 138c61ed304315240f62d43a10e57a4a
+
+@ 0 11 0 156ec816009ebf611f014423ce581bbf
++   entry .home   kullanıcının ev dizini, `user.home`'dan, herhangi bir türden bir yol olarak
++       Yalnızca bir `System` gerektirir; `user.home` ayarlı değilse panik yapar, çünkü bir JVM onu her zaman ayarlar.
++   entry .homeText   kullanıcının ev dizini, `user.home`'dan, metin olarak
++   entry .dataHome   Windows'ta dolaşan `AppData`; başka yerlerde `Xdg.dataHome`
++   entry .configHome   Windows'ta dolaşan `AppData`; başka yerlerde `Xdg.configHome`
++   entry .cacheHome   Windows'ta yerel `AppData`; başka yerlerde `Xdg.cacheHome`
++   entry .stateHome   Windows'ta yerel `AppData`; başka yerlerde `Xdg.stateHome`
++   entry .runtimeDir   Windows'ta yerel `AppData` altındaki `Temp`; başka yerlerde `Unset` olabilen `Xdg.runtimeDir`
++   entry .bin   Windows'ta yerel `AppData` altındaki `Programs`; başka yerlerde `Xdg.bin`
++   entry .dataDirs   Windows'ta `PROGRAMDATA` (ya da `C:\ProgramData`); başka yerlerde `Xdg.dataDirs`
++   entry .configDirs   Windows'ta `PROGRAMDATA` (ya da `C:\ProgramData`); başka yerlerde `Xdg.configDirs`
+
+@ 0 1 0 1debff874c1a76dc0f8380b0da7eb661
++ entry .Searchpath   sıralı bir gerçek dizin listesinde arama yapan bir yol düzleminin işaretçisi
+
+% 1 1 0 104dfb73990e8b9916d12f01a37f29b4
+
+@ 0 6 0 08541c818e4ddbb5029d8566b1cbe17e
++       Bir _arama yolu düzlemi_, sıralı bir dizin listesini tek bir aranabilir görünümde birleştirir
++       — XDG veri dizinleri ya da `$PATH` —; böylece bir `Path on Xdg.Data`, onu ilk barındıran dizinde
++       bulunan bir alt yolu adlandırır. Bir düzlem katılmak için `Searchpath`'i genişletir;
++       `Xdg.Data` ve `Xdg.Config` bunu yapar; companion nesnesi de böyle her düzlemin ihtiyaç duyduğu `serpentine` given'larını
++       örtük kapsamda sağlar: yollar `%` köküne bağlıdır, kök hiçbir şey olarak
++       kodlanır (böylece bir yol `myapp/config.json` olarak okunur) ve her bölüt `.Rules`'a tabi tutulur.
+
+@ 0 5 0 162f10410f58be291a2d57117e3e6d1f
++       Bilinçli olarak, bir arama yolu düzleminin `Filesystem` örneği yoktur: `galilei`'nin
++       bir `Filesystem` ile sınırlanan mutlak yol işlemleri sanal bir yola uygulanmamalıdır;
++       aksi halde onu literal bir platform yolu olarak çözümlerlerdi. Birleştirme mekanizması — bir düzlemin
++       üzerine çözümlendiği sıralı kökler, ilk eşleşme çözümlemesi ve birleştirilmiş, gölgelenmiş listelemeler —
++       `galilei`'nin `Searchpaths`'idir.
+
+% 1 1 0 157cee268583eb6d1a25bd04d3b4b61e
+
+@ 0 9 0 199394f4df31560e041f31c45ae2a025
++   entry .Rules   bir arama yolu yolunun bölütünün ne olabileceği
++       Bir bölüt `/` içermemeli ve `.`, `..` ya da boş olmamalıdır.
++   entry .nominative   arama yolu yollarını `.Rules`'a tabi tutan given
++   entry .submissible   herhangi bir arama yolu düzlemindeki bir yolun `%` kökünden kurulmasına izin veren given
++   entry .radical   bir arama yolu düzleminin `%` kökünün nasıl yazıldığı: hiçbir şey olarak
++       Kök her girdinin metninde örtüktür; bu yüzden düzlemdeki bir yol yalnızca
++       bölütleri olarak kodlanır.
++   entry .eradicable   bir arama yolu düzleminin `%` kökünün nasıl okunduğu: her zaman `%`, hiç metin tüketmeden
++       Kökü okumak başarısız olamaz; bu yüzden bu given saftır ve taktik almaz.
+
+@ 0 1 0 13eaf2a7388dd4ef187f556bbb90c739
++ entry .Configurator   bir uygulamanın ayarlarının, camel-case adla anahtarlanan ve önceliğe göre birleştirilen bir kaynağı
+
+% 1 1 0 16fd9a701e799ca90c0b2ecad87b16b6
+
+@ 0 7 0 1d97d6ae803b9a210741e473cb6bf15d
++       Bir `Configurator`, bir ayarı kanonik camel-case adıyla (`logLevel`) tek bir
++       kaynaktan okur; kaynak, kendi yerel ad alanına eşlemenin sahibidir: `Configurator.environment`
++       kapsamdaki `Environment`'dan `MYAPP_LOG_LEVEL`'ı okur, `Configurator.properties` ise
++       `System`'dan `myapp.log.level`'ı okur; her biri uygulamanın
++       `Configurator.Prefix`'i altında. Yapılandırıcılar `#++` ile birleştirilir ve birleştirme sırası
++       öncelik sırasıdır: önce soldaki kaynağa başvurulur, onda bulunmayan bir ad
++       sağdakine düşer.
+
+@ 0 5 0 01bbbf532f66a658078c8571f80d9cce
++       Bir `Prefix` given'ı bildirmek standart basamaklamayı, `.default`'u etkinleştirir: sistem
++       özellikleri ortam değişkenlerine göre önceliklidir; ikisini de geride bırakan komut satırı ise
++       yapılandırıcıya başvuran tür tarafından ele alınır. Sözcüksel kapsamdaki bir `Configurator` given'ı
++       varsayılanı geçersiz kılar; böylece herhangi bir biçimdeki bir yapılandırma dosyası, addan `Optional[Text]` değerine giden
++       bir lambda olarak basamaklamaya katılır.
+
+% 2 1 0 0a4c54f7c0138df607a99177d029a3f9
+
+% 3 1 0 126666be8523138f0b19bd51e20cce74
+
+% 4 1 0 1af5ed6893cdb6c90aa0da839cd5de97
+
+% 1 1 0 1d8f69c74a89a2bc051c7f337ce8df6c
+
+% 0 1 0 02944b0aaca1d06c01145f8c66b251c5
+
+% 0 1 0 0f3070a45a4a607b0451cb3741a55674
+
+% 0 1 0 054c318487834e5402d24c96de9e7baa
+
+% 1 1 0 00bbddae21571ae71b0086eacde0501a
+
+@ 0 3 0 0895963e51418e8417763cd3544951fa
++       Bir yapılandırıcı bir yetenektir: programın dışına uzanır, bu yüzden tür göründüğü her yerde
++       izlenir ve ayarları okuyan bir metot `using Configurator` alır.
++       Okuma yan etkisiz olduğundan, yetenek ayrıcalıklı değil paylaşımlıdır.
+
+% 1 1 0 0ce892106d1df1761ae5a77d96a05387
+
+% 1 1 0 0b1d72277dcebbb00b9d1e9e45969349
+
+@ 0 1 0 15f550a5b8112471009b453c780e79c5
++   entry .Prefix   değişkenlerinin (`MYAPP_`) ve özelliklerinin (`myapp.`) önüne gelen uygulama adı
+
+% 1 1 0 1cdcdec98d7ba1d70d341ff3ce7dc7cd
+
+@ 0 17 0 131854d4c1fca8711ee1fddd075761ff
++         Bir kez given olarak bildirilir, `given Configurator.Prefix = Configurator.Prefix(t"myapp")`:
++         ortam için büyük harfe, özellikler için küçük harfe çevrilir.
++     entry #name   uygulamanın adı
++   entry .environment   kapsamdaki `Environment` üzerindeki yapılandırıcı: `logLevel`, `MYAPP_LOG_LEVEL`'ı okur
++       Camel-case ad büyük harfli snake-case'e çevrilir ve önüne büyük harfe çevrilmiş
++       `Prefix` ile bir alt çizgi eklenir. Bir `Prefix` ve bir `Environment` gerektirir.
++   entry .properties   kapsamdaki `System` üzerindeki yapılandırıcı: `logLevel`, `myapp.log.level`'ı okur
++       Camel-case ad noktalı küçük harfe çevrilir ve önüne küçük harfe çevrilmiş
++       `Prefix` ile bir nokta eklenir. Bir `Prefix` ve bir `System` gerektirir.
++   entry .default   standart basamaklama, ortamdan önce özellikler; bir `Prefix` given'ı ile etkinleştirilir
++       `properties ++ environment`. Companion nesnesindeki bir given'dır; bu yüzden bir
++       `Prefix`, bir `Environment` ve bir `System` kapsamda olan her yerde celbedilir; sözcüksel kapsamdaki
++       bir `Configurator` given'ı ondan önce gelir.
++   entry #read   ayarın camel-case adına göre metni, ya da bu kaynakta yoksa `Unset`
++   entry #++   iki yapılandırıcıyı birleştirir; bu yapılandırıcı önceliklidir
++       `this ++ that`, `this`'ten okur ve onda bulunmayan bir ad için `that`'e düşer.
++       Sonuç, ikisini de yakalayan yeni bir yapılandırıcıdır.
+
+@ 0 5 0 1365510f230a20241f1184d7facb902a
++ entry .WasiEnvironmentApi   `wasi:cli/environment`'ın, `ambience.wasi`'nin bağladığı biçimiyle WIT arayüz türü
++     `Interface in Wit at "/ambience/environment.wit"`: `wasiApis.wasiEnvironmentApi`
++     given'ının türüdür; `environments.wasiEnvironment` ve
++     `workingDirectories.wasiWorkingDirectory` buna karşı tür denetiminden geçer. Yalnızca `ambience.wasi`
++     kaynak kümesindedir.
+
+@ 0 1 0 108d3bec66d5225b1c83ae2a6864c5ce
++ entry .environments   adıyla içe aktarılacak ortamlar: JVM'inki, boş olan, bir daemon'ınki, bir Wasm bileşeninki
+
+% 1 1 0 0807c36e69d237a20584db6417a9b77a
+
+@ 0 3 0 1a407e7a0933acbf17eced75b38be3f4
++       `Environment.editor[Text]`'in hangi ortamdan okuduğu, kapsamdaki `Environment` given'ıdır
++       ve seçim hiçbir zaman örtük değildir: `import soundness.*` bunların hiçbirini getirmez
++       ve biri adıyla içe aktarılır.
+
+% 2 1 0 10340a0175b049291595da3c79e806ab
+
+% 3 1 0 00bbefa6701b340f0a9ed1bd7b9d1e2b
+
+% 4 1 0 0aac264ffd36bf281e1a9ba44fa27711
+
+% 1 1 0 18be41699109ab5d1232b7933ec23fab
+
+@ 0 27 0 0d550f6dffb8ce9218d8f02ff5d869fc
++       `javaBaseEnvironment` sıradan bir programa uygundur. `emptyEnvironment` testler ve
++       korumalı alanlar içindir. Diğer kütüphanelerin sağladığı iki daemon ortamı,
++       çağrının ortamını daemon'ın başlatıldığı ortamdan ayırır. Bir `Environment`
++       addan `Optional[Text]` değerine giden tek bir fonksiyondur; bu yüzden özel bir ortam, yerel bir given olarak
++       bağlanmış bir lambda'dır.
++   entry .javaBaseEnvironment   JVM'in başlatıldığı ortam, `java.lang.System.getenv`'den
++       Numaralandırılabilir: `entries` ortamın tamamıdır. Bir daemon'da bu, herhangi bir çağrının
++       ortamı değildir: başlatıcı daemon'ı arındırılmış bir ortamla başlatır ve her
++       çağrının kendi ortamı onunla birlikte `daemonClientEnvironment` olarak gelir.
++   entry .emptyEnvironment   hiçbir şey tanımlamayan bir ortam; `entries` boş eşlemdir
++       Bir test ya da korumalı alan için: her okuma `Unset`'tir; bu yüzden her türlü okuma
++       `Environment.Error` bildirir.
++   entry .wasiEnvironment   bir Wasm bileşeninin ortamı, `wasi:cli/environment`'ın `get-environment`'ından
++       `ambience.wasi` kaynak kümesindedir. Bir `inline` given'dır; böylece Wasm Component içe aktarımı
++       onu celbeden yerde, bir Wasm hedefi için derlenen kodda somutlaşır; WASI'ye
++       bağlı bir uygulama onu bir kez celbeder. Numaralandıramaz: `entries`, `Unset`'tir.
++   entry .daemonEnvironment   daemon'ı başlatan çağrının ortamı; `ethereal` tarafından sağlanır
++       Başlatıcı bir daemon'ı kendine ait arındırılmış bir ortamla başlatır; böylece
++       daemon'ın durumu onu kimin başlattığına bağlı olmaz; kendisinin başlatıldığı ortamı da
++       daemon'ın standart girdisi üzerinden gönderir. Bu given, bellekte tutulan o
++       ortamdır. Geçerli çağrının ortamı yerine bunu isteyen pek az şey vardır;
++       o ortam `daemonClientEnvironment`'dır; başlatıcı olmadan (doğrudan çalıştırılan bir JVM)
++       bu, JVM'in kendi ortamıdır.
++   entry .daemonClientEnvironment   bir daemon'ın geçerli çağrısının ortamı; `exoskeleton` tarafından sağlanır
++       Kapsamda çağrıyı temsil eden bir `Cli` gerektirir ve onun ortamıdır: daemon'ı başlatan kabuğun değil,
++       komutu çalıştıran kabuğun değişkenleri. Bir daemon'ın komut işleyicisinin okuması gereken
++       ortam budur.
+
+@ 0 1 0 088f696d1a9ef99507612b46fb37a6d3
++ entry .systems   adıyla içe aktarılacak sistem özelliği kaynakları: JVM'inki ya da boş bir tane
+
+% 1 1 0 14289a3b4141987c0b56d6712c2f3839
+
+@ 0 4 0 019ad472de358c790b2f3b145b221543
++       Kapsamdaki `System`, `System.properties.user.home[Text]()`, `System.os` ve
++       standart dizinlerin okuduğu yerdir. `import soundness.*` bir tane getirmez; biri
++       adıyla içe aktarılır ya da bir test için addan `Optional[Text]` değerine giden bir lambda yerel bir given olarak
++       bağlanır.
+
+% 2 1 0 19152476ffc093c407fa0dde68e53073
+
+% 3 1 0 02dccd6c703bbf9b0b422900c907afba
+
+% 4 1 0 0aa91e08461bdd2617793da40ba5e5ed
+
+% 1 1 0 09edd48417069cc1186a47efbecc2f9a
+
+@ 0 5 0 1b41a1cc95e091e01e78be9eb36cfc8b
++   entry .javaBaseSystem   JVM'in özellikleri, `java.lang.System.getProperty`'den
++   entry .emptySystem   hiçbir özellik tanımlamayan bir sistem
++       Üzerinde çalıştığı JVM'e bağlı olmaması gereken bir test için: her okuma `Unset`'tir; bu yüzden
++       her türlü okuma `Property.Error` bildirir ya da sabit türlü standart özellikler için
++       panik yapar.
+
+@ 0 1 0 128dbafcc9b281c01b24da0cc2438165
++ entry .workingDirectories   adıyla içe aktarılacak çalışma dizinleri: JVM'inki, `System`'ınki, bir daemon istemcisininki, bir Wasm bileşenininki
+
+% 1 1 0 08d666635422cfb01e52abd0c924c77d
+
+@ 0 2 0 1a06965150b8422c0866c960ae0e76f7
++       Kapsamdaki `WorkingDirectory`, `workingDirectory[Path on Linux]`'un çözümlediği şeydir ve
++       göreli bir yolun ona göre çözümlendiği şeydir. Biri adıyla içe aktarılır:
+
+% 2 1 0 1c6b1cbea4e849df185c344da890592f
+
+% 3 1 0 0da9faba7317361505f737b9f165d0ab
+
+% 1 1 0 02f0a1de411ca3650fe6699dd43a745b
+
+% 1 1 0 1650bc3f29b2f41e06be7deff50afb6c
+
+@ 0 14 0 14d5e0437875341a0d5853cf900fc29c
++       Bir daemon'da, her çağrının yapıldığı dizin JVM'inki değil,
++       `daemonClientWorkingDirectory`'dir.
++   entry .javaBaseWorkingDirectory   JVM'in `user.dir` özelliği
++       `systems.javaBaseSystem`'a özelleştirilmiş `systemWorkingDirectory`.
++   entry .systemWorkingDirectory   kapsamdaki `System`'dan okunan `user.dir`
++       Bir `System` gerektirir; bu, bir testin sistemi sabitleyerek çalışma dizinini sabitlemesine olanak tanır;
++       özellik ayarlı değilse panik yapar.
++   entry .wasiWorkingDirectory   bir Wasm bileşeninin başlangıç dizini, `wasi:cli/environment`'ın `initial-cwd`'sinden
++       `ambience.wasi` kaynak kümesindedir; celbedildiği yerde somutlaşan bir `inline` given'dır.
++       Başlangıç dizini olmayan bir bileşen `/`'a geri döner.
++   entry .daemonClientWorkingDirectory   geçerli daemon çağrısının yapıldığı dizin; `ethereal` tarafından sağlanır
++       Kapsamda çağrıyı temsil eden bir `Cli` gerektirir ve onun çalışma dizinidir. Bir daemon'ın her istemcisinin
++       kendine ait bir dizini vardır ve JVM'in `user.dir`'i — daemon'ın başlatıldığı dizin —
++       bu konuda hiçbir şey söylemez.
+
+@ 0 1 0 0fd42a0252d1dc05195ad7b0abb975c9
++ entry .temporaryDirectories   adıyla içe aktarılacak geçici dizinler: özelliğe göre, `System`'a göre ya da ortama göre
+
+% 1 1 0 16b4f42220052eab0b9810a5f9a2fe4a
+
+@ 0 2 0 0f83f653ad41200c1619f033b0646408
++       Kapsamdaki `TemporaryDirectory`, `temporaryDirectory[Path on Linux]`'un çözümlediği şeydir.
++       Biri adıyla içe aktarılır:
+
+% 2 1 0 02e22c2aabccebba08bf747b7a3ed8ac
+
+% 3 1 0 00cd0373596019fd09fe4e13597c5758
+
+% 1 1 0 1976e8a9892575e11938274e6155615f
+
+% 1 1 0 162cabfc523420a919f00deeafc51756
+
+@ 0 7 0 1c2a2bd7736ef7a70b1473f5078c9b6d
++   entry .javaBaseTemporaryDirectory   JVM'in `java.io.tmpdir` özelliği
++       Özellik ayarlı değilse panik yapar; bir JVM onu her zaman ayarlar.
++   entry .systemTemporaryDirectory   kapsamda bir `System` gerektiren `java.io.tmpdir`
++       Bağımlılık bildirilmiş olsun diye bir `System` alır, ancak okunan değer
++       JVM'in kendi `java.io.tmpdir` özelliğidir.
++   entry .environmentTemporaryDirectory   kapsamdaki `Environment`'daki `TMPDIR`, `TMP` ve `TEMP`'in ilki
++       Bir `Environment` gerektirir; üç değişkenden hiçbiri ayarlı değilse panik yapar.
+
+@ 0 1 0 0f2cf028a00cd76f16e2eea138518715
++ entry .termcaps   ortamdan okunan terminal yetenekleri, adıyla içe aktarılacak bir given olarak
+
+% 1 1 0 08652e9a778fe49e1835bc2137d24c68
+
+@ 0 5 0 02e523c06549f6e9033ae02db5a38dab
++       Bir `Termcap`, terminalin neler yapabileceğini söyler — ANSI kaçış dizilerini kabul edip etmediğini, renk
++       derinliğini, genişliğini ve yüksekliğini — ve biçemli çıktı ona uyacak şekilde işlenir. Sabit olanlar
++       (`basicTermcap`, `xterm256Termcap`, `xtermTrueColorTermcap`)
++       `anticipation` kütüphanesinin `termcapDefinitions` paketindedir; bu paketin
++       `environmentTermcap`'i ise yetenekleri ortamdan çıkarır.
+
+% 2 1 0 02ed90dc2f7e1a6d0f62e7d5b3597452
+
+% 3 1 0 00b8c50e6e36f2dc0b962964a58aeaad
+
+% 4 1 0 1adc803990b18f3a198caafeff5c4fd0
+
+% 0 1 0 165058a3772bd3eb1204a3645a2b08e1
+
+% 1 1 0 02409bb69148b234133155bcfe2bf791
+
+@ 0 7 0 0c2b566dc9e2778c1f220122ff07c431
++   entry .environmentTermcap   `COLUMNS` ve `COLORTERM` ya da `tput colors` ile betimlenen bir terminal
++       Bir `Environment` gerektirir. ANSI kaçış dizileri varsayılır. Genişlik, çağıran bağlam ayarladıysa
++       `COLUMNS`'tur; bulunmadığı ya da bozuk olduğu yerde — örneğin çıktı bir dosyaya
++       ya da boruya yönlendirildiğinde — genişlik sınırsızdır ve hiçbir şey kaydırılmaz. Renk derinliği,
++       `COLORTERM` değeri `truecolor` olduğunda `TrueColor`'dır, aksi halde `tput
++       colors` çalıştırılarak okunur; bu başarısız olursa `NoColor`'a geri dönülür. Her ikisi de ilk istendiğinde
++       bir kez, tembel olarak hesaplanır.
+
+@ 0 1 0 1e7a2f5c2998491c1ba876aca0281577
++ entry .wasiApis   `ambience.wasi`'nin WIT arayüz tanımları, adıyla içe aktarılacak given'lar olarak
+
+% 1 1 0 1cb12a0ff555ebaf07c86a3076488d48
+
+@ 0 5 0 1ff18f5dc0fe4c0709667bbaa7dae494
++       Bir WASI içe aktarımının `call` somutlaştırıcısı, fonksiyonun modül kimliği için kapsamdaki
++       arayüze başvurur. Yalnızca `ambience.wasi` kaynak kümesindedir.
++   entry .wasiEnvironmentApi   paketlenmiş `/ambience/environment.wit`'ten `wasi:cli/environment` arayüzü
++       Sınıf yolu kaynağından okunan bir `WasiEnvironmentApi`. `environments.wasiEnvironment` ya da
++       `workingDirectories.wasiWorkingDirectory` kullanılan yerde adıyla içe aktarılmalıdır.

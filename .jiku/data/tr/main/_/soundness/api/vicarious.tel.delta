@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 7 0 146db64676720ab719ebb8fbf1530ab2
++       Given bir metoda ya da bir bloğa yerel olabilir ya da bir nesnenin veya bir paketin üyesi olabilir.
++       Bir türetme, yerel bir given'ın yollarını kod derlenirken okur; bir üyeninkileri ise
++       okuyamaz, bu yüzden kod çalışırken her alanın yolunu `#instances`'a sorar ve aynı
++       sonuca ulaşır. Yalnızca bu durumda, kendine ait bir örneği olan bir tür
++       (`given Person is Json.Encodable`) içindeki bir alan için yapılan geçersiz kılma uygulanamaz ve
++       türetilmiş örnek ilk kullanıldığında bir `IllegalStateException` ile reddedilir: given'ı
++       yerel olarak tanımlayın ya da alanın tamamını geçersiz kılın.
+
+@ 0 3 0 014a4751443d0eca0fc734cfb8842813
++   entry #paths   geçersiz kılınan noktalı yollar, bir liste olarak
++       Bir türetmenin, yolları kod derlenirken okuyamadığı durumda kod çalışırken
++       sorduğu şey.

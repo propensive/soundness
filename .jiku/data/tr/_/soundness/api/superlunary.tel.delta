@@ -1,0 +1,508 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 125ae7665200e2a914e74bc72a026102
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 19bd1eba853dc933140a1c8ccc0bfa14
++ info   çalışma zamanında derlenip başka bir yerde çalıştırılan alıntılanmış Scala: yeni bir JVM'de ya da yalıtılmış bir sınıf yükleyicide
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 0033f9887f745b8e007b1159d1f1ece8
++     _Superlunary_, Scala'nın aşamalamasını genelleştirerek alıntılanmış kodun — `'{…}` — aynı
++     programın bir sonraki evresinde değil, farklı bir *ortamda* çalışmasını sağlar. Bir `Rig`,
++     derlenmiş kodun nasıl dağıtılıp çağrılacağını belirtir; `dispatch` metodu alıntılanmış bir blok alır,
++     çevreleyen kapsamdan değerleri içine ekler, bloğu çalışma zamanında derler (her çağrı yeri ve
++     ağaç için bir kez), gönderir, çalıştırır ve yanıtını geri taşır. Sınırı geçen değerler bir
++     `Stageable` ile kodlanır: `Jvm` düzeneği için JSON olarak, `Isolation` için `Pojo` ağaçları olarak.
+
+@ 0 4 0 1c9cd72aad2f58500197974053e8f717
++     Her iki taraf birlikte derlendiğinden ve alıntılar ile eklemelerle sınırlandığından, aralarındaki
++     sözleşme derleyici tarafından denetlenir: yerel bir yığın nesnesine yapılan bir başvuru alıntının
++     içine yazılamaz ve taşınabilir bir biçimi olmayan eklenmiş bir değer, blok derlenirken
++     reddedilir.
+
+% 2 1 0 1913e625ebd53a2f1d102a8246667744
+
+% 3 1 0 0ff65ad39b01043b1773b11b319e14f0
+
+% 4 1 0 1464cac3a345ee091a7e01358cccaae1
+
+% 5 1 0 194600c3334a259f1c9ba1b579bcc5b9
+
+% 6 1 0 023d84276c4c28670c95be47f7536faf
+
+% 7 1 0 18d3e8ee9f44fae70648771c6533c3b8
+
+% 8 1 0 11ea57d6e53cf5c21c27c0f70493a8f8
+
+% 9 1 0 0c6820158125e44c069dfeb9a4724fdf
+
+% 10 1 0 1dc3c4cb44c83a4e0661b50241fe15c6
+
+% 0 1 0 136d50fc521554bf050295dc2bf1207c
+
+% 0 1 0 19b4303499d6d81403007fa6014b71c3
+
+% 1 1 0 0cdf2688d6f8db8806a476ff16550453
+
+% 0 1 0 07d5757425de94a81d22699652c85a0e
+
+% 0 1 0 0aacfa1522acc28e10baaffb7a6614a4
+
+% 1 1 0 0ee6c6e9a406b648185051b09b5d1d56
+
+% 2 1 0 0357517b82309d5602c0b6692d2b14e9
+
+@ 0 1 0 02f7326984c26cff173274037ccb5bb3
++     Bir hesaplamayı başka bir yere taşımak, nerede çalıştığını değiştirir, nasıl çağrıldığını değil:
+
+% 2 1 0 06f87dd4b6c72fcd00af539ce073e543
+
+% 0 1 0 1429c53f065a172715abc2fb1a8fe7cf
+
+% 1 1 0 08ca38ad23f20c410d3fb806e0b26784
+
+% 0 1 0 071bd5a78d7864ab1529cdac2455dbfa
+
+% 0 1 0 002ab7643f35c462052f5ca1ea68f2be
+
+% 0 1 0 1fa81f55d6c0988d1a44ce6c01e5e918
+
+% 0 1 0 0ba4f458a1b963d306bdfe10934076d3
+
+% 1 1 0 0814e81fb6bb2ea81021658399b884a3
+
+% 0 1 0 13e415a11a2dcf490b9c189a1faf3d15
+
+% 1 1 0 05a55bc5ab65f0c30c2a1c016789c1e2
+
+% 2 1 0 1c0459c96e34f0900dc7d8d03fa045da
+
+% 3 1 0 05590843598303260a951f4dd7c4a9a6
+
+% 4 1 0 1a8b0418ac4e523b0f4b472a3fbd8480
+
+% 0 1 0 015178b95712df0b0fadac82b208a90e
+
+% 1 1 0 1b34251ce332c39119f2500abd1a522d
+
+% 0 1 0 1b366cd3d3bfd07618de59c1bda7514b
+
+% 1 1 0 189df5411b454a6d1bef487e145c91be
+
+% 2 1 0 1c9c9288e488b30d0418f4fab82d9a2d
+
+% 3 1 0 00e5113240e30e1104a550c6b1447a72
+
+% 4 1 0 04502acb2621179a0b175c4db70eef0c
+
+% 1 1 0 0df187667d535dbf000c6f5ae5734546
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 5 0 1fd38d6064e36b85177151cd25d587db
++     `${…}` ile eklenen bir değer, `embeddings.automaticEmbedding` tarafından bir `Expr`'e dönüştürülür;
++     bu given adıyla içe aktarılır, çünkü `import soundness.*` given'ları içe aktarmaz. Bir gönderim ayrıca
++     kapsamda bir `System` ve bir `TemporaryDirectory` gerektirir ve `Compiler.Error` (aşamalanan
++     kod derlenmedi) ile `Rig.Error` (sıralanamadı, aşamalanamadı ya da
++     çağrılamadı) hatalarını bildirir.
+
+@ 0 1 0 077df09bc24708d50aa8247034b55636
++     Kütüphanenin iki kaynak kümesi vardır:
+
+@ 0 4 0 1d522d731028692b141ad0c926ccd325
++     - `superlunary.core` — `Rig`, `Stage`, `Stageable`, `References` ve `embeddings`
++       paketi: her düzeneğin üzerine kurulduğu mekanizma.
++     - `superlunary.jvm` — sağlanan iki düzenek, `Jvm` ve `Isolation`, ile bir `Jvm` alt sürecinin
++       çalıştırdığı giriş noktası olan `Executor`.
+
+@ 0 3 0 037ec3ef33f416d808852c7117881aca
++     Her şey `soundness` şemsiye modülüne dışa aktarılır ve `embeddings` seçim paketi
++     şemsiye modülün kendi paketiyle birleşir. `apoplexy.Executor` bilerek dışa aktarılmaz, çünkü orada
++     `superlunary.Executor` ile çakışırdı; şemsiye modüldeki `Executor` bu olandır.
+
+% 0 1 0 1a1be6ac033dcd7b0624cab3102429d4
+
+% 0 1 0 1baa33a70778d164032906fcfc68708e
+
+% 0 1 0 02128ec949f9b7be0f354d34e7651c11
+
+% 0 1 0 1a11f24e31e6bda30ff320361a2feaf7
+
+% 0 1 0 1833065ab0e64951054da38ca6bd7e02
+
+@ 0 1 0 1f249867105a2b921d174b47e27cd26c
++ entry .Rig   alıntılanmış kodun derlenip çalıştırılabileceği bir ortam; bir bloğu orada çalıştırmak için `dispatch` sunar
+
+% 1 1 0 1f815aacf229fa271579486f49c74c1e
+
+@ 0 5 0 1f009051f0aadcd71f4ee2d8726da00d
++       Bir düzenek, aşamalanmış bir hesaplamanın *nerede* sorusunun bir değer olarak karşılığıdır. `dispatch`, zor kısımları
++       düzenek herhangi bir şey görmeden önce yapar — alıntılanmış bloğu henüz derlenmemişse derler,
++       eklenmiş girdilerini yakalar ve onları taşınabilir tek bir `Form` olarak kodlar — ve
++       düzeneğe dar bir iş bırakır: derlenmiş çıktıyı kendi ortamında kullanılabilir kılmak (`#stage`) ve
++       onu orada kodlanmış girdiyle çalıştırıp kodlanmış çıktıyı geri getirmek (`#invoke`).
+
+@ 0 7 0 043c16b3fad40bf91dbdcd6561889d92
++       Bir gerçekleştirim; `#Result` türünü (ortama uygun olarak yalın çıktı, bir `Optional` ya da bir
++       `Task`), `#Transport` ve `Form` türlerini, `Target` türünü (`#stage`'in ürettiği şey; örneğin bir
++       `LocalClasspath` ya da bir `Classloader`), derleme için kullanılacak `scalac`'ı
++       ve iki metodu bildirir. Aşamalanan kodun karşısında derlendiği ve bağlandığı sınıf yolunu
++       taşıyan `Classloader` ile oluşturulur — bu normalde düzeneğin kendisininkidir,
++       `Classloader[MyRig.type]`, çünkü test çalıştıran bir ana makine altında iş parçacığının bağlam yükleyicisi
++       ana makineninki olabilir.
+
+% 2 1 0 0f9236785be5a5111ec808a4bac4833e
+
+% 3 1 0 12ce2dcc1470f49604270588a8aa2e4a
+
+% 0 1 0 07b750cd940b39ca13b1331c684c2c28
+
+% 1 1 0 0c350a5776ffba69126c55b22df55c94
+
+% 1 1 0 05e58c57513ff4fb1664b4fb5914cddd
+
+% 0 1 0 1c10ae8ea0d413f20cfb67313bfbbbad
+
+% 0 1 0 13ddf368f52a986116efc3ff52f323bf
+
+% 0 1 0 0a3debdd4cc4e6020d1451ce690219e7
+
+% 0 1 0 0e013a6e59e2b96201a7e91544db7d84
+
+% 0 1 0 0bafaa11c49c79f401de2e36d8b245ab
+
+% 0 1 0 159c65501156777809a8452c9d07c5aa
+
+% 0 1 0 1651fbdfe04be88f0b8494344c0ae8b7
+
+% 0 1 0 13ff6a086bea7b8213651543f0eeddfd
+
+% 0 1 0 0986994199ee963f01c67683b01391a2
+
+% 0 1 0 0ea6833ee74b6bdf13f7c9b256042b06
+
+% 0 1 0 05f514d4043c49a714d5ba091b16d8bb
+
+% 0 1 0 14836629a989b53501b6ac6b0ab6a80f
+
+% 1 1 0 02dc927f3c4079d012837fe4e9986ff3
+
+@ 0 1 0 1d2ba59ee7af444a00bc4c01cc5cbd2c
++       `Jvm` ve `Isolation`, sağlanan iki düzenektir.
+
+% 0 1 0 0ac42fdbdcee73cc1df57ee22a5a4e4e
+
+% 0 1 0 1e0eeaba4144df0417821b2ea28d5910
+
+% 0 1 0 0797b40c9c07aea30aedcabaec2132db
+
+% 0 1 0 060f87355957d91f16c4482d6fc28a2a
+
+@ 0 7 0 153035ce633a3cb30cddf0e0756ec280
++   entry #dispatch   alıntılanmış bir bloğu derler, bu düzeneğin ortamında çalıştırır ve sonucunu döndürür
++       `rig.dispatch('{ … })`, eklemelerin içine yer ayırdığı `References` ve bir `Quotes` verildiğinde
++       bir `Expr[output]` kuran bir blok alır. Bir `Codepoint` (çağrı yeri için
++       otomatik olarak sağlanır), bir `System`, bir `TemporaryDirectory` (her derlemenin
++       sınıflarının yazıldığı, kapanışta silinen yer) ve düzeneğin `Transport` ve `Form` türleriyle
++       eşleşen bir `Stageable` (`Stageable`'ın companion nesnesinde bulunur) gerektirir ve
++       `Compiler.Error` ile `Rig.Error` hatalarını bildirir.
+
+@ 0 6 0 0365a9214c5dfe890795ce5c9a7e26a9
++       Derlemeler, çağrı yerine *ve* aşamalanan ağacın yapısının bir parmak izine göre
++       önbelleğe alınır: tek bir inline çağrı yeri her kullanımda farklı bir ağaca genişleyebilir ve her
++       ayrı ağaç bir kez derlenir; yalnızca ekledikleri veriyle farklılaşan çağrılar ise
++       tek bir derlemeyi paylaşır. `${…}` ile eklenen bir değer gönderim başına bir kez değerlendirilir ve
++       aşamalanan kod onu ne kadar sık okursa okusun — sık çalışan bir döngünün içinde bile — yuva başına bir kez
++       seri durumdan çıkarılır; böylece çıkarılan örnek değerlendirmeler arasında paylaşılır.
+
+% 2 1 0 1b2823796027b4f41baf2210edb8d70d
+
+% 3 1 0 0cfd0246ee1617c319cf2cd99f95848e
+
+% 1 1 0 10f090fe19e7ee750458b0e6da583f6b
+
+% 0 1 0 19cc96edc586318316b31ec0030d2a58
+
+% 1 1 0 18d2e44f5ae6e0a902f514d7402244b5
+
+% 2 1 0 11a49945cdcaa667008a1719ef796cf1
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 1cf4664307464f100bbb951c649b1048
+
+% 0 1 0 1f3918a79623b6a81645e18b9fd2c5e4
+
+% 0 1 0 120063d0c1700d1100425aa1b548a6d8
+
+% 0 1 0 00c0cd05c50528e917c7a3eb2930eb29
+
+% 1 1 0 1f16d72baf61f1521193ddef082f7594
+
+@ 0 18 0 17f59580061d1db611bb8d6c040013fb
++       Alıntının içinde kullanılan adlar, dışındaki içe aktarmalara göre çözümlenir, ancak bu yalnızca durağan
++       önekler için geçerlidir: geri kalan her şey bir ekleme üzerinden geçmelidir.
++   entry #stage   bir dizindeki derlenmiş sınıfları ortam için bir `Target` olarak kullanılabilir kılar
++       Her yeni derleme için, sınıflarının yazıldığı dizinle bir kez çağrılır. Yerel bir
++       düzenek yalnızca dizini adlandırabilir (`#classpath`); gerçekten uzak bir düzenek onu dağıtmalıdır.
++       Bir başarısızlık bir `Rig.Error`'dır.
++   entry #classpath   derlenmiş çıktı dizininin sınıf yolu ile düzeneğin kendi sınıf yükleyicisinin girdileri
++       `classpath(out)` dizini başa koyar, ardından `Rig`'in kendisini yükleyen sınıf yükleyicisinin
++       girdilerini ekler; böylece aşamalanan kod, onu gönderen kodla aynı kütüphanelere
++       bağlanır.
++   entry #Result   bir çıktı türü için `dispatch`'in döndürdüğü şey: çıktının kendisi ya da onu saran bir tür
++   entry #Transport   eklenen her değerin ve sonucun kodlandığı tür: `Json`, `Pojo`, …
++   entry #settings2   aşamalama derleyicisinin ayarları, `scalac`'ın komut satırı argümanlarından
++       Aşamalanan bir ağacın parmak izini çıkaran yoklama derlemesi için kullanılır; normalde
++       çağıranın ihtiyaç duyduğu bir şey değildir.
++   entry #compiler2   aşamalanan ağaçların parmak izini çıkarmak için kullanılan, düzeneğin sınıf yükleyicisi üzerindeki aşamalama derleyicisi
++       Normalde çağıranın ihtiyaç duyduğu bir şey değildir.
++   entry .Error   bir değer düzeneğin sınırını geçemediğinde ya da aşamalanan kod çalıştırılamadığında bildirilir
+
+% 1 1 0 0d0b4eb54570f6a91209a004679e93bc
+
+@ 0 7 0 1909d3c7e5847cef0b5800d9b5833c0e
++         Hata `↯/s.121.1`: _failed to perform a remote operation because `reason`_. Bu, kodun kendisinin değil,
++         aşamalanan kodun etrafındaki sıralama ve dağıtımın başarısızlığıdır; derlenmeyen
++         aşamalanmış bir blok bunun yerine `Compiler.Error` bildirir. Neden,
++         `Rig.Error.Reason` durumlarından biridir.
++     entry #reason   uzak işlemin neden başarısız olduğu
++     entry .Reason   uzak bir işlemin neden başarısız olduğu: serileştirme, seri durumdan çıkarma, aşamalama ya da çağırma
++         Her biri hata kodunu tamamlayan bir numara taşıyan bir enum:
+
+% 0 1 0 1682596b9e5a64c91ea7da6dc8713ea7
+
+@ 0 1 0 0c1c263a0de533d10a1161cb385ec376
++         column  Durum
+
+% 0 1 0 0a4e9924d22d7168034fe72e758ec50f
+
+@ 0 2 0 181473b62bc80c971eb19bd166535b1f
++         column  İleti
++         column  Not
+
+% 0 1 0 08a349de1f5a8dfc19573bdb9f4cdb42
+
+% 0 1 0 07949be926908a641545f1d60c1bbef1
+
+@ 0 1 0 087060fd9f944ecd1ffa63e519d8b646
++         row  `Unknown`  3  _of an unknown reason_  bir sonucun kodu çözülemediğinde bildirilir
+
+% 0 1 0 05efc6b0b89aad241637613bed735114
+
+@ 0 1 0 06acc338bcba120512fa891a0584e886
++         row  `Invocation`  5  _the staged code could not be invoked_  örneğin `Jvm` düzeneğinin alt süreci başarısız olduğunda
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 7 0 1b3e06d5b8f02ffa09e95dc25abd7d99
++ entry .Jvm   gönderilen kodu yeni bir JVM alt sürecinde çalıştıran düzenek
++     `Target` türü bir `LocalClasspath` olan ve değerleri JSON metni olarak geçen bir `Rig`:
++     aşamalanan sınıflar geçici bir dizine derlenir ve her gönderim, kodlanmış girdiyi argüman olarak vererek `java
++     -classpath … superlunary.Executor` başlatır ve kodlanmış sonucu standart çıktısından
++     okur. Çağrı başına bir JVM'nin başlatma süresi pahasına tam yalıtım sağlar.
++     Başarısız olan bir alt süreç, `Invocation` nedeniyle bir `Rig.Error`
++     bildirir.
+
+% 2 1 0 10d9656e8d58a3241cf1dfebcbf5cca9
+
+% 3 1 0 13c1e2be20887dc713aab62b35b99fb9
+
+% 4 1 0 0dce0bf6bf41734805c600e7fc533183
+
+% 5 1 0 196f28c3d08492be005a77b5ede5eb50
+
+% 6 1 0 11a39c7c9dad62760843caefc49dbf4b
+
+% 7 1 0 04576b0c69ea6c0f12efddb3ef53f4be
+
+% 8 1 0 012d70567ca831790bd4be47a2c7d635
+
+% 9 1 0 15bc32c6d79170df0d69959819a79539
+
+% 10 1 0 0c03d29a6f39a86e1e140eb30f28ad2b
+
+% 0 1 0 18de35fb2c79ea020b03e2a41b8e5a43
+
+% 0 1 0 1b67abe90669cd140d01b93503a50586
+
+% 1 1 0 1227a1599bfb6e250c670d4fcb8f5874
+
+% 0 1 0 0a97428dfa31e4281abc2ed688b6b30a
+
+% 0 1 0 1793afec63ff31bb10d4ed032a08912b
+
+% 1 1 0 10caa98a5112035b14ba0323ac218158
+
+% 2 1 0 1ea6eac6d2ee4fbe1867dd7cc08b2cff
+
+@ 0 3 0 1830bd394d6ce56e04bf8f92570beb8f
++     Eklenen değerler ve sonuç, `Encodable in Json` ve `Decodable in Json` örneklerine ihtiyaç duyar
++     (case class'lar için türetilir). Scala 3.6 ve `-experimental` ile, kendisini yükleyen sınıf yükleyicisinin
++     sınıf yoluna karşı aşamalar.
+
+@ 0 5 0 1aabe4c6599d3063165bff063cd1bf18
++ entry .Isolation   gönderilen kodu bu süreçte, yalıtılmış bir sınıf yükleyici altında çalıştıran düzenek
++     `Target` türü bir `Classloader` olan ve değerleri `Pojo` ağaçları olarak geçen bir `Rig`: aşamalanan
++     sınıflar, çıktı dizini ve düzeneğin kendi sınıf yolu üzerinde önce-çocuk (`Classloader.Delegation.Preferential`)
++     bir sınıf yükleyici tarafından yüklenir ve doğrudan çağrılır. Ucuz ve sınırlıdır,
++     süreç başlatma gerektirmez, ancak aşamalanan kod JVM'yi, yığınını ve iş parçacıklarını paylaşır.
+
+% 2 1 0 156343929089fa99094a2d6193c9ffd5
+
+% 3 1 0 038ae74f50b147370a8ceed58dff0890
+
+% 4 1 0 1644b347a2da04e41fea74ba7c1343b6
+
+% 5 1 0 19391cfb355247f3064b58eab87e6ae3
+
+% 6 1 0 10d10991bb46f2531b19241a1ad899cc
+
+% 7 1 0 1583f59b8a3618381771ac29f3cfdf49
+
+% 8 1 0 0245f0ccd8fda8c1173db157dc017d50
+
+% 9 1 0 0fa53c3ccfa841b41c01aa0cc18f5690
+
+% 10 1 0 149a88e2e974830e1a343a7c3be30b24
+
+% 0 1 0 1372ea20a082415f11748ee9d7f9baa1
+
+% 0 1 0 115c35964ad1b73705fe7fe17d7ebf55
+
+% 1 1 0 14c32fd694ced42f1f1dd16eacf2d127
+
+@ 0 1 0 017cde8f3f0c4c2e183677bfed526976
++     Eklenen değerler ve sonuç, `Encodable in Pojo` ve `Decodable in Pojo` örneklerine ihtiyaç duyar.
+
+@ 0 1 0 0e36c1ce1f42426516f4e13a764bdb1e
++ entry .Stage   bir düzeneğin `invoke` metodunun aldığı biçimde, derlenmiş ve dağıtılmış aşamalı bir hesaplama
+
+% 1 1 0 07aebaadafbc813e0852245e7dd4d355
+
+@ 0 5 0 1ea832d3a7db40080e4719c6b19b2d34
++       `stage`'in ürettiği `#target` ile `#remote`'tan oluşan bir case class; düzenek ikincisini
++       kodlanmış girdiden kodlanmış çıktıya giden bir fonksiyonla — kodu ortamda gerçekten çalıştıran
++       kısımla — çağırır ve o da bu fonksiyonun iki yanındaki kodlama ile kod çözmeyi yapar.
++   entry #target   derlenmiş kodun aşamalandığı yer: bir sınıf yolu, bir sınıf yükleyici, bir dağıtım
++   entry #remote   kodlanmış girdiyi kodlanmış çıktıya taşıyan fonksiyon verildiğinde hesaplamayı çalıştırır
+
+@ 0 1 0 0f69250917c6126e0dce387e4a7a91bd
++ entry .Stageable   değerlerin bir düzeneğin sınırını nasıl geçtiği: `Transport` türleri ve karşıya gönderilen `Form`
+
+% 1 1 0 0486583738a3c58e1206c6c19d6b3566
+
+@ 0 5 0 02f98b8050d647d01a6d8ec78e84a98a
++       Dört inline işlemden oluşan bir tür sınıfı: `#embed` eklenen bir değeri bir `Transport`
++       değeri olarak kodlar, `#serialize` bunlardan oluşan bir diziyi karşıya gönderilen tek `Form`'a dönüştürür,
++       `#deserialize` birini geri okur ve `#extract` bir `Transport` değerinin kodunu kendi türüne çözer.
++       `dispatch`, `Transport` ve `Form` türleri düzeneğininkilerle eşleşen örneğe ihtiyaç duyar; sağlanan
++       her iki örnek de companion nesnesindedir, bu yüzden içe aktarma gerektirmez.
+
+% 0 1 0 0609671197ccaaba0de98e70ffdcec21
+
+% 0 1 0 197b441283a152171671e3d669be8289
+
+@ 0 12 0 0ae94cc3bd5d510d18b9e19757088edf
++   entry #Transport   tek bir değerin kodlanmış biçimi: `Json` ya da `Pojo`
++   entry #embed   bir değeri, `Encodable` örneği aracılığıyla bir `Transport` olarak kodlar
++   entry #serialize   taşınan değerlerden oluşan bir diziyi karşıya gönderilen tek `Form`'da birleştirir
++   entry #deserialize   alınan bir `Form`'u yeniden taşınan değerlerden oluşan bir diziye ayırır
++   entry #extract   taşınan bir değerin kodunu, `Decodable` örneği aracılığıyla kendi türüne çözer
++   entry .json   değerleri JSON olarak, `Text` içinde tek bir JSON dizisi şeklinde taşır: `Jvm` düzeneğinin biçimi
++       Bozuk bir dizi `Deserialization` nedeniyle, kodu çözülemeyen bir değer ise
++       `Unknown` nedeniyle `Rig.Error` bildirir. Her değer bir `Encodable in Json` ve bir
++       `Decodable in Json` gerektirir.
++   entry .pojo   değerleri `Pojo` ağaçları olarak, bunlardan oluşan bir dizi şeklinde taşır: `Isolation` düzeneğinin biçimi
++       Her değer bir `Encodable in Pojo` ve bir `Decodable in Pojo` gerektirir; dizi arada
++       hiçbir metin olmadan olduğu gibi aktarılır.
+
+@ 0 1 0 114d33d8313527e7180b72578b9fbe37
++ entry .References   aşamalanan bir bloğun eklenmiş değerleri; gömüldükçe bir diziye yerleştirilir
+
+% 1 1 0 054cfa2a09452e6d157e64ede93722c0
+
+@ 0 5 0 16e54dc1c63909b3099fd0cdee6f1a69
++       Bir `dispatch` gövdesi içinde eklenen her değer, `embeddings.automaticEmbedding` tarafından
++       kapsamdaki `References`'a gömülür ve bu ona bir yuva atar; aşamalanan kod yuvayı,
++       düzeneğin `#array` olarak bağladığı diziden okur. Düzeneğin mekanizmasının bir parçasıdır, normalde doğrudan kullanılmaz.
++   entry .apply   bir taşıma türü üzerinde yeni, boş bir başvuru kümesi
++   entry .Boxed   dizi yuvasında belleğe alınmış, önceden çıkarılmış bir taşınan değer
+
+% 1 1 0 07a9b34bf71928aa1a2a74479a05ed93
+
+@ 0 10 0 1d525118323d4b8d1ae81b79de1728dc
++         İlk kullanımda bir yuvanın ham taşınan değeri, kodu çözülmüş değerin bir `Boxed`'ı ile değiştirilir;
++         böylece bir döngüde okunan bir ekleme, her yinelemede değil JVM başına bir kez çözülür.
++     entry #value   kodu çözülmüş değer
++   entry #Transport   tutulan değerlerin taşıma türü
++   entry #update   aşamalanan kodun değerlerini okuduğu alıntılanmış diziyi bağlar
++   entry #array   herhangi bir değer eklenmeden önce bağlanan, taşınan değerlerden oluşan alıntılanmış dizi
++       Düzenek onu bağlamadan önce okunursa bir panikle başarısız olur; düzenek onu her zaman önce bağlar.
++   entry #current   şimdiye kadar yer ayrılan değerlerin sayısı
++   entry #allocate   taşınan bir değer ekler ve yuva numarasını döndürür
++   entry #apply   yer ayrılan değerler, yuva sırasına göre bir dizi olarak
+
+@ 0 1 0 11878462eece726310ffffdec8338dc1
++ entry .embeddings   eklenen bir değeri aşamalanan koda taşıyan dönüşüm; adıyla içe aktarılacak bir given
+
+% 1 1 0 01aca7a7d604241c108eb1ea4cc28f93
+
+@ 0 3 0 00007546bddd808a0a85aecb03d21e2c
++       Bir `dispatch` bloğu içindeki bir `${value}` eklemesi, `value`'nun bir `Expr`'e dönüşmesini gerektirir;
++       bu dönüşüm `automaticEmbedding`'dir. `import soundness.*` given'ları içe aktarmadığından,
++       adıyla içe aktarılır.
+
+% 0 1 0 18315661a642cc4713beb70855b927f5
+
+% 1 1 0 06e1f9e27e2e381a09e64b718299b319
+
+% 2 1 0 1760ad5d3beaa6f203656ffc6c6791f0
+
+% 1 1 0 108291f25d73a97603917c9afdae70ca
+
+@ 0 5 0 0afbeb0aab46779e1d3ae4fce5b15f14
++   entry .automaticEmbedding   eklenen bir değeri, taşınan yuvasını okuyan bir `Expr`'e dönüştürür
++       Bir `dispatch` gövdesinin sağladığı `References` ve `Stageable` ile bir `Quotes` gerektiren
++       inline bir `Conversion[value, Expr[value]]`. Değeri `Stageable` aracılığıyla gömer,
++       ona bir yuva ayırır ve yuvayı okuyup ilk kullanımda kodunu çözen kodu döndürür;
++       kodu çözülmüş değeri bir `References.Boxed` olarak belleğe alır.
+
+@ 0 4 0 086e4078846c15f705b3b125323fca41
++ entry .deleteOnShutdown   bir dizini, JVM çıktığında içeriğiyle birlikte silinmek üzere kuyruğa ekler
++     Düzenekler bunu her derlemenin çıktı dizini için kullanır. Dizin başına bir kanca yerine tek bir kapanış kancası
++     kuyruğu sırayla boşaltır; böylece çok sayıda gönderim yapan bir çalıştırma temizlik sırasında
++     dosya tanımlayıcı sınırını tüketemez. Silme sırasındaki hatalar yok sayılır.
+
+@ 0 1 0 1ac364c161fc46d0090d20622783815c
++ entry .Executor   bir `Jvm` düzeneğinin alt sürecinin çalıştırdığı giriş noktası: aşamalanan kodu argümanına uygular
+
+% 1 1 0 019faf128d64c14408eebf208eb2352b
+
+% 2 1 0 1213a7cdc0e436300eb6cb8db84f337f
+
+@ 0 7 0 1ca1b576ee0b17070e3cbdb702519d38
++       `superlunary.jvm` içindedir; doğrudan kullanım için değildir. `main`, derlenmiş
++       `Generated$Code$From$Quoted` sınıfını yükler, onu ilk argümanına uygular ve sonucu yazdırır;
++       diğer tüm standart çıktı bastırılır, böylece üst sürece yalnızca sonuç ulaşır.
++       `soundness` şemsiye modülündeki `Executor` budur; çakışmayı önlemek için `apoplexy.Executor`
++       dışa aktarılmaz.
++   entry .run   aşamalanan kodu kodlanmış bir girdiye uygular ve kodlanmış çıktıyı döndürür
++   entry .main   aşamalanan kodu ilk argüman üzerinde çalıştırır ve yalnızca sonucunu yazdırır
+
+@ 0 1 0 1b2c27cd69f1f0b619546602fd424093
++ entry .Executor2   girdisini `INPUT_PARAMETERS`'tan okuyan alternatif bir alt süreç giriş noktası
+
+% 1 1 0 12c0d74587eb52421488cac3488f77e6
+
+% 2 1 0 002d201bc93f8a0a17180f37958661fa
+
+@ 0 3 0 03d47ef02d404eaf105caf3758cf6e85
++       Doğrudan kullanım için değildir. `Executor` gibidir, ancak kodlanmış girdiyi bir argüman yerine
++       `INPUT_PARAMETERS` ortam değişkeninden alır ve hiçbir şey yazdırmaz.
++   entry .main   aşamalanan kodu `INPUT_PARAMETERS` içindeki girdi üzerinde çalıştırır

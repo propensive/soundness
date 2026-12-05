@@ -1,0 +1,337 @@
+jiku 2 language
+
+@ 0 1 0 1e50ca655d7cd50f1b7d8db1851d62f7
++ info   karakter kodlamaları, temizleyiciler, görüntü genişlikleri, Unicode özellikleri, grafem sınırları ve harmanlama
+
+@ 0 16 0 1b59ae60a12af17f02d3d4b6efebdde5
++     - **görüntü genişliği** — `metrics`, bir `Char` ya da `Text`'i kapsamdaki `Measurable` given'ı
++       aracılığıyla ölçer; bu given `textMetrics`'ten seçilir: `uniformMetric` her karakteri bir
++       sütun sayar, `eastAsianScriptsMetric` geniş ideogramlara iki sütun verir ve
++       `wideCharacterWidthMetric` buna ek olarak birleşen işaretlere ve denetim karakterlerine hiç sütun vermez;
++     - **Unicode özellikleri** — `Char` üzerindeki `letter`, `digit`, `whitespace`, `control`,
++       `printable`, `majuscular`, `minuscular`, `description`, `superscript` ve `subscript`
++       genişletmeleri, bir karakteri Unicode adıyla veren `ucs"…"` interpolatörü ve `Unicode`'un
++       ad ve Doğu Asya genişlik tabloları;
++     - **grafem kümeleri** — `GraphemeBreak.boundaries`, kullanıcının algıladığı bir karakterin nerede bitip
++       sonrakinin nerede başladığını UAX #29 kurallarına göre bulur;
++     - **normalleştirme ve harmanlama** — `Normalization.decompose` bir metnin kanonik
++       ayrışımını (NFD) verir ve `CollationTable`, metni Unicode Harmanlama Algoritması'na (UTS #10) göre
++       sıralar; yaygın Avrupa uyarlamaları için `tailor` ile birlikte. gossamer'in
++       `collations.unicodeCollation` ve `Writing` yapıları bunların üzerine kuruludur. Harmanlama türlerine
++       `hieroglyph.CollationTable`, `hieroglyph.CollationRule` ve
++       `hieroglyph.CollationLevel` olarak ulaşılır; `soundness` şemsiye modülü bunları dışa aktarmaz.
+
+@ 0 6 0 1e1e5adfe1c982ad18c6d7c1e1d33319
++     Harmanlama türleri dışında her şey `soundness` şemsiye modülüne dışa aktarılır ve
++     beş seçim paketi — `charsets`, `codepages`, `textSanitizers`, `textMetrics` ve
++     `communication` — şemsiyenin aynı adlı kendi paketleriyle birleşir.
++     `import soundness.*` hiçbir given içe aktarmadığından, bir program istediği kodlamayı, temizleyiciyi ve ölçütü
++     adlandırır: `import codepages.utf8Codepage`, `import textSanitizers.strictSanitizer`,
++     `import textMetrics.uniformMetric`.
+
+@ 0 1 0 192a71819e517a9b0f54a4c7f6632f51
++ entry .Charset   baytların kodunu tek bir kodlamada metin olarak çözer; bozuk girdiyi temizleyicisinin söylediği gibi ele alır
+
+@ 0 4 0 0f477b817138554f13d2b984572f0170
++       Bir öbek akışının kodunu çözmek (`decoded(stream: Chain[Data])`) artımlıdır: iki öbeğe
++       bölünmüş çok baytlı bir karakter sınırın ötesine taşınır ve bütün olarak çözülür; girdi
++       bittiğinde hâlâ tamamlanmamış bir dizi ise son konumda bir hatadır; bu yüzden katı temizleyici
++       altında kesilmiş bir `café` `Charset.Error(4, …)` olur.
+
+@ 0 11 0 14cebbd3fc014c9b12483c05130f2560
++   entry .system   platformun varsayılan charset'i, kapsamdaki temizleyiciyle
++       `Charset.defaultCharset`, bir `Charset` olarak sarmalanmış; bu, yerel ayara ve
++       JVM'in `file.encoding` değerine bağlıdır; bu yüzden bir given değildir ve hiçbir zaman örtük olarak çözümlenmez:
++       platform varsayılanını isteyen bir program onu bu adla ister. Bir `TextSanitizer` gerektirir.
++   entry .unapply   çalışma zamanında kodlama adıyla bir charset bulur, bir `Option` olarak
++       `Charset.unapply(t"ISO-8859-1")`, kapsamdaki `TextSanitizer` ile bir `Charset` olarak sarmalanmış
++       `Encoding.unapply(name)`'dir: platformda kodlama (görünen ada ya da takma ada göre, büyük/küçük
++       harf duyarsız) varsa `Some`, aksi halde `None`. Bir eşlemede çıkarıcı olarak kullanılabilir.
++       `charsets` given'ları bu şekilde oluşturulur; bir `Content-Type` başlığında adı geçen
++       bir charset de bu şekilde çözümlenir.
++   entry .Focus   kodu çözülen konum, biriktiren bir temizleyicinin `validate` bloğu için
+
+@ 0 2 0 0329fc9d173afc4109c48e60acccc391
++     entry #position   hatanın oluştuğu bayt konumu
++   entry .Error   bir bayt dizisinin kodu çözülemediğinde ve temizleyici katı olduğunda bildirilir
+
+@ 0 23 0 10bc97cb3486804703274a321c6d7eb4
++         `encoding`_. Bir `Tactic[Charset.Error]` aracılığıyla, kodu çözülemeyen ilk dizide `textSanitizers.strictSanitizer`
++         tarafından, her birinde ise `textSanitizers.accrueSanitizer` tarafından
++         (kod çözmeyi sürdürerek) bildirilir. Konum, girdideki bayt uzaklığıdır;
++         bir akışın kodu çözülürken öbekler boyunca sayılır ve girdinin sonunda tamamlanmamış kalan bir dizi
++         girdinin uzunluğunda raporlanır. Atlayan ve yerine koyan temizleyiciler
++         bu hatayı hiçbir zaman bildirmez.
++     entry #position   kodu çözülemeyen dizinin bayt konumu
++     entry #encoding   onun kodunu çözemeyen kodlama
++   entry #encoding   bu charset'in kodunu çözdüğü kodlama
++   entry #sanitizer   kodu çözülemeyen her bayt dizisinde başvurulan temizleyici
++       Charset oluşturulduğunda kapsamda bulunan `TextSanitizer`. Bir `charsets` given'ı onu
++       kullanım yerinden alır; böylece aynı `charsets.utf8Charset` bir blokta katı olur ve
++       orada hangi temizleyicinin içe aktarıldığına göre bir diğerinde hoşgörülüdür.
++   entry #Self   bu charset'in ürettiği: `Text`
++   entry #Form   bu charset'in tükettiği: `Data`
++   entry #decoded   bazı baytların metni ya da bir bayt akışından bir metin akışı
++       `decoded(bytes)`, bir `Data`'nın tamamının kodunu tek bir `Text` olarak çözer. `decoded(stream)` bir
++       `Chain[Data]` alır ve bir `Chain[Text]` verir; her arabellek dolusunu geldiği anda çözer ve
++       tamamlanmamış çok baytlı bir diziyi sonraki öbeğe taşır; böylece girdinin öbeklere bölünüşü
++       metni hiçbir zaman etkilemez; boş öbekler çıktıdan atılır. Her ikisi de her hatada
++       `#sanitizer`'a başvurur ve bu yüzden taktiği aracılığıyla `Charset.Error` bildirebilir:
++       `strictSanitizer` ya da `accrueSanitizer` altında. İki parametreli aşırı yükleme
++       `decoded(bytes, omit)`, `decoded(bytes)` ile aynıdır.
+
+@ 0 30 0 10b0c13f244d86e4056fa637dd45cc21
++   entry .smallCaps   küçük ASCII harfleri küçük büyük harflerle değiştirilmiş bir metin
++       `a`–`z`, `ᴀ`–`ᴢ` olur (`f` için `ꜰ`, `q` için `ǫ` ile; küçük büyük harf biçimi olmayan `s` ve
++       `x` olduğu gibi bırakılır); diğer her karakter değişmez.
++       `communication.unicodeCharNamesCommunicable` tarafından bir karakterin adını dizmek için kullanılır.
++   entry .Category   bir karakterin Unicode genel kategorisi, Unicode'un onun için kullandığı kısaltmayla
++     detail
++         Unicode'un atadığı otuz kategori, `UppercaseLetter` (`Lu`)'dan `PrivateUse`
++         (`Co`)'ya kadar; Unicode'un atamadığı bir karakter için de `Unassigned` (`Cn`). Bir
++         karakterin kategorisi, JVM'nin tablolarından okunan `char.category`'dir. Yüklemler
++         `#letter`, `#mark`, `#number`, `#punctuation`, `#symbol`, `#separator` ve `#other`
++         her biri bir ana sınıf için geçerlidir: kısaltması `L`, `M`, `N`,
++         `P`, `S`, `Z` ya da `C` ile başlayan kategoriler.
++
++         ```scala
++         import soundness.*
++
++         'A'.category                       // Unicode.Category.UppercaseLetter
++         '-'.category.abbreviation          // t"Pd"
++         '$'.category.symbol                // true
++         ```
++     entry .apply   bir karakterin kategorisi
++     entry #abbreviation   kategori için Unicode'un iki harfli kısaltması, `Lu` gibi
++     entry #letter   kategorinin bir harf olup olmadığı: `Lu`, `Ll`, `Lt`, `Lm` ya da `Lo`
++     entry #mark   kategorinin bir işaret olup olmadığı: `Mn`, `Mc` ya da `Me`
++     entry #number   kategorinin bir sayı olup olmadığı: `Nd`, `Nl` ya da `No`
++     entry #punctuation   kategorinin noktalama olup olmadığı: `Pc`, `Pd`, `Ps`, `Pe`, `Pi`, `Pf` ya da `Po`
++     entry #symbol   kategorinin bir simge olup olmadığı: `Sm`, `Sc`, `Sk` ya da `So`
++     entry #separator   kategorinin bir ayırıcı olup olmadığı: `Zs`, `Zl` ya da `Zp`
++     entry #other   kategorinin bir denetim, biçim, vekil, özel kullanım ya da atanmamış karakter olup olmadığı
++   entry .EaWidth   bir kod noktasının `EastAsianWidth.txt`'ten Doğu Asya genişlik kategorisi
+
+@ 0 38 0 1f7520746c997b00104d0e26e6aadd93
++         Unicode'un atadığı altı kategori: `Neutral` (`N`), `Narrow` (`Na`), `Wide` (`W`),
++         `Ambiguous` (`A`), `FullWidth` (`F`) ve `HalfWidth` (`H`). `#width` onları sütunlara
++         indirger, `.unapply` ise tablonun iki harfli kodundan birini okur. `Ambiguous`
++         karakterler — Yunanca, Kiril, bazı simgeler — Doğu Asya'ya özgü eski bağlamlarda geniş,
++         başka yerlerde dardır; `#width` onları bir sayar.
++     entry .unapply   bir tablo kodu için kategori: `N`, `Na`, `W`, `A`, `F` ya da `H`
++         `Text` üzerinde bir çıkarıcı; başka herhangi bir metin için `None`.
++     entry #width   kategorinin sütun cinsinden genişliği: `Wide` ve `FullWidth` için iki, diğerleri için bir
++   entry .eastAsianWidth   bir karakterin ya da kod noktasının `EaWidth`'i; tabloda yoksa `Unset`
++       Bir `Char` ya da `Int` kod noktası alır. Arama, tablonun aralıkları üzerinde bir aramadır; bu yüzden
++       karakter başına tablonun boyutunun logaritması kadar maliyetlidir; hiçbir aralığın kapsamadığı bir kod noktası
++       `Unset`'tir ve `textMetrics` onu bir sütun olarak ele alır.
++   entry .visible   bir denetim karakteri, gösterim için Control Pictures glifi olarak
++       `DEL` `␥`, bir boşluk `␣` olur; boşluğa eşit ya da ondan küçük diğer her karakter de
++       `␀`–`␟` bloğundaki resmi olur (`'\t'` `␉`, `'\n'` `␊`'dir); diğer her karakter kendisidir.
++       Denetim karakterleri aksi halde görünmez olacak ya da terminal üzerinde etki gösterecek
++       bir metni göstermek içindir.
++   entry .apply   bir Unicode adına sahip karakter ya da `Unset`
++       `Unicode(t"GREEK SMALL LETTER ALPHA")`, `'α'`'dır. Ad, `UnicodeData.txt`'in yazdığı gibi,
++       büyük harflerle verilir. Temel Çok Dilli Düzlem'in ötesindeki bir karakter, `Char` değil, vekil
++       çiftinden oluşan bir `Text`'tir; bu yüzden sonuç `Optional[Char | Text]`'tir. Arama
++       `.unicodeData`'dır; dolayısıyla ilk çağrı tabloyu yükler.
++   entry .name   bir karakterin, her sözcüğün baş harfi büyük yazılmış Unicode adı ya da `Unset`
++       `Unicode.name('é')`, `t"Latin Small Letter E With Acute"`'tir: tablodaki adın her
++       sözcüğünün baş harfi büyütülmüş hali. Tablonun adlandırmadığı bir karakter, örneğin bir denetim
++       karakteri ya da atanmamış bir kod noktası için `Unset`. Ayrıca `char.description` ve
++       `char.designation` olarak da ulaşılır.
++   entry .unicodeData   adlandırılmış her karakter, `UnicodeData.txt`'in yazdığı biçimdeki adıyla
++       Büyük harfli addan karaktere tembel olarak oluşturulan bir `Map[Text, Char | Text]` — bir
++       `Char` ya da Temel Çok Dilli Düzlem'in ötesindeki bir karakter için iki vekilden oluşan bir `Text`.
++       `<CJK Ideograph, First>` gibi aralık girdileri dışarıda bırakılır.
++   entry .unicodeNames   adlandırılmış her karakterin, sözcük başları büyük yazılmış adı, karaktere göre
++       `.unicodeData`'nın tersi; bir `Map[Char | Text, Text]` olarak, adın her sözcüğünün
++       baş harfi büyütülmüş biçimde: `Unicode.name` onu okur.
++   entry .eastAsianWidths   Doğu Asya genişlik tablosu, kod noktası aralıklarından `EaWidth`'e
++       `hieroglyph.internal.CharRange`'den `EaWidth`'e tembel olarak yüklenen bir `TreeMap`; aynı
++       kategorideki bitişik aralıklar birleştirilmiştir. `.eastAsianWidth` onda arama yapar; bir aracın
++       tabloyu dolaşabilmesi için herkese açıktır.
+
+@ 0 4 0 08213c07f730391909b1e59464a142a4
++ entry .minuscule   küçük harfe çevrilmiş bir karakter
++     `Char` üzerinde bir genişletme: `java.lang.Character.toLowerCase`. Yüklemi `minuscular`'dır. Bu
++     çift, `lower`/`upper` yerine harf biçimlerine göre adlandırılmıştır; o adlar gossamer'in `Text` büyük/küçük harf
++     dönüşümleridir ve `soundness` şemsiye modülünde onlarla çakışırdı.
+
+@ 0 2 0 00b6a0bf34a940570c27f4aec675cbdd
++ entry .majuscule   büyük harfe çevrilmiş bir karakter
++     `Char` üzerinde bir genişletme: `java.lang.Character.toUpperCase`. Yüklemi `majuscular`'dır.
+
+@ 0 4 0 1c70bf17d33dc27b0b869c0d5e64170c
++ entry .titlecase   başlık harfine çevrilmiş bir karakter
++     `Char` üzerinde bir genişletme: `java.lang.Character.toTitleCase`. Bir çift harfin büyük ve küçük
++     biçimleri arasında bir başlık harfi biçimi vardır: `'ǆ'.titlecase` `'ǅ'` iken `'ǆ'.majuscule`
++     `'Ǆ'`'dir. Diğer harflerin başlık harfi, büyük harfleridir. Yüklemi `titular`'dır.
+
+@ 0 3 0 096c521b590ee2b61432f650ed2b3a72
++ entry .whitespace   bir karakterin boşluk karakteri olup olmadığı
++     `Char` üzerinde bir genişletme: boşlukları, sekmeleri, satır sonlarını ve Unicode boşluk
++     ayırıcılarını sayan, ancak bölünemez boşluğu saymayan `java.lang.Character.isWhitespace`.
+
+@ 0 2 0 1e100b8469bdf9fc143aed4a529c4909
++ entry .control   bir karakterin ISO denetim karakteri olup olmadığı
++     `Char` üzerinde bir genişletme: `java.lang.Character.isISOControl`; kapsamı `0x00`–`0x1f` ve
+
+@ 0 3 0 1ea60a1f1a3dc4ef01e5e3f6f4427e51
++ entry .letter   bir karakterin herhangi bir yazı sisteminde harf olup olmadığı
++     `Char` üzerinde bir genişletme: `java.lang.Character.isLetter`; böylece `'é'.letter` ve `'身'.letter`,
++     `'a'.letter` gibi geçerlidir; `'7'.letter` ve `'.'.letter` ise geçerli değildir.
+
+@ 0 3 0 179ec2b267da0b8c03102a47fc8458cd
++ entry .digit   bir karakterin herhangi bir yazı sisteminde rakam olup olmadığı
++     `Char` üzerinde bir genişletme: `0`–`9`'un yanı sıra diğer yazı sistemlerinin rakamlarını
++     (Arap-Hint, Devanagari, …) da içeren `java.lang.Character.isDigit`.
+
+@ 0 3 0 16f6b135bef082b7129a65a53b28882b
++ entry .alphanumeric   bir karakterin harf ya da rakam olup olmadığı
++     `Char` üzerinde bir genişletme: `java.lang.Character.isLetterOrDigit`. Noktalama ve boşluk karakterleri
++     ikisi de değildir.
+
+@ 0 3 0 0c72430b6398e06a087f6840fa527f00
++ entry .majuscular   bir karakterin büyük harf olup olmadığı
++     `Char` üzerinde bir genişletme: `java.lang.Character.isUpperCase`. `'A'.majuscular` geçerlidir; `'a'` ve
++     büyük/küçük harfi olmayan `'7'` geçerli değildir. Dönüşüm `majuscule`'dür.
+
+@ 0 3 0 06bfc5a2fcde45e31f4bae44c5d3366f
++ entry .minuscular   bir karakterin küçük harf olup olmadığı
++     `Char` üzerinde bir genişletme: `java.lang.Character.isLowerCase`. `'a'.minuscular` geçerlidir; `'A'` ve
++     büyük/küçük harfi olmayan `'7'` geçerli değildir. Dönüşüm `minuscule`'dür.
+
+@ 0 3 0 06857620545b141a04f68168060a7ad6
++ entry .titular   bir karakterin başlık harfi olup olmadığı
++     `Char` üzerinde bir genişletme: `java.lang.Character.isTitleCase`. Yalnızca `'ǅ'` gibi birkaç
++     çift harf öyledir. Dönüşüm `titlecase`'dir.
+
+@ 0 3 0 101ec18bf6b6f3cc03f30691641e2910
++ entry .alphabetic   bir karakterin alfabetik olup olmadığı
++     `Char` üzerinde bir genişletme: `java.lang.Character.isAlphabetic`. `letter`'dan daha geniştir:
++     `'Ⅻ'` gibi harf sayıları için de geçerlidir.
+
+@ 0 2 0 0b64d24b4f5819710aa1a18ef8043935
++ entry .ideographic   bir karakterin bir CJK ideogramı olup olmadığı
++     `Char` üzerinde bir genişletme: `java.lang.Character.isIdeographic`; böylece `'身'.ideographic` geçerlidir.
+
+@ 0 2 0 149626844f0a8415078be690196c11ef
++ entry .category   bir karakterin Unicode genel kategorisi
++     `Char` üzerinde bir genişletme: `java.lang.Character.getType`'tan okunan bir `Unicode.Category`.
+
+@ 0 4 0 12bee6266082895809f264d8c43b127b
++ entry .separator   bir karakterin Unicode boşluk, satır ya da paragraf ayırıcısı olup olmadığı
++     `Char` üzerinde bir genişletme: `java.lang.Character.isSpaceChar`; `Zs`, `Zl` ve
++     `Zp` kategorileri. `whitespace`'in aksine bölünemez boşluğu içerir, sekmeyi ve
++     satır beslemeyi dışarıda bırakır.
+
+@ 0 2 0 0d5fb6edef4a444018f1abda119adc42
++ entry .defined   Unicode'un karakteri atayıp atamadığı
++     `Char` üzerinde bir genişletme: `java.lang.Character.isDefined`. `'\uffff'.defined` geçerli değildir.
+
+@ 0 3 0 0b6b4703c89a155914ecaf3376529500
++ entry .mirrored   bir karakterin sağdan sola metinde aynalanıp aynalanmadığı
++     `Char` üzerinde bir genişletme: `java.lang.Character.isMirrored`; böylece `'('.mirrored` geçerlidir:
++     sağdan sola metinde `)` olarak gösterilir.
+
+@ 0 3 0 1449b6192dcb3a2c15a68b8ef6d0cafd
++ entry .directionality   bir karakterin çift yönlü sınıfı
++     `Char` üzerinde bir genişletme: `java.lang.Character.getDirectionality`; `java.lang.Character`'ın
++     `DIRECTIONALITY_` sabitlerinden biri olan bir `Byte`.
+
+@ 0 2 0 06b766c5d848f17d09d647399dfd670a
++ entry .javaIdentifierStart   bir karakterin bir Java tanımlayıcısına başlayıp başlayamayacağı
++     `Char` üzerinde bir genişletme: `java.lang.Character.isJavaIdentifierStart`. Harfler, `$` ve `_`.
+
+@ 0 3 0 0355b29c4b09801b06404075a66174f5
++ entry .javaIdentifierPart   bir karakterin bir Java tanımlayıcısını sürdürüp sürdüremeyeceği
++     `Char` üzerinde bir genişletme: `java.lang.Character.isJavaIdentifierPart`. Tanımlayıcıya başlayabilenlerin
++     yanı sıra rakamlar ve yok sayılabilir karakterler.
+
+@ 0 3 0 123665a3c8efeb1e03cfd1d5b9744ac6
++ entry .unicodeIdentifierStart   bir karakterin bir Unicode tanımlayıcısına başlayıp başlayamayacağı
++     `Char` üzerinde bir genişletme: `java.lang.Character.isUnicodeIdentifierStart`. Java'nın
++     kuralının aksine `$` ve `_` başlayamaz.
+
+@ 0 2 0 1a947ea1213bb29d1a36ba869cc2af2a
++ entry .unicodeIdentifierPart   bir karakterin bir Unicode tanımlayıcısını sürdürüp sürdüremeyeceği
++     `Char` üzerinde bir genişletme: `java.lang.Character.isUnicodeIdentifierPart`.
+
+@ 0 3 0 1a2318cc0639aac512851a295ebf906c
++ entry .ignorable   bir karakterin bir tanımlayıcı içinde yok sayılıp sayılmadığı
++     `Char` üzerinde bir genişletme: `java.lang.Character.isIdentifierIgnorable`. Boşluk olmayan
++     denetim karakterleri ve sıfır genişlikli boşluk gibi biçim karakterleri.
+
+@ 0 4 0 042eb6209db06fac11f83783d8748071
++ entry .numeral   bir karakterin bir tabandaki rakam olarak değeri ya da `Unset`
++     `Char` üzerinde bir genişletme: `java.lang.Character.digit`. `'f'.numeral(16)` `15`,
++     `'g'.numeral(16)` `Unset`'tir ve diğer yazı sistemlerinin rakamları da sayılır; böylece
++     `'٣'.numeral(10)` `3`'tür.
+
+@ 0 4 0 0ff7792ded8c1d6109e63faacc301f7d
++ entry .numeric   bir karakterin Unicode'daki sayısal değeri ya da `Unset`
++     `Char` üzerinde bir genişletme: `java.lang.Character.getNumericValue`. `'Ⅻ'.numeric` `12`'dir. Sayısal
++     değeri olmayan ya da değeri `'½'` gibi tam sayı olmayan bir karakter
++     `Unset`'tir.
+
+@ 0 3 0 1ffe69a0b943915c1cd127c4a05c690a
++ entry .surrogate   bir karakterin bir UTF-16 vekili olup olmadığı
++     `Char` üzerinde bir genişletme: `java.lang.Character.isSurrogate`. Temel Çok Dilli Düzlem'in
++     ötesindeki bir kod noktası, bir yüksek vekil ve onu izleyen bir düşük vekil olmak üzere iki `Char`'dır.
+
+@ 0 2 0 1002205d2f9cd0d9003f982740779b55
++ entry .highSurrogate   bir karakterin yüksek (öndeki) bir UTF-16 vekili olup olmadığı
++     `Char` üzerinde bir genişletme: `java.lang.Character.isHighSurrogate`.
+
+@ 0 2 0 064127ab756157731a785a53c145a669
++ entry .lowSurrogate   bir karakterin düşük (arkadaki) bir UTF-16 vekili olup olmadığı
++     `Char` üzerinde bir genişletme: `java.lang.Character.isLowSurrogate`.
+
+@ 0 2 0 122115d9ea5f12fc1fe55bc56d965c06
++ entry .surrogatePair   bir karakterin ve verilen karakterin bir yüksek ve bir düşük vekil olup olmadığı
++     `Char` üzerinde bir genişletme: `high.surrogatePair(low)`, `java.lang.Character.isSurrogatePair`.
+
+@ 0 3 0 064627963c7ac82a00afc52d81a137c2
++ entry .codepoint   bir yüksek vekilin ve verilen düşük vekilin kodladığı kod noktası
++     `Char` üzerinde bir genişletme: `high.codepoint(low)`, `java.lang.Character.toCodePoint`.
++     Çift denetlenmez: önce `surrogatePair` kullanın.
+
+@ 0 2 0 11fff30b0696043904bdcf3b3035439d
++ entry .reversedBytes   iki baytı yer değiştirilmiş bir karakter
++     `Char` üzerinde bir genişletme: `java.lang.Character.reverseBytes`.
+
+@ 0 4 0 18ae7505c01722ab0a33e6c06ad0e6fd
++       `CollationTable`'ın ihtiyaç duyduğu normalleştirme: bir metnin kanonik ayrışımı; Hangul
++       heceleri jamolarına aritmetik olarak ayrıştırılır ve birleşen işaretler, Unicode Normalleştirme
++       Biçimi D'nin öngördüğü gibi birleşme sınıfına göre yeniden sıralanır. Birleştirme (NFC)
++       sağlanmaz.
+
+@ 0 9 0 06b47927f8158ac31db1fa3c4835820a
++   entry .utf8Charset   UTF-8, kapsamdaki temizleyiciyle
++   entry .utf16Charset   UTF-16; bir bayt sırası işaretini okur ve varsayılan olarak big-endian kabul eder; kapsamdaki temizleyiciyle
++   entry .utf16LeCharset   UTF-16 little-endian, kapsamdaki temizleyiciyle
++   entry .utf16BeCharset   UTF-16 big-endian, kapsamdaki temizleyiciyle
++   entry .asciiCharset   US-ASCII, kapsamdaki temizleyiciyle
++       `0x7f`'in üzerindeki her bayt, temizleyicinin söylediği gibi ele alınan bir hatadır.
++   entry .iso88591Charset   ISO-8859-1 (Latin-1), kapsamdaki temizleyiciyle
++       Her bayt geçerli bir Latin-1 karakteridir; bu nedenle temizleyiciye hiç başvurulmaz, ancak diğer
++       karakter kümelerinde olduğu gibi kapsamda bir tane bulunmalıdır.
+
+@ 0 16 0 1edc0ac9def240781510bae8a50aceea
++   entry .skipSanitizer   kodu çözülemeyen bir diziyi atar ve devam eder
++       Her hatada `Unset` yanıtını verir: metin, kodu çözülebilen her neyse odur; kaybedilene
++       dair hiçbir iz yoktur.
++   entry .substituteSanitizer   kodu çözülemeyen bir dizinin yerine `?` yazar ve devam eder
++   entry .strictSanitizer   kodu çözülemeyen ilk dizide `Charset.Error` ile işlemi keser
++       Çözümlendiği yerde kapsamda bir `Tactic[Charset.Error]` gerektirir — `strategies.throwUnsafely`,
++       bir `safely`, `capture` ya da `recover` bloğu — ve hata, hatanın bayt konumunu
++       ve kodlamayı belirtir. Temizleyici taktiği tutar; bu yüzden onu çözümleyen
++       kapsam kadar yaşar.
++   entry .accrueSanitizer   kodu çözülemeyen her diziyi kaydeder, `?` yazar ve devam eder
++       Her hatada, bir `Charset.Focus(position)` odağında bir `Charset.Error` bildirir ve
++       ardından `?` koyarak devam eder; böylece kod çözme tamamlanır ve her hata raporlanır.
++       Bir `Tactic[Charset.Error]` ve bir `Foci[Charset.Focus]` gerektirir; bunları bir
++       `validate[Charset.Focus](accumulator)` bloğu sağlar: ilk bloğu her hatanın biriktiriciye
++       nasıl katılacağını söyler (`prior` odak olmak üzere), `protect` bloğu ise kod
++       çözmeyi yapar.

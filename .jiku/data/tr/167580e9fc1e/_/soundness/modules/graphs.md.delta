@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 7 0 0f69aa704889b83009468d9357fd3e7e
++ - [Ağaçlar](trees.md), ağaçları ve çizgeleri metin olarak çizer.
++ - [Koleksiyonlar](collections.md), bir çizgenin paylaştığı dağarcığı ve
++   `dysasymptotics` içindeki maliyet kabullerini açıklar.
++ - [Eşzamanlılık](concurrency.md), bir bağımlılık çizgesinin sıraladığı görevleri çalıştırır.
++ - [İmkânsız durumlar](../../philosophy/impossible-states.md), bir `Dag` değerinin neden bir
++   döngü içeremeyeceğini açıklar.
++ - [Grafikler](charts.md) bir çizgeyi halka grafik olarak çizer ve [derleyici](compiler.md) bir araç zincirini böyle bir halka olarak oluşturur.

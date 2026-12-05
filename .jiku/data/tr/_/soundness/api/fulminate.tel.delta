@@ -1,0 +1,790 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 13823121897fee7e15809ea5817ec9a2
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 087361cc8a07c1141306004178086fd1
++ info   yapılandırılmış iletilere sahip değerler olarak hatalar: `Error`, `Message` ve `m"…"`, `Panic`, `Diagnostics`
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 0f5446647d39c8da0c3697c1cfbddf52
++     _Fulminate_, her Soundness kütüphanesinin paylaştığı başarısızlık sözcük dağarcığıdır. Bir **hata**,
++     bir değerdir — `Error`'u genişleten bir case class — ve neyin yanlış gittiğini açıklayan tipli
++     alanları ve bunlardan kurulan bir **ileti** taşır; bir `Message` bir dize değil, yapılandırılmış bir
++     değerdir; `m"…"` interpolatörüyle yazılır ve her interpolasyonlu parçayı çevresindeki
++     sözcüklerden ayrı tutar; böylece aynı ileti düz metin, biçemli terminal metni,
++     Markdown veya HTML olarak işlenebilir. `Communicable` örneği olan her şey interpolasyona sokulabilir;
++     bir tür, düzyazıda nasıl okunacağına bu yolla bir kez karar verir.
+
+% 2 1 0 0f9e3d4c5531ab800d01d764ae661f1f
+
+% 3 1 0 1ad955a1beb7cc0e140de402cb78b4d9
+
+% 0 1 0 15d9e9539b91fada08baa01cab1bcfc5
+
+% 0 1 0 020a0412c73473b41777c60a4749ff18
+
+% 0 1 0 180e0cad3e7b2b590a536e40f52fbaac
+
+% 0 1 0 144efdc0424766891a05274f1b987c82
+
+% 1 1 0 0b44d0d6bfba20d703b0e50008dd914d
+
+@ 0 6 0 0ae7822513db22b804469eb30be867c2
++     Bir hata türünün bir bolt kodu vardır — `Error(25, 1, 0)`, yirmi beşinci modülün ilk hatası,
++     `↯/s.25.1`'dir — bu kod sürümler boyunca sabittir, asla yeniden kullanılmaz ve
++     `doc/errors/25.1.md` adresinde belgelenir; hatanın ayrı nedenleri, `Clarification`'ı genişleten
++     bir `Reason` enum'unun case'leridir; her biri hata içinde numaralandırılır (`↯/s.25.1.1`) ve her biri
++     kendi `Communicable`'ı aracılığıyla işlenir. Adım adım büyütülmüş eksiksiz bir hata (900, hatanın
++     bulunduğu modülün numarası yerine geçer):
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 1 1 0 0a47f914ed53260906bd03717b3d64ff
+
+@ 0 1 0 0ae1a21f912c45ef17a8dd4ca99a798a
++       label İletisi olan bir hata
+
+% 1 1 0 0328d1534a36af590237e09ac5593eea
+
+% 2 1 0 0b11842f1e079a7c10806ffb42ea1fc2
+
+% 4 1 0 1743357d284a3aed0122a77f73a2ac3d
+
+% 0 1 0 09fabbabb96b7b7b1f9f53862768f12a
+
+% 0 1 0 01c2873408e850f10adc1b68e6bab1c1
+
+% 1 1 0 19a8dc7a790845e70c37c28bf854a679
+
+@ 0 1 0 15e0d275ed3ff6400dd1654f8419c734
++       label Katalog için bir numarayla
+
+% 1 1 0 068e2a721018f5a6190b9cd3a332965d
+
+% 2 1 0 0fd7c9b0199bb0830e02c95064297f92
+
+% 4 1 0 127eda6eff15b0541b2f45911cc4a3e3
+
+% 0 1 0 003cadc07451c21106f2dcb9aaff95fe
+
+% 0 1 0 16b6f5bddc917a791598712c48679a21
+
+% 0 1 0 1f3bf6b677165efc094c7326fac365e8
+
+% 1 1 0 139e2da6efee7c150d71e0cf12b4f3ec
+
+@ 0 1 0 1106b721b26c20a10a190d88c308de62
++       label Bir nedenle, onun içinde numaralandırılmış
+
+% 1 1 0 194f8f947e6be87311bb8378d41d49c1
+
+% 2 1 0 111706587623671c018395dd8f0c261a
+
+% 0 1 0 02fdb30f117464470d5d8a10d9e87e3d
+
+% 0 1 0 0dc8cc56619eac3006f2dd8a8de719e0
+
+% 0 1 0 1c39d16e0c8758041335b87d90f12820
+
+% 0 1 0 0081504e0ee4283b0465561120fecbdd
+
+% 0 1 0 1b83e0dcd82ee60e0939f836a29d75fd
+
+% 0 1 0 134c90bd9a042ba40e2fcb6a137c9839
+
+% 0 1 0 1550269f423e76200f45c7f468d2237d
+
+% 0 1 0 0561cb2b10556e9f1abdb66112fbdb6a
+
+% 0 1 0 082e02a5b551f3c51ea1bf779ac2214d
+
+% 0 1 0 1bee96452562dac91666b59056c4dcac
+
+% 0 1 0 1953fc3e63191b981e019cb162594b10
+
+% 0 1 0 1551a45598799c7a05325a7f27b76e86
+
+% 0 1 0 1eccf6e29bf99c3a057fd856cc64c0fa
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 8 0 0ff8be92e706d8b10761ea9376e7e0c6
++     Her hata bir `Hazard`'dır — `caps.Pure` olan bir `Exception` — bu yüzden onu sınırlayan
++     kapsamın dışına asla canlı bir yetenek taşıyamaz: bir hata, açılamayan yolu tutar,
++     açık tanıtıcıyı değil. Bir hatanın yığın izi yakalayıp yakalamadığı
++     bağlamsal bir seçimdir, yani `Diagnostics` given'ıdır: `errorDiagnostics.stackTracesDiagnostics`
++     bir yığın izi kaydeder, `errorDiagnostics.emptyDiagnostics` ise kaydetmez; her hatanın
++     kurucusunun `(using Diagnostics)` almasının ve beklenen ve işlenen bir hatanın
++     kurulmasının başka herhangi bir değerden daha pahalı olmamasının nedeni budur. `Panic`, işlenmesi
++     amaçlanmayan tek başarısızlıktır: bir durumun neden imkânsız sanıldığını söyleyen bir `java.lang.Error`.
+
+@ 0 4 0 1586d1bdf9786f63023aab263d37bce5
++     Makrolar için `halt` ve `warn`, bir `Message`'ı önekinde aynı bolt kodu bulunan bir
++     derleme zamanı tanılaması olarak bildirir; yabancı bir `Throwable` ise `Hazard` olması için `Error.Unchecked`
++     olarak sarmalanır. Bir hatanın nasıl *bildirileceği* ve *işleneceği* — `raises`, `Tactic`, `safely`,
++     `recover`… — bu kütüphanenin üzerine kurulan `contingency`'nin konusudur.
+
+@ 0 7 0 11cd230cad243b911130fd8957f4282d
++     Kütüphane iki kaynak kümesinden oluşur. `fulminate.core` yukarıdaki her şeyi içerir ve
++     JVM, Scala.js ve Scala Native için derlenir; `fulminate.print` ise `printables.messagePrintable`'ı,
++     yani bir `Message`'ın yazdırılmasını sağlayan `Printable` örneğini ekler; hata sözcük dağarcığının
++     yazdırmaya bağımlı olmaması için ayrı tutulur. Her şey `soundness` şemsiye modülüne
++     dışa aktarılır ve `errorDiagnostics` ile `printables` seçim paketleri şemsiye modülün
++     kendi paketleriyle birleşir; bu yüzden given'ları adlarıyla içe aktarılır (`import
++     errorDiagnostics.stackTracesDiagnostics`): joker içe aktarma given'ları asla içe aktarmaz.
+
+% 0 1 0 0afc6443f648f4f31ac1dc48d6a16eab
+
+% 0 1 0 178d51de9e4ed77d1a55624949f5e859
+
+% 0 1 0 05a4f924dcf33d8305bf103c78caed92
+
+% 0 1 0 1795a2df43e7052d13f20017cfafffd2
+
+% 0 1 0 1a67ed30f0cf88061235702b5f37216a
+
+% 0 1 0 1a4262049dd395cd1d61a31a45add749
+
+% 0 1 0 0db7ca6617f1b5c50f03c89938e496e6
+
+@ 0 1 0 04b35377cdce06240778ca0777d8309a
++ entry .Error   her Soundness hatasının temeli: bir numara, yapılandırılmış bir ileti ve isteğe bağlı tanılama bilgisi
+
+% 1 1 0 0803f60870d2a7b90024267a53d67d95
+
+@ 0 5 0 1f074a11e3e9b0710bf04738c1f23f3d
++       Bir hata, `Error`'u genişleten ve kendisini açıklayan değerleri alan olarak taşıyan bir case class'tır;
++       iletisi bu aynı alanlardan `m"…"` ile yazılır, böylece ileti değerin içinde bulunmadığı
++       bir durumu asla tarif edemez. Birincil kurucu
++       `Error(d, e)(message, cause)(using Diagnostics)`'tir; iki kısa biçimi vardır: `Error(d,
++       e)(message)` ve numarası olmayan bir hata için `Error(message, cause = null)`.
+
+% 2 1 0 0d491ab674b9a5380ff5a11d66332cf2
+
+% 3 1 0 0ad95af81941bd8a0976297a3f25774b
+
+% 4 1 0 17a6e8a7f0f327f11db3743f9a229561
+
+% 2 1 0 157983f23aaa21770fa5dc6e236bb050
+
+% 3 1 0 16267d4ca443c23104e6be7c52e21938
+
+% 0 1 0 144443d7e7968e081a8a4faf96943c68
+
+% 0 1 0 0aa90aad8bcdce76139490af670e2891
+
+% 0 1 0 155ff78dba9cf8d209f73b4d00d46ccb
+
+% 0 1 0 1a047e92dd258538077154b7641bee1f
+
+% 1 1 0 01068e5a799be0741ef8acac3b160a47
+
+@ 0 11 0 19d0a8d2167931e0146293929bc0aa5c
++       Bir hata, bolt kodunu oluşturan üç numarayla tanımlanır. `module`, `bolt` kayıt
++       defterinin `s.tel` dosyasında kaydedildiği biçimiyle hatanın bulunduğu kütüphanenin numarasıdır;
++       `number`, hatanın o kütüphane içindeki kendi numarasıdır; hata türü yazıldığında boştaki
++       bir sonraki numaradır ve asla yeniden kullanılmaz (emekliye ayrılan bir numara, işaretlenmiş olarak kayıtta kalır);
++       `variant` ise hatanın nedeninin numarasıdır — `Clarification`'ı genişleten bir enum olan `Reason`'ın
++       ilgili case'inin `number`'ı — ya da hatanın nedeni yoksa 0'dır. Hata,
++       nedeni ve olağan çareleriyle birlikte `doc/errors/<module>.<number>.md` adresinde belgelenir;
++       böylece bir kullanıcının raporundaki `↯/s.25.1` tahmin edilmek yerine aranıp bulunabilir.
++       `Error(message)` olarak yazılan bir hatanın `module = 0`'ı vardır: kodu yoktur ve `getMessage` bunun yerine
++       bileşenini önek olarak ekler. Kod, `#labelled`'ın, `getMessage`'ın ve derleme zamanı
++       `halt`'ının `[↯/s.25.1.2]` önekinde görünür.
+
+@ 0 7 0 0cb182ea64cce1430eb008e342a52635
++       Bir `Error`, `caps.Pure`'dur: asla canlı bir yetenek tutamaz, çünkü `throw` yakalama
++       denetiminin göremediği tek kanaldır ve bir kapsamın dışında yakalanan bir istisna,
++       yakaladıkları silinmiş olarak gelir. `Diagnostics` given'ı, kurucunun bir yığın izi
++       yakalayıp yakalamayacağına karar verir (`Exception`'ın `writableStackTrace`'i ondan ayarlanır);
++       bu, bir hata tanımlamanın gerektirdiği tek tören parçasıdır. İleti metni aynı zamanda
++       istisnanın `getMessage`'ıdır; böylece fırlatılmış bir istisna olarak dışarı kaçan bir hata da
++       düzgün okunur.
+
+@ 0 4 0 0b6f654c48ede4541a940cb6f02515e6
++       İletinin kurum üslubu `doc/standards/messages.md`'dir: küçük harf, sonda nokta
++       yok, geniş zaman, kusurlu belirli kaynak tipli bir değer olarak interpolasyona sokulur
++       ve yüklemin tamamı asla *invalid* ya da *bad* olmaz. Hatalar üzerinde eşleme yapılması amaçlanır:
++       bir işleyici case class'ı ve onun `Reason`'ını ayrıştırır, asla metnini değil.
+
+% 1 1 0 18189a56275f46ee09dbb519c6d80e16
+
+% 0 1 0 13030e7e0f0a6e1d17173d1683e2a7d9
+
+% 0 1 0 1bebfe4fcc5efa011d455316ccc24d13
+
+% 1 1 0 11f7e8def6ea75820429a1e912688a47
+
+% 0 1 0 16e18ae3bbfc914a05958525dfac50ce
+
+% 0 1 0 1198682780fae52b0e4b6a6ec7658ed1
+
+@ 0 14 0 0380284be7a7a72803034fec37b75571
++   entry .apply   herhangi bir `Throwable`'ı `Error` olarak: zaten öyleyse kendisi, değilse `Error.Unchecked` olarak sarmalanmış hâli
++       `Error(throwable)` bir `Error`'u değiştirmeden geçirir ve diğer her `Throwable`'ı
++       iletisini ve yığın izini koruyan bir `Error.Unchecked` içine sarmalar. Bir JDK
++       istisnası, bildirilebilen bir `Hazard`'a böyle dönüşür.
++   entry #module   hatanın kütüphanesinin numarası: `↯/s.25.1.2`'deki `25` ya da numarasız bir hata için 0
++   entry #number   hatanın kütüphanesi içindeki numarası: `↯/s.25.1.2`'deki `1`
++   entry #variant   nedenin hata içindeki numarası: `↯/s.25.1.2`'deki `2` ya da 0
++   entry #bolt   hatanın bolt kodu; numarasız bir hata için `Bolt.Uncoded`
++       Başka bir projenin bir hatası nedeniyle bildirilen bir hata, bunu geçersiz kılarak
++       o hatanın kodunu taşır: TEL Specification'ın numaralandırdığı bir neden için Stratiform'un `Tel.Error`'u
++       `↯/s.118.1/t.1.7`'dir.
++   entry #message   hatanın iletisi, yapılandırılmış bir `Message` olarak
++   entry #diagnostics   hatanın kurulduğu `Diagnostics`
++       Çevrilmiş bir hatanın özgün hatanın seçimiyle kurulabilmesi için kullanılabilir:
+
+% 0 1 0 1ede76ea97142b3516e12338955250a7
+
+@ 0 11 0 1bf99e43201bc3b7156075d72056dd47
++   entry #fullClass   hata sınıfının tam nitelikli adı, bölümleri hâlinde
++   entry #className   hata sınıfının yalın adı
++   entry #component   sınıf adının ilk bölümü: onu tanımlayan kütüphane
++       Sınıfın tam nitelikli adının ilk bölümü; bir Soundness hatası için bu, üst düzey pakettir.
++       Numarası olmayan bir hata için `getMessage`'ın önekidir; böylece
++       `galilei: the path is not a directory` gibi bir ileti, hatanın nereden geldiğini söyler.
++   entry #errorCode   metin olarak kod, `↯/s.25.1` ya da `↯/s.25.1.2`; numarasız bir hata için boş
++   entry #colourCode   ANSI renkleriyle `[↯/s.25.1.2]` olarak kod; numarasız bir hata için boş
++   entry #labelled   kodu önek olarak eklenmiş ileti: `[↯/s.25.1.2] message`
++       Hatanın numarası yoksa yalnızca ileti. Bir hata derleme hatasına dönüştüğünde
++       `HaltTactic`'in bildirdiği budur.
+
+@ 0 1 0 03960099997858210b9ce1c3b49cb5e8
++   entry .Unchecked   bildirilebilmesi için `Error` olarak sarmalanmış yabancı bir `Throwable`
+
+% 1 1 0 1a8e31cb4c0ed5290069f711cffe3d26
+
+@ 0 8 0 0d897d164659fe66000941c9f328707e
++         Hata `↯/s.15.1`: _unchecked error with message, `text`_ ya da _unchecked error with no
++         message_. `Unchecked(throwable)`, özgün istisnanın iletisini `#text` olarak tutar,
++         yığın izini benimser ve taşıdığı iz özgün istisnanınki olduğundan `emptyDiagnostics` ile
++         kurulur. Bir tane oluşturmanın olağan yolu `Error(throwable)`'dır: gerçek bir
++         `Error`'u geçirir ve geri kalan her şeyi sarmalar. Özgün istisnanın kendisi tutulmaz — `getCause`
++         `null`'dır — yalnızca iletisi ve yığın izi tutulur; bu yüzden böyle biriyle karşılaşan bir işleyici,
++         özgün istisnanın sınıfı üzerinde eşleme yapmak yerine onu tipli bir hata olarak
++         yüzeye çıkarmalı ya da fırlatmanın kaynağını düzeltmelidir.
+
+% 0 1 0 17eb8adb6e00f77a1f587e115ef02545
+
+@ 0 4 0 053bdffe1fadcf9a1753321ec16bfa03
++     entry .describe   özgün ileti metni için ileti; boşsa _with no message_
++     entry .apply   bir `Throwable`'ı iletisini ve yığın izini koruyarak sarmalar
++     entry #text   özgün istisnanın iletisi ya da boş metin
++     entry #stackTrace   özgün istisnanın yığın izi, JVM dizisi olarak
+
+@ 0 1 0 0a15ebd0a2c74600140a0a32e30c6b48
++ entry .Bolt   bir bolt kodu: `↯/s.25.1.2` ya da `↯/s.118.1/t.1.7` gibi bir tanılamanın adı
+
+% 1 1 0 1f0d6c72542d251d1bcc2584f1d88024
+
+@ 0 7 0 080d3de261e544db02582b5e4fe1ecd0
++       Bir bolt kodu, Propensive projelerinden birinin bir tanılamasını hepsinde aynı biçimde
++       adlandırır: `↯` ve her biri `/` ile başlayan bir ya da daha fazla grup. Bir grup, bir
++       projenin harfi (`s`, Soundness'tır) ve numaralarıdır: projenin bir alt bölümü —
++       Soundness için bir kütüphane — onun içindeki bir hata ve isteğe bağlı olarak hatanın bir varyantı ile
++       bildirildiği bir konum. Birkaç gruptan oluşan bir kod bileşiktir: ilki
++       bildirilen hatadır, ondan sonrakiler ise hatanın hangi `cause` nedeniyle bildirildiğidir;
++       bu da kendi başına bir koddur.
+
+% 2 1 0 114a44ee8640f6901f7a6fa0ef0d6e8a
+
+% 0 1 0 0b44719f5c0e5542150760ac6398e922
+
+% 0 1 0 01b0f8eef48ddda00537354cab44d844
+
+% 0 1 0 1be5994cf971a7af0d77f31987577ded
+
+% 0 1 0 1ed8496af1986f400900f16f4d9b5170
+
+% 1 1 0 03c28723925ab5a601cff9e98da20d82
+
+@ 0 2 0 1e42b06c995d9a4f0576039facd8d8f9
++       Her kodun ne anlama geldiğinin kaydı
++       [bolt](https://github.com/propensive/bolt) deposundadır.
+
+% 1 1 0 14ef3baace8ad76611a2a923841d290a
+
+@ 0 18 0 106991bec040f6231d360a4858b9239a
++   entry .Soundness   bolt kodlarının Soundness'ı adlandırdığı harf, `s`
++   entry .Uncoded   kodu olmayan bir tanılamanın kodu
++   entry .prefix   bir metnin başladığı kod, köşeli parantezli ya da parantezsiz, ve kapladığı karakter sayısı
++       Metin bir kodla başlamıyorsa `Uncoded` ve sıfır. Sayıma kodu izleyen bir boşluk da
++       dahildir; böylece o kadar karakter atıldığında geriye ileti kalır.
++   entry .parse   bir metnin oluştuğu kod; metin tam olarak bir kod değilse `Uncoded`
++   entry #project   projenin harfi
++   entry #subdivision   projenin bölümünün numarası: Soundness için kütüphanenin numarası
++   entry #error   hatanın alt bölüm içindeki numarası
++   entry #variant   hatanın varyantının numarası ya da 0
++   entry #site   hatanın bildirildiği konumun numarası ya da 0
++   entry #cause   bu hatanın hangi nedenle bildirildiğini gösteren kod ya da `null`
++   entry #coded   bunun bir kod olup olmadığı: yalnızca `Uncoded` için false
++   entry #carrier   bildirilen hata, nedeni olmadan
++   entry #carrying   başka bir kodu taşıyan bu kod; taşınan, bileşiğin en iç kısmına gider
++   entry #text   yazıldığı biçimiyle kod, `↯/s.25.1.2`; `Uncoded` için boş
++   entry #label   bir iletinin önüne yazıldığı biçimiyle köşeli parantez içinde kod
++   entry #colorLabel   ANSI renkleriyle köşeli parantezli kod
+
+@ 0 6 0 030e4cdbe1b56ebf10763fe927280a2a
++ entry .Hazard   bildirilebilir değerlerin alanı: herhangi bir saf `Exception`
++     `type Hazard = Exception & caps.Pure`. `Error` kalıtım yoluyla saftır, bu yüzden her Soundness
++     hatası bir `Hazard`'dır; bir JDK istisnasının bildirilebilmesi için sarmalanması gerekir (`Error(throwable)` ile,
++     bir `Error.Unchecked` olarak), çünkü keyfi bir `Throwable` alt sınıfı için saflık
++     kanıtlanamaz. Her `Tactic[error]`, `raises error` ve `Attempt[_, error]`, hatasını
++     `Hazard` ile sınırlar.
+
+@ 0 1 0 09c9082abae7915e18aadca4f81573b1
++ entry .Message   yapılandırılmış bir ileti: tipli, ayırt edilebilir parçalar gömülmüş sabit metin
+
+% 1 1 0 15debc45561bf9c1146c2a54f2a91563
+
+@ 0 5 0 0189ba36a7c0b6ef1c10bc666e6fd479
++       Bir `Message`, `texts`'in — literal parçaların — `messages` ile, yani gömülü
++       parçalarla iç içe geçmesidir; parçalar metinlerden bir eksiktir, böylece iletinin sabit ve
++       değişken parçaları arasındaki sınır işleme anına dek korunur. `m"…"` bir tane kurar;
++       `#text` onu düz metne düzleştirir; `#colorText` gömülü parçaları terminalde italik
++       olarak işler; Markdown, HTML ya da biçemli metin için bir işleyici `#segments` ya da `#fold` üzerinde dolaşır.
+
+% 2 1 0 1e5ebdf183347edf016dc5b6ba415ea3
+
+% 3 1 0 18a00485b3bd795109723048a65d4651
+
+% 0 1 0 0c89b7db98b1a0900b2b2275eb90ce1f
+
+% 0 1 0 1a629175e24703eb162d1df7c3696cc0
+
+% 0 1 0 12fe8bc0056773cc0c0409a42b56f88d
+
+% 0 1 0 08f0fb5b1b87372706da73b8680fb7a9
+
+% 0 1 0 1cb02e80b139288615f4942410df34c0
+
+% 0 1 0 1affb38f10a25488036fea45773a287a
+
+% 1 1 0 1d059076dba91a221e7b9ecb2fb6c92a
+
+@ 0 6 0 092649811126157c1b14786c1f8e829e
++       Bir iletinin parçaları herhangi bir derinliğe kadar iç içe olabilir: gömülü bir `Message` kendi
++       yapısını korur ve `m"…"` ters tırnaklar arasındaki metni de bir parça olarak gömer; böylece `m"the
++       field `name` is absent"`, `name`'i ayırt edilebilir bir parça olarak işler. `Message`
++       `Communicable`'dır (kendisi olarak), bu yüzden bir ileti başka birine interpolasyonla girer ve bir `List[Message]`
++       madde işaretleri olarak interpolasyona girer. Bir `Message`'ı yazdırmak için `fulminate.print`'ten
++       `printables.messagePrintable` gerekir.
+
+% 1 1 0 0191588842b204f60e516a039c14fc8d
+
+% 0 1 0 18dde09716a20df30516406192b1045a
+
+% 0 1 0 0923ba834fc086d7131f4446fa6e0b57
+
+@ 0 25 0 0e2d8fad0c1269ce12bf5d7408984145
++   entry .apply   tek bir literal metinden oluşan ileti
++       `Message(text)`, gömülü parçası olmayan bir iletidir. `Message[tuple]
++       (messages, done)` aşırı yüklemesi, `m"…"` makrosunun bir ikameler demetini `Communicable`
++       örnekleri aracılığıyla dönüştürmek için kullandığı inline yardımcıdır; doğrudan kullanım için değildir.
++   entry .communicable   bir `Message`, başka birine kendisi olarak interpolasyonla girer
++       `Message`'ın kendi companion nesnesindedir, böylece `Message is
++       Transcribable to Message` için örtük kapsamdadır; bir günlükçü yalın bir iletiyi bu yolla günlüğe yazabilir.
++   entry #texts   literal parçalar, gömülü parçalardan bir fazla; parçaların bitiştiği yerde boş metin
++   entry #messages   gömülü parçalar, sırasıyla
++   entry #+   `left + right`: birleştirme; birleşme yerindeki metinler tek parçada birleştirilir
++   entry #segments   ileti, metinlerinin ve parçalarının iç içe geçtiği tek düz liste olarak
++   entry #fold   iletiyi önce derinlik sırasıyla işler; fonksiyon her metni iç içelik düzeyiyle birlikte alır
++       `message.fold(initial)((accumulator, text, level) => …)`: iletinin ve parçalarının her
++       literal parçası, okuma sırasıyla, gömülü olduğu derinlikle (üst düzey için
++       0). `#text` ve `#colorText` birer fold'dur.
++   entry #text   düz metne düzleştirilmiş ileti; çok satırlı literaller açılmış olarak
++       Üç tırnaklı bir `m"""…"""`'in satırları kırpılır ve tek boşluklarla birleştirilir; boş
++       bir satır yeni satıra dönüşür; böylece bir ileti kaynakta satırlara yayılabilir,
++       bu yerleşim okuyucuya ulaşmaz.
++   entry #colorText   terminal metni olarak ileti; gömülü parçalar italik, daha derin parçalar kalın italik
++       Yalnızca ANSI biçemi — adına karşın renk yok — derinlik 1 italik, derinlik 2 ve
++       üstü kalın italik. Bir makronun `halt`'ı, derleyicinin renk ayarı açıkken bunu kullanır.
++   entry #unwrap   çok satırlı bir dizeyi daraltır: satırlar kırpılıp boşluklarla birleştirilir, boş satırlar yeni satır olur
++       `#text`'in uyguladığı normalleştirme; bir işleyicinin aynı kuralı bir literale
++       uygulayabilmesi için public'tir.
+
+@ 0 8 0 1c1df70cf8ee7f600922f9b8d1c61768
++ entry .m   `m"…"` interpolatörü: literal metinden ve `Communicable` ikamelerden bir `Message`
++     `m"the port $port is not available"`, literal parçaları ikameler arasındaki metin,
++     parçaları ise her biri kendi `Communicable` örneği aracılığıyla dönüştürülmüş ikameler olan
++     bir `Message` kurar — böylece yalnızca düzyazıda nasıl okunacağını bilen bir değer
++     interpolasyona sokulabilir; örneği olmayan bir değer derleme hatasıdır. Bir `Message` kendisi olarak,
++     `Text` kendisi olarak (boşsa ya da dolgu içeriyorsa `“ ”` ile tırnaklanarak), ilkel türler
++     ondalık ya da karakter metinleri olarak, her `Textualizable` metni aracılığıyla ve bir
++     `List[Message]` madde işaretleri olarak interpolasyona girer.
+
+% 2 1 0 080c4aaaa4c040640b7ce0b1a22d961c
+
+% 3 1 0 19b5b883b99f339d03b4bd0375ed741c
+
+% 0 1 0 1c9769053f0173fb0ac0d060dce26e0b
+
+% 0 1 0 1957adcee2ee33bc15698fd933c27fed
+
+% 0 1 0 0d7f55b364d8676219fd5d8ad3ba5257
+
+% 0 1 0 1b4ca5974a7ce9cb0bdce535e23e7a72
+
+% 0 1 0 01129071b6926718054f47e47f430891
+
+% 1 1 0 19c6788aff86530210f0e17f282e907d
+
+@ 0 7 0 133e6fedf1262b801427114ec24a2e3c
++     Bir çift ters tırnak arasındaki metin gömülü bir parça olur — kendi başına bir ileti,
++     kendisi de ikameler içerebilir — böylece düzyazıdaki bir tanımlayıcı ya da literal bir parça
++     çevresindeki sözcüklerden ayırt edilebilir ve terminalde italik, Markdown'da
++     kod olarak işlenir. Eşi olmayan bir ters tırnak derleme hatasıdır: _the m""
++     interpolator has an unmatched backtick_. `\n`, `\r`, `\t`, `\f`, `\b`,
++     `\e`, `\\`, `\"`, `\'` ve `\uXXXX` kaçışları derleme zamanında çözülür, diğer her kaçış
++     derleme hatasıdır. Üç tırnaklı bir `m"""…"""` satırlara yayılabilir; `Message#text` onları açar.
+
+@ 0 1 0 02edaaeae12f74cb148e8582e38cd76e
++     Bir iletinin ne söylediğine ilişkin kurum üslubu `doc/standards/messages.md`'dir.
+
+@ 0 1 0 1ed2cedd19f1bfd41f4b8d393016c907
++ entry .Communicable   düzyazıda okunabilen değerlerin tür sınıfı: bir değerden bir `Message`'a
+
+% 1 1 0 1d2b3e510214c40b10fa0a74b662e9ac
+
+@ 0 9 0 078416fbea8a2473102a655c7a055549
++       `value is Communicable` bir değeri bir `Message`'a dönüştürür ve `m"…"`'in her ikameden
++       istediği budur. İletilerde görünen bir tür, companion nesnesinde bir örnek verir;
++       bu örnek genellikle türün metin gösteriminden türetilir, böylece bu tür değerlerle ilgili her ileti
++       birinin nasıl okunacağı konusunda uyuşur; bir `Reason` enum'u her case'i ifade eden bir örnek verir.
++       Companion nesnesindeki örnekler şunları kapsar: `Text` (boşsa ya da dolgu içeriyorsa `“ ”` ile tırnaklanır, böylece
++       eksik ya da boşluktan oluşan bir değer görünür olur), `String`, `Char`, `Int`, `Long`, `Message`, her
++       `Textualizable`, bir `List[Message]` (her satıra bir tane olmak üzere madde işaretleri olarak), bir `Specializable` (ilkel bir türü
++       adlandıran iletiler için `Int`'i `int` olarak) ve — bir makro içinde, `Quotes`
++       kapsamdayken — bir `Term` ya da bir `Expr`.
+
+% 2 1 0 17a79ecbe06f0424055063d142788481
+
+% 3 1 0 08efc07760e9826a14aff92fedfee4a5
+
+% 0 1 0 1a088d7cc72006e01e0a5862f787f2e8
+
+% 0 1 0 04b489e8f8b2598d05b85d18b94e76e6
+
+% 0 1 0 19e392dc58a773c3150da8aecea29e32
+
+% 0 1 0 19530c5f2e80b89301864330a462617f
+
+% 0 1 0 05e2cc5f8e8480ae1f13313b0cd976d0
+
+% 0 1 0 00563016e218e12012782ccbf7fae300
+
+% 0 1 0 02a4671c3b4336fa19b991f3f5441f27
+
+% 1 1 0 0f8d4bb18f16ad66039819d8169ffd0a
+
+@ 0 4 0 0bafdbabfe80d9801d152a5a07a7e9e9
++       Bir `Communicable`, bir `Transcribable to Message`'dır: bir değeri iletiye dönüştürmek
++       tam olarak günlüğe yazılabilir bir olayın günlüğün taşıyıcısına aktarılma biçimidir; bu da
++       bir günlükçünün herhangi bir `Communicable` olayı ek bir köprü olmadan günlüğe yazmasını sağlar. `value.communicate`,
++       bu dönüşümün genişletme metodu biçimidir.
+
+% 1 1 0 0e4b266afb969cec00bf40d80d875b24
+
+% 1 1 0 0047eae1946031b21ae3485cb292b614
+
+% 0 1 0 175ffc5341b679381ab2db8c43261eeb
+
+@ 0 13 0 062682d45547079012e487f3207c9f25
++   entry .text   `Text` kendisi olarak; boşsa ya da bir boşlukla başlıyor veya bitiyorsa `“ ”` ile tırnaklanır
++   entry .string   `String` metni olarak
++   entry .char   bir `Char` karakter olarak
++   entry .int   bir `Int` ondalık olarak
++   entry .long   bir `Long` ondalık olarak
++   entry .textualizable   herhangi bir `Textualizable` değer, metni olarak
++   entry .term   bir `quotes.reflect.Term`, derleyicinin gösterdiği biçimde; makrolar için, `Quotes` kapsamdayken
++   entry .expr   bir `Expr[T]`, derleyicinin gösterdiği biçimde; makrolar için, `Quotes` kapsamdayken
++   entry .specializable   bir ilkel türün companion nesnesi (`Int`, `Boolean`…) küçük harfli adı olarak
++       `Number.Error`'un _is not a valid int_ iletisinde olduğu gibi, ilkel bir türü adlandıran bir ileti için.
++   entry .listMessage   bir `List[Message]` madde işaretleri olarak, her satıra bir ileti
++       Her ileti ` - ` önekiyle kendi satırında; böylece başka hataları bir araya getiren bir hata
++       kaç tane olduğunu söyler ve altında listeler. İletileri elle virgüllerle birleştirmeyin.
+
+% 0 1 0 0ea6bcfa716420281516b24b1c0b6be1
+
+@ 0 4 0 08990125b0a8706b0976bcdb7f23c4dc
++   entry #message   bir değer için ileti
++   entry #record   bir değer için ileti: aynı dönüşümün `Transcribable` adı
++   entry #contramap   başka bir tür için, onu bu türe eşleyerek elde edilen bir `Communicable`
++       `String` örneği `Communicable.text.contramap(_.tt)` ile yapılır.
+
+@ 0 1 0 0cff86a3a4b102110dd2f7bd3935ec42
++ entry .communicate   `value.communicate`: `Communicable`'ı aracılığıyla bir `Message` olarak değer
+
+@ 0 8 0 063f0d9811f50917072f41f93b8399e8
++ entry .Clarification   bir `Reason` enum'unun genişlettiği trait: bir hatanın her ayrı nedeni için bir numara
++     `trait Clarification { def number: Int }`. Bir hatanın ayrı nedenleri,
++     `Clarification`'ı genişleten bir `Reason` enum'unun case'leridir; her birinin hata içinde benzersiz bir numarası vardır, böylece
++     `Error(25, 1, reason.number)`, `↯/s.25.1.1`, `↯/s.25.1.2`… olarak işlenir ve her birinin
++     `doc/errors` içindeki hata sayfasında bir alt bölümü vardır. Bir `Reason`, tanının gerektirdiği yerde
++     kendi verisini taşır (`Ipv4ByteOutOfRange(byte: Int)`) ve her case'i ifade eden kendi
++     `Communicable` örneğini verir; hatanın iletisi bunu interpolasyona sokar. Bir
++     `Clarification` verilen `halt` ya da `warn`, onun numarasını tanılamanın önekine koyar.
+
+% 2 1 0 069206f7c6c020f4099a571186506b26
+
+% 3 1 0 0fbf3143ec95d19016fc04b4ad326e05
+
+% 0 1 0 07d9fda9feeb831d0a87d5e164fe64a7
+
+% 0 1 0 05c0ffa24de6952504546b3171e81a7e
+
+% 0 1 0 083d0e91463131ba1900514871565603
+
+% 0 1 0 0c848d71488e01f00a2feedc0163f9c0
+
+% 0 1 0 099dc5fd05ccda9e191dbfa63f172dc0
+
+% 1 1 0 192aba54fb29f9071c9d65c73dc6d584
+
+@ 0 1 0 00b1797ec363f38f1cc845d241e6ffdf
++ entry .Diagnostics   bir hatanın yığın izi yakalayıp yakalamadığı: `Diagnostics.capture` ya da `Diagnostics.omit`
+
+% 1 1 0 158c494051901ff51503c5e4ec4b676d
+
+@ 0 7 0 00d88eef3e76a0771264152124aa6693
++       İki değeri olan bir opak tür (`fulminate.internal`'dan dışa aktarılır). Her hatanın
++       kurucusu bağlamsal parametre olarak bir tane alır ve `captureStack`'i
++       `Exception`'ın `writableStackTrace`'ine geçirir; böylece `omit` altında kurulan bir hatanın yığın izi olmaz
++       ve başka herhangi bir değerden daha pahalı değildir; tipli hataları, beklendikleri ve işlendikleri
++       sık çalışan kod yollarında karşılanabilir kılan budur. Hatalarını atan taktikler
++       (`safely`, `recover`) `omit`'i kendileri sağlar; onları tutanlar kapsamdaki
++       `Diagnostics`'i alır; fırlatan bir taktik `capture` kullanır.
+
+% 2 1 0 19255ec83813cd8602bac62e933075e5
+
+% 3 1 0 053132de18aa422c0137ee68f7c5c9c6
+
+% 2 1 0 0823b74bc01c96280b75760f51f37a5e
+
+% 3 1 0 0e8235c20bbe3d261b34b55af9c9ba63
+
+% 2 1 0 13fbc5e5eab3450c037f10b023def64f
+
+% 0 1 0 11420fbb5e6b718f1b3000e7ba19486d
+
+% 0 1 0 1d186ac06c9efc2c183862503ad8f05f
+
+% 2 1 0 07e7157a20592ac10d2ab440d4c58977
+
+% 0 1 0 18f5aa26b33b5d75164ce04461dfd972
+
+% 0 1 0 070f2f1622bcba18198bfe3101efaf84
+
+% 1 1 0 184e6f4731ecd69b1ca8ae95e669190d
+
+@ 0 1 0 0618eefdbf505c8f1bf4710b1d86daef
++       Seçim yapmanın olağan yolu `errorDiagnostics` given'larından birini adıyla içe aktarmaktır.
+
+% 0 1 0 0163c571e04c5920016250c9a29905d9
+
+% 1 1 0 0f5b5c3dba37cd33097787c06bb357be
+
+@ 0 1 0 0ce7812318f2ee01164abe240b930fe8
++ entry .errorDiagnostics   iki `Diagnostics` seçeneği, adıyla içe aktarılacak given'lar olarak
+
+% 1 1 0 050075c64a0d0bb2033622194eab7f03
+
+@ 0 4 0 10529abb7c13359f04d0e9794ac19037
++       `import soundness.*` ikisini de getirmez, çünkü joker içe aktarma given'ları asla içe aktarmaz;
++       hataların bir taktiğin thunk'ı dışında kurulduğu her yerde biri adıyla içe aktarılır — bir
++       test, bir `mitigate` case'i, doğrudan bir `PortError(80)`. `abort(…)` ve `raise(…)` içinde
++       taktik kendininkini sağlar, bu yüzden bir `raises` metodu içe aktarma gerektirmez.
+
+% 2 1 0 0d009dc699db24b30b36facdba45a437
+
+% 3 1 0 16a30e40476cb7461b1fc20fdcedca9b
+
+% 4 1 0 1181d99ce6e347bc1611e67ace7585f3
+
+% 1 1 0 052232952f6381a509d59a6b8923d0ea
+
+% 1 1 0 188adf8a7b6bbcb015a45b8075c63871
+
+@ 0 2 0 096d425e068f30590b9dffec7b90b222
++   entry .emptyDiagnostics   `Diagnostics.omit`: yığın izi yok; bir hatanın beklendiği ve işlendiği yerde daha ucuz
++   entry .stackTracesDiagnostics   `Diagnostics.capture`: hata ayıklama için yığın izleri
+
+@ 0 1 0 128419ef4c220f6e0e1f05b57a43650e
++ entry .Panic   yakalanması amaçlanmayan bir hata: bir programcının anlayışı yanlıştı
+
+% 1 1 0 059e8192a6599bd318f2cf778861f834
+
+@ 0 5 0 04141182da23a0b114ed062babd7aea2
++       Durumun neden imkânsız sanıldığını söyleyen bir `Message` taşıyan bir `java.lang.Error`
++       (bir `Exception` değil, dolayısıyla bir `Hazard` da değil). Ona ulaşmak işlenecek bir
++       başarısızlık değildir: hiçbir `raises` yan tümcesinde görünmez ve hiçbir taktik onu yakalamaz. `panic(message)`
++       bir tane fırlatır; `Panic(exception)` ise beklenmedik biçimde fırlatılmış bir istisnayı,
++       sınıfını ve metnini adlandıran bir iletiyle sarmalar.
+
+% 2 1 0 07c20c3533221db51fc08bcf80a2070a
+
+% 3 1 0 117bb1af2b37062c11d9fd1064757790
+
+% 0 1 0 112c373021ddc262094ba15ce932f6f7
+
+% 0 1 0 190999d6c15d389512c8529b26a450df
+
+% 1 1 0 1ee3e3fee7720165092e298baebc545c
+
+% 0 1 0 1d647f153b0a0b80114ef4de132142df
+
+@ 0 4 0 18da0ee4f86e7a6a05cd99cd4e636a34
++   entry .apply   beklenmedik biçimde fırlatılmış bir istisna için bir panik
++       `Panic(exception)` iletisi şudur: _an `ClassName` exception was unexpectedly thrown;
++       the error was: `text`_; iletisi olmayan bir istisna için `[null]` kullanılır.
++   entry #message   durumun neden imkânsız sanıldığı
+
+@ 0 4 0 0b7ad92bb8e1673115424ab29d53f6a5
++ entry .panic   iletiyle bir `Panic` fırlatır: durumun imkânsız olduğu sanılıyordu
++     `panic(m"…")` `Nothing` türündedir, bu yüzden bir değerin gerektiği her yerde durabilir — bir
++     eşlemenin ulaşılamaz dalı, önceki bir adımın güvence altına aldığı bir denetimin `else`'i.
++     İşlenecek bir hata değildir ve bir imzada bildirilmez.
+
+@ 0 12 0 16cb5647bd90c4100dc733b2079a83bf
++ entry .halt   bir makrodan derleme hatası bildirir ve genişletmeyi durdurur
++     `Quotes` kapsamdayken makro gerçekleştirimleri için. `halt(message)`,
++     `Message`'ın metnini (derleyicinin `-color` ayarı açıkken `Message#colorText` aracılığıyla renkli olarak)
++     `report.errorAndAbort` ile bildirir; `halt(message, position)` bir konum
++     ekler. Numaralı aşırı yüklemeler tanılamanın önüne hatanın kodunu
++     `[↯/s.25.1] ` olarak ekler — `halt(module, number, message)`, `halt(module, number, message,
++     position)` — ya da nedeninin numarasıyla `[↯/s.25.1.2] ` olarak: `halt(module, number,
++     reason, message)` ve `halt(module, number, reason, message, position)`; burada `reason`
++     bir `Clarification`'dır. Numaralı biçimlerin konum parametresi
++     `Matchable`'dır ve `quotes.reflect.Position` olmayan bir değer (ya da `null`)
++     konumsuz bildirir. Makroların bildirdiği her kodun, bir çalışma zamanı hatasınınki gibi
++     `doc/errors` içinde bir sayfası vardır.
+
+% 2 1 0 02a48611362d461e0226da392ed47025
+
+% 3 1 0 0f5a51c74283bfb01e202aaebfd8c2e9
+
+% 0 1 0 17aa25563b6ef5f20ef33c4527c8861e
+
+% 0 1 0 08813f89405a48fe137845c61f358491
+
+% 0 1 0 0546aea4ca06a0af18dbf62dc8b35ac8
+
+% 0 1 0 0b9e627db83890290c01ace59d03f955
+
+% 1 1 0 1848c1bae463f99a116720e6b4b1ab22
+
+@ 0 2 0 003a54a1a6f71e711f73f89ef05fae3f
++     `contingency`'den gelen `HaltTactic`, bildirilen bir `Error`'u onun `labelled` iletisinin `halt`'ına
++     dönüştürür; böylece çalışma zamanında hata bildiren bir ayrıştırıcı aynı hatayı derleme zamanında bildirir.
+
+@ 0 2 0 17d88d36455f88b61e8141a4d00cf237
++ entry .warn   bir makrodan derleme uyarısı bildirir
++     `Quotes` kapsamdayken makro gerçekleştirimleri için. `halt` ile aynı aşırı yüklemeler —
+
+% 0 1 0 1b777fec019f227b1ea08b1562f18e87
+
+@ 0 2 0 00f6e86db2926d610ccdcb725ce98b74
++     position)`, `warn(d, reason, message)` ve `warn(d, reason, message, position)` —
++     `report.errorAndAbort` yerine `report.warning` ile; böylece genişletme sürer.
+
+@ 0 1 0 190937ab60c2efc21d27a888d07ef0e0
++ entry .TextEscapes   metindeki standart kaçış dizilerini çözer: `\n`, `\t`, `\uXXXX`…
+
+% 1 1 0 05ccedeec59996f706a0998634b04290
+
+@ 0 6 0 0be3696d0b3895eb041277c1ea3f608f
++       `m"…"` ile diğer interpolatörlerin paylaştığı kaçış kuralları; girdisinde kaçışlarla
++       karşılaşan bir ayrıştırıcı için çalışma zamanı fonksiyonları olarak. `escape(text)` bir metindeki her kaçışı çözer;
++       `standardEscape` bu döngünün bir adımıdır. Tanınan kaçışlar `\\`, `\n`, `\r`,
++       `\f`, `\b`, `\t`, `\e`, `\"`, `\'` ve `\uXXXX`'tir. Bu fonksiyonlar
++       `TextEscapes.Error`'u denetlenen bir istisna olarak fırlatır (`raises` değil, `throws`); bu yüzden çağıranın
++       kapsamda bir `CanThrow[TextEscapes.Error]` ya da `unsafeExceptions.canThrowAny` bulundurması gerekir.
+
+% 2 1 0 109f345d18a7136c1f52072e71ad3ab3
+
+% 3 1 0 005bab09caa0ce24134048893f2a5328
+
+% 0 1 0 04730089dbbde68612610fed08563f9c
+
+% 0 1 0 0bd017d0658991251a7f82e999e63b67
+
+% 1 1 0 14475c7abac07d9011552f07177ea691
+
+@ 0 8 0 1beba6f02770085a130796775b2cf341
++   entry .standardEscape   bir konumdaki bir karakteri çözer: karakter (ya da -1), sonraki konum ve bir kaçışın açık olup olmadığı
++       `standardEscape(text, cursor, escaping)`, `cursor` konumundaki karakteri `escaping`'in
++       belirttiği durumda okur ve çözülen karakteri (karakter bir kaçış açıp hiçbir şey üretmediğinde `-1`),
++       devam edilecek konumu ve yeni durumu döndürür.
++   entry .escape   bir metindeki her kaçışı çözer
++       Tanınmayan bir kaçış, eksik bir `\u` dizisi ya da tek bir ters eğik çizgiyle biten
++       bir metin için `TextEscapes.Error` fırlatır.
++   entry .Error   bir kaçış dizisi geçerli olmadığında bildirilir
+
+% 1 1 0 141f933cd84fa62f1b2dcef1cc040760
+
+@ 0 2 0 07419053c601e48009addf7a12b8d9ab
++         Hata `↯/s.15.2`: _the character `c` should not be escaped_, _the unicode escape is
++         incomplete_ ya da _the final character cannot be an escape_. Şunlar tarafından fırlatılır: `escape` ve
+
+% 0 1 0 14dda8c01d2d97c50f1fb35fb908834f
+
+@ 0 1 0 02d3fd9288283cf517c79f63fc71e95c
++     entry #initMessage   geçersiz kaçışı tarif eden ileti
+
+@ 0 1 0 1f35cb9cff96be8d13521e886490e7c9
++ entry .printables   `Message` için `Printable` örneği, adıyla içe aktarılacak bir given olarak
+
+% 1 1 0 07202c24b97677a716a590ba4ccd47fb
+
+@ 0 4 0 0ad22b61728ef04f05511227c479e515
++       Ayrı bir kaynak kümesi olan `fulminate.print` içindedir; böylece her modülün bağımlı olduğu
++       hata sözcük dağarcığı yazdırmaya da bağımlı olmaz. Given oradan `Message`'ın örtük
++       kapsamında değildir, bu yüzden içe aktarılması gerekir; `Printable`'ın genel bir yedeği yoktur, bu yüzden
++       bunu unutan bir çağrı noktası, bozulmuş bir şey yazdırmak yerine derlenemez.
+
+% 2 1 0 1120688565fc7439065ee4629797c2dc
+
+% 3 1 0 0b85761646101d900481e52c0d117a50
+
+% 0 1 0 034be053725dc6ad1c679036533262ec
+
+% 0 1 0 1f48a0a0e8c01b3b10f4167929a40652
+
+% 0 1 0 1ce570b588c2901109d732798d700c35
+
+% 1 1 0 0261860c9fbf98de1830bc17e3ff3d8a
+
+@ 0 1 0 083e30d1576601f100a2143c462d8fe1
++   entry .messagePrintable   terminal ne olursa olsun bir `Message`'ı düz `text`'i olarak yazdırır
+
+@ 0 1 0 1638be5e5c2552021a7e1795d7fdae06
++ entry .internal   `Diagnostics`'in ve `m"…"` makrosunun yeri
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 4 0 1c8fccd0051fb4cf19fe6cbcf88e7d25
++       Doğrudan kullanım için değildir. `Diagnostics` burada `Boolean` üzerinde bir opak tür olarak bildirilir
++       ve `fulminate` paketine dışa aktarılır; `m"…"`'in arkasındaki makro ve yardımcısı
++       onun yanında bulunur.
++   entry .Diagnostics   opak tür `Diagnostics`; bkz. `fulminate.Diagnostics`
+
+% 1 1 0 1566a1c3d7dc599305a0634541514e9c
+
+@ 0 7 0 073d79aedef5ebbe14ce35114a387d99
++         Burada bildirilir ve dışa aktarılır; açıklaması `fulminate` paketi altındaki sayfasındadır.
++     entry .capture   hatalar yığın izlerini kaydeder
++     entry .omit   hatalar yığın izi kaydetmez
++   entry .captureStack   `Diagnostics` üzerinde bir genişletme: bir yığın izinin yakalanıp yakalanmayacağı
++       `Error`'un kurucusunun `Exception`'ın `writableStackTrace`'ine geçirdiği `Boolean`.
++   entry .mSubMessages   bir ikameyi ya da bunların bir demetini `Communicable` aracılığıyla iletilere dönüştürür
++   entry .mMacro   `m"…"`'in arkasındaki makro: kaçışları çözer, ters tırnaklarda böler ve bir `Message` ekler

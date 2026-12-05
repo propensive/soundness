@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 12 0 154695aec7a1bf79013d5b383bdc86d9
++ Soundness her yerde infix türler kullanır; böylece bir tür, köşeli parantez yumağı yerine
++ bir söz öbeği gibi okunur. İlgeçler ve fiiller olarak yazılırlar (`Path on Linux`, `Html of
++ "br"`, `Text is Decodable in Json`, `Quantity is Multiplicable by Duration`, `raises HttpError`
++ ya da `logs ExecEvent` olan bir metot) ve bir imzanın bir değerin ne olduğunu ve bir işlemin neye ihtiyaç duyduğunu
++ düz sözcüklerle söylemesini sağlarlar; bu da kodu [zarif düzyazı](elegant-prose.md) gibi okutmanın
++ bir parçasıdır. Asıl güçleri
++ [birleşebilmeleridir](composability.md): her biri iç içe geçmeden bir türe bir ifade daha ekler; böylece
++ `Html.Element of "ul" over "li" in Whatwg` tıpkı İngilizce bir betimlemenin yapacağı gibi
++ kurulur ve aynı `of`, `in`, `by` ya da `over` göründüğü her yerde aynı anlamı
++ taşır. Böyle bir türü anlamış bir okuyucu bir sonrakini benzetme yoluyla okuyabilir; bir
++ yazar da kesin bir türü, derinlemesine parametreleştirilmiş bir tür kurmak yerine parçalarını
++ sırayla adlandırarak betimleyebilir.

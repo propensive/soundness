@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 9 0 0ccdbc369a6ab185079e5eb2dd3d6b63
++ `Terrain(data)`, zaten bellekte bulunan baytların bir görünümüdür; eşlenmiş bir dosya için tasarlanmış
++ bir biçimi bunun yerine `Data` üzerinden okumak içindir. Bir yol, baytlarının bir görünümünü ödünç verebilen bir değerin
++ tür sınıfı olan `Viewable` türündendir; dolayısıyla yerinde okunan bir biçim doğrudan
++ dosyasından açılır. [RaTEL](tel.md#ratel) böyle bir biçimdir: bir kaydın geri kalanı okunmadan
++ bulunabileceği şekilde yerleştirilmiş bir TEL belgesi; `file.open[Ratel]()` ise dosyayı bloğu süresince
++ eşler. `Viewable` aracılığıyla okunan bir dosya paylaşımlı bir kilit altında eşlenir, oysa `mapped`
++ hiç kilit almaz: istenen sayıda okuyucu kilidi birlikte tutar ve aynı dosyanın bir `hold` işlemi sürdükçe dosya `Busy` olur;
++ herhangi bir okuyucu sürdükçe `hold` da öyledir. Kilit JVM'de alınır; Scala
++ Native'de dosya kilitsiz eşlenir.

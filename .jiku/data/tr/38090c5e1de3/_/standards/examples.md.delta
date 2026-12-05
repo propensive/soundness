@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1c3f96a35b6cfdd5100a3d833acda4ab
++ Bazı sonuçlar örnek bir dizenin uzunluğuna bağlıdır: işlenmiş bir tablonun sütun genişlikleri, dolgulu
++ ya da hizalanmış metin, bir bayt konumu, kodlanmış bir uzunluk, bir kıyaslamanın yük boyutu. Bir test, böyle bir sonucun
++ bunu söyler; `doc/soundness/api/*.tel` içindeki bir `// result` yorumu ise söylemez, çünkü
++ çünkü onu hiçbir şey denetlemez. Bu yüzden bir uzunluğun yük taşıdığı yerde gereken uzunlukta bir ad seçin;
++ gösterilen bir sonuç değiştiğinde de sonucu elle düzenlemek yerine örneği yeniden değerlendirin.

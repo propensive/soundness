@@ -1,0 +1,269 @@
+jiku 2 language
+
+@ 0 1 0 08ce036e0b6bdbaf0d7a0bb393a97a6d
++ # Dönüştürme Yardımcıları
+
+@ 0 8 0 115ab87544bc155f082b776ee699ca2f
++ Soundness elle değil, soyutlamayla dönüştürür. Bir değer türünü ya da biçimini bir tür sınıfı
++ (`Showable`, `Encodable`, `Decodable`, `Convertible`), geçtiği sınırı adlandıran bir köprü
++ (`.tt`, `.s`, `List.stdlib`, `Array.unsafeFrozen`) ya da türün kendi metodu aracılığıyla değiştirir. Bir
++ *dönüştürme yardımcısı*, tüm işi bir değeri bir sonraki satırın istediği türe sokmak olan küçük bir `def`
++ tanımıdır — özel ya da bir metodun içinde yerel. Bir çözüm değildir; bir soyutlamanın eksik, yetersiz
++ ya da var olup kullanılmadığının kanıtıdır ve basit ya da yanlış bir dönüşümün
++ (bir `show` kastedilen yerde bir `toString`, bir kodlamayı düşüren `String` üzerinden bir gidiş dönüş)
++ incelenmeden sızdığı yerdir. Bir uyumsuzluğun üstünü örtmek için yazılan bir `given Conversion` için de aynısı geçerlidir.
+
+@ 0 8 0 0458be4a46395a3e1a4afd399d7e25de
++ `flare assess plumbing` bunları bulur. `.pyrocosm/flare/config.tel` içindeki `plumbing` kuralı
++ modeli, aşağıdaki ölçütleri ağırlıklarıyla ve bu dosyayı değerlendirme yönergesi olarak adlandırır; flare
++ aday tanımları ayrıştırma ağacından toplar, modele ölçütleri gruplar halinde yanıtlatır ve
++ her kararı `refs/notes/flare-assess/plumbing` altında git notlarına BinTEL olarak kaydeder. Bir
++ tanım *yeriyle* tanımlanır — yol, çevreleyen tanımlar ve imza; asla bir satır
++ değil — ve kararı, normalleştirilmiş metninin bir özetiyle anahtarlanır; böylece bir tanım, metni, bu
++ yönerge, ölçütler ve model değişmediği sürece bir kez değerlendirilir. `make plumbing`
++ onu çalıştırır; `flare assess plumbing --show HEAD` bir commit için kaydedilen sıralamayı yazdırır.
+
+@ 0 1 0 144361c702019e661cb8fffac7cade8d
++ ## Neyin yerine ne gelir
+
+% 2 1 0 07781d3a6a565c640701402a0a79c361
+
+@ 0 9 0 0c3b3c764691220b0b06491e4665a25c
++ column  Elle yazılan
++ column  Bunun yerine kullanın
++ row  `x.toString.tt`, bir `render(x): Text` ya da `name(x): Text` yardımcısı  `x.show` (`Showable`) ya da `x.in[Text]`
++ row  `private inline def kebab(s: String): Text = Text(s)`  çağrı noktasında `.tt`
++ row  `text.s.replace(…).nn.tt`, her `.s … .tt` gidiş dönüşü  gossamer'dan bir `Text` işlemi ya da yenisini ekleyin
++ row  `Integer.parseInt(hex.s, 16)`  `hex.deserialize[Hex]` ya da `text.as[Int]` (`Decodable`)
++ row  `Array.unsafeFrozen(text.s.getBytes(UTF_8).nn)`  kapsamda bir `CharEncoder` ile `text.in[Data]`
++ row  bir kap üzerinde elle yazılmış bir `toList`/`toMap`  bir `Convertible` örneği, ardından `.to[List]`/`.to[Map]`
++ row  bir enum'un her yapıcısını başka bir enum'un bir yapıcısına eşleyen bir `match`  `Enumerable`/`Extractable` ya da kaynak türde bir metot
+
+% 0 1 0 083fb7c2b8bb492706d54f549de3a982
+
+@ 0 6 0 1f030cfc1bc849810f18e4b77c1a4d2f
++ row  elle `Option` türünden `Optional` türüne  `.optional`
++ row  `try … catch` ile `Optional` elde etmek  `safely`
++ row  bir stdlib koleksiyonuna ulaşmak için `asInstanceOf`  koleksiyon üzerinde `stdlib`, `List.stdlib` gibi
++ row  0 ve 1 tabanlı indisler arasında gidip gelmek  `.z`, `.u`, `.n0`, `.n1`
++ row  altı atomlaştırıcıya kopyalanmış aynı `tag(out, char) = out.append(char.toByte)`  `Scribe[Byte]` üzerinde tek bir genişletme
++ row  `given Conversion[Int, Expression] = int => Number(int.toDouble)`  bir `Expression.apply(Int)` ya da bir `Decodable`
+
+% 1 1 0 0dc2eef590fc25c9087e7f5ce6e69dd0
+
+@ 0 3 0 1b79b445c8bb88b21f7a24589a71e0a3
++ Çözüm asla yardımcıyı tutup yeniden adlandırmak değildir. Ya soyutlama vardır ve çağrı noktası
++ onu kullanır ya da yoktur ve hedef türün sahibi olan kütüphane onu edinir — companion nesnesinde; böylece
++ içe aktarma olmadan çözümlenir (bkz. `.claude/CLAUDE.md` içindeki given yerleştirme kuralları).
+
+@ 0 1 0 1291dd24bf9b520315f13d5e2d6421b8
++ ## Kalabilecek olanlar
+
+@ 0 2 0 039c4cca884be7b016581a797a5f48b3
++ Küçük bir fonksiyon, yalnızca sonucunun türü argümanınınkinden farklı olduğu için bir dönüştürme
++ yardımcısı sayılmaz. Dört biçim meşrudur.
+
+@ 0 10 0 1fc701b7097dc81c03b2d97d55214297
++ 1. **Başarısız olabilen ayrıştırma ve çözme.** Hata bildiren, hafifleten, `Optional` döndüren ya da
++    bir `Decodable`/`Parsable` örneği olan bir gövde, soyutlamanın var olma nedeni olan işi yapmaktadır.
++ 2. **Hesaplama.** `toJulianDay`, `convertBitDepthsToSymbols`, bir CRC, bir bit alanı çıkarma:
++    değeri yeniden sarmak değil, değer üzerinde aritmetik.
++ 3. **Bir kez geçilen bir sınır.** Soundness'ın JDK, WASI ya da Scala.js ile buluştuğu yerde, ona ihtiyaç
++    duyan çağrıda inline olarak tek bir `.tt`, `.s`, `.nn`, `List.stdlib` ya da `Array.unsafeJvm`. Yalnızca o
++    geçişi *adlandırmak* için var olan bir yardımcı kötü kokudur; geçişin kendisi değil.
++ 4. **Kanıtlı bir yukarı taşıma.** Bir derleyici çökmesinden kaçmak için bir lambdadan dışarı çekilen yerel bir `def`
++    (`wildApprox`, bir `FunProto` önbelleği), üstündeki satırda çökmeyi adlandıran bir yorum taşır;
++    `stratiform.internal.scala` dosyasındaki `liftText` bunu yapar. Onu muaf kılan yorumdur.
+
+% 0 1 0 08a45d97b92961c310443f284f6ec89a
+
+@ 0 1 0 0a100cbaa8664b4b1484226b39753f0e
++ ## Değerlendirme yönergesi
+
+@ 0 6 0 0abfd4652d11e64c14933fc2c5d8f635
++ Soundness kod tabanından Scala 3 metot tanımlarını puanlıyorsunuz. Her aday, bir *dönüştürme
++ yardımcısı* olabilecek küçük bir metottur (ya da bir `given Conversion`): tüm işi bir değerin türünü ya da
++ biçimini değiştirmek olan, onun yerine kullanılması gereken bir soyutlamanın yerini tutan bir fonksiyon.
++ Tanımı, üstünde iki satırlık bağlamla ve sürücünün hesapladığı olguları (tür, çağrı noktası sayısı,
++ kopyalar) veren bir başlık satırıyla göreceksiniz. Yalnızca gösterilen metinden
++ değerlendirin. Başvuruları izlemeyin, göremediğiniz kodu tahmin etmeyin ya da API uydurmayın.
+
+@ 0 4 0 0f7a7982b74296201b5afe436ac4d3cf
++ Her aday için aşağıdaki her ölçütü `true` ya da `false` ile yanıtlayın. Yalnızca koddan
++ yanıtlayın; puan değerleri bilginiz içindir ve sürücü onları toplar, bu yüzden bir toplam
++ hesaplamayın. S2 ve S3'ün başvurduğu **bağdaştırıcı listesi** tam olarak şunlardır ve her çıplak yapıcı
++ çağrısı `Name(…)` / `new Name(…)`:
+
+% 2 1 0 1e23bd8637f098d905186c48eff87b4c
+
+% 0 1 0 069071ae9eb66d8705c4fc2b57073247
+
+% 0 1 0 10abbb31fac470a40f5272f950efa316
+
+% 0 1 0 04214ae8929ab5470786a3eccae258b2
+
+% 1 1 0 033f1c32d80e569b17c30235b8a99879
+
+% 2 1 0 0d319a2b6604f7aa00c8337e177f9257
+
+% 0 1 0 1903fd676b8450580bf447e6c5c885a9
+
+@ 0 17 0 0e05fb0bfd343dd401071a56232def83
++ column  ölçüt
++ column  şu durumda `true` yanıtlayın
++ column  puan
++ row  S1  tek ifade  gövde tek bir ifadedir: `val`, `if`, `match`, `{…}` bloğu, döngü ya da ikinci bir deyim yoktur  +2
++ row  S2  yalnızca bağdaştırıcılar  gövdedeki her çağrı bağdaştırıcı listesindedir ya da bir alan erişimidir; aritmetik yoktur ve bir karakter kümesi ya da algoritma adı (`"UTF-8"`, `"SHA-256"`) dışında değişmez yoktur  +3
++ row  S3  gidiş dönüş  tek bir zincir bir gösterimi hem terk eder hem ona yeniden girer: `.s … .tt`, `.toString … .tt`, `.stdlib … .to[…]`, `Array.unsafeJvm … Array.unsafeFrozen`, bir Java çağrısı çevresinde `.s … .nn.tt`  +3
++ row  S4  dönüştürme fiili  ad `to`, `from`, `as`, `make`, `mk`, `convert`, `lift`, `wrap` ya da `unwrap` ile başlar ve ardından büyük bir harf gelir ya da tam olarak `text`, `string`, `bytes`, `number`, `decimal`, `hex`, `key` ya da `node` olur  +1
++ row  S5  mevcut bir işlemin eşanlamlısı  ad `toList`, `toMap`, `toSeq`, `toArray`, `text`, `show`, `render`, `str`, `string`, `bytes`, `optional`, `orNull` ya da dönüş türünün küçük harfle yazılmış adıdır  +2
++ row  S6  saf yönlendirici  gövde, parametreleri değiştirmeden ve sırayla geçiren, belki bunlardan birine tek bir bağdaştırıcı uygulayan, tek bir metoda ya da yapıcıya yapılan tek bir çağrıdır  +3
++ row  S7  bire bir merdiven  gövde, her durumun `pattern => Constant` ya da `pattern => Wrap(binding)` olduğu, koruma ve başka mantık içermeyen bir `match` ifadesidir  +2
++ row  S8  yalnızca biçim belirten dönüş türü  bildirilen dönüş türü `Text`, `String`, `Data`, `Array[Byte]`, `List[…]`, `Map[…]`, `Seq[…]` ya da `Unit` olur  +1
++ row  S9  tek parametre  metot tam olarak bir değer parametresi alır  +1
++ row  S10  dönüştürme given'ı  bildirim bir `given … Conversion[A, B]` olur (bu `true` olduğunda S4, S5 ve S6 için `false` yanıtlayın)  +3
++ row  X1  başarısızlığı ele alır  gövde `raise`, `abort`, `mitigate`, `safely`, `lest`, `Optional`, `Unset`, `.or(`, `try`, `panic` ya da korumalı bir durum içerir  −3
++ row  X2  hesaplar  gövde değerler üzerinde aritmetik yapar, `0`, `1` ya da bir taban dışında sayısal bir değişmez kullanır, üç ya da daha fazla parçayı birleştirir, döngü kurar ya da özyineleme yapar  −3
++ row  X3  bir yorumla gerekçelendirilmiş  tanım üzerindeki ya da üstündeki satırdaki bir yorum `compiler`, `crash`, `macro`, `boundary`, `workaround`, `JVM` ya da `Java` sözcüğünü anar  −2
++ row  X4  kodek ailesi adı  ad `read`, `write`, `parse`, `decode`, `encode`, `serialize` ya da `deserialize` ile başlar  −2
+
+% 1 1 0 0688c462558e17231c1640ef5af93097
+
+@ 0 3 0 0085533bd01fa70d1cb393ea58d6f6d3
++ Ardından yalnızca bu sözcük dağarcığından bir `replacement` seçin — çağrı noktasının bunun yerine
++ kullanması gereken soyutlama — ya da karar veremiyorsanız `none`. Girdiler boşluklarla ayrılır; yalnızca
++ `inline at call site` tek bir girdidir:
+
+% 2 1 0 05ed5d9ac9283fd60fb817a0b5db77e4
+
+% 0 1 0 02959b3bf631169e1ab4b50ef030415b
+
+% 0 1 0 1802b44b90f7d04a1e448e7a498bb2e4
+
+% 0 1 0 0f3c3112183c0a771a01186b4f0cc4a8
+
+% 0 1 0 01420cc4e4f017e2187098d048c947f0
+
+% 1 1 0 03fddfc979282cbc05e034c916f3e252
+
+@ 0 1 0 0d2c4b10ee77f65e19eff6a317fccdfd
++ Son olarak, gövdenin kararı belirleyen parçasını alıntılayan tek cümlelik bir `reason` verin.
+
+@ 0 1 0 10bc71774229126d01269e0b4f876055
++ ### Çıktı
+
+@ 0 1 0 08152ab1013a22aa07df4134192ec7e7
++ Her aday için bir nesne içeren, verilen sırayla bir JSON dizisi döndürün; başka hiçbir şey döndürmeyin:
+
+% 0 1 0 169dd671eb57630c0371b3518946361b
+
+% 0 1 0 07cc27e2d218795d08cccc85a87f9f76
+
+% 0 1 0 1311a3b6e7e1f68f038c056ba24c8f2c
+
+% 0 1 0 121be430bc8ba18d15e748661d1d066c
+
+% 0 1 0 05671ff61c5741180a2a54dc75048785
+
+% 0 1 0 1c94d4a8994875f10ffcd259c20bcde2
+
+% 0 1 0 17caab2e3d549d9c1773010d5d06dcbd
+
+% 1 1 0 14e2c39b3d50aa541fde636e687d2145
+
+% 0 1 0 04bce149f69e92cb19b2d1170c717336
+
+@ 0 3 0 09c0fda9877124eb16bc1367c1102955
++ flare puanı boolean değerlerden yeniden hesaplar (küçük bir modelin aritmetiğine güvenilmez), kendi
++ sinyallerini ekler ve `replacement` değerini sözcük dağarcığına göre doğrular; böylece uydurulmuş bir API
++ sayıma giremez. Kuralın `signal` satırlarını ekler:
+
+% 2 1 0 09d78df2d57aa5b5170752fec1106faa
+
+% 0 1 0 0f3305af5cded8f81f8b45960dac6106
+
+@ 0 9 0 097d08d011024e650e6407fa62eb0cc7
++ column  Ne zaman
++ column  Puan
++ row  `local`  yerel bir `def`  +2
++ row  `private`  bir `private` tanım  +1
++ row  `calls 1`  kapsamda tek bir çağrı noktası  +2
++ row  `calls 2`  kapsamda iki çağrı noktası  +1
++ row  `calls 4+`  kapsamda dört ya da daha fazla çağrı noktası  −1
++ row  `duplicate`  başka bir tanımda (parametreleri yeniden adlandırılmış olarak) birebir kopyalanmış bir gövde  +3
++ row  `one-liner`  tanımın tamamı tek satırda  +1
+
+% 1 1 0 0f2d255e1200720118f88e484804fbdd
+
+@ 0 1 0 07c68ab8a7761a9a13572b6f277fe514
++ Sayım, toplamın en üstünden başlayarak kuşaklar halinde ele alınır:
+
+% 2 1 0 113ac38ff5fd24b5045d4220ee58f271
+
+% 0 1 0 01d7e442bd908fed17eaa520ea18005a
+
+@ 0 5 0 143c33c4165d0bb91b02bdb37b89dd89
++ column  Toplam
++ row  **kesin**  10 ya da daha fazla
++ row  **olası**  5 ile 9 arası
++ row  **zayıf**  0 ile 4 arası
++ row  **meşru**  0'ın altında
+
+% 1 1 0 0388a6626839f4b41dfd4643f44c2474
+
+@ 0 1 0 0deb34ee4e7a892a05669a9350343b70
++ ## Çözümlü örnekler
+
+% 2 1 0 008b11b121951aaf08f8790be0bb5fc2
+
+@ 0 2 0 0f7d115cfb45588900da751f08477056
++ column  Aday
++ column  İşaretler
+
+% 0 1 0 1e85717c441e925b00892c1d7f670e4f
+
+@ 0 7 0 01f6184fdd38e67e1bb7fcb33b56abd1
++ column  Sürücü
++ column  Toplam
++ row  yerel `def bytes(text: Text): Data = Array.unsafeFrozen(text.s.getBytes(UTF_8).nn)`  S1 S2 S3 S5 S8 S9  12  yerel, tek çağrı, tek satır  17
++ row  altı dosyada `private def tag(out: Scribe[Byte], char: Char): Unit = out.append(char.toByte)`  S1 S2 S6 S8  9  özel, kopyalanmış, tek satır  14
++ row  `private inline def kebab(s: String): Text = Text(s)`  S1 S2 S6 S8 S9  10  özel, iki çağrı, tek satır  13
++ row  `private def normalise(text: Text): Text = text.s.replace("proscenium.", "").nn.tt`  S1 S3 S8 S9  7  özel, tek çağrı, tek satır  11
++ row  `def monthName(month: Mensual): Text = month.toString.tt`  S1 S2 S3 S8 S9  10  genel, tek çağrı  12
+
+% 0 1 0 1e2f8e0769b00a9e052361f4af6a6dc1
+
+@ 0 3 0 02f203b99ca8a34f1c050c4dc0af6e7b
++ row  `private def typeKindToFrame(kind: jlc.TypeKind): Frame = kind match …`  S4 S7 S9  4  özel, tek çağrı  7
++ row  `def toJulianDay(date: Date): Int = … arithmetic …`  S4 S9 X2  −1  üç çağrı  −1
++ row  `def parseHeader(text: Text): Header raises ParseError = …`  puanlamadan önce adı nedeniyle dışlanır  —  —  —
+
+% 1 1 0 1fa8cbfc7c33bd220f2fd53bed3dafca
+
+@ 0 3 0 00ce6f23f0023c3f1b998086ffbe0aac
++ İlk beşi sayımın kesin kuşağıdır: her biri zaten var olan bir yerine geçenle birlikte saf yeniden
++ sarmadır. Merdiven olasıdır ve enum'un bir metot mu yoksa bir `Extractable` mı edineceğine bir insan
++ karar verir. Son ikisi, dışlamaların ve X ölçütlerinin dışarıda tutmak için var olduğu şeylerdir.
+
+@ 0 1 0 160e0bac3849e02e11ce3cc3ed77dc58
++ ## Tuzaklar
+
+@ 0 2 0 0537697278df75fa0bd68ab547a71a1e
++ `Convertible` örneği olmayan bir tür üzerinde elle yazılmış bir `toList` yüksek puan alır ve almalıdır: çözüm
++ örneği eklemektir, başka hiçbir şey işe yaramadığı için yardımcıyı tutmak değil.
+
+@ 0 3 0 140b790b80d018251dd14081cb2e8efb
++ Bir genel fonksiyona dahili bir ad vermek için var olan özel bir yönlendirici (`private def
++ number = Css.number`) saf yönlendirici olarak puanlanır. Genellikle öyledir; istisnalar bir yorumu
++ hak eder ve bu yorum da X3'ü tetikler.
+
+@ 0 3 0 09f7d16f7f9ea7d7044f3ce6b26b824b
++ Çıkarıcı, genel bir tanımı yalnızca bir `given Conversion`, bir gidiş dönüş ya da içinde hiç mantık
++ bulunmayan tek satırlık bir bağdaştırıcı zinciri olarak kabul eder; özel ya da yerel bir tanımı ise ayrıca bir dönüştürme
++ fiiliyle ya da kısa bir gövdedeki bir bağdaştırıcı çağrısıyla. Kuralın `gate` satırlarıyla genişletin ya da daraltın.
+
+@ 0 4 0 08073831ad758c7d0052682ceb59fff6
++ Model belirlenimci değildir. Sayım, savunulacak bir sayı değil, üzerinde çalışılacak bir sıralamadır;
++ boolean değerler, şaşırtıcı bir puan koda göre denetlenebilsin diye kaydedilir ve bir karar
++ tanımın özetiyle tutulur; böylece yeniden çalıştırma modele yalnızca değişmiş tanımları sorar
++ — ya da yönerge değiştikten sonra bir kez hepsini.

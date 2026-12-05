@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 2 0 1929cda851f58baa1629c06d27d88cdc
++ Tamamlanma koşulu: modül testler, hata sayfaları ve bir `doc/work/soundness/modules/` konusuyla birlikte yayımlanır ve
++ RFC 7515/7516 örnek vektörlerini gidiş-dönüş olarak işler.
+
+@ 0 2 0 162c48f835fd768f0a9cfd9f73a3682c
++ Tamamlanma koşulu: modül testler, hata sayfaları ve bir `doc/work/soundness/modules/` konusuyla birlikte yayımlanır ve
++ standart TOML uyumluluk takımını geçer.
+
+@ 0 2 0 1385aacb6e88e9540bce32e054ba8a53
++ Tamamlanma koşulu: modül testler, hata sayfaları ve bir `doc/work/soundness/modules/` konusuyla birlikte yayımlanır ve
++ betiklenmiş bir kayıt ve doğrulama töreni, bir başvuru doğrulayıcısına karşı başarılı olur.
+
+@ 0 2 0 1358c2667696ccd4117c4bca7d69240c
++ Tamamlanma koşulu: modül testler, hata sayfaları ve bir `doc/work/soundness/modules/` konusuyla birlikte yayımlanır ve
++ bir başvuru HTTP/3 sunucusu ve istemcisiyle birlikte çalışır.
+
+@ 0 2 0 03cdd5b8ffa5b93710b6b0e94e148d08
++ Tamamlanma koşulu: modül testler, hata sayfaları ve bir `doc/work/soundness/modules/` konusuyla birlikte yayımlanır ve
++ betiklenmiş bir oturum, bir başvuru IMAP sunucusuna karşı başarılı olur.

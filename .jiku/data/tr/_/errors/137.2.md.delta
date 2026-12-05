@@ -1,0 +1,29 @@
+jiku 2 language
+
+% 0 1 0 0f1fc0986cbdbd7c0e9ffb1209c4c120
+
+@ 0 1 0 18b727aa733ee7710eda9ac95b1d1d52
++ Bağlayıcının ihtiyaç duyduğu yerel bir araç `PATH` üzerinde olmadığında bildirilir.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Neden
+
+@ 0 3 0 09fffb1ab7d0a0b11f5c7079248322ca
++ Yerel bir ikili dosyanın ya da bir Android paketinin bağlanması, JVM'in sağlamadığı
++ araçları kabukta çalıştırır — yerel bağlama için `clang`, bir APK için ise R8 ve imzalama araçları. Bu hata,
++ bulunamayan aracı adlandırır.
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Çözüm
+
+@ 0 1 0 181c427c5ae66d56030a5179d4e9ed65
++ Adı verilen aracı kurun ya da derlemeyi çalıştıran sürecin `PATH` değişkenine ekleyin.
+
+@ 0 1 0 0b71e6280b1370aa1e108b1a528a55e4
++ > Bu hata daha önce `CompilerError` ile çakışan `↯/s.137.3` kodunu kullanıyordu.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Ayrıca bakınız
+
+@ 0 1 0 14ebaa7ce423e2b41522f803fe786b5d
++ - Kaynak: `lib/anthology/src/core/anthology.Toolchain.scala`

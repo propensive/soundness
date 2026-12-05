@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 8 0 1a6ea9e0fc8bb9c31efafb454b61a7cb
++         `function.digestion()` yeni, dışlayıcı bir biriktirici döndürür; bir sağlayıcının algoritma başına
++         metodu (`sha2(bits)`, `blake3`, `crc32`) bunlardan birini döndürür ve `Hash` onu sarar.
++     entry #digestion   tek bir hesaplama için taze, dışlayıcı bir `Digestion`
++   entry .javaBaseHashing   `providers.javaBaseProvider` içe aktarıldığında `JavaBaseHashing`
++       `Hashing`'in örtük kapsamında, `Provider.JavaBase.type` işaretleyicisinden türetilen bir given;
++       böylece JDK sağlayıcısını ada göre içe aktarmak, ikinci bir içe aktarma olmadan karma hesaplamayı etkinleştirir. JVM'de
++       `MessageDigest` ve `java.util.zip`'tir; başka yerlerde aynı ad
++       saf Scala `SoundnessHashing`'e yönlendirir.

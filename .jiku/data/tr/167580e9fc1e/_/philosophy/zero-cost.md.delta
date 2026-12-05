@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1331d587038b96e510e95b4bf50eca28
++ [Metaprogramlama](/doc/soundness/modules/metaprogramming.md) modülü kısmen bunu mümkün kılmak için
++ vardır: derleyicinin ne ürettiğine dair bir iddia öne sürmeye değerse, her derlemede
++ denetlenmeye de değer.

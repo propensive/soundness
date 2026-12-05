@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 4 0 1b1113efe3b8acc60d20ec0829f77660
++ Bir alanın türü de çözülebilir olmalıdır: kendi çözücüsü olan bir tür, başka bir case class,
++ bir numaralandırma ya da bir sealed trait. Bunlardan hiçbiri olmayan bir tür derleme hatasıdır ve ileti
++ alanı, alanın ait olduğu case class'ı ve kodu çözülemeyen türü belirtir. `Poison` sıradan bir
++ sınıf olduğunda, bir `Vial(label: Text, contents: Poison)` şu iletiyle reddedilir:
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 12b01ab296b747291fc7be536f684132
+
+% 0 1 0 13a2ce2895d6cfab1d6f772d7f114000
+
+% 0 1 0 1910e7b5a183003019c7ef2d078a77bc
+
+% 1 1 0 11c31f98aa9aa3a4088a2a955d213950
+
+@ 0 4 0 01462b0fd03e7af10fcc63ddd7f6cc77
++ Bir `Vial` kodlamak da, bir `Json.Encodable` bulunmadığı için aynı sözlerle reddedilir.
++ [Türetme](derivation.md#when-derivation-fails), bir türetmenin başarısız olabileceği diğer yolları
++ açıklar; [Kod çözme](decoding.md) ise bir JSON dizesi gibi tek bir metin değerini
++ kişinin kendi türüne dönüştüren çözücüleri anlatır.

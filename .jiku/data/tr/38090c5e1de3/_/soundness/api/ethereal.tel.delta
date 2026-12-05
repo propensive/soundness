@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 10 0 1b05c2c20b8cc8d10c46a37a3628e3a6
++   entry .Composition   şemanın tabanı ile katmanlarından bazıları ve bu bileşim altında yazılan belgelerin taşıdığı imza
++       Bileşimi, daemon'ın yayımladığı `.acceptance` değerine bakarak başlatıcı seçer;
++       daemon da kendisine yazılan bileşim altında yanıt verir. `interrupts`, bileşimin
++       `interrupts` katmanını içerip içermediğini belirtir.
++   entry .base   yalnızca şemanın tabanından oluşan bileşim; her başlatıcı bu bileşim altında yazabilir
++   entry .layered   taban ile `interrupts` katmanından oluşan bileşim
++   entry .acceptance   daemon'ın okuyabildikleri, bir başlatıcının bağlanmadan önce bakması için: taban ve sahip olduğu her katman
++   entry .recognize   bir oturumun ilk belgesinin iletisi, yazıldığı bileşimle birlikte
++       Önce en zengin bileşim denenir ve oturumun geri kalanı, bulunan bileşim
++       altında okunur ve yazılır.
+
+@ 0 13 0 1b941d28e5fa9e3c11cf3d8ac7dde519
++           `canonical` işlenmiş kip ister; `echo` da ayarlanmışsa yankıyla; yankısız kanonik kip
++           parolanın okunma biçimidir; hiçbir bayrağın olmaması ham kiptir. Başlatıcı
++           hiçbir şey yanıtlamaz ve sahibi olmadığı bir terminali olduğu gibi bırakır.
++           `Resident#cooked` ve `Resident#concealed` onu gönderir.
++
++           `interrupts` yalnızca şemanın `interrupts` katmanı altında taşınır. Ham kipte
++           Ctrl-C, Ctrl-\ ve Ctrl-Z tuşlarını sinyal üretir hâlde bırakır; böylece klavyesini
++           okumayan bir çağrı da bu tuşlarla kesilebilir. Çağrı stdin'i ham kipte ilk kez
++           okuduğunda bu tuşlar stdin üzerinde bayta dönüşür ve bu geri alınmaz.
++       entry #canonical   işlenmiş kip; false olduğunda ham kip
++       entry #echo   terminalin yazılanı yankılayıp yankılamadığı
++       entry #interrupts   ham kipte, sinyal üreten tuşların terminale bırakılıp bırakılmadığı
++     entry .Closed   adlandırılan akış okuyucusunu yitirmiştir

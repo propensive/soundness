@@ -1,0 +1,368 @@
+jiku 2 language
+
+@ 0 16 0 13e22056b4a2d0e1198d61f81d27ab8b
++     - Biçim türlerdedir. Bir `Series[x, y]` adlandırılmış bir nokta dizisidir; apsis türü
++       ekseni belirler: bir `Text`, bir enum ya da bir `Chart.Category` `Categorical`, bir sayı, bir
++       `Duration`, bir `Instant` ya da herhangi bir `Quantity` ise `Continuous` olur. `Samples[y]` ham
++       ölçümlerdir, `Chart.Estimate` aralığıyla birlikte bir değer, `Noted` notlu bir değerdir ve
++       `Weighted`, `Progressive` düğümlerden oluşan bir `Dag` bir bağımlılık çizgesidir.
++     - Çeşit bir değerdir — `Bars()`, `StackedBars()`, `Lines()`, `Scatter()`, `Pie()`,
++       `Histogram()`, `Boxes()` ya da `Annulus()` — ve `data.chart(kind)` yalnızca bir
++       `Plottable` örneği bu çeşidin verinin biçimini çizebildiğini söylediğinde derlenir: üç serinin pastası ya da
++       kategori etiketlerinden geçen bir çizgi bir derleme hatasıdır.
++     - Uyum — her eksenin aralığı, dönüşümü ve kademeleri — eksenin değer türüne göre seçilen bir
++       `Calibration` tarafından belirlenir; kapsamdaki bir given, `calibrations` paketinden bir
++       içe aktarma ya da çeşide verilen bir argüman bunu geçersiz kılar. Sonuç bir `Scale` ya da `Bands` olur: düz
++       veri; bir grafiğin yeni verinin eksenlerine hâlâ sığıp sığmadığını anlayabilmesi de bu sayededir.
++     - Stil bir `Chart.Style` değeridir — varsayılan olarak `Chart.Standard` —; çizilen her bileşen
++       için bir metodu, rollerine göre adlandırılmış renklerden oluşan bir `ChartPalette` ve yerleşim için
++       metni ölçen bir `FontMetric` vardır.
+
+@ 0 15 0 0b4d606da576c8551e93c8470c9d5c62
++         Bir etiketin bağlantı noktası `#point`, metni o noktanın doğru tarafına koyan `Lettering.Anchor`
++         ve `Lettering.Baseline` ile birlikte. `Chart.Cartesian#tickLabel`, `#pointLabel` ve
++         `Pie.Style#wedgeLabel` bunu alır: konumu seçmek cartouche'a düşer, çünkü bir
++         etiket bir çakışmadan kaçınmak için noktasının başka bir tarafına ya da bir kılavuz çizgiyle
++         noktadan uzağa taşınmış olabilir; stil metni `at.point` noktasına `at.anchor` ve
++         `at.baseline` ile çizer ve noktaya kendi dönüşümlerini uygular.
++     entry .of   yerleştirilmiş bir cartouche `Caption.Position` için bağlantı
++         Noktasının doğusundaki metin orada başlar ve dikeyde ona göre ortalanır;
++         batısındaki metin orada biter; kuzeyindeki metin üzerine oturur (alfabetik taban çizgisi),
++         güneyindeki metin ondan sarkar; çapraz bağlantılar ikisini birleştirir ve `Center` ortada
++         ve ortadadır.
++     entry #point   bağlantı noktası, çizimin koordinatlarında
++     entry #anchor   `text-anchor`: noktanın metnin başı, ortası ya da sonu olduğu
++     entry #baseline   `dominant-baseline`: gliflerin hangi çizgisinin noktaya denk geldiği
++   entry .Style   her grafik çeşidinin paylaştığı şey: tuval, yazı, gösterge ve ortak bileşenlerin çizimi
+
+@ 0 31 0 1eb75621d0b7e1eb0853c30537c1bf8b
++     entry .standard   içe aktarma gerektirmeyen varsayılan stil: `Chart.Standard()`
++         Bir companion given'ıdır, bu yüzden sözcüksel kapsamdaki herhangi bir `Chart.Standard` (ya da başka bir stil) given'ı
++         ondan önce gelir.
++     entry #width   çizimin genişliği, piksel cinsinden
++     entry #height   çizimin yüksekliği, piksel cinsinden
++     entry #inset   çizimin kenarı ile çizilen her şey arasındaki kenar boşluğu, piksel cinsinden
++     entry #font   her metin parçasının dizildiği yazı, bir `Font in Web`
++     entry #fontSize   bileşenler arası boşlukların türetildiği yazı boyutu, piksel cinsinden
++     entry #legend   göstergenin yeri, bir `Chart.Legend`
++     entry #gap   bileşenler arasındaki boşluğun birimi: yazı boyutunun onda dördü
++     entry #fontStyle   bir renkteki metin parçası için CSS: `font-size` ve `fill`
++         Yüzün kendisi burada değildir; o, yazının `font` değeridir. Bir geçersiz kılma
++         harf aralığı ya da kalınlık gibi özellikler ekleyebilir.
++     entry #lettering   bir noktaya metin dizer: her etiket, başlık ve gösterge girdisi buradan geçer
++         Konumda bağlantı, taban çizgisi, rengin `#fontStyle` değeri, stilin `#font` değeri ve
++         varsa dönüşümlerle bir savagery `Lettering` oluşturur. Bunu geçersiz kılmak bir grafiğin
++         tüm metnini bir kerede yeniden biçimlendirir; daha özel kancalar (`tickLabel`, `legendLabel`, …) onu çağırır.
++     entry #backdrop   her şeyin arkasındaki şekiller: paletin arka plan rengiyle bir dikdörtgen
++         İlk olarak, `backdrop` parçası olarak çizilir; böylece koyu bir paletin yazısı sayfanın
++         beyazının üzerine dizilmez. Saydam bir grafik için `Nil` döndürecek biçimde geçersiz kılınır.
++     entry #legendLineHeight   bir gösterge girdisinin yüksekliği: yazı boyutunun 1,6 katı
++     entry #swatchSize   bir gösterge renk örneğinin kenarı: yazı boyutu
++     entry #swatch   bir gösterge girdisinin adının yanındaki renk örneği: varsayılan olarak dolu bir kare
++         Renk örneğinin sol üst köşesini, serinin rengini ve indeksini alır; böylece bir stil
++         bir seri için çizgi örneği, bir başkası için kutu çizebilir.
++     entry #legendLabel   bir gösterge girdisinin adı, renk örneğinin sağına dizilir
++     entry #leader   noktasından uzaklaşmak zorunda kalan bir etiketten o noktaya geri uzanan çizgi
++         Varsayılan olarak bir piksellik çizgili bir çoklu çizgi. Bir noktanın notu ya da bir pasta diliminin yüzdesi,
++         noktasının her tarafı dolu olduğunda bir kılavuz çizgiyle uzağa taşınır; çizgiyi
++         biçimlendirmek ya da bastırmak için bu geçersiz kılınır.
++   entry .Cartesian   apsisi ve ordinatı olan her grafiğin paylaştığı şey: eksenler, ızgara, başlıklar, işaretçiler
+
+@ 0 41 0 00ffe8847baa828707377af59d3ff735
++     entry #pitch   bir kademenin eksen boyunca istediği yer, piksel cinsinden: eksenin kaç çentik alacağı
++         `L` uzunluğundaki bir eksene `L / pitch` kademelik bir bütçe verilir; cetvel bu bütçe içinde
++         yuvarlak adımlar seçer ve etiketleri yine de çakışacak bir apsise daha azı verilir.
++     entry #tickLength   bir çentiğin eksen çizgisinin ötesine ne kadar uzandığı, piksel cinsinden
++     entry #grid   ana kademelerde ızgara çizgilerinin çizilip çizilmeyeceği
++     entry #abscissaTitle   apsis için bir başlık ya da türünün sağladığı başlık için `Unset`
++         Bir nicelik ekseni türünden gelen boyutu ve birimiyle başlıklandırılır, `distance / m`;
++         burada verilen bir başlık adın yerini alır ama birimi korur: `tide height / m`.
++     entry #ordinateTitle   ordinat için bir başlık ya da türünün sağladığı başlık için `Unset`
++     entry #strokeWidth   bir seri çizgisinin ve bir kutu grafiği medyanının kalınlığı, piksel cinsinden
++     entry #markerRadius   bir noktanın işaretçisinin yarıçapı, piksel cinsinden
++     entry #axisLine   bir eksenin bir ucundan öbür ucuna çizgisi
++     entry #arrowhead   bir eksenin uzak ucundaki işaret; varsayılan olarak hiçbir şey
++     entry #axisBreak   aralığı sıfırı dışarıda bırakan doğrusal bir eksenin başlangıç ucundaki işaret; varsayılan olarak hiçbir şey
++         Yalnızca sıfırın üzerinde başlayan ya da altında biten doğrusal bir ölçek için çağrılır; bu,
++         okuyucunun aksi hâlde eksenin sıfırdan başladığını varsayabileceği durumdur.
++     entry #gridLine   `#grid` ayarlıysa, bir ana kademede çizim boyunca uzanan bir ızgara çizgisi
++     entry #tick   bir kademedeki çentik işareti: apsisten aşağı, ordinattan sola doğru
++         `major`, logaritmik bir eksendeki `2`–`9` katları gibi etiketsiz bir ara kademe için
++         false olur.
++     entry #tickLabel   bir kademenin etiketi, düzenlemenin seçtiği bağlantıda
++         Çentiğinin `tickLength + gap` ötesine dizilir: apsisinkinin altına, ordinatınkinin yanına.
++         Komşusuyla çakışacak bir etiket çizilmez, gizlenir. Etiketleri döndüren ya da taşıyan
++         bir geçersiz kılma `#labelRoom`'u da geçersiz kılmalıdır ki yerleşim doğru alanı
++         ayırsın.
++     entry #labelRoom   bir eksenin çentiklerinin ve etiketlerinin çizgisinin ötesinde kapladığı, yerleşimin ayırdığı alan
++         Apsis için çentik, boşluk ve bir satır metin; ordinat için çentik,
++         boşluk ve kapsamdaki `FontMetric`'in ölçtüğü en geniş etiket.
++     entry #titleRoom   bir eksen başlığının kapladığı alan: yazı boyutunun 1,6 katı
++     entry #axisTitle   bir eksenin başlığı: apsisin ortasının altında ya da ordinatın yanında dik olarak
++         Ordinatın başlığı çizimin sol kenarına dizilir ve bağlantı noktası etrafında saat yönünün tersine
++         doksan derece döndürülür.
++     entry #marker   bir noktadaki işaret: `#markerRadius` yarıçaplı dolu bir daire
++         Seri indeksini alır, bu yüzden işaretçiler seriye göre farklılaşabilir.
++     entry #errorBar   bir değerin alt sınırından üst sınırına uzanan, başlıklı çubuk
++         Bir `Estimate` için çizilir: `top` ile `bottom` arasında dikey bir çizgi ve her uçta
++         yarı genişliği `cap` olan yatay bir başlık, paletin eksen renginde.
++     entry #pointLabel   bir `Noted` değerin taşıdığı not, işaretçisinin yanına dizilir
++         Varsayılan olarak sağa ya da düzenlemenin diğer etiketlerden, işaretçilerden ve çizgilerden
++         boş bulduğu taraf hangisiyse oraya, verilen `Chart.Anchoring` ile.
++   entry .Standard   her grafik çeşidinin varsayılan stili, adlandırılmış parametrelerden oluşan bir case class olarak
+
+@ 0 10 0 1ea757ae3d2bbe040d999cd014c371e0
++         `Series#categorical`'ın sayısal bir apsisten ürettiği ya da elle sarmalanan herhangi bir şey:
++         `Category(42)`'nin etiketi `t"42"`'dir. Bir `Category`, `#label`'ı aracılığıyla `Categorical`'dır.
++     entry .apply   `Category(value)`: gösterilebilir herhangi bir değerle etiketlenmiş bir kategori
++     entry #label   etiket, metin olarak
++   entry .Estimate   içinde bulunduğuna inanılan aralıkla birlikte bir değer; hata çubuklarıyla ya da bir bantla çizilir
++       `Estimate(value, lower, upper)`: güven aralığıyla bir ortalama, çeyrekleriyle bir
++       medyan. `value` aracılığıyla `Continuous`'tur ve `bounds` değeri `(lower, upper)`'dır; böylece bir
++       serpme grafiği ya da çubuk grafik her birinin içinden bir hata çubuğu çizer (`Chart.Cartesian#errorBar`)
++       ve bir çizgi grafiği sınırlar arasını yarı saydam bir bantla doldurur (`Lines.Style#band`);
++       sınırlar eksenin kapsamına da sayılır, böylece aralığın tamamı eksende yer alır.
+
+@ 0 7 0 1ae1e1406221b5c706ba5aae8c827ddc
++       Bir `Series[x, y]`, bir ad ve `(x, y)` çiftlerinden oluşan bir `Sequence`'tir. Apsis türü
++       ekseni belirler: bir `Text`, enum ya da `Chart.Category` `Categorical`'dır ve `Bars`, `StackedBars`
++       ve `Pie`'a uyar; bir sayı, `Duration`, `Instant` ya da `Quantity` `Continuous`'tur ve
++       `Lines` ile `Scatter`'a uyar. Ordinat her zaman `Continuous`'tur ve bir `Chart.Estimate`
++       (hata çubuklarıyla ya da bantla çizilir) ya da bir `Noted` değer (işaretçisinin yanında etiketlenir) olabilir.
++       Birden çok seri, onların herhangi bir koleksiyonudur — bir `List`, `Set` ya da `Sequence` —, çünkü
++       çeşitlerin `traversable` örnekleri seri üzerinden dolaşılabilen her şeyi kapsar.
+
+@ 0 28 0 1a4c237d3585df5f11c9cc38340c5cff
++   entry .int   bir `Int`, değeriyle
++   entry .long   bir `Long`, değeriyle
++   entry .double   bir `Double`, kendisiyle
++   entry .float   bir `Float`, değeriyle
++   entry .f64   bir hypotenuse `F64`, değeriyle
++   entry .quantity   herhangi bir `Quantity`, kendi birimlerindeki büyüklüğüyle; bu birimler ekseni adlandırır ve başlıklandırır
++       Bir inline given: birimler ve niceliğin boyutu grafiğin oluşturulduğu yerde türden
++       okunur; böylece `Quantity[Metres[1]]` ekseni `distance / m`, `Metre/Second`
++       değerlerinden oluşan bir eksen ise `velocity / m·s¯¹` başlığını alır; birimler Soundness'ın
++       her yerinde olduğu gibi yazılır. Bir stilin `abscissaTitle` ya da `ordinateTitle` değeri adın yerini alır
++       ve birimi korur. Saniyeler için daha özel olan `.duration` önceliklidir.
++   entry .QuantityContinuous   `.quantity`'nin ardındaki sınıf: tek bir `Quantity` türü için notasyonuyla bir `Continuous`
++       Anonim değil adlandırılmıştır, çünkü aksi hâlde bir inline given sınıfı her açılım
++       noktasında çoğaltırdı. Normalde kullanıcı tarafından yazılmaz.
++   entry .duration   bir aviation `Duration`, saniyeleriyle, saat adımlı ve `time` başlıklı bir eksende
++       Notasyonu `Spacing.Sexagesimal` ve `Labelling.Interval`'dır: kademeler
++       saniyelere, yarım dakikalara, dakikalara, saatlere düşer ve kendi birimlerini taşır, `250ms`, `1m30s`.
++   entry .instant   bir aviation `Instant`, epoch'tan bu yana saniyeleriyle, günün saati olarak etiketlenir
++       Zaman çizelgesinin çözünürlüğü ne olursa olsun. Notasyon `Labelling.Clock` ile
++       altmışlıktır, böylece kademeler UTC'de `01:01:01` biçiminde okunur.
++   entry .estimate   bir `Estimate`, değeriyle; aralığı sınırlar olarak
++   entry .noted   bir `Noted` değer, değeriyle; notu ek açıklama olarak
++   entry #position   değerin eksende bulunduğu yer, sayı olarak
++   entry #bounds   değerin çevresindeki aralık ya da `Unset`
++       Bir hata çubuğu ya da bant olarak çizilir ve eksenin kapsamına dahil edilir.
++   entry #annotation   değerin işaretçisinin yanına dizilecek not ya da `Unset`
++   entry #notation   bu türden bir eksenin nasıl aralıklandırıldığı, etiketlendiği, adlandırıldığı ve birimlendirildiği: bir `Scale.Notation`
++       Geçersiz kılınmadıkça yalın sayılarla, ad ya da birim olmadan ondalık aralıklama.
+
+@ 0 12 0 1e91be3138666d1404694f750dd2d81f
++         `Chart.Cartesian`'ı genişletir. `StackedBars.Style` ve `Histogram.Style` de sırayla bunu
++         genişletir, bu yüzden bir `bar` geçersiz kılması üç çeşidin hepsine uygulanır.
++     entry #barGap   bir kategorinin bandında çubuk grubunun çevresinde boş bırakılan oran
++         `Chart.Standard`'da `0.25`: grup bandın dörtte üçünü kaplar.
++     entry #bar   tek bir çubuk, sol üst köşesinden genişliği ve yüksekliğiyle, serinin renginde
++         Varsayılan olarak dolu bir `Rectangle`. Köşe, pozitif bir çubuğun tepesi ya da negatif bir
++         çubuğun sıfır çizgisidir; böylece dikdörtgen her zaman aşağı doğru uzanır.
++   entry .series   tek bir kategorik seri çubuk olarak çizilebilir
++       `x is Categorical`, `y is Continuous` ve `y is Calibration` gerektirir.
++   entry .traversable   kategorik seriler üzerinden dolaşılabilen her koleksiyon çubuk olarak çizilebilir
++       Dolaşım kanıtı önce çözülür, çünkü `x` ve `y`'yi belirleyen odur.
++   entry #ordinate   ordinat için bir kalibrasyon ya da değer türü için verilen kalibrasyon için `Unset`
+
+@ 0 14 0 0a28255497c249961392a9a9a764f05b
++         `Chart.Cartesian`'ı parametre olarak `#markers` ve `#smoothing` ile ve üç kancayla
++         genişletir. Her birine serinin rengi ve indeksi verilir, böylece çizgiler seriye göre farklılaşabilir.
++     entry #markers   her noktaya bir işaretçi çizilip çizilmeyeceği
++     entry #smoothing   çizginin ne kadar yumuşatılacağı: Kalman ölçüm gürültüsünün süreç gürültüsüne oranı
++         Sıfır, çizgiyi noktalardan geçirir; daha büyük bir oran her ölçüme daha az güvenir
++         ve daha çok yumuşatır. Bkz. `Kalman.smooth`.
++     entry #line   bir serinin noktalarından geçen çizgi: `strokeWidth` kalınlığında çizilmiş bir çoklu çizgi
++     entry #band   bir serinin üst ve alt sınırları arasındaki alan: %20 opaklıkla doldurulmuş kapalı bir çoklu çizgi
++         Noktalar üst sınırlar boyunca gider ve alt sınırlar boyunca geri döner.
++     entry #lineMarker   `#markers` ayarlıysa bir noktadaki işaretçi: varsayılan olarak `marker`
++   entry .series   sürekli eksenli tek bir seri çizgi olarak çizilebilir
++   entry .traversable   bu tür seriler üzerinden dolaşılabilen her koleksiyon çizgi olarak çizilebilir
++   entry #abscissa   apsis için bir kalibrasyon ya da türü için verilen kalibrasyon için `Unset`
++   entry #ordinate   ordinat için bir kalibrasyon ya da türü için verilen kalibrasyon için `Unset`
+
+@ 0 10 0 18f50cd499b27cd503dee585054eb359
++         `Chart.Cartesian`'ı genişletir. Bıyıklar, başlıklar ve medyanlar paletin eksen
++         renginde; kutu serinin renginde çizilir.
++     entry #boxGap   bir kümenin bandında kutusunun çevresinde boş bırakılan oran: varsayılan olarak `0.25`
++     entry #box   çeyrekler arasındaki kutu: dolu bir dikdörtgen
++     entry #whisker   bir çeyrekten bir uç değere uzanan çizgi
++     entry #whiskerCap   bir uç değerdeki kısa enine çubuk
++     entry #median   kutunun medyandan geçen çizgisi, `strokeWidth` kalınlığında
++   entry .samples   tek bir örneklem kümesi kutu grafiği olarak çizilebilir
++   entry .traversable   örneklem kümeleri üzerinden dolaşılabilen her koleksiyon kutu grafiği olarak çizilebilir
++   entry #ordinate   ordinat için bir kalibrasyon ya da değer türü için verilen kalibrasyon için `Unset`
+
+@ 0 6 0 0ee9f8de6a802d9f102446782328a945
++       Tam olarak bir `Series[x, y]` için bir grafik çeşidi; burada `x` `Categorical`, `y` ise
++       `Continuous`'tur; bir seri koleksiyonu pasta olarak çizilemez. Dilimler tepeden saat yönünde
++       ilerler; her biri negatif olmayan değerlerin toplamındaki payını tarar ve pay stilin
++       `labelThreshold` değerinden az değilse yüzdesi içine dizilir (bir komşunun etiketi engel olduğunda
++       bir kılavuz çizgiyle dışarı taşınır). Bir pastanın ekseni yoktur ve
++       `Calibration` gerektirmez.
+
+@ 0 4 0 0120e3446ae83ed70cf1fda5829f4799
++       `Chart.Standard(hole = 0.3)` merkezi yarıçapın onda üçüne kadar oyar. Çizimin
++       parçaları `backdrop`, `wedges` ve `legend`'dir. Bir pastanın yerinde tutulacak ekseni yoktur,
++       bu yüzden kategoriler aynı kaldıkça bir revizyon uyumu korur — ve yalnızca `wedges`'i değiştirir —,
++       aksi hâlde yeniden çizer.
+
+@ 0 11 0 0d5f433646e046441850d7d1e7672394
++         `Chart.Style`'ı genişletir (`Chart.Cartesian`'ı değil). `hole` değerini `Chart.Standard` sağlar.
++     entry #hole   yarıçapın merkezden oyulan oranı: tam bir pasta için `0.0`
++         `[0, 0.95]` aralığına kırpılır. Oyulmuş bir pastanın dilimleri tek-çift kuralıyla kesilmiş halkalardır.
++     entry #labelThreshold   bir dilimin yüzdesinin dizilmesi için bütündeki en küçük payı: `0.04`
++     entry #wedge   tek bir dilim, ana hattının yol işlemlerinden, serinin renginde
++         `fill-rule: evenodd` ile doldurulmuş bir `Outline`; böylece oyulmuş bir dilim deliğini korur.
++         İşlemler, bir `Outline`'ın tuttuğu gibi sondan başa listelenir.
++     entry #wedgeLabel   bir dilimin yüzdesi, düzenlemenin seçtiği bağlantıda
++         Diğer etiketlerle çakışmıyorsa dilimin ortasına, çakışıyorsa bir kılavuz çizgiyle
++         dışarı taşınmış olarak.
++   entry .series   tek bir kategorik seri pasta olarak çizilebilir
+
+@ 0 10 0 1a09f38f5e1089a60e438a669e1248fd
++       Bir acyclicity `Dag[node]` için, düğümleri `Weighted` ve
++       `Progressive` olan bir grafik çeşidi; kapsamda bir `Ranking` gerekir (acyclicity'nin companion varsayılanı; `import
++       rankings.balancedRanking` her düğümü bağımlılarına olabildiğince yakın çizer).
++       Hiçbir şeye bağımlı olmayan düğümler en içteki bandı oluşturur, sonraki her bant bir
++       sıra daha dıştaki düğümleri; böylece bir derleme merkezden dışarıya doğru dolar. Bir düğümün sektörü,
++       sırası içindeki ağırlığıyla orantılı bir açı tarar ve çekildiği bağımlılıkların
++       üzerine oturacak şekilde sıralanır; bir bant, sırasının toplam ağırlıktaki payı
++       kadar kalındır. Sektör, düğüm ne kadar tamamlandıysa o kadar saat yönünde dolar; kalanı
++       soluk bir tonla gösterilir; renk, paletin ilk renginin sektörün bulunduğu yere göre
++       gölgelendirilmiş hâlidir. Bir halka grafiğin etiketi, ekseni ve göstergesi yoktur.
+
+@ 0 6 0 10158b57351c367105065a12f44f918d
++         Açılar radyan cinsindendir, kuzeyden saat yönünde.
++     entry #node   düğüm
++     entry #start   sektörün başladığı açı
++     entry #end   sektörün bittiği açı
++     entry #size   sektörün yerleştirildiği ağırlık
++   entry .Band   bir sıranın bandı, merkezden dışarıya doğru sayılır; kenarları ve sektörleriyle
+
+@ 0 6 0 137c5c67efc120a4195fb947f4453ca8
++         `#inner` ve `#outer`, delik ile kenar arasındaki uzaklığın oranlarıdır.
++     entry #rank   sıra, merkezde `0`'dan başlar
++     entry #inner   iç kenar, kullanılabilir yarıçapın oranı olarak
++     entry #outer   dış kenar, kullanılabilir yarıçapın oranı olarak
++     entry #sectors   sıranın sektörleri, çizim sırasıyla
++   entry .Fit   revizyonlar boyunca yerinde kalan her şey: `#bands`
+
+@ 0 11 0 04864213c63196c003b46ccf17757ddb
++         `Chart.Style`'ı genişletir. `hole`, `sectorGap` ve `bandGap` değerlerini `Chart.Standard` sağlar.
++     entry #hole   yarıçapın merkezden oyulan oranı, `Pie.Style` ile paylaşılır
++     entry #sectorGap   komşu sektörler arasındaki derzin piksel cinsinden genişliği
++     entry #bandGap   komşu bantlar arasındaki derzin piksel cinsinden genişliği
++     entry #shade   bir sektörün konumundan, paletin ilk renginden türetilen rengi
++         `x` ve `y`, halkanın solunda ya da altında -1'den sağında ya da üstünde 1'e
++         uzanır: renk tonu soldan sağa otuz derece döner ve aşağıdan yukarıya
++         renk beşte bir daha koyudan saf tona, oradan beşte bir daha açığa geçer.
++     entry #sector   bir düğümün sektörünün tamamlanmış kısmı, yol işlemlerinden: `sector-N`
++     entry #remainder   bitmemiş kısım, soluk bir tonla: `sector-N-rest`
++   entry .dag   ağırlıklı, ilerleyen düğümlerden oluşan bir `Dag`, bir `Ranking` verildiğinde halka grafik olarak çizilebilir
+
+@ 0 6 0 032f48e6c221e6cb0c7fb61537e086cd
++       `Gradation(position, label, major = true)`. Bir ara kademenin — logaritmik bir eksenin
++       onlukları arasındaki `2`–`9` katları — etiketi boştur, etiketsiz bir çentik olarak
++       çizilir ve ızgara çizgisi almaz.
++   entry #position   işaretin konumu, eksenin başında `0.0`'dan sonunda `1.0`'a
++   entry #label   etiket metni, ara kademe için boş
++   entry #major   işaretin etiketlenip ızgaraya dahil edilip edilmediği
+
+@ 0 8 0 155be3a851481a381a5fa97a210c8d67
++   entry #categories   kategori etiketleri, ilk görünme sırasıyla
++   entry #count   bant sayısı
++   entry #width   tek bir bandın eksendeki payı: `1.0/count`, bant yoksa `1.0`
++   entry #centre   bir bandın ortasının konumu, indeksinden
++   entry #index   bir etiketin bandı ya da etiket bir kategori değilse `Unset`
++   entry #gradations   kategori başına, ortasında, onunla etiketlenmiş bir ana kademe
++       Bütçe yok sayılır: her kategori işaretlenir. Yerleşim komşusuyla çakışacak bir etiketi
++       gizler.
+
+@ 0 1 0 01d1f94c6dadbc4e049c7daad52fd9e3
++ entry .Scale   uydurulmuş sayısal bir eksen: aralığı, dönüşümü ve nasıl kademelendirilip etiketlendiği
+
+@ 0 15 0 13ab0bd29ac3dc0a0b1db2a3c15959da
++   entry .Transform   bir konumun bir değerden nasıl çıktığı: `Linear`, `Logarithmic` ya da `Exponential(curvature)`
++       Doğrusal, değerle orantılıdır; logaritmik, logaritmasıyla; burada sıfırda ya da sıfırın
++       altındaki bir değerin konumu yoktur ve eksenin başına kırpılır; üstel ise onun bir
++       üsteliyle orantılıdır; bu, aralığın üst kısmını açarak büyük değerler arasındaki küçük farkların
++       görünmesini sağlar. Üstel bir eksende kademeler, doğrusal bir eksende olduğu gibi, düzenli değer
++       aralıklarına düşmeye devam eder; büyüyen onların aralarındaki mesafedir. `curvature`, üssün
++       eksen boyunca aralığıdır: tepe, tabana göre `e^curvature` kat daha fazla
++       gerilir.
++   entry .Spacing   doğrusal bir ölçekte kademelerin nasıl aralıklandırıldığı: `Decimal` ya da `Sexagesimal`
++       Ondalık adımlar, sayıların okunduğu gibi onun bir kuvvetinin 1, 2 ve 5 katıdır; altmışlık
++       adımlar bir milisaniyeden bir güne saat zamanının adımları, ötesinde ise ondalık günlerdir.
++   entry .Labelling   bir kademenin değerinin nasıl yazıldığı: bir `Number(suffix)`, bir `Interval` ya da bir `Clock` saati
++       `Number(t"")` `250` yazar; `Interval` saniyeleri `250ms`, `2m30s`, `1h05m` olarak yazar;
++       `Clock` epoch'tan bu yana geçen saniyeleri UTC'de `HH:MM:SS` olarak yazar.
++   entry .Notation   bir türden eksenin nasıl okunduğu: aralıklama, etiketleme, ad ve birim
+
+@ 0 27 0 0f356f1d5e10d2fb1ff24f0eda581f86
++   entry .decimals   bir adımın katlarını tam olarak yazmak için gereken ondalık basamak sayısı
++       `1.0` ya da daha büyük bir adım için `0`, `0.5` için `1`, `0.05` için `2`.
++   entry .format   bir sayıyı sabit sayıda ondalık basamağa yazar: `format(2.5, 1)` `2.5`'tir
++       Tam sayının ondalık noktası olmaz (`format(1000.0, 0)` `1000`'dir), küçük bir negatif sayı
++       baştaki sıfırını korur (`-0.05`) ve sıfır `0`'dır.
++   entry .interval   saniyeleri kısa bir aralık olarak yazar: `250ms`, `1.5µs`, `41s`, `1m30s`, `1h01m`, `3d02h`
++       Bir saniyenin altında birim sayıyı kısa tutar ve sondaki sıfırlar kırpılır; bir dakikadan
++       itibaren en büyük iki birim eşlenir, küçüğü sıfırla doldurulur ve hiçliğe
++       yuvarlandığında atılır (`2m00s` değil, `2m`).
++   entry .clock   epoch'tan bu yana geçen saniyeleri günün saati olarak, `HH:MM:SS`, UTC'de
++   entry #lower   eksenin başındaki değer
++   entry #upper   eksenin sonundaki değer
++   entry #transform   doğrusal, logaritmik ya da üstel konumlar
++   entry #notation   eksenin kademelendirildiği ve başlıklandırıldığı `Scale.Notation`
++   entry #spacing   notasyonun aralıklaması
++   entry #labelling   notasyonun etiketlemesi
++   entry #unit   bir değerin eksen boyunca bulunduğu yer, eksen uzunluğunun oranı olarak
++       Boş bir aralıkta her yerde `0.5`; logaritmik bir ölçekte sıfırda ya da sıfırın
++       altındaki bir değer için `0.0`.
++   entry #accommodates   bir değerin `[lower, upper]` içinde olup olmadığı
++   entry #label   ölçeğin etiketlemesinde, verilen bir adım için bir değerin etiketi
++   entry #gradations   bir bütçe için yuvarlak adımlı işaretler: yaklaşık o kadarını veren en büyük adım
++       Doğrusal ya da üstel bir ölçek, aralıklamasına göre, `lower`'da ya da üstündeki ilk katından
++       itibaren ondalık ya da altmışlık adımlar atar; logaritmik bir ölçek onun kuvvetlerini işaretler (onluk
++       sayısı bütçeden fazla olduğunda her `stride`'ıncı onluğu) ve bütçe onluk başına
++       iki işarete izin verdiğinde `2`–`9` katlarını ara kademeler olarak işaretler. Pozitif olmayan
++       bir `lower` değerine sahip logaritmik bir ölçek doğrusal olarak kademelendirilir.
+
+@ 0 1 0 0895e88bc313d1cc139a9a01e2a0c645
++ entry .ChartPalette   bir grafiğin çizdiği renkler, renk tonuna göre değil oynadıkları role göre adlandırılmış
+
+@ 0 6 0 0044b5e7b996b0270c8830cdd5141da8
++       Seri rampası (renklerden fazla seri olduğunda döngüye girer), eksenler ve
++       kademeleri, ızgara, yazı ve — bir `Palette` olarak — arka plan ve
++       ön plan. Tek bir stil her palet altında çizilir. İçe aktarma gerektirmeyen varsayılan `.slate`'tir;
++       sekiz ayırt edilebilir renk tonu olan açık bir palet; `palettes.solarizedDarkChartPalette` ve
++       `palettes.solarizedLightChartPalette` içe aktarılarak seçilir ve `.of` bir iridescence
++       `Theme`'inden palet oluşturur.
+
+@ 0 10 0 0b618bceb5bbc9fb1c43ad1cf0790183
++   entry .slate   içe aktarma gerektirmeyen varsayılan: sekiz renk tonundan oluşan kategorik bir rampaya sahip açık bir palet
++       Bir companion given'ıdır; herhangi bir `import palettes.…` ondan önce gelir.
++   entry .of   bir `Srgb` `Theme`'inden bir palet: seriler için onun renkleri, eksenler ve metin için ön planı
++       Eksen rengi, ön planın arka plana doğru onda üç oranında karıştırılmış hâlidir;
++       ızgara rengi ise %85 oranında.
++   entry #series   seriler için renkler, sırasıyla
++   entry #axis   eksen çizgilerinin, çentiklerin, bıyıkların ve hata çubuklarının rengi
++   entry #grid   ızgara çizgilerinin rengi
++   entry #text   tüm yazının rengi
++   entry #color   indeksine göre bir serinin rengi, `#series` içinde döngüyle; hiç yoksa ön plan
+
+@ 0 3 0 1091747993d3a4cb121362a48bd7cc81
++   entry .slateChartPalette   açık bir palet: beyaz arka plan, koyu gri metin ve eksenler, sekiz farklı renk tonu
++   entry .solarizedDarkChartPalette   Solarized koyu teması: derin mavi-siyah arka plan, sekiz Solarized vurgu rengi
++   entry .solarizedLightChartPalette   Solarized açık teması: krem arka plan, aynı sekiz vurgu rengi

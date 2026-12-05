@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 066a45536ca421a713061ec17293049a
++ Nomenclature, geçerli değerleri kısıtlayan kurallara sahip bir `Nominative`
++ sistemiyle parametrelenen `Name` benzeri türler tanımlar. Bir aday
++ bir kuralı ihlal ettiğinde, bu hata `name`'i, başarısız olan `Rule`'u ve
++ kuralın özgül itirazını açıklayan bir `parameter`'ı taşıyarak
++ fırlatılır.

@@ -1,0 +1,194 @@
+jiku 2 language
+
+@ 0 6 0 1b4bb58e3ca79ed60d9c76cfddfae4be
++       İstemci tarafı `Http.Fetch` ve `Http.Submit`'tir: `url.fetch` ve `url.submit`'in döndürdüğü,
++       `apply` metotları isteği kurup gönderen değerler; `Http.Client`,
++       yönlendirme döngüsünü ve günlüklemeyi bir `Http.Backend` üzerinde yürütür; aktarım
++       `httpBackends`'ten seçilir. Sunucu tarafı `Http.Request.parse` ile ayrıştırır, bir
++       `Http.Connection` üzerinden yanıt verir ve `Http.Response.serialize` ile serileştirir. `Http.Session`,
++       tek bir kökene giden ve üzerinden birden çok isteğin değiş tokuş edildiği tek bir bağlantıdır.
+
+@ 0 8 0 01003229b1b3ce7819f9c4b58c8b398c
++         `Http.Version`, `0.9 | 1.0 | 1.1 | 2.0 | 3.0` literal türlerinin birleşimidir; bu yüzden bir
++         sürüm sayının kendisi olarak yazılır: `Http.Request(Http.Get, 1.1, …)`.
++         Companion nesnesi onu gösterir ve ayrıştırır: `1.1`, `HTTP/1.1` olarak, `2.0` ise `HTTP/2` olarak gösterilir.
++     entry .showable   bir sürümü `HTTP/1.1`, `HTTP/2`, `HTTP/3` olarak gösterir
++     entry .parse   `HTTP/1.1`, `HTTP/2` ya da `HTTP/2.0`, `HTTP/3` okur; geri kalan her şey `1.0`'dır
++         Tasarım gereği hoşgörülüdür: ayrıştırıcının tanımadığı bir sürüm `1.0` kabul edilir; bu,
++         daha iyisini göndermeyen bir istemci için sunucunun varsayması gereken sürümdür.
++   entry .Header   tek bir başlık alanı: her ikisi de metin olan bir anahtar ve bir değer
+
+@ 0 5 0 11aaa9e99e55e94c1cd6a7a9c0a167fa
++         `Http.Options`, `Http.Trace` ve `Http.Patch`. Her biri, tür düzeyinde,
++         bir istek gövdesi olup olmadığını taşır: `Http.Post.Payload` `true`, `Http.Get.Payload`
++         `false`'tur; `#payload` ise silinmiş `Method` türü üzerinden okunabilen
++         çalışma zamanı karşılığıdır. Bir metot büyük harfli adıyla gösterilir ve metinden
++         büyük/küçük harfe duyarsız olarak çözülür; tanınmayan her şey `GET` olarak okunur.
+
+@ 0 16 0 0778357e22e4b85a05fe7d676904d65e
++         ve `ServerError` (5xx). `Http.Status#category` bir durumun sınıfını verir; bu,
++         `Receivable`'ın bir gövdeyi okumadan önce denetlediği ve `Http.Client`'ın bir yanıtı
++         hangi düzeyde günlüğe yazacağını belirleyen şeydir.
++     entry #code   sayısal kod, `200`
++     entry #description   gerekçe ifadesi, `OK`
++     entry #category   durumun ilk basamağından belirlenen `Http.Status.Category` değeri
++     entry #apply   `Http.Ok(headers, body)`: bu durumla bir yanıt
++         Verilen başlıklar ve `Http.Body` ile `1.1` sürümünde bir yanıt; sonuç,
++         gövdenin yakaladığı her şeyi tutar.
++   entry .Category   `Http` içine dışa aktarılan `Http.Status.Category`
++       `Http.Status`'un üyelerinin dışa aktarımı sayesinde `Http.Category` olarak erişilen,
++       `Http.Status.Category` ile aynı enum.
++   entry .emptyBody   yeni ve zaten boş bir istek gövdesi akışı
++       `Http.emptyBody()`, içinde hiçbir şey olmayan `Stream[Data] over Credit`'tir; her çağrıda
++       yeniden kurulur, böylece onu döndüren bir istek gövdesi `Spring`'i, `Spring` sözleşmesinin
++       gerektirdiği gibi (bir yönlendirme ya da günlükleme için) yeniden somutlaştırılabilir.
+
+@ 0 8 0 110a8e4521132c661028cf37007d0bf4
++   entry .showable   her `Auth` durumunu başlık değeri olarak gösterir, `Bearer …`, `Basic …`
++       Her alt tür üzerinde bildirilmiştir; böylece `Auth.Bearer` olarak türlendirilmiş bir değer de
++       genel enum gösterimine düşmek yerine başlık değeri olarak gösterilir.
++   entry .decodable   bir başlık değerinden bir `Auth` okur; bilinmeyen bir şema için `Auth.Error` bildirir
++       `Basic` kimlik bilgileri tek base64 metinlerinden çözülür ve ilk iki noktada
++       bölünür, dolayısıyla bir parola iki nokta içerebilir; çözüldükten sonra iki nokta içermeyen bir metin bir
++       `Auth.Error`'dır. Örneğin tuttuğu bir `Tactic[Auth.Error]` gerektirir.
++   entry .Error   bir başlık değeri tanınan bir kimlik doğrulama şeması olmadığında bildirilir
+
+@ 0 5 0 0d03dacf9a09b7ef0e152e99cc935d43
++       `Connect`, bir sunucuya hiç erişilememesinin — DNS, TCP bağlantısı,
++       TLS el sıkışması — hatasını tutar; bu, sunucunun gerçekten gönderdiği bir yanıtı bildiren
++       `Http.Error`'dan ve kurulmuş ama sonra başarısız olmuş bir bağlantıyı bildiren coaxial'ın
++       `Socket.Error`'ından farklıdır. Komşular bilerek farklı adlandırılmıştır: `Http.Connect`
++       `CONNECT` metodu, `Http.Connection` ise kurulmuş bir alışveriştir; ikisi de bu değildir.
+
+@ 0 36 0 019b3498cd32d2641e50e9a075780275
++   entry .javaNetHttp   `java.net.http` üzerindeki JVM aktarımı
++       `telekinesis.jvm` içinde. Kapsamda bir `TlsAcceptance` gerektirir (coaxial'ınki: katı varsayılan
++       ana makine adlarını ve zincirleri doğrular; `TlsAcceptance().permitSelfSigned` ve kardeşleri
++       bir `cryptoPermits` içe aktarması altında onu gevşetir) ve her farklı kabul politikası için
++       bir JDK istemcisi kurup önbelleğe alır. Yönlendirme izleme `Http.Client`'a bırakılır, böylece
++       `Http.Redirection` sınırına tam olarak uyulur. Düz metin bir `http://` kökenine yapılan
++       istek HTTP/1.1 olarak gönderilir ve asla `h2c` yükseltmesi önermez; `https` üzerinde ALPN,
++       JDK içinde HTTP/2'yi müzakere edebilir. Gövde her abonelikte yeni bir akıştan tembel olarak
++       yayımlanır, böylece büyük bir gövde asla bellekte bütün olarak tutulmaz. JDK'nın
++       istisnaları `Connect.Error` nedenlerine sınıflandırılır: `UnknownHostException`
++       `Dns`, reddedilen ya da zaman aşımına uğrayan bir bağlantı `Refused` ya da `Timeout`, SSL
++       istisnaları ise `Ssl(Handshake)`, `Ssl(Protocol)`, `Ssl(Peer)` ya da `Ssl(Key)` olur.
++   entry .soundnessHttp   telekinesis'in aktarım kodeklerini coaxial'ın soketleri üzerinden konuşan aktarım
++       `telekinesis.sockets` içinde; `Socket.Backend`'i olan her platformda. Bir
++       `Online`, bir `Socket.Backend` (JVM'de `socketBackends.javaBaseSockets`), bir
++       `Every[Socket.Option.Tcp]`, bir `Buffering` ve bir `Tls` gerektirir. Düz metin `http`, keep-alive ile
++       ham bir TCP soketi üzerinde HTTP/1.1'dir: bir yanıtın kapsamı açıksa (çerçevelenmiş bir
++       gövde ya da hiç gövde yoksa) ve hiçbir taraf kapatmayı istemediyse, bağlantısı sonraki istek için
++       köken başına bir havuza (köken başına en fazla sekiz boşta) döner; sunucunun o arada
++       kapattığı havuzlanmış bir soket kullanımda fark edilir ve yeni bir bağlantı üzerinde tek bir
++       yeniden denemeyle değiştirilir. JVM'de `https` için ALPN, el sıkışma sırasında önce `h2`, sonra `http/1.1`
++       önerir ve alışveriş, eşin seçtiği HTTP/2 ya da HTTP/1.1 sürücüsü tarafından
++       aynı soket üzerinde, istek başına bir bağlantıyla yürütülür; Scala Native'de ise
++       coaxial'ın OpenSSL bağlantısı üzerinden ALPN'siz ve HTTP/2'siz tek bir HTTP/1.1 alışverişidir.
++       Çerçevelenmiş gövdeler bir bağlantı teslim edilmeden ya da kapatılmadan önce hevesle boşaltılır, dolayısıyla
++       yanıtlar henüz akmaz ve `101` yükseltmeleri (yükseltilmiş akış hiç bitmeyeceğinden)
++       `Connect.Error(Unknown)` olarak reddedilir. Bir `Socket.Error` nedene göre
++       `Connect.Error`'a eşlenir, hatalı bir yanıt ise `Unknown` olur.
++   entry .wasiHttp   bir Wasm bileşeni için `wasi:http/outgoing-handler` üzerindeki aktarım
++       `telekinesis.wasi` içinde. Bir `inline` given: `wasi:http/types` çağrıları onu celbeden
++       noktada genişler; bu noktada kapsamda `wasiApis.wasiHttpApi` bulunmalıdır ve çağrılar yalnızca
++       bir Wasm hedefi için derlenen kodda somutlaşır. İstek bir
++       `fields` kaynağından ve bir `outgoing-request`'ten, metot bir gövde taşıyorsa bir `outgoing-body` ile
++       birlikte kurulur; yanıt kendi pollable'ı üzerinden beklenir ve gövdesi `input-stream`'den
++       bütün olarak okunur, dolayısıyla sonuç `Fixed` bir gövdedir. Konak çağrısının
++       herhangi bir başarısızlığı `Connect.Error(Unknown)` olur.
+
+@ 0 11 0 1bc5b87a7c8dc06804b04cc76281bcb4
++       Bir bağlantı, tek bir kalıcı `Duplex` üzerinde birçok istek akışını çoklar. Bir yazıcı
++       daemon, giden çerçeve kuyruğunu sokete boşaltır, böylece her yazma kilitsiz olarak
++       sıralanır; bir okuyucu daemon ise gelen çerçeveleri çözer ve akış kimliğine göre
++       dağıtır; ikisi de çevreleyen bir `supervise`'ın `Monitor`'ü altında çalışır, bu yüzden bir bağlantı
++       yalnızca böyle bir bloğun içinde kurulabilir. El sıkışma `start()`'tır: her tarafın `SETTINGS`'i ve
++       bağlantı penceresini alma bütçesine yükselten bir `WINDOW_UPDATE`. Akış denetimine
++       her iki yönde de uyulur — eşin penceresinden büyük bir gövde, bir `WINDOW_UPDATE` daha fazlasını
++       verene kadar gönderen fiber'ı park eder ve uygulamanın boşaltmadığı gelen bir gövde
++       eşi ilan edilen pencerede tutar — ve yığının üzerinde işlem yapmadığı çerçeve türleri
++       (`PRIORITY`, `PUSH_PROMISE`, uzantılar), RFC'nin gerektirdiği gibi, bağlantıyı başarısız kılmak yerine
++       yalnızca yok sayılmak üzere çözülür.
+
+@ 0 12 0 100027d9075c05ad01f47efa083b7014
++         `fine` düzeyinde `Http2.Event.RequestSent` günlüğe kaydeder, bu yüzden bir `Http2.Event is Loggable` gerekir
++         (örneğin `logging.silentLogging`); ayrıca bir `Tactic[Http2.Error]` (bu akıştaki bir protokol hatası
++         ya da geçerli bir `:status` içermeyen yanıt), bir `Tactic[Async.Error]` (beklerken
++         bağlantının yıkılması) ve bir `Tactic[Truncation.Error]` (belleğe alınırken
++         kısa kesilen bir istek gövdesi) alır.
++     entry #close   `GOAWAY` gönderir, daemon'ları durdurur ve `Duplex` değerini kapatır
++         Temiz bir kapanış: `NoError` ile `GOAWAY`, ardından giden kuyruk durdurulur, okuyucu
++         ve yazıcı iptal edilir ve dupleks kapatılır. Bir
++         `supervise` bloğu içinde kurulan bir bağlantı, blok bitmeden kapatılmalıdır; aksi hâlde blok
++         daemon'ları bekler. İstemciyi kapatmak, bellek içi bir çiftin öbür ucundaki bir `ServerConnection`'ı
++         durdurmaz; onun ayrıca kapatılması gerekir.
++   entry .ServerConnection   sunucu rolü: bir istemcinin açtığı akışları kabul eder ve yanıtları bu akışlar üzerinden geri gönderir
+
+@ 0 37 0 0a61089ff31343fb1a4edcf48e6ff22c
++     entry #start   el sıkışmanın sunucu tarafını gerçekleştirir: `SETTINGS` gönderir ve istemcininkini bekler
++         Alım penceresini duyuran `SETTINGS` çerçevesini gönderir (sunucu `ENABLE_PUSH` göndermez),
++         bütçe daha büyükse bağlantı penceresini RFC varsayılanının üzerine çıkarır ve
++         istemcinin `SETTINGS` çerçevesi gelip onaylanana dek bloklanır. Bir
++         `Tactic[Async.Error]` gerektirir; bağlantı önce yıkılırsa — örneğin kötü bir önsöz yüzünden —
++         bildirilir. İstemcinin önsözü ve `SETTINGS` çerçevesi ile sunucunun `SETTINGS` çerçevesi
++         herhangi bir sırayla gönderilebilir, bu yüzden bellek içi bir çiftin iki tarafında `start()`
++         eşzamanlı çalışabilir.
++     entry #eachStream   istemcinin açtığı her akış için, geliş sırasıyla ve bağlantı bitene dek bir işleyici çalıştırır
++         Okuyucunun doldurduğu kuyruktan kabul edilen her `Http2.Stream`'i alır ve `handler`'ı
++         okuyucu güdümlü sunma döngüsünde çağırır; bağlantı bittiğinde (bir `GOAWAY`, soketin
++         kapanması ya da `#close`) döner. İşleyiciye akış, istek başlık bloğu gelir gelmez verilir
++         — gövde hâlâ akıyor olabilir — ve işleyici akış için kendi fiber'ını başlatmalıdır;
++         böylece tek bağlantı üzerinde çoğullanan istekler döngüde birbiri ardına değil,
++         eşzamanlı olarak sunulur.
++     entry #sendHeaders   bir akışa yanıt başlık bloğu gönderir; yanıtın gövdesi yoksa akışı sonlandırır
++         `entries` değerini yeni bir HPACK kodlayıcısıyla kodlar ve tek bir `HEADERS` çerçevesi olarak,
++         `END_HEADERS` ayarlanmış biçimde gönderir. `PseudoHeaders.entries`'in düzenlediği gibi `:status` başta olmalıdır.
++         `endStream`, gövdesiz bir yanıt için `true`, ardından `#sendData` ya da
++         `#sendTrailers` gelecekse `false` olur.
++     entry #sendData   bir gövdeyi, karşı tarafın akış denetimi pencereleri altında bir akışa `DATA` çerçeveleri olarak gönderir
++         `payload` değerini bağlantı penceresi, akış penceresi ve karşı tarafın
++         `SETTINGS_MAX_FRAME_SIZE` değeriyle sınırlanan öbeklere böler ve pencere tükendiğinde, gelen bir
++         `WINDOW_UPDATE` daha fazlasını verene dek çağıran fiber'ı bloklar; böylece pencereden büyük bir yanıt,
++         karşı tarafın kredisini hiç aşmadan eksiksiz akar. `endStream` son öbekle
++         gider; boş bir yük veri taşımaz ve hemen gönderilir, tek işlevi
++         akışı sonlandırmaktır.
++     entry #sendTrailers   her zaman akışı sonlandıran, sondaki bir başlık bloğu gönderir
++         Gövdeden sonra `END_STREAM` ayarlanmış ikinci bir `HEADERS` bloğu — yanıtın
++         kuyruk başlıkları, örneğin gRPC'nin `grpc-status` alanı. Kuyruk başlıkları olan bir yanıt, `endStream`
++         değerini `#sendHeaders` ve `#sendData` çağrılarında ayarlamadan bırakır; böylece akışı kapatan
++         bu blok olur. Yeni bir HPACK kodlayıcısıyla kodlanır.
++     entry #close   `GOAWAY` gönderir, sunma döngüsünü ve daemon'ları durdurur ve `Duplex` değerini kapatır
++         `NoError` ile `GOAWAY`; ardından giden kuyruk ve kabul edilen akışların kuyruğu
++         durdurulur (böylece `#eachStream` döner), okuyucu ve yazıcı iptal edilir ve dupleks
++         kapatılır. Onu kapsayan `supervise` bloğu bitmeden çağrılmalıdır.
++   entry .Stream   tek bir HTTP/2 akışının alım tarafı: başlık blokları için sözler ve akış denetimli bir gövde
+
+@ 0 13 0 1508d70ee491bf4f124932672111a601
++     entry #endpoint   bağlanılabilir adres
++     entry #authority   her istekte gönderilen `:authority` sözde başlığı, örneğin `localhost:50051`
++     entry #connect   onu kapsayan `supervise` kapsamı bitene dek yaşayan, çoğullanmış bir bağlantı açar
++         Adrese bağlanır, `Duplex` üzerinde bir `Http2.Connection` kurar, el sıkışmasını
++         tamamlar ve onu döndürür. Bağlantı, dupleksi açık tutan bir daemon üzerinde çalışır;
++         daemon kapsam yıkılana dek park eder, böylece tembel biçimde akıttığı yanıt gövdeleri istek başına
++         kapatılmak yerine kapsamın ömrü boyunca okunabilir kalır; o zamana dek hiçbir şey onu
++         kapatmaz. Bir `Monitor` ve bir `Probate` (bu yüzden
++         `supervise` içinde çağrılır), bağlanılamayan bir adres için bir `Tactic[Socket.Error]` ve
++         hazır olmadan iptal edilen bir bağlantı için bir `Tactic[Async.Error]` gerektirir.
++         Sonuç monitörü tutar. `.sessional`, bloğu bittiğinde bağlantıyı kapatan kapsamlı
++         alternatiftir.
++   entry .EndpointSessional   bir `Http2.Endpoint` üzerinde bir `Http2.Connection`'ı bir kapsama ödünç veren `Sessional` örneği
+
+@ 0 1 0 070602a95d4b08d40517b05ded6f74bf
++   entry .Frame   bir HTTP/2 çerçevesi: dokuz baytlık bir başlık ve türe özgü bir yük; baytlardan çözülür ve baytlara serileştirilir
+
+@ 0 9 0 1f29d7cb70a2a5c61ec2232f37fd6a00
++         row  `Headers(streamId, headerBlock, endStream, endHeaders)`  dolgusu ve varsa `PRIORITY` öneki zaten ayıklanmış bir HPACK bloğu
++         row  `Continuation(streamId, headerBlock, endHeaders)`  tek bir `HEADERS` çerçevesine sığmayacak kadar büyük bir bloğun geri kalanı
++         row  `Data(streamId, payload, endStream)`  gövde baytları, dolgusu ayıklanmış
++         row  `RstStream(streamId, errorCode)`  karşı tarafın bir akışı terk etmesi
++         row  `Settings(settings, ack)`  bir `Setting` listesi ya da boş bir onay
++         row  `Ping(opaque, ack)`  `ack` ile geri yansıtılan sekiz opak bayt
++         row  `GoAway(lastStreamId, errorCode, debug)`  karşı tarafın bağlantıyı kapatması
++         row  `WindowUpdate(streamId, increment)`  akış denetimi kredisi; `0` akışında bağlantı için
++         row  `Ignored(typeId, streamId)`  motorun modellemediği türde (`PRIORITY`, `PUSH_PROMISE`, bir uzantı) gelen bir çerçeve; protokolün gerektirdiği gibi yalnızca atılmak için çözülür; asla serileştirilemez

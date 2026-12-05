@@ -1,0 +1,1012 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 112a52ea087cdd310b80e7eaa4d3fa16
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1d131d08c08d348f1b8f4c1e1abe9db2
++ info   örüntü çıkarıcıları olarak düzenli ifadeler ve glob'lar; kod derlenirken denetlenir ve türlenir
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 8 0 0df642b341fc1a20064fe8d448f10d7f
++     _Kaleidoscope_, bir düzenli ifadeyi `r"…"`, bir glob'u ise `g"…"` olarak yazar ve her birini
++     bir **örüntü** yapar: bir `match` içinde `case r"hello $name(.*)"` metni sınar ve `name` değişkenini
++     grubun eşlediği kısma bağlar. İfade kod derlenirken ayrıştırılır; böylece dengesiz bir
++     köşeli ayraç, bir `{2,1}` yinelemesi ya da ardından grup gelmeyen bir yakalama, sorunlu karakterde
++     bir derleme hatasıdır; her `$name` de önünde durduğu örüntüden türlenir: düz bir
++     grup bir `Text` bağlar, tek bir karakter sınıfı ya da kısaltma (`[aeiou]`, `\d`, `.`)
++     bir `Char` bağlar, yinelenen bir grup (`+`, `*`, `{n,m}`) bir `List` bağlar, isteğe bağlı bir grup
++     (`?`) ise bir `Optional` bağlar.
+
+% 2 1 0 0740b5cd6300e49e0c5366ef3057ab08
+
+% 3 1 0 0e4dc20d534d29ca00fe68aa9123cef2
+
+% 0 1 0 0ecc4953966f81501c2b0249deb801e2
+
+% 0 1 0 1624d49cc1e714ae0a2366aec686f4b6
+
+% 0 1 0 00994f60eedb7110164110a6a2acaa1c
+
+% 0 1 0 016f85ffa75a13c91da3b2049bcee144
+
+% 0 1 0 0ef1062c04c503fb1aa44ffd85cc76df
+
+% 0 1 0 0e50104f908996870c5ebc4b32c7fb32
+
+% 1 1 0 01b1dfe3195b12d210b8469325302ad2
+
+@ 0 7 0 030b1e3963158d2e1c185ba546707495
++     Bir örüntünün dışında aynı interpolatörler, değeri bir `Regex` olan ifadelerdir: kaynak
++     `pattern` değeri, her `Regex.Group` grubunun konumu ve niteliği ile eşleme metotları
++     `matches`, `seek` ve `search`. `Regex`, Soundness'ın bir düzenli ifadenin kastedildiği her yerde
++     kullandığı türdür ve bunun için asla `Text` kullanılmaz; böylece gossamer'ın
++     `sub(from: Regex, to: Text)` gibi bir imzası, argümanlarından hangisinin bir örüntü olduğunu söyler. Bir `Glob`,
++     dosya yollarının joker karakter sözdizimidir — bir bölüt içinde `*`, bölütler boyunca `**`, tek bir
++     karakter için `?`, `[a-z]` ve `[!a-z]` — ve bir düzenli ifadeye çevrilir.
+
+@ 0 10 0 1132d1eaaeecceed1a931ce35b0cbb18
++     Bir düzenli ifade, **motoruyla** bir `Regex in JavaBaseRegex` ya da bir
++     `Regex in Re2` türünün `Form` üyesi olarak etiketlenir ve eşlemeyi o biçim için `Regex.Engine` tür sınıfı yapar.
++     Varsayılan `JavaBaseRegex`, yani platformun `java.util.regex` motorudur; geri izlemesi sözdiziminin
++     her yapısını kabul eder ama patolojik bir örüntü ve girdide üstel zaman alabilir.
++     `Re2`, praxinoscope'un otomat motorudur; girdiyle doğrusal zamanda eşler
++     ve bir otomatın ifade edemediği yapıları (geri başvurular, çevreye bakma, sahiplenici niceleyiciler,
++     atomik gruplar) bir değişmez için derleme zamanında reddeder. Bir değişmezin motoru,
++     `regexBackends` paketinden bir `Regex.Backend` given'ı adıyla içe aktarılarak seçilir,
++     çünkü `import soundness.*` hiçbir given içe aktarmaz; çalışma zamanında kurulan bir `Regex`
++     `Regex#re2` ile yeniden etiketlenir.
+
+% 2 1 0 107657fa7ea419f70eea47d445488840
+
+% 3 1 0 0600603c594f8095077d640f15c12a59
+
+% 0 1 0 141f233fcd26b6930e8e815f40388dc8
+
+% 0 1 0 0a0cbbca0af04b0401bd4aa835fef718
+
+% 0 1 0 1d71470c2cb9668600fa91557473a800
+
+% 0 1 0 02a8c43d509152ba05146947c6ea97fa
+
+% 1 1 0 1324f687c62ca2c1082c91617b7cfdbe
+
+@ 0 7 0 1f27503bf5bf59540fc9196ca3d03301
++     Kütüphane tek bir kaynak kümesidir, `kaleidoscope.core`; JVM,
++     Scala.js ve Scala Native için derlenir ve `java.util.regex` ya da platformun onun öykünmesini kullanır.
++     Durumlu bir eşleme — bir metindeki ardışık eşlemeleri dolaşan gossamer'ın `extract` metodu —
++     çıkarıcıları, özel olarak tutulan değişebilir bir imleç olan bir `Scanner` aracılığıyla sürer. Her şey
++     `soundness` şemsiye modülüne dışa aktarılır ve `regexBackends`, şemsiyenin aynı adlı kendi
++     paketiyle birleşir; böylece bir program `import soundness.*` yazar ve ardından, doğrusal zamanlı
++     motoru istiyorsa, `import regexBackends.re2` yazar.
+
+% 0 1 0 06ff01176f41801e04d884f364d24005
+
+% 0 1 0 06b6530622ebb8fa156ad426515811ca
+
+% 0 1 0 18d696af2e36d6691597594330848341
+
+% 0 1 0 18d696af2e36d65e1597594330848336
+
+% 0 1 0 1d6f5ed891f1ceca1083ed4c7ae25a4e
+
+% 0 1 0 0943afc710b4907404c244469294b459
+
+@ 0 6 0 16d446ccced6db4814645da640a92789
++ entry .r   `r"…"` interpolatörü: bir örüntü ya da bir `Regex` değeri olarak bir düzenli ifade
++     `r"…"`, `StringContext` üzerinde düzenli ifadeyi kod derlenirken ayrıştıran transparent inline bir
++     genişletmedir. Bir `case` içinde bir çıkarıcıdır: örüntü bütün metinle eşleşmelidir
++     (kapsamdaki `Scanner` given'ı aracılığıyla; bkz. `Scanner`) ve her
++     `$name`, hemen ardından yazılan yakalayıcı grubu bağlar. İfade konumunda
++     bir `Regex in JavaBaseRegex`, `regexBackends.re2` içe aktarıldığında ise bir `Regex in Re2` değeridir.
+
+@ 0 3 0 1d841400ec8ef4fd109a30170d7632ff
++     Bir `$name` doğrudan bir grubun, bir karakter sınıfının, `.` karakterinin ya da
++     `\d`, `\D`, `\w`, `\W`, `\s`, `\S` kısaltmalarından birinin önünde durmalıdır; bağlamanın türü
++     önünde durduğu şeyden ve ardından gelen niceleyiciden çıkar.
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 1 1 0 0a47f914ed53260906bd03717b3d64ff
+
+@ 0 1 0 16ec39b953935e6106bdbd3e4f23b815
++       label Eşleşen ya da eşleşmeyen değişmez bir örüntü
+
+% 1 1 0 1ffba79aaa398f35044fe2440510b662
+
+% 2 1 0 097fafc6c642375f1d7f530aebd79bfd
+
+% 0 1 0 050ffdbbab250cb8071fb5a205f3fe4c
+
+% 0 1 0 136a45ae3c4991b813c41d691fc19574
+
+% 0 1 0 0e34962ae847be3d1664017d8985d145
+
+% 1 1 0 142046773d9b5aa21f6bf8c2c9159d08
+
+@ 0 1 0 0a04c0e6ef54785d0bb777360aa45bfa
++       label `digit` değişkenine bağlanan bir kısaltma: bir `Char`
+
+% 1 1 0 1e9ece328abe8587039951a2b4a16884
+
+% 2 1 0 0bfc8264aa42dc710d4709179b6a6803
+
+% 0 1 0 0580bebc650468560e9c45eb3a3ec3f5
+
+% 0 1 0 047c2548818acf5816cb11108be8db15
+
+% 0 1 0 195aa2afc5ce1b270e98a0811a527669
+
+% 1 1 0 173d7b0dbfcac373007e45147140a380
+
+@ 0 1 0 110aaf0aeec0f1640018c3ae25121e92
++       label `+` ile yinelenen: bir `List[Char]`
+
+% 1 1 0 074c91c67aa0269c126e642122cebcf7
+
+% 2 1 0 1dbd4c6d470199501c0578b647703015
+
+% 0 1 0 0807d2282446121504a5d8cc05e02b78
+
+% 0 1 0 06c988300c7fee6e00df240b767fce6e
+
+% 0 1 0 1651e315c2ea707a0f6b4da4ac9d3173
+
+% 1 1 0 044d96eb6c794e260104188b1657ff1f
+
+@ 0 1 0 010d3546af8d11341e1477ef3c34b248
++       label `?` ile isteğe bağlı kılınan: bir `Optional[Char]`
+
+% 1 1 0 1465f12ad6736d841e7c9f2f00acfe84
+
+% 0 1 0 059bcec3dd475959122f01418f65edd2
+
+% 0 1 0 05c239538da8d2ae0dfb94be3d9028d2
+
+% 0 1 0 0ab325f580c9f8c0070c6a60734b9bf1
+
+% 0 1 0 10d1ab54ff070f640e1c45e3b8495342
+
+% 1 1 0 1d73fe6de3d3797d0a8053ef04b4e330
+
+@ 0 1 0 0d588d7fbf0edcfb128365854a6afbe0
++       label Parantez içinde ikinci bir grup: bir `Text`; ikisi bir çift olarak bağlanır
+
+% 1 1 0 07c984f6a3eef67d1d5c556473fb1872
+
+% 2 1 0 1c3ff8fcac4239ed170d92cf7f1c55d5
+
+% 0 1 0 0de791ab4e7689770abbdc5f98ee8dfb
+
+% 0 1 0 1a6c4f06bc058190181f3d3fdc7f8e7c
+
+% 0 1 0 160f47ea84541a5e03d601ce9c524edc
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 5 0 0ae814561c2cb89a182992435a03cf55
++     `$name` olmayan bir grup eşlenir ama bağlanmaz; böylece `r"(hello) $second(world)"`
++     ilk sözcüğü gerektirir ve yalnızca ikincisini bağlar. Gruplar iç içe olabilir, `r"(($first(hello)) world)"`
++     örneğindeki gibi. Yinelenen bir grubun içindeki bir yakalama yasaktır (`Regex.Error.Reason.Uncapturable`),
++     çünkü sabit bir değişken kümesini bağlayamaz. Bir `val` ifadesinin solunda bir örüntü,
++     çıkarmanın başarılı olduğunu öne sürer ve tüm yakalamalarını bir kerede bağlar:
+
+% 2 1 0 04a07c8944511a1001dea66fad45aee8
+
+% 3 1 0 07f53a8561a46601004d9862d4a83f8c
+
+% 0 1 0 061e322c7076d2671379591def1ec4a5
+
+% 0 1 0 0a6fbc162859b47b1fcfac374795d8dd
+
+% 0 1 0 1d23e94eadf3bf341031491145c479ce
+
+% 1 1 0 017748f0c563fb9608357ea748de747d
+
+@ 0 8 0 1c0cf9c2ece3b753110c4fad03b71c17
++     `r"…"` içinde ters eğik çizgi bir ters eğik çizgidir — yalnızca düzenli ifadenin kendi kaçış kuralları
++     geçerlidir; bu yüzden değişmez bir parantez `r"\("` olarak yazılır — ve `$` kendisini ifade etmek için `$$` olarak yazılır.
++     Ayrıştırılamayan bir örüntü, nedeni adlandıran ve sorunlu karakteri gösteren bir derleme
++     hatasıdır: _[↯/s.34.1.1] the regular expression could not be parsed because a
++     capturing group was not closed at 11_; ardından grup gelmeyen bir `$name` ise
++     _[↯/s.34.1.2] … a capturing group was expected immediately following an extractor_ verir.
++     `regexBackends.re2` altında örüntü ayrıca RE2 alt kümesine karşı denetlenir; böylece bir
++     geri başvuru ya da çevreye bakma ilk kullanımında değil, derleme zamanında reddedilir.
+
+% 2 1 0 1169456c3818781c048f9738c98f2a70
+
+% 3 1 0 14a22011d5e60e441b520096992e3452
+
+% 0 1 0 08d286c0775214da0e5e1d417d1a5521
+
+% 1 1 0 07efd3709c55d4b5050734a109f59376
+
+@ 0 3 0 0e1857cec76249cb1e343309d3a7041e
++     Bir örüntüde kullanılan bir `Regex` değeri (`case ipAddress() =>`) bütün olarak eşler ve hiçbir
++     grup bağlamaz; yakalamalar yalnızca örüntünün değişmez olarak yazıldığı yerde kullanılabilir, çünkü
++     derleyicinin onları görebildiği yer orasıdır.
+
+@ 0 7 0 0a20cdd19e45106e09f553d56cdb10ba
++ entry .g   `g"…"` interpolatörü: bir örüntü ya da bir `Regex` değeri olarak bir glob
++     `g"…"` bir glob — dosya yollarının joker karakter sözdizimi — yazar ve bunun dışında `r"…"` gibidir:
++     bir `case` içinde bir örüntü, ifade konumunda bir `Regex`, ve `regexBackends` paketinin seçtiği motor
++     için derlenir. `*`, `/` ve `\` dışındaki karakterlerden oluşan herhangi bir diziyle eşleşir, `**`
++     bölütler boyunca eşleşir, `?` ayırıcı olmayan tam olarak bir karakterle eşleşir, `[a-z]`
++     bir aralıktır ve `[!a-z]` onun olumsuzudur; diğer her karakter kendisidir. Bir `$name`
++     bir yol bölütünü (bir sonraki ayırıcıya kadar olan her şeyi) bağlar; bu yüzden ardından bir grup gerekmez.
+
+% 2 1 0 1c0e8a406da76afe07e4bca5b7477564
+
+% 3 1 0 0edf3f333b2ccb98195446258039f204
+
+% 2 1 0 069458a8f83d8cd605dd223d65c34067
+
+% 0 1 0 1f188349c6805bc40aad0243c62befbf
+
+% 0 1 0 043d096dccabcc270d9ff8c3dbff8eb9
+
+% 2 1 0 1807604aef535039079d800b5c209bdf
+
+% 0 1 0 03a358009e2c5e551054660721f06878
+
+% 0 1 0 1233c02affd258971818212af7c54ecb
+
+% 0 1 0 1cb78bc62e9e3ea9172de72c8c260414
+
+% 0 1 0 0f99bf88258441bd0bd9e16ef060f525
+
+% 0 1 0 064eeed5823e59b319f43f0db5a4ab59
+
+% 1 1 0 02827bcf279936230a56a0a777dcd61e
+
+@ 0 3 0 053dd26a6a7b4c971e76896db013ef7d
++     Aynı örüntüye çevrilen bir glob ile bir düzenli ifade eşittir —
++     `g".local/*" == r"\.local/[^/\\]*"` — ve `Glob.parse(text).regex` çeviriyi gösterir.
++     Bir glob tamdır (totaldir): her metin bir glob'dur; bu yüzden `g"…"` derlenmekte hiçbir zaman başarısız olmaz.
+
+@ 0 1 0 05b7c05d5d17a4d91acb085a0452ab40
++ entry .regexBackends   iki eşleme motoru; her biri adıyla içe aktarılacak bir given
+
+% 1 1 0 05f7aeccaa80ea16035de5faa9b78e5e
+
+@ 0 3 0 02d2051c12471f3805fb26369aada640
++       Değişmez bir örüntünün hangi motor için derleneceğine, kod derlenirken kapsamdaki
++       `Regex.Backend` given'ı karar verir ve `import soundness.*` ikisini de getirmez: içe aktarma
++       yapılmadığında varsayılan `java.util.regex` olur; doğrusal zamanlı motor ise adıyla seçilir.
+
+% 2 1 0 0f57bc01a075f85c04f58ef00b607dd2
+
+% 3 1 0 1906755da4a2ed1b1e8801764f48dbff
+
+% 4 1 0 12416cb3e62194c71bf73ece6a862cbe
+
+% 0 1 0 15871343f55672100057bd03c9c11cb3
+
+% 0 1 0 1f7ac37378826a661c1bcffecd22f498
+
+% 0 1 0 06d5017a3df7ac7d10ea2a9bb14f4236
+
+% 1 1 0 1737d735f59432b31ac0cc95dc778512
+
+@ 0 7 0 066ff33687cc240c0a3503401d993f4d
++       İki motor, her ikisinin de kabul ettiği her örüntü için hangi girdilerin eşleştiği, bir eşlemenin nerede başlayıp
++       bittiği ve her yakalama grubunun neyi bağladığı konusunda hemfikirdir. Neyi kabul ettikleri konusunda
++       ayrılırlar: `java.util.regex` geri başvuruları, çevreye bakmayı, sahiplenici niceleyicileri ve
++       atomik grupları kabul eder ve patolojik bir örüntüde üstel zaman alabilir; RE2 ise
++       bu yapıları derleme zamanında reddeder ve girdide doğrusaldır; ayrıca bir `Regex in Re2` üzerinde
++       `subsumes` ve `intersects` çözümlemelerini sunar. İçe aktarma diğer her içe aktarma gibi
++       kapsamlıdır; böylece bir dosyanın bir bloğu RE2 kullanırken geri kalanı varsayılanı koruyabilir.
+
+@ 0 1 0 1126d74a677c353f04a3728a5a16bc83
++       Aynı değişmez her iki motor altında aynı yanıtı verir ve farklı bir türe sahiptir:
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 0 1 0 11d29d4f917bacb710bba6d022b0e964
+
+% 1 1 0 012b8bff74c75256170debd6de725eb5
+
+% 0 1 0 056eb600675706c017f0c516973ecb26
+
+% 0 1 0 1526f217f1b7d00f0f28393db71508ea
+
+% 0 1 0 1862f90b75ae5600150162c4f07045e0
+
+% 0 1 0 1ad2707a5825ac3112104209d8e2c3eb
+
+% 1 1 0 00b81c9da980240417f7803c595d104e
+
+% 0 1 0 06f28554ec9c28420ade3c85047cd029
+
+% 0 1 0 11d33bc7084c29401d8548e523c8a06f
+
+% 0 1 0 1717e8c4628bfbc11f5c84336cdefee6
+
+% 0 1 0 07be10c945f7090607a463ada9266a5f
+
+% 0 1 0 0a0324a20e6a13d8033053cfd8a6bdd1
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 1 0 090581f7fb9635bd0a3324a77da85042
++       RE2'nin ifade edemediği bir yapı, çalışma zamanında bir sürpriz değil, bir derleme hatasıdır:
+
+% 2 1 0 094957d093841b14058fd04f7cbc52a1
+
+% 0 1 0 007382f27533bf6f1f4528acb2cf6a0e
+
+% 0 1 0 168e738336a4138311f42dcae0dc7316
+
+% 0 1 0 07f4e26568ec4f9319237b4963dc4220
+
+% 1 1 0 03313d8b24ad892108c581a610ca328f
+
+@ 0 13 0 12a9ec48d439e44f05952d95bc057654
++   entry .javaBaseRegex   platformun `java.util.regex` motoru: varsayılan olduğundan içe aktarılmasına nadiren gerek duyulur
++       `Regex.Backend[JavaBaseRegex]`, hiçbir şey içe aktarılmadığında bir değişmezin derlendiği motor.
++       Varsayılanın adlandırılabilmesi için vardır — örneğin `re2` içe aktarılmış bir kapsamda tek bir
++       değişmezin geri izlemeli motor altında olması istendiğinde — ve `Glob#matches` metodunun varsayılanı olarak.
++   entry .re2   praxinoscope'un RE2 motoru: doğrusal zamanlı eşleme, RE2 alt kümesi, kod derlenirken denetlenir
++       `Regex.Backend[Re2]`. İçe aktarıldığında kapsamdaki her `r"…"` ve `g"…"`, kod derlenirken
++       praxinoscope `Motif` değerine ayrıştırılır; bir geri başvuru, çevreye bakma,
++       sahiplenici bir niceleyici ya da atomik bir grup kullanıyorsa orada reddedilir ve çıkarıcıya
++       aşamalanır; böylece çalışma zamanında hiçbir ayrıştırma ya da derleme olmaz. Yakalaması olmayan bir
++       değişmez, durum sayısı üreticinin bütçesi içinde kaldığında, ayrıca statik bir sonlu otomata (`Fsa`)
++       derlenir: bellek ayırmayan bir bütün girdi testi. İfade konumundaki bir
++       değişmez bir `Regex in Re2` değeridir; üzerinde `subsumes` ve `intersects`
++       kullanılabilir.
+
+@ 0 1 0 159823f238cd66721dfa0491523606ef
++ entry .Regex   ayrıştırılmış bir düzenli ifade: örüntüsü, grupları ve motoru aracılığıyla eşleme
+
+% 1 1 0 14db756bf5eccc9b175b49a9327ca961
+
+@ 0 6 0 19992e5dd1326c650fd71b849cc9879c
++       Bir `Regex`, `Text` olarak kaynak `#pattern` ile `#groups` ağacından oluşur; her biri, parantezli bir
++       grubun, bir karakter sınıfının ya da tek karakterlik bir belirtecin konumlarını, niceleyicisini ve açgözlülüğünü
++       ve bir `$name` tarafından yakalanıp yakalanmadığını kaydeden bir `Regex.Group` değeridir. İfade konumundaki bir
++       `r"…"` ya da `g"…"` ifadesinin değeridir ve çalışma zamanında metinden `.apply` ya da `.parse` ile kurulur;
++       bunlar bir örüntü ayrıştırılamadığında o konumda ve o nedenle
++       `Regex.Error` bildirir.
+
+@ 0 7 0 15db6285a7019284096f441f42392aa6
++       Bir düzenli ifade `Formal` türündendir: `Form` tür üyesi onu eşleyen motoru adlandırır ve
++       `#matches`, `#seek` ve `#search` işlemleri bu etiketten çözümlenen bir `Form is Regex.Engine` alır.
++       Bir `Regex in JavaBaseRegex` — `.apply`, `.parse` ve `regexBackends.re2` olmadan derlenen her
++       değişmezin türü — `java.util.regex` motoruna dağıtılır; bir
++       `Regex in Re2` ise praxinoscope'a dağıtılır ve `import regexBackends.re2` altında bir değişmezden
++       ya da herhangi bir düzenli ifadeden `#re2` ile yapılır; bu metot yeniden etiketlerken örüntüyü
++       RE2 alt kümesine karşı denetler. Yalın bir `Regex` değerinin motoru yoktur ve eşleme yapamaz.
+
+% 2 1 0 0bfd149e9ca6e5381425f06d9a408b7c
+
+% 3 1 0 08d8426c946e913c0753c09944935285
+
+% 4 1 0 1ef6bdd7fa4c660916ea00cabf3d405f
+
+% 0 1 0 0d3ce2d6c7e1bdab08c9dc795faf0bc3
+
+% 0 1 0 10d43b460d00f31f09a2c17bf440b3be
+
+% 0 1 0 1ff7c0e76382896e1d222049d6e38276
+
+% 0 1 0 19e7d31883a0e0bc0f3c0976f58efe32
+
+% 0 1 0 0390418bf53f8be0169f36f57d40c5c3
+
+% 0 1 0 1e13efc3c8fbedc004326cbaaf156580
+
+% 1 1 0 0c076fd4254dd5170fdbd9e0c4cfe3c6
+
+@ 0 5 0 1ebc36fb58ccd26b0f2a9e79d8d3e24a
++       Eşleme işlemleri genişletme değil metottur; böylece `soundness` paketinin de dışa aktardığı
++       aynı adlı genel koleksiyon genişletmeleri, `seek` ve `search`, onları hiçbir zaman
++       gölgeleyemez. İki düzenli ifade, örüntüleri ve grup ağaçları eşit olduğunda eşittir;
++       bu yüzden `g".local/*" == r"\.local/[^/\\]*"` doğrudur, ama `r"[xy]"` ile
++       `r"[yx]"` aynı girdilerle eşleşseler de eşit değildir.
+
+@ 0 3 0 19090262b3748e5a09c1ffc3eb56c74d
++       `Regex`, Soundness'ın her yerinde bir örüntünün kastedildiği yerde kullanılır: gossamer'ın `Text` üzerindeki `sub`,
++       `cut` ve `search` metotları bir tane alır; jacinta'nın JSON taslakları da `regex`
++       erişimcilerini `Regex in JavaBaseRegex` olarak türler.
+
+% 0 1 0 0e8cd9066a5ee0c50d81471efa662f03
+
+% 1 1 0 1d1853336d5a5778178e37d48bcbd0f0
+
+% 0 1 0 17b1880b547d8167005689e599bd9f52
+
+% 0 1 0 003a49549f542e691c9f230fac20cb04
+
+% 0 1 0 0ffe79b76f9b813408eeff007d9dcf29
+
+@ 0 5 0 0970ae2d9239ef4005a9f21dc75e0d68
++   entry .apply   tek bir metni `java.util.regex` motoru için düzenli ifade olarak ayrıştırır
++       `Regex(text)`, `Regex.parse(List(text))` demektir: yakalanmış grubu olmayan bir `Regex in JavaBaseRegex`
++       ya da metin ayrıştırılamadığında bir `Tactic[Regex.Error]` aracılığıyla bildirilen `Regex.Error`.
++       Kod yazılırken bilinen bir örüntü için `r"…"` onu bunun yerine derleme zamanında
++       denetler.
+
+% 2 1 0 0608bf27035d6742039af8e20c7555e2
+
+% 3 1 0 1b6b2692681b0ecf00629f20e3088276
+
+% 4 1 0 0743fe464c5ede660313f5db8c0dd8c9
+
+% 0 1 0 073574ef4456bde20c8514190794a035
+
+% 1 1 0 046accfa9a9c41ec1c8df8e43c31bbc5
+
+@ 0 6 0 16f1dc4d1f7c80d51ea020d48d95dbd2
++   entry .parse   enterpolasyonlu bir örüntünün parçalarını ayrıştırır; her sınır yakalanmış bir grubu işaretler
++       `Regex.parse(parts)`, `r"…"` ardındaki ayrıştırıcıdır ve çalışma zamanında da kullanılabilir. Parçalar,
++       örüntünün `$name` yerine koymaları arasındaki parçalarıdır; bu yüzden ilkinden sonraki her parça
++       bir grup, bir karakter sınıfı, `.` ya da `\d` biçiminde bir kısaltmayla başlamalıdır
++       (aksi hâlde `Regex.Error.Reason.ExpectedGroup`) ve o öğe yakalanmış olarak işaretlenir.
++       Sonuç bir `Regex in JavaBaseRegex` değeridir ve bir `Tactic[Regex.Error]` gerektirir.
+
+% 2 1 0 08e6a0a32e698c090f99de182208795d
+
+% 3 1 0 1de2c82db5fd129b020ad6666a68b98c
+
+% 4 1 0 08a9639eb8fb32d01ab37ef19759a6cc
+
+% 0 1 0 0a65b73118d532890b6c8b350dc5fc52
+
+% 0 1 0 1f868526aebb535703423ea43fe10269
+
+% 1 1 0 17135acc2ca19f6f0c48d3dd03126485
+
+@ 0 17 0 0bf9a5aec20fec54192a7208dc813d86
++       Ayrıştırıcı kapanmamış bir grubu, başıboş bir `)` karakterini, boş bir karakter sınıfı `[]`,
++       hatalı biçimli bir `{n,m}` yinelemesini, en küçüğün altında ya da sıfıra eşit bir en büyüğü ve
++       yinelenen bir grubun içindeki yakalanmış bir grubu (`Uncapturable`) reddeder; sonuncusu sabit bir
++       değişken kümesini bağlayamaz. Ardından bütünü `java.util.regex.Pattern` ile denetler ve diğer
++       her reddi `InvalidPattern` olarak bildirir.
++   entry .unsafeFrom   ayrıştırılabildiği zaten bilinen parçalardan, hata kanalı olmadan bir düzenli ifade kurar
++       `Regex.unsafeFrom(parts)(using Unsafe)`, `Regex.Error` hatası atılmış `parse` demektir;
++       bir makronun zaten doğruladığı parçalar içindir: `r"…"` çıkarıcıları onu her eşlemede çağırır.
++       Silinmiş `Unsafe` belirteci, parçaların geçerli olduğunu tür sisteminin değil çağıranın öne sürdüğünü
++       işaretler; ayrıştırılamayan bir parça istisna fırlatır.
++   entry .makePattern   bir grup ağacını, gruplarını adlandırarak ya da düz parantezle sararak yeniden örüntü metnine dönüştürür
++       `#capturePattern` ardındaki işleme metodu: `todo` (`pattern` örüntüsünün `last` konumundan `end` konumuna kadarki
++       grupları) üzerinde dolaşır, her birini parantez içine alır — `named` doğruyken `index` artarak
++       adlandırılmış `(?<gN>…)`, yanlışken düz `(…)` — ve nicelenmiş bir grubu
++       ikinci bir iç çifte alır. Bir sonraki grup indisini ve işlenmiş metni döndürür. Motorların kullanımı için
++       açıktır; bir program bunun yerine `#capturePattern` okur.
++   entry .Engine   belirli bir `Form` türündeki bir `Regex` değerini eşleyen tür sınıfı: `java.util.regex` ya da RE2
+
+% 1 1 0 1976ab400e671c0d1ebffae40b6bbfa9
+
+@ 0 7 0 1936375cd4f467531b4ab0d9d5516ed2
++         `form is Regex.Engine`, bir `Regex in form` değerinin nasıl eşlediğidir.
++         `JavaBaseRegex` için örnek, o türün companion nesnesindeki `JavaBaseRegex.engine`; `Re2` için örnek ise
++         bu companion nesnesindeki `.re2` değeridir, çünkü praxinoscope'un `Re2` türü bu kütüphanenin altında yer alır
++         ve `Regex` adını kullanamaz. İkisi de örtük kapsamdadır; böylece bir `Regex in Re2` asla
++         `java.util.regex` motoruna geri düşmez ve hiçbiri içe aktarma gerektirmez. Her motor bütün
++         girdi ve tarayıcı güdümlü `#matches`, en soldaki `#seek` ve yinelenen `#search` işlemlerini ve
++         `r"…"` çıkarıcılarının kullandığı yakalama grubu çıkarmayı gerçekler.
+
+@ 0 23 0 1f7ae8342d950757198eb6ae64df2acf
++         Bir motora `Regex` metotları üzerinden (`regex.matches(text)`) erişilir,
++         doğrudan çağrılmaz; trait, `Regex.Engine.re2` ve
++         `JavaBaseRegex.engine` adlandırılabilsin diye açıktır.
++     entry .re2   praxinoscope'un `Motif` türüne köprü kuran, `Regex in Re2` için motor örneği
++         `Re2 is Regex.Engine`. Düzenli ifadenin praxinoscope `Motif` değerini, her grubun etrafında düz bir parantezle
++         yeniden işlenmiş örüntüsüyle, her
++         `Regex in Re2` değerinin yapıldığında kabul edildiği bir önbellekte arar — `regexBackends.re2` altında
++         motifi çıkarıcıya aşamalayan `r"…"` genişletmesi tarafından ya da o anda onu ayrıştıran
++         `Regex#re2` tarafından. Hiç kabul edilmemiş bir `Regex in Re2` bir kusurdur ve hata bildirmek yerine
++         panikler. Yakalama grupları praxinoscope'un parantez sıralı grup numaralarına eşlenir;
++         yinelenen bir grubun yinelemeleri, aralığı grubun gövdesiyle yeniden taranarak geri kazanılır.
++         Örtüşmeyen `search`, `JavaBaseRegex` motorunun yaptığı gibi her eşlemenin sonunun bir ötesinden yeniden başlar;
++         böylece hemen bitişik eşlemeler aynı biçimde atlanır.
++     entry #Self   bu motorun eşlediği biçim: `JavaBaseRegex` ya da `Re2`
++     entry #matches   bir düzenli ifadenin bütün metinle eşleşip eşleşmediği ya da bir `Scanner` konumundan sonraki eşleme
++         `Scanner` given'ının `nextStart` değeri ayarlanmamışken bütün girdi eşlemesi. Bir konuma
++         ayarlanmışken, o konumda ya da sonrasında bulunan bir sonraki eşleme; başlangıcının bir fazlasını
++         `nextStart` değerine, sonunu `matchEnd` değerine kaydeder; gossamer'ın `extract` metodu bir metni böyle dolaşır.
++     entry #seek   `start` konumunda ya da sonrasındaki en soldaki eşlemenin aralığı ya da `Unset`
++     entry #search   `start` konumundan itibaren her eşleme, aralıklardan oluşan tembel bir `Chain` olarak, örtüşen ya da örtüşmeyen
++         `overlap` yanlışken her arama önceki eşlemenin sonunun bir ötesinden sürer;
++         doğruyken önceki eşlemenin başlangıcının bir ötesinden; böylece eşlemeler metni paylaşabilir.
++   entry .Greed   nicelenmiş bir grubun girdi için nasıl yarıştığı: açgözlü, isteksiz ya da sahiplenici
+
+% 1 1 0 0b8f263e3ea432ac0c5f6ea87c0eff5d
+
+@ 0 6 0 094719f88ef495b402b5d5d951756432
++         Bir niceleyiciden sonraki sonek: `Greedy` için hiçbiri (olabildiğince çok), `Reluctant` için `?`
++         (olabildiğince az), `Possessive` için `+` (olabildiğince çok, hiçbir şeyi
++         geri vermeden). `Regex.Group#greed` onu kaydeder, `#serialize` onu işler. RE2
++         motoru, bir otomatın ifade edemediği sahiplenici niceleyiciyi reddeder.
++     entry #serialize   sonek: boş, `?` ya da `+`
++   entry .Quantifier   bir grubun kaç kez yinelendiği: tam olarak, en az ya da iki sayı arasında
+
+% 1 1 0 19427ccd2ecc62a703b6325dd2169bf0
+
+@ 0 1 0 0000e091ea1a07c411a68e2a2cffdfac
++         Her niceleyicinin nasıl yazıldığı ve nicelediği bir yakalamanın türü:
+
+% 2 1 0 12dc3366efe7a14311a42a3fb0ad1cd9
+
+@ 0 4 0 1742f2ca6a389d9102bc99f62941cc59
++         column  Niceleyici
++         column  Yazılışı
++         column  Yakalama türü
++         row  `Exactly(1)`  hiçbir şey: nicelenmemiş bir grup  `Text` ya da `Char`
+
+% 0 1 0 1c6b17fcf1c9b3d7095f4e2e2642345d
+
+% 0 1 0 13ebe7d84e055beb171e3f5795f9b1ff
+
+% 0 1 0 1f5b4a3efa53be231a892b60825f602b
+
+% 0 1 0 170465de6b90b1ae1cc2e3ef3704a6b6
+
+@ 0 1 0 14fad307a2b69b830208b779f67d9198
++         row  `Between(0, 1)`  `?`  bir `Text` ya da `Char` değerinin `Optional` hâli
+
+% 0 1 0 160943650f5fa17618e37a6cc94825a8
+
+% 1 1 0 18ad113afdcc57f0133ec618b27d98cc
+
+@ 0 3 0 1b25fdd08f54172b0c0ff64712593260
++     entry #serialize   yazıldığı biçimiyle niceleyici: `Exactly(1)` için boş, `*`, `+`, `?` ya da bir `{…}` biçimi
++     entry #unitary   bunun, yinelenmeyen bir grubun niceleyicisi olan `Exactly(1)` olup olmadığı
++   entry .Group   bir örüntünün bir grubu: konumları, niceleyicisi ve yakalanıp yakalanmadığı
+
+% 1 1 0 03491d6652fac1650ffd4282c8de69a4
+
+@ 0 6 0 0205e227b210ad540f3f84b12e20481d
++         Bir `Group`, parantezli bir grubu, bir karakter sınıfını ya da — bir `$name` tarafından yakalandığında —
++         tek karakterlik bir belirteci (`.`, `\d`, `\w`, …), içeriğinin örüntüdeki konumlarıyla
++         kaydeder: `#start` ve `#end` içeriği sınırlar, `#outerEnd` kapanış ayracından ve varsa
++         niceleyiciden sonraki konum, `#outerStart` ise açılış ayracının
++         konumudur. İç içe gruplar `#groups` içindedir. `r"…"` makrosu her yakalamayı türlemek için ağacı okur;
++         motorlar da örüntüyü yeniden kurmak ve grupları çıkarmak için onu okur.
+
+% 2 1 0 066f0523fc874e8919b09f29267f27fc
+
+% 3 1 0 045ed673f860e83b114a4aa55790fef6
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 0 1 0 079e25c818306727045494f4eb061df4
+
+% 0 1 0 17f266ba25fa86f008746bbae2f66217
+
+% 1 1 0 14a1c430ad2185ed094bb26aeb0e4690
+
+@ 0 21 0 1e5131b41d5c3577049e0d3a56a8b2d3
++     entry #start   grubun ilk içerik karakterinin konumu
++     entry #end   grubun son içerik karakterinden sonraki konum
++     entry #outerEnd   grubun kapanış ayracından ve niceleyicisinden sonraki konum
++     entry #outerStart   grubun açılış ayracının konumu ya da yalın bir kısaltma için belirtecin kendi konumu
++     entry #groups   doğrudan bunun içinde yer alan gruplar
++     entry #quantifier   grubun ne sıklıkla yinelendiği; nicelenmemişse `Exactly(1)`
++     entry #greed   yinelemenin açgözlü, isteksiz ya da sahiplenici olup olmadığı
++     entry #capture   bir `$name` değerinin bu grubu yakalayıp yakalamadığı
++     entry #charClass   bu grubun parantezli bir grup değil de bir `[…]` karakter sınıfı olup olmadığı
++     entry #singleChar   bu grubun tek karakterlik bir belirteç olup olmadığı: `.` ya da `\d` biçiminde bir kısaltma
++     entry #charMatcher   grubun her seferinde bir karakter eşleyip eşlemediği: bir sınıf ya da tek karakterlik bir belirteç
++         Karakter eşleyen bir grup bir `Char` (ya da bir `List[Char]` veya `Optional[Char]`) bağlar;
++         parantezli bir grup ise `Text` bağlar.
++     entry #allGroups   her derinlikte iç içe yer alan her grup, örüntü sırasıyla
++     entry #captureGroups   her derinlikte iç içe yer alan her yakalanmış grup, örüntü sırasıyla
++     entry #serialize   bu grubu adlandırılmış ya da düz yakalayıcı parantezle örüntü metni olarak işler
++         Bütün örüntü, bir sonraki yakalama indisi ve grubun `(?<gN>…)` olarak adlandırılıp adlandırılmayacağı
++         verildiğinde, bu gruptan sonraki indisi ve grubun metnini döndürür; nicelenmiş
++         parantezli bir grup bir iç `(…)` kazanır, böylece ad bütün yinelemeyi sarar.
++         `Regex.makePattern` tarafından kullanılır.
++   entry .Error   bir örüntü ayrıştırılamadığında bildirilir: konum ve neden
+
+% 1 1 0 073ff64345c3927101d9118a3bdc0571
+
+@ 0 6 0 14d68d01cc6308800c4bf6c54ff8a679
++         Hata `↯/s.34.1`: _the regular expression could not be parsed because `reason` at `index`_;
++         nedenin numarası hatanın alt numarasıdır; bu yüzden kapanmamış bir grup
++         `↯/s.34.1.1` olur. `Regex.apply` ve `Regex.parse` tarafından bir `Tactic[Regex.Error]` aracılığıyla bildirilir
++         ve `r"…"` tarafından sorunlu karakteri gösteren bir derleme hatası olarak raporlanır.
++         İndis, birleştirilmiş parçaların karakterlerini sayar; `$name` yerine koymalarının yerine
++         hiçbir şey konmaz.
+
+% 2 1 0 105b4478ca0e9e9d15c7df63e5c0b671
+
+% 3 1 0 1e793ffc3d5c44c4171c12689906dbc5
+
+% 0 1 0 0e408515afba552216b90328af10e8a0
+
+% 1 1 0 12f1857bb8f9a68c06e575ecced2021d
+
+@ 0 1 0 0c94adc74f29465e1e1db4b8ad05f1c0
++     entry .Reason   bir örüntünün neden reddedildiği; on bir numaralı durumdan biri olarak
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 1 0 0792c14fa31fe6b90908fc9dcde67bb9
++           Her durumun `number` değeri hatanın alt numarasıdır:
+
+% 0 1 0 01eaeca5798d1a3b02d48ba44beec41c
+
+% 0 1 0 01d268914a0d3e2d01fb4fa702406f38
+
+% 0 1 0 0004db7c0e557bc41b39d50a3f7070d0
+
+@ 0 2 0 059f634aa32c64bb0f1e9ca1c0718973
++           column  İleti
++           column  Not
+
+% 0 1 0 0a2bdd86c5c716eb0f0a27542c58cf7a
+
+@ 0 1 0 16b9d842f713542911461c89ea2d7c9a
++           row  `ExpectedGroup`  2  _a capturing group was expected immediately following an extractor_  ardından grup gelmeyen bir `$name`
+
+% 0 1 0 13cc4c70a6b15c1a1bc211d8c584566c
+
+% 0 1 0 0c93d642139f98ca1a308e46c7393b7b
+
+% 0 1 0 0c588c7b5b2c635b1004875120b93b05
+
+% 0 1 0 106143f138bbd71e0f282c75676fb743
+
+% 0 1 0 05fb41f4bc4f2a5d164e0a7b5a8fd98e
+
+@ 0 1 0 078fc7a5c4ec82b01784ad3851112772
++           row  `InvalidPattern`  8  _the pattern was invalid_  `java.util.regex` motorunun reddettiği, ayrıştırıcının reddetmediği her şey
+
+% 0 1 0 12713f9146e9f9741ec546a00faf7941
+
+% 0 1 0 07ad72cce40c0cd20723df593b80a53f
+
+% 0 1 0 1ced95513fc05a27078fa6ca52cfcf59
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
+
+@ 0 12 0 0c6ce58c24a1f2f4075bd36c6018ac89
++       entry .communicable   her nedeni `Regex.Error.Reason` üzerinde alıntılanan ileti olarak işler
++       entry #number   nedenin 1 ile 11 arasındaki numarası; `Regex.Error` hatasının alt numarasıdır
++     entry #index   örüntüde hatanın bulunduğu konum
++     entry #reason   `Regex.Error.Reason`
++   entry #pattern   yazıldığı biçimiyle örüntü, `$name` öğeleri çıkarılmış olarak
++   entry #groups   örüntünün en üst düzey grupları; her biri kendi iç içe gruplarını içeren bir `Regex.Group`
++   entry #re2   RE2 motoru için yeniden etiketlenmiş bu düzenli ifade; RE2 alt kümesine karşı hemen denetlenir
++       Örüntüyü praxinoscope `Motif` değerine ayrıştırır (bir geri başvuru, çevreye bakma, sahiplenici niceleyici,
++       atomik grup ya da RE2 sözdiziminin dışındaki herhangi bir şey için bir `Tactic[Motif.Error]` aracılığıyla
++       `Motif.Error` bildirerek), onu motorun önbelleğine kabul eder ve
++       aynı düzenli ifadeyi bir `Regex in Re2` olarak döndürür. Bu yüzden her `Regex in Re2` denetlenmiş bir
++       örüntüdür ve ilk eşlemesi asla bir sözdizimi nedeniyle başarısız olmaz.
+
+% 2 1 0 00b22a10fe5df7300e5d52384ce148d7
+
+% 3 1 0 0f4f9b621046caa919e1dbc48a985d8e
+
+% 4 1 0 0230cf009416fa330c4ae3ebc1548077
+
+% 0 1 0 10a7460156fc7bb4009eed525b4255bd
+
+% 0 1 0 0655b5bc656146091f0ce5db59f9d368
+
+% 0 1 0 074c25af511d5ea80e6f287bb6a96275
+
+% 1 1 0 1c88718216e49a8214e8298abea86266
+
+@ 0 8 0 0473e344feb9c7131c3487c4b8bcf9d6
++   entry #unapply   örüntü olarak bir `Regex` değeri: `case regex() =>` bütün metinle eşleşir
++       Tarayıcı olmadan eşler; bu yüzden bütün metin eşleşmelidir ve hiçbir şey bağlanmaz: bir değerin
++       grupları derleyiciye görünmez; bu yüzden yakalamaları yalnızca değişmez bir `r"…"` bağlayabilir.
++   entry #matches   metnin bütünüyle ya da `Scanner` konumundan itibaren eşleşip eşleşmediği
++       Bu düzenli ifadenin motoru için `Form is Regex.Engine` örneğini (her iki biçim için de örtük
++       kapsamdadır) ve varsayılan given'ı konumu olmayan taze bir tarayıcı olan bir `Scanner^` gerektirir; böylece
++       düz bir çağrı bütün girdi eşlemesidir. `nextStart` ayarlanmış bir tarayıcı bir sonraki eşlemeyi
++       o konumdan itibaren bulur ve nerede olduğunu kaydeder.
+
+% 2 1 0 132c08c86ad4699c134b9f58edfbaaeb
+
+% 3 1 0 032462efc9e96e6206b4e2fa87444cb6
+
+% 4 1 0 1c68b8ef110215250991ae01224fecc6
+
+% 0 1 0 19a5a71d8cbd81ac016e5674cd0a9981
+
+% 0 1 0 1452a714ed0873a30f3b29ead7b08199
+
+% 1 1 0 00f1c677622c5d651e4e420e8bb1ff1f
+
+@ 0 3 0 1cfd34f42e8e40d313eff80984c535ad
++   entry #seek   `start` konumunda ya da sonrasındaki en soldaki eşlemenin aralığı ya da yoksa `Unset`
++       `start` bir `Ordinal` değeridir, varsayılanı `Prim`. `Interval`, metnin UTF-16 birimleri üzerinde
++       sıfır tabanlıdır; gossamer'ın `segment` metodunun aldığı gibi.
+
+% 2 1 0 098bc383758d35b41b8efe0dfc96086a
+
+% 3 1 0 175eb5fd9ff274c8153c37e540dcf7c3
+
+% 4 1 0 1d4d8396c22ff2521c2bdb626c7abb47
+
+% 0 1 0 1cfed3a637ae2f9806b012e90b5aac73
+
+% 0 1 0 1fb9b021500c1fd30b628261c04ca0c5
+
+% 1 1 0 1b391dd3beedcaaf07693aceda809341
+
+@ 0 5 0 1dbc0b213255fd420e31c5c633c7beff
++   entry #search   `start` konumunda ya da sonrasındaki her eşleme, aralıklardan tembelce kurulan bir `Chain` olarak
++       `overlap` yanlışken (varsayılan) arama her eşlemenin sonunun bir ötesinden sürer;
++       doğruyken başlangıcının bir ötesinden; böylece bir eşleme öncekinin içinde başlayabilir.
++       `Chain` okundukça kurulur; böylece uzun bir metin üzerindeki arama yalnızca
++       tüketilen kadarına mal olur. Gossamer'ın `text.search(regex)` metodu aralıkları eşleşen bölütlere eşler.
+
+% 2 1 0 0ad462eb5b664b231b12bb67ffe25e16
+
+% 3 1 0 0ed037024c1d856918daf5bb7af83d39
+
+% 4 1 0 06a2372c5e71328b073425f2e2a9feca
+
+% 0 1 0 10a2a41368dfe5130a9651bfb9976faa
+
+% 0 1 0 17890b4b30f5961a10b42fa945c9845a
+
+% 1 1 0 0c8615a002720044169bcd1b2aeb9414
+
+@ 0 10 0 042ef07b83a0b62202f80506f6446bd1
++   entry #capturePattern   her grubu parantez içine alınmış ve her yakalaması `g0`, `g1`, … olarak adlandırılmış örüntü
++       `java.util.regex` motoruna verilen metin: yakalanmış bir grup, örüntü sırasıyla numaralanan
++       `(?<gN>…)` olur ve nicelenmiş yakalanmış bir grup, ad bütün yinelemeyi kapsasın diye
++       sarılır; `a$xs(bc)*` için `a(?<g0>(bc)*)` gibi.
++   entry #subsumes   bu düzenli ifadenin, ötekinin eşlediği her girdiyle eşleşip eşleşmediği; yalnızca RE2 biçimleri
++       `L(that) ⊆ L(this)`; praxinoscope'un `Subsumption` çözümlemesiyle iki derlenmiş program
++       üzerinde karar verilir. İki düzenli ifade de `Regex in Re2` olmalıdır — soru yalnızca
++       geri başvurular ve çevreye bakma olmadan karar verilebilirdir — ve çözümleme, doğrulayamadığı bir örüntü
++       (sözcük ya da satır sınırı içeren, `Unverifiable`) ya da durum bütçesini tüketen bir çift
++       (`BudgetExceeded`) için `Motif.Error` bildirir.
+
+% 2 1 0 02f6633000c8d366073649c167e5598c
+
+% 3 1 0 0fdecf27a735bafe08869168a5750ced
+
+% 4 1 0 06778fa4aa09f62a045c51529a7c27a8
+
+% 5 1 0 0041381f0c77ede71722f9b044c10dc0
+
+% 0 1 0 1e63eaef3661c1851a3c72c00d5c6d65
+
+% 0 1 0 015d39caaeffa85917587a25c895b8a7
+
+% 0 1 0 1ca485e248cc72b30adb8a4cfcbd3651
+
+% 1 1 0 1cca800fed1e5d6407d2e8518ca16796
+
+@ 0 4 0 16543cd6f9e3cf420af3fb6bb2203097
++   entry #intersects   bir girdinin hem bu düzenli ifadeyle hem de ötekiyle eşleşip eşleşmediği; yalnızca RE2 biçimleri
++       İki otomatın çarpımında, ikisinin de kabul ettiği bir noktaya erişilebilirlik; polinom bir soru;
++       oysa `#subsumes` en kötü durumda üsteldir. İki düzenli ifade de
++       `Regex in Re2` olmalıdır; herhangi birindeki bir sözcük ya da satır sınırı `Motif.Error` bildirir.
+
+% 2 1 0 1217a62abeef9d2a1c12ae28d0fd2d89
+
+% 3 1 0 01fdb9fbd29a5c31092e934573f89740
+
+% 4 1 0 1aee7821532cd94f04facd9ad8fe8172
+
+% 5 1 0 0b15a2250f48d42a1b8e48e421bfdd2e
+
+% 0 1 0 1bfaa06c542a1eb91050d5bf62ac3cdd
+
+% 0 1 0 12411910f69d35f5135dec6a78aaeb89
+
+% 1 1 0 0c755c2b1960a04d14921fb5b0676813
+
+@ 0 2 0 01636095f51b84330ae048fd4ef339f8
++   entry #allGroups   her derinlikteki her grup, örüntü sırasıyla
++   entry #captureGroups   her derinlikteki her yakalanmış grup, örüntü sırasıyla: `r"…"` ifadesinin bağladığı gruplar
+
+@ 0 7 0 038b799dbd19fba5114dffd0f765c26a
++   entry .Backend   bir `regexBackends` given'ının taşıdığı, `r"…"` ve `g"…"` genişlerken okunan işaretleyici
++       `Backend[form]`, üyesi olmayan mühürlü bir hayalet trait'tir. `r"…"` ve `g"…"`
++       makroları genişlerken bir `Backend[Re2]` celbeder: `regexBackends.re2`
++       içe aktarıldığında değişmez praxinoscope'un motoru için derlenir, RE2 alt kümesine karşı
++       denetlenir ve `Regex in Re2` olarak etiketlenir; aksi hâlde `Regex in JavaBaseRegex` olarak etiketlenir.
++       `Glob#matches` aynı given'ı alır; varsayılanı `regexBackends.javaBaseRegex` değeridir. Başka hiçbir şey
++       onu okumaz ve bir program onu asla gerçeklemez.
+
+@ 0 1 0 0cc8dda843cdd7741cf0b0ee35994df8
++ entry .JavaBaseRegex   `java.util.regex` motorunun işaretleyicisi: her `Regex` değerinin varsayılan `Form` türü
+
+% 1 1 0 0e8f188a5809a57d01aca1f1e2544048
+
+@ 0 5 0 14ce34ad5a18e9ca102e774ae5a35cc3
++       Üyesi olmayan mühürlü bir hayalet trait; platformun `java.util.regex` motorunu (ya da
++       Scala.js ve Scala Native üzerinde platformun onun öykünmesini) bir `Regex in JavaBaseRegex`
++       değerinin motoru olarak adlandırır. `Regex.apply`, `Regex.parse` ve `regexBackends.re2` olmadan derlenen
++       her `r"…"` ve `g"…"` ifadesinin biçimidir. Motor örneği `.engine`
++       burada, öznenin companion nesnesinde bulunur; bu yüzden içe aktarma gerekmez.
+
+@ 0 5 0 196863f3a3055fb516c530da8cf5315d
++       Motor her farklı `Regex#capturePattern` değerini bir kez önbelleğe alınan bir
++       `java.util.regex.Pattern` nesnesine derler; böylece birçok metni tek bir düzenli ifadeyle eşlemek tek bir
++       derlemeye mal olur. Geri izlemesi, geri başvurular ve çevreye bakma dahil Java sözdiziminin her yapısını
++       kabul eder; bunun bedeli patolojik bir örüntü ve girdide üstel zamandır;
++       `regexBackends.re2` doğrusal zamanlı seçenektir.
+
+% 1 1 0 174dd154543e2e5f13ee01fecfcd3be6
+
+% 1 1 0 00d87776994983b30923d7912187eb01
+
+@ 0 6 0 1be555726828fb891d3b53fdec3177f6
++   entry .engine   bir `Regex in JavaBaseRegex` değerini eşleyen `Regex.Engine` örneği
++       `JavaBaseRegex is Regex.Engine`, örtük kapsamda. Bütün girdi `matches` işlemi
++       `Matcher#matches`; tarayıcı güdümlü bir eşleme `Matcher#find(position)`; `seek` ve
++       `search` başlangıç konumundan `find` çağrısıdır ve her eşlemenin sonunun (örtüşmeyle birlikte
++       başlangıcının) bir ötesinden sürer. Yinelenen yakalanmış bir grubun yinelemeleri, grubun gövdesi
++       aralığı üzerinde yeniden eşlenerek geri kazanılır.
+
+@ 0 1 0 04054da1238ad81a0cc05d68df64bf17
++ entry .Scanner   bir dizi eşlemenin ilerlettiği, bir metin üzerinde değişebilir bir imleç
+
+% 1 1 0 147a5ebc4e8ed5b11b2c8ec5508b4f19
+
+@ 0 6 0 12464b78b47092ac0c3b468960525544
++       Bir `Scanner`, bir sonraki eşlemenin başlaması gereken konumu (`#nextStart`)
++       ve son eşlemenin bittiği yeri (`#matchEnd`) taşır. `r"…"` ve `g"…"` çıkarıcıları ile
++       `Regex#matches` onu `(using Scanner^)` olarak alır: `nextStart` ayarlanmamışken eşleme
++       bütün girdi eşlemesidir; sıradan koddaki bir `case r"…"` bunu yapar; ayarlanmışken
++       motor o konumda ya da sonrasındaki bir sonraki eşlemeyi bulur ve tarayıcıyı eşlemenin başlangıcının
++       bir ötesine ilerletir; gossamer'ın `extract` metodu bir metindeki her eşlemeyi böyle adımlar.
+
+@ 0 5 0 17c54009232233261165920bc5300d03
++       Sınıf `caps.Mutable` türündendir, çünkü bir eşleme durumunu değiştirir; bu yüzden onu yalnızca özel bir
++       başvuru sürebilir: elle yazılmış bir given `given (Scanner^) =
++       Scanner(Unset)` olarak bildirilir; yalın bir `given Scanner = …` ise salt okunurdur ve bir
++       eşlemenin onu gerektirdiği yerde reddedilir. Varsayılan given `.default`, her kullanımda konumu olmayan
++       taze bir tarayıcı yapar.
+
+% 1 1 0 1a5b6c60fab482941709931e1e95a852
+
+@ 0 7 0 155783b05f24f4df0736049f24cfcc51
++   entry .default   konumu olmayan taze bir tarayıcı; böylece nitelenmemiş bir eşleme bütün girdi eşlemesidir
++       `Scanner^` türündedir ve her celbetmede (silinmiş bir `DummyImplicit` aracılığıyla) yeniden kurulur; böylece
++       bir program bilerek bağlamadıkça hiçbir iki eşleme bir imleci paylaşmaz.
++   entry #nextStart   bir sonraki eşlemenin aramaya başladığı konum ya da bütün girdi eşlemesi için `Unset`
++       Tarayıcı güdümlü bir eşlemeden sonra, eşlemenin başlangıcının bir ötesi; böylece yinelenen bir eşleme
++       bir sonraki geçişi bulur; başka eşlemesi olmayan bir metin onu değiştirmeden bırakır.
++   entry #matchEnd   son tarayıcı güdümlü eşlemenin bittiği yer ya da herhangi birinden önce `Unset`
+
+@ 0 1 0 1cc25123045e06f81c4b97ab82fb4c9c
++ entry .Glob   bir glob — `*`, `**`, `?`, `[a-z]` joker karakterleri — belirteçler olarak, bir düzenli ifadeye çevrilmiş
+
+% 1 1 0 059f147177c54aed19d7052e824e3366
+
+@ 0 7 0 1359e1f6c3f7b3c405b6bf4b362351a8
++       Bir `Glob`, dosya yollarının joker karakter sözdiziminden ayrıştırılmış bir `Glob.Token` dizisidir
++       ve `#regex` onun bir düzenli ifadeye çevirisidir: `*` `[^/\\]*` olur (bir ayırıcıyı
++       aşmayan herhangi bir dizi), `**` `.*` olur, `?` `[^/\\]` olur, bir aralık ya da küme
++       olumsuzlama olarak `!` ile aktarılır ve diğer her karakter kendisidir; düzenli ifade sözdizimi onu başka türlü
++       okuyacaksa kaçışlanır. `g"…"` interpolatörü örüntü olarak globdur;
++       `.parse` çalışma zamanında metinden bir glob okur ve `.decodable`, glob değerli bir
++       bayrağın ya da yapılandırma değerinin `as[Glob]` ile okunmasını sağlar.
+
+% 2 1 0 193734460bafbb010a86695909134a14
+
+% 3 1 0 1993d7a520b1fce90df96d0f101506dd
+
+% 0 1 0 024d3c6757a7d99404c178afffbffd14
+
+% 0 1 0 04f4e64f98c9037b0d264642efddbb56
+
+% 0 1 0 10e934628a0c58de0fca484a792e6d19
+
+% 0 1 0 19d536079cad70a01975bdfde05e1a58
+
+% 0 1 0 0d33936b7d2a91ba0f885c5f83089e16
+
+% 1 1 0 10cd71c2b29c5df41515a40d919985e8
+
+@ 0 2 0 103763f5e8584f2d14ebf32bf0858c62
++       Ayrıştırma tamdır (totaldir): her metin bir glob'dur, çünkü joker karakter sözdiziminin dışındaki
++       her karakter bir `Exact` belirtecidir.
+
+% 0 1 0 0e8cd9066a5ee0ba0d81471efa662ef8
+
+% 1 1 0 19dbf27d9d411248120a17f3dc7af902
+
+@ 0 8 0 1d8e6e2938ed528f0e49609c6bbedcb9
++   entry .parse   metinden bir glob okur; asla başarısız olmaz
++       `*` `Star` olur ve hemen ardından gelen ikinci bir `*` çifti bir `Globstar` yapar; `?`
++       `OneChar` olur; `[…]` üç karakterlik `a-z` biçimi için bir `Range`, aksi hâlde bir `Specific` kümesi
++       olur; içeriği `!` ile başladığında her biri `inverse` olur; başka her şey `Exact` olur.
++   entry .decodable   bir glob'u `as[Glob]` ile okur: örtük kapsamdaki `Decodable in Text` given'ı
++       Kodek olarak `Glob.parse`; böylece bir glob, bir komut satırı bayrağından ya da bir
++       yapılandırma dosyasından diğer her çözülebilir değer gibi, ele alınacak bir hata olmadan gelir.
++   entry .Token   bir glob'un bir öğesi: bir joker karakter, bir karakter sınıfı ya da değişmez bir karakter
+
+% 1 1 0 1c2799120e6dd57b1766352a81a93d8c
+
+@ 0 2 0 11e3fc0a8d002f550ddca07aa2dd07da
++         Her belirteç, geldiği glob sözdizimi ve `#regex` tarafından verilen
++         düzenli ifade çevirisi:
+
+% 2 1 0 0e401f5e21d24d8406e487506a1e768a
+
+% 0 1 0 038836df8ba252b107a7440045acf6da
+
+% 0 1 0 0ca2cfa75f3f3f8b14189da93f5c58a2
+
+@ 0 1 0 0ef4af45dc4c814203e6ec638764c01a
++         column  Eşledikleri
+
+% 0 1 0 105f65e0ef3f003413dd57e0ca968bd8
+
+@ 0 6 0 10245e07248d7f3c1d8fcd9de95fef71
++         row  `Star`  `*`  bir bölüt içindeki herhangi bir karakter dizisi  `[^/\\]*`
++         row  `Globstar`  `**`  bölütler boyunca herhangi bir karakter dizisi  `.*`
++         row  `OneChar`  `?`  bir bölüt içindeki tek bir karakter  `[^/\\]`
++         row  `Exact(char)`  diğer herhangi bir karakter  o karakter  kendisi; düzenli ifade metakarakteriyse önünde `\` ile
++         row  `Range(start, end, inverse)`  `[a-z]` ya da `[!a-z]`  aralıktaki ya da aralıkta olmayan bir karakter  `[a-z]` ya da `[^a-z]`
++         row  `Specific(chars, inverse)`  `[aeiou]` ya da `[!aeiou]`  kümedeki ya da kümede olmayan bir karakter  `[aeiou]` ya da `[^aeiou]`
+
+% 1 1 0 05930b07d1604e33108b18ffd97c0f0b
+
+@ 0 10 0 0024744f59d3837a0545a32062cfed9f
++     entry #regex   düzenli ifade metni olarak belirteç; değişmez gerektiği yerde kaçışlanır
++         Çeviriler `Glob.Token` üzerinde tablolanmıştır. Bir aralığın uçları ve bir
++         kümenin üyeleri, bir `Exact` karakteri gibi kaçışlanır.
++   entry #tokens   glob'un belirteçleri, sırasıyla
++   entry #regex   `Text` olarak, bir düzenli ifadeye çevrilmiş glob
++   entry #matches   bütün metnin, `regexBackends` paketinin seçtiği motor üzerinde glob ile eşleşip eşleşmediği
++       Bir `Regex.Backend[form]` (varsayılanı `regexBackends.javaBaseRegex`; böylece bir
++       `import regexBackends.re2` onu, interpolatörlerde olduğu gibi değiştirir) ve o biçimin
++       `Regex.Engine` örneğini alır. Motorlar derlemeyi işlenmiş örüntüye göre önbelleğe alır; böylece birçok
++       adayı tek bir glob'la eşlemek onu bir kez derler.
+
+@ 0 1 0 0d4397a75bd37e560e5ba07a7b94af2b
++ entry .internal   `r"…"` ve `g"…"` ardındaki makrolar ve genişledikleri çıkarıcı sınıfları
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 19 0 1542a3bbdc7c401d1f091124a89f7b99
++       Doğrudan kullanım için değildir: nesne, interpolatörlerin genişletmesini ve bir
++       örüntünün genişlediği iki sınıfı barındırır. `expandRegexJvm`, `expandRegexRe2`, `expandGlobJvm` ve
++       `expandGlobRe2`, `r` ve `g` metotlarının kapsamda bir `Regex.Backend[Re2]` olup olmamasına göre
++       dağıttığı transparent inline giriş noktalarıdır; `regexJvm`, `regexRe2`, `globJvm` ve
++       `globRe2` bunların makro gerçeklemeleridir. Her biri parçaları `Regex.parse` ile ayrıştırır,
++       bir `Regex.Error` hatasını sorunlu karakterde konumlanmış bir derleme hatası olarak bildirir,
++       grupların niceleyicilerinden yakalama türlerini hesaplar ve bir `NoExtraction` ya da
++       bir `RExtractor` yerleştirir; RE2 altında ayrıca örüntüyü bir praxinoscope `Motif` değerine ayrıştırır,
++       RE2 alt kümesinin dışındaki her şeyi reddeder ve motifi — yakalaması olmayan bir örüntü için de
++       statik bir `Fsa` eşleyicisini — çıkarıcıya aşamalar.
++   entry .expandRegexJvm   `r"…"` ifadesini `java.util.regex` motoru için genişletir
++   entry .expandRegexRe2   `r"…"` ifadesini RE2 motoru için genişletir
++   entry .expandGlobJvm   `g"…"` ifadesini `java.util.regex` motoru için genişletir
++   entry .expandGlobRe2   `g"…"` ifadesini RE2 motoru için genişletir
++   entry .regexJvm   `expandRegexJvm` ardındaki makro
++   entry .regexRe2   `expandRegexRe2` ardındaki makro
++   entry .globJvm   `expandGlobJvm` ardındaki makro: her parçayı önce `Glob.parse` ile çevirir
++   entry .globRe2   `expandGlobRe2` ardındaki makro
++   entry .NoExtraction   yakalaması olmayan bir örüntünün genişlediği çıkarıcı
+
+% 1 1 0 0cd1940cb0dac42f198c5a1cf5cf509b
+
+@ 0 6 0 0749630ce2d55353074460f5c36e6bbe
++         Örüntü metnini, aşamalanmış `Motif` değerini (çıkarıcı kurulduğunda RE2 motorunun önbelleğine
++         yerleştirilir) ve, üretilebildiyse, bütün girdi eşlemesini motor olmadan yanıtlayan
++         statik `Fsa` değerini tutar.
++     entry #apply   ifade konumundaki bir değişmez için, bir `Regex in form` olarak örüntü
++     entry #unapply   metnin eşleşip eşleşmediği: bir `Fsa` varsa ve hiçbir tarayıcı konumu ayarlanmamışsa onunla
++   entry .RExtractor   yakalaması olan bir örüntünün genişlediği, yakalamalarıyla türlenen çıkarıcı
+
+% 1 1 0 0f48c3de9d4b6ca71a49abda57583cc7
+
+@ 0 4 0 1005fc41fd3a90c31026f3bd348af01d
++         `RExtractor[result, form]`, örüntünün parçalarını ve aşamalanmış `Motif` değerini tutar;
++         `result`, `T` türünde tek bir yakalama için `Option[T]`, birkaç yakalama için
++         `Option[(T1, …, Tn)]` olur.
++     entry #unapply   bir eşlemenin yakalamaları türlü sonuç olarak ya da `None`

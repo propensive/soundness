@@ -1,0 +1,87 @@
+jiku 2 language
+
+@ 0 6 0 1274b1d1c8efd7140ac846930710dad7
++         Ajan turda yaptığı her şeyi bitirdiğinde `Connection#prompt`'un döndürdüğü değer.
++         `EndTurn` ajanın bitirdiği anlamına gelir; `MaxTokens` ve `MaxTurnRequests` token ya da model
++         isteği cinsinden bütçesinin tükendiğini; `Refusal` devam etmeyi reddettiğini;
++         `Cancelled` ise istemcinin turu `Connection#cancel` ile iptal ettiğini; ajan bu durumda
++         bu şekilde yanıt vermek zorundadır. Aktarımda durumlar `end_turn`,
++         `max_tokens`, `max_turn_requests`, `refusal` ve `cancelled`'dır.
+
+@ 0 9 0 169e296c4c4cf30109215c8b2b42df4a
++         Bir izin işleyicisinin sonucu. `Selected` sunulan seçeneklerden birini adlandırır;
++         `Cancelled` seçim yapmayı reddeder. `Cancelled` aynı zamanda protokolün, turu iptal edildiğinde
++         bekleyen her izin isteğine verilmesini zorunlu kıldığı yanıttır ve bağlantı bunu
++         kendisi sağlar: `Connection#cancel`'dan sonra gelen bir istek işleyici çağrılmadan
++         `Cancelled` ile yanıtlanır, iptal geldiğinde zaten işleyicide olan bir istek ise
++         işleyici döndüğünde `Cancelled` ile yanıtlanır ve işleyicinin seçimi
++         atılır. Aktarımda sonuç bir `outcome` üyesiyle ayırt edilir.
++     entry .encodable   bir sonucu `outcome` ayırt edicisiyle kodlar
++     entry .decodable   `outcome` üyesine göre çözer, bilinmeyen bir sonuç için `Json.Error` bildirir
+
+@ 0 4 0 0b3d9a81e52d9f55155c943d7a714083
++   entry .Cancelled   hiçbir şey seçmeyen izin yanıtı; iptal edilen bir tur için zorunludur
++       Bir `RequestPermissionOutcome`. Bir işleyici reddetmek için bunu döndürür ve bu, hiçbir işleyicinin
++       kaydedilmediği bir isteğin yanıtıdır. İptal edilen bir turun bitiş biçimi olan
++       `StopReason.Cancelled`'dan farklıdır.
+
+@ 0 8 0 0bf14783c12a33610537f67755fee19e
++   entry .permission   `session/request_permission` için işleyiciyi kaydeder
++       `Acp.sessionId`, `Acp.toolCall` ve `Acp.options` ödünç verilen ve
++       `Acp.Selected(optionId)` ya da `Acp.Cancelled` döndüren bir `PermissionHandler`. Hiçbir işleyici kaydedilmemişse her
++       istek `Cancelled` ile yanıtlanır. İptal edilmiş bir turdaki bir istek, işleyici ne derse desin
++       `Cancelled` ile yanıtlanır.
++   entry .readFile   `fs/read_text_file` için işleyiciyi kaydeder ve yeteneği duyurur
++       `Acp.path`, `Acp.line` ve `Acp.limit` ödünç verilen ve metni döndüren bir `ReadFileHandler`.
++       Kaydedilmesi `FsCapabilities#readTextFile`'ı ayarlar.
+
+@ 0 7 0 02d75603007c7e620cf7b3ca37faa8e6
++         Ajandan gelen iletiler türlerine göre yönlendirilir. Yanıtlar, onları bekleyen isteklerle
++         eşleştirilir; böylece birkaç istek aynı anda yolda olabilir ve herhangi bir sırayla yanıtlanabilir.
++         `session/update` bildirimleri okuyucu görevde, sırayla dağıtılır. İstekler —
++         izinler, dosya işlemleri, terminaller — her biri başlatılan bir görevde dağıtılır; böylece kullanıcıyı
++         bekleyen bir izin işleyicisi ne güncellemeleri ne de yanıtları durdurur.
++         Bu kütüphanenin modellemediği bir metoda yönelik istek `Method not found` ile yanıtlanır ve
++         modellenmemiş bir bildirim yok sayılır.
+
+@ 0 40 0 157c9ff27f14fa8b1039e0829ce64e60
++     entry #Origin   bağlantının uzak ucu: `Acp.Agent`
++     entry #lifecycle   `Acp.Agent.Lifecycle` için üretilmiş istemci: `initialize` ve `authenticate`
++         Onu doğrudan çağırmak, bağlantının kendi metotlarının yaptığı hata dönüştürmesini ve sürüm
++         denetimini atlar.
++     entry #sessions   `Acp.Agent.Session` için üretilmiş istemci: `session/*` metotları
++         `#lifecycle`'da olduğu gibi, bağlantının kendi metotları tercih edilmelidir.
++     entry #send   bir iletiyi tam olarak verildiği gibi gönderir; kimlik üretmez ve yanıt beklemez
++         Bu kütüphanenin modellemediği bir genişletme metodu ya da bildirim için ham dikiş yeri.
++         Bu yolla gönderilen bir isteğin yanıtı hiçbir yere yönlendirilmez; bu yüzden bildirimler içindir.
++     entry #initialize   el sıkışma: protokol sürümünü ve istemcinin yeteneklerini gönderir
++         `Acp.connect` bağlantıyı ödünç vermeden önce bunu çağırır, bu yüzden istemci çağırmaz. Ajan
++         `Acp.version` dışında bir protokol sürümüyle yanıt verirse `Incompatible` nedeniyle
++         `Acp.Error` bildirir ve ajanın yanıtını `#agentCapabilities` ile
++         `#authMethods` için kaydeder.
++     entry #authenticate   ajanın sunduğu yöntemlerden biriyle, kimliğine göre kimlik doğrular
++         Bir isteğe `Acp.Error.Reason.AuthRequired` ile yanıt veren bir ajan için: kimlik,
++         `#authMethods` içinden bir `AuthMethod#id`'dir.
++     entry #newSession   bir çalışma dizininde, isteğe bağlı MCP sunucularıyla bir oturum açar
++         `newSession(cwd, mcpServers)` bir `NewSessionResult` döndürür; onun `sessionId` değerini
++         oturumla ilgili sonraki her çağrı alır. `cwd` mutlak bir yol olmalıdır: ajan ona
++         göreli olarak çalışır.
++     entry #loadSession   bir oturumu kimliğiyle sürdürür ve geçmişini güncelleme işleyicisi üzerinden yeniden oynatır
++         Ajan, bu metot dönmeden önce konuşmanın tamamını `session/update` bildirimleri olarak — `Acp.updated` ile
++         kaydedilen işleyiciye yönlendirilerek, `UserMessageChunk`'lar da dahil —
++         yeniden oynatır. Yalnızca `AgentCapabilities#loadSession` değeri `true` olan bir ajan bunu destekler.
++     entry #prompt   tek bir istem turu: ajan turun neden bittiğini bildirene dek bloklanır
++         `prompt(sessionId, content)` bir `List[ContentBlock]`, `prompt(sessionId,
++         text)` ise tek bir `TextContent` alır. Ajan turda yaptığı her şeyi bitirdiğinde `StopReason`'ı
++         döndürür; bu sırada turun güncellemeleri eşzamanlı olarak güncelleme işleyicisine
++         akar. Bir tur açmak oturumun iptal durumunu temizler; böylece bir istemci iptal ettikten sonra
++         yeniden istem gönderebilir.
++     entry #cancel   oturumun geçerli turunu iptal eder
++         Bir istek değil, bir bildirim: turun sonucu, ajanın `StopReason.Cancelled` ile
++         tamamlaması gereken, yoldaki `#prompt`'tur. Bu çağrıldığında bekleyen izin istekleri
++         ve sonraki tur açılmadan önce gelenler, protokolün gerektirdiği gibi `Cancelled` ile
++         yanıtlanır.
++     entry #setMode   oturumu kimliğine göre modlarından birine geçirir
++         Kimlikler, `NewSessionResult#modes` içindeki `SessionMode#id`'lerdir.
++     entry #agentCapabilities   ajanın başlatma sırasında neler yapabildiğine dair bildirdikleri
++     entry #authMethods   ajanın başlatma sırasında kimlik doğrulama için sunduğu yollar

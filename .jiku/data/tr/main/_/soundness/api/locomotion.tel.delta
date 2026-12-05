@@ -1,0 +1,343 @@
+jiku 2 language
+
+@ 0 10 0 084889c96f4521c80ddd88ba89f3a1d4
++     Merkezi tür, tek bir aktarım değeri olan `Protobuf`'tur: `Wire(wireType, bytes)`, `Absent`
++     ya da bir alan numarasının tüm geçişlerinden oluşan `Repeated`. Bütün bir mesaj, uzunluk
++     sınırlı tek bir `Wire`'dır; `Encodable in Protobuf` ve `Decodable in Protobuf`
++     örnekleri — skaler olanlar `Protobuf`'un companion nesnesinde, mesaj olanlar ise wisteria aracılığıyla
++     case class'ın biçiminden türetilmiş olarak — değerleri aktarım değerlerine ve geri dönüştürür. hypotenuse'un
++     boyutlu sayısal türleri, proto3 tamsayı çeşitlerini yalnızca türe göre seçer: `U32` ve
++     `U64` `uint` varint'leri, `S32` ve `S64` zig-zag `sint`'leri, `B32` ve `B64` ise `fixed32` ve
++     `fixed64`'tür. `Optional` açık varlık bildirir; bir `List`, `Set` ya da `Sequence` tekrarlı bir
++     alandır (öğesi `Packable` olduğunda paketlenmiş), dondurulmuş bir `Array[Long]^{}` aynı
++     alanın kutulanmamış hâlidir ve bir `Map` standart tekrarlı girdi mesajıdır.
+
+@ 0 8 0 0c4938ea9c5e3d72128154bb11fb373f
++       Kodekler companion nesnesindedir. Skaler örnekler nesnenin kendi given'larıdır
++       (`intEncodable`, `textDecodable`, `u32Encodable`, …); paketlenmiş koleksiyon
++       ve dondurulmuş dizi örnekleri, `optionalEncodable`, `mapEncodable` ve kip
++       seçicileri de öyledir. Düşük öncelikli katmanlar `Protobuf2` (türetilmiş kodekler, paketlenmemiş
++       koleksiyon örnekleri ve ağacı somutlaştıran `read` yolu) ve `Protobuf1` (kapsamda bir
++       `Protobuf.Parsable` ya da `Protobuf.Printable` olduğunda seçilen doğrudan yol),
++       nesnenin genişlettiği trait'lerdir; bu yüzden given'ları da `Protobuf`'un üyeleridir ve
++       içe aktarma gerektirmeden örtük kapsamdan çözümlenir.
+
+@ 0 79 0 140b432345a9e52e0553a454754149f4
++   entry .intEncodable   `int32` varint'i olarak bir `Int`
++       proto3'ün belirttiği gibi negatif değerler on baytın tamamını alır; negatif olması beklenen bir
++       değerin türü `S32` olsa daha iyidir; onun zig-zag kodlaması değeri kısa tutar.
++   entry .longEncodable   `int64` varint'i olarak bir `Long`
++   entry .booleanEncodable   1 ya da 0 varint'i olarak bir `Boolean`
++   entry .doubleEncodable   little-endian 64 bitlik bir değer (`I64`) olarak bir `Double`
++   entry .floatEncodable   little-endian 32 bitlik bir değer (`I32`) olarak bir `Float`
++   entry .textEncodable   UTF-8 baytları olarak, uzunluk sınırlı `Text`
++   entry .dataEncodable   uzunluk sınırlı bir `bytes` alanı olarak `Data`
++   entry .sizedDataEncodable   bir `Data & Sized[n]` bloğu, düz `Data` ile tam olarak aynı biçimde kodlanır
++       Böylece boyutu tür düzeyinde kanıtlanmış bir blok, kanıtı kaybetmeden kodlanır.
++   entry .intDecodable   `Int` olarak bir `int32` varint'i; bulunmadığında sıfır
++       Kesilmiş ya da bozuk bir varint için bildirilen bir `Tactic[Protobuf.Error]` alır. Her
++       skaler çözücü, bulunmayan bir alanı proto3'ün sıfır değeri olarak okur.
++   entry .longDecodable   `Long` olarak bir `int64` varint'i; bulunmadığında sıfır
++   entry .booleanDecodable   `Boolean` olarak bir varint: sıfır olmayan her değer `true`'dur
++   entry .doubleDecodable   `Double` olarak 64 bitlik sabit bir değer; bulunmadığında `0.0`
++   entry .floatDecodable   `Float` olarak 32 bitlik sabit bir değer; bulunmadığında `0.0f`
++   entry .textDecodable   UTF-8 olarak çözülmüş, `Text` olarak uzunluk sınırlı bir yük
++   entry .dataDecodable   `Data` olarak uzunluk sınırlı bir yük; baytlar olduğu gibi
++   entry .u32Encodable   `uint32` varint'i olarak bir hypotenuse `U32`'si
++       Boyutlu tamsayı türleri, proto3 tamsayı çeşidini ek açıklama olmadan türe göre seçer:
++       `U32`/`U64` düz `uint` varint'leri, `S32`/`S64` zig-zag `sint` varint'leri ve
++       `B32`/`B64` little-endian `fixed32`/`fixed64`'tür.
++   entry .u64Encodable   `uint64` varint'i olarak bir `U64`
++   entry .s32Encodable   zig-zag `sint32` varint'i olarak bir `S32`
++       Zig-zag; 0, -1, 1, -2, … değerlerini 0, 1, 2, 3, … değerlerine eşler; böylece küçük bir negatif sayı, bir `Int`'in
++       on bayt alacağı yerde kısa bir varint olarak kalır.
++   entry .s64Encodable   zig-zag `sint64` varint'i olarak bir `S64`
++   entry .b32Encodable   `fixed32` olarak, dört bayt little-endian bir `B32`
++   entry .b64Encodable   `fixed64` olarak, sekiz bayt little-endian bir `B64`
++   entry .u32Decodable   `U32` olarak bir `uint32` varint'i; bir `Tactic[Protobuf.Error]` gerektirir
++   entry .u64Decodable   `U64` olarak bir `uint64` varint'i
++   entry .s32Decodable   `S32` olarak bir zig-zag `sint32` varint'i
++   entry .s64Decodable   `S64` olarak bir zig-zag `sint64` varint'i
++   entry .b32Decodable   `B32` olarak bir `fixed32`
++   entry .b64Decodable   `B64` olarak bir `fixed64`
++   entry .optionalEncodable   bir `Optional[T]` alanı: ayarlandığında kodlanır, `Unset` olduğunda `Absent`
++       Açık varlık: ayarlanmamış bir alan hiçbir şey yazmaz; oysa var olan ve sıfır olan bir skaler
++       etiketini ve değerini yazar. İç türüne `Mandatable` olan her türe uygulanır; bu yüzden
++       `Optional[Text]`, `Optional[Point]` ve `Optional[List[Int]]` hepsi çalışır.
++   entry .optionalDecodable   bulunmayan bir alan `Unset` olarak okunur; var olan bir alan iç çözücü aracılığıyla
++   entry .packedEncodable   tek bir paketlenmiş `Len` alanı olarak `Packable` skalerlerden oluşan bir koleksiyon
++       proto3'ün tekrarlı sayılar için varsayılanı: her öğenin kodlaması tek bir uzunluk sınırlı alanda
++       art arda eklenir. `Packable` öğeyi kısıtladığı için paketlenmemiş
++       `Protobuf2#listEncodable`'dan önceliklidir; boş bir koleksiyon `Absent`'tir.
++   entry .packedDecodable   paketlenmiş ya da paketlenmemiş geçişlerden, tekrarlı bir `Packable` alanı
++       proto3 belirtiminin bir okuyucudan istediği gibi her iki aktarım biçimini de kabul eder: bir `Len`
++       geçişi öğenin aktarım türüne göre `ProtobufParser.packed` ile bölünür ve diğer her
++       geçiş bir öğedir. Koleksiyon için bir `Factory` ve bir
++       `Tactic[Protobuf.Error]` gerektirir.
++   entry .packedListEncodable   `Packable` öğelerden oluşan prelude `List`'i için paketlenmiş kodlayıcı
++       Opak prelude koleksiyonları `Iterable` değildir, bu yüzden `List`, `Set` ve `Sequence`'in her biri
++       temel türdeki `packedEncodable`'a yetki devreden kendi paketlenmiş çiftine sahiptir.
++   entry .packedListDecodable   prelude `List`'i için paketlenmiş çözücü
++   entry .packedSetEncodable   `Packable` öğelerden oluşan prelude `Set`'i için paketlenmiş kodlayıcı
++   entry .packedSetDecodable   prelude `Set`'i için paketlenmiş çözücü
++   entry .packedSeriesEncodable   `Packable` öğelerden oluşan prelude `Sequence`'i için paketlenmiş kodlayıcı
++   entry .packedSeriesDecodable   prelude `Sequence`'i için paketlenmiş çözücü
++   entry .intArrayEncodable   `List` biçimiyle aynı baytlara sahip, paketlenmiş bir alan olarak dondurulmuş bir `Array[Int]^{}`
++       Paketlenebilir skalerlerden oluşan dondurulmuş bir dizi, tekrarlı bir sayısal alanın
++       kutulanmamış temsilidir: üretilen bir ayrıştırıcı onu kutulanmamış bir oluşturucuyla doldurur, üretilen bir
++       yazıcı ise onu indeksle dolaşır; böylece iki yolda da hiçbir öğe kutulanmaz. Baytlar
++       tam olarak `List` biçiminin baytlarıdır, bu yüzden ikisi aktarımda birbirinin yerine kullanılabilir. Her
++       skaler için bir örnek çifti vardır ve her biri skalerin kendi örneği gibi saftır; `Array[Byte]^{}`
++       bir skaler olan `Data`'dır.
++   entry .longArrayEncodable   paketlenmiş bir alan olarak dondurulmuş bir `Array[Long]^{}`
++   entry .booleanArrayEncodable   paketlenmiş bir alan olarak dondurulmuş bir `Array[Boolean]^{}`
++   entry .doubleArrayEncodable   paketlenmiş bir alan olarak dondurulmuş bir `Array[Double]^{}`
++   entry .floatArrayEncodable   paketlenmiş bir alan olarak dondurulmuş bir `Array[Float]^{}`
++   entry .intArrayDecodable   dondurulmuş bir `Array[Int]^{}` olarak paketlenmiş ya da paketlenmemiş tekrarlı bir alan
++   entry .longArrayDecodable   dondurulmuş bir `Array[Long]^{}` olarak paketlenmiş ya da paketlenmemiş tekrarlı bir alan
++   entry .booleanArrayDecodable   dondurulmuş bir `Array[Boolean]^{}` olarak paketlenmiş ya da paketlenmemiş tekrarlı bir alan
++   entry .doubleArrayDecodable   dondurulmuş bir `Array[Double]^{}` olarak paketlenmiş ya da paketlenmemiş tekrarlı bir alan
++   entry .floatArrayDecodable   dondurulmuş bir `Array[Float]^{}` olarak paketlenmiş ya da paketlenmemiş tekrarlı bir alan
++   entry .mapEncodable   tekrarlı girdi mesajları olarak bir `Map[K, V]`, `{ key = 1; value = 2 }`
++       proto3 map aktarım biçimi: her girdi, 1 numaralı alanı anahtar ve 2 numaralı alanı değer
++       olan uzunluk sınırlı bir mesajdır; böylece bir `Map[Text, Int]` aktarımda tam olarak
++       `map<string, int32>`'nin olacağı şeydir. Boş bir map `Absent`'tir.
+
+@ 0 19 0 0df3191b1417a27608f81fca494b4237
++     entry #Transport   aktarım türü, `Protobuf`
++     entry #Reader   okuyucu türü, `ProtobufReader`
++     entry .apply   okuyucu üzerindeki bir fonksiyondan bir `Parsable`
++         `Protobuf.Parsable[Point](reader => …)`: örnek fonksiyonu yakalar. İçeride
++         okuyucunun `tag`, `enterField`, `varint`, `text` ve `leaveField` metotları pencereyi dolaşır;
++         bkz. `ProtobufReader`.
++     entry .fromDecodable   pencereyi bir mesaj olarak somutlaştırıp kodunu çözen bir `Parsable`
++         Ağaç dünyasından köprü: `reader.message()` kalan pencereyi
++         bir `Wire(Len, bytes)` olarak kopyalar ve `Decodable` onun kodunu çözer. Yalnızca bir
++         `Decodable in Protobuf` örneği olan bir tür, üretilmiş bir ayrıştırıcı onunla bütün bir değer olarak
++         karşılaştığında bu yoldan okunur; özel bir çözücünün üretilmiş bir ayrıştırıcıya üstün gelmesinin yolu da budur.
++     entry .declared   bir türün `derives Protobuf.Direct` ile companion nesnesine ürettiği ayrıştırıcı
++         `Parsable2#generated`'dan (`import codecs.direct`) önceliklidir; böylece `Direct` türeten bir tür
++         bir kez ürettiği kodeki kullanır.
++     entry .parseField   üretilmiş bir ayrıştırıcının alan konumunda nominal bir `Parsable` çağırır
++         `Protobuf.Parsable.parseField[T](parsable, reader)` ikisini de nötr `AnyRef`
++         taşıyıcılar olarak alır — üretilmiş kod yakalamadan arındırılmıştır — ve onları burada, denetlenen
++         noktada yeniden öne sürer. Üretilmiş kod onu çağırır; elle yazılmış kodun buna bir nedeni yoktur.
++     entry .Direct   okuyucuyu nötr bir taşıyıcı olarak alan, üretilmiş ayrıştırıcıların temel sınıfı
+
+@ 0 44 0 0c222161d319690502886dc394672dc5
++       `Protobuf` nesnesinin genişlettiği bir trait; böylece her given'ı `Protobuf`'un bir üyesidir
++       ve örtük kapsamdan çözümlenir. Üç katmanın en altıdır — `Protobuf1`'in
++       (doğrudan yol) ve nesnenin kendisinin (skalerler, paketlenmiş koleksiyonlar ve kip
++       seçicileri) altında — böylece genel örnekleri yalnızca daha belirli hiçbir şey
++       uygulanmadığında seçilir: türetilmiş mesaj kodekleri elle yazılmış olana, paketlenmemiş
++       koleksiyon örnekleri `Packable` öğeler için paketlenmiş olanlara ve
++       ağacı somutlaştıran okuma doğrudan bir ayrıştırıcıya yol verir. Bir türetme onu adlandırdığı için
++       şemsiye modüle dışa aktarılır.
++   entry #encodable   wisteria `Reflection`'ı olan her tür için `Encodable in Protobuf` türetir
++       Bir case class ya da sealed toplam için `Protobuf.EncodableDerivation`'ı genişleten bir inline given;
++       ne bir yansıması ne de başka bir örneği olan bir tür aramada başarısız olur.
++   entry #decodable   wisteria `Reflection`'ı olan her tür için `Decodable in Protobuf` türetir
++   entry #listEncodable   her öğe için bir etiketle, paketlenmemiş tekrarlı bir alan olarak herhangi bir `Iterable`
++       `Packable` örneği olmayan öğeler — dizeler, bayt dizileri ve
++       iç içe mesajlar — için geri dönüş; her biri alanın ayrı bir geçişi olarak yazılır. Bir öğenin
++       kendi `Repeated` geçişleri düzleştirilerek eklenir, `Absent` olanı atılır ve boş bir
++       koleksiyon `Absent`'tir. Ada göre geçirilen öğe kodekini yakalar.
++   entry #listDecodable   geçişlerinden, bir `Factory` aracılığıyla herhangi bir `Iterable`
++       Her geçişin kodunu öğenin çözücüsüyle çözer. Kapsamda hiçbir `Packable` yokken de paketlenmiş bir alan
++       burada gidiş-dönüş yapar, çünkü öğe çözücüsü tek bir değer okur.
++   entry #aliasListEncodable   prelude `List`'i için paketlenmemiş kodlayıcı
++       Opak prelude koleksiyonları `Iterable`'a uymaz, bu yüzden `List`, `Set` ve
++       `Sequence`'in her biri, temel stdlib türünde kurulmuş bir takma ad çiftine sahiptir.
++   entry #aliasListDecodable   prelude `List`'i için paketlenmemiş çözücü
++   entry #aliasSetEncodable   prelude `Set`'i için paketlenmemiş kodlayıcı
++   entry #aliasSetDecodable   prelude `Set`'i için paketlenmemiş çözücü
++   entry #aliasSeriesEncodable   prelude `Sequence`'i için paketlenmemiş kodlayıcı
++   entry #aliasSeriesDecodable   prelude `Sequence`'i için paketlenmemiş çözücü
++   entry #arrayEncodable   paketlenmemiş tekrarlı bir alan olarak mesajlardan, metinden ya da baytlardan oluşan dondurulmuş bir `Array[T]^{}`
++       `List` biçiminin baytları; böylece tekrarlı bir mesaj alanı `Array[Message]^{}` olarak
++       bildirilebilir ve üretilmiş bir ayrıştırıcı tarafından öğe başına hücre olmadan toplanabilir.
++       Bir `ClassTag` gerektirir. `Packable` bir skalerden oluşan dondurulmuş bir dizi ise bunun yerine
++       `Protobuf.longArrayEncodable` ve kardeşleri aracılığıyla paketlenir.
++   entry #arrayDecodable   skaler olmayan öğeler için, dondurulmuş bir `Array[T]^{}` olarak tekrarlı bir alan
++   entry #aggregableIn   ağaç aracılığıyla `read[T in Protobuf]`: baytları topla, ardından `as[T]`
++       Herhangi bir `Decodable in Protobuf` için, onun `Tactic[Protobuf.Error]`'ını yakalayan
++       `(value in Protobuf) is Aggregable by Data` given'ı. Bellekteki tek bir blok yerinde çözülür,
++       birkaç bloktan oluşan bir zincir önce tek bir blokta toplanır ve bir akış geldikçe
++       toplanır — her durumda mesajın tamamı tutulur, çünkü bir `Protobuf` değeri
++       baytlarından ibarettir. Kapsamda bir `Parsable` olduğunda `Protobuf1#aggregableParsed` ondan önceliklidir.
++   entry #encodableOver   `value.in[Data over Protobuf]`: mesajın aktarım baytları
++       `read[T in Protobuf]`'un yazma tarafındaki yansıması: çözümlenen `Encodable in
++       Protobuf` hangisiyse onun yükü; böylece kapsamda bir `Printable` olduğunda doğrudan yazdırır,
++       aksi hâlde ağaç aracılığıyla kodlar.
+
+@ 0 13 0 191fc3f053c23d21163e6fb34643464c
++         `Self` türlü bir tür sınıfı bir `derives` cümlesinde yer alamaz, bu yüzden `case class Play(…)
++         derives Inlinable.ForProtobuf` bu parametreli alt sınıfı — ki kendisi *bir*
++         `Play is Inlinable`'dır — `Play`'in companion nesnesine sentezler; orada başka bir mesajın üretecinin
++         genişletme zamanındaki celbi onu bulur. Her metodu `Inlinable.derived`'ın kurduğu yapısal
++         örneğe devreder ve çözümleme merdiveni onu açar; böylece
++         örnek üreteç kimliğini korur.
++     entry .derived   `derives` cümlesi için `Inlinable.derived[T]`'yi sarar
++     entry #parse   yapısal örneğe devreder
++     entry #absent   yapısal örneğe devreder
++     entry #prints   yapısal örneğe devreder
++     entry #measure   yapısal örneğe devreder
++     entry #write   yapısal örneğe devreder
++   entry .Generates   bir türün kodekinin yapısal olarak üretilebileceğinin kanıtı: bir mesaj ya da bir oneof
+
+@ 0 82 0 04de56da5f55384c19980abf3cb4e1df
++   entry .apply   bütün bir `Data`, bir `Chain[Data]` ya da tüketilen bir `Stream[Data] over Credit` üzerinde bir ayrıştırıcı
++       Bir `Data` üzerinde dizi arabellektir; ödünç alınır ve asla yazılmaz; pencere ise
++       onun uzunluğudur. Bir zincir ya da akış üzerinde pencere sınırsızdır — mesaj
++       girdinin bittiği yerde biter; bir akış bunu ancak bitince ortaya koyar — ve hücreler
++       ayrıştırıcı ihtiyaç duydukça çekilir. Akış aşırı yüklemesi argümanını `consume` olarak alır: akış
++       ayrıştırıcı tarafından tam olarak bir kez kullanılır.
++   entry .of   nötr bir `AnyRef` taşıyıcısı olarak dolaşmış bir ayrıştırıcıyı `ProtobufParser^` olarak yeniden öne sürer
++       Okuyucunun ayrıştırıcısını bir taşıyıcı olarak alan ve her `update` çağrısı için dışlayıcı
++       yeteneğe ihtiyaç duyan üretilmiş ayrıştırıcılar içindir; inline'dır, böylece dönüştürme ifadesinin kendisi
++       kullanıcı modülüne düşer. Elle yazılmış kodun yeniden öne sürülecek bir taşıyıcısı yoktur.
++   entry .varintOf   bellekteki bir yükün başından bir varint; bir `Tactic[Protobuf.Error]` gerektirir
++       Ağaç yolunun bellek ayırmayan skaler okuması: `Protobuf.intDecodable` ve
++       kardeşleri onu bir alanın kaydedilmiş yükü üzerinde çağırır. Tek baytlık bir varint yerinde okunur;
++       ondan fazla bayt `MalformedVarint`, tükenmek `Truncated`, bit 63'ten fazlasına
++       katkıda bulunan onuncu bir bayt ise `Overflow`'dur.
++   entry .fixed32Of   bir yükten little-endian 32 bitlik bir değer; dört bayttan kısaysa `Truncated`
++   entry .fixed64Of   bir yükten little-endian 64 bitlik bir değer; sekiz bayttan kısaysa `Truncated`
++   entry .fields   ilk geçiş sırasıyla, alan numarasından her geçişe bir map olarak bir mesaj yükü
++       Yükü bir kez dolaşır ve her alanın yükünü kendi `Protobuf.Wire`'ına kopyalar;
++       tekrarları ve bilinmeyen alanları korur. `fieldOptical` onu bir alanı yeniden yazmak ve
++       geri kalanı olduğu gibi geçirmek için kullanır. Bir alanın geçişleri aktarım sırasıyla listelenir.
++   entry .packed   paketlenmiş bir diziyi öğenin aktarım türüne göre öğe başına bir aktarım değerine böler
++       `ProtobufParser.packed(payload, WireType.Varint)`, art arda eklenmiş varint'lerden oluşan bir `Len`
++       yükünü böler; `I32` ve `I64` sabit genişliklerde böler. Aktarım türü
++       öğenin `Packable` örneğinden gelir. Kesilmiş bir son öğe `Truncated`'dır.
++   entry #directAtLimit   pencerede başka içerik olup olmadığı; en üst düzeyde, girdinin bitip bitmediği
++       Kayıt döngüsünün sınaması: `while !parser.directAtLimit`, pencere tüketilene kadar
++       etiketleri okur. Sınırsız bir pencerede yanıt vermeden önce imleçten daha fazlasını ister; böylece
++       canlı bir akışın tamamlanmış alanı bir sonrakini beklemeden okunur.
++   entry #directMark   `Int` olarak geçerli mutlak konum
++   entry #directBoundary   `Int` olarak pencerenin bitiş konumu; sınırsızsa `Int.MaxValue`
++   entry #directTag   sonraki alanın etiketi, `(number << 3) | wireCode`; yalnızca sınırın altında çağırın
++   entry #directVarint   pencereyle sınırlı bir varint
++       Pencerenin ya da girdinin sonunda `Truncated`, on baytı aşınca `MalformedVarint`,
++       bit 63'ün üstündeki onuncu bir bayt için `Overflow`; her birindeki konum varint'in başladığı yerdir.
++   entry #directFixed32   pencere içinde, `Int` olarak dört little-endian bayt
++   entry #directFixed64   pencere içinde, `Long` olarak sekiz little-endian bayt
++   entry #directEnterField   pencereyi aktarım koduna göre tek bir alanın değerine daraltır; çevreleyen sınırı döndürür
++       Kod 0 varint'in kendi baytlarını, 1 sonraki sekiz baytı, 5 sonraki dört baytı kapsar; 2 ise
++       uzunluk önekini tüketir ve o kadar baytı kapsar; 3, 4, 6 ya da 7 kodu, etiketin konumunda
++       `UnexpectedWireType`'dır. Çevreleyen pencerenin ötesine geçecek bir alan
++       `Truncated`'dır; sınırsız bir çevreleyen pencere baytların var olduğunu girişte kanıtlayamaz,
++       bu yüzden onun okumaları kesilmeyi aynı konumda bildirir. Döndürülen
++       belirteç `#directLeaveField` içindir.
++   entry #directLeaveField   alanın geriye kalanını atlayarak çevreleyen pencereyi geri yükler
++       Bir ayrıştırma meşru olarak alanın yükünden daha azını okuyabilir — ağaç erişimcileri de
++       bir yükün sondaki baytlarını yok sayar — bu yüzden kalan kısım arabelleğe alınmaz, atlanır.
++   entry #directSkipField   bir alanı aktarım koduna göre bütünüyle atlar: girer, sonra çıkar
++       Üretilmiş bir ayrıştırıcı bilmediği bir alan numarasını bu şekilde geçer.
++   entry #directLong   aktarım koduna göre, `Long` olarak bir alanın değeri
++       Kod 0 ile varint yerinde okunur; diğer her kodla alanın penceresine
++       girilir ve yükü, ağaç erişimcisinin kaydedilmiş yükü yorumlayacağı gibi yorumlanır
++       — tek bir varint'ten oluşan bir `Len` yükü o varint olarak okunur.
++   entry #directDouble   `Double` olarak bir alanın değeri: kod 1 için yerinde, aksi hâlde pencere aracılığıyla
++   entry #directFloat   `Float` olarak bir alanın değeri: kod 5 için yerinde, aksi hâlde pencere aracılığıyla
++   entry #directString   `String` olarak uzunluk sınırlı bir alanın içeriği; kod 2 için birleştirilmiş
++       Kod 2 için uzunluk öneki, sınır denetimi ve UTF-8 çözme tek adımdır; diğer her
++       kod pencere yolunu izler.
++   entry #directData   `Data` olarak dışarı kopyalanan, uzunluk sınırlı bir alanın içeriği
++   entry #directWire   bir `Protobuf.Wire` olarak somutlaştırılan tek bir alanın değeri
++       `Inlinable` örneği olmayan bir alan türü için çalışma zamanı dikiş yeri: her geçiş
++       bu şekilde toplanır ve alan, `Decodable in Protobuf` örneği aracılığıyla bir kez çözülür; tıpkı
++       ağaç yolunun `Repeated(values)`'u çözmesi gibi.
++   entry #directStringWindow   `String` olarak geçerli pencerenin tamamı
++       `ProtobufReader#text`'in arkasındaki pencere düzeyindeki okuma; alanın penceresine zaten sahip olan
++       bir `parse` gövdesi için.
++   entry #directDataWindow   `Data` olarak dışarı kopyalanan geçerli pencerenin tamamı
++   entry #directMessage   uzunluk sınırlı bir `Protobuf.Wire` mesajı olarak kalan pencere
++       `Protobuf.Parsable.fromDecodable`'ın arkasındaki bütün değer dikiş yeri.
++   entry #directBufferWindow   bir oneof taramasından önce pencerenin kalan içeriğini bütünüyle arabelleğe alır
++       Sınırsız bir pencere, doldurma işleminin bulduğu girdi sonuyla sınırlı hâle gelir;
++       ardından ne bir tarama ne de yeniden giriş arabelleği yeniden dolduramaz — dolayısıyla sıkıştıramaz —, bu yüzden
++       `#directMark`'ın döndürdüğü konumlar, pencereden çıkılana kadar `#directWindow` için geçerli
++       kalır. `#directWindow` ve `#directRestore`'dan önce gelmelidir.
++   entry #directWindow   arabelleğe alınmış pencere içinde mutlak bir kapsama gider; `#directRestore` için bir belirteç döndürür
++       `directWindow(start, end)`, `start`'a konumlanır ve pencereyi `end`'de sınırlar — bir
++       varyantın kaydedilmiş kapsamı — önceki konumu ve sınırı döndürülen
++       `Long` içine paketler. Yalnızca `#directBufferWindow`'dan sonra.
++   entry #directEmptyWindow   okuma konumunda, bulunmayan iç içe bir değerin ayrıştırıldığı boş bir pencere
++       Bulunmayan bir mesaj alanı boş mesaj olarak ayrıştırılır, bu yüzden üretilmiş bir ayrıştırıcı
++       boş bir pencereye girer ve iç içe ayrıştırıcıyı onun üzerinde çalıştırır. `#directRestore` ile geri yüklenir.
++   entry #directRestore   bir `#directWindow` ya da `#directEmptyWindow` belirtecinin tuttuğu konumu ve sınırı geri yükler
+
+@ 0 16 0 09508c362bfa766f095c98a76321e5e8
++   entry .of   nötr bir `AnyRef` taşıyıcısı olarak dolaşmış bir okuyucuyu `ProtobufReader^` olarak yeniden öne sürer
++       Kullanıcının modülüne eklenen, üretilmiş bir ayrıştırıcının `parseCarrier(reader: AnyRef)`
++       girişi; inline'dır, böylece dönüştürme orada gerçekleşir; orada bir metodun `^` sonucu, yakalama denetimi yapılan
++       ama ayrılık denetimi yapılmayan bir modülde salt okunur olurdu.
++   entry #more   pencerede daha fazla içerik olup olmadığı: kayıt döngüsünün sınaması
++   entry #tag   sonraki alanın etiketi, `(number << 3) | wireCode`
++   entry #enterField   pencereyi aktarım koduna göre sonraki alanın değerine daraltır; çıkışta kullanılacak belirteci döndürür
++   entry #leaveField   alanın geri kalanını atlayarak çevreleyen pencereyi geri yükler
++   entry #skipField   sonraki alanı aktarım koduna göre bütünüyle atlar
++   entry #varint   pencereden bir varint
++   entry #fixed32   `Int` olarak dört little-endian bayt
++   entry #fixed64   `Long` olarak sekiz little-endian bayt
++   entry #text   UTF-8 `Text` olarak pencerenin tamamı
++   entry #data   `Data` olarak dışarı kopyalanan pencerenin tamamı
++   entry #wire   bir `Decodable in Protobuf` aracılığıyla çözmek için, bir `Protobuf` olarak somutlaştırılan tek bir alanın değeri
++   entry #message   `Protobuf.Parsable.fromDecodable` için, bir `Protobuf` mesajı olarak kalan pencere
+
+@ 0 38 0 13b937a69f1481c71d1fd6a399f20468
++   entry .exact   tam olarak `size` baytlık, `#data`'sı kopyalanmamış o dizi olan bir yazıcı
++   entry .growing   `hint` bayttan (en az 16) başlayan, büyüyebilen bir arabellek üzerinde bir yazıcı
++   entry .blocks   `size` baytlık dolan her bloğu bir tüketiciye teslim eden bir yazıcı
++       `deliver`, `consume` olarak alınır: yazıcıya aittir. Bloklar en az 16
++       bayttır. `#flush` son kısmi bloğu teslim eder; `Protobuf.Printable.emit` onun
++       olağan çağıranıdır.
++   entry .of   nötr bir `AnyRef` taşıyıcısı olarak dolaşmış bir yazıcıyı `ProtobufPrinter^` olarak yeniden öne sürer
++       `writeCarrier`'ı yazıcıyı bir `AnyRef` olarak alan üretilmiş yazıcılar içindir;
++       `ProtobufParser.of` gibi inline'dır.
++   entry .varintSize   işaretsiz 64 bit olarak okunan bir değerin LEB128 uzunluğu: 1 ila 10 bayt
++   entry .utf8Length   bir dizenin UTF-8 kodlamasının uzunluğu, onu kodlamadan
++   entry .tagSize   bir alanın etiketinin uzunluğu: 15 numaralı alana kadar bir bayt, sonrasında bir varint
++   entry .fieldSize   `#field`'in bir numara ve bir aktarım değeri için yazdığı bayt sayısı
++       `Absent` 0'dır, `Repeated` değerlerinin toplamıdır, bir `Wire` ise etiketi artı — `Len` için —
++       bir uzunluk öneki, artı yüktür.
++   entry .varintData   tam olarak kendi uzunluğunda bir `Data` olarak bir değerin LEB128 baytları
++   entry .fixedData   bir değerin en düşük `width` baytı, little-endian, bir `Data` olarak
++   entry #data   tam boyutlu ya da büyüyebilen kipte yazılan baytlar
++       Boyutuna ulaşılmış tam boyutlu bir yazıcı dizisini kopyalamadan döndürür;
++       aksi hâlde o ana kadar yazılan baytlar dışarı kopyalanır.
++   entry #flush   blok kipinde, o ana kadar yazılan baytları bir blok olarak tüketiciye teslim eder
++   entry #byte   tek bir bayt yazar
++   entry #raw   baytları olduğu gibi yazar
++       Yaygın durum — baytların sığması — tek bir karşılaştırma ve bir kopyadır; blok kipinde
++       bir bloktan uzun bir yük, etrafı boşaltılarak bütün olarak teslim edilir.
++   entry #chunk   uzunluk sınırlı bir yük yazar: varint olarak uzunluğu, ardından baytları
++   entry #varint   bir değeri 1 ila 10 baytlık bir LEB128 varint'i olarak yazar
++   entry #utf8   bir dizenin UTF-8 kodlamasını doğrudan çıktıya yazar
++       Bir yazıcının önce ölçtüğü uzunluğu `ProtobufPrinter.utf8Length`'tir.
++   entry #stashedText   ölçme geçişinin sakladığı bir dizeyi yazar: uzunluk öneki, ardından tablodaki baytları
++       Sonraki konumu ve uzunluğu `ProtobufSizes`'tan okur ve baytları tablonun
++       geçici alanından dışarı kopyalar; `ProtobufSizes#stashText`'in karşılığıdır.
++   entry #fixed32   bir `Int`'i dört little-endian bayt olarak yazar
++   entry #fixed64   bir `Long`'u sekiz little-endian bayt olarak yazar
++   entry #tag   bir alan etiketini, `(number << 3) | wireType.id`, varint olarak yazar
++   entry #field   bir `Protobuf` değerinden numaralı bir alan yazar: etiket, `Len` için uzunluk öneki, yük
++       `Absent` hiçbir şey yazmaz, `Repeated` her değeri aynı numara altında yazar, bir
++       `Wire` ise etiketini ve baytlarını yazar. Tam olarak `ProtobufPrinter.fieldSize` bayt.
+
+@ 0 13 0 081c44951f7785e5023a765df787c03a
++   entry .of   nötr bir `AnyRef` taşıyıcısı olarak dolaşmış bir tabloyu `ProtobufSizes^` olarak yeniden öne sürer
++       Üretilmiş yazıcılar içindir; `ProtobufParser.of` gibi inline'dır.
++   entry #reserve   ancak çocukları ölçüldükten sonra bilinen bir boyut için bir yuva; indeksini döndürür
++   entry #set   ayrılmış bir yuvayı doldurur
++   entry #record   bir boyutu sonraki yuvaya kaydeder: `set(reserve(), size)`
++   entry #rewind   yazma geçişi için okuma konumunu başa taşır
++   entry #next   kaydedildiği sırayla, sonraki kaydedilmiş boyut
++   entry #stashText   bir dizeyi geçici alana kodlar, konumunu ve uzunluğunu kaydeder; kodlanmış uzunluğu döndürür
++       Bir dizeyi bir kez yazmanın ölçme yarısı; `ProtobufPrinter#stashedText` ise
++       kaydedilmiş iki değeri `#next` aracılığıyla geri okuyan yazma yarısıdır.
++   entry #stash   yazma geçişi için bir referansı sırayla tutar
++       `Protobuf.Printable.fromEncodable`, ölçerken kodladığı `Protobuf`'u saklar.
++   entry #unstash   saklanma sırasıyla, sonraki saklanmış referans

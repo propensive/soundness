@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 0f0a020048ce75790f970f9a5a6f8db9
++       Şunlardan oluşan bir numaralandırma: `NetForward` (`-->`'dan, `→` olarak gösterilir), `BothDirections` (`⇄`,
++       `<=>` ile), `Equilibrium` (`⇋`, `<~>` ile), `Stoichiometric` (`=`, `===` ile) ve
++       `Resonance` (`↔`, `<->` ile) değerlerinden oluşan bir numaralandırma. Bir kimyacının hangi oku yazdığı anlam taşır ve bir
++       denklem bunu korur.
++   entry .showable   bir tepkimeyi oku olarak gösterir

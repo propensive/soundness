@@ -1,0 +1,118 @@
+jiku 2 language
+
+@ 0 10 0 12d9ad953b29993c123b71946b082044
++ entry .sh   `sh"…"` interpolatörü: kod derlenirken ayrıştırılan, yerleştirmeleri kaçışlanmış bir `Command`
++     `sh"ls -la $directory"`, argümanları literalin sözcükleri olan bir `Command`'dır; sözcükler
++     boşluklardan bölünür, tek tırnaklar, çift tırnaklar ve ters eğik çizgi kaçışları bir POSIX kabuğunun
++     dikkate aldığı gibi dikkate alınır. Hiçbir kabuk çalışmaz: argümanlar doğrudan programa gider, bu
++     yüzden yerleştirilen bir değerdeki meta karakter asla yorumlanmaz. Ayrıştırma kod derlenirken
++     `Sh.Runtime` ayrıştırıcısı aracılığıyla gerçekleşir ve bir hata, ona yol açan karakterde
++     bildirilir: _this single quote is never closed_ ve _this double quote is never closed_ açılan
++     tırnakta, _a command cannot end with an escape character_ sondaki ters eğik
++     çizgide ve _an escape character cannot appear immediately before a substitution_ bir `$` öncesine
++     yazılmış ters eğik çizgide.
+
+@ 0 103 0 0f7e8696ce8c9a8f131fdaf543c13c9e
++   entry #alias   `alias` (kabuk takma adlarını listeler ya da tanımlar) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #ar   `ar` (arşiv kütüphanelerini yönetir) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #at   `at` (bir komutu daha sonra çalıştırılmak üzere kuyruğa alır) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #awk   `awk` (örüntü tarama dili) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #basename   `basename` (bir yolu son bölümüne indirger) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #batch   `batch` (bir komutu yük izin verdiğinde çalıştırılmak üzere kuyruğa alır) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #bc   `bc` (keyfi duyarlıklı hesap makinesi) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #cat   `cat` (dosyaları birleştirir) `Chain[Text]` olarak çalışır: satırları, tembel olarak
++   entry #chgrp   `chgrp` (bir dosyanın grubunu değiştirir) `Exit` olarak çalışır: durumu sonucudur
++   entry #chmod   `chmod` (bir dosyanın kipini değiştirir) `Exit` olarak çalışır: durumu sonucudur
++   entry #chown   `chown` (bir dosyanın sahibini değiştirir) `Exit` olarak çalışır: durumu sonucudur
++   entry #cksum   `cksum` (bir dosyanın CRC sağlama toplamı ve boyutu) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #cmp   `cmp` (iki dosyayı bayt bayt karşılaştırır) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #comm   `comm` (sıralı iki dosyanın paylaştığı ya da paylaşmadığı satırlar) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #command   `command` (bir komutu kabuk fonksiyonlarını atlayarak çalıştırır) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #cp   `cp` (dosyaları kopyalar) `Exit` olarak çalışır: durumu sonucudur
++   entry #crontab   `crontab` (cron tablosunu düzenler) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #csplit   `csplit` (bir dosyayı bağlama göre böler) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #cut   `cut` (her satırın sütunlarını seçer) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #date   `date` (tarihi yazdırır ya da ayarlar) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #dd   `dd` (blokları kopyalar ve dönüştürür) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #df   `df` (boş disk alanı) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #diff   `diff` (iki dosya arasındaki farklar) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #dirname   `dirname` (bir yolu dizinine indirger) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #du   `du` (disk kullanımı) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #echo   `echo` (argümanlarını yazar) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #ed   `ed` (satır düzenleyici) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #env   `env` (ortamı yazdırır ya da değiştirir) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #expand   `expand` (sekmeleri boşluklara çevirir) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #expr   `expr` (bir ifadeyi değerlendirir) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #file   `file` (bir dosyanın türünü tahmin eder) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #find   `find` (bir dizin ağacında dolaşır) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #fold   `fold` (uzun satırları kaydırır) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #gencat   `gencat` (bir ileti kataloğu oluşturur) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #getconf   `getconf` (yapılandırma değerleri) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #getopts   `getopts` (seçenek argümanlarını ayrıştırır) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #grep   `grep` (bir örüntüyle eşleşen satırlar) `Chain[Text]` olarak çalışır: satırları, tembel olarak
++   entry #hash   `hash` (kabuğun komut karma tablosu) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #head   `head` (bir dosyanın ilk satırları) `Chain[Text]` olarak çalışır: satırları, tembel olarak
++   entry #iconv   `iconv` (karakter kodlamaları arasında dönüştürür) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #id   `id` (kullanıcının ve grupların kimlikleri) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #join   `join` (iki dosyayı ortak bir alan üzerinden birleştirir) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #kill   `kill` (bir sinyal gönderir) `Exit` olarak çalışır: durumu sonucudur
++   entry #ln   `ln` (bir bağlantı oluşturur) `Exit` olarak çalışır: durumu sonucudur
++   entry #locale   `locale` (yerel ayar bilgisi) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #localedef   `localedef` (bir yerel ayar tanımını derler) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #logger   `logger` (sistem günlüğüne yazar) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #logname   `logname` (oturum açma adı) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #lp   `lp` (bir dosyayı yazıcıya gönderir) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #ls   `ls` (bir dizini listeler) `Chain[Text]` olarak çalışır: satırları, tembel olarak
++   entry #m4   `m4` (makro işlemcisi) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #mailx   `mailx` (posta gönderir ve okur) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #man   `man` (bir kılavuz sayfası) `Chain[Text]` olarak çalışır: satırları, tembel olarak
++   entry #mesg   `mesg` (terminale iletilere izin verir ya da onları reddeder) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #mkdir   `mkdir` (bir dizin oluşturur) `Exit` olarak çalışır: durumu sonucudur
++   entry #mkfifo   `mkfifo` (adlandırılmış bir boru oluşturur) `Exit` olarak çalışır: durumu sonucudur
++   entry #mknod   `mknod` (özel bir dosya oluşturur) `Exit` olarak çalışır: durumu sonucudur
++   entry #mv   `mv` (dosyaları taşır) `Exit` olarak çalışır: durumu sonucudur
++   entry #newgrp   `newgrp` (geçerli grubu değiştirir) `Exit` olarak çalışır: durumu sonucudur
++   entry #od   `od` (bir dosyayı sekizlik ya da başka bir tabanda döker) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #paste   `paste` (dosyaları satır satır birleştirir) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #patch   `patch` (bir diff uygular) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #patchchk   `patchchk` (bir yamayı denetler) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #pax   `pax` (taşınabilir arşivleyici) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #pr   `pr` (bir dosyayı yazdırma için sayfalara böler) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #printf   `printf` (biçimlendirilmiş çıktı) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #ps   `ps` (çalışan süreçler) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #pwd   `pwd` (çalışma dizini) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #read   `read` (bir satırı değişkenlere okur) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #renice   `renice` (bir sürecin önceliğini değiştirir) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #rm   `rm` (dosyaları siler) `Exit` olarak çalışır: durumu sonucudur
++   entry #rmdir   `rmdir` (boş bir dizini siler) `Exit` olarak çalışır: durumu sonucudur
++   entry #sed   `sed` (akış düzenleyici) `Chain[Text]` olarak çalışır: satırları, tembel olarak
++   entry #sleep   `sleep` (bir süre duraklar) `Exit` olarak çalışır: durumu sonucudur
++   entry #sort   `sort` (satırları sıralar) `Chain[Text]` olarak çalışır: satırları, tembel olarak
++   entry #split   `split` (bir dosyayı parçalara böler) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #strings   `strings` (bir ikili dosyadaki yazdırılabilir dizeler) `Chain[Text]` olarak çalışır: satırları, tembel olarak
++   entry #stty   `stty` (terminalin satır disiplinini okur ya da ayarlar) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #tabs   `tabs` (terminalin sekme duraklarını ayarlar) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #tail   `tail` (bir dosyanın son satırları) `Chain[Text]` olarak çalışır: satırları, tembel olarak
++   entry #tee   `tee` (girdiyi dosyalara ve çıktıya kopyalar) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #test   `test` (bir koşulu değerlendirir) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #touch   `touch` (bir dosyanın zaman damgalarını günceller, gerekirse dosyayı oluşturur) `Exit` olarak çalışır: durumu sonucudur
++   entry #tput   `tput` (terminal yetenekleri) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #tr   `tr` (karakterleri dönüştürür) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #tsort   `tsort` (topolojik sıralama) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #tty   `tty` (terminalin aygıt adı) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #umask   `umask` (dosya oluşturma maskesi) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #unalias   `unalias` (bir takma adı kaldırır) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #uname   `uname` (sistemin adı) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #unexpand   `unexpand` (boşlukları sekmelere çevirir) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #uniq   `uniq` (tekrarlanan satırları atar ya da sayar) `Chain[Text]` olarak çalışır: satırları, tembel olarak
++   entry #uudecode   `uudecode` (uuencode ile kodlanmış bir dosyanın kodunu çözer) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #uuencode   `uuencode` (bir dosyayı posta için kodlar) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #waitCommand   `wait` (bir arka plan işini bekler) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #wc   `wc` (satırları, sözcükleri ve baytları sayar) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #who   `who` (kimin oturum açtığı) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #write   `write` (başka bir kullanıcının terminaline yazar) `Text` olarak çalışır: bittiğinde çıktısının tamamı
++   entry #which   `which` (bir programı `PATH` üzerinde bulur) çağıranın istediği yol türü olarak çalışır
++       `Instantiable across Paths from Text` olan herhangi bir tür için inline bir given: `val git: Path on
++       Linux = sh"which git"()`, kırpılmış çıktıyı yol türleri için olan `Computable`
++       örneği aracılığıyla bir yol olarak okur. Tür, beklenen tür tarafından sabitlenmelidir, çünkü
++       komut tek başına onu seçemez.

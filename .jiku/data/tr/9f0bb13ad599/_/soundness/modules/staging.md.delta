@@ -1,0 +1,11 @@
+jiku 2 language
+
+% 0 1 0 064ababe6a63dda410fe6ab94b2902cf
+
+@ 0 6 0 0151eecb9f22598d1b6186f02898689d
++ Başka bir yerde çalışan kod başarısız olabilir, ancak aşamalanmış blokta bildirilen bir hata sınırın ötesine
++ kendisi olarak geri taşınmaz. `dispatch` yalnızca, aşamalanmış kod derlenmezse bir `Compiler.Error`
++ ya da düzeneğin bir başarısızlığı için bir `Rig.Error` bildirir. `Jvm` düzeneğiyle, istisna fırlatan aşamalanmış kod
++ alt sürecinin başarısızlıkla çıkmasına yol açar; bu, gerekçesi `Invocation` olan bir `Rig.Error` olarak
++ bildirilir: başlamayan bir alt süreçle aynı hata. Bu nedenle başarısız olabilecek aşamalanmış kod
++ başarısızlığını bir değer olarak döndürmelidir.

@@ -1,0 +1,178 @@
+jiku 2 language
+
+@ 0 81 0 18c7950ddb826fda1861b4ad34d7e1f2
++     entry #ServerSocket   bağlanmış, dinleyen bir akış soketinin (TCP ya da Unix-domain) tanıtıcısı
++     entry #DatagramSocket   bağlanmış bir datagram soketinin tanıtıcısı
++     entry #MulticastSocket   her arayüzünde bir çok noktaya yayın grubuna katılmış bir soketin tanıtıcısı
++     entry #Exchange   bir istek/yanıt istemci bağlantısının tanıtıcısı
++     entry #Courier   ateşle ve unut türünden bir datagram hedefinin tanıtıcısı
++     entry #listenTcp   bir TCP portunu, tek bir arayüzde ya da hepsinde, verilen seçeneklerle bağlar
++         `listenTcp(port, interface, options)` `Bind.Error` bildirir — `PortInUse`,
++         `PermissionDenied` ya da `AddressUnavailable`; platformun başarısızlığından sınıflandırılır —
++         ve `#accept`'in aldığı `#ServerSocket`'i döndürür. JVM ve Native arka uçları
++         bir `java.net.ServerSocket` bağlar (bu, bir `Timeout` seçeneğine uyar); WASI ise IPv4 joker adresinde bir
++         `wasi:sockets` TCP soketi bağlar.
++     entry #listenDomain   bir yolda, verilen seçeneklerle bir Unix-domain soketi bağlar
++         Unix-domain soketleri olmayan Scala Native ve WASI'de `Bind.Error(Unsupported)` bildirir.
++         JVM'de soket dosyası `Uds`'nin yolunda oluşturulur ve
++         önceden var olmamalıdır.
++     entry #accept   bir sonraki gelen bağlantıyı bir `Duplex` olarak bekler
++         İşleyici isteği duplex'in `source`'undan okur, kabul döngüsü de
++         yanıtı `send` ile yazar. Kabul başarısız olduğunda `Socket.Error(Accept)` bildirir;
++         sunucu durdurulduğunda kesintiye uğrayan bir kabulün bildirdiği de budur.
++     entry #shutdown   dinleyen bir akış soketini kapatır ve bekleyen bir `#accept`'in engelini kaldırır
++     entry #listenUdp   datagram almak için bir UDP portunu verilen seçeneklerle bağlar
++         Seçenekler bağlamadan önce uygulanır; böylece `ReuseAddress` ve `ReusePort` etkili olur.
++         Arayüz verildiğinde, soketin giden çok noktaya yayın arayüzü olur.
++         `DatagramSize` seçeneği, her datagramın alındığı arabelleği sabitler (ayarlanmazsa 1472
++         bayt). Her datagram işleminin hata bildirdiği WASI'de birim bir tanıtıcı döndürür.
++     entry #receive   bağlanmış bir UDP soketindeki bir sonraki datagramı bir `Packet` olarak bekler
++         Bir `Timeout` seçeneğinin süresi dolduğunda `Socket.Error(Timeout)`, diğer her
++         başarısızlıkta `Accept` bildirir. `DatagramSize`'dan uzun bir datagram bu boyuta kırpılır.
++     entry #reply   alınan bir paketin göndericisine ve portuna geri bir datagram gönderir
++         Gönderim başarısız olursa `Socket.Error(Transmit)` bildirir.
++     entry #unbind   bağlanmış bir UDP soketini kapatır ve bekleyen bir `#receive`'in engelini kaldırır
++     entry #exchangeUdp   geçici bir porttan tek bir datagram gönderir ve tek bir yanıt bekler
++         `exchangeUdp(endpoint, interface, options, data)` bir DNS, NTP ya da STUN sorgusunun
++         biçimidir: yeni bir soket, dışarı bir datagram, içeri bir `Packet`, soket kapatılır.
++         `options` içindeki bir `Socket.Option.Timeout` bekleme süresini sınırlar ve
++         `Socket.Error(Timeout)` olarak ortaya çıkar; yanıt gönderenini taşır, böylece çağıran onun
++         doğru yerden geldiğini denetleyebilir. `coaxial.dns` içindeki `ask` bunun üzerine kuruludur. `Transmit` hatasını şu platformda bildirir:
++         UDP'si olmayan WASI'de.
++     entry #joinMulticast   bir grubun portunu adres ve port yeniden kullanımıyla bağlar ve her arayüzde gruba katılır
++         `joinMulticast(multicast, interfaces, options)` portu `SO_REUSEADDR` ve
++         `SO_REUSEPORT` ile bağlar (bu bir seçenek değil, tasarımdır: tek bir ana makinedeki birkaç abone
++         portu paylaşır), ardından grubun ailesinden bir adresi olan arayüzlerin her birinde
++         gruba katılır — işletim sisteminin reddettiği arayüz dışarıda bırakılır — ve
++         üyelikleri `#leaveMulticast`'e kadar tutar. Joker katılımdan kaçınılır, çünkü bu tek bir
++         arayüzü rastgele seçer, macOS'te de güvenilmez biçimde.
++     entry #receiveMulticast   grubun ilettiği bir sonraki datagramı bir `Packet` olarak bekler
++     entry #sendGroup   grubun kendisine bir datagram gönderir
++         JVM'de katılınan her arayüz üzerinden bir kez (bir IPv6 bağlantı-yerel grubu, kapsam olarak
++         arayüze ihtiyaç duyar); Scala Native'de çekirdeğin varsayılan çok noktaya yayın rotasıyla
++         bir kez. Başarısızlıkta `Socket.Error(Transmit)` bildirir.
++     entry #sendTo   grubun soketinden tek bir tek noktaya yayın hedefine ve portuna bir datagram gönderir
++         Yanıt isteyen bir gönderene verilen yanıt. Başarısızlıkta `Socket.Error(Transmit)`
++         bildirir.
++     entry #leaveMulticast   grubun soketini kapatır, üyeliklerini bırakır ve bekleyen bir alımın engelini kaldırır
++     entry #dialTcp   tek bir istek/yanıt alışverişi için uzak bir TCP uç noktasına bağlanır
++         `Socket.Error` bildirir: çözümlenemeyen bir ana makine için `Dns`, ya da `Refused`, `Timeout` veya
++         `Connect`. WASI'de ana makine bir IPv4 sabiti olmalıdır (çözümleyici yoktur), aksi hâlde `Dns`.
++     entry #dialTcpPort   tek bir istek/yanıt alışverişi için yerel ana makinedeki bir TCP portuna bağlanır
++     entry #dialDomain   tek bir istek/yanıt alışverişi için bir Unix-domain soketine bağlanır
++         Scala Native ve WASI'de `Socket.Error(Unsupported)` bildirir.
++     entry #request   isteği dışarı akıtır ve çıkış tarafını yarı kapatır
++         İstek akışını bir `consume` parametresi olarak alır: akış burada tüketilir ve kapatılır,
++         sonrasında kullanılamaz.
++     entry #response   yanıt; karşı tarafın yarı kapatmasında biten, yeni ve tek kullanımlık bir çekme akışı olarak
++         `response(exchange)` bir `Buffering` (doldurma penceresi) ve bir
++         `Tactic[Truncation.Error]` gerektirir; ikincisi okuma yarı yolda başarısız olduğunda o ana dek okunan
++         bayt sayısıyla bildirilir. Akış taktiği yakalar; bu yüzden oluşturulduğu yerde okunur.
++     entry #hangUp   bir istek/yanıt bağlantısını kapatır
++     entry #duplexTcp   uzak bir TCP uç noktasına kalıcı bir `Duplex` olarak bağlanır
++         Kanal engelleyicidir; bu yüzden bir okuma döngüsü meşgul yoklama yapmak yerine `read` içinde park eder ve
++         seçenekler (ve bir arayüz verildiğinde, yerel bir bağlama) bağlanmadan önce uygulanır.
++         `#dialTcp` gibi `Socket.Error` bildirir.
++     entry #duplexDomain   bir Unix-domain soketine kalıcı bir `Duplex` olarak bağlanır
++         Scala Native ve WASI'de `Socket.Error(Unsupported)` bildirir.
++     entry #routeUdp   geçici bir porttan uzak bir UDP uç noktasına giden bir kurye
++         Kurye oluşturulduğunda uç noktanın ana makinesini çözümler; arayüz verildiğinde
++         soketin giden çok noktaya yayın arayüzü olur.
++     entry #routeUdpPort   yerel ana makinedeki bir UDP portuna giden bir kurye
++     entry #dispatch   bütün bir akışı tek bir datagram olarak kuryenin hedefine gönderir
++         Akış tek bir datagram olarak memoize edilir; bu yüzden tek bir datagrama sığmalıdır.
++   entry .Event   bir soketin günlüğe yazdıkları: dinleme, bağlanma ve kapanma; her biri `Log.Network` etiketli
+
+@ 0 3 0 1f4c1b05e7e3894e16ded4da6c0483a2
++           `socketOptions.linger(seconds)` ile oluşturulur.
++       entry #seconds   bekleme aralığı ya da varsayılan davranış için `Unset`
++     entry .TrafficClass   `IP_TOS`: giden paketlerin trafik sınıfı ya da DSCP değeri; TCP ve UDP
+
+@ 0 21 0 1820b727c89c1a9d1cf9022063d0e65b
++   entry .uds   bir Unix-domain soketini sunar: `Uds is Bindable`, işleyici `Duplex => Data`
++       `Socket.Backend#listenDomain` aracılığıyla bağlar; bu yüzden soket dosyası yolda oluşturulur
++       ve önceden var olmamalıdır. Bir domain soketinin ağ arayüzü yoktur; bu yüzden `listenOn`'un
++       arayüzü yok sayılır. Scala Native ya da WASI'de kullanılamaz (`Bind.Error(Unsupported)`).
++   entry .tcpPort   bir TCP portunu sunar: `Tcp.Port is Bindable`, işleyici `Duplex => Data`
++       Kabul edilen her bağlantı bir `Duplex`'tir; işleyici isteği onun `source`'undan okur
++       ve döndürdüğü yanıt bütün olarak geri yazılır, ardından bağlantı kapatılır. Bir yanıt yerine
++       bir konuşmaya ihtiyaç duyan bir işleyici `Duplex`'i kendisi okur ve yazar
++       ve boş bir `Data` döndürür. Bir port sabiti, `tcp"8080"`, de sunulur.
++   entry .udpPort   bir UDP portunu sunar: `Udp.Port is Bindable`, işleyici `Packet => UdpResponse`
++       Her datagram, gönderenin adresi ve portuyla bir `Packet`'tir; `UdpResponse.Reply(data)`
++       o gönderene bir datagram geri gönderir, `UdpResponse.Ignore` ise hiçbir şey göndermez.
++       `Socket.Backend#listenUdp` hiçbir `Bind.Error` bildirmez; bu yüzden bir UDP bağlama hatası fırlatılır.
++   entry #Binding   arka ucun bağlanmış soket üzerindeki tanıtıcısı
++   entry #Input   işleyicinin gelen her bağlantı için aldığı: bir `Duplex` ya da bir `Packet`
++   entry #Output   işleyicinin yanıt olarak verdiği: `Data`, bir `UdpResponse` ya da bir `Multicast.Reply`
++   entry #bind   soketi tek bir arayüzde ya da hepsinde bağlar, `Bind.Error` bildirir
++   entry #connect   bir bağlamadaki bir sonraki gelişi bekler, `Socket.Error` bildirir
++   entry #transmit   işleyicinin bir gelişe verdiği yanıtı yerine getirir
++   entry #close   yanıtı gönderildikten sonra bir gelişin bağlantısını kapatır
++   entry #stop   bağlamayı kapatır ve bekleyen bir `#connect`'in engelini kaldırır
+
+@ 0 16 0 1550f31f52374f9a0b9afe7fdc583af9
++   entry .apply   başarısız olamayan bir `(endpoint, interface) -> Duplex` fonksiyonundan bir örnek
++       Duplex'i zaten elde olan bir uç nokta için — örneğin bir testte süreç içi bir
++       `Duplex.pair()`. Trait'in `connect`'i `raises Socket.Error` bildirir; bir lambdanın doğrudan
++       örnek olamamasının nedeni budur.
++   entry .uds   bir Unix-domain soketine bir `Duplex` olarak bağlanır: `Uds is Connectable`
++       Kapsamdaki `Every[Socket.Option.Domain]` ile `Socket.Backend#duplexDomain` aracılığıyla;
++       bir domain soketinin arayüzü yoktur, bu yüzden arayüz argümanı yok sayılır. Scala Native ve WASI'de
++       `Socket.Error(Unsupported)` bildirir.
++   entry .tcpEndpoint   uzak bir TCP uç noktasına bir `Duplex` olarak bağlanır: `Endpoint[Tcp.Port] is Connectable`
++       Kapsamdaki `Every[Socket.Option.Tcp]` ile `Socket.Backend#duplexTcp` aracılığıyla. Örnek
++       yalnızca `Online` izniyle (`import internetAccess.online`) çözülür ve bu kanıtı taşıyan bir
++       yetenektir; böylece ağa erişme tercihi kullanım noktasında görünür olur. Bağlanma hatası `Dns`, `Refused`,
++       `Timeout` ya da `Connect` ile `Socket.Error` bildirir. Portun her inceltmesi için de
++       verilir; bu yüzden bir port sabiti üzerindeki bir uç noktaya, `ip"10.0.16.4" on tcp"8080"`,
++       bağlanılabilir.
++   entry #connect   bağlantıyı açar; bir arayüz verildiğinde yerel tarafı ona bağlar
+
+@ 0 16 0 1c2501c557c4314315991895cd023cdf
++   entry .javaBaseSockets   `java.net` ve `java.nio.channels` üzerinde JVM arka ucu; `coaxial.jvm` içinde
++       TCP, UDP, çok noktaya yayın ve Unix-domain soketleri. Her tanıtıcı, rolünün ihtiyaç duyduğu Java
++       temsilini korur — bir TCP sunucusu bir `ServerSocket`'tir (bir `Timeout`'a
++       uyar), bir Unix-domain sunucusu bir `ServerSocketChannel`, bir istek/yanıt alışverişi TCP için
++       engelleyici bir `Socket` ve bir domain soketi için bir `SocketChannel` — böylece role özgü hiçbir
++       davranış kaybolmaz. Çok noktaya yayın gönderimleri katılınan her arayüz üzerinden bir kez gider. Bağlama ve
++       bağlanma hataları, JDK'nin istisnalarından ve iletilerinden `Bind.Error` ve `Socket.Error`
++       nedenlerine sınıflandırılır.
++   entry .wasiSockets   `wasi:sockets` üzerinde WASI arka ucu; `coaxial.wasi` içinde
++       Yalnızca TCP ve yalnızca IPv4 sabitlerine (WASI burada bir çözümleyici sunmaz; bu yüzden bir ana makine adı
++       `Socket.Error(Dns)` bildirir). Bir dinleyici IPv4 joker adresine bağlanır; `start-connect`/`accept`,
++       soketin pollable'ı üzerinde engellenerek tamamlanana dek sürdürülür; ağ, ana makine tarafından
++       verilmelidir (`wasmtime run -S inherit-network`). Unix-domain soketleri
++       `Unsupported` bildirir; UDP, çok noktaya yayın ve TLS `Socket.Error` bildirir. Given `inline`'dır; bu yüzden
++       WIT çağrıları celbedildiği yerde açılır; bu da `wasiApis.wasiSocketsApi`
++       arayüzünün ve WASI cephelerinin sınıf yolunda olmasını gerektirir.
+
+@ 0 7 0 12cfed7dad2c246c12e8ee4b45b48d12
++       İki aşırı yükleme; ikisi de ad sunucusunu adlandıran bir `Endpoint[Udp.Port]` üzerinde genişletmedir.
++       `endpoint.ask(message: Dns.Message)` iletiyi tek bir datagram olarak
++       geçici bir porttan gönderir (`Socket.Backend#exchangeUdp`) ve yanıtı döndürür; yanıt
++       sorgunun kimliğini ve ilk sorusunu taşımalıdır, yoksa başka bir alışverişe aittir ve bir
++       `Dns.Error(Mismatch(id))` bildirilir. `endpoint.ask(name, rtype = Dns.Type.A)`
++       yaygın soruyu sorar — `name` için `rtype` kayıtlarını, özyineleme istenerek,
++       yeni rastgele bir kimlikle — ve yanıtlayan `Dns.Record`'ları döndürür.
+
+@ 0 19 0 0c67417b2d8a763b19a5397f175443e3
++         `TlsAcceptance#versions` izin verilecek sürümleri listeler. `Tls10` ya da `Tls11`'e izin vermek tek başına
++         yeterli değildir: JSSE bunları süreç genelinde devre dışı bırakır; bu yüzden önce `.unlock` çalışmalıdır.
++     entry #id   JSSE adı: `TLSv1`, `TLSv1.1`, `TLSv1.2` ya da `TLSv1.3`
++   entry .Revocation   iptalin nasıl denetlendiği: `Required`, `SoftFail` ya da `Unchecked`
++       `Required`, durumu belirlenemeyen bir bağlantıyı başarısız kılar; varsayılan olan `SoftFail`
++       belirlenemeyen bir durumu tolere eder ama iptal edilmiş bir sertifikayı reddeder; `Unchecked`
++       iptal edilmiş olanı bile kabul eder ve `Permit[Concession.UncheckedRevocation]` gerektirir.
++   entry .Strict   varsayılan ölçütler: süresi dolmamış, kendinden imzalı değil, ana makine adı denetlenmiş, platform çapaları, hiçbir şey sabitlenmemiş
++   entry .unlock   kullanımdan kaldırılmış TLS sürümlerini süreç genelinde yeniden etkinleştirir; `Tls10` ve `Tls11` izinlerini gerektirir
++       `Trust.unlock(versions)` sürümleri `jdk.tls.disabledAlgorithms` güvenlik özelliğinden
++       kaldırır. Herhangi bir JSSE mekanizması başlatılmadan önce çalışmalıdır — sonraki çağrıların
++       önceden oluşturulmuş bağlamlar üzerinde etkisi yoktur — ve tüm süreci etkiler; bu yüzden
++       bağlantı başına bir ayar değil, `import cryptoPermits.permitLegacyTls` altında açık bir
++       çağrıdır.
++   entry #expired   süresi dolmuş bir zincirin kabul edilip edilmediği
++   entry #selfSigned   bir çapaya giden yolu olmayan bir zincirin kabul edilip edilmediği
++   entry #hostname   sertifikanın ana makine adına göre denetlenip denetlenmediği
++   entry #anchors   çapa olarak güvenilen X.509 sertifikaları ya da platformunkiler için `Nil`
++   entry #pinned   kabul edilen tek sertifikanın SHA-256 parmak izi ya da `Unset`

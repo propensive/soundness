@@ -1,0 +1,32 @@
+jiku 2 language
+
+@ 0 16 0 06ca3a202a7a54020c8544e1d50ece46
++   entry .Unset   tek yok değer; türü opak `Unset`'tir
++       `Unset` hem opak tür `Unset <: Matchable & caps.Pure` hem de onun tek değeridir.
++       Altta yatan temsil `null`'dır; böylece mevcut bir değer asla kutulanmaz ve
++       bir yokluğun maliyeti yoktur, ancak tür opaktır: `Unset`, `Null`'ın bir alt türü değildir,
++       bu yüzden `nn` onu ayıklamaz ve `Unset | value` given çözümlemesinde öngörülebilir
++       biçimde normalleşir. Saftır; dolayısıyla `value` saf olduğunda `Optional[value]` da saftır. Ad
++       paket düzeyinde de dışa aktarılır, böylece `Unset`'e yalnızca `import soundness.*` ile
++       ulaşılır.
++   entry .unsetEquality   `CanEqual[value, Unset]`: herhangi bir değer `Unset` ile karşılaştırılabilir
++       Katı eşitlik altında `optional == Unset`, kendine ait `CanEqual`'ı olmayan bir `value`
++       için aksi hâlde reddedilirdi; bu given ve `.equalityUnset` karşılaştırmaya iki sırada da
++       izin verir; `absent` ve `present` de buna derlenir.
++   entry .equalityUnset   `CanEqual[Unset, value]`: `Unset` herhangi bir değerle karşılaştırılabilir
++   entry .apply   boş olabilen bir değeri bir `Optional`'a çevirir: `Optional(javaResult)`
++       `Optional(value)`, `value` `null` olduğunda `Unset`, aksi hâlde `value`'dur. Bir
++       Java API'sinin boş olabilen sonucu için giriş noktasıdır:
+
+@ 0 3 0 0cb8dbc1a27ef7751cc182c7a861d41f
++ entry .default   bir türün celbedilmiş `Default` değeri: `default[Text]`, `t""`'dir
++     `default[value]`, `summon[Default[value]]()`'dir; bir türün yedek olarak başvurduğu değerdir.
++     `presume`, bulunmayan bir `Optional` için aynı örneği kullanır.
+
+@ 0 3 0 03c5722b0db1c04e0b4e2566d3ca4551
++       `Default` kovaryant ve saftır (doğrudan `scala.caps.Pure`; çünkü bir `Self` üyesi
++       aracılığıyla seçilmek yerine parametrelenmiştir) ve `Findable`'dır;
++       bu, beneficence'ın değerleri bağlamsal olarak sağlanan bir tür için işaretidir.
+
+@ 0 1 0 0de7213c706502de127fde98c53b048e
++ entry .internal   kanıtların ve eniyilenmiş `or`'un arkasındaki makro gerçekleştirimleri

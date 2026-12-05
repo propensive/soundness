@@ -1,0 +1,142 @@
+jiku 2 language
+
+@ 0 1 0 0347f2f17bafdb50062aa78671957587
++ # Soundness Test Standartları
+
+@ 0 4 0 180093f96fd176021b81726097449021
++ Bu belge, Soundness kütüphanelerinde testlerin nasıl yazılıp düzenlendiğini
++ tanımlar. Testler [Probably](https://github.com/propensive/probably/) kullanır. Belge,
++ `syntax.md` (boşluk ve biçimlendirme) ve `benchmarking.md`
++ (performans ölçümü) belgelerini tamamlar. Örnekler `lib/*/src/test/*.scala` içinden alınmıştır.
+
+@ 0 1 0 128121213fd1bbc803c5506b0f37a470
++ ## 1. Konum ve adlandırma
+
+@ 0 2 0 124fa5e2f4941d520e30c1d16e903188
++ Testler bir modülün `src/test` dizininde yer alır. Test nesnesi `Suite` sınıfını genişletir
++ ve `run()` metodunu gerçekleştirir:
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 03e13cd376d520e502eba14b435cf3f4
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 18044bee7505f5bf1ce827a4102a630d
+
+% 0 1 0 05b21312d4476d490bedde74e2206bb2
+
+% 1 1 0 176ab5997d1a33eb01209ac7d07807b2
+
+@ 0 4 0 06149e7724a0030112a6316081df5f95
++ Test takımının başlığı, test edilen modülü adlandıran bir `Message` değeridir. Ondan önce
++ takımın kimliği gelir: bir seçimin ona hitap ettiği bir dize sabiti: `fume run
++ logging`. Kimlik modülü değil, modülün ne işe yaradığını adlandırır. Kısa tutulur ve iki sözcük
++ gerekmedikçe tek sözcüktür:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+% 0 1 0 0a63bb414baca57611071104030a64c7
+
+@ 0 5 0 008eff1543a49b3a0846990ffbb75109
++ column  Kimlik
++ column  Örnek
++ row  bir modülün takımı  modülün ne işe yaradığı  `eucalyptus` değil `logging`; `honeycomb` değil `html`
++ row  `<module>.<Area>Tests.scala` içindeki bir alanın takımı  modülün kimliği ve alan  `json-parser`, `json-records`
++ row  yalnızca başlığıyla bildirilen bir takım  başlıktan türetilir; kural değil, bir geri dönüş seçeneği  `eucalyptus-tests`
+
+% 1 1 0 19131d8fbd3b873c1ff62a940a6261bf
+
+@ 0 1 0 1c24d5d3914f8b0a14464d659202d909
++ `run()` dışında takım için testler bildiren bir metot, onu aynı kimlikle adlandırır:
+
+% 0 1 0 07985ca9314478fd079741853340b0f1
+
+@ 0 1 0 0061313c865e5a150c82da9f02a2b1b8
++ ## 2. Yapı
+
+@ 0 2 0 0f8bd52461a72d8e1915ccb9e902b2c4
++ İlişkili testler `suite` ile gruplanır ve her bir test `test` ile yazılır;
++ ikisi de bir `Message` alır:
+
+% 2 1 0 144d93b1cccb8a680fe040b3ab5d5c48
+
+% 0 1 0 08d8de7dbf1cc98c049469de2e9093da
+
+% 0 1 0 0197b8799e87450007239635f36ada27
+
+% 0 1 0 07dd18d8e9cc763a0b80c686049aa059
+
+% 0 1 0 14ec7224cc90e62c14f570d31d599f84
+
+% 1 1 0 0a11c3e11d36e44607d976454a563117
+
+@ 0 3 0 14ae5fdc7767086913c23013f0c4366e
++ Bir `test` bloğu incelenen değere değerlendirilir; ardından gelen `assert` (ya da `check`)
++ onun için neyin geçerli olması gerektiğini belirtir. Test başına tek bir mantıksal doğrulama tutulur; böylece
++ bir başarısızlık tam olarak neyin bozulduğunu adlandırır.
+
+@ 0 1 0 173d5eecb643b08607fe9647174bede1
++ ## 3. Test adları
+
+@ 0 3 0 10c5c51761cebeb3112f0f6a88d0d5d8
++ Bir test adı, **70 karakterden kısa**, çağrılan metodu değil doğrulanan özelliği
++ belirten kısa ve betimleyici bir `m"..."` ifadesidir. `m"test parse"` yerine
++ `m"a malformed pointer fails to parse"` tercih edilir.
+
+@ 0 1 0 17187bfaa3a48f95101f451f63dc7fc8
++ ## 4. Doğrulamalar
+
+@ 0 2 0 0c7a58f97e3ff6d91fc47657120852e2
++ Doğrulamalar akıcı stilde yazılır; yüklem bloğun sonucuna
++ uygulanır:
+
+% 2 1 0 0322f92bdd85cf66122c7a47c4405425
+
+% 0 1 0 109cb27fc4219ebc0253866de87830ed
+
+% 0 1 0 06afe6fa56576f9c040c3a5e785e977b
+
+% 0 1 0 0c43bc8b58ae90dd00f2f33b9c7eb612
+
+% 1 1 0 14c66cf341f6d87f0507548f432f9f89
+
+@ 0 2 0 094e9caa128f18a418baba832f717d25
++ Beklenen bir değerle `_ == expected` kullanılarak karşılaştırılır; daha gevşek denetimler için bir yüklem
++ kullanılır. İstisna fırlatılmaz ve standart kütüphanedeki `require`/`assert` kullanılmaz.
+
+@ 0 1 0 1b6a6722be2eafb20c9dbafbaaec5898
++ ## 5. Hata stratejisi
+
+@ 0 3 0 0a3e882742e9a6c110d4517f32f1d2f0
++ Başarısız olabilecek kodu çalıştıran bir test, bir hata stratejisini açıkça seçer; bunu genellikle
++ `strategies.throwUnsafely` içe aktararak yapar; böylece beklenmedik bir başarısızlık, yutulan bir hata
++ olarak değil, başarısız bir test olarak ortaya çıkar:
+
+% 2 1 0 06b6f0785ac9e27200a98f376348778b
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 1 1 0 136db627b754cbf6014cc8648b37c4d8
+
+@ 0 2 0 199604dd69404d1c072e5c78d6e478c1
++ Bir başarısızlığın *gerçekten* oluştuğunu test etmek için, yayılmasına izin vermek yerine onu yakalayın
++ ve nedeni üzerinde doğrulama yapın.
+
+@ 0 1 0 0b7bb768997e6f391ef13cb91e531c71
++ ## 6. Derleme zamanı testi
+
+@ 0 4 0 0bb78481e4b927c717d8d59ab7ae96a3
++ Kodun derleyici tarafından *reddedildiğini* — imkânsız bir durumun gerçekten
++ yazılamadığını — doğrulamak için, derleme hatalarını bir testin inceleyebileceği değerler olarak yakalayan
++ [Larceny](https://github.com/propensive/larceny/) kullanılır. Belgelerdeki bir `// does not compile`
++ örneğinin karşılık gelen bir Larceny testi olmalıdır.
+
+@ 0 1 0 0f0b43066f3a0ee80a85f91378ec5c13
++ ## 7. Neyin test edileceği
+
+@ 0 4 0 07f06ddba67f12f819f5e00fad6c73aa
++ Kullanıcının dayandığı davranış test edilir: her genel işlemin sonucu,
++ sınır durumları (boş, yok, en büyük) ve bildirilmesi gereken başarısızlıklar.
++ Geçersiz yapıların derlenmediği test edilir. Özel iç kısımlar doğrudan test edilmez;
++ onlara genel yüzey üzerinden ulaşılır.

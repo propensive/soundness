@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 21 0 1a313c4e5c59df9e143eecf3ee0f3c92
++         `Deferential` önce üst yükleyiciye bakar; JVM'in standart sırası budur: yükleyici kendi
++         girdilerine bakmadan önce her adı üst yükleyicisine sorar; sıradan bir `URLClassLoader` da
++         bunu yapar; böylece üst yükleyicinin yükleyebildiği bir sınıf, yüklenen kodla paylaşılır.
++         `Preferential` önce alt yükleyiciye bakar: yükleyici önce kendi girdilerine bakar ve yalnızca
++         bulamadığı bir ad için üst yükleyicisine başvurur; böylece sınıf yolunun paylaşılan kütüphane
++         sürümleri üst yükleyicininkileri gölgeler. `Preferential` bir yükleyici de
++         `ClassLoader` sözleşmesine uyar: bir sınıfı tanımlamadan önce ad başına yükleme kilidi altında
++         `findLoadedClass`'a başvurur; böylece aynı ad için ikinci bir istek ya da onun üzerinde yarışan
++         iki iş parçacığı hiçbir zaman `defineClass`'a iki kez ulaşmaz.
++   entry #java   alttaki `java.lang.ClassLoader`
++       Bir sınıf yükleyici alan Java API'leri için ham Java sınıf yükleyicisi. İki `Classloader`, `java`
++       örnekleri aynı olduğunda aynı yükleyicidir.
++   entry #Plane   bu sınıf yükleyicinin üzerinde yol bulduğu düzlem: `Classpath`
++   entry #parent   üst sınıf yükleyici; önyükleme yükleyicisi için `Unset`
++       Önyükleme yükleyicisi dışındaki her JVM sınıf yükleyicisinin, işi devrettiği bir üst yükleyicisi vardır; bu,
++       zincirde bir adım yukarı çıkar ve sonucu bir `Classloader` olarak sarmalar.
++   entry #use   bir bloğu, bu yükleyici iş parçacığının bağlam sınıf yükleyicisiyken çalıştırır
++       Bu sınıf yükleyiciyi geçerli iş parçacığının bağlam sınıf yükleyicisi olarak kurar, bloğu
++       değerlendirir ve öncekini bir `finally` içinde geri yükler; böylece sınıf yükleyici değişikliği,
++       iş parçacığı için ayarlı bırakılmak yerine tam olarak ona ihtiyaç duyan kodla — bir eklentiyi yüklemek
++       ya da bağlam yükleyicisini okuyan bir Java kütüphanesini çağırmak — sınırlı kalır.
+
+@ 0 9 0 0e833990cbbaf75c165aecb265102690
++   entry #on   bu yükleyicide varsa, bir sınıfı ikili adıyla yükler ve ilklendirir
++       `Class.forName(name, true, java)`: sınıf ilklendirilir ve yükleyici onu bulamadığında sonuç,
++       fırlatılan bir `ClassNotFoundException` değil, `Unset` olur. Ad, iç içe bir sınıf ile sahibi
++       arasında `$` bulunan JVM ikili adıdır.
++   entry #resource   bir kaynağın baytları; bu yükleyicide yoksa `Unset`
++       `getResourceAsStream(path)`'in tamamını okur ve akışı kapatır. Yol, Java API'nin aldığı
++       gibi göreli ve başında `/` olmadan verilir. Metot hiçbir
++       yetenek almaz, dolayısıyla sonucu hiçbir şey tutmaz ve okuma bir `safely` bloğu içinde yer alabilir;
++       `#apply`, sonucu günlüğe kaydedilen aynı okumadır.

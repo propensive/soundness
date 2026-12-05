@@ -1,0 +1,415 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 14c573472161d1591a0ab821784a0dbd
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1c512d48a8f747e81db84ebb3f7b85c8
++ info   bir türün alan yollarıyla indekslenen, derleme zamanında denetlenen bir vekil aracılığıyla adreslenen değerler
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 155d14c6d575c2930cb9a653992f2865
++     _Vicarious_, bir case class'ın yapısını — ondan herhangi bir derinlikte ulaşılabilen her alanı
++     ve bütün değerin kendisini — sabit bir **yollar** kümesi olarak ele alır (`name` yerine
++     `opponent.name`) ve kodun bu yolları bir **vekil** aracılığıyla adlandırmasını sağlar: kendine ait
++     alanı olmayan, türün yerine geçen bir değer; bu değer üzerindeki her seçim, kod derlenirken
++     adlandırdığı yolun indeksine çözümlenir. Türün sahip olmadığı bir yol bir derleme hatasıdır, bu yüzden hiçbir yol
++     asla metin olarak yazılmaz.
+
+@ 0 6 0 0d0f3feabc53640b06c3f7f07eb53459
++     Vekil üzerine iki yapı kurulur. Bir `Catalog[Key, Value]`, `Key`'in her yolu için bir `Value`
++     tutar; bunlar `Key` türünden bir değerden tek bir fonksiyonla hesaplanır, yola göre okunur,
++     `map` ile dönüştürülür ve `braid` ile girdi girdi birleştirilir. Bir `Specific`, bir türün bazı yollarını
++     tür sınıfı örneklerine eşler; bir türetme (`wisteria`'nınki ve dolayısıyla `jacinta`'nınki, `stratiform`'unki
++     ve diğer kodeklerinki) tam o yollarda, alanın türüne ait örnek yerine bunları
++     kullanır.
+
+% 2 1 0 1630ecd701d1902615b8979173abf571
+
+% 3 1 0 0c533d0ca0adb7e81427ebb98cb3c6db
+
+% 5 1 0 047ba6561d06fc3210c636a9856fb595
+
+% 6 1 0 0a449e935ff23efa0cb0634c4c83f0c4
+
+% 8 1 0 10b102ee5e4686091d0fa183f8334a41
+
+% 9 1 0 02ec097a1894293103015980210e56e7
+
+% 0 1 0 1f98fc376d93d26407b211694cd470ef
+
+% 0 1 0 1cde67ede7001b021ed1a5446cab1794
+
+% 1 1 0 1a308ac5173f5d601eb177d3087611bf
+
+@ 0 4 0 1f597724a09d4f661173e2eee129a9cb
++     Yollar kök önce gelmek üzere derinlik öncelikli düzleştirilir: `Duel` için bunlar bütün `Duel`,
++     `challenger`, `challenger.name`, `challenger.age`, `opponent`, `opponent.name` ve
++     `opponent.age`'dir; dolayısıyla `Duel` üzerindeki bir katalogun yedi girdisi vardır ve aynı anahtar üzerindeki iki katalog
++     konum konum hizalanır.
+
+@ 0 3 0 0a68eb7b1e05921207e39ce3a09baf88
++     Kütüphane tek bir kaynak kümesinden, `vicarious.core`'dan oluşur. `Catalog`, `catalog`, `Proxy`,
++     `Specific`, `root` ve `specifically` `soundness` şemsiye modülüne aktarılır;
++     `Proxy` given'ı companion nesnesinde, örtük kapsamdadır, bu yüzden hiçbir şey adıyla içe aktarılmaz.
+
+% 0 1 0 16736c53b26096c207f0082614094673
+
+% 0 1 0 15cd18d3b7919aa80115166de491bebc
+
+% 0 1 0 16ef5f905f86975c0f40c8ed9c1f6402
+
+% 0 1 0 1ed6710e6599bce30402f78dacf05b60
+
+% 0 1 0 0f8b59d3fb7a104900a03684ad28f8bf
+
+@ 0 7 0 155cd0e998cd35dd142a8e70fd93f635
++ entry .catalog   tek bir çok biçimli fonksiyonu bir değere ve onun içindeki her alana uygulayarak bir `Catalog` oluşturur
++     `catalog(value)(lambda)`, kod derlenirken `value`'nun türünün case class yapısını dolaşan
++     ve `lambda`'yı — saf, çok biçimli bir fonksiyon `[field] =>
++     (field: field) -> result` — önce bütün değere, ardından her alana, derinlik öncelikli ve
++     bildirim sırasıyla uygulayan bir makrodur. Fonksiyon her türden alanı kabul etmelidir, bu yüzden bir alanla ancak
++     her değerin desteklediği şeyleri yapabilir. Girdiler bir dizide tutulduğundan sonuç türü için bir
++     `ClassTag` gerekir.
+
+% 2 1 0 1d6f55d230d8ef4d0009f57724ac1919
+
+% 3 1 0 00bf0f847813c1a10603df9f8863a003
+
+% 5 1 0 1b28e8913075260f04967776bf2ec2ac
+
+% 6 1 0 16f08b8f114259901d79c58d31358e24
+
+% 8 1 0 11459718a47ea6f618f5b7020f8ca339
+
+% 9 1 0 0e911233e342b37205980a5266957913
+
+% 0 1 0 045154aee157ecd10e8e88020155681d
+
+% 0 1 0 0bda1787e6dfd4d40d817764375dee42
+
+% 1 1 0 08859f5cc6e75c9f1aa6e1c0a30529b7
+
+@ 0 1 0 01331c7d4920278d0e058a0e42ff0e24
++ entry .Catalog   bir anahtar türünün her alan yolu için bir değer; derleme zamanında denetlenen bir yolla okunur
+
+% 1 1 0 08f07553092055fd1bb89d74ced64c91
+
+@ 0 6 0 0c24dfecd599c58f18625d55183256df
++       Bir `Catalog[Key, Value]`, `Key`'in düzleştirilmiş yapısının her konumunda bir `Value` tutar —
++       önce bütün değer, ardından derinlik öncelikli her alan — ve bunlar `#values` içindedir. `catalog` ile
++       oluşturulur, `#apply` ve bir vekil aracılığıyla yazılan bir yolla okunur, `#map` ile dönüştürülür,
++       adlandırılmış yollarda `.brush` ile geçersiz kılınır ve aynı anahtar üzerindeki başka bir katalogla
++       `#braid` ile birleştirilir. İki katalogu birleştirilebilir kılan ve birini okumak için kullanılan her yolu
++       denetleyen şey anahtar türüdür.
+
+% 2 1 0 02514956fb2369b305f17caf77c73c29
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 01f65e0e42f642a612e72164231a5895
++         label Her alanın etiketinden oluşan bir katalog
+
+% 1 1 0 19749c2033ff89da1a0e3513dfc0fade
+
+% 2 1 0 0af6169059bf084006f7be94d1b94a84
+
+% 4 1 0 1d9c2f63627e4ed6023b2aa8c8463ba4
+
+% 5 1 0 149a8328f5268ee102d4a7f0c2c1f621
+
+% 7 1 0 19364089144447960bf7a51143444db7
+
+% 8 1 0 13d82c5ae2ef7a8f0d9fe21623024396
+
+% 0 1 0 16087901fc7780a11caff7f97772c4dc
+
+% 1 1 0 05d27781c35ce76e04a550841a2a475d
+
+@ 0 1 0 1d2255833216fb750fb13b636f50456c
++         label Aynı yollarla adreslenen bir genişlikler kataloguna eşlenmiş
+
+% 1 1 0 0cf1f647db68b9df1a5727278b75182d
+
+% 2 1 0 18944a177445cae10c3f27f59a925efe
+
+% 4 1 0 1dde0ab126d2c8db0e4d5c942a74a121
+
+% 5 1 0 1af3a7fc27c031c41c0ff56878f590a6
+
+% 7 1 0 14eb899416168e8e1e399b40eedb113f
+
+% 8 1 0 06e08923ff95329f1f103645e783a646
+
+% 9 1 0 13ae7673a36f262017eff493aafa53ab
+
+% 0 1 0 042c74f71a7d57df151dadb04e7d860d
+
+% 1 1 0 101f2f084c6fbf2517e300659acc48ba
+
+@ 0 1 0 1b080daada2ad15d1f06a552a3772b6a
++         label Etiketlerle girdi girdi örülmüş
+
+% 1 1 0 18b50400be569d0d1df5fa33c0257fa5
+
+% 2 1 0 0240e032b4884c3111d79186ebde3f29
+
+% 4 1 0 12b37d55f6738bbd070ee18cbda3c900
+
+% 5 1 0 1b74d67c513c71801c4c7ec166a46725
+
+% 7 1 0 1b50283bd7682527055d079cae4a5092
+
+% 8 1 0 191d93e739f1476f1b9dcd00bb0459fd
+
+% 9 1 0 0a55b7e6a509d2ab091f478dae893b65
+
+% 0 1 0 1edf6d73f92a6077057be7b0d93a3c6f
+
+% 0 1 0 1a4eeee82407baca06928eeea9720351
+
+% 1 1 0 0750e4fddf46d29d1e7ac716d5ec8b60
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 3 0 09b6a9da700cbea610e83d01e07a0ea2
++       Alan başına ayarlardan oluşan bir tablo böyle kurulur: etiketlerin, genişliklerin ve
++       önemli olan başka ne varsa onların katalogları ayrı ayrı oluşturulur ve birbirine örülür; her biri aynı
++       yollarla adreslenir. Bir `Catalog`, `Findable`'dır.
+
+% 0 1 0 16cebf059ababff11de6f4787d27b308
+
+% 0 1 0 02dcdff5f415749b17058cab8bd8264f
+
+@ 0 5 0 059a52a2593b13420fff1cdd3e18a343
++   entry .brush   bazı yollardaki girdileri, yolların kısmi bir fonksiyonuyla değiştirilmiş bir katalog kopyası
++       Herhangi bir `Catalog` üzerinde bir genişletmedir; anahtar türü için türetilmiş `Proxy`'yi gerektirir. Argüman,
++       vekilden, vekiller üzerindeki kısmi bir fonksiyona giden bir bağlam fonksiyonudur: her `case`,
++       vekil üzerinde bir örüntü olarak bir yolu adlandırır ve onun yeni değerini verir; eşleşmeyen her yol
++       kendi girdisini korur.
+
+% 2 1 0 1816e5301ac89296087e83d67698707c
+
+% 3 1 0 16889a812e3598660ad60b7a765bb229
+
+% 5 1 0 0198c7b370a12e201da6faa80e5c7f45
+
+% 6 1 0 0886091d12e30edc09bdb937e0f6a3f1
+
+% 8 1 0 1cc36380dc457f95125461057d939016
+
+% 9 1 0 1d65bcffa7b00c400a72088e4b7f3c22
+
+% 0 1 0 194a622562029f0c1f041e159addef5f
+
+% 1 1 0 1506c446973f9402169a4369348fcadf
+
+@ 0 17 0 12561df964cea0530ea160f92272e480
++   entry #values   girdiler, yol başına bir tane; önce bütün değer, ardından derinlik öncelikli her alan
++   entry #size   girdi sayısı: bütün değer için bir ve herhangi bir derinlikteki her alan için birer tane
++   entry #apply   anahtar türünün bir vekili üzerinde seçimler olarak yazılan bir yoldaki girdi
++       `catalog(proxy ?=> proxy.opponent.name)`, kod derlenirken yolu girdisinin indeksine
++       çözümler; `proxy ?=> proxy` bütün değerin girdisidir ve türün sahip olmadığı bir alan
++       bir derleme hatasıdır. `challenger.name` ve `opponent.name` farklı girdilerdir,
++       çünkü bir yol bir ad değil, bir konumdur.
++   entry #map   her girdiye bir fonksiyon uygulanmış, aynı anahtar üzerinde bir katalog
++       Yollar değişmez, bu yüzden bu katalogda geçerli olan her yol sonuçta da geçerlidir. Yeni değer türü için bir
++       `ClassTag` gerekir.
++   entry #braid   aynı anahtar üzerindeki iki katalogu, her iki değerin bir fonksiyonuyla girdi girdi birleştirir
++       `left.braid(right)(lambda)` hiçbir ad eşleştirmesi gerektirmez: aynı anahtar üzerindeki kataloglar
++       konum konum hizalanır. Sonuç türü için bir `ClassTag` gerekir.
++   entry #tie   bir bloğu bu katalog ve anahtarının vekili bağlamdayken değerlendirir; böylece bir yol kendi girdisini okur
++       Blok içinde katalog bir bağlamsal değerdir; bu yüzden `proxy.opponent.name()` — ardından
++       `()` gelen bir yol, yani `Proxy#apply` — o yolun girdisini doğrudan okur; tek bir ifadede
++       birkaç yol okunabilir.
+
+% 2 1 0 1f8a808e7079e1371b9a995e6d45c567
+
+% 3 1 0 13ddc6a91efaeb301fbcdd56c863a75e
+
+% 5 1 0 13b0a936b9b1eadb1ee3282321dec80a
+
+% 6 1 0 13b29fdec15dcd3613c07b9c407db629
+
+% 8 1 0 0cf513a96ce8d84f018942a901d89466
+
+% 9 1 0 067ec14707ea069d0bf6f24860b9c952
+
+% 0 1 0 1f78210f9cdbb88b01dd795ff6dadf70
+
+% 1 1 0 034bb435c26063d3111d607891a707a6
+
+@ 0 1 0 1b3dcb699e0f413815fca62bb9aa6c8b
++ entry .Proxy   bir anahtar türünün bir değerinin yerine geçen ve alan seçimleri derleme zamanında yol indekslerine çözümlenen bir vekil
+
+% 1 1 0 0727847a5ff05fdc19af564fb8046362
+
+@ 0 5 0 02a3fbfaf35c7e571598a607e928bf5c
++       Bir `Proxy[Key, Value, Ordinal]`, `Key`'in bir yolunda durur: `Ordinal` o yolun indeksidir,
++       sabit bir tür olarak (kök için `0`), `#id` ise çalışma zamanında aynı indekstir. Bir vekil üzerinde
++       bir alan seçmek (`proxy.opponent.name`), genişletilmiş yolu `Key`'in düzleştirilmiş yapısında
++       arayan ve onun için vekili veren bir `selectDynamic` makrosudur; bu yüzden türün sahip olmadığı bir alan
++       bir derleme hatasıdır, _vicarious: `opponent.title` is not a valid field path_.
+
+@ 0 5 0 084a9c54e63322d30d71a65562252595
++       Bir anahtar türünün kök vekili, örtük kapsamdaki `.derived`'dır; `Catalog#apply` ve
++       `Catalog#tie` onu sağlar, `specifically` ise birini `root` olarak sağlar. Bir vekil üç biçimde
++       kullanılır: bir adres olarak (`Catalog#apply`), bağlamdaki bir katalogdan bir girdi okumak için
++       (`#apply`) ve bir örüntüde çıkarıcı olarak (`#unapply`); `specifically` ve
++       `.brush` yolları kendi `case`'lerinde böyle adlandırır. Bir `Proxy`, `Findable`'dır.
+
+% 0 1 0 177512859589bc0b04c1e630ac9f3ac0
+
+% 1 1 0 172eeb380c8468d01a3e69e3884cb7d5
+
+@ 0 13 0 1bdffb2b6ba9c1ed15403900ced1efac
++   entry .derived   bir anahtar türünün kök vekili; seçimlerin tür denetiminden geçmesi için alanlarının vekilleriyle inceltilmiştir
++       Örtük kapsamda bir `transparent inline given` makrosudur: türü, her alan için, özyinelemeli olarak
++       bir üyeyle inceltilmiş `Proxy[Key, Value, 0]`'dır; her üye, `Ordinal`'ı o alanın yol indeksi olan
++       bir vekildir.
++   entry #selectDynamic   bu vekilin yolunun bir alanı için vekil, ya da yoksa bir derleme hatası
++       `proxy.opponent` gibi bir seçim tarafından çağrılır; doğrudan yazılmaz.
++   entry #id   bu vekilin yolunun, anahtar türünün düzleştirilmiş yapısındaki indeksi; kök `0`'dır
++   entry #apply   bağlamdaki `Catalog` içinde bu vekilin yolundaki girdi
++       `proxy.opponent.name()`, `Catalog#tie`'ın sağladığı gibi, bağlamsal değer olarak bir
++       `Catalog[Key, Value]` gerektirir.
++   entry #unapply   aynı yol için bir vekille eşleşir; böylece bir yol bir `case` örüntüsü olabilir
++       `case root.opponent.name() =>`, tam olarak `#id`'si `opponent.name`'inkine eşit olan
++       vekille eşleşir.
+
+@ 0 1 0 175d0a7a3cc3ba8e0f595aababa4588e
++ entry .Specific   bir türün adlandırılmış alan yolları için, bir türetmenin orada kullanacağı tür sınıfı örnekleri
+
+% 1 1 0 1a66212c5b3e7312163686c65125a813
+
+@ 0 6 0 047f1e13fb4c1a1f0fb5aa212d71697a
++       `Key is Specific over Typeclass`, genel bir türetmeye istisnaları kaydeder: `Key`'in bazı
++       alan yolları için, alanın türünün çözümleneceği örnek yerine tam o yolda kullanılacak
++       örnek. Kapsamdaki bir given bir türün her alanını birden değiştirir; bir
++       `Specific` ise bir yolu değiştirir, başka hiçbir yeri değil. Kod derlenirken her yolu ve her örneğin türünü
++       denetleyen `specifically` ile oluşturulur ve `wisteria`'nın türetmeleri, dolayısıyla
++       onlar aracılığıyla türetilen kodekler tarafından başvurulur.
+
+% 2 1 0 16dcfe704a624d5d1539c37572924830
+
+% 3 1 0 18ed564fa589e9ea0b349e7d4aed2b1b
+
+% 0 1 0 1ae279738df7173f06e307f4ba453ed1
+
+% 2 1 0 1b57ab72b70c598c0e3d02af8b5ce210
+
+% 3 1 0 1911432e92d095001c2d66a70d44489c
+
+% 0 1 0 0fe48aac32b3e04c02475eea17911527
+
+% 0 1 0 1043da8253ec428f0d7a20fdf4e6c4ad
+
+% 0 1 0 180753d80529814408db5e20955928be
+
+% 0 1 0 094437e7d319e44611be777f4c838517
+
+% 0 1 0 0e9de0781ffa769b0ba933873ba65e95
+
+% 0 1 0 17cff6e98f731a190567f40115fa37b6
+
+% 1 1 0 0f48e23c19780e950c09f1c4395a96a7
+
+@ 0 1 0 167532bb7f68b6950969d96373770082
++       `#Transport`'u farklı bir tür sınıfı için olan bir `Specific`, bir türetme tarafından yok sayılır.
+
+% 1 1 0 1e89910a68f3cbdd1cca2de0b92519ac
+
+% 0 1 0 1bdfa24802e8a5be0630be87c36ed944
+
+@ 0 7 0 122be1d5a0ac3ff402b643bce7cebcf4
++   entry .Cases   `specifically`'nin okuduğu alan yolu durumlarının kısmi fonksiyonu: vekil örüntülerinden örneklere
++       `Specific.Cases[Key]`, `PartialFunction[Proxy[Key, Any, Nat], Any]`'dir. `specifically`
++       kendi `case`'lerini kod derlenirken ağaçtan okur; fonksiyonun kendisi asla çalıştırılmaz.
++   entry #Self   alan yolları geçersiz kılınan anahtar türü
++   entry #Transport   geçersiz kılan örneklerin ait olduğu tür sınıfı, örneğin `Json.Encodable`
++   entry #instances   geçersiz kılınan her noktalı yol (`"opponent.name"`) ve onun türü silinmiş örneği
++       Türetme bu eşlemden bir örnek okur ve ziyaret ettiği alanda onu yeniden tipler.
+
+% 2 1 0 001562dbab8c3b4a05f31745c3ba28c1
+
+% 0 1 0 0ff09fd85a6fbb540f3b2a2530c17d7e
+
+% 1 1 0 10f090fe19e7ee750458b0e6da583f6b
+
+% 0 1 0 0d3e1e96a9a341711c002cb5d6088f65
+
+% 1 1 0 0fd96e306876e4020cea7891021a7aba
+
+@ 0 6 0 15d733745934215c1ae396fd8826623d
++ entry .specifically   `root` aracılığıyla alan yollarını adlandıran `case` örüntülerinden bir `Specific` oluşturur
++     `specifically { case root.opponent.name() => instance; … }`, `Key` ve
++     `Typeclass`'ı beklenen türden (`Duel is Specific over Json.Encodable`) alan bir makrodur. Her
++     `case` için vekil örüntüsü yolu verir ve örnek, o yoldaki tür için bir `Typeclass` olmalıdır;
++     aksi hâlde tanım derlenmez, _vicarious: the instance for this path is
++     not a …_; bilinmeyen bir yol da aynı şekilde bir derleme hatasıdır.
+
+% 2 1 0 189fd1d56a5e0e070306a294b77561b5
+
+% 3 1 0 0612b0405f94b9170c4cded9eb39c851
+
+% 4 1 0 07789afcd770f35a076f31477f8e0362
+
+% 0 1 0 04f32810549cd2d3141ed7609699624c
+
+% 1 1 0 120ab930fd90d071122b8e8a23a38e0d
+
+% 0 1 0 1ef1291d32a376d00522b4014c5dbb9b
+
+% 0 1 0 13e889e5f84f0847194bec61163fc3d4
+
+% 1 1 0 11734e336822b41409c5941a4864298c
+
+@ 0 2 0 1a1c2044b410b8350e56c81d5cef7488
++     Bir koleksiyonda biten bir yol, koleksiyon için bir örnek alır; bu yüzden onu orada yerel bir given
++     altında yeniden türetmek, öğelerini yalnızca o tek yerde yeniden kodlar:
+
+% 2 1 0 0ed6d9df7cec1804016fef740e2e904f
+
+% 3 1 0 0c4326b9bd003c8713ce6bed06a6532e
+
+% 4 1 0 079d2279ce330baf1211d8a891d35512
+
+% 0 1 0 010b4076bdea45d907086e626f0712a1
+
+% 1 1 0 00ed6eda6f6c4d7a063819533c09ab94
+
+% 0 1 0 1e170b060d00f03d18ba58a1bc7f05f4
+
+% 0 1 0 0f93724d09df2c631d72c766449826e4
+
+% 0 1 0 0e6ce2e262378341143b95407ab52c0b
+
+% 1 1 0 099fea93b547e29212041b9bc67e602f
+
+@ 0 4 0 0ee7642deadbc6cd01a26b21b6a99f1c
++ entry .root   `specifically`'nin durumları içindeki kök vekil; her yol ondan seçilir
++     `specifically`'nin `"root"` etiketiyle bağlamsal değer olarak sağladığı vekile çözümlenir; bu yüzden
++     `case root.opponent.name() =>` hiçbir bağlayıcı gerektirmez. Bir `specifically` bloğunun dışında böyle bir
++     değer yoktur ve `root` derlenmez.
+
+@ 0 1 0 1b76f4823a87212019fe7505839e6ab9
++ entry .internal   `catalog`, `Proxy` ve `specifically`'nin arkasındaki makrolar
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 10 0 1056004685957b511296ec90e8619e33
++       Doğrudan kullanım için değildir: `catalog`, `Proxy.derived`, `Proxy#selectDynamic` ve `specifically`
++       bunları ekler (splice). Yol yardımcıları bir case class'ın alanlarını kök ile birlikte derinlik öncelikli düzleştirir;
++       kök, `""`, 0 indeksindedir.
++   entry .catalog   bir değerden ve çok biçimli bir fonksiyondan bir `Catalog` oluşturur
++   entry .fieldNames   bir çarpımın alanlarının, bir önek altında, derinlik öncelikli noktalı yolları
++   entry .paths   bir çarpımın düzleştirilmiş her yolu; kök yol `""` önce gelir
++   entry .fieldReprs   bir çarpımın düzleştirilmiş her yolundaki tür, `.paths` ile hizalı
++   entry .dereference   bir vekil üzerindeki bir alan seçimini genişletilmiş yolun vekiline çözümler
++   entry .specific   yolların kısmi bir fonksiyonunun `case`'lerinden bir `Specific` oluşturur
++   entry .proxy   bir anahtar türü için inceltilmiş kök vekili oluşturur

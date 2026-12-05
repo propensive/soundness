@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 0 10 0 07cd36ae4090a1d30c537433a8be01c4
++         Hızlı bir ayrıştırıcı her öğeyi imleç aracılığıyla okumaz: arabellek başvurusunun kendi kopyasını
++         (`cells`, gerçek bir `byte[]` ya da `char[]`), okuma konumunu
++         (`pos`) ve yazma sonunu (`bufEnd`) JIT'in yazmaçlarda tuttuğu düz alanlarda saklar ve
++         imleçle yalnızca yeniden doldurma, işaret, dilim ve hata noktalarında eşitlenir. `Snapshot[medium,
++         operand]` bu protokolün inline trait biçimidir: gövdesi her ayrıştırıcıya kopyalanır ve
++         `operand` yerine konur; böylece `Snapshot[Data, Byte]` bir `byte[]` alanı,
++         `Snapshot[Text, Char]` ise bir `char[]` alanı verir — sıradan bir trait'in ifade edemeyeceği bir
++         özelleştirme. Ayrıştırıcı alıcıdır (`this` ayrıştırıcının kendisidir), hiçbir dil
++         bayrağı gerektirmez ve imleç, dışlayıcı görünüm sağlayan bir erişimciyle nötr bir `AnyRef` (`cursor0`)
++         olarak tutulur; böylece havuzlanmış bir ayrıştırıcı onu her sıfırlamada yeniden yönlendirebilir.
+
+@ 0 3 0 1a8021e5b5ee267a089d6ff7450b62d9
++   entry #rebuild   `hold` gibi, ama yanında iki boş holding de ödünç verir; bir bloğun, değerin baytlarını yeniden oluştururken sakladıkları için
++       Bir dosyanın yanında bu ikisi de dosyadır ve blok sona erdiğinde silinir; diğer her şey
++       için heap üzerinde bulunurlar.
+
+@ 0 30 0 0d78aef42f772c3d1cec4aaf08457fa2
++         İki `Int`'i paketleyen opak bir `Long`; böylece bir adım hiç bellek ayırmaz: `Duct.Progress(consumed,
++         produced)` bir tane oluşturur, `consumed` ve `produced` onu geri okur.
++     entry .apply   `consumed` girdi öğesi ve `produced` çıktı öğesinden oluşan bir ilerleme
++     entry .consumed   adımın kaç girdi öğesi tükettiği
++     entry .produced   adımın kaç çıktı öğesi ürettiği
++   entry .feed   bir kanalı, bir akışın tek bölgesiymiş gibi bütün bir değer üzerinde sürer
++       `Duct.feed(value, duct)`, girdi tükenene dek `step`'i değerin depolaması üzerinde (ortam bir arka
++       depolama açığa çıkarıyorsa doğrudan onun üzerinde, aksi halde bir kopya alarak) çalıştırır,
++       çıktıyı ortamın oluşturucusunda biriktirir, ardından `flush` ve `close` çağırır — `stream.viaDuct(duct)`'ın
++       bütün değer karşılığıdır; uç nokta, kredi hesabı ve
++       yeniden doldurma döngüsü yoktur. Çıktı penceresi için bir `Buffering` gerektirir. `compress[Gzip]`
++       ve `encode[Base64]` eldeki bir değer üzerinde akış çekirdeğini bu yolla çalıştırır.
++   entry #input   işlenen ortamının `Addressable` örneği
++   entry #output   sonuç ortamının `Addressable` örneği
++   entry #Transport   aşağı akış talep türü
++   entry #Upstream   yukarı akışa sunulan talep türü
++   entry #regulation   aşağı akış talep türünün `Regulation`'ı
++   entry #translate   aşağı akış talebini bu kanalın yukarı akışa sunduğu talebe dönüştürür
++   entry #quantum   `step`'in ilerlemeyi güvenceye almak için gereksindiği en küçük çıktı alanı; varsayılan olarak `1`
++       En küçük çıktı atomu iki öğe olan bir kanal (bir onaltılık kodlayıcı, vekil çift yayan bir UTF-8
++       çözücüsü) için `2`.
++   entry #sizing   bir akış sürücüsünün bu kanal için ayırdığı çıktı penceresi; varsayılan olarak aşamalama bloğu
++       Çağrı başına büyük sabit bir maliyet ödeyen (bir JNI geçişi) ve girdisini genişleten (sıkıştırma açma)
++       bir kanal bunu aktarım bloğu olarak geçersiz kılar; böylece sabit maliyet
++       on altı kat çıktıya yayılır.
++   entry #step   bir kaynak bölgenin okunabilir aralığını bir hedef slate'in yazılabilir alanına dönüştürür
++   entry #flush   yukarı akış sona erdikten sonra sonlandırıcı durumu yayar; `0` döndürene dek tekrar tekrar çağrılır
++       Varsayılan `0` döndürür. Tek bir adımın ötesinde teslim edilmemiş çıktı tutabilen bir kanal
++       (bir sıkıştırma açıcı) onu geçersiz kılmalıdır: ilk `0` akışın sonu olarak kabul edilir.
++   entry #close   işlem hattı onunla işini bitirdiğinde kanalın kaynaklarını serbest bırakır

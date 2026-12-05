@@ -1,0 +1,2382 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1dc5e629935d905319a491e5a1a8a06a
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0856b83007c342180225e6890cec472c
++ info   her Soundness kütüphanesinin üzerinde durduğu temel: birleştiriciler, koleksiyon işlemleri, kanıtlar, oluşturucular ve atomikler
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 4 0 1471a1f80e2d67e40e50299c37ce69bd
++     _Rudiments_, diğer her Soundness kütüphanesinin kullandığı ve Soundness ile yazılmış bir programın
++     sürekli başvurduğu, ama hiçbir kütüphaneye ait olduklarını düşünmeden kullandığı genel amaçlı
++     tanımların katmanıdır. Merkezi bir türü yoktur; bir söz dağarcığı vardır. Soundness'a yeni
++     başlayan bir okur bu parçalarla kabaca şu sırayla karşılaşır:
+
+@ 0 5 0 1d308281a9b2fc55192b2ba260a889bc
++     - Herhangi bir değer üzerinde **gündelik birleştiriciler**: `pipe`, `tap`, `also`, `when`, `give`, `twin`,
++       `yet`, `upon` ve katlama ile yineleme işlemlerinin lambdalarına verdiği bağlamsal erişimciler
++       `state`, `next`, `prior` ve `ordinal`.
++     - `Traversable`, `Countable`, `Applicable`, `Segmentable` ve benzeri tür sınıfları üzerinde bir kez
++       yazılmış **koleksiyon işlemleri**; böylece `head`, `last`, `tail`, `keep`,
+
+% 0 1 0 178dc359bf0c04a4052425f9d0b737ca
+
+@ 0 27 0 18462fbeca9f97141422b0722f2037ef
++       `where`, `total`, `mean` ve diğerleri bir `List`, bir `Sequence`, bir
++       `Set`, bir `Map`, dondurulmuş bir `Array`, bir `Text` ve örneği olan her türde aynı anlama gelir.
++       Tür sınıflarının kendileri `murmuration` (`Traversable`, `Reshapable`, `Mappable`,
++       `Convertible`, …) ve `denominative` (`Countable`, `Applicable`, `Definable`, …) içinde bulunur ve
++       burada yeniden dışa aktarılır; böylece `import rudiments.*` tek bir yüzey sunar.
++     - **Türlerde kanıtlar.** Yalnızca bazı girdilerde güvenli olan bir işlem kısmi yapılmaz:
++       kanıtı talep eden bir tür verilir. `head`, `last`, `lead`, `tail` ve `reduce`,
++       `& Populated` türündeki bir alıcıda (boş olmayan bir sabit değer ya da
++       `occupied` sonucu) toplamdır, aksi halde `Optional` döndürür; `confine`, `pick`, `iterate` ya da bir
++       `Surveyor` tarafından bir koleksiyona karşı denetlenmiş bir sıra sayısı `Ordinal in xs.type` türündedir ve
++       böyle bir indisle `xs(i)` öğeyi doğrudan okur; başka herhangi bir indis ise bir `Optional` okur;
++       uzunluğu bir sabit değer olan dondurulmuş bir dizi `& Sized[n]` türündedir ve `n` ötesindeki
++       sabit bir sıra sayısı derlenmez. Bağlı bir listenin `size` ya da konumsal erişim maliyeti de
++       aynı şekilde bir kanıttır — `dysasymptotics.linearSize` ya da `linearAccess` içe aktarımı —
++       sessiz bir dolaşma değil.
++     - Ayrıştırıcıların ve kodeklerin sıcak döngüleri için **oluşturucular ve tarayıcılar**: `Array.scribe` ve
++       `Array.collect` bir `Scribe` ödünç verir (her indisinin aralıkta olduğu kanıtlanmış bir yazma tanıtıcısı),
++       `survey` bir `Surveyor` ödünç verir (koşuları damgalı aralıklar olarak dönen, adım tutan bir imleç),
++       `lattice` iki boyutlu bir düzlemi adresler, `pairs`/`triples`/`quads` bir koleksiyonu
++       gruplar halinde dolaşır ve `Scroll` kutulanmamış, büyüyebilen bir dizidir.
++     - **Eşzamanlılık temel öğeleri**: JDK atomikleri üzerinde `Atomic` hücreleri; `cell()` olarak okunur,
++       `cell() = v` olarak yazılır ve `_ + 1` gibi bir lambda sabitini JDK intrinsic'ine derleyen
++       `ere` ve `since` ile geçiş yapılır; `Mutex`; iş parçacığına bağlı `Scoped` değerleri; ve
++       arka plan görevi için durdurulabilir bir yineleme olan `Loop`.
++     - **Küçük değerler**: `Exit` ve `Termination` (bir komutun döndürdüğü), `Bytes` (`kib`/`mib`/`gib`
++       sabitleriyle bir bayt sayısı), `Digit` ve derleme zamanı yardımcıları `typeName`,
++       `reflectClass`, `probe` ve `!!`.
+
+% 2 1 0 1952c9361316573007d1e8185c2a09e6
+
+% 3 1 0 0a3ffc15827748f5156a52681336e96d
+
+% 4 1 0 041867c881835ff00f14cd92a27246e2
+
+% 0 1 0 097e48206aa1712e1e35289c7bc93717
+
+% 0 1 0 0088be0e17ed730304eb277b1216f6bc
+
+% 0 1 0 0e80b59ebc1de7b21d228d4a1aedf3bc
+
+% 0 1 0 18d4b92d0c6c15a70e378af499ec65cf
+
+% 0 1 0 1002d24306e491cd0a8c794885d4a108
+
+% 0 1 0 1bb9fd8c801f83311a72e06befce42f8
+
+% 0 1 0 0c60cc9855bf31d1156c8276d7a6d7a0
+
+% 0 1 0 06dee464bb4276a7071f2471e2082026
+
+% 0 1 0 06c1b67e946d9c1e163eaa0cc839c7bf
+
+% 0 1 0 1f0034626edc9b32128dd1a9b5617d12
+
+% 0 1 0 0078701ccdcba2900a7bfcf7da12358a
+
+% 0 1 0 148035c480be40c905e2bb707e1d4853
+
+% 0 1 0 0451c02ce6d6363b0760275320e85442
+
+% 0 1 0 004ffe1ba55ff23c092e2abfd8981efa
+
+% 1 1 0 135f26b3535af277125fbaec396c0be5
+
+@ 0 11 0 0394e6696b54dcb6112a694e8426cfbe
++     Paket iki kütüphane tarafından bildirilir ve bu bölünme ad alanıyla değil, derleme çizgesiyle
++     ilgilidir. `rudiments.core` birleştiricileri, koleksiyon işlemlerini, `Atomic`,
++     `Mutex`, `Scoped`, `Loop`, `Exit`, `Bytes` ve sıralama işlemlerini barındırır ve
++     `murmuration`, `denominative`, `vacuous`, `symbolism` ve `anticipation` kütüphanelerine bağlıdır. Rudiments'ın
++     altındaki kütüphanelerin güvenle indisleyebilmesi için doğrudan `denominative` üzerinde duran `concordance`
++     kütüphanesi, sınırlı indisleme söz dağarcığını — `apply`, `at`, `defines`, `confine`,
++     `pick`, `unsafeAttested`, `sized` — ve `Populated`, `Segmentable`, `Appendable`,
++     `Prependable`, `Bijection`, `Scribe`, `Scroll`, `Surveyor`, `Lattice` ile gruplama
++     birleştiricilerini `package rudiments` içinde bildirir; bu tür her girdi bunu belirtir. İkisi de JVM,
++     Scala.js ve Scala Native için derlenir; `Atomic`, platformun sağladığı her yerde
++     `java.util.concurrent.atomic` üzerine kuruludur.
+
+@ 0 8 0 1fa4a32196b1b9c90beaed1db2e4aa08
++     Neredeyse her şey `soundness` şemsiye modülüne dışa aktarılır. İstisnalar — `import rudiments.occupied` gibi
++     ada göre bir içe aktarımla erişilir — şunlardır: `occupied`, `find`, `Scribe` ve
++     `appendVarint` ile `appendUtf8` ile birlikte `Array.scribe`/`Array.collect`, `Surveyor` ve
++     `survey`, `Lattice` ve `lattice`, `Scroll` ve gruplama birleştiricileri `pairs`,
++     `triples`, `quads`, `quints`, `octuples` ve `adjacent` — bağımlı türlü ödünç verenler,
++     sentezlenen dışa aktarma yönlendiricileri türlerini taşıyamadığı için dışarıda tutulur. Sıralama
++     algoritması `sortingAlgorithms` içinden adıyla seçilen bir given'dır (`import
++     sortingAlgorithms.timsort`), çünkü `import soundness.*` hiçbir given içe aktarmaz.
+
+% 0 1 0 0b440c0eefac4b7716b9bc5dc1f4fe1f
+
+% 0 1 0 100265f3014fcb951356d2733b6ae83f
+
+% 0 1 0 11125257a7f305a6126c2afaab885805
+
+% 0 1 0 0d54f2283abdb2871d3e51c55d84141b
+
+% 0 1 0 09cebb02f6da96ec174adeab0a89769f
+
+% 0 1 0 1a285f1b9a4e3b5202fb08c6f0de9c2d
+
+% 0 1 0 1e652ce139c6bbfc0d8a31b5d83b32e9
+
+@ 0 4 0 146d3e876d0c8ed40e9b9383280f6f05
++ entry .pipe   `value.pipe(f)`: bir değere bir fonksiyon uygular, soldan sağa yazılır
++     `value.pipe(lambda)`, `lambda(value)` demektir; böylece bir hesaplama içten dışa değil,
++     gerçekleştiği sırayla okunur. Alıcı by-name, metot inline'dır; bu nedenle hiçbir şey
++     ayrılmaz ve değer tam olarak bir kez değerlendirilir.
+
+% 2 1 0 1e03be572968264512c465aff38a921c
+
+% 3 1 0 1d9104a50bce7ac214bee7254d686447
+
+% 0 1 0 031dea022f2c94cd0bbbc0cae9b879bc
+
+% 1 1 0 01482a1a2b1fff0919f539d154ecc9a0
+
+@ 0 4 0 1c71aab84ff282681e777ddbe4b2a75c
++ entry .tap   `value.tap(f)`: bir değer üzerinde bir yan etki çalıştırır ve değeri döndürür
++     `value.tap(block)` değeri bir kez değerlendirir, etkisi için `block`'a verir — günlükleme,
++     bir doğrulama, bir ölçüm — ve değeri değiştirmeden verir; böylece bir zincirin ortasındaki bir adım
++     bir ada bağlanmadan gözlemlenebilir.
+
+% 2 1 0 0b564ab039e3a8520743fd8e951c10d9
+
+% 3 1 0 05692b6d0f4189b3130d4a25d35d140b
+
+% 0 1 0 13d71bd59acee33b0df07fa0c51ddd28
+
+% 0 1 0 1be0b75d6b6a998b0068f5ed5648f0bf
+
+% 1 1 0 0841812adc2d89630b47b6257636e6fb
+
+@ 0 3 0 0ca31e3600668c830098bf5abf7ff6b2
++ entry .also   `value.also(block)`: bir değerden sonra bir bloğu değerlendirir ve değeri döndürür
++     `tap` gibidir, ama blok değeri almaz: `value.also(cleanup())` önce değeri,
++     sonra bloğu değerlendirir ve değeri verir.
+
+@ 0 5 0 1646cd89ad2f647d02081b0214044eb5
++ entry .when   `value.when(condition)(f)`: bir fonksiyonu yalnızca bir koşul sağlanıyorsa uygular
++     İki aşırı yükleme vardır: `value.when(predicate: Boolean)(lambda)` ve
++     `value.when(predicate: value => Boolean)(lambda)`. Her ikisi de koşul doğruysa `lambda(value)`,
++     aksi halde değiştirilmemiş `value` verir; bu, değeri tekrarlayan bir `if`/`else` olmadan
++     bir işlem hattının koşullu adımıdır.
+
+% 2 1 0 031dd27802a256a408f3150f303a4829
+
+% 3 1 0 040e9d15a0afcde81c9d73de13a0c3af
+
+% 0 1 0 0307b3e53e4772140bb31158290f72a4
+
+% 1 1 0 15c775de96bdf2ca111c8739b8d8a395
+
+@ 0 4 0 1263515e12167832065aa8f8a538150c
++ entry .give   `value.give(block)`: bir değeri bir blok içinde bağlamsal değer olarak kullanılabilir kılar
++     `value.give { summon[Type] }`, bloğu `value` kendi türünün bir given'ı olacak şekilde değerlendirir:
++     `block: value ?=> result`. Açık bir değer, bağlamsal bir değer bekleyen koda bu yolla verilir;
++     kapsayan kapsamda bir `given` bildirmek gerekmez.
+
+@ 0 3 0 11fba40799afb5d605bf2e014944d2c8
++ entry .unit   bir değeri atar, `()` verir
++     `expression.unit` ifadeyi etkisi için değerlendirir ve `Unit` verir; bu,
++     `val _ = expression` ya da sondaki bir `()` yazmaktan daha düzenlidir.
+
+@ 0 3 0 1ad5d412846b09db18893706e2a4385f
++ entry .waive   `value.waive`: argümanını yok sayıp değeri döndüren sabit fonksiyon
++     `value.waive`, `Any => value` türünde `_ => value` demektir: bir fonksiyon alan ama
++     çağıranın elinde yalnızca bir değer bulunan bir API için, örneğin `optional.lay(fallback.waive)(f)`.
+
+@ 0 2 0 0a3af870957c65ee0ead594ac158e5cf
++ entry .twin   `value.twin`: `(value, value)` çifti
++     Bir değeri kendisiyle eşler; bir çift alan bir API için.
+
+@ 0 1 0 145f67964174f338022b4221b0dd9d55
++ entry .triple   `value.triple`: `(value, value, value)` üçlüsü
+
+@ 0 3 0 13cc66e45e5e216a11f4a5a2bd538f50
++ entry .typed   `value.typed[Subtype]`: değerin, statik türünün bir alt türünün örneği olup olmadığı
++     `value.typed[T]`, `value.isInstanceOf[T]` demektir; `T` yukarıdan değerin kendi türüyle sınırlıdır,
++     böylece ilgisiz bir türe karşı yapılan bir sınama sabit bir `false` değil, derleme hatası olur.
+
+@ 0 8 0 0654ee848f807ebc19ed71a0ad67fcd9
++ entry .unsafeMatchable   bir değeri, bir `Unsafe` belirteci altında `value & Matchable` türüne dönüştürür
++     Türü `Matchable` olmayan bir değer — opak bir tür ya da soyut bir tür parametresi — üzerinde
++     örüntü eşleme katı eşlenebilirlik altında yasaktır. `value.unsafeMatchable`,
++     statik türe bir dönüştürmeyle `Matchable` ekler ve silinmiş bir `Unsafe` bağlamsal parametresi alır;
++     bu nedenle çağrı yeri `unsafely` içinde olmalıdır (ya da belirteci başka yoldan tutmalıdır): ad,
++     derleyicinin güvencesinin bir kenara bırakıldığını söyler, çünkü opak bir türün temsili üzerinde eşleme
++     tam olarak opaklığın önlemesi amaçlanan şeydir. Transparent'tır, bu nedenle sonucun türü
++     tam olarak `value & Matchable` olur.
+
+@ 0 4 0 15e9cd01d02acd601ec98fef880392e1
++ entry .yet   `statement yet block`: bir deyimi, ardından bir bloğu değerlendirir ve bloğun sonucunu verir
++     Bir `Unit` ifadesi üzerinde araya yazılan bir sıralama işleci: `log() yet compute()`, `log()`'u
++     etkisi için çalıştırır ve `compute()` verir. İlk eylemi bir etki olan tek satırlık bir metodun
++     sonunda iyi okunur.
+
+@ 0 3 0 019fe3846d55faf910e80287dea2282d
++ entry .upon   `lambda.upon(value)`: by-name bir fonksiyonu by-name bir argümana uygular
++     `(=> input) => result` türündeki bir fonksiyon için: `lambda.upon(expression)` ifadeyi
++     değerlendirmeden geçirir; böylece onu değerlendirip değerlendirmeyeceğine ve ne zaman değerlendireceğine fonksiyon karar verir.
+
+@ 0 3 0 097c2bdcab77407d062cd110daca4534
++ entry .and   `lambda and input`: araya yazılan fonksiyon uygulaması
++     `lambda and argument`, by-name olarak değerlendirilen `lambda(argument)` demektir. Bir işlemler
++     zincirinde bir fonksiyonu cümlenin öznesi yapar: `handler and event`.
+
+@ 0 4 0 1acdb0c9e872d3bd1c92f84d933ca8b8
++ entry .context   `lambda.context`: bağlam fonksiyonu olarak bir fonksiyon
++     Bir `input => result` değerini `input ?=> result` değerine dönüştürür; böylece düz bir fonksiyon,
++     bağlam fonksiyonu beklenen yere geçirilebilir — argümanını `summon` ile ya da
++     `state` gibi bir erişimci aracılığıyla okuyan bir blok.
+
+@ 0 4 0 01b06757df82c02d17995f3d791ed8a5
++ entry .that   `that(block)`: vurgu için, by-name bir blok üzerinde özdeşlik
++     `that { … }` bloğunu değerlendirir ve sonucu verir: bir yapının ileri sürdüğü şeyle
++     adlandırılabilmesi için vardır, `assert(that(x > 0))`, ayrıca gerektiğinde inline bir bloğa sözdizimsel
++     bir dayanak sağlar.
+
+@ 0 5 0 03c3052d266af5e51230b6853ca202e5
++ entry .state   bir `fuse` lambdası içindeki biriktirici, bağlamsal değer olarak
++     Bir `fuse` lambdası, iki etiketli değer verilen bir bağlam fonksiyonudur: süregelen durum ve
++     sonraki öğe. `state` ilkini okur: `xs.fuse(0)(state + next)`. Etiket,
++     yalnızca bir `fuse`'un sağladığı `value aka "state"` türüdür; bu nedenle böyle bir lambda dışında `state`,
++     o türde bir given bulunamadığını söyleyen bir derleme hatasıdır.
+
+@ 0 3 0 016140fd99be07d408072f3a35e29b05
++ entry .next   bir `fuse` lambdası içindeki sonraki öğe, bağlamsal değer olarak
++     Bir `fuse` lambdasının aldığı ikinci etiketli değer: `xs.fuse(t"")(state + next.show)`. Etiketleme için
++     `state` girdisine bakınız.
+
+@ 0 3 0 08f6551faf7c90e11f1a8c9d26349ad9
++ entry .prior   kendisine bir önceki değer verilen bir lambda içindeki o değer, bağlamsal değer olarak
++     Bağlamsal bir `value aka "prior"` okur: bunu geçiren diğer kütüphanelerin ikili taramaları gibi
++     işlemlerde iki öğeden önce geleni.
+
+@ 0 4 0 07871485936f670e1cbcbc10869b9003
++ entry .ordinal   bir `each` lambdası içindeki geçerli öğenin konumu, bağlamsal değer olarak
++     Bir `each` lambdasına öğenin `Ordinal` değeri bağlamsal bir `Ordinal aka "ordinal"` olarak verilir
++     ve `ordinal` onu okur: `xs.each { x => labels ::= t"$ordinal: $x" }`. Konumlar
++     `Prim`'den başlar.
+
+@ 0 3 0 143b9e58015f76120033bed9230c7e1d
++ entry .repeat   `repeat(count)(action)`: bir eylemi sabit sayıda çalıştırır
++     `repeat(3) { step() }` bloğu üç kez değerlendirir; indis gerektirmeyen bir döngü olarak.
++     Negatif ya da sıfır bir sayı onu hiç çalıştırmaz.
+
+@ 0 5 0 1ffce46aba42832402989c937b3471c7
++ entry .fixpoint   `fixpoint(initial)(recur ?=> …)`: düğüm atan bir lambdadan özyinelemeli bir hesaplama
++     `fixpoint(initial)` bir `Fixpoint`'i bir başlangıç değerine uygular: lambdaya
++     özyinelemenin kendisi bağlamsal bir `recur: value => value` fonksiyonu olarak verilir ve lambda özyinelemek için onu çağırır.
++     Düğüm tembel olarak atılır; bu nedenle `recur` lambdaya yalnızca uygulandığında yeniden girer ve
++     özyinelemenin ne zaman duracağına lambda karar verir.
+
+% 2 1 0 1bd2dd2058029f9f03f64d96e033f020
+
+% 3 1 0 191c499d30f0f8f90c2023fdf78156e8
+
+% 0 1 0 17b141d40e0bd94d09ee0404c58f727d
+
+% 0 1 0 151ac6f36045e089008490070e19cbac
+
+% 1 1 0 097e5d910d9fca0d00c510ae3c4b3922
+
+@ 0 1 0 138b17b5a9220a4e1ecbb9629e393d17
++ entry .Fixpoint   bir `fixpoint` lambdasının biçimi: özyineleme verildiğinde, değer üzerinde bir fonksiyon
+
+% 1 1 0 1fd9e9f366c3502c09e6517619e6326b
+
+@ 0 5 0 0ad9d1ea19be35d30e46e89442a269df
++       `apply` metodu özyinelemeyi bağlamsal bir `value ->{this} value` olarak alan ve
++       `value ->{recur} value` adımını veren bir SAM trait'i. Bir `recur ?=> …` bağlam fonksiyonu sabiti
++       bir `fixpoint` çağrısında ona dönüştürülür; trait vardır, çünkü bir bağlam fonksiyonu
++       kendi türü içinde fonksiyon değerini adlandıramaz ve özyinelemenin yakalama denetiminden geçmesi için
++       `recur`'ün tutulan yakalamasının belirtilmesi gerekir.
+
+% 0 1 0 1c84e199e517a6080565db4f8ede49ba
+
+@ 0 1 0 09c09e4542a9338403a25f0f1c809f7f
++   entry #apply   çağrılacak özyineleme verildiğinde adım
+
+@ 0 5 0 1579a59524022c8d103011bb1e7bd34e
++ entry .probe   `probe[T]`: derlemeyi durdurur ve `T` türünün ne olduğunu bildirir
++     Tür düzeyi kod için bir hata ayıklama yardımcısı: `probe[SomeMatchType[X]]`, türü derleyicinin
++     gördüğü biçimde, takma adları açılmış ve genişletilmiş olarak gösteren _the type is …_ ile derlenemez;
++     böylece bir okur karmaşık bir türün neye indirgendiğini tahmin etmeden öğrenebilir. `Nothing` döndürür
++     ve çalışma zamanına asla ulaşmaz.
+
+@ 0 4 0 0084682249ed8d370c25f87af0b2aa45
++ entry .typeName   `typeName[T]`: bir türün adı, metin olarak, derleme zamanında
++     `typeName[List[Int]]`, `t"List[Int]"` demektir; kod derlenirken derleyicinin kendi yazıcısı tarafından,
++     yakalama denetimi ek açıklamaları çıkarılarak üretilir. İletiler ve
++     örneklendiği türü adlandıran genel kod için yararlıdır.
+
+@ 0 4 0 0a4495726683f49c01a7840d21292aac
++ entry .reflectClass   `reflectClass[T]`: bir türün tam adıyla `Class[T]` değeri
++     Kod çalıştığında sınıfı, türün sembolünün adıyla `Class.forName` kullanarak arar ve
++     `Class[T]` olarak türlendirir. Belirli bir sınıf yükleyici aracılığıyla yüklenen bir sınıf ya da iç içe bir sınıf için
++     `hellenism.ClassRef[T]` ikili adı doğru çözümler ve tercih edilir.
+
+@ 0 6 0 1a68d262497d45b507d8afc397bfe074
++ entry .!!   `!![T]`: silinmiş bir kanıt parametresi için herhangi bir türde silinmiş bir değer
++     `!![T]` olarak yazılan bu, derleyicinin silinmiş değer çağırıcısıdır: yalnızca derleme zamanında var olan ve
++     çalışma zamanı temsili bulunmayan bir `T` verir; bu nedenle o türde bir `erased` parametresinin
++     gerektiği yere geçirilebilir — `lambda(using !![data is Dynamical])`, `dynamically`'nin
++     iznini bu yolla verir — başka hiçbir yere geçirilemez. Değeri herhangi bir zamanda değerlendirilen bir kullanım
++     derleme hatasıdır.
+
+@ 0 5 0 050b8a46791e09c10a98d9198930a9ba
++ entry .each   her öğeyi ziyaret eder, lambdaya her öğenin konumunu bağlamsal `ordinal` olarak verir
++     İki aşırı yükleme vardır: biri herhangi bir `Traversable` alıcı için — opak koleksiyonlar, bir `Text`,
++     dondurulmuş bir dizi — diğeri stdlib `Iterable` için. Lambda, öğenin `Ordinal` değeri
++     `Ordinal aka "ordinal"` olarak verilen bir bağlam fonksiyonudur; `ordinal` ile okunur ve `Prim`'den sayılır.
++     `each`, `foreach`'in evdeki yazımıdır; o yalnızca `for` döngüleri açılabilsin diye kalmıştır.
+
+% 2 1 0 02f1ca1a89081b39145e654222ca18dd
+
+% 3 1 0 01e1d89bfc67d345007aa44b0ffa6bb7
+
+% 0 1 0 0bfb2c35de08db64184bb07e4986372e
+
+% 0 1 0 0f40905cb882073b1dc119dc621253f7
+
+% 0 1 0 0fa3bb4e115ff8a20dc4c676d1e8ad4e
+
+% 0 1 0 10ac5a5ee9859a4301ad612d20291283
+
+% 1 1 0 0fd573d5d6c5281201469154b9855daf
+
+@ 0 5 0 08d193c36d47a9841b7ca382f95c843c
++ entry .fuse   soldan katlar; biriktirici ve sonraki öğe `state` ve `next` olarak
++     `xs.fuse(base)(lambda)`, lambdası bir bağlam fonksiyonu olan bir sol katlamadır: süregelen
++     biriktiriciyi `state`, öğeyi `next` olarak okur; böylece `xs.fuse(0)(state + next)`
++     toplar. Herhangi bir `Traversable` ve stdlib `Iterable` için aşırı yüklenmiştir; inline'dır, bu nedenle döngü
++     yerinde yazılır.
+
+% 2 1 0 05882bfc69cb0bd000fc1e2f907ccc18
+
+% 3 1 0 0d3ef4e339b19fd61125f17febb69b52
+
+% 0 1 0 1227941a64c1b9ee14f247116a5b821b
+
+% 0 1 0 1313c99e15a1b2e818245224ff2b4d01
+
+% 1 1 0 19b1d1218cc8eaa51086969eee464bd6
+
+@ 0 3 0 035bbc4896e17f3e16e72fafedc1ab4a
++ entry .all   her öğenin bir yüklemi sağlayıp sağlamadığı
++     `xs.all(_ > 0)`, stdlib'in `forall`'udur; bir `Traversable` alıcı ve bir
++     `Iterable` için aşırı yüklenmiştir. Boş bir alıcı için doğrudur.
+
+@ 0 4 0 1c7212dd2c9f9a92105a057ef8de3467
++ entry .find   bir yüklemi sağlayan ilk öğe ya da `Unset`
++     Herhangi bir `Traversable` üzerinde `xs.find(predicate)`, bir `Option` yerine `Optional[element]`
++     verir; `seek` ile aynı işlemdir, stdlib'in adıyla. `soundness` şemsiye modülüne dışa
++     aktarılmaz: `import rudiments.find` yazılır ya da `seek` kullanılır.
+
+@ 0 5 0 094005dab921437b0cc60f69af8d781b
++ entry .seek   bir yüklemi sağlayan ilk öğe ya da `Unset`
++     Herhangi bir `Traversable` üzerinde `xs.seek(_.startsWith(t"x"))` öğeyi bir `Optional` olarak verir.
++     Değer alan bir aşırı yükleme (`seek(value)`) yoktur: yola bağımlı bir öğe türüyle bu,
++     her lambda için yüklem biçimiyle belirsiz olurdu; bu nedenle belirli bir öğe
++     `seek(_ == value)` ile, konumu ise `where` ile aranır.
+
+@ 0 4 0 061675a97387d70c1466c504ac79ed93
++ entry .reap   kısmi bir fonksiyonun kabul ettiği ilk öğe, onun tarafından dönüştürülmüş olarak, ya da `Unset`
++     `xs.reap { case Some(x) => x }`, stdlib'in `collectFirst`'ünün toplam karşılığıdır
++     ve `sweep`'in tek sonuçlu kardeşidir. Bir `seek` aşırı yüklemesi değil, ayrı bir addır,
++     çünkü bir case sabiti kapanışı hem yüklem hem de kısmi fonksiyon biçimleriyle eşleşir.
+
+% 2 1 0 1377fea5dbf50d0f1f1246715adc548e
+
+% 3 1 0 04c6204ce2b7050b1f7af09515759068
+
+% 0 1 0 1c7c17ee257eeb6d17300112c4640e02
+
+% 1 1 0 1d4e66f5cc8f2b1215f303eec38e04c0
+
+@ 0 3 0 1915d5815e2b073518073bdccbe17710
++ entry .where   bir yüklemi sağlayan ilk öğenin konumu, `Optional[Ordinal]` olarak
++     `xs.where(_ == x)`, `indexOf`'un yerini alır: sonuç bir `Int` değil bir `Ordinal`'dır ve
++     eşleşme yokluğu `-1` değil `Unset`'tir. Öğenin kendisi `seek` ile bulunur.
+
+% 2 1 0 126e350bcde1570a038ba739ebe4ee9c
+
+% 3 1 0 018e259aa11d3ed1171b8b2c2a4ae6d2
+
+% 0 1 0 18aaf930dd65d6b1098eaa3dc35e9d83
+
+% 1 1 0 19724826174019000abd325de5a69537
+
+@ 0 5 0 0b81f79a45507ac90f8dba3cf8dc583d
++ entry .indexed   alıcının kendi biçiminde, her öğe kendi `Ordinal` değeriyle eşlenmiş olarak
++     `xs.indexed`, `zipWithIndex`'in toplam karşılığıdır: bir `List` bir `List[(element,
++     Ordinal)]`, bir `Sequence` çiftlerden oluşan bir `Sequence` verir. Bir `Reshapable.Stable` örneği gerektirir;
++     bu nedenle öğelerinin konumu olmayan sırasız bir `Set` ya da `Map` kabul edilmez. Sıra
++     sayısı `Prim`'de sıfır tabanlıdır; üzerindeki aritmetik `n0` ya da sıra sayısı toplaması üzerinden yapılır.
+
+@ 0 5 0 0a8ddc0a56ddd83b1b81f1c37d2b5819
++ entry .sift   bir türün örneği olan öğeler, o türden bir koleksiyon olarak
++     `xs.sift[Subtype]`, bir tür sınamasına uyan öğeleri tutar ve sonucu daraltır:
++     `List(None, Some(1), None).sift[None.type]` bir `List[None.type]`'tır; tekil bir tür ya da tekil
++     türlerin birleşimi de çalışır (`List.range(0, 10).sift[5 | 7]`, `List(5, 7)` demektir). Bir `Traversable`
++     (bir `List` verir) ve bir `Iterable` için aşırı yüklenmiştir.
+
+@ 0 3 0 1d1cd45881fe61ea0c3a74884c92523a
++ entry .bi   her öğe kendisiyle eşlenmiş olarak, biçim korunarak
++     `List(1, 2).bi`, `List((1, 1), (2, 2))` demektir; bir `Set`, çiftlerden oluşan bir `Set` verir. Bir
++     `Traversable` için bir `Reshapable` örneği gerekir; `Iterable` aşırı yüklemesi doğrudan eşler.
+
+@ 0 2 0 1f4f8c62d954257315c227bb8b383312
++ entry .tri   her öğe kendisiyle üçlenmiş olarak, biçim korunarak
++     `Set(1, 2).tri`, `Set((1, 1, 1), (2, 2, 2))` demektir. `bi` girdisine bakınız.
+
+@ 0 3 0 1849d881385ab37b1a65777fb289b925
++ entry .weave   iki `Iterable`'ı öğe öğe iç içe geçirir
++     `left.weave(right)`, `left(0), right(0), left(1), right(1), …` verir ve ikisinden biri
++     tükendiğinde durur. Yalnızca stdlib `Iterable` üzerinde tanımlıdır.
+
+@ 0 4 0 1bdf0696bfa559eb1d3f344402288c71
++ entry .annex   her öğeyi hesaplanmış bir değerle eşler, demet öğelerini düzleştirir
++     `xs.annex(f)` her `x` öğesini `(x, f(x))`'e eşler; öğe zaten bir demetse,
++     `f(x)` iç içe konmak yerine ona ek bir bileşen olarak eklenir. Bir stdlib `Iterable` üzerinde,
++     kesin türü çağrı yerinde inceltilen bir `Iterable[Tuple]` verir.
+
+@ 0 4 0 0f7be42f08d29fea08d63095f14522d0
++ entry .intercalate   iç içe `Iterable`'ları aralarına bir ayırıcı koyarak birleştirir
++     `parts.intercalate(List(0))` iç koleksiyonları her çiftin arasına ayırıcı koyarak birleştirir;
++     ayırıcının varsayılanı hiçbir şeydir, bu nedenle `intercalate()` bir düzleştirmedir. Bir stdlib
++     `Iterable[Iterable[value]]` üzerinde.
+
+@ 0 7 0 17c826334cb83aa711f9b1d77d445014
++ entry .total   öğelerin `Addable` örnekleriyle toplamı
++     `xs.total` öğeleri toplar. Sonuç türü uyarlanır: öğe türünün bir `Zeroic`
++     örneği varsa (her sayısal türün vardır) toplam sıfırdan başlar ve sonuç doğrudan
++     öğe türüdür; aksi halde `Optional`'dır, boş bir alıcı için `Unset`. Bir
++     `Traversable` ve bir `Iterable` için aşırı yüklenmiştir ve transparent'tır; bu nedenle beklenen türü olan
++     bir argüman konumunda daraltma kullanılamayabilir — orada sağlam yazım `xs.total.or(0)`'dır,
++     çünkü `Int`, `Optional[Int]`'e uyar.
+
+% 2 1 0 0e4ccec85fe0eca11ea9f509158438cc
+
+% 3 1 0 1bcd4c1837a8b387133a6b677abf82eb
+
+% 0 1 0 014c0585dbb75fb31a85a2369acf1df1
+
+% 0 1 0 0772ddcc30bf07de16c9eaab82ad9794
+
+% 1 1 0 1c733524c63c6c011df76364a5af2cb8
+
+@ 0 3 0 167f5446f85a1e90081e167544e4fad4
++ entry .product   öğelerin `Multiplicable` ve `Unital` örnekleriyle çarpımı
++     `xs.product` öğeleri türün `one` değerinden başlayarak çarpar. Bir
++     `Traversable` ve bir `Iterable` için aşırı yüklenmiştir.
+
+@ 0 2 0 01f1140792d6c9031b2b5856fc4832d7
++ entry .sumBy   her öğenin sayısal bir izdüşümünün toplamı
++     Bir stdlib `Iterable` üzerinde `xs.sumBy(_.length)`, izdüşüm türü için bir `Numeric` ile.
+
+@ 0 4 0 0d256334ccffd4b01fb80ff2ddc6cf5d
++ entry .mean   öğelerin aritmetik ortalaması ya da boş bir alıcı için `Unset`
++     `xs.mean`, `xs.total`'ın sayıya bölümüdür; kendisiyle `Addable` ve
++     `Double` ile kendisine `Divisible` olan bir öğe türü için — `Double` ya da bir nicelik. Bir
++     `Traversable` ve bir `Iterable` için aşırı yüklenmiştir.
+
+@ 0 5 0 0c08d14a22473491017c7dda8f71c504
++ entry .mean2   daha iyi sayısal kararlılık için keyfi bir pivot etrafında hesaplanan ortalama
++     `xs.mean2` ilk öğeyi her öğeden çıkarır, farkların ortalamasını alır ve
++     pivotu geri ekler; değerler büyük ve birbirine yakın olduğunda bu `mean`'den daha az
++     hassasiyet kaybeder. Bir stdlib `Iterable` üzerinde, aritmetiğin gerektirdiği çıkarılabilir/toplanabilir/bölünebilir
++     örneklerle.
+
+@ 0 3 0 0addf39177e67d3d1bb1dda80f630667
++ entry .variance   öğelerin popülasyon varyansı ya da boş bir alıcı için `Unset`
++     `mean`'den sapmaların karelerinin ortalaması. Bir `Traversable` ve bir
++     `Iterable` için aşırı yüklenmiştir; sonuç türü, karesi alınmış bir öğenin bir `Double`'a bölümünün türüdür.
+
+@ 0 3 0 1bc8eaefa3381a3003af012c7382717f
++ entry .std   öğelerin popülasyon standart sapması ya da boş bir alıcı için `Unset`
++     İlk öğenin birimlerinde hesaplanır; böylece boyutlu bir niceliğin standart sapması
++     niceliğin kendi türünde döner. Bir `Traversable` ve bir `Iterable` için aşırı yüklenmiştir.
+
+@ 0 3 0 00bf76bccee6ac4b0c0782addc9bc16b
++ entry .indexBy   hesaplanmış bir anahtardan her öğeye bir eşlem
++     `xs.indexBy(_.id)` bir `Map[key, element]` oluşturur; iki öğe aynı anahtarı paylaşıyorsa sonraki
++     kazanır. Bir stdlib `Iterable` üzerinde.
+
+@ 0 4 0 19f8fd77ad9f07291da4cfdd2101996b
++ entry .longestTrain   bir yüklemi sağlayan en uzun öğe dizisinin başlangıcı ve uzunluğu
++     `xs.longestTrain(_ == 0)`, yüklemin sağlandığı en uzun ardışık dizinin `(start, length)` değeridir;
++     sıfır tabanlı `Int`'ler olarak; hiçbiri sağlamıyorsa `(0, 0)`. Bir
++     `Traversable` ve bir `Iterable` için aşırı yüklenmiştir.
+
+% 2 1 0 1c2a35fd60b799011c043187f15c7561
+
+% 3 1 0 1ad7c380559943261902ca592b7051e2
+
+% 0 1 0 17233a1d697d528907836c195c1ca4de
+
+% 1 1 0 0d8b5e848fa0cd640410ba54e80c7bab
+
+@ 0 4 0 0ea9bf6ba19e3e7d1e0f7e0f1e5b94c1
++ entry .iterator   bir `Traversable`'ın tek seferlik dolaşımı, çeken bir tüketici için
++     `xs.iterator`, öğeler üzerinde bir murmuration `Iterator`'ıdır; `next()` sonda istisna
++     fırlatmak yerine `Iterator.Exhausted` verir. Öğeleri `each` tarafından kendisine verilmek yerine
++     tek tek çekmesi gereken döngü içindir.
+
+@ 0 8 0 0b6dc291f4a34cea17080a5be739c96f
++ entry .to   bir koleksiyonu istenen biçime dönüştürür: `xs.to[List]`, `text.to[Set]`, `pairs.to[Map]`
++     `xs.to[Form]`, alıcıdan biçime giden bir `Convertible` örneği üzerinden geçer; biçim
++     gerçek bir tür ya da uygulanmamış bir kurucu olabilir; her `Traversable`'ın koleksiyonlar için
++     örnekleri vardır ve bir `Text`, `Char`'lardan oluşan bir koleksiyona dönüşür. İkinci bir aşırı yükleme bir
++     demeti bir case class'a dönüştürür: `(t"Hamlet", 30).to[Person]`, `Mirror.ProductOf` aracılığıyla. Transparent'tır,
++     bu nedenle sonuç çağrı yerinde tamamen uygulanır; onu sabitleyen beklenen bir tür yoksa çıplak
++     kurucu uygulanmamış bırakılabilir ve orada yedek yol parantezli fabrika biçimi
++     `xs.to(List)`'tir.
+
+% 2 1 0 0145e9dbad8894040e9421801346f5e3
+
+% 3 1 0 0687585246a75b9b06cceb3888284f52
+
+% 0 1 0 1e5e7764220cbd490a2d76cf00b5f449
+
+% 0 1 0 1d7f4095206501b1089cbb72ee674199
+
+% 1 1 0 087e97e7542417aa037af40f42aa3d2c
+
+@ 0 5 0 1a50f2ca63500b4d17dfde7f73fc14ba
++ entry .occupied   bir değerin boş olmadığını bir kez denetler ve kanıtı `& Populated` olarak kaydeder
++     `xs.occupied`, `Optional[xs.type & Populated]` türündedir: boş bir alıcı için `Unset`,
++     aksi halde boş olmama kanıtıyla türlendirilmiş aynı değer; bunun üzerinde `head`, `last`,
++     `lead`, `tail` ve `reduce` toplamdır. Her okumada bir `Optional` yerine türde
++     karşılanan tek bir denetim. `soundness` şemsiye modülüne dışa aktarılmaz: `import
+
+% 0 1 0 062ec4feddc307aa044373138c366966
+
+% 2 1 0 17d7fd2df403323a1d5732e586db9046
+
+% 3 1 0 19f0ca6b5e6d5833048f06054434053a
+
+% 0 1 0 0969f05a35c8acae1228f5af4b1e84dd
+
+% 0 1 0 1ea7b92cf800b6e9050c075d7a5aa5a4
+
+% 0 1 0 1b57f3a3e9c3c7f21e5ea56a3ce0ad18
+
+% 1 1 0 0d3d2c42c29627d0161b9ba4646e5d4c
+
+@ 0 10 0 09f80845643d38711203600530eba2f0
++ entry .Populated   bir koleksiyonun boş olmadığının türdeki kanıtı
++     `Populated`, `proscenium.Populated`'dır — `Any { type Occupied =
++     true }` yapısal inceltmesi — burada önceki kodun kullandığı adla yeniden bildirilmiş ve
++     `concordance` kütüphanesinde gelir. `List[Int] & Populated` türündeki bir değerin bir öğesi olduğu bilinir;
++     bu nedenle `head`, `last`, `lead`, `tail` ve `reduce` onun üzerinde toplamdır. Kanıtı
++     koleksiyon companion nesnelerinin boş olmayan sabit kurucuları (`List(1, 2, 3)` taşır; `List()`
++     ve `List(xs*)` taşımaz), `occupied` ve boş olmadığı bilinen bir şey döndüren API'ler,
++     örneğin `Text#cut`, üretir. Yapısal olduğundan hiçbir şeye silinir: bir `Text & Populated`
++     çalışma zamanında hâlâ bir `String`'dir ve `populatedEquality` damgalı değerin düz
++     haliyle karşılaştırılmasını sağlar.
+
+@ 0 7 0 0cbb07a61ce38ffb057b1f501a4fec9c
++ entry .head   ilk öğe: `Populated` bir alıcıda doğrudan, aksi halde `Optional`
++     `xs.head`, alıcının türünün kanıtladığına uyum sağlar. Bir `List[Int] & Populated` üzerinde — boş olmayan
++     bir sabit ya da bir `occupied` sonucu — bir `Int`'tir; düz bir `List[Int]` üzerinde
++     boşluğu bir kez denetlemiş olarak `Optional[Int]`'tir, boşken `Unset`. İstisna fırlatabilen kısmi bir
++     `head` yoktur: boyutu bilinmeyen bir koleksiyonda doğrudan öğeyi isteyen bir program
++     önce `occupied` bağlar ya da `at(Prim)` kullanır. Bir `List` üzerinde `head` bedavadır; `at(Sec)` ve
++     ötesi listeyi dolaşır ve `dysasymptotics.linearAccess` gerektirir.
+
+% 2 1 0 1cc63d3f1d40a34a1c0c602fb57b99da
+
+% 3 1 0 0bf0536d3a25ef761d52caef9218d1f5
+
+@ 0 1 0 1854497f21db9f7215928b0ce002a9b1
++       label Kanıtlanmamış bir liste: head Optional'dır
+
+% 1 1 0 0b0ccc11015bf91807a79bb7ed32f795
+
+% 0 1 0 1399b8218c9871a20a67fa53b000b346
+
+% 0 1 0 04d3ad29e33b3d4d14a2c1806baadbd7
+
+% 1 1 0 15dc2f8bf5dd7f6c1976f5e3d5b94497
+
+@ 0 1 0 0300df5b47ad78cc0968ab49572ebd3e
++       label Bir sabit kendini kanıtlar: head doğrudandır
+
+% 1 1 0 0ca3c7233be52ed8009e4a226cd41ef3
+
+% 0 1 0 167d13c003e1a02f1e7a12cd1a1ddfd6
+
+% 1 1 0 1e82086adf23b57e02b4ac913f14d750
+
+@ 0 1 0 04bc2976d905976f1649b57e3a0595d0
++       label Denetlenmiş bir değer kanıtı bir bloğa taşır
+
+% 1 1 0 13c0499e3873bac70f2c92d69a2c4af2
+
+% 0 1 0 01bf6f107225b2b30d0501b6a6e0a3bf
+
+% 0 1 0 1b604f942fe4295805d9999f7b46ede1
+
+% 1 1 0 17882c064c75821e183f2463d44eec26
+
+% 2 1 0 0d84dc0f1de8b7f90272dfa29912f987
+
+@ 0 2 0 0ba2097a5e4f509a1a76bc695c70a624
++     Bir tuzak: alıcı adlandırılmış bir değer ya da bir sabit olmalıdır; `(if c then xs else ys).head`
++     gibi bir ifade, derleyicinin başka türlü görebileceği kanıtı taşımayabilir.
+
+@ 0 5 0 02ef8f738dae7874138843ca1643bfb9
++ entry .last   son öğe: `Populated` bir alıcıda doğrudan, aksi halde `Optional`
++     `xs.last` alıcının `Terminable` örneği üzerinden geçer; böylece her kap kendi
++     maliyetiyle yanıt verir: bir `Sequence` ya da dizi için O(1), bir `List` için bir dolaşma (bu nedenle
++     `dysasymptotics.linearSize` gerektirir) ve bir `Chain` için zorlama (`unboundedSize`). `head` gibi
++     uyum sağlar: `Populated` bir alıcıda bir öğe, aksi halde `Optional`.
+
+@ 0 4 0 0f1aa142cfdc329d0e58b42d133da4f2
++ entry .lead   son öğeden önceki her şey: `Populated` bir alıcıda doğrudan, aksi halde `Optional`
++     `xs.lead`, alıcının `Truncable` örneği üzerinden `tail`'in aynadaki karşılığıdır; `lead` ve
++     `last` birlikte bütünü yeniden oluşturur. Sonuç düz koleksiyon türüdür, asla
++     damgalı değildir: tek öğeli bir listenin lead'i boştur.
+
+@ 0 5 0 1d3dd77a468ff431042c6b565874154d
++ entry .tail   ilk öğeden sonraki her şey: `Populated` bir alıcıda doğrudan, aksi halde `Optional`
++     `xs.tail`, `Segmentable` ve `Countable` olan her alıcı için `xs.skip(1)` demektir; buna
++     `Text` de dahildir (`t"hello".tail`, `t"ello"` demektir). `head` gibi uyum sağlar; bu nedenle kanıtlanmamış bir
++     alıcıda `Optional`, boş bir alıcıda `Unset`'tir; kesimin kendisi asla damgalı değildir,
++     çünkü tek öğeli bir değerin tail'i boştur.
+
+@ 0 4 0 19f012ac990b575017b0d28de43d269d
++ entry .reduce   öğeleri soldan ikişer ikişer birleştirir, yalnızca `Populated` bir alıcıda
++     `xs.reduce(_ + _)` yalnızca `& Populated` türündeki bir alıcı için tanımlıdır; onu toplam yapan da
++     budur: boş durum yoktur. Boyutu bilinmeyen bir koleksiyon önce `occupied`'dan geçer
++     ya da bir taban değerle `fuse` kullanır.
+
+@ 0 3 0 1ae6128771d4b1f71d159e7164aafe78
++ entry .populatedEquality   bir `value & Populated` değerinin düz bir `value` ile karşılaştırılmasını sağlar
++     Örtük kapsamda bir `CanEqual` given'ı; bu olmadan katı eşitlik, sabitin türü kanıtı taşıyıp
++     `xs` taşımadığında `List(1, 2) == xs` ifadesini reddederdi.
+
+@ 0 1 0 182ffd10f14cd45402ca35a351a2f569
++ entry .populatedEqualityReversed   `value == (value & Populated)` için, ters yöndeki `CanEqual`
+
+@ 0 3 0 1d850d109b58786f101732a5b0c17bee
++ entry .sizedEquality   bir `value & Sized[n]` değerinin düz bir `value` ile karşılaştırılmasını sağlar
++     Örtük kapsamda bir `CanEqual` given'ı; böylece sabit uzunluklu bir dizi damgasız bir diziyle
++     karşılaştırılabilir.
+
+@ 0 1 0 1f8ee637f4139f6c146ac6aaa526d7d2
++ entry .sizedEqualityReversed   `value == (value & Sized[n])` için, ters yöndeki `CanEqual`
+
+@ 0 6 0 092c276755c753de0c3d78277f7c063f
++ entry .segment   `value.segment(interval)`: bir değerin bir aralık içindeki kısmı
++     `xs.segment(Sec thru Quat)`, herhangi bir `Segmentable` değerin sıra sayılarından oluşan bir `Interval`
++     üzerindeki kesimidir ve örneğin `Segment` türündedir: bir `List` için bir `List`, bir `Text` için bir
++     `Text`, dondurulmuş bir dizi için dondurulmuş bir dizi. Konumsal işlemler `before`, `upto`,
++     `from`, `after`, `keep`, `skip`, `snip` ve `tail` hep onun cinsinden yazılmıştır ve
++     değerin kapsamı ötesindeki bir aralık kırpılır.
+
+% 2 1 0 0d30c300738307211c3dd5700096c75a
+
+% 3 1 0 006b4f08964eae33093a62bd7776dfca
+
+% 0 1 0 0d40a1dd3a6d167214b0533784092bf7
+
+% 1 1 0 07895d7f45a9b8b81cd28b45cdc2b39b
+
+@ 0 6 0 1448bfc06c757a840a7da941b25b6e53
++ entry .before   bir konumdan ya da bir yüklemle eşleşen ilk öğeden önceki her şey
++     `xs.before(Ter)`, ilk iki öğenin kesimidir. Yüklem aşırı yüklemesi,
++     `xs.before(_ == ' ')`, eşleşen ilk öğeden kesinlikle önceki her şeydir; hiçbir şey eşleşmezse
++     son öğeden önceki her şeydir. `Segmentable` ve `Countable` olan (sıra sayısı biçimi) ya da
++     ayrıca `Traversable` olan (yüklem biçimi) her değer üzerinde
++     tanımlıdır.
+
+@ 0 3 0 028fcb13558a40a60083f201f578058c
++ entry .upto   bir konuma kadar, o konum dahil her şey ya da bir yüklemle eşleşen ilk öğeye kadar
++     `xs.upto(Ter)` ilk üç öğedir; `xs.upto(_ == ':')` eşleşen öğeyi
++     içerir ve hiçbir şey eşleşmezse son öğeye kadar uzanır.
+
+@ 0 3 0 05e882fcc6d18e28157ed5938cb1da86
++ entry .from   bir konumdan itibaren her şey
++     `xs.from(Ter)`, üçüncü öğeden sona kadar olan kesimdir. Ad, `soundness` şemsiye modülünde
++     belirsiz değildir, çünkü başka hiçbir kütüphane bir değer üzerinde `from` dışa aktarmaz.
+
+@ 0 2 0 0c11371dd87b19670aa280fc29aee990
++ entry .after   bir konumdan sonraki her şey
++     `xs.after(Ter)`, dördüncü öğeden sona kadar olan kesimdir.
+
+@ 0 8 0 1b39d4ce164d9e7b13cec9d409d3d7d2
++ entry .keep   ilk (ya da `Rtl` ile son) `count` öğe ya da bir yüklemle eşleşen baştaki dizi
++     `xs.keep(3)`, stdlib'in `take`'idir, `xs.keep(3, Rtl)` ise onun `takeRight`'ı; `xs.keep(_ <
++     4)`, `takeWhile`'dır ve `xs.keep(predicate, Rtl)` sağdan sola ikizidir. Her biçim
++     `Segmentable` aracılığıyla biçimi korur — bir `Text` türünü, biçemli bir metin biçemini korur —
++     ve sayı kapsamı aştığında başarısız olmak yerine kırpar. Bir `Chain`'in
++     `Segmentable` örneği yoktur, çünkü kesimleme onu zorlardı; companion nesnesi kendi tembel `keep`
++     ve `skip` aşırı yüklemelerini (`Bidi` olmadan) barındırır ve aşırı yükleme çözümlemesi bir
++     `Chain` alıcısı için bunları tercih eder.
+
+% 2 1 0 17cee86077059f3706e6e8a97eb21b5f
+
+% 3 1 0 17fcfce205e0f42c194f41329ef22a93
+
+% 0 1 0 1b67ae63a79275ef1253558f2c887fc6
+
+% 0 1 0 09e4677c6ad2b13c1ec42e243423942a
+
+% 0 1 0 08e86adf036fb17a1066f3681d71dccb
+
+% 1 1 0 15a159a0676f2174113569ca157e6920
+
+@ 0 3 0 0fa9e78b259caec204a21e518073935e
++ entry .skip   ilk (ya da `Rtl` ile son) `count` öğe dışındakiler ya da baştaki eşleşen diziden sonraki her şey
++     `xs.skip(2)`, stdlib'in `drop`'u, `xs.skip(2, Rtl)` onun `dropRight`'ı ve `xs.skip(_ ==
++     ' ')` onun `dropWhile`'ıdır. `keep` gibi biçimi korur ve kırpar; bir `Chain` üzerinde tembeldir.
+
+@ 0 5 0 0d44e5ae9b0e8e5802a384479068ebf8
++ entry .snip   bir değeri bir konumda ya da bir yüklemle eşleşen ilk öğede iki kesime böler
++     `t"Hello".snip(2)`, `(t"He", t"llo")` demektir: ilk `count` öğe ve geri kalanı. Yüklem
++     aşırı yüklemesi `xs.snip(predicate, start)`, `start`'ta ya da sonrasında eşleşen ilk öğeyi bulur
++     ve eşleşen öğe sağ tarafı başlatacak şekilde iki tarafı verir;
++     bir `Optional` olarak, hiçbir şey eşleşmezse `Unset`.
+
+@ 0 5 0 19e52517831565461ae8ca9e0528820d
++ entry .define   bir konumu ya da anahtarı ayarlanmış bir kap kopyası: `at`'in yazma ikizi
++     Bir `Sequence` üzerinde `xs.define(Sec, 9)`, bir `Map` üzerinde `map.define(key, value)`; alıcının
++     `Definable` örneği aracılığıyla. Toplamdır: aralık dışındaki bir sıra sayısı kabı
++     değiştirmeden döndürür, olmayan bir anahtar yeni bir girdi tanımlar. Bir `List` üzerinde konumsal tanımlama
++     listeyi dolaşır ve `dysasymptotics.linearAccess` gerektirir.
+
+@ 0 3 0 12febad58ad231cc1ab75dda132172c8
++ entry .omit   bir anahtar ya da bir konum olmadan bir kap kopyası
++     `map.omit(key)` bir girdiyi kaldırır (olmayan bir anahtar eşlemi olduğu gibi bırakır); dondurulmuş bir dizi
++     bir konumu `omit` eder. Alıcının `Omissible` örneği aracılığıyla.
+
+@ 0 10 0 10dac1cfa8da3f3204bbf152d2989a3a
++ entry .sort   öğeler kendi sıralarında; öğe türü için bir `Comparable` ve kapsamdaki algoritma ile
++     `xs.sort`, bir `Reshapable.Stable` alıcıyı — bir `List`, bir `Sequence`, bir `Chain`,
++     dondurulmuş bir dizi; bir `Map` çiftlerini bir `Ledger` içine sıralar — öğe türünün `Comparable`'ı
++     (sayıların vardır; bir `Text` bir harmanlama gerektirir, örneğin
++     `collationComparable` ile `collations.codepointCollation`) ve `sortingAlgorithms` içinden adıyla seçilen,
++     kapsamda verilmiş `SortAlgorithm` ile sıralar. Bir `Set`'in kararlı örneği yoktur,
++     bu nedenle sıralanmaz: bu, sıranın sessizce düşürülmesi değil, dürüst bir reddediştir.
++     İkinci aşırı yükleme `array.sort()`, değişebilir bir `Array^`'ı yerinde sıralar ve hiçbir şey döndürmez.
++     Geçici dizi, dosya kapıyı açmışsa (bir `List` için `linearSize`) alıcının `Countable` örneğinden
++     boyutlandırılır, aksi halde bir yineleyiciden büyütülür.
+
+% 2 1 0 072eb08ac58a71461f23c08156810f1b
+
+% 3 1 0 1bff1f359076e7d40a85775b654b863a
+
+% 4 1 0 130c999c8484a0c60f6a53e8f78bc42c
+
+% 0 1 0 114019d44cbebe68120ef00f2ecc1e7d
+
+% 0 1 0 1601313cbc738e131406efd811c15b47
+
+% 1 1 0 005ea0f9d3ced86e0b95f8b24c0efbd3
+
+@ 0 7 0 06da9ee08f56af9a067350edbcd0c564
++ entry .order   her birinden hesaplanan bir anahtara göre sıralanmış öğeler: `xs.order(_.age)`
++     `xs.order(lambda)`, stdlib'in `sortBy`'ıdır, kararlıdır; eşit anahtarlar sıralarını korur.
++     Anahtar, karşılaştırma başına iki kez değil, sıralamadan önce öğe başına bir kez hesaplanır.
++     `sort` gibi, anahtar için bir `Comparable`, `sortingAlgorithms`'tan bir `SortAlgorithm` ve bir
++     `Reshapable.Stable` alıcı gerektirir. Karşılaştırıcı aşırı yüklemesi
++     (`sortWith`) yoktur: iki parametreli bir lambda, `map.order { (key, value) => key }` gibi
++     çift öğeli alıcılarda demet açmayı bozardı.
+
+% 2 1 0 01d33ff11d31cf64118d939cef48abb7
+
+% 3 1 0 1cf28ef576aa5839137b7de617333144
+
+% 4 1 0 1060110ed4c0a5550cc618dc377b3351
+
+% 0 1 0 1ea6ee3f69ae02c400e7cc8668774b60
+
+% 0 1 0 0ad69b5674847eb50df80876de345b78
+
+% 1 1 0 0eb4a660a264e14d0a94cb8728d033a9
+
+@ 0 5 0 14be4e9bb840593d18a3dcb66dcc9620
++ entry .maximize   anahtarı en büyük olan öğe ya da boş bir alıcıda `Unset`
++     `xs.maximize(_.score)`, `xs.order(_.score).last`'ın vereceği öğeyi tek geçişte bulur:
++     eşit anahtarlı birkaç öğeden ilki kazanır. Herhangi bir `Comparable` anahtar üzerinde — bir `Text`, bir
++     `Ordinal`, bir tarih — hypotenuse'ün sayısal `maximum`'undan farklı olarak. Kapsamdaki yerel bir `def maximize`
++     genişletmeyi gölgeler.
+
+@ 0 2 0 1512b80a2ebbee401744f54dd567c997
++ entry .minimize   anahtarı en küçük olan öğe ya da boş bir alıcıda `Unset`
++     `maximize`'ın karşılığı: `xs.minimize(_.length)`.
+
+@ 0 1 0 0156283d47a1076e05a26aca65d5b68c
++ entry .sortingAlgorithms   sıralama algoritmaları; her biri adıyla içe aktarılacak bir `SortAlgorithm` given'ı
+
+% 1 1 0 07afd6615a390ccf07613740d093c415
+
+@ 0 5 0 1ce686b2500646de08d7e67f6c0357b3
++       `sort`, `order` ve `array.sort()`'un hangi algoritmayı kullandığı kapsamda verilmiş `SortAlgorithm`'dır
++       ve hiçbiri örtük değildir: dosyada `import sortingAlgorithms.timsort` (ya da başka biri)
++       bulunmalıdır. Bu paket `murmuration.sortingAlgorithms`'ı yansıtır; böylece koleksiyonlara
++       `rudiments` üzerinden ulaşan kod birini `rudiments.sortingAlgorithms.x` olarak seçebilir;
++       `soundness` şemsiye modülü ikisini birleştirir.
+
+% 2 1 0 09565f705cc270030c795101941890fc
+
+% 3 1 0 1f9429ba58d270b818c5f9fb5190542e
+
+% 0 1 0 181bdb6108d3a40a1c0ebcab9db44ebd
+
+% 0 1 0 078817f50e87290a07194cade0bfa3fb
+
+% 1 1 0 1d0f1a1da4b7b96402b79112e674b35b
+
+@ 0 8 0 1308bb8d2906933d0f66686699bd68fc
++       Timsort ve Powersort kararlıdır ve kısmen sıralı verilerde hızlıdır; quicksort ve heapsort
++       daha az bellek kullanır; kabarcık sıralaması ve ekleme sıralaması çok küçük girdilere uygundur.
++   entry .timsort   Timsort: kararlı, uyarlanabilir, JDK'nın kendi nesne sıralaması
++   entry .powersort   Powersort: kararlı, uyarlanabilir, Timsort'tan kanıtlanabilir biçimde daha iyi bir birleştirme politikasıyla
++   entry .quicksort   quicksort: yerinde, kararlı değil
++   entry .heapsort   heapsort: yerinde, kararlı değil, güvenceli bir üst sınırla
++   entry .bubbleSort   kabarcık sıralaması: kararlı, karesel, çok küçük girdiler için
++   entry .insertionSort   ekleme sıralaması: kararlı, karesel, neredeyse sıralı küçük girdilerde hızlı
+
+@ 0 1 0 1f81b95581b00e871b49891f55b7bc62
++ entry .sorting   bir koleksiyon ile bir sıralama algoritmasının sıraladığı dizi arasındaki tesisat
+
+% 1 1 0 1720f3dd8461facb18139d94c8c17e57
+
+% 2 1 0 1b90e2162628cd16148a85b1573ce7cf
+
+@ 0 12 0 038021a3549dd62f13bbea34c9560aaa
++       Doğrudan kullanım için değildir: yalnızca `sort` ve `order` inline olduğu ve private bir tanıma
++       erişemeyeceği için public'tir. `Entry`, `order` için bir anahtarı öğesiyle eşler; `extremum`,
++       `maximize` ve `minimize`'ın ardındaki tek geçişli taramadır; `comparator` bir `Comparable`'ı
++       algoritmaların aldığı `java.util.Comparator`'a çevirir; `sorted` ve `ordered` bir yineleyiciyi
++       geçici bir diziye boşaltır, sıralar ve geri yineler.
++   entry .Entry   bir sıralama anahtarı, geldiği öğenin yanında
++     entry #key   `order`'ın lambdasının hesapladığı anahtar, türsüz
++     entry #element   anahtarın hesaplandığı öğe, türsüz
++   entry .extremum   anahtarı en büyük ya da en küçük olan öğe, tek geçişte
++   entry .comparator   bir `Comparable`'dan bir `java.util.Comparator`
++   entry .sorted   bir yineleyicinin öğeleri, kendi sıralarına göre sıralanmış
++   entry .ordered   bir yineleyicinin öğeleri, bir izdüşüme göre sıralanmış
+
+@ 0 3 0 0dd005b15e73a14e119afd9d87496d1f
++ entry .upsert   bir anahtarı, var olsun ya da olmasın, geçerli değerinin bir fonksiyonundan ayarlanmış bir eşlem
++     `map.upsert(key, _.or(0) + 1)` geçerli değeri bir `Optional` olarak geçirir ve sonucu
++     saklar: anahtar yoksa bir ekleme, aksi halde bir güncelleme.
+
+@ 0 3 0 1e1038453eb8dd120536cc468d1a2395
++ entry .collate   iki eşlemi birleştirir, her ikisinde bulunan anahtarların değerlerini harmanlar
++     `left.collate(right)(merge)` iki eşlemin de her anahtarını içerir; ikisi de bir anahtarı tanımlıyorsa
++     değer `merge(leftValue, rightValue)` olur.
+
+% 2 1 0 0dcef7462ff64fd91d9f923154259f8a
+
+% 3 1 0 19397f9056b7bf1b1302cd4768a3caf3
+
+% 0 1 0 046f54319d3654321599558bb1ecd8c7
+
+% 0 1 0 06758eb9a81a02b81309164456355d9d
+
+% 0 1 0 01cf28d65d19a60f0019442323ceb269
+
+% 1 1 0 17dfd3782006dc74127ed06c612f7658
+
+@ 0 3 0 173255c7d741978c1252a78d344538ab
++ entry .establish   değişebilir bir eşlemin bir anahtardaki değeri; yoksa hesaplanıp saklanır
++     Bir `scala.collection.mutable.Map` üzerinde `map.establish(key)(compute)`, `getOrElseUpdate`'tir:
++     girdinin bir kez kurulduğunu söyleyen bir ad altında, belleğe alma deyimi.
+
+@ 0 3 0 08eb875ecb8e1fe81f88b34fa101aad7
++ entry .plus   bir `Map[key, List[value]]`'nun bir anahtarındaki listeye bir öğe ekler
++     `map.plus(key, value)`, `value`'yu `key` altındaki listenin başına ekler; anahtar yoksa
++     yeni bir liste başlatır: bir çoklu eşlemin eklemesi.
+
+@ 0 3 0 140b887e56cc9ef10b900d4797cdc24e
++ entry .unwind   bir listeyi ters çevirip bir başkasının önüne ekler: `reversed.unwind(tail)`
++     `list.unwind(tail)`, `list.reverse + tail` demektir: başa ekleyerek oluşturulan bir biriktiriciyi,
++     ardından eklenecek bir kalan olduğunda bitiren adım.
+
+@ 0 3 0 198c1c8a3fb4dd7014b4f44772384582
++ entry .unique   tek öğeli bir listenin tek öğesi ya da `Unset`
++     `list.unique`, listede tam olarak bir öğe varsa o öğedir; boş ya da daha uzun bir liste için
++     `Unset`'tir — bir aramanın tam olarak bir yanıt bulduğunun denetimi.
+
+@ 0 4 0 0ad80351736c701e16201258727db26a
++ entry .unused   `unused(base)(taken)`: `base`, `base2`, `base3`, … arasından `taken`'ın reddetmediği ilki
++     Taze bir ad seçmek için — üretilen koddaki bir değişken, diğerlerinin yanındaki bir dosya —
++     kendi sayacını tutmadan. Süssüz `base` ilk adaydır ve ekler
++     2'den başlar; bu nedenle `base1` asla üretilmez.
+
+% 2 1 0 0628cefdf216be3e04a51e85f07e0311
+
+% 3 1 0 12c67d13b6e442f107a35cce0002253a
+
+% 0 1 0 1647140c3cf4b568150c67330faf0d4b
+
+% 0 1 0 1e08c1e90a0719d615c9dbeab55931d3
+
+% 1 1 0 17af720a2c5edf1d0c4369df9861d164
+
+@ 0 2 0 0653b737515a90bc03eb8ccd0e11b97f
++ entry .runs   bir listeyi eşit bitişik öğelerden oluşan en uzun dizilere böler
++     `List(1, 2, 2, 1, 1, 1).runs`, `List(List(1), List(2, 2), List(1, 1, 1))` demektir.
+
+@ 0 3 0 03b062f9e377dc6209e161e44b573bd8
++ entry .runsBy   bir listeyi izdüşümü eşit bitişik öğelerden oluşan dizilere böler
++     `List(1, 2, 2, 1, 1, 1, 4, 4).runsBy(_%3)` izdüşüme göre gruplar; bu nedenle `1, 1, 1, 4, 4`
++     tek bir dizi oluşturur.
+
+@ 0 3 0 0dd5cb00cdb32a0d12b237a500037f4a
++ entry .snapshot   değişebilir bir `scala.Array`'in dondurulmuş bir kopyası
++     `array.snapshot`, bir JVM dizisini, özgün diziye sonradan yapılan yazmaların etkileyemeyeceği taze
++     dondurulmuş bir `Array[element]^{}` içine kopyalar. Öğe için bir `ClassTag` gerektirir.
+
+@ 0 4 0 10b244155b463f750b1486f13abfd91b
++ entry .place   dondurulmuş bir diziyi değişebilir bir `scala.Array` içine bir konumda kopyalar
++     `target.place(source, ordinal)`, dondurulmuş bir diziden değişebilir bir diziye, `ordinal`'dan
++     (varsayılan olarak `Prim`) başlayarak `System.arraycopy`'dir. Bir `Scribe` için sınırlı biçim
++     `Scribe#place`'tir.
+
+@ 0 3 0 0088ff1efa63d9c10d27b25cea25b841
++ entry .javaInputStream   bir `java.io.InputStream` olarak bir `Data`
++     Baytları bir akış okuyan bir Java API'sine vermek için: dizi üzerinde, kopyalamadan bir
++     `ByteArrayInputStream`.
+
+@ 0 8 0 0d4a7cc443cc7a3b165736414ce663b3
++ entry .Bytes   bir nicelik olarak bayt sayısı: `4.kib`, `data.bytes`
++     `Bytes`, burada dışa aktarılan, opak bir `Long` olan `rudiments.internal.Bytes` opak türüdür.
++     Aritmetik ve karşılaştırma onu bir nicelik olarak ele alır: iki `Bytes` toplanır ve çıkarılır, bir `Bytes`
++     bir `Int` ile çarpılır ve bölünür, bir `Bytes`'ın bir başkasına bölümü bir `Double`
++     oranıdır; hepsi companion nesnesindeki given'lar aracılığıyla, bu nedenle içe aktarım gerekmez.
++     `Bytes(long)` ile ya da bir `Int` veya `Long` üzerindeki `b`, `kib`, `mib`, `gib` ve `tib` sabit genişletmeleriyle
++     (ikili birimler: `1.kib` 1024 bayttır) ve bir `Data`'dan `bytes` ile oluşturulur; `long` ile
++     geri okunur ve `1024 bytes` olarak gösterilir.
+
+% 2 1 0 00932d85a6921757064e26a6e56a7308
+
+% 3 1 0 10881c050a9a0b0f1ee397b30e4e37e2
+
+% 0 1 0 1b7d436d0877d6251b50d1013e47f363
+
+% 0 1 0 15a2f032bb2d416f1f9e73c7938145ec
+
+% 0 1 0 1ff93883786571760b6eb8b6071fe709
+
+% 1 1 0 17ec48607ef8899c1bf9c9ede6ea7df6
+
+@ 0 6 0 1e368e7a077d158815f8729945dcc69b
++ entry .b   `n.b`: `n` baytlık bir `Bytes`, bir `Int` ya da `Long` üzerinde
++ entry .kib   `n.kib`: `n` kibibaytlık bir `Bytes` (×1024)
++ entry .mib   `n.mib`: `n` mebibaytlık bir `Bytes` (×1024²)
++ entry .gib   `n.gib`: `n` gibibaytlık bir `Bytes` (×1024³)
++ entry .tib   `n.tib`: `n` tebibaytlık bir `Bytes` (×1024⁴)
++ entry .bytes   `data.bytes`: bir `Data`'nın uzunluğu, bir `Bytes` olarak
+
+@ 0 5 0 1a8da5c6066dea59017d33fe71b7374f
++ entry .Digit   bir tür olarak, `0` ile `9` arasında bir ondalık rakam
++     `Digit`, burada dışa aktarılan, `0 | 1 | … | 9` birleşimi olan `rudiments.internal.Digit` opak türüdür;
++     bu nedenle `Digit` türündeki bir değerin tek bir ondalık rakam olduğu bilinir.
++     `Digit(char)` ve `Digit(int)` bir `Optional` olarak bir tane oluşturur, başka her şey için `Unset`;
++     `int` ve `char` genişletmeleri onu geri okur.
+
+% 2 1 0 1e8c88fd32c0312a1c9fcb00d0ff3b14
+
+% 3 1 0 065025eba33198df1e0d175021be2895
+
+% 0 1 0 03f18f19cf7a05ed1157a9bd706c5c11
+
+% 0 1 0 05194f237c40d8c4159f4dd88e1a92ce
+
+% 1 1 0 0c6ae1031bac64f70c6ddaf7180fa10d
+
+@ 0 3 0 1152a441acff1522026ea9825bb991af
++ entry .tuple   alanlarının demeti olarak bir case class
++     `person.tuple`, `Tuple.fromProductTyped(person)` demektir; çarpımın
++     `MirroredElemTypes` türüyle türlendirilir; demetten `to[Product]` dönüşümünün tersi.
+
+@ 0 3 0 191bb31f27479ea900e6f829ca46d3d9
++ entry .contains   `tuple.contains[T]`: bir demet türünün bir türden bileşeni olup olmadığı, derleme zamanında
++     Bir `Tuple` üzerinde inline, silinmiş bir genişletme: `(erasedValue[(Int, Text)]).contains[Text]`
++     türlerden hesaplanarak `true`'dur. `soundness` şemsiye modülüne dışa aktarılmaz.
+
+@ 0 2 0 09c7c9943c15d49e050b6b1c134a020c
++ entry .indexOf   `tuple.indexOf[T]`: bir bileşen türünün bir demet türündeki konumu ya da `-1`
++     Derleme zamanında türlerden hesaplanır; şemsiye modüle dışa aktarılmaz.
+
+@ 0 3 0 0ec357c44eb18e0f00957a40a7a2f848
++ entry .subtypes   `tuple.subtypes[S]`: bir demet türünün bir türün alt türleri olan bileşenleri, bir demet türü olarak
++     Türetme kodunun kullandığı transparent inline, tür düzeyinde bir süzgeç; şemsiye modüle dışa
++     aktarılmaz.
+
+@ 0 5 0 1e68393baf0d8d6108aa458cdb038cd9
++ entry .literal   bir makroda, bir `TypeRepr`'dan sabit bir değer okur
++     `repr.literal[Int]` (ya da herhangi bir ilkel tür, `String`, `Unit` veya `Null`), bir
++     `ConstantType`'ın tuttuğu sabittir, bir `Optional` olarak; başka herhangi bir tür ya da başka türden bir
++     sabit için `Unset`. Makro yazarları için `quotes.reflect.TypeRepr` üzerinde bir genişletme;
++     şemsiye modüle dışa aktarılmaz.
+
+@ 0 1 0 00909455c03bd2e4028480e6a7a59465
++ entry .Atomic   JDK atomikleri üzerinde atomik hücreler: `Atomic.Int`, `Atomic.Long`, `Atomic.Bool`, `Atomic.Ref` ve diziler
+
+% 1 1 0 0479f6561d6be84b1d3e3af39f3b236f
+
+@ 0 7 0 1c18bdafa4926e35144a9d0ba1a6f8c7
++       Bir `Atomic` hücresi, iş parçacıkları arasında paylaşılan, okuma ve yazmaları atomik,
++       geçişleri kilitsiz bir değerdir. Her biri ilgili `java.util.concurrent.atomic` sınıfı
++       üzerinde opak bir sarmalayıcıdır — `AtomicInteger` üzerinde `Atomic.Int`, `AtomicLong` üzerinde
++       `Atomic.Long`, `AtomicBoolean` üzerinde `Atomic.Bool`, `AtomicReference` üzerinde
++       `Atomic.Ref[value]` ve atomik diziler üzerinde `Atomic.Ints`, `Atomic.Longs` ve `Atomic.Refs` —
++       ve her işlem inline'dır; bu nedenle bayt kodu ham JDK çağrısıdır. Adlar,
++       bir hücrenin ne için olduğunu değil, ne tuttuğunu söyler.
+
+@ 0 8 0 17173fdccc6fe3af04db860d9557848f
++       `Atomic[value]`, bir tür için doğru hücreyi yazan bir eşleme türüdür: `Atomic[Int]`,
++       `Atomic.Int`, `Atomic[Boolean]`, `Atomic.Bool`, başka her tür ise `Atomic.Ref` demektir. Bu,
++       kutulanmamış hücreyi bariz yazım yapar (`Atomic.Ref[Int]` geçerlidir ve her yazmayı
++       kutular). `Atomic(initial)` argümanın türüne göre oluşturur; bu nedenle `Atomic(0)` bir
++       `Atomic.Int`'tir; `Atomic[Int](0)` genel `Ref` kolunu seçer ve uymaz; bu,
++       sessiz bir kutulama değil, bir tür hatasıdır. Eşleme türü, opak bir koleksiyon türü ya da
++       soyut bir tür parametresi için — `Atomic[List[x]]` — indirgenmez ve böyle bir
++       hücre `Atomic.Ref[List[x]]` olarak yazılır.
+
+% 2 1 0 0726a11f32de371e19197e85ea790045
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 0174fb0f730d18bc1dfd74a1bdc140b3
++         label Bir var olarak paylaşılan sayaç bir veri yarışıdır
+
+% 1 1 0 0164db097a2aadd11576b4aae39863a4
+
+% 0 1 0 0eafd200297710950885edf6a3ff9c59
+
+% 0 1 0 1143032b3d37d5d4022aff7002270168
+
+% 1 1 0 1b320da8a316663701233a5eacc21830
+
+@ 0 1 0 0aaca3e1c383d7d40ec6271a1236c426
++         label Bir atomik hücre `cell()` olarak okunur ve `cell() = v` olarak yazılır
+
+% 1 1 0 120583ca20e79a1405993beb984fb32f
+
+% 2 1 0 0bd93a48f95931ec0a7ada37fe66402a
+
+% 0 1 0 04bf7e296cbcfb21066add83feab85b3
+
+% 1 1 0 0f553a9c13e231bd06529b11abef1b89
+
+@ 0 1 0 0659a6c8879a5de30c4a49abf629e007
++         label Bir geçiş, JDK intrinsic'ine derlenen tek bir atomik adımdır
+
+% 1 1 0 192de7b53ddf715601da84a9a9cf617a
+
+% 2 1 0 18af3c7007bdd28312af8e21b073f7da
+
+% 0 1 0 0e7a64ae5bb486130ce15ac32f8ecd63
+
+% 1 1 0 1ab0c57775861165024d6fc4ca6160dd
+
+% 2 1 0 081b3423bf27c01d0aa724a6a044d7b4
+
+@ 0 6 0 1e6647e57e505709140ffb119d125c0a
++       Her hücre `apply()` ile okur, `update` ile yazar (yani `cell() = v`), bir serbest bırakma
++       deposuyla yayımlar, `swap` ile takas eder ve `replace` ile karşılaştırıp ayarlar. Skaler
++       hücreler ve `Ref` ayrıca `ere` ve `since` ile geçiş yapar: aynı geçiş, yerinden edilen
++       değeri ya da yerleştirilen değeri döndürür. Referans hücreleri asla `nn` gerektirmez:
++       `Unset` tutan bir `Ref[Optional[x]]`, `Unset` olarak okunur; ham `AtomicReference`
++       üzerinde `nn` çağırmak ise istisna fırlatırdı.
+
+% 0 1 0 066d72055af8f10300952218e05bf5aa
+
+@ 0 5 0 15eb73b0270f0f5a15498f2d61ada392
++   entry .apply   `Atomic(initial)`: argümanın türü için hücre
++       Eşleme türünün kollarını yansıtarak `Int`, `Long`, `Boolean` ve diğer her tür üzerinde
++       aşırı yüklenmiştir: `Atomic(0)` bir `Atomic.Int`, `Atomic(t"x")` bir `Atomic.Ref[Text]`'tir. Seçimi
++       argüman belirler; tür argümanı geçirilmemelidir.
++   entry .Int   `AtomicInteger` üzerinde atomik 32 bitlik bir tamsayı
+
+% 1 1 0 131361ee91ad46bc198bcf03df20cccc
+
+@ 0 6 0 06efd485932db7470ad145dab716d208
++         `Atomic.Int(initial)` (ya da sıfırdan başlayan `Atomic.Int()`) bir tane oluşturur. Okumalar
++         `count()`, yazmalar `count() = n` şeklindedir. `ere` ve `since` geçişleri lambdanın
++         biçimini derleme zamanında tanır: `_ + 1`, `getAndIncrement`/`incrementAndGet` olur, `_ + n`
++         `getAndAdd`/`addAndGet` olur, `_ - 1` ve `_ - n` bunların azaltan ikizleri, bir sabit
++         `getAndSet` olur ve diğer her biçim, geçişin gövdesinin içine inline edildiği bir
++         karşılaştır-ve-ayarla yeniden deneme döngüsü olur. Hiçbir durumda hiçbir şey ayrılmaz.
+
+% 2 1 0 0b22895f2ff0ff970711af4bdf69f8b3
+
+% 3 1 0 1364d684f22b9b0c0974f396dac888a7
+
+% 0 1 0 0bef53516ba92f600337acbc2c0909c8
+
+% 0 1 0 0fe0e501b241e1f61d9ba006f4144f42
+
+% 0 1 0 1b41d073cf0f8e061c5fea1d413556f8
+
+% 0 1 0 011c9491126f4608099c172e161d3c7b
+
+% 0 1 0 1e6f8191e6f9925c1b794ba7aa07e6a8
+
+% 1 1 0 0a513cef12c34bed13cfadaef6aff63c
+
+@ 0 19 0 0bcfd80220f8ed471f79ed94b3cce603
++     entry .apply   `Atomic.Int(initial)` varsayılan olarak sıfırdan başlayan bir hücre oluşturur; `count()` bir hücreyi okur
++         Adı paylaşan iki aşırı yükleme. Companion nesnesinde `Atomic.Int(initial)` (ya da
++         `Atomic.Int()`) taze bir `AtomicInteger` üzerinde bir hücre oluşturur. Bir hücre üzerinde genişletme olarak
++         `count()` volatile bir okuma, `get`'tir.
++     entry .update   `count() = n`: volatile bir depolama
++     entry .publish   `count.publish(n)`: sonraki depolamalardan önce sıralanan ama `update`'ten ucuz bir serbest bırakma deposu
++         Bir `lazySet`: tek üreticili bir halka bir yuva yazmasını yayımlayabilir ve yazmadan sonra yayımlanan
++         indisi gören bir okuyucunun yazmayı da gördüğünü bilir. Depolamanın kendisinin yayım noktası olduğu
++         yerde `update`'in yerini tutmaz.
++     entry .swap   `count.swap(n)`: `n`'yi depolar ve yerinden edilen değeri döndürür
++     entry .replace   `count.replace(expected, updated)`: karşılaştır-ve-ayarla, gerçekleştiyse true
++     entry .ere   `count.ere(transition)` ya da `count.ere(n)`: bir geçiş uygular ve yerinden ettiği değeri döndürür
++         Geçiş, biçimi derleme zamanında incelenen bir lambda sabitidir; bir değerle `ere(n)`,
++         `getAndSet`'tir. `since(n)` yoktur: kendi argümanını döndürürdü
++         ve eski değeri istemeden ayarlamak `count() = n` demektir.
++     entry .since   `count.since(transition)`: bir geçiş uygular ve yerleştirdiği değeri döndürür
++         `_ + 1`, `incrementAndGet`'e, `_ + n`, `addAndGet`'e, `_ - 1` ve `_ - n`
++         bunların azaltan ikizlerine, diğer her biçim ise bir karşılaştır-ve-ayarla döngüsüne derlenir.
++   entry .Long   `AtomicLong` üzerinde atomik 64 bitlik bir tamsayı
+
+% 1 1 0 0fe143539f3e5e7c002a620471aea7be
+
+@ 0 13 0 05ec850c25ee5a0f05865cff5bc5ba33
++         Bir `Long` için `Atomic.Int` gibidir: `Atomic.Long(initial)` ya da `Atomic.Long()`;
++         aynı işlemler ve geçiş biçimlerinin aynı derleme zamanı tanınmasıyla
++         (`AtomicLong`'un intrinsic'lerine ulaşarak).
++     entry .apply   `Atomic.Long(initial)` varsayılan olarak sıfırdan başlayan bir hücre oluşturur; `tally()` bir hücreyi okur
++         Adı paylaşan iki aşırı yükleme: companion nesnesinin taze bir `AtomicLong` üzerindeki
++         kurucusu ve volatile bir okuma olan `tally()` genişletmesi.
++     entry .update   `tally() = n`: bir `Atomic.Long`'a volatile bir depolama
++     entry .publish   `tally.publish(n)`: bir `Atomic.Long`'a bir serbest bırakma deposu (`lazySet`)
++     entry .swap   `tally.swap(n)`: bir `Atomic.Long` içine bir değer depolar ve yerinden edileni döndürür
++     entry .replace   `tally.replace(expected, updated)`: bir `Atomic.Long` üzerinde karşılaştır-ve-ayarla, gerçekleştiyse true
++     entry .ere   bir `Atomic.Long`'a bir geçiş uygular (ya da bir değer depolar) ve yerinden edilen değeri döndürür
++     entry .since   bir `Atomic.Long`'a bir geçiş uygular ve yerleştirilen değeri döndürür
++   entry .Bool   `AtomicBoolean` üzerinde atomik bir bayrak
+
+% 1 1 0 0bdcc34ee306918d01163f3a30141214
+
+@ 0 4 0 16df0113ec22e9b70e05953d33b40090
++         `Atomic.Bool()` `false` olarak başlar. Tek seferlik deyim `flag.ere(true)`'dur: bayrağı
++         kaldıran çağırana tam olarak bir kez `false`, sonraki her çağırana `true` döndürür;
++         böylece "onu kapatan çağrı benim" tek bir ifadedir. `since(!_)` gibi bir geçiş
++         bir karşılaştır-ve-ayarla döngüsüyle değili alır.
+
+% 2 1 0 0da895482ad0bd9a1b93ed8442633c08
+
+% 3 1 0 1c2c223ed9a0c2f71c19a364ec7ae342
+
+% 0 1 0 1449b0ea9937b38403da538dc7ec23a8
+
+% 0 1 0 1a4098cbdfc392980c0f6370d3184778
+
+% 1 1 0 0bf62a7edaf768a919046265850c5a9c
+
+@ 0 12 0 1f2145f915323e820cb9719c05f46367
++     entry .apply   `Atomic.Bool(initial)` varsayılan olarak `false` olan bir bayrak oluşturur; `flag()` bir bayrağı okur
++         Adı paylaşan iki aşırı yükleme: companion nesnesinin taze bir `AtomicBoolean` üzerindeki
++         kurucusu ve volatile bir okuma olan `flag()` genişletmesi.
++     entry .update   `flag() = state`: bir `Atomic.Bool`'a volatile bir depolama
++     entry .publish   `flag.publish(state)`: bir `Atomic.Bool`'a bir serbest bırakma deposu (`lazySet`)
++     entry .swap   `flag.swap(state)`: bir `Atomic.Bool` içine bir durum depolar ve yerinden edileni döndürür
++     entry .replace   `flag.replace(expected, updated)`: bir `Atomic.Bool` üzerinde karşılaştır-ve-ayarla, gerçekleştiyse true
++     entry .ere   bir `Atomic.Bool`'a bir geçiş uygular (ya da bir durum depolar) ve yerinden edilen durumu döndürür
++         `flag.ere(true)` tek seferlik deyimdir: bayrağı kaldıran çağırana tam olarak bir kez
++         `false` döndürür.
++     entry .since   bir `Atomic.Bool`'a bir geçiş uygular ve yerleştirilen durumu döndürür
++   entry .Ref   `AtomicReference` üzerinde atomik bir referans hücresi
+
+% 1 1 0 09c891f07df23fd31444a7cbc8a18228
+
+@ 0 8 0 14d20cb68a302df515ee98ba06da55e4
++         `Atomic.Ref(initial)` herhangi bir değeri tutar; `Atomic.Ref.vacant[value]`, `Unset` olarak başlayan
++         bir `Atomic.Ref[Optional[value]]`'dur. Okumalar asla `nn` gerektirmez ve boş bir
++         hücre istisna fırlatmak yerine `Unset` olarak okunur. `ere` ve `since` geçişleri bir
++         lambda sabiti alır; bu sabit değer üzerinde bir metot çağırabilir, ondan bir şey oluşturabilir ya da onun üzerinde eşleme yapıp
++         yeniden kurabilir; sabit değil de bir fonksiyon *değeri* olan bir geçiş
++         `revise` üzerinden geçer. `value`'nun kendisi bir fonksiyon türü olduğunda `ere`'nin değer aşırı yüklemesi
++         seçilemez — derleyici geçiş aşırı yüklemesine bağlanır — bu nedenle bir
++         fonksiyon `cell() = f` ile depolanır.
+
+% 2 1 0 0dd94f17147d8a5903a102f2a8f97db2
+
+% 3 1 0 06bda2d6236ee4981a1d92a01d76e23a
+
+% 0 1 0 022035ece1c06dca0edc8fd2b9bbe1d3
+
+% 0 1 0 145b450f0b53bbd71eceae55c8cb5817
+
+% 0 1 0 0c60cf9924ea869b109add0f445d0e85
+
+% 0 1 0 0348b235305e69f508f8bd169233dae0
+
+% 1 1 0 0cc62cab9aa7a1b2029dd26dceb1d58d
+
+@ 0 17 0 17284737de3bbf741af1fc222d4d05eb
++     entry .apply   `Atomic.Ref(initial)` `initial` tutan bir hücre oluşturur; `cell()` bir hücreyi okur
++         Adı paylaşan iki aşırı yükleme: companion nesnesinin taze bir `AtomicReference` üzerindeki
++         kurucusu ve `nn` gerektirmeyen, `Unset` tutan bir hücrede istisna fırlatmayan
++         volatile bir okuma olan `cell()` genişletmesi.
++     entry .vacant   `Atomic.Ref.vacant[value]`: başlangıçta boş bir `Ref[Optional[value]]`
++     entry .update   `cell() = value`: bir `Atomic.Ref`'e volatile bir depolama
++     entry .publish   `cell.publish(value)`: bir `Atomic.Ref`'e bir serbest bırakma deposu (`lazySet`)
++     entry .swap   `cell.swap(value)`: bir `Atomic.Ref` içine bir değer depolar ve yerinden edileni döndürür
++     entry .replace   `cell.replace(expected, updated)`: referans eşitliğiyle karşılaştır-ve-ayarla, gerçekleştiyse true
++     entry .ere   bir `Atomic.Ref`'e bir geçiş uygular (ya da bir değer depolar) ve yerinden edilen değeri döndürür
++     entry .since   bir `Atomic.Ref`'e bir geçiş uygular ve yerleştirilen değeri döndürür
++     entry .revise   sabit değil, fonksiyon değeri olan bir geçiş uygular ve yerleştirilen değeri döndürür
++         Biçimi incelenemeyen bir geçiş için kaçış kapısı — parametre olarak geçirilen bir
++         fonksiyon. Bir karşılaştır-ve-ayarla döngüsü çalıştırır; bu nedenle geçiş çekişme altında yeniden
++         çalıştırılabilir ve saf olmalıdır; aynı referansı döndüren bir geçiş
++         yazmadan sonuçlanır.
++   entry .Ints   `AtomicIntegerArray` üzerinde, `Ordinal` ile indislenen atomik bir 32 bitlik tamsayı dizisi
+
+% 1 1 0 0ca37f84d72ff5520ca6aa627d8d8231
+
+@ 0 13 0 0e05a79dad0fd8e80f23866bbdc83cdf
++         `Atomic.Ints(size)` tamamen sıfırdır ve bir yuva düz bir `Int` olarak okunur — taze bir sıfır bir
++         değerdir, yokluk değil. Yuvalar, her Soundness indisi gibi `Ordinal` ile adreslenir;
++         sıra sayısı sınırlı değildir, çünkü maskelenmiş bir halka indisi yapısı gereği aralıktadır.
++         Yuva başına `ere`/`since` yoktur: diziler yayımlar ve okur.
++     entry .apply   `Atomic.Ints(size)` sıfırlanmış bir dizi oluşturur; `ints(ordinal)` bir yuvayı okur
++         Adı paylaşan iki aşırı yükleme: companion nesnesinin taze bir `AtomicIntegerArray` üzerindeki
++         kurucusu ve bir yuvanın volatile okuması olan `ints(ordinal)` genişletmesi.
++     entry .countable   `size` için bir `Atomic.Ints`'in boyutu
++     entry .update   `ints(ordinal) = n`: bir `Atomic.Ints` yuvasına volatile bir depolama
++     entry .publish   `ints.publish(ordinal, n)`: bir `Atomic.Ints` yuvasına bir serbest bırakma deposu
++     entry .swap   `ints.swap(ordinal, n)`: bir `Atomic.Ints` yuvasına depolar ve yerinden edilen değeri döndürür
++     entry .replace   `ints.replace(ordinal, expected, updated)`: bir `Atomic.Ints` yuvası üzerinde karşılaştır-ve-ayarla
++   entry .Longs   `AtomicLongArray` üzerinde, `Ordinal` ile indislenen atomik bir 64 bitlik tamsayı dizisi
+
+% 1 1 0 1c8d716a694f36be158217b508cadc6c
+
+@ 0 10 0 153e8d92ecd046531651a73e684b59e4
++         `Long` yuvaları için `Atomic.Ints` gibidir.
++     entry .apply   `Atomic.Longs(size)` sıfırlanmış bir dizi oluşturur; `longs(ordinal)` bir yuvayı okur
++         Adı paylaşan iki aşırı yükleme: companion nesnesinin taze bir `AtomicLongArray` üzerindeki
++         kurucusu ve bir yuvanın volatile okuması olan `longs(ordinal)` genişletmesi.
++     entry .countable   `size` için bir `Atomic.Longs`'un boyutu
++     entry .update   `longs(ordinal) = n`: bir `Atomic.Longs` yuvasına volatile bir depolama
++     entry .publish   `longs.publish(ordinal, n)`: bir `Atomic.Longs` yuvasına bir serbest bırakma deposu
++     entry .swap   `longs.swap(ordinal, n)`: bir `Atomic.Longs` yuvasına depolar ve yerinden edilen değeri döndürür
++     entry .replace   `longs.replace(ordinal, expected, updated)`: bir `Atomic.Longs` yuvası üzerinde karşılaştır-ve-ayarla
++   entry .Refs   `AtomicReferenceArray` üzerinde, yuvaları `Optional` olan atomik bir referans dizisi
+
+% 1 1 0 179fd5ba3e878c0b050fe0308b0162f0
+
+@ 0 12 0 178e8fb8bfdf4c8c078bec5728b0e217
++         `Atomic.Refs[value](size)` her yuvası null olarak başlar; bu bir yokluktur, bu nedenle bir yuva
++         `Optional[value]` olarak okunur — bir değerle oluşturulan `Atomic.Ref`'ten ve taze yuvaları
++         gerçek bir sıfır tutan `Atomic.Ints`'ten dürüst farkı budur.
++     entry .apply   `Atomic.Refs[value](size)` `Unset` yuvalardan bir dizi oluşturur; `refs(ordinal)` bir yuvayı okur
++         Adı paylaşan iki aşırı yükleme: companion nesnesinin taze bir `AtomicReferenceArray` üzerindeki
++         kurucusu ve bir yuvanın bir `Optional` olarak volatile okuması olan `refs(ordinal)`
++         genişletmesi.
++     entry .countable   `size` için bir `Atomic.Refs`'in boyutu
++     entry .update   `refs(ordinal) = value`: bir `Atomic.Refs` yuvasına volatile bir depolama
++     entry .publish   `refs.publish(ordinal, value)`: bir `Atomic.Refs` yuvasına bir serbest bırakma deposu
++     entry .swap   `refs.swap(ordinal, value)`: bir `Atomic.Refs` yuvasına depolar ve yerinden edilen değeri döndürür
++     entry .replace   `refs.replace(ordinal, expected, updated)`: bir `Atomic.Refs` yuvası üzerinde karşılaştır-ve-ayarla
+
+@ 0 1 0 04816ad0f54d8e800f8a880c7f47a297
++ entry .atomicMacros   `Atomic`'in `ere` ve `since` metotlarının ardındaki makrolar
+
+% 1 1 0 084d776bf2d1b7bd1fc0dcbf20f20f01
+
+% 2 1 0 00dfd8b54083fa0309b9529b6210510e
+
+@ 0 7 0 19e9353139b0d6d208ca4f6f3dbc60d9
++       Doğrudan kullanım için değildir. `int`, `long`, `bool` ve `ref`'in her biri geçiş
++       lambdasının ağacını inceler ve tanınan bir biçim (`_ + 1`, `_ + n`, `_ -
++       n`, bir sabit) için JDK intrinsic'ini, aksi halde bir karşılaştır-ve-ayarla döngüsünü üretir.
++   entry .int   `Atomic.Int` için geçiş makrosu
++   entry .long   `Atomic.Long` için geçiş makrosu
++   entry .bool   `Atomic.Bool` için geçiş makrosu
++   entry .ref   `Atomic.Ref` için geçiş makrosu
+
+@ 0 1 0 0640e67a1a0a4f3d1de13466b8ccbdbd
++ entry .Mutex   bir bloğa uygulanan yeniden girilebilir bir kilit: `mutex { … }`
+
+% 1 1 0 16e42be15f35253300d97a6e148fb711
+
+@ 0 4 0 0812debe9f80734a08f86c143f9f4e35
++       `Mutex()` bir `ReentrantLock`'u sarmalar ve `mutex(block)` (ya da `mutex { … }`) bloğu
++       kilidi tutarak değerlendirir, bir `finally` içinde serbest bırakır. Inline'dır; bu nedenle kilitleme ve kilit açma
++       çağıranın kendi kodunda bloğun çevresinde yer alır. Tek bir paylaşılan değer için bir `Atomic` hücresi
++       genellikle daha iyi araçtır; bir mutex birkaç değerin bileşik güncellemesini korur.
+
+% 2 1 0 0f4d4ade3289f6591c18ff5aca4c17bf
+
+% 3 1 0 07617115dcc9822103293bc8fd279189
+
+% 0 1 0 1cf25415ae0c32120f588b88a2f5a623
+
+% 0 1 0 0c9cbf5569f970fd11ccbe39a8d822ad
+
+% 0 1 0 195a7b970357a109140e6b1ac076e00f
+
+% 0 1 0 1e39f3ecdfe692b203942c6fa86ef8df
+
+% 0 1 0 15274bd2d2fb60900e28604476a74d4c
+
+% 1 1 0 138cd4ede8903603036194847041de9d
+
+@ 0 1 0 06504564d8f726cd1d55a9cee9cc0224
++   entry #apply   kilidi tutarak bir bloğu değerlendirir
+
+@ 0 1 0 045859e7a46faa291daba2ab5e17a72d
++ entry .Scoped   bir bloğun süresi boyunca geçerli iş parçacığına bağlı bir değer
+
+% 1 1 0 12a531e7a514acd80a832658adbab568
+
+@ 0 5 0 1cfb5696d96867a30dfe45995e354b85
++       `Scoped[value]()`, bir blok onu bağlayana kadar `Unset` olarak okunan iş parçacığına yerel bir yuvadır:
++       `scoped(v) { … }` bloğu, o iş parçacığında `scoped()` `v` okuyacak şekilde değerlendirir, ardından
++       önceki bağlamayı geri yükler (blok istisna fırlatsa bile) ve hiç bağlama yoksa girdiyi
++       tamamen kaldırır; böylece havuzlanmış bir iş parçacığı hiçbir şey tutmaz. Başka bir iş parçacığı
++       kendi bağlamasını ya da `Unset` görür.
+
+% 2 1 0 09f0cca1c5e7f2c21c9b492666163c84
+
+% 3 1 0 07da46be87f1d6751b21f9a6bea82e86
+
+% 0 1 0 1e58d17b98f6428c06d5097c94b95b2b
+
+% 0 1 0 123b91b84131b0041e051e580f5e8f9a
+
+% 0 1 0 0b5d706242d70f20187b997da26875fa
+
+% 0 1 0 0b914abfa22fdc110ce8045df43b1eeb
+
+% 0 1 0 108ee56ed1634a4d14d452da40a04c76
+
+% 1 1 0 1fc129b90ab4ea641fd9f9fc6bfbb209
+
+@ 0 2 0 137f7505487c237516886b9b5e7a9e26
++   entry .apply   `Scoped[value]()`: yeni, bağlanmamış bir yuva
++   entry #apply   `scoped()`: geçerli bağlama ya da `Unset`; `scoped(v)(block)`: bir blok için bağlar
+
+@ 0 1 0 0372e44ba7bd825e1567730559190f2f
++ entry .Loop   bir görevde çalıştırılan ve bir başkasından durdurulan durdurulabilir bir yineleme
+
+% 1 1 0 0abaab00ea63c1aa0f61e939ece2e53d
+
+@ 0 6 0 19d26cbf037d756a16febb29f9c40c0c
++       Bir `Loop`, durumu `Active` olduğu sürece yinelemesini tekrar tekrar çalıştırır ve herhangi bir
++       iş parçacığından `stop()` onu `Stopping` durumuna geçirir; böylece geçerli yineleme biter ve yenisi
++       başlamaz; ardından `run()` onu `Finished` olarak işaretler. `loop { … }` ile oluşturulur ve bir göreve verilir:
++       bir soket sunucusunun kabul döngüsü, bir dosya sistemi izleyicisinin yoklama döngüsü. Yineleme
++       yalnızca paylaşılan yetenekleri yakalayabilir, çünkü bir görevde çalışır ve başka bir yerden
++       durdurulur.
+
+% 2 1 0 029cb7de0739365d14844bf9d4a61289
+
+% 3 1 0 1b8dc8fdb216293c119a4dd8122894e7
+
+% 0 1 0 12e7a1af61532d821d99b1d4839e2cd2
+
+% 0 1 0 184a57e8ae288e4c15326d3086c7db3a
+
+% 0 1 0 17793854676f27431624b5d409e82b2c
+
+% 0 1 0 111a1327fe7e0a651c0519a6dd33095d
+
+% 1 1 0 1b4f5f311c6f48150e7429acfbc42c61
+
+% 0 1 0 1adc9ff2c6cffdb30ab39540f9dea883
+
+@ 0 6 0 17e9a1e21339c9a90146d4fc6729269f
++   entry .State   bir döngünün yaşam döngüsü: `Active`, `Stopping` ya da `Finished`
++       Bir döngünün sırayla geçtiği üç durumun enum'u: `stop()` çağrılana kadar
++       `Active`, süren yineleme tamamlanana kadar `Stopping` ve `run()` döndüğünde
++       `Finished` olur.
++   entry #stop   döngüden geçerli yinelemeden sonra durmasını ister
++   entry #run   yinelemeyi döngü durdurulana kadar çalıştırır, ardından onu bitmiş olarak işaretler
+
+@ 0 4 0 10d463f105a5484c09d8515b004fd044
++ entry .loop   `loop { … }`: yinelemesi blok olan bir `Loop`
++     Bir etkiler bloğundan bir `Loop` oluşturur; döngünün kendi taze yeteneği oluşturma sırasında
++     soğurulur, böylece saf durum üzerindeki bir döngü saf bir değerdir. Blok yalnızca
++     `Durable` (paylaşılan) yetenekleri tutabilir.
+
+@ 0 1 0 0313d76eb178a97e09387fc1cb72e77d
++ entry .Exit   bir sürecin çıkış durumu: `Exit.Ok` ya da `Exit.Fail(status)`
+
+% 1 1 0 06da261918e6d21c03f1dfb13bfc04dd
+
+@ 0 4 0 1b7568c8bb74ff800c128b99099478d3
++       Bir komut satırı programının döndürdüğü sonuç: `Exit.Ok` 0 durumudur, `Exit.Fail(n)` ise
++       sıfır olmayan bir durum. `Exit(n)` bir tamsayıyı sınıflandırır, `exit()` tamsayıyı geri okur.
++       Bir `Exit` bir `Termination`'dır; bu nedenle bir uygulamanın gövdesi bir tane ya da `Exit`'in
++       kendi `Status` nesnesiyle bir birleşimini döndürebilir.
+
+% 2 1 0 1c6b53688db445ad15d077d3fa384d85
+
+% 3 1 0 1e87b49d03bee75313021e9d040c89ea
+
+% 0 1 0 01ef92540632a28b06061b7850d6c257
+
+% 0 1 0 17b1dbdf15c105141e933ff2000f370b
+
+% 0 1 0 0ce71e360264ba7406e51e02a77d60cb
+
+% 1 1 0 14807d7a640e3a500a83b6620a9ae9e7
+
+% 0 1 0 1208ee3fec2e3c3b0b4d18276ec4ab13
+
+@ 0 4 0 0aab3656d3b0b3100ed9fbbd80591ced
++   entry .apply   `Exit(status)`: sıfır için `Ok`, aksi halde `Fail(status)`
++   entry #exit   çıkışın kendisi, `Termination` olarak
++   entry #apply   durum bir `Int` olarak: `Ok` için 0
++   entry #terminate   JVM'den bu durumla çıkar, asla dönmez
+
+@ 0 1 0 1e115e60be7a06cd14c8fcbdcfc2e67a
++ entry .Termination   bir sürecin çıkış durumuna karar verebilen her şey
+
+% 1 1 0 1ddd8f0e3a45a7e81cafb58cf6f6e8f1
+
+@ 0 6 0 12cbb6b14d82859f1ef7cdfd0c991b35
++       Bir uygulamanın sonucunun gerçeklediği trait: `exit`, hangi `Exit`'e eşlendiğini söyler. `Exit`
++       en basit `Termination`'dır; birkaç adlandırılmış sonucu olan bir program, onu genişleten `Status`
++       nesneleri bildirir ve bunların bir birleşimini döndürür; CLI düzeneği bunu kaydeder, böylece
++       bir yardım ağacı bir komutun bitebileceği durumları listeleyebilir. Bir sonlanma saftır
++       (`scala.caps.Pure`'u genişletir); bu nedenle asla canlı bir yetenek tutamaz.
++   entry #exit   bu sonucun eşlendiği `Exit`
+
+@ 0 1 0 1cee08f40865eaf90743017af3aa4ffe
++ entry .Dynamical   türsüz bir veri değeri üzerinde `scala.Dynamic` alan erişimi için silinmiş izin
+
+% 1 1 0 16c538298a15cd98096a84c162267109
+
+@ 0 6 0 19f65bf1dea209de0ef087b6c9c09b02
++       `Json`, `Yaml`, `Cbor` ya da `Tel` gibi bir biçim, dinamik üye erişimini (`json.
++       server.port`) `(? >: Json) is Dynamical` koşuluna bağlar; böylece izin yalnızca o biçim için
++       (`Json is Dynamical`, biçimin `dynamicAccess` given'ının sağladığı), biçimlerin bir
++       birleşimi için ya da her biçim için (`Any is Dynamical`) verilir. Mühürlü ve silinmiştir: hiçbir
++       değeri asla var olmaz ve bir blokta bir tane üretmenin tek yolu `dynamically`'dir.
++       `rudiments.core` içinde gelir.
+
+% 1 1 0 0b6de20d60f9fb960acd6b67489417c5
+
+% 0 1 0 0658c764e3175f4a06f97efe16a29e92
+
+@ 0 1 0 0cc969d430c446c6194a9fafee395cd9
++ entry .Dynamically   `Dynamical` izninin blok biçimi: `Dynamically[data](block)`
+
+% 1 1 0 1507d40b315cc10314d09ff9f8f866b8
+
+@ 0 4 0 037ba256dbf25ccd0dd881ac451aa3fb
++       `Dynamically`, `Dynamically[Any]` nesnesidir; `Dynamically[-data]` ise `apply` metodu bir bloğu
++       kapsamda silinmiş bir `(? >: data) is Dynamical` ile değerlendiren karşıt değişkenli sınıftır.
++       Karşıt değişkenlidir; böylece nesne her `data` için bir `Dynamically[data]` olur ve
++       tür argümanı olmadan `dynamically` `Any` çıkarır. `dynamically` üzerinden erişilir.
+
+% 1 1 0 0e6d92f61ad7aa1e13251c25c8c305df
+
+@ 0 1 0 117d35886f44fbcf0010892b420fc7b0
++   entry #apply   izin kapsamdayken bir bloğu değerlendirir
+
+@ 0 5 0 0cdb9462870f37260365d2b9c72b16b0
++ entry .dynamically   `dynamically[Json] { … }`: bir blok için dinamik üye erişimi verir
++     `dynamically[Json]`, blok içinde yalnızca JSON için `json.field.subfield` yazımına izin verir; bir
++     `dynamically[Json | Yaml]` birleşimi birkaç biçimi kapsar, tür argümanı olmadan `dynamically` ise
++     dinamik erişimi olan her biçimi. İzin silinmiştir; bu nedenle blok hiçbir şeye
++     mal olmaz.
+
+% 2 1 0 042ecf57b77db2a20ca511bd779ef599
+
+% 3 1 0 1a7d906e53c5afb9149a0a47d4f82030
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 1ae140ed179c925e18b873aa83aad471
+
+% 0 1 0 1ed4604c5ef2be1e199ad00fc1ecf803
+
+% 0 1 0 13caeacfdbf3766116109151311a4743
+
+% 1 1 0 0f7b1c99eb2b76e709b79e2d2d3c29fd
+
+@ 0 1 0 1aab3a156b051d250d9469dedcacd0b0
++ entry .Defaulting   hiçbir şey kısıtlamadığında bir tür parametresinin bir türe varsayılan olarak ayarlandığının kanıtı
+
+% 1 1 0 12cd904e032267ed0908b436abc840c4
+
+@ 0 6 0 17e0a4815f7f511801dbecf1f8ff1ac9
++       `topic is Defaulting to Text`, `topic` çıkarıldığında — companion nesnesinin örneği
++       aracılığıyla kendisi olarak — ya da kısıtlanmamış bırakıldığında çözülen silinmiş bir given'dır; ikinci
++       durumda daha düşük öncelikli `Defaulting2` örneği onu varsayılana çözer. `Flag[topic](name)` gibi
++       bir fabrika onu kullanır; böylece tür argümanı olmadan `Flag(t"jobs")` bir
++       `Flag of Text`, `Flag[Int](t"jobs")` ise bir `Flag of Int` verir. Trait mühürlüdür ve
++       değeri yoktur; iki given da silinmiştir.
+
+% 0 1 0 0ba0ec54b13fc04f0328123cc87aa0a1
+
+@ 0 1 0 0f148883810fa9830431a5150da1d6e8
++ entry .Defaulting2   kısıtlanmamış bir parametreyi varsayılana çözen yedek `Defaulting` örneği
+
+% 1 1 0 18ec57295348eaeb1192d2cf32acd0d8
+
+% 2 1 0 1f98652ff904c5470153143b36cafb47
+
+@ 0 3 0 08cd066e6b42ef3309a05936766f9246
++       Doğrudan kullanım için değildir: `Defaulting`'in companion nesnesinin daha düşük öncelikli üst türü;
++       kısıtlanmamış bir parametrenin düştüğü `[value, anything] => value is Defaulting to anything`
++       given'ını tutar.
+
+@ 0 1 0 0d55ad1194bea1d414c0f99a9d102337
++ entry .DecimalConverter   bir `Double`'ı metin olarak işler: sayıların gösterilmesinin ardındaki politika
+
+% 1 1 0 0ebc3fcfc513244e14bd85861a6f8641
+
+@ 0 5 0 00cba6dcd494807e1ccd878f0498fcc9
++       Bir `DecimalConverter`'ın tek bir metodu vardır, `decimalize(double): Text`, ve `Findable` bir
++       bağlamsal değerdir; bu nedenle ondalıkların işlenmesi kapsamdaki dönüştürücü tarafından
++       seçilir. Gossamer'ın `Decimalizer(significantFigures, decimalPlaces, …)` yapılandırılabilir
++       gerçeklemedir ve sayısal `Showable` örnekleri bir tane celbeder.
++   entry #decimalize   bir `Double`, metin olarak
+
+@ 0 5 0 089a2ada8d04d77213aa85ce49f6f59f
++ entry .&   `case A(x) & B(y)`: bir değeri aynı anda iki çıkarıcıyla eşler
++     `rudiments.internal`'dan dışa aktarılan, `unapply` metodu incelenen değeri iki kez veren
++     bir çıkarıcı nesnesi: `value match case AsInt(x) & AsLong(y) => …`, aynı değer üzerinde `x`'i ilk
++     çıkarıcıdan, `y`'yi ikinciden bağlar; bu başka türlü iç içe bir eşleme ya da bir
++     koruma gerektirirdi.
+
+@ 0 1 0 12fdeff0dd305b5e13d7ea1b051e00a7
++ entry .internal   `Bytes`, `Digit`, `&` çıkarıcısı ve `probe`, `typeName` ile `reflectClass`'ın ardındaki makroların yuvası
+
+% 1 1 0 047a97f65e431f090d73fff44cf79a35
+
+% 2 1 0 0ecb8edcede973a11c1f788697dd595f
+
+@ 0 4 0 1738b17d2007985f152fad9e0e258470
++       Doğrudan kullanım için değildir: `Bytes`, `Digit` ve `&` buradan sayfalarının bulunduğu `rudiments`
++       paketine dışa aktarılır; `probe`, `name` ve `reflectClass` makro
++       gerçeklemeleridir.
++   entry .Bytes   opak bayt sayısı, nicelik olarak ele alınan bir `Long`; bkz. `rudiments.Bytes`
+
+% 1 1 0 1a9b1e222bfc3e371042c38a07017433
+
+@ 0 7 0 1d7781037ce087c0189942ec13fe92e6
++         Kurucusu, aritmetik ve karşılaştırma given'ları ve erişimcileriyle birlikte opak tür
++         `Bytes = Long`. `rudiments` paketi altındaki sayfası ayrıntılı açıklamayı içerir;
++         buradaki her given bir `Bytes` için örtük kapsamdadır.
++     entry .apply   `Bytes(long)`: bir `Long`'dan bir bayt sayısı
++     entry .comparable   bayt sayılarını sayısal olarak sıralar
++     entry .zeroic   sıfır bayt; böylece bayt sayıları üzerinde `total` sıfırdan başlar ve doğrudandır
++     entry .communicable   bir iletide bir bayt sayısını `n bytes` olarak işler
+
+% 0 1 0 07083782653a076f107485ff40107d5f
+
+% 0 1 0 1a270c8aea0f9abb1dd49c93a3e39aa2
+
+% 0 1 0 025466a3b94dbb861d5cc6bafa37a607
+
+% 0 1 0 0e97f2d9ca1546e80070c4b1831cb087
+
+% 0 1 0 033b7aaa1bbd0cf80ca85a3c69ff0d48
+
+@ 0 4 0 14d8a8d333e7b0f207eab40d8341e365
++     entry .divisible2   `Bytes / Bytes`, bir `Double` oranı olarak
++     entry .long   `bytes.long`: bir `Long` olarak sayı
++     entry .text   `bytes.text`: metin olarak sayı, `1024 bytes`
++   entry .Digit   opak ondalık rakam, `0 | 1 | … | 9`; bkz. `rudiments.Digit`
+
+% 1 1 0 04c58a93a8eec80e1594dd64f375fe7e
+
+@ 0 6 0 1471aae313909061149c930c86c91933
++         Kurucularıyla birlikte opak tür `Digit`. `int` ve `char` erişimcileri
++         `internal` içinde onun yanında bildirilen genişletmelerdir.
++     entry .apply   `Digit('7')` ya da `Digit(7)`: bir karakterden ya da tamsayıdan bir rakam, ya da `Unset`
++   entry .int   `digit.int`: bir `Int` olarak bir `Digit`
++   entry .char   `digit.char`: bir `Char` olarak bir `Digit`, `'0'` ile `'9'` arası
++   entry .&   ikiz çıkarıcı; bkz. `rudiments.&`
+
+% 1 1 0 1a35a4c181b1f7dd009fda63efe155f2
+
+@ 0 6 0 18ce72b28632ce640fec4fa8c4608179
++         `unapply` metodu incelenen değerini iki kez döndüren nesne; böylece `case A(x) & B(y)`
++         bir değeri iki çıkarıcıyla eşler.
++     entry .unapply   incelenen değeri kendisiyle eşlenmiş olarak verir, her zaman eşleşir
++   entry .probe   `probe[T]`'nin ardındaki makro: türün adıyla durur
++   entry .name   `typeName[T]`'nin ardındaki makro
++   entry .reflectClass   `reflectClass[T]`'nin ardındaki makro
+
+@ 0 2 0 0cc36c0e91d4b989105ffaab0c6d1950
++ entry .Traversable   `murmuration`'dan yeniden dışa aktarılır: öğe öğe dolaşılabilen her şeyin tür sınıfı
++     `import rudiments.*` koleksiyon tür sınıflarını tek bir yüzey olarak sunar; bu nedenle `Traversable`,
+
+% 0 1 0 11ecae477f004f2f10db00b66b79f9f5
+
+@ 0 40 0 0110ea6feb3dc01313e13c71448f526a
++     `Intersectable`, `Iterator` ve `SortAlgorithm`, üzerlerinde yazılmış işlemlerle birlikte,
++     `murmuration`'dan buraya dışa aktarılır. Her birinin ayrıntılı açıklaması `murmuration` sayfasındadır;
++     `Ordinal` ya da `Optional` gerektiren işlemler (`each`, `seek`, `where`, `head`, …)
++     `rudiments`'ın kendisinde bildirilir.
++ entry .Reshapable   `murmuration`'dan yeniden dışa aktarılır: dönüştürülmüş öğelerden bir koleksiyonu kendi biçiminde yeniden kurar
++ entry .Mappable   `murmuration`'dan yeniden dışa aktarılır: `map`'in ardındaki değer eşleme tür sınıfı
++ entry .Reversible   `murmuration`'dan yeniden dışa aktarılır: `reverse`'ün ardındaki tür sınıfı
++ entry .Inclusive   `murmuration`'dan yeniden dışa aktarılır: `has`'in ardındaki üyelik tür sınıfı
++ entry .Convertible   `murmuration`'dan yeniden dışa aktarılır: `to[Form]`'un ardındaki, istenen biçime dönüşüm
++ entry .Keyed   `murmuration`'dan yeniden dışa aktarılır: `keys` ve `values`'un ardındaki, anahtarları ve değerleri olan bir kap
++ entry .Intersectable   `murmuration`'dan yeniden dışa aktarılır: `intersect` ve `except`'in ardındaki küme cebiri tür sınıfı
++ entry .SortAlgorithm   `murmuration`'dan yeniden dışa aktarılır: `sortingAlgorithms` içinden seçilen bir sıralama algoritması
++ entry .Iterator   `murmuration`'dan yeniden dışa aktarılır: `next()` metodu sonda `Iterator.Exhausted` veren tek seferlik dolaşım
++ entry .reverse   `murmuration`'dan yeniden dışa aktarılır: ters sıradaki öğeler
++ entry .has   `murmuration`'dan yeniden dışa aktarılır: bir koleksiyonun bir değeri (bir `Map`'in anahtarını) içerip içermediği
++ entry .map   `murmuration`'dan yeniden dışa aktarılır: her öğeyi (bir `Map`'in değerlerini) biçimi koruyarak dönüştürür
++ entry .remap   `murmuration`'dan yeniden dışa aktarılır: her öğeyi (bir `Map`'in çiftlerini) yeni bir biçime dönüştürür
++ entry .bind   `murmuration`'dan yeniden dışa aktarılır: monadik bağlama, her öğeden bir koleksiyona, düzleştirilmiş
++ entry .flatMap   `murmuration`'dan yeniden dışa aktarılır: `for` kavrayışlarının açıldığı ad altında `bind`
++ entry .filter   `murmuration`'dan yeniden dışa aktarılır: bir yüklemi sağlayan öğeler; `filterNot` yoktur
++ entry .withFilter   `murmuration`'dan yeniden dışa aktarılır: bir `for` kavrayışının açıldığı koruma
++ entry .foreach   `murmuration`'dan yeniden dışa aktarılır: her öğeyi ziyaret eder; tercih edilen yazım `each`'tir
++ entry .exists   `murmuration`'dan yeniden dışa aktarılır: bir öğenin bir yüklemi sağlayıp sağlamadığı
++ entry .fold   `murmuration`'dan yeniden dışa aktarılır: iki parametreli bir lambdayla sol katlama; bağlamsal biçim `fuse`'dur
++ entry .flat   `murmuration`'dan yeniden dışa aktarılır: bir iç içelik düzeyini düzleştirir
++ entry .trace   `murmuration`'dan yeniden dışa aktarılır: her ara durumu tutan bir sol katlama
++ entry .excerpt   `murmuration`'dan yeniden dışa aktarılır: sıfır tabanlı iki konum arasındaki öğeler
++ entry .group   `murmuration`'dan yeniden dışa aktarılır: bir anahtara göre bir `Map` içinde gruplanmış öğeler
++ entry .distinct   `murmuration`'dan yeniden dışa aktarılır: yinelenenleri kaldırılmış öğeler
++ entry .deduplicate   `murmuration`'dan yeniden dışa aktarılır: bir anahtara göre yinelenenleri kaldırılmış öğeler
++ entry .zip   `murmuration`'dan yeniden dışa aktarılır: iki koleksiyonun öğelerini eşler
++ entry .batched   `murmuration`'dan yeniden dışa aktarılır: belirli büyüklükte gruplar halinde öğeler
++ entry .span   `murmuration`'dan yeniden dışa aktarılır: bir yüklemi sağlamayan ilk öğede böler
++ entry .partition   `murmuration`'dan yeniden dışa aktarılır: bir yüklemi sağlayan öğelere ve geri kalanına böler
++ entry .sweep   `murmuration`'dan yeniden dışa aktarılır: kısmi bir fonksiyonun kabul ettiği öğeler, dönüştürülmüş olarak; stdlib'in `collect`'i
++ entry .keys   `murmuration`'dan yeniden dışa aktarılır: anahtarlı bir kabın anahtarları
++ entry .values   `murmuration`'dan yeniden dışa aktarılır: anahtarlı bir kabın değerleri
++ entry .count   `murmuration`'dan yeniden dışa aktarılır: kaç öğenin bir yüklemi sağladığı; `count(_ == x)` bir değeri sayar
++ entry .intersect   `murmuration`'dan yeniden dışa aktarılır: iki kümenin paylaştığı öğeler
++ entry .except   `murmuration`'dan yeniden dışa aktarılır: bir kümenin başka bir kümede olmayan öğeleri
+
+@ 0 8 0 1db8da0a6c1550a31c5bd8e012685cd6
++ entry .apply   `xs(index)`: sınırlı bir indisle bir öğeyi doğrudan, başka herhangi bir indisle bir `Optional` olarak okur
++     `concordance` kütüphanesinde gelen evrensel indisten okuma işlemi; bir `Applicable` örneği olan
++     her değer için — koleksiyonlar `Ordinal` ile, bir `Map` anahtarla, bir `Text`
++     `Ordinal` ile, bir `Bijection` anahtarla. Derleme zamanında indisin türüne göre dağıtım yapar:
++     `Operand in xs.type` türündeki bir indis — `confine`, `pick`, `iterate`, `within`, bir
++     `Surveyor` ya da bir `Lattice`'in *bu* değere karşı zaten denetlediği bir indis — öğeye
++     doğrudan ulaşır ve sonuç doğrudan öğedir; başka her indis sınır denetiminden geçer ve
++     sonuç `Optional`'dır. İstisna fırlatabilen kısmi bir okuma yoktur.
+
+% 2 1 0 0bbed1313d3f94f40c3136767c4fff5b
+
+% 3 1 0 1e4907700d1960ea0ea7e1ed29420c89
+
+@ 0 1 0 165cce3032208c14078a36fa388354f2
++       label Denetlenmemiş bir indis bir Optional okur
+
+% 1 1 0 0f5001cc97ce698f0f5ccddd076a8807
+
+% 0 1 0 12cc05c723d951d01bf333e3a35bc131
+
+% 0 1 0 1dfe1171c01f57561f68a3d689e24b64
+
+% 0 1 0 107f7ffecd41739112ffb8ca0aae6cd2
+
+% 1 1 0 0b198210f35e050312f221c95b4a9d15
+
+@ 0 1 0 0edb32f1b5639fa10507fa1aae5b864d
++       label confine bir kez denetler ve indisi damgalar
+
+% 1 1 0 17b341a5824ee32c14c90f455e0e94c9
+
+% 0 1 0 0eab6ee4e9c61fca1db8630807488092
+
+% 1 1 0 1413ed0e7f302f1a1d5b86a7b52eeb2a
+
+@ 0 1 0 1c2e6de8db1110b90dae09ea8cf310f6
++       label pick denetimi ve kullanımı birleştirir
+
+% 1 1 0 1b7229d7c2f4bbf612d45228d9cbeed6
+
+% 0 1 0 1f4d3266e3024f14125cf713378f06ba
+
+% 1 1 0 049c9241d174927904f8629326552a40
+
+@ 0 1 0 1a1f468aa1d2b78010da0381d72418e7
++       label iterate zaten kanıtlanmış indisler dağıtır
+
+% 1 1 0 18d8cbf3347d0ebb1c223d3a27135c34
+
+% 0 1 0 0a0e62a455a4b496031624e203295df2
+
+% 1 1 0 00b7dc73c21b93ac062c1aec81b301a2
+
+% 2 1 0 07df9bc68aa19fed13d21e93ee733071
+
+@ 0 7 0 054e39aeb023cc7a16a91acd17428b3e
++     `& Sized[n]` türündeki dondurulmuş bir dizinin (sabit uzunluklu bir `Array.fill`, `Array.tabulate`,
++     `Data.fill` ya da `sized[n]`) bir aşırı yüklemesi daha vardır: *sabit* bir sıra sayısı — `Ter`, `7.z` —
++     kod derlenirken `n` ile karşılaştırılır; bu nedenle okuma doğrudandır ve aralık dışındaki bir sabit
++     bir derleme hatasıdır, _the ordinal 3 is beyond the array's proven length of 3_; değişken bir
++     sıra sayısı `Optional` yolunu izler. Bir `List` üzerinde, baştan sonraki her konum listeyi
++     dolaşır ve `dysasymptotics.linearAccess` gerektirir. Joker karakterle içe aktarılan `rudiments.*`,
++     değişebilir bir `Array^`'ın kendi `apply(Int)` metodunu bununla gölgeler.
+
+@ 0 4 0 141b705ce1e723dc045b0b064f96343f
++ entry .at   `xs.at(index)`: `xs(index)` ile aynı okuma, eski adıyla
++     `apply` ile aynıdır — sınırlı bir indisle doğrudan, aksi halde `Optional` — ve konumsal erişimi
++     `xs.at(Sec)`, anahtarlı erişimi `map.at(key)` olarak yazan kod için köprü olarak
++     tutulur. `concordance` kütüphanesinde gelir.
+
+@ 0 4 0 0803d5decb6f8d2d1aa5bb7bda85b2e4
++ entry .defines   `xs.defines(index)`: bir indisin ya da anahtarın bir değer için tanımlı olup olmadığı
++     `Applicable` örneği aracılığıyla `map.defines(key)` ve `xs.defines(ordinal)`; ayrıca
++     bir stdlib `scala.collection.Map` üzerinde `map.defines(key)`. `concordance`
++     kütüphanesinde gelir.
+
+@ 0 6 0 0ec98f63a85bc4a1198c56543601359f
++ entry .confine   `xs.confine(index)`: bir indisi bir değere karşı denetler ve o değere damgalanmış olarak döndürür
++     `Optional[Operand in xs.type]` verir: indis tanımsızsa `Unset`, aksi halde
++     `xs` için aralıkta olduğunun kanıtıyla indisin kendisi; böylece sonraki bir `xs(i)`
++     doğrudandır ve ikinci bir denetim yapmaz. Denominative'in `within`'ini (sıra sayıları için) harita
++     anahtarları dahil her indis türüne genelleştirir. Kararlı yollardaki değişmez alıcılar için sağlamdır.
++     `concordance` kütüphanesinde gelir.
+
+% 2 1 0 07d9c7f33edbdbe114fb3daf56ac3d30
+
+% 3 1 0 03792bc28574b97201a38ca982ef66e1
+
+% 0 1 0 15cf56b2bc02120016b6b20e40e2baaf
+
+% 0 1 0 0da9c637cc4e9b64118a0f91df8eab30
+
+% 1 1 0 1c21d1584739288d11a66d75c481722e
+
+@ 0 5 0 06471e8c5ac7790a0c5ea33c7f8094ab
++ entry .pick   `xs.pick(index)(lambda)`: `confine` ve `let`'in birleşik biçimi
++     Denetlenen indis lambdaya zaten sınırlanmış olarak ulaşır; bu nedenle gövdenin o indiste `xs` okumaları
++     doğrudandır ve ara bir `Optional[Operand]` oluşturulmaz; sonuç `Optional[result]`'tur,
++     indis tanımsızsa `Unset`. Gövde yalnızca öğeyi okuyorsa, bunu `xs(index)`
++     zaten söyler. `concordance` kütüphanesinde gelir.
+
+% 2 1 0 1a03d2902deac80906c11fe4cdeaaefd
+
+% 3 1 0 1ec24d7142837f85159868d4d8a287bb
+
+% 0 1 0 0c8ffee8a59f2d47097aa598b759c0af
+
+% 0 1 0 0fde935f94566e1915268c6a871cada3
+
+% 1 1 0 10d16cf69683761f1dd6ca578e403708
+
+@ 0 8 0 1b50183640cfef100ffb23ea3a883160
++ entry .unsafeAttested   bir indisi ya da bir aralığı, çağıranın sözüne dayanarak bir değer için geçerli olarak damgalar
++     `xs.unsafeAttested(index)` denetimsiz `confine`'dır: `Operand in xs.type`'ı
++     doğrudan, bir `Unsafe` belirteci altında (bu nedenle çağrı yeri `unsafely` içindedir) üretir; bir
++     kanıtın programı izleyemediği iki yer için — bir makronun alıntı sınırı ve indis aritmetiği.
++     Blok biçimi `xs.unsafeAttested(index) { i => … }` tasdiki bir lambdayla sınırlar ve
++     `interval.unsafeAttested(xs)`, `xs.iterate(range)` gibi toplu işlemler için bir `Interval`'ı
++     tasdik eder. Her çağrı yeri, sınırı kanıtlayan yapıyı adlandıran bir yorum taşır:
++     yorum kanıttır. `concordance` kütüphanesinde gelir.
+
+% 2 1 0 1cd85ead19fdec4703634a9a40e683ad
+
+% 3 1 0 0b0d21502cdd7db105acc32c456e0422
+
+% 0 1 0 11ffb27e0432af721657799d6bedaaa1
+
+% 0 1 0 1ee937620fd36ed00be4b497beef38db
+
+% 0 1 0 04533c7bf32cb0ae13438b2019f825fc
+
+% 0 1 0 1f4851f735ca7cdf1d5f6948c7c02ac4
+
+% 1 1 0 10cd1a69ef614cbe000df8a84294e013
+
+@ 0 7 0 06ee487203d6dc1a042a835f87ce92f3
++ entry .sized   `xs.sized[n]`: bir değerin uzunluğunu bir kez denetler ve `& Sized[n]` olarak kaydeder
++     `Array(1, 2, 3, 4).sized[4]`, `Optional[xs.type & Sized[4]]`'tür: uzunluk farklıysa
++     `Unset`, aksi halde uzunluğu türünde bulunan değer; böylece `n`'nin altındaki sabit bir sıra sayısı
++     doğrudan okunur, ona eşit ya da ötesindeki bir sabit derlenmez. Herhangi bir `Countable` değer için
++     uzunluğa ilişkin `occupied` karşılığıdır; sabit kurucular `Array.fill(n)`, `Array.tabulate
++     (n)` ve `Data.fill(n)`, `n` bir sabit olduğunda sonuçlarını aynı şekilde damgalar (bir `val`
++     uzunluk damgalamaz). `concordance` kütüphanesinde gelir.
+
+% 2 1 0 1e391b7e6f981cce0093871ceb6ea71a
+
+% 3 1 0 0487f07a08dcdcc41b5524594e013d44
+
+% 0 1 0 0dd65affd32388491946efc95b0b306d
+
+% 0 1 0 0ddc205161ed88c804ef921137450220
+
+% 1 1 0 02b80e8c963a1f210ec0aca89c7b5db2
+
+@ 0 3 0 19985a3640bac60406e8258bab6061c8
++ entry .bijection   `map.bijection`: bir stdlib eşleminden bir `Bijection`
++     `scala.collection.Map` üzerinde, ters eşlemi de yanında oluşturan bir genişletme. `concordance`
++     kütüphanesinde gelir.
+
+@ 0 1 0 0172e50f04b03f921722ee88cce2826c
++ entry .Bijection   her iki yönde okunabilen birebir bir eşlem
+
+% 1 1 0 164e37163e6dabf21d2add349f16b209
+
+@ 0 5 0 165c070d8d6b2d140c127a940534e803
++       `Bijection(map)`, değişmez bir stdlib eşlemini ve onun devriğini tutar; böylece `flip` anahtarlarla
++       değerleri sabit zamanda değiş tokuş eder, `get` anahtarla arar ve `-` bir anahtarı
++       devrik girdisiyle birlikte kaldırır. Çiftlerden oluşan bir stdlib `Map` ve `Iterable`'dır ve
++       anahtarla `Applicable`'dır; bu nedenle `bijection(key)`, `at` ve `defines` onun üzerinde çalışır.
++       `concordance` kütüphanesinde gelir.
+
+% 2 1 0 1c986bffa397b5451b139bfb6a8b4054
+
+% 3 1 0 123461f1e4b56f6d03aa9fe372f3eba4
+
+% 0 1 0 0e9fce4d71e1a7220bb3be962a0240d7
+
+% 0 1 0 0b7732fb2a9be54817d641b15a116686
+
+% 0 1 0 0a07342b0ce5e2e4021027f5f57f8a3a
+
+% 0 1 0 0b54f2a250c3c0d4103bfd073ff0ae43
+
+% 1 1 0 0668d4f465c1d7800c185bb98c34c544
+
+@ 0 8 0 00d9ce1d073cfd9f13e65ea208297780
++   entry .apply   `Bijection(map)`: bir eşlemden, tersini hesaplayan bir eşleşme
++   entry .indexable   `Applicable` örneği: bir eşleşme anahtarla indisler
++   entry #map   ileri yönlü eşlem
++   entry #transposition   değerlerden anahtarlara ters eşlem
++   entry #iterator   çiftler, ileri yönlü eşlemin sırasıyla
++   entry #-   bir anahtarı ve devrik girdisini kaldırır; birkaç anahtar için aşırı yüklenmiştir
++   entry #get   bir anahtardaki değer, bir stdlib `Option`'ı olarak
++   entry #flip   iki eşlemi de paylaşan ters eşleşme; iki kez çevirmek özgününü verir
+
+@ 0 1 0 06a3f49c55061f620e81c07ce33fc59a
++ entry .Segmentable   bitişik bir kısmı `Interval` ile alınabilen değerlerin tür sınıfı
+
+% 1 1 0 101c66efb61c2b961782d5232ec0e0e9
+
+@ 0 16 0 1a88a31abcdbbc310e0ef198bc0be915
++       `value is Segmentable` tek bir metoda, `segment(value, interval)`, ve sonuç için bir
++       `Segment` tür üyesine sahiptir: koleksiyonlar için düz koleksiyon türü (boş olmayan bir
++       listenin kesimi boş olabilir, bu nedenle hiçbir `Populated` damgası korunmaz) ve metinsel türler için
++       değerin kendi türü; bunu `Textual` sabitler, böylece biçemli bir metnin kesimi biçemini korur.
++       Her konumsal işlem — `segment`, `before`, `upto`, `from`, `after`, `keep`,
++       `skip`, `snip`, `tail` — onun üzerinde yazılmıştır. `List`, `Sequence`, dondurulmuş bir
++       dizi, bir stdlib `IndexedSeq` ve `Text` örnekleri companion nesnesindedir; `Chain`'in bilinçli olarak
++       hiç yoktur, çünkü kesimleme onu zorlardı; kendi tembel `keep` ve `skip`'ini taşır.
++       `concordance` kütüphanesinde gelir.
++   entry .indexedSeq   bir stdlib `IndexedSeq`, `slice` ile
++   entry .frozenArray   dondurulmuş bir dizi, `slice` yerine `ClassTag`'i ile kopyalanır
++   entry .sequence   bir `Sequence` (herhangi bir alt tür, bu nedenle damgalı bir sabit de uygundur), düz bir `Sequence`'a
++   entry .list   bir `List` (herhangi bir alt tür), düz bir `List`'e
++   entry .text   bir `Text`, `substring` ile, metnin uzunluğuna kırpılarak
++   entry #Segment   bir kesimin türü: düz koleksiyon ya da metinsel türün kendisi
++   entry #segment   bir değerin bir aralık içindeki kısmı
+
+@ 0 1 0 05330b14bd24730715aae296c3cb41d6
++ entry .Appendable   `xs :+ element`'in ardındaki tür sınıfı: tek öğelik büyüme
+
+% 1 1 0 0012e75db999894a048d28196c1a61cf
+
+@ 0 8 0 07238222d46e03ba1d315551b108bc6c
++       `self is Appendable by element` bir öğe ekler: sıralı biçimler için sona
++       (`List`, `Sequence`, `Chain`, dondurulmuş bir dizi) ve uçları olmayan bir `Set` için
++       üyelik eklemesi olarak. Koleksiyonun koleksiyonla birleştirilmesi symbolism'in
++       `Concatenable`'ıdır, `xs + ys`. Eklemesi tüm koleksiyonu yeniden kuran bir örnek —
++       `List` ve dondurulmuş dizi, ikisi de O(n) — `Dysasymptotic.LinearSize` işaretçisini talep eder;
++       böylece bir listeye ekleme yapan bir dosya `dysasymptotics.linearSize` içe aktarır ve bunu açıkça söyler; bir
++       `Sequence`, `Chain` ya da `Set` kapısız ekler. Alıcıda alt tür parametriktir; bu nedenle
++       damgalı, boş olmayan bir sabit damgasını korur. `concordance` kütüphanesinde gelir.
+
+% 2 1 0 0b28ddeffa04e78e1fa8829856e69b15
+
+% 3 1 0 135bce9d30fb33e51b10c93ff860421d
+
+% 0 1 0 0bf87a32fe9bce971e59d6ea8c2a0221
+
+% 0 1 0 11a54c60b13fec2014ffd68bf0f50705
+
+% 0 1 0 11a8e71c5f4441111fd5352b9eddd523
+
+% 0 1 0 0ef2fe39bcbd927401c72a99bdc404e9
+
+% 1 1 0 067ef1e1653b2d940ba9d749d9d9d2b8
+
+@ 0 6 0 16430718bfb4aa9d19f702d706f52d06
++   entry .list   bir `List`'i kopyalayarak ona ekler: `linearSize` kapısına bağlıdır
++   entry .sequence   bir `Sequence`'a ekler
++   entry .chain   bir `Chain`'e tembel olarak ekler
++   entry .set   bir `Set`'e bir öğe ekler
++   entry .frozenArray   dondurulmuş bir diziyi yeniden kurarak ona ekler: `linearSize` kapısına bağlıdır
++   entry #append   bir öğe eklenmiş koleksiyon
+
+@ 0 3 0 0dd36966a267d6ce09d42acbf7a73c49
++ entry .:+   `xs :+ element`: `Appendable` aracılığıyla bir öğe eklenmiş bir koleksiyon
++     `concordance` kütüphanesinde gelir. Bir `List` ya da dondurulmuş dizi üzerinde kapsamda
++     `dysasymptotics.linearSize` gerektirir, çünkü ekleme doğrusaldır.
+
+@ 0 1 0 138732ab51bf5b970e203833abe07b90
++ entry .Prependable   `element +: xs`'in ardındaki tür sınıfı: önde tek öğelik büyüme
+
+% 1 1 0 02ab087e25abe6260bb0a01c908f0590
+
+@ 0 8 0 096690c3b3e401bd1c1f0bc9e67dbd6a
++       `Appendable`'ın başa ekleyen karşılığı. Başa ekleme bir `List` ve bir `Chain` için O(1)'dir;
++       bu nedenle yalnızca dondurulmuş dizinin yeniden kurulması `Dysasymptotic.LinearSize` kapısına bağlıdır; bir
++       `Sequence` kapısız başa ekler. `concordance` kütüphanesinde gelir.
++   entry .list   `::` gibi bir `List`'in başına ekler
++   entry .sequence   bir `Sequence`'ın başına ekler
++   entry .chain   bir `Chain`'in başına tembel olarak ekler
++   entry .frozenArray   dondurulmuş bir diziyi yeniden kurarak başına ekler: `linearSize` kapısına bağlıdır
++   entry #prepend   önüne bir öğe konmuş koleksiyon
+
+@ 0 3 0 00e284b17b7f99c812f2817ce340d8ec
++ entry .+:   `element +: xs`: `Prependable` aracılığıyla başına bir öğe eklenmiş bir koleksiyon
++     Sağa birleşmelidir; bu nedenle alıcı öğedir, koleksiyon ise argümandır.
++     `concordance` kütüphanesinde gelir.
+
+@ 0 1 0 0d573a260a28e23611a6a0683f3bef14
++ entry .Scribe   her indisinin aralıkta olduğu kanıtlanmış, taze bir dizi üzerinde bir yazma tanıtıcısı
+
+% 1 1 0 0426eb4f25923b8d0a2c0c02ba6fd498
+
+@ 0 10 0 1165bd5e815f3d8d1c5a6eb23df53069
++       Bir `Scribe[element]`, sınırlı okumanın yazma tarafındaki karşılığıdır: `Array.scribe` ya da
++       `Array.collect`'in az önce ayırdığı bir dizi üzerinde opak bir tanıtıcı; yazmalara
++       (ve geri okumaya) yalnızca scribe'ın kendisine damgalanmış sıra sayılarıyla izin verir — bir
++       `i: Ordinal in scribe.type` ile `scribe(i) = v` — ve kendi imlecinde sıralı `append`'lere; bunlar
++       tam boyutlu bir arabelleğin sonunda kırpılır, boyutsuz birini ise büyütür. Bir çağıranın ulaşabileceği
++       hiçbir konum aralık dışında değildir ve ödünç veren, lambdası döndüğünde tek yazıcıyı emekliye ayırdığı için
++       sonucu dondurmak kopya gerektirmez. Bir scribe `Countable`'dır; bu nedenle sınırlı tarama
++       ailesinin tamamı (`iterate`, `spot`, `lead`, `pare`, `retrace`) ve `lattice` doğrudan
++       ona uygulanır. `concordance` kütüphanesinde gelir ve `soundness` şemsiye modülüne
++       dışa aktarılmaz: `import rudiments.*` ya da `import rudiments.{Scribe, scribe}`.
+
+% 2 1 0 111c6b769e9b32ed0374c96dbc6b579b
+
+% 0 1 0 1b37cbc63d64b0a31268700657abfadb
+
+% 1 1 0 00cc9ac3f75593f208b44d40daab7ed9
+
+% 0 1 0 099a245f4b461b9f16fea7de35561733
+
+% 0 1 0 0619683095c7ac4f19da1cd620f96cdf
+
+% 0 1 0 0a58d2b91b6ab5220cf3a7042469e024
+
+% 0 1 0 04127fc204e7b6b417b7bd950902f559
+
+% 0 1 0 1931c8d8ad311abd000202e4559841fc
+
+% 1 1 0 0aba5ff1cae5244a0c8c93b7ffc5023f
+
+% 0 1 0 036272047b09ae7515113fb5cb5d34fc
+
+% 0 1 0 03452cd9c32155f319c5a49a3fe63f69
+
+% 0 1 0 1aad5137a790d48a00fa8ec28ca06aec
+
+% 0 1 0 009247110c41171a027d2ad242b06d26
+
+% 0 1 0 1fd9766e21a893991b57463fb451f537
+
+% 0 1 0 0b5b8cbb6010e0ee074cb62d1cd8f488
+
+% 1 1 0 12a82291a6605bab02d1b077bf233034
+
+% 0 1 0 0f6de79b4633b4bf16fd96f8e4f8985f
+
+% 0 1 0 0ed0879315885e1516f3aacb226bf176
+
+% 0 1 0 1185ed626bfeebc61c5da7c09b8e0324
+
+% 1 1 0 177a52d428bd207f1fbdee0eaeffd83c
+
+% 2 1 0 0d53e48d12c1f6500baaa334542001b1
+
+@ 0 2 0 10edd69970ec4019018b3fe52f370d75
++       Bayt scribe'ı ayrıca, tüm bir değeri tek bir kapasite denetimiyle yazan
++       `appendVarint` ve `appendUtf8` metotlarına sahiptir.
+
+% 0 1 0 1aa8d125363a8a491af3e35f32479ae3
+
+% 0 1 0 0744d36044a6ee7f0f4841d1c2027f33
+
+% 0 1 0 09b47ccc21ac248800fedddb8dbc00cc
+
+@ 0 1 0 13179e2e30221efe13ed7c8816f2be2a
++   entry .Core   bir scribe'ın ardındaki taşıyıcı: arabellek ve imleci
+
+% 1 1 0 16ea6ef1ce25accf01047d5261b75fb5
+
+% 2 1 0 1f98a4512f835cc2115116ae80eaca90
+
+@ 0 27 0 012d8cde5632554d13075f76b8c65c23
++         Doğrudan kullanım için değildir: yalnızca inline ödünç veren ve erişimciler çağıranların paketlerinde
++         açıldığı ve onu adlandırmaları gerektiği için public'tir. Arabelleği türsüz olarak, ekleme imleci
++         `mark`'ı ve scribe'ın büyüyüp büyümediğini tutar.
++     entry #mark   ekleme imleci
++     entry #buffer   türsüz arka dizi
++     entry #growable   sondan öteye eklemelerin arabelleği büyütüp büyütmediği
++   entry .countable   bir scribe'ın boyutu arabelleğinin uzunluğudur; bu nedenle sınırlı tarama ailesi ona uygulanır
++   entry .apply   `Scribe(buffer)` tam boyutlu bir scribe üretir; `scribe(i)` damgalı bir sıra sayısında geri okur
++       Adı paylaşan iki aşırı yükleme. Companion nesnesinde `Scribe(buffer)`, değişebilir bir
++       JVM dizisini tam boyutlu bir scribe olarak sarmalar — `Array.scribe`'ın kullandığı, büyümek yerine
++       kırpan üretici. Bir scribe üzerinde genişletme olarak `scribe(i)`, bir
++       `i: Ordinal in scribe.type` konumundaki öğeyi sınır denetimi olmadan geri okur, çünkü damga aralığı kanıtlar.
++   entry .varintLength   bir `Long`'un LEB128 kodlamasının kaç bayt tuttuğu, 1 ile 10 arası
++   entry .varintInto   bir `Long`'u bir JVM bayt dizisine bir konumda LEB128 olarak yazar ve sonraki konumu döndürür
++   entry .utf8Length   bir dizenin UTF-8 kodlamasının uzunluğu, kodlamadan
++       Bir vekil çifti dört baytlık tek bir dizi, tek başına bir vekil ise JDK kodlayıcısının
++       yerine koyduğu `?`'nin tek baytı olarak sayılır.
++   entry .utf8Into   bir dizeyi bir JVM bayt dizisine bir konumda UTF-8 olarak kodlar ve sonraki konumu döndürür
++   entry .update   `scribe(i) = value`: scribe'a damgalanmış bir sıra sayısına sınır denetimi olmadan yazar
++   entry .append   bir scribe'ın imlecine yazar ve imleci ilerletir: bir öğe, dondurulmuş bir dizinin tamamı ya da bir dizinin bir penceresi
++       `append(value)` bir öğe yazar; `append(array)` dondurulmuş bir diziyi kopyalar; `append(array,
++       from, count)` bir dizinin bir penceresini kopyalar; daha büyük bir bloğun bir dilimini ekleyen
++       çerçeveleme biçimleri için. Tam boyutlu bir scribe'da sondan öteye bir yazma düşürülür; boyutsuz bir scribe
++       ikiye katlanarak büyür.
++   entry .mark   `scribe.mark`: şimdiye kadar bir scribe'a eklenen öğe sayısı
++   entry .place   `scribe.place(array, at)`: dondurulmuş bir diziyi damgalı bir konuma kopyalar ve kaç öğenin sığdığını döndürür
++       Kopya scribe'ın sonuna kırpılır ve ekleme imlecini hareket ettirmez.
+
+@ 0 3 0 08a90da4569ad68e085eeed55d103a1b
++ entry .appendVarint   `scribe.appendVarint(long)`: bir bayt scribe'ına bir LEB128 varint ekler
++     Tek bir kapasite denetimiyle yazılan bir ile on bayt; 128'in altındaki bir değer olduğu
++     tek bayt olarak eklenir. `concordance` kütüphanesinde gelir; şemsiye modüle dışa aktarılmaz.
+
+@ 0 4 0 0d278120dfdc114c0a18d0795efbf6ed
++ entry .appendUtf8   `scribe.appendUtf8(string)`: bir bayt scribe'ına bir dizenin UTF-8 kodlamasını ekler
++     Ara dizi olmadan, bir ASCII hızlı yoluyla doğrudan arabelleğe kodlanır; tek başına bir
++     vekil `?` olarak kodlanır. `concordance` kütüphanesinde gelir; şemsiye modüle dışa
++     aktarılmaz.
+
+@ 0 7 0 1ccdd0c870fe701a1844d979fd95608c
++ entry .scribe   `Array.scribe[element](size)(scribe => extent => …)`: ayır, bir scribe ödünç ver, dondur
++     `concordance` kütüphanesinde gelen, `Array` companion nesnesi üzerinde bir genişletme. Tam olarak
++     `size` öğelik bir dizi ayırır, bunun üzerinde bir `Scribe`'ı kapsamıyla birlikte bir
++     `Interval in scribe.type` olarak ödünç verir — böylece `scribe.iterate(extent)` ve `scribe(i) = v` toplamdır —
++     ve tek yazıcı olan lambda döndükten sonra dondurulmuş diziyi döndürür. `append` aracılığıyla
++     sondan öteye yazmalar düşürülür, asla büyütülmez: sonuç her zaman tam olarak `size`
++     uzunluğundadır. Öğe için bir `ClassTag` gerektirir. Şemsiye modüle dışa aktarılmaz: `import
+
+% 0 1 0 1a1830ea173aa6eb1eaa0fc2b57f558d
+
+% 2 1 0 0028c7f169f53ae91ecddecf0b1bbb86
+
+% 3 1 0 12e4ad49820580fc1adefc3be8980a05
+
+% 0 1 0 131b7078fa788d5914928ff900d90b64
+
+% 0 1 0 1f9fe3a6ba7de5ec033bddc95187970e
+
+% 0 1 0 04f8b52eb7b936ad1da79b3e504ede7e
+
+% 0 1 0 05c71502cccae5ff0e7c3b9d9e770025
+
+% 1 1 0 0e781b5e07af689d018f101451d04c8b
+
+@ 0 9 0 16c709ef2229ed89049b1e5efa369457
++ entry .collect   `Array.collect[element](hint)(scribe => …)`: tam olarak bir bloğun eklediklerinden oluşan bir dizi
++     `concordance` kütüphanesinde gelen, `Array` companion nesnesi üzerinde bir genişletme: uzunluğu önceden
++     bilinmeyen bir sonuç için büyüyebilen ödünç verici — her yerde başvurulan
++     `java.io.ByteArrayOutputStream`'in yerine, onun eşzamanlama maliyeti,
++     imkânsız `IOException`'ı ya da `toByteArray`'in her çağrıda yaptığı kopya olmadan. Scribe
++     `hint` öğeyle (en az 16) başlar, `append` gerektirdikçe ikiye katlanır ve sonuç, arabellek
++     tam olarak dolduğunda kopyasız dondurulur. Lambda damgalı bir kapsam almaz,
++     çünkü damgalanacak sabit bir kapsam yoktur: boyutsuz bir scribe
++     `append` ve `place` aracılığıyla yazılır. Şemsiye modüle dışa aktarılmaz: `import rudiments.collect`.
+
+% 2 1 0 1d7d94b2ff1df95c171b89d64b0efb68
+
+% 3 1 0 0aebc319b3ab30c019350d6b3a3c4633
+
+% 0 1 0 08288b8fd3de9931063f267df82ded5f
+
+% 0 1 0 070f79ed6730c4b40b079fa09f564956
+
+% 0 1 0 144076bb95e49f0d143b1c88125a4853
+
+% 0 1 0 0a71cccc5744238013517f252c16be85
+
+% 1 1 0 0b6381153a2a17ad0748ffd73065a3b6
+
+@ 0 1 0 1e7720f70f91b9f90a025f5b09de267c
++ entry .Scroll   ilkel türlerden (ya da herhangi bir şeyden) oluşan, kutulanmamış, `Int` ile indislenen büyüyebilir bir dizi
+
+% 1 1 0 0a13d99c00ba95e615c31f75cb20e894
+
+@ 0 8 0 1b3aed103d963c790e52e2d26f5a90a3
++       `Scroll[Int]()`, arka deposu kutulanmış referanslar tutan stdlib `ArrayBuffer[Int]`'in
++       kutulanmamış yerine geçenidir: somut öğe türündeki bir scroll ilkel bir JVM dizisini doğrudan
++       okur ve yazar; bu nedenle `scroll.append(1)` bir `iastore`'dur. Hesaplanmış
++       konumlara yazan ve ayrıştırmalar arasında yeniden kullanılan tanımlayıcı oluşturucuları ve biçem yığınları için
++       `Scribe`'ın kardeşidir: herkesçe oluşturulabilir, `clear` edilebilir ve
++       `length`'ine karşı denetlenen düz `Int` ile indislenir (aksi halde bir `IndexOutOfBoundsException`).
++       `freeze`, o ana kadarki öğeleri tam boyutlu dondurulmuş bir dizi olarak verir ve scroll'u
++       kullanılabilir bırakır. `concordance` kütüphanesinde gelir; şemsiye modüle dışa aktarılmaz, bu nedenle
+
+% 0 1 0 03c53e76f862cf6003f9742d9da2ad81
+
+% 2 1 0 1c2f11c2405d91bd1ccdba1ed184833b
+
+% 3 1 0 0bfc9d946f24058813fb39a885db1abb
+
+% 0 1 0 0624148bf54848f9022c856de4aadf66
+
+% 0 1 0 1d1d10126e8c749314788e3bd0d3898b
+
+% 0 1 0 0e3360120345563106df8579c9888a3e
+
+% 0 1 0 062aeb2a0bcb6c3a1c98c4bd2669fa51
+
+% 0 1 0 1d9f3e4dedb9d33201f95ff7bb7ce2ac
+
+% 0 1 0 1918dc4f65d189d116a2fd2fa4b433aa
+
+% 0 1 0 0e143a1317a2e898026eac693ea50cb2
+
+% 0 1 0 1057533327ecb6f213944b7eeb34e82c
+
+% 1 1 0 023533307e7139eb1396d34a052a673f
+
+% 0 1 0 16fabe80158479210589a2063b025141
+
+@ 0 1 0 0d95fdc49f7c80bd01bd411f643a3707
++   entry .Core   bir scroll'un ardındaki taşıyıcı: türsüz arabellek ve uzunluğu
+
+% 1 1 0 1e908079d7899d281702c8b0248ecff6
+
+% 2 1 0 00d21d58328154b8113af06657f90cef
+
+@ 0 16 0 03754967e09f524603e10bfda778b9c3
++         Doğrudan kullanım için değildir: inline erişimciler çağıranların paketlerinde açıldığı için public'tir.
++     entry #buffer   türsüz arka dizi
++     entry #length   tutulan öğe sayısı
++   entry .apply   `Scroll[element](capacity)` boş bir scroll oluşturur; `scroll(index)` bir öğeyi okur
++       Adı paylaşan iki aşırı yükleme. Companion nesnesinde `Scroll[element](capacity)` en az 16 yuvalı
++       boş bir scroll oluşturur ve öğe için bir `ClassTag` gerektirir. Bir scroll üzerinde
++       genişletme olarak `scroll(index)`, sıfır tabanlı bir `Int`'teki öğedir; uzunluğa karşı denetlenir
++       ve ötesinde `IndexOutOfBoundsException` fırlatır.
++   entry .length   `scroll.length`: bir scroll'un kaç öğe tuttuğu
++   entry .isEmpty   `scroll.isEmpty`: bir scroll'un hiç öğe tutmayıp tutmadığı
++   entry .update   `scroll(index) = value`: bir scroll'un uzunluğunun altındaki bir indisteki öğeyi değiştirir
++   entry .last   `scroll.last`: bir scroll'a en son eklenen öğe; boş bir scroll'da istisna fırlatır
++   entry .append   bir scroll'a bir öğe, başka bir scroll'un her öğesini ya da bir JVM dizisinin bir penceresini ekler
++   entry .retract   `scroll.retract(count)`: bir scroll'un son `count` öğesini unutur, kapasiteyi korur
++   entry .clear   `scroll.clear()`: bir scroll'un her öğesini unutur, kapasiteyi korur
++   entry .freeze   `scroll.freeze`: o ana kadarki öğeler, tam boyutlu dondurulmuş bir dizi olarak; scroll değişmez
+
+@ 0 1 0 0b810339d7d741951f314449eb3b5408
++ entry .Surveyor   indislenmiş bir koleksiyon üzerinde, koşuları ve konumları damgalı olarak dönen, adım tutan bir imleç
+
+% 1 1 0 00f5e6a047ae40140f5b90690d500bb4
+
+@ 0 10 0 0c25df8e118cf3d6001f6faec803dfb9
++       Bir `Surveyor`, sınırlı ayrıştırıcı imlecidir: kararlı, indislenebilir bir koleksiyon üzerinde
++       değişebilir bir konum; `value.survey { surveyor => … }` ile ödünç verilir ve her ürünü
++       koleksiyona damgalanır — koşular `Interval in value.type`, konumlar `Ordinal in value.type` olarak —
++       böylece sınır denetimi olmadan `apply`, `iterate` ve `segment`'e beslenir ve koşu uzunlukları
++       indis aritmetiğinden değil aralık boyutlarından gelir. Tarayan ayrıştırıcıların
++       vardığı biçimdir: `pace(_ == ' ')` boşlukları atlar ve ne kadar atladığını bildirir, `pace(_ != ':')`
++       bir sınırlayıcıya kadar tarar, `peek` geçerli öğeye göre dağıtım yapar, `next` bir öğe tüketir,
++       `matches` bir işaretçiyi sınar ve `glimpse` sabit bir ileri bakış ödünç verir. Çıplak konumda
++       hiçbir okuma sunulmaz; bu nedenle çağrılacak kısmi bir şey yoktur. `concordance`
++       kütüphanesinde gelir; şemsiye modüle dışa aktarılmaz (`import rudiments.{Surveyor, survey}`).
+
+% 2 1 0 05ccf2e65e75d0e60dc007b60dab1d7a
+
+% 3 1 0 1943ac968cf207ae02f00c27792c8495
+
+% 0 1 0 001a59c0422f73f90a787d3de4f2b71a
+
+% 0 1 0 06906807fb58cd08128be32388bf272f
+
+% 0 1 0 0b90ada8824b9cce0f0e37b6aec25796
+
+% 0 1 0 1d25350e9dbbe4db1332cd13924a95fe
+
+% 0 1 0 03a1f923022f5460080f0ece23b7e86f
+
+% 0 1 0 1e0e9b95e8bc065d0d00abccb2962901
+
+% 0 1 0 17f8a9f9b1a84d901e87b4d160e7a9d4
+
+% 0 1 0 0e472172ca4365340200cc2a5c211fb6
+
+% 1 1 0 13bda11534736bfc13113e48c08f6be6
+
+% 0 1 0 03aac2006e934f88094ad5ab8e03d880
+
+@ 0 14 0 1dad381cc79397280ae55bd9aa881f6d
++   entry #passed   koleksiyonun başından sayılan konum
++   entry #more   en az bir öğe kalıp kalmadığı
++   entry #advance   bir öğenin üzerinden geçer; tükenmişse false
++   entry #peek   geçerli öğenin bir yüklemi sağlayıp sağlamadığı, ilerlemeden; tükenmişse false
++   entry #next   `next(otherwise)(lambda)`: geçerli öğeyi lambdaya tüketir ya da tükenmişse `otherwise` verir
++   entry #take   en fazla `count` öğe tüketir ve gerçekte dolaşılan damgalı koşuyu döndürür
++   entry #matches   buradaki öğelerin bir eşitlik altında bir örüntüyle eşleşip eşleşmediği, ilerlemeden
++       `surveyor.matches(t"bcd") { (left, right) => left == right }`, herhangi bir `Countable` ve
++       `Applicable by Ordinal` örüntüye karşı öğe öğe karşılaştırır; örüntüdekinden daha az öğe
++       kalmışsa false.
++   entry #glimpse   sonraki `count` öğenin damgalı penceresi, ilerlemeden, ya da daha az kalmışsa `Unset`
++   entry #point   damgalı geçerli konum ya da tükenmişse `Unset`
++   entry #remainder   henüz geçilmemiş her şey, damgalı ve muhtemelen boş bir aralık olarak
++   entry #pace   bir yüklemi sağlayan öğe koşusunun üzerinden ilerler ve onu damgalı bir aralık olarak döndürür
+
+@ 0 7 0 1c65d25e327e1d5c0e394371d434560b
++ entry .survey   `value.survey { surveyor => … }`: bir koleksiyon ya da damgalı bir alt aralık üzerinde bir `Surveyor` ödünç verir
++     `Applicable by Ordinal` ve `Countable` olan her değer — bir `Text`, bir
++     `Sequence`, dondurulmuş bir dizi, bir `Scribe` — üzerinde, `concordance` kütüphanesinde gelen bir genişletme.
++     Tek argümanlı biçim `value.survey(range)`, surveyor'ı bir `Interval in
++     value.type` ile sınırlar (örneğin `value.extent.capped(4)` ya da `value.extent.beyond(2)`): aralığın
++     başında başlar ve sınırında tükenir; böylece koleksiyonun kendi uzunluğundan başka bir şeyle sınırlanan
++     bir tarama onu aşamaz. Şemsiye modüle dışa aktarılmaz: `import
+
+% 0 1 0 1a3abffecc0b9f7d10c3d0fd6666ccc5
+
+@ 0 1 0 061f8c4654ea9b5d026be70646ae095e
++ entry .Lattice   doğrusal bir koleksiyonun iki boyutlu adreslenmesi: damgalı aralıklar ve sıra sayıları olarak satırlar ve noktalar
+
+% 1 1 0 185a5df4333be6550f5fcca28975f79b
+
+@ 0 9 0 0f14e961aef2c7e11ae8629be445b61c
++       Bir `Lattice` kendisi hiçbir şeyi damgalamaz; bir koleksiyon için `(x, y)` koordinatlarından
++       doğrusal damgalı aralıklar ve sıra sayıları türetir; böylece her erişim sınırlı düzenekten geçer.
++       Yerini aldığı aritmetik, adımı genişlikten farklı olan `y*stride + x`'tir — piksel
++       düzlemleri, araya girmeli satırlar, alt örneklenmiş renklilik. `row(y)` bir satırı bir `Interval in
++       value.type`, `point(x, y)` bir konumu bir `Ordinal in value.type` olarak verir; her biri lattice dışında
++       `Unset`'tir ve `rows` her satırı indisiyle ziyaret eder. Ödünç veren yüksekliği
++       sığan tam satır sayısına kırpar; bu nedenle `row` ve `point` yapısı gereği toplamdır ve
++       sondaki kısmi bir satır lattice dışında kalır. `concordance` kütüphanesinde gelir;
++       şemsiye modüle dışa aktarılmaz (`import rudiments.lattice`).
+
+% 2 1 0 0fae1d0c9dd4ae931ad0b2480bbcebc2
+
+% 3 1 0 129a121ece6e4b5709d0e2b98345ab8e
+
+% 0 1 0 0bf68aae6c11b23b0ffdce76ac3c9980
+
+% 0 1 0 1d58359ff74e59e715acc4e49fba74df
+
+% 0 1 0 1be6527587b3db5a148feeaec479f91b
+
+% 0 1 0 139553c7c469e7db158f20b9f0f5374d
+
+% 0 1 0 1bb19472cb5722ab0e707e15e8718ecb
+
+% 0 1 0 13c890324b44d12c0317e4c688c6cd29
+
+% 0 1 0 0f6130ac4cbb0a2c0071228b7c5a74dc
+
+% 1 1 0 0d46ef9d8a8443e2188c933cc9546f9c
+
+% 0 1 0 09ca94c70a1efec307e2a980b31026cd
+
+@ 0 5 0 0bcc97e4dd0927ab1682c074b69edf71
++   entry #width   bir satırdaki öğe sayısı
++   entry #height   koleksiyona sığan tam satır sayısı
++   entry #row   `y` satırı damgalı bir aralık olarak ya da lattice dışında `Unset`
++   entry #point   `(x, y)`'nin doğrusal konumu damgalı bir sıra sayısı olarak ya da lattice dışında `Unset`
++   entry #rows   her satırı sırayla, indisi ve damgalı aralığı olarak ziyaret eder
+
+@ 0 6 0 08d36a1b7710c94d11318b738773a0c0
++ entry .lattice   `value.lattice(width, stride, offset) { lattice => … }`: `Countable` bir değer üzerinde bir `Lattice` ödünç verir
++     Adım en az genişliğe kırpılır (örtüşen satırlar birbirini takma adlandırırdı), dejenere bir
++     geometri sıfır yükseklikli bir lattice verir ve yükseklik `offset`'ten itibaren sığan tam
++     satır sayısıdır. `value.lattice(width)` baştan itibaren ardışık satırlardan oluşan bir lattice'tir.
++     Bir `Scribe` `Countable` olduğundan, onun üzerindeki bir lattice bir yazma tanıtıcısını adresler.
++     `concordance` kütüphanesinde gelir; şemsiye modüle dışa aktarılmaz.
+
+@ 0 6 0 0bb47b4a3d21bef61e8ca3ecd1a1f379
++ entry .pairs   bir koleksiyonu tam, ayrık çiftler halinde ziyaret eder ve sondaki kalanı damgalı bir aralık olarak döndürür
++     Herhangi bir `Countable`, `Applicable by Ordinal` değer üzerinde `xs.pairs { (a, b) => … }` her çiftin
++     öğelerini sırayla geçirir ve sondaki 0 ya da 1 öğeyi bir `Interval in
++     xs.type` olarak döndürür; bunu ardından `iterate` ya da `apply` kodeğin tanımladığı gibi işler. Bir `List` için
++     hem `dysasymptotics.linearSize` hem de `linearAccess` gerekir; bir `Sequence`, `Text` ya da dondurulmuş
++     dizi hiçbirini gerektirmez. `concordance` kütüphanesinde gelir; şemsiye modüle dışa aktarılmaz
+
+% 0 1 0 04bdf9d731fe47771edfd91040263c13
+
+% 2 1 0 0d183aefa193cc410e18b4596950f1b8
+
+% 3 1 0 1dd5eb5861431bec0a3e9501bbfe22ab
+
+% 0 1 0 045cb050cab877f90dfa50c0e9869be8
+
+% 0 1 0 034140ba1135937a006c27da995bbeeb
+
+% 0 1 0 0de1be3d49af471a07084bc14ad95f41
+
+% 0 1 0 05afac5ddec816bb0fbbabe8d41a707c
+
+% 1 1 0 04bfe202603d706118f24103358bf974
+
+@ 0 3 0 127675960d86a86e0057a762bd958dda
++ entry .triples   bir koleksiyonu tam, ayrık üçlüler halinde ziyaret eder; damgalı kalan 0 ile 2 öğe tutar
++     `pairs` gibi, üçer üçer. `concordance` kütüphanesinde gelir; şemsiye modüle dışa
++     aktarılmaz.
+
+@ 0 3 0 1d0882102b8ee38e0485031817d30342
++ entry .quads   bir koleksiyonu dörderli tam, ayrık gruplar halinde ziyaret eder; damgalı kalan 0 ile 3 öğe tutar
++     `pairs` gibi, dörder dörder. `concordance` kütüphanesinde gelir; şemsiye modüle dışa
++     aktarılmaz.
+
+@ 0 3 0 1e13582bf7b123c41b4bbafa231a4733
++ entry .quints   bir koleksiyonu beşerli tam, ayrık gruplar halinde ziyaret eder; damgalı kalan 0 ile 4 öğe tutar
++     `pairs` gibi, beşer beşer. `concordance` kütüphanesinde gelir; şemsiye modüle dışa
++     aktarılmaz.
+
+@ 0 3 0 03232a0c7b5addf30fe524f2d1eeb4c0
++ entry .octuples   bir koleksiyonu sekizerli tam, ayrık gruplar halinde ziyaret eder; damgalı kalan 0 ile 7 öğe tutar
++     `pairs` gibi, sekizer sekizer. `concordance` kütüphanesinde gelir; şemsiye modüle dışa
++     aktarılmaz.
+
+@ 0 4 0 1386a864c1ded95f0e4731ad6422867d
++ entry .adjacent   örtüşen her bitişik çifti ziyaret eder: sınır penceresi biçimi
++     `xs.adjacent { (left, right) => … }`, `(xs(0), xs(1))`, `(xs(1), xs(2))`, … çiftlerini sırayla geçirir;
++     dört öğe, `pairs`'in iki çift verdiği yerde üç çift verir ve ikiden az öğe hiçbir şey
++     vermez. `concordance` kütüphanesinde gelir; şemsiye modüle dışa aktarılmaz.
+
+% 2 1 0 09c2510bf4eca1bc1de18793d28fdaf2
+
+% 3 1 0 089adbc33e270abd1438d361bfb3dffd
+
+% 0 1 0 180d763d9e7af827102d3d4e56ddd476
+
+% 0 1 0 1d02fa391a513307171c7574dc40437e
+
+% 0 1 0 120513fab8e73ab90207dfb6f795c456
+
+% 0 1 0 023ac62009eb8ea502df1649555c7b63
+
+% 1 1 0 09eff49e6bb96a0b106b314cc83a7c32
+
+@ 0 1 0 0353f6d909b1f66b0db99f89eb733c26
++ entry .sizedMacros   `Sized` bir dizi üzerindeki sabit sıra sayısıyla okumanın ardındaki makro
+
+% 1 1 0 03a3b8c2824c3eea09e06d995fc2404d
+
+% 2 1 0 1b0a79799c184f060bf23e2cc2e960c0
+
+@ 0 7 0 0a0d03d39efa425c13ba0c195a5e33ad
++       Doğrudan kullanım için değildir. `read`, bir `Array[element] & Sized[n]` üzerindeki `apply` tarafından açılır:
++       inline edilmiş ağaçta sabit bir sıra sayısını — `z` aracılığıyla bir `Int` sabiti ya da adlandırılmış
++       sıra sayılarından `Prim` ile `Sept` arasındaki biri — tanır, onu `n` ile karşılaştırır ve doğrudan bir
++       okuma ya da _the ordinal i is beyond the array's proven length of n_ derleme hatasını üretir;
++       değişken bir sıra sayısı denetimli bir `Optional` okuması olarak üretilir. `concordance`
++       kütüphanesinde gelir.
++   entry .read   makro: kod derlenirken kanıtlanmış uzunluğa karşı denetlenen sabit bir sıra sayısı

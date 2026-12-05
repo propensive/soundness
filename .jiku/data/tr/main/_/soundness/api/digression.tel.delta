@@ -1,0 +1,70 @@
+jiku 2 language
+
+@ 0 6 0 1a339021d37ce1d31587c64334dafb93
++       ve `idempotent`, düz metin görüntülemeleriyle birlikte (`Showable` ve `Communicable`). Hiçbir
++       dosya okumaz, bu yüzden her platform için derlenir; varsayılan `StackTrace.Resolver` hiçbir şey
++       yapmaz ve her çerçevenin kaynağını bulmak için TASTy okuyan çözümleyici, hyperbole'daki
++       `stackResolutions.tastyStackResolution`'dır.
++     - `digression.ansi` — `StackTracePalette` ve `teletypeables` paketi: bir yığın izinin, bir çerçevenin,
++       bir metodun ve bir istisnanın renkli, tablo biçimli terminal görüntülemeleri.
+
+@ 0 7 0 17bb354860528c7a13282722937470c8
++       Bir `Codepoint` bir case class'tır; dolayısıyla aynı dosyayı ve satırı adlandıran iki tanesi eşittir
++       ve `idempotent` bir yeri bu şekilde tanır. `Findable` olduğundan, bağlamsal bir değer
++       olarak celbedilebilir.
++   entry .default   given'ın celbedildiği yerde makronun bulduğu biçimiyle çağrı yerinin konumu
++   entry #source   kaynak dosyanın, derleyicinin gördüğü biçimiyle tam yolu
++   entry #line   1'den başlayarak sayılan satır numarası
++   entry #text   dosyanın son yol bölütü ve satır, `app.scala:42` biçiminde
+
+@ 0 4 0 04f239cd0bf587fd00f56ad197c666d2
++           row  `InvalidChar(char)`  1  _a segment of the name may not contain the character `char`_
++           row  `InvalidStart(char)`  2  _a segment of the name may not start with the character `char`_  bir rakam
++           row  `EmptyName`  3  _a segment of the name cannot be empty_
++           row  `JavaKeyword(keyword)`  4  _a segment of the name cannot be the Java keyword, `keyword`_
+
+@ 0 4 0 0f6af87b7cfdba3b1156a75278f7662b
++       Bir yığın izi, `show` (`.showable`) ile hizalanmış düz metin olarak, bir ileti olarak
++       (`.communicable`) ve `digression.ansi` bileşeniyle, `teletype` ile renkli olarak
++       `teletypeables.stackTraceTeletype` aracılığıyla görüntülenir. Soundness'ın kendi hatalarının
++       yığın izi yakalayıp yakalamayacağını kapsamdaki `Diagnostics` given'ı belirler.
+
+@ 0 1 0 060523d106d04e131b398e0925537a6f
++ entry .StackTracePalette   bir terminal yığın izinin çizildiği renkler: ileti, dosya, metot, satır ve vurgular
+
+@ 0 5 0 02eb11d695cfee6a1448acba2857cc29
++       `teletypeables` görüntülemeleri için sRGB renklerinden oluşan bir `iridescence.Palette`; bulunduğu yer
++       `digression.ansi` bileşenidir: `#message`, `#file`, `#method` ve `#line` renkleri, bir
++       `#separator` ve çerçevelerin paketlerini sırayla renklendiren beş vurgu; böylece aynı paketten gelen
++       çerçeveler aynı rengi paylaşır. Companion nesnesinin `.default`'u örtük kapsamdadır; kişinin kendi
++       given'ı onu geçersiz kılar.
+
+@ 0 12 0 14d9fa997288a2c40e26b736180f0cb9
++   entry .default   siyah üzerine beyaz metin, deniz mavisi dosyalar ve satırlar, sıcak vurgular
++   entry #Form   paletin renk uzayı, `Srgb`
++   entry #message   istisna satırının ve `caused by:` ifadesinin rengi
++   entry #file   dosya adlarının rengi
++   entry #method   metot adlarının rengi
++   entry #line   satır numaralarının rengi
++   entry #separator   ayırıcıların rengi: `at`, `.`, `:`
++   entry #accent1   birinci paket vurgusu
++   entry #accent2   ikinci paket vurgusu
++   entry #accent3   üçüncü paket vurgusu
++   entry #accent4   dördüncü paket vurgusu
++   entry #accent5   beşinci paket vurgusu; altıncı bir paket yeniden birinciyi alır
+
+@ 0 1 0 1c09cb40807264a11d3f2c07f51fda4c
++ entry .teletypeables   yığın izlerinin, çerçevelerin, metotların ve istisnaların renkli terminal görüntülemeleri; ada göre içe aktarılır
+
+@ 0 11 0 14abd1ab8d4037900dda5e3e0dee3c7d
++   entry .stackTraceTeletype   kenarlıksız bir tablo olarak yığın izi: çerçeve başına bir satır, hizalı, pakete göre renklendirilmiş
++       İstisna satırı, ardından çerçeve başına bir satır — `at`, tek bir hizalı sütun olarak sınıf ve metot,
++       başka bir sütun olarak dosya ve satır ve çözümlenmiş bir çerçevenin alıntılanan kaynağı; bu,
++       terminal dar olduğunda ilk kaldırılan sütundur — her inline etme düzeyi için altında bir `↳`
++       satırıyla. Üstündekiyle aynı sınıftan bir çerçeve, tıpkı derleyici tesisatı gibi, soluk
++       gösterilir; nedenler `caused by:` ifadesinden sonra gelir.
++   entry .exceptionTeletype   kapsamdaki çözümleyiciyle yakalanan yığın izi olarak görüntülenen bir `Exception`
++       Bir `Text is Measurable` ve bir `StackTrace.Resolver` gerektirir ve
++       `.stackTraceTeletype` aracılığıyla görüntüler.
++   entry .frameTeletype   tek satırda tek bir çerçeve: kırk sütuna sığdırılmış sınıf ve metot, ardından dosya ve satır
++   entry .methodTeletype   `⌗` ile ayrılmış sınıfı ve metoduyla bir `StackTrace.Method`

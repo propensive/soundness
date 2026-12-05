@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 5 0 0329d11aadac560f1b273425623c5245
++ column  Gerekçe
++ column  Anlam
++ column  İleti
++ column  Çözüm
++ row  `↯/s.128.1.1`  `Malformed`  Öğenin metni vardı, ancak beklenen türde bir değeri göstermiyordu.  `↯/s.128.1.1 the XML could not be read because the text abc is not a valid Int`  İçeriği düzeltin ya da alanı onu kabul eden bir türde okuyun.
+
+% 0 1 0 09b0a986568a7aa902266995b18767ba
+
+@ 0 1 0 153fb584f821941d12de62a5d958de13
++ row  `↯/s.128.1.6`  `UnknownVariant`  Ayırt edici öznitelik, okunan toplam türünün hiçbir varyantını adlandırmıyordu.  `↯/s.128.1.6 the XML could not be read because circle does not name a variant of Shape`  Toplam türünün varyant adlarından birini kullanın ya da varyantı yeniden etiketleyin.

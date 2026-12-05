@@ -1,0 +1,575 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0a8319544e2ec9d2084ea275fc7a7f38
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1f58a0ebe9d5c3a91c97303a289457f4
++ info   para birimi türde bulunan para tutarları, vergili fiyatlar ve denetlenmiş ISIN'ler
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 072311343e49fde908023c89339ff466
++     _Plutocrat_ parayı, bir para biriminin alt birimlerinin sabit noktalı bir sayısı olarak, para birimi
++     türde olacak şekilde temsil eder: bir `Money in "EUR"` ile bir `Money in "GBP"` toplanamaz,
++     çünkü avroyu sterline eklemek bir toplam değil, bir hatadır. Bir para birimi içinde
++     tutarlar toplanır, çıkarılır, ölçeklenir, bölünür, karşılaştırılır ve toplamı tam olarak bütüne eşit olan
++     paylara ayrılır; bir `Price` ana tutarı ve vergisini ayrı tutar; bir tutar ise
++     kapsamdaki `Currency.Style`'a göre, para biriminin simgesiyle ya da ISO koduyla işlenir.
+
+% 2 1 0 12ea31803aa7bc00049db7000afb7f1f
+
+% 3 1 0 107dbe5c22ecff6f09c9a97b8bc0696f
+
+% 0 1 0 1164ae0ce1c1e0780026602ddf1809d8
+
+% 0 1 0 0ab865311279c5950b2f577701c35259
+
+% 0 1 0 1963cc3860b02ebf19c038fbc976ac3b
+
+% 0 1 0 1b0e879f71c09d2612d01a43a2162264
+
+% 0 1 0 12b9839401583e9e1dd867c544a48872
+
+% 0 1 0 190b65b085c485730f2b926c2a81c211
+
+% 0 1 0 19f15d0d8ec2a3670d30dda38163d685
+
+% 1 1 0 1fe4d9857851971e1a7605c7e1b18799
+
+@ 0 5 0 1c1c9d76c2880f3c18b058038f83602b
++     Bir para birimi, ISO kodunu, adını, simgesini ve bir ana birimdeki alt birim sayısını kaydeden
++     bir given'dır: `"EUR" is Currency of "Euro" in "€" over 100`; en çok işlem gören
++     otuz altısı `currencies` paketindedir ve bir başkası tek satırdır. Para birimleri arasında
++     dönüşüm yoktur: bir dönüşümün bir kuru, bir zamanı ve bir kaynağı vardır ve
++     programa bırakılır.
+
+@ 0 4 0 17cd92fe2450746d1de460d4da6e434f
++     Kütüphane finansın tanımlayıcılarını da denetler: bir menkul kıymetin uluslararası
++     tanımlayıcısı olan bir `Isin`, denetim basamağıyla birlikte derleme zamanında
++     `isin"…"` ile ya da çalışma zamanında `Isin(…)` ile doğrulanır; `Luhn` ise kart numaralarının
++     kullandığı Luhn basamağını hesaplar ve denetler.
+
+@ 0 5 0 02e791b3f4ae9e361b120f3d479a72d7
++     Kütüphane platformdan bağımsız tek bir kaynak kümesinden, `plutocrat.core`'dan oluşur.
++     Her şey `soundness` şemsiye modülüne dışa aktarılır. Para birimleri ve para birimi
++     stilleri `currencies` ve `currencyStyles` seçim paketlerindeki given'lardır ve `import currencies.*`
++     given'ları içe aktarmadığından adlarıyla içe aktarılır; ikisi de şemsiye modülün
++     aynı adlı paketleriyle birleşir.
+
+% 0 1 0 00ca4d00e25e636d07df6d8f3ecc2eb1
+
+% 0 1 0 0b335e9646b20e460c7e8f3f060d9742
+
+% 0 1 0 140f839de7dcf12b1f1873c1e3871845
+
+% 0 1 0 0407b75b72c7255a13c49bdc658a87bd
+
+% 0 1 0 16188c92c7a93f7310513636768a82ab
+
+@ 0 6 0 1d75488114cfa7de05341ea50c1241cf
++ entry .Money   bir para tutarı: türünde para birimi bulunan, bir para biriminin alt birimlerinin tam sayısı
++     `Money`, bir `Long` üzerinde tanımlı, buradan dışa aktarılan `plutocrat.internal.Money` opak türüdür.
++     `Money in "EUR"` bir avro tutarıdır; yalın bir `Money` ise belirtilmemiş bir para biriminin
++     tutarıdır ve her `Money in c` ona genişletilir. Bir tutar, bir para birimi uygulanarak oluşturulur:
++     `Eur(3.01)`, en yakın alt birime yuvarlar; ya da alt birim sayısından
++     `Money["EUR"](301L)` ile oluşturulur.
+
+% 2 1 0 069fd1743bf6f6121e128bd5ef26ab52
+
+% 3 1 0 16beb947864a6b670d15bee52b43612b
+
+% 0 1 0 01dc4217f16c12d019d17434c549e87d
+
+% 0 1 0 1216f5221388d2b605ad749e51aa65a1
+
+% 0 1 0 01fabbb535b521600810044462bdb158
+
+% 0 1 0 078bb1b9e07184db07af6549ced46163
+
+% 0 1 0 177471f0797195ed018a1d7244447240
+
+% 0 1 0 0288b3880aad582416d984b1fc33aa31
+
+% 0 1 0 07ce89a41bc6f05c1a90e5f353d1400d
+
+% 0 1 0 1ff48870a96827d0178ff31df9a5554c
+
+% 1 1 0 1afdcff569adf52915afcf4fd9030c84
+
+@ 0 3 0 1a7b636ba8e1287a02b668915a4974e5
++     İşleçler aynı para biriminden iki tutar alır; bu yüzden para birimlerini karıştırmak bir derleme
++     hatasıdır. Bir sayıya bölme sıfıra doğru, tam alt birimlere keser; `share` ise
++     hiçbir şey kaybetmeyen bölmedir.
+
+@ 0 6 0 17334a2e6a3aa87d012e03250c52fc90
++     Üç harfli para birimi kodu `Long`'un en üstteki on beş bitine, tutar ise
++     alt birim cinsinden alttaki kırk dokuz bite yerleştirilir; böylece bir tutar, türü genişletilmiş
++     olsa bile para olarak geri elde edilebilir (`money.currency` `t"EUR"` verir) ve
++     en büyük tutar yaklaşık 2,8 × 10¹⁴ alt birimdir. Temsil bir `Long` olduğundan
++     `toString` paketlenmiş sayıyı verir: bir tutarı bir `Currency.Style` altında `show` ile
++     ya da `¤EUR301ₘ` veren `inspect` ile işleyin.
+
+@ 0 2 0 1febf784e4ad48c50a4db5a6c60237bd
++     Bir tutar üzerindeki, `plutocrat.internal` içinde bulunan genişletmeler `currency`, `value` (alt
++     birim sayısı), `tax` ve `share`'dir.
+
+@ 0 5 0 0c4ebd3d911b0b52000f8e6422fc116a
++ entry .Isin   doğrulanmış ve bir `Long`'a paketlenmiş bir Uluslararası Menkul Kıymet Tanımlama Numarası
++     `Isin`, buradan dışa aktarılan `plutocrat.internal.Isin` opak türüdür. Bir ISIN on iki
++     karakterdir: iki harfli bir ülke kodu, rakamlar ve büyük harflerden oluşan dokuz karakterlik bir
++     ulusal numara ve Luhn algoritmasıyla hesaplanan bir denetim basamağı. Bu türün bir değeri
++     her denetimden geçmiştir ve tutmanın ya da karşılaştırmanın maliyeti bir `Long`'unkinden fazla değildir.
+
+% 2 1 0 1200ca50f5c2aac00c8d80a975217d2a
+
+% 3 1 0 0025a716fe19c8b81250997e6fc36c1b
+
+% 0 1 0 15ad72895dd42c88120f5a09481f0629
+
+% 0 1 0 1351b04171e3afcb0f386871f1dfba09
+
+% 0 1 0 0171c3de4cb892a2016e294d570445ca
+
+% 0 1 0 0ae9f55f6147226a0996daba9ad07a40
+
+% 1 1 0 072882ec4e9de8030f5e269dc38fbb0c
+
+@ 0 2 0 052da19ec4856df0062909b47cc06fbd
++     `isin"…"` bir değişmezi derleme zamanında denetler; `Isin(text)` ise çalışma zamanında denetler ve
++     `Isin.Error` bildirir. Bir `Isin`, onu üretecek interpolatör olarak incelenir:
+
+% 0 1 0 181b8480ffb35463085c6a0ed94087a8
+
+@ 0 5 0 06532bc8bb79ee8c0e9ad07b1875d8fa
++ entry .isin   `isin"…"` interpolatörü: kod derlenirken denetlenen bir ISIN
++     `isin"GB00BH4HKS39"` değişmezini kod derlenirken, `Isin(…)` ile aynı
++     denetimlerle doğrular ve bir başarısızlığı `Isin.Error`'ın iletisini taşıyan bir derleme hatası
++     olarak bildirir; örneğin _the ISIN number is not valid because its last digit
++     failed the Luhn check_. Yerine koyma kabul etmez.
+
+% 2 1 0 10df69c657e63a6c01f1096a3c2d6bbb
+
+% 3 1 0 153a89c038b8f1981de8507607aa166b
+
+% 0 1 0 144fbb38b24240c50ce3e39aea7d43ec
+
+% 0 1 0 09586dd5ab0825b70af51fe9327cf8b8
+
+% 1 1 0 1f1e6328df86edd213dbea74fc0e67c0
+
+@ 0 1 0 01831c8991a7e38e0fe19715df4b1a44
++ entry .Currency   bir para birimi: ISO kodu, adı, simgesi ve alt birim sayısı, bir given olarak
+
+% 1 1 0 0c6be9c9c2073f810b9ab7f5652ec20a
+
+@ 0 2 0 1e7a7bc6905d278807dfa209e7fe7c4d
++       Bir para birimi, türü tüm bilgilerini değişmez türler olarak taşıyan ve
++       tutarlar oluşturan bir given'dır:
+
+% 2 1 0 04ab162c9281b05014f8908ea1284ecc
+
+% 3 1 0 1e794cb913b847ec16f5189ae2227a49
+
+% 0 1 0 03f12f5b933b3ba61d93b1ceeb5a3f74
+
+% 0 1 0 0fecaae7e647a20315dc4a0792ea0d0e
+
+% 1 1 0 001f5516721d229e1e81bb8b2f420d8b
+
+@ 0 5 0 1b59296c1f16d54002d52234cfe67c0c
++       `Self` ISO 4217 kodu, `Topic` ad, `Form` simge, `Transport` ise bir ana birimdeki
++       alt birim sayısıdır. Kod üç büyük ASCII harfinden oluşmalıdır, çünkü
++       her tutarın içine paketlenir. Standart para birimleri
++       `currencies` paketindedir ve her biri adıyla içe aktarılır; kapsamdaki bir `Currency`, aynı zamanda
++       `Money`'nin `show`'unun ve sıfırının ihtiyaç duyduğu şeydir.
+
+% 0 1 0 102c4a76074a50ab1ef295378874df39
+
+% 1 1 0 0effa39d9276bc6712ab1332871b58e4
+
+@ 0 4 0 1457b760255672801ebd54e9a9fddde3
++   entry .apply   given'ın bildirilen türündeki değişmez türlerden bir para birimi oluşturur: `= Currency()`
++       Dört bilginin tümü sonucun atandığı türden okunur; böylece bir para birimi
++       yalnızca türüyle bildirilir.
++   entry .Style   bir tutarın nasıl işlendiği: para biriminin simgesiyle ya da koduyla
+
+% 1 1 0 1b45d43a557b96c00d85a80512634ffc
+
+@ 0 2 0 19f3e41d26350ad30d04a587a22c7a3a
++         Kapsamdaki bir `Currency.Style`, `Money`'nin `Showable`'ının kullandığı şeydir. `currencyStyles`
++         paketinde adıyla içe aktarılan iki tane vardır:
+
+% 0 1 0 0af85d2d4584af9d12bb8605bb68e43c
+
+% 0 1 0 0118ebd67e1219af1a4264c3a2de9e69
+
+% 1 1 0 180a769c3046e25701bad0523f9c07e6
+
+% 2 1 0 1025f2323b2e21a41976b178bc3c2302
+
+% 3 1 0 0f78730de4b6c9231674dce4692f4d94
+
+% 0 1 0 13e3386dba5b3e8110ba19dc0120e2e2
+
+% 0 1 0 0bee76bb669c391902e6b36372b1f539
+
+% 0 1 0 07434e86b03c90c91689bd92ec6aba0f
+
+% 1 1 0 0738e958c04f39f1096742a4456ff383
+
+% 2 1 0 0e98568a18ad1215116f356288293e2f
+
+% 3 1 0 1de633305294273604af3a65910a7f63
+
+% 0 1 0 0a2553b4c2edfe4d1f7e9b3f93042ba1
+
+% 0 1 0 1f87a0ff687ace38186611d3e968db02
+
+% 0 1 0 06815e163f7fc80707491a0170cb6846
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+@ 0 15 0 0dae81d14fad4ac81abebcb741157a25
++         Kişinin kendi stili, koddan, simgeden, ana birimlerden ve iki basamaklı
++         alt birimlerden metne bir lambdadır.
++     entry #format   bir tutarı para biriminin kodu ve simgesi ile ana ve alt birimlerinden işler
++   entry #Self   değişmez bir tür olarak para biriminin ISO 4217 kodu: `"EUR"`
++   entry #Topic   değişmez bir tür olarak para biriminin adı: `"Euro"`
++   entry #Transport   değişmez bir tür olarak bir ana birimdeki alt birim sayısı: `100`
++   entry #Form   değişmez bir tür olarak para biriminin simgesi: `"€"`
++   entry #code   para biriminin ISO 4217 kodu, `EUR`
++   entry #name   para biriminin adı, `Euro`
++   entry #symbol   para biriminin simgesi, `€`
++   entry #modulus   bir ana birimdeki alt birim sayısı, `100`
++   entry #apply   bu para biriminden, en yakın alt birime yuvarlanmış bir ondalık sayıdan bir tutar
++       `Eur(3.01)`, 301 sentlik `Money in "EUR"`'dur. Sayı bir `Double`'dır; modülle
++       çarpılır ve yuvarlanır; böylece para biriminin sahip olduğundan fazla ondalık basamağı olan bir değişmez
++       reddedilmek yerine yuvarlanır.
+
+@ 0 1 0 0568f88a0236c43c0d000da17316c4ce
++ entry .Price   vergisi ayrı tutulan bir tutar: bir ana tutar ve bir vergi
+
+% 1 1 0 1f534c8251af0aa61f393d141e51c1b1
+
+@ 0 3 0 181759afed15d71f0421febd4b32b32e
++       Bir `Price in "GBP"` vergi hariç tutarı ve vergiyi ayrı ayrı tutar; böylece satıcının,
++       alıcının ve vergi idaresinin rakamlarının her biri bölmeyle yeniden oluşturulmak yerine
++       tam olur. Genellikle bir tutar üzerinde `tax` ile oluşturulur.
+
+% 2 1 0 0cb0b052865635530570135caa84d680
+
+% 3 1 0 00979ed76d035a9d075699d73425efac
+
+% 0 1 0 00b4528a81acc269157e07486f526390
+
+% 0 1 0 044e8b694921fbbf12e40fed821427c4
+
+% 0 1 0 03ea397c6d634b2a1d21167a93f8b4c1
+
+% 0 1 0 1c81e2a88f9b554a195ac3b82d61a5d4
+
+% 0 1 0 02bfbeed0dde6f801c9db8d58bab19ad
+
+% 1 1 0 1fb58cc8b82d31f81217ba3d6cf754a5
+
+@ 0 5 0 0cf2d2dba6b5950a0a05c9b627fe4bc7
++       Vergi, ana tutar çarpı orandır ve en yakın alt birime (yarım yukarı) yuvarlanır;
++       böylece 2,94 £'un yüzde yirmisi olan 0,588 £, 0,59 £ olur. Aynı para birimindeki fiyatlar bileşen bileşen
++       toplanır, çıkarılır ve negatiflenir ve bir `Double`'a bölünür (companion nesnesindeki anonim
++       bir given). Bir fiyatın `Showable`'ı yoktur: vergi dahil mi yoksa vergi hariç
++       tutarın mı gösterileceğine, `#inclusive` ya da `#principal` gösterilerek program karar verir.
+
+% 1 1 0 0b46b1d3b0847dbb07c38d03ee95304b
+
+@ 0 9 0 11c000fe43abc8870ca156a1c3973941
++   entry .apply   aynı para biriminden bir ana tutar ve bir vergiden bir fiyat
++   entry .addable   aynı para biriminden iki fiyatı, ana tutarı ana tutara ve vergiyi vergiye ekleyerek toplar
++   entry .subtractable   bir fiyatı aynı para biriminden bir başkasından bileşen bileşen çıkarır
++   entry .negatable   bir fiyatın hem ana tutarını hem vergisini negatifler
++   entry #Form   değişmez ISO kodu olarak para birimi
++   entry #principal   vergi hariç tutar
++   entry #tax   ana tutar üzerindeki vergi
++   entry #effectiveTaxRate   ana tutarın kesri olarak vergi
++   entry #inclusive   vergi dahil tutar: ana tutar artı vergi
+
+@ 0 1 0 1e70b1267fbc5abc0c17e6e92dc9691e
++ entry .Luhn   kart numaralarında ve ISIN'lerde kullanılan Luhn denetim basamağı
+
+% 1 1 0 1b8dc4e991103ed41b4aaa22777c9b2b
+
+@ 0 2 0 1520ef51b8ff62f418d90892181dbe4a
++       [Luhn algoritması](https://en.wikipedia.org/wiki/Luhn_algorithm) yanlış yazılmış tek bir rakamı
++       ve bitişik rakamların yer değiştirmelerinin çoğunu yakalar.
+
+% 2 1 0 174c99efd07b9f3c1f8d85915fca8134
+
+% 3 1 0 073829a3772f8c160d893f61bf53a5fe
+
+% 0 1 0 0ac121678d77c58515dc75ef3b695f8d
+
+% 0 1 0 1a2e1d82e45fb9000180495ec51434df
+
+% 0 1 0 1c369713365170791f8401651d624fa7
+
+% 1 1 0 0345ce4bcde5c82b0f2c7071c1e7b2f0
+
+@ 0 4 0 17e20effad3a35e118d93298102ec3a1
++   entry .digit   ondalık rakamlardan oluşan bir dizeye eklenecek denetim basamağı
++       Girdi yalnızca ondalık rakamlardan oluşmalıdır; başka karakterler anlamsız bir sonuç verir.
++   entry .check   bir sayının son basamağının, geri kalanı için doğru Luhn denetim basamağı olup olmadığı
++       Sayıyı `Text` ya da `Long` olarak alır. Boş metin `false`'tur.
+
+@ 0 1 0 10a331e90017a96519734aa653a88229
++ entry .currencyStyles   sağlanan para birimi stilleri; her biri adıyla içe aktarılacak bir given
+
+% 1 1 0 1a20b65a6d0e3e5c08221cd6191c12fc
+
+@ 0 3 0 0a5a5086bacf717014da69a3ed0b9881
++       Şemsiye modülün `currencyStyles`'ıyla birleşen bir seçim paketi. Bir tutarın gösterilebilmesi için
++       kapsamda bir `Currency.Style` gerekir ve örtük kapsamda hiçbiri yoktur: biri
++       adıyla içe aktarılır.
+
+% 2 1 0 1eca638f4d71cd6006a029a2ebbd2448
+
+% 3 1 0 19156eef4f1b9b7a10a1328edf87fcd7
+
+% 0 1 0 06d41685fa561a5811edd26c1a90cdb0
+
+% 0 1 0 060e2cd692e3c85317dd006cb74bec53
+
+% 0 1 0 10ac8f77233ea1e205e49d81d81e2403
+
+% 1 1 0 1838d7ffb106d69c16849f785b563a7f
+
+@ 0 5 0 02e98da6acf6197e145844679591cfe5
++   entry .localCurrencyStyle   tutardan önce para biriminin simgesi: `€3.01`
++       Para biriminin anlaşıldığı bir bağlama uyar; ancak birkaç para birimi aynı simgeyi
++       paylaşır (`$`, `kr`, `¥`).
++   entry .genericCurrencyStyle   tutar ve ardından ISO kodu: `3.01 EUR`
++       Belirsizlik içermez; bu yüzden birden fazla para birimi olan bir bağlama uyar.
+
+@ 0 1 0 0a8b4427c5575ec910bde6fb27b471f1
++ entry .currencies   en çok işlem gören otuz altı para birimi; her biri adıyla içe aktarılacak bir given
+
+% 1 1 0 06a47bdf28897714114cb94341f9c6f0
+
+@ 0 4 0 1e02e611b0536e780230b2a4294c4112
++       Şemsiye modülün `currencies`'iyle birleşen bir seçim paketi. Her üye bir para birimi için
++       given `Currency`'dir, ISO kodunun ilk harfi büyük yazılmış biçimiyle adlandırılır ve adıyla
++       içe aktarılır: hem bir tutarın `show`'unun ihtiyaç duyduğu kanıt hem de tutar oluşturan
++       değerdir.
+
+% 2 1 0 078cd85e91f957dc08207328503beec0
+
+% 3 1 0 19de69d00d6a6f7f1b8a006be91246ae
+
+% 0 1 0 1754e9540216fe6f0bdcd5ce036a37b0
+
+% 0 1 0 187e1e520abafe1b12aedacc4b1b39c8
+
+% 1 1 0 0d8bab419972968f117dd32cbdac2e84
+
+@ 0 39 0 0a9990234708bb220b9f6f10c3b339da
++       Buradaki her para biriminin modülü 100'dür; yen ve won gibi pratikte alt birimi
++       olmayanlar da dahil. Burada bulunmayan bir para birimi
++       `Currency()` ile bildirilir.
++   entry .Usd   ABD Doları, `USD`, `$` simgesiyle gösterilir
++   entry .Eur   Avro, `EUR`, `€` simgesiyle gösterilir
++   entry .Jpy   Japon Yeni, `JPY`, `¥` simgesiyle gösterilir
++   entry .Gbp   İngiliz Sterlini, `GBP`, `£` simgesiyle gösterilir
++   entry .Cny   Renminbi, `CNY`, `¥` simgesiyle gösterilir
++   entry .Aud   Avustralya Doları, `AUD`, `A$` simgesiyle gösterilir
++   entry .Cad   Kanada Doları, `CAD`, `C$` simgesiyle gösterilir
++   entry .Chf   İsviçre Frangı, `CHF`, `CHF` simgesiyle gösterilir
++   entry .Hkd   Hong Kong Doları, `HKD`, `HK$` simgesiyle gösterilir
++   entry .Sgd   Singapur Doları, `SGD`, `S$` simgesiyle gösterilir
++   entry .Sek   İsveç Kronu, `SEK`, `kr` simgesiyle gösterilir
++   entry .Krw   Güney Kore Wonu, `KRW`, `₩` simgesiyle gösterilir
++   entry .Nok   Norveç Kronu, `NOK`, `kr` simgesiyle gösterilir
++   entry .Nzd   Yeni Zelanda Doları, `NZD`, `NZ$` simgesiyle gösterilir
++   entry .Inr   Hindistan Rupisi, `INR`, `₹` simgesiyle gösterilir
++   entry .Mxn   Meksika Pesosu, `MXN`, `$` simgesiyle gösterilir
++   entry .Twd   Yeni Tayvan Doları, `TWD`, `NT$` simgesiyle gösterilir
++   entry .Zar   Güney Afrika Randı, `ZAR`, `R` simgesiyle gösterilir
++   entry .Brl   Brezilya Reali, `BRL`, `R$` simgesiyle gösterilir
++   entry .Dkk   Danimarka Kronu, `DKK`, `kr` simgesiyle gösterilir
++   entry .Pln   Polonya Zlotisi, `PLN`, `zł` simgesiyle gösterilir
++   entry .Thb   Tayland Bahtı, `THB`, `฿` simgesiyle gösterilir
++   entry .Ils   İsrail Yeni Şekeli, `ILS`, `₪` simgesiyle gösterilir
++   entry .Idr   Endonezya Rupisi, `IDR`, `Rp` simgesiyle gösterilir
++   entry .Czk   Çek Korunası, `CZK`, `Kč` simgesiyle gösterilir
++   entry .Aed   Birleşik Arap Emirlikleri Dirhemi, `AED`, `AED` simgesiyle gösterilir
++   entry .Try   Türk Lirası, `TRY`, `₺` simgesiyle gösterilir
++   entry .Huf   Macar Forinti, `HUF`, `Ft` simgesiyle gösterilir
++   entry .Clp   Şili Pesosu, `CLP`, `$` simgesiyle gösterilir
++   entry .Sar   Suudi Riyali, `SAR`, `SR` simgesiyle gösterilir
++   entry .Php   Filipin Pesosu, `PHP`, `₱` simgesiyle gösterilir
++   entry .Myr   Malezya Ringgiti, `MYR`, `RM` simgesiyle gösterilir
++   entry .Cop   Kolombiya Pesosu, `COP`, `$$` simgesiyle gösterilir
++   entry .Rub   Rus Rublesi, `RUB`, `₽` simgesiyle gösterilir
++   entry .Ron   Romen Leyi, `RON`, `lei` simgesiyle gösterilir
++   entry .Pen   Peru Solü, `PEN`, `S/` simgesiyle gösterilir
+
+@ 0 1 0 1f4baac04c5838f51f408c61fab914cc
++ entry .internal   `Money` ve `Isin` opak türleri, companion nesneleri ve genişletmeleri ve `isin"…"` makrosu
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 5 0 19a7a8bc08547bff0351715e562a74ef
++       Bu nesne, `Money` ve `Isin`'in `Long` üzerinde opak olabilmesi için vardır: temsil yalnızca burada
++       görünür. İki tür de, `Money` ve `Isin` sayfaları ayrıntılı açıklamayı içeren `plutocrat` paketine
++       dışa aktarılır; genişletme metotları bu nesnenin
++       üyeleridir ve her tutar ya da ISIN için örtük kapsamdadır.
++   entry .Money   bir `Long` üzerinde opak bir para tutarı; bkz. `plutocrat.Money`
+
+% 1 1 0 187b2ab5c6298a3a0f69b94b9eee46a7
+
+@ 0 12 0 1ba6a14c57908a331358bd5522137581
++         Para biriminin kodu ve alt birim sayısı, tek bir `Long`'a paketlenmiş hâlde. Companion
++         nesnesi, tek bir para biriminin tutarları için aritmetik, karşılaştırma ve işleme given'larını tutar;
++         bu yüzden hiçbiri içe aktarma gerektirmez; her biri aynı para biriminden iki tutar alır ve
++         para birimlerini karıştırmayı bir derleme hatası yapan da budur.
++     entry .apply   para birimi tür argümanı olarak verilmiş, alt birim sayısından bir tutar
++         `Money["EUR"](301L)`, `Currency`'nin modülü ne olursa olsun 3,01 €'dur; herhangi bir `Currency` given'ı
++         gerekmez.
++     entry .underlying   genel sayısal kod için, bir tutarın temsilinin ilkel bir sayı olduğunun kanıtı
++     entry .showable   bir tutarı kapsamdaki `Currency.Style`'a göre, para biriminin simgesi ya da koduyla gösterir
++         Tutarın `Currency` given'ını (`currencies`'ten ya da bildirilmiş) ve bir
++         `Currency.Style`'ı (`currencyStyles`'tan) gerektirir. Alt birimler her zaman
++         iki basamakla yazılır.
+
+% 2 1 0 1503271d71976630038d9e272351e6b3
+
+% 3 1 0 08efdcfd224dfe910d2fe9fc2743774e
+
+% 0 1 0 07fbac1b8ae16fc2092051a828ebfad1
+
+% 0 1 0 03436b954cc0bdbc0d734708c58a20ec
+
+% 0 1 0 03e4708d7d1498121d244820ce86f387
+
+% 1 1 0 1541aa25dc4f56001be2c0dd9c44f068
+
+@ 0 18 0 0d90dd75d95697180df2f6a99b32a790
++         Negatif bir tutar doğru işlenmez: ana ve alt birimlerinin her biri
++         eksi işaretiyle yazılır.
++     entry .inspectable   bir tutarı tam olarak, para birimi kodu ve alt birimleri olarak inceler: `¤EUR301ₘ`
++         Kod değerin içine paketlendiğinden ne bir `Currency` ne de bir stil gerektirir.
++         `ₘ` sayının alt birim olduğunu işaretler; böylece 3,01 € üç yüz bir avro olarak
++         yanlış okunamaz.
++     entry .addable   aynı para biriminden iki tutarı toplar
++     entry .subtractable   bir tutarı aynı para biriminden bir başkasından çıkarır
++     entry .multiplicable   bir tutarı bir `Double` ile çarpar, en yakın alt birime yuvarlar
++     entry .divisible   bir tutarı bir `Double`'a böler, tam alt birimlere keser
++     entry .divisible2   bir tutarı aynı para biriminden bir başkasına böler, oranlarını bir `Double` olarak verir
++     entry .divisible3   bir tutarı bir `Int`'e böler, tam alt birimlere keser
++         Parçalara tam bölme için `share` kullanılır.
++     entry .orderable   aynı para biriminden iki tutarı `<`, `<=`, `>` ve `>=` ile karşılaştırır
++     entry .zeroic   bir para biriminin sıfır tutarı; `Currency` given'ını gerektirir
++         Tutarların `List(…).total` olarak toplanmasını sağlar; hiç tutar yoksa toplam sıfırdır.
++     entry .negatable   bir tutarı negatifler: `-Eur(1.99)`
++   entry .Isin   bir `Long` üzerinde opak bir ISIN; bkz. `plutocrat.Isin`
+
+% 1 1 0 07939a7caff2bb761951da63ed507d61
+
+@ 0 6 0 1b4bf02234fabad616b7a6d1225e373c
++         İki harfli ülke kodu ve dokuz karakterlik ulusal numara, bir `Long`'a paketlenmiş hâlde;
++         denetim basamağı ISIN işlenirken yeniden hesaplanır.
++     entry .apply   metindeki bir ISIN'i denetler, geçersizse `Isin.Error` bildirir
++         Bir `Tactic[Isin.Error]` gerektirir. Denetimler uzunluk, ülke kodu (iki
++         büyük harf), ulusal numaranın karakterleri (rakamlar ve büyük
++         harfler) ve Luhn denetim basamağıdır.
+
+% 2 1 0 15dc9d1a1d81ad4c02ea03bd917f8811
+
+% 3 1 0 1d6f623489d826691b4d25a8a001e81d
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 0 1 0 0f625644990da65c152ae19e0e5182f6
+
+% 1 1 0 00fac05d1213193b07636911a397942d
+
+@ 0 2 0 04af04bc776c64bf0f62f592a6c32faf
++     entry .inspectable   bir ISIN'i onu üretecek interpolatör olarak inceler: `isin"US0378331005"`
++     entry .Error   metin geçerli bir ISIN olmadığında bildirilir; hangi kuralı çiğnediğini söyler
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 6 0 1fdeb46fa8111afc12ce9486eeb80657
++           `↯/s.50.1` hatası: _the ISIN number is not valid because …_, nedenle birlikte: yanlış
++           uzunluk (_it had length 11, but it should be 12 characters long_), hatalı bir ülke
++           kodu, rakam ya da büyük harf olmayan bir karakter (konumuyla) ya da
++           son basamakta başarısız bir Luhn denetimi. `Isin(…)` tarafından bildirilir ve `isin"…"` tarafından
++           bir derleme hatası olarak raporlanır.
++       entry .Reason   geçersiz bir ISIN'in hangi kuralı çiğnediği
+
+% 0 1 0 1fa5966119e8ae1109b0dcda52a971aa
+
+@ 0 1 0 0777515db4777fcb044e1deabe572334
++             Hatanın alt numarası olarak numaralandırılır (yanlış uzunluk için `↯/s.50.1.3`):
+
+% 0 1 0 17a12efcb5b524961abe798015d06fdd
+
+@ 0 1 0 08cac11e5e41ebb9142e1f3a01d7d839
++             column  Durum
+
+% 0 1 0 06fd3409228a29500d6ca49d3f07d9d2
+
+@ 0 2 0 1b0a124206c199be0ba90a58f833661e
++             column  İleti
++             column  Not
+
+% 0 1 0 1189da36231d059b0e3363ff5fcf143b
+
+% 0 1 0 1d1fbb07ce716a7315a09850dc2efd7f
+
+% 0 1 0 1a096cb0522653e701cfd480ca073ee2
+
+% 0 1 0 09cf0767c8f8abe618d5f8ccc3395ffe
+
+% 0 1 0 0886f09d22a849f8174ec96cea203f24
+
+@ 0 18 0 019f7805f21d2a27119bc63a56e17ea1
++         entry #number   nedenin numarası, hatanın alt numarası
++       entry .communicable   bir nedeni, hatanın iletisini tamamlayan yan cümle olarak tanımlar
++       entry .InvalidCharacter   bir dizindeki, rakam ya da büyük harf olmayan bir karakter için neden
++       entry .BadCountryCode   iki büyük harf olmayan bir ülke kodu için neden
++       entry .WrongLength   on iki karakter uzunluğunda olmayan metin için neden
++       entry .LuhnCheck   son basamağı geri kalanın Luhn denetim basamağı olmayan metin için neden
++       entry #reason   metnin hangi kuralı çiğnediği
++   entry .currency   bir tutarın para biriminin, tutarın kendisinden okunan ISO kodu: `t"EUR"`
++       `Money` üzerinde bir genişletme; tutarın türü yalın bir `Money`'ye genişletilmiş olsa bile
++       kullanılabilir.
++   entry .value   alt birim sayısı olarak tutar: 3,01 € için 301
++       `Money` üzerinde bir genişletme.
++   entry .tax   bu tutarın ve bir orandaki vergisinin bir `Price`'ı: `Gbp(2.30).tax(0.2)`
++       `Money in c` üzerinde bir genişletme. Vergi, tutar çarpı orandır ve en yakın
++       alt birime yuvarlanır.
++   entry .share   bir tutarı, toplamı tam olarak ona eşit olan belirli sayıda paya böler
++       `Money in c` üzerinde bir genişletme. Paylar en fazla bir alt birim farklıdır ve
++       büyük olanlar önce gelir:
+
+% 2 1 0 049140896ec2d40b1034f1325807bc2c
+
+% 3 1 0 14921e32d8d51b830d025cea9cc2e93f
+
+% 0 1 0 03feb3af7b834e61019156afa08e8cb8
+
+% 0 1 0 18774c9f070da0bc073c2258924050c5
+
+% 0 1 0 1e82a914c7a7e155058342857a77bb86
+
+% 1 1 0 1df8220b9a4e09f6056783fcacdaa247
+
+@ 0 5 0 13a4e8866d47071c0e8b6152942e9411
++       Pay sayısı en az bir olmalıdır.
++   entry .countryCode   bir ISIN'in iki harfli ülke kodu: `t"US"`
++   entry .nsin   bir ISIN'in denetim basamağıyla birlikte ulusal numarası: son on karakter
++   entry .isin   on iki karakteri olarak bir ISIN: `t"US0378331005"`
++   entry .interpolator   `isin"…"`'in ardındaki makro

@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 8 0 155650acff16a34118650e7be0c1ea5f
++     Birkaç ad farklı bir nedenle yoktur: bir `export` onları sadakatle
++     yönlendiremez. rudiments'in `Scribe`/`scribe` ve `Surveyor`/`survey` adlarına ve zephyrine'in
++     `Region` ve `Slate` adlarına doğrudan `rudiments` ve `zephyrine` üzerinden erişilir; perihelion'ın
++     `wsClient` ve `wsSessional`'ı `perihelion`'dan adıyla içe aktarılır. Şemsiye modülün
++     bilerek dışında tutulan bir tanım, kaynağında `unexported` ek açıklamasını taşır
++     ve her kütüphanenin sayfası, adlarından hangilerinin dışa aktarılmadığını söyler. MathML öğe
++     türleri en üst düzeyde değil `Mathml` içinde durur, bu yüzden `import soundness.Mathml.*`,
++     MathML'in elle yazıldığı yerlerde çıplak öğe adlarını verir.
+
+@ 0 15 0 1ba3a3c303e2ab3315a250585c78b551
++     - *aşırı yüklenmiş* bir genişletmenin `export`'u yalnızca tek bir aşırı yüklemeyi yönlendirir, bu yüzden `thru`, `till`,
++       `tabulate` ve aralık `each`'i burada, her aşırı yükleme tek bir derleme biriminde olacak
++       şekilde bildirilir;
++     - tür sınıfı kanıtı bağımlı, öndeki bir `using` yan tümcesi olan bir genişletme — dizinden arındırma
++       grubu `apply`, `at`, `defines`, `confine`, `pick`, `unsafeAttested`, ayrıca
++       `define`, `omit`, `keep` ve `skip` — başarısız bir celbetmenin adayı elemesi için bu yan tümceye
++       gereksinim duyar ve bir yönlendirici onu taşıyamaz;
++     - bir yönlendirici yakalama ek açıklamalı bir inceltmeyi yitirir, bu yüzden zephyrine'in `via` ve `accepting`'i,
++       contingency'nin `throwUnsafely`'si ve scintillate'in dört `httpServers` given'ı
++       yakalama kümeleriyle birlikte açıkça yazılır;
++     - bir nesnenin `export`'u bir `def`'tir, yani bir opak türün içinden görülebildiği kararsız bir önektir;
++       bu yüzden koleksiyon companion nesneleri, parametreli tür takma adlarının
++       (`List`, `Sequence`, `Set`, `Map`, `Chain`) yanında kararlı `val`'lar olarak yönlendirilir;
++     - bir case class'ın `export`'u, bir terim olan kurucu vekilini de getirir, bu yüzden `assign` ve
++       `attribute` yalnızca tür takma adlarıdır ve terim adları anamnesis ile galilei'ye bırakılır.
+
+@ 0 6 0 112151c5e62bca941cd6b584847d72a8
++     **Belgelerin nasıl düzenlendiği.** Her paketin, adını taşıyan kendi sayfası vardır;
++     `soundness` üzerinden erişilen bir ad, onu tanımlayan paketin sayfasında belgelenir
++     ve her kütüphanenin sayfası, bileşenlerinden hangisinin neye katkıda bulunduğunu,
++     şemsiye modüle hangi seçim paketlerini yansıttığını ve hangi given'ların adıyla
++     içe aktarıldığını söyler. Bu sayfada şemsiye modülün kendine ait her bildirimi için ve given'ları
++     dışa aktarılmak yerine burada bildirilen iki seçim paketi için birer girdi vardır.
+
+@ 0 8 0 1f46d8978c5083081fa25076f142e3c5
++ entry .List   opak bağlı liste `proscenium.List`, companion nesnesi kararlı bir değer olarak
++     `type List[+element] = proscenium.List[element]` ve `val List = proscenium.List`: proscenium'un
++     sayfasında belgelenen Soundness listesi, şemsiye modülün adlandırdığı biçimiyle. Tür
++     parametreli bir takma addır, çünkü opak bir kurucunun çıplak bir takma adının içi görülmez
++     (`::`, `CanEqual` ve genişletme metotları onu farklı bir `List` olarak ele alırdı); ve
++     companion nesnesi `export` edilmiş bir `def` yerine bir `val`'dır, çünkü bir `def` öneki üzerinden
++     seçilen bir companion üyesi opak türün sağ tarafını görür ve standart kütüphanenin bütün
++     API'sini açığa çıkarır. `Nil`, `::` ve `#::` onun yanında yönlendirilir.
+
+@ 0 5 0 1f7853b97b4a73571e829a0d323fda06
++ entry .Sequence   opak dizinli dizi `proscenium.Sequence`, companion nesnesi kararlı bir değer olarak
++     `type Sequence[+element] = proscenium.Sequence[element]` ve `val Sequence =
++     proscenium.Sequence`: proscenium'un sayfasının anlattığı gibi, opak bir türün ardındaki değişmez bir `Vector`.
++     `List` ile aynı nedenlerle parametreli bir takma ad ve kararlı bir `val` olarak
++     yönlendirilir.
+
+@ 0 5 0 0326b450bee7f9191b352ab4b0ac6322
++     Bir `given` değil, eski tarz bir `transparent inline implicit def`'tir, çünkü bir
++     joker içe aktarma given'ları dışlar ve bu tanım `import soundness.*` yazan herkes için
++     kapsamda olmalıdır. `@scala.annotation.internal.diagnostic` ile işaretlenmiştir;
++     Proscala derleyicisi buna uyar; frontier'in sayfası sınırlarını ve ağacın biçimlerini
++     açıklar.

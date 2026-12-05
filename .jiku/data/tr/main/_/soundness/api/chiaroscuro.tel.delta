@@ -1,0 +1,58 @@
+jiku 2 language
+
+@ 0 12 0 0ece5d4de682cacc0c62ef9f263b2c8f
++     İşi üç tür sınıfı yapar. `Decomposable` bir değeri bir `Decomposition`'a dönüştürür — bir
++     `Primitive` yaprak, adlandırılmış alanlardan oluşan bir `Product`, öğelerden oluşan bir `Sequence` ya da varyantını saran
++     bir `Sum` — ve herhangi bir case class, enum, koleksiyon ya da isteğe bağlı değer için türetilir;
++     kalan her yaprak `Inspectable` üzerinden işlenir, böylece bir başarısızlık tam olarak
++     `.inspect`'in gösterdiğini gösterir. `Contrastable` iki değeri bir `Juxtaposition`'a dönüştürür — `Same`,
++     `Different` (`+2` gibi isteğe bağlı bir farkla) ya da etiketli çocuklardan oluşan bir `Collation` —
++     ve benzer şekilde türetilir; sayılar (işaretli farkı bildirir), kümeler (her tarafın yalnızca kendisinde
++     olanı bildirir), istisnalar ve metin için elle yazılmış temeller vardır. Diziler dissonance'ın diff'i
++     üzerinden hizalanır; böylece bir ekleme, sonraki her öğenin farklı olması olarak değil bir ekleme olarak,
++     değişen bir öğe ise değişen alana kadar ayrıştırılmış tek bir
++     değiştirme olarak gösterilir. `Similarity`, bu iyileştirme için "eşleştirilecek kadar benzer"
++     kavramının takılabilir biçimidir.
+
+@ 0 8 0 1226e545a26d62cd1203f2ebcd43de44
++       `contrast`'ın arkasındaki tür sınıfı. `.derived` given'ı şu sırayla çözülür: tür için bir
++       `Contrastable.Foundation` (sayılar, kümeler,
++       istisnalar, metin ve `Decomposition`'ın kendisi için elle yazılmış örnekler); alan alan
++       yan yana koyarak alan adıyla etiketlenmiş bir `Collation` üreten bir case class türetmesi; iki
++       varyantın ayrıştırmalarını yan yana koyan bir enum türetmesi; aksi halde ise iki değerin
++       `Decomposition`'larının yan yana konması; koleksiyonlar,
++       isteğe bağlı değerler ve iç içe yapılar bunu kullanır. Yalnızca bir `Showable`'a sahip bir tür
++       `Foundation.showable`'a düşer: eşitse `Same`, değilse gösterilen iki metnin `Different`'ı.
+
+@ 0 8 0 0d6926fe48be78260fbe883a740b51c2
++   entry .comparison   iki ayrıştırma dizisini bir diff ile, etiketli satırlardan oluşan bir `Collation` olarak hizalar
++       Her satır indisleriyle etiketlenir: her iki tarafta aynı indisteki bir öğe için `3`,
++       indisler farklı olduğunda `³╱₂` (üst simge sol, alt simge sağ), bir ekleme için
++       ` ╱₂`, bir silme için `³╱ `. Değiştirilmiş bir öğe özyinelemeli olarak yan yana konur; böylece
++       tek bir alanı değişmiş bir kayıt, o alanın farkı olarak gösterilir. Diff,
++       dissonance'ın on genişlikli pencereli `rdiff`'idir.
++   entry #juxtaposition   türün iki değerinin yan yana konması
++   entry #contramap   başka bir tür için, onu bu türe eşleyerek bir `Contrastable`
+
+@ 0 1 0 1090e05e1c783e2310ca8dd21a28db27
++ entry .Juxtaposition   iki değeri karşılaştırmanın sonucu: aynı, farklı ya da etiketli farklardan oluşan bir harmanlama
+
+@ 0 7 0 029bfbf7e442e8d0040664b58579ed9d
++       `Same(value)`, her iki taraf için tek bir metindir; `Different(left, right, difference)`
++       beklenen metni, gözlenen metni ve farkın isteğe bağlı bir özetini (`+2`,
++       `-{1}╱+{4}`) içerir; `Collation(typeName, comparison, left, right)`, çocuk yan yana koymalardan oluşan
++       etiketli bir listedir — bir çarpım için alan adları, bir dizi için indis etiketleri, metin için
++       karakter başına bir tane — ve iki tarafın tüm metinlerini içerir. Çocuklarının hepsi tek karakter olan
++       bir harmanlama bir metin karşılaştırmasıdır; terminal işleyicisi bunu bir tablo olarak değil
++       iki şeritli satır olarak gösterir.
+
+@ 0 1 0 094c77b5d5128ad218b084528229c514
++ entry .JuxtapositionPalette   işlenmiş bir yan yana koymanın kullandığı renkler, sRGB olarak
+
+@ 0 6 0 1e751faa6216a8131348f57022f8c3fe
++   entry #Form   renk biçimi: `Srgb`
++   entry #unaccented   bir tablonun çizgileri, kenar boşlukları ve kenarlığı
++   entry #informative   her iki tarafta aynı olan değerler
++   entry #subdued   vurgusu azaltılmış metin
++   entry #positive   beklenen taraf
++   entry #negative   gözlenen taraf

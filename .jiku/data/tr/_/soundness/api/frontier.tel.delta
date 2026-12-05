@@ -1,0 +1,225 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1839d307a452d6e40b6426e09bb0c989
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1d5d77e097f4a573135aea5c8b4ecee4
++ info   eksik bir given'ı, denenen adayların ve eşleşecek sınıf yolu given'larının bir ağacı olarak açıklar
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 4 0 15781cd8e8cd524117f24b34ea0c8644
++     _Frontier_, derleyicinin kısa _no given instance of type `T` was found_ iletisini aramanın
++     bir açıklamasıyla değiştirir: hangi adayların denendiği, onların kendi bağlamsal
++     parametrelerinden hangilerinin bulunamadığı ve sınıf yolunun başka bir yerindeki hangi given'ların — içe aktarılmamış
++     ya da bir seçim paketinde olan — eksik değeri sağlayacağı; her birini adlandıran içe aktarmayla birlikte.
+
+% 0 1 0 121f5d49fa83450310393c10f05ce4fa
+
+% 0 1 0 1b9261087ab5c65c00494e8c15158853
+
+% 0 1 0 003b0f83b764717304597eb74f0aacc5
+
+% 0 1 0 1a1aad2b12e3225a03151ad4b70d251e
+
+% 1 1 0 10f0167f8011fb52161242df18c834d2
+
+@ 0 6 0 0e4302b1c58e79600cb440ac0084a4ac
++     Her arama için bir aday olan, `[any] => any` türünde tek bir hepsini yakalayan given,
++     `explainMissingContext` aracılığıyla çalışır. Denendiğinde aramayı kendisi yeniden çalıştırır ve
++     ya aramanın kendisi olmadan başarılı olduğunu bulur — bu durumda başarısız olur ve
++     derleyicinin örneği tür çıkarımı bozulmadan seçmesine izin verir — ya da eksik olanın bir `Diagnostic`
++     ağacını oluşturur ve iletisi o ağacın işlenmiş hâli olarak sonlanır. Hepsini yakalayan given bir programa
++     hiçbir zaman bir terim katmaz: tamamen tanılama amaçlıdır.
+
+@ 0 7 0 078b94650e82336d0a4c194a77e1e2f2
++     Soundness'ın derlendiği Proscala derleyicisinde bulunan `@scala.annotation.internal.diagnostic`
++     ek açıklamasına dayanır. Onu taşıyan ve bir örtük arama sırasında sonlanan bir given,
++     sıradan bir aday gibi başarısız olur; bu yüzden `summonFrom`, varsayılan `using`
++     argümanları ve `NotGiven` onsuz olduğu gibi davranır; ancak derleyici hatalarını bir
++     `DiagnosticFailure` olarak saklar ve aramanın tamamı başarısız olursa bu ileti, derleyicinin
++     kendi iletisinin (ve herhangi bir `@implicitNotFound`'un) yerine aynen bildirilir. Ek açıklamaya sahip olmayan
++     bir derleyici altında hepsini yakalayan given kullanılamaz.
+
+@ 0 1 0 063ed4f4d045da3e04b5beaf4ec2366a
++     Hepsini yakalayan given iki yoldan biriyle kapsama alınır:
+
+@ 0 4 0 17473136a501065a08e47c2ac175fac4
++     - `import soundness.*`, `soundness.explainMissingContext`'i getirir; joker içe aktarmaya dahil olsun diye bir `given` değil, eski tarz bir `implicit
++       def` olarak tanımlanmıştır;
++     - `import frontier.context.explainMissingContext`, şemsiyeyi içe aktarmayan kod için
++       `given`'ı adıyla getirir.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 12921236bce385d40855562298c83f0e
+
+% 1 1 0 1ce8b8e2cc9e49dd052da87a9b8e52e8
+
+@ 0 5 0 0ad980165e6bd28b173fb26df2620255
++     `using` yan tümcelerinden oluşan bir zincirde gösterilen açıklama, en derindeki eksik değerin
++     — en içteki nedenin — açıklamasıdır, çünkü hepsini yakalayan given önce orada genişler. Bir açıklama
++     sınırlıdır: altıdan daha derin bir aday zinciri ya da bir açıklamada 256'dan fazla örtük arama,
++     izlenmek yerine eksik olarak bildirilir ve işlenen ağaç
++     100 satırda kesilir.
+
+@ 0 3 0 1995f22dc81cceef0ca99943218a7b68
++     Kütüphane tek kaynak kümesi olan `frontier.core`'dur. `Diagnostic` bilerek
++     `soundness` şemsiyesine dışa aktarılmaz; orada `harlequin.Diagnostic` ile çakışırdı:
++     ona `frontier.Diagnostic` olarak ulaşın.
+
+% 0 1 0 194151561e25ce5919101cdcc2b88ded
+
+% 0 1 0 0f221ed2717ac3a9100b15b50965dad6
+
+@ 0 1 0 143f892d26c7f152076ee372cd452cfa
++ entry .context   adıyla içe aktarılan, hepsini yakalayan `explainMissingContext` given'ını barındıran seçim paketi
+
+% 1 1 0 0250e6d3bec738dc1f6e99a441ce4524
+
+@ 0 3 0 1df638e1da7a94dd01c6a065c74420a9
++       Tek given'ı adıyla içe aktarılan bir paket, çünkü `import frontier.context.*`
++       given'ları içe aktarmaz. `soundness` şemsiyesini içe aktaran kodun ona ihtiyacı yoktur:
++       `import soundness.*` eşdeğeri olan `soundness.explainMissingContext`'i getirir.
+
+% 0 1 0 0d9fb0b7a1b2e2741a9a29ca5ceafd0b
+
+@ 0 10 0 13ba0b5714ff1e5017f905e65dccb707
++   entry .explainMissingContext   başarısız bir örtük aramayı adaylardan ve sınıf yolu önerilerinden oluşan bir ağaç olarak açıklar
++       `[any] => any` türünde, `@scala.annotation.internal.diagnostic` ile
++       işaretlenmiş bir `transparent inline given`; bu yüzden her örtük aramada bir adaydır.
++       Denendiğinde aramayı kendisi olmadan yineler: arama başarılı olursa hepsini yakalayan given
++       başarısız olur; böylece derleyici, tür değişkenleri hâlâ açıkken örneği kendisi
++       seçer; arama başarısız olursa hepsini yakalayan given işlenmiş bir `Diagnostic` ağacıyla sonlanır;
++       başka hiçbir aday başarılı olmazsa derleyici bunu hata olarak bildirir. Bir
++       `NotGiven[X]` hedefi için önemsiz biçimde başarılı olur; böylece derleyicinin aday başına olumsuzlaması
++       onu bir başarısızlığa çevirir ve kararı `NotGiven`'ın kendi örnekleri verir; `NotGiven[X]` tam olarak
++       hiçbir `X` olmadığında geçerlidir.
+
+% 2 1 0 06cf5b78f266969317260c70d1be036e
+
+% 0 1 0 00973241d22ea8a4012caaf81aeec69a
+
+% 0 1 0 08ee91ce048da1c30d2890f29f3caf49
+
+% 0 1 0 08ee91ce048da1c40d2890f29f3caf4a
+
+% 0 1 0 12689b8f01a131a817529a2fc39db27f
+
+% 0 1 0 001296c3f114510b1dcb0810a6100700
+
+% 1 1 0 173abe80ab8de7320a022afa3ad9a82f
+
+@ 0 3 0 040e488b9dfa1b2209cd459f85f02a20
++       İleti, en içteki neden olan eksik `B`'yi bildirir. Çok biçimli bir given için bir öneri,
++       onun tür parametresi bağlamalarını adlandırır (`textual = Char`) ve bir adayın `NotGiven[X]`
++       gereksinimi, onu ihlal eden given ile birlikte _prohibits X_ olarak gösterilir.
+
+@ 0 1 0 112679f98c94cf5e029814da099941fd
++ entry .Diagnostic   başarısız bir örtük aramayı tanımlayan önceden işlenmiş bir ağaç ve onun işleyicisi
+
+% 1 1 0 111ccd669e24327e0e2215c7b3f5a7e6
+
+@ 0 5 0 1af5b916d8cd9dbc0744090e38b9c065
++       Bir açıklamanın biçimden bağımsız bir modeli: her düğümün bir türü, zaten `Text` olarak
++       işlenmiş bir `#name`'i, isteğe bağlı bir `#label`'ı ve `#children`'ı vardır. Adlar
++       zaten işlenmiş olduğundan işleyicinin derleyici bağımlılığı yoktur ve aynı model,
++       bir başarısızlığı açıklaması gereken herhangi bir makro tarafından oluşturulabilir — Wisteria'nın genel türetmesi
++       her düğüme etiket olarak bir alan ya da varyant adı ekler.
+
+@ 0 2 0 0583359f1acf43ba1ad88239ce325dfc
++       Enum'un altı durumu onun düğüm türleridir; her biri bir ad, isteğe bağlı bir etiket ve
++       bir alt öğe listesi alır:
+
+% 0 1 0 16a4f2fae7bcd8cc1df54f58ca7e7d4d
+
+@ 0 9 0 10a5462555db93a905f090192d9fd9a6
++       column  Durum
++       column  İşlenmiş hâli
++       column  Düğüm
++       row  `Resolving`  _■ resolving T_  kök: çözümlenen tür
++       row  `Candidate`  _▪ candidate g_  kapsamda bulunan ve denenen bir given
++       row  `Requires`  _✗ requires T_  bir adayın bulunamayan bağlamsal parametresi
++       row  `Propose`  _▸ propose pkg.g_  sınıf yolunda bulunan, kapsamda olmayan ve değeri sağlayacak bir given
++       row  `Prohibits`  _⊘ prohibits X_  `X`'e açılmış bir `NotGiven[X]` gereksinimi; alt öğesi onu ihlal eden `Found`'dur ya da geçerli olduğunda alt öğesi yoktur ve etiketi `absent`'tır
++       row  `Found`  _✓ found T_  bulunan bir değer
+
+% 1 1 0 085a396440b94d5306c5eeced83a5004
+
+% 2 1 0 0673280dafa8be1405a02105a60e7489
+
+% 3 1 0 1b4080545ef535db03e59e50845d3623
+
+% 0 1 0 159b8d4e6cbaeaa113aac703fafd78db
+
+% 0 1 0 0c010ed7b57d2432034695f2df013319
+
+% 0 1 0 074caed5ee138b4b1f3de4bb9a5c300f
+
+% 0 1 0 0144d3b883890cf6199de2eb989393b7
+
+% 0 1 0 1ac6c91edfd6628f153d3499d8dd5942
+
+% 1 1 0 189bdac6354e2b190f71ebae5e8f5b8a
+
+@ 0 2 0 090a9e23fefe70e41403e95bb193df9c
++       `Diagnostic`, `soundness` şemsiyesine dışa aktarılmaz; orada
++       `harlequin.Diagnostic` ile çakışırdı.
+
+% 0 1 0 149718fb9e8fd11705bdc5d2784127e8
+
+@ 0 7 0 0f5e55e677ee66fd1d4195833f518f79
++   entry .render   bir tanılama ağacını bir başlık altında, en fazla bir satır sınırına kadar ANSI renkli metin olarak işler
++       Kök bir `Resolving` düğümü olmalıdır; bu, _■ resolving T_ satırını sağlar; başka herhangi bir
++       düğüm bir tanesine sarılır. `headline` varsayılan olarak _contextual value not found_'dır, `limit`
++       ise 100'dür: ağacın en fazla o kadar satırı yazılır; satırlar atlandıysa ardından
++       _… n more_ gelir. Zaten yazılmış olanla özdeş, yaprak olmayan bir alt ağaç
++       yalnızca ilk satırı olarak, _as above_ etiketiyle yazılır, çünkü geniş bir kapsamdaki bir açıklama
++       aksi hâlde binlerce satıra varabilir.
+
+% 2 1 0 019e19c47039c5bf1abf90decbf575e6
+
+% 3 1 0 09191a818f4814431c9d16f104a5c608
+
+% 0 1 0 03d6c89fab88062410e2e91683f1cc17
+
+% 0 1 0 0496797d163b904a1aee7903434fe546
+
+% 0 1 0 172dc24bf11f412d152e2648b4ff9f32
+
+% 1 1 0 04344e64d8e0e93c0151bedc6c1ff3a0
+
+@ 0 6 0 0beef1a9cb55de5b058ededce6df918f
++   entry .treeStyle   bir tanılama ağacının çizildiği kutu çizim stili
++   entry .expandable   bir `Diagnostic`'i bir ağaç olarak çizmek için alt öğelerine genişletilebilir kılar
++   entry #name   düğümün türünün ya da given'ının işlenmiş adı
++   entry #label   adın ardından gösterilen, bir alan adı ya da `absent` gibi isteğe bağlı bir ek açıklama
++   entry #children   düğümün alt düğümleri
++   entry #rebuild   aynı ada sahip, ancak yeni bir etiket ve alt öğeleri olan aynı türde bir düğüm
+
+@ 0 1 0 121f77e66ff8a44e0911ee9a30e423e0
++ entry .internal   `explainMissingContext`'in arkasındaki makro
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 7 0 0faa10a70af475360a95cad1e69d78dc
++       Doğrudan kullanım için değildir. Hepsini yakalayan given'dan makrosuna kadar her adım `transparent
++       inline` olmalıdır: tür denetimi sırasında yalnızca transparent inline çağrılar genişletilir, bu yüzden transparent olmayan
++       bir adım, hepsini yakalayan given denenirken makroyu genişletilmemiş bırakır ve arama
++       yanlışlıkla başarılı olurdu.
++   entry .explanation   açıklayan makronun transparent inline giriş noktası
++   entry .explain   bir aramayı yeniden çalıştıran ve onun `Diagnostic`'ini oluşturup işleyen makro
++   entry .NoCandidates   hiç adayı olmayan bir örtük arama başarısızlığıyla eşleşir ve onun açıklamasını verir
+
+% 0 1 0 0eb601d2d8703d0a0cbc3f0c257d69cf
+
+@ 0 2 0 1e1fd34ade08fb8e132b0c4df5ca9693
++         Makronun kullandığı, `quotes.reflect.ImplicitSearchFailure` üzerinde bir ayrıştırıcı nesne (extractor).
++     entry .unapply   bir aday içermeyen arama başarısızlığının, eğer öyleyse, açıklaması

@@ -1,0 +1,157 @@
+jiku 2 language
+
+@ 0 1 0 0141ab70aa7784f41e44f694bd889c1c
++ ## Genel Bakış
+
+@ 0 2 0 1b72ed9ebf92ddcb073c3a303abd44fb
++ Soundness birçok parçası olan tek bir kütüphanedir ve bu eğitimlerin her biri bir konuyu ele alır. Burada
++ bir okurun büyük olasılıkla ne yapıyor olduğuna göre gruplanmışlardır.
+
+@ 0 8 0 10a91004d6525a330a00b7c359e5c96b
++ Her eğitim örneklerini sırayla kurar ve bir örneğin çıktısı, örneğin ürettiği biçimde
++ onun altında gösterilir. Bir örneğin başarısız olması amaçlandığında bunun yerine derleyicinin hatası ya da fırlatılan
++ hata gösterilir. [Tür sınıfı][typeclass] ya da [strateji][strategy] gibi kesin bir anlamı olan bir sözcük,
++ sözcüğün kullanıldığı yerde görünen sözlükte tanımlanır. Her eğitim, ilgili eğitimlerin bir
++ listesiyle biter ve çoğu, tasarımlarının ardındaki felsefeye bağlantı verir:
++ [yapı gereği güvenlik](../../philosophy/safety-by-construction.md),
++ [doğrudan stil](../../philosophy/direct-style.md),
++ [dürüst imzalar](../../philosophy/honest-signatures.md) ve diğerleri.
+
+@ 0 1 0 02a54c7d1934e7ef12fa63a30dec9230
++ ### Temeller
+
+@ 0 27 0 072ede9fee7a74810f6bc5556b401006
++ - [Metin](text.md) — metin yazmak, dilimlemek, aramak ve işlemek; metinsel olan türlerle birlikte
++ - [Karakterler](characters.md) — kodlamalar, Unicode özellikleri, genişlikler ve grafem kümeleri
++ - [Sayılar](numbers.md) — denetimli aritmetik, bit işleme, duyarlık, sıra sayıları ve sınırlı sayılar
++ - [Matematik](mathematics.md) — karmaşık sayılar, vektörler, matrisler ve permütasyonlar
++ - [İsteğe Bağlı Değerler](optional-values.md) — `Option` olmadan yokluk ve maliyeti
++ - [Hatalar](errors.md) — kodun başarısız olabileceğini bildirmek, bir strateji seçmek ve kurtarmak
++ - [Koleksiyonlar](collections.md) — koleksiyon türleri ve standart kütüphaneye nasıl geçtikleri
++ - [Örüntüler](patterns.md) — kod derlenirken denetlenen düzenli ifadeler ve glob'lar
++ - [Enterpolasyon](interpolation.md) — kendi interpolatörünüzü yazmak
++ - [Adlar](names.md) — bir kurallar düzlemine göre doğrulanan tanımlayıcılar
++ - [Çözme](decoding.md) — metni türlü değerlere dönüştürmek ve örüntülerde çıkarmak
++ - [Görüntüleme](display.md) — değerleri göstermek ve incelemek
++ - [Türetme](derivation.md) — çarpım ve toplam türleri için tür sınıfı örnekleri türetmek
++ - [Ek Açıklamalar](annotations.md) — ek açıklamaları derleme zamanında okumak
++ - [Genel Veri](generic-data.md) — her biçimin üzerinden dönüştürülebileceği bir temsil
++ - [Kayıtlar](records.md) — bir belirtimden türlü kayıtlar
++ - [Kataloglar](catalogs.md) — bir türün her alanı için yolla erişilen bir değer
++ - [Optikler](optics.md) — iç içe değişmez değerleri güncellemek
++ - [Bit Bayrakları](flags.md) — bit olarak bayrak kümeleri
++ - [Bloom Filtreleri](bloom-filters.md) — olasılıksal üyelik
++ - [Önbellekleme](caching.md) — bir LRU önbelleği ve süresi dolan değerler
++ - [UUID'ler](uuid.md) — UUID üretmek, ayrıştırmak ve birleştirmek
++ - [Rastgelelik](randomness.md) — rastgele değerler, dağılımlar ve yeniden üretilebilir çalıştırmalar
++ - [Sürümleme](versioning.md) — sürümler ve manifestolar
++ - [Fark Alma](diffing.md) — farklar, yamalar ve evrimler
++ - [Ağaçlar](trees.md) — diyagram olarak çizilen ağaçlar ve çizgeler
++ - [Çizgeler](graphs.md) — çizge kurmak, sıralamak, katlamak ve çizmek
+
+@ 0 1 0 0c3fdb91ee4355d602451db1fcde1d8e
++ ### Veri biçimleri
+
+@ 0 15 0 1b98f74fbd9340c61d016cf949bfc213
++ - [JSON](json.md) — ayrıştırma, türlü erişim, kurma, şemalar ve doğrulama
++ - [YAML](yaml.md) — ayrıştırma, etiketler, çapalar ve kodlama
++ - [XML](xml.md) — düğümler, ad alanları, XPath ve şemalar
++ - [CBOR](cbor.md) — etiketler ve tanılama gösterimiyle, JSON benzeri ikili kodlama
++ - [CSV](csv.md) — case class'lara çözülen satırlar, başlıklar ve biçimler
++ - [TEL](tel.md) — girintiye dayalı veri dili, şemaları ve düzenlenmesi
++ - [Protocol Buffers](protobuf.md) — iletiler, alanlar ve uyumluluk
++ - [Markdown](markdown.md) — ayrıştırma, işleme ve geri yazma
++ - [Taban Kodlaması](base-encoding.md) — Base64, onaltılık ve diğer alfabeler
++ - [İkili Veri](binary-data.md) — ikili bir yerleşimi tanımlamak ve okumak
++ - [Sıkıştırma](compression.md) — değerleri ve akışları sıkıştırmak
++ - [Arşivler](archives.md) — ZIP, tar ve ar
++ - [Karma](hashing.md) — özetler, sağlama toplamları ve hızlı karma
++ - [Kriptografi](cryptography.md) — şifreleme, imzalama, anahtarlar ve sertifikalar
++ - [Medya Türleri](media-types.md) — medya türleri ve kendi medya türünü bilen türler
+
+@ 0 1 0 1689e237f50aa752011f26db5b7c1b53
++ ### Zaman, nicelik ve yerel ayar
+
+@ 0 8 0 070db1ad81efa60c180a73390ca39a2b
++ - [Zaman](time.md) — tarihler, saatler, anlar, bölgeler, takvimler, yinelemeler ve biçimlendirme
++ - [Nicelikler](quantities.md) — derleme zamanında denetlenen birimler, boyutlar ve dönüşümler
++ - [Para](money.md) — tutarlar, bölüştürme, fiyatlar ve vergi
++ - [Coğrafya](geography.md) — açılar, pusula yönleri ve konumlar
++ - [Kimya](chemistry.md) — elementler, moleküller, formüller ve denklemler
++ - [Renkler](colors.md) — renk uzayları, karıştırma, uzaklık ve paletler
++ - [Uluslararasılaştırma](internationalization.md) — çeviriler ve yerel ayarlar
++ - [Heceleme](hyphenation.md) — sözcükleri tirelemek ve hecelere ayırmak
+
+@ 0 1 0 0b85f5f5e2adb8710707c5fdcb1e276d
++ ### Dosya sistemi, süreçler ve ortam
+
+@ 0 14 0 1ae832d3e305efd104c4cb1a1210c24b
++ - [Yollar](paths.md) — yolları kurmak, ilişkilendirmek ve ayrıştırmak
++ - [Dosya Sistemi](filesystem.md) — dosyalar, dizinler, erişim ve izleme
++ - [Ortam](environment.md) — değişkenler, özellikler, dizinler ve makine
++ - [Akışlar](streams.md) — veri akışlarını okumak, yazmak ve birleştirmek
++ - [Süreçler](processes.md) — komutları tanımlamak, çalıştırmak ve borulamak
++ - [Eşzamanlılık](concurrency.md) — denetimli görevler, iptal ve sözler
++ - [Günlükleme](logging.md) — günlükçüler, düzeyler ve yönlendirme
++ - [Sınıf Yolları](classpath.md) — kaynaklar, sınıf yükleyiciler ve hizmetler
++ - [Paketleme](packaging.md) — bağımlılıkları karmayla getirilen ince JAR'lar
++ - [Daemon'lar](daemons.md) — hızlı istemcilere sahip uzun süre çalışan uygulamalar
++ - [Konteynerler](docker.md) — imaj kurmak ve okumak ve bir daemon ile konuşmak
++ - [Git](git.md) — depolar, commit'ler, dallar ve uzak depolar
++ - [SSH](ssh.md) — ana makine anahtarları, taşımalar ve uzak komutlar
++ - [Veritabanları](database.md) — bildirmek, saklamak ve sorgulamak
+
+@ 0 1 0 166b6a2affdcaab40edc80374b4322dc
++ ### Ağ ve web
+
+@ 0 23 0 19a004f0d9fab2d7120c1e0efe071fcd
++ - [Ağ Adresleri](network-addresses.md) — URL'ler, ana makine adları, IP adresleri ve portlar
++ - [Soketler](sockets.md) — sunum, istemciler, TLS ve konuşmalar
++ - [HTTP İstemcisi](http-client.md) — istekler, başlıklar, gövdeler ve oturumlar
++ - [HTTP Sunucusu](http-server.md) — sunucular, yanıtlar, WebSocket'ler ve HTTP/2
++ - [RPC](rpc.md) — JSON-RPC, gRPC ve sunucu tarafından gönderilen olaylar üzerinden arayüzler
++ - [E-posta](email.md) — oluşturmak ve göndermek
++ - [OAuth 2](oauth.md) — belirteçler ve kimlik bilgileri
++ - [OpenAPI](openapi.md) — bir belgeden türlü istemciler
++ - [Hizmet Keşfi](service-discovery.md) — hizmetleri duyurmak ve taramak
++ - [Web Otomasyonu](web-automation.md) — bir tarayıcıyı yönetmek
++ - [HTML](html.md) — HTML oluşturmak, denetlemek, işlemek ve ayrıştırmak
++ - [Web Sayfaları](pages.md) — arketiplerden bütün sayfalar
++ - [Tarayıcı DOM'u](dom.md) — sayfanın türlü betiklenmesi
++ - [CSS](css.md) — stil sayfaları yazmak, doğrulamak ve işlemek
++ - [Formlar](forms.md) — formları işlemek ve ele almak
++ - [SVG](svg.md) — şekiller, yollar, dönüşümler ve belgeler
++ - [Grafikler](charts.md) — seriler, grafik türleri ve işleme
++ - [Etiket yerleşimi](label-placement.md) — engellerinden kaçınan açıklamalar
++ - [Görüntüler](images.md) — pikseller, tuvaller ve dönüştürme
++ - [Ses](audio.md) — okuma, yazma, kaydetme ve çalma
++ - [Yazı Tipleri](fonts.md) — yükleme, ölçme ve alt kümeleme
++ - [PDF](pdf.md) — belge oluşturmak, okumak ve düzenlemek
++ - [Matematiksel İşaretleme](mathematical-markup.md) — MathML ağaçları
+
+@ 0 1 0 047910004af6227e0f33566e3eb383cd
++ ### Komut satırı ve terminal
+
+@ 0 6 0 1df12b0b26a04bce02517e0107e6933f
++ - [Komut Satırı Uygulamaları](cli.md) — giriş noktaları, argümanlar, bayraklar, tamamlamalar ve yardım
++ - [Terminal](terminal.md) — biçemli metin, girdi, menüler ve yerleşim
++ - [Terminal Öykünmesi](terminal-emulator.md) — bir terminale girdi vermek ve onu incelemek
++ - [Tablolar](tables.md) — değerleri her genişlikte tablolamak
++ - [Göstergeler](gauges.md) — gösterge olarak durumlar
++ - [Sözdizimi Vurgulama](syntax-highlighting.md) — vurgulama, türler ve tamamlamalar
+
+@ 0 1 0 04e11eaca150d9d30c18fcb6b9b52374
++ ### Derleyici, araçlar ve ajanlar
+
+@ 0 11 0 1e99dd85d04d07b1187175207dc4aa24
++ - [Derleme](compiler.md) — derleyicileri yapılandırmak ve çalıştırmak ve yapıtlar üretmek
++ - [Metaprogramlama](metaprogramming.md) — given'lar, tür düzeyinde değerler ve açılımlar
++ - [Aşamalama](staging.md) — alıntılar, eklemeler ve düzenekler
++ - [Test](testing.md) — süitler, testler, karşıtlıklar ve kıyaslamalar
++ - [Hata Ayıklama](debugging.md) — oturumlar, kesme noktaları ve adım adım ilerleme
++ - [Yığın İzleri](stack-traces.md) — izleri yakalamak, ad çözümlemek ve çözümlemek
++ - [Yabancı Birlikte Çalışabilirlik](foreign-interop.md) — yabancı arayüzleri yüklemek ve gezinmek
++ - [Language Server Protocol](lsp.md) — bir sunucu tanımlamak ve çalıştırmak
++ - [ACP](acp.md) — ajan istemci protokolü
++ - [MCP](mcp.md) — model bağlam protokolü
++ - [Dil Modelleri](llm.md) — konuşmalar, araçlar ve yapılandırılmış yanıtlar

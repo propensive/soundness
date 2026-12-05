@@ -1,0 +1,1683 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 133cbee0bf1ef9f70c2b0a19af47fdb5
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 10a834c9e90162ec089ce9104ecdd0e9
++ info   araçları, kaynakları ve istemleri ek açıklamalı Scala metotları olan Model Context Protocol sunucuları
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 10 0 1bc2dc1b91c1e6bd042e0badf7f65d96
++     _Synesthesia_, bir yapay zekâ asistanının düzeneğinin çağırabileceği **araçlar**, okuyabileceği
++     **kaynaklar** ve kullanabileceği **istemler** için bir sunucuya ulaştığı protokol olan
++     [Model Context Protocol](https://modelcontextprotocol.io/)'ü uygular. Sunucu, `Mcp.Server`'ı genişleten
++     ve yetenekleri ek açıklamalarla işaretlenmiş sıradan metotlar olan bir object'tir: bir `@tool`
++     metodu, girdi ve çıktı şemaları parametre ve sonuç türlerinden türetilen, çağrılabilir bir
++     araçtır; bir `@resource("uri")` metodu bir URI'de içerik sunar; bir `@prompt` metodu ise
++     `human"…"` ve `agent"…"` interpolatörleriyle yazılmış bir konuşma döndürür. Protokolün
++     kendisi — akışlı HTTP aktarımı üzerinden JSON-RPC, oturumlar, istemcinin keşfettiği listeler —
++     bu tanımlardan `Mcp.Specification` makrosu tarafından üretilir; böylece bir modelin okuduğu
++     açıklama, çağırdığı kodla hiçbir zaman çelişemez.
+
+% 2 1 0 0a9377bdcd3bd7ea199d5901eb8a5fa5
+
+% 3 1 0 0d2402be2c82fcbc001131b7c59a9312
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 1a9bdcbbbc188cc81380fdfcd489236a
+
+% 0 1 0 018ef09784aaa5ab109384de30d3546a
+
+% 1 1 0 17955793454babf402addde3ce56c3f9
+
+% 2 1 0 12e496c0bd51f38003db450acd40e678
+
+% 0 1 0 1369d4d7f969105201626bbb0aafffdb
+
+% 0 1 0 0893cd07603670261422c1c82a8693b5
+
+% 1 1 0 13a1ee3ea9beb97610c1c49d2bd3b797
+
+% 2 1 0 1a89ce06384390cf07d99c86acbcf23a
+
+% 4 1 0 059b8206373fee9718e301f9a4ae4071
+
+% 0 1 0 14147aa1fabe01e319e4ea33217f0b8d
+
+% 0 1 0 185853b07828eaea1b10efe98223a665
+
+% 1 1 0 1df454ec4a6650eb09caf3f7acab888b
+
+@ 0 5 0 1fb39faf7237009b1d7d22166145917a
++     Sunucu, bir HTTP işleyicisine `AssistantTools.serve` çağrılarak bağlanır; bu metot
++     `POST` ile gönderilen JSON-RPC isteklerini yanıtlar, bir `GET`'e sunucu gönderimli olaylar akıtır ve
++     `DELETE` ile oturumu sonlandırır. `using Mcp.Client` alan bir araç, çalışırken istemciyle konuşabilir:
++     `log` ilerlemeyi akıtır, `elicit` ise kullanıcıdan yapılandırılmış girdi ister; formu
++     bir case class'tan türetilen bir şemadır.
+
+@ 0 1 0 077df09bc24708d50aa8247034b55636
++     Kütüphanenin iki kaynak kümesi vardır:
+
+@ 0 7 0 1d281bb20461153b044c9c3f36ddabf0
++     - `synesthesia.content` — Agent Client Protocol ile paylaşılan içerik bloğu sözcük dağarcığı:
++       `Content` (metin, görüntü, ses, kaynak bağlantısı ve gömülü kaynak blokları,
++       kaynak içerikleri, `Icon`, `Annotations`, `Role`) ve `@about` ek açıklaması. Yalnızca
++       JSON'a bağımlıdır; bu sayede bir ACP istemcisi onu bir HTTP sunucusu olmadan kullanabilir.
++     - `synesthesia.core` — yalnızca JVM: protokol kayıtlarıyla birlikte `Mcp`, `Mcp.Server`,
++       `Mcp.Client`, `Mcp.Interface`, `Mcp.Specification`; `@tool`, `@resource`, `@prompt`,
++       `@title` ve `@ui` ek açıklamaları; `Discourse` ve `human`/`agent` interpolatörleri.
+
+@ 0 6 0 0b61a1f73504b46709511cd960bc7ea2
++     Her şey `soundness` şemsiye modülüne dışa aktarılır; orada `Content`, `McpContent` olarak yazılır
++     (şemsiye modüldeki `Content`, gesticulate'in medya türlü yüküdür); üyelerine `Mcp` onları yeniden dışa
++     aktardığından `Mcp.TextContent` gibi adlarla da ulaşılabilir. `Mcp.Server#serve`,
++     bir HTTP işleyicisinin sahip olduğu bağlamsal değerlere — bir `Monitor`, bir `Probate`, bir `Online`
++     ve `Http.Request` — ihtiyaç duyar; bir belirtim türetmek ise bir `Tactic[Json.Error]` ve bir
++     `Tactic[Mcp.Error]` gerektirir; bunları `strategies.throwUnsafely` sağlar.
+
+% 0 1 0 1d8436a8941e75d80d3a5fde3aa97a72
+
+% 0 1 0 07cee1c7c0a0f40c002ca38ef027536a
+
+% 0 1 0 005f812ca19619611ea178a19e3d2326
+
+% 0 1 0 13b5955c648fb0441802965a97a7341e
+
+% 0 1 0 1fb20612115503f10776e8698e9b3658
+
+@ 0 1 0 1140ca31cf58b4dc05fdc3e8ec36f1f8
++ entry .Mcp   Model Context Protocol: kayıtları, JSON-RPC arayüzü, sunucular, istemciler ve oturumlar
+
+% 1 1 0 0724f3a8d422f4f4184d7a3284d7f777
+
+@ 0 7 0 061064daef692f571c2e3386faf45b7b
++       `Mcp`, protokolün tanımladığı her şeyin evidir. Kayıtları — `Tool`, `Resource`,
++       `Prompt`, `CallTool`, `Initialize`, `ServerCapabilities` ve diğerleri — protokolün JSON
++       nesnelerini alan alan yansıtan case class'lardır; her biri türetme yoluyla `Json`'a kodlanabilir
++       ve ondan çözülebilir; `Optional` alanlar `Unset` olduğunda aktarım biçiminde yer almaz.
++       Numaralandırmaları (`LoggingLevel`, `TaskStatus`, `Role`, …) protokolün küçük harfli yazımlarına
++       elle yazılmış kodekler taşır; toplam türleri (`ContentBlock`, `Reference`) ise bir `type`
++       ayırt edicisiyle kodlanır.
+
+@ 0 6 0 03172103078abaca0cf5f028ea6f70b8
++       Sunucu tarafı dört parçadan oluşur. Bir programın kendi sunucusu `.Server`'ı genişletir ve
++       metotlarını `@tool`, `@resource` veya `@prompt` ile işaretler; `.Specification` makrosu bu
++       ek açıklamaları listelere ve yönlendirmeye dönüştürür; `.Interface`, o belirtim üzerine kurulu,
++       tek bir oturum için `.Api`'nin JSON-RPC gerçeklemesidir; `.send` ise bir HTTP isteğini
++       onun üzerine eşler. `using Mcp.Client` alan bir araç, istemciye
++       `.Client` aracılığıyla ulaşır.
+
+% 2 1 0 16326e603109e27102041ff4768eb070
+
+% 3 1 0 1332f6d932c2995f1b2864bd8a0dcafa
+
+% 4 1 0 197dfac578cb4095088145593499705c
+
+% 0 1 0 0c57500ebbbac08c0a2a37b9c9941650
+
+% 0 1 0 03eb187255151006155c0c244b750574
+
+% 0 1 0 035232eb3f87c27e04954d49e7ece15e
+
+% 0 1 0 106d0d3ca95fe5d50aeda012c75418c2
+
+% 0 1 0 179935d56ee8d5771d46e731f601754d
+
+% 0 1 0 139b7fd883540a070a88921f78a46335
+
+% 0 1 0 13ba9ca3bea4d2da00179d9568c7dfb3
+
+% 0 1 0 09e15b9b84a2047812fec87184661053
+
+% 0 1 0 09556d69eb2ccec4056c4e90688aa046
+
+% 0 1 0 0f56b62a78095c7916cf6ad19e1da0b1
+
+% 0 1 0 1b29db89623cdd980dff4c7efd565a26
+
+% 1 1 0 128e69aae9f6297110ab1e07c6d111db
+
+@ 0 4 0 12e7dfe7b3c7204402e8952f2bd22442
++       İçerik bloğu sözcük dağarcığı (`TextContent`, `ImageContent`, `AudioContent`,
++       `ResourceLink`, `EmbeddedResource`, kaynak içerikleri, `Icon`, `Annotations` ve
++       `Role`) `Content` içinde tanımlanır ve burada yeniden dışa aktarılır; böylece MCP kodu
++       `Mcp.TextContent` yazar. Konuşulan protokol sürümü `.version`'dır: `2025-11-25`.
+
+% 0 1 0 10cb076d34d1a8850e9e0648c891fbde
+
+% 0 1 0 1883ee7948b4403713cfe254f1a871e6
+
+% 0 1 0 1347bbaf6c7569b11945b3bf8b7660d6
+
+% 0 1 0 09f1535f4ab82f9d07ec8609cb6bf7a4
+
+@ 0 8 0 0b8d0424678d03881178a1cc49d0e5f2
++   entry .version   bu gerçeklemenin konuştuğu protokol sürümü: `2025-11-25`
++       Her yanıtın `Mcp-Protocol-Version` başlığı olarak ve bir `Initialize` sonucunun
++       `protocolVersion` alanı olarak gönderilir.
++   entry .Cursor   `Text` olarak bir sayfalama imleci
++       Bir listelemenin (`ListTools`, `ListResources`, `ListPrompts`, `ListTasks`) `nextCursor` olarak
++       döndürdüğü ve istemcinin devam etmek için geri ilettiği opak belirteç. Sunucunun kendi listelemeleri
++       hiçbir zaman sayfalanmaz, dolayısıyla bu değer her zaman `Unset`'tir.
++   entry .send   akışlı HTTP aktarımının tek bir HTTP isteğini bir arayüze karşı yanıtlar
+
+% 1 1 0 1635a19e2bef2db31818410ecf3c5523
+
+@ 0 8 0 00b8ea5f02e720370e87adbf98a5a4c4
++         `Mcp.send(sessionId, server, interface)(dispatch)` bir isteği protokolün aktarımına
++         eşler: `OPTIONS`, `204 No Content` ile yanıtlanır; `GET`, arayüzün olay akışıyla, canlı tutulan
++         ve önbelleğe alınmayan sunucu gönderimli olaylar olarak `200 OK` ile yanıtlanır; `POST`
++         gövdeyi JSON olarak okur, `dispatch`'e (normalde `JsonRpc.serve(interface)`) iletir ve
++         sonucu JSON olarak, yönlendirme hiçbir şey üretmediğinde (bir bildirim) ise `202 Accepted`
++         ile yanıtlar. `DELETE` dahil diğer her metot `405 Method Not Allowed` ile yanıtlanır;
++         `Mcp.Server#serve`, buraya ulaşmadan önce `DELETE`'i kendisi ele alır. Her yanıt
++         `Mcp-Protocol-Version` ve `Mcp-Session-Id` başlıklarını taşır.
+
+@ 0 5 0 12c7c5b3c7d53c401746e31993609209
++         Bir başarısızlık, istemcinin eşleştirebilmesi için isteğin `id`'si altında, `200 OK` gövdesinde
++         bir JSON-RPC hatasıdır: ayrıştırılamayan bir gövde `-32700`, geçerli bir istek olmayan
++         bir gövde `-32600`, bir `Mcp.Error` (bilinmeyen bir araç, eksik bir parametre) `-32602`,
++         bilinmeyen bir metot `-32601`, diğer her istisna ise `-32603` olur. Bir aracın kendi istisnası
++         burada başarısızlık değildir: `Mcp.Interface` onu `isError` ile işaretlenmiş bir sonuç olarak yanıtlar.
+
+@ 0 11 0 0417e68eb8bd00621d47c8831d0be18c
++         Kapsamda, bir HTTP işleyici gövdesinde olduğu gibi, bir `Monitor`, bir `Probate`, bir `Online`
++         ve `Http.Request` gerektirir. `Mcp.Server#serve` onu çağırır; bir program onu doğrudan
++         yalnızca arayüzün önüne kendi yönlendirmesini koymak için çağırır.
++   entry .ParseError   JSON-RPC hata kodu `-32700`: istek gövdesi ayrıştırılamadı
++   entry .InvalidRequest   JSON-RPC hata kodu `-32600`: gövde geçerli bir istek değildi
++   entry .MethodNotFound   JSON-RPC hata kodu `-32601`: böyle bir metot yok
++   entry .InvalidParams   JSON-RPC hata kodu `-32602`: bilinmeyen bir araç veya eksik bir parametre
++       `Mcp.send`'in bir `Mcp.Error`'ı yanıtladığı kod.
++   entry .InternalError   JSON-RPC hata kodu `-32603`: sunucuda beklenmeyen bir istisna
++   entry .UrlElicitationRequired   JSON-RPC hata kodu `-32042`: istek önce bir URL girdi talebi gerektiriyor
++   entry .TextInt   bir dize ya da tamsayı olabilen bir JSON-RPC tanımlayıcısı
+
+% 1 1 0 1537e66b9f08f69f1202f8e52df0655e
+
+@ 0 19 0 013eae3e9fed46b71bb210b1a3b50474
++         Protokoldeki istek kimlikleri ve ilerleme belirteçleri bir dize ya da bir sayı olabilir.
++         `TextInt(id: Text | Int)` ikisinden birini tutar, hangisini tutuyorsa onun olarak kodlanır ve
++         bir JSON sayısını `Int`, diğer her şeyi `Text` olarak çözer. `Mcp` içinde kendine ait bir
++         `Inspectable`'ı (`.inspectable`) olan tek türdür, çünkü bir türetme bir `Text | Int` alanını
++         işleyemez; `Mcp.TextInt(42).inspect`, `TextInt(id:42)` olur.
++     entry .encodable   kimliği, hangisini tutuyorsa ona göre bir JSON dizesi ya da sayısı olarak yazar
++     entry .decodable   bir JSON sayısını `Int`, diğer her değeri `Text` olarak okur
++     entry .inspectable   kimliği, birleşimin hangi tarafından geldiğini gösterecek biçimde işler
++         Bir tamsayı için `TextInt(id:42)`, metin için `TextInt(id:t"abc")`. Gereklidir, çünkü
++         yapısal türetmenin bir `Text | Int` alanı için örneği yoktur ve `toString`'e
++         geri düşerdi.
++     entry #id   `Text` ya da `Int` olarak tanımlayıcı
++   entry .TaskAugmented   bir isteğin, görev olarak çalışmasını isteyen isteğe bağlı `task` üst verisi
++     entry #task   istek bir görev olacaksa `TaskMetadata`
++   entry .TaskMetadata   bir isteğin görev olarak çalışmak için taşıdığı üst veri: bir yaşam süresi
++     entry #ttl   verilmişse, görevin sonucunun milisaniye cinsinden ne kadar süre tutulacağı
++   entry .RelatedTaskMetadata   bir iletinin ilişkili olduğu görevin kimliği
++     entry #taskId   ilişkili görevin kimliği
++   entry .BaseMetadata   bir ad ve isteğe bağlı, insan tarafından okunabilir bir başlık; her adlandırılmış kaydın temeli
+
+% 1 1 0 1b910fa92a047f1708b471b147eb6fa1
+
+@ 0 6 0 19b66d95d97b12a40b93ddeac1236939
++         Her aracın, istemin, kaynağın ve gerçeklemenin paylaştığı iki alan. Companion nesnesi
++         türetilmiş JSON kodeklerini (bir `Encodable` ve bir `Tactic[Json.Error]` gerektiren
++         bir `Decodable`) bir kez sabitlenmiş olarak tutar; böylece onu gömen her kayıt bunları yeniden kullanır.
++     entry #name   programatik ad
++     entry #title   verilmişse, insan tarafından okunabilir bir başlık
++   entry .Implementation   bir istemci ya da sunucu programının adı, sürümü ve açıklaması
+
+% 1 1 0 1f7a56b68cdde5090a8461fc93a0c790
+
+@ 0 24 0 00cb949166a008b21742eb3e269f39fd
++         Oturum başlatılırken her tarafın kendisi hakkında gönderdiği bilgi: istemci
++         `initialize` içinde, sunucu ise `Initialize` yanıtında gönderir; `Mcp.Interface` bunu
++         sunucunun `name` ve `version` değerlerinden kurar. Companion nesnesi sabitlenmiş, türetilmiş JSON
++         kodeklerini tutar; çözme bir `Tactic[Json.Error]` gerektirir.
++     entry #name   programın adı
++     entry #title   verilmişse, insan tarafından okunabilir bir başlık
++     entry #icons   verilmişse, programı temsil eden simgeler
++     entry #version   metin olarak programın sürümü
++     entry #description   verilmişse, programın bir açıklaması
++     entry #websiteUrl   verilmişse, programın web sitesi
++   entry .ClientInfo   bir istemcinin adı, başlığı, sürümü, açıklaması ve simgeleri
++     entry #name   istemcinin adı
++     entry #title   istemcinin başlığı
++     entry #version   istemcinin sürümü
++     entry #description   istemcinin bir açıklaması
++     entry #icons   verilmişse, istemciyi temsil eden simgeler
++   entry .ServerInfo   bir sunucunun adı, başlığı, sürümü, açıklaması, simgeleri ve web sitesi
++     entry #name   sunucunun adı
++     entry #title   sunucunun başlığı
++     entry #version   sunucunun sürümü
++     entry #description   sunucunun bir açıklaması
++     entry #icons   verilmişse, sunucuyu temsil eden simgeler
++     entry #websiteUrl   `HttpUrl` olarak sunucunun web sitesi
++   entry .Initialize   sunucunun `initialize`'a yanıtı: sürüm, yetenekler, kimlik ve yönergeler
+
+% 1 1 0 04fc1b6ec3caec2c06f7e2477884eea2
+
+@ 0 37 0 1d7bcd02a5469708031f2d9bd01fbbc5
++         `Mcp.Interface#initialize`; `Mcp.version`, varsayılan bir `ServerCapabilities()`
++         (her biri liste değişikliği bildirimli araçlar, istemler ve kaynaklar), sunucunun adı ve
++         sürümünden oluşan bir `Implementation` ve yönergeler olarak sunucunun `description`'ı
++         ile yanıt verir.
++     entry #protocolVersion   sunucunun konuştuğu protokol sürümü
++     entry #capabilities   `ServerCapabilities` olarak sunucunun yapabildikleri
++     entry #serverInfo   `Implementation` olarak sunucunun kimliği
++     entry #instructions   verilmişse, modele sunucunun nasıl kullanılacağını anlatan metin
++   entry .ListChanged   bir yetenek bayrağı: liste değişikliği bildiriminin gönderilip gönderilmediği
++     entry #listChanged   belirtilmişse, liste değiştiğinde sunucunun bildirim yapıp yapmadığı
++   entry .Resources   kaynak yeteneği: abonelik ve liste değişikliği desteği
++     entry #subscribe   istemcinin bir kaynağa abone olup olamayacağı; varsayılan olarak `true`
++     entry #listChanged   kaynak listesi değiştiğinde sunucunun bildirim yapıp yapmadığı; varsayılan olarak `true`
++   entry .Sampling   bir istemcinin örnekleme yeteneği: bağlam ekleme ve araç kullanımı
++     entry #context   belirtilmişse, istemcinin bağlam ekleme desteği
++     entry #tools   belirtilmişse, istemcinin örnekleme sırasında araç desteği
++   entry .Elicitation   bir istemcinin girdi talebi yeteneği: form ve URL kipleri
++     entry #form   belirtilmişse, istemcinin bir form gösterip gösteremeyeceği
++     entry #url   belirtilmişse, istemcinin bir URL açıp açamayacağı
++   entry .RequestsElicitation   bir görevin yapabileceği girdi talebi istekleri
++     entry #create   belirtilmişse, `elicitation/create`'in bir görev olarak çalışıp çalışamayacağı
++   entry .Call   `tools/call`'un bir görev olarak çalışıp çalışamayacağı
++     entry #call   belirtilmişse, yeteneğin değeri
++   entry .RequestsSampling   bir görevin yapabileceği örnekleme istekleri
++     entry #createMessage   belirtilmişse, `sampling/createMessage`'ın bir görev olarak çalışıp çalışamayacağı
++   entry .Tasks   görev yeteneği: listeleme, iptal etme ve hangi isteklerin görev olabileceği
++     entry #list   belirtilmişse, görevlerin listelenip listelenemeyeceği
++     entry #cancel   belirtilmişse, görevlerin iptal edilip edilemeyeceği
++     entry #requests   belirtilmişse, `Requests` olarak hangi isteklerin görev olarak çalışabileceği
++   entry .ListTasks   `tasks/list`'e yanıt: görevler ve bir devam imleci
++     entry #nextCursor   varsa, sonraki sayfanın imleci
++     entry #tasks   `Task` listesi olarak görevler
++   entry .Requests   hangi isteklerin görev olarak çalışabileceği: örnekleme, girdi talebi ve araç çağrıları
++     entry #sampling   belirtilmişse, `RequestsSampling` olarak örnekleme istekleri
++     entry #elicitation   belirtilmişse, `RequestsElicitation` olarak girdi talebi istekleri
++     entry #tools   belirtilmişse, `Call` olarak araç çağrıları
++   entry .ServerCapabilities   bir sunucunun sundukları: araçlar, istemler, kaynaklar, günlükleme, tamamlamalar, görevler
+
+% 1 1 0 1dea0e6acf4bfe6e0eb2bc0e38ed0502
+
+@ 0 25 0 0309dcecb175bef10033d99af4ce43a9
++         Varsayılanlar `Mcp.Interface`'in gerçeklediklerini tanımlar: liste değişikliği bildirimli
++         `prompts` ve `tools`, abonelikli `resources`; deneysel, günlükleme, tamamlama ya da
++         görev yeteneği yoktur.
++     entry #experimental   varsa, ada göre deneysel yetenekler
++     entry #logging   sunuluyorsa, günlükleme yeteneği
++     entry #completions   sunuluyorsa, argüman tamamlama yeteneği
++     entry #prompts   varsayılan olarak liste değişikliği bildirimli istem yeteneği
++     entry #resources   varsayılanlarıyla, `Resources` olarak kaynak yeteneği
++     entry #tools   varsayılan olarak liste değişikliği bildirimli araç yeteneği
++     entry #tasks   sunuluyorsa, görev yeteneği
++   entry .ClientCapabilities   bir istemcinin sundukları: kökler, örnekleme, girdi talebi ve görevler
++     entry #experimental   varsa, ada göre deneysel yetenekler
++     entry #roots   belirtilmişse, istemcinin dosya sistemi köklerini açığa çıkarıp çıkarmadığı
++     entry #sampling   sunuluyorsa, istemcinin örnekleme yeteneği
++     entry #elicitation   sunuluyorsa, istemcinin girdi talebi yeteneği
++     entry #tasks   sunuluyorsa, istemcinin görev yeteneği
++   entry .Context   bir başkasını tamamlamak için önceden verilmiş argümanlar
++     entry #arguments   varsa, ada göre argümanlar
++   entry .ListResources   `resources/list`'e yanıt: kaynaklar ve bir devam imleci
++     entry #nextCursor   varsa, sonraki sayfanın imleci
++     entry #resources   `Resource` listesi olarak kaynaklar
++   entry .ListResourceTemplates   `resources/templates/list`'e yanıt
++     entry #nextCursor   varsa, sonraki sayfanın imleci
++     entry #resourceTemplates   `ResourceTemplate` listesi olarak şablonlar
++   entry .ReadResource   `resources/read`'e yanıt: kaynağın içeriği
+
+% 1 1 0 1f517703aca98770106cfe724b5f8faf
+
+@ 0 4 0 1e002d24b5fd82510fb1b182f5f6cfb3
++         `Mcp.Interface#resources/read`, `@resource` metodunun sonuç türünün nasıl akıtıldığına
++         göre metin ya da ikili, tek bir `Contents` ile yanıt verir.
++     entry #contents   her biri metin ya da bir Base64 blob'u olan içerikler
++   entry .Resource   listelendiği hâliyle bir kaynak: adı, URI'si, açıklaması, MIME türü ve üst verisi
+
+% 1 1 0 08a1fc1161669a5a0671fa9cc33105ef
+
+@ 0 15 0 078d0de60dc044d8139d64d198050f73
++         `Mcp.Specification` makrosu her `@resource` metodu için bir tane kurar: `name` metodun
++         adı, `uri` ek açıklamanınki, `title` ve `description` `@title` ve `@about`'tan gelir;
++         `mimeType` ise ek açıklamanınkidir, bir aracın `@ui`'si URI'yi adlandırıyorsa
++         `text/html;profile=mcp-app`, metin sonucu için `text/plain`, ikili sonuç için ise
++         `application/octet-stream`'dir.
++     entry #name   kaynağın adı
++     entry #uri   kaynağın okunduğu yer
++     entry #title   verilmişse, insan tarafından okunabilir bir başlık
++     entry #description   verilmişse, bir açıklama
++     entry #icons   verilmişse, kaynağı temsil eden simgeler
++     entry #mimeType   biliniyorsa, kaynağın MIME türü
++     entry #annotations   `Annotations` olarak hedef kitle ve öncelik ipuçları
++     entry #size   biliniyorsa, kaynağın bayt cinsinden boyutu
++     entry #_meta   varsa, protokol üst verisi
++   entry .ResourceTemplate   bir URI şablonuyla tanımlanan bir kaynak ailesi
+
+% 1 1 0 0fff6bb3cc59456300f1d8c65d5518f9
+
+@ 0 19 0 0334d3da9a885a991643b5b1c1d38acd
++         `Mcp.Interface`'in henüz gerçeklemediği `resources/templates/list` tarafından listelenir.
++     entry #name   şablonun adı
++     entry #title   verilmişse, insan tarafından okunabilir bir başlık
++     entry #icons   verilmişse, simgeler
++     entry #uriTemplate   kaynaklarının URI'lerinin eşleştiği RFC 6570 şablonu
++     entry #description   verilmişse, bir açıklama
++     entry #mimeType   ortak bir MIME türleri varsa, kaynaklarının MIME türü
++     entry #annotations   `Annotations` olarak hedef kitle ve öncelik ipuçları
++     entry #_meta   varsa, protokol üst verisi
++   entry .ListPrompts   `prompts/list`'e yanıt: istemler ve bir devam imleci
++     entry #nextCursor   varsa, sonraki sayfanın imleci
++     entry #prompts   `Prompt` listesi olarak istemler
++   entry .Complete   `completion/complete`'e yanıt
++     entry #completion   `Completion` olarak tamamlama değerleri
++   entry .Completion   bir argüman için önerilen değerler, bir toplamla ve daha fazlası olup olmadığıyla birlikte
++     entry #values   önerilen değerler
++     entry #total   biliniyorsa, toplamda kaç tane olduğu
++     entry #hasMore   biliniyorsa, döndürülenlerden daha fazlasının bulunup bulunmadığı
++   entry .TaskSupport   bir aracın görev olarak çalışabileceği, çalışması gerektiği ya da çalışmaması gerektiği
+
+% 1 1 0 096fefa74a9003f00f3e36a0ad14498f
+
+@ 0 5 0 125b5485a39419380c1573e56ecab279
++         `Forbidden`, `Optional` ve `Required`; `forbidden`, `optional` ve `required` olarak
++         kodlanır; başka herhangi bir metin bir `Json.Error` ile çözülemez.
++     entry .encodable   durumu küçük harfli adı olarak yazar
++     entry .decodable   `forbidden`, `optional` ya da `required` okur; diğer her şey için `Json.Error` bildirir
++   entry .LoggingLevel   bir günlük iletisinin taşıyabileceği syslog önem düzeyleri
+
+% 1 1 0 0cfc175f0ea7f3d812710e38dee665c4
+
+@ 0 10 0 01b7858137d6468616578664884e4387
++         `Debug`, `Info`, `Notice`, `Warning`, `Error`, `Critical`, `Alert` ve `Emergency`;
++         küçük harfli adları olarak kodlanır. `Mcp.Client#log`, `Info` düzeyinde gönderir;
++         `logging/setLevel` ise bir `Mcp.Interface`'in tuttuğu düzeyi ayarlar.
++     entry .encodable   durumu küçük harfli adı olarak yazar
++     entry .decodable   küçük harfli bir düzey adı okur; diğer her şey için `Json.Error` bildirir
++   entry .LoggingMessage   bir günlük bildirimi: düzey, günlükçü adı ve veri
++     entry #level   `LoggingLevel` olarak önem düzeyi
++     entry #logger   verilmişse, günlükçünün adı
++     entry #data   JSON olarak ileti
++   entry .TaskStatus   bir görevin durumu: çalışıyor, girdi bekliyor, tamamlandı, başarısız oldu ya da iptal edildi
+
+% 1 1 0 1ba4a75b48b4fca2141656836781cb28
+
+@ 0 5 0 10bbe7542b8707ca182e05e3fb4cdd08
++         `Working`, `InputRequired`, `Completed`, `Failed` ve `Cancelled`; `working`,
++         `input_required`, `completed`, `failed` ve `cancelled` olarak kodlanır.
++     entry .encodable   durumu aktarım biçimindeki yazımıyla yazar
++     entry .decodable   aktarım biçimindeki bir yazımı okur; diğer her şey için `Json.Error` bildirir
++   entry .PromptArgument   bir istemin aldığı argüman: ad, başlık, açıklama ve zorunlu olup olmadığı
+
+% 1 1 0 0794bf82295950b509291bb7f45e3bab
+
+@ 0 7 0 07e57fb029987cf705aeb33c2a34e223
++         `Mcp.Specification` makrosu tarafından bir `@prompt` metodunun her parametresinden kurulur;
++         `title` ve `description` parametrenin kendi `@title` ve `@about`'undan gelir.
++     entry #name   argümanın adı
++     entry #title   verilmişse, insan tarafından okunabilir bir başlık
++     entry #description   verilmişse, bir açıklama
++     entry #required   belirtilmişse, argümanın sağlanması gerekip gerekmediği
++   entry .Prompt   listelendiği hâliyle bir istem: adı, başlığı, açıklaması ve argümanları
+
+% 1 1 0 01aa4d47fcb2442a1cbe30af50cd4c35
+
+@ 0 14 0 1ec973e398744f1202d8b55c75c34cd6
++         `Mcp.Specification` makrosu her `@prompt` metodu için onun adını taşıyan bir tane kurar;
++         `title` ve `description` `@title` ve `@about`'tan gelir ve her parametre için bir argüman
++         bulunur; parametresi olmayan bir metodun `arguments`'ı `Unset`'tir. Soyut
++         `Mcp.Server#prompts` bunların bir listesidir.
++     entry #name   istemin adı
++     entry #title   verilmişse, insan tarafından okunabilir bir başlık
++     entry #icons   verilmişse, simgeler
++     entry #description   verilmişse, bir açıklama
++     entry #arguments   varsa, istemin aldığı argümanlar
++     entry #_meta   varsa, protokol üst verisi
++   entry .Argument   `completion/complete`'e verildiği hâliyle bir ad ve değer
++     entry #name   argümanın adı
++     entry #value   şimdiye dek yazılan değer
++   entry .Reference   bir tamamlamanın neyin için olduğu: bir istem ya da bir kaynak şablonu
+
+% 1 1 0 062e38878e889223168c889731bf9feb
+
+@ 0 10 0 061c2d9fc8894da0170165ced3d44453
++         `PromptReference` ve `ResourceTemplateReference`'ın mühürlü bir toplamı; `ref/prompt` ya da
++         `ref/resource` değerli bir `type` ayırt edicisiyle kodlanır.
++     entry .encodable   başvuruyu `type` ayırt edicisiyle yazar
++     entry .decodable   bir başvuruyu `type`'ına göre okur; bilinmeyen biri için `Json.Error` bildirir
++   entry .PromptReference   ada göre bir isteme başvuru
++     entry #name   istemin adı
++     entry #title   verilmişse, istemin başlığı
++   entry .ResourceTemplateReference   URI'ye göre bir kaynak şablonuna başvuru
++     entry #uri   şablonun URI'si
++   entry .PromptMessage   bir istemin tek bir iletisi: bir rol ve bir içerik bloğu
+
+% 1 1 0 14a7e5931ea224961e401eca170763e8
+
+@ 0 8 0 072afa686d1b785f07f1618edaa70044
++         `Mcp.Interface#prompts/get`, bir `Discourse.Human` iletisini `User` rollü bir `TextContent`'e,
++         bir `Discourse.Agent` iletisini ise `Assistant` rollü birine dönüştürür.
++     entry #role   `Role` olarak konuşan
++     entry #content   `ContentBlock` olarak söylenen
++   entry .GetPrompt   `prompts/get`'e yanıt: bir açıklama ve iletiler
++     entry #description   verilmişse, istemin bir açıklaması
++     entry #messages   `PromptMessage` listesi olarak iletiler
++   entry .CallTool   `tools/call`'a yanıt: içerik, yapılandırılmış içerik ve bir hata olup olmadığı
+
+% 1 1 0 1a5c475bd6d5e2211089100b9fd62410
+
+@ 0 4 0 0fafab4f5d81869c1ba46f4349cb3285
++         `Mcp.Interface#tools/call`, bir aracın sonucunu hem `structuredContent` olarak, yani sonucun
++         kodlamasından oluşan bir `{"result": …}` JSON nesnesi olarak, hem de o JSON'un bir `TextContent`'i olarak yanıtlar.
++         İstisna fırlatan bir araç `CallTool(List(TextContent(message)), isError = true)` ile yanıt verir;
++         bu, bir protokol başarısızlığı yerine modelin okuyup üzerine işlem yapabileceği bir sonuçtur.
+
+% 2 1 0 1da9d1d4daec03a81d6bc2eeaab8100a
+
+% 3 1 0 08cf2345c6910b13177a39e16119b215
+
+% 0 1 0 15a3366135fcf9e008bf77a2b0db945a
+
+% 1 1 0 19f9ff6e376bb27e0033596ea4ab6bce
+
+@ 0 13 0 1227a012db62fecb035a589302dad123
++     entry #content   modelin okuması için içerik blokları olarak sonuç
++     entry #structuredContent   verilmişse, aracın çıktı şemasına uyan JSON olarak sonuç
++     entry #isError   belirtilmişse, aracın kendisinin başarısız olup olmadığı
++   entry .ListTools   `tools/list`'e yanıt: araçlar ve bir devam imleci
++     entry #nextCursor   varsa, sonraki sayfanın imleci
++     entry #tools   `Tool` listesi olarak araçlar
++   entry .ListRoots   `roots/list`'e yanıt: istemcinin dosya sistemi kökleri
++     entry #roots   `Root` listesi olarak kökler
++   entry .Root   istemcinin açığa çıkardığı bir dosya sistemi kökü: bir URI ve bir ad
++     entry #uri   kökün URI'si
++     entry #name   verilmişse, kökün adı
++     entry #_meta   varsa, protokol üst verisi
++   entry .Tool   listelendiği hâliyle bir araç: ad, şemalar, başlık, açıklama, yürütme ve ek açıklamalar
+
+% 1 1 0 0e16943abd6553660b0cac2d74682a62
+
+@ 0 28 0 1730e6a47a190ee60da0d6409fa0ce13
++         `Mcp.Specification` makrosu her `@tool` metodu için bir tane kurar. `name` metodun
++         adıdır; `inputSchema`, her parametre için bir özelliği olan bir `JsonSchema.Object`'tir
++         (her şema parametrenin türünden, `description`'ı ise parametrenin `@about`'undan türetilir);
++         bunun `required` listesi, `Optional` türlü ya da varsayılan argümanı olan her parametreyi
++         dışarıda bırakır; `outputSchema`, tek zorunlu özelliği `result` olan bir nesnedir,
++         yani sonuç türünün şeması; `title` ve `description` `@title` ve
++         `@about`'tan gelir; `_meta` ise bir `@ui` ek açıklamasının işaret ettiği kaynağı
++         `{"ui": {"visibility": ["model", "app"], "resourceUri": "…"}}` olarak adlandırır.
++     entry #name   aracın adı
++     entry #inputSchema   aracın argümanlarının JSON şeması
++     entry #outputSchema   verilmişse, aracın yapılandırılmış sonucunun JSON şeması
++     entry #title   verilmişse, insan tarafından okunabilir bir başlık
++     entry #icons   verilmişse, simgeler
++     entry #description   verilmişse, modelin onu ne zaman çağıracağına karar vermesi için bir açıklama
++     entry #execution   belirtilmişse, aracın bir görev olarak çalışıp çalışamayacağı
++     entry #annotations   verilmişse, `ToolAnnotations` olarak davranış ipuçları
++     entry #_meta   varsa, protokol üst verisi; bir `@ui` aracının kullanıcı arayüzü kaynağı burada adlandırılır
++   entry .ToolExecution   bir aracın nasıl yürütüldüğü: görev desteği
++     entry #taskSupport   belirtilmişse, aracın bir görev olarak çalışıp çalışamayacağı
++   entry .ToolAnnotations   bir aracın davranışı hakkında ipuçları: salt okunur, yıkıcı, eş güçlü, açık dünya
++     entry #title   verilmişse, insan tarafından okunabilir bir başlık
++     entry #readOnlyHint   belirtilmişse, aracın hiçbir şeyi değiştirmeyip değiştirmediği
++     entry #destructiveHint   belirtilmişse, aracın yıkıcı değişiklikler yapıp yapamayacağı
++     entry #idempotentHint   belirtilmişse, aynı argümanlarla bir çağrıyı yinelemenin başka bir etkisinin olmayıp olmadığı
++     entry #openWorldHint   belirtilmişse, aracın kendi kapalı dünyasının dışına ulaşıp ulaşmadığı
++   entry .ToolChoice   bir örnekleme isteğinin modelin araç seçmesine nasıl izin verdiği
++     entry #mode   belirtilmişse, `Mode` olarak kip
++   entry .Mode   bir örnekleme modelinin araç kullanabileceği, kullanması gerektiği ya da kullanmaması gerektiği
+
+% 1 1 0 1b440ce31b41773003409e592404ff6f
+
+@ 0 8 0 1907ee42210e03b111327464116002ac
++         `Auto`, `Required` ve `None`; `auto`, `required` ve `none` olarak kodlanır.
++     entry .encodable   durumu küçük harfli adı olarak yazar
++     entry .decodable   `auto`, `required` ya da `none` okur; diğer her şey için `Json.Error` bildirir
++   entry .SamplingMessage   bir örnekleme isteğindeki ileti: bir rol ve içerik blokları
++     entry #role   `Role` olarak konuşan
++     entry #content   her biri bir `SamplingMessageContentBlock` olan, iletinin blokları
++     entry #_meta   varsa, protokol üst verisi
++   entry .SamplingMessageContentBlock   bir örnekleme iletisinin tutabileceği bloklar, bir birleşim türü olarak
+
+% 1 1 0 1e663c8d4ec623c901922d0b90f844f1
+
+@ 0 7 0 13485ef0ccc1920b1424c5e1415c7949
++         `TextContent | ImageContent | AudioContent | ToolUseContent | ToolResultContent`. Mühürlü bir
++         trait değil bir tür takma adıdır, çünkü üyelerinden üçü, bu bileşenin üzerine kurulduğu bir
++         bileşendeki `Content`'e aittir; JSON kodekleri, burada tanımlanan ilk üye olan ve birleşimin
++         örtük kapsamında bulunan `ToolUseContent`'in companion nesnesinde yer alır. `text`, `image`,
++         `audio`, `tool_use` ya da `tool_result` değerli bir `type` ayırt edicisiyle
++         kodlanırlar.
++   entry .ToolUseContent   bir örnekleme iletisinde, modelin bir aracı çağırma isteği
+
+% 1 1 0 1613a4de4030c2b6059d682cf9fd2ead
+
+@ 0 35 0 04189fdfa8ff527d193042bde01fc05e
++         Bir tür takma adının kendine ait companion nesnesi olmadığından, companion nesnesi aynı zamanda
++         bunun üyesi olduğu birleşim olan `SamplingMessageContentBlock`'un JSON kodeklerini de sabitler.
++     entry .encodable   herhangi bir `SamplingMessageContentBlock`'u `type` ayırt edicisiyle yazar
++     entry .decodable   bir `SamplingMessageContentBlock`'u `type`'ına göre okur; bilinmeyen biri için `Json.Error` bildirir
++     entry #id   sonucun eşleştirileceği kimlik
++     entry #name   çağrılacak araç
++     entry #input   JSON olarak argümanlar
++   entry .ToolResultContent   bir örnekleme iletisinde, bir araç çağrısının sonucu
++     entry #toolUseId   bunun yanıtladığı `ToolUseContent`'in kimliği
++     entry #content   içerik blokları olarak sonuç
++     entry #structuredContent   verilmişse, JSON olarak sonuç
++     entry #isError   belirtilmişse, aracın başarısız olup olmadığı
++   entry .ModelPreferences   bir sunucunun hangi modelin örnekleme yapacağına ilişkin tercihleri: ipuçları ve öncelikler
++     entry #hints   verilmişse, sırayla tercih edilecek model adları
++     entry #costPriority   verilmişse, maliyete 0 ile 1 arasında ne kadar ağırlık verileceği
++     entry #speedPriority   verilmişse, hıza 0 ile 1 arasında ne kadar ağırlık verileceği
++     entry #intelligencePriority   verilmişse, yetkinliğe 0 ile 1 arasında ne kadar ağırlık verileceği
++   entry .ModelHint   tercih edilecek bir modeli ya da model ailesini adlandıran bir ipucu
++     entry #name   verilmişse, modelin adı ya da adının bir alt dizesi
++   entry .CreateMessage   `sampling/createMessage`'a yanıt: modelin iletisi
++     entry #role   `Role` olarak konuşan
++     entry #content   her biri bir `SamplingMessageContentBlock` olan, iletinin blokları
++     entry #model   yanıt veren modelin adı
++     entry #stopReason   verilmişse, üretimin neden durduğu
++   entry .Task   uzun süren bir istek: kimliği, durumu, zaman damgaları ve yoklama aralığı
++     entry #taskId   görevin kimliği
++     entry #status   `TaskStatus` olarak görevin durumu
++     entry #statusMessage   verilmişse, durumun insan tarafından okunabilir bir anlatımı
++     entry #createdAt   ISO 8601 zaman damgası olarak görevin oluşturulduğu an
++     entry #lastUpdatedAt   ISO 8601 zaman damgası olarak görevin en son değiştiği an
++     entry #ttl   verilmişse, sonucun milisaniye cinsinden ne kadar süre tutulacağı
++     entry #pollInterval   öneriliyorsa, milisaniye cinsinden ne sıklıkla yoklanacağı
++   entry .CreateTaskResult   bir göreve dönüşen bir isteğe yanıt
++     entry #task   `Task` olarak oluşturulan görev
++   entry .ElicitAction   kullanıcının bir girdi talebiyle ne yaptığı: kabul etti, reddetti ya da iptal etti
+
+% 1 1 0 1f26c3c28a0bae7116179e199e846976
+
+@ 0 20 0 11dd2de2782d83cf0d48154d8ef652c0
++         `Accept`, `Decline` ve `Cancel`; `accept`, `decline` ve `cancel` olarak kodlanır.
++     entry .encodable   durumu küçük harfli adı olarak yazar
++     entry .decodable   `accept`, `decline` ya da `cancel` okur; diğer her şey için `Json.Error` bildirir
++   entry .ElicitResult   istemcinin `elicitation/create`'e yanıtı: eylem ve varsa içerik
++     entry #action   `ElicitAction` olarak kullanıcının yaptığı
++     entry #content   kabul edildiyse, JSON olarak gönderilen değerler
++   entry .ElicitRequest   kullanıcı girdisi için bir istek: bir form ya da bir URL
++       `ElicitRequestForm` ve `ElicitRequestUrl`'ün mühürlü bir toplamı.
++   entry .ElicitRequestForm   kullanıcıdan bir şemayla tanımlanmış bir formu doldurmasını isteyen bir girdi talebi
++     entry #message   kullanıcıya ne sorulacağı
++     entry #requestedSchema   istenen değerlerin JSON şeması
++     entry #mode   verilmişse, girdi talebi kipi
++   entry .ElicitRequestUrl   kullanıcıdan bir URL'yi ziyaret etmesini isteyen bir girdi talebi
++     entry #mode   girdi talebi kipi
++     entry #message   kullanıcıya ne sorulacağı
++     entry #elicitationId   tamamlanmanın bildirileceği kimlik
++     entry #url   açılacak URL
++   entry .ElicitationComplete   bir URL girdi talebinin bittiğine ilişkin bildirim
++     entry #elicitationId   biten girdi talebinin kimliği
++   entry .Api   bir MCP sunucusunun JSON-RPC arayüzü: istemcinin çağırabileceği her metot, `@rpc` metotları olarak
+
+% 1 1 0 11a6175792413fff160a4c94d17a03d0
+
+@ 0 2 0 12cbc79a0db11f7c0d155b5758d83586
++         Protokolün sunucu tarafı metotlarını bildiren `JsonRpc` trait'i; her biri `@rpc` ile
++         işaretlenmiş ve protokolün yazdığı biçimde adlandırılmıştır: `ping`, `initialize`,
+
+% 0 1 0 16df29bdd5118bcb096c6831878316d2
+
+% 0 1 0 04516ab88a1b90180c2c4e1aaca2e2bb
+
+% 0 1 0 02a54229c67c0faa0053cc410c88737b
+
+@ 0 1 0 08a276f6bf10d24a099c7f42a4c25a3e
++         `tasks/get`, `tasks/result`, `tasks/list`, `tasks/cancel` ve bildirimler
+
+% 0 1 0 019912d76301bf9010eebb2debf5263e
+
+% 0 1 0 0b8f654c0a0f28c518e984233eef0e62
+
+% 0 1 0 07c08c4cfb459ee91ad1b71bd77ac7a8
+
+@ 0 5 0 0aeb54c0384bb23a0b970040dab4b18a
++         `notifications/prompts/list_changed`, `notifications/tools/list_changed` ve
++         `notifications/message`. Her biri isteğin parametrelerini ada göre, sonda bir
++         `_meta: Optional[Json]` ile alır ve protokolün sonuç kaydını (`Initialize`,
++         `ListTools`, `CallTool`, `GetPrompt`, …) ya da bir bildirim için `Unit` döndürür. `Origin`'i
++         `Mcp.Client`'tır.
+
+@ 0 7 0 043bc104ed958c1c0939be53f30e92cf
++         `Mcp.Interface` gerçeklemedir; `JsonRpc.serve(interface)` bir JSON isteğini o adı taşıyan
++         metoda yönlendirir; bilinmeyen bir metot ise bir `JsonRpc.Error`'dır ve
++         `Mcp.send` onu `-32601` olarak yanıtlar.
++     entry #Origin   arayüzün diğer tarafı: `Mcp.Client`
++     entry #ping   bir canlılık denetimini boş yanıtlar
++     entry #initialize   bir oturum başlatır: istemcinin sürümünü, yeteneklerini ve kimliğini alır, `Initialize` ile yanıtlar
++   entry .Interface   bir sunucunun belirtimi üzerine kurulu, tek bir oturum için `Mcp.Api` gerçeklemesi
+
+% 1 1 0 1521ec78134b74ae142d66bac7c644fd
+
+@ 0 5 0 1eb5ed2a514f31e8025c3a850c1815b1
++         `Mcp.Interface(sessionId, server)`, bir oturumun JSON-RPC çağrılarını yanıtlayan
++         nesnedir. Her oturum kimliği için bir kez kurulur ve önbelleğe alınır; böylece aynı kimlikle
++         yapılan ikinci bir çağrı aynı arayüzü döndürür; `Mcp.Server#terminate` onu çıkarır ve bu aynı zamanda
++         olay akışını da sonlandırır, böylece açık bir `GET` biter. Bir `server.type is Mcp.Specification`
++         gerektirir; bunu `Mcp.Specification.mcpSpecification` makrosu türetir.
+
+@ 0 13 0 0a5db9eb487f753e1af6e3cf138f9b88
++         Listelemeler belirtimden yanıtlanır: `tools/list`, `spec.tools()`;
++         `resources/list`, `spec.resources()`; `prompts/list`, `spec.prompts()`'tur; her biri
++         sayfalanmamıştır. `tools/call`, `spec.invokeTool`'u kendi gözetimi altında çalıştırır ve
++         sonucu hem `structuredContent` hem de metin olarak içeren bir `CallTool` ile yanıtlar; istisna
++         fırlatan bir araç, istisnanın iletisini taşıyan ve `isError` ile işaretlenmiş bir sonuçla yanıt verirken
++         bir `Mcp.Error` (bilinmeyen bir araç, eksik bir zorunlu parametre), `Mcp.send`'in bir JSON-RPC
++         hatası olarak yanıtlaması için yeniden fırlatılır. `prompts/get`, `spec.invokePrompt`'u çalıştırır ve
++         her `Discourse.Human`'ı bir `User` iletisine, her `Discourse.Agent`'ı bir `Assistant` iletisine dönüştürür.
++         `resources/read`, `spec.invokeResource` ile yanıtlar. `initialize`, sunucunun adını,
++         sürümünü ve açıklamasını varsayılan `ServerCapabilities` ile birlikte yanıtlar;
++         `logging/setLevel` ise düzeyi kaydeder. `ping`, `notifications/initialized`,
++         `notifications/cancelled` ve `notifications/progress` kabul eder ve hiçbir şey yapmaz;
++         `tasks/list` her zaman boştur.
+
+@ 0 3 0 123749fe72cdc8420538b8266a827ee0
++         Tamamlama, kaynak şablonları, abonelikler, görevler ve kalan bildirimler
++         gerçeklenmemiştir; bunlardan birine yapılan çağrı `NotImplementedError` fırlatır ve
++         `Mcp.send` bunu `-32603` olarak yanıtlar.
+
+% 2 1 0 06bb2a01c5bea25b13d91f712113edec
+
+% 3 1 0 0e5fc06467240cb5194841b9a95da04a
+
+% 4 1 0 12bc496276eb35991d5f75b3bf53f073
+
+% 6 1 0 1681b5f6cac7660a0203c8e4b02cafe0
+
+% 7 1 0 0b4265a93f3c946913b6e1376b726755
+
+% 8 1 0 00cc61320e96fc8b09da78e5cfa2f70c
+
+% 9 1 0 04af0560973378620fb3a103ff3e85c5
+
+% 10 1 0 1b7b997f53f5cf36132ab59e73b37181
+
+% 11 1 0 06a2989f5c1260081fb244b518153f97
+
+% 12 1 0 19b5e3b46ed84e6a173feb3dd374b990
+
+% 14 1 0 1c2f1cd29e9753420029b9bf84d123af
+
+% 0 1 0 1a665e4d3d5b8ae5076be13b00351e8d
+
+% 0 1 0 02de147fab5592da1375c94a673ca633
+
+% 0 1 0 1248d199a91018ef0ea2d9263210b154
+
+% 0 1 0 02c5e971220dac441f4c368e4b07d307
+
+% 1 1 0 02844bd2f6eafd3e004f212e155968d5
+
+@ 0 2 0 1ed863890759e4c11304bbb46cc1d760
++         Arayüz, sunucu gönderimli olaylar olarak `Streamable`'dır (`.streamable`); `Mcp.send`
++         bir `GET`'i bu yolla yanıtlar.
+
+% 0 1 0 1d1d9e7dcab6d0f1168f76ccf539312f
+
+% 1 1 0 197bf473a11515041ab7e421f4e41f34
+
+% 0 1 0 1763e5d3ceb30eb40a3612572d6bec8c
+
+@ 0 12 0 08d79b25218b061b14dc05431b69269f
++     entry .apply   bir oturum kimliği için, bir sunucu üzerine kurulan ya da önbellekte bulunan arayüz
++         `Mcp.Interface(sessionId, server)`, kapsamda `Mcp.Specification` içinde verilen makro
++         given ile türetilmiş bir `server.type is Mcp.Specification` gerektirir; arayüz,
++         `Mcp.Server#terminate` onu unutana dek kimliğiyle hatırlanır.
++     entry .streamable   arayüzün giden iletilerini sunucu gönderimli olaylar olarak akıtır
++         `Mcp.send`'in bir `GET`'i oturumun olay akışıyla yanıtlamak için kullandığı `Streamable by Array[Sse]`
++         given'ı; ölçüm için bir `Credit` gerektirir.
++     entry #server   arayüzün yönlendirdiği sunucu
++     entry #spec   o sunucunun türetilmiş `Mcp.Specification`'ı
++     entry #ping   bir canlılık denetimini boş yanıtlar
++     entry #initialize   protokol sürümü, varsayılan yetenekler ve sunucunun kimliğiyle `Initialize` yanıtı verir
++   entry .Client   bir araçtan bakıldığında istemci: ona geri günlükleme, girdi talebi ve örnekleme
+
+% 1 1 0 0287638f1f6ddbb808640858ccbca62b
+
+@ 0 5 0 1aee403b05e770ac0acd4ec1c79a5096
++         İkinci bir parametre listesi `(using client:
++         Mcp.Client)` bildiren bir araç ya da istem metodu, onu çağıran oturumun istemcisini alır ve
++         çağrı sürerken onunla konuşabilir. `#log`, istemcinin ilerleme olarak gösterdiği bir
++         `notifications/message` gönderir; `#elicit[Form](message)` kullanıcıdan alanları bir case class'ınkiler
++         olan bir formu doldurmasını ister ve gönderileni JSON olarak döndürür.
+
+% 2 1 0 06cb46c9bc77b80c1252cc326f75effc
+
+% 3 1 0 003dec4377418d8c132085a94b61104e
+
+% 0 1 0 08aa2496b497b109012ff2113585e0b0
+
+% 1 1 0 1657468296f572b906007b4466ce50d0
+
+% 2 1 0 003b970b6135d6d81115b917cf2b7aca
+
+% 0 1 0 15ca0df54a67180600c49cd183091517
+
+% 0 1 0 0c6531753a471e2f05b806df24fa697d
+
+% 1 1 0 070e02f2245a284a0ce4671e868377d2
+
+% 2 1 0 0b8a97f5868c804f1dac001d956ccd62
+
+% 4 1 0 1d114b24f8ad35811df5a62af108842c
+
+% 0 1 0 14c15faaa22a234f100f758bcafa5cf8
+
+% 0 1 0 041f8bbfd2b626ca16c49d3d6e623f58
+
+% 0 1 0 0dd68ace3d3abc2e01ee805402d30685
+
+% 0 1 0 1814028b61b63b3b122f11acd303ee72
+
+% 0 1 0 190bcee33336f8ab06ffc6b4e4d28fb3
+
+% 1 1 0 0172a8c3a60f88450f12866b8c73b6b7
+
+@ 0 13 0 143b6ea289251cf810b6766cc98f7887
++         Üzerine gerçeklendiği istemci tarafı `@rpc` metotları (`ping`,
++         `notifications/message`, `elicitation/create`) korumalıdır; bir araç üç
++         genel metodu kullanır.
++     entry #log   istemciye `Info` düzeyinde, bir `notifications/message` olarak bir ileti gönderir
++         İleti `updates` günlükçü adı altında, `{"message": …}` olarak gönderilir; böylece
++         istemci, araç çalışırken onu ilerleme olarak gösterir.
++     entry #elicit   kullanıcıdan, bir türün şemasıyla tanımlanan bir form olarak yapılandırılmış girdi ister
++         `client.elicit[Form](message)`, `Form`'dan (bir case class gibi, `Schematic over JsonSchema` olan
++         herhangi bir tür) türetilen JSON şemasıyla `form` kipinde bir `elicitation/create` gönderir
++         ve istemcinin yanıtını `Json` olarak döndürür.
++     entry #sample   istemcinin modelinden üretim yapmasını ister; henüz gerçeklenmemiştir
++         Çağrılması `NotImplementedError` fırlatır.
++   entry .Specification   makronun bir sunucudan türettikleri: listelemeleri ve yönlendirmesi
+
+% 1 1 0 023fddfbb874ab211e379a37ad4e489f
+
+@ 0 9 0 095e3056f6545b8c03ae930ae4ffc554
++         Bir `server.type is Mcp.Specification`, bir sunucunun ek açıklamalarının derlenmiş biçimidir.
++         `#tools()`, `#resources()` ve `#prompts()` istemcinin keşfettiği listelemelerdir;
++         `#invokeTool`, `#invokeResource` ve `#invokePrompt` ise bir çağrıyı ada göre ek açıklamalı
++         metoda yönlendirir, argümanlarını JSON'dan çözer ve sonucunu kodlar.
++         Her `Mcp.Server` alt türü için örtük kapsamda olan inline given `.mcpSpecification` ile türetilir
++         ve celbedildiği noktada bir `Tactic[Json.Error]` ile bir `Tactic[Mcp.Error]` gerektirir —
++         `Mcp.Server#serve` onu bir `using` parametresi olarak alır; bu nedenle `serve`'ü çağıran
++         bir işleyici bu taktiklere ihtiyaç duyar; bunları `strategies.throwUnsafely`
++         sağlar.
+
+% 2 1 0 09504022b04d7ff005ecec35d43f20ff
+
+% 3 1 0 1ac2ff44cf3d693e0cbfa0ba875b999d
+
+% 4 1 0 067246e8f40c5e30193bf885a621acd3
+
+% 6 1 0 03dd964bba5ebb881b14eda344815e47
+
+% 7 1 0 0eda0021c09b6e7b15b66da6ce5ee3ab
+
+% 8 1 0 0f7e61584cb6fa5319ca66166d75f36a
+
+% 9 1 0 0cb01c46db02ac761229ae5cb7fdd68a
+
+% 10 1 0 064050774e956ec91fd16811a919616f
+
+% 11 1 0 023dc5403d45642f1d59bdc249b56631
+
+% 12 1 0 09d2329185f7c65e0491c2b128a1293b
+
+% 14 1 0 0f0c2f8cf525b40615627349b31892f6
+
+% 0 1 0 10e4c40964b649880f6d1b55c4f80a8f
+
+% 0 1 0 132190cde0193deb08b1d6696ca0190d
+
+% 0 1 0 1f1e21ce73f6ace70ba9a7fa75011ea2
+
+% 0 1 0 0ce8e7b630757972037a50e342f7e339
+
+% 0 1 0 1bca0a781d30cc6b12831f90aa1dd023
+
+% 0 1 0 0b827d74707f77b1038d5bf21665ab12
+
+% 1 1 0 153b161faa7f8d440e69496288062ae4
+
+@ 0 8 0 1b8b58d113782a7713f3ef0bcab211f8
++         Makronun bir metottan istedikleri; her biri eksik olduğunda bir derleme hatasıdır: bir `@tool`
++         parametresi ve sonuç türü `Schematic over JsonSchema` olmalıdır (_There was no JSON
++         schema for `name`_) ve parametre JSON'dan çözülebilmelidir; bir `@resource` metodu hiç
++         parametre almaz (_MCP resource methods cannot have any parameters_) ve sonucu
++         `Streamable by Text` ya da `Streamable by Data` olmalıdır; bir `@prompt` metodu
++         `List[Discourse]` döndürmelidir. Bir metodun tek bir parametre listesi ya da ikincisi
++         `(using Mcp.Client)` olan iki parametre listesi olabilir. Geçersiz kılınan bir metottaki ek açıklamalar
++         geçersiz kılma üzerinden görülür.
+
+@ 0 2 0 000b49a142f9cb7f1b1caf1b8e21a884
++         Türetme yakalama açısından temizdir; bu nedenle bir sunucu nesnesi yakalama denetimiyle
++         derlenen bir modülde bulunabilir.
+
+% 0 1 0 11f219f8cb93fcaf00df726aa634dca5
+
+% 0 1 0 0fb30c27609ac6761542ff2834dbe8eb
+
+@ 0 21 0 1524bbc559992bb814a66e2fd73fbca7
++     entry .mcpSpecification   herhangi bir `Mcp.Server` alt türü için bir belirtim türeten inline given
++         `Specification` companion nesnesi aracılığıyla örtük kapsamdadır; bu nedenle içe aktarma gerekmez.
++         Bir makrodur, celbedildiği yerde genişletilir ve orada bir `Tactic[Json.Error]` ile bir
++         `Tactic[Mcp.Error]` gerektirir; biri yoksa _could not find a contextual
++         `Tactic[Mcp.Error]` instance_ iletisiyle durur.
++     entry #tools   her `@tool` metodu için bir `Mcp.Tool` olmak üzere sunucunun araçları
++     entry #resources   her `@resource` metodu için bir `Mcp.Resource` olmak üzere sunucunun kaynakları
++     entry #prompts   her `@prompt` metodu için bir `Mcp.Prompt` olmak üzere sunucunun istemleri
++     entry #invokeTool   bir aracı ada göre JSON argümanlarla çağırır ve sonucunu `{"result": …}` olarak döndürür
++         Hiçbir `@tool` metodunun taşımadığı bir ad için `Mcp.Error(UnknownMethod)`,
++         JSON'da bulunmayan zorunlu bir argüman için `Mcp.Error(MissingParameter)` bildirir; `Optional`
++         türlü bir argüman yokken `Unset` olur, varsayılanı olan bir argüman ise onu alır. Aracın
++         kendi istisnası yayılır.
++     entry #invokeResource   bir kaynağı URI'ye göre, metin ya da bir Base64 blob'u olarak okur
++         Hiçbir `@resource` metodunun bildirmediği bir URI için `Mcp.Error(UnknownResource)` bildirir.
++         Metin olarak akan bir sonuç bir `TextResourceContents`'tir; bayt olarak akan bir sonuç
++         ise Base64 ile kodlanmış bir `BlobResourceContents`'tir.
++     entry #invokePrompt   bir istemi ada göre metin argümanlarla çalıştırır ve `Discourse` iletilerini döndürür
++         Bilinmeyen bir ad için `Mcp.Error(UnknownMethod)`, verilmemiş zorunlu bir argüman için
++         `Mcp.Error(MissingParameter)` bildirir.
++   entry .Server   bir MCP sunucusunun temeli: kimlik, oturumlar ve yetenekleri olan ek açıklamalı metotlar
+
+% 1 1 0 1288dc777274e6c5164b240671cffcde
+
+@ 0 5 0 1b89af65c6b8282c1802ff2effbd2352
++         Sunucu, `Mcp.Server()`'ı genişleten, `#name`,
++         `#description`, `#version` ve `#prompts` değerlerini veren, `#Session` türünü ve onu oluşturan
++         `#initialize()`'ı tanımlayan ve metotları `@tool`, `@resource` ve `@prompt` ile işaretleyen
++         bir object (ya da class)'tır. `Mcp.Specification` makrosu bunları protokole dönüştürür, `#serve` ise
++         bir HTTP isteğini onunla yanıtlar. Birinin büyüyüşünü izleyin:
+
+% 2 1 0 0e4a8b9e2fd0b3af1340804b78cceb93
+
+% 1 1 0 158e85274d8cd94c0c04d4c98d8066a7
+
+@ 0 1 0 0913c1b9a3825776164521add2f7e306
++           label Sunacak hiçbir şeyi olmayan bir sunucu
+
+% 1 1 0 1f4857a65ca791fb11c98c08ba06cbf2
+
+% 2 1 0 19ddcf27bb9c039304193c0361b809d5
+
+% 3 1 0 137e3b1fdcb392fc0805fb23bbf49943
+
+% 5 1 0 087f267ad31edaec0ef9dab24c164547
+
+% 6 1 0 0d8fd27b7a5bf849198477cb4fd20934
+
+% 7 1 0 0685fda503c582c90cb8cdb943043c2d
+
+% 8 1 0 0113770651a76b530192a09b1c0effc2
+
+% 9 1 0 128fcd09b89c5f14151f895e410bf7ce
+
+% 10 1 0 09931ffdba9b71e30b5cc41dbf739b1e
+
+% 11 1 0 0a20bd67c97a7d8405b3d3e0c7da8520
+
+% 1 1 0 17a79eaf7ad8b56411d66c15a602381d
+
+@ 0 1 0 11a6d64f78ab2af80888702093635980
++           label Bir araç: adı, parametre ve sonuç şemaları imzadan gelir
+
+% 1 1 0 1c440faa9e498a48152ac7cf3ee3fbb4
+
+% 2 1 0 01eb42462f84acea1b03711889bef8d3
+
+% 3 1 0 08ea2665d5d73385181c0afce6b5ca32
+
+% 5 1 0 02bb5758467eb05316fa3081396eb866
+
+% 6 1 0 1a24a7cc34b76681044dffbd3c044eae
+
+% 7 1 0 0913446054bcd41605928f347fe90c65
+
+% 8 1 0 175eb89f88fe8fe21ed8e99248e90d44
+
+% 9 1 0 10b2b89012fe0faa16af112ce3a6c46c
+
+% 10 1 0 0e971452b7e0189a19d9d467bebbfdf1
+
+% 11 1 0 1d1bf0082db22360187e8aedc610d0cd
+
+% 13 1 0 07b5e2987541e0d41fc735fc4d2b2f6d
+
+% 14 1 0 06ffbbfc21a332010d9c177827b94e19
+
+% 0 1 0 1a69ba6182d5180c18e3a78b8e2e5d30
+
+% 1 1 0 1b24fa5dc4cfc3b11580a92709993394
+
+@ 0 1 0 129c67ddf410970605a5eca9485406cf
++           label İsteğe bağlı ve varsayılan değerli bir parametre zorunlu değildir
+
+% 1 1 0 15a0de272974cd2d068c4a3d044e47c3
+
+% 2 1 0 1214e65ebb73a3bd1f016ad3e5a0ca65
+
+% 3 1 0 140028acb61f6d4b1e2a447de0a5e47f
+
+% 5 1 0 17dbb1d74fe9eaa811c9819e194f25eb
+
+% 6 1 0 1bd0fe84baed2311156ed09a617210fa
+
+% 7 1 0 017593efaca640b80115268cda2322bb
+
+% 8 1 0 0d15bf0b442531731e4985ab98b8c234
+
+% 9 1 0 1acb1347af613d230e18377e69e2d83f
+
+% 10 1 0 0179684a4043b737169f83fe61aef2e5
+
+% 11 1 0 007320875988013408f716cc1c00bc4f
+
+% 13 1 0 12e143defb8568640008ef62e5e28a44
+
+% 14 1 0 1e439eb76b5c06661b22e14f0d9019bc
+
+% 15 1 0 11ab391be46efc7b0914d4b9427af071
+
+% 16 1 0 12e119376ea09fad1c6ed07ccada2851
+
+% 17 1 0 1c0016a8fc5a25a21a004d666a26042f
+
+% 1 1 0 187ff218c7c8c10d17c5a71826042ee8
+
+@ 0 1 0 157a59eb65cb98091b7f225f0b6341fc
++           label Bir MIME türüyle bir URI'de sunulan bir kaynak
+
+% 1 1 0 1b610e42b196e6080827a57a5ae0be78
+
+% 2 1 0 07bc2831d18f726209f4f56befac0634
+
+% 3 1 0 1b88b1d05253c4441d70a3765c2e2266
+
+% 5 1 0 1c319ed51f006bb30fcd954505bce23a
+
+% 6 1 0 0ef2e3e095aec6e1157603d9c0fd1c34
+
+% 7 1 0 1e3a2e331a5bbf540fe4c04e6db86a80
+
+% 8 1 0 17b7009758ae62010731b1fe1bc4c1dc
+
+% 9 1 0 0bd39a10052b11b6080fbc023647c086
+
+% 10 1 0 14f403660cc52fbb02889b79e64c070c
+
+% 11 1 0 006e0b8bbd34559b1950cf0e197337fa
+
+% 13 1 0 163d208b6e6c493d1f7515fa0cb8981d
+
+% 14 1 0 0b8d0c5d56c715770bcbc499c24f3235
+
+% 15 1 0 10d2f0acd783ebc30beb9e0d252ae8dc
+
+% 16 1 0 1dca920970a6309917e1177da3c1c40e
+
+% 17 1 0 1cb1cc98f533a39604bb2f1532bb518d
+
+% 19 1 0 1f27a84772c4611b1d2d9113b24c3a21
+
+% 20 1 0 0d962b63fab1caca071a6284a1d94d88
+
+% 21 1 0 1154163ac815d49407d7d55ea961486c
+
+% 1 1 0 1b1ce1ba70863da80626770214312d31
+
+@ 0 1 0 1ee3b849e58f037e0a8a9d81dc869899
++           label Bir istem ve istemciyle konuşan bir araç
+
+% 1 1 0 1ef8378f2e7e6d970e1841aeb0d3d2d1
+
+% 2 1 0 04da39ba421e4d120c82c6cc8249af10
+
+% 3 1 0 05b950eea8e43c1b1ef2c088e08daba4
+
+% 5 1 0 1b5201888958af650a58e61cb2f69536
+
+% 6 1 0 0d4c56395da9c98a00766c4f1b8ab3d5
+
+% 7 1 0 169c83f060be213e0e1ed01694ce9a23
+
+% 8 1 0 019aa7ba625840eb0c78519305e343e2
+
+% 9 1 0 1fdb31cc7cdd827d08e5e0ed1b093973
+
+% 10 1 0 004885ff479049bd1ced86720fb0c234
+
+% 11 1 0 15ce07b59158225c04bce2cf028cc28a
+
+% 13 1 0 07f2a7df914e636d02302df93bd23628
+
+% 14 1 0 166e894de87222e211419dcd27ad3844
+
+% 15 1 0 1b7ae0bdd6c46f6b108fd2ed97d17341
+
+% 16 1 0 043f0b1ac4b52b111d8335e1b2b3f1e7
+
+% 17 1 0 1a80ce33ad9ebc33149368978e74ecb8
+
+% 19 1 0 05430db6634900581f55edc133aa062c
+
+% 20 1 0 0502e6812705471e1168373efbee3d49
+
+% 21 1 0 00dc9c43d87457110af174da5aa95335
+
+% 0 1 0 1d39f690df0bc6a51ebea959e6174d36
+
+% 0 1 0 06e6dea0ab66573a161dbd092354bbad
+
+% 0 1 0 0cb14f4fbbe058090bd9b26d204e32e3
+
+% 2 1 0 0f247dffc7fce34e09b9f1b4fedb99ed
+
+% 0 1 0 16af03e9f22f15a01bb1647bbfb97274
+
+% 0 1 0 0c07ee60955afdbd02a1e3fb811717eb
+
+% 0 1 0 1fc339ccb82b0c4f173a6599350c3d03
+
+% 0 1 0 101004312a12bc810145c0f7f16278b9
+
+% 0 1 0 17403ffdee596bba175d89079059a888
+
+% 1 1 0 0cc20c60b8007c1b09c1d31383a6f592
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+@ 0 4 0 1ab1bbcf6cb7c15f0554e63d25e5c66c
++         Bir oturum, bir oturum kimliği ilk kez görüldüğünde `#initialize()` ile oluşturulur ve
++         `#session` içinde tutulur; sunucu istemci başına durumu orada saklar. `#terminate` bir oturumu
++         ve onun `Mcp.Interface`'ini unutur; `#serve` bunu bir `DELETE` üzerine yapar. Sunucu bir
++         HTTP işleyicisine bağlanır:
+
+% 2 1 0 181ca9d7a10fc10a01364a17213f97b6
+
+% 0 1 0 1df5341098744f941cc2cd12aa621758
+
+% 1 1 0 1c42636a507cbf0f1903c90f073389c7
+
+% 0 1 0 006da0b214c0fa0b0773205ac9376eb8
+
+% 0 1 0 1feb701b5aff3c930b6d511d6d5de85e
+
+% 0 1 0 00be5946a13a08d60b704eeb33684012
+
+% 0 1 0 16f3e0d180aa28c40f1277916da247e8
+
+% 0 1 0 18c4596639b680e3003c3a7eebec1545
+
+% 1 1 0 09fd11a7e54e373909787b0251eff962
+
+@ 0 2 0 1fd0e4bc5c829ddb1a6c1b1c2810ef6e
++         Bir alt sınıfın, tek bir `Text` alan `terminate` adlı kendi üyesi
++         `#terminate` ile çakışır ve yeniden adlandırılmalı ya da `override` ile işaretlenmelidir.
+
+% 1 1 0 013c27d825f7b420197f1f76623e56d1
+
+% 0 1 0 146ece3b0337bddb0b871fe16919419d
+
+% 0 1 0 17c6a19fb175a9d504e9f4f038b1c0dc
+
+% 0 1 0 0e12a3aa14b1b7ad150102ee88dda6f8
+
+% 0 1 0 0122662ecbcde45c1454cfff7d929022
+
+% 0 1 0 1291631d04bf200316d19c7e9c8ea8a4
+
+@ 0 31 0 1689ad2b443951051c0b3b39ee9ef964
++     entry #Session   bu sunucunun istemci başına durumunun türü; `Mcp.Session`'ın bir alt türü
++         Her sunucu kendi türünü bildirir; genellikle sunucunun bir istemci için tuttuğu alanları içeren
++         bir `class Session() extends Mcp.Session`.
++     entry #Origin   protokolün diğer tarafı: `Mcp.Client`
++     entry #session   bir kimliğin oturumu; ilk kez istendiğinde `initialize()` ile oluşturulur
++         Oturumlar, `#terminate` onları kaldırana dek `Mcp-Session-Id` başlığının değeriyle
++         anahtarlanan bir tabloda tutulur.
++     entry #terminate   bir oturumu sonlandırır: durumunu ve `Mcp.Interface`'ini unutur, oturumun bilinip bilinmediğini yanıtlar
++         Arayüzün çıkarılması olay akışını sonlandırır; böylece bir istemcinin açık `GET`'i biter.
++         `#serve` bunu bir `DELETE` isteği için çağırır.
++     entry #initialize   yeni bir istemci için taze bir `Session` oluşturur; soyut
++     entry #serve   akışlı HTTP aktarımının tek bir HTTP isteğini yanıtlar
++         Bir işleyici gövdesinde olduğu gibi, `this.type is Mcp.Specification` (bir
++         `Tactic[Json.Error]` ve `Tactic[Mcp.Error]` verildiğinde makro tarafından türetilir), bir `Monitor`, bir `Probate`, bir `Online`
++         ve `Http.Request` gerektirir. Bilinen bir oturumu adlandıran bir `Mcp-Session-Id` içeren bir `DELETE`
++         o oturumu sonlandırır ve `204 No Content` ile yanıtlanır; bilinmeyen bir kimlik
++         `404 Not Found`, kimliğin olmaması ise `400 Bad Request` ile yanıtlanır. Diğer her istek
++         oturumunu başlıktan (ya da taze bir UUID'den) alır, oturumun `Mcp.Interface`'ini bulur ya da
++         kurar ve yönlendirme olarak `JsonRpc.serve(interface)` ile `Mcp.send`'e devreder.
++         Aktarımdan kaçan bir `JsonRpc.Error`, hatanın iletisiyle karşılanmamış bir yanıt olarak
++         yanıtlanır.
++     entry #name   `initialize` sırasında `Implementation`'ı olarak gönderilen sunucu adı; soyut
++     entry #description   sunucunun ne için olduğu; `initialize` sırasında `instructions` olarak gönderilir; soyut
++     entry #version   `Semver` olarak sunucunun sürümü; soyut
++     entry #prompts   `Mcp.Prompt`'lar olarak sunucunun istem listesi; soyut
++         Türetilmiş belirtim `@prompt` metotlarını kendisi listeler; bu nedenle hiç istemi olmayan
++         bir sunucu `Nil` verir.
++   entry .Session   bir sunucunun istemci başına durumunun genişlettiği işaretçi trait
++       Bir sunucunun `Session` türü bunun bir alt türüdür; her yeni oturum kimliği için `Mcp.Server#initialize()`
++       tarafından oluşturulur ve oturum sonlandırılana dek `Mcp.Server#session` tarafından tutulur.
++   entry .Error   bir çağrı hiçbir araç, istem ya da kaynağı adlandırmadığında veya zorunlu bir parametreyi atladığında bildirilir
+
+% 1 1 0 17b444360b2646880a14fdd21978c730
+
+@ 0 6 0 0a8a5b16b16cae601a6eebcee3a8c834
++         Hata `↯/s.124.1`: _the MCP operation failed because `reason`_. Türetilmiş bir
++         `Mcp.Specification`'ın yönlendirmesi tarafından bildirilir ve `Mcp.send` tarafından isteğin kimliği altında
++         JSON-RPC hatası `-32602` olarak yanıtlanır; böylece bir protokol hatası, bir aracın kendi
++         başarısızlığından (`isError` ile işaretlenmiş bir `CallTool`) ayrı tutulur. Bir belirtim türetmek
++         kapsamda bir `Tactic[Mcp.Error]` gerektirir; `Mcp.Interface` hatayı kapsamsız olarak yeniden fırlatır.
++     entry .Reason   işlemin neden başarısız olduğu
+
+% 0 1 0 0be6257c8c47a3e7045e8f90ca78220a
+
+% 0 1 0 11313548e688b9160f9a668d49880700
+
+% 0 1 0 1f8b367ce2d7fa8217572695a729533e
+
+@ 0 28 0 0ef788f9284e17830a157d910e07b979
++     entry .communicable   her nedeni iletisi olarak işler
++     entry #reason   bu üç başarısızlıktan hangisi olduğu
++   entry .Icon   bir simgenin kaynağı, MIME türü, boyutları ve teması; `Content`'ten yeniden dışa aktarılır
++       `Mcp.Icon`, `synesthesia.Content.Icon`'dır; ayrıntılı anlatım onun sayfasındadır.
++   entry .Contents   metin ya da blob olarak bir kaynağın içeriği; `Content`'ten yeniden dışa aktarılır
++       `Mcp.Contents`, `synesthesia.Content.Contents`'tir; ayrıntılı anlatım onun sayfasındadır.
++   entry .ResourceContents   bir kaynağın içeriğinin temeli: URI, MIME türü ve üst veri; `Content`'ten yeniden dışa aktarılır
++       `Mcp.ResourceContents`, `synesthesia.Content.ResourceContents`'tir.
++   entry .TextResourceContents   metin olarak bir kaynağın içeriği; `Content`'ten yeniden dışa aktarılır
++       `Mcp.TextResourceContents`, `synesthesia.Content.TextResourceContents`'tir.
++   entry .BlobResourceContents   bir Base64 blob'u olarak bir kaynağın içeriği; `Content`'ten yeniden dışa aktarılır
++       `Mcp.BlobResourceContents`, `synesthesia.Content.BlobResourceContents`'tir.
++   entry .Annotations   hedef kitle, öncelik ve değişiklik ipuçları; `Content`'ten yeniden dışa aktarılır
++       `Mcp.Annotations`, `synesthesia.Content.Annotations`'tır.
++   entry .Role   konuşan, `User` ya da `Assistant`; `Content`'ten yeniden dışa aktarılır
++       `Mcp.Role`, `synesthesia.Content.Role`'dür; ayrıntılı anlatım onun sayfasındadır.
++   entry .ContentBlock   bir içerik bloğu: metin, görüntü, ses, kaynak bağlantısı ya da gömülü kaynak; `Content`'ten yeniden dışa aktarılır
++       `Mcp.ContentBlock`, `synesthesia.Content.ContentBlock`'tur; ayrıntılı anlatım onun sayfasındadır.
++   entry .TextContent   bir metin bloğu; `Content`'ten yeniden dışa aktarılır
++       `Mcp.TextContent`, `synesthesia.Content.TextContent`'tir.
++   entry .ImageContent   MIME türüyle birlikte Base64 bir görüntü; `Content`'ten yeniden dışa aktarılır
++       `Mcp.ImageContent`, `synesthesia.Content.ImageContent`'tir.
++   entry .AudioContent   MIME türüyle birlikte Base64 ses; `Content`'ten yeniden dışa aktarılır
++       `Mcp.AudioContent`, `synesthesia.Content.AudioContent`'tir.
++   entry .ResourceLink   URI'ye göre bir kaynağa bağlantı; `Content`'ten yeniden dışa aktarılır
++       `Mcp.ResourceLink`, `synesthesia.Content.ResourceLink`'tir.
++   entry .EmbeddedResource   satır içinde taşınan bir kaynağın içeriği; `Content`'ten yeniden dışa aktarılır
++       `Mcp.EmbeddedResource`, `synesthesia.Content.EmbeddedResource`'tur.
+
+@ 0 1 0 095d162e32850b68107c452a04d3ad56
++ entry .Content   MCP ile Agent Client Protocol'ün paylaştığı içerik bloğu sözcük dağarcığı
+
+% 1 1 0 1f11145115d6ed6102aa2d0f1a53ab9b
+
+@ 0 7 0 10369866764f0d950afba340f0d3d333
++       Her iki protokolün alıp verdiği içeriğin JSON temsilleri: bir `ContentBlock`; metin,
++       bir görüntü, ses, bir kaynağa bağlantı ya da gömülü bir kaynaktır; her biri bir `type` ayırt
++       edicisiyle kodlanan bir case class'tır; bir kaynağın içeriği `Contents` olarak sarmalanmış
++       `TextResourceContents` ya da `BlobResourceContents`'tir; `Icon`, `Annotations` ve `Role` ise
++       bunların paylaştığı kayıtlardır. Yalnızca JSON'a bağımlı olan `synesthesia.content` kaynak
++       kümesinde yer alır; böylece bir ACP istemcisi — ajanları alt süreç olarak başlatan ve bir
++       HTTP sunucusuna ihtiyacı olmayan — bu türleri bir MCP sunucusuyla paylaşabilir.
+
+% 2 1 0 10e2080a45e77c330ed9e76165b56649
+
+% 3 1 0 1a7b19553dc0b0e41e32cce2b33a8267
+
+% 4 1 0 0efd9847291309050654deda4f5b29c5
+
+% 0 1 0 02b309a8834413030e24f8d330e947f4
+
+% 0 1 0 1726e6151597ebe21d213b5d5991bf67
+
+% 0 1 0 1191d0dc5d9511570e238e683b4e8cf7
+
+% 1 1 0 0f4fbdb5cc35d2db00a80643ccbc982f
+
+@ 0 4 0 09ac4b234689f48f18d05a96de6a6da4
++       Her üye `Mcp`'den yeniden dışa aktarılır; böylece MCP kodu `Mcp.TextContent` yazar;
++       `soundness` şemsiye modülünde nesnenin kendisi `McpContent` olarak yazılır, çünkü oradaki `Content`
++       gesticulate'in medya türlü yüküdür. Kayıtların JSON kodekleri companion nesnelerinde bir kez
++       türetilir ve örtük kapsamdadır; çözme bir `Tactic[Json.Error]` gerektirir.
+
+% 0 1 0 0971b70e28ad531714ff239c2a623cbf
+
+@ 0 1 0 1071a61551f65b45101c7869648d7a45
++   entry .Icon   bir simge: kaynağı, MIME türü, boyutları ve teması
+
+% 1 1 0 0f648d3225f4a3f80980f5dc5d5fa8f0
+
+@ 0 7 0 0352c232f6e6c21f18e158b888f0b3ce
++         Gerçeklemeler, araçlar, kaynaklar ve istemler tarafından yanlarında gösterilmek üzere taşınır.
++         Companion nesnesi türetilmiş JSON kodeklerini tutar.
++     entry #src   simgenin URI'si ya da veri URI'si
++     entry #mimeType   verilmişse, simgenin MIME türü
++     entry #sizes   verilmişse, `WxH` metinleri olarak mevcut boyutlar
++     entry #theme   verilmişse, simgenin uyduğu tema, `light` ya da `dark`
++   entry .Contents   metin ya da blob olarak bir kaynağın içeriği
+
+% 1 1 0 1cca5b4c141f07671531ff36d549a216
+
+@ 0 11 0 1535e9f29896886b099b63645a92ed61
++         Bir `TextResourceContents | BlobResourceContents` değerini sarmalar; böylece bir `ReadResource`
++         ikisinden birini listeleyebilir. Hangisini tutuyorsa onun olarak kodlanır (`.encodable`) ve önce
++         metni deneyerek çözülür (`.decodable`).
++     entry .encodable   tuttuğu metin ya da blob içeriğini yazar
++     entry .decodable   metin içeriği okur; JSON'da `text` yoksa blob içeriği okur
++     entry #contents   `TextResourceContents` ya da `BlobResourceContents` olarak içerik
++   entry .ResourceContents   bir kaynağın içeriğinin temeli: URI, MIME türü ve üst veri
++     entry #uri   kaynağın URI'si
++     entry #mimeType   biliniyorsa, kaynağın MIME türü
++     entry #_meta   varsa, protokol üst verisi
++   entry .TextResourceContents   metin olarak bir kaynağın içeriği
+
+% 1 1 0 017d50196324b616021107562a2a84db
+
+@ 0 8 0 004102300dcaf5a717c8ee53c500627d
++         Türetilmiş bir `Mcp.Specification`'ın, sonucu `Text` olarak akan bir `@resource` metodu için
++         verdiği yanıt; `mimeType`'ı ek açıklamanınki ya da `text/plain`'dir. Companion nesnesi
++         türetilmiş JSON kodeklerini tutar.
++     entry #uri   kaynağın URI'si
++     entry #mimeType   biliniyorsa, kaynağın MIME türü
++     entry #text   içerik
++     entry #_meta   varsa, protokol üst verisi
++   entry .BlobResourceContents   bir Base64 blob'u olarak bir kaynağın içeriği
+
+% 1 1 0 19214c7595aec6e41981c6f21a57760f
+
+@ 0 8 0 1b9612662fc86dfe1192203e9a2b807f
++         Türetilmiş bir `Mcp.Specification`'ın, sonucu `Data` olarak akan bir `@resource` metodu için
++         verdiği yanıt; `mimeType`'ı ek açıklamanınki ya da `application/octet-stream`'dir.
++         Companion nesnesi türetilmiş JSON kodeklerini tutar.
++     entry #uri   kaynağın URI'si
++     entry #mimeType   biliniyorsa, kaynağın MIME türü
++     entry #blob   Base64 ile kodlanmış içerik
++     entry #_meta   varsa, protokol üst verisi
++   entry .Annotations   içerik hakkında ipuçları: hedef kitlesi, önceliği ve son değişikliği
+
+% 1 1 0 1d28f5db9f8fada10763cf8350950e30
+
+@ 0 5 0 1bc6816185c2262209f3db8aa2331970
++         Companion nesnesi türetilmiş JSON kodeklerini tutar.
++     entry #audience   verilmişse, `Role`'ler olarak içeriğin kimin için olduğu
++     entry #priority   verilmişse, 0 ile 1 arasında ne kadar önemli olduğu
++     entry #lastModified   verilmişse, ISO 8601 zaman damgası olarak en son ne zaman değiştiği
++   entry .Role   bir iletinin kimden geldiği: kullanıcı ya da asistan
+
+% 1 1 0 0f6367ce930211af1a2fb0c17676af86
+
+@ 0 5 0 1280a90f0b4cdcc409ae5ff52e79b1d0
++         `User` ve `Assistant`; `user` ve `assistant` olarak kodlanır; `Mcp.Interface` bir
++         `Discourse.Human` istem iletisini `User` iletisine, bir `Discourse.Agent` iletisini ise `Assistant` iletisine dönüştürür.
++     entry .encodable   `user` ya da `assistant` yazar
++     entry .decodable   `user` ya da `assistant` okur; diğer her şey için `Json.Error` bildirir
++   entry .ContentBlock   bir içerik bloğu: metin, bir görüntü, ses, bir kaynak bağlantısı ya da gömülü bir kaynak
+
+% 1 1 0 14656d3fbc071f061dcaa1f88e1787e3
+
+@ 0 4 0 112abd8d94a8df670d1464a8c95e0458
++         `TextContent`, `ImageContent`, `AudioContent`, `ResourceLink` ve `EmbeddedResource`'un
++         mühürlü toplamı; `text`, `image`, `audio`, `resource_link` ya da `resource` değerli
++         bir `type` ayırt edicisiyle kodlanır. Bir aracın sonucu ve bir istemin iletileri bunların
++         listeleridir.
+
+% 2 1 0 10d961810b4dea540e65a33f63dba6df
+
+% 3 1 0 0b8a12e31fdc674407f6852ac86e7937
+
+% 0 1 0 11d2f437201c476f108f6da93a7e745e
+
+% 0 1 0 077ceb38517fbc6d1a9e19aa1bb01fcb
+
+% 0 1 0 025adcdf45a9e60019a87eeeef4306f6
+
+% 0 1 0 14bc49114768f54b065df216caa6aa57
+
+% 0 1 0 0ae10b25ce227322164ec8a9d3ba1663
+
+% 0 1 0 14f13022d453f8bc1cde5ad469ffe4b9
+
+% 0 1 0 12875baaf769f1c7011fe00df7beb8f6
+
+% 0 1 0 01c4a8e2864400231f3ec7612f681aae
+
+% 1 1 0 04e4f6be586c088b1024236a6778de98
+
+@ 0 3 0 08a93a9550802e4017f7a69242c72532
++     entry .encodable   bir bloğu `type` ayırt edicisiyle yazar
++     entry .decodable   bir bloğu `type`'ına göre okur; bilinmeyen biri için `Json.Error` bildirir
++   entry .TextContent   isteğe bağlı ek açıklamalarla bir metin bloğu
+
+% 1 1 0 1466eb6bfe0dcd890097a82e0a2365a8
+
+@ 0 4 0 0d50aadf6814ac201ba0a6bd2c9f752c
++         Companion nesnesi türetilmiş JSON kodeklerini tutar.
++     entry #text   metin
++     entry #annotations   verilmişse, hedef kitle ve öncelik ipuçları
++   entry .ImageContent   MIME türüyle birlikte Base64 veri olarak bir görüntü
+
+% 1 1 0 0f26a8b36b59248c0135fb28d7675e7b
+
+@ 0 8 0 120ad8df7b888e501754549715b45a98
++         `uri` alanı MCP tarafından değil, Agent Client Protocol tarafından tanımlanır;
++         `Optional` olduğundan, `Unset` olduğunda MCP aktarım biçiminde yer almaz. Companion nesnesi türetilmiş
++         JSON kodeklerini tutar.
++     entry #data   Base64 ile kodlanmış görüntü
++     entry #mimeType   görüntünün MIME türü
++     entry #uri   verilmişse, görüntünün geldiği yer (bir ACP alanı)
++     entry #annotations   verilmişse, hedef kitle ve öncelik ipuçları
++   entry .AudioContent   MIME türüyle birlikte Base64 veri olarak ses
+
+% 1 1 0 02feccdfe7bb7a1b1ecd63b761316136
+
+@ 0 5 0 0f6ab18815c6fc5a12682d8fb4f0faec
++         Companion nesnesi türetilmiş JSON kodeklerini tutar.
++     entry #data   Base64 ile kodlanmış ses
++     entry #mimeType   sesin MIME türü
++     entry #annotations   verilmişse, hedef kitle ve öncelik ipuçları
++   entry .ResourceLink   istemcinin okuyabileceği bir kaynağa URI ile bağlantı
+
+% 1 1 0 10828b55c3002dac08c47c5496a24d24
+
+@ 0 11 0 1ac82ac0275727370e9d9f5e9c6a0a02
++         Companion nesnesi türetilmiş JSON kodeklerini tutar.
++     entry #name   kaynağın adı
++     entry #uri   kaynağın URI'si
++     entry #title   verilmişse, insan tarafından okunabilir bir başlık
++     entry #description   verilmişse, bir açıklama
++     entry #icons   verilmişse, simgeler
++     entry #mimeType   biliniyorsa, kaynağın MIME türü
++     entry #annotations   verilmişse, hedef kitle ve öncelik ipuçları
++     entry #size   biliniyorsa, kaynağın bayt cinsinden boyutu
++     entry #_meta   varsa, protokol üst verisi
++   entry .EmbeddedResource   bir iletide satır içinde taşınan bir kaynağın içeriği
+
+% 1 1 0 1845da0f76d055440549a1dbaaa01e99
+
+@ 0 4 0 11e180c442ffcc101e7d20e519ebc3e3
++         Companion nesnesi türetilmiş JSON kodeklerini tutar.
++     entry #resource   `Contents` olarak içerik
++     entry #annotations   verilmişse, hedef kitle ve öncelik ipuçları
++     entry #_meta   varsa, protokol üst verisi
+
+@ 0 6 0 1c8a72c2d26afa4411b88eb37aedbfe3
++ entry .about   `@about("…")` ek açıklaması: bir aracın, kaynağın, istemin ya da parametrenin açıklaması
++     Bir `@tool`, `@resource` ya da `@prompt` metodunda `@about`, modelin onu kullanıp kullanmamaya
++     karar verirken okuduğu `description`'ı sağlar. Bir aracın parametresinde, girdi şemasında o
++     özelliğin `description`'ı olur; bir istemin parametresinde ise
++     `PromptArgument`'ın açıklaması olur. `synesthesia.content` kaynak kümesinde tanımlanmıştır;
++     böylece Agent Client Protocol'ün türleri de onu kullanabilir.
+
+% 2 1 0 19caad7458abe6771c74d907f2e4d70f
+
+% 3 1 0 14ee34565222fa6e1c1f5aacb0fddfdf
+
+% 0 1 0 16b90cd924d3e966155d7f477780b5f8
+
+% 1 1 0 0528355dc120cf5c0298c79187a6122a
+
+% 2 1 0 13a7198ad48199721b2611fda18218dc
+
+% 0 1 0 122fbe1670aefe111cd9e7eec2f84949
+
+% 0 1 0 0af789cb1997c54518ef8229eaedb18b
+
+% 1 1 0 15fdbbcb6502e12e1cb094188e6aa072
+
+% 2 1 0 1960a7fe21d546dd1c11346ec5e55ba2
+
+% 4 1 0 0fe8c067720ae84a1fb6fa41034c1252
+
+% 0 1 0 089c4e108b7b320c192b01848a69fb39
+
+% 0 1 0 0519a68dc8b766bb1accc122da2fd1cc
+
+% 1 1 0 1f2da8372160b0310c4313e2400c2331
+
+@ 0 10 0 1111c4d487cf4b191d085bd05904761e
++ entry .tool   `@tool` ek açıklaması: bir metot, istemcinin çağırabileceği bir araçtır
++     Bir `Mcp.Server`'ın `@tool` metodu `tools/list` ile listelenir ve `tools/call` ile çağrılır.
++     Adı metodun adıdır; girdi şemasında her parametre için, parametrenin türünden (bu tür
++     `Schematic over JsonSchema` olmalı ve JSON'dan çözülebilmelidir) türetilen bir özellik bulunur ve
++     ne `Optional` ne de varsayılan değerli olan her parametre zorunludur; çıktı şeması ise
++     tek özelliği `result` olan bir nesnedir: sonuç türünün şeması. Sonuç
++     `CallTool`'un `structuredContent`'inde `{"result": …}` olarak ve metin olarak yanıtlanır. Bir metot,
++     çalışırken istemciye günlük yazmak ya da ondan girdi istemek için ikinci bir parametre listesi
++     `(using client: Mcp.Client)` alabilir. İstisna fırlatan bir araç, istisnanın iletisini taşıyan
++     ve `isError` ile işaretlenmiş bir `CallTool` ile yanıt verir.
+
+% 2 1 0 0e5a3307a8ef61bb193b6d72a4975d77
+
+% 3 1 0 00557b12d5a0db831c72ca19f2aae67e
+
+% 0 1 0 0f801bf4419bd8241f60d93c983819fd
+
+% 1 1 0 04c7a3c1660ada2b13362c531eb732fd
+
+% 2 1 0 054c4fa19706b34e1e85c3a37d55a172
+
+% 0 1 0 0e8ca15148cdb23e0f8ee68c48c6e1c0
+
+% 0 1 0 12eadee85fbbfb8916720e4d83582bcc
+
+% 1 1 0 027aa53dd3e339bd17ae3c6190999ff9
+
+% 2 1 0 1d1e10cacacc1939177cabf100162093
+
+% 4 1 0 1a6c9d8e66bc996803a0493487bf41b6
+
+% 0 1 0 1d1b4711890d02191dc2faab0c5e76bf
+
+% 0 1 0 1d944432550aa17816451265fca55db5
+
+% 0 1 0 191ebffa945fe693116e62c4fe2b18a0
+
+% 0 1 0 0f8e5678e87cac1e07830b83744da2b1
+
+% 1 1 0 1bf56444e2f782aa049effd119d1a72b
+
+@ 0 3 0 11c0392cb80075e20c04e804af3ce7fe
++     Burada `workspace` ve `limit` zorunlu değildir: bir istemci bunları atlayabilir ve metot
++     `Unset` ve `20` görür. `@title` araca bir başlık verir, `@ui` ise aracın kullanıcı arayüzü olan
++     kaynağı adlandırır.
+
+@ 0 7 0 00684da6302e02b31b1a10f7942b852f
++ entry .resource   `@resource("uri")` ek açıklaması: bir metodun sonucu bir URI'de sunulur
++     Bir `Mcp.Server`'ın `@resource(uri)` metodu hiç parametre almaz ve `Streamable by Text` ya da
++     `Streamable by Data` olan herhangi bir şey döndürür: `resources/list` tarafından metodun adını taşıyan bir
++     `Mcp.Resource` olarak listelenir ve `resources/read` tarafından o URI ile,
++     `TextResourceContents` ya da Base64 ile kodlanmış `BlobResourceContents` olarak okunur. İkinci parametre
++     `mimeType`, bildirilen türü verir; o olmadan, URI'si bir aracın `@ui`'si tarafından adlandırılan kaynak
++     `text/html;profile=mcp-app`, bir metin kaynağı `text/plain`, ikili bir kaynak ise şudur:
+
+% 0 1 0 07846301510a84cf064a0e156ba0a0aa
+
+% 2 1 0 1d27687ede3633ee1a0614dd46a48d44
+
+% 3 1 0 1deb28ea411e39350ef54db41e8b05fe
+
+% 0 1 0 16873c0e97b520431fcdbfd4f1fc68b0
+
+% 1 1 0 1cf890593eb40c9c11a18de55be6b325
+
+% 2 1 0 04dfc66b679c8a631c40c974602fefca
+
+% 0 1 0 01c977c062dd1e6b1b4a7b0f9c71c258
+
+% 0 1 0 01353848b929dbec138bbe89f0cf1487
+
+% 1 1 0 02157efd203f1b5e0ed6fafce413b3e8
+
+% 2 1 0 1fd32b80100dc3c0039e9ebf7929d4f7
+
+% 0 1 0 154cc31d607bc18f1513e41a0c727032
+
+% 0 1 0 0637c6b2044462a3054ce772bd0905a2
+
+% 0 1 0 1e89a5dbf4113f620343ea153e0ceec1
+
+% 1 1 0 16f100bd95d7355816ca347d95c21f8b
+
+@ 0 2 0 005910dd68b04ec80b6baa33d48a1be6
++     Parametreli bir metot bir derleme hatasıdır, _MCP resource methods cannot have any
++     parameters_; akış olarak verilemeyen bir sonuç türü de öyledir.
+
+@ 0 6 0 1edc0f2c33431a75094600161a654ab6
++ entry .prompt   `@prompt` ek açıklaması: bir metot bir konuşma şablonu döndürür
++     Bir `Mcp.Server`'ın `@prompt` metodu, `human"…"` ve `agent"…"` interpolatörleriyle yazılmış
++     bir `List[Discourse]` döndürür; `prompts/list` tarafından onun adını taşıyan ve her parametre için bir
++     `PromptArgument` içeren bir `Mcp.Prompt` olarak listelenir ve
++     `prompts/get` tarafından metin argümanlarla çalıştırılır. Her `Discourse.Human` iletisi bir `User`
++     `PromptMessage`'ına, her `Discourse.Agent` ise bir `Assistant` iletisine dönüşür.
+
+% 2 1 0 0c66a7a6169696521f9799e749c79a5d
+
+% 3 1 0 138273c51860a34a0d6bbd08da53dcda
+
+% 0 1 0 1ab0356293bfeb3005cdc045ad94112a
+
+% 1 1 0 11319a7edae89a6602f351d41cb604ad
+
+% 2 1 0 122668b4990f006b1f8f58333713eae4
+
+% 0 1 0 0d921e02ad3d2d9e0c8ab1a6ce739270
+
+% 0 1 0 18ccee1b5ace5f060a1e84b96b33c356
+
+% 1 1 0 1c472579afab2b501391f97a57835a3e
+
+% 2 1 0 0e0479b12f58aee20716467a00d79183
+
+% 0 1 0 18c478f3e78962d71c3a27ced84f95f7
+
+% 0 1 0 13deb9589975bc010703a2741001e6b6
+
+% 0 1 0 0c6924c9db5e1f710a63c216caac14f4
+
+% 1 1 0 171864dbff57289d14d9ec335b6173f5
+
+@ 0 3 0 071ee07bc58bc75e01ba9b537708f0f4
++ entry .title   `@title("…")` ek açıklaması: bir araç, kaynak, istem ya da argüman için insan tarafından okunabilir bir başlık
++     Listelenen `Mcp.Tool`, `Mcp.Resource` ya da `Mcp.Prompt`'un ya da bir istem parametresinin
++     `PromptArgument`'ının `title`'ı olur; açıklamayı ise `@about` verir.
+
+@ 0 5 0 1bb307ff11fbb9630631d946b19a9de7
++ entry .ui   `@ui("uri")` ek açıklaması: bir aracın kullanıcı arayüzü olan kaynağı adlandırır
++     Bir `@tool` metodunda `@ui(uri)`, aracın `_meta`'sına `{"ui": {"visibility": ["model", "app"],
++     "resourceUri": uri}}` ekler; bu, bir MCP-apps istemcisine onun için hangi kaynağın gösterileceğini
++     söyler ve o URI'ye sahip `@resource`'un MIME türünün varsayılan olarak
++     `text/html;profile=mcp-app` olmasını sağlar.
+
+% 2 1 0 11daf6f6796beb5515959658596a4252
+
+% 3 1 0 1cabe3b53b47d9bf11c407d7770b40de
+
+% 0 1 0 05f5dc434f74ff2115756999dccc00b4
+
+% 0 1 0 191cbfb78d46a62217529dcb01c2bc42
+
+% 0 1 0 1c00cdeeccdd2583168c4fcb89ec260a
+
+% 1 1 0 17d6e5eb403fdf3e1c9c4d719a80656d
+
+% 2 1 0 098653aa1db65de01acc322b4370d229
+
+% 0 1 0 184811212ee5279b1903b75c9cfadcc0
+
+% 0 1 0 0f2ec27b5804f1060c54b988e37e850e
+
+% 1 1 0 1e8eee6635b0f53f1828d64fbe0327f9
+
+% 2 1 0 18cce5810445a2730010c1903124dc1b
+
+% 4 1 0 1f10292ec0f2b22415584ae47283336c
+
+% 0 1 0 1b396ae07115492d19ee1ce89f0529ca
+
+% 0 1 0 04b64b9b1aac1fdc0911663282f917c4
+
+% 0 1 0 1b24f7e632fa5d1200c89eca8fb498ff
+
+% 0 1 0 0ab1432c124e76151db11910f35b0c66
+
+% 0 1 0 15b837cf836e1372056cc0b4f6f518a8
+
+% 1 1 0 0b1e0fb0afa3994c1f24a7c506919d5c
+
+@ 0 1 0 0c62d1be4f6026bd16089c4f287363ad
++ entry .Discourse   bir istemin konuşmasındaki tek bir ileti: insandan ya da ajandan
+
+% 1 1 0 0d33e20b1548c59b15a30659c8eec9a6
+
+@ 0 4 0 1b24c4ca7a907e3c10a742ea5467e63d
++       Her biri bir `Text` ileti taşıyan `Human` ve `Agent`'ın mühürlü toplamı. Bir `@prompt` metodu
++       bir `List[Discourse]` döndürür; bu en kolay `human"…"` ve `agent"…"` interpolatörleriyle
++       yazılır; `Mcp.Interface` her birini `User` ya da `Assistant` rolüyle ve bir `TextContent` ile
++       bir `PromptMessage`'a dönüştürür.
+
+% 2 1 0 068f0e9e270eaea80ddcf0daaea32d89
+
+% 3 1 0 0d48d0ebdd956981000392afb1c1ef0e
+
+% 0 1 0 1201dc817b504e6e1c159024057d0de0
+
+% 0 1 0 1650d19fba143a690e6bb8676e30a45e
+
+% 1 1 0 10e7343ba386933b1555075ccb845d76
+
+@ 0 2 0 01f46708acc2b1ac0ab518fc1b4f8814
++   entry .Human   kullanıcıdan gelen bir istem iletisi
++       `human"…"`'nin oluşturduğu biçimiyle `Human(message)`. Yapısal olarak incelenir; şöyle:
+
+% 0 1 0 0d1fd477d100431d000ef2cd3a96872a
+
+@ 0 2 0 1808789feef07fad09e60885cc0c5727
++   entry .Agent   asistandan gelen bir istem iletisi
++       `agent"…"`'nin oluşturduğu biçimiyle `Agent(message)`.
+
+@ 0 4 0 05d829f18daa6a2a184ece644741f945
++ entry .human   `human"…"` interpolatörü: yerine koymaları metin olarak gösterilen bir `Human` iletisi
++     Her `$substitution` `Showable` olmalıdır ve `Showable`'ı ile işlenir; `Showable`'ı olmayan
++     bir değer bir derleme hatasıdır, _could not find a contextual `T is Showable`
++     instance_. Sonuç bir `Discourse`'tur.
+
+% 2 1 0 19406a8f8cbcd9f419b304625da66cc2
+
+% 3 1 0 1fdd5b562ba432ae193cdefb909669cc
+
+% 0 1 0 0e7fc1d4bb9f817d0ac93e2ef2abd8b6
+
+% 0 1 0 1c92b2e4b2a505640a2d919357407307
+
+% 1 1 0 198199cf843384b20040aab064776c38
+
+@ 0 2 0 071244b213781e66132c4faaca370778
++ entry .agent   `agent"…"` interpolatörü: yerine koymaları metin olarak gösterilen bir `Agent` iletisi
++     `human"…"` gibi, ancak bir `Discourse.Agent` oluşturur: bir istemin konuşmasında asistanın tarafı.
+
+% 2 1 0 0438ed8fbc29715b14a30fc93eb61f0d
+
+% 3 1 0 1913525154bf23ed0ef319ef5c1dbe11
+
+% 0 1 0 0fc4895181bd3bf610672098da68ef01
+
+% 1 1 0 1575e06225077768079b18474d0c1140
+
+@ 0 1 0 07e539f2f78861991dfc18716642564d
++ entry .internal   `human"…"`, `agent"…"` ve `Mcp.Specification`'ın arkasındaki makro gerçeklemeleri
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 8 0 11541b2458ad193e015c1d4cf441c151
++       Doğrudan kullanım için değildir: nesne, makroların sabit bir yuvası olsun diye vardır.
++   entry .prompt   `human"…"` ve `agent"…"`'nin arkasındaki makro
++       Sabit parçaları her yerine koymanın `Showable` işlemesiyle birleştirir ve
++       bir `Discourse.Human` ya da bir `Discourse.Agent` yerleştirir.
++   entry .spec   `Mcp.Specification.mcpSpecification`'ın arkasındaki makro
++       Bir sunucu türünün `@tool`, `@resource` ve `@prompt` metotlarını (geçersiz kılınan metotlardaki
++       ek açıklamalar dahil) okur, şemalarını türetir ve listelemeleri ile yönlendirmeyi içeren bir
++       `Mcp.Specification` yerleştirir.

@@ -1,0 +1,394 @@
+jiku 2 language
+
+@ 0 1 0 098808a389a42a8814133f871316a033
++ # Soundness Belgelerini Yazmak
+
+@ 0 4 0 1efeb7ce6cc01e4b0190590f69778b60
++ `doc/modules/` içindeki belgeler eğitimlerdir; her biri Soundness'ın bir özelliğini —
++ birkaç iç modüle yayılabilen bir yeteneği — onunla ilk kez karşılaşan bir okura
++ tanıtır. Bu kılavuz, bunların nasıl yazılacağını ortaya koyar: kime hitap ettiklerini,
++ kullandıkları üslubu ve izledikleri kuralları.
+
+@ 0 1 0 155d0ba08f3554271c10aab11f4227ad
++ ## Okur kitlesi ve kapsam
+
+@ 0 2 0 13c3571862ed43300024cfe4cc12cca4
++ Okurun Scala'yı ve ele alınan konuyu temel düzeyde bildiği varsayılır; ancak anlatımın temposu,
++ Soundness'ın bu konuyu ele alış biçimiyle ilk kez karşılaşan birine göre ayarlanmalıdır.
+
+@ 0 5 0 0e861c5752b85e8716c64da44b1de54c
++ Soundness'ın kendi gerçekleştirimleri derinlemesine açıklanır. Soundness'ın üzerine kurulduğu kavramların —
++ JSON, düzenli ifadeler, saat dilimleri — sıfırdan öğretilmesi gerekmez; ancak ardından gelen tasarımı
++ gerekçelendirecek kadarı verilmelidir. Karmaşık ya da sıra dışı arka plan bilgisi
++ satır içinde açıklanmak yerine Wikipedia gibi
++ harici bir kaynağa bağlanır.
+
+@ 0 1 0 01d73cb3cc5d6a4b02e44f0de75c6609
++ Terimler ve ifadeler, hem İngiliz hem de Amerikan okurlarının aşina olduklarıyla sınırlı tutulur.
+
+@ 0 5 0 120e8ed86b7bc0c30279a38ef4f8daca
++ Yazmaya başlamadan önce sayfayı kimin ve neden açacağına karar verilir. Okur bir eğitime bir işi
++ halletmek için gelir — bir yapılandırma dosyasını okumak, bir servisi çağırmak, bir hatayı anlamlandırmak — ve
++ sayfanın, akla geldikleri sırayla yanıtlaması gereken sorularla okur: işe yarayan en az şey nedir,
++ başarısız olduğunda ne olur, maliyeti nedir, zaten kullanılanla nasıl bir araya gelir. En yaygın
++ görev başa konur ve okur aramaya koyulmadan önce kaygısı yanıtlanır.
+
+@ 0 2 0 190ac18e4e508a781a318804f63ed63d
++ Her biri tek bir noktayı dile getiren kısa cümleler tercih edilir. İki noktalı virgüle ya da bir tire
++ içinde bir paranteze ihtiyaç duyan bir cümle aslında iki ya da üç cümledir.
+
+@ 0 1 0 0b995a892b43e6dc00e4e7f9124c66b6
++ ## Üslup: Klasik Stil
+
+@ 0 5 0 1c6f95e12feafe4709af1bcaef2a584d
++ Steven Pinker'ın tarif ettiği Klasik Stil ile yazılır: yazar okura dünyada doğru ya da ilginç
++ bir şey gösterir ve onu açıkça görmesine yardım eder; bu, eşitler arasında
++ bir sohbettir. Okur zeki ve yeteneklidir. Doğru, olduğu gibi algılanıp
++ açıkça betimlenebilir; başarı ise okurun meseleyi
++ zahmetsizce kavrayıp kavramadığıyla ölçülür.
+
+@ 0 21 0 003db5aa8e65cd0206f65aa414478280
++ - **Duyurmayın, gösterin.** Fikri sunma niyetinizi değil, fikrin kendisini sunun.
++   Boş girizgâhlardan ("Bu bölümde…", "Şunu belirtmek önemlidir ki…") ve
++   yol işaretlerinden ("İlk olarak…", "Sonuç olarak…") kaçının.
++ - **Görünmez kalın.** Birinci şahıs zamirlerinden ve yazının, belgenin ya da yapısının
++   üzerine konuşmaktan kaçının. Belgeye türüyle atıfta bulunmayın: bir tercihi asla
++   "bir eğitime uygun düştüğü" ya da "bu kılavuz için" yapıldığı gerekçesiyle savunmayın. Bunun yerine
++   tercihi doğrudan belirtin — "bir istisna fırlatmak bir eğitime uygun düşer" değil, "`throwUnsafely` stratejisi
++   başarısızlık durumunda bir istisna fırlatır" yazın.
++ - **Yalın ve doğrudan olun.** Süslü, şişirilmiş ya da gereksiz yere teknik sözcükler yerine
++   dolaysız anlatımı tercih edin. Kalabalığı, çekinceleri ve gereksiz nitelemeleri ayıklayın.
++ - **Kendinden emin olun.** Çekince koymak ya da özür dilemek yerine şeyleri açıkça söyleyin;
++   akademik aşırı nitelemeden kaçının.
++ - **Soyutu somutlaştırın.** Soyut fikirleri sabitlemek için somut imgelere ve örneklere
++   başvurun.
++ - **Okurun bakışını yönlendirin.** Her cümleyi, dikkat doğal olarak en önemli olan şeyin
++   üzerine düşecek biçimde kurun.
++ - **Konuyu bilen biri gibi konuşun.** Ses sakin, bilgili ve
++   zorlamasızdır; düzyazı, defalarca elden geçirilmiş olsa bile zahmetsiz hissettirir.
++ - **Ortak bağlama dayanan anlatım araçlarından kaçının.** Meseleyi retorik sorular ya da imalar
++   yerine doğrudan söyleyin. Bürokratik düzyazıdan, aşırı edilgen
++   çatıdan ve özentili sözcük seçiminden kaçının.
+
+@ 0 1 0 1dc4f0668f26612d05fca3c4b258429e
++ ## Vurgu
+
+@ 0 4 0 0b13d9f1e2e3618c16a3fa441542b499
++ Soundness'ın gerçekleştirdiği tür güvenliğine ve derleme zamanı denetimine dikkat çekilir ve
++ her API'nin ardındaki tasarım fikirleri açıklanır — özellikle de alışılmadık olabilecekler.
++ Zaman zaman bunlar Soundness'ın genel tasarım felsefesine bağlanır; böylece okur
++ bir özelliğin yalnızca nasıl çalıştığını değil, neden bu biçimi aldığını da görür.
+
+@ 0 1 0 1b73b691c1b10b8b1c0c9a350d9d581e
++ ## Dil ve yazım
+
+@ 0 2 0 1caf2ac94c759b00118530fa0e72e53a
++ (İngilizce metinlerde) Amerikan İngilizcesi yazımı kullanılır. "runtime" ve "compiletime" her zaman tek
++ sözcük olarak yazılır; asla "run time", "run-time", "compile time" ya da "compile-time" biçiminde yazılmaz.
+
+@ 0 1 0 160cce29ae547a03052fee8223f69a04
++ ## Belge yapısı
+
+@ 0 4 0 173232c52a4140e91f320983cc4402b1
++ Belge bir `## Title` ile başlar, ardından konunun kapsamına genel bir bakış sunan en fazla üç
++ giriş paragrafı gelir. Bunların içinde bir `### About` bölümü genel bakışı verir, bir
++ `### On <topic>` bölümü de tasarımı gerekçelendirir. Girişten sonra
++ tek tek konular kendi `###` bölümlerinde ele alınır.
+
+@ 0 2 0 1b096cedea8904770697d38df72fcf5f
++ Temel ayrıntılara ve en sık kullanılan özelliklere öncelik verilir; gerçekleştirim ayrıntıları
++ ve sıra dışı özellikler geri planda bırakılır.
+
+@ 0 6 0 0b162a62b6f897eb1c414741d7cb04a6
++ Okur konunun Soundness olduğunu zaten bilir; bu yüzden "Soundness" her cümlenin, hele ki
++ ilk cümlenin, alışkanlıkla seçilmiş öznesi yapılmaz. Yeteneğin ya da şeyin kendisiyle başlanır —
++ "Soundness düzenli ifadeleri kod derlenirken denetler" değil, "Düzenli ifadeler kod derlenirken
++ denetlenir" yazılır. Proje adı yalnızca gerçekten
++ bir karşıtlığa işaret ettiği yerde anılır — Soundness'ın yaptığına karşı başka kütüphanelerin yaptığı — ve
++ anıldığında "Soundness" olarak anılır, asla bir iç modülün adıyla değil.
+
+@ 0 1 0 1815fd0fef95cebf0803711cf6c7e6da
++ ## Kod örnekleri
+
+@ 0 3 0 1142d4ad1ee6c8ee0c937a1ab9899b52
++ Kod, `syntax.md` dosyasına göre biçimlendirilmiş, deyimsel Soundness Scala'sıyla yazılır. Kod için ve
++ terimlerin ve türlerin özel adları için satır içi ters tırnaklar; blok düzeyindeki örnekler için
++ üçlü ters tırnaklı bloklar kullanılır.
+
+@ 0 4 0 1cd72d7adf635f1d11983558820c6911
++ Örnekler eksiksiz olmalıdır — gerektiğinde içe aktarmalar dahil, ancak joker içe aktarmalar
++ kabul edilebilir — ve birbirini izlemelidir: belirli bir adı taşıyan bir terim bir belge boyunca
++ aynı şeyi ifade eder ve tek bir tanımlayıcıya asla birden
++ fazla kez atama yapılmaz.
+
+@ 0 2 0 1b8e5bc722d723520e8f57aec0449609
++ Her örnek mekanik olarak iki kez denetlenir ve her iki denetleyici de çitleri
++ sırayla, tek bir oturum olarak izler:
+
+% 2 1 0 0ff552bdb251b9a50bb62a937a35214e
+
+@ 0 5 0 0a0bca91bc8fe3bf030a854ced26ca94
++ column  Komut
++ column  Denetledikleri
++ row  `make fuelcheck`  her eğitimi fuel ile `main`'in kendi test derlemesine karşı derler (`.pyrocosm/fuel/config.tel`)
++ row  `make doccheck`  her çiti flame REPL (`etc/doccheck.py`) üzerinden son sürüme karşı değerlendirir ve kullanılan adları kaynağa karşı denetler (`etc/doccheck-names.py`)
++ row  `make doccheck DOC=json`  aynısı, tek bir eğitim için
+
+% 1 1 0 05a43a7c853d5117087237b44ced9239
+
+@ 0 1 0 0a285a0d3c46b6ec1cdecc219e258ec6
++ Bunu birkaç kural mümkün kılar:
+
+@ 0 10 0 13a4d65622258b1e0d0aa7b1af0a82ae
++ - Bir örnek, kullandığı her adı aynı eğitimin bir çitinde tanıtmalıdır; böylece çitler
++   kesintisiz tek bir oturum oluşturur. Bir eğitimin düzyazı içinde makul biçimde oluşturamayacağı
++   bir değere ihtiyaç duyduğu yerde — var olması gereken bir yol, çalışan bir servis — bağlama,
++   her iki denetleyicinin ilk çitten önce derlediği `doc/fixtures/<tutorial>.scala` dosyasına konur.
++ - Derlenmemesi amaçlanan bir satır sonunda bir `// does not compile` yorumu taşır (iki noktadan
++   sonra isteğe bağlı bir açıklamayla). Her iki denetleyici onu tek başına derler ve
++   yine de derlenirse bunu bildirir; fuel hatasını satırın üzerinde bir not olarak gösterir. Yeni örnekler
++   bunun yerine, "Anlatmak değil, göstermek" başlığı altında verilen nedenle bir `errors show` çiti kullanır.
++ - Kodundan fazlasını söyleyen bir çit bunu bir TEL girişiyle yapar: çit
++   ` ```scala fuel ` ile açılır ve giriş, `##` içeren bir satırda sona erer. Yönergeleri aşağıdadır.
+
+@ 0 1 0 030fb08f3d7d7a3210258fccc30281a7
++ Giriş yönergeleri:
+
+% 2 1 0 1c086764955fdac11a7d2dd22a257b6c
+
+@ 0 16 0 041da133697a2f270e148a16357b7787
++ column  Yönerge
++ column  Kullanım yeri
++ column  Anlamı
++ row  `typecheck`  bir REPL oturumunda çalıştırılamayan bir çit: tarayıcı açan, soket bağlayan, terminal okuyan, bir JVM başlatan  fuel onu derler, REPL denetleyicisi ise ona dokunmaz
++ row  `errors show`  asıl amacı hatası olan bir çit  hata altında gösterilir
++ row  `run`  asıl amacı yazdırdığı şey ya da fırlattığı hata olan bir çit  fuel onu derler, çalıştırır ve çıktısını altında gösterir; REPL denetleyicisi ona dokunmaz
++ row  `highlight`  bir çitin düzyazının sözünü ettiği kısmı  aralığın altı çizilir, yanında bir açıklama yer alır
++ row  `error`, `caution`  bir çitin tasarım gereği yanlış ya da riskli olan kısmı  aralık, derleyicinin işaretleyeceği gibi, verilen açıklamayla işaretlenir
++ row  `parse`  hiç derlenmesi amaçlanmayan bir taslak  yalnızca ayrıştırılır
++ row  `feature experimental.captureChecking`  bir dil özelliğine ihtiyaç duyan ilk çit  özellik oradan itibaren etkinleştirilir
++ row  `restart`  kendisinden öncekileri izlememesi gereken bir çit  oturum yeniden başlar
++ row  `frame`  bir animasyon  her `frame` kendi `code` değerine (ve belki bir `label` değerine) sahiptir; sonraki çitler sonuncuyu izler
++ row  `alternative`  aynı kodun, her biri bir sekme altında olan sürümleri  her biri kendi `code` değerine (ya da `frame` değerlerine) sahiptir; sonraki çitler ilkini izler
++ row  `substitute`  derlenmek için orada olması gereken ama okur için gürültü olan kod  aralık `...` ya da verilen metin olarak gösterilir
++ row  `focus`  uzun bir parçanın ya da tek bir çerçevenin düzyazının sözünü ettiği bir bölgesi  bloktaki diğer her şey soluklaşır
++ row  `path`  bir dosyanın içeriğini tutan bir çit  dosyanın adı üstünde gösterilir ve bir `run` çiti onu okuyabilir
+
+% 1 1 0 1eedfd435d6a3f5e059160f0c0243572
+
+@ 0 7 0 03e355b4655fe6880614304955c3459f
++ Animasyon yalnızca kodun bir çerçeveden diğerine değişmesini izlemenin, yan yana iki çitin
++ öğretemeyeceği bir şey öğrettiği yerde kullanılır: her çerçeve bir öncekinin üzerine kurulur. Sürümlerin
++ bunun yerine aynı noktada yapılmış seçimler olduğu yerde — başka bir politika içe aktarması, arka uç ya da
++ takvim altındaki aynı program veya iki biçimde yazılmış aynı şey — bunlar, bir ya da iki sözcüklük
++ sekme başlıklarıyla (`Julian`, `RE2`, `Imported`) alternatif yapılır. Oturuma yalnızca ilk alternatif
++ katılır; bu yüzden eğitimin geri kalanının kullandığı alternatif başa konur ve böyle bir çitte `##` sonrasına
++ hiçbir şey konmaz. `etc/doccheck.py` de ilk alternatifi çalıştırır.
+
+@ 0 4 0 0711decf518873681033b2f4fe490372
++ Bir `substitute`, aralığını bir işaretin yaptığı gibi adlandırır — bir sabit değer ya da `line`
++ ve `occurrence` ile inceltilen `start..end` — ve sağlanan bir şeyin yerini tutan bir `???`, içeriği önemli olmayan
++ uzun bir anahtar ya da sabit değer veya her çerçevede yinelenen bir hazırlık içindir. Düzyazının
++ tartıştığı kodun yerine bir şey konmaz.
+
+@ 0 1 0 14a3c09806bc78f2070fdbfa9d214d33
++ ### Anlatmak değil, göstermek
+
+@ 0 3 0 14e8490ee60975d10ef017063a22b586
++ Bir örnek kodun ne yaptığını gösterir; onu betimlemez. Bir örnekteki yorum, yazarın
++ kodun üzerine konuşmasıdır; bu yüzden bir örnekte yorum bulunmaz. Bir yorumun eskiden söylediği
++ her şeyin daha iyi bir yeri vardır:
+
+% 2 1 0 0bccf011f82a8d6d097b0eb36aec221c
+
+@ 0 7 0 0af5f6c1db619a0f1d1eb5188bcf551e
++ column  Şunu söyleyen bir yorum yerine
++ column  Şunu yazın
++ row  bir ifadenin neye değerlendiği  onu yazdıran bir `run` çiti; böylece gerçek çıktı altında görünür
++ row  bir satırın ne işe yaradığı  açıklamalı bir `highlight` ya da çitten önce bir cümle
++ row  kodun neden derlenmediği  derleyicinin kendi iletisinin gösterilmesi için bir `errors show` çiti
++ row  bir programın ne fırlattığı  `errors show` içeren bir `run` çiti
++ row  bir şeyin riskli ya da önerilmeyen bir şey olduğu  bir `caution` işareti ya da çitten önce bir cümle
+
+% 1 1 0 024d4baec5b55a421e5d6d885e050700
+
+@ 0 2 0 0a316a8ea8bd73bd0e6c3392fec16964
++ Yazdıran bir çitin kapsamda bir `Stdio` olmasına ihtiyacı vardır; bu yüzden `run` çitleri olan bir eğitim, ilk
++ içe aktarmalarıyla birlikte bunu bir kez içe aktarır ve satırın ne işe yaradığını bir yan cümleyle söyler:
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1460ddc5c9f921c51716cc9f0e2f9d0b
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 4 0 17448826c862a78d16ad603e768997a7
++ Bir `run` çiti `Out.println` ile yazdırır. Bir değer, `Showable` örneği olduğu yerde `show` ile
++ yazdırılır, çünkü bir kullanıcının göstereceği biçim budur; aksi hâlde `inspect` ile — bir
++ `Boolean`, bir case class, iç içe bir yapı. Okurun görmek isteyeceği değerler yazdırılır, fazlası
++ değil: üç satırlık çıktısı olan tek bir çit, birer satırlık üç çitten daha çok şey öğretir.
+
+@ 0 4 0 187747f5f6d9de291544c15960a8dfff
++ Derleyicinin kendi sözleri, onların bir başka ifadeyle aktarılmasına tercih edilir. Kendi kodunda bir hatayla
++ karşılaşan okur onun metnini arar; bu yüzden başarısız olan bir örnek, okurun göreceği iletiyi gösterir. Tek
++ satırlık bir ileti satırın üzerinde bir not olarak görünür; daha uzunu çitin altında bir kart olarak görünür.
++ Başarısız olan bir örnek, yalnızca başarısız olan kodu içeren kendi başına bir çittir:
+
+% 2 1 0 1c8a925dc051ea1b094fb941d1b7be8d
+
+% 0 1 0 0879ac6fa5e78bdc18f91d73a4c3c722
+
+@ 0 3 0 0b3fd8b872295fe00ab139cedff47d5e
++ column  Kullanım yeri
++ row  `compile` ve `errors show`  kod derlenmiyor
++ row  `run` ve `errors show`  kod derleniyor ve çalışırken başarısız oluyor
+
+% 1 1 0 187d6cce0b3c8cf80edaf1fa0a4b929b
+
+@ 0 5 0 01e960871bb679bd0a9a890b7c9d0ac1
++ Başarısız olan bir ifade en küçük hâlinde tutulur: yanlış olan tek çağrı, ardından gelecek
++ çağrılar olmadan. Yeni örneklerde `// does not compile` işaretinden kaçınılır. Bu işareti taşıyan bir çit
++ oturuma asla katılmaz; ondan sonraki her işaretli satır ve `run` çiti de o çitin yokluğu yüzünden
++ başarısız olur; fuel ise bunu kendisinden beklenmesi söylenen başarısızlık olarak sayar — böylece gayet iyi
++ derlenen bir satır, derlenmeyen bir satır olarak geçebilir.
+
+@ 0 3 0 0b9f63aba9aa57fb096525c47fa833ec
++ Bir örneğin geçip geçmediği kadar ne gösterdiği de denetlenir. Yakalanan çıktı ve her hata
++ iletisi, işlenmiş sayfada okunur: bir örnek derlenebilir, çalışabilir ve yine de çevresindeki
++ düzyazının söylediğinden başka bir şey yazdırabilir.
+
+@ 0 1 0 0e35e341796e5e3319a270ff601fe35d
++ Oturumun, bir eğitimin çitlerinin uyması gereken birkaç kendine özgü kuralı vardır:
+
+@ 0 14 0 1984b4e698cd82200aaf0c5aef21a93e
++ - Sonraki çitlerin kullandığı bir tanım düz bir çite konur; bir `run` çiti yalnızca yazdırır.
++   REPL denetleyicisi bir kip adlandıran her çiti atlar; dolayısıyla bunların içindeki bir tanım onun için kaybolur.
++ - Bir eğitimde tanımlanan bir ad — bir numaralandırmanın durumları, bir companion nesnesinin üyeleri — onun bir
++   `import` ile sonraki bir çite taşınmaz. Sonraki çitlerde `Color.Red` yazılır ya da
++   içe aktarma, ona ihtiyaç duyan çitte yinelenir.
++ - Türü, eğitimde tanımlanmış bir türle başlayan bir given adlandırılır:
++   `given personParsable: (Person is Json.Parsable)`. Anonim bir `given Person is …`,
++   `Person` türünü sonraki her çitten gizler.
++ - Başka bir given türetilirken bulunması gereken bir given, onu kullanan çitte,
++   farklı bir politikanın içe aktarılması gibi bir `locally` bloğunun içinde bildirilir.
++ - Kodu bir makronun ya da bir inline given'ın genişletilmesine bağlı olan bir çitin `compile` yönergesine
++   ihtiyacı vardır, çünkü varsayılan olan `typecheck` genişletmeden önce durur.
++ - Çözümlenemeyen bir içe aktarma, kendisinden sonraki her çiti bozar, çünkü başarısız bir çit
++   içe aktarmalarını yine de geride bırakır. Diğerlerini okumadan önce bir eğitimdeki ilk hata düzeltilir.
+
+@ 0 3 0 01c432df6112554f0f79c843aac5225d
++ `inspect`, mevcut bir isteğe bağlı değeri köşeli ayraçlar arasında, olmayan bir değeri ise `○` olarak yazar;
++ kayan noktalı bir sayının da kapsamda bir `Decimalizer` olmadan `show` karşılığı yoktur, bu yüzden o da
++ `inspect` ile yazdırılır. Bir eğitim bu gösterimi ilk kez gösterdiği yerde ne anlama geldiğini söyler.
+
+@ 0 8 0 1106b8fcb681b311104573bb7a5b0435
++ Programın dışındaki dünyaya — diske, bir alt sürece — dokunan bir `run` çiti, ihtiyaç duyduğu şeyi
++ kendi içinde oluşturur ve daha önceki bir `run` çitinin geride bıraktığına güvenmez. Fuel
++ bir çiti yalnızca çit değiştiğinde yeniden çalıştırır; bu yüzden kısmi bir yeniden derlemede daha önceki bir çitin
++ etkileri bulunmayabilir ya da farklı bir geçici dizine ait olabilir. Böyle bir eğitime tek bir
++ sabit çalışma konumu verilir, oraya mevcut olanın yerini alan bayraklarla yazılır ve yollar değil,
++ sonuçlar yazdırılır: yakalanan çıktıdaki ya da yakalanan bir hata iletisindeki mutlak bir yol, belgeleri
++ hangi makine derlediyse ondaki yoldur. Aynı nedenle, gerçek ortamı, kullanıcı adını ya da makine adını
++ yazdıran bir çit `run` ile çalıştırılmaz; bunun yerine ona sabit bir ortam verilir.
+
+@ 0 3 0 02590160a70fc54d0c164ce6b38377e9
++ Belgelerin derlendiği yerde çalıştırılamayan bir çit — ağa, bir terminale,
++ bir tarayıcıya ya da çalışan bir servise ihtiyaç duyan — `typecheck` olarak kalır ve düzyazı onun ne
++ yapacağını söyler. Böyle bir çitin çıktısı asla yakalanmış gibi elle yazılmaz.
+
+% 0 1 0 069b26148e45eb300225ee54eb98923b
+
+@ 0 2 0 0701af5105aaac470be3a385ab33c1a9
++ Bir eğitim nadiren tek başına okunur. Okur halledecek bir işle gelir ve
++ ihtiyaç duyduğu sonraki şey çoğu zaman başka bir sayfadadır; bu yüzden ona, isteyeceği noktada bağlantı verilir:
+
+@ 0 9 0 0e6c539b2394aa901e0a8b46e930709c
++ - başka bir eğitimin öğrettiği bir kavrama, her bölümdeki ilk kullanımında; hedef uzun bir sayfanın tek bir
++   bölümüyse bölümün çapasıyla birlikte: `[strategy](errors.md#choosing-a-strategy)`;
++ - iki özelliğin bir birleşimine, her iki sayfadan. Bir örneğin bir modülün türünü
++   başka bir modülün tür sınıfına bağladığı yerde — JSON olarak kodlanan bir tarih, bir tabloda gösterilen bir
++   nicelik, komut satırı parametresi olan bir yol — her eğitim bu birleşime kısa bir bölüm ya da
++   bir örnekle birlikte bir cümle ayırır ve diğerine bağlantı verir;
++ - bir tasarım fikrine, `doc/philosophy/` içindeki denemesine, bir kez, tasarımın açıklandığı yerde;
++ - bir API varlığına, onu işaretiyle birlikte satır içi kodda adlandırarak (tür için `` `#Json` ``,
++   terim için `` `.fetch` ``); fuel bunu çözümler ve bağlantı verir.
+
+@ 0 2 0 01123fdf70e4cec200e9e49041bf430b
++ Bağlantı metni, bağlantı verilen şeyin adıdır; asla "burada" ya da "bu sayfa" değildir. `fuel compile`,
++ her bağlantının bir hedefi olduğunu denetler.
+
+@ 0 1 0 06f3d4564772e7ab18fb1b62403fb361
++ ## Sözlük
+
+@ 0 4 0 1639d66f42495a041361dfcac1c10305
++ Soundness'ta kesin bir anlamı olan bir sözcük — *taktik*, *strateji*, *yetenek*, *seçim
++ paketi* — `doc/en/glossary.tel` içinde tanımlanır ve okurun henüz bilmeyebileceği yerlerde
++ köşeli ayraç içinde yazılır: `[tactic]` ya da çekimli bir biçim için `[strategies][strategy]`. Fuel, terimin üzerine
++ gelindiğinde tanımı gösterir ve onu, girdisinde adı geçen sayfaya bağlar.
+
+@ 0 10 0 0b1093167b75c14310ab49ce1a27c346
++ - Bir terim her kullanımında değil, bir bölümdeki ilk kullanımında işaretlenir.
++ - Bir tanım, başka hiçbir şey okumamış bir okur için anlamlı olacak bir ila üç yalın cümledir
++   ve terimi tam olarak açıklayan sayfayı `link` olarak adlandırır.
++ - Bir eğitim, gündelik anlamı yanıltıcı olacak ya da Soundness'ın Scala'dan daha dar bir anlamda
++   kullandığı bir sözcüğe dayandığında bir terim eklenir. Okurun bildiği varsayılan sıradan Scala sözcük
++   dağarcığı — *trait*, *case class* — tanımlanmaz. Bir terim, çevirisinin her yerde aynı olması
++   gerektiğinde de tanımlanır; böylece her dil onu aynı biçimde aktarır, sıradan bir sözcük
++   olsa bile.
++ - Fuel, tanımı olmayan köşeli ayraçlı bir terimi bildirmez; terim düz köşeli ayraçlı
++   metin olarak gösterilir; bu yüzden commit etmeden önce eğitimde köşeli ayraçlı sözcükler aranır.
+
+@ 0 1 0 1efcb8c25d685ce8066dccc4dd9aacb8
++ ## Tablolar
+
+@ 0 6 0 16a091c615a961c41435c459a2c86ff4
++ Fuel, Markdown boru tablolarını desteklemez. Bir tablo, `tabular` olarak işaretlenmiş ve TEL ile
++ yazılmış bir çittir: her sütun için bir `column` satırı (gerektiğinde girintili bir `title` ve `align` ile), her satır
++ için bir `row` satırı ve isteğe bağlı bir `caption`. Alanlar iki boşlukla ayrılır; dolayısıyla bir
++ hücre tek boşluklar içerebilir, ama asla art arda iki boşluk içeremez. Boş hücresi olan bir satır uzun
++ biçimi alır: tek başına `row` ve her hücre için girintili bir `cell` satırı, boş olan için yalın bir `cell`.
++ Hücreler Markdown ifade öğeleridir ve ters tırnak içeren kod için çift ters tırnaklı bir aralık gerekir.
+
+% 2 1 0 15f5bb940663c3351a7d002b6f3a8265
+
+@ 0 4 0 0d6ba04b8e1ef6cb1fc45b7861c0c224
++ column  Glif
++ column  Anlam
++ column  Örnek
++ row  `↗`  üst simge  `x↗2`, *x²* demektir
+
+% 0 1 0 1c1dc6ca4e4a1e000f1cbb8c8302a19d
+
+@ 0 1 0 020e6a911e2a3cb50b14125b92e34c57
++   cell  alt simge
+
+% 0 1 0 0ed568419db6988e15566084b5954923
+
+% 1 1 0 1a8eadecc0663acd1b08d1b94578a18d
+
+@ 0 4 0 1cbce7bce4fcfa5e111a6b1171c2f900
++ Öğeler ortak özellikler paylaştığında tablo kullanılır: bir numaralandırma, bir eşleme, bir karşılaştırma, bir
++ hatanın taşıyabileceği nedenler, bir içe aktarmanın yaptığı seçimler. Açıklama — neden, ödünleşimler,
++ uyarılar — düzyazıda kalır. Bir tablo, bir örnek gibi bir cümleyle tanıtılır ve
++ her hücre bir ifade uzunluğunda tutulur. `fuel compile` her tabloyu doğrular.
+
+@ 0 1 0 0edd1fa7bfe3f84a1d9d00601362ff74
++ Biçim sayfaları üç yerleşimi paylaşır; böylece her biçim aynı şekilde okunur:
+
+% 2 1 0 1eee394f16579ec81c3363133d30a62f
+
+% 0 1 0 08ceaa0479829f7014f6b98ae0f48681
+
+@ 0 4 0 11214aab0419669d18d5ea9e9789d3b0
++ column  Sütunlar
++ row  İsteğe bağlı alan politikaları  *Şöyle bir alan* · *Şöyle okunur* · *Şu olmadıkça*
++ row  Kodek kipleri  *İçe aktarma* · *Bir kayıt için* · *Diğer her tür için*
++ row  Çıktı biçimleri  *Biçim* · *Şunda serileştirir* · *Şunu verir*
+
+% 1 1 0 069a2b2b8d994ffd0db39001fa88bd09

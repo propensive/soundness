@@ -1,0 +1,110 @@
+jiku 2 language
+
+@ 0 7 0 08b85844ec49eb971a95fc2e72295205
++ Ebeveyn ile sonucu arasında hiçbir şey durmaz. `await` hemen dönseydi, `written`
++ alt görev hâlâ sayarken okunurdu. Bunun yerine `parent.await()`, alt görev sonuçlanana
++ kadar dönmez. `awaitProbate` altında bu, on bir artırımın tamamının yapılmış olduğu
++ anlamına gelir. `cancelProbate` altında ise alt görev bunun yerine iptal edilir ve ebeveyn yine
++ bu gerçekleşene kadar bitmez. Alt görev yalnızca bir `snooze` içinde duraksadığı için erken durur;
++ iptal orada fark edilir. Onun yerinde `sleep` olsaydı, durmadan önce on bir artırımın
++ tamamını yapardı; nedenini [İptal](#cancellation) bölümü açıklar.
+
+@ 0 3 0 1b8b984d52ccb14d1115527605f6eeb5
++ Bir görev `cancel` ile iptal edilir, ancak iptal işbirliğine dayalıdır. `cancel` görevi
++ iptal edilmiş olarak işaretler ve durmasını bekler. Görevi dışarıdan hiçbir şey durdurmaz: gövdesi
++ bir *iptal noktasına* ulaşana kadar çalışmayı sürdürür ve orada durur. Üç iptal noktası vardır:
+
+@ 0 3 0 12335951abd9bbcf1dfdb6510bd3dcb8
++ - görevi duraklatan `snooze`
++ - başka bir görev ya da bir söz (promise) üzerinde `await`
++ - başka hiçbir şey yapmayan `relent()`
+
+@ 0 2 0 16b095167858550a12d41cce658c6a29
++ En basiti `snooze`'dur; bu yüzden birinde duraksamakta olan bir görev iptaliyle uyanır ve
++ çalışmayı sürdürmez:
+
+% 0 1 0 18900d2484748aaa1168b869251be9a3
+
+@ 0 3 0 041c16ed959958ca035f0e2bd29a6b78
++ Ne duraksayan ne de bekleyen bir iş, kendi iptal noktalarını kendisi sunmalıdır:
++ `relent()` ile. Görev normal çalışırken bu hiçbir şey yapmaz. Görev iptal edilmişse
++ orada durur ve bir değer üretmez.
+
+@ 0 7 0 0f705f32a68446a81b7bdf9ff97b9423
++ Her görevin çağrılacak bir `cancel` metodu yoktur. Bu, `Cancellable` üyesidir ve bir görev
++ ancak gövdesi `Relenting` ise `Cancellable` olur; bu, yalnızca bir iptal noktasının
++ ürettiği bir türdür. `snooze` ve `relent()` her biri bir `Relenting[Unit]` verir. `relent(value)` iptali
++ denetler, ardından argümanını bir `Relenting` olarak verir. Bu üçünden biriyle biten bir gövde
++ bir `Task[result] & Cancellable` oluşturur. Yukarıdaki gövdenin
++ `relent(expensiveComputation())` ile bitmesinin nedeni budur. Diğer her gövde düz bir `Task[result]`
++ oluşturur ve bu, tanıtıcısı aracılığıyla iptal edilemez:
+
+% 3 1 0 1b1ce01db075414c13f5939bfaf86873
+
+% 4 1 0 1a66e68e2dc47e0911a77ac1acd46016
+
+% 5 1 0 1b9a97f93024c41b18be9912cf410e80
+
+% 0 1 0 099ede20180347bc092236babd282fe2
+
+% 1 1 0 09094823eb351bf604b18db745d14db4
+
+@ 0 2 0 0d777fbe139165d60219e4a7e92c0683
++ Bir `await` da bir iptal noktasıdır, ancak verdiği şey beklenen değerdir. Bunlardan biriyle
++ biten bir gövde bunu `relent(task.await())` ile belirtir.
+
+@ 0 3 0 14beefd08638984b026b6f76b6638269
++ Tür pek az şey vaat eder. Gövdenin bir iptal noktasına bir kez ulaştığını gösterir ve bir görevi
++ iptal etmek isteyen kişiyi, gövdenin nerede duracağını seçmeye zorlar. Gövdenin bir iptal noktasına
++ yeterince sık ulaştığını ise gösteremez.
+
+@ 0 6 0 0981fbc3606584b81984822660d2c269
++ Tek iptal noktası son satırı olan bir gövde, ne kadar sürerse sürsün oraya kadar çalışır.
++ Üzerinde çağrılan `cancel` o zamana kadar dönmez ve gövdenin ürettiği değer
++ atılır: görevi beklemek, iptal edilmiş her görevde olduğu gibi bir `Async.Error` bildirir.
++ Bu yüzden uzun bir hesaplama için tek bir `relent()` yeterli değildir. Görev yalnızca
++ o çağrıldığı anlarda durabilir; bu yüzden çağrı, her yinelemenin ona ulaştığı döngünün içine
++ konmalıdır:
+
+% 2 1 0 04a3e90a3fbd70cf1142337cd7faa0c1
+
+% 0 1 0 07018cd2d64ffe4316c4303bf7e84655
+
+@ 0 4 0 0887fc66c36ea3a01748cb79f45036c5
++ Döngüdeki `relent()` noktasında iptal edilen bir görev, bir sonraki satırdaki artırıma asla
++ ulaşmaz. Yine de önce duraklamanın sonunu bekler, çünkü `sleep` kesintiye uğratılamaz;
++ bir sonraki bölümün konusu da bu ayrımdır. Son `relent()`, görevi
++ `Cancellable` yapan çağrıdır. Döngünün kendi çağrıları ise görevin zamanında durmasını sağlar.
+
+@ 0 3 0 1877036e23f83ea8102797737ebc01c2
++ Bir `await`'e bir süre verilebilir; bu süre dolduktan sonra bir `Async.Error` bildirir ve
++ beklemeyi sürdürmez. Böylece çok uzun süren bir bekleme, kodun seçtiği bir noktada bırakılır;
++ şöyle:
+
+@ 0 3 0 1f1d9bedbac0f706032cdade1ff162b2
++ `safely` hatayı `Unset`'e dönüştürür; böylece çağıran, son tarih
++ görev bitmeden geçerse eksik bir sonuç görür. Yalnızca bekleme bırakılır. Görev iptal edilmez ve
++ çalışmayı sürdürür. Daha sonra yeniden beklenebilir.
+
+@ 0 5 0 03e081f0e3f54a111e9a04049a791431
++ column  Veraset
++ column  Bitmemiş bir alt görev
++ row  `cancelProbate`  iptal edilir
++ row  `awaitProbate`  beklenir
++ row  `panicProbate`  ebeveynin `await`'inin panik yapmasına yol açar
+
+@ 0 7 0 0964afe71b72869119c589739aee7dc8
++ - Durumu değiştiren iş, her alt görevin sonuna kadar çalışması için `awaitProbate` ister.
++   Diske yazmak buna bir örnektir; yarıda kalan bir yazma, her şeyi
++   tutarsız bırakır.
++ - Yan etkisi olmayan saf iş `cancelProbate` alabilir ve nerede olursa orada
++   durabilir, çünkü farkı hiçbir şey gözlemlemez.
++ - Tasarımı, başlattığı her görevi beklemek olan kod, unutulmuş bir `await`'in
++   sessiz bir bekleme değil, bir hata olmasını ister. `panicProbate` bunun içindir.
+
+@ 0 5 0 045bfd9fb85253b105aa957175cb0d6f
++ Bir başarısızlık yukarı doğru ilerler, ama yalnızca beklendiği yere kadar. Başarısız olan bir görev
++ hatasını onu bekleyene teslim eder ve bu arada kardeşleri çalışmayı sürdürür. Hata kapsamın
++ gövdesini sonlandırırsa veraset kalan görevleri karara bağlar: `cancelProbate` altında bunlar
++ iptal edilir, böylece anlamsızlaşan iş durur; `awaitProbate` altında ise
++ bitmelerine izin verilir.

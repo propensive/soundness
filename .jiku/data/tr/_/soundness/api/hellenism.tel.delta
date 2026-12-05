@@ -1,0 +1,804 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 12bee2bc3c9838e7158f7917e4396ea9
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0ccf5b15834ccf63176d9b066c405314
++ info   JVM sınıf yolu, sınıf yükleyicileri ve kaynakları türlendirilmiş değerler olarak
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 4 0 1e88f3f4ee9a3bdc1ca106016954b38f
++     _Hellenism_, JVM'in kod ve veri bulmak için kullandığı üç şeyi — **sınıf yolunu** (dizinlerin,
++     JAR dosyalarının ve Java çalışma zamanının sıralı bir listesi), onu tarayan **sınıf
++     yükleyicileri** ve üzerinde paketlenmiş **kaynakları** — standart API'nin null olabilen aramaları ve
++     değişebilir genel durumu yerine, değişmez ve türlendirilmiş değerler olarak temsil eder.
+
+@ 0 6 0 07929de551f728680060dd4391d23acb
++     Bir kaynak, `Classpath` düzlemi üzerindeki bir yoldur ve başka her kaynak gibi aynı `read[Data]` ya da
++     `read[Text]` ile okunur; `cp"…"` interpolatörü ise kaynağın var olduğunu kod derlenirken
++     denetler. Sınıf yolu, `Classpath.Entry` girdileri listelenebilen ve eşlenebilen bir değerdir;
++     sınıf yükleyici ise iş parçacığının değişebilir durumuna başvurularak değil, `classloaders`
++     paketinden bağlamsal değer olarak açıkça seçilen bir `Classloader`
++     değeridir.
+
+% 2 1 0 03aa92509dfc0a0906d34d354a392eac
+
+% 3 1 0 035379338bf7c4a30c5236e4537d4557
+
+% 4 1 0 0b7fe24ed060d90416738e695ead82c0
+
+% 5 1 0 129cd6499d649b541ce5b0be1ee4c964
+
+% 0 1 0 1411f34d13fb367d1e0236b786102c0b
+
+% 0 1 0 13e298346889163216f611080899a62b
+
+% 0 1 0 1cb85992eff189790501232be5c7499e
+
+% 0 1 0 0594fce0d21a83801b4fc34524221219
+
+% 1 1 0 0d6edd22290941910a7c6b1a2fcb5a18
+
+@ 0 1 0 1430411caea1447e182d5f36763cd699
++     Kütüphane, her platformun neler yapabildiğine göre üç kaynak kümesine ayrılır:
+
+@ 0 9 0 15952544993ab684026e1a91f0e73225
++     - `hellenism.core` — `Classpath`, `Resource`, `cp"…"`, `Classloader`, `ClassRef` ve
++       `classloaders` paketi. JVM, Scala.js ve Scala Native için derlenir; Native'de bir
++       programın sınıf yolu ikili dosyasına bağlanır ve `cp"…"` kaynakları javalib'in gömülü
++       kaynaklarına ulaşır.
++     - JVM ve Scala.js üzerindeki `hellenism.core`, ayrıca `java.net.URL`, `URLClassLoader` ve
++       `ServiceLoader` gerektiren genişletmeleri de içerir: `classloader`, `services`,
++       `javaUrl` ve `classpathEntry`.
++     - `hellenism.jvm` — `LocalClasspath` ve dosya sistemine dayanan her şey:
++       `classpathSubstantiable`, `Classloader#classpath` ve `Classpath.of`.
+
+@ 0 3 0 0e458ced5d88edc7055229af6b238bdf
++     Her şey `soundness` şemsiye modülüne dışa aktarılır ve `classloaders` seçim
++     paketi şemsiyenin kendi paketiyle birleşir; böylece kullanıcı `import soundness.*` yazar ve ardından
++     bir sınıf yükleyiciyi adıyla içe aktarır.
+
+% 0 1 0 02b39a942cf16a4d12b965d64d4a97af
+
+% 0 1 0 1cf1a5047f0dad2900f77bcac2f5dc3b
+
+% 0 1 0 1037987792ad1a5a05212c391d28e6d4
+
+@ 0 1 0 0b17977e313272df12b7f020cad7f33f
++ entry .Classloader   bir değer olarak Java `ClassLoader`: adları çözümler, kaynakları okur, kendi kapsamını belirler
+
+% 1 1 0 1ae3fdc91e7c04850db44ac140e89df8
+
+@ 0 5 0 0a1a6f4bb4bc424d170ff9fc2a6a5d3d
++       Bir `Classloader`, ham örneği `#java` olan bir `java.lang.ClassLoader` sarmalar. Her kaynak
++       okumasının çözümlendiği bağlamdır — `Resource` ve `Path on Classpath` için `Streamable`
++       given'ları bağlamsal parametre olarak bir tane alır — ve `classloaders` paketinin
++       given'larından biri adıyla içe aktarılarak ya da bir `Classpath` üzerinde `classloader` ile
++       oluşturularak seçilir.
+
+@ 0 3 0 14c96479dc9a7e7d02421554577648cc
++       İki sınıf yükleyici aynı yolu farklı kaynaklara çözümleyebilir ya da biri hiçbir şeye
++       çözümleyemeyebilir; seçimin hiçbir zaman örtük olmamasının nedeni budur: bir `Classloader`
++       her zaman kapsamdaki bir değer ya da adlandırılmış bir given'dır.
+
+% 2 1 0 03f9c57ed15ff4471f349154b3349fda
+
+% 3 1 0 0618d426053bd28b17fbbf99a70f7d42
+
+% 4 1 0 0613797362abbf8f0172843200bdcadc
+
+% 0 1 0 1c7a2e5b7be17cff0014da1e74734c93
+
+% 0 1 0 164d8a41094e1794033143704265e0c1
+
+% 0 1 0 0b415d569d4779fb0f3a1087069acf93
+
+% 0 1 0 1e562c5ebf7bb4df08d7df5c87ba1d9d
+
+% 0 1 0 167b457c560c42001e182b5604eb5d7f
+
+% 1 1 0 17808e5d5de8e69c185985281508d6d1
+
+@ 0 2 0 1ac96a009f7fd8f506e5c216b2380a78
++       Bir sınıf yükleyici, `#Plane` olarak `Classpath` ile `Findable`'dır; böylece bir `Path on
++       Classpath` onun karşısında varlık açısından sınanabilir (`classpathSubstantiable`,
+
+% 0 1 0 1224cd56073e9b5b1d2dd00d11a82acd
+
+% 0 1 0 002a81abed4817a5076f50f87c7ee76c
+
+% 1 1 0 03051648c9a892ce1a36fee7a925a45c
+
+@ 0 10 0 11733308221d29bc1331e471c8b03d2c
++   entry .threadContext   geçerli iş parçacığının bağlam sınıf yükleyicisi, bir değer olarak
++       `Thread.currentThread.getContextClassLoader` çağrısının o anda döndürdüğü sınıf
++       yükleyici. `classloaders.threadContextClassloader` ondan oluşturulan given'dır ve
++       `#use`, bir blok süresince başka bir sınıf yükleyiciyi iş parçacığının bağlamı olarak kurar.
++   entry .apply   bir türü yükleyen sınıf yükleyici, `Classloader[T]` olarak
++       `Classloader[T]`, `T`'nin sınıfını `ClassRef[T]` aracılığıyla bulan ve onu yükleyen sınıf
++       yükleyiciyi döndüren bir makrodur. Bir eklentinin kendi sınıf yükleyicisine sınıflarından
++       birinden bu şekilde ulaşılır; bir program da kendisinin yüklendiği sınıf yolunu bu şekilde bulur
++       (`LocalClasspath.of(Classloader[Main.type])`); bu sınıf yolu, test çalıştırıcısı gibi bir
++       barındırıcı altında `java.class.path` özelliğinden farklıdır.
+
+@ 0 3 0 011e40be859d0b2d0c242df4e15a9609
++       Tür; somut bir tür, bir object'in türü ya da uygulanmamış bir tür kurucusu olabilir ve
++       bir object ya da sınıf içinde iç içe tanımlanmış olabilir: makro onu JVM ikili adına
++       (`Outer$Nested`) çözümler; noktalı kaynak adıyla yapılan bir arama ise başarısız olurdu.
+
+% 2 1 0 1bffadfb2a79baba1c2b77b652518063
+
+% 3 1 0 1dce2a29f0120fb41dfdb2d8ac4dd193
+
+% 0 1 0 15dcef60f4edd56d12548f179a4fe798
+
+% 0 1 0 08897dbf528b1328002c5c6d46a34d56
+
+% 0 1 0 185772a9c5b1565100180284f2f32c6e
+
+% 1 1 0 00983706f262d0d400c5615e951f970b
+
+@ 0 1 0 1832556137a043db1bdd6829d1b58af8
++   entry .Delegation   bir yükleyici ve üst yükleyicisi aynı sınıfı sunduğunda hangi tarafın kazanacağı
+
+% 1 1 0 171e623a0452ad53156cd91a059ae7a0
+
+@ 0 5 0 0bf28dc271a60d491b1939112c21c581
++         Bir sınıf yolu üzerinde `classloader` ile oluşturulan bir sınıf yükleyici, hem kendisinin hem de
++         üst yükleyicisinin yükleyebildiği bir adı nasıl çözümleyeceğini belirtmelidir. JVM'in kendi sırası
++         önce üst yükleyiciye başvurur; tersi ise yükleyicinin kendi girdilerini yeğler ve bu, bir eklentinin
++         paylaşılan kütüphane sürümlerini barındırıcınınkilerden yalıtır. Seçim her zaman açıkça yazılır,
++         çünkü ikisi aynı ad için farklı sınıflar verir ve hiçbiri her kullanım için doğru değildir.
+
+% 2 1 0 0625b5aff3d659db17ef94d26d44a279
+
+% 3 1 0 02f58741c0ab67800052bf95075ec696
+
+% 0 1 0 1fefa01523abd74b132f826dc1bc13e3
+
+% 0 1 0 1c3cc2e80605e5bc1ffb0329a838910f
+
+% 0 1 0 05e39405dfad65ea16b39a889bf2373f
+
+% 0 1 0 102113c6a48f663c12f9a5b531f11512
+
+% 1 1 0 0e0415ef72a159b9058ea37fe63b6a03
+
+@ 0 2 0 1542782908dfa3811a06472e33b1ff70
++         Burada eklenti, yazıldığı sözleşmeyi üst yükleyicisi aracılığıyla görür; paketlediği
++         diğer her şey ise kendisine aittir.
+
+@ 0 21 0 1791944e68150ce019dd057df17cfa26
++         `Deferential` önce üst yükleyiciye bakar; JVM'in standart sırası budur: yükleyici kendi
++         girdilerine bakmadan önce her adı üst yükleyicisine sorar; sıradan bir `URLClassLoader` da
++         bunu yapar; böylece üst yükleyicinin yükleyebildiği bir sınıf, yüklenen kodla paylaşılır.
++         `Preferential` önce alt yükleyiciye bakar: yükleyici önce kendi girdilerine bakar ve yalnızca
++         bulamadığı bir ad için üst yükleyicisine başvurur; böylece sınıf yolunun paylaşılan kütüphane
++         sürümleri üst yükleyicininkileri gölgeler. `Preferential` bir yükleyici de
++         `ClassLoader` sözleşmesine uyar: bir sınıfı tanımlamadan önce ad başına yükleme kilidi altında
++         `findLoadedClass`'a başvurur; böylece aynı ad için ikinci bir istek ya da onun üzerinde yarışan
++         iki iş parçacığı hiçbir zaman `defineClass`'a iki kez ulaşmaz.
++   entry #java   alttaki `java.lang.ClassLoader`
++       Bir sınıf yükleyici alan Java API'leri için ham Java sınıf yükleyicisi. İki `Classloader`, `java`
++       örnekleri aynı olduğunda aynı yükleyicidir.
++   entry #Plane   bu sınıf yükleyicinin üzerinde yol bulduğu düzlem: `Classpath`
++   entry #parent   üst sınıf yükleyici; önyükleme yükleyicisi için `Unset`
++       Önyükleme yükleyicisi dışındaki her JVM sınıf yükleyicisinin, işi devrettiği bir üst yükleyicisi vardır; bu,
++       zincirde bir adım yukarı çıkar ve sonucu bir `Classloader` olarak sarmalar.
++   entry #use   bir bloğu, bu yükleyici iş parçacığının bağlam sınıf yükleyicisiyken çalıştırır
++       Bu sınıf yükleyiciyi geçerli iş parçacığının bağlam sınıf yükleyicisi olarak kurar, bloğu
++       değerlendirir ve öncekini bir `finally` içinde geri yükler; böylece sınıf yükleyici değişikliği,
++       iş parçacığı için ayarlı bırakılmak yerine tam olarak ona ihtiyaç duyan kodla — bir eklentiyi yüklemek
++       ya da bağlam yükleyicisini okuyan bir Java kütüphanesini çağırmak — sınırlı kalır.
+
+% 2 1 0 15954ba5ae7e57eb1b6ea0a3a0334cf3
+
+% 3 1 0 1b82170f335691180bd264930237490d
+
+% 0 1 0 133d2cd3ac8faa4c14b5918c8d16a8a3
+
+% 0 1 0 0197a5dfe7195a821f82baed9fb53e00
+
+% 1 1 0 001d56bcaec738971e7d95d40027371f
+
+@ 0 9 0 1cc4ecb37cf6812f174cd68ba3077867
++   entry #on   bu yükleyicide varsa, bir sınıfı ikili adıyla yükler ve ilklendirir
++       `Class.forName(name, true, java)`: sınıf ilklendirilir ve yükleyici onu bulamadığında sonuç,
++       fırlatılan bir `ClassNotFoundException` değil, `Unset` olur. Ad, iç içe bir sınıf ile sahibi
++       arasında `$` bulunan JVM ikili adıdır.
++   entry #resource   bir kaynağın baytları; bu yükleyicide yoksa `Unset`
++       `getResourceAsStream(path)`'in tamamını okur ve akışı kapatır. Yol, Java API'nin aldığı
++       gibi göreli ve başında `/` olmadan verilir. Metot hiçbir
++       yetenek almaz, dolayısıyla sonucu hiçbir şey tutmaz ve okuma bir `safely` bloğu içinde yer alabilir;
++       `#apply`, sonucu günlüğe kaydedilen aynı okumadır.
+
+% 2 1 0 171319a60b1357a51bd7e878395362c0
+
+% 3 1 0 10a9b5064ba7b9d901afd20efe3b253b
+
+% 4 1 0 1d6911f7822682280bb5e29eed33bdae
+
+% 0 1 0 08c4c259677d36be104649b59756b7b7
+
+% 1 1 0 10b28c214fa69e881c512adda7e63f12
+
+@ 0 4 0 00a4f6a3239bfe541df0e22ae2a30f25
++   entry #apply   bir kaynağın baytları; bulunduğunda bir `Classpath.Event` olarak günlüğe kaydedilir
++       `#resource` gibidir ve kaynak mevcut olduğunda `Classpath.Event.ResourceLoaded` olayını `fine`
++       düzeyinde günlüğe kaydeder. Kapsamda `logging.silentLogging` gibi bir `Classpath.Event is Loggable`
++       bulunmasını gerektirir.
+
+@ 0 1 0 0f5c228f257ec5191e227196b2455bcf
++ entry .Classpath   sınıf yolu düzleminin kökü ve girdilerden oluşan bir liste olarak sınıf yolu
+
+% 1 1 0 188e96be514ea8520974c8951367df9e
+
+@ 0 4 0 08d42f384189977c079add2ed2ff429c
++       `Classpath`, aynı adı paylaşan iki şeydir. Bir **tür** olarak bir sınıf yoludur: her biri bir
++       `Classpath.Entry` olan, `LocalClasspath` ve `OnlineClasspath` tarafından gerçeklenen sıralı bir
++       `#entries` listesi. Bir **object** olarak ise sınıf yolu **düzleminin** köküdür; dolayısıyla
++       bir kaynak, ondan oluşturulan bir `Path on Classpath`'tir:
+
+% 2 1 0 08650fd1b509410d14ae8725c6efbe14
+
+% 3 1 0 073cca08890ac4501c32a47cfc24fc95
+
+% 4 1 0 0e98a5fd6b9e3be0182f3817c65e0db4
+
+% 5 1 0 19e8e4131e5148f204e569daa2d2530d
+
+% 0 1 0 17ba24f531ff342d0b4c444e501b9719
+
+% 0 1 0 00bf10769997155f1df5ff3d44805085
+
+% 0 1 0 1a5b7236de374db11ef88a6125a7caae
+
+% 1 1 0 1bda7a8a310a6aaf1942dd0d2f328a8f
+
+@ 0 4 0 1ce19ca0c2c38178176e954f2ada5cd5
++       Sınıf yolu üzerindeki bir yol, kök öneki olmayan, `/` ile ayrılmış metin olarak kodlanır; her parça
++       `.Rules`'a tabidir: `/` içeremez, rakamla başlayamaz ve yalnızca harf, rakam, `_`,
++       `$` ve `.` içerebilir. Yol, kapsamdaki `Classloader` given'ı aracılığıyla okunur (`.streamable`)
++       ve o yükleyicide yoksa `Classpath.Error` hatasını bildirir.
+
+@ 0 3 0 1f0fa11e60f6a2c60a96f0037a11e849
++       JVM'de `classloader` ve `services` genişletmeleri, bir sınıf yolu üzerinde sınıf yükleyici
++       oluşturur ve onun servis sağlayıcılarını listeler; `Classpath.of` ise bir `URLClassLoader`'dan
++       sınıf yolunu geri okur.
+
+% 1 1 0 0a5413a693be097e1b4acf5fc756125b
+
+% 0 1 0 00043668ea08baf006920fbdee70a118
+
+% 0 1 0 1f2f0d6af614a50602cbf5a2020727d6
+
+@ 0 26 0 156f614fb0240ba90b225aebd5b0bffc
++   entry .Plane   sınıf yolu yollarının düzlem türü: `Classpath`'in kendisi
++   entry .Rules   bir sınıf yolu yolunun parçasının ne olabileceği
++       Bir parça `/` içermemeli, rakamla başlamamalı ve
++       `[a-zA-Z0-9_$.]+` ile eşleşmelidir: bir sınıf dosyası ya da paket dizini adının kullanabileceği karakterler.
++       Bir kuralı çiğneyen yolun kodu, bir `Path.Error` ile çözülemez.
++   entry .nominative   sınıf yolu yollarını `.Rules`'a tabi kılan given
++   entry .radical   sınıf yolu kökünün metinden nasıl okunduğu ve metne nasıl yazıldığı
++       Kök boş metin olarak kodlanır, böylece bir yol `/scala/Option.class` biçiminde okunur; kod çözme
++       yalnızca `/` ile başlayan metni kabul eder, aksi halde `Path.Error(InvalidRoot)` ile başarısız olur.
++   entry .filesystem   bir `Filesystem` olarak sınıf yolu: `/` ile ayrılmış, tek köklü
++       Adı `Java classpath`'tir; ayırıcısı `/`, kendini ve üst dizini gösteren parçaları `.` ve `..`'dır ve
++       tek bir kökü vardır; dolayısıyla sınıf yolu üzerindeki bir yol her zaman mutlaktır.
++   entry .Directory   herhangi bir yol türünden bir `Classpath.Entry.Directory` oluşturur
++       `Classpath.Directory(path)`, `Abstractable across Paths to
++       Text` olan herhangi bir değeri — bir galilei `Path`'i ya da metni — alır ve onun için dizin girdisini oluşturur.
++   entry .Jar   herhangi bir yol türünden bir `Classpath.Entry.Jar` oluşturur
++       `Classpath.Jar(path)`, `Abstractable across Paths to Text` olan herhangi bir değeri alır ve
++       onun için JAR girdisini oluşturur.
++   entry .streamable   bir `Path on Classpath`'i kapsamdaki `Classloader` aracılığıyla bayt olarak okur
++       Bir sınıf yolu yolunun `read[Data]` (ya da `read[Text]`, ya da bir akıştan kodu çözülebilen herhangi
++       bir tür olarak) okunmasını sağlayan given. Bir `Classloader` given'ı ve bir `Tactic[Classpath.Error]` gerektirir;
++       sınıf yükleyicide kaynak bulunmadığında bu hata bildirilir.
++   entry .source   bir `Path on Classpath`'i `Credit` ile ölçülen bir akış olarak okur
++       `.streamable` gibidir, kapsamda bir `Buffering` ile; kaynağı tek seferde değil, tembel olarak
++       bir akış halinde okumak içindir.
++   entry .Entry   sınıf yolunun bir girdisi: bir dizin, bir JAR, bir URL ya da Java çalışma zamanı
+
+% 1 1 0 1da1f5d3032d0aa002243134c0706280
+
+@ 0 3 0 0992a719f2d385f510864801adc496d2
++         Bir sınıf yolu girdisinin işaret edebileceği yerlerin mühürlü (sealed) hiyerarşisi. Bir `LocalClasspath`
++         yalnızca `Directory`, `Jar` ve `JavaRuntime` girdileri tutar; bu yüzden girdileri üzerindeki bir eşleme
++         `Url`'yi ele almak zorunda değildir; bir `OnlineClasspath` ise herhangi birini tutabilir.
+
+% 2 1 0 02c9920afd30b81d0f1bb12cfa8c2c20
+
+% 3 1 0 10d4bebd494138b3116000dc88f2aac2
+
+% 0 1 0 0265570ae0e9aeea0e1a4dcb651a7819
+
+% 0 1 0 15a9d989353d5fe51f9ad5aa2e61ba04
+
+% 0 1 0 069254b5e478fd6f1d097ab8cb7d1e4e
+
+% 0 1 0 1398845fdbe26dcb04423e7a729dd9b3
+
+% 0 1 0 140affb147a221691f0ee960f7d52841
+
+% 0 1 0 019f3ed5f000a0aa04340fcb4e96be6f
+
+% 0 1 0 0577f2b041fd13b7008b98295ccf87c0
+
+% 1 1 0 0d11feb75641c58f087bf8a5bdb3d59c
+
+@ 0 21 0 16e218b8705263e01ea05951b39ed5ad
++         JVM'de `javaUrl`, herhangi bir girdiyi bir `URLClassLoader`'ın aldığı `java.net.URL`'ye
++         dönüştürür.
++     entry .Directory   sınıf dosyaları ve kaynaklardan oluşan bir dizin, yoluyla
++       entry #path    dizinin yolu, metin olarak
++       entry #apply   dizin, çağıranın seçtiği bir yol türü olarak
++           `entry[Path on Linux]()` (ya da herhangi bir `Instantiable across Paths from Text`), girdinin
++           metninden türlendirilmiş bir yol oluşturur.
++     entry .Jar   bir JAR dosyası, yoluyla
++       entry #path    arşivin yolu, metin olarak
++       entry #apply   arşiv, çağıranın seçtiği bir yol türü olarak
++     entry .Url   ağ üzerinden getirilen bir girdi, URL'siyle
++       entry #url     URL, metin olarak
++       entry #apply   girdi, çağıranın seçtiği bir URL türü olarak
++           `entry[HttpUrl]()` (ya da herhangi bir `Instantiable across Urls from Text`), girdinin
++           metninden türlendirilmiş bir URL oluşturur.
++     entry .JavaRuntime   JDK'nin kendi modülleri, `jrt:/` dosya sistemi
++         `java.lang.String`'i ve JDK'nin geri kalanını sağlayan girdi. Yolu yoktur:
++         bir `URLClassLoader` `jrt:/`'den yükleme yapamaz; bu yüzden `classloader` onu dışarıda bırakır ve
++         her üst yükleyici zincirinin kökündeki platform yükleyicisine güvenir; `LocalClasspath#apply` de
++         ürettiği metinden onu çıkarır.
++   entry .Error   bir kaynak sınıf yolunda olmadığında bildirilir
+
+% 1 1 0 18af1ce1d38109de1dcd11bf13392a61
+
+@ 0 7 0 116e986d89ddd6741f7ecfdd571a4198
++         Hata `↯/s.67.1`: _the resource `path` was not on the classpath_. Kapsamdaki `Classloader`'da kaynak
++         bulunmadığında `Resource` ve `Path on Classpath` için `Streamable` given'ları tarafından
++         bildirilir. Bir `cp"…"` kaynağı derleme zamanında derleyicinin sınıf yoluna karşı
++         denetlenir; dolayısıyla çalışma zamanındaki bu hata, programın farklı bir sınıf yoluyla
++         başlatıldığı anlamına gelir.
++     entry #resource   istenen yol
++   entry .Event   bir sınıf yükleyicinin kaynakları okurken günlüğe kaydettikleri
+
+% 1 1 0 00ca36c0c7008e7c1bf56b9e3f08fa4f
+
+@ 0 11 0 14aa2e7855a84a9c1dec67948417d962
++         Her `Event`, `Log.Runtime` ve `Log.Resource` ile etiketlenir; böylece bir günlük yapılandırması
++         onları etikete göre seçebilir ya da susturabilir. `Classloader#apply`, `ResourceLoaded` olayını
++         `fine` düzeyinde kaydeder; başarısız bir okuma ise `Classpath.Error` bildirmeden önce
++         `ResourceMissing` olayını uyarı olarak kaydeder. Günlüğe kaydedilen okumalar için kapsamda bir
++         `Classpath.Event is Loggable` bulunmalıdır; `logging.silentLogging` onları atar.
++     entry .communicable   her olayı bir ileti olarak işler
++     entry .ResourceLoaded   bir kaynak okundu: _loaded the classpath resource `path`_
++       entry #path   kaynağın yolu
++     entry .ResourceMissing   bir kaynak bulunamadı: _the classpath resource `path` was not found_
++       entry #path   kaynağın yolu
++   entry #entries   sınıf yolunun girdileri, arama sırasıyla
+
+@ 0 1 0 11fc2278c1574d2700e46ebb914e382b
++ entry .OnlineClasspath   girdileri ağ üzerinden getirilebilen bir sınıf yolu
+
+% 1 1 0 07ef981c1c6b8f841e6b2f050818eee0
+
+@ 0 3 0 021039671a32f58111dfa9170ff09cd2
++       `Url`'ler de dahil olmak üzere herhangi `Classpath.Entry`'lerden oluşan bir `Classpath`. `Classpath.of`,
++       URL'leri arasında `http` ya da `https` olan bir `URLClassLoader`'dan bir tane oluşturur; yalnızca
++       yerel girdilerden oluşan bir sınıf yolu, girdileri URL'leri dışlayacak biçimde türlendirilmiş bir `LocalClasspath`'tir.
+
+% 1 1 0 1455083c2f250d360224d107852e1f61
+
+@ 0 1 0 0eead03e8f9d025804289922c3048b43
++   entry #entries   girdiler, arama sırasıyla
+
+@ 0 1 0 1466f2c2e872930716a15cd30f567fad
++ entry .Resource   sınıf yolundaki bir kaynak; `cp"…"` ile adlandırılır ve derleme zamanında denetlenir
+
+% 1 1 0 0cff020abbf6928201fb19bca19e639e
+
+@ 0 4 0 06be223a6f49780f171b228cdbfe09ed
++       Bir `Resource`, derleyicinin var olduğunu doğruladığı bir `Path on Classpath`'tir: bir tane
++       oluşturmanın tek yolu, makrosu yolu derleyicinin kendi sınıf yolunda arayan `cp"…"`
++       interpolatörüdür. Türü yolu `Locus` literal türü olarak taşır; böylece
++       `cp"/data/table.csv"` bir `Resource { type Locus = "/data/table.csv" }`'dir.
+
+@ 0 1 0 142223e2f2bee0320cd0b255f027441b
++       Bir kaynak, kapsamdaki `Classloader` given'ı aracılığıyla başka herhangi bir kaynak gibi okunur:
+
+% 2 1 0 00a58fba81d9a6490c9e915c76836128
+
+% 3 1 0 16794289ff608e680eef4f7e7dff47d0
+
+% 4 1 0 0f859d768410e7fc15c027ac74bf6a94
+
+% 5 1 0 00eb8fdabafec4db1ab9cb7413e10e9e
+
+% 0 1 0 06f141b4d3cc184c17a8610c23011e6b
+
+% 1 1 0 00ef7b5969239e65027bef3c525f0684
+
+@ 0 2 0 183157ea633d8b521abb364b43e3ab90
++       Çalışma zamanındaki sınıf yükleyicide, derleyicinin sınıf yolunda bulunan bir şey yine de eksik olabilir;
++       bu durumda okuma `Classpath.Error` hatasını bildirir.
+
+% 0 1 0 068759a4a9971d9f06b891ed378e6e22
+
+@ 0 9 0 05de0e03dc806b1714b06b357bd0a0a8
++   entry .streamable   bir `Resource`'u kapsamdaki `Classloader` aracılığıyla bayt olarak okur
++       Bir kaynağın `read[Data]`, `read[Text]` ya da bir akıştan kodu çözülebilen herhangi bir tür olarak
++       okunmasını sağlayan given. Eksik bir kaynak için `Classpath.Error`, bir taktik aracılığıyla
++       bildirilmek yerine kapsamsız olarak fırlatılır, çünkü bir `cp"…"` kaynağı derleme zamanında
++       denetlenmiştir.
++   entry .source   bir `Resource`'u `Credit` ile ölçülen bir akış olarak okur
++       `.streamable` gibidir, kapsamda bir `Buffering` ile; kaynağı tembel olarak okumak içindir.
++   entry .nominable   bir kaynağın adı: yolunun son parçası ya da kök için `/`
++   entry #path   kaynağın sınıf yolu düzlemindeki yolu
+
+@ 0 7 0 1ba0657cbcd253b90a50c0628468a0b9
++ entry .cp   `cp"…"` interpolatörü: kod derlenirken denetlenen bir sınıf yolu kaynağı
++     `cp"/path/to/resource"`, sınıf yolundaki bir kaynağı adlandırır ve kod derlenirken
++     derleyicinin sınıf yolunda (derleyicinin iş parçacığı bağlam sınıf yükleyicisi aracılığıyla)
++     var olduğunu denetler. Sonuç, `Locus` tür üyesi yolun literal türü olan bir `Resource`'tur.
++     Geçerli bir sınıf yolu yolu olmayan bir yol bir derleme hatasıdır, _hellenism:
++     the path `elsinore` is not a valid classpath path_; derleyicinin sınıf yolunda hiçbir yerde
++     bulunmayan bir yol da başka bir derleme hatasıdır, _hellenism: the path `/missing.txt` is not on the
+
+% 0 1 0 1d9eb374defffeb2039634fd82ca867c
+
+% 2 1 0 1e3611f5b8c66a610da73de37c63b0fb
+
+% 3 1 0 1b54f80afb6711671909819193af016f
+
+% 4 1 0 0a236384938b1c640ecaa0be89012f37
+
+% 5 1 0 086516dd3cd6fc2503b999149bf1dd26
+
+% 0 1 0 05c8c07786e9f23711aeccdae94f796d
+
+% 1 1 0 01b7696c7ef4e618114aac027812cab0
+
+@ 0 4 0 136d5a153485d34904b2c8833c844cd3
++     Yol `/` ile başlamalıdır, çünkü bir sınıf yolu yolu her zaman mutlaktır; makro
++     başı eğik çizgisiz bir yola göz yumar, ancak `Classpath` düzlemi böyle bir metnin kodunu çözmez.
++     İnterpolatör `$` ikameleri almaz: yol bir literal olmalıdır, çünkü derleme zamanında
++     denetlenir.
+
+@ 0 1 0 1cc934170b7f146a0de8a60867334c18
++ entry .classloaders   standart sınıf yükleyiciler; her biri adıyla içe aktarılacak bir given
+
+% 1 1 0 15b480419c0c515300fcfc148a694547
+
+@ 0 3 0 11d0aafecf6a2b4418b62345ec7e0617
++       Bir kaynağı hangi sınıf yükleyicinin çözümleyeceğine kapsamdaki `Classloader` given'ı karar verir
++       ve bu seçim bilerek hiçbir zaman örtük değildir: `import soundness.*` bunların hiçbirini
++       getirmez ve biri adıyla içe aktarılır.
+
+% 2 1 0 11a1003280b26eea06751e69c3b1f0ab
+
+% 3 1 0 0e1ecc89ba94499f0f3893ddc05f1038
+
+% 4 1 0 1df46ca628ef5b45015bbefe300eecdc
+
+% 1 1 0 10149a22dae1c52e00e52affe77b2295
+
+@ 0 16 0 14218cd1ef2f2fdb04478967e14ae734
++       İş parçacığının bağlam sınıf yükleyicisi çoğu uygulamaya uyar. Sistem ve platform
++       yükleyicileri JVM'in kendi yükleyicileridir; `scalaClassloader` ise Scala kütüphanesini
++       hangisi yüklediyse odur. Bir `Classpath`'ten `classloader` ile oluşturulan bir sınıf yükleyici
++       bunun yerine yerel bir given olarak bağlanabilir.
++   entry .threadContextClassloader   geçerli iş parçacığının bağlam sınıf yükleyicisi
++       Given ilk kullanıldığında `Classloader.threadContext`'ten oluşturulur; dolayısıyla onu ilk isteyen
++       iş parçacığının bağlam yükleyicisidir.
++   entry .systemClassloader   JVM'in sistem (uygulama) sınıf yükleyicisi
++       `ClassLoader.getSystemClassLoader`: `java.class.path` özelliği üzerindeki yükleyici;
++       uygulamanın devretme zincirinin tepesindedir.
++   entry .platformClassloader   JVM'in platform sınıf yükleyicisi
++       `ClassLoader.getPlatformClassLoader`: JDK'nin kendi modüllerinin yükleyicisi ve `classloader` ile
++       oluşturulan bir sınıf yükleyicinin varsayılan üst yükleyicisi.
++   entry .scalaClassloader   Scala kütüphanesini yükleyen sınıf yükleyici
++       `Classloader[List]`: Scala standart kütüphanesinin geldiği yükleyici; bu, sade bir `java -cp`
++       sürecinde uygulama yükleyicisi, bir eklenti sistemi altında ise barındırıcınınkidir.
+
+@ 0 7 0 170237728b04f339085e864a309d63ef
++ entry .ClassRef   bir türden bulunan bir `Class[?]`, `ClassRef[T]` olarak
++     `ClassRef`, burada dışa aktarılan `hellenism.internal.ClassRef` opak türüdür. `ClassRef[T]`,
++     bir türü çalışma zamanı sınıfına çözümleyen bir makrodur: somut bir tür `classOf` ile
++     bağlanır, böylece çağıranın kendisinin bağlandığı sınıf bağlanır; uygulanmamış bir tür
++     kurucusu ise JVM ikili adıyla aranır. Bir object ya da sınıf içinde iç içe tanımlı bir tür,
++     ikili adına (`Outer$Nested`) çözümlenir; noktalı kaynak adı üzerinde `Class.forName` ise
++     başarısız olurdu. `ClassRef(javaClass)`, eldeki bir sınıfı sarmalar.
+
+% 2 1 0 1f77be7bccc39e600843cb52241dddc6
+
+% 3 1 0 0e5108815fffbc100634ad4cf4d5ef43
+
+% 0 1 0 17a252165d2916cc083669b75be4ef74
+
+% 0 1 0 1d20ea8577585db61bffab36c325c7e1
+
+% 0 1 0 0b923d2077c190c61c41a69d482ae586
+
+% 0 1 0 0384273ebb0d20131b4d8ff2b194f5ba
+
+% 0 1 0 0e560b0daaa3c5db004b606224db1c99
+
+% 1 1 0 0595cf67f0c61706152303628f399502
+
+@ 0 5 0 095568ae3a7166920e8b6778918e9b20
++     Bir `ClassRef` bir `Class[?]`'dir; dolayısıyla bir sınıfın her Java metodu onun üzerinde kullanılabilir.
++     `classloader` genişletmesi onu yükleyen `Classloader`'ı verir; JVM'de ise
++     `classpathEntry`, yüklendiği `Classpath.Entry`'yi verir. Onu üretecek kaynak kod olarak
++     incelenir: `Class#toString`'in iki sözcüklü `class java.lang.String` biçimi yerine
++     `classOf[java.lang.String]`.
+
+@ 0 1 0 1aa0905823e1eecd1130233d6c7f711b
++ entry .internal   `cp"…"`, `ClassRef[T]` ve `Classloader[T]` arkasındaki makro gerçeklemeleri
+
+% 1 1 0 0b7b6d3bea03bf7e17649f853802fef3
+
+% 2 1 0 0d8cd42c5b0cd0ae03e03b060368364c
+
+@ 0 3 0 097bd687b13e87b90aa1a8da51a9b1d3
++       Doğrudan kullanım için değildir: object, makroların sabit bir yuvası olsun diye vardır. `ClassRef`
++       buradan `hellenism` paketine dışa aktarılır.
++   entry .ClassRef   bir türden bulunan bir `Class[?]`; bkz. `hellenism.ClassRef`
+
+% 1 1 0 1c536d4a987b4fb70e0a700ca73282ee
+
+@ 0 14 0 16ddc47cd07eb5de1c5fb6932f28180a
++         `ClassRef[T]` makrosu ve `ClassRef(javaClass)` sarmalayıcısıyla birlikte `ClassRef <: Class[?]`
++         opak türü. `hellenism` paketi altındaki sayfası ayrıntılı açıklamayı içerir.
++     entry .apply   `ClassRef[T]` bir türü sınıfına çözümler; `ClassRef(cls)` bir sınıfı sarmalar
++         Makro biçimi her türden bir tür alır: somut bir tür `classOf` ile bağlanır,
++         uygulanmamış bir tür kurucusu JVM ikili adıyla aranır ve hiç sınıfı olmayan bir tür
++         bir derleme hatasıdır, _hellenism: the type `T` does not have a class_.
++     entry .inspectable   bir sınıf başvurusunu `classOf[java.lang.String]` olarak işler
++   entry .classloader   bir `ClassRef`'in sınıfını yükleyen sınıf yükleyici
++       `ClassRef` üzerinde bir genişletme: `classRef.getClassLoader`, bir `Classloader` olarak sarmalanmış.
++       `Classloader[T]`, `ClassRef[T].classloader`'dır.
++   entry .classpath   `cp"…"` arkasındaki makro
++       İnterpolatörün tek literal parçasını okur, kodunu bir `Path on Classpath` olarak çözer, onu
++       derleyicinin bağlam sınıf yükleyicisinde arar ve `Locus` türü literalin kendisi olan bir
++       `Resource` ekler.
+
+@ 0 1 0 0eff47c4bb3fac3b1aae5323b07a8bb8
++ entry .Hellenism2   `ClassRef[T]` makro gerçeklemesini tutan trait
+
+% 1 1 0 0585fac59cb86cb60eae34660029567c
+
+% 2 1 0 0976f8dcd1015a3102b36e3db20abec7
+
+@ 0 2 0 19c03f141a89f35505c029d739381b0a
++       `internal` içine katılır; doğrudan kullanım için değildir.
++   entry #makeClass   `ClassRef[T]` arkasındaki makro: `classOf` ya da ikili ad yoluyla bir türden sınıfına
+
+@ 0 1 0 06cbd443f11a93da18ec177971879adb
++ entry .classloader   bir sınıf yolu üzerinde, seçilen bir devretme biçimi ve üst yükleyiciyle bir sınıf yükleyici oluşturur
+
+% 1 1 0 1fd92abbcc2b098b187b79914331f888
+
+@ 0 5 0 171ce21172f0ab1b1dce2c1008cc396d
++       `Classpath` üzerinde yalnızca JVM'e özgü bir genişletme (sınıf yolunun ikili dosyaya bağlandığı
++       Scala Native'de yoktur). Sınıf yolunun girdileri üzerinde bir `URLClassLoader` oluşturur —
++       `JavaRuntime` dışarıda bırakılır, çünkü bir `URLClassLoader` `jrt:/`'den yükleme yapamaz ve
++       her zincirin kökündeki platform yükleyicisi JDK'yi zaten sağlar — ve
++       `delegation`'ın belirttiği biçimde `parent`'a devreder.
+
+% 2 1 0 0b9d02ef1e29c0c300a55f9a55cdb3c9
+
+% 3 1 0 176424a20a6d79030cf8becbd49edad4
+
+% 0 1 0 1171c0e1b3cf7f8f02dc484c025579a6
+
+% 0 1 0 12f603e05c9430201ee332dba1010d1f
+
+% 0 1 0 06f5834fb1ede7e406410705f1b765b0
+
+% 1 1 0 13f62a8eeb6d57dc04a579f89b0820ee
+
+@ 0 5 0 0b270d9d97530fab13890f16379d46aa
++       Devretme biçimi zorunludur: `Deferential`, JVM'in önce üst yükleyiciye bakan sırasıdır ve üst
++       yükleyicinin sınıflarını yüklenenle paylaşır; `Preferential` önce alt yükleyiciye bakar ve
++       sınıf yolunun kendi kütüphane sürümlerini üst yükleyicininkilerden yalıtır. Bkz.
++       `Classloader.Delegation`. Başka biri verilmedikçe üst yükleyici platform sınıf yükleyicisidir
++       (`classloaders.platformClassloader`).
+
+@ 0 1 0 17fb34dcf98997eb0baccccf0a6f5b60
++ entry .services   bir sınıf yolunda bildirilen bir servis arayüzünün sağlayıcıları
+
+% 1 1 0 1ba11817b3897b5e0f45c88d6c72ac47
+
+@ 0 7 0 1736e64eb9c2389f163a7e58ac039642
++       `Classpath` üzerinde yalnızca JVM'e özgü bir genişletme. `classpath.services[Service]`,
++       sınıf yolunun girdilerinde `META-INF/services/<Service>` altında kayıtlı her `Service`
++       gerçeklemesini `java.util.ServiceLoader` aracılığıyla bulur, her birini örnekler ve
++       onları servise göre türlendirilmiş bir `Set` olarak döndürür. Arama, girdiler üzerinde, üst
++       yükleyicisi servis sınıfının kendi yükleyicisi (ya da bir JDK arayüzü için sistem yükleyicisi)
++       olan taze bir `URLClassLoader` kullanır; böylece bir sağlayıcı, çağıranın adlandırdığı aynı
++       `Service`'e bağlanır; sağlayıcılar sınıflarına göre tekilleştirilir.
+
+% 2 1 0 040d6c9199fa46f00d746c40b1148c9e
+
+% 3 1 0 125de7e2c41ffd6f1b4f23618cc3cd94
+
+% 0 1 0 078033ed8cc28e4a0aceb695064dafb0
+
+% 0 1 0 170434f2b2cca2c417beebd3db5ca088
+
+% 1 1 0 09a430af649ad82e148854baec33c3d1
+
+@ 0 2 0 07dae88cdfa7a699131a6e3562dd0ca9
++       `Set` sırasızdır: sağlayıcıları sıralanması gereken bir servisin kendine ait bir
++       anahtara ihtiyacı vardır.
+
+@ 0 3 0 19d54eca064ba1990acebb04e3b72bb3
++ entry .javaUrl   bir sınıf yolu girdisi, bir `URLClassLoader`'ın aldığı `java.net.URL` olarak
++     `Classpath.Entry` üzerinde yalnızca JVM'e özgü bir genişletme. Bir `Directory` ya da `Jar`, yolundan
++     bir `file:` URL'si olur, bir `Url` yazıldığı gibi ayrıştırılır ve `JavaRuntime`, `jrt:/` olur.
+
+@ 0 5 0 1c3811b16d7bc9561ec259cbfc25c4fe
++ entry .classpathEntry   bir sınıfın yüklendiği sınıf yolu girdisi, biliniyorsa
++     `ClassRef` üzerinde yalnızca JVM'e özgü bir genişletme. Sınıfın koruma alanının kod kaynağı
++     konumunu okur ve onu bir `Classpath.Entry` olarak sınıflandırır: `/` ile biten bir `file:` URL'si
++     bir `Directory`, diğer her `file:` URL'si bir `Jar`, `http` ve `https` bir `Url`, `jrt` ise
++     `JavaRuntime` olur. Başka bir protokoldeki URL `Unset`'tir.
+
+% 2 1 0 006b1ead45b9b40017f1bf81e1e2ffeb
+
+% 3 1 0 18b18c6ad007da6915daf65016db1865
+
+% 0 1 0 11d5dc357ea8c0c61329de5f08363faf
+
+% 1 1 0 1b6a9211dbe34b9811280de85f53807c
+
+@ 0 5 0 1ac5c81bf2c473bf04750db4acae47c1
++ entry .classpathSubstantiable   bir `Path on Classpath`'in var olup olmadığını kapsamdaki `Classloader` aracılığıyla sınar
++     `hellenism.jvm` içindeki, sınıf yolu yolları için `Substantiable` given'ı: `path.existent()`,
++     kapsamdaki sınıf yükleyicide o yolda bir kaynak olup olmadığıdır; böylece bir program bir `Classpath.Error`'ı
++     ele almak yerine isteğe bağlı bir kaynağı denetleyebilir. Paket düzeyinde bir given olduğundan
++     adıyla içe aktarılmalıdır: `import soundness.classpathSubstantiable`.
+
+% 2 1 0 0b502efd57755b87054435135c3e6791
+
+% 3 1 0 0830bfc0e63f64f2043fa468120bb12f
+
+% 0 1 0 1de130a00a2dd39c0598a5ba4248acaf
+
+% 1 1 0 0fe88d0663365a0c0d026d6d83f7d71f
+
+% 0 1 0 17e84de1c4af3a0b1b26ea2d00faf762
+
+% 0 1 0 0aafbb6234f51e000d7a481a62e4c2cc
+
+% 1 1 0 1ecb27fcc8e8e9be1ae41c3016dced85
+
+@ 0 7 0 15cd4d6d0b03da451e00ba426e8cea48
++ entry .classpath   bir sınıf yükleyicinin yükleme yaptığı sınıf yolu, bir `URLClassLoader` ise
++     `hellenism.jvm` içinde, `Classloader` üzerinde bir genişletme. Yükleyiciyi ve üst yükleyicilerini
++     en yakın `URLClassLoader`'a kadar dolaşır ve URL'lerini `Classpath.of` ile bir `Classpath` olarak geri okur;
++     içinde hiç `URLClassLoader` olmayan bir zincir `Unset` verir. Her test takımını kendine ait bir
++     `URLClassLoader` içinde yalıtan test çalıştırıcısı gibi bir barındırıcı altında bu, takımın
++     sınıflarının gerçekte geldiği sınıf yoludur; `java.class.path` özelliği ise barındırıcının
++     jar'larını adlandırır; `LocalClasspath.of(classloader)` ikisini birleştirir.
+
+@ 0 6 0 0dd5f76d85237e85079aefb8ad6e7868
++ entry .of   bir `URLClassLoader`'ın URL'lerinden bir `Classpath`'i geri okur, `Classpath.of` olarak
++     `hellenism.jvm` içinde, `Classpath` object'i üzerinde bir genişletme. Her URL, protokolüne göre bir
++     `Classpath.Entry` olur (`file:` bir `Directory` ya da `Jar`'a, `http`/`https` bir
++     `Url`'ye, `jrt` ise `JavaRuntime`'a; diğer protokoller atılır). Herhangi bir girdi `Url` ise sonuç
++     bir `OnlineClasspath`'tir; aksi halde, girdileri URL'leri dışlayacak biçimde türlendirilmiş
++     bir `LocalClasspath`'tir.
+
+@ 0 1 0 11238e4453b5d21e033e4732c1687dea
++ entry .LocalClasspath   yalnızca yerel girdilerden oluşan bir sınıf yolu: dizinler, JAR'lar ve Java çalışma zamanı
+
+% 1 1 0 17b190691e0def84151d087c4e664aa5
+
+@ 0 5 0 1421f9723358be840132be0bac60b2c5
++       Çalışan bir programın sınıf yolu, bir değer olarak. `#entries` girdileri
++       `Directory | Jar | JavaRuntime` olarak türlendirilmiştir; bu yüzden onlar üzerindeki bir eşleme `Url`'yi ele almak zorunda değildir
++       ve `java.class.path` özelliğinin tuttuğu metne gidip dönebilir: `.decodable` özellikten bir tane
++       okur, `#apply` ise geri yazar; her ikisi de platformun yol
++       ayırıcısını kullanır ve bu yüzden kapsamda bir `System` gerektirir.
+
+% 2 1 0 173bbd750d0e0856116abe3fa38b6e3b
+
+% 3 1 0 121d1d4a369d3ab80a0eb825da609db6
+
+% 4 1 0 093b1b8a758105600d29ef3854879447
+
+% 5 1 0 1aeaaf414164721d109c4b3ff0c2ad4f
+
+% 0 1 0 1b26ac17609118b71cef0098ea3bb72c
+
+% 0 1 0 038b2dafa7f56c891ebde31f3d6eea28
+
+% 0 1 0 1592b6629cb6046305439ea9f3c444a3
+
+% 0 1 0 0dd56ad1eb0d4f9d15d4143f76108491
+
+% 0 1 0 0d9a5837ffa4301a17d943d606dec096
+
+% 0 1 0 13917fe114a9f5db066cb7d44e85bf95
+
+% 1 1 0 1075a9fc03aa9bbb148cd79db91883df
+
+@ 0 4 0 1434295166a353b0072a14a52813409e
++       Bir sınıf yolu, girdilerden `apply` ile, tek bir yoldan `of` ile oluşturulur ve
++       `+ path` ile genişletilir; bu, diskte ne olduğuna göre bir dizin ya da JAR ekler ve
++       zaten mevcut olan bir girdiyi yok sayar. `classloader` ve `services` genişletmeleri ardından
++       onun üzerinde bir yükleyici oluşturur ya da sağlayıcılarını listeler.
+
+% 0 1 0 04d60c2bb708a5de1a794851288f3be9
+
+% 1 1 0 0fdd5e6c239aa7f51211ee4a2e6cd257
+
+@ 0 11 0 173530ad61fd3bb00021a9ade8ac51a4
++   entry .encodable   bir sınıf yolunu platform ayırıcısıyla `java.class.path` metni olarak işler
++       `path.separator` özelliği için kapsamda bir `System` gerektirir. `JavaRuntime` girdileri,
++       özelliğin onlar için bir yazımı olmadığından atılır.
++   entry .inspectable   bir hata ayıklama gösterimi: `classpath⟨/x.jar:/a/b/⟩`, her zaman `:` ile
++       `System` olmadan her zaman kullanılabilir; bu yüzden `.encodable`'ın ürettiği platform metniyle
++       karıştırılamaz: girdiler platform ne olursa olsun `:` ile birleştirilir ve
++       `JavaRuntime` `‹jrt›` olarak gösterilir.
++   entry .decodable   bir sınıf yolunu `java.class.path` metninden okur
++       Metni platformun `path.separator` ayırıcısına göre böler (bir `System` gerektirir ve ayarlı değilse
++       `Property.Error` hatasını bildirir). `/` ile biten bir öge bir `Directory`, `*.jar` ile eşleşen
++       bir `Jar`, diğer her şey ise bir `Directory` olur.
+
+% 2 1 0 02e84b279284141a0e3ff1bbfaed4ec1
+
+% 3 1 0 12445cb46146872918f567777170f430
+
+% 4 1 0 173a629a0df123511e954ce1bc729238
+
+% 5 1 0 11b5adc661234ac90145b9b643ef44a6
+
+% 0 1 0 1b16a5c24256e68609a3a312dddf9cc6
+
+% 1 1 0 08a3c9b9ee08a965186347e322a6285b
+
+@ 0 8 0 07d31a7b546e443216cb9b4853eaec74
++   entry .of   bir sınıf yükleyicinin yükleme yaptığı sınıf yolu ya da tek bir yolun sınıf yolu
++       `LocalClasspath.of(classloader)`, yerel girdiler üzerindeki bir `URLClassLoader`'ın yükleme yaptığı,
++       `Classloader#classpath` aracılığıyla bulunan sınıf yoludur; aksi halde `java.class.path`
++       özelliğidir. Kendi sınıflarını çalıştırmak için bir JVM başlatan kod, sınıf yolunu buradan,
++       kendi sınıflarından birinin sınıf yükleyicisiyle almalıdır
++       (`LocalClasspath.of(Classloader[Main.type])`): her takımı bir `URLClassLoader` içinde yalıtan
++       test çalıştırıcısı gibi bir barındırıcı altında özellik, kodun değil, barındırıcının kendi
++       jar'larını adlandırır.
+
+@ 0 8 0 01c96b37ab819ac30e233a7ed64e5fbd
++       `LocalClasspath.of(path)`, tek bir girdinin yoluyla belirlenen sınıf yoludur: diskte ne olduğuna göre bir `Directory` ya da
++       bir `Jar` (bu yüzden `Path.Error` ya da `Io.Error` bildirebilir ve bir `DereferenceSymlinks`
++       ilkesi gerektirir). `apply` değil `of`'tur, çünkü tek bir
++       `Classpath.Entry`'nin kendisi bir yoldur ve `LocalClasspath(entry)`, girdilerin `apply`'ı ile
++       belirsizlik yaratırdı.
++   entry .apply   verilen girdilerden, sırasıyla oluşan bir sınıf yolu
++       Arama sırasıyla herhangi sayıda `Classpath.Entry.Directory`, `Classpath.Entry.Jar` ve
++       `Classpath.Entry.JavaRuntime` girdisi alır. Tek bir yol için `of` kullanılır.
+
+% 2 1 0 004d135a5f17ef87120e7fafb319f8a7
+
+% 3 1 0 06ed5262e20176ee052a319c87bbd2c5
+
+% 0 1 0 1e1787fbe203dbc50653bc6511d8af56
+
+% 1 1 0 073bd3f8c389ca75094fc4d753a3eb5b
+
+@ 0 11 0 01b2f42b3c051ddf0fe8343133d7db35
++   entry .paths   `classpath + path`: diskte ne olduğuna göre bir dizin ya da JAR ekler
++       Bir sınıf yolunu herhangi bir yol türüyle genişleten `Addable` given'ı. Yol bir
++       `Path on Linux` olarak okunur ve diskte denetlenir: bir dizin `Directory` girdisi, diğer her şey
++       bir `Jar` olur; zaten mevcut olan bir girdi sınıf yolunu olduğu gibi bırakır. Kapsamda bir
++       `Tactic[Path.Error]`, bir `Tactic[Io.Error]` ve bir `DereferenceSymlinks` ilkesi gerektirir.
++   entry #entries   girdiler, arama sırasıyla, URL'leri dışlayacak biçimde türlendirilmiş
++   entry #entrySet   girdiler bir küme olarak; `+ path`'in yaptığı üyelik denetimi için
++   entry #apply   sınıf yolu, platform ayırıcısıyla `java.class.path` metni olarak
++       `path.separator` özelliği için kapsamda bir `System` gerektirir. `Directory` ve `Jar`
++       girdileri sırasıyla birleştirilir; `JavaRuntime` atılır, çünkü özelliğin onun için bir
++       yazımı yoktur.

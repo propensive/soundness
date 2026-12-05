@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 5 0 19c2106276534c8911e2e03ac0f35067
++ Bir `Reply` saf veridir: iletisi, durma nedeni, kullanımı ve sağlayıcının bildirdiği model ile
++ tanımlayıcı. Bu yüzden bloğun dışına çıkabilir;
++ `llm.history` anlık görüntüsü ya da katlanmış `llm.usage` de öyle. Oturumun kendisi bir [yetenektir][capability] ve
++ yakalama denetimiyle, ona sahip olan bloğa hapsedilir. Bağlantı blok bittiğinde kapanır; bu yüzden
++ oturumu ya da onu yakalayan herhangi bir şeyi döndürmek bir derleme hatasıdır.
+
+@ 0 2 0 08b7a68791aea9571bb189e63612ef1c
++ Yanıt da oturum gibi bloğa hapsedilir: bağlantıdan okur, bu yüzden o da
++ bloğun sonucu olamaz.

@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 3 0 1ad0acda2d7dcfd519412561b3ce793d
++ Plutocrat, bir ISIN'in on iki karakter uzunluğunda olduğunu, tanınan iki harfli bir
++ ülke koduyla başladığını, yalnızca rakamlar ve büyük harfler içerdiğini ve
++ Luhn sağlama toplamından geçtiğini denetler. İleti şudur: `the ISIN
+
+@ 0 2 0 19b579315f7887200a8054a7d5075021
++ İlk iki karakter, tanınan bir ISO 3166-1 alpha-2
++ ülke kodu değil.

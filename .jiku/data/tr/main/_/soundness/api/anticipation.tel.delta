@@ -1,0 +1,167 @@
+jiku 2 language
+
+@ 0 2 0 035548dbc5c3f6d90c0675593e1cdcf5
++     Trafiğin çoğunu iki tür sınıfı taşır; her biri bir **alan** ile parametrelenir: alışverişi yapılan
++     kavramı adlandıran mühürlü bir işaretçi tür (`Paths`, `Urls`, `Instants`,
+
+@ 0 7 0 055410c3bf6d37d91ed1863ff9c76450
++     Modülün geri kalanı aynı fikrin başka kavramlara uygulanmasıdır: `Text`'in kendisi (her
++     kütüphanenin paylaştığı opak dize), baytlar için `Data`, adlandırılmış bir biçime kodlama için `Encodable`,
++     bir günlükleme çalışma zamanı olmadan günlükleme için `Loggable`/`LogSink`/`Transcribable`,
++     terminal çıktısı için `Printable` ve `Termcap`, renk için `Chromatic`, `Chroma` ve piksel
++     `Channel`'ları, görüntüler için `Graphical`, tarayıcı konumlayıcıları için `Focusable`,
++     adlar için `Nominable`, metne dönüştürme için `Textualizable` ve iş parçacıkları arasında
++     paylaşılması güvenli yetenekler için `Durable`.
+
+@ 0 1 0 1c4ffebfff136c17133bd68735edd5c3
++ entry .Timekeeper   saati söyleyen her şey, Unix döneminden bu yana milisaniye olarak
+
+% 1 1 0 03dcbeb792070e031f77bbd83bba803e
+
+@ 0 8 0 0479b2918ec5441c09585378685336cb
++       Bir şeyi şimdiki zamanla damgalayan bir kütüphanenin en az gereksindiği şey; böylece zamanı
++       bağlamından alır ve sistem saatini kendisi okumaz: bir tar girdisinin değişiklik zamanını
++       ve bir önbelleğin sona erme zamanını kapsamdaki `Timekeeper` söyler.
++       Companion nesnesindeki örnek, `system`, sistem saatidir; bu yüzden hiçbir şeyin içe aktarılması gerekmez;
++       kapsamdaki bir given onun yerini alır. Aviation'ın `Clock`'u bir `Timekeeper`'dır; bu yüzden `given Clock
++       = Clock.fixed(instant)` ikisi için de zamanı sabitler.
++   entry .system   sistem saati, `System.currentTimeMillis`; varsayılan
++   entry #milliseconds   şimdiki zaman, Unix döneminden bu yana milisaniye olarak
+
+@ 0 24 0 083c4b5105c76bac1a73af1ac1c41914
++         Opak tür `Text <: Matchable & caps.Pure`; çalışma zamanında bir `String`. Companion
++         nesnesi, onu birinci sınıf bir metin türü yapan örnekleri tutar.
++     entry .apply   bir `String`'den, bir karakter dizisinden ya da bir ASCII bayt dizisinden `Text` oluşturur
++         Baytlar US-ASCII olarak çözülür; başka bir karakter kümesi için bir kod çözücü kullanın.
++     entry .s   `String` olarak `Text`: `text.s`
++     entry .zeroic   `Text`'in sıfırı olarak boş metin
++     entry .concatenable   `text+text`, iki `Text`'i birleştirir
++     entry .addableString   `text+string`, bir `Text`'e bir `String` ekler
++     entry .multiplicable   `text*n`, bir `Text`'i `n` kez tekrarlar; negatif bir sayı boş metni verir
++     entry .fromString   bir `@main` metodunun komut satırından `Text` parametreleri almasını sağlar
++     entry .traversable   bir `Text`'i `Char`'ları olarak dolaşır
++     entry .reshapable   `Char`'ların bir dolaşımından bir `Text`'i yeniden oluşturur
++     entry .inclusive   bir `Text`'in bir `Char` içerip içermediği
++     entry .convertible   `Char`'ların herhangi bir dolaşımını bir `Text`'te toplar
++     entry .reversible   bir `Text`'i vekil çiftleri bozmadan tersine çevirir
++     entry .fromExpr   bir makronun `Expr`'inden sabit bir `Text` okur
++     entry .toExpr   bir `Text`'i bir makronun `Expr`'ine yükseltir
++         Yükseltilen ağaç `String & caps.Pure` olarak türlendirilir; genişletme noktasında ayrılık denetimi
++         altında bunun yerine `String`'i yükseltip `.tt` ile dönüştürün.
++     entry .conversion   `Text` beklenen her yerde bir `String`'i `Text`'e dönüştürür
++     entry .canEqual   katı eşitlik altında iki `Text` arasında `==`'ye izin verir
++     entry .canEqual2   katı eşitlik altında bir `String` ile bir `Text` arasında `==`'ye izin verir
++     entry .canEqual3   katı eşitlik altında bir `Text` ile bir `String` arasında `==`'ye izin verir
++     entry .typeable   bir `case text: Text` örüntüsünün herhangi bir `String` ile eşleşmesini sağlar
+
+@ 0 2 0 1218b48741b1e98a060e0b9ae0eae121
++       Hedef bir `Durable` yetenektir: her görev ona yazdığından paylaşılır ve eşzamanlanır;
++       ayrıca ortamdadır, tipik olarak içe aktarılan bir paket given'ıdır.
+
+@ 0 4 0 0369b46e5118034f1f9b1374d22bd653
++       `value is Printable`, bir `Termcap` verildiğinde bir değeri `Text`'e işler; böylece renk ya da
++       biçem taşıyabilen bir değer (bir escapade `Teletype`'ı, bir `Message`) ANSI desteği olmayan bir
++       terminalde düz metne indirgenir. turbulence'ın `Out.println` ve `Err.println` metotları,
++       kapsamda bir `Termcap` varken herhangi bir `Printable` değeri alır.
+
+@ 0 1 0 18afe3039c6998991d4b05bd9af70e93
++ entry .Termcap   bir terminalin yetenekleri: ANSI desteği, renk derinliği ve boyut
+
+@ 0 6 0 0f2578c2e84c5ea51eaa6bd50d63ccab
++       Kapsamdaki bir `Termcap`, bir `Printable`'a nasıl işleyeceğini söyler: ANSI kaçış dizilerinin
++       anlaşılıp anlaşılmadığı, kaç renk bulunduğu ve terminalin genişliği ile yüksekliği; bunlar
++       varsayılan olarak sınırsızdır (`Int.MaxValue`), böylece hiçbir şey kaydırılmaz. Sabit bir tanesi
++       `termcapDefinitions`'tan adıyla içe aktarılır; ambience'ın `termcaps.environmentTermcap`'i
++       terminalin yeteneklerini ortamdan okur ve bir daemon'ın çağrısı istemcisininkileri
++       taşır.
+
+@ 0 4 0 0de926914739eb7e057055feb20dab4c
++   entry #ansi    terminalin ANSI kaçış dizilerini anlayıp anlamadığı
++   entry #color   terminalin kaç renk gösterebildiği
++   entry #width   terminalin sütun cinsinden genişliği; bilinmedikçe sınırsız
++   entry #height   terminalin satır cinsinden yüksekliği; bilinmedikçe sınırsız
+
+@ 0 1 0 17b088f8b2667e070479cb8dd8072cdd
++ entry .ColorDepth   bir terminalin kaç renk gösterebildiği; hiç renk yoktan 24 bit gerçek renge
+
+@ 0 3 0 0ad71ba617ba510b13246cd83d1cea6b
++       En az yetenekliden en yetenekliye bir enum: `NoColor`; temel ANSI paletleri olan `Indexed8`
++       ve `Indexed16`; renk küplü 88 ve 256 renkli paletler olan `Cube4` ve `Cube6`;
++       ve 24 bit renk olan `TrueColor`.
+
+@ 0 3 0 05d1a2593e294f46073154f9483fe237
++   entry .apply   `tput colors`'ın bildirdiği şekliyle, bir terminalin renk sayısına karşılık gelen renk derinliği
++       8, `Indexed8`; 15 ya da 16, `Indexed16`; 52, 64 ya da 88, `Cube4`; 256, `Cube6`; 65536 ya da
++       16777216, `TrueColor`; diğer her şey `NoColor`'dır.
+
+@ 0 3 0 101cd8d3567877b80e5c048b5d575fda
++   entry .basicTermcap   ANSI desteği ve rengi olmayan bir terminal: düz metin
++   entry .xterm256Termcap   256 renk paletli bir ANSI terminali
++   entry .xtermTrueColorTermcap   24 bit gerçek renkli bir ANSI terminali
+
+@ 0 1 0 062ef39079daf62c0966ce4406752636
++ entry .Chromatic   herhangi bir temsildeki bir rengi paketlenmiş 24 bit RGB `Chroma`'ya indirgeyen tür sınıfı
+
+@ 0 3 0 0519a64ecf2dc6b510bb5aa3a76ccaf0
++       `color is Chromatic`, çizen ya da biçemlendiren bir API'nin herhangi bir kütüphaneden renk kabul
++       etmesini sağlar: cataclysm'in CSS'i, savagery'nin SVG'si ve escapade'in terminal biçemlemesi
++       birer `Chromatic` değer alır; iridescence'ın renk uzayları ve pikselleri örnekler sağlar.
+
+@ 0 6 0 1638ed9be05d09c406938298ba5eb97e
++   entry #convert   `Chroma` olarak renk
++   entry #chroma   `Chroma` olarak renk: `color.chroma`
++   entry #red     rengin kırmızı bileşeni, 0 ile 255 arası
++   entry #green   rengin yeşil bileşeni, 0 ile 255 arası
++   entry #blue    rengin mavi bileşeni, 0 ile 255 arası
++   entry #contramap   başka bir tür için, onu önce bunun bir rengine eşleyerek elde edilen örnek
+
+@ 0 4 0 0e47236c48b79fdb1606b652b5a0d108
++ entry .Chroma   bir `Int` içine paketlenmiş 24 bit RGB olarak bir renk; `Chromatic`'in ortak para birimi
++     `Chroma`, burada dışa aktarılan opak tür `anticipation.internal2.Chroma`'dır: düşük 24 biti,
++     en anlamlısı önce gelmek üzere her biri sekiz bitlik kırmızı, yeşil ve maviyi tutan bir `Int`. Her
++     `Chromatic` örneğinin dönüştürdüğü türdür ve kendisi de `Chromatic`'tir.
+
+@ 0 2 0 1441a8eeba283e191df83ecf087ccac5
++     `red`, `green` ve `blue` genişletmeleri bileşeni maskeler, bu yüzden `Int`'in üst sekiz biti
++     asla rengin parçası olmaz; `underlying` paketlenmiş `Int`'i verir.
+
+@ 0 3 0 1e9e81d6c35148751bdb8dae692edcaa
++       Doğrudan kullanım için değildir: `Chroma` buradan `anticipation` paketine dışa aktarılır ve
++       oradaki sayfası ayrıntılı açıklamayı içerir.
++   entry .Chroma   paketlenmiş 24 bit RGB renk; bkz. `anticipation.Chroma`
+
+@ 0 6 0 107c94afd52ca8610594e05b0183038b
++       Kanal, bit derinliği olan ve hiç örneklenmeyen bir renk bileşenidir: `Red[10]` on
++       bitlik kırmızıdır. Bir piksel **yerleşimi**, en anlamlısı önce gelen kanallardan oluşan bir demettir; örneğin
++       `(Red[10], Green[12], Blue[10])`; iridescence'ın piksel türleri birer yerleşimle
++       parametrelenir. Her kanal ailesi, companion nesnesindeki match türlerinin onu bir yerleşim içinde bulmasını sağlayan
++       literal bir etiket (`"red"`, `"cyan"`, …) taşır; hiyerarşi açıktır, bu yüzden bir
++       kütüphane kendi etiketleriyle kanallar ekleyebilir.
+
+@ 0 10 0 0ba9ffc11aaa374405949b2726227248
++   entry .Label   bir kanalın literal etiketi: `Label[Red[8]]`, `"red"`'dir
++   entry .Bits   bir kanalın bit derinliği: `Bits[Red[8]]`, `8`'dir
++   entry .TotalBits   bir yerleşimin toplam bit genişliği
++   entry .Has   bir yerleşimin belirli bir etiketli kanala sahip olup olmadığı, literal bir `Boolean` olarak
++   entry .Shift   etiketli bir kanalın bir yerleşim içindeki bit kayması
++       Altında paketlenmiş kanalların toplam genişliği. Kanalı içermeyen bir yerleşim için
++       indirgenmez; bu da `.red` ya da `.cyan` gibi erişimcileri statik olarak yalnızca
++       o kanalı içeren yerleşimlerle sınırlar.
++   entry .Depth   etiketli bir kanalın bir yerleşim içindeki bit derinliği
++   entry .Storage   bir yerleşimin bir pikselini tutan en dar ilkel tür: `Byte`, `Short`, `Int` ya da `Long`
+
+@ 0 9 0 1b703914d27e1ef71c5c7ffd46b40d26
++   entry .Red   belirli bir bit derinliğinde, `"red"` etiketli kırmızı piksel kanalı
++   entry .Green   belirli bir bit derinliğinde, `"green"` etiketli yeşil piksel kanalı
++   entry .Blue   belirli bir bit derinliğinde, `"blue"` etiketli mavi piksel kanalı
++   entry .Alpha   belirli bir bit derinliğinde, `"alpha"` etiketli opaklık piksel kanalı
++   entry .Cyan   CMYK yerleşimleri için, `"cyan"` etiketli camgöbeği piksel kanalı
++   entry .Magenta   CMYK yerleşimleri için, `"magenta"` etiketli macenta piksel kanalı
++   entry .Yellow   CMYK yerleşimleri için, `"yellow"` etiketli sarı piksel kanalı
++   entry .Key   `"key"` etiketli siyah (CMYK'nin K'si) piksel kanalı
++   entry .Grey   tek renkli yerleşimler için, `"grey"` etiketli gri yoğunluk piksel kanalı
+
+@ 0 3 0 154f2f920f7fd8430d1a41ac334e2b73
++   entry #width    görüntünün piksel cinsinden genişliği
++   entry #height   görüntünün piksel cinsinden yüksekliği
++   entry #pixel    bir sütun ve satırdaki pikselin rengi

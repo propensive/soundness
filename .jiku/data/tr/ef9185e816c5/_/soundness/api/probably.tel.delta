@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 121365b0005725f90fae8ad030b9c910
++   entry .diagnose   noktanın önbelleğe alınmış teşhisinden tek bir başarısızlığın ayrıntıları
+
+@ 0 5 0 1767be29e4aa398c1ef7e61d4a0c20b6
++ entry .Min   paket düzeyinde dışa aktarılan `Baseline.Compare.Min`
++ entry .Mean   paket düzeyinde dışa aktarılan `Baseline.Compare.Mean`
++ entry .Max   paket düzeyinde dışa aktarılan `Baseline.Compare.Max`
++ entry .Cadential   paket düzeyinde dışa aktarılan `Baseline.Metric.Cadential`
++ entry .Temporal   paket düzeyinde dışa aktarılan `Baseline.Metric.Temporal`

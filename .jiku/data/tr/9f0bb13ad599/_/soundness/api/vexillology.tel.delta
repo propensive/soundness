@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 12 0 01becbfee9c75a7014a280a00d20f9d7
++         `Long` üzerindeki opak tür. `vexillology` paketi altındaki sayfası tam açıklamayı
++         içerir.
++     entry .apply   bir numaralandırma üzerinde hiçbir biti ayarlı olmayan boş bayrak kümesi, `Flags[Color]()`
++   entry .apply   bir durumun bazı bayraklarda ayarlı olup olmadığı, `flags(case)`
++       Durumun sıra numarasını bulmak için numaralandırmanın `Enumerable` olmasını gerektirir.
++   entry .update   bazı bayrakların, bir durumu ayarlanmış ya da temizlenmiş bir kopyası, `flags(case) = enabled`
++       Alıcıyı değiştirmek yerine yeni `Flags`'i döndürür, bu yüzden bayrakları tutan bir değişkene
++       yeniden atama yapılır: `flags = flags(Orange) = true`.
++   entry .bits   alttaki bitleri olarak bayraklar, bir `B64`: `n` indisli durum `n` bitine sahiptir
++       `Enumerable` gerektirmez. Bir `B64`, `.long` ile bir `Long` değerine dönüştürülür.
++   entry .set   bazı bayraklarda ayarlı olan durumlar, numaralandırmanın bir `Set`'i olarak
++       Yalnızca ayarlı bitleri, en düşükten başlayarak ziyaret eder.

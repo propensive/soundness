@@ -1,0 +1,54 @@
+jiku 2 language
+
+% 0 1 0 1a05de06b6fc0eec0405fc6f5de6d829
+
+@ 0 1 0 1d453e4c3bceda610ec9283c193f78bd
++ 23 Kasım 2026'da, 0.78.0'dan bu yana 8 çekme isteğiyle yayımlandı. Kodun güncellenmesini gerektiren değişiklikler [geçiş notlarında](https://github.com/propensive/soundness/blob/main/etc/migration/0.79.0.md) listelenmiştir.
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## Genel
+
+@ 0 4 0 078ce3180f8ff0db1338b4b3ac22906a
++ - Soundness, Proscala 1.2.0 ile derlenir ve `main` dalındaki İngilizce belgeler, Jiku deposunun canlı ağacı olarak sıradan dosyalar hâlinde `doc/` içinde tutulur. ([#2559](https://github.com/propensive/soundness/pull/2559))
++ - Soundness'ın her bolt kodunun anlamı, [hata sayfalarının](../errors/modules.md) yanında `bolt.tel` olarak kaydedilir; her modülün, hatanın ve varyantın, bir kodun uzun biçimde yazılmasını sağlayan bir adı vardır. ([#2558](https://github.com/propensive/soundness/pull/2558))
++ - Belgeler Lehçeye ve Çinceye çevrildi. ([#2552](https://github.com/propensive/soundness/pull/2552))
++ - Jiku deposu, %40 daha küçük olan 2. biçimine geçer. ([#2549](https://github.com/propensive/soundness/pull/2549))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## Çekirdek
+
+@ 0 5 0 0538b9ad1b1e75fa11f447945e0fa6cc
++ - `contingency.pacify`, yabancı bir throwable'ı bir `Disturbance` [hatasına](../soundness/modules/errors.md) dönüştürür. ([#2553](https://github.com/propensive/soundness/pull/2553))
++ - `Sorting`, öğeleri bilinen bir sırada tutar ve onları logaritmik zamanda arar; `intersect` ve `except`, `List`, `Sequence` ve `Chain` üzerinde çoklu küme işlemleri olarak çalışır; `Map.build` ise anahtar politikasını yeni `Hashable` ve `Equatable` tür sınıflarından alır. ([#2553](https://github.com/propensive/soundness/pull/2553))
++ - [Eşzamanlılık](../soundness/modules/concurrency.md) için Parasite, iş parçacıklarını seçilen bir yığın boyutuyla başlatır ve `Lane`, kendisine gönderilen blokları sırayla çalıştıran ayrılmış bir iş parçacığıdır. ([#2553](https://github.com/propensive/soundness/pull/2553))
++ - `Err.divert(Out)` hata akışını çıktı akışına yönlendirir ve yönlendirmeler Scala'nın `Console` nesnesini de kapsar. ([#2553](https://github.com/propensive/soundness/pull/2553))
++ - `Attempt` değerleri [görüntüleme](../soundness/modules/display.md) için incelenebilir. ([#2551](https://github.com/propensive/soundness/pull/2551))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## Komut satırı ve sistem
+
+@ 0 1 0 06649cd6549a51891c74988e8bf11946
++ - Ctrl-C, bir [daemon](../soundness/modules/daemons.md) çağrısını, çağrı klavyesini okumuyorken bile keser. ([#2559](https://github.com/propensive/soundness/pull/2559))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## Veri
+
+@ 0 3 0 0aedc2fda3358655117423bd38363b2e
++ - JSON, CBOR, TEL, YAML ya da XML için bir kodek [türetilemediğinde](../soundness/modules/derivation.md), hata, derleyicinin `summonFrom` hakkındaki iletisi yerine alanı, alanın ait olduğu türü ve örneği olmayan türü belirtir. ([#2551](https://github.com/propensive/soundness/pull/2551))
++ - `Bitset`, sıra numaralarından oluşan değişmez ve büyüyebilen bir kümedir. ([#2553](https://github.com/propensive/soundness/pull/2553))
++ - Bir [TEL](../soundness/modules/tel.md) belgesi ağacını `document`, `blocks` ve `transform` aracılığıyla sunar; bir kaynak atomundan sonra belgenin geri yazılmasındaki üç kusur düzeltildi. ([#2553](https://github.com/propensive/soundness/pull/2553))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## Bilim
+
+@ 0 1 0 0af8e96eb561fbe71a3526d580ecbb38
++ - [Nicelikler](../soundness/modules/quantities.md) eğitimindeki soyut birimler üzerindeki formül yeniden çalıştırılıyor ve test ediliyor. ([#2550](https://github.com/propensive/soundness/pull/2550))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## Araçlar
+
+@ 0 4 0 14234e69facdc181083ec61d8b006a57
++ - Yerel [git](../soundness/modules/git.md) arka ucu, her paketin tek bir eşlemesi aracılığıyla bir paketten bir nesneyi logaritmik zamanda okur; böylece bu deponun geçmişinde gezinmek, önceden 140 saniye sürerken artık 2,4 saniye sürer. ([#2548](https://github.com/propensive/soundness/pull/2548))
++ - Git soy ve merge-base soruları, yalnızca iki commit'in paylaşmadığı geçmişten yanıtlanır. ([#2559](https://github.com/propensive/soundness/pull/2559))
++ - Eksik bir given'ın açıklaması, [derleyicinin](../soundness/modules/compiler.md) anlamsal tanılarında `Markup.Tree` ve `Markup.Node` olarak okunan bir ağaçtır. ([#2559](https://github.com/propensive/soundness/pull/2559))
++ - Hellenism, [sınıf yolu](../soundness/modules/classpath.md) üzerinde Java çalışma zamanının modüllerini, dışa aktarılan paketlerini ve sınıflarını listeler. ([#2553](https://github.com/propensive/soundness/pull/2553))

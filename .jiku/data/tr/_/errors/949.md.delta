@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 1 0 071cd1358721f7621e31e6b1a5a93433
++ # `SN-949` — `CodlError` (kullanımdan kaldırıldı)
+
+@ 0 2 0 1a537637d484d5a0090a985cc99411f5
++ Bu hata artık mevcut değil. Sayfa, kodun yeniden kullanılmaması ve eski bir sürümden
++ ona yapılan bir göndermenin hâlâ çözümlenebilmesi için korunmaktadır.
+
+@ 0 1 0 1a08cb6777f7bfef175fcbc06499ad14
++ ## Ne oldu
+
+@ 0 3 0 07275821160c878617fe4b8e3a078454
++ CoDL'u gerçekleyen `cellulose` modülü kaldırıldı. Onun rolünü, aynı türden,
++ şema türlü ve girintiye dayalı bir veri dili olan [TEL](../en/modules/tel.md)
++ üstlenir.

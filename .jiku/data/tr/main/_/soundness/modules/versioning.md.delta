@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 2 0 18822eec3fa8c5d90945b36c4ea03d68
++ `Semver(1, 4, 2)` gibi parçalarından oluşturulan bir sürüm, metin gibi denetlenir: negatif bir sayı ya da
++ dilbilgisinin kabul etmediği bir tanımlayıcı bir `Semver.Error` bildirir.
+
+% 0 1 0 1e166b797cba24bd04478a077f34c1de
+
+@ 0 2 0 19aef471d4cf6d14150e05c97361aad2
++ Her öznitelik, değerinin türünü adlandırır: `ImplementationVersion(v"1.4.2")` bir `Semver`,
++ `ClassPath` bir metin listesi, `Sealed` ise bir `Boolean` alır.

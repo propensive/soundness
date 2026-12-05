@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 1067c02429a9e89b06db5e9342a1dab7
++ **Örnek.** `↯/s.82.2.1 could not record from feed default because the audio line could not be opened`
+
+@ 0 1 0 071d9288705a84c10a354c5bf0ff482c
++ **Örnek.** `↯/s.82.2.2 could not record from feed default because the requested configuration is not supported`
+
+@ 0 1 0 08774f3bbab2a3a71295e3c2fb24e003
++ **Örnek.** `↯/s.82.2.3 could not record from feed default because the recording has already been stopped`

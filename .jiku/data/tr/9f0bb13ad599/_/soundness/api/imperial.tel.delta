@@ -1,0 +1,55 @@
+jiku 2 language
+
+@ 0 5 0 12f616587e1d40261eaad5c40b24f46b
++     Bir yerleşim, yazılmaya uygun olup olmadığını da belirtir: `readOnly` şunlar için `true`'dur:
++     `/boot`, `/efi`, `/sys`, `/usr` ve altındaki her şey ile süreç başına
++     `/proc` altındaki süreç başına dizinler için de öyledir. XDG Base Directory belirtiminin kullanıcının taşımasına izin verdiği
++     beş `Home` yerleşimi belirtimin değişkenlerini izler: `Home.Config`, `XDG_CONFIG_HOME` mutlak bir
++     yola ayarlanmadıkça `$HOME/.config` olur; ayarlanmışsa o yoldur.
+
+@ 0 25 0 00cbd246801ef52a1510286dae4d794c
++         Bir yerleşimin `BaseLayout.Dir` değeri, iç içe yerleşimlerine bağlamsal bir değer olarak
++         geçirilir; iç içe bir nesne, içinde bulunduğu dizini böyle bilir. Bölümler en içteki
++         önce gelecek biçimde tutulur.
++     entry #home   yolun kullanıcının ev dizinine göreli olup olmadığı
++     entry #path   yolun bölümleri, en içteki önce
++     entry #/   bir alt öğenin dizini, adına göre
++     entry #render   ev dizininin yolu verildiğinde, metin olarak mutlak yol
++         Ev dizinine göreli olmayan ve hiç bölümü bulunmayan bir `Dir`, `/` olarak oluşturulur.
++   entry #readOnly   dizinin geleneksel olarak programlarca yazılmayan bir dizin olup olmadığı
++       `/boot`, `/efi`, `/sys`, `/usr` ve altındaki her şey ile `/proc` dizinleri
++       için `true`; `Home` altındaki her yerleşim için `false`.
++   entry #Topic   bu düğümden köküne kadar olan dizin adları, bir demet türü olarak
++   entry #absolutePath   yerleşimin mutlak yolu, metin olarak
++       Bir `Environment` ve bir `System` gerektirir. Bir `#variable` adlandıran yerleşim, mutlak bir yolsa
++       o değişkenin değeridir. Aksi halde `Home` altındaki bir yerleşim
++       `HOME` ortam değişkenini sonunda `/` olmadan okur ve
++       ayarlanmamışsa `Environment.Error` bildirir.
++   entry #variable   varsa, yerleşimi başka yere taşıyan ortam değişkeni
++   entry #relocation   `#variable` yerleşimi nereye koyar: mutlak bir yola ayarlanmışsa değeri
++   entry #dir   bu yerleşimin `BaseLayout.Dir` değeri; içine yerleştirilen yerleşimlere verilir
++   entry #apply   yerleşimin mutlak yolu, çağıranın seçtiği bir yol türü olarak
++       `layout[Path on Linux]()`, `Instantiable across
++       Paths from Text` olan herhangi bir türde, `#absolutePath` değerinden bir değer oluşturur. Bir `Environment` ve bir `System`
++       gerektirir; `Environment.Error` (`HOME` değişkeni tanımlı olmayan bir `Home` yerleşimi için) ve
++       `Property.Error` bildirir.
+
+@ 0 5 0 01aa2e748611aecf137de178c7d6d652
++       `Cache`, `Config`, `Local.Bin`, `Local.Share` ve `Local.State`, XDG Base Directory
++       belirtiminin kullanıcının taşımasına izin verdiği dizinlerdir ve her biri, değişkeni mutlak bir yola
++       ayarlandığında değişkenin söylediği yerdedir: `Home.Config`, `$XDG_CONFIG_HOME` olur;
++       `$HOME/.config` ise aksi durumda. Göreli ya da boş bir değer, belirtimin gerektirdiği gibi
++       yok sayılır. Diğer yerleşimler sabittir.
+
+@ 0 3 0 11d0e7a0fc4ed11505d86722fbaebfdd
++   entry .Cache   kullanıcının önbellek dizini, `$XDG_CACHE_HOME` ya da `~/.cache`
++   entry .Config   kullanıcının yapılandırma dizini, `$XDG_CONFIG_HOME` ya da `~/.config`
++   entry .Local   kullanıcının yerel kurulum öneki, `~/.local`
+
+@ 0 6 0 12bb298788522c6106cc24f983f11dce
++         `/usr` dizininin kullanıcıya özgü karşılığı; kullanıcının kendi programlarını, kütüphanelerini,
++         verilerini ve durumunu tutar.
++     entry .Bin   kullanıcının kendi çalıştırılabilir dosyaları, `$XDG_BIN_HOME` ya da `~/.local/bin`
++     entry .Lib   kullanıcının kendi kütüphaneleri, `~/.local/lib`
++     entry .Share   kullanıcının kendi uygulama verileri, `$XDG_DATA_HOME` ya da `~/.local/share`
++     entry .State   kullanıcının uygulama durumu, `$XDG_STATE_HOME` ya da `~/.local/state`

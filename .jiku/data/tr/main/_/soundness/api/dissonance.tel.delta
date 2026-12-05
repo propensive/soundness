@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 19 0 0a7a5b8043edd4f4133e031f0cd3abf8
++         Hata `↯/s.78.1`: _could not read the diff at line `lineNo`: `line`_. Bildirildiği yer:
++         `Diff.aggregable` (`read[Diff[Text]]`); aralıkları sayı olmayan ya da hiç komut olmayan
++         bir komut satırı için. Bozuk bir aralık okumayı durdurur; tanınmayan bir
++         komut satırı bildirilir ve ardından atlanır, böylece kurtaran bir taktik altında farkın
++         geri kalanı yine okunur.
++     entry #lineNo   okunamayan satırın 1'den başlayarak sayılan satır numarası
++     entry #line     okunamayan satırın metni
++   entry #edits     uygulandıkları sırayla düzenlemeler
++   entry #size      değişmeyen öğeler sayılmadan, eklemelerin ve silmelerin sayısı
++       Yalnızca ve yalnızca iki dizi eşit olduğunda sıfırdır.
++   entry #flip      sağ diziyi yeniden sola dönüştüren ters fark
++       Her `Ins` bir `Del`, her `Del` bir `Ins` olur ve her `Par`'ın konumları
++       yer değiştirir. Öğe türü `Optional[element]` olur, çünkü tersine çevrilmiş bir ekleme,
++       değeri mevcut olan ama isteğe bağlı olarak türlendirilmiş bir silmedir.
++   entry #map       her düzenlemenin öğesine bir fonksiyon uygular
++       Konumlar korunur; değeri olmayan bir düzenleme değersiz kalır. Sonuç düz bir
++       `Diff`'tir, `Retained` bir fark değildir: her düzenleme hâlâ değerini taşıyorsa `retained` ile
++       yeniden işaretlenmelidir.
++   entry #patch     farkı özgün diziye uygulayarak hedefi verir

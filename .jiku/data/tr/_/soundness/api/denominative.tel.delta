@@ -1,0 +1,1247 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0e6a18700ede5e9c11fb68d4cd364ecc
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 00df30d91596154d01a0c47f5cdf92d9
++ info   sıra sayıları, aralıklar ve kısıtlı indisler: tamsayıyla değil, kanıtla sayma ve indisleme
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 010b0999f812869310c3b52ae4d039e7
++     _Denominative_, Soundness'ın nasıl saydığını ve indislediğini belirler. Merkezi türü `Ordinal`'dır: bir
++     konum — birinci, ikinci, üçüncü — ve `Int`'ten tümüyle farklı bir tür; böylece bir
++     bir-eksik/bir-fazla hatası bir tür hatası olur: sıfırıncı sıra sayısı yoktur, birincisi `Prim`'dir, ardından
++     `Sec`, `Ter`, `Quat`, `Quin`, `Sen` ve `Sept` gelir; bir sayı sıra sayısına ancak
++     hangi uzlaşımdan geldiğini söyleyerek geçer (`0.z` sıfır tabanlı bir indisi, `1.u` bir tabanlı bir
++     sayımı okur; ikisi de `Prim`'dir). Bir sıra sayısı aralığı bir `Interval`'dır (`Ter thru Sen`, `Ter till
++     Sen`, `Ter span 3`); bir kaynaktaki konumlu bir karakter aralığı ise bir `Span`'dir.
+
+@ 0 7 0 071e39193d913dcf09655bfdf33a7226
++     İkinci fikir *kısıtlı* sıra sayısıdır, `Ordinal in xs.type`: türü, indislediği kanıtlanmış
++     koleksiyonu kaydeden bir sıra sayısı. Onu yalnızca sınırı zaten kanıtlamış bir birleştirici
++     üretebilir — `xs.extent` (damgalı tüm aralık), `ordinal
++     .within(xs)`, `xs.spot(p)`, `xs.prefix(p)`, rudiments'in `confine` ve `pick`'i — ve böyle bir sıra sayısıyla okuma,
++     çıplak bir öğe veren tam bir `apply` üzerinden yapılır; kanıtlanmamış bir indis ise
++     bir `Optional` verir. Bu nedenle sayan bir döngü sayaç olmadan ve iki yanda da sınır
++     denetimi olmadan yazılır:
+
+% 2 1 0 14e6afde004b59000aa8994881f7d3e7
+
+% 3 1 0 120c4e6fcafd5a270af171c92f905608
+
+% 0 1 0 0b2de6d833d1760f0f6091831ca20116
+
+% 1 1 0 03f7be57838835f00bf129ea0b35af3d
+
+% 0 1 0 0ab76ac32925e6c7060738753e0f5fc5
+
+% 1 1 0 1754da86067bea880adfcb28706059f8
+
+@ 0 8 0 15d4d9b82939d7ae1735cec1cdda1fea
++     Bir değeri sayılabilir ve indislenebilir kılan tür sınıfları burada yer alır: `Countable` (onun
++     `size`'ı ve ondan türetilen sıra sayıları: `gamut`, `extent`, `limit`, `ult`, `pen`, `ant`),
++     `Vacuiscible` (yalnızca boşluk, `nil`, her yerde O(1)), `Applicable` (bir indis ya da anahtarla `contains` ve
++     `access`; rudiments'in `apply`, `at`, `defines`, `confine` ve
++     `pick`'inin arkasında), `Definable` ve `Omissible` (yazınca-kopyala `define` ve `omit`) ve
++     `Terminable` ile `Truncable` (`last` ve `lead`). Örnekleri dondurulmuş
++     `Array[e]^{}` ve `Data`, `Sequence`, `Text`, `Set`, `Map`, `Ledger`, standart kütüphanenin
++     `IndexedSeq`'i ve birkaç değişebilir arabelleği kapsar — ve bir onayın ardında, `List` ile `Chain`'i.
+
+@ 0 10 0 14f9198757ea9a1d06159c03db4824be
++     Bu onay üçüncü fikirdir. Bir işlem, maliyeti öznesinin dışındaki verilerle büyüdüğünde
++     *disasimptotik*tir: `size` bir `Sequence` üzerinde bedavadır ama bir `List` üzerinde bir dolaşmadır;
++     bir `List` üzerinde `last` sonuna kadar yürür, bir `List` üzerinde `at` başından yürür ve bir
++     `Chain` üzerinde `size` tüm akışı zorlar ve hiç dönmeyebilir. Bu tür örnekler `using` konumunda düz bir işaretleyici
++     tür alır — `Dysasymptotic.LinearSize`, `LinearAccess`, `UnboundedSize`,
++     `LinearScan` — ve bir dosya, eşleşen given'ı
++     `dysasymptotics` paketinden *adıyla* içe aktararak buna katılır (`import dysasymptotics.linearSize`; joker içe aktarma
++     given'ları kapsama getirmez); ideal olarak maliyeti kabul eden blokta, bunun neden kabul edilebilir
++     olduğunu söyleyen bir yorumla. Her onay grep ile bulunabilir ve `nil` asla
++     kapıya bağlanmaz. Kapıdan kaçan bir `.stdlib.length` maliyeti gizler; bunun yerine kapıyı açın.
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 1 1 0 0a47f914ed53260906bd03717b3d64ff
+
+@ 0 1 0 13c815945e7d47ba0eab1f4334a845be
++       label Bir listenin boyutu bir dolaşmadır, bu yüzden doğrudan kullanılamaz
+
+% 1 1 0 1f567df21a737c880037aadc4a8edc8d
+
+% 2 1 0 0ad6aba74b02c0cb160437a87ba3640e
+
+% 1 1 0 163100e11903eb2f1a9a0adb30e5978c
+
+% 0 1 0 0a563b4c95824e4b18938395ae2933c8
+
+% 1 1 0 0e06259b50475e25162c1172c0066835
+
+@ 0 1 0 05a70fbda2bf94aa0065a2ce0c0c563d
++       label Doğrusal maliyeti adıyla onaylayın
+
+% 1 1 0 123e2e1d1e90d58a0616015e9e6bff11
+
+% 2 1 0 0cf7be5a412d713c1bbe818cdb5d9d4e
+
+% 0 1 0 115309b089989daa1e3a1b6760047f5a
+
+% 1 1 0 0d308c06a0a59f8f08d17af79ae3dc63
+
+% 0 1 0 0715c1ef4eb2e72d1927295d3d9d956b
+
+% 1 1 0 02913bf12330089c020fe23815a19145
+
+@ 0 1 0 0869aa5ac88d46871759bd909a82e306
++       label Konumsal erişim ayrı bir onaydır
+
+% 1 1 0 1bf46486b3da58a5027bb42eedda2b98
+
+% 2 1 0 17888d0a1d94aadf128941fe49fe1b81
+
+% 0 1 0 052f7c2ab1a2b2de0c688803ab7c55ed
+
+% 1 1 0 1fc5ac85e053ca471b3b6a662e53d0af
+
+% 0 1 0 191b56b0552c67981c67631645a4fb6d
+
+% 0 1 0 1488521b886b63050ef83ac3b04a3954
+
+% 0 1 0 07395a684bb81f3a002df3ecff1d0f89
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 11 0 178365be5c54a48411737795995c0fe4
++     Kütüphane tek bir kaynak kümesidir, `denominative.core`; JVM, Scala.js ve
++     Scala Native için derlenir ve vacuous ile prepositional'ın hemen üstünde, rudiments'in altında yer alır:
++     `Optional` döndüren okumalar (`at`, `apply`, `pick`, `confine`, `head`, `last`) rudiments'in
++     ve concordance'ın bu tür sınıfları üzerindeki genişletmeleridir. Her şey
++     `soundness` şemsiyesine dışa aktarılır; orada `dysasymptotics` ve `ordinalTextualizables` seçim
++     paketleri şemsiyenin kendi paketleriyle birleşir; `thru`, `till` ve `tabulate` ise orada dışa aktarılmak yerine
++     yeniden bildirilir (`each` de rudiments'in şemsiye dosyasında), çünkü bir export bir genişletmenin
++     yalnızca bir aşırı yüklemesini yönlendirir, oysa hem düz hem kısıtlı aşırı yüklemeye
++     erişilebilmelidir. `denominative.*`'ı doğrudan
++     içe aktaran bir dosya, aynı adlar için `rudiments.*`'i de toptan
++     içe aktarmamalıdır.
+
+% 0 1 0 0d543012a96a5b79082b13071e349205
+
+% 0 1 0 19ceb655aa5e355a0260a4bb658a8f06
+
+% 0 1 0 0020385201e25d0101bf57ffd069e1e3
+
+% 0 1 0 1e652ce139c6bbfc0d8a31b5d83b32e9
+
+% 0 1 0 1937552efbee812107700684c6af4a56
+
+@ 0 5 0 1db78b33ec9e1db719a5566ad12f99f0
++ entry .Prim   birinci sıra sayısı
++     `Ordinal.zerary(0)`, ayrıca `0.z` ve `1.u`. Adı "primary"den gelir. Adlandırılmış yedi sıra sayısı
++     `Prim`, `Sec`, `Ter`, `Quat`, `Quin`, `Sen` ve `Sept`'tir; bunların ötesinde bir sıra sayısı
++     `7.z` (sekizinci) ya da `8.u` olarak yazılır. Bunlar inline tanımlar değil kararlı değerlerdir, bu yüzden
++     örüntü olarak kullanılabilirler: `case Prim => …`.
+
+@ 0 8 0 1733466253f6bb8800b938318c278ac1
++ entry .Sec   ikinci sıra sayısı, `1.z`
++ entry .Ter   üçüncü sıra sayısı, `2.z`
++ entry .Quat   dördüncü sıra sayısı, `3.z`
++ entry .Quin   beşinci sıra sayısı, `4.z`
++ entry .Sen   altıncı sıra sayısı, `5.z`
++ entry .Sept   yedinci sıra sayısı, `6.z`
++     Adlandırılmış sıra sayılarının sonuncusu; sekizincisi `7.z`'dir. `7.z`'nin *sekizinci*
++     konum (indis 7) olduğuna, `Sept`'in ise yedinci (indis 6) olduğuna dikkat edin.
+
+@ 0 3 0 1d4e4c77fc40934112cb9264917d128a
++ entry .z   `n.z`: sıfır tabanlı `n` indisindeki sıra sayısı; yani `0.z`, `Prim`'dir
++     `Int` üzerinde inline bir genişletme; sayının sıfır tabanlı bir uzlaşımdan geldiğini
++     — bir aktarım protokolü, bir JVM dizi indisi — girdiği noktada kaydeder. `n.z.n0` yine `n`'dir.
+
+@ 0 3 0 140187907f339caa084b680938d726c4
++ entry .u   `n.u`: bir tabanlı `n` sayımındaki sıra sayısı; yani `1.u`, `Prim`'dir
++     Bir tabanlı uzlaşım için `z`'nin karşılığı — bir belirtimin "3. alanı", bir
++     satır numarası. `n.u.n1` yine `n`'dir.
+
+@ 0 5 0 08c606b4774cb5a901413ba135f6e0b3
++ entry .nil   `xs.nil`: bir değerin boş olup olmadığı, her biçim için O(1)'de
++     Her `Countable`'ın genişlettiği `Vacuiscible` üzerinden: `List`, `Chain`, `Set`, `Map`, `Text`,
++     dondurulmuş dizi, `Option`, bir `StringBuilder`, … Asla kapıya bağlı değildir: bir `List`'in boşluğu tek bir
++     işaretçi sınamasıdır, bu yüzden `list.size` onay gerektirirken `list.nil` gerektirmez ve
++     standart kütüphanenin `nonEmpty`'sinin karşılığı olan deyim `!xs.nil`'dir.
+
+@ 0 6 0 0d6d378eb8d2da270442395d28235f96
++ entry .size   `xs.size`: herhangi bir `Countable` değerin öğe sayısı
++     `Sequence`, `Set`, `Map`, `Ledger`, `Text`, dondurulmuş dizi ve standart kütüphanenin
++     `IndexedSeq`'i üzerinde O(1); bir `List` üzerinde bir dolaşmadır ve yalnızca `import
++     dysasymptotics.linearSize` altında çözümlenir; bir `Chain` üzerinde tüm akışı zorlar ve yalnızca
++     `unboundedSize` altında çözümlenir. Bir `Int` kendisini sayar (`5.size`, `5`'tir) ve bir `Option`'ın boyutu
++     sıfır ya da birdir.
+
+@ 0 4 0 1faf34f890a73cc10f52596c83d4809b
++ entry .gamut   `xs.gamut`: sayılabilir bir değerin tüm aralığı, `Prim`'den başlayan bir `Interval` olarak
++     `Interval.initial(xs.size)`: `Prim`'den `xs.limit`'e kadar, onu dışarıda bırakarak sıra sayıları.
++     Damgasız bir aralık; `extent` aynı aralığın değere kısıtlanmış hâlidir ve bir döngünün
++     istediği de budur. Bir `List` ya da `Chain` üzerinde `size` gibi kapıya bağlıdır.
+
+@ 0 8 0 0770b03d95b24a82049352ad69886b40
++ entry .extent   `xs.extent`: bir değerin tüm aralığı, ona kısıtlanmış bir aralık olarak, `Interval in xs.type`
++     Damgalı `gamut`. Üzerinde yineleme (`xs.extent.each`, `xs.extent.tabulate`, `xs.extent.all`)
++     lambdaya `Ordinal in xs.type` türünde sıra sayıları verir ve böyle bir sıra sayısıyla `xs(ordinal)`
++     tamdır: çıplak bir öğe, sınır denetimi yok, `Optional` yok. `capped(n)`, `beyond(n)` ve
++     iki kısıtlı sıra sayısından `start thru end` onu damgayı yitirmeden daraltır. Kararlı bir yoldaki
++     (bir `val`) değişmez bir alıcı için sağlamdır; damga üretildikten sonra küçülen değişebilir bir sayılabilir
++     değer onu geçersiz kılar, ve bir `val` değil de bir ifade olan alıcının
++     damgalanacak kararlı bir yolu yoktur.
+
+% 2 1 0 1bc5a71b6f2ad390056c761835f2cfbe
+
+% 3 1 0 06dd3acb941babf60e5f38ebd2fa78ab
+
+% 0 1 0 0b296445d076e13d0ec3a9f2035b4461
+
+% 0 1 0 0c9f20bb747c390f0da236c540a56c00
+
+% 0 1 0 0b3faaf702e39f0613c9780da68932e5
+
+% 0 1 0 16c195155da9b68f1b0e22040a9852a1
+
+% 0 1 0 1275e2316f74c31717fb48e06af39866
+
+% 1 1 0 0427188cd9aa4cea0bc816545ce56f0a
+
+@ 0 5 0 1dfa57916717d9881fd61744e2a229e3
++ entry .iterate   `xs.iterate { i => … }`: bir değerin ya da kısıtlı bir alt aralığın her kısıtlı sıra sayısını ziyaret eder
++     `xs.extent.each`'in daha eski yazımı; damgayı aralık yerine alıcı üzerinden
++     uygular. Eşdeğerdir ve `xs.iterate(range)` bir kısmını ziyaret etmek için bir `Interval in xs.type`
++     (`extent.capped`, `prefix`, `thru`'dan) alır. Lambdanın sıra sayısı `Ordinal
++     in xs.type`'tır, bu yüzden içerideki `xs(i)` tamdır. Sıkı bir tamsayı döngüsüne derlenir.
+
+@ 0 7 0 131daa8ea4c0dc111f2c75579b769d73
++ entry .tabulate   `xs.tabulate { i => … }` ya da `range.tabulate { i => … }`: sıra sayısı başına bir öğe, bir `Sequence` olarak
++     `iterate` ve `each`'in toplayan karşılığı: konum başına bir öğeyle, sırayla bir `Sequence`
++     kurar; lambdanın sıra sayısı değere (ya da damgalı aralığın değerine)
++     kısıtlıdır, bu yüzden içerideki okumalar çıplaktır. `Array(10, 20, 30)` üzerinde `array.tabulate { i => array(i) +
++     i.n0 }`, `Sequence(10, 21, 32)`'dir; `Interval.initial(3).tabulate
++     (_.n1)` ise `Sequence(1, 2, 3)`'tür. `zipWithIndex`'in (ham bir `Int`) ve değişebilir bir
++     kurucunun yerini alır. Üç aşırı yüklemesi vardır: bir `Countable` üzerinde, düz bir `Interval` üzerinde ve şu tür üzerinde:
+
+% 0 1 0 1ae4c57fd1f881f715000623f852adce
+
+@ 0 6 0 1c9cae470cfa632b0f5e930f9fffbf8d
++ entry .spot   `xs.spot(p)`: bir yüklemi sağlayan ilk kısıtlı sıra sayısı, ya da `Unset`
++     Çağıranı durma indisini kullanan korumalı bir ileri taramanın güvenli biçimi:
++     yüklem `Ordinal in xs.type` görür ve sonuç `Optional[Ordinal in xs.type]`'dır, bu yüzden
++     `let` içindeki bir okuma tamdır. `xs.spot(after)(p)` taramayı önceden taranmış damgalı bir aralığın
++     sınırından sürdürür — iki aşamalı bir taramanın ikinci aşaması. `spot(…).or(…)`'dan saklanan bir `Ordinal in
++     xs.type` damgasını korur, bu yüzden `xs(index)` tam kalır.
+
+@ 0 6 0 1f63998ec5b2f01e02ce770186ab6abc
++ entry .prefix   `xs.prefix(p)`: bir yüklemi sağlayan en uzun baştaki indis dizisi, kısıtlı bir aralık olarak
++     Sonucun `limit`'i durma indisidir, bu yüzden `xs.prefix(p)`, çağıranları ardından `i`'den dilimleyen ya da devam eden
++     `while i < size && p(i) do i += 1` döngülerinin yerini alır. İki argümanlı biçim
++     `xs.prefix(after)(p)`, `after`'ı bir sonraki diziyle *uzatır* — birikimlidir, böylece boş bir dizi
++     çapasını yitiremez (her boş `Interval` sıfır konumuna normalleşir) ve sınır
++     her zaman devam noktasıdır. Çok aşamalı bir tarama ardışık aşamalar olarak okunur:
+
+% 2 1 0 13319c558f233a5e1ba7d80921a56f78
+
+% 3 1 0 0060fb36f29897041d4eb858a447bc23
+
+% 0 1 0 14025024d404c8ab1cb89da7cb029776
+
+% 0 1 0 158ee10b450971b817c5fed1ef5cbf6d
+
+% 0 1 0 15fb443ff731c335150779f83102a566
+
+% 0 1 0 181e160eeb8db6a913011172c69fba7d
+
+% 1 1 0 079fa4dec8e1868419f3a055f064c922
+
+@ 0 1 0 09836af96632632d15ffbb4af56383f2
++     `last`'ın tümleyeni olan `lead` yerine `prefix` olarak adlandırılmıştır.
+
+@ 0 4 0 0b4a2e00c4b33ca61addd033f034aba5
++ entry .pare   `xs.pare(floor)(p)`: sondaki bir dizi kırpıldıktan sonra kalan aralık; asla `floor` öğenin altına inmez
++     Sondan kırpma kalıbı: `while count > 1 && xs(count - 1) == 0 do count -= 1`,
++     `xs.pare(1)(xs(_) == 0)` olur; `Prim`'den kırpılmış uzunluğa kadar kısıtlı bir `Interval in xs.type`
++     döndürür.
+
+@ 0 1 0 1e45556610cf9f871eb9e7e602112af2
++ entry .retrace   `xs.retrace { i => … }`: ters yönde `iterate`, son kısıtlı sıra sayısından ilkine doğru
+
+@ 0 9 0 05b25086fccde4d908278bfbbac960bf
++ entry .each   `interval.each { i => … }`: bir aralığın her sıra sayısını sırayla ziyaret eder
++     İki aşırı yüklemesi vardır: düz bir `Interval` üzerinde lambda düz bir `Ordinal` alır; kısıtlı
++     bir `Interval in form` üzerinde (`extent`, `capped`, `beyond`, `prefix`'ten, ya da kısıtlı uç noktalar üzerinde `thru`/`till`'den)
++     `Ordinal in form` alır, bu yüzden içerideki bir okuma tamdır ve
++     çıplak bir öğe döndürür. `var i = 0; while i < xs.length do
++     … i += 1`'in yerini alan birleştirici budur ve aynı sıkı döngüye derlenir. İlgisiz bir tür üzerindeki aynı adlı bir `each`,
++     dosyanın içe aktardığı bir companion nesnesi üzerinden erişildiğinde kısıtlı aşırı yüklemenin önüne geçip
++     damgayı sessizce silebilir — okuma hiçbir hata olmadan yeniden `Optional` olur — bu yüzden
++     bu ad başka alıcılardan uzak tutulur.
+
+@ 0 3 0 0746fe2a4b443ca9165930c577c85b4c
++ entry .all   `interval.all(p)`: her sıra sayısının yüklemi sağlayıp sağlamadığı; sağlamayan ilkinde durur
++     `each` ile aynı iki aşırı yüklemeye sahiptir, böylece `xs.extent.all { i => xs(i) == ys.readUnchecked
++     (i.n0) }` tam olarak okunur. `xs.stdlib.indices.forall`'ın yerini alır.
+
+@ 0 6 0 10206d02eda87617075f6937cf24e00a
++ entry .thru   `start thru end`: bir sıra sayısından diğerine aralık, bitiş dahil
++     `Ter thru Sen`, `Ter, Quat, Quin, Sen`'dir. Aynı değere kısıtlanmış iki sıra sayısı, ona kısıtlanmış bir
++     aralığı sınırlar — iki geçerli indis arasındaki her sıra sayısı da geçerlidir — ve bu,
++     `Prim`'den başlamayan kısıtlı bir aralık kurmanın tek yoludur. İki aşırı yükleme de
++     paket düzeyindedir, böylece hiçbiri opak türün örtük kapsamı üzerinden diğerinin
++     önüne geçmez.
+
+@ 0 3 0 0c22989d8a108fef0372254d2dda017b
++ entry .till   `start till end`: bir sıra sayısından diğerine aralık, bitiş hariç
++     `Ter till Sen`, `Ter, Quat, Quin`'dir; `Sec till Sec` boştur. Kısıtlı uç noktalar,
++     `thru`'da olduğu gibi kısıtlı bir aralık verir.
+
+@ 0 4 0 0f84b88d376747f41deba701ca5ee74a
++ entry .capped   `range.capped(n)`: kısıtlı bir aralığın en fazla ilk `n` sıra sayısı, damga korunur
++     Geçerli bir kapsamın alt aralığı da geçerlidir, bu yüzden kırpma kanıtı korur:
++     `array.extent.capped(2).each { i => … array(i) … }` ilk iki konumu tam olarak okur.
++     Negatif bir `n` sıfır olarak ele alınır.
+
+@ 0 4 0 0a808624751b978e027cb78abeba01c9
++ entry .beyond   `range.beyond(n)`: ilk `n` sıra sayısı çıkarılmış kısıtlı bir aralık, damga korunur
++     `capped`'ın tümleyeni; birlikte, araya bir `Optional` girmeden bir pencereyi iki ucundan
++     sınırlarlar. `beyond` olarak adlandırılmıştır, çünkü `skip`, `keep` ve `after` rudiments'in
++     parça sözcük dağarcığıdır ve şemsiyedeki üst düzey bir ad yalnızca tek bir modüle ait olabilir.
+
+@ 0 3 0 1960c6458179a9cb0ea36780eb041f9e
++ entry .limit   `xs.limit`: sayılabilir bir değerin dışlayıcı üst sınırı, son öğesinin bir ötesindeki sıra sayısı
++     `xs.size.z`. Bir `List` ya da `Chain` üzerinde `size` gibi kapıya bağlıdır. Kısıtlı değildir: geçerli bir
++     indis değildir, ama bir taramanın *başlaması* için güvenli bir yerdir.
+
+@ 0 6 0 0a79089402a557dd0e216b3d7cd59f4c
++ entry .ult   `xs.ult`: son ("ultimate") öğenin değere kısıtlanmış sıra sayısı, ya da `Unset`
++     `Optional[Ordinal in xs.type]`, bu yüzden `xs.ult.let(xs(_))` son öğeyi tam olarak okur.
++     `& Populated` türünde bir alıcıda (bir `List(a, b)` değişmezi, bir `occupied` sonucu) uyum sağlar ve
++     çıplak `Ordinal in xs.type` döndürür, bu yüzden `xs(xs.ult)` `let` gerektirmez. Bir öğe değil
++     bir sıra sayısıdır: öğe, rudiments'in `last`'ıdır. Bir `List` ya da
++     `Chain` üzerinde `size` gibi kapıya bağlıdır.
+
+@ 0 1 0 090432a4172ad91c06376838eb006433
++ entry .pen   `xs.pen`: sondan bir önceki öğenin kısıtlı sıra sayısı, ya da ikiden az öğe varsa `Unset`
+
+@ 0 1 0 057c43137645545b1f4271d527f52af2
++ entry .ant   `xs.ant`: sondan iki önceki öğenin kısıtlı sıra sayısı, ya da üçten az öğe varsa `Unset`
+
+@ 0 6 0 0a00e793f086409c08762ef6bfdff4f5
++ entry .coextent   `xs.coextent(ys)`: iki değer aynı boyuttaysa bir `Coextent` belirteci, değilse `Unset`
++     Tek bir damga iki alıcıya hizmet edemez — `Ordinal in xs.type & Ordinal in ys.type` ikisinin de
++     alt türü değildir — bu yüzden paralel bir okuma bunun yerine belirteç üzerinden yapılır; belirteç
++     tek boyut denetimini taşır ve bir sıra sayısını damgalar arasında aktarır: `shared(i)` bir `Ordinal
++     in xs.type`'ı bir `Ordinal in ys.type`'a dönüştürür ve `shared.each { (i, j) => … }`,
++     her ikisine karşı kanıtlanmış bir indisle yineler.
+
+% 2 1 0 1eae585346817fdb125ff587edf79389
+
+% 3 1 0 1b38bf784add09c31bf26521726e45b5
+
+% 5 1 0 02881b7187d161ac175c5c1a0ba3c26f
+
+% 6 1 0 16a4f2af078fa0f4088869f03be3eb0d
+
+% 7 1 0 106f6ce3067d4f2d09e259b58bad223f
+
+% 9 1 0 18910db3ec7f5ebc088d276521b583ba
+
+% 0 1 0 1f1198080af868730b24ff6af063b127
+
+% 1 1 0 1526c5cac34673d20175f764190f627d
+
+@ 0 6 0 0835e8d67813a8961c5bf385f33b1ea5
++ entry .aka   `value.aka["label"]`: adlandırılmış bağlamsal parametreler için bir etiket türüyle etiketlenmiş bir değer
++     `subject aka "label"` araya yazılan türü ve onu oluşturan genişletme. `(state aka "state", next aka "next") ?=> …`
++     olarak yazılan bir lambda argümanlarını, `state` ve `next` adlarının seçtiği bağlamsal değerler
++     olarak alır; `Interval#fuse` ve rudiments'in `fuse` ve `each`'i, `state`, `next` ve `ordinal`'ı
++     bir parametre listesi olmadan böyle sunar. `()` ile
++     sarmalamadan çıkarılır.
+
+@ 0 8 0 0b495a3e578784cb03d14f2e01b5300f
++ entry .Ordinal   bir konum — birinci, ikinci, üçüncü — `Int`'ten ayrı bir tür olarak; sıfırıncı yoktur
++     `Ordinal`, burada dışa aktarılan opak tür `denominative.internal.Ordinal`'dır; temsil ettiği
++     sıfır tabanlı `Int` ile temsil edilir ama asla onunla birbirinin yerine kullanılamaz. Bir `Int`
++     ancak uzlaşımı adlandırılarak sıra sayısı olur — sıfır tabanlı indis için `n.z`, bir tabanlı sayım için
++     `n.u`, ya da `Ordinal.zerary(n)` ve `Ordinal.uniary(n)` — ve bir sıra sayısı yeniden
++     `Int` olmak için yalnızca `n0` ya da `n1`'den geçer; böylece uzlaşım her iki geçişte de yazılır
++     ve bir-eksik/bir-fazla hatasının saklanacak yeri kalmaz. İlk yedisi adlandırılmıştır: `Prim`, `Sec`,
++     `Ter`, `Quat`, `Quin`, `Sen` ve `Sept`.
+
+% 2 1 0 0d52d03299645b091b0f1c8ca12f541f
+
+% 3 1 0 00476eb079d326710723a162fab644e3
+
+% 0 1 0 021cf0238c36bb4b1dae2ab7a1a60d8e
+
+% 0 1 0 0224c7338109200e1db39d4dc3621daf
+
+% 0 1 0 000291893b38fdd307a5bf76ad2a6453
+
+% 0 1 0 0e2bd832391db2a6170d38fd11a791b3
+
+% 0 1 0 10b40a14c75705ea1457c8a1dd12414e
+
+% 0 1 0 0f29eeebe4e02df81fe9bd476b4ac534
+
+% 0 1 0 1049bdc376f84bc70bd62a3578489e51
+
+% 1 1 0 037fb0d1a78b14e90a90e539f37e6fcf
+
+@ 0 5 0 046423fc6dfaa854038ea9f15efb6e5d
++     Aritmetik symbolism'in `+` ve `-`'si üzerinden yapılır: bir `Int` eklemek ya da çıkarmak bir
++     `Ordinal` verir, bir sıra sayısını diğerinden çıkarmak `Int` uzaklığını verir ve sıra sayıları
++     `Comparable` üzerinden `<`, `<=` ve diğerleriyle karşılaştırılır (ya da araya bir tür sınıfı
++     girmeden, inline `le`, `lt`, `ge` ve `gt` ile). Bunların hepsi opak türün kendi
++     örtük kapsamında yer alır, bu yüzden içe aktarma gerektirmezler.
+
+@ 0 5 0 09464e6f2f2408b80de5249431611648
++     *Kısıtlı* bir sıra sayısı, `Ordinal in xs.type`, türü `xs`'i indislediğinin kanıtlandığını
++     kaydeden bir `Ordinal`'dır: `extent`, `spot`, `prefix`, `ult`, `within` ve rudiments'in
++     `confine`'ı bunları üretir ve `xs`'i böyle bir sıra sayısında okumak tamdır. Kısıtlı bir sıra sayısı üzerinde aritmetik
++     yapılabilir (damgalı `+` ve `-`'si de companion nesnesindedir), ama sonuç düz bir
++     `Ordinal`'dır, çünkü kanıtlanmış aralığın dışına çıkmış olabilir; `within` onu yeniden kısıtlar.
+
+@ 0 3 0 045983dc392443e60ff1d54cda50829c
++     Bir sıra sayısı metin olarak yalnızca `ordinalTextualizables` paketinden adıyla seçilen bir
++     `Textualizable` aracılığıyla işlenir, çünkü hiçbir işleme biçimi — `3rd`, `ter`, `2♯` — her yerde
++     doğru değildir.
+
+@ 0 7 0 187a8644dbd840641e240782a3ee2acf
++ entry .Interval   bir başlangıç sıra sayısından belirli sayıda konum boyunca uzanan bitişik bir sıra sayıları aralığı
++     `Interval`, burada dışa aktarılan opak tür `denominative.internal.Interval`'dır: bir başlangıç
++     `Ordinal`'ı ve bir boyut tek bir `Long`'a paketlenir, bu yüzden bir aralık hiç bellek ayırmaya mal olmaz.
++     `Ter thru Sen` (bitiş dahil), `Ter till Sen` (bitiş hariç) ya da `Ter span 3` (bir
++     başlangıç ve bir boyut) olarak yazılır, ya da tamsayılardan `Interval.zerary(start, end)`,
++     `Interval.sized(start, count)` ve `Interval.initial(size)` ile kurulur. Boş bir aralık, hangi başlangıç
++     istenmiş olursa olsun, sıfır boyutlu sıfır konumuna normalleşir.
+
+% 2 1 0 11486eeb13fb4ccc177053eb99dab545
+
+% 3 1 0 14b9a0471ef2210a0d3bddb2874eabc2
+
+% 0 1 0 12dcfe4e337d785417f3f2c5a6973025
+
+% 0 1 0 187383ccaeb0ffdd1408b584bbbd92c3
+
+% 0 1 0 02fc6c62808fab1801ba8bc3ed73fca5
+
+% 0 1 0 0cc9b510e1238cc706d546afc70aa785
+
+% 0 1 0 0130edd2163366831ac40b3660d37eb3
+
+% 0 1 0 027d640bce5d85271bcc4fa2b66d0973
+
+% 1 1 0 02f874359a36fdda17d23a2d95713d7b
+
+% 0 1 0 196cff232d04662c10581b3569d9847c
+
+% 1 1 0 1457c5b44195281c0a23c85041dee704
+
+@ 0 5 0 03971a41da1836c51e9fe7b3facdd861
++     İçindeki her sıra sayısı `xs`'in geçerli bir indisi olduğunda bir aralık *kısıtlı* olabilir,
++     `Interval in xs.type`: `xs.extent`, `xs.prefix(…)`, `xs.pare(…)(…)`, `capped`, `beyond` ve
++     iki kısıtlı sıra sayısı arasındaki `thru` ya da `till` böyle bir aralık üretir. Kısıtlı bir aralık üzerinde
++     `each`, `all` ya da `tabulate` ile yinelemek lambdaya kısıtlı sıra sayıları verir, bu yüzden içerideki her okuma
++     tamdır. Düz `xs.gamut` aynı aralığın damgasız hâlidir.
+
+@ 0 8 0 11fe6f7321e226bc086ef35a0127d891
++ entry .Span   bir kaynaktaki konumlu bir karakter aralığı — bir konum, bir satır, satırlar ya da bir alan — tek bir `Long` içinde
++     `Span`, burada dışa aktarılan opak tür `denominative.internal.Span`'dir: bir kaynak metindeki
++     bir konum, en üst üç bitinde bir `Span.Mode` ile etiketlenmiş tek bir `Long`'a paketlenir; böylece
++     bir ayrıştırıcı kurduğu her düğüm için hiç bellek ayırmadan bir konum kaydedebilir. Beş
++     kip şunlardır: `Empty` (konum yok: `Span.empty`, tümü sıfır, bu yüzden bulunmayan bir aralık
++     `Optional` gerektirmez), `Offset` (satırsız kaynaklar için bir karakter konumu ve uzunluk), `Line`
++     (bir satır, bir sütun ve o satır içinde bir uzunluk), `Lines` (tam satırlar) ve `Area` (bir
++     başlangıç satırı ve sütunundan bir bitiş satırı ve sütununa).
+
+% 2 1 0 0dfe2020b8004e06045b084f0131bd96
+
+% 3 1 0 0a6929be63be90770ff6c1cf59023789
+
+% 0 1 0 0ce99909bc69a1e71aa90153da020b6f
+
+% 0 1 0 1fc0976654b579b818c98baac3176691
+
+% 0 1 0 0c25b762362fa2ee05cfec6ad75e1fae
+
+% 0 1 0 0e7dce8d4b052ca10e0fe216721f9b3b
+
+% 0 1 0 172b386e1a1352f0156b0f2e852209d8
+
+% 0 1 0 0ceda8ec65ddf4041f290e7907a65bc1
+
+% 1 1 0 1a66f61780ed253108b2991d256856da
+
+@ 0 4 0 1c6c73935332911b0bd2bfc700de7a50
++     Bir kipin taşımadığı her erişimci `Unset` döndürür. Satırlar, sütunlar ve konumlar
++     sıfır tabanlı sıra sayılarıdır; alan genişlikleri bir `Offset` aralığını 2³¹'in altındaki konumlarla, bir `Line`
++     aralığını 2²³ satır ve 2¹⁹ sütunla, bir `Area`'yı ise 2²² satır, 2¹⁴ sütun ve 2¹¹ satırlık
++     uzanımla sınırlar. XML, TEL, YAML ve kaynak kodu ayrıştırıcıları düğümlerinin konumlarını aralık olarak kaydeder.
+
+@ 0 9 0 0b0a689d0d346ba0135e4454d1ab6ac0
++ entry .Coextent   iki değerin aynı boyutta olduğuna dair kanıt; kısıtlı bir sıra sayısını aralarında aktarır
++     `Coextent[form1, form2]`, burada dışa aktarılan opak tür `denominative.internal.Coextent`'tir
++     ve ortak boyutla temsil edilir. Yalnızca `xs.coextent(ys)` tarafından üretilir; bu da
++     tek boyut denetimini yapar ve boyutlar farklıysa `Unset` döndürür. Kısıtlı bir sıra sayısı
++     yalnızca tek bir değerin damgasını taşıyabilir — `Ordinal in xs.type & Ordinal in ys.type` ikisinin de
++     alt türü değildir — bu yüzden iki değerin paralel okuması belirteç üzerinden yapılır: onu
++     bir `Ordinal in xs.type`'a uygulamak bir `Ordinal in ys.type` verir, `invert` belirteci
++     ters yönde verir ve `each`'i ortak kapsamı her değere karşı kanıtlanmış bir sıra sayısıyla
++     yineler.
+
+% 2 1 0 19caaf096b47292d1da4313cd89cba33
+
+% 3 1 0 106b1e81d41f39520554fc15296a1f25
+
+% 5 1 0 1954d2891d40ac7d1ff478d4ed933c67
+
+% 6 1 0 03f8acc4b900e23f07577d116da4d821
+
+% 7 1 0 0494484a1330d6131c1cebcd1c72a6b5
+
+% 9 1 0 166866b05a0a0b321a9cd901e1e2cb23
+
+% 0 1 0 1b84ed22db5e798117fa07d754798485
+
+% 1 1 0 1f828e4cc99cd1cb07db35c4c5dbddb2
+
+@ 0 1 0 0719b6cbd643bcd413bdf6be0cd26ebc
++ entry .internal   `Ordinal`, `Interval`, `Span` ve `Coextent`'in opak temsilleri ve işlemleri
+
+% 1 1 0 06da1c18ae2b967f037f9774e28bd82d
+
+@ 0 5 0 0a417b2deb1bf15318643a6aab837573
++       Dört opak türü tanımlayan nesne; böylece temsilleri — `Int`,
++       `Long`, `Long` ve `Int` — yalnızca burada görünür. Türler
++       `denominative` paketine dışa aktarılır ve işlemleri bu nesnedeki genişletme metotlarıdır;
++       bu nesne her opak türün örtük kapsamının parçasıdır: bir kullanıcı `internal`'ı asla adlandırmaz ve
++       `ordinal.n0`, `interval.size` ya da `span.mode` içe aktarma olmadan çözümlenir.
+
+@ 0 4 0 17906f7664c6487f021f6c08c8addb89
++       Damgalı genişletmeler (`Ordinal in form` ya da `Interval in form` alanlar) bilerek
++       burada *değildir*: bu nesnenin içinde opak tür kendi temsilidir, bu yüzden onun bir inceltmesi
++       çökerdi. `thru`, `till`, `capped`, `beyond`, `each`, `all` ve `tabulate` bu nedenle
++       `denominative` içinde paket düzeyindedir.
+
+% 0 1 0 1978c32d3ded86ca13590c62411ee981
+
+% 0 1 0 1dcbaec1b9bc56bb09ef9fb3ede7fd1f
+
+% 0 1 0 1fa09e9f459adf540bd607037afd43e8
+
+% 0 1 0 00387bfea269910112522000c9329338
+
+@ 0 1 0 12fde04fa7e7232c0335eea98b97f2d0
++   entry .Ordinal   sıfır tabanlı indisiyle temsil edilen opak sıra sayısı
+
+% 1 1 0 139e4f7900add711112a98a5d6ac98a6
+
+@ 0 18 0 0b22d6178d808a5e0a46a2e2529dcf42
++         `denominative.Ordinal`'ın dışa aktardığı tür, companion nesnesiyle birlikte: tamsayı
++         kurucuları ve aritmetik ve sıralama örnekleri, hepsi örtük kapsamda.
++     entry .zerary   `Ordinal.zerary(n)`: sıfır tabanlı `n` indisindeki sıra sayısı, `n.z`'nin yazdığı gibi
++     entry .uniary   `Ordinal.uniary(n)`: bir tabanlı `n` sayımındaki sıra sayısı, `n.u`'nun yazdığı gibi
++     entry .addable   `ordinal + n`: `Int` sayıda konum ileri taşınmış bir `Ordinal`
++     entry .subtractable   `ordinal - other`: bir sıra sayısından diğerine `Int` uzaklık
++     entry .subtractable2   `ordinal - n`: `Int` sayıda konum geri taşınmış bir `Ordinal`
++         Sonuç kırpılmaz: `Prim - 1`, birincinin önündeki bir sıra sayısıdır ve hiçbir
++         koleksiyon onu indis olarak kabul etmez. `previous` ise `Prim`'de kırpar.
++     entry .comparable   sıra sayıları, sıfır tabanlı indisleri gibi konuma göre karşılaştırılır
++         Sıra sayıları için `<`, `<=`, `>`, `>=`, `max`, `min` ve sıralamayı kullanılabilir kılar.
++     entry .brandedAddable   kısıtlı bir `Ordinal in form` üzerinde `ordinal + n`; düz bir `Ordinal` verir
++         Bir tür sınıfının `Self`'i kesindir, bu yüzden damgasız `.addable` kısıtlı bir alıcı için
++         bulunmaz; bu ikizi bulunur ve damgayı düşürür, çünkü aritmetik kanıtlanmış aralığın
++         dışına çıkabilir. Sonucu `within` ile yeniden kısıtlayın.
++     entry .brandedSubtractable   kısıtlı sıra sayıları arasında `ordinal - other`; `Int` uzaklığı verir
++     entry .brandedSubtractable2   kısıtlı bir `Ordinal in form` üzerinde `ordinal - n`; düz bir `Ordinal` verir
++   entry .Interval   opak aralık; bir başlangıç ve bir boyut bir `Long`'a paketlenmiş
+
+% 1 1 0 1a64cf30ef80158f0d6bef8c4db5b396
+
+@ 0 7 0 16dfa358b6b640a91e4a0871db9e9523
++         `denominative.Interval`'ın dışa aktardığı tür, kurucuları içeren companion nesnesiyle birlikte.
++     entry .sized   `Interval.sized(start, count)`: sıfır tabanlı `start`'tan itibaren `count` konum; `count` ≤ 0 ise boş
++     entry .initial   `Interval.initial(size)`: `Prim`'den itibaren ilk `size` konum
++         O boyuttaki bir değerin tüm geçerli indislerinin aralığı; `gamut` da böyle kurulur.
++     entry .apply   iki sıra sayısından `Interval(start, end)`, bitiş dahil; `Interval()` boştur
++     entry .zerary   `Interval.zerary(start, end)`: sıfır tabanlı `start`'tan sıfır tabanlı `end`'e, bitiş hariç
++   entry .Span   opak kaynak aralığı; bir kip ve alanları bir `Long`'a paketlenmiş
+
+% 1 1 0 0292bc7fc0ed5d0017bf3102b3705aa7
+
+@ 0 16 0 1fd1804df83a5bc7149a3101365103e0
++         `denominative.Span`'in dışa aktardığı tür, kurucuları içeren companion nesnesiyle birlikte. Her
++         kurucu alanlarını genişliklerine göre maskeler, bu yüzden aralık dışındaki bir satır ya da sütun
++         reddedilmez, kesilir.
++     entry .Mode   bir `Span`'in hangi alanları taşıdığı: `Empty`, `Offset`, `Line`, `Lines` ya da `Area`
++         `==` ile karşılaştırılabilen bir enum. `Empty` yokluktur; `Offset` bir karakter konumu ve
++         bir uzunluk; `Line` bir satır, bir sütun ve bir uzunluk; `Lines` bir başlangıç satırı ve satır sayısı;
++         `Area` bir başlangıç satırı ve sütunu ile bir bitiş satırı ve sütunu.
++     entry .equality   `CanEqual[Span, Span]`; böylece iki aralık `==` ile karşılaştırılır
++     entry .empty   hiçbir konum kaydetmeyen, tüm bitleri sıfır olan aralık
++     entry .offset   `Span.offset(start, length)`: `start` konumundan itibaren `length` karakter; satırsız bir kaynak için
++     entry .line   `Span.line(line, column, length)`: tek bir satır içinde `length` karakter
++     entry .lines   `Span.lines(startLine, lineCount)`: ardışık tam satırlar
++     entry .area   `Span.area(startLine, startColumn, endLine, endColumn)`: satırlar boyunca bir bölge
++         Bitiş satırı başlangıca göre bir fark olarak saklanır, bu yüzden başlangıçtan önceki bir bitiş satırı
++         başlangıç satırı olarak ele alınır.
++   entry .Coextent   ortak boyutla temsil edilen opak aynı-boyut belirteci
+
+% 1 1 0 090f35c658a671d8062873febf750c1c
+
+@ 0 33 0 19240578858f24030454740ee6a7646d
++         `denominative.Coextent`'in dışa aktardığı tür. İşlemleri paket düzeyinde değil,
++         companion nesnesindeki genişletmelerdir, çünkü `each` ve `size` zaten
++         `denominative` içinde paket düzeyindeki adlardır.
++     entry .apply   `shared(ordinal)`: bir `Ordinal in form1`, bir `Ordinal in form2`'ye aktarılmış olarak
++     entry .invert   iki damgası yer değiştirilmiş aynı belirteç; ters yönde aktarmak için
++     entry .size   iki değerin paylaştığı boyut
++     entry .each   `shared.each { (i, j) => … }`: her iki değere karşı kanıtlanmış her ortak konum
++         Sıkı bir tamsayı döngüsü; lambda aynı konumu her değer için bir kez türlenmiş olarak alır,
++         bu yüzden `left(i)` ve `right(j)` ikisi de tamdır.
++   entry .span   `start span size`: `start`'ta başlayan `size` konumluk aralık
++       `Ter span 3`, `Ter thru Quin`'dir. Araya yazılır.
++   entry .le   bu sıra sayısının diğerinde ya da ondan önce olup olmadığı, tür sınıfı olmadan
++   entry .lt   bu sıra sayısının diğerinden kesinlikle önce olup olmadığı, tür sınıfı olmadan
++   entry .ge   bu sıra sayısının diğerinde ya da ondan sonra olup olmadığı, tür sınıfı olmadan
++   entry .gt   bu sıra sayısının diğerinden kesinlikle sonra olup olmadığı, tür sınıfı olmadan
++       Dört karşılaştırma, tek bir tamsayı karşılaştırmasına derlenen inline genişletmelerdir
++       ve düz bir sıra sayısında olduğu gibi kısıtlı bir sıra sayısında da çalışır.
++   entry .next   bundan sonraki sıra sayısı; bir aralıkta, bitişinden sonraki sıra sayısı (`limit`'i)
++   entry .previous   bundan önceki sıra sayısı, `Prim`'de kırpılır; bir aralıkta, başlangıcından önceki
++   entry .n0   sıra sayısı, sıfır tabanlı bir `Int` indis olarak: `Prim.n0`, `0`'dır
++       Sıfırdan sayan bir API için tamsayılara geri geçiş — bir JVM dizisi, bir
++       `String` konumu, bir aktarım biçimi. `n.z.n0 == n`.
++   entry .n1   sıra sayısı, bir tabanlı bir `Int` sayım olarak: `Prim.n1`, `1`'dir
++       İnsana dönük bir sayı için tamsayılara geri geçiş — bir satır numarası, "3.
++       alan". `n.u.n1 == n`.
++   entry .subsequent   bir sıra sayısından ya da bir aralığın bitişinden hemen sonraki `size` konumluk aralık
++       `Prim.subsequent(3)`, `Sec thru Quat`'tır.
++   entry .preceding   bir sıra sayısından ya da aralıktan hemen önceki en fazla `size` konumluk aralık
++       `Prim`'de kırpılır: `Sec.preceding(5)` yalnızca `Prim`'dir.
++   entry .within   `ordinal.within(xs)`: sıra sayısı `xs`'i indisliyorsa ona kısıtlanmış hâli, değilse `Unset`
++       Düz bir `Ordinal`'ı bir `Ordinal in xs.type`'a dönüştüren tek sınır denetimi; ardından
++       `xs`'in o sıra sayısındaki okumaları tamdır. `xs` bir `Countable` örneği ve kararlı bir yol
++       (bir `val`) gerektirir. Kısıtlı bir sıra sayısında onu başka bir değere yeniden kısıtlar.
+
+% 2 1 0 0a7fb44eb5e88b0d04888f6a8dba2efe
+
+% 3 1 0 15416e0bb3cb2d1c0ff7a2e62efb8274
+
+% 0 1 0 141059ce271c8ea21d19efe7fb2ce552
+
+% 0 1 0 1915086738f909d407c7e0d7b2c9318c
+
+% 0 1 0 000a6a0ead29da11182bbe452adaff9c
+
+% 1 1 0 0d9c78661a919fdc1cf1494e39eb64ed
+
+@ 0 25 0 150a5573b1b070321f538c3cab0e0f11
++   entry .start   bir aralığın ilk sıra sayısı
++   entry .size   bir aralıktaki sıra sayısı adedi
++   entry .end   bir aralığın son sıra sayısı, dahil
++       Boş bir aralık için bu, `Prim`'den önceki sıra sayısıdır; önce `nil`'i sınayın.
++   entry .limit   bir aralığın bitişinin bir ötesindeki sıra sayısı, hariç
++   entry .contains   bir sıra sayısının bir aralığın içinde olup olmadığı
++   entry .fuse   `interval.fuse(initial)(…)`: bağlamsal adlar olarak `state` ve `next` ile bir aralık üzerinde katlama
++       Lambda, `state` (biriken değer) ve `next`'in (geçerli sıra sayısı) bir bağlam fonksiyonudur;
++       her biri `aka` ile etiketlenmiştir, böylece adlar onları bir parametre listesi olmadan
++       seçer: `(Sec span 3).fuse(0)(state + next.n0)`, `1 + 2 + 3`, yani `6`'dır.
++   entry .nil   bir aralığın boş olup olmadığı
++   entry .bits   bir aralığın ham `Long` kodlaması, saklamak ya da iletmek için
++   entry .vacant   bir aralığın `Span.empty` olup olmadığı, yani hiçbir konum kaydetmediği
++   entry .exists   bir aralığın herhangi bir kipte bir konum kaydedip kaydetmediği
++   entry .mode   bir aralığın beş `Span.Mode`'dan hangisinde olduğu
++   entry .startLine   bir aralığın başladığı sıfır tabanlı satır, ya da bir `Offset` veya `Empty` aralık için `Unset`
++   entry .startColumn   bir aralığın başladığı sıfır tabanlı sütun, ya da `Line` veya `Area` aralığı değilse `Unset`
++   entry .endLine   bir aralığın bittiği sıfır tabanlı satır, dahil; ya da bir `Offset` veya `Empty` aralık için `Unset`
++   entry .endColumn   bir aralığın bittiği sütun, ya da `Line` veya `Area` aralığı değilse `Unset`
++       Bir `Line` aralığı için başlangıç sütunu artı uzunluktur, yani son karakterin hemen
++       sonrasındaki sütun.
++   entry .length   bir aralığın karakter cinsinden uzunluğu, ya da `Offset` veya `Line` aralığı değilse `Unset`
++   entry .offset   bir aralığın sıfır tabanlı karakter konumu, ya da `Offset` aralığı değilse `Unset`
++   entry .lineCount   bir aralığın kaç satırı kapsadığı, ya da bir `Offset` veya `Empty` aralık için `Unset`
++   entry .singleLine   bir aralığın tek bir satırda olup olmadığı: bir `Line` aralığı ya da tek satır içindeki bir `Area`
+
+@ 0 1 0 005ddd47620431bb1a9411d3b8e32b07
++ entry .protointernal   `aka`'nın ardındaki opak `Tagged` türü
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 3 0 0c4f9fa5d54c7c720f21f13328531929
++       Doğrudan kullanım için değildir: `subject aka label`, `Tagged[subject, label]`'ın bir takma adıdır ve
++       etiketli bir değer `value.aka["label"]` ile oluşturulur ve `()` ile sarmalamadan çıkarılır.
++   entry .Tagged   tür düzeyinde bir etiketle etiketlenmiş bir değer; `aka`'nın temsili
+
+% 1 1 0 104bc4658e5b6e3219ed00eb59c4df93
+
+@ 0 3 0 06bce9e857ab773d0be71530688161a1
++         Değerin kendi türünün opak bir takma adıdır, bu yüzden etiketlemenin çalışma zamanında hiçbir maliyeti yoktur.
++     entry .apply   bir değeri verilen etiketle bir `Tagged` olarak sarmalar; `aka`'nın çağırdığı budur
++   entry .apply   `tagged()`: bir `Tagged` içindeki değer, kendi saflığı geri kazandırılmış olarak
+
+@ 0 1 0 17ec7173ed18c62f1104ad3a608cb8db
++ entry .Zerary   bir `Int` ile eşleşip onu sıfır tabanlı bir `Ordinal` olarak bağlayan bir örüntü
+
+% 1 1 0 0683940ca321d3790642e8c0470c76b8
+
+@ 0 4 0 05c9216a7f2b6d7d1ee07e9e801a035b
++       `case Zerary(ordinal) =>` herhangi bir `Int` ile eşleşir ve `ordinal`'ı `int.z` olarak bağlar; böylece
++       bir tamsayı sonucu üzerindeki bir eşleme — örneğin bir aramanın döndürdüğü bir indis — sıra sayılarına
++       case gövdesinde değil örüntüde geçer. Eşleme her zaman başarılı olur, bu yüzden en çok
++       bir `Optional[Int]` üzerindeki eşlemede `Unset`'in yanındaki bir case olarak işe yarar.
+
+% 2 1 0 18af995aede6dc1f0f8fcc88771c5fd6
+
+% 3 1 0 1380280204bbb7e51685879c19973695
+
+% 0 1 0 0eb8a4f59348e7050e9967323008c433
+
+% 0 1 0 04b8da1954f5ffb114f357a74e3c41b6
+
+% 0 1 0 0151b68f415deaec08039dac1e05db4c
+
+% 0 1 0 02b915bcfcb1b72a132b4783a927c859
+
+% 1 1 0 0904eba7aa49ff711d5faa2cfdc5c446
+
+@ 0 1 0 13218d978bbf2b5d02f3fcc6b5c592c8
++   entry .Match   `Zerary.unapply`'ın her zaman başarılı olan, bellek ayırmayan sonucu
+
+% 1 1 0 1a23476db73c48460367ab632dbbc879
+
+@ 0 5 0 0cfff91224adf0160472548105dae173
++         Bir değer sınıfıdır, bu yüzden başarılı bir eşleme hiçbir bellek ayırmaz.
++     entry #int   eşleşen tamsayı
++     entry #isEmpty   her zaman `false`: eşleme asla başarısız olmaz
++     entry #get   eşleşen tamsayı, sıfır tabanlı bir `Ordinal` olarak
++   entry .unapply   bir `Int` ile eşleşir ve onu sıfır tabanlı bir `Ordinal` olarak verir
+
+@ 0 1 0 17f72b7e237e0307196fd7727ac47376
++ entry .Dysasymptotic   maliyeti öznesinin dışındaki verilerle büyüyen bir işlemi kapıya bağlayan işaretleyici türler
+
+% 1 1 0 0e3f5f6a02e20cd21202d967bd1026e0
+
+@ 0 8 0 00e3e1cc072358060bba77be2f5bb168
++       Bir veri yapısı üzerindeki bir işlem, maliyeti öznesi olmayan verilerle (logaritmikten
++       fazla) büyüdüğünde *disasimptotik*tir — kapsayan yapının boyutu ya da öznenin erişim
++       noktasına uzaklığı — öznenin kendisi sınırlı kalırken. Bir `List` üzerinde `size` (özne tek bir sayı, maliyet
++       tüm liste), bir `List` üzerinde `at(n)` (tek bir öğe, `n` adımlık bir yürüyüş), bir `Chain` üzerinde `size` (tek bir
++       sayı, sonuna kadar zorlanan bir akış) disasimptotiktir; bir `List` üzerinde `fold` ise değildir, çünkü
++       maliyeti ne kadar büyük olursa olsun öznesini izler.
++       Bu, bir *temsil* üzerindeki işlemin bir özelliğidir:
++       `size` bir `Sequence` üzerinde bedavadır.
+
+@ 0 5 0 0b66946d5f1568561cb3670c0a7c5125
++       Bu nedenle böyle bir işlemin tür sınıfı örneği bu işaretleyici türlerden birini bir `using`
++       parametresi olarak alır ve bir program, eşleşen given'ı `dysasymptotics` paketinden adıyla
++       içe aktararak buna katılır. Bunlar yetenek değil, düz işaretleyicilerdir: hiçbir yetki
++       taşımazlar ve çözümlemeden başka hiçbir şeyi kısıtlamazlar; böylece gizli bir maliyetin her onayı
++       grep ile bulunabilen bir içe aktarmadır, ideal olarak blok kapsamlı ve yorumlu.
+
+% 2 1 0 0b4433b324515b8302bd99bc7b80dfbf
+
+% 3 1 0 0a1ecd78eae7fb3607ac63eb283adda6
+
+% 0 1 0 0dda7cf4052c4d9b0a8306bf742a9dcb
+
+% 0 1 0 03bd7cd25f1d86291b40d00fdbf26901
+
+% 0 1 0 1b08bc52fcaa9e0119e6f4a198a6359f
+
+% 1 1 0 13f57a8309334e5c1ad380d80e6c7211
+
+% 0 1 0 0219c824ef3999b5152964e9a53a2e92
+
+@ 0 5 0 01ff4c3cf37ac1fa0d21cfe6b6eedccc
++   entry .LinearSize   katı bağlı bir yapının uzunluğunun ya da sınırlı bir değişiklik için tümüyle yeniden kurmanın maliyeti
++       Bir `List` üzerinde `size`'ı ve ondan türetilen her şeyi (`gamut`, `limit`, `ult`, `pen`,
++       `ant`, `extent`, `iterate`, `retrace`), bir `List` üzerinde `last` ve `lead`'i ve dondurulmuş bir dizinin
++       yazınca-kopyala düzenlemelerini (`define`, `omit`, `lead` ve bir öğe ekleme ya da başa ekleme)
++       kapıya bağlar; bunların her biri tüm diziyi kopyalar. Şununla etkinleştirilir:
+
+% 0 1 0 071e431aad2a59a81f620b8ec416dc98
+
+@ 0 10 0 0bb663aeef1e36811e13888b41c97088
++   entry .LinearAccess   katı bağlı bir yapıda başından yürüyerek bir konuma ulaşmanın maliyeti
++       Bir `List`'in konumsal okumalarını (bir sıra sayısıyla `at`, `apply` ve `confine`) ve önekini
++       yeniden kuran `List` üzerindeki `define`'ı kapıya bağlar. Baş bedavadır: onu okumak
++       sınırlı bir yürüyüştür. `dysasymptotics.linearAccess` ile etkinleştirilir.
++   entry .UnboundedSize   tembel bir yapıyı sonuna kadar zorlamanın maliyeti; sonsuz bir yapıda asla dönmez
++       Bir `Chain` üzerinde `size`, `last` ve `lead`'i kapıya bağlar. `dysasymptotics.unboundedSize` ile etkinleştirilir.
++       Boşluk (`nil`) yalnızca ilk hücreyi zorlar ve asla kapıya bağlanmaz.
++   entry .LinearScan   bir özneyi, onun için indis tutmayan bir yapıyı tarayarak bulmanın maliyeti
++       Örneğin yalnızca ardılları saklayan bir çizgede bir düğümün öncülleri: kaç öncül olursa olsun
++       tüm çizgede doğrusaldır. Şununla etkinleştirilir:
+
+% 0 1 0 002b61e7047361520bc612370729c435
+
+@ 0 1 0 16291bbac70fd3280263d044383a63bc
++ entry .dysasymptotics   gizli bir maliyetin dört onayı; her biri adıyla içe aktarılacak bir given
+
+% 1 1 0 057db32dfc51137615761f01a15065ec
+
+@ 0 7 0 03d814a8f52568c918114c1af043f4c0
++       Bu given'lardan birini içe aktarmak, içe aktarmanın kapsamı içinde, onun `Dysasymptotic` işaretleyicisine
++       bağlı her işlemi açar. Adıyla içe aktarılmaları gerekir — `import
++       dysasymptotics.linearSize` — çünkü joker `import dysasymptotics.*` given'ları kapsama
++       getirmez. Paket şemsiyenin kendi paketiyle birleşir, bu yüzden `import soundness.*`
++       ve ardından adlı içe aktarma yeterlidir. İçe aktarmayı maliyeti kabul eden bloğa,
++       neden kabul edilebilir olduğunu söyleyen bir yorumla sınırlayın; ve bir kapıdan
++       `.stdlib.length` ya da benzeriyle kaçmayın; bu, aynı maliyeti kimsenin bulamayacağı bir yere gizler.
+
+% 2 1 0 1c4b6d0038fe7cc9149645224c02f467
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 18820354cd6bd0b217ed8692da71eb0d
++         label Kapısız: boşluk her biçimde O(1)'dir
+
+% 1 1 0 047da9c8193b0465164bc9394aef80b4
+
+% 2 1 0 18c891f5180a72231aca9824859532e6
+
+% 3 1 0 133057d4e3e2514f1db30d95d0960665
+
+% 0 1 0 1d5b3e32dba17a731bbc5af3cb53a329
+
+% 1 1 0 0170f0ad25e89cde09d3a221a8a35ead
+
+@ 0 1 0 076dbd4fc515f9f21f2767e4ff01d526
++         label Kapıya bağlı: bir listenin boyutu bir dolaşmadır
+
+% 1 1 0 05dfe879bb6290711a76523b1a2974a3
+
+% 2 1 0 166375cd8f8f4fa8019439ff22e8c5e2
+
+% 3 1 0 02b69917f4d96c651386a36872bf074f
+
+% 0 1 0 078b7a0b4f5f43b40e29ca31bc676861
+
+% 1 1 0 11d2f838eef484200f5d31e738752a21
+
+@ 0 1 0 1d2f9fee97401b7f01e9a02ebbbfa0eb
++         label Bedelini ödeyen blokta onaylanır
+
+% 1 1 0 05b885091770902d0c37063bd34386fd
+
+% 2 1 0 1686a4bed667b65e066f573618be1891
+
+% 0 1 0 15c8012edc25dc9f1dd358885bb6076e
+
+% 1 1 0 15384b54c774c2ab1a9f4877c752f51a
+
+% 0 1 0 13a5a08c5a3427f61b2f8289e8dbde15
+
+% 1 1 0 06e9769b55dfc9c70ffc582b7584f70d
+
+% 2 1 0 017d05e4d1d9de9d1a45a446d628db7f
+
+% 0 1 0 14c5992ad5b24cc2093a41162fd31f46
+
+@ 0 4 0 1858080fca084f7f0f6f30753b9712e3
++   entry .linearSize   bir `List` üzerinde `size`'ı ve boyuttan türetilen işlemleri, dondurulmuş bir dizinin kopyalayan düzenlemelerini açar
++   entry .linearAccess   bir `List`'e konumsal erişimi açar: `at`, sıra sayılı `apply` ve `define`
++   entry .unboundedSize   bir `Chain` üzerinde `size`, `last` ve `lead`'i açar; bunlar sonsuz bir zincirde asla dönmez
++   entry .linearScan   öznelerini indissiz bir yapıyı tarayarak bulan işlemleri açar
+
+@ 0 1 0 154d5f75b068cf1b0836e80a2bad3090
++ entry .ordinalTextualizables   bir `Ordinal`'ın metin olarak işlenme biçimleri; her biri adıyla içe aktarılacak bir given
+
+% 1 1 0 00bf97c2f9724d0113f95553d99a9b70
+
+@ 0 5 0 0a9ba704e4d0aec7069e606eb97457ec
++       Bir `Ordinal`'ın örtük kapsamda hiçbir işleme biçimi yoktur, çünkü hiçbiri her yerde doğru değildir:
++       kullanıcıya dönük bir ileti `3rd` ister, bir hata ayıklama izi her iki indisi ister, bir protokol
++       çıplak bir sayı ister. Bu given'lardan tam olarak birini adıyla içe aktarın — `import
++       ordinalTextualizables.englishOrdinal` — ve `ordinal.textual` onu kullanır; joker içe aktarma
++       given'ları kapsama getirmez.
+
+% 2 1 0 169c63687e8a0f0a1b844c8747a9433f
+
+% 0 1 0 044f508a5d3d64370ba73cf12cf7d38a
+
+% 1 1 0 029c113f1d5f4f02124d4849f93a72f7
+
+% 2 1 0 064c4ffa113ba0a51d0e9c306c2b8528
+
+% 0 1 0 0c7d67f168bb9bcc02b63498a9f1050c
+
+% 0 1 0 0504d1f24970953613a1a045c254cb55
+
+% 0 1 0 148c1246d51b5ad60688008c722d9e76
+
+% 1 1 0 1b605b955660ddd9196bc50d9703cea5
+
+% 2 1 0 00d48b49779ca51d003e09639b5f5221
+
+% 0 1 0 19895ab56945a75d117e7a92720cdc3c
+
+% 0 1 0 12dda54915b58c8b0c984e6b1afec7a3
+
+% 0 1 0 01afd7c27d606e8106492957d97f7f32
+
+% 1 1 0 071a1cb0585bc4f01606552f968c3158
+
+% 2 1 0 17ef20536cc24d3c025a29d4f76ce6b3
+
+% 0 1 0 1d07644dc58c93040a004a7ed0b336d4
+
+% 0 1 0 01995c974e9741dc0e07ccb0079570e4
+
+% 0 1 0 0b86c627a465fabd1dd2cf634be1d98a
+
+% 1 1 0 1233beba25a7813d1e2116c75c07aa56
+
+% 2 1 0 04198cf183d19f930dd243aac1dd0691
+
+% 0 1 0 03c2b1c90530108d123e63954924f03a
+
+% 0 1 0 061adc2cbd86a9cb140a4eec62fb739f
+
+% 1 1 0 0f3d19ee18df295101a55b788eedf6f8
+
+% 2 1 0 010e4e3f1c809f7b00da1e3040cf1398
+
+@ 0 12 0 1298d52c9a30c4591394a93b6f3f33af
++   entry .nominalOrdinal   sıra sayısının adı — `prim`, `sec`, … `sept` — ve yedincinin ötesinde `7.z`
++   entry .uniaryOrdinal   `♭` ile işaretlenmiş bir tabanlı sayım: `Prim`, `1♭`'dir
++   entry .zeraryOrdinal   `♯` ile işaretlenmiş sıfır tabanlı indis: `Prim`, `0♯`'dir
++   entry .unmarkedUniaryOrdinal   çıplak bir tabanlı sayım: `Prim`, `1`'dir
++   entry .unmarkedZeraryOrdinal   çıplak sıfır tabanlı indis: `Prim`, `0`'dır
++   entry .intermediateOrdinal   her iki indis birden, önce sıfır tabanlı sonra bir tabanlı: `Prim`, `⌞0⌟|⌞1⌟`'dir
++   entry .englishOrdinal   İngilizce sıra eki: `1st`, `2nd`, `3rd`, `4th`, `11th`, `21st`
++   entry .englishSuperscriptOrdinal   üst simge olarak İngilizce ek: `1ˢᵗ`, `2ⁿᵈ`, `3ʳᵈ`, `4ᵗʰ`
++   entry .frenchOrdinal   Fransızca biçim: `1ᵉʳ`, ardından `2ᵉ`, `3ᵉ`, …
++   entry .italianOrdinal   İtalyanca biçim: `1ᵒ`, `2ᵒ`, …
++   entry .spanishOrdinal   İspanyolca biçim: `1.ᵒ`, `2.ᵒ`, …
++   entry .russianOrdinal   Rusça biçim: `1-й`, `2-й`, …
+
+@ 0 1 0 0f6b6c2937d39ef908927d323d3aa403
++ entry .Countable   boyutu, dolayısıyla bir sıra sayıları aralığı olan bir değer: `Self is Countable`
+
+% 1 1 0 1d81b8626cd3078e0fc914b9bcfa541c
+
+@ 0 5 0 17b7f79d9ada976c1a35ed04cf74e2e7
++       `Countable`, `size`'ın ve onun üzerinden bir boyuttan sıra sayıları türeten her işlemin
++       ardındaki tür sınıfıdır: `gamut`, `extent`, `limit`, `ult`, `pen`, `ant`, `iterate`,
++       `retrace`, `tabulate`, `spot`, `prefix`, `pare`, `coextent` ve `within`, ayrıca rudiments'in
++       parça işlemleri. `Vacuiscible`'ı genişletir, bu yüzden sayılabilir bir değer boşluk açısından da
++       sınanabilir; varsayılan olarak `size == 0` biçiminde.
+
+% 2 1 0 059eb91216265dc20f564bc02e72c858
+
+% 3 1 0 182e6c276cb3418a0a12ef03d78c10c6
+
+% 0 1 0 04bf20f433268a170a93629761fc256b
+
+% 0 1 0 0afce615c85537e30842024b1bc93118
+
+% 0 1 0 10f377474aa4a9de1d161ae16570e097
+
+% 1 1 0 19fcf93025cf30eb081948455fc745aa
+
+@ 0 7 0 12e00522fb1943de080d5b1317bcc875
++       Örnekler, kapısız olarak, dondurulmuş dizi (ve onun `Sized` biçimi), `Sequence`, `Set`,
++       `Map`, `Ledger`, `Text`, standart kütüphanenin `IndexedSeq` ve `Iterable`'ı, `Option` (sıfır ya da bir),
++       `Int` (kendisini sayar) ve değişebilir `ArrayBuffer`, `HashMap`, `TrieMap` ve
++       `StringBuilder` için vardır. Bir `List`'in boyutu bir dolaşmadır, bu yüzden `.list` `import
++       dysasymptotics.linearSize` gerektirir; bir `Chain`'inki tüm akışı zorlar, bu yüzden `.chain`
++       `import dysasymptotics.unboundedSize` gerektirir. Hiçbir kapı `nil`'e uygulanmaz; `Vacuiscible`
++       onu her ikisi için O(1)'de yanıtlar.
+
+@ 0 3 0 19a98e6d59ed075c0ef900057a7edef2
++       Değişebilir bir sayılabilir değer (`ArrayBuffer`, `StringBuilder`) üzerinde üretilen kısıtlı bir sıra sayısı
++       yalnızca değer küçülmediği sürece geçerlidir; damgalar bir `val` içinde tutulan değişmez değerler
++       için sağlamdır.
+
+% 0 1 0 17304e2133633ca20f7c3be60665f325
+
+% 0 1 0 08b09680cdc4900d14cb42a0f9aedcba
+
+% 0 1 0 03ab6f91417113c70fee45085ebf0057
+
+@ 0 29 0 03ad7a5f06405e3c175286a920cbf87a
++   entry #size   değerdeki öğe sayısı
++   entry #nil   değerin boş olup olmadığı; varsayılan olarak, boyutunun sıfır olup olmadığı
++   entry .frozenArray   dondurulmuş bir `Array[e]^{}` uzunluğunu O(1)'de sayar
++   entry .sizedFrozenArray   `Sized[length]` dondurulmuş bir dizi, kendi örneğiyle
++       `.frozenArray`'ın genişletilmesi değil, ayrı bir örnek: yakalayan bir türle sınırlanmış bir
++       tür değişkeni `array^{any.rd}` olarak işlenir ve saf dizi için bildirilmiş kanıtla
++       eşleşmezdi.
++   entry .int   bir `Int` kendisini sayar, bu yüzden `5.extent` ilk beş sıra sayısıdır
++   entry .arrayBuffer   değişebilir bir `ArrayBuffer` geçerli uzunluğunu sayar
++   entry .option   bir `Option`'ın boyutu sıfır ya da birdir
++   entry .list   bir `List`'in boyutu, dolaşarak; kapsamda `dysasymptotics.linearSize` gerektirir
++       `using` parametresi olarak bir `Dysasymptotic.LinearSize` alır, bu yüzden `list.size`, `list.gamut`,
++       `list.extent` ve diğerleri, `import dysasymptotics.linearSize` kapsamda olana dek
++       çözümlenemez. Alt türe göre parametriktir, bu yüzden bir `List[e] & Populated` eşleşir.
++   entry .iterable   herhangi bir standart kütüphane `Iterable`'ı boyutunu, kendi `size`'ının maliyeti ne ise o maliyetle sayar
++   entry .map   bir `Map` girdilerini O(1)'de sayar
++   entry .ledger   bir `Ledger` girdilerini O(1)'de sayar
++   entry .trieMap   eşzamanlı bir `TrieMap` girdilerini sayar
++   entry .hashMap   değişebilir bir `HashMap` girdilerini sayar
++   entry .chain   bir `Chain`'in boyutu, tüm akışı zorlayarak; kapsamda `dysasymptotics.unboundedSize` gerektirir
++       Sonsuz bir zincirde bu asla dönmez; kapının `LinearSize` yerine daha güçlü
++       `Dysasymptotic.UnboundedSize` olmasının nedeni budur.
++   entry .stringBuilder   bir `StringBuilder` geçerli uzunluğunu sayar
++   entry .set   bir `Set` öğelerini O(1)'de sayar
++   entry .indexedSeq   standart kütüphanenin bir `IndexedSeq`'i uzunluğunu O(1)'de sayar
++   entry .sequence   bir `Sequence` öğelerini O(1)'de sayar
++   entry .text   bir `Text` UTF-16 kod birimlerini O(1)'de sayar
++       `String#length` ile aynı sayım: Temel Çok Dilli Düzlem dışındaki bir karakter
++       iki sayılır.
+
+@ 0 1 0 07605388b7e80c17110736e7680ba4d3
++ entry .Vacuiscible   her biçim için O(1)'de boşluk açısından sınanabilen bir değer: `Self is Vacuiscible`
+
+% 1 1 0 1c3a2954fb75bbb71bb1d11c65685de8
+
+@ 0 5 0 1e1e63f96e3708ca1a9208463b30ef09
++       Yalnızca boşluk; `Countable`'dan ayrılmıştır, böylece boyutu pahalı olan bir biçim — bir
++       `List`, bir `Chain` — yine de `nil`'i ucuz ve kapısız yanıtlayabilir. Yalnızca bir değerin boş olup olmadığını
++       bilmesi gereken bir işlem `Countable` değil, `Vacuiscible` istemelidir.
++       Her `Countable`, `.countable` aracılığıyla `Vacuiscible`'dır; `List` ve `Chain`'in kendi
++       örnekleri vardır ve bunlar kapıya bağlı olanlara üstün gelir.
+
+% 2 1 0 1072245cb3b4726511d73c87faa26f8e
+
+% 3 1 0 1a8d6eff997b9b5315b225f6545a75c2
+
+% 0 1 0 05f269bbc6ee4889048099094e5b9313
+
+% 0 1 0 0a57f57867b08e930e257a8f74b67ce0
+
+% 0 1 0 1ed7ee74a5609eca1d1866fc76c499a3
+
+% 1 1 0 1fb7a83c987434a1123c11b0921a228c
+
+% 0 1 0 0cb729766ae573260a115f7052d606d3
+
+% 1 1 0 066f1eb6c70f31781144d4cde7c7cfc0
+
+@ 0 7 0 15f9c8c56f6e59430aeb438a3843caf5
++   entry #nil   değerin hiç öğesi olup olmadığı
++   entry .countable   her `Countable`, `Vacuiscible`'dır ve `nil`'i kendi örneği üzerinden yanıtlar
++       Gereklidir, çünkü `X is Vacuiscible` için örtük arama `Vacuiscible`'ın ve üst türlerinin
++       companion nesnelerine bakar, alt türlerininkine asla; bu yüzden `Countable`'ın örnekleri
++       aksi hâlde bulunmazdı.
++   entry .list   bir `List`'in boşluğu, tek bir işaretçi sınaması; boyutunun aksine kapısız
++   entry .chain   bir `Chain`'in boşluğu, yalnızca ilk hücresini zorlar; boyutunun aksine kapısız
+
+@ 0 1 0 1bee944c74b9f3d51cf15f73f3107339
++ entry .Applicable   bir indis ya da anahtarda okunabilen bir değer: `Self is Applicable by Operand to Result`
+
+% 1 1 0 1bdc2f64823e9c4c15e1c95176f19ce3
+
+@ 0 6 0 1e41e4c7171f33e11177067eb887399e
++       `Applicable` indislemenin okuma yüzüdür: `#contains` bir indisin geçerli olup olmadığını söyler
++       ve `#access` geçerli bir indiste okur. Rudiments'in `xs(index)`, `xs.at(index)`,
++       `xs.defines(key)`, `xs.confine(index)` ve `xs.pick(index)`'inin çözümlediği şeydir ve
++       bu okumaların kısıtlı bir sıra sayısı için tam, diğerleri için `Optional` olabilmesinin nedenidir: `access`
++       kendisi yalnızca `contains`'in ya da bir kanıtın ardında çağrılır. `Operand`, konumsal biçimler için bir
++       `Ordinal`, anahtarlı biçimler için ise anahtar türüdür.
+
+% 2 1 0 0b5310cb9ff690cd0c0dc10e117a745e
+
+% 3 1 0 03bb85ec446cf6141b8cdb4b316492d0
+
+% 0 1 0 1051055c947de84100c8ac71ad59d4ff
+
+% 0 1 0 05517cde37325f791a2a72919be8fe0a
+
+% 0 1 0 08532d3db73736e41743997af45b0f16
+
+% 0 1 0 1241ffdc2a352dd6168cf10cf2976832
+
+% 0 1 0 1378d42d2ecf777d15f99674c4ca32e3
+
+% 0 1 0 095e40ca3f15bd581da1268736d9e303
+
+% 1 1 0 0c6b22d9dcd0a02d17418bc02117fb56
+
+@ 0 4 0 0e3c6eae40f67a44029e9ed8cf18f457
++       Örnekler: dondurulmuş dizi ve onun `Sized` biçimi, `Sequence`, standart kütüphanenin `IndexedSeq`'i
++       ve `Text` (`Char` olarak), sıra sayısıyla; `Map`, `Ledger` ve değişebilir `HashMap`, anahtarla;
++       ve `List`, sıra sayısıyla, `import dysasymptotics.linearAccess` ardında, çünkü bir
++       konuma ulaşmak baştan yürümeyi gerektirir.
+
+% 1 1 0 13e5cf15e820111f007992f454067070
+
+% 1 1 0 124bca232a08373c04fe4fb108ca5476
+
+@ 0 15 0 07e393f1720889c0003e28f90939da9f
++   entry #contains   indisin değer için geçerli olup olmadığı: aralık içinde ya da mevcut bir anahtar
++   entry #access   geçerli olduğu zaten bilinen bir indisteki öğe
++       Denetimsizdir: geçersiz bir indiste çağrılırsa istisna fırlatabilir. Ona, indisi önce denetleyen ya da kanıtlayan
++       rudiments'in `apply`, `at` ya da `pick`'i üzerinden ulaşın.
++   entry .frozenArray   dondurulmuş bir `Array[e]^{}`, bir sıra sayısında sınır denetimi ve denetimsiz bir okumayla okunur
++   entry .sizedFrozenArray   `Sized[length]` dondurulmuş bir dizi, değişken bir sıra sayısında okunur
++       `Sized` bir diziye değişmez bir indis derleme zamanında denetlenir ve bu örneğe hiç
++       ulaşmaz; değişken bir sıra sayısı ise yine sınır denetimli, `Optional` bir okumadır.
++   entry .indexedSeq   standart kütüphanenin bir `IndexedSeq`'i, bir sıra sayısında okunur
++   entry .sequence   bir `Sequence`, bir sıra sayısında fiilen sabit zamanda okunur
++   entry .list   bir `List`, bir sıra sayısında başından yürüyerek okunur; `dysasymptotics.linearAccess` gerektirir
++   entry .text   bir `Text`, bir sıra sayısında okunur ve bir `Char` (bir UTF-16 kod birimi) verir
++   entry .map   bir `Map`, bir anahtarda okunur ve değerini verir
++   entry .ledger   bir `Ledger`, bir anahtarda okunur ve değerini verir
++   entry .hashMap   değişebilir bir `HashMap`, bir anahtarda okunur ve değerini verir
+
+@ 0 1 0 1a616da724bfbb910e8f754faa78f402
++ entry .Definable   bir indis ya da anahtarda yazınca-kopyala güncelleme: `Self is Definable by Operand to Result`
+
+% 1 1 0 142af51097d32ec306fb8f43e69a1929
+
+@ 0 3 0 1427ef8e6e7f9e171b5e77446ee38c3e
++       `Applicable`'ın yazma ikizi; rudiments'in `xs.define(index, value)`'inin ardındadır: değerin,
++       `index`'te okumanın `value` verdiği bir kopyası. Tamdır: aralık dışındaki bir
++       sıra sayısı değeri değişmeden döndürür, bulunmayan bir anahtar ise bir girdi ekler.
+
+% 2 1 0 15c24e314b6d5b8c19581b6dd28af51e
+
+% 3 1 0 13a2023b9e9deabc0b0db342f3526972
+
+% 0 1 0 1f55967e841a567c1da032b42b7b7a82
+
+% 0 1 0 0923fa53ce8698e71b912ec68dcfd6ad
+
+% 0 1 0 02abf72de2fd00bb0be7aff61231917b
+
+% 1 1 0 1db2a0aa9ba7bf2c006fea5ded3bd8c9
+
+@ 0 4 0 00f3d2d1aa0048b11d5446ca4a6ae304
++       Örnekler `Sequence`, standart kütüphanenin `IndexedSeq`'i, `Map` ve `Ledger` için kapısız olarak;
++       `List` için, önekini yeniden kurduğundan `dysasymptotics.linearAccess` ardında; ve
++       dondurulmuş dizi için, her düzenleme tüm diziyi kopyaladığından `dysasymptotics.linearSize` ardında
++       vardır.
+
+% 0 1 0 01485a04775768a518a4862baa3424e4
+
+% 0 1 0 0a6eacc9f9812c55023d04a86bea2511
+
+@ 0 8 0 01b4fb3bcdfe9ce40b1357fedeff6f7a
++   entry #define   `index`'te `result` bulunan değer
++   entry .sequence   bir konumu değiştirilmiş bir `Sequence`; sıra sayısı aralık dışındaysa değişmez
++   entry .frozenArray   bir konumu değiştirilmiş taze bir dondurulmuş dizi; `dysasymptotics.linearSize` gerektirir
++       Öğe için bir `ClassTag` gerektirir. Kopya tazedir, bu yüzden onu dondurmak kanıt gerektirmez.
++   entry .list   bir konumu değiştirilmiş, öneki yeniden kurulmuş bir `List`; `dysasymptotics.linearAccess` gerektirir
++   entry .indexedSeq   bir konumu değiştirilmiş, standart kütüphanenin bir `IndexedSeq`'i
++   entry .map   bir anahtarı bir değere ayarlanmış bir `Map`; yoksa eklenir
++   entry .ledger   bir anahtarı bir değere ayarlanmış bir `Ledger`; yeni bir anahtar sıralamanın sonuna gider
+
+@ 0 1 0 09b1733f577df5e013cddd2c3e19dec0
++ entry .Omissible   bir indis ya da anahtarda yazınca-kopyala kaldırma: `Self is Omissible by Operand`
+
+% 1 1 0 109ad659ebde880d12c3bf92853203cf
+
+@ 0 7 0 003364045204c8790862cb7e7a1bf7ab
++       `define`'ın tersi; rudiments'in `xs.omit(index)`'inin ardındadır. Kendi başına bir tür sınıfıdır,
++       çünkü bağlı ve ardışık biçimler bunu dürüstçe sunamaz: bir konumu kaldırmak
++       sonraki her indisi kaydırır, bu yüzden `List` ve `Sequence`'in örneği yoktur ve `omit` onlar üzerinde
++       derlenmez. Dondurulmuş dizi istisnadır, çünkü onun her düzenlemesi zaten tüm diziyi
++       kopyalar, bu yüzden bir yuvayı kaldırmanın maliyeti `define`'ınkiyle aynıdır; aynı
++       `dysasymptotics.linearSize`'a bağlıdır. Aralık dışındaki bir sıra sayısı ya da bulunmayan bir anahtar, değeri
++       değişmeden döndürür.
+
+% 2 1 0 192b8e8f56ac0d7d04fcd39a125cb749
+
+% 3 1 0 03d5d2df901069c61ee651b7cc191408
+
+% 0 1 0 02df009b8cf2873d1a4e4512a194500d
+
+% 1 1 0 01ede67bf1b4b89801c6ff1cb56778f4
+
+% 1 1 0 12c2a55abd022c9615989858803446ff
+
+@ 0 4 0 049d1e27814128241c236939b83e915a
++   entry #omit   `index`'teki öğe olmadan değer
++   entry .frozenArray   bir yuva kısaltılmış taze bir dondurulmuş dizi; `dysasymptotics.linearSize` ve bir `ClassTag` gerektirir
++   entry .map   bir anahtarı çıkarılmış bir `Map`
++   entry .ledger   bir anahtarı çıkarılmış, kalan sırası korunmuş bir `Ledger`
+
+@ 0 1 0 1ebc03d75389507711d806873ced8b28
++ entry .Terminable   son öğesi okunabilen bir değer: `Self is Terminable by Operand`
+
+% 1 1 0 17ea37a6f21a29530a86a38cd049dd07
+
+@ 0 4 0 14b98afa9ede53040ef606b906912dde
++       Bir değerin arka ucu; rudiments'in `xs.last`'ının ardındadır (boş bir değerde `Unset`,
++       `& Populated` türündeki bir değerde ise çıplak bir öğe döndürür). `Truncable`'dan ayrı bir tür sınıfıdır,
++       çünkü iki maliyet farklıdır: bir dizinin son öğesi tek bir okumadır, onu
++       düşürmek ise diziyi kopyalar. `last`, salt bir göz atma olmadığı her yerde kapıya bağlıdır.
+
+% 2 1 0 0781c3b645adfa2904085848a7a0ef8a
+
+% 3 1 0 135bf61a7d38483a19b6b39b51a901ba
+
+% 0 1 0 022d64aa09c2d11b1697422e0549bd52
+
+% 0 1 0 0a7c92c53206b3ff115b10a5892ac91b
+
+% 1 1 0 007ca953fe9d1eae138ccd627871c947
+
+@ 0 4 0 164efab1e722e9311962933231d123d8
++       Örnekler: `Sequence`, dondurulmuş dizi ve onun `Sized` biçimi, `Text` (`Char` olarak) ve
++       standart kütüphanenin `IndexedSeq`'i, O(1)'de; `List`, sona kadar yürüdüğünden
++       `dysasymptotics.linearSize` ardında; ve `Chain`, tüm akışı zorladığından
++       `dysasymptotics.unboundedSize` ardında.
+
+% 0 1 0 0246b2f72ae5a40e1d2c6df7e219bbaf
+
+@ 0 8 0 096464723a11ad681730838c839addbe
++   entry #last   boş olmayan bir değerin son öğesi
++   entry .sequence   bir `Sequence`'in son öğesi, O(1)'de
++   entry .frozenArray   dondurulmuş bir dizinin son yuvası, O(1)'de
++   entry .sizedFrozenArray   `Sized[length]` dondurulmuş bir dizinin son yuvası, kendi örneğiyle
++   entry .text   bir `Text`'in son `Char`'ı
++   entry .indexedSeq   standart kütüphanenin bir `IndexedSeq`'inin son öğesi
++   entry .list   bir `List`'in son öğesi, sonuna kadar yürüyerek; `dysasymptotics.linearSize` gerektirir
++   entry .chain   bir `Chain`'in son öğesi, onu sonuna kadar zorlayarak; `dysasymptotics.unboundedSize` gerektirir
+
+@ 0 1 0 0dd865f278fb29521fe23852c9e9040d
++ entry .Truncable   son öğesini düşürebilen bir değer: `Self is Truncable to Result`
+
+% 1 1 0 1fbd01058c5220321b16840c809e0f4a
+
+@ 0 4 0 006c0e96adb8f3541e830a6cf1c6216b
++       `last`'ın tümleyeni; rudiments'in `xs.lead`'inin ardındadır: son öğe dışındaki her şey; böylece
++       `lead` ve ardından `last` değerin tamamıdır. `Result`, `Self` yerine düz bir türdür,
++       çünkü bir öğeyi düşürmek değeri boşaltabilir ve bir `& Populated` damgası
++       hayatta kalmamalıdır.
+
+% 2 1 0 174271e1b1f712031548881cf4184ed0
+
+% 3 1 0 022339e09c5443961f53818fe34db71f
+
+% 0 1 0 11834529ba72d02e13e9e21ca51ef1bc
+
+% 0 1 0 043bf8b3cc9ae57b16682c1b008f2887
+
+% 1 1 0 1389b6d2508c0b33067bc78db91c5086
+
+@ 0 3 0 1fdb20d4a7cfb74e04b8d937118744b0
++       Örnekler: `Sequence` (amortize O(1)), `Text` ve standart kütüphanenin `IndexedSeq`'i, kapısız;
++       `List` ve dondurulmuş dizi, her biri tüm yapısını kopyaladığından `dysasymptotics.linearSize`
++       ardında; ve `Chain`, `dysasymptotics.unboundedSize` ardında.
+
+% 0 1 0 0a14733a9edca07804241eb55245d180
+
+@ 0 8 0 09c53a65c2aeaa6006019970eee8e07d
++   entry #lead   son öğesi olmadan değer
++   entry .sequence   son öğesi olmadan bir `Sequence`, amortize O(1)'de
++   entry .text   son `Char`'ı olmadan bir `Text`
++   entry .indexedSeq   son öğesi olmadan standart kütüphanenin bir `IndexedSeq`'i
++   entry .list   son öğesi olmadan bir `List`, omurgasını kopyalayarak; `dysasymptotics.linearSize` gerektirir
++   entry .frozenArray   bir yuva kısaltılmış taze bir dondurulmuş dizi; `dysasymptotics.linearSize` ve bir `ClassTag` gerektirir
++       Boş bir dizi boş bir diziye kısaltılır.
++   entry .chain   son öğesi olmadan bir `Chain`; `dysasymptotics.unboundedSize` gerektirir

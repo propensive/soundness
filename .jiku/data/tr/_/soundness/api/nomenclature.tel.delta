@@ -1,0 +1,918 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0a81193df7d39ba70195f212044dabe8
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1aa35c85d608716d1e9e41e76f8b6361
++ info   geçerlilik kuralları türlerinin bir parçası olan; kod derlenirken ve metin geldikçe denetlenen adlar
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 9 0 11c5ecbcabd3ef900252cc01cc95cf12
++     _Nomenclature_ bir adı — bir dosya adını, bir DOM kimliğini, bir CSS sınıfını, bir Git dalını, bir test
++     kimliğini — bir `Name[plane]` olarak temsil eder: ait olduğu ad alanının, yani **düzlemin**,
++     kurallarını karşıladığı bilinen metin. Düzlem, kurallarını bir `Nominative` given aracılığıyla
++     kısıt türlerinin bir kesişimi olarak, `MustNotContain["/"] & MustNotEqual[".."]` biçiminde bildiren bir işaretleyici türdür;
++     o düzlem için bir `Name` ancak metni bunların her birini karşılıyorsa var olur: `n"…"`
++     interpolatörüyle yazılan bir literal kod derlenirken denetlenir; çalışma zamanında gelen metin ise
++     `Name[plane](text)` ya da `text.as[Name[plane]]` aracılığıyla bir `Name` olur; bunlar
++     çiğnenen tek kuralı adlandıran bir `Name.Error` bildirir. Dolayısıyla bir `Name[plane]` elde tutmak,
++     onun o düzlemde geçerli olduğunun kanıtıdır.
+
+% 2 1 0 0a126953ff56d1a2186c0cd02ffb8ced
+
+% 3 1 0 0072a091f3033bce0c88bfb38497e8f2
+
+% 4 1 0 196342a37369401d14003bdc18411299
+
+% 5 1 0 197b757df8de8ec410eec4e04b4f02a6
+
+% 2 1 0 142f07214e09e92d0b8142c18e527621
+
+% 0 1 0 0ba4425c353af124141a12adddaebe4a
+
+% 2 1 0 0e94c575118146b61588b4e9b14dfeee
+
+% 0 1 0 0ee9344f94f99bef00ecb0da117630d3
+
+% 0 1 0 0aaa2c4ab9511f620904ea17afaec2f1
+
+% 0 1 0 16870bca5cae5c1e1635d0c096a4e078
+
+% 1 1 0 07eae694fa15ef760d6e851b424bca6f
+
+@ 0 12 0 14fd707f5dce1be61c2c88ab1591c1f4
++     Bir `Name`, `Text`'in bir alt türüdür; bu yüzden metnin geçtiği her yere geçirilir ve sardığı
++     metne eşit sayılır; düzleminde kovaryanttır, bu yüzden bir `Name[A & B]`, bir
++     `Name[A]` ya da bir `Name[B]` gereken yerde iş görür; tek bir `n"…"` literali de kapsamdaki,
++     kurallarını karşıladığı her düzlemin türünü bu sayede alır. Kurallar, `Check` türleriyle eşleştirilmiş
++     `Rule` nesneleridir — `MustStart`, `MustNotStart`, `MustEnd`, `MustNotEnd`, `MustContain`,
++     `MustNotContain`, `MustNotEqual`, `MustMatch` ve `MustNotMatch`; her biri bir literal ile
++     parametrelenir — ve bunların yanında kendi açıklamalarıyla parametrelenen üç yüklem kuralı vardır:
++     `JavaIdentifier`, `CssIdentifier` ve `DomIdentifier`. Bir kural kendini nasıl tanımlayacağını bilir;
++     bu yüzden hatalı bir literal için derleme hatası ile hatalı girdi için çalışma zamanı hatası aynı şeyi
++     aynı sözcüklerle söyler. `DomId`, `CssClass` ve `Required` düzlemleri yerleşiktir;
++     galilei'nin dosya sistemi düzlemleri (`Linux`, `Windows`, `MacOs`, …), hellenism'in
++     `Classpath` düzlemi ve probably'nin test kimliklerine ait `Probing` düzlemi de aynı biçimde tanımlanır.
+
+@ 0 1 0 077df09bc24708d50aa8247034b55636
++     Kütüphanenin iki kaynak kümesi vardır:
+
+@ 0 6 0 108cfc521037d7230819691a6e0e6464
++     - `nomenclature.core` — `Name`, `n"…"`, `Nominative`, `Rule`, `Check`, `Must…` kuralları,
++       tanımlayıcı kuralları ve üç yerleşik düzlem. JVM, Scala.js ve
++       Scala Native için derlenir.
++     - `nomenclature.lexicon` — `Moniker` ve `Vocabulary`: küçük tamsayılar için
++       `brilliant-leopard` biçiminde, insan dostu adlar; akışa dönüştürülebilir herhangi bir kaynaktan
++       okunan sözcük listelerinden oluşturulur.
+
+@ 0 6 0 16838e191ab5030218a0038979e52ee8
++     Bir `Nominative` given, `inline given … = !!` olarak bildirilir: `n"…"` ve
++     `Name[plane](…)` ardındaki makrolar yalnızca onun *türünü* okur; bu yüzden hiçbir örnek oluşturulmaz ve `!!`
++     silinen bir yer tutucudur. `import pkg.*` given'ları içe aktarmadığından, bir kütüphanenin
++     companion nesnesinde bildirilen bir düzlem örtük kapsam aracılığıyla bulunur; bir paketin
++     en üst düzeyinde bildirilen ise adıyla içe aktarılmalıdır. Her şey `soundness`
++     şemsiyesine dışa aktarılır.
+
+% 0 1 0 01344a9f049a555d0c49ac610582934a
+
+% 0 1 0 0643e424fdc197da0bda9b45a647ed2f
+
+% 0 1 0 1ad89318248b78430a4e47d6df514888
+
+% 0 1 0 11eaff0bc7ac00be13ab93ec3c900aee
+
+@ 0 1 0 182f502880dd33a9078ebcee50e4b150
++ entry .Name   bir adlandırma düzleminde geçerliliği kanıtlanmış metin: `Text`'in bir alt türü olan `Name[plane]`
+
+% 1 1 0 00a6fce456d6d9fe06a1f50f85f2a68b
+
+@ 0 9 0 0a1b1f0d3a182c5f0ebb8c3682dd8c14
++       `Name[plane]`, burada dışa aktarılan `nomenclature.internal.Name[plane]` opak türüdür.
++       `plane`'in tüm kurallarından geçmiş bir `Text`'tir; burada `plane`, örtük kapsamda
++       bir `Nominative` given'ı bulunan bir türdür. Bir ad üç yolla oluşturulur: `n"…"` bir
++       literal yazar ve onu kod derlenirken kapsamdaki her düzleme karşı denetler;
++       `Name[plane](text)` çalışma zamanı metnini tek bir düzlemin kurallarına karşı denetler ve bir kural
++       başarısız olursa `Name.Error` bildirir; `text.as[Name[plane]]` ise aynı denetimin `Decodable`
++       tür sınıfı aracılığıyla yapılan biçimidir. Var olan bir ad geçerlidir; bu yüzden bir `Name[Linux]` alan kod
++       onu asla yeniden doğrulamaz. Companion nesnesinin üyeleri — `Name.apply`, `Name.verify`, given'ları,
++       `Name.Error` ve `Name.Extractor` — `nomenclature.internal.Name` altında belgelenmiştir.
+
+% 2 1 0 0649bf3083c5aa1a1b3b0b120c4b1a64
+
+% 3 1 0 02ccc6c005f31236056bf3e24cca8798
+
+% 4 1 0 0fce983bd1155ef106dcfa0f0f8c4203
+
+% 5 1 0 13cbc429b504a4b802940ed9bf793b62
+
+% 2 1 0 13d4d0e6cce0469c14ba325a5926d0f0
+
+% 0 1 0 0c7de9437090032f037adf6445ae39c2
+
+% 0 1 0 1768d62f1b49c9551637474d70038f83
+
+% 0 1 0 1ab6f8485d99ca471401b55f52cc49d4
+
+% 0 1 0 0b5c7266730a487e09df8ccdb6528de2
+
+% 0 1 0 1a419a2b5ee70d901fa6700a6b7faf1c
+
+% 0 1 0 1d2f7064bf5ee66b18c92ec1ac87da42
+
+% 1 1 0 0ade400695c06c37104610b1f4d1b2d4
+
+@ 0 4 0 0d787a3835d3ce3b1bc0cf8b8810aadd
++       `Name` düzleminde kovaryanttır; bu yüzden `Name[A & B]` hem bir `Name[A]` hem de bir `Name[B]`'dir:
++       aynı anda birkaç düzlemde geçerli olan bir adın düzlemi, onların kesişimidir. Kuralları
++       aynı olan iki düzlem yine de farklı türlerdir; bu yüzden bir `Name[Branch]`, bir
++       `Name[Tag]` gereken yerde kabul edilmez.
+
+@ 0 4 0 098ac5480406e44912137dbd39553947
++       Kurallar, düzlemin kesişiminde yazıldıkları sırayla denetlenir ve çiğnenen ilk kural
++       bildirilen kuraldır; böylece bir hata tek ve somut bir kusuru adlandırır. Denetim,
++       bir literal için derleme zamanında, metin için çalışma zamanında, aynı `Rule.check`
++       yüklemleriyle yürütülür; bu yüzden ikisi asla çelişmez.
+
+% 0 1 0 09e6b35af477e3391b3c66352b9c7211
+
+% 1 1 0 077394122ca21de8081afd2a7a21f653
+
+% 0 1 0 1bda394a07b49d8c072025e177e73cd5
+
+@ 0 7 0 1365b6b6b34cad0d04e4cf3caf6f919e
++ entry .n   `n"…"` interpolatörü: kod derlenirken kapsamdaki düzlemlere karşı denetlenen bir ad literali
++     `n"main"`, düzlemi kapsamda `Nominative` given'ı bulunan ve literalin kurallarını karşıladığı
++     her düzlemin kesişimi olan bir `Name`'dir; bu yüzden tek bir literal, bu düzlemlerden herhangi birinin
++     gerektiği her yerde iş görür ve kapsamdaki hiçbir düzlem onu kabul etmiyorsa bu bir derleme hatasıdır: _the
++     name `.` is not a valid identifier in any namespace in scope_. Beklenen tür
++     `Name[Tag]` iken, `Tag`'in kurallarından birini çiğneyen bir literal uyum sağlamaz, çünkü `Tag`
++     literalin geçerli bulunduğu düzlemler arasında değildir.
+
+% 2 1 0 064bb4e989d4a34008554a0cb0f7b722
+
+% 3 1 0 0c2b4e383d1a18aa15e1514d18339501
+
+% 2 1 0 0374a95aed8876a3159cb7c8f2501535
+
+% 0 1 0 1b3ef768c8027e6100caf3a40bfe9d0c
+
+% 2 1 0 1944309d44ac0fa81feb08c31581b4c9
+
+% 0 1 0 0b22b168871babdd005557f30be306b7
+
+% 1 1 0 175a24bd0ff8647e1ac62bf8ae2a3469
+
+@ 0 5 0 1ede924ed7b5b7531c473bcec7693ad8
++     Interpolatör hiçbir `$`-yerine koymayı kabul etmez, çünkü metin kod derlenirken bilinmelidir;
++     yalnızca çalışma zamanında bilinen metin `Name[plane](text)` ile denetlenir. Literalin
++     karakterleri kaçış işlemesi olmadan olduğu gibi alınır. Bir örüntü olarak `case n"main" =>`,
++     literale eşit bir `Name` ile eşleşir ve literal önce incelenen değerin
++     düzlemine karşı denetlenir.
+
+@ 0 4 0 00ad224a54d3e1d50b93f1e428c77575
++     `n"…"`'in ne çıkarsayacağını kapsamdaki düzlemler belirler: bir companion nesnesinde bildirilen
++     bir düzlem örtük kapsam aracılığıyla her zaman görünürdür ve şemsiyenin kendi düzlemleri — dosya sistemi
++     düzlemleri, `Classpath`, `Probing` — adaylar arasındadır; bu yüzden tür belirtilmemiş bir
++     `n"…"` geniş bir kesişim türüne sahiptir. Bir düzlemin kurallarını sıkılaştırmak, kabul ettiği şeyi daraltır:
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 1 1 0 0a47f914ed53260906bd03717b3d64ff
+
+@ 0 1 0 03a59cc2657c83550a806c22dfd6c78b
++       label Tek kural: bir etiket boş olamaz
+
+% 1 1 0 0443393cb54732a807e5ab87f8f7f313
+
+% 2 1 0 04d52c503b2b09661ff207e587107fa7
+
+% 3 1 0 0274bf13f4b8d18603e381e4c812bf63
+
+% 0 1 0 13050599ca4490a60045e199c58a65a6
+
+% 0 1 0 1f2d618d49526bf20d2405d03db34126
+
+% 1 1 0 1bc3fda2041738f7179a8a46b4a1e2c2
+
+@ 0 1 0 0c34c3e1b27a18c0064085a33defd064
++       label İki kural: nokta da içeremez
+
+% 1 1 0 0f0a0b364f7ec55217ba2ccada971430
+
+% 2 1 0 0d16dc492f2d504305a735dc9aba1688
+
+% 3 1 0 0fd3a3206f667bd01063adcee7ac75f8
+
+% 0 1 0 016b6322202214a11fcea33534565c86
+
+% 1 1 0 0c0dac91dff89b611bddf5890def1235
+
+% 0 1 0 043e50fb48cb5a160375b25e441d19f6
+
+% 1 1 0 189c7b61611f2aef1ec56557f86e2bfd
+
+@ 0 1 0 11486c5272de72ee07b4bd819c7ce968
++       label Üç kural: ve bir örüntüyle eşleşmelidir
+
+% 1 1 0 0468020480e23a1218b4b7871869a797
+
+% 2 1 0 1fcea5dde2a9cee31a580262eb35b687
+
+% 3 1 0 1f0f7be042cf095b1d2ae185a8a8af67
+
+% 0 1 0 1f86c349a92a6c790cc917f9280d3f3d
+
+% 0 1 0 0a5db3e22d7e53bc1d6b1b5d0414e3d4
+
+% 1 1 0 14f2451839dd32fa0f9a1dd66b368635
+
+% 0 1 0 0fbeaf30998b66e70bb279820d04b049
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 1 0 04b75a197104e31b05d2dc8d2d55cae5
++ entry .Nominative   bir düzleme kurallarını veren tür sınıfı: `plane is Nominative under rules`
+
+% 1 1 0 006554dc7bde605a028482d775f4d26c
+
+@ 0 7 0 11916b823d3807600e14daf9ce6cbe8c
++       Bir `Nominative`, `Self`'i düzlem, `Limit`'i (`under` takma adıyla yazılan
++       `Limited`'den gelir) düzlemin kuralları olan bir `Typeclass`'tır: her biri bir literale uygulanan
++       bir kural olan `Check` türlerinin bir kesişimi; örneğin
++       `MustNotContain["/"] & MustNotEqual["."] & MustNotEqual[".."] & MustNotEqual[""]`.
++       `n"…"`, `Name[plane](text)` ve `text.as[Name[plane]]` ardındaki makrolar bir düzlemin given'ını
++       celbeder ve hangi kuralların, yazıldıkları sırayla, yürütüleceğini bulmak için onun `Limit` türünü
++       okur.
+
+% 2 1 0 123f7c0a6e6d7c2a042747a370a575f6
+
+% 3 1 0 19d91c6bff362471039db4ac593f3c5f
+
+% 2 1 0 067f04405252bb4d1089cbfb87ae9afe
+
+% 0 1 0 0247abd22b057aec1166dc6929d21a15
+
+% 0 1 0 1806acb40e4d42d3072d7a6203d2e79b
+
+% 0 1 0 0b172320816daf081147f247b69aee55
+
+% 1 1 0 061d0aa6b92a393119270d9c14b91e5a
+
+@ 0 7 0 0db1e88bb3d33cde0da130f56f901566
++       Given, `inline given … = !!` olarak bildirilir: yalnızca türü okunur; bu yüzden hiçbir örnek
++       oluşturulmaz ve değerin yerini `!!` tutar. Yeri düzlemin companion nesnesidir;
++       örtük kapsam onu orada içe aktarma olmadan bulur; dosya sistemi düzlemlerinde olduğu gibi `Rules`
++       takma adı olan bir düzlem, aynı kuralların bir `Path`'in öğe türü tarafından yeniden kullanılmasını sağlar.
++       Parametresi bir dize literal türü olmayan bir kural derleme zamanında değerlendirilemez:
++       `n"…"` böyle bir düzlemi atlar; `Name[plane](text)` ve `Name.verify` ise onu hatalı bir
++       tür olarak bildirir.
+
+% 0 1 0 0235f0d0e7c37aa6091b8a6b9e188797
+
+% 1 1 0 1775991a0074c67f03089b757197e37b
+
+@ 0 4 0 06aea983922f91df0ba1fa026682d4db
++   entry .apply   `Nominative[plane, rules]()`: bir değere ihtiyaç duyan kod için çalışma zamanı örneği
++       Bir `plane is Nominative under rules` örneği oluşturur. Makrolar bir given'ın türünü okur,
++       değerini asla okumaz; bu yüzden bir düzlemin given'ı genellikle `!!`'dir; bu kurucu, gerçek bir değer
++       olması gereken bir given içindir; örneğin açıkça geçirildiğinde.
+
+@ 0 1 0 05678f5acee592091d1f0f37e10d26a4
++ entry .Rule   bir kısıt nesnesinin ne olduğu: bir ad üzerinde bir yüklem ve onu tanımlayan bir ifade
+
+% 1 1 0 11f3ec89c728b75c0c19ae832a1d0370
+
+@ 0 7 0 1a2503367291bdce0e8791044ea6a525
++       `MustStart`, `MustNotContain`, `CssIdentifier` ve diğerleri, her kısıt, iki şey içeren
++       ve `Rule`'u genişleten bir object'tir: `#check`, adın ve kuralın parametresinin bir yüklemi;
++       `#describe` ise parametreyi hatanın kullandığı ifadeye dönüştürür:
++       _must start with x-_. Object'in yanında, aynı adı taşıyan ve `Check[parameter]`'ı genişleten
++       sealed bir trait vardır; bir düzlemin kurallarında yazılan tür budur; makrolar
++       object'i trait'in companion nesnesi olarak bulur ve üzerinde `check`'i çağırır: bir literal için derleme zamanında,
++       metin için çalışma zamanında.
+
+@ 0 1 0 1e2b8ae8da83a65a0eb6a60bad32e7cd
++       Yeni bir kural bu çifttir:
+
+% 2 1 0 1013915bfc3a6e8b0c43b8ecf9c88f82
+
+% 3 1 0 0efc3b5287da70b8167a66fa98832225
+
+% 0 1 0 0c5d5e7ea210cf94045cf08256727b8e
+
+% 0 1 0 0eb265db8283f3f718966ce3df0858fd
+
+% 0 1 0 1a9ab344a61b79000eefb9d0b2b362eb
+
+% 0 1 0 130e254d6ed06a8c08074e46274aacb5
+
+% 1 1 0 1aec9c31192efd5112ec03fba999ce6b
+
+@ 0 5 0 05e914f7e5db138f13ef270814359297
++       Açıklama, her kullanımda ayrıca yazılmak yerine kuralın bir parçasıdır; bu yüzden hatalı bir literal için
++       derleme hatası ile çalışma zamanındaki `Name.Error` aynı şeyi söyler. Bir kuralın
++       parametresi her zaman bir dize literal türüdür ve metin olarak okunur; doğal bir parametresi
++       olmayan bir kural, `JavaIdentifier`'ın olmadığı gibi, bunun yerine hatada kullanılacak
++       açıklamayı parametresi olarak alır.
+
+% 1 1 0 1e77b294ef1339b612498ec9fc818bcb
+
+% 1 1 0 010702b9e894530e0583925a28b3690b
+
+@ 0 7 0 06ba788de8be83631488d3f8cf41b555
++   entry #describe   bir ihlalin bildirildiği ifade, kuralın parametresinden
++       Bir `Text => Message` fonksiyonu: `MustNotStart` ve `0` parametresi için _must not start
++       with 0_. `Name.Error`'ın iletisi, _the name … is not valid because it_ ve ardından
++       bu ifadedir.
++   entry #check   bir adın kuralı karşılayıp karşılamadığı: `(name, parameter) => Boolean`
++       Aday metni ve kuralın parametresini alan yüklem. Çalışma zamanında
++       `Name[plane](text)` tarafından, derleme zamanında ise bir `n"…"` literali için makro tarafından çağrılır.
+
+@ 0 6 0 0eb2f3b37e094ed81e8d918f99070c0c
++ entry .Check   parametresine uygulanmış bir kuralın türü: `MustStart["x-"]` bir `Check["x-"]`'tir
++     Bir kuralın sealed trait'inin genişlettiği, kuralın literal parametresiyle parametrelenen trait. Bir
++     düzlemin kuralları `Check`'lerin bir kesişimidir; makrolar kesişimi
++     `Check` üyelerine ayırır, her birinin parametresini bir dize sabiti olarak okur ve onunla aynı adı
++     taşıyan `Rule` nesnesini bulur. Bir `Check` asla örneklenmez: yalnızca tür düzeyinde
++     bir tanımdır.
+
+@ 0 3 0 0d3a9f4f371d12fc0323b5e35a84d272
++ entry .MustStart   bir adın verilen metinle başlaması kuralı: `MustStart["x-"]`
++     _must start with x-_. Önekin tamamı başta olmalıdır: `x-ray` ve tek başına `x-`
++     `MustStart["x-"]`'ten geçer, `ray-x-` ise geçmez.
+
+% 2 1 0 1e4043df10614e1f02b4a12018d1b92c
+
+% 3 1 0 14337f7cc6a81db61314457d75393d42
+
+% 4 1 0 0178bd1b18ef85cc12a4be1779455a84
+
+% 5 1 0 08688194ec5e0da0161859205cfb9862
+
+% 0 1 0 1035460a96b3c1e711bf3b21be85a0eb
+
+% 0 1 0 05d3d8f607196879036df640cc06fc4d
+
+% 0 1 0 17eb14cd24546e7a0ae79932e77480c2
+
+% 0 1 0 04e57081824689851f3319965e90b055
+
+% 0 1 0 1d1705e7257398c21f13232eadcceb29
+
+% 1 1 0 01dbbaa9b134f3c115d3971e6def14b0
+
+@ 0 4 0 1494423d6e22d1560fc44a103f5f9fee
++ entry .MustNotStart   bir adın verilen metinle başlamaması kuralı: `MustNotStart["0"]`
++     _must not start with 0_. `MustStart`'ın tümleyeni: ilk karakterleri parametre olan bir ad
++     başarısız olur; diğer her ad, metni başka bir yerde içeren bir ad da dahil,
++     geçer.
+
+@ 0 3 0 0c46ca0571306a6e16300ac9d7c1b106
++ entry .MustEnd   bir adın verilen metinle bitmesi kuralı: `MustEnd["!"]`
++     _must end with !_. Son karakterleri parametre olan bir ad geçer; `hello!9`
++     `MustEnd["!"]`'te başarısız olur.
+
+@ 0 3 0 16fc6c73f76c6cee1712b13e07b4595f
++ entry .MustNotEnd   bir adın verilen metinle bitmemesi kuralı: `MustNotEnd["z"]`
++     _must not end with z_. `quartz`, `MustNotEnd["z"]`'de başarısız olur; `zebra` ve `quartz-a` geçer,
++     çünkü metin yalnızca sonda yasaktır.
+
+@ 0 3 0 10154b770e4430cc0af10b5f77f95242
++ entry .MustContain   bir adın verilen metni herhangi bir yerde içermesi kuralı: `MustContain["-"]`
++     _must contain -_. Metin başta, ortada ya da sonda olabilir: `main-nav`,
++     `-nav` ve `main-` hepsi `MustContain["-"]`'ten geçer, `mainnav` ise geçmez.
+
+@ 0 3 0 028f646d3507cc6d007798652c4bed34
++ entry .MustNotContain   bir adın verilen metni hiçbir yerde içermemesi kuralı: `MustNotContain["/"]`
++     _must not contain /_. Dosya sistemi düzlemlerinin bir yol öğesi içinde ayırıcıyı yasaklamak için,
++     bir DOM kimliğinin de boşluğu yasaklamak için kullandığı kural.
+
+@ 0 6 0 0aa4c625adb15b7b0f8ddbb0e0d77a8d
++ entry .MustNotEqual   bir adın tam olarak verilen metin olmaması kuralı: `MustNotEqual[".."]`
++     _must not equal .._ ya da boş parametre `MustNotEqual[""]` için _must not be empty_.
++     Boş olmama kuralının ve bir ad alanının ayırdığı özel adları dışlamanın yaygın
++     biçimi: dosya sistemi düzlemleri `MustNotEqual["."] & MustNotEqual[".."] &
++     MustNotEqual[""]` yazar. `MustEqual` yoktur, çünkü tek bir geçerli adı olan düzlem bir
++     ad alanı değildir.
+
+@ 0 6 0 1a729d1d8279268c0e11d886096776f6
++ entry .MustMatch   bir adın bir düzenli ifadeyle tamamen eşleşmesi kuralı: `MustMatch["[a-z]+"]`
++     _must match [a-z]+_. Parametre bir Java düzenli ifadesidir ve eşleşme,
++     `String.matches`'te olduğu gibi her iki uca sabitlenir: `MustMatch["a+"]` `aaa`'yı kabul eder,
++     örüntünün yalnızca adın içinde bulunduğu `baa` ve `aab`'yi reddeder. Boş ad,
++     bir-ya-da-daha-fazla örüntüsünde başarısız olur. Bir ad alanının alfabesi bir karakter sınıfı olduğunda
++     başvurulacak kural budur: probably'nin test etiketleri `MustMatch["[A-Za-z_][A-Za-z0-9_-]*"]`'dir.
+
+@ 0 5 0 1c237dc2c577061905a24806fbc97f00
++ entry .MustNotMatch   bir adın bir düzenli ifadeyle tamamen eşleşmemesi kuralı: `MustNotMatch["[0-9]+"]`
++     _must not match [0-9]+_. `MustMatch`'in aynı sabitlemeye sahip tümleyeni: `123`
++     `MustNotMatch["[0-9]+"]`'de başarısız olur, `1a3` ise geçer, çünkü örüntü adın
++     tamamıyla eşleşmez. `Classpath` düzlemi baştaki bir rakamı yasaklamak için `MustNotMatch["[0-9].*"]`
++     kullanır.
+
+@ 0 8 0 1d99228f7d54714106a46a9227af5e95
++ entry .JavaIdentifier   bir adın bir Java tanımlayıcısı olması kuralı; açıklamasıyla parametrelenir
++     `JavaIdentifier["a valid Java identifier"]` için _must be a valid Java identifier_.
++     Denetim `java.lang.Character`'ın tanımıdır: boş olmayan, bir tanımlayıcı-başlangıç karakteri ve
++     ardından tanımlayıcı-parça karakterleri; anahtar sözcükler dışlanmaz. `Must…`
++     kurallarından farklı olarak parametre, karşılaştırılacak bir şey değil, hatanın kullanması gereken
++     ifadedir; denetimi bir literalle karşılaştırma değil de kendine ait bir yüklem olan
++     bir kural bu biçimi alır. probably'nin `Probing` düzleminin, yani
++     test kimlikleri düzleminin kuralıdır.
+
+@ 0 7 0 1e40ec84ae07d1dd11123c7938c2e6f5
++ entry .CssIdentifier   bir adın bir CSS tanımlayıcısı olması kuralı; açıklamasıyla parametrelenir
++     `CssIdentifier["a valid CSS identifier"]` için _must be a valid CSS identifier_.
++     Denetim, kaçışlar olmaksızın CSS Syntax Module Level 3 `<ident-token>` dilbilgisidir:
++     isteğe bağlı baştaki bir `-` ya da `--`, bir tanımlayıcı-başlangıç karakteri (bir harf, `_` ya da herhangi bir
++     ASCII olmayan karakter), ardından rakamları ve `-`'yi de kabul eden tanımlayıcı karakterleri. Tek başına bir
++     `-`, baştaki bir rakam ve bir kaçış dizisi reddedilir. Bu,
++     `CssClass` düzleminin kuralıdır.
+
+@ 0 4 0 035dabdf7388252b16f25d96a11a81a6
++ entry .DomIdentifier   bir adın bir HTML öğe kimliği olması kuralı; açıklamasıyla parametrelenir
++     `DomIdentifier["a valid DOM id"]` için _must be a valid DOM id_. Denetim HTML
++     Living Standard'ınkidir: en az bir karakter ve hiç ASCII boşluk karakteri yok (sekme, yeni satır, sayfa
++     ilerletme, satır başı ya da boşluk). `DomId` düzleminin kuralıdır.
+
+@ 0 1 0 05d8aa9b763b5e2d12c98218247f7e4b
++ entry .CssClass   CSS sınıf adlarının düzlemi: `Name[CssClass]` geçerli bir CSS tanımlayıcısıdır
+
+% 1 1 0 17655ddaded8796416244c979a315de5
+
+@ 0 4 0 09938a0ea0316bbf10611eed3940f478
++       Tek kuralı `CssIdentifier["a valid CSS identifier"]` olan bir işaretleyici tür; bu yüzden bir
++       `Name[CssClass]`, bir seçicide `.`'nın ardından gelebilecek metindir. honeycomb'un HTML öğeleri
++       sınıflarını `Name[CssClass]` olarak alır; yanlış yazılmış bir sınıf literalinin derlenememesi
++       bu sayededir.
+
+% 2 1 0 1b3290796740ca260cbf87dd79a4a2b4
+
+% 3 1 0 1125c907f85303a30fb5558ef8ad73f0
+
+% 4 1 0 12434a4d3bb44dc912645fb5f14d078d
+
+% 5 1 0 1ed8b8c2cb0d4fab1aff2f8205c74bed
+
+% 0 1 0 1b51963ea3ee3587030fd62dfd8b5701
+
+% 0 1 0 1d095fbfdb20f12519f11e7618603f7c
+
+% 0 1 0 14099df8c0be2e561cba32e9cb915082
+
+% 1 1 0 1a8051769b5d99d3067325855e1c4ecc
+
+% 0 1 0 1861cd670d733e4a12073f28351b3db6
+
+@ 0 2 0 083f8e1d8a2bb9ce044cd0445b0f7a8e
++   entry .nominative   CSS sınıf adlarını `CssIdentifier`'a bağlayan given
++       Companion nesnesindedir; bu yüzden `CssClass`'ın anıldığı her yerde örtük kapsamdadır.
+
+@ 0 1 0 180a9d457ad40cbb164dd93c765f4180
++ entry .DomId   DOM öğe kimliklerinin düzlemi: `Name[DomId]` geçerli bir HTML kimliğidir
+
+% 1 1 0 01821cd1524bbba2132f64bd3781210f
+
+@ 0 3 0 0363072fb4f2f5141578b6a48cb5ada7
++       Tek kuralı `DomIdentifier["a valid DOM id"]` olan bir işaretleyici tür: boş olmayan,
++       ASCII boşluk karakteri içermeyen. honeycomb'un `id` öznitelikleri bir `Name[DomId]` alır ve bir DOM kimliği
++       `Focusable`'dır; bu yüzden CSS seçicisi `#id` olarak bir `focus`'un hedefi olabilir.
+
+% 2 1 0 120ee4532fca0573104e1d94b5253ccc
+
+% 3 1 0 1558c1bcf544878002eb3d751c4aa928
+
+% 4 1 0 166c3a0886d0402a0121546a12fe537b
+
+% 5 1 0 1b04342628e60d1d09113f11e962f5b6
+
+% 0 1 0 0f5a54653dd2dc2f00e78ae70516d152
+
+% 0 1 0 1071e9fb9d6ab2ab07f436d43c631f01
+
+% 0 1 0 0727bcceb3e7140b1fcf2c879ea68a58
+
+% 1 1 0 151f0dcc08c2101216fc4992103c348b
+
+% 0 1 0 1f4c7f3e9eb63afd16405e3f61e635d2
+
+@ 0 6 0 16d33b5b3a84aad818495abd7c8206c5
++   entry .nominative   DOM kimliklerini `DomIdentifier`'a bağlayan given
++       Companion nesnesindedir; bu yüzden `DomId`'nin anıldığı her yerde örtük kapsamdadır.
++   entry .focusable   bir DOM kimliği, öğesine CSS seçicisi `#id` olarak odaklanır
++       `Name[DomId]` için `Focusable` given'ı; `css selector` stratejisi ve kimliğin önüne
++       `#` eklenmiş odak metniyle; bir sayfadaki öğeyi bir seçiciyle bulan
++       kütüphaneler içindir.
+
+@ 0 4 0 1865d9e919d5eaa80b616a20a8687dd3
++ entry .Required   tek kuralı boş olmama olan düzlem: `Name[Required]` boş olmayan herhangi bir metindir
++     Tek kuralı `MustNotEqual[""]` olan bir işaretleyici tür; "boş olmama"nın bir alanın gerektirdiği
++     şeyin tamamı olduğu yaygın durum içindir. `Nominative` given'ı anonimdir ve
++     companion nesnesindedir; bu yüzden `Required`'ın anıldığı her yerde örtük kapsamdadır.
+
+% 2 1 0 164f9f2007588a21072fa8619e5b195f
+
+% 3 1 0 0b1419c58816707310de627795983527
+
+% 4 1 0 1de79b91d635c1011b2349822231d26a
+
+% 5 1 0 17dc4c4b32d3fa6709d952e562c0542e
+
+% 0 1 0 04f99f6769ca7eee164c91ca62e9642f
+
+% 0 1 0 14c6a570a445ee5e04742bccb52763b6
+
+% 0 1 0 12df3a40cf0e33f5192c20e291fd9033
+
+% 1 1 0 1e62608f07aa0d140fbef6b047742366
+
+@ 0 6 0 117593de3124057318bdf440ab8128c8
++ entry .disintersect   `disintersect[A & B & C]`: bir demet türüne ayrıştırılmış bir kesişim türü
++     `A & B & C` kesişimi için sonucu `(A, B, C)` demet türünde bir değer, kesişim olmayan
++     bir tür için ise `EmptyTuple` olan bir `transparent inline` metot.
++     Makroların bir düzlemin kurallarını dolaşmak için kullandığı tür düzeyindeki işlemdir; bir kesişim türünün
++     üyelerini sıralaması gereken kod için dışa açılmıştır; değerin kendisi tuple türüne dönüştürülmüş
++     `null`'dır ve kullanılmamalıdır; yalnızca türü kullanılır.
+
+@ 0 4 0 0c0cc6cc3f86b9450146d4c32ada9010
++ entry .staticCompanion   `staticCompanion[T]`: bir türün companion nesnesi, bir değer olarak
++     `T`'nin companion nesnesine çözümlenen, `Matchable` olarak türlendirilmiş bir
++     `transparent inline` metot: `staticCompanion[MustStart[""]]`, `MustStart` nesnesidir. Makrolar
++     bir `Check` türünden bir `Rule`'a bu yolla ulaşır; aynısına ihtiyaç duyan kod için dışa açılmıştır.
+
+@ 0 1 0 1feb6c398c63d8c115f8852d98b555f7
++ entry .internal   `nomenclature` paketinin dışa aktardığı opak `Name` türü ve companion nesnesi
+
+% 1 1 0 0dce44c4bf917fd312215bb755036889
+
+% 2 1 0 0a7ba4ad3f3c4d26033defbe9012414f
+
+@ 0 5 0 00950f79f66ee7380a5a7b676e9711ed
++       Doğrudan kullanım için değildir: `Name` burada yaşar ki `Text` olarak temsili paketin
++       geri kalanından gizlensin; tam açıklamanın sayfasında bulunduğu `nomenclature.Name` olarak
++       dışa aktarılır. Üyeleri `Name.apply`, `Name.verify`, `encodable`,
++       `inspectable` ve `decodable` given'ları, `Name.Error` ve `Name.Extractor`'dır.
++   entry .Name   bir düzlemde geçerliliği kanıtlanmış metin; bkz. `nomenclature.Name`
+
+% 1 1 0 1ea68e404aeb900b0242866ddd05ddef
+
+@ 0 9 0 047049cec43fb59d17554d4ab8817030
++         Companion nesnesiyle birlikte `Name[+plane] <: Text` opak türü.
++         `nomenclature` paketi altındaki sayfası tam açıklamayı içerir; dışa aktarmanın bildirmediği
++         companion üyeleri burada belgelenmiştir.
++     entry .apply   `Name[plane](text)`: metni düzlemin kurallarına karşı denetler, `Name.Error` bildirerek
++         Düzlemin kural denetimlerine, art arda, açılan ve ardından metnin
++         `Name[plane]`'e dönüştürülmesiyle biten bir `transparent inline` metot. Kapsamda bir `plane is Nominative` given'ı
++         gerektirir — eksik olması bir derleme hatasıdır: _Couldn't find a `Nominative` instance on
++         `plane`_ — ve başarısız olan ilk kuralla bildirilen bir `Tactic[Name.Error]`. Her
++         kuralın parametresi, `Must…` kurallarının aldığı gibi, bir dize literal türü olmalıdır.
+
+% 2 1 0 0356d0824c20d1da0f96a1319f478caf
+
+% 3 1 0 118664a2e22d659d1711c257ec07853a
+
+% 4 1 0 0f52e77b9628a8e207266c5237bf031c
+
+% 5 1 0 12f5dce5e61afa620e589fce36d305f1
+
+% 0 1 0 1743380767d7a0a300f7d60d8c3a71a9
+
+% 0 1 0 0c722910857aa4d41c4869debeaf63a8
+
+% 0 1 0 06bda54b067913300d9aeb5cfa92f4ce
+
+% 1 1 0 1c3f1b3bac6981181c56ed5264723b41
+
+@ 0 23 0 1325ccca400027531789b86c900647e4
++     entry .verify   `Name.verify[literal, plane]`: kod derlenirken tek bir düzleme karşı denetlenen bir literal
++         Adı bir literal dize türü olarak, düzlemi bir tür olarak alan ve ya
++         `Name[plane]`'e dönüştürülmüş literale açılan ya da derlemeyi kuralın kendi sözcükleriyle
++         başarısız kılan bir `inline` metot: _the name is not valid because it must not start with 0_.
++         `n"…"` interpolatörü denetlenmiş bir literal yazmanın olağan yoludur; `verify` ise düzlemi
++         elinde bulunduran ve `n"…"`'in yaptığı, kapsamdaki her düzlem üzerinden çıkarımı
++         istemeyen kod için olan biçimdir.
++     entry .encodable   bir ad, kendisi olan metin olarak kodlanır
++         Herhangi bir `Name[plane]` için `Encodable in Text` given'ı: özdeşlik; bu yüzden bir ad
++         tam olarak metni gibi serileştirilir.
++     entry .inspectable   bir ad, `n"…"` olarak incelenir; kendisi olan metinden ayırt edilebilir
++         `Name[Any]`'nin herhangi bir alt türü için `Inspectable` given'ı. Bir `Name` bir `Text`'tir; bu yüzden
++         kendine ait bir örnek olmasa `Text` örneğine ulaşır ve `t"…"` olarak görüntülenirdi; doğrulanmış
++         bir ad da denetlenmemiş metinden ayırt edilemezdi; bu örnek ise
++         `n"puck"` görüntüler; karakterler bir metin literalinde olduğu gibi kaçışlanır.
++         Tek bir düzlem için değil, `Name[Any]`'nin her alt türü için yazılmıştır, çünkü bir tür sınıfının `Self`'i
++         değişmeyendir (invariant) ve `Name[Linux]` için bir örnek `Name[Linux & Posix]`'i kapsamazdı.
++     entry .decodable   `text.as[Name[plane]]`: `Decodable` tür sınıfı aracılığıyla doğrulamalı kod çözme
++         Kapsamda `Nominative` given'ı bulunan herhangi bir `plane` için kullanılabilen, metnin kodunu
++         `Name[plane](text)` ile çözen bir `inline` given. Kapsamda, metnin başarısız olduğu ilk kuralla
++         bildirilen bir `Tactic[Name.Error]` gerektirir; böylece alanlarının kodunu
++         `Decodable` aracılığıyla çözen her biçim — bir JSON belgesi, bir komut satırı argümanı, bir yol öğesi —
++         bir `Name[plane]`'i doğrudan okuyabilir ve geçersiz olanı sınırda reddedebilir.
+
+% 2 1 0 1ac15467a06f2f8b1090623286d48123
+
+% 3 1 0 0a5496cf153356110d65379a417f87d0
+
+% 4 1 0 02a4c868e66460bc068b846a958f8cc2
+
+% 5 1 0 1bff1f764c1d391f156fda0700869cb2
+
+% 0 1 0 072c67b39305446916a01b96ef308678
+
+% 1 1 0 1b56cbd170930b201c4904eb54822769
+
+@ 0 1 0 030ceaccdbe1171d08fe0a5c84272962
++     entry .Error   metin, düzleminde geçerli bir ad olmadığında bildirilir
+
+% 1 1 0 1c4a88f8296ce7c41fc7810998a4f8e3
+
+@ 0 6 0 160d107e4bd99987187d237af1371597
++           Hata `↯/s.68.1`: _the name `name` is not valid because it `must not start with 0`_.
++           İkinci yarı, çiğnenen kuralın parametresine ilişkin kendi açıklamasıdır
++           (`Rule.describe`); böylece ileti, metnin yalnızca geçersiz olduğunu değil, çiğnediği
++           kesin kuralı belirtir. `Name[plane](text)` ve `text.as[Name[plane]]` tarafından,
++           düzlemin kesişimindeki, metnin başarısız olduğu ilk kural için bildirilir ve kapsamda
++           `errorDiagnostics.stackTracesDiagnostics` gibi bir `Diagnostics` gerektirir.
+
+% 0 1 0 1347c58a42787fa91b2b19aa23e9089b
+
+% 0 1 0 16c0b404a7d26af80d6112a507e67420
+
+% 0 1 0 169a67029de3597111dd5ef561c10396
+
+% 0 1 0 1012e0401a4235931db671ec67f92f61
+
+% 0 1 0 1cce7224b7fe056907129e25d1266318
+
+% 0 1 0 044ab87093645a1716c7c1ff254ac4d5
+
+% 1 1 0 0111aa621ee0d5a31df6c5fd1674b6a8
+
+@ 0 6 0 16a9fdf09f96525c19fd9a0c667633c1
++       entry #name   reddedilen metin
++       entry #rule   onu reddeden `Rule`; örneğin `MustNotStart` ya da `CssIdentifier`
++       entry #parameter   kuralın parametresi: `Check` türünün uygulandığı literal
++           `MustNotStart["0"]` için bu `0`'dır; `CssIdentifier["a valid CSS identifier"]` gibi
++           açıklamayla parametrelenen bir kural için açıklamadır.
++     entry .Extractor   bir `n"…"` literalinin açıldığı object: çıkarımla bir ad ya da bir örüntü
+
+% 1 1 0 130a7308b9ca58e3075aba71906b5927
+
+@ 0 14 0 157bb99d26dce5f80944c760417c872c
++           `n"hello"`, `Name.Extractor["hello"]()` biçimine açılır; bu yüzden interpolatörün her iki kullanımı
++           da bu sınıfta yaşar: `#apply`, literalin geçerli olduğu en kesin düzlemle adı
++           oluşturur; `#unapply` ise `n"hello"`'nun bir `Name[plane]`'e karşı örüntü olarak
++           yazılmasını sağlar. Doğrudan oluşturulmaz.
++       entry #apply   kurallarını karşıladığı, kapsamdaki her düzlemin `Name`'i olarak literal
++           Sonuç türü, kapsamda literali kabul eden her `Nominative` given'ının `Self`
++           türlerinin kesişimi olan bir `transparent inline` metot; örneğin
++           `Name[A & B]`. Kapsamdaki hiçbir düzlemin kabul etmediği bir literal bir derleme hatasıdır: _the name
++           `.` is not a valid identifier in any namespace in scope_. Kuralının literal olmayan bir
++           parametresi olan bir düzlem bildirilmek yerine atlanır.
++       entry #unapply   `case n"main" =>`: literale eşit bir `Name[plane]` ile eşleşir
++           Kod derlenirken literalin, incelenen değerin düzleminde geçerli bir ad olduğunu denetleyen
++           bir `inline` çıkarıcı — asla eşleşemeyecek bir örüntü, kuralın sözcükleriyle bir hatadır —
++           ve ardından iki metni çalışma zamanında karşılaştırır.
+
+@ 0 1 0 1264224873e3f8180ae0819b55ad658d
++ entry .protointernal   `n"…"`, `Name[plane](…)` ve `Name.verify` ardındaki makro gerçekleştirimleri
+
+% 1 1 0 1b49bb50a2179e69010972e2d124c35f
+
+% 2 1 0 02201a01450e59f2117f18e8b8347b6e
+
+@ 0 22 0 1244042948a98e100e460f8b27db7e2f
++       Doğrudan kullanım için değildir: object, makroların kararlı bir yuvası olsun diye vardır. Public
++       üyeleri `extractor`, `inferName`, `makeName`, `parse`, `parse2` ve
++       `disintersection` makro gövdeleri ile bunların paylaştığı yardımcılardır: `build`, `decompose`, `everyNominative`,
++       `planeAccepts`, `constant` ve `companion`.
++   entry .extractor   `n"…"` ardındaki makro: literalin türünü bir `Name.Extractor` içine sarar
++   entry .inferName   `Name.Extractor#apply` ardındaki makro: kapsamdaki kabul eden her düzlemin kesişimi
++       Kapsamdaki her `Nominative` given'ını toplar, kurallarının tümü literali kabul edenlerin her birinin
++       `Self`'ini tutar ve literali bunların kesişiminin bir `Name`'i olarak yerleştirir; kabul eden
++       düzlem yoksa _the name … is not a valid identifier in any namespace in
++       scope_ ile durur.
++   entry .makeName   `Name[plane](text)` ardındaki makro: düzlemin denetimleri sırayla yerleştirilir
++   entry .parse   `Name.verify` ardındaki makro: tek bir düzleme karşı denetlenen, kuralın sözcükleriyle duran bir literal
++   entry .parse2   `Name.Extractor#unapply` ardındaki makro: `parse`, ardından bir eşitlik sınaması
++   entry .disintersection   `disintersect` ardındaki makro
++   entry .build   bir demet türüne dönüştürülen bir tür listesi
++   entry .decompose   üyelerinin kümesine ayrıştırılmış bir kesişim türü
++   entry .everyNominative   açılım noktasında kapsamdaki her `Nominative` given'ı, yalnızca en iyisi değil
++       Örtük aramayı, bulunmuş given'ları yok sayarak ve bir belirsizliğin her iki yanını
++       da katarak yineler; böylece `n"…"` kapsamdaki her düzlemi görür.
++   entry .planeAccepts   bir düzlemin `Limit`'indeki her kuralın bir adı kabul edip etmediği
++   entry .constant   bir literal türün temsil ettiği dize; yakalama denetimi ek açıklamaları ayıklanmış olarak
++   entry .companion   bir sembolün companion nesnesi; yansımayla yüklenir ve çağıranın istediği gibi türlendirilir
+
+@ 0 1 0 07021d4c174a13f81347eaf6a2dff942
++ entry .anteprotointernal   `staticCompanion` ardındaki makro
+
+% 1 1 0 183863057e49b74914c2252aab94c73a
+
+% 2 1 0 065004a73d1ad6911e7bebbe5e29995e
+
+@ 0 3 0 1ca09fda0211eacf0fd25cb41f60411f
++       Doğrudan kullanım için değildir: bir türü companion nesnesine çözümleyen ve
++       `protointernal.makeName`'in bir `Check`'ten bir `Rule`'a ulaşmak için kullandığı `staticCompanion` makrosunu barındırır.
++   entry .staticCompanion   `nomenclature.staticCompanion` ardındaki makro
+
+@ 0 1 0 0aab8f03ee6007ce046da48f323d4c9c
++ entry .Moniker   bir `Vocabulary`'den, `brilliant-leopard` gibi akılda kalıcı iki sözcüklü bir ada sahip küçük bir tamsayı
+
+% 1 1 0 0dd5ef61278f31ff0185b0568ded4616
+
+@ 0 6 0 0c35c51a615f57010f9dcbc0808a1589
++       Bir `Moniker`, düzlemi aracılığıyla onu adlandıran `Vocabulary` ile eşleştirilmiş bir `Int` sıra
++       numarasıdır: `Moniker over Session`, sözcükleri kapsamdaki `Vocabulary over Session`'dan
++       gelen bir takma addır. `adjective-animal` olarak kodlanır ve kodu bu
++       metinden çözülür; böylece bir oturuma, bir derlemeye ya da bir işe, bir kişinin telefonda geri
++       okuyabileceği bir ad verilebilir, program ise sayıyı saklar.
++       `nomenclature.lexicon` kaynak kümesinde yaşar.
+
+% 2 1 0 0fa5530ad0c95f08176d7e3fe63d62bc
+
+% 3 1 0 0f0b5a66eba6c2fe033e9daa50924d13
+
+% 4 1 0 157887d1a498648d03aa5fde63b3973a
+
+% 5 1 0 057c340da736968301d5df2c9db82a95
+
+% 6 1 0 17cc05979af9e1590b540c5cdd8cd098
+
+% 8 1 0 099f0a654ba6aa041d1d28d1c161450c
+
+% 9 1 0 0e11bd89211d9dfd1af30a54e5bb0af9
+
+% 0 1 0 03f45d838bc20c881d619ff33706c1c8
+
+% 0 1 0 154d57eadd71aaea1aa697e676a99b9e
+
+% 1 1 0 008b1044caa7fc54058c4cfd1ed05148
+
+@ 0 6 0 0cfd40dc3aa3213414b99ae6c6321dcf
++       Düzlem programın seçtiği bir türdür; bu yüzden iki sözcük dağarcığı
++       `Vocabulary over Session` ve `Vocabulary over Job` olarak bir arada bulunabilir ve düzlemi yazılmamış
++       `Moniker(10351)` onu kapsamdaki tek sözcük dağarcığından çıkarır. Kodlama ve kod çözme ikisi de
++       bir `Tactic[Moniker.Error]` gerektirir, çünkü bir sayı sözcük dağarcığının aralığı dışında kalabilir ve
++       metin, onda olmayan bir sözcüğü adlandırabilir; bir takma ad, sıra numarası olarak *incelenir*: `10351ᵐᵏ`,
++       çünkü bir hata ayıklama görüntülemesi ne sözcük dağarcığına ne de bir taktiğe güvenebilir.
+
+% 0 1 0 08dd20918dd78eaa154df952240e6ae1
+
+@ 0 25 0 1c128f380b174a3f02b8e9cf56e17492
++   entry .Moniker   opak türün kendisi, `nomenclature`'ın `Moniker` olarak dışa aktardığı bir `Int`
++       `Moniker.Moniker`, `Int` olarak temsili yalnızca orada görünsün diye companion nesnesinin
++       içinde bildirilir; paket onu `nomenclature.Moniker` olarak dışa aktarır ve yazılması gereken ad
++       budur. Düzlemi bir inceltmeyle verilir: `Moniker over Session`.
++   entry .apply   `Moniker[plane](ordinal)`: kapsamdaki `Vocabulary`'nin düzleminde bir takma ad
++       Bir `Vocabulary over plane` given'ı gerektirir; kapsamda yalnızca bir tane olduğunda düzlem
++       ondan çıkarılır. Sıra numarasının aralığı burada değil, takma ad kodlanırken denetlenir;
++       bu da sözcük dağarcığının `size`'ına eşit ya da ondan büyük bir sıra numarası için
++       `OutOfRange` ile `Moniker.Error` bildirir.
++   entry .ordinal   bir takma adın temsil ettiği tamsayı
++       `Moniker` üzerinde bir genişletme: oluşturulduğu sıra numarası ya da metninin kodu çözüldüğünde
++       elde edilen sıra numarası, `adjectiveIndex × animalCount + animalIndex`.
++   entry .inspectable   bir takma ad, üst simge bir sonekle sıra numarası olarak incelenir: `10351ᵐᵏ`
++       Sonek onu silindiği `Int`'ten ayırt eder. Görüntüleme ne sözcük dağarcığını
++       ne de bir taktiği kullanır; bir hata ayıklama görüntülemesi bunların kapsamda olduğunu varsayamaz.
++   entry .encodable   `moniker.encode`: kapsamdaki `Vocabulary` aracılığıyla iki sözcüklü ad
++       Bir `Moniker over plane` için `Encodable in Text` given'ı; bir
++       `Vocabulary over plane` ve, sıra numarası sözcük dağarcığının adlandırabileceği bir numara olmadığında `OutOfRange` ile
++       bildirilen bir `Tactic[Moniker.Error]` gerektirir. Given taktiği yakalar; bu yüzden bir
++       yetenektir ve taktiğin kapsamda olduğu yerde çözümlenir.
++   entry .decodable   `text.as[Moniker over plane]`: takma ad olarak geri okunan iki sözcüklü bir ad
++       Bir `Moniker over plane` için `Decodable in Text` given'ı; bir
++       `Vocabulary over plane` ve bir `Tactic[Moniker.Error]` gerektirir: `-` ile birleştirilmiş iki sözcük
++       olmayan metin için `Malformed`, konumuna ait sözcük dağarcığı listesinde bulunmayan bir sözcük için
++       `UnknownWord` bildirilir.
+
+% 2 1 0 186fdcd93c2c77720c91c7ec8fc97a12
+
+% 3 1 0 13b9add1aaf25de61a4ca96738f1b504
+
+% 4 1 0 0db01f69c7fdfe36004387a6d85b760e
+
+% 5 1 0 12e5d587fe96428913b3a892c4a5b9c5
+
+% 6 1 0 06bf74e897f510270f125a6aef243670
+
+% 8 1 0 068289910d067f30091c810194a2ffe4
+
+% 9 1 0 03e95f0711ce4cb40250b808c03df051
+
+% 0 1 0 1009b57fbe80ceab0eb6ad270728a295
+
+% 0 1 0 0f02a3454f3d1f760cd398c18ea26595
+
+% 1 1 0 074fd0880c323caa08a4eda4acb903af
+
+@ 0 1 0 0516bc71dc40025b1b7e00c987d78a1c
++   entry .Error   bir takma ad adlandırılamadığında ya da metni okunamadığında bildirilir
+
+% 1 1 0 151a7c968a8671060f0afc71f5fa23e1
+
+@ 0 7 0 0f8fb00b7ac40c041015e415230a2a22
++         Hata `↯/s.68.2`, `#reason`'ı için bir alt numarayla: _the moniker is not valid because the
++         number 100000 is outside the representable range_. Sözcük dağarcığının adlandıramadığı bir sıra numarası için
++         `Moniker.encodable` tarafından, `adjective-animal` olmayan ya da sözcükleri sözcük dağarcığında
++         bulunmayan metin için `Moniker.decodable` tarafından bildirilir. Kapsamda bir `Diagnostics`
++         gerektirir.
++     entry #reason   neden: `Unreadable`, `OutOfRange`, `Malformed` ya da `UnknownWord`
++     entry .Reason   bir takma adın geçersiz olmasının dört nedeni; her birinin kendi hata alt numarası vardır
+
+% 1 1 0 114ef66a2807a5a400241d26c6172bec
+
+@ 0 1 0 1e263bfb4748cbbf130d98ab015af37a
++           Her durumun kendi hata alt numarası vardır:
+
+% 0 1 0 01eaeca5798d1a3b02d48ba44beec41c
+
+@ 0 1 0 01d268914a0d3e2d01fb4fa702406f38
++           column  Durum
+
+% 0 1 0 0004db7c0e557bc41b39d50a3f7070d0
+
+@ 0 2 0 059f634aa32c64bb0f1e9ca1c0718973
++           column  İleti
++           column  Not
+
+% 0 1 0 112102a413cc94f61c17c8d712ad0966
+
+@ 0 3 0 067d60e0d45600a91780beb7630d636d
++           row  `OutOfRange(value)`  2  _the number `value` is outside the representable range_  sıfırın altında ya da sözcük dağarcığının `size`'ına eşit veya ondan büyük bir sıra numarası
++           row  `Malformed(moniker)`  3  _`moniker` is not of the form `<adjective>-<animal>`_  `-` üzerinden tam olarak iki sözcüğe bölünmeyen metin
++           row  `UnknownWord(word)`  4  _the word `word` does not appear in the vocabulary_  sıfat ya da hayvan listesinde bulunmayan bir sözcük
+
+% 1 1 0 0a172d00302f601007f2e91a9e506c10
+
+@ 0 2 0 01cb5285a59367fb1b817cfa1cfcb609
++       entry #number   nedenin, `Moniker.Error`'ın `↯/s.68.2` hatasıyla birlikte bildirdiği alt numarası
++     entry .communicable   bir `Moniker.Error`'ın her nedenini iletisi olarak görüntüler
+
+@ 0 1 0 1079c9d5c5bb6ec30f6181a074fbecfe
++ entry .Vocabulary   bir düzlemin takma adlarını adlandıran iki sözcük listesi: sıfatlar ve hayvanlar
+
+% 1 1 0 0e7c016eaf3d9192124c527287484e05
+
+@ 0 7 0 0f7eee5e3d09082100131b02d6d0bf4b
++       Bir `Vocabulary over plane`, her satırda bir sözcük olan iki sözcük kaynağından oluşturulur ve
++       `0`'dan `#size - 1`'e kadar her sıra numarasını `adjective-animal` olarak adlandırır; sıfatı
++       `ordinal / animals` konumundan, hayvanı `ordinal % animals` konumundan alır. Kaynaklar
++       `Streamable by Data over Credit` olan herhangi bir şeydir: `nomenclature.lexicon` bileşeniyle
++       birlikte gelen, sınıf yolu kaynakları `/nomenclature/adjectives.txt` (400 sözcük) ve
++       `/nomenclature/animals.txt` (250 sözcük) olarak sunulan ve 100.000 takma ad adlandıran sözcük listeleri ya da bir programın
++       kendi dosyaları.
+
+% 2 1 0 00a2434e7112372204c5f84bbfcc4a67
+
+% 3 1 0 0d2f692c1f16873a064c3c0abd4dfb5f
+
+% 4 1 0 18f5486e3cdd7fff14788d69af2cae56
+
+% 5 1 0 07fd7f2bb0a70cef0132eac1502a6f24
+
+% 6 1 0 0c58ea1c77cffa8905265ecefb4c44fe
+
+% 8 1 0 1f7239483f2edfac144b174f0d645f6b
+
+% 0 1 0 0f9809de4083aa4809a336f2a9edadb4
+
+% 0 1 0 0b33bbe95b9157c105288323c7239f13
+
+% 0 1 0 1087637be6fd90121db54b6765012a84
+
+% 0 1 0 0626594b5bd4a48c0ebdc5c7c4964e7c
+
+% 1 1 0 05d55a7472adb91e17da29c94988c482
+
+@ 0 6 0 068779ce23944ef5069ae356e9663a05
++       Bir sözcük dağarcığı, `Moniker[Session](…)`, `encode` ve `as[Moniker over Session]`
++       bulabilsin diye `given (Vocabulary over Session) = …` olarak bir given'a bağlanır; düzlem
++       programın kendi işaretleyici türüdür ve iki düzleme bağlanan aynı iki liste iki
++       bağımsız ad alanı verir. Kaynaklardaki boş satırlar ve çevreleyen boşluklar
++       atılır; satırların sırası sıra numaralarının sırasıdır; bu yüzden takma adlar saklandıktan sonra bir liste
++       yeniden sıralanmamalıdır.
+
+% 0 1 0 1e0f92265c2f2c0f1ed98d475f7a626a
+
+@ 0 14 0 0b3dd3651194fc6b1b867d86c70cb71a
++   entry .apply   `Vocabulary(adjectives, animals)`: akışa dönüştürülebilir iki kaynaktan okunan bir sözcük dağarcığı
++       Her kaynağı metin olarak okur, yeni satırlardan böler, her satırı kırpar ve boş
++       olanları atar. Düzlem, beklenen tür `Vocabulary over Session`'dan çıkarılan
++       `transport` tür parametresidir; okumalar, kaynakların `Streamable` given'larının gerektirdiği
++       bağlamsal değerleri gerektirir; örneğin bir sınıf yolu kaynağı için bir `Classloader`.
++   entry #Transport   sözcük dağarcığının takma adları adlandırdığı düzlem; `Vocabulary over plane` olarak yazılır
++   entry #size   sözcük dağarcığının kaç takma ad adlandırabileceği: sıfatlar × hayvanlar
++   entry #name   bir sıra numarasının iki sözcüklü adı; aralık dışındaysa `Moniker.Error` bildirir
++       Sıfırın altındaki ya da `#size`'a eşit veya ondan büyük bir sıra numarası için `OutOfRange` bildirilir.
++       Bir `Tactic[Moniker.Error]` gerektirir.
++   entry #number   iki sözcüklü bir adın sıra numarası; okunamıyorsa `Moniker.Error` bildirir
++       `-` üzerinden böler ve her sözcüğü kendi listesinde arar: tam olarak iki sözcük olmayan metin için
++       `Malformed`, konumuna ait listede bulunmayan bir sözcük için `UnknownWord`.
++       Bir `Tactic[Moniker.Error]` gerektirir.

@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 16 0 168954266ba56b510ae9255a592de02d
++ column  Gerekçe
++ column  Anlam
++ column  İleti
++ column  Çözüm
++ row  `↯/s.100.4.1`  `Empty`  Değer boş.  `↯/s.100.4.1 the email address is not valid because it is empty`  Boş olmayan bir adres verin.
++ row  `↯/s.100.4.2`  `InvalidDomain`  Alan adı kısmı ne geçerli bir ana makine adı ne de geçerli bir IP değişmezi.  `↯/s.100.4.2 the email address is not valid because the domain is not a valid hostname: the character _ is not allowed in a hostname`  Alan adının sözdizimini düzeltin; ayrıntılar için içteki `HostnameError`/`IpAddress.Error` varyantına bakın.
++ row  `↯/s.100.4.3`  `LongLocalPart`  Yerel kısım 64 karakteri aşıyor.  `↯/s.100.4.3 the email address is not valid because the local part is more than 64 characters long`  Yerel kısmı en fazla 64 karaktere kısaltın.
++ row  `↯/s.100.4.4`  `TerminalPeriod`  Yerel kısım bir noktayla bitiyor.  `↯/s.100.4.4 the email address is not valid because the local part ends in a period, which is not allowed`  Sondaki noktayı kaldırın.
++ row  `↯/s.100.4.5`  `SuccessivePeriods`  Yerel kısım yan yana iki nokta içeriyor.  `↯/s.100.4.5 the email address is not valid because the local part contains two adjacent periods`  Noktalardan birini kaldırın ya da ardışık noktalar gerekiyorsa yerel kısmı tırnak içine alın.
++ row  `↯/s.100.4.6`  `InitialPeriod`  Yerel kısım bir noktayla başlıyor.  `↯/s.100.4.6 the email address is not valid because the local part starts with a period, which is not allowed`  Baştaki noktayı kaldırın.
++ row  `↯/s.100.4.7`  `UnescapedQuote`  Yerel kısımdaki bir çift tırnak kaçışlanmamış.  `↯/s.100.4.7 the email address is not valid because the local part contains a quote character which is not escaped`  Tırnağı bir ters eğik çizgiyle kaçışlayın ya da düzgünce tırnak içine alınmış bir yerel kısım kullanın.
++ row  `↯/s.100.4.8`  `UnclosedQuote`  Tırnak içindeki yerel kısmın kapanış tırnağı yok.  `↯/s.100.4.8 the email address is not valid because the quoted local part has no closing quote`  Eksik `"` işaretini ekleyin.
++ row  `↯/s.100.4.9`  `MissingDomain`  Adresin alan adı kısmı yok.  `↯/s.100.4.9 the email address is not valid because the domain is missing`  Sonuna `@` ve ardından alan adını ekleyin.
++ row  `↯/s.100.4.10`  `MissingAtSymbol`  Adres `@` içermiyor.  `↯/s.100.4.10 the email address is not valid because the at-symbol is missing`  Yerel kısımla alan adı arasına `@` ekleyin.
++ row  `↯/s.100.4.11`  `UnclosedIpAddress`  Alan adı `[` ile başlıyor, ancak `]` ile bitmiyor.  `↯/s.100.4.11 the email address is not valid because the domain begins with [ but does not end with ]`  IP değişmezini `]` ile kapatın.
++ row  `↯/s.100.4.12`  `InvalidChar`  Yerel kısım izin verilmeyen bir karakter içeriyor.  `↯/s.100.4.12 the email address is not valid because the local part contains the character > which is not allowed`  Sorunlu karakteri kaldırın ya da ona izin vermek için yerel kısmı tırnak içine alın.

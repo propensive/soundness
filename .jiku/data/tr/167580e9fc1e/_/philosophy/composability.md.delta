@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 13e0f437e82a946314fb7b5ee55f846a
++ Bir [akış](/doc/soundness/modules/streams.md) işlem hattı en açık örnektir. Her aşama bir akış alır
++ ve bir akış verir; bu yüzden aşamalar bağdaştırıcılar olmadan ve anlamlı olan herhangi bir sırayla
++ zincirlenir:

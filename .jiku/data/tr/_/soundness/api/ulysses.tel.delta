@@ -1,0 +1,507 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0462e87ff8fe31d012726f30d82609bb
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0b06d8ff4f28748111a9c759c4b649c2
++ info   amaçtan boyutlandırılan Bloom filtreleri ve palimpsestler: paylaşılan bir kütüphaneden alınan karma değerlerinin kompakt dizileri
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 1 0 040b5b47885dff1e15cb4153080fa117
++     _Ulysses_, karma değerlerini kompakt biçimde hatırlamak için iki yapı içerir.
+
+@ 0 7 0 08c84a90abdbe800127c01f546ef6901
++     Bir **Bloom filtresi**, `BloomFilter`, "bu eleman eklenmiş olabilir mi?" sorusunu, elemanların boyutu ne olursa olsun
++     eleman başına birkaç bitle yanıtlar: bir `false` her zaman doğrudur, bir `true` ise
++     filtre kurulurken sabitlenen bir yanlış pozitif oranı dışında doğrudur. Filtre, önemli olan
++     iki sayıdan kurulur (yaklaşık kaç eleman tutacağı ve katlanılacak oran)
++     ve bit dizisi boyutunu ve karma konumu sayısını bunlardan türetir. Herhangi bir
++     `Digestible` değer eleman olabilir ve karma algoritması, diğer her `gastronomy` özeti gibi
++     seçilen bir tür parametresidir.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 09f789acc4a36dd71292ee5bf33b9de3
+
+% 0 1 0 0930f70935803e0304d198e997d74f09
+
+% 0 1 0 0b149537661bc7a402808aaee7f0f85f
+
+% 0 1 0 1af5bb2a6cfc24030cc19223b87a151f
+
+% 0 1 0 1e54582cfa13f59200d33853bee40056
+
+% 0 1 0 03fdd3b919bbe8671a62de413a74c4e6
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 4 0 02833ff917e2f74412770d716830380d
++     `BloomFilter(…)` ile yeni oluşturulmuş bir filtre *dışlayıcıdır*: onu oluşturan kod, kopyalama olmadan
++     `add` ve `addAll` ile onu yerinde doldurur, ardından `BloomFilter.freeze` onu tüketerek
++     her yerde paylaşılıp sorgulanabilen ama hiçbir zaman yazılamayan dondurulmuş bir filtre verir. `+` ve `++`,
++     her biri bitlerin bir kopyası pahasına, dondurulmuş bir filtreyi yeni bir dondurulmuş filtreye büyütür.
+
+@ 0 6 0 0c3bf40d243e921b1727f7fd23dc8420
++     Bir **palimpsest**, `Palimpsest`, gönderen ve alıcının ikisinin de elinde bulunan bir kütüphaneden alınmış
++     sabit uzunluklu karma değerlerinin sıralı bir dizisinin kompakt kodlamasıdır: karma değerleri,
++     bir `Cadence` tarafından belirlenen konumlarda birbiri üzerine XOR'lanır; böylece `H` baytlık `n` karma değeri
++     `H·n` yerine `H + k_i + k_r·(n − 2) + 1` bayt tutar. Kod çözme (`Palimpsest#resolve`),
++     bilinen karma değerlerinden oluşan bir `Bibliography` içinde gövdeyi sıfırlayan
++     birleşimi arar. Bu, BinTEL'in şema imzalarının kodlamasıdır.
+
+@ 0 6 0 07f8a6fbf732402f1344ef4daf7c669a
++     Kütüphanenin JVM, Scala.js ve Scala Native için derlenen tek bir kaynak kümesi vardır:
++     `ulysses.core`. `BloomFilter`, `Bibliography`, `Cadence` ve `Palimpsest`,
++     `soundness` şemsiye modülüne dışa aktarılır. Seçim paketi yoktur; bir filtrenin karma algoritması
++     türe göre, kapsamdaki bir `Hash` given'ı ile seçilir (`Blake3.hash` ya da
++     `providers.soundnessProvider` gibi bir sağlayıcı) ve `Murmur3` ya da `Crc32` gibi kriptografik olmayan bir algoritma
++     `cryptoPermits.permitNonCryptographicHashes` given'ının adıyla içe aktarılmasını gerektirir.
+
+% 0 1 0 1fc1dd8afa20dbc110ab17dd658a9131
+
+% 0 1 0 103cb923e5a519930a3b9ef04e39040e
+
+% 0 1 0 08d5871d0922e0310e67a1d41be9f77a
+
+% 0 1 0 03c4c67e87db5b7d0bca79430c575f36
+
+% 0 1 0 1800103d6e0e645e0678f732d821d7eb
+
+@ 0 1 0 16020ef8657a492208b6d3c6f9a249dc
++ entry .BloomFilter   olasılıksal bir küme: `hits` metodundan gelen bir `false` kesindir, bir `true` olasıdır
+
+% 1 1 0 1fadfff100c9215b014acc1d1581f9b2
+
+@ 0 6 0 133567eb6130358415b8db95a4664150
++       Bir `BloomFilter[element, algorithm]`, hangi elemanların eklendiğini yalnızca bitlerle hatırlar. Her
++       eleman `algorithm` altında bir kez özetlenir ve ilk iki 64 bitlik sözcüğü `h₁` ve `h₂`,
++       `#hashCount` bit konumunu `(h₁ + i·h₂) mod #bitSize` olarak verir (Kirsch–Mitzenmacher çift
++       karmalama, Guava'nın kullandığı şema); özeti on altı bayttan kısa olan bir algoritma,
++       örneğin bir CRC, yeterli bayt toplanana dek bir sayaçla yeniden uygulanır. Bir
++       eleman eklemek onun konumlarını ayarlar; `#hits` onları denetler.
+
+@ 0 4 0 17e27a7dbf27f05a0bb0c806073a99ce
++       Elemanlar `gastronomy` kütüphanesinin `Digestible` tür sınıfı aracılığıyla girer; böylece metinler, sayılar ve case
++       class'lar hiçbir hazırlık olmadan eleman olarak kullanılabilir. Algoritma türün bir parçasıdır:
++       aynı elemanlar üzerindeki iki filtre ancak algoritmada anlaşırlarsa uyuşur ve bitleri
++       saklanan bir filtre aynı algoritma altında yeniden kurulmalıdır.
+
+@ 0 5 0 1b1bfae86b64fbd2054505bc95e887c0
++       Erişim, bir `Array` değerininki gibi ayrılık denetimiyle izlenir. `BloomFilter.apply`,
++       `#add` ve `#addAll` metotlarının bitleri yerinde ayarladığı dışlayıcı bir filtre (`BloomFilter[…]^`) verir;
++       `.freeze` onu tüketir ve kopyalamadan dondurulmuş biçimi (`BloomFilter[…]^{}`) verir.
++       `#+` ve `#++` bitleri bir kez kopyalar ve yeni bir dondurulmuş filtre verir; böylece dondurulmuş bir filtre
++       özgün filtre değişmeden büyür.
+
+% 2 1 0 008732d97e1352be0e8686e8d5b5a3dd
+
+% 3 1 0 1fee0fd80ee8142c08a364307f3eed4a
+
+@ 0 1 0 00c89d7cc1f9ad11188cb9a6450119c5
++         label `BloomFilter(…)` ile yeni oluşturulmuş dışlayıcı bir filtre
+
+% 1 1 0 01bd36959d69e9d6090cea0093b4063e
+
+% 2 1 0 1a50af2c30dbd1df0fee86e981d7bccb
+
+% 3 1 0 004156b65f02011502cb4f64b55627d9
+
+% 4 1 0 17c29594796633580370841201246d70
+
+% 6 1 0 1e6f4aaf34bfb9a00890b7ad33c7cc3b
+
+% 1 1 0 1a5ab6ac889c21540e9d89f60196a62c
+
+@ 0 1 0 12d92181498abafa088ee4fce6e1d19a
++         label Kopyalama olmadan yerinde doldurulmuş
+
+% 1 1 0 10badc505df14c1113415cc8dd369f10
+
+% 2 1 0 1e6252c3d5eb76801a572679b0b435c0
+
+% 3 1 0 19c8c487b0d3ff6e08f191460a643034
+
+% 4 1 0 02cddbe4ae5baa750d301b2c2fe79f31
+
+% 6 1 0 0ea4ee5a3bf57f530a68f1a7aeb7ece1
+
+% 7 1 0 08a52aa28bd3ef501053d78d76a5ca4f
+
+% 8 1 0 12634d04fc37c98f180b3a909a8bac5c
+
+% 1 1 0 00cf03c64a6f06490aad1f381ea53378
+
+@ 0 1 0 01d6aadcc1d768371456b5b61aed073d
++         label Dondurulmuş: paylaşılabilir, sorgulanabilir ve artık yazılamaz
+
+% 1 1 0 052d1cc4bfaf62d518fca92abf838d77
+
+% 2 1 0 1125f8b27291c90d00b591ecc5d8b149
+
+% 3 1 0 1b3ba42f68129be01db8cefe14289b51
+
+% 4 1 0 033103206b637cb71aae0f263f0d9ca1
+
+% 6 1 0 16679cf1891187f409c1262e75d984da
+
+% 7 1 0 17d04cb1b3ec46e30e42f0a939a12cea
+
+% 8 1 0 044239ac4e7ed5a10cad30020d2c6776
+
+% 9 1 0 060951bc675fc0720c3c92760560b8d2
+
+% 0 1 0 146ea9541d9d1c5219f5ec86075f4ec9
+
+% 1 1 0 107dc45aeaf356b80cc938bd98e11698
+
+@ 0 1 0 02f255b3aca4b6e618b4e25251e8e1a8
++         label Kopyalanarak yeni bir dondurulmuş filtreye büyütülmüş
+
+% 1 1 0 173747c53bda18ef15ab805167722651
+
+% 2 1 0 1b864de1fb744a750ae4a0a5dfdacc64
+
+% 3 1 0 079c372b91e0364304aad1c2c74876d2
+
+% 4 1 0 19302cb265efe7fc02787f037ab54069
+
+% 6 1 0 1e0d66ddc9ce5dd41643d5fe4407eff0
+
+% 7 1 0 17f95d9cc66a2f6c170c6990834ad0a5
+
+% 8 1 0 1a40a5cafa44b2841a58652bee56d5fc
+
+% 9 1 0 135c8b9a59a4a9421652c3b0668c8cf4
+
+% 0 1 0 10ea2ece44b6b56812ed1fdaa6798248
+
+% 1 1 0 0c48bb3346ea8de11f3b4546b3dd8944
+
+% 2 1 0 16ea75d26d64e2260fe94fb7f0a09d0b
+
+@ 0 3 0 08d0801cacf9e73f1bf18885db4c2549
++       `freeze` sonrasında derleyici, tüketilmiş `filter` değerinin her başka kullanımını reddeder ve
++       dondurulmuş bir filtre üzerinde `add` derlenmez. İki filtre, boyutları, karma sayıları
++       ve bitleri eşit olduğunda eşittir.
+
+@ 0 3 0 0624452c6a41f4e11e15f5072e02dc1e
++       Boyutlandırıldığından çok daha fazla eleman verilen bir filtre çalışmayı sürdürür, ama
++       yanlış pozitif oranı istenen oranın üstüne çıkar: oran, amaçlandığı gibi kullanılan bir filtre
++       hakkında bir vaattir.
+
+% 0 1 0 1bfd08a97d6c85bf0e07f22b607f4604
+
+% 0 1 0 1a29cb8d00b8559616dc45d2802ac003
+
+% 0 1 0 0efb0b0cc8f40dfd17780c194d96f619
+
+@ 0 8 0 1a86c2b9e2bfbdc9146394a19b49bd09
++   entry .apply   beklenen bir eleman sayısı ve bir yanlış pozitif oranı için boyutlandırılmış boş, dışlayıcı bir filtre
++       `BloomFilter[element](approximateSize, targetErrorRate)[algorithm]`, beklenen
++       eleman sayısını ve katlanılabilir yanlış pozitif oranını, sınırlı bir `0.0 ~ 1.0` olarak alır; böylece
++       birim aralığın dışındaki bir oran derlenmez. `n = max(1, approximateSize)` ve
++       `p = max(targetErrorRate, 2⁻⁵³)` ile filtrenin `max(1, ⌈−n·ln p/(ln 2)²⌉)` biti ve
++       `max(1, round(bits/n·ln 2))` karma konumu vardır: `BloomFilter[Text](100, 0.01)` 959 bite,
++       `(10_000, 0.01)` ise yedi konuma sahiptir. Sıfır boyut ya da `1.0` oranı yine de
++       çalışan bir filtre verir ve sıfır oranı, bir `Double` değerinin çözümleyebildiği en küçük orana göre boyutlandırılır.
+
+@ 0 5 0 10e400452caf15f011800bd17c5dbf6d
++       Algoritma, ikinci ve isteğe bağlı tür parametresi listesidir; verilmediğinde kapsamdaki `Hash`
++       given'ından çıkarılır. Bir `Hash in algorithm` ve silinmiş bir
++       `Permit[HashWeakness[algorithm]]` gerektirir: BLAKE3 ve SHA-2 izin gerektirmez, `Murmur3` ise (yaklaşık
++       BLAKE3 maliyetinin beşte biri ve yeterli, çünkü bir Bloom filtresinin hasmı yoktur) ve
++       sağlama toplamları `cryptoPermits.permitNonCryptographicHashes` gerektirir.
+
+% 2 1 0 1bce7d440b9864b91198b9222c5f8396
+
+% 3 1 0 07086b5842c5f00818d80faa4e3b3197
+
+% 4 1 0 132f52cc3e5118401827c125719056ac
+
+% 0 1 0 190c8e29a31ad7080847281e0adda70f
+
+% 0 1 0 12efe6d6a05786b505851f39db28036f
+
+% 1 1 0 0911697dc8fdeb1a1a5d67906f23c5c8
+
+@ 0 27 0 0a7883963d21c1471b05e560dd51c1db
++       Sonuç dışlayıcıdır (`BloomFilter[element, algorithm]^`): yerinde doldurulabilir
++       ama takma adla paylaşılamaz; bu yüzden birkaç yerde kullanılan bir filtre önce `.freeze` ile dondurulmalıdır.
++   entry .freeze   dışlayıcı bir filtreyi tüketir ve kopyalamadan onun dondurulmuş, salt okunur biçimini verir
++       `BloomFilter.freeze(filter)`, dışlayıcı filtreyi bir `consume` parametresi olarak alır; böylece
++       derleyicinin ayrılık denetimi `filter` değerinin her sonraki kullanımını reddeder; ve aynı
++       bitleri, her referansın sorgulayabildiği ama hiçbirinin yazamadığı bir `BloomFilter[element, algorithm]^{}`
++       olarak döndürür. Bu, `Array.freeze` ile aynı disiplindir.
++   entry #bitSize   filtredeki bit sayısı, kurulduğunda sabitlenir
++   entry #hashCount   her elemanın ayarladığı ve her sorgunun denetlediği bit konumu sayısı
++   entry #add   dışlayıcı bir filtre üzerinde, bir elemanın bit konumlarını yerinde ayarlar
++       Yalnızca dışlayıcı (`^`) bir referans üzerinden çağrılabilen bir `update` metodu: dondurulmuş bir filtre üzerinde
++       derlenmez. Elemanın özeti dışında hiçbir şey ayırmaz.
++   entry #addAll   dışlayıcı bir filtre üzerinde, bir koleksiyonun her elemanını yerinde ekler
++       `Traversable by element` olan herhangi bir koleksiyonu alır (bir `List`, `Sequence`, `Set`,
++       `Chain`, dondurulmuş `Array` ya da bir `scala.Iterable`) ve her biri için `#add` çağırır. `#add` gibi o da
++       bir `update` metodudur ve dondurulmuş bir filtre üzerinde derlenmez.
++   entry #+   bitlerin bir kopyası pahasına, bir eleman daha tutan yeni bir dondurulmuş filtre
++       Özgün filtre değişmez; dondurulmuş bir filtre böyle büyür. `+` işlemini birçok
++       eleman üzerinde katlamak bitleri eleman başına bir kez kopyalar; `#++` ise hepsi için bir kez kopyalar.
++   entry #++   bitlerin bir kopyası pahasına, bir koleksiyonun her elemanını tutan yeni bir dondurulmuş filtre
++       `Traversable by element` olan herhangi bir koleksiyonu alır. Bitler bir kez kopyalanır ve
++       elemanlar kopyaya tek geçişte eklenir; böylece `filter ++ elements`, onlar üzerinde `+` katlamasına
++       eşittir ve maliyetinin çok küçük bir kesridir.
++   entry #hits   bir elemanın eklenmiş olup olamayacağı: `false` kesin, `true` olası
++       Elemanın bit konumlarını denetler ve ilk temiz konumda `false` yanıtını verir; özet dışında hiçbir şey
++       ayırmaz. Hiç eklenmemiş bir eleman için `true`, filtre boyutlandırıldığından fazla eleman tutmadığı sürece,
++       yaklaşık olarak filtrenin boyutlandırıldığı oranda gerçekleşir.
+
+% 2 1 0 151af474cf0e49f70108d7d563d7c208
+
+% 3 1 0 14b483333a35624e1b29f8039042c13a
+
+% 4 1 0 1e301640a41be95a16b830444e1a849a
+
+% 0 1 0 10294f9649b4eb8f1704687c976eb80a
+
+% 0 1 0 1ce8fc6aa42b16f91fa2d5b2f0cdba65
+
+% 0 1 0 18c96795ef951f661406a05bcbd7060e
+
+% 0 1 0 1f31fa2ed411fb1519509101cf641d09
+
+% 0 1 0 18beedf324ac0e0313ee27a6bb4db6a8
+
+% 1 1 0 08d7f5d3138b2ddd174562e235fae9a0
+
+@ 0 1 0 02a22cbe59ac90fc07b5da1995403059
++   entry #population   ayarlanmış bitlerin sayısı; eklenen eleman sayısı bundan tahmin edilebilir
+
+@ 0 1 0 1be49cf4014e40f71a0a004de80762ce
++ entry .Cadence   bir palimpsestin parametreleri: karma boyutu ve katmanlanan karma değerleri arasındaki uzaklıklar
+
+% 1 1 0 1bc1c69f5cd24ed108c5c0c0564fe809
+
+@ 0 6 0 0b1d5705730e7c82054026da854e2857
++       Bir `Cadence(initial, regular, hashSize)`, bir `Palimpsest` değerinin karma değerlerini birbiri üzerine nasıl
++       yerleştireceğini sabitler: karma 0, 0 konumunda; karma 1, `initial` bayt sonra (_başlangıç kadansı_ `k_i`);
++       ve sonraki her karma bir öncekinden `regular` bayt sonra (_düzenli kadans_ `k_r`).
++       `regular` 1 ile 4 arasında, `initial`, `regular` ile `regular + 3` arasında ve
++       `hashSize` da `.hashSizes` değerlerinden biri (8, 10, 12, 16, 20, 24, 28, 32, 48 ya da 64 bayt) olmalıdır; bunlardan
++       herhangi birini çiğneyen bir kadans, kurulurken bir panik olur.
+
+@ 0 3 0 1c6eb5c463f7663d06b128a2035e10d7
++       Üç parametre, her palimpsesti kapatan tek bir bayta, `#byte` değerine paketlenir; böylece bir
++       kod çözücü kadansı verinin kendisinden geri elde eder. `Palimpsest.apply` kadansı
++       bağlamsal bir değer olarak alır ve `.default` örtük kapsamdadır:
+
+% 2 1 0 0737062eb4d8881117546ddea0bd820d
+
+% 3 1 0 0ac60cfae459be481c6609663e148831
+
+% 2 1 0 060022465513b05e0596494b99a570e8
+
+% 0 1 0 1e2f12153953461f0df0e1843694ccc6
+
+% 1 1 0 0d809ca0ac299af91defb3c2cb7bffa0
+
+@ 0 4 0 0461acfd17edac6b1dc0a046e6bfd03d
++       Daha kısa karma değerleri daha kısa palimpsestler üretir, ama kütüphanedeki iki farklı karma değerinin
++       bir öneki paylaşma olasılığını artırır; bu da kod çözmeyi belirsizleştirir: varsayılan 12 baytlık karma yalnızca
++       küçük, kapalı bir kütüphaneye uygundur; bir belirsizliğin güvenlik sonuçları olduğu ya da
++       kütüphanenin açık olduğu yerde, doğru seçim 32 değerinde bir `hashSize` olur (BinTEL'in sabitlediği gibi).
+
+% 1 1 0 043109743d05037c13e6d120d8352c44
+
+@ 0 24 0 1890fce7b775c830164a5927a7772781
++   entry .hashSizes   bir kadansın adlandırabileceği bayt cinsinden karma boyutları: 8, 10, 12, 16, 20, 24, 28, 32, 48 ve 64
++       Dondurulmuş bir `Array[Int]`; bir karma boyutunun içindeki konumu, kadans baytına paketlenen
++       dört bitlik `#hashSizeIndex` indeksidir. 10 ile 15 arasındaki indeksler ayrılmıştır.
++   entry .default   varsayılan kadans: 12 baytlık karma değerleri, 4 başlangıç kadansı ve 1 düzenli kadans
++       Örtük kapsamdadır; böylece başka bir `Cadence` verilmediğinde `Palimpsest(hashes)` onu kullanır.
++       96 bitlik karma değerleri yalnızca küçük, kapalı bir kütüphaneye uygundur; açık bir kütüphane için
++       `hashSize = 32` olan bir `given Cadence` tanımlanmalıdır.
++   entry .unpack   bir kadans baytının paketlediği kadans, ya da ayrılmış bir karma boyutunu adlandırıyorsa `Unset`
++       `#byte` işleminin tersi: alt iki bit `regular − 1`, sonraki iki bit
++       `initial − regular`, üst dört bit ise `.hashSizes` içindeki indekstir; 10 ya da daha büyük bir indeks
++       `Unset` verir.
++   entry #initial   başlangıç kadansı `k_i`: ilk karmadan ikinciye bayt cinsinden uzaklık
++   entry #regular   düzenli kadans `k_r`: sonraki her karma çifti arasındaki bayt cinsinden uzaklık
++   entry #hashSize   her karmanın bayt cinsinden uzunluğu
++   entry #hashSizeIndex   `#hashSize` değerinin `Cadence.hashSizes` içindeki konumu, kadans baytına paketlenir
++   entry #byte   kadans baytı: karma boyutu indeksi ve iki kadans, sekiz bite paketlenmiş
++       4 ile 7 arasındaki bitler `#hashSizeIndex`, 2 ve 3. bitler `initial − regular`, 0 ve 1. bitler ise
++       `regular − 1` değerini tutar. Bir palimpsestin baytları XOR ile birleştirildiğinde bu değeri verir.
++   entry #offset   belirli bir indeksteki karmanın bir palimpsest gövdesi içindeki bayt konumu
++       İlk karma için `0`, `i`'inci için `initial + (i − 1)·regular`.
++   entry #bodyLength   `n` karmalık bir palimpsestin, kadans baytından önceki gövde uzunluğu
++       Tek karma için `hashSize`, daha fazlası için `hashSize + initial + regular·(n − 2)`.
++   entry #totalLength   `n` karmalık bir palimpsestin, kadans baytı dahil tüm uzunluğu
++   entry #hashCount   belirli bir uzunluktaki gövdenin tuttuğu karma sayısı, ya da hiçbir sayı uymuyorsa `Unset`
+
+@ 0 1 0 1d8e19cf7b20a4690dea037d05d298ed
++ entry .Bibliography   bir palimpsestin kodunun karşısında çözüldüğü, önekle indekslenmiş bilinen karma değerleri kütüphanesi
+
+% 1 1 0 141a6631904ca82106cc5b9c96ea2d3a
+
+@ 0 2 0 106714677cf47e18177ca72a09a1947f
++       Bir `Bibliography`, bir alıcının bildiği her karmayı tutar; böylece `Palimpsest#resolve`,
++       bir palimpsestin katmanladığı karma değerlerini bulabilir. `Palimpsest#resolve` bunu bağlamsal bir değer olarak alır:
+
+% 2 1 0 16a059ffcea034110f62f595f9a7a0b9
+
+% 3 1 0 0d7b9d815f2c4df30b19165ffd269962
+
+% 4 1 0 1eae1e739b1a16c90e7d3f9d85ddf992
+
+% 0 1 0 00ac0d905ea1ea6f0cfb0cdb6af8a9b7
+
+% 2 1 0 1ffc578038743a5400a6ea47d9ac517b
+
+% 0 1 0 01b328586e6de8610cfdcb4da79f1759
+
+% 0 1 0 1fc4a0d99d563a1d035d0c083376002b
+
+% 1 1 0 113be8abd690d6dd0b717453833dd526
+
+@ 0 3 0 02fa3a286d6d6d7505a6e6d61167022d
++       İndeks, karma değerlerini ilk aramasında işaretsiz sözlükbilimsel bayt sırasına göre sıralar; böylece
++       belirli bir öneke sahip her karma tek bir ardışık dizide durur ve ikili aramayla bulunur; tek bir sıralama
++       her önek uzunluğuna hizmet eder, bu yüzden bibliyografyanın `Cadence` değerini bilmesi gerekmez.
+
+% 1 1 0 134c04fd44ba60a405930720c6f2d42c
+
+@ 0 7 0 0185ba40949947290a8d8ece9b45c702
++   entry .apply   bir karma değerleri listesinden bir bibliyografya
++       `Bibliography(hashes)` bir `List[Data]` alır. Karma değerleri verilen sırada
++       `#hashes` içinde tutulur ve arama için tembel olarak sıralanır.
++   entry #hashes   kütüphanenin karma değerleri, verildikleri sırada dondurulmuş bir `Array[Data]` olarak
++   entry #lookup   bir önekle başlayan her karma, işaretsiz sözlükbilimsel bayt sırasında
++       Bir `murmuration` `Iterator[Data]` döndürür. Boş bir önek her karmayla eşleşir ve bir karmadan
++       uzun bir önek onunla hiçbir zaman eşleşmez. Baytlar işaretsiz karşılaştırılır, bu yüzden `0x7f`, `0x80` değerinden önce gelir.
+
+% 2 1 0 08049d1daaec8fc7028436dfcf82eefc
+
+% 3 1 0 1d613c2e8fb983710e78d3322d88aa70
+
+% 0 1 0 0e8f60d30143817117aecdac6ffcd73c
+
+% 0 1 0 1d4efe01dbfd2b0807bfd175e289cc50
+
+% 1 1 0 1656f116b543814b154b73c4b3a230e6
+
+@ 0 1 0 065ad2a02bbfc38c05a4736336bec96a
++ entry .Palimpsest   paylaşılan bir kütüphaneden alınan, XOR ile birkaç bayta katmanlanmış sıralı bir karma değerleri dizisi
+
+% 1 1 0 04f7630207d2aced1df35285d5b0d305
+
+@ 0 6 0 1f5a6b7b327e02ad078eb1a782b4397e
++       Bir palimpsest, her biri `H` bayt olan `n` karmayı, `H·n` yerine `H + k_i + k_r·(n − 2) + 1` baytta
++       (tek karma için `H + 1`) kodlar; bunu her karmayı, `Cadence` değerinin verdiği konumda ortak bir gövdeye
++       XOR'layarak yapar, böylece her biri komşularının bir kısmının üzerine yazar. Sondaki bir
++       bayt, palimpsestin tüm baytları XOR ile kadans baytını verecek biçimde seçilir; bu da
++       kodlamayı kendini tanımlayan hâle getirir (alıcının hiçbir parametreye ihtiyacı olmaz) ve bir baytlık
++       bütünlük denetimi sağlar.
+
+@ 0 4 0 0e2d8bc66931030a0e20ca4a28a4debb
++       Tasarruf alıcıda iş olarak ödenir: `#resolve`, bildiği karma değerlerinden oluşan bir `Bibliography`
++       içinde gövdeyi sıfıra indiren diziyi aramalıdır. İlk karma ilk `initial` baytıyla,
++       sonraki her biri kendi konumundaki `regular` baytla aranır,
++       XOR ile çıkarılır ve bir seçim hiçbir yere varmadığında arama geri izleme yapar.
+
+% 2 1 0 13f07e2f48d4ea780e3bfa568cf4b715
+
+% 3 1 0 1b8c38aec732d69c180176cf3439f314
+
+@ 0 1 0 1d1289a48b397f0513eff36a835d92f4
++         label Her iki tarafın da elinde bulunan bir kütüphaneden alınmış bazı karma değerleri
+
+% 1 1 0 157e9208c7f4c4a60351c11678e37f39
+
+% 2 1 0 02601d4421a176c2056e3530858f0ebc
+
+% 3 1 0 029327aafee463f70c322c53c5ee6114
+
+% 5 1 0 11ba4fde780dde931ca107716f97caf1
+
+% 6 1 0 1247d5fbc76f8d6e157a55878541831e
+
+% 1 1 0 09b9228860ee92e516f4bc66f9bdefea
+
+@ 0 1 0 145824fa0c9b63171acd823ce9990924
++         label Tek bir palimpsestte katmanlanmış: 128 değil, 32 + 4 + 2·2 + 1 = 41 bayt
+
+% 1 1 0 010898ac0bfc95e105986e582a18c8aa
+
+% 2 1 0 166450e647c0b10a03f8b9dfe7501968
+
+% 3 1 0 11a39ac0305dbbb8096db5121f7cdb4d
+
+% 5 1 0 1dcae2959ff3bdeb1099458e1aa4cf96
+
+% 6 1 0 11fa27d40c2a7b081aca136a6efe0e2a
+
+% 8 1 0 02b70ae5197b84ef020ea353be8e932f
+
+% 0 1 0 0ca71bc7969d2bce00c7cbbf6e181fe8
+
+% 1 1 0 102204dbd1b9fedd0a8b839a5c88cdbf
+
+@ 0 1 0 15400fdbe3f5a0bb0b0cef9b6cbe570f
++         label Alıcının bibliyografyasına karşı çözülmüş
+
+% 1 1 0 01882f43f50957bb0dd0ab238f9585d0
+
+% 2 1 0 1d6210708b39dce70cf486e360fb21a9
+
+% 3 1 0 047de93684b129ef077b252486c75d42
+
+% 5 1 0 127f1fdd99f0ac3b152279ed101c7b50
+
+% 6 1 0 0200ec94fe85276912ded6d8af63d47d
+
+% 8 1 0 15783ce3a5874f4e12dd267d7234ad6f
+
+% 0 1 0 16649b66e0d7fbca0a47c52aac2e2835
+
+% 0 1 0 15ece5999fa90fbf1c4d8b5afb2dac5c
+
+% 1 1 0 1efc49c88801f9bb0e6d392800de9672
+
+% 2 1 0 16f2e673a53441ce0fa0debbdd60d69e
+
+@ 0 1 0 1c31c6c99c00e2f00ddf324b7e58642e
++       Palimpsest, `stratiform` içindeki BinTEL şema imzalarının kodlamasıdır.
+
+% 0 1 0 0fb246e41c6a38bb138f3d00fc102183
+
+% 0 1 0 14fa1a379da60b8219959b2f3ed44ef6
+
+@ 0 19 0 1a20fe894a87619413ab957a6edd0c15
++   entry .searchLimit   bir kod çözme aramasının aday denemeleri için varsayılan sınır: 100.000
++       Güvenilmeyen bir kaynaktan palimpsest kabul eden bir kod çözücü, geri izlemeli aramasının işini
++       sınırlamalıdır; bu yüzden `#resolve` bu kadar denemeden sonra `Unset` ile vazgeçer. Sınır,
++       zamanı değil denemeleri sayar; bu yüzden deterministiktir.
++   entry .apply   boş olmayan bir karma değerleri dizisini, kapsamdaki `Cadence` altında bir palimpsest olarak kodlar
++       `Palimpsest(hashes)`, bir `Sequence[Data]` ve bağlamsal bir `Cadence` alır (başka biri verilmediğinde
++       `Cadence.default`). Her karma tam olarak `cadence.hashSize` bayt uzunluğunda olmalı ve
++       en az bir karma bulunmalıdır: her iki ihlal de bildirilen bir hata değil bir paniktir, çünkü
++       çağıranın kodundaki bir yanlışlıktır. Bu yüzden varsayılan 12 baytlık kadans altındaki bir
++       BLAKE3 özetleri dizisi önce on iki bayta kesilmelidir.
++   entry #data   palimpsestin baytları, gövde ve ardından kadans baytı
++   entry #length   palimpsestin kodladığı karma sayısı
++   entry #resolve   bir palimpsestin katmanladığı, kapsamdaki `Bibliography` içinde bulunan karma değerleri, ya da `Unset`
++       `Cadence` değerini baytların XOR'undan geri elde eder, karma sayısını uzunluktan
++       türetir ve bağlamsal `Bibliography` içinde karma değerlerini sırayla arar. Sonuç;
++       kadans baytı ayrılmış bir karma boyutunu adlandırıyorsa, uzunluk hiçbir karma sayısına
++       uymuyorsa, bu sayı `#length` değerinden farklıysa, kütüphanenin karma değerlerinin hiçbir birleşimi
++       gövdeyi sıfırlamıyorsa ya da arama sınırını aşarsa `Unset` olur: `Palimpsest.searchLimit` deneme ya da
++       `resolve(limit)` olarak geçirilen sayı.
+
+@ 0 3 0 0359ede8e8703dac1d9e33598f030aae
++       Kütüphanedeki iki karma, aramanın baktığı önekleri paylaştığında, bir palimpsest
++       kodlanandan farklı bir diziye çözülebilir; adaylar bibliyografyanın
++       bayt sırasında denenir. Daha uzun karma değerleri ve kadanslar bunu daha seyrek kılar.

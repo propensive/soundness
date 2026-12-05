@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 197ddfd7d976c3090927fb7db5492691
++ `Linux`, `Posix`, `MacOs` ve `Windows` belirli sistemlerin platformlarıdır. `Local` ise
++ program hangi makinede çalışıyorsa onun platformudur: kökü `%` ya da
++ bir `Drive` olan, ayırıcısı çalışan sistemin ayırıcısı olan ve bir ad için kuralları
++ hepsinin en katısı olan kendine ait bir platform; böylece bir `Path on Local` program nerede çalışırsa çalışsın geçerlidir.
++ Herhangi bir sistemde çalışması gereken kod, yollarının türünü `on Local` olarak belirtir. [Adlar](names.md),
++ her platformun bir öğe için kurallarının nasıl belirtildiğini ve denetlendiğini açıklar.

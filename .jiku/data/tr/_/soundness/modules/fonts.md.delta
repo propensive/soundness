@@ -1,0 +1,421 @@
+jiku 2 language
+
+@ 0 1 0 196871f51407b50a0fd9ef561730abb3
++ ## Yazı tipleri
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Hakkında
+
+@ 0 4 0 1c7d09a75befebc9117f416470e2a31b
++ Bir [TrueType ya da OpenType](https://en.wikipedia.org/wiki/TrueType) yazı tipi dosyası, iyi tanımlanmış
++ bir iç yapıya sahip ikili veridir: glif tabloları, eşlemeler ve ölçüler. Burada doğrudan
++ okunur. Bir `Sfnt` herhangi bir bayt kaynağından yüklenir, karakterleri gliflere çözümler ve
++ tipografi kodunun en sık sorduğu soruyu yanıtlar: bu metin bu yazı tipinde ne kadar geniş?
+
+@ 0 3 0 0bf1ab2597d2fa86020b9adf8d700a42
++ Dosyanın üzerinde, bir `Typeface` bir yazı tipi ailesini adlandırır. Bir `Face` bu aileden bir ağırlık, eğim ve
++ özellikler seçer. Bir `Typesettable` tedariki, yazı tipini adlandıran bir belgenin, ortamının onu
++ göstermek için gerektirdiği şeyi taşımasını güvence altına alır.
+
+@ 0 1 0 01ad52292ddeaf761bbf349bc0bb68d0
++ ### Yazı tipi ölçüleri üzerine
+
+@ 0 4 0 0acdceb5d8d6cbbf0a1515514cfbc2a7
++ Metnin bir genişliği yoktur. *Bir yazı tipindeki* metnin vardır. Bir başlığı yerleştirmek, bir düğmeyi boyutlandırmak
++ ve bir satırı bir ölçüye sığacak şekilde bölmek, her biri yazı tipi dosyasının içinde,
++ karakterlerden gliflere bir eşleme aracılığıyla dizinlenen tablolarda bulunan ilerleme genişliklerine ihtiyaç duyar. Bunlara ulaşmak genellikle
++ özünde belgelenmiş bir ikili biçimde tablo aramasından ibaret olan bir iş için getirilmiş bir çizim araç takımı gerektirir.
+
+@ 0 4 0 1db3d07d92174573130a0aa6990e5f43
++ Burada biçim doğrudan ayrıştırılır. Yazı tipi bir değerdir, tabloları tembel olarak okunur ve
++ ölçüleri sıradan metot çağrılarıdır. Tablolarından ayrıştırılan ve her değeri türlü olan bir yazı tipi
++ [yapı gereği güvenliği](../../philosophy/safety-by-construction.md) izler: geçersiz bir yazı tipi
++ ilk kullanımda değil, yüklendiğinde reddedilir.
+
+@ 0 1 0 19c6640c8bea873815109d890d75ca79
++ Her şey `soundness` paketinden gelir:
+
+% 2 1 0 128d8a54c105d7d2054418bec79c5bc7
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 1c12ab31bcd37e111a8d347c926cdc5c
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 1 1 0 136db627b754cbf6014cc8648b37c4d8
+
+@ 0 2 0 1f7a557352339ef9106bd192f0db9b81
++ Bu sayfadaki örnekler, belgelerle birlikte dağıtılmayan yazı tipi dosyalarını okur; bu yüzden
++ derlenirler ama çalıştırılmazlar.
+
+@ 0 1 0 184bebeda3a1278a1e94e2cdf9cd45cc
++ ### Bir yazı tipi yüklemek
+
+@ 0 4 0 1d447e8afa7172e415e6293805f248b5
++ `Sfnt`, bir yazı tipini akış olarak okunabilen herhangi bir bayt kaynağından okur: bir dosya, bir sınıf yolu kaynağı, bir URL.
++ Ad, biçimin kendi adıdır. Bir *sfnt*, TrueType ve OpenType'ın paylaştığı tablo kapsayıcısıdır.
++ İki özelleşme tablolarıyla ayırt edilir. Bir `CFF ` tablosu PostScript
++ dış hatları anlamına gelir; dolayısıyla yazı tipi bir `Opentype` olur. Aksi hâlde bir `Truetype` olur:
+
+% 2 1 0 14fcdf6e41a644610c80dcff1bb4eb69
+
+% 3 1 0 06dded3e3f2ce79d1b962f4f0ed2cb94
+
+% 4 1 0 096fe8d1ec905e071e4a658fbba52dc8
+
+% 0 1 0 1c6ebcc10acd18391d9e394993a97f61
+
+% 0 1 0 064ac20a457139d007dfe72d72eb75b1
+
+% 0 1 0 0d79efca8497f91c00657e452fec8cf6
+
+% 0 1 0 0a2bdff8d0b9d9c20cb179eff936cf2a
+
+% 0 1 0 0d55aa34b09aefd21380c9b578ecaced
+
+% 1 1 0 0a01288dae5353f4163630af4585cde3
+
+@ 0 3 0 0e1202442ae777d5142aa3cbc72466bc
++ Baytlardan bir yazı tipi oluşturmak başarısız olamaz. Tablolar tembel olarak ayrıştırılır; dolayısıyla yazı tipi
++ olmayan ya da bir işlemin ihtiyaç duyduğu bir tablodan yoksun bir dosya, o tablo ilk okunduğunda
++ sorunu adlandıran bir `Font.Error` bildirir.
+
+@ 0 1 0 170b6f5a2f39a0b3107a054817024305
++ ### Metni ölçmek
+
+@ 0 2 0 1921db5e070a2da11a71b12fb828d022
++ `width`, bir metni yazı tipinde ölçer. `em` cinsinden bir [nicelik](quantities.md) döndürür; bu,
++ fiziksel bir genişlik vermek için punto boyutuyla çarpılan, yazı tipine göreli birimdir:
+
+% 2 1 0 1b0107e7d9d7dac30bbb0727e69e66b4
+
+% 0 1 0 033d21904ea611cc1a5f7d5c7562497a
+
+% 1 1 0 178ed71cac591daf109a88465cb99225
+
+@ 0 2 0 16bfd56ca35cc33209f0e38dcd108c76
++ Sonuç türlü bir nicelik olduğundan, bir em genişliği piksel ya da punto cinsinden bir ölçümle
++ karıştırılamaz. Onu bir yazı tipi boyutuyla ölçeklemek açık bir aritmetik işlemdir.
+
+@ 0 1 0 13b9ea5cb448bc6b094a8fee3bd30e77
++ ### Glifler
+
+@ 0 2 0 06945081ca7edf3601d9938f306b1613
++ Karakterlerle ilgili sorular glif mekanizmasından geçer. Bir karakter kendi glifine çözümlenir
++ ve her glif, yazı tipinin tasarım birimleri cinsinden ilerleme genişliğini ve sol yan boşluğunu taşır:
+
+% 2 1 0 04ce6a901eb6a984115dedf6a05b2244
+
+% 0 1 0 083fe5ee2fb372721b2bef84e86fbef0
+
+% 1 1 0 00213769db73c92310ab69977237f8f3
+
+@ 0 1 0 0b8ed80a318b5c51083c75179d2eef82
++ Yazı tipinin okuduğu her tablo, aynı adlı bir metottur ve ilk kullanımda ayrıştırılır:
+
+% 2 1 0 09da1ee7c45ed4d30aeb03d5f58fa2d9
+
+@ 0 12 0 083eb089b91ffa6712e178056dfbc2dd
++ column  Tablo
++ column  Metot
++ column  Verdiği
++ row  `head`  `head`  tasarım birimlerini em'lere bağlayan em başına birim sayısı; glif sınırlayıcı kutusu
++ row  `hhea`  `hhea`  dikey yerleşimin ihtiyaç duyduğu yükseliş ve iniş yükseklikleri
++ row  `hmtx`  `hmtx`  her glifin ilerleme genişliği ve sol yan boşluğu
++ row  `cmap`  `cmap`  karakterlerden gliflere eşleme
++ row  `maxp`  `maxp`  glif sayısı
++ row  `name`  `name`  `fontName` ve `familyName` olarak adlar ve açıklamalar
++ row  `post`  `post`  italik açısı, alt çizgi konumu ve kalınlığı, eş aralıklılık
++ row  `OS/2`  `os2`  ağırlık ve genişlik sınıfları, tipografik ölçüler, gömme hakları
++ row  `fvar`  `fvar`  değişken bir yazı tipinin eksenleri ya da `Unset`
+
+% 1 1 0 097657c6cda2ce4c1ea79a59b9c4e404
+
+@ 0 4 0 0858defb23198510128d5191edf0d918
++ Karakterlerden gliflere eşleme, yazı tiplerinin gerçekte kullandığı `cmap` alt tablo biçimlerini kapsar
++ ve en iyi alt tablo, mevcut olan ilkini almakla değil, Unicode tercihine göre seçilir.
++ Yazı tipinin eşlemediği bir karakter, bir hata ya da yanlış bir glif değil, eksik glifi
++ verir.
+
+@ 0 1 0 0ea57ce7cfe5057409beccf90225baf5
++ ### Adlar ve üst veri
+
+@ 0 3 0 19b307d0db07a28510cb2d6681911a33
++ Bir yazı tipi kendini `name`, `post` ve `OS/2` tablolarında tanımlar ve bu tanımlar tahmin edilmek
++ yerine doğrudan okunur. Adlar [isteğe bağlı][optional] değerlerdir, çünkü bir yazı tipinin bunları
++ kaydetmesi gerekmez:
+
+% 2 1 0 1cdf499e775738301064073102c77ad8
+
+% 0 1 0 1d600548f39d108e047f0fc30f5df4ff
+
+% 0 1 0 0aaccda59c7502cc149f9f4041d7fbca
+
+% 1 1 0 011050679ccddfbe1e0928d1bcd29ede
+
+@ 0 3 0 0100e449390a55851597acc60b99ca1e
++ Kayıtlar hem UTF-16BE hem de Macintosh kodlamalarından çözülür; birkaçı mevcut olduğunda Windows-İngilizce
++ tercih edilir. Ağırlık, tipografik ölçüler, x yüksekliği ve gömme hakları `OS/2` tablosundan gelir;
++ bu da tam olarak bir [PDF](pdf.md) yazı tipi tanımlayıcısı oluşturmanın gerektirdiği şeydir.
+
+@ 0 1 0 13be68ab1d9be39206559812d056a8e2
++ ### Yazı tipi aileleri ve yüzler
+
+@ 0 5 0 170cdb13a80c86df0c6ab5f9c6a40c0e
++ Bir yazı tipi dosyası bir şeydir. Bir belgenin *adlandırdığı* yazı tipi başka bir şeydir. `Typeface["Inter"]`,
++ aile adıyla belirtilen bir yazı tipidir ve bu ad aynı zamanda onun türüdür, `Typeface of "Inter"`; böylece bir yazı tipi
++ kod derlenirken bir başkasından ayırt edilebilir. Bir `Face`, yazı tipinin nasıl dizileceğini
++ söyler: ağırlığı, eğimi ve genişliği, değişken bir yazı tipinin diğer eksenlerindeki konumları ve
++ açılacak ya da kapatılacak yerleşim özellikleri. Yazı tipinin nereden geldiği hakkında hiçbir şey söylemez:
+
+% 2 1 0 16eee1665012387a16fdd5c898b973f5
+
+% 0 1 0 0781f4d0e601de1e1bcc03a6fa7309ba
+
+% 0 1 0 00754da6a1d62e9c1a444c8588884403
+
+% 0 1 0 19c490d72ab4977a11f16daead909587
+
+% 0 1 0 07d2ba9e5b268bf8072b62ba4889754c
+
+% 1 1 0 030b195fd7b810331a9a2fa42b711b88
+
+@ 0 1 0 04b627a91f0bea4506d575bd83e435ff
++ Bir yüzün şu nitelikleri vardır:
+
+% 2 1 0 15c7829aae99e3c8100f40990e5a13a1
+
+@ 0 8 0 15df2ecb1aa949a4036d08063704a643
++ column  Nitelik
++ column  Değerler
++ column  Ayarlandığı yer
++ row  ağırlık  1–1000, CSS ile OpenType'ın paylaştığı ölçek, `Weight.Thin` ile `Weight.Black` arası  `thin` … `black`, `weighing(weight)`
++ row  eğim  `Upright`, `Italic` ya da bir açıyla `Oblique`  `upright`, `italic`, `oblique(angle)`, `slanted(slant)`
++ row  genişlik  normal genişliğin yüzdesi  `condensed`, `expanded`, `stretched(stretch)`
++ row  varyasyon  değişken bir yazı tipinin eksenindeki bir konum  `varying(axis, value)`
++ row  özellikler  açık ya da kapalı OpenType yerleşim özellikleri  `enabling`, `disabling`, `featuring`
+
+% 1 1 0 1ca8eef12fe1d5ad12f6975c4432414b
+
+@ 0 5 0 14ba444919346e500cc07e5139d36236
++ Değişken bir yazı tipinin kayıtlı ağırlık, genişlik ve italik eksenleri ilk üçü aracılığıyla ayarlanır;
++ böylece statik ve değişken bir yazı tipi aynı şekilde istenir. Bir `Variation` optik boyut ve bir
++ yazı tipinin kendi eksenleri içindir. Özellikler OpenType etiketleriyle adlandırılır. Stilistik kümeler,
++ `Face.Feature.stylisticSet(n)`, ve karakter varyantları, `Face.Feature.characterVariant(n)`,
++ numaralandırılır:
+
+% 2 1 0 1a09f17bbfb130e3091ebf5039cf72ca
+
+@ 0 1 0 16303dc7adffe3361d5d64667659ae52
++ column  Özellik
+
+% 0 1 0 149748a466abfd5a142dc31eb38f88c8
+
+% 0 1 0 039a272f51f0dfa001944e1897169e20
+
+% 0 1 0 18e036ef8aad25d00531e97fb1614936
+
+% 0 1 0 1be5850371188bda1eaf1f5b7e9d625c
+
+% 0 1 0 04d520a3c3d3ab0105061ca63593ff2d
+
+% 0 1 0 07a4ae450499a23f1c9d147a42ad0b5c
+
+% 0 1 0 1660490d5db095930aff49f112a82405
+
+% 0 1 0 11f034b65c64ebd208f417d214151506
+
+% 0 1 0 1c6e3a4bd217da4707bd6585e6e9f85d
+
+% 0 1 0 1df64e3e08cdab8a081697aa958779de
+
+% 0 1 0 03c0e4af295ce0100b8ade4c8c0648e9
+
+% 0 1 0 17b19dff9877af3e1da091f9685139a6
+
+% 0 1 0 0436f68d8837ca2e08f68491f9b76396
+
+% 0 1 0 1fe9b32ee11eca6618fe3efa53cfb469
+
+% 0 1 0 00e4b269adf1f8d11d99ec9a5ad3c648
+
+% 0 1 0 034a8631cc285c810a0f2a6bac4a0b7b
+
+% 0 1 0 1c87e76bb51c86711dee45dde264b620
+
+% 0 1 0 0dd5bf0910e1baf70cd222ac57cc4d8c
+
+% 1 1 0 07961875a2a9c6530f742e499a16f22a
+
+@ 0 1 0 063aadf845bfda501f9d231bed212a13
++ ### Bir yazı tipi sağlamak
+
+@ 0 4 0 05f751115e67bd770666cd634a3399cb
++ Bir yazı tipini adlandırmak, onu belgenin gösterildiği yerde kullanılabilir kılmaz. Yazı tipi olmayan bir
++ tarayıcı başka birine geri döner ve bir PDF görüntüleyicisi yerine başkasını koyar. Bir tedarik bu boşluğu kapatır. O,
++ yazı tipi için *bir ortamda* bir `Typesettable` örneğidir. O ortamın yazı tipini nasıl edindiğini
++ ve ardından hangi yüzleri dizebileceğini söyler. Bir [given][given] olarak bir kez bildirilir:
+
+% 2 1 0 13cf1c35ba1d64dd1844d273e72af06e
+
+% 3 1 0 04a3c4b0a590f556090abb6510b1fa46
+
+% 4 1 0 1662daf228b3bf87148c6e31fd322d04
+
+% 0 1 0 0d22a197a63cd0b7167652635f1b106b
+
+% 0 1 0 0e1275326cb60c280165229d583bf6ea
+
+% 0 1 0 1312d3f61315f1391b512e957a956203
+
+% 0 1 0 0ea4f736d80a946402c79fff150d45cc
+
+% 1 1 0 0ef4992aca79be9500513da5ab5aa803
+
+@ 0 6 0 1136259f8a78123301b64c6e9fa590dd
++ Bir yazı tipi dosyası herhangi bir belgede taşınabilir; dolayısıyla gömülü bir tedarik, her ortamın
++ ortamı olan `in Medium` olur. Kapsamı, yani sunduğu ağırlıklar, eğimler ve genişlikler, değişken bir yazı tipinin
++ eksenleri ve `GSUB` ve `GPOS` tablolarının gerçekleştirdiği özellikler, dosyadan
++ okunur. Normal, kalın ve italik gibi birkaç dosya, kapsamı bunların birleşimi olan tek bir tedarik
++ oluşturur. Diğer tedarik türleri tek bir ortama aittir ve onun aracılığıyla bildirilir; her biri
++ sahip olduğu bildirilen kapsamla, çünkü okunacak bir dosya yoktur:
+
+% 2 1 0 1e722494e29bd55d0e9850e80d704b19
+
+@ 0 1 0 1fdb15b8a883954b0e34d2b01f62f23c
++ column  Tedarik
+
+% 0 1 0 0e1d2d21faa90afb0f12aa2985abcfe8
+
+@ 0 8 0 0afb133a660a5cfb03bba8582e9e2900
++ column  Yazı tipinin geldiği yer
++ column  Kapsam
++ row  `Typesettable.embedded(files)`  `Medium`  belgede taşınan dosyalar  dosyalardan okunur
++ row  `Web.linked(url, coverage)`  `Web`  bir URL'deki yazı tipi dosyası  bildirilir
++ row  `Web.imported(url, coverage)`  `Web`  yazı tipini bildiren bir stil sayfası  bildirilir
++ row  `Web.local(coverage)`  `Web`  okuyucunun kurduğu bir yazı tipi  bildirilir ya da bilinmez
++ row  CSS genel aileleri  `Web`  bildirim olmadan tarayıcı  her yüz
++ row  PDF'nin standart on dördü  `Print`  bildirim olmadan görüntüleyici  standardın tanımladığı yüzler
+
+% 1 1 0 14b02fabf539539c0729e5ac52de9a60
+
+@ 0 1 0 0d9b04873cd1112d0637e18bb170fbdd
++ ### Yazı tipleri
+
+@ 0 6 0 166c7375d39c73b100cbc41eb494fc8a
++ Bir `Font`, bir ortamda, yazı tipi için kapsamdaki tedarikle eşleştirilmiş bir yüzdür: bir tarayıcı için
++ bir `Font in Web`, bir PDF için bir `Font in Print`. Bir çizicinin bir yazı tipini kabul ettiği
++ tek biçimdir. Yalnızca kapsamda bir tedarik bulunduğunda oluşturulabilir; dolayısıyla bir belge
++ taşımadığı bir yazı tipini adlandıramaz. Ayrıca yalnızca tedarikin kapsadığı bir yüz için
++ oluşturulabilir. Yalnızca dik biçimi olan bir dosyadan italik ya da `onum` içermeyen bir yazı tipinden eski stil rakamlar istemek,
++ sentezlenmiş ya da sessizce yok sayılan bir çizim değil, eşleştirme anında bir `Font.Error` hatasıdır:
+
+% 2 1 0 07c0ae2491c31f3e12eae3a0619e37a3
+
+% 3 1 0 0e663ab9a6a3e2b811bbf7336a98fa5c
+
+% 4 1 0 07dc43d2d5ebec4001cb70df98f215f7
+
+% 0 1 0 11420e2d9610430e0b974703e2a09910
+
+% 0 1 0 19fc43e3d8184df012a078602dd4b0b0
+
+% 1 1 0 09c8b09b327284f514e2fca5f7e8f650
+
+@ 0 2 0 1ab724ce3b4f53c00fe14904bc055d65
++ Beklenen tür ortamı zaten adlandırıyorsa, bir şeklin `font` alanının yaptığı gibi,
++ `Font(face)` yeterlidir. Gerisini belge yapar:
+
+% 2 1 0 00caa8a6a785628a01ad2c3671f97544
+
+@ 0 5 0 1e44f105d9a4d1e51b75f995afba61a7
++ column  Belge
++ column  Yazı tipleriyle yaptığı
++ row  SVG  yazıları için `@font-face` kurallarını tanımlarına yazar
++ row  stil sayfası  kuralları `Css.fontFace` aracılığıyla kazanır
++ row  PDF  dosyayı gömer ya da standart on dört yazı tipinden birini adlandırır
+
+% 1 1 0 18be5e42853a462506d6e74fdd620acc
+
+@ 0 1 0 1c0755760617a13b1cba487a8c502042
++ ### Kod derlenirken denetim
+
+@ 0 2 0 02dfa0ef019f355207489b72704f01aa
++ Sınıf yolundaki bir yazı tipi dosyası, herhangi bir şey çalışmadan önce denetlenebilir. Bir sınıf yolu
++ kaynağından oluşturulan bir tedarik, kaynağın yolunu kendi `Locus` değeri olarak tutar:
+
+% 2 1 0 1b5dcc4eea9aed971bbc9f224523dfa9
+
+% 0 1 0 1460ddc5c9f921c51716cc9f0e2f9d0b
+
+% 1 1 0 163bee94799195f6042bd621847d7db1
+
+% 0 1 0 050fdae1e4ca202e108898a80eabc864
+
+% 0 1 0 0d6947ede1c4862615f0a5bb3a0870d0
+
+% 1 1 0 1365c3dc533fc1291ddd53f18bfceed5
+
+@ 0 8 0 03212bdebf43229711e5c8e302b63721
++ Bu arada bir yüz, kodun ne istediğini türünde kaydeder. `inter.bold.italic`, tür üyeleri olarak
++ `700` ağırlığına ve `"italic"` eğimine sahiptir ve
++ `.enabling(Face.Feature.OldstyleNumerals)`, ihtiyaç duyduğu özelliklere `"onum"` ekler. Böyle bir yüzden ve
++ böyle bir tedarikten bir `Font` oluşturulduğunda, derleyici dosyayı okur, kapsamını tam olarak
++ çalışma zamanının yapacağı gibi türetir ve dosya yüzü dizemiyorsa eşleştirmeyi aynı iletiyle
++ reddeder: dosyada olmayan bir ağırlık, eksik bir italik, tablolarının gerçekleştirmediği bir
++ özellik. Hata bu durumda, tarayıcıda bir geri dönüş değil, dosyanın ve isteğin adlandırıldığı
++ bir derleme hatasıdır.
+
+@ 0 2 0 03676d3a8be6b6180eeabb22aed45d58
++ Yalnızca statik olarak bilinen şey statik olarak denetlenir. Geri kalan her şey denetimi
++ çalışma zamanındaki, her zaman çalışan eşleştirmeye bırakır:
+
+% 2 1 0 119aa96ccd8073031312939b3f997fc3
+
+@ 0 6 0 16a25886faf29ad607e9bbf50ccffc09
++ column  Kod derlenirken denetlenir
++ column  Yalnızca çalışma zamanında denetlenir
++ row  adlandırılmış bir ağırlık, `inter.bold`  hesaplanmış bir ağırlık, `inter.weighing(weight)`
++ row  adlandırılmış bir özellik, `Face.Feature.OldstyleNumerals`  bir etiketten bir özellik, `Face.Feature(t"ss03")`
++ row  türü isteğini kaydeden bir yüz  düz `Face of "Inter"` olarak belirtilmiş bir yüz
++ row  bir sınıf yolu dosyasından bir tedarik  diğer her tedarik
+
+% 1 1 0 05d7bda3cc4501c2089cf797e1801ec4
+
+@ 0 1 0 06542912d221f15b07ee5d9b67b05042
++ ### Alt kümeleme
+
+@ 0 2 0 18cba5cb55b35ae51cac789842ec6517
++ Bir sayfalık metni çizmek için bütün bir yazı tipini gömmek savurganlıktır ve çoğu zaman izin verilmez. `subset`,
++ yalnızca belirli bir karakter kümesinin ihtiyaç duyduğu glifleri içeren yeni bir TrueType yazı tipi oluşturur:
+
+% 2 1 0 151a6cab32dd27fc16aa9ea93470bd62
+
+% 0 1 0 0c030e5fd7e8f69e0e6cf05bf6dd27f5
+
+% 1 1 0 1e0288c008943af31acb9fb8d48da7cc
+
+@ 0 4 0 0cf204982328682a0d64ba4d7cb47438
++ Alt kümeleme yalnızca bir metnin eşlendiği glifleri tutmaktan ibaret değildir. Bileşik bir glif
++ başkalarından birleştirilir; dolayısıyla tutulan küme, bileşim altındaki geçişli kapanıştır.
++ Glif dış hatlarının kendisinden hesaplanır; böylece aksanlı bir karakter, çizildiği bileşenleri
++ korur.
+
+@ 0 5 0 1efba5096bc0255c0e04f220aaad98d4
++ Glifler yeniden numaralandırılmaz da. Atılan glifler numaralarını korur ve kaldırılmak yerine boş
++ dış hatlarla bırakılır; böylece karakter eşlemesi, ölçüler ve bir glifin bir başkasına yaptığı her
++ başvuru yeniden yazılmadan geçerli kalır. Diğer her tablo değişmeden
++ aktarılır. Sonuç, sağlama toplamları dahil eksiksiz ve geçerli bir yazı tipi dosyasıdır ve bir
++ [PDF](pdf.md) içine gömülmeye hazırdır.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### İlgili konular
+
+@ 0 6 0 1314f48040956fac1182a96b96409f90
++ - [PDF](pdf.md), yazı tiplerini ve alt kümelerini belgelere gömer.
++ - [SVG](svg.md) ve [CSS](css.md), bir tedarik için `@font-face` kuralları taşır.
++ - [Nicelikler](quantities.md), metnin ölçüldüğü `em` birimini açıklar.
++ - [Sınıf yolu](classpath.md), bir yazı tipinin yüklendiği kaynakları açıklar.
++ - [Metin](text.md), genişliği ölçülen metni açıklar.
++ - [Grafikler](charts.md), etiketlerini bir yazı tipinin ölçüleriyle ölçer.

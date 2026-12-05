@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 11 0 1f902bd79280361b10ba58acbbd8d7cb
++       Bir hata, bolt kodunu oluşturan üç numarayla tanımlanır. `module`, `bolt` kayıt
++       numarasıdır, `doc/errors` içindeki `bolt.tel` dosyasının kaydettiği gibi;
++       `number`, hatanın o kütüphane içindeki kendi numarasıdır; hata türü yazıldığında boştaki
++       bir sonraki numaradır ve asla yeniden kullanılmaz (emekliye ayrılan bir numara, işaretlenmiş olarak kayıtta kalır);
++       `variant` ise hatanın nedeninin numarasıdır — `Reason` case'inin `number`'ı; bu enum
++       `Clarification`'ı genişletir — ya da hatanın nedeni yoksa 0'dır. Hata,
++       nedeni ve olağan çareleriyle birlikte `doc/errors/<module>.<number>.md` adresinde belgelenir;
++       böylece bir kullanıcının raporundaki `↯/s.25.1` tahmin edilmek yerine aranıp bulunabilir. `Error(message)`
++       olarak yazılan bir hatanın `module = 0`'ı vardır: kodu yoktur ve `getMessage` bunun yerine
++       bileşenini önek olarak ekler. Kod, `[↯/s.25.1.2]` önekinde görünür: `#labelled`'ın,
++       `getMessage`'ın ve derleme zamanı `halt`'ının önekinde.
+
+@ 0 3 0 18479486cd81994d11e7509da0fbbecc
++       Soundness kodlarının her birinin ne anlama geldiğinin kaydı `doc/errors` içindeki
++       `bolt.tel` dosyasıdır; [bolt](https://github.com/propensive/bolt) deposundaki kod dizini
++       bu dosyayı gösterir.

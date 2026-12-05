@@ -1,0 +1,142 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0e19b7240e172a6e1463acb32379e7ac
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 063a3596783b20131d69b01224a6e921
++ info   bir değer olarak tuş basımı: bir karakter, adlandırılmış bir tuş ya da değiştiricilerle basılı tutulan bunlardan biri
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 5 0 0efe6de3f1f70f371af3ddfbeb67db53
++     _Clavichord_, Soundness'ta bir tuş basımını okuyan ya da üreten her şeyin paylaştığı tuş
++     sözcük dağarcığıdır. Terminaller ve tarayıcılar bir tuş basımının *ne olduğu* konusunda hemfikirdir,
++     yalnızca nasıl kodlandığı konusunda ayrışırlar; bu yüzden model ikisinden de ayrı olarak burada yaşar: profanity
++     bir terminalin kaçış dizilerini `Keypress` değerlerine çözer, tarantula ise bunları WebDriver
++     protokolünün tanımladığı tuş eylemleri olarak işler; hiçbiri diğerinden haberdar değildir.
+
+@ 0 4 0 0ea79d899386dc941817dbf5c87a79db
++     Bir `Keypress`; sıradan bir karakter, bir fonksiyon tuşu, adlandırılmış düzenleme tuşlarından biri,
++     başka bir adı olmayan bir kaçış dizisi ya da bunlardan birinin, birlikte basılı tutulan değiştiricilerle sarılmış hâlidir.
++     Bir değiştirici yalnızca anlamlı biçimde değiştirilebilecek olanı kabul eder; bu yüzden tür, hiçbir klavyenin
++     üretemeyeceği tuş basımlarını dışlar.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 15d368505870e3a012812d963994c34f
+
+% 0 1 0 169a12b3996d22b0179b7a905e7e6d82
+
+% 0 1 0 19bf92dcb243647102e720d640f1e9a4
+
+% 0 1 0 0b529f0937e59b90116797642b8bff06
+
+% 0 1 0 1fbd72a8ddff10a310486df01b93ba27
+
+% 0 1 0 031a60e29e1b9e9d11d4498a3d7ad264
+
+% 0 1 0 00a9c40e90ef63420dc566ed2819459e
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 2 0 0988c78676b29c9616fc770106d48833
++     Kütüphanenin her platform için tek bir kaynak kümesi vardır, `clavichord.core`, ve
++     her şey `soundness` şemsiyesine dışa aktarılır.
+
+% 0 1 0 1797ecdbacccb8871a70287d860932f0
+
+@ 0 1 0 01ef4a600c61beaf0db47951246721ff
++ entry .Keypress   basıldığı hâliyle bir tuş: bir karakter, adlandırılmış ya da fonksiyon tuşu veya değiştiricilerle basılı tutulan biri
+
+% 0 1 0 0d66ee75ebc1a706051aa7278dbe12c1
+
+@ 0 1 0 1a3edbe14cc6ae741f850ab21f80c425
++       Durumları şunlar olan bir enum:
+
+@ 0 2 0 164ff5b4798d5ad01ed5a77a37e7f4f0
++       - adlandırılmış düzenleme tuşları, `Tab`, `Enter`, `Backspace`, `Delete`, `Escape`, `Insert`,
++         `Home`, `End`, `PageUp`, `PageDown`, `Left`, `Right`, `Up` ve `Down`; her biri aynı zamanda bir
+
+% 0 1 0 0c023f29c103ce7915204d8d2c7a5a22
+
+@ 0 9 0 048c1278fbb3e30907f1874e107d9609
++       - `CharKey(char)`, sıradan bir karakter; shift varsa zaten uygulanmıştır (shift ile basılmış bir
++         `a`, `CharKey('A')` olur);
++       - `FunctionKey(number)`, `F1`'den `F12`'ye ve ötesi;
++       - `EscapeSeq(id, content*)`, başka adı olmayan bir kaçış dizisi; son
++         tanımlayıcı karakteri ve parametreleriyle;
++       - ve sabit bir sırayla dışa doğru iç içe geçen değiştiriciler: bir düzenleme ya da fonksiyon
++         tuşunun `Shift`'i; bunların ya da bir `Shift`'in `Alt`'ı; bunların, bir `Alt`'ın veya bir denetim kodunun
++         taşıyabileceği karakterlerden birinin (`'A'`–`'Z'`, `'['`, `'\\'`, `']'`, `'^'`,
++         `'_'` ve `'@'`) `Ctrl`'ü; ve diğer değiştiricilerin ya da tuşların herhangi birinin `Meta`'sı.
+
+@ 0 3 0 0657a17d75c0e35919d9a6890a72b74b
++       Değiştiricilerin parametre türleri bu sırayı izler; bu yüzden `Shift(CharKey('a'))` ve
++       `Alt(Ctrl('C'))` derlenmez: `Ctrl(Alt(Left))` bu kombinasyonu yazmanın tek yoludur
++       ve bir eşlemenin yalnızca birini dikkate alması yeterlidir.
+
+% 2 1 0 0d8b1e8e210b2d1508ab325110f737a3
+
+% 3 1 0 041f8e6f552a761003d54f0f1074e4bb
+
+% 0 1 0 1f7168d7f274c1161a30132b4f38702f
+
+% 0 1 0 0a196065917af3f7001103e8390ad348
+
+% 0 1 0 1ddd345b3dbcedbb039244e6b992d4c0
+
+% 0 1 0 068952870237f92419293fde76cf245e
+
+% 1 1 0 0ebd7dddb460b16415faa26ac9806383
+
+@ 0 2 0 1195a3af426db294001d85d0d1be812f
++       Bir tuş basımı (`.showable`), her tuş ve değiştirici için köşeli parantez içinde bir Unicode simgesiyle
++       gösterilir ve değiştirdiği şeye `+` ile bağlanır.
+
+% 0 1 0 1c9d1c65cabd3eb50d6a5eb7ea530f12
+
+@ 0 1 0 078b40196188994018974d296aff8a3b
++   entry .Editing   adlandırılmış on dört düzenleme tuşunun işaretleyici trait'i
+
+% 0 1 0 19f0e0850734ee0607af1e6b11e19e4c
+
+@ 0 6 0 16c530073929bb3810a7ef935b69b3ae
++       `Escape`, `Left`, `Right`, `Up` ve `Down` her biri onu genişletir. Durumların tekil türlerinin
++       bir birleşimi değil de nominal bir işaretleyicidir; böylece durumlara şemsiyenin dışa aktarma
++       yönlendiricileri üzerinden, `soundness.Keypress.Enter` gibi, ulaşıldığında da onları kabul eder.
++   entry .EditKey   adlandırılmış düzenleme tuşlarından herhangi biri: `Keypress & Keypress.Editing`
++       `Shift`, `Alt`, `Ctrl` ve `Meta`'nın fonksiyon tuşları dışında sarabileceği bir tuşun türü;
++       ayrıca yalnızca düzenleme tuşlarını işleyen bir metot için kullanılacak tür.
+
+% 2 1 0 16e50cf5e9d5283e1c6596040a22ec65
+
+% 3 1 0 18d471cf1506c5160340b77345b659db
+
+% 0 1 0 01c15004a9254e4705dd1d962ebd8f4e
+
+% 1 1 0 144cc6a51f545b640b7e21ec44708d2d
+
+@ 0 6 0 06a94eb15b160eb41e5cd8dc29505f20
++   entry .showable   bir tuş basımını tuş ve değiştirici başına köşeli parantezli bir Unicode simgesiyle gösterir
++       Shift `[⇧]`, Alt `[⌥]`, Ctrl `[⌃]` ve Meta `[⌘]` olarak gösterilir; her biri değiştirdiği şeye
++       `+` ile bağlanır. Düzenleme tuşları `[⇥]`, `[↵]`, `[⌫]`, `[⌦]`, `[⎋]`, `[⎀]`,
++       oklar `[↑]` `[↓]` `[←]` `[→]`, Home için `[↖]`, End için `[↘]` ve sayfa tuşları için `[⇞]` `[⇟]`
++       olarak gösterilir. Bir karakter kendisiyle köşeli paranteze alınır, boşluk hariç: `[␣]`; bir fonksiyon tuşu
++       `[F5]`; bir kaçış dizisi ise `[⎋R]` olur ve içeriğini değil, tanımlayıcısını gösterir.
+
+% 2 1 0 12a877f071a1d453010a6a5da1882093
+
+% 3 1 0 0f7718bab312c784163a8750f172c866
+
+% 0 1 0 17193a38b9c9f04b0d3beb8a79d0b32b
+
+% 0 1 0 13f3e03f02164f42177e61987e191e1d
+
+% 0 1 0 1f35362f0be6a3900e1e704277629d69
+
+% 1 1 0 1f47777353954f371d878b4fa9e4d53d

@@ -1,0 +1,298 @@
+jiku 2 language
+
+@ 0 9 0 036e669f10f280d305b19aa8ce0ed883
++     _Quantitative_, fiziksel bir niceliği — bir uzaklığı, bir kütleyi, bir hızı, bir enerjiyi —
++     **birimleri türünün parçası olan** bir `Quantity` olarak temsil eder. Bir `Quantity[Metres[1]]` bir uzunluk,
++     `Quantity[Metres[1] & Seconds[-1]]` bir hızdır ve boyut analizini derleyici yapar: bir
++     uzunluğa bir süre eklemek, iletisi uyuşmazlığı sözcüklerle adlandıran bir derleme hatasıdır;
++     bir kuvveti bir uzunlukla çarpmak, türü sizin yerinize hesaplanan bir enerji verir;
++     aynı boyutun farklı birimlerindeki nicelikler — fit ve metre — karşılaştıklarında
++     kendiliğinden dönüştürülür. Bunların hiçbiri çalışma zamanına kalmaz: bir `Quantity` opak bir
++     `Double`'dır, her işlem `inline`'dır ve test paketi, aritmetiğin bayt kodunu inceleyerek
++     bunun yalın `Double`'ın üreteceği `dadd`/`dmul` ile aynı olduğunu doğrular.
+
+@ 0 5 0 1270b3ab6251f4191a8cf30e3427bcb5
++       Her birim, kuvveti üzerinde bir tür kurucusudur; kuvvet bir `Nat`'tır (bir `Int & Singleton`): `Metres`
++       `Distance`'ın SI birimidir; `Metres[2]` metrekare, `Metres[-1]` ise metre başınadır.
++       Bir `Measure` bunlardan biri ya da birkaçının kesişimidir. SI temel birimleri burada
++       sealed trait olarak tanımlıdır — `Metres`, `Kilograms`, `Seconds`, `Amperes`, `Kelvins`, `Candelas`,
++       `Moles` — ve `quantitative.units` emperyal, zaman ve tipografik birimleri ekler (`Feet`,
+
+@ 0 10 0 14a6a862826dd1550c529a16066d1381
++ entry .Metres   metre, `Distance`'ın SI ve asıl birimi: `Metres[power]`
++     Sembolü `m` (`Designation.metres`); karışık birimli uzaklıkların dönüştürüldüğü birim.
++ entry .Kilograms   kilogram, `Mass`'ın SI ve asıl birimi: `Kilograms[power]`
++     Sembolü `kg`: `Designation`'ı `Kilo` önekli `g`'dir; bu yüzden birim *değeri*
++     `Gram`'dır (kilogramın binde biri) ve bir kilogram `Kilo(Gram)` olarak yazılır.
++     Kütleler her zaman kilograma normalleştirilir ve kilogram cinsinden gösterilir.
++ entry .Seconds   saniye, `Time`'ın SI ve asıl birimi: `Seconds[power]`
++     Sembolü `s`. `Seconds[1]` aynı zamanda bir `Radix.Regular`'dır; böylece SI saniyesi, sıradan bir birim
++     olarak kalırken bir aviation zaman aralığının ya da zaman damgasının bir basamağı olabilir.
++ entry .Amperes   amper, `Current`'ın SI ve asıl birimi: `Amperes[power]`
+
+@ 0 7 0 090da8e53876670b0cc6f5c9a95d87b2
++       `Principal[dimension, unit]`, iki birim karşılaştığında o boyuttaki bir niceliğin
++       normalleştirildiği birimi adlandırır: `2*Metre + 2*Foot` ve `2*Foot + 2*Metre` ikisi de
++       metre cinsindendir ve `(2*Metre)*(3*Foot)` metrekare cinsindendir, çünkü `Principal.distance`
++       `Metres`'ı adlandırır. Dönüşüme de aracılık eder: asıl olmayan iki birim arasında bir `Ratio`
++       bulunması gerekmez, çünkü her biri asıl birim üzerinden dönüştürülebilir. Yedi given
++       SI temel birimleridir; birden fazla birimi olan kendinize ait bir boyut, kapsamda bir
++       `Principal[MyDimension, MyUnits]()` given'ı gerektirir; aksi hâlde birimleri arasındaki aritmetik
+
+@ 0 9 0 0a402360e9d169921d9f974b618eb0f9
++ entry .Ratio   tek bir boyutun iki birimi arasındaki dönüşüm oranı, tekil bir `Double` türü olarak
++     `Ratio[From[1] & To[-1], rate]`, bir `To`'nun `From` cinsinden `rate` olduğunu söyler: `Ratio[Metres[1] &
++     Feet[-1], 0.3048]` (ya da eşdeğer olarak `Ratio[Feet[-1] & Metres[1], 0.3048]`; kesişimin
++     sırası önemsizdir) bir fitin 0,3048 metre olduğunu söyler. Oran bir *türdür*, bir
++     `Double & Singleton` literal'idir; bu yüzden given silinir ve dönüşüm, ifade ettiği tek
++     çarpmaya katlanır; `quantitative.units` içindeki her `ratio` given'ı
++     `erased` olarak bildirilir. Aritmetik makroları bir oranı örtük kapsam yoluyla bulur; çifti iki
++     sırada da dener, aksi hâlde boyutun `Principal` birimi üzerinden yönlendirir ve hiçbiri
++     yoksa bir derleme hatası bildirir: _both operands represent the physical quantity distance,
+
+@ 0 2 0 1554698b8040629c0c81ff377398f18e
++ entry .Metre   metre, bir `Metres[1]`: SI uzunluk birimi, bir `MetricUnit`
++     `5*Metre` beş metredir; `Kilo(Metre)` bir kilometre; `Metre*Metre` bir metrekare. Sembolü
+
+@ 0 19 0 0b3acd8653894ba915607927e59b8bd4
++ entry .Gram   gram, bir `Kilograms[1]`'in binde biri: kütle birim değeri, bir `MetricUnit`
++     SI kütle temel birimi, kendisi önekli bir birim olan kilogramdır; bu yüzden değer, diğer
++     bütün birimlerle tutarlılık için gramdır ve bir kilogram `Kilo(Gram)`'dır. Kütleler
++     her zaman `kg` cinsinden gösterilir: `(10.4*Kilo(Gram)/Second).show`, `10.4 kg·s¯¹`'dir.
++ entry .Second   saniye, bir `Seconds[1]`: SI zaman birimi, bir `MetricUnit`
++     `2*Second`; `Metre/Second` bir hız; `Milli(Second)` bir milisaniye. Sembolü `s`.
++     Nicelik olarak saat ve dakika `Quantity[Hours[1]](1.0)` ve `Quantity[Minutes[1]](1.0)`'dır,
++     çünkü `Hour` ve `Minute` adları aviation'ın tabanlarıdır.
++ entry .Byte   bayt, bir `Bytes[1]`: bilgi birimi, bir `MetricUnit`
++     `512.0*Byte`; ikili önekle `4.0*Mebi(Byte)`. Sembolü `B`.
++ entry .Ampere   amper, bir `Amperes[1]`: SI akım birimi, bir `MetricUnit`
++ entry .Kelvin   kelvin, bir `Kelvins[1]`: SI sıcaklık farkı birimi, bir `MetricUnit`
++     `300*Kelvin` bir `Quantity[Kelvins[1]]`'dir; bir `Temperature`'ın toplayıp çıkardığı bir
++     *farktır*; `Kelvin(303.15)` (`import quantitative.*` ile) ise mutlak bir `Temperature`'dır.
++ entry .Candela   kandela, bir `Candelas[1]`: SI ışık şiddeti birimi, bir `MetricUnit`
++ entry .Mole   mol, bir `Moles[1]`: SI madde miktarı birimi, bir `MetricUnit`
++ entry .Em   tipografik em, bir `Ems[1]`: herhangi bir fiziksel birime oranı olmayan göreli bir uzunluk
++     CSS ve yazı tipi ölçüleri tarafından paylaşılan, `Typometry` boyutundaki bir `Quantity[Ems[1]]`;
++     tasarım gereği bir metreye ya da noktaya dönüştürülemez.
+
+@ 0 21 0 044c5e569cc54ad9146f7219032fbdcb
++ entry .Hertz   hertz, saniyede bir: SI frekans birimi, bir `MetricUnit`
++ entry .Newton   newton, kg·m·s⁻²: SI kuvvet birimi, bir `MetricUnit`; `N` olarak gösterilir
++ entry .Pascal   paskal, metrekare başına bir newton: SI basınç birimi, bir `MetricUnit`
++ entry .Joule   joule, bir newton-metre: SI enerji birimi, bir `MetricUnit`; `J` olarak gösterilir
++ entry .Calorie   kalori, 4,184 joule, bir `MetricUnit`
++ entry .Watt   vat, saniye başına bir joule: SI güç birimi, bir `MetricUnit`
++ entry .Coulomb   coulomb, bir amper-saniye: SI elektrik yükü birimi, bir `MetricUnit`
++ entry .Volt   volt, amper başına bir vat: SI elektrik potansiyeli birimi, bir `MetricUnit`
++ entry .Farad   farad, volt başına bir coulomb: SI sığa birimi, bir `MetricUnit`
++ entry .Ohm   ohm, amper başına bir volt: SI direnç birimi, bir `MetricUnit`
++ entry .Siemens   siemens, volt başına bir amper: SI iletkenlik birimi, bir `MetricUnit`
++ entry .Weber   weber, bir volt-saniye: SI manyetik akı birimi, bir `MetricUnit`
++ entry .Tesla   tesla, metrekare başına bir weber: SI manyetik akı yoğunluğu birimi, bir `MetricUnit`
++ entry .Henry   henry, amper başına bir weber: SI endüktans birimi, bir `MetricUnit`
++ entry .Lux   lüks, metrekare başına bir kandela: SI aydınlanma birimi, bir `MetricUnit`
++ entry .Becquerel   becquerel, saniyede bir: SI radyoaktivite birimi, bir `MetricUnit`
++     Boyutsal olarak bir frekanstır; bu yüzden `Hertz` ile aynı türdür.
++ entry .Gray   gray, kilogram başına bir joule: SI soğurulan doz birimi, bir `MetricUnit`
++ entry .Sievert   sievert, kilogram başına bir joule: SI eşdeğer doz birimi, bir `MetricUnit`
++     `Gray` ile aynı türdür; aradaki ayrım boyutsal değildir.
++ entry .Katal   katal, saniye başına bir mol: SI katalitik aktivite birimi, bir `MetricUnit`
+
+@ 0 19 0 0d5a7cf2c1bb268e11e5130bf5b530ef
++ entry .Dyne   din, CGS kuvvet birimi, bir `MetricUnit`
++ entry .Erg   erg, CGS enerji birimi, bir `MetricUnit`
++ entry .Barye   barye, bir paskalın onda biri: CGS basınç birimi, bir `MetricUnit`
++ entry .Poise   poise, bir paskal-saniyenin onda biri: CGS dinamik viskozite birimi, bir `MetricUnit`
++ entry .Galileo   gal, saniye kare başına bir santimetre: CGS ivme birimi, bir `MetricUnit`
++ entry .Stokes   stokes, CGS kinematik viskozite birimi, bir `MetricUnit`
++ entry .Gauss   gauss, CGS manyetik akı yoğunluğu birimi, bir `MetricUnit`
++ entry .Maxwell   maxwell, CGS manyetik akı birimi, bir `MetricUnit`
++ entry .Oersted   oersted, metre başına 1000/4π amper: CGS manyetik alan şiddeti birimi, bir `MetricUnit`
++ entry .Gilbert   gilbert, 10/4π amper: CGS manyetomotor kuvvet birimi, bir `MetricUnit`
++ entry .Biot   biot, on amper: CGS akım birimi, bir `MetricUnit`
++ entry .Emu   manyetik momentin elektromanyetik birimi, 10⁻³ amper metrekare, bir `MetricUnit`
++ entry .Franklin   franklin, 3,33564×10⁻¹⁰ coulomb: CGS yük birimi, bir `MetricUnit`
++ entry .Debye   debye, 3,33564×10⁻³⁰ coulomb-metre: bir elektrik dipol momenti birimi, bir `MetricUnit`
++ entry .Lambert   lambert, CGS parlaklık birimi, bir `MetricUnit`
++ entry .Phot   phot, CGS aydınlatma birimi, bir `MetricUnit`
++ entry .Langley   langley, metrekare başına 41840 joule, bir `MetricUnit`
++ entry .Kayser   kayser, santimetre başına bir dalga sayısı, bir `MetricUnit`
++ entry .Darcy   darcy, 9,869233×10⁻¹³ metrekare: bir geçirgenlik birimi, bir `MetricUnit`
+
+@ 0 24 0 17a8d482831ba62d195f8ada705fb974
++ entry .Inch   inç, bir `Inches[1]`
++ entry .Foot   fit, bir `Feet[1]`
++     `3*Foot` bir metreyle karşılaştığında metreye dönüştürülür: `2*Metre + 2*Foot` 2,61 m'dir.
++ entry .Yard   yarda, bir `Yards[1]`
++ entry .Mile   mil, bir `Miles[1]`
++     `Mile === 1760*Yard` doğrudur.
++ entry .Furlong   furlong, bir `Furlongs[1]`
++ entry .NauticalMile   deniz mili, bir `NauticalMiles[1]`
++ entry .Lightyear   ışık yılı, bir `Lightyears[1]`
++ entry .Grain   grain, bir `Grains[1]`
++ entry .Ounce   ons, bir `Ounces[1]`
++ entry .Pound   pound, bir `Pounds[1]`
++ entry .Stone   stone, bir `Stones[1]`
++ entry .Hundredweight   hundredweight, bir `Hundredweights[1]`
++ entry .Ton   uzun ton, bir `Tons[1]`
++ entry .SolarDay   güneş günü, bir `Days[1]`
++ entry .Are   ar, yüz metrekare, bir `MetricUnit[Metres[2]]`
++ entry .Acre   akre, kare furlongun onda biri, bir `Quantity[Furlongs[2]]`
++ entry .Litre   litre, bir metreküpün binde biri, bir `MetricUnit[Metres[3]]`
++     `Milli(Litre)` mililitredir; emperyal hacimler bundan tanımlanır.
++ entry .FluidOunce   emperyal sıvı ons, 28,41 mililitre, bir `Quantity[Metres[3]]`
++ entry .Pint   emperyal pint, 568,26 mililitre, bir `Quantity[Metres[3]]`
++ entry .Quart   emperyal quart, 1136,52 mililitre, bir `Quantity[Metres[3]]`
++ entry .Gallon   emperyal galon, 4546,09 mililitre, bir `Quantity[Metres[3]]`
+
+@ 0 4 0 11ec22c8c62dafbf189774340f69da5c
++       Sembolü `in`; bir inç 0,0254 metredir. Birim değeri `Inch`'tir.
++   entry .designation   `in` sembolü
++   entry .ratio   `Ratio[Inches[-1] & Metres[1], 0.0254]`: bir inç 0,0254 metredir
++ entry .Feet   fit, `Distance`'ın emperyal birimi: `Feet[power]`
+
+@ 0 5 0 1ae97188e04e17b60bdfd2c6ef274914
++       Sembolü `ft`; bir fit 0,3048 metredir. Birim değeri `Foot`'tur ve `(3*Metre).convert[Feet]`
++       9,84 ft'tir.
++   entry .designation   `ft` sembolü
++   entry .ratio   `Ratio[Feet[-1] & Metres[1], 0.3048]`: bir fit 0,3048 metredir
++ entry .Yards   yarda, `Distance`'ın emperyal birimi: `Yards[power]`
+
+@ 0 4 0 07670de69f1263d71ce5796d585070ec
++       Sembolü `yd`; bir yarda 0,9144 metredir. Birim değeri `Yard`'dır.
++   entry .designation   `yd` sembolü
++   entry .ratio   `Ratio[Yards[-1] & Metres[1], 0.9144]`: bir yarda 0,9144 metredir
++ entry .Miles   mil, `Distance`'ın emperyal birimi: `Miles[power]`
+
+@ 0 4 0 05f99adb1a5b58a30d9bde44dcde008c
++       Sembolü `mi`; bir mil 1609,344 metredir. Birim değeri `Mile`'dır.
++   entry .designation   `mi` sembolü
++   entry .ratio   `Ratio[Miles[-1] & Metres[1], 1609.344]`: bir mil 1609,344 metredir
++ entry .Furlongs   furlong, `Distance`'ın emperyal birimi: `Furlongs[power]`
+
+@ 0 4 0 0aeb0cdc46c7ad330ef22d75b207263a
++       Sembolü `fur`; bir furlong 201,168 metredir. Birim değeri `Furlong`'dur.
++   entry .designation   `fur` sembolü
++   entry .ratio   `Ratio[Metres[1] & Furlongs[-1], 201.168]`: bir furlong 201,168 metredir
++ entry .NauticalMiles   deniz mili, bir `Distance` birimi: `NauticalMiles[power]`
+
+@ 0 4 0 0c074fb594e87ed31d0f05145ee68084
++       Sembolü `NM`; bir deniz mili 1852 metredir. Birim değeri `NauticalMile`'dır.
++   entry .designation   `NM` sembolü
++   entry .ratio   `Ratio[NauticalMiles[1] & Metres[-1], 5.399568034557236E-4]`: bir metre bu kadar deniz milidir
++ entry .Lightyears   ışık yılı, bir `Distance` birimi: `Lightyears[power]`
+
+@ 0 4 0 187fc3a321fb51b810f16480f41ff509
++       Sembolü `ly`. Birim değeri `Lightyear`'dır.
++   entry .designation   `ly` sembolü
++   entry .ratio   `Ratio[Lightyears[1] & Metres[-1], 1.0570008340246154E-16]`: bir metre 1,057×10⁻¹⁶ ışık yılıdır
++ entry .Points   tipografik nokta, bir `Distance` birimi: `Points[power]`
+
+@ 0 5 0 1276620b1e4c7f3d0c824cda70687f96
++       Sembolü `pt`; bir nokta bir inçin yetmiş ikide biridir, 0,3528 milimetre. Göreli `Ems`'in
++       aksine, inçe ve metreye dönüştürülebilen gerçek bir uzunluktur.
++   entry .designation   `pt` sembolü
++   entry .ratio   `Ratio[Points[-1] & Metres[1], 3.5277777777777776E-4]`: bir nokta bu kadar metredir
++ entry .Picas   tipografik pika, bir `Distance` birimi: `Picas[power]`
+
+@ 0 3 0 0bd65ac019010d33125fe068851bdc2c
++       Sembolü `pc`; bir pika on iki noktadır, bir inçin altıda biri.
++   entry .designation   `pc` sembolü
++   entry .ratio   `Ratio[Picas[-1] & Metres[1], 0.004233333333333333]`: bir pika bu kadar metredir
+
+@ 0 70 0 0076b539887ed3350fd875061d7fa7ab
++         Opak `Quantity` türünün companion nesnesi; türle birlikte `quantitative`
++         paketine aktarılır.
++     entry .apply   `Quantity[units](value)`: bir `Double`'dan verilen birimlerde bir nicelik
++         Yalın bir sayıdan nicelik oluşturmanın tek yolu, çünkü bir `Double` örtük olarak
++         dönüştürülmez: `Quantity[Metres[1]](5.0)` beş metredir ve `Quantity(1)/(2*Metre/Second)`
++         boyutsuz bir niceliği bir hıza böler. Inline'dır, bu yüzden hiçbir maliyeti yoktur.
++     entry .units   bir ölçünün birim sembolleri, metin olarak: `Quantity.units[units]`
++         `Quantity.units[Metres[1] & Seconds[-2]]`, `m·s¯²` metnidir; semboller
++         her birimin `Designation` given'ı (ya da ölçünün bütünü için bir `Redesignation`) aracılığıyla bulunur; böylece
++         `Kilograms[1] & Metres[2] & Seconds[-2]`, `J` olur. Kod derlenirken çözümlenen
++         bir makrodur. Bir örnek üzerindeki `quantity.units`, yani sembolden kuvvete eşlem,
++         `internal2.Protoquantity#units` genişletmesidir.
++     entry .unitsMap   bir ölçünün sembolden kuvvete eşlemi, `Quantity.unitsMap[units]`
++         Bir ölçünün birim sembollerinin ve kuvvetlerinin `Map[Text, Int]`'i; derleme
++         zamanında `Designation` given'larından hesaplanır; `expressUnits` onu metin olarak gösterir.
++     entry .expressUnits   sembolden kuvvete bir eşlemi `m·s¯²` olarak gösterir
++         Sembolleri `·` ile birleştirir; `1` dışındaki bir kuvveti, eksi işareti için
++         `¯` kullanarak üst simge rakamlarla yazar.
++     entry .dimension   bir ölçünün fiziksel adı: `velocity`, `area`, `chemical potential`
++         `Quantity.dimension[units]` bir `Optional[Text]`'tir; hiçbir `Amount` given'ı boyut bileşimini adlandırmıyorsa
++         `Unset`'tir. Ölçünün boyutluluğunu `Amount` given'ları arasında arayan
++         bir makrodur; bu yüzden kendinize ait bir boyut, bir tane bildirilerek adlandırılır.
++         Bir örnek üzerindeki `quantity.dimension`, `internal2.Protoquantity#dimension` genişletmesidir.
++     entry .zeroic   `zero[Quantity[units]]`: herhangi bir birimdeki sıfır nicelik
++     entry .underlying   bir niceliğin bir `Double` yerine geçmesini sağlayan `Underlying` given'ı
++         `Quantity[units]`'in altta bir `Double` olduğunu, bu temsili taşıyan her şeyi kabul eden
++         API'ler için belirtir.
++     entry .canEqual   katı eşitlik altında, aynı birim türündeki iki nicelik arasında `==`'ye izin verir
++         Yalnızca birim türleri eşleşen nicelikler `==` ile karşılaştırılabilir; aynı boyutun
++         farklı birimlerindeki iki niceliğin `==`'si yoktur (`import language.strictEquality` altında
++         derlenmez); `===` bu boşluğu doldurur.
++     entry .numeric   standart kütüphanenin `Numeric[Quantity[units]]`'i, ona göre yazılmış kod için
++     entry .addable   aynı boyuttaki nicelikler arasında `+`, asıl birime dönüştürerek
++         Boyutları denetleyen ve sonuç türünü hesaplayan bir makroyla genişletilen bir transparent inline
++         given: `2*Metre + 2*Foot` ve `2*Foot + 2*Metre` ikisi de 2,61 m'dir; fit
++         SI birimine dönüştürülür. İki farklı boyut, ikisini de sözcüklerle adlandıran bir derleme
++         hatasıdır. `quantityAddOp`, aynı işlemin bir `AddOp` olarak biçimidir; symbolism'in `+`'sı bu biçimi
++         tek bir `dadd`'e inline eder.
++     entry .subtractable   aynı boyuttaki nicelikler arasında `-`, asıl birime dönüştürerek
++         Çıkarma için `.addable` gibi: `2*Metre - 2*Foot` 1,39 m'dir. `quantitySubOp` onun
++         `SubOp` biçimidir.
++     entry .multiplicable   iki nicelik arasında `*`: birimler çarpılır ya da sadeleşerek bir `Double` olur
++         Bir transparent inline given: `2*Second*3*Metre` bir `Quantity[Metres[1] & Seconds[1]]`'dir
++         ve iki tarafın farklı birimlerle ölçtüğü her boyut önce asıl birime
++         dönüştürülür; bu yüzden `2*Metre*3*Foot` 1,83 m²'dir. Bütün kuvvetler sadeleştiğinde sonuç
++         yalın bir `Double`'dır. `multiplicable2`'den `multiplicable5`'e kadar olanlar `quantity*Double`,
++         `Double*quantity`, `Int*quantity` ve `quantity*Int`'tir; her biri aynı birimlerde bir `Quantity`'dir;
++         `quantityMulOp` ise `MulOp` biçimidir.
++     entry .multiplicable2   `quantity*Double`, aynı birimlerde bir nicelik
++     entry .multiplicable3   `Double*quantity`, aynı birimlerde bir nicelik
++     entry .multiplicable4   `Int*quantity`, aynı birimlerde bir nicelik
++     entry .multiplicable5   `quantity*Int`, aynı birimlerde bir nicelik
++     entry .divisible   iki nicelik arasında `/`: birimler bölünür ya da sadeleşerek bir `Double` olur
++         `.multiplicable` gibi, kuvvetleri çıkararak: `(2*Metre*Metre)/(3*Foot)` 2,19 m'dir ve
++         `(20*Metre*Second)/(Metre*Second)` `Double` 20.0'dır. `divisible2` ve `divisible3`
++         bir `Double`'ı ya da bir `Int`'i bir niceliğe bölerek birimlerini tersine çevirir; `divisibleDouble` ve
++         `divisibleInt` bir niceliği yalın bir sayıya böler; `quantityDivOp` ise `DivOp` biçimidir.
++     entry .divisible2   `Double/quantity`, niceliğin birimleri tersine çevrilmiş olarak
++     entry .divisible3   `Int/quantity`, niceliğin birimleri tersine çevrilmiş olarak
++     entry .divisibleDouble   `quantity/Double`, aynı birimlerde bir nicelik
++     entry .divisibleInt   `quantity/Int`, aynı birimlerde bir nicelik
++     entry .negatable   bir nicelik üzerinde tekli `-`, aynı birimlerde bir nicelik
++         Tek bir `dneg`'e inline edilir.
++     entry .squareRoot   `Rootable[2]`: bir niceliğin karekökü, her kuvveti yarıya indirerek
++         `sqrt`'nin arkasındaki bir transparent inline given; bir kuvvet tek olduğunda derleme hatası verir: _only quantities with units
++         in even powers can have square roots calculated_.
++     entry .cubeRoot   `Rootable[3]`: bir niceliğin küpkökü, her kuvveti üçe bölerek
++     entry .commensurable   aynı boyuttaki nicelikler arasında `<`, `>`, `<=`, `>=`, aritmetikteki gibi dönüştürerek
++         `6*Foot < 2*Metre` ve `9*Foot*Foot < Metre*Metre` ikisi de doğrudur. İki farklı
++         boyutu ya da aynı boyutun iki farklı kuvvetini karşılaştırmak, ikisini de adlandıran bir derleme hatasıdır:
+
+@ 0 23 0 0a4a404ba3a8caaf0b372d3e5e787527
++       Doğrudan kullanım için değildir: `Protoquantity`, bir nicelik üzerindeki örnek tarafı işlemleri —
++       `convert`, `invert`, `normalize`, `sqrt`, `cbrt`, `units`, `express`, `dimension` —
++       genişletme metotları olarak tutar; `quantitative.internal.Quantity` onu genişletir, böylece bunlar
++       companion nesnesinden çözümlenir.
++   entry .Protoquantity   `convert`, `invert`, `normalize`, `sqrt`, `cbrt`, `units`, `express` ve `dimension` genişletme metotları
++     entry #convert   `quantity.convert[Feet]`: aynı nicelik, boyutlarından birinin başka bir biriminde
++         Bir birim tür kurucusu alır — `Feet`, `Metres`, `Rankines` — ve niceliğin o birimin boyutunda
++         ölçülen her bileşenini ona yeniden ölçekler; diğer boyutlardaki bileşenleri
++         olduğu gibi bırakır: `(3*Foot).convert[Metres]` 0,914 m'dir ve
++         `(π*Metre*Metre).convert[Feet]` fit kare cinsindendir. Niceliğin sahip olmadığı bir boyutun birimini
++         adlandırmak, dönüştürülecek bir şey olmadığından bir derleme hatasıdır: _a
++         quantity of distance cannot be converted to units of time_. Oran bir `Ratio`
++         given'ından, doğrudan ya da boyutun temel birimi üzerinden gelir; eksik bir oran bir
++         derleme hatasıdır: _both operands represent the physical quantity distance, but the
++         conversion ratio between them is not known_. Transparent inline: sonuç türü
++         kod derlenirken hesaplanır.
++     entry #normalize   `quantity.normalize[Seconds[1]]`: bir boyutu kuvvetiyle yazılmış bir birime dönüştürür
++         `convert` gibidir, ama hedef tam kuvvetli bir `Units` türüdür ve bir
++         `Normalizable` given'ı aracılığıyla çözümlenir: `(2*Hour).normalize[Seconds[1]]` 7200 s'dir ve
++         `(1*Inch).normalize[Metres[1]]` 0,0254 m'dir. Diğer boyutlardaki bileşenlere
++         dokunulmaz.
++     entry #invert   her kuvveti eksiyle çarpılmış ters değer
++         `(2*Metre/Second).invert` metre başına yarım saniyedir, bir `Quantity[Seconds[1] &

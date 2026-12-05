@@ -1,0 +1,157 @@
+jiku 2 language
+
+@ 0 1 0 00f11d7cea85a13712a814f463a384a7
++           row  `UnknownCommand`  7  _the WebDriver does not recognise the command_  `unknown command`
+
+@ 0 2 0 1140fe626badada311ea985208055956
++       entry .apply   `no such element` gibi bir W3C hata kodunu kendi `Reason` değerine çözer
++           Tamdır: tanınmayan bir kod `Other(code)` olur.
+
+@ 0 8 0 1499ece3e2e90ee10dbba25d4134850f
++       entry #x   görüntü alanının ya da ekranın başlangıç noktasından sol kenar
++       entry #y   görüntü alanının ya da ekranın başlangıç noktasından üst kenar
++       entry #width   CSS pikseli cinsinden genişlik
++       entry #height   CSS pikseli cinsinden yükseklik
++     entry .cm   santimetre cinsinden bir uzunluk; bir baskının sayfa ve kenar boşluklarının aldığı `Quantity[Metres[1]]` olarak
++         `WebDriver.Session.cm(1.5)` on beş milimetredir. Bir `Page` ya da `Margin` içinde herhangi bir uzunluk
++         niceliği kullanılabilir (`21.0*Centi(Metre)`, `8.5*Inch`); bu yüzden bu yalnızca bir kolaylıktır.
++     entry .Page   bir baskının yerleştirildiği kâğıt boyutu; varsayılan olarak US Letter
+
+@ 0 3 0 134592f498efdbde021b25424d880a4c
++           Uzunluklar `Quantity[Metres[1]]` türündedir; bu yüzden herhangi bir birimle yazılabilir ve
++           sürücüye protokolün gerektirdiği santimetre cinsinden gönderilir. Varsayılanlar
++           belirtimin kendi değerleridir: 21,59 cm'ye 27,94 cm.
+
+@ 0 3 0 0260b2fa9c42d6e3123bff1ac48f0c05
++       entry #width   sayfanın genişliği, bir uzunluk olarak
++       entry #height   sayfanın yüksekliği, bir uzunluk olarak
++     entry .Margin   basılı bir sayfanın dört kenar boşluğu; varsayılan olarak her biri bir santimetre
+
+@ 0 3 0 09dfb0ad1a19e0911a60e2cdfe981bd6
++           Uzunluklar `Quantity[Metres[1]]` türündedir ve sürücüye santimetre cinsinden gönderilir. `.uniform`
++           dört eşit kenar boşluğu oluşturur.
++       entry .uniform   verilen uzunlukta dört eşit kenar boşluğu
+
+@ 0 4 0 167c5a1f0b31e4de1997703be1579bc5
++           Her alanın belirtimdeki varsayılanı vardır: `Portrait`, `1.0` ölçeği, arka plan
++           grafiği yok, US Letter bir `Page`, bir santimetrelik `Margin`'ler, sığdırmak için küçültme ve
++           tüm sayfalar. `pageRanges`, protokolün kendi metinsel biçimidir, örneğin `List(t"1-3",
++           t"5")`; çünkü orada bir aralık açık uçlu olabilir.
+
+@ 0 8 0 1621f1d53a22e20d002b00d6c8c2573e
++       entry #orientation   `Portrait` ya da `Landscape`
++       entry #scale   ölçek çarpanı, 0,1 ile 2,0 arasında; varsayılan olarak `1.0`
++       entry #background   arka plan renklerinin ve görüntülerinin basılıp basılmayacağı; varsayılan olarak `false`
++       entry #page   kâğıt boyutu, bir `WebDriver.Session.Page` olarak
++       entry #margin   kenar boşlukları, bir `WebDriver.Session.Margin` olarak
++       entry #shrinkToFit   içeriğin sayfa genişliğine sığması için küçültülüp küçültülmeyeceği; varsayılan olarak `true`
++       entry #pageRanges   basılacak sayfalar, `1-3` ya da `5` gibi metin olarak; boşsa tüm sayfalar
++     entry .Timeouts   bir oturumun tuttuğu üç zaman aşımı, milisaniye cinsinden
+
+@ 0 30 0 0ea965796d9ebca91ad9656f4a138e28
++       entry .KeyDown   bir tuşa, yazdığı karakter ya da kod noktasıyla basar
++         entry #value   tuş; bir karakter ya da `WebDriver.Session.Action.codepoint`'ten bir özel kullanım kod noktası olarak
++       entry .KeyUp   bir tuşu, yazdığı karakter ya da kod noktasıyla bırakır
++         entry #value   tuş; bir karakter ya da `WebDriver.Session.Action.codepoint`'ten bir özel kullanım kod noktası olarak
++       entry .Pause   sonraki adımdan önce belirli sayıda milisaniye bekler
++         entry #duration   duraklama, milisaniye cinsinden
++       entry .PointerDown   bir işaretçi düğmesine basar; varsayılan olarak sol düğmeye
++         entry #button   DOM'un numaralandırdığı biçimiyle düğme: `0` sol, `1` orta, `2` sağ
++       entry .PointerUp   bir işaretçi düğmesini bırakır; varsayılan olarak sol düğmeyi
++         entry #button   DOM'un numaralandırdığı biçimiyle düğme: `0` sol, `1` orta, `2` sağ
++       entry .PointerMove   işaretçiyi görüntü alanına ya da bir öğenin merkezine göre hareket ettirir
++         entry #x   yatay kayma, CSS pikseli cinsinden
++         entry #y   dikey kayma, CSS pikseli cinsinden
++         entry #duration   hareketin ne kadar sürdüğü, milisaniye cinsinden; varsayılan olarak `100`
++         entry #origin   kaymaların merkezinden ölçüldüğü öğe ya da görüntü alanı için `Unset`
++     entry #sessionId   sürücünün bu oturuma oluşturulduğunda verdiği kimlik
++     entry #capabilities   sürücünün kabul ettiği şeyler; istenenden farklı olabilir
++         Sürücünün `POST /session` isteğine verdiği yanıttaki üzerinde uzlaşılmış yetenekler nesnesi:
++         yanıt veren tarayıcıyı ve sürümünü adlandırır ve `setWindowRect` ya da `acceptInsecureCerts` gibi
++         isteğe bağlı davranışların kullanılabilir olup olmadığını söyler. Satıcı anahtarları (`moz:*`, `goog:*`)
++         `Json` olarak bırakılır; `#browserName`, `#browserVersion` ve `#platformName` yaygın olanları
++         okur.
++     entry #browserName   uzlaşılmış yeteneklerden, yanıt veren tarayıcının adı
++     entry #browserVersion   yanıt veren tarayıcının sürümü ya da sürücü belirtmediyse `Unset`
++     entry #platformName   tarayıcının çalıştığı işletim sistemi ya da sürücü belirtmediyse `Unset`
++     entry #navigateTo   geçerli pencerede bir URL yükler ve yüklenmesini bekler
++         Bir `HttpUrl` alır (örneğin `url"https://…"` ifadesinin sonucu) ya da
++         `Abstractable across Urls to Text` olan herhangi bir URL türünü. `HttpUrl` aşırı yüklemesi,
++         interpolatörün sonucu `Url["https"]` tekil türüne sahip olduğu için vardır;
++         `Url["http" | "https"]` için bildirilmiş genel biçim bunu reddederdi.
+
+@ 0 21 0 06523951e7356d0a1a19054d2e2bd61a
++     entry #url   geçerli pencerenin URL'si, çağıranın seçtiği bir URL türü olarak
++         `browser.url[HttpUrl]()` ya da `Instantiable across Urls from Text` olan herhangi bir tür.
++     entry #back   geçerli pencerenin geçmişinde bir sayfa geri gider
++     entry #forward   geçerli pencerenin geçmişinde bir sayfa ileri gider
++     entry #refresh   geçerli sayfayı yeniden yükler
++     entry #title   geçerli sayfanın başlığı
++     entry #source   geçerli sayfanın işaretlemesi, tarayıcının DOM'unu serileştirdiği biçimiyle
++         Sunucunun gönderdiği baytlar değil, DOM'un şu anki halinin serileştirilmiş biçimi: sayfanın
++         betiklerinin değiştirdiği her şey dahildir.
++     entry #screenshotData   geçerli görüntü alanının ya da bir öğenin PNG görüntüsü, ham baytlar olarak
++         `screenshotData()` görüntü alanını, `screenshotData(element)` ise tek bir öğeyi yakalar.
++         Baytlar, sürücünün gönderdiği ve Base64'ten çözülmüş baytlardır. `tarantula.image` bileşenindeki
++         `screenshot` genişletmesi bunları daha da çözerek bir `Raster in Png` değerine dönüştürür.
++     entry #window   geçerli pencerenin ya da sekmenin tanıtıcısı
++     entry #windows   açık her pencerenin ve sekmenin tanıtıcıları, belirli bir sırayla değil
++     entry #closeWindow   geçerli pencereyi kapatır ve kalanların tanıtıcılarını döndürür
++         `#switchTo` başka birini seçene dek komutlar hiçbir pencereye gitmez; sonuncusunu kapatmak,
++         sürücü açısından tarayıcının oturumunu sonlandırır.
++     entry #switchTo   bir başka pencereyi ya da sekmeyi, tanıtıcısıyla, her komutun hedefi yapar
++         Komutlara yalnızca geçerli pencere yanıt verir; bu yüzden `#newWindow` ya da `#windows`'tan gelen bir tanıtıcı,
++         pencere kullanılmadan önce buraya aktarılır.
+
+@ 0 15 0 1f8baeed0726c23a1fbda2702d19b014
++     entry #newWindow   yeni bir sekme ya da pencere açar ve ona geçmeden tanıtıcısını döndürür
++         `newWindow()` bir sekme, `newWindow(tab = false)` ise bir pencere açar. Belirtimin
++         dediği gibi geçerli pencere olduğu yerde bırakılır: onu kullanmak için tanıtıcıyı `#switchTo`'ya aktarın.
++     entry #windowRect   geçerli pencerenin konumu ve boyutu ya da onu taşır ve yeniden boyutlandırır
++         `windowRect()` pencerenin `WebDriver.Session.Rect` değerini okur; `windowRect(rect)` ise
++         yenisini ister; bir pencere yöneticisi bunu tam olarak vermeyebilir, başsız bir tarayıcı da
++         yok sayabilir.
++     entry #maximize   geçerli pencereyi büyütür ve gerçekte aldığı geometriyi döndürür
++     entry #minimize   geçerli pencereyi küçültür ve gerçekte aldığı geometriyi döndürür
++     entry #fullscreen   geçerli pencereyi tam ekran yapar ve gerçekte aldığı geometriyi döndürür
++     entry #frame   bir çerçeveye, öğesi ya da indisiyle, her komutun hedefi olarak girer
++         Komutlar geçerli tarama bağlamını adresler; bu yüzden bir çerçeveye girmek her komuta verilen
++         bir argüman değil, bir kip değişikliğidir. `#parentFrame` bir düzey dışarı çıkar,
++         `#topFrame` ise herhangi bir derinlikten üst düzey belgeye döner. Bulunmayan bir çerçeve
++         `NoSuchFrame` nedenli bir `WebDriver.Error` bildirir.
+
+@ 0 29 0 1dc7a62c129e75570cf4f96e1f54a4fe
++     entry #shadowRoot   bir öğenin barındırdığı açık gölge kök
++         Genellikle öğe üzerindeki `shadowRoot` genişletmesiyle yazılır. Kapalı ya da bulunmayan bir
++         gölge kök `NoSuchShadowRoot` nedenli bir `WebDriver.Error` bildirir.
++     entry #click   bir öğeye, önce onu görünüme kaydırarak, merkezinden tıklar
++         Genellikle `click` genişletmesiyle yazılır: `button.click()`. Başka bir öğe tarafından örtülen bir öğe
++         `ElementClickIntercepted` nedenli bir `WebDriver.Error`, tıklanamayan bir öğe ise
++         `ElementNotInteractable` bildirir.
++     entry #clear   bir girdi alanı ya da metin alanı gibi düzenlenebilir bir öğeyi boşaltır
++     entry #value   bir öğeye, klavyenin yapacağı gibi metin yazar
++         Genellikle `value` genişletmesiyle yazılır: `field.value(t"search terms")`. Metin,
++         zaten orada olanın sonuna eklenir; değiştirmek için önce `#clear` ile temizleyin.
++     entry #innerText   bir öğenin `innerText` algoritmasına göre işlenmiş metni
++         DOM'un `textContent` değeri yerine, okurun gördüğü şey: gizli metin atlanır ve satır sonları yerleşimin koyduğu yerlerdedir.
++         Adı `text` değil `innerText`'tir, çünkü o ad zaten
++         `soundness` şemsiye modülünde bir genişletmedir.
++     entry #tagName   bir öğenin etiket adı, örneğin `h1`
++     entry #role   bir öğenin hesaplanmış ARIA rolü, örneğin `button` ya da `heading`
++     entry #label   bir öğenin hesaplanmış erişilebilir adı, bir ekran okuyucunun seslendireceği biçimiyle
++     entry #enabled   bir form denetiminin etkin olup olmadığı
++     entry #selected   bir onay kutusunun, radyo düğmesinin ya da seçeneğin seçili olup olmadığı
++     entry #attribute   işaretlemedeki haliyle bir öznitelik ya da öğede yoksa `Unset`
++         Bir betik düğüme dokunur dokunmaz `#property`'den ayrışır: bir girdinin `value` özniteliği
++         sayfanın sunulduğu haldir, özelliği ise alanın şu anda tuttuğu değerdir.
++     entry #property   bir öğenin canlı bir DOM özelliği ya da yoksa `Unset`
++     entry #css   bir öğedeki bir CSS özelliğinin hesaplanmış değeri, örneğin `color`
++     entry #rect   bir öğenin sınırlayıcı kutusu, CSS pikseli cinsinden bir `WebDriver.Session.Rect` olarak
++     entry #displayed   bir öğenin, belirtimin görüntülenme denetimine göre görüntülenip görüntülenmediği
++         W3C belirtimi JSON Wire Protocol'ün `displayed` komutunu kaldırmıştır; bu yüzden bu metot,
++         uyumlu her istemcinin yaptığı gibi öğenin `getClientRects().length > 0` ifadesini bir betik olarak çalıştırır.
+
+@ 0 3 0 162be19f0493f12110fa158b6ae9bccc
++ entry .click   bir öğeye, kapsamdaki `WebDriver.Session` aracılığıyla, merkezinden tıklar
++     `WebDriver.Element` üzerinde, `WebDriver.Session#click`'e devreden bir genişletme. Başka bir öğe tarafından
++     örtülen bir öğe `ElementClickIntercepted` nedenli bir `WebDriver.Error` bildirir.

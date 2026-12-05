@@ -1,0 +1,32 @@
+jiku 2 language
+
+% 0 1 0 17df6bc4998523f51d396de7b8f9e1cb
+
+@ 0 2 0 0d4b4ffb47b04a1d140ec0f4b92e6270
++ İçe aktarma bir seçim değil, bir izindir: bir belgeye bir üyenin adıyla uzanmak
++ [dinamik erişimdir](json.md#fields-as-members) ve her biçim bu izni kendi içe aktarmasıyla verir.
+
+@ 0 4 0 11d9e0696125dfdb02f3f2d93452aad6
++ `Text`, `Int` ya da bir case class gibi düz, kodlanabilir bir değer, biçimin kendi değerinin yerine
++ `=` işaretinin sağında durur. JSON ve XML onu atandığı anda kodlar; diğer
++ biçimler `conversions` içinden bir içe aktarma ister. Bir biçimin optikleri ya kendi
++ companion nesnesinde içe aktarma olmadan bulunur ya da `optics` içinden içe aktarılır:
+
+@ 0 1 0 0bc8a1b050a3dbd51baffc8c8004efbc
++ row  [JSON](json.md)  gerekmez: `Json` companion nesnesinde bulunur  `Json` companion nesnesinde
+
+@ 0 4 0 033a1a213687a87a1543e3e8f947bde6
++ row  [XML](xml.md)  gerekmez: `Xml` companion nesnesinde bulunur  `Xml` companion nesnesinde
++ row  YAML  `conversions.encodableToYaml`  `Yaml` companion nesnesinde
++ row  CBOR  `conversions.encodableToCbor`  `Cbor` companion nesnesinde
++ row  Protobuf  `conversions.encodableToProtobuf`  `Protobuf` companion nesnesinde, alan numarasına göre
+
+@ 0 1 0 0788a572b15ea183186d18593a9e3cba
++ ### Bir yol yanlış olduğunda
+
+@ 0 5 0 133f8ad762bf2cdc162f2acd20465990
++ Bir yoldaki hata, olduğu gibi bildirilir. Bir case class'ın sahip olmadığı bir alan,
++ sahip olduklarının yanında adlandırılır, _`Scene` has no field `setting`; its fields are `place`,
++ `number`_; yanlış türde bir değer _a value of type `Text` was assigned where a
++ value of type `Int` is wanted_ olarak reddedilir; dinamik erişim verilmemişken bir belgeye
++ uzanan bir yol ise bu izni veren içe aktarmayı adlandırır.

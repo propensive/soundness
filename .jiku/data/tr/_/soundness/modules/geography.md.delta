@@ -1,0 +1,242 @@
+jiku 2 language
+
+@ 0 1 0 1cb1c9e7190f4e44031b7c5e901edb35
++ ## Coğrafya
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Hakkında
+
+@ 0 1 0 191eb9e7a78ad17d17f8a15a9983699c
++ Açılar, Dünya üzerindeki konumlar ve pusula türlü değerlerdir.
+
+@ 0 3 0 0611b8e9eade1568081e0c491c25c398
++ Bir `Angle` gerçek bir açısal niceliktir. Derece ya da radyan cinsinden oluşturulur,
++ sarmalanarak toplanır ve ölçeklenir ve bir esas değere normalleştirilir. Birimi hafızaya kalmış
++ çıplak bir sayı değildir.
+
+@ 0 4 0 136c6b6ea18825111297d3b18fe7d912
++ Bir `Location`, tek bir değere paketlenmiş bir enlem ve boylamdır. Kerterizler, açısal
++ uzaklıklar ve [geohash'ler](https://en.wikipedia.org/wiki/Geohash) ondan hesaplanır ve bir
++ kerteriz 4, 8 ya da 16 noktalı bir
++ [pusula gülünün](https://en.wikipedia.org/wiki/Compass_rose) bir noktası olarak gösterilir.
+
+@ 0 1 0 0047251cb32ed50301413b63f211f3e3
++ ### Açılar ve konumlar üzerine
+
+@ 0 5 0 0d9002be5f478b980278138be258d343
++ Geometrik koddaki en eski hata bir açının birimidir: bir fonksiyonun derece, bir başkasının
++ radyan olarak ele aldığı ve türde aralarında karar verecek hiçbir şeyin olmadığı bir `Double`.
++ Açılar ayrıca sarmalanır, çünkü 370° 10°'dir ve bunu unutan kod, eşit olmaları gerekirken
++ eşit değilmiş gibi karşılaştırılan dönüşler biriktirir. Konumlar her iki sorunu da her koordinat için
++ bir kez olmak üzere iki kat miras alır.
+
+@ 0 5 0 1e50e73294f56581165e2e5d4c907e32
++ Burada açı kendine ait bir türdür. Birimi aracılığıyla oluşturulur ve aritmetiği
++ sarmalanır; dolayısıyla çıplak bir sayı asla bir açıyı temsil etmez. Çıplak double değerleri değil,
++ boyutlu değerler olan açılar ve konumlar
++ [imkânsız durumları](../../philosophy/impossible-states.md) dışlar: bir enlem bir
++ uzaklığa eklenemez.
+
+@ 0 3 0 01cea1987c83e0661fd726adb5b61e98
++ Her şey `soundness` paketinden gelir. Bir açının metinsel biçimi, yani `°` ile derece,
++ onun yanında içe aktarılan adlandırılmış bir given'dır; son içe aktarma ise örneklerin
++ sonuçlarını yazdırmasını sağlar:
+
+% 2 1 0 1ac8246fb79068c101a1474fc737cb6e
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 1914c57b5f7a7a7700823cf0d609cd72
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 1 0 0db0c06d75e0c3f10e114e9218d30cb6
++ ### Açılar
+
+@ 0 2 0 0ccfae428d28bcba0616ad7ff278ecb0
++ Bir açı birimi aracılığıyla yazılır: `Degree` sabitiyle çarparak ya da
++ `.deg` genişletmesiyle veya radyan için `.rad` ile. Her iki birimde de geri okunur:
+
+% 2 1 0 1b62a73832d79e8617e7c7520af5a530
+
+% 0 1 0 187ffba8884a33521fb9653a5ebfc4ff
+
+% 1 1 0 176c034b42b7463909ae12eaadc0d624
+
+% 3 1 0 153e1ef292b4dc640cd75b700f5678df
+
+% 4 1 0 1fa31d6ceb5186850ec561841979c337
+
+% 5 1 0 075669a18f859f9a12b1026b7fd50ef5
+
+% 0 1 0 1933b2b6b42a3d0a1a88828efaea77e4
+
+% 0 1 0 0b4603ea2ed205e40f34499746c32411
+
+% 1 1 0 05ea5182b1fdb68412d5c640788910fd
+
+@ 0 2 0 132478bb06a3146f0f682384a372508d
++ Aritmetik, açılarda olduğu gibi sarmalanır. İki normal biçim mevcuttur: `[0°, 360°)` aralığında
++ `principal` ve `[−180°, 180°)` aralığında `canonical`:
+
+% 2 1 0 194c4ba51272945d1f7f64ae5de37813
+
+% 3 1 0 0ebd29f62f0e8167050c3c101dcc1b33
+
+% 4 1 0 1bcc5af2042a3d4f15100957ea4df389
+
+% 0 1 0 1ed82d01ad7eb66f12d18d916e31cd29
+
+% 0 1 0 0cd79d4084a63f570281b757088a4b1e
+
+% 1 1 0 1eed2a3d8aef6e1a1c1ba35302141eca
+
+@ 0 2 0 19b178b5b39c26cb0af7ecbddf350bcc
++ [SVG](svg.md#transforms) şekilleri bu açılarla döndürür ve
++ [Renkler](colors.md#adjusting) renk tonlarını bu açılarla çevirir.
+
+@ 0 1 0 16712b195ef57cfe0fe951347dc8c788
++ ### Pusula noktaları
+
+@ 0 2 0 0483fb5b3a5cbd7a0380812ea25ec635
++ Bir açı, bir pusula gülünün en yakın noktasına çözümlenir. Nokta sayısı bir tür argümanı olarak
++ seçilir:
+
+% 2 1 0 163ddbc336a9850f0b6d051d4b92c3ae
+
+% 3 1 0 17ef8a49e6375d2004721b5a16807231
+
+% 4 1 0 17a68b8048d1f119101c0c5b394e9dd9
+
+% 0 1 0 128d4a0e4742a197108843ce58d89127
+
+% 0 1 0 025c3e7890a942801a45ebe28af13e7c
+
+% 0 1 0 0b4a9553b72323801ad96596de0e2022
+
+% 1 1 0 1492f4ae74863b7f021172b6416b615e
+
+@ 0 2 0 116dc166fdb5089f05983b30c234307f
++ Rüzgârlar sıradan numaralandırmalardır; dolayısıyla bir kerteriz, diğer her değer gibi eşleştirilebilir,
++ saklanabilir ve gösterilebilir:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+% 0 1 0 13e85e58d669d89202d2bc315c9ddf8c
+
+@ 0 2 0 103a31c4590e525a1c85345d08ac262b
++ column  Çözümlendiği değer
++ column  Kerteriz given'ı
+
+% 0 1 0 15f299da648688b61ff420774ebbeaee
+
+@ 0 2 0 1eeb28b008f14c771c3cffb4d93ef4b7
++ row  `Compass[8]`  `CardinalWind` ya da `IntercardinalWind`; `Northeast`, `Southeast`, `Southwest`, `Northwest` eklenir  `compassBearings.eightPointCompassBearing`
++ row  `Compass[16]`  bunlardan herhangi biri ya da bir `HalfWind`; `NorthNortheast`, `EastNortheast` ve diğer altısı eklenir  `compassBearings.sixteenPointCompassBearing`
+
+% 1 1 0 065f2ffd842ce19a0b830bb5531b575f
+
+@ 0 4 0 0d5083dc72f991f612c4ac0b7925765e
++ Nokta sayısı çalışma zamanındaki bir parametre değil, bir tür argümanıdır; dolayısıyla çözümlenmiş bir
++ kerterizin *türü* hangi gülden geldiğini söyler. On altı noktalı bir `HalfWind` beklenen yere bir
++ `CardinalWind` geçirilemez ve dört noktalı bir kerteriz üzerindeki bir eşleme on altı değil,
++ dört durum üzerinde kapsamlıdır.
+
+@ 0 4 0 1fb7baa6f9d260f11e9a566092a61a78
++ Farklı sayıda noktaya sahip bir gül, bir açıdan bir değere giden tek bir metodu olan
++ `Directional` gerçekleştirilerek eklenir. On iki noktalı bir rüzgâr gülü ya da altmış noktalı bir
++ radar gibi kendi sektörlerine sahip bir alan, bu nedenle aynı `Compass`
++ mekanizmasını kullanır.
+
+@ 0 1 0 0a972ece765649510296f96c154598f1
++ ### Konumlar
+
+@ 0 4 0 13320a44f36096270135c1107987db9e
++ Bir `Location`, açılardan oluşturulan bir enlem ve boylamı eşleştirir. Coğrafi soruları
++ yanıtlar: istenen pusula hangisiyse onun üzerinde başka bir konuma doğru başlangıç kerterizi,
++ iki nokta arasındaki büyük daire boyunca açısal uzaklık ve konumun seçilen
++ hassasiyetteki geohash'i:
+
+% 2 1 0 078c63a1efce3add1db7e5279b3ddf4a
+
+% 0 1 0 053c063dc083b683099b9d5ef9ca2f48
+
+% 0 1 0 06b90e2526d7f72b175f7491d9275bec
+
+% 0 1 0 01a19e5c90c194c406108a9b13a3325b
+
+% 1 1 0 055c8ac47b95d4b31c1b8a63ac56f03c
+
+% 3 1 0 0f2010fac39e8515009568d0203b5fb9
+
+% 4 1 0 16d9bd297978fbaf095ab59a76d46d42
+
+% 5 1 0 0968f1ced10abcfa056f8df2de2bb902
+
+% 0 1 0 1891db9a6cb390bf0484eadc64046aa5
+
+% 0 1 0 17505cf38dad704c01f31972241b2f0f
+
+% 0 1 0 0e9c0387e8523ae1190a5a8e9f815eb4
+
+% 1 1 0 175208e00d06c7f910bd8fd8f87c2acf
+
+@ 0 5 0 167c2f46d097985213a3679a77dc2ff5
++ Yüzey uzaklığının kendisi bir `Angle` değeridir: büyük dairenin noktalar arasında kalan
++ kesri. Bir gezegenin yarıçapıyla çarpılarak bir
++ [uzunluk](quantities.md) verir; bu da geometriyi küre seçiminden ayrı tutar.
++ Dünya üzerindeki bir hesaplama ile Mars üzerindeki aynı hesaplama yalnızca çarpıldıkları
++ yarıçapta farklılık gösterir.
+
+@ 0 5 0 0e24379a0c6f4ade042e71312b1645b9
++ Bir `Location`, iki kutulanmış double olarak değil, sabit noktalı açılardan oluşan paketlenmiş bir çift olarak saklanır;
++ dolayısıyla bir konum koleksiyonu her biri için bir makine sözcüğüne mal olur. Bir şehir, bir istasyon ya da
++ bir fotoğraf gibi konumu olan bir tür bir `Locatable` örneği sağlar ve ardından bir konumun
++ kabul edildiği her yerde kabul edilir. Coğrafi işlemler bu nedenle, koordinatları önce çıkarılmadan
++ doğrudan alanın değerlerine uygulanır.
+
+@ 0 5 0 12eb353d738bc611188fb59aad9f4479
++ Geohash'ler olağan base-32 kodlamasıdır ve önemli olan özelliği paylaşır. Birbirine yakın iki
++ konum genellikle bir öneki paylaşır; dolayısıyla önekle yapılan bir sorgu, yakınlığa göre kaba bir
++ aramadır. "Genellikle" dürüst sözcüktür. Kodlamanın hücrelerinin sınırları,
++ bir sınırın iki yanındaki iki noktanın hiçbir şey paylaşmaması anlamına gelir; bir geohash önekinin bir yanıt değil,
++ ilk bir süzgeç olmasının nedeni budur.
+
+@ 0 1 0 023fdae3f55e53900edbc0854f7a58a6
++ ### Geo URI'leri
+
+@ 0 4 0 17c6eb1b46e5d82e1b89c10d062b0cf2
++ Bir konum metin içinde, isteğe bağlı bir yükseklik ve belirsizlikle birlikte,
++ [RFC 5870](https://datatracker.ietf.org/doc/html/rfc5870) standardına uygun bir `geo:` URI'si olarak yolculuk eder.
++ Bir `Geolocation` böyle bir metinden çözülür ve geri kodlanır. Hatalı biçimlendirilmiş bir URI,
++ kusuru adlandıran türlü bir hata bildirir:
+
+% 2 1 0 1fc2d0218e20a79203a95fdfb7cda523
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 1e7348613aea8898049d11d66a5bc69d
+
+% 1 1 0 1e45168b0c914e2518410249240bb445
+
+% 3 1 0 0f65a35b4730d36f044a3870086d35b5
+
+% 4 1 0 032e2979bb4414341645c30efec28c5c
+
+% 0 1 0 036507956a3da5f908cf31ec98bf4ed3
+
+% 1 1 0 07f2b8311cc534e60b2b7413314b03b3
+
+% 0 1 0 0ab818b831970cfe1797e9e9f05cdcd4
+
+% 1 1 0 128ca919e2c4e64f04362ff9b21613d6
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### İlgili konular
+
+@ 0 3 0 0332d5fac5b807221a2758112c6e35f0
++ - [Nicelikler](quantities.md), bir uzaklığın ölçüldüğü uzunlukları açıklar.
++ - [Ağ adresleri](network-addresses.md), diğer URI türlerini açıklar.
++ - [Taban kodlaması](base-encoding.md), Base32 alfabeleri arasında Geohash alfabesini listeler.

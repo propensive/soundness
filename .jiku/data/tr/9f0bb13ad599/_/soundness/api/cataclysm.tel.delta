@@ -1,0 +1,41 @@
+jiku 2 language
+
+% 10 1 0 0910609b9679525c13cff87a432f4ae2
+
+% 10 1 0 1cb9e1b064257f0f16b50789eafee86e
+
+% 10 1 0 109f42a57f87821b140bc3d53c7858ea
+
+@ 0 32 0 0b5c195f738b6d571cb44228d729119f
++         `Web` içindeki her fabrikanın döndürdüğü sınıf; böylece bir tedarikin sabit bir türü olur:
++         `Web.Provision[family](sources, coverage)` bir `(Typeface of family) is
++         Typesettable in Web`'dir; `#sources`'u tarayıcının yazı tipini edindiği `Typesettable.Source`'lar,
++         yazı tipini aldığı yerler olan ve `#coverage` değeri bildirildiği `Font.Coverage` olan
++         `FontFace.rules` her seferinde bir kaynak işler.
++     entry #sources   tarayıcının yazı tipini nereden aldığı: bağlantılı, içe aktarılmış, yerel ya da genel
++     entry #coverage   tedarikin sunacağı bildirilen ağırlıklar, eğimler, genişlikler ve eksenler
++     entry #Self   tedarik edilen yazı tipi, `Typeface of family`
++     entry #Form   ortam, `Web`
++   entry .sansSerif   web'de bildirim olmadan tedarik edilen genel `sans-serif` ailesi
++       Bir tarayıcı her genel aileyi elinde ne varsa onunla dizer; dolayısıyla tedarikin
++       tek bir `Generic` kaynağı ve her yüzü kabul eden `Font.Coverage.Unknown` kapsamı vardır; hiçbir
++       hiçbir at-kuralı işlemez ve `font-family: sans-serif`'i tırnaksız işler.
++   entry .serif   bildirim olmadan tedarik edilen genel `serif` ailesi
++   entry .monospace   bildirim olmadan tedarik edilen genel `monospace` ailesi
++   entry .cursive   bildirim olmadan tedarik edilen genel `cursive` ailesi
++   entry .fantasy   bildirim olmadan tedarik edilen genel `fantasy` ailesi
++   entry .systemUi   bildirim olmadan tedarik edilen genel `system-ui` ailesi
++   entry .linked   tarayıcının bir URL'den getirdiği bir yazı tipi dosyasından bir tedarik
++       `Web.linked[family](url, coverage, format)`, `Abstractable across
++       Urls to Text` (`url"…"` ile oluşturulan bir `HttpUrl` ya da metin), dosyanın sahip olduğu bildirilen `Font.Coverage`
++       sahip olduğu bildirilen — dosya okunmak üzere elde olmadığından yalnızca bildirilen
++       kabul edilir; böylece tek bir ağırlıkta bildirilmiş bir yazı tipi, başka bir ağırlık isteğini
++       tarayıcının sentezlemesine izin vermek yerine reddeder — ve isteğe bağlı bir
++       `Typesettable.Source.Format`'ı (`Ttf`, `Otf`, `Woff` ya da `Woff2`), `format()`
++       ipucu için alır. `family` tür argümanı normalde given'ın bildirilen
++       türünden çıkarılır. `src`'si `url("…") format("woff2")` olan bir `@font-face` olarak işlenir.
++   entry .local   okuyucunun kurmuş olması beklenen bir yazı tipinden bir tedarik
++       `Web.local[family](coverage)` yazı tipini bir `src: local("Name")` içinde adlandırır;
++       yazı tipinin aile adı `family` literalidir. Okuyucunun buna sahip olduğunu hiçbir şey
++       olduğunu garanti etmez; bu nedenle bu en zayıf tedariktir ve kapsamı — verilmedikçe `Font.Coverage.Unknown`
++       her yüzü kabul eden — yalnızca bildirileni söyler.

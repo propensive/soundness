@@ -1,0 +1,375 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+@ 0 5 0 114ccc0feb6f4fdf15a1c5dbfe60149f
++ # Bir örneğin gösterebileceği temalar: iki yönünden ikincisi; Soundness'ın her bölümünden geçen
++ # ve tanıdık bir soruna kendine özgü bir yanıt olan bir çalışma biçimi. `json` konusundaki
++ # `checked-literals` temasının bir örneği doc/examples/json/checked-literals.md'dir. `philosophy`
++ # taşıyan bir tema, doc/philosophy'deki o denemede uzun uzun savunulur.
++ # doc/examples/readme.md bu depoyu açıklar.
+
+% 0 1 0 1342c943d0a985af1de498e62e800c99
+
+@ 0 2 0 12c6d8a3913e767900b08e2a07da8abd
++   title  İmkânsız durumlar
++   group  Türler
+
+% 0 1 0 0f041b856cbc287b18d2a03e8397dcfd
+
+% 1 1 0 19deaa4b8174449c0ab9457ec2e2cfd8
+
+@ 0 3 0 043509c8d19133b7021362196685268d
++       Yalnızca bir anlam taşıyan değerleri kabul eden, böylece yanlış bir değerin yazılamadığı bir
++       tür: her zaman mutlak olan bir yol, aralığı içinde kalan bir sayı, uzunluğu bilinen bir
++       vektör.
+
+% 0 1 0 0cafed10adc731ab1737b6ed9f3372fb
+
+@ 0 2 0 003052fd788ac7a400ddda7273e73461
++   title  Total geçişler
++   group  Türler
+
+% 0 1 0 08713f5249d9d4771225be45f44b435f
+
+% 1 1 0 08a4c426ac50d1c01b70acf7c6ee3302
+
+@ 0 3 0 0f37d70e1a7652f309c989a25dd6969e
++       Parametre türlerinin kabul ettiği her değer için tanımlı bir işlem. Bazıları için başarısız
++       olabileceği yerde bir kanıt ister, isteğe bağlı bir değer döndürür ya da hatayı bildirir;
++       hiçbir zaman beklenmedik biçimde istisna fırlatmaz.
+
+% 0 1 0 128fbc1c1a624ada181fc982dad46ab4
+
+@ 0 2 0 173e462a8a4fe4d61e1e613fbd3d1026
++   title  Bağımlı türler
++   group  Türler
+
+% 2 1 0 04a4833e95543a4d0df90fee9354a93f
+
+@ 0 3 0 1f99ccd7a49d95150e8d360ef767ae2c
++       `Sha2[256]` ya da `Vector[Int, 3]` gibi bir değer taşıyan bir tür ve türü argümanlardan
++       hesaplanan bir sonuç; böylece derleyici boyutlar, uzunluklar, sınırlar ve anahtar
++       boyutları üzerinde aritmetik yapar.
+
+% 0 1 0 110f3cdb4f46421e0f234d9beb2cda7d
+
+@ 0 2 0 070bcf3a2f94c01f0b58c0e01cb2949e
++   title  Araek türler
++   group  Türler
+
+% 0 1 0 15e7e010baab76da012d6ae22d872552
+
+% 1 1 0 1eb065e929bbac90034310d491df47f9
+
+@ 0 3 0 17d10b9315830b49045eaea79360a841
++       Söz öbekleri gibi okunan türler: `Person is Encodable in Json`, `Path on Linux`,
++       `Text raises ParseError`. Aynı birkaç sözcük, `is`, `in`, `on`, `of`, `by` ve `raises`,
++       her kütüphanede kullanılır.
+
+% 0 1 0 0bea59fa2ea808c20bbff601d649d2fc
+
+@ 0 2 0 00ca82c81d29555e008ced0b8156e5aa
++   title  Tür sağlayıcılar
++   group  Türler
+
+% 2 1 0 0404b626618e4ff20efb5018664abb7e
+
+@ 0 3 0 0e07a3bbc40d8a2607f2d444487636b3
++       Derleyicinin programın dışındaki bir şeyden, örneğin bir JSON şemasından, bir TEL şemasından
++       ya da bir OpenAPI tanımından ürettiği türler; böylece belirtimde bulunmayan bir alan
++       bir derleme hatasıdır.
+
+% 0 1 0 10a9a6ec0f132b9c05a8a641b37af735
+
+@ 0 2 0 09c0a52c7c4ed631054306a63ad8ad31
++   title  Genel türetme
++   group  Türler
+
+% 2 1 0 03df951b3137f32e0cc332dc54a58413
+
+@ 0 3 0 0e71e023f5f1df72099843bec20e058d
++       Bir case class ya da bir numaralandırma için derleyicinin alanlarının örneklerinden kurduğu
++       bir tür sınıfı örneği: bir kodek, bir gösterim biçimi, bir fark ya da rastgele bir değer;
++       tür için tek satır yazılmadan.
+
+% 0 1 0 1a3c221992bb58ba177705e9f8980a12
+
+@ 0 2 0 06851d334e10536c0c2fe4c7b0703f61
++   title  Sıfır maliyet
++   group  Türler
+
+% 0 1 0 1f284497d28747b30e96752fc405f08f
+
+% 1 1 0 06a6e0f0d06fd64009593ea4adac727c
+
+@ 0 3 0 12d7b1b1f31923310daf1888da2c906e
++       Kod çalışırken değil derlenirken ödenen güvenceler: bayt kodunda çıplak değeri olan
++       bir opak tür, inline edilmiş bir tür sınıfı, sarmalayıcısı olmayan isteğe bağlı
++       bir değer.
+
+% 0 1 0 0a1f566a0ebc889e1ad87953fb243068
+
+@ 0 1 0 14a1d1a8875c55e00b395d38f1c6b6b4
++   title  Denetlenen değişmezler
+
+% 1 1 0 070c19a9e2023f4816f9692d38e29a1d
+
+% 0 1 0 0ad074c2d703e17b0f543acf0dc49789
+
+% 1 1 0 1e9d53f86385a64e162b3e76f58b7960
+
+@ 0 3 0 180efd572d4a6cb40f921215214260fc
++       Kaynakta yazılan ve derleyicinin ayrıştırdığı bir URL, bir düzenli ifade, bir tarih, bir medya
++       türü ya da bir JSON parçası; böylece hatalı biçimli olanı, yanlış olan karakterde
++       bir derleme hatasıdır.
+
+% 0 1 0 129d8f6ffa00e0030d2d1184f9dc38d2
+
+@ 0 1 0 0dda067113659fb01f9c8b40305c73eb
++   title  Alan gösterimi
+
+% 1 1 0 06a43623a20ce69d0c27fde77cea1cd1
+
+% 0 1 0 190710422639624b0a46e01410fb02a4
+
+% 1 1 0 18e454c8b02bc5061c3327a88383b9e9
+
+@ 0 3 0 0d98416d1e06c79904255e365d3e88ab
++       Alanlarının gösterimine benzeyen sıradan Scala ifadeleri:
++       `2024-Jan-15`, `7.30.am`, `9.8*Metre/(Second*Second)`, `% / "usr" / "bin"`; her biri
++       herhangi bir başka ifade kadar titizlikle denetlenir.
+
+% 0 1 0 05e8da6e0a57d704044bd4612ba945b5
+
+@ 0 1 0 1bb63adc4a78b13a07d8f98447dbd439
++   title  Çıkarıcılar
+
+% 1 1 0 0df89e925360d9780109e27f213e58a9
+
+% 1 1 0 1053854d452ccb5104bc708b639d31d1
+
+@ 0 2 0 132e7085da9eda9a1a31556a36cc279d
++       Örüntü olarak kullanılan denetlenmiş gösterim: grupları türlü değişkenler bağlayan bir
++       düzenli ifade, bir `case` içinde parçalarına ayrılan bir URL, bir yol ya da bir JSON belgesi.
+
+% 0 1 0 1624d55dcdb8c4c7157b9663af906137
+
+@ 0 1 0 1afe0597630f93d50751597bbd7026c2
++   title  Küçük API'ler
+
+% 1 1 0 00375b28066ea25603e24f08c8e7ff37
+
+% 0 1 0 1c991b4a2abbeaca08a429d99064a23a
+
+% 1 1 0 0679baadf22c32be0bf94e3395345459
+
+@ 0 3 0 02a6586be182af800af202224660f159
++       Neye uygulanırsa uygulansın, tek bir işlem için tek bir ad. `read`, `as`, `show`, `decode`
++       ve `digest`, istenen türü parametre olarak alır ve gerçekleştirimi bir tür sınıfı
++       sağlar.
+
+% 0 1 0 15c33b73c38650851376caf8e20750f4
+
+@ 0 2 0 08b8688df8ac95361f8abb1cce7fa829
++   title  Doğrudan stil
++   group  Etkiler
+
+% 0 1 0 05bcec96f9766b4418d959186f634a81
+
+% 1 1 0 04bb6567b01c5a50138928fdaba81c50
+
+@ 0 3 0 1a9bee06b6f6d72e094d7edcc4825cd1
++       Başarısız olan, bekleyen ya da G/Ç yapan kod, monad, `for` kavrayışı ve `Future`
++       olmadan, sıradan bir ifadeler dizisi olarak yazılır. Etkiler kodun biçiminde değil,
++       imzalardadır.
+
+% 0 1 0 00b1dc1ebdff768101869de6f3a915a7
+
+@ 0 2 0 108b220606d5cac118f43f0f3ce6555e
++   title  Dürüst imzalar
++   group  Etkiler
+
+% 0 1 0 1c732e605a12194c1c74a53f48c0e60a
+
+% 1 1 0 1bd8847738e8ba9c1f001540d987652a
+
+@ 0 3 0 105664b49874938603dec7bcb1ded7a2
++       Bir metot, ihtiyaç duyduğu her şeyi, ister ağ, ister bir saat, bir rastgelelik kaynağı, bir
++       karakter kodlaması ya da standart çıktı olsun, bağlamsal bir parametre olarak adlandırır;
++       böylece bunlardan biri verilmemiş kod onu kullanamaz.
+
+% 0 1 0 16695bdee48c4b5d08bef792c5c82185
+
+@ 0 2 0 02154710533db39815bac97028319b99
++   title  Bildirimsel bağlam
++   group  Etkiler
+
+% 0 1 0 00c3d0366e35a9d3183a014131a9e7ea
+
+% 1 1 0 1b1e04c49aeb46f71513e3d84346136a
+
+@ 0 3 0 064ffee759587d760c80598903145f1b
++       Bir içe aktarmayla bir kez yapılan bir seçim: bir takvim, bir sayı biçimi, bir HTTP arka ucu,
++       bir kodlama, isteğe bağlı alanlar için bir politika. Kapsamındaki tüm koda uygulanır ve
++       farklı bir kapsamdaki farklı bir seçim, farklı bir programdır.
+
+% 0 1 0 098d776d77481d691606eff78afbab4f
+
+@ 0 2 0 00ea12434f1539920c8c650c63d9428f
++   title  Sınırlandırılmış kapsamlar
++   group  Etkiler
+
+% 0 1 0 137066dfbdca8d3c171bb52a4cd034ec
+
+% 1 1 0 09a73c8953858a6515d58d901d20445a
+
+@ 0 3 0 11c9343a09ccbe780c31f05611720c03
++       İçinde bir şeyin, örneğin açık bir dosyanın, bir bağlantının, bir işlemin ya da geçici bir
++       dizinin kullanılabildiği ve blok nasıl biterse bitsin, sona erdiğinde serbest bırakılan
++       bir blok.
+
+% 0 1 0 0561893c0d209be8181b155430b32968
+
+@ 0 2 0 0c557f87b9cf4fe601b3cfe13bc09314
++   title  Yakalama denetimi
++   group  Etkiler
+
+% 0 1 0 0f4478ae53a30bbb192fda86f287b305
+
+% 1 1 0 1309e035eb683d0d047da7a1deae5577
+
+@ 0 3 0 1fc9ee46b60b362a17d87c16bb1efe35
++       Kapsamlı bir yeteneğe bağlı hiçbir şeyin kapsamından çıkmadığının derleyici tarafından
++       kanıtı: hiçbir tembel akış dosyasından, hiçbir kapanış hata işleyicisinden, hiçbir görev
++       denetçisinden uzun yaşamaz ve değişebilir bir tamponun tek bir sahibi vardır.
+
+% 0 1 0 13703532fdfb7c201cfcb4ae21b3bf9d
+
+@ 0 2 0 0bf0500d9306058d01e1c6bf12d81d3b
++   title  Kopyasız akış
++   group  Etkiler
+
+% 1 1 0 0b078a3eec67295811a326a64eb87928
+
+@ 0 3 0 12dba60c9b97fcfb06e48a492f2aa1ee
++       Geldiği bloklarda ayrıştırılan, dönüştürülen ve yazılan veri; ara kopya olmadan, geri
++       basınçla ve her bloğun ayrıcalıklı sahipliği derleyici tarafından
++       denetlenerek.
+
+% 0 1 0 0ccede5cd663113f0162899988e3d8a0
+
+@ 0 2 0 031bb7a5db04904e087c2afcb08181bf
++   title  Yapılandırılmış eşzamanlılık
++   group  Etkiler
+
+% 0 1 0 1b3274c5cf5a1def16907ac130cd8727
+
+% 1 1 0 16ae54de2889de911c02c883e094788a
+
+@ 0 3 0 05f90c953e10148c0318449609ec29b3
++       Kendilerini başlatan kapsama ait görevler. Bir kapsam, görevleri bitmeden bitmez;
++       bir başarısızlık onu bekleyen koda ulaşır ve hiçbir şeyin denetlemediği bir yerde
++       görev başlatılamaz.
+
+% 0 1 0 07a5b64b8a630b230c7d799cd16636dc
+
+@ 0 2 0 19a5f972455575520a0b2013637a3d65
++   title  Değişmezlik
++   group  Etkiler
+
+% 0 1 0 179f676ec05325e111e007bc5ec23069
+
+% 1 1 0 1909f60b8419d41b1b2cb2f7a33d50be
+
+@ 0 2 0 002bb65cd306521e1b72d05222097a18
++       Hiç değişmeyen değerler: güncelleme yerine yeni bir değer, bir yapının derinlerindeki bir
++       değişiklik için bir mercek ve paylaşılmadan önce dondurulan bir dizi.
+
+% 0 1 0 0f89849faf0ba39911fbc2e30b37bc29
+
+@ 0 2 0 09aa8e3ac77536f10ffb18f27ceefee5
++   title  Türlendirilmiş hatalar
++   group  Hatalar
+
+% 2 1 0 1f736b2516e3d53c02e790877bcfc60c
+
+% 3 1 0 08e2c49f3fc9c7450e3de6948379ca1e
+
+@ 0 2 0 109a389cb27d96b6186b9cf7954e4c40
++       Bir işlemin başarısız olabileceği her yol, türünde `raises` ile adlandırılır; hatayı ne
++       işleyen ne de bildiren kod derlenmez.
+
+% 0 1 0 0235cbb92ffc83d016100663f9ef05a4
+
+@ 0 2 0 129f6ea46964d1c408c59e7a21b5494c
++   title  Hata stratejileri
++   group  Hatalar
+
+% 2 1 0 1c25d53ce4c21c3d01e80fd98cd36466
+
+% 3 1 0 0e94fc92d5f5e352149dbfed048c00a0
+
+@ 0 3 0 12249eae5e9537f805be0f476d35f061
++       Bir başarısızlığın ne yapacağına çağıran karar verir ve aynı başarısız olabilir kod her
++       seçime hizmet eder: ilk hatada durmak, bir değerle kurtarmak, onu başka bir hataya çevirmek
++       ya da devam edip hepsini toplamak.
+
+% 0 1 0 052e495d719b1c3c091c8d2d93eefef4
+
+@ 0 2 0 166e4a6c72a6a6cd15d625d6c8cb2d8f
++   title  Anlatımlı hatalar
++   group  Hatalar
+
+% 0 1 0 00ef9b9f0dadbf08040a9485e906cf58
+
+% 1 1 0 1da0865bed8ab02c17928c8369f849a8
+
+@ 0 3 0 0408ce3f660ebed206de0a1aba1c452f
++       Mekanizmadan değil alandan söz eden hatalar: bir zamana bir uzunluğun eklendiğini söyleyen
++       bir derleme hatası ve satırı, sütunu ve nedeni türlendirilmiş değerler olarak tutan bir
++       çalışma zamanı hatası.
+
+% 0 1 0 187b89a4ec52fc5b05f4861748ba0b22
+
+@ 0 2 0 0723b5fbd7e1c5bb10c4b2cd13481e17
++   title  İsteğe bağlılık
++   group  Hatalar
+
+% 0 1 0 1d542cda57b8311717fea35d8b1455f6
+
+% 1 1 0 0243b6b1e40b87181d85d71cd13447a2
+
+@ 0 3 0 157eb55ff7149a1b0863f2b008c03cb9
++       Bulunmayabilecek bir değer, sarmalayıcısı ve `null`'ı olmayan, `Unset` ile bir birleşim olan
++       bir `Optional`'dır. Hiçbir zaman varmış gibi kullanılmaz; `or`, `let` ve `lay`
++       yokluğun ne anlama geldiğini önemli olduğu yerde söyler.
+
+% 0 1 0 14a1f18a91420dab0dc12fe5fe76eb6a
+
+@ 0 2 0 0f561165d56ff0951283f9e96fbf0806
++   title  Kabul edilen maliyetler
++   group  Hatalar
+
+% 1 1 0 09a2899545ae986c090959361e215d29
+
+@ 0 3 0 0a0575b11923e2c007ea368bece7c238
++       Bağlı bir listenin boyutu, tembel bir zincirin son öğesi ya da değere göre arama gibi,
++       göründüğünden pahalı bir işlem, bir içe aktarma maliyeti kabul edene dek
++       derlenmez.
+
+% 0 1 0 1d54e7eac85acacd03e57afe9daa53be
+
+@ 0 1 0 06d5bd2dac95de2b0d57038ac48ec026
++   title  Birleştirilebilirlik
+
+% 0 1 0 1d13b25fefbf975401f356ce86873941
+
+% 0 1 0 0b9dd73de1cd9e451869fe02d7a088da
+
+% 1 1 0 0fc811d9bb970e500429fb23f51f84b8
+
+@ 0 3 0 12275a04ded0d78219001e258b4000d9
++       Birbirinden hiçbir şey bilmeyen, bağdaştırıcı olmadan birlikte kullanılan iki kütüphane:
++       bir HTTP isteğinin gövdesi olarak JSON, HTML olarak çizilen bir tablo, bir grafikteki bir
++       nicelik, bir kabuk komutundaki bir yol.

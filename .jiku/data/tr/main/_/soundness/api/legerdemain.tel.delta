@@ -1,0 +1,71 @@
+jiku 2 language
+
+@ 0 5 0 13046717bd2fac211ac0fb7f32d30cc5
++     _Legerdemain_, bir HTML formunu bir veri türünün kullanıcı arayüzü olarak ele alır. Bir case class
++     bir form verir — her alan için, alanın türüne göre seçilen etiketli bir bileşen, iç içe case class'lar
++     için iç içe fieldset'ler — ve bir gönderim, yani anahtar–değer çiftlerinden oluşan bir `Query`, case class'a
++     geri çözülür; her başarısızlık, ona yol açan alanı gösterir. Tür, her iki yarı için tek
++     doğruluk kaynağıdır; bu yüzden form, topladığı veriden kopamaz.
+
+@ 0 4 0 0a1094270caa6c26106c1ffdf4dddf80
++     Her alan adından etiketlenir: ad büyük harflerinden bölünür ve büyük harfle başlatılır (`firstName`
++     _First name_ olur); iç içe bir case class ise başlığı (legend) alanın etiketi olan
++     bir `<fieldset>` olur. Bir alanın bileşeni noktalı yoluyla, `speaker.name`, adlandırılır; bu da onun gönderildiği
++     anahtardır.
+
+@ 0 7 0 0e3b57223ad3bd4c1abf9aea3d752758
++   entry .postFormulation   kendi URL'ine geri gönderim yapan sade, stilsiz bir form
++       Form, satırları ve `submit` metniyle, `Unset` ise _Submit_ ile etiketlenmiş bir gönder düğmesini
++       tutan bir `<form action="." method="post">`'tur. Her satır, varsa alanın doğrulama iletisini
++       içeren bir `<p class="alert">`, başlığı ve bileşeni saran bir `<label>` ve bir
++       `<span class="required">*</span>` tutan bir `<div>`'dir; böylece bir stil sayfası uyarıyı ve
++       işareti biçimlendirebilir. İşaret şu anda, alan zorunlu olsun ya da olmasın,
++       her satırda gösterilir.
+
+@ 0 1 0 01ac58c56ed683560e861eaa5409b21b
++ entry .Formulation   bir formun ve onun her etiketli satırının HTML'de nasıl çerçevelendiği
+
+@ 0 2 0 19006d0bc39a579111b931bd736ba879
++   entry #form      bir formun satırlarını ve gönder düğmesini, metinle ya da bir varsayılanla etiketleyerek sarar
++   entry #element   bir bileşeni başlığı, doğrulama iletisi ve zorunlu olup olmadığıyla çerçeveler
+
+@ 0 8 0 1560f075e78b02001747968495ac086f
++   entry .elicitable   tek bir alanın satırı: `Elicitable` bileşeni, oluşturulmuş ve iletisiyle çerçevelenmiş
++       Alanın noktalı adı, başlığı ve gönderilen değeriyle değer için bileşeni oluşturur,
++       onu işler ve formülasyonun `element`'iyle çerçeveler.
++   entry .conjunction   bir case class'ın satırlarını türetir: her alanın satırlarından bir fieldset
++       `Formulaic`'in çarpımlar için kullandığı türetme. Her alanın başlığı, büyük harflerinden
++       bölünmüş ve büyük harfle başlatılmış adıdır; işaretçisi ise üst öğeninkini alanın
++       adıyla genişletir.
++   entry #fields   bir değer için form satırları; işaretçisi, başlığı, gönderilen sorgusu, doğrulaması ve formülasyonu verildiğinde
+
+@ 0 10 0 1c75bf19ab7b624b096cb39866c9adea
++   entry .boolean      bir `Boolean`'ı bir `Checkbox` ile düzenler; doğruyken `on`, yanlışken boş olarak girilir
++   entry .enumerable   bir `Enumerable` türü, değerlerinin adlarını içeren bir `Combobox` ile düzenler
++       Her değer, `Enumerable`'ın verdiği adıyla girilir ve combobox'ın listesi
++       hepsini sunar.
++   entry .reference    saklanan bir varlığa ait bir `Reference`'ı, tüm bu varlıkların bir `Dropdown`'ı ile düzenler
++       Varlığın `Listable`, `Showable` ve `Referenceable` olmasını, referansının işleneninin de
++       `Encodable in Text` olmasını gerektirir: saklanan her varlık sıralanır; her seçenek kodlanmış
++       referansıyla anahtarlanır ve varlığın `show` çıktısıyla etiketlenir.
++   entry #input    bu türdeki bir değerin girildiği ya da gönderildiği metin
++   entry #widget   bir alanın bileşeni; adından, başlığından ve geçerli metninden
+
+@ 0 1 0 0e253dcacc73e3ab123560f8b984bd37
++ entry .Dropdown   etiketli seçeneklerden oluşan sabit bir listeden bir seçim; saklanan bir referansın bileşeni
+
+@ 0 7 0 1c95cd8ed0eff248019db1bb79fd24eb
++       Her seçenek için bir `<input type="radio">`'yu saran bir `<label>` olarak oluşturulur. Hiçbir standart
++       `Elicitable` bunu üretmez; radyo düğmeleriyle seçilmesi gereken bir tür, `Operand`'ı
++       `RadioGroup` olan bir `Elicitable` given'ına ihtiyaç duyar.
++   entry .renderable   bir radyo grubunu her seçenek için etiketli bir radyo düğmesi olarak oluşturur
++   entry #name      gruptaki her düğmenin gönderildiği ad
++   entry #options   seçenekler; her biri bir anahtar, gönderilen bir değer ve bir etiketle
++   entry #value     şu anda seçili olan değer
+
+@ 0 5 0 0c6d5cf29da165a30864a361a479b4f3
++       `"name" is Parametric to Result`, `name` sorgu parametresinin `Result` türünde değerler
++       tuttuğunu bildirir. `Query`'nin dinamik erişimcilerinin — `query.name`,
++       `query.name = value` ve `Query.make(name = value)` — ihtiyaç duyduğu kanıttır; böylece bir parametre,
++       kod derlenirken denetlenen sabit bir türde okunur ve yazılır. Hiçbir davranış taşımaz, bu yüzden bir given
++       silinmiş bir yer tutucu olarak yazılır:

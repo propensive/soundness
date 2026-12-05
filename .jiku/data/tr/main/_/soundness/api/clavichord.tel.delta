@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 16c530073929bb3810a7ef935b69b3ae
++       `Escape`, `Left`, `Right`, `Up` ve `Down` tuşlarının her biri onu genişletir. Durumların tekil türlerinin
++       bir birleşimi değil de nominal bir işaretleyicidir; böylece durumlara şemsiyenin dışa aktarma
++       yönlendiricileri üzerinden, `soundness.Keypress.Enter` gibi, ulaşıldığında da onları kabul eder.
++   entry .EditKey   adlandırılmış düzenleme tuşlarından herhangi biri: `Keypress & Keypress.Editing`
++       `Shift`, `Alt`, `Ctrl` ve `Meta`'nın fonksiyon tuşları dışında sarabileceği bir tuşun türü;
++       ayrıca yalnızca düzenleme tuşlarını işleyen bir metot için kullanılacak tür.

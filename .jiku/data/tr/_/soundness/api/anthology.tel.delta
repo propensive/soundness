@@ -1,0 +1,3387 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 14f7aa466e39789e07dd342ef8c79b5e
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0c5523d30a7fc3671ba9d1752c8af003
++ info   değer olarak derleyiciler ve bağlayıcılar: süreç içinde Scala, Java ve Kotlin; JVM, JavaScript, Wasm, yerel ve Android çıktılarıyla
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 09f62f0ec16d9d5e1b340a75a9af44c0
++     _Anthology_, derleyicileri ve bağlayıcıları komut satırları yerine türlü değerler olarak, programatik
++     biçimde yönetir. Bir derleyici — `Scalac`, `Javac` ya da `Kotlinc` — türlü seçenekler taşıyan ve yalnızca
++     bu seçenekleri kabul eden dil sürümleri için geçerli olan bir değerdir; adlandırılmış kaynaklardan oluşan bir eşlemeyi
++     bir `LocalClasspath`'e karşı bir dizine derler ve tanıları (önem düzeyi, dosyası ve aralığıyla birlikte
++     `Compiler.Notice`'lar), ilerlemesi ve `Compiler.Result`'ı yeniden ayrıştırılacak konsol çıktısı değil, değer olan bir
++     `Compiler.Process` döndürür. Bir çökme, yığın iziyle birlikte bir
++     `Compiler.Result.Crash`'tir ve çalışmakta olan bir derleme iptal edilebilir.
+
+@ 0 10 0 1428d965ec33213b1ee8fb238c6681cb
++     Bağlama işin ikinci yarısıdır. Bir derlemenin ürettiği ara temsil bir
++     `Toolchain.Universe`'dür — `Classfile`, `Sjsir` ya da `Nir` — ve bir derlemenin ürettiği şeyler
++     `Artifact.Application` düğümleridir: çalıştırılabilir bir `Artifact.Jar`, bir `Library` JAR'ı, seçilen bir modül sistemi altında
++     JavaScript (`anthology.Js`), tarayıcı Wasm'ı (`anthology.Wasm`), bir WASI
++     bileşeni (`Wasi`), bunlardan birini saran bir `OciImage`, her `Toolchain.Triple` için yerel bir `Artifact.Binary`,
++     bir `Dex` arşivi ve imzalı bir `Apk`. Evrenler, diller ve uygulamalar, kenarları araçlar olan
++     yönlü döngüsüz bir çizge olan `Toolchain`'in düğümleridir; bir biçimden başka bir biçim üretmek bu çizge
++     üzerinde yol aramaktır; böylece çok aşamalı bir derleme (sınıf dosyalarının dex'lenip ardından
++     APK olarak paketlenmesi; bir bileşenin bağlanıp ardından OCI yapıtı olarak sarılması) hiçbir özel işlem hattı
++     gerektirmeden kenarlardan oluşur.
+
+% 2 1 0 0a3763b60b4026df09c530ee112265ca
+
+% 3 1 0 19aab03d5d126116047009c66ad81379
+
+% 4 1 0 1b9252ff92e034061ca0aea8595bc220
+
+% 5 1 0 1dc9ef76f0de76ad044c9387739b6b03
+
+% 0 1 0 1fc8caa31dddf31c0d4ed3cae383aa63
+
+% 1 1 0 05a5bc03c943f0e707070d932bb37b69
+
+% 0 1 0 059174723a298f9c186e2cbad03d1515
+
+% 1 1 0 0cfe3034adb5262a0e3d2eb0c3bc8b17
+
+% 2 1 0 1de2dfdc296b7b470c4d7858bd37afc0
+
+% 0 1 0 1c1f3e45ded604af0bc729117e24f8f7
+
+% 0 1 0 1daff35678ce6b8600453c8e520497ad
+
+% 2 1 0 1c8225d2f6837393147b5f42cfd3bb75
+
+% 0 1 0 1333bc44a24f46261439344aeb1c1f44
+
+% 0 1 0 1365544696e0382616d99992ebd6c6d1
+
+% 0 1 0 02c573240d33b38616e69334fc6d9971
+
+% 0 1 0 115cf8af5d07d6211402ae9bbafe6b7d
+
+% 0 1 0 10b113be7e4c898e0a17cdce1b75f4f5
+
+% 0 1 0 02a4f10577e41fa8130a6cad9d4037af
+
+% 0 1 0 069316fd43d405ae1f375d77714bbdf3
+
+% 0 1 0 0e302c872a805ed409e2355f0ddfdd15
+
+% 0 1 0 117d88c50896774b163adcfb2b4a4020
+
+% 0 1 0 06255cdbc33f329e009de700fec5dd88
+
+% 0 1 0 019855415bc8afad10bb48e865d571b8
+
+% 0 1 0 0c6ade4afe0c9d4218b7e2d61e83adf5
+
+% 0 1 0 1652fc113c1a9ca508484fe844fa2a70
+
+% 0 1 0 1b7b0d95a750e1d417303f22849269d1
+
+% 0 1 0 0059f4cd4f54e0561d9d0f0c2ad43964
+
+% 1 1 0 1dc8f30069a5c8130ed97c8e9a80b7e9
+
+@ 0 2 0 09c20860749775e4111a0113f1a9b744
++     Kütüphane, her birinin sarmaladığı araca göre bileşenlere ayrılmıştır; böylece bir derleme
++     yalnızca kullandığı bağımlılıkları üstlenir:
+
+@ 0 1 0 1a2f3a13d68373801dccd9716c5ca5e3
++     - `anthology.core` — sözcük dağarcığı: `Compiler`, `Compiler.Process`, `Compiler.Notice`, `Importance`,
+
+% 0 1 0 1e048174ca2b32481e0bc0fceb15eb2b
+
+@ 0 24 0 0000e800281749e50c9d30635f76c745
++       `Toolchain`, `EntryPoint`, `Link`, `LinkEvent`, `Toolchain.Triple`, `NirPlugin` ve kenarsız iki
++       düğüm olan `Component` ile `WasmObject`. Yalnızca JVM (hellenism'in sınıf yoluna ihtiyaç duyar).
++     - `anthology.scala` — `Scalac`, onun `scalacOptions`'ı, sıcak `Scalac.Session`'lar ve
++       `scalacEdges` derleme kenarları. Scala derleyicisi (`scala3-compiler`) *yalnızca derleme zamanı*
++       bağımlılığıdır: onu yöneten program, istediği derleyiciyi kendi çalışma zamanı
++       sınıf yoluna koyar ve `Scalac.version` bunun hangisi olduğunu bildirir.
++     - `anthology.java` — çalışan JDK'nın kendi derleyicisi üzerinde `Javac` ve `javacEdges`.
++     - `anthology.kotlin` — `kotlin-compiler-embeddable` üzerinde `Kotlinc`, `kotlincOptions` ve `kotlincEdges`;
++       bu da yine yalnızca derleme zamanı bağımlılığıdır: derleyiciyi çağıran sağlar.
++     - `anthology.linker` — `jarEdges`, `jarOptions`, `Library` ve `Bundler`: hiçbir harici araç
++       gerektirmeyen JAR paketleme.
++     - `anthology.link` — `sjsEdges`, `linkerOptions`, `Wasi`, `WasiToolchain` (ve dışa aktarılmayan
++       `anthology.Js` ile `anthology.Wasm` düğümleri); bileşenle birlikte paketlenen bir JVM kütüphanesi
++       olan Scala.js bağlayıcısını yönetir. Bir WASI bileşen bağlaması ayrıca
++       `wasm-tools`'u ve `wit-bindgen`'in scala-wasm çatalını çağırır; `WasiToolchain()` bunları yoklar.
++     - `anthology.nir` — `nativeEdges` ve `nativeOptions`; Scala Native derlemesini
++       (`tools_3`, paketlenmiş) `clang` ve `clang++` üzerinden yönetir; `nativeEdges()` bunları
++       `PATH` üzerinde yoklar. `Toolchain.Universe.Nir`'e *doğru* derlemek, bir `NirPlugin` given'ıyla
++       belirtilen Scala Native derleyici eklentisini gerektirir.
++     - `anthology.dex` — `Dex`, `dexEdges` ve `dexOptions`; R8'in D8 dex'leyicisini (paketlenmiş) yönetir.
++     - `anthology.apk` — `Apk`, `apkEdges`, `apkOptions` ve `Axml`: hiçbir Android SDK derleme aracı olmadan,
++       yalnızca bir anahtar deposuyla, eksiksiz, imzalı ve zip hizalı bir Android paketi.
++     - `anthology.oci` — `OciImage`, `ociEdges`, `ociOptions` ve `OciConfiguration`: Wasm OCI yapıtı
++       olarak sarılmış bir WASI bileşeni.
+
+@ 0 7 0 09384b8fcd14ce56130a085023aef86f
++     Her bileşen yalnızca JVM içindir ve orada çakışacak üç ad dışında her şey `soundness` şemsiye
++     modülüne dışa aktarılır: `anthology.Js` ve `anthology.Wasm` (şemsiyenin
++     `Js` ve `Wasm`'ı xenophile'ındır; JavaScript ve Wasm yabancı fonksiyon arayüzleri) ve
++     `anthology.Language` (şemsiyeninki cosmopolite'indir). `import soundness.*` altında bu
++     üçü tam nitelikli olarak yazılır: `anthology.Js(anthology.Js.Module.Es)`. Seçenek
++     nesneleri `scalacOptions` ve `kotlincOptions` şemsiyenin paketleri olarak yansıtılır; böylece
++     `scalacOptions.experimental` her iki yoldan da aynı biçimde okunur.
+
+@ 0 7 0 03785cd4e890719900a96deb734dd4ce
++     Bir derlemenin ihtiyaç duyduğu bağlamsal değerler şunlardır: bir `System` (`systems.javaBaseSystem`), bir
++     `Monitor` (bir `threads` given'ıyla, `supervise` içinde) ve bir `Probate`
++     (`probates.cancelProbate`), bir `Compiler.Event is Loggable` (olayları atmak için `logging.silentLogging`)
++     ve bir `Tactic[Compiler.Error]`; bir `Toolchain#produce` ise bir
++     `Monitor`, bir `System`, bir `WorkingDirectory`, bir `Tactic[Link.Error]` ve bir `LinkEvent is
++     Loggable` gerektirir. Araç yoklayan kurucular `WasiToolchain()` ve `nativeEdges()` ayrıca bir
++     `WorkingDirectory` ve bir `Environment` gerektirir.
+
+% 0 1 0 0e5152cb0a80081d0813ac40ff570a5a
+
+% 0 1 0 112d5899b7f448111d9c9e07371fbd4f
+
+% 0 1 0 0438d508389f00610ac2343ba5984ccb
+
+% 0 1 0 036915c7f1a495321b4eb5654965392f
+
+% 0 1 0 07fa6f2b7258bb0805a0b62a75dbcb9a
+
+% 0 1 0 08073aad6bf47e221d5d5d1e427b7d45
+
+@ 0 1 0 069537f19599add5185e2c67a0309c5d
++ entry .Compiler   süreç içi bir derleyicinin biçimi: bir sürüm ve kaynaklarla sınıf yolundan bir `Compiler.Process`'e
+
+% 1 1 0 141c62780ed717e015fcbbac154028e1
+
+@ 0 6 0 07efbfc398415c6f0d86c125a12115d8
++       `Compiler`, `Scalac`, `Javac` ve `Kotlinc`'nin hepsinin sunduğu arayüzdür: `#version`
++       değerin yönettiği derleyiciyi, derleyicinin kendisinin bildirdiği biçimde bildirir; `#apply` ise
++       adlandırılmış kaynaklardan oluşan bir eşlemeyi bir `LocalClasspath`'e karşı bir çıktı dizinine derler
++       ve tanıları ile sonucu değer olarak gelen bir `Process` döndürür. Her
++       derleyici aynı argümanları aynı sırayla alır; böylece derlemeyi düzenleyen bir araç
++       dile göre deyim değiştirmez.
+
+% 2 1 0 0967b3ade6d6057b1542027bc7e7acf9
+
+% 3 1 0 18b3da96c4644c001942c698f66b240e
+
+% 4 1 0 02527c84bb9023c417bf0795f09e048e
+
+% 5 1 0 0c5d19d7bc72796f09d1aa6efd673844
+
+% 6 1 0 1718c4e0b4398acf0aab0c241cc695c2
+
+% 7 1 0 1ae27f0773f6fe520216e8cd1a8e640b
+
+% 8 1 0 06e716b090967240184b66976f3ae6be
+
+% 9 1 0 14f89392bd14605314b4a0d7bae9556b
+
+% 10 1 0 0efb71e6b638651b128a6f25be8101ec
+
+% 12 1 0 171db999561a2d1113cf19f56cea90f6
+
+% 13 1 0 0749ca327acffe3e14e71354e17b0fd5
+
+% 15 1 0 1fc8b1677711c2171c49d66bc3878c3b
+
+% 0 1 0 194678915c6896d1178d0f43e2922dad
+
+% 1 1 0 15edf89c2f6bf2e205c747f82dad1087
+
+% 2 1 0 00daa24ed9a13e100d2f6e6717dec580
+
+@ 0 2 0 17a457035cf8458217865b865ad5de2d
++       Eşlikçi nesne, her derleyicinin hiç yapılandırılamadığında bildirdiği tek hata olan `Compiler.Error`'ı
++       barındırır; bu, çalışıp başarısız olan bir derlemeden ayrıdır.
+
+% 1 1 0 0d0fb41b4b8d456d141232c189f4d1b0
+
+% 0 1 0 060c52244f3056531fa561f5f28b29b6
+
+% 1 1 0 11df5025adaafc7c1e899298e77a4fdd
+
+% 1 1 0 1260a6c499a162d8074eff6753677f18
+
+@ 0 1 0 1f7b7bc742428bab10b92ddcec9b0b97
++   entry .Error   bir derleyici seçeneklerinden kurulamadığında bildirilir
+
+% 1 1 0 0479fd3dfa8873fa1967344cb37db399
+
+@ 0 19 0 1d48c60e8bc8841a0fa3cafaf4062521
++         Hata `↯/s.137.3`: _derleyici yapılandırmasında bir sorun vardı_. Derleyicinin temel bağlamı
++         `Scalac`'a verilen argümanlardan kurulamadığında bildirilir —
++         gömülü derleyicinin reddettiği bir seçenek — ve bu, bir `Scalac.Session`
++         açıldığında gerçekleşir. Bu bir yapılandırma kusurudur, derleme başarısızlığı değil: derlenmeyen
++         kaynaklar `Notice`'larla birlikte bir `Result.Failure` verir, istisna fırlatan bir derleyici ise
++         bir `Result.Crash` verir; ikisi de bu hatayı bildirmez.
++   entry #version   bu değerin yönettiği derleyicinin, derleyicinin bildirdiği biçimdeki sürümü
++       Gömülü bir Scala derleyicisi için `3.10.0`, çalışan JDK'nın Java derleyicisi için `25.0.4`,
++       sınıf yolundaki Kotlin derleyicisi için `2.4.10`. Bir derleme bunu bir çıktıyı üreten araç
++       olarak kaydeder ve bir bellekleme anahtarı, derleyici değiştiğinde yeniden derlemenin önbellekte
++       isabet etmemesi için onu içermelidir. Bir derlemenin döndürdüğü `Process`, aynı metni
++       kendi `version`'ı olarak taşır.
++   entry #apply   adlandırılmış kaynakları bir sınıf yoluna karşı bir dizine, bir `Compiler.Process` olarak derler
++       `compiler(classpath)(sources, out)`: kaynaklar bir addan (tanıların
++       anacağı ad, `hello.scala`) içeriğine bir `Map`'tir; sınıf yolu kaynakların karşısında derlendiği
++       bir `LocalClasspath`'tir; `out` ise `Abstractable across Paths to
++       Text` olan herhangi bir yol türüdür. Bir `System` ve bir `Monitor` gerektirir, `Compiler.Event`'leri günlüğe yazar ve
++       `Compiler.Error` bildirir. `Scalac` için çıktı dizini önceden var olmalıdır; bir `Toolchain`'in
++       derleme kenarları onu oluşturur, ancak doğrudan bir çağrı oluşturmaz.
+
+@ 0 1 0 088c983663b3e2fe13922a915d0b86f4
++   entry .Process   çalışan ya da bitmiş bir derleme: tanıları, ilerlemesi ve sonucu değer olarak
+
+% 1 1 0 1561927ab96f638f0f7702e8d787feaf
+
+@ 0 7 0 1cdbf4f1776fe006196749764bc93672
++         Her derleyicinin `apply`'ı hemen bir `Process` döndürür; bu sırada derleme
++         kendi görevinde çalışır (`Scalac`, `Javac`, `Kotlinc`) ya da zaten tamamlanmıştır (bir
++         `Scalac.Session.Process`). `#complete()` `Result`'ı bekler; `#notices` şimdiye kadarki
++         tanıların en eskiden başlayan listesidir; `#errors` ve `#warnings` onları sayar; ve
++         `#updates`, tanıları ve ilerleme çentiklerini geliş sırasıyla harmanlayan canlı bir akıştır;
++         bir derlemeyi gerçekleşirken gösteren bir araç içindir. `#abort()` derleyiciden
++         bir sonraki ilerleme çentiğinde durmasını ister.
+
+% 2 1 0 1708328d8d6d4d791166ee14307150c3
+
+% 3 1 0 097c2289c4de5e920bbb9cd55b0ee6e3
+
+% 4 1 0 089f6f392efbc1ba03ea6b8da6dd8d7a
+
+% 5 1 0 15ebc65531ad5ae507a4ff63606b8726
+
+% 6 1 0 0ee2b6d23688c5ad1969ae07fd61cf0f
+
+% 7 1 0 04d2551ff72dc51406137cd50d29ccd6
+
+% 8 1 0 009ee397ad7777f016640e60b2a7d7ed
+
+% 9 1 0 00bad761efcea2e71dca866df95d2da7
+
+% 10 1 0 08135abd70c5851517f90db2ab5e1cef
+
+% 12 1 0 06a58ee3905592d6132a70cde7676038
+
+% 13 1 0 0151dd9fdac58056108e4773b1fca530
+
+% 15 1 0 167b21a33a3afc9805e27d38fe26a065
+
+% 0 1 0 01ffb0e476b78c0a1090683d8b731f9c
+
+% 0 1 0 185d4189271be9250591eda7ecbf1b0c
+
+% 0 1 0 0d71d5e30a1ff6690e5b4cb98678329d
+
+% 0 1 0 0c5df8d6c36b94691e24e721874d305d
+
+% 0 1 0 0ffa97939ea79b50104f65e9305b59ea
+
+% 1 1 0 11d92feda25b5c48185f41327786b7a4
+
+@ 0 4 0 071d51b36657a4180535d4ce9d31e4ce
++         Bir süreç aynı zamanda derleyicilerin içine yazdığı hedeftir — üç `#put` aşırı yüklemesi —
++         ve başka bir derleyiciyi saran bir araç onu bu yolla besler. `#version`'ı onu çalıştıran
++         derleyicinin sürümüdür; böylece tamamlanmış bir derleme, çağıranın derleyiciyi elinde tutmasına
++         gerek kalmadan çıktısını neyin ürettiğini söyleyebilir.
+
+% 0 1 0 1f2ea1ed2bd6fcef083747faa9f44468
+
+% 0 1 0 176736af42a4829b1b32edf7a2d69570
+
+% 0 1 0 07921ad559fcf1e9081f569ce51b4adc
+
+@ 0 4 0 169b0eb8cf0d4e1601fb930b6747d63d
++     entry .Update   canlı akışın bir öğesi: bir tanı ya da bir ilerleme çentiği
++         `Noticed(notice)` derleyicinin bildirdiği biçimde bir `Notice`, `Progressed(progress)` ise
++         bir `Progress` taşır; geliş sırasıyla; `#updates` bunları verir. Bir tüketici
++         iki durum üzerinde eşleme yapar:
+
+% 2 1 0 0f4872edb456157b0d45c68012df6887
+
+% 3 1 0 1e60045c4122aca81d14e43e74d38efe
+
+% 0 1 0 1d4e2cc410e368ec02bdc034f708ebce
+
+% 0 1 0 1ae1064bf1137a4219ed59c91a2dcb91
+
+% 0 1 0 19f55bf95c1472cc15ac2086aa56e43a
+
+% 1 1 0 0fed48038575b7570c53ea8674b97220
+
+@ 0 27 0 1ba005e717319ec1192838a44949376f
++     entry #version   bu derlemeyi çalıştıran derleyicinin sürümü
++     entry #put   bir bildirimi, bir ilerleme çentiğini, sonucu ya da derlemeyi çalıştıran görevi kaydeder
++         Bir süreci besleyen derleyiciler için dört aşırı yükleme: `put(notice)` bir
++         `Notice` ekler, onu önem düzeyine göre hata ya da uyarı olarak sayar ve
++         akışa sunar; `put(progress)` akışa bir `Progress` sunar; `put(result)` süreci
++         bir `Result` ile tamamlar; `put(task)` ise derlemenin içinde çalıştığı `Task[Unit]`'i
++         kaydeder; böylece `#complete()` sonuçtan sonra onun bitmesini bekleyebilir.
++     entry #errors   şimdiye kadar bildirilen hata düzeyindeki bildirimlerin sayısı
++     entry #warnings   şimdiye kadar bildirilen uyarı düzeyindeki bildirimlerin sayısı
++     entry #complete   derlemenin sonucunu bekler, ardından güncelleme akışını durdurur
++         `Result`'ı — `Success`, `Failure` ya da `Crash` — bekler, ardından
++         derlemenin görevinin bitmesini bekler ve akışı durdurur; böylece `#updates`'in bir tüketicisi
++         onun sonunu görür. Bir `Monitor`, (bekleme için) bir `Tactic[Async.Error]` ve bir
++         `Event is Loggable` gerektirir. Döndükten sonra `#notices` eksiksizdir.
++     entry #abort   derleyiciden durmasını ister
++         Derleyicinin ilerleme geri çağrısı aracılığıyla yokladığı atomik bir bayrağı temizler; böylece iptal edilen
++         bir derleme sonuna kadar çalışmak yerine bir sonraki ilerleme çentiğinde durur. Ardından
++         tamamlandığı sonuç, derleyicinin bildirdiği neyse odur. `#cancelled` bayrağı
++         geri okur.
++     entry #cancelled   `#abort()`'un çağrılıp çağrılmadığı
++     entry #updates   tanıların ve ilerleme çentiklerinin canlı akışı, pencerelerden oluşan bir akış olarak
++         Sürecin aktarıcısı üzerinde tek sahipli bir akış: her pencere bir `Array`'dir ve
++         `Process.Update`'lerden oluşur; ilki ilk güncelleme geldiğinde gelir, geri kalanlar ise
++         o zamandan beri gelmiş olan her şeyi boşaltır. Onu bir kez sahiplenin ve öğe öğe
++         `updates.records.each` ile tüketin. Derleme tamamlandığında sona erer (`#complete()`
++         aktarıcıyı durdurur); tamamlanmadan sonraki bir sahiplenme tüm akışı yeniden oynatır ve sonra biter;
++         bitmiş bir süreç bu sayede yine de incelenebilir. Kapsamda bir `Buffering` gerektirir.
+
+% 2 1 0 0ed40a3055c9eefc16be84c3a5650e1d
+
+% 3 1 0 1bc6ffd78c82f231139fa9beb8fbd3cb
+
+% 4 1 0 1523806a8d2906ac1bd4a33f2e9e2d95
+
+% 5 1 0 1d712504714df9da1e69bae083a75d1d
+
+% 6 1 0 1412f9af950f60090f1590fa8ffe08e8
+
+% 7 1 0 11fe73a79c584b260f79093579db904b
+
+% 8 1 0 13481b05fb177d480a63584f6c1d8bce
+
+% 9 1 0 08a3520c7a4c39fb05378c2c26e8f0e3
+
+% 10 1 0 12f992422363bbb417cfc596e7d42dae
+
+% 12 1 0 1431149c19f72ef20dc487dc67a2b196
+
+% 13 1 0 033d66b75b53c6a51191323397cc001f
+
+% 15 1 0 1ef4b0fdf3a003db0c1a1a9f14bead70
+
+% 0 1 0 10fc6d011bc04f991cff4889126b4d82
+
+% 0 1 0 163cc6d22219fefc0df7c00680f2d80c
+
+% 0 1 0 0e414d68fb8182d30f78dfb99a3f05fd
+
+% 0 1 0 1e668aa35349cdb70431aa8a77e9b2c0
+
+% 0 1 0 1b6563f0c153f734194d759870fa0e4b
+
+% 1 1 0 1d95eae59715b7651c081f0991ec2386
+
+@ 0 10 0 1415dd745f73c3fa1e644fc6f2a0aa03
++     entry #notices   şimdiye kadar bildirilen tanılar, en eskiden başlayarak
++         Sonradan inceleme için katı bir anlık görüntü; `#complete()` döndükten sonra eksiksizdir. Canlı
++         bir tüketici, ilerlemeyi de taşıyan `#updates`'i tercih etmelidir.
++   entry .Result   bir derlemenin nasıl bittiği: başarı, başarısızlık ya da yığın iziyle bir çökme
++       `Success`, derleyicinin çalıştığı ve hiç hata bildirmediği; `Failure`, çalıştığı ve
++       en az bir hata bildirdiği, bunları `Process`'in `notices`'ı açıklar; ve
++       `Crash(error)`, derleyicinin kendisinin fırlattığı `StackTrace` ile birlikte istisna fırlattığı anlamına gelir. Bir çökme
++       istisna olarak değil değer olarak gelir ve bundan sonra durumsuz derleyiciler
++       paylaşılan derleyici örneklerini yeniler (`Scalac.refresh()`, `Javac.refresh()`), bir
++       `Scalac.Session` ise sıcak durumunu yeniden kurar; böylece bir sonraki derleme temiz başlar.
+
+% 2 1 0 1214ce4199b597e7153434001c9e191d
+
+% 3 1 0 055f8bd79dbc6e2202581f54521a2eaa
+
+% 0 1 0 0b340abfa9e5f10b1bd42f06c3c64bee
+
+% 0 1 0 0e1879f1353c3b3d095e3a730b568f04
+
+% 0 1 0 190c6de313de9b43080c79183f95716d
+
+% 0 1 0 0c5539a9dc21dab00b01245f506bc6bd
+
+% 1 1 0 084080476a3eedcd0bcd599a1186e1ac
+
+@ 0 1 0 1ce10f99a511ad0f0af723783045b24f
++   entry .Event   bir derleyicinin çalışırken günlüğe yazdıkları: başlangıç, argümanlar, her tanı, bir çökme
+
+% 1 1 0 04cc29d98413d62a0796cb40bee8f40e
+
+@ 0 7 0 0f81b98d63e3591118c17196cf690907
++         Her `Compiler.Event` `Log.Compiler` etiketini taşır. `Running(arguments)`, derleyici başlamadan önce
++         tam argüman listesiyle `info` düzeyinde; `Notice(diagnostic)` her tanı için bildirildiği anda
++         `fine` düzeyinde; `CompilerCrash`, derleyici istisna fırlattığında `fail` düzeyinde;
++         `Start` ise `Javac` ve `Kotlinc` tarafından çalışmadan önce `info` düzeyinde günlüğe yazılır. Her derleme için
++         kapsamda bir `Compiler.Event is Loggable` bulunmalıdır; `logging.silentLogging`
++         bunları atar, `Event.relay` ise bunları bir `LinkEvent` kanalına iletir.
++     entry .communicable   her olayı bir ileti olarak işler
+
+% 0 1 0 15b58f0234bfe27d1d5cb6562bcaac0a
+
+@ 0 9 0 057fcf6e9ccc14fa1d5edb7a0c157592
++         `diagnostic`_ ve _derleyici `arguments` argümanlarıyla çalıştırılıyor_.
++     entry .relay   her olayı bir `LinkEvent.Message` olarak ileten bir `Event is Loggable`
++         Bir `Toolchain`'in derleme kenarlarına araç zincirinin `LinkEvent is Loggable`'ı verilir,
++         oysa yönettikleri derleyiciler `Event` konuşur; `Event.relay(using linkEvents)` bir derleme
++         süresince ikisini köprüler; böylece bir yolun olaylarını izleyen bir derleme,
++         derlemeyi ve bağlamayı aynı biçimde görür. Her olay `Event.communicable` aracılığıyla işlenir ve
++         bir `LinkEvent.Message` olarak aynı düzeyde günlüğe yazılır. Bağlama kanalının yakaladığı
++         her şeyi yakalar.
++   entry .Progress   bir ilerleme çentiği: tamamlanan oran ve derleyicinin geçerli aşaması
+
+% 1 1 0 18eeca25a44c29cd1b5af7ddc689e35c
+
+@ 0 6 0 096c7bc4cc61dde104e5e55c6358ac42
++         `Scalac` her tam yüzde puanı için bir çentik bildirir; derleyicinin içinde bulunduğu faz adı
++         (`typer`, `erasure`, …) onun `#stage`'idir; hiç ilerleme sunmayan `Javac` ve `Kotlinc`
++         başlarken `0.1`, başarıda `1.0` bildirir ve aşama olarak derleyicinin adını
++         kullanır. Çentikler `Process#updates` aracılığıyla `Update.Progressed` olarak gelir.
++     entry #complete   derlemenin yapılan kısmının oranı, `0.0` ile `1.0` arasında
++     entry #stage   derleyicinin, kendi adlandırdığı biçimiyle geçerli fazı
+
+@ 0 1 0 1a5e3e374787867d0e3babf29877e364
++   entry .Notice   tek bir tanı: önem düzeyi, dosyası, iletisi, aralığı ve anlamsal işaretlemesi
+
+% 1 1 0 1b1eda47efba43781a8911f3d0c86cd6
+
+@ 0 6 0 1261d6c225c0fa6009e39ef163c91f89
++         Bir derleyicinin kaynaklar hakkında bildirdiği, bir değer olarak: `#importance` `Info`,
++         `Warning` ya da `Error`'dır; `#file` derlemenin `Map`'inde kaynağa verilen addır
++         (`hello.scala`), diskteki bir yol değil; `#message` metindir; `#span` ise kaynağın
++         ilgili bölgesidir, denominative bir `Span` olarak ya da konumu olmayan bir tanı için `Unset`.
++         Bir araç, derleyicinin çıktısını yinelemek yerine sorunlu kodun altını
++         çizebilir.
+
+% 2 1 0 0812b646c7317998008d744709e46446
+
+% 3 1 0 09187b25bb5c032403f7edce48d6826a
+
+% 0 1 0 14d493e25a69f88c0dcb749c094cc8ad
+
+% 0 1 0 195f7ebe823acfbe09059e1f48c7fa87
+
+% 1 1 0 143c7c85e1cc1b9b084b47c01ffecdbc
+
+@ 0 10 0 1ab603186ef837121676d232b7ce449a
++         `#markup` yalnızca `scalacOptions.semanticDiagnostics` altında `Scalac` tarafından ayarlanır: derleyicinin
++         bant içi anlamsal işaretleyicileri (U+E000 ve eşlikçileri) korunmuş ham ileti;
++         delicious kütüphanesi bunu biçemli aralıklardan, yer tutuculardan ve paketlenmiş türlerden oluşan bir
++         `SemanticMessage`'a ayrıştırır; böylece "found `A`, required `B`" iletisi yeniden ayrıştırılacak metin olarak değil,
++         işlenip karşılaştırılacak iki tür olarak gelir.
++     entry #importance   bildirimin bilgilendirme mi, uyarı mı yoksa hata mı olduğu
++     entry #file   kaynağa derlendiğinde verilen ad
++     entry #message   tanının metni, anlamsal işaretleyiciler çıkarılmış olarak
++     entry #span   kaynağın bildirimin ilgili olduğu bölgesi ya da `Unset`
++     entry #markup   `-Zsemantic-diagnostics` altında anlamsal işaretleyicileri içeren ham ileti, aksi hâlde `Unset`
+
+@ 0 1 0 0dd67d78f06bb78a16e1547a8d57a4a9
++ entry .Compilation   bir derlemenin çıktı dizini ve sınıf yolu, `Universe`'üyle etiketlenmiş olarak
+
+% 1 1 0 025cf6a683a7e3ac1207276bf1602c95
+
+@ 0 5 0 16b829744f7c234603d42d19ce4c8e25
++       Bir derlemenin yazdığı dizini, karşısında derlendiği `LocalClasspath` ile eşleyen
++       ve içinde bulunduğu evreni bir tür parametresi olarak taşıyan bir belirteç; böylece bir
++       `Compilation[Toolchain.Universe.Sjsir]`, bir `Compilation[Toolchain.Universe.Nir]` beklenen yere
++       verilemez: ikisi farklı türlerdir ve uyuşmazlık bağlama zamanında bir başarısızlık değil,
++       derleme aracında bir derleme hatasıdır.
+
+% 2 1 0 0e89697f7ee6f4a11e2237ee421444b3
+
+% 3 1 0 11e957325721085b1c7005e3235a9e00
+
+% 0 1 0 035b83b2969ca61318513a41f99a62b6
+
+% 0 1 0 1e0282d9f69044fc1fe75ab96becb5d8
+
+% 1 1 0 11fbc502ef86fb8f0cfe4359fd7f2bff
+
+@ 0 4 0 18fb9260c9510b3d12181e8c63ae68bc
++       `Toolchain` mekanizması aynı çifti etiketsiz olarak, bir `Deliverable.Emission` olarak taşır,
++       çünkü orada evren bir tür değil, çizgenin bir düğümüdür.
++   entry #out   derlemenin çıktısını yazdığı dizin
++   entry #classpath   kaynakların karşısında derlendiği sınıf yolu
+
+@ 0 4 0 13bda76a6fe9b6a609962e6b5a8039c7
++ entry .Importance   bir tanının düzeyi: `Info`, `Warning` ya da `Error`
++     Scala derleyicisinin kendi düzeyleri gibi sıralanır (sıra numarası derleyicininkidir); böylece bir bildirim,
++     önem düzeyi `Importance.Error` olduğunda hata sayılır. `Link.Error.Reason
++     .CompilationFailed` hatalarını aynı biçimde sayar:
+
+% 0 1 0 051203dee9ea8f28147a0475fe3d3103
+
+@ 0 7 0 0f164081aecc301808cd6bc47ef8f631
++ entry .Language   araç zincirinin kaynak düğümleri olarak kaynak diller: `Scala`, `Java`, `Kotlin`
++     Kütüphanenin derleyicisi bulunan her dil için bir `Artifact.Source`, kimlikleri `scala`,
++     `java` ve `kotlin`: bir `Deliverable.Sources`'un bulunduğu düğüm; `scalacEdges`,
++     `javacEdges` ve `kotlincEdges` buradan her derleyicinin üretebildiği evrenlere götürür.
++     `Language`'ı cosmopolite'inki olan `soundness` şemsiyesine **dışa aktarılmaz**; bu yüzden
++     `import soundness.*` altında `anthology.Language.Scala` olarak yazılır. `Artifact.source(t"scala")`
++     aynı düğümdür.
+
+% 2 1 0 178ec7b8c45f99c30d454dd3b3776479
+
+% 3 1 0 0d839f7b7dcabedf02d6e4d834e879e5
+
+% 1 1 0 0e3bcc542e4df8490371466e2b036867
+
+% 0 1 0 09866ebe08e4f9d51cc144ad69591a7c
+
+% 0 1 0 0173b2ad47146740019a1868ff52a795
+
+% 1 1 0 102447f14271f35a0fb55ecc0e5ca14b
+
+@ 0 1 0 0bac91480f5ba1391bb89a94cb91e830
++ entry .NirPlugin   NIR'in üretilebildiğinin kanıtı olarak Scala Native derleyici eklentisinin konumu
+
+% 1 1 0 1d8ccb6c866ef9751c3444c5256ecd6d
+
+@ 0 6 0 13bb082eaa1f91d91c9a3458e57b0112
++       NIR, Scala derleyicisine yerleşik bir arka uç tarafından değil, bir derleyici eklentisi (`nscplugin`)
++       tarafından üretilir; bu yüzden `Toolchain.Universe.Nir`'e derlemek, eklentinin
++       JAR'ının nerede olduğunu bilmeyi gerektirir. Kapsamdaki bir `NirPlugin` given'ı bu kanıttır: `Toolchain.Universe.nir`
++       `Toolchain.Universe.Emission[Toolchain.Universe.Nir]`'i ondan kurar ve derleyicinin argümanlarına
++       `-Xplugin:<jar>` ekler; `scalacEdges.nir` de onu ister. O olmadan `Scalac#targeting[Toolchain.Universe.Nir]`
++       uygulanamaz ve kenar kurulamaz.
+
+% 2 1 0 04db0529a669695512ab95fb2d84f7c2
+
+% 3 1 0 13fc1b0f409549ae1a26e9a5e4d20e1e
+
+% 4 1 0 1e102465f6d389ba0f902e46fd814b82
+
+% 0 1 0 1ada3ecc6a4015280b3387780ef305db
+
+% 0 1 0 01e83936a27cdc72155afe699cb38397
+
+% 1 1 0 0dc7e531bf3e0187062b6f6b1a8eabb2
+
+@ 0 5 0 1b80c844dd1539ce183726a305e3007b
++       Yayımlanmış hazır eklenti (`org.scala-native:nscplugin_<scala version>:0.5.12`) Soundness
++       derleyicisiyle çalışır; Scala Native çalışma zamanı (`scalalib`, `scala3lib`,
++       `javalib`, `auxlib`, `clib`, `posixlib` ve `nativelib`) diğer her kütüphane gibi
++       sınıf yoluna konur ve yokluğu sıradan derleyici tanıları olarak görünür.
++   entry #jar   eklenti JAR'ının yolu
+
+@ 0 1 0 1cc15878bd757ed91705e89621a4b618
++ entry .Artifact   bir araç zincirinin düğümü: bir kaynak dil, bir ara temsil ya da bir uygulama biçimi
+
+% 1 1 0 105f2ed0e9934be10bf862eeb668dfac
+
+@ 0 5 0 11a96319824699aa13c10cc6a177ddc8
++       Bir `Toolchain`'in her düğümü, üç katmandan birinde yer alan bir `Artifact`'tir: derleyicilerin tükettiği,
++       `anthology.Language.Scala` gibi bir `.Source`; kütüphanelerin birleştiği, açık dünyalı ve bağlama öncesi
++       içeriği tutan, bir `Toolchain.Universe` gibi bir `.Ir`; ya da bir ana makinenin çalıştırdığı kapalı bir biçim olan,
++       `Artifact.Jar` veya `Apk` gibi bir `.Application`. Araçlar herhangi bir biçimi tüketir,
++       ancak yalnızca bir `Ir` ya da bir `Application` üretir — `Edge` bunu türlerinde belirtir.
+
+@ 0 7 0 02716b434315460902fd8fbad5202cca
++       Bir biçimin kimliği yalnızca `#kind`'ı ve `#id`'sidir, başka hiçbir şey değil: `equals` ve
++       `hashCode` final'dır ve yalnızca bunları karşılaştırır. Dolayısıyla bir parametre, bir
++       kullanıcının aldığı şeyi değiştirdiği her yerde — bir JavaScript yapıtının modül sistemi, bir WASI yapıtının arayüz
++       sürümü, yerel bir ikili dosyanın hedef üçlüsü — `id`'nin bir parçasıdır ve her
++       parametrelendirme ayrı bir düğümdür. `Artifact.Binary(Toolchain.Triple.Arm64MacOs)`,
++       `Artifact.Binary(Toolchain.Triple.X64Linux)`'ten, bir JAR'ın bir JavaScript paketinden farklı olduğu kadar farklıdır;
++       aynı bağlayıcıyı paylaşmaları onları birbirinin yerine geçebilir kılmaz.
+
+@ 0 5 0 09d79f71c842f73308b3ae189853f3ca
++       Düğüm kümesi açıktır. Bir biçim, türü ve adıyla veri olarak
++       `.apply`, `.source`, `.ir` ve `.application` ile bildirilebilir; çalışma zamanında okunan bir kayıt defteri, hiçbir Soundness sürümünün bilmediği
++       biçimleri bu yolla bildirir; bildirilmiş bir biçim, aynı türdeki ve adlı yerleşik biçimle *aynı düğümdür*;
++       böylece `Artifact.ir(t"classfile")`, `Toolchain.Universe.Classfile` için kaydedilmiş
++       her kenara ulaşır.
+
+% 2 1 0 111bdceda737564a150b2708edef6d62
+
+% 3 1 0 0a2d1c8e7911f8a7097f934806bcc685
+
+% 0 1 0 03a870baaaff7c8f083e4b61f1465d36
+
+% 0 1 0 1681485231a06feb0dc615f736e7b952
+
+% 0 1 0 01ba4a490045f1cc0d5f6234fe5da0b0
+
+% 0 1 0 0676cc91e152dc82104e6a4c12da32f4
+
+% 1 1 0 182307eb95df21f31f83c1791e77ce86
+
+@ 0 4 0 19bcee6c5016528a1fff74d7bfe2b33f
++       `Artifact`'i üç katman trait'inden biri dışında genişleten bir sınıf `#kind`'ı
++       kendisi tanımlamalıdır ve hiçbiri `equals` ya da `hashCode`'u geçersiz kılamaz; onu genişleten bir case class
++       sentezlenmiş yapısal eşitliğe sahip değildir; bu yüzden parametreleri düğümleri birbirinden
++       ayıran bir biçim, her yerleşik biçimin yaptığı gibi bunları `id`'sine kodlamalıdır.
+
+% 1 1 0 117d7cb7f5622b42050553e7bfbc2452
+
+% 1 1 0 0cf545747b5ed81c1a70c67e9822655e
+
+% 1 1 0 1f43fe9da9580bf51b1a90b5a686fa66
+
+@ 0 12 0 1fe2585207a827841a14f947d7f0944c
++   entry .Kind   bir biçimin ait olduğu katman: `Source`, `Ir` ya da `Application`
++       Bir biçimin bildirildiği tür, veri olarak. İki biçim yalnızca türleri eşit olduğunda
++       eşittir; bu yüzden bir kaynak ile bir uygulama aynı adı paylaşabilir.
++   entry .Source   derleyicilerin tükettiği biçimlerin katmanı: bir kaynak dil
++       `kind`, `Kind.Source` olarak sabittir. Yerleşik kaynaklar `anthology.Language`'ın
++       durumlarıdır; `Artifact.source(id)` başka birini bildirir.
++   entry .Ir   ara temsillerin katmanı: sınıf dosyaları, `.sjsir`, `.nir`, bileşenler
++       `kind`, `Kind.Ir` olarak sabittir. Yerleşik ara temsiller, bir Scala derlemesinin ürettiği
++       `Toolchain.Universe`'ler ile kenarsız `Component` ve `WasmObject`'tir;
++       `Artifact.ir(id)` başka birini bildirir.
++   entry .Application   bir ana makinenin çalıştırdığı kapalı biçimlerin katmanı: bir JAR, bir APK, bir paket, bir ikili dosya
++       `kind`, `Kind.Application` olarak sabittir. Yerleşik uygulamalar `Artifact.Jar`,
+
+% 0 1 0 0271cbce6a3f56101113d3d03ea6aef7
+
+@ 0 6 0 1c2f7a81f5f7074b10ecc2266db85978
++       `Dex` ve `Apk`'dir; `Artifact.application(id)` başka birini bildirir.
++   entry .Jar   JDK'ya bağlı, çalıştırılabilir bir JAR: `jarEdges`'in `Classfile`'dan ulaştığı düğüm
++       Kimliği `jar` olan uygulama düğümü: bir derlemenin çıktısının, tüm sınıf yoluyla birlikte
++       çalıştırılabilir bir JAR'ı; tek `EntryPoint` onun `Main-Class`'ıdır. Burada
++       `Artifact.Jar` olarak iç içe konmuştur, çünkü `soundness` şemsiyesinin `Jar`'ı zeppelin'indir.
++   entry .Binary   tek bir hedef `Triple` için makine kodu çalıştırılabilir dosyası: her üçlü için bir düğüm
+
+% 1 1 0 0619c7a1489c5c69146bd6a3eb690aca
+
+@ 0 21 0 000fd10830743dbf1a9f026e64237eae
++         Kimliği `binary-<triple>` olan uygulama düğümü, örneğin `binary-arm64-apple-darwin`;
++         `Toolchain.Universe.Nir`'den `nativeEdges` aracılığıyla ulaşılır. Bir ikili dosya tek bir
++         işletim sisteminin ve mimarinin C kütüphanesine bağlıdır; bu yüzden her üçlü kendi düğümüdür ve
++         `nativeEdges(Toolchain.Triple.X64Linux)` ile kurulan bir araç zincirinin
++         `Artifact.Binary(Toolchain.Triple.Arm64MacOs)`'a yolu yoktur. Burada `Artifact.Binary` olarak iç içe konmuştur, çünkü
++         şemsiyenin `Binary`'si monotonous'unkidir.
++     entry #triple   ikili dosyanın çalıştığı hedef platform
++   entry .apply   `Artifact(kind, id)`: türü ve adıyla veri olarak bildirilen bir biçim
++       Türe göre `.source`, `.ir` ya da `.application`'a yönlendirir. Sonuç, varsa, o türdeki ve kimlikteki
++       yerleşik biçime eşittir ve onunla aynı karma değerini üretir.
++   entry .source   `Artifact.source(id)`: bildirilmiş bir kaynak biçimi
++       `Artifact.source(t"proto")`, hiçbir Soundness derleyicisinin bilmediği ama kaydedilmiş bir
++       kenarın tüketebildiği bir dil için. `Artifact.source(proto)` olarak incelenir.
++   entry .ir   `Artifact.ir(id)`: bildirilmiş bir ara temsil
++       `Artifact.ir(t"descriptor")`, kendi taşıyıcısı olan bir evren. `Artifact.ir(t"classfile")`
++       `Toolchain.Universe.Classfile`'dır.
++   entry .application   `Artifact.application(id)`: bildirilmiş bir uygulama biçimi
++       `Artifact.application(t"bundle")`, kendi ana makine sözleşmesi olan bir teslim edilebilir.
++       `Artifact.application(t"js-es")`, `anthology.Js(anthology.Js.Module.Es)`'dir.
++   entry #id   biçimin adı; türüyle birlikte bütün kimliğini oluşturur
++   entry #kind   biçimin ait olduğu katman
+
+@ 0 1 0 0c829b480001570a1fd03c9ac65b7611
++ entry .Deliverable   bir araç zinciri yolu boyunca akan değer: kaynaklar, bir üretim ya da bir ürün
+
+% 1 1 0 151bc6266ec0044b09ec9a18a1483221
+
+@ 0 7 0 0f3c13b41b61205f190d3d56435acdad
++       Her kenarın aracının tükettiği ve ürettiği şey; durumu da çizgede nereye ait olduğunu
++       söyler: `Sources(sources, classpath)` — adlandırılmış kaynaklardan oluşan bir eşleme ve bunların
++       karşısında derleneceği sınıf yolu — bir kaynak dil düğümünde; `Emission(out, classpath)` — bir
++       derlemenin çıktı dizini ve karşısında derlendiği sınıf yolu — bir
++       ara temsilde; `Product(file)` — bağlanmış ya da paketlenmiş bir dosya — ise bir
++       uygulamada bulunur. `Toolchain#produce` girdi olarak bunlardan birini, kaynak olarak
++       belirttiği düğümde alır.
+
+% 2 1 0 00d54e188e6812bf0160f8750c9630a6
+
+% 3 1 0 07f0c868c5478d3911de43fd84b1de74
+
+% 4 1 0 13b694e2625b0aac048ee5375bdb75af
+
+% 2 1 0 1d9e30cc6acb539604ba44fbaac23acb
+
+% 3 1 0 0cf8c7f5173ab1961222e335a6ae2776
+
+% 0 1 0 1da197e2b47ddf85135e4849c87502b8
+
+% 0 1 0 093da03dae26d63f1ae5f444c63e8c11
+
+% 0 1 0 1ab626aa629512b01131bf4c6b0a934d
+
+% 1 1 0 1697d2142ef918b10b781d42ad1efa6a
+
+@ 0 4 0 083110e1d1fc41d30d169c33acd3433d
++       Bir araç, kenarının hangi varyantı tükettiğini statik olarak bilir ve üç erişimci
++       `#sources`, `#emission` ve `#product` onun dönüştürmeleridir: her biri başka bir varyant verildiğinde
++       `UnexpectedInput(format)` nedeniyle, üretilmekte olan biçimi adlandırarak `Link.Error` bildirir;
++       yanlış bağlanmış bir araç zinciri bu yolla teşhis edilir.
+
+% 1 1 0 1f4d46aacff176b90a64e3e6ac8058be
+
+% 0 1 0 086080c132c88e4409d1d47cf72df74d
+
+@ 0 7 0 14f3d17d73315b1203c3a29e51f2bc45
++   entry #sources   bir derleme kenarı için adlandırılmış kaynaklar ve sınıf yolu
++       Bu bir `Sources` değilse `Link.Error(UnexpectedInput(target.id))` bildirir.
++   entry #emission   bir bağlama ya da paketleme kenarı için çıktı dizini ve sınıf yolu
++       Bu bir `Emission` değilse `Link.Error(UnexpectedInput(target.id))` bildirir.
++   entry #product   bitmiş bir ürünü yeniden paketleyen bir kenar için dosya
++       `Apk` ve `OciImage` araçları kendilerinden önceki kenarın ürününü bu yolla tüketir.
++       Bu bir `Product` değilse `Link.Error(UnexpectedInput(target.id))` bildirir.
+
+@ 0 1 0 0eed15c837aadf3a079502173a3e56a7
++ entry .Edge   bir araç zincirinin bir kenarı: `source` biçiminden `target` biçimini üreten bir araç
+
+% 1 1 0 0feb29f5c70baf6b1f14b4498c9b1f19
+
+@ 0 2 0 08bbdd36a925b44c0238dc3c5df83513
++       `Edge(source, target, tool)`. Hedefin türü `Artifact.Ir | Artifact.Application`'dır,
++       çünkü kaynaklar hiçbir zaman üretilmez. Kenar sağlayıcıları — `jarEdges()`, `dexEdges()`,
+
+% 0 1 0 12bec78ee68ae9eb06741084602e801f
+
+@ 0 3 0 0061ef8bbc28575312ae25968e45fc95
++       `javacEdges(…)`, `kotlincEdges(…)` — her biri kendi aracının kenarlarını döndürür ve
++       `Toolchain(…)` bu tür listelerden istenen sayıda birleştirir; yeni bir biçim için kenar,
++       kendine ait bir `Toolchain.Tool` ile doğrudan yazılır.
+
+% 2 1 0 01c3ea951a307ac1130b01d59454404d
+
+% 0 1 0 07b750cd940b39ca13b1331c684c2c28
+
+% 1 1 0 0c350a5776ffba69126c55b22df55c94
+
+% 2 1 0 164f3912a0e3096a1a3539b6de2a98d8
+
+% 0 1 0 125a0b1fea034da615ceb193786a129d
+
+% 0 1 0 04e093c6a316e443122742045c3bcad9
+
+% 0 1 0 163261c8c2c7e1341ec2576f3eda60db
+
+% 0 1 0 1f4b349e0c1bb195095b9298523b9784
+
+% 1 1 0 091fcbae2c768aaa145901781759efc4
+
+@ 0 3 0 063ecf2775b0706f1125fff3bbe3470e
++   entry #source   aracın tükettiği biçim
++   entry #target   aracın ürettiği biçim: bir ara temsil ya da bir uygulama
++   entry #tool   kenarı çalıştıran araç
+
+@ 0 1 0 131e1e0e147296581595a88077fbd74c
++ entry .Toolchain   biçimlerden ve araçlardan oluşan bir çizge; bir biçimden başka birini üretmek bu çizgede yol aramaktır
+
+% 1 1 0 194196834444fe331dfde7265cdc7692
+
+@ 0 6 0 17f1db0504217bd60731ccfb6e6bb7b2
++       Bir `Toolchain`, düğümleri `Artifact`'ler, kenarları
++       `Tool`'lar olan yönlü döngüsüz bir çizgedir. `#produce` elinizdekini, istediğiniz biçimi ve bir çıktı
++       konumunu alır, iki düğüm arasındaki tek en kısa yolu bulur ve yol üzerindeki her aracı
++       sırayla çalıştırır; `#path` ise hiçbir şey çalıştırmadan rotayı bildirir. Çizge
++       kenar listelerinden `.apply` ile birleştirilir; bu, aynı biçim çifti arasındaki yinelenen bir kenarı
++       ve bir döngüyü reddeder.
+
+% 2 1 0 1a77a263c13c7a180afbeb74473b841f
+
+% 3 1 0 1dc5e5eb7773e22e1876c99380688606
+
+@ 0 1 0 0061aaf52951885106ed47248a96fad4
++         label Çalıştırılabilir bir JAR doğrudan sınıf dosyalarından bağlanır
+
+% 1 1 0 06d5986612f677d80dffd224833ec580
+
+% 2 1 0 0e97645fcc83886213ead0f26561f166
+
+% 3 1 0 10a7bfe14b36c91f12e61624a59cfc4e
+
+% 0 1 0 0a9d40be72e6d6121f2082917aa968d3
+
+% 0 1 0 030c599ba8c360131de08b1a3df07b19
+
+% 1 1 0 0e92294235d14d9a168de93dfc995e2d
+
+@ 0 1 0 0a4fc41495f8d11a0c171bb6d2c750a8
++         label Dex kenarlarını eklemek `Dex`'i bir adım ötede erişilebilir kılar
+
+% 1 1 0 08798e8109eeb288141ce050bdc7b0e5
+
+% 2 1 0 1c6aec41e23a4df01fc4c12ff4d50597
+
+% 3 1 0 0da7e97ac78e437a08c324884d9add4f
+
+% 0 1 0 0e081d05f55a111701a48a95c76d4a0b
+
+% 0 1 0 09bee58fd0bdb2fc126a419e39741746
+
+% 1 1 0 13e4c171e7cadaf40724809aa5a0fd37
+
+@ 0 1 0 158e4917699c26131653be7a276b84d6
++         label APK kenarını eklemek yolu uzatır: sınıf dosyaları dex'lenir, sonra paketlenir
+
+% 1 1 0 0bd5955e16a0a6571c1ba4060ed52a94
+
+% 2 1 0 0a7f53fd08f6960409f5ad5da2bf7bf8
+
+% 3 1 0 17bf905d6821ceb9157f2b17b131d4a4
+
+% 0 1 0 118267e9d00f7dd6080d86d3cdf7c1ff
+
+% 0 1 0 1fdb0c6cf3e3e5961a3bec3808227f9e
+
+% 1 1 0 0c1015352e2387281c28682361e35920
+
+% 2 1 0 11e52f4b93f872301e5f7ac6e3404694
+
+@ 0 5 0 1f8639846a1b06021841b1e7d04c52ab
++       İki aşamalı dizi hakkında hiçbir şey APK aracına yazılmamıştır: yol onu
++       oluşturur. Ulaşılamayan bir biçim, yarı yolda başarısız olmak yerine iki biçimi adlandırarak
++       `NoPath` nedeniyle `Link.Error` bildirir; eşit kısalıkta iki rota
++       `AmbiguousPath` bildirir; bu, çağıranın göremediği bir eşitlik bozma kuralıyla değil, ara bir biçimi
++       ayrı bir adımda açıkça üreterek çözülür.
+
+@ 0 5 0 0f0e36229080ed850cb910f7ffe58423
++       Araçlar, araçlara değil, üretimini yapılandırdıkları *biçimlere* yöneltilen `.Setting`'lerle
++       yapılandırılır: `apkOptions.minApi(24)` hem `Dex`'e hem `Apk`'ya uygulanır, çünkü
++       API düzeyi hem D8'in sözdizimsel şekeri nasıl açtığını hem de manifestin ne bildirdiğini yönetir;
++       `linkerOptions.optimize.fast` ise Scala.js bağlayıcısının ürettiği her biçime uygulanır. Yol üzerindeki
++       hiçbir biçimle eşleşmeyen bir ayar, herhangi bir araç çalışmadan önce reddedilir.
+
+% 1 1 0 076e5fcbe81cb5f304d37ed5465d0c1f
+
+% 0 1 0 076ae5d98fd7e29f196bc19236e47322
+
+% 0 1 0 027fdaa6954674f20c92338b1fb7b79e
+
+@ 0 6 0 13f98e980ce8c13f1093260b4cfab91e
++   entry .apply   istenen sayıda kenar listesinden bir araç zinciri birleştirir; yinelemeleri ve döngüleri denetler
++       `Toolchain(jarEdges(), dexEdges(), apkEdges())` ya da `Toolchain(List(edge1, edge2))`.
++       İki kenar aynı biçim çiftini birleştirdiğinde `DuplicateEdge(source, target)` nedeniyle,
++       kenarlar bir döngü oluşturduğunda `CyclicToolchain` nedeniyle `Link.Error` bildirir; dolayısıyla var olan bir
++       araç zinciri, her düğüm çifti arasında en fazla bir doğrudan kenar bulunan bir DAG'dir.
++   entry .Error   bir araç zincirinin çağırdığı yerel bir araç `PATH` üzerinde olmadığında bildirilir
+
+% 1 1 0 00f42e2da20a3c7f0b2d2a34f1186222
+
+@ 0 8 0 11c07500d3c79b17027d365e12de8fca
++         Hata `↯/s.137.2`: _`tool` yerel aracı PATH üzerinde mevcut değil_. Yoklayan
++         kurucular tarafından bildirilir — `wasm-tools` ve `wit-bindgen` için `WasiToolchain()`,
++         `clang` ve `clang++` için `nativeEdges()` — böylece araçları eksik olan bir kenar
++         kurulamaz ve eksik bir araç, bir bağlama başarısız olduğunda değil, araç zinciri birleştirilirken
++         bulunur. `nativeEdges()`, kendi üçlüsünü adlandıramayan tanınmayan bir derleme
++         ana makinesini de `clang`'ın yokluğu olarak bildirir.
++     entry #tool   eksik aracın adı
++   entry .Setting   üretimini yapılandırdığı biçimlere yöneltilen bir araç ayarı
+
+% 1 1 0 15e04692eb4a845b0ec4718374dbf04f
+
+@ 0 6 0 07b4951109da55df132398fa53c087b7
++         Bir `Toolchain` her ayarı, verilen sırayla, yol üzerindeki hedefini `#appliesTo`'nun kabul ettiği
++         her kenarın başlangıç ayarlarına uygular; ardından `#edit` o kenarın
++         ayarlarını dönüştürür. Sözleşme şudur: `appliesTo(format)`, `edit(format,
++         _)`'in `format`'ı hedefleyen her kenarın ayar türünü kabul edip döndürdüğünü gerektirir; ayar türleri
++         farklı biçimlere yayılan bir ayar — Android API düzeyi hem dex'lemeyi hem paketlemeyi
++         yapılandırır — `format` argümanına göre dallanır.
+
+@ 0 3 0 1a43aa41468c3b4a0301b45ee6dca5e3
++         Seçenek nesneleri (`jarOptions`, `linkerOptions`, `nativeOptions`, `dexOptions`,
++         `apkOptions`, `ociOptions`) yerleşik ayarlardır; `.apply`, çağıranın kendi aracı için
++         bir ayar oluşturur.
+
+% 2 1 0 0e2c9cd7433c0fb0118cc4083df2cb05
+
+% 3 1 0 1cba62e45aae209106a890bb66295196
+
+% 0 1 0 1ed0464a715b81921899537ded62f450
+
+% 0 1 0 16005f14cd51f0dd063f4efa109edb98
+
+% 1 1 0 177df02babf9af120d62c99a57cb5cf4
+
+@ 0 14 0 07cb33e211c16efd09c98ed9902fc3ba
++     entry .apply   `Toolchain.Setting[settings](appliesTo)(edit)`: tek bir ayar türü üzerinde bir ayar
++         İlk argüman, ayarın hangi biçimleri yapılandırdığını söyler; ikincisi bunlardan birini hedefleyen
++         her kenarın ayarlarını `settings` türünde düzenler. İstisna fırlatan bir `edit`,
++         üretimi `Failed` nedenli `Link.Error` ile başarısız kılar.
++     entry #appliesTo   ayarın bir biçimin üretimini yapılandırıp yapılandırmadığı
++     entry #edit   kenarın ürettiği biçim verildiğinde, o kenarın ayarlarına uygulanan ayar
++   entry #edges   araç zincirinin kenarları
++   entry #path   iki biçim arasındaki tek en kısa yol, sırayla çalıştırılacak kenarlar olarak
++       `toolchain.path(Toolchain.Universe.Classfile, Apk)`, birinciden ikinciye giden `Edge`'lerin
++       listesidir; bir biçim kendisinden sıfır uzunlukta bir yoldur. Hiçbir rota olmadığında —
++       kenarların yönüne karşı ya da kenarı hiç kaydedilmemiş bir düğüme — `NoPath(source, target)` nedeniyle,
++       iki ya da daha fazla rota eşit kısalıkta olduğunda `AmbiguousPath(source, target)` nedeniyle
++       `Link.Error` bildirir. Bildirilmiş bir biçim (`Artifact.ir(t"classfile")`), eşit olduğu yerleşik biçimle
++       tam olarak aynı rotayı izler.
+
+% 2 1 0 0d047b56f7dc91ba1c977af9d5a797f2
+
+% 3 1 0 1031d2a0e904570006be91a0b871a649
+
+% 4 1 0 125ae66345f238fa1d3a433dd2125d66
+
+% 0 1 0 10f1d822669d2cb71aa3d7b432e952cb
+
+% 0 1 0 10aad8b148fc98c610757b6796b9a26f
+
+% 0 1 0 1459b5d0ca5ec0ad1f89ebaded0c728a
+
+% 0 1 0 0fa1f8081108963f160142b99e497b5c
+
+% 1 1 0 0e24c0741884485d08607f2696067d58
+
+@ 0 7 0 0e5e121e1c03194e0d0a2fa8269c2cba
++   entry #produce   yol üzerindeki her aracı çalıştırarak girdiden hedef biçimi üretir ve çıktının yolunu döndürür
++       `produce(input, source, target, out, settings = Nil, entryPoints = Nil)`: `input`,
++       `source`'taki `Deliverable`'dır; çok aşamalı bir yoldaki her ara ürün
++       `out` altında, biçiminin `id`'siyle adlandırılmış bir dizine yazılır (bir APK'nın dex arşivi
++       `out/dex/`'e düşer), son ürün ise `out`'un kendisine. Sonuç, son `Product`'ın
++       dosyasıdır ya da hedef `Toolchain.Universe.Classfile` gibi bir ara temsil olduğunda,
++       `Emission`'ın dizinidir.
+
+@ 0 5 0 085951d06390c8331ce49fd6c9d41a72
++       Her ayar önce yolun hedeflerine karşı denetlenir ve hiçbirine uygulanmayan bir ayar,
++       herhangi bir araç çalışmadan önce `InapplicableSetting` nedeniyle `Link.Error` bildirir. Giriş
++       noktaları tüm yol boyunca ortamdadır: çalıştırılabilir bir JAR en fazla birini
++       `Main-Class`'ı olarak alır, yerel bir ikili dosya ve bir APK tam olarak bir tane gerektirir, bir `Library` ya da `Dex` ise
++       onları yok sayar.
+
+% 2 1 0 00c221a9d7a3804e1b85c35ef65d99f9
+
+% 3 1 0 14c230b6462b7d74140290de1eb958da
+
+% 4 1 0 11a998e1a2d2503f1d40a25ef8da7c27
+
+% 5 1 0 1d16481b094d1d011deb7923016bd957
+
+% 6 1 0 1ba1d10547447f491d67f842d370200a
+
+% 7 1 0 1645a0cb01faa4f41102cba74049329c
+
+% 8 1 0 17295f3d963b66ac0ffeab57d9799c19
+
+% 9 1 0 1f6d7f6863df885817c8f4d9ff38c278
+
+% 10 1 0 15c31f60958776981c4d6df7e0ee1f51
+
+% 11 1 0 15ff53ae8fe32fa9151f28b091b9f832
+
+% 13 1 0 1bcc016081ea17170bfcb4e121993158
+
+% 14 1 0 0af5450541a0fe5810f74df9fda21dc1
+
+% 15 1 0 051844a652a1b1cd025c62d6d2f1e0a1
+
+% 17 1 0 0b890d294390ec531e1099b6e6799825
+
+% 0 1 0 1443eaec1627e96219fbb9821ce26be2
+
+% 1 1 0 0b252077dcdc00fb153e19b2994ba3c0
+
+% 2 1 0 0991d4b5040f595818c633cb8ce33d1a
+
+% 3 1 0 0e109b573613e56f08f00d9224980052
+
+% 4 1 0 0abb66841659adf91b7d3721568b1f0d
+
+% 0 1 0 1ac93889ed5c9b3b15fb838589d557c5
+
+% 1 1 0 0138846a66c36db1039c8f32acaeb7f7
+
+% 2 1 0 1546060f6ea00e721b586112ebe69098
+
+@ 0 4 0 1c845998e1c7227e02eede3adca71883
++       Bir `Monitor`, bir `System` ve bir `WorkingDirectory` gerektirir, `Link.Error` bildirir ve
++       ilk araçtan önce `LinkEvent.Start`'ı, sonuncudan sonra çıktının yoluyla `LinkEvent.Linked`'i
++       günlüğe yazar; yol üzerindeki bir derleme kenarı kendi `Compiler.Event`'lerini aynı
++       kanala aktarır.
+
+@ 0 1 0 1d859deced4cc9960548caaeea305c21
++   entry .Universe   bir derlemenin ürettiği ara temsil: `Classfile`, `Sjsir` ya da `Nir`
+
+% 1 1 0 08f425c0f49c8eed1559536764866e9b
+
+@ 0 8 0 16c9844f93b34d850aa61e2c8859e74f
++         Bir derleme tek bir ara temsil üretir ve bu seçim, onun hangi kütüphane
++         yapıtlarına karşı bağlanabileceğini ve hangi uygulama biçimlerine dönüşebileceğini belirler.
++         `Classfile` JVM sınıf dosyalarıdır; bir `Artifact.Jar`, bir `Dex` ya da bir `Apk` olarak bağlanabilir;
++         `Sjsir` Scala.js IR'ıdır; bağlanmış biçimi — JavaScript, tarayıcı Wasm'ı ya da bir WASI bileşeni —
++         bağlama zamanında seçilir; `Nir` Scala Native IR'ıdır ve LLVM aracılığıyla makine koduna bağlanır.
++         Her evren, kimlikleri `classfile`, `sjsir`
++         ve `nir` olan, bir `Toolchain`'in `Artifact.Ir` düğümüdür; ayrıca her evrenin bağlanmamış çıktısını
++         paketleyen bir `Library` JAR'ı vardır.
+
+@ 0 6 0 1038e3eb74e8ccd51ef46f88c3cebaad
++         Evren aynı zamanda bir *türdür*, `Scalac`'ın ikinci tür parametresidir; böylece birine göre
++         yapılandırılmış bir derleyici başkası olarak kullanılamaz: `Scalac[3.8](options)`
++         `Toolchain.Universe.Classfile`'ı hedefler, `targeting[Toolchain.Universe.Sjsir]` ise onu yeniden hedefler. Her evrenin
++         gerektirdiği derleyici bayrakları elle verilmek yerine onun için verilen `.Emission`'dan çıkar —
++         sınıf dosyaları için hiçbiri, Scala.js için `-scalajs`, Native için ise yalnızca kapsamda bir
++         `NirPlugin` bulunduğunda var olan eklenti bayrağı.
+
+% 2 1 0 108835822d2a83d21dd309b74cf2ae1d
+
+% 3 1 0 198e9dbbc0a2fd2517fc09df4a747d97
+
+% 0 1 0 0879b33f4c92082b1568ecf8d9b9c55b
+
+% 0 1 0 0fd248cb658c1e3e18a229824bfe1a94
+
+% 1 1 0 13da595c848d46271ec44cfc2867fc69
+
+@ 0 5 0 0df6d241477e41e403611e1f9ae54a99
++         JVM'inkinin ötesindeki her evrenin, diğer her kütüphane gibi sınıf yolunda sağlanan
++         çalışma zamanı önkoşulları vardır: `Sjsir`, `scalajs-javalib`, `scalajs-library_2.13`,
++         `scalajs-scalalib_2.13` ve `scala3-library_sjs1`'i, `Nir` ise Scala Native çalışma zamanını
++         (`scalalib`, `scala3lib`, `javalib`, `auxlib`, `clib`, `posixlib`, `nativelib`) gerektirir. Bunların
++         yokluğu ayrı bir başarısızlık olarak değil, sıradan derleyici tanıları olarak ortaya çıkar.
+
+% 0 1 0 1ee07b172b0fe65d13fc285421c04121
+
+% 0 1 0 0d81c7104794edc712c161f37d95f0b4
+
+% 0 1 0 065745a6d33313f00d2ed69db7dbc612
+
+@ 0 15 0 01e714e98b2a9cba1a9a1b3bdba2f33a
++     entry .Classfile   JVM sınıf dosyaları; aynı zamanda durumun tekil türü olan `Toolchain.Universe.Classfile` türü
++         Düz bir `Scalac[version](options)`'ın hedeflediği evren ve `Javac` ile
++         `Kotlinc`'nin ürettiği tek evren. Bir `Artifact.Jar`, bir `Library(Toolchain.Universe.Classfile)`, bir `Dex`
++         ya da bir `Apk` olarak bağlanır. `Toolchain.Universe.Classfile` tür takma adı `Universe.Classfile.type`'tır; böylece
++         durum bir tür parametresi olarak adlandırılabilir: `Compilation[Toolchain.Universe.Classfile]`.
++     entry .Sjsir   Scala.js IR; aynı zamanda `Toolchain.Universe.Sjsir` türü
++         `-scalajs` ekleyen `scalac.targeting[Toolchain.Universe.Sjsir]` ile ulaşılır.
++         `sjsEdges` aracılığıyla herhangi bir modül sistemi altında JavaScript olarak, tarayıcı Wasm'ı olarak ya da — bir
++         `WasiToolchain` ve bir `Wasi.World` verildiğinde — bir WASI bileşeni olarak bağlanır ve
++         `Library(Toolchain.Universe.Sjsir)` olarak paketlenir.
++     entry .Nir   Scala Native IR; aynı zamanda `Toolchain.Universe.Nir` türü
++         `-Xplugin:` bayrağı için bir `NirPlugin` given'ı gerektiren `scalac.targeting[Toolchain.Universe.Nir]`
++         ile ulaşılır. `nativeEdges` aracılığıyla her hedef üçlü için bir `Artifact.Binary`'ye
++         bağlanır ve `Library(Toolchain.Universe.Nir)` olarak paketlenir.
++     entry .Emission   bir evrenin üretiminin gerektirdiği derleyici bayrakları, evren üzerinde bir tür sınıfı olarak
+
+% 1 1 0 057dc921ba3e7cbe0d3504cdcc41acb5
+
+@ 0 17 0 1917383e929f89aa18d51aea9519598b
++           `Universe.Emission[universe]`, `Scalac#apply` ve `Scalac.Setup`'ın oturumunun, derleyicinin
++           hedeflediği evren için eklenecek bayrakları öğrenmek üzere celbettiği şeydir. Üç
++           given `.classfile`, `.sjsir` ve `.nir` bu eşlikçide bulunur; bu yüzden içe aktarma
++           gerekmez; sonuncusu yalnızca kapsamda bir `NirPlugin` olduğunda vardır ve Native için
++           derlemeyi eklentiyi adlandırmadan imkânsız kılan budur.
++       entry #flags   derleyicinin komut satırına eklenecek argümanlar
++     entry .classfile   `Emission[Classfile]` given'ı: ek bayrak yok
++     entry .sjsir   `Emission[Sjsir]` given'ı: `-scalajs`
++     entry .nir   kapsamdaki `NirPlugin`'den kurulan `Emission[Nir]` given'ı: `-Xplugin:<jar>`
++         Bir `NirPlugin` given'ı olmadan onu celbetmek bir derleme hatasıdır; bu yüzden
++         `Toolchain.Universe.Nir`'e yeniden hedeflenmiş bir `Scalac`, eklentinin konumu kapsamda olana kadar uygulanamaz.
++     entry #section   bu evrenin içeriğini tutan LIRA bölümünün etiketi: `jvm`, `sjsir` ya da `nir`
++     entry #suffixes   bu evrenin saklanan biçimlerinin dosya adı sonekleri, `.tasty` ile birlikte
++         `Classfile` için `.class` ve `.tasty`, `Sjsir` için `.sjsir` ve `.tasty`, `Nir` için `.nir` ve
++         `.tasty`: her evrenin ikili biçimi ve arayüzünü taşıyan
++         TASTy.
++   entry .Tool   bir araç zinciri kenarının gerçeklemesi: ayar türüyle birlikte bir derleyici, bağlayıcı ya da paketleyici
+
+% 1 1 0 16901b51e2c9525b1e296a269d9c3a1e
+
+@ 0 5 0 10a73d6ed562cc4415b81083884d0245
++         Bir `Tool` eylemsiz bir değerdir: yürütülmesinin gerektirdiği yetenekler — bir `Monitor`, bir
++         `System`, bir `WorkingDirectory` — kurulurken yakalanmak yerine `#run`'ın bağlamı
++         aracılığıyla akar. Bir `#Settings` türü ve bu türde bir `#initial`
++         yapılandırma bildirir; `Toolchain#produce`, `#run`'ı çağırmadan önce uygulanabilir
++         `Toolchain.Setting`'leri bunun içine katlar.
+
+% 2 1 0 1b2d2cc938c8239b162ccb7da30893e9
+
+% 3 1 0 123476d8466ba2a507abb2897ba0e542
+
+% 0 1 0 0910f4fc3beb3dce0079016a23e734ee
+
+% 0 1 0 0b317198c6e307071b9c1af5bfcfb938
+
+% 0 1 0 18f58e7e8c1c208210069aaa4b9d4c5d
+
+% 0 1 0 1f0504696923f2f4165425fdfbe7fe46
+
+% 0 1 0 164744d2dd6ec6141de78dea0b8cf765
+
+% 0 1 0 183eb08167ab1ebc0610dc4c5ede3371
+
+% 0 1 0 1f0676876a9e0bc00b0cbdd9025c1120
+
+% 0 1 0 08472d2aa9215f6a0baf8c12ba8b5366
+
+% 0 1 0 1bcd247f1820b7f4052609718236776c
+
+% 0 1 0 18f76edda21d541215878834b1ac3473
+
+% 0 1 0 1a4d2de65a1abe7c0680702582d7ca3a
+
+% 0 1 0 1d0bf88cb6b211d417c249fac5d6f318
+
+% 0 1 0 1484b2546a7aba5a1a2338bf069840fe
+
+% 1 1 0 10521d29af348ec10c42d5a306885caf
+
+@ 0 2 0 122a945c05f8183e140e195c5156074e
++         Yerleşik araçlar kendi kenar sağlayıcılarına özeldir; bir kullanıcının elinde tuttuğu şey
++         `Edge`'dir ve onun `tool.name`'i bir yolun bildirdiği şeydir.
+
+% 0 1 0 08abb907433137ce196aa82b35b75d02
+
+% 0 1 0 09887fcb8b19f2240a9d92d8ad074b83
+
+@ 0 14 0 192d39523706a5591675ba2a261a9713
++     entry #Settings   bu aracı yöneten yapılandırma türü
++         Derleme kenarları için `Unit` (derleyici kendi seçeneklerini taşır), JAR kenarları için
++         `Text` (dosya adı), `sjsEdges` için Scala.js `StandardConfig`'i, `nativeEdges` için Scala Native'in
++         `NativeConfig`'i, `apkEdges` için `Apk.Configuration` ve
++         `ociEdges` için `OciConfiguration`.
++     entry #name   aracın, bir yolun bildirdiği biçimdeki adı: `scalac`, `jar`, `dex`, `apk`, `oci`, …
++     entry #initial   herhangi bir `Toolchain.Setting` uygulanmadan önceki varsayılan ayarlar
++     entry #run   aracı bir teslim edilebilir üzerinde çalıştırır, bir dizine yazar ve ürettiğini döndürür
++         `run(settings, input, entryPoints, out)`: `input`, kenarın kaynak düğümündeki
++         `Deliverable`'dır; `entryPoints` tüm yol boyunca ortamdadır (her araç bunları biçiminin gerektirdiği gibi
++         uygular ya da yok sayar); `out` ise içine yazılacak dizindir. Bir
++         `Monitor`, `System` ve `WorkingDirectory` gerektirir, `Link.Error` bildirir ve
++         `LinkEvent`'leri günlüğe yazar.
++   entry .Triple   yerel bir bağlama için hedef platform, bir LLVM hedef üçlüsü olarak işlenir
+
+% 1 1 0 05069f348205d8a50d67ddca136cb101
+
+@ 0 2 0 0e31d0624e0917ee1b96cf3890d0cf34
++         Altı hedef: `Arm64MacOs`, `X64MacOs`, `Arm64Linux`, `X64Linux`, `Arm64Windows` ve
++         `X64Windows`; her biri `#text` aracılığıyla Scala Native'e verilen LLVM üçlüsü olarak işlenir
+
+% 0 1 0 1b8603572e03cb2f125bf7516df6c8de
+
+% 0 1 0 01c0d50d5505b7e5090b4c059b56df89
+
+@ 0 3 0 14c7b956efc142191d1728f4b2805749
++         `Artifact.Binary(triple)` o platformdaki bir ikili dosyanın uygulama düğümüdür ve
++         `nativeEdges(triples*)` her üçlü için bir kenar kaydeder. Derleme ana makinesinin ötesindeki hedefler,
++         onlara çapraz derleme yapabilen bir C araç zinciri ve sysroot gerektirir.
+
+% 2 1 0 081b578b3103963d0bafd1d7dd31eae6
+
+% 3 1 0 0f63f7a230f0304f1cda122afc52cd70
+
+% 0 1 0 18960e1aab2a5ca3040ac42567b2ae5a
+
+% 0 1 0 02483ba0dca24a3d05f285d7e0292ea3
+
+% 1 1 0 1aa57e0e9ef56f650579e41535a3d8e9
+
+% 0 1 0 0138ccf1a0c4bc230f787c7c1805abaa
+
+@ 0 5 0 01504425488783d8029a1eac82a9f441
++     entry .host   derleme ana makinesinin kendi üçlüsü, `os.name` ve `os.arch`'tan; tanınmıyorsa `Unset`
++         ARM64 ya da x86-64 üzerindeki macOS, Linux ve Windows tanınır; diğer her platform
++         `Unset`'tir ve açık üçlüler verilmeden çağrılan `nativeEdges()` bunu
++         `clang`'ın yokluğu olarak bildirir, çünkü böyle bir ana makinenin Scala Native çalışma zamanı da yoktur.
++     entry #text   LLVM hedef üçlüsü
+
+@ 0 8 0 171a398bd465899506ad84e59d46efa9
++ entry .Component   WebAssembly bileşen evreni: henüz kenarı olmayan bir ara düğüm
++     Kimliği `component` olan bir `Artifact.Ir`: TASTy'nin `sjsir` ve `nir`'in birleşmesine izin verdiği gibi,
++     WIT ile tanımlanan arayüzler aracılığıyla birbiriyle birleşen WebAssembly kütüphane bileşenleri.
++     Bir `Toolchain.Universe` değil bir `Ir`'dır, çünkü hiçbir Scala derlemesi onu üretmez — bir bileşen,
++     dışa aktardığı dünya çalıştırılabilir olduğunda bir uygulamadır (`Wasi`), başkalarıyla
++     birleştirildiğinde ise bu evrendeki içeriktir. Hiçbir yerleşik kenar onu üretmez ya da tüketmez;
++     düğüm, birleştirme araçlarının kendi kenarlarını kaydedebilmesi için vardır ve biri bunu yapana kadar
++     ona giden bir yol `NoPath` bildirir.
+
+@ 0 1 0 02d80569a85aac6602e7b93135e665ce
++ entry .EntryPoint   bağlanmış yapıt yüklendiğinde `main(args: Array[String])`'i çalışan bir sınıf
+
+% 1 1 0 183dab6d473b828c1be627be42ecbdf5
+
+@ 0 9 0 0e9e3328e870d67206e9ad101873b4cd
++       `EntryPoint(Fqcn(t"com.example.Main"))`. Giriş noktaları `Toolchain#produce`'a verilir
++       ve tüm yol boyunca ortamdadır; her araç bunları biçiminin gerektirdiği gibi uygular ya da
++       yok sayar: çalıştırılabilir bir `Artifact.Jar` en fazla birini `Main-Class`'ı olarak alır
++       (hiç yoksa ana sınıfı olmayan bir JAR demektir; iki tane `ManyEntryPoints` nedenli `Link.Error` bildirir);
++       yerel bir `Artifact.Binary` tam olarak bir tane gerektirir (aksi hâlde `NoEntryPoint`); bir `Apk`
++       başlatıcı etkinliği olan tam olarak bir tane gerektirir; JavaScript ve Wasm bağlamaları
++       her birini bir modül başlatıcısı olarak başlatır; bir `Library` ya da `Dex` ise bunları
++       tamamen yok sayar, çünkü ikisi de bir giriş noktası kaydetmez.
++   entry #mainClass   tam nitelikli sınıf adı
+
+@ 0 1 0 17a7314c6d909c901cc90860952fd558
++ entry .Link   bağlamanın, yol aramanın ya da paketlemenin başarısızlığı olan `Link.Error`'ın ad alanı
+
+% 1 1 0 1532d5392e8753ee1b198fc804364aaa
+
+@ 0 7 0 11901c477df2daef0e04096d268414c2
++       Bir `Toolchain`'in başarısız olabileceği her şey, bir `Link.Error.Reason` taşıyan bir `Link.Error`'dır;
++       böylece tek bir `Tactic[Link.Error]`, bir araç zincirini birleştirmeyi, onda arama yapmayı ve
++       araçlarını çalıştırmayı kapsar. Bir aracın kendi kusuru (fırlatılan bir istisna), yığın iziyle `Failed`'dır;
++       yapısal bir kusur (yol yok, yinelenen bir kenar, yapılandıracak hiçbir şeyi olmayan bir ayar)
++       kendi nedenidir; bir derleme kenarının başarısızlığı ise derleyicinin bildirdiği her
++       `Compiler.Notice`'ı taşıyan `CompilationFailed`'dır.
++   entry .Error   bir araç zinciri tarafından bildirilir: hata `↯/s.137.1`, _bağlama başarısız oldu, çünkü `reason`_
+
+% 1 1 0 05ae7d45d2f88fc40a7afc6b82185f70
+
+@ 0 2 0 099422ebabed691218216dd9656911f8
++         `Link.Error(reason)`; numarasının ayrıntı kısmı nedenin kendi numarasıdır. Durumları
++         ayırt etmek için `#reason` üzerinde eşleme yapın:
+
+% 2 1 0 09b426e2c23ed0941430064a1cd2d80a
+
+% 3 1 0 10c538f61454c48f1ad491268c14a039
+
+% 0 1 0 08a95c731285b88e0c020fc4aa1b64ac
+
+% 0 1 0 11e521e8345140c01c359979bac9c994
+
+% 0 1 0 0d43cc015d8188ee194183ed32a11a75
+
+% 0 1 0 05fd37d2a97e3be20ac16633fe6dcd3f
+
+% 0 1 0 1ac38e0856a5230d099633a5196c2666
+
+% 1 1 0 10a24088556484350e6576e5a3eaadbd
+
+@ 0 1 0 1d02e34a23b9b5000a50285d6039d3bd
++     entry .Reason   bağlamanın neden başarısız olduğu: her biri kendi iletisiyle, numaralı on dört durum
+
+% 1 1 0 1895944420d17ba902a8aafe3cb1a254
+
+@ 0 2 0 06f7bdef3270b8ea0d736e11c09ce540
++           Her durum numarasını `#number` olarak taşır; bu, hatanın kodunun ayrıntı
++           kısmıdır (`NoPath` için `443.5`):
+
+% 0 1 0 01eaeca5798d1a3b02d48ba44beec41c
+
+@ 0 1 0 01d268914a0d3e2d01fb4fa702406f38
++           column  Durum
+
+% 0 1 0 0004db7c0e557bc41b39d50a3f7070d0
+
+@ 0 4 0 0615374d4b43e7880df8fe2ad68e4488
++           column  İleti
++           column  Not
++           row  `Failed(trace)`  1  _bağlayıcı olağan dışı biçimde sonlandı_  bir araç istisna fırlattı; `StackTrace` saklanır
++           row  `NoEntryPoint`  3  _yapıt tam olarak bir giriş noktası gerektiriyor_  yerel bir ikili dosya ve başlatıcı etkinliğine ihtiyaç duyan bir APK için bildirilir
+
+% 0 1 0 1a2b3914663ab5330e1d6f1618c6f98f
+
+% 0 1 0 03e55c6b6631602a08476b762fe8b03d
+
+% 0 1 0 12ea113648aadd2812b372c564fc103d
+
+% 0 1 0 19b0b8f8460eaf2e0002957d1f940d6b
+
+% 0 1 0 12c6426b143d860c0c9bab02bb6f4136
+
+% 0 1 0 11f682ee1ba3b0ab0354d5bac9910670
+
+@ 0 2 0 0bf19dfcca24a2650861269fa986d4da
++           row  `UnexpectedInput(format)`  10  _`format` biçimini üreten araç kendisine verilen içeriği tüketemiyor_  yanlış varyantta bir `Deliverable` bir araca ulaştı
++           row  `CompilationFailed(notices)`  11  _derleme N hatayla başarısız oldu_  N, önem düzeyi `Error` olan bildirimleri sayar; liste her tanıyı tutar
+
+% 0 1 0 0ee5b79dacbc82890b3172384be11154
+
+@ 0 3 0 11326b32bac489061e315ab9cfeb7cbd
++           row  `Packaging(detail)`  13  _paketleme başarısız oldu: `detail`_  bir JAR paketlenirken, dex'lenirken ya da bir APK paketlenirken oluşan bir zip, yol, G/Ç ya da dosya adı kusuru; alttaki hatanın iletisiyle birlikte
++           row  `CompilerCrash`  14  _derleyici çöktü_  bir derleme kenarının derleyicisi istisna fırlattı
++           row  `CompilerUnusable(detail)`  15  _derleyici çalıştırılamadı: `detail`_  bir derleme kenarı derleyicisini (`scalac`, `javac`, `kotlinc`) yapılandıramadı ya da bekleyemedi
+
+% 1 1 0 10196ec02554ec581674e0b0956f75c4
+
+@ 0 3 0 064b7846d2775b97145f03e15e678a4b
++       entry #number   nedenin numarası, hata kodunun ayrıntı kısmı
++     entry .communicable   her nedeni `Link.Error.Reason` altında listelenen ileti olarak işler
++     entry #reason   bağlamanın neden başarısız olduğu
+
+@ 0 1 0 0cefd79cc458dc8c0d237a9356a782f5
++ entry .LinkEvent   bir araç zincirinin bağlama sırasında günlüğe yazdıkları: başlangıç, her ileti ve çıktının yolu
+
+% 1 1 0 14f4ed9fa2bd0f9d0e4f68545bea2149
+
+@ 0 8 0 11d88ad6d436d3471916a067b54ccb75
++       Her `LinkEvent` `Log.Compiler` etiketini taşır. `Toolchain#produce` ilk araçtan önce `Start`'ı
++       `info` düzeyinde, sonuncudan sonra `Linked(path)`'i `info` düzeyinde günlüğe yazar; her araç
++       bağlayıcısının kendi çıktısını `Message(message)` olarak aktarır — Scala.js bağlayıcısının hatalarını ve
++       uyarılarını `warn`, bilgilerini `info`, geri kalanını `fine` düzeyinde; D8'in hatalarını ve uyarılarını
++       `warn` düzeyinde; ve `Compiler.Event.relay` aracılığıyla bir derleme kenarının `Compiler.Event`'lerini kendi
++       düzeylerinde. Her `produce` için kapsamda bir `LinkEvent is Loggable` bulunmalıdır.
++   entry .communicable   her olayı bir ileti olarak işler
++       _bağlama başlıyor_, _bağlayıcı bildirdi: `message`_ ve _bağlanan çıktı şuraya yazıldı:
+
+% 0 1 0 0e37d24bece68b8b065a96ebfe6251d3
+
+@ 0 6 0 00ccf17e17e689a61cdb432280b1b900
++ entry .WasmObject   yeniden konumlandırılabilir WebAssembly nesnesi evreni: henüz kenarı olmayan bir ara düğüm
++     Kimliği `wasm-object` olan bir `Artifact.Ir`: bağlama bölümlerinin sembolleri aracılığıyla birleşen,
++     yeniden konumlandırılabilir WebAssembly nesneleri — `rustc --target wasm32` ve clang'ın ürettiği,
++     `wasm-ld` ile bir WASI 0.1 modülüne bağlanan ya da bileşen araçlarıyla `Component`
++     evrenine yükseltilen şey. Hiçbir Scala derlemesi onu üretmez ve hiçbir yerleşik kenar onu üretmez ya da tüketmez;
++     düğüm, yabancı derleyicilerin ve wasm bağlayıcılarının kendi kenarlarını kaydedebilmesi için vardır.
+
+@ 0 1 0 0b39a2372fe60a2d00f6e65e7e430805
++ entry .Scalac   bir değer olarak Scala derleyicisi: türlü seçenekler, bir dil sürümü ve bir hedef evren
+
+% 1 1 0 0b008520c2c860b20662d9d6bf93771e
+
+@ 0 5 0 1c84a56221b938d01d57a2c61b8663e0
++       Bir `Scalac[version, universe]`, her biri kabul eden dil sürümleriyle türlendirilmiş bir `Scalac.Option`
++       listesi ile ürettiği `Toolchain.Universe`'ü taşır. `Scalac[3.8](options)`
++       — tek tür argümanlı biçim — `Toolchain.Universe.Classfile`'ı hedefler; `#targeting` onu yeniden
++       hedefler. Bir sınıf yoluna ve kaynaklara uygulandığında süreç içinde, kendi görevinde derler
++       ve bir `Compiler.Process` döndürür:
+
+% 2 1 0 094c9d99d8d631921aa54d45d08111e3
+
+% 3 1 0 1d3be146434fd267037c3aac3aaab1ba
+
+% 4 1 0 1352bfee9bf83d9113ac23dc787f9f53
+
+% 5 1 0 0f006428a77ca0da1bd881e6e2e7ebf4
+
+% 6 1 0 19f60f48d398547f0376405c88c5e246
+
+% 7 1 0 0be051becc29460d1bcc79fbdec2e887
+
+% 8 1 0 0d840e7db2d2e53e0a40e9c903d25534
+
+% 9 1 0 0bc67c3750f7e5ab13ed36dc865f729c
+
+% 10 1 0 12094f24dbf9e1cd1561ce49bac4c439
+
+% 12 1 0 13e2d2a1327f226a14f77472f6a0298f
+
+% 13 1 0 0e33727c01dbcb081581a327fcbaaab8
+
+% 15 1 0 02c4c35a953c3242137de956763008fe
+
+% 0 1 0 0afd0b1562317dc809874c317d277aeb
+
+% 0 1 0 10028864858006f40268069fd953fd67
+
+% 1 1 0 0531e8d35fa6737c00c2fc49f4075882
+
+% 2 1 0 113d228b41c5b00c1772825bc5764b07
+
+@ 0 6 0 1de8d96650d11530002901182acf0093
++       Sürüm parametresi, seçenekleri statik olarak denetleyen *bildirilmiş bir dil hedefidir*:
++       sürümleri derleyicininkini içermeyen bir seçenek, çalışma zamanında derleyiciden gelen bir şikâyet değil,
++       araçta bir derleme hatasıdır. Bir derleyici
++       seçmez. Gerçekte çalışan derleyici, programın çalışma zamanı sınıf yolunda bulunan `scala3-compiler` hangisiyse
++       odur — `anthology.scala`'nın yalnızca derleme zamanı bağımlılığıdır, bu yüzden onu
++       yöneten program seçer — ve `.version` bunun hangisi olduğunu bildirir.
+
+% 2 1 0 1e4054a6ee9c279e1b8ecb01b58b5fa9
+
+% 3 1 0 1bcda290ac512bef0f017c44b33c6115
+
+@ 0 1 0 1557865e2668c2541d0b72ce7b5d9460
++         label Her sürümde geçerli bir seçenek
+
+% 1 1 0 1edb019a206b64df1afd3a58a7358c27
+
+% 2 1 0 1b438690a8a7298206617d8ce0c7200d
+
+% 0 1 0 0352ac8321cd33e40d97fefcbd4f9d1f
+
+% 0 1 0 1246eebebd3a8f520c3fcac65455e14e
+
+% 1 1 0 15149d78314b122c1480432930cd1a33
+
+@ 0 1 0 10af12f7c887cd2608db6cfe9f1ba67d
++         label `experimental` 3.4'ten 3.8'e kadar kabul edilir, bu yüzden 3.8 onu alabilir
+
+% 1 1 0 01924a6421a11a6f010bf8703ff336f1
+
+% 2 1 0 1bfdc5c3f57a4b6d0b86d5583f8828be
+
+% 4 1 0 0ea758cd51ee510c00f3da80b693a0e3
+
+% 0 1 0 1a938c0521290933168283170d7c4555
+
+% 1 1 0 10728212bbd8d1110b9abae0d1a8b0d1
+
+@ 0 1 0 1b3abc3c67e872831029ad9ed3435b64
++         label `semanticDiagnostics` yalnızca 3.9'da vardır: 3.8 derleyicisi onu reddeder
+
+% 1 1 0 02333973931d81e707b1ec0e31c4f56e
+
+% 2 1 0 0cbaaa0eee9626c61ee24c245f5931f2
+
+% 0 1 0 0010b648d3e0fc8502d59bdf2274fd9c
+
+% 1 1 0 1f1987607ea853531a2fb82f62050f39
+
+@ 0 1 0 09e79408322400c210b64cc1c73aadb3
++         label Yeniden hedefleme seçenekleri korur ve evreni değiştirir
+
+% 1 1 0 0bf4ff12df35a5631f34250dba6b4414
+
+% 2 1 0 05adb88349bbb05d16d76dd32f0e6e63
+
+% 4 1 0 0baf670bb1709722130a4e2c1134b29c
+
+% 0 1 0 0fa699198e7f42f5152e7284bafdbb65
+
+% 0 1 0 1a0c200d1fbf2c1811a38305dc88d004
+
+% 1 1 0 1c954e8e9f00942610209b0c3159937a
+
+% 2 1 0 16f51a4b6d7b540d122411717bece391
+
+@ 0 4 0 0e830c9900f307fb001061b1b568b306
++       Durumsuz `#apply`'ın yanı sıra, `#on` ile bir sınıf yoluna bağlanmış bir derleyici
++       *sıcak bir oturum* açar — `scalac.on(classpath).session: …` — bu oturumda birkaç derleme tek bir
++       yüklenmiş sembol tablosunu paylaşır ve her biri öncekilerin tanımladığını görür; bkz. `Scalac.Session`.
++       Bir `Toolchain`'in derleme kenarları (`scalacEdges`) bir `Scalac`'ı aynı biçimde taşır.
+
+@ 0 5 0 08acd1158f4b25620f4c76cd4d3160b8
++       Durumsuz derlemeler program genelinde tek bir derleyici örneğini paylaşır (`.compiler()`);
++       bu örnek bir çökmeden sonra `.refresh()` ile değiştirilir. Tanılar aralıklarıyla birlikte `Compiler.Notice`'lara dönüşür;
++       `scalacOptions.semanticDiagnostics` altında her biri anlamsal işaretlemesini de korur. İlerleme
++       her tam yüzde puanında, aşama olarak derleyicinin faziyle bildirilir ve
++       `Compiler.Process#abort()` bir sonraki çentikte dikkate alınır.
+
+% 0 1 0 1426e4bc1b07478b1f38ddab2c1c72db
+
+% 0 1 0 14290c98bd1293a711e89af755795208
+
+% 1 1 0 1bc7629506b6722711f53b58cbc8e767
+
+% 1 1 0 12c3f68a7abacb0c0625108975fc034f
+
+@ 0 5 0 1c7a54083e35fcd50a4bcdeefe8d4e6d
++   entry .Versions   bir `Scalac`'ın bildirilebileceği dil sürümleri: `3.0` ile `3.9` arası
++       `3.0 | 3.1 | … | 3.9` literal türlerinin birleşimi; bir `Scalac`'ın sürüm
++       parametresinin sınırı ve bir `Option`'ın bildirilebileceği en geniş sürüm. Bir sürüm bir
++       literaldir, `Scalac[3.8]`; asla bir değer değildir.
++   entry .Option   eklediği bayraklar olarak, onu kabul eden sürümlerle türlendirilmiş bir derleyici seçeneği
+
+% 1 1 0 0a645daa2540c7150edc3a061cfccf0a
+
+@ 0 4 0 117233462df9668f07f76478370e0ec2
++         `Scalac.Option[-version <: Versions](flags*)`: sürüm parametresi
++         *karşıt değişkendir*; bu yüzden `3.4 | 3.5 | 3.6` için bildirilmiş bir seçenek bir
++         `Scalac[3.5]` tarafından, `Scalac.Versions` için bildirilmiş biri ise herhangi biri tarafından kabul edilir. `scalacOptions`
++         nesnesi yerleşik olanları tutar; nesnede bulunmayan bir seçenek doğrudan yazılır:
+
+% 2 1 0 01c31c4835d2e5821bc301959d20fb3c
+
+% 3 1 0 1506f365d87646a117799e0c97ec9560
+
+% 0 1 0 0612b2aa1f375bb415c46c72907cacf4
+
+% 0 1 0 15bef381fc7a781c00a9d367bf94f27d
+
+% 1 1 0 0743b4d0786da4d10f29c2aa25a71238
+
+@ 0 13 0 13a431bb524f871916ed2c76a1341d15
++     entry #flags   seçeneğin katkıda bulunduğu komut satırı argümanları, sırasıyla
++   entry .refresh   bir çökmeden sonra olduğu gibi, paylaşılan derleyici örneğini değiştirir
++       Durumsuz derlemeler tek bir `dotty.tools.dotc.Compiler` paylaşır; bir çökme onu
++       otomatik olarak değiştirir, `refresh()` ise bunu istek üzerine yapar.
++   entry .compiler   durumsuz derlemelerin üzerinde çalıştığı paylaşılan derleyici örneği
++   entry .version   gömülü derleyicinin, kendisini bildirdiği biçimdeki sürümü
++       `dotty.tools.dotc.config.Properties.versionNumberString`: çalışma zamanı sınıf yolundaki
++       `scala3-compiler`'ın sürümü; her `Scalac`'ın `#version`'ı
++       ve her sürecin `version`'ı bunu bildirir.
++   entry .apply   `Scalac[version](options)`: sınıf dosyası evreni için bir derleyici
++       Evreni `Toolchain.Universe.Classfile` olarak sabitleyen tek tür argümanlı biçim;
++       `#targeting` onu değiştirir. Her seçeneğin sürümleri adı verilen sürümü içermelidir.
++   entry .Setup   bir sınıf yoluna bağlanmış bir derleyici: sıcak bir oturumun öznesi
+
+% 1 1 0 05e004c2acac02e5027fd5c706e04f00
+
+@ 0 11 0 03e4838487bced7e1c15aa8a5a6e412e
++         `scalac.on(classpath)` bir tane oluşturur ve onun üzerindeki `.session`, aperture'ın `Sessional`'ı
++         aracılığıyla — buradaki `.sessional` given'ı — bir `Scalac.Session` açar; bu oturumda
++         sınıf yolunun bir kez yüklenen sembol tablosu derlemeler arasında korunur. Bir `Setup` yalnızca
++         çifttir; durum oturumda yaşar.
++     entry .sessional   bir `Setup`'tan bir `Scalac.Session` açan `Sessional` given'ı
++         Eşlikçide bulunur, bu yüzden içe aktarma gerekmez. Bir `System`,
++         kurulumun evreni için `Toolchain.Universe.Emission`, bir `Tactic[Compiler.Error]` ve bir
++         `Compiler.Event is Loggable` gerektirir; `setup.session: …` buna çözümlenir.
++     entry #scalac   seçenekleri ve evreniyle birlikte derleyici
++     entry #classpath   oturumun karşısında derleme yaptığı sınıf yolu
++   entry .Session   sıcak bir derleyici oturumu: birkaç derleme boyunca korunan tek bir sembol tablosu
+
+% 1 1 0 1cb0c0e20a9f3dfe08cd379129c3f436
+
+@ 0 8 0 1b3c8400618e13e501ca3454d50f85a3
++         `scalac.on(classpath).session: …` ile açılır; blok içinde oturum,
++         `compilation` olarak ulaşılan bağlamsal `Scalac.Session^`'dir ve `sources.compile()` ya da
++         `compilation.compile(sources)` onun içinde derler. Sembol
++         tablosu REPL'deki gibi bir çalıştırmadan diğerine kalıcı olan tek bir temel bağlam ve tek bir derleyici yeniden kullanılır; böylece
++         ikinci derleme birincinin sınıflarını görür ve sınıf yolunun yüklenmesinin hiçbirini yeniden
++         ödemez. Derlemeler çağıranın iş parçacığında eşzamanlı olarak çalışır (derleyici bir
++         bağlamı ilk çalıştırmasının iş parçacığına sabitler) ve döndürülen `.Process`, döndürüldüğü
++         anda tamamlanmıştır.
+
+% 2 1 0 15ac4e247adcce3c14f88617c8639a52
+
+% 3 1 0 0687a59b983af7fb064018a40d023b56
+
+% 4 1 0 152960a0d1fe069d0a47eef9c26b6b5f
+
+% 5 1 0 149d054bd98ce12f072d38bfa0f311a7
+
+% 6 1 0 1987f2f3f9fa56a10fe77db25c22af63
+
+% 1 1 0 0ef91427fd5ba7ce1185a09ea5211102
+
+% 2 1 0 031f6a6aa94f1d46191b32975868b6d8
+
+% 2 1 0 0b1701676bd110d20cc69be97473332f
+
+% 0 1 0 110b7e1cc2e5a0ed1056865c3b0e8854
+
+% 0 1 0 11eda7c4544c71420df0899b50cec233
+
+% 0 1 0 18cdeb2fc09830c1092c07b461cdaf5c
+
+% 0 1 0 1a7c118a21be7a651eb25d62b130348c
+
+% 0 1 0 146cc0fbe34373450cc58c93d8951c15
+
+% 0 1 0 0b26043acbf04d7e1f663f426d461b33
+
+% 0 1 0 16e306b1cd9d6fe10bcd2ccb223baf1d
+
+% 1 1 0 065ac7ce3f99d11618d1ba8bfd3e0ca8
+
+@ 0 5 0 1d2e59db2df83ce80f9fa2b678c58290
++         Çıktı bellekte tutulur: `Process#classfiles`, üretilen her yapıtı sınıf yolu
++         yoluyla anahtarlanmış olarak sunar ve `Process#save(directory)` bunları yalnızca istenirse diske yazar.
++         Başarısız bir derleme oturumu kullanılabilir bırakır; bir çökme derleyicisini ve
++         bağlamını birlikte yeniden kurar; böylece bir sonraki derleme temiz başlar. Derleyicinin reddettiği
++         seçeneklerle bir oturum açmak `Compiler.Error` bildirir.
+
+@ 0 7 0 091b589111114bf9061ed4bcd9010c2d
++         REPL tarzı korunan sembol tablosundan iki sınırlama doğar: aynı oturumda daha önce derlenmiş
++         üst düzey bir adı yeniden tanımlamak desteklenmez (bir REPL'in ürettiği gibi her derleme için farklı kaynak
++         ve sınıf adları güvenlidir); ve bir derlemenin tanımladığı bir makro, bir sonraki kullanımında
++         korunan sembollerden değil *sınıf yolundan* yüklenir; bu yüzden
++         aynı oturumda makro açılımı isteyen bir çağıran, oturumun sınıf yolundaki bir dizine `save` yapmalıdır.
++         Oturum tanıtıcısı, bloğa hapsedilmiş taze ve özel bir yetenektir;
++         bu yüzden bloktan döndürülemez.
+
+% 0 1 0 05e277de48eb383a049435f9ea651b05
+
+% 0 1 0 1d472696a8069f5415d7a3fe4e4a77a4
+
+@ 0 1 0 0aacf5ae5940d6e61e5b126515e7a375
++     entry .Frontend   oturumun derleyicisi, temel bağlamı, sınıf yolu ve seçenekleri, şu anki hâlleriyle
+
+% 1 1 0 0b3c61ce1fdd96fe154dec9e191d861f
+
+@ 0 11 0 04ecb061c442415e05704b5a7518e156
++           Kaynakları derlemeden oturum içinde türlendiren bir araç için — harlequin'in
++           `highlighting.sessionScala` given'ı bir tane alır — böylece araç oturumun
++           derlemelerinin tanımladıklarını görür ve yüklemenin hiçbirini yeniden ödemez. Bunlar
++           derleyicinin kendi değerleridir: yalnızca oturumun iş parçacığında ve yalnızca bir sonraki
++           çökmeye kadar (çökme onları değiştirir) geçerlidir; bu yüzden bir çağıran her kullanım için
++           `Session#frontend`'i yeniden alır, bir tane saklamaz.
++       entry #compiler   oturumun `dotty.tools.dotc.Compiler`'ı
++       entry #context   oturumun yüklediği ve genişlettiği sembol tablosuna sahip temel bağlam
++       entry #classpath   oturumun açıldığı sınıf yolu, metin olarak
++       entry #options   oturumun açıldığı derleyici argümanları
++     entry .Process   bir oturum içindeki tek bir derlemenin süreci, çıktısı bellekte tutularak
+
+% 1 1 0 076231dc755746430b1f8314c7d569c1
+
+@ 0 7 0 0fcc7ece943dfba80a409cd7256ad2ef
++           Oturum derlemeleri eşzamanlı çalıştığından sonucu döndürüldüğünde zaten tamamlanmış olan
++           bir `Compiler.Process`; `complete()` yine de çalışır ve onu döndürür.
++           `#classfiles` derlemenin ürettiğini tutar, `#save` ise onu somutlaştırır.
++       entry #classfiles   derlemenin ürettiği her yapıt, sınıf yolundaki yoluyla anahtarlanmış olarak
++           Sınıf dosyaları, TASTy, `.sjsir` ya da `.nir`; her birinin çıktıda köklenen bir sınıf yolunda
++           sahip olacağı konumla anahtarlanmış bir `Map[Path on Classpath, Data]` olarak (`/Alpha.class`,
++           `/pkg/Name.tasty`). Derleme arka uç çalışmadan önce başarısız olduysa boştur.
+
+% 0 1 0 16e5dd92da138cdb1a8049c3ab21a689
+
+% 0 1 0 1c2fd15b30390e3506e0f272e8cd0f7d
+
+% 0 1 0 06d7630252786fc7146a6e450199213b
+
+% 0 1 0 16c0b404a7d26af80d6112a507e67420
+
+% 0 1 0 1f3de2f7adc1dab51cbd6eaa5740b17c
+
+% 0 1 0 169a67029de3597111dd5ef561c10396
+
+% 0 1 0 1a4dfa2b92355b06107ac50272122c8e
+
+% 0 1 0 1da1174df5658ea10629769fcbb34ce5
+
+% 0 1 0 031eb4897d6fcd7a0e81b13dd3ac6fa8
+
+% 0 1 0 19298100a9451d411fba2a48873684dd
+
+% 0 1 0 1223ec82a4c4441d0c8719e4c5161652
+
+% 1 1 0 0e681e20b37f21d809db0b5112a0122b
+
+@ 0 11 0 199c91bd5b6d34641e8f4c8a78917a6b
++       entry #save   üretilen yapıtları bir dizinin altına `pkg/Name.class` olarak yazar
++           `Abstractable across Paths to Text` olan herhangi bir yol türünü alır ve paket
++           dizinlerini gerektiği gibi oluşturur. Oturumun sınıf yolundaki bir dizine kaydetmek, oturumda
++           derlenen bir makronun sonraki derlemelerce açılabilir hâle gelmesinin yoludur.
++     entry #frontend   derlemeden türlendirme için oturumun derleyicisi ve bağlamı, şu anki hâlleriyle
++     entry #compile   adlandırılmış kaynakları oturum içinde eşzamanlı olarak derler
++         `session.compile(sources)` — ya da oturum bağlamsal olduğunda `sources.compile()` —
++         derleyiciyi korunan sembol tablosuna karşı çağıranın iş parçacığında çalıştırır ve
++         sonucu zaten tamamlanmış bir `Scalac.Session.Process` döndürür. Süreç
++         oturumu ödünç alır; bu yüzden bir sonraki derleme onun tüketilmesini bekler.
++   entry .Sessional   bir `Setup` için bir `Scalac.Session` açan `aperture.Sessional` örnek sınıfı
+
+% 1 1 0 1221f22b717ac34e0449df4188a54c5e
+
+@ 0 18 0 0df6be18c88976000a40f9a8bc8896ec
++         `Scalac.Setup.sessional`'ın arkasındaki adlandırılmış sınıf; bir kullanıcı ona yalnızca
++         `setup.session: …` aracılığıyla ulaşır. `#Self`'i `Scalac.Setup[version, universe]`, `#Result`'ı ise
++         her `session` çağrısının kendi bloğuna hapsettiği taze `Scalac.Session^` tanıtıcısıdır.
++     entry #Self   özne: `Scalac.Setup[version, universe]`
++     entry #Result   bir oturum bloğunun aldığı tanıtıcı: taze bir `Scalac.Session^`
++     entry #session   bir bloğu, bağlamsal tanıtıcısı olarak yeni bir oturumla çalıştırır
++         Blok bittiğinde işletim sistemi düzeyinde hiçbir şey sökülmez: sıcak bağlam yalnızca bellektir
++         ve tanıtıcıyla birlikte geri kazanılır.
++   entry #options   derleyicinin seçenekleri, sırasıyla
++   entry #commandLineArguments   her seçeneğin bayrakları, sırayla birleştirilmiş olarak
++       Seçeneklerin katkısı; evrenin üretim bayrakları, `-d`, `-classpath` ve
++       kaynaklar çağrı sırasında eklenir.
++   entry #version   gömülü derleyicinin sürümü, `Scalac.version`
++   entry #targeting   başka bir evrene yeniden hedeflenmiş aynı derleyici: `scalac.targeting[Toolchain.Universe.Sjsir]`
++       Seçenekler korunur; yalnızca evren ve onunla birlikte derlemenin eklediği
++       üretim bayrakları değişir (`-scalajs` ya da Native için, çağrıda bir `NirPlugin`
++       given'ı gerektiren `-Xplugin:`).
++   entry #on   derleyiciyi, bir oturum açmaya hazır bir `Scalac.Setup` olarak bir sınıf yoluna bağlar
+
+% 0 1 0 16ff1a8e94d7d15a0f21276c16565932
+
+@ 0 10 0 04f10e1b449122b311def997cc25d958
++   entry #apply   adlandırılmış kaynakları bir sınıf yoluna karşı bir dizine, kendi görevinde derler
++       `scalac(classpath)(sources, out)`: derleyicinin argümanları evrenin üretim
++       bayrakları, `-d out`, `-classpath` ve ardından `#commandLineArguments`'tır; bunları
++       `Compiler.Event.Running` olarak günlüğe yazar, derlemeyi paylaşılan derleyici üzerinde çalıştıran `scalac` adlı
++       bir görev başlatır ve `Compiler.Process`'i hemen döndürür. Bir `System`, bir
++       `Monitor`, bir `Probate`, derleyicinin evreni için `Toolchain.Universe.Emission`, bir
++       `Tactic[Compiler.Error]` ve bir `Compiler.Event is Loggable` gerektirir. Çıktı dizini önceden
++       var olmalıdır: derleyici bulamadığı bir `-d`'yi reddeder ve doğrudan bir çağrı onu
++       oluşturmaz (`scalacEdges` araçları oluşturur). Bir çökme `Compiler.Result.Crash`'e dönüşür ve
++       paylaşılan derleyiciyi değiştirir.
+
+@ 0 3 0 032df2150f83dd5011f5e2b759d0989e
++       Aynı derleyici altındaki aynı kaynaklar, her çalıştırmada ve çıktı dizini ne olursa olsun
++       bayt bayt aynı çıktıyı verir: TASTy UUID'si dosyanın kendi bölümlerinin
++       bir karmasıdır ve sanal kaynaklar kendilerine verilen adları taşır.
+
+@ 0 1 0 02d283fe39ddc78d018352da8e148e86
++ entry .scalacOptions   türlü değerler olarak Scala derleyicisinin seçenekleri; her biri yalnızca onu kabul eden sürümlerde geçerli
+
+% 1 1 0 014bc52f39c9accc10c2f89c27a57e10
+
+@ 0 7 0 0c0a1d12dfb8341216edf158a8ce98c8
++       Derleyicinin komut satırını — sözdizimi, uyarılar, dil özellikleri, iç
++       bayraklar — `scalacOptions` altında, her biri onu kabul eden dil sürümleriyle türlendirilmiş
++       `Scalac.Option`'lar olarak yansıtır; böylece `Scalac[3.8](List(scalacOptions.experimental))` derlenir,
++       `Scalac[3.9](List(scalacOptions.experimental))` ise derlenmez. İç içe nesneler onları gruplar:
++       `warnings` (`warnings.lint` ile birlikte), `internal`, `advanced` ve
++       `language.experimental`. Nesne, `soundness` şemsiyesinin bir paketi olarak
++       yansıtılır; böylece `scalacOptions.newSyntax` her iki yoldan da aynı biçimde okunur.
+
+% 2 1 0 0a4f6b3e46ea27020cac81a8a2db5f43
+
+% 3 1 0 18f974eba03693980b1e7a994908d8e4
+
+% 0 1 0 14a01fae496c6f2f14216d88dd93b39e
+
+% 0 1 0 0ae0b16a64b1ec0b049818b0507c8a6e
+
+% 0 1 0 18b2fb50fa8e2023100bf2994920b553
+
+% 0 1 0 1c01abb9a15781500cb839826f82e58b
+
+% 0 1 0 00a19046d3c927dc0faa8be34cee75fb
+
+% 0 1 0 1df7aeea8cbfe82e02b09308cd2ac80d
+
+% 0 1 0 02b48e918a7d59ac10622e3a6b8431b4
+
+% 0 1 0 085e147b0b457365052f988065dfec59
+
+% 1 1 0 07cc25c150b889e613becf4923f31d39
+
+@ 0 1 0 02f7b4a8848ac2c90775a84663260c35
++       Nesnede bulunmayan bir seçenek doğrudan `Scalac.Option[Scalac.Versions](flags*)` olarak yazılır.
+
+% 1 1 0 0f5beef8bf304f2d1b8ed5083df34a7b
+
+@ 0 9 0 0412f16e913861d11f0ff40878c6b219
++   entry .newSyntax   `-new-syntax`, her sürümde
++   entry .sourceFuture   `-source future`, her sürümde
++   entry .experimental   `-experimental`, 3.4'ten 3.8'e kadar
++   entry .semanticDiagnostics   `-Zsemantic-diagnostics`, 3.9'da: her bildirimin anlamsal işaretlemesini korur
++       Bu seçenek altında derleyici, bir iletinin enterpolasyonlu her argümanını bant içinde işaretler;
++       aralarındaki türler için paketlenmiş TASTy kullanır ve bir `Compiler.Notice` bu işaretlenmiş biçimi
++       düz `message`'ın yanında `markup`'ı olarak saklar; delicious kütüphanesi bunu
++       bir `SemanticMessage`'a ayrıştırır.
++   entry .warnings   uyarı seçenekleri: `-feature`, `-deprecation`, `-W…` bayrakları ve `-Wunused`
+
+% 1 1 0 06af99217caafc5c15c3a4e2f4b459e4
+
+@ 0 14 0 1f29d5baa9189f7014f1ba412f2e145c
++         Her biri var olduğu sürümlerle türlendirilmiş bir `Scalac.Option`'dır; `.unused` bir
++         `Unused` seçimi alır, `.lint` ise `-Wshadow` bayraklarını tutar.
++     entry .feature   `-feature`, her sürümde
++     entry .deprecation   `-deprecation`, her sürümde
++     entry .implausiblePatterns   `-Wimplausible-patterns`, 3.3'ten 3.6'ya kadar
++     entry .enumCommentDiscard   `-Wenum-comment-discard`, 3.4'ten 3.6'ya kadar
++     entry .unstableInlineAccessors   `-WunstableInlineAccessors`, 3.4'ten 3.6'ya kadar
++     entry .nonUnitStatement   `-Wnonunit-statement`, 3.4'ten 3.6'ya kadar
++     entry .valueDiscard   `-Wvalue-discard`, 3.4'ten 3.6'ya kadar
++     entry .unused   bir `Unused` seçiminden `-Wunused:…`: tümü, hiçbiri ya da özelliklerin bir alt kümesi
++         `warnings.unused(Unused.All)` `-Wunused:all`, `Unused.None` `-Wunused:none` ve
++         `Unused.Subset(List(UnusedFeature.Privates, UnusedFeature.Locals))`
++         `-Wunused:privates,locals`'tır. Seçeneğin sürümü seçiminkidir.
++     entry .lint   `-Wshadow` lint bayrakları
+
+% 1 1 0 11fff09eaf01ca391174bb3136cfa239
+
+@ 0 1 0 0c92f782c6a0e4370f60a51b43f10e20
++           `privateShadow` ve `typeParameterShadow`, 3.4'ten 3.6'ya kadar.
+
+% 0 1 0 035be3d050a219e61fec5495d7176d5b
+
+% 0 1 0 1c1c670b861088ed18c04f7155651825
+
+@ 0 1 0 1cdc0887147d0a161f643c74fe9afcdf
++   entry .internal   `-Y` bayrakları: hedef adları, güvenli başlatma, açık null'lar, örüntü denetimleri, yakalama denetimi
+
+% 1 1 0 168683455d6cf9dc004f78d9ad24eca9
+
+@ 0 9 0 0acc7982d1d8f6b409efdb3eb05be046
++         Derleyicinin iç seçenekleri, değer olarak.
++     entry .requireTargetName   `-Yrequire-targetName`, her sürümde
++     entry .safeInit   `-Ysafe-init`, her sürümde
++     entry .explicitNulls   `-Yexplicit-nulls`, her sürümde
++     entry .checkPatterns   `-Ycheck-all-patmat`, her sürümde
++     entry .ccNew   `-Ycc-new`, 3.4'ten 3.6'ya kadar
++     entry .ccDebug   `-Ycc-debug`, 3.5 ve 3.6'da
++     entry .ccLog   `-Ycc-log`, 3.5 ve 3.6'da
++   entry .advanced   `-X` bayrakları
+
+% 1 1 0 1add7cf74d5851a00d37da4246f0a05f
+
+@ 0 3 0 1be80a3bd3c2432c1add120cf4a0a395
++         Şimdilik yalnızca `maxInlines`; diğerleri doğrudan `Scalac.Option` olarak yazılır.
++     entry .maxInlines   `-Xmax-inlines n`, her sürümde
++   entry .language   `-language:` seçenekleri
+
+% 1 1 0 083ed279504b64b7021f673ee8e6495b
+
+@ 0 2 0 10bfac5a00c34fac1a83b094ddcc7099
++         `-language:experimental.…` özellikleri olan `experimental`'ı tutar.
++     entry .experimental   `-language:experimental.…` özellikleri, her biri onu sunan sürümlerde
+
+% 1 1 0 05474da1a2707970106661f288a5222b
+
+@ 0 24 0 1a81a70536ef4abe127e200abadd176d
++           Her deneysel dil özelliği için, özelliğin adıyla adlandırılmış bir seçenek:
++           `clauseInterleaving` (3.3–3.6), `givenLoopPrevention` (3.4–3.6),
++           `fewerBraces` (3.1–3.6), `into` (3.4–3.6), `relaxedExtensionImports` (3.3),
++           `erasedDefinitions` (tümü), `saferExceptions` (3.2–3.6), `namedTypeArguments`
++           (tümü), `pureFunctions` (3.3–3.6), `captureChecking` (3.3–3.6), `modularity`
++           (3.5 ve 3.6), `namedTuples` (3.5 ve 3.6), `genericNumberLiterals` (tümü),
++           `betterMatchTypeExtractors` (3.5 ve 3.6), `quotedPatternsWithPolymorphicFunctions`
++           (3.6) ve `betterFors` (3.6).
++       entry .clauseInterleaving   `-language:experimental.clauseInterleaving`, 3.3'ten 3.6'ya kadar
++       entry .givenLoopPrevention   `-language:experimental.givenLoopPrevention`, 3.4'ten 3.6'ya kadar
++       entry .fewerBraces   `-language:experimental.fewerBraces`, 3.1'den 3.6'ya kadar
++       entry .into   `-language:experimental.into`, 3.4'ten 3.6'ya kadar
++       entry .relaxedExtensionImports   `-language:experimental.relaxedExtensionImports`, 3.3'te
++       entry .erasedDefinitions   `-language:experimental.erasedDefinitions`, her sürümde
++       entry .saferExceptions   `-language:experimental.saferExceptions`, 3.2'den 3.6'ya kadar
++       entry .namedTypeArguments   `-language:experimental.namedTypeArguments`, her sürümde
++       entry .pureFunctions   `-language:experimental.pureFunctions`, 3.3'ten 3.6'ya kadar
++       entry .captureChecking   `-language:experimental.captureChecking`, 3.3'ten 3.6'ya kadar
++       entry .modularity   `-language:experimental.modularity`, 3.5 ve 3.6'da
++       entry .namedTuples   `-language:experimental.namedTuples`, 3.5 ve 3.6'da
++       entry .genericNumberLiterals   `-language:experimental.genericNumberLiterals`, her sürümde
++       entry .betterMatchTypeExtractors   `-language:experimental.betterMatchTypeExtractors`, 3.5 ve 3.6'da
++       entry .quotedPatternsWithPolymorphicFunctions   `-language:experimental.quotedPatternsWithPolymorphicFunctions`, 3.6'da
++       entry .betterFors   `-language:experimental.betterFors`, 3.6'da
+
+@ 0 1 0 031208798f1af983079e653f89a4e5e1
++ entry .scalacEdges   bir araç zincirinin Scala derleme kenarları: `Language.Scala`'dan her evrene
+
+% 1 1 0 1540383fb8db3011129c98a68be94275
+
+@ 0 5 0 132bcfe14a47b2db0c0fa0a90d6ffb1c
++       Her kenar yönettiği `Scalac`'ı seçenekleriyle birlikte taşır; böylece derleyicinin kendi
++       yapılandırması çağıranın yazdığı yerde kalır ve kenarın ayarları boştur
++       (`Unit`). Böyle bir kenarı tutan bir araç zinciri `Deliverable.Sources`'tan başlayabilir; böylece tek bir yol,
++       derleyici ve paketleyicinin ikisi de yol tarafından seçilerek `.scala` metninden çalıştırılabilir bir JAR'a
++       uzanır:
+
+% 2 1 0 04401e91251c74791a71c6fc95ec353c
+
+% 3 1 0 09070696289c4cbd19041da10dc84910
+
+% 4 1 0 1442a79ab8ed5e230cace83949a66f08
+
+% 5 1 0 16bc55793823365a03ce41fb5d3828ba
+
+% 6 1 0 1369d898a7423e5412ff38b35ce243e3
+
+% 7 1 0 04feaa5ad1180b85183e968c9ac14bbc
+
+% 8 1 0 1e15819a75025e950f510653c8f6e800
+
+% 9 1 0 01f1d495abb31a3d1ca2a7d608b38d55
+
+% 10 1 0 008f023f739d19f915d0722a8d70e128
+
+% 11 1 0 166b0343fc807a280a632b5a942b416d
+
+% 13 1 0 1e75049d6042a1fe0b2ff7ccf9ab5665
+
+% 1 1 0 1967c7baf710caf8168882ebefd3c6df
+
+% 0 1 0 123839e576b32bfe057b6f4420be2ab6
+
+% 2 1 0 1ebdc4a89653c8500b0b97ccc3391326
+
+% 0 1 0 05a8a29ab98ceda217de13ae95aa4dfe
+
+% 0 1 0 1b5783985d8bcbe6045d48a2a55eedd8
+
+% 0 1 0 05e97918ca8c1c5b0f896aaec23b9635
+
+% 0 1 0 198c434feb4e116302d17cce3bcd83d1
+
+% 1 1 0 0378038f5166f5c10b4b1b1d4fb498ef
+
+% 1 1 0 0c9b8ce8de6443cb13d8e9b76ae504e4
+
+% 0 1 0 124731dbd6fc62b21296ee90346ffd3c
+
+% 1 1 0 1ec19ac0ac5459d61312a5e5acc4824e
+
+% 2 1 0 1896345fc9acf8f00ddb7a3cd9332dab
+
+@ 0 6 0 08cc288befd38254049790f37930c275
++       `scalac` adlı araç çıktı dizinini oluşturur, derleyicinin
++       `Compiler.Event`'lerini araç zincirinin `LinkEvent` kanalına aktarır ve sonucu eşler: bir
++       başarısızlık, her tanıyı taşıyan `CompilationFailed(notices)` nedenli `Link.Error` bildirir;
++       bir çökme `CompilerCrash`, yapılandırılamayan ya da beklenemeyen bir derleyici ise
++       `CompilerUnusable(t"scalac")` bildirir. `Scalac` given'ı, ne için bildirilmiş olursa olsun, kenarın
++       evrenine yeniden hedeflenir.
+
+% 1 1 0 0402d20a57b3eb1d01bb9e8bbf83f0cd
+
+% 1 1 0 059ae2b44f7081e5117dbd193b2feb25
+
+@ 0 5 0 0ad21b520c04a83a111ff4cadfbea84e
++   entry .classfile   `Language.Scala`'dan `Toolchain.Universe.Classfile`'a, verilen `Scalac`'ı yöneten kenar
++   entry .sjsir   `Language.Scala`'dan `Toolchain.Universe.Sjsir`'e, `-scalajs` ekleyen kenar
++   entry .nir   `Language.Scala`'dan `Toolchain.Universe.Nir`'e kenar; bir `NirPlugin` given'ı gerektirir
++       NIR, Scala Native derleyici eklentisi tarafından üretilir; bu yüzden bu kenar yalnızca
++       `-Xplugin:` bayrağını sağlayan, eklentinin konumuna ilişkin kanıt verildiğinde vardır.
+
+@ 0 4 0 06542e815eb7c86f12a82431b3cec076
++ entry .compile   `sources.compile()`: adlandırılmış kaynaklardan oluşan bir eşlemeyi bağlamsal `Scalac.Session` içinde derler
++     `Map[Text, Text]` üzerinde, oturumun bağlamsal `Scalac.Session^` olduğu bir `scalac.on(classpath).session: …`
++     bloğu içinde kullanılabilen bir genişletme; oturumun kendi
++     `compile`'ına devreder. Sonuç, zaten tamamlanmış bir `Scalac.Session.Process`'tir.
+
+% 2 1 0 19e614465e9b858e0d7d6ef9b04f080c
+
+% 3 1 0 0f5d63539020ada70c421b00fa242390
+
+% 4 1 0 167456c870b426b2024466a32908d318
+
+% 5 1 0 0811cf8a3faf19e3178d28e5a6c01d15
+
+% 1 1 0 0f10f48845cf5f3a0ff95c84f7617e49
+
+% 1 1 0 1f5fcfc0ea8e3f9f0728c798d9ffcd49
+
+% 2 1 0 186c628c923e452b0be1a299e2f3b006
+
+% 2 1 0 1c0fefe70711057817380fee6a746eef
+
+% 0 1 0 15ced8f030bf173e0a8d327cb91498e7
+
+% 0 1 0 038ad3a8ffba26331c583a19314d3f7b
+
+% 1 1 0 07c07fe6f97ad94c0eb991488333bf92
+
+@ 0 5 0 12643cf45a2675380acabd6c2a79345c
++ entry .compilation   bir oturum bloğu içindeki bağlamsal `Scalac.Session` tanıtıcısı
++     Kapsamdaki oturumu kesin ve kapsamlı türüyle döndüren bir `transparent inline def`;
++     böylece tanıtıcının adı olmayan yerlerde `compilation.compile(sources)` ve `compilation.frontend`
++     yazılabilir. Bir `session: …` bloğunun dışında celbedilecek bir oturum yoktur ve
++     çağrı derlenmez.
+
+@ 0 3 0 0e537e9812e323161a1fdf4f79d157b3
++ entry .CompileFlag   tek durumu `Explain` olan bir numaralandırma
++     `anthology.scala` içinde bildirilmiştir, ancak kütüphanede hiçbir şey onu tüketmez: `-explain`
++     `scalacOptions` arasında değildir ve `Scalac.Option[Scalac.Versions](t"-explain")` olarak yazılır.
+
+@ 0 1 0 080ffb98d2d43d520b9b83a384a7fa07
++ entry .JavaVersion   bir JDK ya da JRE olarak bir Java sürümü: `Jdk(version)` ya da `Jre(version)`
+
+% 1 1 0 05baf19a80f758a8071b90d1944ea6d5
+
+@ 0 4 0 18f17cf53aede13111d4f0585cf7d99e
++       `JavaVersion.Jdk(21)` ya da `JavaVersion.Jre(17)`; burada sürüm, `8` ile `26` arasında
++       bir `.Version` literalidir. `anthology.scala` içinde bildirilmiştir, ancak kütüphanede
++       hiçbir seçenek onu tüketmez.
++   entry .Version   literal türler olarak Java sürüm numaraları: `8 | 9 | … | 26`
+
+@ 0 1 0 007ee7449c0598d21a41f1c8d1d054e7
++ entry .LanguageFeature   bir numaralandırma olarak Scala dil özelliklerinin adları
+
+% 0 1 0 16712a173aa3eab5076b37e15271ddfa
+
+% 0 1 0 1de3de20b3eee3a218a1793134417cb3
+
+@ 0 3 0 1ee57e21e36c72711c94ade2c66c0383
++     `CaptureChecking`, `GenericNumberLiterals`, `NamedTypeArguments`, `PureFunctions` ve
++     `Into`. `anthology.scala` içinde bildirilmiştir, ancak kütüphanede hiçbir şey onu tüketmez;
++     `-language:` seçenekleri `scalacOptions.language.experimental`'ın değerleridir.
+
+@ 0 4 0 1f7eee21f3cf3ee00e7ded37f7e3e9e0
++ entry .Unused   `-Wunused` için bir seçim: `All`, `None` ya da `UnusedFeature`'lardan bir `Subset`
++     `scalacOptions.warnings.unused`'ın sürüme göre türlendirilmiş argümanı: `All` ve `None`
++     3.1'den 3.8'e kadar, `Subset(features)` ise 3.3'ten 3.8'e kadar vardır; sürümü, adlandırdığı
++     özelliklerinkidir. `Unused.None` bu numaralandırmanın durumudur, vacuous'un `Unset`'i değil.
+
+% 2 1 0 0196ff061700ccc2108f4005b3c83297
+
+% 3 1 0 02cabef723eab1030e9c2ec8ffe29132
+
+% 0 1 0 1938c7f6cdbd750a13056d0c504ac433
+
+% 0 1 0 02f9f4713e77a39319bb6f93350a3dea
+
+% 1 1 0 16a2287d95ee401b01f676ba0e91e063
+
+@ 0 1 0 0e4d90d4cea9e7460a54ea72c7a4436e
++ entry .UnusedFeature   `-Wunused`'ın denetleyebildiği bir kategori: imports, privates, locals, explicits, implicits, params, linted
+
+% 1 1 0 06d6c0cb8db427990242a7ea22ca8998
+
+@ 0 4 0 0eb096eceecc12ec03e195b2091e0313
++       `Imports(strict)` 3.3'te; `Privates`, `Locals`, `Explicits`, `Implicits`,
++       `Params` ve `Linted` 3.3'ten 3.6'ya kadar vardır. `#name`, `-Wunused:`'ın aldığı sözcüktür ve
++       bunlardan oluşan bir `List` bir `Unused.Subset`'tir.
++   entry #name   `-Wunused`'ın yazdığı biçimiyle kategori: `imports`, `privates`, `locals`, …
+
+@ 0 3 0 1cdc9bdcf27820e216baf538df3a3cea
++ entry .WarningFlag   `Deprecation` ve `Feature`'dan oluşan bir numaralandırma
++     `anthology.scala` içinde bildirilmiştir, ancak kütüphanede hiçbir şey onu tüketmez; karşılık gelen
++     seçenekler `scalacOptions.warnings.deprecation` ve `scalacOptions.warnings.feature`'dır.
+
+@ 0 1 0 05730931cf41e7fe1b91c6545bf46aba
++ entry .Javac   çalışan JDK'nın kendi derleyicisi üzerinde, bir değer olarak Java derleyicisi
+
+% 1 1 0 01e08a7ca4c9ba680614a56caaf6b8f1
+
+@ 0 5 0 1da8a677f6d1ec54008232aebfe8b64d
++       `Javac(options)`, sistem Java derleyicisini (`ToolProvider.getSystemJavaCompiler`)
++       süreç içinde, `Scalac` ile aynı biçimdeki bir API aracılığıyla yönetir: adlandırılmış kaynaklardan oluşan bir eşleme ve bir
++       sınıf yolu, kendi görevlerinde bir dizine derlenir ve sonuç bir
++       `Compiler.Process`'tir. Java'nın tek bir arka ucu vardır; bu yüzden çıktı her zaman `Toolchain.Universe.Classfile`'dır
++       ve karma bir Scala ve Java uygulaması tek bir yapıta bağlanır.
+
+% 2 1 0 194af61c3fbc8dac0d7a0edc8fc3e060
+
+% 3 1 0 1bf9e0dab3bb0e8919abd1121ce3a232
+
+% 4 1 0 173fa0fbdc0720e00e0e75d9eada0d40
+
+% 5 1 0 1b0129f81085a64511e2903db8e693cd
+
+% 6 1 0 1ec0d7971f7bb9cd062ffc50f58ace37
+
+% 7 1 0 0e77da2e807cc7b71691bb9a946d417a
+
+% 8 1 0 19c4c3323e2c6f170daa218d4c1dbe83
+
+% 9 1 0 1f9c265ec0ffa13111e566457e1b9914
+
+% 10 1 0 18e7916b2b0f9ac707e37cbbaa59c844
+
+% 12 1 0 0dd2c399fd8fa079189ce4c1e10b7756
+
+% 13 1 0 0ed9e3e425cff1d618ed9b48f1d0160e
+
+% 15 1 0 12f0ded1722a3bf011529348550535ac
+
+% 0 1 0 1909c6d30ecfe23409f0b6cd7d4c3f85
+
+% 0 1 0 079c8c9de2978bae0a083008e32031a3
+
+% 1 1 0 10510deea89171481af789ef10aaf05a
+
+% 2 1 0 0f92dc4502443bd11af8360d33224c62
+
+@ 0 7 0 0d963ea7348093b50787c970ca6c8c92
++       Java tanıları `Compiler.Notice`'lara dönüşür: hatalar `Error`, uyarılar ve zorunlu uyarılar
++       `Warning`, geri kalanı `Info` olarak; derleyici bir konum verdiğinde her biri tek satırlık bir
++       aralıkla. Bildirimin `file`'ı şu anda kaynağa verilen ad değildir: yer tutucu
++       `name`'dir; bu yüzden bir Java tanısını kaynağına atfetmesi gereken bir araç
++       iletiyi okumalıdır. İlerleme iki çentiktir: başlarken `0.1`, başarıda
++       `1.0`. Derleyici çalışan JDK'nınkidir; bu yüzden sürüm parametresi yoktur ve
++       `.version` çalışma zamanınınkidir.
+
+% 1 1 0 08e5a03ddfb0824c1c57e56ec438c061
+
+% 0 1 0 00f3ddcd1542ba2614aff16685efcfc8
+
+@ 0 4 0 1f091ec7e15595f10fff854d36667e1d
++   entry .refresh   bir çökmeden sonra olduğu gibi, paylaşılan derleyici örneğini değiştirir
++   entry .compiler   derlemelerin üzerinde çalıştığı paylaşılan `javax.tools.JavaCompiler`
++   entry .version   çalışan JDK'nın sürümü, `Runtime.version()`: `25.0.4`
++   entry .Option   eklediği bayraklar olarak bir Java derleyici seçeneği
+
+% 1 1 0 0feb91e8f1c2c9d40c0ed7a8b371d873
+
+@ 0 2 0 0b644df5fc15bbf10576199ae41cae72
++         `Javac.Option(flags*)`: Java seçenekleri sürüme göre türlendirilmez, çünkü derleyici
++         hangi JDK çalışıyorsa odur. `Javac.Option(t"--release", t"17")` ya da
+
+% 0 1 0 109e54d5d87a9f9b0e525252eeabcc7e
+
+@ 0 4 0 12188ea39d50e9c5166dbc59cce7b70a
++     entry #flags   seçeneğin katkıda bulunduğu komut satırı argümanları
++   entry #options   derleyicinin seçenekleri, sırasıyla
++   entry #version   çalışan JDK'nın sürümü, `Javac.version`
++   entry #JavaSource   derleyicinin okuduğu `JavaFileObject` olarak, adlandırılmış bellek içi bir kaynak
+
+% 1 1 0 1e3aeadedbffa65413a418151790b93a
+
+@ 0 11 0 1792ac14466fff211ea9d0b859c60d5a
++         `javac.JavaSource(name, code)`, içeriği kod olan, `string:///name` URI'li bir
++         `SimpleJavaFileObject`. `#apply` her kaynağı bunlardan birine sarar; `JavaCompiler` API'sini doğrudan
++         yöneten bir araç için herkese açıktır.
++     entry #name   kaynağın adı
++     entry #code   kaynağın içeriği
++   entry #apply   adlandırılmış kaynakları bir sınıf yoluna karşı bir dizine, kendi görevinde derler
++       `javac(classpath)(sources, out)`: sistem derleyicisini `-classpath`, `-d` ve
++       seçeneklerle bir `async` görevinde çalıştırır ve `Compiler.Process`'i hemen döndürür. Bir
++       `System`, bir `Monitor` ve bir `Probate` gerektirir, `Compiler.Event`'leri (`Start`, `Running` ve
++       istisna durumunda `CompilerCrash`) günlüğe yazar ve `Compiler.Error` bildirdiği beyan edilmiştir. Bir çökme
++       `Compiler.Result.Crash`'e dönüşür ve paylaşılan derleyiciyi değiştirir.
+
+@ 0 1 0 15a94b907f1d275b1f3b8153caaccc67
++ entry .javacEdges   bir araç zincirinin Java derleme kenarı: `Language.Java`'dan `Toolchain.Universe.Classfile`'a
+
+% 1 1 0 14ef23bf815044c70d95f132249bc78c
+
+@ 0 5 0 0d3e9be74350d19a08498b1abcf30f18
++       `javacEdges(javac)`, yönettiği `Javac`'ı taşıyan tek kenarlı bir listedir. `javac` adlı
++       araç çıktı dizinini oluşturur, derleyicinin olaylarını araç zincirinin
++       `LinkEvent` kanalına aktarır ve bir başarısızlığı `Link.Error` nedeni
++       `CompilationFailed(notices)`'a, bir çökmeyi `CompilerCrash`'e, yapılandırılamayan bir derleyiciyi ise
++       `CompilerUnusable(t"javac")`'a eşler.
+
+% 2 1 0 0bf773d8c74203970d3cba67f5a2ce1c
+
+% 3 1 0 0b082cf2259b733816a53f9f5eead8e0
+
+% 4 1 0 1a85f852156ae1991cb3c5989c71e8aa
+
+% 0 1 0 06ab7b773ff7c2990b6b03586028f22b
+
+% 0 1 0 0dd897b4371f88fc17902a224efc5103
+
+% 1 1 0 1dacaa089454467f178128ce5998d031
+
+@ 0 1 0 08b85d45c987b0ca071a8b292d99e313
++   entry .apply   bir `Javac` için kenar listesi
+
+@ 0 1 0 0ebd5875d24fa62c18af7adb016eb127
++ entry .Kotlinc   bir değer olarak Kotlin derleyicisi: türlü seçenekler ve bir dil sürümü; sınıf dosyaları üretir
+
+% 1 1 0 195f5889ff304c451cefa77035684504
+
+@ 0 6 0 1c5ce0899f0a060502ccabcff7d61107
++       `Kotlinc[version](options)`, Kotlin derleyicisini süreç içinde yönetir ve `Scalac` ile `Javac` ile
++       aynı arayüzü sunar: adlandırılmış kaynaklardan oluşan bir eşleme ve bir sınıf yolu
++       bir dizine derlenir ve derleyicinin iletileri, ortaya çıkan
++       `Compiler.Process` üzerinde `Compiler.Notice`'lara dönüşür. Sürüm parametresi `.Versions`'tan biridir (`1.9` ile `2.4` arası) ve
++       her `kotlincOptions` değeri onu kabul eden sürümlerle türlendirilir; bu yüzden bir sürümde
++       bulunmayan bir seçenek araçta bir derleme hatasıdır.
+
+% 2 1 0 09f22bc432a98a3b0ec7bb20ca4d123c
+
+% 3 1 0 1422c24185a3633105ade1990f7de83a
+
+% 4 1 0 0e60dfcac830f19a0f36ef45a1533a41
+
+% 5 1 0 0a03300a9e63ce3e1b2dce7956e6460c
+
+% 6 1 0 0baa27cb0bea83f60f1d1d036333e17f
+
+% 7 1 0 1579076ae73e47b40d28ee57ab9ad48c
+
+% 8 1 0 17d4657e97620ec8147a0505cfc00f83
+
+% 9 1 0 071df32682cd7ce50e66c87ae52e9fec
+
+% 10 1 0 044f3fe7e2ff6afb07c0bc53b2c9d5a9
+
+% 12 1 0 0fe64466160c60470481fa1dda8dc36e
+
+% 13 1 0 0a105d31201c0723126b5a111518671e
+
+% 0 1 0 152a1de7a14944b6058780800c557985
+
+% 2 1 0 10a38408f0b6a0691f6d4648717c9898
+
+% 0 1 0 1fc242f58cd8aa2a1f057a1b7c8b066e
+
+% 0 1 0 076654d24676b62d16f6a8faa40d9b2f
+
+% 1 1 0 0f7e1b4d009924c6199fe3c5d9c5c89e
+
+% 2 1 0 150b7bef2eddd6c904cfdab6651b9129
+
+@ 0 6 0 18dbef1ac19e12c00d0a03b2a6c641b8
++       Kotlin kaynaklarını diskten okur; bu yüzden kaynaklar derleme süresince geçici bir
++       dizine yazılır ve derleme bittiğinde kaldırılır; bir tanı yine de kaynağı
++       verildiği adla (`demo/Greeting.kt`) anar, yazıldığı dosyayla değil. Kotlin
++       standart kütüphanesi hiçbir zaman örtük değildir — derleyici `-no-stdlib` ile çalışır, bu yüzden
++       `kotlin-stdlib` diğer her girdi gibi sınıf yoluna konur — ve çıktı, bir `Dex` ya da bir `Apk` dahil
++       her sınıf dosyası yapıtı gibi bağlanabilen sınıf dosyalarıdır.
+
+@ 0 5 0 100848e82d5156be1fc7939812b09b5c
++       Yalnızca derleyicinin kaynaklar hakkında söyledikleri bildirime dönüşür: kaynak konumu olmayan
++       bilgi düzeyindeki bir ileti (`-verbose` günlüklemesinin bolca ürettiği) atılır.
++       Derleyicinin kendisi (`kotlin-compiler-embeddable`), `anthology.kotlin`'in yalnızca derleme zamanı
++       bağımlılığıdır: onu yöneten program istediği sürümü kendi çalışma zamanı
++       sınıf yoluna koyar ve `.version` hangisi olduğunu bildirir.
+
+% 0 1 0 1d9494e4f90eb71b1b404f85e0e4daf1
+
+% 0 1 0 0f7502748bd40d5700ce55ae14819939
+
+% 1 1 0 05751aea5b43acfd09cad2b65285bdec
+
+@ 0 2 0 0fb7402a4dcde0c017751d5949122cf5
++   entry .Versions   bir `Kotlinc`'nin bildirilebileceği Kotlin dil sürümleri: `1.9` ile `2.4` arası
++   entry .Option   eklediği bayraklar olarak, onu kabul eden sürümlerle türlendirilmiş bir Kotlin derleyici seçeneği
+
+% 1 1 0 037817dbc2f586ac1f44b6896d08b624
+
+@ 0 3 0 087f99671c8dc8fe042f91d7bb9be4d8
++         `Kotlinc.Option[-version <: Versions](flags*)`; `Scalac.Option` gibi sürümünde karşıt
++         değişkendir; bu yüzden `Kotlinc.Versions` için bildirilmiş bir seçenek her derleyiciye uyar.
++         `kotlincOptions`'ta bulunmayan bir seçenek doğrudan yazılır:
+
+% 0 1 0 12b196b3fee60c5810eb37d603e6ec8f
+
+@ 0 12 0 037c6fad31c956d7135d1ce2a8a5d380
++     entry #flags   seçeneğin katkıda bulunduğu komut satırı argümanları
++   entry .version   gömülü derleyicinin, kendisini bildirdiği biçimdeki sürümü: `2.4.10`
++   entry #options   derleyicinin seçenekleri, sırasıyla
++   entry #commandLineArguments   her seçeneğin bayrakları, sırayla birleştirilmiş olarak
++   entry #version   gömülü derleyicinin sürümü, `Kotlinc.version`
++   entry #apply   adlandırılmış kaynakları bir sınıf yoluna karşı bir dizine, kendi görevinde derler
++       `kotlinc(classpath)(sources, out)`: kaynakları geçici bir dizine yazar,
++       JVM derleyicisini `-no-stdlib`, `-classpath`, `-d` ve seçeneklerle bir `async` görevinde çalıştırır
++       ve `Compiler.Process`'i hemen döndürür; geçici ağaç görev bittiğinde
++       kaldırılır. Bir `System`, bir `Monitor` ve bir `Probate` gerektirir, `Compiler.Event`'leri günlüğe yazar ve
++       `Compiler.Error` bildirdiği bildirilmiştir. Tanılar, derleyicinin bildirdiği aralığı taşır ve bu aralık
++       her kaynağa verilen ada geri eşlenir; bir çökme şuna dönüşür:
+
+% 0 1 0 0b58d32dac7fe03f08ad743c61f59228
+
+@ 0 1 0 1e01c8e17533b2ac0c7fb0b057292bdf
++ entry .kotlincOptions   türlü değerler olarak Kotlin derleyicisinin seçenekleri
+
+% 1 1 0 01e298e56650b9420c9d354be5b77e86
+
+@ 0 4 0 10d3e1ea8d0e27b913cf803adcad25d9
++       Kotlin komut satırını `kotlincOptions` altında yansıtır; her biri onu kabul eden sürümlerle
++       türlendirilmiş bir `Kotlinc.Option`'dır; iç içe nesneler `warnings`, `compatibility`,
++       `explicitApi` ve `advanced`'dır. Nesne, `soundness` şemsiyesinin bir paketi olarak
++       yansıtılır.
+
+% 2 1 0 05ef0915647fcda51500af09e3b03430
+
+% 3 1 0 05b9b297d94216cd01bae46d1cdbbf75
+
+% 0 1 0 1c6c394755b598b304ee1d90cb43eb9f
+
+% 0 1 0 0b5aa0ee5abb0eda156c1b3cf9247940
+
+% 0 1 0 181704fe0c4190c2062183a8780681a9
+
+% 1 1 0 16c784aef3c1f58004b24e3cef5b0521
+
+% 1 1 0 0411c533ffbf07e910e3d50bdf6263e2
+
+@ 0 4 0 052422c06a40ac09051740861a5d253c
++   entry .javaParameters   `-java-parameters`: Java yansıması için parametre adlarını korur
++   entry .noJdk   `-no-jdk`: JDK'yı sınıf yoluna koymaz
++   entry .progressive   `-progressive`: ilerici kipi etkinleştirir
++   entry .verbose   `-verbose`: ayrıntılı derleyici günlüklemesi (iletileri bildirim değildir)
+
+% 0 1 0 0e2632139563ad36040c1ec90ef208b4
+
+@ 0 3 0 1a08b9e07fa547f415c493334ca46c74
++   entry .jvmTarget   `-jvm-target version`: `17` gibi bir sayı olarak JVM bayt kodu sürümü
++   entry .optIn   `-opt-in marker`: açıklamalı bir API'ye katılır
++   entry .warnings   `-nowarn`, `-Werror` ve `-Wextra`
+
+% 1 1 0 18a198bdb49e008215d967c5b7f29ca5
+
+@ 0 1 0 1bb9fbb65040afde18c6d44de4a43234
++         `none` ve `asErrors` her sürümde; `extra` 2.0'dan itibaren.
+
+% 0 1 0 077d414b8de0e0ca052c9f84a3d206e4
+
+@ 0 3 0 1ec7e53698bd2f441f6d1a9fc535f484
++     entry .asErrors   `-Werror`: uyarılar derlemeyi başarısız kılar
++     entry .extra   `-Wextra`, 2.0'dan 2.4'e kadar
++   entry .compatibility   karşısında derlenecek API, dil ve JDK sürümleri
+
+% 1 1 0 0f99178734ac8c900e481bf276345efe
+
+@ 0 1 0 05367f19e21aed8004fc41034c6f4cc7
++         `api` ve `language` bir `Kotlinc.Versions` literali alır; `jdkRelease` ise bir JDK numarası.
+
+% 0 1 0 1933d9f0a38a8f8609158839f85b80fe
+
+% 0 1 0 1bf3e017cd904ddc0715ba56e52b53cd
+
+% 0 1 0 11bdb0303dab05041e1b382f0f01120c
+
+@ 0 1 0 0f57b4231210efcb0629000c5d079640
++   entry .explicitApi   `-Xexplicit-api=strict` ya da `=warning`
+
+% 1 1 0 05e6a6c21eae970e1488d4ecd315bd3c
+
+@ 0 2 0 134f01c2df121d5d18f30aab1dd905f7
++         Kütüphane yazarları için açık API kipi: her herkese açık bildirim
++         görünürlüğünü ve dönüş türünü belirtmelidir.
+
+% 0 1 0 0135889d22ade2f6122d7e8f003b04e2
+
+% 0 1 0 1a7f5b8a8c552b5613d371e713128fbc
+
+@ 0 1 0 02181b95065d318309a58a6ffe260739
++   entry .advanced   `-Xno-call-assertions` ve `-Xno-param-assertions`
+
+% 1 1 0 043bab3c655062bd197c926855e1327c
+
+@ 0 1 0 134ab047d016d9801ddecf536b78cec1
++         Kotlin'in Java sınırlarında ürettiği null denetimi doğrulamalarını kaldırır.
+
+% 0 1 0 17908a4b5e12dfcd1dcc66575ec4b398
+
+% 0 1 0 1a0c3033e491415d037468d41c778fcb
+
+@ 0 1 0 0fd7226cca69355513b826d3924127eb
++ entry .kotlincEdges   bir araç zincirinin Kotlin derleme kenarı: `Language.Kotlin`'den `Toolchain.Universe.Classfile`'a
+
+% 1 1 0 03666c5dee90bcde03437f1cbd6be0d5
+
+@ 0 6 0 06ce6c02d79c947b13faf53fe31da553
++       `kotlincEdges(kotlinc)`, yönettiği `Kotlinc`'yi taşıyan tek kenarlı bir listedir. Yalnızca
++       JVM arka ucu modellenmiştir: Kotlin'in diğer arka uçları, anthology'nin bildiği bir evren yerine klib
++       üretir. `kotlinc` adlı araç, `scalacEdges`'in yaptığı gibi bir başarısızlığı `Link.Error` nedeni
++       `CompilationFailed(notices)`'a, bir çökmeyi `CompilerCrash`'e, yapılandırılamayan bir derleyiciyi ise
++       `CompilerUnusable(t"kotlinc")`'ye eşler.
++   entry .apply   bir `Kotlinc` için kenar listesi
+
+@ 0 1 0 1918390493227b810c27fa70b8da2f66
++ entry .Js   bir modül sistemi aracılığıyla bir ana makineye bağlı JavaScript: her modül sistemi için bir uygulama düğümü
+
+% 1 1 0 0db2eba1395ed8cb082e49799c0f9b18
+
+@ 0 6 0 0a051d80803107960abbcbaaae692022
++       `anthology.Js(module)`, kimliği `js-<module>` olan uygulama düğümüdür: `js-es`,
++       `js-commonjs` ya da `js-script`. Modül sistemi yapıtın bağlama
++       sözleşmesinin — bir tarayıcının ya da Node'un onu nasıl içe aktardığının — parçasıdır; bu yüzden düğümün kimliğinin parçasıdır ve
++       `sjsEdges()`, `Toolchain.Universe.Sjsir`'den her birine bir kenar kaydeder. `Js`'i xenophile'ın
++       JavaScript yabancı fonksiyon arayüzü olan `soundness` şemsiyesine **dışa aktarılmaz**;
++       bu yüzden `import soundness.*` altında tam nitelikli olarak yazılır.
+
+% 2 1 0 0d35a7d8064a1c1e0b2a0cb386582f98
+
+% 3 1 0 1f7ea5757a18c4610670bb5bb4981d2e
+
+% 4 1 0 0d5e05c12c1f8f9c009e16238076ee13
+
+% 0 1 0 1bc8d57a04c1106e0b61a1636064a80d
+
+% 0 1 0 140ef1e2dd2707971cd4e37397ce2ec7
+
+% 0 1 0 0f7b9cbb0c6861720516a96c21bd10f2
+
+% 1 1 0 14df9a5774f4236b171030482a398140
+
+@ 0 1 0 18e22391882df3ea0bbda5bff09032dd
++       Bağlama, çıktı dizinine `main.js` yazar.
+
+% 1 1 0 0515e646812691f40e2d0ba214d69d5e
+
+% 1 1 0 0301c32cf39f804b0cc759f053f89720
+
+@ 0 1 0 1ad1d878602b19a21572fc6ccbfb8dc0
++   entry .Module   bir JavaScript ana makinesinin yapıtı nasıl tükettiği: `Es`, `CommonJs` ya da `Script`
+
+% 1 1 0 03385c8ce38673f502bb2f048372f7ab
+
+@ 0 4 0 14bae4edd1ed65b30c934d3f5c0926ee
++         Bir ECMAScript modülü (`ModuleKind.ESModule`), bir CommonJS modülü ya da modül sistemi olmayan
++         düz bir betik; `#id`'leri `es`, `commonjs` ve `script`'tir.
++     entry #id   düğümün kimliği içindeki modül sisteminin adı
++   entry #module   yapıtın bağlı olduğu modül sistemi
+
+@ 0 1 0 1236a68738406caa07cdb84801cc3e5e
++ entry .Wasi   WASI arayüzünün bir sürümüne bağlı bağımsız bir WebAssembly yapıtı: her sürüm için bir düğüm
+
+% 1 1 0 124612397eba8e39109932e3b972f350
+
+@ 0 9 0 04fcacad43d66c8b1a4929d8023ba584
++       `Wasi(version)`, kimliği sürümünki olan uygulama düğümüdür: `wasip1`, `wasip2`
++       ya da `wasip3`. WASI kuşakları ayrı düğümlerdir, çünkü yapıtın ABI'sini belirlerler
++       ve yalnızca `Wasi(Wasi.Version.Wasip2)`'nin — içe ve dışa aktarımları WIT ile tanımlanan
++       bir bileşen modeli `.wasm`'ı — onu üreten bir kenarı, `sjsEdges.wasi()`, vardır; bu yüzden
++       `Wasip3` istemek, sessizce başka bir şey üretmek yerine `NoPath` bildirir.
++       Bileşen kenarının bağlayıcının ötesinde, ikisi de given olan iki önkoşulu vardır: yalnızca
++       `wasm-tools` ve `wit-bindgen` yoklanarak elde edilebilen bir `WasiToolchain` ve
++       karşısında bağlanılacak WIT dizinini ve dünyayı adlandıran bir `.World`. Ardından `ociEdges()`
++       bileşeni bir `OciImage` olarak sarar.
+
+% 2 1 0 0b3e84c7f5dda4bf0c889e325e4943ba
+
+% 3 1 0 1454b3b135130d700f9dc029e296445c
+
+% 4 1 0 0ff1f4abffce8ff4064b60a5e71a6f68
+
+% 5 1 0 159c5a0c54af082d1b85a928ffa1d9ba
+
+% 6 1 0 1dfd8ba93a9459c71ef95f2db2b3371b
+
+% 7 1 0 0c734a29e59d2dad0270c85bd7d3678c
+
+% 8 1 0 18d5111c1da4e49116589682b07c4089
+
+% 9 1 0 05af5dae904ba1d41e48a42b21ba31a6
+
+% 10 1 0 0f9161bd2106353b1a7ab675208835fe
+
+% 11 1 0 1196deea3e4945411afc460f955d5c92
+
+% 13 1 0 1812610f7f7e4eda05dffab9f575f2e8
+
+% 14 1 0 0c0486d77c2100981ed89de5330d1704
+
+% 15 1 0 0838618d37e1bcfc01635435c698465f
+
+% 2 1 0 0fc76cbee0fddc1c07b6d44ad3f7fb1d
+
+% 0 1 0 173acea7d21a48540263d311d6ea9723
+
+% 2 1 0 0f2bcc40d72629210c7921626be0bc0f
+
+% 0 1 0 0706d703b369efe007f6ce6753230a7b
+
+% 0 1 0 0a9f3345381fcd6c1d6612e81aa7de47
+
+% 1 1 0 1393f7b0e32f1b1412bab4d78faa981a
+
+@ 0 1 0 187d74bcb70b33c01ed5267ed1e693a6
++       Bağlama, çıktı dizinine `main.wasm` yazar.
+
+% 0 1 0 01df9b0199fe9ff80d02db4267fb0dd1
+
+% 1 1 0 1d49d89da07772651c1010ed054e1297
+
+% 1 1 0 0af70cba11ea949d165527ce1a33b860
+
+@ 0 1 0 1f0255ee3447163d04ee71d0a8894ef2
++   entry .Version   WASI kuşakları: `Wasip1`, `Wasip2`, `Wasip3`
+
+% 1 1 0 16bccbfaa50ffced1aab2af39a4cbb92
+
+@ 0 5 0 0a09e5465eb478130f445191152d5288
++         `wasip1` (0.1), çekirdek modüller üzerinde düz, libc tarzı bir sistem çağrısı ABI'sidir; `wasip2` (0.2),
++         içe ve dışa aktarımları WIT ile tanımlanan bileşen modelidir; `wasip3` (0.3) yerel
++         eşzamansızlık ekler. `#id` küçük harfli addır.
++     entry #id   `wasip1`, `wasip2` ya da `wasip3`
++   entry .World   bir bileşen bağlamasının çözümlendiği WIT tanımları: bir paket dizini ve bir dünya adı
+
+% 1 1 0 1760cfc3b83a415703df5a92bab9694e
+
+@ 0 7 0 0316d4a1abdcc6750b982b796da2577f
++         `Wasi.World(directory, world)`: dizin `.wit` paketlerini (bağımlılıklarıyla birlikte
++         `deps/` altında) tutar, `world` ise bağlanacak dünyayı adlandırır. `sjsEdges.wasi()`
++         ve `ociEdges()` ikisi de birini given olarak alır; OCI aracı, yapıtı tanımlamak için dünyanın içe ve
++         dışa aktarımlarını dizinin üst düzey `.wit` dosyalarından okur.
++     entry #directory   `.wit` paketlerinin dizini
++     entry #world   bağlanacak dünyanın adı
++   entry #version   yapıtın bağlı olduğu WASI kuşağı
+
+@ 0 1 0 06536cac64b15db211a7eedc8d88fc26
++ entry .WasiToolchain   `wasm-tools` ve `wit-bindgen`'in kurulu olduğunun yalnızca yoklamayla elde edilen kanıtı
+
+% 1 1 0 044acdc13e78da3a1d56a907cc9a2f3c
+
+@ 0 6 0 04ef5782cc725d331c0671bbf49ed3d6
++       Bir WASI bileşen bağlaması `wasm-tools`'u ve
++       `wit-bindgen`'in scala-wasm çatalını çağırır; bir `WasiToolchain` değeri bunların var olduğunun kanıtıdır ve
++       bir tane oluşturmanın tek yolu, her birini `--version` ile çalıştıran `.apply`'dır. `sjsEdges.wasi()`
++       birini given olarak alır; bu yüzden araçları eksik olan bir bileşen kenarı kurulamaz ve
++       eksik bir araç, bir bağlama başarısız olduğunda değil, araç zinciri birleştirilirken
++       keşfedilir.
+
+% 2 1 0 18078f920668209c0cca14d92e102920
+
+% 3 1 0 10c3348e3e9438ba0195d77fd56cb250
+
+% 4 1 0 11fa46ffa0a347eb1ae8c83ff3fa815f
+
+% 5 1 0 13434c5ce15232fd0e8313214657337d
+
+% 6 1 0 109eb3f980258a0c072c878d2f238e6a
+
+% 1 1 0 13411c2f830bff2c0178e813bb4a80c0
+
+% 1 1 0 06c49b41b7bd78ba0d73dfde718821dd
+
+% 2 1 0 0bcfe51d22bdc3c70444b66095f0ae3e
+
+% 1 1 0 0ff29296da0278f90c768ad642e19c30
+
+@ 0 5 0 09c280bd037e366a0078fb412ce435f6
++   entry .apply   `wasm-tools` ve `wit-bindgen`'i yoklar; biri eksikse `Toolchain.Error` bildirir
++       Kapsamdaki `WorkingDirectory` ve `Environment` ile guillotine aracılığıyla `<tool> --version` çalıştırır
++       — süreçlerin devralması gereken ortamı sağlayın
++       (`environments.javaBaseEnvironment` ya da bir CLI'ın kendi ortamı) — ve başarıyla çıkmayan ilk aracı
++       adlandırarak `Toolchain.Error` bildirir.
+
+@ 0 6 0 0c69a16fd9c08f031fb92f2eb2f2f86a
++ entry .Wasm   JavaScript yapıştırıcı koduyla, bir JavaScript ana makinesine bağlı çekirdek bir WebAssembly modülü
++     `anthology.Wasm`, kimliği `wasm` olan ve `Toolchain.Universe.Sjsir`'den
++     `sjsEdges()` aracılığıyla ulaşılan uygulama düğümüdür: bir tarayıcının ya da Node'un yapıştırıcı koduyla yüklediği bir ES2022
++     modülü olarak üretilen, Scala.js bağlayıcısının WebAssembly arka ucu. `Wasm`'ı xenophile'ınki olan
++     `soundness` şemsiyesine **dışa aktarılmaz**; bu yüzden tam nitelikli olarak yazılır.
++     Bağlama, çıktı dizinine `main.wasm` yazar ve hiçbir yerel araç gerektirmez.
+
+@ 0 1 0 18f8eea5c8ff2274036495f9a8db0057
++ entry .linkerOptions   Scala.js bağlayıcısının ürettiği her biçim için ayarlar: IR denetimleri, kaynak eşlemeleri, ES sürümü, iyileştirici
+
+% 1 1 0 0e2586ab2d0d22c007ccde59a9366c08
+
+@ 0 3 0 0c96d05de824786200d190e98f58c643
++       Her biri `anthology.Js` (herhangi bir modül sistemi), `anthology.Wasm` ve `Wasi`'ye
++       aynı biçimde yöneltilmiş, bağlayıcının `StandardConfig`'ini düzenleyen bir `Toolchain.Setting`'dir; bunların
++       hiçbirini üretmeyen bir yolda `InapplicableSetting` olarak reddedilir.
+
+% 2 1 0 007378b96c5128020a470a0f2fd273e8
+
+% 3 1 0 1cfa81cd1a7ac20c0775f8b4e8ddcc70
+
+% 0 1 0 0d750b2488aff2ab068ad399cb99ad80
+
+% 1 1 0 0e1c81840a1c5c411049f52646bde49b
+
+@ 0 3 0 0c7c61612752ee761b1201482d0889da
++   entry .checkIr   bağlamadan önce IR'ı denetler
++   entry .sourceMaps   kaynak eşlemeleri üretir
++   entry .esVersion   üretilecek ECMAScript sürümü: `es2015` ile `es2022` arası
+
+% 1 1 0 07ca1544701be734075b827121d7145b
+
+@ 0 10 0 0c45db5389ef3a310452b22616a659eb
++         Her sürüm için bir ayar; örneğin `linkerOptions.esVersion.es2020`.
++     entry .es2015   ECMAScript 2015'i hedefler
++     entry .es2016   ECMAScript 2016'yı hedefler
++     entry .es2017   ECMAScript 2017'yi hedefler
++     entry .es2018   ECMAScript 2018'i hedefler
++     entry .es2019   ECMAScript 2019'u hedefler
++     entry .es2020   ECMAScript 2020'yi hedefler
++     entry .es2021   ECMAScript 2021'i hedefler
++     entry .es2022   ECMAScript 2022'yi hedefler
++   entry .optimize   bağlayıcının iyileştiricisinin çalışıp çalışmadığı: `none` ya da `fast`
+
+% 1 1 0 1586c85452763e27089495ba105e51a6
+
+@ 0 3 0 133a72a0422d88ba130a1fc7647bc00b
++         `fast` iyileştiriciyi etkinleştirir, `none` devre dışı bırakır.
++     entry .none   iyileştiriciyi devre dışı bırakır
++     entry .fast   iyileştiriciyi etkinleştirir
+
+@ 0 1 0 042497b0dd1f31710303171d74272a03
++ entry .sjsEdges   Scala.js bağlama kenarları: `Sjsir`'den her JavaScript modül sistemine, tarayıcı Wasm'ına ve bir WASI bileşenine
+
+% 1 1 0 08e26b4e96dbb84b1d27032bee39a8bb
+
+@ 0 8 0 196f3c65b47a140f199e0fc05522d714
++       `sjsEdges()`, `Toolchain.Universe.Sjsir`'den dört kenar kaydeder: ES, CommonJS ve betik modül sistemleri altında
++       `anthology.Js`'e ve `anthology.Wasm`'a; `.wasi()` beşincisini,
++       `Wasi(Wasi.Version.Wasip2)`'ye olanı ekler ve yalnızca bir `WasiToolchain` ve bir
++       `Wasi.World` verildiğinde vardır. Hepsi Scala.js bağlayıcısını — `anthology.link` ile paketlenmiş
++       bir JVM kütüphanesi — üretim dizini ve sınıf yolunun dizinleri ile
++       JAR'ları üzerinde yönetir; her `EntryPoint`, onun `main`'ini çağıran bir modül başlatıcısı olur ve
++       çıktı dizinine `main.js` ya da `main.wasm` yazılır. Bağlayıcının iletileri
++       `LinkEvent.Message` olarak günlüğe yazılır ve istisna fırlatan bir bağlayıcı `Failed` nedenli `Link.Error` bildirir.
+
+% 2 1 0 09950cd73ece48d91cc1cb447ade211a
+
+% 3 1 0 1f6ad6b27373de550f11c1db77948e2f
+
+% 4 1 0 0365aeac3507a6f10c671b41715e523f
+
+% 5 1 0 08d0f6eec37514d411f76688e803b0a2
+
+% 6 1 0 1478fa0495fa36b31c63bf3ad18fd426
+
+% 7 1 0 1c312cb0f74036941101499c7aaa8928
+
+% 8 1 0 1ee505ede02156d40454c60d26af40c1
+
+% 9 1 0 0594ba8d92785a2a0166f172a906de54
+
+% 10 1 0 0bd4f900fd22eff410dbc761957a4720
+
+% 11 1 0 028db6dd818a611f02086418a5df7d9c
+
+% 13 1 0 046bda7d69379c6e042182eca19b0b7b
+
+% 14 1 0 15f644ed3b9882061d807f781061d502
+
+% 15 1 0 057f61a0828ef8821a556a2824be23a0
+
+% 17 1 0 1104c9493e5291860269a1cbf5be6b98
+
+% 0 1 0 1197124d30dc6c8701da11dbd65fc0f8
+
+% 1 1 0 047557205e0ab89316217463217eb8fe
+
+% 0 1 0 1c598954c37840ba068bb7ac2f6eae57
+
+% 0 1 0 123e0a0d3a912afe01385c2356406d25
+
+% 1 1 0 032971743b99eca21bafd3b79431a0a9
+
+% 0 1 0 1789d1c554ac11ac00fa6fc5f8bfeab2
+
+% 1 1 0 0bb531d181b1ba66043e393cfc170988
+
+% 2 1 0 0a3aed749845f9c90bc07702faffad22
+
+@ 0 3 0 08efa8b57538dabe1817abbbc62ce005
++       Üretim, Scala.js çalışma zamanı JAR'larına karşı `-scalajs` ile (`Toolchain.Universe.Sjsir`'e
++       yeniden hedeflenmiş bir `Scalac` ile) derlenmiş olmalıdır; bir sınıf dosyası derlemesinin bu düğümlerin hiçbirine
++       yolu yoktur.
+
+% 1 1 0 0441521a9904ac01180a14fec8344a97
+
+% 1 1 0 011597c60a4f988d0cce026fd83b0561
+
+@ 0 7 0 030959eae3bec77b1576b38a1390db5a
++   entry .apply   hiçbir yerel araç gerektirmeyen dört kenar: üç JavaScript modül sistemi ve tarayıcı Wasm'ı
++       Her birinin aracı düğümünün kimliğiyle adlandırılır (`js-es`, `js-commonjs`, `js-script`,
++       `wasm`) ve Wasm kenarı ES2022'yi ve WebAssembly arka ucunu sabitler.
++   entry .wasi   bir `WasiToolchain` ve bir `Wasi.World` verildiğinde `Wasi(Wasip2)`'ye giden kenar
++       Bağlayıcıyı, dünyanın WIT dizinine ve dünya adına karşı bir `WasmComponent` modülü için
++       yapılandırır; bağlama ilerledikçe `wasm-tools` ve `wit-bindgen`'i çalıştırır. Yerel araçları eksik olan
++       bir WASI bağlaması ifade edilemez, çünkü given oluşturulamaz.
+
+@ 0 1 0 13967596cd0f90621df76f8cfc7fc8e1
++ entry .Bundler   çalışan uygulamanın sınıf yolu ve bir sınıf yolundan bir JAR'ın birleştirilmesi
+
+% 1 1 0 153a416b051266e705726a171d5202dc
+
+@ 0 4 0 04b03cbf26fc0f1b01388f21c0f2a684
++       `.applicationClasspath`, çalışan programın yüklendiği sınıf yoludur. Kendi çalışan sınıf yolunu ürettiği JAR'lara katlaması gereken
++       bir aşamalama düzeneği, bunu derlenmiş çıktısıyla bir `Deliverable.Emission` olarak eşler ve
++       ikisini `Artifact.Jar` kenarı aracılığıyla paketler; böylece JAR düzeneğin kendi yürütücüsünü ve
++       bağımlılıklarını taşır:
+
+% 2 1 0 1fe60bc9ddc7112f12749338fef1defe
+
+% 3 1 0 04e0fa1308b32d0c1ddb563095857ddc
+
+% 4 1 0 09c25b0a37ed7917185ffd2ca28549c5
+
+% 5 1 0 12974115ea32b0c90a700bc2c3167bd0
+
+% 6 1 0 1d710eb5a6126874062951bbd695b6fc
+
+% 7 1 0 0a482b5b279372d60144814f35526198
+
+% 8 1 0 0a10037415fdb3750d742bebb9bda887
+
+% 9 1 0 06950b3ae6f7ce65155ea9428eeb96ce
+
+% 10 1 0 0645438ca7b7cbcb023bab3bb4594a08
+
+% 11 1 0 14d7775b913c8fde0297217f53f7c2dc
+
+% 0 1 0 07b49c87e2f5febb021c779dfd9946ec
+
+% 1 1 0 0764c51678fcf8411684a59902ff8044
+
+% 0 1 0 01638f983ab43bc51bcbf9078bdfa268
+
+% 1 1 0 1f2638d8a9695fa902d9414c3e89f32d
+
+% 1 1 0 186f7a4c1ef85c2d173df45010f39b65
+
+% 0 1 0 118c04c921b2c40a0f022775153749bc
+
+% 0 1 0 12afd83aa5bd02d617bd439a2e0be8da
+
+% 0 1 0 0a284ee05bbf4d0d0a6ffe8419d21326
+
+% 1 1 0 0f06efa503abc2c8011c11a72f56e148
+
+@ 0 13 0 1bf641e5a96f6eaf178537965afb2d3a
++       `.assemble`, `jarEdges` araçlarının çalıştırdığı JAR derlemesidir; kendi sınıf yolunu
++       paketleyen bir araç içindir.
++   entry .assemble   bir sınıf yolundaki her şeyin JAR'ını yazar; verilmişse bir `Main-Class` ile
++       Bir dizin girdisinin dosyaları herhangi bir `MANIFEST.MF` ya da `plugin.properties` olmadan eklenir;
++       bir JAR girdisinin girdileri ise manifesti olmadan, oldukları gibi yeniden yazılır; iki
++       girdi aynı yola sahipse ilki korunur. Manifest `Created-By: Soundness` kaydını içerir.
++       `Abscission`'ın `Shrunk.Jar` kenarı kapalı bir dünyayı bununla paketler.
++   entry .applicationClasspath   çalışan uygulamanın sınıf yolu, uygulamanın kendi sınıf yükleyicisinden okunur
++       `LocalClasspath.of(Classloader[Bundler.type])`: bu sınıfı yükleyen sınıf yükleyiciden
++       incelenerek okunur — iş parçacığının bağlam yükleyicisinden değil, kendisininkinden; havuzlanmış
++       bir iş parçacığı onu ilk çalışan koddan devralmış olabilir — ve bu olmazsa yedek olarak
++       `java.class.path` özelliğine başvurulur. Kodu bir `URLClassLoader` içinde yalıtan test çalıştırıcısı
++       gibi bir barındırıcı altında bu, kodun gerçekte geldiği sınıf yoludur.
+
+@ 0 1 0 07ba521275f264d2103473d2d2f581b6
++ entry .Library   bir evrenin bağlanmamış derleme çıktısının JAR'ı, sonraki aşamada birleştirme için: evren başına bir düğüm
+
+% 1 1 0 117511d71a01e9691c09d5adc0c9ad0a
+
+@ 0 7 0 0cf0490c80d308400e0aef957f16370e
++       `Library(universe)`, kimliği `library-<universe>` olan uygulama düğümüdür
++       (`library-classfile`, `library-sjsir`, `library-nir`); kendi evreninden
++       `jarEdges()` aracılığıyla ulaşılır. Yalnızca derlemenin kendi çıktısını paketler — sınıf dosyalarını ve
++       yanlarındaki `.sjsir` ya da `.nir` dosyalarını TASTy'leriyle birlikte — sınıf yolunu değil; ayrıca
++       hiçbir giriş noktası kaydetmez, dolayısıyla giriş noktaları yok sayılır. Bir kütüphanenin evreni
++       derlemesininkiyle eşleşmelidir: `Toolchain(jarEdges()).path(Toolchain.Universe.Sjsir, Library(Toolchain.Universe.Nir))`
++       `NoPath` hatasını bildirir.
+
+% 2 1 0 16e9056b76e4370d0251a9f1eebe27eb
+
+% 3 1 0 17cadf9b1c6d44a109243ba4d7260435
+
+% 4 1 0 05e85d2d73b7bf3f1a504d9bdea43451
+
+% 5 1 0 1778f9899950ea9c0c59be29a85f5f6b
+
+% 6 1 0 13bd2161fc24b9780a19ff1c9b06367e
+
+% 7 1 0 028f11721d9029e808784a2707f828c3
+
+% 8 1 0 15a2800451b0bbf903587afd5ebd515a
+
+% 9 1 0 04544301dfc12c400762e8ed19697ba8
+
+% 10 1 0 1d6d0fd17d385df306d53f3626c71d62
+
+% 11 1 0 09989d124070c51317f59e53677f359f
+
+% 13 1 0 1a21405f6824d7ea154d33bed1150769
+
+% 14 1 0 15a89684197114d309e5da2f373713cb
+
+% 15 1 0 124690bcc2f59df1137ac59aa6f5e25e
+
+% 17 1 0 07fd7187ea7c844015cc2d058ae013e8
+
+% 1 1 0 11f0948af202fa07109b1b6459c0d691
+
+% 0 1 0 096e0943ddaa4bb7149c5cb43aa3b593
+
+% 1 1 0 08c544500e7b060e0ac8f293d45de9dd
+
+@ 0 1 0 14377d3b2acdaaf003d9a367743773cd
++       JAR, `jarOptions.name` aksini belirtmedikçe `main.jar` olarak adlandırılır.
+
+% 0 1 0 1cec89d1243fcb9b169636d0d7d4d79e
+
+@ 0 1 0 0b1b40c9fed912aa0111e943b868c620
++   entry #universe   kütüphanenin çıktısını paketlediği evren
+
+@ 0 1 0 04ee5ffa084c3fb30b4a260bffa06063
++ entry .jarOptions   JAR paketleme kenarları için ayarlar
+
+% 1 1 0 090cf8392815041f112cd46e935df412
+
+@ 0 4 0 0497ba20bf0e983d0f6246548967ff02
++       Yalnızca dosya adı: `jarOptions.name(t"app.jar")`; `Artifact.Jar` düğümüne ve
++       her `Library` düğümüne aynı biçimde yöneltilir.
++   entry .name   JAR'ın çıktı dizini içindeki dosya adı, `Artifact.Jar` ve `Library` düğümleri için
++       Varsayılanı `main.jar`'dır.
+
+@ 0 1 0 0eab1549de9b18f506ce10d231d68770
++ entry .jarEdges   JAR paketleme kenarları: `Classfile`'dan `Artifact.Jar`'a ve her evrenden kendi `Library`'sine
+
+% 1 1 0 1988fc767d6de20d0df8951a61e78924
+
+@ 0 4 0 00af02d6e73085da07abd85be017640a
++       `jarEdges()`, harici araç gerektirmeyen dört kenar kaydeder: `Toolchain.Universe.Classfile`'dan
++       `Artifact.Jar`'a ve `Toolchain.Universe.Classfile`, `Toolchain.Universe.Sjsir` ile
++       `Toolchain.Universe.Nir`'in her birinden kendi `Library`'sine. Her iki aracın ayarları JAR'ın dosya adıdır
++       (`jarOptions.name`, varsayılan `main.jar`).
+
+@ 0 8 0 1a63ac3969cb0a180d577e25c6a6709c
++       `jar` aracı emisyon dizinini *ve tüm sınıf yolunu* bir araya getirir: bir dizin
++       girdisinin dosyaları eklenir (`MANIFEST.MF` ve `plugin.properties` hariç), bir JAR
++       girdisinin girdileri yeniden sıkıştırılmadan aynen yeniden yazılır (manifesti hariç)
++       ve yola göre yinelenenler atılır; ilk geçen kazanır. Manifest
++       `Created-By: Soundness` kaydını ve tek `EntryPoint`'ten gelen `Main-Class`'ı içerir; giriş noktası yoksa
++       JAR'da bu kayıt bulunmaz, iki tane varsa `ManyEntryPoints` nedenli `Link.Error` bildirilir.
++       `library` aracı yalnızca emisyon dizinini paketler ve giriş noktalarını yok sayar. Bir zip,
++       yol, G/Ç, kesilme ya da dosya adı hatası `Packaging(detail)` nedenli `Link.Error`'dır.
+
+% 2 1 0 06ae6aa21f20d4ec14230f24075f6b29
+
+% 3 1 0 0fd18477968c7b5011f9ab9ebdace48b
+
+% 4 1 0 189c7090aeb4c3d8174ebe8de867a05e
+
+% 5 1 0 0eebdb8945ab2d07080779228ea71f3e
+
+% 6 1 0 11f051931f8a21700bd16814b0072a93
+
+% 7 1 0 0f43cafaee83905c0dff34e268a9abe7
+
+% 8 1 0 0fd86d7901f0b1fd1b271e52df127bca
+
+% 9 1 0 0a04dce752762fd70c752fb52f645460
+
+% 10 1 0 111a7a24d6feb30c0fa3dcb62fdfa083
+
+% 11 1 0 0a46608ea85c752d0f29f4fbac3e4897
+
+% 13 1 0 007373394c52e7cd06c2f14f29e41f19
+
+% 14 1 0 086359f581a047a217bb321c863947c6
+
+% 15 1 0 0389e371f7b81d4f0d98ab8caae4a7bb
+
+% 17 1 0 00c51760eacfe38911a3e05f2b3b53a3
+
+% 0 1 0 165e8320bf514c191a1a632c353fbd0b
+
+% 0 1 0 0ed71cad938583411afa0ce138c15c66
+
+% 0 1 0 0faa226560b3b74e1e3f99ff2c58b073
+
+% 0 1 0 08b2e678e0a1abe814cbcc7be90aa66f
+
+% 0 1 0 0f8ef6146b4cfe1c1d49a35b925e467c
+
+% 0 1 0 0538c36499e1c6570dc20ea1101da6d7
+
+% 0 1 0 140613f9e197d9fb19742eb448593864
+
+% 0 1 0 0359070cdf2df9d91c3be443d38d4fd9
+
+% 0 1 0 035b50401f34660801f276a741fabdf6
+
+% 1 1 0 1b7f2c844e9b462e02819ddcd4b8a7ba
+
+% 0 1 0 1911e334ae3c39740d91dd26202ab949
+
+% 0 1 0 13101da96eb979a707021a417c83f6dd
+
+@ 0 1 0 06dbef78737e1a3f125296533afccad5
++   entry .apply   dört paketleme kenarı
+
+@ 0 1 0 10869736d71f52c8089d00c96af44ecb
++ entry .nativeOptions   yerel ikili dosyalar için ayarlar: çöp toplayıcı, derleme kipi ve bağlama zamanı optimizasyonu
+
+% 1 1 0 08993f36b5b4e7a1021bc7033d5f064f
+
+@ 0 3 0 02595b06027c37ef0a066022870941e1
++       Her biri, her `Artifact.Binary` düğümüne yöneltilen ve Scala Native'in
++       `NativeConfig`'ini düzenleyen bir `Toolchain.Setting`'dir; ikili dosya üretmeyen bir yolda
++       `InapplicableSetting` olarak reddedilir. Varsayılanlar `gc.immix`, `mode.debug` ve `lto.none`'dır.
+
+% 2 1 0 0c10c8a751f3d8c209b78b889e3a7c8c
+
+% 3 1 0 161d2682437c9ea9099aa00374185e77
+
+% 0 1 0 15b1b6d6d33272a31b760a8bfd0f2891
+
+% 1 1 0 000584194cc5388c031318a4973d7eae
+
+@ 0 1 0 1b139e8f2e5373341eb3a8c4d350aa7e
++   entry .gc   çöp toplayıcı: `immix`, `commix`, `boehm` ya da `none`
+
+% 1 1 0 01e04f0c123121261dbd9cf97c59525c
+
+@ 0 7 0 00f63babad12178b1fe3f5ee2e669637
++         Immix varsayılandır; Commix onun eşzamanlı çeşididir; Boehm tutucu
++         toplayıcıdır; `none` toplama yapmadan bellek ayırır.
++     entry .immix   Immix toplayıcı (varsayılan)
++     entry .commix   eşzamanlı Commix toplayıcı
++     entry .boehm   Boehm tutucu toplayıcı
++     entry .none   çöp toplama yok
++   entry .mode   derleme kipi: `debug`, `releaseFast` ya da `releaseFull`
+
+% 1 1 0 0019bb1bf6e9a8011cc8ffab9f09a91f
+
+@ 0 6 0 0646b067fd2a6bf40ee550caaaa240d2
++         `debug` varsayılandır ve bağlanması en hızlı olandır; sürüm kipleri optimize eder, `releaseFull`
++         en agresif biçimde.
++     entry .debug   hata ayıklama derlemesi (varsayılan)
++     entry .releaseFast   bağlama süresini gözeten optimize edilmiş derleme
++     entry .releaseFull   tamamen optimize edilmiş derleme
++   entry .lto   bağlama zamanı optimizasyonu: `none`, `thin` ya da `full`
+
+% 1 1 0 15811db183f7e8f90872c709bfdb07f2
+
+@ 0 2 0 14e9944b7dc9adb50ed58674590fb6f1
++         `none` varsayılandır.
++     entry .none   bağlama zamanı optimizasyonu yok (varsayılan)
+
+% 0 1 0 09c538363fd3780f09b45c87c65f9491
+
+@ 0 1 0 005240dd54a2946c066573ac1a3a823e
++     entry .full   tam LTO
+
+@ 0 1 0 022a9ddfe7bff2940b033583c07203ef
++ entry .nativeEdges   yerel bağlama kenarları: `Nir`'den hedef üçlü başına bir `Artifact.Binary`'ye, `clang` aracılığıyla
+
+% 1 1 0 1e7648fc9b6334711340525abb644fae
+
+@ 0 9 0 10a48d7032423c9c09bab3c53935d96a
++       `nativeEdges(triples*)`, `PATH` üzerinde `clang` ve `clang++` için bir kez yoklama yapar (kapsamdaki
++       `WorkingDirectory` ve `Environment` ile); herhangi biri eksikse `Toolchain.Error` bildirir ve
++       verilen her üçlü için `Toolchain.Universe.Nir`'den `Artifact.Binary(triple)`'a bir kenar kaydeder
++       — hiç verilmemişse derleme makinesinin kendi üçlüsü `Toolchain.Triple.host` için. Araç,
++       Scala Native derlemesini (`anthology.nir` ile birlikte gelir) emisyon dizini ve sınıf yolu
++       üzerinde yürütür, ikili dosyanın ana sınıfı olarak tam olarak bir `EntryPoint` ister
++       (aksi hâlde `NoEntryPoint`) ve `main` adlı ikili dosyayı çıktı dizininin
++       altına yazar. Derleme makinesi dışındaki hedefler, onlara çapraz derleme yapabilen bir C araç
++       zinciri ve sysroot gerektirir.
+
+% 2 1 0 0239b20b6c7644e40dd9218a2189e004
+
+% 3 1 0 166fa80b43decaa814793d1281e07b8e
+
+% 4 1 0 0e9ae7c6e883e245045dea4d0ad7e7bc
+
+% 5 1 0 1d29fb912dedb8f709fead2e6ed10c19
+
+% 6 1 0 0656b988d84cbb66036367ebd991f803
+
+% 7 1 0 0448eea319bd00980febfc8df06b9067
+
+% 8 1 0 031f24a4c2a2d9600247237ae496dfc2
+
+% 9 1 0 1fb956e875c41842167b96b7c693d44f
+
+% 10 1 0 0a2450bb637785ca05559ca917d0726e
+
+% 11 1 0 1e4aeb2c31b418a503ac450c11407dc9
+
+% 13 1 0 1f39ff01853858551154f2ff87ff9d92
+
+% 14 1 0 04aeb66afa14d2901159cd1846ffc2d4
+
+% 15 1 0 027cd77129f8ed95102e8c9b4e723826
+
+% 17 1 0 0567596fb68aecd31e3fb0dfb554adba
+
+% 0 1 0 07e8d17aff5e42d21dca3041271ea709
+
+% 1 1 0 0787cab354a85dee03fb4c941c101051
+
+% 0 1 0 04245693ec507ffd0950c56eaeee444a
+
+% 0 1 0 046c35ab9be5442a197d41594a7d7e1c
+
+% 1 1 0 1775e012333399910e4419ed1f161df1
+
+% 0 1 0 0e2e0db736ea2e361cfe1bac711789e3
+
+% 1 1 0 034079658edf94c315584e874fbd9b25
+
+% 2 1 0 0738455bf29f29800123aa07ceadcf2c
+
+@ 0 5 0 012d9c2dccb100e50d5853d1442b11bc
++       Emisyon, Scala Native çalışma zamanı JAR'larına karşı `Toolchain.Universe.Nir`'e derlenmiş olmalıdır
++       — bir `NirPlugin` verilerek yeniden hedeflenmiş bir `Scalac` ile. Derleyicinin kendi JAR'ları
++       yalnızca derleme sınıf yolundadır ve yerel çalışma zamanında erişilemez; bu yüzden derleyiciyi
++       yalnızca makroların içinde kullanan kod yine de bağlanır. İstisna fırlatan bir derleme
++       `Failed` nedenli `Link.Error` bildirir.
+
+% 0 1 0 03186baae0321f3b1a71aac313e890a2
+
+% 0 1 0 1569ac098ad1c0500228f407bd013965
+
+% 0 1 0 025a4d3ac3d4f28f059fdba52f7e57f9
+
+@ 0 3 0 1d9200de069c81ec11c40347cd770762
++   entry .apply   `clang` ve `clang++` için yoklama yapar, ardından üçlü başına (ya da makinenin üçlüsü için) bir kenar
++       Eksik bir derleyici için `Toolchain.Error(t"clang")` bildirir; hiç üçlü adlandırılmadığında, üçlüsü
++       tanınmayan bir derleme makinesi için de aynısını bildirir.
+
+@ 0 1 0 1b523e83825a447909f9ba0d6515e628
++ entry .Dex   Android çalışma zamanına bağlı Dalvik bayt kodu: `classes*.dex` dosyalarından oluşan bir arşiv
+
+% 1 1 0 006a073c21f53f680502a72e59ac7b37
+
+@ 0 5 0 0e073f86eafde74a0c95f91303565f5e
++       Kimliği `dex` olan uygulama düğümü; `Toolchain.Universe.Classfile`'dan
++       `dexEdges()` aracılığıyla ulaşılır: `classes.dex`, `classes2.dex`, … dosyalarından oluşan `main.dex.jar` adlı bir zip arşivi;
++       ART ve bir `DexClassLoader` bunu doğrudan tüketir; ayrıca sınıf dosyalarından bir `Apk`'ya giden
++       yoldaki ara düğümdür. DEX giriş noktası meta verisi taşımaz — ana sınıf ART'a
++       çağrı anında bildirilir — bu yüzden kenar giriş noktalarını yok sayar.
+
+% 2 1 0 1fcfa66b728cbdea0e52aae384d01b37
+
+% 3 1 0 13109ffc6140cbe81f027acee0223095
+
+% 4 1 0 1f6cc53a892985d507e4d02932dd80e2
+
+% 5 1 0 1692a6ac044145ab04bedd561d124a2d
+
+% 6 1 0 057fa0f5ce524f5c1ce5e2da81b6b1aa
+
+% 7 1 0 0a8ada0cc023ff4a07f8eec598f3806a
+
+% 8 1 0 17734aadd44a23291b51e9bc94c330bf
+
+% 9 1 0 01d2e126a2d19fde1c948bbcecfff95e
+
+% 10 1 0 165c66ba389897ae05b4278704b1f55b
+
+% 11 1 0 1e5804a98de5530c0d47a362d4520024
+
+% 13 1 0 1be66225120533a0104d1a38c18c9019
+
+% 14 1 0 18bf729c41026e1705b6c42259137467
+
+% 15 1 0 06ed58e649963c87106dcfdf395462a1
+
+% 17 1 0 1117892636e60f810355932a90b8782a
+
+% 0 1 0 098db4a3821f2b610ba3fd8f0871b515
+
+% 1 1 0 017c9008e601cd8d030458ed39a99413
+
+@ 0 4 0 1e090e5e8f0b51f103705ca01eeea97b
++       Scala 3 çıktısı sorunsuzca dex'lenir: derleyici, lambdaları
++       `invokedynamic` olarak içeren Java 17 sınıf dosyaları üretir, ama `ConstantDynamic` ve nest öznitelikleri üretmez; bu yüzden D8'in
++       en zayıf şeker açma (desugaring) alanlarına dokunulmaz ve API düzeyi 26 hiçbir platform taslağı gerektirmez. Panama ya da
++       `java.net.http` gerektiren kütüphanelerin, dex'lenmiş olsun ya da olmasın, üzerinde çalışacağı bir Android çalışma zamanı yoktur.
+
+% 0 1 0 0f17ba6deae1df1d1cf5c283842675f7
+
+% 0 1 0 014cba2b91456dfd0d24eb0c054c3d40
+
+% 1 1 0 19ac69457fda358d07014d1b2b4262b2
+
+@ 0 1 0 1ed49d5448edfba41ca2ae1673969c05
++ entry .dexOptions   dex'leme ayarları: en düşük API düzeyi, platform taslakları ve D8'in kipi
+
+% 1 1 0 0e9a0f570f4b35d70503943ebe1bc02b
+
+@ 0 10 0 1b290876090ae54306943d421e5dc154
++       Her biri `Dex` düğümüne yöneltilen bir `Toolchain.Setting`'dir. Varsayılanlar API düzeyi
++       26, hata ayıklama kipi ve platform taslağı olmamasıdır. `apkOptions.minApi` düzeyi `Dex` ve
++       `Apk` üzerinde birlikte ayarlar; bir APK derlemesi bunu tercih etmelidir.
++   entry .minApi   çıktının üzerinde çalışması gereken en düşük Android API düzeyi (varsayılan 26)
++       Daha düşük düzeyler D8'i daha fazla şeker açmaya zorlar. 24'ün altındaki düzeylerde, Scala 3'ün trait
++       üyeleri için ürettiği yerel varsayılan arayüz metotları yoktur; bu yüzden ayrıca, şeker açmanın
++       dayanacağı `.platform`'u gerektirirler.
++   entry .platform   bir Android SDK'sının platform taslakları, `platforms/android-<n>/android.jar`
++       Yalnızca API düzeyi 24'ün altında ya da program platform türlerine başvurduğunda gerekir.
++   entry .mode   D8'in derleme kipi: `debug` ya da `release`
+
+% 1 1 0 032d98201509390300c6e5c43702d6f1
+
+@ 0 1 0 1d9c1f196eec60de175e800e966b1ebd
++         `debug` varsayılandır.
+
+% 0 1 0 1d200bd92bb5c9621abe8079fee536c0
+
+% 0 1 0 09388589ab85e056158d4cd7e0bdd0b5
+
+@ 0 1 0 168feab37582220e1b4eef91d4b05435
++ entry .dexEdges   dex'leme kenarı: `Classfile`'dan `Dex`'e; R8'in D8'ini API'si aracılığıyla yürütür
+
+% 1 1 0 119be04b14d9607d095b51f74ed3a7d3
+
+@ 0 7 0 1047cf8a9d54bec0073945ee1d33e1e5
++       `dexEdges()` tek kenarlı bir listedir. `dex` adlı araç, D8'e (`anthology.dex` ile
++       birlikte gelen bir JVM kütüphanesi) emisyon dizininin sınıf dosyalarını ve tüm sınıf yolunu verir —
++       arşivleri bütünüyle, dizinleri sıralanmış `.class` dosyaları olarak,
++       `module-info.class` hariç — ve `main.dex.jar`'ı çıktı dizinine yazar.
++       D8'in hataları ve uyarıları `warn` düzeyinde `LinkEvent.Message` olarak günlüğe yazılır; istisna
++       fırlatan bir çalıştırma `Failed` nedenli `Link.Error` bildirir.
++   entry .apply   dex'leme kenarı
+
+@ 0 1 0 0413c9671a0a596b1af40918b24a550e
++ entry .Apk   eksiksiz, kurulabilir bir Android paketi: dex'lenmiş kod, ikili manifest, hizalanmış ve imzalanmış
+
+% 1 1 0 0b7211113ec574e002078a1bbb0456e8
+
+@ 0 7 0 1fce06496d08acc016bc40a6f50f95eb
++       Kimliği `apk` olan uygulama düğümü; `Toolchain.Universe.Classfile`'dan `Dex` üzerinden
++       `Toolchain(dexEdges(), apkEdges())` ile ulaşılır. Araç ikili bir `AndroidManifest.xml` kodlar
++       (`Axml`), dex dosyalarını çalışma zamanının belleğe eşleyebilmesi için sıkıştırmadan ve
++       4 bayt hizalı saklar ve paketi APK Signature Scheme v2 ile imzalar (`.Signer`) — hata
++       ayıklanabilir, emülatöre kurulabilir bir `app.apk`; hiçbir Android SDK derleme aracı olmadan,
++       yalnızca bir anahtar deposuyla üretilir. Tam olarak bir `EntryPoint` gerekir: onun sınıfı başlatıcı
++       aktivitedir.
+
+% 2 1 0 01004cd2b2634cab008b6d159a04b555
+
+% 3 1 0 0c6afc49d79e0c4d1bb940b649bf7c27
+
+% 4 1 0 15c311c26775758217a7da513f7f893f
+
+% 5 1 0 0eb4bf06f354b7bd095f1abd328ed7a9
+
+% 6 1 0 03ce822cfe35ab151f5b8e02fd66dc12
+
+% 7 1 0 113c94e53f92564f0ed677561b2f05f8
+
+% 8 1 0 193428311f0bd814169cf1f0f667f2fc
+
+% 9 1 0 0a3a7da38de8ca1016706b7eb0273c80
+
+% 10 1 0 01dc1873ccf0e6a2011f508153dcb61a
+
+% 11 1 0 1b2022e7dd12271006ecbb44d0a37b56
+
+% 13 1 0 0861e781dd7a8f700b29461d1ca08f5b
+
+% 14 1 0 1c603d57cbe4fc74134a4993da5e8275
+
+% 15 1 0 16bedb80f046e5e2066c9acd9a6af601
+
+% 17 1 0 083fe95f978e27ec1ec64232b01b029b
+
+% 0 1 0 1c5a01f751f18f8014c111fba2522140
+
+% 1 1 0 11402526311369451d367eec63435878
+
+% 2 1 0 00b95b4e9465e67111dd6f0a75e0943c
+
+% 3 1 0 138f78d678351f8f032c7054f82788a9
+
+% 4 1 0 16c847c67cf7b63b10639613bf2c3445
+
+% 0 1 0 052e3579021c8f2615f75fe6e2e85751
+
+% 0 1 0 033c22466d29cbaa0ff54c9d3db16aeb
+
+% 0 1 0 15869da06d25118a1f2d400d9b31d798
+
+% 0 1 0 1be25ab62f899ddf00f4cc6c5cc9463b
+
+% 0 1 0 15093b90528ca58e0734f548cc901038
+
+% 1 1 0 17d19cca0c98fbc9123bc55ce559d5bf
+
+% 2 1 0 136f1ad7ff954ab404dd74d5053b4677
+
+@ 0 5 0 07187997c406ba8301cdd555bab906d8
++       Yapılandırmanın varsayılanları (`Apk.Configuration.default`), Android Studio'nun da paylaştığı
++       geleneksel Android hata ayıklama anahtar deposu `~/.android/debug.keystore` ile imzalar;
++       bir sürüm derlemesi kendi deposunu `apkOptions.keystore` ile belirtir. Dex arşivi
++       `staged/dex/` dizinine, paket ise imzalandığı `unsigned.apk`'nın yanında
++       `staged/app.apk` olarak yer alır.
+
+% 0 1 0 1c2781edbf4da9621482d3b491530227
+
+% 0 1 0 11a0968b570293fe010b1f16ba9f4dd6
+
+% 0 1 0 086ec2368cb757f306bb2204d51eb388
+
+% 0 1 0 099eb86e8478bdae1119d845afbb6208
+
+@ 0 1 0 0f6724e26a3016ac174a401496946955
++   entry .Configuration   bir paketin kodunun ötesinde ihtiyaç duyduğu şeyler: API düzeyleri, adlar, izinler ve imzalama anahtarı
+
+% 1 1 0 198aef1793cda74609ce39866fcb1abe
+
+@ 0 21 0 1634f4e94c0282610c6459fffce79809
++         `apkOptions`'ın düzenlediği APK aracının ayar türü: API düzeyi aralığı,
++         paket adı ve insan okunur etiket, sürüm kodu ve adı, istenen çalışma zamanı
++         izinleri ile PKCS#12 anahtar deposu, parolası, anahtarın takma adı ve anahtarın
++         parolası. Başlatıcı aktivite burada değildir: o, yolun `EntryPoint`'idir.
++     entry .default   varsayılanlar: API 26'dan 34'e, `dev.soundness.app`, sürüm 1 `1.0`, Android hata ayıklama anahtar deposu
++         `minApi` 26, `targetApi` 34, paket `dev.soundness.app`, sürüm kodu 1 ve adı
++         `1.0`, etiket `Soundness App`, izin yok ve depo parolası `android`, takma adı `androiddebugkey`
++         ve anahtar parolası `android` olan hata ayıklama anahtar deposu
++         `~/.android/debug.keystore`.
++     entry #minApi   uygulamanın üzerinde çalıştığı en düşük Android API düzeyi
++     entry #targetApi   uygulamanın hedeflediği API düzeyi
++     entry #packageName   Android paket adı
++     entry #versionCode   tamsayı sürüm kodu
++     entry #versionName   insan okunur sürüm
++     entry #label   uygulamanın etiketi
++     entry #permissions   ada göre istenen çalışma zamanı izinleri
++     entry #keystore   imzalamada kullanılacak PKCS#12 anahtar deposunun yolu
++     entry #storePass   anahtar deposunun parolası
++     entry #alias   imzalama anahtarının anahtar deposundaki takma adı
++     entry #keyPass   imzalama anahtarının parolası
++   entry .Manifest   bir Android manifestinin `Axml.Element` ağacını oluşturur
+
+% 1 1 0 192a43b3e367168e0982b9af6e4599cd
+
+% 0 1 0 0b6b28a0b668122c0133fca451ff81aa
+
+@ 0 7 0 17f9f0a1af6d9c0d005009ec3851c177
++         activity, permissions)`, `manifest` öğesini döndürür — `uses-sdk`, izin başına bir
++         `uses-permission` ve dışa açık başlatıcı `activity`'yi `MAIN`/`LAUNCHER` niyet filtresiyle
++         tutan bir `application` — `Axml.encode` için hazır. Öznitelik
++         kaynak kimlikleri kararlı, genel `android.R.attr` sabitleridir; bu yüzden hiçbir
++         platform `android.jar`'ına başvurulmaz.
++     entry .apply   verilen paket, sürümler, API düzeyleri, etiket, aktivite ve izinler için manifest öğesi
++   entry .Signer   bitmiş, imzasız bir paket üzerinde APK Signature Scheme v2
+
+% 1 1 0 0ad830875e11a35708e59774d40ae4f1
+
+@ 0 9 0 1b60b72a9a5d29401f7879390f7846b7
++         Hizalanmış, imzasız bir ZIP'i, girdileriyle merkezi dizini arasına bir APK Signing Block
++         ekleyerek imzalar; imza, tüm dosyanın 1 MiB'lık öbekler hâlinde alınmış SHA-256 özetini
++         kapsar; bu yüzden sonradan değişen herhangi bir bayt imzayı geçersiz kılar ve imzalama bu nedenle
++         son adımdır. RSA imzası (`SHA256withRSA`), anahtar deposu ve sertifika doğrudan
++         `java.security` kullanır; dolayısıyla anahtar bir PKCS#12 deposundaki RSA anahtarı olmalıdır. Hiçbir
++         Android SDK aracı devreye girmez: bu, `apksigner`'ın yerini alır.
++     entry .sign   imzasız paketin baytlarını bir anahtar deposundaki anahtar ve sertifikayla imzalar
++         `Apk.Signer.sign(unsigned, keystore, storePass, alias, keyPass)` imzalı paketin
++         baytlarını döndürür.
+
+@ 0 1 0 02ae2524ccd93da702b849bdd0a69982
++ entry .Axml   Android ikili XML'i: bir paket içindeki `AndroidManifest.xml`'in kodlaması
+
+% 1 1 0 08376fdfa442cd2607e783df51d9a52a
+
+@ 0 6 0 0e96eae56efdae4d0b32f03d8b768598
++       Android bir paketin manifestini metin olarak değil; dize havuzu, kaynak eşlemi
++       ve türlü öznitelik değerleriyle ikili XML olarak okur. `Axml` bir belgeyi, değerleri birer `.Value` olan
++       `.Attribute`'lara sahip `.Element`'ler olarak modeller — bir dize, bir tamsayı ya da bir boolean; çünkü
++       Android her özniteliği belirli bir türde okur — ve `.encode` ikili biçimi yazar.
++       `Apk.Manifest` bir uygulamanın ihtiyaç duyduğu ağacı oluşturur; `Axml`, daha fazlasını gerektiren
++       bir manifest için genel erişime açıktır.
+
+% 2 1 0 17873d7d651f6bc7147dfd0188c0d29c
+
+% 3 1 0 0152ab6a72f96f7b1a27d071c84b7756
+
+% 0 1 0 14961cc2dda55942110cd2286cf6b49d
+
+% 0 1 0 0747a5ba53b79ca0097a0ba3878b48e8
+
+% 0 1 0 1b90cfe4e08f52e60d248aef06095987
+
+% 0 1 0 03c249c4079b9cf00c636425a9bf3f8d
+
+% 0 1 0 0b6156dd96c7065d15ce8f8599d1aed5
+
+% 0 1 0 18777be31127c6bd07535d47692f247f
+
+% 1 1 0 16321c51011a981116d5a503c28b4651
+
+% 1 1 0 0d2e85865c1222b116791756f0fab8f0
+
+@ 0 7 0 0ff553e9c112dfc703c5073a09a3469c
++   entry .androidUri   Android kaynakları ad alanı, `http://schemas.android.com/apk/res/android`
++   entry .androidPrefix   bir manifestin ad alanını geleneksel olarak bağladığı önek, `android`
++   entry .Value   türlü bir öznitelik değeri: `Str(text)`, `Num(value)` ya da `Bool(flag)`
++       Android her özniteliği belirli bir `TypedValue` türünde okur; bu yüzden kodlayıcı her değeri
++       dize olarak yazmak yerine bir türe bağlı kalır: bir dize havuza başvurur, bir
++       tamsayı ya da boolean satır içinde saklanır.
++   entry .Attribute   bir öznitelik: ad alanı, yerel adı, genel kaynak kimliği ve türlü değeri
+
+% 1 1 0 1c91b315ddc47a0612d8df19cbd26fc8
+
+@ 0 9 0 178f7a9ef4597e211ce67543ea700d4d
++         `Axml.Attribute(namespace, name, resourceId, value)`: ad alanı, bir `android:` özniteliği için
++         `.androidUri`, `package` gibi ad alanı olmayan bir öznitelik için `Unset`'tir;
++         kaynak kimliği, Android'in özniteliği tanımladığı genel `android.R.attr` sabiti
++         ya da `Unset`'tir.
++     entry #namespace   ad alanı URI'si ya da `Unset`
++     entry #name   yerel ad
++     entry #resourceId   genel kaynak kimliği ya da `Unset`
++     entry #value   türlü değer
++   entry .Element   bir öğe: adı, öznitelikleri ve alt öğeleri
+
+% 1 1 0 06c798d95ea57ffc119a8196f77f876d
+
+% 0 1 0 01898fb6dbec30e61bfadacc12610d58
+
+@ 0 7 0 00c5481d3e58190611a0f11e0379c1b8
++     entry #name   öğenin adı
++     entry #attributes   öğenin öznitelikleri, sırasıyla
++     entry #children   alt öğeler, sırasıyla
++   entry .encode   bir öğe ağacının ikili XML belgesi, `Data` olarak
++       Öbek başlığını, dize havuzunu (ilk kullanım sırasına göre tekilleştirilmiş her ad, ad alanı ve dize değeri),
++       özniteliklerin kimliklerinden oluşan kaynak eşlemini,
++       `android` ad alanı bildirimini ve öğe ağacını yazar; her öbek 4 bayt hizalıdır.
+
+@ 0 1 0 1a7a78a9fc7b7b0815359e90e39cc798
++ entry .apkOptions   bir Android paketi için ayarlar: API düzeyleri, paket adı, etiket, sürüm, izinler, anahtar deposu
+
+% 1 1 0 0ef420562bb2ea6f0269018cdc73f4df
+
+@ 0 4 0 0d85026c3c1c889608d47fcdbf109940
++       Her biri `Apk` düğümünde `Apk.Configuration`'ı düzenleyen bir `Toolchain.Setting`'dir; yalnızca `.minApi`
++       `Dex`'e de yöneltilir, çünkü düzey hem D8'in nasıl şeker açtığını hem de
++       manifestin neyi bildirdiğini belirler. Düzey dışındaki dex ayarları (`dexOptions.mode`,
++       `dexOptions.platform`) `Dex` düğümüne yöneltilir.
+
+% 2 1 0 13230623721467ed1d9a5635fa9d1280
+
+% 3 1 0 1cfcc597af27602c055e7753a4496d78
+
+% 5 1 0 03349d882e3b6d9208a1533ebe79c5b2
+
+% 6 1 0 13a4e59421ca135e1d22c5160b4b9469
+
+% 0 1 0 02651bd544b3afea1ca463f54cc326a0
+
+% 0 1 0 178d396a357c79d70ceb08e953075685
+
+% 0 1 0 03d84b0843568a77056d6d9ee901b518
+
+% 0 1 0 06fd3b5796f6043503c4d827ecdf81c7
+
+% 1 1 0 192a345e67e3abe0070cad31c39ed8b8
+
+@ 0 10 0 02649e1e405fdb6f1ce1bcc689a15ffd
++   entry .minApi   en düşük API düzeyi; hem `Dex`'e hem `Apk`'ya uygulanır
++       Uygulandığı biçime göre dağıtım yapar: `Dex` üzerinde `DexConfiguration`'ı,
++       `Apk` üzerinde `Apk.Configuration`'ı düzenler.
++   entry .targetApi   uygulamanın hedeflediği API düzeyi
++   entry .packageName   Android paket adı
++   entry .label   uygulamanın insan okunur etiketi
++   entry .version   sürüm kodu ve sürüm adı, birlikte
++   entry .permission   `android.permission.VIBRATE` gibi, istenen bir çalışma zamanı izni ekler
++       Tekrarlanabilir: her çağrı bir tane ekler.
++   entry .keystore   PKCS#12 anahtar deposu yolu, parolası, anahtar takma adı ve anahtar parolası
+
+@ 0 1 0 1f336ca6082230c804406cc28f6f6476
++ entry .apkEdges   paketleme kenarı: `Dex`'ten `Apk`'ya
+
+% 1 1 0 1b95294e04293b2b09828f7f5154d174
+
+@ 0 8 0 028e2d99354b2c770f22ad7cabed49c2
++       `apkEdges()` tek kenarlı bir listedir; yolda kendisinden önce `Dex` kenarının ürettiği
++       dex arşivini tüketir, bu yüzden olağan eşleşme `Toolchain(dexEdges(), apkEdges())`'dir.
++       `apk` adlı araç tam olarak bir `EntryPoint` gerektirir (aksi hâlde `NoEntryPoint` ya da
++       `ManyEntryPoints`), manifesti kodlar, arşivdeki her `classes*.dex` dosyasını
++       sıkıştırmadan ve 4 bayt hizalı saklar, `unsigned.apk`'yı yazar, imzalar ve
++       `app.apk`'yı yazar. Okunamayan bir dex arşivi ya da yazılamayan bir paket
++       `Packaging(detail)` nedenli `Link.Error`'dır.
++   entry .apply   paketleme kenarı
+
+@ 0 1 0 0aff9641fc32b56414b1d49a05d7e6c8
++ entry .OciConfiguration   bir OCI yapıtının yapılandırmasına yazılan meta veriler: mimari, işletim sistemi, yazar, açıklamalar
+
+% 1 1 0 15847d21bdafc0400f12662cc5eab4b0
+
+@ 0 5 0 18aa2cfe4147aa9d1ca1c799fd799e76
++       `ociOptions`'ın düzenlediği OCI aracının ayar türü; varsayılanlar
++       mimari `wasm`, işletim sistemi `wasip2`, yazar yok ve açıklama yok. `#os`, bileşenin derlendiği WASI
++       neslini adlandırır: bir konteyner çalışma zamanının dağıtım kararını verdiği alandır
++       ve WASI ile birlikte değişir — önizleme-1 sistem çağrısı ABI'si için `wasip1`,
++       bileşen modeli için `wasip2`, yerel async geldiğinde `wasip3`.
+
+% 2 1 0 0c2927b5ea9ac45305a84be23102b852
+
+% 3 1 0 0a6ecd2615cfcf8d1affbdec9693fe0e
+
+% 0 1 0 18a5198cce5a7b7c12552eb2004d4c86
+
+% 0 1 0 097ba3832ef71b5514782c3a03c7e633
+
+% 1 1 0 1ddf5c763a2fced504d7f5a268ed505b
+
+@ 0 4 0 0b5b502a7e9e5737168c978dcc8a8a70
++   entry #architecture   platform mimarisi, varsayılan olarak `wasm`
++   entry #os   platform işletim sistemi, yani WASI nesli: varsayılan olarak `wasip2`
++   entry #author   yapıtın yazarı ya da `Unset`
++   entry #annotations   eşlem olarak OCI açıklamaları
+
+@ 0 10 0 1f027631c103c0891f9caed79fcdb102
++ entry .OciImage   Wasm OCI yapıtı olarak paketlenmiş, `oci-archive` biçiminde yazılan bir WASI bileşeni
++     Kimliği `oci` olan uygulama düğümü; `Toolchain.Universe.Sjsir`'den `wasip2`
++     bileşeni üzerinden `Toolchain(sjsEdges(), List(sjsEdges.wasi()), ociEdges())` ile ulaşılır: Wasm shim'i
++     (`io.containerd.wasmtime.v1`) olan bir konteyner çalışma zamanının zamanladığı ve bir
++     kayıt deposunun dağıttığı biçim. Araç `image.tar`'ı çıktı dizinine yazar; bileşen
++     onun yanında, `linked/wasip2/` içindedir. `component` meta verisi — iş yükünün
++     içe ve dışa aktardığı arayüzler — ikili dosyadan değil, bileşenin karşısında bağlandığı
++     `Wasi.World`'den okunur; `wasi:http/incoming-handler@0.2.0` dışa aktaran bir dünya
++     `wasi:http/proxy@0.2.0` hedefiyle işaretlenir ve bir barındırıcının bileşenin sunulabilir
++     olduğunu bilmesini sağlayan budur.
+
+@ 0 1 0 04610546023663ad08dd0f51dfc08e34
++ entry .ociOptions   bir OCI imajı için ayarlar: mimari, işletim sistemi, yazar ve açıklamalar
+
+% 1 1 0 11bd2c1d7073623e1fe59204ac6e57c6
+
+@ 0 1 0 11144e62dd75b6dc0265b3e607fcba95
++       Her biri `OciImage` düğümünde `OciConfiguration`'ı düzenleyen bir `Toolchain.Setting`'dir.
+
+% 2 1 0 1bae4957a291e1be0353cada3b1ce63a
+
+% 3 1 0 1feb58087ca7592d1db1d0fe1b117bf2
+
+% 5 1 0 05b93819edda9dba19938fdeb073fac1
+
+% 6 1 0 1095569b0bcc5db1158eaae6aef6439a
+
+% 0 1 0 1506fe343d5baa6f07d6b53c3647c691
+
+% 0 1 0 19b962048c90c63f0de6234b4e9e38ee
+
+% 1 1 0 03e9f00c7649b4f40d267072a91931e2
+
+@ 0 5 0 0d16c739f81b03df0bc706bbad3ed287
++   entry .architecture   platform mimarisi (varsayılan `wasm`)
++   entry .os   platform işletim sistemi, yani WASI nesli (varsayılan `wasip2`)
++   entry .author   yapıtın yazarı
++   entry .annotation   anahtar ve değere göre bir OCI açıklaması ekler
++       Tekrarlanabilir: her çağrı bir anahtar daha tanımlar.
+
+@ 0 1 0 11ac0c1a0c2a4c8919f93614a2d5a8f5
++ entry .ociEdges   sarmalama kenarı: `wasip2` bileşeninden onun `OciImage`'ına
+
+% 1 1 0 1d09cf93fcac8fa30f35e462287207cd
+
+@ 0 10 0 100403ce67ee8708112f950c460b66dc
++       `ociEdges()`, `Wasi(Wasi.Version.Wasip2)`'den `OciImage`'a giden tek kenarlı bir listedir ve
++       `Wasi.World`'ü given olarak alır. `oci` adlı araç, önceki kenarın
++       (`sjsEdges.wasi()`) bağladığı bileşeni tüketir; imajı embarcadero'nun
++       `Image.wasm`'ı aracılığıyla, dünyanın içe ve dışa aktarımlarını dünyanın dizinindeki üst düzey `.wit` dosyalarından
++       okuyarak oluşturur (yalnızca o düzey aranır: `deps/` dünyanın dayandığı paketleri
++       tutar ve hiçbiri dünyanın kendisini bildirmez; bulunamayan bir dünya başarısız olmak yerine
++       hiçbir arayüz katmaz) ve `image.tar`'ı yazar. Kenarın
++       kendisi yalnızca dünyaya ihtiyaç duyar — WASI araç zincirini yoklayan sağlayıcı, bileşen kenarınınkidir —
++       bu yüzden graf şekli `wasm-tools` kurulu olmadan denetlenebilir. İstisna fırlatan bir yazma
++       işlemi `Failed` nedenli `Link.Error` bildirir.
+
+% 2 1 0 10468ae43dbbd49b050862605204ca00
+
+% 3 1 0 0061f3491b12e7950b5e7a727c402a89
+
+% 4 1 0 04ff4e7ff24727e111e62f3c89fe9636
+
+% 0 1 0 077c78bdbf9b3dd40dfc2fcce5e945b7
+
+% 0 1 0 10a7d292ac57b1230f4303a7be5decfb
+
+% 0 1 0 18405e7ebef15e7f12d79cda6de59615
+
+% 1 1 0 1613e4cba1aba10d05b7363b8237d7af
+
+% 1 1 0 1caa4d516486d7d808fdf18095e9bcae
+
+% 1 1 0 0642cb25da4aad2e16615e8be236405d
+
+@ 0 1 0 13d9850eef3bbae705f04e6fdaf2619b
++   entry .apply   bir `Wasi.World` verildiğinde sarmalama kenarı

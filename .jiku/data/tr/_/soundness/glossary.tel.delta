@@ -1,0 +1,1148 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0df839e50c6f66941cf87bfe8f61548e
+
+% 0 1 0 1bc86656c3d9a2bf114b2bb68c999dee
+
+% 0 1 0 0b24f6d2c3b87ddd0d6b8fe0f4779b90
+
+% 0 1 0 09c4a17da68108ad06051afdc4612f5b
+
+@ 0 1 0 0f41a64e951278e802d223dde19c9cf3
++   term biriktiren
+
+% 1 1 0 12691df2eb855d7217da59f8fd33de0e
+
+@ 0 2 0 140849f293dd6cdc1c07ca6d4736dc4a
++       Hata işleyişini [stratejiyi][strategy] niteler: `validate` gibi, her hatayı kaydeden ve işin
++       sürmesine izin veren, ilkinde durmak yerine sonunda kaydedilen tüm hataları tek bir hatada toplayan.
+
+% 0 1 0 1c0c6cceec82bfed0ba5671fba350f1a
+
+@ 0 1 0 1f019de7fdab87d7020a975233a5fbaa
++   term zırhlı
+
+% 1 1 0 1acaee615326a52e1f94c290c0069b00
+
+@ 0 3 0 081b6dfe75ae48d11980de36f717b152
++       Anahtar, sertifika ya da imza gibi ikili verinin, PEM'de olduğu gibi Base64 ile ASCII metin olarak,
++       `-----BEGIN …-----` ve `-----END …-----` satırları arasında yazılmış hâlini niteler; böylece veri
++       metin olarak kopyalanabilir.
+
+% 0 1 0 0306d7d13b29e80e01dcde5578c73a2c
+
+@ 1 0 0 0306d7d13b29e80e01dcde5578c73a2c
++   term kutulama
+
+% 1 1 0 1c12767dc332a47b11e43a0c7f10cd43
+
+@ 0 3 0 16b35b8458d847520fe009fb2cfee0c0
++       `Int` ya da `Double` gibi ilkel bir değeri yığındaki (heap) bir nesneye sarmak; böylece değer, bir
++       tahsis karşılığında, nesne beklenen yerde kullanılabilir. Kutulanmamış bir değer doğrudan ilkel
++       değerin kendisi olarak saklanır.
+
+% 0 1 0 07bfe291bad851b90276426a44edc524
+
+@ 1 0 0 07bfe291bad851b90276426a44edc524
++   term damga
+
+% 1 1 0 1f5f35f7db01d135180d389f45bb7ddd
+
+@ 0 3 0 118ccc1bf470320b0b9d467fb0fc052f
++       Bir değerin türünde, değerin nereden geldiğini ya da onunla ilgili bir olguyu kaydeden işaret;
++       `Ratel.Row of brand` örneğinde olduğu gibi, bir satır yalnızca geldiği okuyucu aracılığıyla
++       okunabilir.
+
+% 0 1 0 0fe6888dbcb3af9e04fb7d7cdca2ce46
+
+@ 1 1 0 0f6ee9500310be4b0b706d398345247c
++   term yetenek
+
+% 2 1 0 10f773c4549dfa1903b35f375a0f84cb
+
+@ 0 3 0 10fd870f731fa2d01daef8deb3cc7100
++       Bir işleme izin verilmesi için kapsamda bulunması gereken değer; örneğin bir ağ isteği için
++       `Online`. Yeteneğe ihtiyaç duyan bir metot bunu imzasında belirtir; böylece bir metodun neler
++       yapabileceği türünden görülebilir.
+
+% 0 1 0 00597d89e5b3d64f1cf62bfae255ddd5
+
+@ 1 1 0 11a77683ba361c8703328aa40dd8afaf
++   term yakalama denetimi
+
+% 2 1 0 0d5c298ff0cc3df403cd2f1b3e1418d3
+
+@ 0 3 0 0814da828eb883830c00c3eec03f0fed
++       Scala 3 derleyicisinin, her değerin yakaladığı [yetenekleri][capability] izleyen deneysel bir
++       denetimi; böylece bir kapsama ödünç verilen bir yetenek, örneğin saklanarak ya da döndürülerek,
++       o kapsamdan kaçamaz.
+
+% 0 1 0 0bfe3d978d2be1ad1d7ac821c3c9655e
+
+@ 0 1 0 0f1c8b265941765a1d322e3cf6c8d162
++   term taşıyıcı
+
+% 1 1 0 112aa4a43a15a22612417ab34fc34736
+
+@ 0 3 0 1d242ad7e99c24ec1714df6816f9bf68
++       Başka bir şeyin tarif ettiğini taşıyan şey: belirli bir medya türündeki gövdeyi tutan Scala türü,
++       örneğin `application/json` için `Json`; ya da bir havuzda olduğu gibi, kendisine verilen görevleri
++       sırayla çalıştıran bir iş parçacığı.
+
+% 0 1 0 1ac1d59c594a02a60c9c8e9b5a4eeaab
+
+@ 0 2 0 0bf50468f76203b70eedfa5e61af4161
++   term seçim paketi
++   keyword  politika içe aktarımı
+
+% 1 1 0 19bdf2767db47c6a0a87797e6b3395d9
+
+@ 0 3 0 033fac65ee1516281c163ab7c9014df3
++       Tek bir karar için alternatif [given'ları][given] içeren paket; örneğin `strategies`,
++       `alphabets` ya da `httpBackends`. Bir üyesini adıyla içe aktarmak, kapsamdaki her şey için
++       o seçimi yapar.
+
+% 0 1 0 0917f0bcaecedf7e154ca0e1f1f478ba
+
+@ 1 0 0 0917f0bcaecedf7e154ca0e1f1f478ba
++   term öbek
+
+% 1 1 0 053b4575c17fdfae19b9859d30761b02
+
+@ 0 3 0 05aa406d0a453b311fc16bae5da78845
++       Bir akışın verisini teslim ettiği parçalardan biri; örneğin bir bayt bloğu. Bir akışı okuyan kod,
++       satır sonu gibi bir sınırın iki öbeğin arasına
++       düşebileceğini hesaba katmalıdır.
+
+% 0 1 0 17ba553e447f668c15d213d153a7effc
+
+@ 0 1 0 03b6fe048f3bb387029d1ff28b254dda
++   term şifre
+
+% 1 1 0 0f101985629a85261fc8b3a0987b2e31
+
+@ 0 2 0 0547f4b41f41bb51112c816f827f0ae7
++       AES ya da RSA gibi, veriyi bir anahtarla şifreleyen ve şifresini çözen algoritma. Bir anahtarın
++       türü şifresini belirtir; böylece anahtar başka bir şifreyle kullanılamaz.
+
+% 0 1 0 0f6b958eddbe984b1df0a44e54491352
+
+@ 0 1 0 1c0df53294a3706902c113f5e3ad344c
++   term sınıf yükleyici
+
+% 1 1 0 17981eb296a7689d0cdb4e16c645896b
+
+@ 0 2 0 0c88a839e914ee09096ce8cfb72e446a
++       Derlenmiş sınıfları ve kaynakları bir sınıf yolundan ya da başka bir yerden bulup yükleyen JVM
++       nesnesi. Kaynaklar ve servisler kapsamdaki `Classloader` aracılığıyla aranır.
+
+% 0 1 0 10c9d5f376498e2500a2c31400d2ec4c
+
+% 1 1 0 0af4b7ae61d1cb921218f03aa41ea2ce
+
+@ 0 2 0 087b861aa529864012e69dbf81ce665c
++       Bir animasyonun karesi ya da ilerleme bildiren bir olay gibi, yinelenen işi yürüten bir saatin tek
++       adımı. Bir grafiğin eksenindeki [çentikten][tick] farklı bir şeydir.
+
+% 0 1 0 025af9f587e406e9154e8232423c3eeb
+
+@ 0 1 0 13a942f2c18f42ba1ef87100354cd8a8
++   term komut satırı bayrağı
+
+% 1 1 0 0654640588a50d0f0b2b2fa4638890c0
+
+@ 0 2 0 02a9f9d9d95688bb1862485821fa159f
++       Bir komut satırı programına verilen, başında `--` bulunan adlandırılmış argüman; örneğin
++       `--verbose` ya da `--log-level`. Bir değer alabilir.
+
+% 0 1 0 1a39645a09ef3b8c1213ac81de705026
+
+@ 1 0 0 1a39645a09ef3b8c1213ac81de705026
++   term derleme zamanı
+
+% 1 1 0 1ef4835d6be75155005ed63686058ad4
+
+@ 0 2 0 017f1863a624e3e61e14c93c00774b7b
++       Programın derlendiği süre. Derleme zamanında yapılan bir denetim yanlış kodu daha çalışmadan
++       reddeder; derleme zamanı hatası derleyici tarafından bildirilir.
+
+% 0 1 0 1388853d84e2e5621a50337e84f8f361
+
+@ 0 2 0 03d43ad1e0e1be6d0c9e0e3e972e7b21
++   term bağlamsal değer
++   keyword örtük
+
+% 1 1 0 0c40e32021c39fcb179eb3067f6625ca
+
+@ 0 2 0 0f70c3c2a61452fe0d525263f0fda351
++       Derleyicinin kapsamda bulduğu ve argüman olarak yazılmasına gerek kalmadan bir metoda aktardığı
++       değer. `given` ile bildirilir ve `using` ile istenir.
+
+% 0 1 0 1e7f6b22919ec94103493f4bd32e692b
+
+@ 0 1 0 100c49900235943713aa6d893cc69197
++   term işlenmiş kip
+
+% 1 1 0 1eee28747b6947af1886bc11303f9119
+
+@ 0 3 0 11e673702654ea940af21d166f796421
++       Bir terminalin olağan kipi: girdi satır satır, yankıyla ve Backspace gibi satır düzenleme
++       işlemleri terminal sürücüsü tarafından ele alınarak teslim edilir. Karşıtı olan ham kip, her
++       tuş basımını yazıldığı anda teslim eder.
+
+% 0 1 0 1e94cbb7b687ac4a1d970f506e9661dd
+
+@ 0 1 0 18aee109b57f492e06dae81d44453e32
++   term daemon
+
+% 1 1 0 1d7a9007c90d6d2e018b0234db10a1b8
+
+@ 0 3 0 1b6556d7b382abea1874252dca283ba4
++       Arka planda çalışmayı sürdüren ve küçük bir başlatıcıdan aldığı her komut çağrısına hizmet eden
++       program; böylece komut anında başlar. Eşzamanlılıkta ise `daemon`, başlatılıp kapsamı sona erene
++       dek çalışmaya bırakılan bir görevdir.
+
+% 0 1 0 1c1af090876abc101b455be906132175
+
+@ 0 1 0 04aa4be4401ae2650c6861aa2b2dbd3b
++   term ad çözümlemek
+
+% 1 1 0 05bb429022d765861a78ec8f46b79cdf
+
+@ 0 2 0 165998474456a7d9130df41afd906a93
++       JVM'in gördüğü, Scala derleyicisinin kodladığı bir adı, örneğin `Foo$` ya da `$anonfun$1`,
++       kaynak kodda yazılmış olan ada geri dönüştürmek.
+
+% 0 1 0 1c95718957d2d8600aa534d779303ff8
+
+@ 0 1 0 054b1cbc80536a011bbe23a05e3bf214
++   term türetme
+
+% 1 1 0 02b3b28b36a112e4083b7c9a60532e78
+
+@ 0 2 0 0f14f504289c94b60cf44ac1feadb347
++       Bir case class ya da numaralandırma için [tür sınıfı][typeclass] örneğini elle yazmak yerine,
++       derleyicinin bunu alanlarının ya da durumlarının örneklerinden kurması.
+
+% 0 1 0 09cc5946d26376231497f9efec0e94bf
+
+@ 0 1 0 0c7513ceeeeed8a2051e8e64278e6aea
++   term özet
+
+% 1 1 0 1ea8c89535617d9e12c23605926e7e3e
+
+@ 0 2 0 1ae77d25cdd8eaa102c2143f520cdd02
++       SHA-256 gibi bir karma algoritmasının herhangi bir veriden ya da değerden hesapladığı sabit
++       uzunluklu değer. Türü algoritmayı belirtir ve eşit girdiler her zaman eşit özetler verir.
+
+% 0 1 0 1d1b436b545b0e8b1881ca0673541f6e
+
+@ 0 1 0 128b0ca918ae8e6a169b8e9036e81cd4
++   term doğrudan stil
+
+% 1 1 0 055ac289f77ccb1c17d2550af533b05e
+
+@ 0 2 0 0e00f3ad7f1e3835078c390ea2697095
++       Sonuçları `Either`, `Try` ya da `Future` gibi bir monada sarmadan, değerleri doğrudan kullanılan
++       sıradan deyimler ve ifadelerle yazılmış kod.
+
+% 0 1 0 0205551bc5d658ef034a7f971a78229f
+
+@ 1 0 0 0205551bc5d658ef034a7f971a78229f
++   term uç nokta
+
+% 1 1 0 01b602226c4d9c3e19b763f305b71b84
+
+@ 0 2 0 04e1a2096eb621b50d9e6bf3e1072d5f
++       Bir servise ulaşılan ve bir istemcinin bağlandığı adres; örneğin bir ana makine ile bir port,
++       bir URL ya da başlatılacak bir komut.
+
+% 0 1 0 15a3ad57b135b59f08ca39adc7e2bb84
+
+@ 1 0 0 15a3ad57b135b59f08ca39adc7e2bb84
++   term numaralandırma
+
+% 1 1 0 0ac4e24c0647cf941b8311d5cf1e0672
+
+@ 0 2 0 0e5e73f95908c541112c55ee44a9d8cc
++       `enum` ile bildirilen ve durumları derleyicinin bildiği sabit bir değerler listesi olan tür;
++       her durumun, bildirimdeki konumunu veren bir sıra numarası vardır.
+
+% 0 1 0 03e372b69e2e69130671c4d5c63585da
+
+@ 1 0 0 03e372b69e2e69130671c4d5c63585da
++   term kanıt
+
+% 1 1 0 1a657edd3a21c7e0131fc99c87ba33a5
+
+@ 0 3 0 1c21d9b8a8237c34023c636b549db1a0
++       Derleyicinin başka türlü bilemeyeceği bir şeyi, örneğin bir türün diğerinin alt türü olduğunu
++       ya da bir aracın mevcut olduğunu, varlığıyla kanıtlayan ve bir metodun çağrılabilmesi için
++       şart koştuğu [bağlamsal değer][contextual value].
+
+% 0 1 0 1e06fa4b58e245a900f5167c9c0b474f
+
+@ 1 1 0 1363188e9983d0701b2e019b2269c1ad
++   term yüz
+
+% 2 1 0 016ddb39723dc18f0948e4a40bfc70c1
+
+@ 0 2 0 05ca485803fd611c16b4f7af7e72106b
++       Bir [yazı tipinin][typeface] ağırlığı, eğimi ve özellikleriyle seçilen tek bir stili, bir `Face`;
++       örneğin kalın italik Inter.
+
+% 0 1 0 1ed1a46e8e2dced1075dab8f1047ef01
+
+@ 1 0 0 1ed1a46e8e2dced1075dab8f1047ef01
++   term yayılım
+
+% 1 1 0 1760abda4bf91d61064ed1ba4c8f8cce
+
+@ 0 2 0 03b42145ea58af63061cac041797ac2d
++       İşi ya da veriyi tek bir kaynaktan çok sayıda alıcıya dağıtmak; örneğin iş parçacıklarına
++       yayılan küçük görevlerden oluşan bir toplu iş ya da birkaç tüketiciye teslim edilen tek bir akış.
+
+% 0 1 0 1fa780cc23e5a4c8031d86aafb7e6f76
+
+@ 1 0 0 1fa780cc23e5a4c8031d86aafb7e6f76
++   term parmak izi
+
+% 1 1 0 0a6e7bf567b167390d8104adad38cd41
+
+@ 0 3 0 1526b321f03fe2391c52becc114ee570
++       Bir şema ya da anahtar gibi bir içerikten hesaplanan ve onu tanımlayan kısa değer: parmak
++       izlerini karşılaştırmak, içeriğin kendisini karşılaştırmadan iki tarafın aynı içeriğe
++       sahip olduğunu doğrular.
+
+% 0 1 0 0025a34f00e2aa9215e7bf184b91c42d
+
+@ 1 0 0 0025a34f00e2aa9215e7bf184b91c42d
++   term ateşle ve unut
+
+% 1 1 0 0530ff027fb418e9048cb38c485bbdc6
+
+@ 0 2 0 051071f5d051859405ae3ccfac31a799
++       Bitmesini ya da herhangi bir yanıtı beklemeden başlatılan işi niteler; örneğin RPC'deki bir
++       bildirim, bir datagram ya da `daemon` ile başlatılan bir görev.
+
+% 0 1 0 0f520ba97c8d4c6b1444b5316dc68bfa
+
+@ 0 1 0 16248f251b5f74fc1d463b34c25a52f5
++   term bayrak
+
+% 1 1 0 0d074dcd496132510cfcbcef3e50349f
+
+@ 0 3 0 0d553d0276831416110458164e71e9b8
++       Çoğunlukla bir tamsayının tek bir biti olarak saklanan, adlandırılmış evet/hayır ayarı; örneğin
++       ikili bir başlığın bayraklar alanı. Bir bayrak kümesi bir [numaralandırma][enumeration] ile
++       türlendirilir; böylece başka bir kümeden gelen bayrak reddedilir.
+
+% 0 1 0 131de5da7fc99f4d1d018f24090e16be
+
+@ 0 1 0 198b0e32fa7e33251111f4fd2ad41644
++   term odak
+
+% 1 1 0 0086b57298aea79b10ddeb0b4f266740
+
+@ 0 3 0 0d3467a904283edb12ec67db99736bcc
++       Bir yapı içinde kodun o anda üzerinde çalıştığı konum; örneğin bir JSON işaretçisi. Bir gezinme
++       derinleştikçe `track` tarafından güncel tutulur. `validate` altında kaydedilen bir hata,
++       bildirildiği odakla eşleştirilir.
+
+% 0 1 0 0ec13a0700e41dba03a064cae04815b2
+
+@ 1 0 0 0ec13a0700e41dba03a064cae04815b2
++   term yönlendirici
+
+% 1 1 0 1f5e9c63f996a8a600dbb63c45560896
+
+@ 0 3 0 1bbfc956ffa645e3019016baae098224
++       Aynı argümanlarla başka bir tanımı çağırmaktan başka bir şey yapmayan metot; örneğin derleyicinin
++       bir `export` ifadesi için ürettiği metot. Böylece bir üyeye
++       başka bir yerden ulaşılabilir.
+
+% 0 1 0 1d83dc718c260deb0b1350d4ca8880e5
+
+@ 1 0 0 1d83dc718c260deb0b1350d4ca8880e5
++   term çerçeve
+
+% 1 1 0 11f5387a232b6d1903ea17a4b25435a4
+
+@ 0 3 0 19fbf194b5fd68f618169898511c7de0
++       Bir dizinin kendi içinde bütün olan bir birimi: [çerçeveleme][framing] ile bir akıştan ayrılan bir
++       ileti, kendi başına taşınan bir BinTEL belgesi ya da bir animasyonun bir karesi. Çağrı yığınının
++       bir girdisi ise bir [yığın çerçevesidir][stack frame].
+
+% 0 1 0 09e66b544112e0e8072f295f100b807b
+
+@ 0 1 0 143ca37cf0f4fb4f039ad1a6a51399a0
++   term çerçeveleme
+
+% 1 1 0 082ab46cf83cad70049d96d7d15aab05
+
+@ 0 2 0 1b429b65fa0b63e30e44353b2315e2a9
++       Sürekli bir bayt ya da metin akışını bir uzunluk öneki, bir `Content-Length` başlığı ya da bir
++       satır sonu aracılığıyla ayrı iletilere bölmek; böylece her ileti bütün olarak okunabilir.
+
+% 0 1 0 056a6c84f04ce7271a55b70321265768
+
+@ 1 0 0 056a6c84f04ce7271a55b70321265768
++   term dondurulmuş
+
+% 1 1 0 12b345df2e4ff87d042a8519e5d7b641
+
+@ 0 3 0 1079d736de088c5b12122b38fbd3ac5a
++       İnşa edildikten sonra [değişmez][immutable] kılınmış: değiştirilerek doldurulan ve ardından
++       dondurulan bir yapı, örneğin bir Bloom filtresi ya da bir `Topology`, paylaşılabilir ve
++       sorgulanabilir, ama artık değiştirilemez.
+
+% 0 1 0 06664a38722d20911a9f20fb8652fee6
+
+@ 1 1 0 12f2ca245f69c4f0039fb53e2c23c46f
++   term getter
+
+% 2 1 0 1e5bdc9e461e071304882f491f261326
+
+@ 0 2 0 164438e675f9172a147601da867ffd72
++       Bir değerin alan gibi tek bir parçasını okuyan fonksiyon ya da metot. Bir [setter][setter]
++       ile birlikte bir mercek (lens) oluşturur.
+
+% 0 1 0 1184751ed9e3289d1bc1033f33229a95
+
+@ 1 1 0 181c0ea6f37f092800ec9d3704d1a693
++   term given
+
+% 1 1 0 1012980d9433a33218149e5beadba14c
+
+@ 0 2 0 0eb4eb25ef22206e0f9f159e6626120f
++       `given` olarak işaretlenen ve bir [bağlamsal değeri][contextual value], onu kapsamında bulunduran
++       her koda sunan tanım.
+
+% 0 1 0 084420142785480f051a8128f03bbffa
+
+@ 0 1 0 12342b3e5daf05d41b440dfe44dc4861
++   term yetki
+
+% 1 1 0 033f33501eef489d0c2ed1a40834c2ca
+
+@ 0 3 0 025502ff1adb6d1d19fc9af47f52d0df
++       Bir [tanıtıcının][handle] açılırken aldığı erişim türlerinden biri; örneğin `Read`, `Write` ya da
++       `Exclusive`. Yetkiler tanıtıcının türünde taşınır; böylece yetki verilmemiş bir işlem
++       derlenmez.
+
+% 0 1 0 00f3411913d91bb113a3637f96b8de18
+
+@ 0 1 0 14f0e7fb003d4bfd15cd065da12fe28d
++   term grafem kümesi
+
+% 1 1 0 1df21237722eb8790723e58a1637fc66
+
+@ 0 3 0 01655e54b8c887c9010aed01f0e54504
++       Bir okurun tek bir karakter olarak algıladığı, bir ya da daha fazla Unicode karakterinden oluşan
++       dizi; örneğin birleşen aksanlı bir harf ya da birkaç kod noktasından oluşan bir
++       emoji.
+
+% 0 1 0 135064890c2eca2d0557074f81fd26dc
+
+@ 0 1 0 01cafce4528323071dd6d60eb5c2dc9c
++   term tanıtıcı
+
+% 1 1 0 117b7f0b119ae9950725e32c03307cfe
+
+@ 0 3 0 1cdec3ef2d87970e03b9dcfa30462f74
++       Dosya, tuval ya da depo gibi açık bir kaynağa, bir kapsam süresince erişim sağlayan değer.
++       Türü hangi işlemler için açıldığını belirtir ve kaynak, kapsam sona erdiğinde
++       kapatılır.
+
+% 0 1 0 10f428add9959f9706b77776b902dfdc
+
+@ 1 0 0 10f428add9959f9706b77776b902dfdc
++   term işleyici
+
+% 1 1 0 1bcb0ed7858f5a1f1ce8c9e332e12a01
+
+@ 0 3 0 0b331c7842bd62e30d5f43d0e9c40506
++       Bir şey geldiğinde ya da olduğunda çalıştırılmak üzere verilen fonksiyon; örneğin bir sunucuya
++       ulaşan bir istek ya da bir eşten gelen bir ileti. Bununla ne yapılacağına ve bir istek söz
++       konusuysa hangi yanıtın döndürüleceğine karar verir.
+
+% 0 1 0 12cc98e8c16ab7c71a3f8b55d02904f8
+
+@ 1 0 0 12cc98e8c16ab7c71a3f8b55d02904f8
++   term düzenek
+
+% 1 1 0 0e5befd10c74da781f57d40894ce5f1e
+
+@ 0 2 0 1d7464b50b2880801920a4469b07cda3
++       Başka bir kodu denetimli koşullar altında çalıştırıp gözlemleyen kod; örneğin bir testi çalıştırıp
++       yakaladıklarını kaydeden `Harness` ya da bir kıyaslama düzeneği.
+
+% 0 1 0 0fa90a87ae9e65011ed0a322038e6a3b
+
+@ 0 1 0 116c3a43a83f31640567d6333c20a029
++   term dürüst imza
+
+% 1 1 0 0189e2cd927d64491487ef186e5bbdf8
+
+@ 0 2 0 1f9318377a190b3a0fe4041e4b8a6b57
++       Metodun ihtiyaç duyduğu her şeyi ve başarısız olabileceği her yolu belirten metot imzası;
++       böylece onu çağırmayla ilgili hiçbir şey belgelere bırakılmaz.
+
+% 0 1 0 19dd8489827a9ff51cea2c298f10875e
+
+@ 0 1 0 17546d609edc4e600b76a10164733150
++   term değişmez
+
+% 1 1 0 1747fe4a08060f9e0952b3f69b825961
+
+@ 0 2 0 13cd85a2cbee515401af18dba5e21728
++       İnşa edildikten sonra hiç değişmeyen. Değişmez bir değeri değiştiriyormuş gibi görünen bir
++       işlem yeni bir değer döndürür ve özgün değeri olduğu gibi bırakır.
+
+% 0 1 0 06e8589868e200690db692509e379f30
+
+@ 0 1 0 14747dcf078f96671ce84ee760202f16
++   term imkânsız durum
+
+% 1 1 0 0b457ee1bd0c3c2a013003ee155e9ddb
+
+@ 0 2 0 15a2b51af9e5a2ac1cefab8bc8fad952
++       Anlamsız ya da geçersiz olacak ve türlerin onu temsil edilemez kılmak üzere tasarlandığı bir
++       değer; böylece hiçbir kodun onu denetlemesi gerekmez.
+
+% 0 1 0 052f685635f31ca41eb2a9b6c696f28f
+
+@ 0 1 0 07c466338a479fd31fa0a2f58dcfe8d5
++   term tekilleştirme
+
+% 1 1 0 18bd6cfd8a2767721c79c842c71952d1
+
+@ 0 2 0 09659c9b603dde9512104ba0ca7b8d83
++       Her farklı değeri yalnızca bir kez saklamak; böylece eşit bir değeri yeniden saklamak ya da
++       oluşturmak aynı örneği ya da başvuruyu verir ve eşit değerler kimlikleriyle karşılaştırılabilir.
+
+% 0 1 0 147797ae2a412f6f1e1c9831eb9fe592
+
+@ 0 1 0 090a9fa7f0bb8cf4095e017f90e49ff2
++   term interpolatör
+
+% 1 1 0 181671b47f96c0ff183b57492a247bd5
+
+@ 0 2 0 01389f1708c9755c06f2bc571601d5de
++       Bir dize sabitinin önündeki önek, örneğin `t"…"`, `url"…"` ya da `media"…"`; sabitin içeriğini
++       [derleme zamanında][compiletime] denetler ve kesin bir türde değer verir.
+
+% 0 1 0 0142d9cf365f00fa009aa4d024478759
+
+@ 0 1 0 05fe0c5252cda01109b213b6c59371e4
++   term tuş basımı
+
+% 1 1 0 176a95bfc0f605af18b01387889b0452
+
+@ 0 2 0 174ba415978c38450260a79365c6c01f
++       Bir terminalde basılan, `Keypress` değeri olarak alınan tek bir tuş ya da tuş bileşimi; örneğin
++       bir karakter, Enter ya da bir ok tuşu.
+
+% 0 1 0 1c6a927f6806dc83105c6ad4c50e35c8
+
+@ 0 1 0 0bec5d1036e768e3148926c7813af358
++   term etiket
+
+% 1 1 0 1d75714935ebb4690369c2baaac5e3b4
+
+@ 0 3 0 0a02c7db828502160f272e7694dd1746
++       Adlandırdığı şeyin yanına yerleştirilen metin parçası; örneğin bir grafikteki bir nokta ya da bir
++       haritadaki bir kasaba için. Daha genel olarak, bir değerin gösterildiği kısa ad; örneğin bir PEM
++       bloğunun etiketi.
+
+% 0 1 0 1d0b78322e93f27514f24657fdd6e024
+
+@ 1 0 0 1d0b78322e93f27514f24657fdd6e024
++   term yerleşim
+
+% 1 1 0 08fd7b0ce36ef441147904c61416ce74
+
+@ 0 2 0 1a4bd160fd82f4c215840aac9681eca8
++       Parçaların uzayda ya da bellekte düzenlenişi: bir tablonun, bir terminal arayüzünün ya da bir
++       grafiğin parçalarını nasıl yerleştirdiği ya da bir pikselin bitlerinin kanallarına nasıl dağıtıldığı.
+
+% 0 1 0 06440f522bd54cf918b5cbe4c3b94908
+
+@ 0 1 0 1be9900c5b72704911ea5927c7974c8d
++   term hoşgörülü
+
+% 1 1 0 1f15a4dc782d45761cae1592a1dc0eab
+
+@ 0 2 0 0c2f751fd473e4110927da647ffe2f43
++       Eksik ya da hatalı biçimlendirilmiş isteğe bağlı bir değeri, katı bir politikanın yapacağı gibi
++       hata bildirmek yerine, `Unset` olarak okuyan ve hiçbir şey bildirmeyen bir çözme politikasını niteler.
+
+% 0 1 0 1406f989044770fd00e9875ac103078a
+
+@ 1 0 0 1406f989044770fd00e9875ac103078a
++   term yükseltmek
+
+% 1 1 0 0d6a0f66fbef18a305e18cb743974d74
+
+@ 0 3 0 00344796c50fede8071b5c527d7f71d6
++       Bir değeri onu temsil eden daha zengin bir ortama taşımak; örneğin bir değeri bir kaba, bir sabiti
++       bir makro için tırnaklanmış bir ifadeye ya da bir değerle ilgili bir olguyu
++       türüne taşımak.
+
+% 0 1 0 1207eb032ad66d861d8e8f980d47df91
+
+@ 1 0 0 1207eb032ad66d861d8e8f980d47df91
++   term dinleyici
+
+% 1 1 0 123d8a6d2cb3d4f71315ef97c4b00d5f
+
+@ 0 3 0 0b38e6f7695753a508014ede829a322a
++       Olayları ya da bağlantıları bekleyen ve her biri geldikçe ona göre davranan değer ya da görev;
++       örneğin bir dil sunucusunun kendiliğinden gönderdiklerini alan `Lsp.Listener` ya da bir soket
++       üzerinde bağlantı bekleyen bir sunucu.
+
+% 0 1 0 03afa8123f52c21c06f0d2a9d766c4df
+
+@ 0 1 0 014e544dd0596d5915b300a76d698a04
++   term günlükçü
+
+% 1 1 0 1b2445bdb82883e808b05629e2240bfa
+
+@ 0 3 0 00f1e63a604e408e007e23fa3218fc3c
++       Bir metodun günlüğe kaydettiği türlendirilmiş olayları alan ve bunları terminal, dosya ya da
++       sistem günlüğü gibi bir yere yazan [bağlamsal değer][contextual value]. Kapsamda günlükçü yoksa
++       günlük kaydı sessizdir ve hiçbir maliyeti yoktur.
+
+% 0 1 0 08a21919cd3fc9c61ca7b009b83d5563
+
+@ 0 1 0 149432bfa61bebfa1b8d25798bcc7891
++   term medya türü
+
+% 1 1 0 110c08dfb2bc9b730c879bd2396335df
+
+@ 0 3 0 0cc6676e0d320df8145f03db51e292b9
++       Bir verinin biçiminin standart adı, örneğin `text/html` ya da `application/json`; veriye bir HTTP
++       başlığında ya da bir e-postada eşlik eder, böylece alıcı onu nasıl okuyacağını
++       bilir.
+
+% 0 1 0 0114f61b2a26b203065846e99bc1295d
+
+@ 1 0 0 0114f61b2a26b203065846e99bc1295d
++   term tek seferlik
+
+% 1 1 0 19a7c38a638e6b99115e0e799ea86dbe
+
+@ 0 3 0 05f187b34007e5fd1ac069ed038f0e86
++       Yalnızca bir kez kullanılabilen ya da yapılan: tek seferlik bir yineleyici yalnızca bir kez
++       dolaşılabilir; `Data` üzerindeki `gzip` gibi tek seferlik bir işlem ise bütün bir değeri artımlı
++       olarak değil, tek bir çağrıda işler.
+
+% 0 1 0 0839065bf9eff6701a3451fa7835d742
+
+% 1 1 0 0408291d1a21e5f1147cdfef07e5f438
+
+@ 0 2 0 0882b310e1d20ead1b66e6eb3788cff1
++       Çalışma zamanında `Long` gibi başka bir türle temsil edilen, ama derleyicinin ondan ayrı
++       saydığı tür; böylece yalnızca onun için tanımlanmış işlemlere izin verilir.
+
+% 0 1 0 0204601cf5d4667d13cced5f986596ad
+
+@ 0 1 0 1dd4c90a7f7c1e990252c7eae5ff45bf
++   term isteğe bağlı
+
+% 1 1 0 163322732a3bc8d61cdccb9f2831ad17
+
+@ 0 2 0 04beecf946a9979e0045ba9afff30948
++       `Optional[T]` türünde olan: ya `T` türünde bir değer ya da `Unset`. Mevcut bir değer
++       sarılmaz; böylece değerin kendisinden fazla bir maliyeti yoktur.
+
+% 0 1 0 01dd0d1a4a5e99d615632e24dd527e55
+
+@ 1 0 0 01dd0d1a4a5e99d615632e24dd527e55
++   term dolgu
+
+% 1 1 0 01e66d64650a5f120fee33fdcfc8ad43
+
+@ 0 3 0 1369f2827e4bd4a80f760e3dd6100acb
++       Bir değeri gereken uzunluğa getirmek için ona eklenen karakterler ya da baytlar: metni bir sütunun
++       genişliğine tamamlayan boşluklar ya da bir blok şifrenin son bloğunu doldurmak için
++       eklediği baytlar.
+
+% 0 1 0 18129ef9a5485f551b58c243d83844e6
+
+@ 0 1 0 1b9c37ab287b76071869f247d8f83208
++   term bölme
+
+% 1 1 0 1ce3978f19ab7e9d0ac0fdc42bd0cc9b
+
+@ 0 2 0 0e436217f03593770b9fc64c3543b32f
++       Bir terminal arayüzünün tek bir içerik parçası gösteren dikdörtgen bölgesi. Bölmeler bir ağaç
++       biçiminde iç içe yerleştirilir ve bu ağaç terminalin boyutuna göre çözülür.
+
+% 0 1 0 0910491bbbd482a807beeafbe5fa11ff
+
+@ 1 0 0 0910491bbbd482a807beeafbe5fa11ff
++   term park etmek
+
+% 1 1 0 1ef6263bca3c20b51af2b3189328d41b
+
+@ 0 2 0 022841e42c580cda1adc7e4eaa58e403
++       Bir iş parçacığını ya da [lifi][strand], işlemci zamanı harcamadan, bir başkası onu yeniden
++       uyandırana dek askıya almak; örneğin okuyucusu geride kalan bir yazıcının yaptığı gibi.
+
+% 0 1 0 178aeff303eca08410dfec7f7c36c6d6
+
+% 1 1 0 0f1a25adb1ddfa9b0474c013722e74fd
+
+@ 0 2 0 0f09dd05ca66b6930a0e53bece575dde
++       Bir değeri, bir `match` ifadesinde ya da başka bir yerdeki bir örüntüde, sırayla her durumun
++       biçimine karşı sınamak ve uyan ilk durumun parçalarını çıkarmak.
+
+% 0 1 0 0aeae2868f3ab1db04e1040328b2f7a4
+
+@ 1 0 0 0aeae2868f3ab1db04e1040328b2f7a4
++   term yük
+
+% 1 1 0 001132339f97b8db1f6fbcf5d8b58656
+
+@ 0 2 0 136b67c427c76c7d027429b5f40c9afc
++       Bir iletinin ya da isteğin taşıdığı veri; metot adı, tanımlayıcısı ya da başlıkları gibi onu
++       saran zarftan ayrı olarak.
+
+% 0 1 0 059ada9391070c6614b70447432b4bda
+
+@ 0 1 0 11315050eac46a8403a46eb528088fc8
++   term izin
+
+% 1 1 0 1911263c3d484c8f0832298bcd0725fb
+
+@ 0 3 0 1a4e13413995d2b802889c2e20f9a1d4
++       SHA-1 gibi zayıf ya da kullanımdan kaldırılmış bir algoritma kullanılmadan önce içe aktarılması
++       gereken [bağlamsal değer][contextual value]; böylece bir kod tabanının onu kabul etmesi, aranıp
++       bulunabilecek tek bir içe aktarmadan ibarettir.
+
+% 0 1 0 1b5007d03320ab8917d5e0c4cfad930b
+
+@ 0 1 0 12ba6e8452dbb1d9096a40b34b9c9b3c
++   term veraset
+
+% 1 1 0 15bb8e21b3a615411b4a162c2e7e5e50
+
+@ 0 3 0 02cf449510f6449d0fe753d13f9c2f1d
++       Ebeveyninin gövdesi tamamlandığında hâlâ çalışmakta olan bir alt görevin akıbetine karar veren
++       [bağlamsal değer][contextual value]; görev iptal mi edilecek, beklenecek mi, yoksa bir
++       hata olarak mı ele alınacak, bunu o belirler.
+
+% 0 1 0 08d72ee32dfc73b806cc5398237a1676
+
+@ 0 1 0 05b7227d8cb271fc120fb7830a65789d
++   term tedarik
+
+% 1 1 0 07b2d13dd97f6915023bd7fba149157d
+
+@ 0 3 0 1777a4bf106bcae214dec6acb03876fc
++       Bir ortamdaki bir [yazı tipi][typeface] için `Typesettable` türünden bir [given][given] örneği;
++       o ortamın yazı tipini nasıl edindiğini ve ardından hangi yüzleri dizebileceğini belirtir. Yazı
++       tipine ait bir font yalnızca tedariki kapsamdayken var olur.
+
+% 0 1 0 05b0cca1c93765561d56ada9a4d89750
+
+@ 1 1 0 18f820c3ead48a970920ff97ac4760a3
++   term raises
+
+% 2 1 0 11bea7f991d12ce119ec8884e4471993
+
+@ 0 2 0 1c863ce26f1c9ad9047c4b40a41db000
++       Dönüş türündeki, `Text raises ParseError` örneğindeki gibi, bir metodun o hatayla başarısız
++       olabileceğini bildiren infix tür. Çağırandan o hata için bir [taktik][tactic] gerektirir.
+
+% 0 1 0 1ab9801ee69c554d1e374903d801d8e0
+
+@ 0 1 0 0427a3024dcbf62c0b6e11da19840753
++   term neden
+
+% 1 1 0 00e1566d5e3abffd10d2042bf23679e4
+
+@ 0 3 0 16361099f1c20a630bb13007ad24980b
++       Bir hatanın neden oluştuğunu söyleyen kısmı; genellikle `Json.Error.Reason.Absent` gibi bir
++       [numaralandırmanın][enumeration] bir durumu. Böylece kod, bir iletiyi okumadan bir nedeni
++       diğerinden ayırt edebilir.
+
+% 0 1 0 1a8e251f81f6174f0cc38ccf0e5b74ba
+
+@ 1 0 0 1a8e251f81f6174f0cc38ccf0e5b74ba
++   term alıcı
+
+% 1 1 0 0e771da68d0670a601623a4452dabf19
+
+@ 0 2 0 06432bae0d71a4a41843634e82823a67
++       Bir metodun üzerinde çağrıldığı değer, örneğin `x.f(y)` içindeki `x`; ayrıca bir protokolde
++       bir iletiyi alan taraf.
+
+% 0 1 0 1c50ce304b248de416d32c737d64f477
+
+@ 0 1 0 1e1b53a5df3e63d804b9b8cb31c8142d
++   term uzak depo
+
+% 1 1 0 0b14f4c966003f811ef9c96ec52f3f39
+
+@ 0 2 0 034513dd039de051031ed1251d7d2eb0
++       Yerel depoda adlandırılmış, `origin` gibi, bir Git deposunun başka bir kopyası; commit'ler oradan
++       çekilir ve oraya gönderilir.
+
+% 0 1 0 0be0799b67f5d5741f00298334f58add
+
+@ 1 0 0 0be0799b67f5d5741f00298334f58add
++   term çalıştırıcı
+
+% 1 1 0 1353b1840e04b80504772637fac2d971
+
+@ 0 2 0 1c0f70959af1caaa028cfe4cce062beb
++       Başkası tarafından sağlanan kodu çalıştıran program ya da değer; örneğin bir test takımının
++       testlerini çalıştıran test çalıştırıcısı ya da bir daemon'ın istemcisi olarak çalışan başlatıcı.
+
+% 0 1 0 0bd23886b6aeb3130231a145389eb261
+
+@ 1 0 0 0bd23886b6aeb3130231a145389eb261
++   term çalışma zamanı
+
+% 1 1 0 1ca8c5f59e4e9162005396647cd70c60
+
+@ 0 2 0 15982dd16432d44e014f3cba8f35efef
++       Programın çalıştığı süre. Çalışma zamanı hatası, derleyicinin dışlayamadığı ve oluştuğunda
++       bir [taktik][tactic] aracılığıyla bildirilen hatadır.
+
+% 0 1 0 1058b69713692b3017ce1f99cda790bd
+
+@ 0 1 0 0d8a8ade00881eac121ad7c4da52ccec
++   term geçici
+
+% 1 1 0 143b5dc2098a2f4d10fc10427eb24c34
+
+@ 0 3 0 122d9deb0633f8710cdcad9266f57b77
++       Bir kapsam süresince oluşturulan ve kapsam sona erdiğinde, başarılı da olsa başarısız da
++       olsa, kaldırılan bir dosyayı ya da dizini niteler; örneğin atılacak bir dizin ya da bir test
++       fikstürü için.
+
+% 0 1 0 0f86ce5a3e9f7cec0506a84bab9edd30
+
+@ 1 0 0 0f86ce5a3e9f7cec0506a84bab9edd30
++   term incelenen değer
+
+% 1 1 0 1671e890d6bb9d5015193df17ec269d7
+
+@ 0 2 0 16e7755c4a2058851b2575d80e856e14
++       Bir `match` ifadesinin ya da bir çıkarıcının incelediği ve her durumun örüntüsünün karşısında
++       sınandığı değer.
+
+% 0 1 0 157b15dce93ef50a0660a717b8d59da2
+
+@ 0 1 0 1d4c6e7d44c4b0c70467f20606391c1c
++   term dikiş yeri
+
+% 1 1 0 011ff67432a733bb08d95b7375d48764
+
+@ 0 3 0 1ea8f421107c3f59076859c7ba258650
++       Bir sistemin bir parçasının, değiştirilebilen başka bir parçayla buluştuğu dar nokta; örneğin bir
++       kütüphanenin alttaki platforma eriştiği az sayıdaki ilkel işlem. Farklı bir platform yalnızca
++       dikiş yeri gerçeklenerek desteklenir.
+
+% 0 1 0 1b0a73e39032f4ea11e24fc45ea664e6
+
+@ 1 0 0 1b0a73e39032f4ea11e24fc45ea664e6
++   term oturum
+
+% 1 1 0 1ba93f35f2a23ef50a1c60d8056ff91a
+
+@ 0 2 0 1338688fa360511e04a6300d37258ebd
++       Bağlantı gibi bir kaynağı açan, onu kapsamın içindeki koda ödünç veren ve kapsam sona erdiğinde
++       kapatan kapsam.
+
+% 0 1 0 07c791365e7167001aa6f97ce30cfa83
+
+@ 1 1 0 19acf1c258a585d81c6b9313a9bc6c8e
++   term setter
+
+% 2 1 0 145d3b9b062342b00cc86e21010fb991
+
+@ 0 3 0 100508becd8fd7241dc560832c9c952f
++       Bir değerin alan gibi tek bir parçasını yerine başkasını koyan fonksiyon ya da metot.
++       [Değişmez][immutable] bir değer için o parçası değiştirilmiş yeni bir değer döndürür. Bir [getter][getter]
++       ile birlikte bir mercek (lens) oluşturur.
+
+% 0 1 0 00a132abe47f70fd08fa0286eb56b59e
+
+% 1 1 0 073813ed7de3ff220c7afcb21819165a
+
+@ 0 3 0 1d6aa80b82557bbb1ed3ea72184324bb
++       Tam olarak tek bir değerin türü; örneğin belirli bir [numaralandırma][enumeration] durumunun
++       türü. Tekil türde bir parametreye, [çalışma zamanında][runtime] hesaplanan değil, derleyicinin
++       tanıyabildiği bir değer verilmelidir.
+
+% 0 1 0 07888cc5950c9f2c1c508f7405c441ff
+
+@ 0 1 0 1e2f2599cebd21230458227ad5627e30
++   term hedef
+
+% 1 1 0 1a1f53c622e958a611538f2925289403
+
+@ 0 2 0 14ac2d50578941ad14d006b25bc47ea3
++       Bir veri akışının yazıldığı yer; örneğin bir dosya, bir soket ya da bir sürecin girdisi;
++       kaynağın karşılığıdır. Günlük hedefi, bir günlükçünün olaylarını yazdığı yerdir.
+
+% 0 1 0 0f44fc4c18300d711fe35a289171c8d5
+
+@ 1 0 0 0f44fc4c18300d711fe35a289171c8d5
++   term aralık
+
+% 1 1 0 1a45cc1708cf32391b49bda8d3894cce
+
+@ 0 3 0 1a6b444370f803d205b66ef28a5dfa34
++       Bir şeyin, başladığı ve bittiği yerle verilen kesintisiz bir kesiti: Markdown'da satır içi kodun
++       bir parçası, birkaç sütuna yayılan bir hücre ya da bir dizinin bir
++       aralığı.
+
+% 0 1 0 05ff0aa5441872ab0268d5d584ced533
+
+@ 0 1 0 06c490549e5587de0b823f36846dedc4
++   term yığın çerçevesi
+
+% 1 1 0 108fa086951c4fc819b7d17e8b6b1c70
+
+@ 0 2 0 1b6d7163e9fdb30e11a77164f0d997ba
++       Bir [yığın izinin][stack trace] tek bir girdisi: çalışmakta olan bir metot, sınıfıyla ve
++       ulaştığı dosya ve satırla birlikte.
+
+% 0 1 0 1690c0bd3c04cbfc0468861f42117916
+
+@ 0 1 0 09e3178afac08c2b06df6edf9419d81f
++   term yığın izi
+
+% 1 1 0 0b108fb9bcaa574112c1699a64b47d3e
+
+@ 0 2 0 0ebda462f34b247117eff1d2beef8f89
++       Bir istisna ya da hata oluşturulduğunda kaydedildiği hâliyle, belirli bir anda sürmekte olan
++       metot çağrılarının en içteki başta olmak üzere listesi. Her girdi bir [yığın çerçevesidir][stack frame].
+
+% 0 1 0 144616e23fca899a135cd0f9f202735c
+
+@ 0 1 0 1d6a57a9280f0665049a720c2d1f5fd7
++   term aşamalama
+
+% 1 1 0 19e3983f1d4eada71a2256ed7eb23f77
+
+@ 0 3 0 1710e76ce53a134d0250b6296f7c795c
++       Bir programı aşamalar hâlinde çalıştırmak: bir aşamada `'{…}` olarak tırnaklanan kod daha sonraki
++       bir aşamada derlenip çalıştırılır. Soundness bunu genelleştirir; böylece tırnaklanmış kod, taze bir
++       JVM gibi başka bir ortamda çalışıp sonucunu döndürebilir.
+
+% 0 1 0 043dcf9746bb86a30b39bd774ccb9daf
+
+@ 0 1 0 14ab160c0680b19406ccaa8e5bc2bc9a
++   term lif
+
+% 1 1 0 000f291352d2468c0eb198dc05b4432f
+
+@ 0 3 0 069a609db2695a2d08c2d131910ea0b5
++       Bir görevin altındaki yürütme birimi: askıya almanın gerektirdiği dört işleme, yani kesme,
++       katılma, park etme ve park durumundan çıkarmaya sahip bir iş parçacığı soyutlaması. Lifleri bir
++       gözetmen sağlar; böylece iş parçacıkları üzerine kurulu olmayan bir zamanlayıcı takılabilir.
+
+% 0 1 0 0769d97c9752fb46196c4008c5a32ef6
+
+@ 0 2 0 16a1abfe6aaceb8516c5d0679e30903f
++   term strateji
++   keyword  hata işleme
+
+% 1 1 0 0f98347ab9e2e9ba1f33d2533ed45a17
+
+@ 0 3 0 04d875b4230a0e58129582e73b87e3e1
++       Bir işlem başarısız olduğunda ne olacağına ilişkin, kapsamdaki bir seçim: `throwUnsafely` bir
++       istisna fırlatır, `safely` `Unset` verir, `capture` hatayı döndürür. Bir strateji, başarısız
++       olabilen bir metodun istediği [taktiği][tactic] sağlar.
+
+% 0 1 0 09d434bf427b0ab50a073bf747fd3598
+
+@ 1 0 0 09d434bf427b0ab50a073bf747fd3598
++   term celbetmek
+
+% 1 1 0 15cfd4b80b0236151176d3aa615e9f71
+
+@ 0 2 0 1e9b00ad033186fa1ac7bbce0f05b9f3
++       Kapsamdaki bir türün [bağlamsal değerini][contextual value] parametre olarak almak yerine,
++       `summon[T]` yazarak derleyiciden istemek.
+
+% 0 1 0 1ba279a1cbdaa05b17cec896673721ff
+
+@ 1 0 0 1ba279a1cbdaa05b17cec896673721ff
++   term renk örneği
+
+% 1 1 0 1dcde450282ba6851b2230a6433f7eef
+
+@ 0 2 0 0ad1fc7a70d2f01f097bf6b08686f716
++       Bir rengin küçük bir örneği; örneğin bir grafiğin göstergesinde bir serinin adının yanındaki
++       kare.
+
+% 0 1 0 0a06f7bc5500d58a031c6930efe818d0
+
+@ 1 1 0 06c79c4eeed6627b1b716a7faf1331e4
++   term taktik
+
+% 2 1 0 1425ab9594d67941030f15358414d521
+
+@ 0 2 0 1c04f0014b70240a0cff64dc47fb9efa
++       Bir metodun `E` türünde bir hata bildirebilmek için ihtiyaç duyduğu `Tactic[E]` türünde
++       [bağlamsal değer][contextual value]. Taktiği sağlayan, başarısızlığın nasıl ele alınacağına karar verir.
+
+% 0 1 0 1440b4e607ea95dd080beafdbd4cd209
+
+@ 1 0 0 1440b4e607ea95dd080beafdbd4cd209
++   term etiket
+
+% 1 1 0 052ca9b589ce49970dc3da26eb031024
+
+@ 0 3 0 09b268591447218717ca9e6c7494cf50
++       Bir değerin ne tür bir değer olduğunu ya da adını belirtmek için ona iliştirilen kısa işaret;
++       örneğin bir HTML öğesinin adı, bir YAML düğümünün ya da bir ASN.1 değerinin türü ya da bir Git
++       commit'ine verilen ad.
+
+% 0 1 0 0db05990284da8a2064a9df272b4e9ad
+
+% 1 1 0 089da64ef864cdc90a8561a62dbba0bb
+
+@ 0 2 0 057f52b675c48ee611f79a5c2455a85d
++       Değerlerinin her biri birkaç durumdan biri olan ve hangi durum olduğunu bir [etiketin][tag]
++       belirttiği tür; örneğin bir sealed trait, bir numaralandırma ya da durumunu adlandıran bir alanı olan bir JSON nesnesi.
+
+% 0 1 0 107fa201e29d69c7063c442c0ec4c2be
+
+% 1 1 0 02df3c09d616bd6f02d19dd628d9ef7f
+
+@ 0 2 0 02d0c6ead32a122114cc52288dfeec85
++       Metni, boşluklarda ya da izin verilen heceleme noktalarında, belirli bir genişliğe sığan
++       satırlara bölmek; örneğin metin bir terminalde ya da bir tabloda dizilirken.
+
+% 0 1 0 16bd942fe54883c201724bdb2ef81bd1
+
+@ 0 1 0 024929468fe4a0351660628688fab803
++   term çentik
+
+% 1 1 0 0459b337cf0510610b44bf3e3abb6f7c
+
+@ 0 2 0 12edcfa46f01df4619cc6c821b26570e
++       Bir grafiğin ekseninde düzenli bir değerdeki kısa işaret; genellikle o değeri veren bir
++       etiketle birlikte.
+
+% 0 1 0 03ecc68c94cb6ece1d72f4cef7bc361d
+
+@ 0 1 0 1ee54526627afa4f084d6604a7ed41af
++   term zaman çizelgesi
+
+% 1 1 0 1f7779395db4eb4e094c251895383031
+
+@ 0 2 0 118ac51e4111daf50a8376578ddfe355
++       Bir anın üzerine yerleştirildiği, Unix zamanı ya da TAI gibi fiziksel bir zaman ölçeği. Bir
++       anın türü, `Instant over Unix` örneğinde olduğu gibi, zaman çizelgesini belirtir.
+
+% 0 1 0 1d2f750b7b9bc4b703a0762caca75d54
+
+@ 0 1 0 09b7cf10ed9dfb8f0a34a903c780e796
++   term zaman aralığı
+
+% 1 1 0 1b62d42b150013da10d7102030335551
+
+@ 0 3 0 0eb532eb815862ec1b3f4e1f4994dd11
++       Yıl, ay, hafta, gün, saat ve dakika cinsinden, saniye olarak uzunluğu ne zaman uygulandığına
++       bağlı olan takvimsel bir zaman miktarı. Buna karşılık bir `Duration`, sabit
++       sayıda saniyedir.
+
+% 0 1 0 0014815a9747dd39073fd46abbc0d477
+
+@ 1 0 0 0014815a9747dd39073fd46abbc0d477
++   term belirteçleyici
+
+% 1 1 0 1470572d1db115281f9ee676ba42bb5c
+
+@ 0 2 0 0ee0c318e243327a13ca9d2f79def54b
++       Ayrıştırmanın ilk aşaması: kaynak metni, yapıları çözümlenmeden önce anahtar sözcükler,
++       tanımlayıcılar, sabitler ve noktalama işaretleri gibi belirteçlere böler.
+
+% 0 1 0 049fee600887b6ed14c8bc0c28605bc8
+
+@ 0 1 0 02884db99ab836de0aa8cfd6b356f48f
++   term araç zinciri
+
+% 1 1 0 06d8e38023a47f0901ac93be57a1d0d8
+
+@ 0 2 0 051cc009ba3b24200956181d2dbe54d4
++       Kaynak kodu birlikte çalıştırılabilir bir şeye dönüştüren araçlar kümesi, örneğin bir derleyici,
++       bir bağlayıcı ve bir paketleyici; çalıştırıldıkları sürümler ve ayarlarla birlikte.
+
+% 0 1 0 03c8455ac18c96281799bd7fb85a8818
+
+@ 1 0 0 03c8455ac18c96281799bd7fb85a8818
++   term kuyruk
+
+% 1 1 0 045642ff7083d909131e82d8c5719519
+
+@ 0 3 0 06bad87e1839292003574f276184169c
++       Bir iletinin ya da dosyanın ana içeriğinden önce değil, sonra gelen veri; örneğin bir yanıtın
++       gövdesinden sonra gönderilen HTTP trailer'ları ya da bir ZIP arşivinin veya bir PDF dosyasının
++       sonundaki yapı.
+
+% 0 1 0 1967ac390071d53206c66c1548d9e759
+
+@ 0 1 0 14156cc643b4b8c51541cbb7dbd91bde
++   term tür sınıfı
+
+% 1 1 0 19aa6ace76ee9e741a52fb00ee78a778
+
+@ 0 4 0 0b0fd245eeede47006ea08dda07843ca
++       Bir türün sahip olabileceği bir yeteneği, örneğin gösterilebilmeyi, kodlanabilmeyi ya da
++       karşılaştırılabilmeyi tarif eden, o yeteneğe sahip her tür için bir örneği bulunan trait. Örnek bir
++       [bağlamsal değer][contextual value] olarak bulunur; böylece bir tür değiştirilmeden yetenek kazanır. `Color is
++       Showable`, `Color` türünü gösterilebilir kılan örnektir.
+
+% 0 1 0 03f69b0a39f7907f1946afc4f6b396d8
+
+@ 1 1 0 0fe3a420e6e1bc651d9375955327439b
++   term yazı tipi
+
+% 2 1 0 141b5907d5fb7c7504738286643c69f6
+
+@ 0 2 0 0a99e6ff5bc552f30b15a1516c8bd6f6
++       Inter gibi, bir `Typeface` ile adlandırılan, herhangi bir ağırlık, eğim ya da dosyadan bağımsız
++       font ailesi. Bir [yüz][face] ondan tek bir stil seçer.
+
+% 0 1 0 00c8a953fdc869a603f6ccc27ecdaa8c
+
+@ 1 0 0 00c8a953fdc869a603f6ccc27ecdaa8c
++   term varyant
+
+% 1 1 0 077f06241ef53042187aa0d4ccca5fa5
+
+@ 0 2 0 00ac966306e300ec1f4ffb760f7bc2c6
++       Aynı şeyin birkaç alternatif biçiminden biri; örneğin Base64'ün URL için güvenli alfabesi,
++       ayrılmış metnin bir lehçesi ya da bir TEL seçiminin bir alternatifi.
+
+% 0 1 0 108314c2b1db539f042d198a9b8b8f26
+
+@ 1 0 0 108314c2b1db539f042d198a9b8b8f26
++   term görüntü alanı
+
+% 1 1 0 1f8dc04b53f0ef4a031df6ff8bf88a9a
+
+@ 0 2 0 08e2ab96860dbd04099eb40eb073f580
++       Bir şeyin gösterildiği dikdörtgen; örneğin bir tarayıcı penceresinin görünür alanı (`Vw` gibi
++       CSS birimleri bunun kesirleridir) ya da bir SVG görüntüsünün çizildiği alan.
+
+% 0 1 0 13edf8a3c098fb1d0811fc4eed6ab569
+
+% 1 1 0 1dd9a9debe4beb431c75e3dac3343a76
+
+@ 0 3 0 0d0ebdd7349984820ced87947c5a38e3
++       Bir değerin programlar arasında, bir protokolde ya da serileştirilmiş bir biçimde gönderilirken
++       aldığı biçim; Scala'daki biçiminden ayrı olarak: bir alanın gönderildiği ad, bir hatanın
++       gönderildiği kod ya da kodlamasının baytları.

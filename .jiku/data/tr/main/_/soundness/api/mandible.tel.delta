@@ -1,0 +1,155 @@
+jiku 2 language
+
+@ 0 10 0 0b8da8d11482a64100fd984e0e980450
++     - `Classfile`, **bayt kodu** görünümüdür: bir sınıfın metotları, her biri kendi `Bytecode`'u ile;
++       bu, türlendirilmiş bir `Bytecode.Opcode`'a çözülmüş `Bytecode.Instruction`'ların bir listesidir ve
++       her talimat geldiği kaynak satırını ve çalıştıktan sonraki işlenen yığınının bir simülasyonunu taşır.
++       Bir terminalde renkli bir tablo olarak görüntülenir; `disassemble` ise alıntılanmış bir bloğu derler
++       ve bayt kodunu doğrudan geri okur.
++     - `ClassSurface`, **bildirim** görünümüdür: derlenmiş bir tüketicinin bağlandığı adlar, tanımlayıcılar,
++       erişim bayrakları, üst türler ve jenerik imzalar; aynı kaynağın iki derlemesi arasında meşru
++       olarak farklılık gösterebilecek hiçbir şey yer almaz.
++     - `ClasspathIndex`, JVM iç sınıf adlarını, bellekte tutulan bir sınıf kümesi ile bir sınıf yolu
++       üzerinden `ClassSurface`'lerine çözümler ve bir sınıfın üst tür kapanışını dolaşır.
+
+@ 0 3 0 0ee08a845154d0ae0844b790cdac80c4
++     `Bytecode`'u bir terminalde görüntülemek için kapsamda bir `BytecodePalette` gerekir; bu, kaynak
++     başvuruları, kaynak satırları ve yığın çerçevesi için renkleri adlandıran bir `Palette`'tir; varsayılan
++     bir palet sağlanmaz, bu yüzden bir program kendi paletini tanımlar.
+
+@ 0 4 0 18cdc2947e7d4d4306bd79a7b666d269
++       İşlenen yığını bir ölçüm değil, bir simülasyondur: `Bytecode.Opcode#transform`, her işlem kodunun
++       tanımına göre yığına ittiği ve yığından çıkardığı değerleri uygular ve metodun `StackMapTable`'ı onu her dallanma
++       hedefinde sıfırlar. Yığındaki bir başvuru, onu iten talimat bir sınıfı adlandırıyorsa
++       `Frame.L(className)`, adlandırmıyorsa `Frame.L(t"?")` olur.
+
+@ 0 5 0 07ddced7231d40600949fa9125ffe28a
++       Görüntüleme için kapsamda bir `BytecodePalette` gerekir: `bytecode.teletype`, kaynak konumu,
++       ofset, işlem kodu (`Opcode#cost`'a göre renklendirilmiş) ve yığından oluşan dört sütunlu bir tablodur;
++       `bytecode.printable` ise onu yazdırır. `#linearize`, bir metodun yaptığı statik ve fiilen statik
++       çağrıları sınırlı bir derinliğe kadar çağrılanların bayt koduna izler; sıcak bir yolun
++       tam talimat dizisi bu sayede tek bir listede görülür.
+
+@ 0 13 0 1b878b1ee98f0c2b124af179d5a8484e
++   entry .teletypeable   bayt kodunu renkli bir tablo olarak görüntüler: kaynak satırı, ofset, işlem kodu ve yığın
++       Bir `BytecodePalette` gerektiren `Teletypeable` given'ı. Talimat başına bir satır: talimatın bir
++       satırı başlattığı yerde kaynak dosya ve satır (paletin `bytecode` ve `sourceCode` renklerinde),
++       alt simgeler olarak bayt ofseti, `Opcode#cost`'una göre renklendirilmiş işlem kodu
++       ve paletin `outline` renginde çerçevelenmiş simüle edilmiş yığın. Tablo
++       160 sütun için düzenlenir.
++   entry .printable   bir bayt kodu listesini `Printable` olarak yazdırır
++       `.teletypeable`'ın tablosunu yazdırıldığı terminal için görüntüler; bir
++       `BytecodePalette` gerektirir.
++   entry .stack   simüle edilmiş bir işlenen yığınını, bir `List[Bytecode.Frame]`'i, tek satırda görüntüler
++       Bir yığın için `BytecodePalette` gerektiren `Teletypeable` given'ı: çerçeveler en alttan başlayarak
++       gösterilir, `┊` ile ayrılır ve paletin `outline` renginde `┃` ile çerçevelenir.
++   entry .Frame   işlenen yığınının bir yuvası ya da bir doğrulama türü: bir ilkel, bir başvuru ya da bir dizi
+
+@ 0 13 0 1cc34da723a254610d5bb2b33448ad80
++         `Bytecode#linearize`'ın döndürdüğü listenin öğesi. `#depth`, metodun kendi talimatları için
++         `0`'dır ve bir çağrılana izlenen her çağrı için bir artar;
++         `#source` çağrılanı `owner.method` olarak adlandırır ve `0` derinliğinde boştur;
++         `#instruction` talimatın kendisidir. Bir `List[Linearized]`, bir
++         `BytecodePalette` ile girintili bir liste olarak görüntülenir.
++     entry .teletypeable   doğrusallaştırılmış bir listeyi, her derinlik düzeyi için iki boşluk girintiyle görüntüler
++         `List[Bytecode.Linearized]` için bir `BytecodePalette` gerektiren `Teletypeable` given'ı:
++         her satır derinliğine göre girintilenir, önüne paletin `bytecode` renginde kaynak metodu
++         eklenir ve ardından işlem kodu gelir.
++     entry #depth   talimatın kaç çağrı derinlikte olduğu: listelenen metodun kendisinde `0`
++     entry #source   talimatın inline edildiği `owner.method` ya da `0` derinliğinde boş
++     entry #instruction   talimat
++   entry .Opcode   her JVM talimatı bir enum durumu olarak, işlenenleri çözülmüş
+
+@ 0 29 0 18f2f9ecf9c755680d3f13141754a3ad
++         Bir işlem kodu, bileşik bir adın parçaları arasında `·` ve sabitler ile yuvalar için alt simgelerle
++         yazılan anımsatıcısı (`a·load₀`, `i·const₋₁`, `dup²∕₁`) ve ardından işlenenleri olarak
++         `Showable`'dır; ayrıca anımsatıcıyı `#cost`'a göre renklendiren ve işlenenleri italik yapan
++         `Teletypeable`'dır. Her iki given da companion nesnesinde anonimdir, bu yüzden
++         her zaman kapsamdadır. Bir `Opcode`, JDK'nın talimat modelinden
++         `.apply` ile okunur.
++     entry .apply   bir `java.lang.classfile.Instruction`'ı bir `Opcode`'a çözer
++         `Opcode(instruction, labels)`, JDK'nın talimat nesnesini işlem kodunun enum durumuna eşler
++         ve işlenenlerini çözer. `labels`, kodun `Label`'larını bayt ofsetlerine eşler;
++         böylece bir dallanmanın `target`'ı bir ofset olur; etiketi eşlemde bulunmayan bir talimat
++         `0` alır. Çözücünün tanımadığı bir işlem kodu bir paniktir.
++     entry #cost   talimatın kabaca göreli maliyeti, `0` ile `3` arasında
++         Bir listeyi renklendirmek için kullanılan kaba bir sıralama: sabitler, yüklemeler, saklamalar, yığın
++         karıştırmaları ve genişletici dönüşümler için `0`; aritmetik, karşılaştırmalar, koşullu
++         dallanmalar ve statik ya da özel çağrılar için `1`; dizi erişimleri, alan erişimleri, dönüştürmeler,
++         koşulsuz atlamalar, dönüşler ve sanal çağrılar için `2`; switch'ler, bellek ayırmaları,
++         monitörler, `athrow`, arayüz ve dinamik çağrılar için `3`.
++     entry #describe   bildiği işlem kodları için, talimatın ne yaptığının tek satırlık bir açıklaması
++         Sabit ve itme talimatlarını ve ayrılmış işlem kodlarını sözcüklerle açıklar —
++         `push the int constant 1` — geri kalanlar için `unrecognized` verir.
++     entry #highlight   talimatın `#cost`'u için renk; deniz mavisinden (`0`) kızıla (`3`)
++     entry #transform   önceki yığın verildiğinde, bu talimattan sonraki işlenen yığını
++         Yığın simülasyonu: talimatın tükettiğini çeker ve ürettiğini iter;
++         bir `int` sonucu için `Frame.I`, bir `new` nesnesi ya da sınıf türünde yüklenmiş bir alan için
++         `Frame.L(name)`, talimatın adlandıramadığı bir başvuru için `Frame.L(t"?")` ve bir çağrı için
++         metodun dönüş çerçevesi (tanımlayıcısından ayrıştırılır) kullanılır. Yığında en üstteki
++         öncedir. Boş bir yığında `Dup` başarısız olur; gerektiğinden kısa bir yığındaki karıştırma
++         yığını olduğu gibi bırakır.
++   entry .Error   derlenmiş sınıf dosyası açılamadığında ya da okunamadığında `disassemble` tarafından bildirilir
+
+@ 0 52 0 0b0368f959f131e6119b2e76bb61a65d
++     entry #kind   `Kind.Method` ya da `Kind.Field`
++     entry #name   üyenin derlenmiş adı
++     entry #descriptor   JVM tanımlayıcısı: bir metodun `(params)result`'ı ya da bir alanın türü
++     entry #flags   `access_flags` bit maskesi
++     entry #signature   jenerik `Signature` özniteliği; silme, yeniden derleyen bir tüketicinin ihtiyaç duyduğunu kaybettiği için tutulur
++     entry #exceptions   `Exceptions` özniteliğinin iç adları, sıralı; bir alan için `Nil`
++     entry #constant   `static final` bir alanın `ConstantValue`'su, `class:value` olarak, örneğin `java.lang.Integer:1`
++         Sabitin sınıfı değeriyle birleştirilir, çünkü `Integer` olarak `1` ile `String` olarak `"1"`
++         `toString`'leri çakışan farklı sözleşmelerdir.
++     entry #selector   üyenin sınıfı içindeki anahtarı: ad ve tanımlayıcı, bir metot için `#`, bir alan için `.` önekli
++         İşaret, aynı adlı bir metodu ve bir alanı ayrı tutar, tanımlayıcı ise aşırı yüklemeleri
++         ayrı tutar; böylece bir seçici bir sınıfın tek bir üyesini tanımlar.
++     entry #public   `ACC_PUBLIC`'in ayarlı olup olmadığı
++     entry #protect   `ACC_PROTECTED`'in ayarlı olup olmadığı
++     entry #priv   `ACC_PRIVATE`'in ayarlı olup olmadığı
++     entry #static   `ACC_STATIC`'in ayarlı olup olmadığı
++     entry #finl   `ACC_FINAL`'ın ayarlı olup olmadığı
++     entry #abstrakt   `ACC_ABSTRACT`'ın ayarlı olup olmadığı
++     entry #bridge   `ACC_BRIDGE`'in ayarlı olup olmadığı: derleyicinin ürettiği bir köprü metot
++     entry #synthetic   `ACC_SYNTHETIC`'in ayarlı olup olmadığı
++     entry #visible   üyenin `public` ya da `protected` olup olmadığı: paketinin dışından bağlanabilir
++     entry #inlinable   bir tüketicinin derleyicisinin bu alanın değerini kendi sabit havuzuna zaten kopyalamış olup olamayacağı
++         İlkel ya da `String` türünde, `#constant`'ı olan `static final` bir alan için doğrudur:
++         JLS'nin kurallarına göre bir derleyici böyle bir sabiti her kullanımda inline eder; bu yüzden
++         değerini değiştirmek bağlanmayı bozmaz, ancak tüketiciler yeniden derlenene dek
++         davranışlarını değiştirir. Başka herhangi bir alandaki `ConstantValue` inline edilmez, bu yüzden
++         özniteliğin tek başına varlığı ölçüt değildir.
++   entry .apply   bir sınıf dosyasının baytlarını `ClassSurface`'ine ayrıştırır
++       `ClassSurface(data)`, sınıf dosyasını `java.lang.classfile` aracılığıyla okur ve yalnızca
++       bağlanma yüzeyini tutar. Alanlar imzaları ve sabitleriyle, metotlar imzaları ve
++       istisnalarıyla okunur; üyeler `Member#selector`'a, arayüzler ada göre
++       sıralanır. Baytlar saklanmaz.
++   entry #name   sınıfın iç adı, `scala/Option`
++   entry #flags   sınıf dosyasının kaydettiği şekliyle sınıfın `access_flags` bit maskesi
++   entry #superclass   üst sınıfın iç adı ya da `java/lang/Object`'in kendisi için `Unset`
++   entry #interfaces   doğrudan gerçeklenen arayüzlerin iç adları, sıralı
++   entry #signature   varsa, sınıfın jenerik `Signature` özniteliği
++   entry #members   `Member#selector`'a göre sıralı alanlar ve metotlar
++   entry #innerFlags   iç içeyse, `InnerClasses` özniteliğinin bu sınıf için kaydettiği bayraklar
++       İç içe bir sınıfın kendi `access_flags`'i dış görünümü gösterir; burada `protected` bir üye
++       sınıf ne public ne de protected'dır; gerçek erişilebilirliği, kapsayan sınıfın onun için
++       tuttuğu `InnerClasses` girdisindedir ve bu onu geri okur. Üst düzey bir sınıf için
++       `Unset`.
++   entry #interface   sınıfın bir arayüz olup olmadığı (`ACC_INTERFACE`)
++   entry #isFinal   sınıfın final olup olmadığı (`ACC_FINAL`)
++   entry #synthetic   sınıfın derleyici tarafından üretilip üretilmediği (`ACC_SYNTHETIC`)
++   entry #access   erişilebilirliği belirleyen bayraklar: varsa `#innerFlags`, yoksa `#flags`
++   entry #visible   `#access` bayraklarına göre sınıfın `public` ya da `protected` olup olmadığı
++   entry #supertypes   doğrudan adlandırılan üst türler, önce üst sınıf, sonra arayüzler
++       JVM'nin kendi çözümlemesinin izlediği sıra ve kalıtılan üyelerin
++       `ClasspathIndex#closure` tarafından anahtarlandığı sıra.
++   entry #member   verilen bir `Member#selector`'a sahip üye ya da `Unset`
+
+@ 0 7 0 0f223e2abf2e13d417d5e733343937c7
++ entry .BytecodePalette   bir bayt kodu listesinin görüntülendiği renkler
++     sRGB'de, her paletin sahip olduğu `background` ve `foreground` renklerine ek olarak üç renk içeren bir `Palette`: kaynak dosya başvurusu ve
++     doğrusallaştırılmış bir talimatın geldiği metot için `bytecode`; satır numaraları için `sourceCode`; ve
++     yığın sütununun çerçevesi için `outline`. Bir `Bytecode`'u, bir `List[Bytecode.Frame]`'i ya da bir
++     `List[Bytecode.Linearized]`'ı `Teletype` olarak görüntülemek için kapsamda bir `BytecodePalette` bulunmalıdır;
++     kütüphane varsayılan bir palet sağlamaz, bu yüzden bir program kendisininkini tanımlar. İşlem kodu renkleri
++     palette yer almaz: maliyete göre `Bytecode.Opcode#highlight`'tan gelir.

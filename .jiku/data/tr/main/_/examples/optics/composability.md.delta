@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 3 0 13a897fb3f83882d10c8f99872d7e849
++ Bir mercek JSON hakkında, JSON da mercekler hakkında hiçbir şey bilmez; yine de ayrıştırılmış bir belge,
++ bir case class'ı güncelleyen yol ve atamayla güncellenir. Gerektirdiği tek içe aktarma, bir belgenin
++ içine adla erişme iznidir.
+
+% 0 1 0 15a3e10b6543ef710cb936675067c7f7

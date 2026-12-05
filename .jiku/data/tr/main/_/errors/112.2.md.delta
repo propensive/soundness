@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 17865cfa67e63e6002b670cbecdd36e5
++ Çerçeveleme ayrıştırıcısının tanımadığı bir başlıkla
++ karşılaşıldı (yalnızca `Content-Type` ve `Content-Length` başlıklarına
++ izin verilir).

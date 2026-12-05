@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 15 0 1a577346faef63ba19f24433df1356b1
++ - [JSON](json.md) — ayrıştırma, türlü erişim, kurma, şemalar ve doğrulama
++ - [YAML](yaml.md) — ayrıştırma, etiketler, çapalar ve kodlama
++ - [XML](xml.md) — düğümler, ad alanları, XPath ve şemalar
++ - [CBOR](cbor.md) — etiketler ve tanılama gösterimiyle, JSON benzeri ikili kodlama
++ - [CSV](csv.md) — case class'lara çözülen satırlar, başlıklar ve biçimler
++ - [TEL](tel.md) — girintiye dayalı veri dili, şemaları ve düzenlenmesi
++ - [Protocol Buffers](protobuf.md) — iletiler, alanlar ve uyumluluk
++ - [Markdown](markdown.md) — ayrıştırma, işleme ve geri yazma
++ - [Taban Kodlaması](base-encoding.md) — Base64, onaltılık ve diğer alfabeler
++ - [İkili Veri](binary-data.md) — ikili bir yerleşimi tanımlama, okuma ve yazma
++ - [Sıkıştırma](compression.md) — değerleri ve akışları sıkıştırmak
++ - [Arşivler](archives.md) — ZIP, tar ve ar
++ - [Karma](hashing.md) — özetler, sağlama toplamları ve hızlı karma
++ - [Kriptografi](cryptography.md) — şifreleme, imzalama, anahtarlar ve sertifikalar
++ - [Medya Türleri](media-types.md) — medya türleri ve kendi medya türünü bilen türler

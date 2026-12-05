@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 9 0 0f6144a32db2212a0b94e9d24402e088
++ column  Verdiği
++ row  `Uuid()`  kapsamdaki `Random`'dan alınan yeni, rastgele bir tanımlayıcı
++ row  `uuid"…"`  kod derlenirken denetlenen bir sabit tanımlayıcı
++ row  `Uuid.parse(text)`  tanımlayıcı ya da bildirilen bir `Uuid.Error`
++ row  `Uuid.extract(text)`  `Optional` bir tanımlayıcı; `Uuid(id)` bir örüntü olarak aynısıdır
++ row  `id.text`  kanonik metin
++ row  `id.in[Data]`  en anlamlı yarısı önce gelen on altı bayt
++ row  `id.msb`, `id.lsb`  en anlamlı ve en az anlamlı 64 bit
++ row  `a ^ b`, `~a`  iki tanımlayıcının dışlayıcı veyası ve birinin tersi
+
+@ 0 4 0 1242b0e2d60bf27801eb0b791e38cecb
++ `Uuid()` her seferinde farklı, yeni ve rastgele bir tanımlayıcı üretir. Kapsamdaki `Random`'dan
++ beslenir; bu yüzden kaynağını bir içe aktarmanın seçtiği bir `stochastic` bloğu içinde çağrılır: tahmin edilmesi
++ zor olması gereken bir tanımlayıcı için güvenli bir kaynak, bir testin yeniden görmesi gereken bir tanımlayıcı için
++ tohumlanmış bir kaynak.
+
+% 0 3 0 118da8fef94429a91b6a8b0f6346dde8

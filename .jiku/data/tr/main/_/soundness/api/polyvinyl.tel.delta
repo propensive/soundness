@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 5 0 13814946ae99b7081ff36a8c97741498
++     **Derleme sırası.** Makrolar, çağrı yeri derlenirken belirtim nesnesini değerlendirir
++     ve sınıfını derleyicinin sınıf yolu üzerinden yükler; bu yüzden nesne, `record` ya da `tuple`'ını
++     çağıran koddan önce derlenmiş olmalıdır: kendine ait bir dosyada
++     bildirilmelidir. Derleyici bunun için tek bir çalıştırmadaki ayrı dosyaları sıralar ve çağıran birimi
++     nesne üretilene dek askıya alır; ikisini birden içeren tek bir dosya sıralanamaz.
+
+@ 0 9 0 07f7b98d2ffbfb6415ef0830da83f30a
++   entry .apply   yalnızca değerin bir fonksiyonundan bir örnek
++       `Intensional(accessor)`, üyenin parametrelerini yok sayan bir örnek oluşturur. Etiket,
++       biçim, köken ve sonuç türleri, tanımladığı given'ın beklenen türünden
++       gelir.
++   entry .parametric   değerin ve üyenin parametrelerinin bir fonksiyonundan bir örnek
++       Okunuşu parametrelerine bağlı olan bir tür etiketi için, sınırlı bir tamsayı ya da bir
++       örüntü gibi: fonksiyon `Specification.Member.Value`'nun `params`'ını olduğu gibi alır.
++   entry #Self   bu örneğin okuduğu tür etiketi, `"text"` gibi değişmez bir `String` türü
++   entry #transform   köken türünden, üyenin parametreleriyle tek bir değer okur

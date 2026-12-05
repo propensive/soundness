@@ -1,0 +1,86 @@
+jiku 2 language
+
+@ 0 5 0 1d95043b21f001b20e9b252716e016de
++       `throwUnsafely`, `uncheckedErrors` ve `fatalErrors` izlenen yetenekler değil,
++       saf değerlerdir: kapsamsız bir fırlatma (ya da yerinde sonlandırma) hiçbir dönüş noktası tutmaz ve
++       izlenen bir ortam taktiği ya türetilmiş bir kodeğin sentezlenmiş thunk'ı içinde düzey denetiminde başarısız olur
++       ya da onun üzerinden hata bildiren her lambda tarafından yakalanırdı. `throwSafely` ise
++       altında fırlattığı `CanThrow` kanıtını yakalayan, kapsamlı olandır.
+
+@ 0 9 0 1c6ee2b8e473f43f036ff0afbadcc4cb
++   entry .fatalErrors   `Fatal` olarak işaretlenmiş hatalar için süreci hatanın `Exit` durumuyla sonlandırır
++       Hangi durumla çıkılacağını söyleyen bir `is Fatal` given örneğine sahip her hata türü için saf bir
++       `FatalTactic[exception]^{}`. Devam etmenin anlamlı bir yolu olmayan
++       başlatma sırasındaki başarısızlıklara uygundur.
++   entry .uncheckedErrors   `Unchecked` olarak işaretlenmiş her hatayı işlenmeden fırlatır
++       Silinmiş bir `error is Unchecked` given örneğine sahip her hata için saf bir `UncheckedTactic[error]^{}`.
++       Hata bir yığın iziyle (`Diagnostics.capture`) fırlatılır. Hataları işlenmeye değmeyen
++       — pratikte imkânsız bir başarısızlık — bir türün, yine de bildirilmiş olarak,
++       her noktada bir işleyici olmadan bildirilmesini sağlar.
+
+@ 0 4 0 069f0fc6110d3f1d0c0d877f6e696a36
++     Bir `raises` çağrısıyla ilklendirilen bir `val`, bağlam fonksiyonu türünü değil sonuç türünü
++     alır: taktik çağrıda çözümlenir. Metot sonucu `S
++     raises E` olan bir tür sınıfı örneği yakalama denetimi altında yazılamaz (her `?=>` yeni bir kök üretir); böyle
++     bir örnek bunun yerine `Tactic[E]` değerini bir `using` parametresi olarak alır.
+
+@ 0 6 0 18df243bedb238eb0f3a514dd891c298
++ entry .raising   `success raising (E1, E2)`: bir demetteki her hata için bir `raises`, bir eşleme türü olarak
++     `result raising (Io.Error, Number.Error)`, `Tactic[Io.Error] ?=>
++     Tactic[Number.Error] ?=> result` türüne, demet olmayan bir `raising E` ise `Tactic[E] ?=> result` türüne indirgenir.
++     `soundness` şemsiye modülüne dışa aktarılmaz ve henüz `raises` yerine geçemez: bir metodun dönüş türünde
++     bir bağlam fonksiyonuna indirgenen bir eşleme türü, modüller arası bir kullanım noktasında derleyiciyi çökertir;
++     bu yüzden yazılacak biçim, her hata için bir kez zincirlenen `raises` biçimidir.
+
+@ 0 7 0 0c03935dd53fe4d9077587189f3bb4db
++ entry .raise   bir hata bildirir ve devam eder: değeri koruyan bildirim
++     `raise(error)`, kapsamdaki `Emit[error]^` üzerinde `record` çağırır ve `Unit` döndürür. Hızlı
++     başarısız olan bir taktik altında (`throwUnsafely`, `safely`, `attempt`…) denetim asla geri gelmez;
++     biriktiren bir taktik altında (`accrue`, `track`, `validate`, `handle`) gelir, böylece kod devam eder
++     ve çevreleyen kapsamın sonucu sonunda biriken hatalar lehine
++     atılır. Hata, taktiğin kendi `Diagnostics` değeriyle kurulan bir `Diagnostics ?=> error` thunk'ıdır;
++     bu yüzden hata bildiren bir metodun kendine ait bir `Diagnostics` değerine ihtiyacı yoktur.
+
+@ 0 8 0 1694ccd32b417576123f86115a9e245f
++ entry .capture   başarısız olması beklenen bir bloğu çalıştırır ve bildirdiği hatayı döndürür
++     `capture[error](block)`, bloğu bir `EitherTactic` ile değerlendirir ve kaydettiği ya da
++     onunla durdurduğu `error`'ı döndürür. Başarılı olan bir blok kendi başına bir başarısızlıktır — test
++     yanlış şeyi denetliyordu — ve üretilen değeri taşıyan `Expectation.Error` ile durdurur:
++     varsa kapsamdaki `Tactic[Expectation.Error[success]]` aracılığıyla, yoksa onu
++     fırlatarak. `capture`'ın kendisi için hiçbir şeyin içe aktarılması gerekmez: kapsamda hiçbir
++     `Diagnostics` yoksa hatalarının yığın izi olmaz. Yakalanan türden olup bildirilmek yerine
++     fırlatılan bir istisna da yakalanır; diğer her istisna yayılır.
+
+@ 0 2 0 19dcaf80b8f927b00f69a99035e74e04
++ entry .captured   taktiğini bulduktan sonra `capture`'ın genişlediği şey
++     Doğrudan kullanım için değildir: `capture` inline'dır ve bunu çağırmadan önce taktiğini celbeder.
+
+@ 0 5 0 15579c0008a68d830187c5dc23516413
++ entry .Venturer   bir `venture` bloğunun aldığı tek yetenek: aynı zamanda `Guard` değeri olan taktiği
++     `Venturer[error]`, `Tactic[error] & Guard` türüdür: girişimin sınırlandırıcı taktiği ile kendi
++     atlama kapsamı tanığı aynı nesnedir ve bir kez geçirilir, çünkü aynı yetenek ayrım denetimi altında
++     iki kez geçirilemez. Adlandırılmış bir takma addır, çünkü parantez içindeki yakalayan bir
++     kesişim, bağlam fonksiyonu konumunda ayrıştırılamaz.
+
+@ 0 8 0 046102469eaa90c203b35626f8884a88
++   entry .ambient   `strategies.throwUnsafely` ardındaki saf `ThrowTactic[Hazard]^{}`
++       `unsafeExceptions.canThrowAny` gibi saf bir değerdir: kapsamsız bir fırlatma hiçbir dönüş
++       noktası tutmaz ve izlenen bir ortam taktiği ne bir türetmenin sentezlenmiş thunk'ını
++       ne de onun üzerinden hata bildiren bir lambdayı karşılayabilirdi.
++   entry #diagnostics   `Diagnostics.capture`: fırlatılan bir hata yığın izini taşır
++   entry #record   hatayı fırlatır
++   entry #abort   hatayı fırlatır
++   entry #certify   etkisiz: fırlatılan bir hata zaten kaçmıştır
+
+@ 0 3 0 0679a88a64b25b290c047f041bf9746d
++       Bir `boundary.Label[Optional[success]]` üzerinde bir `Tactic[error]`: `record` ve `abort` ikisi de
++       bloğun dışına `Unset` ile çıkar ve hata asla somutlaştırılmaz; bu yüzden
++       `Diagnostics.omit` ile kurulur.
+
+@ 0 1 0 167665fcafa3cc1501b8b9786ffd0964
++ entry .HaltTactic   makrolar için bir taktik: bir hata, etiketli iletisiyle derlemeyi durdurur
+
+@ 0 3 0 0c2a11c5619839640e62ed9763b9c96e
++       `error is Fatal`, bir hatayı sürecin sonlanacağı `Exit` durumuna eşler;
++       `strategies.fatalErrors` altında böyle bir hatayı bildirmek süreci sonlandırır. Devam etmenin
++       anlamlı bir yolu olmayan başlatma sırasındaki başarısızlıklara uygundur.

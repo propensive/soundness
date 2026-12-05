@@ -1,0 +1,85 @@
+jiku 2 language
+
+@ 0 82 0 063bdd0cce97eed51eab92383b1b71db
++         Bir wisteria `Derivable[Inspectable]`. Bir çarpım türü `Name(field:value ╱ …)` olarak gösterilir;
++         her alan kendi statik türünün örneğiyle gösterilir, alanı olmayan bir case object ise
++         yalın adıyla; bir demet adı ve etiketleri atlar. Bir toplam türü, değerin hangi varyant olduğunu
++         gösterir. `derived`, `Reflection`'ı olan her tür için ona ulaşır, `Inspectable.enumeration` ise
++         her Scala `enum`'ı için.
++     entry .conjunction   bir çarpım türünün gösterimi: adı ve etiketli alanları
++     entry .disjunction   bir toplam türünün gösterimi: varyantının gösterimi
++   entry .char   bir `Char`'ı tırnaklı, kaçışlı bir literal olarak, `'x'` biçiminde gösterir
++   entry .int   bir `Int`'i onluk tabanda gösterir
++   entry .long   bir `Long`'u `L` sonekiyle, `3L` biçiminde gösterir
++   entry .byte   bir `Byte`'ı `3.toByte` olarak gösterir
++   entry .short   bir `Short`'u `3.toShort` olarak gösterir
++   entry .string   bir `String`'i kaçışlı bir dize literali olarak, `"…"` biçiminde gösterir
++   entry .text   bir `Text`'i kaçışlı bir `t"…"` literali olarak gösterir
++       Her kontrol karakteri ve tırnak Scala'nın kaçışlayacağı gibi kaçışlanır, kaçış karakteri ise
++       `\e` olarak; böylece yeni satır içeren bir metin, `\` ve `n` içeren bir metinden ayırt edilebilir
++       ve gösterim koda geri yapıştırılabilir.
++   entry .float   bir `Float`'ı `F` sonekiyle, sonsuzluklarını ve NaN'ı ise adlarıyla gösterir
++   entry .double   bir `Double`'ı, sonsuzluklarını ve NaN'ı adlarıyla (`Double.NaN`) gösterir
++   entry .boolean   bir `Boolean`'ı, `Affirmation` gerektirmeden, `true` ya da `false` olarak gösterir
++   entry .unit   `()` gösterir
++   entry .bigInt   bir `BigInt`'i `BigInt(42)` olarak gösterir
++   entry .bigDecimal   bir `BigDecimal`'ı `BigDecimal(1.5)` olarak gösterir
++   entry .unset   `Unset`'i `○` olarak gösterir
++   entry .reflectEnum   statik türü `reflect.Enum` olan bir değeri `toString`'iyle gösterir
++       Yalnızca türü doğrudan `reflect.Enum` olan, yansıması bulunmayan bir değer için; türü bilinen bir
++       enum'a ait bir değer `.enumeration` tarafından yapısal olarak gösterilir.
++   entry .enumeration   herhangi bir Scala `enum`'ının gösterimini alan etiketleriyle türetir: `Circle(radius:5)`
++       Her enum'ın sahip olduğu ödünç `Showable` gösteriminden (etiketleri kaybederdi) önceliklidir,
++       ancak kendine ait bir örnek tanımlayan bir enum'a öncelik tanır.
++   entry .tuple   bir demeti, her öğesini statik türünün örneğiyle, `(a ╱ b)` olarak gösterir
++       Inline'dır, çünkü celbetme noktasında bilinen öğe türlerini dolaşır. Türü öğeleri bilinmeyen
++       yalın bir `Tuple` olan bir değer, `“…”` ile işaretlenmiş `toString`'i olarak gösterilir.
++   entry .namedTuple   adlandırılmış bir demeti `(name:a ╱ age:b)` olarak gösterir
++       Adlandırılmış bir demet, `Derivation`'ın içini göremediği opak bir takma addır; bu yüzden
++       kendine ait bu örneğe sahiptir. Yerel örneği olmayan bir öğe kendi başına geri düşer.
++   entry .u8   bir `U8`'i `ᵘ⁸` sonekiyle gösterir: `200ᵘ⁸`
++   entry .u16   bir `U16`'yı `ᵘ¹⁶` sonekiyle gösterir
++   entry .u32   bir `U32`'yi `ᵘ³²` sonekiyle gösterir
++   entry .u64   bir `U64`'ü `ᵘ⁶⁴` sonekiyle gösterir
++   entry .s8   bir `S8`'i `ˢ⁸` sonekiyle gösterir
++   entry .s16   bir `S16`'yı `ˢ¹⁶` sonekiyle gösterir
++   entry .s32   bir `S32`'yi `ˢ³²` sonekiyle gösterir: `-7ˢ³²`
++   entry .s64   bir `S64`'ü `ˢ⁶⁴` sonekiyle gösterir
++   entry .b8   bir `B8`'i `ᵇ⁸` sonekiyle iki büyük harfli onaltılık basamak olarak gösterir: `2Fᵇ⁸`
++   entry .b16   bir `B16`'yı `ᵇ¹⁶` sonekiyle sıfırla doldurulmuş dört onaltılık basamak olarak gösterir
++   entry .b32   bir `B32`'yi `ᵇ³²` sonekiyle sıfırla doldurulmuş sekiz onaltılık basamak olarak gösterir
++   entry .b64   bir `B64`'ü `ᵇ⁶⁴` sonekiyle on altı onaltılık basamak olarak gösterir
++   entry .f32   bir `F32`'yi `ᶠ³²` sonekiyle, sonsuzluklarını ise `∞` ve `-∞` olarak gösterir
++   entry .f64   bir `F64`'ü `ᶠ⁶⁴` sonekiyle gösterir: `3.5ᶠ⁶⁴`
++   entry .q32   bir `Q32` rasyonel sayısını `ʳ³²` sonekiyle bir kesir olarak gösterir: `3/4ʳ³²`
++   entry .q64   bir `Q64` rasyonel sayısını `ʳ⁶⁴` sonekiyle bir kesir olarak gösterir
++   entry .bcd   bir `Bcd` ondalık sayısını `ᵇᶜᵈ` sonekiyle gösterir
++   entry .decimal   bir `Decimal`'ı `ᵈ` sonekiyle gösterir: `3.14ᵈ`
++   entry .ordinal   bir `Ordinal`'ı bir tabanlı olarak, İngilizce sonekiyle gösterir: `1ˢᵗ`, `3ʳᵈ`, `11ᵗʰ`
++       Bir tabanlı sayı, bir programcının saydığı sayıdır; sıfır tabanlı biçim bir gerçekleştirim
++       ayrıntısıdır ve onu göstermek her gösterimi bir eksik yapardı.
++   entry .interval   bir `Interval`'ı `1ˢᵗ‥5ᵗʰ` olarak, boşsa `∅` olarak gösterir
++   entry .span   bir `Span`'i biçimine göre gösterir: `⟪∅⟫`, `⟪@4+5⟫`, `⟪4:8+5⟫`, `⟪4‥8⟫` ya da `⟪4:8‥6:2⟫`
++       Bir `Span`, beş aralık türünden birini bir `Long`'a sığdırır: boş, bir konum ve uzunluk, bir satır,
++       sütun ve uzunluk, tam satırlardan oluşan bir aralık ya da bir alan. Sayılar bir tabanlıdır.
++   entry .memory   bir `Memory` miktarını hiç yuvarlamadan, tam olarak `4194304B` biçiminde gösterir
++   entry .digit   bir `Digit`'i `ᵈᵍ` sonekiyle gösterir
++   entry .message   bir `Message`'ı `m"…"` olarak gösterir
++   entry .set   bir `Set`'i `{a, b}` olarak gösterir
++   entry .map   bir `Map`'i, girdilerinin anlamlı bir sırası olmaksızın, `{k → v, …}` olarak gösterir
++   entry .ledger   bir `Ledger`'ı ekleme sırasıyla `⟦k → v, …⟧` olarak gösterir
++       Bir `Map`'ten farklı ayraçlarla gösterilir, çünkü bir `Ledger`'ın sırası anlamlıdır, bir
++       `Map`'inki ise değildir ve gösterim, değerin hangisi olduğunu söylemelidir.
++   entry .sequence   bir `Sequence`'i `⟨ 1 2 3 ⟩` olarak gösterir
++   entry .list   bir `List`'i `[a, b]` olarak gösterir
++   entry .populatedList   bir literal gibi dolu olduğu bilinen bir `List` değerini `.list` gibi görüntüler
++   entry .populatedSet   dolu olduğu bilinen bir `Set` değerini `.set` gibi görüntüler
++   entry .array   bir Scala array'ini öğe türü ve alt simge indisleriyle `⦋…⦌` olarak gösterir
++       Önek, JVM öğe türünü (`Int` için `🅸`, nesneler için `🅻`, …) ve boyutu adlandırır;
++       her öğenin önünde alt simge basamaklarla indisi yer alır.
++   entry .arraySeq   değişebilir bir `ArraySeq`'i, `⦌ₛ` ile kapanan bir array olarak gösterir
++   entry .stream   bir `Chain`'i tembel olarak, hiç zorlamadan gösterir: `1 ⋰ 2 ⋰ 3 ⋰ ..?`
++       En fazla üç zorlanmış öğe gösterir; zorlanmamış bir kuyruk `∿∿∿`, son ise `⯁` olur.
++   entry .frozenArray   dondurulmuş bir `Array[element]^{}`'yi alt simge indislerle `⁅…⁆` olarak gösterir
++   entry .option   bir Scala `Option`'ını `Some(3)` ya da `None` olarak gösterir
++   entry .none   `None` gösterir

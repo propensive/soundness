@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 05f3800cbe100b1608128bf5e66aadc9
++       `Hex` object'i aynı zamanda metin olarak yazılmış onaltılık bir sayı için bir çıkarıcıdır (`.unapply`).
++   entry .unapply   onaltılık bir sayı olan metinle eşleşir, değerini bir `Int` olarak verir
++       `case Hex(n)`, `Numerals.int(text, 16)`'nın okuduğu metinle — her iki büyüklükte ASCII onaltılık
++       basamaklar, isteğe bağlı bir işaretle — eşleşir ve değerini bağlar; başka herhangi bir metin ya da bir
++       `Int` için çok büyük bir sayı eşleşmez.

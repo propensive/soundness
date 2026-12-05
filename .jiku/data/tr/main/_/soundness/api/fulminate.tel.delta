@@ -1,0 +1,106 @@
+jiku 2 language
+
+@ 0 11 0 08192d9d5c0c28d8071c75301139abd5
++       Bir hata, bolt kodunu oluşturan üç numarayla tanımlanır. `module`, hatanın bulunduğu
++       kütüphanenin numarasıdır; `doc/errors` içindeki `bolt.tel` bu numarayı kaydeder;
++       `number`, hatanın o kütüphane içindeki kendi numarasıdır; hata türü yazıldığında boştaki
++       bir sonraki numaradır ve asla yeniden kullanılmaz (emekliye ayrılan bir numara, işaretlenmiş olarak kayıtta kalır);
++       `variant` ise hatanın nedeninin numarasıdır — `Reason` case'inin `number`'ı; bu enum
++       `Clarification`'ı genişletir — ya da hatanın nedeni yoksa 0'dır. Hata,
++       nedeni ve olağan çareleriyle birlikte `doc/errors/<module>.<number>.md` adresinde belgelenir;
++       böylece bir kullanıcının raporundaki `↯/s.25.1` tahmin edilmek yerine aranıp bulunabilir.
++       `Error(message)` olarak yazılan bir hatada `module = 0`'dır: kodu yoktur ve `getMessage` yalnızca
++       iletisidir. Kod, `↯/s.25.1.2` biçimindedir ve `#labelled`'ın, `getMessage`'ın ve
++       derleme zamanındaki bir `halt` iletisinin başında yer alır.
+
+@ 0 11 0 072a024119b770ae1336e2dc3698d53a
++   entry #fullClass   hata sınıfının tam nitelikli adı, bölümleri olarak
++   entry #className   hata sınıfının yalın adı
++   entry #component   sınıf adının ilk bölümü: onu tanımlayan kütüphane
++       Sınıfın tam nitelikli adının ilk bölümü; bir Soundness hatası için bu, üst düzey pakettir.
++       Bir yığın izi, hatanın nereden geldiğini söylemek için onu hatanın sınıfıyla birlikte
++       adlandırır; hiçbir iletinin önüne eklenmez.
++   entry #errorCode   metin olarak kod, `↯/s.25.1` ya da `↯/s.25.1.2`; numarasız bir hata için boş
++   entry #colourCode   ANSI renkleriyle `↯/s.25.1.2` olarak kod; numarasız bir hata için boş
++   entry #labelled   kodu önek olarak eklenmiş ileti: `↯/s.25.1.2 message`
++       Hatanın numarası yoksa yalnızca ileti. Bir hata derleme hatasına dönüştüğünde
++       `HaltTactic`'in bildirdiği budur.
+
+@ 0 18 0 0d50cb3388f0a9f21040f3eb3453c797
++   entry .Soundness   bolt kodlarının Soundness'ı adlandırdığı harf, `s`
++   entry .Uncoded   kodu olmayan bir tanılamanın kodu
++   entry .prefix   bir metnin başladığı kod, köşeli parantezli ya da parantezsiz, ve kapladığı karakter sayısı
++       Metin bir kodla başlamıyorsa `Uncoded` ve sıfır. Sayıya kodu izleyen bir boşluk da dahildir;
++       böylece o kadar karakter atıldığında geriye ileti kalır.
++   entry .parse   bir metnin oluştuğu kod; tam olarak bir kod değilse `Uncoded`
++   entry #project   projenin harfi
++   entry #subdivision   projenin bölümünün numarası: Soundness için kütüphanenin numarası
++   entry #error   hatanın bölüm içindeki numarası
++   entry #variant   hatanın varyantının numarası ya da 0
++   entry #site   hatanın bildirildiği konumun numarası ya da 0
++   entry #cause   bu hatanın hangi nedenle bildirildiğini gösteren kod ya da `null`
++   entry #coded   bunun bir kod olup olmadığı: yalnızca `Uncoded` için false
++   entry #carrier   bildirilen hata, nedeni olmadan
++   entry #carrying   başka bir kodu taşıyan bu kod; taşınan, bileşiğin en iç kısmına gider
++   entry #text   yazıldığı biçimiyle kod, `↯/s.25.1.2`; `Uncoded` için boş
++   entry #label   bir iletinin önüne yazıldığı biçimiyle kod: köşeli parantezsiz `#text`
++   entry #colorLabel   ANSI renkleriyle kod
+
+@ 0 25 0 0caa393d471c2358092a80d3848f8a7a
++   entry .apply   tek bir literal metinden oluşan ileti
++       `Message(text)`, gömülü parçası olmayan bir iletidir. `Message[tuple]
++       (messages, done)` aşırı yüklemesi, `m"…"` makrosunun bir ikameler demetini `Communicable`
++       örnekleri aracılığıyla dönüştürmek için kullandığı inline yardımcıdır; doğrudan kullanım için değildir.
++   entry .communicable   bir `Message`, başka birine kendisi olarak interpolasyonla girer
++       `Message`'ın kendi companion nesnesindedir, böylece `Message is
++       Transcribable to Message` için örtük kapsamdadır; bir günlükçü yalın bir iletiyi bu yolla günlüğe yazabilir.
++   entry #texts   literal parçalar, gömülü parçalardan bir fazla; parçaların bitiştiği yerde boş metin
++   entry #messages   gömülü parçalar, sırasıyla
++   entry #+   `left + right`: birleştirme; birleşme yerindeki metinler tek parçada birleştirilir
++   entry #segments   ileti, metinlerinin ve parçalarının iç içe geçtiği tek düz liste olarak
++   entry #fold   iletiyi önce derinlik sırasıyla işler; fonksiyon her metni iç içelik düzeyiyle birlikte alır
++       `message.fold(initial)((accumulator, text, level) => …)`: iletinin ve parçalarının her
++       literal parçası, okuma sırasıyla, gömülü olduğu derinlikle (üst düzey için
++       0). `#text` ve `#colorText` birer fold'dur.
++   entry #text   düz metne düzleştirilmiş ileti; çok satırlı literaller açılmış olarak
++       Üç tırnaklı bir `m"""…"""`'in satırları kırpılır ve tek boşluklarla birleştirilir; boş
++       bir satır yeni satıra dönüşür; böylece bir ileti kaynakta satırlara yayılabilir,
++       bu yerleşim okuyucuya ulaşmaz.
++   entry #colorText   terminal metni olarak ileti; gömülü parçalar italik, daha derin parçalar kalın italik
++       Yalnızca ANSI biçemi — adına karşın renk yok — derinlik 1 italik, derinlik 2 ve
++       üstü kalın italik. Bir makronun `halt`'ı, derleyicinin renk ayarı açıkken bunu kullanır.
++   entry #unwrap   çok satırlı bir dizeyi daraltır: satırlar kırpılıp boşluklarla birleştirilir, boş satırlar yeni satır olur
++       `#text`'in uyguladığı normalleştirme; bir işleyicinin aynı kuralı bir literale
++       uygulayabilmesi için public'tir.
+
+@ 0 12 0 1f2e026154fad1261b754d7baeb497bb
++ entry .halt   bir makrodan derleme hatası bildirir ve genişletmeyi durdurur
++     `Quotes` kapsamdayken makro gerçekleştirimleri için. `halt(message)`,
++     `Message`'ın metnini (derleyicinin `-color` ayarı açıkken `Message#colorText` aracılığıyla renkli olarak)
++     `report.errorAndAbort` ile bildirir; `halt(message, position)` bir konum
++     ekler. Numaralı aşırı yüklemeler tanılamanın önüne hatanın kodunu
++     `↯/s.25.1 ` olarak ekler — `halt(module, number, message)`, `halt(module, number, message,
++     position)` — ya da nedeninin numarasıyla `↯/s.25.1.2 ` olarak: `halt(module, number,
++     reason, message)` ve `halt(module, number, reason, message, position)`; burada `reason`
++     bir `Clarification`'dır. Numaralı biçimlerin konum parametresi
++     `Matchable`'dır ve `quotes.reflect.Position` olmayan bir değer (ya da `null`)
++     konumsuz bildirir. Makroların bildirdiği her kodun, bir çalışma zamanı hatasınınki gibi `doc/errors` içinde
++     bir sayfası vardır.
+
+@ 0 6 0 1d404b3ebf4c095e0bf821ba1e0aabe1
++       `m"…"` ile diğer interpolatörlerin paylaştığı kaçış kuralları; girdisinde kaçışlarla
++       karşılaşan bir ayrıştırıcı için çalışma zamanı fonksiyonları olarak. `escape(text)` bir metindeki her kaçışı çözer;
++       `standardEscape` bu döngünün bir adımıdır. Tanınan kaçışlar `\\`, `\n`, `\r`,
++       `\f`, `\b`, `\t`, `\e`, `\"`, `\'` ve `\uXXXX`'tir. Bu fonksiyonlar
++       `TextEscapes.Error`'u denetlenen bir istisna olarak fırlatır (`raises` değil, `throws`); bu yüzden çağıranın
++       kapsamda bir `CanThrow[TextEscapes.Error]` ya da `unsafeExceptions.canThrowAny` bulundurması gerekir.
+
+@ 0 8 0 1d1e41982ca43d1b142913421323e9d3
++   entry .standardEscape   bir konumdaki bir karakteri çözer: karakter (ya da -1), sonraki konum ve bir kaçışın açık olup olmadığı
++       `standardEscape(text, cursor, escaping)`, `cursor` konumundaki karakteri `escaping`'in
++       belirttiği durumda okur ve çözülen karakteri (karakter bir kaçış açıp hiçbir şey üretmediğinde `-1`),
++       devam edilecek konumu ve yeni durumu döndürür.
++   entry .escape   bir metindeki her kaçışı çözer
++       Tanınmayan bir kaçış, eksik bir `\u` dizisi ya da tek bir ters eğik çizgiyle biten
++       bir metin için `TextEscapes.Error` fırlatır.
++   entry .Error   bir kaçış dizisi geçerli olmadığında bildirilir

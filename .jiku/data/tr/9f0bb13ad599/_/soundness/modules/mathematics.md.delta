@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 6 0 028183159a36bc8510d256d502a7fd76
++ İçeride bir permütasyon, faktöriyel tabanlı biçimdeki
++ [ters çevrim tablosu](https://en.wikipedia.org/wiki/Inversion_(discrete_mathematics)) olarak,
++ onu benzersiz biçimde tanımlayan tek bir tamsayı olan faktöriyel tabanlı biçimde saklanır. Bu, permütasyonları saklamayı ve
++ sıralamayı tıkız kılar: `Permutation.bySize(n)`, `n!` permütasyonun tamamını tembel bir
++ [zincir](collections.md#lazy-chains) olarak verir. *n* öğeli bir permütasyon
++ O(*n* log *n*) yer kaplar; bu mümkün olan en azdır, çünkü birbirinden ayırt edilmesi gereken *n*! permütasyon vardır.
+
+% 0 2 0 1509aa9fc2d59aab049a65e78d949d44
+
+@ 0 4 0 0f8b86e915c7fa4d015a05b8e723c808
++ Bir permütasyon, yer değiştirdiği son konumdan sonraki her konuma dokunmaz; bu nedenle altıncı
++ indisi yerinde kalan `shuffle`, beş öğenin permütasyonudur. Birini daha uzun bir diziye uygulamak
++ bu nedenle hata değildir: kapsadığı baştaki konumları yeniden düzenler, geri kalanları oldukları
++ yerde bırakır. Tek bir indis de aynı şekilde, `shuffle(3)` ile eşlenir.

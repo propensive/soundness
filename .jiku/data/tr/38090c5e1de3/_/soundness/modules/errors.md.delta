@@ -1,0 +1,45 @@
+jiku 2 language
+
+@ 0 1 0 0e6a2d5fc72a75d6005580216a7590f9
++ ### Bu biçimde yazılmamış kod
+
+@ 0 5 0 0d520984391183e80282dbedb6c118f0
++ Buradaki her işleyici bir `Exception` ile ilgilenir; bu, hatalarını bildiren kod için doğrudur.
++ *Yabancı* kodu, örneğin bir derleyiciyi ya da bir sınıf yükleyiciyi süren bir araç, o kodun fırlattıklarından da
++ sağ çıkmalıdır ve bunların çoğu hiç de `Exception` değildir: başarısız bir doğrulama, tükenmiş bir
++ yığın ya da bağlanamamış bir sınıf. Bunların hiçbiri programı sonlandırmaz, ama hiçbiri
++ `safely` ya da `recover` metoduna da ulaşmaz.
+
+@ 0 2 0 06401e6939a385e10196cfcce9ddcb4e
++ `pacify` böyle bir kod bloğunu çalıştırır ve fırlattığı her şeyi bir `Disturbance` olarak bildirir;
++ bu, temsil ettiği `throwable` değerini koruyan sıradan bir hatadır:
+
+% 2 1 0 0dba5c706250d4671e5743603546c51f
+
+% 3 1 0 17de0ad2648dcc39195457705a3c3cb9
+
+% 4 1 0 1cb26e680046005b08d1a34cfae2b58f
+
+% 0 1 0 1e980016bc0ae3691f2176cfce4a94ee
+
+% 0 1 0 0571eeec5b91741516793a8732dd7f8a
+
+% 0 1 0 19fd4b2af4417e5d0e09a3f1a86836d0
+
+% 0 1 0 0b84ea1ab161c55f1c224fb28dc68767
+
+% 0 1 0 138f5b6c8e0f98b30566beba6d577194
+
+% 0 1 0 04608a27162d88501f0382027e5c5d83
+
+% 0 1 0 15375e1b6e1575021224d9dc8df437b7
+
+% 0 1 0 1b007dc2e33556d113df2073cb071363
+
+% 1 1 0 1e712c7ff8b0d734180073eb67749afd
+
+@ 0 4 0 0154979ea18f29e4151a531d5d1b21cb
++ `pacify`, programa ölümcül olmayan her throwable'ı ve yukarıda adı geçen üç tür
++ `java.lang.Error` değerini yakalar. Tükenmiş bir heap ya da bir kesme yine de yayılır, çünkü hiçbir
++ işleyici onlarla yararlı bir şey yapamaz. Blok içinde düzgün biçimde bildirilen bir hata
++ yabancı değildir: `pacify` içinden dokunulmadan geçer ve bildirildiği işleyiciye ulaşır.

@@ -1,0 +1,32 @@
+jiku 2 language
+
+@ 0 13 0 07bf53af54ef7dfb058d0d7f6911fe89
++   entry .explainMissingContext   başarısız bir örtük aramayı adaylardan ve sınıf yolu önerilerinden oluşan bir ağaç olarak açıklar
++       `[any] => any` türünde, `@scala.annotation.internal.diagnostic` ile
++       işaretlenmiş bir `transparent inline given`; bu yüzden her örtük aramada bir adaydır.
++       Denendiğinde aramayı kendisi olmadan yineler: arama başarılı olursa hepsini yakalayan given
++       başarısız olur; böylece derleyici, tür değişkenleri hâlâ açıkken örneği kendisi
++       seçer; arama başarısız olursa hepsini yakalayan given işlenmiş bir `Diagnostic` ağacıyla sonlanır;
++       başka hiçbir aday başarılı olmazsa derleyici bunu hata olarak bildirir. Arama,
++       `@scala.annotation.internal.diagnostic` ile işaretlenmiş başka bir given'ın açıklamasıyla başarısız olduğunda —
++       bir case class'ta öyle bir alan olmadığında bir merceğinki gibi — hepsini yakalayan given o açıklamayla sonlanır
++       ve ağaç çizmez. Bir
++       `NotGiven[X]` hedefi için önemsiz biçimde başarılı olur; böylece derleyicinin aday başına olumsuzlaması
++       onu bir başarısızlığa çevirir ve kararı `NotGiven`'ın kendi örnekleri verir; `NotGiven[X]` tam olarak
++       hiçbir `X` olmadığında geçerlidir.
+
+@ 0 7 0 1b0960efde2b2c321c235d3887d5f90b
++   entry .render   bir tanılama ağacını bir başlık altında, en fazla bir satır sınırına kadar ANSI renkli metin olarak işler
++       Kök bir `Resolving` düğümü olmalıdır; bu, _■ resolving T_ satırını sağlar; başka herhangi bir
++       düğüm bir tanesine sarılır. `headline` varsayılan olarak _contextual value not found_'dır, `limit`
++       ise 100'dür: ağacın en fazla o kadar satırı yazılır; satırlar atlandıysa ardından
++       _… n more_ gelir. Zaten yazılmış olanla özdeş, yaprak olmayan bir alt ağaç
++       yalnızca ilk satırı olarak, _as above_ etiketiyle yazılır, çünkü geniş bir kapsamdaki bir açıklama
++       aksi hâlde binlerce satıra varabilir.
+
+@ 0 5 0 12945470fc64eb0300d17119ca9757c3
++   entry .markup   bir tanı ağacını anlamsal işaretleme olarak işler: `.render` metodunun yazdığı metin, renkleri olmadan ve yapısı işaretlenmiş olarak
++       Ağacın çevresine bir `tree` işaretleyicisi, her düğümün satırı ve çocuklarının satırları
++       çevresine de bir `node` işaretleyicisi konur; `delicious.Markup` bunları böyle okur. İşaretleyiciler
++       çıkarıldığında metin aynıdır; dolayısıyla düz metin okuyan bir okuyucu hiçbir şey kaybetmez. Açıklayan
++       makro, derleyici `-Zsemantic-diagnostics` ile çalıştığında bunu yazar.

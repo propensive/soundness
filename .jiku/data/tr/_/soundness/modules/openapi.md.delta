@@ -1,0 +1,506 @@
+jiku 2 language
+
+% 0 1 0 0644568f5405b1e00e9500a4928391bb
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Hakkında
+
+@ 0 6 0 0a23682563811afb07731f3dad54f4aa
++ Bir [OpenAPI](https://www.openapis.org/) belgesi bir REST API'yi tanımlar: yollarını, parametrelerini,
++ istek ve yanıt şemalarını. Burada bu tanım, kod derlenirken *türlü bir istemciye*
++ dönüşür. `Api` bir belirtime yöneltildiğinde, gezinmesi API'nin yollarını yansıtan bir değer
++ verir. Her bölüt, her yol parametresi, her sorgu ya da başlık parametresi ve her yanıt
++ türü belirtime göre denetlenir. API'nin sunmadığı bir çağrı ya da yanlış türde
++ bir parametre derlenmez.
+
+@ 0 1 0 1df74c705133fb781e9128941b78cf0f
++ ### API belirtimleri üzerine
+
+@ 0 4 0 08c7043d2f0510ee199443ed842c3fd1
++ Bir OpenAPI belgesi makine tarafından okunabilir bir sözleşmedir. Ona uymanın olağan yolu kod
++ üretimidir: bir derleme adımı, derlenen, sürümlenen ve araçlarla güncel tutulan bir istemci
++ üretir. Sözleşme uygulanır, ama bedeli üretilmiş kaynaklar ve bir derleme hattıdır. Üretici
++ atlandığında çağrılar akılda tutulan URL'lere ve umulan şemalara karşı yapılır.
+
+@ 0 4 0 0422141fedde81c40a716618351dc306
++ Burada ise belirtim derleme sırasında okunur. Bakımı yapılacak üretilmiş kod yoktur.
++ İstemci, derleyici tarafından yorumlanan belirtimin *ta kendisidir* ve kod ile sözleşme arasındaki
++ bir sapma, kodda bir derleme hatasıdır. Bu, incelemeyle değil yapı gereği
++ [doğruluktur](../../philosophy/correctness.md).
+
+@ 0 1 0 1481fbf4af732f4e15ee7bb06e2a39ac
++ Her şey `soundness` paketinden gelir; birkaç bilinçli seçim de adıyla içe aktarılır:
+
+% 2 1 0 07516880e8d1f7b80c40b81f87a4c6f5
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 0ef43ebb468b6866066a6976c6eee4e9
+
+% 0 1 0 08a1699a28eaa36e15c02fc5fa78fa3d
+
+% 0 1 0 0189ca70729c68090dc6a72473b09ed5
+
+% 0 1 0 0f8f39f974ac0234141ba83612357fac
+
+% 0 1 0 04c370b82515acc8175229615827ab1a
+
+% 0 1 0 0d72380027637f36161a75b41303b8f1
+
+% 0 1 0 026901931200bf591262a034768d6b95
+
+% 0 1 0 126ea9b3e0450b920c7880db223bf337
+
+% 1 1 0 0ae73885e623b9501acf5cf6512aaf4e
+
+@ 0 1 0 06a553890939a7f01eb452c4239bf098
++ Bu sayfadaki örnekler ağ üzerinden API'leri çağırır; bu yüzden derlenirler ama çalıştırılmazlar.
+
+@ 0 1 0 1c6fde30451710861521811ced5b13e9
++ ### Türlü bir istemci
+
+@ 0 3 0 1c1b0b3fefc7ae540669e398d4a15511
++ `Api`, kod derlenirken bir belirtimi [sınıf yolundan](classpath.md) okur.
++ Belirtim JSON ya da YAML, OpenAPI 3.0 ya da 3.1 olabilir. Ortaya çıkan değer yola göre
++ gezinir:
+
+% 2 1 0 1cab025b1d0d88b115e399a5c3591c80
+
+% 3 1 0 1bba0033e30343c1144bf6c14908124d
+
+% 4 1 0 10340d4b806ec10c0c40919a06e797a9
+
+% 0 1 0 13b5ee570e3b2db41cda5add7a406e3a
+
+% 0 1 0 174d7eaa319f322e0b38247dab7d0b07
+
+% 0 1 0 0940d1dffaa66c4a1d08976b7c652b41
+
+% 1 1 0 065d00d74c6894b703c52ee19cf7f9c7
+
+@ 0 2 0 0c76a2a7641cff5c06cb0452f5f04572
++ `api.pets`, `/pets` yoludur; `api.pets(42)` ise parametresi belirtime göre türlenmiş
++ `/pets/{petId}` yoludur. Belirtimde bulunmayan bir yol derlenmez:
+
+% 2 1 0 1fc81c7bda6582ad164c3d42930822ca
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 0 1 0 036507956a3da5f908cf31ec98bf4ed3
+
+% 1 1 0 07f2b8311cc534e60b2b7413314b03b3
+
+% 0 1 0 18ea679918f5c0fe11c19c4c51f33e26
+
+% 1 1 0 0701f3ae4a4c886f1f4a3cd77e01c45a
+
+@ 0 5 0 13e55d41662c65b11be18a03e54237f7
++ Belirtimin tamsayı dediği yerde metin gibi yanlış türde bir yol parametresi de
++ çağrının yazıldığı yerde yakalanan bir derleme hatasıdır. `format: int64` ile birlikte `type: integer` olan bir parametre
++ bir `Long` değeridir ve bir `Int` de kabul edilir. Belirtimin, Scala'nın bir tanımlayıcıda izin vermediği
++ karakterlerle yazdığı bir bölüt ters tırnaklar içinde yazılır; örneğin
++ `` api.`museum-hours` `` ya da `` api.users.`@me` ``.
+
+@ 0 4 0 0d90e6ec3fab90a61d5e68dd946a563d
++ Temel URL, belirtimin ilk sunucusundan, `{variables}` değişkenleri varsayılan değerlerinde olarak gelir
++ ve kod derlenirken bir URL olarak denetlenir. Sunucusu `/api/v3` gibi göreli olan ya da hiç
++ sunucu bildirmeyen bir belirtim, temelini çağırandan almalıdır. Bu durumda göreli bir
++ sunucu URL'si o temeli genişletir:
+
+% 2 1 0 1ed1fade12ad4b351da8e719f802ad84
+
+% 3 1 0 1c505354bfab7ca100848bb9d4105f5b
+
+% 4 1 0 0fbc63455de848e204e9b0d41fb2d79d
+
+% 0 1 0 172d73a2e5505804039a62d23ca9b71f
+
+% 1 1 0 1aa94a5183e1618d00d51ce643dfd073
+
+@ 0 2 0 095bc71d8254a88e010ab32b8bcd4a92
++ Gönderilmek üzere olan şey de bir değerdir. Gezinilmiş herhangi bir `Api` ya da `Api.Response` üzerindeki `request`,
++ alanları şunlar olan bir `Api.Request` değeridir:
+
+% 2 1 0 1dac6cef8913b50104868f85df0cde62
+
+@ 0 10 0 15fdc30c1856712a0cc2e2c89ffd5100
++ column  Alan
++ column  Tuttuğu
++ row  `method`  `Http.Method`
++ row  `base`  temel `HttpUrl`
++ row  `path`  yol şablonu
++ row  `substitutions`  şablonun değişkenleri için değerler
++ row  `query`  `Query`
++ row  `headers`  `Http.Header` değerleri
++ row  `body`  `MediaType` ile birlikte gövde
++ row  `accept`  istenen medya türü
+
+% 1 1 0 0ae6695ef28e25670a653878281b46c0
+
+@ 0 1 0 059fa4f2aa430c9f1899c71925f85586
++ ### Çağırmak
+
+@ 0 3 0 0383effd24f3df7d0d2d9e235002e54b
++ Bir uç nokta metoduyla, sorgu ve başlık parametreleri adlandırılmış argümanlar olarak,
++ istek gövdesi ise bir değer olarak verilerek çağrılır. `call` isteği yürütür ve yanıtı istenen
++ tür olarak okur; bu tür, belirtimin bildirdiği yanıt şemasına uymalıdır:
+
+% 2 1 0 1ceb05d89234e95e00bfe58c62f46ecf
+
+% 0 1 0 0907612f06fa588f11e2be0c177dab1d
+
+% 0 1 0 140a1e52810a2ac91f8b8821f2018d0a
+
+% 1 1 0 1ef2d508d77e26920c83bf5a3aebf40c
+
+% 3 1 0 1b065437443ffbd5148d6a1eba967e96
+
+% 4 1 0 148d2f2b445d1c2a17bfb1bdde19fddb
+
+% 5 1 0 06137503110dff361186aaba9e88c881
+
+% 0 1 0 08f0f7200d7efd931582dadd26704fd1
+
+% 0 1 0 0fa9be43f0b030f702b13e7516db7548
+
+% 0 1 0 1c1ca6edae5048bd1e087dcebeced9b1
+
+% 0 1 0 1d810ed057c034660c4382c192dcdc73
+
+% 1 1 0 1b280af1de865ed31354c72432f8f4ad
+
+@ 0 2 0 10be5dce6c6b9e0904e6e840ef595fba
++ İlki, şemaya göre çözülen `GET /pets/42` isteğidir. Üçüncüsü türlü bir istek
++ gövdesi gönderir. Sonuncusu gövdesiz `204` ile yanıt verir; bu yüzden sonucu `Unit` olur.
+
+@ 0 5 0 172b525010ce2d7e021b5618ace9d610
++ Yol öğesinde bildirilen bir parametre onun üzerindeki her işleme uygulanır. Belgenin bileşenlerine
++ bir `$ref` olarak yazılmış bir parametre izlenir; `$ref` yanıtları ve istek gövdeleri de öyle.
++ Bir işlem birkaç başarılı yanıt bildirdiğinde `200` tercih edilir, ardından
++ `201`, ardından en düşüğü. Yanıt şemasının desteklemediği bir türü istemek bir
++ derleme hatasıdır.
+
+@ 0 1 0 1b7f86e886b9e6721eac333f0c5015c3
++ ### Güvenlik
+
+@ 0 6 0 1263aea226c8426b14bfcbe15540f9b7
++ Bir API'nin belirtimi güvenlik şemalarını adlandırır; bunlar bir başlıkta, sorgu parametresinde
++ ya da çerezde bir API anahtarı, HTTP kimlik doğrulaması, OAuth 2 ya da OpenID Connect olabilir ve
++ her işlemin bunlardan hangisini gerektirdiğini söyler. Kimlik bilgileri [OAuth](oauth.md) tarafından sağlanır. Bir `Credential`,
++ şemanın adını taşıyan ve şema türünün gerektirdiği değeri tutan bir [bağlamsal değerdir][contextual value].
++ Kimsenin sağlamadığı kimlik bilgilerini gerektiren bir işlem derlenmez ve hata
++ her alternatifi karşılayacak given'ları adlandırır:
+
+% 2 1 0 120e0ab2d0d2dd750143b3fead5f98eb
+
+% 0 1 0 1e980b6a0a3dbd71080a01901e24976e
+
+% 0 1 0 11f132c0a80de09f006d96282b02317a
+
+% 0 1 0 0720aaeac5a9afb61537b9a4ee4360f9
+
+% 0 1 0 1fd06584c21e6e4a0fe252f58555f157
+
+% 1 1 0 00ca532c0bd8bc8d0eb3b174e70711ec
+
+% 3 1 0 0a84df6952e5e1ff1a05c7076c58aaff
+
+% 4 1 0 16395928d6c887f40e0dc6cb72a67374
+
+% 5 1 0 0b18c27a78a11e850686ef4c985d1c72
+
+% 0 1 0 194e7ef66c0ffd8c0b48856fc6b0c109
+
+% 0 1 0 0f489ec4d893cce600d1aeb79d94a360
+
+% 1 1 0 1183cf485c773c831dd9162b4a113bca
+
+@ 0 3 0 136a60ac200e3a2e083830fffcd394ec
++ İlk çağrı `api_key` değerini belirtimin buyurduğu gibi gönderir. İkincisinde `api_key` bir
++ başlık parametresidir ve başlık olarak gönderilir. Her şema türü kendi kimlik bilgisini alır ve
++ onu kendi yoluyla gönderir:
+
+% 2 1 0 0e7006fa5d4a851a18238d530b6471f2
+
+@ 0 1 0 0cb6294eeea9644817b5c62cefea0932
++ column  Şema
+
+% 0 1 0 0c72d9920f78a06a083178654068a6aa
+
+@ 0 5 0 1882c712189b467c0416402940137558
++ column  Gönderilişi
++ row  API anahtarı  `Credential to Text`  şemanın adlandırdığı başlıkta, sorgu parametresinde ya da çerezde
++ row  HTTP kimlik doğrulaması  `Credential to Auth`  `Authorization` başlığında
++ row  OAuth 2, OpenID Connect  `Credential to Authorization` ya da başka yerden elde edilmiş bir belirteç için `Credential to Auth`  bir `Bearer` yetkilendirmesi olarak
++ row  karşılıklı TLS  desteklenmez
+
+% 1 1 0 0284adf5e07bbf3e1735efbff2f4312d
+
+@ 0 4 0 0c71800e5a7a17cc1d7a5de0e871d5de
++ Bir OAuth 2 ya da OpenID Connect belirteci, istek gitmeden önce gereksinimin adlandırdığı kapsamlara
++ karşı denetlenir. Bunlardan birinden yoksun bir belirteç `OAuth.Error` bildirir. Bir işlem
++ alternatif gereksinimler sunduğunda, her şemasının kapsamda bir kimlik bilgisi bulunduğu ilk gereksinim kullanılır.
++ `security` alanı boş olan bir işlem hiçbirine ihtiyaç duymaz.
+
+@ 0 1 0 0cc2c6ad40b665a60a8186deeb082e3f
++ ### Hatalar
+
+@ 0 2 0 0945625acabbde4b1258c20f3da6fbb4
++ Bir işlemin başarı aralığı dışında bildirdiği her yanıtın, durum koduna göre adlandırılmış
++ kendi hata türü vardır:
+
+% 2 1 0 1800d77836f4e58419b38e7cabc4f3cc
+
+@ 0 5 0 0e7fdcfd5dd08abe0a3823420bd022e7
++ column  Bildirilen yanıt
++ column  Hata türü
++ row  telekinesis'in adlandırdığı, `404`, `400` ya da `429` gibi bir durum kodu  onun adını taşıyan bir tür: `Api.NotFound`, `Api.BadRequest`, `Api.TooManyRequests`
++ row  `4XX` aralığı  `Api.ClientError`
++ row  `5XX` aralığı  `Api.ServerError`
+
+% 0 1 0 0824bba54ec3aa6b068fcaf32657fce8
+
+% 1 1 0 0fd047243061e39d120affd8b1964f1b
+
+@ 0 2 0 1d147d3f1bfdadd203eeba9caf16fb69
++ Her biri hata gövdesini, belirtimin onun için bildirdiği tür olarak yorumlanmış biçimde taşır;
++ bunlardan geçerli olan ilki uygulanır:
+
+% 2 1 0 03c7258ebf73b6c513806cc93da12bc5
+
+@ 0 6 0 146bde0590f146b905c959dc3f7b7631
++ column  Hata gövdesi
++ column  Yorumlanışı
++ row  bir JSON nesnesi  hata şemasına göre türlenmiş bir kayıt
++ row  taşıyıcısı olan bir medya türünde  medya türünün taşıyıcısı
++ row  başka herhangi bir şey  `Text`
++ row  bildirilmemiş  `Unit`
+
+% 1 1 0 1b5eb0a69de13a27125fbde20826821d
+
+@ 0 3 0 0f1cb4a5d5c578201f4d5b5c0fa60003
++ İşlemin `Api.Response` değeri bunların birleşimini `Failure` olarak kaydeder. Böylece `attempt`
++ tam olarak bildirilen hatalar üzerinde bir `Attempt` verir ve derleyici onun üzerindeki bir `match` ifadesini
++ kapsayıcılık açısından denetler:
+
+% 2 1 0 0752ad4507ec75e11805c8bcb793c553
+
+% 3 1 0 030f081d54fbad8500c14f7b600184ab
+
+% 4 1 0 17f52dac9b41791a040cddf682cda8aa
+
+% 0 1 0 1e22c35285e34f1e178a602dec629435
+
+% 0 1 0 18463426bc787b3e1c1537a5ae9763fe
+
+% 0 1 0 0fe56e0114e93240132ffd5b663bae27
+
+% 0 1 0 142a7b7e333251cb0cda5403842e9c83
+
+% 0 1 0 03d0ea359f9335161989e23711282840
+
+% 0 1 0 127c6939262fabdc1ce07085da150749
+
+% 0 1 0 00179837798ebc3a03ee03e89fbb381b
+
+% 0 1 0 0f743abe0d62b05b04144348430dad66
+
+% 0 1 0 09e619aa0d53bf6e1136fff451d4446f
+
+% 1 1 0 047221f06ec1d2b70ef46cd157f54ac8
+
+@ 0 4 0 0185fda21525408f0631483934e0cf99
++ Belirtimin bildirmediği bir durum kodu için bir durum, örneğin bu işlemler için `Api.Conflict`,
++ derlenmez. `call()` bildirilen hataları kendisi
++ [contingency](errors.md) aracılığıyla, bildirilen her tür için bir [taktikle][tactic] bildirir; bunu bir `recover` ya da
++ `mitigate` durum durum sağlar. Birini atlayan bir işleyici, onu adlandıran bir derleme hatasıdır.
+
+@ 0 4 0 10372d0225a706ce0ba89376daaf1cb3
++ Sunucular her zaman belirtimlerine bağlı kalmaz. Bildirilmemiş bir durum koduna sahip bir yanıt,
++ durum kodunu ve gövdenin baytlarını taşıyan `Api.Violation` bildirir. Her çağrı onunla karşılaşabilir ve
++ bildirilen hatalardan ayrı ele alınır. O, sözleşmenin durumlarından biri değil, sözleşmenin
++ ihlalidir.
+
+@ 0 1 0 03b2b0f7daf019ba05264bc8050f6a19
++ ### Medya türleri ve taşıyıcıları
+
+@ 0 5 0 073d63dd5c6144e307c51bb4d4ecd22a
++ Belirtim her gövdenin medya türünü adlandırır; bir `Construable` ise o medya türünü taşıyan
++ türü adlandırır: `("application/json" is Construable to Json)` ya da
++ `("image/png" is Construable to (Raster in Png))`. [Tür sınıfı][typeclass] hiçbir işlem taşımaz. İşi
++ taşıyıcının okuyucusu ve yazıcısı yapar. Her eşleme, `construables` ailesinde adıyla içe aktarılan bir bağlamsal
++ değerdir; böylece hiçbir şey bilinçli bir seçim olmadan yorumlanmaz:
+
+% 2 1 0 0229610353aae7f7155c83fd92a86447
+
+% 3 1 0 199a5b81442b1905098713f4f2aedda2
+
+% 4 1 0 0ea7667a1f27aad80b77267fc0edbc7a
+
+% 0 1 0 11fa83b9ad8352e10f08dbb27105ef09
+
+% 0 1 0 0fdedd74c4b44edb1270fedb5da98917
+
+% 0 1 0 00d857b4e6d1aedf0b9ee7722370611c
+
+% 0 1 0 0f615e10857173b01f2d7da845a3f97b
+
+% 0 1 0 027f52309808a22702f31bbe9ffe4992
+
+% 0 1 0 15fe1026a959dc3811e3b0f2fb441343
+
+% 1 1 0 1636a10c59c9594c0c7746f81d1d7498
+
+@ 0 1 0 1a05da482a183afd176b303cc48b3ef7
++ Sağlanan `Construable` örnekleri şunlardır:
+
+% 2 1 0 094354f1f0a1a8320b2f33c7f0f83e72
+
+@ 0 2 0 0863c33d0ae2f44b128cc9131ef40d49
++ column  Medya türü
++ column  Taşıyıcı
+
+% 0 1 0 1ca77613e7a1c24100f8bf0c68a101b5
+
+% 0 1 0 12f608666249c5701bcb9c145ace9d00
+
+% 0 1 0 12185ceb671289d11edce3c892266a89
+
+% 0 1 0 161e36a0c39e0d59075bcc56c2a5b94d
+
+% 0 1 0 040c80190262677c024db0d6ed4025f5
+
+% 0 1 0 1ad4b7632ab2fb12042a443430fede5f
+
+% 0 1 0 0b824b85770b62381e82dea125676cc0
+
+% 0 1 0 1ef625bd694e345e0f41a0f9314ec02f
+
+% 0 1 0 1192d6b9bfb71fb803392fe8e59dbe51
+
+% 0 1 0 16bce76044fcb64e0787051b734de19c
+
+% 0 1 0 0aa00e289fbf1a7c115563158fde6333
+
+% 0 1 0 158fdca274341df91ab4826383af791f
+
+% 0 1 0 02597b2d32cd04d502555fa722562562
+
+% 0 1 0 03699934f42523ce185c71a8340a5b55
+
+% 0 1 0 0072a5710472e2cd0ad4b52577216674
+
+% 0 1 0 11e285cf51cda5c71280c18254fa054a
+
+% 0 1 0 139880ac6f4ffd070b9e83740b423484
+
+% 0 1 0 1797ecc2c1ba2f651c2cff53a80d2c03
+
+% 0 1 0 094e0b8c8470fa781d4ad4e50442b20f
+
+% 0 1 0 08d06da0a0a23535151a3dfeb1335f27
+
+% 0 1 0 11028f4c1625e7de1f40f737ed615fed
+
+% 0 1 0 1b197bc924daed720b57faa12b17d0ea
+
+% 1 1 0 02626f74693f8fc019351e3174547c6f
+
+@ 0 3 0 1ed65689e0c8c2500b117600eea7c147
++ Yapılandırılmış sözdizimi soneki adlandırdığı türe geri düşer; böylece `application/problem+json`
++ JSON eşlemesiyle yorumlanır. Bir işlem birkaç medya türü sunduğunda, kapsamda
++ eşlemesi olan ilki seçilir; `application/json` önce gelir.
+
+@ 0 4 0 0cf3d5b020c6132e0feb6b729a5ed95a
++ Bir istek gövdesi medya türünün taşıyıcısına kodlanır ve o taşıyıcının yine adıyla içe aktarılan
++ `Postable` örneği tarafından yazılır; örneğin `postables.jsonPostable` ya da
++ `postables.xmlPostable`. `application/x-www-form-urlencoded` için bir `Query` ya da
++ `application/octet-stream` için `Data` gibi zaten taşıyıcının *kendisi* olan bir değer olduğu gibi gönderilir.
+
+@ 0 1 0 101c62e946dfcef219672f0b763e58f0
++ ### Bir yanıttan kayıtlar
+
+@ 0 1 0 06cc9264d1ea0d340b538351543c0d14
++ Bir yanıt dört yoldan biriyle okunur:
+
+% 2 1 0 13b32556be23a19606ecc2fd62a66878
+
+@ 0 6 0 1002d04234df22f803957e6498747ada
++ column  Metot
++ column  Yanıtı şöyle okur
++ row  `call[T]()`  bildirilen hataları bildiren bir `T`
++ row  `attempt[T]()`  bir `T` ve bildirilen hatalar üzerinde bir `Attempt`
++ row  `record()`  yanıt şemasına göre türlenmiş bir kayıt
++ row  `tuple()`  yanıt şemasına göre türlenmiş, hemen okunan adlandırılmış bir demet
+
+% 1 1 0 0269751da2298bc61e243e90894667e4
+
+@ 0 4 0 15c69d98d45751d3008c19cbdf9706f2
++ Bir JSON yanıtı hiç ayna sınıfı olmadan okunabilir. `record()`, yanıt şemasına göre türlenmiş,
++ her özellik için şemanın bildirdiği türde bir üyesi olan bir [kayıt](records.md)
++ verir. İç içe nesneler ve bileşen şemalarına yapılan başvurular iç içe
++ kayıtlardır; bir nesne dizisi ise bunların bir `List` değeridir:
+
+% 2 1 0 01f475359b5980690eee6c33305bd1ca
+
+% 3 1 0 00b26259fff5614713aa6a068c077724
+
+% 4 1 0 0206576a57e08cb10de1da03727915ac
+
+% 0 1 0 08e78fb869afc2c7065fcf4a92d1c46f
+
+% 0 1 0 02f6354c8330c000116816375a683e78
+
+% 0 1 0 1507280dd54b63ef107e87532d7ce072
+
+% 0 1 0 10b60cd9b6e7d67f15bf7ef071d92ff8
+
+% 1 1 0 06e29fe3260a24e71c9f74b03a091165
+
+@ 0 3 0 0f2d19d800492b4c09aabc55ab3ad4b9
++ `tuple()` aynı şemayı hemen, adlandırılmış bir demet olarak okur. Her ikisi de şeması bir nesneyi
++ ya da bir nesne dizisini tanımlayan bir JSON yanıtı gerektirir. Başka herhangi bir şey,
++ `call[T]()` önerisinde bulunan bir derleme hatasıdır.
+
+@ 0 1 0 1babaab688d4db2c0b366b251df96662
++ ### Belge modeli
+
+@ 0 5 0 11f5b7f82efc16880886ef4e6c6943b2
++ Belirtimin kendisi de bir değerdir. `OpenApi`, bir OpenAPI 3.x belgesini JSON'dan ya da
++ YAML'dan türlü parçalara çözer: bilgi, değişkenleriyle sunucular, yollar, işlemler, parametreler,
++ istek gövdeleri, yanıtlar ve bileşen şemaları, parametreleri, yanıtları ve istek gövdeleri.
++ Bu, API'leri çağırmak yerine inceleyen araçlara hizmet eder. Bir YAML belgesi JSON'a çevrilir
++ ve aynı çözücü tarafından okunur; böylece iki biçim birbirinden sapamaz.
+
+@ 0 4 0 1fbe6da9377234cb0d25e6b22cac3af5
++ Bir `$ref` olarak yazılmış bir parametre, yanıt ya da istek gövdesi bir `OpenApi.Ref` olarak tutulur ve
++ belge verildiğinde `apply()` ile istek üzerine çözümlenir. Bir şema başvurusu da aynı şekilde,
++ her seferinde bir adım çözümlenir; böylece döngüsel şemalar sonlu kalır. Desteklenmeyen bir sürümdeki ya da
++ ayrıştırılamayan bir belge, kusuru adlandıran bir `OpenApi.Error` bildirir.
+
+@ 0 3 0 0dd467b580ca8da7139f35b3fb59097b
++ Model ve istemci gerçek tanımlardan oluşan bir derleme karşı sınanır: OpenAPI Initiative'in
++ örnekleri, Swagger'ın Petstore'u, Redocly'nin Museum'u, Twilio, Kubernetes, Discord, Box
++ ve Stripe. Bunlar kökenleriyle birlikte `lib/apoplexy/res/test/openapi` altında depoya eklenmiştir.
+
+@ 0 1 0 11417ab92365bfc40a2218f6b1c1075c
++ ### Sınırlamalar
+
+@ 0 3 0 00740b72e6630fa6068947feafd418a7
++ Çerez parametreleri, `callbacks`, `links`, `security` gereksinimleri, `webhooks` ve diğer belgelere
++ yapılan başvurular, modelde onlar için bir yer olduğu ölçüde modele okunur, ama istemci
++ bunlara göre hareket etmez. Bir `multipart/form-data` gövdesi henüz yorumlanmaz.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### İlgili konular
+
+@ 0 7 0 06c1313ae2246e99184f8d5438eeebac
++ - [HTTP istemcisi](http-client.md) istekleri taşır ve arka uçları anlatır.
++ - [OAuth](oauth.md), `Credential` değerlerini ve belirteç akışlarını anlatır.
++ - [Kayıtlar](records.md), `record()` metodunun verdiği türlü kayıtları anlatır.
++ - [JSON](json.md), [XML](xml.md) ve [YAML](yaml.md), yaygın medya türlerinin taşıyıcılarını
++   anlatır.
++ - [Hatalar](errors.md); `attempt`, `recover` ve `mitigate` metotlarını anlatır.
++ - [Medya türleri](media-types.md), her gövdeyi adlandıran `MediaType` değerlerini anlatır.

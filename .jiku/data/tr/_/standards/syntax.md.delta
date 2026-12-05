@@ -1,0 +1,58 @@
+jiku 2 language
+
+@ 0 1 0 0d6d6d025a4c26c218abe8bfc5ac466a
++ # Sözdizimi ve Biçimlendirme
+
+@ 0 3 0 05d86f7334209ede177626cace9c4378
++ Bu standart taşındı. Soundness'ın izlediği sözdizimi ve boşluk kuralları
++ artık **Consequent Style** adını taşıyor ve bunları denetleyen derleyici eklentisiyle
++ birlikte kendi deposunda sürdürülüyor:
+
+@ 0 2 0 0715c40fcada2461199996ad2bb2c166
++ - [Standart](https://github.com/propensive/consequent/blob/main/doc/consequent-style.md)
++ - [Kural başvurusu](https://github.com/propensive/consequent/tree/main/doc/rules)
+
+@ 0 6 0 0ad5d5894703f1221a49fd31f5fefb7d
++ Taşınma sırasında kurallarla ilgili hiçbir şey değişmedi; belge, özellikle
++ Soundness'ı değil, onu benimseyen herhangi bir projeyi yönetecek biçimde
++ genelleştirildi. Bir proje iki parametreyi sabitler — lisans başlığının
++ tam metni (ve dolayısıyla satır cinsinden uzunluğu) ve isteğe bağlı olarak
++ şemsiye yeniden dışa aktarma paketinin adı — ve diğer her kural
++ değişmeden uygulanır. Her ikisi de denetleyiciye seçenek olarak verilir; bkz.
+
+% 0 1 0 05fd55c9ae3f755c13be72cca8f0d3ec
+
+@ 0 1 0 1e9bcf4f25048f74149e03fed04fcd99
++ ## Kural tanımlayıcıları
+
+@ 0 4 0 0ca40c7b8515a84e1f8b375c03e15400
++ Kurallar aynı zamanda yeniden numaralandırıldı. Bu projenin belgelerinin ve geçmişinin bir kurala
++ `SN-nnn` olarak atıfta bulunduğu yerde, eşdeğer Consequent kuralının tanımlayıcısı
++ `<principle><number>` biçimindedir — türetildiği ilkeyi adlandıran harf,
++ ardından o ilke içindeki numarası:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 6 0 0645384643181aec081f2c5a748380df
++ column  Eski
++ column  Yeni
++ row  `SN-799`  `F1` — lisans başlığı blok yorumu
++ row  `SN-230`  `F4` — satır uzunluğu
++ row  `SN-302`  `L1` — üst düzey içe aktarma kuralları
++ row  `SN-742`  `L4` — şemsiye yeniden dışa aktarmalar
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 4 0 0e3c7c7dfb4f85750ea21880445a76ea
++ Tablonun tamamı
++ [kural başvurusunda](https://github.com/propensive/consequent/blob/main/doc/rules/README.md#migrating-from-the-sn--identifiers) yer alır.
++ [`doc/errors/`](../errors/) altındaki her emekliye ayrılmış `SN-nnn` sayfası da
++ yerine geçeni adlandırır; böylece eski bir atıf hâlâ çözümlenir.
+
+@ 0 1 0 1103950f2a90e826114007849099bb96
++ ## Denetleyici
+
+@ 0 3 0 1a3d97f69f2c8039198c2fbacf5b70b3
++ Bu standardı uygulayan eklenti, bu depoda `lib/decorum` idi.
++ Artık `dev.propensive:consequent_<scala-version>` olarak ayrıca yayımlanmaktadır
++ ve `build.mill` içindeki `consequentToolchain` aracılığıyla uygulanır.

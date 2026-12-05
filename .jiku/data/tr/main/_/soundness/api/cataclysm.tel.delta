@@ -1,0 +1,160 @@
+jiku 2 language
+
+@ 0 9 0 005634f84464dfcd05e283c9434a113a
++     Merkezi tür `Css`'tir: kurallardan, bildirimlerden ve at-kurallarından oluşan bir `Css.Node` listesi olarak
++     bir stil sayfası; `read[Css]` ile metinden okunur, `css"…"` interpolatörüyle yazılır,
++     `+` ile birleştirilir ve `formatting` paketinden adıyla seçilen bir `Css.Formatting` altında
++     `show` ile işlenir. Bir kuralın seçicisi, `Selector`'lardan oluşan bir `SelectorList`'tir; her biri
++     `Selector.Combinator`'larla birleştirilmiş `Selector.Simple` parçalarından oluşan bir `Selector.Compound`'dur ve Selectors
++     Level 4'ün tamamını kapsar. Özellik değerleri türlendirilmiştir: uzunluklar, açılar, süreler ve grid flex, CSS'in kendi
++     birimlerinde niceliklerdir (`4.0*Px`, `90.0*Deg`, `200.0*Ms`, `2.0*Fr`), bir renk onaltılık
++     üçlü olarak işlenir ve `Css.Convertible` tür sınıfı hangi yerel türün hangi değer tanımı
++     türü için kabul edilebilir olduğunu belirtir.
+
+@ 0 4 0 11ec27d164e78a991fd5a8aa84902959
++       Eşlik eden nesne ayrıca CSS genelindeki anahtar sözcükleri (`.inherit`, `.initial`, `.unset`,
++       `.revert`, `.revertLayer`) ve renk anahtar sözcüklerini (`.transparent`, `.currentColor`)
++       yerine koyma için türlendirilmiş değerler olarak, satır içi stiller için `.Style` yapıcısını,
++       `.Convertible` tür sınıfını, `.Syntax` dilbilgisi türünü ve `.Error`'ları barındırır.
+
+@ 0 5 0 065e24c7fe3a75430a410039a920b63d
++         Bir `Css.Style`, bir öğenin `style` özniteliği için seçicisi olmayan bir özellik–değer
++         çiftleri listesidir. Adlandırılmış argümanlarla oluşturulur; her ad camelCase bir
++         özellik adıdır (kebab-case'e dönüştürülür: `borderWidth`, `border-width` olur) ve her
++         değer, değer tanımı türünü özelliğin kabul ettiği bir `Css.Convertible`'a sahip herhangi bir türdür
++         — uzunluk için bir `4.0*Px`, renk için bir renk, her yerde `Css.inherit`:
+
+@ 0 6 0 11fb3d9ef5545f490f060c3a6650ec03
++         Bir `Css.Value`, CSS için önceden işlenmiş metindir; `Topic` tür üyesi karşıladığı
++         değer tanımı türünü adlandırır: `"length"`, `"color"`, `"time"`, `"angle"`,
++         `"percentage"`, `"number"`, `"integer"`, `"flex"` ya da CSS genelindeki anahtar sözcükler için
++         `"*"`. Trait `into`'dur; dolayısıyla `Css.Convertible`'a sahip yerel bir değer — bir
++         nicelik, bir renk, bir `Int` — konusuna ait bir `Css.Value of` beklenen her yerde kabul edilir
++         ve `.converter` ile yükseltilir. `Css.Value(text)` metni konusuz olarak sarar.
+
+@ 0 24 0 1ea14f949f41f15218ebef830ad71863
++     entry .apply   önceden işlenmiş metni konusuz bir değer olarak sarar
++     entry .converter   herhangi bir `Css.Convertible` türü konusuna ait bir `Css.Value of`'a yükselten `Conversion`
++         Tek bir genel given; böylece yeni bir dönüştürülebilir tür bir `Css.Convertible`
++         örneğine mal olur ve kendine ait bir dönüşüm gerektirmez.
++     entry #text   CSS metni olarak değer
++   entry .Keyword   CSS genelindeki `inherit`, `initial`, `unset`, `revert` ve `revert-layer` anahtar sözcükleri
++       `Inherit`, `Initial`, `Unset`, `Revert` ve `RevertLayer` durumlarına sahip bir enum;
++       bunlar her özelliğin tek değeri olarak geçerlidir. Bunlara küçük harfli
++       `Css.inherit`, `Css.initial`, `Css.unset`, `Css.revert` ve
++       `Css.revertLayer` değerleriyle erişilir; bunlar yalın bir `Unset`'in vacuous'ın
++       `Unset`'iyle yaşayacağı çakışmayı önler. `Css.Convertible`'larının konusu `"*"`'dır; böylece `Css.Style(…)` ya da `css"…"` içinde
++       bilinen her özellik için biri kabul edilir.
++   entry .ColorKeyword   `transparent` ve `currentcolor` renk anahtar sözcükleri
++       `Transparent` ve `CurrentColor` durumlarına sahip bir enum; `Css.transparent`
++       ve `Css.currentColor` olarak erişilir, konusu `"color"` olan bir `Css.Convertible`'a sahiptir.
++   entry .inherit   herhangi bir özellik için değer olarak `inherit` anahtar sözcüğü
++   entry .initial   herhangi bir özellik için değer olarak `initial` anahtar sözcüğü
++   entry .unset   herhangi bir özellik için değer olarak `unset` anahtar sözcüğü
++       vacuous'ın `Unset`'ini gölgelememesi için küçük harfle adlandırılmıştır.
++   entry .revert   herhangi bir özellik için değer olarak `revert` anahtar sözcüğü
++   entry .revertLayer   herhangi bir özellik için değer olarak `revert-layer` anahtar sözcüğü
++   entry .transparent   `transparent` renk anahtar sözcüğü
++   entry .currentColor   `currentcolor` renk anahtar sözcüğü
++   entry .Error   CSS metnindeki tek bir kusur; satırı, sütunu ve nedeniyle birlikte
+
+@ 0 6 0 0101ff0bec1f978c19c4e404fc93f083
++         Eşlik eden nesnedeki örnekler CSS birimlerini kapsar — `Pixels`, `Rems`, `Exs`,
++         `Chs`, görüntü alanı ve yüzde birimlerindeki her `Quantity` ile quantitative'in
++         kendi `Ems`, `Metres`, `Inches`, `Points`, `Picas` ve `Seconds`'ı — ayrıca açı ve flex
++         birimlerini, `Int` ve `Double`'ı, anahtar sözcükleri ve `Chromatic` örneğine sahip her rengi.
++         Bir sayı gereksiz bir `.0` olmadan işlenir (`12.0px` değil `12px`) ve altı ondalık basamağa
++         yuvarlanır; böylece dönüştürülmüş bir fiziksel uzunluk kayan nokta gürültüsü sızdırmaz.
+
+@ 0 38 0 020c63d52bbf21351d4f860eede4a6d3
++     entry .pixels   bir `Pixels` niceliği `<length>` olarak: `4px`
++     entry .ems   bir `Ems` niceliği (quantitative'in) `<length>` olarak: `2em`
++     entry .rems   bir `Rems` niceliği `<length>` olarak: `2rem`
++     entry .exs   bir `Exs` niceliği `<length>` olarak: `1ex`
++     entry .chs   bir `Chs` niceliği `<length>` olarak: `40ch`
++     entry .vws   bir `ViewportWidths` niceliği `<length>` olarak: `100vw`
++     entry .vhs   bir `ViewportHeights` niceliği `<length>` olarak: `100vh`
++     entry .vmins   bir `ViewportMins` niceliği `<length>` olarak: `50vmin`
++     entry .vmaxes   bir `ViewportMaxes` niceliği `<length>` olarak: `50vmax`
++     entry .metres   herhangi bir fiziksel uzunluk (bir `Metres` niceliği) `<length>` olarak, `mm` cinsinden
++         `3.0*Cm`, `10.0*Mm`, `1.0*Metre` ya da herhangi bir quantitative uzunluğu olarak yazılan
++         bir `Distance` niceliği milimetre olarak işlenir, çünkü CSS `cm`, `mm` ve `m` birimlerini
++         aynı biçimde okur: `3.0*Cm`, `30mm`'dir. İnç, punto ve pikalar kendi birimlerini korur.
++     entry .inches   bir `Inches` niceliği `<length>` olarak: `1in`
++     entry .points   bir `Points` niceliği `<length>` olarak: `12pt`
++     entry .picas   bir `Picas` niceliği `<length>` olarak: `1pc`
++     entry .percents   bir `Percents` niceliği `<percentage>` olarak: `50%`
++     entry .chromatic   `Chromatic` örneği olan herhangi bir renk `<color>` olarak, onaltılık biçimde işlenir
++         anticipation'ın `Chroma`'sını ve her iridescence renk biçimini (`Srgb`, `Hsl`,
++         `Cielab`, … ve `rgb"#3344ff"` değişmezi) `Color.chromatic` örnekleri aracılığıyla kapsar;
++         her biri kırmızı, yeşil ve mavi kanallarından, 0–255 aralığına sıkıştırılarak altı basamaklı
++         onaltılık bir üçlü olarak işlenir. Örnek, rengin herhangi bir üst türü için aranır; böylece
++         `Chromatic`'ini biçiminden alan bir renk sınıfı, `Css.Style(…)` değerin tam türünü
++         istediğinde bulunur.
++     entry .seconds   herhangi bir zaman (bir `Seconds` niceliği) `<time>` olarak, `ms` cinsinden
++         `200.0*Ms`, `200ms`'dir; `1.5*S`, `1500ms`'dir.
++     entry .degrees   bir `Degrees` niceliği `<angle>` olarak: `90deg`
++     entry .radians   bir `Radians` niceliği `<angle>` olarak: `1rad`
++     entry .turns   bir `Turns` niceliği `<angle>` olarak: `0.5turn`
++     entry .flexes   bir `Flexes` niceliği `<flex>` olarak: `2fr`
++     entry .integer   bir `Int`, `<integer>` olarak
++     entry .decimal   bir `Double`, gereksiz bir `.0` olmadan `<number>` olarak
++     entry .keyword   bir `Css.Keyword`, her özellik için geçerli olan CSS yazılışıyla
++         Konu `"*"`'dır; özellik denetimi bunu bilinen her özellik için kabul eder.
++     entry .colorKeyword   bir `Css.ColorKeyword`, `transparent` ya da `currentcolor` olarak
++     entry #value   yerel bir değeri CSS metni olarak işler
++   entry #rules   stil sayfasının düğümleri, sırayla
++   entry .Syntax   bir özelliğin değer dilbilgisi, CSS değer tanımı sözdiziminde, bir ağaç olarak
+
+@ 0 8 0 1284f818821f385e1d630a760aa00006
++     Yerine koymalar türlendirilmiştir. Bir **değer** konumunda `$value` bir bildirimin tüm değeri
++     olmalıdır ve türünün, konusunu özelliğin kabul ettiği bir `Css.Convertible`'ı olmalıdır:
++     `color` için bir renk, `width` için bir uzunluk, `transition-duration` için bir süre
++     ya da herhangi biri için CSS genelinde bir anahtar sözcük. Bir **seçici** konumunda `$name` bir
++     `Name[CssClass]` ya da bir `Name[DomId]` olmalıdır; bunlar bir sınıf seçicisi (nokta ve ad) ya da bir id seçicisi (diyez ve ad) olarak işlenir ve
++     literal metinle birleştirilebilir (`div$button`). Başka herhangi bir yer — bir özellik adı, bir
++     at-kuralı girişi ya da bir değer içinde literal metinle karışık (`margin: $width 0`) — bir
++     derleme hatasıdır.
+
+@ 0 26 0 081040a659812f0e0d165134b5bce0d6
++ entry .Rem   bir kök öğe yazı tipi boyutu, `Quantity[Rems[1]]`: `2.0*Rem`, `2rem` olarak işlenir
++ entry .Ex   öğenin yazı tipinin bir x-yüksekliği, `Quantity[Exs[1]]`: `ex` olarak işlenir
++ entry .Ch   öğenin yazı tipindeki `0`'ın bir ilerlemesi, `Quantity[Chs[1]]`: `ch` olarak işlenir
++ entry .Vw   görüntü alanı genişliğinin yüzde biri, `Quantity[ViewportWidths[1]]`: `vw` olarak işlenir
++ entry .Vh   görüntü alanı yüksekliğinin yüzde biri, `Quantity[ViewportHeights[1]]`: `vh` olarak işlenir
++ entry .Vmin   görüntü alanının kısa kenarının yüzde biri, `Quantity[ViewportMins[1]]`: `vmin` olarak işlenir
++ entry .Vmax   görüntü alanının uzun kenarının yüzde biri, `Quantity[ViewportMaxes[1]]`: `vmax` olarak işlenir
++ entry .Cm   bir santimetre, quantitative `Metres` olarak: `3.0*Cm`, `30mm` olarak işlenir
++     Yeni bir tür değil, `Metres`'in kullanışlı bir büyüklüğü: `3.0*Cm == 0.03*Metre` ve her
++     fiziksel uzunluk `Css.Convertible.metres` üzerinden milimetre olarak işlenir.
++ entry .Mm   bir milimetre, quantitative `Metres` olarak: `10.0*Mm`, `10mm` olarak işlenir
++ entry .Pt   bir tipografik punto, `Quantity[Points[1]]`: `pt` olarak işlenir
++     quantitative'in `Points`'i; dolayısıyla inç, pika ve metreyle birbirine dönüşür.
++ entry .Pc   bir pika, `Quantity[Picas[1]]`: `pc` olarak işlenir
++ entry .Pct   yüzde bir, `Quantity[Percents[1]]`: `50.0*Pct`, `50%` olarak işlenir
++     Bir sayı değil, yeni bir boyut: bir yüzde bir uzunluğa ya da bir
++     `Double`'a eklenemez ve `Css.Convertible.percents` onu `"percentage"` konusuyla işler.
++ entry .S   bir saniye, quantitative `Seconds` olarak: `1.5*S`, `1500ms` olarak işlenir
++     Süreler, hangi büyüklükte yazılmış olurlarsa olsunlar milisaniye olarak işlenir.
++ entry .Ms   bir milisaniye, quantitative `Seconds` olarak: `200.0*Ms`, `200ms` olarak işlenir
++ entry .Deg   bir derece, `Quantity[Degrees[1]]`: `90.0*Deg`, `90deg` olarak işlenir
++     Açılar, birbirine dönüştürülemeyen yeni boyutlardır: `1.0*Deg + 1.0*Rad`
++     derlenmez.
++ entry .Rad   bir radyan, `Quantity[Radians[1]]`: `rad` olarak işlenir
++ entry .Turn   bir tam tur, `Quantity[Turns[1]]`: `0.5*Turn`, `0.5turn` olarak işlenir
++ entry .Fr   bir grid izinin boş alanının bir kesri, `Quantity[Flexes[1]]`: `2.0*Fr`, `2fr` olarak işlenir
+
+@ 0 6 0 109c49662c54b3800f423c4d7e09a84d
++       Adlandırılmış bir given'ın türü, kısıtlı given türü dilbilgisiyle ayrıştırılır; bu dilbilgisinde bir
++       infix işlenen literal bir tür olamaz, dolayısıyla yazı tipi parantez içine alınır:
++       `given inter: (Typeface of "Inter") is Typesettable in Web = …`. Tarayıcı dışındaki
++       işleyicilerin de — bir SVG'nin `<style>`'ı, bir PDF — kullanabileceği bir tedarik,
++       `Typesettable in (? >: Web)` ister; bunu hem bir `Web` tedariki hem de gömülü bir `Medium`
++       tedariki karşılar.
+
+@ 0 5 0 03aec654fb6c85560b51918ec912ddf0
++       Kaynak makro açılımı sırasında (yol başına bir kez) okunur ve ayrıştırılır; dolayısıyla
++       stil sayfası derleyicinin sınıf yolunda olmalıdır ve adlandırılmış given'ın türü,
++       literal içeren bir given türünün olması gerektiği gibi parantez içine alınır. Okunamayan ya da ayrıştırılamayan
++       bir stil sayfası, yolu adlandıran bir derleme hatasıdır. Bu yalnızca `cataclysm.html`'de vardır;
++       hellenism ve honeycomb'a bağımlıdır.

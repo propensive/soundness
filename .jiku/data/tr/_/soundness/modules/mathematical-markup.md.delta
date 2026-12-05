@@ -1,0 +1,338 @@
+jiku 2 language
+
+@ 0 1 0 1a6950842f0215bf01e8cfc4ee7f95bb
++ ## Matematiksel İşaretleme
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Hakkında
+
+@ 0 5 0 1c42e11eb1e8852d15e8e2cf661e51a1
++ Bir web sayfasındaki matematik [MathML](https://www.w3.org/TR/MathML-Core/) ile yazılır: tarayıcıların doğal olarak çizdiği,
++ satırlardan, kesirlerden, betiklerden ve köklerden oluşan bir sunum ağacı. Bu ağaç
++ burada türlü değerler olarak modellenir, XML'den geri okunur ve [HTML](html.md) içine gömülür. MathML'i elle
++ yazmak çekilmezdir; bu yüzden *Ergo* da sağlanır: aynı ağaca ayrıştırılan ve
++ ondan geri serileştirilen tek satırlık bir kısa yazım.
+
+@ 0 1 0 1d95da685f40fffa1842050fa634640c
++ ### Matematik yazmak üzerine
+
+@ 0 5 0 06a08d98c21cb7d7039b429e802dc6fd
++ Bir denklem bir ağaçtır ve MathML bunu dürüstçe söyler. Ama bunu, denklemin kendisinin belki on katı
++ karakterle söyler. `x²`, `<msup><mi>x</mi><mn>2</mn></msup>` olur ve ikinci dereceden denklem
++ formülü, kimsenin matematik olarak okuyamayacağı birkaç satıra uzar. Alternatifler başka bir açıdan
++ daha kötüdür. TeX kısa ve ifade gücü yüksektir, ancak büyük bir çizici gerektirir ve
++ tarayıcının iç gözlem yapamayacağı bir şey üretir. Bir görüntü ise içeriği tamamen yitirir.
+
+@ 0 5 0 1d1b8e9ea7f000140643b51ceff318ba
++ Ergo orta yolu izler. Her yapısal rol için bir glif içeren, MathML'e ayrıştırılan ve geri serileştirilen
++ kısa ve doğrusal bir gösterimdir. Kaynak okunabilir kalır, çıktı gerçek bir
++ belge ağacıdır ve gidiş-dönüş tamdır. Dizelerden değil türlü değerlerden kurulan işaretleme,
++ ince biçimde yanlış yazılması kolay bir gösterim için
++ [yapısı gereği güvenliktir](../../philosophy/safety-by-construction.md).
+
+@ 0 2 0 0b06ec799f702f4d092e1ad9c9b5f2f1
++ Her şey `soundness` paketinden gelir. Diğer içe aktarmalar hatalar için bir [strateji][strategy] ve
++ okuma için bir [XML şeması](xml.md) seçer ve örneklerin sonuçlarını yazdırmasını sağlar:
+
+% 0 1 0 05f2ae76781bc53c0f28815590cdc90c
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 0b36b930fa0746280e96aefd2dd1cfb2
+
+% 0 1 0 126ea9b3e0450b920c7880db223bf337
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 0d2427c27ad8baeb0c18f94adb6d4425
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 1 0 12cfafeaa19a318617db5fe18bd28001
++ ### MathML ağacı
+
+@ 0 2 0 0e0c00f5042f85b21198ee11a3affea3
++ Öğeler, etiketlerin adını taşıyan değerlerdir ve kök `Math` olur. Ergo'nun yazdıkları
++ şunlardır:
+
+% 2 1 0 018fdc78be47a2690c1b4cd0dc56e563
+
+@ 0 1 0 0fa159f25f9f7a6a068f010ed8bdbf70
++ column  Değer
+
+% 1 1 0 07014ddffebfd5c41c22d9bde9029ec1
+
+@ 0 15 0 0aa370592dee936a0346d9ba2592c2cc
++ column  Anlam
++ row  `Mi`  `<mi>`  tanımlayıcı
++ row  `Mn`  `<mn>`  sayı
++ row  `Mo`  `<mo>`  işleç
++ row  `Mrow`  `<mrow>`  grup
++ row  `Mfrac`  `<mfrac>`  kesir
++ row  `Msqrt`  `<msqrt>`  karekök
++ row  `Mroot`  `<mroot>`  n. dereceden kök
++ row  `Msup`  `<msup>`  üst simge
++ row  `Msub`  `<msub>`  alt simge
++ row  `Msubsup`  `<msubsup>`  alt simge ve üst simge
++ row  `Mover`  `<mover>`  üst yazı
++ row  `Munder`  `<munder>`  alt yazı
++ row  `Munderover`  `<munderover>`  alt yazı ve üst yazı
++ row  `Mtable`, `Mtr`, `Mtd`  `<mtable>`, `<mtr>`, `<mtd>`  tablo, satır, hücre
+
+% 1 1 0 077ff183c21bc32017dbb989ecb48a09
+
+@ 0 2 0 05bab62880037cdc0940ab14025913d5
++ `Mtext`, `Mspace`, `Mstyle` ve `Mpadded` gibi diğer öğeler de aynı biçimde
++ modellenir. `in[Xml]` bir `Math` çizer:
+
+% 2 1 0 027c2c85248fbe1a009c2623fa77cdae
+
+% 3 1 0 0f85fbf15d243daa02dbe00502a19fce
+
+% 4 1 0 1f11228101bc9401077d739a6405a576
+
+% 0 1 0 01caeecd15b326dc196c43fc8ed3fa45
+
+% 1 1 0 0d688f377aded3330cdbf16bc4eff672
+
+@ 0 2 0 0b0f7ae5d67af730105042c6a625a66e
++ MathML metni `read[Math]` ile geri okunur ve bir belge değişmeden gidiş-dönüş yapar. Modelin
++ yorumlamadığı bir öznitelik atılmaz, korunur:
+
+% 2 1 0 02f36abb6b3ec49512dd3fdcc9c526e7
+
+% 3 1 0 0b64a8c87941fced07eeca0152809c7e
+
+% 4 1 0 12cdaba7d6d544ea15eb1a21e4923acb
+
+% 0 1 0 1d18f15d9cbaa28304529fbf1cf95ad9
+
+% 0 1 0 1fb3b0fd35758877002846816de76e2c
+
+% 1 1 0 140efc8bd34c959912738f9a8c8ca715
+
+@ 0 2 0 0fc0381729555101158bb117c86672ab
++ `<math>` olmayan bir kök öğe, bunun yerine bulunan şeyi adlandıran bir `Mathml.Error`
++ bildirir:
+
+% 2 1 0 18b9d9760ad6163d1e1736aa485987bb
+
+% 3 1 0 0ee5602eb38c197e18ff68aa3ec5a7fb
+
+% 4 1 0 1a6cfb64533166e51848c6b401c5d898
+
+% 5 1 0 12ac04a499b50492135b863844f7a3c3
+
+% 0 1 0 128a397b23219ac2155e97b29e39d950
+
+% 1 1 0 079a066dc0fff24c1fc3f510be93c4e8
+
+@ 0 2 0 1c574b477b96d5471aa72a420091d546
++ `html`, bir ifadeyi bir HTML ağacına yabancı bir öğe olarak gömer ve `Mathml.Reader.read`
++ onu yeniden çıkarır.
+
+@ 0 2 0 15483eb552c8f3c11c5171ea23263a89
++ Bir `Math` ayrıca blok ya da satır içi olan bir `display` değerine sahiptir. Bu, tarayıcının
++ ifadeyi ayrı gösterilen bir denklem olarak mı yoksa akan metin içinde mi dizeceğine karar verir.
+
+% 0 1 0 1517b50e185acdef064cd38654861934
+
+@ 0 4 0 0e3de43cf9ebcc781e2f151a0e9bd238
++ Bir Ergo ifadesi bir çift parantezle sınırlandırılır ve **ilk karakter**, `(`, `[`, `{` ya da `⟨`
++ çiftlerinden hangisinin baştan sona gruplama işlevi göreceğini seçer. Bundan sonra *diğer* her parantez
++ hazır değer bir işleçtir. Gruplanmış bir dizi tek bir `<mrow>` olur ve bir işlecin işlenenleri tekdüze biçimde "bir atom
++ ya da gruplanmış bir birim"dir. İkinci dereceden denklem formülü şudur:
+
+% 2 1 0 1d0f20efee9d8185066116dfd4510e2b
+
+% 3 1 0 171518f04ee91baa16c8acc8507cfc60
+
+% 4 1 0 1a9fbbe28cbd7d1c10db5d74c9d034ed
+
+% 0 1 0 1416f399b5f33e390097a61e2acf877e
+
+% 0 1 0 04fd0abd3e8d786e0df85b5462d370c2
+
+% 1 1 0 038c85687c7ce3d602cc37ac9333dc64
+
+@ 0 1 0 16f1cad30d3ab248081df6fa58fd599d
++ Belirteçler üç kurala uyar ve boşluk, hiçbir şey olarak çizilmeyen bir ayırıcıdır:
+
+% 2 1 0 08f5025503d304a01d81308ea32f9ce3
+
+@ 0 6 0 038bb4234351caaa111d253b6e98735d
++ column  Şunlardan oluşan bir dizi
++ column  Dönüştüğü
++ column  Örnek
++ row  harfler  bir tanımlayıcı, `<mi>`  `sin`, `<mi>sin</mi>` olur; `x y`, *x·y* anlamına gelir
++ row  iç kısımda `.` bulunabilen rakamlar  bir sayı, `<mn>`  `3.14`
++ row  başka herhangi bir karakter  bir işleç, `<mo>`  `=`
+
+% 1 1 0 17de0128f1db391f1d9f187f6a97e81b
+
+@ 0 1 0 0e697105f570fcdf008b2d21dd7afe06
++ ### Yapısal glifler
+
+@ 0 4 0 0f467312d238f42905927d78bd108482
++ Betikler ve limitler sollarındaki atoma bağlanır ve bir kesir, betiklerden daha gevşek
++ bağlanır. `√` işaretinden hemen önce, boşluksuz gelen bir indis atomu n. dereceden kök oluşturur. Üç tablo
++ başlatıcısının her biri kendini sınırlar ve gövdeleri, çocukları öğeler olan tek bir
++ gruptur.
+
+% 2 1 0 1718f7036e4fd3b21e70304139b2f928
+
+% 0 1 0 094ca6453a3f9dd916fc9f2f13baf657
+
+@ 0 1 0 162c749d2ef49acc1d1ff4ef448ab8ab
++ column  Rol
+
+% 1 1 0 18161559d2e9e3391bd0cf9f5cd520ee
+
+@ 0 13 0 047c3d99cf7374a909f50674ad0c53f0
++ column  Örnek
++ row  `↗`  üst simge  `<msup>`  `x↗2`, *x²* olur
++ row  `↘`  alt simge  `<msub>`  `x↘i`, *xᵢ* olur
++ row  `↘` ve `↗`  ikisi birden, tek bir taban üzerinde  `<msubsup>`  `x↘i↗2`, *xᵢ²* olur
++ row  `↑`  üst yazı ya da üst limit  `<mover>`
++ row  `↓`  alt yazı ya da alt limit  `<munder>`
++ row  `↓` ve `↑`  ikisi birden, tek bir taban üzerinde  `<munderover>`  `∑↓(i = 1)↑n`
++ row  `/`  kesir  `<mfrac>`  `a/b`
++ row  `√`  karekök  `<msqrt>`  `√x`
++ row  bir indisten sonra `√`  n. dereceden kök  `<mroot>`  `3√x`, *∛x* olur
++ row  `⋱`  matris  `<mtable>`  `⋱(((1)(2))((3)(4)))` 2×2 bir matristir
++ row  `⋯`  satır vektörü  tek satırlı bir `<mtable>`
++ row  `⋮`  sütun vektörü  tek sütunlu bir `<mtable>`
+
+% 1 1 0 10d049ccb04b03f30e9be7dd168c61b7
+
+@ 0 2 0 1366b934e4811a5103e875e89f357fab
++ Büyük işleçler özel bir sözdizimi gerektirmez. `∑` sıradan bir işleçtir ve `∑↓(i = 1)↑n` ona
++ alttan ve üstten limitler verir:
+
+% 2 1 0 02120c9c880a8f29004f91d5ecf6713e
+
+% 3 1 0 002aa72dbc234ba211cc5deb631c691d
+
+% 4 1 0 140eef1ae32d2b1011f356aacc442cfd
+
+% 0 1 0 1369b6a541357e1b02f81439e8bcaa0f
+
+% 1 1 0 1abb8005f6300731047dcc4680033638
+
+@ 0 2 0 0840f33e3105708c07561fc21a2469e5
++ İşleneni eksik olan bir işleç glifi hazır değer bir işlece dönüşür; böylece `(↗)` başarısız olmak yerine
++ hazır değer bir ↗ yazar.
+
+@ 0 1 0 0fb5b24b8663f89c1372289c1d8868c9
++ ### Öznitelik yönergeleri
+
+@ 0 3 0 1dd5230525dd37a01697cef66412f3bc
++ Her MathML Core sunum özniteliğinin bir yönerge glifi vardır. Yönergeler *sonektir* ve
++ hemen sollarındaki atoma ya da parantezli gruba bağlanır. Birkaçı basitçe yan yana gelir: `=◆⇿`,
++ `=` üzerinde hem `largeop` hem de `stretchy` ayarlar.
+
+@ 0 5 0 07fb4820bb160c05085278c02ada4f4d
++ Numaralandırılmış ve mantıksal öznitelikler her değer için çıplak bir glife sahiptir ve parametre almaz. Bir
++ mantıksal değer doğru için `⇿`, yanlış için `↮` olur. Asla bir grup almadıklarından `=◆(a)`,
++ `largeop="true"` olan `=` *çarpı* `(a)` anlamına gelir. Uzunluklar, renkler ve tamsayılar olan açık değerli öznitelikler,
++ değerlerini etkin gruplama parantezi içinde alır ve olduğu gibi okunur. `(` gruplamasında `x●(red)`,
++ `mathcolor="red"` ayarlar.
+
+@ 0 2 0 1b5470ab4995d54f120ad1008a5ebc15
++ Bir yönergenin neye uygulanacağına gruplama karar verir. `(x↗2)●(red)` üst simgenin tamamını renklendirirken
++ `x↗2●(red)` yalnızca `2` öğesini renklendirir:
+
+% 2 1 0 17c183485bcad13316655b410e373f58
+
+% 3 1 0 192568db444deeda1bcbdc165c222bd7
+
+% 4 1 0 1df161c6ae86249b0f20fb89384f0c43
+
+% 0 1 0 0f5fa05b0cce901912e04aeab1ffba06
+
+% 0 1 0 0709a94492d80ee502cecbd6d2d6470c
+
+% 1 1 0 03f5b5af88e5939d1d6aec0d885114e6
+
+% 2 1 0 0d319a2b6604f7aa00c8337e177f9257
+
+@ 0 27 0 1038cd3bbd50b6d20c85ac54f655f0b1
++ column  Glifler
++ column  Öznitelik
++ column  Anlam
++ row  `⧆` / `⧄`  `displaystyle`  gösterim stili ya da satır içi/metin stili
++ row  `⌄[±n]`  `scriptlevel`  göreli betik boyutu; `+n` küçültür
++ row  `◻` / `▭`  `display`  kök üzerinde blok ya da satır içi
++ row  `●[colour]`  `mathcolor`  ön plan rengi
++ row  `▨[colour]`  `mathbackground`  arka plan rengi
++ row  `⟑[length]`  `mathsize`  yazı boyutu
++ row  `⦱`  `mathvariant`  otomatik italikleştirmeyi iptal eden dik yazım
++ row  `⊩` / `⫣`  `dir`  soldan sağa ya da sağdan sola
++ row  `⊰` / `⊹` / `⊱`  `form`  önek, araek ya da sonek işleç
++ row  `∥` / `∤`  `fence`  çit olarak işaretler
++ row  `▮` / `▯`  `separator`  ayırıcı olarak işaretler
++ row  `⇿` / `↮`  `stretchy`  çevreleyen içeriğe göre esnemeye izin verir
++ row  `⋈` / `⋊`  `symmetric`  eksen etrafında simetrik olarak esner
++ row  `◆` / `◇`  `largeop`  gösterim stilinde büyük işleç olarak ele alır
++ row  `⧳` / `⧯`  `movablelimits`  gösterimde limitler üstte/altta, satır içinde betik olarak
++ row  `⧔[length]` / `⧕[length]`  `lspace` / `rspace`  bir işlecin iki yanındaki boşluk
++ row  `⟰[length]` / `⟱[length]`  `maxsize` / `minsize`  esneme sınırları
++ row  `↔[length]`  `width`  bir kutunun ilerleme genişliği
++ row  `⍏[length]` / `⍖[length]`  `height` / `depth`  taban çizgisinin üstündeki ve altındaki uzanım
++ row  `↕[length]`  `voffset`  dolgulu içeriğin dikey kayması
++ row  `═[length]`  `linethickness`  kesir çizgisi kalınlığı; hiç yoksa `0`
++ row  `◠` / `⌢`  `accent`  bir üst yazıyı sıkı bir vurgu işareti olarak ele alır
++ row  `◡` / `⌣`  `accentunder`  bir alt yazıyı sıkı bir vurgu işareti olarak ele alır
++ row  `⚙[type]`  `actiontype`  eski; Core'da tanımsız
+
+% 1 1 0 0ef87af5b6d3ce8c0f0c810b17d19b5f
+
+@ 0 4 0 11bac2dcdfc5fea61e0cba954bb6e4e9
++ Kapsam MathML Core'dur; bu yüzden onun çıkardığı MathML 3 ailelerinin glifleri yoktur: `columnalign`,
++ `rowspan` ve `frame` gibi tablo öznitelikleri, çünkü Core tablo *öğelerini* tutar
++ ama bunların hiçbirini tanımlamaz; `<menclose>` ve gösterimleri; `<ms>` öğesinin tırnak öznitelikleri; ve
++ temel matematik öğeleri `<mstack>`, `<mlongdiv>` ile geri kalanlar.
+
+@ 0 1 0 1439c50a39c9c0240a4e0f7a83d88384
++ ### Geri serileştirmek
+
+@ 0 2 0 0f68cf9e33ff98c912e9812a24cf7b03
++ `Ergo.serialize`, bir MathML ağacını yeniden Ergo'ya dönüştürür. İkisi Ergo alt kümesi üzerinde birbirinin tersidir:
++ ayrıştırılmış bir ifade serileştirilir ve yeniden aynı ağaca ayrıştırılır:
+
+% 2 1 0 0fb811d37afef5350072caf6f9ed5a1b
+
+% 3 1 0 0b054f58a8cbb34512868b3066384e75
+
+% 4 1 0 099a9fadc7782164171b10ba8b1f80c0
+
+% 0 1 0 00fecea8341d12f5063b273b691c0b77
+
+% 1 1 0 1cdc512a62e8092d1b7b998f4b43451a
+
+@ 0 2 0 09739c35774104fc0b2f252debfcccbf
++ `<mtext>` gibi bu alt kümenin dışındaki bir öğe, yaklaşık olarak serileştirilmez, bir `Ergo.Error`
++ ile reddedilir; böylece gidiş-dönüş bir umut değil, bir güvencedir:
+
+% 2 1 0 1e5c0acba46d064810186c79fa842254
+
+% 3 1 0 0f899872a93a5b7e0c0f59ea91508e93
+
+% 4 1 0 14d7aec7ad04375c06f39002c3c315dc
+
+% 5 1 0 04dfc9531b032fae047d1350c7b8dc4a
+
+% 0 1 0 1a75fde9ad80e83f1b702dc334713718
+
+% 1 1 0 149460b0aed94c6d0bf75fb5b2d61281
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### İlgili konular
+
+@ 0 4 0 0600b75cd647e61004f8094012dc8b5c
++ - [HTML](html.md), bir `Math` öğesinin gömüldüğü belgeleri açıklar.
++ - [XML](xml.md), MathML'in çizildiği ve okunduğu `Xml` türünü açıklar.
++ - [Kimya](chemistry.md), başka türden formülleri dizer.
++ - [Matematik](mathematics.md), işaretlemenin gösterdiği niceliklerle hesap yapar.

@@ -1,0 +1,14 @@
+jiku 2 language
+
+% 0 2 0 13cb20562ad12b90122b786e4aeea2b0
+
+@ 0 9 0 08fae36999e3381915e6efdc9645d2ff
++   entry .sha2_224   `0x1013`, `sha2-224`: zarfta iki baytlık bir varint
++   entry .blake3   `0x1e`, `blake3`: tablodaki taslak bir girdi, ancak belirsizlik içermez ve yaygın olarak gerçeklenmiştir
++   entry .md5   `0xd5`, `md5`: tablodaki taslak bir girdi
++   entry .name   bu kütüphanenin bildiği bir kodun kayıtlı adı ya da `Unset`
++       `Multicodec.name(0x12)`, `t"sha2-256"`'dır; `0x00`, `identity`'dir. Yukarıdaki kümenin dışındaki bir kod
++       geçerlidir ve bir `Multihash` içinde temsil edilebilir, ancak burada adı yoktur.
++   entry .apply   `Multicodec[algorithm](code, name)`: kişinin kendi algoritması için bir örnek
++   entry #code   algoritmanın multiformats tablosunda kayıtlı multicodec kodu
++   entry #name   algoritmanın `sha2-256` gibi kayıtlı multicodec adı

@@ -1,0 +1,835 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 05ea6290cf383b1415d25369611b31e6
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0f4c16a21204bad9072e5e555bd0e99e
++ info   metinden ve diğer biçimlerden türlendirilmiş dönüşümler: `as[T]`, `As` çıkarıcısı ve bunların tür sınıfları
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 4 0 1e0f174c3b1dfb1a02e93d38ac1035e9
++     _Distillate_, gevşek değerleri — komut satırı argümanları, ortam değişkenleri, düzenli
++     ifade yakalamaları, ayrıştırılmış bir belgenin bir alanı — türlendirilmiş değerlere dönüştürür ve her
++     dönüşümün nasıl başarısız olabileceğini türünde görünür kılar. Bunu, her birinin
++     kendi başarısızlık kipi olan üç tür sınıfıyla yapar:
+
+@ 0 5 0 1f40c8e4af3c372b0131c492189d8432
++     - `Decodable` bir değeri bir biçimin _içinden_ okur (`Int is Decodable in Text`) ve okuyamadığında
++       bir `Tactic` aracılığıyla türlendirilmiş bir hata bildirir;
++     - `Extractable` bir sonuca _doğru_ dönüştürür (`Text is Extractable to Int`) ve reddettiğinde `Unset`
++       verir; bir örüntü eşlemenin istediği de budur;
++     - `Irrefutable` hiçbir şeyin ters gidemeyeceği yerde dönüştürür (`Byte is Irrefutable to Int`).
+
+@ 0 2 0 03e046b02184756402acc3ed8e36ca2e
++     Gündelik kullanım iki addan ibarettir: kod çözen `as` genişletmesi ve bir örüntüde çıkarım yapan `As`
++     çıkarıcısı.
+
+% 2 1 0 0b5bafb24f15e461180c83d322b978fb
+
+% 3 1 0 0a27c92abba46e151a001ffa0a3c6a77
+
+% 4 1 0 028090d4d24e2d1e0fb1479a17df6561
+
+% 0 1 0 15d9e9539b91fada08baa01cab1bcfc5
+
+% 0 1 0 05d3bce67d532d2404eaa96a1aba7f7c
+
+% 0 1 0 0d4fa444f9ea8c421b6dd2ef1fd9559b
+
+% 0 1 0 11d9e8d37bd2051e05fd9b2fd4e3497f
+
+% 0 1 0 0aa9d2abc67dc526112a149d803d0377
+
+% 0 1 0 1e49d9c9e84f2caa0d73fe7c506aa055
+
+% 1 1 0 1d9592f73a83d45301b58585e3ac221f
+
+@ 0 8 0 1e7d2d323cfe691c1fd01ce31c14c789
++     Kütüphane ayrıca her veri biçiminin paylaştığı parçaları taşır: `Enumerable`, bir
++     `enum`'un, her biçimin kodeklerinin durumlarını adlandırmak için kullandığı türetilmiş betimlemesi; `Identifiable`,
++     adlandırma kuralları arasında iki yönlü bir eşleme; `Parsable`, bir değeri doğrudan bir biçimin belirteç
++     okuyucusundan okuyan, `Decodable`'ın akış karşılığı; üç politika olan
++     `Decodable.Absence`, `Decodable.Nullity` ve `Decodable.Fault`; bunlara bir `Optional` alan
++     başvurur; ve `Codecs`, bir biçimin türetilmiş ve doğrudan (üretilmiş) kodekleri arasında seçim yapan
++     bağlamsal kip. Kodlama yönü, yani `Encodable` ve `value.in[Format]`,
++     bu kütüphanenin altındaki `anticipation`'a aittir.
+
+@ 0 4 0 0533d9d3a406aef00a860caf5c6be16d
++     İki seçim paketi, ada göre içe aktarılması gereken given'ları barındırır, çünkü `import pkg.*`
++     given'ları içe aktarmaz: `truths` — `Truth` yazımları `Boolean`
++     kod çözücüsü tarafından `true`/`false`'un yanında kabul edilir — ve `codecs` — üç kipi kodek yolunu
++     her biçim için tek seferde seçer.
+
+@ 0 3 0 0feea3bb2d1ca4ed0670ebde16da78c2
++     Kütüphane her platform için tek bir kaynak kümesidir: `distillate.core`. Her şey
++     `soundness` şemsiye modülüne dışa aktarılır ve `truths` ile `codecs` paketleri
++     şemsiyenin kendi paketleriyle birleşir.
+
+% 0 1 0 18eee1eb80ef1f0010edb99c2b432c96
+
+% 0 1 0 03feafdbc00573331eeff869629b76bc
+
+% 0 1 0 02d222113c027073070fd840449a835f
+
+% 0 1 0 1126c6cb023dff86198187c9e341670e
+
+% 0 1 0 191417dbb69f19ea1cb2cd8a514fcfa1
+
+@ 0 6 0 1c45b9aa1122046a033c2bd96f1e439e
++ entry .as   bir değerin kodunu, biçimine ait `T is Decodable in` ile `T` olarak çözer, ya da verilen bir `Irrefutable` ile dönüştürür
++     `value.as[T]` bir `T is Decodable in F` celbeder — burada `F`, `value`'nun statik türüdür — ve
++     onu uygular. Bir `Tactic`'ten kurulan bir kod çözücü (sayı kod çözücüleri bir
++     `Tactic[Number.Error]`, `Boolean` olanı bir `Tactic[Truth.Error]` gerektirir) hatayı onun aracılığıyla bildirir; böylece
++     kapsamdaki strateji, başarısız bir kod çözmenin fırlatıp fırlatmayacağına, `safely` altında `Unset` verip vermeyeceğine ya da
++     biriktirip biriktirmeyeceğine karar verir. Kod çözücüden hiçbir şey tutulmaz: sonuç düz bir değerdir.
+
+% 2 1 0 034b6010bb70de160a362b03ac9011dc
+
+% 3 1 0 0cb66c7984b36d441a4980541933949e
+
+% 4 1 0 009359c5327bcbef19d8213ed069d134
+
+% 0 1 0 025b7e36cf092eed07ca38a2243d52b1
+
+% 0 1 0 0e6e7c2a8394e9ae11d720d91eb96799
+
+% 1 1 0 050c9814b2e13294106f7dc0fb57db1f
+
+@ 0 2 0 1cb95139f4c733000f914945f347f5c2
++     İkinci aşırı yükleme, `value.as[T](irrefutable)`, bir `Irrefutable`'ı bağlamsal bir argüman olarak değil,
++     sıradan bir argüman olarak açıkça alır ve uygular; başarısız olamaz.
+
+@ 0 1 0 186fe446a4d0935816ea357c775720f2
++ entry .As   `T` veren bir incelenen değerle eşleşen ve onu bağlayan `As[T]` çıkarıcısı
+
+% 1 1 0 00638b1b4bb4bd9214328d369354085f
+
+@ 0 4 0 0752560b1e45fbda18bd92af6e210aac
++       Bir örüntüdeki `As[T](binding)`, `scrutinee.type is Extractable to T` celbeder ve
++       bir değer verdiğinde eşleşir, `Unset` verdiğinde bir sonraki duruma geçer. Sıradan bir
++       çıkarıcı olduğundan her örüntünün içine yerleşebilir: bir `r"…"` örüntüsünün gruplarında,
++       bir liste örüntüsünün içinde ya da başka çıkarıcıların yanında.
+
+% 2 1 0 011310976d1797cf0936c3f76a72c20c
+
+% 3 1 0 10d279ab671d4d2918abffb9fc51e092
+
+% 0 1 0 171b8ae5b22e903717e5c3d1f02a7c7a
+
+% 0 1 0 1b0d3ef135a04dd0037a2aff2378f36d
+
+% 0 1 0 1de7b6efbc68fd4204be7e0ed4115006
+
+% 0 1 0 15475c2498c297d61636677955f69f57
+
+% 0 1 0 0a10a96b80746a8b0268dbeb5312ba5b
+
+% 0 1 0 13dc03c2da2bfa7b0dcf17072ac36121
+
+% 1 1 0 180b89ece618f0120a493c9d409829e9
+
+@ 0 4 0 16daec072d67ec75111cb4b17eb9dc6f
++       Yakalama denetimi altında, `As[T]`'nin açık tür argümanı, incelenen değeri denetleyicinin
++       örneğin `Self`'ine bağlayamadığı bir tekil türden geçmeye zorlar; sonuç türü sabit olan
++       çıkarıcılar `As.Int` ve `As.Boolean` tür argümanı almaz ve
++       yakalama denetimli koddan kullanılabilir.
+
+% 1 1 0 1074f8deb6f75860080c281d3cb5350d
+
+@ 0 2 0 1b8c19e70c2337c00749be2984e04588
++   entry .unapply   tekil türü sonuca `Extractable` olan bir incelenen değerle eşleşir
++   entry .Int   yakalama denetimli kod için, tür argümanı olmadan `Int`'e sabitlenmiş bir çıkarıcı
+
+% 1 1 0 1dcacf4e0db85dc60f69584b97eff31e
+
+@ 0 5 0 1beb115dae1d63f113f436be01e8c171
++         `case As.Int(number) =>`, kapsamda bir `scrutinee is Extractable to Int` bulunan her incelenen değerle
++         eşleşir; incelenen değerin türünü bir tekil türden değil eşleşen değerden çıkarır;
++         böylece örnek yakalama denetimi altında sorunsuz çözümlenir.
++     entry .unapply   `Extractable to Int` olan bir incelenen değerle eşleşir
++   entry .Boolean   yakalama denetimli kod için, tür argümanı olmadan `Boolean`'a sabitlenmiş bir çıkarıcı
+
+% 1 1 0 14cae39e6d0e7711190bc18088c36193
+
+@ 0 3 0 19cfcfcfdcf8913211e197e9f170bb1e
++         `case As.Boolean(flag) =>`, kapsamda bir `scrutinee is Extractable to
++         Boolean` bulunan her incelenen değerle eşleşir; tam olarak `true` ya da `false` olan metin için.
++     entry .unapply   `Extractable to Boolean` olan bir incelenen değerle eşleşir
+
+@ 0 1 0 0ab14ede12f714211579a1e27fbe1d75
++ entry .Decodable   `Self`'i bir `Form`'un içinden okuyan, okuyamadığında türlendirilmiş bir hata bildiren bir tür sınıfı
+
+% 1 1 0 064101130e0056ae0e6db54d2b268019
+
+@ 0 5 0 07e98f2c5b177a6416f47fdfb0e2cd70
++       `T is Decodable in F` tek bir `F => T` fonksiyonudur, `#decoded`. `value.as[T]`'nin
++       uyguladığı ve her veri biçiminin kodeklerinin üzerine kurulduğu şeydir: `Person is Decodable in Json`,
++       `Int is Decodable in Text`. Başarısız olabilen bir örnek, hatası için bir `Tactic`'i
++       bağlamsal parametre olarak alır ve onun aracılığıyla hata bildirir; böylece hata given'ın ihtiyaç duyduklarının
++       bir parçası olur ve strateji `as`'in çağrıldığı yerde seçilir.
+
+@ 0 2 0 175ddaa29c8da5d41ed57a3a391b146e
++       Bir örnek yazmak, fonksiyonu yazmaktan ibarettir; bir companion nesnesindeyse içe aktarma olmadan
++       bulunur.
+
+% 2 1 0 03c9f6a886f8d8f815c4238b8f492e94
+
+% 3 1 0 0e2f18436597be350eb291197f62a843
+
+% 4 1 0 0f19f0c84500869504c3b764b50028e1
+
+% 0 1 0 045b2e8f1474650417954b11a8811d54
+
+% 0 1 0 174099191763bace1654c4c598c14280
+
+% 0 1 0 043633eea5fbd1e70e989b5d7f9bc89e
+
+% 0 1 0 11f9d08a09eea6f803cff33f6f4d5e43
+
+% 0 1 0 0f9ef0564f67647a05fdf695e8d72c8f
+
+% 0 1 0 1f1ced82adada7ce1d4ebbe60c0791de
+
+% 0 1 0 0fb1ecd6457bcf8f1ddec4d6cda99cc2
+
+% 0 1 0 16983d2de67932e805b072a1f296454f
+
+% 0 1 0 0088927ebcc57ad4038a7aedd584b6cd
+
+% 1 1 0 1ab5502455d192f70225e10b0da2d2b2
+
+@ 0 4 0 190785f33a6dc33f15e2d98e6e263965
++       Companion nesnesi, `Text`'ten ilkel türlere ve herhangi bir
++       `enum`'a kod çözücüleri ve bir `Optional` alanın başvurduğu üç politikayı (`.Absence`, `.Nullity`,
++       `.Fault`) barındırır. `Decodable2`'yi genişletir; onun daha düşük öncelikli `generic`'i, herhangi bir değerin
++       kodunu kendi biçiminde kendisi olarak çözer.
+
+@ 0 3 0 0043893ce89d7997180ac67c5e6d5743
++       Bir biçimin her şeyi yakalayan given'ı (`[value] => value is Decodable in Json` ve benzerleri),
++       yalın bir tür parametresi üzerindeki herhangi bir companion given'ıyla berabere kalır; bu bir belirsizlik hatasıdır;
++       tür parametresi sınırlı olan (`[item <: Item]`) bir given ise daha özgüldür ve kazanır.
+
+% 1 1 0 1c1e269b6271aad71020835811fd277b
+
+% 1 1 0 1eb427962326df06140cffe5375e596d
+
+% 1 1 0 07c1273d3005620213081d2dfd33bb5a
+
+% 0 1 0 0938c754f8aebe5607a202ce9f4b4013
+
+@ 0 27 0 172b854ce9c583161939ad0ee6e2bbc2
++   entry .int   ondalık metinden bir `Int`'in kodunu çözer, ayrıştırılamıyorsa `Number.Error` bildirir
++       Bir `Tactic[Number.Error]` gerektirir. `Integer.parseInt` ile ayrıştırır, bu yüzden metin
++       çevresinde boşluk olmayan, isteğe bağlı işaretli bir ondalık tamsayı olmalıdır; taşma dahil her başarısızlık
++       `Number.Error.Reason.Unparseable`'dır.
++   entry .byte   ondalık metinden bir `Byte`'ın kodunu çözer; ayrıştırılamayanı aralık dışında olandan ayırt eder
++       Bir `Tactic[Number.Error]` gerektirir. Tamsayı olmayan metin `Number.Error`'ı
++       `Reason.Unparseable` ile bildirir; −128 ile 127 aralığı dışındaki bir tamsayı ise `Reason.OutOfRange` ile.
++   entry .short   ondalık metinden bir `Short`'un kodunu çözer; ayrıştırılamayanı aralık dışında olandan ayırt eder
++       Bir `Tactic[Number.Error]` gerektirir. Tamsayı olmayan metin `Number.Error`'ı
++       `Reason.Unparseable` ile bildirir; bir `Short`'un aralığı dışındaki bir tamsayı ise onu
++       `Reason.OutOfRange` ile bildirir.
++   entry .long   ondalık metinden bir `Long`'un kodunu çözer, ayrıştırılamıyorsa `Number.Error` bildirir
++       Bir `Tactic[Number.Error]` gerektirir; `java.lang.Long.parseLong` ile ayrıştırır.
++   entry .double   metinden bir `Double`'ın kodunu çözer, ayrıştırılamıyorsa `Number.Error` bildirir
++       Bir `Tactic[Number.Error]` gerektirir; `java.lang.Double.parseDouble` ile ayrıştırır, bu yüzden üsler,
++       `NaN` ve `Infinity`, Java'nın kabul ettiği biçimde kabul edilir.
++   entry .float   metinden bir `Float`'un kodunu çözer, ayrıştırılamıyorsa `Number.Error` bildirir
++       Bir `Tactic[Number.Error]` gerektirir; `java.lang.Float.parseFloat` ile ayrıştırır.
++   entry .char   metnin ilk karakteri olarak bir `Char`'ın kodunu çözer
++       Taktik gerektirmez. İlk karakterden sonraki her metin yok sayılır ve boş metin
++       denetlenmez: yalnızca tam olarak bir karakterlik metinle eşleşen `As[Char]` tercih edilmelidir.
++   entry .boolean   kapsamdaki herhangi bir `Truth` yazımından, büyük/küçük harf fark etmeksizin bir `Boolean`'ın kodunu çözer, `Truth.Error` bildirir
++       Bir `Tactic[Truth.Error]` gerektirir ve kapsamdaki her `Truth`'u toplar (`Every[Truth]`). Metnin
++       kenarlarındaki boşluklar kırpılır ve metin küçük harfe çevrilir, ardından sırayla her yazıma sunulur; hiçbirinin
++       tanımadığı metin `Truth.Error` bildirir. `Truth` companion nesnesindeki `Truth.trueFalse` her zaman
++       kapsamdadır ve içe aktarılan her `truths` given'ı onun yerine geçmek yerine yanına bir yazım
++       ekler.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 05ac48424d5a46fa00da1a5f4395d9aa
++         label Yalnızca true ve false
+
+% 1 1 0 14ba17509e2a01fd0b208a6db3cdc2cb
+
+% 2 1 0 0c9f1f2234209f970a3c86d120e81b8b
+
+% 3 1 0 17934a0db3514ec511149243c6052024
+
+% 0 1 0 0991a9e8233d719e041fb7d8a3dee6ee
+
+% 0 1 0 0cfb68515eb24ad3069d7c3c87e9d167
+
+% 1 1 0 0eb413b51ea127b8046e515d1c8bd6b9
+
+@ 0 1 0 1da467d1a4b7d15a023368b5f41ed8d7
++         label yes ve no eklemek
+
+% 1 1 0 0c7ab6496c8c9b651717e185a36aa190
+
+% 2 1 0 0b68b5fdcb1aa0750dade8e0bbd23fa0
+
+% 3 1 0 0bda3ab1adbd0a23089b0381ee32dc9f
+
+% 0 1 0 0200d10b8c4c94fe1a27aee6ad721c56
+
+% 0 1 0 00acdf0e21956f74107132a1429f635e
+
+% 0 1 0 13056ca6d6d006c3135f256a75c9fa98
+
+% 1 1 0 1440c68972f55850061dcf3e511c7a0e
+
+@ 0 1 0 1964bcd8a38f694f1f144d12fe64dcf3
++         label on/off ve 1/0'ı da eklemek
+
+% 1 1 0 042289cc336b7679039b6beb3f0bdebb
+
+% 2 1 0 1f7fd978ecc659a3031a7d0c3521b46c
+
+% 3 1 0 14c760ca98ed0269007d0b429d32f8fe
+
+% 0 1 0 1ec884492935962c0e2f09857b54d72a
+
+% 0 1 0 1edd28f9e631eb331c2b3c6efee88418
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 7 0 1723b63b019fcae11e31cf493ee42893
++   entry .enumeration   bir `enum` durumunun kodunu adından çözer, hiçbirini adlandırmıyorsa `Enumerable.Error` bildirir
++       Bir `Enumerable`'ı (otomatik türetilir) ve kapsamda bir `Identifiable`'ı olan her `enum` için,
++       bir `Tactic[Enumerable.Error]` ile birlikte. Metin önce
++       `Identifiable`'ın `#decode`'undan geçirilir; böylece bir adlandırma kuralı (girişte snake case, çıkışta camel case)
++       metin ile durum adları arasına girebilir; hata, geçerli adları aynı `Identifiable` aracılığıyla
++       geri kodlanmış olarak listeler.
++   entry .Absence   belgenin atladığı bir anahtar için politika: hoşgörülü olan `Unset` verir, katı olan hata bildirir
+
+% 1 1 0 0c74acaa9ac5586d09bea475f2543071
+
+@ 0 6 0 15b3d5ad7118f6a818ee489c0b6ae06a
++         Biçimine göre indekslenen bir politika (`Decodable.Absence in Json`); kodunu çözdüğü alan
++         bir `Optional` ya da `Option` olan her biçim ona başvurur. Varsayılan, `.default`, her biçim için
++         hoşgörülüdür: atlanan bir anahtar `Unset` (ya da `None`) olarak okunur. Bir biçimin
++         `optionalityOptions` paketi, biçime göre adlandırılmış katı bir given sunar
++         (`strictJsonAbsence`); bu ada göre içe aktarılır ve varsayılanın önüne geçer; yerel olarak da
++         bildirilebilir.
+
+% 2 1 0 04d2735b6cf48c831f190b9b1a3bc067
+
+% 3 1 0 1c5834e8f858e43a1cc58f87744ff78e
+
+% 0 1 0 0d40d8693ddf593c1b985c24d3ce91d2
+
+% 0 1 0 1bac8baa5acbe6d305ff0039830c895b
+
+% 0 1 0 0a1762596a0bd6ae1a967f5795bb2523
+
+% 0 1 0 0b6b0e2d39ac03b210fe23f432065057
+
+% 1 1 0 0771fb5474794e571cdf29d26d34ce77
+
+@ 0 4 0 0427d94c67170d0b0dfc6a17c2ad694c
++     entry .apply   bir biçim için katı ya da hoşgörülü bir yokluk politikası
++     entry .default   her biçim için companion varsayılanı: hoşgörülü
++     entry #strict   atlanan bir anahtarın `Unset` yerine bir hata olup olmadığı
++   entry .Nullity   bir biçimin açık null değeri için politika: hoşgörülü olan `Unset` verir, katı olan hata bildirir
+
+% 1 1 0 129ff32be998367e0207346001298e7a
+
+@ 0 8 0 0d01f8a8fbd275620380095990592436
++         Biçimine göre indekslenen bir politika (`Decodable.Nullity in Json`); yalnızca null değişmezi olan
++         biçimler ona başvurur. Varsayılan, `.default`, hoşgörülüdür: bir null `Unset`
++         (ya da `None`) olarak okunur. Bir biçimin `optionalityOptions` paketi, biçime göre adlandırılmış katı bir given
++         sunar (`strictCborNulls`); bu ada göre içe aktarılır ve varsayılanın önüne geçer.
++     entry .apply   bir biçim için katı ya da hoşgörülü bir null politikası
++     entry .default   her biçim için companion varsayılanı: hoşgörülü
++     entry #strict   açık bir null'ın `Unset` yerine bir hata olup olmadığı
++   entry .Fault   iç kod çözücünün reddettiği mevcut bir değer için politika: katı olan hata bildirir, hoşgörülü olan `Unset` verir
+
+% 1 1 0 0f8921d6c7911ad41601861c7ab274e2
+
+@ 0 19 0 0bd5edab8c9641410ba9578446d488a2
++         Biçimine göre indekslenen bir politika (`Decodable.Fault in Json`). Varsayılan, `.default`,
++         katıdır: iç kod çözücünün hatası olduğu gibi geçer. Bir biçimin `optionalityOptions`
++         paketi, biçime göre adlandırılmış hoşgörülü bir given sunar (`lenientYamlFaults`); bu ada göre
++         içe aktarılır; onun altında reddedilen bir değerin kodu ortamdaki taktiğin `tolerate`'i altında çözülür; böylece
++         biriktiren bir taktik altında da hiçbir şey birikmez ve değer `Unset` (ya da `None`) olarak okunur.
++     entry .apply   bir biçim için katı ya da hoşgörülü bir kusur politikası
++     entry .default   her biçim için companion varsayılanı: katı
++     entry #strict   reddedilen bir değerin `Unset` olarak okunmak yerine hatasını bildirip bildirmediği
++   entry #decodable   bir lambda içinde kullanmak için kararlı bir referans olarak bu örnek
++   entry #decoded   biçimdeki bir değerin kodunu `Self` olarak çözer
++       Tek soyut metot: `Form => Self` türünde bir lambda bir örnektir. Örneğin
++       çözümlendiğinde yakaladığı bir taktik aracılığıyla hata bildirebilir.
++   entry #position   konumsal bir odağı, kodu çözülen biçim hakkında bilinenlerle zenginleştirir
++       Varsayılan olarak özdeşliktir. Kod çözücüleri bir değerin belgede nerede bulunduğunu izleyen bir biçim
++       (Jacinta'nın `Json.Decodable`'ı), bir odağı kod çözmeden sonra
++       `Form`'dan türetilen bilgiyle inceltmek için bunu geçersiz kılar.
++   entry #map   kod çözmeden sonra bir fonksiyon uygulayarak, aynı biçimde yeni bir tür için bir kod çözücü
++       `summon[Int is Decodable in Text].map(Percent(_))` bir `Int`'in kodunu çözer ve onu sarar. Sonuç
++       hem bu kod çözücüyü hem de fonksiyonu yakalar.
+
+@ 0 1 0 00d3a3ff4c35149a0d74487d592a91eb
++ entry .Decodable2   `Decodable` companion nesnesinin daha düşük öncelikli given'ları
+
+% 1 1 0 1797feabbfbe3b4402bfb183a1304ae4
+
+@ 0 5 0 1ce067269c2698ef1dda493948858953
++       `Decodable` companion nesnesinin genişlettiği bir trait; böylece `generic` given'ı,
++       companion nesnesinin kendisinde bildirilen her given'ın altında sıralanır.
++   entry #generic   herhangi bir değerin kodunu kendi biçiminde kendisi olarak çözer: `T is Decodable in T`
++       Özdeşlik kod çözücüsü; böylece `json.as[Json]` ya da `text.as[Text]` kendine ait bir örnek gerektirmez.
++       Companion nesnesinin bir üst türünde bulunduğundan, companion nesnesinin özgül given'larının altında sıralanır.
+
+@ 0 1 0 194ff3f7d8cf348f106524daec041b51
++ entry .Extractable   `Self`'i bir `Result`'a doğru dönüştüren, reddettiğinde `Unset` veren bir tür sınıfı
+
+% 1 1 0 1bf4fcd2d29ceb101cec1b68d548ab8a
+
+@ 0 3 0 16c88828a013173605fde210a1783b2a
++       `Text is Extractable to Int` tek bir `Text => Optional[Int]` fonksiyonudur, `#extract`;
++       `#unapply`'ı `As[T]` çıkarıcısının çağırdığı şeydir, bu yüzden bir örnek bir örüntüdür. Asla
++       hata bildirmez: dönüştüremediği girdi `Unset` verir ve eşleşme bir sonraki duruma geçer.
+
+@ 0 6 0 1259f3879484518e061d2bead3b72ebe
++       Companion nesnesi metinden her ilkel türe dönüşümleri, sayısal türler arasındaki her
++       daraltmayı (her biri, değer gidiş-dönüşü atlatamadığında reddeder), metinden ada göre bir
++       `enum` durumuna ve bir `Int`'ten sıra sayısına göre bir duruma dönüşümü, bir
++       `Optional` üzerinden yükseltmeyi ve herhangi bir `Decodable in Text`'ten, kod çözücüyü
++       `safely` altında çalıştıran bir köprüyü barındırır. `As[EmailAddress]` ya da `As[Uuid]`'nin, metinden
++       kodu çözülebilen her tür için çalışmasının nedeni bu köprüdür.
+
+@ 0 1 0 120ab1b0428fb007010b4c859b8db7b4
++       Bir örnek, mevcut bir örneği ödünç alabilir:
+
+% 2 1 0 068f775d4ec116ca1f759d733b8e43bd
+
+% 3 1 0 0b6b0f0b760e57230d07eb2a16d8d2a1
+
+% 0 1 0 035909b90ccd67ea151c13bb1cab9cbe
+
+% 0 1 0 194227e2fc4d24ee142450195dbe27ec
+
+% 0 1 0 0a8722d2bd58a8d2192173456963f921
+
+% 0 1 0 1caa744938283c5e03e994997539ff37
+
+% 0 1 0 0f8a541d978a52780187be28ba9b8b0b
+
+% 0 1 0 1e55cb4ec318aa0818bebd73a2a280df
+
+% 0 1 0 0ebb44c51cf6a89b0660a84a5b7b1e37
+
+% 1 1 0 19784a7d054438bb10a7c8db1397dec4
+
+% 0 1 0 080db42da7bc15e405b077d27fe1e8a9
+
+% 1 1 0 09b7b55571385cbb0d49806872a1b581
+
+% 0 1 0 041a5fc90ebd79391834188a079b87e6
+
+@ 0 42 0 1dadf24f0be30ae50c78634d9064a8dd
++   entry .decodable   `Decodable in Text`'i olan her türü çıkarır; kod çözücünün hata bildirdiği yerde `Unset` verir
++       `Decodable`'dan `Extractable`'a köprü: kod çözücü `safely` altında uygulanır, böylece
++       bildirdiği her hata `Unset` olur. Metinden kodu çözülebilen her türü
++       `As[T]` ile kullanılabilir kılar.
++   entry .optional   bir çıkarıcıyı `Optional` üzerinden yükseltir: `Unset`, `Unset` olarak kalır
++   entry .irrefutable   bir `String`, `Text`'e dönüştürüldükten sonra `Text`'in `Irrefutable`'ı ile dönüştürülür
++   entry .textChar   tam olarak bir karakterlik metinden bir `Char` çıkarır
++   entry .textByte   metinden bir `Byte` çıkarır; ayrıştırılamayan ya da aralık dışında kalan metni reddeder
++   entry .textShort   metinden bir `Short` çıkarır; ayrıştırılamayan ya da aralık dışında kalan metni reddeder
++   entry .textInt   metinden bir `Int` çıkarır; sığan bir ondalık tamsayı olmayan metni reddeder
++   entry .textLong   metinden bir `Long` çıkarır; sığan bir ondalık tamsayı olmayan metni reddeder
++   entry .textFloat   metinden bir `Float` çıkarır; sayı olmayan metni reddeder
++   entry .textDouble   metinden bir `Double` çıkarır; sayı olmayan metni reddeder
++   entry .textBoolean   tam olarak `true` ya da `false`'tan, büyük/küçük harfe duyarlı biçimde bir `Boolean` çıkarır
++       Kırpan, küçük harfe çeviren ve kapsamdaki her `Truth`'a başvuran `Boolean` kod çözücüsünün aksine,
++       `As[Boolean]` yalnızca bu iki sözcükle birebir eşleşir.
++   entry .shortByte   bir `Short`'u bir `Byte`'a daraltır; sığmayan bir değeri reddeder
++   entry .intByte   bir `Int`'i bir `Byte`'a daraltır; sığmayan bir değeri reddeder
++   entry .intShort   bir `Int`'i bir `Short`'a daraltır; sığmayan bir değeri reddeder
++   entry .intFloat   bir `Int`'i bir `Float`'a dönüştürür; bir `Float`'un tam olarak tutamayacağı bir değeri reddeder
++   entry .longByte   bir `Long`'u bir `Byte`'a daraltır; sığmayan bir değeri reddeder
++   entry .longShort   bir `Long`'u bir `Short`'a daraltır; sığmayan bir değeri reddeder
++   entry .longInt   bir `Long`'u bir `Int`'e daraltır; sığmayan bir değeri reddeder
++   entry .longFloat   bir `Long`'u bir `Float`'a dönüştürür; bir `Float`'un tam olarak tutamayacağı bir değeri reddeder
++   entry .longDouble   bir `Long`'u bir `Double`'a dönüştürür; bir `Double`'ın tam olarak tutamayacağı bir değeri reddeder
++   entry .floatByte   bir `Float`'u bir `Byte`'a dönüştürür; sığan bir tam sayı olmayan bir değeri reddeder
++   entry .floatShort   bir `Float`'u bir `Short`'a dönüştürür; sığan bir tam sayı olmayan bir değeri reddeder
++   entry .floatInt   bir `Float`'u bir `Int`'e dönüştürür; sığan bir tam sayı olmayan bir değeri reddeder
++   entry .floatLong   bir `Float`'u bir `Long`'a dönüştürür; sığan bir tam sayı olmayan bir değeri reddeder
++   entry .doubleByte   bir `Double`'ı bir `Byte`'a dönüştürür; sığan bir tam sayı olmayan bir değeri reddeder
++   entry .doubleShort   bir `Double`'ı bir `Short`'a dönüştürür; sığan bir tam sayı olmayan bir değeri reddeder
++   entry .doubleInt   bir `Double`'ı bir `Int`'e dönüştürür; sığan bir tam sayı olmayan bir değeri reddeder
++   entry .doubleLong   bir `Double`'ı bir `Long`'a dönüştürür; sığan bir tam sayı olmayan bir değeri reddeder
++   entry .doubleFloat   bir `Double`'ı bir `Float`'a dönüştürür; bir `Float`'un tam olarak tutamayacağı bir değeri reddeder
++   entry .valueOf   bir `enum` durumunu, onu tam olarak adlandıran metinden, enum'un `valueOf`'u aracılığıyla çıkarır
++       Yalnızca enum'un derleyicinin sağladığı `Mirror`'ını gerektirir: `As[Direction]`, hiçbir örnek yazılmadan
++       `t"North"` ile eşleşir. Ad, durumun adıyla tam olarak eşleşmelidir;
++       `valueOf`'u olmayan parametreli bir durum asla eşleşmez.
++   entry .fromOrdinal   bir `Int`'ten sıra sayısına göre bir `enum` durumu çıkarır
++       Enum'un aralığı dışındaki bir sıra sayısını reddeder.
++   entry #extract   bir değeri dönüştürür ya da dönüştüremezse `Unset` verir
++   entry #unapply   bir çıkarıcı olarak kullanmak için bir değeri `Option` olarak dönüştürür
+
+@ 0 1 0 0e40f143828bc6250eb2293add9b552e
++ entry .Irrefutable   `Self`'i başarısız olamayacak bir biçimde bir `Result`'a dönüştüren bir tür sınıfı
+
+% 1 1 0 1030fb2fe54984570781e1d022bd240e
+
+@ 0 4 0 1416d982c70797aa088fe7ad81de95df
++       `Byte is Irrefutable to Int` tek bir `Byte => Int` fonksiyonudur, `#unapply`; hiçbir
++       `Option` döndürmeyen bir `unapply` olduğundan, bir örnek reddedilemez bir örüntüdür. Companion nesnesi
++       `String` ile `Text` arasındaki dönüşümleri, özdeşliği ve sayısal türler arasındaki her genişletmeyi
++       barındırır. Bir `Typeclass.Pure`'dur: bir örnek hiçbir şey yakalamaz.
+
+@ 0 1 0 0d25e491362704190b80662f3cd0f86b
++       `value.as[T](irrefutable)` bir örneği açıkça uygular.
+
+% 2 1 0 1f446875b146959c04f918c2c7329a17
+
+% 3 1 0 1079b43257b38de612afa92c3336c37a
+
+% 0 1 0 0ad02bff0579145a0127ee5c57936bd3
+
+% 1 1 0 1c071e94139853821fa7a97dcb29dd4b
+
+% 1 1 0 1f6ce7810dfe8f410bf4290fb3ce2432
+
+% 1 1 0 1758979d56b8b7df087fa2296e159b28
+
+@ 0 18 0 034be711923613e317a323dc8ed3ac92
++   entry .stringText   bir `String`'i `Text`'e dönüştürür
++   entry .irrefutable   bir `String`, `Text`'e dönüştürüldükten sonra `Text`'in `Irrefutable`'ı ile dönüştürülür
++   entry .textString   `Text`'i bir `String`'e dönüştürür
++   entry .ident   herhangi bir değeri kendisine dönüştürür
++   entry .byteShort   bir `Byte`'ı bir `Short`'a genişletir
++   entry .byteInt   bir `Byte`'ı bir `Int`'e genişletir
++   entry .byteLong   bir `Byte`'ı bir `Long`'a genişletir
++   entry .byteFloat   bir `Byte`'ı bir `Float`'a genişletir
++   entry .byteDouble   bir `Byte`'ı bir `Double`'a genişletir
++   entry .shortInt   bir `Short`'u bir `Int`'e genişletir
++   entry .shortLong   bir `Short`'u bir `Long`'a genişletir
++   entry .shortFloat   bir `Short`'u bir `Float`'a genişletir
++   entry .shortDouble   bir `Short`'u bir `Double`'a genişletir
++   entry .intLong   bir `Int`'i bir `Long`'a genişletir
++   entry .intDoule   bir `Int`'i bir `Double`'a genişletir (ad kaynakta yanlış yazılmıştır)
++   entry .floatDouble   bir `Float`'u bir `Double`'a genişletir
++   entry #unapply   bir değeri dönüştürür; başarısız olamaz
++   entry #contramap   önce saf bir fonksiyon uygulayarak, yeni bir türden reddedilemez bir dönüşüm
+
+@ 0 1 0 0cd006d94d9b83fd0cd9dd86c64cb8b2
++ entry .Enumerable   bir `enum`'un türetilmiş betimlemesi: adı, durumları ve ada ve sıra sayısına göre arama
+
+% 1 1 0 032ac40b0e026ae01a37087808b3ac42
+
+@ 0 6 0 1a5ac804b3b8163f0264836bda8ee404
++       Durumlarının tümü tekil olan her `enum` için, yazılacak bir örnek olmadan bir `Enumerable`
++       türetilir: `.derived` durumları companion nesnesinin `values`'undan okur. Numaralandırmanın
++       `#name`'ini, bildirim sırasıyla `#values`'unu ve her iki yönde aramayı verir;
++       her biri hata bildirmek yerine `Optional` döndürür, çünkü ne bir adın ne de bir sıra sayısının
++       bir duruma karşılık geleceği garanti değildir. Her biçimin türetilmiş kodekleri bir
++       enum'un durumlarını adlandırmak için onu kullanır, böylece hepsi uyuşur.
+
+% 2 1 0 17ac936828b77cef1d99bd9ba7beb2e3
+
+% 3 1 0 139cfc9a8a58bc700da333a2ff7e6387
+
+% 0 1 0 04f7d1f6e7978ec51a6e6e62367a998c
+
+% 0 1 0 07c8340a8c5cf84214e2defb7d537c26
+
+% 0 1 0 0a4d36eba12d4ab2045842ce52f49da7
+
+% 0 1 0 1d5c375f2282ad1516eeea06a3198f98
+
+% 0 1 0 0db73de48733f548179c9810fb6b7754
+
+% 0 1 0 05d3051684910fbb18213351a666c61c
+
+% 0 1 0 1adc3a2c3b4fa27a0346a81225b450c0
+
+% 0 1 0 087c20e3a986fb4815ba4214426d30be
+
+% 1 1 0 045588de78f6723e06e98fc8cc7d8594
+
+@ 0 2 0 1f203ccdf021012411c33918a81cdbd6
++       Türetme, `values` metodu olmayan bir enum için _enum `T` is not a simple choice_ ile
++       durur; bu, parametreli bir durumu olan bir enum'dur.
+
+% 0 1 0 145ca79242ed388e089653ac6f6cdbe5
+
+% 0 1 0 09d985b0912f82fc0c7a8b14633403b9
+
+@ 0 2 0 0f4f925746e2fbf116220397d57f4816
++   entry .derived   tekil durumlardan oluşan bir `enum` için makroyla bir `Enumerable` türetir
++   entry .Error   enum olarak kodu çözülen ve durumlarından hiçbirini adlandırmayan metin
+
+% 1 1 0 1697f3e701cdf7b716d1b4b3873a5546
+
+@ 0 14 0 1187999dac0a733102ecb6ed35b2b393
++         Hata `↯/s.25.3`: _the specified variant (`inputLabel`) is not one of the valid variants
++         (`validVariants`) of the enumeration `sum`_. `Decodable.enumeration` kod çözücüsü
++         tarafından bildirilir.
++     entry #inputLabel   hiçbir durumu adlandırmayan metin
++     entry #sum   numaralandırmanın adı
++     entry #validVariants   kod çözücünün kabul edeceği biçimde her durumun adı
++   entry #name   numaralandırmanın adı ya da durumlarından birinin adı
++       Argüman olmadan, derleyicinin gösterdiği biçimiyle numaralandırma türünün adı; bir duruma
++       uygulandığında o durumun adı.
++   entry #values   bildirim sırasıyla numaralandırmanın her durumu
++   entry #value   varsa, verilen bir ada sahip ya da verilen bir `Ordinal`'daki durum
++       `value(t"North")` bir durumu tam adıyla, `value(Prim)` ise konumuyla arar;
++       hiçbir şeyin karşılık gelmediği yerde her biri `Unset` verir.
++   entry #index   bir durumun sıfırdan başlayan sıra sayısı, bir `Int` olarak
+
+@ 0 1 0 0bb07cc37759328313c03564f9f89970
++ entry .Identifiable   bir adlandırma kuralı ile bir türün üyelerinin adları arasında iki yönlü bir eşleme
+
+% 1 1 0 112bebbf2c3663601152b1aa38455d3b
+
+@ 0 4 0 09bb7cd9627595d9191b088a2ee01056
++       Bir `Identifiable` bir metin fonksiyonları çiftidir: `#encode` bir Scala adını
++       kurala dönüştürür, `#decode` ise geri dönüştürür. `Decodable.enumeration` kod çözücüsü
++       bir durumu aramadan önce kodu onun aracılığıyla çözer ve geçerli adları onun aracılığıyla kodlanmış olarak bildirir; böylece bir
++       biçim `first_name`'i `firstName` olarak okuyabilir.
+
+% 2 1 0 10a46ba7773c5e000a89492938cf40e2
+
+% 3 1 0 0bdd6b4e3c30ab0713034ce34c096a7b
+
+% 0 1 0 15eb20b547aad48012e54248c30fd66f
+
+% 0 1 0 04802773760a9ac01f9b8c5d82e6bdeb
+
+% 1 1 0 1702470ab58be9960a3983e279acfedb
+
+@ 0 4 0 105e0419856da5120dd64a298665e3f9
++       Bir `Typeclass.Pure`'dur, bu yüzden bir örnek hiçbir şey yakalamaz ve serbestçe paylaşılabilir.
++   entry .apply   bir kodlama fonksiyonu ve bir kod çözme fonksiyonundan bir `Identifiable`
++   entry #encode   bir Scala adını kurala dönüştürür
++   entry #decode   kuraldaki bir adı yeniden bir Scala adına dönüştürür
+
+@ 0 1 0 1a5bba2902747482096dfe1685ba3da6
++ entry .Parsable   `Self`'i doğrudan bir biçimin belirteç okuyucusundan okuyan, `Decodable`'ın akış karşılığı
+
+% 1 1 0 08462ecf88c8a92713539f3ec3f71170
+
+@ 0 5 0 0c723fbb9cc937410183ad7c73710fd8
++       Bir `Decodable` önceden kurulmuş bir sözdizimi ağacı (bir `Json`, bir `Xml`) alırken, bir
++       `Parsable` biçimin belirteç okuyucusunu girdi üzerinde sürer; böylece bileşik bir değer
++       ara bir ağaç olmadan kurulur: ağaç için bellek ayırma yok, kutulama yok, ikinci bir dolaşma yok.
++       `Transport` biçimi adlandırır (`Person is Parsable over Json`) ve her biçimin alt trait'i
++       `#Reader`'ı sabitler (Jacinta'nın `Json.Parsable`'ı onu `Json.Reader` olarak belirler).
+
+@ 0 5 0 021cb96a6971efe9084107d95debea26
++       Okuyucu, `#parse` süresince ödünç verilen, dışlayıcı ve durum bilgili bir yetenektir;
++       hiçbir parçası sonuçta tutulamaz. Hatalar, kendi taktiğini taşıyan okuyucu aracılığıyla
++       ya da örneğin çözümlendiğinde yakaladığı bir taktik aracılığıyla akar;
++       bu yüzden `#parse`'ın kendisi hiçbir hata bildirmez. Kullanıcılar bunları nadiren elle yazar: her biçim
++       onları türetir (`derives Json.Direct`) ve ne zaman kullanılacaklarını `codecs` paketi seçer.
+
+% 1 1 0 12b5f6bf2e8b9349154ab8947fee2c78
+
+% 1 1 0 12c690a5a6f7301f1b365aef66b68fce
+
+@ 0 2 0 09e61e365a27db5610de1ae57b854438
++   entry #Reader   her biçimin alt trait'inin sabitlediği, biçimin belirteç okuyucu yeteneği
++   entry #parse   okuyucudan bir `Self` değeri okur
+
+@ 0 1 0 01bce77e02edac1f118067a29999386d
++ entry .Number   metnin kodu sayı olarak çözülemediğinde bildirilen `Number.Error`'ın yuvası
+
+% 1 1 0 1f74c6d1f4f420810bd280f07eb4d071
+
+@ 0 2 0 00a31ed0956088a71768bad57d7b17ce
++       Hata türü dışında hiçbir üyesi olmayan bir nesne.
++   entry .Error   sayı olarak kodu çözülemeyen ya da sayısı aralık dışında kalan metin
+
+% 1 1 0 10eefdec2f945ee31d0891662ce7fbc0
+
+@ 0 2 0 1a66bcdb63afc0c91c90b5e1f3887a0e
++         Hata `↯/s.25.1`, `#reason`'ı için bir alt kodla: _`text` is not a valid `specializable`
++         because `reason`_. `Decodable` companion nesnesindeki sayı kod çözücüleri tarafından bildirilir.
+
+% 2 1 0 1be13447bc9c4dd419a05c04ab2d4a42
+
+% 3 1 0 101c68c812a8f93f02e279a6cb01198e
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 0 1 0 1b9accabb61c6934142725b4d9ded9c3
+
+% 0 1 0 14fb3b0fa5a421b41de75f12b33e47b7
+
+% 1 1 0 1de4c9131267adc8046786eb7cfb49da
+
+@ 0 1 0 08ed73cf67302ea809aa4a1446db26b7
++     entry .Reason   sayının kodunun neden çözülemediği: `Unparseable` ya da `OutOfRange`
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 7 0 09836c4c447d4dcf160b025124a152b6
++           İki durumlu bir enum: hiç sayı olmayan metin için `Unparseable` (alt kod 1)
++           ve hedef türün temsil edemediği bir sayı için `OutOfRange` (alt kod 2).
++       entry #number   nedenin hatanın numarasına kattığı alt kod
++     entry .communicable   bir `Number.Error.Reason`'ı hata iletisinin yan cümlesi olarak işler
++     entry #text   kodu çözülemeyen metin
++     entry #specializable   metnin kodunun çözülmeye çalışıldığı sayısal tür
++     entry #reason   bir `Number.Error.Reason` olarak, kodunun neden çözülemediği
+
+@ 0 1 0 18aa1dfa97365d6d0a5f316fad4e77c7
++ entry .Truth   doğruluk ve yanlışlığın bir yazımı; kapsamdayken `Boolean` kod çözücüsü tarafından kabul edilir
+
+% 1 1 0 01d18012762ecc8106aad7f098bda338
+
+@ 0 5 0 0375ad595fa8f5311024635dfad575ab
++       Bir `Truth` bir sözcük çiftidir: `#affirmative` ve `#negative`. `Boolean` kod çözücüsü
++       kapsamdaki her `Truth`'u toplar ve metni kırpıp küçük harfe çevirdikten sonra bunların herhangi bir yazımını kabul eder;
++       bu yüzden birkaçı birlikte kapsamda olabilir. Bu companion nesnesindeki `.trueFalse`
++       her zaman bulunur; `truths` paketi `yes`/`no`, `on`/`off` ve `1`/`0`'ı
++       içe aktarmayla, onun yerine değil yanına ekler.
+
+% 2 1 0 1f763295fdc24cdd1a5b676b3097438e
+
+% 3 1 0 04c144829e2fe83f081083c1cba916d3
+
+% 4 1 0 0a3bd6a72c398f481df9c44ad73d643d
+
+% 0 1 0 151794df2d5bf322001700fa158b50fc
+
+% 0 1 0 1124dbb75d2d9be1004a6400f5427f11
+
+% 1 1 0 042d80cb1c98d10b09e8d32c674ca477
+
+% 0 1 0 1a3e6e88a58119be062aab94a1d38efb
+
+% 0 1 0 13ca79f151dac2c114990c791fb342c2
+
+@ 0 2 0 1fd945b992554fe0049f7ef9fa0c45ae
++   entry .trueFalse   companion nesnesi aracılığıyla her zaman kapsamda olan `true`/`false` yazımı
++   entry .Error   kapsamdaki hiçbir `Truth`'un `Boolean` olarak tanımadığı metin
+
+% 1 1 0 1ee7ebbaeb44e8050b2c4f4c3dc3b72f
+
+@ 0 6 0 12872974d5595bd1179d4f78ce336bf3
++         Hata `↯/s.25.2`: _`text` is not a recognized Boolean_. `Boolean` kod çözücüsü tarafından bildirilir.
++     entry #text   verildiği biçimiyle metin
++   entry #affirmative   küçük harfle, `true` için sözcük
++   entry #negative   küçük harfle, `false` için sözcük
++   entry #apply   metin iki sözcükten biriyse onu `true` ya da `false` olarak okur, değilse `Unset` verir
++       Birebir karşılaştırır: `Boolean` kod çözücüsü onu çağırmadan önce metni kırpar ve küçük harfe çevirir.
+
+@ 0 1 0 12ed1f512889a09c0b89a222386fa5ab
++ entry .truths   bir `Boolean`'ın başka yazımları; içe aktarıldığında her biri `true`/`false`'un yanında kabul edilir
+
+% 1 1 0 193dade30f77e1841e5dae48fe69b6fa
+
+@ 0 3 0 00b340a8a5fae8161cb4cae3fee86e77
++       Given'ları ada göre içe aktarılan bir seçim paketi, çünkü `import truths.*`
++       given'ları içe aktarmaz. Çoğu seçim paketinin aksine içe aktarma ekleyicidir: `Boolean` kod çözücüsü
++       kapsamdaki her `Truth`'u toplar, bu yüzden her içe aktarma bir yazım ekler.
+
+% 2 1 0 1db39401a4f7118a06b7aef0bfc61db0
+
+% 3 1 0 13ce7595d3bf3b4a003ce8ec45f74bb8
+
+% 4 1 0 0a570789d1f9a7e70957d5fffe424d7c
+
+% 0 1 0 095d08b9debd08d806fef95026a94d05
+
+% 0 1 0 163bc075406b1e9018842272303dbf26
+
+% 1 1 0 1b71a7e84755160a19c1a914cfb6d6f6
+
+% 0 1 0 147f2ca999da4a4209fc6e103cf50ab6
+
+@ 0 3 0 1ed53d23a26917f516ed8db47bf77098
++   entry .yesNoTruth   `yes` ve `no`'yu bir `Boolean` olarak kabul eder
++   entry .onOffTruth   `on` ve `off`'u bir `Boolean` olarak kabul eder
++   entry .oneZeroTruth   `1` ve `0`'ı bir `Boolean` olarak kabul eder
+
+@ 0 1 0 1fe5b45965fe7d730ae065b8eb45912a
++ entry .Codecs   bir biçimin türetilmiş ve doğrudan kodekleri arasında seçim yapan bağlamsal kip
+
+% 1 1 0 14b96725c505264302bc31814b8f8503
+
+@ 0 7 0 0963dd4a3c4bd00b0e01378126dfb22a
++       Üretilmiş ("doğrudan") kodekleri olan her biçim, türlendirilmiş bir değere iki yol sunar:
++       biçimin sözdizimi ağacını kurup kodunu çözen (ya da bir ağaca kodlayan) türetilmiş yol
++       ve biçimin belirteç okuyucusunu ya da yazıcısını doğrudan değere ya da değerden
++       süren doğrudan yol. Bir biçimin companion nesnesi bu kiplerden birine koşullu given'lar
++       katar; böylece `codecs` paketinden tek bir içe aktarma, yolu her biçim için tek seferde
++       seçer. Kapsamda hiçbiri yoksa bir tür, yalnızca kendine ait doğrudan bir örneği
++       (açık bir given ya da `derives`) olduğunda doğrudan yolu, aksi halde türetilmiş yolu izler.
+
+@ 0 2 0 1549b958197863e9145f755aabc1ec71
++       Sonuçlar her iki yolda da aynıdır; yalnızca hız ve hata
++       tanılarındaki konumlar farklıdır.
+
+% 0 1 0 161310760b33b0b5027589f7ae117d2c
+
+% 1 1 0 0fce97824206fe4f059cfd21fe86cf27
+
+@ 0 11 0 0a47e9ac98284851106e85252e3b1112
++   entry .Direct   bir tür inline edilebildiği her yerde üretilmiş bir kodeki seçen kip
++   entry .Derived   doğrudan bir örneğe karşı bile türetilmiş kodeki seçen kip
++   entry .Strict   üretilmiş kodekleri seçen ve kodeki olmayan bir tür için derleme hatası veren kip
++       Bir `Strict` aynı zamanda bir `Direct`'tir, bu yüzden bir biçimin üretilmiş örnekleri her ikisinde de geçerlidir;
++       katılık giriş noktalarında eklenir (`read[Play in F]`, `in[Text over F]`, `in[Data
++       over F]`); bir biçim bunları `.strictFailure` ile korur.
++   entry .strictFailure   bir biçimin `codecs.strict` altında doğrudan kodeki olmayan bir tür için bildirdiği derleme hatası
++       Derlemeyi _`format`: `T` has no direct codec, and
++       `codecs.strict` does not take the derived one_ iletisiyle durduran bir makro. Bir given seçildikten sonra
++       o given'ın içinden bildirilir; dolayısıyla aramanın atlayabileceği başarısız bir aday değil,
++       aramanın sonucudur. Biçim yazarları içindir.
+
+@ 0 1 0 0a54052477f669f406532b4a1edc8099
++ entry .codecs   her biri içe aktarmayla yolu her biçim için tek seferde seçen üç kodek kipi
+
+% 1 1 0 104cfcdd81c04ca510869d5410d67e5e
+
+@ 0 3 0 19b4db39dd3d6aea028e38a9d03332cf
++       Given'ları ada göre içe aktarılan bir seçim paketi, çünkü `import codecs.*`
++       given'ları içe aktarmaz. Kipler birbirinin alternatifidir: ikisini birden içe aktarmak, her ikisinin geçerli olacağı her yerde
++       given'larını belirsiz kılar.
+
+% 2 1 0 18caec70af55971d19a1476cbd158081
+
+% 3 1 0 0fa68b6c371e66cc0ae71f8aa4e76a6e
+
+% 0 1 0 0ebe51ab68611d87121007de000a5ab5
+
+% 1 1 0 108b47b7dabf996810445e03678a3a21
+
+@ 0 3 0 0405daf87bd3f69d1d124c8355bf14f3
++       `import codecs.derived` doğrudan bir örneğe karşı bile türetilmiş kodekleri seçer; `import
++       codecs.strict` ise üretilmiş kodekleri seçer ve türetilmiş yolun aksi halde sessizce izleneceği her yerde
++       türü adlandıran bir derleme hatası verir.
+
+% 1 1 0 0429a1c3d9114fcd15811370b1c226fd
+
+@ 0 3 0 019a9b7e03f0ccd00c3df2ff6aa10baf
++   entry .direct   bir tür inline edilebildiği her yerde, her biçim için üretilmiş kodekleri seçer
++   entry .derived   kapsamda doğrudan bir örnek olsa bile türetilmiş kodekleri seçer
++   entry .strict   üretilmiş kodekleri seçer ve hiç kodeki olmayan bir türü derleme hatasına dönüştürür
+
+@ 0 1 0 0dcea2174f0c852710c1dddb48fdc065
++ entry .internal   `Enumerable.derived` ve `Codecs.strictFailure`'ın ardındaki makro gerçekleştirimleri
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 3 0 1d995df1e43af4ce0442edaa5a240b8a
++       Doğrudan kullanım için değildir.
++   entry .strictFailure   `Codecs.strictFailure`'ın ardındaki makro
++   entry .enumerable   `Enumerable.derived`'ın ardındaki makro

@@ -1,0 +1,80 @@
+jiku 2 language
+
+% 0 1 0 1740bdee53bc767b1b72a01d43746997
+
+@ 0 4 0 08e1548e577fab161ef30d02115ec2ce
++ Octogenarian aracılığıyla çağrılan bir Git işlemi başarısız olduğunda oluşturulur. Her varyant,
++ git'in bildirdiği ya da Octogenarian'ın kendisinin saptadığı belirli koşulu
++ adlandırır; komut satırı arka ucunda git'in kendi iletisi varsa, hatanın `detail` alanı
++ bu iletiyi taşır.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Neden
+
+@ 0 2 0 058095a8c586935319ee8dce96c61136
++ Bir arka uç (komut satırı arka ucu ya da yerel arka uç) işlemi
++ tamamlayamadı. İleti, sabit önek ve ardından gelen `Reason` varyantından oluşur:
+
+% 0 1 0 1f729a0c639124e71c0428fb24c48dd1
+
+@ 0 4 0 1d35d8b9e68ebcc7053bc9f3a77623bd
++ Birkaç varyant, bir karşılaştır-ve-değiştir işleminin türlenmiş sonucudur: bir ref'i taşıyan her
++ işlem, koşul olarak aldığı `Stale` değerini alır ve ref artık bu değeri tutmuyorsa
++ `Moved` ile başarısız olur; bu, aynı depoya yazan başka bir sürece karşı
++ tek savunmadır.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Varyantlar
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+% 0 1 0 133607202c453f4d07e389cb8783100f
+
+@ 0 38 0 0b3735acf436382518b9fde3ee2e3403
++ column  Gerekçe
++ column  Anlam
++ column  İleti
++ column  Çözüm
++ row  `↯/s.123.1.1`  `CannotExecuteGit`  `git` komutunun kendisi çalıştırılamadı: arama yolunda `git` ikili dosyası bulunamadı ya da başlatılamadı.  `` [↯/s.123.1.1] the Git operation could not be completed because the `git` command could not be executed ``  Git'i kurun ya da `Commandline.Command` değerine ikili dosyanın yolunu verin.
++ row  `↯/s.123.1.2`  `NoRepository`  Depo olarak açılan yol bir depo değil: ne yalın bir depo, ne bir `.git/` dizini, ne de böyle bir dizin içeren bir çalışma ağacı ya da bağlı bir çalışma ağacının `<worktree>/.git` dosyası.  `[↯/s.123.1.2] the Git operation could not be completed because /tmp/x is not a Git repository`  `git rev-parse --git-dir` komutunun kabul edeceği bir yol açın ya da `Git.init` ile bir depo başlatın.
++ row  `↯/s.123.1.3`  `NoWorktree`  Yalın bir depo, bir dizin ve çalışma dosyaları gerektiren bir `Git.Worktree` olarak açıldı.  `[↯/s.123.1.3] the Git operation could not be completed because the repository has no working tree`  Bunun yerine bir `Git.Repo` olarak açın ya da deponun bağlı bir çalışma ağacını açın.
++ row  `↯/s.123.1.4`  `Moved`  Bir karşılaştır-ve-değiştir işlemi başarısız oldu: ref, işlemin koşul olarak aldığı `Stale` değerinden farklı bir değer tutuyordu. Başka bir süreç onu okuma ile yazma arasında taşıdı.  `[↯/s.123.1.4] the Git operation could not be completed because refs/heads/main was 3f2a… when read but is now 9c1d…`  Ref'i yeniden okuyun, işlemin hâlâ geçerli olup olmadığına karar verin ve yeni değerle yeniden deneyin.
++ row  `↯/s.123.1.5`  `NoSuchRef`  İşlemde adlandırılan bir revizyon ya da başvuru mevcut değil.  `[↯/s.123.1.5] the Git operation could not be completed because the reference refs/heads/feature does not exist`  Adı denetleyin; `resolve`, bir yoklama için hata bildirmek yerine `Unset` döndürür.
++ row  `↯/s.123.1.6`  `NoSuchObject`  Nesne veritabanında verilen karmaya sahip bir nesne yok ya da nesne istenen türde değil.  `[↯/s.123.1.6] the Git operation could not be completed because the object 5c1d… does not exist`  Nesneyi getirin ya da karmayı denetleyin.
++ row  `↯/s.123.1.7`  `RefExists`  Bir ref oluşturulacaktı, ancak bu adda bir ref zaten var.  `[↯/s.123.1.7] the Git operation could not be completed because the reference refs/tags/v1 already exists`  Başka bir ad seçin ya da önce mevcut ref'i silin.
++ row  `↯/s.123.1.8`  `Unmerged`  Bir dal `force` olmadan silinecekti, ancak ucu HEAD'den erişilebilir değil; bu nedenle silme işlemi commit'leri kaybettirir.  `[↯/s.123.1.8] the Git operation could not be completed because the branch feature at 3f2a… is not fully merged`  Önce dalı birleştirin ya da `force = true` ile silin.
++ row  `↯/s.123.1.9`  `Conflict`  Çakışmalar için duramayan bir işlem (yalnızca ileri sarmalı bir pull, temiz biçimde uygulanması gereken bir stash pop) çakışan değişikliklerle karşılaştı.  `[↯/s.123.1.9] the Git operation could not be completed because there are conflicts in a, b`  Çakışmaları, onları bir `Stopped` sonucu olarak bildiren `merge` gibi durabilen bir işlemle çözün.
++ row  `↯/s.123.1.10`  `NothingToCommit`  Ağacı üst commit'inkiyle aynı olan bir commit istendi ve boş commit'lere izin verilmedi.  `[↯/s.123.1.10] the Git operation could not be completed because there is nothing to commit`  Bir değişikliği hazırlama alanına ekleyin ya da `allowEmpty = true` verin.
++ row  `↯/s.123.1.11`  `Detached`  İşlem HEAD'in bir dalda olmasını gerektiriyor, ancak HEAD ayrık durumda.  `[↯/s.123.1.11] the Git operation could not be completed because HEAD is detached`  Önce bir dala geçin.
++ row  `↯/s.123.1.12`  `Dirty`  Listelenen dosyalardaki yerel değişikliklerin üzerine işlem tarafından yazılacaktı.  `[↯/s.123.1.12] the Git operation could not be completed because local changes would be overwritten in a, b`  Önce dosyaları commit edin, stash'e alın ya da geri yükleyin.
++ row  `↯/s.123.1.13`  `NotFastForward`  Bir ileri sarma gerekiyordu (`FastForward.Only` tarafından ya da ileri sarma olmayan bir push'u reddeden bir uzak depo tarafından) ve geçmişler ayrışmış.  `[↯/s.123.1.13] the Git operation could not be completed because the update is not a fast-forward`  Önce merge ya da rebase yapın veya kastedilen buysa güncellemeyi zorlayın.
++ row  `↯/s.123.1.14`  `OutsideWorktree`  Bir çalışma ağacı işlemine verilen yol çalışma ağacının dışında.  `[↯/s.123.1.14] the Git operation could not be completed because /etc/passwd is outside the working tree`  Çalışma ağacı tanıtıcısından oluşturulmuş bir yol kullanın.
++ row  `↯/s.123.1.15`  `Untracked`  İzlenen dosyalar üzerindeki bir işleme verilen yol izlenmiyor.  `[↯/s.123.1.15] the Git operation could not be completed because loose is not tracked`  Önce dosyayı ekleyin ya da `clean` gibi izlenmeyen dosyalar için bir işlem kullanın.
++ row  `↯/s.123.1.16`  `NoOperationInProgress`  Devam eden bir merge, rebase, cherry-pick ya da revert yokken `continue`, `skip`, `abandon` ya da `quit` çağrıldı.  `[↯/s.123.1.16] the Git operation could not be completed because no merge, rebase, cherry-pick or revert is in progress`  Devam etmeden önce `operation()` değerini denetleyin.
++ row  `↯/s.123.1.17`  `OperationInProgress`  Bir merge, rebase, cherry-pick ya da revert hâlâ durdurulmuş durumdayken yeni bir işlem başlatıldı.  `[↯/s.123.1.17] the Git operation could not be completed because an operation is already in progress`  Önce devam eden işlemi sürdürün ya da bırakın.
++ row  `↯/s.123.1.18`  `NoSuchRemote`  Adlandırılan uzak depo yapılandırılmamış.  `[↯/s.123.1.18] the Git operation could not be completed because the remote origin does not exist`  `addRemote` ile ekleyin.
++ row  `↯/s.123.1.19`  `RemoteExists`  Zaten kullanımda olan bir ad altında bir uzak depo eklenecekti.  `[↯/s.123.1.19] the Git operation could not be completed because the remote origin already exists`  Başka bir ad seçin ya da `setRemoteUrl` kullanın.
++ row  `↯/s.123.1.20`  `Unauthorized`  Uzak depo sunulan kimlik bilgilerini reddetti ya da kimlik bilgisi istedi ve hiçbiri mevcut değildi.  `[↯/s.123.1.20] the Git operation could not be completed because authentication with origin failed`  Uzak depo için kimlik bilgilerini yapılandırın.
++ row  `↯/s.123.1.21`  `Unreachable`  Uzak depoya ulaşılamadı: ana makinesi çözümlenmedi ya da bağlantıyı reddetti veya zaman aşımına uğrattı.  `[↯/s.123.1.21] the Git operation could not be completed because the remote origin could not be reached`  URL'yi ve ağı denetleyin.
++ row  `↯/s.123.1.22`  `RemoteRejected`  Uzak depo bağlantıyı kabul etti, ancak verdiği gerekçeyle ref'i güncellemeyi reddetti.  `[↯/s.123.1.22] the Git operation could not be completed because the remote rejected refs/heads/main: pre-receive hook declined`  Gerekçeyi okuyun; bu, uzak deponun ilkesidir.
++ row  `↯/s.123.1.23`  `LeaseFailed`  `Push.Force.Lease` ile yapılan bir push, uzak deponun ref'ini beklenenden farklı bir değerde buldu.  `[↯/s.123.1.23] the Git operation could not be completed because the remote's refs/heads/main was expected to be 3f2a… but is 9c1d…`  Fetch yapın, yeniden değerlendirin ve yeni bir beklentiyle push yapın.
++ row  `↯/s.123.1.24`  `NoteNotFound`  Bir not başvurusu üzerinde `content` çağrıldı ve o ad alanında commit'e bağlı bir not yok.  `[↯/s.123.1.24] the Git operation could not be completed because no note was attached to the given object`  Hata bildirmek yerine `Unset` döndüren `note` metodunu kullanın.
++ row  `↯/s.123.1.25`  `NoSuchConfig`  İşlemin gerektirdiği bir yapılandırma anahtarı, git'in bakacağı hiçbir yerde ayarlanmamış; bir commit için genellikle `user.name` ya da `user.email`.  `[↯/s.123.1.25] the Git operation could not be completed because the configuration key user.email is not set`  `configure` ile ya da genel yapılandırmada ayarlayın.
++ row  `↯/s.123.1.26`  `InvalidConfig`  Bir yapılandırma anahtarı ya da değeri bozuk: örneğin bölümü olmayan bir anahtar.  `[↯/s.123.1.26] the Git operation could not be completed because nosection is not a valid value for `  Bir `section.name` ya da `section.subsection.name` anahtarı kullanın.
++ row  `↯/s.123.1.27`  `BadSignature`  Bir commit ya da etiket üzerindeki imza doğrulanmadı.  `[↯/s.123.1.27] the Git operation could not be completed because the signature could not be verified: …`  İmzalayanın anahtarına güvenildiğini ve nesnenin değiştirilmediğini denetleyin.
++ row  `↯/s.123.1.28`  `SigningFailed`  İmzalayıcı bir imza üretemedi.  `[↯/s.123.1.28] the Git operation could not be completed because the object could not be signed: …`  İmzalama anahtarını ve imzalama programını denetleyin.
++ row  `↯/s.123.1.29`  `Unsupported`  Kullanılan arka uç işlemi gerçekleştirmiyor.  `[↯/s.123.1.29] the Git operation could not be completed because skipping is not supported by this backend`  Diğer arka ucu ya da farklı bir işlemi kullanın.
++ row  `↯/s.123.1.30`  `Unexpected`  git, gerekçe tablosunun tanımadığı bir biçimde başarısız oldu; hatanın `detail` alanı git'in kendi iletisini taşır.  `[↯/s.123.1.30] the Git operation could not be completed because git reported an unexpected failure`  `detail` alanını okuyun.
++ row  `↯/s.123.1.31`  `NoteExists`  O ad alanında zaten bir notu olan bir commit'e `force` olmadan bir not eklenecekti.  `[↯/s.123.1.31] the Git operation could not be completed because a note is already attached to 5c1d…`  Notu değiştirmek için `force = true` verin ya da `appendNote` kullanın.
++ row  `↯/s.123.1.32`  `NoSuchWorktree`  Verilen yol, deponun bağlı bir çalışma ağacı değil.  `[↯/s.123.1.32] the Git operation could not be completed because /tmp/x is not a linked working tree`  Çalışma ağaçlarını `worktrees()` ile listeleyin.
++ row  `↯/s.123.1.33`  `NoSuchStash`  Stash girdisi artık mevcut değil: listelendikten sonra pop edildi ya da düşürüldü.  `[↯/s.123.1.33] the Git operation could not be completed because the stash entry does not exist`  Stash'leri yeniden listeleyin.
++ row  `↯/s.123.1.34`  `Locked`  Bir kilit dosyası (`<ref>.lock`, `index.lock` ya da `config.lock`) mevcut: başka bir süreç aynı ref'e, dizine ya da yapılandırma dosyasına yazıyor veya çöktü ve kilidi geride bıraktı.  `[↯/s.123.1.34] the Git operation could not be completed because the lock file for refs/heads/main is held by another process`  Diğer süreç bittiğinde yeniden deneyin; kilidi hiçbir süreç tutmuyorsa eskimiş kilit dosyasını elle kaldırın.
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Ayrıca bakınız
+
+@ 0 2 0 1943f04f5338005103db4f4e5fc7e818
++ - Kaynak: `lib/octogenarian/src/core/octogenarian.Git.scala`
++ - `↯/s.123.2` — bozuk başvuru adları ve karmalar

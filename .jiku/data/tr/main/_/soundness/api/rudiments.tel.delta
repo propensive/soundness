@@ -1,0 +1,61 @@
+jiku 2 language
+
+@ 0 8 0 19803c99919dc73e18ceee5bf7734b15
++ entry .to   bir koleksiyonu istenen biçime dönüştürür: `xs.to[List]`, `text.to[Set]`, `pairs.to[Map]`
++     `xs.to[Form]`, alıcıdan biçime giden bir `Convertible` örneği üzerinden geçer; biçim
++     gerçek bir tür ya da uygulanmamış bir kurucu olabilir; her `Traversable`'ın koleksiyonlar için
++     örnekleri vardır ve bir `Text`, `Char`'lardan oluşan bir koleksiyona dönüşür. İkinci bir aşırı yükleme bir
++     demeti bir case class'a dönüştürür: `(t"Hamlet", 30).to[Person]`, `Mirror.ProductOf` aracılığıyla. Transparent'tır,
++     bu nedenle sonuç çağrı yerinde tamamen uygulanır; onu sabitleyen beklenen bir tür yoksa çıplak
++     kurucu uygulanmamış bırakılabilir ve orada yedek yol parantezli fabrika biçimi
++     `xs.to(List)`'tir.
+
+@ 0 3 0 0a257113605d4d23186effe38b07891e
++ entry .establish   değişebilir bir eşlemin bir anahtardaki değeri; yoksa hesaplanıp saklanır
++     Bir `scala.collection.mutable.Map` üzerinde `map.establish(key)(compute)`, `getOrElseUpdate`'tir:
++     girdinin bir kez kurulduğunu söyleyen bir ad altında, belleğe alma deyimi.
+
+@ 0 6 0 047d032087df0f8713a48b82d95c172e
++         `Atomic.Int(initial)` (ya da sıfırdan başlayan `Atomic.Int()`) bir tane oluşturur. Okumalar
++         `count()`, yazmalar `count() = n` şeklindedir. `ere` ve `since` geçişleri lambdanın
++         biçimini derleme zamanında tanır: `_ + 1`, `getAndIncrement`/`incrementAndGet` olur, `_ + n`
++         `getAndAdd`/`addAndGet` olur, `_ - 1` ve `_ - n` bunların azaltan ikizleri, bir sabit
++         `getAndSet` olur ve diğer her biçim, geçişin gövdesinin içine inline edildiği bir
++         karşılaştır-ve-ayarla yeniden deneme döngüsü olur. Hiçbir durumda hiçbir şey ayrılmaz.
+
+@ 0 7 0 0f208376b254f4851b5997aab5dafd84
++       Doğrudan kullanım için değildir. `int`, `long`, `bool` ve `ref`'in her biri geçiş
++       lambdasının ağacını inceler ve tanınan bir biçim (`_ + 1`, `_ + n`, `_ -
++       n`, bir sabit) için JDK intrinsic'ini, aksi halde bir karşılaştır-ve-ayarla döngüsünü üretir.
++   entry .int   `Atomic.Int` için geçiş makrosu
++   entry .long   `Atomic.Long` için geçiş makrosu
++   entry .bool   `Atomic.Bool` için geçiş makrosu
++   entry .ref   `Atomic.Ref` için geçiş makrosu
+
+@ 0 6 0 1b52d572e6ffbc6f151cb9242dc91199
++ entry .confine   `xs.confine(index)`: bir indisi bir değere karşı denetler ve o değere damgalanmış olarak döndürür
++     `Optional[Operand in xs.type]` verir: indis tanımsızsa `Unset`, aksi halde
++     `xs` için aralıkta olduğunun kanıtıyla indisin kendisi; böylece sonraki bir `xs(i)`
++     doğrudandır ve ikinci bir denetim yapmaz. Denominative'in `within`'ini (sıra sayıları için) harita
++     anahtarları dahil her indis türüne genelleştirir. Kararlı yollardaki değişmez alıcılar için sağlamdır.
++     `concordance` kütüphanesinde gelir.
+
+@ 0 9 0 089e6915eef6704e0d30a95499514d7c
++ entry .collect   `Array.collect[element](hint)(scribe => …)`: tam olarak bir bloğun eklediklerinden oluşan bir dizi
++     `concordance` kütüphanesinde gelen, `Array` companion nesnesi üzerinde bir genişletme: uzunluğu önceden
++     bilinmeyen bir sonuç için büyüyebilen ödünç verici — her yerde başvurulan
++     `java.io.ByteArrayOutputStream`'in yerine, onun eşzamanlama maliyeti,
++     imkânsız `IOException`'ı ya da `toByteArray`'in her çağrıda yaptığı kopya olmadan. Scribe
++     `hint` öğeyle (en az 16) başlar, `append` gerektirdikçe ikiye katlanır ve sonuç, arabellek
++     tam olarak dolduğunda kopyasız dondurulur. Lambda damgalı bir kapsam almaz,
++     çünkü damgalanacak sabit bir kapsam yoktur: boyutsuz bir scribe
++     `append` ve `place` aracılığıyla yazılır. Şemsiye modüle dışa aktarılmaz: `import rudiments.collect`.
+
+@ 0 7 0 14f499e40b66f7cd0418a31f9fdd6d33
++       Doğrudan kullanım için değildir. `read`, bir `Array[element] & Sized[n]` üzerindeki `apply` tarafından açılır:
++       inline edilmiş ağaçta sabit bir sıra sayısını — `z` aracılığıyla bir `Int` sabiti ya da adlandırılmış
++       sıra sayılarından `Prim` ile `Sept` arasındaki biri — tanır, onu `n` ile karşılaştırır ve doğrudan bir
++       okuma ya da _the ordinal i is beyond the array's proven length of n_ derleme hatasını üretir;
++       değişken bir sıra sayısı denetimli bir `Optional` okuması olarak üretilir. `concordance`
++       kütüphanesinde gelir.
++   entry .read   makro: kod derlenirken kanıtlanmış uzunluğa karşı denetlenen sabit bir sıra sayısı

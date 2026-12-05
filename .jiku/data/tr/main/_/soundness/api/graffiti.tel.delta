@@ -1,0 +1,54 @@
+jiku 2 language
+
+@ 0 36 0 198a1bd6115e94501dc202c78e443e14
++   entry .media   her sayfanın medya türü: `text/html; charset=UTF-8`
++       Örtük kapsamda, her `page <: Archetype` için `Media` given'ı; bir HTTP işleyicisinin bir sayfa
++       döndürdüğü her yerde bundan bir `Servable` sentezlenir.
++   entry .renderable   her sayfayı eksiksiz `<html>` öğesi olarak metne dönüştürür
++       Örtük kapsamda, her `page <: Archetype` için `Renderable in "html"` given'ı: honeycomb'un
++       `page.html` genişletmesinin çağırdığı budur ve `<head>` (başlık, stil sayfası, üst veri) ile
++       `<body dir="…">` içeren `<html>` öğesini verir. Kendi `html` üyesini tanımlayan bir sayfa
++       derlenememek yerine genişletmeyi gölgeler.
++   entry .streamable   her sayfanın metne dönüştürülmüş belgesini metin olarak akış hâlinde gönderir
++       Her `page <: Archetype` için, kapsamda bir `Monitor` ve bir `Probate` gerektiren `Streamable by Text`
++       given'ı: sayfanın `document`'ı, bir sunucunun altında çalıştığı denetleyen kapsam içinde,
++       hiçbir şey arabelleğe alınmadan, akış hâlinde gönderilirken metne dönüştürülür. `supervise` altında
++       `page.read[Text]`, doctype ile başlayan belgenin tamamıdır.
++   entry #content   sayfanın ana içeriği; somut bir sayfanın tanımlaması gereken tek üye
++       Akış içeriği: bir `P`, bir `Div`, birkaç öğeden oluşan bir parça. Her özelliğin `frame`'i bunu sarar
++       ya da yanına bir şey ekler.
++   entry #pageTitle   belgenin `<title>`'ı; geçersiz kılınmadıkça ya da `Headline` veya `Dashboard` tarafından ayarlanmadıkça boş
++   entry #direction   yazı yönü, varsayılan olarak `HDir.Ltr`
++       `<body>` üzerinde `dir` olarak ayarlanır, çünkü burada `<html>` genel öznitelik kabul etmez. Her
++       yerleşim yalnızca mantıksal özellikleri (`inline-size`, `inline-start`) kullanır; bu yüzden `HDir.Rtl`
++       tarayıcıda verso ile recto'nun yerini değiştirir ve üretilen CSS bayt bayt aynıdır.
++   entry #frame   sarma hattı: o ana kadarki her özellik tarafından çerçevelenmiş içerik; korumalı
++       Tabanda `content`'tir. Bir yerleşim trait'i onu `super.frame`'in bir süslemesi olarak geçersiz kılar,
++       böylece özellikler doğrusallaştırma sırasıyla iç içe geçer; bir sayfa yazarı bunun yerine özelliklerin
++       kancalarını kullanır.
++   entry #styles   stil sayfası biriktiricisi: o ana kadarki her özelliğin kuralları; korumalı
++       Tabanda boştur; her özellik onu `super.styles + ownRules` olarak geçersiz kılar. `css` onun
++       son değeridir.
++   entry #head   `<head>` üst veri biriktiricisi: o ana kadarki her özelliğin öğeleri; korumalı
++       Tabanda boş bir parçadır; bir üst veri trait'i onu kendi `<meta>` ya da `<link>` öğesi ile
++       `super.head`'den oluşan bir parça olarak geçersiz kılar.
++   entry #stylesheetUrl   sayfa stil sayfasını gömmek yerine ona bağlantı veriyorsa, stil sayfasının sunulduğu yer
++       Varsayılan olarak `Unset`'tir; böylece stil sayfası bir `<style>` öğesine gömülür ve sayfa
++       kendi kendine yeterlidir. Ayarlandığında, başlık bunun yerine `<link rel="stylesheet">` ile ona
++       başvurur ve uygulama `css`'i o adreste sunar; böylece birçok sayfası olan bir site
++       tek bir stil sayfası sunar.
+
+@ 0 3 0 042cb0ec4bbf559d0c353e3d899b9538
++       `Hero(headline)`, başa, manşetin bir `<h1>`'ini ve altında `#hero` yuvasının sağladığı
++       her şeyi tutan, ortalanmış ve geniş dikey iç boşluklu bir `<section class="graffiti-hero">`
++       ekler.
+
+@ 0 4 0 160e1e4281b84aa303afc428fa3197f6
++   entry .heroClass   afişin CSS sınıfı: `graffiti-hero`
++   entry #hero   manşetin altındaki ek afiş malzemesi; geçersiz kılınana kadar boş
++   entry #heroBanner   metne dönüştürülmüş afiş, bir `<section>`; korumalı, yapısını değiştirmek için geçersiz kılınır
++   entry #heroStyles   bu özelliğin kuralları, iç boşluk ve ortalanmış metin; korumalı, biçemini değiştirmek için geçersiz kılınır
+
+@ 0 2 0 185101f9c058401b05c3e95671507d7f
++ entry .ThemeColor   başlığa bir `<meta name="theme-color">` ekler
++     `ThemeColor(color)` rengi `t"#336699"` gibi CSS renk metni olarak alır.

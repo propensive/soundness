@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1e064743c3944e6b1c9111dbfccf2fb2
++       Model, yayımlanmış tanımlardan oluşan bir derlem üzerinde sınanır — OpenAPI
++       Initiative'in örnekleri, Swagger'ın Petstore'u, Redocly'nin Museum'u, Twilio, Kubernetes,
++       Discord, Box ve Stripe (1.538 şema) — ve GitHub'ın, OpenAI'ın ve
++       Cloudflare'in tanımlarını yükler. `callbacks`, `links`, `webhooks` ve başka belgelere yapılan başvurular
++       modellenmez.

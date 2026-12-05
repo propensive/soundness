@@ -1,0 +1,354 @@
+jiku 2 language
+
+@ 0 1 0 163aa6077691bfb01fb0195d09203bec
++     Protokolün söz dağarcığı, `object Lsp` içinde sıradan case class ve enum'lar olarak modellenmiştir
+
+@ 0 10 0 0888b5a35af968671c8729ed5e50531d
++         `range` içeren bir olay, metni aralığın UTF-16 uzaklıklarında birleştirir; içermeyen bir olay
++         bütün belgeyi değiştirir; tam eşzamanlama kullanan bir editör her değişikliği bu şekilde
++         bildirir. `Connection#edit` bunların bir listesini gönderir, `Connection#replace` ise
++         aralıksız biçimi gönderir.
++     entry #range   değiştirilen aralık ya da bütün belgeyi değiştirmek için `Unset`
++     entry #text   yerine konan metin
++   entry .ClientInfo   başlatma sırasında bildirildiği biçimiyle editörün adı ve sürümü
++     entry #name   editörün adı
++     entry #version   editörün sürümü, verdiyse
++   entry .ServerInfo   `initialize` sonucunda duyurulduğu biçimiyle sunucunun adı ve sürümü
+
+@ 0 33 0 0e83d5ffb326e7531e651bbfb49f9ad9
++         Her alan isteğe bağlıdır ve varsayılanı, kodekin atladığı `Unset` değeridir.
++     entry #textDocumentSync   sunucunun belge değişikliklerinin nasıl bildirilmesini istediği
++     entry #completionProvider   seçenekleriyle birlikte tamamlama
++     entry #hoverProvider   üzerine gelme bilgisi
++     entry #definitionProvider   tanıma git
++     entry #referencesProvider   başvuruları bul
++     entry #documentSymbolProvider   belge sembolleri
++     entry #documentFormattingProvider   bütün belgenin biçimlendirilmesi
++     entry #renameProvider   yeniden adlandırma
++     entry #codeActionProvider   kod eylemleri
++     entry #signatureHelpProvider   tetikleyici karakterleriyle birlikte imza yardımı
++     entry #declarationProvider   bildirime git
++     entry #typeDefinitionProvider   tür tanımına git
++     entry #implementationProvider   gerçeklemeye git
++     entry #documentHighlightProvider   belge vurguları
++     entry #foldingRangeProvider   katlama aralıkları
++     entry #selectionRangeProvider   seçim aralıkları
++     entry #colorProvider   belge renkleri ve renk sunumları
++     entry #documentRangeFormattingProvider   aralık biçimlendirme
++     entry #documentLinkProvider   seçenekleriyle birlikte belge bağlantıları
++     entry #codeLensProvider   seçenekleriyle birlikte kod mercekleri
++     entry #documentOnTypeFormattingProvider   tetikleyici karakterleriyle birlikte yazarken biçimlendirme
++     entry #callHierarchyProvider   çağrı hiyerarşisi
++     entry #typeHierarchyProvider   tür hiyerarşisi
++     entry #semanticTokensProvider   açıklamasıyla birlikte anlamsal belirteçler
++     entry #inlayHintProvider   satır içi ipuçları
++     entry #inlineValueProvider   satır içi değerler
++     entry #linkedEditingRangeProvider   bağlı düzenleme aralıkları
++     entry #monikerProvider   takma adlar
++     entry #diagnosticProvider   seçenekleriyle birlikte çekme tanılamaları
++     entry #workspaceSymbolProvider   çalışma alanı sembolleri
++     entry #executeCommandProvider   adlarıyla birlikte komutlar
++   entry .InitializeResult   sunucunun `initialize` isteğine yanıtı: yetenekleri ve kimliği
+
+@ 0 8 0 0ef503a7ce8bd13e0c513e971a36578e
++         `rename` metodunun döndürdüğü ve `creatingFiles`, `renamingFiles` ve
++         `deletingFiles` işleyicilerinin bir dosya işlemini gerçekleşmeden önce değiştirmek için döndürebileceği şey.
++         Protokolün düzenlemesinin yalnızca `changes` biçimi modellenmiştir, sürümlü belge
++         değişiklikleri modellenmemiştir.
++     entry .encodable   türetilmiş JSON kodlayıcısı
++     entry .decodable   türetilmiş JSON kod çözücüsü; bozuk bir düzenleme `Json.Error` fırlatır
++     entry #changes   URI'ye göre her belgeye yapılan düzenlemeler, varsa
++   entry .CodeActionContext   bir kod eyleminin istendiği aralıktaki tanılamalar
+
+@ 0 14 0 0b3b1a559042cc8407b1ca17378fc761
++         Bir `documentLinks` işleyicisinin listesini döndürdüğü şey. `target` `Unset` bırakılabilir
++         ve `resolveDocumentLink` tarafından doldurulabilir.
++     entry .encodable   türetilmiş JSON kodlayıcısı
++     entry .decodable   türetilmiş JSON kod çözücüsü; bozuk bir bağlantı `Json.Error` fırlatır
++     entry #range   bağlantılı aralık
++     entry #target   aralığın bağlandığı URI, hesaplandıysa
++     entry #tooltip   bağlantının üzerine gelindiğinde gösterilen metin, varsa
++     entry #data   sunucunun `documentLink/resolve` sırasında geri almak istediği her şey, ham JSON olarak
++   entry .Color   her biri 0 ile 1 arasında kırmızı, yeşil, mavi ve alfa olarak bir renk
++     entry #red   kırmızı bileşen
++     entry #green   yeşil bileşen
++     entry #blue   mavi bileşen
++     entry #alpha   alfa bileşeni
++   entry .ColorInformation   bir belgedeki bir renk değişmezi: aralığı ve değeri
+
+@ 0 7 0 12ed68bf2785b680101cacaa5bfe83e8
++         Bir `documentColors` işleyicisinin listesini döndürdüğü şey; editör her birinde bir renk örneği
++         gösterir.
++     entry .encodable   türetilmiş JSON kodlayıcısı
++     entry .decodable   türetilmiş JSON kod çözücüsü; bozuk bir değer `Json.Error` fırlatır
++     entry #range   renk değişmezinin bulunduğu yer
++     entry #color   belirttiği renk
++   entry .ColorPresentation   bir rengi yazmanın bir yolu, etiketli bir düzenleme olarak
+
+@ 0 8 0 11bca51653a5f0520ba26b2e8b535fed
++         Bir `colorPresentations` işleyicisinin listesini döndürdüğü şey: her biri, kullanıcının seçtiği rengin
++         bir yazılışıdır (`#ff0000`, `rgb(255, 0, 0)`, …) ve onu yazan düzenlemeyle birlikte gelir.
++     entry .encodable   türetilmiş JSON kodlayıcısı
++     entry .decodable   türetilmiş JSON kod çözücüsü; bozuk bir değer `Json.Error` fırlatır
++     entry #label   kullanıcıya gösterilen yazılış
++     entry #textEdit   onu yazan düzenleme, etiketi eklemekten farklıysa
++     entry #additionalTextEdits   bir içe aktarma gibi ek düzenlemeler, varsa
++   entry .CallHierarchyItem   çağrı hiyerarşisinde çağrılabilir bir öğe: konumuyla birlikte bir sembol
+
+@ 0 19 0 19b2aad28fd15a6c10df72514b2fe0eb
++         Bir `inlineValues` işleyicisinin listesini döndürdüğü şey. Protokolün satır içi değerinin
++         yalnızca düz metin biçimi modellenmiştir.
++     entry .encodable   türetilmiş JSON kodlayıcısı
++     entry .decodable   türetilmiş JSON kod çözücüsü; bozuk bir değer `Json.Error` fırlatır
++     entry #range   değerin gösterildiği yer
++     entry #text   gösterilen metin
++   entry .LinkedEditingRanges   bir etiketin iki adı gibi birlikte düzenlenen aralıklar
++     entry .encodable   türetilmiş JSON kodlayıcısı
++     entry .decodable   türetilmiş JSON kod çözücüsü; bozuk bir değer `Json.Error` fırlatır
++     entry #ranges   birlikte değişen aralıklar
++     entry #wordPattern   bağlı metnin eşleşmesi gereken bir düzenli ifade, varsa
++   entry .Moniker   bir sembol için projeler arasında kararlı bir kimlik
++     entry .encodable   türetilmiş JSON kodlayıcısı
++     entry .decodable   türetilmiş JSON kod çözücüsü; bozuk bir takma ad `Json.Error` fırlatır
++     entry #scheme   takma ad şeması, örneğin `tsc` ya da `.NET`
++     entry #identifier   şema içindeki tanımlayıcı
++     entry #unique   takma adın ne kadar benzersiz olduğu: `document`, `project`, `group`, `scheme` ya da `global`
++     entry #kind   `import`, `export` ya da `local`, verildiyse
++   entry .DocumentDiagnosticReport   tek bir belge için çekme tanılaması yanıtı
+
+@ 0 9 0 0658fefb23f0094c1507145c56845d76
++         Bir `diagnostics` işleyicisinin döndürdüğü ve `Connection#diagnostics` metodunun istediği şey. Yalnızca
++         `full` türü modellenmiştir: `kind` varsayılan olarak odur ve değişmemiş bir rapor
++         aynı `resultId` döndürülerek ifade edilir.
++     entry .encodable   türetilmiş JSON kodlayıcısı
++     entry .decodable   türetilmiş JSON kod çözücüsü; bozuk bir rapor `Json.Error` fırlatır
++     entry #kind   `full`, varsayılan
++     entry #resultId   sonraki bir isteğin adlandırdığı, bu sonucun tanımlayıcısı
++     entry #items   tanılamalar
++   entry .WorkspaceSymbol   çalışma alanının herhangi bir yerindeki bir sembol, konumuyla birlikte
+
+@ 0 17 0 1dc1daf91e3e604f07062cecccdb0e55
++     entry #documents   editörün açtığı ve kapatmadığı her belgenin URI'leri
++     entry #document   URI'ye göre açık bir belgenin `TextDocumentItem` olarak anlık görüntüsü ya da `Unset`
++     entry #processId   editörün süreç kimliği, bildirdiyse
++     entry #clientInfo   editörün adı ve sürümü, bildirdiyse
++     entry #root   editörün bildirdiği çalışma alanı kök URI'si, varsa
++     entry #folders   editörün bildirdiği çalışma alanı klasörleri
++     entry #clientCapabilities   editörün gönderdiği ham JSON olarak yetenekleri
++         Modellenmemiştir, çünkü istemci yetenekleri kaydı büyüktür ve bir sunucu yalnızca
++         ilgilendiği köşelerini okur; bir `dynamicAccess.dynamicJson` içe aktarması onun içine uzanır.
++     entry #trace   editörün en son `$/setTrace` ile ayarladığı izleme düzeyi, varsa
++     entry #client   sunucunun editörüne gönderebileceği bildirimler, bir `Lsp.Client` olarak
++         Çalışma alanıyla birlikte sınırlıdır: okunduğu tanıtıcıyı yakalar.
++   entry .Focused   yükü olmayan, belge kapsamlı bir işleyicinin biçimi
++       `(document: Document^, workspace: Workspace^, emit: Emit[Lsp.Error]^) ?=> result`.
++       İşleyiciye isteğin adlandırdığı belge, çalışma alanı ve `raise(Lsp.Error(…))` çağrısının
++       raporladığı bir yayıcı ödünç verilir; sonuç saftır, bu yüzden ödünç verilen hiçbir şey dönüş değeri,
++       kapanış ya da görev yoluyla dışarı çıkamaz. `OpenedHandler`, `ClosedHandler`,
+
+@ 0 110 0 0ebd0f800982ac211d3c7ad368617f3e
++       `CodeLensesHandler`, `DocumentColorsHandler` ve `SemanticTokensHandler` bunun örnekleridir.
++   entry .Focused1   etiketlenmiş tek bir yükü olan, belge kapsamlı bir işleyici
++       `Focused` gibidir; ilk bağlam parametresi, bir etiket taşıyan (`Position aka "position"`,
++       `Range aka "range"`, …) ve o adlı erişimci aracılığıyla okunan `payload: payload`
++       değeridir. `HoverHandler`, `Focused1[Position aka "position", Optional[Hover]]` türüdür.
++   entry .Focused2   etiketlenmiş iki yükü olan, belge kapsamlı bir işleyici
++       `Focused1` gibidir, iki yükle; `CompleteHandler` bir `position` ve isteğe bağlı bir
++       `context`, `RenameHandler` ise bir `position` ve bir `newName` alır.
++   entry .Focused3   etiketlenmiş üç yükü olan, belge kapsamlı bir işleyici
++       `Focused1` gibidir, üç yükle; `FormatOnTypeHandler` bir `position`, yazılan
++       `character` ve biçimlendirme `options` değerini alır.
++   entry .Ambient   yükü olmayan, çalışma alanı kapsamlı bir işleyicinin biçimi
++       `(workspace: Workspace^, emit: Emit[Lsp.Error]^) ?=> result`: konu tek bir belge
++       olmadığından yalnızca çalışma alanı ve yayıcı ödünç verilir. `ReadyHandler` ve
++       `TerminatingHandler` bunun örnekleridir.
++   entry .Ambient1   etiketlenmiş tek bir yükü olan, çalışma alanı kapsamlı bir işleyici
++       `Ambient` gibidir, etiketlenmiş bir yükle; `WorkspaceSymbolsHandler` bir `query`,
++       `CommandHandler` kendi `arguments` değerini, `ResolveHandler` kendi `item` değerini okur.
++   entry .ReadyHandler   `initialized` için işleyici: `Ambient[Unit]`
++   entry .TerminatingHandler   `shutdown` için işleyici: `Ambient[Unit]`
++   entry .OpenedHandler   `textDocument/didOpen` için işleyici: `Focused[Unit]`
++   entry .ChangedHandler   `changes` uygulanmış olarak `textDocument/didChange` için işleyici
++       `Focused1[List[TextDocumentContentChangeEvent] aka "changes", Unit]`; çalıştığı anda
++       oturum değişiklikleri zaten uygulamıştır, bu yüzden `document.text` günceldir.
++   entry .SavedHandler   editör gönderdiyse `savedText` ile birlikte `textDocument/didSave` için işleyici
++   entry .ClosedHandler   `textDocument/didClose` için işleyici: `Focused[Unit]`
++       Belge, işleyici süresince hâlâ okunabilir ve sonrasında kaldırılır.
++   entry .SavingHandler   `reason` ile birlikte `textDocument/willSave` için işleyici
++   entry .SavingEditsHandler   `textDocument/willSaveWaitUntil` için işleyici: kaydetmeden önce uygulanacak düzenlemeler
++   entry .HoverHandler   `textDocument/hover` için işleyici: bir `position` değerinden isteğe bağlı bir `Hover` değerine
++   entry .CompleteHandler   `textDocument/completion` için işleyici: `position` ve `context` değerlerinden bir listeye
++   entry .DefinitionHandler   `textDocument/definition` için işleyici: bir `position` değerinden konumlara
++   entry .ReferencesHandler   `includeDeclaration` ile birlikte `textDocument/references` için işleyici
++   entry .DocumentSymbolsHandler   `textDocument/documentSymbol` için işleyici
++   entry .FormatHandler   editörün `options` değeriyle birlikte `textDocument/formatting` için işleyici
++   entry .RenameHandler   `textDocument/rename` için işleyici: `position` ve `newName` değerlerinden bir `WorkspaceEdit` değerine
++   entry .CodeActionsHandler   `textDocument/codeAction` için işleyici: bir `range` ve onun `context` değeri
++   entry .SignatureHelpHandler   `textDocument/signatureHelp` için işleyici
++   entry .DeclarationHandler   `textDocument/declaration` için işleyici
++   entry .TypeDefinitionHandler   `textDocument/typeDefinition` için işleyici
++   entry .ImplementationHandler   `textDocument/implementation` için işleyici
++   entry .DocumentHighlightsHandler   `textDocument/documentHighlight` için işleyici
++   entry .FoldingRangesHandler   `textDocument/foldingRange` için işleyici
++   entry .SelectionRangesHandler   `textDocument/selectionRange` için işleyici: `positions` değerinden aralıklara
++   entry .DocumentLinksHandler   `textDocument/documentLink` için işleyici
++   entry .CodeLensesHandler   `textDocument/codeLens` için işleyici
++   entry .DocumentColorsHandler   `textDocument/documentColor` için işleyici
++   entry .ColorPresentationsHandler   `textDocument/colorPresentation` için işleyici: bir `color` ve onun `range` değeri
++   entry .FormatRangeHandler   `textDocument/rangeFormatting` için işleyici: bir `range` ve `options`
++   entry .FormatOnTypeHandler   `textDocument/onTypeFormatting` için işleyici: `position`, `character`, `options`
++   entry .PrepareRenameHandler   `textDocument/prepareRename` için işleyici: yeniden adlandırılacak aralık ya da `Unset`
++   entry .CallHierarchyHandler   `callHierarchy` hazırlama işleyicisi: bir `position` değerinden hiyerarşi öğelerine
++   entry .IncomingCallsHandler   `callHierarchy` gelen çağrı işleyicisi: bir `item` değerinden onu çağıranlara
++   entry .OutgoingCallsHandler   `callHierarchy` giden çağrı işleyicisi: bir `item` değerinden onun çağırdıklarına
++   entry .TypeHierarchyHandler   `typeHierarchy` hazırlama işleyicisi: bir `position` değerinden hiyerarşi öğelerine
++   entry .SupertypesHandler   `typeHierarchy` üst tür işleyicisi: bir `item` değerinden üst türlerine
++   entry .SubtypesHandler   `typeHierarchy` alt tür işleyicisi: bir `item` değerinden alt türlerine
++   entry .SemanticTokensHandler   `textDocument/semanticTokens/full` için işleyici
++   entry .SemanticTokensDeltaHandler   `previousResultId` ile birlikte `textDocument/semanticTokens/full/delta` için işleyici
++   entry .SemanticTokensRangeHandler   `range` ile birlikte `textDocument/semanticTokens/range` için işleyici
++   entry .InlayHintsHandler   `range` ile birlikte `textDocument/inlayHint` için işleyici
++   entry .InlineValuesHandler   `textDocument/inlineValue` için işleyici: bir `range` ve onun `context` değeri
++   entry .LinkedEditingRangeHandler   `textDocument/linkedEditingRange` için işleyici
++   entry .MonikersHandler   `textDocument/moniker` için işleyici
++   entry .DiagnosticsHandler   `textDocument/diagnostic` için işleyici: `identifier` ve `previousResultId`
++   entry .WorkspaceSymbolsHandler   `workspace/symbol` için işleyici: bir `query` değerinden sembollere
++   entry .CommandHandler   tek bir `workspace/executeCommand` adı için işleyici: `arguments` değerinden isteğe bağlı bir sonuca
++   entry .ConfigurationHandler   `settings` ile birlikte `workspace/didChangeConfiguration` için işleyici
++   entry .WatchedFilesHandler   `changes` ile birlikte `workspace/didChangeWatchedFiles` için işleyici
++   entry .FoldersChangedHandler   `event` ile birlikte `workspace/didChangeWorkspaceFolders` için işleyici
++   entry .CreatingFilesHandler   `workspace/willCreateFiles` için işleyici: `files` değerinden isteğe bağlı bir düzenlemeye
++   entry .CreatedFilesHandler   `workspace/didCreateFiles` için işleyici
++   entry .RenamingFilesHandler   `workspace/willRenameFiles` için işleyici: `files` değerinden isteğe bağlı bir düzenlemeye
++   entry .RenamedFilesHandler   `workspace/didRenameFiles` için işleyici
++   entry .DeletingFilesHandler   `workspace/willDeleteFiles` için işleyici: `files` değerinden isteğe bağlı bir düzenlemeye
++   entry .DeletedFilesHandler   `workspace/didDeleteFiles` için işleyici
++   entry .ResolveHandler   bir `*/resolve` isteği için işleyici: doldurularak döndürülen bir `item`
++       `ResolveHandler[item] = Ambient1[item aka "item", item]`: editör daha önce aldığı bir öğeyi
++       geri gönderir ve işleyici onu tembel olarak hesaplanan alanları ayarlanmış olarak döndürür.
++       Erişimci soysal olduğundan öğeyi `item[CompletionItem]` (ya da hangi türse) olarak
++       okuyun.
++   entry .document   belge kapsamlı bir işleyicinin içinde geçerli belge
++       `Document^` bağlam parametresi için transparent inline bir erişimci: `document.text`,
++       `document.word(position)`, `document.uri`. Yalnızca bir `Focused` işleyicisinin
++       parametrelerinin kapsamda olduğu yerde kullanılabilir.
++   entry .workspace   herhangi bir işleyicinin içinde çalışma alanı tanıtıcısı
++       `Workspace^` bağlam parametresi için transparent inline bir erişimci.
++   entry .client   herhangi bir işleyicinin içinde bir `Lsp.Client` olarak editör
++       `workspace.client`: `publishDiagnostics`, `showMessage`, `logMessage`
++       ve bir sunucunun kendiliğinden gönderdiği diğer bildirimler için kanal. Çalışma alanı tanıtıcısını
++       yakalar ve onunla birlikte sınırlıdır.
++   entry .position   bir hover, tanım, yeniden adlandırma ya da benzeri bir isteğin `position` yükü
++       `Position aka "position"` bağlam parametresi için inline bir erişimci.
++   entry .range   bir kod eylemi, satır içi ipucu, aralık biçimlendirme ya da benzeri bir isteğin `range` yükü
++   entry .options   bir biçimlendirme isteğinin `FormattingOptions` yükü
++   entry .newName   bir yeniden adlandırma isteğinin istediği yeni ad
++   entry .character   yazarken biçimlendirme isteğinde yazılan karakter
++   entry .savedText   editörün `didSave` ile gönderdiği metin, eklediyse
++   entry .reason   bir `saving` ya da `savingEdits` işleyicisinde bir belgenin neden kaydedildiği
++   entry .color   bir renk sunumu isteğinin ilgilendiği `Color`
++   entry .positions   bir seçim aralığı isteğinin sorduğu konumlar
++   entry .previousResultId   bir anlamsal belirteç fark isteğinin üzerine kurulduğu sonuç kimliği
++   entry .identifier   bir çekme tanılaması isteğinin adlandırdığı tanılama tanımlayıcısı, varsa
++   entry .query   bir çalışma alanı sembolü isteğinin sorgu metni
++   entry .arguments   ham JSON değerlerinden oluşan bir liste olarak bir komutun argümanları, varsa
++   entry .settings   bir yapılandırma değişikliğinin ilettiği ayarlar, ham JSON olarak
++   entry .event   klasör değişikliği olayı
++   entry .includeDeclaration   bir başvurular isteğinin bildirimin dahil edilmesini isteyip istemediği
++   entry .item   bir çözümleme, çağrı hiyerarşisi ya da tür hiyerarşisi isteğinin ilgilendiği öğe
++       Öğenin türü üzerinde soysaldır, bu yüzden işleyici onu adlandırır: `item[CompletionItem]`,
+
+@ 0 47 0 132a26893d8e3b5307c0a4ea682ce17d
++   entry .declaration   bildirime gitme işleyicisini kaydeder
++   entry .typeDefinition   tür tanımına gitme işleyicisini kaydeder
++   entry .implementation   gerçeklemeye gitme işleyicisini kaydeder
++   entry .documentHighlights   belge vurguları işleyicisini kaydeder
++   entry .foldingRanges   katlama aralıkları işleyicisini kaydeder
++   entry .selectionRanges   seçim aralıkları işleyicisini kaydeder
++       Bir `SelectionRangesHandler`: `positions` içindeki her konum için bir `SelectionRange` zinciri.
++   entry .documentLinks   belge bağlantıları işleyicisini kaydeder
++   entry .codeLenses   kod merceği işleyicisini kaydeder
++       `resolveCodeLens` kaydedildiyse duyurulan `CodeLensOptions` içindeki `resolveProvider`
++       ayarlanır.
++   entry .documentColors   belge renkleri işleyicisini kaydeder ve `colorProvider` duyurur
++   entry .colorPresentations   renk sunumları işleyicisini kaydeder
++   entry .formatRange   aralık biçimlendirme işleyicisini kaydeder
++   entry .formatOnType   yazarken biçimlendirme işleyicisini tetikleyici karakterleriyle birlikte kaydeder
++       `formatOnType(first, more*)(handler)`: protokol bir tetikleyici karakter gerektirir;
++       işleyici `position`, yazılan `character` ve `options` değerlerini okur.
++   entry .prepareRename   bir konumdaki yeniden adlandırmanın neyi kapsayacağını söyleyen işleyiciyi kaydeder
++   entry .callHierarchy   üç çağrı hiyerarşisi işleyicisini birlikte kaydeder
++       `callHierarchy(prepare)(incoming, outgoing)`: yetenek bölünmezdir, bu yüzden hazırlama
++       işleyicisi (bir `position` değerinden öğelere), gelen çağrılar işleyicisi ve giden çağrılar
++       işleyicisi (her biri bir `item` değerinden çağrılara) aynı anda kaydedilir.
++   entry .typeHierarchy   üç tür hiyerarşisi işleyicisini birlikte kaydeder
++       `callHierarchy` gibi, `typeHierarchy(prepare)(supertypes, subtypes)`.
++   entry .semanticTokens   tam anlamsal belirteç işleyicisini açıklamasıyla birlikte kaydeder
++       `semanticTokens(legend)(handler)`: belirteç verisi `SemanticTokensLegend` içine indekslendiğinden
++       o zorunludur ve `SemanticTokensOptions` içinde duyurulur.
++   entry .semanticTokensDelta   anlamsal belirteç fark işleyicisini kaydeder
++       `previousResultId` değerini okuyan bir `SemanticTokensDeltaHandler`.
++   entry .semanticTokensRange   aralıklı anlamsal belirteç işleyicisini kaydeder
++       Duyurulan `SemanticTokensOptions` içinde `range` değerini ayarlar; bunlar yalnızca
++       `semanticTokens` de kaydedildiyse vardır.
++   entry .inlayHints   satır içi ipuçları işleyicisini kaydeder
++   entry .inlineValues   satır içi değerler işleyicisini kaydeder
++   entry .linkedEditingRange   bağlı düzenleme aralığı işleyicisini kaydeder
++   entry .monikers   takma ad işleyicisini kaydeder
++   entry .diagnostics   çekme tanılamaları işleyicisini seçenekleriyle birlikte kaydeder
++       `diagnostics(options)(handler)`: `DiagnosticOptions` protokol tarafından zorunlu tutulur
++       ve verildiği gibi duyurulur.
++   entry .workspaceSymbols   çalışma alanı sembolü arama işleyicisini kaydeder
++       `query` değerini okuyan bir `WorkspaceSymbolsHandler`.
++   entry .command   bir komutu adıyla kaydeder
++       `command(name)(handler)`: `workspace/executeCommand` istekleri kaydedilmiş adlar arasında
++       çoğullanır; bu adlar `ExecuteCommandOptions` içinde duyurulur. İşleyici,
++       `arguments` değerini (isteğe bağlı bir ham JSON listesi) okuyan ve isteğe bağlı bir JSON sonucu döndüren
++       bir `CommandHandler` değeridir. Kimsenin kaydetmediği bir ad için gelen istek bir
++       `InvalidParams` hatasıyla yanıtlanır, _the command `name` is not registered_.
+
+@ 0 12 0 0db4b4ba86c56dcd19648d366cc1f8c5
++         Dinleyici oturumun okuyucu görevinde çalışır, bu yüzden bir metot aynı bağlantının bir isteğini
++         beklememelidir: yanıt, onun engellediği iş parçacığına ulaşacaktır.
++     entry .Quiet   her şeyi yok sayan dinleyici
++     entry .quiet   `Quiet` değerini sağlayan given; örtük kapsamdadır
++     entry #diagnostics   sunucunun bir belge için yayımladığı tanılamalar, verildiyse sürümüyle birlikte
++     entry #message   kullanıcıya gösterilecek, düzeyiyle birlikte bir `window/showMessage`
++     entry #log   editörün günlüğü için, düzeyiyle birlikte bir `window/logMessage`
++     entry #trace   bir `$/logTrace` iletisi
++     entry #telemetry   ham JSON olarak bir `telemetry/event`
++     entry #progress   bir `$/progress` bildirimi: belirteci ve değeri, ham JSON olarak
++     entry #cancel   sunucunun iptal edilmesini istediği id ile bir `$/cancelRequest`
++     entry #request   sunucunun istemcisinden yaptığı, ham olarak yanıtlanan bir istek
+
+@ 0 5 0 16b47eff20545ec407dd417eeeaba5b0
++         Metotların ardındaki üretilmiş vekiller, aktarım trait'i başına bir tane olmak üzere `#lifecycle`,
++         `#language`, `#navigation`, `#editing`, `#advanced`, `#workspace` ve `#resolve` genel `vals` değerleridir;
++         adlandırılmış metotların kapsamadığı bir istek içindir (seçim aralıkları,
++         renkler, hiyerarşiler, çözümlemeler, dosya işlemleri): her aktarım metodu
++         protokolün kendi parametrelerini alır ve sonucunun kod çözücüsünü çağrının taktiği altında celbeder.
+
+@ 0 20 0 157a2d2f025a5a4511756b14ed72698a
++     entry #Origin   bağlantının öbür ucu: `Lsp`
++     entry #lifecycle   `LspLifecycle` için üretilmiş istemci: başlatma, kapatma ve belge eşzamanlama
++     entry #language   `LspLanguage` için üretilmiş istemci: tamamlama, hover, tanım ve diğerleri
++     entry #navigation   `LspNavigation` için üretilmiş istemci: bildirim, katlama, bağlantılar, renkler
++     entry #editing   `LspEditing` için üretilmiş istemci: aralık ve yazarken biçimlendirme, hiyerarşiler
++     entry #advanced   `LspAdvanced` için üretilmiş istemci: anlamsal belirteçler, satır içi ipuçları, tanılamalar
++     entry #workspace   `LspWorkspace` için üretilmiş istemci: semboller, komutlar, dosya işlemleri
++     entry #resolve   `LspResolve` için üretilmiş istemci: `*/resolve` istekleri
++     entry #send   bir iletiyi tam olarak verildiği gibi gönderir; kimlik üretmez ve yanıt beklemez
++         Bir vekilin iletim yaptığı ham dikiş yeri; böylece editörün kendi kimlikleri ve bu
++         kütüphanenin modellemediği metotlar değişmeden geçer.
++     entry #initialize   el sıkışma: `initialize` gönderir ve sunucunun yeteneklerini döndürür
++         `initialize(root, name, version, folders, capabilities)`: hepsi isteğe bağlıdır; aksi söylenmedikçe istemci
++         kendisini sürümsüz ve yeteneksiz `soundness` olarak bildirir ve sunucunun
++         yanıtı bir `InitializeResult` olur. Ardından
++         `#initialized` çağrılmalıdır.
++     entry #initialized   sunucuya el sıkışmanın tamamlandığını söyler
++     entry #shutdown   sunucudan kapanmasını ister ve onayını bekler
++     entry #exit   sunucuya çıkmasını söyler; iyi davranan bir sunucuyu sonlandıran bildirim
++     entry #open   sunucuya bir belgenin açık olduğunu, diliyle, metniyle ve sürümüyle birlikte söyler
+
+@ 0 1 0 0efb3fde513d3c871d565bc184e92c85
++ entry .LspNavigation   gezinme, katlama, bağlantılar, kod mercekleri ve renkler için aktarım trait'i

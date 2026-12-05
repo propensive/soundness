@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 4 0 0c6116eacc3d79580791d7aa9f90e04a
++ Bir `Dag` yalnızca ileri yönü saklar. Bir düğümün öncüllerini bulmak her kenarı taramak
++ demektir; bu da soruyla orantısız bir maliyettir. Buna ihtiyaç duyan işlemler
++ `predecessors`, `ancestors`, `lineage`, `bypass` ve `-` işlemleridir. Maliyet kabul edilmeden
++ derlenmezler:
+
+@ 0 1 0 1fccbd4ca65e749c06d18d427ee6fa15
++ Kabulü bir içe aktarma sağlar:
+
+@ 0 1 0 0525d872b386b967004632b9e2c3686e
++ `predecessors` burada kabul gerektirmez. `frozen.snapshot` bir `Dag` geri verir.
+
+@ 0 12 0 0e39f88be623f93716bcfae4ef7e4cc8
++ column  Düzenleme
++ column  Döndürür
++ column  Kabul
++ row  `add(a, b)`  bir `Dag` ya da `Dag.Error` bildirir
++ row  `remove(a, b)`  bir `Dag`
++ row  `- n`  bir `Dag`  `linearScan`
++ row  `bypass(n)`  bir `Dag`  `linearScan`
++ row  `bypassAll(nodes)`  bir `Dag`  `linearScan`
++ row  `subgraph(nodes)`  bir `Dag`  `linearSize`
++ row  `+ (a -> b)`  bir `Digraph`
++ row  `++ other`  bir `Digraph`
++ row  `map(f)`  bir `Digraph`
+
+@ 0 7 0 01f82b72ee0ab78c14f169b00c6f3ca8
++ - [Ağaçlar](trees.md), ağaçları ve çizgeleri metin olarak çizer.
++ - [Koleksiyonlar](collections.md), bir çizgenin paylaştığı dağarcığı ve
++   `dysasymptotics` içindeki maliyet kabullerini açıklar.
++ - [Eşzamanlılık](concurrency.md), bir bağımlılık çizgesinin sıraladığı görevleri çalıştırır.
++ - [İmkânsız durumlar](../../philosophy/impossible-states.md), bir `Dag` değerinin neden bir
++   döngü içeremeyeceğini açıklar.
++ - [Grafikler](charts.md) bir çizgeyi halka grafik olarak çizer ve [derleyici](compiler.md) bir araç zincirini böyle bir halka olarak oluşturur.

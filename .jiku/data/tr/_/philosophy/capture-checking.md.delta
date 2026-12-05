@@ -1,0 +1,157 @@
+jiku 2 language
+
+@ 0 1 0 1ec603b4c009ad6c0b820afa5985a451
++ # Yakalama Denetimi
+
+@ 0 5 0 1a4af1972ab96dd91d21a3beaed99770
++ Soundness, [kapsamlı yeteneklerinin](delimited-scopes.md) zaten ifade ettiği güvenceleri
++ güçlendirmek için Scala'nın yakalama denetimini kullanır. Yakalama denetimi, bir değerin
++ hangi yeteneklere bağlı olduğunu izler; böylece derleyici bir kaynağın, bir hata
++ işleyicisinin ya da bir eşzamanlılık bağlamının onu kuran bloktan kaçmadığını kanıtlayabilir.
++ Kapsamlamanın yapı yoluyla belirttiğini, yakalama denetimi tür yoluyla zorunlu kılar.
+
+@ 0 2 0 191d93ac3c38cba11fa1bb14aaa56518
++ İmkânsız hâle gelen şey, kapsamlamanın tek başına durduramayacağı kaçış hataları ailesidir —
++ her biri ölü bir yeteneği bloğunun dışına kaçıran bir değerdir:
+
+% 2 1 0 0e949f74aefc607d01a582ebb86c1fcc
+
+% 3 1 0 0602cc2f4ebfcb0c0c0f11802bbaf3a0
+
+% 4 1 0 07563ccc2c56dbda0f27e98908ead537
+
+% 0 1 0 174f3aa2fbd61afa0d003d618cd1feb9
+
+% 0 1 0 02279e19d37c1c41190b1cd223689e5c
+
+% 0 1 0 1f39cfc5bf5a4f7119ff88659876dba4
+
+% 0 1 0 1dc9835d775f0cc30812caab2b940c85
+
+% 0 1 0 0d4959e40d67cc0c042a3dd4d3ac88a9
+
+% 0 1 0 1a852a3203de96031c01eac9eb135f6b
+
+% 0 1 0 1dd155deee7e04520e6abd1ad539bca1
+
+% 0 1 0 0b2800afe3b094ad104dcb7200a2d807
+
+% 0 1 0 0f627cd31a91080311e777504fda1d73
+
+% 1 1 0 1e0df54e6b038f82143fc957136782d9
+
+@ 0 2 0 07495102508fa60408d681abc8ae484a
++ Yakalama denetimi altında bunların her biri bir derleme hatasıdır; çünkü her değer, kapsamından
++ uzun yaşamaması gereken bir yeteneği yakalar. Derleyicinin dayattığı düzeltme doğru olandır:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 6 0 0dfce39898444daa01b904d5694147f5
++ column  Kaçan değer
++ column  Yakaladığı
++ column  Düzeltme
++ row  tembel akış  açık tanıtıcı  akışı blok içinde tüketin
++ row  kapanış  `Tactic`  hata verebilen kodu, işleyicisinin bulunduğu yerde çalıştırın
++ row  görev  `Monitor`  görevi gözetmeninin altında bekleyin
+
+% 1 1 0 01d1537675720ad011ec2d0e056c4b7e
+
+@ 0 5 0 191b65bd47c0580c07fbba5b2ee1b959
++ Güvence, disiplinin sağlayabileceğinden daha derine iner: tembellik, kapanışlar ve eşzamanlılık,
++ ömürler hakkında gözle akıl yürütmeyi tam olarak boşa çıkaran özelliklerdir; çünkü kodun *ne zaman*
++ çalıştığını *nerede* yazıldığından koparırlar. Yakalama denetimi onları yeniden bağlar —
++ yeteneğin kapsamı türün içinde taşınır; böylece bir kaçış, denenmesi akıllıca olmayan bir şey
++ olmaktan çıkar ve yazılması imkânsız hâle gelir.
+
+@ 0 1 0 0dc12f9e6600044719df5f8af9b17362
++ ## Ayrılık denetimi
+
+@ 0 3 0 01184c8f50c5d9cf1ace3d0d488420f0
++ Yakalama denetimi "bu değer o kapsamdan uzun yaşayabilir mi?" sorusunu yanıtlar. Onun eşi
++ olan *ayrılık* denetimi ise ikinci bir soruyu yanıtlar: "bu değere aynı anda iki gönderme
++ var olabilir mi?"
+
+@ 0 4 0 0ae04412547ba63b1fd8876408ff1bc5
++ Bazı kaynaklar paylaşılmaya uygundur, bazıları değildir. Akış çekirdeğindeki bir `Stream`,
++ bir arabelleğe kopyalamadan değişebilir bir pencere açar; çekirdeği hızlı kılan budur —
++ ve bu yalnızca onu tam olarak bir tüketici okuduğunda sağlamdır. İki takma ad, her biri
++ diğerinin beklediği baytları tüketirdi.
+
+@ 0 1 0 0d917dacbaf7005b0284eb6e3a0a1a34
++ Bu yüzden bir `Stream` *dışlayıcı* bir yetenektir ve ona takma ad vermek derlenmez:
+
+% 2 1 0 03dbbd8d142b264208ad27062ec63eae
+
+% 3 1 0 17f56a3760c0f035139f76c515bd4ae4
+
+% 4 1 0 1797f361dd0c472213a40fcb922c11ce
+
+% 0 1 0 100c9b81efd376d50bcec948e06367ec
+
+% 0 1 0 17581f0eb62f6fab167ed01f3bace403
+
+% 1 1 0 0040b825e65d81ee1d42de0d2dde0f3a
+
+@ 0 4 0 01f34c38e9c594f41e5bdafa6a8be6ae
++ Buna bağlı olan modüller — çekirdeğin kendisi ve doğrudan tüketicileri — ayrılık
++ denetimi etkin olarak derlenir; böylece güvence belgelenmekle kalmaz, denetlenir. Sıfır kopyalı
++ bir tasarımın, uyarı iliştirilmiş güvensiz bir API olarak değil, sıradan bir API olarak
++ sunulabilmesini sağlayan budur.
+
+@ 0 1 0 0b1ebd96643c123e07f2f1d9b6637815
++ ## Derleyicinin sizden istedikleri
+
+@ 0 2 0 136322f37f253c370d1e16a417acb5aa
++ Bu belgenin dürüst kısmı. Yakalama denetimi bedava değildir ve maliyetleri kodu okuyan
++ kişiye değil, yazan kişiye düşer.
+
+@ 0 5 0 198da3a89387c2fc0477ea250fba8b05
++ **Ek açıklamalar imzalarda görünür.** Bir şey yakalayan bir değer döndüren metot bunu
++ söyler — `(Stream[Data] over Credit)^` — ve ödünç alınmak yerine tüketilecek bir parametre
++ `consume` ile işaretlenir. Bunlar okuyucunun öğrenmesi gereken gerçek sözdizimidir ve
++ yayılırlar: yakalayan bir değer döndüren bir imza, çağıranlarının imzalarını da bunu
++ kabul etmeye zorlar.
+
+@ 0 4 0 0ad7131d9e4edb420a2eb2c0a72c002d
++ **Hatalar zordur.** Bir yakalama ihlali, yakalama kümeleri ve bazen de skolem
++ değişkenleri cinsinden bildirilir; bu, "bu akış dosyasından uzun yaşayacak" ifadesinden
++ epey uzaktır. Böyle bir hatayı akıcı biçimde okumak pratik gerektirir ve bu pratik
++ sıradan Scala'dan aktarılamaz.
+
+@ 0 5 0 12ccb5c51e98ae8c110d97f58dc24b82
++ **Hâlâ olgunlaşmaktadır.** Yakalama denetimi derleyicinin araştırma düzeyindeki bir özelliğidir
++ ve Soundness, henüz ana projeye aktarılmamış düzeltmeler içeren bir çatal kullanır. Çalışması gereken bazı deyimler
++ henüz çalışmıyor — sıkıştırma modülündeki takma ada yoğun biçimde dayanan zlib uyarlaması yakalama
++ denetimiyle derlenir ama ayrılık denetimiyle derlenmez; çünkü daha katı kural kümesi, yine de doğru olan
++ bir kodun sadık bir uyarlamasını reddeder.
+
+@ 0 5 0 1be9382b0b8f0aec0f4a99e89a726b1f
++ **Bazı kaçış kapıları hâlâ vardır.** `caps.unsafe.unsafeAssumePure` ve
++ `@caps.unsafe.untrackedCaptures`, denetleyicinin yazarın kanıtlayabildiğini henüz göremediği
++ yerler için mevcuttur. Her kullanım güvencede küçük bir deliktir ve her biri neden sağlam
++ olduğuna dair gerekçeyle yorumlanmıştır — bu, böyle bir şeyi tutmanın doğru yoludur,
++ ama onlara hiç ihtiyaç duymamakla aynı şey değildir.
+
+@ 0 1 0 1d86f26103aa06bf0a7b45e944a43fc1
++ ## Maliyetine neden değer
+
+@ 0 2 0 0901d0ef0b2fd2a614a9341c21cb878c
++ Çünkü alternatif "maliyet yok" değil, "aynı maliyetin daha sonra ve başka biri tarafından
++ ödenmesi"dir.
+
+@ 0 6 0 036252fc0d6e7f681f72b07f1287e367
++ Dosyası kapandıktan sonra okunan bir akış, yük altında, aralıklı olarak yeniden ortaya çıkan ve
++ yığın izi kaçışı değil okumayı gösteren bir hatadır. İşleyici kapsamda yokken hata bildiren bir kapanış,
++ kapanışın oluşturulduğu yerden uzak bir çağrı noktasında başarısız olur. Bunlar
++ teşhis edilmesi en zor hata sınıfları arasındadır; çünkü neden ile belirti, tam da yakalama
++ denetiminin izlemek için var olduğu mekanizmalarla — tembellik, kapanışlar, eşzamanlılık —
++ birbirinden ayrılır.
+
+@ 0 2 0 0d150909ae0bb39f0c92374a50a7744d
++ Derleyicinin şikâyeti erken, yereldir ve asıl hatayla ilgilidir. Bu, ilk bakışta
++ göründüğünden daha iyi bir takastır.
+
+@ 0 3 0 1c65ab24f2b259c805bdaa9acb73d9a2
++ Bunun dayattığı yapı için [sınırlandırılmış kapsamlara](delimited-scopes.md), hataların neden saf
++ olması gerektiği için [ifade gücü yüksek hatalara](expressive-errors.md) bakın — `throw`, bu çözümlemenin
++ göremediği tek kanaldır.

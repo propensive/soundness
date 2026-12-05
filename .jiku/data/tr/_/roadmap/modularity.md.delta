@@ -1,0 +1,1366 @@
+jiku 2 language
+
+@ 0 1 0 1c0bf6953362d69700309eb01b8f5d56
++ # Modül Sınırları
+
+@ 0 9 0 12ff44dbb5898e6b07601783c5b7f228
++ Soundness'ta 134 kütüphane vardır ve her birinin tek, adlandırılabilir bir amacı olması amaçlanır.
++ Modüller büyüdükçe her biri, derlenmesi için gerekmiş ama artık oraya ait olmayan kodlar biriktirdi
++ ve bağımlılık grafiği bu birikimi kaydediyor: derlemedeki kritik yol
++ on dokuz modül derinliğinde, test çatısı birimler kütüphanesinin kapanışında yer alıyor
++ ve aynı algoritmalar — CRC-32, kanonik Huffman kodlaması, varint'ler, bit düzeyinde G/Ç — altı yere kadar
++ ayrı ayrı gerçeklenmiş. Bu izlek (issue #1640) sınırları yeniden kurar: her
++ modül amacını belirtir ve yalnızca ona hizmet eden kodu içerir; tekrar kaldırılır; kesin
++ bağımlılıklar, hafif bir arayüzün yettiği her yerde anticipation tarzı tür sınıfı arayüzleriyle ya da bütünleştirme
++ alt modülleriyle koparılır; ve derleme daha sığ ve daha geniş hâle gelir.
+
+@ 0 5 0 0d533d15e455afc3014c61e4691fc553
++ Baştan sona geçerli kısıt şudur: **anlam ve davranış değişmez**. Kod
++ yeniden yazılabilir, taşınabilir, bölünebilir ve birleştirilebilir, ancak her ayak gözlemlenebilir davranışı aynı bırakmalı,
++ `make attest` denetiminden bağımsız olarak geçmeli ve kıyaslamaların derlenmesini sürdürmelidir (`make build`). Bu
++ belge, kod tabanının tam bir denetimiyle (2026-08) hazırlandı; dosya ve satır başvuruları
++ o denetimden anlık görüntülerdir ve gerçekleme sırasında yeniden doğrulanmalıdır.
+
+@ 0 1 0 0c0d9dd5db7d32ca0190c6fa32c2b6a2
++ İzleğin öğeleri, ufukları ve kesin bağımlılıklarıyla; her birinin durumu [`status.tel`](status.tel) dosyasında kayıtlıdır:
+
+% 2 1 0 1a49486c3b4d2d2d15f5c2c51b85eebd
+
+@ 0 14 0 0f8604bed22c64d2034dded1ae191393
++ column  Öğe
++ column  Başlık
++ column  Ufuk
++ column  Gerektirir
++ row  mod-1  ölü kenarlar ve ölü kod  yakın
++ row  mod-2  tek given'lık bütünleştirme alt modülleri  yakın
++ row  mod-3  modül bölmeleri  yakın → orta
++ row  mod-4  codec başına ve biçim başına bölmeler  orta
++ row  mod-5  algoritma tekilleştirmesi  orta  mod-4
++ row  mod-6  aşamalı türetme çekirdeği  orta → uzak
++ row  mod-7  iddialı hedefler  uzak
++ row  mod-8  ölü kenarlar, ikinci tur — ve gizledikleri yanlış bildirimler  yakın
++ row  mod-9  kritik yolun başı  yakın
++ row  mod-10  omurga given'ları  yakın
+
+% 1 1 0 05a4b136286d643f1087d589f9b9043e
+
+@ 0 1 0 03a72508a020fb7e0ebf064262aeb8c9
++ ## Ölçülen başlangıç durumu (2026-08)
+
+@ 0 1 0 1de97e98f9dd81521be0ee8cbebb61af
++ Kritik yol 19 modül derinliğindedir: exegesis → obligatory.json → jacinta.schema →
+
+% 0 1 0 1b334e0e4a87f93000102b7c3baad291
+
+% 0 1 0 0abb5c7ac57337d21f9e195d204c4df6
+
+% 0 1 0 0656e890707d9da70ae3ea0bf1fd614d
+
+@ 0 1 0 1d2f4254db8247871568d578de803452
++ En yüksek giriş derecesine sahip modüller:
+
+% 2 1 0 073dfa29635d719f1473e2defc7ab331
+
+@ 0 2 0 1862e1fc01e90c601b205da056fd96a7
++ column  Modül
++ column  Bağımlılar
+
+% 0 1 0 082e5e636ca340fd16ba4ef8ad3c1a8c
+
+% 0 1 0 003d37829c3fedad17628f30c4a928c5
+
+% 0 1 0 0fe2d0d6b9ceb10305f4c42a0b50186e
+
+% 0 1 0 101d8748017db18613d9499338894c96
+
+% 0 1 0 12d8d49bb4e9f8380515adf30c770f9b
+
+% 0 1 0 0f6febac77fc99211a5090d1666aeb41
+
+% 0 1 0 067dcff5451e8bbe01e446c461e31eac
+
+% 1 1 0 02446483d23aeded1cbda7a93cccd3b8
+
+@ 0 1 0 065dd3ac45d21d2c0cf88cfb8f6bb2ec
++ En büyük modüller:
+
+% 2 1 0 1d1c901a2cfe880d1176e91c82d17ee6
+
+@ 0 3 0 1613e10c086d1209047362f879d40508
++ column  Modül
++ column  Satır
++ column  Bağımlılık
+
+% 0 1 0 07178ad1a998d69c0d3694aed2c685cb
+
+% 0 1 0 1119539066f94d381442a57071eef21a
+
+% 0 1 0 023b994d758a5245069c2514cac89dee
+
+% 0 1 0 0ed674ac14092ff61bf066c717d642c7
+
+% 0 1 0 0e285cb81088a8320487c9ad06c1ffd9
+
+% 0 1 0 12ff1a36c13343ab04d3f85e4318a99c
+
+% 0 1 0 0a9e9496e4ea18ce042fe343f1f146d3
+
+% 0 1 0 1e2552998794e4aa1c4caa2b24a9e320
+
+% 1 1 0 077d66b92bdc656f02df94146f3c238c
+
+@ 0 1 0 13a1100292722ac61fd153e7b35cebc0
++ ## Her ayak için geçerli mekanikler
+
+@ 0 26 0 1c5c77fe7604294a1b4f3905cb5ae4bf
++ - Yeni bir bileşen şu anlama gelir: bir `build.mill` nesnesi, bir `lib/<name>/src/<sub>/` dizini, bir
++   `soundness_<lib>_<sub>.scala` dışa aktarım dosyası ve **tam olarak bir** pakete üyelik;
++   bunu `./mill groupCheck.validate` zorunlu kılar. Yeni bir kütüphane ayrıca bir
++   `allLibraries` kaydı gerektirir. #1744'ten beri yayımlama birimi pakettir ve her paket
++   POM bağımlılıklarını kendi kapanışından türetir; dolayısıyla hiçbir pakette olmayan bir bileşen
++   hiç yayımlanmaz, iki pakette olan ise iki kez paketlenir; `groupCheck.excluded` artık
++   arayüz modüllerini listelemez, yalnızca üç bağımsız derleyici eklentisini tutar. Bileşenin kardeşlerine
++   zaten sahip olan paketi tercih edin (tüm `anticipation.*` bileşenleri `base` içindedir) ve
++   paketler arası yeni bir kenarın grafikte zaten bulunan bir kenar olduğunu denetleyin.
++ - Bir tanım bileşenler arasında taşındığında, eski `soundness_*.scala` dışa aktarım
++   dosyasındaki satırı **aynı commit'te** silinmelidir — yinelenen üst düzey dışa aktarımlar
++   classpath sırasına göre sessizce çözülür.
++ - `scalaJs`/`scalaNative` bayrakları yeni bağımlılık kapanışıyla eşleşmelidir. Bir modülden
++   yalnızca JVM'e özgü bir kuyruğu ayırmak, geri kalanın platform *kazanmasını* sağlayabilir (örneğin facsimile.core,
++   dosya sistemi katmanı ayrıldığında `scalaJs = false` ayarını bırakabilir); bu tür kazanımlar
++   `soundness.js`/`soundness.native` toplamlarını değiştirir ve bilinçli olarak yapılır.
++ - `*.wasi` bileşenleri (turbulence.wasi, capricious.wasi, …) alternatif arka uçlar sağlar;
++   Stdio'nun ya da entropinin her yeniden yapılandırılması onları yeniden hedeflemeli ve `soundness.wasi` derlemesini yeşil tutmalıdır.
++ - `bench.model` altı `*.staged` modülünün hepsine bağlıdır ve kıyaslamalar
++   `soundness.all` için görünmezdir; her ayaktan sonra `make build` çalıştırın.
++ - Bir companion object'ten çıkarılan bir given örtük kapsamı terk eder ve alt akışta bir
++   içe aktarma taraması gerektirir; konu türünün companion'ına *taşınan* bir given ise örtük kapsama yeniden girer
++   (kenar tersine çevirmeleri için tercih edilir — tarama gerekmez).
++ - Ayak başına doğrulama: `make attest` ve `make build`; aşamalı türetmeye ya da
++   biçim ayrıştırıcılarına dokunan ayaklar etkilenen biçim için `make bench` de çalıştırır — performans eşitliği
++   davranışın korunmasının bir parçasıdır.
+
+@ 0 1 0 0aa20f1db19802d60be28005779a1ca9
++ ## Denetim sırasında saptanan düzeltmeler
+
+@ 0 14 0 0721b74f599bb4721e9dca72fec4cf72
++ 1. "cordillera" bir kütüphane değil, `telekinesis.http2` içindeki bir paketti; ona atıf yapan
++    tekilleştirme öğeleri telekinesis.http2 öğeleridir. Paketin adı o zamandan beri `telekinesis` olarak değiştirildi, bu yüzden
++    bu ayrım artık ortaya çıkmıyor.
++ 2. murmuration yarı bağlı durumda: `groupCheck.disabledLibraries` içinde listeleniyor ve
++    `allLibraries` içinde yok, ancak `rudiments.core` zaten `murmuration.core`'a bağlı. murmuration'a
++    herhangi bir taşıma önce bir kayıt kararı gerektirir.
++ 3. scintillate, parçalı aktarım algılamasını gizli bir tutarsızlıkla iki kez yeniden türetir
++    (`== t"chunked"` ile `.contains(t"chunked")`); başlık ayrıştırmasının birleştirilmesi bunu
++    hatasıyla birlikte aynen korumalı ya da açık bir onayla düzeltmelidir.
++ 4. tarantula'nın `screenshot(): Raster in Png` metodu genel API'dir; hallucination'dan kopma
++    kodu çözülmüş metodu (bir bütünleştirme alt modülünde) korur ve ham `Data` döndüren bir varyant ekler —
++    mevcut dönüş türü asla değişmez.
++ 5. gossamer gerçekten kaleidoscope kullanır, ancak ona yalnızca geçişli olarak ulaşır; ölü bağımlılıklar
++    bırakıldığında bu bağımlılık bildirilmelidir.
+
+@ 0 1 0 1c289e99c8bd54ef10ef66aba138d1de
++ ## mod-1: ölü kenarlar ve ölü kod
+
+@ 2 2 0 05cd6a40c6af8e3618fc57699a3f3ce2
++ Ufuk: yakın
++ Tamamlandı: #1746 (2026-08-08)
+
+@ 0 2 0 0b19bf840edf850f050376f9193f5cb9
++ Var olan ama kullanılmayan derleme kenarları ve hiçbir şeyin tüketmediği arayüz türleri. Tek PR, silmeler
++ dışında kod taşıma yok:
+
+@ 0 9 0 06d8692cb3aa9baf1a495db404c119f4
++ - fulminate.core: `anticipation.http` → `anticipation.text` (http kullanılmıyor; bağımlılık yalnızca
++   text'e geçişli olarak ulaşmak için vardı — ve fulminate'in giriş derecesi fiilen tüm
++   depo olduğundan, bu, anticipation.codec/generic'i küresel asgari kapanıştan çıkarır).
++ - urticose.url: `anticipation.html` bırakılır. xylophone.core: `urticose.core`
++   xylophone.test'e taşınır. gossamer.core: mercator (yalnızca test) ve contextual (`t"…"`
++   interpolatörü çıplak bir makrodur) bırakılır, kaleidoscope bildirilir. turbulence.core: stenography bırakılır.
++   rudiments.core: `anticipation.http` bırakılır (bu arada `anticipation.path` doğrulanır).
++ - Hiç tüketicisi olmayan anticipation türleri silinir: `Legible` (src/text), `HtmlContent` ve `Sgml`
++   (src/html), dışa aktarım satırlarıyla birlikte.
+
+@ 0 2 0 0427aa4b331e7cdc0536a3527c0fb716
++ Tamamlanma koşulu: bırakılan her kenarın kullanılmadığı grep ile doğrulanır, silmeler derlenir ve
++ `make attest` başarılı olur.
+
+@ 0 1 0 1d478bfd0a1326751f9d7b944e9e5c73
++ ## mod-2: tek given'lık bütünleştirme alt modülleri
+
+@ 2 2 0 01178d1a1eccf7f11738b1f239139195
++ Ufuk: yakın
++ Tamamlandı: #1746 (2026-08-08)
+
+@ 0 4 0 099b0f71e4a89c9a02e7b38a1307223d
++ Tek bir given örneğini (ya da küçük bir dosyayı) taşımak için var olan bağımlılıklar,
++ `jacinta.time`, `eucalyptus.ansi` ve `hallucination.ansi` ile oturmuş şablonu izleyerek
++ bütünleştirme alt modüllerine taşınır. Ayaklar, belirtilen yerler dışında birbirinden
++ bağımsızdır.
+
+@ 0 42 0 1237b70eb3b14ffa12dde42c97a8eb54
++ - **urticose.ansi**: `Url is Teletypeable` given'ı (urticose.Url.scala:61) ve
++   `UrlPalette` yeni bir `urticose.ansi` bileşenine taşınır (bağımlılıklar: urticose.url, escapade.core). Bu,
++   escapade ve iridescence'ı her URL, JSON ve YAML kullanıcısının kapanışından çıkarır. Tuzak:
++   genel yedek `given showable: [value: Showable] => value is Teletypeable`
++   (escapade.Teletypeable.scala:68), yeni içe aktarmayı kaçıran bir çağrı noktasının yine de
++   derlenip sessizce stilsiz çıktı üreteceği anlamına gelir — given'ı `soundness` üst düzeyinden dışa aktarın,
++   URL'lerin iç `e"…"` interpolasyonlarını tarayın ve stil doğrulayan bir test ekleyin.
++ - **honeycomb → anticipation.url**: özgül `HttpUrl is Attributive to Whatwg.Url`
++   given'ı (honeycomb.Attributive.scala:67), :64'teki genel given ile davranışça
++   aynıdır (o da `Url`'nin `abstractable = _.show` tanımından geçer). Aynı çıktıyı kanıtlayan bir
++   işleme testi ekleyin, :67'yi silin ve honeycomb.core'un bağımlılığını urticose.url'den
++   anticipation.url'ye çevirin.
++ - **anticipation.check** (o zamandan beri `hypotenuse` paketiyle `hypotenuse.check`'e taşındı, çünkü
++   `Commensurable` sınırı onu zaten hypotenuse'a bağımlı kılıyordu): probably'nin `Checkable` tür sınıfını
++   tutan yeni bir anticipation alt modülü (kardeşleriyle birlikte `base` paketinde); probably.core onu yeniden dışa aktarır ve
++   quantitative.core, probably.core bağımlılığını anticipation.check ile değiştirir (makro noktaları
++   quantitative.internal.scala:208 ve protointernal.scala:790). Bu, ~40 modülü —
++   abacist, aviation ve onların üstündeki her şeyi — test çatısının kapanışından kurtarır.
++ - **chiaroscuro bölmesi**: `chiaroscuro.core` Contrastable/Decomposable/Similarity'yi tutar; yeni bir
++   `chiaroscuro.render` Juxtaposition.scala'yı ve onunla birlikte escapade, escritoire
++   ve dendrology bağımlılıklarını alır. probably.core her ikisine de bağlıdır, dolayısıyla davranışı değişmez, ama
++   yalnızca yapısal karşıtlığa ihtiyaç duyan her şey işleme yığınından kurtulur.
++ - **escapade ayrıştırması**: yeni bir `digression.ansi`, StackTrace/frame/method
++   Teletypeable given'larını, yığın izi paletini ve `graphical` given'ını alır
++   (escapade.Teletypeable.scala:75–213); böylece escritoire, digression, anticipation.gfx
++   ve (doğrulanacak) iridescence escapade.core'dan çıkar; Stdio'ya yazılabilir given'lar
++   (escapade.Teletype.scala:71–79, 134 — escapade'ın tek turbulence kullanımı)
++   `escapade.io`'ya taşınır. escapade.core sonunda csi + gossamer + anticipation.url olarak kalır: gerçekten
++   ANSI biçimli. urticose.ansi'deki sessiz yedek tuzağı burada da geçerlidir.
++ - **fulminate.print**: `Message is Printable` (fulminate.Message.scala:46; termcap'ini
++   yok sayar) Message'ın companion'ından `fulminate.print`'e taşınır ve böylece
++   anticipation.print fulminate.core'dan çıkar. Message üzerinde Printable'ı celbeden noktaları tarayın ve
++   escapade'ın isteğe bağlı `displayableTypes.messagePrintable` rakibiyle etkileşimi doğrulayın.
++ - **tarantula.image**: 4. düzeltmeye göre; tarantula.core, tarayıcı otomasyonundan hallucination'ı (ve onun
++   gesticulate/pneumatic.flate/iridescence kapanışını) bırakır.
++ - **spectacular tersine çevirmeleri** (escapade ayağından sonra): `Uuid is Showable`, inimitable içindeki
++   Uuid'nin companion'ına taşınır; `StackTrace is Showable` digression içindeki StackTrace'in companion'ına;
++   her taşıma derleme kenarını aynı commit'te çevirir (spectacular bağımlılığı kaybeder;
++   yaprak spectacular.core'u kazanır — döngüsüz olduğu doğrulandı). Companion'dan companion'a taşımalar
++   örtük kapsamı korur, bu yüzden içe aktarma taraması gerekmez. `typeRepr`/`meta` given'ları
++   taşınmaz: derleyiciye ait türlerin onları barındıracak bir companion'ı yoktur ve örtük kapsamın kaybı
++   spectacular.Inspectable.scala:241'deki `summonFrom` düşüşünü sessizce değiştirirdi.
+
+@ 0 6 0 0be87865924c25270b5a86d8830b7f68
++ Olduğu gibi doğru kabul edilenler, yeniden tartışılmasınlar diye kaydedildi: fulminate → anticipation.log ve
++ gigantism (Communicable'ın Transcribable'ı genişletmesi bilinçli tasarımdır ve mod-1 yerleştiğinde
++ anticipation.log'un kapanışı fulminate'inkinin içindedir); escapade →
++ anticipation.url/gfx; hellenism'in bağımlılıkları; xylophone → serpentine (XPath yol cebirini gerçekten
++ yeniden kullanır); stratiform'un on dört çekirdek bağımlılığı (hepsi kullanılıyor, hepsi hafif; yalnızca
++ panopticon given'ları mod-3'te taşınır).
+
+@ 0 2 0 0475c56d88a613f81386694467b5e5a5
++ Tamamlanma koşulu: listelenen her kenar kesilir, yeni alt modüller paketlenir ve hiçbir alt akış modülü
++ koparılan kapanışı geçişli olarak yeniden kazanmaz.
+
+@ 0 1 0 06c7a3615ea4588115c41be6e4c8fe83
++ ## mod-3: modül bölmeleri
+
+@ 0 1 0 1be1c26a35f84add18c6be13de5a0e85
++ Ufuk: yakın–orta
+
+@ 0 29 0 0c4f79c4ebb1847902c246a598428096
++ - **legerdemain.query** — kritik yoldaki en büyük kazanç: telekinesis legerdemain'i yalnızca
++   `Query` türü için kullanır ve legerdemain'in HTML bileşen kodu honeycomb'a ihtiyaç duyan kısımdır. `Query`,
++   honeycomb'suz bir `legerdemain.query` olarak ayrılır; telekinesis.core onu yeniden hedefler ve
++   HTML/XML yığınının tamamını HTTP istemci yolundan keser. Platform bayraklarını denetleyin: query
++   tamamen çapraz platform hâle gelir.
++ - **ethereal.dist** — **belirtildiği biçimiyle engelli; yeniden denenmeden önce bir tasarım kararı
++   gerektiriyor.** Amaç, Runners, Assembler, Installer ve Upgrade'i (indirme/doğrulama/paketleme/kendini güncelleme
++   araç zinciri) daemon'dan ayırmak ve telekinesis.jvm,
++   urticose.url, gastronomy ve zeppelin'i onlarla birlikte götürmekti. İncelendiğinde daemon ile araç zinciri
++   bu çizgi boyunca ayrılamıyor: `cli` (ethereal_core.scala:88) dosyanın geri kalanını kaplıyor
++   ve daemon'un *kendisi*; `name` çözümlemesi eksik bir `ethereal.name`
++   özelliğinden, bütün çalıştırılabilir dosya derleme yolunu çalıştırarak kurtuluyor ve bu yol `Runners.version`,
++   `Runners.download`, `Assembler.PublicKeyLength` ve `Assembler.assemble` çağırıyor. Dolayısıyla core
++   Runners'ı ya da Assembler'ı atamaz ve bu ikisi birlikte dört ağır bağımlılığın hepsine ihtiyaç duyar; yalnızca
++   Installer ve Upgrade'i (core'un başvurmadığı) taşımak hiçbir şeyi kesmez, çünkü onlar yalnızca
++   Assembler'ın zaten ihtiyaç duyduğu zeppelin'e gerek duyar. `cli`'yi yeni bileşene koymak ise
++   `core`'da daemon'un destekleyici türlerinden başka pek bir şey bırakmaz ve iki gerçek dış
++   tüketici — anthology.xeq (`Runners`) ve ziggurat.packager (`Assembler`) — her durumda yeni
++   bileşeni alırdı; dolayısıyla bölme onlara da hiçbir şey kazandırmazdı. Bunu doğru yapmak,
++   çalıştırılabilir derleme dalını `ethereal.dist`'in sağladığı bir arayüzün arkasına çıkarmak demektir;
++   bu da o yola nasıl ulaşıldığını değiştirir ve dolayısıyla anlam değişikliği olmaması çizgisini aşar.
++   `quantitative.units` gözlemi kendi başına geçerlidir: böyle tek bir değişmez vardır, iki
++   değil — ethereal_core.scala:266'daki `val idleTimeout = Quantity[Hours[1]](6.0)` — ve
++   `Long is Abstractable across Durations to Long` onu tam olarak karşılardı.
++ - **ypsiloid'den jacinta'yı çıkarma**: `Bcd` (jacinta.internal.scala:284+, `IArray[Double]` üzerinde
++   opak bir tür) **hypotenuse**'a taşınır ve ypsiloid → jacinta kopar — bir JSON kütüphanesine bağımlı
++   bir YAML kütüphanesi, grafikteki en yanlış kenardır. YamlPath (ypsiloid'de serpentine, urticose,
++   beneficence ve symbolism'i içe aktaran tek dosya)
++   `ypsiloid.pointer`'a taşınır.
+
+@ 0 2 0 0d149f81a87a3d4c0c1948ce540fb2d4
++   **Tamamlandı.** 351 satırlık `Bcd` bloğu `hypotenuse.Bcd`'ye taşınır ve ypsiloid'in derleme
++   classpath'inde artık hiç jacinta yoktur.
+
+@ 0 8 0 177aca8cf9202e5f0eaa4e71232eee14
++   Önceki girişim başarısız oldu, çünkü `Bcd`'nin kurucularının `object internal` içinde
++   sahip olduğu *çıkarsanmış* yakalama davranışını korumaya çalışıyordu; orada her sonuç, jacinta'nın
++   ayrıştırıcısının `unsafeAssumePure` ile akladığı taze bir `any.rd` yeteneği taşıyordu.
++   Bunu açıkça bildirmek jacinta'yı düzeltip ypsiloid'i bozdu, tersi de oldu. Çözüm,
++   `Bcd`'nin basitçe saf bir değer olmasıdır — değişmez bir `IArray[Double]` için opak bir takma addır —
++   dolayısıyla kurucular onu saf döndürür, çevrelerindeki her `unsafeAssumePure` kaybolur ve
++   gerçekten saf olmayan tek adım, yeni oluşturulmuş değişebilir bir diziyi benimsemek, her çağrı noktası yerine
++   companion'daki `Bcd.adopt` ile bir kez karşılanır.
+
+@ 0 6 0 18be91292d999cfa19cbaaef442227a5
++   Kayda değer iki tuzak. `Bcd.fromContent15` `private[jacinta]` idi ve tek çağıranı olan
++   `jacinta.Json.Parser` artık başka bir kütüphanede olduğundan genel hâle getirildi — taşımanın gerektirdiği
++   tek erişim genişletmesi. Ve türü yeniden dışa aktarmak (`jacinta` paketinde `export hypotenuse.Bcd`)
++   onu içe aktarmakla eşdeğer *değildir*: takma ad companion'ın örtük kapsamını taşımaz,
++   bu yüzden `bcd.toLong` ve `bcd.toDouble`, onları kullanan dosyalar
++   `hypotenuse.Bcd`'yi doğrudan içe aktarana kadar çözülmez oldu.
+
+@ 0 18 0 04d988bfcbf375011b57a62a233498c1
++   Bu ayağın YamlPath yarısı `Bcd`'den bağımsızdır ve ethereal.dist'i engelleyen nedenle
++   **o da engellidir**: YamlPath gerçekten de ypsiloid'de serpentine,
++   urticose, beneficence ve symbolism'i içe aktaran tek dosyadır, ancak `ypsiloid.core` onu her yerde kullanır —
++   `Yaml.Focus` bir `pointer: YamlPath` taşır, bir `Yaml is Positionable by YamlPath`
++   given'ı vardır ve `yp"…"` interpolatörü ile makrosu core'dadır — bu yüzden core'un üstündeki
++   bir bileşene taşınamaz ve core'un altına taşımak core'un bağımlılık kapanışını
++   değiştirmez. Bu dört bağımlılığı kesmek, Yaml AST'sini işaretçi türünden ayırmak demektir;
++   bu da bu ayağın anlattığından çok daha büyük bir değişikliktir.
++ - **jacinta.optics ve JsonPointer'ın URL'den arındırılması** (ypsiloid ayağından sonra; genel API olduğundan
++   en çok özen gerektiren): panopticon lens given'ları jacinta.Json.scala'dan `jacinta.optics`'e gider;
++   JsonPointer'ın belge kayıt defteri anahtarı `HttpUrl`'den Text'e ya da
++   `Abstractable across Urls`'e değişir; somut HttpUrl kolaylıkları `jacinta.url`'de yer alır ve
++   jacinta.schema URL tarzı aramayı onun aracılığıyla korur. RFC 6901 işaretçi çekirdeği (ypsiloid.YamlPath ve
++   apoplexy.internal'da da elle yazılmıştır) bu ayağın parçası olarak paylaşılır.
++ - **stratiform bölmeleri** (iki PR): (a) `stratiform.base256` genel bir ikiliden metne
++   codec'tir ve **monotonous**'a taşınır (`Serializable`'ı ASCII dışı alfabelere genişleterek);
++   stratiform.binary ve revolution yeniden hedeflenir; bitumen'in elle yazılmış `decodeOctal`'ı
++   monotonous.Octal'ı benimser; turbulence'a dönük given'lar `stratiform.io`'ya taşınır.
+
+@ 0 20 0 07482f063ed96e6c18698cb47992ab55
++   **(a) bir modül bölmesi değil, mod-5 işidir ve parantez işin tamamıdır.**
++   `monotonous.Alphabet`'in kendisi ASCII'ye bağlı değildir — karakter başına bit sayısını
++   `log2(chars.length)` olarak türetir; bu da 256 karakterlik bir alfabe için 8 verir — ama
++   `Serializable.base` bağlıdır: `Array.tabulate(1 << bits)(alphabet(_).toByte)` ile bir
++   ASCII *bayt* arama tablosunu önceden hesaplar ve yorumu değişmezi açıkça belirtir ("Every alphabet
++   character is ASCII, so decoding the output as Latin-1 yields identical text"); sonucu
++   karakter başına kutulama olmadan Latin-1 baytlarından oluşturmasını sağlayan budur. `Base256`'nın alfabesi
++   kesinlikle ASCII değildir (`ḀḁЂЃĄą…`), bu yüzden `char.toByte` içindeki her karakteri kırpardı.
++   Codec'i bütünleştirmek bu nedenle monotonous'un belgelenmiş hızlı yolunu değiştirmek demektir; bu yol
++   performansa duyarlıdır ve mod-5'in codec işine aittir; mevcut `Base256.encode`/`decode`'a karşı
++   eşdeğerlik testlerine ve kıyaslamalara bağlıdır. Ayrıca stratiform ve reliquary'deki 13 tüketici dosyasını
++   `Base256.encode(data)`'dan `serialize`/`deserialize`
++   sözcük dağarcığına taşır. `Base256`'nın `monotonous` paketine birebir taşınması, birleştirmeyi sağlamadan
++   aynı 13 dosyayı çalkalardı; bu yüzden iki seçeneğin en kötüsüdür ve
++   yapılmadı. (b)
++   sunumu koruyan düzenleme katmanı (Mutation, Revision, TelHandle, ~1.607 satır, artı
++   telOpenable given'ları) `stratiform.editing` olur ve aperture'ı keser; lens given'ları
++   (Tel2.scala:107–137) `stratiform.optics` olur ve panopticon'u keser; şema katmanı
++   (Tels.scala, Tels2.scala) `stratiform.schema` olur ve jacinta.schema'nın paket
++   yerleşimini yansıtır.
+
+@ 0 5 0 1dfe4abd8191d79c0830c306b1dd9ce6
++   **Durum:** `stratiform.optics` **tamamlandı** — üç lens/optik given'ı
++   `trait Tel2`'nin üyeleriydi (ve böylece `Tel`'in örtük kapsamına miras kalıyordu); artık üst düzey given'lar olan
++   `telLens`, `telOrdinalOptical` ve `telEachOptical`'dır ve panopticon'u stratiform.core'dan keser.
++   `Tel` bir `Product` değil, düz bir sınıftır; bu yüzden panopticon'un genel `deref` lensi eksik bir
++   içe aktarmanın yerini sessizce alamaz.
+
+@ 0 3 0 121c7106a045edd716f958a155a3e5b5
++   `stratiform.schema` **engelli**: `Tel.scala`'da `Tels`'e 51 kod başvurusu vardır — `assign`,
++   `resolveType`, `keywordMap` ve benzerleri — bu yüzden şema katmanı çekirdek AST'ye örülüdür ve
++   onun üstüne taşınamaz. Çekirdeği şemasını kullanmayan jacinta'nın aksine, stratiform'unki kullanır.
+
+@ 0 26 0 107eec50ea0ba64512e5f0dc887ae72d
++   `stratiform.editing` **kısmen incelendi ve denenmedi**. Yararlı bir bulgu: `Tel.scala`'nın
++   `import aperture.*` satırı ölüdür — dosya oradan hiçbir şeye başvurmaz — bu yüzden aperture kenarı
++   tamamen `TelHandle.scala` artı iki `Openable` given'ına dayanır. Engel bu ikisidir: `Tel`'in
++   `telOpenable`'ı (Tel.scala:83) bilerek `Tel2`'nin `telViewOpenable`'ından (Tel2.scala:100) üstün gelir,
++   çünkü nesnedeki bir given trait'ten miras kalan bir given'ı yener ve yazılabilir bir kaynağın
++   geri yazma örneğine çözülmesini sağlayan budur. Her ikisini yeni bir bileşende üst düzey given'lara
++   düzleştirmek bu sıralamayı yok eder ve hem
++   `Readable` hem `Writable` olan bir kaynak için onları belirsiz kılar. Bu ayağı yapmak, nesnenin trait'i genişlettiği
++   katmanlamayı `stratiform.editing` içinde bilinçli olarak yeniden kurmak ve okuma-yazma kaynağının hangi örneği
++   seçtiğini sabitleyen bir test yazmak demektir.
++ - **turbulence.stdio** — "turbulence'ın daha açık bir amaca ihtiyacı var" sözüne somut yanıt:
++   *akışlar* ve *standart akışlar* farklı modüllerdir. Doğrulandı: Stdio, In, Out
++   ve Err akış cebirine asla dokunmaz (yalnızca java.io, anticipation.print,
++   rudiments ve beneficence içe aktarırlar). turbulence'ın **altındaki** bir modüle taşınırlar
++   (`Component(anticipation.print, rudiments.core, beneficence.core)`, `stdios` given'ları dahil
++   ~290 satır); turbulence.wasi yeni modülü yeniden hedefler; zaten tam da onun yerine geçmek için
++   vardır. `Stdio` ve `stdios` üst düzey dışa aktarımları aynı commit'te taşınır.
++   **Tamamlandı**, düzeltmelerle. Öngörülen altı yalnızca-stdio tüketicisi yanlıştı: camouflage
++   hiçbir stdio türünü adlandırmıyor, dendrology ve escritoire'ın classpath'inde hiç turbulence
++   olmadı ve burdock, probably ve ultimatum akış cebirine gerçekten,
++   sırasıyla zeppelin, eucalyptus ve profanity aracılığıyla ulaşıyor — onları yeniden hedeflemek hiçbir şeyi değiştirmez.
++   turbulence.core'u *bildiren* ve hiçbir akış adı kullanmayan her bileşeni saymak
++   tam olarak iki tane verir: `pneumatic.core` ve `dendrology.demo`. pneumatic.core'u yeniden hedeflemek (bu bileşen
++   turbulence üzerinden aldığı contingency ve zephyrine'i de bildirmek zorunda kaldı) derleme
++   classpath'ini 42 modülden 23'e indirir ve turbulence.core, parasite, capricious ile
++   hieroglyph'i bırakır.
+
+@ 0 15 0 0d880753cd0e75230ccb609ee2e91094
++   İki alt öğe **ertelendi ve bir karar gerektiriyor**: `shred` basitçe
++   turbulence'ın test kapsamına taşınamaz, çünkü zephyrine'in testleri de onu kullanır ve ona probably üzerinden
++   geçişli olarak ulaşır; doğal yeri `capricious`'tır (zephyrine'in `Chain`'i üzerinde rastgele veri
++   üretecidir), bu da capricious'un zephyrine'e bağımlı olması anlamına gelir. Taşınana kadar
++   turbulence.core capricious bağımlılığını korur. `Document`/`Documentary` hâlâ yeni bir
++   `anticipation.document`'e taşınmak istiyor; tüketicileri "biçim modüllerinden" daha geniştir (aralarında caduceus,
++   exegesis ve archimedes var), bu yüzden bu ayrı bir ayaktır.
++ - **rudiments'ın inceltilmesi** — programdaki en geniş tarama; tamamen mekanik tutun.
++   Sınırlı dizinleme kümesi (Scribe, Grouping, Lattice, Surveyor, Deindex, Segmentable,
++   Populated, ~730 satır, hepsi doğrudan denominative üzerinde duruyor — ypsiloid,
++   stratiform, facsimile ve escapade'ın yakınsadığı biçim) denominative ile rudiments arasında yeni bir kütüphane
++   (geçici adı **`concordance`**) olur. Mutex, Counter
++   ve Loop (JVM eşzamanlılığı) parasite'e taşınır; Exit imperial'a ya da ambience'a;
++   DecimalConverter gossamer'a (Decimalizer'a yeniden katılarak ve beneficence'ı keserek); Bijection
++   ise 2. düzeltme karara bağlandığında murmuration'a.
+
+@ 0 7 0 187ef67c59b80db21ef105e8030df3a6
++   `concordance` çıkarımı **tamamlandı**; saklanmaya değer bir kararla: kaynakları
++   `package rudiments`'ı korur. Önce yeniden paketleme denendi ve bırakıldı — `Deindex`'in `apply`, `at`
++   ve `prim` genişletmeleri ağacın dizinleme sözcük dağarcığıdır; bu yüzden yeni bir paket, bir şeyi dizinleyen
++   hemen her dosyaya bir içe aktarma dayatır; zincirleme etki altı turda altmış küsur bileşene ulaştı ve
++   hâlâ yayılıyordu. Paketi korumak bölmeyi görünmez kıldı: hiçbir kaynak
++   dosya değişmedi. `Bijection` murmuration'a değil kümeyle birlikte gitti, çünkü
++   tek tüketicisi `Deindex.bijection`'dır ve murmuration'da olmayan denominative'e ihtiyaç duyar.
+
+@ 0 3 0 115d557849c44d7606ce4e9a095f8ea7
++   **Kalan yeniden yerleştirmeler belirtildiği gibi yapılamaz** ve neden çabadan çok
++   yapısaldır: önerilen her yer, kodu zaten kullanan bir modülün *üstünde* duruyor.
++   Yapılması onaylandı, denendi ve engelli bulundu:
+
+% 2 1 0 12e89c9f9dbba44d0c3a7eca0f749572
+
+@ 0 9 0 1d60853c25d059f70616fcbc55492ac5
++   column  Yardımcı
++   column  Önerilen yer
++   column  Sonuç
++   column  Çünkü
++   row  `Loop`  parasite  bir döngü  `fulminate.internal` ve `wisteria.internal` `loop` kullanır ve parasite her ikisine geçişli olarak bağlıdır (parasite → digression → spectacular → wisteria; fulminate da benzer biçimde)
++   row  `Exit`  imperial ya da ambience  bir döngü  `contingency.Fatal` `Exit` kullanır ve imperial contingency'ye bağlıdır
++   row  `DecimalConverter`  gossamer  bir döngü  `spectacular.Showable` onu kullanır ve gossamer spectacular'a bağlıdır
++   row  `Mutex`  parasite  mümkün ama zararlı  `turbulence.Out` ve `turbulence.Err` onu kullanır, bu yüzden `turbulence.stdio` 16 modülden en az 37'ye büyürdü
++   row  `Counter`  parasite  silindi  hiç kullanıcısı yoktu ve `rudiments.Atomic` onun yerini alır
+
+% 1 1 0 04a6dafcab3b1f0700df7ecf3f412401
+
+@ 0 5 0 17e0e9954dc13ea0111da3db739272c5
++   `turbulence.stdio` bu izleğin oluşturduğu bilinçli olarak asgari bileşendir ve parasite'in
++   kapanışı 37 modüldür; bu yüzden `Mutex`'i taşımak, standart akışları ayırmanın kazandırdıklarının
++   çoğunu geri alırdı. `Counter`'ın rudiments içinde ya da dışında hiç kullanıcısı yoktu — ağaçtaki tek diğer
++   `Counter`, ilgisiz bir iç içe enum olan `ultimatum.Reckoning.Counter`'dır — ve
++   `ere(_ + 1)` ile `Atomic[Int]`, `getAndIncrement`'tır; bu yüzden yeniden yerleştirilmek yerine kaldırıldı.
+
+@ 0 4 0 05e26c1fcefcc25b1873e545739510d5
++   Dolayısıyla rudiments bu yardımcıları tam da ait oldukları konuların altından kullanıldıkları
++   *için* tutar. Onları konularına göre yeniden yerleştirmek, önce alt düzey tüketicilerini taşımak demektir;
++   bu da bu öğenin anlattığından çok daha büyük bir değişikliktir. Önceki ölçüm de geçerli: bu
++   taşımaların hiçbiri herhangi bir kapanışı küçültmezdi.
+
+@ 0 2 0 0af9614a2d739fbc06784e964f343b44
++ - **gossamer.lexicon**: Dictionary.scala (434 satır) bir alt modüle taşınır; önce
++   nomenclature.lexicon ile örtüşmeyi denetleyin.
+
+@ 0 1 0 0019c01d1678ba6f04c58bd1915ffdea
++ 2026-09-25 itibarıyla ayak ayak ilerleme:
+
+% 2 1 0 035174b7ae3c4d180c9e988279f3920b
+
+@ 0 15 0 1e5b68cb2e7357fa00f95dda0481fe08
++ column  Ayak
++ column  Durum
++ row  legerdemain.query  yerleşti
++ row  hypotenuse.Bcd ile jacinta'dan arındırma  yerleşti
++ row  jacinta.optics  yerleşti
++ row  stratiform.optics  yerleşti
++ row  turbulence.stdio  yerleşti
++ row  concordance  yerleşti
++ row  gossamer.lexicon  yerleşti
++ row  ethereal.dist  engelli, yukarıda kaydedildiği gibi
++ row  ypsiloid.pointer  engelli, yukarıda kaydedildiği gibi
++ row  stratiform.schema  engelli, yukarıda kaydedildiği gibi
++ row  jacinta.url  yerleşmedi: `JsonPointer` hâlâ `HttpUrl` ile anahtarlanıyor
++ row  stratiform.editing  yerleşmedi
++ row  stratiform.base256'nın monotonous'a taşınması  yerleşmedi
+
+% 1 1 0 0b4daf3e26ef237f0f8e47279b1c073c
+
+@ 0 2 0 027c26b98f3044d3114ee809badb1d4d
++ Tamamlanma koşulu: bölünen her modül paketlenir ve üst modülünün bağımlılık listesi yalnızca kalan
++ kodunun kullandığı kenarları içerir.
+
+@ 0 1 0 1cd93e78bf22ebf7097e3b73ba3c7f7a
++ ## mod-4: codec başına ve biçim başına bölmeler
+
+@ 0 2 0 028181b7e5c4e45b1bb880ca1a360a78
++ Ufuk: orta — sırayla: pneumatic, ardından hallucination, ardından facsimile.
++ Tamamlandı: #1748, #1756 (2026-08-09) — aşağıda engelli olarak kaydedilen facsimile ayakları ölçütün parçası değildir.
+
+@ 0 9 0 018b8a1dfaa8a7891845bbfd0e326ad1
++ - **pneumatic codec başına**: mevcut `flate`'in yanında `pneumatic.{brotli,lzma,lzw}`;
++   BrotliDictionaryData (1.761 satır saf tablo) her tüketiciye yük olmak yerine brotli ile birlikte
++   gider. telekinesis.http2, galilei, zeppelin, facsimile ve hallucination ardından
++   yalnızca flate'i (+lzw) seçer.
++ - **hallucination biçim başına**: beş codec ~890 satırlık bir çekirdeği paylaşır; bunlar
++   `hallucination.{jpeg,png,gif,webp,bmp}` olur ve CanvasHandle/RasterOpenable için
++   `hallucination.aperture` gelir; gesticulate medya türü tanımlayıcıları biçimlerini izler;
++   pneumatic.flate png bileşenine taşınır; tarantula.image png'yi yeniden hedefler. Tekilleştirme
++   (Crc32, GifLzw) mod-5'i bekler — önce bölme, sonra tekilleştirme, PR başına tek amaç.
+
+@ 0 6 0 0e0574ff612f14891056b37540f914c1
++   Çekirdek boyutu tahmini doğrudur: kalan dosyalar ~880 satır tutar.
++   Aperture bileşeni **tamamlandı**, ancak adı `hallucination.canvas` — `object hallucination` içine
++   yerleştirilmiş `aperture` adlı bir bileşen, bağlı olduğu `aperture` kütüphanesini gölgeler
++   ve mill'in derleme dosyası önce içteki adı çözer. `Canvas`'ın `openable` given'ı
++   `CanvasHandle` ve `RasterOpenable` ile birlikte gitti; bu da `Canvas`'ın companion'ını boşalttı, bu yüzden companion
++   kaldırıldı ve `Canvas` artık yalnızca biçim hayaletidir.
+
+@ 0 4 0 1e25b6c51e4b91910156e8192510dcf4
++   **Tamamlandı; dosyaların taşınması olarak değil, arka ucun yeniden tasarımı olarak.** `Rasterizable` artık
++   yalnızca bir tanımlayıcı değil, codec arayüzüdür: `name`, `mediaType` ve `alpha`'nın yanında
++   `decode`, `encode` ve `sniff` taşır ve her biçim kendi örneğini kendi
++   bileşeninden sağlar. Merkezî `RasterBackend` kaldırıldı.
+
+@ 0 2 0 1ca43ea3dcc465aa1b721d422d1354ed
++   Her biçim artık `-jvm`/`-native` kaynak dizini desenini kullanarak gerçeklemesini
++   platform başına kendisi seçer:
+
+% 2 1 0 1d8a91771d42b89b098703bbce2f3aaa
+
+% 0 1 0 1a7dd60ad396a15b0d4046a86458c5e8
+
+@ 0 7 0 1b7d6b55e272a9900fc484e372e4489e
++   column  JVM'de kodu şununla çözülür
++   column  Scala.js ve WASI'de şununla
++   row  PNG  `javax.imageio`  kendi saf codec'i
++   row  JPEG  `javax.imageio`  kendi saf codec'i
++   row  GIF  `javax.imageio`  kendi saf codec'i
++   row  BMP  `javax.imageio`  kendi saf codec'i
++   row  WebP  kendi saf codec'i  kendi saf codec'i
+
+% 1 1 0 171027a4c6bd4ec308c1166b1d3162e9
+
+@ 0 4 0 147a87dac42de711074926edfd9d7124
++   WebP her yerde saf codec'ini kullanır, çünkü hiçbir standart JRE bir WebP okuyucusuyla gelmez. Bu, çekirdek politikası gibi görünen şeyi ortadan kaldırır —
++   yalnızca seçimi çekirdek yaptığı için bir politikaydı. Saf codec'ler her
++   bileşenin ortak dizininde kalır; böylece hâlâ derlenir ve JVM'de ImageIO'ya karşı
++   hâlâ farksal olarak test edilirler.
+
+@ 0 5 0 0cc81871dda3f10d0cf1238dbb2620a1
++   Koklama adaylarını açıkça alır: `Raster(data)` ve `Aggregable` given'ı artık
++   çağıranın bağladığı biçimleri listeleyen bir `RasterFormats` gerektirir. `hallucination.formats`
++   beşine de bağlıdır ve her biçimi sağlar; böylece "her şeyin kodunu çöz" tek bir içe aktarma olarak kalır.
++   Alternatif bir codec sağlamak ya da yeni bir biçim eklemek artık yeni bir bileşendeki sıradan bir
++   given'dır; çekirdekte hiçbir şey değişmez.
+
+@ 0 1 0 1e5664f909a9482b10cdc73c2e01fbea
++   Ortaya çıkan boyutlar:
+
+% 2 1 0 1c5a8c0eb703f2231802843a3d8c2267
+
+@ 0 5 0 154ffa3de01c07a60d89588281d301c1
++   column  Bileşen
++   column  Satır
++   row  çekirdek  1.055
++   row  webp  4.817
++   row  jpeg  2.767
+
+% 0 1 0 0f5b4742d4b42e41002a7cbd3bc13ede
+
+% 0 1 0 08d14909d967537c08bb37e0350e15c2
+
+% 0 1 0 0a18b6323e2a1eb105fba500f50be7f4
+
+% 1 1 0 1efebe0a824f630a1b15638b3a86ad95
+
+@ 0 9 0 0d5aef3a12c3f5020473854c26b0cf02
++   Çekirdek, GIF'in palet kodlayıcısının JPEG ile paylaştığı ve bu nedenle yerinde kalan
++   `Quantization`'ı içerir.
++   tarantula'nın ekran görüntüsü kod çözücüsü artık yalnızca `hallucination.core` ve `hallucination.png`'yi görür.
++ - **facsimile bölmeleri**: Ascii85 monotonous'a taşınır; Rc4 enigmatic'e; Predictor (PngCodec mantığını
++   yineleyen PNG/TIFF satır filtreleri) png bileşenine ya da pneumatic'e;
++   `facsimile.crypto` Guard'ı alır (enigmatic ve gastronomy'yi core'dan keserek);
++   `facsimile.file` PdfFile'ı alır (galilei ve ambience'ı keserek ve core'un
++   `scalaJs = false` ayarını bırakmasına izin vererek); `facsimile.fonts` phoenicia'ya dönük ~900 satırlık yazı tipi
++   mekanizmasını alır. aviation PdfInfo ile kalır ya da dosya bileşeniyle birlikte gider.
+
+@ 0 1 0 193c66f240467c870ce1fb54e0840389
++   Her ağır bağımlılığı onu içe aktaran dosyalara eşlemek şunu verir:
+
+% 2 1 0 0abd9cc392c059da0a1c1441205170e3
+
+@ 0 2 0 089c2fc114f97250075d8bf8f2939925
++   column  Bağımlılık
++   column  İçe aktaranlar
+
+% 0 1 0 00ade9ec433ce1351a6c9758ed9eb28e
+
+% 0 1 0 06c3fc9670e6a0dc1b761343f9c979cb
+
+@ 0 1 0 1b9a4e2908595af70708da56d7579863
++   row  galilei ve ambience  yalnızca PdfFile
+
+% 0 1 0 05819080335bf65c1e62c856abfd1204
+
+% 0 1 0 0e37e3045d676a6412697391f0b09d80
+
+% 1 1 0 11ece45022b362d91292d2ca3567f788
+
+@ 0 6 0 1ca52501fa1c3d5d0fc99e1e03ebeba8
++   **`facsimile.file` tamamlandı** ve galilei ile ambience'ı da götürür: facsimile.core'un derleme
++   classpath'i 67 modülden 62'ye düşer. `PdfFile`, `Pdf` içinde yalnızca üç `Openable`
++   given'ı olarak görünüyordu; bunlar onunla birlikte `pdfPathOpenable`, `pdfDataOpenable` ve `pdfCreatable` olarak taşındı. Yorumları,
++   bunların "anchored here — the form's companion — so `path.open[Pdf]()`
++   … resolve with no import" olduğunu kaydediyordu; dolayısıyla bu, o ergonomiden bilerek vazgeçer; `Openable`'ın
++   yedeği yoktur, bu yüzden içe aktarmayı unutan bir çağrı noktası derlenemez.
+
+@ 0 3 0 012515250dedfba404315b7baf3d7773
++   Çekirdek, yol haritasının aksine `scalaJs = false` ayarını korur: nedeni iki şeydi, belleğe eşlenmiş
++   okumalar *ve* JCE; yalnızca ilki `PdfFile` ile gitti. `enigmatic` kalır, çünkü `Pdf`'in kendisi
++   onu kullanır.
+
+@ 0 9 0 1dfbe106bbfaa8c409904ade43d68d64
++   **`facsimile.crypto` ve `facsimile.fonts` engelli**; ikisinin de nedeni, `Pdf`'in ve sayfa modelinin
++   onların alacağı şeylere bağlı olmasıdır. Şifreleme `Pdf`'e örülüdür: `guard`,
++   `Optional[Guard]` türünde özel bir var'dır, `decryptStrings` bir `Guard` alır ve `Guard.Method`
++   `cryptMethod`'u yönlendirir. Yazı tipleri sayfa modeline örülüdür: `Page.fonts` `Map[Text, PdfFont]` döndürür,
++   `TextExtractor.extract` bir tane alır ve `TextRun`'ın bir `font: PdfFont` alanı vardır. `FontEmbedder`
++   tek başına ayrılabilir olabilir; bu da gastronomy'yi ancak `Guard` da taşınırsa keserdi — yani ikisi
++   birbirine bağlıdır. Ascii85, Rc4 ve Predictor bölmeler değil mod-5 tekilleştirme öğeleridir ve
++   özellikle Ascii85, bit paketlemesi ikinin kuvveti boyutunda bir alfabe varsayan `monotonous.Serializable.base`'i
++   kullanamaz; 85 tabanı böyle değildir.
+
+@ 0 2 0 170a19735a360d51052f9b635de2ba0b
++ Tamamlanma koşulu: bir biçimin tüketicisi artık diğerlerinin kodunu derlemez ve platform bayrakları
++ yeni kapanışları yansıtır.
+
+@ 0 1 0 1460eab221a796bf19b6ea6384d445ab
++ ## mod-5: algoritma tekilleştirmesi
+
+@ 0 1 0 02cb1cf489ff8832138ebe3d90bd9caf
++ Ufuk: orta — mod-4'ten sonra, hiçbir şey iki kez taşınmasın diye.
+
+@ 0 5 0 0fc9cb6f71acc6c4143b7230295e2f19
++ - **Bir ikili ilkeller kütüphanesi** (**`corpuscular`**, artık oluşturuldu): varint'ler/LEB128 (stratiform.Varint'ten
++   tohumlanmış), büyük/küçük endian erişimciler ve geri yamalanabilir bir bayt oluşturucu (hallucination.Binary'den
++   tohumlanmış), LSB-önce ve MSB-önce varyantlarıyla bit okuyucu/yazıcılar ve bir
++   kanonik Huffman tablo oluşturucu (dördünün en temizi olan pneumatic.BrotliDecoder'ınkinden tohumlanmış).
++   Herhangi bir tüketici geçiş yapmadan *önce*, her bağışçının uç durumlarını yineleyen testlerle birlikte yerleşir.
+
+@ 0 2 0 03b3b29a952fe65906202c681cb72bd7
++   **Varint'ler yol haritasının varsaydığı gibi paylaşılabilir değildir.** `stratiform.Varint.decode` ile
++   locomotion'ın `ProtobufParser`'ı yüzeysel farklarla aynı fonksiyon değildir:
+
+% 2 1 0 1661b3f3790480e71f4d61a21b6ad967
+
+@ 0 1 0 02e58a16872a0b31181438982f1ed8a5
++   column  Yön
+
+% 0 1 0 0731529e5afd023302434c236999f23d
+
+% 0 1 0 0c87e91422efe79407f22826120aa4cd
+
+@ 0 3 0 1389366d772cf7ac07e8222ac2147caa
++   row  uzun bir kodlama  `shift >= 64` olduğunda vazgeçer  `shift`'i 70'e kadar tolere eder ve 63'ün üstündeki bitleri *atar* (`if shift < 64 then result |= …`)
++   row  sonuç  ayrılmış bir `Decoded(value, offset)`  ayrıştırıcının `pos` alanını değiştirir, hiçbir şey ayırmaz
++   row  hatalar  `VarintError`  bir konum taşıyan `ProtobufError`
+
+% 1 1 0 05151a4534aabcaa1619369be1294c60
+
+@ 0 4 0 1bd3dd94aaaea12b0b4419520d62599d
++   Yüksek bitleri atmak protobuf'un kanonik olmayan kodlamalar için kuralıdır; bu yüzden ikisini birleştirmek
++   hatalı girdide birinin ya da ötekinin davranışını değiştirir; ortak bir kod çözücü ya protobuf'un sıcak döngüsünde
++   bellek ayırır ya da hiçbir bağışçıda şu an bulunmayan imleç tarzı bir API gerektirir; ve konumlar
++   protobuf'un tanılarının parçasıdır.
+
+@ 0 10 0 049c3eb9abe7f78c12f9ec9bc5824499
++   *Kodlayıcılar* birbirine daha yakındır ve `size`/`write` yine de paylaşılmaya değer olabilir. Gerçekten
++   yinelenen şey **locomotion'ın içindedir**: `ProtobufParser` aynı çözme döngüsünü iki kez içerir;
++   tek fark `data.length`'e mi yoksa `boundary`'ye mi göre sınırlandığıdır. Bu yerel bir
++   yeniden düzenlemedir, sınırı parametreleştirmek — yapmaya değer, ancak sıcak bir döngü olduğundan
++   görür görmez yapılmak yerine değişikliğin her iki yanında protobuf için `make bench` ister.
++ - **Sağlama toplamları ~~gastronomy~~ `corpuscular` içine**: hızlı, `Digestion` dışı bir CRC-32/CRC-64/Adler-32
++   API'si. **Tamamlandı** (2026-10-21): `corpuscular_core.scala`, `lib/` içindeki tek `Crc32`, `Crc64` ve
++   `Adler32` tablo üretimini tutar ve eski bağışçıların hepsi onları oradan okur; zeppelin,
++   aşağıda kararlaştırıldığı gibi `java.util.zip.CRC32`'yi korur. Huffman oluşturucuları ve varint döngüleri
++   hâlâ bağışçılarında duruyor ve corpuscular'da ikisi de yok:
+
+% 2 1 0 0c41e5c3524c50f008181ce51b1dbc66
+
+@ 0 5 0 055e81cb37a4673101a34010a5bd5d29
++   column  Algoritma
++   column  Hâlâ tutan
++   row  Huffman oluşturucuları, çözme tarafı (beş)  pneumatic'in Inflater ve Brotli'si, hallucination'ın WebP ve JPEG'i, telekinesis'in HPACK'i
++   row  Huffman oluşturucuları, kodlama tarafı  dört
++   row  varint döngüleri  stratiform, locomotion'ın üçü, rudiments'ın `Scribe`'ı, degustation, ethereal'ın başlatıcısı, gastronomy'nin multihash'i, pneumatic'in XZ kapsayıcısı, octogenarian'ın paket dosyaları
+
+% 1 1 0 02c0b668bb474eff0e0bf482baac9423
+
+@ 0 4 0 147c27f9fa3880a60eaa1490d3e51a1e
++   gastronomy değil: `pneumatic.core` 24 modül üzerinde dururken `gastronomy.core` 45 modül üzerinde durur ve
++   ne pneumatic ne hallucination gastronomy'ye bağlıdır; bu yüzden hızlı sağlama toplamlarını oraya koymak,
++   bir tablo ve bir döngüden tasarruf için kapanışlarını neredeyse ikiye katlardı. `corpuscular` onların altında,
++   yalnızca `anticipation.codec` üzerinde durur.
+
+@ 0 2 0 014a79df4948999d0f005f0a8f479459
++   "Elle yazılmış dört CRC-32" sayısının iki yönde de düzeltilmesi gerekiyor. Üç algoritmanın
++   beş gerçeklemesi vardır:
+
+% 2 1 0 1b67e0770464ed701af4399f47aa8ef5
+
+@ 0 2 0 056d86b31fc758fe190ab92884e8c2cb
++   column  Gerçekleme
++   column  Algoritma
+
+% 0 1 0 19133c11d467552308cc66fe41221608
+
+@ 0 5 0 15a051c09095e7a7042c52f7063eaf60
++   row  pneumatic'in `Crc32`'si  CRC-32  akışlı, bir JZlib uyarlaması
++   row  pneumatic'in `Adler32`'si  Adler-32  akışlı, bir JZlib uyarlaması
++   row  pneumatic'in `Crc64`'ü  CRC-64  XZ katmanında
++   row  hallucination'ın `Crc32`'si  CRC-32  tek seferlik
++   row  zeppelin'in `crc32`'si  CRC-32  `java.util.zip.CRC32`'ye devreder
+
+% 1 1 0 171deac81d062b5613a42ae135c8eda7
+
+@ 0 5 0 0be10b52b0cc00441e3b28d9a59101f9
++   Ancak **iki CRC-32 hiç tekilleştirilmemelidir**: `java.util.zip.CRC32`'ye devreden zeppelin'inki
++   ve aynı biçimde `JavaBaseHashing` üzerinden giden gastronomy'nin `Digestion` CRC-32'si.
++   İkisi de JVM yerleşik işlevleridir; onları tablo güdümlü bir Scala döngüsüyle değiştirmek
++   hiçbir yarar sağlamadan performans gerilemesi olurdu. Aynısı, `FlateBackend`'i `JavaCrc32` kullanan
++   JVM'deki pneumatic için de geçerlidir; saf `Crc32`'si yalnızca JS/native yoludur.
+
+@ 0 9 0 1683a6b6b7664eb00a020453f6feff9f
++   Bu asimetrinin kendisi de çözülmeye değer ve burada açık bir karar olarak kaydedilir. pneumatic
++   sağlama toplamını platform başına seçer — `flate-jvm` `JavaCrc32`'yi, `flate-native` saf olanı
++   sağlar — oysa zeppelin ve gastronomy koşulsuz olarak `java.util.zip`'e uzanır. zeppelin için
++   bu seçim JVM'e sabitlenmesinin nedenlerinden biridir (`scalaJs = false`, "zip archives
++   (`java.util.zip`, `galilei`)"): çapraz derlenen bir ZIP kütüphanesi, artık `corpuscular`'ın sağladığı
++   saf sağlama toplamına ihtiyaç duyardı. Yani bağlantı mümkündür ve pneumatic'in
++   `<name>-jvm`/`<name>-native` kaynak dizini ayrımı bunun emsalidir. Karar
++   bunun benimsenip benimsenmeyeceğidir — ya platform seçimini her yerde tutarlı kılmak ya da hangi
++   kütüphanelerin tasarım gereği yalnızca JVM'e özgü olduğunu açıkça belirtip başka yerlerde soyutlamanın bedelini ödemeyi bırakmak.
+
+@ 0 8 0 13f5d0a4707888b319f3f2b060788e6f
++   **pneumatic'in geçişi tamamlandı** ve gerektirdiği yakalama disiplini bir yeniden yazım değil,
++   üç küçük şey çıktı. `FlateChecksum` artık XzCheck'in denetleyicileri ve `corpuscular`'ınkilerle uyumlu olarak
++   `update def` metotlarına sahip bir `caps.Mutable` trait'idir. Bunu derlenebilir kılmak
++   şunları gerektirdi: birini tutan alanları `FlateChecksum^` olarak bildirmek (düz bir `val` tazeliği
++   gizler, bu yüzden başvuru salt okunur olur ve üzerinde hiçbir update metodu çağrılamaz), aynısını
++   her iki flate arka ucundaki `crc32()` fabrikalarında yapmak ve `Inflater`'daki iki okumayı elle
++   ayrık olarak işaretlemek — `window` ve `adler` ikisi de `this` üzerinden ulaşılır; `update` arabelleğini salt okunur
++   alıp ona hiçbir başvuru tutmasa bile ayrım denetleyicisi bunu reddeder.
+
+@ 0 5 0 162d9627c3ea0b441a5156886e9639ba
++   pneumatic'in "compiled with capture checking (not separation
++   checking)" olduğunu, çünkü "the faithfully-ported, aliasing-heavy zlib machinery does not (yet)
++   satisfy the stricter ruleset" olduğunu iddia eden derleme yorumu eskimişti: `settings.sep` ikisini de uygular ve
++   baştan beri bu modüle uygulanıyordu. Düzeltildi.
++ - **Tüketici geçişi**, ikili ilkeller kütüphanesine, tüketiciye göre bölünmüş olarak:
+
+% 2 1 0 0978bba7b6b59df71810796b44a0988d
+
+@ 0 5 0 11bc7d78f5061df504a5a5b23307af26
++   column  Grup
++   column  Tüketiciler
++   row  (a)  pneumatic ve hallucination codec'leri
++   row  (b)  telekinesis.http2'nin Hpack ve FrameReader'ı
++   row  (c)  stratiform, locomotion (iki iç varint kopyası vardır), mandible, breviloquence, phoenicia, anthology ve zeppelin
+
+% 1 1 0 16b3cf80618a9a520ec574fc6f3faeea
+
+@ 0 8 0 1e01417cf9d3bc6909a04632274a3bfa
++ - **Kalan tekilleştirmeler**: JSON dize kaçış rutini (jacinta.Json.scala:1247–1279,
++   ypsiloid'e birebir kopyalanmış) gossamer düzeyinde bir yardımcı olur; escapade.csi'deki bir CSI belirteçleyicisi,
++   yossarian.Pty'nin ve profanity.Keyboard'ın özel kaçış dizisi durum makinelerinin yerini alır
++   (kapı yossarian'ın testleridir); capricious'taki bir `SecureEntropy` yeteneği,
++   perihelion, enigmatic ve inimitable'daki doğrudan `SecureRandom`/`UUID.randomUUID` kullanımlarının yerini alır
++   (wasi eşitliğini geri getirerek) — **karar gerektiriyor; aşağıya bakın**; telekinesis
++   bayt düzeyindeki başlık bloğu tarayıcısını obligatory.ContentLength ve scintillate için dışa aktarır
++   (3. düzeltme geçerlidir).
+
+@ 0 1 0 0509974d92157a020cd2911b1b1ef4c6
++   **Bunların ilk iki öncülü incelendiğinde çöker.**
+
+@ 0 8 0 1f270dba38f29b86043a016324798c0c
++   Dize kaçırıcı birebir *değildir*. jacinta yedi kaçış adlandırır (tırnak, ters eğik çizgi,
++   geri silme, sayfa besleme, yeni satır, satır başı, sekme); ypsiloid ise geri silme ve sayfa beslemeyi
++   atlayarak beş adlandırır; bunları `c < ' '` dalı bunun yerine altı karakterlik unicode başvuruları olarak yayar --
++   geçerli YAML, farklı baytlar. ypsiloid ayrıca tüm rutini `if plainSafe(string)` içine sarar,
++   çünkü YAML tırnaksız düz bir skaler yayabilir, JSON ise yayamaz. Gerçekten paylaşılan şey
++   yaklaşık on iki satırlık kayan pencere döngüsü ve bir `escape` yardımcısıdır; farklar tam da
++   önemli olan kısımlardır. Onu paylaşmak, iki sıcak serileştiricide on iki satır için kaçış tablosu
++   üzerinden parametreleştirmek demektir. (ypsiloid'in atlamasının bilinçli olup olmadığı sorulmaya değer.)
+
+@ 0 9 0 0b87cdad94d1f23e12b6b6a1dac65d50
++   CSI öğesi hiç de bir tekilleştirme değildir: `escapade.csi` bir *yazıcıdır* -- `cuu`, `cud`, `sgr`
++   ve benzerleri dizi üretir -- ve hiçbir ayrıştırıcı içermez; bu yüzden bu, bir belirteçleyiciyi taşımak değil,
++   yazmak demektir. İki tüketici de bir belirteçleyicinin paylaşılmasını zorlaştıran biçimlerde farklılaşır:
++   yossarian tam bir arabelleği saf bir durum makinesiyle ayrıştırır ve hatalı girdide, bir terminal öykünücüsünün
++   yapması gerektiği gibi `Pty.Error` *bildirir*; profanity ise ayrıştırmanın zamanlamayla
++   iç içe geçtiği canlı bir TTY okur -- `Lookahead`'i, yalın bir ESC'nin Escape tuşu mu
++   yoksa bir paket sınırı boyunca bölünmüş bir dizinin başlangıcı mı olduğuna karar vermek için vardır -- ve başarısız olmak yerine
++   `Keypress.Escape`'e geriler, çünkü bir kullanıcı her şeyi yazabilir. Ortak bir belirteçleyici
++   hem girdi modelini hem de hata politikasını soyutlamak zorunda kalırdı.
+
+@ 0 6 0 00b4c6de4aa283021b6985b0560dd46c
++ **SecureEntropy.** Bu denenmeden önce noktaların listesinin düzeltilmesi gerekiyor. enigmatic'in
++ `SecureRandom` kullanımlarının hepsi JVM arka ucu olan `core-jvm`'dedir; yanında bir `core-native` ikizi ve bir
++ OpenSSL sağlayıcısı vardır — bu, platform arka ucu deseninin amaçlandığı gibi çalışmasıdır, bir eşitlik açığı değil ve
++ olduğu gibi kalmalıdırlar. perihelion `scalaJs = false` olduğundan, WebSocket maskeleme anahtarları için bağlantı başına
++ `SecureRandom`'u yapısı gereği yalnızca JVM'e özgüdür. Gerçek nokta inimitable'ın `Uuid.apply()`'ıdır;
++ her platforma çapraz derlenen bir kütüphanede `ju.UUID.randomUUID()` çağırır.
+
+@ 0 3 0 00492ac0f9d4713c1db5918f12330818
++ capricious uygun bir yerdir — `capricious.core` çapraz derlenir (`scalaNative = false`
++ `capricious.wasi` üzerindedir) ve capricious'ta tam olarak doğru emsal zaten vardır: bir `wasi:random/random`
++ içe aktarmasıyla desteklenen bir `Randomization` sağlayan bir `wasi` bileşeni.
+
+@ 0 7 0 08cf915f0fd68cca0737629bcff1ce81
++ Bunu bir değişiklik değil de bir karar yapan, biçimdir. `Uuid()`'nin ağaç genelinde yaklaşık 28 çağrı noktası
++ vardır; bu yüzden `def apply()(using SecureEntropy)`, yeteneğin her yerde kapsamda olmasını
++ gerektiren bir genel API değişikliğidir. Alternatif, galilei ve pneumatic'in yaptığı gibi inimitable içinde
++ `core-jvm`/`core-native` arka uçlarıdır; bu, eşitliği hiçbir API değişikliği olmadan düzeltir. İkisi arasında seçim yapmak,
++ `java.util.UUID.randomUUID`'nin JS, Native ve WASI'de gerçekten yetersiz olup olmadığına bağlıdır —
++ hepsinde derlenir, bu yüzden bu bir entropi kalitesi sorusudur ve varsaymak yerine
++ o platformlarda ölçülmesi gerekir.
+
+@ 0 7 0 1b24b0303545910b0aa36d19999c60f5
++ İlerleme (2026-09-25): CRC ve Adler tabloları corpuscular'da tek bir gerçeklemedir —
++ pneumatic, XZ'nin CRC-64'ü (#2043), gastronomy'nin Soundness karma hesaplaması ve hallucination'ın PNG codec'i
++ ona devreder ve iki JVM yerleşik işlev kullanıcısı tasarım gereği kalır. corpuscular'da henüz Huffman
++ oluşturucusu ya da varint yok: dört Huffman çözme tablosu oluşturucusu (Brotli, Inflater, WebP, JPEG) artı
++ kodlayıcıların ağaçları ve HPACK'in kendi tablosu kalıyor; ayrıca yaklaşık on altı varint döngüsü —
++ stratiform'un beşi, locomotion'ın dördü, xenophile, mandible ve degustation atomlayıcılarında
++ `uvarint`'in yedi kopyası ve gastronomy'nin multihash'i.
+
+@ 0 2 0 003706967ab9751809688859992fc6b0
++ Tamamlanma koşulu: her algoritmanın tam olarak bir gerçeklemesi vardır; bu, imza desenleri
++ (CRC tabloları, Huffman oluşturucuları, varint döngüleri) için grep ile doğrulanır.
+
+@ 0 1 0 1e29ef05a59f39df1ae5c12562d2f627
++ ## mod-6: aşamalı türetme çekirdeği
+
+@ 0 1 0 1ab4c6134dcf82e60833eaa1d94025d0
++ Ufuk: orta–uzak
+
+@ 0 5 0 10c4b1c6a2e5eba3045896cbcaf60b65
++ Altı aşamalı türetme motoru (jacinta, breviloquence, locomotion, xylophone,
++ stratiform.staged, stratiform.binaryStaged — ~7.400 satır) birebir aynı bir
++ genişletme zamanı ortamını paylaşır: macroClassloader, currentOutputDirectory, definedInCurrentRun,
++ innerClasspath, TypeShape taşıması, `summonViaStaging` ve önbellek — motor başına ~250–300 satır;
++ prescience.internal.scala ise hepsinin kopyaladığı ilk sürümü zaten tutuyor.
+
+@ 0 7 0 1d88069719eedbcf1c0690d784ecafcd
++ Yeni bir `prescience.staged` (kardeşleriyle birlikte paketlenmiş) bu çekirdeği
++ bir kez sağlar ve biçim trait'inin `Class`'ı ile parametreleştirilir (statik bir `TypeRepr.of` yerine
++ `TypeRepr.typeConstructorOf`). Biçime özgü üreticiler, `fieldSeam` inline metotları,
++ `Inlinable` trait'leri ve altı `XxxReader` sınıfı **kendi biçim paketlerinde kalır**:
++ üreticiler `private[jacinta]` tarzı `rawParser`/`rawTactic` üyelerini alıntılar; paketin dışında yazılmış
++ bir alıntı bunları adlandıramaz ve bu yetenek mührü yük taşır. Beklenen
++ tekilleştirme: ~1.600–1.800 satır.
+
+@ 0 3 0 11aafb77d44c65531b40ccd05f93e4ad
++ Geçiş PR başına bir biçimdir — xylophone, locomotion, jacinta, breviloquence, ardından
++ stratiform (staged ve binaryStaged birlikte) — her biri o biçim için `make attest`,
++ `make build` ve `make bench` ile doğrulanır.
+
+@ 0 5 0 1c892ac14299257116098d988bc1395e
++ İlerleme (2026-10-21): yok. Altı motorun hepsi hâlâ `macroClassloader`,
++ `currentOutputDirectory`, `definedInCurrentRun` ve `innerClasspath` tanımlıyor — dördü artık bir
++ `*.InlinableStager.scala` dosyasında (her biri 216–265 satır), stratiform'un ikisi `stagedInternal.scala` ve
++ `bintelInternal.scala` içinde (bunlar `summonViaStaging`'i de tutuyor) — prescience'ın ilk kopyası
++ yedincisini oluşturuyor ve `prescience.staged` yok.
+
+@ 0 2 0 0ee67e39efac44a613414d9c9a787d98
++ Tamamlanma koşulu: hiçbir `*.staged` modülü genişletme ortamının kendi kopyasını içermez ve
++ kıyaslama derlemi biçim başına performans eşitliği gösterir.
+
+@ 0 1 0 0f07aa0f86de62551b73a455e333ff8b
++ ## mod-7: iddialı hedefler
+
+@ 0 2 0 07738317d7525a781d3b2ab3678051fc
++ Ufuk: uzak — her biri başlamadan önce açık onay gerektirir, çünkü her biri
++ anlam değişikliği olmaması çizgisini aşar ya da gerçek bir gerileme riski taşır.
+
+@ 0 13 0 0113d59f40d4d6ae0219fc147fd1d7da
++ - **Aşamalı motorların tam birleştirilmesi** (mod-6 çekirdeğinin ötesinde): `rawParser`/`rawTactic`'in
++   mührünün açılmasını (bir API ve yetenek mührü değişikliği) ve `Expr[Reader]`'ın
++   modül sınırları boyunca yetenek sınıflı türler üzerinden soyutlanmasını gerektirir; bilinen
++   alıntılarda cc dizgeleştirme tehlikeleri burada yaşar. Olası ek ~4.000 satırlık tekilleştirme.
++ - **jacinta ve ypsiloid için ortak bir belge AST altyapısı** (geçici adı
++   **`palimpsest`**): `Array[Any]` düğüm yerleşimi, PositionIndex, NumberMode, ayrıştırıcı havuzu
++   ve ypsiloid'in jacinta'dan yansıttığı tanımlayıcı yerleşimi. Denetimdeki engeller: ypsiloid'in
++   kimliğe duyarlı `arrayPad` gözcüsü (`eq` ile karşılaştırılır), bilerek ayrıştırılmış
++   tanımlayıcı yerleşimleri ve sıcak ayrıştırıcı performans riski. Onaylanırsa: jacinta'dan
++   birebir çıkarılır ve jacinta ona devreder (kıyaslamayla karşılaştırılarak), ardından ypsiloid ayrıca yeniden hedeflenir.
++ - ~~**anticipation.html'in katlanması**~~ Tamamlandı: `anticipation.html` ve `GenericHtmlAttribute`, yalnızca
++   iki tüketicisinin (gesticulate, telekinesis) kendi tüketicilerinin olmadığı ortaya çıkınca
++   doğrudan silindi.
+
+@ 0 1 0 0c1aa529286631ff183e3fb0f90375a7
++ ## Gerekçeleriyle reddedilenler — yeniden tartışılmasınlar diye kaydedildi
+
+@ 0 9 0 0f2dc95f7574a2b604475e7bf274c6a0
++ - fulminate ↔ anticipation.log yönünü tersine çevirmek: mevcut yön bilinçlidir
++   (`Communicable extends Transcribable`, anticipation `Message`'ı adlandırmadan `Loggable.fanOut`'un
++   her hatayı günlüğe yazmasını sağlar) ve mod-1'den sonra kenar ucuzdur.
++ - spectacular'ın `typeRepr`/`meta` given'larını taşımak: hiçbir companion onları barındıramaz ve
++   örtük kapsamın kaybı `summonFrom` düşüşünü sessizce değiştirir.
++ - Altı `XxxReader` sınıfını paylaşmak: yalnızca ~15 satır ortaktır ve
++   `private[pkg]` mührü yük taşır.
++ - zephyrine'i turbulence ile birleştirmek, gossamer/hieroglyph sınırını yeniden çizmek ya da
++   proscenium/rudiments/vacuous'u birleştirmek: denetimde temiz çıktı — katmanlama gerçektir.
+
+@ 0 1 0 0da3690fa3085b6a159f26650d478819
++ ## Biçim ve beklenen sonuçlar
+
+@ 0 8 0 0030a332be0492c914ca9e0d217f3f38
++ Aşama başına bir olmak üzere beş PR: mod-1 ve mod-2 birlikte, ardından mod-3, mod-4, mod-5 ve mod-6
++ her biri kendi başına. Bir aşama içindeki ayaklar tek tek doğrulanabilir kalır — her biri ağacı
++ derlenir ve davranışı değişmemiş bırakmalıdır — ancak ayak başına bir PR yerine tek bir incelenebilir
++ değişiklikte toplanırlar. Bir PR içinde bağımsız izlekler herhangi bir sırayla yapılabilir:
++ escapade zinciri (urticose.ansi → escapade ayrıştırması → spectacular tersine çevirmeleri);
++ anticipation.check + chiaroscuro; legerdemain.query; ethereal.dist; ypsiloid → jacinta
++ zinciri; stratiform bölmeleri; turbulence.stdio → rudiments; pneumatic → hallucination →
++ facsimile → tekilleştirme zinciri; ve aşamalı çekirdek. mod-7 ayrıca onaylanana kadar dışarıda kalır.
+
+@ 0 1 0 0afb682d27cabf921b34144ae5d6adbd
++ Beklenen sonuçlar:
+
+% 2 1 0 19648c1ca47bf226144143f1ddf34a03
+
+@ 0 5 0 1ba0a16ed39b305019a80067e286e558
++ column  Sonuç
++ column  Ölçü
++ row  kritik yol kısalır  üç darboğazda: legerdemain.query, urticose.ansi, escapade'ın inceltilmesi
++ row  test çatısı şunların kapanışından çıkar  ~40 modül
++ row  yinelenen algoritmalar ortadan kalkar  mod-5'te ~2.500 satır, mod-6'da ~1.700
+
+% 1 1 0 1454c34e7b5dbaed1dd8423001dc2fd7
+
+@ 0 4 0 0abd7ef205a2e24c1537df009de374ad
++ Rudiments ve turbulence — issue'nun özellikle andığı iki modül — de net,
++ tek cümlelik amaçlara kavuşur: "çekirdek türler üzerinde genişletme metodu yardımcıları" ve "çekmeli akış
++ cebiri"; standart akışlar, eşzamanlılık ilkelleri, süreç çıkışı ve sınırlı
++ dizinleme her biri ait olduğu yerde yaşar.
+
+@ 0 1 0 16e98842bd50447f0e09791c259a4fef
++ # İkinci denetim (2026-08-09)
+
+@ 0 11 0 02f8aa4af204df740d2316663b14eff7
++ mod-1'den mod-5'e kadarki öğeler yerleştikten (ya da kayıtlı gerekçelerle engellendikten) sonra grafik,
++ `modularity/decided-items` ucunda yeniden ölçüldü ve yeniden tarandı. Yöntem: bileşen grafiği
++ `build.mill`'den ayrıştırıldı ve derinlik, giriş derecesi ve kapanış *bileşen* başına hesaplandı (ilk
++ başlangıç ölçümü kütüphaneleri saymıştı, bu yüzden iki derinlik rakamı karşılaştırılabilir değildir); paket adı tüketicinin
++ kaynaklarında hiç geçmeyen her bildirilmiş bağımlılık işaretlendi; ve her
++ işaret ardından bağımlılığın `soundness_*.scala` dışa aktarım dosyasına karşı (paketi adlandırmadan
++ kullanılabilen üst düzey adlar için) ve örtük kapsama karşı (anılan türlerin companion'larındaki
++ given'lar) elle doğrulandı. Dosya ve satır başvuruları bu denetimden anlık görüntülerdir ve
++ gerçekleme sırasında yeniden doğrulanmalıdır. Bir grep sonucu kanıttır, ispat değil: aşağıdaki her
++ kaldırma için kesin denetim, bileşeni (ve bağımlılarını) o kenar olmadan
++ derlemektir.
+
+@ 0 1 0 00ad68ddd113ef6215181512757afeae
++ ## Yeniden ölçülen başlangıç durumu
+
+@ 0 1 0 0d256cfbca8f67890d8d13152c21aff4
++ Kritik yol 27 bileşen derinliğindedir: exegesis.core → obligatory.json → hyperbole.core →
+
+% 0 1 0 0715a7a62fb6f4121d79edc36dfce553
+
+% 0 1 0 11478dd1149dff851846c9dab6c21e13
+
+% 0 1 0 13ace6cf09686e9d0258f75a438feeb6
+
+% 0 1 0 0238e852d1a3caed1c9b6afff1908ef0
+
+% 0 1 0 12b1b71a0eaefdfc000b271cd918e0ca
+
+@ 0 1 0 1972573c9fd51e7c08b4082d93eaf718
++ En yüksek giriş derecesine sahip bileşenler ve en büyük kapanışa sahip olanlar:
+
+% 2 1 0 09147ce4096567fd13ef22242f834c0d
+
+@ 3 1 0 0c95247ea3f6de3d0d243400ece0415d
++ column  Bileşen
+
+% 0 1 0 0128f56b897381a8072ab88e904846dc
+
+% 0 1 0 11117353ee417e481b39435ea922a6af
+
+% 0 1 0 053bfe961cb7ba73065212939f557b8a
+
+% 0 1 0 0d885ad4fe56443a1efa56e1f68eade8
+
+% 0 1 0 1056b80e10dd7a000e754de7432c2c39
+
+% 0 1 0 1184b20276e5a75c093ce144acce781b
+
+% 0 1 0 1f6865bde2c59acc0ee24e2c2ca7b490
+
+% 0 1 0 0012d0ccb37e5af311f85f6c4f4d56fe
+
+% 1 1 0 1114192a177b545508d819a01ef41031
+
+% 2 1 0 0d319a2b6604f7aa00c8337e177f9257
+
+@ 0 2 0 0b91ce9bd83d07560b5b69f18988a4f3
++ column  Bileşen
++ column  Kapanış (bileşen)
+
+% 0 1 0 01779f8f7e7630cc041b9470c967a061
+
+% 0 1 0 00fc44dbda3e359816d4e476b8472bab
+
+% 0 1 0 100d65934ed8390f01a61b8bc9b7b2bb
+
+% 0 1 0 095dc6dfd3179ba31d41b71680be7409
+
+% 0 1 0 1951605f10b35aec1a8f1b800c4e0aca
+
+% 1 1 0 0a31b3bbef903b4511f593f95cba8047
+
+@ 0 1 0 182b6a7a8a900ea81a7e948f8a92922d
++ Aşağıdaki tüm ayakların aynı anda uygulandığı benzetim şunu verir:
+
+% 2 1 0 0968ace54ef4c0fa16bf58621fa20a0f
+
+@ 0 5 0 0c19b1c4ea3bde5906a1e92519416a77
++ column  Ölçü
++ column  Ölçülen
++ column  Benzetilen
++ row  kritik yol  27  23
++ row  exegesis.core'un kapanışı  99  59
+
+% 1 1 0 1de1c2042d81fa8502168e712d5a9956
+
+@ 0 1 0 1e167a91790e2596155a67e4174d3787
++   cell  gossamer.core'un kapanışı
+
+% 1 1 0 157792c62a1ff31609513d6fd4ee45ba
+
+% 0 1 0 146486612fcdc9d916d90ccf49b44acf
+
+% 1 1 0 02461475a35264d50522a6c8dfe082f0
+
+@ 0 1 0 076d78091d87333d1233a0c4ee95cd11
++   cell  pneumatic.core'un kapanışı
+
+% 1 1 0 1063a56a7a8bce301ba7464a67d52a77
+
+% 0 1 0 146486612fcdc9d716d90ccf49b44acd
+
+% 1 1 0 01bda74d002a835e00e416c942ad5c40
+
+@ 0 2 0 1c59d78497cfe2e8077e0eb8315f037f
++ Kalan omurga anthology → hellenism.jvm → galilei → turbulence → parasite →
++ nomenclature → gossamer → temellerdir; tek kesin bağlantısı en sonda kaydedilmiştir.
+
+@ 0 3 0 155bd62fc837b7dc09e6730377e5c279
++ Ölçülen yolun iki ucunun da yumuşak olduğu ortaya çıktı: baş (exegesis/obligatory'den
++ harlequin'e kadar) büyük ölçüde ölü kenarlarla bir arada tutuluyor ve gossamer'ın altındaki kuyruk
++ bir avuç yeri değiştirilebilir given'a asılı.
+
+@ 0 1 0 143193f04542de6f0fc868bb11b42ebb
++ ## mod-8: ölü kenarlar, ikinci tur — ve gizledikleri yanlış bildirimler
+
+@ 0 2 0 0a0f9a960f4eb5981f0af2cf9bd83d1d
++ Ufuk: yakın. Tek PR, yalnızca silmeler ve bağımlılık listesi düzeltmeleri.
++ Tamamlandı: #1758 (2026-08-10)
+
+@ 0 4 0 1136d2db8565e44613c35c26b89fe670
++ Tarama, ilk denetimin mod-1'inin bulmadığı iki şeyi ortaya çıkardı: gerçekten ölü kenarların
++ ikinci bir turu ve — daha acil olarak — hiç bildirmedikleri bağımlılıkları kullanan, onlara
++ *başka birinin* ölü kenarı üzerinden ulaşan bileşenler. Yanlış bildirimler doğruluk borcudur (bir derleme kırılmasına
++ tek bir classpath yeniden sıralaması uzaklıkta) ve aynı PR'da önce onlar yapılır:
+
+@ 0 8 0 1481bfecc7e8a8591ed7a28fe47098a5
++ - **hallucination.png**, `corpuscular.Crc32.checksum` kullanır
++   (hallucination.PngCodec.scala:84, 360) ama yalnızca `core`'u bildirir; core'un kendi corpuscular
++   kenarı ise bunun dışında ölüdür. `corpuscular.core` bildirimini core'dan png'ye taşıyın.
++ - **obligatory.grpc**, spectacular'ı bildirmeden içe aktarır (obligatory.Grpc.scala:44,
++   obligatory.GrpcChannel.scala:47); ona locomotion.core'un ölü spectacular kenarı üzerinden
++   ulaşır. O kenar kesilmeden önce bildirin.
++ - **ziggurat.packager**, gastronomy bildirilmemişken `digest[Sha2[256]]` kullanır (ziggurat.Packager.scala:133);
++   şu an telekinesis.jvm → coaxial.jvm üzerinden sağlanıyor. Bildirin.
+
+@ 0 3 0 0137607c91997fc30343d6b35048c019
++ **Kanal kenarları** — adça ölü, ama tüketicinin gerçekten içe aktardığı bir modülün tek
++ sağlayıcısı. Bunlar kesilebilir kenarlar değil, yanlış bildirilmiş bağımlılık listeleridir: gerçekten kullanılanı
++ bildirin ve ardından kanalın bırakılıp bırakılmayacağına duruma göre karar verin:
+
+% 2 1 0 1a0c229f5367e47d00167539abec6842
+
+@ 0 4 0 0ddea31851f5afba0c2874154bb66a52
++ column  Kanal kenarı
++ column  Tek sağlayıcısı olduğu
++ column  Not
++ row  breviloquence.core → urticose.url  gossamer.core  kaynakları gossamer, spectacular, distillate ve wisteria içe aktarır, hiçbiri bildirilmemiş
+
+% 0 1 0 03c4306e5264bda00dd425b84e5a4708
+
+@ 0 4 0 0d163215d0e30ca715474b257c59ace1
++ row  serpentine.core → ambience.core  anticipation.path ve anticipation.print  anticipation_serpentine_core.scala'daki `textPath` given'ı `Paths` gerektirir
++ row  profanity.core → eucalyptus.core  turbulence.core ve parasite.core
++ row  profanity.core → frontier.core  escapade.core  profanity'nin bildirdiği escapade.csi `Teletype` içermez
++ row  honeycomb.core → xylophone.core  typonym.core, adversaria.core ve wisteria.core  hepsi honeycomb tarafından içe aktarılır
+
+% 1 1 0 1cadea5ff3fe3bae00cd729f3fbc605a
+
+@ 0 2 0 163057ec4390d8e902cf42d0974e6264
++ **Ölü olduğu doğrulananlar** (dışa aktarılan hiçbir ad kullanılmıyor, örtük kapsam yolu yok, kapanış
++ bildirilen diğer bağımlılıklarca yeniden sağlanıyor):
+
+% 2 1 0 01ee1cd005794210169d9758f02fe20a
+
+@ 0 3 0 0babedd5f255f2150bec8482c7e6faf1
++ column  Bileşen
++ column  Ölü kenarın hedefi
++ column  Not
+
+% 0 1 0 13fa7a8ad745340114936a80b98b3547
+
+% 0 1 0 1bf2984c6a5ee1920d0f33f834ad222d
+
+@ 0 1 0 1f5cef08287b134214f44356f8cb4803
++ row  zephyrine.core  hypotenuse.core  anticipation.opaque'ın hâlâ geldiğini doğrulayın
+
+% 0 1 0 070b0c73cfb02c2a138ba4ffe54180f8
+
+% 0 1 0 05489cffb0c4954119cf4a5b14df084c
+
+% 0 1 0 0779c68d3c02ac1718cb67125d5a044b
+
+% 0 1 0 06854ce9895a550f0a56d8813c9b2478
+
+% 0 1 0 04481a6e713c30c11624896fe610086a
+
+% 0 1 0 065c8b81598fc31e01a99d5f452a00b4
+
+% 0 1 0 1c3083aefebd2dd30f5aee200a071028
+
+@ 0 1 0 0731374a9828f5af1633d8d2aca9339d
++ row  apoplexy.core  legerdemain.core  legerdemain.query'ye telekinesis.core üzerinden ulaşır ve tek ihtiyacı da budur
+
+% 0 1 0 16be5f4639d403561eea1bccabe84b87
+
+% 0 1 0 004463021dc8bdfc1180f41134a9f893
+
+% 0 1 0 07886598f195c5b910ba4288017fe50b
+
+% 0 1 0 0b22d0c6dc9f0ee20144969f7cf09424
+
+% 0 1 0 08dc503a58ff8971156537a954fee108
+
+% 0 1 0 01b7757830ceca9a03aa00b9783f054a
+
+% 0 1 0 0fc56cc8595f9c3811359087ab809e5a
+
+% 0 1 0 1093a363e03d7482117962bccf199eb2
+
+% 0 1 0 105e3ff9b3f0c3a50fa39f984675c4ca
+
+% 0 1 0 17b94d1f4207536612694bcb98f9f164
+
+% 0 1 0 137ad45e622d4d721a8358116d57f098
+
+% 0 1 0 033a53f304bbf728134515bde1a55298
+
+% 0 1 0 1e95ecb90c4b10560be7df048049e46c
+
+% 0 1 0 1c69f045cc535c4219c155159dee2052
+
+% 0 1 0 11d71e49a4fd60e4119e9fb5b1ee5ab8
+
+% 0 1 0 11f078a70ef24c8d0c14d69f7ee738b4
+
+% 0 1 0 118963868e1f874f1b6d5f7c66d5babc
+
+@ 0 1 0 030b4a577ccf70741f8f234b5b54cba3
++ row  embarcadero.containerd  coaxial.core  gereksiz: telekinesis.http2 → coaxial.jvm üzerinden yeniden sağlanıyor
+
+% 0 1 0 02168908615567301c57ee6f3978fc1d
+
+% 0 1 0 12189922980b02fd10ed30fd285fbf58
+
+% 1 1 0 122335951f09dfb61141fd1bf0268f8f
+
+@ 0 7 0 0637b2b10227d62a163509b647354e44
++ Bir sonraki tarama tekrarlamasın diye kaydedilen iki tarama tuzağı: telekinesis.http2'nin
++ kaynakları eskiden `package cordillera` içinde yaşıyordu, bu yüzden paket adına dayalı bir grep kenarı ölü saydı;
++ oysa gerçekten kullanılıyordu (embarcadero.containerd onu içe aktarır) — o paket artık
++ `telekinesis`, ama paketi kütüphanesinden farklı olan bir bileşen aynı
++ tuzağa düşecektir; ve
++ `override def sources` içeren bileşenler, bileşen başına taramanın kaçırdığı kardeş dizinleri çeker —
++ enigmatic.core → aperture.core ölü görünüyordu ama `core-jvm` içinde kullanılıyor
+
+% 0 1 0 0886111f7a9cac330f2209db8213e4d1
+
+@ 0 2 0 13924ba9e119a27e0d9535a0d1782505
++ Tamamlanma koşulu: her yanlış bildirim düzeltilir, her ölü kenar silinir ve etkilenen her
++ bileşen ile bağımlıları derlenir (`make attest`, `make build`).
+
+@ 0 1 0 02516fbf1a8b64aa14c50ba8681b41bb
++ ## mod-9: kritik yolun başı
+
+@ 0 4 0 0f4412c044c803ac0990c823976a3a50
++ Tamamlandı: #1759 (2026-08-10) — `harlequin.scala` ayrıca onaylanacak bir tasarım öğesi olarak kalıyor.
++ Ufuk: yakın. exegesis → obligatory.json → hyperbole → harlequin → anthology zinciri,
++ üst halkalarında ölü kenarlarla bir arada tutuluyor; bunları koparmak LSP ve JSON-RPC
++ yığınını derleyici yığınından tamamen ayırır.
+
+@ 0 26 0 193ab67b39317179095eda03cd428af9
++ - **obligatory.json**, scintillate.server, hyperbole.core ve revolution.core'u bırakır — üçü de
++   ölü. obligatory.json bir JSON-RPC eşi artı SSE codec'idir: asla HTTP sunmaz
++   (`Servable`'ı telekinesis'inkidir ve jacinta.http üzerinden ulaşılır; `httpBackends.javaNetHttp`
++   telekinesis.jvm'den jacinta.schema üzerinden gelir), asla TASTy incelemez ve asla bir
++   manifestoya dokunmaz. hyperbole kenarı tüm harlequin/anthology yığınını
++   exegesis'in altına koyan şeydir; onu silmek ölçülen en derin yolu çökertir. (eucalyptus.core gerçekten
++   kullanılıyor — obligatory.JsonRpc.scala:42.)
++ - **exegesis.core** → ethereal.core ve → exoskeleton.completions, tek gerçek tüketicileri olan
++   **exegesis.demo**'ya taşınır (exegesis_demoserver.scala:38–53, exegesis_demoproxy.scala:39–59;
++   src/core altında hiçbir şey ikisine de başvurmaz). ethereal, exegesis'in
++   `scalaJs = false` ayarının belirtilen nedeniydi (build.mill), bu yüzden core bir platform kazanabilir — modül mekaniği
++   kurallarına göre bilinçli bir bayrak değişikliği, obligatory.json'un kendi kapanışına bağlı.
++ - **hyperbole.core**, harlequin.ansi yerine harlequin.core artı escapade.core'u hedefler. hyperbole'daki
++   hiçbir şey `ScalaSyntaxPalette`'i ya da `syntaxHighlighting`'i adlandırmaz (harlequin.ansi'nin tüm
++   içeriği ve paket kapsamlı, bu yüzden örtük kapsam üzerinden ulaşılamaz);
++   hyperbole'un kullandığı `SourceCode`/`Scala.highlight` (hyperbole.internal.scala:85, 93) ve
++   doğrudan escapade'dır (TastySymbol.scala:36, TastyTree.scala:39). escritoire ve
++   dendrology.tree gerçekten kullanılıyor ve kalıyor.
++ - **mandible.core**, hyperbole.core bağımlılığını gerçekten içe aktardığı dört modülle
++   değiştirir — anthology.scala (mandible_core.scala:68), hellenism.jvm
++   (mandible.Classfile.scala:43), escritoire.core (mandible.Bytecode.scala:48–57) ve
++   escapade.core. hyperbole bir kanaldı; mandible'da hiçbir şey onu kullanmıyor.
++ - **perihelion.core**, scintillate.server yerine telekinesis.core'u kullanır (yalnızca `Servable`,
++   `Http` ve benzerleri kullanılıyor — perihelion.Websocket.scala:201–202; beraberinde gelen telekinesis.http2 ve
++   hellenism.core kullanılmıyor) ve eucalyptus.core'u doğrudan bırakır (günlükleme
++   anticipation'ın `Log`'u üzerinden gider, perihelion.WebsocketEvent.scala:35).
+
+@ 0 13 0 01ff6f890767fabc095b57caeac6d989
++ **harlequin.scala (tasarım öğesi, başlamadan önce onay gerekir).** harlequin'deki Scalac/LocalClasspath
++ kullanımı `Highlight` ile, `Diagnostic` ile (yalnızca
++ anthology.core'un `Importance`'ına ihtiyaç duyar) ve `SourceCode`'un ~300 satırıyla sınırlıdır
++ (harlequin.SourceCode.scala:376–689: `resolveTypes`, `frontend`, tamamlama mekanizması).
++ Bir `harlequin.scala` bileşeni harlequin.core'u — ve onunla birlikte harlequin.md'yi ve her
++ Markdown işleyen tüketiciyi — anthology.scala, hellenism.jvm ve galilei.jvm'den kurtarırdı. Onları
++ scala3-compiler jar'ının kendisinden *kurtarmazdı*: belirteçleyici
++ `dotty.tools.dotc.parsing`'i doğrudan içe aktarır (harlequin.SourceCode.scala:41–46). Etrafından dolaşılarak
++ tasarlanması gereken engel: `SourceCode.apply` `using Highlight` alır ve onun
++ `scalac`/`classpath` alanları üzerinde örüntü eşleme yapar (harlequin.SourceCode.scala:73–90); bu yüzden `Highlight`,
++ `harlequin.scala`'nın sağladığı bir çözümleyici arayüzüne soyutlanmalı ve belirteçlenmiş
++ yol core'un varsayılanı olmalıdır. Ucuz ve bağımsız olan bir şey daha: harlequin.core'un açık hellenism.jvm
++ bağımlılığı, anthology.scala → anthology.core tarafından zaten ima edilir.
+
+@ 0 2 0 0e7348d6fa045f53175f8a7dcd460c0e
++ Tamamlanma koşulu: exegesis.core'un kapanışı hiçbir derleyici yığını modülü içermez ve
++ obligatory.json üzerinden geçen en derin zincir jacinta'da biter.
+
+@ 0 1 0 0ea6968abf2b063e06f5ad0ba95ef015
++ ## mod-10: omurga given'ları
+
+@ 0 6 0 0d0b11849e39b9be037f46a2e2ba5bd7
++ Ufuk: yakın. gossamer.core'un giriş derecesi 44'tür, bu yüzden altındaki her şey neredeyse tüm
++ ağaca yük bindirir — ve altında duranlar tek haneli sayıda given'a asılıdır. Bunlar mod-2 tarzı
++ bütünleştirme alt modülü taşımalarıdır ve mod-2'nin kaydettiği aynı tuzakları taşır: bir
++ companion'dan (ya da paketin üst düzeyinden) çıkarılan given örtük kapsamı terk eder, bu yüzden her taşıma
++ alt akışta bir içe aktarma taraması, bir `soundness` üst düzey dışa aktarımı ve sessiz bir genel yedeğin
++ bulunduğu yerde çözülen örneği sabitleyen bir test gerektirir. Ayaklar, her biri aşağıda ayrıntılı:
+
+% 2 1 0 04af983ea5076db9112747823da1a828
+
+@ 0 11 0 196212937f54147407ef912e7fed1df6
++ column  Kenar
++ column  Tutan
++ column  Çare
++ row  gossamer.core → distillate.core  `textDecodable` ve dört `enumIdentification` given'ı  `gossamer.codec` tarzı bir alt modül
++ row  distillate.core → digression.core  `fqcn` Decodable'ı  digression tarafında bir bileşene tersine çevrilir
++ row  distillate.core → inimitable.core  `uuid` Decodable'ı  aynı tersine çevirme
++ row  distillate.core → wisteria.core  `VariantError`  hata sınıfı ikisinin de görebileceği bir yere taşınır
++ row  digression.core → iridescence.core  `StackTrace.Palette`, `hex` ve `defaultPalette`  digression.ansi'ye taşındı
++ row  digression.core → spectacular.core  `showable` given'ı ve tek bir `show` çağrısı  en sonda sıralanan bir `digression.show`
++ row  parasite.core → mercator.core  `Monad[Task]`  bir `parasite.monad` bileşeni
++ row  turbulence.core → capricious.core  ertelenen `shred` öğesi  mod-3'ün yeriyle ilgili açık kararı
+
+% 1 1 0 0f02c03fc3f6696c0e8acc01423a3b42
+
+@ 0 34 0 195476f600c0a2b4145db1a497ed8874
++ - **gossamer.core → distillate.core**, tek bir dosyadaki beş given'a dayanır: `textDecodable`
++   (gossamer_core.scala:124) ve dört `enumIdentification` harf biçimi `Identifiable`
++   given'ı (gossamer_core.scala:614–625) — sonuncular zaten açık bir içe aktarmanın arkasında isteğe bağlıdır,
++   bu yüzden yer değiştirmeleri kullanıcılarına hiçbir şeye mal olmaz. Onları `gossamer.codec` tarzı bir
++   alt modüle taşıyın. Bu tek kenarı kesmek kritik yolda üç düzeye değer (distillate → digression → iridescence →
++   geodesy.angle'ı giriş derecesi 44 olan düğümün altından çıkarır).
++ - **distillate.core → digression.core**, iki satırlık tek bir given'dır (`fqcn` Decodable,
++   distillate.Decodable.scala:62). Tersine çevirin: `Fqcn` digression'ın türüdür, bu yüzden given
++   distillate'e bağlı, digression tarafında bir bileşene aittir.
++ - **distillate.core → inimitable.core** aynı biçimdedir (`uuid` Decodable,
++   distillate.Decodable.scala:64) ve aynı tersine çevirmeyi alır.
++ - **distillate.core → wisteria.core**, `enumeration` given'ının hata türü olarak yalnızca
++   `VariantError`'ı kullanır (distillate.Decodable.scala:108–114). Hata sınıfını (wisteria.VariantError.scala'daki
++   düz bir fulminate `Error`'ı) ikisinin de görebileceği bir bileşene taşıyın;
++   `enumeration` given'ının kendisi companion kapsamında kalır. Not: wisteria her durumda spectacular.core üzerinden
++   kapanışta kalır — bu kesme distillate'in kendi bağımlıları içindir.
++ - **digression.core → iridescence.core**, `StackTrace.Palette`, `hex` ve
++   `defaultPalette`'tir (digression.StackTrace.scala:135–163), ~30 satırlık saf renk. Bunlar
++   iridescence.core'u kazanan **digression.ansi**'ye taşınır; mevcut iki tüketici
++   (digression_ansi.scala, probably.AnsiRenderer.scala:137, 355) zaten onun alt akışındadır.
++   Bu, iridescence → geodesy.angle'ı tek hamlede omurgadan koparır.
++ - **digression.core → spectacular.core**, tek bir given (`showable`,
++   digression.StackTrace.scala:111–133) artı bir `Int` üzerinde tek bir `.show`'dur (satır 128, kolayca
++   `int.toString.tt`). Bir `digression.show`'a taşınabilir, ama diğerlerinin altında sıralayın: given
++   `StackTrace`'in companion'ında durur, bu yüzden onu taşımak alt akıştaki her
++   `stackTrace.show` için örtük kapsam çözümlemesine mal olur ve spectacular'ın kendi kapanışı (stenography, wisteria)
++   omurganın zaten tuttuğu modüllerdir.
++ - **parasite.core → mercator.core**, tek bir given'dır, `Monad[Task]`
++   (parasite.Task.scala:90–99). Bir `parasite.monad` bileşeni onu koparır; uyarı
++   olağan olanıdır (`Task` üzerindeki for-comprehension'lar şu an içe aktarma olmadan
++   companion'dan çözülür).
++ - **turbulence.core → capricious.core**, tam olarak ertelenen `shred` öğesi olduğu
++   (turbulence_core.scala:319–324) ve başka hiçbir şey olmadığı doğrulandı; mod-3'ün `shred`'in
++   yeriyle ilgili açık kararı değişmedi, yalnızca artık kenarın tamamı odur.
+
+@ 0 1 0 1ff6bc8bad1b7c7b0fc2f54e8a984280
++ **İkinci denetimde aklananlar; yeniden tartışılmasınlar diye:**
+
+% 2 1 0 151aece8353443051c3d1e824164f600
+
+@ 0 7 0 0c9b220832c9aac51dde494906ce2676
++ column  Kenar
++ column  Korunma nedeni
++ row  gossamer.core → kaleidoscope.core  `Scanner` interpolatör makro genişletmesinin içindedir (gossamer.internal.scala:239–292) ve kaleidoscope'un kendi kapanışı yalnızca contingency'dir
++ row  digression.core → contingency.core  `raises`, `Fqcn.apply`'ın imzasındadır
++ row  parasite.core → anticipation.time  ~17 imza noktası ve bağımlılık metin yığını olmadan 2 derinliğindedir — bedava
++ row  iridescence.core → geodesy.angle  `Angle`, `Hsl`/`Hsv`'nin genel alanlarındadır ve iridescence zaten doğrudan hypotenuse'a bağlıdır, bu yüzden kenar yalnızca bir sığ düğüm ekler
++ row  turbulence.core → anticipation.http  üç nokta, ama turbulence.Streamable.scala:48–50'deki `import zephyrine.{stream as _, *}` gölgeleme düzeni `HttpStreams.Body.stream`'in aynı modülde bir kardeş olmasına bağlıdır ve bağımlılık 3 derinliğinde ve omurga dışındadır — sürtünmeye değmez
+
+% 1 1 0 1f99ffa482ccfb511b14a4a7756d6156
+
+@ 0 8 0 19973b9a9f1496cf0356097fdc2dba29
++ **Tek kesin kenar: parasite.core → nomenclature.core → gossamer.core.** `Name[Async]`,
++ `task`'ın (parasite_core.scala:150), `Task.apply`'ın, `Monitor`'ün ve
++ her iki platform denetleyicisinin genel imzalarındadır (~20 nokta) ve `Async is Nominative under Rules`
++ (parasite.Async.scala:47) nomenclature'ı örtük mekanizmaya yerleştirir. Bunu koparan bir
++ yer değiştirme yoktur: seçim, eşzamanlılık API'sinde doğrulanmış adlar ile `Text` arasındadır;
++ bu da mod-7 sınıfında bir tasarım kararıdır. Bu karar verilene kadar gossamer ve
++ altındaki her şey parasite'in, turbulence'ın ve ağacın çoğunun kapanışında kalır.
++ mod-8/9/10'dan sonra bu, kalan omurganın tek yumuşak noktasıdır.
+
+@ 0 8 0 1482686188fb4295063686354bfba8a5
++ Tamamlanma koşulu: `parasite.core` hiçbir `mercator.core` kenarı, `turbulence.core` ise hiçbir
++ `capricious.core` kenarı bildirmez ve `gossamer.core`'un kapanışı en fazla 23 bileşen tutar.
++ gossamer, distillate ve digression ayakları #1760 ile yerleşti (2026-08-10). turbulence kenarı
++ kaldırıldı: `turbulence.core` artık `capricious.core`'u listelemiyor ve `shred` öbek boyutunu
++ by-name bir `Int` olarak alıyor (2026-10-21). Geriye parasite ayağı kalıyor — `parasite.core` hâlâ
++ `Monad[Task]` given'ı için `mercator.core`'u bildiriyor — ve `gossamer.core`'un kapanışı
++ `build.mill` üzerinde bir yürüyüşle (örtük `beneficence.core` ve `proscenium.core` dahil) 26 sayılıyor: distillate,
++ wisteria, kaleidoscope ve spectacular hâlâ içinde.
+
+@ 0 1 0 1e7c1a3ac299bb6c0caf8967c9ae6fc8
++ ## İkinci denetimin biçimi
+
+@ 0 6 0 0a3d042588f0675d0401be4239c2971f
++ Üç PR: mod-8 (önce yanlış bildirimler, sonra ölü kenarlar), mod-9 (ucuz yeniden hedeflemeler dahil
++ kritik yolun başı; harlequin.scala tasarımı onaylanana kadar dışarıda kalır),
++ mod-10 (omurga given'ları, ayak başına bir bütünleştirme alt modülü, her biri kendi
++ içe aktarma taraması ve sabitleyen testleriyle). Beklenen sonuçlar [yeniden ölçülen
++ başlangıç durumundaki](#the-re-measured-baseline) benzetilen rakamlardır; kalan derinlik
++ gerçekten açık tek soruda yoğunlaşır: parasite'in doğrulanmış görev adları.

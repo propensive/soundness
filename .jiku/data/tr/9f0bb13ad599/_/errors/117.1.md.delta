@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 1500708d61bde950192c8469de2a6217
++ row  `↯/s.117.1.7`  `Misconfigured`  Veren taraf, işlemin gerektirdiği bir şeyden yoksundur; örneğin bir yetkilendirme uç noktası ya da bir yönlendirme URI'si.  `[↯/s.117.1.7] OAuth failed because the issuer is not configured for this: the flow needs a redirect URI`  `Issuer` örneğine iletinin adını verdiği uç noktayı ya da URI'yi ekleyin.
++ row  `↯/s.117.1.8`  `Identity`  Bir OpenID Connect kimlik belirteci yoktu, doğrulanmadı ya da sağlayıcı tarafından bu istemci ve bu istek için verilmemişti.  `[↯/s.117.1.8] OAuth failed because the ID token was not acceptable: it does not answer this client's request`  Kullanıcıyı kimliği belirlenmiş saymayın. `Oidc.identify` metoduna verilen veren tarafın, istemci tanımlayıcısının ve nonce'un yetkilendirme isteğindekilerle aynı olduğunu, anahtarların da sağlayıcının güncel anahtarları olduğunu denetleyin.

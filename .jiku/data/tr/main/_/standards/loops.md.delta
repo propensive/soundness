@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 9 0 1fe7faedeb25135a16fd2ea3dbe97cb4
++ column  Alıcı
++ column  Eritilebilir
++ column  Neden olmadığı
++ row  dondurulmuş `Array[element]^{}`, `Data`  evet
++ row  `Sequence`, `Text`, `IndexedSeq`, `Map`, `Set`  evet
++ row  `List`, `Chain`  disasimptotik bir kabulün ardında
++ row  değişebilir `scala.Array`  hayır  `Countable` ya da `Applicable` örneği yok
++ row  değişken sayıda argüman alan `Seq` (bir sınıf parametresi; bir metodun yinelenen parametresi bir `List` değeridir)  hayır  `Countable` ya da `Applicable` örneği yok
++ row  öğeleri yetenek taşıyan `IndexedSeq`  hayır  `Countable` örneği yakalamasızdır ve bir yetenek ona akamaz
+
+@ 0 7 0 032257bb471503541b42dead1e8cd2f2
++ Gerçekleştirimler hızlı çekirdeği sağlar — hareket eden ve öğeyi bir `var` içine somutlaştıran
++ `update def advance(): Boolean` ile düz bir okuma olan `def current: element` — ve
++ geri kalan her şeyi miras alır. Tembel birleştiriciler (`map`, `filter`, `sweep`, `keep`, `skip`,
++ `zip`, `indexed`, `trace`, `excerpt`, `batched`, `distinct`, `concat`, `flatMap`)
++ alıcılarını tüketir ve yakalama kümesi lambdayı adlandıran yeni bir yineleyici döndürür; böylece
++ özel bir değeri yakalayan bir lambda sonucu da özel kılar; `flatMap` asla bir yineleyici değil, bir
++ *koleksiyon* (`Traversable`) döndüren bir lambda alır.

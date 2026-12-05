@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 0ed2f997f419be9b017570e6716c0244
++ - Geçici dosyalar ve dizinler, kapsamları sona erdiğinde oluşturduklarını silen `Scratch` ödünçleri olarak oluşturulur ve JDK'nın kendi geçici dosyaları Soundness genelinde yasaklanmıştır. ([#2524](https://github.com/propensive/soundness/pull/2524))
++ - Ana makinenin kendi [dosya sistemindeki](../soundness/modules/filesystem.md) yolların türü `Path on Linux` yerine `Path on Local` olur; böylece sürücü köklü bir yol derleme, aşamalama, daemon ve git kütüphanelerine verilebilir. ([#2527](https://github.com/propensive/soundness/pull/2527))
++ - `path.hold`, JVM'de olduğu gibi Scala Native'de de bir dosyayı yerinde değiştirmek için eşler. ([#2523](https://github.com/propensive/soundness/pull/2523))
++ - `create`, kapsamda olduğunda `createParents` politikasına uyar; `Home.Config` ve diğer dört yerleşim de [ortamın](../soundness/modules/environment.md) XDG değişkenlerini izler. ([#2520](https://github.com/propensive/soundness/pull/2520))

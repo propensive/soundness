@@ -1,0 +1,71 @@
+jiku 2 language
+
+@ 0 6 0 1c71dbdec7779c8b09d6c7bd02304547
++       Bir `Regex`, `Text` olarak kaynak `#pattern` ile `#groups` ağacından oluşur; her biri, parantezli bir
++       grubun, bir karakter sınıfının ya da tek karakterlik bir belirtecin konumlarını, niceleyicisini ve açgözlülüğünü
++       ve bir `$name` tarafından yakalanıp yakalanmadığını kaydeden bir `Regex.Group` değeridir. İfade konumundaki bir
++       `r"…"` ya da `g"…"` ifadesinin değeridir ve çalışma zamanında metinden `.apply` ya da `.parse` ile kurulur;
++       bunlar bir örüntü ayrıştırılamadığında o konumda ve o nedenle
++       `Regex.Error` bildirir.
+
+@ 0 17 0 19762513bee02130028938ccd9f38f3f
++       Ayrıştırıcı kapanmamış bir grubu, başıboş bir `)` karakterini, boş bir karakter sınıfı `[]`,
++       hatalı biçimli bir `{n,m}` yinelemesini, en küçüğün altında ya da sıfıra eşit bir en büyüğü ve
++       yinelenen bir grubun içindeki yakalanmış bir grubu (`Uncapturable`) reddeder; sonuncusu sabit bir
++       değişken kümesini bağlayamaz. Ardından bütünü `java.util.regex.Pattern` ile denetler ve diğer
++       her reddi `InvalidPattern` olarak bildirir.
++   entry .unsafeFrom   ayrıştırılabildiği zaten bilinen parçalardan, hata kanalı olmadan bir düzenli ifade kurar
++       `Regex.unsafeFrom(parts)(using Unsafe)`, `Regex.Error` hatası atılmış `parse` demektir;
++       bir makronun zaten doğruladığı parçalar içindir: `r"…"` çıkarıcıları onu her eşlemede çağırır.
++       Silinmiş `Unsafe` belirteci, parçaların geçerli olduğunu tür sisteminin değil çağıranın öne sürdüğünü
++       işaretler; ayrıştırılamayan bir parça istisna fırlatır.
++   entry .makePattern   bir grup ağacını, gruplarını adlandırarak ya da düz parantezle sararak yeniden örüntü metnine dönüştürür
++       `#capturePattern` ardındaki işleme metodu: `todo` (`pattern` örüntüsünün `last` konumundan `end` konumuna kadarki
++       grupları) üzerinde dolaşır, her birini parantez içine alır — `named` doğruyken `index` artarak
++       adlandırılmış `(?<gN>…)`, yanlışken düz `(…)` — ve nicelenmiş bir grubu
++       ikinci bir iç çifte alır. Bir sonraki grup indisini ve işlenmiş metni döndürür. Motorların kullanımı için
++       açıktır; bir program bunun yerine `#capturePattern` okur.
++   entry .Engine   belirli bir `Form` türündeki bir `Regex` değerini eşleyen tür sınıfı: `java.util.regex` ya da RE2
+
+@ 0 6 0 06d9e5a42e4280fc1a6f5fd1e7192cc8
++         Bir `Group`, parantezli bir grubu, bir karakter sınıfını ya da — bir `$name` tarafından yakalandığında —
++         tek karakterlik bir belirteci (`.`, `\d`, `\w`, …), içeriğinin örüntüdeki konumlarıyla
++         kaydeder: `#start` ve `#end` içeriği sınırlar, `#outerEnd` kapanış ayracından ve varsa
++         niceleyiciden sonraki konum, `#outerStart` ise açılış ayracının
++         konumudur. İç içe gruplar `#groups` içindedir. `r"…"` makrosu her yakalamayı türlemek için ağacı okur;
++         motorlar da örüntüyü yeniden kurmak ve grupları çıkarmak için onu okur.
+
+@ 0 21 0 1a0e67552e1fff02188e0e6a67fa2181
++     entry #start   grubun ilk içerik karakterinin konumu
++     entry #end   grubun son içerik karakterinden sonraki konum
++     entry #outerEnd   grubun kapanış ayracından ve niceleyicisinden sonraki konum
++     entry #outerStart   grubun açılış ayracının konumu ya da yalın bir kısaltma için belirtecin kendi konumu
++     entry #groups   doğrudan bunun içinde yer alan gruplar
++     entry #quantifier   grubun ne sıklıkla yinelendiği; nicelenmemişse `Exactly(1)`
++     entry #greed   yinelemenin açgözlü, isteksiz ya da sahiplenici olup olmadığı
++     entry #capture   bir `$name` değerinin bu grubu yakalayıp yakalamadığı
++     entry #charClass   bu grubun parantezli bir grup değil de bir `[…]` karakter sınıfı olup olmadığı
++     entry #singleChar   bu grubun tek karakterlik bir belirteç olup olmadığı: `.` ya da `\d` biçiminde bir kısaltma
++     entry #charMatcher   grubun her seferinde bir karakter eşleyip eşlemediği: bir sınıf ya da tek karakterlik bir belirteç
++         Karakter eşleyen bir grup bir `Char` (ya da bir `List[Char]` veya `Optional[Char]`) bağlar;
++         parantezli bir grup ise `Text` bağlar.
++     entry #allGroups   her derinlikte iç içe yer alan her grup, örüntü sırasıyla
++     entry #captureGroups   her derinlikte iç içe yer alan her yakalanmış grup, örüntü sırasıyla
++     entry #serialize   bu grubu adlandırılmış ya da düz yakalayıcı parantezle örüntü metni olarak işler
++         Bütün örüntü, bir sonraki yakalama indisi ve grubun `(?<gN>…)` olarak adlandırılıp adlandırılmayacağı
++         verildiğinde, bu gruptan sonraki indisi ve grubun metnini döndürür; nicelenmiş
++         parantezli bir grup bir iç `(…)` kazanır, böylece ad bütün yinelemeyi sarar.
++         `Regex.makePattern` tarafından kullanılır.
++   entry .Error   bir örüntü ayrıştırılamadığında bildirilir: konum ve neden
+
+@ 0 10 0 1832b0ca5bb335f5193697c8506091f0
++   entry #capturePattern   her grubu parantez içine alınmış ve her yakalaması `g0`, `g1`, … olarak adlandırılmış örüntü
++       `java.util.regex` motoruna verilen metin: yakalanmış bir grup, örüntü sırasıyla numaralanan
++       `(?<gN>…)` olur ve nicelenmiş yakalanmış bir grup, ad bütün yinelemeyi kapsasın diye
++       sarılır; `a$xs(bc)*` için `a(?<g0>(bc)*)` gibi.
++   entry #subsumes   bu düzenli ifadenin, ötekinin eşlediği her girdiyle eşleşip eşleşmediği; yalnızca RE2 biçimleri
++       `L(that) ⊆ L(this)`; praxinoscope'un `Subsumption` çözümlemesiyle iki derlenmiş program
++       üzerinde karar verilir. İki düzenli ifade de `Regex in Re2` olmalıdır — soru yalnızca
++       geri başvurular ve çevreye bakma olmadan karar verilebilirdir — ve çözümleme, doğrulayamadığı bir örüntü
++       (sözcük ya da satır sınırı içeren, `Unverifiable`) ya da durum bütçesini tüketen bir çift
++       (`BudgetExceeded`) için `Motif.Error` bildirir.

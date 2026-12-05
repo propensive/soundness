@@ -1,0 +1,552 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1ab20f68cead03490767b70c7469eac7
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0d12f61c13f3f4761e8e23d0695090a5
++ info   tür sınıfı örnekleri olarak geri okunan statik ek açıklamalar ve adıyla erişilen alanlar; tümü derleme zamanında çözümlenir
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 5 0 0addd7b81e0a81d20397017ae4882c8b
++     _Adversaria_, Scala'nın statik ek açıklamalarını, kullanıcının bir makro yazmasına gerek kalmadan okur.
++     Bir tür için `Annotated` celbetmek, türün kendisindeki, alanlarındaki
++     ya da mühürlü bir hiyerarşinin varyantlarındaki ek açıklamaları verir; bunlar kod derlenirken, çalışma zamanı
++     yansıması olmadan hesaplanır; sorgu ilgeç stiliyle yazılır: ek açıklama türüne göre
++     `by` ile, alana göre `on` ile ve bir toplam türün varyantlarına göre `under` ile daraltılır.
+
+% 2 1 0 17409d87417e9fbd1676627049efd4d3
+
+% 3 1 0 1a652ad6abd860e81cfa3984e2eeb970
+
+% 0 1 0 1dc7d242730fc8b105ceb408073084fa
+
+% 0 1 0 062d691f6a3932451ca247b8067de5df
+
+% 0 1 0 0e8a2550102d8cbb16f820e881897ab8
+
+% 0 1 0 1a999fd94f92588905ca91de91227927
+
+% 0 1 0 1709b8b51cb3fac41d1cd5e14aa31d94
+
+% 1 1 0 1b185b476541d2d80e8ccb64a60d250a
+
+@ 0 5 0 1946702c51a4464f169f965eccd35c3c
++     Kütüphane ayrıca, Soundness'ın her serileştirme biçiminin aktarımda bir alanı ya da varyantı yeniden
++     adlandırmak için dikkate aldığı ek açıklama olan `@name`'i, biçim türetmelerinin okuduğu `relabelling` ve
++     `variantRelabelling` ile birlikte tanımlar; bir de, kod derlenirken üretilen
++     ve her biri bir panopticon `Lens`'i olan erişimciler tablosu aracılığıyla bir kaydın alanlarına çalışma zamanında
++     adıyla erişen `Dereferenceable`'ı tanımlar.
+
+@ 0 4 0 02a0eb7451d25adc0259797f8eeec046
++     Kütüphanenin her platform için tek bir kaynak kümesi vardır, `adversaria.core`;
++     `adversaria.examples` bileşeni test fikstürlerini içerir ve yayımlanmaz. Her şey
++     `soundness` şemsiyesine dışa aktarılır ve örnekler tür sınıflarının
++     companion'larında verilir; bu yüzden `soundness.*` dışında bir içe aktarma gerekmez.
+
+% 0 1 0 06764d421883c3a3136579227568f7bc
+
+% 0 1 0 1c6ce453daa642d80ca5a4d3592c2f37
+
+% 0 1 0 19eeb8a244209f1019e103a332e6b71f
+
+% 0 1 0 1d66646cd768ff9510c386df7cc1bba6
+
+% 0 1 0 058eb3e91b28ea7b0bd1f9ed65b2d3aa
+
+% 0 1 0 07e34ab3aff1cba012c2f18bad49357a
+
+% 0 1 0 0855cc034f87a7211dfd2116b901a6d7
+
+@ 0 1 0 1c898b1fc2f535e70366c7ab67b1bcb9
++ entry .Annotated   örnekleri bir türdeki, alanlarındaki ya da varyantlarındaki statik ek açıklamaları tutan bir tür sınıfı
+
+% 1 1 0 1cd08353ffcebe6e031aabe82d677b59
+
+@ 0 3 0 1c36b8bb6a41677c0039f56e721857d1
++       `Annotated` örnekleri asla elle yazılmaz: companion'daki transparent inline bir given olan
++       `.annotations`, ne istenirse onun için bir örnek üretir. İstek ilgeçli
++       bir türdür:
+
+@ 0 6 0 10c9d638cfefa6611b79f1636c08b9d6
++       - `T is Annotated` — `T` türünün kendisindeki ve alanlarındaki her ek açıklama;
++       - `T is Annotated by A` — yalnızca `A` ek açıklama türündekiler (bir alt tür denetimi; bu yüzden
++         `by marker[Person]` bir `marker[Play]`'i dışlar);
++       - `T is Annotated on "field"` — yalnızca adı verilen alan; adı
++         `T`'nin birincil kurucusuna karşı denetlenir;
++       - `Annotated under S` — mühürlü tür ya da enum `S`'nin her varyantındaki ek açıklamalar.
+
+@ 0 5 0 1f74ce350bbc601e19360f8986cacb8b
++       Örneğin kesin türü yanıta bağlıdır; given'ın
++       transparent olmasının nedeni budur: alanlar üzerindeki bir sorgu `fields`, `annotations`
++       ve `apply()` içeren bir `Annotated.Fields` verir; tam olarak bir alanla eşleşen sorgu ise
++       o alanın adını da bilen ve ona bir mercek sunan bir `Annotated.Field` verir; bir `under` sorgusu da bir
++       `Annotated.Subtypes` verir.
+
+@ 0 1 0 19af3b659ca08f180da898a793587cba
++       Daraltmayı her seferinde bir ilgeçle izlemek en iyisidir:
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 0620cf401100f7d2159e95ece44a7ab5
++         label Türdeki ve alanlarındaki her ek açıklama
+
+% 1 1 0 07a9fdef0411fb271f81dd0365700e68
+
+% 0 1 0 0372c512018921351b3cb09f7966473a
+
+% 0 1 0 1365e394211dc4f40af11cbfbb357f01
+
+% 1 1 0 0b5f91780017f5301768aff9e6d02891
+
+@ 0 1 0 09b7e81fd2dcfc3d1a47a5ef51ba654d
++         label `on`: tek bir alanın ek açıklamaları
+
+% 1 1 0 1b9d9650bd0a88bd1c69ce9f78ff49c1
+
+% 0 1 0 17251f57382801231b0a46a6f74086f0
+
+% 0 1 0 0f3ed3871c47d8c902e9f22b33cac3af
+
+% 1 1 0 1997eb499f1c3225026db5a70b56cf3f
+
+@ 0 1 0 025b3511b81deeb700c48fc876b35421
++         label `by`: o alanda yalnızca tek bir ek açıklama türü
+
+% 1 1 0 1f0260be5f452b2c06c3eb8de4d5d99e
+
+% 0 1 0 19e5d59cbe71600a09794d3347dabbb4
+
+% 0 1 0 1de7b9c4c5242f2a157279af791deb0b
+
+% 1 1 0 06a6fc45ddced8c815f45e351b0b85d3
+
+@ 0 1 0 002e7b3112f795f6016e3bf3872adf03
++         label Yalnızca `by`: bu şekilde ek açıklanmış tek alan ve ona bir mercek
+
+% 1 1 0 088c6a50dccb200307e30053ca2f45e5
+
+% 0 1 0 1aefca58e8ffa4f319df7aa0a8f2e183
+
+% 0 1 0 066c986c304ad9201c3592b35ed4ed8c
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 3 0 0540b947a560e2ba1cc65c9edf533c31
++       Ek açıklamalar üretilen kodda ağaçlarından yeniden kurulur; bu yüzden bir ek açıklamanın
++       argümanları sabitler, kararlı değerlere başvurular ya da iç içe kurucu
++       çağrıları olmalıdır; argümanları yeniden kurulamayan bir ek açıklama sessizce dışarıda bırakılır.
+
+% 0 1 0 0e7126df0e74030e198b5852443db7e6
+
+% 0 1 0 0a730037bdec3496033584b78cb6cb73
+
+% 0 1 0 01c97d97f390103e0fc3db25fc36a2fd
+
+@ 0 7 0 0fa1ed63dc818ae41b1247b0752359af
++   entry .annotations   kod derlenirken herhangi bir istek için `Annotated` örneğini üretir
++       Companion'daki transparent inline bir given; dolayısıyla örtük kapsamdadır: `summon[T is
++       Annotated by A on "field"]` onu ek açıklama türü (`by` verilmediğinde `StaticAnnotation`),
++       konu, alan (`Plane`) ve varyant kökü (`Limit`) ile
++       genişletir. Sonuç türü, yanıta uyan `Annotated.Fields`,
++       `Annotated.Field` ve `Annotated.Subtypes` arasından en kesin olanıdır.
++   entry .Fields   bir tür ve alanları üzerindeki sorgu için örnek: alan adına göre ek açıklamaları
+
+% 1 1 0 02dcacd72cb2ecfb0576100c756c126b
+
+@ 0 4 0 0a62e0bcc6f47ceb03323ec39dbd25a5
++         Yanıt tek bir alan olmadığında `summon[T is Annotated]` ya da `summon[T is Annotated by A]`
++         tarafından verilen şey. `#fields`, *herhangi* bir türde ek açıklama taşıyan her alanı
++         istenen türdeki ek açıklamalarına eşler; bu yüzden yalnızca başka ek açıklamaları olan bir alan
++         boş bir kümeyle görünür; `fieldAnnotations` bunları süzer.
+
+% 2 1 0 14b01588491d20851799c2d600b5018a
+
+% 3 1 0 116c2b1be0f43c6f13587f2df1279ddd
+
+% 0 1 0 1ab3fa13f5baf28a12cfc8340403c0c7
+
+% 0 1 0 0ede700e3ea8fd1b07bf2df2be9f02fe
+
+% 0 1 0 032045589c8ad00d0b11b2ecbfbe4f0d
+
+% 0 1 0 04400c4dd7cfa73916891abdd5fea302
+
+% 1 1 0 10137073963945a41944232c13f6fa00
+
+@ 0 2 0 17d362b72caff7920f509d9ce3a92b21
++     entry #fields   ek açıklamalı her alanın adı, istenen türdeki ek açıklamalarıyla birlikte
++   entry .AnnotatedFields   makronun kurduğu somut `Annotated.Fields`
+
+% 1 1 0 080d5b1b12e2c83a08aa8b72b46d7fb8
+
+@ 0 11 0 12a5adcde8f33f3418ce25ea92ff8da5
++         Türün kendi ek açıklamalarını ve alanların ek açıklamalarını, makronun bulduğu haliyle
++         tutar. `summon[T is Annotated]`'ın döndürdüğü budur; bu yüzden üyeleri bir
++         çağıranın kullandığı üyelerdir.
++     entry #fields   ek açıklamalı her alanın adı, istenen türdeki ek açıklamalarıyla birlikte
++     entry #annotations   türün kendisindeki, istenen türdeki ek açıklamalar
++         `Play` hiçbir `unique` taşımıyorsa, alanları ne taşırsa taşısın `summon[Play is Annotated by unique].annotations`
++         boş kümedir.
++     entry #apply   ek açıklamalar: türün kendisindeki ya da `on` ile adı verilen alandaki
++         `summon[Play is Annotated]()` türün kendi ek açıklamalarını verir;
++         `on "field"` içeren ya da tam olarak bir alanla eşleşen bir sorgu için o alanınkileri verir.
++   entry .Field   tam olarak bir alanla eşleşen bir sorgu için örnek: alanın adı ve ona bir mercek
+
+% 1 1 0 1a7d85417d6be4a21d4d5ac033b9830c
+
+@ 0 5 0 198632c5a238b2a51ccaf91b0257d05d
++         İstenen ek açıklamalar tam olarak bir alanda bulunduğunda — yalnızca bir alanın `A` taşıdığı `summon[T is Annotated by
++         A]` ya da `on` ile bir alan adlandıran herhangi bir sorgu —
++         örnek, alanın adını ve türünü bilen bir `Field`'dır. "Tanımlayıcı olarak işaretlenmiş
++         alanı" bulmak genellikle onu okumanın ya da yazmanın ön adımıdır; bu yüzden
++         bir mercek sunar:
+
+% 2 1 0 0daae4f54dbaea7f1078ff9ace2260e5
+
+% 3 1 0 0b668c46b4add02502614ab37f65c279
+
+% 0 1 0 06432f38bf00ee631d4643e36a75fa0e
+
+% 0 1 0 178ac87c4a799abe0e35c7498d97b93a
+
+% 0 1 0 122f9131109b176e0d5b68730b4d4786
+
+% 0 1 0 12565b64c51d31f20eba98566047b0f5
+
+% 0 1 0 10f59677baff4d8f0503dee7d8786b74
+
+% 0 1 0 17bf2860565557bd05f26b842a4c5f1f
+
+% 1 1 0 14f19afd362c4b8301ad5edf3cbcad23
+
+@ 0 9 0 1eb3f50f08b19bbe134c1c99a665ffd6
++         Ek açıklamayı birden fazla alan taşıyorsa örnek yalnızca bir `Annotated.Fields`'dır
++         ve `field` ile `lens` derlenmez: örneğin türü eşleşmenin benzersiz olup olmadığını
++         kaydeder.
++     entry #field   ek açıklamalı tek alanın adı
++     entry #lens   ek açıklamalı alanı okumak ya da güncellemek için ona bir panopticon `Lens`'i
++         Konunun bir çarpım olduğunun bilindiği kullanım yerinde celbedilir: alanın
++         adı, bir sabit tür olarak, panopticon tarafından ona karşı çözümlenir. `lens(value)` alanı
++         okur; `lens.update(value, replacement)` alanı değiştirilmiş bir kopya döndürür.
++   entry .AnnotatedField   tek bir alan eşleştiğinde makronun kurduğu somut `Annotated.Field`
+
+% 1 1 0 144543654ab94fd417a6f72918928517
+
+@ 0 4 0 15bbcc3a8036f0dd1836722ce80f24a0
++         `Unique` türü `true`, `Topic`'i alanın türü ve `Target`'ı
++         sabit tür olarak alanın adı olan bir `Annotated.AnnotatedFields`.
++     entry #field   ek açıklamalı tek alanın adı
++   entry .Subtypes   bir `under` sorgusu için örnek: mühürlü bir türün her varyantındaki ek açıklamalar
+
+% 1 1 0 1dd02c8f0576325b0720748fadd6cacd
+
+@ 0 2 0 1b385630b1d3b8d3099c84922ad09e6e
++         `summon[Annotated under S]`, mühürlü trait ya da enum `S`'nin her doğrudan alt türünün adını
++         istenen türdeki ek açıklamalarına eşler.
+
+% 2 1 0 132084da35a8a4890c3a2bf20d1a9d7b
+
+% 3 1 0 183392130dea2b480c856008174c8493
+
+% 0 1 0 156647999ad5e7ae016e1f213fda6c47
+
+% 0 1 0 1ba4c2b48955459206d19b90af16c26e
+
+% 0 1 0 1b72244dd7120f49179d2e2499d95bfc
+
+% 0 1 0 1de6a7996c2ccda31f085c47c618a59a
+
+% 0 1 0 0752d9de35ad9bf41a4e5a2e14d256af
+
+% 0 1 0 0cef7f688b127c98192ef14459c03dd7
+
+% 0 1 0 1d581c5dc260fa920709f3a63205d029
+
+% 1 1 0 1bfb46816aa4c0da0cc3416685f0915a
+
+@ 0 7 0 174205eca10578921ee18705fdf631c2
++     entry #subtypes   her varyantın adı, istenen türdeki ek açıklamalarıyla birlikte
++     entry #apply   her varyantın adı, ek açıklamalarıyla birlikte: `#subtypes` ile aynı eşleme
++   entry .AnnotatedSubtypes   makronun kurduğu somut `Annotated.Subtypes`
++     entry #subtypes   her varyantın adı, istenen türdeki ek açıklamalarıyla birlikte
++     entry #apply   her varyantın adı, ek açıklamalarıyla birlikte
++   entry #Operand   sorgunun istediği ek açıklama türü; hiçbirini adlandırmadığında `StaticAnnotation`
++   entry #Unique   sorgunun tam olarak bir alanla eşleşip eşleşmediği, sabit bir Boolean türü olarak
+
+@ 0 1 0 0b2064783d0a619f106624f04d968ffe
++ entry .Dereferenceable   bir kaydın alanlarına adıyla, tek bir türün değerleri olarak erişmek için bir tür sınıfı
+
+% 1 1 0 0022273973c9e3e819f164682b27cabb
+
+@ 0 6 0 01756697aa163baf1776c10ea8b0fa56
++       `entity is Dereferenceable to value`, `entity`'nin türü `value`'ya uyan alanlarını listeler
++       ve bunlardan birini adıyla okur, günceller ya da değiştirir; bunu çalışma zamanı yansımasıyla değil,
++       kod derlenirken üretilen bir erişimciler tablosu aracılığıyla yapar. Örnek
++       companion'daki inline bir given'dır; dolayısıyla her tür için örtük kapsamdadır. Alanlarının
++       tümü `Int` olan bir kayıt `to Int` olarak çözülür; her kayıt, her alanı kapsayarak `to Any` olarak
++       çözülür.
+
+% 2 1 0 06777103dc7ac9331a3997d3ef0dbcdc
+
+% 3 1 0 15322da2ac18f14e06ad68dd90cee5e1
+
+% 0 1 0 13bf25ce7eff184a03bb4a20c77d2b98
+
+% 0 1 0 0fa9670c1f0d57260d31026b23753845
+
+% 0 1 0 1c5a29edf567b07312d09fad510b750b
+
+% 0 1 0 119beaa9dc11608a0482bf1702c09bf6
+
+% 0 1 0 0d5b5d4b6923ca5a0ce562a90109bcf3
+
+% 0 1 0 15fd74b10435a4931c5b967c5457d46a
+
+% 1 1 0 10172c2bb894fc561cd69e793b4c1f5e
+
+@ 0 6 0 02ef8f7e50fff0d500bb505770e49ba9
++       Okuma, nesnelerin `val`'ları da dahil olmak üzere doğru türdeki her alan üyesini kapsar.
++       Yazma bir mercek gerektirir ve mercek yalnızca türü örneğin `Result` türünün her değerini
++       kabul eden bir birincil kurucu parametresi için vardır: bir gövdede hesaplanan bir `val`'ın
++       yazılacak bir şeyi yoktur ve `to Any` olarak çözülen bir kaydın `Long` alanı
++       rastgele bir `Any`'yi kabul edemez; bu yüzden ikisi de okunabilir, ancak `#lens`, `#update` ve `#modify`
++       bunlar için `Unset` verir.
+
+% 0 1 0 0972479d436bc73c08f3c988e6e86988
+
+@ 0 14 0 02e088a3255267ed087a0129633cf41d
++   entry #names   türü örneğin `Result`'ına uyan alanların adları
++   entry #select   adı verilen alanın değeri
++       `select(entity, name)`, alanı üretilmiş erişimcisi aracılığıyla okur. Ad
++       `#names`'ten biri olmalıdır; başkası çalışma zamanında eksik bir anahtarla başarısız olur; bu yüzden program dışından
++       gelen bir ad için `#names`'i denetleyin (ya da `#members`'ı kullanın).
++   entry #values   bu türden her alanın değerleri, bildirim sırasıyla
++   entry #lens   adı verilen alana bir panopticon `Lens`'i ya da yazılamıyorsa `Unset`
++       Ad bir alan değilse, birincil kurucunun bir parametresi değilse
++       ya da türü `Result`'tan daha darsa `Unset`. Mercek kaydı birincil
++       kurucuyla, tek bir alanı değiştirerek yeniden kurar. Bir optik olduğundan başka herhangi bir optikle birleşebilir.
++   entry #update   adı verilen alanı değiştirilmiş kaydın bir kopyası ya da yazılamıyorsa `Unset`
++       `update(entity, name, value)`, uygulanmış `lens(name)`'dir; bu yüzden `#lens` ile aynı
++       durumlarda `Unset`'tir.
++   entry #modify   adı verilen alana bir fonksiyon uygulanmış kaydın bir kopyası ya da `Unset`
+
+% 0 1 0 1e1799ac08b96c28149886aa720081d5
+
+@ 0 2 0 15b08333a1332f4f09ee01ac9c8e6a3e
++       `#lens` ile aynı durumlarda.
++   entry #members   bu türden her alan, adından değerine bir eşleme olarak
+
+% 1 1 0 102cc740627cdc8416bb66e7900b1f5c
+
+% 2 1 0 02aa246971c6448f16a4f54fa6031ff7
+
+% 0 1 0 1e4d1b3d47884c59028c90b9da89e869
+
+% 0 1 0 19d6d21b764701481e6ce9d36bb831f7
+
+% 0 1 0 157e2392e43335a20847600907dd4d00
+
+% 1 1 0 0227b775d455e7a31a3e217dabc2ad8d
+
+@ 0 4 0 05746f3532372cc10a934755fabd704b
++ entry .membersOfType   bir kaydın, istenen türe sahip her alanının değerleri
++     Herhangi bir değer üzerinde bir genişletme: `record.membersOfType[Int]`, onun
++     `Dereferenceable to Int` örneğinin `values`'ıdır, bildirim sırasıyla. Genel bir görüntüleyicinin ya da bir
++     şablon motorunun bir değerin tek bir türdeki alanlarını tür dönüştürmesi yapmadan okumasını sağlar.
+
+% 2 1 0 1a9d40b5c36733f909130497e5549178
+
+% 3 1 0 056ff300d42418f500ca91b1d975e022
+
+% 0 1 0 1b08f1d3d34757af19ee8997683feafc
+
+% 0 1 0 1745ca4081ebb3a801f54fc2b51bec72
+
+% 0 1 0 1f39f96ab1e7638a07e068a8df1779d2
+
+% 0 1 0 0e9866d7f499eb301225bbe4c4549f57
+
+% 0 1 0 0bc104bb7c6a270a1795a3793b4dd603
+
+% 1 1 0 17c7d292a419875b1e199ef1ded049d8
+
+@ 0 4 0 1198b85311a9458d1a2b39b3e42c5b94
++ entry .fieldAnnotations   bir türün her alanındaki tek bir türün ek açıklamaları; ek açıklaması olmayan alanlar dışarıda bırakılır
++     `fieldAnnotations[T, A]`, `T is Annotated by A`'nın `fields`'ıdır; hiç `A` taşımayan
++     alanlar çıkarılmıştır ve alan adına göre `Text` olarak anahtarlanır. Örneği alan tabanlı olmayan bir tür için
++     boş bir eşleme döndürür; bu yüzden çağıranın örneğin çeşidi üzerinde eşleme yapması gerekmez.
+
+% 2 1 0 164ec4c064b173ec0ac399e04fcdf764
+
+% 3 1 0 0b39ef053ede20541bf0f9d4fd91ac56
+
+% 0 1 0 17305efd8249231919ddc8d4dfce8653
+
+% 0 1 0 065000de2d877f4105123c61cd56dffd
+
+% 0 1 0 1e52a81f6146ca2e06088da84f358e06
+
+% 0 1 0 1a10ff6d07f9bb121b7d65a6a312dbc1
+
+% 1 1 0 12e8b36caebf467e1e4591702f7acdc5
+
+@ 0 2 0 1f4c1905eb8340d5082fabbdea2a1992
++     Yalın bir ek açıklama tür argümanını `Any` olarak çıkarsar; bu yüzden bir `marker[Any]` sorgusu onu görür,
++     bir `marker[Text]` sorgusu ise görmez.
+
+@ 0 4 0 11de2889b7815c9c15732daa78f7af93
++ entry .subtypeAnnotations   mühürlü bir türün her varyantındaki tek bir türün ek açıklamaları; ek açıklaması olmayan varyantlar dışarıda bırakılır
++     `subtypeAnnotations[S, A]`, `Annotated by A under S`'nin `subtypes`'ıdır; hiç `A` taşımayan
++     varyantlar çıkarılmıştır ve varyant adına göre anahtarlanır. Bir toplam türün durumlarını yeniden adlandırmak
++     bunun üzerine kurulur.
+
+% 2 1 0 0818e7f36af152c113cee543cfe5a56f
+
+% 3 1 0 0dd0c5a4e8b9acb517815638677b6952
+
+% 5 1 0 05742b208678e5f702fd6b9e76f76f30
+
+% 6 1 0 0b0919f8206b0c740b14231b38d3c293
+
+% 7 1 0 15ca32bef108a8220d0e46ac6447b7f3
+
+% 8 1 0 07f24bead0f94d100d26ed0e0e94c9a9
+
+% 0 1 0 0133178a1dc0adc81033c70664dc888e
+
+% 1 1 0 0e8e64d0e2decd440b38dc066d8dc5cd
+
+@ 0 5 0 05fa3f9a301d16cb05009dd36a2f1371
++ entry .relabelling   bir türün alanlarının tek bir biçim için serileştirilmiş adları, `@name` ek açıklamalarından
++     `relabelling[T, Format]`, `T`'nin `@name` ile ek açıklanmış her alanını `Format`'ta aldığı
++     ada eşler: bir `@name[Format](…)`, her biçime uygulanan yalın bir `@name(…)`'ın önüne geçer.
++     `@name` taşımayan alanlar eşlemede yer almaz ve kendi adlarını korur. Soundness'ın her biçiminin
++     türetmesi onu okur; böylece tek bir ek açıklama JSON, XML, YAML ve diğerlerine aynı şekilde hizmet eder.
+
+% 2 1 0 0b5ea9573fcc93ad07bec257ea0ccddf
+
+% 0 1 0 0a2594f7567a506400567644eca60925
+
+% 1 1 0 0f58c80c534d8b5f103d58cd312cb56f
+
+@ 0 2 0 14358df5cee447600bef1ac4e627189a
++     JSON altında hem JSON'a özgü yeniden adlandırma hem de yalın olan uygulanır; XML altında yalnızca yalın
++     olan:
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 0 1 0 0144aefbb412cc910cb5e0e8078c5b1a
+
+% 1 1 0 19f6edb98b6bb3461a9db162f0cb4e31
+
+% 0 1 0 0fea5cad7d0cb123138db36d612bdcb0
+
+% 0 1 0 0e266c52b3892fa71b23797a881b0b65
+
+% 1 1 0 175cf261c196cc9d10d55b39e836a90e
+
+% 0 1 0 189081ad4fb2333f1772f65e6b68690a
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 4 0 0621a1d7229af2e3193365d21546a5be
++ entry .variantRelabelling   bir toplam türün varyantlarının tek bir biçim için serileştirilmiş adları, `@name` ek açıklamalarından
++     Bir enum'un durumları ya da mühürlü bir trait'in alt türleri için `relabelling` gibi: yeniden adlandırılan her
++     varyantın adı `Format`'taki ayırt edicisine eşlenir; bir `@name[Format](…)`,
++     yalın bir `@name(…)`'ın önüne geçer.
+
+% 2 1 0 153f7022d7fddefe19f092c552ab3e22
+
+% 3 1 0 0941d0557bfd03f81ceab8c27dd062a8
+
+% 5 1 0 16360726b34cb29c11b4cc3203b2ae10
+
+% 6 1 0 197c26396a4f50e7153e1872dd4ff6ce
+
+% 7 1 0 1f26e52ef81b29d80f4e343d14f67e9d
+
+% 8 1 0 0b8a66883833cf8c1774504374224ea7
+
+% 0 1 0 0891e925d6486a4b0f6bccc1a00a6936
+
+% 1 1 0 12c9865a149c47fd0ad78cdec41fa1ae
+
+@ 0 6 0 0ec224082bfc65e20ae03caa9e8fc727
++ entry .annotatedFields   bir türün tek bir ek açıklama taşıyan alanlarının adları
++     `annotatedFields[T, A]`, `T`'nin bir `A` ile ek açıklanmış alanlarının adlarından oluşan `Set`'tir;
++     türetme derlenirken kurulan bir sabit olarak. Bir türetmenin yalnızca *hangi* alanların işaretli olduğunu
++     bilmesi gerektiğinde — xylophone'un `@attribute` ve `@unqualified`'ı — istediği biçimdir ve
++     hiçbir ek açıklama örneği oluşturmaz; `fieldAnnotations` ise her alanın ek açıklamalarını
++     bir `Map` içinde bir `Set`'e kurar.
+
+% 2 1 0 1953583d034b2db01f94838b76ac5d67
+
+% 3 1 0 184cbbe896d3106511d56226c1dfcce9
+
+% 0 1 0 1c2e1b6c4007221a1bcad49eb466dde4
+
+% 0 1 0 02dd1dd1f680647e086aa5c1f73a467d
+
+% 1 1 0 1a4762b562c18afe18baa94e0a220d62
+
+@ 0 4 0 0a288702e6b8383a127746cf80c393cf
++ entry .typeAnnotation   varsa, bir türün kendisindeki tek bir türün ek açıklaması
++     `typeAnnotation[T, A]`, `T` türünü — alanlarını değil — ek açıklayan `A`'dır; istendiği yerde
++     bir kez yeniden kurulur; yoksa `Unset`. Bir sınıftaki ek açıklamanın yükünü okur; örneğin
++     xylophone'un `@xmlns("urn:x")`'i.
+
+% 2 1 0 178f33f827fcf3050b1510004815da17
+
+% 3 1 0 16a51f7ea9e114610e4ed5fb0262cc81
+
+% 0 1 0 10ae4daf2dc79bf9016304a4b99df4dc
+
+% 0 1 0 0eea18bf11db429e08a9954ba2777d91
+
+% 1 1 0 06cdc902e1ab52de070fddcd5614856b
+
+@ 0 1 0 08c0c46d74f7ed0e1b6a012c7567a8d3
++ entry .name   `@name(t"…")`: bir alanı ya da varyantı serileştirmede, her biçim ya da tek bir biçim için yeniden adlandırır
+
+% 1 1 0 0ab7ffb7809e9bdd067269560a1eff51
+
+@ 0 5 0 0347fa76f9fcc3c80ea10f988f038ccd
++       Statik bir ek açıklama. `@name(t"first_name")` (`name[Any]` olarak çıkarsanır) alanı
++       ya da varyantı her serileştirme biçiminde yeniden adlandırır; `@name[Json](t"first_name")` yalnızca JSON'da.
++       Farklı biçimlere sahip birkaç `@name` tek bir alanda bulunabilir ve biçime özgü olan,
++       kendi biçimi için yalın olanın önüne geçer. Türetmeler bunları `relabelling` ve
++       `variantRelabelling` aracılığıyla okur.
+
+% 2 1 0 1e8662ba4bccbaae016274db45c8d85c
+
+% 3 1 0 17ce87b21baf27851794c8366539c71a
+
+% 0 1 0 0da77e22d5eda0ad1ac7df2c589d7ee8
+
+% 1 1 0 0bc76045a00c62a8011e5529ef9033b0
+
+@ 0 1 0 1735ec2b07c6caea13d3e08569f34773
++   entry #name   alanın ya da varyantın serileştirmede aldığı ad
+
+@ 0 1 0 1dab3f56564aaaf9050beea8bb27caf5
++ entry .internal   `Annotated` ve `Dereferenceable` örneklerini kuran makrolar
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 4 0 195f5720096ed97203bd38d7df80c017
++       Doğrudan kullanım için değildir: bu nesne, `Annotated.annotations` ve `Dereferenceable` given'ının
++       arkasındaki makro gerçekleştirimlerini barındırır.
++   entry .general   `Annotated`'ın arkasındaki makro: bir sorgunun istediği ek açıklamaları toplar
++   entry .dereferenceable   `Dereferenceable`'ın arkasındaki makro: erişimci ve mercek tablolarını üretir

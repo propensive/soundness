@@ -1,0 +1,1470 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 181208bb8e1b61921cc7c7acca994648
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 070d55ffe2c201b41054fa1f33ee109d
++ info   türlendirilmiş uzak yordam çağrıları: JSON-RPC, gRPC, sunucu tarafından gönderilen olaylar ve ileti çerçeveleme
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 1c7c2bc9a8ff39ed0e5eff2b640df3bf
++     _Obligatory_ bir uzak yordam çağrısını her iki uçta da türlendirilmiş kılar. Bir RPC arayüzü,
++     metotları `@rpc` ek açıklamasını taşıyan sıradan bir trait'tir; bu tek tanımdan bir
++     makro, gelen istekleri bir gerçekleştirime yönlendiren bir **sunucu tarafı dağıtıcısı** ile
++     her metot çağrısını bir aktarım iletisine dönüştüren bir **istemci koçanı** türetir; böylece
++     iki taraf bir metodun adı, parametreleri ya da sonucu konusunda anlaşmazlığa düşemez.
++     Aynı biçim iki protokole hizmet eder: yükleri `Json` olan JSON-RPC 2.0 ve yükleri
++     Protocol Buffers iletileri olan, HTTP/2 üzerinden gRPC.
+
+@ 0 6 0 1dbb1059ee1924390430dbe049aa6195
++     Protokollerin altında ileti akışlarının tesisatı bulunur. **Çerçeveleme**, bir metin ya da
++     bayt akışını, bir tür olarak adlandırılan bir uzlaşıma göre iletilerine böler — `LengthPrefix`,
++     `ContentLength`, `CrLf`, `Linefeed`, `CarriageReturn`, `Sse` ya da `Grpc.Framing` —
++     bunu `frames` genişletmesi ve `Framable` tür sınıfı aracılığıyla yapar; bir `Sse` değeri ise sunucu tarafından gönderilen
++     tek bir olaydır; `Sse.Source` bir `text/event-stream` yanıtı için bunların yeniden oynatılabilir bir
++     arabelleğini tutar.
+
+% 2 1 0 015612327cb29c291284fdb7a970c12f
+
+% 3 1 0 132559872a7f5e5818fb6dbe8a86c7a5
+
+% 4 1 0 0d7151a43e6281391a48047847451b79
+
+% 2 1 0 1ffa06cbaa856763054f085afa384185
+
+% 3 1 0 0b661f856c5a2b921b0fb8008f20e69a
+
+% 5 1 0 132d8bcdba6627c8181a0c0895995e55
+
+% 6 1 0 0c61ea64dc5a77780df5e27b1cfc0cfe
+
+% 0 1 0 013ebe4898310f3819572e0bfaa4ae3a
+
+% 0 1 0 1213fec88dccd3e71082ac419383b354
+
+% 0 1 0 04b8d46e97492f07036d83eeac7c021a
+
+% 0 1 0 00592949af9e49521361c8a0d9785094
+
+% 0 1 0 04310b8972df79280e04a912ec3d5cb5
+
+% 1 1 0 1a24ee2fc89b8cb5131cb1c1dbaf58e9
+
+@ 0 11 0 083e8eb353b8b76f02c636f2ef1e373f
++     Sonuç türü `Unit` olan bir metot bir *bildirim*dir: istemci onu bir kimlik olmadan
++     gönderir ve yanıt beklemez; dağıtıcı da ona `Unset` ile karşılık verir. Diğer her metot
++     kimlikle ilişkilendirilen bir istektir. Çağıran tarafta `remote[Echo](url)`, her çağrıyı
++     JSON-RPC olarak bir HTTP URL'sine POST eden bir istemci üretir; bir `JsonRpc` örneğinin
++     `client`/`proxy`'si ise `Json` iletilerinden oluşan çift yönlü bir kanal üzerinden bir istemci üretir;
++     bir dil sunucusu (`exegesis`), bir ajan (`espionage`) ya da bir MCP oturumu
++     (`synesthesia`) eşiyle bu yolla konuşur. gRPC için `Grpc.remote[Echo](channel, t"echo.Echo")`
++     koçanı, tek ve kalıcı bir HTTP/2 bağlantısı olan bir `Grpc.Channel` üzerinden türetir:
++     bir değer döndüren metot tekli bir çağrı, bir `Chain` döndüren ise sunucu akışlı bir
++     çağrı yapar; `Ok` olmayan bir durum, kanonik `Grpc.Status`'u taşıyan bir `Grpc.Error`
++     olarak gelir.
+
+@ 0 6 0 0ec0dd0843a4716b01302a22dfc635ed
++     MCP, JSON-RPC yarısının üzerine kurulur: `synesthesia`'daki `Mcp.Server`, `Origin`'i
++     istemcinin arayüzü olan bir `JsonRpc`'dir; her istek `JsonRpc.serve` ile dağıtılır, hatalar
++     `JsonRpc.failure` ile yanıtlanır ve MCP'nin akışa dönüştürülebilir HTTP aktarımının sunucudan istemciye
++     yarısı, `Sse.servable` tarafından `text/event-stream` olarak sunulan `Sse` olaylarının
++     `JsonRpc#stream`'idir. Language Server Protocol aynısını `ContentLength` ile çerçevelenmiş
++     standart akışlar üzerinden, Agent Client Protocol ise `Linefeed` ile çerçevelenmiş akışlar üzerinden yapar.
+
+@ 0 1 0 1c2315358367c5db196b18bacc02b83e
++     Kütüphane üç kaynak kümesine ayrılmıştır:
+
+@ 0 8 0 14a2b4dbc3eef69411310374de5c9b06
++     - `obligatory.core` — `Framable` çerçeveleme tür sınıfı, `frames` genişletmesi,
++       `CarriageReturn`, `Linefeed`, `CrLf`, `ContentLength` ve `LengthPrefix` çerçeveleyicileri,
++       `Framing.Error`, `@rpc` ve `@bare` ek açıklamaları ve `Rpc.Error`.
++       JVM, Scala.js ve Scala Native için derlenir.
++     - `obligatory.json` — `JsonRpc`, `remote` ve `Sse`. Yalnızca JVM; HTTP'ye
++       `telekinesis` ve `jacinta.http` aracılığıyla ulaşır.
++     - `obligatory.grpc` — `telekinesis`'in HTTP/2 istemcisi ve `locomotion`'ın Protocol Buffers'ı
++       üzerinde `Grpc` ve `GrpcSessional`. Yalnızca JVM.
+
+@ 0 6 0 158d27a12e3f0cd517ad59a949429d74
++     Her şey `soundness` şemsiyesine dışa aktarılır. Kütüphanenin seçim paketi yoktur:
++     her given konusunun companion nesnesinde yaşar (`Sse.framable`, `LengthPrefix.framable`,
++     `Grpc.Endpoint.sessional`, …) ve içe aktarma olmadan örtük kapsam aracılığıyla bulunur. Bir örneğin
++     gerçekten ihtiyaç duyduğu şey, bir çerçeveleyicinin ya da bir çağrının bildirdiği hatalar için bir `Tactic`'tir — en azından `import
++     strategies.throwUnsafely` — ve bir bağlantı üzerinden yapılan her şey için bir `Monitor` ve bir
++     `Probate` sağlayan bir `supervise` kapsamıdır.
+
+% 0 1 0 0e54dc62de0993661f606bd62a10cbd2
+
+% 0 1 0 1365aa8a54b97c05055e92fedc1cdab9
+
+% 0 1 0 167feb5cd6bc483d136efb95ec0715b4
+
+% 0 1 0 0b41cae943974c7b189767beb31972cd
+
+% 0 1 0 1881221f0f435dab1e42f49ff260cb0d
+
+% 0 1 0 19a86f2751a907bc184a7c7689d338f0
+
+@ 0 1 0 1b963bdf41cc22e9165d8ce4783486b4
++ entry .Framable   bir akışı adlandırılmış bir uzlaşıma göre çerçevelere bölen tür sınıfı
+
+% 1 1 0 108c33e78f4fad9905d4780a6a3eed91
+
+@ 0 5 0 1a0fcea759f6a28c0d3b229e8d420176
++       `element is Framable by frame`, `element`'lerden (`Text` ya da
++       `Data`) oluşan bir akışın `frame`'in adlandırdığı uzlaşıma göre iletilere bölünebileceğinin kanıtıdır — `CrLf`, `Linefeed`,
++       `CarriageReturn`, `ContentLength`, `LengthPrefix`, `Sse` ya da `Grpc.Framing`; her biri,
++       companion nesnesi given'ı tutan sealed ve değersiz bir türdür. Bir `Iterator[element]^` ya da bir
++       `Chain[element]` üzerindeki `frames` genişletmesi onu uygular: `chain.frames[Linefeed]`.
+
+@ 0 3 0 03bf9bfb280592d31e31e506dfd119c0
++       Bir çerçeveleyici, girdi üzerindeki bir `Cursor` içinde kendi konumunu tutar; bu yüzden öbek sınırları
++       onun için bir anlam taşımaz: üç öbeğe bölünmüş bir ileti, tek öbekteki iki ileti ve
++       sonlandırıcısı olmayan son bir ileti, hepsi bütün olarak teslim edilir.
+
+% 2 1 0 18a460d5bae971f003a10610f0dece3d
+
+% 3 1 0 0820af156097af2b068e28e23e66ac20
+
+% 2 1 0 1b4d93f3905c53771b93a5eefdbb2163
+
+% 1 1 0 0593fb8b9162f077138f4bf83319ba50
+
+@ 0 5 0 1b6d56e968886d41186466d5ff82a49e
++       Çerçevelenmiş yineleyici girdisinden tembel biçimde çeker ve bu yüzden onu yakalar; çerçeveleyiciyi de
++       yakalar, çünkü bir `Tactic[Framing.Error]`'dan oluşturulan bir çerçeveleyici hatayı baştan değil,
++       yineleme sırasında onun aracılığıyla bildirir. Bu nedenle taktik gerektiren bir çerçeveleyici (`CrLf`, `ContentLength`,
++       `LengthPrefix`, `Grpc.Framing`), `frames`'in çağrıldığı yerde kapsamda bir taktik gerektirir;
++       `CarriageReturn`, `Linefeed` ve `Sse` başarısız olamaz ve taktik gerektirmez.
+
+@ 0 2 0 13e4947cf90026c21853b5c8f7fc5fa9
++       Kullanıcı tanımlı bir çerçeveleyici, `Self` ve `Operand` ayarlanmış ve `frames`'i
++       gerçekleştirilmiş bir `new Framable`'dır; en kolayı `Framable.frames` ve bir `Cursor` üzerinden yazmaktır.
+
+% 1 1 0 1161d15563a7b08118800f80dfa65034
+
+% 0 1 0 1dd6c0c49ffa68ea11bebb0c57045d51
+
+@ 0 10 0 151d1f80efa11fae01dd894e8a89f755
++   entry .frames   bir çerçeve okuyan ya da sonda `Unset` döndüren bir thunk'ı yineleyici olarak sarar
++       `Framable.frames[data](frame)`, adla geçirilen bir ifadeyi — sonraki çerçeveyi okuyup döndüren ya da
++       girdi tükendiğinde `Unset` döndüren — bir `murmuration.Iterator[data]`'ya dönüştürür;
++       her çerçeveleyicinin aksi halde yineleyeceği bir-ileri arabelleğe almayı gizler. Thunk
++       genellikle çağıranın `Cursor`'ı üzerinde kapanır; bu yüzden yineleyici thunk'ı yakalar
++       (`^{frame, caps.any}`). Kütüphanedeki her çerçeveleyici ve `Sse.framable` bu yolla
++       yazılmıştır.
++   entry #frames   bir girdi akışının çerçevelenmiş iletileri, tembel ve tek seferlik bir yineleyici olarak
++       Bir `Iterator[Self]^` alır ve çerçevelerinin `Iterator[Self]^{input, this}`'ini döndürür.
++       Doğrudan değil, `frames` genişletmesi aracılığıyla çağrılır.
+
+@ 0 4 0 1c08b0e34ce8942c16e7738112222176
++ entry .frames   `stream.frames[Convention]`: bir akışın iletileri, bir çerçeveleme uzlaşımına göre
++     Bir `Iterator[element]^` ve bir `Chain[element]` üzerinde bir genişletme; her biri, kapsamdaki
++     `element is Framable by frame` given'ının sınırladığı iletilerin tek seferlik `Iterator[element]`'ini
++     döndürür. Tür argümanı uzlaşımı adlandırır: `frames[LengthPrefix]`,
+
+% 0 1 0 0efe4c4300bc865d11a7518692c58d60
+
+@ 0 2 0 0dedc5d98f10bbaa1237e22c4d571523
++     `frames[Sse]` ya da `frames[Grpc.Framing]`. Alıcı tüketilir: çerçevelenmiş bir yineleyici,
++     girdisinin tek okuyucusudur.
+
+% 2 1 0 06b70005d6216bfc1b685ebb9b424b34
+
+% 3 1 0 0849c0ec96291db2061795a3552817db
+
+% 4 1 0 183e51cc584faca21eac01113b59b4e5
+
+% 0 1 0 01b5f6639dba21fe1f20e49c40a99bbb
+
+% 0 1 0 15eb285d9fca2ec10ee6c080ec8d094d
+
+% 0 1 0 1e58a159388b44031efbb8368512cd05
+
+% 0 1 0 023cb931f96fda95141d2e790899c1a7
+
+% 0 1 0 065d0b9a3e166d0519488bfec95b27fe
+
+% 0 1 0 1cc021532b1318201fed00172f55f919
+
+% 0 1 0 0db1aa190f7b505008c9f260bf65a481
+
+% 1 1 0 01a49e12abb8679d1156b80bee87d009
+
+@ 0 5 0 1dd966f64245b1100d649aa395b5f562
++     Kanıt yakalama açısından çok biçimlidir: `Framing.Error` bildiren bir çerçeveleyici (`CrLf`,
++     `ContentLength`, `LengthPrefix`) çağrı noktasında kapsamda bir `Tactic[Framing.Error]` gerektirir ve
++     yineleyici onu tutar; kesik ya da bozuk bir çerçeveyi `frames` çağrıldığında değil,
++     okunduğunda bildirir. Bir akışın `.chain`'i bir `Chain` alıcısı olarak gelir:
++     `stream.chain.frames[Linefeed]` bir alt sürecin çıktısını satır satır okur.
+
+@ 0 1 0 1babd0165c573a9814f89680cbcee84f
++ entry .Framing   bir akıştaki iletileri sınırlandırma eylemi ve bu başarısız olduğundaki hata
+
+% 1 1 0 09be15ece9c73f1e0208635e611a4398
+
+@ 0 4 0 1e300a53ca06d9c30ec1622bdd04e3ff
++       `Framing`, her çerçeveleyicinin çerçevesini çözemediği bir akışta bildirdiği hata olan `Framing.Error`'ın
++       evidir. Adını çerçeveden değil eylemden alır — obligatory'de `Frame`
++       türü yoktur — ve bunun yerine `Grpc.Error` bildiren gRPC ileti uzlaşımı `Grpc.Framing`'den
++       ayrıdır.
+
+% 1 1 0 1fe94366cf0a3bd90279c3da40d3cf09
+
+@ 0 1 0 139a09562dc763c50f78024b60a2ef88
++   entry .Error   bir akış çerçevelere bölünemediğinde bildirilir: `↯/s.112.2` hatası
+
+% 1 1 0 1c36b3769c5a6a2c1208ab9797e3629e
+
+@ 0 10 0 1ceb0c9c4da34359118163e0dac34ee2
++         Hata `↯/s.112.2`: _could not deframe the message because `reason`_. Çerçevelenmiş yineleyici okunurken,
++         çerçeveleyicinin given'ının yakaladığı `Tactic[Framing.Error]` aracılığıyla bildirilir.
++         `reason` neyin yanlış olduğunu söyler: girdi bir çerçevenin içinde bittiğinde `ShortRead`
++         (başlığının vaat ettiğinden daha az bayt içeren `LengthPrefix`, kesik bir başlık ya da gövdeye sahip
++         `ContentLength`); `CrLf` ardından satır besleme gelmeyen bir satır başıyla karşılaştığında
++         `MissingLineFeed`; bir `Content-Length` başlığının değeri
++         yoksa ya da sayı değilse `MalformedLength`; ve protokolün reddettiği bir başlık için ayrılmış
++         `UnknownHeader` (`ContentLength` şu anda tanınmayan başlıkları bu hatayı bildirmek yerine atlar).
++     entry .Reason   bir çerçevenin neden okunamadığı
++         Numara, hatanın ayrıntı numarasıdır:
+
+% 3 1 0 1c3c8fa4c76c609a0d18d6510c3500ea
+
+@ 4 1 0 1297d7099dcfda7a0a7b581815043b00
++         column  Durum
+
+% 5 1 0 151d80a74fe9059a0c01c407d71b8d5e
+
+@ 6 2 0 09cbb2932ef5fca603e49f5b8b313bf0
++         column  İleti
++         column  Not
+
+% 0 1 0 11796bcc7d5d8c520121e216d8978bc2
+
+% 0 1 0 034859d340cb4ade170b3284c11ed730
+
+% 0 1 0 15d463aa4ad64116093fbc505de801ef
+
+% 0 1 0 1fd7fadf16bedcc9053ea7055f1446fb
+
+% 1 1 0 148107bd6dcc8c9a0112a186534afb90
+
+@ 0 2 0 158be23c86b4a36e1bb2d1e663321064
++     entry .communicable   her `Framing.Error.Reason`'ı iletisi olarak görüntüler
++     entry #reason   çerçevenin neden okunamadığı
+
+@ 0 1 0 0bbf2d9308ed84b31e5240cf80c9d93d
++ entry .CarriageReturn   yalın bir satır başıyla biten satırların çerçeveleme uzlaşımı
+
+% 1 1 0 078ec04105f20d4b0b1fd469996c8dfa
+
+@ 0 4 0 1c7f40b4b208acef07bcf1a7ebf9e186
++       `frames[CarriageReturn]`'ün bir `Text` akışına uyguladığı uzlaşımı adlandıran sealed bir tür:
++       her çerçeve, tüketilen bir `\r`'den önceki metindir; sonlandırıcısı olmayan son bir parça
++       olduğu gibi verilir, boş bir girdi ise hiçbir şey vermez. Uzlaşım
++       başarısız olamaz; bu yüzden taktik gerekmez.
+
+% 2 1 0 0298ff36abb9ba081479d017ca09eaaa
+
+% 3 1 0 0777e5f6bc4a4abd1157544c184d1034
+
+% 0 1 0 00631730011a71e0113468695aabb6fc
+
+% 1 1 0 066ccff8352fe2f805ef26ec4424a6e8
+
+@ 0 1 0 02fe9d6a8f861c081ed66768bb581b78
++   entry .framable   örtük kapsamdaki `Text is Framable by CarriageReturn` given'ı
+
+@ 0 1 0 04012cb8a6f8a69f0477655b24bccb8b
++ entry .Linefeed   metin ya da baytlar için, satır beslemeyle biten satırların çerçeveleme uzlaşımı
+
+% 1 1 0 0ae959a21ef497bc0a629612a128a40a
+
+@ 0 7 0 09600fcc02aa7572135feb3863a0418b
++       `frames[Linefeed]`'in uyguladığı uzlaşımı adlandıran sealed bir tür: her çerçeve,
++       tüketilen bir `\n`'den önceki içeriktir; sonlandırılmamış son bir parça olduğu gibi
++       verilir ve boş satırlar boş çerçeveler olarak korunur. Başarısız olamaz; bu yüzden taktik
++       gerekmez. Ona iki given hizmet eder: bir `Text` akışı için `.framable` ve bir `Data` akışı için
++       `.framableData`; ikincisi herhangi bir metin kod çözmesinden önce ham bayt üzerinden böler; böylece çok baytlı
++       UTF-8 içerik bozulmadan geçer — Agent Client Protocol'ün kullandığı gibi, ikili bir akış üzerinden
++       yeni satırla ayrılmış JSON'un biçimi.
+
+% 2 1 0 1ddb909287e34a24068906f4b2de7907
+
+% 3 1 0 03286c1085f3f5830ef47661d026cfd6
+
+% 1 1 0 1b393a49198909460836d728f5136ee6
+
+% 2 1 0 10176be1a29bef310dd4ade131ced455
+
+% 0 1 0 1dcb0ec8498407de1ad9c1c0359b3e82
+
+% 1 1 0 14f0f7ab1953ffe71084f3cf54855173
+
+@ 0 8 0 0f0790dcc5dec5710c16ed0b91f15530
++       Bayt çerçeveleyicisi, bir alt sürecin çıktısı gibi *canlı* akışları okur: bir sonlandırıcıyı
++       imlecin yeniden doldurmayan `advance()`'i ile tüketir; böylece öbeğiyle tam hizada biten bir satır,
++       ötesindeki baytları beklerken bloke olmak yerine hemen teslim edilir; yeniden doldurmanın bedeli
++       sonraki satırın başında ödenir.
++   entry .framable   örtük kapsamdaki `Text is Framable by Linefeed` given'ı
++   entry .framableData   `Data is Framable by Linefeed` given'ı: baytları ham `\n` baytı üzerinden böler
++       Örtük kapsamdadır. Herhangi bir kod çözmeden önce 10 numaralı bayt üzerinden böler; böylece UTF-8 içerik asla bir karakterin
++       ortasından kesilmez; sonlandırılmamış son bir parça olduğu gibi verilir.
+
+@ 0 1 0 17fe30b1c214248c1b6ff1749950291f
++ entry .CrLf   satır başı ve satır beslemeyle biten satırların çerçeveleme uzlaşımı
+
+% 1 1 0 145b73a8f2d31a420f13a01e7116401d
+
+@ 0 5 0 1225fd68cb998476114a18d3716f9252
++       `frames[CrLf]`'in bir `Text` akışına uyguladığı uzlaşımı adlandıran sealed bir tür: her
++       çerçeve, ikisi de tüketilen `\r\n`'den önceki metindir; sonlandırıcısı olmayan son bir parça
++       olduğu gibi verilir. Ardından `\n` gelmeyen bir `\r` bir protokol
++       ihlalidir ve `Framing.Error(MissingLineFeed)` olarak bildirilir; bu yüzden given, kapsamda
++       çerçevelenmiş yineleyicinin tuttuğu bir `Tactic[Framing.Error]` gerektirir.
+
+% 2 1 0 13bb1301c9ebd10e0e3c6a1a1050cb66
+
+% 3 1 0 0cff337c002748960aabfaefdaa297b8
+
+% 4 1 0 14e7256774cea5be1d1f68c45dacc42f
+
+% 0 1 0 069ea1b5866efff318cc4c0befbdfe54
+
+% 1 1 0 075c88c381e2292b177e401f68c30cca
+
+@ 0 1 0 143c8c0972368e7c17a0d7ea444cad25
++   entry .framable   `Text is Framable by CrLf` given'ı; bir `Tactic[Framing.Error]` gerektirir
+
+@ 0 1 0 1523faff4a6928d50572924633f33720
++ entry .ContentLength   her gövdeden önce bir `Content-Length` başlık bloğunun geldiği çerçeveleme uzlaşımı
+
+% 1 1 0 0e3564d90561628213cb367d3305221f
+
+@ 0 9 0 07743c53ea38d30f0de59a4de2dd5ed4
++       `frames[ContentLength]`'in bir `Data` akışına uyguladığı uzlaşımı adlandıran sealed bir tür:
++       Language Server Protocol'ün temel protokolü ve onun türetildiği HTTP tarzı
++       çerçeveleme. Her ileti, her biri `\r\n` ile biten `Name: value` başlıklarından oluşan bir blok, boş bir
++       `\r\n` ve ardından `Data` olarak verilen tam `Content-Length` bayt gövdedir. Sayım,
++       belirtimin tanımladığı gibi *bayt* sayımıdır; çerçeveleyicinin `Data` üzerinde çalışıp metin kod çözmesini
++       çağırana bırakmasının nedeni budur: karakter saymak yalnızca ASCII için baytlarla
++       örtüşür ve çok baytlı herhangi bir UTF-8 gövdede akışı bozar. Başlık adları
++       büyük/küçük harf duyarsız eşleştirilir ve `Content-Length` dışındaki başlıklar (örneğin `Content-Type`)
++       atlanır.
+
+% 2 1 0 12d0a87f9f42272a1583d40fa735ae87
+
+% 3 1 0 1fa412d765958ac61805e5e43688afce
+
+% 4 1 0 13c90b87718f2d0c180b383b5c3384a7
+
+% 1 1 0 1f0d33ac9029de9b05c44d6992611c68
+
+% 0 1 0 07c9c22a5b80d5610c7ad5c18f49bcd9
+
+% 0 1 0 02b8a43376fc7ecf1033350b03ec4b74
+
+% 1 1 0 1a80d556dd2fa8b5188b88335729d612
+
+@ 0 4 0 176c00c3065130ed1bde4285f93eea5c
++       Sayısal bir `Content-Length` içermeyen başlık bloğu `Framing.Error(MalformedLength)` bildirir,
++       bir başlığın ya da gövdenin içinde biten girdi ise `Framing.Error(ShortRead)` bildirir; bu yüzden
++       given, çerçevelenmiş yineleyicinin tuttuğu bir `Tactic[Framing.Error]` gerektirir.
++   entry .framable   `Data is Framable by ContentLength` given'ı; bir `Tactic[Framing.Error]` gerektirir
+
+@ 0 1 0 0a7109e13fd0afc807add075fbc7be84
++ entry .LengthPrefix   her kayıttan önce dört baytlık big-endian bir uzunluğun geldiği çerçeveleme uzlaşımı
+
+% 1 1 0 11c65d5cd27b3fc40974977d13b338ba
+
+@ 0 4 0 0a940ac6b9664a741585c08cf9ed346c
++       `frames[LengthPrefix]`'in bir `Data` akışına uyguladığı uzlaşımı adlandıran sealed bir tür:
++       her kayıt, dört baytlık big-endian uzunluk ve ardından o kadar bayttır; `Data` olarak verilir.
++       `.encode` yazma yarısıdır, tek bir kaydın önüne aktarım için önek ekler; böylece çerçevelenmiş bir akış
++       okunabildiği gibi üretilebilir de; BinTEL iletileri taşıyan bir `Duplex` bu yolla çerçevelenir.
+
+% 2 1 0 0aff3c7c5f6f01bf0e48b3b1e5726bcd
+
+% 3 1 0 0c986d8620d0a681122a52d0e5e42a6f
+
+% 4 1 0 1d4791f9b022020e18c3ab1be9c1c971
+
+% 0 1 0 0a0df8633f29cc450b2ccc10b306f5c1
+
+% 0 1 0 0696122e1252c0ac074a8c983264a0da
+
+% 1 1 0 171d55f7c5cc4b0701b91bfcf6509e05
+
+@ 0 9 0 10d338907f73322e10331fc1971abc6b
++       Bir başlığın ya da kaydın içinde biten bir girdi `Framing.Error(ShortRead)` bildirir; bu yüzden
++       given, çerçevelenmiş yineleyicinin tuttuğu bir `Tactic[Framing.Error]` gerektirir. Uzunluklar,
++       her bayt kaydırılmadan önce maskelenerek okunur; böylece 128 bayt ya da daha büyük ya da
++       32767'den uzun bir kayıt, `Data`'nın işaretli baytlarına rağmen doğru çerçevelenir.
++   entry .encode   tek bir kaydın önüne dört big-endian bayt olarak uzunluğunu ekler
++       `LengthPrefix.encode(record)`, dört baytlık başlığın ve ardından kaydın `Data`'sıdır:
++       `.framable`'ın tersi ve uzunluk önekli bir akışın yazıcısının her kayıt için
++       çağırdığı şey.
++   entry .framable   `Data is Framable by LengthPrefix` given'ı; bir `Tactic[Framing.Error]` gerektirir
+
+@ 0 1 0 05a129c020ddf4061d986bf87d83207c
++ entry .Associable   bir oturum değerini yönettiği yanıtla eşleştiren bir tür sınıfı
+
+% 1 1 0 04b614026f4b238414125379cf0eced0
+
+@ 0 7 0 096888983312d0fb13804c53e878f325
++       `Self is Associable by Operand to Target`: `association(operand)` bir işlenenden bir oturum değeri
++       oluşturur ve `associate(session)(response)` o oturumu `Target` türündeki bir yanıta
++       ekler. Her yanıtı ait olduğu oturumla işaretlemesi gereken bir aktarım için bir kancadır
++       (MCP'nin bir yanıtı oturum kimliği başlığıyla işaretlemesi gibi); kütüphane
++       tür sınıfını bildirir, ancak hiçbir örneğini bildirmez.
++   entry #association   bir `Operand`'dan `Self` oturum değerini oluşturur
++   entry #associate   bir oturumu bir `Target` yanıtına ekler ve işaretlenmiş yanıtı döndürür
+
+@ 0 1 0 1fcc2ee040324fc21a2c040a184a99bf
++ entry .Rpc   uzak bir çağrının genel başarısızlığı olan `Rpc.Error`'ın evi
+
+% 1 1 0 01cb95cdccd2f97907487bea39354f38
+
+@ 0 7 0 10facd6a3377f8540a4eb121f2bd9f44
++       Object yalnızca `Rpc.Error`'ı tutar. Protokole özgü başarısızlıklar, her biri kendi aktarım biçiminin
++       bildirdiğini taşıyan `JsonRpc.Error` ve `Grpc.Error`'dır; `Rpc.Error` yalnızca bir
++       çağrının başarısız olduğunu söyler.
++   entry .Error   bir uzak yordam çağrısı başarısız olduğunda bildirilir: `↯/s.112.8` hatası
++       Hata `↯/s.112.8`: _the remote procedure call failed_. Daha fazlasını söyleyemeyen bir aktarım için,
++       ayrıntısız genel bir başarısızlık; `JsonRpc.Error` ve `Grpc.Error` eşin kodunu
++       ve iletisini taşır.
+
+@ 0 9 0 0d716715d1ba21000fcb9695e7ba4222
++ entry .rpc   `@rpc` ek açıklaması: bir arayüzün metodunu uzak yordam olarak işaretler
++     `@rpc def call(request: Ping): Pong`, `call`'un protokolün dışa açtığı bir metot olduğunu bildirir.
++     `JsonRpc.serve`, `JsonRpc#proxy`, `remote` ve `Grpc.remote` her biri bir arayüzün
++     `@rpc` metotlarını (miras aldıkları dahil) okur ve diğer her üyeyi yok sayar. Metodun
++     adı aktarımdaki metot adıdır — eğik çizgi içeren bir JSON-RPC adı ters tırnaklı bir
++     tanımlayıcı olarak yazılır: `` @rpc def `prompts/list`(…) `` — parametre adları bir
++     JSON-RPC `params` nesnesinin üyeleridir ve `Unit` sonucu, yanıt beklemeyen bir bildirimi
++     işaretler. Bir gRPC `@rpc` metodu tam olarak bir istek iletisi alır. Ek açıklama
++     `annotations` nesnesinde bildirilir ve dışa aktarılır.
+
+@ 0 7 0 139481e33424ec0f045021d30a1e0b69
++ entry .bare   `@bare` ek açıklaması: `params` değerinin tamamı olan bir JSON-RPC parametresi
++     Bir `@rpc` metodunun bir parametresini, bir `params` nesnesinin aynı adlı alanından değil,
++     `params` değerinin tamamından çözülmüş olarak işaretler; istemci tarafı da onu aynı şekilde
++     `params`'ın tamamı olarak gönderir. `params`'ı doğrudan tek bir türe çözülen yalın bir nesne olan
++     aktarım protokolleri içindir; örneğin LSP'nin `*/resolve` ailesi. Bir metot en fazla bir
++     `@bare` parametresi bildirebilir: ikincisi `JsonRpc#proxy` içinde bir derleme hatasıdır. Ek açıklama
++     `annotations` nesnesinde bildirilir ve dışa aktarılır.
+
+@ 0 1 0 1d044ad1bde91951017d95654230d3a4
++ entry .annotations   `@rpc` ve `@bare` ek açıklamalarının evi
+
+% 1 1 0 04e621464944ac1d0dbae72c8fea6bab
+
+@ 0 6 0 18b13a364ca9125313fe077762449a3a
++       İki ek açıklama paketin en üst düzeyinde değil burada bildirilir; böylece
++       büyük/küçük harf duyarsız bir dosya sisteminde `rpc`, `Rpc` ile aynı sınıf dosyası adını paylaşmaz;
++       ikisi de `obligatory`'ye ve `soundness` şemsiyesine dışa aktarılır; bu yüzden `@rpc` ve `@bare`
++       niteleme olmadan yazılır.
++   entry .rpc   bir arayüzün metodunu uzak yordam olarak işaretler; bkz. `obligatory.rpc`
++   entry .bare   bir parametreyi JSON-RPC `params` değerinin tamamı olarak işaretler; bkz. `obligatory.bare`
+
+@ 0 1 0 19faf76ab9d192e21602b758de2cc4ec
++ entry .JsonRpc   JSON-RPC 2.0: bir `@rpc` arayüzünden türetilen, HTTP ya da bir kanal üzerinden dağıtıcı ve istemci koçanı
+
+% 1 1 0 10e729884a2f28f706b99cdb15d0bdf6
+
+@ 0 9 0 100547103a84178a0d45aef4ceb95b80
++       `JsonRpc` iki şeydir. Bir **object** olarak JSON-RPC 2.0 araç takımıdır: `.serve`
++       `@rpc` metotlarından oluşan bir arayüzden bir dağıtıcı türetir; `.Request`, `.Response` ve
++       `.Failure` üç ileti biçimidir; `.failure` uyumlu bir hata yanıtı yazar;
++       `.call`, `.request`, `.notification`, `.outcome` ve `.answer` ise bir istemcinin
++       üzerine kurulduğu ilişkilendirme mekanizmasıdır. Bir **trait** olarak ise çift yönlü bir
++       bağlantıdır: bir protokol sınıfı `JsonRpc`'yi genişletir, eşin arayüzünü
++       `Origin`'i olarak adlandırır ve `#client`'ı (çağrıları bağlantının giden kanalında kuyruğa alınan,
++       o arayüzün bir koçanı), kendi iletileri için `#put`'u ve aktarımın boşaltması için `#outgoing`
++       ya da `#stream`'i edinir.
+
+% 2 1 0 0db83e3c081630d708d386d561e0f4ba
+
+% 3 1 0 1ec53f5a1e6e7f15180b7fe982065482
+
+@ 0 1 0 19f00fc56b7e1d6a101a839d14860dd9
++         label Uzak metotlardan oluşan bir arayüz
+
+% 1 1 0 13690aa4d70db9e10c5f6a31ea8f2921
+
+% 2 1 0 1b1589ee76c0abea001652545b8dc6b7
+
+% 3 1 0 0675ef31a7918d1e1b60971d251f4a81
+
+% 5 1 0 0c060c4a10f41ede0a3b241202f7814f
+
+% 6 1 0 1546347dc8c2565516ac4f788c8b3b8a
+
+% 8 1 0 1ea87b2e5f464f780d5e138bf3418197
+
+% 9 1 0 0620400443b9f1740462d8debe2b0e0a
+
+% 10 1 0 00650472f2900278017638622f5adf8b
+
+% 1 1 0 0bb48eb5e71a55341b767ae7f3520dbc
+
+@ 0 1 0 055d6e13f5e9df1a07dbb596f81b1737
++         label Bir gerçekleştirim bir dağıtıcıya dönüşür
+
+% 1 1 0 138be5bc30dd9d500434de6f573f7d7f
+
+% 2 1 0 1681facef18cf0180b2860514f592259
+
+% 3 1 0 1a58f390ee70c42f1bedeb19f853e252
+
+% 5 1 0 1bf366614e795f590bd14bbf74bb6806
+
+% 6 1 0 05ca2187a28cf6ba0d678a83242c336b
+
+% 8 1 0 1e44939d967c2f151e360de9585af0c1
+
+% 9 1 0 0116c057fd18963412c339a23c41f359
+
+% 10 1 0 10a6d7284ee4386a191080caa4e2d409
+
+% 12 1 0 1b7882cb29ef584a1e7e0da6eacf6791
+
+% 13 1 0 18ec0852909802dc08b508626035c163
+
+% 14 1 0 0db0248dd44505961fcf0e9deb21378f
+
+% 16 1 0 0c242aa1a146b26b0248d7c1ae3c36cc
+
+% 1 1 0 0e70b1634f9ae4d41967b9d534d1eb56
+
+@ 0 1 0 13358fb0d50226431007c0fb017ed1a5
++         label Bir istek dağıtılır ve yanıtlanır
+
+% 1 1 0 08ba1c16f02716f612d916a72e7b97f1
+
+% 2 1 0 074c372185377a6e15ee9629b5da19af
+
+% 3 1 0 0329e129353c85f117785c496252b812
+
+% 5 1 0 132b2f53e6429db7077938ec6b2cf535
+
+% 6 1 0 1020a08e5c174dda15d988de9f92e6c4
+
+% 8 1 0 072edcfa8dfd56440d895fc60b1255b8
+
+% 9 1 0 0555ae8e481926b2007e2b67d05e9b36
+
+% 10 1 0 17c24bc6b92ac47418d430d00355e8dd
+
+% 12 1 0 00655c9947ea301a1c9fcaa52c205277
+
+% 13 1 0 064b36dce536da9f1076b4e2f67af13c
+
+% 14 1 0 0e33462a49921d4c01b8512269c6017a
+
+% 16 1 0 06c85035b36c3f2518ff2ce16b927483
+
+% 18 1 0 040ed28eff949d7a00a284bfa126bb78
+
+% 19 1 0 04ecaf2166d6cf35121424256a561f3d
+
+% 1 1 0 0dc25ea83d18f7141e8ac4e88257fa30
+
+@ 0 1 0 1744e19c8efc76a9184f52b1a43747d9
++         label Bir bildirim dağıtılır ve hiçbir yanıt üretmez
+
+% 1 1 0 06fa76c6e0bceb9c16b1c23bdb9be86d
+
+% 2 1 0 19c817a9961e6d3715385de9c2f257f7
+
+% 3 1 0 102fdd4cce2a3bac02c84f90219ae827
+
+% 5 1 0 100497d4bbe62c921c20a1110edb48b4
+
+% 6 1 0 00483a5ba51032a410941373b6b23428
+
+% 8 1 0 1aabdd5731aa9b0e1ffe996c572b9bd1
+
+% 9 1 0 1156ae00bfd102ea170b1a2414ac2e62
+
+% 10 1 0 04cea3dda559cb4212c064afbf214849
+
+% 12 1 0 1cfb5a5bc9446bab1b28f29880f9ade8
+
+% 13 1 0 02f9078c2b7d0e2f1d5cc133e59996b6
+
+% 14 1 0 0fbb6328248dbf8c0a24006f067a7112
+
+% 16 1 0 15337713bc8046a5143593773f3abafd
+
+% 18 1 0 13ffc29b9e0510c50bd91a792915f796
+
+% 19 1 0 13a5fbb607069965184f999db45bdcc9
+
+% 0 1 0 0ffaa65478b8c361061cd4b3752949bc
+
+% 0 1 0 0ecc3830f3a0f2c90fa7c9eca7845c6c
+
+% 1 1 0 1eb86a172aaf360b126cbe5d26fccc80
+
+% 2 1 0 09dbeed81ab7a3091f2a8f87847a3e1a
+
+@ 0 10 0 116ab51a463d8ae51535f608b215d9da
++       Bir metodun parametreleri, isteğin `params` nesnesinin adla eşleşen üyeleridir; her biri
++       kendi türünün `Json.Decodable`'ı ile çözülür; bir `@bare` parametresi ise bunun yerine `params`
++       değerinin tamamıdır. Sonuç, türünün `Encodable in Json`'u ile kodlanır ve isteğin kimliğini
++       yansıtan bir `Response` içine sarılır. `Unit` döndüren bir metot bir bildirimdir ve
++       `Unset` ile yanıtlanır. Metodu arayüzde bildirilmemiş bir istek
++       `JsonRpc.Error(UnknownMethod)`, parametrelerinin kodu çözülemeyen bir istek ise bir
++       `Json.Error` fırlatır; her biri, sunum döngüsünün yakalayıp `.failure` ile (belirtimin sözcük dağarcığında `-32601`
++       ve `-32602`) yanıtlaması içindir. `method` üyesi olmayan bir ileti bir
++       yanıttır; dağıtıcı onu `.answer`'a yönlendirir ve onun için `Unset` döndürür; böylece tek bir
++       dağıtıcı çift yönlü bir akışı okuyabilir.
+
+@ 0 5 0 109459591e7dc8e91fae36a927744ca9
++       Dağıtıcı yalnızca gerçekleştirim üzerinde kapanır ve yalnızca kalıcı
++       yetenekleri tutar; bu yüzden bir görevden çağrılabilir. `.serve`'ün her açılımı her metot için
++       şema taşıyan bir kodeği satır içine yerleştirir ve çok büyük bir arayüz — Language
++       Server Protocol'ünki — JVM'nin sınıf başına sabit havuzunu aşabilir: onu
++       birkaç trait'e bölün, her trait için bir dağıtıcı türetin ve `.methods` ile yönlendirin.
+
+@ 0 9 0 0d9c29af31ab5f90124041b915c47456
++       **HTTP üzerinden.** `remote[Echo](url)`, bir HTTP rotasının arkasına yerleştirilmiş bir dağıtıcı için
++       istemcidir: her çağrı URL'ye bir `Request` POST eder ve `Response`'un kodunu çözer. **Bir
++       kanal üzerinden.** Uzun ömürlü çift yönlü bir bağlantı için — `ContentLength` ya da `Linefeed` ile
++       çerçevelenmiş standart akışlar, bir soket ya da bir MCP oturumu — bir sınıf
++       `JsonRpc` trait'ini genişletir; aktarımın yazıcısı `#outgoing`'i boşaltırken okuyucusu
++       gelen her belgeyi dağıtıcıya besler. `synesthesia`'nın `Mcp.Server`'ı böyle bir sınıftır;
++       `Origin = Mcp.Client` ile: `serve`'ü POST edilen her isteği `.serve` aracılığıyla dağıtır,
++       hataları `.failure` ile yanıtlar ve `Sse` olaylarından oluşan `#stream`'ini
++       `text/event-stream` olarak geri akıtır.
+
+% 0 1 0 1aaa155934d22d05151c5a8122692d3d
+
+% 1 1 0 0ac2c0e0c878a05d061ae7ccab3997df
+
+% 0 1 0 110d2606f44d246f1e9e78d92f9d1828
+
+% 0 1 0 091bece190e186611d4880daa5fe867a
+
+@ 0 6 0 1f2fd76ef3a6aab10cf148cd684f06c2
++   entry .serve   bir arayüz gerçekleştiriminden `Json => Optional[Json]` biçiminde bir dağıtıcı türetir
++       `JsonRpc.serve[Interface](implementation)`, `Interface`'in `@rpc` metotlarını okuyan ve
++       bir istek belgesinden yanıt belgesine bir fonksiyon döndüren bir makrodur —
++       bir bildirim için ya da `.answer`'a yönlendirilen bir yanıt için `Unset`. Sonuç türü
++       `Json ->{caps.any.only[Durable]} Optional[Json]`'dur: dağıtıcı yalnızca kalıcı
++       yetenekleri ve gerçekleştirimi tutar; bu yüzden bir görev tarafından tutulabilir.
+
+@ 0 13 0 1d38c97fd74e9f541f2d4f91d6e6e4d1
++       Makro, açılım noktasında her metodun sonuç türü için bir `Encodable in Json` gerektirir
++       — eksik olması metodu adlandıran bir derleme hatasıdır — ve her parametrenin
++       `Json.Decodable`'ını üretilen dağıtıcının içinde çağrı başına bir taktik altında celbeder; böylece eksik bir
++       kod çözücü, derleyicinin kendi "no given instance" iletisiyle `serve`
++       noktasında bildirilir. Bilinmeyen bir metot `JsonRpc.Error(UnknownMethod)` olarak, kodu çözülemeyen bir parametre
++       ise `Json.Error` olarak fırlatılır; sunum döngüsü bunları yakalayıp
++       `.failure` ile yanıtlar; açılım noktasında taktik gerekmez.
++   entry .methods   birkaç dağıtıcı arasında yönlendirme için bir arayüzün `@rpc` metotlarının adları
++       `JsonRpc.methods[Interface]`, arayüzün miras alınanlar dahil `@rpc` metot adlarından oluşan
++       bir `List[Text]`'tir. Tek bir dağıtıcı sınıfı için fazla büyük bir protokol, her alt arayüz için
++       `.serve` ile bir dağıtıcı türetir ve her isteği, `methods`'u isteğin `method`'unu içeren dağıtıcıya
++       yönlendirir; `exegesis` bunu LSP'nin yedi metot grubu için yapar.
++   entry .Request   bir değer olarak bir JSON-RPC istek ya da bildirim belgesi
+
+% 1 1 0 119f365b3c97037d0c7d70c57fee948d
+
+@ 0 14 0 1a2f4a0468568c43140558daafc8bfd5
++         `Request(jsonrpc, method, params, id)`: `jsonrpc` sürümü (`"2.0"`), `method`
++         adı, `params` belgesi ve bir bildirim için `Unset` olan `id`.
++         Companion nesnesinin `.decodable`'ı bir `Json`'dan bir tane okur; bu yüzden `safely(json.as[JsonRpc.Request])`
++         bir isteği bir yanıttan ayırt eder — yanıtın `method` üyesi yoktur ve kodu çözülemez
++         — ve `json.as[JsonRpc.Request].id` bir başarısızlıkta yansıtılacak kimliktir.
++     entry .decodable   örtük kapsamdaki `JsonRpc.Request is Json.Decodable` given'ı
++         Saf, fırlatan bir türetme çapası: `Json.Error`'ı kapsamlı bir taktik aracılığıyla bildirmek yerine
++         fırlatır; böylece celbetme taktiği yakalamadan `safely` içinde
++         celbedilebilir.
++     entry #jsonrpc   protokol sürümü, `"2.0"`
++     entry #method   metot adı
++     entry #params   parametreler: adlandırılmış üyelerden oluşan bir nesne ya da bir `@bare` parametresi için yalın bir değer
++     entry #id   ilişkilendirme kimliği ya da bir bildirim için `Unset`
++   entry .Response   bir değer olarak başarılı bir JSON-RPC yanıt belgesi
+
+% 1 1 0 03a01275090517001144b0fc008b54a3
+
+@ 0 8 0 0e4c8a077b33842904e2e925022f08ec
++         `Response(jsonrpc, result, id)`: sürüm, kodlanmış `result` ve yanıtladığı isteğin
++         `id`'si. `JsonRpc.serve` dağıttığı her istek için bir tane oluşturur; istekleri kendisi
++         yanıtlayan bir protokol (örneğin bir vekil) `JsonRpc.Response("2.0",
++         result, id).in[Json]` ile bir tane oluşturur. Bir hata bir `Response` değil, bir `JsonRpc.failure` belgesidir.
++     entry #jsonrpc   protokol sürümü, `"2.0"`
++     entry #result   metodun kodlanmış sonucu
++     entry #id   yanıtlanan isteğin kimliği
++   entry .Failure   bir JSON-RPC hata yanıtının `error` üyesi: bir kod, bir ileti ve isteğe bağlı veri
+
+% 1 1 0 0268f6e5d42442e1049b4ba0f5199057
+
+@ 0 3 0 0be9437a7dbb3a7113159504162ce501
++         `Failure(code, message, data)`, uyumlu bir eşin bir yanıtın `error` üyesine `result` yerine
++         koyduğu nesnedir. Kodlar belirtiminkilerdir ve bir
++         protokol bunların ötesinde kendi kodlarını tanımlayabilir:
+
+% 2 1 0 09c9e296603c81631f8fd7dfc680d35f
+
+% 1 1 0 0d7dd0325112f87c19cad5e0d58e7656
+
+@ 0 6 0 0d1da5523728fd4e1e682d9b1bd00c72
++         column  Anlam
++         row  -32700  JSON ayrıştırılamadı
++         row  -32600  geçersiz bir istek
++         row  -32601  bilinmeyen bir metot
++         row  -32602  geçersiz parametreler
++         row  -32603  bir iç hata
+
+% 1 1 0 0d90478489faa4831b5abe5d2f89db91
+
+@ 0 15 0 13affb388a77135c1e245c11675065db
++         `JsonRpc.failure` yanıt belgesinin tamamını bunun etrafında oluşturur; `JsonRpc.answer`
++         bir yanıttan onu geri okur ve `JsonRpc.receiveFailure`'a verir; orada
++         `JsonRpc.outcome` onu kodu ve iletiyi taşıyan bir `JsonRpc.Error(Failed)`'a
++         dönüştürür.
++     entry .decodable   örtük kapsamdaki `JsonRpc.Failure is Json.Decodable` given'ı
++         `JsonRpc.Request.decodable` gibi saf, fırlatan bir türetme çapası; bu yüzden
++         `safely(json.error.as[JsonRpc.Failure])` bir kullanım noktasında çalışır.
++     entry #code   sayısal hata kodu
++     entry #message   insanın okuyabileceği hata iletisi
++     entry #data   eşin eklediği başka herhangi bir ayrıntı ya da `Unset`
++   entry .failure   başarısız isteğin kimliğini yansıtan, belirtime uygun bir hata yanıtı belgesi
++       `JsonRpc.failure(code, message, id)` bir hata yanıtının `Json`'udur: hata
++       `error` üyesinde bir `.Failure` olarak taşınır, `result` üyesi yoktur ve `id`
++       başarısız isteğin kimliğini yansıtır — istek ayrıştırılamadığı ve kimliği bilinemediği için atlandığında
++       ise belirtimin gerektirdiği gibi açık bir JSON `null` olarak.
+
+% 2 1 0 18f43889d06676750883b59caee3e19e
+
+% 3 1 0 11e28b841bb1aa79024bb5d80384bf40
+
+% 0 1 0 10d6f7e0646a3ed70876a012b19a9826
+
+% 0 1 0 1bde9bbbacc964b11cad4d18135dab71
+
+% 1 1 0 13903722b44c908413f40a303d08c76c
+
+@ 0 46 0 1660d5f84df6337f1e47753ea2096121
++   entry .notification   bir `JsonRpc` kanalına ya da POST ile bir HTTP URL'sine bir bildirim gönderir
++       Her biri kimliksiz bir `Request` gönderen ve zaten sunulmuş bir `Promise[Unit]` döndüren
++       iki aşırı yükleme; çünkü bir bildirim yanıt beklemez.
++       `JsonRpc.notification(target: JsonRpc, method, payload)` belgeyi hedefin
++       giden kanalına koyar. `JsonRpc.notification(url: HttpUrl, method, payload)` onu URL'ye POST eder
++       ve yanıtı atar; kapsamda bir `Monitor`, bir `Probate` ve bir
++       `Online` gerektirir; bir bildirimin teslimi onaylanmadığından bağlantı, HTTP, medya türü ya da kesilme başarısızlığı
++       yok sayılır. `@rpc` istemci koçanları bir
++       `Unit` metodu için bunları çağırır.
++   entry .call   bir `JsonRpc` kanalında bir istek gönderir ve beklenecek `Pending` çağrısını döndürür
++       `JsonRpc.call(target, method, payload)` bir UUID kimliği üretir, bu kimlik altında bir söz kaydeder,
++       `Request`'i hedefin giden kanalına koyar ve kimlik ile sözden oluşan `.Pending` çiftini
++       döndürür. `.outcome` onu bekler; `.answer` yanıt geldiğinde onu yerine getirir ya da iptal eder.
++       Kimlik tutulur, çünkü bir hata yanıtı sözü yerine getiremez ve
++       kimlik aracılığıyla çağırana geri eşlenmelidir.
++   entry .request   bir `JsonRpc` kanalında ya da POST ile bir HTTP URL'sine, sonucun sözü olarak bir istek gönderir
++       İki aşırı yükleme. `JsonRpc.request(target: JsonRpc, method, payload)` kimliksiz `.call`'dur:
++       sonucun `Promise[Json]`'u; yanıt bağlantının okuyucusuna ulaştığında `.answer` onu
++       yerine getirir ya da eş bir hatayla yanıt verdiyse iptal eder (bu durumda
++       hata yalnızca `.Pending` üzerindeki `.outcome` aracılığıyla kurtarılabilir).
++       `JsonRpc.request(url: HttpUrl, method, payload)`, `Request`'i bir görev içinde URL'ye POST eder
++       ve sözü yanıt belgesiyle yerine getirir; kapsamda bir `Monitor`, bir `Probate` ve
++       bir `Online` gerektirir; bağlantı, HTTP, medya türü ya da ayrıştırma başarısızlığı
++       sözü iptal eder; böylece bekleyen çağıran bir `Async.Error` görür.
++   entry .outcome   bir `Pending` çağrının yanıtını bekler; eşin hatasını bir `JsonRpc.Error` olarak bildirir
++       `JsonRpc.outcome(pending)` sözü bekler; bir `Monitor` ve bir
++       `Tactic[JsonRpc.Error]` gerektirir. `result` içeren bir yanıt `Json` olarak döndürülür;
++       `error` içeren bir yanıt, çağıranın kendi sözcük dağarcığına eşlemesi için eşin kodu ve
++       iletisiyle birlikte `JsonRpc.Error(Failed, code, message)` olarak gelir; hiçbir hata kaydedilmeden
++       iptal edilen bir söz — bağlantı önce sona ermiştir — `JsonRpc.Error(Abandoned)`'dır.
++       Üretilen `#proxy` metotları bunu çağırır.
++   entry .answer   gelen bir yanıtı, kimliğe göre onu bekleyen `.call`'a yönlendirir
++       `JsonRpc.answer(json)` yanıtın `id`'sini ve `result` ile
++       `error`'dan tam olarak birini okur: bir `result` bekleyen sözü `.receive` ile yerine getirir, bir `error` ise
++       `.Failure`'ı kaydeder ve sözü `.receiveFailure` ile iptal eder. Okunabilir bir `id`'si olmayan bir belge
++       ya da hiçbir şeyin beklemediği bir kimlik yok sayılır. Bir `.serve` dağıtıcısı bunu `method` üyesi olmayan
++       her belge için çağırır; böylece bir bağlantının okuyucusu gelen her belgeyi
++       tek bir dağıtıcıya besleyebilir.
++   entry .receive   verilen kimliğe sahip bekleyen çağrıyı sonucuyla yerine getirir
++       `JsonRpc.receive(id, result)` `id` altında kaydedilmiş sözü tamamlar ve unutur;
++       bilinmeyen bir kimlik yok sayılır. Olağan çağıran `.answer`'dır.
++   entry .receiveFailure   verilen kimliğe sahip bekleyen çağrı için bir hata kaydeder ve onu iptal eder
++       `JsonRpc.receiveFailure(id, failure)` `.Failure`'ı `.outcome`'un bulması için saklar ve
++       `id` altında kaydedilmiş sözü iptal eder, çünkü bir hata yanıtı onu yerine getirecek bir sonuç
++       taşımaz. Olağan çağıran `.answer`'dır.
++   entry .Pending   yoldaki bir istek: ilişkilendirme kimliği ve yanıtının sözü
+
+% 1 1 0 0d9e68676dea64951feb6b21b5852b57
+
+@ 0 5 0 1d9895eb8aff3b37159a023a1db82d1d
++         `JsonRpc.call` tarafından döndürülür ve `JsonRpc.outcome` tarafından tüketilir. Kimlik sözün yanında tutulur,
++         çünkü bir hata yanıtı sözü yerine getiremez ve kimlik aracılığıyla geri eşlenir.
++     entry #id   isteğin gönderildiği UUID
++     entry #promise   `JsonRpc.answer`'ın sonuçla yerine getirdiği ya da bir hatada iptal ettiği söz
++   entry .Error   bir JSON-RPC işlemi başarısız olduğunda bildirilir: `↯/s.112.7` hatası
+
+% 1 1 0 057bca10a44fb127012c81e37b93fc0f
+
+@ 0 8 0 0027911dc4db33e01f727cd732bad5bc
++         Hata `↯/s.112.7`: _the JSON-RPC operation failed because `reason`_. Arayüzün bildirmediği bir metot için
++         bir `JsonRpc.serve` dağıtıcısı tarafından fırlatılır (`UnknownMethod`); eş bir hatayla yanıt verdiğinde
++         (`#code` ve `#detail` eşin `error.code` ve `error.message` değerlerini taşıyan `Failed`)
++         ya da sözü iptal edildiği için istek hiç yanıtlanmadığında (`Abandoned`)
++         `JsonRpc.outcome` tarafından — dolayısıyla üretilen her `#proxy` metodu tarafından —
++         bildirilir. Bir protokol istemcisi kendi hata sözcük dağarcığını koddan
++         kurtarır: bir LSP istemcisi `code`'u bir `Lsp.Error.Reason`'a eşler.
++     entry .Reason   işlemin neden başarısız olduğu
+
+% 0 1 0 0b726a6b693cfa3d1397bcb0614e8f8a
+
+% 0 1 0 15920f7dee8a2f5a06352777d80b0961
+
+@ 0 32 0 0b803d02144f8aee0663e3d77b94b0c0
++         never answered_. Numara, hatanın ayrıntı numarasıdır.
++     entry .communicable   her `JsonRpc.Error.Reason`'ı iletisi olarak görüntüler
++     entry #reason   işlemin neden başarısız olduğu
++     entry #code   hata aktarım üzerinden geldiğinde eşin `error.code`'u; aksi halde `Unset`
++     entry #detail   hata aktarım üzerinden geldiğinde eşin `error.message`'ı; aksi halde `Unset`
++   entry #client   çağrıları bu bağlantı üzerinden gönderilen, `Origin` arayüzünün bir koçanı
++       `proxy[Origin]`: `@rpc` metotlarının her biri bu örneğin giden kanalına bir `JsonRpc.Request` koyan
++       bir `Origin^`. Sonucu bir yetenektir, çünkü
++       bağlantıyı tutar.
++   entry #proxy   çağrıları bu bağlantı üzerinden gönderilen, herhangi bir `@rpc` arayüzünün bir koçanı
++       `proxy[Interface]`, `Interface`'i gerçekleştiren bir nesne oluşturan bir makrodur: her
++       `@rpc` metodu parametrelerini bir `params` nesnesi olarak (ya da bir `@bare` parametresini
++       `params`'ın tamamı olarak) kodlar, isteği `JsonRpc.call` ile bu örneğin kanalına koyar,
++       `JsonRpc.outcome` ile bekler ve sonucun kodunu, üretilen metodun içinde çağrının kendi taktiği altında
++       celbedilen türün `Json.Decodable`'ı ile çözer. Bir `Unit` metodu
++       bir bildirim gönderir ve hemen döner. Makro açılım noktasında bir `Monitor`
++       ve her parametre için bir `Encodable in Json` gerektirir; eşin bir hata yanıtı çağrıdan
++       `JsonRpc.Error(Failed)` fırlatır. Yüzeyi birkaç arayüze bölünmüş bir protokol
++       her arayüz için bir vekil oluşturur; hepsi tek giden kanalı paylaşır.
++   entry #put   bu bağlantının giden kanalına bir belge kuyruğa ekler
++       Koçanların oluşturmadığı iletiler için: bir protokolün kendisinin verdiği bir yanıt,
++       `JsonRpc.failure`'dan bir başarısızlık, sunucunun başlattığı bir bildirim.
++   entry #stop   giden kanalı sonlandırır; böylece `#outgoing` ve `#stream` boşaltıldıktan sonra biter
++       Kanalın bir okuyucusu, daha fazlasını beklemek yerine zaten konulmuş olanlardan sonra
++       tamamlanır. Zaten `stop()` adında bir üyesi olan bir alt sınıf onu geçersiz kılmalıdır.
++   entry #outgoing   aktarımın yazıcısının boşaltması için `Chain[Json]` olarak giden belgeler
++       Her erişimci paylaşılan kuyruğu yeni, tek sahipli bir görünüm aracılığıyla boşaltır: tek bir örnekte
++       `outgoing` ya da `stream` kullanın, ikisini birden değil.
++   entry #stream   bir `text/event-stream` yanıtı için `Sse` olayları olarak giden belgeler
++       Her belge, tek `data` satırı belgenin boşluksuz JSON gösterimi olan bir `Sse` olur;
++       `Sse.servable` bunu `text/event-stream` olarak sunar: MCP'nin akışa dönüştürülebilir HTTP aktarımının
++       sunucudan istemciye yarısı. Tek bir örnekte `stream` ya da `outgoing` kullanın, ikisini birden değil.
+
+@ 0 6 0 005b306c92fb955208f16c8a630834b0
++ entry .remote   `remote[Interface](url)`: her çağrıyı bir HTTP URL'sine POST eden bir JSON-RPC istemci koçanı
++     Bir HTTP rotasının arkasına yerleştirilmiş bir dağıtıcı için, `@rpc` metotlarından `Interface`'i gerçekleştiren
++     bir nesne oluşturan bir makro. Her metot parametrelerini bir `params`
++     nesnesi olarak kodlar, `JsonRpc.request` ile `url`'ye bir `JsonRpc.Request` POST eder, yanıtı bekler ve
++     `result`'ın kodunu sonuç türünün `Json.Decodable`'ı ile çözer; bir `Unit` metodu
++     `JsonRpc.notification` ile bir bildirim gönderir ve gönderildiği anda döner.
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 0 1 0 1a8ec18672c39e03185024ae675e9c25
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 1 1 0 149c77db45ac644f1a74f205bbafc35a
+
+% 2 1 0 00c648c4451d3840102b5a9ac5af6427
+
+% 0 1 0 1c1f3e45ded604af0bc729117e24f8f7
+
+% 0 1 0 059174723a298f9c186e2cbad03d1515
+
+% 0 1 0 11638efeb008c55609d015e26792ca37
+
+% 2 1 0 1b92696f897689ba1a719427b33c8f80
+
+% 3 1 0 109e179f2da37a521fae52f792b39466
+
+% 5 1 0 1628154c9fc5e5d81d9bcfc8b04c6455
+
+% 6 1 0 1c0aa24e5082690b1fb1f23a467e898f
+
+% 0 1 0 02c573240d33b38616e69334fc6d9971
+
+% 0 1 0 0a2a8d667154a8c80f795fb1eb7ca1fd
+
+% 0 1 0 19bd53717efe5eed1cf1c9f3d94081b9
+
+% 1 1 0 11f5997087bca1a30f765f8e613c24fd
+
+@ 0 5 0 1468e252ed4733e61f62a179ac5a8b3e
++     Açılım noktasında kapsamda bir `Monitor`, bir `Probate` ve bir `Online` bulunmalıdır — her birinin
++     eksikliği bir derleme hatasıdır — ayrıca her parametre için bir `Encodable in Json` ve her sonuç için bir
++     `Json.Decodable` gerekir. Bir bağlantı, HTTP ya da ayrıştırma başarısızlığı isteğin
++     sözünü iptal eder; üretilen metot bunu çağrıdan bir `Async.Error` olarak fırlatır.
++     HTTP yerine çift yönlü bir kanal üzerinden bir istemci için bkz. `JsonRpc#proxy`.
+
+@ 0 1 0 1228d0d85679ffb90aa97731bd254dfa
++ entry .Sse   sunucu tarafından gönderilen tek bir olay: olay adı, veri satırları, kimliği ve yeniden deneme aralığı
+
+% 1 1 0 0ab10a8695d98876158ce7286b7630ea
+
+@ 0 8 0 1fb235948a7291111074705467f7b428
++       `Sse(event, data, id, retry)` bir `text/event-stream`'in tek bir olayıdır: `event` adı
++       (ayarlanmadıkça `"message"`), `data` satırları ve isteğe bağlı `id` ile milisaniye cinsinden
++       `retry` aralığı. Companion nesnesi akışı okumak ve yazmak için her şeyi tutar:
++       `.framable` bir metin akışını boş satırlardan olaylara böler, `.decodable` bir
++       olayın alanlarını ayrıştırır, `.encodable` birini görüntüler, `.servable` bir `Chain[Sse]`'yi
++       akışlı bir HTTP yanıtı olarak sunar; `.jsonEncodable` ve `.textEncodable` ise bir
++       JSON belgesinden ya da bir metin satırından bir olay oluşturur. `Sse.Source`, son gördüğü kimlikle
++       yeniden bağlanan bir istemci için olayların yeniden oynatılabilir bir arabelleğidir.
+
+% 2 1 0 06d146a9bcda11fd07f0eb18d111784d
+
+% 3 1 0 188b17d6ee19b4881d9aeea6766665df
+
+@ 0 1 0 10630a5e204a38121af89e256906d263
++         label Bir olay akışının metni
+
+% 1 1 0 043cc594da2b334603d4862be80ffae2
+
+% 2 1 0 0c9255001deda2d6193f81b60146bf5e
+
+% 3 1 0 18ea2d6076e455591c071d1d1a4a9da2
+
+% 5 1 0 125890a7a2d1bce51376b6d2a72164c9
+
+% 1 1 0 15ad0e7c1eb3cb680ff73f28fad50add
+
+@ 0 1 0 09b4ea18cc89849a13583744845154d1
++         label Her boş satırda olaylara çerçevelenmiş
+
+% 1 1 0 0632a021a393d3fb0da72990650cbcdb
+
+% 2 1 0 1a84ef9afe1eeb1e147fd974b9832b01
+
+% 3 1 0 0c5e44e5c48994e0177e91900bfc9abd
+
+% 5 1 0 0675c07744881d0f11b4ec931b434922
+
+% 0 1 0 15dee661d85d37eb174ba6d4e1026c77
+
+% 0 1 0 0859dfacf01525f1155350716510fef1
+
+% 1 1 0 06fdd9c673ac3c1a11898a702f3b2643
+
+@ 0 1 0 1b3fb89c8892cd6001cc74582b6d8336
++         label Her olayın kodu alanlarına çözülmüş
+
+% 1 1 0 1fc44a804b47f931055e83dcef3b5a2d
+
+% 2 1 0 1451d1bf73e8ac3a1659b3e7a9990e1e
+
+% 3 1 0 05df0e09992aef7c060ea3e346b2c37b
+
+% 5 1 0 1d84ff1bca43471f0f91a80eac204e07
+
+% 0 1 0 08ec8e3b17b5d32b0b976211a164b6f7
+
+% 0 1 0 063224d02abdea150210021c113a1cbc
+
+% 1 1 0 0311bed8e49ea4b0046afbe99ef47607
+
+% 2 1 0 1d14b26503ea4fe702dd1d6137a3c058
+
+@ 0 3 0 0cc34dc080dfed4414114926fe96050c
++       Bir `JsonRpc#stream`, bir bağlantının giden belgelerinden oluşan bir `Chain[Sse]`'dir; bir
++       MCP sunucusu bildirimlerini istemciye bu yolla akıtır; `Sse.servable` ise bir HTTP işleyicisinin
++       bu zinciri yanıt olarak döndürmesini sağlayan given'dır.
+
+% 0 1 0 150fa6533cf08426038d26901519e6a3
+
+% 1 1 0 0c5d1c57b6db92ba1e0c2c5277254138
+
+@ 0 27 0 06abfb524adcb3931940ea4fff6a095b
++   entry .servable   bir `Chain[Sse]`'yi akışlı bir `text/event-stream` HTTP yanıtı olarak sunar
++       Örtük kapsamdaki `Chain[Sse] is Servable` given'ı: bir
++       `Chain[Sse]` döndüren bir HTTP işleyicisi, her olayın UTF-8 ile kodlanmış `.encodable` metninden oluşan akan bir gövdeyi
++       `text/event-stream` medya türü altında gönderir ve her olayı zincir onu verdikçe teslim eder.
++   entry .framable   `Text is Framable by Sse` given'ı: olay başına bir çerçeve, boş satırlardan bölünmüş
++       Örtük kapsamdadır; `text.frames[Sse]` her olayın satırlarını, onu sonlandıran boş satır olmadan
++       tek bir `Text` olarak verir; sonlandırıcı boş satırı olmayan son bir olayı da olduğu gibi
++       verir. Başarısız olamaz. Çerçevelerin kodu ardından `.decodable` ile çözülür: `frame.as[Sse]`.
++   entry .decodable   bir olayın `field: value` satırlarını bir `Sse`'ye ayrıştırır; bir `Tactic[Sse.Error]` gerektirir
++       Örtük kapsamdaki `Sse is Decodable in Text` given'ı; bu yüzden `text.as[Sse]` çerçevelenmiş
++       bir olayı okur. Her satır, iki noktadan sonra isteğe bağlı tek bir boşlukla `field: value` biçimindedir;
++       `event` adı ayarlar, her `data` satırı sırayla eklenir, `id` metin olarak tutulur ve
++       `retry` bir `Long` olarak ayrıştırılır. İki nokta içermeyen bir satır `Sse.Error(MalformedField)`,
++       bilinmeyen bir alan adı `Sse.Error(UnknownField)`, sayısal olmayan bir `retry` ise
++       `Sse.Error(BadRetryValue)` bildirir; bir çerçevedeki her hata bildirilir ve herhangi bir hata içeren çerçeve
++       asla yarı doldurulmuş bir olay olarak teslim edilmez.
++   entry .encodable   bir `Sse`'yi aktarım metni olarak görüntüler: `event:`, `data:`, `id:` ve `retry:` satırları, ardından boş bir satır
++       Örtük kapsamdaki `Sse is Encodable in Text` given'ı: `sse.encode` şunlardan oluşur: `event: name`,
++       her veri satırı için bir `data: line`, ayarlandıklarında `id: …` ve `retry: …`; her biri `\n` ile biter ve
++       olayı bitirmek için son bir `\n` gelir. `.servable` sunduğu her olay için bunu yazar.
++   entry .jsonEncodable   bir `Json` belgesinden bir `Sse` oluşturur: verisi boşluksuz JSON olan bir `message` olayı
++       Örtük kapsamdaki `Json is Encodable in Sse` given'ı: bir `Sse` olarak `json.encode`'un
++       olay adı `message`'dır ve belgenin boşluksuz gösteriminden oluşan tek bir veri satırı vardır;
++       `Sse.Source#put(json)`'un sakladığı ve `JsonRpc#stream`'in ürettiği budur.
++   entry .textEncodable   bir `Text`'ten bir `Sse` oluşturur: tek veri satırı metin olan bir `message` olayı
++       Örtük kapsamdaki `Text is Encodable in Sse` given'ı; bu yüzden `Sse.Source#put(t"…")` çalışır.
++   entry .Error   sunucu tarafından gönderilen bir olay geçerli olmadığında ya da bir yeniden oynatma bir kaynağın arabelleğini aştığında bildirilir: `↯/s.112.5` hatası
+
+% 1 1 0 1d4fe11890f19e7602ee3f40365523d6
+
+@ 0 7 0 0c898753b5b056260f36d5638585b177
++         Hata `↯/s.112.5`: _the server-sent event was not valid because `reason`_.
++         `Sse.decodable` tarafından bozuk bir satır (`MalformedField`), bilinmeyen bir alan adı
++         (`UnknownField`) ya da tamsayı olmayan bir `retry` (`BadRetryValue`) için, istenen yeniden oynatma kaynağın
++         kapasitesinden daha geriye uzandığında ise `Sse.Source#stream` tarafından
++         (`CapacityExceeded`) bildirilir.
++     entry .Reason   olayın ya da yeniden oynatmanın neden geçerli olmadığı
++         Numara, hatanın ayrıntı numarasıdır:
+
+% 3 1 0 1d443b425db050651557c15cff807ee8
+
+@ 4 1 0 005c28d0a4e95d7f04da95df7f047c41
++         column  Durum
+
+% 5 1 0 15f451ab1caba1f70fa24193513851dd
+
+@ 6 2 0 18bc1dae84c32bd41b32da1463652ba4
++         column  İleti
++         column  Not
+
+% 0 1 0 1f06d451e2d932271836a1aafa15672b
+
+% 0 1 0 05a311f96df4a68d14b645f6587f6857
+
+% 0 1 0 05ab5e21aaafc17a09f670f490448441
+
+% 0 1 0 001416a8b2b403c300d3853be107d8df
+
+% 1 1 0 0cb98cc39c17e78100d2b08c3d085e0a
+
+@ 0 3 0 1949e8aea82b0c3b0632008ca9f868a9
++     entry .communicable   her `Sse.Error.Reason`'ı iletisi olarak görüntüler
++     entry #reason   olayın ya da yeniden oynatmanın neden geçerli olmadığı
++   entry .Source   yeniden bağlanan bir istemci için, kimlikle numaralandırılmış, yeniden oynatılabilir bir olay arabelleği
+
+% 1 1 0 1e6577b9cd04d2181c7def95f73d80f9
+
+@ 0 5 0 1551284250a21e350c40cba1332051ab
++         `Sse.Source(capacity)` son `capacity` olayı bir halkada tutar ve bunların canlı bir
++         akışını besler. `#put` her olayı sıra numarasıyla `id`'si olarak damgalar;
++         `#stream(start)` ise `start` kimliğinden sonraki olayların zinciridir — önce halkadan yeniden oynatılır,
++         ardından konuldukça canlı olarak gelir; protokolün gerektirdiği yeniden bağlanma
++         davranışı budur: bir istemci gördüğü `Last-Event-ID`'yi gönderir ve kaynak oradan devam eder.
+
+% 2 1 0 145619edf69056d400cf10ad7765c12a
+
+% 3 1 0 14ff874b57ef3c5e13c70caa31c2c9e6
+
+% 4 1 0 0ed05fcf289a8cd31b3105aa077f1bf1
+
+% 0 1 0 14507dc1b739096a0d7255100d423f11
+
+% 0 1 0 1293f89741b811cc14c375e21da725a9
+
+% 0 1 0 1ba29754a636195c130bef1285288a96
+
+% 0 1 0 0b3951b9bfe2dd960b3f685ae8c7b4d6
+
+% 0 1 0 0980ce4c3008e1731b56c486b317a0d9
+
+% 1 1 0 03f6bb3df693f9451a9249ec77c3dca1
+
+@ 0 17 0 1b1cfa8db70d0b0a08b2b71afae6a356
++         Kaynak eşzamanlanmıştır; bu yüzden olaylar herhangi bir iş parçacığından konulabilir; ancak başlangıçlı her
++         `#stream(start)` çağrısı canlı makarayı değiştirir ve önceki tüketicinin akışını
++         sonlandırır; bu yüzden bir kaynak bir seferde tek bir tüketiciyi besler.
++     entry #put   bir olayı saklar ve yayımlar; onu sıra numarasıyla kimliği olarak damgalar
++         `put(value)`, `Encodable in Sse` olan herhangi bir şeyi — bir `Text`, bir `Json` ya da bir `Sse` — alır,
++         `id`'sini sonraki sıra numarasına ayarlar, onu halkada tutar (`capacity` aşıldığında en eskisini
++         çıkararak) ve canlı akışa gönderir.
++     entry #stream   son görülen bir kimlikten sonraki olaylar; önce arabellekten yeniden oynatılır, ardından canlı
++         Bir başlangıç kimliğiyle `stream(start)`, kimliği `start`'tan büyük olan her arabelleğe alınmış olayı
++         yeniden oynatır, ardından sonradan konulan her olayla, bir `Chain[Sse]` olarak devam eder;
++         `start`'tan bu yana `capacity`'den fazla olay konulmuşsa `Sse.Error(CapacityExceeded)` bildirir,
++         çünkü yeniden oynatmada bir boşluk olurdu. Başlangıç olmadan yalnızca canlı
++         olaylardır. Bir yeniden oynatma başlatmak, önceki her tüketicinin akışını sonlandırır.
++   entry #event   olay adı; akış bir ad vermedikçe `message`
++   entry #data   veri satırları, sırayla; bir tüketici bunları yeni satırlarla birleştirir
++   entry #id   akış bir tane ayarladıysa olay kimliği; istemci bunu `Last-Event-ID` olarak geri gönderir
++   entry #retry   akış bir tane ayarladıysa milisaniye cinsinden yeniden bağlanma aralığı
+
+@ 0 1 0 129409bc5d6cd2a409d9ae99d05c99f0
++ entry .internal   `JsonRpc.serve`, `JsonRpc.methods`, `JsonRpc#proxy` ve `remote` ardındaki makro gerçekleştirimleri
+
+% 1 1 0 11d5a1855a0bd8ad14b75aafb12cb844
+
+% 2 1 0 1d70faa39fe80a750e5d9444ce619a36
+
+@ 0 7 0 09637ca10cde2739131d80ba7db3705d
++       Doğrudan kullanım için değildir: object, JSON-RPC makrolarının kararlı bir yuvası olsun diye vardır.
++       Her biri bir arayüzün `@rpc` metotlarını (miras alınanlar dahil) okur ve
++       `JsonRpc` ile `remote`'un yerleştirdiği kodu üretir.
++   entry .methodNames   `JsonRpc.methods` ardındaki makro: bir arayüzün `@rpc` metot adları
++   entry .dispatcher   `JsonRpc.serve` ardındaki makro: metot adları üzerinde, her birini çözen ve kodlayan bir eşleme
++   entry .remote   `remote` ardındaki makro: arayüzü HTTP POST'ları üzerinden gerçekleştiren bir nesne
++   entry .client   `JsonRpc#proxy` ardındaki makro: arayüzü bir kanal üzerinden gerçekleştiren bir nesne
+
+@ 0 1 0 03dcc7a2b6de0784089d290c679b093b
++ entry .Grpc   HTTP/2 üzerinden gRPC: kanallar, uç noktalar, kanonik durumlar, ileti çerçeveleme ve türetilmiş koçanlar
+
+% 1 1 0 0f9b0020c82a295b0db060eab220a7de
+
+@ 0 8 0 14f59bc2aa3e4bc40e5fea9ae14c2a67
++       `Grpc`, gRPC sözcük dağarcığını — `Status`, `Method`, `Metadata`, `Endpoint`,
++       `Channel`, `Error` ve `Framing` — tek bir ad altında toplar; tıpkı `telekinesis`'in türlerini
++       `Http` ve `Http2` altında toplaması gibi. Bir `Grpc.Channel`, her çağrının çoğullanmış tek bir akış
++       açtığı, tek ve kalıcı bir HTTP/2 bağlantısıdır: istek, uzunluk önekli tek bir
++       Protocol Buffers iletisidir; yanıt tek bir ileti (`Channel#unary`) ya da tembel biçimde
++       kodu çözülen bir ileti dizisidir (`Channel#serverStreaming`) ve kanonik durum
++       yanıtın `grpc-status` kuyruk başlığında gelir. `Grpc.remote`, bir kanal üzerinden `@rpc` metotlarından oluşan
++       bir hizmet arayüzü için türlendirilmiş bir koçan türetir; böylece bir çağrı bir metot çağrısıdır.
+
+% 2 1 0 197ae190836cac7d0147eca91d242e73
+
+% 0 1 0 0ff09fd85a6fbb540f3b2a2530c17d7e
+
+% 1 1 0 10f090fe19e7ee750458b0e6da583f6b
+
+% 1 1 0 05e58c57513ff4fb1664b4fb5914cddd
+
+% 2 1 0 04ea60e84068f7921bdf4ecb54884444
+
+% 0 1 0 0501b13bd2211d43198087765cafdd33
+
+% 0 1 0 0e73e7682d74a82f06278b1faec7f952
+
+% 0 1 0 0b1a7e211e92884b152d013f713fb2b2
+
+% 0 1 0 099cc1f5b3c02f8d103cd6a42f21344b
+
+% 0 1 0 08f5b05833287b1618a12d159d43d9ad
+
+% 0 1 0 12c65388be6c9cba0f41551ac4c2f48c
+
+% 0 1 0 11456b760a806ff90248e5c1f27698dd
+
+% 0 1 0 1dfe7bdbf2cbdaea1da06ac1ccaab8bd
+
+% 0 1 0 06ebef5403ea94af1a20eba023d619b7
+
+% 0 1 0 09545cd0bdf4771e04d278b7e462a8cb
+
+% 0 1 0 1607e1b04c0c531e167bacdb8f38df29
+
+% 0 1 0 1a650a14ba7e2b220ea0cb0fe7e0940c
+
+% 1 1 0 039ed632a320dea006f6295022ccb505
+
+@ 0 8 0 1eaa359dc59cad7e186e857b9f1b3eb7
++       İletiler, case class'lar için türetilen `locomotion`'ın `Encodable in Protobuf` ve
++       `Decodable in Protobuf`'ı ile kodlanır ve çözülür. İstek her zaman tek bir iletidir:
++       istemci akışlı ve çift yönlü çağrılar bir `Http2` geliştirmesini beklemektedir. Bir kanal
++       ortamdaki `Monitor`'ü tutan bağlantısını tutar; bu yüzden bir kanal bir yetenektir
++       ve bir `supervise` kapsamı içinde yaşar; `Grpc.Endpoint(…).session: channel ?=> …` ise
++       onu bunun yerine bir bloğa kapsamlar ve blok bittiğinde bağlantıyı kapatır. `Ok` olmayan bir durum,
++       200 olmayan bir HTTP durumu, kesik bir gövde ya da hiç ileti içermeyen bir yanıt,
++       `status`'u kanonik `Grpc.Status` olan bir `Grpc.Error` bildirir.
+
+% 0 1 0 0dcb6423fd3698930e5256943b3381b4
+
+% 1 1 0 132def176c7657fc0546d41a2cab4384
+
+% 1 1 0 1519932a1c29406004316c37e738bee8
+
+@ 0 1 0 1ac33d7b84241ef6112487a86b29fb74
++   entry .Status   `grpc-status` kuyruk başlığında taşınan on yedi kanonik gRPC durum kodu
+
+% 1 1 0 09958014b99aedf60e5621892f3606f8
+
+@ 0 2 0 036163aef45f4a7315a46077b3dec7b6
++         Her biri sayısal `#code`'u olan kanonik kodların bir enum'u: `Ok` (0) başarıdır ve
++         diğer her biri bir başarısızlıktır — `Cancelled` (1), `Unknown` (2), `InvalidArgument` (3),
+
+% 0 1 0 088f2a81fe1a9a041e55aedfee11ae14
+
+% 0 1 0 0e9254c59dfc74d510b500753d3d025f
+
+@ 0 10 0 17859c917134cb7b182dad0e8cc5d2fe
++         `Unimplemented` (12), `Internal` (13), `Unavailable` (14), `DataLoss` (15) ve
++         `Unauthenticated` (16). Bir `Grpc.Error` sunucunun döndürdüğü durumu taşır; böylece
++         çağıran onun üzerinde eşleme yapar: `case Grpc.Error(Grpc.Status.NotFound, _) => …`.
++         Kanalın kendisinin saptadığı aktarım düzeyindeki bir başarısızlık `Internal` olarak bildirilir.
++     entry .of   sayısal bir kodun durumu ya da tanınmayan bir kod için `Unset`
++         `Grpc.Status.of(5)`, `Grpc.Status.NotFound`'dur. Bir kanal `grpc-status`
++         kuyruk başlığını bununla okur; eksik ya da tanınmayan bir kodu `Unknown` olarak ele alır.
++     entry .communicable   `Grpc.Error`'ın iletisi için bir durumu adı olarak görüntüler
++     entry #code   sayısal kod, `0` ile `16` arası
++   entry .Method   tam nitelikli bir gRPC metodu: bir hizmet adı ve bir rpc adı
+
+% 1 1 0 096e4c6515d3c2291d39d4b84aae34a5
+
+@ 0 9 0 1325013890d4089414e365b34a5ad6bf
++         `Grpc.Method(service, rpc)` bir metodu, aktarımın ona HTTP/2
++         `:path` `/<package>.<Service>/<Method>` ile seslendiği biçimde adlandırır — `/grpc.health.v1.Health/Check` için `Grpc.Method(t"grpc.health.v1.Health",
++         t"Check")`. `Channel#unary` ve
++         `Channel#serverStreaming` bir tane alır; `Grpc.remote` her `@rpc` metodu için
++         hizmet adından ve metodun kendi adından bir tane oluşturur.
++     entry #service   tam nitelikli hizmet adı: paket ve `Service`
++     entry #rpc   metodun hizmet içindeki adı
++     entry #path   HTTP/2 `:path`'i, `/service/rpc`
++   entry .Metadata   özel çağrı üst verisi: çağrıyla birlikte HTTP/2 başlıkları olarak gönderilen anahtar/değer çiftleri
+
+% 1 1 0 070b0fcc04b7b17a0d1a8b012e8da516
+
+@ 0 6 0 02ad4658da297dfb0a7fb949aef24795
++         `Grpc.Metadata(entries)`, gRPC sözde başlıklarının yanında gönderilen başlık adı ve değer çiftlerinden
++         oluşan bir listedir — containerd'nin `containerd-namespace`'i, bir yetkilendirme belirteci. Bir
++         kanalın `defaults`'u her çağrıyla gönderilir ve bir çağrının kendi üst verisi
++         bunların ardına eklenir.
++     entry #entries   başlık adı ve değer çiftleri, sırayla
++   entry .Endpoint   bir gRPC uç noktası: kapsamlı bir kanalın hedefi, `Grpc.Endpoint(…).session`
+
+% 1 1 0 140e1e3f5717388f0562df2632e985ef
+
+@ 0 7 0 0b4ba86507be99e4156c1e109c11f5a6
++         `Grpc.Endpoint(endpoint, defaults)` bir `Http2.Endpoint`'i — TCP `Endpoint`'i ya da bir Unix soketi gibi
++         `Connectable`, `Showable` herhangi bir adresi — her çağrının taşıması gereken `Metadata` ile
++         eşleştirir. Tek kullanımı bir oturumun konusu olmaktır: companion nesnesinin
++         `.sessional` given'ı onu `Sessional` yapar; böylece `Grpc.Endpoint(…).session: channel ?=> …`
++         HTTP/2 bağlantısını açar, el sıkışmayı tamamlar, bloğa bir `Grpc.Channel^` ödünç verir
++         ve blok bittiğinde bağlantıyı kapatır — oysa `Grpc.Channel.apply`
++         bağlantısını çevreleyen `supervise` kapsamı bitene kadar açık tutar.
+
+% 2 1 0 0a6e62180f97c73312228ca23939b932
+
+% 3 1 0 13b3eb261bceeed81f8332df75de9ce9
+
+% 4 1 0 1da145652dfff2a9020a803c9e27045c
+
+% 5 1 0 12e355363e3784a306a9821e6b3680d1
+
+% 6 1 0 19a9ce7bb78684461e848cb465108e6a
+
+% 7 1 0 0cbc51aaa049d8d30523c120a4c2816d
+
+% 8 1 0 0d829c04f0cad5ee1fd4b4d6dc6b9f1b
+
+% 0 1 0 1cc3b0e519c77d4c1c98c05c46dfe672
+
+% 2 1 0 0962506583a0991f035adf6c7aeaefad
+
+% 3 1 0 09ef38a3e68c015012861e4f59c87e25
+
+% 5 1 0 1f8660474e5d317a1c5e0c9252cb8a84
+
+% 0 1 0 0c4809ceeab50ae11a2d49c014ebb97f
+
+% 0 1 0 1782753e3b0e8ba404948b2f6e5a64f7
+
+% 0 1 0 076b0b5c257e608402adb47ec1f55e76
+
+% 1 1 0 0bedf1a1641ebe621359bd5ecc29e843
+
+@ 0 16 0 0ff0f4f9433c31151f643b7e1e6f0530
++         Kanal bloğun yeni bir yeteneğidir: onu ya da onu yakalayan herhangi bir şeyi
++         bloktan döndürmek yakalama denetleyicisi tarafından reddedilir.
++     entry .sessional   bir `Grpc.Endpoint`'i kapsamlı bir kanal oturumunun konusu yapan given
++         `Connectable`, `Showable` herhangi bir uç nokta türü için örtük kapsamdaki bir
++         `GrpcSessional[endpoint]`. Kapsamda bir `Monitor`, bir `Probate`, bir `Tactic[Async.Error]`, bir
++         `Tactic[Socket.Error]` ve bir `Socket.Event is Loggable` gerektirir ve bunları yakalar,
++         çünkü bağlantının okuyucu ve yazıcı daemon'ları bunların altında çalışır.
++     entry #endpoint   bağlanılacak HTTP/2 uç noktası
++     entry #defaults   kanaldaki her çağrıyla gönderilen üst veri
++   entry .remote   `Grpc.remote[Interface](channel, service)`: bir kanal üzerinden türlendirilmiş bir istemci koçanı
++       `@rpc` metotlarından `Interface`'i gerçekleştiren bir nesne oluşturan bir makro; metotların her biri
++       tam olarak bir istek iletisi almalıdır. Bir değer döndüren metot bir
++       `Channel#unary` çağrısı, bir `Chain[Response]` döndüren ise bir `Channel#serverStreaming`
++       çağrısı yapar. Her birinin `:path`'i, verilen tam nitelikli proto hizmet adından ve metodun
++       kendi adından oluşan `/service/method`'dur; bu yüzden `Grpc.remote[Echo](channel, t"echo.Echo")`
++       `call`'u `/echo.Echo/call`'a gönderir.
+
+@ 0 7 0 161ebc13a1fc3cc800bbde8060840e79
++       Protocol Buffers kodekleri (her istek için `Encodable in Protobuf`, her yanıt için `Decodable in
++       Protobuf`) ve çağrının yetenekleri — bir `Monitor` ile
++       `Grpc.Error`, `Http2.Error`, `Async.Error` ve `Protobuf.Error` için taktikler — `remote`
++       çağrı noktasında celbedilir; bu yüzden bunların kapsamda olduğu yerde çağrılmalıdır; koçanın metotları
++       ardından arayüzün yalın imzalarına sahip olur ve başarısız bir çağrı orada yakalanan
++       taktik aracılığıyla fırlatır. Sıfır ya da birkaç parametreli bir metot bir derleme hatasıdır.
++   entry .Channel   tekli ve sunucu akışlı çağrılar için, tek ve kalıcı bir HTTP/2 bağlantısı üzerinden bir gRPC kanalı
+
+% 1 1 0 19c1bbff87a7cc9e0e96221172a39c9b
+
+@ 0 9 0 08b512b08c6f6d950101e9101bc33202
++         Bir `Channel`, bir `Http2.Connection`'ı, gönderilecek `:authority`'yi ve her çağrının taşıdığı
++         `Metadata`'yı sarar. `Channel.apply(endpoint)` bir `supervise` kapsamı içinde bir kanal açar ve
++         bağlantısını kapsam bitene kadar açık bırakır; `Grpc.Endpoint(…).session` bir kanalı
++         bir bloğun süresince ödünç verir. Her çağrı tek bir HTTP/2 akışıdır: metodun
++         `:path`'ine `content-type: application/grpc+proto`, `te: trailers` ve üst veri
++         başlık olarak bulunan bir `POST`, tam olarak bir `Grpc.Framing` önekli iletiden oluşan bir gövde ve
++         iletilerinin çerçevesi gövdeden çözülen, durumu ise kuyruk başlıklarının (ya da Trailers-Only bir yanıt için
++         başlıkların) `grpc-status` ve `grpc-message` alanlarından okunan bir
++         yanıt.
+
+% 2 1 0 1118f39a777bd87101f009dfc5ef24df
+
+% 3 1 0 0adb407da6200e351f99c749fda76171
+
+% 4 1 0 063c24f7cc38880a01f699e20b6eef9e
+
+% 5 1 0 12920f0a336b33441c43aaed2671953d
+
+% 6 1 0 0ccc17e545a24c8708c6f6413fc6c0f3
+
+% 7 1 0 091f46d74d2e14b80a56bed22401979a
+
+% 8 1 0 0f49ad4fd599fae6070fc65515cab38f
+
+% 2 1 0 1ad1c811aec9cc511ccc81fc833d54b0
+
+% 3 1 0 06e1821c853b76b61d160a272a3637cc
+
+% 5 1 0 023bb0a9c45ffb8404872eb364bd8182
+
+% 0 1 0 0ff26a3025010e07007c9a9ca28fa52c
+
+% 0 1 0 150b0f3d47e77784004f31c745c5d90f
+
+% 0 1 0 1a50ab14d13ba2b2095c56e2cf0d62dc
+
+% 0 1 0 17bbd7974fee50e51fc638095207eb4b
+
+% 1 1 0 10216f9ac7bec56314420f3b4892506b
+
+@ 0 29 0 0d2e3cf00999514c0a5e0624965bf874
++         Bir kanal bir yetenektir (`Channel^{monitor, caps.any}`), çünkü bağlantısı
++         ortamdaki `Monitor`'ü tutar. `new Channel(connection, authority, defaults)` kurucusu,
++         başka yollarla açılmış bir bağlantı için public'tir; oluşturduğu isteklerin `Host`'u
++         `authority`'nin herhangi bir `:`'dan önceki kısmından alınır ya da bu kısım bir ana makine adı
++         değilse (örneğin köşeli parantezli bir IPv6 literali) `Localhost`'tur; bu zararsızdır, çünkü
++         HTTP/2 aktarımı `authority`'yi `:authority` olarak gönderir ve onu yok sayar.
++     entry .apply   şifrelenmemiş (h2c) bir uç noktaya bir kanal açar ve HTTP/2 el sıkışmasını tamamlar
++         `Grpc.Channel(endpoint, defaults)` `Http2.Endpoint`'e bağlanır,
++         el sıkışmayı tamamlar ve kanalı döndürür. Bağlantının okuma ve yazma daemon'ları
++         ortamdaki `Monitor` ve `Probate`'i yakalar; bu yüzden bir `supervise` kapsamı içinde çağrılmalıdır
++         ve kurulamayan bir bağlantı için bir `Tactic[Async.Error]` ile bir `Tactic[Socket.Error]`
++         gerektirir. Bağlantı kapsam bitene kadar açık kalır; bir bloğa
++         kapsamlı bir kanal için `Grpc.Endpoint(…).session` kullanın.
++     entry #unary   tek bir ileti gönderir ve tam olarak bir yanıt iletisi okur, ardından durumu denetler
++         `channel.unary[Request, Response](method, value, metadata)` `value`'yu
++         `Encodable in Protobuf`'ı ile kodlar, gönderir, ilk yanıt iletisinin kodunu `Response` için
++         `Decodable in Protobuf` ile çözer ve onu döndürür. Bir `Monitor` ile
++         `Grpc.Error`, `Http2.Error`, `Async.Error` ve `Protobuf.Error` için taktikler gerektirir. Kuyruk başlıklarındaki
++         durum bir ileti istenmeden önce denetlenir; böylece yalnızca kuyruk başlıkları içeren bir hata yanıtı
++         eksik bir ileti için `Internal` yerine gerçek durumuyla `Grpc.Error` bildirir;
++         200 dışında bir HTTP durumu, kesik bir gövde ya da iletisiz başarılı bir durum
++         her biri `Grpc.Error(Internal, …)` bildirir.
++     entry #serverStreaming   tek bir ileti gönderir ve her yanıt iletisinin kodunu bir `Chain` olarak tembel biçimde çözer
++         `channel.serverStreaming[Request, Response](method, value, metadata)` `#unary` gibidir,
++         ancak yanıt gövdesindeki her iletinin, zincir zorlandıkça kodu çözülen
++         `Chain[Response]`'unu döndürür. Kuyruk başlıklarındaki durum ancak gövde tükendiğinde doğrulanır;
++         bu yüzden `Ok` olmayan bir durum zincirin sonunda bildirilir ve zincir, kanalın sahibi olan
++         `supervise` kapsamı içinde tüketilmelidir.
++   entry .Error   bir gRPC çağrısı başarısız olduğunda bildirilir: kanonik durum ve sunucunun iletisi
+
+% 1 1 0 012dcca6444840f5037bbb9b21eceffc
+
+@ 0 10 0 1534491fc2f8faa41c61888b5441a97f
++         _the gRPC call failed with status `status`: `detail`_. `Channel#unary` ve
++         `Channel#serverStreaming` tarafından (dolayısıyla her `Grpc.remote` koçan metodu tarafından),
++         yanıtın `grpc-status`'u `Ok` olmadığında bildirilir; `#status` kanonik `Grpc.Status`,
++         `#detail` ise `grpc-message` metnidir; sunucu 200 dışında bir HTTP durumu döndürdüğünde, tekli bir çağrıya
++         hiç ileti göndermediğinde, yanıtı yarıda kestiğinde ya da kesik bir ileti çerçevesi gönderdiğinde
++         (`Grpc.Framing.framable`) ise `Grpc.Status.Internal` ve yerel bir tanılama iletisiyle
++         bildirilir. Hata bir fulminate hata numarası taşımaz.
++     entry #status   `grpc-status` kodunu yansıtan kanonik durum
++     entry #detail   `grpc-message` metni ya da yerel bir tanılama iletisi
++   entry .Framing   gRPC'nin ileti çerçevelemesi: bir sıkıştırma bayrağı baytı, dört baytlık bir uzunluk, ardından yük
+
+% 1 1 0 0c128efd0b26a34d0f4d199ebe8d06f9
+
+@ 0 7 0 0015fa0f3d4d6a800119a81a72ee8d1f
++         Kodeği ne olursa olsun her gRPC iletisinin önünde aktarımda, yük çağrının `grpc-encoding`'i
++         (burada gzip) ile sıkıştırılmışsa `1`, aksi halde `0` olan bir bayt ve ardından dört big-endian bayt olarak
++         uzunluğu bulunur. `.encode` tek bir iletinin önüne önek ekler;
++         `.framable` ise keyfi biçimde öbeklere bölünmüş bir yanıt gövdesinden bütün iletileri yeniden birleştirir;
++         böylece `body.frames[Grpc.Framing]`, iletilerinin, bayrak taşıdığı yerde açılmış
++         `Iterator[Data]`'sıdır. `Grpc.Framing` uzlaşımın adını veren sealed türdür;
++         başarısızlıkları `Framing.Error` değil, `Grpc.Error`'dır.
+
+% 2 1 0 0a9564034ca414fb0b37d75ae1ffa58c
+
+% 3 1 0 1dff50f4418f7fe31173a9dc5afbd527
+
+% 4 1 0 0c6ef3b7f570f70c0e1d5a7772d2f70a
+
+% 0 1 0 1549dce1def0d2b3146a423ec9cc1b2e
+
+% 0 1 0 0d58d694702ca6d41c37fcdd4c940a4b
+
+% 0 1 0 03b273905b0a865a02efa0007292f33c
+
+% 0 1 0 17f661e428c8e14c06145efd85384357
+
+% 0 1 0 0d7d112cfa88365c1543dd4405c34829
+
+% 1 1 0 13f42f9289c8e88818eba79b0a0a33f2
+
+@ 0 11 0 00b7ea925c904e9710292df72b5c4125
++     entry .encode   tek bir iletinin önüne aktarım için önek ekler; istenirse gzip ile sıkıştırır
++         `Grpc.Framing.encode(message, compress)` beş baytlık başlık ve ardından
++         yüktür: verildiği haliyle ileti ya da `compress` `true` olduğunda (ayarlanmadıkça `false`'tur)
++         bayrak baytı ayarlanmış gzip sıkıştırılmış hali. Kanal her istek
++         iletisini sıkıştırmadan gönderir.
++     entry .framable   `Data is Framable by Grpc.Framing` given'ı; bir `Tactic[Grpc.Error]` gerektirir
++         Örtük kapsamdadır. Her beş baytlık başlığı okur ve o kadar bayt alır; bayrağı ayarlanmış
++         bir yükün gzip sıkıştırmasını açar; girdinin bir ileti sınırında bitmesi
++         yineleyiciyi bitirir, bir başlığın ya da yükün içinde bitmesi ise `Grpc.Error(Internal,
++         "the gRPC message frame was truncated")` bildirir. Uzunluklar bayt bayt maskelenir; böylece
++         128 bayt ya da daha büyük bir ileti doğru çerçevelenir.
+
+@ 0 1 0 0b18d5b10efae680098e2ba45236cdff
++ entry .GrpcSessional   bir `Grpc.Endpoint` için kapsamlı bir `Grpc.Channel` ödünç veren `Sessional` örneği
+
+% 1 1 0 027ed91951aeef35186dcee4b342c221
+
+@ 0 8 0 1a70b92740780f730eb179bab8e7e2a9
++       `GrpcSessional[endpoint]`, `Grpc.Endpoint.sessional` ardındaki sınıftır: `Self`'i
++       `Grpc.Endpoint[endpoint]`, `Result`'ı ise yeni bir `Grpc.Channel^`'dir. `session(target)`
++       uç noktanın HTTP/2 bağlantısını `Http2.EndpointSessional` aracılığıyla açar,
++       el sıkışmayı tamamlar, onun üzerinden bloğa bir kanal ödünç verir ve blok bittiğinde bağlantıyı,
++       okuyucu ve yazıcı daemon'larıyla birlikte kapatır — bağlantısını park edilmiş bir daemon'un
++       çevreleyen `supervise` kapsamı bitene kadar açık tuttuğu `Grpc.Channel.apply`'ın aksine.
++       Anonim bir given yerine adlandırılmış bir sınıftır, çünkü anonim bir örnek çıkarılan
++       `Result`'ındaki yetenek türlerini tazelerdi.
+
+@ 0 4 0 19e3fb255645135611c91956492ccd33
++       Bir `Monitor`, bir `Probate`, bir `Tactic[Async.Error]`, bir
++       `Tactic[Socket.Error]` ve bir `Socket.Event is Loggable` ile oluşturulur; bunların tümünü
++       `Grpc.Endpoint.sessional` kapsamdan alır; kullanıcı
++       `Grpc.Endpoint(endpoint).session: channel ?=> …` yazar ve sınıfı asla adlandırmaz.
+
+% 0 1 0 026d6bc26b4b257c1b33bf53dbbfd801
+
+@ 0 7 0 11aa7950ca207358009db789616ce42b
++   entry #Self   konu türü, `Grpc.Endpoint[endpoint]`
++   entry #Result   ödünç verilen değer; bloktan kaçamayan yeni bir `Grpc.Channel^`
++   entry #session   bağlantıyı açar, bloğa bir kanal ödünç verir ve sonrasında kapatır
++       `session(target)(lambda)`: blok `Grpc.Channel^`'yi bağlamsal bir
++       değer olarak alır; bu yüzden içindeki bir çağrı `channel.unary[…](…)` biçimindedir; burada `channel` bloğun adlandırdığı
++       bağlam parametresidir. Kurulamayan bir bağlantı, örnek tarafından yakalanan taktikler aracılığıyla
++       `Socket.Error` ya da `Async.Error` bildirir.
+
+@ 0 1 0 0ea0c1e17dc4b2b00bb87aa67dc1124f
++ entry .grpcInternal   `Grpc.remote` ardındaki makro gerçekleştirimi
+
+% 1 1 0 11425998ffe5882e197e0a89277992bf
+
+% 2 1 0 038a205e94a595b30282d863b630e9b0
+
+@ 0 5 0 19671ee6f2155246123e5e1fce1312bb
++       Doğrudan kullanım için değildir: object, gRPC koçan makrosunun kararlı bir yuvası olsun diye vardır.
++   entry .remote   `Grpc.remote` ardındaki makro: arayüzü bir kanal üzerinden gerçekleştiren bir nesne
++       Arayüzün her `@rpc` metodu için, Protocol Buffers kodeklerini, `Monitor`'ü ve dört taktiği
++       açılım noktasında celbeden ve `Grpc.Channel#unary`'yi ya da bir `Chain` sonucu için
++       `Grpc.Channel#serverStreaming`'i çağıran bir gövde üretir.

@@ -1,0 +1,175 @@
+jiku 2 language
+
+@ 0 1 0 0fd2e87e833f49fa0c72249cef7f4c36
++ # API Tutarlılığı
+
+@ 0 6 0 099dac62941f927810f4a15670a335c4
++ Öngörülebilirlik bir güvenlik özelliğidir. Soundness'ın bir köşesini öğrenmiş bir geliştirici (ya da bir ajan),
++ bir sonraki köşeyi doğru tahmin edebilmelidir: benzer işlemler tek bir API'yi paylaşır,
++ farklılık adlarla değil parametrelerle ifade edilir ve adlar dürüsttür. İki
++ bildirim bir adı paylaşıyorsa aynı şeydir; adları farklıysa anlamları da
++ farklıdır. Bu kuralları çiğneyen dışa aktarılmış bir yüzey, her kullanıcıdan her aramada vergi alır ve
++ en ağır vergiyi ajanlardan alır, çünkü ajanlar örüntülerden saldırgan biçimde genelleme yapar.
+
+@ 0 2 0 0da1f93dda59ac28064fe3498af8606d
++ Yüzey zaten ölçülmüştür: `doc/api-reduction-candidates.md`, `soundness` paketinin dışa aktardığı her
++ tanımlayıcının envanterini çıkarır ve azaltma adaylarını sınıflandırır:
+
+% 2 1 0 1c43fe86fe8c8afd16e6cf1a9502033f
+
+@ 0 7 0 1ae256e673c1720216c5e272e9330776
++ column  Kategori
++ column  Adaylar
++ column  Madde
++ row  C1  onları önekleyen türlerin içine yerleştirilmesi gereken çok sözcüklü adlar  api-1
++ row  C2  yerleşik olmayan kısaltmalar  api-3
++ row  C3  hiç dışa aktarılmaları gerekmeyen, tür sınıflarını destekleyen varlıklar  api-3
++ row  C4  bir adın iki şey ya da iki adın tek şey anlamına geldiği eş sesli ve eş anlamlı tabloları  api-2
+
+% 1 1 0 1acf6d947b1518e016a6995f0bb172ca
+
+@ 0 2 0 12a95f5dcc0b7186041afe001e87d055
++ Bu envanter belgelendirme değil, iskeledir: bu yol onu kategori kategori uygular
++ ve onu silerek sona erer. Dosyanın yokluğu tamamlanma işaretidir.
+
+@ 0 1 0 0c0d9dd5db7d32ca0190c6fa32c2b6a2
++ Yolun maddeleri, ufukları ve kesin bağımlılıklarıyla; her birinin durumunu [`status.tel`](status.tel) kaydeder:
+
+% 2 1 0 1a49486c3b4d2d2d15f5c2c51b85eebd
+
+@ 0 11 0 0ebcb606c7d36f381ec85065c6f7f44f
++ column  Madde
++ column  Başlık
++ column  Ufuk
++ column  Gerektirdiği
++ row  api-1  çok sözcüklü adlar iç içe yerleştirilir  yakın
++ row  api-2  eş sesliler ve eş anlamlılar çözülür  yakın
++ row  api-3  destekleyici varlıkların konumu düşürülür  orta
++ row  api-4  adlandırma uygunluğu denetlenir  orta
++ row  api-5  envanter silinir  uzak  api-1, api-2, api-3, api-7
++ row  api-6  yüzey değişiklikleri geçiş geleneğinden geçer  uzak  dist-2
++ row  api-7  aşırı genel üst düzey adlar iç içe yerleştirilir  orta
+
+% 1 1 0 1be70d71efb92c520dd7ea88d4ac2330
+
+@ 0 1 0 16705ba005bdd02a1dbe8da07758db24
++ ## api-1: çok sözcüklü adlar iç içe yerleştirilir
+
+@ 0 2 0 1e3ce0f292c487fa0b43e79acf7acf3a
++ Ufuk: yakın
++ Başlangıç ölçümü: üst düzeyde hâlâ tanımlı 4 yeniden adlandırılmış ad (`BlockCipherMode`, `BlockCipherPadding`, `SyntaxMatcher`, `TlsAcceptance`); hâlâ listelenen, 210 ad içeren 61 önek ailesi ile 216 tekil ad (2026-09-25'te ölçüldü)
+
+@ 0 3 0 13b2efb3db234f731a2ff1292f43463a
++ C1 adayları, yani öneki zaten aynı modüldeki bir türü adlandıran çok sözcüklü adlar,
++ o türün içine taşınır: `PlayScene` değil, `Play.Scene`. `dist-2` geleneği oluşturduğunda
++ her taşıma geçiş talimatlarıyla birlikte gelir.
+
+@ 0 3 0 1ee3a054b22d2a5818dd6f479f11a981
++ Tamamlanma koşulu: `doc/api-nesting-proposal.md` içindeki yeniden adlandırma tablosu (C1
++ bölümünün yerini almıştır) tamamen uygulanmıştır ve envanterin "Remaining names by prefix family" bölümü
++ "Reviewed items which should not be moved" dışında hiçbir ad listelemez.
+
+@ 0 1 0 0c4a457a2e1c99811a66b6b4abe04d4c
++ ## api-2: eş sesliler ve eş anlamlılar çözülür
+
+@ 0 2 0 1e39a898703f15640dc52e5ea04baea9
++ Ufuk: yakın
++ Başlangıç ölçümü: 12 eş sesli çifti ve 1 eş anlamlı ailesi (`*Parser`) listelenmiş; `etc/check-given-uniqueness.py` yalnızca given adlarını denetler, aynı-ad-aynı-şey ilkesini denetlemez (2026-09-25'te ölçüldü)
+
+@ 0 3 0 03c414d0ee1101070f87e3d81c2bd1e9
++ Her C4 eş sesli çifti ya tek bir bildirimde birleşir ya da taraflardan biri yeniden adlandırılır; her C4 eş anlamlı
++ ailesi, rol için tek bir terimde toplanır. Aynı ad, aynı şey; farklı ad,
++ farklı şey.
+
+@ 0 2 0 01fd18934e953e080bdb10ae7bfb4d20
++ Tamamlanma koşulu: envanterin C4 eş sesli ve C4 eş anlamlı bölümleri boştur ve
++ bir aynı-ad-aynı-şey denetimi olağan derlemede çalışır (`make check-givens` genişletilerek).
+
+@ 0 1 0 124e6f76556600961fb1aadca7950f4f
++ ## api-3: destekleyici varlıkların konumu düşürülür
+
+@ 0 2 0 085981a7c3fd0a361607edba0351dc10
++ Ufuk: orta
++ Başlangıç ölçümü: listelenmiş 3 C2 kısaltması (`AddOp`, `CellRef`, `Err`) (2026-09-25'te ölçüldü)
+
+@ 0 3 0 1789d8a3aba749290072629ea78dc782
++ C3 adayları, yani adlandırılmak için değil celbedilmek için var olan, tür sınıflarını destekleyen varlıklar
++ ve iç içe türetme nesneleri, konumu düşürülür, inline edilir ya da dışa aktarımdan çıkarılır; C2 kısaltmaları
++ ise açık yazılır ya da yerleşik hâle getirilir.
+
+@ 0 2 0 0a736dcfc07d1a32179a5d0ace832da9
++ Tamamlanma koşulu: envanterin C2 bölümü boştur. (C3 ve C3b'nin yerini
++ `doc/api-nesting-proposal.md` aldı ve onunla birlikte kapatıldılar.)
+
+@ 0 1 0 08605781f446842b1821d3d2bd46738e
++ ## api-4: adlandırma uygunluğu denetlenir
+
+@ 2 1 0 1fc03684022ff90113c0d28ffceafa6c
++ Ufuk: orta
+
+@ 0 4 0 001b1ad304ac4b1c09953853f44561b4
++ `doc/standards/naming.md` ve `doc/standards/given-naming.md` içindeki adlandırma standartları
++ bir uygunluk taramasına kavuşur; böylece tutarsızlığa geri kayma, gözden geçirmede değil, mekanik olarak
++ yakalanır. `make build` tarafından çalıştırılan `etc/check-given-uniqueness.py` given adlandırma yarısını kapsar;
++ `naming.md` dosyasını hiçbir şey denetlemez, ancak flare'in `S1.1` kuralı onun tek `unsafe…` maddesini zorunlu kılar.
+
+@ 0 2 0 08fefa61d89716dd1a3e679a809c10f3
++ Tamamlanma koşulu: depoya eklenmiş bir tarama betiği adlandırma standartlarından sıfır sapma bildirir ve
++ olağan derlemede çalışır.
+
+@ 0 1 0 0002d08fb2e79861194126e271ac7e70
++ ## api-5: envanter silinir
+
+@ 0 2 0 0e65ef756e1be75f1716a1ce6d613a19
++ Ufuk: uzak
++ Gereksinim: api-1, api-2, api-3, api-7
+
+@ 0 1 0 02d622796123c9fb11e262352782c6d7
++ Her kategori boşaltıldığında iskele sökülür.
+
+@ 0 1 0 157f55259fa9405e02329e0c993f9b8e
++ Tamamlanma koşulu:
+
+% 0 1 0 00e326d1bb046aa11262e578534b4047
+
+@ 0 1 0 022a30e7eca7ed2e174de75b9d7a2026
++ ## api-6: yüzey değişiklikleri geçiş geleneğinden geçer
+
+@ 0 2 0 0a49a8e096d3c6010e19d4e574863b08
++ Ufuk: uzak
++ Gereksinim: dist-2
+
+@ 0 3 0 1f5a0a1a9c59ae121baa8280a27a7539
++ Bundan sonra tutarlılık yeniden kurulmaz, sürdürülür: dışa aktarılan yüzeydeki her değişiklik,
++ `dist-2` tarafından tanımlanan gelenek uyarınca ajanların uygulayabileceği geçiş talimatlarıyla birlikte gelir.
++ Bir API'yi iyileştirmekten korkmaya gerek yoktur, çünkü geçiş ucuzdur.
+
+@ 0 2 0 02041d5135bab70106e709bcb181cf23
++ Tamamlanma koşulu: `dist-2` CI denetimi, yüzeyi değiştiren her çekme isteğinde
++ art arda on sürüm boyunca zorunlu kılınmıştır.
+
+@ 0 1 0 1f2d90e4993dc19601ed5bc42de19ac7
++ ## api-7: aşırı genel üst düzey adlar iç içe yerleştirilir
+
+@ 0 2 0 14613aca5da6a5410ac59bcf83c82c1c
++ Ufuk: orta
++ Başlangıç ölçümü: her biri iki kütüphane tarafından şemsiyeye dışa aktarılan 6 ad (`Namespace`, `Commandline`, `Pane`, `Arithmetic`, `Native`, `Bytes`); `@unexported` ile gizlenmiş 2 eş sesli (`Tag`, `Renderable`); R8 kuralının tablolarında yaklaşık 110 tek sözcüklü aday (2026-11-12'de ölçüldü)
+
+@ 0 5 0 0cc1c293cc0a01f90ace0a9653e096d7
++ api-1, öneki bağlamını yineleyen bir adı iç içe yerleştirir. Bu madde ise çıkarılacak bir önekin
++ olmadığı durumu kapsar: çıplak yazımı, tek bir kütüphanenin kavramını adlandırırken genel bir kavramı
++ iddia eden tek bir sözcük. ultimatum'un yerleşim ağacı *asıl* `Frame` değildir. Her aday,
++ `doc/api-nesting-proposal.md` içindeki R8 kuralına göre tek tek değerlendirilir. Kolaylık, bir adı
++ yalnızca kütüphanenin ana türü ya da gerçekten genel bir kavram olduğunda üst düzeyde tutar.
+
+@ 0 4 0 025914740a57bb9a0951ab7ea7e04906
++ İlerleme (2026-11-12): hiçbir ad birden fazla kütüphane tarafından dışa aktarılmıyor; R8 yüksek güvenilirlik
++ tablosunun on dokuz satırı tamamlandı, üçü bir karar için ertelendi (ultimatum'un göstergeleri, honeycomb'un
++ öznitelik değeri enum'ları, savagery'nin `Figure` sınıflandırması) ve xylophone'un `Tag`/`Renderable` adları
++ `object Xml extends Tag.Container` tarafından engelleniyor.
+
+@ 0 4 0 140bb92b0da5ef7304217ced05ff37fc
++ Tamamlanma koşulu: hiçbir ad birden fazla kütüphane tarafından `package soundness` içine dışa aktarılmıyor, hiçbir
++ `@unexported` yalnızca bir çakışmadan kaçmak için var olmuyor ve
++ `doc/api-nesting-proposal.md` içindeki R8 tablolarının her satırı ya uygulanmış ya da "Reviewed and kept
++ top-level" listesine taşınmıştır.

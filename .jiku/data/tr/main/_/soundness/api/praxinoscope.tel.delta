@@ -1,0 +1,107 @@
+jiku 2 language
+
+@ 0 19 0 16ab3f4542a3b7a90272d382a6f58b59
++       Neyin reddedildiği ve nedeni: bir geri başvuru `\1` ya da `\k<name>` (`Backreference`),
++       çevreye bakma `(?=…)`, `(?!…)`, `(?<=…)`, `(?<!…)` (`Lookaround`), sahiplenici bir `*+`
++       (`PossessiveQuantifier`), atomik bir grup `(?>…)` (`AtomicGroup`), `i`, `m`, `s`, `U` dışında
++       bir bayrak harfi (`Flag`), 1000'i aşan bir tekrar sayısı (`RepetitionTooLarge`),
++       anlamı olmayan bir harfin kaçışı (`InvalidEscape`) ve yapısal hatalar: kapatılmamış bir
++       grup, sınıf ya da tekrar, başıboş bir `)`, boş bir `[]` ya da ters çevrilmiş bir `[z-a]`.
++       Ardından rakam gelmeyen bir `{`, RE2'nin okuduğu gibi bir sabittir, bu yüzden `a{x}` bu
++       dört karakterle eşleşir.
++   entry .apply   `Motif(text)`: `.parse` ile aynı
++   entry .staged   derleme zamanında derlenmiş bir motifi, örüntü başına en fazla bir kez yeniden kurar
++       `Motif.staged(pattern, captures, program)`, aşamalanmış bir motifin genişlediği ifadedir:
++       program by-name'dir ve bir örüntü için yalnızca ilk çağrıda somutlaştırılır, ardından
++       örüntü metnine göre anahtarlanmış bir önbellekten sunulur. Bir `case r"…" =>`,
++       `regexBackends.re2` altında her eşlemede kendi çıkarıcısını kurar, bu yüzden önbellek olmasaydı
++       aşamalanmış tablolar her seferinde yeniden kurulurdu. Aşamalanmış bir motifin `node`'u `Node.Empty`'dir.
++   entry .maxRepetition   bir `{n,m}` niceleyicisinin belirtebileceği en büyük sayı: RE2'nin belirlediği gibi 1000
++       Sınırlı tekrarlar genişletilerek derlenir, bu yüzden bu üst sınır program boyutunu da sınırlar;
++       aşılması `Motif.Error.Reason.RepetitionTooLarge` hatasıdır.
++   entry .Node   ayrıştırılmış bir örüntünün yapısal biçimi
+
+@ 0 6 0 171949d1193e6e200ce191dda36665da
++         Bir `Ranges`, `#spans` değerini dahil sınırlardan oluşan dönüşümlü bir liste olarak tutar, `lo :: hi ::
++         lo :: hi :: …`; liste sıralı, ayrık ve hiçbir zaman bitişik değildir, bu yüzden iki küme ancak ve ancak
++         aralıkları eşitse eşittir. Kurucu private'tır; `.apply`, `.point`, `.empty` ve adlandırılmış
++         sınıflar normalleştirilmiş kümeler kurar, `#union`, `#negate`, `#intersect` ve `#folded` ise
++         bu niteliği korur. Semboller sıralı bir alfabenin `Int` ile kodlanmış üyeleridir;
++         bugün için `.maxSymbol` değerine kadar Unicode kod noktaları.
+
+@ 0 18 0 11942c17c41e47f31763e084a311af56
++     entry .maxSymbol   Unicode kod noktası alanındaki en büyük sembol: `0x10ffff`
++         `#negate`'in tümleyen alırken kullandığı üst sınır. Başka her sembol alanı daha küçüktür, bu yüzden
++         güvenli bir evrensel sınırdır.
++     entry .empty   hiç sembol içermeyen küme
++     entry .apply   `Ranges(lo, hi)`: `lo`'dan `hi`'ye kadar dahil dizi
++     entry .point   `Ranges.point(symbol)`: tek sembollük küme
++     entry .digit   `\d`: ASCII rakamları `0`–`9`
++         RE2'nin perl sınıfları, `.word` ve `.space` gibi, yalnızca ASCII'dir.
++     entry .word   `\w`: ASCII harfler, rakamlar ve `_`
++     entry .space   `\s`: sekme, yeni satır, dikey sekme, sayfa besleme, satır başı ve boşluk
++     entry .any   `.`: yeni satır dışındaki her kod noktası
++         `s` bayrağı altında `.` bunun yerine `.anySymbol` olur.
++     entry .anySymbol   her kod noktası: `\p{Any}` ve `s` bayrağı altında `.`
++     entry .where   bir yüklemin kabul ettiği her sembol, birleştirilmiş diziler olarak
++         Kod noktası alanının tamamını bir kez tarar; Unicode sınıfları, Unicode veritabanının ikinci bir
++         kopyası olmadan bu şekilde tam olarak oluşturulur: yüklemi JDK'nın kendi `Character` tabloları
++         yanıtlar. Her ayrı sınıf için bir geçiş yapılır; `.unicode` bunu önbelleğe alır.
++     entry .posix   `[[:name:]]` POSIX sınıfları, ada göre, tümü yalnızca ASCII
+
+@ 0 19 0 198b2d7d05b51b1d1360ff89bc83552b
++         `punct`, `space`, `upper`, `word` ve `xdigit`; bir `Map[String, Ranges]` olarak; burada bulunmayan
++         bir ad, ayrıştırıldığında `Motif.Error.Reason.InvalidPosixClass` olur.
++     entry .unicode   `\p{…}`'nin kullandığı adla bir Unicode genel kategorisi ya da yazı sistemi, ya da `Unset`
++         `Any` alanın tamamıdır; `Lu` ya da `Nd` gibi iki harfli bir kategori tam olarak
++         eşlenir; `L` gibi tek harfli bir grup, RE2'nin tanımladığı gibi alt kategorilerinin birleşimidir;
++         başka her ad bir yazı sistemi olarak denenir, `Greek` ya da `Han` gibi. Her sınıf alan üzerinde
++         bir geçişe mal olduğundan sonuç önbelleğe alınır. Bilinmeyen bir ad, ayrıştırıldığında
++         `Motif.Error.Reason.UnknownUnicodeClass` olur.
++     entry #spans   dönüşümlü dahil sınırlar, `lo :: hi :: lo :: hi :: …`
++     entry #vacant   kümenin boş olup olmadığı
++     entry #contains   bir sembolün kümede olup olmadığı
++     entry #union   iki kümeden herhangi birindeki semboller, birleştirilmiş olarak
++     entry #negate   kümede olmayan semboller, `max` değerine kadar (varsayılan olarak `Ranges.maxSymbol`)
++     entry #intersect   her iki kümede de bulunan semboller
++     entry #folded   kümenin, `i` bayrağının tanımladığı biçimiyle basit harf katlaması altındaki kapanışı
++         Bir katlama yörüngesi her zaman bir çift değildir — `K`, `k` ve Kelvin işareti birlikte katlanır —
++         bu yüzden kapanış, her sembolü büyük ve küçük harfe eşlemek yerine yörüngeler üzerinden hesaplanır.
++         Yalnızca harf durumu değişen kod noktaları incelenir, bu yüzden maliyet kümenin boyutuyla değil
++         onların sayısıyla orantılıdır.
+
+@ 0 8 0 0c0295735f15395a0d9125c5f7196382
++       Geri izlemeli bir motorun yanıtlayamadığı, ama RE2 örüntüleri düzenli dil olduğundan burada
++       karar verilebilen iki soru: `.subsumes`, bir programın eşlediği her girdiyi başka bir programın da
++       eşleyip eşlemediği (en kötü durumda üstel: kapsayan program anında deterministik hale getirilir,
++       bu yüzden keşif `.maxStates` ile bütçelenir) ve `.intersects`, bir girdinin her ikisiyle de
++       eşleşip eşleşmediği (polinom). `Motif#subsumes`, `Motif#intersects` ve kaleidoscope'un
++       `Regex#subsumes` ve `Regex#intersects` metotları bunları sormanın olağan yoludur. Kelime ve satır
++       sınırları, analizlerin modellemediği bir biçimde bağlama bağlıdır, bu yüzden bunlardan birini
++       içeren bir program `Motif.Error.Reason.Unverifiable` bildirir.
+
+@ 0 12 0 079bb5d61a38538d0ff1715417bc2eb1
++   entry .maxStates   keşfedilen durumlar için bütçe: 100000; aşıldığında `.subsumes` `BudgetExceeded` bildirir
++   entry .subsumes   bir programın ya da bir listenin tümünün eşlediği her girdinin kapsayan tarafından eşlenip eşlenmediği
++       `Subsumption.subsumes(first, second)`, `L(second) ⊆ L(first)` sorusuna karar verir;
++       `Subsumption.subsumes(cover, candidates)` ise `L(⋂candidates) ⊆ L(cover)` sorusuna: kapsayan
++       deterministik hale getirilirken her aday program sayacı program sayacı keşfedilir ve
++       her adayın kabul ettiği ama kapsayanın kabul etmediği erişilebilir bir durumda kapsama başarısız
++       olur. Boş bir aday listesi, kapsayanın her şeyle eşleşip eşleşmediğine karar vermek yerine güvenli
++       tarafta kalarak `false` yanıtını verir. `Unverifiable` ya da `BudgetExceeded` için
++       `Motif.Error` bildirir.
++   entry .intersects   bir girdinin her iki programla da eşleşip eşleşmediği
++       İki otomatın çarpımında, her ikisinin de kabul ettiği bir noktanın erişilebilirliği.
++       `Unverifiable` ya da `BudgetExceeded` için `Motif.Error` bildirir.
+
+@ 0 10 0 1c9327e57ce2213806f523f6a052f466
++   entry .text   `Text is Symbolizer`: UTF-16 metin üzerinde Unicode kod noktaları
++       `codePointAt` ve `codePointBefore`, bu yüzden astral bir karakter tek bir semboldür; `find`,
++       JVM'in vektörleştirilmiş bir taramaya dönüştürdüğü (intrinsic) `String.indexOf`'tur.
++   entry #Self   girdi türü
++   entry #length   girdinin konum cinsinden uzunluğu
++   entry #symbol   bir konumdaki sembol
++   entry #next   bir konumdaki sembolden sonraki konum
++   entry #before   bir konumda biten sembol
++   entry #word   bir sembolün `\b` ve `\B` için kelime karakteri (`\w`, ASCII) olup olmadığı
++   entry #find   bir sabitin `from` konumunda ya da sonrasında ilk geçtiği konum, yoksa negatif bir değer

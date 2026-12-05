@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 4 0 0337e43960347e361518e70d51a96f82
++ entry .drop   bir `Chain[Data]`'nın başından belirli sayıda bayt atar
++     `chain.drop(bytes)` öbek sayısı yerine bir `Memory` miktarı alır: miktarın içinde kalan tam öbekler
++     atlanır ve sınırın üzerine denk gelen öbek kesilir; böylece sonuç,
++     sınırda yeniden öbeklenmiş aynı baytlardır. Tembeldir.
+
+@ 0 4 0 14db9adb7100739f11e814f080bd5536
++ entry .take   bir `Chain[Data]`'nın başından belirli sayıda bayt tutar
++     `chain.take(bytes)` bir `Memory` miktarı alır: miktarın içinde kalan öbekler bütün olarak tutulur ve
++     sınırın üzerine denk gelen öbek kesilir; böylece sonuç tam olarak `bytes` bayt
++     (zincir daha kısaysa daha azını) içerir. Tembeldir.
+
+@ 0 6 0 1f830319e961b31b164c552f3e9b1c1d
++       `Truncation.Error(total)`, `↯/s.60.1` hatasıdır, _the stream was cut prematurely after `total`_;
++       burada `total`, kesintiden önce teslim edilen `Memory` miktarıdır. Bir `Spring`'in çekişi ve
++       JDK kaynakları için `Streamable` given'ları bir `Tactic` aracılığıyla bununla işlemi durdurur; JDK hedefleri için `Writable` ve
++       `Sink` given'ları ise onu bir `Emit` aracılığıyla `raise` eder, çünkü bir yazıcı yalnızca bir
++       kesintiyi bildirir ve asla işlemi durdurmaz. Tür, `Stream` ve `Spring` ile birlikte zephyrine'de yaşar; bu
++       dışa aktarma, onu adlandıran modüller için `import turbulence.*`'ın yeterli olmasını sağlar.

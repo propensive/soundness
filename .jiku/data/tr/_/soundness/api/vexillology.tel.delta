@@ -1,0 +1,128 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1c6eb85f7715f09e0792c007bb737bcf
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0ef7c4cc2e63dd810c6206205ed7ba3c
++ info   bir numaralandırmanın durumlarından oluşan, tek bir `Long`'un bitlerine paketlenmiş, durum adıyla sınanıp ayarlanan kümeler
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 1b1fcf8214caf5a702984d9496d7b683
++     _Vexillology_, bit bayraklarına tiplenmiş bir yüzey kazandırır. `Flags[Color]`, `Color`
++     numaralandırmasının durumları üzerinde, tek bir `Long`'un bitlerinde tutulan açık-kapalı
++     bayraklardan oluşan bir kümedir; her durum kendi sıra numarasının bitine sahiptir. Bir bayrak,
++     sihirli bir bit numarasıyla değil, durum adlandırılarak sınanır ve ayarlanır; böylece başka bir şey
++     ya da hiçbir şey ifade eden bir bite ulaşılamaz; değer de tek bir makine sözcüğü olarak kalır —
++     kopyalaması bedava, saklaması ucuz, ikili bir biçimde doğal — oysa bir `Set[Color]` bellek ayırırdı.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 0af2a59cff40b5c9019c56f5eb1885de
+
+% 0 1 0 1d10a572fae04e8d116974175da28781
+
+% 0 1 0 0f95d5f3aa2e937907b24d60a5df4719
+
+% 0 1 0 1ea3958aaf72c5d1030cf913cd96d8af
+
+% 0 1 0 05864085c650310810828bfe91691b4f
+
+% 0 1 0 1d74062d421567f01384f1f939695848
+
+% 0 1 0 14d13d1f18f362680275d3558af476f8
+
+% 0 1 0 04750537132403ad175598283296cd59
+
+% 0 1 0 0b63a119e100ded215b7b51dc46bb03a
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 3 0 13d852fb4e6865270cd75ac7683e2cee
++     Bir `Flags` değeri değişmezdir: her atama yeni bir değer oluşturur, bu yüzden değişkene
++     güncelleme sözdizimiyle yeniden atama yapılır, `flags = flags(Orange) = true`. İşlemler,
++     numaralandırmanın `Enumerable` olmasını gerektirir; tekil durumlardan oluşan her Scala 3 `enum`'ı öyledir.
+
+@ 0 2 0 11aa7e266e6b3a240797cec39786981c
++     Kütüphane tek bir kaynak kümesinden, `vexillology.core`'dan oluşur ve her şey
++     `soundness` şemsiye modülüne aktarılır.
+
+% 0 1 0 019efc2e4f73acb506f6381eb98952b6
+
+@ 0 1 0 07886f05135c25460305f18b26b45578
++ entry .Flags   bir numaralandırmanın durumlarından oluşan, bitler hâlinde tek bir `Long`'a paketlenmiş bir küme
+
+% 1 1 0 108f60404f206b9f1823848ae630da0a
+
+@ 0 4 0 14ae1779cab1ce7c0411612a59a20745
++       `Flags[Enumeration]`, burada dışa aktarılan opak tür `vexillology.internal.Flags`'tir:
++       numaralandırmanın *n* sıra numaralı durumu kümede olduğunda *n* numaralı bitin ayarlı olduğu
++       bir `Long`. `Flags[Color]()` boş kümedir ve herhangi bir içe aktarma olmadan örtük kapsamda
++       bulunan üç genişletme metodu onu kullanır:
+
+@ 0 4 0 035a5a79821fbfc11012114c1a3b43ab
++       - `flags(case)` bir durumun ayarlı olup olmadığını sınar;
++       - `flags(case) = enabled` (yani `flags.update(case, enabled)`) durumu ayarlanmış ya da
++         temizlenmiş yeni bir değer oluşturur;
++       - `flags.set` bayrakları durumlardan oluşan sıradan bir `Set` olarak okur.
+
+% 0 1 0 18315661a642cc4713beb70855b927f5
+
+% 0 1 0 03e156f9b4684ee71e065e8ff9f301d3
+
+% 0 1 0 1089ca35127374810e7f548d669d576d
+
+% 0 1 0 1ab3b3d18b9086f913e0e0c49c4017ed
+
+% 0 1 0 1357cfbd063de8db0a6312f5733e37c2
+
+% 0 1 0 0ac63c7898504d7716ef4bfa572027f7
+
+% 0 1 0 10bf6b93c183bf69142d0a47a493c686
+
+% 0 1 0 0f7fab3690ef35161d5744336c2b581a
+
+% 0 1 0 1728e0adebfc754c06dddcd449b8c88b
+
+% 0 1 0 18233de54dc657b118d1cd7c26747087
+
+@ 0 4 0 112c8c89532d487617e1b1876bb21caf
++       Bir `Long` 64 bittir, bu yüzden en fazla 64 durumlu bir numaralandırma sığar. Bunun ötesinde bir durumun
++       bit konumu başa sarar ve daha düşük bir durumla bir biti paylaşır: hiçbir denetim yoktur.
++       Her metot tekil türden bir durum alır, bu yüzden parametreli bir enum durumu
++       bayrak olamaz.
+
+% 0 1 0 03c3be223d45fc1602f45e1db973199e
+
+@ 0 1 0 061e5d2caf21abe6084796807bee42af
++ entry .internal   opak `Flags` türünün ve işlemlerinin evi
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 5 0 17e7a57fc22507730b884c4c68297440
++       Doğrudan kullanım için değildir: nesne, opak `Flags` türünü ve onun üzerindeki
++       genişletme metotlarını tutmak için vardır; bunlar, çevreleyen nesneyi paylaştıkları için
++       bir `Flags`'in bulunduğu her yerde örtük kapsamdadır. `Flags` buradan, tam açıklaması kendi sayfasında
++       bulunan `vexillology` paketine dışa aktarılır.
++   entry .Flags   bir numaralandırmanın durumlarından oluşan, bir `Long`'a paketlenmiş bir küme; bkz. `vexillology.Flags`
+
+% 0 1 0 0eb601d2d8703d0a0cbc3f0c257d69cf
+
+@ 0 10 0 1ac5189c5f90b6850ebef677d5050144
++         `Long` üzerindeki opak tür. `vexillology` paketi altındaki sayfası tam açıklamayı
++         içerir.
++     entry .apply   bir numaralandırma üzerinde hiçbir biti ayarlı olmayan boş bayrak kümesi, `Flags[Color]()`
++   entry .apply   bir durumun bazı bayraklarda ayarlı olup olmadığı, `flags(case)`
++       Durumun sıra numarasını bulmak için numaralandırmanın `Enumerable` olmasını gerektirir.
++   entry .update   bazı bayrakların, bir durumu ayarlanmış ya da temizlenmiş bir kopyası, `flags(case) = enabled`
++       Alıcıyı değiştirmek yerine yeni `Flags`'i döndürür, bu yüzden bayrakları tutan bir değişkene
++       yeniden atama yapılır: `flags = flags(Orange) = true`.
++   entry .set   bazı bayraklarda ayarlı olan durumlar, numaralandırmanın bir `Set`'i olarak
++       Yalnızca ayarlı bitleri, en düşükten başlayarak ziyaret eder.

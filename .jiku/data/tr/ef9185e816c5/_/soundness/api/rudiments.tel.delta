@@ -1,0 +1,95 @@
+jiku 2 language
+
+@ 0 27 0 0475d401e5ccaccc1f24d79aeb95f949
++       `where`, `total`, `mean` ve diğerleri bir `List`, bir `Sequence`, bir
++       `Set`, bir `Map`, dondurulmuş bir `Array`, bir `Text` ve örneği olan her türde aynı anlama gelir.
++       Tür sınıflarının kendileri `murmuration` (`Traversable`, `Reshapable`, `Mappable`,
++       `Convertible`, …) ve `denominative` (`Countable`, `Applicable`, `Definable`, …) içinde bulunur ve
++       burada yeniden dışa aktarılır; böylece `import rudiments.*` tek bir yüzey sunar.
++     - **Türlerde kanıtlar.** Yalnızca bazı girdilerde güvenli olan bir işlem kısmi yapılmaz:
++       kanıtı talep eden bir tür verilir. `head`, `last`, `lead`, `tail` ve `reduce`,
++       `& Populated` türündeki bir alıcıda (boş olmayan bir sabit değer ya da
++       `occupied` sonucu) toplamdır, aksi halde `Optional` döndürür; `confine`, `pick`, `iterate` ya da bir
++       `Surveyor` tarafından bir koleksiyona karşı denetlenmiş bir sıra sayısı `Ordinal in xs.type` türündedir ve
++       böyle bir indisle `xs(i)` öğeyi doğrudan okur; başka herhangi bir indis ise bir `Optional` okur;
++       uzunluğu bir sabit değer olan dondurulmuş bir dizi `& Sized[n]` türündedir ve `n` ötesindeki
++       sabit bir sıra sayısı derlenmez. Bağlı bir listenin `size` ya da konumsal erişim maliyeti de
++       aynı şekilde bir kanıttır — `dysasymptotics.linearSize` ya da `linearAccess` içe aktarımı —
++       sessiz bir dolaşma değil.
++     - Ayrıştırıcıların ve kodeklerin sıcak döngüleri için **oluşturucular ve tarayıcılar**: `Array.scribe` ve
++       `Array.collect` bir `Scribe` ödünç verir (her indisinin aralıkta olduğu kanıtlanmış bir yazma tanıtıcısı),
++       `survey` bir `Surveyor` ödünç verir (koşuları damgalı aralıklar olarak dönen, adım tutan bir imleç),
++       `lattice` iki boyutlu bir düzlemi adresler, `pairs`/`triples`/`quads` bir koleksiyonu
++       gruplar halinde dolaşır ve `Scroll` kutulanmamış, büyüyebilen bir dizidir.
++     - **Eşzamanlılık temel öğeleri**: JDK atomikleri üzerinde `Atomic` hücreleri; `cell()` olarak okunur,
++       `cell() = v` olarak yazılır ve `_ + 1` gibi bir lambda sabitini JDK intrinsic'ine derleyen
++       `ere` ve `since` ile geçiş yapılır; `Mutex`; iş parçacığına bağlı `Scoped` değerleri; ve
++       arka plan görevi için durdurulabilir bir yineleme olan `Loop`.
++     - **Küçük değerler**: `Exit` ve `Termination` (bir komutun döndürdüğü), `Memory` (`kib`/`mib`/`gib`
++       sabitleriyle bir bayt sayısı), `Digit` ve derleme zamanı yardımcıları `typeName`,
++       `reflectClass`, `probe` ve `!!`.
+
+@ 0 11 0 0882f0d01b38ba4e1865d4ab8163d7df
++     Paket iki kütüphane tarafından bildirilir ve bu bölünme ad alanıyla değil, derleme çizgesiyle
++     ilgilidir. `rudiments.core` birleştiricileri, koleksiyon işlemlerini, `Atomic`,
++     `Mutex`, `Scoped`, `Loop`, `Exit`, `Memory` ve sıralama işlemlerini barındırır ve
++     `murmuration`, `denominative`, `vacuous`, `symbolism` ve `anticipation` kütüphanelerine bağlıdır. Rudiments'ın
++     altındaki kütüphanelerin güvenle indisleyebilmesi için doğrudan `denominative` üzerinde duran `concordance`
++     kütüphanesi, sınırlı indisleme söz dağarcığını — `apply`, `at`, `defines`, `confine`,
++     `pick`, `unsafeAttested`, `sized` — ve `Populated`, `Segmentable`, `Appendable`,
++     `Prependable`, `Bijection`, `Scribe`, `Scroll`, `Surveyor`, `Lattice` ile gruplama
++     birleştiricilerini `package rudiments` içinde bildirir; bu tür her girdi bunu belirtir. İkisi de JVM,
++     Scala.js ve Scala Native için derlenir; `Atomic`, platformun sağladığı her yerde
++     `java.util.concurrent.atomic` üzerine kuruludur.
+
+@ 0 1 0 0535eecbae15bc3f109040c2d5863b35
++ entry .sortingInternal   bir koleksiyon ile bir sıralama algoritmasının sıraladığı dizi arasındaki tesisat
+
+@ 0 8 0 0fe745b8661e80b91c1557df95ff27c9
++ entry .Memory   bir nicelik olarak bayt sayısı: `4.kib`, `data.bytes`
++     `Memory`, burada dışa aktarılan, opak bir `Long` olan `rudiments.internal.Memory` opak türüdür.
++     Aritmetik ve karşılaştırma onu bir nicelik olarak ele alır: iki `Memory` toplanır ve çıkarılır, bir `Memory`
++     bir `Int` ile çarpılır ve bölünür, bir `Memory`'nin bir başkasına bölümü bir `Double`
++     oranıdır; hepsi companion nesnesindeki given'lar aracılığıyla, bu nedenle içe aktarım gerekmez.
++     `Memory(long)` ile ya da bir `Int` veya `Long` üzerindeki `b`, `kib`, `mib`, `gib` ve `tib` sabit genişletmeleriyle
++     (ikili birimler: `1.kib` 1024 bayttır) ve bir `Data`'dan `bytes` ile oluşturulur; `long` ile
++     geri okunur ve `1024 bytes` olarak gösterilir.
+
+% 0 1 0 1c92fec48a6f4dfb1aedc4b146972e49
+
+@ 0 6 0 034747922a70407e085116d3a6a620bf
++ entry .b   `n.b`: `n` baytlık bir `Memory`, bir `Int` ya da `Long` üzerinde
++ entry .kib   `n.kib`: `n` kibibaytlık bir `Memory` (×1024)
++ entry .mib   `n.mib`: `n` mebibaytlık bir `Memory` (×1024²)
++ entry .gib   `n.gib`: `n` gibibaytlık bir `Memory` (×1024³)
++ entry .tib   `n.tib`: `n` tebibaytlık bir `Memory` (×1024⁴)
++ entry .bytes   `data.bytes`: bir `Data`'nın uzunluğu, bir `Memory` olarak
+
+@ 0 1 0 06bebad57dba00c11c86019577047782
++ entry .internal   `Memory`, `Digit`, `&` çıkarıcısı ve `probe`, `typeName` ile `reflectClass`'ın ardındaki makroların yuvası
+
+@ 0 4 0 1187368ab6db671d097c03bb742d6f8a
++       Doğrudan kullanım için değildir: `Memory`, `Digit` ve `&` buradan sayfalarının bulunduğu `rudiments`
++       paketine dışa aktarılır; `probe`, `name` ve `reflectClass` makro
++       gerçeklemeleridir.
++   entry .Memory   opak bayt sayısı, nicelik olarak ele alınan bir `Long`; bkz. `rudiments.Memory`
+
+@ 0 7 0 016e2836f958117706da0f689b771a5f
++         Kurucusu, aritmetik ve karşılaştırma given'ları ve erişimcileriyle birlikte opak tür
++         `Memory = Long`. `rudiments` paketi altındaki sayfası ayrıntılı açıklamayı içerir;
++         buradaki her given bir `Memory` için örtük kapsamdadır.
++     entry .apply   `Memory(long)`: bir `Long`'dan bir bayt sayısı
++     entry .comparable   bayt sayılarını sayısal olarak sıralar
++     entry .zeroic   sıfır bayt; böylece bayt sayıları üzerinde `total` sıfırdan başlar ve doğrudandır
++     entry .communicable   bir iletide bir bayt sayısını `n bytes` olarak işler
+
+@ 0 9 0 1c4272dd222a927b16636fc8dfd49645
++     entry .addable   `Memory + Memory`
++     entry .subtractable   `Memory - Memory`
++     entry .multiplicable   `Memory * Int`
++     entry .multiplicable2   `Int * Memory`
++     entry .divisible   `Memory / Int`
++     entry .divisible2   `Memory / Memory`, bir `Double` oranı olarak
++     entry .long   `bytes.long`: bir `Long` olarak sayı
++     entry .text   `bytes.text`: metin olarak sayı, `1024 bytes`
++   entry .Digit   opak ondalık rakam, `0 | 1 | … | 9`; bkz. `rudiments.Digit`

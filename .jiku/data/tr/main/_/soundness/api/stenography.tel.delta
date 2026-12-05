@@ -1,0 +1,111 @@
+jiku 2 language
+
+@ 0 19 0 1ef34881e8824e9d02ee1193c9b6bd63
++       - `Simple(designator)`, `designator.text` olarak yazılan adlandırılmış bir tür ve
++         `Value(designator)`, `.type` ile yazılan, kararlı bir yolun tekil türü.
++       - `Symbolic(text)` ve `Primitive(text)`, olduğu gibi yazılan metin: bir tür parametresi, bir
++         yakalama kökü, `?`, `42L` ya da `"hello"` gibi sabit bir tür.
++       - `Application(left, elements, infix)`, uygulanmış bir tür, `List[Int]`; `infix`
++         ayarlandığında (tür kurucusu `infix` olarak bildirilmişse) ve adına nitelenmeden erişilebiliyorsa,
++         bunun yerine `A op B` olarak yazılır.
++       - `Infix(left, middle, right)`, ikili bir işleç türü: `|`, `&`, `is`, `<:`, `>:`, tür parametreleriyle
++         bir gövde arasındaki `=>` ve `=>>` ve herhangi bir infix takma ad.
++       - `Prefix(middle, right)` ve `Suffix(left, suffix)`: `into T`, by-name türler
++         `=> T` ve `-> T`, `case P => R`, yinelenen bir `T *`, esnek bir `T?`, bir erişim (reach)
++         yeteneği `c*` ve salt okunur bir `c.rd`.
++       - `Projection(base, text)`, inceltilmiş ya da infix bir tabanı parantez içine alan bir tür izdüşümü
++         `A#B`; ve `Selection(left, right)`, bir yol seçimi `a.B`.
++       - `Structural(syntax, types, terms)`, bir inceltme `Play { type A = X; def f: Y }`; takma ad
++         üyeleri bunun yerine bir infix takma adla yazılabilir: `Play { type Form = Json }`,
++         `Play in Json` olarak. Türünü yalnızca sınırlayan bir üye, `type A <: X`, bir
++         `Declaration` olarak kalır ve hiçbir zaman bir takma adla yazılmaz.
++       - `Named(isUsing, name, syntax)`, adlandırılmış bir parametre ya da adlandırılmış demet öğesi, `x: Int` ya da
+
+@ 0 12 0 1b055fc187d2896e096a422ad5d456be
++       Sonuç, kod derlenirken hesaplanan bir literal `Text`'tir. Tek bir
++       derleme çalıştırması içinde, daha önce gösterilmiş türlerin ağaçları ve aranan kapsamların
++       özetleri önbelleğe alınır; böylece büyük bir kapsama göre birçok türü göstermenin maliyeti
++       bir kez ödenir.
++   entry .apply   `Syntax(repr)`: bir makro içinde, bir `Syntax` ağacına dönüştürülmüş bir derleyici türü
++       Kapsamda bir `Quotes` ve bir `Bindings` bulunan (taze bir `Bindings()` varsayılandır) bir
++       `quotes.reflect.TypeRepr` alır ve onun ağacını döndürür. Ağaç yalnızca türe bağlıdır,
++       nerede yazılacağına değil: `#text`'e kadar hiçbir ad kısaltılmaz, hiçbir infix takma ad yerine konmaz
++       ve hiçbir ok seçilmez. Sonuçlar, türe göre anahtarlanarak `Bindings` içinde önbelleğe alınır;
++       böylece tek bir `Bindings` ile iki kez dönüştürülen bir ağaç bir kez oluşturulur. Metodun tanımadığı
++       biçimde bir tür, tür sembolünün referansı olarak yeniden denenir; bu da olmazsa
++       `Primitive("<unknown>")` olur; böylece dönüştürme hiçbir zaman başarısız olmaz.
+
+@ 0 53 0 14fb1cb9c0c60a6f12f97711788837e4
++       Bağımlı bir metodun kararsız argümanı için derleyicinin `?1` dediği bir skolem, temsil ettiği
++       tür olarak yazılır; ondan seçilen bir tür üyesi ise, o tür onu takma ad olarak tanımlıyorsa üyenin
++       takma adı olarak, yalnızca sınırlıyorsa tür üzerinde bir izdüşüm olarak
++       yazılır.
++   entry .term   bir makro içinde, bir terim referansının `Designator`'ı
++       Bir `quotes.reflect.TermRef`'i `Syntax(…)` ile dönüştürür ve dönüştüğü `Value`'nun
++       designator'ını döndürür; örneğin bir içe aktarmada adı geçen bir paketin ya da object'in designator'ı.
++       Referans bir `Value`'ya dönüşmezse panikler.
++   entry .signature   bir üyenin imzasını yazmak için, bildirilen türü bir `Syntax.Declaration` olarak
++       Kapsamda bir `Quotes` ve `Bindings` bulunurken, bir üyenin adını ve bilgisini bir `TypeRepr` olarak alır.
++       Bir metot türü parametre listesine ve sonucuna dönüşür, `(x: Int): String`;
++       parametresiz ya da by-name bir üye yalnızca sonucuna, `: Int`; sınırlı bir tür üyesi
++       sınırlarına, `? <: Int`; bir tür lambdası ise tür parametrelerine ve gövdesine. Sonucun
++       `method` bayrağı, bunun bir terim üyesi (`def`) mi yoksa bir tür üyesi (`type`) mi olduğunu söyler.
++   entry .clause   kaynak metin olarak bir parametre bölümü: `(x: Int, y: Text)`, `(using Play)` ya da `[T <: U: Bound]`
++       Bir `quotes.reflect.ParamClause` gösterir. Bir terim bölümünde her parametre adı ve
++       türüyle yazılır; öyle bildirildiyse `inline` ile ve `showUsing` ayarlıysa bağlamsal bir
++       parametrenin önünde `using` ile; adsız bağlamsal bir parametre
++       yalnızca türüyle, tek bir adsız parametre ise parantezsiz yazılır. Bağlam sınırlarının açılımı olan,
++       `evidence$…` adlı parametreler atlanır, çünkü bunlar onun yerine tür parametreleri üzerinde
++       sınırlar olarak yazılır. Bir tür bölümünde her parametre, sınırlarıyla ve
++       `context` içinde adı için verilen bağlam sınırıyla yazılır; bu,
++       `.contextBounds`'ın oluşturduğu eşlemdir.
++   entry .contextBounds   bir metodun `evidence$` parametrelerinden geri kazanılan bağlam sınırları
++       Bir metodun parametre bölümlerini alır ve her tür parametresinin adından, onunla bildirildiği
++       sınıra giden bir eşlem döndürür: `T is Showable` ya da `Showable[T]`, `T` üzerinde
++       `Showable` sınırı olur ve tek bir parametre üzerindeki birkaç sınır bir `{A, B}` dizisi olur. Bu,
++       `.clause`'un bir `evidence$1` parametresi yerine `[T: Showable]` yazması için gereken şeydir.
++   entry .typeBounds   sınırlarıyla bir tür, `T <: U`, `T >: L` ya da her ikisi; önemsiz olanlar atlanır
++       Sınırlanan adın `Syntax`'ini ve alt ve üst sınırlarını alır. `Nothing` alt sınırı ve
++       `Any` üst sınırı dışarıda bırakılır, eşit sınırlar sabitledikleri tür olarak
++       yazılır; derleyicinin `>: CapSet <: CapSet^` sınırları olarak kodladığı bir yakalama kümesi parametresi ise
++       bildirildiği gibi, `cap^` olarak, yalnızca önemsiz olmayan
++       sınırlarıyla yazılır: `cap^ >: {alpha}`.
++   entry .symbolic   derleyicinin sentezlediği bir adın `_$` öneki olmadan, bir `Syntax.Symbolic` olarak bir ad
++       Derleyiciden okunan bir tür parametresi ya da başka bir yalın ad için; `_$1` gibi sentezlenmiş
++       biçimi kullanıcıya olduğu gibi ulaşmamalıdır.
++   entry .Space   belirteç dizileri oluşturmak için, tek bir boşluğa karşılık gelen `Syntax.Symbolic`
++   entry .Colon   bir adla türü arasında yer alan `: ` için `Syntax.Symbolic`
++   entry .Comma   bir listenin öğeleri arasında yer alan `, ` için `Syntax.Symbolic`
++   entry .Open   bir parametre listesini ya da demeti açan `(` için `Syntax.Symbolic`
++   entry .Close   bir parametre listesini ya da demeti kapatan `)` için `Syntax.Symbolic`
++   entry .OpenType   bir tür parametresi ya da argüman listesini açan `[` için `Syntax.Symbolic`
++   entry .CloseType   bir tür parametresi ya da argüman listesini kapatan `]` için `Syntax.Symbolic`
++   entry .Plus   bir kovaryans işareti olan `+` için `Syntax.Symbolic`
++   entry .Minus   bir kontravaryans işareti olan `-` için `Syntax.Symbolic`
++   entry #text   bir `Imports`'un yönlendirdiği gibi nitelenip kısaltılarak kaynak metin olarak yazılan ağaç
++       Kapsamda bir `Imports` gerektirir. Her `Designator`, `Designator#text`'in yazdığı gibi yazılır;
++       kendisi ya da sahibi içe aktarılmışsa nitelenmeden; infix bir tür kurucusu, adına nitelenmeden
++       erişilebiliyorsa `A op B` olarak; `Imports#aliases` içindeki infix bir takma adın incelttiği
++       bir inceltme üyesi o takma adla; yakalama kümesi olmayan bir fonksiyon türü ise
++       `Imports#pureFuns` ayarlıysa `->`, değilse `=>` olarak yazılır;
++       saf bir by-name tür de öyle.
+
+@ 0 6 0 0ccf4916aea2eb6a0890e5dab1966308
++       Parantezler yalnızca öncelik gerektirdiğinde, `#precedence`'e göre eklenir: `|` en gevşek
++       bağlanır, ardından `&`, ardından oklar gelir; bir okun solundaki fonksiyon türü parantez içine alınır,
++       sağındaki ise alınmaz, çünkü fonksiyon türleri sağa doğru
++       birleşir. `is` ve `by` gibi alfabetik infix işleçler en düşük puanı alır; bu yüzden parametresi
++       böyle bir işleç olan bir fonksiyon türü, Scala'nın kesin olarak gerektirmeyeceği parantezlerle
++       `(Addable by Int) => String` olarak yazılır.
+
+@ 0 10 0 13b6286e03b09b7d05c42df6bbaa8cd1
++   entry #qualified   tam nitelenmiş olarak yazılan ağaç: `Imports.empty`'ye göre `#text`
++       Her ad tam yoluyla, infix takma adlar olmadan ve saf fonksiyonlar varsayılarak yazılır; böylece
++       `->` ve `=>` ayrı kalır. Okuyucunun içe aktarmalarının bilinmediği bir günlük, bir önbellek anahtarı
++       ya da bir karşılaştırma için uygun biçim.
++   entry #precedence   düğümün ne kadar sıkı bağlandığı, 0'dan (en gevşek) 10'a; `#text`'in parantezleri nereye koyacağına karar verir
++       Adlandırılmış türler, uygulamalar, diziler ve diğer atomlar 10'dur; bir izdüşüm ya da yakalayan
++       tür 9; infix bir işleç türü, Scala'nın işleçlerinde olduğu gibi işlecinin ilk karakterine göre puan alır
++       (`|` 1, `^` 2, `&` 3, `=` ve `!` 4, `<` ve `>` 5, `:` 6, `+` ve `-` 7,
++       `*`, `/` ve `%` 8, bir harf 0); bir fonksiyon türü 4; bir inceltme, önek, sonek ya da
++       adlandırılmış düğüm ise 0'dır; bu yüzden içine alındığı her yerde parantez içine alınır.

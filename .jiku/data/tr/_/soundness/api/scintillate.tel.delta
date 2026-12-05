@@ -1,0 +1,1143 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1120c6bda8c650551a63e48021508ddf
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 15f9260676ca79661bdafaa82f669777
++ info   HTTP sunucuları: ham soketler, JDK sunucusu ya da bir servlet kapsayıcısı üzerinden bir bağlantı noktasında sunulan bir işleyici
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 8 0 16319f7aae12ea7513a0dd4376d26267
++     _Scintillate_ HTTP sunar. Bir sunucu bir **işleyicidir** — ortamdaki `request`'i okuyan,
++     yöntemi ve hedefi üzerinde eşleme yapan ve bir `Http.Response` döndüren bir kod bloğu —
++     ve bir `RequestServable` arka ucu tarafından bir bağlantı noktasına bağlanır: HTTP/1.1
++     (keep-alive, pipelining, chunked gövdeler, `100-continue`, TLS ve `101` protokol yükseltmeleri)
++     ve el sıkışması bunu müzakere eden her TLS bağlantısında HTTP/2 konuşan ham TCP arka ucu `SocketServer`;
++     ya da aynı işleyiciyi JDK'nın `com.sun.net.httpserver`'ı üzerinden sunan `Httpd`. Üçüncü bir bileşen
++     bir işleyiciyi, Jetty ya da Tomcat gibi bir kapsayıcı için bir Jakarta servlet'ine (`JavaServlet`, `@servlet`)
++     uyarlar.
+
+% 2 1 0 1a108276636581aa035d46831672a73d
+
+% 0 1 0 1a8ec18672c39e03185024ae675e9c25
+
+% 1 1 0 0c5ceab6fcbd3b691fba3cf9ed81c8a0
+
+% 1 1 0 149c77db45ac644f1a74f205bbafc35a
+
+% 0 1 0 03f91ab3dc19c4f9112c539014548423
+
+% 1 1 0 1f5fcfc0ea8e3f9f0728c798d9ffcd49
+
+% 0 1 0 1c1f3e45ded604af0bc729117e24f8f7
+
+% 0 1 0 0a521d99b45fc7d610917706d09c2d5c
+
+% 0 1 0 1d5e1a4fa6f0818802d7be243df390a3
+
+% 0 1 0 0888a8dab56b721e1fb1a5943667b9bb
+
+% 0 1 0 0720d9ea1d5184400000e4513ad2860f
+
+% 0 1 0 0c4aef453432a46d1dfb372e1fe0c1fd
+
+% 0 1 0 11b38ff691976ead12e1c3a8defe5f9b
+
+% 0 1 0 109ad80e895584ae0764b96e6fc2a7a3
+
+% 0 1 0 026d73fd002682ba011ed13743307859
+
+% 1 1 0 080d4a1c25acb3c10dc849720ffff805
+
+@ 0 8 0 0eeefd08edcd290000a8c90132e9f5cb
++     `handle` bağlantı noktasını bağlar ve `cancel()`'ı sunucuyu durduran ve `port`'u bağlanan
++     bağlantı noktası olan (`0` istendiğinde sistemin seçimi) bir `Service` döndürür. Sunucu,
++     çevreleyen `supervise`'ın görevleri üzerinde çalışır, bu yüzden blok sunucu sürdükçe
++     sürer; bir `Monitor`, bir `Probate`, bir `Httpd.Event is Loggable` (örneğin
++     `logging.silentLogging`), bağlanamayan bir bağlantı noktası için bir `Tactic[Httpd.Error]` ve
++     istisna fırlatan bir işleyici için bir `WebserverErrorPage` gerektirir. Bir işleyicinin içinde `request`,
++     sunulan `Http.Connection`'dır — yöntemi, hedefi, başlıkları, çerezleri ve gövdesi — ve
++     `cookie`, `basicAuth` ve `as[Multipart]` ondan okur.
+
+@ 0 8 0 1ebd5404d2511c9814031a7dbadb83d6
++     Bir yanıt gövdesi bir akıştır: bir işleyicinin `Http.Response`'u yanıtladığı bağlantıyı
++     yakalayabilir (`Http.Response^{connection}`); chunked bir yanıt, sunucu tarafından gönderilen
++     bir olay akışı ya da yükseltilmiş bir WebSocket canlı istek akışını bu şekilde okur ve sunucu
++     onu bağlantının ömrü içinde blok blok yazar. Kapsamlı başka hiçbir şey yakalanamaz
++     ve bağlantı işleyicinin ötesinde saklanamaz: yakalama denetimi
++     ikisini de reddeder. Bir istek gövdesi de aynı şekilde alındıkça gelir ve ikinci bir
++     `request.body()` yeniden oynatmak yerine birincinin kaldığı yerden devam eder, bu yüzden
++     bir gövdeye iki kez ihtiyaç duyan bir işleyici `request.body().memoize`'ı bir kez çağırır.
+
+@ 0 1 0 03150b228620304a1949202ab83688c5
++     Üç bileşen:
+
+% 0 1 0 0ff0ff922ddb2c0704f25ac590735dcf
+
+@ 0 6 0 149adec12cd5d01606fd07164d9202a2
++       `Http2Session`, yanıt sarmalayıcıları `Redirect`, `NotFound`, `NoCache` ve
++       `Unfulfilled`, `Acceptable`, `WebserverErrorPage`, işleyici yardımcıları `request`,
++       `cookie`, `basicAuth` ve `as` ile seçim paketleri `frontends`, `httpServers`
++       ve `webserverErrorPages`.
++     - `scintillate.servlet` (JVM) — bir servlet kapsayıcısı için `JavaServlet` ve `@servlet`
++       ek açıklaması.
+
+@ 0 7 0 099eeab3e7f44d360d7a3e5aaf40bdcd
++     Distillate'in `as`'ıyla çakışan ve `scintillate.as` olarak erişilen istek gövdesi `as`
++     genişletmesi dışında her şey `soundness` şemsiye modülüne dışa aktarılır. Seçim
++     paketleri şemsiye modülde yansıtılır (`soundness.frontends`,
++     `soundness.httpServers`, `soundness.webserverErrorPages`); given'ları adlarıyla içe aktarılır,
++     çünkü `import soundness.*` given'ları içe aktarmaz. Şemsiye modüldeki `httpServers` given'ları
++     bir `export` yerine elle yazılmış yönlendiricilerdir, çünkü sentezlenmiş bir
++     export yönlendiricisi bir given'ın yakalama ek açıklamalı inceltilmiş türünü kaybeder.
+
+% 0 1 0 0c8a8ac05a834f2c0198934be908c300
+
+% 0 1 0 09302e1bef244bda001f9227b4fb8760
+
+% 0 1 0 131a8da8945fe8e80ad289cc032346cf
+
+% 0 1 0 1bc47b68ed6f23911a568a93c1e256bf
+
+% 0 1 0 0ec410f82767dd6f0fbcefeee150854f
+
+% 0 1 0 18d5e63c64c0207c17373acba4a73b8e
+
+@ 0 1 0 1b61ab5582d62c0108d947b3edd55308
++ entry .SocketServer   ham TCP arka ucu: HTTP/1.1 keep-alive, TLS ve ALPN ile müzakere edilen HTTP/2
+
+% 1 1 0 082d3b19bd7135d51b277aa25814829f
+
+@ 0 7 0 00ff5bde0029853310f9c97167365f10
++       `SocketServer(port, local, ssl)`, JDK'nın `httpserver`'ından bağımsız, bir
++       `java.net.ServerSocket` üzerinden bir HTTP sunucusudur. `port` bağlanacak bağlantı noktası ya da sistemin seçtiği
++       boş bir bağlantı noktası için `0`'dır; `local` (varsayılan `true`) yalnızca `localhost`'u bağlar, `false` ise
++       her arayüzü bağlar; `ssl` bir `Optional[javax.net.ssl.SSLContext]`'tir; mevcut olduğunda
++       TLS sunar ve ALPN ile önce `h2` sonra `http/1.1` önerir, böylece HTTP/2 konuşan bir istemci
++       el sıkışma sırasında onu müzakere eder. İstisna fırlatan bir işleyiciyi bir yanıta dönüştüren
++       bir `WebserverErrorPage` given'ı gerektirir.
+
+% 2 1 0 0d596e5fcd857a8208a8b886d417d1ba
+
+% 3 1 0 02ed662d92408fd216906f4a96796ba0
+
+% 4 1 0 1c27c4717a2f7e2e150fb3dfbf2cae87
+
+% 5 1 0 18eb1181e48e42ea1455c517986f3090
+
+% 6 1 0 14a0f4943836cffe0a752324f27f464c
+
+% 7 1 0 089c20f949760a601af732d673d6e300
+
+% 8 1 0 002d1ab3c5bb7e991388c510f82da66e
+
+% 9 1 0 16876b51be9a60aa184192fdc19d3082
+
+% 10 1 0 07044886811cc3ba0959c7ec312978b6
+
+% 12 1 0 1bfa6083f8735c79097b2ca354dcc99d
+
+% 0 1 0 06cc46d33a891aec0526562d985fea51
+
+% 0 1 0 1938814add94e6670f45ce1298cfc4b9
+
+% 0 1 0 0f89f83a54b07c1e00e697956b2216f6
+
+% 0 1 0 142afd3088d019cb04173bd5e65488a7
+
+% 1 1 0 048b90f9dd9e01c518b335683752f0da
+
+@ 0 10 0 1f6821ce4044c2221d6681cb90a5a536
++       Kabul edilen her bağlantı `#serveConnection` tarafından sunulur: soketten birbiri ardına
++       istek başlığı ayrıştıran, her gövdeyi `Content-Length`'ine ya da chunked biçimine göre (ya da boş olarak)
++       çerçeveleyen, işleyici gövdeyi okumadan önce `Expect: 100-continue`'ya ara bir `100` ile
++       yanıt veren ve bir sonraki pipelined isteğe ulaşmak için okunmamış bir gövdeyi 64 KiB'a kadar
++       boşaltan, daha büyüğünü okumak yerine bağlantıyı kapatan bir keep-alive döngüsü.
++       Sınırı aşan bir istek satırı `414` ile, sınırı aşan başlıklar
++       `431` ile, diğer bozuk başlıklar `400` ile, bir okuma zaman aşımı (30 sn boşta) ise
++       elden geldiğince bir `408` ile reddedilir. Herhangi bir taraftan gelen `Connection: close`, döngüyü
++       yanıttan sonra sonlandırır; bir HTTP/1.0 istemcisine akan bir gövde ise chunked yapılamadığından
++       bağlantı kapatılarak sınırlandırılır.
+
+@ 0 7 0 0ee05caadb0a6ce903ad4a305c23a599
++       `Connection: Upgrade` ve bir `Upgrade` başlığı taşıyan bir istek (Java'nın `HttpClient`'ının
++       her şifresiz istekte önerdiği ve bu sunucunun hiçbir zaman gerçekleştirmediği
++       `h2c` dışında) bir protokol yükseltmesidir: gövdesi bağlantının sınırsız geri kalanıdır
++       ve `101 Switching Protocols` ile akan bir gövdeyle yanıt veren bir işleyici,
++       o gövde çalıştığı sürece soketi devralır — bir WebSocket işleyicisi
++       bu şekilde çalışır. Küçük yanıtlar Nagle algoritmasıyla geciktirilmez (`TCP_NODELAY`)
++       ve sabit boyutlu bir yanıtın başlığı ile gövdesi tek bir soket yazımında birleşir.
+
+@ 0 4 0 09ee26e28c4b1a660ffc6ecac11f3665
++       Dinleyen soketin bekleme kuyruğu 1024'tür (çekirdek bunu sınırlar: varsayılan bir
++       macOS'ta 128, Linux'ta 4096). Bir bağlantı içindeki bir hata
++       `Httpd.Event.ConnectionFailed` olarak günlüğe kaydedilir ve o bağlantıyla sınırlı kalır; sunucu
++       kabul etmeye devam eder.
+
+% 1 1 0 0d9df40765c155b905ae41fd72454d2e
+
+% 1 1 0 16b0e397d74ad8fc0643071b00d3ba11
+
+% 1 1 0 06d86ac303951baa0dd3a4ebf236ce92
+
+% 0 1 0 113e430abb623ad80fe19e3cf1b15059
+
+@ 0 20 0 1eb1c69accf779391a94da38f974f5fa
++   entry #port   oluşturma sırasında verilen bağlantı noktası: bağlanacak olan ya da herhangi bir boş bağlantı noktası için `0`
++       `#handle`'ın döndürdüğü `Service`, sunulan her `Http.Connection` gibi gerçekte bağlanan
++       bağlantı noktasını bildirir, böylece `0` ile kurulan bir sunucu yine de adreslenebilir.
++   entry #local   yalnızca `localhost`'un mu (`true`, varsayılan) yoksa her arayüzün mü bağlandığı
++   entry #ssl   TLS sunmak için kullanılan `SSLContext` ya da şifresiz metin için `Unset`
++       Bir TLS sunucusu ALPN ile `h2` ve `http/1.1` önerir; `h2` müzakere eden bir bağlantı
++       aynı işleyiciyle HTTP/2 motoru tarafından yürütülür. TLS yolu, kapsamda hangi `Frontend`
++       olursa olsun her zaman bağlantı başına bir sanal iş parçacığı kullanır, çünkü bir `SSLSocket`
++       bir seçicide çalışamaz.
++   entry #handle   her isteği seçilen bir `Frontend` üzerinde bir işleyiciyle sunar
++       Bağlantı noktasını bağlar ve iptal edildiğinde sunucuyu durduran bir `Service^` döndürür.
++       İşleyici, `Http.Connection`'dan bir `Http.Response^{connection}`'a giden bir bağlam
++       fonksiyonudur: bağlantıyı akışlı bir gövdede tutabilir, başka hiçbir
++       şeyi tutamaz. Bir `Monitor` ve `Probate` (sunucunun kabul döngüsü ve her
++       bağlantı bunların altında daemon olarak çalışır), bir `Httpd.Event is Loggable`, bir
++       `Tactic[Httpd.Error]` (bağlantı noktası bağlanamazsa bildirilir) ve bir `Frontend` gerektirir;
++       companion nesnesi bunu varsayılan olarak `Frontend.ThreadPerConnection` yapar ve şifresiz bir sunucu için
++       `import frontends.reactiveFrontend` bunu geçersiz kılar: o zaman seçici döngülü
++       `Reactor` sunar ve işleyici döngü üzerinde satır içi çalışır. Bir TLS sunucusu
++       ön ucu yok sayar ve bağlantı başına daemon yolunu izler.
+
+% 2 1 0 0c65c94168a1f4370694f1dfb47b9b0b
+
+% 3 1 0 1df9598dfedfbe9a0bfb9e3f0217a4a4
+
+% 4 1 0 018d2cba942d6d260a8c9e2c8e3240cb
+
+% 5 1 0 02339ab1491940ef1af4d243a9329e84
+
+% 6 1 0 0eb28cb4475d6f0602f6185cfca511dc
+
+% 7 1 0 1fcfd3004b5ba54a010cbac2c5e0e727
+
+% 8 1 0 0871f3bf232276811e6a5329262fed34
+
+% 9 1 0 02221be63f6a31b11d84adcfe3214a60
+
+% 10 1 0 095d381f0c085f4e0b6e6ecce2ff0410
+
+% 11 1 0 0b2f1c80963733461fcf27b9fab48224
+
+% 13 1 0 18b15781059df487116e8aefd318f913
+
+% 0 1 0 0e423d575fca47920401920097bdb49e
+
+% 0 1 0 0d2a006d03e59bf301db589d4128461f
+
+% 1 1 0 157d8f087fbfe4950f0104742a487907
+
+@ 0 9 0 07970e55b8d65a831dbcb100ec155bdb
++       İstek başına `handle`, `#handleSession`'ın dejenere durumudur: her bağlantı
++       bağlantı başına bir hazırlık olmadan sunulur.
++   entry #handleSession   her bağlantıyı, durumu bağlantı başına bir kez hazırlanan bir oturum olarak sunar
++       `handleSession(scope)`, kabul edilen her bağlantı için — bir HTTP/2
++       bağlantısı ya da bir HTTP/1.1 keep-alive soketi — kapsamda bir `Http2Session` ile `scope`'u bir kez çalıştırır.
++       Kapsam, bağlantı başına durum (kimliği doğrulanmış bir kullanıcı, bir hız sınırlayıcı, bir
++       sayaç) hazırlayabilir ve ardından o bağlantının isteklerini ya da akışlarını durum kapsamdayken
++       sunmak için `session.handle(handler)`'ı çağırabilir. Yakalama denetimi durumu kendi
++       bağlantısıyla sınırlar, böylece başka bir istemcininkine sızamaz.
+
+% 2 1 0 01a0a9ea2fe5cd1b1addf1e47be88cf8
+
+% 3 1 0 10aac1bbee340db70f12f5ac5d168527
+
+% 4 1 0 0b56f452402b49331d0ad61d17e587e8
+
+% 5 1 0 08a4655b081e5b18142ab5ba644dc5cd
+
+% 6 1 0 1cce8f57c07ad6cd114b12d50f567863
+
+% 7 1 0 0d631246e98ec1620763a8a3c2c09562
+
+% 8 1 0 06d866d662cc93cc1023e71ff22ac3e5
+
+% 9 1 0 04797fad987fcb44083e225976af5e65
+
+% 10 1 0 117962d5e6fd886c1327ac809ce76d97
+
+% 0 1 0 1f004b4451701e421901d4b150d0ff16
+
+% 0 1 0 0d27b365991dcc930600e3bc58f651f9
+
+% 0 1 0 1aee6eb36f74b3261eea8b33e44f0d81
+
+% 0 1 0 1f97891eb9d3c7641f637378b1d5aaee
+
+% 0 1 0 08c2a2292004e58c04ddcc87650ec93f
+
+% 1 1 0 1ae08136f52f7bbb1c176816c8b8a8fd
+
+@ 0 12 0 137680637e266cd41a8be9599a64a8cb
++       HTTP/2 üzerinden, bir bağlantıda çoğullanmış akışlar eşzamanlı olarak sunulur, her biri
++       kendi sanal iş parçacığında, kapsamın durumunu paylaşarak. `Frontend` dışında `#handle` ile
++       aynı bağlamsal değerleri alır: bir oturum her zaman iş parçacığı başınadır.
++   entry #serveConnection   bir giriş ve çıkış akışı üzerinde HTTP/1.1 keep-alive döngüsünü yürütür
++       `serveConnection(handler)(in, out)`, `in`'den okunabilen her isteği sunar ve
++       yanıtları, giriş bitene ya da bir istek bağlantıyı kapatana kadar `out`'a yazar.
++       Sunucu bunu kabul edilen her soket için bir kez çağırır; aynı zamanda testler ve
++       kıyaslamalar için süreç içi giriş noktasıdır; bunlar isteklerden oluşan bir `ByteArrayInputStream` verir ve
++       yanıtları bir `ByteArrayOutputStream`'den okur; ne soket ne iş parçacığı söz konusudur.
++       Akışların sahibi çağırandır: onları kapatmak da, okuma zaman aşımı da ona aittir. Yalnızca bir
++       `Httpd.Event is Loggable` gerektirir; bağlantıyı yıkan bir akış hatası
++       `Httpd.Event.BrokenStream` olarak günlüğe kaydedilir.
+
+% 2 1 0 1a3065639f71a5f81a5c6cee7c36ae27
+
+% 3 1 0 1e70e7c46d69092012e6d37ccb27b821
+
+% 2 1 0 1d9d0450e4d5fe9707699c4e1ae71799
+
+% 3 1 0 1a197d952a6d2f6a1bcb89157bc10113
+
+% 4 1 0 1bc3811d9f767bef1ebb57fb8f303c12
+
+% 0 1 0 0c493cd8705d195b00b1b054ffdd0fc7
+
+% 0 1 0 10cd2222ce89f83f0883b4c9be8a707b
+
+% 0 1 0 1c544fcde6003c6f0f1d06998c3f6a66
+
+% 0 1 0 162deebdd1cfdaef1f2eb6241e5b3cfd
+
+% 1 1 0 1d59a4dac01100330dd09cbd82bb85f6
+
+@ 0 1 0 06915db1788e794606b9e2d6837f9478
++ entry .Httpd   JDK arka ucu: `com.sun.net.httpserver` üzerinden aynı işleyici, ayrıca sunucu olayları ve hatası
+
+% 1 1 0 1db8340e9d25593802e2e903b240d699
+
+@ 0 7 0 04fbac69c55bb54d181fe95ac5d5582e
++       `Httpd(port, local)`, bir işleyiciyi JDK'nın yerleşik `HttpServer`'ı üzerinden, her
++       alışveriş için bir sanal iş parçacığında sunar. `#handle`'ı `SocketServer`'ınkiyle aynı imzaya sahiptir, bu yüzden
++       iki arka uç birbirinin yerine kullanılabilir, ancak JDK sunucusunun tek bir motoru vardır:
++       `Frontend` kabul edilir ve yok sayılır, TLS ya da HTTP/2 yoktur ve
++       oturum yoktur. Tercih edilecek arka uç `SocketServer`'dır; `Httpd`, JDK'nın sunucusunu
++       isteyen bir program için kalır ve companion nesnesi her arka ucun olaylarının ve hatasının
++       bulunduğu yerdir.
+
+% 2 1 0 06eb6e75ef1b52b51493f11057023cce
+
+% 3 1 0 16ded4d96a650f411a471bb9e09ac7c5
+
+% 4 1 0 12fdccfa68a87edb14343c9141f456a8
+
+% 5 1 0 16d6c0d63b32758f11a5a4a8a9416e6a
+
+% 6 1 0 105d584001e2f1431ff18f0c446cd480
+
+% 7 1 0 1ac6a684711b34950cd65aa2717914a4
+
+% 8 1 0 186311410f86fe471b5a9ae2881a68c0
+
+% 9 1 0 0243f3a81bb56a350b5ceb26ec6d660e
+
+% 10 1 0 0fdb25d1f4b76f1117f6bc525b253c73
+
+% 12 1 0 188c7e7b03a43a8f013047cbf47d937b
+
+% 0 1 0 015e73b6cc6f4d520683009146d31d8b
+
+% 0 1 0 153fa445a598f2720f3c74739dbe50dd
+
+% 1 1 0 1d1a9ad9ee4683340985b8fda5d6e002
+
+@ 0 2 0 1822e2ffad4e9a380e3da0f458e9374a
++       Ana makinesi ayrıştırılamayan bir isteğe `400` ile yanıt verilir ve bu
++       `Httpd.Event.ConnectionFailed` olarak kaydedilir; yarıda kesilen bir yanıt `BrokenStream` olarak kaydedilir.
+
+% 1 1 0 10edddab5bb772aa03fd75370198c776
+
+% 0 1 0 1bfd009e87ab017b188be830e1ae2b0b
+
+@ 0 1 0 1a0f5d3970c66a2a04a3c79cd25b463f
++   entry .Event   bir sunucunun günlüğe kaydettikleri: alınan ve işlenen istekler, kırık akışlar ve başarısız bağlantılar
+
+% 1 1 0 0e1d489539abf4fa0599745c8ee05db3
+
+@ 0 18 0 18492d3313892c81042b68c41a55271f
++         Her `Event`, `Log.Network` ile, `Received` ayrıca `Log.Protocol` ile etiketlenir. Her iki
++         arka uç da bir isteğin başlığı ayrıştırıldığında `Received`'i `fine` düzeyinde,
++         yanıtı teslim edildiğinde de geçen süreyle birlikte `Processed`'i `info` düzeyinde kaydeder;
++         `BrokenStream`, bir yanıtın yazılması (ya da bir isteğin okunması) yarıda kesildiğinde bir
++         uyarıdır ve `ConnectionFailed`, bir bağlantının işlenmesi bir yanıta dönüştürülmemiş
++         bir şey fırlattığında `fail` düzeyinde kaydedilir. Sunum yapabilmek için kapsamda bir
++         `Httpd.Event is Loggable` bulunmalıdır; `logging.silentLogging` bunları atar.
++     entry .communicable   her olayı bir ileti olarak işler
++     entry .Received   bir isteğin başlığı okundu: _received the request `request`_
++       entry #request   istek
++     entry .Processed   bir yanıt gönderildi: _processed the request `request` in `duration`ms_
++       entry #request   istek
++       entry #duration   isteğin gelişinden yanıtının teslimine kadar geçen milisaniye
++     entry .BrokenStream   bir yanıt tam olarak yazılamadı: _sending the response was aborted after `length`_
++       entry #length   hatadan önce yazılan baytlar
++     entry .ConnectionFailed   bir bağlantının işleyicisi başarısız oldu: _the connection handler failed: `message`_
++       entry #error   bir `fulminate.Error` olarak hata
++   entry .Error   bağlantı noktası bağlanamadığında bildirilir
+
+% 1 1 0 0ecc1c5c46778de10103f543e7d1719a
+
+@ 0 12 0 1596989e2a376fbd115855a48f04f17f
++         Hata `↯/s.116.1`: _could not start an HTTP server on port `port`_. Dinleyen soketin bağlanması
++         bir `BindException` fırlattığında — genellikle bağlantı noktası zaten kullanımda olduğu için —
++         (her iki arka ucun) `handle`'ı ve `SocketServer#handleSession` tarafından bildirilir.
++         `handle`'ı çağırmak için bir `Tactic[Httpd.Error]` gerekir.
++     entry #port   bağlanamayan bağlantı noktası
++   entry #port   bağlanacak bağlantı noktası ya da sistemin seçtiği boş bir bağlantı noktası için `0`
++   entry #local   yalnızca `localhost`'un mu (`true`, varsayılan) yoksa her arayüzün mü bağlandığı
++   entry #handle   her isteği JDK sunucusunda bir işleyiciyle sunar
++       `HttpServer`'ı oluşturur, işleyiciyi kök bağlama kurar, onu başlatır ve
++       `cancel()`'ı onu (bir saniyelik bir ek süreyle) durduran ve `port`'u bağlanan bağlantı noktası
++       olan bir `Service^` döndürür. `SocketServer#handle` ile aynı bağlamsal değerleri
++       alır; `Frontend` yok sayılır.
+
+@ 0 1 0 07b46b346869bcee03be90578f59926b
++ entry .RequestServable   her HTTP sunucu arka ucunun sunduğu: bir bağlantı noktasında `handle(handler)`
+
+% 1 1 0 0f7ec73a1dc467f71c29a7a25d414cee
+
+@ 0 6 0 01d9a7327c58f2891659c4460962d07d
++       `SocketServer` ve `Httpd`'nin uyguladığı trait. Tek metodu `#handle`, her isteği sunan
++       işleyiciyi alır; arka ucunu çalışma zamanında seçmek isteyen bir program ikisinden birini
++       bir `RequestServable` olarak tutabilir. İşleyicinin türü tüm kütüphanenin
++       sözleşmesidir: canlı `Http.Connection`'dan bir `Http.Response^{connection}`'a giden,
++       bağlantıyı akışlı bir gövdede tutabilen ve başka hiçbir şeyi tutamayan bir bağlam
++       fonksiyonu.
+
+% 1 1 0 06b0669ce8f68f2d09a32b53f5baa89b
+
+% 2 1 0 176b4099beefa2b80b7468fde7a9bd9f
+
+@ 0 5 0 1a131777cef81baa1bfa0b92e349fe0f
++   entry #handle   her isteği bir işleyiciyle sunar, çalışan `Service`'i döndürür
++       Bir `Monitor` ve `Probate`, bir `Httpd.Event is Loggable`, bir
++       `Tactic[Httpd.Error]` ve bir `Frontend` gerektirir. `Frontend`, uygulamanın içinde celbedilmek
++       yerine bir parametredir; böylece bulunan, companion varsayılanı değil, çağrı yerinde
++       içe aktarılan bir `frontends` given'ı olur.
+
+@ 0 1 0 0d04cc73aec1071e1494bb6ecc48af29
++ entry .Http2Session   bağlantı başına bir kapsam: `handle`, bir bağlantının isteklerini paylaşılan durumla sunar
+
+% 1 1 0 182980a856ca0b5f14b2636e2a2630e2
+
+@ 0 6 0 167a664c368ed2a70a2926c03a932bb5
++       `SocketServer#handleSession`'ın kabul edilen her bağlantı için kapsamına ödünç verdiği değer.
++       `#handle(handler)`, o bağlantıdaki her isteği (HTTP/2 için her akışı,
++       eşzamanlı olarak) kapsamın hazırladığı durumu kapatan işleyiciyle sunar;
++       durum, yakalama denetimiyle bağlantıya sınırlanır. Bir HTTP/1.1 keep-alive soketi üzerindeki
++       oturum isteklerini sırayla sunar; HTTP/2 üzerinde ise istemcinin `Http2.Endpoint.session`'ının
++       sunucu tarafındaki ikizidir.
+
+% 1 1 0 10d8c5892387ad9a025c53aef9fe6b35
+
+@ 0 1 0 1bf8836b334351c1079160a884eacb79
++   entry #handle   bu bağlantının her isteğini ya da akışını işleyiciyle sunar
+
+@ 0 1 0 106d21c12d7d47740678897959c1e5cb
++ entry .Frontend   `SocketServer.handle`'ın hangi motor üzerinde sunduğu: bağlantı başına bir iş parçacığı ya da reaktör
+
+% 1 1 0 1837e382f9acd55d00fdd4ba1e890fd7
+
+@ 0 12 0 1836616e88a012e706731dae31195a4f
++       Şifresiz HTTP/1.1 sunan bir `SocketServer` iki şekilde çalışabilir ve `handle` çağrıldığında
++       kapsamda bulunan `Frontend` given'ı seçer. Varsayılan olan `ThreadPerConnection`
++       (companion nesnesindeki `.default`), kabul edilen her soket için bir sanal iş parçacığı daemon'ı başlatır:
++       bir işleyici bloke olabilir — bir veritabanında, bir dosyada, başka bir serviste — ve yalnızca kendi
++       bağlantısı bekler; akışlı yanıtları, TLS'i, HTTP/2'yi ve oturumları sunar. `Reactive`,
++       `Reactor` üzerinde sunar; bu, işleyiciyi istek başına iş parçacığı geçişi olmadan satır içi
++       çalıştıran, seçici şeritlerinden oluşan bir olay döngüsüdür: küçük isteklerde yaklaşık
++       bir buçuk kat verim ve daha az bellek ayırma sağlar; bedeli ise bloke olan bir işleyicinin
++       kendi şeridindeki her bağlantıyı durdurmasıdır. Reaktör satır içi sunamadığı her şeyi — chunked
++       ya da aşırı büyük bir gövdeyi, `Expect: 100-continue`'yu, bir protokol yükseltmesini —
++       bağlantı başına iş parçacığı yoluna devreder, böylece bir WebSocket işleyicisi her ikisinde de çalışır ve bir TLS
++       sunucusu bu seçimi tamamen yok sayar.
+
+% 2 1 0 1cd9fcc8bb69d6271d7566767fc395e2
+
+% 3 1 0 06fb08abf501674b019bb8e7c1ac9d2b
+
+% 1 1 0 180d33106fd5eff70f5912d49212ad54
+
+% 0 1 0 17c7b49c9f3298151d989d1b217bd95c
+
+% 1 1 0 0c778da6672c30b71cce344cb5b1f0a2
+
+@ 0 2 0 1cbe0568bc58fe840c4b6baddc0f17bc
++       Seçim, `frontends` given'larından biri adıyla içe aktarılarak yapılır; bu,
++       companion nesnesinin varsayılanının önüne geçer.
+
+% 0 1 0 017c107cebbb08641ae3529950fc44c9
+
+% 0 1 0 1f5a0e15112e8dca02b74bec04e676dd
+
+@ 0 3 0 0500863288d33a50143271d98590cb7e
++   entry .default   companion nesnesinin varsayılanı, `Frontend.ThreadPerConnection`
++       İçe aktarma olmadan örtük kapsamdadır ve adıyla içe aktarılan bir `frontends` given'ı onun
++       önüne geçer.
+
+@ 0 1 0 008f53f006f7478b13218d23a60336ee
++ entry .frontends   iki ön uç, her biri adıyla içe aktarılacak bir given
+
+% 1 1 0 1890fd1aa3fae93f10b747883d319059
+
+@ 0 4 0 0753357f74edb57e00b02da44c8edacd
++       `import frontends.reactiveFrontend`, şifresiz sunucular için seçici döngülü `Reactor`'u
++       seçer; `import frontends.threadPerConnectionFrontend` varsayılanı açıkça belirtir.
++       `import soundness.*` ikisini de getirmez; hiçbir içe aktarma yapılmadığında
++       `Frontend.default` geçerlidir.
+
+% 2 1 0 0e0ab64cfd41f9d7009b3984506275dc
+
+% 3 1 0 0ba8f0d9fe615c760e3a8b67d1a4b854
+
+% 4 1 0 0478dd8f0d2c79c7173ca38adb789718
+
+% 5 1 0 0c8e24d0e94b75c01882eec50e516fba
+
+% 6 1 0 09df665a9f604b760a5e0cda83cf4152
+
+% 7 1 0 0c409e508b7d1d9d162be02f8639c3aa
+
+% 8 1 0 17564c2265b30162115f692ec766c506
+
+% 9 1 0 1941e9950f16287c0a06dcdf1eccf85a
+
+% 10 1 0 1749246a8802e52b0e5fdc85185829f2
+
+% 11 1 0 0beb4c436dab24dc07e4e59e06182521
+
+% 13 1 0 01bdc45d6b1df7730b995fe0a4902a5d
+
+% 0 1 0 16dd5864c7aeb8000118c1d74d19a83c
+
+% 1 1 0 0cd00c657ddd79031c1bcb66ef4a163f
+
+@ 0 2 0 0d0e61b2a909a9370bfebef7db8e8dc5
++   entry .threadPerConnectionFrontend   bağlantı başına bir sanal iş parçacığı: işleyiciler bloke olabilir
++   entry .reactiveFrontend   seçici döngülü reaktör: işleyiciler bloke olmamalıdır
+
+@ 0 1 0 1cf0f8f8cb6db3ff16dc8ca92098e468
++ entry .Reactor   olay döngüsü ön ucu: şifresiz HTTP/1.1'i işleyiciyle satır içi sunan seçici şeritleri
+
+% 1 1 0 0382e8098f80484a0c6c098cbe3949d1
+
+@ 0 9 0 1accc66825d02ba50c2f810175e7f7b3
++       `Reactor(requested, local, loops)(handler)`, dinleyen bir kanal bağlar ve
++       her biri bir `Selector`'a ve ona kayıtlı her bağlantıya sahip `loops` platform iş parçacığı
++       (`0` ise kullanılabilir işlemci başına bir tane), artı bağlantıları kabul edip
++       döngüsel olarak dağıtan bir yönetici iş parçacığı başlatır. Bir şerit her uyanışta hazır bağlantılardan
++       bir toplu işi hizmet verir: her isteği başlığı (ve 64 KiB'a kadar her sabit
++       gövdesi) tamamlanana kadar biriktirir, bloke olamayan bellek içi bir imleç üzerinden ayrıştırır,
++       işleyiciyi satır içi çalıştırır ve boyutu bilinen bir yanıtı tek bir toplayıcı yazımla
++       yazar. Yavaş bir okuyucuya geri basınç uygulanır: kuyruktaki yanıt baytları 256 KiB'ı aştığında
++       bir bağlantının okuma ilgisi, kuyruk 64 KiB'a inene kadar geri çekilir.
+
+@ 0 4 0 0fc062ae483bc2b60284588e1637bf50
++       `SocketServer.handle`, kapsamda `frontends.reactiveFrontend` olduğunda bir tane oluşturur;
++       doğrudan da kullanılabilir: bir `#port` ve bir `#stop()` içeren bir değer olarak; bir test onu
++       bir `Monitor` olmadan böyle çalıştırır. Bir `WebserverErrorPage` ve bir
++       `Httpd.Event is Loggable` gerektirir.
+
+% 2 1 0 11ca47393a077eeb1da0c35cc7d701a9
+
+% 3 1 0 00065ca490d3959d0667aa72b906c187
+
+% 4 1 0 02daeacb592eaf6e0f76c9fa54f26279
+
+% 5 1 0 141372e548c7d67b142a6e321b8e89ef
+
+% 6 1 0 03468c34dbd0e853007a6ca577d2d4cc
+
+% 7 1 0 04bce3c96b7669d91a17af83e0686e71
+
+% 4 1 0 1f359c15cc15df281f539dc0e6bdcdc9
+
+% 0 1 0 005fb60f960bf3890ef7f10ca50959df
+
+% 0 1 0 14535ee01529ce6f0d619005b193f946
+
+% 0 1 0 1349b5a346a53b811c1eddf05323eb39
+
+% 1 1 0 1b724ea3068f05841b4ebbe0a9b42af6
+
+@ 0 9 0 09085bf95cd9abcf04929115cb5275a5
++       Sözleşme, bloke olmayan bir işleyicidir: yanıtını elindekilerden hesaplayan
++       ya da diğer görevlere devredip bellekten yanıt veren bir işleyici. Akışlı
++       (`Flowing`) bir yanıt, yazılmadan önce şerit üzerinde tamamlanmaya zorlanır.
++       Şeridin satır içi sunamadığı istekler — chunked ya da aşırı büyük bir gövde, `Expect:
++       100-continue`, bir protokol yükseltmesi — reaktörü terk eder: kanal ve zaten okunmuş her bayt
++       `SocketServer#serveConnection` çalıştıran bir sanal iş parçacığına devredilir;
++       o da isteği soket baştan beri kendisininmiş gibi yeniden ayrıştırır. Sınırları aşan bir
++       başlık `431` (ya da `414`, `400`) ile reddedilir; iş parçacıkları
++       daemon'dır, bu yüzden bir reaktör ana iş parçacığı bitmiş bir JVM'i asla ayakta tutmaz.
+
+% 1 1 0 0052fca43a8ad441067c74307de9ff33
+
+% 1 1 0 0900333730fa3ba402c902f2022b6c08
+
+@ 0 2 0 1a9516634f910131030c96442f40e47e
++   entry #port   bağlanan bağlantı noktası: istenen ya da `0` istendiğinde sistemin seçtiği
++   entry #stop   dinleyiciyi kapatır, her şeridi uyandırır ve iş parçacıklarını birleştirir
+
+@ 0 1 0 1cfd04ae7f7d1c04014a82e311750f30
++ entry .WebserverErrorPage   bir işleyicinin istisnasının bir yanıta nasıl dönüştüğü
+
+% 1 1 0 0036edf659ff69c803c424255d362dc3
+
+@ 0 5 0 0cad8f72486c88d70f8be7b1930a2419
++       Bir `WebserverErrorPage`, bir işleyicinin fırlattığı `Throwable`'dan ve sunmakta olduğu
++       `Http.Request`'ten istemcinin aldığı `Http.Response`'a giden bir fonksiyondur. Her
++       arka uç oluşturulurken bir given olarak buna ihtiyaç duyar (`SocketServer`, `Httpd`,
++       `Reactor`) ve `webserverErrorPages` içindeki üç tanesi — minimal, stilli ve yığın
++       iziyle — adlarıyla içe aktarılır; bir programın kendisininki bir lambdadır:
+
+% 2 1 0 16d124b752ef719c1c9d219b327976ca
+
+% 3 1 0 15ff0cde11aa08db0dd944b9148ccba7
+
+% 0 1 0 0065453c3cb6fdd20753cb0cd3902f57
+
+% 0 1 0 0d1181d7243829b7029a105cca1e33d3
+
+% 1 1 0 174dee93b2e85e0d0be44a9a238885a5
+
+@ 0 3 0 18e9ae76a53429061e19611e8276d5fb
++       Bir işleyicinin istisnası hata sayfasına yalnızca işleyiciden fırlatılmış bir istisna olarak
++       kaçtığında ulaşır; işleyicinin sağladığı bir `Tactic` aracılığıyla bildirilen bir hata
++       işleyicinin kendi işidir.
+
+% 0 1 0 128068b057c31da21d5278f289dda8bb
+
+% 0 1 0 1a9ce93c2649f60a143c6094c5dbcdd4
+
+@ 0 1 0 1713768c274cd8b010051fe5ca2afb1c
++   entry #handle   bir throwable ve kesintiye uğrattığı istek için yanıt
+
+@ 0 1 0 0130d91e2ce8819c0cb1bcc167f57c65
++ entry .webserverErrorPages   standart hata sayfaları, her biri adıyla içe aktarılacak bir given
+
+% 1 1 0 1f73086cfcdf84c4153fce0db0069002
+
+@ 0 6 0 0775a8762d232562086f4ba21b43b13c
++       Her sunucu bir `WebserverErrorPage` gerektirir; hiçbiri varsayılan olarak seçilmez.
++       `minimalErrorPage`, bağımlılığı olmayan tek satırlık bir metin yanıtıdır.
++       `styledErrorPage` ve `stackTracesErrorPage`, scintillate'in jar'ında paketlenmiş şablonlardan
++       kurulan HTML sayfalarıdır; şablonlar kapsamdaki `Classloader` given'ı (örneğin
++       `classloaders.threadContextClassloader`) aracılığıyla okunur; ikincisi istisnanın
++       yığın izini içerir; bu da üretime değil geliştirmeye uygundur.
+
+% 2 1 0 0b68f1448fa7bdba17142d1924fc2f05
+
+% 3 1 0 0eacdf236a55fb7b030e96c920408236
+
+% 1 1 0 1d20673c1990a24c1f6dbd1b361fe801
+
+% 0 1 0 168672ef579d996c18d79bd753101717
+
+% 1 1 0 0d31649fd1d24cf102b7ba0ba4356398
+
+@ 0 3 0 11858f908550597e0b2feb1c76575841
++   entry .minimalErrorPage   _An error occurred which prevented the request from completing._ metnini içeren bir `500`
++   entry .styledErrorPage   stilli bir HTML sayfası içeren bir `500`; paketlenmiş şablon için bir `Classloader` gerektirir
++   entry .stackTracesErrorPage   istisnanın yığın izini gösteren stilli bir HTML sayfası içeren bir `500`; bir `Classloader` gerektirir
+
+@ 0 6 0 0b9cf3ba7d07b7721b6ff1eba08fccc0
++ entry .request   bir işleyicinin içinde, sunulmakta olan istek
++     `request`, bağlamdaki `Http.Request` için bir inline erişimcidir — bir işleyicinin içinde,
++     sunulan `Http.Connection`, yani yanıtlama araçlarıyla birlikte bir istek.
++     Yöntemi, sürümü, ana makineyi, hedefi, başlıkları, çerezleri ve gövdeyi verir, bu yüzden yönlendirme
++     `request.target` üzerinde bir eşleme, içerik müzakeresi ise `request.headers`'ın okunmasıdır. Bir işleyici
++     her seferinde bir sorumluluk ekleyerek büyür:
+
+% 2 1 0 162823a92a642a9c1bb143acf20849cb
+
+% 1 1 0 0a47f914ed53260906bd03717b3d64ff
+
+@ 0 1 0 0893083ca0512dd219d458c28dd24429
++       label Her isteğe tek bir yanıt
+
+% 1 1 0 13a1a0a75fd294380e014988c6c13baa
+
+% 2 1 0 12f64e4ac1872f3b191e256ab29aca34
+
+% 3 1 0 0387166f38dec55619f4d5f2c8437929
+
+% 4 1 0 0010d7a32ed817ca0120cdaccca72a48
+
+% 5 1 0 162ee25a80bfee8702a86b3e3dee992a
+
+% 6 1 0 110d4cc657d0050801090320760afd69
+
+% 7 1 0 0a154dd3930c81f3104dee8a7c9504a3
+
+% 9 1 0 0ddb371482e872991b495bfd26e95290
+
+% 10 1 0 01d2edcaf143174011a80526b1917ec2
+
+% 0 1 0 0308157f658685fc1907402deaab0936
+
+% 1 1 0 1736463c3be7d105173c1721db834e6e
+
+@ 0 1 0 147846e0cb1116041a9093dd275eb900
++       label İsteğin hedefine göre yönlendirilmiş
+
+% 1 1 0 0d3b176a146d90eb0fa5e0d3af9edcfc
+
+% 2 1 0 02961e583fe5a28111cf66f77e109fa4
+
+% 3 1 0 02f9353c2c5623d015969f42f9dc8ddc
+
+% 4 1 0 05b5c535773273c20ff2bb35c3838bee
+
+% 5 1 0 15a706d42d5093a40e5906a0b095b52d
+
+% 6 1 0 1723b5379589510c05e58ff7338929ae
+
+% 7 1 0 1fa5607a49b3b1c80da7e3f2a4aedf33
+
+% 9 1 0 1995199de4bc0485156faa347ab38d27
+
+% 10 1 0 0a018c6d0dbb66070a2e6a3279cf7eb4
+
+% 0 1 0 15dba2f5e028c4af056191491d6fd5db
+
+% 0 1 0 07e2e7dd22e887f00bc68596126daeae
+
+% 0 1 0 1e7212cd8b8b83710ec83fd49c818210
+
+% 0 1 0 129d0e99958dd3ba0e50af74806e0e50
+
+% 1 1 0 1c82ae4c0a93a8ab06c0e221eae75f93
+
+@ 0 1 0 1282f9d08980f31707a65e6932717899
++       label Gönderilen bir gövde, geldikçe okunur
+
+% 1 1 0 1f36da017fa001d10587dd76f869172d
+
+% 2 1 0 0359d28664bf9c670e4d2432d3252d1e
+
+% 3 1 0 18d46ba39ff48f320c9c379c2d0049c1
+
+% 4 1 0 0cbc5acb4e6e388d1018d469ac2ff1ce
+
+% 5 1 0 162de33f0e94e0290dd1373e09d2e2e9
+
+% 6 1 0 19ea5eeb6f347bfb02919104af22d4f3
+
+% 7 1 0 14fbe827aee55559183ea7712c25703f
+
+% 9 1 0 12801c7a7a3945e402169972ddc63fd1
+
+% 10 1 0 07d3cd2d643d55f21ff79dfbc3977345
+
+% 11 1 0 10b0752604ab16d611f100029dd7e7a4
+
+% 0 1 0 1cfba17f3e34588103803f725ef8f8a7
+
+% 1 1 0 03f0e446485e66650a7693e0dfd5e5e0
+
+% 2 1 0 1dd6ff0a40bf224d003f5b7e2350c6a4
+
+% 3 1 0 199b662af5c594de02456010a848ad01
+
+% 1 1 0 1149308149f82a901f29f5ba8223dd6e
+
+@ 0 1 0 1cde1f1cae0d0eb003c1354e87c494cf
++       label Bir çerez ve çerezi olmayan bir ziyaretçi için yönlendirme
+
+% 1 1 0 15e261173956afa21ab0b56262d63798
+
+% 2 1 0 0443e58a9a16cf3c1f2e0d24c7f8d0c3
+
+% 3 1 0 071da3abd1d98ecd1e19f56a91702ba2
+
+% 4 1 0 079304474309c9e419db2d554101532f
+
+% 5 1 0 150ed6bd173c374108a60349cc454569
+
+% 6 1 0 1af01ec922f01a710127836e0b25757a
+
+% 7 1 0 03b8c8a9c5faf5e117e6d8a96482302c
+
+% 9 1 0 047a4c135fa898af0f4fa92251f58275
+
+% 10 1 0 192fb466672dd5c50cad6699c3749a59
+
+% 11 1 0 0d02341a24dbc6881c01b632133607ad
+
+% 0 1 0 04de1477de01ccc6197d0223750d55ee
+
+% 0 1 0 18f9d3756d4d0a071517be5984d14258
+
+% 0 1 0 1de825075c9eac900f83687b0badcfc7
+
+% 0 1 0 0a63e39f788c878c1633c6b80bc96844
+
+% 1 1 0 13b67a5dc685e72c1fe61908d7572027
+
+% 2 1 0 064dffdcee937a8b0d544f046950bd01
+
+% 3 1 0 1adcbe2845f387c20b492e38bbb5b26a
+
+% 1 1 0 12015e597dd7a73c104443d25738b5dc
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 6 0 16cd894d86229fc900e364686fcb8b0f
++     Gövde, bağlantının sahip olduğu bir akıştır: `request.body()`, önceki okumanın durduğu yerden
++     okumaya devam eder, bu yüzden tüm gövdeye birden fazla kez ihtiyaç duyan bir işleyici
++     `request.body().memoize`'ı bir kez çağırır ve sonucu saklar. İşleyicinin okumadan bıraktığı her şey,
++     bir sonraki pipelined isteğe ulaşmak için sunucu tarafından (64 KiB'a kadar) boşaltılır. `request`
++     `infer[Http.Request]`'tir, bu yüzden bir işleyicinin dışında, bağlamsal bir `Http.Request` olmadığı için
++     bir derleme hatasıdır.
+
+@ 0 4 0 10aa2f911e2b776f06fddebec7fae6cb
++ entry .cookie   bir işleyicinin içinde, adlandırılmış bir istek çerezinin değeri
++     `cookie(key)`, `request.textCookies(key)`'dir: çerezin `Text` olarak değeri ya da istek o
++     adda bir çerez taşımıyorsa `Unset`. Bağlamda bir `Http.Request` gerektirir,
++     bu yüzden bir işleyiciden çağrılır.
+
+% 2 1 0 071e1d3a4888c4bd1e16dcbda22f834d
+
+% 3 1 0 128823d4013b31fe1871f3d0ef1cbfbb
+
+% 0 1 0 172ab654f9ff3bff1c6a727964dc55d9
+
+% 1 1 0 188840c1c037e94d12cfad63b78a2b57
+
+@ 0 8 0 0f08b171e55d77050cad48fffd3c9e74
++ entry .basicAuth   bir yanıtı HTTP Basic kimlik doğrulamasının arkasında korur
++     `basicAuth(validate, realm)(response)`, isteğin `Authorization` başlığını denetler: başlık
++     tam olarak bir `Basic` kimlik bilgisi taşıyor ve `validate(username, password)` doğruysa
++     by-name `response` değerlendirilip döndürülür; yanlış bir kimlik bilgisine `403
++     Forbidden` ile, eksik olana ise bir tarayıcının sormasını sağlayan bir `WWW-Authenticate: Basic
++     realm="…", charset="UTF-8"` sınamasıyla `401 Unauthorized` yanıtı verilir. Bağlamda
++     `Http.Connection`'ı ve başlık ayrıştırılamadığında bildirilen bir `Tactic[Auth.Error]`'u
++     gerektirir.
+
+% 2 1 0 163aad882e0704531c0f8d4500cdf8b7
+
+% 3 1 0 1a5a3c249746500a16c0dd5fb56b2203
+
+% 1 1 0 0e3bcc542e4df8490371466e2b036867
+
+% 0 1 0 1c19eec46bf6fc6d05a36fc4f2028b63
+
+% 0 1 0 05165046fc9ce9971d7b42a7ca9155b5
+
+% 0 1 0 184c1de5bcfe9ae11c5af33d554db44c
+
+% 1 1 0 0b65a8d81486d21908657104bcca2e4d
+
+@ 0 6 0 141b67b6395372271a3e09ca8435571b
++ entry .as   istek gövdesini `Acceptable` aracılığıyla türlendirilmiş bir değer olarak okur: `request.as[Multipart]`
++     `Http.Request` üzerinde bir genişletme, herhangi bir `body: Acceptable` için `request.as[body]`;
++     isteğin kodunu başlıklarına ve gövdesine göre çözer. Scintillate'in sağladığı tek
++     örnek, bir `multipart/form-data` yüklemesi için `Acceptable.multipart`'tır. Genişletme
++     `soundness` şemsiye modülüne dışa aktarılmaz, çünkü distillate'in genel `as`'ı (bir
++     `Text`'in kodunu `Decodable` ile çözer) aynı ada sahiptir: ona `scintillate.as` olarak erişilir.
+
+% 2 1 0 16b6094d25358e760c1a9c82356e5270
+
+% 3 1 0 0fc2092d8eda3af20240f97dc257f20c
+
+% 0 1 0 0320632edf6730aa17a7a4c69681dfd3
+
+% 1 1 0 190d62cc417ea2e315c85fdc99938c09
+
+% 0 1 0 0803952cae2aad0e10e9f43d60f7d5aa
+
+% 0 1 0 09ada703ce6a7faf0e181d389bed77a3
+
+% 0 1 0 059099e796bb0b7805ce5a3bc045fe77
+
+% 1 1 0 1266550d211e8bde148c26e872ce8b59
+
+@ 0 1 0 012b1abacbc013500e998f4d41448eb4
++ entry .Acceptable   bir istek gövdesini bir değer olarak okumak için bir tür sınıfı: `request.as[T]`
+
+% 1 1 0 06e280c2964d4dbc1b965b40969ddcd8
+
+@ 0 4 0 107f353c26a8ca391e6fe24a02b532a7
++       `T is Acceptable`, bir `Http.Request`'in başlıklarından ve gövdesinden nasıl bir `T`'ye
++       dönüştüğünü söyler ve `request.as[T]` (`scintillate.as` genişletmesi) bunu uygular. Kütüphanenin
++       tek örneği, bir `multipart/form-data` gövdesini ayrıştıran `.multipart`'tır; bir program
++       `MyType is Acceptable` vererek kendininkini ekler.
+
+% 0 1 0 1b26cd4286fe7b60047ffddec07e5915
+
+@ 0 7 0 1ec58eb3fa9c3b8718da90cec895503a
++   entry .multipart   bir `multipart/form-data` isteğini parça parça bir `Multipart` olarak okur
++       `Content-Type`'ın bir `boundary` parametresiyle `multipart/form-data` olduğunu denetler ve
++       gövdeyi `Multipart.parse` ile ayrıştırır. Parçalar gövdeden geldikçe ödünç verilir,
++       bu yüzden bir işleyici bir sonrakine geçmeden önce her parçanın içeriğini okur. Bir
++       `Tactic[Multipart.Error]` gerektirir: eksik ya da yanlış içerik türü veya sınır için `MediaType`
++       nedeniyle, yarıda kesilmiş bir gövde için `Truncated` nedeniyle bildirilir.
++   entry #accept   bir istekten okunan değer
+
+@ 0 1 0 0f1a63e94cd9c3be05aff198b62b3f16
++ entry .Redirect   yönlendiren bir yanıt: `302 Found` ya da `301 Moved Permanently`
+
+% 1 1 0 1e8094f79dea46211b5804fc0078f5f7
+
+@ 0 4 0 10e8260644469ac302d6dd811533adfa
++       `Redirect(location, permanent)` bir `Servable` değerdir, bu yüzden `Http.Response(Redirect(…))`
++       durum kodu ve bir `Location` başlığı içeren bir yanıttır. `location`, herhangi bir
++       `Abstractable across Urls to Text` türü olabilir — bir `Text`, bir `HttpUrl` — ve `permanent` (varsayılan
++       `false`) `302` yerine `301`'i seçer.
+
+% 2 1 0 0503f82aa192c46d16e203fa7361228b
+
+% 3 1 0 1ce2dd90f52bdfd61f913554cc5bc363
+
+% 0 1 0 1d8a6f9aa03bf97504b79e6c4ebec385
+
+% 0 1 0 10265137131e6e2d11410c867f70d249
+
+% 1 1 0 17d870155242c3250240d28f983d744c
+
+@ 0 4 0 1becbf2a41bf7f98070fb2f6beaf5325
++   entry .apply   URL benzeri herhangi bir değerden `Redirect(location, permanent = false)`
++   entry .redirect   yönlendirmeyi bir `Location` başlığı içeren bir yanıt olarak işleyen `Servable`
++   entry #location   metin olarak hedef
++   entry #permanent   yönlendirmenin `302` yerine `301` olup olmadığı
+
+@ 0 1 0 0cac40ec6001b0e81702cdab0556685a
++ entry .NotFound   sunulabilir bir değeri bir `404 Not Found` yanıtı olarak sarar
+
+% 1 1 0 18a640e10faf64111aaa7b8ae5a140f2
+
+@ 0 3 0 09efc24390fa28fd09e9aab4498b0239
++       `NotFound(content)`, `content`'i — herhangi bir `Servable` değer: metin, HTML, JSON —
++       başlıkları ve gövdesiyle tam olarak başka türlü sunulacağı gibi, ancak `404` durum koduyla
++       sunar. Bir yönlendirme eşlemesinin olağan son durumudur.
+
+% 2 1 0 065d1016b14e59d11cb50e0ec58331cb
+
+% 3 1 0 1d448a8108eca64c19c576caea74d419
+
+% 0 1 0 160e8b68a8a7688a19e1a63607d6127a
+
+% 1 1 0 02635977b323b1891612cd01c217c9a4
+
+@ 0 2 0 0ff3cdebb4c80e6b147b1c9e3cdf47b6
++   entry .servable   `content is Servable` verildiğinde `NotFound[content]` için `Servable`
++   entry #content   `404` ile sunulan değer
+
+@ 0 1 0 12ef6b7de88b6a560b7ba0084a806065
++ entry .Unfulfilled   sunulabilir bir değeri bir `500 Internal Server Error` yanıtı olarak sarar
+
+% 1 1 0 0a23724d8966d8f3106d789ce0b24364
+
+@ 0 3 0 10281684f2285d841acc946bd50f3481
++       `Unfulfilled(content)`, `content`'i başlıklarını ve gövdesini koruyarak `500` durum koduyla sunar.
++       `webserverErrorPages` given'ları yanıtlarını bundan kurar ve kendi hatasını
++       tespit eden bir işleyici de aynısını yapabilir.
+
+% 2 1 0 1c8a3226c40bea710fb0183c389dfe25
+
+% 3 1 0 0dad88273e4637fc12afbb1f13593fd3
+
+% 0 1 0 0d91cc016f88aa5f01762b4ad3140307
+
+% 1 1 0 06def9814d57fb42092d9ec20c38b98a
+
+@ 0 2 0 19c01551aa15adb50fb0c8271ee530ea
++   entry .servable   `content is Servable` verildiğinde `Unfulfilled[content]` için `Servable`
++   entry #content   `500` ile sunulan değer
+
+@ 0 1 0 0f3b497909c695ae1e41df431d6541ba
++ entry .NoCache   sunulabilir bir değeri önbelleğe almayı yasaklayan başlıklarla sarar
+
+% 1 1 0 058869ac8378c31a038f4dcf6fb9137a
+
+@ 0 3 0 059fc85a9753942f186773004dee22c1
++       `NoCache(content)`, `content`'i kendi durum kodu ve gövdesiyle sunar ve başına
++       `Cache-Control: no-store`, `Pragma: no-cache` ve `Expires: 0` başlıklarını ekler, böylece ne
++       bir tarayıcı ne de bir vekil sunucu onu saklar.
+
+% 2 1 0 0d3714d677d6ba8c182ba15e1e04e85a
+
+% 3 1 0 19ef3c48a102fee817f95811bd3c7f21
+
+% 0 1 0 1aeccb517d82acda0ccaf0817b8ae755
+
+% 1 1 0 0063eb2c11761e641128b4fb67ae6e87
+
+@ 0 2 0 0a91c74bc857028714b96fa44b673fae
++   entry .servable   `content is Servable` verildiğinde `NoCache[content]` için `Servable`
++   entry #content   önbelleğe alınmadan sunulan değer
+
+@ 0 1 0 03e5c28c01ea5bca0bb9999362fd59c5
++ entry .httpServers   bir bağlantı noktası üzerinde `Protocolic` bir protokol olarak HTTP: `tcp"8080".serve[Http](handler)`
+
+% 1 1 0 1b61be72277737981edf08b903d4560b
+
+@ 0 9 0 18588e3a53e99aae190f5026015b6422
++       Urticose'un `port.serve[protocol](handler)`'ı bir protokolü bir bağlantı noktasında bir
++       `protocol is Protocolic over port` given'ı aracılığıyla sunar ve bu dört given, `Http`'yi `80`, `443`, `8080` ve `8000`
++       `Tcp.Port`'ları üzerinde böyle bir protokol yapar: `jdkHttpserver` ve
++       `jdkHttpserverPublic` `Httpd` üzerinden, `soundnessHttpd` ve
++       `soundnessHttpdPublic` `SocketServer` üzerinden sunar; `Public` varyantlar yalnızca `localhost` yerine
++       her arayüzü bağlar. Biri adıyla içe aktarılır ve işleyici
++       `handle`'ın aldığı aynı bağlam fonksiyonudur. Her given, kurulduğu `Tactic[Httpd.Error]`,
++       `Monitor`, `Probate`, `Httpd.Event is Loggable` ve `WebserverErrorPage`'i tutar,
++       bu yüzden `SocketServer#handle` için gerekenlerle aynı bağlamsal değerler gerekir.
+
+% 2 1 0 02f6d2a0c432bfce1dd3cb57d7e17ea9
+
+% 3 1 0 0762c29109c5a5ff04b6adeab08182a5
+
+% 4 1 0 1ac929b3999a273d18580e083e7f1ffb
+
+% 5 1 0 0a091b34f651f002093b7350af14c1fe
+
+% 6 1 0 0ec630783f5aa0060665e1d9abceb3b5
+
+% 7 1 0 16e6f3ecb020585a1cfce91801104766
+
+% 8 1 0 1b3ba51135d8ebf4089c83f10ccdb039
+
+% 9 1 0 1d421d6be4099eac0fe8087ee6dbdef4
+
+% 10 1 0 0e4a02cc4e6fa1fe009c8a9f920465df
+
+% 0 1 0 1e5e0a61e64bc2840669a827caf48567
+
+% 2 1 0 11bd70080294d0c71ba4c571835fc6be
+
+% 0 1 0 19daf22a75c9782f04523219ed6ca07f
+
+% 1 1 0 07949cc3ea610e381de03e81525faf4e
+
+@ 0 3 0 11c14fed33ac6b041a49ae10388c7866
++       `soundness` şemsiye modülünde bu dördü bir `export` yerine elle yazılmış yönlendirici given'lardır,
++       çünkü sentezlenmiş bir export yönlendiricisi onların yakalama ek açıklamalı
++       inceltilmiş türünü kaybederdi; adları aynıdır.
+
+% 0 1 0 1facd88cca386e8f095b56321e1312f3
+
+% 1 1 0 021cd7636ac9454812fa249e6cd2cf0d
+
+% 2 1 0 1f6395ed6771fff81d67650fb909db49
+
+@ 0 8 0 00d1c0916e12553815039796dd5004d4
++   entry .HttpdFor   bu given'ların türü: bir `Tcp.Port of port` üzerinde `Http.Connection`'ları sunan `Http is Protocolic`
++       `HttpdFor[port]`, `Protocolic`'i `Transport = Tcp.Port of port`, `Request =
++       Http.Connection^`, `Response = Http.Response` ve `Server = Service` ile inceltir. Şemsiye modülün
++       yönlendiricileri onu adlandırabilsin diye geneldir.
++   entry .jdkHttpserver   `localhost` üzerinde `Httpd` ile sunulan `Http`
++   entry .jdkHttpserverPublic   her arayüzde `Httpd` ile sunulan `Http`
++   entry .soundnessHttpd   `localhost` üzerinde `SocketServer` ile sunulan `Http`
++   entry .soundnessHttpdPublic   her arayüzde `SocketServer` ile sunulan `Http`
+
+@ 0 1 0 08df0bad8277b8270f1e3c518097e807
++ entry .Http2Serve   bir TLS `SocketServer`'ın arkasındaki HTTP/2 motoru: müzakere edilmiş bir bağlantının akışlarını sunar
+
+% 1 1 0 193243313c915c1a0104e44c26dc5078
+
+@ 0 11 0 003b316c1a3f4331001c7bb77b299646
++       `SocketServer`, bir TLS soketi ALPN ile `h2` müzakere ettiğinde buraya yönlendirir. İstemcinin
++       başlattığı her akış, işleyici tarafından kendi sanal iş parçacığında sunulan bir `Http.Connection` olur,
++       böylece bağlantı üzerinde çoğullanan istekler eşzamanlı çalışır; motor akış denetimi,
++       HPACK ve kuyruk başlıklarını uygular (bir yanıtın `Trailer` başlığı, gRPC'nin `grpc-status`'ı gibi gövdeden sonra
++       gönderilen başlıkları adlandırır) ve üzerinde işlem yapmadığı çerçeve türlerine hoşgörü gösterir.
++       Her iki metot da bağlantının ömrü boyunca çağıran iş parçacığını bloke eder
++       ve işleyiciyi ya da kapsamı bir `AnyRef` taşıyıcısı olarak alır (bir bağlantıdan bir yanıta
++       `AnyRef => AnyRef` ya da bir `Http2Session` üzerinde bir `AnyRef => Unit`); bu yüzden
++       bir program HTTP/2'ye buradan değil, `SocketServer#handle` ya da `#handleSession` üzerinden
++       ulaşır. Bir yanıt gövdesi akışından blok blok yürütülür, asla
++       memoize edilmez: bir metin kodlayıcısıyla dönüştürülmüş bir gövde `memoize` altında sonlanmaz.
+
+% 1 1 0 08228c041f25eaed1a3003869f818d8d
+
+% 1 1 0 057ed4328672f7871369a47e7914fefd
+
+@ 0 9 0 06e754c73631da5803eec0979a8a3c70
++   entry .serve   bir HTTP/2 bağlantısının her akışını bir soketin akışları üzerinden bir işleyiciyle sunar
++       `serve(handler, in, out, port)`: sunucu bağlantısını `in` ve `out` üzerinden açar
++       ve istemci `GOAWAY` gönderene ya da soket kapanana kadar her akış için işleyiciyi
++       çalıştırır. Bir `Monitor`, bağlantının başlatılması için bir `Tactic[Async.Error]` ve
++       bir `Httpd.Event is Loggable` gerektirir.
++   entry .serveSession   bir HTTP/2 bağlantısını kapsama bir `Http2Session` ödünç vererek bir oturum olarak sunar
++       `serveSession(scope, in, out, port)`: `.serve` gibi, ancak kapsam, `handle`'ı her akışı sunan bir
++       `Http2Session` ile bir kez çalışır; kapsamın hazırladığı durum o bağlantının akışları
++       tarafından paylaşılır, başkasınınki tarafından değil.
+
+@ 0 1 0 16a56630bd2483c415c486c83d8a1d43
++ entry .Responder   bir durum kodu, başlıklar ve gövde için bir hedef: `sendBody` ve `addHeader`
+
+% 1 1 0 1355301846c16fcf081139c8a1e05044
+
+@ 0 6 0 172b66a9ff0ca7d511b14980c6468b6f
++       Minimal bir yanıt hedefi: `#addHeader(key, value)` bir başlık ekler ve
++       `#sendBody(status, body)`, durum kodunu `Chain[Data]` olarak verilen bir gövdeyle gönderir.
++       Bildirilmiş ve dışa aktarılmıştır, ancak bu bileşendeki hiçbir arka uç tarafından uygulanmaz;
++       arka uçlar `Http.Connection.Respond` aracılığıyla yanıt verir.
++   entry #sendBody   bir durum kodu ve veri bloklarından oluşan bir gövde gönderir
++   entry #addHeader   bir yanıt başlığı ekler
+
+@ 0 1 0 014e75eb1c71d98d0c1f1dc72ac8f801
++ entry .JavaServlet   bir servlet kapsayıcısı için Jakarta `HttpServlet` olarak bir işleyici
+
+% 1 1 0 0f22904fc793645a153db858572d970e
+
+@ 0 9 0 00bb02e72f919fcf160612a1ed4942aa
++       `JavaServlet(handle)`, her servlet isteğini bir `Http.Connection`'a — yöntem, sürüm,
++       ana makine, hedef, başlıklar (küçük harfe çevrilmiş) ve servlet'in girdisinden akan gövde —
++       dönüştüren, üzerinde `handle`'ı çalıştıran ve yanıtın durum kodunu, başlıklarını ve gövdesini
++       servlet yanıtı aracılığıyla, akışlı bir gövde için chunked olarak geri yazan bir `HttpServlet`'tir.
++       `scintillate.servlet` bileşenindedir. İşleyici bir bağlam fonksiyonu değil,
++       düz bir `Http.Connection => Http.Response` fonksiyonudur, çünkü bir bağlam fonksiyonu
++       sınıf parametresi bir alt sınıfın üst sınıf argümanından uygulanamaz; onu bir alt sınıf
++       (ya da `.Fn`) sağlar. Bir gövde okuma hatası ya da ayrıştırılamayan bir ana makine
++       servlet'in standart çıktısına yazdırılır; ikincisine `400` ile yanıt verilir.
+
+% 2 1 0 0d23fa8bd63185ac0599a6c1e848fdaa
+
+% 3 1 0 02bf4d16b8efa8f119dbbdc570a08949
+
+% 0 1 0 17ef4a4f6693d4111aaade83e07cfd42
+
+% 1 1 0 082ae4a7839bcbe8057ad59936f2840f
+
+@ 0 1 0 0cdb181b1893d4f21281d73fdad62410
++       `@servlet` ek açıklaması bir metottan böyle bir sınıf üretir.
+
+% 0 1 0 0bce33c49929c39b1981288ed533ebcf
+
+@ 0 7 0 0fd03eca9914f97606a270b4d7a7e1e5
++   entry .Fn   `JavaServlet.Fn(handle)`: genişletmek ya da örneklemek için bir fonksiyondan bir servlet
++       Kurucusu işleyiciyi alan açık bir sınıf; böylece anonim bir alt sınıfın ya da
++       üretilen bir alt sınıfın (`@servlet`'in ürettiği) kendine ait bir gövdeye ihtiyacı olmaz.
++   entry #handle   bir servlet istek ve yanıt çiftini işleyici aracılığıyla sunar
++       `Http.Connection`'ı kurar, işleyiciyi uygular ve yanıtı teslim eder. Servlet'in
++       `service`'i her istek için onu çağırır ve herhangi bir istisnayı kapsayıcıya kaçmasına izin vermek
++       yerine standart çıktıya yazdırır.
+
+@ 0 6 0 03273e504af14e4c06e8440a531fcd44
++ entry .servlet   `@servlet` ek açıklaması: `Http.Response` döndüren bir metot bir servlet sınıfı olur
++     Bir `def name(connection: Http.Connection): Http.Response` metodu üzerinde, yanına
++     `JavaServlet.Fn`'i genişleten ve metoda devreden aynı adda bir sınıf ekleyen bir makro ek açıklaması;
++     böylece bir servlet kapsayıcısı onu adıyla örnekleyebilir. Metodun
++     sonuç türü `Http.Response`'un bir alt türü olmalı ve ek açıklama bir metoda
++     uygulanmalıdır: herhangi bir ihlal bir derleme hatasıdır. `scintillate.servlet` bileşenindedir.
+
+% 2 1 0 13072f2d725fb57d16a789561ce9d653
+
+% 3 1 0 1f8737a6735cabb91b2a36f5024089f2
+
+% 0 1 0 185cb4fc1cca0e9604e9b73fd479e4db
+
+% 0 1 0 13229bd9ce4c6765075682cdb905af3d
+
+% 1 1 0 0a334814fa46ed7f1dbc8ec3b356360f

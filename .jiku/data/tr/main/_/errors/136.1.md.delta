@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 16 0 1ff81047f1c4e16b01180d1a8b759c49
++ column  Gerekçe
++ column  Anlam
++ column  İleti
++ column  Çözüm
++ row  `↯/s.136.1.1`  `DuplicateEntry`  Eklenen bir girdi, arşivde zaten bulunan bir girdiyle aynı yola sahip.  `↯/s.136.1.1 the ZIP operation failed because the path /hamlet/act1.txt is a duplicate entry`  Farklı bir yol seçin ya da önce var olan girdiyi kaldırın.
++ row  `↯/s.136.1.2`  `NotFound`  Bir işlem, arşivde bulunmayan bir girdi yoluna başvurdu.  `↯/s.136.1.2 the ZIP operation failed because path /hamlet/act1.txt was not found in the ZIP file`  Okumadan önce girdileri listeleyin; yoldaki yazım hatalarını denetleyin.
++ row  `↯/s.136.1.3`  `InvalidName`  Bir girdi adı ZIP girdisi için geçerli değil; örneğin biçimin izin vermediği karakterler içeriyor.  `↯/s.136.1.3 the ZIP operation failed because the name hamlet\act1 is not valid for a ZIP entry`  Adı geçerli bir girdi yoluna dönüştürün.
++ row  `↯/s.136.1.4`  `UnsupportedMethod`  Girdi, *stored* ya da *deflate* dışında bir yöntemle sıkıştırılmış.  `↯/s.136.1.4 the compression method 12 is not supported`  Arşivi deflate ile yeniden sıkıştırın ya da girdiyi sıkıştırmadan saklayın.
++ row  `↯/s.136.1.5`  `MissingEocd`  Merkezi dizin sonu kaydı bulunamadı, bu nedenle arşivin dizini konumlandırılamıyor.  `↯/s.136.1.5 no end-of-central-directory record could be found`  Dosya bir ZIP arşivi değil ya da sonu eksik. Tamamen indirildiğini denetleyin.
++ row  `↯/s.136.1.6`  `TruncatedArchive`  Arşiv, bildirdiği bir yapı tamamlanmadan sona eriyor.  `↯/s.136.1.6 the ZIP archive ended unexpectedly`  Dosya eksik. Yeniden edinin.
++ row  `↯/s.136.1.7`  `BadSignature`  Bir kayıt, biçimin orada gerektirdiği dört baytlık imzayla başlamıyor.  `↯/s.136.1.7 an expected record signature (67324752) was absent`  Arşiv bozuk ya da konum hasarlı bir dizinden hesaplandı. Girdileri tarayarak kurtarmak, dizinin işe yaramadığı yerde işe yarayabilir.
++ row  `↯/s.136.1.8`  `Zip64Error`  Özgün biçim için fazla büyük boyutları ve konumları taşıyan ZIP64 uzantıları yorumlanamadı.  `↯/s.136.1.8 the ZIP64 metadata could not be interpreted`  Arşiv ZIP64'ü bu okuyucunun desteklemediği bir biçimde kullanıyor ya da üst veriler hasarlı.
++ row  `↯/s.136.1.9`  `WriteUnsupported`  Arşiv, `Zip` olarak açmanın sunmadığı `Write` yetkisiyle açıldı.  `↯/s.136.1.9 ZIP archives cannot yet be opened for writing`  Var olan bir arşivi değiştirmek için açmak yerine girdilerden yeni bir `Zipfile` oluşturun ve onu yazın (`path.write(Zipfile(entries))`).
++ row  `↯/s.136.1.10`  `AlreadyExists`  Bir arşiv oluşturulurken yolda zaten bir şey bulundu.  `↯/s.136.1.10 an archive already exists at this path`  Başka bir yol seçin ya da bilerek üzerine yazmak için `CreateFlag.Replace` verin.
++ row  `↯/s.136.1.11`  `CannotWrite`  Arşiv, alttaki dosya sisteminin bildirdiği bir nedenle yazılamadı.  `↯/s.136.1.11 the archive could not be written: permission denied`  Ayrıntı, işletim sisteminin açıklamasını taşır; ona göre davranın.
++ row  `↯/s.136.1.12`  `CorruptEntry`  Bir girdinin sıkıştırılmış verisi açılamadı.  `↯/s.136.1.12 the compressed data of hamlet/act1.txt could not be read`  Arşiv hasarlı. Yeniden edinin.

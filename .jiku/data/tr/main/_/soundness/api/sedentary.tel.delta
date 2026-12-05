@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 9 0 160ce960bbab9e6a1fb9337f8a8a8b0a
++     - bir `Bench` **hızı** ölçer: tek bir işlem seri olarak tekrarlandığında ne kadar sürdüğünü,
++       saçılımı, güven aralığı, işlem başına bellek ayırımı ve bir `OperationSize` verildiğinde
++       saniyede bayt ya da karakter cinsinden işlem hacmiyle birlikte;
++     - bir `Stress` **yük altındaki davranışı** ölçer: işlem, gerçek zamanlı bir pencere boyunca
++       birçok işçide eşzamanlı çalıştırılır; bellek ayırımı, en yüksek heap, tutulan canlı küme,
++       çöp toplama ve gecikme yüzdelikleri bir `Strain` olarak raporlanır ve isteğe bağlı olarak
++       en iyi sürdürülebilir işlem hacmi için işçi sayısı taranır ya da aranır (`StressSearch`);
++     - bir `Profile` **zamanın nereye gittiğini** ölçer: işlem süreç içi bir JFR kaydı altında
++       çalıştırılır ve en sıcak metotları `Hotspots` olarak raporlanır.
+
+@ 0 7 0 199bc89f55dfc73708b0bb62d64249e9
++       Bir `Bench` bir işlemin ne kadar hızlı çalıştığını, bir `Stress` nasıl ölçeklendiğini ölçerken,
++       bir `Profile` zamanının nereye gittiğini ölçer. Gövde, hedef süre boyunca tek bir iş parçacığında
++       tekrar tekrar çalışırken süreç içi bir JFR kaydı yürütmeyi her milisaniyede örnekler ve yanında
++       yerel metot örneklerini de kaydeder; böylece yerel koda bağlı bir işlem hattı (örneğin zlib)
++       görünmez kalmaz. Her örneğin en üst çerçevesi — gerçekte yürütülen metot, onun **öz
++       süresi** — sayılır ve en sıcak metotlar bir probably `Hotspots` olarak raporlanır;
++       bu, metotları paketlerine göre renklendirilmiş bir histogram olarak çizilir.

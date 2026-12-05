@@ -1,0 +1,2040 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 15a79ecf9193b41d08b338a67c1c74b4
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 18a73cbf36db49000b31a7ff44697573
++ info   test çatısı: değer olarak test takımları, yapısal karşıtlıklı doğrulamalar ve bir ana makine için türlü bir olay akışı
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 16e72a68d9901b151609bd1b2aec7caa
++     _Probably_, Soundness'ın test çatısıdır. Bir test bir **değerdir**: `test(m"…")` ona ad verir,
++     altındaki blok bir sonuç üretir ve `assert`, `check` ya da `matches` bu sonuç için neyin
++     geçerli olması gerektiğini belirtir. Başarısız bir eşitlik doğrulaması iki `toString` olarak değil,
++     beklenen ve gözlenen değerlerin yapısal bir **karşıtlığı** olarak raporlanır (chiaroscuro'nun
++     `Juxtaposition`'ı) ve her sonuç takımdan türlü bir `TestEvent` olarak çıkar; böylece ana makine
++     çalıştırmayı dilediği gibi görüntüler.
+
+% 2 1 0 1d7a38919fdae0941821c2d44d56d552
+
+% 3 1 0 1f3524100f14ef5b0ada9b3fcfff6983
+
+% 0 1 0 09d36b8a1c1202c71cd9e02bf572e5a8
+
+% 0 1 0 0a9de0b62369958e032f3dc0052472d9
+
+% 0 1 0 11c97151aafb539d10219f1e737f28c0
+
+% 0 1 0 0505914d45a7d63910e10da63e9d8742
+
+% 0 1 0 08276fd2a86277760ab4e293cb8aacaf
+
+% 1 1 0 0578abe7559af877164177e31345002f
+
+% 0 1 0 18404f8d39f8a64c10a601eb2ab4cb0c
+
+% 0 1 0 118b4f55d30a236a010ea49dde1ffdcc
+
+% 0 1 0 18b42bd6d5c7ad900151e8cb76790d6b
+
+% 1 1 0 15f2df14b6470ca10cd59efda6cee03b
+
+% 1 1 0 08d13d5edb07f3c21c10bdb014ca60ef
+
+@ 0 8 0 061fc18794c4faaa1c2ee716b7483f9e
++     Bir `Suite` **bir ana sınıf değildir** ve testlerin `main`'i yoktur: beneficence derleyici
++     eklentisi her `Suite` nesnesini `META-INF/services/probably.Suite` içinde, her testi ise
++     `META-INF/probably/tests` içinde listeler; `fume` çalıştırıcısı takımları derlenmiş bir
++     sınıf yolundaki bu dizinlerden keşfeder, her birini bir olay hedefi ile `Suite#invoke` üzerinden yürütür ve
++     `TestEvent`'leri görüntüler. `events` bileşeni bunları bir sınıf yükleyici sınırının ötesine
++     uzunluk önekli BinTEL çerçeveleri olarak (`Streamer`) ya da ayrı bir JVM'den (`Standalone`) taşır. CI için
++     düz bir `java` giriş noktası isteyen bir depo `Suite.main(arguments,
++     Tests)` yazar; bu, tamamlanan her test için bir satır basar ve takımların durumuyla çıkar.
+
+@ 0 1 0 0031065f2dc8fd2d136cbcd30c9214d4
++     Parçalar, yüzeyden aşağıya doğru:
+
+@ 0 22 0 141e2eed77dcc3781e901145a7fb9def
++     - **Bildirme**: `test`, `suite`, `impromptu` ve `aspirationally` paket düzeyinde
++       fonksiyonlardır; her biri kapsamda bir `Testable` (bir `Suite`'in kendisininki, bir `suite` bloğununki ya da bir
++       `impromptu` bloğununki) ve doğrulama yapmak için bir `Runner` gerektirir. Bir test kararlı bir takma ad
++       (`n"square"`) ve etiketler (`n"slow"`) taşıyabilir; ikisi de derleme zamanında `Probing` ve `Tagging`
++       adlandırma düzlemlerine karşı denetlenen `n"…"` sabitleridir.
++     - **Doğrulama**: `Test#assert` ve `Test#check`, `Runner`'ı ve rapor türü için
++       `Inclusion`'ları bulan, gövdeyi çalıştıran ve bir `Verdict` kaydeden makrolardır. `assert`
++       **saf** bir gövde (hiçbir yeteneği kapatmayan bir gövde) ister; kuyruklu bir
++       çalıştırıcının (`--workers=<n>`) onu bir işçi iş parçacığında çalıştırabilmesini sağlayan budur; `check` her gövdeyi kabul eder, onu
++       satır içinde çalıştırır ve değeri döndürür. İkisi de bir başarısızlığın nasıl gösterileceğine dair
++       hiçbir şeyi çözümlemez: başarısız bir doğrulama sonradan teşhis edilir ve yalnızca ana makine bunu
++       istediyse (`--diagnose=…`; bkz. `Diagnosis`).
++     - **Yayma**: `Test.Id#over` bir testi bir `Axis`'in her değeri için (ya da iki eksenin her
++       birleşimi için) bir kez çalıştırır ve her kararı tek bir adlandırılmış testin o koordinatına kaydeder.
++     - **Çalıştırma**: bir `Runner`, bir `Selection`'dan (komut satırı terimlerinden ayrıştırılır:
++       karma değerleri, takma adlar, glob'lar, `kind:`, `tag:`, `not:`, eksen kısıtları, `--list`,
++       `--scale=`, `--workers=`) ve bir `Reporter`'dan kurulur; `Reporter.report` bir `Report` biriktirir,
++       hücreleri `Metric`'lerden oluşan `Run`'ları tutan bir `Entry` ağacı, ve her veriyi bir
++       `TestEvent` olarak yayar.
++     - **Ölçme**: `Benchmark`, `Strain` ve `Hotspots`, zamanlanan üç türün (sedentary kütüphanesi
++       aracılığıyla bildirilen kıyaslamalar, stres testleri ve profiller) sonuçlarıdır; her birinin
++       onu bir koordinatta metrikler olarak kaydeden bir `Inclusion[Report, …]`'ı vardır.
+
+@ 0 11 0 1c329d577e48e36b0a7ab042056c9d59
++     Kütüphanenin dört bileşeni vardır. `probably.core` (JVM, Scala.js ve Scala Native) `Suite` ve
++     aktarım biçimi dışındaki her şeyi tutar; `probably.cli` `Suite`'i ekler;
++     `probably.events`, ana makine için olay akışının BinTEL çerçevelemesi olan `Streamer` ve `Standalone`'u
++     ekler; `probably.diagnosis` (yalnızca JVM) ise başarısız bir doğrulamayı teşhis eden motor olan `Dissector`'ı
++     ve onunla birlikte derleyiciye bir bağımlılığı ekler. `probably.Tag` dışındaki her şey `soundness` şemsiye modülüne aktarılır; orada bu
++     ad honeycomb'un HTML etiketidir: tür adlandırılmak zorunda olduğunda `probably.Tag` yazılır (etiketler
++     genellikle `n"…"` sabitleri olarak yazılır). hypotenuse'un denetim sözcük dağarcığı — `===`,
++     `!==`, `+/-`, `±`, `Checkable` ve `Tolerance` — burada yeniden dışa aktarılır, böylece `import
++     probably.*` onu sağlamayı sürdürür. `harnesses` ve `decimalizers`
++     seçim paketleri adla içe aktarılan given'ları tutar, çünkü `import probably.*`
++     given'ları içe aktarmaz.
+
+@ 0 4 0 05b331b9c42a29a9199cdbad6f492d1b
++     Bir listeleme (`--list`; bir ana makinenin herhangi bir şeyi hazırlamadan önce bir çalıştırmanın bütçesini çıkarma yolu)
++     `run()`'ın tamamını yürütür: seçilmemiş `assert` gövdeleri atlanır,
++     ancak her `check` gövdesi ve testler arasındaki her deyim çalışır; bu yüzden yalnızca test gövdelerinde
++     kullanılan bir `val`'in `lazy` yapılması en iyisidir.
+
+% 0 1 0 16c984898692604517e2e92b3c9518f9
+
+% 0 1 0 16df343634c20762131a5431b1cbb45e
+
+% 0 1 0 190bcb346d1952440bc4c807d0b1fbe7
+
+% 0 1 0 0d64ecec458e8b390962c97835796ad3
+
+% 0 1 0 15e2503a0704dd491d66f83e9ee832f3
+
+% 0 1 0 190bc98bfc70b6331251f026351307c2
+
+% 0 1 0 179c3dfbc1570928005eea298ec5f5b9
+
+@ 0 1 0 0396e174688c5fe414874cf960bd781e
++ entry .test   bir testi açıklamasıyla, isteğe bağlı takma ad ve etiketlerle bildirir
+
+% 1 1 0 0c4750caa41b96861196c632a5407ca2
+
+@ 0 6 0 0b0be6a9076f1b730e4bdf5dce21ecb7
++       `test(m"…")` bir açıklamadan, kapsamdaki `Testable`'dan (testin hangi takıma ait olduğunu
++       söyler) ve çağrının `Codepoint`'inden bir `Test.Id` oluşturur; kimliği bir bloğa uygulamak
++       bir `Test` oluşturur ve onu ardından `assert`, `check` ya da `matches` çalıştırır. Açıklamanın ardından
++       etiketler gelebilir, `test(m"fetches", n"slow", n"network")`; bir seçim testi bunlarla
++       kabul eder ya da dışlar; her biri `Tagging` kuralına (tanımlayıcı karakterleri ve `-`)
++       karşı denetlenen bir `n"…"` sabitidir.
+
+@ 0 3 0 02d32ba03b95b4d00980ad1ef4fe88ad
++       İkinci biçim teste önce bir **takma ad** verir, `test(n"square", m"square a
++       number")`: derleme zamanında denetlenen ve açıklaması nasıl yeniden yazılırsa yazılsın testi seçimlerde
++       ve grafiklerde kararlı biçimde adresleyen bir Java tanımlayıcısı.
+
+% 2 1 0 1a6af09365070626199d9b4e9d11aafc
+
+% 3 1 0 007cfff478f7dca51ef06a8484b907c8
+
+% 4 1 0 1a2417821f775aa514ad0460d37db985
+
+% 6 1 0 0afc5dadde2ab76914688ce5b875a7ba
+
+% 3 1 0 0e3d1025a1b9fe2a08c61a7d1bd0f955
+
+% 0 1 0 06bc1580fb355db00b9a50251b94e31d
+
+% 0 1 0 069fce817e4dbb721f7617d49701e953
+
+% 1 1 0 17556d1a7b9e6f2a13015103bafef6e2
+
+@ 0 1 0 18deaaf94a96999a053d92a146941a65
++       Kapsamda `Testable` bulunmayan bir `test` bir derleme hatasıdır, _a test must be declared for a
+
+% 0 1 0 1957fa2d6d023f4d1a5fbb9f53fec204
+
+@ 0 2 0 1c6ab6352124204302d1333d82b8069d
++       or inside an `impromptu` block_. Bir takım için testler bildiren bir metot takımı
++       kimliğiyle adlandırır, `def numbers()(using Testable of "parser"): Unit`, ya da konuya göre geneldir,
+
+% 0 1 0 14fe3587887d91940fb63ee7b9e8aa92
+
+% 1 1 0 042692cf66a94da01ffac212e000814a
+
+% 1 1 0 07bb8c49fdc4f1dc1c67a2a258627c89
+
+% 0 1 0 1c9aea237a4092c70d819bcb4ed03ce2
+
+@ 0 1 0 0bf66ced2c94a445150b49bfda84d40a
++ entry .suite   testleri bir ad altında, kapsamdakinin iç içe bir takımı olarak gruplar
+
+% 1 1 0 1f877c65f81c7b0c0646785c16ef1555
+
+@ 0 6 0 1fec6b17fe6578a10d8df0f1b07fbf5b
++       `suite(m"Numbers") { … }` bir grup bildirir: blok, çevreleyenle aynı konuya sahip yeni bir `Testable` ile
++       çalışır; böylece içindeki testler gruba, grup da takıma aittir ve yolları
++       (`parser/Numbers/a decimal integer parses`) ve kimlikleri bunu
++       yansıtır. Çevreleyen `Testable`'ı, bir `Runner`'ı (grubu açar, başlangıcını ve sonunu
++       raporlar) ve bir `Codepoint`'i gerektirir. İkinci biçim gruba bir
++       takma ad verir, `suite(n"numbers", m"Numbers")`.
+
+@ 0 4 0 079832ad22bb64d702daf9205d859b49
++       Seçim ne olursa olsun bir gruba her zaman girilir: gövdesi ucuzdur ve ada göre budamak
++       içindeki testlerin karma değeriyle ya da takma adıyla seçilmesini boşa çıkarırdı. Kuyruklu bir
++       çalıştırıcıyla grubun `SuiteEnded` olayı, içinde kuyruğa alınan son doğrulama
++       tamamlanana dek bekletilir.
+
+% 1 1 0 11d26f283887ab9d17b2f1b4b2c25bfc
+
+% 1 1 0 1d7da67f3428d33715438001e93e43f0
+
+@ 0 1 0 02851ccdab783e5e1ef23fb81e1e9b28
++ entry .impromptu   hiçbir `Suite`'in statik olarak bildirmediği testleri kabul eder
+
+% 1 1 0 0581ab007e2b2fd71c490002d0fa712f
+
+@ 0 7 0 14dcf23321fa28ef00032e4b356d2b86
++       Bir programın çalışırken ürettiği testler — bir uygunluk derlemindeki her dosya için bir tane — ya da
++       çağıranın kendi `Runner`'ında, herhangi bir takımın dışında çalıştırılan testler bir
++       `impromptu` bloğu içinde bildirilir. Blok içinde `test`, `suite` ve diğerleri her zamanki gibi çalışır ve
++       varsa çevreleyen `Testable`'ın konumuna (yoksa `Testable.detached`'e)
++       atfedilir, ancak `Testable`'larının konusu `Impromptu`'dur; bu yüzden beneficence eklentisi
++       onları yazdığı test dizinine almaz ve ana makine onlardan ancak
++       çalıştıkça haberdar olur.
+
+% 2 1 0 1e05c73a04d240cb09257c624cf35e56
+
+% 3 1 0 04895e28117a6adc18de006bcc15e71b
+
+% 5 1 0 16210dc211f877f61a317c30328c0c0f
+
+% 6 1 0 0fa794e4bdab66f20fb6e9d89b3009f7
+
+% 2 1 0 0477f7f55aa1d53116502438a40f92c8
+
+% 0 1 0 019cca88fb1057ab06c87cbfaf2c7060
+
+% 0 1 0 1f189306eee82e1107369672921dbbc3
+
+% 1 1 0 093f76ef9c76c5e81402baf1b625a262
+
+@ 0 1 0 06749a2d6759d35f0f9cd76aaa33413b
++       Bloğun sonucu döndürülür, dolayısıyla `impromptu(test(m"probe"))` bir `Test.Id`'dir.
+
+% 1 1 0 1509a6c5a6d15600188c3274fe2a5903
+
+% 1 1 0 1f01927154ada7e70004cd1567d63a07
+
+@ 0 1 0 127f99ae33b7ffa80a9aba8ffb78d1f1
++ entry .aspirationally   bloktaki her doğrulamayı ne başarısız sayılan ne de unutulan bir hedef olarak kaydeder
+
+% 1 1 0 1892b6fbe691ba8a1d157dd9ea07f072
+
+@ 0 7 0 14f800edbc1dde000e3c35bc753e6645
++       Geçmesi *gereken* ama henüz geçmediği bilinen bir test, diğerleri gibi, bir
++       `aspirationally` bloğu içinde yazılır. İçindeki her karar `Verdict.AspirePass` ya da
++       `Verdict.AspireFail` olarak (bir istisna ise `AspireFail` olarak) kaydedilir; böylece çalıştırma bu yüzden başarısız olmaz
++       ve ana makine test geçmeye başladığında bunu ayrıca raporlar. Blok, bağlamsal çalıştırıcının
++       bir `Runner.Aspirational` görünümünü görür; bu görünüm onun durumunu ve raporunu paylaşır
++       ve yalnızca kararların nasıl kaydedildiği konusunda ayrılır; saf bir hedef, `--workers` altında
++       diğer her doğrulama gibi kuyruğa alınır.
+
+% 2 1 0 1bb955e3187bf21f14affec3f14bc6bd
+
+% 3 1 0 1ae2bd8c24ec666f1a28b06de605817c
+
+% 5 1 0 09b947f69921150f10529640dff1a711
+
+% 6 1 0 0cd32a79ff66034d04e52bc469dd882a
+
+% 0 1 0 0c52cf27a569c90e08e13e2d3afc08bf
+
+% 0 1 0 14561097192d2e010b785e01cfe1c933
+
+% 0 1 0 0fd1b8e0e27c94fd13988a6697ee292e
+
+% 0 1 0 12b2bd9689dcddfb1249c094dcdfb35d
+
+% 1 1 0 184e366e8f3209d609e0ca70bf4c9679
+
+% 1 1 0 0b19f1f1cb4922ea1e8bc98ea62d80c7
+
+% 1 1 0 0d33ed41d59ace62024d548c094f0fdb
+
+@ 0 1 0 110367fc5461f162198391248b58df8c
++ entry .Suite   bir test takımı: bir başlığı, bir kimliği ve bir `run()` gövdesi olan, ana makinenin `invoke` ile yürüttüğü bir nesne
+
+% 1 1 0 0eb5a2efc1a492c71018ee005deb1036
+
+@ 0 6 0 0039e783f9e955671f0be398d541ffe6
++       Bir `Suite`, ana makinenin çalıştırdığı birimdir. `#run` gövdesi testleri bildiren, `Suite(id, title)` ya da
++       `Suite(title)`'ı genişleten bir `object`'tir ve **bir ana sınıf değildir**:
++       beneficence eklentisi her `Suite` nesnesini jar'ın
++       `META-INF/services/probably.Suite` dizinine kaydeder; fume çalıştırıcısı takımları orada keşfeder,
++       her birini bir olay hedefiyle `#invoke` üzerinden yürütür ve `TestEvent` akışını görüntüler.
++       Takımın kendisi hiçbir şey görüntülemez.
+
+% 2 1 0 11e9cb92c4e501910106f08a0588cac4
+
+% 3 1 0 02ab662639b691a31f4af379bbc564ed
+
+% 4 1 0 152ae1da069417491a06650c5fa956b1
+
+% 0 1 0 0e636f17610c418313f06ee6ac052dd8
+
+% 1 1 0 101e6f126de9c9621f147f64b5f699d3
+
+% 0 1 0 1dee046c3f7e7eee1b4f98799669803c
+
+% 0 1 0 005b58f2c611d8f71d8eb69bf426213c
+
+% 0 1 0 1109e2c89bad9009186e40f8aa1590eb
+
+% 0 1 0 18d2279a23523aed01989e084081c5b1
+
+% 1 1 0 1c221e79f8b55aea0e77df640291aa49
+
+@ 0 8 0 17dea4705b6e74a5145cddb7125a32a0
++       Bir takımın bir **başlığı** ve bir **kimliği** vardır. Kimlik, bir seçimin ve bir yolun onu tanıdığı
++       addır; ya başlıktan önce bir dize sabiti olarak verilir ya da başlıktan
++       `.derive` ile türetilir: `Suite(m"Honeycomb Tests")`'in kimliği `honeycomb-tests`'tir. Verilen bir kimlik
++       aynı zamanda takımın `Topic` türüdür: gövdesi içinde bağlamsal `Testable` bir `Testable
++       of "parser"`'dır, her `suite` bloğu konuyu aktarır ve takım için testler bildiren bir metot
++       bunu `(using Testable of "parser")` ile belirtir. Türetilmiş kimliği olan bir takımın
++       konusu `Derived`'dır; hiçbir sabit ona eşit değildir, bu yüzden testleri gövdesinde ya da
++       konuya göre genel bir metotta yazılır.
+
+@ 0 5 0 17117f8d92c966ba125d65264ec612cf
++       Bir takım bir `Testable`'dır (adı başlık, `key`'i kimliktir) ve gövdesine iki
++       given sağlar: kendisinin saf bir görünümü olan `#testable` ve geçerli çağrının
++       çalıştırıcısı olan `#runner`. Ana makine bir takımı tek bir sınıf yükleyici üzerinden istediği kadar
++       çağırabilir: her `#invoke` taze bir çalıştırıcı kurar ve `#runner` `inline`'dır, böylece her
++       doğrulama geçerli olanı okur.
+
+@ 0 2 0 1311ad80e0455b9102920548b164baaa
++       CI için ya da jar'ın olay şemasını okuyamayacak kadar eski bir ana makine için `.main` ve `.run`
++       düz bir giriş noktasıdır: bir test nesnesinin kendi `main`'i `Suite.main(arguments, Tests)`'tir.
+
+% 1 1 0 1a9404b7e600a127095c57efa1171557
+
+% 1 1 0 024ca385db0ea80b0f2ea8b8c3b3c45b
+
+% 1 1 0 142cb7662f0b21a80b1dd71cb9e0654f
+
+% 1 1 0 0d0c1e21ae9d50cc1e1fc6ad8250aa1f
+
+@ 0 17 0 152eedb7588aa0ec0e4739a3231ae3f2
++   entry .Derivation   yalnızca başlıkla tanımlanan bir takımın konusunu `Derived` olarak sabitleyen kanıt
++       `Suite(title)`'ın başka hiçbir şeyin kısıtlamadığı bir tür parametresi vardır; `Derivation`'ın
++       tek örneği olan `.derivation`, `Derivation[Derived]`'dır ve böyle bir takıma
++       `Derived` konusunu veren budur. Kullanıcının yazdığı bir şey değildir.
++   entry .derivation   örtük kapsamdaki `Derivation[Derived]` given'ı
++   entry .derive   bir başlıktan türetilen kimlik: aralarında `-` bulunan küçük harf ve rakam dizileri
++       Harf ya da rakam dışındaki her dizi tek bir `-` olur, iki uçta da hiç bulunmaz;
++       geriye bir şey kalmazsa `suite` olur: `Suite.derive(t"Honeycomb Tests")`
++       `honeycomb-tests`'tir, `Suite.derive(t"  y\"…\" interpolator (v2) ")` ise
++       `y-interpolator-v2`'dir.
++   entry .run   takımları kapsamdaki `Stdio` üzerinde düz metin bir raporla çalıştırır ve durumlarını döndürür
++       `Suite.run(arguments, suites*)` her takımı argümanlarla (boşluk ya da satır sonuyla ayrılmış
++       seçim terimleri; boş metin tümü demektir) çağırır; tamamlanan her test için `[pass] parser /
++       Numbers / a decimal integer parses` basar, altına bir `DetailMessage` ya da bir
++       `DetailCompare`'in `expected:`/`found:` satırlarını, sonlandırılan bir çalıştırma için `suite threw: …`
++       ve en sonunda `3 passed, 1 failed` basar. En kötü durumu döndürür: 0 geçti, 1
++       başarısızlıklar var, 2 bir takım istisna fırlattı. `stdios.javaLangSystemStdio` gibi bir `Stdio` gerektirir.
+
+% 2 1 0 1ed1210949b568bc05ff46dc20aff95b
+
+% 3 1 0 1231d90ccd896808149de3517a1884f9
+
+% 0 1 0 1d0b2713fa1789c10c19a076366533d2
+
+% 2 1 0 05e4428ed03bf51f0686e343c2fc9fec
+
+% 0 1 0 097fba90868731c313f59422748889f5
+
+% 0 1 0 1ca744e6b3cde6050bd25e43aa9d5004
+
+% 1 1 0 1bc4d70fff214b32175b2a4b4e875f38
+
+@ 0 13 0 0a321758a2f4a9f5036c83cba6feb051
++   entry .main   bir test nesnesi için `java` giriş noktası: takımları çalıştırır, ardından durumlarıyla çıkar
++       `Suite.main(arguments, Tests)`, standart `Stdio` üzerinde `.run`'dır ve ardından
++       `Exit(status).terminate()` gelir. `java -cp …
++       Tests` olarak başlatılmak isteyen bir test nesnesi `def main(arguments: Array[String]): Unit = Suite.main(arguments, Tests)` tanımlar;
++       fume gibi bir ana makinenin buna hiç ihtiyacı yoktur.
++   entry #Topic   takımın konusu: sabit tür olarak kimliği ya da `Derived`
++   entry #workers   ana makine kuyruk kullanıyorsa, bu takımın kuyruğa alınan doğrulamalarının çalışabileceği işçi sayısı
++       `--workers=<n>` ile çalıştırıcı ana makinenin sayısıyla bunun büyüğünü kullanır;
++       varsayılan olan 1 bildirim sırasını korur. Saf doğrulamaları yan yana çalışabilen bir takımda
++       bunu geçersiz kılın. Yalnızca derleyicinin saf olduğunu doğruladığı doğrulamalar kuyruğa alınır, bu yüzden
++       takımın bloklarının kapsamlandırdığı hiçbir şey işçiler arasında paylaşılamaz; ancak
++       denetleyicinin izlemediği etkiler (ham JDK G/Ç, sistem özellikleri, iş parçacığına bağlı bir kütüphane)
++       takımın kendi sorumluluğunda kalır.
+
+% 2 1 0 09d18066f3398b8d1133e6ffe7526b39
+
+% 3 1 0 01ff550f55e7904f1af7c38fb4697b81
+
+% 4 1 0 0c91b8008771f7c4062ad6f5066e417c
+
+% 0 1 0 0a2666563368cab1123dd9c74af4e90a
+
+% 0 1 0 1fbc55b5c0b08de000d4d2c3cf2357fb
+
+% 0 1 0 1d6fc7b78ec9508d170ad8e41df010ce
+
+% 1 1 0 061691119e5e2ff814163b68255441ad
+
+@ 0 26 0 008c00f5c78383b81a872eeda83fd3e6
++   entry #runner0   geçerli çağrının çalıştırıcısı; her `invoke` ile değiştirilir
++       Çalıştırma başına durum. Yalnızca `#runner` onu okuyan bir `inline given` olabilsin diye
++       public bir `var`'dır; takımın gövdesi çalıştırıcıya `#runner` üzerinden, ana makine ise
++       `#invoke` üzerinden ulaşır.
++   entry #runner   takımın gövdesinin doğrulamalarını yaptığı `Runner[Report]` given'ı
++       Inline'dır, böylece her celbetme *geçerli* çalıştırıcıyı okur: bellekte tutulan bir takma ad, takımın gördüğü
++       ilk çalıştırıcıyı saklardı; bu da tek bir sınıf yükleyicide birden çok kez çağrılan bir takım için yanlıştır:
++       birkaç takımı tek bir yükleyiciyle çalıştıran bir ana makine ya da onu iç içe bir takım olarak çağıran
++       başka bir takım tarafından.
++   entry #testable   takımın gövdesinin testlerini bildirdiği `Testable of Topic` given'ı
++       Takımın kendisi yerine onun saf bir `Testable` görünümüdür; takımın kendisi çalıştırıcısını
++       yakalar ve bu yüzden bir yetenektir. `Testable` eşitliği yapısaldır (ad ve üst), bu yüzden
++       görünüm, testlerin gruplandığı ya da raporlandığı her yerde takımla birbirinin yerine kullanılabilir.
++   entry #run   takımın gövdesi: testlerinin bildirildiği yer
++       Soyuttur; içindeki her deyim, bir `--list` çağrısı da dahil her çağrıda çalışır, bu yüzden
++       yalnızca test gövdelerinde kullanılan bir değerin `lazy` bildirilmesi en iyisidir.
++   entry #apply   takımın gövdesini kapsamdaki çalıştırıcının iç içe bir takımı olarak çalıştırır
++       Başka bir takımın gövdesindeki `Tests()`, bu takıma o takımın bir grubu olarak, çağıranın
++       çalıştırıcısı üzerinde girer; bu çalıştırıcı süre boyunca bu takımın `#runner`'ı olur.
++   entry #invoke   takımı bir olay hedefiyle çalıştırır ve çıkış durumunu döndürür
++       `invoke(arguments, sink)` argümanları bir `Selection` olarak ayrıştırır (tek bir `Text` içinde
++       satır sonlarıyla ayrılmış terimler; boş metin hiçbiri demektir), raporu her veriyi `sink` üzerinden bir `TestEvent`
++       olarak yayan taze bir çalıştırıcı kurar, `#run`'ı çalıştırır, kuyruktaki
++       doğrulamaları boşaltır ve 0 (geçti), 1 (başarısızlıklar) ya da 2 (takım bir `RunTerminated` olayından sonra
++       istisna fırlattı) döndürür. Akış `RunCompleted` ile biter; hiçbir şeyi kabul etmeyen bir seçim
++       önce `NothingMatched` yayar.
+
+@ 0 4 0 068864593521d8e21e1e22e0a4810320
++       Argümanlar arasında `--list` varsa hiçbir şey çalışmaz: dolaşım seçimin neyi
++       kabul ettiğini kaydeder ve kabul edilen her test için türü, beklenen ölçüm süresi, etiketleri ve
++       eksenleriyle birlikte bir `TestScheduled` yayar; ana makine bir şey hazırlamadan önce
++       çalıştırmanın bütçesini böyle çıkarır.
+
+% 2 1 0 1b250c8c524caf0113bdc1a0556a9906
+
+% 3 1 0 10a4b421fd36d3b10eb6104a0c0b07e9
+
+% 5 1 0 1528ae978e0fe1ec1862c8b2f8471d54
+
+% 1 1 0 14cb300d1f86823b10489eedc776d05f
+
+% 0 1 0 1a4360cdcc1239691068da04b017d244
+
+% 0 1 0 1e92350ae479102d133dcaef0ae2ff4c
+
+% 0 1 0 04a6cbcba78d64a419bc4e8671c2710e
+
+% 0 1 0 1e046f71bcfda4f81a90d87f37ba26d0
+
+% 1 1 0 0a42ed35f4dd2c490a674d74a935329f
+
+@ 0 2 0 03359035ed7417dc182402e7e55ac254
++       Hedef saf bir fonksiyondur (`TestEvent -> Unit`) ve `--workers` altında bir işçi iş parçacığından
++       çağrılabilir, bu yüzden eşzamanlı çağrılmaya karşı güvenli olmalıdır.
+
+@ 0 1 0 00c52d6d6c04e3d815ecaab445e3223d
++ entry .Testable   testlerin bağlı olduğu şey: bir `Suite`, bir `suite` grubu ya da bir `impromptu` bloğu
+
+% 1 1 0 15bf09be10c654cd0efdfeada1a2c0ef
+
+@ 0 7 0 1b20fdfbdd77398704f7c48df2484550
++       Her `test` ve `suite` bildirimi bağlamsal parametre olarak bir `Testable` alır; bu,
++       testin nereye ait olduğunu söyler; `#Topic`'i bunu **statik olarak** söyler: testin bildirildiği
++       `Suite`'in sabit kimliği (`Testable of "parser"`), ki içindeki her `suite` grubu
++       bunu aktarır; kimliği başlığından türetilen bir takım için `Derived`; ya da
++       yalnızca çalıştırılarak bilinen testler için `Impromptu`. Bu yüzden derleyici hiçbir yere ait olmayan
++       bir testi reddeder ve beneficence eklentisi, derlediği her bildirimden konuyu okuyarak,
++       hiçbir şey çalıştırmadan her takımın testlerini listeler.
+
+@ 0 4 0 0862453795c4053401843fcc97912535
++       Bir `Testable`'ın bir `#name`'i (bir `Message`), isteğe bağlı bir `#parent`'ı, isteğe bağlı bir `#moniker`'ı
++       ve, bir takım için, bir `#key`'i (kimliği) vardır. Eşitlik yapısaldır — ad ve üst —
++       bu yüzden hiyerarşide aynı konum için farklı satırlarda kurulan iki değer
++       eşittir ve `Test.Id#id` yalnızca adların metinlerinin bir fonksiyonudur.
+
+% 2 1 0 0b220132041f9e69078c141bc829eb23
+
+% 3 1 0 0068f9994aeafa1700325faff86cf5af
+
+% 0 1 0 1a82537c8ccbfded0549558574f81c20
+
+% 0 1 0 025f170ab08f18ff0998d6e2ee0e45b5
+
+% 0 1 0 1205b6ccf06baff904b0685e67322ccf
+
+% 1 1 0 03624fa2b3b5e86f0718eb713fba68e3
+
+% 1 1 0 06a5c0ce3df87dea0bacc76394a86da9
+
+% 1 1 0 18c37e73bebb2c100500983de13d0c8b
+
+% 1 1 0 1886e396d31f391d132c91db01de766e
+
+% 0 1 0 0aadd1e1bfcc1f6e173418802d748fa1
+
+@ 0 2 0 01144bfdcd317d9b0fea0e465d8cf6f5
++   entry .orphan   kapsamda `Testable` bulunmayan bir `test` için derleme hatası
++       Her bildirimin parametresindeki `@missingContext` ek açıklamasının metni: _a test
+
+% 0 1 0 0da547da681bba050490062d582ef479
+
+% 0 1 0 03a61b6f1ec0f6c11fb771ec370aac6a
+
+@ 0 18 0 1e41037514b5d3dd085f4925989ad18c
++   entry .of   bir addan, isteğe bağlı bir üst, takma ad ve anahtarla bir `Testable of topic` oluşturur
++       `Testable.of[topic](name, parent, moniker, key)`, bildirildiği yeri işaretleyen bir `Codepoint`
++       gerektirir. `suite` her grubun `Testable`'ını çevreleyenden oluşturmak için bunu kullanır.
++   entry .impromptu   hiyerarşide bir `Testable` ile aynı konum, `Impromptu` konusuyla
++       Verilen `Testable`'a statik olarak atfedilmeyen testler için: `impromptu` bloğun
++       bağlamını bu şekilde kurar, böylece doğaçlama bir test çevreleyen takımın konumunda raporlanır
++       ama dizinde yer almaz.
++   entry .detached   hiçbir `Testable` bloğu çevrelemediğinde `impromptu` testlerinin gittiği yer
++       `impromptu` adında kök bir `Testable of Impromptu`; testler herhangi bir takımın dışında çalıştırıldığında,
++       bir REPL'in ya da bir eğitimin yaptığı gibi, given olarak bağlanacak değer.
++   entry #Topic   testlerin ait olduğu takım, tür olarak: sabit bir kimlik, `Derived` ya da `Impromptu`
++   entry #name   takımın ya da grubun başlığı
++   entry #moniker   verilmişse grubun kararlı takma adı
++   entry #key   bir takımın metin olarak kimliği; bir grup için `Unset`
++       Takma addan farklı olarak bir kimliğin Java tanımlayıcısı olması gerekmez (`html-5` bir kimliktir), bu yüzden düz
++       metindir ve onu adlandıran bir seçim glob olarak ayrıştırılabilir.
++   entry #parent   bunun içinde bulunduğu grup ya da takım; bir kök için `Unset`
++   entry #id   takımın ya da grubun kendisinin `Test.Id`'si: bir yolun ve bir rapor düğümünün onu tanıdığı ad
+
+@ 0 4 0 1325b7623eaa2199007c113a40c012d6
++ entry .Impromptu   testleri derleme zamanında bir `Suite`'e atfedilmeyen bir `Testable`'ın konusu
++     Hiçbir sabitin eşit olmadığı opak bir `Label`: bir `Testable of Impromptu` altında bildirilen testler
++     (bir `impromptu` bloğu içinde ya da `(using Testable of Impromptu)` alan bir metot için)
++     yalnızca çalıştırılarak bilinir ve takım çalıştırılmadan yapılan hiçbir listeleme onları içermez.
+
+@ 0 5 0 1142414bf30122871e28217f5e1b744c
++ entry .Derived   kimliği başlığından türetilen bir takımın konusu
++     `Impromptu` gibi hiçbir sabitin eşit olmadığı opak bir `Label`; bu yüzden
++     `Suite(m"Jacinta tests")`'in testleri yalnızca kendi `Testable`'ının kapsamda olduğu yerde — gövdesinde —
++     ya da konuya göre genel bir metotta, `[topic <: Label](using Testable of topic)`, bildirilebilir.
++     Kimlik verilen bir takımın konusu ise o kimliktir.
+
+@ 0 1 0 1cd9e1c0228d2401022b9740adc87555
++ entry .Test   gövdesiyle birlikte bildirilmiş, doğrulanmaya, denetlenmeye ya da eşlenmeye hazır bir test
+
+% 1 1 0 10cdbdda22643e6517966343c09534bd
+
+@ 0 3 0 18dbcef5e891101c0ebba8291a31444a
++       Bir `Test[result]` bir `Test.Id`'yi bir `#action` ile, yani gövdeyi onu çalıştıran `Harness`'in
++       bir fonksiyonu olarak, eşleştirir ve bir `Test.Id`'nin bir bloğa uygulanmasıyla oluşturulur:
++       `test(m"…")(body)`. Companion nesnesinin genişletmeleri onu çalıştırmanın üç yoludur:
+
+@ 0 10 0 1cff00a92a3a624a092b069bcc7608cf
++       - `.assert(predicate)` gövdeyi çalıştırır, yüklemi uygular, bir `Verdict` kaydeder ve
++         `Unit` döndürür. Gövdesi **saf** olmalıdır — hiçbir yeteneği kapatamaz (çevreleyen bir
++         `supervise`'dan bir `Monitor`, bir `Online`, başlatılmış bir sunucu) — çünkü kuyruklu bir
++         çalıştırıcı onu, yeteneği kapsamlandıran blok sona erdikten sonra bir işçide çalıştırabilir.
++         Bir yeteneğe ihtiyaç duyan gövde onu kendi içinde oluşturur ya da test bir
++         `check` olur. Seçilmemiş bir `assert` hiç çalışmaz.
++       - `.check(predicate)` her gövdeyi kabul eder, onu satır içinde çalıştırır, kararı kaydeder ve
++         **değeri döndürür**, böylece sonraki testler onun üzerine kurulabilir. Seçilmemiş bir `check` yine de
++         çalışır (değeri ilerler) ama hiçbir şey kaydetmez.
++       - `.matches { case … }` değerin bir örüntüye uyduğunu doğrular.
+
+% 2 1 0 00e812cc4835509c186994839fe0a40d
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 02673415149e3cd2086e02e3d5c1994a
++         label Bir test adlandırılmış bir değerdir
+
+% 1 1 0 068d034c1bd349d30250e61d66fd6eef
+
+% 2 1 0 146bc98a616803790124c7772f4f2104
+
+% 4 1 0 1516ed574110415b0e9580b6f3991b02
+
+% 5 1 0 023312f6ba7753db1709d3792fff1178
+
+% 7 1 0 19ff268ef9a0e225175d73a0f23c61fa
+
+% 0 1 0 0400a891b63f5c23038995aecca0fb46
+
+% 1 1 0 11746f8389a0b6921a9b12f875292d29
+
+@ 0 1 0 00110fb8b7bd16d815ac92638f46b456
++         label Bir doğrulama bir karar kaydeder ve hiçbir şey döndürmez
+
+% 1 1 0 12f07540d46b7d800346c18ce954f14b
+
+% 2 1 0 170be942ebb6ac5f0097e859cf3b5648
+
+% 3 1 0 03e3bcd7a718ae621ad2c9e47616d385
+
+% 5 1 0 0a9478c087a0d57f18c786121c0fc010
+
+% 6 1 0 161fb19c5cc56db00fe600091746a2e8
+
+% 8 1 0 0a1007f632c4827a15a348509fc6b76e
+
+% 0 1 0 0266961267021b3607e4916866b789e9
+
+% 1 1 0 1d18d388b25dd5fd1d2ed7470954ccea
+
+@ 0 1 0 1387fb6d50f0be011060cc42e9bdcf68
++         label Bir denetim, sonraki bir testin üzerine kurması için değeri döndürür
+
+% 1 1 0 04b49aaa56f2626912a0403f26c1dfbe
+
+% 2 1 0 1a65f73c0e32ba2411ffd5788600f124
+
+% 3 1 0 15d4353cc3c1abb009ddd30346bb08f1
+
+% 5 1 0 060ef5207dc249861038dbafd725b8a1
+
+% 6 1 0 0af84b0b6e2df7e503d9939dec9c13b5
+
+% 8 1 0 1ab03fa05f7bae6206722d37b67b0aba
+
+% 0 1 0 0b6e5c30591f88211c651d8607733a4f
+
+% 0 1 0 0e4b7df6c6778e3908963ec834ea559b
+
+% 1 1 0 08f6055ab353e18a09eee7ac91881732
+
+@ 0 1 0 10d7724afbe569ff10c08b1f646b0dac
++         label Başarısız bir eşitlik, alan alan bir karşıtlık olarak raporlanır
+
+% 1 1 0 1cc98a39e8150ebd08a35ad4d4b8aaad
+
+% 2 1 0 13f79a07c4d860a917f4ba090cd8345d
+
+% 3 1 0 056300f5d837926f0fea3077aa032f6e
+
+% 5 1 0 1c76a96c1145f65d1117d2fbef28fc7b
+
+% 6 1 0 05fc5cb5d452a7d51e6a8b9c64525852
+
+% 8 1 0 0b6ec48ddfd450de1fb46dd17ba069bc
+
+% 0 1 0 0ea2eee90952a7141318367f6e8d2ecf
+
+% 0 1 0 166f47a2278e821a0bb53037a07bc712
+
+% 1 1 0 0d804373d0fae29e0efb0bb3e6a36883
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 12 0 09019798abe4575413c6e9c2ebe40079
++       Hem `assert` hem `check`, kapsamdaki `Runner`'ı (aksi halde bir derleme hatası,
++       _No `Runner` instance is available_) ve rapor türü için `Inclusion[report, Verdict]`
++       ile `Inclusion[report, Verdict.Detail]`'i bulan makrolardır. Doğrulama noktasında başka hiçbir şey
++       çözümlenmez: doğrulama, yükleminin nerede yazıldığını kaydeder ve yalnızca başarısızlık
++       durumunda yüklemin kapattığı yerel değerleri toplar. Başarısız bir yüklem, çalıştırmadan başarısızlıkları
++       teşhis etmesi istendiyse, ardından kurulu `Diagnostician`'a verilir; onun
++       açıklaması — yüklemin ara değerlerinin bir `Verdict.Detail.Dissection`'ı
++       ve bir eşitlik için iki tarafının bir `Verdict.Detail.Compare`'i — kaydedilir ve
++       `TestEvent.DetailDissection` ile `TestEvent.DetailCompare` olarak yayılır. İstisna fırlatan bir gövde
++       `Verdict.Throws`
++       kaydeder; istisna fırlatan bir yüklem ise `Verdict.CheckThrows`. Başarısız bir test sırasında
++       `Harness#capture` ile yakalanan değerler `Verdict.Detail.Captures` olarak kaydedilir.
+
+% 1 1 0 0d9cf07f5adc422404acc29251562888
+
+% 1 1 0 00227d75aba64b8419b9cadb64f01567
+
+% 1 1 0 1ec124565bf3b65b0731f73feb850132
+
+% 1 1 0 10f675517d27b73613862b81c9e9c5a0
+
+% 1 1 0 079b9330fe7bf9d407b04fb552c13739
+
+@ 0 18 0 004e2db5df6f4860175effd17cb0104e
++   entry .assert   saf bir testi çalıştırır ve yükleminin sağlanıp sağlanmadığını kaydeder; `assert()` çalıştığını kaydeder
++       `Test[test]` üzerinde bir genişletme. `assert(predicate)` `Pass` ya da `Fail` (ya da
++       `aspirationally` içinde `AspirePass`/`AspireFail`) kaydeder; yüklemsiz `assert()` gövde
++       döndüğünde geçer. Gövde saf olmalıdır: yakalama denetimli bir birimde, bir yeteneği yakalayan bir `Test`
++       çağrı noktasında yakalama denetleyicisi tarafından reddedilir, çünkü
++       genişletme onu saf `Test[test]` türünde bir parametreye geçirir. Yalnızca
++       derleyicinin saf olduğunu doğruladığı bir doğrulama `--workers` altında
++       kuyruğa alınır; yakalama denetimi olmadan derlenmiş bir birimden gelen doğrulama satır içinde,
++       sırayla çalışır.
++   entry .matches   değerin bir kısmi fonksiyonun örüntüsüne uyduğunu doğrular
++       `test(m"…")(value).matches { case Some(_) => }`, `assert(pf.isDefinedAt(_))`'dir.
++   entry .check   her testi satır içinde çalıştırır, kararı kaydeder ve değeri döndürür
++       `Test[test]^` üzerinde bir genişletme, böylece gövde yetenekleri kapatabilir. Değer
++       sonraki testlerin kullanması için döndürülür; istisna fırlatan bir gövde, döndürülecek bir değer olmadığından
++       `Verdict.Throws` kaydettikten sonra istisnayı yeniden fırlatır. Bir `check`, seçim onu kabul etmediğinde
++       ve `--list` altında da çalışır, bu yüzden yalnızca sonraki doğrulamaların ihtiyaç duyduğu uzun bir hesaplama
++       her listelemeye mal olur.
++   entry .Id   bir testin kimliği: adı, takımı, bildirildiği yer ve takma adı, etiketleri ve anahtarı
+
+% 1 1 0 02cc942834040e3a0d43abb34984c083
+
+@ 0 5 0 168b721de8d119790b8958f5369c8853
++         Bir `Test.Id`, bir gövde verilmeden önce `test(m"…")`'nin döndürdüğü şeydir ve her
++         rapor satırı, olay ve seçim onunla anahtarlanır. `#id`'si yalnızca adın ve takımların adlarının
++         **metninden** hesaplanan altı onaltılık basamaktır, böylece beneficence eklentisinin dizinini okuyan
++         bir ana makine testi kurmadan aynı kimliğe ulaşır. Kökten itibaren kimlik
++         yolu üzerinde sözlükbilimsel olarak `Comparable`'dır.
+
+@ 0 2 0 032e644c616443d61b336c5e4d37d3f4
++         Bir kimliği bir bloğa uygulamak bir `Test` oluşturur; `#over` ise onu bunun yerine bir ya da iki eksene
++         yayar.
+
+% 0 1 0 1be038fca72645e01fb87bce5d0b3fce
+
+% 0 1 0 08248bb1543949521c28c5e6760d3893
+
+@ 0 26 0 1a63d099dc4f2fc4010520848c265dea
++     entry .comparable   kimlikleri kök takımdan itibaren karma değerlerinin yoluna göre sıralar
++     entry #name   bir `Message` olarak açıklama
++     entry #suite   testin bildirildiği `Testable`; bir kök için `Unset`
++     entry #codepoint   testin bildirildiği yer: kaynak dosya ve satır
++     entry #moniker   verilmişse kararlı `n"…"` tanımlayıcısı
++     entry #tags   bildirim sırasıyla bildirilen etiketler
++     entry #key   bir takımın kimliği; bir test ya da grup için `Unset`
++     entry #timestamp   kimliğin oluşturulduğu an, epoch'tan bu yana milisaniye olarak
++     entry #id   altı onaltılık basamak: adların karma değerinin düşük 24 biti
++         `h(suite)` takımın adının ve atalarının adlarının metinlerinin `String#hashCode`'larının
++         toplamı olmak üzere, kimlik `h(suite) ^ name.text.hashCode`'un düşük 24 bitinin
++         onaltılık gösterimidir; böylece `Probably Tests/group` altındaki `a quoted name`, adları okuyan herkesin
++         hesaplayabileceği bir kimliğe sahiptir.
++     entry #ids   bu girdiden köke kadar kimlikler, önce bu girdi
++     entry #label   bu girdiyi karma değeri ve adı dışında adresleyen şey: bir takma ad ya da bir takımın kimliği
++     entry #apply   kapsamdaki `Harness`'i kullanabilen bir gövdeden bir `Test` oluşturur
++         `test(m"…")(body)`: gövde bir `Harness ?=> result`'tur, bu yüzden `capture` çağırabilir.
++         Gövdenin herhangi bir yeteneği yakalaması `result`'a değil, döndürülen `Test`'e
++         (`Test[result]^{body}`) düşer; böylece bir yetenek aracılığıyla hesaplanan saf bir değeri
++         doğrulayan bir test o yeteneği değerin türüne damgalamaz.
++     entry #over   testi bir ya da iki eksene yayar; gövdenin tanımladığı her değer için bir hücre
++         `over(axis)(body)` bir `Spread`'dir: gövde `Axis`'in her değeri için bir kez çalışır ve her
++         karar bu tek adlandırılmış testin o değerin koordinatına kaydedilir. Kısmi bir gövde
++         (`{ case … }`) tanımlamadığı değerlerde boşluk bırakır. Bir enum'un companion
++         nesnesi bir eksenin yerine geçebilir, `over(Codec)`; değerleri enum'un case'leridir.
++         `over(first, second)` iki eksenin ızgarası üzerinde bir `Spread2`'dir.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 11484d296722d2901d59412f447e10fb
+
+% 0 1 0 02b23851acf6cc14036aebc5882c785c
+
+% 0 1 0 14c6a61b109d3fc90a0fde7def253b07
+
+% 0 1 0 0bae4a69a36e11e610be3c56d7cbcfc3
+
+% 0 1 0 18cdbedc4f5ed69f1b2aa2dc71a380cc
+
+% 0 1 0 051e13b32723cd8612ac72b1a91cc67d
+
+% 0 1 0 0abba437830a5d4906e96e60c4129248
+
+% 0 1 0 01358bbbbf19d48104ef1f0c77673d5b
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 3 0 143a3d11b715cd651276bd899e6ad604
++     entry #depth   bu girdinin kökten kaç düzey aşağıda olduğu
++   entry #id   testin `Test.Id`'si
++   entry #action   onu çalıştıran `Harness`'in bir fonksiyonu olarak gövde
+
+@ 0 1 0 11c3386f893ef06507888dc57d54338c
++ entry .Tag   bir testin adından bağımsız bir etiketi: `slow`, `network`, `nightly`
+
+% 1 1 0 0ccfff7a60736a7c141e2bbfe947c7c6
+
+@ 0 5 0 0e263d4a6e7654b00822d3758842d734
++       Bir etiket, bir testin açıklamasından sonra bir `n"…"` sabiti olarak yazılır, `test(m"fetches",
++       n"slow", n"network")`, ve derleme zamanında `Tagging` kuralına karşı denetlenir
++       (`[A-Za-z_][A-Za-z0-9_-]*`; böylece komut satırında tırnaksız yazılabilir ve bir kabuk tarafından
++       tamamlanabilir). Bir seçim etikete göre kabul eder (`tag:slow,network`: herhangi biri) ve etikete göre dışlar
++       (`not:tag:slow`); bir ana makine bir sınıf yolunun taşıdığı etiketleri dizinden sıralayabilir.
+
+@ 0 4 0 04a3c3e437396a51197f9224f96e9be6
++       `Tag`, `Text` değil kendi türüdür; böylece bir bildirim bir açıklamayı bir etiketle
++       karıştıramaz; ayrıca bir `into` türüdür, böylece bir `Name[Tagging]` sabiti doğrudan kabul edilir.
++       `Tag`'in honeycomb'un HTML etiketi olduğu `soundness` şemsiye modülüne **aktarılmaz**: tür yazılmak
++       zorunda olduğunda `probably.Tag` olarak adlandırın.
+
+% 0 1 0 0584ac7ea544517111ff119d161b4304
+
+% 1 1 0 0f1ccabcd97cf8d81bb425d24b709662
+
+@ 0 8 0 1f80db6d9f1f3d99025d9e8e59625dce
++   entry .showable   bir etiketi metni olarak görüntüler
++   entry .inspectable   bir etiketi `Tag(slow)` olarak görüntüler
++   entry .conversion   bir `n"…"` sabitinin etiket olmasını sağlayan `Conversion[Name[Tagging], Tag]`
++       `Probing`'in düzlemi de kapsamdayken, geçerli bir Java tanımlayıcısı olan bir sabit
++       iki düzlemin kesişimi olarak çıkarsanır ve kovaryans yoluyla bir `Name[Tagging]`'dir;
++       `-` içeren bir sabit yalnızca bir etikettir.
++   entry #name   doğrulanmış bir `Name[Tagging]` olarak etiket
++   entry #text   etiketin metni
+
+@ 0 1 0 0b983a100a9a0ab905362e7e209befe7
++ entry .Tagging   etiketlerin adlandırma düzlemi: `Name[Tagging]`
+
+% 1 1 0 1ea1b1e56b237f6a14e9a88f67515800
+
+@ 0 5 0 1c8544289e2383b11996bc65e61849e6
++       Kendine ait değeri olmayan, etiketler için nomenclature adlarının düzlemi olarak kullanılan sealed bir
++       trait. `.nominative` kuralı `MustMatch["[A-Za-z_][A-Za-z0-9_-]*"]`'dir ve paket
++       düzeyinde `taggingNominative` olarak dışa aktarılır, böylece `n"no-network"`, `probably`'nin
++       içe aktarıldığı her yerde geçerlidir.
++   entry .nominative   bir etiketin adının uyması gereken kural: tanımlayıcı karakterleri ve `-`
+
+@ 0 1 0 019027ec5d5306220a98195ea713a9ef
++ entry .Probing   takma adların adlandırma düzlemi: `Name[Probing]`
+
+% 1 1 0 1eae97b59bb64d14035911cc66839b12
+
+@ 0 6 0 0c547dc1db704e41085c480b1f403490
++       Kendine ait değeri olmayan, kararlı test, takım ve eksen tanımlayıcılarının düzlemi olarak
++       kullanılan sealed bir trait. `.nominative` kuralı `JavaIdentifier`'dır ve paket
++       düzeyinde `nominative` olarak dışa aktarılır, böylece `n"square"`, `probably`'nin içe aktarıldığı her yerde geçerlidir;
++       bir takma ad, bir testi seçimlerde, grafiklerde ve geçmişe dönük karşılaştırmalarda
++       açıklamasından bağımsız olarak adresler.
++   entry .nominative   bir takma adın uyması gereken kural: geçerli bir Java tanımlayıcısı
+
+@ 0 5 0 084e872f3f41012e04f7bdac82fea33f
++ entry .nominative   `n"…"` takma adlarının `import probably.*` ile çalışması için dışa aktarılan `Probing.nominative`
++     Hem bu hem `taggingNominative` birlikte kapsamdadır, bu yüzden her iki düzlemde
++     geçerli bir sabit (`n"slow"`) bunların kesişimi olarak çıkarsanır ve takma ad ya da
++     etiket olarak kullanılabilir; `-` içeren bir sabit yalnızca bir etikettir. `soundness` şemsiye modülü onu aynı
++     adla dışa aktarır, bu yüzden `n"…"` sabitleri kullanan bir takım `soundness.nominative`'i adla içe aktarır.
+
+@ 0 1 0 00efcd0d875dc3c402fa3571ab20ac9c
++ entry .taggingNominative   `n"…"` etiketlerinin `import probably.*` ile çalışması için dışa aktarılan `Tagging.nominative`
+
+@ 0 6 0 190ab6a78d8c820f02cae9919f8397e4
++ entry .Checkable   hypotenuse'un yeniden dışa aktarılan `Checkable`'ı: `===`'ün bir değeri diğeriyle nasıl karşılaştırdığı
++     Denetim sözcük dağarcığı — `===`, `!==`, `+/-`, `±`, `Checkable` ve `Tolerance` —
++     `hypotenuse.check` içinde yaşar, böylece yalnızca değer karşılaştıran modüllerin test
++     çatısına bağımlı olması gerekmez; ve `import probably.*` onu sağlamayı sürdürsün diye burada yeniden dışa aktarılır.
++     `left === right` bir `left is Checkable against right` gerektirir: eşit dondurulmuş diziler, öğe öğe
++     zincirler, herhangi bir `Commensurable` değer ya da bir `Tolerance`'a karşı bir değer.
+
+% 2 1 0 0254c86f158f7dcc09b642eee48afc1d
+
+% 3 1 0 00a61528876178a5067fc205bcda4a3a
+
+% 0 1 0 050b2b72426fbf11149ed98c04ef8033
+
+% 0 1 0 1fb326121d1db29004cc168ddf7361e7
+
+% 0 1 0 18d586290779212d0608249e003e7a5d
+
+% 1 1 0 0b1bed186660021809ae6c6759a79e46
+
+@ 0 4 0 13a08b4bc1a9d51d00342b0e0d49659f
++ entry .Tolerance   hypotenuse'un yeniden dışa aktarılan `Tolerance`'ı: `+/-` ya da `±` ile oluşturulan, paylı bir değer
++     `base +/- tolerance` (ya da `base ± tolerance`), pay içinde kesin olarak kalan her değeri
++     `covers` eden bir `Tolerance[value]`'dir; tam eşitliğin yanlış olduğu sayısal bir doğrulamada `===` için
++     kullanılır.
+
+@ 0 1 0 0c3d23680fe7ad6508f5df94175065be
++ entry .Harness   bir test gövdesinin altında çalıştığı şey: bir başarısızlık raporu için adlandırılmış değerleri yakalama yeri
+
+% 1 1 0 13d3e43915023f84052593da3a10869d
+
+@ 0 6 0 1e7eefe4d5619d310f070d65d173ed2b
++       Her test gövdesi bir `Harness ?=> result`'tur; çalıştırıcı her çalıştırma için taze bir `Harness`
++       sağlar ve `#capture` onun üzerine adlandırılmış bir değer kaydeder. Test başarısız olduğunda yakalanan
++       değerler `Verdict.Detail.Captures` olarak kaydedilir ve
++       `TestEvent.DetailCaptures` olarak yayılır, böylece rapor ara değerleri kararın
++       yanında gösterir. `harnesses.threadLocalHarness` given'ı, kendi `Harness`'i olmayan koddan
++       çalıştırıcının geçerli düzeneği üzerinden yakalar.
+
+% 2 1 0 11460e7e40dd79fe065afdb74d383ea0
+
+% 3 1 0 0296899e2559020719b85e1a6450ea6c
+
+% 5 1 0 1c25b00dbc25695c04b05c684363087e
+
+% 6 1 0 05da82368410452c156c4f1c56edf954
+
+% 0 1 0 01625f8d295eda8009eefe2f6da534cf
+
+% 0 1 0 10f21de0d58ad99111676bc776f4ff19
+
+% 0 1 0 12b71f3942364ab00745ec26d755d2ed
+
+% 0 1 0 00f3b51ba3acff0f137a556b7adf0557
+
+% 0 1 0 1504fa6f948001c3194edaec6b636f7d
+
+% 1 1 0 0218613d52112a1c044238e194478fcf
+
+@ 0 3 0 1383d913a1cc9da716987a820ef6168b
++   entry #capture   adlandırılmış bir değeri rapor için ayrıştırılmış olarak kaydeder ve onu değiştirmeden döndürür
++       Değerin türü için bir `Decomposable` gerektirir (case class'lar, koleksiyonlar ve
++       her `Inspectable` için türetilir); görüntüleme, ayrıştırmanın `inspect`'idir.
+
+@ 0 1 0 1441bde88e60e53b17b962aa4ac6c7cd
++ entry .Diagnosis   başarısız bir doğrulamanın sonradan nasıl teşhis edildiği: istek ve nokta
+
+% 1 1 0 030d192820bf1ba113ce554164f5183c
+
+@ 0 5 0 1f2d5323ca762bb90cfbbb555827ba4f
++       Bir doğrulama noktası hiçbir görüntüleme mantığı taşımaz. Yüklemi başarısız olduğunda ve çalıştırma
++       `--diagnose=<presentations>` ile başlatılmışsa, kurulu `Diagnostician`'a
++       nokta, başarısız olan değer ve yüklemin kapattığı yerel değerler verilir; o da
++       `Verdict.Detail`'lerle yanıt verir. Testin gövdesi yeniden çalıştırılmaz; yüklem aynı değer üzerinde
++       bir kez daha değerlendirilir.
+
+% 1 1 0 1c2c7607776589810100c81512c2dd11
+
+% 0 1 0 1dd798981ee15bec1c1a7dea38b2c991
+
+% 1 1 0 140afe7f809f173103fd41c7d54be28d
+
+@ 0 5 0 194e06d225380346008d6b53c306d26c
++       Görüntüleme teşhis yapıldığında seçildiği için, bir takım
++       `Inspectable`, `Showable` ve `Contrastable` örneklerini — bir companion nesnesinde, doğrulamadan önce gelen bir
++       import ile ya da takımın yazıldığı nesnenin bir üyesi olarak —
++       herhangi bir ön ucun onları isteyip istemeyeceğini bilmeden sağlar. Bir metoda yerel olan
++       ya da bir object yerine bir class'ın üyesi olan bir given görülmez.
+
+% 1 1 0 10b4ad9765963dd807c48cc3f43fdc20
+
+% 1 1 0 057958c328ed37001f4d0b8aad3af27e
+
+@ 0 13 0 06324554b77e24ad1a22525b1beeb894
++   entry .Presentation   bir başarısızlığı sunmanın bir yolu: `Inspect`, `Show`, `Contrast` ya da `Dissect`
++       `Inspect` her değeri `Inspectable` ile, `Show` ise `Showable` ile görüntüler
++       (her biri diğerine geri düşer); `Contrast` başarısız bir eşitliğin iki tarafını yapısal olarak
++       karşılaştırır; `Dissect` yüklemin her ara değerini verir.
++   entry .Request   bir ana makinenin istediği sunumlar
++     entry .none   hiç teşhis yok; varsayılan
++     entry .parse   `inspect`, `show`, `contrast` ve `dissect` öğelerinden oluşan virgülle ayrılmış bir listeyi okur, diğer sözcükleri yok sayar
++     entry #nil   hiçbir şey istenip istenmediği
++     entry #has   bir sunumun istenip istenmediği
++   entry .Site   bir yüklemin yazıldığı yer: çevreleyen üst düzey sınıfı, kaynak konumları ve metni
++       Konumlar, yüklemin ağacının sınıfın TASTy'sindeki konumlarıdır; motor onu bu sayede
++       yeniden bulur. `#known`, `assert()`'inki gibi doğrulama noktasında yazılmamış bir yüklem için
++       yanlıştır.
+
+@ 0 1 0 05980b86a5c6a4e11b294c3a96841d7b
++ entry .Diagnostician   başarısız bir yüklemi açıklayabilen bir motor
+
+% 1 1 0 15639446330ba76f0540a398e07c140a
+
+@ 0 4 0 033acf17887118750da22ac8c3ba5d05
++       `#diagnose` bir başarısızlığın ayrıntılarını ya da söyleyecek bir şeyi yoksa `Nil` döndürür;
++       hiçbir zaman istisna fırlatmaz. Bir sınıf yükleyici için `.install` ile kurulur;
++       `probably.diagnosis` sınıf yolundayken `Streamer.stream` bunu yapar. Hiçbiri
++       kurulu değilse, teşhis edilen bir başarısızlık değerin `toString`'ini bir ileti olarak kaydeder.
+
+% 1 1 0 0293b2926a966ba21be98a867be5f888
+
+@ 0 2 0 0667e414bf1105a9197dc38c00afe832
++   entry .install   bir motoru başarısız doğrulamaların götürüldüğü motor yapar
++   entry .apply   varsa kurulu motor
+
+@ 0 1 0 0a3e7e92a2de888506678e888e50c307
++ entry .Dissector   başarısız bir yüklemi TASTy'den okuyan ve onun araçlandırılmış bir kopyasını derleyen motor
+
+% 1 1 0 00f39fe32b20c93316c3477a55fb7828
+
+@ 0 6 0 1d4a2bc2e4fbfb791a503b2148cca396
++       Derleyiciye bağımlı olan `probably.diagnosis` içindedir. Başarısız her nokta için bir kez:
++       yüklemin ağacı onu çevreleyen sınıfın TASTy'sinden okunur (TASTy satır içine almadan önce
++       serileştirilir, bu yüzden ağaç yazıldığı haliyle oradadır); her alt ifade bir
++       inline kaydediciyle sarılır, parametre başarısız değer, her serbest yerel değişken ise noktanın yakaladığı
++       değer olur; sonuç, aşamalama derleyicisi tarafından takımın sınıf yükleyicisinde
++       derlenir. Bir değeri hangi tür sınıfının görüntüleyeceği ancak o zaman çözümlenir.
+
+@ 0 4 0 15b05b462f82c0fa09267b12facd87c0
++       Araçlandırılamayan bir yüklem — private bir üye ya da yerel bir
++       metot kullanan, ya da araçlandırılmış kopyası derlenmeyen — daha kaba teşhis edilir: önce
++       inline çağrıların argümanlarına inmeden, ardından yalnızca başarısız değerle.
++       `probably.diagnosis.debug` sistem özelliğini ayarlamak bunun nedenini basar.
+
+% 1 1 0 1cb9118fd16e1e761e25804be466b5d9
+
+@ 0 1 0 09d19207d7ee20b6156d1c2830f8a488
++   entry #diagnose   noktanın önbelleğe alınmış teşhisinden tek bir başarısızlığın ayrıntıları
+
+@ 0 1 0 17cdc4444ecce98e019d5785b9e6ece7
++ entry .harnesses   `Harness` politikaları; her biri adla içe aktarılacak bir given
+
+% 1 1 0 197fe4bd364380a003bc62c2ca6c1797
+
+@ 0 6 0 0315f2a1af0266e4079b93cc3750fbc7
++       Bir `Harness` normalde bir test gövdesinin bağlamsal olarak aldığı düzenektir. Burada verilen
++       given, elinde düzenek olmayan ama bir test içinde çalışan koda hizmet eder.
++   entry .threadLocalHarness   bu iş parçacığında hangi test çalışıyorsa onun üzerinden yakalayan bir `Harness`
++       `capture`, iş parçacığı için çalıştırıcının geçerli düzeneğine devreder (`Runner.run`
++       her test gövdesi süresince bir tane kurar) ve hiçbir test çalışmıyorsa değeri
++       değiştirmeden döndürür.
+
+@ 0 1 0 133ce82e227af5df0cb5c26fe0b92925
++ entry .decimalizers   sayısal karşılaştırmalarda ondalık sayıların varsayılan görüntülenişi; adla içe aktarılacak bir given
+
+% 1 1 0 0ce31bcf169057f211acbb91c8b94733
+
+@ 0 3 0 14f0a48da32c8ca412a1fa7fbd9bd505
++       `Axable.double` bir eksen değerini `show` ile etiketler; bu bir `Decimalizer` gerektirir; bu
++       paket, varsayılanı `import probably.*`'ın sessizce sağlaması yerine kendisi sağlar.
++   entry .fourDecimalPlaces   bir `Decimalizer(4)`
+
+@ 0 1 0 1ecae4ba9012004d0f43bfbce0f8ce7b
++ entry .Verdict   bir denetimin bir çalıştırmasının sonucu: geçti, başarısız, istisna ya da bir hedef
+
+% 1 1 0 0606f6be87a50f271391ec324bb77d9a
+
+@ 0 7 0 0c402bc0a7595f3d05d0291c3da25dc1
++       `Pass(duration)` ve `Fail(duration)` yüklemin yanıtıdır; `Throws(exception,
++       duration)` gövdenin, `CheckThrows(exception, duration)` ise yüklemin istisna fırlattığı anlamına gelir;
++       `AspirePass` ve `AspireFail` bir `aspirationally` bloğu içindeki kararlardır; orada
++       bir istisna da `AspireFail`'dir. Süreler nanosaniye cinsindendir. Birkaç hücresi olan bir test,
++       kararları tek biçimli olarak `Pass`, tek biçimli olarak `AspirePass` ya da
++       tek biçimli olarak `AspireFail` olduğunda geçer; herhangi bir başarısızlık, istisna ya da karışım onu başarısız kılar. Aktarımda bir
++       karar bir `TestEvent.Outcome`'dur; istisna bir `TestEvent.Trace` olarak görüntülenir.
+
+% 0 1 0 087fe600c2a523430625369efa469921
+
+% 1 1 0 006fb71a6ce060191f92c715488465cd
+
+@ 0 10 0 0229dbf74bd1513b03ae1d38bd894391
++   entry .Detail   bir başarısızlığın destekleyici bilgisi: bir yığın izi, yakalamalar, bir karşıtlık ya da bir ileti
++       `Throws(stack)` ve `CheckThrows(stack)` `StackTrace`'i taşır; `Captures(values)`
++       `Harness#capture` ile yakalanan değerleri adlarıyla; `Compare(expected, found,
++       juxtaposition)` başarısız bir eşitliğin iki tarafının ayrıştırılmış metinlerini ve onların
++       `Juxtaposition`'ını; `Dissection(source, rows, reproducible)` başarısız bir yüklemin ara değerlerini
++       ve teşhisi için değerlendirildiğinde yeniden başarısız olup olmadığını;
++       `Message(message)` ise serbest metni taşır. Her biri
++       `Inclusion[Report, Verdict.Detail]` aracılığıyla kaydedilir ve eşleşen `TestEvent.Detail…` olarak yayılır.
++   entry #timestamp   kararın verildiği an, epoch'tan bu yana milisaniye olarak
++   entry #duration   gövdenin ne kadar sürdüğü, nanosaniye olarak
+
+@ 0 1 0 0b61d0124340a437090a47e77ea77b9e
++ entry .Trial   bir test gövdesini çalıştırmanın ham sonucu: değeri ya da istisnası, süresi ve yakalamalarıyla
+
+% 1 1 0 03b0f468dd4494d50e1951d31171e512
+
+@ 0 5 0 036e86c63e77da5b099bc40926cae27b
++       `Runner#run` bir `Trial` döndürür: `Returns(result, duration, context)` ya da
++       `Throws(exception, duration, context)`; burada `context` adlardan
++       yakalanan değerlere bir eşlemdir ve istisna onu yeniden fırlatan bir thunk'tır. `assert` ve `check`
++       bir denemeyi bir `Verdict`'e dönüştürür.
++   entry #get   sonuç; ya da istisnayı yeniden fırlatır
+
+@ 0 1 0 15630c4d2114fe6a0fedb7d83c949721
++ entry .Runner   testleri bir seçim altında çalıştırır, bir `Reporter` aracılığıyla raporlar
+
+% 1 1 0 1a4d1e3c13c1ede5186d7a0ac221ec85
+
+@ 0 6 0 03762dd3820d170a1d94eb1b5d5d18aa
++       Bir `Runner[report]`, `assert`, `check`, `suite` ve ölçüm türlerinin sonuçları kaydetmek için
++       celbettiği şeydir: neyin çalışacağına karar veren `Selection`'ı, şimdiye kadar biriken `#report`'u
++       ve seçim istediyse işçi kuyruğunu tutar. Bir
++       `Suite` her çağrı için bir tane oluşturur ve onu given olarak sağlar; bir takımın dışında
++       `Runner()`, örtük kapsamdaki `Reporter[Report]` ile `Selection.all` üzerinde bir tane
++       oluşturur.
+
+% 2 1 0 07596ea427cdaa670c777b4ec9cc7e21
+
+% 3 1 0 1e30c68dbb725a5e1fbbe33f124c9cb0
+
+% 4 1 0 1d13e407a0903d400cc986d3b4182847
+
+% 6 1 0 1ae3c7390dab9046024df7ce95c6e575
+
+% 0 1 0 0bed739c563a4c570dcd3091ce85f594
+
+% 2 1 0 01b3c057be74c22111c2bf9b2458172f
+
+% 0 1 0 174b633390d030bc03e27d1e6b302a46
+
+% 0 1 0 1e65846d1c17fff900de1f6ba2798914
+
+% 1 1 0 1500ed529343d03f1b5d4bdb21b999e6
+
+@ 0 8 0 0d2c874a707ae47306804fe575158d74
++       **Kuyruklu yürütme.** `--workers=<n>` (`Selection#workers`) ile saf bir doğrulama,
++       dolaşımın onunla karşılaştığı yerde çalıştırılmaz: thunk'ı kuyruğa alınır, raporlayıcıya duyurulur
++       ve dolaşım sürerken `n` sanal iş parçacığı işçisinden biri tarafından çalıştırılır; böylece
++       takımın testler arasındaki kodu tam olarak bir kez çalışır ve zamanlama, gövdeler çalıştığı hızda
++       bilinir. Yalnızca derleyicinin saf olduğunu doğruladığı doğrulamalar kuyruğa alınır, bu yüzden bir işçi
++       dolaşımın serbest bıraktığı bir kaynağa asla ulaşamaz; `check`'ler ve diğer her şey satır içinde
++       çalışır. `#drain`, `#complete` çalıştırmanın geçip geçmediğine karar vermeden önce her işçiyi bekler
++       ve bir işçiden kaçan bir `Throwable` dolaşımın iş parçacığında yeniden fırlatılır.
+
+@ 0 3 0 1fa5b1f94c35dd9707ec368eec52e508
++       **Listeleme.** `--list` (`Selection#listOnly`) ile `#skip` kabul edilen her testi
++       çalıştırmak yerine kaydeder ve `#listed` zamanlamadır: her test için türü,
++       beklenen ölçüm süresi ve eksenleriyle bir satır.
+
+% 1 1 0 10489ce0f8f0819a05c8fd8995092878
+
+% 0 1 0 0e31493a8622dec30306e4b060d1ccd5
+
+% 1 1 0 00f5d50c6c07411d0c47002c92ebb02d
+
+% 1 1 0 1f7573f0949f7bb2123e211b42d7d783
+
+@ 0 5 0 05d9a68d9c60912f1d4e7a4de6df482a
++   entry .apply   bir seçim üzerinde, isteğe bağlı bir işçi sayısıyla, kapsamdaki `Reporter`'a raporlayan kök çalıştırıcı
++       `Runner(selection, workers)` bir `Runner.Root`'tur. İşçi sayısı seçiminkini geçersiz
++       kılar (bir takım ana makinenin sunduğundan fazlasını isteyebilir, ama ana makinenin istemediği
++       kuyruklamayı asla isteyemez).
++   entry .Scheduled   bir listelemenin bir satırı: bir test, türü, beklenen süresi ve eksenleri
+
+% 1 1 0 1e831453ecfe96ac02552dd96955362b
+
+@ 0 44 0 01ef0975435895f4138875a0f5c232ac
++         `--list`'in kabul edilen her test için ürettiği şey. Eksenli bir yayılımın hücrelerinin her biri `#skip` çağırır,
++         ama bunlar çok sayıda test değil koordinatları olan tek bir testtir, bu yüzden satırın `#expected`'ı
++         kabul edilen hücreleri üzerinden toplamdır ve `#axes`'i görülen farklı değerleri, ilk
++         görünme sırasıyla, ardından da bildirilen ortaya çıkan eksenleri taşır.
++     entry #id   testin kimliği
++     entry #kind   check, bench, stress ya da profile
++     entry #expected   testin ölçüm için harcayacağı nanosaniye, hücreleri üzerinden toplanmış; zamanlanmayan türler için yok
++     entry #axes   testin eksenleri, kabul edilen hücrelerinin değerleri ya da bildirilen sınırlarıyla
++     entry #tags   testin kendi etiketleri
++   entry .Aspirational   bir `aspirationally` bloğu içindeki çalıştırıcı: kararları hedef olarak kaydeden temel çalıştırıcı
++       Temel çalıştırıcının durumunu ve raporunu paylaşır; yalnızca `#aspirational` farklıdır.
++   entry .Root   `Runner.apply`'ın oluşturduğu çalıştırıcı: seçim, listeleme, kuyruk ve rapor bir arada
++   entry #aspirational   kararların `AspirePass`/`AspireFail` olarak kaydedilip kaydedilmediği; `Runner.Aspirational` dışında `false`
++   entry #report   şimdiye kadar biriken rapor
++   entry #queued   saf doğrulamaların satır içinde çalıştırılmak yerine işçiler için kuyruğa alınıp alınmadığı
++   entry #defer   bir doğrulamanın geri kalanını bir işçi için kuyruğa alır ve onu zamanlanmış olarak duyurur
++       İşçiler ilk ertelemede başlar, bu yüzden hiçbir şeyi kuyruğa almayan bir çalıştırmanın iş parçacığı yoktur.
++   entry #drain   kuyruktaki her doğrulamayı bekler, bir işçinin kaçırdığı her `Throwable`'ı yeniden fırlatır
++   entry #scale   seçimin süre çarpanı; zamanlanan türler bunu hedeflerine uygular
++   entry #skip   bir testin ya da eksenli bir testin bir hücresinin seçim tarafından dışlanıp dışlanmadığı
++       `skip(id, kind, coordinates, expected)` testin etiketleriyle `Selection#admits`'e
++       başvurur; listeleme kipinde her test atlanır ve kabul edilen bir test
++       `#listed` için `expected` ile not edilir; bu, çağıranın testin ne kadar süre ölçüm yapacağına dair
++       nanosaniye cinsinden tahminidir (bildirilen üst veri, bir söz değil; düz bir denetim için `Unset`). Daha kısa
++       `skip(id)` ve `skip(id, kind, coordinates)` biçimleri `Check` ve `Unset` geçirir.
++   entry #declare   bir listeleme için, bir testin ortaya çıkan bir eksenini değerlerinin içinde kalacağı sınırlarla duyurur
++       Bir stres taramasının `N`'si değerlerini ancak çalıştırma onları ürettikçe kazanır; onu
++       `least` ve `most` ile bildirmek, bir ana makinenin henüz var olmayan hücreleri dolaşmadan
++       onun bir aralığını sunmasını sağlar. Listeleme kipi dışında etkisizdir ve yalnızca testin kendisi
++       listelenirse raporlanır.
++   entry #listed   bir `--list` çalıştırmasının ürettiği zamanlama: kabul edilen her test için ilk görünme sırasıyla bir `Runner.Scheduled`
++   entry #admitted   `NothingMatched` olayı için seçimin kaç testi ya da hücreyi kabul ettiği
++   entry #run   bir test gövdesini taze bir `Harness` altında çalıştırır, süresini ölçer; raporlayıcının `started` ve `ended`'ı arasında
++       Bir `Trial` döndürür: değer ya da gövdenin fırlattığı `Exception`, süre ve
++       yakalamalarla birlikte. Bir `Error` yakalanmaz, ama ayraç yine de kapanır, böylece bir sonlandırma
++       testi etkin olarak raporlamaz.
++   entry #suite   bir gruba girer: onu bildirir, bloğunu `Testable`'ıyla çalıştırır ve sonlandırır
++       Seçim ne olursa olsun bir gruba her zaman girilir. Blok içinden kuyruğa alınmış doğrulamalar
++       hâlâ varsa, grubun sonu bunların sonuncusu tamamlandığında raporlanır.
++   entry #terminate   kuyruktakini bırakır, yürütülmekte olanı bekler ve çalıştırmayı sonlandırılmış olarak raporlar
++       `run()` istisna fırlattığında `Suite#invoke` tarafından çağrılır: raporlayıcının `fail`'i hatayı
++       ve o an etkin olan testleri alır, ardından `complete` gelir.
++   entry #complete   çalıştırmayı sonuçlandırır: `Report#passed` burada belirlenir ve `RunCompleted` yayılır
++   entry #maybeRun   seçim atlamadıkça bir testi çalıştırır; `Trial`'ı ya da `Unset`'i döndürür
+
+@ 0 1 0 126b81048c12bf8411909264db6376d0
++ entry .Reporter   bir çalıştırıcının, bir rapor türü için kaydettiği sonuçları nasıl bildirdiği, ayraçladığı ve sonuçlandırdığı
+
+% 1 1 0 170caf7d0f61ad950129aefdef6d396b
+
+@ 0 7 0 027dcc77647eaa1e0d7af6ee4920334a
++       Bir `Reporter[report]`, bir `Runner`'ın içine biriktirdiği `#report`'u oluşturur ve
++       çalıştırmanın yaşam döngüsünü alır: her grup için `#declare`, her testin ve grubun etrafında
++       `#started`/`#ended`, kuyruğa alınan her doğrulama için `#scheduled`, sonlandırılan bir çalıştırma için `#fail` ve
++       sonda `#complete`. Kararlar ve ölçümler rapora bunun yerine
++       `Inclusion[report, …]` given'ları aracılığıyla ulaşır. `.report`, `Report` üzerindeki standart raporlayıcıdır;
++       bir `Suite` raporu her veriyi bir `TestEvent` olarak yayan kendi raporlayıcısını kurar ve
++       yalnızca bir listeleme isteyen bir ana makine `Unit`'e raporlayabilir.
+
+% 2 1 0 1674c018ca8495681da1fc14c91d10bc
+
+% 3 1 0 0d1ed6357e08ed4c1cc0a45ef4a3acc6
+
+% 0 1 0 1294f659d6cb8b3c0a4e9c360eee6d9c
+
+% 0 1 0 0d6c7ff289d43b8d038e2bb573c341e2
+
+% 0 1 0 0de3ea42cc7d1ba605a092adb41d60ca
+
+% 0 1 0 036986b93efad98c025740da4f05fa8e
+
+% 0 1 0 0fbbd0ee8203f6b91b768a8f4229173f
+
+% 0 1 0 08456b909e8598e009b6624211f86459
+
+% 1 1 0 1a71896e24f42d12058712423afd66b1
+
+% 1 1 0 1378673f555b7bc00d077d92b363d60e
+
+% 1 1 0 08dceaffe8a687060cfd9efc276442e3
+
+% 1 1 0 1067ad8527d7c96411303c8680f73c1e
+
+@ 0 8 0 15de3777cd28a7a90fa7cbf79856c5ca
++   entry .report   örtük kapsamdaki `Reporter[Report]` given'ı: her çalıştırma için taze bir `Report`
++   entry #report   bir çalıştırmanın içine biriktirdiği raporu oluşturur
++   entry #fail   çalıştırma, verilen testler etkinken bir hatayla sonlandı
++   entry #declare   bir gruba ya da takıma girildi
++   entry #complete   çalıştırma bitti; rapor geçip geçmediğine karar verir
++   entry #started   bir test (ya da `suite` true olduğunda bir grup) başladı; varsayılanı hiçbir şey yapmamak
++   entry #ended   bir test ya da grup bitti; varsayılanı hiçbir şey yapmamak
++   entry #scheduled   saf bir doğrulama bir işçi için kuyruğa alındı; daha sonra, işçinin ayraçları içinde başlar ve biter
+
+@ 0 1 0 168cb48048d955fe10c2914245016112
++ entry .Report   bir çalıştırmanın biriken sonuçları: yaprakları hücrelerden oluşan `Entry`'ler olan bir takım ağacı
+
+% 1 1 0 0e1143d1e873888f03731a94c339dfe9
+
+@ 0 5 0 1b0b0accb0cf2fc61863a4e6bfa4a61a
++       Raporun ara gösterimi. Takımlar yalnızca ad alanı içindir; her yaprak bir
++       `Entry`'dir — her türden adlandırılmış her test için bir tane — ve testin eksenlerini ve seyrek bir
++       hücre eşlemini tutar; her hücre `Run`'lardan oluşan bir `Tally`'dir. Görüntüleme tüketicinin işidir: bir hedef
++       kuruluyken (`Suite#invoke`'un yaptığı gibi) kaydedilen her veri ayrıca bir `TestEvent` olarak çıkar
++       ve `#complete` bir şey görüntülemek yerine `RunCompleted` yayar.
+
+@ 0 3 0 08c9d9301b9714050dff949579dd3994
++       Kararlar, ayrıntılar ve ölçümler companion nesnesindeki `Inclusion` given'ları
++       (`.verdict`, `.detail`, `.anchor`) ile `Benchmark`, `Strain` ve
++       `Hotspots` içindekiler aracılığıyla girer; her biri bir koordinatta bir `Run` kaydeder ve eşleşen olayı yayar.
+
+% 2 1 0 01e9a973dc9e5d451f698d180c6b913b
+
+% 3 1 0 058fd30e573ed6720224525c3610dcfe
+
+% 5 1 0 0e77c8a2fb67557b09573d3e64962405
+
+% 6 1 0 04dc5ba0c86984cf0c1aed5735b22620
+
+% 0 1 0 0c6e63aab6448eb60bfd608a14801051
+
+% 0 1 0 0376665915c879740b5ff7fb5f56f0b7
+
+% 0 1 0 192aa2f87936809806679525a5ba08ae
+
+% 1 1 0 0599231fcf58a28e1342dee307c36af8
+
+@ 0 2 0 1f4f01f05cb8993619c7a039cbb142fb
++       Hiçbir şeyin sayılmadığı bir çalıştırma geçmiş sayılmaz: bir denetim bir kararı olduğunda
++       sayılır, bir ölçüm ise hiç çalışmış olmakla sayılır.
+
+% 0 1 0 1138b9d9526dd8451f82a8fccf4d448d
+
+% 0 1 0 09843eff3fec3d840cbc60f36f8cfe0e
+
+% 1 1 0 1065e5f50d90e166130dce078e967e36
+
+% 1 1 0 1b48d034febbfed41dc1dc75618561e1
+
+@ 0 19 0 1a2146addee2437a0d204564fb2703be
++   entry .verdict   `Inclusion[Report, Verdict]`: bir kararı süresiyle bir `Run` olarak kaydeder ve `TestCompleted` yayar
++       Bir `Throws` ya da `CheckThrows` kararı ayrıca yığın izini bir ayrıntı olarak kaydeder ve
++       `DetailThrows` yayar.
++   entry .anchor   `Inclusion[Report, Anchor]`: bir testin karşılaştırma çapasını ayarlar ve `AnchorRecorded` yayar
++   entry .detail   `Inclusion[Report, Verdict.Detail]`: bir ayrıntıyı kaydeder ve eşleşen `Detail…` olayını yayar
++   entry #passed   çalıştırmanın geçip geçmediği: sonlandırma yok, bir şey sayıldı ve başarısız girdi yok
++       `#complete` tarafından belirlenir; ondan önce `false`'tur.
++   entry #resolve   bir `Testable`'ın kökten itibaren `ReportLine.Suite` düğümü
++   entry #declare   bir takımı ya da grubu kaydeder, `SuiteStarted` yayar; aynı kimliğin ikinci bildirimi birleşir
++       İki ayrı takım aynı `Test.Id`'yi paylaşabilir (kimlik ad ve üsttür ve aynı adlı her
++       üst düzey takımın kimliği aynıdır), bu yüzden bildirim, mevcut düğümün alt ağacını değiştirmek yerine
++       ona birleşir.
++   entry #fail   bir sonlandırmayı kaydeder: hatayı ve gerçekleştiğinde etkin olan testleri; `RunTerminated` yayar
++   entry #record   bir testin bir koordinatında bir `Run` kaydeder; girdiyi ilk görüşte oluşturur
++       Aynı koordinatların yinelenen çalıştırmaları hücrede birikir; verildiğinde `headline`
++       girdinin manşet metriğini belirler.
++   entry #addDetail   bir testin ayrıntılarına bir `Verdict.Detail` ekler
++   entry #anchor   bir testin girdisinin karşılaştırma çapasını ayarlar; test hiç hücre kaydetmediyse etkisizdir
++   entry #complete   çalıştırmayı sonuçlandırır: `#passed`'a karar verir ve `RunCompleted` yayar
+
+@ 0 4 0 0a7626c80460ec09105e63fe9222d8a9
++ entry .ReportLine   bir `Report`'un düğümü: çocuklarıyla bir takım ya da bir `Entry` tutan bir öğe
++     `ReportLine.Suite(suite, tests)`, `tests`'i çocuklarından oluşan ve `Test.Id` ile anahtarlanan bir `TestsMap`
++     olan bir ad alanı düğümüdür; `ReportLine.Item(entry)` bir yapraktır. Kök,
++     `Testable`'ı olmayan bir `Suite`'tir.
+
+@ 0 5 0 12264b2cb2dec6731a7c94aa7aa47832
++ entry .TestsMap   tek bir takım düğümü içindeki rapor satırlarının ekleme sıralı, mutex korumalı eşlemi
++   entry #list   ekleme sırasıyla satırlar, kimlikleriyle birlikte
++   entry #apply   bir test kimliğinin satırı ya da `Unset`
++   entry #update   bir test kimliğinin satırını ayarlar
++   entry #getOrElseUpdate   bir test kimliğinin satırı; yoksa verileni ekler
+
+@ 0 1 0 1f51974f6f5c065c041b0f2294e32393
++ entry .Inclusion   bir test verisinin bir rapora, bir testin koordinatlarında nasıl dahil edildiği
+
+% 1 1 0 09a02b82675d5fc114d49196d51e9ec6
+
+@ 0 5 0 0d3c3bd52e96ddc0114ee631ff11b3d3
++       `Inclusion[report, data]`, `assert`/`check` makrolarının ve
++       ölçüm türlerinin `report` türünde bir rapora bir `Verdict`, bir `Verdict.Detail`, bir `Benchmark`, bir
++       `Strain`, bir `Hotspots` ya da bir `Anchor` kaydetmek için celbettiği tür sınıfıdır. `Report`'un
++       her biri için given'ları vardır; çağıranın kendi rapor türü kendininkileri sağlar. Koordinatsız
++       kaydedilen veri testin tek hücresine aittir.
+
+% 2 1 0 100177820ccddd6101a8a2744561ed43
+
+% 3 1 0 04f7abb810fc26320380ac6a74c93be1
+
+% 0 1 0 065a0c10f03c2849184b6420dcd836cd
+
+% 0 1 0 03df2fa47cecfffe01c3679031416a4f
+
+% 1 1 0 0ca88ee78384682308ba13dd4540ad33
+
+% 1 1 0 1535b89b57fbf3940457714ae20cc279
+
+@ 0 2 0 1b25c0692fcce28d0b7effb8f7d52fc8
++   entry #include   veriyi verilen testin verilen koordinatlarına kaydeder, raporu döndürür
++       Üç argümanlı biçim, eksensiz bir testin tek hücresi olan `Nil`'e kaydeder.
+
+@ 0 1 0 140804aea7e1c6321d0f60c49a2cb24f
++ entry .Entry   adlandırılmış bir test ve sonuçları: sıralı bir eksen listesi ve seyrek bir hücre eşlemi
+
+% 1 1 0 0fcda11736103e4f037c162f57c1dbec
+
+@ 0 5 0 061d80d8861c53750888a297926d183a
++       `Report`'un bir yaprağı. `#axes`'i, ortaya çıkan eksenler koordinat kazandıkça
++       çalıştırma sırasında büyüyebilir; `#cells`'i eksen uzayındaki koordinatlarla anahtarlanır, eksenlerle konumsal olarak
++       hizalıdır ve her biri o adresteki çalıştırmaların bir `Tally`'sidir. Eksensiz bir testin
++       `Nil`'de tam olarak bir hücresi vardır; hücresi olmayan eksen değeri birleşimleri boşluklardır ve
++       bir ızgarada boş konumlar olarak görüntülenir.
+
+% 1 1 0 0d6a69f364ee20230a3e2954da6e87b9
+
+% 1 1 0 0f2cb85b918f7d2516d54c3cc2b5890e
+
+% 0 1 0 1e80f490f8798dba0b939f2778b07a8c
+
+@ 0 15 0 07bfe618bbb66b70110a115437714246
++   entry .Kind   dört girdi türü: `Check`, `Bench`, `Stress` ve `Profile`
++       `kind:test`, `kind:bench`, `kind:stress` ve `kind:profile`'ın seçtiği şey ve bir `TestCompleted` olayının
++       `kind` alanı (`check`, `bench`, `stress`, `profile`).
++   entry #id   testin kimliği
++   entry #kind   girdinin türü
++   entry #headline   belirlendiyse, bir ızgaranın ya da karşılaştırmanın bu girdi için gösterdiği metrik
++   entry #anchor   `Report#anchor` ayarladıysa karşılaştırma çapası
++   entry #axes   şimdiye kadar görülen eksenler, ilk görünme sırasıyla
++   entry #cells   her hücre, koordinat değerleriyle birlikte
++   entry #cell   verilen koordinatlardaki `Tally`; yoksa oluşturulur
++       Henüz görülmemiş eksenleri ekler ve her eksenin değerlerini ilk görünme sırasıyla
++       kaydeder.
++   entry #values   bir eksenin koordinat değerleri, sunum sırasıyla
++       Ayrık bir eksen için ilk görünme sırası, tam sayılı ya da ondalık bir eksen için sayısal
++       sıra.
+
+@ 0 1 0 0d5f6130394735b10cda7fe433408905
++ entry .Run   bir hücrenin bir yürütülmesi: bir karar, kaydedilen metrikler, başarısızlık ayrıntıları ve varsa bir yük
+
+% 1 1 0 1abcbb5f565c8d4e09143591e9668d33
+
+@ 0 13 0 10bdff8d3d6b613d07d4403b4af0d806
++       Bir denetim için `#verdict` vardır ve `#metrics` `Metric.Duration`'ı tutar; bir
++       ölçüm için karar yoktur ve metrikler rakamları taşır (ekleme sırası
++       sunum sırasıdır). `#payload` bir sayının taşıyamayacağı yapıyı tutar: bir profilin sıcak
++       çerçeveleri ya da bir kıyaslamanın işlem boyutu birimleri. Bir kapasite aramasında `#sustained`
++       kazanan çalıştırmayı işaretler.
++   entry .Payload   sayısal bir metriğin taşıyamayacağı yapı
++       `Frames(hotspots)` bir profilin `Hotspots`'udur; `Sizing(operationSize, operationRate)` ise bir
++       kıyaslamanın önceden biçimlendirilmiş birimleridir.
++   entry #verdict   bir denetim için karar
++   entry #metrics   kaydedilen metrikler, sunum sırasıyla
++   entry #details   bu çalıştırmaya iliştirilmiş başarısızlık ayrıntıları
++   entry #payload   varsa yapısal yük
++   entry #sustained   bu çalıştırmanın bir kapasite aramasının kazanan satırı olup olmadığı
+
+@ 0 1 0 0dab6c20838217ef11cb747653824efb
++ entry .Tally   bir testin bir koordinatında biriken çalıştırmalar
+
+% 1 1 0 17465921df33840c154e783032ec8fca
+
+@ 0 5 0 0df6eb229efcec9b1fd3d3cbbbe1872b
++       Aynı hücrenin yinelenen yürütmeleri burada toplanır; bu, yinelenen karar birikimini
++       her test türüne genelleştirir. Kuyruklu bir çalıştırıcının işçileri eşzamanlı kayıt yaptığından
++       mutex korumalıdır.
++   entry #record   bir çalıştırma ekler
++   entry #runs   şimdiye kadarki çalıştırmalar
+
+@ 0 1 0 186cdffb7cccb8be00c4393961f36083
++ entry .Axis   bir testin bir girdi değişkeni: her biri testin hücrelerinin bir koordinatı olan değerlerin etiketli bir tanım kümesi
+
+% 1 1 0 1648191eb735e7a510871b791560c792
+
+@ 0 8 0 110363947b4015661b7feb5428f73405
++       Çoğu testin ekseni yoktur. Bir eksen verildiğinde `Test.Id#over` gövdeyi her değer için bir kez çalıştırır ve
++       her kararı tek bir adlandırılmış testin o değerin koordinatına kaydeder; karşılaştırmalı bir
++       kıyaslamanın gerçekleştirimlerden oluşan ayrık bir ekseni vardır ve farklı boyutlardaki girdi verileri
++       sayısal bir eksen oluşturur. Bir eksen bir etiket ve değerlerden, `Axis(t"n")(1, 2, 3)`,
++       bir etiket ve bir aralıktan, `Axis(t"n")(1 to 64)`, ya da bir enum'un companion nesnesinden,
++       `Axis(Codec)`, kurulur; sonuncusunun etiketi enum'un küçük harfe çevrilmiş adı, değerleri ise case'leridir.
++       `Axis` bir `into` türüdür, bu yüzden somut bir eksen beklenen her yerde bir enum companion nesnesi
++       doğrudan kabul edilir (`.companion`).
+
+% 2 1 0 1155b1b14e1cbdcd099fb4677ff65c9d
+
+% 3 1 0 0ee1872eff9a6fcd057e0ba33b8b42e1
+
+% 0 1 0 06b67ea4407e0dd81cb5c417684df7db
+
+% 0 1 0 064ae291c697f504086bdba4ff8ab2fa
+
+% 0 1 0 1275e2a880afddf1023ad07fb222e8fe
+
+% 0 1 0 1ff9051654b7d5821b460e961c77ffe4
+
+% 0 1 0 0587467006b4df470e31093668e7e4b1
+
+% 0 1 0 0712225afcdb55e2099150576f1f62ce
+
+% 1 1 0 1635e50496930e0b0f25b00434baa538
+
+@ 0 2 0 075185a9639b21e2030d7ac736079c5c
++       Değerlerin türü bir `Axable` gerektirir; bu, her değere kararlı bir etiket ve
++       sayısal tanım kümeleri için bir sayı verir; sayı ekseni sıralanabilir ve grafiğe dökülebilir kılar.
+
+% 0 1 0 0aff5bdda8b75102175c672ffc94177c
+
+% 1 1 0 03fbe8e83c171a31045c3388274019a0
+
+% 1 1 0 016ce3509efb85d81fb1bef77d33990a
+
+@ 0 2 0 1417c793bd0b1a2d16fce846a2c4120c
++   entry .Domain   bir eksenin türü: bildirim sırasıyla `Discrete` etiketler ya da sayısal sırayla `Integral`/`Decimal` koordinatlar
++   entry .Spec   bir eksenin bir raporun kaydettiği haliyle silinmiş tanımı: etiketi, tanım kümesi ve ortaya çıkan bir eksen olup olmadığı
+
+% 1 1 0 04338fd3ed60208516e5f2ea6a391995
+
+@ 0 7 0 05f41f441e87b9161ca7a74e288b3032
++         Seçimin, görüntülemenin ve grafiklemenin tükettiği şey. Ortaya çıkan bir eksen koordinat
++         değerlerini bildirilmiş bir tanım kümesinden değil, çalıştırmanın kendisinden (bir stres taramasının `N`'si)
++         kazanır.
++     entry #label   `N<32` gibi bir eksen kısıtının adlandırdığı, eksenin etiketi
++     entry #domain   ayrık, tam sayılı ya da ondalık
++     entry #emergent   değerleri bir bildirimin değil çalıştırmanın üretip üretmediği
++   entry .Schedule   bir listelemenin, hiçbir şey çalışmadan önce bir testin bir ekseni hakkında bildikleri
+
+% 1 1 0 1385795309401bd90bb9ab202f840a91
+
+@ 0 25 0 18a506129cae16e219f51948044d8208
++         Belirtim, seçimin kabul ettiği hücrelerin farklı değerleri, ilk görünme
++         sırasıyla (ortaya çıkan bir eksen için hiçbiri) ve, üreticisinin bildirdiği ortaya çıkan bir eksen için,
++         değerlerinin içinde kalacağı sınırlar. Bir ana makine eksen kısıtlarını bunlardan
++         tamamlar.
++     entry #spec   eksen
++     entry #values   kabul edilen hücrelerin değerleri; ortaya çıkan bir eksen için boş
++     entry #least   bildirildiyse, ortaya çıkan bir eksenin üreteceği en küçük değer
++     entry #most   bildirildiyse, ortaya çıkan bir eksenin üreteceği en büyük değer
++   entry .apply   bir etiket ve değerlerden, bir etiket ve bir `Range`'den ya da bir enum'un companion nesnesinden bir eksen
++       `Axis(label)(values*)` değerlerin türü için bir `Axable` gerektirir; `Axis(label)(range)` bir
++       `Axis[Int]`'tir; `Axis(companion)` bir enum'un companion nesnesini (`valueOf`'u olan her şeyi)
++       bir `Enumerable` ile alır ve enum'un küçük harfli basit adıyla etiketlenir.
++   entry .emergent   çalıştırmanın doldurduğu, bildirilmiş değeri olmayan bir eksen
++       `Axis.emergent[Int](t"N")`: belirtim ortaya çıkan olarak işaretlenir ve `Entry#cell`
++       koordinatlar geldikçe eksenin değerlerini genişletir.
++   entry .companion   bir enum'un companion nesnesinin bir eksen yerine geçmesini sağlayan `Conversion`
++       `over` gibi genel konumlar bu dönüşümü tetikleyemez, bu yüzden bunun yerine açık
++       companion aşırı yüklemeleri alırlar.
++   entry #label   eksenin etiketi
++   entry #values   bildirilen değerler, bildirim sırasıyla
++   entry #emergent   değerlerin çalıştırmadan gelip gelmediği
++   entry #axable   değerlerin türü için `Axable`
++   entry #spec   silinmiş `Axis.Spec`
++   entry #point   bir `Value` olarak bir değer
++   entry #coordinate   bir hücrenin adreslendiği `(Axis.Spec, Value)` çifti olarak bir değer
+
+@ 0 1 0 1b6dda17a1a086381a0bd09f803b3ed3
++   entry .Value   bir eksendeki bir koordinat: ayrık bir etiket, bir tam sayı ya da bir ondalık sayı
+
+% 1 1 0 0c6188de0a3dd0601afc6adcf7a838c5
+
+@ 0 7 0 07e0828463c03b9d1c43e94396612c3d
++         Bir testin bir hücresi, testin eksenleriyle konumsal olarak hizalı bir değer listesiyle
++         adreslenir; eksensiz bir testin tek adresi `Nil`'dir. `Value(x)` kapsamdaki `Axable`
++         aracılığıyla bir tane oluşturur: ayrık bir tanım kümesi için `Discrete(label)`, sayısal olanlar için
++         `Integral(number)` ya da `Decimal(number)`.
++     entry .apply   bir tanım kümesi değerinden, `Axable`'ı aracılığıyla bir değer
++     entry #text   bir seçimin eşlediği etiket: ayrık etiket ya da gösterilen sayı
++     entry #numeric   sayı; ayrık bir değer için `Unset`
+
+@ 0 1 0 1b6f6f76e7c60e0b1c3b7a79e93cd1d1
++ entry .Axable   bir tanım kümesi değerinin bir eksende nasıl bir noktaya dönüştüğü: kararlı bir etiket ve, sayısal tanım kümeleri için, bir sayı
+
+% 1 1 0 1b79088e24c1e393108cc20dc2e50cba
+
+@ 0 4 0 0c4b525299dbc4a0190229cde5f3c993
++       `Axis`'in arkasındaki tür sınıfı. Companion nesnesi `Int` ve `Long`'u (tam sayılı),
++       `Double`'ı (ondalık, kapsamdaki `Decimalizer` ile etiketlenir), `Text`'i (ayrık) ve
++       bir `Enumerable`'ı olan her `reflect.Enum`'u (ayrık, case adıyla etiketlenir) kapsar. Çağıranın
++       kendi türü `label`'ı ve, sayısalsa, `domain`/`numeric`'i sağlar.
+
+% 1 1 0 1a0caaa1004e2f71083d25160785d2b1
+
+% 1 1 0 14d5f11fe0bf3e2617d963004158c811
+
+@ 0 8 0 1f7e655eb77a8aa803079c30d93ada61
++   entry .int   tam sayılı bir eksende `Int`
++   entry .long   tam sayılı bir eksende `Long`
++   entry .double   ondalık bir eksende `Double`
++   entry .text   ayrık bir eksende, kendisiyle etiketlenen `Text`
++   entry .enumerable   bir `Enumerable`'ı olan her enum, case adıyla etiketlenen ayrık bir eksende
++   entry #domain   türün eksen tanım kümesi; varsayılan olarak `Discrete`
++   entry #label   bir değerin raporlarda kullanılan ve `axis=value` seçimlerinin eşlediği kararlı metni
++   entry #numeric   sayısal tanım kümeleri için değerin sayı karşılığı; varsayılan olarak `Unset`
+
+@ 0 1 0 0c61012d5b3711fe1549cc840e4778b5
++ entry .Anchor   bir testin ayırt edici karşılaştırma noktası: `Baseline` ayarlarıyla, bir eksende bir değer
+
+% 1 1 0 10f6afbc6716ebb91d8f2e4c46fdffbf
+
+@ 0 6 0 15d2b09180c57f9c13a282e99d950d7a
++       Karşılaştırmalı bir kıyaslama bir eksen değerini çapa olarak sabitler ve o eksen boyunca diğer her hücre
++       ona göreli olarak görüntülenir. `Report.anchor` aracılığıyla kaydedilir ve
++       `TestEvent.AnchorRecorded` olarak yayılır.
++   entry #axis   çapanın bulunduğu eksen
++   entry #value   çapa olarak sabitlenen değer
++   entry #baseline   diğer hücrelerin ona nasıl karşılaştırıldığı
+
+@ 0 1 0 02b89aa08a76b7270729083295ff21ef
++ entry .Baseline   hücrelerin bir çapayla nasıl karşılaştırıldığı: hangi istatistik, hangi metrik ve hangi ortalama
+
+% 1 1 0 016c05abaa3b027c149c99895673c3c8
+
+@ 0 9 0 1089830fee3b89d511ce8ac11fec9b27
++       `Baseline(compare, metric, mode)` varsayılan olarak `Geometric` kipinde `Cadential`
++       metriğinin `Mean`'idir. Üç enum'un case'leri paket düzeyinde dışa aktarılır, böylece
++       `Baseline(Min, Temporal, Arithmetic)` niteleme olmadan okunur.
++   entry .Compare   bir hücrenin hangi istatistiğinin karşılaştırıldığı: `Min`, `Mean` ya da `Max`
++   entry .Metric   hangi rakamın karşılaştırıldığı: `Cadential` (verim) ya da `Temporal` (zaman)
++   entry .Mode   bir karşılaştırmayı hangi ortalamanın özetlediği: `Geometric` ya da `Arithmetic`
++   entry #compare   istatistik
++   entry #metric   rakam
++   entry #mode   ortalama
+
+@ 0 7 0 1dc58a379c85a88118cecbdc25466372
++ entry .Min   paket düzeyinde dışa aktarılan `Baseline.Compare.Min`
++ entry .Mean   paket düzeyinde dışa aktarılan `Baseline.Compare.Mean`
++ entry .Max   paket düzeyinde dışa aktarılan `Baseline.Compare.Max`
++ entry .Cadential   paket düzeyinde dışa aktarılan `Baseline.Metric.Cadential`
++ entry .Temporal   paket düzeyinde dışa aktarılan `Baseline.Metric.Temporal`
++ entry .Arithmetic   paket düzeyinde dışa aktarılan `Baseline.Mode.Arithmetic`
++ entry .Geometric   paket düzeyinde dışa aktarılan `Baseline.Mode.Geometric`
+
+@ 0 1 0 1d23130e05b58645038611e3e7305720
++ entry .Benchmark   bir kıyaslamanın ölçülen sonucu: yinelemeler, zamanlamalar, güven ve bellek ayırma
+
+% 1 1 0 0cc06bb758f7ecdc06670c7dab257d8a
+
+@ 0 7 0 0b8b4ebfe2194d711a116044ca3a3d3a
++       sedentary kütüphanesinin `Bench`'inin bir hücre için ürettiği ve
++       `.inclusion` aracılığıyla kaydettiği şey: `#runs` toplu çalıştırmada `#iterations` üzerinden `#nanoseconds` ölçüm,
++       işlem başına sürenin nanosaniye cinsinden `#mean`, `#min`, `#max` değerleri ve standart sapması `#sd`,
++       aralığın `#confidence` yüzdeliği ve isteğe bağlı
++       `#operationSize`, `#operationRate`, `#operationQuantity` ile işlem başına `#allocation`
++       bayt sayısı. Süreler nanosaniyedir; bir işlem boyutu bildirildiyse manşet metrik `Throughput`,
++       aksi halde `Mean`'dir.
+
+% 1 1 0 0bfa10cfa33550e90a73ae457a755050
+
+% 0 1 0 1c72aea31cb3ed901de16e442bd5ffa4
+
+% 0 1 0 115fbdc33a1fefee14498e416da9bb9e
+
+@ 0 23 0 16a53548f8781a710409e87ac640831e
++   entry .inclusion   `Inclusion[Report, Benchmark]`: rakamları bir koordinatta metrikler olarak kaydeder ve `BenchmarkRecorded` yayar
++       Metrikler `Iterations`, `Mean`, `Least`, `Most`, `Deviation`, `Percentile`,
++       `Confidence` (aralığın yarı genişliğinin ortalamaya oranı), `Throughput` ve,
++       ölçüldüğünde, `Allocation`'dır; bildirilen birimler bir `Run.Payload.Sizing` olarak taşınır.
++   entry .Percentiles   bir kıyaslamanın raporlayabileceği güven düzeyleri: `80 | 85 | 90 | 95 | 96 | 97 | 98 | 99`
++   entry #nanoseconds   toplam ölçüm süresi
++   entry #iterations   kaç işlemin zamanlandığı
++   entry #runs   istatistiklerin kaç bağımsız ölçüm çalıştırması üzerinden hesaplandığı
++   entry #mean   nanosaniye cinsinden işlem başına ortalama süre
++   entry #min   en hızlı çalıştırmanın ortalaması
++   entry #max   en yavaş çalıştırmanın ortalaması
++   entry #sd   çalıştırmaların ortalamalarının standart sapması
++   entry #confidence   güven aralığının yüzdeliği
++   entry #operationSize   bildirildiyse, bir işlemin önceden biçimlendirilmiş boyutu
++   entry #operationRate   bildirildiyse, önceden biçimlendirilmiş hız birimi
++   entry #operationQuantity   bir işlemin `operationSize`'ın adlandırdığı birimde sayı olarak boyutu
++       Henüz `TestEvent.BenchmarkRecorded` tarafından taşınmaz, bu yüzden bir ana makine onu görmez.
++   entry #allocation   düzenek ölçtüyse, işlem başına ayrılan bayt
++   entry #tQuantile   bir yüzdelik ve serbestlik derecesi için tek yönlü Student t nicelinği
++       29'a kadar df için tablolanmıştır (tablo dışındaki bir df biraz daha geniş bir aralık için aşağı
++       yuvarlanır), ötesinde normal nicelik kullanılır.
++   entry #confidenceInterval   nanosaniye cinsinden güven aralığının yarı genişliği
++   entry #throughput   ortalamadan hesaplanan saniye başına işlem
+
+@ 0 1 0 1da12fb2af1645081f690880e6d673c0
++ entry .Strain   bir stres testine ölçülen tepki: eşzamanlılık altında verim, bellek ve gecikme
+
+% 1 1 0 0997cd600e7198cd00e136a8f4237eb0
+
+@ 0 9 0 048bd0deb6e3c0451ba8e5b268572704
++       `Benchmark`'ın bellek ve ölçeklenme karşılığı; sedentary'nin `Stress`'i tarafından
++       bir hücre için üretilir: `#concurrency` işçi bir gövdeyi `#nanoseconds` uzunluğunda bir duvar saati penceresi boyunca
++       yinelenerek çalıştırdı ve toplam `#operations` işlem tamamladı; `#allocation` pencere boyunca ayrılan
++       yığın belleği, `#peakHeap` en yüksek düzey, `#retained` çalıştırma sonrası bir toplamadan sonraki
++       canlı küme (sınırlı bellekli bir tasarım düz, küçük bir değer gösterir) ve
++       `#gcCount`/`#gcTime` toplayıcı farklarıdır (süre milisaniye cinsinden). İsteğe bağlı `#p50`,
++       `#p90`, `#p99` ve `#p999` nanosaniye cinsinden işlem başına gecikme yüzdelikleridir. Bir
++       kapasite aramasında `#compliance` gecikme eşiği içindeki işlemlerin oranıdır
++       ve `#sustained` kazanan satırı işaretler.
+
+% 1 1 0 1a332407d675edc81b9e56f363d5a81f
+
+% 1 1 0 0988baa1a543713d06301d8721c37716
+
+@ 0 20 0 07858e39571db95d02be1ef6a715c868
++   entry .inclusion   `Inclusion[Report, Strain]`: rakamları ortaya çıkan `N` ekseninde metrikler olarak kaydeder ve `StrainRecorded` yayar
++       Eşzamanlılık bir metrik değil bir koordinattır: her zorlanma ortaya çıkan tam sayılı bir
++       `N` eksenine düşer (üretici bir tane sağlamadıkça), böylece bir taramanın adımları tek bir girdinin
++       hücreleri olarak birikir. Manşet metrik `Throughput`'tur.
++   entry #concurrency   gövdeyi kaç işçinin çalıştırdığı
++   entry #operations   kaç işlemin tamamlandığı
++   entry #nanoseconds   pencerenin uzunluğu
++   entry #allocation   pencere boyunca bayt cinsinden toplam yığın ayırma
++   entry #peakHeap   yığın havuzlarının bayt cinsinden en yüksek düzeyi
++   entry #retained   çalıştırma sonrası bir toplamadan sonra bayt cinsinden canlı küme
++   entry #gcCount   pencere boyunca yapılan toplamalar
++   entry #gcTime   milisaniye cinsinden toplamada geçen süre
++   entry #p50   ölçüldüyse, nanosaniye cinsinden medyan işlem başına gecikme
++   entry #p90   ölçüldüyse, 90. yüzdelik gecikme
++   entry #p99   ölçüldüyse, 99. yüzdelik gecikme
++   entry #p999   ölçüldüyse, 99,9. yüzdelik gecikme
++   entry #compliance   bir kapasite aramasında gecikme eşiği içindeki işlemlerin oranı
++   entry #sustained   bunun bir kapasite aramasının kazanan satırı olup olmadığı
++   entry #throughput   pencere boyunca saniye başına işlem
++   entry #allocationRate   işlem başına ayrılan bayt
+
+@ 0 1 0 03ce88ff0e733ced15ee8a9ec17947d5
++ entry .Hotspots   bir profile ölçülen tepki: yürütme örnekleri ve en sıcak metotlar
+
+% 1 1 0 169b57286ded749201030eafdf6d87cd
+
+@ 0 4 0 00ede69dd444b014032a5d52bbdd4d74
++       sedentary'nin `Profile`'ı tarafından JFR yürütme örneklerinden üretilir: profil penceresi boyunca
++       `#total` örnek alındı ve `#frames`, örnek sayısına göre azalan sırada, öz süreye göre
++       en sıcak metotlardır. Bir ana makine bunları pakete göre renklendirilmiş bir histogram olarak
++       görüntüler.
+
+% 1 1 0 018f85bfecd8f79900b48d8ecac9f433
+
+@ 0 7 0 0c18b016803b250c0404f087b9270aff
++   entry .inclusion   `Inclusion[Report, Hotspots]`: `Samples`'ı metrik, çerçeveleri yük olarak kaydeder ve `HotspotsRecorded` yayar
++   entry .Frame   bir sıcak metot: ad çözümlenmiş sınıf ve metot adları ve ona kaç örnek düştüğü
++     entry #className   adı çözümlenmiş sınıf
++     entry #method   metot
++     entry #samples   en üst çerçevesi bu metot olan örnekler
++   entry #total   kaç örnek alındığı
++   entry #frames   en sıcak metotlar, en çok örneği olan önce
+
+@ 0 1 0 1d4a641a62c6117c05c740fea34c73b2
++ entry .Metric   bir çalıştırmanın kaydedebileceği, her birinin bir boyutu, bir yönü ve bir etiketi olan kapalı nicelikler kümesi
+
+% 1 1 0 006591e8b622b20a121ee9e1ea76adc0
+
+@ 0 3 0 1a9ed60dcf898cae0e7db1b26e37dd5e
++       Bir testin her hücresi bunlardan değerlere bir eşlem saklar ve bunlardan biri (ya da, bir denetim için,
++       karar) testin manşetidir. Süreler nanosaniye, bellek bayt, hızlar
++       saniye başına işlem, oranlar ise birim aralıkta ifade edilir. Case'ler `Duration`,
+
+% 0 1 0 0a082374ef63b04101400bf43613bc1d
+
+% 0 1 0 159f967e0c82e64a1faac72a9ab9ac9e
+
+@ 0 7 0 012c38b8800dfa1206986b81ba45dabe
++       `P50`, `P90`, `P99`, `P999`, `Compliance` ve `Samples`'dır. Aktarımda bir metrik
++       case adıyla anahtarlanır; bu ad, etiketi kararlı olmadığı yerde kararlıdır.
++   entry .Dimension   bir değerin fiziksel yorumu: `Time`, `Memory`, `Rate`, `Count` ya da `Fraction`
++   entry .Sense   küçüğün mü büyüğün mü daha iyi olduğu: `LowerIsBetter`, `HigherIsBetter` ya da `Neutral`
++   entry #dimension   metriğin biçimlendirmesini seçen boyutu
++   entry #sense   karşılaştırmalar ve grafik yönü için hangi yönün iyileşme olduğu
++   entry #label   görüntüleme etiketi: `μ`, `σ`, `p99`, `Alloc·op¯¹`, …
+
+@ 0 1 0 1be19ab96dbf56b6040c6646a58771c7
++ entry .Selection   bir çalıştırmanın hangi testleri ve onların hangi hücrelerini kabul ettiği; komut satırı terimlerinden ayrıştırılır
+
+% 1 1 0 055c81b9fc76613e0d556c344c9ed467
+
+@ 0 9 0 0eebe74ca87d09bf161acd12462fba10
++       `Selection.parse(terms)` bir ana makinenin `Suite#invoke`'a geçirdiği terimleri okur. Kimlik
++       terimleri — altı onaltılık basamaklı karma değerleri, takma adlar ve ad glob'ları — birbirleriyle birleşir;
++       `kind:test|bench|stress|profile` terimleri, `tag:a,b` terimleri (listelenen etiketlerin herhangi biri; ikinci bir
++       `tag:` terimi kesişir) ve eksen kısıtları (`parser=jacinta`, `N<32`, `N>=4`,
++       `N=4..64`, `N=4..`, `N=..64`) bu birleşimle kesişir; `not:<term>` terimleri ise
++       en son çıkarılır ve her biri teriminin kabul edeceği her şeyi kaldırır. Tanınmayan bir terim bir
++       ad glob'udur. Glob'lar kaleidoscope'un kurallarını izler: `*`, bir yolun `/` ile birleştirilmiş
++       tek bir halkası içinde eşleşir, bu yüzden bir takımı kapsamak `jacinta/**` ya da `**/parseJson`'daki gibi `**` gerektirir;
++       bir takımın kimliği de (`-` içerebilir) eşleşir. Boş bir seçim her şeyi kabul eder.
+
+% 2 1 0 1a78cf8b3c9d5cdb1708b50936bcd9d8
+
+% 3 1 0 06336fc246ca0d1f1ce6305c15752e3f
+
+% 0 1 0 1a3e9ad4ef158f9d1e1d66a18d74eaec
+
+% 2 1 0 111117ffb3560b80168fbb55ca95d674
+
+% 0 1 0 109bacbff0cf4e211c2cb360bc0415c0
+
+% 0 1 0 1965a768ca3abdc4061f47cba7e75a11
+
+% 0 1 0 1326344d935638481ea5daf2e3c5061a
+
+% 0 1 0 0d132094b32e2cd60972d9248d23c264
+
+% 0 1 0 03959b5d6039c5e806730dd59c404c15
+
+% 1 1 0 1869225ba07cd4c91f411e4567b392ec
+
+@ 0 5 0 0364cbf7abe65bd51e2fee0c6c1bb621
++       Üç terim daha seçim değildir ama aynı komut satırında gelir:
++       `--list` (sırala, hiçbir şey çalıştırma), `--scale=<factor>` (bildirilen her
++       ölçüm süresini çarpar; pozitif olmayan ya da ayrıştırılamayan bir çarpan yok sayılır) ve
++       `--workers=<n>` (saf doğrulamaları `n` işçide kuyruğa alır; varsayılan olan 0 her şeyi satır içinde
++       çalıştırır).
+
+% 1 1 0 0e7c643d9b5a9e4c06766e4eb751b9c8
+
+% 0 1 0 01fa7351c072a8b40d8f875e3ae0619d
+
+% 1 1 0 0215f004b872ba910a87105b711097ff
+
+@ 0 2 0 1aeb53a409392e181d499f01fc70de53
++   entry .Term   bir kimlik terimi: bir `Identifier` (takma ad ya da karma değeri) ya da bir `Glob` (adlara ve yollara karşı eşlenir)
++   entry .Constraint   bir eksen kısıtı: `Membership`, `Least`, `Most` ya da `Interval`
+
+% 1 1 0 0cc8e1d21080a85203ad14c17068dbf0
+
+@ 0 20 0 0e234047fd2acb5a05614f8ed0574061
++         `Membership(axis, values)` `N=4,8`'dir; `Least(axis, limit, inclusive)` `N>4` ya da
++         `N>=4`'tür (ve `N=4..`); `Most` bunun aynadaki karşılığıdır; `Interval(axis, least, most)` `N=4..64`'tür,
++         iki ucu da dahildir. Bir hücrenin sahip olmadığı bir eksen üzerindeki kısıt hücreyi kabul eder,
++         ama bir `not:` terimi olarak hiçbir şey kaldırmaz.
++     entry #axis   kısıtın adlandırdığı eksen etiketi
++   entry .all   her şeyi kabul eden boş seçim
++   entry .parse   komut satırı terimlerinden bir seçim
++   entry #terms   birleştirilmiş kimlik terimleri
++   entry #kinds   kabul edilen türler; boş ise tümü
++   entry #constraints   kesiştirilmiş eksen kısıtları
++   entry #tags   alternatiflerden oluşan bir küme olarak her `tag:` terimi; kümeler kesişir
++   entry #exclusions   kabulden sonra çıkarılan, her biri tek terimli bir seçim olan `not:` terimleri
++   entry #listOnly   `--list` verilip verilmediği
++   entry #scale   bildirilen her ölçüm süresi üzerindeki çarpan; varsayılan olarak 1.0
++       Geometriktir: 2.0 her ölçümü iki kat, 0.25 dörtte bir uzunlukta çalıştırır. Gecikme
++       eşikleri süre değil geçti/kaldı ölçütleri olduğundan ölçeklenmez.
++   entry #workers   kuyruğa alınan doğrulamaları kaç işçinin yürüttüğü; 0 hiçbir şeyi kuyruğa almaz
++   entry #diagnosis   başarısız doğrulamaların nasıl teşhis edileceği (`--diagnose=…`); varsayılan olarak hiç
++   entry #trivial   seçimin belirli hiçbir şey seçmeyip seçmediği: terim, tür, kısıt, etiket ya da dışlama yok
++   entry #admits   bir türdeki, koordinatlardaki, etiketlerle bir testin kabul edilip edilmediği
+
+@ 0 1 0 03dfbe00321a278c18bd589a6de54e19
++ entry .Spread   bir eksenin tanım kümesine yayılmış, doğrulamasını bekleyen bir test
+
+% 1 1 0 053d9cdac41d1a26056988f169c91e46
+
+@ 0 5 0 14644fa3055698ed1824dc8ee394641d
++       `test(m"…").over(axis)(body)` bir `Spread[value, result]`'tır. `.assert`'ü gövdeyi
++       gövdenin tanımladığı her eksen değeri için bir kez çalıştırır ve her kararı tek adlandırılmış testin o değerin
++       koordinatına kaydeder; kısmi gövdenin tanımlamadığı bir değer bir boşluktur.
++       Gövde, `Test.assert`'ünki gibi saftır ve doğrulama ya yalnızca sonucu
++       ya da eksen değerini ve sonucu birlikte görür.
+
+% 1 1 0 0a4ae4d72c16b51e154fd8923de1e781
+
+% 1 1 0 041440e3aec2844e0a0248bc820feabe
+
+@ 0 6 0 187f27cf222fb2b60af513ea036fdb13
++   entry .assert   her hücreyi doğrular: yüklemsiz, sonuç üzerinde bir yüklemle ya da değer ve sonuç üzerinde bir yüklemle
++       `Test.assert`'ün yaptığı gibi kapsamda bir `Runner` ile kararlar ve ayrıntılar için `Inclusion`'ları
++       gerektirir.
++   entry #id   testin kimliği
++   entry #axis   eksen
++   entry #action   gövde: düzenek başına, eksenin değerleri üzerinde bir kısmi fonksiyon
+
+@ 0 1 0 1ef57aeea574f4c419bf2afb60d1df9f
++ entry .Spread2   iki eksenin tanım kümelerine yayılmış bir test: gövdenin tanımladığı her birleşim için bir hücre
+
+% 1 1 0 01f9f99e3363fa4e06895234ca607d2f
+
+@ 0 3 0 07305c2687323cf00386694652658097
++       `test(m"…").over(first, second)(body)` bir `Spread2[left, right, result]`'tır ve tanımlanmamış
++       birleşimlerde boşluklar bulunan bir ızgara olarak görüntülenir. `.assert`'e verilen yüklem
++       yalnızca sonucu ya da her iki eksen değerini ve sonucu alabilir.
+
+% 0 1 0 1b4903f07b31195307026841a7800055
+
+@ 0 5 0 055c2a3b48367b1d090b6a602aa44da2
++   entry .assert   ızgaranın tanımlı her hücresini doğrular
++   entry #id   testin kimliği
++   entry #first   birinci eksen
++   entry #second   ikinci eksen
++   entry #action   gövde: düzenek başına, değer çiftleri üzerinde bir kısmi fonksiyon
+
+@ 0 1 0 0c16accd313c09c314cc29acd8358767
++ entry .TestEvent   sonuçları kendisi görüntüleyen bir ana makine için bir çalıştırmanın ürettiği türlü olay akışı
+
+% 1 1 0 18b812898b9a23a109c3a6ed945a255c
+
+@ 0 11 0 096cc3268f6db04c176b4d418f9722fd
++       `Report` biriktiricisinin alt düzey karşılığı: bir çalıştırmanın kaydettiği her veri, ayrıca
++       `Suite#invoke`'un kurduğu hedef aracılığıyla bu olaylardan biri olarak çıkar ve bir ana makine
++       (fume ya da `Suite.run`) bunları bir terminal görüntüsü, HTML ya da başka herhangi bir şey olarak görüntüler.
++       Olaylar zengindir ama **aktarıma uygundur**: her yük; skaler değerlerden,
++       `Optional`'lardan, `List`'lerden ve `Map[Text, Text]`'ten oluşan düz bir case class'tır, bu yüzden enum'un tamamı bir BinTEL şeması
++       ve kodeki elle yazılmış örnekler olmadan türetir ve `Streamer` onu bir
++       sınıf yükleyici sınırının ötesine taşır. Özyinelemeli yapılar yapısal olarak düzleştirilir: bir yığın izi
++       sırasıyla neden zinciri olur (`Trace`), bir `Juxtaposition` derinlik dizinli
++       satırlar olur (`CompareRow`) ve bir görüntüleyici ağacı bunlardan yeniden kurar; bir metrik defteri ise
++       etiketli değerlerin bir listesi olur (`MetricValue`). Bir `Message` bu sınırda `Text` olarak
++       görüntülenir.
+
+@ 0 1 0 129e42db53b254270d296e549d9be67a
++       Case'ler, bir çalıştırmanın onları yaydığı sırayla:
+
+@ 0 8 0 0b0a5aee0b9ee29a11006c1fb937f9d4
++       - `TestScheduled(test, kind, expected, tags, axes)` — zamanlama: bir
++         `--list` seçiminin kabul ettiği her test için ya da kuyruklu bir çalıştırıcının ertelediği her doğrulama için, çalışmadan önce bir tane.
++       - `SuiteStarted(suite, timestamp)` ve `SuiteEnded(suite, timestamp)` — bir takımın
++         ya da grubun etrafında; son, grubun kuyruktaki son doğrulaması tamamlanana dek bekletilir.
++       - `TestStarted(test, timestamp)` ve `TestEnded(test, timestamp)` — yalnızca ilerleme,
++         canlı bir görüntü için bir testin yürütülmesini ayraçlar.
++       - `TestCompleted(test, kind, coordinates, outcome, metrics, timestamp)` — bir denetimin
++         sonucu; `TestEnded`'ın ardından gelir.
+
+% 0 1 0 1202d6d7e2db721c1c2d2e0137cb582d
+
+% 0 1 0 057a3d10a264efc31dec32ca8c9dfc35
+
+@ 0 10 0 17cb9197adcac3c80cdafb16e5a4af2a
++         `DetailMessage(test, message)` ve `DetailThrows(test, check, stack)` — bir başarısızlığın
++         destekleyici bilgisi (`check`, gövdenin değil yüklemin istisna fırlatıp
++         fırlatmadığıdır).
++       - `BenchmarkRecorded`, `StrainRecorded`, `HotspotsRecorded` — ölçüm türlerinin
++         bir koordinattaki rakamları, alan alan `Benchmark`, `Strain` ve `Hotspots` gibi.
++       - `AnchorRecorded(test, axis, discrete, integral, decimal, compare, metric, mode)` — bir
++         karşılaştırma çapası.
++       - `NothingMatched(admitted)` — önemsiz olmayan bir seçim hiçbir şeyi kabul etmedi.
++       - `RunTerminated(error, active, timestamp)` — takım istisna fırlattı; etkin testlerle birlikte.
++       - `RunCompleted(passed, timestamp)` — her zaman en son.
+
+% 2 1 0 16b8dd92bc84291e0e0497c0d521eb0a
+
+% 3 1 0 1a4a627bf1da1b350aca2ff066b06cab
+
+% 5 1 0 1b80ee04b6aa1eb51d0fe7a72dc864c7
+
+% 0 1 0 0dbf25190c2a3a96070f1e5077f8fd3a
+
+% 0 1 0 18b14d94067595f715bd046b71376360
+
+% 0 1 0 0986dee5c16c50e81efe184b18be0946
+
+% 0 1 0 1360703f17a3c4cd0e19260f19bc1ca9
+
+% 0 1 0 0c700cebb05147360ca28f5b7e9fa647
+
+% 0 1 0 108ad0eaf7af7f2d01cb27be4cbf9cdb
+
+% 1 1 0 1650c1bc0d5134c806cccdbc2b5e2a4a
+
+@ 0 3 0 06675052723df18a1650d245fda90624
++       Bir case'in alanlarındaki herhangi bir değişiklik akışın yerleşimini ve `Streamer.fingerprint`'i değiştirir,
++       böylece başka bir sürüme karşı derlenmiş bir ana makine takımı yanlış okumak yerine
++       uyumsuz olarak raporlar.
+
+% 1 1 0 079b3603bc3b9ef21fc168b000617495
+
+% 1 1 0 1ceecad80b6bed630c58eabbfed62117
+
+% 1 1 0 060d1b88c138ee9c0e2ed4f1e6abf01d
+
+@ 0 1 0 0847be007e514bf4126c8221392888e9
++   entry .Ref   bir testin ya da takımın aktarımdaki kimliği: karma değeri, ad, takma ad, yol ve bildirim yeri
+
+% 1 1 0 06f0c4eb2e01320702ddb0a47b165a0b
+
+@ 0 27 0 180b519531fae76310df7d548bad041f
++         `path`, kök takımdan girdiye kadar, girdinin kendisi de dahil, tam ad-ya-da-takma-ad
++         yoludur, böylece bir ağaç yalnızca ref'lerden yeniden kurulabilir. Bir takım için `name`
++         başlığı, `moniker` ise kimliğidir.
++     entry .of   bir `Test.Id`'nin ref'i
++     entry #id   altı onaltılık basamaklı karma değeri
++     entry #name   görüntülenen ad
++     entry #moniker   varsa takma ad ya da bir takımın kimliği
++     entry #path   kök takımdan bu girdiye kadar etiketler
++     entry #file   bildiren kaynak dosya
++     entry #line   bildiren satır
++   entry .Frame   bir yığın çerçevesi: sınıf, metot, dosya ve satır
++     entry #className   çerçevenin sınıfı
++     entry #method   metot
++     entry #file   kaynak dosya
++     entry #line   biliniyorsa satır
++   entry .Hotspot   bir profilin bir sıcak metodu: sınıf, metot ve örnekler
++     entry #className   adı çözümlenmiş sınıf
++     entry #method   metot
++     entry #samples   en üst çerçevesi bu metot olan örnekler
++   entry .TraceComponent   düzleştirilmiş bir neden zincirinin bir istisnası: sınıf adı, iletisi ve çerçeveleri
++     entry #className   istisnanın sınıf adı
++     entry #message   görüntülenmiş iletisi
++     entry #frames   yığın çerçeveleri
++   entry .Trace   neden zincirine düzleştirilmiş bir yığın izi, en dıştaki önce
++     entry .of   bir `StackTrace`'in izi
++     entry #components   zincir, en dıştaki istisna önce
++   entry .Outcome   canlı istisnası olmayan bir karar: `pass`, `fail`, `throws`, `check-throws`, `aspire-pass` ya da `aspire-fail`
+
+% 1 1 0 11e8ba99267085c006ddd336eb9a1a52
+
+@ 0 6 0 05c0c69acaf5c84f10c808e2a77b7259
++         İki istisnalı sonuç `stack`'i taşır; `duration` nanosaniye cinsindendir.
++     entry .of   bir `Verdict`'in sonucu
++     entry #outcome   sonuç sözcüğü
++     entry #duration   gövdenin süresi
++     entry #stack   istisnalı sonuçlar için iz
++   entry .DissectRow   ayrıştırılmış bir yüklemin bir ara değeri, derinlikle önce-kök sırasında
+
+% 1 1 0 0763a305f01b02190a59eaebdfbde396
+
+@ 0 4 0 11b124cb00c308ee056d0e1b3d24545e
++         `start` ve `end` yüklemin kaynağı içindeki konumlardır; `code` o
++         dilimdir, böylece bir görüntüleyici her değeri ait olduğu alt ifadenin altına yerleştirebilir.
++         `kind` `value`'dur ya da istisna fırlatan bir yüklemin kökü için `thrown`'dır.
++   entry .CompareRow   düzleştirilmiş bir `Juxtaposition`'ın bir satırı, derinlikle önce-kök sırasında
+
+% 1 1 0 143e9600ed83b61a013bfef36085c2af
+
+@ 0 11 0 066009345be280030cc11642a5e0f459
++         `kind` `same`, `different` ya da `collation`'dır; bir derlemenin tür adı
++         `difference` içinde taşınır ve çocukları `depth + 1`'de izler, böylece bir görüntüleyici
++         ağacı yeniden kurabilir.
++     entry .flatten   bir `Juxtaposition`'ın satırları
++     entry #depth   satırın ağaçtaki derinliği
++     entry #label   alan adı ya da dizi indeksi
++     entry #kind   `same`, `different` ya da `collation`
++     entry #left   beklenen taraf
++     entry #right   gözlenen taraf
++     entry #difference   fark ya da bir derlemenin tür adı
++   entry .Coordinate   aktarımda bir eksen koordinatı: belirtimin alanları ve üç `Optional`'dan biri olarak değer
+
+% 1 1 0 1e89e353578971d718f77ef3ecc08fee
+
+@ 0 1 0 1857bfdf68fc473f083444fc0352ea09
++         `discrete`, `integral` ve `decimal`'dan tam olarak biri bulunur; hangisinin bulunacağını belirleyen:
+
+% 0 1 0 050671b6e9b734ff0923fe24c6bd1933
+
+@ 0 20 0 1f8f0c9170a00f810a7fcceb4fecc11e
++     entry .of   bir belirtim ve değerden bir koordinat ya da koordinatlardan bir liste
++     entry #axis   eksen etiketi
++     entry #domain   `discrete`, `integral` ya da `decimal`
++     entry #emergent   eksenin ortaya çıkan bir eksen olup olmadığı
++     entry #discrete   ayrık bir eksen için etiket
++     entry #integral   tam sayılı bir eksen için tam sayı
++     entry #decimal   ondalık bir eksen için sayı
++   entry .MetricValue   bir sonucun `Metric` case'inin adıyla anahtarlanan bir metriği
++     entry .of   bir metrik defterinin değerleri
++     entry #metric   etiketi kararlı olmadığı yerde sürümler arasında kararlı olan case adı
++     entry #value   değer
++   entry .AxisSchedule   zamanlanmış bir testin bir ekseni: belirtimi, kabul edilen değerlerin etiketleri ve bildirilen sınırlar
++     entry .of   bir `Axis.Schedule`'ın aktarım biçimi
++     entry #axis   eksen etiketi
++     entry #domain   `discrete`, `integral` ya da `decimal`
++     entry #emergent   eksenin ortaya çıkan bir eksen olup olmadığı
++     entry #values   kabul edilen hücrelerin değerlerinin etiketleri; ortaya çıkan bir eksen için hiçbiri
++     entry #least   bildirildiyse, ortaya çıkan bir eksenin üreteceği en küçük değer
++     entry #most   bildirildiyse en büyüğü
++   entry .kindName   bir `Entry.Kind`'ın aktarım adı: `check`, `bench`, `stress` ya da `profile`
+
+@ 0 1 0 051e1f4f7b7bf9031b3121a6bc978e46
++ entry .internal   `Test.assert` ve `Test.check`'in arkasındaki makro gerçekleştirimleri
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 12 0 0e934ade7ad105c401c165079288537d
++       Doğrudan kullanım için değildir. Nesne, doğrulama makrolarının kararlı bir yuvası olsun diye vardır;
++       `assertion` ikisinin de genişlediği çalışma zamanı kodudur ve `Spread` ile `Spread2` onu
++       doğrudan çağırır.
++   entry .check   `Test.check`'in arkasındaki makro: değeri döndürülen bir `Trial`
++   entry .assert   `Test.assert`'ün arkasındaki makro: testi `pure`'dan geçirir ve birimin yakalama denetimli olup olmadığını kaydeder
++   entry .pure   yakalama denetleyicisinin saf parametre türüne bağlı tuttuğu, `Test[test]` üzerinde bir özdeşlik
++   entry .succeed   `assert()` ve `check()` için her zaman sağlanan yüklem
++   entry .assertion   tek bir doğrulamayı satır içinde ya da kuyrukta çalıştırır, değerlendirir ve kaydeder
++       Seçilmemiş bir `assert`'ü atlar, seçilmemiş bir `check`'i kaydetmeden çalıştırır, çalıştırıcının
++       işçileri varsa seçilmiş saf bir `assert`'ü kuyruğa alır, aksi halde onu satır içinde çalıştırır;
++       kararı, bir beklenti yükseltildiğinde başarısız bir eşitliğin karşıtlığını
++       ve yakalamaları kaydeder.
+
+@ 0 1 0 1cb29cf62ad67054174ef2eebf78058b
++ entry .Streamer   bir çalıştırmanın `TestEvent`'lerini bir ana makinenin `OutputStream`'ine uzunluk önekli BinTEL çerçeveleri olarak yazar
+
+% 1 1 0 17f26b331e0907680bb55aa98fc57115
+
+@ 0 7 0 1eea09090d81bb3e0d42cf008e016eb2
++       `events` bileşeninin JDK türlerini kullanan tek yüzeyi; çünkü ana makine (fume gibi bir test
++       çalıştırma aracı) `.stream`'i Soundness sınıfları bunlar olmayan **başka bir sınıf yükleyici dünyasından**
++       yansıma yoluyla çağırabilir: imzası `stream(String, String,
++       OutputStream): int` olarak silinir. İlk çerçeve bir şema **parmak izidir**: iki uç da
++       BinTEL şemasını kendi `TestEvent`'inden türetir ve karşılaştırır, böylece aktarım yerleşimini
++       değiştiren bir sürüm kayması herhangi bir olay çözülmeden önce saptanır. Her çerçeve 4 baytlık
++       big-endian bir uzunluk ve ardından yüktür; yazıldıkça boşaltılır.
+
+% 2 1 0 06d5744eceefbd6600bfab196e2df011
+
+% 3 1 0 03713fd3c0154970184488cca690c9cd
+
+% 4 1 0 0cf8cb434bcc97271a080e88bf71ba26
+
+% 0 1 0 15111d8815179d2f11e0a97037a7e372
+
+% 0 1 0 1d2e53abe3fbabc20952ee17bc4fc439
+
+% 1 1 0 15907a74b411d7fd0116bc6c8d5bf862
+
+% 1 1 0 19ec8d69d695ba3c125e9b3cae4dcb80
+
+% 1 1 0 01a67ce0d1a30dac0e045a9bf58bfea9
+
+% 0 1 0 1a0a4da59c92712407ea22a2834df45c
+
+@ 0 19 0 10a3a165ddc1915a02a07d113d8c6f14
++   entry .reentrant   `true`: bu sınıf yolundaki takımlar tek bir sınıf yükleyici üzerinden tekrar tekrar çağrılabilir
++       Bir ana makine bu metodu yansıma yoluyla yoklar; yokluğu, takımları ilk çalıştırıcılarını
++       bellekte tutan ve her seferinde taze bir yükleyiciye ihtiyaç duyan daha eski bir Probably anlamına gelir.
++   entry .queued   `true`: bu sınıf yolundaki takımlar `--workers=<n>`'i anlar
++       `.reentrant` gibi yansıma yoluyla yoklanır; daha eski bir Probably için terim hiçbir şeyi
++       kabul etmeyen bir ad glob'udur, bu yüzden bir ana makine onu körü körüne geçirmemelidir.
++   entry .diagnostic   `true`: bu sınıf yolundaki takımlar `--diagnose=<presentations>`'ı anlar
++       `.reentrant` gibi yansıma yoluyla yoklanır.
++   entry .fingerprint   türetilmiş `TestEvent` şemasının yapısının BLAKE3 karma değeri
++       Aktarım yerleşiminin bir parmak izi: `TestEvent`'leri herhangi bir alanda, sırada
++       ya da case'te farklılaşan iki sürüm farklı parmak izleri üretir.
++   entry .read   bir çerçevenin yükünü bir `TestEvent`'e geri çözer
++       Kodlamanın tersi; kendi modülleri ayrılık denetimli olan ve türetilmiş çözücüyü
++       kendisi genişletemeyen bir ana makine için. Bir çözme hatası istisna fırlatır; çağrıları `safely` ile sarın.
++   entry .stream   adı verilen bir takımı seçim terimleriyle çalıştırır, önce parmak izini, ardından her olay için bir çerçeve yazar
++       `stream(suite, arguments, output)` adı verilen `Suite` nesnesini (`parser.Tests`,
++       bu sınıf yükleyiciden) yükler, onu satır sonuyla ayrılmış terimlerle çağırır, her
++       olayı bir mutex altında yazar, akışı kapatır ve takımın durumunu döndürür: 0 geçti, 1
++       başarısızlıklar, 2 takım ya da mekanizma istisna fırlattı.
+
+@ 0 1 0 055c4512f4f8818e07c350d253aa9708
++ entry .Standalone   tek bir takımı kendine ait bir JVM'de çalıştırmak için giriş noktası
+
+% 1 1 0 0d9cfab1b98082a302241abb73f1c02f
+
+@ 0 6 0 0f6cccf7fa9bbd281f7b4f8f14af5ea7
++       `java -cp <classpath> probably.Standalone <suite> <term>…`, bir takımın sürecini paylaşmaması
++       gerektiğinde bir ana makinenin başlattığı şeydir. Çalıştırma tam olarak
++       `Streamer.stream`'in akıttığı gibi, çerçevelere ayrılmış olan standart çıktıda akıtılır:
++       takımın kendisinin standart çıktıya bastığı her şey standart hataya gönderilir. JVM
++       takımın durumuyla çıkar (0 geçti, 1 başarısızlıklar, 2 istisna fırlattı; hiçbir takım adı verilmemişse
++       de 2).
+
+% 1 1 0 0a0481a5bfc9d29806e0ff7a2ae860ae
+
+@ 0 1 0 1ba21580b811ce591e27e5fc48ed164e
++   entry .main   ilk argümanın adlandırdığı takımı geri kalanını terim olarak kullanarak çalıştırır ve durumuyla çıkar

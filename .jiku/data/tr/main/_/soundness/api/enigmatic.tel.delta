@@ -1,0 +1,168 @@
+jiku 2 language
+
+@ 0 11 0 1b786c4d6028adc4105515eee91921f5
++         `#aes` ve eski blok şifrelerinin yerine getirdiği sözleşme. `transformation`, bir `BlockCipher`'ın kurduğu
++         tam JCE belirtimidir, örneğin `AES/CBC/PKCS5Padding`; `encrypt` ve `decrypt`,
++         bir IV verildiğinde onu şifreli metnin ilk bloğu olarak çerçeveler; `stream` ve
++         `decryptStream`, öbekli işleme için bir `Cipher.Session` açar.
++     entry #encrypt   `data`'yı `key` altında şifreler; verildiğinde `iv`'yi şifreli metnin başına ekler
++     entry #decrypt   `data`'nın şifresini çözer; bir boyut verildiğinde baştaki `ivSize` baytı IV olarak okur
++     entry #blockSize   bir dönüşümün bayt cinsinden blok boyutu: AES için 16, DES, Triple-DES, Blowfish ve RC2 için 8
++     entry #generateKey   `bits` bitlik taze, rastgele anahtar malzemesi
++     entry #stream   `iv` uygulanmış olarak `key` altında şifreleyen bir `Cipher.Session`
++     entry #decryptStream   `key` altında şifre çözen bir `Cipher.Session`; IV şifreli metinden önceden ayrılmıştır
++   entry .PublicKeyCipher   asimetrik bir şifre: bir açık anahtara yönelik şifreler, özel anahtarla çözer
+
+@ 0 8 0 098951aeac8c96a1102ad539c359d488
++         `#rsa`'nın yerine getirdiği sözleşme. Anahtarlar PKCS#8 (özel) ve `SubjectPublicKeyInfo`
++         (açık) biçimindedir; `generateKeyPair` özel anahtarı döndürür, `privateToPublic` ise açık anahtarı
++         ondan geri elde eder.
++     entry #encrypt   `input`'u bir `SubjectPublicKeyInfo` açık anahtarı altında şifreler
++     entry #decrypt   `input`'un şifresini bir PKCS#8 özel anahtarıyla çözer
++     entry #generateKeyPair   `bits` bitlik taze bir PKCS#8 özel anahtarı
++     entry #privateToPublic   bir PKCS#8 özel anahtarının `SubjectPublicKeyInfo`'su
++   entry .SignatureScheme   bir imza şeması: özel anahtarla imzala, açık anahtarla doğrula
+
+@ 0 11 0 00db0693acd7b72502f8ec318417a5e5
++         `#rsaSignature` ile yapısal `dsa`, `ecdsa`, `ed25519` ve `mlDsa`
++         üyelerinin yerine getirdiği sözleşme. `verify`, bir imza çözülemediğinde istisna fırlatmak yerine `false`
++         yanıtını verir (JDK'nın ML-DSA'sı bozuk bir son bayt karşısında istisna fırlatır; sağlayıcının bunu
++         yakalaması gerekir).
++     entry #sign   bir PKCS#8 özel anahtarıyla `data` üzerindeki imza
++     entry #verify   `signature`'ın bir `SubjectPublicKeyInfo` anahtarı altında `data` üzerinde geçerli bir imza olup olmadığı
++     entry #generateKeyPair   şemanın açık yarısını türetemediği durumda onu taşıyan taze bir PKCS#8 özel anahtarı
++     entry #privateToPublic   bir PKCS#8 özel anahtarının `SubjectPublicKeyInfo`'su
++   entry .Mac   anahtarlı bir ileti doğrulama kodu
++     entry #mac   `key` altında `data` üzerindeki doğrulama kodu
++   entry .KeyAgreement   Diffie–Hellman tarzı bir anlaşma: iki anahtar çifti, tek bir ortak sır
+
+@ 0 8 0 0d107aa0cff750be16255f094cd48ea9
++         Yapısal `x25519` ve `ecdh` üyelerinin yerine getirdiği sözleşme. `generateKeyPair`,
++         açık yarısını taşıyan bir PKCS#8 özel anahtarı döndürür, `privateToPublic` bu
++         yarıyı bir `SubjectPublicKeyInfo` olarak geri elde eder; `agree` ise ham ortak sırdır ve bir protokol
++         bunu doğrudan kullanmak yerine bir anahtar türetme fonksiyonuna verir.
++     entry #generateKeyPair   açık yarısını taşıyan taze bir PKCS#8 özel anahtarı
++     entry #privateToPublic   bir PKCS#8 özel anahtarının `SubjectPublicKeyInfo`'su
++     entry #agree   bir özel anahtar ile karşı tarafın açık anahtarının ham ortak sırrı
++   entry .StreamCipher   `xor` ile uygulanan, anahtar akışı biçiminde bir akış şifresi
+
+@ 0 6 0 0368f83c126f75081a945c5e3e0f4b66
++         Yapısal `chaCha20` üyesinin yerine getirdiği sözleşme: `xor`, anahtar, nonce ve
++         başlangıç blok sayacı için anahtar akışını veriye uygular; bu hem şifreler hem de
++         şifre çözer.
++     entry #generateKey   `bits` bitlik taze, rastgele anahtar malzemesi
++     entry #xor   `key`, `nonce` ve blok `counter`'ının anahtar akışıyla birleştirilmiş `data`
++   entry .Aead   ilişkili veriyle doğrulamalı şifreleme: bir nonce altında mühürle, mührü aç ya da reddet
+
+@ 0 9 0 05ddc42fec6ff8ff0ecc55bcf3c0e010
++         Yapısal `aesGcm` ve `chaCha20Poly1305` üyelerinin yerine getirdiği sözleşme. `seal`,
++         sonuna etiket eklenmiş şifreli metni döndürür; etiket doğrulanmadığında `unseal`
++         `Unset` olur.
++     entry #generateKey   `bits` bitlik taze, rastgele anahtar malzemesi
++     entry #seal   `plaintext`'in `key` ve `nonce` altındaki şifreli metni; `associated`'ı da doğrular ve sonuna etiketi ekler
++     entry #unseal   `ciphertext`'in açık metni ya da etiket doğrulanmazsa `Unset`
++   entry .Random   kriptografik olarak güçlü rastgele baytların kaynağı
++     entry #bytes   `size` adet rastgele bayt
++   entry .Error   şifre çözme ya da mühür açma başarısız olduğunda bildirilir: yanlış anahtar, bozuk veri, hatalı etiket
+
+@ 0 7 0 1c49c373c07266c11d024d526f236c7a
++       Doğrudan kullanım için değildir: kullanıcı kodu sırlara yalnızca `Password`, `PrivateKey` ve
++       `SymmetricKey` ile bunların `uncloak` metotları üzerinden ulaşır. Bir `Secret` kendisi bir yetenek değildir;
++       izlenme durumu onu oluşturan `Cloak`'tan gelir — yığın dışı ya da şifreleyen bir örtüden
++       gelen o örtüyü yakalar, yığın örtüsünden gelen ise saftır.
++   entry #uncloak   sırrı bir bloğa değişebilir bir bayt dizisi olarak ödünç verir; blok çıkınca dizi sıfırlanır
++       Dizi, örtünün onu sakladığı yerden somutlaştırılır ve blok normal ya da ani biçimde çıksa da
++       bir `finally` içinde sıfırlanır; bu yüzden bloktan kaçmamalıdır.
+
+@ 0 5 0 1ba99dce0b1a1b7e07c4c2440c1c94ef
++       Bir `PrivateKey[cipher]`, oluşturulduğu sırada kapsamda hangi `Cloak` varsa onun tarafından opak biçimde tutulur
++       — `.generate` ile üretilir ya da `.pemDecodable` ve `.derDecodable` ile bir anahtar belgesinden
++       okunur — ve o örtüyü yakalar. Malzemeye ihtiyaç duyan işlemler
++       (`#public`, `#sign`, `uncloak`, `agree`) onu örtü aracılığıyla geçici olarak somutlaştırır ve
++       biter bitmez kopyayı sıfırlar; yalnızca `Divulgence` ile korunan `#pem` onun kaçmasına izin verir.
+
+@ 0 9 0 0d793704c71d4d4e1f3a664f61c4a7f0
++       Bir PKCS#8 `PrivateKeyInfo` ve bir X.509 `SubjectPublicKeyInfo`'nun her ikisi de bir
++       `AlgorithmIdentifier` — isteğe bağlı parametreleri olan bir nesne tanımlayıcısı, örneğin bir EC anahtarının
++       eğrisi — ve RSA ile DSA için boyutu anahtarın gücünün tek kaydı olan
++       anahtar malzemesini taşır. Bir dosyayı bir `PrivateKey[Rsa[2048]]` olarak okumak her ikisini de denetlemek zorundadır; çünkü
++       JDK, bu tür altında kendisine verilen 4096 bitlik bir anahtarla seve seve imzalardı ve
++       tür o zaman bir yalan olurdu. `cipher is KeyAlgorithm` bu denetimdir; anahtar belgeleri olan her şifrenin
++       companion'ında bir given bulunur: `Rsa`, `Dsa`, `Ecdsa`, `Ecdh`,
++       `Ed25519`, `X25519` ve `MlDsa`. Companion, kütüphanenin bildiği nesne tanımlayıcısı yaylarını
++       tutar; bir tanımlayıcıyı tanımak ve bulunanı adlandırmak için.
+
+@ 0 6 0 0b1959930d1eadec17c210912cdd8f6a
++       CRYSTALS-Dilithium'dan standartlaştırılan modül kafesi imza şeması;
++       `MlDsa[44]`, `MlDsa[65]` ya da `MlDsa[87]` olarak (matrisin boyutları; ML-DSA-65 için
++       6×5): iletiyi doğrudan imzalayan bir `Cipher & Signing`, bu yüzden hiçbir
++       `Signature.Digest` devreye girmez. Sağlayıcının yapısal `mlDsa(level)`
++       üyesi üzerinden erişilir; bu üye yalnızca JDK'da ve yalnızca JDK 24 ya da sonrasında vardır (daha eski bir JDK
++       ilk kullanımda panikler). İzin gerekmez.
+
+@ 0 4 0 03a52b0cc9d307e311a17ac95beb04c1
++       `Hmac in algorithm`, `hmac` genişletmesinin sonucudur: doğrulama kodunun
++       baytları; karma algoritması hayalet tür üyesi `#Form` olarak. Base64 olarak `Showable`
++       (kapsamda bir `Alphabet[Base64]` ile), onaltılık olarak `Inspectable` ve
++       `Encodable in Data`'dır; bu yüzden herhangi bir taban kodlamasıyla serileştirilir.
+
+@ 0 10 0 0fb8949244e9d0ce07a6f7c4bb88f403
++       Üç genişletme: `publicKey.uncloak(block)` bir `Encryptor[cipher]`,
++       `privateKey.uncloak(block)` bir `Decryptor[cipher]`, `symmetricKey.uncloak(block)` ise
++       ikisini birden ödünç verir. Her biri sınırlandırılmış bir kapsamdır: blok, `encrypt` ve `decrypt`
++       genişletmelerinin aldığı yetenekler üzerinde bir bağlam fonksiyonudur ve yakalama denetimi
++       onları sınırlar — bir yeteneği ya da daha sonra şifreleyecek veya çözecek bir closure'ı döndürmek
++       ya da birini dış bir değişkene saklamak bir derleme hatasıdır (_leaks into outer
++       capture set_, _outlives its scope_). Anahtar malzemesi blok süresince anahtarın
++       örtüsü aracılığıyla somutlaştırılır ve blok çıkınca sıfırlanır; ödünç verilen yetenekler
++       bu geçici diziyi görür, bu yüzden görünümleri onunla birlikte ölür; tembel şifrelenmiş bir akışın
++       blok içinde tüketilmesi gerekmesinin nedeni budur.
+
+@ 0 11 0 11a718be6cf08abd1572609af48f0722
++       Çözme **bütünseldir**: burada modellenmeyen bir etiket (`T61String`, `BMPString`,
++       `ENUMERATED`, bir uygulama ya da özel etiket) `Unknown` olarak çözülür ve oluşturulmuş bir
++       bağlam etiketi yalnızca içeriği tam olarak tek bir düzgün biçimli değer olduğunda `Tagged(_, true, _)`
++       olarak, aksi halde `Unknown` olarak çözülür. Bu yüzden *örtük* bir etiket
++       yalnızca yazılabilir: `[0] IMPLICIT INTEGER` ile `[0] IMPLICIT OCTET STRING` bayt bayt aynıdır
++       ve bunları ayırt etmek modülün şemasını gerektirir; bu nedenle çözücü, ilkel bir örtük etiket için
++       `Unknown(Asn1.Context, 0, false, bytes)` üretir. `Certificate.issued` tarafından yazılan bir
++       otorite anahtar tanımlayıcısının `Unknown` olarak geri okunmasının nedeni budur.
++       Hiçbir şey atılmadığı için çözme ve yeniden kodlama özgün baytları tam olarak
++       yeniden üretir; bir sertifikanın `TBSCertificate` yapısı üzerindeki bir imzayı doğrulamak
++       buna dayanır.
+
+@ 0 23 0 0951a0b9b6839a3e0fa8a8aa1f26b0b3
++   entry .Universal   evrensel etiket sınıfı, `0`
++       Bir tanımlayıcı sekizlisinin en yüksek iki biti etiket sınıfını adlandırır; `Universal`, modellenen
++       her türün sınıfı ve modellenmemiş bir evrensel türü tutan bir `Asn1.Unknown`'ın
++       `tagClass` değeridir.
++   entry .Application   uygulama etiket sınıfı, `1`
++       Uygulama sınıfı etiketler modellenmez; bu yüzden böyle bir etiketi olan değer, `tagClass` olarak
++       bunu taşıyan bir `Asn1.Unknown` olarak çözülür.
++   entry .Context   bağlama özgü etiket sınıfı, `2`
++       Her `Asn1.Tagged` değerinin sınıfı ve `Asn1.Unknown(Asn1.Context, 1, false, bytes)` örneğinde olduğu
++       gibi örtük bir bağlam etiketinden okunan bir `Asn1.Unknown`'ın `tagClass` değeri.
++   entry .Private   özel etiket sınıfı, `3`
++       Özel sınıf etiketler modellenmez; bu yüzden böyle bir etiketi olan değer, `tagClass` olarak
++       bunu taşıyan bir `Asn1.Unknown` olarak çözülür.
++   entry .encodable   bir değeri `value.in[Der]` biçiminde DER olarak kodlar
++       Örtük kapsamdaki `Asn1 is Encodable in Der` given'ı. Her düğüm önce kendi içeriğini
++       işler, çünkü belirli bir uzunluk ölçtüğü içerikten önce gelmelidir ve bir
++       `SET`, üyelerinin kodlamalarına göre sıralanır; bu, her iç içe geçme düzeyi için bir kopyaya mal olur:
++       bunun hizmet ettiği kilobayt ölçekli yapılar için önemsizdir. Kodlama hiçbir zaman başarısız olmaz: ikiden az
++       yayı olan bir `ObjectId` yayları olduğu gibi yazılır.
++   entry .decodable   bir DER belgesini `der.as[Asn1]` biçiminde çözer
++       Örtük kapsamdaki `Asn1 is Decodable in Der` given'ı; bir `Tactic[Asn1.Error]` gerektirir
++       ve onu yakalar. Belgenin tamamını ayrıştırır ve katı DER olmayan her şey için `Asn1.Error`
++       bildirir; buna değerden sonraki baytlar da dahildir
+
+@ 0 9 0 1b23a2fabf9ebf691f5c3c919123e79e
++       `cipher is SignatureAlgorithm`, bir `Signature.Digest` için, bir sertifikanın imzalandığı
++       imza şemasını adlandıran ASN.1 `AlgorithmIdentifier`'ını ya da çiftin bir tanımlayıcısı yoksa
++       `Unset` verir. Bu, yalnızca şifrenin değil, *çiftin* bir özelliğidir
++       (`sha256WithRSAEncryption` ve `sha384WithRSAEncryption`, aynı anahtar türü üzerinde farklı
++       nesne tanımlayıcılarıdır); istisnası, tanımlayıcısı yalnızca şifreyi adlandıran, özet almayan Ed25519 ya da
++       ML-DSA gibi bir şemadır. `Certificate`
++       bunu imzalayan anahtarın şifresi için celbeder ve hiçbir doğrulayıcının tanımayacağı bir tanımlayıcı
++       yazmak yerine `Unset`'i `Certificate.Error(UnknownAlgorithm)`'e
++       dönüştürür.

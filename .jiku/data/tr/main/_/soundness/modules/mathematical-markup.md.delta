@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 27 0 16d758b272f1afe71385893844882181
++ column  Glifler
++ column  Öznitelik
++ column  Anlam
++ row  `⧆` / `⧄`  `displaystyle`  gösterim stili ya da satır içi/metin stili
++ row  `⌄[±n]`  `scriptlevel`  göreli betik boyutu; `+n` küçültür
++ row  `◻` / `▭`  `display`  kök üzerinde blok ya da satır içi
++ row  `●[colour]`  `mathcolor`  ön plan rengi
++ row  `▨[colour]`  `mathbackground`  arka plan rengi
++ row  `⟑[length]`  `mathsize`  yazı boyutu
++ row  `⦱`  `mathvariant`  otomatik italikleştirmeyi iptal eden dik yazım
++ row  `⊩` / `⫣`  `dir`  soldan sağa ya da sağdan sola
++ row  `⊰` / `⊹` / `⊱`  `form`  önek, araek ya da sonek işleç
++ row  `∥` / `∤`  `fence`  çit olarak işaretler
++ row  `▮` / `▯`  `separator`  ayırıcı olarak işaretler
++ row  `⇿` / `↮`  `stretchy`  çevreleyen içeriğe göre esnemeye izin verir
++ row  `⋈` / `⋊`  `symmetric`  eksen etrafında simetrik olarak esner
++ row  `◆` / `◇`  `largeop`  gösterim stilinde büyük işleç olarak ele alır
++ row  `⧳` / `⧯`  `movablelimits`  gösterimde limitler üstte/altta, satır içinde betik olarak
++ row  `⧔[length]` / `⧕[length]`  `lspace` / `rspace`  bir işlecin iki yanındaki boşluk
++ row  `⟰[length]` / `⟱[length]`  `maxsize` / `minsize`  esneme sınırları
++ row  `↔[length]`  `width`  bir kutunun ilerleme genişliği
++ row  `⍏[length]` / `⍖[length]`  `height` / `depth`  taban çizgisinin üstündeki ve altındaki uzanım
++ row  `↕[length]`  `voffset`  dolgulu içeriğin dikey kayması
++ row  `═[length]`  `linethickness`  kesir çizgisi kalınlığı; hiç yoksa `0`
++ row  `◠` / `⌢`  `accent`  bir üst yazıyı sıkı bir vurgu işareti olarak ele alır
++ row  `◡` / `⌣`  `accentunder`  bir alt yazıyı sıkı bir vurgu işareti olarak ele alır
++ row  `⚙[type]`  `actiontype`  eski; Core'da tanımsız

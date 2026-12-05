@@ -1,0 +1,32 @@
+jiku 2 language
+
+% 0 1 0 0858fff05fd2ba3a0dc07f2d03d5dbd9
+
+% 0 1 0 16f20f0800daec51110000a1cd09e264
+
+@ 0 5 0 10bb4ea6e1e07c011b7516eac521d9ba
++       Bir `Uuid`, en anlamlı ve en az anlamlı 64 bitinden (`#msb` ve
++       `#lsb`) oluşan bir case class'tır. `Uuid()` ile taze olarak oluşturulur; bu, rastgele (sürüm 4) bir tanımlayıcıyı
++       kapsamdaki `Random`'dan çeker. `uuid"…"` ile sabit olarak yazılır; metinden
++       `Uuid.Error` bildiren `.parse` ile ya da bir `Optional` veren `.extract` ile
++       ayrıştırılır; ya da doğrudan iki yarısından kurulur.
+
+% 0 1 0 19b89b6e036980d114701d03c0cb71f6
+
+@ 0 10 0 17dc6f8eed5e11b703d7cdd687040069
++   entry .apply   taze, rastgele bir UUID
++       Kapsamdaki `Random`'dan sürüm 4 bir tanımlayıcı çeker: sürümü ve varyantı ayarlanmış
++       122 rastgele bit. Bu yüzden `stochastic` içinde ya da bir kaynak adlandırılarak,
++       `Uuid()(using Random.secure)` biçiminde çağrılır; tohumlu bir `Randomization` altında aynı tanımlayıcılar
++       yeniden çekilir, tahmin edilmesi zor olması gereken bir tanımlayıcı ise güvenli bir kaynaktan çekilir.
++       Her çağrı yeni bir tane verir; `jvmInstanceId` ise çalışan program başına bir kez çekilen bir tanedir.
++       Case class kurucusu `Uuid(msb, lsb)`, iki yarısından bir tane kurar.
++   entry .parse   bir UUID'yi metninden okur; metin bir UUID değilse `Uuid.Error` bildirir
++       `java.util.UUID.fromString` metodunun kabul ettiği biçimleri kabul eder: tirelerle ayrılmış beş grup
++       onaltılık basamak. Bir `Tactic[Uuid.Error]` gerektirir.
+
+@ 0 4 0 11bbeaa70627e5910489a5d395214b3b
++ entry .jvmInstanceId   çalışan program başına bir kez çekilen ve bu süreci tanımlayan bir UUID
++     İlk okunduğunda `Random.secure`'dan çekilen ve programın ömrü boyunca sonrasında hep aynı kalan
++     tembel bir değer; böylece çalışan bir örneği diğerinden ayırt eder — günlüklerde ya da
++     sahibini adlandırması gereken bir kilitte veya iletide.

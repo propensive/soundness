@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 0 5 0 1bf97d2d5e7a1aa81304c4fbe202e179
++       Bir `Classfile` tek bir `.class` dosyasıdır ve oluşturulurken JDK'nın
++       `java.lang.classfile` API'si ile ayrıştırılır; JDK'nın reddettiği baytlar `Classfile.Error` bildirir, bu nedenle
++       onu oluşturmanın her yolu kapsamda bir `Tactic[Classfile.Error]` gerektirir. Sınıf yolunda ada ya da türe göre bulunur; şu aracılığıyla:
++       kapsamdaki given `Classloader` aracılığıyla bulunur ya da herhangi bir bayt kaynağından — bir dosya, bir kaynak,
++       bir akış — `read[Classfile]` ile okunur, çünkü `Aggregable by Data`'dır.
+
+% 5 1 0 184eec9e339a69a009ad9c121ae982a9
+
+@ 0 2 0 025e575fa3e422da0e0082a616e51e3c
++       Bir `Classfile` hiçbir yetenek tutmaz: oluşturulurken ayrıştırılır; bu nedenle değer
++       serbestçe saklanabilir, paylaşılabilir ve aktarılabilir.
+
+@ 0 10 0 0c8f4b52251b603d193208e2f9ff02de
++   entry .Error   bir sınıf dosyası okunamadığında bildirilir
++       Hata `↯/s.88.2`: _there was an error reading the classfile_. `Classfile(data)`,
++       `Classfile(name)`, `Classfile[type]` ve `read[Classfile]` tarafından, başlık, sabit
++       havuzu, öznitelikler ya da metot tablosu ayrıştırılamadığında bildirilir. Sınıf yükleyicide bulunmayan bir sınıf
++       yine `Unset` olur, hata değil. Bir metodun kodu yalnızca `Method#bytecode` tarafından çözülür;
++       kod çözülemezse o da aynı hatayı bildirir.
++   entry .aggregable   herhangi bir bayt akışından `read[Classfile]` olarak bir `Classfile` okur
++       `Aggregable by Data` given'ı; bir dosyanın, bir sınıf yolu kaynağının ya da başka herhangi bir
++       `Readable` kaynağın sınıf dosyası olarak okunmasını sağlar: akışın tamamı tek bir `Data`'da toplanır
++       ve ayrıştırılır; bir sınıf dosyası değilse `Classfile.Error` bildirir.
+
+@ 0 7 0 07bdfe6f7dc0a0a90d9a107495ae4c92
++   entry .apply   bazı baytların ya da kapsamdaki `Classloader` aracılığıyla bir kaynak adının veya bir türün sınıf dosyası
++       `Classfile(data)` bir sınıf dosyasının baytlarını ayrıştırır. `Classfile(name)`, `name` konumundaki sınıf yolu kaynağını okur — uzantısıyla birlikte
++       uzantısıyla birlikte, `scala/Option.class` — kapsamdaki given `Classloader` aracılığıyla okur;
++       `Classfile[T]` ise `T`'nin sınıfını `ClassTag`'i ile bulur ve ikili adının gösterdiği kaynağı
++       okur, böylece iç içe bir sınıf `Outer$Nested.class` olarak çözümlenir. İkisi de
++       sınıf yükleyicide böyle bir kaynak yoksa `Unset` verir. Üçü de ayrıştırılamayan baytlar için
++       `Classfile.Error` bildirir.
+
+@ 0 13 0 04733c65a7566127086a69d8ca19ffd1
++     entry #name   sınıf dosyasının yazdığı şekliyle metodun adı
++         Kaynaktaki ad değil, derlenmiş ad: bir yapıcı `<init>`, `+` gibi bir operatör
++         `$plus`, bir lambda gövdesi ise `$anonfun$…` olur. digression'daki `StackTrace.rewrite`
++         böyle bir adı kaynaktaki yazımına doğru geri çevirir.
++     entry #bytecode   metodun `Code` özniteliğinin bir `Bytecode`'a çözülmüş hali ya da soyut bir metot için `Unset`
++         Bir `Tactic[Classfile.Error]` gerektirir; kod özniteliği bozuksa bildirilir.
++         Metodun her talimatını bir `Bytecode.Opcode`'a çözer, dallanma hedeflerini bayt
++         ofsetlerine çözümler ve bunlar boyunca işlenen yığınının bir simülasyonunu yürütür:
++         her talimattan sonraki yığın `Bytecode.Opcode#transform` ile hesaplanır ve her etikette
++         metodun `StackMapTable` çerçevelerinden sıfırlanır; böylece bir dallanma hedefindeki yığın,
++         düz akış yolunun bıraktığı değil, doğrulayıcının kaydettiği olur.
++         `LineNumberTable`'daki satır numaraları her satırın ilk talimatına eklenir.
++         Kodu olmayan bir metot — soyut ya da native — `Unset` verir.

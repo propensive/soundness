@@ -1,0 +1,172 @@
+jiku 2 language
+
+@ 0 1 0 142b83973858fed20ac3d5dd48e1d050
++ # Değişmezlik
+
+@ 0 7 0 1a230fbebbefcfc11cb6e74407e2fa77
++ Soundness değerleri değişmezdir: bir kez oluşturulduktan sonra bir değer asla değişmez ve onu
++ değiştirecek her işlem bunun yerine yeni bir değer döndürür. Bu, bütün hata kategorilerini
++ (beklenmedik takma adlar, veri yarışları ve uzaktan hissedilen değişiklikler) ortadan kaldırır
++ ve bir değeri, savunmacı kopyalama yapmadan iş parçacıkları ve kapsamlar arasında özgürce
++ paylaşılabilir kılar. Değişmez bir değer üzerine akıl yürütmek de daha kolaydır, çünkü anlamı
++ oluşturulduğu anda sabitlenir ve başka bir yerde çalışan kod tarafından geçersiz
++ kılınamaz.
+
+@ 0 1 0 1e0bda0e5956cc2a0160c5289eda389e
++ ## Değiştirmeden güncellemek
+
+@ 0 5 0 19c178493ef357260f6607f371b646a3
++ Değişmezliğe yöneltilen itiraz hep aynıdır: bir yapının derinliklerindeki tek bir alanı
++ değiştirmek, onun üzerindeki her katmanı yeniden oluşturmak demektir. Bu doğrudur ve anlambilimin değil
++ sözdiziminin bir sorunudur; bu yüzden Soundness onu sözdizimiyle çözer. Bir
++ [mercek](../en/modules/optics.md), sıradan bir yol ataması olarak yazılan güncellemeyi alır ve
++ yeniden oluşturmayı yapar:
+
+% 2 1 0 039650cfae1264e0142553c689d387d7
+
+% 3 1 0 08ae8ed4d750f6d819fee9b799a0b21f
+
+% 4 1 0 1a33d307a99ae5c200c0d68df273d96a
+
+% 0 1 0 11d3fce420acb6b31579ecde9a021563
+
+% 0 1 0 0a826de8ae4effd70e125f0b28f9b284
+
+% 0 1 0 020debf66e114ca6012828b10dd75205
+
+% 0 1 0 1ddf7b1759804b76189e14b087fb4351
+
+% 1 1 0 0a25eed5e86dcbb60fb30cc25599e3dd
+
+@ 0 3 0 132225dace18f3d6065f7ff46994ba04
++ Sonuç yeni bir `Play` değeridir; özgün değere dokunulmaz ve ona yönelik diğer her başvuru
++ gördüğünü görmeye devam eder. Birden çok güncelleme birlikte uygulanır ve ortak bir öneki paylaşanlar
++ paylaşılan yapıyı her biri için ayrı ayrı değil, bir kez yeniden oluşturur:
+
+% 2 1 0 0006f04d01654bc807968e629c6a0ab2
+
+% 3 1 0 0520a141cac424e6004cf8aeaa19769c
+
+% 4 1 0 0e7cb712fd9893f408c7f49a214796c2
+
+% 0 1 0 0dbc24d0de27c1dc15bed3f95832083e
+
+% 0 1 0 1603281dbfae6bc0117d3db346ca9aa2
+
+% 0 1 0 0dca8f83ab9724a11181ee68ec5b7eb0
+
+% 1 1 0 1381e7b34096df27089233877df9cbe3
+
+@ 0 2 0 075dd8b4becc7c051bd0f99fac49c57e
++ Aynı sözdizimi `Each` ve `Filter` ile koleksiyonların içine de uzanır; böylece "her
++ oyuncunun yaşını otuz yap" elle yazılmış bir yeniden oluşturma değil, tek bir ifadedir.
+
+@ 0 1 0 06ded5d5266d0294059bb92bf873e4c7
++ ## Kopyalamadan paylaşmak
+
+@ 0 4 0 14eb3a16ab4f1c550ca560f1bb28f55d
++ Değişmez bir değerin savunmacı bir kopyaya ihtiyacı yoktur, çünkü savunulacak hiçbir şey yoktur.
++ Üç iş parçacığına verilen bir `Data` üç iş parçacığı tarafından okunur; bir önbellekte tutulan
++ ayrıştırılmış bir belge, onu getiren kişi tarafından değiştirilemez; bir alt sisteme verilen bir yapılandırma
++ değişmiş olarak geri gelemez.
+
+@ 0 4 0 12b9ee915926204303c41e2af6287ff8
++ Yapısal paylaşımı güvenli kılan şey budur. Bir mercek yalnızca indiği omurgayı yeniden oluşturur
++ ve dokunmadığı her dal, eski değerde ve yenisinde *aynı nesnedir*.
++ Dolayısıyla yeniden oluşturmayı ucuz kılan değişmezliktir: o olmasaydı, bir alt yapıyı
++ iki değer arasında paylaşmak bir hata olurdu.
+
+@ 0 1 0 141458cbd430e910195f01db8bccd159
++ ## Değişebilirliğin sürdüğü yerler ve nedenleri
+
+@ 0 2 0 1191bb0c606344bc0772e8670b0d3eaa
++ Değişmezlik değerlerin bir özelliğidir, makineye yönelik bir yasak değil. Soundness'ta
++ dört yer bilerek değişebilir tutulmuştur:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 7 0 143176bf35715a5c0808a88a03934fbc
++ column  Yer
++ column  Değiştirdiği
++ column  Güvenliği sağlayan
++ row  bir oluşturucu  yalnızca kendisine ait bir arabellek  ara durumları gözlemleyen hiçbir şeyin olmaması
++ row  akış çekirdeği  bir arabelleğe açılan bir pencere  yakalama ve ayrılık denetimi
++ row  bir `Canvas`  pikseller, yerinde  `open` bloğunun kapsamı ve `Write` yetkisi
++ row  atomik bir hücre  paylaşılan tek bir makine sözcüğü  bölünmez işlemler
+
+% 1 1 0 0421a2960068d86c01c37043ae4af191
+
+@ 0 1 0 12093d507dade89513a1c9bc9242c9a1
++ İlk üçü sınırlandırılmıştır.
+
+@ 0 2 0 1568d9bbf84829b705172c26c0db28cd
++ Bir **oluşturucu**, yalnızca kendisine ait bir arabelleği değiştirir ve sonunda değişmez bir değer
++ verir. Ara durumları hiçbir şey gözlemlemez, bu yüzden hiçbir şey onlara bağlı değildir.
+
+@ 0 6 0 1e7c55cf0a26e2841392056db47c9da9
++ **Akış çekirdeği**, bir arabelleğe açılan değişebilir bir pencere sunar; onu sıfır kopyalı
++ kılan tam da budur. Bu pencere tam olarak tek bir tüketiciye aittir ve derleyici bunu
++ zorunlu kılar: bir `Stream` özel bir yetenektir; bu yüzden ona takma ad vermek ya da onun
++ kaynağının sahibi olan kapsamdan kaçmasına izin vermek derlenmez. Burada değişikliğe izin verilir,
++ çünkü [yakalama ve ayrılık denetimi](capture-checking.md) başka hiç kimsenin onu
++ göremediğini kanıtlar.
+
+@ 0 5 0 1a9da3d198e21a4c054df4a851599267
++ Bir [raster](../en/modules/images.md) yazma için açılarak elde edilen bir **`Canvas`**,
++ pikselleri yerinde değiştirir; çünkü büyük bir görüntüyü her seferinde bir piksel fonksiyonu çağrısıyla üretmek
++ bir çizim algoritması için yanlış biçimdir. Değişiklik `open` bloğuyla sınırlıdır ve
++ `Write` yetkisine bağlıdır; `snapshot` ise ondan uzun yaşaması gereken her şey için
++ bağımsız bir kopya alır.
+
+@ 0 2 0 06ebaafe3e53caeb1fa9d496674440a6
++ Üçünde de örüntü aynıdır: değişiklik, sınırlandırıldığının kanıtı bulunan yerel bir gerçekleştirim
++ tekniğidir; asla başkalarının görebileceği bir değer özelliği değildir.
+
+@ 0 7 0 1f1fbcafef1a1df7010542ef28025d98
++ **Atomik bir hücre** istisnadır ve gizlemek yerine böyle adlandırmaya değer.
++ Bir `Atomic[Int]` ya da `Atomic.Ref[State]` bilerek sınırlandırılmamıştır: bütün amacı
++ iki iş parçacığının tek bir konumu görmesidir; bu yüzden hiçbir takma ad çözümlemesi yardımcı olamaz ve hiçbiri
++ denenmez. Sınırlandırmanın yerini farklı bir güvence alır. Konum tek bir
++ makine sözcüğüdür ve üzerindeki her işlem bölünmezdir; bu yüzden başka bir iş parçacığının
++ gözlemleyebileceği bir ara durum yoktur. Tür, değişikliğin görünmez olduğunu vaat etmez;
++ yarım kalmışken yakalanamayacağını vaat eder.
+
+@ 0 4 0 13b31f2bd144bce214efc4839123d317
++ İşlemlerin geri verdikleri değere göre adlandırılmasının nedeni budur. `count.ere(_ + 1)`
++ yerinden ettiği değeri, `count.since(_ + 1)` ise yerleştirdiği değeri verir; böylece çağıran taraf
++ geçişi başkasının değil kendisinin yapıp yapmadığını anlayabilir; bu, yalnızca değişiklik
++ paylaşıldığında ortaya çıkan ve bir `var` değişkeninin yanıtlayamayacağı sorudur:
+
+% 2 1 0 1b9690b9eb41d622187b205741018c6f
+
+% 3 1 0 12d35964dd654e6a0367a75fd50dc5c4
+
+% 4 1 0 029018b9749c1cd911adc908e177f332
+
+% 0 1 0 1673e2b6ab600dac1654a0c5e24eff3e
+
+% 1 1 0 07ca53e1605b0ff40a810b4aabcb1e78
+
+@ 0 3 0 03551aa5779a10c0154e8e0fe5f1e1ba
++ Paylaşılan hücreler düşük düzeyli bir araçtır ve koleksiyon onları eşzamanlılığın konu olduğu
++ yerlerde kullanır: görevleri denetlemek, bir kapsam boyunca hataları biriktirmek ve akış çekirdeğinin
++ altındaki devir halkaları. Bir değerin modellenme biçimi bunlar değildir.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Maliyeti
+
+@ 0 5 0 0a4e170cbb75bf641a8c2e8c0366a897
++ Yeniden oluşturmak bedava değildir. Bir mercek güncellemesi indiği her düzey için bir nesne ayırır; bu yüzden
++ derin bir yapıyı güncelleyen sıkı bir döngü, yerinde değiştirmenin ayıracağından daha fazlasını ayırır. Bunun
++ önemli olduğu yerde (ki sezginin düşündürdüğünden çok daha seyrek önemlidir, çünkü
++ ayırmalar genç ve kısa ömürlüdür) yanıt, bir oluşturucu ya da kapsamlı değişebilir bir
++ bölgedir; değerin kendisini değişebilir yapmak değil.
+
+@ 0 2 0 082b3c583579f6890b9b7f5c8b3c50db
++ Bu takas bilinçlidir: aksi hâlde yalnızca üretimde, bir salı günü, yük altında bulunan bir hata
++ sınıfını ortadan kaldırmak için biraz bellek ayırma bedeli ödemek.
+
+@ 0 3 0 076397851cf4950004a37b97e0f66075
++ Bir değerin ne olabileceğine ilişkin yakın disiplin için [imkânsız durumlar](impossible-states.md) belgesine,
++ sınırlandırılmış değişikliklerin nasıl güvenli olduğunun kanıtlandığı için [yakalama denetimi](capture-checking.md)
++ belgesine bakınız.

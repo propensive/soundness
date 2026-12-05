@@ -1,0 +1,86 @@
+jiku 2 language
+
+@ 0 1 0 103824356dd531aa090b1ccd3d5abc40
++     entry .Reason   CSS'in neden geçersiz olduğu: her biri numaralı on kusur türü
+
+@ 0 1 0 0d328bb2fc31e46a1ad4548da82a3197
++           row  `UnknownDescriptor(rule, name)`  10  _`name` is not a recognized descriptor of the @`rule` rule_  `@font-face` gibi bir at-kuralının bloğundaki bir bildirim
+
+@ 0 6 0 1cee0f3071fca5d014d2ac12d14ccdc7
++       entry .communicable   her nedeni iletisi olarak işler
++       entry #number   nedenin hatanın alt kodu olan 1 ile 10 arasındaki numarası
++     entry #reason   neyin yanlış olduğu
++     entry #line   kusurun satırı, bir `Ordinal` olarak
++     entry #column   kusurun sütunu, bir `Ordinal` olarak
++   entry .Errors   bir stil sayfası okunurken bulunan her `Css.Error`; bir kez bildirilir
+
+@ 0 38 0 15177b5972e74eeb18897d1f690c0e42
++     entry .pixels   bir `Pixels` niceliği `<length>` olarak: `4px`
++     entry .ems   bir `Ems` niceliği (quantitative'in) `<length>` olarak: `2em`
++     entry .rems   bir `Rems` niceliği `<length>` olarak: `2rem`
++     entry .exs   bir `Exs` niceliği `<length>` olarak: `1ex`
++     entry .chs   bir `Chs` niceliği `<length>` olarak: `40ch`
++     entry .vws   bir `ViewportWidths` niceliği `<length>` olarak: `100vw`
++     entry .vhs   bir `ViewportHeights` niceliği `<length>` olarak: `100vh`
++     entry .vmins   bir `ViewportMins` niceliği `<length>` olarak: `50vmin`
++     entry .vmaxes   bir `ViewportMaxes` niceliği `<length>` olarak: `50vmax`
++     entry .metres   herhangi bir fiziksel uzunluk (bir `Metres` niceliği) `<length>` olarak, `mm` cinsinden
++         `3.0*Cm`, `10.0*Mm`, `1.0*Metre` ya da herhangi bir quantitative uzunluğu olarak yazılan
++         bir `Distance` niceliği milimetre olarak işlenir, çünkü CSS `cm`, `mm` ve `m` birimlerini
++         aynı biçimde okur: `3.0*Cm`, `30mm`'dir. İnç, punto ve pikalar kendi birimlerini korur.
++     entry .inches   bir `Inches` niceliği `<length>` olarak: `1in`
++     entry .points   bir `Points` niceliği `<length>` olarak: `12pt`
++     entry .picas   bir `Picas` niceliği `<length>` olarak: `1pc`
++     entry .percents   bir `Percents` niceliği `<percentage>` olarak: `50%`
++     entry .chromatic   `Chromatic` örneği olan herhangi bir renk `<color>` olarak, onaltılık biçimde işlenir
++         anticipation'ın `Chroma`'sını ve her iridescence renk biçimini (`Srgb`, `Hsl`,
++         `Cielab`, … ve `rgb"#3344ff"` değişmezi) `Color.chromatic` örnekleri aracılığıyla kapsar;
++         her biri kırmızı, yeşil ve mavi kanallarından, 0–255 aralığına sıkıştırılarak altı basamaklı
++         onaltılık bir üçlü olarak işlenir. Örnek, rengin herhangi bir üst türü için aranır; böylece
++         `Chromatic`'ini biçiminden alan bir renk sınıfı, `Css.Style(…)` değerin tam türünü
++         istediğinde bulunur.
++     entry .seconds   herhangi bir zaman (bir `Seconds` niceliği) `<time>` olarak, `ms` cinsinden
++         `200.0*Ms`, `200ms`'dir; `1.5*S`, `1500ms`'dir.
++     entry .degrees   bir `Degrees` niceliği `<angle>` olarak: `90deg`
++     entry .radians   bir `Radians` niceliği `<angle>` olarak: `1rad`
++     entry .turns   bir `Turns` niceliği `<angle>` olarak: `0.5turn`
++     entry .flexes   bir `Flexes` niceliği `<flex>` olarak: `2fr`
++     entry .integer   bir `Int`, `<integer>` olarak
++     entry .decimal   bir `Double`, gereksiz bir `.0` olmadan `<number>` olarak
++     entry .keyword   bir `Css.Keyword`, her özellik için geçerli olan CSS yazılışıyla
++         Konu `"*"`'dır; özellik denetimi bunu bilinen her özellik için kabul eder.
++     entry .colorKeyword   bir `Css.ColorKeyword`, `transparent` ya da `currentcolor` olarak
++     entry #value   yerel bir değeri CSS metni olarak işler
++   entry #rules   stil sayfasının düğümleri, sırayla
++   entry .Syntax   bir özelliğin değer dilbilgisi, CSS değer tanımı sözdiziminde, bir ağaç olarak
+
+@ 0 1 0 10aaf54c52c3fe0b0d316f1cd65e1109
++     entry .Matcher   bir özellik değerini dilbilgisine göre denetler: geçerli, geçersiz ya da desteklenmeyen
+
+@ 0 1 0 149d2567dd24c50e02387fde71dee163
++ entry .SyntaxMatching   `Css.Syntax.Matcher.check` metodunu tutan trait
+
+% 1 1 0 11404277c923a1900ed4fa47e53f37fb
+
+@ 0 1 0 15a0a0021e50426100f5c798f9730d18
++       `object Matcher extends SyntaxMatching` olduğundan `check` metoduna onun üzerinden şöyle ulaşılır:
+
+% 0 1 0 0e5406930c31b54001c9d097474150af
+
+@ 0 5 0 1faf72e6fe088cd01a48ddf10a68931c
++   entry #check   bir değeri bir özelliğin dilbilgisine ya da doğrudan bir `Css.Syntax`'e göre denetler
++       İki aşırı yüklemesi vardır: `check(property: PropertyDef, value)` özelliğin ayrıştırılmış
++       dilbilgisini, `check(grammar: Css.Syntax, value)` ise herhangi bir dilbilgisini kullanır. İkisi de bir
++       `Tactic[Css.Error]` gerektirir; bu hata yalnızca değerin metni belirteçlere ayrılamadığında
++       (sonlandırılmamış bir dize) bildirilir.
+
+@ 0 9 0 0f6b192ddb5b9646140987a0b248e2c4
++   entry .list   bilinen her özellik, veri kümesindeki sırayla
++   entry .all   bilinen her özellik, bir `Dictionary` içinde adıyla anahtarlanmış
++   entry .descriptors   bir at-kuralının bilinen her tanımlayıcısı, bir `Dictionary` içinde `rule/descriptor` olarak anahtarlanmış
++   entry .descriptor   `font-face` içindeki `src` gibi bir at-kuralı tanımlayıcısının tanımı ya da `Unset`
++   entry .descriptive   bir at-kuralının, bloğu veri kümesinin tanımladığı tanımlayıcıları içeren türden olup olmadığı
++   entry .of   adı verilen bir özelliğin tanımı ya da tanınan bir özellik değilse `Unset`
++   entry #name   özelliğin kebab-case adı
++   entry #syntax   veri kümesinin yazdığı hâliyle değer dilbilgisi, `<length> | auto`
++   entry #grammar   bir `Css.Syntax`'e ayrıştırılmış değer dilbilgisi, ilk kullanımda hesaplanır

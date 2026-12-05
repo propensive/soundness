@@ -1,0 +1,151 @@
+jiku 2 language
+
+% 0 1 0 19a575c9f8908fd503d714602457633c
+
+@ 0 7 0 09f30b8412ef933211be5af8afe5151e
++       Bir `Semver`, [SemVer 2.0](https://semver.org/) anlamında bir sürümdür: üç sayı,
++       isteğe bağlı bir ön sürüm (`-rc.1`) ve isteğe bağlı derleme üst verisi (`+build.5`); her biri,
++       sayı olarak ayrıştırılabildiği yerde sayı, aksi hâlde metin olan tanımlayıcılardan oluşan bir listedir.
++       `v"…"` ile denetlenen bir literal olarak yazılır, `as[Semver]` ile metinden çözülür ve
++       tam olarak yazıldığı gibi geri kodlanır. `Semver(1, 4, 2)` onu parçalarından oluşturur ve
++       bir `Tactic[Semver.Error]` gerektirir: negatif bir sayı ya da dilbilgisinin kabul etmediği bir
++       tanımlayıcı aynı hata olarak bildirilir.
+
+@ 0 1 0 0ab3e639bfa84fa1102355ca1f3df7c2
++   entry .apply   parçalarından bir sürüm oluşturur; bir sayı negatifse ya da bir tanımlayıcı geçerli değilse `Semver.Error` bildirir
+
+@ 0 9 0 0d11367a456e5a6704b152ef7fe0d8ed
++         `↯/s.97.1` hatası: _`version` is not a valid semantic version because …_, beş
++         nedenden biriyle: `BadFormat` (_the string did not match the SemVer 2.0 grammar_; örneğin
++         `1.2` ya da `1.2.3.4`), `EmptyIdentifier` (_a prerelease or build identifier was
++         empty_; `1.2.3-` gibi), `LeadingZero` (_a numeric identifier had a leading zero_;
++         `01.1.1` ya da `1.2.3-0123` gibi), `InvalidCharacter` (_an identifier contained a
++         character outside `[0-9A-Za-z-]`_) ve `Negative` (_a version number or a numeric
++         identifier was negative_; `Semver(-1, 0, 0)` gibi). `Semver.decodable` ve
++         `Semver(…)` tarafından bildirilir; bir `v"…"` literal'i aynı sorunları bunun yerine bir derleme hatası olarak bildirir.
++     entry .Reason   metnin neden anlamsal bir sürüm olmadığı: hatalı biçim, boş bir tanımlayıcı, başta sıfır, geçersiz bir karakter ya da negatif bir sayı
+
+% 0 1 0 1a90dce8b2e40cc31d979260e43072cf
+
+% 7 1 0 108bdc10970ddc240cebcd7bbc674a64
+
+@ 0 9 0 1defdf24a0570b1e0ea05963d4a1de63
++   entry .apply   verilen girdilerden bir manifesto
++       `Manifest(entries*)`, genellikle bir özniteliğin değerine uygulanmasıyla oluşturulan `Manifest.Entry` değerleri
++       alır: `Manifest(ManifestVersion(), MainClass(fqcn"com.example.Main"))`.
++       Aynı öznitelik için sonraki bir girdi öncekinin yerini alır.
++   entry .streamable   bir manifestoyu `MANIFEST.MF`'nin baytları olarak akıtır
++   entry .aggregable   bir bayt akışından bir manifesto okur, `source.read[Manifest]`
++       Ana bölümü `java.util.jar.Manifest` üzerinden ayrıştırır ve her özniteliğin
++       adını ve metnini tutar; girdi başına bölümler tutulmaz.
++   entry .addable   `manifest + entry`: bir özniteliği ekler ya da yerine koyar
+
+% 0 1 0 187506249a38d24f0e52a6316c430243
+
+@ 0 4 0 16cefb69817b8a2a1fcfab1b3f2c3de4
++   entry .subtractable   `manifest - attribute`: bir özniteliği, nesnesiyle kaldırır
++       `manifest - MainClass`, `Main-Class` özniteliği olmayan manifestodur; bulunmayan bir özniteliği
++       kaldırmak manifestoyu olduğu gibi bırakır.
++   entry .Attribute   anahtarının literal türüyle ve değerinin türüyle adlandırılan bir manifesto özniteliği
+
+@ 0 5 0 0d1192c485e20dd5096461377d369184
++         `manifestAttributes` nesneleri `Manifest.Attribute["Main-Class", Fqcn]`
++         ve benzerlerini genişletir. Bir özniteliğin anahtarı ilk tür parametresi, yani bir literal türdür;
++         ikincisi ise değerinin türüdür: `MainClass` için `Fqcn`, `ImplementationVersion` için `Semver`,
++         `CreatedBy` için `Text`. Başka bir türden bir değer, o türle uyumsuzluk olarak
++         reddedilir.
+
+@ 0 3 0 13c2fdc2c9169fb519e8ccfe77a41419
++         Yeni bir öznitelik aynı biçimde bir object'tir. Değeri `Text`, bir `Fqcn`,
++         bir `Semver`, bir `Boolean` ya da bir `List[Text]` ise başka bir şey gerekmez; başka bir tür için
++         anahtarına örnekler verilir:
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 0 1 0 03116ecba09df5bb1ac5d05622168521
+
+% 0 1 0 1c65da18fae4b2ad166780207ec5a777
+
+@ 0 1 0 1381419466d095d90646d9087c0c441a
++     entry #Topic   özniteliğin değerinin türü
+
+@ 0 10 0 092836e118e6f69e032add8df8411713
++     entry #key   özniteliğin manifestoda göründüğü adı
++     entry #parse   metni, `DecodableManifest`'i aracılığıyla bu özniteliğin değeri olarak çözer
++         `MainClass.parse(t"com.example.Main")` bir `Fqcn`'dir. Değerin türü için `DecodableManifest`
++         örneğini ve onun gerektirdiği her şeyi (bir `Fqcn` için bir `Tactic[Fqcn.Error]`)
++         gerektirir.
++     entry #apply   bu özniteliğin türünden bir değer için manifesto girdisini oluşturur
++         `MainClass(fqcn"com.example.Main")` bir `Manifest.Entry`'dir; değerin türü
++         özniteliğin ikinci tür parametresidir. `ManifestVersion` gibi değeri `Unit` olan bir öznitelik
++         hiçbir şeye uygulanmaz: `ManifestVersion()`.
++   entry .Entry   bir manifestonun tek bir özniteliği, anahtarı ve kodlanmış metni olarak
+
+@ 0 9 0 114a4d37888fcec2079795dd5caaf0db
++         `Manifest.Attribute#apply` ile, `MainClass(fqcn"com.example.Main")` biçiminde oluşturulur;
++         `Manifest(entries*)` ile toplanır ya da `+` ile eklenir.
++     entry #key     özniteliğin adı
++     entry #value   özniteliğin metin olarak kodlanmış değeri
++   entry #entries   her özniteliğin adı ve metni, bir eşlem olarak
++   entry #apply   bir özniteliğin türüne çözülmüş değeri ya da manifestoda yoksa `Unset`
++       `manifest(MainClass)` bir `Optional[Fqcn]`'dir. Değerin türü için `DecodableManifest`
++       örneğini gerektirir.
++   entry #serialize   biçimin gerektirdiği gibi kaydırılmış, bir `MANIFEST.MF` dosyasının baytları olarak manifesto
+
+@ 0 2 0 081b2751b2c1333411f04893a7dfeebd
++       Bir örnek `"Main-Class" is EncodableManifest of Fqcn` biçiminde yazılır: `Self`,
++       literal tür olarak özniteliğin adıdır; `Topic` ise değerinin türüdür.
+
+@ 0 3 0 18e3feeed43be6cd05242b9026864958
++       Companion nesnesinde, her öznitelik adı için `Text`,
++       `Fqcn`, `Semver`, `Boolean` ve `List[Text]` türlerinin her birine bir örnek ve yalnızca `Manifest-Version` için bir örnek
++       (`Unit`, her zaman `1.0` olarak yazılır) vardır. Bunlar `manifestAttributes`'ın her özniteliğini karşılar.
+
+@ 0 7 0 1740b7ddd633014813ac5c089e4e37e2
++   entry .manifestVersion   `Manifest-Version`'ı her zaman `1.0` olarak yazar
++   entry .text   değeri metin olan bir özniteliği yazar
++   entry .fqcn   değeri bir `Fqcn` olan bir özniteliği yazar
++   entry .texts   değeri bir metin listesi olan bir özniteliği, öğeleri arasında bir boşlukla yazar
++   entry .semver   değeri bir `Semver` olan bir özniteliği SemVer metni olarak yazar
++   entry .boolean   değeri bir `Boolean` olan bir özniteliği `true` ya da `false` olarak yazar
++   entry #encode   bir değeri özniteliğin metni olarak yazar
+
+@ 0 2 0 1604711f969721580146be368bd1793b
++       Bir örnek `"Main-Class" is DecodableManifest of Fqcn` biçiminde yazılır: `Self`,
++       literal tür olarak özniteliğin adıdır; `Topic` ise metninin çözüldüğü türdür.
+
+@ 0 4 0 035264f3fc052e200a5adc6c6bffbb01
++       Companion nesnesinde, her öznitelik adı için `Text`,
++       `Fqcn` (bir `Tactic[Fqcn.Error]` gerektirir), `Semver` (bir `Tactic[Semver.Error]` gerektirir),
++       `Boolean` ve `List[Text]` türlerinin her birine bir örnek vardır. `Manifest-Version`'ın hiç örneği yoktur; bu yüzden onu
++       `Manifest#apply` ile okumak derlenmez; `Manifest#entries` ise metnini her durumda tutar.
+
+@ 0 6 0 0d275c8ac6965fb31d2d7269ec6253d3
++   entry .text   değeri metin olan bir özniteliği okur
++   entry .fqcn   bir özniteliği bir `Fqcn` olarak okur; geçerli bir sınıf adı değilse `Fqcn.Error` bildirir
++   entry .semver   bir özniteliği bir `Semver` olarak okur; anlamsal bir sürüm değilse `Semver.Error` bildirir
++   entry .boolean   bir özniteliği bir `Boolean` olarak okur: büyük-küçük harf fark etmeksizin `true` ise doğru, aksi hâlde `false`
++   entry .texts   bir özniteliği boşluklarından bölünmüş bir metin listesi olarak okur
++   entry #decoded   özniteliğin metnini değerine çözer
+
+% 7 1 0 193aea56c9dc73220ad225d0eef690fb
+
+@ 0 18 0 03bc71c210ada3da0c75de708599ec4c
++       Her birinin değerinin bir türü vardır: `MainClass` için bir `Fqcn`, `ImplementationVersion` için bir
++       `Semver`, `Sealed` için bir `Boolean`, `ClassPath` ve `ExtensionList` için bir `List[Text]`,
++       `ManifestVersion` için hiçbir şey, geri kalanı için `Text`.
++   entry .ManifestVersion   `Manifest-Version`: `ManifestVersion()` tarafından `1.0` olarak yazılan manifesto biçiminin sürümü
++   entry .MainClass   `Main-Class`: `java -jar`'ın `main` metodunu çalıştırdığı sınıf, bir `Fqcn` olarak
++   entry .CreatedBy   `Created-By`: arşivi oluşturan araç, metin olarak
++   entry .ClassPath   `Class-Path`: sınıf yoluna eklenecek, buna göreli ek JAR'lar
++   entry .ContentType   `Content-Type`: paketlenmiş bir kaynağın MIME türü
++   entry .ExtensionList   `Extension-List`: arşivin gerektirdiği isteğe bağlı paketler
++   entry .ExtensionName   `Extension-Name`: arşivin sağladığı isteğe bağlı paketin adı
++   entry .ImplementationTitle   `Implementation-Title`: gerçeklemenin başlığı
++   entry .ImplementationVendor   `Implementation-Vendor`: gerçeklemeyi yapan kuruluş
++   entry .ImplementationVersion   `Implementation-Version`: gerçeklemenin sürümü, bir `Semver` olarak
++   entry .Sealed   `Sealed`: arşivin paketlerinin başka yerlerden gelen sınıflara karşı mühürlü olup olmadığı
++   entry .SignatureVersion   `Signature-Version`: bir imza dosyasının biçiminin sürümü
++   entry .SpecificationTitle   `Specification-Title`: gerçeklenen belirtimin başlığı
++   entry .SpecificationVendor   `Specification-Vendor`: belirtimin sahibi olan kuruluş
++   entry .SpecificationVersion   `Specification-Version`: gerçeklenen belirtimin sürümü

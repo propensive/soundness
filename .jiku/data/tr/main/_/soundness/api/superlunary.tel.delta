@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 6 0 0c2cdbbf08fea4c314498efd3a0a5b4e
++     _Superlunary_, Scala'nın aşamalamasını genelleştirerek alıntılanmış kodun — `'{…}` — aynı
++     programın bir sonraki evresinde değil, farklı bir *ortamda* çalışmasını sağlar. Bir `Rig`,
++     derlenmiş kodun nasıl dağıtılıp çağrılacağını belirtir; `dispatch` metodu alıntılanmış bir blok alır,
++     çevreleyen kapsamdan değerleri içine ekler, bloğu çalışma zamanında derler (her çağrı yeri ve
++     ağaç için bir kez), gönderir, çalıştırır ve yanıtını geri taşır. Sınırı geçen değerler bir
++     `Stageable` ile kodlanır: `Jvm` düzeneği için JSON olarak, `Isolation` için `Pojo` ağaçları olarak.
+
+@ 0 5 0 009a1749fa0073ef03eecee88aa41960
++     `${…}` ile eklenen bir değer, `embeddings.automaticEmbedding` tarafından bir `Expr`'e dönüştürülür;
++     bu given adıyla içe aktarılır, çünkü `import soundness.*` given'ları içe aktarmaz. Bir gönderim ayrıca
++     kapsamda bir `System` ve bir `TemporaryDirectory` gerektirir ve `Compiler.Error` (aşamalanan
++     kod derlenmedi) ile `Rig.Error` (sıralanamadı, aşamalanamadı ya da
++     çağrılamadı) hatalarını bildirir.
+
+@ 0 7 0 192c0d8f77e100760e59378b1963d2e4
++         Hata `↯/s.121.1`: _failed to perform a remote operation because `reason`_. Bu, kodun kendisinin değil,
++         aşamalanan kodun etrafındaki sıralama ve dağıtımın başarısızlığıdır; derlenmeyen
++         aşamalanmış bir blok bunun yerine `Compiler.Error` bildirir. Neden,
++         `Rig.Error.Reason` durumlarından biridir.
++     entry #reason   uzak işlemin neden başarısız olduğu
++     entry .Reason   uzak bir işlemin neden başarısız olduğu: serileştirme, seri durumdan çıkarma, aşamalama ya da çağırma
++         Her biri hata kodunu tamamlayan bir numara taşıyan bir enum:

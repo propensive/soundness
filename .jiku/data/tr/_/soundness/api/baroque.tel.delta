@@ -1,0 +1,326 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0acd985fca7d839c13845c8c9a4936f2
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1015a776fc6b793b06a9a32c9c806981
++ info   nicelikler dahil herhangi bir sayısal bileşen türü üzerinde, kutulanmamış double değerlerle karmaşık sayılar
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 4 0 08c85e3aae820eda0fed53c726d6b53b
++     _Baroque_, gerçel ve sanal kısımları bir işlemin gerektirdiği aritmetiğe sahip herhangi bir
++     tür olabilen bir karmaşık sayı olan `Complex`'i sağlar: `Int`, `Double`, rasyonel bir `Q64` ya da bir
++     nicelik; böylece karmaşık bir empedans ya da hız, her toplam ve çarpım boyunca birimlerini
++     korur. `i`, bir `Complex[Double]` olarak sanal birimdir.
+
+% 2 1 0 16d3af3012851a871a34ddcf0563aac1
+
+% 3 1 0 105d725a584aea14130cac19b7ff1f1b
+
+% 0 1 0 0b76cac599b366c61f87578fd49502ff
+
+% 0 1 0 0edcd0fe5fb031d21d36bf4b03dc2b44
+
+% 0 1 0 1eedcb1fb8a95eff0501e1721f96116a
+
+% 0 1 0 1c50227687bcd83f0df938ba3167f7a2
+
+% 1 1 0 056fd88217c5d65b1d7cff18466d0006
+
+@ 0 7 0 11be897b92902a4a001e0cc9aa4aded3
++     Aritmetik `Complex`'in kendisi üzerinde değil, symbolism'in tür sınıfları aracılığıyla tanımlanır:
++     `Complex`'in eşlik eden nesnesi, `Addable`, `Subtractable`, `Multiplicable`, `Divisible` ve
++     `Negatable` given'larını barındırır; bunlar tam olarak bileşenler karşılık gelen işlemlere
++     sahip olduğunda var olur ve sonuçları bileşenlerin sonuç türlerinden karmaşık sayılardır. İki
++     karmaşık uzunluğun çarpımı karmaşık bir alandır; inç ile fitin toplamı metre cinsinden karmaşık bir
++     uzunluktur. Her given örtük kapsamdadır, dolayısıyla `soundness.*` dışında hiçbir şeyin
++     içe aktarılması gerekmez.
+
+@ 0 6 0 0f54cab076181aba086386d1220e9c2b
++     Kurucu, erişimciler ve aritmetiğin tamamı `inline`'dır ve bileşenlerin işlemlerini çağrı
++     noktasında çözer: bileşeni altta bir `Double` olan — `Double`'ın kendisi, bir nicelik, bir `F64` —
++     bir `Complex`, iki ilkel double olarak saklanır
++     (`Complex.Doubles`), diğerleri ise iki referans olarak (`Complex.Boxed`). Böylece iki
++     `Complex[Double]` üzerinde `c*d`, dört çarpma, bir toplama, bir çıkarma ve tek bir
++     bellek ayırmaya derlenir; hiç kutulama olmaz.
+
+@ 0 2 0 117252b61533f9821dc5d28c6ec96f54
++     Kütüphanenin her platform için derlenen tek bir kaynak kümesi, `baroque.core`, vardır
++     ve iki adının ikisi de `soundness` şemsiye modülüne dışa aktarılır.
+
+% 0 1 0 07f6671b83868ae906ae120ec739bb85
+
+% 0 1 0 18531ac1d3356e520b6001814c7ff7d0
+
+% 0 1 0 1746e6085ecbcd3601cd60f091689818
+
+@ 0 1 0 0d76a5a26a77de7408e64bee4e737bb2
++ entry .Complex   herhangi bir türden iki bileşenli bir karmaşık sayı; aritmetiği bileşenlerin izin verdiği ölçüde
+
+% 0 1 0 0d66ee75ebc1a706051aa7278dbe12c1
+
+@ 0 6 0 070f0707a86cf63c0885f06ba92b7f41
++       `Complex[component]`, aynı türden bir gerçel ve bir sanal kısım tutar. Bileşenin
++       çalışma zamanı sınıfına göre seçilen iki temsile sahip sealed bir abstract class'tır:
++       altta bir `Double` olan her bileşen için iki ilkel `Double` alanı olan
++       `Complex.Doubles` ve diğer her şey için iki referans olan `Complex.Boxed`. Seçim
++       `.apply` tarafından yapılır ve `.real` ile `.imaginary` tarafından geri okunur; böylece genel ve double'a özgü kod
++       bu konuda her zaman uyuşur; kullanıcının hiçbir alt sınıfı adlandırması gerekmez.
+
+% 2 1 0 11fdd9f6956df17f07326eb3383c21ee
+
+% 3 1 0 1819d1f5106c764a189b87a48430ff7f
+
+% 0 1 0 1cea18ad8d6d0dd60b93ba374fe3662b
+
+% 0 1 0 1eb8986fdeb704541c9b430509e80426
+
+% 0 1 0 1f71786e104a9dd40a909c5d498ed39e
+
+% 0 1 0 0fe01996149186f809f78441f47cd474
+
+% 0 1 0 068b6a6033d53c8501626866aef16478
+
+% 0 1 0 01ab83c04a624bc00932b90204f3f864
+
+% 0 1 0 0417aa0789429c4c18fe718b047a5e2a
+
+% 0 1 0 1702c648f0b6465702da700b84847b6d
+
+% 1 1 0 17c15b31b2d9fbd70e2ba8c82c52419d
+
+@ 0 5 0 10b88bcb096469b30ddf315ec6c1bd5c
++       Aritmetik, given'ları bu eşlik eden nesnede bulunan symbolism işleçleriyle yapılır:
++       `.addable`, `.subtractable`, `.multiplicable`, `.divisible` ve `.negatable`; ayrıca
++       her iki taraftan gerçel bir sayıyla ölçekleme için `.multiplicableByDouble` ve
++       `.doubleMultiplicable`. Her biri bileşenlerden yalnızca formülünün gerektirdiğini ister ve
++       işlemleri tanımlı olduğu sürece bileşen türleri farklı olabilir:
+
+% 2 1 0 0edf486869404d6c1186301e6be7e5e4
+
+% 3 1 0 1e02ed92f35e3ee60b860a7ca6f12095
+
+% 0 1 0 1f762de9e3afd13c1ea327c2ae57f6f2
+
+% 0 1 0 0b9646b8535197551d667cf73ed71d37
+
+% 1 1 0 08fd9d3d8195189b144e483fc6017c01
+
+@ 0 3 0 0c531911405132341ca10b86050d84d0
++       Bir karmaşık sayı `1 + 3ℐ` olarak gösterilir (`.showable`) ve `1+3i` olarak incelenir
++       (`.inspectable`); kutupsal biçim `.modulus` ve `.argument`'tır ve bir sayı bu biçimden
++       bir `Angle` alan iki argümanlı `.apply` ile oluşturulur.
+
+% 0 1 0 0657aefa113a029318e7a46ec62091aa
+
+% 0 1 0 19bc8308e6c6c1820f6e37a338b37b2c
+
+% 0 1 0 041b0ec338ca52a10a6e38c6ab592acd
+
+% 0 1 0 1e3f3e9573007ac21400308391000119
+
+@ 0 1 0 053621ce4251d95a19d78e8d0d625105
++   entry .Doubles   bileşeni altta bir `Double` olan karmaşık sayının temsili
+
+% 1 1 0 1221134b643219f51b8c91aacb52da03
+
+@ 0 8 0 19f0cf458704afa705876d319e60fb2f
++         İki ilkel `Double` alanı; `Complex[Double]` için, karmaşık bir nicelik için ve
++         `Underlying[component, Double]` kanıtına sahip ya da çalışma zamanı değerleri double olan
++         diğer her bileşen türü için kullanılır. Bileşen türü burada hayalîdir: `.real` ve
++         `.imaginary` alanları ona geri dönüştürür. Eşitlik ve karma hesaplama iki double'ı karşılaştırır.
++         `Complex.apply` ile oluşturulur, hiçbir zaman doğrudan değil.
++     entry #real        ilkel bir `Double` olarak gerçel kısım
++     entry #imaginary   ilkel bir `Double` olarak sanal kısım
++   entry .Boxed   bileşeni altta bir `Double` olmayan karmaşık sayının temsili
+
+% 1 1 0 0ed8aaf4431570d81254989d6da5a72a
+
+@ 0 10 0 09901bc89681b2ca16816fd0b1c62521
++         Bileşen değerlerine iki referans; `Int`, `Q64` ve diğer her bileşen türü için
++         kullanılır. Eşitlik ve karma hesaplama iki bileşeni karşılaştırır. `Complex.apply` ile oluşturulur,
++         hiçbir zaman doğrudan değil.
++     entry #real        gerçel kısım
++     entry #imaginary   sanal kısım
++   entry .apply   gerçel ve sanal kısımlarından ya da bir modül ve bir `Angle`'dan bir karmaşık sayı
++       `Complex(real, imaginary)` aynı türden iki bileşen alır ve temsili seçer:
++       bileşenin altta bir `Double` olduğu biliniyorsa (`Underlying` kanıtıyla ya da `Double`
++       olmasıyla) `Complex.Doubles`, aksi halde değer üzerinde bir tür testiyle; son çare
++       olarak `Complex.Boxed`.
+
+@ 0 3 0 096dd5ae4b1d5a961645fa4306b69c60
++       `Complex(modulus, argument)` kutupsal biçimdir: modül, bir `Double` ile çarpılabilen
++       herhangi bir bileşendir, argüman ise bir `hypotenuse` `Angle`'ı. Sonuç, çarpım türünden
++       bir karmaşık sayıdır: `modulus*cos(argument)` artı `modulus*sin(argument)ℐ`.
+
+% 2 1 0 0a2a3636dfe415311dbb6acb6f4bd83a
+
+% 3 1 0 156d37751c94aba6052db4368ad0d10d
+
+% 0 1 0 158f83fb3eea4eee1e840468310626a5
+
+% 0 1 0 126dfade298138ad090b137a125a24cf
+
+% 1 1 0 1f1c7f47229441f0190d77784eea6e9e
+
+@ 0 14 0 0192dad667a20c42047a84d8e141e185
++   entry .unapply   bir karmaşık sayıyı gerçel ve sanal kısımlarına ayrıştırır
++       Her zaman eşleşir; böylece `val Complex(re, im) = z` ve `case Complex(re, im) =>`
++       her iki temsil için de çalışır.
++   entry .real   bir karmaşık sayının gerçel kısmı, bileşen türünden
++       `Complex[component]` üzerinde inline bir genişletme. Bileşen statik olarak altta bir
++       `Double` ise tür testi olmadan tek bir alan okumasıdır; aksi halde temsil üzerinde
++       eşleme yapar.
++   entry .imaginary   bir karmaşık sayının sanal kısmı, bileşen türünden
++       `Complex[component]` üzerinde, `.real` gibi okunan inline bir genişletme: bileşen statik olarak
++       altta bir `Double` ise bir alan okuması, aksi halde temsil üzerinde bir eşleme.
++   entry .modulus   bir karmaşık sayının mutlak değeri, √(re² + im²), bileşenlerin birimlerinde
++       Inline bir genişletme. Bileşenin kendisiyle `Multiplicable`, çarpımın kendisiyle
++       `Addable` ve toplamın `Rootable[2]` olmasını gerektirir; türü karekökün sonucudur:
++       karmaşık bir uzunluğun modülü bir uzunluktur.
+
+% 2 1 0 0d4c0a23d99d5da507cfc61e3b62f839
+
+% 3 1 0 1d95ab62d2c9f05b1d29f0009ab6ba47
+
+% 0 1 0 0be8bb25a8f03a43023c7b5679d4596b
+
+% 0 1 0 09506d337ca3809a17ba7f60f0ef1203
+
+% 1 1 0 00c2eccb3e9d4fbc0727c0fdf2ba6d8e
+
+@ 0 5 0 121bb0ef6e704e3c1206038a2704d600
++   entry .argument   bir karmaşık sayının pozitif gerçel eksenden açısı, bir `Angle` olarak
++       Inline bir genişletme; her biri `.modulus`'a bölünmüş kısımların `atan2`'si olarak hesaplanır;
++       dolayısıyla `.modulus`'un gerektirdiği her şeyi ve modüle bölünmüş bir bileşenin düz bir
++       `Double` olmasını gerektirir — bu, birimler birbirini götürdüğünden sayılar için de
++       nicelikler için de geçerlidir.
+
+% 2 1 0 13ec3799d2197ff500faf3ba4581dcbb
+
+% 3 1 0 0723635f84817932167e2201c7118816
+
+% 0 1 0 0c680d44a7d4c64a0e0c943459cfc764
+
+% 1 1 0 0b8a953a0cc4b26b0a77ed0a5a498b37
+
+@ 0 9 0 13e7cff8f4ace1cd15453b91f74c2d04
++   entry .sqrt   bir karmaşık sayının kutupsal biçiminden hesaplanan esas karekökü
++       Inline bir genişletme: `.argument`'ın yarısında `.modulus`'un karekökü, kutupsal
++       `Complex.apply` ile oluşturulur. `.argument`'ın gerektirdiği her şeyi ve ayrıca modülün
++       kendisinin bir `Double` ile çarpılabilen bir karekökü olmasını gerektirir; karmaşık bir
++       alanın kökü karmaşık bir uzunluktur.
++   entry .unary_~   karmaşık eşlenik, `~z`: aynı gerçel kısım, sanal kısım ters işaretli
++       `conjugate` adı altında derlenen bir önek işleci. Bileşenin `Negatable` olmasını
++       gerektirir; sonucun bileşen türü, bileşen ile olumsuzlamanın sonucunun birleşimidir;
++       bu da sayılar ve nicelikler için bileşenin kendisidir.
+
+% 2 1 0 0b92b9a0aee3ed7d09747a7a85ef47f6
+
+% 3 1 0 0c829afa5e8adcee08ccf60b2be1d60c
+
+% 0 1 0 03e0b0e6549b161f1801c60b467be897
+
+% 1 1 0 102e5e5353faa42c11b67f254da6a024
+
+@ 0 4 0 0cb6f6436989bad9186380063c3f53e5
++   entry .showable   bir karmaşık sayıyı sıfır kısmı atlayarak `1 + 3ℐ` olarak gösterir
++       `Showable`, `Zeroic`, kendisiyle `Commensurable` ve `Negatable` olan her bileşen için
++       inline bir given. Sıfır sanal kısım yalnızca gerçel kısmı gösterir, sıfır gerçel
++       kısım `3ℐ` gösterir ve negatif bir sanal kısım eksi işaretiyle yazılır: `1 - 3ℐ`.
+
+@ 0 4 0 09a969d5a8c1a28e073707a389f276a3
++       `Distributive` olan bir bileşenin — birimleri sayıyı izleyen bir nicelik ya da fit ve inç gibi
++       karışık birimli bir `Quanta` — kısımları birimlerin içinde birlikte gösterilir:
++       `(1.00 + 9.00ℐ) m·s¯¹` ya da `(1 + 2ℐ) yd, 2 ft, (6ℐ) in`. Bir `Double` bileşeni
++       göstermek için kapsamda bir `Decimalizer` gerekir.
+
+% 2 1 0 1228bb424c9f0f4f19772215a3b29f81
+
+% 3 1 0 1dcee0f62f76cfd8102d22764962bc51
+
+% 0 1 0 12c5bd5ff86b4f601c8977cee6888885
+
+% 0 1 0 0ca15c10ee71f5b80cc147c7aa82fb1e
+
+% 0 1 0 0f8ae8a286f7074c0d5ec7d5915a6fd5
+
+% 1 1 0 1e2030e260958d2a04843c208b6b2fa7
+
+@ 0 15 0 148829fc4fa3dc0a0a367de1180fb0d0
++   entry .inspectable   bir karmaşık sayıyı, her kısım kendi incelendiği gibi, `1+3i` olarak inceler
++       `Inspectable` olan her bileşen için. Kısımlar `+` ile ya da sanal kısmın incelemesi
++       `-` ile başlıyorsa onunla birleştirilir ve ardından `i` gelir: `1.0-3.0i`.
++   entry .addable   bileşenleri toplanabildiğinde iki karmaşık sayıyı kısım kısım toplar
++       Inline bir given: `a is Addable by b to r` olduğunda `Complex[a] + Complex[b]` bir
++       `Complex[r]`'dır; böylece farklı birimlerdeki karmaşık uzunluklar karmaşık bir uzunluğa toplanır. Bir bileşenin
++       makroyla üretilen `AddOp`'u (niceliklerde olduğu gibi) `Addable`'ına tercih edilir.
++   entry .subtractable   bileşenleri çıkarılabildiğinde iki karmaşık sayıyı kısım kısım çıkarır
++       Inline bir given: `a is Subtractable by b to r` olduğunda `Complex[a] - Complex[b]` bir
++       `Complex[r]`'dır.
++   entry .multiplicable   iki karmaşık sayıyı çarpar, (a + bℐ)(c + dℐ) = (ac − bd) + (ad + bc)ℐ
++       Inline bir given. Bileşenlerin bir çarpım türüne `Multiplicable` olmasını ve
++       bu çarpımın kendisiyle `Addable` ve `Subtractable` olmasını gerektirir; sonuç, çarpımın
++       toplam ve fark türlerinden bir karmaşık sayıdır; böylece karmaşık metre çarpı karmaşık saniye,
++       metre-saniye cinsinden bir karmaşık sayıdır.
+
+% 2 1 0 0db57c121874efcf153a0bac86d94a42
+
+% 3 1 0 193c4b7c71d07d0902b705381d0f2ea7
+
+% 0 1 0 1b09df9b0dd5debc02ffb2143b854f31
+
+% 1 1 0 11a02d285840030905e0ddb48b0a6d0e
+
+@ 0 6 0 0fc42a7ddad679ce0a3827c3fa4c76c6
++   entry .multiplicableByDouble   bir karmaşık sayıyı `i*1.8`'deki gibi sağdan gerçel bir `Double` ile ölçekler
++       `Double` ile `Multiplicable` olan her bileşen için inline bir given; her kısım
++       skalerle çarpılır.
++   entry .doubleMultiplicable   bir karmaşık sayıyı `2.0*z`'deki gibi soldan gerçel bir `Double` ile ölçekler
++       `Double`'ın kendisiyle `Multiplicable` olduğu her bileşen için inline bir given; her kısım
++       skalerle çarpılır.
+
+% 2 1 0 008a168bbeaef25d0291cf648562c474
+
+% 3 1 0 1650ce7195b7a4fd11229b467fb39832
+
+% 0 1 0 1c297b0dc414cb4c1e7c31369a9505bd
+
+% 1 1 0 1ccde5a10636e6140b076f660edcb26f
+
+@ 0 5 0 05a9e121b8cf48e41ffa83193c71702c
++   entry .divisible   iki karmaşık sayıyı, bölenin eşleniğiyle genişleterek böler
++       Inline bir given. Bölüm `(ac + bd)/(c² + d²) + (bc − ad)/(c² + d²)ℐ`'dır; dolayısıyla
++       her iki bileşen türünün çarpılabilmesini, bölünenin bileşeninin `Negatable` olmasını,
++       çarpımların toplanabilmesini ve bölünenin toplamının bölenin toplamına bölünebilmesini gerektirir. Karmaşık
++       metreyi karmaşık fite bölmek boyutsuz bir karmaşık sayı verir.
+
+% 2 1 0 06917ea097a5c4631a7516e8c71c5f46
+
+% 3 1 0 0ca5844fcb05dcea020fb26862949c3d
+
+% 0 1 0 17b284f5531f46a7061cc6c077cb913a
+
+% 1 1 0 1fc8eb7338ff346315d29049b487a84b
+
+@ 0 3 0 1f00bda28ac86dbd1238f6b889ea38b0
++   entry .negatable   bir karmaşık sayının iki kısmının da işaretini değiştirir, `-z`
++       `Negatable` olan her bileşen için inline bir given; sonuç, olumsuzlamanın sonuç türünden
++       bir karmaşık sayıdır.
+
+@ 0 3 0 0042a4f5c986401a0f3e1a60a0c54830
++ entry .i   karmaşık sayıları `a + b*i` biçiminde yazmak için sanal birim, `Complex(0.0, 1.0)`
++     Bir `Complex[Double]`; böylece `i*1.8`, `Complex.multiplicableByDouble` aracılığıyla
++     `Complex(0.0, 1.8)` olur ve bir sayı bir toplam olarak yazılabilir:
+
+% 2 1 0 07829b18cd73abd81a7ec140c833c160
+
+% 3 1 0 0684733f51d8bc1e1d162c2a41971fcd
+
+% 0 1 0 00cc1e258790df0c19d7cd7b7aa4d837
+
+% 1 1 0 076500bad941afb7160a8195bb5dcd91

@@ -1,0 +1,1807 @@
+jiku 2 language
+
+% 0 1 0 1e37a1ac1bcf07a315a107e32ac49bda
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Hakkında
+
+@ 0 3 0 1ccfbb235fb092ba00398f9943b15eae
++ [JSON](https://en.wikipedia.org/wiki/JSON) metni bir `Json` değerine ayrıştırılır ve bir `Json` değeri
++ sıradan Scala türlerine ve onlardan dönüştürülür. Bir case class ne ek açıklama ne de elle yazılmış bir
++ kodek gerektirir: kodlayıcısı ve çözücüsü alanlarından [türetilir][derivation].
+
+@ 0 3 0 0e7839f0fa5562181366fbf1d0b061c2
++ Her dönüştürme denetlenir. Bir sayıdan bir dize ya da bir belgeden sahip olmadığı bir alanı istemek,
++ neyin nerede yanlış olduğunu söyleyen türlü bir hata bildirir. Asla bir `null`, bir varsayılan
++ ya da yanlış bir yanıt vermez.
+
+@ 0 2 0 075260f279330a731c1dab9caa454cb0
++ Bir belge ayrıca bir Scala türünden türetilen bir şemaya karşı doğrulanabilir. Doğrulandıktan sonra
++ alanlarında, derleyicinin her adımı denetlediği biçimde gezinilebilir.
+
+@ 0 1 0 17ad367edcdd42cc1d457d0d71c98b63
++ ### JSON üzerine
+
+@ 0 3 0 018ddf3ef529a3b90a41b94946672821
++ Çoğu kütüphane JSON'u gevşek biçimde ele alır. Ayrıştırılmış bir belge türsüz bir ağaçtır ve alanlar
++ ondan dize anahtarlarıyla avlanır. Veri kodun beklediğini içermediğinde uyuşmazlık
++ bir `null`, başarısız bir tür dönüşümü ya da sessiz bir varsayılan olarak, çoğu zaman başladığı yerden çok uzakta ortaya çıkar.
+
+@ 0 1 0 16ab6d444d14e71f0a5c45daaa15f8fe
++ Burada yapı ve türler bir arada kalır:
+
+@ 0 9 0 1f31d8f406abdb841ec70bf75f5ba3a7
++ - Ayrıştırma [değişmez][immutable] bir `Json` değeri verir: üzerindeki her işlem,
++   [değişmezlik](../../philosophy/immutability.md) ilkesine uygun olarak yeni bir değer döndürür.
++ - `Json` ile bir Scala türü arasında dönüştürme, derleyicinin türün biçiminden türettiği bir kodlayıcı
++   ya da çözücüyle yapılır. Bir case class bir nesneye, bir numaralandırma ise bir
++   etiketli birleşime dönüşür; böylece elle yazılacak ya da elle uyumlu tutulacak hiçbir şey yoktur.
++ - Yapılamayan bir dönüştürme bir `Json.Error` bildirir. Hata nedenini ve,
++   yapabildiği yerde, belgedeki konumu adlandırır.
++ - Aynı türetme bir şema üretir. Şemaya karşı denetlenmiş bir belge o zaman, derleyici
++   şemanın izin vermediği her yolu reddederek okunabilir.
+
+@ 0 2 0 188dc68aa74998d100cb0c736346d588
++ Aşağıdaki bölümler ayrıştırma, çözme ve kodlamanın gündelik işiyle başlar. Şemalar,
++ doğrulama, akış ve daha hızlı doğrudan kodekler sonra gelir ve her biri kendi başına okunabilir.
+
+@ 0 2 0 1f8d5438d665873506d57a9bce0aea8d
++ Her şey `soundness` paketinden gelir. JSON ile çalışmak ayrıca, her biri bir
++ [seçim paketinden][choice package] bir [given][given] içe aktarılarak yapılan birkaç seçime bağlıdır:
+
+% 2 1 0 1690a49f690a64cf163794ed8877ffdc
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 0d72380027637f36161a75b41303b8f1
+
+% 0 1 0 126ea9b3e0450b920c7880db223bf337
+
+% 0 1 0 026901931200bf591262a034768d6b95
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+% 3 1 0 0f470ce1666f410803ab3857e4e6634a
+
+% 3 1 0 10f39fd782d85520112a6fdadcf0c46b
+
+@ 0 6 0 05e3b4f5f7ba96280fc025e127732b03
++ column  Belirlediği
++ row  `codepages.utf8Codepage`  JSON metninin bayt olarak nasıl yazıldığı
++ row  `errorDiagnostics.stackTracesDiagnostics`  bir hatanın bir yığın izi kaydetmesi
++ row  `formatting.compactJsonFormatting`  JSON'un boşluksuz yazılması; seçenek [Biçimlendirme](#formatting) bölümündedir
++ row  `strategies.throwUnsafely`  bir hatanın istisna olarak fırlatılması; diğer stratejiler [hatalar](errors.md#choosing-a-strategy) bölümündedir
++ row  `stdios.javaLangSystemStdio`  örneklerin sonuçlarını nereye yazdırdığı
+
+% 1 1 0 113ef4b1b5577a1614b6de1f1abc1159
+
+@ 0 1 0 0be7689b9275055a16fd7074497e2d45
++ ### Ayrıştırma
+
+@ 0 1 0 095463d0cf4016f51beffefe7019ce07
++ `read[Json]` herhangi bir metin kaynağını bir `Json` değerine ayrıştırır:
+
+% 2 1 0 113a1c60dd9979f11c3746fefffbec0d
+
+% 0 1 0 12b2a5a377def4310a143e46d2c723aa
+
+% 1 1 0 1566d6408a456ebc10a3c3edcc06804d
+
+@ 0 1 0 0162e69d43d18cd71462d33d5a23cf6f
++ `show` bir `Json` değerini, kapsamdaki biçimlendirmeyle, yeniden metin olarak yazar:
+
+% 2 1 0 1d60391946f8778d176c84340ab0f632
+
+% 3 1 0 07a5bdc9d068437118f52c4df6c284c5
+
+% 4 1 0 1c2b8c61e1b88a231ba8afe386b6932c
+
+% 0 1 0 1074a78e24f506810c6a6f04c300a308
+
+% 1 1 0 0157e331939b336b1caa940d27b7d08c
+
+@ 0 2 0 0699f2259339ce79001ddc98783bd56e
++ Ayrıştırma bozuk girdide başarısız olur ve başarısızlık kapsamdaki [stratejiye][strategy] gider.
++ `throwUnsafely` altında bu, ayrıştırıcının ne bulduğunu ve nerede bulduğunu söyleyen bir istisna demektir:
+
+% 2 1 0 185ada1ea783a93e08a00e187baad87b
+
+% 3 1 0 12da0e5d4f13b4151025edf957a1cdba
+
+% 4 1 0 0a0f0798133b68d402c99532d2b8f6ac
+
+% 5 1 0 05a8cb1b097353331a7d5a5a5eb93038
+
+% 0 1 0 1311a35ae5ec8ba70908929d548a697e
+
+% 1 1 0 08d487ce725adc7e10eafcd5061b7798
+
+@ 0 1 0 0bd022f65de6e8f60034860fe3c0f564
++ ### Değer okumak
+
+@ 0 2 0 1377e7582c2c61b3003d34c3e7776b8b
++ `as` bir `Json` değerini bir Scala türüne dönüştürür. İlkel türler, koleksiyonlar ve eşlemler doğrudan
++ okunur:
+
+% 2 1 0 04e3163d24d7ae2f0093c0da79a50970
+
+% 3 1 0 0250d4ca3bd98881108be5bf7add3772
+
+% 4 1 0 1a17b6778d8ef35f1b330c18b3e66e93
+
+% 0 1 0 07de2779297314b500254c7194978629
+
+% 0 1 0 03b85f94f197793b0f683996badd7f6c
+
+% 0 1 0 096c00d5accac6b4074501fcd13a2029
+
+% 0 1 0 07dcb04e18ac024016305ccf8614ae93
+
+% 0 1 0 16ca6bff1a2ee9591d91e7d785b7ea10
+
+% 0 1 0 0223af92ff26230319d543fcb9a88e59
+
+% 1 1 0 0192b159aabacd161b1c56e23dff0c7d
+
+@ 0 1 0 0652c189f6459de613ee259726f0a466
++ JSON'un `null` değeri `Unit` olarak ve bir [isteğe bağlı][optional] türün yok değeri olarak okunur.
+
+@ 0 2 0 1010c5a13a15620910f4b9a924921fb8
++ Yanlış türü istemek bir dönüştürme değil, bir hatadır. Bir dize asla sessizce bir
++ sayıya çevrilmez:
+
+% 2 1 0 032cde3832b1b0dd1ca21a0f98b256ce
+
+% 3 1 0 1f21091caa0a00ac1430481aa0a8902c
+
+% 4 1 0 0076f19ea42d38ec073ba3e0295c3047
+
+% 5 1 0 1a720f896d198a95088fd0f9c9b3bec2
+
+% 0 1 0 162e9006c12f602d1ee41cb510d1bc39
+
+% 1 1 0 0cf4a7edd541f6d502cbbb46846a283f
+
+@ 0 1 0 0d7296002df8da631aeb27b770ab9477
++ ### Case class'lar ve numaralandırmalar
+
+@ 0 2 0 130848e2ef0aba5311d4fc5202756ec3
++ Bir case class JSON'a olduğu gibi katılır. Çözücüsü alanlarından türetilir; böylece bir
++ nesne bir değere okunur:
+
+% 2 1 0 081f9a3564a2bcd30b67b91cbc4cfce3
+
+% 0 1 0 11d3fce420acb6b31579ecde9a021563
+
+% 0 1 0 19f3c2374b0331491c363b68886a6e81
+
+% 1 1 0 1c56e2dd05e9260e0ea5d824644d052a
+
+% 3 1 0 0ff280a742dbdb6c0190306ac15ab774
+
+% 4 1 0 1bea61bc446079541b8d96da84fec741
+
+% 5 1 0 05c52cdd9d94ad5715c6607317f49fbf
+
+% 0 1 0 1a8b049430f69fb817d4bbd64b2d14ff
+
+% 1 1 0 0bee6bda6e440c261952c24c0973a99b
+
+@ 0 1 0 18af26f376b1a5df0c7bc85e4cedbd6b
++ Kodlayıcısı da aynı şekilde türetilir. `in[Json]` bir değeri `Json` olarak kodlar:
+
+% 2 1 0 1504c3acfd5081140e556eaf6ed2909a
+
+% 3 1 0 0046eac7d2691c3c11885329c7179fec
+
+% 4 1 0 169053616d135dd117fd3ea119623bf7
+
+% 0 1 0 0acc3cdd27f09652039c9fad700d458b
+
+% 1 1 0 0e239a5e0beb51cd05783223873973f1
+
+@ 0 2 0 05ebef5d747b0fb601a989147bd928e1
++ İç içe case class'lar ve onların koleksiyonları da sırayla türetilir; böylece bütün bir yapı
++ tek adımda dönüşür:
+
+% 2 1 0 1b4b7cc81a3ba0b104dd90f7aa802bc5
+
+% 0 1 0 1c0d7676ab69222a00571dfffae1b883
+
+% 0 1 0 057f8759da8a0b731a5bf602f92795bc
+
+% 0 1 0 0fdef44335006cfe1a362460816be6b2
+
+% 0 1 0 154749f95a0ee004118b20ffd6572ba4
+
+% 1 1 0 10e3c1c195b3385800b49226ff96cbf6
+
+% 3 1 0 0cddfb8227470fe80bc6a66316f3150a
+
+% 4 1 0 1bfbc7f28cd879c00e76b06158d86cab
+
+% 5 1 0 09a0b79314034ce81821e5ad58476f3f
+
+% 0 1 0 178e200d94e27b4f1d503e0668a102a7
+
+% 1 1 0 096789637ad7b17311a9aba846b6a501
+
+@ 0 2 0 033eef64cbb23a5b1ee64fa9eb7d0a8a
++ `read[Troupe in Json]` ayrıştırma ve çözmeyi birlikte yapar. `in`, `as` ve `read` her biçim için
++ aynı dağarcıktır ve aralarında metin, `Json` ve bir Scala türü arasındaki her yolu sağlarlar:
+
+% 2 1 0 1806749a6cd8d5040b7362816aa0a801
+
+@ 0 9 0 0c6c1190a58297810fb16e014ae3d393
++ column  İfade
++ column  Yaptığı
++ column  Verdiği
++ row  `value.in[Json]`  bir değeri kodlar  `Json`
++ row  `json.as[Type]`  bir `Json` değerinin kodunu çözer  `Type`
++ row  `text.read[Json]`  metni ayrıştırır  `Json`
++ row  `text.read[Type in Json]`  tek adımda ayrıştırır ve çözer  `Type`
++ row  `value.in[Text over Json]`  kodlar ve görüntüler  `Text`
++ row  `value.in[Data over Json]`  kodlar ve bayt olarak görüntüler  `Data`
+
+% 1 1 0 08424d904ea3df020900240d8542e13d
+
+@ 0 2 0 0e96e6963639d55711bb1ede0700e43c
++ `in[Text over Json]`, tıpkı `show` gibi, kapsamdaki `Json.Formatting` ile yazar ve
++ `in[Data over Json]` aynı metni kapsamdaki `Codepage` ile bayt olarak yazar:
+
+% 2 1 0 0b57236203eb09d119f61923f1dcfaf8
+
+% 0 1 0 195e9a931dea3492056df9fa99fbc25e
+
+% 1 1 0 1943d59d04288d9508a5e1e57b895f72
+
+% 3 1 0 12700371a5944d990dcc2f4dba5e9a2c
+
+% 4 1 0 1acea7e849c803eb03cf769672f00d11
+
+% 5 1 0 0c1e35419efa341f00c380780407aa03
+
+% 0 1 0 15038b59d66de68b18bb036032bf4f25
+
+% 1 1 0 15f7a99b1cc66b7c16e71b78124ff4d5
+
+@ 0 4 0 103f13f7d215cba60f13145e211559d4
++ Bir alanın türünün çözücüsü olmadığında ne olduğu [Türetme](derivation.md#when-derivation-fails)
++ bölümünde, bir JSON dizesi gibi tek bir metin değerini kişinin kendi türüne dönüştüren
++ çözücüler ise [Çözme](decoding.md) bölümünde
++ açıklanır.
+
+@ 0 1 0 014d8ecf7fbc642011c02a7998f5a3a0
++ ### İsteğe bağlı alanlar ve varsayılanlar
+
+@ 0 2 0 1afe47fd7317e104084d64f188f1d5b8
++ `Optional` olarak türlendirilmiş bir alan, yokken çıktıdan çıkarılır ve belge onu atladığında
++ `Unset` olarak okunur. `Option` da `None` ile aynı şekilde davranır:
+
+% 2 1 0 01f4327ec81728171801137f0561f209
+
+% 0 1 0 0be125a316a86b610c6805e0b62e7122
+
+% 1 1 0 1a88d40be0dd4b33095a91eb5a243d1c
+
+% 3 1 0 0735fc9df067c8ec034f3c09d685c4f0
+
+% 4 1 0 0e69fa79895fa4b71f237c4ccba1c632
+
+% 5 1 0 1370b3bad0dc007c15b19f1a1b21f11f
+
+% 0 1 0 057c728aa347f2a91edf328036171da1
+
+% 0 1 0 0b3487cf51dc58db1bb1b19d06db2c62
+
+% 1 1 0 0d139a584ba4ee4318cf478a02765837
+
+@ 0 1 0 1089c28ace9753981fb39c2291e8e26e
++ Varsayılan değeri olan bir alan, belge onu atladığında o varsayılanı alır:
+
+% 2 1 0 1daa7089a1efd5db0accda9089565e32
+
+% 0 1 0 1717aeb8cc10b1d213d78468f4aa601f
+
+% 1 1 0 0c43db9ac17682be10d9cf9fa8e299e2
+
+% 3 1 0 14d542957c4ca1bf13d3766e353087a8
+
+% 4 1 0 075488b45b5c88b10937f2c171698a20
+
+% 5 1 0 19c1b0d1bbf017dc001895a2c2199e03
+
+% 0 1 0 084e69d7a7aa04020b24441f255dd947
+
+% 1 1 0 020cbe51bd16c8e61a0cf8ea625ce1e4
+
+@ 0 2 0 12b3d9018b405a0a167340423c2dffae
++ Ne isteğe bağlı ne de varsayılanı olan bir alan zorunludur. Onu içermeyen bir belgenin
++ kodu çözülmez:
+
+% 2 1 0 0797ec559598bb4d0e037225955fb0e4
+
+% 3 1 0 185e19965f242f271b3256dc7781e176
+
+% 4 1 0 00f21095db86d5460e3072de0babe675
+
+% 5 1 0 1e253ffca8d03e2a0c2aa400461a1664
+
+% 0 1 0 12a1de539105f25b1da17f17de8f22a6
+
+% 1 1 0 11444be68ca681e1192b1cc3e391ea0d
+
+@ 0 1 0 152eebc72820e8a91d65477168c1b859
++ `Optional` ve `Unset` [İsteğe bağlı değerler](optional-values.md) bölümünde ayrıntılı olarak açıklanır.
+
+@ 0 1 0 08caacedaf18a9771c74f4f61311cc71
++ #### İsteğe bağlılığı denetlemek
+
+@ 0 2 0 06ae9406e4ff50bc0fc900012bc15f3a
++ Bir `Optional` alan üç soruyu yanıtlar. Her yanıtın, `optionalityOptions` paketinden bir given
++ örneğinin geçersiz kıldığı bir varsayılanı vardır:
+
+% 2 1 0 016a72013956c3d40a2494794be68c76
+
+@ 0 6 0 06454eb4fb30f7010250ea78483062b0
++ column  Bir anahtar
++ column  Okunduğu değer
++ column  Şu olmadıkça
++ row  belgeden atlanmışsa  `Unset`  `strictJsonAbsence` bunu bir hata yapar
++ row  açık bir null ise  `Unset`  `strictJsonNulls` onu iç çözücüye iletir
++ row  var ama iç çözücü tarafından reddedilmişse  bir hata  `lenientJsonFaults` onu `Unset` olarak okur
+
+% 1 1 0 040099b345b9fcae1f4d7f9218190f85
+
+@ 0 3 0 031023f8711a196505fc075d996b52b5
++ Katı bir yokluk `Absent` nedenini bildirir. Katı bir null, başka herhangi bir alan için olacağı gibi,
++ iç çözücü tarafından reddedilir. Hoşgörülü bir kusur `Unset` olarak okunur ve hiçbir şey bildirmez. Her biri
++ ayrı bir given örneğidir; böylece biri tek başına değiştirilebilir:
+
+% 2 1 0 175fff4541326bee183152fce1d120db
+
+% 0 1 0 0786e7004c1af1c81d2c1e55a8457ed5
+
+% 0 1 0 19231eabde132bcb12b7bbceef847a76
+
+% 0 1 0 170d3516c665c5cf10443ddf1e173df8
+
+% 0 1 0 13f60a8ec0435aba141e6804e7d7604a
+
+% 0 1 0 1778df3be6311625015cf4c24e16bac3
+
+% 0 1 0 1356a94d923003760c387338dfb4176f
+
+% 1 1 0 1bd78229f98d7bee0ab5e8dc484eab00
+
+% 3 1 0 1de68d562c43dbff060a65051d09aece
+
+% 4 1 0 1f848c70214e65fc1373f8cc10b6ae42
+
+% 5 1 0 1f071c4baef492670aaca37816f804b4
+
+% 0 1 0 1f2a89d1afebd467031e1c016c6ba9ae
+
+% 0 1 0 0a2a18d9628bab3a097ca7ae27aab15d
+
+% 1 1 0 19cbeec97728d25119399416a6ee4b7e
+
+@ 0 2 0 0ddd7f2c5d35bae013697d05e0c46ff3
++ `Option` alanları aynı üç politikayı izler ve `None` verir. `Unset` olarak bildirilmiş bir varsayılan
++ varsayılan olmamasından ayırt edilemez; bu yüzden katı bir yokluğu karşılamaz.
+
+@ 0 5 0 06ae50a3d9a4f31f1422bc5acf6122cc
++ [Doğrudan ayrıştırıcılar](#skipping-the-tree) da politikalara uyar, tek bir sınırla. Hoşgörülü bir kusuru
++ yalnızca belgedeki değer yanlış *çeşitte* olduğunda, örneğin bir sayı beklenen yerde bir dize
++ olduğunda hoş görürler, çünkü ayrıştırıcı değeri okumadan önce çeşidi görür ve onu bütünüyle
++ atlayabilir. Doğru çeşitte olup yarı yolda başarısız olan bir değer, örneğin bir
++ `Int` için fazla büyük bir sayı, zaten kısmen tüketilmiştir; bu yüzden yine hata bildirir.
+
+@ 0 1 0 17d7d455e70c88c31c6a3d8128c6132c
++ ### Alanları yeniden adlandırmak
+
+@ 0 2 0 00f95f2068af4f7d1a94fafa662cce7a
++ Bir alanın Scala'daki adının JSON'daki anahtarıyla eşleşmesi gerekmez. `@name` ek açıklaması kullanılacak
++ anahtarı verir. `@name[Json]` yeniden adlandırmayı, başka bir biçimin farklı bir anahtar isteyebileceği durumda, JSON ile sınırlar:
+
+% 2 1 0 12a64bc7b88a837714ab8f62e6f23280
+
+% 0 1 0 0136154c7ce32de81f00b5e87d14a633
+
+% 1 1 0 0cc2caf674e3201b136076467ba3d3b6
+
+% 3 1 0 1420fe3d29bf096e09f33f30943f69af
+
+% 4 1 0 0ca476911fa3b45710138e7a37842841
+
+% 5 1 0 1349258891f056700c26dae51c9b3bd5
+
+% 0 1 0 0afd967c83a962e01acc0537dcb16282
+
+% 1 1 0 1c5cf1386d39e2e3110a9f7f164e7c95
+
+@ 0 1 0 0cabacd7a47ca619106012e7e5579102
++ ### Etiketli birleşimler
+
+@ 0 3 0 1f7818cceeea66e50075f467709f2f1b
++ Bir numaralandırma ya da mühürlü hiyerarşi, durumu adlandıran fazladan bir *ayırt edici* alanı olan
++ bir nesne olarak kodlanır. Ayırt ediciyi tutan anahtar içe aktarmayla seçilir ve burada
++ `kind`'dır:
+
+% 2 1 0 17f2b2e0086454561ec8b2dd22db6491
+
+% 0 1 0 027c7dae7d6cdd570f88236cd254caae
+
+% 0 1 0 0f0b53a398a38e831d1961a86917fb93
+
+% 0 1 0 1e75f810ca32a7551f5a0a17ed67f79c
+
+% 0 1 0 1b0aa00f1b1bb7510dd0fa65bd48b05b
+
+% 0 1 0 15122763acb2d815026f801d53db5fee
+
+% 1 1 0 1afb8f2843f2f93800bc420f2600e23e
+
+% 3 1 0 04d8266639444c7c13f83f8672fdcabe
+
+% 4 1 0 1d1064fcc3f00c16037a92870a681bef
+
+% 5 1 0 1ee7653daf799e471babb2946d827b49
+
+% 0 1 0 193b2d4af49e62d3067cb7d45c1ae340
+
+% 1 1 0 18725529304202a70a68a83f6f867bf4
+
+@ 0 1 0 06429d43db7f5ac20b0fa24467594cb8
++ Çözme ayırt ediciyi okur ve doğru durumu kurar:
+
+% 2 1 0 03db9d07ad7a8f871a13bf277bd76dd1
+
+% 3 1 0 189c036287a036400ab65ca189fb9dc9
+
+% 4 1 0 10be48612998158b090671ca48fce4cc
+
+% 0 1 0 1959ffe72d3ae0df0b8f924221954d5f
+
+% 1 1 0 0ab0d51c2d7974690c545347a4e96f55
+
+@ 0 2 0 13bc4221d81333790008d309d7dd170d
++ `@name`, tıpkı bir alanı yeniden adlandırdığı gibi bir durumun ayırt edici değerini de yeniden adlandırır; böylece
++ belgedeki ad ile Scala'daki ad farklı olabilir.
+
+@ 0 4 0 161cf7819de086491c051d3181c455f2
++ Durumun kendi alanlarının yanındaki bir ayırt edici, kullanımdaki geleneklerden yalnızca biridir. Diğerleri de
++ bir kodek yazılarak değil, bir `Discriminable` given örneğiyle seçilir. Bir *sarmalayıcı*, bütün varyantı
++ durumun adını taşıyan tek anahtarlı bir nesnenin içine koyar. Bir *zarf*, bir alanı
++ etiket için, bir başkasını yük için adlandırır:
+
+% 2 1 0 0e592ea48fa578ed0cd366a6f3319057
+
+% 0 1 0 0e6390e177b96f681dea6458c00b1265
+
+% 1 1 0 0b3dc8384defcae013d3b840a8e7e703
+
+% 1 1 0 17f186682138f7f6002b5d99c0dc15a6
+
+% 0 1 0 00c3cb6e9b15f43e0785d87a830d8c53
+
+% 1 1 0 0e1bb54e7c8ce92a16a79e3278cb7cbe
+
+% 0 1 0 1ecb55bf782221e116c760ef8176490b
+
+% 2 1 0 0acfd7fbdb2509a01f7a5199e27723f4
+
+% 0 1 0 122261b13042f9e906d5ceed2c5942d9
+
+% 1 1 0 0d636364ded799d01086790c83697251
+
+% 0 1 0 0d3c703ed9778ef51ea90eff692a016d
+
+% 2 1 0 0c2aecf6f030f2dc1eb3bdd8acd8fc64
+
+% 1 1 0 140f5662f487c04d17803be6f324916b
+
+% 2 1 0 18a9c47eb2e139370bd2624454ec9305
+
+% 3 1 0 15a87a92006ec36d1dd4b152a371339c
+
+@ 0 3 0 0464ae5bb6db7c6f1c9b0573b4629b2a
++ column  Gelenek
++ column  `Shape.Circle(1.0)` şöyle yazılır
++ row  Ayırt edici alan  `{"radius":1.0,"kind":"Circle"}`
+
+% 0 1 0 06d8de291dcd8c8c01ef91dbd9551bd4
+
+@ 0 1 0 1e9f0c66749832b60c18cd19f1778d79
++ row  Zarf  `{"type":"Circle","value":{"radius":1.0}}`
+
+% 1 1 0 112fab082c4d89ff11bc521e0dab05fd
+
+@ 0 4 0 09968712e91af3fd0efa42936d8e580f
++ Her gelenek ağaç üzerinden de, [doğrudan ayrıştırıcılar](#skipping-the-tree) üzerinden de çalışır. Bir
++ doğrudan ayrıştırıcı etiketin önce gelmesini gerektirmez: `type` alanı `value` alanından
++ sonra gelen bir belge de aynı biçimde okunur. Birden fazla anahtarı olan bir sarmalayıcı nesne geçerli bir varyant değildir ve
++ hangi anahtarın kastedildiğini tahmin etmek yerine `Json.Error.Reason.Absent` bildirir.
+
+@ 0 3 0 0e21f3487e97c3cf17cd15c40bce0656
++ Daha alışılmadık her şey elle yazılmış bir `Discriminable`'dır. Bir etiketin nasıl ekleneceğini,
++ nasıl okunacağını ve varyanta nasıl ulaşılacağını söyleyen üç metodu vardır. Ondan türetilen kodekler
++ değişmeden çalışır.
+
+@ 0 1 0 00aafdd0178003b0086ac196f5a41eaf
++ ### JSON oluşturmak
+
+@ 0 2 0 07b04f6b09b869700241f0d06dc876ef
++ Bir `Json` değeri bir case class olmadan doğrudan da derlenebilir. `Json.make`, her biri bir `Json` olan
++ adlandırılmış argümanlardan bir nesne kurar:
+
+% 2 1 0 101ec1df6666aa2514e06667e65caebf
+
+% 3 1 0 1618edf1ba3d4b170a94d8167ac879ca
+
+% 4 1 0 19d78dea85486808176b1a71c05eebe3
+
+% 0 1 0 0302033e284a6b66090aa93d3a6b0e9b
+
+% 1 1 0 035e1c14c79b46df120e93fbb5e0c3ba
+
+@ 0 3 0 1e57212bef6bac63083404ef45c9363b
++ `j"…"` [interpolatörü][interpolator] JSON'u olduğu gibi yazar ve sözdizimi [derleme zamanında][compiletime] denetlenir.
++ Bir değerin yerindeki bir yerine koyma o değeri kodlar. Ardından `*` gelen bir yerine koyma bir koleksiyonu
++ bir diziye ekler, bir alanın yerindeki ise bir alan eşlemini bir nesneye katar:
+
+% 2 1 0 02ededf7f675ef07134935a5fece96f5
+
+% 0 1 0 1fc437e5c34f271307d9ce773605b068
+
+% 0 1 0 1c39961ece8fa33f1446871bcd865148
+
+% 0 1 0 1c89d4df7b68141f1311aed97819bfb3
+
+% 1 1 0 06ece5447907efa81231656067a3a581
+
+% 3 1 0 05b9a1bb933146191046c6688ccce89d
+
+% 4 1 0 04feadf0419182501e5ca9252bc53eba
+
+% 5 1 0 092266f5a4097a230dc56d7225ad195b
+
+% 0 1 0 1ceba6e5cf67cee11bc356c0d283aa1a
+
+% 0 1 0 1f5002e811dc63fc12319d4579131b9c
+
+% 0 1 0 1e3572e4abecb87514375e4b97613605
+
+% 1 1 0 0a673ad8543f51960dfd473391cd13ce
+
+@ 0 2 0 01a1999ccef57e5a0550eda6a5da850b
++ Bozuk bir değişmez yazıldığı yerde reddedilir. Hata bütün ifadeyi değil,
++ kusurlu karakteri gösterir:
+
+% 2 1 0 0c46fdcc8d4ae32c11f4760c0367fa6e
+
+% 3 1 0 0342f10a0d53938304f6d629f56920b8
+
+% 4 1 0 14af03e9846c75e104fb4e995bd42b21
+
+% 5 1 0 16d22f660b4ad58e13eabd322a915137
+
+% 0 1 0 15d51d8f5b9d4ce91dbd94113b758ac8
+
+% 1 1 0 1ee59a8e77908fd6174c764348e84740
+
+@ 0 1 0 0d18cce214b34e810b20ea510551149b
++ ### JSON eşlemek
+
+@ 0 3 0 195b1799861795ca0dba907de77e75bb
++ Aynı `j"…"` interpolatörü bir örüntüdür. Bir `match` içinde bir belgeyi parçalarına ayırır ve her
++ yerine koymayı onun yerinde bulunan parçaya bağlar. Başka biçimdeki bir belge bir sonraki
++ duruma geçer:
+
+% 2 1 0 0019cc0390fab7fc0f383f51545c1e84
+
+% 0 1 0 10a7af5a9ca403e00664991cacccdea8
+
+% 0 1 0 00c475b6b960a0551c6e12059a73c47f
+
+% 0 1 0 14781d9d14ad5d64043a610155f70ee6
+
+% 1 1 0 0965dd8a5daaafa61eec63d9ba5a432b
+
+@ 0 1 0 10cbe758f8e9e0ad07fea44b67a8726d
++ Bir dizi örüntüsü uzunluğa göre eşleşir ve sondaki bir `*` kalan öğeleri yakalar:
+
+% 2 1 0 10071fecd9879287152aab802ae8bb9b
+
+% 0 1 0 1029b84c1b93fd880286710e9fbba478
+
+% 0 1 0 16e2e955375f61161f6aa3ef9b9c54dd
+
+% 0 1 0 0694d822d303e1601be6d5ff6790e568
+
+% 1 1 0 0b7655038905748819718d9965672d52
+
+% 3 1 0 09341e8e09509cb41cc606ebea979af7
+
+% 4 1 0 09097c9f52f0db2c020efd8ca4f001f2
+
+% 5 1 0 06565829ac0084071fe637fc477b2fe0
+
+% 0 1 0 088b0510646f44de1ef8da67e2e0e0b9
+
+% 0 1 0 136ba88c670f780503ce5a8362b55e24
+
+% 1 1 0 0616555c799cd3501329137559b22d67
+
+@ 0 1 0 09f046f035dc21f71373928dd73b1f3d
++ Her yerine koyma çeşidinin bir ifade olarak ve bir örüntü olarak bir anlamı vardır:
+
+% 2 1 0 1cd72c01fb1f92111ca8cd515c27ac1a
+
+% 0 1 0 1c129408b3d0dc0b1d074a1953e143a1
+
+@ 0 6 0 00d6cdf14ee221150320b5d61b09a389
++ column  Bir ifadede
++ column  Bir örüntüde
++ row  bir değerin yerinde `$x`  `Json` olarak kodlanmış değer  oradaki değeri `Json` olarak bağlar
++ row  bir dizinin sonunda `$xs*`  bir koleksiyonun öğelerini ekler  kalan öğeleri bir dizi olarak bağlar
++ row  bir alanın yerinde `$rest`  alanlardan oluşan bir `Map[Text, Json]`'u katar  diğer alanları bir nesne olarak bağlar
++ row  bir dizenin içinde `$x`  `Text` olarak kodlanmış değer  desteklenmez
+
+% 1 1 0 1092f2d6789bef830afdfc85a5d43fe9
+
+@ 0 1 0 0968e92e317f2d051aa1f6c3caec11cc
++ `j"…"` gibi interpolatörlerin nasıl kurulduğu [İnterpolasyon](interpolation.md) bölümünde açıklanır.
+
+@ 0 1 0 09a0a67442af0c6d0e4768244b27fadd
++ ### Gezinmek
+
+@ 0 2 0 171e4f2eef8b31d2150499b18d106185
++ Bir `Json` değerini bir anahtara uygulamak bir alana, bir indise uygulamak ise bir dizi öğesine
++ ulaşır. Adımlar zincirlenir:
+
+% 2 1 0 0f371cfe76187a430218cc415d55c482
+
+% 0 1 0 1f035f7ce47fbd3117039453fee190ee
+
+% 1 1 0 16e1024b48230c97159e479825962001
+
+% 3 1 0 0256d28c84d4308108ec997e829b5254
+
+% 4 1 0 1bac0fde5468451d0e3f362b01172180
+
+% 5 1 0 04d68e98ce8bc6a40578d3da9310db98
+
+% 0 1 0 074d14c80d52f3901c79d27b14d624f0
+
+% 0 1 0 039e3dd79ab7ae6516e2feda71ad9b78
+
+% 1 1 0 125c0b73d4615bbd0c1ec697a9c1c50d
+
+@ 0 2 0 045a42486828e0450b83da7ff64095f5
++ Orada olmayan bir alana uzanmak kendi başına bir hata değildir. Yok bir `Json` verir; bu,
++ isteğe bağlı bir tür istendiğinde `Unset`'e çözülür ve yalnızca bir değer gerektiğinde hata bildirir:
+
+% 2 1 0 10023a817155a60a08ac6b3f1df08574
+
+% 0 1 0 18e79b64112f03ff160ce26e2cc89768
+
+% 1 1 0 05c2fd33bd08b9370402fb1f867d9365
+
+% 3 1 0 17cf23ef2995826f1c2270a0db3a3274
+
+% 4 1 0 15558706e581f5c212d9489384480d8a
+
+% 5 1 0 1cd348ee239918df170107b0d38bb690
+
+% 0 1 0 12ef0fcaa9866e211b36412b70c0ad2c
+
+% 1 1 0 107c90b2d83e4d2e1e8a30b040fe0a6a
+
+% 3 1 0 08cd47bb91f399bc07926a0312b576da
+
+% 4 1 0 16c1031bd9ed73c91d1bbeffa89490cc
+
+% 4 1 0 1a9f83f12eec02ae09166b7e3f404843
+
+% 5 1 0 057f515273fa81610fd007f7e6cca82c
+
+% 0 1 0 07f2f7221047f3450643a3ebd5874a01
+
+% 1 1 0 0962f46ced7490e41de2b99ca47de02b
+
+@ 0 1 0 15203ef8078bb7821a5c23d93d178c59
++ #### Üye olarak alanlar
+
+@ 0 4 0 174bdb55aef3d94f037214a88b908c77
++ Derleyici bir `Json` değerinin hangi alanlara sahip olduğu, hatta bir nesne olup olmadığı hakkında
++ hiçbir şey bilmez. Çoğu zaman programcı daha fazlasını bilir ve `person.name` yazmak ister. Bu sözdizimi
++ denetimden vazgeçer, çünkü yanlış yazılmış bir alan ancak [çalışma zamanında][runtime] bulunur; bu yüzden
++ varsayılan olarak kullanılamaz:
+
+% 2 1 0 1a566aa46d3f69791ef4262ced97f879
+
+% 3 1 0 1ae89d852a651fe805e8294e2bfead51
+
+% 4 1 0 1300d8f0f12bda190c632f19f84aba2e
+
+% 5 1 0 1836314d8101508a00f795314a5950a9
+
+% 0 1 0 0f4bd682432aaf5414600f0c457f9de2
+
+% 1 1 0 1df44311184bfdd60eca21eddd11298e
+
+@ 0 1 0 0170888836c1bc4f101ad056f789ab4c
++ `dynamicAccess.dynamicJson`'u içe aktarmak, kapsamın geri kalanı için buna izin verir:
+
+% 2 1 0 0c7cbca0f19d21fd058a21f6c9bd9e53
+
+% 0 1 0 17df6bc4998523f51d396de7b8f9e1cb
+
+% 1 1 0 09bbfaf27dba992a097f91c5726631f8
+
+% 3 1 0 0150121c46293b880aa81bcf8d49bde3
+
+% 4 1 0 026cc66f9848ec7719d91ef0b01b3f0e
+
+% 5 1 0 1be190a31cc2a7270466a494c532c766
+
+% 0 1 0 156f6e4c658eaab81898ebd818428fae
+
+% 1 1 0 088a22472057b6791261695a657d3070
+
+@ 0 2 0 1c32f101bc43051d125c35f0ac7a315d
++ İçe aktarma bir izin verir: `Json is Dynamical`. Aynı izin, kapsadığı biçimleri adlandıran
++ `dynamically` ile tek bir blokla sınırlanabilir:
+
+% 2 1 0 104fdfefa1c055761b21e2b6a4229039
+
+% 3 1 0 136b99fbfe68e15f0b41f7a28191c3dd
+
+@ 0 4 0 1e7274b4524a6a4b1356398465e3ea76
++ column  Dinamik erişim verdiği
++ row  `dynamically[Json]`  yalnızca JSON
++ row  `dynamically[Json | Yaml]`  birleşimdeki her biçim
++ row  `dynamically`  dinamik erişimi olan her biçim
+
+% 1 1 0 1beb372965238bb70bc2cb74f38a53d1
+
+% 2 1 0 08a7f2ed1d747c8615a9dad5db38053c
+
+% 0 1 0 1dfecf43f45d91da17f02accfc7d87a2
+
+% 0 1 0 199bcb6ba77ef8e60cc297edea31c46f
+
+% 0 1 0 0cb3538ce5f4cca61c8077619c42e174
+
+% 1 1 0 1376642b38ccb588145f24fc2ff8ab7b
+
+@ 0 2 0 09646148d53921771c6361cbab7d8bd3
++ Biçimi önceden bilinen bir belgenin bir kez [doğrulanması](#validation) daha iyidir. Alanları
++ o zaman derleyicinin gerçekten denetlediği üyelerdir.
+
+@ 0 1 0 0d2e6eedb43452ee0cdfb9035ea44b00
++ ### Güncellemek
+
+@ 0 3 0 18e3cf54415fc15c18f074051e412478
++ Dinamik erişim yoluyla bir alana atama yapmak yeni bir belge verir. Bir `Json` değeri değişmez olduğundan
++ özgün belge değişmeden kalır. Bir değer atamak bir alan ekler ya da değiştirir,
++ `Unset` atamak ise bir alanı kaldırır:
+
+% 2 1 0 050f5198a0df39331812db52150f70bb
+
+% 0 1 0 1e0a181f81466c4612aac4f1a0df5b88
+
+% 1 1 0 1216bfeac670c3ff091138474bc1a188
+
+% 3 1 0 1ee30610c9bea6cc104a10b5998d24fd
+
+% 4 1 0 1ae37501893249fd150d7864d3839f2c
+
+% 5 1 0 1032f5283812db76032eeef461a66cdc
+
+% 0 1 0 060b79629d2c0a2f163bd77c95aef05e
+
+% 0 1 0 15bb7f17fae00c4d06f7951dabf76acb
+
+% 0 1 0 1ba7e085c4f2c33415b79b8c0f7b5507
+
+% 1 1 0 03f86cc69363b6d4025a8e835cebbf1c
+
+@ 0 2 0 0fbb7ec1b1e2f0f9042d11a1159808e0
++ Daha derin bir güncelleme bir [mercekle](optics.md) yazılır. Bir mercek birkaç düzey boyunca uzanır
++ ve birçok öğeyi aynı anda değiştirmek için `Each` ya da `Filter` gibi optikler taşıyabilir:
+
+% 2 1 0 17ecae10d41c33c406810e70b25f0ef7
+
+% 0 1 0 15bd2075194f210d16fac92cc6508e56
+
+% 0 1 0 0a90b05ed0d563eb0c7901a179d7769e
+
+% 0 1 0 07e808b9c33530bf012cf98e7a9a3c43
+
+% 0 1 0 0598eff1b7137ffa1c764ad961f28063
+
+% 0 1 0 1fbc1fc85f39e0ae143890a70bd1518d
+
+% 0 1 0 0a0b9e54cccdcd0c1ca090657e8edcd5
+
+% 0 1 0 00b498f45866aedf03d48e3a68ae1598
+
+% 0 1 0 1a56b6b59c162cc71a81378b7c97274a
+
+% 1 1 0 0dfd8de30be550d7159564a2601c715a
+
+% 3 1 0 0e63c405feee32a205121f57c479e3dd
+
+% 4 1 0 10031ac7bce097b7079eabc53e95883f
+
+% 5 1 0 1d576f0acee25d1204dec2b3e99bcdc8
+
+% 0 1 0 11bddb7e217c2dc11a047aaa9fad151d
+
+% 1 1 0 1d353e9556159b840e09b7f5cf489994
+
+@ 0 1 0 059b27ef75e5d7c40b69221409d8bf98
++ ### Biçimlendirme
+
+@ 0 2 0 061c74d2d9d277d80d0ab6b573874ce9
++ Çıktı biçimi kapsamdaki bir given örneğidir. Sıkı biçimlendirme tüm boşlukları dışarıda bırakır,
++ girintili biçimlendirme ise bir insan okuyucu için yeni satırlar ve girinti ekler:
+
+% 2 1 0 1e1fd5e16dab7e770a88510b7d0e0680
+
+% 3 1 0 12766aff87960148183933c434ae6bf3
+
+% 4 1 0 05191ac4f8aa61ae0f3b048148f7cf78
+
+% 5 1 0 00a5ae96fde24b501507123304af8f5d
+
+% 0 1 0 0dcb92e65cfa40fb1dc80f2df752f632
+
+% 2 1 0 00e4b2ab87004de005edbe7009957ef0
+
+% 3 1 0 03f2067d3335b93a0a5c81e172f9e56d
+
+@ 0 3 0 0cd5b0b5131240381ccabd6b31db5f40
++ `show` bütün belgeyi tek bir `Text` olarak görüntüler. Büyük bir belgenin gönderilmeden önce bellekte
++ tutulması gerekmez ve diğer çıktı biçimleri onu her seferinde bir blok olarak iletir. Serileştirme işinin
++ nerede yapıldığı ve neyi teslim ettikleri bakımından farklılaşırlar:
+
+% 2 1 0 1110d1bbb294ac83186957b83284f5ac
+
+% 3 1 0 0db4525f6e4c5b7a050ebdfbfb561cda
+
+@ 0 8 0 011e52249698588909790174fddd8704
++ column  Serileştirdiği yer
++ column  Teslim ettiği
++ row  `json.show`  çağıranın iş parçacığı  bütün belgenin tek bir `Text`'i
++ row  `Json.emit[Text](json, deliver)`  çağıranın iş parçacığı  her blok `Text` olarak, bir fonksiyona
++ row  `Json.emit[Data](json, deliver)`  çağıranın iş parçacığı  her blok UTF-8 `Data` olarak, bir fonksiyona
++ row  `Json.lend(json)`  çağıranın iş parçacığı  yazıcının kendi arabelleği, blok blok ödünç verilir
++ row  `Json.emit(json)`  bir fiber  bir `Text` yineleyicisi
++ row  `Text` ile `Streamable` olarak `Json`  bir fiber  bir `Text` akışı
+
+% 1 1 0 1bbca1ebec07583d19edcecf21990064
+
+@ 0 3 0 0970523a6976b9c30d98f54a76dd0788
++ `Json.emit`'in itme biçimi her bloğu doldukça bir fonksiyona teslim eder. `emit[Data]` ile
++ bloklar doğrudan serileştiriciden kodlanan UTF-8 baytlarıdır; bu da bir dosyaya, bir
++ [sokete](sockets.md) ya da bir `OutputStream`'e yazmaya uygundur:
+
+% 2 1 0 026dead45ee62d0e1954a08b86dc0b64
+
+% 3 1 0 0221aa6873619b5305d1aad7f3b1af1d
+
+% 4 1 0 065e552e291190f71a8845505b9313e9
+
+% 0 1 0 1c2d7c93b30bc268079fa8d41e6528bb
+
+% 0 1 0 11771e78aae6f5ea1f39932f5e100cda
+
+% 1 1 0 1c8ab34360f4ad7613bdab4f4af933c2
+
+@ 0 4 0 0160c00ac42a1b730af302f618341b7c
++ `Json.lend`, her `Data` bloğuna kopyalamaktan bile kaçınır. Tüketiciye yazıcının kendi
++ arabelleğini bir `Region` olarak, içindeki her indisin aralıkta olduğunu kanıtlayan bir aralıkla birlikte ödünç verir.
++ İkisi de yalnızca çağrı süresince geçerlidir; bu, bir
++ [akışın](streams.md) `lend`'iyle aynı kuraldır:
+
+% 2 1 0 1937483e72ae995e1e3aaafadb7279ff
+
+% 3 1 0 1cabe01e3803c93f1baa6997b5a95bea
+
+% 4 1 0 0b8f83125044e62a0577ba9725b7fc43
+
+% 0 1 0 1a711d5a13b7406d1efa82c0484f3a30
+
+% 0 1 0 0b6c56309af1e6a11860107c4b30ec55
+
+% 1 1 0 0be9eea4aa82623c025a1b98dc57045a
+
+@ 0 3 0 0dedad57ce17e12c0566f5b71b07b990
++ Tüketicinin bunun yerine çektiği yerde `Json.emit(json)` bir fiber üzerinde serileştirir ve metni
++ bir yineleyici aracılığıyla teslim eder. Bir `Json` aynı koşullarla `Text` ile `Streamable`'dır. İkisi de bir
++ [`supervise`](concurrency.md) bloğu gerektirir:
+
+% 2 1 0 0b087a150cf22d200dd567defbeafd0f
+
+% 3 1 0 11813499205fc98a18d4c9adb6038965
+
+% 4 1 0 1f1f9f87703ff8121a0b39afc36121a7
+
+% 0 1 0 0cac328595c4173e1ea47b6f00edbe51
+
+% 0 1 0 161e68b1f117a22a0b4b7f185305da70
+
+% 0 1 0 11d5de95cbbb427e19f1f566cf419196
+
+% 0 1 0 135770aa2b30b3650c1050bc84632e8c
+
+% 1 1 0 0da1192cfb1c2cc014505c1e17c90e32
+
+@ 0 1 0 0cc2c6ad40b665a60a8186deeb082e3f
++ ### Hatalar
+
+@ 0 1 0 053361f074ae58ce0a8255dfe4d92771
++ Yapılamayan bir dönüştürme, `reason`'ı neyin yanlış gittiğini söyleyen bir `Json.Error` bildirir:
+
+% 2 1 0 0137aa7dd7216038070b2b0a84a37ef6
+
+@ 0 5 0 146312906cee600a152acb0790715318
++ column  Gerekçe
++ column  Bildirildiği durum
++ row  `NotType(found, primitive)`  yanlış türde bir değer
++ row  `Absent`  yok olan zorunlu bir alan
++ row  `OutOfRange`  hedefin aralığı dışındaki bir sayı
+
+% 1 1 0 04cfd7acf63a1bbc169895a3de43fbac
+
+@ 0 2 0 12ada3e5ba72caf118e7a81f45be028a
++ `capture`, başarısız olması beklenen bir ifadeyi çalıştırır ve hatasını verir; böylece neden
++ incelenebilir:
+
+% 2 1 0 07615930a8d1282e013a62e5912311a9
+
+% 3 1 0 09333f83b6d33ad21863cc8fea3dd0d7
+
+% 4 1 0 0443fc34c4b477730e9bb0ed063da628
+
+% 0 1 0 15d37137f91faccf07b39bfe0649ccfc
+
+% 0 1 0 0cbfc2c4fc05c5af1be3ddc0b2a4bf0d
+
+% 1 1 0 184687119e4998501f3505f39624282b
+
+@ 0 3 0 03a67c441179736f0a17e5718359d5e2
++ İlk hatada fırlatmak birçok [strateji][strategy] arasından biridir. Fırlatmaması gereken bir metot
++ bunun yerine `raises Json.Error` bildirir ve bir başarısızlığın ne yapacağını çağıranı seçer;
++ seçenekler [Hatalar](errors.md) bölümünde ele alınır.
+
+@ 0 1 0 1f85d54b11f5c12a1bdbf6d19ae5f60f
++ #### Her hatayı toplamak
+
+@ 0 4 0 09aa32d5ef038a33047875a72abefb02
++ [Başarısızlıkları biriktiren](errors.md#accumulating-failures) bir strateji altında çözme
++ ilk hatada durmaz. Her hata toplanır ve her biri başarısız olan alana giden bir
++ [JSON Pointer](https://en.wikipedia.org/wiki/JSON_Pointer) ile etiketlenir; böylece bir
++ belgenin tüm sorunları bir kerede bildirilir.
+
+@ 0 3 0 0d356165adf7255b10d4c804df8261bd
++ İşaretçi, çözücünün aşağı indikçe sürdürdüğü ve stratejinin `prior` aracılığıyla okuduğu
++ bir *odaktan* gelir. Bu kişi kaydının, her biri iki yerde yanlış olan bir kişisi ve bir adresi
++ vardır:
+
+% 2 1 0 1ac7c1d2995483750204e09405675f75
+
+% 0 1 0 10b3b1ef2cf3b8da12c8bbd0493dd4c8
+
+% 0 1 0 162cd7c8de1ae5071766e57544e88730
+
+% 0 1 0 0dc50b5fbcc14b810ea896fdf422ff58
+
+% 0 1 0 0f502efe82f65dd4155e047c54096072
+
+% 0 1 0 12f3a1c4417de95f0e4992e8f968a66b
+
+% 0 1 0 08d4ab61b111842c127860b8d2341255
+
+% 0 1 0 004e8b30987399e004b1c02dcfe7d33a
+
+% 0 1 0 1274ef776a68ec3e09ff6526edf9bdb9
+
+% 0 1 0 1fb34586a0c3279b0194e6745ae1a2d6
+
+% 0 1 0 1c9d6fd014872435089b50dfe962343a
+
+% 0 1 0 17f8d00bec3f3f6818cc0643ead6f5e3
+
+% 0 1 0 1a809e45c85be00b1ad51475f6c7e041
+
+% 0 1 0 01a60fd9533fe87e022fd5e71a9c9a65
+
+% 1 1 0 0af70766c985a44018b4a04cbe0d202d
+
+@ 0 1 0 023a8e6409dc1e4901ef1b32c5fa06e2
++ Çözme, her kusur için bir tane olmak üzere dört hata verir:
+
+% 2 1 0 0ca22d4c329a04871b9205f64526b66e
+
+% 3 1 0 1d4ff4166058e89b1a541d74bb7db7f7
+
+% 4 1 0 02c3e74c0b85e0df1edb960e1bbb9281
+
+% 0 1 0 13a6367357c2842a10f5dee8e348b748
+
+% 0 1 0 08de62ff15ebd50f06d8d0ff575380b7
+
+% 1 1 0 0ddd842b663f5b6b17de40cd9ad9af89
+
+@ 0 2 0 178e6087772d2c52188bc4d451934b37
++ Eksik alanlar ve yanlış türdeki alanlar birlikte birikir. Yok bir alan, çözücü onu kaç kez
++ okumaya çalışırsa çalışsın tam olarak bir hataya katkıda bulunur.
+
+@ 0 1 0 15624a74a938be20195d2d7b46feec2e
++ ### Eşitlik ve yapı
+
+@ 0 2 0 128f5e7633ef1eac1c930337a033d5c7
++ İki belge aynı şeyi ifade ettiklerinde eşittir. Bir nesnenin anahtarlarının sırası önemli
++ değildir ve bir tam sayı, ondalık noktayla yazılmış aynı değere eşittir:
+
+% 2 1 0 0bd4912c14c222bf1c2ff235c3386c15
+
+% 3 1 0 1e732cb8f20547e81426658a2ba67112
+
+% 4 1 0 1f1d59cc059605d216f2b1d7e1110011
+
+% 0 1 0 0d8ff94bfc33ebb81cd8430957633aec
+
+% 0 1 0 0588cce962b5c3b417888af7b19996e4
+
+% 1 1 0 1bd2951bd40cfdaf18e13515bfd0514f
+
+@ 0 2 0 0b72cbf44bf937ee150f74688f14eb07
++ `Json.unseal`, doğrudan gerektiği yerde alttaki ağacı açığa çıkarır. Ağacın her değer
++ çeşidi için bir yüklemi ve çeşidi adlandıran bir `primitive`'i vardır:
+
+% 2 1 0 08525bf31637140c0a19f8e6ee6649f7
+
+% 3 1 0 1ee242c5032687e416e68fbb637c99c2
+
+% 4 1 0 19282c01fa133f9a1746975324e5b730
+
+% 0 1 0 167e3a11521d732e0963a00693a129aa
+
+% 0 1 0 1ac98cbcb2c8925214f260f42b4bfc4d
+
+% 1 1 0 1f25da5a7c9648680912301b09cd85aa
+
+@ 0 2 0 0912f0a42940051b0bf73afb12136278
++ Yüklemler ilkel çeşitlerden daha incedir. Bir sayının nasıl temsil edildiğini önemseyen kod
++ bunu sorabilir, önemsemeyen kodun sorması gerekmez:
+
+% 2 1 0 1988f0cd136d8abb1a84e9de31d0f39a
+
+@ 0 8 0 1c8d9f72289d357f0dfb6e3fdeceec6d
++ column  Yüklem
++ column  İlkel çeşit
++ column  Doğru olduğu durum
++ row  `isLong`  `Number`  `Long` olarak tutulan bir sayı
++ row  `isDouble`  `Number`  `Double` olarak tutulan bir sayı
++ row  `isNumber`  `Number`  herhangi bir sayı
++ row  `isString`  `String`  bir dize
++ row  `isBoolean`  `Boolean`  `true` ya da `false`
+
+% 0 1 0 09aee4ef8f73ce3e0fbe8ea8779c7adb
+
+@ 0 2 0 17089bef90ccb7ca15c2f9eb33d35331
++ row  `isObject`  `Object`  bir nesne
++ row  `isArray`  `Array`  bir dizi
+
+% 1 1 0 1ba100e5251cb35a03ea8dbaddc07aa7
+
+@ 0 1 0 0debb877a88a6994170843a35a9a4563
++ ### Sayılar ve kesinlik
+
+@ 0 3 0 0c16b628e6d71b121202ac40c5ae1d7a
++ Bir JSON sayısının kesinliğinin sınırı yoktur ve çoğu ayrıştırıcı sessizce bir sınır koyar. Burada
++ kapsamdaki *sayı kipi*, ayrıştırıcının yaklaşık on beş basamak tutan hızlı yolu için fazla uzun
++ bir sayıya ne olacağına karar verir. Daha kısa bir sayının kodu her kipte aynı biçimde çözülür:
+
+% 2 1 0 123748fc9f91a75210e42a79d79bc990
+
+% 0 1 0 19dd13bdce4c062107e0bed863a5f8ea
+
+% 1 1 0 19e6bbf360adf8ee18b88e4eabc853a0
+
+% 3 1 0 1714e6d80e76810709a782bc83aa4048
+
+@ 0 5 0 0eb832bbb863aaa613d543f531126efd
++ column  Kip
++ column  Hızlı yol için fazla uzun bir sayıda
++ row  `fullNumberMode`  bir bellek ayırma pahasına her basamağı ikili kodlu onluk olarak tutar
++ row  `doubleNumberMode`  fazla basamakları atar ve baştakilerden bir `Double` hesaplar
++ row  `bcdNumberMode`  fazla basamakları atar ve hiçbir bellek ayırmadan ham paketlenmiş biriktiriciyi verir
+
+% 1 1 0 131c30d0f29615450987542763c4f961
+
+@ 0 6 0 1c914dfd2383b36a1e35b6612973444f
++ `fullNumberMode` varsayılandır, çünkü istenmeden basamakları sessizce yitirmek yapılacak yanlış
++ şeydir. `doubleNumberMode`, Jawn, Circe, Jsoniter ve Jackson'ın yaptığını yapar. Hızın birebir
++ karşılaştırılması ya da bir `Double`'a sığdığı bilinen veriler için olan kiptir. `bcdNumberMode`'un
++ verdiği `Long` sayının değerini değil, ikili kodlu onluk basamakları tutar; bu yüzden uzun sayıları
++ opak saymak pahasına hız kazandırır. Bir değerin kodunun çözülebileceği sayısal türler [Sayılar](numbers.md)
++ bölümünde ele alınır.
+
+% 0 1 0 0cdd837a1990256e16af7ebc15459fe6
+
+@ 0 4 0 127dba777c8b741e05a342387b5f06e0
++ [Satırla ayrılmış JSON](https://en.wikipedia.org/wiki/JSON_streaming), her satırda bir tane olmak üzere
++ bağımsız belgelerden oluşan bir akıştır. Kendine ait bir tür gerektirmez. `delineate` bir
++ [kaynağı](streams.md#records) satır sınırlarında kayıtlara böler ve her kayıt
++ `Json` olarak okunur:
+
+% 2 1 0 00deb6cd4db4bff3135a7159d68db02c
+
+% 0 1 0 05a619b3954586d01e2026c4c7dbf6fb
+
+% 0 1 0 1f3a39f40b7981db0ef30a156c121a48
+
+% 1 1 0 0ab4c0e1b08f8b2613196186bf1f6de0
+
+% 3 1 0 0548d01c2c9f825f09811e3db10ec5e2
+
+% 4 1 0 0c01e380e13665081ddcc15160286957
+
+% 5 1 0 063bf31470956ae213dc4e2fe2cee0a3
+
+% 0 1 0 09d93d3278738f7e0a44e6b5acd0a6f7
+
+% 1 1 0 0efa4139d593cca0144578705e3d7669
+
+@ 0 2 0 12055d496ea540460745ab888e874754
++ Her satır bağımsız olarak okunur; böylece belgelerin aynı biçimi paylaşması gerekmez. Karışık
++ kayıtlardan oluşan bir günlük, tekdüze olan kadar iyi okunur.
+
+@ 0 1 0 0f41327623616007028adf1e44ccb0dc
++ ### JSON Pointer'lar
+
+@ 0 3 0 0a5562e649210f3817f684744c575e12
++ Bir [JSON Pointer](https://datatracker.ietf.org/doc/html/rfc6901), bir belgenin içindeki bir konumu
++ adlandırır. `jp"…"` interpolatörü bir tane yazar ve onu derleme zamanında denetler. Bir işaretçi ayrıca
++ her seferinde bir kesim olacak biçimde kurulabilir:
+
+% 2 1 0 145405a85ab0eae30f36850e5c93b349
+
+% 3 1 0 0b851e88f4b71f860dbee308f9bb22dd
+
+% 4 1 0 1a8ec85cadf134691bddbecf0844e3bb
+
+% 0 1 0 0efe92d50f9e86c61ce485b34e166738
+
+% 0 1 0 1e143796b79088ba1de3914f176fc0c6
+
+% 1 1 0 09392702d455d6fe1b1297132be3ce85
+
+@ 0 2 0 14234fb6c5e654e10983283536267767
++ Bir kesimin içinde `~` ve `/` özel karakterleri `~0` ve `~1` olarak kaçırılır. Bozuk bir
++ işaretçi derlenmez ve hata kusurlu karakteri gösterir:
+
+% 2 1 0 1efec1186bca088d0f78588ec4b8a589
+
+% 3 1 0 0b8a3e09e58bd22b075cc4cb3e0027d3
+
+% 4 1 0 1b0337a708b772110856fd19220d9d27
+
+% 5 1 0 0da5044a8e6180911ca9cb18da08aadc
+
+% 0 1 0 18baa5098f6b63580e39196377b4f53a
+
+% 1 1 0 1c1009aadcd1a8da145cf332dd777907
+
+@ 0 1 0 17243aa331a168ab0c1df98883a5670a
++ ### Kaynak konumları
+
+@ 0 4 0 08e3788a697c562e069e01e46e875568
++ Olağan ayrıştırma, her değerin metinde nerede durduğunun kaydını tutmaz, çünkü çoğu program bunu hiç
++ sormaz. Soran bir program, örneğin bir hatanın kaynağının altını çizmek için,
++ `parsing.trackPositions`'ı kapsama getirir. `read` o zaman konumları kaydeder ve `locate`, bir işaretçinin
++ adlandırdığı değerin satırını ve sütununu verir:
+
+% 2 1 0 03b918366aa15455002b0dc29645609d
+
+% 0 1 0 0486d8c05db7d50203b07ad1a55e9c35
+
+% 0 1 0 1459b3f211171bb314d9bd4a5802199a
+
+% 1 1 0 0e1bb495192489b31adec23707c56038
+
+% 3 1 0 00c4939d38aa349f0ea5bccabd88f853
+
+% 4 1 0 1d2878ac8d53daea1f429171fdbd4b8f
+
+% 5 1 0 19a1fc48939938a91e18389d0231050f
+
+% 0 1 0 198c2121be5b865e1ef0152ce8d138d9
+
+% 1 1 0 086d7db812d620a109d2e7f53e1a9ed2
+
+@ 0 4 0 1cf618d1855f83331d75cacdbd7a6fd2
++ Bir konum, adlandırdığı değerin tamamını kapsar. Negatif bir sayının kapsamı eksi işaretini
++ içerir ve bir nesne ya da dizi açılış parantezinden kapanış parantezine uzanır. `locateKey`,
++ değerinin değil, işaretçinin son kesimiyle eşleşen *anahtarın* konumunu verir; yanlış yazılmış bir alan
++ adının altını çizmek için gereken de budur.
+
+@ 0 4 0 0297955c5e69a76f13551020346d1b0c
++ Çözümlenemeyen bir işaretçi, belgenin içermediği bir anahtarı ya da bir dizinin sonunu aşan bir
++ indisi adlandırsa da `Unset` verir. Bu nedenle bir belgede konum yoklamak her zaman güvenlidir.
++ İzleme olmadan olağan ayrıştırma altında her `locate` `Unset` verir ve konum istemeyen
++ bir program onlar için hiçbir bedel ödemez.
+
+% 0 1 0 0d9a5e075d8807bf118982c0deeb065a
+
+@ 0 3 0 075bd46124434f6312719f1bfce0be38
++ Bir [JSON Schema](https://en.wikipedia.org/wiki/JSON_Schema), bir belgenin sahip olmasına izin verilen
++ biçimi tanımlar. Bir şema bir Scala türünden türetilir ve bir şema değeri standart bir
++ JSON Schema belgesi olarak görüntülenir:
+
+% 2 1 0 1e388fe7baaa9b2602e52e9b95eef97e
+
+% 3 1 0 14b9a8843e62309912c7d8d025fff74d
+
+% 4 1 0 10cfc94fea26492e02956223e61c932d
+
+% 0 1 0 05c9938d4c52a65e19017722d4acb1eb
+
+% 1 1 0 0f1f08d0a8912a010f135e4249ac26af
+
+@ 0 4 0 025964f70608795606b6d4ab7e38216b
++ Bir alan üzerindeki `@memo` ek açıklaması, üretilen şemada ona bir açıklama verir. `date-time` ve
++ `email` gibi dize biçimleri `JsonSchema.Format` ile temsil edilir. Türetilen
++ şema [doğrulamanın](#validation) dayandığı şeydir ve [OpenAPI](openapi.md) bir servisi tanımlamak için
++ aynı şemaları kullanır.
+
+@ 0 1 0 1a812af12825bb7914fb7ab00d557873
++ ### Doğrulama
+
+@ 0 2 0 0b1005a0d0004fa219442ece2fed7d9b
++ `verify` bir belgeyi bir türün beklediği biçime karşı denetler. Başarılı olursa aynı
++ belgeyi, artık o türü taşır biçimde verir:
+
+% 2 1 0 08d2051c1d19e87206e91bc069649c93
+
+% 0 1 0 02c5a5b98a08b1e71f99ff3f0057a677
+
+% 0 1 0 033ced66c19cadba06445be5a6c66b33
+
+% 0 1 0 1d0b923535d74653017601fb0480caf5
+
+% 1 1 0 025325a94b8af4d20a242da1d0f1d0ed
+
+@ 0 1 0 188f80615a360662085bc8964fbcff8b
++ Uymayan bir belge bir `Json.Error` bildirir:
+
+% 2 1 0 02b5350e8e5c4fb719e177d5fc89d9cf
+
+% 3 1 0 175b9291b06fa7c81c84d1661bfd6d55
+
+% 4 1 0 071aad8f007f0b8f12f37c76a096116d
+
+% 5 1 0 0d0938e48dc634fe0923d7bee63c02f4
+
+% 0 1 0 08db8a40f444891e103c9d628c374155
+
+% 1 1 0 0e4829418d146d4a139bf5127e204e89
+
+@ 0 2 0 1a7f60a0b1e2bbb60c5253b33938f910
++ Doğrulanmış belge şemanın yapısını türünde taşır; böylece alanlarına tam denetimle ve
++ `dynamicAccess.dynamicJson` içe aktarması olmadan üye olarak ulaşılır:
+
+% 2 1 0 157df0c86575a29b197d76e3a6f7f6ff
+
+% 3 1 0 1a23b5e4aadf9f8d1e4a2584d2cf99f0
+
+% 4 1 0 13fe82803fa91966065ff052319abe2e
+
+% 0 1 0 1af6616ea512759e0657c508a2e0bac7
+
+% 0 1 0 15181bbf57d9709f12116fc00312dfe6
+
+% 1 1 0 084953632f6014e30b124948ecb4926b
+
+@ 0 2 0 1ffb00803c1492dc0b8ee6553068a44a
++ Şemanın izin vermediği her şey bir derleme zamanı hatasıdır. Buna var olmayan bir alan,
++ dizi olmayan bir şeye indis ve bir skaler değerin alanı dahildir:
+
+% 2 1 0 16a5aca02d9746a80af113714755019d
+
+% 3 1 0 1a57732ff40ac626146e04526ef14fd4
+
+% 4 1 0 17cc3eee77454bc61574790d7d9a41c0
+
+% 5 1 0 12ddb24f14c82c490dad8900abcd7a82
+
+% 0 1 0 05edb704203d3dd51f7c0c1980e43fbd
+
+% 1 1 0 0b817d8918a090ef1650477720bfb7e5
+
+% 3 1 0 04a3215b3caf1bc21836b8a5b84cb046
+
+% 4 1 0 0ca3c5bad4fda4aa1fe7f13883c7f8cb
+
+% 5 1 0 15bc8696941358050abc6b29d5a29baf
+
+% 6 1 0 01d5d5a31390f97a1c19a0ad01dcdcdd
+
+% 0 1 0 046c218d17d14b8a030d58d3d849df57
+
+% 1 1 0 132a87a0cc39d96c0d6300fb87c04ace
+
+% 3 1 0 02fd08eb3d5a121a11ad54ab80724a14
+
+% 4 1 0 13090185e4e73a0c085812a061f44d42
+
+% 5 1 0 100e0acde0f08f2f1f767a8747b5d513
+
+% 6 1 0 093d14938bb589931c846d90ee8f9194
+
+% 0 1 0 0c88bdb2f15869b10f01d1a2188d6a66
+
+% 1 1 0 0e94d6bdc00c099e1dec6566e700bed5
+
+@ 0 1 0 192740c40032806b09dd143b385559bd
++ Gezinme iç içe nesneler boyunca ve dizilerin içine her derinliğe uzanır ve her adım denetlenir:
+
+% 2 1 0 168c36af7510a97310ade7df5c5c47e8
+
+% 0 1 0 0ee6935d6f9bc6fb1db521ba2a9e6663
+
+% 0 1 0 1b6b54d3157743670b79257d9234994a
+
+% 0 1 0 1c179ec8199f9b641d3ad2dc8434a283
+
+% 0 1 0 0cdd759a47f7be7a13bb04518ecbd985
+
+% 0 1 0 1f17ed6aab7f72d302d800430a061951
+
+% 0 1 0 1e1aa16d6fbf4fe31e2ca709d863ad25
+
+% 1 1 0 1ec65c328d67b55316ef78c732cfa8fc
+
+% 3 1 0 1624392fb0fa5cff089c2e82aac2436a
+
+% 4 1 0 065a12cd2d38035612c9e8b4243d55de
+
+% 5 1 0 025eee2171b72c8b1114636152541218
+
+% 0 1 0 1488f9b33dad9aee01070a85d6d95216
+
+% 0 1 0 0796c9f6395f40fb1145830abfe9a5b3
+
+% 1 1 0 07a59f8f4fa767ed0c4128e54a63b021
+
+@ 0 4 0 1b9bf68ba9e988b91f6669f7013e3519
++ Bu erişime izin veren genel bir izin değil, şemadır. *Doğrulanmamış* bir belgenin bir alanına
++ ulaşmak hâlâ `dynamicJson` gerektirir; böylece iki erişim çeşidi birbirine karıştırılamaz.
++ Bir belgedeki bir yol böylece, program çalışmadan önce, belgenin sahip olması gereken türe karşı
++ denetlenir.
+
+@ 0 1 0 04989711cb46f712035f070ba537ae7d
++ ### Tek bir alanın kodlayıcısını geçersiz kılmak
+
+@ 0 4 0 046633b75b63481108b37ec7c6708a66
++ Türetilmiş bir kodlayıcı her alan için o alanın türü için kapsamda olan örneği kullanır.
++ Kapsamdaki farklı bir given, o türdeki her alanı aynı anda değiştirirdi; uyumsuz tek bir alanın
++ gerektirdiği bu nadiren olur. Bir `Specific` bunun yerine bir yol adlandırır ve geçersiz kılması
++ yalnızca o yol boyunca uygulanır, başka hiçbir yerde değil:
+
+% 2 1 0 1272ebf0a8065997125602a8ff64b218
+
+% 0 1 0 01c67de8f908d2f9014ade34cd9cb22e
+
+% 0 1 0 008b82346c0c3b0b0c04a5ca27927b3a
+
+% 0 1 0 17d909b654b1e5ea18f5278ba0d8c9ae
+
+% 1 1 0 07e08c7c485bdd1119793ba089c36b18
+
+@ 0 1 0 1c9eb3192bec1191095cbb59f30a19c1
++ `Specific` given örneği kapsamdayken yalnızca rakibin adı değişir:
+
+% 2 1 0 16356a5c7bfb8214068c4b779138ba27
+
+% 3 1 0 0e138e9751ac65bd1f4e3904be822097
+
+% 4 1 0 0bbc7e43e13fff161bce479655d9420b
+
+% 5 1 0 12503933e349611409cd786eb860bdb6
+
+% 0 1 0 1ed11fc377b121220faa81832c2ba9ef
+
+% 1 1 0 175192933113f8c108f49094cd30b533
+
+% 0 1 0 0049a658264acc1207e70e04e5e417f5
+
+% 0 1 0 0f11dc87b0e503cf1655c3789ca261f8
+
+% 1 1 0 0b78001fc123d0d3195234be90bf9fdd
+
+@ 0 3 0 03388f0b842d46fb11562a1f508dedc9
++ Bir koleksiyonda biten bir yol, koleksiyon için bir kodlayıcı alır. Bu kodlayıcıyı kapsamda
++ yerel bir given varken yeniden türetmek, o tek listenin üyelerinin nasıl yazıldığını, türlerinin
++ kodlamasını her yerde değiştirmeden değiştirir:
+
+% 2 1 0 096fbfb5e0e6e9cb063cc0a83903e209
+
+% 0 1 0 00418ff7d291b3440abf093af8d60094
+
+% 0 1 0 168d1b7acb80aea11bbe6d3de13ce865
+
+% 1 1 0 1f465253a849301f0f4c013bcd838271
+
+% 3 1 0 047df9528244097808e316c99b6762c9
+
+% 4 1 0 01bc24e66fd6a4d30c0137fea47190bd
+
+% 5 1 0 1e14f9243272fe9e06db0f21c64af549
+
+% 5 1 0 0878aa023d7892ac0b4217f1d5b2c1c7
+
+% 0 1 0 15ce8698e31f1e4b0fe4a78d20ed9fd8
+
+% 1 1 0 0ff0fc29c44c113a0a06ec2ee049cdb1
+
+% 0 1 0 1ccecd4e3a45e77707961857f97e016d
+
+% 0 1 0 105f761d2942446b0526bdf188e41445
+
+% 0 1 0 1137a423a85a8dd81ea54ea46c76f772
+
+% 2 1 0 000aa02ac9083ecb198a24cb6f02f462
+
+% 3 1 0 1ebe881cce9669b202c69ae15cf4bf4d
+
+@ 0 1 0 10246ca00ae1b3ed129e48cb651099b9
++ ### Ağacı atlamak
+
+@ 0 5 0 1500321d2ddbb9730fa4889e12f88fe5
++ `read[Person in Json]` normalde metni bir `Json` ağacına ayrıştırır ve ardından ağacın kodunu çözer.
++ `Json.Parsable` örneği olan bir tür ise bunun yerine kaynaktan *doğrudan* okunur. Ayrıştırıcısı
++ derleme zamanında o tür için oluşturulur ve alanları metinden geldikçe alır; böylece hiçbir
++ ağaç kurulmaz. Kazanç bütün ara yapıdır: onun bellek ayırması, kutulaması ve
++ ikinci bir dolaşım.
+
+% 2 1 0 1168c89d913ae8181de1c1ba79190a8a
+
+% 0 1 0 175ce301413b076213753ebe4389bd86
+
+% 1 1 0 0bb4597f6b1333a307d1602e1ba81d37
+
+@ 0 2 0 06770321369096b415f22d7fec672615
++ Olağan kodda örnek, türün companion nesnesine aittir; orada içe aktarma olmadan
++ bulunur.
+
+@ 0 3 0 16d993920d3d98a80d40f69698d4ad24
++ Yazmanın da eşleşen bir örneği vardır: `Json.Printable`. Buna sahip bir tür, biçimlendirmenin sıkı olduğu
++ her yerde, ağaç olmadan doğrudan yazılır. Girintili biçimlendirme yine ağaç üzerinden
++ görüntülenir. İki yol da aynı metni yazar:
+
+% 2 1 0 0df5f78c5a508066059b61677864f14b
+
+% 0 1 0 1eb71a2dc83a33730209678d61d62294
+
+% 1 1 0 1a1e27c3a7b499e514a7776dfe4f8acd
+
+% 0 1 0 1d33bac26e7fb12608ef7c6e42b931e8
+
+% 0 1 0 0904924c439801580f6aeeaa1f8c3d0e
+
+% 1 1 0 1f8e1a8966da6e681bd176f02b7bccaf
+
+% 0 1 0 1f5308f945b757961819ef2763d281c7
+
+% 0 1 0 07e2d5d9de3eb7100d471c432ee65fb4
+
+% 0 1 0 1a68f981285ca68f1e85c30a50f76680
+
+% 1 1 0 07bf771de3cae225030a03173e0aa319
+
+% 2 1 0 17d0b60236f1130f0c401808482c0644
+
+@ 0 2 0 08673ac5cdb09e5d0bdee8959ffa8ad3
++ `Json.Printable.emit` metni her seferinde bir blok olarak yazar ve her bloğu doldukça bir fonksiyona
++ teslim eder.
+
+@ 0 2 0 166d8fe92c6b18531948238cef08198e
++ Bir kayıt, `derives Json.Direct` ile iki örneği birden kendi companion nesnesine üretebilir.
++ Tek bir içe aktarma o zaman kapsamdaki her kayıt için yolu seçer:
+
+% 2 1 0 021820844be6b6ed07e6f2dd0970aac8
+
+% 3 1 0 07c667f87cd3e2fc1677e29ebe639131
+
+@ 0 5 0 18bca2324cb892a30ee5a122ac30bcb9
++ column  Bir kayıt için
++ column  Diğer her tür için
++ row  `codecs.direct`  üretilmiş bir ayrıştırıcı ve yazıcı  kendi doğrudan örneği, yoksa ağaç
++ row  `codecs.derived`  doğrudan bir örnek olsa bile türetilmiş kodekler  doğrudan bir örnek olsa bile türetilmiş kodekler
++ row  `codecs.strict`  üretilmiş bir ayrıştırıcı ve yazıcı  kendi doğrudan örneği, yoksa türü adlandıran bir derleme hatası
+
+% 1 1 0 191a37f14a8a3e6307a780ce975ce815
+
+@ 0 4 0 1d10ebe0008bab4a1283e985a7fab3b3
++ `codecs.strict` altında hata, `read[Play in Json]` ya da `in[Text over Json]`'un aksi hâlde ağaca geri
++ döneceği her yerde bildirilir. Üçünden hiçbiri içe aktarılmadığında bir tür, tam olarak kendine ait
++ doğrudan bir örneği olduğunda doğrudan yolu izler. Kipler birbirinin alternatifidir; bu yüzden
++ her seferinde birini içe aktarın.
+
+@ 0 2 0 0af4effe1df4d422175237fb6116f4f9
++ Biçimi önceden bilinmeyen bir belge için ve ağacın kendisinin istendiği her yerde
++ ağaç doğru yol olmayı sürdürür.
+
+@ 0 1 0 08e5448c553e5f2d023b016fe75469b6
++ ### Bir şemadan türlü kayıtlar
+
+@ 0 5 0 0631bb477e5fa02903d6f9c2fb73388d
++ Bazen şema bir Scala türü olarak değil, bir JSON Schema belgesi olarak gelir. Bir `Json.Provider`
++ böyle bir şemayı derleme zamanında okur ve ona uyan JSON'dan türlü kayıtlar üretir. Bir
++ sağlayıcı nesne, burada `Catalogue`, şemayı tutar ve `record` metodu bir `Json`
++ değerini bir kayda dönüştürür. Kaydın her alanı şemanın bildirdiği türe sahiptir ve şemanın
++ tanımlamadığı bir alan bir derleme zamanı hatasıdır:
+
+% 2 1 0 00134cc5ad408fed10e0e6c414ac99d5
+
+% 3 1 0 1dd97aaf26f77e5d128e29e5fc10c4af
+
+% 4 1 0 13acf0230eb09e581e03995dc25588dd
+
+% 0 1 0 0a87af4d0ec5fbda119ab390fdcbe436
+
+% 0 1 0 10ba014d2254dcd3076d9a543f8c2249
+
+% 0 1 0 168ff146ffda150b0e476e586aafc1e1
+
+% 0 1 0 09f81909fffbe8de1292b168fb564187
+
+% 0 1 0 1362070d19456a6d1ff95300d33f9885
+
+% 0 1 0 1546999d8bf18b22174b1fb43fd217df
+
+% 0 1 0 1bc5bcc4ed89e3c3023374c5cfcb26fa
+
+% 0 1 0 0fc9cff73f111a0c12cc06307ef02288
+
+% 0 1 0 0c77b11fd8ee05fc0bb832a353adbbc7
+
+% 0 1 0 149015473f8af5b818332c25647b5a7d
+
+% 0 1 0 1a255adce984755704338ad3cff63d03
+
+% 0 1 0 15b0a682f57e42d110c3ee2a34fe3242
+
+% 0 1 0 1d086cabb9160ecc000956b4641e580d
+
+% 0 1 0 0be86f8d69ffc11606058c9696122812
+
+% 0 1 0 198a6ee6c6d76ce702d2e920fb535def
+
+% 0 1 0 0fc0f10454a7b6240d1b534d7132a368
+
+% 0 1 0 13b304132bf680561a0826cc1dc574d1
+
+% 0 1 0 108651c2c97f7f1d0ee01c648046e110
+
+% 0 1 0 1624c445b5cfbd1714b78624b2dece95
+
+% 0 1 0 05099aaa0b26d7820d459bffbf69c43d
+
+% 1 1 0 070602b8732d57a706b0e1fb5ed9125b
+
+@ 0 4 0 1fc0669c468584cd0df0b7b244569f86
++ Sağlayıcı şemasını JSON olarak okunabilen herhangi bir şey olarak alır. Bir
++ [sınıf yolu](classpath.md) kaynağı olarak tutulan bir şema doğrudan,
++ `object Catalogue extends Json.Provider(cp"/schemas/catalogue.json")` biçiminde, kapsamda
++ `classloaders.threadContextClassloader` gibi bir `Classloader` varken bağlanır ve kod derlenirken okunur.
+
+@ 0 1 0 0e811c7b08d00b4105b32b36c18f80df
++ Şemadaki her yapının Scala'da bir okunuşu vardır:
+
+% 2 1 0 0c78435e6e0eca6a1432307bf8993c6c
+
+@ 0 2 0 0091be829c27935d01ae59b396ca6a24
++ column  Şema yapısı
++ column  Okunduğu tür
+
+% 0 1 0 1bdefced9d63b90102c35643dcab374a
+
+@ 0 1 0 0290248bc7a97aef13d72d6e2f59d1ff
++ row  `"type": "integer"`  `Int` ya da `"format": "int64"` ile `Long`
+
+% 0 1 0 00762ff5adc9ee531a71d7da447ef82c
+
+% 0 1 0 0495b3784a84e4df0a85be0869fd149b
+
+@ 0 10 0 16df0df1687e415c160c60483bf71a4e
++ row  `required` listesindeki bir özellik  kendi türü; belge onu atladığında bir `Json.Provider.Error`
++ row  diğer her özellik ya da türü `null` kabul eden bir özellik  bir `Optional`; atlandığında ya da `null` olduğunda `Unset`
++ row  `items` şeması olan bir `array`  öğelerin türünden bir `List`
++ row  `properties` içeren bir `object`  iç içe bir kayıt
++ row  `additionalProperties` ya da hepsi tek türde `patternProperties`  bir `Map[Text, T]`; yokken boş
++ row  aynı belgeye bir `$ref`  adlandırdığı tanım
++ row  nesnelerden oluşan bir `allOf`  hepsinin özelliklerini taşıyan tek bir kayıt
++ row  `type` içermeyen bir `enum` (ya da `const`)  değerlerinin türü
++ row  seçeneklerinin hepsi dize olan bir `oneOf` ya da `anyOf`  `Text`; her seçenek tek bir değer olduğunda tüm değerlerinden bir `enum`
++ row  birkaç tür kabul eden bir özellik  okunuşlarının birleşimi; bulunan değerin çeşidine göre seçilir
+
+% 1 1 0 03b1f7d69a25fb4018526943e891bcb7
+
+@ 0 6 0 1f3a01e387a11373034b12a81ce90680
++ Bir `$ref` herhangi bir JSON işaretçisini alabilir; `#/definitions/…` ve `#/$defs/…` aynı şekilde. Bir birleşim,
++ bir `anyOf` ya da `oneOf`'un seçeneklerinden ve birkaç tür adlandıran bir `type`'tan doğar. Böylece
++ `"exec": string | object`, `Text | Record { … }` olarak, `"ignore": string | array` ise
++ `Text | List[Text]` olarak okunur ve her seçenek kendi denetimlerini korur. Bir sözlük serbestçe iç içe geçer:
++ listelerden bir sözlük, sözlüklerden bir liste, dizilerden bir dizi. Tire ya da bir anahtar sözcükle
++ adlandırılmış bir özelliğe, ``record.`content-type` `` gibi ters tırnaklı bir adla ulaşılır.
+
+@ 0 1 0 1a517ed98bc4fc350bb6c1990b13b925
++ Şemanın kısıtları, değerin JSON türü gibi, her alan okunurken denetlenir:
+
+% 2 1 0 1aba1398864bc4a10a3cd4ec894a7de0
+
+@ 0 4 0 0a1d2f8cc08de46104041f9948ed02ed
++ column  Uygulandığı
++ column  Denetlenen anahtar sözcükler
++ row  bir dize  `enum` (ya da `const`), `pattern`, `minLength`, `maxLength`
++ row  bir sayı  `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum`
+
+% 1 1 0 0c0f4787a2ec20751696864390c9c27a
+
+@ 0 4 0 175f0e37594f2ca31dbd9f88b800492b
++ Dışlayıcı sınırlar, taslak 4'ün boolean biçiminde ve sonraki sayısal biçimde kabul edilir. Başarısız
++ bir denetim bir `Json.Provider.Error` bildirir. Her hata, alanı okuyan kodun [taktiği][tactic]
++ aracılığıyla bildirilir; böylece her alan için bir `venture` ile `validate`, bir belgedeki
++ [her sorunu toplar](errors.md#ventures-and-guards).
+
+@ 0 1 0 1c6a52719721350f0ca5da0f6df8b72d
++ Bazı yapılara bir tür verilemez ve elle okunacak ham `Json` olarak kalır:
+
+@ 0 8 0 0552478db30fcad113516ad84981dd39
++ - değerin çeşidinin ayırt edemediği seçenekler, örneğin bir `oneOf` içindeki iki nesne biçimi
++   ya da herhangi bir şey olarak türlendirilmiş bir seçenek;
++ - bir `not` ya da bir `if`;
++ - ne `properties` ne de bir değer şeması içeren bir nesne;
++ - `items` şeması olmayan ya da demet biçiminde bir `items` listesi olan bir dizi;
++ - farklı türlerde `patternProperties`;
++ - başka bir belgeye bir başvuru;
++ - özyineleme noktasında özyinelemeli bir başvuru, çünkü bir kayıt türü kendisini içeremez.
+
+@ 0 3 0 0f613d080e0ca65a0613e0c2a28fa5e4
++ Şemanın kökü özellikleri olan bir nesne olmalıdır. Bir dizi, yalın bir dize ya da başka bir belgeye
++ bir başvuru olan bir kök bir derleme zamanı hatasıdır. Kökün seçenekler sunduğu ve
++ bunlardan birinin böyle bir nesne olduğu yerde sağlayıcı onu okur.
+
+@ 0 4 0 0c6aeccf75891a9715fc6a573792f0a4
++ Adı `notify`, `wait`, `toString` ya da `hashCode` gibi her JVM nesnesinin bir metodu olan bir özellik
++ adıyla seçilemez. `record.selectDynamic("notify")` aracılığıyla okunur;
++ sonucu alanın okunuşudur: onu `Record.Field[T, Json.Provider.Error]`'a dönüştürün; o da
++ kapsamdaki `Tactic`'e uygulanır.
+
+@ 0 2 0 17fdc1fd4427429e1eca482b9517393e
++ Bir ağ ya da kimlik türünü adlandıran bir biçim, kaydın kullanıldığı yerde o alanı temsil eden
++ tür hangisiyse o olarak okunur; tür, arayüzü içe aktarılarak seçilir:
+
+% 2 1 0 01cd9f6d396414c115572208007398d7
+
+% 0 1 0 1f44cd52edfe79f606866f1b941ba69c
+
+@ 0 2 0 116ce27ee3a2844505d9d4efe72b0025
++ column  Arayüz
++ column  Okunduğu tür
+
+% 0 1 0 10254ea3d21cf0cc0af60dc796198912
+
+% 0 1 0 1137a414307746741319a08ef1ffc030
+
+% 0 1 0 00ee2832c1a3caf51a4ed95e43ab9190
+
+% 0 1 0 1a087645d227a3ff15a4795c272b34ef
+
+% 0 1 0 145e8f8bd5b6d92e1ab4a01fb045a38f
+
+% 0 1 0 11c5ba27cf4cee8113e47c280b17bedf
+
+% 1 1 0 04169dd79f59b3391b2fbdfe21ac5154
+
+@ 0 3 0 034252882f3767e40c8405a248743b14
++ Böylece `emailAddressInterfaces.soundnessEmailAddress` içe aktarıldığında `record.email` bir
++ `EmailAddress` olur. Bu türler [Ağ adresleri](network-addresses.md) ve [UUID'ler](uuid.md) bölümlerinde
++ açıklanır.
+
+@ 0 3 0 0b2c19c3a5ca97980bbee8ddc9ecce10
++ Bir sağlayıcı, `record`'un yanında bir `tuple` metodu bildirerek, aynı şekilde öğelerinin hepsi kurulduğunda okunan
++ `(name: Text, children: List[(weight: Double)])` biçiminde adlandırılmış bir demet de üretebilir.
++ İki biçim ve aralarındaki farklar [Kayıtlar](records.md) bölümünde açıklanır.
+
+@ 0 1 0 116be6dcf1ff8f5f0f4a3041ce357f81
++ ### Tarihler ve zamanlar
+
+@ 0 2 0 1deb429ad66c076d1288d998f133294c
++ [Zaman](time.md) bölümünün zamansal türleri, bir içe aktarma nasıl olacağını söyleyene dek JSON'da kodlanmaz. Bir
++ `Instant` ve bir `Duration`, her biri tam sayı milisaniye olarak taşınır:
+
+% 2 1 0 13313148008e62a2095ec5b71e394dd1
+
+% 0 1 0 066af33ea28da16407b361b7f58d7b83
+
+% 0 1 0 02fa7970ce542ee00a45e4eae767e9b6
+
+% 0 1 0 06185a5253148f2719efd78d71ae68e5
+
+% 1 1 0 09685225c1b85db11f691b4145e1defb
+
+% 3 1 0 0bad28b9cf6cb74209d83006112da371
+
+% 4 1 0 07171b53b1bfa3450a1902eeaece11e3
+
+% 5 1 0 01dc00e981176e0d0b474dc539e43137
+
+% 0 1 0 0384d4cf2c1b5d08054510f2f157bb07
+
+% 0 1 0 15164b75a7bde5001f636d31e5053620
+
+% 1 1 0 142ea4a9ab569d2019c919d9d17d75b5
+
+@ 0 2 0 0a14d6858460fa3608b75f1eebd3566a
++ `encodables` ve `decodables` paketlerinin her birinde iki tür için de bir örnek vardır; `parsables` ise
++ [doğrudan ayrıştırıcıların](#skipping-the-tree) kullandığı örnekleri içerir.
+
+@ 0 1 0 1d200fdff0f57b750d1972441b4632cd
++ ### HTTP üzerinden JSON
+
+@ 0 3 0 1df0403bb111d9321f91bea20d820f2e
++ Bir `Json` değeri, `application/json` olarak gönderilen bir istek gövdesi ve bir yanıt gövdesidir.
++ [HTTP istemcisi](http-client.md#posting-a-body), `postables.jsonPostable` içe aktarıldığında
++ bir tane gönderir ve yanıtın metni yeniden `Json` olarak okunur:
+
+% 2 1 0 048415d25cbd98f40dbabf7ed9818a7c
+
+% 3 1 0 0d576341a49590d7079407738cd5afec
+
+% 4 1 0 1bd66711d4a4bb9b0703202274eb34db
+
+% 0 1 0 043dfcd8bd81c19b0632f778285bd52b
+
+% 0 1 0 08a1699a28eaa36e15c02fc5fa78fa3d
+
+% 0 1 0 0ef43ebb468b6866066a6976c6eee4e9
+
+% 0 1 0 0189ca70729c68090dc6a72473b09ed5
+
+% 0 1 0 04c370b82515acc8175229615827ab1a
+
+% 0 1 0 19cba9ddeeadffe81275bcd7104b12bb
+
+% 0 1 0 1ebac3e5289590fe06ac499de428750a
+
+% 1 1 0 1d2b256110c4f62214f8a74015d7ecf5
+
+@ 0 3 0 1b82fe0c58bc5aac04d101c3fe28e7c2
++ `servables.jsonServable` içe aktarıldığında bir [HTTP sunucusu](http-server.md#responses) bir isteğe
++ aynı şekilde bir `Json` değeriyle yanıt verir. İki katman arasında yapıştırıcı kod gerekmez:
++ yukarıda açıklanan kodlayıcılar ve çözücüler değerleri karşıya taşır.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### İlgili konular
+
+@ 0 7 0 1af7947b54b3e03e151d10ce1d9214af
++ - [YAML](yaml.md), [XML](xml.md), [CBOR](cbor.md), [TEL](tel.md) ve [CSV](csv.md) aynı
++   `read`, `as` ve `in` dağarcığını kullanır; böylece biriyle çalışan bir case class diğerleriyle de çalışır.
++ - Bir case class için kodeklerin nasıl üretildiği [Türetme](derivation.md) bölümünde açıklanır.
++ - [Çözme](decoding.md), tek bir metin değerini bir tür olarak okumayı ele alır.
++ - [Hatalar](errors.md), bir `Json.Error`'ın ne yapacağına karar veren stratejileri ele alır.
++ - [Optikler](optics.md), derin güncellemeler için kullanılan mercekleri ele alır.
++ - [Kayıtlar](records.md), bir şemanın sağladığı türlü kayıtları ele alır.

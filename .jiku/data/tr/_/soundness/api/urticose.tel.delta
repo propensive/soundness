@@ -1,0 +1,2320 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1f418631adc3fa321304fa486e32890a
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 116504c699c7cdf81e6527e42ac1203d
++ info   bir ağın tanımlayıcıları — ana bilgisayar adları, IP adresleri, URL'ler, e-posta adresleri, portlar, MAC adresleri ve DNS adları — türlendirilmiş değerler olarak
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 1220c0dd2e9cc1c317dafffe3f62e8d8
++     _Urticose_, bir ağın her tanımlayıcısına kendi türünü verir ve onu mümkün olan en erken
++     anda doğrular: bir sabit değeri kod derlenirken bir interpolatör aracılığıyla, metni ise
++     çözüldüğü anda `as[T]` aracılığıyla. Bu nedenle bir `Hostname`, bir `Ipv4` ya da `Ipv6` adresi, bir
++     `HttpUrl`, bir `EmailAddress`, bir `Port` ya da bir `MacAddress`, nerede tutulursa tutulsun
++     biçimce geçerli olduğu bilinir; parçaları da türlendirilmiştir: bir URL'nin ana bilgisayarı bir `Hostname | Ipv4 | Ipv6`
++     (`Host` takma adı), portu bir sayıdır ve bir portun türü, taşıma protokolünü (`Port over
++     Tcp`) ve bir sabit değer için numarasını (`Port over Tcp of 25`) kaydeder.
+
+% 2 1 0 0ab03ee58399ecda171abc34e33b39c2
+
+% 3 1 0 1e0aabc3413b847b0276c60d0f55c33c
+
+% 4 1 0 11676a519ac5a7bd04dd4c371fc179ca
+
+% 0 1 0 15125322f5497eff1079082c899bfe0e
+
+% 0 1 0 0d48e01a9943a6bd1d2913f4fed30813
+
+% 0 1 0 194a8b6ffbcef9a9011608c6e2271504
+
+% 0 1 0 15b1ba49a06ae8691fe04326f4460332
+
+% 0 1 0 1c42675ee2c8b45d0afc163bd3b0c79b
+
+% 0 1 0 01b56145648e15dd09dd2f08894ab3b0
+
+% 0 1 0 093679b08e5e3e5e1950e01078724eb9
+
+% 1 1 0 0fd76cd241661c7d17fddbfd81ed2707
+
+@ 0 2 0 163d8cd7e1e5b0091286649a3674b0fd
++     Geçerli olmayan bir değer, yazıldığı yerde bir derleme hatasıdır (`ip"192.168.0.0.0.1"`
++     derlenmez) ve uymayan metin, neyin yanlış olduğunu adlandıran türlendirilmiş bir hata bildirir:
+
+% 0 1 0 16c7816fe60d61af1c57b05931172699
+
+@ 0 2 0 1b32fb46ae62572e0aba09b736bf767a
++     `Port.Error` ya da `Dns.Error`; her birinin, bir programın yalnızca reddetmek yerine
++     raporlayabileceği bir `Reason` değeri vardır.
+
+@ 0 5 0 1cc8483c15b6610200fce1dd83f9ef96
++     Ağ **erişimi** bir yetenektir. Ağa ulaşan bir metot, bağlamsal parametre olarak bir `Online`
++     (ya da üst türü `Internet`) alır; bir program bu yeteneği
++     `internetAccess.online` given'ını adıyla içe aktararak verir ya da `internet(true)` ile kapsamlar ve
++     `online` ile sınar; `internetAccess.offline` ise yeteneği reddeder ve yetenek istendiği anda
++     `Internet.Error` bildirir.
+
+@ 0 1 0 02e881c0e2bfbd4a1c37c9b9fc5586eb
++     Kütüphane dört kaynak kümesine ayrılmıştır:
+
+% 0 1 0 0d083d63cac4d0f505b64e25c195a899
+
+@ 0 11 0 0977569d28eb8e1b14d422a54af86ca3
++       `MacAddress`, `EmailAddress`, `Tcp`, `Udp` ve `Quic` ile `Port`, `Endpoint` ve
++       `on` genişletmesi, `NetworkInterface`, `Internet`/`Online` ve `internetAccess` paketi
++       ile `ip"…"`, `subnet"…"`, `mac"…"`, `tcp"…"` ve `udp"…"` interpolatörleri.
++     - `urticose.url` — `HttpUrl` ile `Url`, `Scheme`, `Authority`, `Origin`, bir URL'nin yolunun
++       üzerinde yaşadığı `Www` düzlemi ve `url"…"`, `host"…"` ve `email"…"` interpolatörleri.
++     - `urticose.ansi` — bir URL'yi terminalde altı çizili ve renkli gösteren `teletypeables.urlTeletype`
++       given'ı ve rengi için `UrlPalette`; URL'leri ayrıştırmanın ANSI yığınını
++       içeri çekmemesi için ayrı tutulur.
++     - `urticose.dns` — `Dns`: RFC 1035'in adlar, sorular, kayıtlar ve iletiler sözcük dağarcığı,
++       bunların aktarım kodeği, platform çözümleyicisi aracılığıyla `Dns.resolve`, `dns"…"`
++       interpolatörü ve `dnsName` ile `reverseName` genişletmeleri.
+
+@ 0 6 0 1a7f1a9c1fc6dd44011d5efe92e00a63
++     Her şey `soundness` şemsiye modülüne dışa aktarılır ve seçim paketleri
++     (`internetAccess`, `teletypeables` ve urticose'un türlerini anticipation'ın ağ alanlarının
++     temsilcileri olarak adlandıran `emailAddressInterfaces`, `hostnameInterfaces`,
++     `ipAddressInterfaces` ve `urlInterfaces` paketleri) şemsiye modülün kendi paketleriyle birleşir; böylece kullanıcı
++     `import soundness.*` yazar ve ardından bir given'ı adıyla içe aktarır: `import soundness.*`
++     tek başına bir paketten hiçbir given getirmez.
+
+% 0 1 0 148c71fca26a9b4f1c2d31d1a31f0e8e
+
+% 0 1 0 05c41d843477be191ff24189315fde53
+
+% 0 1 0 05c41d843477be1b1ff24189315fde55
+
+% 0 1 0 05f9d66e3e297b6611e47ad40641c494
+
+% 0 1 0 1c48f55aef7b5f5f1085e369ad7b19bd
+
+% 0 1 0 0293a070f9126adc157138b1dc4d75b4
+
+% 0 1 0 0f976edc08f6f4d016bdd678c4cd7f62
+
+% 0 1 0 1e22744ad5c3fc1e140c9c740e18b39c
+
+% 0 1 0 12f2b0e624e2ec9a0f85c901ef8e9d80
+
+@ 0 1 0 0b554cec81cf219a1f43cfec0a50e9ae
++ entry .Hostname   bir DNS ana bilgisayar adı: her biri bir etiketin kurallarına tabi, noktayla ayrılmış etiketler
+
+% 1 1 0 02d1937024dd1f19090bc283e7e80626
+
+@ 0 5 0 0d845d903bf1ce1303054ea9fa765d76
++       Bir `Hostname`, `DnsLabel`'lardan oluşan bir dizidir; `host"www.example.com"` olarak yazılır (kod
++       derlenirken denetlenir) ya da metinden `as[Hostname]` ile çözülür; bu da metin bir kuralı çiğnediğinde
++       `Hostname.Error` bildirir: her etiket yalnızca harf, rakam ve `-` içerebilir,
++       `-` ile başlayamaz, boş olamaz (dolayısıyla baştaki, sondaki ya da art arda noktalar olamaz) ve
++       63 karakteri aşamaz; adın tamamı ise 253 karakteri aşamaz.
+
+% 2 1 0 0b2f069e38b1d890057658383f76cb0d
+
+% 3 1 0 1b2c0f524079cfdd09c7057d748ebdea
+
+% 4 1 0 01a3211c26f711621a5b58d6a6b839ca
+
+% 0 1 0 023a8a9a1fba855e1775e4c576b77950
+
+% 0 1 0 1191d8fb5c0eca371c092caa7f2f1a32
+
+% 0 1 0 0e97cc324587fc56137908d7f20ca80a
+
+% 0 1 0 044332cb4c5c46511acf3ffdbe639bcc
+
+% 1 1 0 17fa50bf8012087d025ad3914657f793
+
+@ 0 4 0 0ae0767731571fbf0d74165e574ecd50
++       Bir ana bilgisayar adı (`Ipv4` ve `Ipv6` ile birlikte) bir `Host`'tur ve dolayısıyla bir `Authority`'nin ana bilgisayarı ya da bir
++       `EmailAddress`'in alanı olabilir; `Remotable`'dır, bu yüzden `host"example.com" on tcp"80"` bir
++       `Endpoint` oluşturur; `urticose.dns` içinde ise `dnsName` onu bir `Dns.Name`'e dönüştürür ve
++       `Dns.resolve` onu sorgular. `Localhost`, `localhost` ana bilgisayar adıdır.
+
+% 0 1 0 0c17a5a73d00793100852bdb0e70c4aa
+
+% 1 1 0 1daabedd519a17d319b503088f3d0b86
+
+% 0 1 0 191c558889d69bd7038679cecdb1be9b
+
+@ 0 8 0 04e204b0af177f3b07530e0c590f10b9
++   entry .showable   bir ana bilgisayar adını noktalarla birleştirilmiş etiketleri olarak gösterir
++   entry .inspectable   gösterilen biçimle aynı olan bir hata ayıklama gösterimi
++       Noktalı etiketler bir ana bilgisayar adını bir bakışta tanıtır, bu yüzden incelemenin süslemeye ihtiyacı yoktur.
++   entry .decodable   metinden bir ana bilgisayar adı okur, geçerli değilse `Hostname.Error` bildirir
++       Bir `Tactic[Hostname.Error]` gerektirir; given onu yakalar.
++   entry .encodable   bir ana bilgisayar adını gösterilen biçimle aynı olarak metne kodlar
++   entry .toExpr   bir ana bilgisayar adını, onu oluşturan makrolar için alıntılanmış bir ifadeye yükseltir
++   entry .Error   metin geçerli bir ana bilgisayar adı olmadığında bildirilir
+
+% 1 1 0 0714ae2414d6e0581c160c423936e759
+
+@ 0 4 0 1b09a6c498889db21215a63b9766c42c
++         Hata `↯/s.100.10`: _the hostname is not valid because `reason`_. `as[Hostname]` tarafından
++         (`Hostname.decodable` aracılığıyla) ve bir derleme hatası olarak `host"…"` tarafından bildirilir. `#text`,
++         çözülen metnin tamamıdır ve `#reason` onda neyin yanlış olduğunu söyler.
++     entry .Reason   bir ana bilgisayar adının neden reddedildiği
+
+% 1 1 0 07267db68bb492a017b09078300a0c7a
+
+@ 0 1 0 1c0d28225d048060046c1435a26e98fe
++           Her biri `Reason.communicable` aracılığıyla bir iletiye sahip, beş numaralı durumdan oluşan bir enum:
+
+% 2 1 0 1eccaa884bfbf7d200090d1a13eb3345
+
+@ 3 1 0 0b84e8d5da6bd1ce02c95b785bda385b
++           column  Durum
+
+% 4 1 0 1b49c1aa912683ca1c9679d086563572
+
+@ 5 2 0 099eadb46c13e2d51a1cff0e35ebf512
++           column  İleti
++           column  Not
+
+% 0 1 0 08ddecea11973dc40fb172d4908a2751
+
+% 0 1 0 1cf036355abbd8ef19dc240bbd959fe5
+
+@ 0 2 0 08c7a5ec3bf894940c8e52efb00d725c
++           row  `InvalidChar(char)`  3  _the character `char` is not allowed in a hostname_  harf, rakam, `-` ya da `.` dışındaki her şey
++           row  `EmptyDnsLabel(n)`  4  _a DNS label cannot be empty_  baştaki, sondaki ya da art arda bir nokta; `n`, ondan önce kaç etiket geldiğidir
+
+% 0 1 0 004525f14560fbfb0bf739b9e4e853bf
+
+% 1 1 0 1269cc32fea910be1cd19fef52b7022e
+
+@ 0 4 0 0788f480703849790154763f1dd390dd
++       entry .communicable   her nedeni bir ileti olarak gösterir
++     entry #text   çözülen metin
++     entry #reason   neden reddedildiği
++   entry #dnsLabels   ana bilgisayar adının etiketleri, en soldakinden başlayarak sırayla
+
+@ 0 1 0 0260d9a662588b861dd23b95649936c1
++ entry .DnsLabel   bir ana bilgisayar adının noktalar arasındaki bir etiketi
+
+% 1 1 0 08228439ee9abcec0cc0c8ef95dc6a88
+
+@ 0 5 0 0234e7a8a68a52841d4b4d42cf6e5d86
++       `Text` üzerinde bir opak tür; `DnsLabel(text)` ile oluşturulur ve `text`
++       genişletmesiyle geri okunur; oluşturulurken doğrulanmaz, çünkü `Hostname.parse` onu zaten
++       bir etiketin kurallarına tabi tutmuştur. Bir `Hostname` bunlardan oluşan bir dizidir ve `Hostname#dnsLabels`
++       onları geri verir. Metni olarak `Showable`'dır. `text` genişletmesi, opak türün evi olan
++       `urticose.internal.Opaques` içinde bildirilmiştir.
+
+@ 0 2 0 149d93af236bea6208dcc1b534afe441
++       Companion nesnesinin üyeleri, türün dışa aktarıldığı `internal.Opaques.DnsLabel` içinde
++       bildirilmiş ve orada belgelenmiştir.
+
+@ 0 5 0 0cb62a217487edf5027bba8f04992424
++ entry .Host   bir ana bilgisayar adı ya da bir IP adresi: `Hostname | Ipv4 | Ipv6`
++     Bir `Authority`'nin ana bilgisayar kısmının ve `Url#host`'un türü: bir ana bilgisayarın olabileceği
++     üç şey. Bir `Host`, bir IPv6 adresini bir URL'nin yaptığı gibi köşeli parantez içine alan (`[::1]`) `Ipv6.hostShowable` aracılığıyla
++     `Showable`'dır ve metinden `Ipv6.hostDecodable` aracılığıyla çözülür; bu önce IPv6'yı,
++     sonra IPv4'ü, sonra bir ana bilgisayar adını dener ve hiçbiri uymadığında `Hostname.Error` bildirir.
+
+% 2 1 0 1fd1199b13629da41b2c64faeec537b6
+
+% 3 1 0 1e7c6e3be7c2aa0900e9d3614bb5cd14
+
+% 4 1 0 07dffd1e2c7bce89186f2aedba7ac82e
+
+% 0 1 0 0f1f3bc8f1fe1b271a4df534379803b9
+
+% 0 1 0 1a82bb9746851ac60d44959b8dc174b7
+
+% 1 1 0 0f6b44ce2883492410adfdbb2ceace6a
+
+@ 0 1 0 0a500c320ba9a7e90eda1deb99f96892
++ entry .Localhost   `localhost` ana bilgisayar adı, bir değer olarak
+
+@ 0 5 0 032ffd7daf5eb7990ddbe50253108ab7
++ entry .host   `host"…"` interpolatörü: kod derlenirken denetlenen bir ana bilgisayar adı
++     `host"www.example.com"` bir `Hostname`'dir ve geçerli bir ana bilgisayar adı olmayan metin,
++     `Hostname.Error` iletisini taşıyan bir derleme hatasıdır (`host"www..com"` için `[↯/s.100.10.4] the hostname is not
++     valid because a DNS label cannot be empty`). İnterpolatör hiçbir
++     yerine koyma almaz. `urticose.url` içinde bildirilmiştir.
+
+@ 0 1 0 184a7af67c3bcdaf13d768d39009cff5
++ entry .Ipv4   bir IPv4 adresi: `Int` üzerinde bir opak tür olarak dört sekizli
+
+% 1 1 0 1397a9c3c02cf37902dba68c482d42a3
+
+@ 0 5 0 100e7f6df11f0a78065e0f9b16476af4
++       Bir `Ipv4`, `ip"192.168.0.1"` olarak yazılır (kod derlenirken denetlenir), sekizlilerinden
++       `Ipv4(192, 168, 0, 1)` ile ya da paketlenmiş bir `Int`'ten oluşturulur veya metinden
++       `as[Ipv4]` ile çözülür; bu da 0–255 aralığında, noktayla ayrılmış tam olarak dört sayı dışındaki her şey için
++       `IpAddress.Error` bildirir. Paketlenmiş 32 bitlik tamsayı üzerinde bir opak türdür, bu yüzden
++       bir tanesini tutmanın maliyeti bir `Int`'ten fazla değildir.
+
+% 2 1 0 1cbbef0122b687890dd9f44ecc28bd37
+
+% 3 1 0 0aeb47f2e3b6e6320b57ff38a0de8f6c
+
+% 4 1 0 12b1d6074061752515ecee729acb6331
+
+% 0 1 0 154720bbb34704e61b5f3e5ff7a2b6f2
+
+% 0 1 0 10103c3424d94c5406da9bf9b2aa16cb
+
+% 0 1 0 0c6189011fa79806024869bf4b889583
+
+% 0 1 0 14603657d197814f0ecdbfa9740b2e14
+
+% 0 1 0 07ec4e73dfdaeefd05d66ba0a726ec53
+
+% 0 1 0 0b310b990232361c13536d58a891d327
+
+% 1 1 0 077e0614f49729b81bbf33e5a64e5838
+
+@ 0 6 0 055c9356051e0ea2093100e7fafed29f
++       `byte0`, `byte1`, `byte2` ve `byte3` genişletmeleri sekizlileri okur, `int` paketlenmiş
++       tamsayıyı verir, `subnet(size)` bir önek uzunluğunun `Ipv4Subnet`'ini oluşturur (ana bilgisayar
++       bitlerini maskeleyerek) ve `bytes` dört sekizliyi ağ sırasıyla `Data` olarak verir; bunlar opak türün evi olan
++       `urticose.internal` içinde bildirilmiştir. Bir adres ayrıca `Data`'ya kodlanır ve ondan çözülür
++       (`in[Data]`, `data.as[Ipv4]`); bir çözümleyicinin ya da bir DNS `A` kaydının taşıdığı biçimde.
++       `ip"…"` interpolatörü her iki aileye de hizmet eder ve sonuç türünü sabit değerden alır.
+
+@ 0 2 0 16786b3223395cb409e5b835a15f5c23
++       Companion nesnesinin üyeleri, türün dışa aktarıldığı `internal.Opaques.Ipv4` içinde bildirilmiş
++       ve orada belgelenmiştir.
+
+% 1 1 0 08bc73b8c9888ccc071b986148dd75cb
+
+% 0 1 0 036fbcdd1fc3de900fe78555ee143dcf
+
+% 1 1 0 19269d2e30d83ace1ec71c28f51214ff
+
+% 0 1 0 0c935015a86a4548113d4ae9639bc016
+
+@ 0 1 0 1eb9cca84af2b23d1f2cc39eaf1d24f9
++ entry .Ipv6   bir IPv6 adresi: iki `Long` olarak tutulan sekiz adet 16 bitlik grup
+
+% 1 1 0 0c4ef0aa4a2d6f551e7e9525f2d05e84
+
+@ 0 6 0 0cef7cad97c4ae9a15ec98297fc9f2b7
++       Bir `Ipv6`, `ip"2001:db8::1"` olarak yazılır (kod derlenirken denetlenir), sekiz grubundan
++       `Ipv6(0x2001, 0xdb8, 0, 0, 0, 0, 0, 1)` ile oluşturulur ya da metinden
++       `as[Ipv6]` ile çözülür; bu da olağan gösterimi kabul eder — iki nokta üst üsteyle ayrılmış, her biri bir ila
++       dört onaltılık basamaktan oluşan (büyük ya da küçük harfle) en fazla sekiz grup ve sıfır gruplarından oluşan bir diziyi
++       temsil eden en fazla bir `::` — aksi hâlde `IpAddress.Error` bildirir. `#highBits`
++       ve `#lowBits` alanlarından oluşan bir case class'tır: ilk ve son dört grup, her biri bir `Long` içine paketlenmiştir.
+
+% 2 1 0 0159cffc295d34af0477aec65246a794
+
+% 3 1 0 1fe8e13347dcc3b20bdf3e65d05e088e
+
+@ 0 1 0 1b01a1fb080d1d5f12672135473c66b1
++         label Tam olarak yazılmış bir adres
+
+% 1 1 0 1ac6549c56f97d651369bb4a51029cff
+
+% 2 1 0 06e5d82ff5751e820a182ba6c519beda
+
+% 3 1 0 087d573bd6cc2ce01abc8447d1bcd9b7
+
+% 5 1 0 05bbbec1433e4e7f198a793a06edc44b
+
+% 1 1 0 0bbad1a2ee38dc87187a4bab5f1a4ab0
+
+@ 0 1 0 18fdb32cf0d7c1f80175d1907aa392b6
++         label Gösterilirken her gruptaki baştaki sıfırlar atılır
+
+% 1 1 0 0f3226c50b94dc0b16a92d4a79b5f8be
+
+% 2 1 0 11a678d15537153313f39ead5a5e61fa
+
+% 3 1 0 179cf04842a809c60da40b7a68a1c75f
+
+% 5 1 0 0d6de5a7d967f63410fd9176989d4833
+
+% 6 1 0 0af45de1b267ee061f6c372cba6f78f9
+
+% 1 1 0 042974ad9aed2fc80259bda4ec618a39
+
+@ 0 1 0 1895a8728a3ebfc115613315f3516a54
++         label Sıfır gruplarından oluşan en uzun dizi `::` olur
+
+% 1 1 0 039d14ac6394a01d0df41cea68ecad6b
+
+% 2 1 0 1de0acc509ad90280d2ed19241009f45
+
+% 3 1 0 01e693f727627c1208152e8e9fb05ad7
+
+% 5 1 0 17e085410a30485d15d0658dd0fa9c9a
+
+% 6 1 0 16edf6390d36c95d0c5736a4c4daf86d
+
+% 0 1 0 0cb352ab3933ff110a9d4706de0a1e09
+
+% 0 1 0 0a9042217fd85dc2113952c5b94d31a6
+
+% 1 1 0 0bbe74f26e32c77d0ddf0bee4d9231e1
+
+% 2 1 0 04bf44d6831aa65b05d39919865b7d3e
+
+@ 0 5 0 1c32e1ed09aeb8e016c32c358296787d
++       `subnet(size)` genişletmesi bir önek uzunluğunun `Ipv6Subnet`'ini, `bytes` ise
++       on altı sekizliyi ağ sırasıyla verir; ikisi de `urticose.internal` içinde bildirilmiştir. Bir adres
++       `Data`'ya kodlanır ve ondan çözülür (`in[Data]`, `data.as[Ipv6]`); bir DNS `AAAA` kaydının taşıdığı
++       biçimde. Companion nesnesi ayrıca `Host` birleşimi için `hostShowable` ve
++       `hostDecodable` given'larını tutar, çünkü bir birleşimin kendine ait bir companion nesnesi yoktur.
+
+@ 0 2 0 0b65fa92247218be117e7da36a7f6a03
++       Alanları ve companion nesnesinin üyeleri, dışa aktarıldığı `internal.Ipv6` içinde bildirilmiş
++       ve orada belgelenmiştir.
+
+% 1 1 0 08bc73b8c9888cca071b986148dd75c9
+
+% 0 1 0 0f6557a52016eece0179d63a6b1cc554
+
+% 1 1 0 1fe006927a9e66eb18b47f3eea779bbf
+
+% 1 1 0 1bf5804795a83837040d6cc714c0e886
+
+@ 0 7 0 03c83972d509ae36168461f54b6acbde
++ entry .ip   `ip"…"` interpolatörü: kod derlenirken denetlenen bir IPv4 ya da IPv6 adresi
++     `ip"192.168.0.1"` bir `Ipv4`, `ip"2001:db8::1"` ise bir `Ipv6`'dır: interpolatör
++     transparent'tır, bu yüzden sonuç, sabit değerin ailesinin verdiği türe sahiptir; bu aile
++     metnin bir nokta içerip içermediğine göre seçilir. Geçersiz bir adres,
++     `IpAddress.Error` iletisini taşıyan bir derleme hatasıdır ve çalışma zamanında çözmeyle aynı denetimler uygulanır: IPv4 için
++     0–255 aralığında dört grup; IPv6 için en fazla sekiz grup, en fazla bir `::` ve her birinde bir ila dört
++     onaltılık basamak.
+
+% 2 1 0 1074895ce5ffe09101ab2ec92ec70360
+
+% 3 1 0 0bb410e2eda1360f1bbb2ff963626f26
+
+% 0 1 0 1780718de55be95913cb49126f135a90
+
+% 0 1 0 0bd465d539c8977d1fb78837f7a7a8d0
+
+% 0 1 0 086248c459b71086199f493ce7309e51
+
+% 1 1 0 0200e2b6e7797ad50011d281c79a60e7
+
+@ 0 1 0 17f0615dcfc7f31e0ec657bc1463e6d1
++     İnterpolatör hiçbir yerine koyma almaz.
+
+@ 0 1 0 03b214476e1d3d530db6f08b5a66a89d
++ entry .IpAddress   geçerli olmayan bir IP adresi ya da alt ağ için bildirilen `IpAddress.Error`'ın evi
+
+% 1 1 0 06a7c7ae95291683109da851ba103b21
+
+@ 0 3 0 00225afe6805eb931322755f1f4f274e
++       `IpAddress`'in kendine ait örnekleri yoktur: her iki adres ailesinin ve her iki alt ağ türünün
++       bildirdiği hatayı tutar, böylece ikisinden birini çözen bir program tek bir türü işleyebilir.
++   entry .Error   metin ya da baytlar geçerli bir IPv4 ya da IPv6 adresi veya alt ağı olmadığında bildirilir
+
+% 1 1 0 04ff2270d76ef0140863c6e880a504aa
+
+@ 0 5 0 16d60a8b80600ff81911f75fe768d189
++         Hata `↯/s.100.2`: _the IP address is not valid because `reason`_. `as[Ipv4]`,
++         `as[Ipv6]`, `as[Ipv4Subnet]` ve `as[Ipv6Subnet]` tarafından, `Data` kod çözücüleri tarafından ve bir
++         derleme hatası olarak `ip"…"` ile `subnet"…"` tarafından bildirilir; ayrıca adres kısmı hatalı olan bir
++         `EmailAddress.Error` ya da `Url.Error`'ın nedeni olarak da sarmalanır.
++     entry .Reason   bir adresin ya da alt ağın neden reddedildiği
+
+% 1 1 0 06c750aa8773125504d05b57176f0443
+
+@ 0 1 0 165ffb493d7b991b1fc492d79ba9344c
++           Her biri `Reason.communicable` aracılığıyla bir iletiye sahip, on dört numaralı durumdan oluşan bir enum:
+
+% 2 1 0 04d9bef35f394dad0f67439b33491f7c
+
+@ 3 1 0 11fe3c28f01b50eb05b7383e8dcb8dfb
++           column  Durum
+
+% 4 1 0 17d7316d6c4ef78019dbca79dd0725ef
+
+@ 5 2 0 0ea022ecbb6cd26f08a398528328d9d6
++           column  İleti
++           column  Not
+
+% 0 1 0 0b772e268b44790809be8c4cd65641fe
+
+% 0 1 0 0d3cdacdbfe4ee960d2283bd8b96a587
+
+% 0 1 0 1d4f7f12e1d7ee0319c13b68452c171f
+
+% 0 1 0 0990801b41e8752204630a76d50a3f90
+
+% 0 1 0 0553692c4541364d1a0c407d0cac27f4
+
+% 0 1 0 038386ecf19ac7af1e6af30bdd3c581a
+
+% 0 1 0 060427d7dafab695030d131f65e26e69
+
+% 0 1 0 1191a54a761b991c0f41dd364b245bc8
+
+% 0 1 0 1665e188fd142ca702eff30df0e9dfdb
+
+% 0 1 0 06576b746527411b1a909a896eabdf24
+
+% 0 1 0 0ba88aae8531088813260240f44dd740
+
+@ 0 1 0 05553ac2dfa5f71c05b4f14bcd11d222
++           row  `SubnetWrongFormat(count)`  12  _the subnet contains `count` slash-separated parts instead of 2_  tam olarak bir `/` içermeyen metin
+
+% 0 1 0 18758d597096186d0a53f12a27a1b146
+
+% 0 1 0 0b5b8ce500bc24c90d42098bad46e022
+
+% 1 1 0 14618a3977d7842c1384305b4ed88b6e
+
+@ 2 2 0 03ffa28bc5e0eacc0b67c37547f7e292
++       entry .communicable   her nedeni bir ileti olarak gösterir
++     entry #reason   adresin neden reddedildiği
+
+@ 0 1 0 1ce37710aa8b80360b213b5c42918401
++ entry .Ipv4Subnet   bir IPv4 ağı: bir adres ve bir önek uzunluğu, `192.168.0.0/24` gibi
+
+% 1 1 0 16c9b986f1ce640f06bec600eaab504e
+
+@ 0 4 0 13157cc95acb9c211cfc4b610810d6ed
++       Bir `Ipv4` üzerinde `address.subnet(size)` ile oluşturulur, `subnet"192.168.0.0/24"` olarak yazılır ya da
++       metinden `as[Ipv4Subnet]` ile çözülür. Önekin altındaki ana bilgisayar bitleri oluşturma sırasında
++       maskelenerek atılır, böylece özensizce yazılmış bir alt ağ yanlış yorumlanmak yerine
++       düzeltilir: `subnet"255.123.143.0/12"`, `255.112.0.0/12` olarak gösterilir.
+
+% 2 1 0 0d348b526c2d5287133cf50fd08bc2c9
+
+% 3 1 0 153da04db06593ad1c57ff0c9530128b
+
+% 4 1 0 0f7651e6c290fbfd1d06ed273f21f4a5
+
+% 0 1 0 08e9363568b4fff01e339b455343990e
+
+% 0 1 0 15d3598f31c7d146183d7cce30e71385
+
+% 0 1 0 19124db33bbd3803041795a95eff3145
+
+% 1 1 0 096bb1b0620245db1ad716b58f875768
+
+@ 0 2 0 0ad9a8236ecf23760bcb8bdfdb412c22
++       Alanları ve companion nesnesinin üyeleri, dışa aktarıldığı `internal.Ipv4Subnet` içinde
++       bildirilmiş ve orada belgelenmiştir.
+
+% 1 1 0 0f2887955e81b4f50536d6c276f47571
+
+% 1 1 0 0ef3b0a8bc435780160c5d427f96ecdf
+
+@ 0 1 0 0788d685e0f454f413b0b7d6bf2e87a4
++ entry .Ipv6Subnet   bir IPv6 ağı: bir adres ve bir önek uzunluğu, `2001:db8::/32` gibi
+
+% 1 1 0 0c62a393e276370710808e84ac62cd51
+
+@ 0 3 0 0d3058eed093b5021bd7e4b8d96ac1d0
++       Bir `Ipv6` üzerinde `address.subnet(size)` ile oluşturulur, `subnet"2001:db8::/32"` olarak yazılır ya da
++       metinden `as[Ipv6Subnet]` ile çözülür. Önekin altındaki ana bilgisayar bitleri oluşturma sırasında
++       maskelenerek atılır.
+
+% 2 1 0 153c7db77f48228d0af531e6800a9bd5
+
+% 3 1 0 0e385378cb9f077a0c1e070c1f0ff311
+
+% 4 1 0 1addcb2ea40b3bec1e75436d609ae7ea
+
+% 0 1 0 155f1dba7a98c2a11ecb3b94e38b0af8
+
+% 0 1 0 0ddbd45a445a93761989f3efca47f9af
+
+% 1 1 0 1496e28c2b067aee18a39f739485b64e
+
+@ 0 2 0 03d2c12185a65a090cd4e68dd959b9e2
++       Alanları ve companion nesnesinin üyeleri, dışa aktarıldığı `internal.Ipv6Subnet` içinde
++       bildirilmiş ve orada belgelenmiştir.
+
+% 1 1 0 0f2887955e81b4f70536d6c276f47573
+
+% 1 1 0 170620ed0f81bb20066a52745833c5f2
+
+@ 0 6 0 14e0a00df4c4eea811beda726cb0cad4
++ entry .subnet   `subnet"…"` interpolatörü: kod derlenirken denetlenen bir IPv4 ya da IPv6 alt ağı
++     `subnet"192.168.0.0/24"` bir `Ipv4Subnet`, `subnet"2001:db8::/32"` ise bir `Ipv6Subnet`'tir:
++     interpolatör transparent'tır ve ailesini adresin bir nokta içerip içermediğinden
++     alır. Önek, ailenin aralığına (0–32 ya da 0–128) göre denetlenir, bu yüzden imkânsız bir
++     maske bir derleme hatasıdır (`[↯/s.100.2.9] … the prefix length 40 is not in the range 0-32`)
++     ve önekin altındaki ana bilgisayar bitleri maskelenerek atılır. Hiçbir yerine koyma almaz.
+
+% 2 1 0 0fc8ae0210ebd80b18c8209b21f802f5
+
+% 3 1 0 1e38c8c3b2f8a71403c4de011fd0e5c9
+
+% 0 1 0 1e2d1b5eee8e0cd103a85c4f54113ba7
+
+% 0 1 0 0ff5aeae7a24d70f022522b13d7908ab
+
+% 1 1 0 1da92bce7a79671901735aa10ebacacb
+
+@ 0 1 0 119b5ba6f3f98f1b15083fa19256eb48
++ entry .MacAddress   `Long` üzerinde bir opak tür olarak 48 bitlik bir donanım adresi
+
+% 1 1 0 168f4259717f1927093088f669e95b84
+
+@ 0 5 0 0ebddc65e64af0ed17cfb21507671e13
++       Bir `MacAddress`, `mac"01-23-45-ab-cd-ef"` olarak yazılır (kod derlenirken denetlenir),
++       altı bayttan `MacAddress(1, 2, 3, 4, 5, 6)` ile ya da paketlenmiş `Long` değerinden oluşturulur veya
++       metinden `as[MacAddress]` ile çözülür; bu da tire ile ayrılmış, her biri tam olarak iki
++       onaltılık basamaktan oluşan altı grup gerektirir ve aksi hâlde `MacAddress.Error` bildirir. Bir `NetworkInterface`,
++       donanım adresini bu türden bir değer olarak bildirir.
+
+% 2 1 0 0090bb2d89ac93db097bced85eb4ee58
+
+% 3 1 0 01ab155fb90978020c33535cbcf249ae
+
+% 4 1 0 0d9f77f16a17825d175e118d2074a05e
+
+% 0 1 0 18267b3475e997fa199eeb1058d81073
+
+% 0 1 0 10ef8df92103248818efedcac938ff70
+
+% 0 1 0 0c5139d98eab37820b16eedc88132e9f
+
+% 0 1 0 1c694421a6b60b2d1bb1944f53d16e9a
+
+% 1 1 0 1b1868f0aa1b2be907f95bbabcc82dda
+
+@ 0 3 0 0106ab0056a67cda06336eb73288c063
++       `byte0`'dan `byte5`'e kadar olan genişletmeler altı baytı okur, `text` tireli
++       küçük harfli biçimi verir ve `long` paketlenmiş değeri verir; bunlar opak türün evi olan
++       `urticose.internal.Opaques` içinde bildirilmiştir.
+
+@ 0 2 0 1caa8b66dd34a12b0b1c791b3971581b
++       Companion nesnesinin üyeleri, türün dışa aktarıldığı `internal.Opaques.MacAddress` içinde
++       bildirilmiş ve orada belgelenmiştir.
+
+% 0 1 0 0a2aaa7288ade74a03365721109c5dc9
+
+% 0 1 0 1fcc8aa11639e287101407a09d8cf774
+
+@ 0 3 0 0410c9327b32c54810e31533e333479a
++ entry .mac   `mac"…"` interpolatörü: kod derlenirken denetlenen bir MAC adresi
++     `mac"01-23-45-ab-cd-ef"` bir `MacAddress`'tir; tirelerle ayrılmış altı onaltılık basamak çifti
++     olmayan metin, `MacAddress.Error` iletisini taşıyan bir derleme hatasıdır
+
+% 0 1 0 147802a7127b7e8818b68be28b477362
+
+@ 0 1 0 14bcf9ebc9adb0c105589c877872bde7
++     its length is 1`). Hiçbir yerine koyma almaz.
+
+@ 0 1 0 1a03cba8cc77c8431a508bfa55d1ea8c
++ entry .Port   türü taşıma protokolünü ve bir sabit değer için numarasını kaydeden bir port numarası
+
+% 1 1 0 06681d45e254bca50239967d647ea98d
+
+@ 0 5 0 0a53d98f558f645215f9e73ac562b41b
++       Bir `Port`, `Int` üzerinde, `Port.Type`'ın iki tür üyesiyle inceltilmiş bir opak türdür:
++       `Transport` protokolü adlandırır, böylece bir `Port over Tcp` ile bir `Port over Udp` ayrı
++       türlerdir (`Tcp.Port` ve `Udp.Port` bunların takma adlarıdır); `Topic` ise sabit değer olan
++       numarayı taşır, böylece `tcp"smtp"` bir `Port over Tcp of 25`'tir. Bu nedenle bir sunucunun `Protocolic` given'ı
++       tür düzeyinde belirli portlara bağlanabilir.
+
+% 2 1 0 0c6f064e458e5fd80fba6ed2478293e2
+
+% 3 1 0 1415e32cb777aa660e1ec27047b9a108
+
+% 4 1 0 1a5bd1109e6ccaff01703d7f2276fc87
+
+% 0 1 0 01c66542172fc6a903d0a7f978e70cb3
+
+% 0 1 0 1d39205f2fcdcf7404bf1b845e7f5407
+
+% 0 1 0 13241ef96c92aff009a17337b3d6d058
+
+% 0 1 0 05f68ed9adbf24a70598dd04ff54768c
+
+% 0 1 0 0455913a8673c8661e755876f3787aa7
+
+% 0 1 0 12e3ad5acf245bee052634dedc90587d
+
+% 1 1 0 089220147d032e8e03b41c0a172e4f4e
+
+@ 0 7 0 1cfbe6f0f4ad54d9143d922faac80e2f
++       Numarasız `Port[Tcp]()`, bir yoklama soketini bağlayıp serbest bırakarak işletim sisteminden
++       geçici bir port ister; bir test sunucusunun ya da dinamik olarak bağlanan bir hizmetin ihtiyaç duyduğu
++       budur. Arada hiçbir şey onu ayırmaz, bu yüzden çağıranın portu kendisinin bağladığı durumlarda,
++       port 0'ı bağlayıp elde edilen portu okumak (`Service#port`) yarış koşulu içermeyen
++       seçenektir. `number` ve `privileged` genişletmeleri, opak türün evi olan
++       `urticose.internal.Opaques` içinde bildirilmiştir. Bir port `Showable`'dır ve numarası olarak
++       kodlanır; silindiği `Int` ile karıştırılmaması için `⌗25` olarak incelenir.
+
+@ 0 2 0 05a7e86426c48203163faabc8337082d
++       Companion nesnesinin üyeleri, türün dışa aktarıldığı `internal.Opaques.Port` içinde bildirilmiş
++       ve orada belgelenmiştir.
+
+% 0 1 0 1af5e829cc2d1ea118291a56ce1a568e
+
+% 0 1 0 15ea9630ca71b54f0aab9d865998fc4c
+
+% 0 1 0 119e57f8e05ed9f805483a87cfe0a5ae
+
+% 0 1 0 0c9305ffdea370a617cabdb75b5f4b6b
+
+% 1 1 0 0610235b3b522896030a38c064f2391c
+
+@ 0 6 0 009354d3e340eefe068c2790d7e0e297
++ entry .tcp   `tcp"…"` interpolatörü: numara ya da IANA hizmet adıyla, kod derlenirken denetlenen bir TCP portu
++     `tcp"443"` bir `Port over Tcp of 443`, `tcp"smtp"` ise bir `Port over Tcp of 25`'tir: bir ad,
++     kütüphaneyle birlikte gelen IANA hizmet adları kayıt defterinde, özellikle TCP
++     taşıması için aranır; bu yüzden yalnızca UDP üzerinden kayıtlı bir hizmet ya da bilinmeyen bir ad bir
++     derleme hatasıdır (`[↯/s.100.11] abcdef is not a valid TCP port`); 1–65535 dışındaki bir sayı
++     da öyledir (`[↯/s.100.5]`). Hiçbir yerine koyma almaz.
+
+% 2 1 0 028851b87af923fe1836b2a8ec62c491
+
+% 3 1 0 01cc181691ad257f0cb50b6ccea58bc2
+
+% 0 1 0 013d485072e3e3a101340c938db94623
+
+% 0 1 0 1e6c34de28060bec14bee712bd2c7a9c
+
+% 1 1 0 152cbbffa58c87ea01e5ab49db510231
+
+@ 0 3 0 046c00e8a15abf850e2c965735fd40b9
++ entry .udp   `udp"…"` interpolatörü: numara ya da IANA hizmet adıyla, kod derlenirken denetlenen bir UDP portu
++     UDP taşıması için `tcp"…"` gibidir: `udp"53"` ve `udp"domain"` her biri bir `Port over Udp
++     of 53`'tür ve yalnızca TCP üzerinden kayıtlı bir ad derlenmez (`[↯/s.100.11] docker is not a
+
+% 0 1 0 14e4299c2427a97b1a5b83fc67c98e3f
+
+% 2 1 0 17fa3294bff1a7801a5d793b89b65874
+
+% 3 1 0 1a43e8b0a17951810c527d11e770652c
+
+% 0 1 0 1fee05ff882ff2ef0296fb7b6b03bf37
+
+% 1 1 0 1f347a3d89f385150351a30c5d5faaba
+
+@ 0 1 0 0f57bf0c0c235a861e53cb5acbe43396
++ entry .Tcp   portlar ve uç noktalar için bir hayalet tür olarak TCP taşıması
+
+% 1 1 0 07d5634c687581da09f1ddb38882b200
+
+@ 0 3 0 0b79efe5fbf620531d3af277dda91990
++       `Tcp`, `Tcp.Port`'un kısalttığı ve `tcp"…"` interpolatörünün oluşturduğu bir `Port over Tcp`'yi
++       işaretler. Companion nesnesinin `allocatable` given'ı, port 0 üzerinde bir `ServerSocket` bağlayarak
++       `Port[Tcp]()`'nin kullanılmayan bir port bulmasını sağlar.
+
+% 1 1 0 05afc13a1179b1e007b9496ecb5084c1
+
+@ 0 4 0 0ba2d94070e316de093d907664f6d77a
++   entry .Port   `urticose.Port over Tcp` takma adı
++   entry .allocatable   `Port[Tcp]()` için kullanılmayan bir TCP portu bulur
++       Port 0 üzerinde bir `java.net.ServerSocket` bağlar, sistemin seçtiği portu okur ve onu
++       kapatır; port o anda boştur ancak ayrılmış değildir.
+
+@ 0 1 0 16ce0b3defd9c4601e5098d8476ed3fd
++ entry .Udp   portlar ve uç noktalar için bir hayalet tür olarak UDP taşıması
+
+% 1 1 0 13fa2c81a6900a0c1e8137eaae21095c
+
+@ 0 3 0 12e5fa111afa27350e0f9bb16f9e1ab7
++       `Udp`, `Udp.Port`'un kısalttığı ve `udp"…"` interpolatörünün oluşturduğu bir `Port over Udp`'yi
++       işaretler. Companion nesnesinin `allocatable` given'ı, port 0 üzerinde bir `DatagramSocket` bağlayarak
++       `Port[Udp]()`'nin kullanılmayan bir port bulmasını sağlar.
+
+% 1 1 0 0ed0ecd883422ceb087153687ee1d62d
+
+@ 0 4 0 086460762631ae071ca3c5287be8d818
++   entry .Port   `urticose.Port over Udp` takma adı
++   entry .allocatable   `Port[Udp]()` için kullanılmayan bir UDP portu bulur
++       Port 0 üzerinde bir `java.net.DatagramSocket` bağlar, sistemin seçtiği portu okur ve
++       onu kapatır; port o anda boştur ancak ayrılmış değildir.
+
+@ 0 4 0 0e85a9c4fd9b13e20c9c23ca709d8660
++ entry .Quic   portlar için bir hayalet tür olarak QUIC taşıması
++     QUIC, UDP üzerinde çalışır, ancak bir `Port over Quic`, bir `Port over Udp`'den ayrı bir türdür. Hiçbir
++     `Allocatable` örneği sağlanmaz, bu yüzden bir QUIC portu açık bir numara gerektirir:
++     `Port[Quic](443)`; `Port[Quic]()` ise derlenmez.
+
+@ 0 1 0 169bbd3a8660632f09f02f59b7784567
++ entry .Allocatable   işletim sisteminin kullanılmayan bir port bulabildiği bir taşıma
+
+% 1 1 0 0c0836d6e588908803530c4802cc04ff
+
+@ 0 5 0 178040430ee1d8510e282da67c7e31a0
++       `Port[transport]()`'un ardındaki tür sınıfı: `Tcp.allocatable` ve `Udp.allocatable`
++       onun örnekleridir; her biri port 0 üzerinde doğru türden bir yoklama soketi bağlar ve onu
++       serbest bırakır. Taşıma hayalet türüne göre anahtarlanmıştır, çünkü taşıma çalışma zamanında silinir
++       ve yoklama yine de doğru türden olmalıdır.
++   entry #unused   sistemin bir an önce boş olarak bildirdiği bir port numarası
+
+@ 0 1 0 084c41206e56edcb1b6946ea6c9655bb
++ entry .Service   çalışan bir sunucu: nasıl durdurulacağı ve bağlı olduğu port
+
+% 1 1 0 1d626b1c16ae8bef017c42039dfc67cf
+
+@ 0 6 0 131bb804325085800af80c33b989bb58
++       Sunucuların bir geri çağırmayla durdurulduğu platformlarda bir `Protocolic` sunucunun (ve `serve`'ün)
++       döndürdüğü şey. `#port` gerçekte bağlanan porttur; sunucudan port 0 istendiğinde bu,
++       sistemin seçtiği porttur; bu yüzden port 0 isteyip `port`'u okumak, bir sunucuyu boş bir portta
++       çalıştırmanın yarış koşulu içermeyen yoludur.
++   entry #cancel   sunucuyu durdurur
++   entry #port   sunucunun bağlı olduğu port
+
+@ 0 1 0 1bb9148da28b1a350729785b40ee7f69
++ entry .Protocolic   bir portta hizmet verebilen bir protokol: `serve`'ün ardındaki tür sınıfı
+
+% 1 1 0 1b482b895989f187097747a392af8660
+
+@ 0 7 0 1cd6f4d229f39e0f0cc1587c29782bf3
++       Bir `protocol is Protocolic over port`, `protocol` için bir sunucunun eşleşen taşımadaki bir
++       `port` üzerinde nasıl başlatılacağını söyler: `scintillate`, `Http is Protocolic over (Tcp.Port
++       of 8080)` ve kardeşlerini sağlar, böylece `tcp"8080".serve[Http](handler)` bir web sunucusu başlatır.
++       Tür sınıfı bir `Request` türünü (bir istek canlı bir bağlantı olduğu için bir yetenek), bir
++       `Response` türünü ve bir `Server` türünü sabitler; `server` metodu ise her isteği bağlamsal olarak
++       alan ve o isteği yakalayan bir yanıt döndürebilen bir işleyici alır —
++       akışla gönderilen bir gövde, yanıtladığı bağlantıyı meşru olarak elinde tutar.
+
+% 1 1 0 077da9ed90d992bf01ecb634d987ee68
+
+% 1 1 0 07ae7f2521a14d6c022cf28b8b6013a5
+
+@ 0 4 0 06934dcbc9d485ef16b16740b515571c
++   entry #Request   işleyicinin aldığı bir isteğin türü, bir yetenek
++   entry #Response   işleyicinin döndürdüğü bir yanıtın türü
++   entry #Server   çalışan sunucunun türü, örneğin `Service`
++   entry #server   her istek için bir işleyiciyle, bir portta bir sunucu başlatır
+
+@ 0 6 0 062fee4ab9eaf4001ceee38b04a19002
++ entry .serve   `port.serve[Protocol](handler)`: bir portta bir protokol için bir sunucu başlatır
++     Üzerinde bir `Protocolic over` bulunan her port türü için bir genişletme: `tcp"8080".serve[Http]:
++     request ?=> …`, kapsamdaki `Http is Protocolic` given'ının tarif ettiği sunucuyu, her istek için
++     çağrılan işleyiciyle başlatır ve protokolün `Server` değerini döndürür (scintillate'inki için bir
++     `Service`). Given kendi gereksinimlerini taşır — bir `Tactic`, bir `Monitor`, günlükleme —
++     bu yüzden çağrı noktasının kapsamında bulunması gerekenler bunlardır.
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 0 1 0 1a8ec18672c39e03185024ae675e9c25
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 1 1 0 149c77db45ac644f1a74f205bbafc35a
+
+% 0 1 0 1fd1ddf7dfb5ad7a0e39279b9f8cd6df
+
+% 0 1 0 03f91ab3dc19c4f9112c539014548423
+
+% 0 1 0 0a521d99b45fc7d610917706d09c2d5c
+
+% 1 1 0 062360b94dd462cb18e2d0c3dddc770e
+
+% 0 1 0 1c1f3e45ded604af0bc729117e24f8f7
+
+% 0 1 0 1d5e1a4fa6f0818802d7be243df390a3
+
+% 0 1 0 144465424113a2fd0327fada211973c4
+
+% 0 1 0 1f0f52b4cf1ae7a8171c92112fe8b384
+
+% 0 1 0 126848a6f7ec053615c06d5aaf144740
+
+% 0 1 0 0d32a4a3749b6c3f11e46c42e6bd1fa5
+
+% 1 1 0 1c4297c18e007a6e08183e0ab165aabb
+
+@ 0 1 0 0c434a525ac6c3df1d2a21e8cb4b291f
++ entry .Endpoint   bir uzak uç ve bir port: bir bağlantının kurulduğu yer
+
+% 1 1 0 089f08ea23442a9f151c4726a3a3285e
+
+@ 0 4 0 0f9ef9813a77187917df1f75b574650e
++       Bir `Endpoint[port]`, bir uzak ucun metnini — gösterilmiş bir ana bilgisayar adı ya da IP adresi —
++       herhangi türden bir portla eşleştirir ve `on` genişletmesiyle oluşturulur: `host"example.com" on
++       tcp"80"`. Soket kütüphaneleri bağlanmak için bir tane alır ve `coaxial.dns`'in DNS sorgularını gönderdiği şey
++       bir `Endpoint[Udp.Port]`'tur.
+
+% 2 1 0 1a40c6b3c6ba567e187bffa3f7a5dda3
+
+% 3 1 0 00702d827ab936980af76f537f7ca022
+
+% 0 1 0 156ea0aff08afd7b169c6dc68d5bf1ba
+
+% 0 1 0 04f8ec880abadb2114fe51a46bdcc333
+
+% 0 1 0 1b2c549b922dd12810eeb2efa35d9c0d
+
+% 1 1 0 0d0eca40fc69e74d0c4e9d367b76b28d
+
+% 0 1 0 09143826c29ebac712ec771083d3f67c
+
+% 0 1 0 0234c678526576581205a595d961d3fd
+
+@ 0 6 0 1887c2be9d2f549a0752ab1be03563a8
++   entry .showable   `Showable` olan bir port türü için bir uç noktayı `remote:port` olarak gösterir
++   entry .inspectable   her iki parçası da incelenmiş bir hata ayıklama gösterimi: `Endpoint(t"example.com":⌗80)`
++       Port gösterilmek yerine incelenir; böylece port türü için hiçbir `Showable`
++       gerekmez ve port kendi türünün işaretini korur.
++   entry #remote   uzak uç, metin olarak
++   entry #port   port, verildiği türde
+
+@ 0 4 0 092ff32594a58cdf04d129fea5b42581
++ entry .on   `remote on port`: `Remotable` olan herhangi bir şeyden ve bir porttan bir `Endpoint` oluşturur
++     Bir `Remotable` örneği olan her değer — bir `Hostname`, bir `Ipv4` ya da bir
++     `Ipv6` — üzerinde, gösterilen metnini herhangi türden bir portla eşleştiren bir infix genişletme: `ip"127.0.0.1" on udp"53"`
++     bir `Endpoint[Port over Udp of 53]`'tür.
+
+@ 0 1 0 1e97a6156b9229560f989ac83b8e269c
++ entry .Remotable   bir `Endpoint`'in uzak ucu olabilen bir şey
+
+% 1 1 0 1746445a2ddfaa1a011b772a48a2e901
+
+@ 0 7 0 1e1fd7256a3b69aa0264990a15fe3139
++       Bir değeri bir uzak ucun metni olarak gösteren bir tür sınıfı; `Hostname`, `Ipv4` ve `Ipv6`
++       için örnekler bu companion nesnesindedir ve başka herhangi bir tür, `on` ile kullanılabilmek için
++       bir örnek ekleyebilir.
++   entry .ipv4   noktalı dörtlü biçiminde, uzak uç olarak bir IPv4 adresi
++   entry .ipv6   en kısa biçiminde (köşeli parantezsiz), uzak uç olarak bir IPv6 adresi
++   entry .hostname   noktalı etiketleri olarak, uzak uç olarak bir ana bilgisayar adı
++   entry #remote   uzak ucun metni
+
+@ 0 1 0 116d8e116eedfd11192de623d331ba29
++ entry .EmailAddress   bir e-posta adresi: bir yerel kısım, bir alan ve isteğe bağlı olarak bir görünen ad
+
+% 1 1 0 0cf6c199f793fe8f187f213bc49b4767
+
+@ 0 6 0 1c36ae2a05732e0d1a8d0c4a2e7590f1
++       Bir `EmailAddress`, `email"test@example.com"` olarak yazılır (kod derlenirken denetlenir) ya da
++       metinden `as[EmailAddress]` ile çözülür; bu da metin kuralları çiğnediğinde
++       `EmailAddress.Error` bildirir: yerel kısım en fazla 64 karakterdir ve ya tırnaksızdır
++       (harfler, rakamlar, `` !#$%&'*+-/=?^_`{|}~ `` simgeleri ve noktalar; ancak baştaki,
++       sondaki ya da art arda nokta olmadan) ya da tırnaklıdır (`"john..doe"@example.org`, `\"` ve `\\`
++       kaçışlarıyla); alan ise bir `Hostname` ya da köşeli parantez içinde bir IP adresidir: `[192.168.0.1]` veya
+
+% 0 1 0 189e16c4424b29a112ec0b76f7d24210
+
+% 2 1 0 0c1db1e28ad4a2911121888f017ba883
+
+% 3 1 0 1f6c06d0a5068bd0076cbf05f2b9ada5
+
+% 4 1 0 1578bd3752ef68b300d22d6a06db98d4
+
+% 0 1 0 14043b2db7dc47f21fbe03070b6da809
+
+% 0 1 0 0af4bb79f9bca6b50bff19852cd8cff9
+
+% 0 1 0 0d4bdc60bc3bda1806d911344ef53f71
+
+% 0 1 0 09a25f4cb59380131319902e4d502ee4
+
+% 1 1 0 0984fe1a7c0802c61ef5e647a662d5e6
+
+@ 0 4 0 07c935ab6196571c1f0d0e52948f622f
++       Çözülmüş bir adresin görünen adı yoktur; `EmailAddress(t"Hamlet", localPart, domain)` ona
++       bir tane verir ve `#text` bunu `Hamlet <local@domain>` olarak gösterir. `emailAddressInterfaces`
++       paketi, herhangi bir e-posta adresi türü alan kütüphaneler için bu türü anticipation'ın `EmailAddresses`
++       alanının temsilcisi olarak adlandırır.
+
+% 0 1 0 0f43a595939e59e5186e8350e4357b3d
+
+% 0 1 0 08bd667e652766281c933b266c160223
+
+% 1 1 0 1cda35cb832606441ed75aafb5c6cab6
+
+@ 0 8 0 1797a605ead6e53109b1b5ff485e92f3
++   entry .decodable   metinden bir adres okur, geçerli değilse `EmailAddress.Error` bildirir
++       Bir `Tactic[EmailAddress.Error]` gerektirir; given onu yakalar. Hatalı bir alan,
++       bulunan `Hostname.Error` ya da `IpAddress.Error`'ı sarmalayan `InvalidDomain` olarak bildirilir.
++   entry .encodable   bir adresi, varsa görünen adıyla birlikte metni olarak kodlar
++   entry .showable   bir adresi metni olarak gösterir
++   entry .inspectable   gösterilen biçimle aynı olan bir hata ayıklama gösterimi
++   entry .parse   `.decodable`'ın yaptığı gibi metinden bir adres okur
++   entry .Error   metin geçerli bir e-posta adresi olmadığında bildirilir
+
+% 1 1 0 0b4c25ad2beafb51043ec3d470b7326d
+
+@ 0 3 0 077eb270b71c4f73042e745fe9a9be9f
++         Hata `↯/s.100.4`: _the email address is not valid because `reason`_.
++         `as[EmailAddress]` tarafından ve bir derleme hatası olarak `email"…"` tarafından bildirilir.
++     entry .Reason   bir e-posta adresinin neden reddedildiği
+
+% 1 1 0 09536a0e61702a540c8b929d451de7d7
+
+@ 0 1 0 0d8936029d9651de1d0a5be10bf7c86b
++           Her biri `Reason.communicable` aracılığıyla bir iletiye sahip, on iki numaralı durumdan oluşan bir enum:
+
+% 2 1 0 038377ec8d2f124b1dbaa6ab825f0d68
+
+@ 3 1 0 0275a20b80ae5c6719720a4c95d6aa0b
++           column  Durum
+
+% 4 1 0 17aac8e35dbe84641910c5b57003ca6b
+
+@ 5 2 0 1c295d85b20a9e3712d71b43e945d530
++           column  İleti
++           column  Not
+
+% 0 1 0 0a98a41c4ce6096f01c0199df0c9da1e
+
+@ 0 1 0 01e433bf56568ccf19c703a5fb61be7a
++           row  `InvalidDomain(error)`  2  _the domain is not a valid IP address: …_ or _the domain is not a valid hostname: …_  iletisi iki noktadan sonra gelen, alanın `IpAddress.Error` ya da `Hostname.Error` değerini sarmalar
+
+% 0 1 0 05d3ce4d27df5e2b1aa711e066d5ee60
+
+@ 0 4 0 0d3252e2831d2e091ce66416f17d9070
++           row  `TerminalPeriod`  4  _the local part ends in a period, which is not allowed_  tırnaksız bir yerel kısımda
++           row  `SuccessivePeriods`  5  _the local part contains two adjacent periods_  tırnaksız bir yerel kısımda
++           row  `InitialPeriod`  6  _the local part starts with a period, which is not allowed_  tırnaksız bir yerel kısımda
++           row  `UnescapedQuote`  7  _the local part contains a quote character which is not escaped_  tırnaklı bir yerel kısımda
+
+% 0 1 0 06e327c02d44a6d00a6f2ffba7c52fdc
+
+% 0 1 0 18fd5bbf9b63ca85041f065cee01768d
+
+% 0 1 0 19ce1c88197a7fbe184b09c303997042
+
+% 0 1 0 0dc4832fe1e68a1b0bcf564ea78d2096
+
+% 0 1 0 145744f16c0c68190ea088d7545fb7b0
+
+% 1 1 0 0a5c74ac0ec139ae190055517f562e9a
+
+@ 0 8 0 0e700fed420d6c7607c849978c6099c5
++       entry .communicable   her nedeni bir ileti olarak gösterir
++     entry #reason   adresin neden reddedildiği
++   entry #displayName   görünen ad ya da `Unset`
++   entry #localPart   `@` işaretinden önceki kısım, tırnaklı ya da tırnaksız
++   entry #domain   `@` işaretinden sonraki kısım: bir ana bilgisayar adı ya da bir IP adresi
++   entry #text   metin olarak adres: `local@domain` ya da görünen adla `name <local@domain>`
++       Tırnaklı bir yerel kısım tırnaklarıyla, bir IPv6 alanı ise köşeli parantez içinde, adresin
++       yazıldığı gibi gösterilir.
+
+@ 0 5 0 104611e78039b6ca000ccd0a4dd3f64a
++ entry .email   `email"…"` interpolatörü: kod derlenirken denetlenen bir e-posta adresi
++     `email"test@example.com"` bir `EmailAddress`'tir; `as[EmailAddress]` ile aynı denetimler uygulanır
++     ve başarısız oldukları yerde `EmailAddress.Error` iletisini taşıyan bir derleme hatası verilir. Tırnaklı bir
++     yerel kısım üç tırnaklı bir sabit değer gerektirir: `email""""test user"@example.com"""`. Hiçbir
++     yerine koyma almaz. `urticose.url` içinde bildirilmiştir.
+
+@ 0 5 0 01a46fec6134342703f4549bc6ac9d5e
++ entry .LocalPart   bir e-posta adresinin `@` işaretinden önceki kısmı: tırnaklı ya da tırnaksız
++     Her biri kendi `text` değerini tutan iki durumlu bir enum: olağan biçim olan `Unquoted(text)` ve
++     tırnaklı bir yerel kısmın tırnakları arasındaki metin olan `Quoted(text)` (`"john..doe"`); bu,
++     tırnaksız bir kısmın tutamayacağı karakterleri tutabilir. `EmailAddress#text`, gösterim sırasında
++     tırnakları geri koyar.
+
+@ 0 1 0 1b1fc49461c9188e0a81f052909bc9f0
++ entry .NetworkInterface   makinenin ağ arayüzlerinden biri, adresleriyle birlikte
+
+% 1 1 0 1a271a843e0b98be1802f5a0e897d54d
+
+@ 0 5 0 1be03920e986964811b1e30b8fc6d2e1
++       Bir `java.net.NetworkInterface`'in bir değer olarak anlık görüntüsü: adı ve görünen adı,
++       dizini, donanım (MAC) adresi, ona bağlı `InterfaceAddress`'ler, MTU ve
++       etkin, geri döngü, noktadan noktaya, çok noktaya yayın destekli ya da sanal olup olmadığı. Companion nesnesi
++       arayüzleri listeler ve arar; platform arayüzleri listeleyemez ya da inceleyemezse her çağrı
++       `NetworkInterface.Error` bildirir.
+
+% 2 1 0 196f87d8f0f8c04e001d97d20d4b3215
+
+% 3 1 0 0ee39dfcb239c64b0b866a87ef82497c
+
+% 4 1 0 0ae24295884c456e1688aef3cda2c7e1
+
+% 0 1 0 1c52e7b4fd2f352b1de45685987d99b5
+
+% 0 1 0 1df1a2ab201475c21b70a8537b9c4dc7
+
+% 0 1 0 05cb229c54c0b2501c2c21d87c00e052
+
+% 1 1 0 059f079f8ea7e64a0e837eed02d41f91
+
+% 0 1 0 1a41a5c76ff61d320df3c39074588601
+
+% 0 1 0 104a7d0b4aecc50f12135065d904fb11
+
+@ 0 6 0 0446edfa5ab6e29a046700f6a566cb5b
++   entry .showable   bir arayüzü adı olarak gösterir
++   entry .all   platformun bildirdiği her arayüz, platformun sırasıyla
++   entry .byName   `eth0` gibi bir adın arayüzü ya da `Unset`
++   entry .byIndex   bir platform dizininin arayüzü ya da `Unset`
++   entry .byAddress   bir IP adresinin bağlı olduğu arayüz ya da `Unset`
++   entry .Error   platform arayüzlerini listeleyemediğinde ya da inceleyemediğinde bildirilir
+
+% 1 1 0 138f1db285df4b881402f3d54f982167
+
+@ 0 3 0 1db7a6e96562155001b1a67cb94c4708
++         Hata `↯/s.100.6`: _the network interface could not be read because `reason`_; soket hatasının
++         iletisini sarmalar.
++     entry .Reason   arayüzlerin neden okunamadığı
+
+% 1 1 0 1c1d1cdd003c4cb4188b4b4107710206
+
+@ 0 17 0 03e1f73dc9a004790d496cbe9341303f
++           Arayüz listesi elde edilemediğinde `Enumeration(message)`, bir arayüzün
++           ayrıntıları okunamadığında ise `Inspection(name, message)`.
++       entry .communicable   her nedeni bir ileti olarak gösterir
++     entry #reason   arayüzlerin neden okunamadığı
++   entry #name   arayüzün adı, örneğin `eth0` ya da `lo0`
++   entry #displayName   platformun arayüz için verdiği açıklayıcı ad
++   entry #index   platformun arayüz için verdiği dizin
++   entry #hardware   MAC adresi ya da adresi olmayan bir arayüz için `Unset`
++   entry #addresses   arayüze bağlı adresler, her biri öneki ve yayın adresiyle birlikte
++   entry #mtu   azami iletim birimi, bayt cinsinden
++   entry #up   arayüzün etkin ve çalışır durumda olup olmadığı
++   entry #loopback   arayüzün bir geri döngü arayüzü olup olmadığı
++   entry #pointToPoint   arayüzün noktadan noktaya bir bağlantı olup olmadığı
++   entry #multicast   arayüzün çok noktaya yayını destekleyip desteklemediği
++   entry #virtual   arayüzün sanal bir (alt) arayüz olup olmadığı
++   entry #ipv4   arayüze bağlı IPv4 adresleri
++   entry #ipv6   arayüze bağlı IPv6 adresleri
+
+@ 0 1 0 0333ec08429ddc4c08308a7e84321881
++ entry .InterfaceAddress   bir ağ arayüzüne bağlı, önek uzunluğu ve yayın adresiyle birlikte bir adres
+
+% 1 1 0 13cc3e11f56d5b7410df499ce6247b26
+
+@ 0 5 0 119f80642c4278ae1f98fe538cb1112a
++       Bir `NetworkInterface`'in `addresses` değerlerinden biri: adresin kendisi (IPv4 ya da IPv6), alt ağ
++       önekinin uzunluğu ve IPv4 için yayın adresi.
++   entry #address   adres, IPv4 ya da IPv6
++   entry #prefix   alt ağ önek uzunluğu, bit cinsinden
++   entry #broadcast   yayın adresi ya da bir IPv6 adresi için `Unset`
+
+@ 0 1 0 1e01da636ae603af18be90a80767c9b0
++ entry .Internet   ağın kullanılamadığını da söyleyebilen, bir yetenek olarak ağ erişiminin kanıtı
+
+% 1 1 0 1dde47d93e8aa1cb06ac7c21fe6dc0d2
+
+@ 0 7 0 0a8e8bd478e543e51e429438cf128883
++       Bir `Internet` tek bir olgu tutar, `#online`, ve bir yetenektir: bağlantıya
++       dayanan bir metot onu bağlamsal olarak alır, böylece erişimi imzasında ve döndürdüklerinin
++       yakalama kümelerinde görünür. `Online`, ağın kullanılabilir *olduğunu* öne süren alt türdür
++       ve ağa ulaşan metotların genellikle talep ettiği şeydir; çevrimdışı olabilecek bir `Internet`,
++       `#require` ile (değilse `Internet.Error` bildirerek) ya da
++       `#appropriate` ile (değilse `Unset` vererek) ona dönüştürülür. `internet(online)`, kapsamda bir
++       `Internet` ile bir blok çalıştırır ve `online`, olguyu kapsamdakinden okur.
+
+% 2 1 0 075a23e51a76ec4808d735454e7f3522
+
+% 3 1 0 11765b3094df837016efd59ba5c0bf0e
+
+% 4 1 0 00dc87b40c6e220b1e2fe72a1096ecf5
+
+% 0 1 0 1b74f09a239842df0bd2cf23d3bac185
+
+% 0 1 0 07d3876f0b8de93805e1c70cf8f22a42
+
+% 0 1 0 0b155bd7fbc494b109968f9e7e4d68de
+
+% 0 1 0 1cc1e4249ecf7efc0c0e5ce5491250a3
+
+% 1 1 0 0857ff39090053f906e9bdff7fcdff3b
+
+@ 0 2 0 0b5f1235380ecc6908f21984f013e50a
++       Yetenek kapsamsız ve kalıcıdır: hiçbir durum taşımaz, bu yüzden saklanabilir ve
++       aynı anda her görevden kullanılabilir; `internetAccess.online`'ın bir given olabilmesinin nedeni de budur.
+
+% 0 1 0 0a0ff4b06a52d95d1bd16031fdd175e9
+
+% 0 1 0 1ef0edcfd58a8b460026ca18d21ae078
+
+% 0 1 0 0e8327949d4c137c0db90f4036f585e9
+
+@ 0 1 0 01f4b56189bec38d1884b2c3663b0e80
++   entry .Error   ağ erişimi gerektiğinde ve kullanılamadığında bildirilir
+
+% 1 1 0 1d361ee4d90d5eb80170b78ee29e50a5
+
+@ 0 7 0 042e0df7cc1ef1491af5dd15d13f9008
++         Hata `↯/s.100.9`: _an Internet connection is not available_. Çevrimdışı bir `Internet` üzerinde
++         `Internet#require` tarafından ve bir `Online` celbedilir celbedilmez `internetAccess.offline`
++         tarafından bildirilir.
++   entry #online   ağın kullanılabilir olup olmadığı
++   entry #require   `Online` gerektiren bir bloğu çalıştırır, çevrimdışıysa `Internet.Error` bildirir
++       Bir `Tactic[Internet.Error]` gerektirir.
++   entry #appropriate   `Online` gerektiren bir bloğu çalıştırır ya da çevrimdışıysa `Unset` verir
+
+@ 0 6 0 123842f8f9c02a3815a63402f456cf96
++ entry .Online   ağın kullanılabilir olduğunu öne süren yetenek
++     `Online`, `online` değeri `true` olan `Internet`'tir: ağa ulaşan bir metodun aldığı bağlamsal
++     parametre (`(using Online)`); böylece hiçbir şey, bir tanesi verilmeden ağa
++     ulaşamaz. `import internetAccess.online` ile, `Internet#require`
++     ya da `Internet#appropriate` ile veya kendisi açıkça geçirilmek üzere bir örnek olan companion nesnesi `Online`
++     ile verilir.
+
+% 2 1 0 031520116ddc41fa0299078fb6bdf140
+
+% 3 1 0 1e7edf8a85457e4c01b3d47b2ab48553
+
+% 0 1 0 11638efeb008c55609d015e26792ca37
+
+% 0 1 0 1ea562b633bdf8221e198d2771dc7029
+
+% 0 1 0 1709d120de5eb56803b08094b7b0c1d3
+
+% 1 1 0 1e0f20b11ee9509d121b4840474e204e
+
+@ 0 5 0 1d0c6ac2712f14ab0c75b64ca5a2ff14
++ entry .internet   `internet(online)(block)`: kapsamda bir `Internet` ile bir blok çalıştırır
++     `internet(true)` bloğa çevrimiçi bir `Internet`, `internet(false)` ise çevrimiçi
++     olmayan bir tane verir; bloğun kodu daha sonra `online`'ı ya da bir `Online` elde etmek için `Internet#require` ve
++     `Internet#appropriate`'i çağırabilir. Ağa ulaşmaması gereken bir test,
++     kodunu `internet(false)` altında çalıştırır.
+
+@ 0 3 0 0cf2d7b91751f3b310d7808585d8efd0
++ entry .online   kapsamdaki `Internet`'in ağın kullanılabilir olduğunu söyleyip söylemediği
++     `Internet#online` değerini bağlamsal `Internet`'ten okur; kapsamda bir tane gerektirir, örneğin
++     `internet(…)`'in sağladığı.
+
+@ 0 1 0 1dcebfeae8e82c4513e6100daa511c23
++ entry .internetAccess   ağ erişimi için iki politika, her biri adıyla içe aktarılacak bir given
+
+% 1 1 0 090712c91e348bae182f4a4fb5107f49
+
+@ 0 3 0 09828200ded475701452373cb9776ab8
++       Kodun ağa ulaşıp ulaşamayacağına, kapsamda bir `Online` bulunup bulunmadığına göre karar verilir ve
++       bu seçim bilinçli olarak hiçbir zaman örtük değildir: `import soundness.*` bunlardan hiçbirini getirmez
++       ve bir program birini adıyla içe aktarır.
+
+% 2 1 0 04d004e0902f279c118f6d67493b8605
+
+% 3 1 0 086a29f014306e1f1086c56e41516453
+
+% 0 1 0 1884f26bf28188a80dd0c391c47df8c6
+
+% 1 1 0 0d89d1606c94ba231e737fda57594f4d
+
+@ 0 9 0 17a844fc723fe88f1bdba285c4dcc140
++       `online`, içe aktarıldığı her yerde yeteneği verir; `offline` ise onu kullanma girişimlerinin
++       her birinin `Internet.Error` bildirmesine yol açar; bir program (ya da bir test) bir kod
++       yolunun ağa ulaşmadığını böyle kanıtlar.
++   entry .online   `Online` verir: ağ kullanılabilir
++       Bir inline given; böylece her celbetme, statik bir alanı paylaşmak yerine yeni bir `Online`
++       üretir.
++   entry .offline   `Online`'ı reddeder: onu celbetmek `Internet.Error` bildirir
++       Bir `Tactic[Internet.Error]` gerektirir; hata, bir `Online` istendiği anda, herhangi bir ağ
++       çağrısı denenmeden önce bildirilir.
+
+@ 0 1 0 09ccb02845e4b14607a8718d7fe2a786
++ entry .Url   bir URL: bir şema, isteğe bağlı bir yetki alanı, bir konum ve isteğe bağlı sorgu ile parça
+
+% 1 1 0 117c12110a8afb7b0b5eb5625ab4a265
+
+@ 0 8 0 16609b3782b78b1f1bb3afbc0138d7b0
++       Bir `Url[scheme]`, `url"https://example.com/path"` olarak yazılır (kod derlenirken denetlenir)
++       ya da metinden `as[HttpUrl]` veya `as[Url[Label]]` ile çözülür; bunlar metin bir URL olmadığında
++       `Url.Error` bildirir. Tür parametresi, bir sabit değer türü olarak şemadır:
++       `HttpUrl`, `Url["https" | "http"]`'dir ve `url"ftp://…"` bir `Url["ftp"]`'dir; böylece bir
++       `HttpUrl` alan bir fonksiyona bir `mailto:` URL'si verilemez. Parçalar türlendirilmiştir:
++       `#scheme` bir `Scheme`, `#authority` bir `Authority` (kullanıcı bilgisi, `Host` ve port),
++       `#location` yol metni, `#query` ve `#fragment` ise `Optional[Text]`'tir; URL'de
++       `?` ya da `#` yoksa bunlar yoktur.
+
+% 2 1 0 17303a0b1a31acd7069e74629b67c163
+
+% 3 1 0 1eef51d2e476878d11a00ca7edde6b3a
+
+@ 0 1 0 13c8c92566d4517e064a9b659758dbc0
++         label Parçalarından oluşturulmuş bir URL
+
+% 1 1 0 119d8c9aee91537c0d146321b359aa17
+
+% 2 1 0 0f89452b45634c4e16ada5ed55d400c8
+
+% 3 1 0 09ef67d2c50da3561431efeeaf967cff
+
+% 5 1 0 0d3a54cfcc1a4b6e15a86c2bb418bc16
+
+% 0 1 0 12da7bcf8728b2820b8487a93054e40c
+
+% 0 1 0 0c029ee5dbf78e001e778351c8c8b258
+
+% 1 1 0 0ea7213b960c7e6908c8bd726204f4a7
+
+@ 0 1 0 1f08e1449b02a63315c9f734dc41c799
++         label Bir sorgu ve bir parçayla
+
+% 1 1 0 15830c1aa81696860d3838c0977359fd
+
+% 2 1 0 1aa7c79b5bd9ee66090f64bf4b7323cf
+
+% 3 1 0 045d966a34da3ae517e1406abe6440d9
+
+% 5 1 0 0089faf840b71ae517ae8443025717ec
+
+% 0 1 0 18e88f9523806e6a1ff26f34208df35d
+
+% 0 1 0 10c79dd5eabe82530ac5806664e053db
+
+% 1 1 0 0c5cdc78420805271bb9a057fb8ffd3c
+
+@ 0 1 0 13aeff8ba3a6152900acd10907c05291
++         label Aynı URL'nin sabit değer olarak yazılıp geri okunması
+
+% 1 1 0 19f9d40441af89590544a0c5c3a40cc9
+
+% 2 1 0 1c875af11968887b040a6884c67319e9
+
+% 3 1 0 1073d2fafde1f1ba070febc25c7663d7
+
+% 0 1 0 10da65b51b91f7f91d49b17760fffe1b
+
+% 0 1 0 0e6e3a6f809eddf215b93d0d95af34df
+
+% 0 1 0 1d4a1fccee04771e0054c720c6bbde1a
+
+% 0 1 0 154a24af8eb393ee04045dcb084943af
+
+% 0 1 0 0b8e1682c3fcaccb142a506f119eeef0
+
+% 1 1 0 158240196cf0715b0a4db908b76385d5
+
+% 2 1 0 1e1dcc5beca90adf1ae3275c074ce330
+
+@ 0 8 0 1c21b33aef05060e06aab4e94f82bc05
++       Bir URL, `Www` düzleminin bir `Root`'udur; bir `Path on Www` ondan, web'in `/` ayırıcısı
++       ve yüzde kodlamasıyla türer. Yetki alanı katı biçimde okunur: hatalı bir ana bilgisayar adı
++       ya da IPv6 adresi, `BadHostname` ya da `BadIpv6` nedenli bir `Url.Error`'dır ve bir
++       port, 0–65535 aralığında bir sayı olmalıdır. Şemasından sonra `//` bulunmayan bir URL (`mailto:`,
++       `urn:`, `tel:`) yetki alanına sahip değildir ve geri kalanının tamamı konumdur. Yalnızca bir
++       `HttpUrl`, `Abstractable across Urls`'dir; diğer kütüphaneler "herhangi bir URL türü"nü
++       bu yolla alır; `urlInterfaces.soundnessUrl` onu bu alanın temsilcisi olarak
++       adlandırır.
+
+% 0 1 0 03414de803b00cec02b8b2fcad1282bf
+
+% 0 1 0 080ad9772d8dec2e03304c3b8b859928
+
+% 0 1 0 08295236594eecbb0cd92a795fa831be
+
+% 0 1 0 079feb990919859b13864ebd78739663
+
+% 0 1 0 0c2d7d437e3526d30ca06500440ee999
+
+% 0 1 0 140a054fa6ce78b71462d0f3ab0def5c
+
+@ 0 17 0 179f882e8b91f9820ec3df3a164ad561
++   entry .abstractable   anticipation'ın `Urls` alanının metni olarak bir `HttpUrl`
++   entry .showable   bir URL'yi `scheme:` ve ardından `//authority`, konum, `?query` ve `#fragment` olarak gösterir
++   entry .encodable   bir URL'yi metni olarak kodlar
++   entry .inspectable   bir hata ayıklama gösterimi, kanonik URL metni
++       `Url` bir case class değil, düz bir class'tır; bu olmasaydı kendi
++       `toString`'i olarak incelenirdi; URL metni, türün taşıdığı her parçayı gösterir.
++   entry .decodable   metinden bir `Url[scheme]` okur, URL değilse `Url.Error` bildirir
++       Bir `Tactic[Url.Error]` gerektirir; given onu yakalar. Şema, ilk `:` işaretinden önceki
++       her şeydir (yoksa `Expected(Colon)` bildirilir); ardından `//` gelirse yetki alanı
++       sonraki `/`, `?` ya da `#` işaretine kadar uzanır ve bir `Authority` olarak çözülür; sonra konum, sorgu
++       ve parça, ilk `?` ve ondan sonraki ilk `#` işaretinden bölünür. Şema tür
++       parametresi metne karşı denetlenmez: `t"ftp://x".as[HttpUrl]` başarılı olur; bu yüzden herhangi bir şemanın metni için
++       `Url[Label]` kullanılmalı ve önemli olduğu yerde `scheme` denetlenmelidir.
++   entry .instantiable   anticipation'ın `Urls` alanı için metinden bir `HttpUrl` oluşturur
++       Bir `Tactic[Url.Error]` gerektiren `Instantiable across Urls from Text` given'ı;
++       `urlInterfaces.soundnessUrl`, adıyla aynı örnektir.
++   entry .Error   metin geçerli bir URL olmadığında bildirilir
+
+% 1 1 0 02587b38bdecea1508cc9a85b8b1f3b8
+
+@ 0 10 0 0f9bc4e9c6a697ba151bb29f370c2ea3
++         Hata `↯/s.100.8`: _the URL `text` is not valid: `reason` at `offset`_.
++         `as[HttpUrl]`, `as[Authority]` tarafından ve bir derleme hatası olarak `url"…"` tarafından bildirilir. `#offset`,
++         hatanın bulunduğu metindeki konumdur.
++     entry .communicable   her nedeni bir ileti olarak gösterir
++     entry .Reason   bir URL'nin neden reddedildiği
++         Olması gereken yerde bulunmayan bir karakter ya da parça için `Expected(expectation)`;
++         hatalı bir ana bilgisayarın `Hostname.Error.Reason`'ını sarmalayan `BadHostname(hostname, reason)`;
++         ve köşeli parantez içindeki hatalı bir adresin `IpAddress.Error.Reason`'ını sarmalayan
++         `BadIpv6(reason)`.
++     entry .Expectation   ayrıştırıcının başarısız olduğunda ne beklediği
+
+% 1 1 0 0bec5dc8784e92591fba536ed4c6c162
+
+@ 0 8 0 04e2a6310779c2ee10b1adfb85292849
++           `Colon` (şema ayırıcısı yok), `More` (metin erken bitti, örneğin `]` olmadan `[`
++           sonrasında), `LowerCaseLetter`, `PortRange` (0–65535 dışında bir port numarası) ve `Number`
++           (sayı olmayan bir port).
++       entry .communicable   her beklentiyi bir ifade olarak gösterir
++     entry #text   çözülen metin
++     entry #offset   hatanın metnin neresinde bulunduğu
++     entry #reason   neden reddedildiği
++   entry .Fragment   `url"…"` interpolatörüne yerleştirilen bir değer ve nasıl ekleneceği
+
+% 1 1 0 1ae91f23a8fa2d581b7fc6f0e2fd5269
+
+@ 0 6 0 0d9a232844e62d221775fa2f876e6485
++         `url"…"` interpolatörünün `Insertion` türü: sabit değerdeki her `$value`, üçü
++         sağlanan bir `Substitution` given'ı tarafından bir `Fragment`'e dönüştürülür.
++         `Integral(value)` yalnızca bir `:` işaretinden sonra gelebilen ve bir port olan bir `Int`'tir;
++         `Textual(value)`, eklendiği yerde URL kodlamasına tabi tutulan metindir;
++         `RawTextual(value)` ise kodlanmadan olduğu gibi eklenen metindir (sağlanan hiçbir
++         yerine koyma onu üretmez).
+
+% 2 1 0 072331ab06928f81106761776aee2a3c
+
+% 3 1 0 104781e6d07f5f751d3c5fdeca95d4bd
+
+% 0 1 0 0f5489f225ee6a910d9c30162836aa89
+
+% 0 1 0 1b1a9b566a4bdfdc0279869ffb5508c8
+
+% 0 1 0 00547552ceb7a5340f87d6c41e888621
+
+% 1 1 0 121648d63cdb08cd0525274357630cfa
+
+@ 0 16 0 0a7efbb3a9ca97c6089bf6b8e39552f5
++     entry .apply   metni bir `Textual` parçası, bir `Int`'i ise bir `Integral` parçası olarak sarmalar
++     entry .text   bir URL'ye kodlanmış olarak `Text` yerleştirir
++     entry .int   bir URL'ye, bir `:` işaretinden sonra port numarası olarak bir `Int` yerleştirir
++     entry .encodable   bir URL'ye `Encodable in Text` olan herhangi bir değeri kodlanmış olarak yerleştirir
++   entry #origin   bir `Origin` olarak, şema ve yetki alanı birlikte
++   entry #location   metin olarak yol kısmı; bir yetki alanı olduğunda `/` ile başlar
++   entry #query   `?` işaretinden sonraki metin ya da `Unset`
++   entry #fragment   `#` işaretinden sonraki metin ya da `Unset`
++   entry #Plane   URL'nin yolunun üzerinde yaşadığı düzlem: `Www`
++   entry #Topic   yolun kök konusu, `Zero`
++   entry #scheme   URL'nin şema parametresine göre türlendirilmiş şema
++   entry #authority   yetki alanı — kullanıcı bilgisi, ana bilgisayar ve port — ya da `//` içermeyen bir URL için `Unset`
++   entry #requestTarget   bir HTTP istek satırının taşıdığı biçimde, konum ve sorgu birlikte
++   entry #host   yetki alanının ana bilgisayarı ya da `Unset`
++   entry #path   her bölümü yüzde kodlaması çözülmüş bir `Path on Www` olarak konum
++       Çözme başarısız olamaz: bir web yolunun kökü, var olsun ya da olmasın baştaki `/`'dır.
+
+@ 0 5 0 1ca3646c6c98070e0642bcf9f7a8f627
++ entry .HttpUrl   `Url["https" | "http"]`: şeması iki web şemasından biri olan bir URL
++     Bir web istemcisinin aldığı ve `url"https://…"` ile `url"http://…"`'nin ürettiği tür. Yalnızca o
++     `Url.abstractable` ve `Url.instantiable`'a sahiptir; bu yüzden diğer kütüphanelerin anticipation'ın `Urls` alanı aracılığıyla
++     "bir URL" derken kastettiği URL türüdür. Metni `as[HttpUrl]` ile çözmek, şemayı türe karşı
++     denetlemez.
+
+@ 0 8 0 0f3141028b8ed1ab1699e9bbb4afc0bb
++ entry .url   `url"…"` interpolatörü: türlendirilmiş yerine koymalarla, kod derlenirken denetlenen bir URL
++     `url"https://example.com/path"` bir `Url["https"]`'dir (dolayısıyla bir `HttpUrl`) ve sabit değer
++     kod derlenirken ayrıştırılır, bu yüzden hatalı biçimlendirilmiş bir tanesi bir derleme hatasıdır. Her `$value`,
++     bir `Substitution[Url.Fragment, …]` given'ı tarafından eklenir: bir `:` işaretinden sonraki bir `Int`
++     port olur; `Text` ya da `Encodable in Text` olan herhangi bir değer ise URL kodlamasına tabi tutulur (`t"Hello world!"`
++     `Hello+world%21` olur). Sabit değer derleme zamanında yer tutucu değerlerle denetlenir
++     ve çalışma zamanında gerçek değerlerle yeniden ayrıştırılır; URL'yi geçersiz kılan bir çalışma zamanı değeri
++     bir istisna fırlatır, çünkü denetlenmiş sabit değer türlendirilmiş bir hata olarak bildirilemez.
+
+% 2 1 0 0b26e67463f3996b154405b32ac424b4
+
+% 3 1 0 070177833b4f2f7a15bbd820c4924967
+
+% 0 1 0 0c801c29ebe176f519a87c4f9bdd66a1
+
+% 0 1 0 1c629801f2d8b1a3137e55bf36cafced
+
+% 0 1 0 19498f80b2ca21bb178b5c5d9b470243
+
+% 1 1 0 0cfe71f951ca3881054f017f38f6be4f
+
+@ 0 2 0 18f1d52460a9f5b6033e83807427d1bf
++     Sonuç türü, şemayı ilk `:` işaretinden önceki metinden okunan bir sabit değer türü olarak
++     taşır. `urticose.url` içinde bildirilmiştir.
+
+@ 0 1 0 02b415cbef46ef18028df36db8b109e0
++ entry .Scheme   adı aynı zamanda bir sabit değer türü olan, `Scheme[scheme](name)` biçiminde bir URL şeması
+
+% 1 1 0 1ec8f19be953e6b50b1f8bc025b73ea0
+
+@ 0 8 0 1b677b99c6e8acb00e30c5bc1c96fe16
++       `Scheme.Http` ve `Scheme.Https` iki web şemasıdır; `Scheme(t"ftp")` başka herhangi bir şemayı
++       oluşturur. Tür parametresi, bir sabit değer türü olarak şemanın adıdır; `Url`
++       ve `HttpUrl` onu bu yolla taşır.
++   entry .showable   bir şemayı adı olarak gösterir
++   entry .inspectable   bir URL'de göründüğü gibi sonunda iki nokta bulunan bir hata ayıklama gösterimi, `https:`
++   entry .Http   `http` şeması, bir `Scheme["http"]`
++   entry .Https   `https` şeması, bir `Scheme["https"]`
++   entry #name   metin olarak şemanın adı
+
+@ 0 1 0 09703afc2389d97c00192f22f55f6423
++ entry .Authority   bir URL'nin yetki alanı: isteğe bağlı kullanıcı bilgisi, bir ana bilgisayar ve isteğe bağlı bir port
+
+% 1 1 0 0e9b0689b480fbbb1810674b9ae6fc05
+
+@ 0 5 0 16549925efa9996d0cfdd11cf0472b47
++       Bir URL'nin `//` ile yol arasındaki kısmı; `Authority(host, userInfo, port)` ile oluşturulur
++       ya da metinden `as[Authority]` ile çözülür; bu da `Hostname.Error`,
++       `IpAddress.Error` ya da `Url.Error` bildirir: bir `@` işaretinden önceki her şey kullanıcı bilgisidir, ana bilgisayar
++       bir ana bilgisayar adı, bir IPv4 adresi ya da köşeli parantez içinde bir IPv6 adresidir ve bir `:` işaretinden sonraki port
++       0–65535 aralığında bir sayı olmalıdır.
+
+% 2 1 0 003c6a88ef67ba141f081fe8f862d48e
+
+% 3 1 0 15f71fa9e91909180c80fc1225d00c8b
+
+% 4 1 0 1d49ce85fc3f3a4907cda77cf0d36fa6
+
+% 0 1 0 15c896d8fd1510980585a6c6bbf97f2a
+
+% 0 1 0 151c9b6174530d72170f6b0d8e5d3f30
+
+% 0 1 0 09ad1119ee2d02dc1a90dafa75da9da8
+
+% 0 1 0 0f153e2d516387c31d44ca0551bf4376
+
+% 1 1 0 13279cf576a8ed5e04f8d7f1f17adb40
+
+% 1 1 0 0b886395949a442011f11c6717f0f2f6
+
+% 1 1 0 1b9d49fa497d66da171cb72ed3d0199e
+
+@ 0 9 0 0a8d47934d119bf61b2887492c9138e8
++   entry .showable   bir yetki alanını, her parçası yalnızca varsa olmak üzere `userInfo@host:port` olarak gösterir
++   entry .inspectable   `//` ile başlayan bir hata ayıklama gösterimi: `//user@example.com:8080`
++       Önek, değerin bir URL'nin hangi parçası olduğunu söyler ve onun yalın bir ana bilgisayar adıyla
++       karıştırılmasını önler.
++   entry .decodable   metinden bir yetki alanı okur, `Hostname.Error`, `IpAddress.Error` ya da `Url.Error` bildirir
++       Üçünün her biri için bir `Tactic` gerektirir; given onları yakalar.
++   entry #host   ana bilgisayar: bir `Hostname`, `Ipv4` ya da `Ipv6`
++   entry #userInfo   `@` işaretinden önceki metin ya da `Unset`
++   entry #port   port numarası ya da `Unset`
+
+@ 0 1 0 04414d1796787ac006ef5931296d0694
++ entry .Origin   bir web tarayıcısının bu sözcükle kastettiği anlamda, bir URL'nin şeması ve yetki alanı birlikte
+
+% 1 1 0 131a86e1ada98a801583b5c4b6e9c435
+
+@ 0 4 0 00232d9a616a2f4b01676efd6586eb02
++       `Origin(scheme, authority)`, `Url`'nin ilk parametresi olarak aldığı şeydir: sabit değer adıyla
++       türlendirilmiş şema ve `//` içermeyen bir URL için `Unset` olan yetki alanı.
++   entry #scheme   şema
++   entry #authority   yetki alanı ya da `Unset`
+
+@ 0 1 0 04d4bc3d1c3a6f3f0f8bafd6f5885d67
++ entry .Www   URL yollarının düzlemi: `/` ile ayrılmış, yüzde kodlamalı, kökü `/` olan
+
+% 1 1 0 13ad00d4401ae39c1b8cc015fef3738f
+
+@ 0 6 0 1f2e738dc38c74ef0dcaee5daf5368bd
++       `Url#path`'in döndürdüğü ve `url / "segment"`'in genişlettiği `Path on Www`'nin düzlem türü olarak
++       kullanılan sealed bir trait. Companion nesnesi web için `Filesystem`'i tutar — adı
++       `World Wide Web`, ayırıcısı `/`, öz ve üst bölümler olarak `.` ve `..`, kaçış yöntemi olarak
++       yüzde kodlaması — ve kök given'larını: kök `%`'dir, `/` olarak kodlanır
++       ve çözülmesi başarısız olamaz, çünkü bir web yolunun baştaki `/` işareti, var olsun
++       ya da olmasın kök olarak okunur.
+
+% 1 1 0 0ba392ed80a52b5305354064a24d5ff0
+
+@ 0 8 0 079679c7cf1981751fd43596b3bdb01a
++   entry .submissible   bir web yolunun türediği kökün `%` olmasını sağlar
++   entry .admissible   bir web yoluna bir `Text` bölümünün eklenmesini sağlar
++   entry .admissible2   bir web yoluna bir `String` sabit değer bölümünün eklenmesini sağlar
++   entry .radical   web kökü `%`'yi `/` olarak kodlar
++   entry .eradicable   web kökünü metinden okur: varsa baştaki bir `/`, yoksa hiçbir şey
++       Saftır, bu yüzden bir `Path on Www` taktik olmadan çözülür.
++   entry .filesystem   bir `Filesystem` olarak web: `/` ile ayrılmış, `.` ve `..` ile, yüzde kodlamalı
++       Tek köklü bir dosya sistemi değildir: web üzerindeki bir yol göreli olabilir.
+
+@ 0 4 0 193c2b783ae58e7b107494b589a0f380
++ entry .UrlPalette   biçimlendirilmiş bir URL'nin ihtiyaç duyduğu renkler: `link` rengi olan, sRGB'de bir `Palette`
++     `escapade`'in `Palette`'inin bir inceltmesi, `Palette { type Form = Srgb; def link: Color in
++     Srgb }`; `teletypeables.urlTeletype` bir URL'yi renklendirmek için onu bağlamsal olarak alır.
++     `urticose.ansi` içinde bildirilmiştir.
+
+% 2 1 0 1c6f0b993d6338091bc8082baefaeb42
+
+% 3 1 0 12b34008d72bc5b31ba1ebda2dad033e
+
+% 0 1 0 069597896e96e4de1bdf0bcebdaf9ca8
+
+% 0 1 0 045552636ab390d117494ddfc8a2cba6
+
+% 0 1 0 0a6456c0b2fcca4b02f1660cd5dd6ab5
+
+% 0 1 0 00d17034d10f3ded0d511e6670714786
+
+% 0 1 0 196cdaa3180a0126098eddeda309ccea
+
+% 1 1 0 09c3b8860d669de918dfcc140f25bdc3
+
+@ 0 1 0 19c0e2cd0921b7930aa6a8d25676e979
++ entry .teletypeables   URL'ler için terminal gösterimi, adıyla içe aktarılacak bir given
+
+% 1 1 0 13649770d0bcc4cd1461cab0ddec77d6
+
+@ 0 4 0 05b9d6529c44c948021910373a5149a2
++       Bir `Teletypeable`, bir değerin bir `e"…"` teletype dizesinde nasıl gösterileceğini söyler; bu
++       paket urticose'un URL'ler için tek örneğini tutar. Adıyla içe aktarılır, çünkü `import
++       soundness.*` bir paketten hiçbir given getirmez; ayrıca şemsiye modüldeki diğer her kütüphanenin `teletypeables`
++       paketiyle birleşir.
+
+% 2 1 0 14a2688a3fe66f7705dce678aecc95f5
+
+% 3 1 0 1eb86a40f2182d131bd29c02a7a81e70
+
+% 0 1 0 155c937194faaeb1036d7e780e4d5d55
+
+% 1 1 0 1a681ad1a890b4640ec3a3b4dabbbaca
+
+@ 0 6 0 0ca3e48eb852307716b41b40bc7b0d26
++       İçe aktarma olmadan da bir URL, escapade'in herhangi bir `Showable` tür için sunduğu yedek yol aracılığıyla bir `e"…"` dizesinde
++       gösterilir, ancak biçimlendirilmeden: unutulmuş bir içe aktarma derlemeyi başarısız kılmak yerine
++       sessizce niteliği düşürür. `urticose.ansi` içinde bildirilmiştir.
++   entry .urlTeletype   bir `Url`'yi paletin `link` renginde, altı çizili olarak gösterir
++       Renk için kapsamda bir `UrlPalette` given'ı gerektirir. Gösterimin düz metni,
++       URL'nin gösterilen biçimidir.
+
+@ 0 1 0 0225ac91f200eb19108d75a4bc071413
++ entry .Dns   RFC 1035'in DNS sözcük dağarcığı: adlar, kayıt türleri, sorular, kayıtlar, iletiler ve bunların aktarım biçimi
+
+% 1 1 0 10258dd6bf255832096c0ff758db8424
+
+@ 0 8 0 1e5cb244f3a5cffe029facab4f8d6d41
++       `Dns`, `urticose.dns` kaynak kümesinde türlendirilmiş bir DNS'in evidir. Bir `Dns.Name`,
++       herhangi bir UTF-8 tutabilen etiketlerden oluşan bir listedir — DNS-SD
++       hizmet örneklerinin (`Hamlet's Printer._ipp._tcp.local`) dayandığı noktalar ve boşluklar dahil —; `dns"…"` olarak yazılır ya da
++       sunum biçiminden ayrıştırılır ve DNS'in adları karşılaştırdığı gibi ASCII büyük/küçük harf farkı gözetilmeden
++       karşılaştırılır. Bir `Dns.Question`, bir addaki bir `Dns.Type` kaydını sorar; bir `Dns.Record`
++       bir ad, bir TTL ve türlendirilmiş veri tutar; bu veri urticose'un kendi adresleri üzerindeki `Dns.Rdata` durumlarından biridir
++       (`A(ipv4)`, `Aaaa(ipv6)`, `Ptr`, `Srv`, `Txt`, …) ya da baytlarını taşıyan bir `Unknown`'dır;
++       bir `Dns.Message` ise soruları ve kayıtları `Dns.Flags` değeriyle birlikte taşır.
+
+% 2 1 0 1163b6cc620f99c20242fa0432ee9d92
+
+% 3 1 0 0140b848f5350fa205f1a1710377ac03
+
+% 4 1 0 00698d4ad6919c47153ca3ff9fbc45ea
+
+% 0 1 0 0ee01d5e348d9e761ac3e68e46edeb58
+
+% 0 1 0 044549e1d0ba61d308ef591b7ef07610
+
+% 0 1 0 10e6eab39c1b889f01a9667be7cd2664
+
+% 0 1 0 04e2447db936cd2a1575d0bf1e4c40fe
+
+% 0 1 0 0e158407a53e3b020358dd298c791d5b
+
+% 1 1 0 0e1f995d38e9377d1e9f9138cee07180
+
+@ 0 8 0 16a034e06cc098250a53fc14df669ec9
++       İletiler `in[Data]` ve `as[Dns.Message]` ile `Data`'ya kodlanır ve ondan çözülür:
++       yazma, sahip adlarını ve iyi bilinen türlerin içindeki adları sıkıştırır ve totaldir,
++       çünkü uzunluk sınırları oluşturmadan itibaren `Name` ve `Rdata.Txt` tarafından korunur; okuma
++       katıdır, sıkıştırma işaretçilerini yalnızca geriye doğru izler ve hatalı biçimlendirilmiş her şey için
++       `Dns.Error` bildirir. mDNS (RFC 6762), varsayılanı `false` olan düz alanlar olarak ortaya çıkan
++       iki bit ekler: bir sorunun `unicast` alanı ve bir kaydın `flush` alanı. Bir ad sunucusuyla
++       ileti alışverişi `coaxial.dns`'in işidir; `Dns.resolve` platform
++       çözümleyicisine ulaşır.
+
+% 0 1 0 1503b3ef14475d6200d19a6974d27214
+
+% 1 1 0 0abe6f01c23add201a4ba70f7f5a34a8
+
+% 1 1 0 02da05ddeb63d75a1d78adccdd5aa014
+
+% 1 1 0 0fe78053b4ec69370ce8d476d6c96c69
+
+@ 0 1 0 0e77b55cd593ac6802f62f65911086ed
++   entry .Name   bir DNS adı: herhangi bir UTF-8 tutabilen, ASCII büyük/küçük harf farkı gözetilmeden karşılaştırılan etiketler
+
+% 1 1 0 195c36fded3742b61e1358ac5845c38f
+
+@ 0 7 0 0d3728297d4c400d03f40d0e8d9d91a1
++         Bir `Name`, `Dns.Name(t"_fury", t"_tcp", t"local")` ile (etiketler olduğu gibi alınır,
++         bu yüzden bir etiket nokta içerebilir), `dns"_fury._tcp.local"` ile (sunum biçimi,
++         kod derlenirken denetlenir), bir `Hostname`'den ya da sunum biçimini
++         `as[Dns.Name]` ile ayrıştırarak oluşturulur; burada `\.` ve `\\` bir noktayı ya da ters eğik çizgiyi kaçışlar, `\DDD`
++         ondalık bir karakter kodudur ve sondaki bir noktaya göz yumulur. Sınırlar — bir
++         etiket için 63 sekizli, ad için 255 — oluşturma ve birleştirme sırasında denetlenir ve
++         `Dns.Error` bildirir; bu yüzden bir adı kodlamak başarısız olamaz.
+
+% 2 1 0 1315a02dd72375f3163dff7e5eb511dd
+
+% 3 1 0 0c3a5f1bd68598651b547fe7a8dfeba5
+
+% 4 1 0 0bf0eaa370fbfd980f8bc87d9ea08c4e
+
+% 0 1 0 1247459a81d4098917fa3a05c47b9cd3
+
+% 0 1 0 08888966fbc035f9122e62ea8ab27fb4
+
+% 0 1 0 1aeb5037e2a6703117492d7fd04856fa
+
+% 0 1 0 0cc81b9d096683821eda5ac36d4576b5
+
+% 0 1 0 032f29185a69de5d1e4a8d2bc8be852d
+
+% 0 1 0 0de6ff0c4de199900b2793e26c0ba8ca
+
+% 1 1 0 1f0f328af24a6b38170fc810fb8c815c
+
+@ 0 1 0 0b121afab5fa45661d076a30ea3a8012
++         `hashCode`, `equals` gibi büyük/küçük harf farkını gözetmez; bu yüzden adlar bir `Map`'in anahtarı olabilir.
+
+% 0 1 0 0ab9f646506f67be18bb88453eb41dd5
+
+% 0 1 0 1bca87e08283c64609955c0e6e40068e
+
+% 0 1 0 06ebfae6847df8880d99d69b40aa0931
+
+@ 0 26 0 1fa39a45eca7ef9617cea4550f641ed6
++     entry .Root   etiketi olmayan, `.` olarak gösterilen kök ad
++     entry .local   mDNS alanı olan `local` adı
++     entry .apply   olduğu gibi alınan etiketlerden ya da bir `Hostname`'den bir ad
++         `Dns.Name(labels*)`, boş bir etiket (`EmptyLabel`), 63 sekizliyi aşan bir etiket
++         (`LongLabel`) ya da 255'i aşan bir ad (`LongName`) için `Dns.Error` bildirir; `Dns.Name(hostname)` başarısız
++         olamaz, çünkü bir ana bilgisayar adının etiketleri sınırları zaten karşılar.
++     entry .toExpr   bir adı, onu oluşturan makrolar için alıntılanmış bir ifadeye yükseltir
++     entry .fold   DNS'in karşılaştırdığı gibi, bir etiketin ASCII harflerini küçük harfe çevirir
++         Yalnızca ASCII harfleri çevrilir (RFC 4343); diğer her karakter tam olarak karşılaştırılır. DNS-SD'nin
++         TXT anahtarlarına uyguladığı karşılaştırma da budur.
++     entry .parse   sunum biçiminden bir ad okur, `Dns.Error` bildirir
++         `.` ya da boş metin köktür; aksi hâlde `\.`,
++         `\\` ve `\DDD` kaçışlarıyla noktayla ayrılmış etiketlerdir; hatalı biçimlendirilmiş bir kaçış `BadEscape`'tir ve sınırlar uygulanır.
++     entry .showable   bir adı sunum biçiminde gösterir, etiketlerdeki noktaları ve ters eğik çizgileri yeniden kaçışlar
++         Kök `.` olarak gösterilir; diğer her ad sonda nokta olmadan.
++     entry .inspectable   gösterilen biçimle aynı olan bir hata ayıklama gösterimi
++     entry .encodable   bir adı sunum biçimi olarak kodlar
++     entry .decodable   sunum biçiminden bir ad okur, `Dns.Error` bildirir
++         Bir `Tactic[Dns.Error]` gerektirir; given onu yakalar.
++     entry #labels   en soldaki önce olmak üzere, yazıldıkları büyük/küçük harf durumuyla etiketler
++     entry #+   `name + suffix`: ikisinin etiketleri; sonuç 255 sekizliyi aşarsa `Dns.Error` bildirir
++     entry #prefix   önünde bir etiket daha olan bir ad; çok uzunsa `Dns.Error` bildirir
++     entry #parent   ilk etiketi atılmış ad ya da kök için `Unset`
++     entry #endsWith   büyük/küçük harf farkı gözetilmeden, bir adın başka bir adın etiketleriyle bitip bitmediği
++     entry #octets   sıkıştırılmamış aktarımdaki uzunluk: her etiket artı uzunluk baytı, artı sonlandırıcı
++   entry .Type   iyi bilinenleri değer olarak bulunan, numarasıyla bir kayıt türü
+
+% 1 1 0 1b81465c1213d55a17d3f5b3930c2632
+
+@ 0 19 0 01e10a52a5b59c4215b641377d16a80e
++         `Dns.Type(number)` herhangi bir numarayı sarmalar; `A`, `Ns`, `Cname`, `Soa`, `Ptr`, `Mx`, `Txt`,
++         `Aaaa`, `Srv`, `Opt`, `Nsec` ve `Any` tanınanlardır. Bir tür, anımsatıcı adı olarak
++         ya da bilinmeyen bir numara için `TYPE99` (RFC 3597) olarak gösterilir.
++     entry .A   tür 1: bir IPv4 adresi
++     entry .Ns   tür 2: bir ad sunucusu
++     entry .Cname   tür 5: bir kanonik ad
++     entry .Soa   tür 6: yetki başlangıcı
++     entry .Ptr   tür 12: bir işaretçi
++     entry .Mx   tür 15: bir posta değişimi
++     entry .Txt   tür 16: metin dizeleri
++     entry .Aaaa   tür 28: bir IPv6 adresi
++     entry .Srv   tür 33: bir hizmet konumu
++     entry .Opt   tür 41: EDNS(0) sözde kaydı
++     entry .Nsec   tür 47: mDNS'in kullandığı biçimiyle sonraki güvenli kayıt
++     entry .Any   tür 255: bir soruda herhangi bir tür
++     entry .showable   bir türü anımsatıcı adı olarak ya da bilinmeyen bir numara için `TYPE1234` olarak gösterir
++     entry .inspectable   gösterilen biçimle aynı olan bir hata ayıklama gösterimi
++     entry #number   türün aktarımdaki numarası
++   entry .NetClass   bir kaydın sınıfı: `Internet`, `Any` ya da herhangi bir numara
+
+% 1 1 0 15dad3d2aea1ef651495dfb74c7fab7d
+
+@ 0 9 0 18fe1647efc80236139469a49126ecb5
++         Üst biti olmadan sınıf alanı; bu bit aktarımda sınıfın parçası değil, bir mDNS bayrağıdır
++         — sınıf alanı göndericinin UDP yük boyutu olan bir `OPT` kaydı
++         dışında (`Record#udpPayload`). `IN`, `ANY` ya da `CLASS123` olarak gösterilir.
++     entry .Internet   sınıf 1, `IN`
++     entry .Any   sınıf 255, bir soruda
++     entry .showable   bir sınıfı `IN`, `ANY` ya da `CLASS123` olarak gösterir
++     entry .inspectable   gösterilen biçimle aynı olan bir hata ayıklama gösterimi
++     entry #number   sınıfın aktarımdaki numarası
++   entry .Opcode   bir iletinin işlemi: `Query`, `Notify`, `Update` ya da herhangi bir numara
+
+% 1 1 0 0a4fcddccc43c8e006d7a8775e92c75b
+
+@ 0 7 0 05b5b38de45e73880ddbf571b32536e7
++         `Flags`'in parçası; bir sorgunun işlem kodu aksi belirtilmedikçe `Query`'dir ve bir yanıt
++         sorgusununkini yineler.
++     entry .Query   işlem kodu 0, standart bir sorgu
++     entry .Notify   işlem kodu 4
++     entry .Update   işlem kodu 5
++     entry #number   işlem kodunun aktarımdaki numarası
++   entry .Rcode   bir yanıt kodu: `NoError`, `NxDomain`, `ServFail`, … ya da herhangi bir numara
+
+% 1 1 0 1f1f7445940a3d3a1f7181e2c562149c
+
+@ 0 12 0 16e09c044f7d588b19dd98bb4101ed4c
++         Bir yanıtın bayraklarının alt dört biti; bir `OPT` kaydının `extendedRcode` değeri
++         üst bitleri taşır. `NOERROR`, `NXDOMAIN` vb. olarak ya da bilinmeyen bir numara için `RCODE12` olarak
++         gösterilir.
++     entry .NoError   kod 0
++     entry .FormErr   kod 1: sorgu yorumlanamadı
++     entry .ServFail   kod 2: sunucu başarısız oldu
++     entry .NxDomain   kod 3: ad mevcut değil
++     entry .NotImp   kod 4: işlem desteklenmiyor
++     entry .Refused   kod 5: sunucu reddetti
++     entry .showable   bir kodu anımsatıcı adı olarak ya da bilinmeyen bir numara için `RCODE12` olarak gösterir
++     entry #number   kodun aktarımdaki numarası
++   entry .Question   bir iletideki bir soru: bir ad, bir tür ve bir sınıf
+
+% 1 1 0 0809af055f76188f13824e998743f432
+
+@ 0 10 0 1ac93573bb6aba790e82746a27b1d110
++         `Dns.Question(name, rtype, netClass = NetClass.Internet, unicast = false)`.
++         `unicast` alanı mDNS'in "QU" bitidir (RFC 6762 §5.4); sorgulayan tek noktaya yayın bir yanıtı
++         kabul ettiğinde ayarlanır; aktarımda sınıfın üst biti olarak yazılır ve sıradan DNS için
++         kapalıdır.
++     entry .showable   bir soruyu `name class type` olarak gösterir
++     entry #name   sorulan ad
++     entry #rtype   istenen kayıt türü
++     entry #netClass   aksi belirtilmedikçe `Internet` olan sınıf
++     entry #unicast   tek noktaya yayın bir yanıtın kabul edilip edilmediği (mDNS)
++   entry .Rdata   bir kaydın türlendirilmiş verisi: tanınan her tür için bir durum ya da `Unknown`
+
+% 1 1 0 18a8b64c189d8a320154f3f429b5089e
+
+@ 0 4 0 13132bb7d0bbfbd019a2fdb161d7b098
++         urticose'un kendi adresleri ve adları üzerinde sealed bir aile. `Srv`'nin portu yalın bir
++         sayıdır, çünkü taşıma, sahip adının bir geleneğidir (`_tcp`/`_udp`) ve
++         veri bunu görmez. Sekizli taşıyan durumlar (`Txt`, `Opt`, `Unknown`)
++         baytlarını yapısal olarak karşılaştırır, çünkü `Data`'nın kendisi referansla karşılaştırır.
+
+% 2 1 0 1683b694af8a47ba0e6a84c53a9a354c
+
+% 3 1 0 027845c1fa6bbd3d0a490802d901e7b2
+
+% 4 1 0 1b4f5826af1cb5ac14c88bd6e5362a53
+
+% 0 1 0 01d11738ed462d02196bd179c98df2e1
+
+% 0 1 0 026c265fe11d155f05c32ee8a3bb39b9
+
+% 0 1 0 0b8de30e56c56c9f07fde01a39c47cf6
+
+% 0 1 0 0c9210cce20af8d903ae8eeb0b065de7
+
+% 0 1 0 1b3d27965032281f14266c6d29605931
+
+% 0 1 0 1db3cadd532048d01d29b7f6f715f77e
+
+% 0 1 0 0b1412d8531b251b0e032cdd362539fc
+
+% 1 1 0 08b98e0f13fcd7a61087bb2a2019b183
+
+@ 0 27 0 1bb97968d82574bb123d8e7b7ff4fec8
++     entry .A   bir IPv4 adresi
++       entry #address   adres
++     entry .Aaaa   bir IPv6 adresi
++       entry #address   adres
++     entry .Ptr   ters sorgu ya da bir DNS-SD hizmet örneği olarak, başka bir ada işaretçi
++       entry #target   işaret edilen ad
++     entry .Cname   bir takma adın kanonik adı
++       entry #target   kanonik ad
++     entry .Ns   bölge için bir ad sunucusu
++       entry #target   ad sunucusunun adı
++     entry .Mx   tercih değeriyle bir posta değişimi
++       entry #preference   tercih değeri; düşük olan önce denenir
++       entry #exchange   posta sunucusunun adı
++     entry .Srv   bir hizmet konumu: öncelik, ağırlık, port ve hedef ana bilgisayar
++       entry #priority   öncelik; düşük olan önce denenir
++       entry #weight   eşit öncelikler arasında seçim için ağırlık
++       entry #port   yalın bir sayı olarak port
++       entry #target   hizmeti sağlayan ana bilgisayar
++     entry .Soa   yetki başlangıcı: birincil sunucu, sorumlu posta kutusu ve bölgenin zamanlamaları
++       entry #mname   birincil ad sunucusunun adı
++       entry #rname   bir ad olarak, sorumlu kişinin posta kutusu
++       entry #serial   bölgenin seri numarası
++       entry #refresh   yenileme aralığı, saniye cinsinden
++       entry #retry   yeniden deneme aralığı, saniye cinsinden
++       entry #expire   sona erme aralığı, saniye cinsinden
++       entry #minimum   en düşük TTL, saniye cinsinden
++     entry .Txt   DNS-SD'nin `key=value` çiftleri olarak okuduğu, her biri en fazla 255 sekizli olan karakter dizeleri
+
+% 1 1 0 111bc0e97cf95e2f0a1a8c401006c212
+
+@ 0 8 0 09ad3907e95d53b81668fc8bfefbdb27
++           Metinlerden (UTF-8 olarak kodlanır) ya da bir `Data` listesinden `Dns.Rdata.Txt(t"a=1", t"b")` ile
++           oluşturulur; ikisi de 255 sekizliyi aşan bir dize için `Dns.Error` (`LongString`) bildirir,
++           böylece kodlama başarısız olamaz. Boş bir liste tek bir boş dize olarak kodlanır. Baytlarını
++           yapısal olarak karşılaştırır.
++       entry .apply   metinlerden ya da bir `Data` listesinden bir `Txt`; 255 sekizliyi aşan bir dize için `Dns.Error` bildirir
++       entry #strings   sekizliler olarak dizeler
++       entry #texts   UTF-8 olarak çözülmüş dizeler
++     entry .Opt   bir `OPT` kaydının `(code, data)` çiftleri olarak EDNS(0) seçenekleri
+
+% 1 1 0 083f526457090c58083a7b86ca24f2c9
+
+@ 0 4 0 0c6f2786ac427bea06bca5524b4ad224
++           Bir `OPT` kaydı için kaydın diğer alanları yeniden yorumlanır: bkz. `Record.opt`.
++           Baytlarını yapısal olarak karşılaştırır.
++       entry #options   her biri bir kod ve verisi olan seçenekler
++     entry .Unknown   bu sözcük dağarcığının yorumlamadığı, aktarım sekizlileri olarak taşınan bir kayıt türü
+
+% 1 1 0 1732576784631f94196161a30f74c17d
+
+@ 0 6 0 0d6af85e4c8343350f816c792bd963a6
++           Herhangi bir türü kayıpsız gidiş-dönüşle taşır (RFC 3597). Baytlarını yapısal olarak karşılaştırır.
++       entry #rtype   kayıt türü
++       entry #data   aktarımdaki hâliyle veri
++     entry .showable   veriyi bir bölge dosyasının yapacağı gibi gösterir: bir adres, bir ad, `pref name`, tırnaklı dizeler, …
++     entry #rtype   bu verinin ait olduğu kayıt türü
++   entry .Record   bir kaynak kaydı: bir ad, bir TTL, türlendirilmiş veri, bir sınıf ve mDNS flush biti
+
+% 1 1 0 0f76351054c8fcb413e85ba8dae877f4
+
+@ 0 5 0 1772411a0a1fb85d01d19752d53ed6fd
++         `Dns.Record(name, ttl, rdata, netClass = NetClass.Internet, flush = false)`. Kaydın
++         türü verisinin türüdür. `flush` alanı mDNS'in önbellek boşaltma bitidir (RFC 6762
++         §10.2): göndericinin bu ad ve tür için kayıt kümesi, bir alıcının önbelleğinde
++         bulunan her şeyin yerini alır. Aktarımda sınıfın üst biti olarak yazılır ve
++         sıradan DNS için kapalıdır. Aktarımdan üst biti ayarlı olarak okunan bir TTL sıfır kabul edilir (RFC
+
+% 0 1 0 1655bd3a25ad5df51aacb67baf0f2506
+
+% 2 1 0 1562a83d2fdd042c1a92e2c6b4a3f432
+
+% 3 1 0 042654dd5a42c5e80f26068a6f6987e0
+
+% 4 1 0 0ca79f2e8ceea4ce0fdbbbccdaea735a
+
+% 0 1 0 0fa30e7d552fe83d09ffc4a24376f4e9
+
+% 0 1 0 005b1be5cb97606218328466ecf28a49
+
+% 0 1 0 1f2b7855a59d27381cad18768348c175
+
+% 1 1 0 007e681f8f31a42517905a4ccbcfde7e
+
+@ 0 20 0 1bc086567bc67a11050e62dd2419025a
++     entry .opt   göndericinin UDP yük boyutu ve DO bitiyle bir EDNS(0) `OPT` sözde kaydı
++         `Dns.Record.opt(udpPayload = 1232, dnssecOk = false, options = Nil)`: kaydın
++         adı köktür, sınıf alanı yük boyutunu, TTL alanı ise
++         genişletilmiş RCODE'u, sürümü ve DO bitini taşır; `#udpPayload`, `#extendedRcode` ve
++         `#dnssecOk` bunları geri okur.
++     entry .showable   bir kaydı `name ttl class type data` olarak, bit ayarlıysa ` (flush)` ile gösterir
++     entry #name   sahip adı
++     entry #ttl   saniye cinsinden yaşam süresi
++     entry #rdata   türlendirilmiş veri
++     entry #netClass   aksi belirtilmedikçe `Internet` olan sınıf
++     entry #flush   bir alıcının bu ad ve tür için önbelleğini boşaltıp boşaltmaması gerektiği (mDNS)
++     entry #rtype   veriden alınan kayıt türü
++     entry #key   kaydın bir önbellekteki kimliği: TTL ya da flush biti olmadan adı, türü ve verisi
++     entry #rdataBytes   sıkıştırılmamış aktarım biçimindeki veri
++         RFC 6762 §8.2.1'in, aynı adı aynı anda yoklayan iki ana bilgisayar arasındaki eşitliği bozmak için
++         sözlüksel olarak karşılaştırdığı şey.
++     entry #udpPayload   bir `OPT` kaydı için göndericinin UDP yük boyutu; aksi hâlde `Unset`
++     entry #extendedRcode   bir `OPT` kaydı için yanıt kodunun üst bitleri; aksi hâlde `Unset`
++     entry #dnssecOk   bir `OPT` kaydı için DO biti; aksi hâlde `Unset`
++   entry .Flags   bir iletinin başlık bitleri: yanıt ya da sorgu, işlem kodu, dört bayrak ve yanıt kodu
+
+% 1 1 0 1a5c2ebcdcbf8d5a1e2c49d9863161f4
+
+@ 0 13 0 10e9af292827652c16550f55b5f06849
++         `Dns.Flags()` düz bir sorgudur: her bayrak kapalı, işlem kodu `Query`, yanıt kodu `NoError`.
++         `Message.query`, `recursionDesired`'ı ayarlar; `Message.response` ise `response`'u ayarlar ve
++         sorgunun işlem kodunu ve özyineleme isteğini yineler.
++     entry #response   iletinin bir yanıt olup olmadığı (QR)
++     entry #opcode   işlem
++     entry #authoritative   yanıtlayanın ad için yetkili olup olmadığı (AA)
++     entry #truncated   iletinin taşımaya sığması için kesilip kesilmediği (TC)
++     entry #recursionDesired   sorgulayanın özyineleme isteyip istemediği (RD)
++     entry #recursionAvailable   yanıtlayanın özyineleme sunup sunmadığı (RA)
++     entry #authentic   verinin doğrulanıp doğrulanmadığı (AD)
++     entry #checkingDisabled   sorgulayanın DNSSEC denetimini devre dışı bırakıp bırakmadığı (CD)
++     entry #rcode   yanıt kodu
++   entry .Message   bir DNS iletisi: bir kimlik, bayraklar ve soru, yanıt, yetki ve ek bölümleri
+
+% 1 1 0 08c1d103351a4061050007f82e7f2773
+
+@ 0 5 0 0c2dbd9364ea32c51ac7618dfd9cdea4
++         Doğrudan ya da `Message.query` ve `Message.response` ile oluşturulur; `in[Data]` ile `Data`'ya
++         kodlanır ve `as[Dns.Message]` ile çözülür; bu da hatalı biçimlendirilmiş bir ileti için `Dns.Error`
++         bildirir. Kodlama totaldir, çünkü bir iletinin aşabileceği sınırlar oluşturmadan itibaren
++         `Name` ve `Rdata.Txt` tarafından korunur; 65535'ten fazla girdisi olan bir bölüm
++         65536 modülüne göre yazılır, çünkü hiçbir DNS taşıması onu zaten taşıyamaz.
+
+% 2 1 0 103b00ca96f95f4500bb2888e3975a45
+
+% 3 1 0 1f240de2d30d35aa179541c2d0d7999a
+
+% 4 1 0 028536fa7968604b1d9bb924d3aac002
+
+% 0 1 0 175fb005e7c61ed1092c6e946eeabdfc
+
+% 0 1 0 149eff091198fd5a05edc32a3915a98f
+
+% 0 1 0 1f6699c0da421d761b440630afa2e197
+
+% 1 1 0 02eeeba54d3508b600e0a8425a690572
+
+@ 0 2 0 0df5adaec3fe800603e532281016fb19
++     entry .query   bir sorgu iletisi: bir kimlik, sorular ve aksi belirtilmedikçe istenen özyineleme
++     entry .response   bir sorguya yanıt: aynı kimlik ve sorular, yanıtlar ve bir yanıt koduyla
+
+% 0 1 0 04d634b2428fcf0d04d89fc91efcf8b8
+
+@ 0 22 0 12faec2002aebcc00b9f77ac7239ad09
++         authority = Nil, additional = Nil)`, sorgunun işlem kodunu ve özyineleme isteğini yineler.
++     entry .encodable   bir iletiyi adları sıkıştırarak RFC 1035 aktarım biçiminde yazar
++         Sahip adları ve RFC 1035 §4.1.4'ün iyi bilinen türlerinin içindeki adlar
++         geriye doğru işaretçilerle sıkıştırılır; `SRV`, `TXT`, `OPT` ve bilinmeyen türlerin içindeki adlar
++         sıkıştırılmaz (RFC 2782, RFC 3597).
++     entry .decodable   bir iletiyi aktarım biçiminden okur, hatalı biçimlendirilmişse `Dns.Error` bildirir
++         Bir `Tactic[Dns.Error]` gerektirir. Sıkıştırma işaretçileri yalnızca geriye doğru izlenir
++         (aksi hâlde `BadPointer`); kısa kesilmiş bir ileti `Truncated`, yanlış
++         uzunlukta kayıt verisi `BadRdata`, son kayıttan sonraki baytlar ise `Trailing`'dir. Sıkıştırılmış bir `SRV`
++         hedefi, mDNS göndericileri onu ürettiği için kabul edilir.
++     entry .showable   bir iletiyi `query|response id rcode [questions] [answers]` olarak gösterir
++     entry #id   bir yanıtın yinelediği ileti kimliği
++     entry #flags   başlık bayrakları
++     entry #questions   soru bölümü
++     entry #answers   yanıt bölümü
++     entry #authority   yetki bölümü
++     entry #additional   ek bölüm
++   entry .resolve   platformun çözümleyicisi aracılığıyla bir adın ya da ana bilgisayar adının adresleri
++       `Dns.resolve(name)` ya da `Dns.resolve(hostname)`, platformdan (
++       `InetAddress.getAllByName` aracılığıyla) adın her adresini ister ve bunları bir
++       `Ipv4 | Ipv6` listesi olarak döndürür; ad çözümlenmediğinde `Unresolved` ile `Dns.Error` bildirir.
++       Ağa platformun çözümleyicisi aracılığıyla ulaşır ve hiçbir `Online` almaz.
+
+% 2 1 0 03fdfea5d8d63ea80a6f5e408d3ea527
+
+% 0 1 0 0ff09fd85a6fbb540f3b2a2530c17d7e
+
+% 1 1 0 10f090fe19e7ee750458b0e6da583f6b
+
+% 1 1 0 05e58c57513ff4fb1664b4fb5914cddd
+
+% 2 1 0 04ea60e84068f7921bdf4ecb54884444
+
+% 0 1 0 17e094dfdcf82f56180a6688d3e9a10a
+
+% 0 1 0 00c236fccb5e1a101c1bfeb3ea4b2fe6
+
+% 1 1 0 08e624ca0d3ef78b05ff0649089879b3
+
+@ 0 1 0 1b260b80088280d9197ff76402d364bd
++   entry .Error   bir DNS adı ya da iletisi geçerli olmadığında veya bir ad çözümlenmediğinde bildirilir
+
+% 1 1 0 084733c051d8401f080961bffe0fa80f
+
+@ 0 4 0 0b934ae56683247b05f710a97d39f78b
++         Hata `↯/s.100.1`: _the DNS message is not valid because `reason`_. Ad oluşturma
++         ve ayrıştırma, `Rdata.Txt`, bir iletinin `Data`'dan çözülmesi, `Dns.resolve` tarafından ve
++         bir derleme hatası olarak `dns"…"` tarafından bildirilir.
++     entry .Reason   bir adın, iletinin ya da sorgulamanın neden başarısız olduğu
+
+% 1 1 0 14b3fd27112093170f29e9a915e9eeda
+
+@ 0 1 0 0bb17f1e2932d49b0c8edd51e062bee8
++           Her birinin `Reason.communicable` aracılığıyla bir iletisi vardır:
+
+% 2 1 0 101ae17950042db20f5b075753c7534a
+
+@ 3 1 0 04d232ffcdf4e4220f8b611f7537929a
++           column  Durum
+
+% 4 1 0 05a9cbd9b8a308461b3e2036b9165fb0
+
+@ 0 15 0 0fa40479f90154f519ae6ad00a1fed40
++           column  İleti
++           column  Not
++           row  `Truncated(offset)`  1  _the message ends at offset `offset`, inside a field_  hatalı biçimlendirilmiş bir ileti
++           row  `BadPointer(offset)`  2  _the name pointer at offset `offset` points forward_  hatalı biçimlendirilmiş bir ileti
++           row  `BadLabel(offset, kind)`  3  _the label at offset `offset` has unsupported type `kind`_  hatalı biçimlendirilmiş bir ileti
++           row  `LongLabel(label)`  4  _the label `label` is longer than 63 octets_  hatalı bir ad
++           row  `LongName(name)`  5  _the name `name` is longer than 255 octets_  hatalı bir ad
++           row  `EmptyLabel(text)`  6  _the name `text` contains an empty label_  hatalı bir ad
++           row  `BadEscape(text)`  7  _the name `text` contains a malformed escape sequence_  hatalı bir ad
++           row  `BadRdata(rtype, offset)`  8  _the `rtype` record data at offset `offset` is malformed_  hatalı biçimlendirilmiş bir ileti
++           row  `LongString(length)`  9  _a character-string of `length` octets exceeds 255_  bir TXT dizesi
++           row  `Trailing(offset)`  10  _the message has trailing bytes from offset `offset`_  hatalı biçimlendirilmiş bir ileti
++           row  `Unresolved(name)`  11  _the name `name` could not be resolved_  `Dns.resolve` kaynaklı
++           row  `Timeout`  12  _no response arrived before the timeout_  `coaxial.dns` gibi bir taşıma tarafından bildirilir
++           row  `Mismatch(id)`  13  _the response with ID `id` does not answer the query_  yanlış kimlikli bir yanıt için bir taşıma tarafından bildirilir
+
+% 1 1 0 147569e0f8cabdc20ecd7927e142f958
+
+@ 0 2 0 1a805f6e5b6c5b610dd07c0621633141
++       entry .communicable   her nedeni bir ileti olarak gösterir
++     entry #reason   neden başarısız olduğu
+
+@ 0 5 0 076c22b4c81e63e70f23d3fe7932e896
++ entry .dns   `dns"…"` interpolatörü: kod derlenirken denetlenen, sunum biçiminde bir DNS adı
++     `dns"_fury._tcp.local"` bir `Dns.Name`'dir; `Dns.Name.parse`'ın yaptığı gibi ayrıştırılır — `\.`,
++     `\\` ve `\DDD` kaçışları ve isteğe bağlı sondaki bir noktayla — ve sınırları çiğneyen bir ad,
++     `Dns.Error` iletisini taşıyan bir derleme hatasıdır. Hiçbir yerine koyma almaz.
++     `urticose.dns` içinde bildirilmiştir.
+
+% 2 1 0 11cc73c3be6303b90bb6a25a9680e2c7
+
+% 3 1 0 0ef745c407160a090c252c4d47e203a5
+
+% 0 1 0 0683171193bbc92618098c8d54c8cb76
+
+% 0 1 0 0dd7c140342040f8007a90f8b1807fc7
+
+% 1 1 0 19ad9d0e9ce9a97515c8b9d94246070f
+
+@ 0 4 0 07cfcd2972ac5e781add22ffbd93db82
++ entry .dnsName   etiket etiket, bir `Dns.Name` olarak bir `Hostname`
++     `urticose.dns` içinde, `Hostname` üzerinde bir genişletme: `host"example.com".dnsName`,
++     `dns"example.com"`'dur. Başarısız olamaz, çünkü bir ana bilgisayar adının etiketleri DNS
++     sınırlarını zaten karşılar.
+
+@ 0 4 0 0ced32729e7a45a81466d5294539c9a9
++ entry .reverseName   bir adresin ters eşleme `PTR` kaydının sahip adı
++     `urticose.dns` içinde, `Ipv4 | Ipv6` üzerinde bir genişletme: bir IPv4 adresinin sekizlileri
++     `in-addr.arpa` altında ters çevrilmiş olarak (RFC 1035 §3.5) ya da bir IPv6 adresinin 32 yarım baytı `ip6.arpa` altında
++     ters çevrilmiş olarak (RFC 3596 §2.5).
+
+% 2 1 0 18702b8e52df3618168eae4fac78e5eb
+
+% 3 1 0 087557458d6605d5054d400af56bea95
+
+% 0 1 0 079ae74708c275ba0de43c5a051c56e1
+
+% 0 1 0 12ccbfcef5310ee614ecdc0fa71e0b49
+
+% 1 1 0 0450d5722f50c807006b0bbdd2fa0ea2
+
+@ 0 1 0 1cc76623e463e30516bee9143eff3c64
++ entry .internal   opak türlerin evi ve çekirdek interpolatörlerin ardındaki makro gerçekleştirimleri
+
+% 1 1 0 1a42ac50b5b377ae16b4ea3116aaba65
+
+% 2 1 0 0e3ad6ea5e83208115ecdb3d7165823d
+
+@ 0 7 0 1e38ba6f372a1dcd0abe20c18540f2d7
++       Doğrudan kullanım için değildir: bu object, opak türler `Ipv4`, `MacAddress`,
++       `DnsLabel` ve `Port` (`Opaques` içinde), `Ipv6`, `Ipv4Subnet` ve
++       `Ipv6Subnet` case class'ları ve bunların genişletme metotları için, opak türlerin
++       temsillerinin görünür olduğu kararlı bir ev bulunsun ve makroların da bir evi olsun diye vardır. Türler,
++       sayfalarının bulunduğu `urticose` paketine dışa aktarılır; burada bildirilen genişletme metotları
++       bu türler üzerinde, önekin örtük kapsamı aracılığıyla çözümlenir.
++   entry .Opaques   genişletmeleriyle birlikte `Ipv4`, `MacAddress`, `DnsLabel` ve `Port` opak türleri
+
+% 1 1 0 19980b02783fadc7149cdcd1a2cd9048
+
+% 2 1 0 11d74cb157dd73d406f56c6d28d17862
+
+@ 0 3 0 0a9e1026120f072419ae97e20ff07742
++         Her türün `urticose` paketi altındaki sayfası ayrıntılı açıklamayı içerir. Türler üzerindeki genişletme
++         metotları burada, opak tanımlarının yanında bildirilmiştir.
++     entry .Ipv4   `Int` üzerinde bir IPv4 adresi; bkz. `urticose.Ipv4`
+
+% 1 1 0 07fd6f90997ca3f5127001531b2761a1
+
+@ 0 20 0 0d8d35e5e21bab640ffdd3cda64d4789
++           `urticose` paketine onunla birlikte dışa aktarılan, `Ipv4` opak türünün companion nesnesi.
++       entry .underlying   genel mekanizma için opak türün temsilini, `Int`, bildirir
++       entry .showable   bir adresi noktalı dörtlü biçiminde, `192.168.0.1` olarak gösterir
++       entry .inspectable   bir hata ayıklama gösterimi, noktalı dörtlü biçim
++           Noktalı dörtlü gösterim bir IPv4 adresini bir bakışta tanıtır; bu örnek olmasaydı bir
++           adres, silindiği `Int` olarak incelenirdi.
++       entry .encodable   bir adresi noktalı dörtlü metni olarak kodlar
++       entry .decodable   noktalı dörtlü metinden bir adres okur, `IpAddress.Error` bildirir
++           Bir `Tactic[IpAddress.Error]` gerektirir; given onu yakalar. Noktayla ayrılmış dört grup
++           gereklidir (`Ipv4WrongNumberOfGroups`), her biri 0–255 aralığında (`Ipv4ByteOutOfRange`)
++           bir sayı olmalıdır (`Ipv4ByteNotNumeric`).
++       entry .dataEncodable   bir adresi ağ sırasıyla dört sekizlisi olarak kodlar
++       entry .dataDecodable   dört sekizliden bir adres okur, aksi hâlde `IpAddress.Error` bildirir
++           Uzunluğu 4 olmayan her `Data` için `Ipv4WrongNumberOfBytes`.
++       entry .Localhost   geri döngü adresi `127.0.0.1`
++       entry .apply   dört sekizliden ya da paketlenmiş `Int` değerinden bir adres
++           `Ipv4(192, 168, 0, 1)` dört sekizliyi paketler (her biri alt sekiz bitine maskelenir);
++           `Ipv4(int)`, `Ipv4#int`'in ürettiği gibi paketlenmiş bir tamsayıyı yeniden yorumlar.
++       entry .parse   `.decodable`'ın yaptığı gibi noktalı dörtlü metinden bir adres okur
++     entry .MacAddress   `Long` üzerinde bir MAC adresi; bkz. `urticose.MacAddress`
+
+% 1 1 0 146bce51f4d2deec17eb14bed8c1e623
+
+@ 0 14 0 0efef39a8272da84186cc791767c2df9
++           `urticose` paketine onunla birlikte dışa aktarılan, `MacAddress` opak türünün companion
++           nesnesi.
++       entry .underlying   genel mekanizma için opak türün temsilini, `Long`, bildirir
++       entry .showable   bir adresi `-` ile birleştirilmiş altı küçük harfli onaltılık çift olarak gösterir
++       entry .inspectable   aynı tireli biçimde bir hata ayıklama gösterimi
++       entry .encodable   bir adresi tireli metni olarak kodlar
++       entry .decoder   tireli metinden bir adres okur, `MacAddress.Error` bildirir
++           Bir `Tactic[MacAddress.Error]` gerektirir; given onu yakalar. Kütüphanenin diğer metin kod çözücüleri
++           `decodable` adını taşırken bu given'ın adı `decoder`'dır.
++       entry .apply   altı bayttan ya da paketlenmiş `Long` değerinden bir adres
++           `MacAddress(b0, b1, b2, b3, b4, b5)` altı baytı paketler; her biri, 0x80 ya da üzerindeki bir baytın
++           işaret genişletmesine uğramaması için maskelenir; `MacAddress(long)` paketlenmiş bir değeri yeniden yorumlar.
++       entry .parse   `.decoder`'ın yaptığı gibi tireli metinden bir adres okur
++       entry .Error   metin geçerli bir MAC adresi olmadığında bildirilir
+
+% 1 1 0 08961d9dd75ad0c91d5ddd50c457d629
+
+@ 0 3 0 008c610f881cbd0f14e1bc5ec88d67bd
++             Hata `↯/s.100.7`: _the MAC address is not valid because `reason`_.
++             `as[MacAddress]` tarafından ve bir derleme hatası olarak `mac"…"` tarafından bildirilir.
++         entry .Reason   bir MAC adresinin neden reddedildiği
+
+% 0 1 0 1ade9f18ff80d576106ab46722e690f6
+
+@ 0 6 0 0d63fcb1884c998f0c12907a09898b36
++               Tire ile ayrılmış altıdan farklı sayıda grup için `WrongGroupCount(count)`,
++               iki karakterden oluşmayan bir grup için `WrongGroupLength(group, length)` (grup
++               0'dan numaralandırılır) ve onaltılık olmayan bir grup için `NotHex(group, content)`.
++           entry .communicable   her nedeni bir ileti olarak gösterir
++         entry #reason   adresin neden reddedildiği
++     entry .DnsLabel   `Text` üzerinde bir ana bilgisayar adı etiketi; bkz. `urticose.DnsLabel`
+
+% 1 1 0 01ef36afdd4bd58c09cd5359be9d9a82
+
+@ 0 5 0 1db5a5b8b7dae74c1caf762d55b7261d
++           `urticose` paketine onunla birlikte dışa aktarılan, `DnsLabel` opak türünün companion
++           nesnesi.
++       entry .showable   bir etiketi metni olarak gösterir
++       entry .apply   metni denetlemeden bir etiket olarak sarmalar
++     entry .Port   `Int & Port.Type` üzerinde bir port; bkz. `urticose.Port`
+
+% 1 1 0 179ba6623bdf7fb704cac98ab4e30757
+
+@ 0 25 0 0141228795f8b68b131cda412bdd7c7d
++           `urticose` paketine onunla birlikte dışa aktarılan, `Port` opak türünün companion nesnesi.
++       entry .underlying   genel mekanizma için opak türün temsilini, `Int`, bildirir
++       entry .showable   bir portu numarası olarak gösterir
++       entry .encodable   bir portu numarasının metni olarak kodlar
++       entry .inspectable   herhangi bir inceltmedeki bir port için bir hata ayıklama gösterimi, `⌗8080`
++           `Port`'un her alt türü üzerinde parametrelendirilmiştir, çünkü bir port rutin olarak birden fazla kez
++           inceltilir (`Port over Tcp of 25`) ve bir tür sınıfının `Self` türü değişmezdir (invariant).
++       entry .showableOver   taşımaya göre inceltilmiş bir `Port over transport`'u numarası olarak gösterir
++           `Self` değişmez (invariant) olduğu için `.showable`'ın yanında gereklidir: yalın örnek
++           `Port over Tcp`'yi kapsamaz. Daha da inceltilmiş bir port, `Port over Tcp of 25`, ikisi tarafından da
++           kapsanmaz ve gösterildiğinde `toString`'ine geri düşer; kesin biçim `number.show`'dur.
++       entry .decodable   numarasının metninden bir port okur, `Number.Error` ya da `Port.Error` bildirir
++           Sayı olmayan metin için bir `Tactic[Number.Error]` ve 1–65535 dışındaki bir sayı için bir
++           `Tactic[Port.Error]` gerektirir. Sonuç inceltilmemiş bir `Port`'tur.
++       entry .unsafe   bir sayıyı aralık denetimi yapmadan bir `Port over transport`'a dönüştürür
++           Numarayı zaten denetlemiş olan interpolatör makroları içindir; denetimli biçim
++           `.apply`'dır.
++       entry .apply   `Port[Tcp](8080)`, denetlenmiş bir port numarası; `Port[Tcp]()`, sistemin kullanılmadığını bildirdiği bir port
++           `Port[transport](number)`, numara 1–65535 aralığında değilse `Port.Error` bildirir;
++           taşıma açıkça verilir ya da beklenen türden çıkarılır (`val p: Udp.Port =
++           Port(53)`). `Port[transport]()` bir `transport is Allocatable` gerektirir — `Tcp.allocatable`
++           ya da `Udp.allocatable`; `Quic` için henüz yoktur — ve geçici bir port bulmak için o türden bir yoklama
++           soketini bağlayıp serbest bırakır; böylece sonuç bir an önce boştu ancak
++           ayrılmış değildir.
++       entry .Error   bir port numarası 1–65535 dışında olduğunda bildirilir
+
+% 1 1 0 02fb0a4a6a813b001142a88a542fdf95
+
+@ 0 4 0 1eda7a6bea0b07611c9c98a82a2fe4a4
++             Hata `↯/s.100.3`: _the port is not in the valid range_. `Port[transport](number)` tarafından
++             ve metinden bir port çözülürken bildirilir; `tcp"…"` ve `udp"…"` interpolatörleri ise
++             aralık dışındaki bir numarayı bunun yerine bir derleme hatası olarak bildirir.
++       entry .Type   `Port`'un yapısal sınırı: onu incelten tür üyeleri
+
+% 1 1 0 13e805f1c0b3f4ed1df0098068306395
+
+@ 0 18 0 12e02c1d4f569de014cf6634d752d97b
++             `Port over Tcp of 25`'in `prepositional`'ın `over` ve `of` inceltmeleri aracılığıyla ayarladığı
++             iki tür üyesine sahip sealed bir trait.
++         entry #Transport   protokol: `Tcp`, `Udp`, `Quic`, …
++         entry #Topic   numarası derleme zamanında bilinen bir port için sabit değer port numarası
++     entry .number   bir `Port`'un numarası
++     entry .privileged   bir `Port`'un 1024'ün altında olup olmadığı
++     entry .byte0   bir `MacAddress`'in ilk baytı ya da bir `Ipv4`'ün ilk sekizlisi
++     entry .byte1   bir `MacAddress`'in ikinci baytı ya da bir `Ipv4`'ün ikinci sekizlisi
++     entry .byte2   bir `MacAddress`'in üçüncü baytı ya da bir `Ipv4`'ün üçüncü sekizlisi
++     entry .byte3   bir `MacAddress`'in dördüncü baytı ya da bir `Ipv4`'ün dördüncü sekizlisi
++     entry .byte4   bir `MacAddress`'in beşinci baytı
++     entry .byte5   bir `MacAddress`'in altıncı baytı
++     entry .text   bir `DnsLabel`'ın metni ya da tirelerle ayrılmış altı onaltılık çift olarak bir `MacAddress`
++     entry .long   paketlenmiş `Long` değeri olarak bir `MacAddress`
++     entry .subnet   `ipv4.subnet(size)`: ana bilgisayar bitleri maskelenmiş, bir önek uzunluğunun `Ipv4Subnet`'i
++     entry .int   paketlenmiş `Int` değeri olarak bir `Ipv4`
++   entry .subnetPrefix   alt ağ ayrıştırıcıları için metinden bir alt ağ önekini okur ve aralığını denetler
++   entry .Ipv4Subnet   bir IPv4 alt ağı; bkz. `urticose.Ipv4Subnet`
+
+% 1 1 0 0925a2e3c4b469be0fbc72f2da5345ae
+
+@ 0 12 0 16b46de20ed5e2e40834c82aa1ae8bd9
++         `urticose` paketine dışa aktarılan `Ipv4Subnet` case class'ı ve companion nesnesi.
++     entry .showable   bir alt ağı `address/prefix` olarak gösterir
++     entry .inspectable   gösterilen biçimle aynı olan bir hata ayıklama gösterimi
++     entry .encodable   bir alt ağı `address/prefix` metni olarak kodlar
++     entry .decodable   `address/prefix` metninden bir alt ağ okur, `IpAddress.Error` bildirir
++         Bir `Tactic[IpAddress.Error]` gerektirir: tam olarak bir `/` olmadığında `SubnetWrongFormat`,
++         `SubnetPrefixNotNumeric`, 32'nin ötesinde `Ipv4SubnetPrefixOutOfRange` ve adresin
++         kendi nedenleri.
++     entry .parse   `.decodable`'ın yaptığı gibi metinden bir alt ağ okur
++     entry #ipv4   ana bilgisayar bitleri sıfıra maskelenmiş ağ adresi
++     entry #size   önek uzunluğu, 0–32
++   entry .Ipv6   bir IPv6 adresi; bkz. `urticose.Ipv6`
+
+% 1 1 0 02c90a0d635026a0193e8e5fda8d0d43
+
+@ 0 33 0 0f09d5513814adad191e1b5d8a0e9f42
++         `urticose` paketine dışa aktarılan `Ipv6` case class'ı ve companion nesnesi.
++     entry .Localhost   geri döngü adresi `::1`
++     entry .dataEncodable   bir adresi ağ sırasıyla on altı sekizlisi olarak kodlar
++         Yüksek sekiz sekizli, `Ipv6.apply`'ın ilk dört grubu paketlediği biçimde `#highBits`'tir.
++     entry .dataDecodable   on altı sekizliden bir adres okur, aksi hâlde `IpAddress.Error` bildirir
++         Uzunluğu 16 olmayan her `Data` için `Ipv6WrongNumberOfBytes`.
++     entry .hostShowable   bir `Host` gösterir: bir ana bilgisayar adını ya da IPv4 adresini düz, bir IPv6 adresini köşeli parantez içinde
++         `Hostname | Ipv4 | Ipv6` birleşimi için `Showable`; bir birleşimin companion nesnesi olmadığı için
++         burada barındırılır. Bir IPv6 adresi, bir URL'nin yetki alanının aldığı biçim olan
++         `[2001:db8::1]` olarak gösterilir.
++     entry .hostDecodable   metinden bir `Host` okur: bir IPv6 adresi, değilse IPv4, değilse bir ana bilgisayar adı
++         Her birini sırayla dener ve metin hiçbiri değilse `Hostname.Error` bildirir; bir
++         `Tactic[Hostname.Error]` gerektirir.
++     entry .decodable   iki nokta üst üsteyle ayrılmış onaltılık metinden bir adres okur, `IpAddress.Error` bildirir
++         Bir `Tactic[IpAddress.Error]` gerektirir. Nedenler: sekiz grubu olmayan tam bir
++         adres için `Ipv6WrongNumberOfGroups`, yediden fazlasına sahip bir `::` adresi için `Ipv6TooManyNonzeroGroups`,
++         `Ipv6MultipleDoubleColons`, dörtten fazla basamaklı bir grup için `Ipv6GroupWrongLength`
++         ve `Ipv6GroupNotHex`.
++     entry .toExpr   bir adresi, onu oluşturan makrolar için alıntılanmış bir ifadeye yükseltir
++     entry .showable   bir adresi en uzun sıfır dizisi için `::` kullanarak en kısa biçiminde gösterir
++         Her grup baştaki sıfırlar olmadan küçük harfli onaltılıktır; iki ya da daha fazla sıfır grubundan oluşan
++         en uzun dizi `::` olarak daralır; böylece `::1`, `8::` ve `::` sırasıyla geri döngü adresi, yalnızca ilk grubu
++         ayarlı bir adres ve belirtilmemiş adrestir.
++     entry .inspectable   aynı en kısa biçimde bir hata ayıklama gösterimi
++     entry .apply   sekiz adet 16 bitlik gruptan bir adres
++         `Ipv6(g0, g1, g2, g3, g4, g5, g6, g7)`, her grup 16 bite maskelenir; case class
++         kurucusu `Ipv6(highBits, lowBits)` iki paketlenmiş yarıyı alır.
++     entry .parseGroup   bir ila dört onaltılık basamaktan oluşan bir grubu okur, `IpAddress.Error` bildirir
++     entry .pack   16 bitlik grupların bir listesini, yüksek grup önce olmak üzere bir `Long` içine paketler
++     entry .parse   `.decodable`'ın yaptığı gibi metinden bir adres okur
++     entry #highBits   bir `Long` içine paketlenmiş ilk dört grup
++     entry #lowBits   bir `Long` içine paketlenmiş son dört grup
++   entry .Ipv6Subnet   bir IPv6 alt ağı; bkz. `urticose.Ipv6Subnet`
+
+% 1 1 0 1553303141c2fd4419c9ad37c94d6ba3
+
+@ 0 21 0 0dfd271d67f43d8c1f9eb21e00789c0f
++         `urticose` paketine dışa aktarılan `Ipv6Subnet` case class'ı ve companion nesnesi.
++     entry .showable   bir alt ağı, adres en kısa biçiminde olmak üzere `address/prefix` olarak gösterir
++     entry .inspectable   gösterilen biçimle aynı olan bir hata ayıklama gösterimi
++     entry .encodable   bir alt ağı `address/prefix` metni olarak kodlar
++     entry .decodable   `address/prefix` metninden bir alt ağ okur, `IpAddress.Error` bildirir
++         Bir `Tactic[IpAddress.Error]` gerektirir: `SubnetWrongFormat`, `SubnetPrefixNotNumeric`,
++         128'in ötesinde `Ipv6SubnetPrefixOutOfRange` ve adresin kendi nedenleri.
++     entry .parse   `.decodable`'ın yaptığı gibi metinden bir alt ağ okur
++     entry #ipv6   ana bilgisayar bitleri sıfıra maskelenmiş ağ adresi
++     entry #size   önek uzunluğu, 0–128
++   entry .bytes   bir `Ipv4 | Ipv6`'nın sekizlileri, ağ sırasıyla, dört ya da on altı tane, `Data` olarak
++       Bir given bir birleşimi hedefleyemediği için birleşim üzerinde tek bir genişletme; böylece
++       tek başına her iki adres için de ve `Host` benzeri bir birleşim için de çözümlenir.
++   entry .subnet   `ipv6.subnet(size)`: bir önek uzunluğunun `Ipv6Subnet`'i; ve `subnet"…"`'nin ardındaki makro
++   entry .emailAddress   `email"…"`'nin ardındaki makro
++   entry .hostname   `host"…"`'un ardındaki makro
++   entry .portService   `tcp"…"` ve `udp"…"`'nin ardındaki makro: bir numarayı ya da IANA hizmet adını bir porta dönüştürür
++       Bir adı, sınıf yolu kaynağı olarak birlikte gelen hizmet adları tablosunda (ya da
++       kaynak eksikse IANA'dan getirilerek) istenen taşıma için arar.
++   entry .ip   `ip"…"`'nin ardındaki makro
++   entry .mac   `mac"…"`'nin ardındaki makro
+
+@ 0 1 0 148ef2de2d89e65103136147b2e4677e
++ entry .protointernal   `url"…"` interpolatörünün ardındaki makro ve çalışma zamanı
+
+% 1 1 0 1026d432f08f517f06f0bf0d76655702
+
+% 2 1 0 1818919b01b074c303100fc505a3328a
+
+@ 0 8 0 053688a3bd60810519607f8c6327ebd2
++       Doğrudan kullanım için değildir. `refined` makrodur: sabit değeri derleme zamanında
++       yer tutucu yerine koymalarla denetler ve gerçek değerlerle bir çalışma zamanı ayrıştırmasını, sabit değerin adlandırdığı
++       şemaya göre türlendirilmiş olarak ekler. `Runtime`, eklenen kodun çağırdığı interpolatör durum
++       makinesidir; `UrlInterpolatorError` ise yerine konan bir değer URL'yi geçersiz kıldığında
++       onun fırlattığı şeydir.
++   entry .UrlInterpolatorError   bir çalışma zamanı yerine koyması URL'yi geçersiz kıldığında fırlatılır
++     entry #detail   ileti
++   entry .Runtime   interpolatörün durum makinesi: ayrıştırma, yerine koyma, ekleme ve tamamlama
+
+% 1 1 0 1f942c3d1a78851902b56b31d7ee9cbf
+
+% 2 1 0 0dbe27a02fc88e34030e533a09571be6
+
+@ 0 8 0 1dbb1349f01f1c3400214bc21ba1c3b2
++         Doğrudan kullanım için değildir: `url"…"`'nin eklenen kodunun çağırdığı metotlar.
++     entry .initial   boş durum
++     entry .parse   bir sabit değer parçası ekler
++     entry .skip   bilinen bir yer tutucusu olmayan bir yerine koymanın yerini tutar
++     entry .substitute   derleme zamanında bir yerine koymanın, yer tutucusuyla yerini tutar
++     entry .insert   bir `Url.Fragment` ekler: iki noktadan sonra bir port ya da kodlanmış veya ham metin
++     entry .complete   biriken metni bir `Url[Label]` olarak ayrıştırır
++   entry .refined   `url"…"`'nin ardındaki makro

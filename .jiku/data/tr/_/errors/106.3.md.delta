@@ -1,0 +1,47 @@
+jiku 2 language
+
+% 0 1 0 0c21520be20ec02f153aaebf19bbf61b
+
+@ 0 2 0 01de378e79b9e6e20786ca882372489d
++ Bir JSON değeri, doğrulandığı şemayı karşılamadığında
++ bildirilir.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Neden
+
+@ 0 3 0 1310eee41604e97910f45e846dc7ff45
++ Jacinta'nın `Json.Provider` yapısı, bir kaydın alanları okunurken JSON değerlerini bir şemaya göre doğrular
++ ve her uyuşmazlığı, alanı okuyan kodun `Tactic` değeri aracılığıyla bu hatayla bildirir; böylece
++ doğrulayan bir okuyucu hepsini toplayabilir. İleti şudur: `the
+
+% 0 1 0 1c0c44395d7e070f0a78ce626bf7a325
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Varyantlar
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+% 0 1 0 133607202c453f4d07e389cb8783100f
+
+@ 0 13 0 1ee8ef470116bb4f1840beed92e7d729
++ column  Gerekçe
++ column  Anlam
++ column  İleti
++ column  Çözüm
++ row  `↯/s.106.3.1`  `JsonType`  Değerin türü şemanın gerektirdiği türle eşleşmiyor.  `[↯/s.106.3.1] the JSON was not valid according to the schema because expected JSON type number, but found string`  Şemanın gerektirdiği türde bir değer verin ya da tür gerçekten esnekse şemayı gevşetin.
++ row  `↯/s.106.3.2`  `MissingValue`  Gerekli bir değer JSON'da yok. Gerekçe, bilindiği durumlarda eksik alanı adlandırır.  `[↯/s.106.3.2] the JSON was not valid according to the schema because the value of locality was missing`  Eksik alanı ekleyin ya da şemada isteğe bağlı olarak işaretleyin.
++ row  `↯/s.106.3.3`  `IntOutOfRange`  Bir tamsayı değeri şemanın izin verdiği `minimum`/`maximum` dışında kalıyor. `"integer!"` sağlayıcı türü tarafından bildirilir; bulunmayan bir sınır, bir gözcü değer değil `Unset` olur.  `[↯/s.106.3.3] the JSON was not valid according to the schema because the value was not between 1 and 99`  Değeri şemanın izin verdiği aralıkla sınırlayın.
++ row  `↯/s.106.3.4`  `PatternMismatch`  Bir dize değeri şemanın `pattern` alanındaki düzenli ifadeyle eşleşmiyor.  `[↯/s.106.3.4] the JSON was not valid according to the schema because the value did not conform to the regular expression [a-z]+`  Değeri şemanın örüntüsüne uyacak biçimde düzeltin ya da örüntüyü gevşetin.
++ row  `↯/s.106.3.5`  `NumberOutOfRange`  Bir sayı şemanın bildirdiği `minimum`/`maximum` (ya da dışlayıcı sınırlar) dışında kalıyor. `"number!"` sağlayıcı türü tarafından bildirilir.  `[↯/s.106.3.5] the JSON was not valid according to the schema because the number was not between -90.0 and 90.0`  Değeri şemanın izin verdiği aralıkla sınırlayın.
++ row  `↯/s.106.3.6`  `LengthOutOfRange`  Bir dizenin uzunluğu şemanın `minLength`/`maxLength` sınırlarının dışında kalıyor. `"string!"` sağlayıcı türü tarafından bildirilir.  `[↯/s.106.3.6] the JSON was not valid according to the schema because the string's length was not between 1 and 214`  Değeri şemaya uyacak biçimde kısaltın ya da uzatın.
++ row  `↯/s.106.3.7`  `NotPermitted`  Bir dize, şemanın `enum` değerlerinden (ya da `const` değerinden) biri değil. `"enum"` sağlayıcı türü tarafından bildirilir.  `[↯/s.106.3.7] the JSON was not valid according to the schema because the value Polygon was not one of Point`  Listelenen değerlerden birini kullanın ya da şemanın `enum` listesini genişletin.
++ row  `↯/s.106.3.8`  `UnexpectedKind`  Bir değer, birleşiminin (`anyOf`, `oneOf` ya da birkaç tür adlandıran bir `type`) seçeneklerinden hiçbirinin kabul etmediği bir JSON türünde.  `[↯/s.106.3.8] the JSON was not valid according to the schema because the value was a JSON boolean, which is not one of string, number`  Şemanın listelediği türlerden birinde bir değer verin.
++ row  `↯/s.106.3.9`  `Unparsable`  Bir dizenin metni `format` alanı için geçerli değil: ayrıştırılamayan bir `json-pointer` ya da `regex`.  `[↯/s.106.3.9] the JSON was not valid according to the schema because the value a[ is not a valid regex`  Değeri biçiminde ayrıştırılabilecek şekilde düzeltin.
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Ayrıca bakınız
+
+@ 0 1 0 1eacee630aefe77708d9951599b52b0f
++ - Kaynak: `lib/jacinta/src/core/jacinta.Json4.scala`

@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 18 0 112afb339f0d0d21093e123a7194ba65
++   entry .toExpr   bir makroda sonlu bir `Chain`'i, tamamını zorlayarak bir `Expr`'e yükseltir
++       Sabit bir ağaç tembel olamaz, bu yüzden yükseltme zincirin tamamını zorlar; yalnızca
++       bir makronun zaten somutlaştırmış olduğu sonlu bir zincire hizmet eder. Bilinçli olarak `FromExpr` yoktur.
++   entry .chainIsSpreadable   bir zincirin varargs içine aktarılmasını sağlar: `f(chain*)`, onu zorlayarak
++   entry .size   zincirin tamamını zorlayarak bulunan uzunluk: `unboundedSize` kapılı `size` için bir ilkel
++       Companion nesnesinin ilkel işlemleri yukarıdaki tür sınıfı örnekleri için düz metotlardır;
++       `size`, `last` ve `lead` zincirin tamamını zorlar ve sonsuz bir zincirde
++       ıraksar; genişletmelerinin kapılı olmasının nedeni budur.
++   entry .nil   zincirin boş olup olmadığı, yalnızca ilk düğümü zorlayarak: bir ilkel
++   entry .head   ilk öğe, kısmi: `Populated` kapılı `head` için bir ilkel
++   entry .tail   ilk öğesinden sonraki zincir, kuyruğun içeriğini zorlamadan: bir ilkel
++   entry .last   son öğe, zincirin tamamını zorlayarak: bir ilkel
++   entry .lead   son öğeden önceki her şey, zincirin tamamını zorlayarak: bir ilkel
++   entry .append   sonuna tembel olarak bir öğe eklenmiş zincir: bir ilkel
++   entry .prepend   başına tembel olarak bir öğe eklenmiş zincir: bir ilkel
++   entry .concat   tembel olarak birleştirilmiş iki zincir: bir ilkel
++   entry .map   her öğeye tembel olarak bir fonksiyon uygulanmış zincir: bir ilkel
++   entry .iterator   zincir üzerinde bir stdlib yineleyicisi: `Traversable` için bir ilkel
+
+@ 0 2 0 1f7c0513e18d2382184276509a25d6b4
++ entry .boundary   yeniden dışa aktarılmış `scala.util.boundary`: `break` ile çıkılabilen etiketli bir blok
++ entry .break   yeniden dışa aktarılmış `scala.util.boundary.break`: kapsayan `boundary`'den bir değerle çıkar

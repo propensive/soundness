@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 3 0 01c7894b220ea59c04e5126527e7ba9f
++   entry .TemperatureGradient   uzaklık⁻¹·sıcaklık
++   entry .temperatureGradient   `temperature gradient`
++   entry .ThermalConductance   uzunluk²·kütle·zaman⁻³·sıcaklık⁻¹
+
+@ 0 20 0 069e277113fbebb615d983279506721d
++ entry .Dyne   din, CGS kuvvet birimi, bir `MetricUnit`
++ entry .Erg   erg, CGS enerji birimi, bir `MetricUnit`
++ entry .Barye   barye, bir paskalın onda biri: CGS basınç birimi, bir `MetricUnit`
++ entry .Poise   poise, bir paskal-saniyenin onda biri: CGS dinamik viskozite birimi, bir `MetricUnit`
++     Bir `Pascal`'ın onda biri olarak tanımlanmıştır; bu yüzden boyutsal olarak bir viskozite değil, bir basınçtır.
++ entry .Galileo   gal, saniye kare başına bir santimetre: CGS ivme birimi, bir `MetricUnit`
++ entry .Stokes   stokes, CGS kinematik viskozite birimi, bir `MetricUnit`
++ entry .Gauss   gauss, CGS manyetik akı yoğunluğu birimi, bir `MetricUnit`
++ entry .Maxwell   maxwell, CGS manyetik akı birimi, bir `MetricUnit`
++ entry .Oersted   oersted, metre başına 79,577 amper: CGS manyetik alan şiddeti birimi, bir `MetricUnit`
++ entry .Gilbert   gilbert, 0,796 amper: CGS manyetomotor kuvvet birimi, bir `MetricUnit`
++ entry .Biot   biot, on amper: CGS akım birimi, bir `MetricUnit`
++ entry .Emu   elektromanyetik mıknatıslanma birimi, metrekare başına amper, bir `MetricUnit`
++ entry .Franklin   franklin, 3,34×10⁻¹⁰ coulomb: CGS yük birimi, bir `MetricUnit`
++ entry .Debye   debye, 3,335×10⁻³⁰ coulomb-metre: bir elektrik dipol momenti birimi, bir `MetricUnit`
++ entry .Lambert   lambert, CGS parlaklık birimi, bir `MetricUnit`
++ entry .Phot   phot, CGS aydınlanma birimi, bir `MetricUnit`
++ entry .Langley   langley, metrekare başına 41840 joule, bir `MetricUnit`
++ entry .Kayser   kayser, santimetre başına bir dalga sayısı, bir `MetricUnit`
++ entry .Darcy   darcy, 0,987×10⁻¹² metrekare: bir geçirgenlik birimi, bir `MetricUnit`
+
+@ 0 4 0 13e80c08f09d576b1abfa53ee4e4e537
++       86400 saniye. Birim değeri `SolarDay`.
++   entry .designation   `d` simgesi
++   entry .ratio   `Ratio[Seconds[1] & Days[-1], 86400.0]`: bir gün 86400 saniyedir
++ entry .SiderealDays   yıldız günü, bir `Time` birimi: `SiderealDays[power]`
+
+% 0 1 0 146474f3019a88371bfdbc0d1ccfde49

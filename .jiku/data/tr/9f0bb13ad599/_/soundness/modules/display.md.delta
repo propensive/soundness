@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 8 0 1431c98063de65a00a71fea57e055f77
++ column  Deneme
++ column  Gösterim
++ row  1  türün kendi `Inspectable` örneği
++ row  2  `Encodable in Text` örneği, `⸤` ile `⸥` arasında
++ row  3  `Showable` örneği, `⸢` ile `⸣` arasında
++ row  4  bir `Optional` için tuttuğu değer, `｢` ile `｣` arasında; ayarlanmamışsa `○`
++ row  5  biçiminden türetilen yapısal bir çizim
++ row  6  son çare olarak bir çizim: `“` ile `”` arasında `toString` sonucu
+
+@ 0 2 0 00ab82423b62806a0907786a980e61f6
++ Ayraçlar, başka bir tür sınıfından ya da `toString` metodundan ödünç alınmış ve
++ türün kendisine ait olmayan bir çizimi işaretler.

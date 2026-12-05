@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0ac1faf87d2c1f7e03a0956e47224fe9
++ **Örnek.** `↯/s.118.10.1 the TEL did not conform to its schema because the field first-name is required`
+
+@ 0 1 0 1736bcde737df80f1b0aea2962fc8e43
++ **Örnek.** `↯/s.118.10.2 the TEL did not conform to its schema because the value ab is not a single character`

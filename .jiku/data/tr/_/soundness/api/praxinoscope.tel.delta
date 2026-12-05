@@ -1,0 +1,730 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 026dba39094ed9ac08404b0481ba81d6
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1f86def002901d0d1ddd908b1aa994e9
++ info   bir RE2 düzenli ifade motoru: doğrusal zamanlı eşleme ve örüntülerin karar verilebilir kapsanması
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 8 0 14b0e81f11cfc39217dabbf013702c04
++     _Praxinoscope_, [RE2](https://github.com/google/re2/wiki/Syntax) sözdiziminin saf Scala ile yazılmış
++     bir gerçekleştirimidir: eşleme süresi, örüntü ne olursa olsun girdinin uzunluğuyla doğrusal olan
++     bir düzenli ifade motoru. Bunu, bir örüntüyü sonlu bir otomata derleyip geri izleme yapmadan
++     simüle ederek başarır; bu mümkündür, çünkü RE2 alt kümesi bir otomatın ifade edemeyeceği yapıları
++     — geri başvuruları, ileriye ve geriye bakmayı, sahiplenici niceleyicileri ve atomik grupları —
++     dışarıda bırakır ve bir örüntü ayrıştırılırken bunları reddeder. Aynı kısıtlama iki soruyu daha
++     karar verilebilir kılar: bir örüntünün bir başkasının eşlediği her şeyle eşleşip eşleşmediği
++     (`subsumes`) ve herhangi bir girdinin her ikisiyle de eşleşip eşleşmediği (`intersects`).
+
+@ 0 6 0 1d74a54fb531421111ae1655698cd641
++     Bir örüntü, yapısal `Motif.Node` ağacını, yakalayan grup sayısını ve derlenmiş `Motif.Program`'ını
++     tutan bir `Motif`'e ayrıştırılır ve `matches`, `seek`, `search`, `groups` ve `spans` ile eşlenir.
++     Karakter sınıfları kod noktası kümeleridir, `Motif.Ranges`; `Pike` sanal makinesi bir programı,
++     bir `Symbolizer`'ın sembollere çözebildiği her girdi üzerinde çalıştırır (bugün için Unicode
++     kod noktaları olarak `Text`); `Subsumption` ise derlenmiş programlar üzerinde kapsama ve
++     kesişime karar verir.
+
+% 2 1 0 0fc0e01fdc003bb00b1325900c0443d8
+
+% 3 1 0 02cdf2650c3a18c40a5149e1855581de
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 19da03f730fc3f9910c014e2c8138632
+
+% 0 1 0 00692078999f67fd0c877cb213366c27
+
+% 0 1 0 184209af5d76b6771ec523177ad1c485
+
+% 0 1 0 1ca0b9f609e366fe0238f054a2aba244
+
+% 0 1 0 0b7a7093ffb74799144fe2dd404fc8c4
+
+% 0 1 0 110973c05d89ba4f147ac2df3792732c
+
+% 1 1 0 0c781181596d3d3b0262a3fa50b38d81
+
+@ 0 7 0 0b8e9192e2837b490fef55c404ef4ed5
++     Motora ulaşmanın olağan yolu `Motif` değil, `import regexBackends.re2` ile birlikte kaleidoscope'un
++     `r"…"` sabitleridir: kapsamdaki her sabit, kod derlenirken ayrıştırılır ve derlenir, RE2 alt
++     kümesinin dışına çıkarsa orada reddedilir ve çalışma zamanında hiçbir şeyin ayrıştırılmaması için
++     çıkarıcısına aşamalanır; yakalama içermeyen bir sabit ise ayrıca statik bir otomata, `Fsa`'ya
++     derlenir. Böyle bir `Regex in Re2`'yi etiketleyen işaretçi tür `Re2`'dir; onun `Regex.Engine`
++     örneği, bu kütüphanenin üstünde yer alan
++     kaleidoscope'tadır.
+
+@ 0 12 0 12c5dfe10b0364a30d9e0ec1bd040cef
++     Kabul edilen sözdizimi RE2'ninkidir: sabitler ve `.`; `\n \t \r \f \a \v \e`,
++     `\xHH`, `\x{…}` kaçışları ve kaçışlı noktalama; ASCII sınıfları `\d \w \s` ve bunların
++     tümleyenleri; köşeli parantez içindeki POSIX sınıfları, `[[:alpha:]]` ve `[[:^alpha:]]`; Unicode
++     genel kategorileri ve yazı sistemleri, `\pL`, `\p{Lu}`, `\p{Greek}`, `\P{…}` ve `\p{^…}`;
++     aralık ve olumsuzlama içeren köşeli parantezli sınıflar; alıntılanmış diziler `\Q…\E`; seçenekler; yakalayan,
++     yakalamayan `(?:…)` ve adlandırılmış `(?<name>…)`/`(?P<name>…)` gruplar (ad hiçbir rol oynamaz,
++     grup konumuna göre numaralanır); isteksiz `?` sonekiyle birlikte `* + ? {n} {n,} {n,m}` niceleyicileri,
++     tekrar sayısı en çok `Motif.maxRepetition` (1000) olmak üzere; satır içi
++     bayraklar `i` (büyük/küçük harf katlama), `m` (çok satırlı çapalar), `s` (nokta yeni satırla eşleşir) ve `U`
++     (açgözlülüğü tersine çevirir), çevreleyen grubun sonuna kadar `(?i)` ya da tek bir grup için `(?i:…)`
++     biçiminde, temizlemek için de `(?-i)`; ve `^ $ \A \z \b \B` çapaları. Eşleme Unicode
++     kod noktaları üzerinde yapılır, bu yüzden astral bir karakter tek bir semboldür.
+
+@ 0 3 0 1f538f8514f5287d186b0280d0f099af
++     Kütüphane tek bir kaynak kümesidir, `praxinoscope.core`; JVM, Scala.js ve Scala Native için
++     derlenir ve yakalama denetimine tabi değildir: Pike VM tasarım gereği değişebilirdir.
++     Her şey `soundness` şemsiye modülüne dışa aktarılır.
+
+% 0 1 0 0943afc710b4907404c244469294b459
+
+% 0 1 0 1941f0c78b1f80dc0a6c537cac896203
+
+% 0 1 0 084e71060ece581002859e84951a5ad9
+
+% 0 1 0 1c6c5751fd70a988035a851cdd9c25fc
+
+% 0 1 0 06ff01176f41801e04d884f364d24005
+
+% 0 1 0 1d6f5ed891f1ceca1083ed4c7ae25a4e
+
+@ 0 8 0 1e81a7c9afa077421b5019fc9f3d19d6
++ entry .Re2   RE2 motorunun işaretçisi: bir kaleidoscope `Regex in Re2` türünün `Form`'u
++     Üyesi olmayan mühürlü bir hayalet trait. Bir kaleidoscope `Regex in Re2`, bu kütüphane tarafından
++     eşlenmek üzere etiketlenmiş bir düzenli ifadedir: `import regexBackends.re2` altında derlenen bir
++     `r"…"` sabitinin türüdür; bir regex'i RE2 alt kümesine göre denetledikten sonra yeniden etiketleyen
++     `Regex#re2`'nin de türüdür. `Re2` için `Regex.Engine` örneği bu trait'in companion nesnesinde
++     bulunamaz, çünkü `Regex` bu kütüphanenin üstünde tanımlanmıştır; bu yüzden örnek kaleidoscope'taki
++     `Regex.Engine.re2`'dir — yine de örtük kapsamdadır, dolayısıyla bir `Regex in Re2`'yi eşlemek için
++     içe aktarma gerekmez.
+
+% 2 1 0 1d6da639705377d11794e5bd65d09b52
+
+% 3 1 0 1ed5fe9efda107d21f4de1e0f176aab9
+
+% 0 1 0 141f233fcd26b6930e8e815f40388dc8
+
+% 0 1 0 0a93c6c32257479d090e4298cb7036fb
+
+% 0 1 0 06049b0b6773827a19e65c627cd6cd2f
+
+% 1 1 0 00342a8f8c0528211dfe85896da1375d
+
+@ 0 1 0 0f73bdb4725ba503073fc1a0b044c93e
++ entry .Motif   ayrıştırılmış bir RE2 düzenli ifadesi: örüntüsü, düğüm ağacı, yakalamaları ve programı
+
+% 1 1 0 1376cd144cc46cea1dbacca0a07d967d
+
+@ 0 5 0 0453ed98f3c44f9e1b578f4328a5a560
++       Bir `Motif`, RE2 sözdizimindeki bir örüntünün ayrıştırılmasının sonucudur: kaynak `#pattern`,
++       yapısal `#node` ağacı, yakalayan grup sayısı `#captures` ve eşleyicinin çalıştırdığı derlenmiş
++       `#program`. `.parse` (ya da `.apply`) bir tane kurar; sözdiziminin reddettiği her şey için — RE2'nin
++       bilerek dışarıda bıraktığı her yapı dahil — konum ve nedenle birlikte `Motif.Error`
++       hatasını bildirir.
+
+@ 0 5 0 0c05865350344fc30151f14fab57df4f
++       Eşleme her zaman girdide doğrusaldır: `#matches` girdinin tamamı için bir sınamadır, `#seek`
++       bir konumdan itibaren en soldaki eşleşmeyi bulur, `#search` sırayla her eşleşmeyi bulur; `#groups`,
++       `#spans` ve `#slots` ise her yakalayan grubun neyle eşleştiğini bildirir. `#subsumes` ve
++       `#intersects` iki motifin dillerini karşılaştırır; buna yalnızca bir otomat motoru
++       karar verebilir.
+
+% 2 1 0 1430da8beadfb5c80254432888ac87fb
+
+% 3 1 0 12fa36b64c8568eb08ba7206d4ae160b
+
+% 4 1 0 07396bcf11563e921f387022b0b1cc46
+
+% 0 1 0 1f09c0d97e67b35b120b4f682f7a78e7
+
+% 0 1 0 0382a60058b2c7940ad2edcffd07bdc4
+
+% 0 1 0 0b88a7684dde5bf70fcd14ad3e116395
+
+% 0 1 0 1b9ade2a74d31cc80a04358e09736d72
+
+% 0 1 0 180c544ccaa9bd87130f5e59ee2c0d3d
+
+% 1 1 0 1b39a9fa59a5c6c40bbbaae0b9e372a5
+
+@ 0 4 0 00ed87580386ce230cb497c89fb36555
++       `Symbolizer`'ı olan her girdi türü eşlenebilir; sağlanan tür `Text`'tir. `regexBackends.re2`
++       altında bir `r"…"` sabitinden yapılan bir motif, derleme zamanında `.staged` aracılığıyla
++       programa aşamalanır, bu yüzden `#node`'u `Node.Empty`'dir: eşlemede yalnızca program
++       rol oynar.
+
+% 1 1 0 1d9f7410cee67d180258edef4a6ede63
+
+% 0 1 0 1d51df9b8ec3bb160ff753ef0f944313
+
+% 0 1 0 1d9369dd9432fdb2159bf13ebb3f06c2
+
+% 0 1 0 0db9cb07ce2870de09053fad4fdb5ad5
+
+@ 0 6 0 093e0e64246bbbfb09f6bea0cd035fe8
++   entry .parse   RE2 sözdizimini bir `Motif`'e ayrıştırır ya da hatalı konumda `Motif.Error` hatasını bildirir
++       `praxinoscope` paketinde listelenen RE2 sözdizimi için özyinelemeli iniş ayrıştırıcısı:
++       karakter sınıfları ilerledikçe `Ranges`'e çözümlenir (böylece olumsuzlanmış bir sınıf ile onun
++       tümleyeni aynı düğümdür), yakalayan gruplar açılış sırasına göre 1'den başlayarak numaralanır,
++       satır içi bayraklar çevreleyen grupla sınırlıdır ve düğüm ağacı en sonda bir
++       `Program`'a derlenir. Bir `Tactic[Motif.Error]` gerektirir.
+
+% 2 1 0 064b3987c4a090080a970f9bcdcdc510
+
+% 3 1 0 0ebc012a72f4a63216d9cb9ce02ee39a
+
+% 4 1 0 17dd813d14b1e48f0ea331fe589271f1
+
+% 0 1 0 16aa1f845545e01816d2761a77c88b19
+
+% 0 1 0 0578aae5f6f1391900c5b615e7832df2
+
+% 0 1 0 12cf823e716946de12864edb7a9fb5ab
+
+% 0 1 0 175de8784fadd61001cd95f93a9e18d0
+
+% 0 1 0 18b1fea2dd5a83760e26c72b962eec33
+
+% 1 1 0 0424ebbedb18c8fa10a24fda15ab3a11
+
+@ 0 19 0 1771f598a5c36d5101c1f2757d5a9c3c
++       Neyin reddedildiği ve nedeni: bir geri başvuru `\1` ya da `\k<name>` (`Backreference`),
++       çevreye bakma `(?=…)`, `(?!…)`, `(?<=…)`, `(?<!…)` (`Lookaround`), sahiplenici bir `*+`
++       (`PossessiveQuantifier`), atomik bir grup `(?>…)` (`AtomicGroup`), `i`, `m`, `s`, `U` dışında
++       bir bayrak harfi (`Flag`), 1000'i aşan bir tekrar sayısı (`RepetitionTooLarge`),
++       anlamı olmayan bir harfin kaçışı (`InvalidEscape`) ve yapısal hatalar: kapatılmamış bir
++       grup, sınıf ya da tekrar, başıboş bir `)`, boş bir `[]` ya da ters çevrilmiş bir `[z-a]`.
++       Ardından rakam gelmeyen bir `{`, RE2'nin okuduğu gibi bir sabittir, bu yüzden `a{x}` bu
++       dört karakterle eşleşir.
++   entry .apply   `Motif(text)`: `.parse` ile aynı
++   entry .staged   derleme zamanında derlenmiş bir motifi, örüntü başına en fazla bir kez yeniden kurar
++       `Motif.staged(pattern, captures, program)`, aşamalanmış bir motifin genişlediği ifadedir:
++       program by-name'dir ve bir örüntü için yalnızca ilk çağrıda somutlaştırılır, ardından
++       örüntü metnine göre anahtarlanmış bir önbellekten sunulur. Bir `case r"…" =>`,
++       `regexBackends.re2` altında her eşlemede kendi çıkarıcısını kurar, bu yüzden önbellek olmasaydı
++       aşamalanmış tablolar her seferinde yeniden kurulurdu. Aşamalanmış bir motifin `node`'u `Node.Empty`'dir.
++   entry .maxRepetition   bir `{n,m}` niceleyicisinin belirtebileceği en büyük sayı: RE2'nin belirlediği gibi 1000
++       Sınırlı tekrarlar genişletilerek derlenir, bu yüzden bu üst sınır program boyutunu da sınırlar;
++       aşılması `Motif.Error.Reason.RepetitionTooLarge` hatasıdır.
++   entry .Node   ayrıştırılmış bir örüntünün yapısal biçimi
+
+% 1 1 0 182f6fb72b1982330f55b18f234b997b
+
+@ 0 8 0 0e594d23be7aeb87109ddcd622d00ac0
++         Sekiz durumlu bir enum. `Empty` boş dizeyle eşleşir; `Literal(codepoint)` tek bir
++         kod noktasıyla; `Klass(ranges)` bir `Ranges` içindeki herhangi bir kod noktasıyla (her sınıf biçimi — `[…]`,
++         `.`, `\d`, `\p{…}`, `[[:…:]]` — olumsuzlama zaten uygulanmış olarak bunlardan birine dönüşür); `Sequence(nodes)`
++         ve `Alternation(options)` art arda ekler ve seçer; `Repeat(child, minimum,
++         maximum, reluctant)` herhangi bir niceleyicidir, sınırsız için `maximum` `Unset` olur;
++         `Group(child, index)`, `index`'i 1 tabanlı yakalama numarası olan bir gruptur, yakalamayan
++         bir grup için ise `Unset`; `Boundary(anchor)` da sıfır genişlikli bir sınamadır,
++         `Node.Anchor` değerlerinden biri.
+
+% 2 1 0 0b3d99911d950a6e1f3822d1d3bd3aea
+
+% 3 1 0 15484e91dd0bb08802fa93b1f92e3905
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 0 1 0 03d4fd48b124361b1f8b57f864a43c93
+
+% 0 1 0 14ec70927ea6fa1a1acf42fda950cc41
+
+% 1 1 0 136fbc53234504480d868f53d15da598
+
+@ 0 1 0 1b8015c17d8057951e7bf560332ea3f8
++     entry .Anchor   sıfır genişlikli sınamalar: `Start`, `End`, `WordBoundary`, `NonWordBoundary`, `LineStart`, `LineEnd`
+
+% 0 1 0 1682596b9e5a64c91ea7da6dc8713ea7
+
+@ 0 9 0 0fd33a6721ea3dc911cfd3d006b5af4f
++         column  Çapa
++         column  Yazılışı
++         column  Eşleştiği
++         row  `Start`  `^` ya da `\A`  girdinin tamamının başı
++         row  `End`  `$` ya da `\z`  girdinin tamamının sonu
++         row  `WordBoundary`  `\b`  bir kelime karakterinin (`\w`, ASCII) kelime olmayan bir karakterle buluştuğu yer
++         row  `NonWordBoundary`  `\B`  buluşmadığı yer
++         row  `LineStart`  `m` bayrağı altında `^`  girdinin başı ya da bir yeni satırın hemen sonrası
++         row  `LineEnd`  `m` bayrağı altında `$`  girdinin sonu ya da bir yeni satırın hemen öncesi
+
+% 1 1 0 036d356c4c4bcb5c092418a65d75b056
+
+@ 0 3 0 15115f44849489d315abc8db8a0f1b7b
++         Kapsama analizleri son dördünü modelleyemez ve bunlardan birini içeren bir
++         program için `Unverifiable` bildirir.
++   entry .Error   bir örüntü RE2 sözdizimi olmadığında ya da bir analiz yanıt veremediğinde bildirilir
+
+% 1 1 0 0bc741daa135adf5191d363c7060cbb4
+
+@ 0 7 0 0e762ab953a8320b1d6b190e0468ef03
++         `↯/s.33.1` hatası: _the regular expression could not be compiled because `reason` at
++         `index`_; alt numara, nedenin numarasıdır. `Motif.parse` tarafından, hatalı karakterin konumunda
++         bir `Tactic[Motif.Error]` aracılığıyla bildirilir; bir program `Program.maxOps` sınırını aştığında
++         `Program.compile` tarafından; kelime ya da satır sınırı içeren bir örüntü veya `Subsumption.maxStates`
++         sınırını aşan bir keşif için `Subsumption` (dolayısıyla `Motif#subsumes`, `Motif#intersects` ve
++         kaleidoscope'un `Regex#subsumes`) tarafından; ve bir regex'i yeniden etiketlerken onu bu motor için
++         ayrıştıran kaleidoscope'un `Regex#re2`'si tarafından.
+
+% 2 1 0 11049fa13392726b0e0784976e02d970
+
+% 3 1 0 0db0405c83d6cc991f760a60b4bb428e
+
+% 0 1 0 0483013d33748f6811bc39a224aadaf7
+
+% 1 1 0 1214283a9bbc83d91470efafaaf610e9
+
+@ 0 1 0 05ab83ddbca06d870644534ed2a5ee20
++     entry .Reason   bir örüntünün neden reddedildiği, numaralı yirmi bir durumdan biri olarak
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 2 0 04cfeb5096710fe11cba485d6ba3f0da
++           Her durumun `number` değeri hatanın alt numarasıdır. 11'den 16'ya kadarki durumlar RE2'nin dışarıda
++           bıraktığı yapılardır, 17'den 19'a kadarkiler ise sınırlardır; geri kalanlar yapısal hatalardır:
+
+% 0 1 0 01eaeca5798d1a3b02d48ba44beec41c
+
+@ 0 1 0 01d268914a0d3e2d01fb4fa702406f38
++           column  Durum
+
+% 0 1 0 0004db7c0e557bc41b39d50a3f7070d0
+
+@ 0 2 0 059f634aa32c64bb0f1e9ca1c0718973
++           column  İleti
++           column  Not
+
+% 0 1 0 0dbd608b927438ed1052771639ddeb10
+
+@ 0 2 0 1ece6f28827fd0bd03a844d891e8a6b8
++           row  `NotInGroup`  2  _a closing parenthesis was found without a corresponding opening parenthesis_  başıboş bir `)`
++           row  `UnexpectedChar`  3  _an unexpected character was found_  yanlış yerde bir niceleyici ya da bozuk bir tekrar
+
+% 0 1 0 0c6b3bc1475dad3e0129c98fbfaa22e0
+
+% 0 1 0 04db4ba7ac9d7d9d1ad60e57cf750d90
+
+% 0 1 0 05e62773619e333f1af1c40e8fe4d7bf
+
+% 0 1 0 1e00e4df3df3b3a5198a2ff42ca7f983
+
+% 0 1 0 1c3016cd07456abe164ef5cec774022c
+
+@ 0 1 0 0afb260550bef2be10a9ab0c4d8084e1
++           row  `InvalidEscape`  9  _the escape sequence is not valid_  anlamı olmayan kaçışlı bir harf ya da hatalı bir `\x` biçimi
+
+% 0 1 0 1bec5736c562a99d1d699955ae500a3f
+
+% 0 1 0 0661484c219229a8003f2583d887f94b
+
+% 0 1 0 1468ff2e860244300977343cfe963128
+
+% 0 1 0 054d95a8f533ca111b5c4e12b427c55d
+
+% 0 1 0 1129704098cf0bc611cd78d5dc49ef36
+
+@ 0 5 0 1d3195ef487ad50018c57c8733591885
++           row  `UnsupportedGroup`  15  _the group syntax is not supported_  ardından `<` gelmeyen bir `(?P`
++           row  `Flag`  16  _inline flags are not supported_  `i`, `m`, `s` ya da `U` dışında bir bayrak harfi
++           row  `RepetitionTooLarge`  17  _the number of repetitions exceeds the limit of 1000_  `Motif.maxRepetition` değerini aşan bir sayı ya da `Motif.Program.maxOps` değerini aşan bir program
++           row  `BudgetExceeded`  18  _the analysis exceeded its computation budget_  `Subsumption.maxStates` sınırını aşan bir kapsama analizi
++           row  `Unverifiable`  19  _the pattern contains constructs which the analysis cannot verify_  kelime ya da satır sınırı içeren bir örüntüye ilişkin bir kapsama sorusu
+
+% 0 1 0 1861a6dfe59bf5f30ef06f4d0bdd08b0
+
+% 0 1 0 17acb28af431b1fa038f134c5fca3ffd
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
+
+@ 0 17 0 1ffc1aa9bfb784d1027f82f622ec5f6f
++       entry .communicable   her nedeni bir ileti olarak işler: _backreferences are not part of RE2 syntax_, …
++       entry #number   nedenin numarası, 1 ile 21 arası; `Motif.Error` hatasının alt numarasıdır
++     entry #index   örüntüde hatanın bulunduğu konum; analiz başarısızlığı için 0
++     entry #reason   `Motif.Error.Reason`
++   entry #pattern   ayrıştırıldığı haliyle örüntü
++   entry #node   yapısal ağaç, bir `Motif.Node`; derleme zamanında aşamalanmış bir motif için `Node.Empty`
++   entry #captures   yakalayan grupların sayısı
++   entry #program   Pike VM'in çalıştırdığı derlenmiş `Program`
++   entry #matches   girdinin tamamının eşleşip eşleşmediği
++       Her iki uca çapalanmış, girdinin tamamı için bir sınama: `Motif.parse(t"abc").matches(t"xabcx")`
++       false döndürür. `Symbolizer`'ı olan her girdiyi kabul eder; `Text` sağlanmıştır. Girdide doğrusaldır.
++   entry #seek   `start` konumunda ya da sonrasındaki en soldaki eşleşmenin aralığı, ya da `Unset`
++       Önce en soldaki: geri izlemeli bir motorun ilk bulacağı eşleşme. `start` bir `Ordinal`'dır,
++       varsayılan olarak `Prim`; `Interval` ise UTF-16 birimleri üzerinde sıfır tabanlıdır. Bir
++       sabitle başlaması gereken bir örüntü, o sabitin geçtiği yerler arasında atlanarak aranır
++       (`Program#prefix`); belirli bir sembol sınıfıyla başlaması gereken bir örüntü ise böyle bir sembol
++       taranarak aranır; boş eşleşebilen bir örüntü `start` konumunda boş olarak eşleşir.
+
+% 2 1 0 0d4544e0c0e06fa9130912721c0a2e19
+
+% 3 1 0 1dad5799a5d0f3b71eb34e9f4145bb28
+
+% 4 1 0 0d7bc01f85e229940320821c44594079
+
+% 0 1 0 0f700c0c300ab9890b0e98591ae5e899
+
+% 0 1 0 168d546d0780109a0647c8b9d6ec730e
+
+% 1 1 0 00f1ee6ea97f33641b8b3c95b6321a23
+
+@ 0 5 0 1210a9f201e2dfd21fd40c7cbb1cffc5
++   entry #search   `start` konumunda ya da sonrasındaki her eşleşme, tembel olarak kurulan bir aralıklar `Chain`'i olarak
++       Her arama bir önceki eşleşmenin sonundan, eşleşme boşsa bir sonraki konumdan devam eder;
++       böylece `ab` üzerinde `a*` 0–1, 1–1 ve 2–2 aralıklarını verir. Kaleidoscope'un bir
++       `Regex in Re2` üzerindeki `Regex#search` metodu ise `java.util.regex` ile uyuşmak için her
++       eşleşmenin sonundan bir sonraki konumdan devam etmesiyle ayrılır.
+
+% 2 1 0 14f3e641ca2402240f96beaf7b6e4cca
+
+% 3 1 0 048403be1b8ccdb40e292b5359eafc25
+
+% 4 1 0 09b5af39d5f4e10a1cb84a72404a8c8b
+
+% 0 1 0 1ef322299d71a67408985454260f3fab
+
+% 0 1 0 17890b4b30f5961a10b42fa945c9845a
+
+% 1 1 0 0c8615a002720044169bcd1b2aeb9414
+
+@ 0 8 0 088d9de641ca59230a710ed9b6a921cb
++   entry #subsumes   bu motifin, bir başkasının eşlediği her girdiyle ya da bir motif listesinin hepsinin birlikte eşlediği her girdiyle eşleşip eşleşmediği
++       `motif.subsumes(that)`, `L(that) ⊆ L(this)` sorusuna karar verir; `motif.subsumes(those)` ise
++       `L(⋂those) ⊆ L(this)` sorusuna, yani bir motif listesinin *tümünün* aynı anda eşlediği girdilerin
++       kapsanmasına karar verir; bunu tek bir RE2 örüntüsü ifade edemez (RE2'de kesişim işleci yoktur)
++       ve ikili bir denetim yanlış sonuçlandırır. Her ikisi de derlenmiş programlar üzerinde
++       `Subsumption.subsumes`'tır ve herhangi bir örüntüdeki kelime ya da satır sınırı için
++       (`Unverifiable`) ya da bütçeyi tüketen bir çift için (`BudgetExceeded`) `Motif.Error` bildirir.
++       Eşdeğer örüntüler birbirini kapsar, bu yüzden iki denetim eşdeğerliğe karar verir.
+
+% 2 1 0 137c4a3486a1c0630c5c719ef0f8f437
+
+% 3 1 0 18c2914225019a440f5b20056dbd08f7
+
+% 4 1 0 0204d68a603630f00f7dfaf53bd5e53f
+
+% 0 1 0 00bde870845fdb5e0a3290d7ef9f8ebd
+
+% 0 1 0 0e11b8ab513adf0c1b52e65f7e1daf76
+
+% 0 1 0 142642c374ee9635089915b9d5399804
+
+% 0 1 0 1d37c0486d2b0e2316f287193e1cd396
+
+% 0 1 0 1568f680644b4b9a19a49305e1f53fc9
+
+% 0 1 0 1d9ef17f845f09e80dd2e3f42d3cd2b7
+
+% 1 1 0 1b95c51dfd6ba8931f4180154bac3fec
+
+@ 0 4 0 1708a28c47b05feb0a1104912386b50a
++   entry #intersects   bir girdinin hem bu motifle hem de bir başkasıyla eşleşip eşleşmediği
++       İki program üzerinde `Subsumption.intersects`: `#subsumes`'tan farklı olarak polinom zamanlı
++       bir erişilebilirlik sorusu. Boş eşleşebilen iki örüntü boş girdide kesişir. Herhangi birinde
++       kelime ya da satır sınırı varsa `Motif.Error` bildirir.
+
+% 2 1 0 06cf3d650b6f01c6181bf950491ad8bd
+
+% 3 1 0 1d8ddbb1e44133920bc154eaeab364e2
+
+% 4 1 0 1dcde43e6d8161b610f89fc46154887e
+
+% 0 1 0 0d3d9151e64b0a70022671434fad695b
+
+% 0 1 0 0672453af2523de00db40f08368a5f41
+
+% 1 1 0 1ecccf02ee621dc417aaa85c83d8ea61
+
+@ 0 4 0 1f82eb2a8c03b8c208a0dbed9c0b68ea
++   entry #groups   girdinin tamamıyla eşleşmede her yakalayan grubun neyle eşleştiği, grup sırasıyla
++       `Optional[List[Optional[Interval]]]`: girdi eşleşmezse `Unset`; liste içinde ise hiçbir
++       yinelemede yer almayan bir grup için `Unset`. Tekrarlanan bir grup son yinelemesini
++       kaydeder; açgözlü bir grup en fazlasını, isteksiz bir grup en azını yakalar.
+
+% 2 1 0 1c52d24b97392fbb0fdb39badd3974b1
+
+% 3 1 0 0ec68399e22b4de50b81b0cf82353e23
+
+% 4 1 0 0aa264f9c719c9c205e04cff3789e074
+
+% 0 1 0 11fa89adc119d4b613240df335cceab1
+
+% 0 1 0 01df58a78f05353d033f6fa7f109d7d8
+
+% 1 1 0 1944e17512f90cf21485a4d0cae33d2c
+
+@ 0 9 0 138a991615504caa0fef40da64bb3e3e
++   entry #spans   `#groups` gibi, ancak 0 indeksinde eşleşmenin tamamıyla ve isteğe bağlı olarak `start` konumundan çapasız
++       `anchored` true olduğunda (varsayılan) girdinin tamamı eşleşmelidir; false olduğunda
++       `start` konumundan itibaren en soldaki eşleşme, `#seek`'in bulduğu gibi bildirilir.
++   entry #slots   bir eşleşmenin ham yakalama yuvası dizisi: `n` grubunun sınırları `2n` ve `2n + 1` konumlarında
++       Kazanan iş parçacığının yuvaları bir `Array[Int]` olarak: eşleşmenin tamamı 0 ve 1'de,
++       hiçbir iş parçacığının ulaşmadığı bir yuva için `-1`; eşleşme yoksa `Unset`. `#spans`'in yanında
++       bulunmasının nedeni, bir `Interval`'ın boş bir eşleşmenin *konumunu* kaydedememesidir; tekrarlanan
++       eşleşmeler arasında ilerleyen bir çağıran buna ihtiyaç duyar. `anchored` false olduğunda girdinin
++       tamamını gerektirmek yerine `start` konumundan itibaren arar.
+
+@ 0 1 0 0e96103ccb380d5202e533618c6f9478
++   entry .Program   düz bir komut dizisine derlenmiş bir örüntü; Pike VM ve kapsama analizleri için
+
+% 1 1 0 1621b2c671ca647507cc709bf33bdf7c
+
+@ 0 6 0 16214606bb41027c10ee8a3f86765107
++         Bir `Program`, bir örüntünün `Program.Op` dizisi olarak `#ops`'udur; yakalama grubu
++         `n` sınırlarını `2n` ve `2n + 1` yuvalarına, eşleşmenin tamamını ise 0 ve 1 yuvalarına kaydeder,
++         bu yüzden `#slots` değeri `2 × (captures + 1)` olur. `.compile` bir `Motif.Node`'dan bir tane kurar,
++         `Motif#program` onu tutar; `Pike.run` onu yürütür, `Subsumption` onu analiz eder. Tembel
++         olarak hesaplanan `#nullable`, `#firstBounds` ve `#prefix`, çapasız bir aramanın hiçbir eşleşmenin
++         başlayamayacağı konumları atlamasını sağlayan değerlerdir.
+
+% 1 1 0 11a36b717fcf0dea10ef716e6d325fbb
+
+% 0 1 0 08c5b9c39794f37d0d37aa799129316a
+
+@ 0 30 0 1b2ad6c35958e53814c63748ebdcf29b
++     entry .compile   bir düğüm ağacını programa derler; `.maxOps` sınırını aşarsa `Motif.Error` bildirir
++         Her sabit ya da sınıf için bir `Symbol` op'u, seçenek ve tekrar için `Split`'ler
++         (önce tercih edilen dal; açgözlülük ve isteksizlik böyle kodlanır), döngüler için `Jump`'lar,
++         yakalayan bir grubun çevresine `Save`'ler, çapalar için `Test`'ler ve sonda bir `Accept` üretir.
++         Sınırlı bir `{n,m}` tekrarı genişletilir, bu yüzden iç içe sınırlı tekrarlar geometrik olarak
++         büyür; `maxOps` op aşıldığında derleme
++         `Motif.Error.Reason.RepetitionTooLarge` hatasını bildirir.
++     entry .maxOps   bir programın uzunluğunun tavanı: 100000 op
++     entry .Op   tek bir komut: `Symbol`, `Split`, `Jump`, `Save`, `Test` ya da `Accept`
++         `Symbol(bounds, next)`, dönüşümlü `lo, hi, lo, hi, …`
++         sınırları (bellek ayırmasız tarama için düzleştirilmiş bir `Ranges`) içindeki bir sembolü tüketir ve `next` ile devam eder;
++         `Split(preferred, alternate)` bir iş parçacığını çatallar ve ilkini tercih eder; `Jump(target)`
++         başka bir yerde devam eder; `Save(slot, next)` geçerli konumu bir yakalama yuvasına kaydeder;
++         `Test(anchor, next)` yalnızca `Motif.Node.Anchor` koşulunun sağlandığı yerde geçer; `Accept` bir
++         eşleşmeyi bitirir. Yalnızca `Symbol` girdi tüketir; geri kalanlar VM'in ε-kapanışında
++         maliyetsiz olarak izlenir.
++     entry #ops   program sayacına göre indekslenmiş komutlar
++     entry #slots   yakalama yuvalarının sayısı: grup başına iki, artı eşleşmenin tamamı için iki
++     entry #captures   yakalayan grupların sayısı
++     entry #entry   yürütmenin başladığı program sayacı: 0
++     entry #nullable   bir eşleşmenin hiçbir şey tüketmeyebileceği; bu durumda arama sırasında hiçbir konum atlanamaz
++     entry #firstBounds   bir eşleşmenin başlayabileceği her sembolün birleştirilmiş, dönüşümlü sınırları
++         Hiçbir sembol bir eşleşmeyi başlatamıyorsa boştur. Sabit öneki olmayan bir örüntü üzerindeki
++         çapasız bir arama, iş parçacıklarını başlatmadan önce bu sınırlar içinde bir sembol tarar.
++     entry #prefix   her eşleşmenin başlaması gereken en uzun sabit ya da boş metin
++         En fazla 32 UTF-16 birimiyle sınırlıdır ve ilk tüketen op tek ve benzersiz bir sembol
++         değilse boştur. Çapasız bir arama, her konumda tek tek ilerlemek yerine onun geçtiği
++         yerler arasında `Symbolizer#find` ile atlar; bu da `Text` için
++         `String.indexOf`'tur.
++   entry .Ranges   sıralı, ayrık kod noktası dizileri olarak bir sembol kümesi: her karakter sınıfının aldığı biçim
+
+% 1 1 0 0b10706c7b9020781eb9f8df68edd836
+
+@ 0 6 0 18ba5e8e65e80c610796c2a9ca8ae1bd
++         Bir `Ranges`, `#spans` değerini dahil sınırlardan oluşan dönüşümlü bir liste olarak tutar, `lo :: hi ::
++         lo :: hi :: …`; liste sıralı, ayrık ve hiçbir zaman bitişik değildir, bu yüzden iki küme ancak ve ancak
++         aralıkları eşitse eşittir. Kurucu private'tır; `.apply`, `.point`, `.empty` ve adlandırılmış
++         sınıflar normalleştirilmiş kümeler kurar, `#union`, `#negate`, `#intersect` ve `#folded` ise
++         bu niteliği korur. Semboller sıralı bir alfabenin `Int` ile kodlanmış üyeleridir;
++         bugün için `.maxSymbol` değerine kadar Unicode kod noktaları.
+
+% 2 1 0 098db9929ceac719015cc7e79c477e85
+
+% 3 1 0 034a68e9e85023190e13839279ae0e5f
+
+% 0 1 0 16664aac82dbcac41fb8be1ecfa86284
+
+% 0 1 0 0b477e35de0aa03c04d6713accc85ec1
+
+% 0 1 0 060a4cbea73abc71086f0e579c4d03e0
+
+% 0 1 0 1a2aadf9b2f82cb51f0ee7ae1b9fa6b1
+
+% 0 1 0 11ccd510f51dec37174dd15c05206f88
+
+% 0 1 0 12ff04ca2fb232e21e2f3561bd64cab0
+
+% 1 1 0 018ba37588e1c941164874dc04749887
+
+@ 0 2 0 1193a59fa51825141b8e9194c6a6e249
++         Ayrıştırıcı her sınıf biçimini bir `Ranges`'e çözümler, bu yüzden `Motif.parse(t"[a-cd-f]").node`,
++         bitişik diziler birleştirilmiş olarak `Klass(Ranges('a', 'f'))` olur.
+
+% 1 1 0 0e1fa9c91bbb895f018f5823215afc8c
+
+@ 0 18 0 0fd1b65c20386ea707f3c817bb619bb8
++     entry .maxSymbol   Unicode kod noktası alanındaki en büyük sembol: `0x10ffff`
++         `#negate`'in tümleyen alırken kullandığı üst sınır. Başka her sembol alanı daha küçüktür, bu yüzden
++         güvenli bir evrensel sınırdır.
++     entry .empty   hiç sembol içermeyen küme
++     entry .apply   `Ranges(lo, hi)`: `lo`'dan `hi`'ye kadar dahil dizi
++     entry .point   `Ranges.point(symbol)`: tek sembollük küme
++     entry .digit   `\d`: ASCII rakamları `0`–`9`
++         RE2'nin perl sınıfları, `.word` ve `.space` gibi, yalnızca ASCII'dir.
++     entry .word   `\w`: ASCII harfler, rakamlar ve `_`
++     entry .space   `\s`: sekme, yeni satır, dikey sekme, sayfa besleme, satır başı ve boşluk
++     entry .any   `.`: yeni satır dışındaki her kod noktası
++         `s` bayrağı altında `.` bunun yerine `.anySymbol` olur.
++     entry .anySymbol   her kod noktası: `\p{Any}` ve `s` bayrağı altında `.`
++     entry .where   bir yüklemin kabul ettiği her sembol, birleştirilmiş diziler olarak
++         Kod noktası alanının tamamını bir kez tarar; Unicode sınıfları, Unicode veritabanının ikinci bir
++         kopyası olmadan bu şekilde tam olarak oluşturulur: yüklemi JDK'nın kendi `Character` tabloları
++         yanıtlar. Her ayrı sınıf için bir geçiş yapılır; `.unicode` bunu önbelleğe alır.
++     entry .posix   `[[:name:]]` POSIX sınıfları, ada göre, tümü yalnızca ASCII
+
+% 0 1 0 1d3e69d0ac70cfea011da5218b4bcc4e
+
+@ 0 19 0 1f777df5507e5fad1c43c01c896a8e87
++         `punct`, `space`, `upper`, `word` ve `xdigit`; bir `Map[String, Ranges]` olarak; burada bulunmayan
++         bir ad, ayrıştırıldığında `Motif.Error.Reason.InvalidPosixClass` olur.
++     entry .unicode   `\p{…}`'nin kullandığı adla bir Unicode genel kategorisi ya da yazı sistemi, ya da `Unset`
++         `Any` alanın tamamıdır; `Lu` ya da `Nd` gibi iki harfli bir kategori tam olarak
++         eşlenir; `L` gibi tek harfli bir grup, RE2'nin tanımladığı gibi alt kategorilerinin birleşimidir;
++         başka her ad bir yazı sistemi olarak denenir, `Greek` ya da `Han` gibi. Her sınıf alan üzerinde
++         bir geçişe mal olduğundan sonuç önbelleğe alınır. Bilinmeyen bir ad, ayrıştırıldığında
++         `Motif.Error.Reason.UnknownUnicodeClass` olur.
++     entry #spans   dönüşümlü dahil sınırlar, `lo :: hi :: lo :: hi :: …`
++     entry #vacant   kümenin boş olup olmadığı
++     entry #contains   bir sembolün kümede olup olmadığı
++     entry #union   iki kümeden herhangi birindeki semboller, birleştirilmiş olarak
++     entry #negate   kümede olmayan semboller, `max` değerine kadar (varsayılan olarak `Ranges.maxSymbol`)
++     entry #intersect   her iki kümede de bulunan semboller
++     entry #folded   kümenin, `i` bayrağının tanımladığı biçimiyle basit harf katlaması altındaki kapanışı
++         Bir katlama yörüngesi her zaman bir çift değildir — `K`, `k` ve Kelvin işareti birlikte katlanır —
++         bu yüzden kapanış, her sembolü büyük ve küçük harfe eşlemek yerine yörüngeler üzerinden hesaplanır.
++         Yalnızca harf durumu değişen kod noktaları incelenir, bu yüzden maliyet kümenin boyutuyla değil
++         onların sayısıyla orantılıdır.
+
+@ 0 1 0 1708042325488d8d0956d3aaee6e24f1
++ entry .Pike   bir `Program`'ı bir girdi üzerinde doğrusal zamanda çalıştıran sanal makine
+
+% 1 1 0 02f813c8c5a1f44206eaedcb0411da52
+
+@ 0 7 0 10af1e65c95fda2419a91589490fcd63
++       Bir Pike VM otomatı genişlik öncelikli olarak simüle eder: her girdi konumunda, program sayacı
++       başına bir tane olmak üzere önceliğe göre sıralanmış bir iş parçacığı listesi tutar, her iş
++       parçacığını sembol üzerinde aynı anda ilerletir ve asla geri izleme yapmaz. Her program sayacı
++       bir konumun iş parçacığı listesine en fazla bir kez katılır, bu yüzden bir çalıştırma, örüntü ne
++       olursa olsun en fazla girdi uzunluğu çarpı program uzunluğu kadar maliyetlidir; tüm kütüphanenin
++       dayandığı güvence budur. İş parçacığı sırası tercih sırasıdır, bu yüzden kabul eden ilk iş parçacığı,
++       geri izlemeli bir motorun ilk bulacağı eşleşmedir ve aynı yakalama sınırlarına sahiptir.
+
+% 1 1 0 1599e6c900928d0f033abaa1a547e3c4
+
+% 1 1 0 07fc889f22c4dee617b8d635fed7bb23
+
+@ 0 8 0 1c5a3496d2b8be260a135ee4542ea078
++   entry .run   bir programı bir UTF-16 konumundan çalıştırır; kazanan iş parçacığının yakalama yuvalarını ya da `Unset` döndürür
++       `Pike.run(program, input, start, anchoredStart, anchoredEnd)`, `Symbolizer`'ı olan her girdi
++       üzerinde. `anchoredStart` false olduğunda, bir eşleşme bulunana dek her konumda en düşük öncelikli
++       yeni bir iş parçacığı katılır — önce en soldaki `seek` anlambilimi — ve hiçbir eşleşmenin
++       başlayamayacağı konumlar `Motif.Program#prefix` ya da `Motif.Program#firstBounds` ile atlanır;
++       `anchoredEnd` true olduğunda eşleşme girdinin sonuna ulaşmalıdır. Yuvalar, hiçbir iş parçacığının
++       konum kaydetmediği yerlerde `-1` içeren bir `Array[Int]`'tir. `Motif#matches`, `#seek`,
++       `#search` ve `#slots` olağan çağıranlardır.
+
+@ 0 1 0 12ace39a58a502f114e06e6d88842444
++ entry .Subsumption   derlenmiş programların dillerinin kapsanmasına ve kesişimine karar verir
+
+% 1 1 0 05e2fca2c0db1577027411265afe0d3f
+
+@ 0 8 0 1b2603b19ecce2301c8db2b1661c984e
++       Geri izlemeli bir motorun yanıtlayamadığı, ama RE2 örüntüleri düzenli dil olduğundan burada
++       karar verilebilen iki soru: `.subsumes`, bir programın eşlediği her girdiyi başka bir programın da
++       eşleyip eşlemediği (en kötü durumda üstel: kapsayan program anında deterministik hale getirilir,
++       bu yüzden keşif `.maxStates` ile bütçelenir) ve `.intersects`, bir girdinin her ikisiyle de
++       eşleşip eşleşmediği (polinom). `Motif#subsumes`, `Motif#intersects` ve kaleidoscope'un
++       `Regex#subsumes` ve `Regex#intersects` metotları bunları sormanın olağan yoludur. Kelime ve satır
++       sınırları, analizlerin modellemediği bir biçimde bağlama bağlıdır, bu yüzden bunlardan birini
++       içeren bir program `Motif.Error.Reason.Unverifiable` bildirir.
+
+% 1 1 0 0f5a471778a43182172894f29cb3d647
+
+% 1 1 0 111002e0e861d1011d9ca12132e04e30
+
+@ 0 12 0 04826fadd4692fa803fc43980c380272
++   entry .maxStates   keşfedilen durumlar için bütçe: 100000; aşıldığında `.subsumes` `BudgetExceeded` bildirir
++   entry .subsumes   bir programın ya da bir listenin tümünün eşlediği her girdinin kapsayan tarafından eşlenip eşlenmediği
++       `Subsumption.subsumes(first, second)`, `L(second) ⊆ L(first)` sorusuna karar verir;
++       `Subsumption.subsumes(cover, candidates)` ise `L(⋂candidates) ⊆ L(cover)` sorusuna: kapsayan
++       deterministik hale getirilirken her aday program sayacı program sayacı keşfedilir ve
++       her adayın kabul ettiği ama kapsayanın kabul etmediği erişilebilir bir durumda kapsama başarısız
++       olur. Boş bir aday listesi, kapsayanın her şeyle eşleşip eşleşmediğine karar vermek yerine güvenli
++       tarafta kalarak `false` yanıtını verir. `Unverifiable` ya da `BudgetExceeded` için
++       `Motif.Error` bildirir.
++   entry .intersects   bir girdinin her iki programla da eşleşip eşleşmediği
++       İki otomatın çarpımında, her ikisinin de kabul ettiği bir noktanın erişilebilirliği.
++       `Unverifiable` ya da `BudgetExceeded` için `Motif.Error` bildirir.
+
+@ 0 1 0 192e139c74be97fd1f927693a1ba9451
++ entry .Symbolizer   bir programın üzerinde çalışabilmesi için bir girdinin art arda gelen `Int` kodlu semboller olarak nasıl okunduğu
+
+% 1 1 0 131863d3c37729fe00d5cd7e29b8e6bd
+
+@ 0 7 0 0bd06c363ce6f1760c64da8ef6d8476f
++       Bir tür sınıfı, `input is Symbolizer`; bir girdiyi bir `Motif.Program`'ın tükettiği sembollere
++       çözer: girdinin `#length` değeri, bir UTF-16 konumundaki `#symbol`, `#next` sembolün
++       konumu, bir konumdan `#before` gelen sembol, bir sembolün `#word` karakteri olup olmadığı ve
++       arama hızlandırması için bir sabitin yerini bulan `#find`. Program gösterimi girdiyle ilgili
++       başka hiçbir şeye bağlı değildir, bu yüzden akışlı ya da yerel eşleme için bir UTF-8 bayt
++       alanı, `Motif.Program` ya da `Pike` değiştirilmeden eklenebilir. `.text`, sağlanan tek
++       örnektir; `Text` üzerinde Unicode kod noktaları olarak çalışır ve örtük kapsamdadır.
+
+% 0 1 0 06a3482c0d7db7ec0577c7feb5e48d30
+
+@ 0 10 0 0593113c319c728607deda3f77374088
++   entry .text   `Text is Symbolizer`: UTF-16 metin üzerinde Unicode kod noktaları
++       `codePointAt` ve `codePointBefore`, bu yüzden astral bir karakter tek bir semboldür; `find`,
++       JVM'in vektörleştirilmiş bir taramaya dönüştürdüğü (intrinsic) `String.indexOf`'tur.
++   entry #Self   girdi türü
++   entry #length   girdinin konum cinsinden uzunluğu
++   entry #symbol   bir konumdaki sembol
++   entry #next   bir konumdaki sembolden sonraki konum
++   entry #before   bir konumda biten sembol
++   entry #word   bir sembolün `\b` ve `\B` için kelime karakteri (`\w`, ASCII) olup olmadığı
++   entry #find   bir sabitin `from` konumunda ya da sonrasında ilk geçtiği konum, yoksa negatif bir değer
+
+@ 0 1 0 0f3fdf6dcf0abbf10bd64ecbcb60cfa5
++ entry .Fsa   kod derlenirken üretilen, girdinin tamamı için bir eşleyici: tek bir örüntü için statik bir otomat
+
+% 1 1 0 005bdaba259950b80c8d635ead3151b1
+
+@ 0 8 0 1400f26c67fbf1db0367d5cbccf294d7
++       Bir `Fsa`, `Text`'ten `Boolean`'a bir `#test` sarmalar; bu, `regexBackends.re2` altındaki
++       yakalama içermeyen bir `r"…"` sabiti için alt küme yapısıyla üretilir: örüntünün sembol sınıfları
++       üzerinde yoğun bir geçiş tablosu ve bunu süren, ne geri izleme yapan ne de iş parçacığı izleyen
++       bellek ayırmasız bir döngü. Yakalama denetimli tüketicilerin onu alıntılanmış kod içinden
++       taşıyabilmesi için çıplak bir fonksiyon türü değil, adlandırılmış bir tutucudur. Üreteç,
++       kelime ya da satır sınırı içeren veya otomatı 512 durumu aşan bir örüntü için geri çekilir
++       — ve sabit, aşamalanmış `Motif.Program`'ına geri döner. Bir program onu
++       elle kurmaz.
+
+% 0 1 0 0490c245d46a921d14849afbd7cd88dd
+
+@ 0 5 0 10c1ed0ec104f8e0197a691349c7b18b
++   entry .of   bir örüntünün eşleyicisi, en fazla bir kez kurulur
++       `Fsa.of(key)(fsa)`: `fsa` by-name'dir ve yalnızca `key` — örüntünün dize sabiti —
++       ilk kez görüldüğünde değerlendirilir, çünkü her eşlemede bir çıkarıcı kurulur.
++   entry #test   üretilmiş, girdinin tamamı için sınama
++   entry #matches   metnin tamamının eşleşip eşleşmediği
+
+@ 0 1 0 0d6d73a683c4f693102942fde59bcb8b
++ entry .internal   motiflerin ve programların derlenmiş koda aşamalanması ve statik eşleyici üreteci
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 4 0 0fb0b651419061f914bed7b56968a78d
++       Doğrudan kullanım için değildir: kaleidoscope'un `r"…"` makrosunun bir `Motif`'i
++       (bir `Motif.staged` çağrısı olarak), bir `Motif.Program`'ı, her `Motif.Program.Op`'u ve her
++       `Motif.Node.Anchor`'ı ürettiği çıkarıcıya eklemesini sağlayan `ToExpr` given'ları ve bir programı
++       alt küme yapısıyla, yakalama içermeyen bir sabitin kullandığı `Fsa`'ya derleyen `matcher`.
+
+% 0 1 0 089aac5872cfd9120426d9f1d9567cd2
+
+% 0 1 0 16825a90dfe47cf40aa0c1f291873d09
+
+@ 0 7 0 1b6defa793eba4d90831ffb63f71ab12
++   entry .program   `ToExpr[Program]`: bir dizi sabiti olarak op'lar
++   entry .motif   `ToExpr[Motif]`: örüntüye göre önbelleğe alınan bir `Motif.staged(pattern, captures, program)` çağrısı
++   entry .maxStates   üretilen bir otomatın üst sınırı: 512 durum; bunun üzerinde `.matcher` geri çekilir
++   entry .matcher   bir program için bir `Fsa` ifadesi ya da `Unset` üretir
++       Alfabenin denklik sınıfları üzerinde yoğun bir tabloya alt küme yapısı; ASCII için doğrudan
++       indekslenen bir sınıf eşlemesi, üstü için ikili arama; kelime ya da satır sınırı içeren bir
++       program veya durum sayısı `.maxStates` değerini aşan bir program için `Unset`.

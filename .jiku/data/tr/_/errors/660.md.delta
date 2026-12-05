@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 1 0 1e31b6c8ad7c9e9614d5038f040041fd
++ # `SN-660` — İnterpolatör genişletme metodu `inline` olmalı (kullanımdan kaldırıldı)
+
+@ 0 2 0 1a537637d484d5a0090a985cc99411f5
++ Bu hata artık mevcut değil. Sayfa, kodun yeniden kullanılmaması ve eski bir sürümden
++ ona yapılan bir göndermenin hâlâ çözümlenebilmesi için korunmaktadır.
+
+@ 0 1 0 1a08cb6777f7bfef175fcbc06499ad14
++ ## Ne oldu
+
+@ 0 3 0 0b492283b067c74e0a1ec9e5a330d239
++ Bu denetim, Contextual'ın `Interpolator` API'sine aitti; bu API'nin yerini
++ `Interpolable` tür sınıfı aldı. Bir önek metodu artık örüntünün parçası olarak `transparent inline`
++ bildirilir ve bu gereklilik bir denetimle değil, imzayla sağlanır.

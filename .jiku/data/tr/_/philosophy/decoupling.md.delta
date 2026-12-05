@@ -1,0 +1,117 @@
+jiku 2 language
+
+@ 0 1 0 14d4c2c921e3da6e1f0c7d7e7bd995a2
++ # Bağımsızlaştırma
+
+@ 0 6 0 143ea76d1855e0ac17cbd8c8cfffb4bb
++ Soundness modülleri birbirinden bağımsızlaştırılmıştır: ilgisiz kütüphaneler, birlikte çalışmaları gerekse bile
++ birbirlerine doğrudan bağımlı değildir. Küçük paylaşılan soyutlamalar — yalnızca gerekeni tanımlayan
++ tür sınıfları — iki modülün, hiçbiri diğerini bilmeden işbirliği yapmasını sağlar; böylece
++ her biri à la carte benimsenebilir ve kendi başına gelişebilir. Kullanıcıların deneyimlediği kusursuz
++ bütünleşme, ayrı kalması gereken bileşenler arasındaki katı bağımlılıklar ağından değil,
++ bu ortak arayüzlerden gelir.
+
+@ 0 1 0 0f5eb0012c34d0d61204d22c48b542b3
++ ## Sorun, somut olarak
+
+@ 0 3 0 18f5e3c1cc9d9aa20898568ddfa25257
++ Bir zaman kütüphanesi ve bir HTTP kütüphanesi, ikisi de anlardan söz etmek zorundadır: biri onları üretir,
++ diğeri onları `Date` başlıklarına koyar. Bunu düzenlemenin üç geleneksel yolu vardır
++ ve üçü de kötüdür.
+
+@ 0 4 0 03b4f92376456fee0cff7269ea457b6b
++ HTTP kütüphanesi zaman kütüphanesine bağımlı olabilir — onu yalnızca HTTP isteyen her
++ kullanıcıya dayatarak. Zaman kütüphanesi HTTP kütüphanesine bağımlı olabilir — saçma, ama oluyor. Ya da
++ her biri kendi an türünü tanımlayabilir; bu, kullanıcıları her sınırda dönüştürme yapmaya bırakır ve
++ iki tanımı birbirinden farklı olmakta serbest bırakır.
+
+@ 0 1 0 127bb35d79a426760cd0c587e83ba2e6
++ ## Soundness'ın kullandığı düzenleme
+
+@ 0 2 0 096fce701c29626e090f37610e134976
++ Üçüncü bir modül bir *işaretleyici* ve herhangi bir türün ortak bir temsile nasıl dönüştüğünü ve
++ ondan nasıl geri dönüştüğünü söyleyen bir çift tür sınıfı tanımlar:
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1460ddc5c9f921c51716cc9f0e2f9d0b
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 0a8fd027f633887d0882c7e438546cf9
+
+% 0 1 0 0cad7b252d2a92491473765dc6a0d8a8
+
+% 0 1 0 15840b139a4f05950f0b5301c0ad4ced
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 3 0 039f1a94257dacaa048323a5a50c58ab
++ Zaman kütüphanesi, *kendi* an türünün `Instants` boyunca soyutlanabilir olduğunu bildirir.
++ HTTP kütüphanesi, `Instants` boyunca soyutlanabilir olan her şeyi kabul ettiğini bildirir. Hiçbiri
++ diğerinden söz etmez ve program kullanmadıkça hiçbiri yüklenmez.
+
+@ 0 3 0 12175ba52cc8a1020395bf142976511d
++ Bu işaretleyiciler küçüktür ve çok sayıda değildir: `Instants`, `Durations`, `Dates`,
++ `Paths`, `Urls`, `HttpStreams`, `Text` ve birkaç tane daha. Her biri, birkaç kütüphanenin
++ üzerinde anlaşması gereken tek bir kavramı adlandırır ve anlaşmadan başka hiçbir şey tanımlamaz.
+
+@ 0 1 0 1856c817f4f0ebd80fe9aa1c325d6756
++ ## Kazandırdıkları
+
+@ 0 3 0 1e28ab4da8ef97b01d4a51c6d69431c8
++ **À la carte benimseme.** Yalnızca JSON ayrıştırma isteyen bir program, JSON ayrıştırmayı içeren
++ bir bağımlılık grafiği alır. Kullanmadığı bütünleşmeler derlemede yer almaz; çünkü
++ onları sağlayan modüllere bağımlı olunmaz.
+
+@ 0 4 0 0e6a7a39e5b5e9c1091f27ad954539f0
++ **Yabancı türler katılır.** Tür sınıfının ayrıcalıklı gerçeklemeleri yoktur; bu yüzden bir
++ `java.time.Instant` ya da ilgisiz bir kütüphaneden bir tür, bir örnek sağlanarak bir anın
++ beklendiği her yerde kullanılabilir hâle gelir. Hiçbir şeyin sarmalanması gerekmez ve
++ bütünleşme, kütüphanelerden herhangi birinin değişmesini gerektirmeden programın içinde yaşar.
+
+@ 0 3 0 160d9ee4f5b57aa81caabdb1ca3cde66
++ **Bağımsız gelişim.** Zaman kütüphanesi, HTTP kütüphanesi yeniden derlenmeden iç temsilini
++ değiştirebilir; çünkü paylaştıkları şey bir tür değil, işaretleyici ve dönüşümün
++ biçimidir.
+
+@ 0 1 0 00fc4aca294fc5280d9897a1b684b37c
++ ## Bir modülün içinde aynı ilke
+
+@ 0 3 0 051a4655d945bcf109cafdac2e03a677
++ Bağımsızlaştırma modül sınırının altında da, bir *arka uç dikiş yeri* olarak işler: bir
++ yeteneğin ihtiyaç duyduğu işlemler tek bir trait'te toplanır ve platforma özgü gerçeklemeler
++ ayrı olarak sağlanır.
+
+@ 0 7 0 1757a738b628648e0f1fc3d8d54f01ab
++ `FilesystemBackend`; stat, open, read, write, list, link ve delete işlemlerini toplar; [dosya sistemi](../en/modules/filesystem.md)
++ API'sindeki her şey bunlar cinsinden tanımlanır.
++ `java.nio` gerçeklemesi, `wasi:filesystem` üzerindeki WASI gerçeklemesi ve gelecekteki herhangi
++ bir gerçekleme birbirinin yerine geçebilir ve kullanıcıya dönük API hiçbir platformdan söz etmez. Aynı
++ biçim, [soketlere](../en/modules/sockets.md) bir `SocketBackend`,
++ [sıkıştırmaya](../en/modules/compression.md) platforma özgü DEFLATE motorlarını ve
++ [görüntülere](../en/modules/images.md) kodeklerini verir.
+
+@ 0 3 0 133995449cc82c4f130a298c2204f2ad
++ Aynı kodun JVM'de, bir tarayıcıda, yerel bir ikili dosyada ve bir WebAssembly bileşeninin
++ içinde çalışmasını sağlayan budur: koşullu derleme değil, birkaç gerçeklemenin dürüstçe
++ arkasında durabileceği kadar dar bir dikiş yeri.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Maliyeti
+
+@ 0 4 0 0701500932dba1781c55e7085e68475f
++ Dolaylılığı okumak bedava değildir. Bir `Yaml` değerinin nasıl bir HTTP gövdesine dönüştüğünü izlemek,
++ ne YAML kodunun ne de HTTP kodunun bulunduğu yerde olan `Abstractable across HttpStreams` örneğini
++ bulmak demektir — ve kuralı bilmeyen bir okuyucu
++ nereye bakacağını tahmin edemez.
+
+@ 0 4 0 07177ace6f66ec990c9bdbbc11326067
++ Hafifletme, her bütünleşme için farklı bir mekanizma yerine *tek* bir kural olmasıdır;
++ böylece maliyet her sınır için ayrı ayrı değil, öğrenirken bir kez ödenir. Ama bu
++ gerçek bir maliyettir ve işaretleyici kümesinin küçük tutulmasının nedenidir: her biri,
++ her okuyucunun eninde sonunda edinmesi gereken bir söz dağarcığı parçasıdır.
+
+@ 0 2 0 0f653ca96e30b4fa1b305615b38b529f
++ Tür sınıflarının neden en küçük düzeyde kaldığı için [dürüst imzalara](honest-signatures.md),
++ paylaşılan arayüzlerin neyi mümkün kıldığı için [birleştirilebilirliğe](composability.md) bakın.

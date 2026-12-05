@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 3 0 0d986e445dd50bc601d0f1176adc77e3
++ Adlandırılmış görevler çalışan bir programı okunaklı kılar. Bir [yığın izi](stack-traces.md), monitörlerin
++ dökümü ya da bir [hata ayıklayıcı](debugging.md), anonim bir iş parçacığı numarası değil
++ `server/connection-4/reader` gösterir.
+
+@ 0 5 0 0187173ad76c8a53104b2ea57abaef8f
++ Bazı yabancı durumlara yalnızca tek bir iş parçacığından dokunulabilir: bir derleyici ve bağlamı
++ olağan örnektir. Bir `Lane`, kendisine iş verilen ve bu işi gönderildiği sırayla, her seferinde
++ bir blok olmak üzere yapan tek bir iş parçacığıdır. `submit`, bloğun sonucunu veren sıradan bir `Task`
++ döndürür; bu yüzden onu hangi görev göndermiş olursa olsun, bu görev diğer her görev gibi beklenir,
++ iptal edilir ve denetlenir:

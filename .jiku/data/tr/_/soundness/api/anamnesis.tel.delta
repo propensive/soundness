@@ -1,0 +1,442 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 173a69bcaca401270896697d1732abc0
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 05f655824adb1808171ecd12095a7139
++ info   tekilleştirilmiş değerlerin ve türlü ilişkilerin bellek içi deposu; şeması veritabanının türüdür
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 5 0 0e7e557ecd0be4780632fc5b5aea3ccf
++     _Anamnesis_, bir programın çalışma verileri için bellek içi bir veritabanıdır. Değerler
++     bir kez depolanır ve türlü referanslarla tanımlanır; veritabanının desteklediği ilişkiler
++     onun türünde, `A -< B` çiftlerinden oluşan bir tuple olarak ("bir `A`'nın `B`'leri olabilir") bildirilir; böylece
++     şemanın bağlamadığı iki değeri ilişkilendirmek sessiz bir bozulma yerine bir derleme hatası
++     olur.
+
+% 2 1 0 09b99983a9c3867c108c6ddebbdbb2c8
+
+% 3 1 0 1607aaca2f9284e90f94f5deda09d4b5
+
+% 4 1 0 07c25a43934a5b74020e7fe5267531a2
+
+% 0 1 0 08d3ce257fc5476103a66cb0f2f4dd63
+
+% 1 1 0 1137c88ab018ad6113f529f4c649a1f0
+
+% 2 1 0 122f051aed08cb7814427c5c5e326c34
+
+% 0 1 0 1ac433ac6e8b61120355a636411e30f0
+
+% 2 1 0 0e9955499e6efe2a07838eee4d598bde
+
+% 3 1 0 0645dbdbfe12e6d20ebca4a10cfc68db
+
+% 1 1 0 00bffd138a88850d16195d8d8c9e284a
+
+% 0 1 0 171ebf761203b6521edc24b79cb72efa
+
+% 0 1 0 104cb34c5c8134781263ae42ccebf4bf
+
+% 1 1 0 04fee055964afdc402ec4a94f573bab1
+
+@ 0 7 0 07be55869e3d6769173cc8696fbbb121
++     Bir `Database` genellikle bir given'dır, çünkü `store`, `reference`,
++     `assign`, `unassign` ve `lookup` genişletme metotları onu bağlamsal olarak bulur. Depolanan bir değerin referansı bir
++     `Ref of Box in db.type`'tır: hem değere hem de veritabanına göre türlenmiştir; bu yüzden başka bir türe ait
++     bir referansla karıştırılamaz, başka bir veritabanına karşı da kullanılamaz ve
++     uygulamayla, `box()` ile, dereferans edilir. Depolamak *tekilleştirmektir*: iki kez depolanan eşit bir değer
++     aynı referansı verir; bu yüzden veritabanındaki kimlik değere göredir ve `reference()`
++     önceden depolanmış bir değerin referansını bulur; depolanmamışsa `Database.Error` bildirir.
+
+@ 0 2 0 1035cbc752cd13f21d8805de59fc8212
++     Bir sorgu, `lookup`'ın döndürdüğü referanslar üzerinde sıradan bir Scala yüklemidir; bu yüzden
++     programın geri kalanı gibi derleyici tarafından denetlenir.
+
+@ 0 4 0 1553ba01cbc3b0081862abb1af140122
++     Kütüphanenin tek bir kaynak kümesi vardır, `anamnesis.core`; her platform için derlenir.
++     `Database`, `-<` ve `>-` ilişki işleçleri, `Entity`, `Listable`, `Referenceable`,
++     `enumerate` ve beş genişletme metodu `soundness` şemsiye modülüne dışa aktarılır; `Ref`
++     ve `Reference` ise `anamnesis.internal`'dan `anamnesis` paketine dışa aktarılır.
+
+% 0 1 0 0f99f8aa80857e0812cce17c5d96784f
+
+% 0 1 0 1681f54abda60b9800c415dbccbe362b
+
+% 0 1 0 18adccb27099ba8c0a1e30beb30347b7
+
+% 0 1 0 009d87d3cdc993d416734d1d9257db1c
+
+% 0 1 0 067041910b3e1456054eba2e23747ac6
+
+% 0 1 0 16d8a0e57ec465d61441770e338898b6
+
+@ 0 1 0 1c376424694dc3c10664414c1bbf3120
++ entry .Database   tekilleştirilmiş değerlerin ve aralarındaki türlü ilişkilerin bellek içi deposu
+
+% 1 1 0 048c6513a17c719a0ff347a0356c59e7
+
+@ 0 4 0 0fb01ead06e84d820cb132add84bb9c3
++       Bir `Database of relations`, değerleri ve `relations` tuple'ındaki her `A -< B` için
++       `A`'lardan `B`'lere bire çok bir ilişkiyi tutar. Tuple veritabanının `#Topic`'idir ve
++       her ilişkilendirme işlemi, ilişkisinin onun içinde olduğuna dair kanıt (`#Has`) ister; böylece
++       şema, kod derlenirken denetlenir.
+
+% 0 1 0 18315661a642cc4713beb70855b927f5
+
+% 0 1 0 03e156f9b4684ee71e065e8ff9f301d3
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 0fb4d460c19256c40dd82bf9fae114ef
+
+% 0 1 0 1c801a52c0ae2ac31925c76c3ddc5ab4
+
+% 0 1 0 15bf7531acc310d61cb113e85f09729e
+
+% 0 1 0 184e590cf19c2d65094f9238a250a7d3
+
+% 0 1 0 1209c6996f34498f0c295bbb48ac02a1
+
+% 0 1 0 0142642a3bf77309017e015aa3a66193
+
+% 0 1 0 0294f1838225497b01999d100672835a
+
+% 0 1 0 04a03d5b03dc482901050f08508ef078
+
+% 0 1 0 18233de54dc657b118d1cd7c26747087
+
+@ 0 4 0 1a601935f459683c101f3a1d188911c9
++       Veritabanının metotları `in this.type` olarak türlenmiş referanslar alır; bu yüzden en kolay
++       biçimde, veritabanı given olarak, paketin genişletme metotları (`store`, `reference`, `assign`,
++       `unassign`, `lookup`) aracılığıyla çağrılırlar. Bir referans yalnızca onu ayıran
++       veritabanı için anlamlıdır.
+
+@ 0 3 0 13908924f3e656f30b822f643543833f
++       `#store` bir mutex ile korunur; bu yüzden eşzamanlı depolamalar tutarlı biçimde tekilleştirir; ilişkilendirme
++       metotları korunmaz ve ilişkileri birden çok iş parçacığından değiştirilen bir veritabanı
++       kendi eşzamanlamasına ihtiyaç duyar.
+
+% 0 1 0 04165fec4bcc6ffe0e4ae1f53680cd2b
+
+% 0 1 0 0d68e2ad632421f60cf305e4695eb7c5
+
+% 0 1 0 0c8b0839625871121e3810db82109d69
+
+@ 0 8 0 1c5f7b410c73c72e169d5e800cb0ed00
++   entry .Relation   tek bir ilişkinin türü, `left -< right`, bir veritabanı şemasının öğesi olarak
++       Hiçbir zaman örneklenmeyen, mühürlü bir işaretçi trait: `Database.Relation[left, right]`, hem
++       `left -< right`'ın hem de `right >- left`'in belirttiği şeydir ve bir veritabanının `#Topic`'i bunlardan oluşan bir tuple'dır.
++   entry .apply   beklenen türünün bildirdiği ilişkilerden oluşan yeni, boş bir veritabanı
++       `Database()` transparent'tır ve ilişkileri kendisine atfedilen türden alır:
++       `given db: Database of (Cabinet -< Shelf, Shelf -< Box) = Database()`. Tuple'ın her öğesi için
++       bir ilişki tablosu ayırır.
++   entry .Error   depolanmamış bir değerden referansı istendiğinde bildirilir
+
+% 1 1 0 15b4f5570eefab950d56a60d64d8350e
+
+@ 0 3 0 07508e9d770db2670374ad2d952b78f3
++         Hata `↯/s.26.1`: _değer veritabanında depolanmadığı için veritabanı işlemi
++         başarısız oldu_. Değer hiçbir zaman `store`'a geçirilmediğinde `Database#ref` ve `reference` genişletmesi tarafından
++         bildirilir; kapsamda bir `Tactic[Database.Error]` gerektirir.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 03a17dc00326ee161d26751b9ac78943
+
+% 0 1 0 02e33c38d413e5d30009c585eb0ea1e2
+
+% 0 1 0 16a5a288d7f65593181b2583b5ae8f43
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 1 0 07771e3e230a81e60cdc4e9aaf06b01d
++     entry .Reason   bir veritabanı işleminin neden başarısız olduğu
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 39 0 1fcc943bd76e63b016e3cb9d877b05e2
++           Tek durumu `UnknownReference` (numarası 1) olan bir enum: değer veritabanında
++           depolanmamıştır.
++       entry #number   nedenin numarası, hata kodunun ikinci kısmı
++     entry .communicable   bir `Database.Error.Reason`'ı bir ileti olarak betimler
++     entry #reason   işlemin neden başarısız olduğu, bir `Database.Error.Reason` olarak
++   entry #Topic   veritabanının ilişkileri, `Database.Relation`'lardan oluşan bir tuple olarak
++       Veritabanının oluşturulduğu türle sabitlenir: `Database of (A -< B, B -< C)` içinde
++       `(A -< B, B -< C)`'dir.
++   entry #AllRelations   veritabanının ilişkilerinin birleşimi, `Tuple.Union[Topic]`
++   entry #Has   bir ilişkinin veritabanının şemasında olduğunun kanıtı: `relation <:< AllRelations`
++       `assign`, `unassign` ve `lookup`'ın gerektirdiği `db.Has[left -< right]` bağlamsal
++       kanıtı; bulunamadığı yerde ilişki şemada değildir ve çağrı
++       derlenmez.
++   entry #allocate   verilen türden, henüz hiçbir değere bağlanmamış yeni bir referans
++       Veritabanının sayacını artırır ve `Ref of ref in
++       this.type` olarak türlenmiş bir sonraki referansı döndürür. `#store` bunu kullanır; doğrudan ayrılan bir referansın
++       dereferans edileceği bir değeri yoktur.
++   entry #dereference   bir referansın adlandırdığı değer
++       `ref()` aynıdır; veritabanı given olarak, `Ref` genişletmesi aracılığıyla. Ayrılmış
++       ancak hiç depolanmamış bir referans, alttaki eşlemden gelen bir istisnayla
++       başarısız olur.
++   entry #store   bir değeri tekilleştirir ve referansını döndürür: yeni bir tane ya da zaten sahip olduğu referansı
++       Eşit değerler tek bir referansı paylaşır; bu yüzden bir değeri iki kez depolamak zararsızdır ve kimlik
++       değere göredir. `store()` genişletmesi bunu kapsamdaki veritabanıyla çağırır.
++   entry #ref   önceden depolanmış bir değerin referansı; depolanmamışsa `Database.Error` bildirir
++       Bir `Tactic[Database.Error]` gerektirir. `reference()` genişletmesi bunu kapsamdaki
++       veritabanıyla çağırır; başka bir yerden gelen bir değer, yeniden depolanmak yerine
++       veritabanının zaten tuttuğu şeyle bu şekilde eşleştirilir.
++   entry #assign   iki referansı şemanın ilişkilerinden biriyle ilişkilendirir
++       `db.assign(left, right)`, `right`'ı, `left -< right` ile `left`'e bağlı `right`'lar kümesine
++       ekler; veritabanının `#Topic`'i bu ilişkiyi içermelidir. Olağan yazım
++       `assign` genişletmesidir.
++   entry #unassign   iki referans arasındaki bir ilişkiyi kaldırır
++       `#assign`'ın tersi: `right`, `left`'e bağlı kümeden çıkarılır ve
++       ilişkinin ters dizini onu unutur. Hiç kurulmamış bir ilişkiyi kaldırmak
++       veritabanını olduğu gibi bırakır.
++   entry #lookup   bir referansla tek bir ilişki üzerinden ilişkili tüm referanslar, bir `Set` olarak
++       `db.lookup[Shelf, Box](shelf)`, `shelf`'e atanmış her `Box`'tır; hiç ilişkisi olmayan bir referans
++       boş kümeyi verir. `lookup` genişletmesi sol türü referanstan çıkarır.
+
+@ 0 4 0 072e3d466b7e12311938181983a8f8fa
++ entry .-<   şemanın bir ilişkisi: `left -< right`, bir `left`'in `right`'ları olabileceği anlamına gelir
++     `Database.Relation[left, right]`'ın infix bir takma adı. Bir veritabanının türü bunlardan oluşan bir tuple'dır:
++     `Database of (Cabinet -< Shelf, Shelf -< Box)` bir dolabın raflara, bir rafın da
++     kutulara sahip olmasına izin verir, başka hiçbir şeye değil; bu yüzden orada `box.assign(shelf)` derlenmez.
+
+% 2 1 0 0cfd8fc04749264a1eeb467a69f37026
+
+% 3 1 0 019d4bc23ec8d22c0f3c87475779de79
+
+% 2 1 0 0616ed6dec18e2fb07f7da6ff924c53f
+
+% 3 1 0 180e473c12b11e7a044b9a10d33ec344
+
+% 0 1 0 1deec4d78c5bb6531a3ee79162967a81
+
+% 1 1 0 13fdd3de8676e0ff1a132036d8ab1c43
+
+@ 0 4 0 1e4bc7b82e07730b16dcd4a49c899e93
++ entry .>-   sağdan sola yazılan bir ilişki: `left >- right`, bir `right`'ın `left`'leri olabileceği anlamına gelir
++     `Database.Relation[right, left]`'in infix bir takma adı, `-<`'in aynası; sahip olunan taraftan
++     daha iyi okunan bir şema için: `Text >- Box`, `Box -< Text` ile aynı ilişkidir; böylece
++     bir kutunun metin etiketleri olabilir.
+
+@ 0 3 0 02c18be752e2e80015b51a1801a66409
++ entry .store   bir değeri kapsamdaki veritabanında tekilleştirir ve türlü referansını döndürür
++     Herhangi bir değer üzerinde, bir `Database` given'ı gerektiren inline bir genişletme. Bir `Ref of
++     value in db.type` döndürür; önceden depolanmış eşit bir değer, zaten sahip olduğu referansı verir.
+
+% 2 1 0 0e7add17634712f207d5d32b35bde0ad
+
+% 3 1 0 05662256fe2771371e4a8501174d54c4
+
+% 5 1 0 08b485897506959b1a053810d5be445a
+
+% 6 1 0 026f6e03382c764b168ae9d1b21297ea
+
+% 0 1 0 12f8dffd07c17d0c020913da1172bb30
+
+% 0 1 0 15213a992e7a61280c067b7a79b29091
+
+% 1 1 0 0d9439649055b6611c104a9bac428984
+
+@ 0 5 0 15a5cce95dcc483315338650bab7ead2
++ entry .reference   kapsamdaki veritabanında önceden depolanmış bir değerin referansı
++     Herhangi bir değer üzerinde inline bir genişletme; bir `Database` given'ı ve bir
++     `Tactic[Database.Error]` gerektirir; değer hiç depolanmamışsa bu hata (`Database.Error.Reason.UnknownReference`)
++     bildirilir. `store()` yeni bir değeri tekilleştirecekken, `reference()` yalnızca
++     var olanı bulur.
+
+% 2 1 0 01bb89eac71e79df004afddf7a669735
+
+% 3 1 0 0f287361d495727e062a48e7c6ce1356
+
+% 4 1 0 142294f509e503221e30ac595770601a
+
+% 2 1 0 035f7f611be6037203624c1e00f0bae8
+
+% 3 1 0 1f6d960cf6bb1b0d031cfb9d3eb3c219
+
+% 0 1 0 1b627ba2857c734a1b432b1c5660a1d1
+
+% 0 1 0 0b944b3b6c38db5805054079f125ab52
+
+% 1 1 0 0a6b01f7e496dcd508d3c4ab318517b9
+
+@ 0 4 0 1fe59f18b9fd70dd0e3f7a81cf4246ff
++ entry .assign   bir referansı, veritabanının türünün bildirdiği bir ilişkiyle başka bir referansa bağlar
++     Bir `Ref of left in db.type` üzerinde inline bir genişletme; `Database` given'ını ve
++     `db.Has[left -< right]`'ı gerektirir: `shelf.assign(box)` yalnızca `Shelf -< Box` şemadaysa
++     derlenir. Aynı çifti iki kez atamak tek bir ilişki bırakır.
+
+% 2 1 0 19a8ed2f071b86310d6925b9cfca2713
+
+% 3 1 0 19e0944276bae0460a3689961e14f053
+
+% 4 1 0 03e36d9928190e0305fe0b7c24861b33
+
+% 6 1 0 003b14b26707323600849586e7323f36
+
+% 7 1 0 057c11bdd843e3100c9039b14cbc4090
+
+% 8 1 0 06efd536ef2cd7231ce209afb0b7668c
+
+% 10 1 0 0eebe84a1e64e439123f6085328f83cd
+
+% 3 1 0 0fbc3020753cf01e17344b5e6a12a351
+
+% 1 1 0 199be1fb2f7877c509453f9b165ff7fc
+
+% 0 1 0 18d73f31d9b32cbf1faa698e025f4853
+
+% 1 1 0 0572836c0dd703681f102ee9313ef51f
+
+@ 0 4 0 09c3f30f4ffe0f82106638291cf37ce8
++ entry .unassign   bir referans ile bir başkası arasındaki ilişkiyi kaldırır
++     Bir `Ref of left in db.type` üzerinde inline bir genişletme; `Database` given'ını ve
++     `db.Has[left -< right]`'ı gerektirir; `assign`'ın tersidir. `left`'e bağlı diğer referanslar
++     etkilenmez.
+
+@ 0 5 0 024aec2f206bc8fd165d35de25235287
++ entry .lookup   bir referansla tek bir ilişki üzerinden ilişkili referanslar, bir `Set` olarak
++     Bir `Ref of left in db.type` üzerinde inline bir genişletme; `Database` given'ını ve
++     `db.Has[left -< right]`'ı gerektirir: `shelf.lookup[Box]`, rafa atanmış her kutudur. Her
++     sonuç uygulamayla dereferans edilen bir `Ref`'tir; bu yüzden bir sorgu, değerler üzerinde
++     bir yüklemdir:
+
+% 2 1 0 12f26b1b00286ebc14da93154cd1345b
+
+% 3 1 0 15c35a03564697850d2ebc1d3743e0e5
+
+% 4 1 0 17ec84de9eac1046184ed9d7f4bb931b
+
+% 6 1 0 19cfa6fe2fb2e8a1174d4168dce036eb
+
+% 7 1 0 0e1b26bf1eb32944075837f3b2fe5f29
+
+% 8 1 0 1655c77c0e7ad0d80ef925be48787c5c
+
+% 10 1 0 14b42fc38411f8571681e3412fed3d55
+
+% 0 1 0 0b7553f64845c6a90dedabf579d6b9cf
+
+% 0 1 0 0c8f70da1fbd577e154e08e8108aad15
+
+% 1 1 0 1935248c46a06ae01fb9bf48feb6bde1
+
+@ 0 3 0 08ae45b3ea358b541863fd5515c0740c
++ entry .enumerate   bir varlık türüne ait her referans, `Listable` örneğinin listelediği biçimde
++     `enumerate[entity]`, `entity`'nin `Listable` örneği olan bir `Entity` olmasını gerektirir ve
++     o örneğin her şeyi kabul eden bir yüklemle çağrılan `list`'idir.
+
+@ 0 6 0 0167e303a610bd4a023c028612780a6b
++ entry .Ref   depolanmış bir değere referans; değere ve onu tutan veritabanına göre türlenmiş
++     Burada dışa aktarılan `anamnesis.internal.Ref` opak türü. `store`'dan gelen bir referansın
++     türü `Ref of value in db.type`'tır: `of` değerin türünü, `in` ise veritabanını
++     adlandırır; bu yüzden bir `Box` referansı, bir `Shelf` referansının beklendiği yere
++     geçirilemez, başka bir veritabanına karşı da dereferans edilemez. Altında bir `Int` vardır; bu yüzden bir
++     referansı tutmak, karşılaştırmak ve anahtar olarak kullanmak ucuzdur.
+
+@ 0 1 0 0a3e51848863cb9f1cd0fe20f2961851
++     Bir referans, veritabanı given olarak, uygulamayla, `ref()` ile, dereferans edilir:
+
+% 2 1 0 175f41e74ec2e3ce05ae361b2ffa1d22
+
+% 3 1 0 051ae75a80f0cbbf0be99178231729bd
+
+% 5 1 0 119f3f8fb7c439541a94dced7a37e37f
+
+% 6 1 0 18f6b85c742315600e3cd11eac4cd23d
+
+% 1 1 0 05a5323c7d1c942b01bbb756c8ca6f65
+
+% 0 1 0 151c27d960aee7bd1172f36c601ffbdd
+
+% 1 1 0 0b6eb352b66b16d806a29e0920ec71ed
+
+@ 0 5 0 0900c26b7405854708f2e9d9d85d9511
++ entry .Reference   bir `Entity`'ye, varlığın anahtarı aracılığıyla bir referans
++     Burada dışa aktarılan `anamnesis.internal.Reference` opak türü. `Ref` bir veritabanı tarafından
++     ayrılırken, bir `Reference[entity]` varlığın kendi anahtarıdır (`Operand`'ı); başvurduğu şeye göre
++     türlenmiştir; `Referenceable` olan bir varlık türü bir anahtarı tekrar kendi
++     varlığına çözümler ve bir referans, anahtarın kendi kodlayıcılarıyla metin olarak kodlanır ve çözülür.
+
+@ 0 1 0 06b5e193955fa984091cb98d0c96d4fe
++ entry .Entity   kendi anahtarı olan ve `Reference` ile başvurulabilen bir değer
+
+% 1 1 0 19379d2e5ed3fbc411dd691becf68273
+
+@ 0 3 0 1815476f353a16b60e629bc3ea0e3f76
++       Bir `Entity` `Operable`'dır: `Operand` tür üyesi anahtarının türüdür, `#ref` ise
++       anahtarın kendisidir. Companion'daki bir `Referenceable` örneği bir varlığı anahtarıyla arar ve
++       bir `Listable` örneği onları numaralandırır; `enumerate` bunu kullanır.
+
+% 0 1 0 1c752d312f285b38156e84d6cb6e6a6c
+
+% 0 1 0 129423d3027747140717c0641bbf7764
+
+@ 0 2 0 1bbd08cc560fe3950906d48100f4c9e7
++   entry #ref         varlığın `Operand` türündeki anahtarı
++   entry #reference   bu varlığa, anahtarı aracılığıyla bir `Reference`
+
+@ 0 1 0 1f85b61f7e7d8c370f97b55be52c4b46
++ entry .Listable   bir türün her varlığına ait referansları listeleyen bir tür sınıfı
+
+% 1 1 0 1bfa0daa6d372129057201fec38cd8d2
+
+@ 0 4 0 048e3d2290ee41d010ccfdee3e52d290
++       Bir `Entity` türü için bir örnek, varlıklarına ait referanslardan bir yüklemin kabul ettiklerini
++       numaralandırır; `enumerate[entity]` hepsini listeler.
++   entry #Self   örneğin listelediği varlık türü
++   entry #list   bir yüklemin kabul ettiği varlıkların referansları
+
+@ 0 1 0 11a5367e6991faba09594574125d681e
++ entry .Referenceable   bir varlığı anahtarından çözümleyen bir tür sınıfı
+
+% 1 1 0 097d13223d7b7dcc0064a72d21eb3374
+
+@ 0 5 0 0895a58b71ee360d1eaadb5ae857c4d3
++       `Operand`'ı anahtar türü olan bir `Entity` türü için bir örnek, bir anahtarın adlandırdığı varlığı
++       bulur; bir `Reference[entity]`'yi `()` ile uygulamak onu bu örnek aracılığıyla çözümler.
++       Ayrıca anahtar türünün kendi kodlayıcıları aracılığıyla `Reference`'a metin kodlayıcılarını verir.
++   entry #Self     `Operand`'ı örneğin anahtar türü olan varlık türü
++   entry #lookup   bir anahtarın adlandırdığı varlık
+
+@ 0 1 0 1fc32e6eaf8e1075068bfa2e8bef11ed
++ entry .internal   `Ref` ve `Reference` opak türleri, companion nesneleri ve genişletmeleri
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 5 0 10e1f80c287accfe0a6d2f159cb029bb
++       Doğrudan kullanım için değildir: bu object, `anamnesis` paketine dışa aktarılan ve orada belgelenen
++       `Ref` ile `Reference`'ın opak tanımlarını tutar.
++   entry .Dereferenceable   `Ref`'in sınırı: `Form`'u ait olduğu veritabanı olan bir değer
++     entry #Form   bir referansın ait olduğu veritabanı türü
++   entry .Ref   depolanmış bir değere referans; bkz. `anamnesis.Ref`
+
+% 1 1 0 1d189c18d3455e8c0a40928fb23d6dd2
+
+@ 0 3 0 0592f3b4a19be56510ca86acca1c3956
++         Altında bir `Int` olan `Ref <: Dereferenceable` opak türü.
++     entry .apply   bir veritabanında, `Database#allocate` gibi, yeni bir referans ayırır
++   entry .Reference   bir varlığa anahtarı aracılığıyla bir referans; bkz. `anamnesis.Reference`
+
+% 1 1 0 02b1e566ada5e72f14435e1a6e237a81
+
+@ 0 9 0 0fe03cfee3eaf2af14861d448538c21c
++         Altında anahtar olan `Reference[+entity <: Entity]` opak türü.
++     entry .apply        bir varlığa, anahtarı aracılığıyla referans
++     entry .encodable    `Referenceable` bir varlık için bir referansı anahtarının metni olarak kodlar
++     entry .decodable    `Referenceable` bir varlık için bir referansı anahtarının metninden çözer
++   entry .expose   bir `Reference`'ın tuttuğu anahtar, `Referenceable` örneğinin `Operand`'ı olarak
++   entry .apply   bir `Ref`'i veritabanına karşı dereferans eder ya da bir `Reference`'ı varlığına çözümler
++       Aynı adı paylaşan iki genişletme: bir `Ref of value in database` üzerindeki `ref()`, veritabanı given olarak,
++       değeri verir; bir `Reference[entity]` üzerindeki `reference()` ise varlığı
++       `Referenceable` örneği aracılığıyla arar.

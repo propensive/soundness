@@ -1,0 +1,13 @@
+jiku 2 language
+
+% 0 1 0 113f6629ea75225a0c3f59d5485dc6ac
+
+% 0 1 0 06621efca3ab375417b6e0a65ed85e3f
+
+@ 0 6 0 1904848723f57d291021f5f64fe09543
++ entry .filesize   `path.filesize()`: bir dosyanın ya da bir dizinin altındaki her şeyin boyutu, `Memory` cinsinden
++     Herhangi bir `Path on <plane: Filesystem>` üzerinde, düzlemin `Explorable`'ını ve bir
++     arka uç gerektiren ve `Io.Error` bildiren bir genişletme. Bir dosyanın boyutu kendisininkidir; bir dizininki kendisininki
++     artı sembolik bağlantılar izlenmeden gezilen tüm alt öğelerinin boyutlarıdır. `size` yerine
++     `filesize` olarak adlandırılmıştır; böylece koleksiyonların `size`'ıyla
++     `soundness` şemsiye modülünde çakışmaz.

@@ -1,0 +1,121 @@
+jiku 2 language
+
+@ 0 1 0 1bfc33e2edf2fc8f121308653215d922
++ # Bildirimsel Bağlam
+
+@ 0 7 0 1d92e83ec686989c182a8572fbb330ee
++ Soundness davranışı bildirimsel olarak, elle aktarılan argümanlar ya da çalışma zamanında
++ başvurulan bayraklar yerine kapsamdaki bağlamsal değerler aracılığıyla yapılandırır. Bir
++ çıktı biçimi, bir hata stratejisi, bir karakter kodlaması ya da belirli bir gerçekleme seçmek,
++ doğru `given`'ı kapsama getirmekten ibarettir; ardından seçim, o kapsamdaki her şeye
++ otomatik olarak uygulanır. Yapılandırma bildirimsel olduğu için
++ denetim akışından bağımsızdır ve üzerinde akıl yürütmesi kolaydır: etkilenen kod nerede çalışırsa çalışsın,
++ ne olacağını kapsamda ne olduğu belirler.
+
+@ 0 5 0 0ccd789078bba8931f8edef54dab7236
++ Yaklaşımın gücü, kapsamın hassas bir araç olmasındadır. Bir dosyanın başında içe aktarılan bir given
++ dosyayı yapılandırır; bir blok içinde bildirilen bir given, daha geniş bir seçimi geçersiz kılarak yalnızca o bloğu
++ yapılandırır; bir `locally` bloğu ise bir istisnayı birkaç satırla sınırlar.
++ [Sınırlandırılmış kapsamlar](delimited-scopes.md#scope-is-a-precise-instrument) üçünü de tek bir
++ örnekte gösterir.
+
+@ 0 4 0 1df4daca083094a405998d73f5729c9a
++ Yapılandırma, yapılandırdığı kod gibi birleşir. Bir proje kendi kurum seçimlerini
++ bir kez tanımlar ve onları `export` ile paylaşır; böylece `import myproject.conventions.*` herhangi bir dosyayı
++ ekibin hata stratejisi, kodlamaları ve biçimleriyle donatır — bir kütüphane olarak yapılandırma,
++ bir kütüphane gibi sürümlenir ve incelenir.
+
+@ 0 8 0 15130699107ff7ce07eb333f08b1a870
++ İki araç yaklaşımı dürüst tutar. Yetenekleri ya da yapılandırmayı temsil eden bağlamsal değerler
++ `Findable` işaretleyicisini genişletir; Soundness derleyici eklentisi bunu, *bulunabilir* bağlamı —
++ kullanıcının sağlaması ya da içe aktarması beklenen şeyleri — dahili mekanizmadan ayırt etmek için kullanır. Gerekli bir given
++ eksik olduğunda ise `explainMissingContext`'i içe aktarmak, derleyicinin çıplak "no implicit found"
++ iletisini bir teşhise dönüştürür:
++ aramayı karşılayabilecek örnekleri sınıf yolunda arar ve onları sağlayan içe aktarmaları
++ adlandırır; böylece eksik bir bağlama verilecek yanıt bir arkeoloji seansı değil, tek satırlık bir
++ içe aktarmadır.
+
+@ 0 1 0 1f2cfe28048ef52a014414f319348b48
++ ## Kapsama neler girer
+
+@ 0 3 0 08ab6e64349664401a049f51916e12fc
++ Yelpazeyi bir bakışta görmeye değer; çünkü asıl mesele tekdüzeliktir. Tek bir
++ mekanizma, başka tasarımların kurucu argümanlarına, genel ayarlara, oluşturucu metotlara ve
++ çalışma zamanı bayraklarına dağıtacağı seçimleri taşır:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 1 0 0d44811bd8d018c410e4192246a748b7
++ column  Seçim
+
+% 0 1 0 045ed05bf2334f7915bbdf3e5346fef9
+
+@ 0 10 0 02cd44ba0a872ef0186f15a0a71e663f
++ row  bir başarısızlığın ne yaptığı  `strategies.throwUnsafely`
++ row  metnin nasıl bayta dönüştüğü  `codepages.utf8Codepage`
++ row  JSON'un nasıl oluşturulduğu  `formatting.compactJsonFormatting`
++ row  tarihlerin nasıl gösterildiği  `dateFormats.iso8601DateFormat`
++ row  bir boolean değerin nasıl gösterildiği  `affirmations.yesNoAffirmation`
++ row  bir görevin ne üzerinde çalıştığı  `threads.virtualThreads`
++ row  bitmemiş görevlere ne olduğu  `probates.cancelProbate`
++ row  hangi HTTP taşımasının kullanıldığı  `httpBackends.soundnessHttp`
++ row  hangi dosya sistemi gerçeklemesi  `filesystemBackends.javaBaseFilesystem`
++ row  bir tarih değişmezinin hangi takvimi kastettiği  `calendars.gregorianCalendar`
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 2 0 0f4325e2e28fd8fe0eb6619c2d9e23bf
++ Öğrenilecek tek bir deyim var ve aynı akıl yürütme — "ne olacağını kapsamda ne olduğu belirler" —
++ hepsine uygulanır.
+
+@ 0 1 0 051ff2ba1d0a5e911e96d25d468d9ce8
++ ## Adlandırma seçimi okunaklı kılar
+
+@ 0 3 0 0338cae7de17808a12f362eb0e0255c4
++ Bir given, türüne göre değil, neyi *seçtiğine* göre adlandırılır; çünkü okuyucunun gördüğü
++ içe aktarma satırıdır. `import strategies.throwUnsafely` altındaki kod hakkında bir şey söyler;
++ `import strategies.given` söylemezdi.
+
+@ 0 4 0 1f2308d40559540504acf589b86bbe3d
++ Kuralın burada başka yerlerden daha önemli olmasının nedeni budur: bağlamsal bir değer
++ çağrı noktasında yazılmadan çağrılır; bu yüzden içe aktarma, seçiminin görünür olduğu tek
++ yerdir. Kötü adlandırılmış bir given, bağlamsal yapılandırmayı tam da eleştirmenlerinin iddia ettiği
++ kadar opak kılar.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Maliyeti
+
+@ 0 2 0 021c580bb192a4c90d3cf4ac02f1998f
++ Bağlamsal yapılandırmaya yöneltilen dürüst itiraz uzaktan etkidir ve bu itiraz
++ yanlış değildir.
+
+@ 0 5 0 08a8364f101114b81d9f5e65f3c4db5c
++ **Etki çağrı noktasına yerel değildir.** Bir `json.show`, belki yüz satır yukarıdaki bir içe aktarmaya
++ bağlı olarak farklı oluşturulur ve çağrı noktasındaki hiçbir şey bunu söylemez.
++ Okuyucu bakması gerektiğini bilmelidir. Hafifletme, kapsam hassasiyetidir — kapsam ne kadar darsa,
++ given etkilediği şeye o kadar yakındır — ama gerilim gerçektir ve dosya genelinde içe aktarılan
++ bir given gerçekten de uzaktan etkidir.
+
+@ 0 4 0 0bf53ac56528f89c034b002070df71e2
++ **Belirsizlik bir derleme hatasıdır, hem de kafa karıştırıcı bir hata.** Kapsamda aynı türden iki given
++ bulunması kodu belirsiz kılar; bu güvenlidir, ancak "iki JSON biçimi seçtiniz" yerine örtük
++ çözümleme terimleriyle bildirilir. Birbiriyle uyuşmayan iki kural
++ paketini içe aktarmak tam olarak bunu üretir.
+
+@ 0 4 0 12e85f801961fb31108ba097de7fe655
++ **Yeniden düzenleme davranışı sessizce değiştirebilir.** Bir fonksiyonu başka bir dosyaya taşımak, onu
++ bir içe aktarma kümesinden çıkarıp başka birine sokar. Türler yine denetlenir; davranış
++ farklı olabilir. Bu yaklaşımın en keskin kenarıdır ve bir projenin kurallarının
++ dosya başına geçici olarak bir araya getirilmek yerine tek bir paylaşılan object'te toplanmasının daha iyi olmasının nedenidir.
+
+@ 0 5 0 1e2bd1a98a0147f819f7a3476225b5bf
++ **Çalışma zamanında geçersiz kılma yoktur.** Yapılandırma kod derlenirken çözümlendiği için,
++ karar açıkça aktarılmadan bir komut satırı bayrağı ya da bir yapılandırma dosyasıyla
++ değiştirilemez. Çalışma zamanında yapılandırılabilirliğin gerçekten istendiği yerde
++ değer sıradan bir parametre olmalıdır — ve belirli bir seçimin bu ikisinden hangisine ihtiyaç duyduğunu
++ tanımak otomatik değil, bir tasarım kararıdır.
+
+@ 0 3 0 1f04c87e82ebf96301e4edea8825ca01
++ Kapsamın nasıl kurulduğu için [sınırlandırılmış kapsamlara](delimited-scopes.md), gereksinimlerin
++ imzada bulunmasının bunu neden okunaklı kılan şey olduğu için [dürüst imzalara](honest-signatures.md)
++ bakın.

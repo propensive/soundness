@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 1 0 0bec4d26f67c1519138f93d5276b1ada
++ entry .Alignment   bir satırın daha geniş bir alan içindeki yatay yerleşimi: sola, sağa, ortaya ya da iki yana
+
+@ 0 14 0 1389e6d96b804f070efe433e6508eead
++   entry .Left   içeriği sağdan doldurur
++   entry .Right   içeriği soldan doldurur
++   entry .Center   içeriği ortalar; tek kalan boş hücreyi sağa koyar
++       Tek hücreyi sola koyan gossamer'ın `center` metodunun aksine.
++   entry .Justify   bir paragrafın son satırı dışında, genişliği doldurmak için sözcükler arasındaki boşlukları genişletir
++       `last` true olduğunda satır, `Left`'in yaptığı gibi sağdan doldurulur: bir paragrafın
++       son satırı genişletilmez. Aksi hâlde boş alan sözcük boşlukları arasında paylaştırılır,
++       kalan kısım sonraki boşluklara gider.
++   entry .Vertical   içeriğin daha yüksek bir alan içindeki dikey yerleşimi: `Top`, `Middle` ya da `Bottom`
++       Üç durumlu bir numaralandırma; bir hücre içinde bulunduğu satırdan kısa olduğunda kullanılır —
++       satırın başka bir hücresi daha fazla satıra kaydığında.
++   entry #pad   içeriği, paragrafın son satırı olup olmadığı bilgisiyle tam olarak bir genişliğe doldurur
++       `pad(content, width, last)`; `last` varsayılan olarak true'dur ve onu yalnızca `Justify` dikkate alır.
++       Kapsamda bir `Text is Measurable` gerektirir.
+
+@ 0 1 0 05b0c05587b12aa9118e5ac95bc514c7
++ entry .Flex   bir eksen boyunca alan için yarışan bir iz: ölçüleri, ağırlığı, sınırı ve çökme davranışı

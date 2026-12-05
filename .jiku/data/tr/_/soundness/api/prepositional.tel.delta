@@ -1,0 +1,467 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1b6bde0239bc4951097da3e3730ac427
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 010f293732436540014ce82cfad94cc5
++ info   bir tür sınıfının tür üyelerini incelten, böylece bir türün bir söz öbeği gibi okunmasını sağlayan edatlar
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 9 0 0e1c4fc317507b6d0092cc2d2074138c
++     _Prepositional_, bir Soundness türünün, konumsal argümanlara uygulanmış bir tür kurucusu yerine
++     bir söz öbeği olarak — `Path on Linux`, `Text is Decodable in Json`, `Quantity is Multiplicable by
++     Duration` — yazılmasını sağlayan sözcük dağarcığını sunar. Her
++     edat, solundaki türün tam olarak bir soyut tür üyesini incelten infix bir tür takma adıdır:
++     `in` `Form`'u, `on` `Plane`'i, `by` `Operand`'ı, `to`
++     `Result`'ı belirler, vb. Her biri *farklı* bir üyeyi incelttiği için edatlar iç içe geçmeden,
++     herhangi bir sırayla art arda uygulanır ve yalnızca bir imzanın ilgilendiği üyelerin
++     belirtilmesi gerekir: `Text is Decodable` tam bir türdür; `in Json`
++     onu inceltir.
+
+@ 0 2 0 06daf934ff876553185060d848298872
++     Kütüphanenin iki yarısı vardır. On iki tek üyeli **trait**, edatların incelttiği üyeleri
++     bildirir: `Formal` (`Form`), `Planar` (`Plane`), `Operable` (`Operand`),
+
+% 0 1 0 04cf8d0f8aa9f50c1cf602fc61af4cd2
+
+% 0 1 0 0bb15693301ed25d0c4873aff14ea6a9
+
+@ 0 6 0 11356c70301aed8302771fef82fb5a7c
++     (`Contrast`), `Limited` (`Limit`) ve `Locative` (`Locus`). Bir tür sınıfı ihtiyaç duyduklarını
++     içine katar. Ardından on iki **edat** bunları inceltir: `in`, `on`, `by`, `to`, `of`,
++     `from`, `across`, `over`, `onto`, `against`, `under` ve `at`. Her biri, yalnızca üyeyi
++     bildiren bir türe uygulanacak biçimde sınırlandırılmıştır, bu yüzden bir edat kendisine yer
++     olmayan bir türe eklenemez; iki istisna, biçimi herhangi bir kind'dan bir tür kurucusu olabilen `in`
++     ve hiçbir sınır taşımayan, her türe eklenebilen `over`'dır.
+
+@ 0 4 0 1ba4a00f5459723c1510d34f678b38a4
++     Üçüncü parça, her Soundness tür sınıfının temeli olan `Typeclass`'tır. Örneğin *kimin için*
++     olduğunu belirten tür olan `Self`'i bildirir; prelude'deki `is` bunu inceltir: `Text is
++     Decodable`, `Decodable { type Self = Text }` demektir. `Typeclass.Pure`, örneklerinin hiçbir
++     yetenek tutmadığını derleyicinin doğruladığı alt kümedir.
+
+% 2 1 0 12e111a7995e727012dff9e23a8dfc47
+
+% 3 1 0 06b61271454d5603124549fe4fbbaae3
+
+% 0 1 0 12741c6c8b2002b71f03569e1086213c
+
+% 0 1 0 09ebefb62083b2fa17915bbde0bfe0c4
+
+% 0 1 0 0b6136de51c8879a160cfd0d84ce7e12
+
+% 0 1 0 0529aaba4f77957702cce82b9e25f91c
+
+% 0 1 0 189f1f6bfc8e4414001094222353b888
+
+% 0 1 0 1f9a1276a4ff7e840667624fe65b787d
+
+% 1 1 0 114514f45c21fe45123ed309aa8559cc
+
+@ 0 5 0 027ddb21761224ac0a3339f2a8bf37e9
++     Bir tür sınıfının kullanıcısının gördüğü tek şey `is`, `Self` ve edat adlarıdır;
++     trait'ler ise hangi üyeleri bildireceğini seçen yazarı için önemlidir. Bir tür sınıfının
++     *tanımı* trait'leri içine katar; *kullanımları* düz yazı gibi okunur. Ancak derleyici
++     şekerinden arındırılmış biçimi bildirir — bir uyumsuzluk `in Json` yerine `{ type Form = Json }`
++     olarak tarif edilir — çevirinin ters yönde işlediği tek yer budur.
+
+@ 0 3 0 0865eb73f6c365e11d3596b213683a4b
++     Bir tür her seferinde bir ifadecik eklenerek kurulur ve her ifadecik, önceki türün zaten kabul
++     ettiği bir inceltmedir. Her adımda aynı given bulunur; değişen, çağıranın onun hakkında
++     ne kadar bildiğidir:
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 1 1 0 0a47f914ed53260906bd03717b3d64ff
+
+@ 0 1 0 18f5fae12e4c842d017a6bb9474b7c9a
++       label Çıplak tür sınıfı: her üyesi hâlâ soyut olan bir örnek
+
+% 1 1 0 10f32c74842e95fd17356aa69115c386
+
+% 0 1 0 0db032160c4d309d0b4881fa8a57aa61
+
+% 1 1 0 1044b435f8b46e7c01903e52c2952406
+
+@ 0 1 0 117b7b9483787ee604f08d5dea8728ae
++       label `is` özneyi belirler: `Int` için bir örnek
+
+% 1 1 0 15535005bf3c95330c37f0a4edb4981e
+
+% 0 1 0 13c176a64ef02e4a0dda846634710447
+
+% 1 1 0 1dadf51596446294112a6b7c48e1e1cc
+
+@ 0 1 0 1235e8506348aaaf1f41041d0bfaa4dc
++       label `in` biçimi belirler: `Int` için, JSON'da bir örnek
+
+% 1 1 0 0c8643cfe9b863921f482d71a6419422
+
+% 0 1 0 05f56f2e4fadf5ed12ea3e9076d1d9e8
+
+% 1 1 0 0aee77b3bb75bd551d87cced67b89558
+
+@ 0 1 0 146bf1b15b81c0a31e314ecb914b7b33
++       label `to` sonucu belirler ve söz öbeği tamamlanır
+
+% 1 1 0 157270bceadac5fe0621a6bdcca691e0
+
+% 0 1 0 11356368476315fd18493dfa638e897e
+
+% 0 1 0 00064eef15ae4f6d1d9a867767870d4b
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 2 0 129e8cbf07d8a4d90392c0fcaa18f353
++     `serialise`'ın sonucunun bir `Text` olduğu yalnızca son çerçevede bilinir:
++     `anySerialiser` üzerinden ise sonuç soyut `Result`'tır.
+
+@ 0 5 0 1a82ede6380cf909020beacac67a9cf9
++     Kütüphane tek bir kaynak kümesidir, `prepositional.core`; `beneficence` (`Findable` için)
++     dışında bağımlılığı ve platforma özgü parçası yoktur; JVM,
++     Scala.js ve Scala Native için derlenir. Her şey `soundness` şemsiye modülüne dışa aktarılır ve
++     her Soundness modülü `-Yimports:java.lang,proscenium` ile derlendiğinden, bir özneyi
++     tür sınıfına bağlayan `is` her zaman içe aktarma gerekmeden kapsamdadır.
+
+% 0 1 0 0d4692314cf8d55d0c2d50e831c56de5
+
+% 0 1 0 11f8511efb713a5c1b01341ea3c0f63e
+
+% 0 1 0 0b74d0521d436f4f0d9a7132b863a9da
+
+% 0 1 0 143c676353fbfca1154e6cdc8badcf69
+
+% 0 1 0 00b1e4fcb9729b700d1a2418c995ea32
+
+@ 0 1 0 0e5ce4a49d46c5291d1ed48524f24401
++ entry .Typeclass   her Soundness tür sınıfının temeli: bir `Self` türü için bir örnek
+
+% 1 1 0 12da22310dec40e408c4f696fad0f6e1
+
+@ 0 6 0 025b14facb2bf6f415d00ca2f56c3b52
++       Bir `Typeclass`, tek bir soyut tür üyesi bildirir: `#Self`, yani örneğinin *kimin için*
++       olduğunu belirten tür. Prelude'deki infix `is` bunu inceltir, bu yüzden `Text is Decodable`
++       `Decodable { type Self = Text }` türüdür; bir bağlam sınırı `[value: Decodable in Json]` ise
++       `Self`'i `value` ve `Form`'u `Json` olan bir örnek ister. Her
++       Soundness tür sınıfı — `Showable`, `Encodable`, `Comparable`, `Traversable` — bunu,
++       ihtiyaç duyduğu diğer üyeler için prepositional trait'leriyle birlikte genişletir.
+
+% 2 1 0 077a2281d64e40610fea7310319f362c
+
+% 3 1 0 0e830e0ffabdcc77191fc829ea31d46b
+
+% 0 1 0 1f93daea9fdf15580b76a4d67ec9862b
+
+% 0 1 0 060ecd15f4861d0e0a115ee4451e8ce3
+
+% 0 1 0 14f10a94036b9a6c033e3a9c8600f921
+
+% 0 1 0 08cc9cdb38fbc82a05e90ee3b2eefdf7
+
+% 0 1 0 11bab719318291b118e3e3100f3af2d4
+
+% 0 1 0 187e56c23294864b13bb83cc68448e52
+
+% 1 1 0 06f0326c2a995a131fa4f7aba6287a13
+
+@ 0 6 0 09e1b789091659ea1d200dbe13352a8f
++       Bir `Typeclass` saf bir tür *değildir*: pek çok örnek yeteneklerden — hata bildirmek için bir
++       `Tactic`, bir kodlayıcı, bir arka uç — kurulur ve bunları tutar, bu yüzden
++       yakalamaları varsayılıp yok sayılmak yerine izlenir. Yalnızca veri ve mantık tutan
++       bir örnek bunun yerine derleyicinin doğruladığı `.Pure`'u genişletmelidir. Bir
++       yetenek sınıfı da değildir, bu yüzden bir örneği bir companion nesnesinde ya da bir `given` içinde
++       tutmak, tutanı bir yetenek yapmaz.
+
+@ 0 4 0 0634f28f45e4001f1a1faaf270532724
++       `Typeclass`, beneficence'ın değerleri bağlamsal değerler olarak sağlanan türler için işaretçi
++       trait'i olan `Findable`'ı genişletir (`System`, `Environment` ve `Calendar` da onu
++       taşır); böylece bir tür sınıfı örneği kurulacak değil, bulunacak bir şey
++       olarak tanınır.
+
+% 0 1 0 1460ee10f8b4d41914ff0d7de9307554
+
+@ 0 10 0 04df7ad56a2a205503b64998d28ee042
++   entry .Pure   örneklerinin hiçbir yetenek tutmadığını derleyicinin doğruladığı tür sınıfları
++       `Typeclass.Pure`, `Typeclass`'ı ve `scala.caps.Pure`'u genişletir, bu yüzden gövdesi bir yeteneğe
++       başvuran bir örnek tanımlandığı yerde reddedilir: burada saflık bir iddia değil, denetlenen bir
++       olgudur. Karşılaştırma, aritmetik, karma ve
++       koleksiyon gezinme tür sınıfları — argümanıyla ve başka hiçbir şeyle hesap yapmayan her şey —
++       onu genişletir; örnekleri meşru olarak bir `Tactic`, bir
++       dosya sistemi ya da bir kodlayıcı tutabilecek bir tür sınıfı düz `Typeclass` üzerinde kalır. Yine de
++       çözümleme kapsamlı tek bir yetenek tutması gereken saf bir örnek, bunu
++       `@caps.unsafe.untrackedCaptures` ile işaretlenmiş tek bir alanda adlandırır; bu, örneğin tamamı için
++       saflıktan vazgeçmekten daha dar kapsamlıdır ve grep ile daha kolay bulunur.
+
+% 2 1 0 0d8f5a5f1ec3d56d0ce9932ee5653d1a
+
+% 3 1 0 18e575d6d9c5524e04a229b9d84a7f11
+
+% 0 1 0 0c04ab70c8041c9d1752e02edc13afe8
+
+% 0 1 0 1a89ef00fdda4f3d06e688b8595a8c82
+
+% 0 1 0 04931ba785cdcc71017bb643e7645ebd
+
+% 1 1 0 18096b0b86ca39960d5ff298feb6dcb8
+
+@ 0 1 0 0555fa31860099da1be2079f5f9fba46
++   entry #Self   tür sınıfı örneğinin kimin için olduğunu belirten tür; `is` ile inceltilir
+
+@ 0 1 0 0301bbc19cf1fbf513a5b47d7e0a8e1f
++ entry .Formal   `in` ile inceltilen `Form` üyesini bildirir
+
+% 1 1 0 0a61ea3abc2924dd0b023f4fa0f6fe7e
+
+@ 0 4 0 0cf00c20063d733e0d45225675e1a8f4
++       Bir tür sınıfı, örnekleri `in` ile seçilen bir *biçime* — bir format, bir gösterim ya da bir
++       şekil — özgü olduğunda `Formal`'ı genişletir: `Text is Decodable in Json`,
++       `Int is Encodable in Tel`, `Ordinal in xs.type`. Üye
++       `<: AnyKind` olarak bildirilebilir; bu durumda `in` uygulanmamış bir tür kurucusunu uygulayabilir
+
+% 0 1 0 16630411160f185d1c152e19ed413e8f
+
+@ 0 1 0 160d99fc271a8d6d10a5fc6fbfd6d767
++   entry #Form   bir örneğin özgü olduğu biçim, format ya da gösterim
+
+@ 0 1 0 013b8ae48e009d311822735f49f5cb32
++ entry .Planar   `on` ile inceltilen `Plane` üyesini bildirir
+
+% 1 1 0 1b6837ad0abcbaba02f53d9dfbea5bc7
+
+@ 0 6 0 0a2b1c739ee465cb1acfd9eb0fec7f9d
++       Bir *düzlem*, bir değerin üzerinde yaşadığı uzaydır: bir yol için bir dosya sistemi (`Path on Linux`,
++       `Path on Classpath`), bir sınıf yükleyicinin arama uzayı ya da bir çizgenin üzerine çizildiği
++       düğümler. Bir tür sınıfı ya da değer türü, `on` düzlemi adlandırabilsin diye `Planar`'ı genişletir;
++       galilei'nin dosya sistemi politikaları (`CreateNonexistentParents`, `DeleteRecursively`)
++       da her dosya sistemi için tek bir politika seçilebilsin diye `Planar`'dır.
++   entry #Plane   bir değerin üzerinde bulunduğu, dosya sistemi ya da sınıf yolu gibi uzay
+
+@ 0 1 0 1f328689769672fa065f200ee842ea53
++ entry .Operable   `by` ile inceltilen `Operand` üyesini bildirir
+
+% 1 1 0 056e90a944768668074cdf756a8aff34
+
+@ 0 5 0 00914b316193eacc1f5ef3a595feb29d
++       *İşlenen*, bir işlemin aldığı diğer türdür: bir ikili işlecin sağ tarafı
++       (`Quantity is Multiplicable by Duration`), bir koleksiyonun öğe türü
++       (`List[Int] is Traversable by Int`) ya da bir aramanın argümanı. Üyeler arasında en
++       yaygın kullanılanıdır; kırktan fazla tür sınıfı tarafından genişletilir.
++   entry #Operand   bir işlemin aldığı diğer tür: bir sağ işlenen, bir öğe, bir argüman
+
+@ 0 1 0 095d16d66c7d80f90e341a70e7f1fff0
++ entry .Resultant   `to` ile inceltilen `Result` üyesini bildirir
+
+% 1 1 0 0bc6f19533fca9d00ac06a582c95f49b
+
+@ 0 5 0 0590aaad3e4090ee17e3e8dbcd25d80b
++       *Sonuç*, bir işlemin ürettiği şeydir: `Quantity is Multiplicable by Duration to
++       Quantity`, `self is Mandatable to result`, `Text is Decodable in Json to Record`. İşlemi
++       örneğe bağlı bir tür döndüren bir tür sınıfı
++       `Result`'ı bildirir ve çağıran onu `to` ile seçer ya da okur.
++   entry #Result   bir işlemin verdiği tür
+
+@ 0 1 0 1aa564916058a7a20f6f53481ddca0d5
++ entry .Topical   `of` ile inceltilen `Topic` üyesini bildirir
+
+% 1 1 0 1b418f4692cdc5bb1c992107361befdc
+
+@ 0 5 0 00b8c9f466aefb2b1af5754941362c82
++       *Konu*, bir değerin *neyle ilgili* ya da *neyin* olduğudur: bir HTML öğesinin etiketi (`Html of
++       "br"`), bir `ambience.Property` örneğinin okuduğu özellik, bir `Recurrent`'in
++       tarif ettiği olay, bir `Annotated` örneğinin üzerinde bulunduğu alan. Bir değeri, onun içinde
++       yer almadan sınıflandıran bir literal ya da hayalet tür için kullanılan üyedir.
++   entry #Topic   bir değerin neyle ilgili olduğu: bir etiket, bir ad, bir sınıflandırma
+
+@ 0 1 0 181ced6e330af6f608f837ad8b6381fe
++ entry .Original   `from` ile inceltilen `Origin` üyesini bildirir
+
+% 1 1 0 032391ea31b342be1ac451c660cbea9c
+
+@ 0 4 0 177072582ecc4a9817c2ea41bd4a4106
++       *Köken*, bir değerin ya da bir kanıtın nereden geldiğidir: `self is Distinct from (Int |
++       String)` (vacuous), bir `Specification`'dan kurulan bir polyvinyl `Record`, alanları başka bir
++       türden türeyen bir `Intensional` kayıt.
++   entry #Origin   bir değerin ya da kanıtın türediği tür
+
+@ 0 1 0 08cfa2d3f007e9341451e8ad0dd567d2
++ entry .Domainal   `across` ile inceltilen `Domain` üyesini bildirir
+
+% 1 1 0 0759fbfaafc057eb1b9b280ff7db8980
+
+@ 0 5 0 1ebc77250215505d109a4a5d52eec4a9
++       *Alan*, bir değerin üzerinde değiştiği uzayın tamamıdır: `Abstractable across Paths to
++       Text`, herhangi bir yol türünü yollar ailesinin tamamı boyunca soyut kılar ve
++       cacophony'nin `Pcm` ve `Recording` türleri sinyalin alanında `Domainal`'dır. Edat
++       "alanı boyunca" diye okunur.
++   entry #Domain   bir değerin boyunca değiştiği aile ya da uzay
+
+@ 0 1 0 1978a4eeada5c0c615770fd6b8930f8b
++ entry .Transportive   `over` ile inceltilen `Transport` üyesini bildirir
+
+% 1 1 0 15675af8b815f4831f0ac5ce71f38d2a
+
+@ 0 6 0 155f619366d18d110b6efb64760589d7
++       *Taşıma*, bir değerin neyle taşındığı ya da neye göre ölçüldüğüdür: bir akışın kredisi
++       (`Streamable by Data over Credit`), bir zaman çizelgesi (`Instant over Unix`), bir
++       `Parsable`'ın üzerinden okuduğu format, superlunary'deki bir `Stageable` değerin geçtiği aşama. `over`,
++       `in` ile birlikte, incelttiği tür üzerinde sınırı olmayan iki edattan biridir, bu yüzden
++       her türe eklenir; onunla kullanılmak üzere tasarlanan bir tür `Transportive`'i genişletir.
++   entry #Transport   bir değerin üzerinden taşındığı şey: bir kredi, bir zaman çizelgesi, bir format
+
+@ 0 1 0 0b6128cd8104327c084d3b9f5b1ed134
++ entry .Targetable   `onto` ile inceltilen `Target` üyesini bildirir
+
+% 1 1 0 0bd979ad1b354c250a3573f09926c521
+
+@ 0 5 0 079b8d155728fc2b044cecdf21c424fa
++       *Hedef*, bir işlemin vardığı yerdir: bir telekinesis `Fetchable` URL'sinin çözümlendiği
++       ana makine ve yol hedefi, bir parasite `Interceptable` sinyalinin yönlendirildiği
++       kayıt, bir obligatory `Associable` oturumunun ilişkilendirildiği yanıt. `Result`'tan
++       bir ürün değil bir varış noktası olmasıyla ayrılır.
++   entry #Target   bir işlemin vardığı varış noktası
+
+@ 0 1 0 047babc0896f0ed41f8c6c511f563db3
++ entry .Contrastive   `against` ile inceltilen `Contrast` üyesini bildirir
+
+% 1 1 0 025d92d396a0fef8183ec139541e6d37
+
+@ 0 4 0 0fe388e9418bf1c00d4eb7c1fd6f77c0
++       *Karşıt*, bir değerin karşılaştırıldığı şeydir: hypotenuse'un `Commensurable`'ı,
++       iki farklı sayısal türü karşılaştırma tür sınıfı olarak `Int is Commensurable against Double`
++       içerir.
++   entry #Contrast   bir değerin karşılaştırıldığı tür
+
+@ 0 1 0 14a5c395e1b4a0fb076d62471dc9f26b
++ entry .Limited   `under` ile inceltilen `Limit` üyesini bildirir
+
+% 1 1 0 1e649a08efd8c17e15002c4b4d94940f
+
+@ 0 4 0 1d61f86c77339e65152f89f27943b59a
++       *Sınır*, bir değerin altında tutulduğu bir kısıttır: nomenclature'ın `Nominative`'i bir
++       değeri bir kurallar kümesi altında adlandırır (`plane is Nominative under Rules`) ve bir adversaria `Annotated` alanı
++       kendisini çevreleyen türün altında bulunur.
++   entry #Limit   bir değerin altında tutulduğu bir kısıt, bir kural kümesi ya da bir çevreleyen yapı
+
+@ 0 1 0 17483894e95a034b1b45fe9feac63d27
++ entry .Locative   `at` ile inceltilen `Locus` üyesini bildirir
+
+% 1 1 0 040555bc9330a2dc1f8b999195382ba2
+
+@ 0 4 0 1d81c1bcb732379501dfb2ba3ef25eea
++       *Konum*, bir değerin bulunduğu yerdir: bir apoplexy `Api`'sinin sunulduğu yol
++       (`Api at "/"`), bir distillate `Decodable` örneğinin kodunu çözdüğü konum, bir
++       phoenicia `Typesettable` metninin dizildiği yer.
++   entry #Locus   bir değerin bulunduğu yer, konum ya da adres
+
+@ 0 8 0 06d9641288c1928a1e620795db886955
++ entry .in   `refined in form`: `Form` üyesini inceltir
++     `refined in form`, `refined { type Form = form }` demektir; bir format ya da
++     gösterim için kullanılan edat: `Text is Decodable in Json`, `value is Encodable in Tel`, `Ordinal in
++     xs.type` (denominative'in sınırlı indeksi). Bilerek sınırsız bırakılmıştır ve `form`
++     parametresi her kind'ı kabul eder, bu yüzden `<: AnyKind` olarak bildirilmiş bir `Form`,
++     uygulanmamış bir tür kurucusuyla inceltilebilir: `self is Convertible in Map`. Sınırsız olduğundan,
++     `Form` üyesi olmayan bir türe de eklenir ve hiçbir şeyin okumadığı bir inceltme üretir:
++     `in` ile kullanılmak üzere tasarlanan bir tür sınıfı `Formal`'ı genişletir.
+
+% 2 1 0 013db7d6f0d3c4911bf482b6bf61d04c
+
+% 3 1 0 06b0e4f10b690642113b278f9c581439
+
+% 0 1 0 07887918dfb308061e8fcc6deefb9046
+
+% 1 1 0 0b3c4d754ba337431c527a9b9a35418d
+
+@ 0 5 0 1c0ac36284bc5ba4028dc068d48d9fc3
++ entry .on   `refined on plane`: `Plane` üyesini inceltir
++     `refined on plane`, `Planar`'ı genişleten bir tür için `refined { type Plane = plane }`
++     demektir: `Path on Linux`, `Path on Classpath`, `Findable on
++     Classpath` olarak `Classloader`. Sınır zorunlu tutulur, bu yüzden `on`, `Plane` üyesi olmayan
++     bir türe eklenemez.
+
+% 2 1 0 0402ac012ff307371afccb1712ebfe67
+
+% 3 1 0 0cb72841df98175e113bc169c1f5d3b8
+
+% 0 1 0 17682f4fbd49c80a1acba083740efbea
+
+% 1 1 0 129c89e7a3b460ba1c340051a876ba32
+
+@ 0 4 0 1f713589632111b40de9ef93c4b38151
++ entry .by   `refined by operand`: `Operand` üyesini inceltir
++     `refined by operand`, `Operable`'ı genişleten bir tür için `refined { type Operand = operand }`
++     demektir: `Quantity is Multiplicable by Duration`, `List[Int] is Traversable by Int`,
++     `Data is Streamable by Data`. İşlenen, bir işlemin aldığı *diğer* türdür.
+
+@ 0 4 0 087e9ccb1076c46103981c6e07e96f78
++ entry .to   `refined to result`: `Result` üyesini inceltir
++     `refined to result`, `Resultant`'ı genişleten bir tür için `refined { type Result = result }`
++     demektir: `Int is Addable by Int to Int`, `Optional[Text] is Mandatable to Text`.
++     Neyin çıktığını adlandırdığı için geleneksel olarak bir söz öbeğinde en sona yazılır.
+
+% 2 1 0 0ca2fa888e1357b214b582ea6aefacfd
+
+% 3 1 0 0574a096f9752c9202329c1914482f19
+
+% 0 1 0 01aa86944a0fec90009b99e85349847b
+
+% 1 1 0 119cecb016b796af0fb73b887846d297
+
+@ 0 4 0 1617dd0a5dd9aa9a0e0414e76d190175
++ entry .of   `refined of topic`: `Topic` üyesini inceltir
++     `refined of topic`, `Topical`'ı genişleten bir tür için `refined { type Topic = topic }`
++     demektir: `Html of "br"`, `Property of "java.home"`, `Typeface of "sans-serif"`. Konu
++     genellikle değeri sınıflandıran bir literal türdür.
+
+@ 0 4 0 01183b3e7603df9e15dee311d46b74fa
++ entry .from   `refined from origin`: `Origin` üyesini inceltir
++     `refined from origin`, `Original`'ı genişleten bir tür için `refined { type Origin = origin }`
++     demektir: `Int is Distinct from String` (vacuous'un bir türün bir birleşimin üyesi olmadığına
++     dair kanıtı), `Record from Specification` (polyvinyl).
+
+@ 0 4 0 02f705e9b5c0d38008cafacbac0b28f6
++ entry .across   `refined across domain`: `Domain` üyesini inceltir
++     `refined across domain`, `Domainal`'ı genişleten bir tür için `refined { type Domain = domain }`
++     demektir: `Abstractable across Paths to Text`, `Instantiable across Urls from Text`.
++     Alan, örneğin bir bütün olarak kapsadığı bir tür ailesidir.
+
+@ 0 5 0 12c6f39c80e7cde90e3126e6aec4a4e6
++ entry .over   `refined over transport`: `Transport` üyesini inceltir
++     `refined over transport`, `refined { type Transport = transport }` demektir: `Streamable by
++     Data over Credit`, `Instant over Unix`, `Html.Element of "ul" over "li"`. `in` gibi
++     sınırsızdır, bu yüzden her türe eklenir; onunla kullanılmak üzere tasarlanan bir tür
++     `Transportive`'i genişletir.
+
+@ 0 4 0 0ff9c8512828831d0efa2f64f301f4eb
++ entry .onto   `refined onto target`: `Target` üyesini inceltir
++     `refined onto target`, `Targetable`'ı genişleten bir tür için `refined { type Target = target }`
++     demektir: hedefine `onto` olan bir telekinesis `Fetchable` URL'si, kaydına `onto` olan bir parasite
++     `Interceptable` sinyali.
+
+@ 0 3 0 07d16f342d4760f90395faf38d35cdd9
++ entry .against   `refined against contrast`: `Contrast` üyesini inceltir
++     `refined against contrast`, `Contrastive`'i genişleten bir tür için
++     `refined { type Contrast = contrast }` demektir: `Int is Commensurable against Double`.
+
+@ 0 5 0 07e13338b53e917d0b3dc6bebd551cf3
++ entry .under   `refined under limit`: `Limit` üyesini inceltir
++     `refined under limit`, `Limited`'ı genişleten bir tür için `refined { type Limit = limit }`
++     demektir: `plane is Nominative under Rules` (nomenclature), `Dot.Id is Nominative
++     under Dot.Identifier["a valid DOT identifier"]` (acyclicity), kendisini çevreleyen türün altında
++     bir adversaria `Annotated` alanı.
+
+@ 0 4 0 0c28950cf6ae1e7d1340f726a33d7cae
++ entry .at   `refined at locus`: `Locus` üyesini inceltir
++     `refined at locus`, `Locative`'i genişleten bir tür için `refined { type Locus = locus }`
++     demektir: `Api at "/"` (apoplexy), kodunu çözdüğü konumda (`at`) bir distillate `Decodable`
++     örneği.
+
+@ 0 3 0 1bd7d7c97c4e74c70b23f8382ef31c83
++ entry .Prepositional   kütüphanenin işaretçi nesnesi; üyesi yoktur
++     `prepositional` paketinin başvurulabilecek kararlı, adlandırılmış bir terime sahip olması için
++     var olan boş bir nesne. Kodda kullanılmaz.

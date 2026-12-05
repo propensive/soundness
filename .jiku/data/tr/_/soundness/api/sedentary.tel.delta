@@ -1,0 +1,1018 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1f26b2fe3e14e5f7088d3b4c175c365b
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1c16381874b6ce4b05859b9cfe64e3af
++ info   kıyaslamalar, stres testleri ve profiller: kendi JVM'ine aşamalanan, ölçülen ve bir paketin testlerinin yanında raporlanan alıntılanmış kod
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 3 0 012e34336760e39e17f2bb7e92dfcdf7
++     _Sedentary_ kodu denetlemek yerine ölçer. Üç tür ölçüm sunar; her biri bir probably
++     `Suite` içinde testlerinin yanında yazılır ve aynı raporda raporlanır; adlar, eksenler
++     ve seçim de aynıdır:
+
+@ 0 9 0 11cf43cdbdc2856000b9670278ca8173
++     - bir `Bench` **hızı** ölçer: tek bir işlem seri olarak tekrarlandığında ne kadar sürdüğünü,
++       saçılımı, güven aralığı, işlem başına bellek ayırımı ve bir `OperationSize` verildiğinde
++       saniyede bayt ya da karakter cinsinden işlem hacmiyle birlikte;
++     - bir `Stress` **yük altındaki davranışı** ölçer: işlem, gerçek zamanlı bir pencere boyunca
++       birçok işçide eşzamanlı çalıştırılır; bellek ayırımı, en yüksek heap, tutulan canlı küme,
++       çöp toplama ve gecikme yüzdelikleri bir `Strain` olarak raporlanır ve isteğe bağlı olarak
++       en iyi sürdürülebilir işlem hacmi için işçi sayısı taranır ya da aranır (`StressSearch`);
++     - bir `Profile` **zamanın nereye gittiğini** ölçer: işlem süreç içi bir JFR kaydı altında
++       çalıştırılır ve en sıcak metotları `Hotspots` olarak raporlanır.
+
+@ 0 5 0 0f22099b6bf660fc0087712e6567858f
++     Her ölçümün gövdesi bir **alıntılanmış ifadedir**, `'{ … }`. superlunary aracılığıyla
++     aşamalanır: test edilen kodla birlikte bir JAR'a derlenir, bir `BenchmarkDevice` üzerine
++     dağıtılır ve sabit bir heap, seçilmiş bir çöp toplayıcı ve isteğe bağlı olarak sınırlı
++     sayıda işlemciyle kendi JVM'inde çalıştırılır; böylece paketteki başka hiçbir şey — diğer
++     testleri, çalıştırıcının kendi bellek ayırımı, başka bir şeyce önceden ısıtılmış bir JIT — sonucu bozmaz.
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 0 1 0 1a8ec18672c39e03185024ae675e9c25
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 14f9c325451410601fe228db57704df4
+
+% 0 1 0 1fc8caa31dddf31c0d4ed3cae383aa63
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 0903c101a1f971dc12f4a0673dd6f4e1
+
+% 0 1 0 1411f34d13fb367d1e0236b786102c0b
+
+% 0 1 0 12c5c459f0fc46b61a922ccc93d29672
+
+% 0 1 0 191a0fd4f8a251131c9d7a016bb964e6
+
+% 0 1 0 12529c28d31d0fcf17cafc1eb81421bf
+
+% 0 1 0 1f78934eb5688b3f16d90cfb3b1f049e
+
+% 0 1 0 0a9de0b62369958e032f3dc0052472d9
+
+% 0 1 0 154a6d555d0f44ef12243490f2e3c002
+
+% 0 1 0 056f1ac8a1c9ad26123215ad85983717
+
+% 0 1 0 1843236fdfc18fac158057dd2d605479
+
+% 0 1 0 12be52dc5624b9eb00b72854b81f9b20
+
+% 1 1 0 1833a1df3256efc61155dc3945dd8d60
+
+% 0 1 0 15105d63343e192d1872da7926b4326e
+
+% 1 1 0 000805341c7b77281b0c03a61f8cc24f
+
+% 0 1 0 0e18c842d278db9609d81229cecc3fe8
+
+% 0 1 0 12543df6075bfe2803e9e2f83ad463d6
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 7 0 118511a351f18faa11173ab78dbd30d5
++     Her ölçüm bağlamsal değerlerini içinde yazıldığı `Suite`'ten alır (bir `Runner`, kendi
++     sonuç türü için bir `Inclusion`, `Testable` ve `Codepoint`), geri kalanını ise içe
++     aktarmalardan: ölçümü oluşturmak için bir `Classloader` ve bir `Environment`, onu aşamalamak
++     için bir `System`, bir `TemporaryDirectory` ve bir `Stageable` (superlunary'nin
++     `embeddings.automaticEmbedding` değeri), üzerinde çalıştırmak için bir `BenchmarkDevice` ve
++     `Compiler.Error` ile `Rig.Error` için taktikler. Bir `Stress` ayrıca, işçilerinin hangi tür
++     iş parçacığında çalışacağını seçen bir parasite `Threading` değerine gereksinim duyar.
+
+@ 0 4 0 06e62bce0ec5f59e031034c877ea07f2
++     Çalıştırıcının seçmediği bir ölçüm aşamalanmadan **önce** atlanır; böylece ne derlemeye
++     ne de bir JVM'e mal olur. Her ölçüm, meta verisinden beklenen bir süre bildirir; böylece bir
++     ana makine bir çalıştırmayı başlamadan önce bütçeleyebilir. Ana makinenin süre çarpanı
++     (fume'un `--scale` seçeneği) bildirilen her hedefi aynı oranda uzatır ya da kısaltır.
+
+@ 0 8 0 0613270b94ba206e192267689cbba3d3
++     Alıntılanmış bir gövdedeki kod, yazıldığı yerde değil, ölçüm aşamalanırken derlenir ve
++     bunun sonuçları vardır. `summonFrom` ya da `summonInline` ile bir örnek çözen inline bir
++     metot — örneğin türetilmiş bir kod çözücü — yalnızca alıntının **içinde** yazılmış içe
++     aktarmaları görür, dosyanın başındakileri görmez: içe aktarmayı gövdeye yazın ya da örneği
++     dışarıda bir `val` değerine bağlayıp ona başvurun. Transparent bir makro given bir alıntı içinde
++     hiç açılamaz; bu nedenle böyle bir çağrıyı sıradan bir metotta tutup onu çağırın. Alıntının
++     dışındaki değerler `$value` ile eklenir ve superlunary'nin `References` mekanizmasıyla ölçüm
++     JVM'ine taşınır; böylece yalnızca verileri farklı olan hücreler tek bir derlemeyi paylaşır.
+
+@ 0 3 0 07ac2b9c5ac91e0a0bea8ec198d03d9a
++     Kütüphane yalnızca JVM için tek bir kaynak kümesidir, `sedentary.core`: JDK 21 ya da
++     sonrasını (süreç geneli bellek ayırımı muhasebesi için), aygıtta bir `java` başlatıcısını
++     ve `Profile` için JFR'yi gerektirir. Her şey `soundness` şemsiye modülüne dışa aktarılır.
+
+% 0 1 0 1e8353f0c43d5b3b07311113a8d31d6d
+
+% 0 1 0 102fa0e45724c85c160dd7297d73167e
+
+% 0 1 0 116db7830ea9abe510135f70a907a796
+
+% 0 1 0 1d64177c115587a61e8aeceaf8805642
+
+% 0 1 0 0b5d107b1fde7d8c0dc330c508197801
+
+% 0 1 0 137ad897da74db3b0e04a695c15c6072
+
+% 0 1 0 10852e3d88251052161caa863c1d3d57
+
+% 0 1 0 105e179156f6caa51777b036d513c751
+
+% 0 1 0 1a1be6ac033dcd7b0624cab3102429d4
+
+@ 0 1 0 1a42784ce3d92da61ae1f80c4f2b3f65
++ entry .Bench   bir kıyaslama düzeneği: alıntılanmış bir işlemi kendi JVM'inde, tek başına ya da bir veya iki eksen boyunca zamanlar
+
+% 1 1 0 1fa8f0965b76ec661a05d01816a30621
+
+@ 0 4 0 19ada0f251fe8a6a129a5133c0fe001a
++       Bir `Bench`, alıntılanmış kodu bir JAR'a aşamalayan, onu kapsamdaki `BenchmarkDevice`
++       üzerine dağıtan ve orada zamanlayan bir superlunary `Rig` örneğidir. Genellikle bir paketin
++       `run()` metodunun başında bir kez oluşturulur ve bir ad ile ayarlara uygulanarak bir `Bench.Plan` verir;
++       bu da sırasıyla alıntılanmış bir gövdeye uygulanır ya da bir veya iki eksen `over` boyunca yayılır:
+
+% 2 1 0 0c88283e290f75180846223bb3dfa605
+
+% 3 1 0 168ba10efc5247501f26ca4f977a7980
+
+% 4 1 0 065fd54bc74b1bc914fefc3a3cfaaae3
+
+% 5 1 0 0b7a6e486e32887808b94c2b3d119650
+
+% 6 1 0 14a2c1800a6118510329558f1958e311
+
+% 7 1 0 0c48a76f74897ae30c4ff04f5bb895c3
+
+% 8 1 0 1a4977a9361811f9150698a4a26c482a
+
+% 9 1 0 1bbe80933d01774304eea9219846f05a
+
+% 10 1 0 1bb479cc3e71c18111b190f0a526558e
+
+% 11 1 0 0b7e9cea22e94edc0b5d76e9745ade70
+
+% 13 1 0 1ed8762558edf06e17d62ab8f80d766e
+
+% 0 1 0 180f63698d353f231d3d1bcee4189c31
+
+% 0 1 0 078568442019b1a9173dcaa1f22a9acc
+
+% 0 1 0 1e47356470d92fcb1d0ff4f5c807aa7f
+
+% 1 1 0 0369626ffe19ab66037ad0660bee5100
+
+% 0 1 0 194765c16c6d665019b32f897b412e1b
+
+% 0 1 0 0a33aaabb07321d6042a33e8984f6c65
+
+% 0 1 0 118dc962e44081d302a26cf5a5654df0
+
+% 0 1 0 1c8e64c1ca3e3c3414b733c4e69f04c0
+
+% 0 1 0 0b72eccefc8f574c1b0a69645fc70b8c
+
+% 0 1 0 168f78d5b3b6d2790a3294e27ae5c328
+
+% 0 1 0 1801d498ca999b760675c7168d2f443b
+
+% 0 1 0 121fccede81b4f291443c0bdc3db40f7
+
+% 0 1 0 08ae23dd5a5ea6d6084725977f5467f5
+
+% 0 1 0 015e10686e23b02d0e138d266ddac898
+
+% 0 1 0 09dbae3b95a9d00102529567c620b6a0
+
+% 0 1 0 00424f7e1cdbd11008cb16648fcc48b3
+
+% 0 1 0 179aa060674bf1800e53c5d7c28261db
+
+% 0 1 0 0942b31982e342ef09ea2d2735121fea
+
+% 0 1 0 115279f87d0d69380b41c3342b282296
+
+% 1 1 0 01cf3f2cfcb8b2060a7b69463589ac36
+
+@ 0 11 0 194ae79c3c50abba0fc1779739c896a7
++       Her hücre aynı biçimde ölçülür. Gövde bir kez kendi metodu olarak bağlanır, on kez
++       zamanlanmadan çalıştırılır ve ardından bir öbek en az `target/iterations` sürene dek boyutu
++       ikiye katlanan öbeklerle çalıştırılır; ardından `warmups` kadar tam öbek gelir, öbek boyutunu
++       bu süreye doğru ayarlar ve hızlarının medyanı boyutu sabitler. Sonra `iterations` kadar
++       zamanlanmış öbek, her birinin arasında bir çöp toplama istenerek çalışır ve bunlar boyunca
++       yapılan bellek ayırımı JVM'in iş parçacığı ayırım sayacından okunur. Her işlemin sonucu,
++       JIT'in içini göremediği bir hedefe yazılır; böylece değeri kullanılmayan bir gövde elenmez;
++       2³⁴ tekrardan sonra hâlâ hiçbir şey ölçmeyen bir gövde, ölü kod şüphesiyle başarısız olur.
++       Her hücrenin sonucu bir probably `Benchmark` değeridir: toplam ve ortalama süre, en küçük, en büyük,
++       standart sapma, güven aralığı, işlem başına ayrılan bayt ve bir `OperationSize` verildiğinde
++       bir işlemin boyutu ve hızı.
+
+@ 0 7 0 09f4a0442d1cb12a1ef774deb2a25c03
++       Oluşturucunun parametreleri ölçüm JVM'ini sabitler. `heap`, hem `-Xms` hem de `-Xmx`
++       değerini belirler (`-Xmx` sözdiziminde, `t"256m"`; varsayılan sabit `1g` değeridir); `cpus` onu o kadar
++       işlemciyle sınırlar (bunun her platformda ne yaptığı için bkz. `BenchmarkDevice#invoke`); `gc` ise
++       çöp toplayıcıyı `-XX:+Use<gc>GC` sözdiziminde adlandırır (`t"G1"`, `t"Z"`; varsayılan
++       `Serial` olup tek iş parçacıklı, belirlenimci duraklamaları mikro kıyaslamalara uygundur). Bir
++       fiber çalışma zamanı ya da çok sayıda sanal iş parçacığı çalıştıran bir gövde `gc = t"G1"` istemeli
++       ve heap boyutunu rakibin kendi düzeneğinin kullandığına göre ayarlamalıdır.
+
+@ 0 2 0 199ad109a3db72350bc1d9ad6b0e5258
++       Bir `Bench`, oluşturulduğu yerde bir `Classloader`, bir `Environment` ve bir `BenchmarkDevice`
++       gerektirir. Kıyaslama satırları, fume'un `--bench` anahtarının seçtikleridir.
+
+% 1 1 0 0fc2368eae29db751af35f142748e3af
+
+% 1 1 0 1f0be51406acad4f16518b610b4ce975
+
+% 0 1 0 0e403d9e5d6f2a3418dd853ada1269fc
+
+% 1 1 0 0424f690b7e606e015fcd5366f8fde2e
+
+@ 0 1 0 142373299b764d8c1f1ccf3cec19424a
++   entry .Plan   adlandırılmış, yapılandırılmış, alıntılanmış gövdesini ya da yayılacağı eksenleri bekleyen bir kıyaslama
+
+% 1 1 0 186f339183e2551003c893de75c3de53
+
+@ 0 2 0 16dda84513dbfaab10cfa75a92973ca6
++         Bir `Plan`, `Bench#apply` metodunun döndürdüğü şeydir: kıyaslamanın adı, etiketleri ve ayarları,
++         onu çalıştıracak `Bench` ile birlikte. Üç biçimden biriyle kullanılır:
+
+@ 0 5 0 1016b90878ba8a681fc38d22ba606702
++         - tek bir ölçüm için doğrudan alıntılanmış bir gövdeye uygulanır, `plan('{ … })`;
++         - her eksen değerini (ya da değer çiftini) alıntılanmış bir gövdeye eşleyen bir gövdeyle bir
++           veya iki eksen `over` boyunca yayılır; her değer için bir ölçüm yapılır ve sonuç bir hücre
++           satırı ya da iki eksen için bir çapraz tablo olarak çizilir;
++         - önce `sized` ile hücre başına bir `OperationSize` verilir, ardından `over` boyunca yayılır.
+
+@ 0 2 0 1ab107c8d90ff6e40ac9a4070790131b
++         Bir planın büyüyüşü izlendiğinde: tek bir ölçüm, sonra her gerçekleştirim için bir ölçüm, sonra
++         her gerçekleştirim ve girdi için bir ölçüm; her hücre girdisine göre boyutlandırılır.
+
+% 2 1 0 0dda004d987de2720908baa7841e0e4d
+
+% 3 1 0 00c46d8a90f1145e15f87479f43581b2
+
+% 1 1 0 147cde430ef7ec391f9a15f41aff2bcd
+
+@ 0 1 0 0b5397b6f7e0196f09a7d4485170274d
++           label Tek bir ölçüm
+
+% 1 1 0 12e1f8a52ca3f393103bbd8d8f877cc7
+
+% 0 1 0 104403956ec9806b03193f1763a4bbae
+
+% 0 1 0 0a12d0b765427bfd0f865bf1021662a7
+
+% 1 1 0 18362320d373d6990c879862612f6dd5
+
+@ 0 1 0 194eae04b05e96c4191ce63d44d8ba4c
++           label Bir taban çizgisine karşı her gerçekleştirim için bir ölçüm
+
+% 1 1 0 14f277f60f1cb8400de684ef55b005ae
+
+% 2 1 0 0e535bc6591f2ac80bb989fe2a2f99ec
+
+% 0 1 0 0c9f4125313dbbf6009a0aeee0e396c2
+
+% 0 1 0 05b0a463719f4f18010619f803b9963f
+
+% 0 1 0 0639917274254f39093aeeaec2a36063
+
+% 1 1 0 011c05e1705d1fd91910f89f8d865430
+
+@ 0 1 0 13c3139364b3b8a31b148d0faf33a212
++           label Her gerçekleştirim ve belge için bir ölçüm, her biri belgesine göre boyutlandırılmış
+
+% 1 1 0 08542b0bcd2177a8065d8c7257acba45
+
+% 2 1 0 167c8df4c5de5b6e09f2c70c85de88ee
+
+% 0 1 0 0525edb0503a5a191865fb0bdc0901e8
+
+% 0 1 0 1bb2dbe2f3233b560d500a86c57f6ce2
+
+% 0 1 0 13400330a2dfb5630263942350a4c984
+
+% 0 1 0 10e76d2c2b29565e174f67ab0e320537
+
+% 0 1 0 1940d26a898cd59c070fa55acd386cd2
+
+% 1 1 0 02ed7059a6e2a970004cbad4051f965e
+
+% 0 1 0 04719a2cdfefd91e14fe0fa75b6e4fb6
+
+% 0 1 0 01752734f8d2128a1db183fb54714d6e
+
+% 1 1 0 0d1e1e129980b1540f59a0618cb30fe4
+
+% 0 1 0 02b3f8837790cfd507f6579e8f350178
+
+% 1 1 0 04a05fba78c94a9105eab767b48627ad
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+@ 0 5 0 039e33188b2841d0021edb6f69528d91
++         Bir planın her hücresi ayrı ayrı aşamalanır ve gönderilir, ancak aşamalanmış ağaçları
++         çakışan hücreler — yalnızca `$` ile eklenen bir değerde farklı olanlar — tek bir
++         derlemeyi paylaşır ve her farklı gerçekleştirim bir kez derlenir. Gövdeye eklenen bir değer
++         superlunary'nin `References` mekanizmasıyla taşınır ve çalıştırma başına bir kez çıkarılır.
++     entry .Uniaxial   tek bir eksen üzerindeki hücrelerinin her birine kendi `OperationSize` değeri verilen bir plan
+
+% 1 1 0 1a9fec72808f21bd133d6d3ebe7286ea
+
+@ 0 11 0 1e3568db8f26111600b6e0afff944c71
++           `Plan#sized` metodunun tek değerli bir fonksiyon için döndürdüğü şey. `#over` metodu bir
++           eksenin tanımlı her değerini ölçer ve her hücreyi `#size` ile boyutlandırır; fonksiyonun
++           `Unset` yanıtını verdiği bir hücre, planın kendi `operationSize` değerine geri döner.
++       entry #plan   her hücrenin ayarlarını aldığı plan
++       entry #size   bir eksen değeri için hücrenin boyutu ya da planın kendi boyutu için `Unset`
++       entry #over   bir eksenin tanımlı her değeri için bir ölçüm, her biri `#size` ile boyutlandırılmış
++           Tek eksen için `Bench.Plan#over` gibidir. Gövde, eksen değerinden alıntılanmış bir gövdeye
++           kısmi bir fonksiyondur: tanımlı olmadığı bir değer satırda bir boşluktur ve hiçbir şey
++           aşamalanmadan yoklanır. Planın eksen değerleri arasında bir `baseline` varsa, o hücre
++           diğerlerinin karşılaştırıldığı çapa olarak raporlanır.
++     entry .Biaxial   çapraz tablo hücrelerinin her birine kendi `OperationSize` değeri verilen bir plan
+
+% 1 1 0 0f8394cbc60800db14b4f3a4ecc194e4
+
+@ 0 28 0 062595539d48454517fd017fb628ac9e
++           `Plan#sized` metodunun iki değerli bir fonksiyon için döndürdüğü şey. `#over` metodu iki
++           eksenin tanımlı her bileşimini ölçer ve her hücreyi `#size` ile boyutlandırır; fonksiyonun
++           `Unset` yanıtını verdiği her yerde planın kendi `operationSize` değeri kullanılır.
++       entry #plan   her hücrenin ayarlarını aldığı plan
++       entry #size   bir eksen değerleri çifti için hücrenin boyutu ya da planın kendi boyutu için `Unset`
++       entry #over   iki eksenin tanımlı her bileşimi için bir ölçüm, her biri `#size` ile boyutlandırılmış
++           İki eksen için `Bench.Plan#over` gibidir. Gövde, bir eksen değerleri çiftinden alıntılanmış
++           bir gövdeye kısmi bir fonksiyondur; böylece anlamsız bir bileşim boşluk olarak bırakılır. Bir
++           `baseline` önce birinci eksenin değerleri arasında, sonra ikincininkiler arasında aranır.
++     entry #bench   planın ölçümlerini aşamalayan ve çalıştıran `Bench`
++     entry #name   kıyaslamanın adı, bir `Message` olarak
++     entry #tags   kıyaslamayı seçim ve dışlama için etiketleyen etiketler, örneğin `slow`
++     entry #target   hedef ölçüm süresi, nanosaniye sayısı olarak bir `Long`
++         `Bench#apply` metoduna verilen `target`, genel süre olarak. Zamanlanmış öbekler arasında
++         bölüştürülür ve kullanılmadan önce çalıştırıcının süre çarpanıyla ölçeklenir.
++     entry #operationSize   bir işlem hacmi hızı için bir işlemin boyutu ya da `Unset`
++     entry #iterations   her hücrenin kaç zamanlanmış öbek çalıştırdığı: belirtilmezse beş
++     entry #warmups   zamanlanmış öbeklerden önce kaç tam kalibrasyon öbeği geldiği: belirtilmezse `#iterations` kadar
++     entry #confidence   raporlanan güven aralığının yüzdeliği: belirtilmezse 95
++     entry #anchor   diğer hücrelerin karşılaştırıldığı hücrenin eksen değeri ya da `Unset`
++     entry #comparison   diğer hücrelerin çapayla nasıl karşılaştırıldığı: bir probably `Baseline`
++         Hangi istatistiğin karşılaştırıldığı (`Min`, `Mean` ya da `Max`), hız mı süre mi olarak ve
++         karşılaştırmanın geometrik mi aritmetik mi olduğu; `Baseline()` geometrik ortalama hızları karşılaştırır.
++     entry #apply   alıntılanmış bir gövdenin tek bir ölçümü
++         `plan('{ … })` gövdeyi aşamalar, planın aygıtında çalıştırır ve rapora tek bir
++         `Benchmark` ekler; çalıştırıcı onu seçmemişse hiçbir şey aşamalanmaz. Gövde,
++         superlunary'nin `References` değeri ve bağlamdaki aşamalama `Quotes` değeriyle oluşturulmuş,
++         herhangi bir türden alıntılanmış bir ifadedir.
+
+% 2 1 0 0dc99f54069f8fd0193629dfafa1f661
+
+% 3 1 0 0c392f2c064107b7131ff7b6399a84aa
+
+% 4 1 0 11a42567c4d8344a1b4264cb60ec73cb
+
+% 0 1 0 137cc79651f187010240b5a9a8b1d647
+
+% 0 1 0 1bfa8d33794acead0ed6300dde116a62
+
+% 1 1 0 18d2e7571d3f26cf18782cc5a23c9365
+
+@ 0 14 0 09cf3d8f70dbc4520d44a62afe2c88bf
++     entry #sized   her hücreye eksen değerine ya da değerlerine göre kendi `OperationSize` değerini verir
++         `plan.sized((value: A) => …)` bir `Bench.Plan.Uniaxial`, `plan.sized((left:
++         A, right: B) => …)` ise bir `Bench.Plan.Biaxial` döndürür; bunların `over` metodu ardından eksenleri ölçer.
++         Farklı uzunluklardaki belgeler üzerinde ölçülen bir ayrıştırıcı her belgenin boyutunu raporlar;
++         böylece hücrelerin hızları, süreleri karşılaştırılamasa da karşılaştırılabilir olur. Fonksiyonun
++         `Unset` yanıtını verdiği bir hücre planın `operationSize` değerini kullanır. Lambdanın parametre
++         türleri, aşırı yüklemenin seçilebilmesi için yazılmalıdır.
++     entry #over   bir eksenin tanımlı her değeri ya da iki eksenin her bileşimi için bir ölçüm
++         `plan.over(axis)(body)` bir `Axis` (`Axis(t"limit")(1000, 4000)`) ve her değerinden
++         alıntılanmış bir gövdeye kısmi bir fonksiyon alır; `plan.over(first, second)(body)` ise
++         iki eksen ve çiftler üzerinde kısmi bir fonksiyon alır ve bir çapraz tablo çizer. Bir numaralandırmanın
++         companion nesnesi, tüm durumlarından oluşan bir eksenin yerine geçebilir — `plan.over(Summation)` — ve bu
++         her iki konumda da geçerlidir. Gövdenin tanımlı olmadığı bir değer ya da çift, hiçbir şey aşamalanmadan
++         bulunan bir boşluk bırakır; çalıştırıcının seçmediği bir hücre de aşamalanmadan önce atlanır.
+
+% 2 1 0 050ee8629b31b49919491d02a6f4500a
+
+% 3 1 0 0ec6041e0ca8ed7f15553a751625eac3
+
+% 4 1 0 0696b6deedefe5a900eaedf4ae74e03e
+
+% 0 1 0 013a450c45c33b19165b4ec1614a5d9b
+
+% 0 1 0 1d3d91ae096bea4e05d54415f7598fa6
+
+% 0 1 0 0a504752dded7f98128ccc94c2da3129
+
+% 0 1 0 01116eadf6457d0919e83e429bb68c4e
+
+% 0 1 0 19288318648803fe1bc203919348690e
+
+% 0 1 0 19600315cf8732cb0435a077841769a3
+
+% 0 1 0 0b5b6edd91829e9f16adfd8a0a76cfdc
+
+% 1 1 0 0b91ab95e9cc16df19a362d76c69718d
+
+@ 0 3 0 1c50901c65247d0d17430f9df3e59413
++         Burada her iki hücre de tek bir derlemeyi paylaşır, çünkü yalnızca eklenen `limit` değerinde farklıdırlar.
++         Her hücre planın `operationSize` değerini paylaşır; `#sized` her birine kendi boyutunu verir.
++   entry .Error   bir kıyaslama aygıtı bir ölçümü dağıtamadığında, çalıştıramadığında ya da kaldıramadığında bildirilir
+
+% 1 1 0 0601ed45c1a1f7f41c5cff5fc0d8546a
+
+@ 0 5 0 0a313933cb25f88000bf8db55e1f2ce9
++         Hata `↯/s.10.1`: _unable to run benchmarks_. Aşamalanmış JAR'ın aygıta kopyalanması, ölçüm
++         JVM'inin başlatılması ya da JAR'ın kaldırılması başarısız olduğunda veya ölçüm JVM'i sıfırdan
++         farklı bir durum koduyla çıktığında bir `BenchmarkDevice` tarafından bildirilir. `Bench`, `Stress` ve `Profile`
++         bunu superlunary'nin `Rig.Error` hatasına, `Staging` ya da `Invocation` nedeniyle dönüştürür; böylece
++         bir paket bir `Rig.Error` görür.
+
+@ 0 11 0 05e4e7d66cab319612f06e34c30d164d
++         `LocalhostDevice`, aşamalanmış girdiyi ölçüm JVM'ine bir komut satırı argümanı olarak iletir;
++         bu nedenle çok büyük bir değeri (bir megabayt ya da daha büyük bir derlem) ekleyen bir gövde
++         işletim sisteminin argüman uzunluğu sınırını aşabilir ve bu hatayla başarısız olabilir.
++   entry #heap   ölçüm JVM'inin `-Xmx` metni olarak sabit heap boyutu ya da `1g` için `Unset`
++   entry #cpus   ölçüm JVM'inin kaç işlemci kullanabileceği ya da tümü için `Unset`
++   entry #gc   ölçüm JVM'inin `-XX:+Use<gc>GC` biçimindeki çöp toplayıcısı ya da `Serial` için `Unset`
++   entry #Result   aşamalanmış bir çağrının sonuç türü: çıktının kendisi
++   entry #Form   aşamalanmış girdi ve çıktıların taşındığı biçim: `Text`
++   entry #Target   aşamalamanın ürettiği şey: dağıtılmış JAR'ın `Path on Linux` değeri
++   entry #Transport   eklenen değerlerin ölçüm JVM'i için nasıl kodlandığı: `Json`
++   entry #apply   bir kıyaslamayı adlandırır ve yapılandırır; bir gövdeye uygulanacak bir `Bench.Plan` döndürür
+
+% 0 1 0 1638b62455698dac06ad99f49cbf930c
+
+% 0 1 0 14e2876a4284c5e212088057a5af69f0
+
+@ 0 2 0 14edb5265077c69d09b54e54760af0df
++       - `name` bir `Message` değeridir, `m"…"`; `tags` ise kıyaslamayı seçim için etiketler
++         (`n"slow"`; bu, etiket düzleminin `Nominative` değerinin adıyla içe aktarılmasını gerektirir:
+
+% 0 1 0 04d93e6e880d38940cf1e1cc8c07cfe6
+
+@ 0 14 0 1dcac95e410b892f11f63135725c004c
++       - `target` ölçüm süresidir, herhangi bir süre olabilir (`1*Second`, `50*Milli(Second)`);
++       - `operationSize` bir işlemin boyutudur; genellikle `4096*Byte` gibi bir niceliktir ve bir işlem hacmi
++         değeri için `OperationSize.conversion` ile dönüştürülür;
++       - `iterations` zamanlanmış öbek sayısıdır (varsayılan olarak beş), `warmups` ise kalibrasyon
++         öbeklerinin sayısıdır (varsayılan olarak `iterations` kadar);
++       - `confidence` güven aralığının yüzdeliğidir: 80, 85, 90, 95 (varsayılan),
++         96, 97, 98 ya da 99;
++       - `baseline`, bir eksen `over` boyunca yayılan bir plan için hücresi bir karşılaştırmaya çapa olan
++         bir eksen değeridir; `comparison` ise karşılaştırmanın nasıl yapıldığıdır, bir probably `Baseline`.
++   entry #stage   ölçülecek kodu bir JAR'a derler ve aygıta dağıtır
++       Aşamalanmış kodu, giriş noktası superlunary'nin yürütücüsü olacak biçimde paketler, JAR'ı
++       yeni bir UUID ile adlandırır ve aygıtın `deploy` metodunu çağırır. Derleme ya da dağıtım hatası
++       `Staging` nedeniyle bir `Rig.Error` olarak bildirilir. `Bench`, `Stress` ve `Profile` aynı biçimde
++       aşamalar; bir paket bunu hiçbir zaman kendisi çağırmaz.
+
+@ 0 1 0 0971a444cb9ba9e80c2c87934ce848fc
++ entry .Stress   bir stres testi: alıntılanmış bir işlem bir pencere boyunca eşzamanlı çalıştırılır; bellek, GC ve gecikme raporlanır
+
+% 1 1 0 17b43318962557c70d7f5a5a093113fc
+
+@ 0 7 0 0ba1ba0ddd7a6f850380b9405d341481
++       Bir `Bench` tek bir iş parçacığında tekrarlanan bir işlemi zamanlarken, bir `Stress` işlemi
++       aynı anda `concurrency` kadar işçide çalıştırır; her biri gerçek zamanlı bir pencere kapanana
++       dek işlemi tekrarlar ve bir işlem hacmi değerinin gizlediklerini bir probably `Strain` olarak raporlar:
++       işçi sayısı, tamamlanan işlemler ve geçen süre, toplam bellek ayırımı (dolayısıyla işlem başına
++       ayırım), en yüksek heap, bir çöp toplamadan sonra tutulan canlı küme, toplamaların sayısı
++       ve süresi ile bir işlemin 50., 90., 99. ve 99,9. yüzdelik gecikmeleri; bunlar yaklaşık %3
++       doğruluğa sahip log-doğrusal bir histogramdan elde edilir.
+
+% 2 1 0 0c5632446d90c9280c473b3878b0b6d9
+
+% 3 1 0 10d6990922f5b6090a6bace2819c7684
+
+% 4 1 0 1b0444d1f78dada40bbbceec2d1309b9
+
+% 5 1 0 148d24bcfcb98d740b61a42b75b2a93e
+
+% 6 1 0 1b023298762149cd1c37ea36f949e088
+
+% 7 1 0 0e6a62d31221a37001d3d8b81dd92c0c
+
+% 8 1 0 19fa19239c519a0c1e1776080f7633d9
+
+% 9 1 0 0d980df55aa723e11afbd020742c12eb
+
+% 10 1 0 1cbfaec232b19044170cf93718d5be21
+
+% 11 1 0 094e75bfd1188a0411714df7f8b8f7d7
+
+% 0 1 0 0501b13bd2211d43198087765cafdd33
+
+% 2 1 0 177f5eeaa38e141d08211076ed168377
+
+% 0 1 0 063588d4267db2ba1be3eb3c918c0a53
+
+% 1 1 0 195a4018785235671e201aee7120ff42
+
+% 0 1 0 1ce43691b8ac4cab0da5299cf6553178
+
+% 0 1 0 1f662383de99f12915b87410a26dbeed
+
+% 0 1 0 0bdef44397527184019c66356db144a4
+
+% 1 1 0 1c318f1b27cc792715891085f8566a2a
+
+% 0 1 0 045fd5dbc1645960178e73576b044668
+
+% 1 1 0 0338d8900365daf9175752f80ed0c9a7
+
+% 1 1 0 17fef7a8af285ebf171f5c4ca943bc0f
+
+@ 0 4 0 052f739eda17aac91ed09eb84bf46c1f
++       Tek bir pencere tek bir ölçümdür. `#apply` metodunun üç ayarı bunu işçi sayısı üzerinde
++       bir aramaya dönüştürür; her pencerenin sayısı, önceki pencerelerin sonucundan bir `StressSearch`
++       tarafından seçilir ve her pencere testin `N` ekseninde bir hücre olarak raporlanır; böylece bir
++       arama birçok test olarak değil, tek bir testte `N` değerine karşı bir eğri olarak okunur:
+
+@ 0 12 0 1cf4ddb3c9ec394a0e3efa23bcd648cf
++       - `sweep`, işçi sayısını `concurrency` değerinden (varsayılan olarak bir) `sweep` değerine dek ikiye
++         katlar; belleği tükenen ya da zamanının yarısından fazlasını çöp toplamaya harcayan bir pencerede
++         erkenden durur — böylece kısıtlı bir heap içinde son satır, o heap'in sürdürebildiği en yüksek
++         eşzamanlılıktır;
++       - birlikte verilen `threshold` ve `compliance`, **kapasiteyi** arar: işlemlerin en az `compliance`
++         yüzdesinin `threshold` içinde tamamlandığı en büyük işçi sayısı; bu, yaklaşık %12'ye dek ikili
++         aramayla bulunur, ardından üç kat daha uzun bir pencere boyunca doğrulanır ve doğrulanan
++         satır `sustained` olarak işaretlenir;
++       - `refine`, ikinin bir kuvveti ya da en büyük uyumlu sayı yerine **en uygun** sayıyı arar:
++         işlem hacmi en iyinin %5'i içinde kalan en küçük sayı — tepeli bir eğrinin tepesi ya da
++         düzleşen bir eğrinin dirseği; bu sayı uzatılmış pencereler boyunca yeniden ölçülür
++         ve `sustained` olarak işaretlenir.
+
+@ 0 5 0 177ac85618ebbe4c104e3af3473a2f85
++       İşçilerin iş parçacıkları, kapsamdaki `Threading` değerinin çatalladığı türdendir:
++       `threads.virtualThreads` altında, yüksek eşzamanlılıklı bir ölçüm işçilerini, büyük ölçüde
++       eşzamanlı bir uygulamanın yapacağı gibi taşıyıcı havuzu üzerinde çoğullar. Bellek ayırımı her iki
++       durumda da tam olarak hesaba katılır. İşlemi istisna fırlatan bir işçi penceresini başarısız kılar;
++       bu, her işçi için bir iz yazdırmak yerine standart hata akışında bir kez raporlanır.
+
+@ 0 4 0 00092d16cd4d51641fe64777697ded1a
++       Oluşturucunun `heap`, `cpus` ve `gc` parametreleri ölçüm JVM'ini `Bench` için olduğu gibi sabitler;
++       kuyruk gecikmesini ölçen doymuş, çok iş parçacıklı bir iş yükü `gc = t"G1"` seçmelidir; böylece
++       Serial toplayıcının dünyayı durduran duraklamaları 99. yüzdeliğe baskın gelmez.
++       Stres satırları `--bench` ile değil, fume'un `--stress` anahtarıyla seçilir.
+
+% 0 1 0 0d553e4a50ec2ffd0d2d4e429e3f68d2
+
+% 0 1 0 1c72aea31cb3ed901de16e442bd5ffa4
+
+% 1 1 0 1b772b4549d3d32d121f67a9efbf845b
+
+@ 0 8 0 00de051860bc1eae0a15f05b7c7a4780
++   entry #heap   ölçüm JVM'inin `-Xmx` metni olarak sabit heap boyutu ya da `1g` için `Unset`
++   entry #cpus   ölçüm JVM'inin kaç işlemci kullanabileceği ya da tümü için `Unset`
++   entry #gc   ölçüm JVM'inin `-XX:+Use<gc>GC` biçimindeki çöp toplayıcısı ya da `Serial` için `Unset`
++   entry #Result   aşamalanmış bir çağrının sonuç türü: çıktının kendisi
++   entry #Form   aşamalanmış girdi ve çıktıların taşındığı biçim: `Text`
++   entry #Target   aşamalamanın ürettiği şey: dağıtılmış JAR'ın `Path on Linux` değeri
++   entry #Transport   eklenen değerlerin ölçüm JVM'i için nasıl kodlandığı: `Json`
++   entry #apply   alıntılanmış bir gövdenin stres testini çalıştırır: tek bir pencere, bir tarama, bir kapasite araması ya da bir iyileştirme
+
+% 0 1 0 1cb09e8438ae5c73091f2172c595f5ef
+
+@ 0 8 0 0917700994ea5353108986174cdf4f22
++       - `target` her pencerenin uzunluğudur; herhangi bir süre olabilir ve çalıştırıcının süre
++         çarpanıyla ölçeklenir; bir süre uzunluğu değil bir gecikme ölçütü olan `threshold` ölçeklenmez;
++       - `concurrency` işçi sayısıdır ya da bir aramanın ilk sayısıdır (varsayılan olarak bir);
++       - `sweep` bir aramanın ulaşabileceği en büyük işçi sayısıdır (bu verilmeden yapılan bir kapasite
++         araması için 1024);
++       - `threshold` ve `compliance` (bir yüzde) birlikte bir gecikme hedefi belirler; bunlardan
++         yalnızca birini vermek bir programlama hatasıdır ve panik oluşturur;
++       - `refine` en uygun işçi sayısını arar.
+
+@ 0 5 0 1ca59d92009242a601f7560083c527b0
++       Gövde, `Bench.Plan#apply` için olduğu gibi alıntılanmış bir ifadedir. Test, `concurrency` ve
++       `sweep` ile sınırlanan `N` eksenini herhangi bir şey çalışmadan önce bildirir; böylece bir ana makine
++       bir listede `N` kısıtları sunabilir. Beklenen süresi tek bir ölçüm için bir pencere, bir arama
++       içinse kabaca `sweep` değerinin logaritmasıyla orantılıdır. Belleği tükenen bir pencere
++       raporlanmaz; başarısız bir doğrulama da dahil olmak üzere diğer her pencere raporlanır.
+
+% 2 1 0 0183f411203548ab144de5ae655cb0e1
+
+% 3 1 0 0ad6bba58ffa1e9c13c9048938e7a847
+
+% 4 1 0 183d14a1fffbd70d041c467695816135
+
+% 0 1 0 0787c35b8b1aeb46028377f3b06dc97d
+
+% 0 1 0 13f11a5c042c9e061c2889397b0650b3
+
+% 0 1 0 156cfb84ebbf3ad71e15b9b5a7e79a51
+
+% 1 1 0 12abbb71609e956c1163d0b64680b89c
+
+@ 1 2 0 1c003e8d559922221275caaec12a9b9d
++   entry #stage   ölçülecek kodu bir JAR'a derler ve aygıta dağıtır
++       `Bench#stage` gibi: bir hata `Staging` nedeniyle bir `Rig.Error` olur.
+
+@ 0 1 0 1453596b77fff71a0c828f7b03abd0bc
++ entry .StressSearch   bir `Stress` aramasının her penceresinin işçi sayısını, önceki pencerelerden seçer
+
+% 1 1 0 0dbb760731e1219007356174b544725f
+
+@ 0 3 0 0cd324935e3d10f302a2e92055bf4ac9
++       `sweep`, `threshold` ve `compliance` ya da `refine` verilmiş bir `Stress` nesnesinin yaptığı arama. Ölçüm
++       JVM'i içinde, aşamalanmış döngüden çağrılarak çalışır, ancak sıradan bir sınıftır;
++       böylece bir arama, hiçbir şey aşamalanmadan benzetimli bir iş yüküne karşı test edilebilir:
+
+% 2 1 0 04e1c0bd91af91841d4fe29a51d41fc7
+
+% 3 1 0 12aca7ea61edca5802106ec8e50b99d6
+
+% 0 1 0 1decf38be3a89b90130724b706331eeb
+
+% 0 1 0 0e1408fe951bf02d0ba77b069828815d
+
+% 0 1 0 1cd448f9dc5840ca00ae2482faccbc9c
+
+% 0 1 0 0e0e34dbd91f0743135b504087a6644e
+
+% 0 1 0 06df997f6a0a9d1b171dbbeb1fdaf892
+
+% 0 1 0 04be5aaa9aa14b0c0caf616d3db12fbc
+
+% 1 1 0 0abd30175b0aa56e04c79264ea0804ae
+
+@ 0 3 0 1116a2614e1fba671aa16585fbb2ca28
++       Oluşturucu ilk işçi sayısını, en büyüğünü, bir gecikme hedefi (bir SLO) olup olmadığını
++       ve iyileştirme yapılıp yapılmayacağını alır. Her arama, sayıyı ikiye katlayan bir **yükselişle**
++       başlar; sınır ikinin bir kuvveti olmasa bile tam olarak sınıra ulaşır:
+
+@ 0 16 0 0e486af33fe771e405baea83f72b4a06
++       - SLO olmadan, yükseliş düz bir taramanın tamamıdır; sınırda ya da belleği tüketen veya
++         aşırı çöp toplamaya giren bir pencerede durur. Düz bir taramanın kazananı yoktur.
++       - Bir SLO ile, yükseliş hedefi kaçıran ilk pencerede durur ve en büyük uyumlu sayı ile
++         en küçük uyumsuz sayı arasındaki sınır, yaklaşık %12'ye dek ikili aramayla bulunur. En büyük
++         uyumlu sayı uzatılmış bir pencere boyunca doğrulanır; doğrulama başarısız olursa her seferinde
++         yaklaşık %12 aşağı inilerek en çok üç kez yinelenir.
++         İlk pencere bile hedefi kaçırırsa arama orada, kazanansız durur.
++       - `refine` ile, yükselişten (ve varsa sınır aramasından) sonra, en hızlı uygulanabilir sayının
++         çevresindeki boşlukları aralarında yaklaşık %6 kalana dek yarıdan yoklar — önce
++         **tepeyi**, sonra **dirseği**, yani en hızlının `.Plateau` içindeki en küçük sayıyı —
++         ve dirseği, onun altındaki sayıyı ve tepeyi uzatılmış pencereler boyunca yeniden ölçer.
++         Bunlardan en hızlı yeniden ölçümün %5'i içindeki en küçüğü kazanır. Tepenin yeniden ölçümü
++         %5'ten fazla geride kalırsa, tepe şanslı bir pencereydi: yeniden ölçümler ilk ölçümlerin
++         yerini alır ve arama en çok `.Restarts` kez yeniden başlar. Başarısız olan ya da SLO'yu
++         kaçıran bir pencere yoklamayı sınırlar ancak hiçbir zaman bir
++         aday değildir.
+
+% 0 1 0 1727f9716b5975e80840a6bc7d0a7f80
+
+@ 0 19 0 1da1ed1c889683c8037ea2bc8466d00d
++   entry .MaxProbes   tepe çevresinde ve ayrıca dirsek çevresinde yoklamaya harcanan en çok pencere sayısı: 12
++   entry .Plateau   bir sayının en iyi kadar iyi sayıldığı, en iyi işlem hacminin kesri: 0.05
++   entry .Restarts   iyileştirilmiş bir aramanın şanslı bir tepe bulduktan sonra kaç kez yeniden başladığı: 2
++   entry .Phase   bir aramanın yükselişinden bitişine dek içinde bulunduğu evre
++       `Ascent` sayıyı ikiye katlar; `Boundary` SLO sınırını ikili aramayla bulur; `Peak` ve
++       `Knee` iyileştirilmiş bir aramada en uygun değeri yoklar; `Confirmation` adayları uzatılmış
++       pencereler boyunca yeniden ölçer; `StepDown` başarısız bir doğrulamadan her seferinde yaklaşık
++       %12 geri çekilir; `Done` ise aramayı bitirir.
++   entry #done   aramanın bitip bitmediği, yani başka pencere çalışmaması gerekip gerekmediği
++   entry #current   bir sonraki pencerenin çalışacağı işçi sayısı
++   entry #extended   bir sonraki pencerenin, hedeften üç kat uzun çalışan bir doğrulama olup olmadığı
++   entry #winner   kazanan pencerenin sıra numarası, kaydedilen her pencere sıfırdan sayılarak, ya da -1
++       Düz bir taramanın ve hiçbir doğrulamanın tutmadığı bir aramanın kazananı yoktur. Bir `Stress`
++       kazanan pencerenin satırını `sustained` olarak işaretler.
++   entry #record   `#current` kadar işçiyle az önce çalıştırılan pencerenin sonucunu kaydeder
++       `record(throughput, ok, exhausted)`: pencerenin nanosaniye başına işlem cinsinden işlem
++       hacmi; uygulanabilir olup olmadığı — hata yok, bellek tükenmesi yok, aşırı çöp toplama yok
++       ve varsa SLO içinde; ve belleğin tükenip tükenmediği ya da aşırı çöp toplamaya girilip girilmediği;
++       bu, düz bir taramanın yükselişini bitirir. Arama ardından bir sonraki `#current` değerini seçer ya da biter.
+
+@ 0 1 0 00ec4294954df0f00e8b2dbd8ae9ebbe
++ entry .Profile   bir profil: alıntılanmış bir işlem JFR altında çalıştırılır ve en sıcak metotları bir histogram olarak raporlanır
+
+% 1 1 0 05e9fb05f87525e00ba9bb00894fb622
+
+@ 0 7 0 0b85ae0c935ed2771a1bebb46d8cfdbf
++       Bir `Bench` bir işlemin ne kadar hızlı çalıştığını, bir `Stress` nasıl ölçeklendiğini ölçerken,
++       bir `Profile` zamanının nereye gittiğini ölçer. Gövde, hedef süre boyunca tek bir iş parçacığında
++       tekrar tekrar çalışırken süreç içi bir JFR kaydı yürütmeyi her milisaniyede örnekler ve yanında
++       yerel metot örneklerini de kaydeder; böylece yerel koda bağlı bir işlem hattı (örneğin zlib)
++       görünmez kalmaz. Her örneğin en üst çerçevesi — gerçekte yürütülen metot, onun **öz
++       süresi** — sayılır ve en sıcak metotlar bir probably `Hotspots` olarak raporlanır;
++       bu, metotları paketlerine göre renklendirilmiş bir histogram olarak çizilir.
+
+% 2 1 0 168cf28ca4a274210149c825641b6d1f
+
+% 3 1 0 0b96a50727d69f1800943beecb4ed5c6
+
+% 4 1 0 009e6974bc7a9d140bbf23ef4574deda
+
+% 5 1 0 18e448b035937a540e9aaf2336a5be23
+
+% 6 1 0 050ac6c00150ee6a0071377a02c910d9
+
+% 7 1 0 16ae5bccd631ddd2106bf5280164e632
+
+% 8 1 0 04cda3c8fefacda11ea91cb47d89acbf
+
+% 9 1 0 0fda860b103ee822025be249c33e4968
+
+% 10 1 0 16f6be2650747dcb16cb4a7b3e2f0561
+
+% 11 1 0 04cd20177a936df817cb3bf7d15c7916
+
+% 13 1 0 048b6e179a3ed06913389570cd560dc0
+
+% 0 1 0 06cf456b7492c4f21084d8d5df471c5a
+
+% 1 1 0 1fab5f48dd2f72f50de12638b0765be0
+
+% 0 1 0 04d3020ceb42d0761788b109d89e9d23
+
+% 0 1 0 1423069f1c30b7c30ed5b0c3a7bc2e63
+
+% 1 1 0 190ca94a7debe5a21a8cffeaa8db0cfa
+
+% 0 1 0 1f5b12279f6e806905fe807d2b53f3f0
+
+% 1 1 0 10f2c4c485c01a6604f8a727dc5fb3b8
+
+% 1 1 0 1e73af66dfd2c3fc07c5133d601755ba
+
+@ 0 6 0 125785145ec5f854142d5e3ef5b76695
++       JFR'nin yürütme örnekleyicisi yalnızca çalıştırılabilir iş parçacıklarını gözlemler; bu nedenle bu bir CPU
++       profilidir: park edilmiş ya da beklemede geçen süre görünmez. Yine de her iş parçacığını örnekler;
++       böylece bir gövdenin başlattığı iş parçacıkları da onunla birlikte profillenir. Oluşturucunun `heap` ve `cpus`
++       parametreleri ölçüm JVM'ini `Bench` için olduğu gibi sabitler; bir profil her zaman aygıtın varsayılan toplayıcısını kullanır.
++       Profil satırları fume'un `--profile` anahtarıyla seçilir: yalnızca `--bench` bunları
++       çalıştırmaz.
+
+% 0 1 0 115fbdc33a1fefee14498e416da9bb9e
+
+% 1 1 0 1a667f14b1126ddd04f250c229b712f1
+
+@ 0 11 0 134f42024d28626c1f0afab0103f1f9d
++   entry #heap   ölçüm JVM'inin `-Xmx` metni olarak sabit heap boyutu ya da `1g` için `Unset`
++   entry #cpus   ölçüm JVM'inin kaç işlemci kullanabileceği ya da tümü için `Unset`
++   entry #Result   aşamalanmış bir çağrının sonuç türü: çıktının kendisi
++   entry #Form   aşamalanmış girdi ve çıktıların taşındığı biçim: `Text`
++   entry #Target   aşamalamanın ürettiği şey: dağıtılmış JAR'ın `Path on Linux` değeri
++   entry #Transport   eklenen değerlerin ölçüm JVM'i için nasıl kodlandığı: `Json`
++   entry #apply   alıntılanmış bir gövdeyi hedef bir süre boyunca profiller ve en sıcak metotlarını raporlar
++       `profile(name, tags*)(target, frames, inclusive)(body)`: `target` ne kadar süre kayıt
++       yapılacağıdır; herhangi bir süre olabilir ve çalıştırıcının süre çarpanıyla ölçeklenir; `frames` kaç
++       metodun raporlanacağını sınırlar (varsayılan olarak 25); `inclusive` ise bir örneği yalnızca en üst
++       çerçevesi için değil, yığınındaki her ayrı metot için sayar.
+
+@ 0 8 0 17b115bc28d0ec220683d50a36942ab9
++       Kapsayıcı bir profil, her metodun kendisinde **ya da çağırdığı herhangi bir şeyde** geçen
++       süredeki payını verir; bu, öz süre histogramının başka yere atfettiği, çağrılan bir metodun içinde
++       gizlenmiş ya da birkaçına yayılmış bir maliyeti — örneğin üretilmiş bir döngüye inline edilmiş bir dize
++       oluşturucusunu — bulur. Bu durumda paylar toplamda bütünü aşar ve en dıştaki çerçeveler
++       %100'e yakın görünür. Metot ve sınıf adları, derleyicinin ad karıştırması geri alınarak
++       kaynak biçimleriyle raporlanır.
++   entry #stage   ölçülecek kodu bir JAR'a derler ve aygıta dağıtır
++       `Bench#stage` gibi: bir hata `Staging` nedeniyle bir `Rig.Error` olur.
+
+@ 0 1 0 122794e79e95a63b07b8a9c22352b6fb
++ entry .BenchmarkDevice   bir ölçüm JVM'inin çalıştığı yer: yerel makine ya da SSH üzerinden erişilen bir ana makine
+
+% 1 1 0 07ebe0009706e42a1b23ae3aa2fd361d
+
+@ 0 4 0 0eec77e39b3a2d5611a42db0baded16a
++       Bir `BenchmarkDevice` aşamalanmış bir JAR'ı dağıtır, onu verilen bir girdiyle çalıştırmak için bir JVM
++       başlatır, çıktısını döndürür ve JAR'ı kaldırır. `Bench`, `Stress` ve `Profile` oluşturulurken her biri
++       bir tanesini bağlamsal değer olarak alır; böylece bir paket aygıtını bir kez, bir given
++       olarak seçer:
+
+% 2 1 0 10d7391824e4ce2b1f83f5f065aef55a
+
+% 3 1 0 19b473b41b6079ef1e1980051d70f277
+
+% 5 1 0 092e880b2ec25e050b994ee4e695c432
+
+% 6 1 0 1d222192963f8caf07ee966263868b39
+
+@ 0 5 0 150170a6d7d8f68b18f19c0f208737a2
++       `LocalhostDevice` JVM'i yerel makinede çalıştırır; bir `NetworkDevice` ise JAR'ı `scp` ile uzak
++       bir ana makineye kopyalar ve `ssh` ile çalıştırır; `session` metodu da her işlemi tek bir
++       SSH bağlantısı üzerinde çoğullar. Sessiz, özel bir Linux makinesindeki bir aygıt en kararlı
++       sonuçları verir ve `cpus` değerinin süreci çekirdeklere sabitlediği tek aygıt türüdür.
++       Her işlem başarısız olduğunda `Bench.Error` bildirir.
+
+@ 0 3 0 1063f6e53d5ed12504854a8dbaa2469f
++       Ölçüm JVM'i sabit bir heap ile (bir `heap` verilmedikçe `-Xms` ve `-Xmx` ikisi de `1g`),
++       heap önceden dokunulmuş, iki JIT derleyici iş parçacığıyla ve bir `gc` verilmedikçe Serial
++       toplayıcıyla başlatılır.
+
+% 0 1 0 0abd61e249b9fe3213519bde9da1b082
+
+% 1 1 0 142520e7623eaa2104e26498485df1ae
+
+% 0 1 0 1a66efb3a26dc89b12bcf0a066996bdd
+
+@ 0 5 0 18deae3f757311da0a3ae58bf5db33a3
++   entry #deploy   aşamalanmış bir JAR'ı aygıtta, UUID'sinden türetilen bir ad altında kullanılabilir kılar
++       JAR oraya kopyalanamazsa `Bench.Error` bildirir.
++   entry #invoke   aşamalanmış bir JAR'ı aygıtta yeni bir JVM'de tek bir girdiyle çalıştırır ve çıktısını döndürür
++       `invoke(path, input, heap, cpus, gc)`, JVM başlatılamazsa ya da sıfırdan farklı bir durum koduyla
++       çıkarsa `Bench.Error` bildirir.
+
+@ 0 12 0 0d46d42e97863bef09c5e0bce3718825
++       - `heap`, sabit heap boyutunu `-Xmx` sözdiziminde (`t"256m"`) hem `-Xms` hem de
++         `-Xmx` için geçersiz kılar; belirtilmezse `1g` olur. Kısıtlı bir heap, bir iş yükünün küçük,
++         sabitlenmiş bir bellek miktarında neyi sürdürebildiğini gösterir.
++       - `cpus`, JVM'i `-XX:ActiveProcessorCount` ile o kadar işlemciyle sınırlar; bu, GC ve JIT
++         iş parçacıklarını ve kullanılabilir işlemci sayısından türetilen her havuzu boyutlandırır.
++         Bir Linux `NetworkDevice` üzerinde süreç ayrıca `taskset` ile o kadar çekirdeğe
++         sabitlenir; başka yerlerde, bir macOS `LocalhostDevice` dahil, platform iş parçacıkları
++         yine her çekirdeğe dağıtılır; dolayısıyla sınır yalnızca öneri niteliğindedir.
++       - `gc`, toplayıcıyı `-XX:+Use<gc>GC` sözdiziminde adlandırır (`t"G1"`, `t"Parallel"`, `t"Z"`);
++         belirtilmezse `Serial` olur.
++   entry #undeploy   aşamalanmış bir JAR'ı aygıttan kaldırır
++       JAR kaldırılamazsa `Bench.Error` bildirir.
+
+@ 0 1 0 097e7cc8b54c0fe00a5482d4c9c12d95
++ entry .LocalhostDevice   her ölçüm JVM'ini yerel makinede çalıştıran kıyaslama aygıtı
+
+% 1 1 0 07662c9930f20a1106fadc9524e71572
+
+@ 0 4 0 1cba31ac24d3473c07c8ed11a8aca0d6
++       Bir JAR'ı dağıtmak ve kaldırmak hiçbir şey yapmaz, çünkü aşamalanmış JAR zaten yerel dosya
++       sistemindedir; `invoke` ise yoldaki `java` komutunu doğrudan başlatır. Ölçüm JVM'inin
++       standart hata akışı devralınır; böylece tanı iletileri — başarısız bir işçinin yığın izi — oluştukları anda
++       görünür ve boşaltılmayan bir boruyu doldurup düzeneği durduramaz.
+
+% 2 1 0 02132e0249c0dadf1a3ddde244232650
+
+% 3 1 0 1a18b33033f475aa05dd98d4f4b53a08
+
+% 5 1 0 1afc4338cf4fb2cf1538dcd1b114d693
+
+% 6 1 0 07d5980d7bfad05e124deefd1b958767
+
+@ 0 4 0 16d9d7f28344f7cb1f35fe9d0982c6f1
++       Aşamalanmış girdi JVM'e bir komut satırı argümanı olarak ulaşır; bu nedenle bir megabayt ya da
++       daha büyük bir değer ekleyen bir gövde işletim sisteminin argüman uzunluğu sınırını aşabilir
++       ve `Bench.Error` ile başarısız olabilir. `taskset` karşılığı bulunmayan macOS'ta bir `cpus` sınırı
++       yalnızca öneri niteliğindedir.
+
+% 1 1 0 0eea005aad54e9d419c56fd77ed0e9aa
+
+@ 0 5 0 19adf6255f6a40670d1d2ec09ddfbc80
++   entry .deploy   hiçbir şey yapmaz: aşamalanmış JAR zaten yereldir
++   entry .invoke   aşamalanmış JAR'ı yerel makinede `java` ile çalıştırır ve standart çıktısını döndürür
++       JVM başlatılamazsa ya da sıfırdan farklı bir durum koduyla çıkarsa `Bench.Error` bildirir. `heap`,
++       `cpus` ve `gc` için bkz. `BenchmarkDevice#invoke`.
++   entry .undeploy   hiçbir şey yapmaz: aşamalanmış JAR, aşamalamanın yazdığı yerde bırakılır
+
+@ 0 1 0 00141e54bb7a9ba81969bf3628524c5e
++ entry .NetworkDevice   uzak bir ana makinedeki, SSH üzerinden bir kullanıcı olarak erişilen bir kıyaslama aygıtı
+
+% 1 1 0 1174d52bb656028709ddde43c660a8da
+
+@ 0 4 0 0ef39549f06042a90044d63ff156a905
++       `NetworkDevice(user, host)` aşamalanmış her JAR'ı `scp` ile `host` üzerindeki kullanıcının ev
++       dizinine kopyalar, orada `ssh` ve `java` ile çalıştırır ve ardından kaldırır. Yerel
++       `ssh` ve `scp` komutlarına ve kullanıcının SSH yapılandırmasıyla anahtarlarına dayanır:
++       bağlantı bir istem olmadan kimlik doğrulaması yapabilmelidir.
+
+@ 0 4 0 18a8d1c9da2e94191f3907a4327e915c
++       Geliştiricinin kendi makinesinden etkilenmemesi gereken sonuçlar için kullanılacak aygıt uzak bir
++       Linux makinesidir; ayrıca bir `cpus` sınırının ölçüm JVM'ini `taskset` ile çekirdeklere sabitlediği
++       tek aygıttır. Her işlem bir SSH el sıkışmasının bedelini öder; bir
++       `session` bunu bir kez öder:
+
+% 2 1 0 040dee9e7f16903c17a27882d36a591f
+
+% 3 1 0 0fe593e3c1c3e4871691cf151e63684c
+
+% 4 1 0 1248ed009b41a26209ccdee9d672c3c7
+
+% 5 1 0 1aba592ed6482619173da2c18b5d53f2
+
+% 1 1 0 08179c3df5912f8c1f58536a294a48ae
+
+% 0 1 0 08a5eb3653039a1f1945c53b0a78e4c9
+
+% 0 1 0 0ead24f05c6609861ccf2c152613cc92
+
+% 0 1 0 08e1bc1e308592700b6608717e244480
+
+% 0 1 0 1c4527fe1977b09e18a89092ac5ef160
+
+% 1 1 0 17882ae01ed89f39014280b3bc87d5d0
+
+@ 0 2 0 06373b73e07431400580430d0b9b89c3
++       Bunu companion nesnesindeki `NetworkDevice.sessional` given değeri mümkün kılar ve bağlantının
++       açılması için kapsamda bir `Tactic[Bench.Error]` gerektirir.
+
+% 0 1 0 0def39e27e4a60500e00090257aec6c0
+
+% 0 1 0 073f750f4a52a9c2124713f133474230
+
+% 1 1 0 0f2a673c734893690608cb542b5cea3a
+
+@ 0 5 0 0cd756025db6fbaa1d0019c18b14d788
++   entry .sessional   `device.session` çağrısının bir `NetworkDevice` ile tek bir çoğullanmış SSH bağlantısı açmasını sağlar
++       `NetworkDevice` için örtük kapsamdaki `Sessional` örneği: kapsamdaki `Tactic[Bench.Error]` ile
++       oluşturulan bir `NetworkDeviceSessional`; ana bağlantı açılamazsa
++       hata bildirir.
++   entry .Session   her işlemi tek bir OpenSSH ControlMaster bağlantısı üzerinde çoğullayan bir kıyaslama aygıtı
+
+% 1 1 0 0dbf2cb8f598376f1ac6c3df42b08266
+
+@ 0 21 0 1f8cc2ccec86a2231e76d82c6035445e
++         Bir `NetworkDevice` nesnesinin `session` metodunun bloğuna ödünç verdiği aygıt. JAR'ları
++         `NetworkDevice` ile aynı ana makinede dağıtır, çalıştırır ve kaldırır, ancak bunu bir kez açılan
++         ana bağlantının denetim soketi üzerinden yapar; böylece hiçbir işlem kendi SSH el sıkışmasını ödemez.
++         Doğrudan oluşturulmaz: oturum bağlantıyı açar, aygıtı ödünç verir ve blok sona erdiğinde,
++         değer döndürse de istisna fırlatsa da, bağlantıyı kapatır.
++     entry #deploy   aşamalanmış bir JAR'ı paylaşılan bağlantı üzerinden ana makineye kopyalar
++         Kopyalama başarısız olursa `Bench.Error` bildirir.
++     entry #invoke   aşamalanmış bir JAR'ı paylaşılan bağlantı üzerinden ana makinede çalıştırır ve çıktısını döndürür
++         `NetworkDevice#invoke` gibidir, ancak kendi el sıkışması yoktur. `Bench.Error` bildirir.
++     entry #undeploy   aşamalanmış bir JAR'ı paylaşılan bağlantı üzerinden ana makineden kaldırır
++         Kaldırma başarısız olursa `Bench.Error` bildirir.
++   entry #user   ana makineye oturum açılırken kullanılacak kullanıcı adı
++   entry #host   uzak ana makine, bir `Hostname` olarak
++   entry #deploy   aşamalanmış bir JAR'ı `scp` ile ana makinedeki kullanıcının ev dizinine kopyalar
++       Kopyalama başarısız olursa `Bench.Error` bildirir.
++   entry #invoke   aşamalanmış bir JAR'ı ana makinede `ssh` ve `java` ile çalıştırır ve çıktısını döndürür
++       Bağlantı başarısız olursa ya da JVM sıfırdan farklı bir durum koduyla çıkarsa `Bench.Error` bildirir.
++       Ana makinede bir `cpus` sınırı hem JVM'in işlemci sayısını belirler hem de süreci `taskset` ile o kadar
++       çekirdeğe sabitler; bu nedenle ana makinede bu komut bulunmalıdır. Bkz. `BenchmarkDevice#invoke`.
++   entry #undeploy   aşamalanmış bir JAR'ı `ssh` ile ana makineden kaldırır
++       Kaldırma başarısız olursa `Bench.Error` bildirir.
+
+@ 0 1 0 0d7f11ce0222053510d5c21e46e1c557
++ entry .NetworkDeviceSessional   bir `NetworkDevice` üzerinde kapsamlı bir SSH oturumu açan `Sessional` örneği
+
+% 1 1 0 0291a8e46d3e431f06aa53461dca0b88
+
+@ 0 6 0 0a610454e33dd9d1194655cdfaa927b6
++       Genellikle elle yazılmayan, adlandırılmış bir örnek sınıfı: `NetworkDevice.sessional` onu sağlar
++       ve `device.session` onu kullanır. `#session` metodu ana makineye bir OpenSSH ControlMaster
++       bağlantısı açar (bir kez kimlik doğrulanır, denetim soketi `/tmp` altındadır), bloğa bir
++       `NetworkDevice.Session` ödünç verir ve blok sona erdiğinde, değer döndürse de istisna fırlatsa da,
++       ana bağlantıyı kapatır. Bir `Tactic[Bench.Error]` alır; bağlantı açılamazsa bu hata
++       bildirilir; bağlantının kapatılamaması ise yok sayılır.
+
+% 1 1 0 1856e314226bf7401eba0264cc93ceda
+
+@ 0 6 0 1e0a4febb4434e52022d1809ac9a5425
++   entry #Self   bir oturumun hedefi: `NetworkDevice`
++   entry #Result   bir oturumun bloğuna ödünç verdiği şey: bir `NetworkDevice.Session`
++   entry #session   bir ana bağlantı açar, bloğa bir `NetworkDevice.Session` ödünç verir ve bağlantıyı kapatır
++       Doğrudan değil, `session` genişletmesi aracılığıyla çağrılır: `device.session: session ?=> …`.
++       Bloğun sonucu oturumun dışına çıkabilir; oturum aygıtının kendisi ise çıkmamalıdır,
++       çünkü bağlantısı blok sona erdiğinde kapatılır.
+
+@ 0 1 0 1d7a3c228792696e13f64a4f8d67be41
++ entry .OperationSize   kıyaslanan bir işlemin boyutu; bir süreyi işlem hacmi hızına dönüştürür
+
+% 1 1 0 007ae37fce5360fc180805ec21e14eea
+
+@ 0 4 0 193808a6dd68ea4b1c3f0ed62748b06e
++       Veri işleyen bir kıyaslama, her işlemin ne kadar veri işlediği bildirildiğinde, işlem başına
++       süresinin yanı sıra hızını da — saniyede megabayt ya da karakter — raporlar.
++       Boyut genellikle bir nicelik olarak verilir; `.conversion` bunu bir
++       `OperationSize` değerine dönüştürür:
+
+% 2 1 0 121c04bcab8e71d718fe549d348ff0c9
+
+% 3 1 0 1ceed2796d9ea1780881021b096ab645
+
+% 4 1 0 1cc1eaeb75b51284026ea0a35a546fef
+
+% 0 1 0 10c05c64b3454b3304d95998ab704c70
+
+% 0 1 0 03643882053a944d04ea9e9188faed74
+
+% 1 1 0 0154b7195b9639381cdf42cc6346a721
+
+@ 0 3 0 1a57474d218dbf6c0c29c519f301ad8c
++       Boyut bir metrik önekle (`4.2 MB`), hız da aynı biçimde (`MB/s`) çizilir. Hücre başına
++       boyutlar, hücreleri farklı miktarlarda veri işleyen bir kıyaslama için `Bench.Plan#sized` ile verilir;
++       böylece hücrelerin hızları, süreleri karşılaştırılamasa da karşılaştırılabilir olur.
+
+% 1 1 0 1ff036ee7b762dcd1f8b74968b944c74
+
+% 1 1 0 0f4d91832331b0db07efa69913f3c5cb
+
+@ 0 9 0 0679515f859c527c19d07984bfbe8c7d
++   entry .conversion   bir `Quantity` değerini, `Bench#apply` metodunun `operationSize` parametresi için bir `OperationSize` değerine dönüştürür
++       Bir ölçünün her `Quantity` değeri dönüştürülebilir; kapsamdaki `Decimalizer` hem boyutu hem de
++       ortalama süre bilindiğinde hızı, niceliğin birimlerinin saniye başına değeri olarak çizer. Given
++       `inline` olduğundan çizim, niceliğin geçirildiği yerde, çağıranın birim ve önek given'ları görünür
++       durumdayken ayrıntılandırılır: inline olmayan bir dönüşüm `4194304*Byte` değerini
++       birimi ya da öneki olmadan çizerdi.
++   entry #sizeText   bir işlemin okunmak üzere çizilmiş boyutu: `4.2 MB`
++   entry #rateText   bir işlemin saniye cinsinden ortalama süresi verildiğinde hızı çizer: `120 MB/s`
++   entry #value   grafik çizimi için, boyutun temel birimindeki (bayt ya da karakter) sayı olarak değeri

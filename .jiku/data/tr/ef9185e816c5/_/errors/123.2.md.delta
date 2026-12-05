@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 12 0 06c1231a2bb582fe1d512323fcf83a49
++ column  Gerekçe
++ column  Anlam
++ column  İleti
++ column  Çözüm
++ row  `↯/s.123.2.1`  `LeadingOrTrailingDot`  Başvurunun bir yol parçası `.` ile başlıyor ya da bitiyor.  `↯/s.123.2.1 .verona is not a valid Git reference because a path segment starts or ends with .`  Parçanın başındaki ya da sonundaki noktayı kırpın.
++ row  `↯/s.123.2.2`  `ReservedSuffix`  Bir yol parçası, Git'in kilit dosyaları için ayırdığı `*.lock` örüntüsüyle eşleşiyor.  `↯/s.123.2.2 feature.lock is not a valid Git reference because a path segment ends with the reserved suffix .lock`  `*.lock` ile eşleşmeyen bir ad seçin.
++ row  `↯/s.123.2.3`  `ReservedSequence`  Ad, Git'in reflog seçicileri için ayırdığı `@{` dizisini içeriyor (örneğin `HEAD@{1}`).  `↯/s.123.2.3 verona@{capulet} is not a valid Git reference because the name contains the reserved sequence @{`  `@{` dizisini kaldırın ya da değiştirin.
++ row  `↯/s.123.2.4`  `DoubleDot`  Ad, Git'in aralık seçicileri için ayırdığı `..` dizisini içeriyor.  `↯/s.123.2.4 verona..capulet is not a valid Git reference because the name contains ..`  `..` yerine tek bir `.` ya da başka bir ayırıcı koyun.
++ row  `↯/s.123.2.5`  `EmptySegment`  Ad boş bir yol parçası içeriyor; genellikle baştaki, sondaki ya da yinelenen bir `/`.  `↯/s.123.2.5 verona//capulet is not a valid Git reference because the name contains an empty path segment`  Boş parçayı kaldırın.
++ row  `↯/s.123.2.6`  `InvalidCharacter`  Ad, Git'in başvurularda yasakladığı bir karakter içeriyor: `*`, `[`, `\`, ` `, `^`, `~`, `:` ya da `?` karakterlerinden biri.  `↯/s.123.2.6 verona capulet is not a valid Git reference because the name contains a character forbidden by Git`  Yasak karakteri `-` ya da `_` ile değiştirin.
++ row  `↯/s.123.2.7`  `BadHash`  `Git.Hash` metoduna verilen değer, 40 karakterlik küçük harfli bir onaltılık dize değildi.  `↯/s.123.2.7 abc is not a valid Git reference because the value is not a 40-character hexadecimal hash`  40 karakterlik SHA-1 commit karmasının tamamını verin.
++ row  `↯/s.123.2.8`  `BadRefspec`  `Git.Refspec.parse` metoduna verilen değer bir refspec değildi: kaynak ile hedefi ayıran birden fazla `:` içeriyordu.  `↯/s.123.2.8 a:b:c is not a valid Git reference because the value is not a valid refspec`  Refspec'i isteğe bağlı bir baştaki `+` ile `source`, `source:destination` ya da `:destination` biçiminde yazın.

@@ -1,0 +1,527 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 004a1f01fc0dff17145fbd3f35b0816d
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 09d3d8daeea3f67a102196a137ebbdd2
++ info   bir değerin metne iki biçimde dönüştürülmesi: programı kullananlar için `show`, programcıları için `inspect`
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 13b7d55ec18e5adc07acf3146bda6acb
++     _Spectacular_, bir değerin metne dönüşmesinin iki nedenini birbirinden ayırır. `show`, değeri bir
++     **kişi** için — bir iletiye, bir günlük satırına ya da ekrana uygun biçimde — bir
++     `Showable` örneği aracılığıyla dönüştürür; örneği olmayan bir tür için derleme hatasıdır, bu yüzden
++     kullanıcıya hiç ulaşmaması gereken bir değerin örneği olmaz, o kadar. `inspect` ise değeri bir
++     **programcı** için — hata ayıklama ve test çıktısına uygun, belirsizlik taşımayan, tek satırlık, kaynak koda benzer biçimde —
++     bir `Inspectable` örneği aracılığıyla dönüştürür ve her zaman başarılı olur: yapısal bir gösterim türetir
++     ya da son çare olarak ödünç alınmış bir gösterimi işaretler.
+
+% 2 1 0 1c5307a8d3f241100045ece9f798b311
+
+% 3 1 0 022ea62af8dd535e0765103bc914457e
+
+% 0 1 0 111ba3b0152c0d27148d3e15fb767da5
+
+% 0 1 0 18ee8e1ba585b2ee198a70721d374a1a
+
+% 0 1 0 07798669b2774c5309d45356d7768cd1
+
+% 0 1 0 1bb4cafea7927d1c1dab712eccf8cf72
+
+% 0 1 0 0f4b9db8cbe7051f1986899076d2c414
+
+% 0 1 0 1c265419279a7ef207d00fba71437906
+
+% 1 1 0 02c11d8990e62a2416311f0ac8f6a6e8
+
+@ 0 2 0 0d6b9d2c3781a8750246c510b3508d00
++     Aynı `Showable` örnekleri `t"…"` interpolasyonunu da yönetir, böylece yerleştirilen değer gösterilir;
++     ayrıca bir `Showable` aynı zamanda `Communicable` olduğundan bir `m"…"` iletisine yerleştirilebilir.
+
+@ 0 3 0 14dff66d5a7c29b90b12738ca7208928
++     Bir `Boolean` için tek ve apaçık bir gösterim yoktur; bu yüzden onu göstermek için kapsamda bir
++     `Affirmation` gerekir ve bu, `affirmations` paketindeki given'lardan biri adıyla içe aktarılarak seçilir: `import
++     soundness.*` given'ları içe aktarmaz ve bilinçli olarak hiçbir varsayılan yoktur.
+
+@ 0 2 0 1e132612e159141f18c162501f008922
++     `Inspectable` gösterimleri tüm Soundness türlerinde tek bir gösterim düzenini izler; böylece iki
++     tür hiçbir zaman aynı biçimde gösterilmez:
+
+% 0 1 0 1b6bea430224b167173b77cbfa415e01
+
+@ 0 14 0 10a28f10b2551a33190308cf373d137f
++     column  Değer
++     column  Gösterim
++     row  bir `List`  `[a, b]`
++     row  bir `Set`  `{a, b}`
++     row  bir `Map`  `{k → v}`
++     row  bir `Ledger`  `⟦k → v⟧`
++     row  bir `Sequence`  `⟨ a b ⟩`
++     row  bir çarpım türü  `Name(field:value ╱ …)`
++     row  var olan bir `Optional`  `｢value｣`
++     row  olmayan bir `Optional`  `○`
++     row  metin  `t"…"`
++     row  bir karakter  `'x'`
++     row  boyutlu bir sayı  üst simge bir sonek, `42ᵘ⁸`
++     row  bir sıra sayısı  üst simge bir sonek, `1ˢᵗ`
+
+% 1 1 0 1de1fa85c90e932302db9c7d8f344aa7
+
+@ 0 3 0 038cf486417fa730022f2a47284a5334
++     Yerel *olmayan* bir gösterim bir işaret taşır: bir `toString` için `“…”`, ödünç alınmış bir
++     `Showable` biçimi için `⸢…⸣` ve ödünç alınmış bir `Encodable in Text` biçimi için `⸤…⸥`; bunları
++     `Inspectable.fallbacks` bulur.
+
+@ 0 3 0 1f51589fab749e030ea649ba67cbb254
++     Kütüphanenin tek bir kaynak kümesi vardır, `spectacular.core`; bu küme her platform için derlenir.
++     Her şey `soundness` şemsiyesine dışa aktarılır ve `affirmations` seçim paketi
++     şemsiyenin kendi paketiyle birleşir.
+
+% 0 1 0 129c0b8b64cee0420c8e0ea5ad9fcae1
+
+% 0 1 0 0108f75647c456f308c7a66a5d157d69
+
+% 0 1 0 1e51b6b85bca5f8e04623ce95d392494
+
+% 0 1 0 006a2e098fbd5de0107280f0eefa5ac2
+
+% 0 1 0 017db0d687bd1b801350d05a078eccd5
+
+@ 0 5 0 19a4a9bb533c34fc036a607edee8a965
++ entry .show   bir değeri, `Showable` örneği aracılığıyla, bir kişinin okuyacağı metne dönüştürür
++     Türünün bir `Showable` örneği bulunan her değer üzerinde bir genişletme: `value.show`,
++     `Showable.text(value)` demektir. Örneği olmayan bir tür gösterilemez ve bunu istemek, sessizce
++     `toString`'e geri düşmek yerine bir derleme hatasıdır; dolayısıyla bir örneğin yokluğu, bir
++     türün gösterilmek üzere tasarlanmadığını belirtme yoludur.
+
+% 2 1 0 16ace8abc1fc40741064f3342bdd6f07
+
+% 3 1 0 0f37e0ffd67a6d1f142348b1d166df71
+
+% 0 1 0 1a0bd77440a1afcd05a73c67b59e9098
+
+% 0 1 0 1cd80bc7e5a20a6d1c5cff274bfcc198
+
+% 1 1 0 0032e268fd318a4f05cbb1ff5c16465c
+
+@ 0 2 0 13ff6595eb35d10d0dd87272a60f1f6e
++     Bir değeri `t"…"` içine yerleştirmek onu aynı şekilde gösterir. Her zaman başarılı olan
++     bir hata ayıklama biçimi için `inspect` kullanılır.
+
+@ 0 5 0 1dde755339a597ef1c41be5de73f16cc
++ entry .inspect   bir değeri, `Inspectable` örneği aracılığıyla, bir programcı için belirsizlik taşımayan metne dönüştürür
++     Her değer üzerinde bir genişletme: `value.inspect`, `Inspectable.text(value)` demektir ve
++     `Inspectable.derived` her türü kapsadığından hiçbir zaman derleme hatası vermez. Gösterim
++     kısa ve tek satırlıktır, zahmetsiz olduğu yerde geçerli kaynak koda benzer ve değerin *statik*
++     türünde anlamlı olan her durum parçasını gösterir.
+
+% 2 1 0 119dd9d57f4d10de14d355d80cdd53cf
+
+% 3 1 0 16ccddd5d6ba37f9009aeafb974de351
+
+% 0 1 0 03fa5901efb65de71e683184e9d8c495
+
+% 0 1 0 0653ee11dfccbfd516a531cd598c5291
+
+% 0 1 0 105a22e9676c91e516b8b81a043ca0e3
+
+% 1 1 0 08190b77954f25040abb8f5e3f389def
+
+@ 0 2 0 114588057a63ad3115ba291f0d5076d0
++     Gösterim statik türe bağlıdır: `Any` türündeki bir değer `toString`'e geri düşer ve
++     `“…”` ile işaretlenir. Gösterim düzeni ve geri düşme zinciri için `Inspectable`'a bakınız.
+
+@ 0 1 0 06349c54a2554f4b1227467330725e1f
++ entry .Showable   bir kişiye gösterilebilecek değerlerin tür sınıfı, `value is Showable` olarak
+
+% 1 1 0 1fbaf02aa5793e3d0fa2c57da4cc73ca
+
+@ 0 3 0 0abfad0d29408e650f3398a0571837e1
++       Tek metotlu bir tür sınıfı, `text(value: Self): Text`; bu yüzden bir örnek, değerden metnine
++       giden bir fonksiyon olarak yazılır. `Communicable`'ı genişletir, böylece gösterilebilir bir değer
++       metninden oluşan bir `Message` olarak bir `m"…"` iletisine de yerleştirilebilir.
+
+% 2 1 0 1f4bb862fc855677140227f827c58266
+
+% 3 1 0 0e5f4a725071df2e105f97e04da8e047
+
+% 0 1 0 1841ca150a515c480de45042492abd6c
+
+% 0 1 0 19067f76d063d6950b5af7a09323234a
+
+% 0 1 0 1a513ea61155c70f1495dca709b281f6
+
+% 1 1 0 18d7e4237ef2bf97124ff506250319e2
+
+@ 0 6 0 1201d9bed979d90d1618001b2894dc35
++       `Showable` bilinçli olarak titizdir: ne türetme ne de geri düşme vardır; bu yüzden bir tür,
++       ancak biri nasıl görüneceğine karar vermişse gösterilir. Companion nesnesi şunlar için örnekler barındırır:
++       ilkel türler, `Text`, `String`, `Message`, `Memory`, her Scala `enum`'ı, her
++       `Textualizable` tür ve Soundness koleksiyonları. Bir `Double` için kapsamda bir
++       `DecimalConverter`, bir `Boolean` için ise bir `Affirmation` gerekir, çünkü ikisinin de
++       bağlamdan bağımsız tek bir biçimi yoktur.
+
+@ 0 3 0 077a8dd82832cf5d0d8b2b95373a23c7
++       İnceltilmiş (refined) bir tür (damgalı bir liste, bir literal tür) için bir örnek,
++       öznesinin alt türleri üzerinden yazılmalıdır (`[self <: Play] => self is Showable`), çünkü
++       `Self` değişmezdir (invariant) ve `Play` için bir örnek, inceltme taşıyan bir `Play`'i kapsamaz.
+
+% 0 1 0 054a0f456fff0d1b16950c7c5cd08d95
+
+% 0 1 0 03ec24798555039b13e1fae02f0e6f64
+
+% 0 1 0 0460ddf9c54dc8281e6b24cfd987bed0
+
+@ 0 19 0 0af697bd3d4a2ce016ad7713dbc5ff9f
++   entry #text   bir değeri metne dönüştürür
++   entry #message   bir değeri `m"…"` interpolasyonu için bir `Message`'a dönüştürür
++       `Message(text(value))`: her `Showable`'ı bir `Communicable` yapan üye.
++   entry .showable   herhangi bir `Textualizable` değeri metinleştirmesi aracılığıyla gösterir
++   entry .text   `Text`'i ve onun her alt türünü olduğu gibi gösterir
++   entry .string   bir `String`'i metni olarak gösterir
++   entry .char   bir `Char`'ı tek karakterlik bir metin olarak gösterir
++   entry .long   bir `Long`'u onluk tabanda, soneksiz gösterir
++   entry .int   bir `Int`'i onluk tabanda gösterir
++   entry .short   bir `Short`'u onluk tabanda gösterir
++   entry .byte   bir `Byte`'ı onluk tabanda gösterir
++   entry .message   bir `Message`'ı metni olarak gösterir
++   entry .double   bir `Double`'ı kapsamdaki `DecimalConverter` aracılığıyla gösterir
++       Basamak sayısına, gösterime ve yuvarlamaya karar veren bir `DecimalConverter` gerektirir;
++       o olmadan bir `Double` hiç gösterilmez.
++   entry .boolean   bir `Boolean`'ı kapsamdaki `Affirmation` aracılığıyla gösterir
++       `affirmations` paketinden adıyla içe aktarılan ya da yerel olarak tanımlanan bir `Affirmation`
++       gerektirir; o olmadan bir `Boolean` hiç gösterilmez, çünkü `true` ve `false` varsaymak
++       bağlamı varsaymak olurdu.
+
+% 2 1 0 0966de77a20430741086d785b4e99957
+
+% 3 1 0 01b6ab3065e045d41aee90c4efe68236
+
+% 0 1 0 04e290179737ee7d1db4efe334260f63
+
+% 0 1 0 0c22667d13e53e261853f5c8672cf960
+
+% 1 1 0 0c7be37ba5e295a70f524c826e7de5b0
+
+@ 0 17 0 1dfd5e1328ddf9cf1a74d7f271ce246a
++   entry .option   bir Scala `Option`'ını gösterir: değerini ya da `none`
++   entry .memory   bir `Memory` miktarını kendi `text` gösterimiyle gösterir
++   entry .enumeration   herhangi bir Scala `enum`'ının bir durumunu adıyla gösterir
++       Her `reflect.Enum`, durumun adı olan `toString`'i olarak gösterilir; bu yüzden farklı bir biçim
++       istenmedikçe bir enum'ın kendine ait bir örneğe ihtiyacı yoktur; parametreli bir durum
++       argümanlarıyla birlikte ama etiketleri olmadan gösterilir.
++   entry .set   bir `Set`'i, her öğesi gösterilerek, `{a, b}` olarak gösterir
++   entry .list   bir `List`'i, her öğesi gösterilerek, `[a, b]` olarak gösterir
++       `List[element]`'in alt türleri üzerinden yazılmıştır; böylece damgalı bir liste (dolu olduğu
++       bilinen bir `List`) de gösterilir.
++   entry .sequence   bir `Sequence`'i, her öğesi gösterilerek, `[ a b ]` olarak gösterir
++   entry .none   `None`'ı `none` olarak gösterir
++   entry .specializable   bir `Specializable` işaretini küçük harfli adıyla gösterir
++   entry .zerary   bir `Ordinal`'ı sıfır tabanlı biçimiyle, `3.₀` olarak gösterir
++   entry .typeRepr   bir makro içinde, makronun `TypeRepr`'ını kaynak koddaki adı olarak gösterir
++       Bir `Quotes` gerektirir; ad, stenography'nin bir türü gösterdiği gibi gösterilir.
++   entry .meta   bir makro içinde, makronun `Type[T]`'sini kaynak koddaki adı olarak gösterir
+
+@ 0 1 0 1170b2b48d2e95311042291b2f4b510b
++ entry .Inspectable   her değerin sahip olduğu hata ayıklama gösterimlerinin tür sınıfı, `value is Inspectable` olarak
+
+% 1 1 0 09ab7b24ba2ec69305bb3b8ceef5505a
+
+@ 0 4 0 0ddff45bb7141f170ac0cef04dac2533
++       Tek metotlu bir tür sınıfı, `text(value: Self): Text`; bir değeri, bir programcının hata
++       ayıklayıcıda ya da test çıktısında okuması için gösterir. `Showable`'ın aksine toplamdır (total):
++       bir türün kendine ait örneği olmadığında, `derived` (`Inspectable2`'den kalıtılır) sırasıyla
++       şunları deneyerek bir örnek sağlar:
+
+@ 0 6 0 1fb818e5fa78f5b413605197cb234ac1
++       1. ödünç alınıp `⸤…⸥` ile işaretlenen bir `Encodable in Text`;
++       2. ödünç alınıp `⸢…⸣` ile işaretlenen bir `Showable`;
++       3. `｢value｣` ya da `○` olarak bir `Optional` türü (`Mandatable`);
++       4. her case class, enum ya da sealed hiyerarşi için `Derivation` aracılığıyla
++           yapısal bir gösterim;
++       5. `“…”` ile işaretlenen, değerin `toString`'i.
+
+@ 0 3 0 108bf24c180c100b1fa76ac4dec30250
++       Türün companion nesnesinde ya da burada bulunan yerel bir örnek, bunların hepsinden
++       önceliklidir. İşaretler bilinçlidir: ödünç alınmış bir gösterim bir aktarım biçimi ya da insana yönelik bir biçimdir,
++       bir hata ayıklama biçimi değildir; okuyan kişi bir türün örneği olmadığını bir bakışta görmelidir.
+
+% 2 1 0 070380bf901687a108c3159f1d566bc0
+
+% 3 1 0 01a167ade2b612fa1059c935cb7d746f
+
+% 0 1 0 038481e8483316b510f11c01e67fb2d5
+
+% 0 1 0 1475fadc6b8c1dc11297158ef4566fe2
+
+% 0 1 0 04a0c3e0d6dd71a30a5c2663899a1e3b
+
+% 0 1 0 1c7de876e001e2d30178b0071e0f869c
+
+% 0 1 0 120c0a0b7482f9760b1f695d7a0c41b4
+
+% 0 1 0 0c472f89b5ecfde5140bd594c5feba5a
+
+% 1 1 0 0a5b6c611d6d0b8f0da3f1ddca05a4f6
+
+@ 0 10 0 10ab48c31d52ca761acb54ebf94c8948
++       Eksik bir örnek hiçbir zaman derleme hatası olmadığından kapsam sessizce gerileyebilir: bir
++       tür bir inceltme kazanır ve gösterimi `toString`'e düşer. Bunu önlemek için bir kütüphanenin
++       testleri `.fallbacks` üzerinde doğrulama yapar. Bir örnek, öznesinin alt türleri üzerinden
++       yazılmalıdır (`[self <: Port] => self is Inspectable`), çünkü `Self` değişmezdir (invariant)
++       ve `Port` için bir örnek `Port over Tcp`'yi kapsamaz;
++       parametreli bir özne için parametre, ikinci bir tür parametresi yerine bir joker karakterle
++       bağlanmalıdır (`[self <: Cookie[?]]`), çünkü ikincisi sessizce çözümlenemeyebilir. Opak
++       koleksiyonlar `List`, `Set`, `Map` ve `Chain` istisnadır ve tam bir
++       `Self` korur. Bir örnek, bulunması için içe aktarma gerektirmesin diye en üst düzeyde değil,
++       öznesinin companion nesnesinde yer alır.
+
+@ 0 1 0 14c0d25300a6ac3210d3be7e8aff6281
++       Kullanılan gösterim düzeni, kategoriye göre:
+
+@ 0 9 0 0581782c39906d280135a921ac1b6073
++       - kapsayıcılar: `[a, b]` liste, `{a, b}` küme, `{k → v}` eşlem, `⟦k → v⟧` ledger, `⟨ a b ⟩`
++         dizi (sequence), `⦋…⦌` array, `⁅…⁆` dondurulmuş array, `a ⋰ b ⋰ ..?` tembel bir zincir
++       - çarpım türleri: `Name(field:value ╱ field2:value)`, `(a ╱ b)` demet, `(name:value ╱ …)`
++         adlandırılmış demet
++       - isteğe bağlılık: `｢value｣` var, `○` yok
++       - metin: kaçışlarla `t"…"`, bir karakter için `'x'`
++       - sayılar: `3`, `3L`, `3.1F`, `3.toByte`, `BigInt(42)`; boyutlu sayılar için `42ᵘ⁸`, `-7ˢ³²`, `2Fᵇ⁸`,
++         `3.14ᶠ⁶⁴`
++       - konumlar: `1ˢᵗ` sıra sayısı, `1ˢᵗ‥5ᵗʰ` aralık, `⟪4:8+5⟫` aralık (span)
+
+% 0 1 0 028c9fa119d499711832636bca3efefc
+
+% 0 1 0 0c7de4a9cef4e99c108787751c26e02d
+
+% 0 1 0 1ec09ea5f9520b9317bc0800d08a225d
+
+@ 0 9 0 1c45a5bcb66a916515cb3ec319ace763
++   entry #text   bir değeri bir programcının okuması için gösterir
++   entry #contramap   başka bir tür için, onu bu türe dönüştürerek gösteren bir örnek
++       `inspectable.contramap[Celsius](_.degrees)`, bir `Celsius`'u derecelerinin gösterileceği gibi
++       gösterir. Lambda saf olmalıdır.
++   entry .fallbacks   bazı gösterimler arasından yerel olmayanlar: `“…”`, `⸢…⸣` ya da `⸤…⸥` taşıyanlar
++       Ödünç alınmış ya da `toString` kaynaklı bir gösterimin üç işaretinden birini içeren gösterimleri
++       sırasıyla döndürür. Bir kütüphanenin testleri kendi türlerinin hepsinin yerel olarak
++       incelendiğini doğrular ve bunu, kapsanmayan bir türün *bildirildiğini* doğrulayan bir durumla
++       eşleştirmelidir; böylece denetim boş yere geçemez.
+
+% 2 1 0 1bebacdbbe0026080227a512d07915b9
+
+% 3 1 0 1b812eff558d441f19b36d79cf4e60be
+
+% 0 1 0 1d71d747992e8e1e1ba35accae1a5a78
+
+% 1 1 0 1de19ba0e6b6d4600d09671c9c712d39
+
+@ 0 7 0 0995a3a29476b0ec13312c3ef7495be4
++   entry .marker   bir karakterin `“`, `⸢` ya da `⸤` geri düşme işaretlerinden biri olup olmadığı
++   entry .escape   bir karakteri bir Scala literalinde yazılacağı gibi kaçışlar
++       Yeni satırlar, sekmeler, satır başları, ters eğik çizgiler, tırnaklar, kesme işaretleri, geri silmeler ve
++       sayfa beslemeleri ters eğik çizgi kaçışlarını alır; yazdırılabilir ASCII dışındaki diğer her karakter
++       `\uXXXX` olur. İkinci parametre `true` olduğunda kaçış karakteri, bir `t"…"` literalinde olduğu gibi
++       `\e` olarak yazılır.
++   entry .Derivation   çarpım ve toplam türleri için `Inspectable`'ın yapısal türetmesi
+
+% 0 1 0 0eb601d2d8703d0a0cbc3f0c257d69cf
+
+@ 0 80 0 0569e24877c6fe891be71a3762c98b58
++         Bir wisteria `Derivable[Inspectable]`. Bir çarpım türü `Name(field:value ╱ …)` olarak gösterilir;
++         her alan kendi statik türünün örneğiyle gösterilir, alanı olmayan bir case object ise
++         yalın adıyla; bir demet adı ve etiketleri atlar. Bir toplam türü, değerin hangi varyant olduğunu
++         gösterir. `derived`, `Reflection`'ı olan her tür için ona ulaşır, `Inspectable.enumeration` ise
++         her Scala `enum`'ı için.
++     entry .conjunction   bir çarpım türünün gösterimi: adı ve etiketli alanları
++     entry .disjunction   bir toplam türünün gösterimi: varyantının gösterimi
++   entry .char   bir `Char`'ı tırnaklı, kaçışlı bir literal olarak, `'x'` biçiminde gösterir
++   entry .int   bir `Int`'i onluk tabanda gösterir
++   entry .long   bir `Long`'u `L` sonekiyle, `3L` biçiminde gösterir
++   entry .byte   bir `Byte`'ı `3.toByte` olarak gösterir
++   entry .short   bir `Short`'u `3.toShort` olarak gösterir
++   entry .string   bir `String`'i kaçışlı bir dize literali olarak, `"…"` biçiminde gösterir
++   entry .text   bir `Text`'i kaçışlı bir `t"…"` literali olarak gösterir
++       Her kontrol karakteri ve tırnak Scala'nın kaçışlayacağı gibi kaçışlanır, kaçış karakteri ise
++       `\e` olarak; böylece yeni satır içeren bir metin, `\` ve `n` içeren bir metinden ayırt edilebilir
++       ve gösterim koda geri yapıştırılabilir.
++   entry .float   bir `Float`'ı `F` sonekiyle, sonsuzluklarını ve NaN'ı ise adlarıyla gösterir
++   entry .double   bir `Double`'ı, sonsuzluklarını ve NaN'ı adlarıyla (`Double.NaN`) gösterir
++   entry .boolean   bir `Boolean`'ı, `Affirmation` gerektirmeden, `true` ya da `false` olarak gösterir
++   entry .unit   `()` gösterir
++   entry .bigInt   bir `BigInt`'i `BigInt(42)` olarak gösterir
++   entry .bigDecimal   bir `BigDecimal`'ı `BigDecimal(1.5)` olarak gösterir
++   entry .unset   `Unset`'i `○` olarak gösterir
++   entry .reflectEnum   statik türü `reflect.Enum` olan bir değeri `toString`'iyle gösterir
++       Yalnızca türü doğrudan `reflect.Enum` olan, yansıması bulunmayan bir değer için; türü bilinen bir
++       enum'a ait bir değer `.enumeration` tarafından yapısal olarak gösterilir.
++   entry .enumeration   herhangi bir Scala `enum`'ının gösterimini alan etiketleriyle türetir: `Circle(radius:5)`
++       Her enum'ın sahip olduğu ödünç `Showable` gösteriminden (etiketleri kaybederdi) önceliklidir,
++       ancak kendine ait bir örnek tanımlayan bir enum'a öncelik tanır.
++   entry .tuple   bir demeti, her öğesini statik türünün örneğiyle, `(a ╱ b)` olarak gösterir
++       Inline'dır, çünkü celbetme noktasında bilinen öğe türlerini dolaşır. Türü öğeleri bilinmeyen
++       yalın bir `Tuple` olan bir değer, `“…”` ile işaretlenmiş `toString`'i olarak gösterilir.
++   entry .namedTuple   adlandırılmış bir demeti `(name:a ╱ age:b)` olarak gösterir
++       Adlandırılmış bir demet, `Derivation`'ın içini göremediği opak bir takma addır; bu yüzden
++       kendine ait bu örneğe sahiptir. Yerel örneği olmayan bir öğe kendi başına geri düşer.
++   entry .u8   bir `U8`'i `ᵘ⁸` sonekiyle gösterir: `200ᵘ⁸`
++   entry .u16   bir `U16`'yı `ᵘ¹⁶` sonekiyle gösterir
++   entry .u32   bir `U32`'yi `ᵘ³²` sonekiyle gösterir
++   entry .u64   bir `U64`'ü `ᵘ⁶⁴` sonekiyle gösterir
++   entry .s8   bir `S8`'i `ˢ⁸` sonekiyle gösterir
++   entry .s16   bir `S16`'yı `ˢ¹⁶` sonekiyle gösterir
++   entry .s32   bir `S32`'yi `ˢ³²` sonekiyle gösterir: `-7ˢ³²`
++   entry .s64   bir `S64`'ü `ˢ⁶⁴` sonekiyle gösterir
++   entry .b8   bir `B8`'i `ᵇ⁸` sonekiyle iki büyük harfli onaltılık basamak olarak gösterir: `2Fᵇ⁸`
++   entry .b16   bir `B16`'yı `ᵇ¹⁶` sonekiyle sıfırla doldurulmuş dört onaltılık basamak olarak gösterir
++   entry .b32   bir `B32`'yi `ᵇ³²` sonekiyle sıfırla doldurulmuş sekiz onaltılık basamak olarak gösterir
++   entry .b64   bir `B64`'ü `ᵇ⁶⁴` sonekiyle on altı onaltılık basamak olarak gösterir
++   entry .f32   bir `F32`'yi `ᶠ³²` sonekiyle, sonsuzluklarını ise `∞` ve `-∞` olarak gösterir
++   entry .f64   bir `F64`'ü `ᶠ⁶⁴` sonekiyle gösterir: `3.5ᶠ⁶⁴`
++   entry .q32   bir `Q32` rasyonel sayısını `ʳ³²` sonekiyle bir kesir olarak gösterir: `3/4ʳ³²`
++   entry .q64   bir `Q64` rasyonel sayısını `ʳ⁶⁴` sonekiyle bir kesir olarak gösterir
++   entry .bcd   bir `Bcd` ondalık sayısını `ᵇᶜᵈ` sonekiyle gösterir
++   entry .decimal   bir `Decimal`'ı `ᵈ` sonekiyle gösterir: `3.14ᵈ`
++   entry .ordinal   bir `Ordinal`'ı bir tabanlı olarak, İngilizce sonekiyle gösterir: `1ˢᵗ`, `3ʳᵈ`, `11ᵗʰ`
++       Bir tabanlı sayı, bir programcının saydığı sayıdır; sıfır tabanlı biçim bir gerçekleştirim
++       ayrıntısıdır ve onu göstermek her gösterimi bir eksik yapardı.
++   entry .interval   bir `Interval`'ı `1ˢᵗ‥5ᵗʰ` olarak, boşsa `∅` olarak gösterir
++   entry .span   bir `Span`'i biçimine göre gösterir: `⟪∅⟫`, `⟪@4+5⟫`, `⟪4:8+5⟫`, `⟪4‥8⟫` ya da `⟪4:8‥6:2⟫`
++       Bir `Span`, beş aralık türünden birini bir `Long`'a sığdırır: boş, bir konum ve uzunluk, bir satır,
++       sütun ve uzunluk, tam satırlardan oluşan bir aralık ya da bir alan. Sayılar bir tabanlıdır.
++   entry .memory   bir `Memory` miktarını hiç yuvarlamadan, tam olarak `4194304B` biçiminde gösterir
++   entry .digit   bir `Digit`'i `ᵈᵍ` sonekiyle gösterir
++   entry .message   bir `Message`'ı `m"…"` olarak gösterir
++   entry .set   bir `Set`'i `{a, b}` olarak gösterir
++   entry .map   bir `Map`'i, girdilerinin anlamlı bir sırası olmaksızın, `{k → v, …}` olarak gösterir
++   entry .ledger   bir `Ledger`'ı ekleme sırasıyla `⟦k → v, …⟧` olarak gösterir
++       Bir `Map`'ten farklı ayraçlarla gösterilir, çünkü bir `Ledger`'ın sırası anlamlıdır, bir
++       `Map`'inki ise değildir ve gösterim, değerin hangisi olduğunu söylemelidir.
++   entry .sequence   bir `Sequence`'i `⟨ 1 2 3 ⟩` olarak gösterir
++   entry .list   bir `List`'i `[a, b]` olarak gösterir
++   entry .array   bir Scala array'ini öğe türü ve alt simge indisleriyle `⦋…⦌` olarak gösterir
++       Önek, JVM öğe türünü (`Int` için `🅸`, nesneler için `🅻`, …) ve boyutu adlandırır;
++       her öğenin önünde alt simge basamaklarla indisi yer alır.
++   entry .arraySeq   değişebilir bir `ArraySeq`'i, `⦌ₛ` ile kapanan bir array olarak gösterir
++   entry .stream   bir `Chain`'i tembel olarak, hiç zorlamadan gösterir: `1 ⋰ 2 ⋰ 3 ⋰ ..?`
++       En fazla üç zorlanmış öğe gösterir; zorlanmamış bir kuyruk `∿∿∿`, son ise `⯁` olur.
++   entry .frozenArray   dondurulmuş bir `Array[element]^{}`'yi alt simge indislerle `⁅…⁆` olarak gösterir
++   entry .option   bir Scala `Option`'ını `Some(3)` ya da `None` olarak gösterir
++   entry .none   `None` gösterir
+
+@ 0 1 0 0b7f9fd99975fa261dfdc16d8d3e0e2e
++ entry .Inspectable2   `Inspectable.derived`'ın düşük öncelikli yeri, toplam geri düşme
+
+% 1 1 0 099878106ac570f207b86fa846b538bb
+
+@ 0 8 0 1421eb500c42c89607032f3b70a8c30b
++       `Inspectable`'ın companion nesnesinin genişlettiği bir trait; böylece `derived`, companion nesnesinde
++       yazılan her örneğin altında yer alır. Doğrudan kullanılmaz; `derived`'ı companion nesnesi
++       aracılığıyla bulunur.
++   entry #derived   örneği olmayan her tür için örnek: ödünç alınmış, türetilmiş ya da `toString`
++       Sırasıyla bir `Encodable in Text` (`⸤…⸥` ile işaretlenir), bir `Showable` (`⸢…⸣` ile işaretlenir), bir `Optional`
++       türü (`｢value｣` ya da `○`), bir `Reflection` (`Inspectable.Derivation` aracılığıyla yapısal)
++       ve son olarak değerin `toString`'ini (`“…”` ile işaretlenir) dener. Kodlanmış biçimi kaçışlanan
++       ya da kodlanan bir tür kendi örneğini tanımlamalıdır, çünkü ödünç alınmış biçim yanıltıcı olur.
+
+% 2 1 0 07bd94bab987c04e0c039f20e487ab02
+
+% 3 1 0 10e26d299070d6281cc722d222d5c873
+
+% 0 1 0 11da9e1c35c709420b6404557d3f081e
+
+% 0 1 0 035881435be41cc403fe04226e3aef5e
+
+% 1 1 0 013e7d731d62d9a91a45be4bb9072a4f
+
+@ 0 1 0 15e01e2786c03ac61f5d7ebaa136afb8
++ entry .Affirmation   bir `Boolean`'ın gösterildiği sözcük çifti: `yes`/`no`, `on`/`off`, …
+
+% 1 1 0 0681e9a5657a6b65043d2ea736938da4
+
+@ 0 3 0 0a7e0b3da22e475a03c39528a002e595
++       Bağlamsal bir değer olarak seçilen, iki metinden oluşan bir case class: `Showable.boolean` birine
++       ihtiyaç duyar, bu yüzden bir `Boolean` ancak bağlam nasıl gösterileceğini söyledikten sonra gösterilir. `affirmations` paketinde
++       her biri adıyla içe aktarılan dört tane vardır; başka herhangi bir çift tek satırlık bir given'dır.
+
+% 2 1 0 1980f91307a0d8bc087bd93315cf6d0a
+
+% 3 1 0 0ffc3b9fc5bcb5361b36f287b3b0c329
+
+% 0 1 0 17ce223a7128eaab1b6a378e3d2ca72b
+
+% 0 1 0 119c1ee8696ed6cf1ec4696b95885c03
+
+% 1 1 0 1f58794f81ee33161442b4ef6ff32cfc
+
+% 0 1 0 05bb0eed180a403f12eb0b5154ea815e
+
+@ 0 3 0 05143ffeca4595da16346ce5396ece6e
++   entry #yes   `true` için metin
++   entry #no   `false` için metin
++   entry #apply   bir boolean için metin: `true` ise `yes`, değilse `no`
+
+@ 0 1 0 0e15c824007761fc011d54b2f97afaf9
++ entry .affirmations   bir `Boolean`'ı göstermenin standart yolları, her biri adıyla içe aktarılacak bir given
+
+% 1 1 0 0dc4c3f64feb2f40053104edef3668a9
+
+@ 0 3 0 08380eadc990ddac1bdea571efc8a23c
++       Bir `Boolean`'ı göstermek bir `Affirmation` gerektirir ve varsayılan olarak kapsamda hiçbiri yoktur:
++       `import pkg.*` given'ları içe aktarmadığından `import soundness.*` bunların hiçbirini getirmez;
++       biri adıyla içe aktarılır.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 0 1 0 0f02a63ef8e836b3160cacc04880deba
+
+% 1 1 0 1244e4fbd22b53f61fd25b7dd79e396f
+
+% 2 1 0 1efa81a507656bcc03ecbdc43a65a48f
+
+% 0 1 0 12a13ba3fc421d8200a8972225dcb95b
+
+% 0 1 0 0b45b0bec2b48f970b162d49ca17450a
+
+% 0 1 0 1263596568bf177c1877298821855e71
+
+% 1 1 0 071d924aa51010a3034c6cf34eb42582
+
+% 2 1 0 0c42cc5aed56f36514dd7fed76baa321
+
+% 0 1 0 0a674cd65b2ae611035354988ed7a030
+
+% 0 1 0 1d794d1c13653bee10212b344721eab9
+
+% 0 1 0 0dcada4ae6d2ad8d1b106189afd89927
+
+% 1 1 0 1c0eee80ec20787610b8dbf997cf49dc
+
+% 2 1 0 160f060b8acc1f760743271a89e4010a
+
+% 0 1 0 030eb204fe92383e07beb8d93516f75e
+
+% 0 1 0 08148be00d3bedb1126f4e778f34fe7b
+
+% 0 1 0 04edd3c03071d7dc1e30dde0fe9183c7
+
+% 1 1 0 02ea007cb2fc96c30d34f5d1067fb27e
+
+% 2 1 0 061e993975773ca5156469d02a9000b2
+
+% 0 1 0 1d0f0467c40618f819b4512bc40c636c
+
+% 0 1 0 0c81ff4a29a91fb91ccb297b2c9152d8
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 4 0 03ae70631e152b740eafc0592947c617
++   entry .yesNoAffirmation   `true`'yu `yes`, `false`'u `no` olarak gösterir
++   entry .onOffAffirmation   `true`'yu `on`, `false`'u `off` olarak gösterir
++   entry .trueFalseAffirmation   `true`'yu `true`, `false`'u `false` olarak gösterir
++   entry .oneZeroAffirmation   `true`'yu `1`, `false`'u `0` olarak gösterir

@@ -1,0 +1,123 @@
+jiku 2 language
+
+@ 0 11 0 0a70428ef42763e516e6a417d0cbf6a6
++       `MacAddress`, `EmailAddress`, `Tcp`, `Udp` ve `Quic` ile `Port`, `Endpoint` ve
++       `on` genişletmesi, `NetworkInterface`, `Internet`/`Online` ve `internetAccess` paketi
++       ile `ip"…"`, `subnet"…"`, `mac"…"`, `tcp"…"` ve `udp"…"` interpolatörleri.
++     - `urticose.url` — `HttpUrl` ile `Url`, `Scheme`, `Authority`, `Origin`, bir URL'nin yolunun
++       üzerinde yaşadığı `Www` düzlemi ve `url"…"`, `host"…"` ve `email"…"` interpolatörleri.
++     - `urticose.ansi` — bir URL'yi terminalde altı çizili ve renkli gösteren `teletypeables.urlTeletype`
++       given'ı ve rengi için `UrlPalette`; URL'leri ayrıştırmanın ANSI yığınını
++       içeri çekmemesi için ayrı tutulur.
++     - `urticose.dns` — `Dns`: RFC 1035'in adlar, sorular, kayıtlar ve iletiler sözcük dağarcığı,
++       bunların aktarım kodeği, platform çözümleyicisi aracılığıyla `Dns.resolve`, `dns"…"`
++       interpolatörü ve `dnsName` ile `reverseName` genişletmeleri.
+
+@ 0 4 0 1950c70fd79afbee17c90a7a3af45d5d
++ entry .UrlPalette   biçimlendirilmiş bir URL'nin ihtiyaç duyduğu renkler: `link` rengi olan, sRGB'de bir `Palette`
++     `escapade`'in `Palette`'inin bir inceltmesi, `Palette { type Form = Srgb; def link: Color in
++     Srgb }`; `teletypeables.urlTeletype` bir URL'yi renklendirmek için onu bağlamsal olarak alır.
++     `urticose.ansi` içinde bildirilmiştir.
+
+@ 0 6 0 007e2b84bf1ec93915808b449f57ae25
++       İçe aktarma olmadan da bir URL, escapade'in herhangi bir `Showable` tür için sunduğu yedek yol aracılığıyla bir `e"…"` dizesinde
++       gösterilir, ancak biçimlendirilmeden: unutulmuş bir içe aktarma derlemeyi başarısız kılmak yerine
++       sessizce niteliği düşürür. `urticose.ansi` içinde bildirilmiştir.
++   entry .urlTeletype   bir `Url`'yi paletin `link` renginde, altı çizili olarak gösterir
++       Renk için kapsamda bir `UrlPalette` given'ı gerektirir. Gösterimin düz metni,
++       URL'nin gösterilen biçimidir.
+
+@ 0 19 0 1f95b140d0f1fdc203a3d7ecfbc177e8
++         `Dns.Type(number)` herhangi bir numarayı sarmalar; `A`, `Ns`, `Cname`, `Soa`, `Ptr`, `Mx`, `Txt`,
++         `Aaaa`, `Srv`, `Opt`, `Nsec` ve `Any` tanınanlardır. Bir tür, anımsatıcı adı olarak
++         ya da bilinmeyen bir numara için `TYPE99` (RFC 3597) olarak gösterilir.
++     entry .A   tür 1: bir IPv4 adresi
++     entry .Ns   tür 2: bir ad sunucusu
++     entry .Cname   tür 5: bir kanonik ad
++     entry .Soa   tür 6: yetki başlangıcı
++     entry .Ptr   tür 12: bir işaretçi
++     entry .Mx   tür 15: bir posta değişimi
++     entry .Txt   tür 16: metin dizeleri
++     entry .Aaaa   tür 28: bir IPv6 adresi
++     entry .Srv   tür 33: bir hizmet konumu
++     entry .Opt   tür 41: EDNS(0) sözde kaydı
++     entry .Nsec   tür 47: mDNS'in kullandığı biçimiyle sonraki güvenli kayıt
++     entry .Any   tür 255: bir soruda herhangi bir tür
++     entry .showable   bir türü anımsatıcı adı olarak ya da bilinmeyen bir numara için `TYPE1234` olarak gösterir
++     entry .inspectable   gösterilen biçimle aynı olan bir hata ayıklama gösterimi
++     entry #number   türün aktarımdaki numarası
++   entry .NetClass   bir kaydın sınıfı: `Internet`, `Any` ya da herhangi bir numara
+
+@ 0 10 0 00ee72b9e32b6b32052a05fb292a0e43
++         `Dns.Question(name, rtype, netClass = NetClass.Internet, unicast = false)`.
++         `unicast` alanı mDNS'in "QU" bitidir (RFC 6762 §5.4); sorgulayan tek noktaya yayın bir yanıtı
++         kabul ettiğinde ayarlanır; aktarımda sınıfın üst biti olarak yazılır ve sıradan DNS için
++         kapalıdır.
++     entry .showable   bir soruyu `name class type` olarak gösterir
++     entry #name   sorulan ad
++     entry #rtype   istenen kayıt türü
++     entry #netClass   aksi belirtilmedikçe `Internet` olan sınıf
++     entry #unicast   tek noktaya yayın bir yanıtın kabul edilip edilmediği (mDNS)
++   entry .Rdata   bir kaydın türlendirilmiş verisi: tanınan her tür için bir durum ya da `Unknown`
+
+@ 0 21 0 12d8aec0b258d5c31708ddd9e9d0ff18
++           `urticose` paketine onunla birlikte dışa aktarılan, `Port` opak türünün companion nesnesi.
++       entry .underlying   genel mekanizma için opak türün temsilini, `Int`, bildirir
++       entry .showable   herhangi bir inceltmedeki bir portu numarası olarak gösterir; böylece `tcp"docker".show`, `t"2375"` olur
++       entry .encodable   bir portu numarasının metni olarak kodlar
++       entry .inspectable   herhangi bir inceltmedeki bir port için bir hata ayıklama gösterimi, `⌗8080`
++           `Port`'un her alt türü üzerinde parametrelendirilmiştir, çünkü bir port rutin olarak birden fazla kez
++           inceltilir (`Port over Tcp of 25`) ve bir tür sınıfının `Self` türü değişmezdir (invariant).
++       entry .decodable   numarasının metninden bir port okur, `Number.Error` ya da `Port.Error` bildirir
++           Sayı olmayan metin için bir `Tactic[Number.Error]` ve 1–65535 dışındaki bir sayı için bir
++           `Tactic[Port.Error]` gerektirir. Sonuç inceltilmemiş bir `Port`'tur.
++       entry .unsafe   bir sayıyı aralık denetimi yapmadan bir `Port over transport`'a dönüştürür
++           Numarayı zaten denetlemiş olan interpolatör makroları içindir; denetimli biçim `.apply`
++           metodudur.
++       entry .apply   `Port[Tcp](8080)`, denetlenmiş bir port numarası; `Port[Tcp]()`, sistemin kullanılmadığını bildirdiği bir port
++           `Port[transport](number)`, numara 1–65535 aralığında değilse `Port.Error` bildirir;
++           taşıma açıkça verilir ya da beklenen türden çıkarılır (`val p: Udp.Port =
++           Port(53)`). `Port[transport]()` bir `transport is Allocatable` gerektirir — `Tcp.allocatable`
++           ya da `Udp.allocatable`; `Quic` için henüz yoktur — ve geçici bir port bulmak için o türden bir yoklama
++           soketini bağlayıp serbest bırakır; böylece sonuç bir an önce boştu ancak
++           ayrılmış değildir.
++       entry .Error   bir port numarası 1–65535 dışında olduğunda bildirilir
+
+@ 0 13 0 10d33af41684e4c20e1b81ea4a444c17
++         `urticose` paketine dışa aktarılan `Ipv4Subnet` case class'ı ve companion nesnesi.
++     entry .showable   bir alt ağı `address/prefix` olarak gösterir
++     entry .inspectable   gösterilen biçimle aynı olan bir hata ayıklama gösterimi
++     entry .encodable   bir alt ağı `address/prefix` metni olarak kodlar
++     entry .decodable   `address/prefix` metninden bir alt ağ okur, `IpAddress.Error` bildirir
++         Bir `Tactic[IpAddress.Error]` gerektirir: tam olarak bir `/` olmadığında `SubnetWrongFormat`,
++         `SubnetPrefixNotNumeric`, 32'nin ötesinde `Ipv4SubnetPrefixOutOfRange` ve adresin
++         kendi nedenleri.
++     entry .parse   `.decodable`'ın yaptığı gibi metinden bir alt ağ okur
++     entry #ipv4   ana bilgisayar bitleri sıfıra maskelenmiş ağ adresi
++     entry #size   önek uzunluğu, 0–32
++     entry #has   bir adresin alt ağın içine düşüp düşmediği; örneğin `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
++   entry .Ipv6   bir IPv6 adresi; bkz. `urticose.Ipv6`
+
+@ 0 22 0 0eb7b17f5f9a373c0402eb418fdfd114
++         `urticose` paketine dışa aktarılan `Ipv6Subnet` case class'ı ve companion nesnesi.
++     entry .showable   bir alt ağı, adres en kısa biçiminde olmak üzere `address/prefix` olarak gösterir
++     entry .inspectable   gösterilen biçimle aynı olan bir hata ayıklama gösterimi
++     entry .encodable   bir alt ağı `address/prefix` metni olarak kodlar
++     entry .decodable   `address/prefix` metninden bir alt ağ okur, `IpAddress.Error` bildirir
++         Bir `Tactic[IpAddress.Error]` gerektirir: `SubnetWrongFormat`, `SubnetPrefixNotNumeric`,
++         128'in ötesinde `Ipv6SubnetPrefixOutOfRange` ve adresin kendi nedenleri.
++     entry .parse   `.decodable`'ın yaptığı gibi metinden bir alt ağ okur
++     entry #ipv6   ana bilgisayar bitleri sıfıra maskelenmiş ağ adresi
++     entry #size   önek uzunluğu, 0–128
++     entry #has   bir adresin alt ağın içine düşüp düşmediği; örneğin `subnet"2001:db8::/32".has(ip"2001:db8::1")`
++   entry .bytes   bir `Ipv4 | Ipv6`'nın sekizlileri, ağ sırasıyla, dört ya da on altı tane, `Data` olarak
++       Bir given bir birleşimi hedefleyemediği için birleşim üzerinde tek bir genişletme; böylece
++       tek başına her iki adres için de ve `Host` benzeri bir birleşim için de çözümlenir.
++   entry .subnet   `ipv6.subnet(size)`: bir önek uzunluğunun `Ipv6Subnet`'i; ve `subnet"…"`'nin ardındaki makro
++   entry .emailAddress   `email"…"`'nin ardındaki makro
++   entry .hostname   `host"…"`'un ardındaki makro
++   entry .portService   `tcp"…"` ve `udp"…"`'nin ardındaki makro: bir numarayı ya da IANA hizmet adını bir porta dönüştürür
++       Bir adı, sınıf yolu kaynağı olarak birlikte gelen hizmet adları tablosunda (ya da
++       kaynak eksikse IANA'dan getirilerek) istenen taşıma için arar.
++   entry .ip   `ip"…"`'nin ardındaki makro
++   entry .mac   `mac"…"`'nin ardındaki makro

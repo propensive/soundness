@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 8 0 04144387835bffe00b5562200691ae16
++ `flare assess plumbing` bunları bulur. `.pyrocosm/flare/config.tel` içindeki `plumbing` kuralı
++ modeli, aşağıdaki ölçütleri ağırlıklarıyla ve bu dosyayı değerlendirme yönergesi olarak adlandırır; flare
++ aday tanımları ayrıştırma ağacından toplar, modele ölçütleri gruplar halinde yanıtlatır ve
++ her kararı `refs/notes/flare-assess/plumbing` altında git notlarına BinTEL olarak kaydeder. Bir
++ tanım *yeriyle* tanımlanır — yol, çevreleyen tanımlar ve imza; asla bir satır
++ değil — ve kararı, normalleştirilmiş metninin bir özetiyle anahtarlanır; böylece bir tanım, metni, bu
++ yönerge, ölçütler ve model değişmediği sürece bir kez değerlendirilir. `make plumbing`
++ onu çalıştırır; `flare assess plumbing --show HEAD` bir commit için kaydedilen sıralamayı yazdırır.

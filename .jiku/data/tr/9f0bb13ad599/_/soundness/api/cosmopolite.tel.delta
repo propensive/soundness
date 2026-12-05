@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 8 0 107b358d0629d709038c662ccb2b3bd8
++   entry .encodable   bir yerel ayarı dilinin `t"fr"` gibi kodu olarak yazar
++   entry .inspectable   bir yerel ayarın `Locale(fr)` biçiminde hata ayıklama görüntüsü
++       Kurucu biçimidir; böylece `.encodable` tarafından yazılan yalın kodla karıştırılmaz.
++   entry .decodable   bir yerel ayarı bir dil kodundan okur, İngilizceye geri döner
++       `Locale[en & pl & fr & de & es]` olarak çözülür: `t"pl"`, `t"fr"`, `t"de"` ve `t"es"`
++       kendi dilleridir; büyük-küçük harf ve bölge alt etiketi yok sayılır; bu nedenle `t"FR"`, `t"fr-CA"`
++       ve `t"fr_CA"` hepsi Fransızcadır. Diğer her metin sessizce `en` olur.
++   entry #language   bu yerel ayarın konuştuğu dil

@@ -1,0 +1,1816 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0b040cf822ce15ef18fff5ee534dad92
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1db4ef96f90d0e33015c642b578fe240
++ info   yerel bir SSH-2 istemcisi: ana makine anahtarları, istemci yapılandırması, taşıma katmanı, kimlik doğrulama ve uzak komutlar
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 9 0 136498f704958ab7076e70c21aab0f06
++     _Susurration_, tamamen Scala ile yazılmış bir SSH-2 istemcisidir: hiçbir `ssh` ikili dosyası başlatılmaz
++     ve JNI üzerinden hiçbir şeye ulaşılmaz. Her istemcinin okuduğu iki dosyayı okur —
++     `known_hosts`'u bir `KnownHosts` olarak ve `~/.ssh/config`'i bir `SshConfig` olarak —, coaxial bir `Duplex` üzerinden
++     RFC 4253'ün taşıma katmanını konuşur (`Transport`: kimlik bilgisi değişimi, anahtar
++     değişimi ve şifreli paket protokolü), RFC 4252'nin tarif ettiği biçimde açık anahtarlarla
++     kimlik doğrular (yüklenmiş bir `PrivateKey`'den ya da bir `ssh-agent`'tan elde edilen `Signer`) ve
++     komutları RFC 4254'ün bağlantı protokolü üzerinden çalıştırır (`Session` ve `Channel`). Her
++     ileti, `Wire.Reader` ve `Wire.Writer` tarafından okunup yazılan RFC 4251 aktarım türleriyle
++     kodlanır.
+
+@ 0 3 0 0d4e4e224c7d37ee0770b0d105df2ad7
++     Parçalar bir `Ssh.Endpoint` tarafından bir araya getirilir: bir ana makine, bir port, bir kullanıcı ve
++     kullanıcının kimliğini kanıtlayan imzalayıcılar. `session` metodu bağlanır, sunucunun ana makine anahtarını
++     kapsamdaki `Ssh.HostKeys` politikasına göre denetler, kimlik doğrular ve komut çalıştıran bir `Session` ödünç verir:
+
+% 2 1 0 15bea52a78219d94091838f8b3fdbf51
+
+% 3 1 0 11917a34ab01378106646bc5835ee0a9
+
+% 1 1 0 0c5ceab6fcbd3b691fba3cf9ed81c8a0
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 15d9e9539b91fada08baa01cab1bcfc5
+
+% 0 1 0 09583daf6313cc2613f1f3df627c02f3
+
+% 0 1 0 1166258a5e9c00d8005e2019d58fd80e
+
+% 0 1 0 11638efeb008c55609d015e26792ca37
+
+% 0 1 0 14a68bffa6b708411ac2ce37360b6c83
+
+% 0 1 0 03f91ab3dc19c4f9112c539014548423
+
+% 0 1 0 19d9cd25dbdd427008960b33feb31ce2
+
+% 0 1 0 1ef4e1c4939a2d8918a69110e3dc72dd
+
+% 0 1 0 0c93b0cece99d3950e84029f9398b35b
+
+% 0 1 0 1078672f4bcce65b0d8aded88e475a63
+
+% 0 1 0 120d472e0d84702d04f5ad59f0d79da4
+
+% 0 1 0 12cb7b4c07cf84a714feac848280a015
+
+% 0 1 0 1bff5a5414aaca200fc8eb1fde9fb9f8
+
+% 0 1 0 04589a5261f958cb12c6e099e08f8670
+
+% 1 1 0 1cd065fdad2dbb08092e76ebfeca6b60
+
+@ 0 4 0 00c98debb6341b831a1b71aeaca2be50
++     Uç noktanın altında her katman kendi başına kullanılabilir ve bir komuttan başka bir şeye —
++     örneğin git'in paket protokolüne — ihtiyaç duyan bir program, ihtiyaç duyduğu katmanın üzerine
++     kurulur. Katmanların üst üste dizilişini izlemek, kütüphanenin parçalarının nasıl bir araya geldiğini
++     anlatmanın en açık yoludur:
+
+% 2 1 0 0350ffb5c76b81cc04d7272bf1b3ef29
+
+% 3 1 0 1d6a559b4594bb9a032f19caa3655251
+
+% 1 1 0 0ba4bcdec8ddbebd0e9feee2186cf033
+
+@ 0 1 0 0c5fbddd72f64a440c4c6513134609b3
++       label Taşıma katmanı: bağlı bir çift yönlü kanal üzerinden kimlik bilgisi ve anahtar değişimi
+
+% 1 1 0 09fba7d48915001e07fd6fed7cb8b4f0
+
+% 2 1 0 0f8b576b991fb54e169a6944db6b92ec
+
+% 3 1 0 16a5a46b29277e7e1134cc69947373c9
+
+% 4 1 0 0ecbd6c12a3577690f4fdee3458c518a
+
+% 0 1 0 0aacc9eea8da631419e969eb77e10325
+
+% 1 1 0 06c4d37e33adf13e1f1ad05e3056a117
+
+@ 0 1 0 17f8941edb987d1b0ab8a5871a1bdf65
++       label Kimlik doğrulama: sunucunun kabul ettiği ilk imzalayıcı kazanır
+
+% 1 1 0 0b3d738ce307ca5c0bff8c1e66218c64
+
+% 2 1 0 1db9e90484c12a6c1e3984d2f94af710
+
+% 3 1 0 06f970f6c2925fc312ab1f1e194b4a8a
+
+% 4 1 0 023b20d022113d8d06eb74162e21f568
+
+% 5 1 0 049efc7135f7161101394e5cbe12d8ec
+
+% 1 1 0 1711b987648f8f8c12bb6b1153037c4e
+
+@ 0 1 0 017765fb06e9437306b4184356be5fc2
++       label Kimliği doğrulanmış taşıma katmanı üzerindeki bir oturum bir komut çalıştırır
+
+% 1 1 0 0580e7c64758df1700bda42d7a697122
+
+% 2 1 0 13a50ecd2706f66f0cb99227acae19f4
+
+% 3 1 0 1a98bfa29bc27496136dbb3bdb4e58aa
+
+% 4 1 0 1b14064adf1cb1ae0066e38bfa6cd1d2
+
+% 5 1 0 018017b864817b42169a95ca64cc00b9
+
+% 0 1 0 19cc7a660a3d35b80f6b4ee26821fc42
+
+% 0 1 0 05fbcc2dcaeb6832144e599491184d96
+
+% 0 1 0 02828580cd693b0c12fb1607231ccf2e
+
+% 0 1 0 15f10310e91ad69e0d76c40deecdfd0e
+
+% 1 1 0 10ce56935fa9767e095a4629c28839cc
+
+@ 0 1 0 0f32909e02fbdc36096ee09ad3a4e56b
++       label Bir uç noktanın oturumu bunların hepsini yapar ve ardından bağlantıyı kapatır
+
+% 1 1 0 0ecf946b527f2d23097b6f733d30c6c7
+
+% 0 1 0 1c886aeb788d3857187383c24f777db3
+
+% 0 1 0 029259315e8534c11e7b4dadcee1444c
+
+% 1 1 0 1c916a3859781e1611bcafe8152131af
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 7 0 1f806fdddab164b01cc9ebaa879b30aa
++     İstemci bilerek tek iş parçacıklıdır: bir taşıma katmanı, bir ileti gönderen ve geri geleni
++     okuyan tek bir iş parçacığı tarafından sürülür; bir komutun ya da bir git istemcisinin yaptığı her alışverişin
++     biçimi de budur. Sunduğu şifreler, güncel her sunucunun sahip olduğu AEAD şifreleridir
++     (`chacha20-poly1305@openssh.com`, `aes256-gcm@openssh.com`,
++     `aes128-gcm@openssh.com`), anahtar değişimleri `curve25519-sha256` ve
++     `ecdh-sha2-nistp256`'dır; ana makine anahtarları Ed25519, ECDSA P-256 ya da RSA (SHA-2 altında) olabilir.
++     RFC 4253'ün sınırlarından sonra yeniden anahtarlama henüz yapılmamaktadır.
+
+@ 0 7 0 0d62e5073ec80fb90f64da6595346064
++     Katmanların ihtiyaç duyduğu bağlamsal değerler: bir `Ssh.Provider` (X25519, ECDH,
++     Ed25519, ECDSA, AES-GCM ve ChaCha20 içeren bir `Crypto`; `providers.javaBaseProvider` böyledir), bir
++     `Ssh.Algorithms` (`Ssh.Algorithms.default` örtük kapsamdadır), bir `Ssh.HostKeys`
++     politikası (kapsamdaki bir `KnownHosts`'tan kurulan given ya da `Ssh.HostKeys.trustOnFirstUse`),
++     bir `Hash in Sha2[256]`, bir `Socket.Backend` (`socketBackends.javaBaseSockets`), bir uç noktanın oturumu için
++     `Online` (`internetAccess.online`), `Diagnostics` ve bir
++     `Tactic[Ssh.Error]`. PEM'den bir anahtar yüklemek bir `Cloak` (`cloaks.heapCloak`) gerektirir.
+
+@ 0 7 0 091abf9f0017d5c719c18aedeea04fb7
++     Kütüphane JVM için tek bir kaynak kümesinden oluşur, `susurration.core`. Şemsiye modül
++     `Ssh`, `Wire`, `KnownHosts` ve `SshConfig`'i dışa aktarır; diğer sınıflar — `Transport`, `Channel`,
++     `Session`, `Signer`, `Identity`, `Agent` ve `Invocable` — diğer kütüphanelerin dışa aktardığı
++     adlarla çakışır, bu yüzden `soundness` üzerinden `Ssh.Transport`, `Ssh.Session`
++     vb. olarak erişilir; `package susurration` içinde ise yalın adlar değişmez. Bir
++     `session` bloğu içinde tanıtıcı adlandırılmalıdır (`endpoint.session: ssh ?=> …`): yalın bir
++     `session.exec` bunun yerine aperture'ın `session` genişletmesine çözümlenir.
+
+% 0 1 0 1674a7560e30fa4812aced92cd51b00b
+
+% 0 1 0 0f721dd6d25763c90bfbfd858ac3a490
+
+% 0 1 0 0a0a6152ffe7d9f309855a93db04fd48
+
+% 0 1 0 01fd39836a5af29e0ef1f8e15cf33348
+
+% 0 1 0 00283ac8d5d483b51024f5d281be438b
+
+@ 0 1 0 012b3db6192a379303fd88c21d847677
++ entry .Ssh   protokolün sabitleri, istemcinin kararları ve şemsiye modülün diğer sınıflara açılan kapısı
+
+% 1 1 0 198e98cd8bd0c18a0093a19bf476f13d
+
+@ 0 7 0 068b03a1e95d81f31a8bb3e32369b149
++       `Ssh`, SSH-2 protokolünün sabitlediği şeyleri — istemcinin kimlik bilgisi dizesi `.Version`
++       ve RFC 4250'nin ileti numaraları `.Message` — ve bir istemcinin verdiği
++       kararları tutar: hangi algoritmaların hangi sırayla sunulacağı, `.Algorithms`; bir ana makinenin
++       anahtarına güvenilip güvenilmeyeceği, `.HostKeys`; yalnızca bir URL bilindiğinde kimliklerin nereden geldiği,
++       `.Credentials`; ve `session` metodu bağlanan, kimlik doğrulayan ve komut çalıştıran bir hedef,
++       `.Endpoint`. `.Error`, her katmanın bildirdiği tek hatadır ve bir bağlantının başarısız olabileceği
++       her yol için bir `Reason` taşır; `.Provider` ise taşıma katmanının ihtiyaç duyduğu `Crypto` inceltmesidir.
+
+% 2 1 0 1aed98e4134797d30c34516f34819e2f
+
+% 3 1 0 0687b8d2dd4dcf5206dff72c6b003672
+
+% 4 1 0 1aa60d8fbfc2131903800f8ce21cd936
+
+% 5 1 0 04947e895880196e075678d3e425d1e7
+
+% 6 1 0 1205000f98ea21f90e0d07c9e2aff0ba
+
+% 7 1 0 01e4f116741c14f61f2e764bf0fa29ff
+
+% 8 1 0 0e173935dce3077a19a420747cc6223f
+
+% 9 1 0 1305ef45900d5cfa03d27abd3151445d
+
+% 10 1 0 1ad6d40bef79dd351394767149c9eb04
+
+% 11 1 0 09d3e0d3a161f2f017421dea6d17453e
+
+% 0 1 0 1cf68bd0bb102d450636cc1f59fee82d
+
+% 0 1 0 0dda17c4b634ac0617bd822238043838
+
+% 2 1 0 066fe3a6c16640e00d63a2e1f081b36f
+
+% 3 1 0 148da0912fb7256414f3102734ae6d74
+
+% 4 1 0 0fbfcbef98535be1060e4af35f785dbe
+
+% 1 1 0 02c713548b0fbc2b07f4a2725d8b47c8
+
+% 0 1 0 06bec98cf28a048400e96f960f29dbca
+
+% 1 1 0 19ecfd801ceb8d3c168a7f191af2bd09
+
+@ 0 1 0 1fede02ebea3daf31385ac4cfceb9b11
++       `soundness` şemsiye modülünden bakıldığında kütüphanenin sınıfları `Ssh`'in üyeleridir —
+
+% 0 1 0 1dde164e00ae53741b7054edee257c60
+
+@ 0 4 0 18e81c17110533b8157840c8978cfa4a
++       `Ssh.Agent` ve `Ssh.Invocable` —, çünkü diğer kütüphaneler kendi `Transport`, `Channel`,
++       `Session`, `Agent` ve `Identity` türlerini dışa aktarır. Her biri bir tür takma adı
++       ve bir companion değeridir, bu yüzden `Ssh.Signer(key)` ve `Ssh.Transport.Negotiated`,
++       `package susurration` içindeki yalın adlar gibi çalışır.
+
+% 1 1 0 0f5762804699c310116d13e2a88b0a0e
+
+% 1 1 0 0b8c5438e058322106bf47283623c81e
+
+% 2 1 0 0f938b517d07e38500a70eb211243fc2
+
+% 0 1 0 0345773b3d15fb640016392b1ff437d0
+
+@ 0 24 0 041642b5242c0e3812f8974079bbabb1
++   entry .Transport   taşıma katmanı `susurration.Transport`; şemsiye modülden `Ssh.Transport` olarak erişilir
++       Bir tür takma adı ve bir companion değeri; böylece `Ssh.Transport(duplex, host, port)` ve
++       `Ssh.Transport.Negotiated` sınıf ve onun companion nesnesidir. Ayrıntılı açıklama
++       `susurration.Transport` üzerindedir.
++   entry .Channel   bir oturum kanalı olan `susurration.Channel`; şemsiye modülden `Ssh.Channel` olarak erişilir
++       Bir tür takma adı ve bir companion değeri; `Ssh.Channel.Event` kanalın olay türüdür.
++       Ayrıntılı açıklama `susurration.Channel` üzerindedir.
++   entry .Session   kimliği doğrulanmış bir bağlantı olan `susurration.Session`; şemsiye modülden `Ssh.Session` olarak erişilir
++       Bir tür takma adı ve bir companion değeri; `Ssh.Session.Result`, `exec`'in döndürdüğü şeydir.
++       Ayrıntılı açıklama `susurration.Session` üzerindedir.
++   entry .Signer   bir kimlik kanıtı olan `susurration.Signer`; şemsiye modülden `Ssh.Signer` olarak erişilir
++       Bir tür takma adı ve bir companion değeri; böylece `Ssh.Signer(key)`, yüklenmiş bir özel anahtar
++       üzerinde bir imzalayıcı oluşturur. Ayrıntılı açıklama `susurration.Signer` üzerindedir.
++   entry .Identity   bir şifrenin anahtarlarının SSH için nasıl imza attığı, `susurration.Identity`; `Ssh.Identity` olarak erişilir
++       Bir tür takma adı ve bir companion değeri. Ayrıntılı açıklama `susurration.Identity` üzerindedir.
++   entry .Agent   bir `ssh-agent` istemcisi olan `susurration.Agent`; şemsiye modülden `Ssh.Agent` olarak erişilir
++       Bir tür takma adı ve bir companion değeri; böylece `Ssh.Agent(socketPath).identities()`, ajanın
++       anahtarlarını imzalayıcılar olarak listeler. Ayrıntılı açıklama `susurration.Agent` üzerindedir.
++   entry .Invocable   bir komutun nasıl bir komut satırına dönüştüğü, `susurration.Invocable`; `Ssh.Invocable` olarak erişilir
++       Bir tür takma adı ve bir companion değeri. Ayrıntılı açıklama `susurration.Invocable` üzerindedir.
++   entry .Version   bu istemcinin gönderdiği kimlik bilgisi dizesi: `SSH-2.0-susurration_0.72`
++       Her şeyden önce gönderilen, CR LF ile sonlandırılmış satır (RFC 4253 §4.2) ve değişim
++       karmasına `V_C` olarak katılan metin. Sunucunun kendi satırı `Transport#serverVersion`'dır.
++   entry .Message   RFC 4250 §4.1.2'nin ileti numaraları, adlandırılmış `Byte` sabitleri olarak
+
+% 1 1 0 187eb65cc9b64f341a0c8b128e4daa76
+
+@ 0 2 0 01d16508c72013411c5d26bc202f42dc
++         Her paketin yükünün ilk baytı iletisini adlandırır. Bunlar taşıma, kimlik doğrulama ve
++         bağlantı protokollerinin kullandığı numaralardır: `Disconnect` (1), `Ignore`
+
+% 0 1 0 1f1ec9f20bdd603f18f7d717a509aa2f
+
+% 0 1 0 0abdee76d4fbb80c07ef3d1f43348339
+
+% 0 1 0 0573a22306e49e8314234e8311672a5c
+
+% 0 1 0 110eefe007adf89f069aa22fb0e72912
+
+% 0 1 0 17f3687200338896105e84537fea0991
+
+% 0 1 0 023b47ebeb5a7db710c3a34e4caffa35
+
+% 0 1 0 15ff8c7a2d33b1231980faf3fe021fc8
+
+@ 0 1 0 188fcca76f01d4101b6c1e519c8c2dd8
++         (98), `ChannelSuccess` (99) ve `ChannelFailure` (100).
+
+@ 0 2 0 067d7f0adbe92c8813f9a677daafe1c4
++         `Transport#expect`'in aldığı ve bir `Wire.Writer`'ın bir yüke başlarken yazdığı
++         değerler bunlardır:
+
+% 2 1 0 1f93919d9b0faec114721da46634320c
+
+% 3 1 0 132e661b1fc56f7d19558e1dde2cce15
+
+% 2 1 0 1b9b76c0e5ee49061e2cfda9a448befe
+
+% 0 1 0 0b63c05dd8a8dcd403732184fe8f8323
+
+% 0 1 0 10097aadf65273601d568288b1c6ca30
+
+% 0 1 0 1ff4ecbe5a40eabd167e840aaa7927f0
+
+% 1 1 0 09b6ec0da0182e6d06a03ae509bece4b
+
+% 0 1 0 1d784d7dcee20b580786991d8abfa559
+
+% 0 1 0 0fbd2bd73b52f27c1fc73abf69b1f3a9
+
+% 0 1 0 1d257956b1e8d49b08f792a7de50b300
+
+% 0 1 0 1ac8df5b1a28446a1408c04df3875d5a
+
+% 0 1 0 1e12c396efa0c4d7121723c403d5e728
+
+% 0 1 0 1b45f285a061d6661694e40e07865c2c
+
+% 0 1 0 1fb3c79affd4331c1ecccb9c50613dfd
+
+% 0 1 0 1c653596071b56011f3e79e94a013ee2
+
+% 0 1 0 18533b8c97b773cd189451646793ae0a
+
+% 0 1 0 1467753ec5349b301f43adfb85898b65
+
+% 0 1 0 0304b6471c64c8611cc211feaf018218
+
+% 0 1 0 0205d63528b4d82109551212937b6454
+
+% 0 1 0 1efaaf113d4691d400790d6fd982b377
+
+% 0 1 0 0c1bb52820684d2d1e65096f8cb3a0fd
+
+% 0 1 0 0cf877104e7245c514438c1f7e8527c3
+
+% 0 1 0 0261f8163895b21b0a939c3bdc4e86c0
+
+% 0 1 0 17ab715cfc8c3561024f5cfb867e5397
+
+% 0 1 0 0195eaa88605192f06e1be90fd808ee8
+
+% 0 1 0 161027141b0a32c60d25228dc60adc06
+
+% 0 1 0 104eb9fce7f6a5fa00532b635df488c0
+
+% 0 1 0 1cde17cc88bf18330c52520171eccb96
+
+% 0 1 0 09f2b7d1eed3115313e0e4e7978474c2
+
+% 0 1 0 0ee58c7f313e89e0143a84467365c626
+
+% 0 1 0 037b4973167de06216878624b2f0a187
+
+% 0 1 0 12db4fd2503a59960c42afc2209b7a9a
+
+% 0 1 0 14ef3c6af92b090a0762369ed86bc9df
+
+% 0 1 0 1017bfd0ff84418e1fb63fc4c713737d
+
+% 0 1 0 0c99775036abccff1a63e65f8b4f042b
+
+% 0 1 0 078e20ad43bb904a0f15c40c0f00182e
+
+% 0 1 0 0ba0f052e9529a231451f425f13b23d9
+
+@ 0 9 0 012420f4c69171ed0677d9974f8aab30
++   entry .Provider   taşıma katmanının ihtiyaç duyduğu `Crypto` sağlayıcısı: X25519, ECDH, Ed25519, ECDSA, AES-GCM ve ChaCha20
++       enigmatic'in `Crypto`'sunun, anahtar değişimi, ana makine anahtarı
++       doğrulaması ve AEAD şifrelerinin çağırdığı üyelerle inceltilmiş hâli: `x25519` ve `ecdh` (her biri bir
++       `Crypto.KeyAgreement`), `ed25519` ve `ecdsa(digest)` (her biri bir `Crypto.SignatureScheme`),
++       `aesGcm` (bir `Crypto.Aead`) ve `chaCha20` (bir `Crypto.StreamCipher`); bunlar her sağlayıcının sahip olduğu
++       rastgelelik kaynağı, HMAC ve RSA'ya ektir. `providers.javaBaseProvider` bunu karşılar;
++       ayrıca `Transport`'un, `Identity`'nin given'larının ve
++       `Ssh.Endpoint`'in oturumunun bağlamsal parametresidir.
++   entry .Algorithms   istemcinin tercih sırasına göre, kayıtlı adlarıyla sunduğu algoritmalar
+
+% 1 1 0 0688a27ec57163a10366c3eb25b7fc71
+
+@ 0 5 0 19cce5ae3bee2e390d8932755218c478
++         Bir `Transport` bu listeleri `KEXINIT` iletisinde gönderir ve her birinin sunucunun da
++         desteklediği ilk öğesi seçilir (RFC 4253 §7.1); ortak hiçbir şeyi olmayan bir tür,
++         `NoCommonAlgorithm(kind)` ile `Ssh.Error` bildirir. Companion nesnesindeki `.default` given'ı
++         varsayılanları örtük kapsama koyar, bu yüzden bunlarla yetinen bir istemcinin türden
++         söz etmesi gerekmez; yetinmeyen bir istemci kendininkini yerel bir given olarak bağlar.
+
+% 2 1 0 030f7b642d5331000b7d598ff02c1c53
+
+% 3 1 0 1d705ba5d87caeb70508ac081cbf1ca2
+
+% 0 1 0 152c3839fe0796da1bb75556ca6f1ec9
+
+% 0 1 0 01b8bd0789e032c21b867a401c328c76
+
+% 0 1 0 0007cc5b68494564199c9576544982e9
+
+% 0 1 0 0b12a1277bbd1a6d0c07ad27646668fa
+
+% 1 1 0 0c84d84bfa4e62da0008076381670900
+
+@ 0 18 0 068eb49f72cceed018edbe81bed0cf85
++         Alanlar: anahtar değişimi yöntemleri `kex` (`curve25519-sha256`,
++         `curve25519-sha256@libssh.org`, `ecdh-sha2-nistp256`); ana makine anahtarı
++         algoritmaları `hostKey` (`ssh-ed25519`, `ecdsa-sha2-nistp256`, `rsa-sha2-512`, `rsa-sha2-256`);
++         her iki yönde sunulan `cipher` (`chacha20-poly1305@openssh.com`,
++         `aes256-gcm@openssh.com`, `aes128-gcm@openssh.com`); AEAD şifrelerinin hiç kullanmadığı ama
++         protokolün adlandırılmasını gerektirdiği `mac` (`hmac-sha2-256`); ve `compression`
++         (`none`). Bu varsayılanlarda olmayan bir ad sunucuya yazıldığı gibi gönderilir, ancak
++         taşıma katmanı tarafından gerçekleştirilmez; bu yüzden `Ssh.Algorithms(cipher = List(t"none"))`
++         üzerinde uzlaşılmaz, her sunucu tarafından reddedilir.
++     entry .default   varsayılan listeleri sunan given: önce Curve25519, Ed25519 ve ChaCha20-Poly1305
++         Companion nesnesi aracılığıyla örtük kapsamdadır, bu yüzden bir `Transport` varsayılanları kullanmak için
++         içe aktarma gerektirmez; yerel bir `given Ssh.Algorithms` ondan önceliklidir.
++     entry #kex   anahtar değişimi yöntemleri, en çok tercih edilen önce
++     entry #hostKey   ana makine anahtarı algoritmaları, en çok tercih edilen önce
++     entry #cipher   her iki yönde sunulan şifreler, en çok tercih edilen önce
++     entry #mac   protokolün gereği adlandırılan MAC algoritmaları; bir AEAD şifresi kendi bütünlüğünü taşır
++     entry #compression   sıkıştırma yöntemleri: `none`
++   entry .HostKeys   bir sunucunun ana makine anahtarına ilişkin politika: sunduğu anahtar karşısında devam edilip edilmeyeceği
+
+% 1 1 0 10228bfb52cef58d01cbbf8da55d0e04
+
+@ 0 6 0 0b44cf49558258ac0b7fc536ddc6f3e1
++         Herhangi bir şeye güvenilmeden önce anahtar değişimi politikaya ana makineyi, portu,
++         anahtarın türünü (`ssh-ed25519`, `ecdsa-sha2-nistp256`, `ssh-rsa`) ve OpenSSH'in onun için
++         blob'unu verir; `#accept` devam edilip edilmeyeceğini söyler. `false`, `Transport#connect`'in
++         `HostKeyRejected(keyType)` ile `Ssh.Error` bildirmesine yol açar. Bir `Transport` ve bir `Ssh.Endpoint`'in
++         oturumu politikayı bağlamsal bir değer olarak alır ve varsayılan yoktur: politika
++         seçilmelidir.
+
+% 2 1 0 0f5c9b7a143792ab02471d0ac2eb63ca
+
+% 3 1 0 0b162a1e1210afe719923541084cd83c
+
+% 1 1 0 1d965623f602ebf81d0863967e38b4b9
+
+% 0 1 0 0341371a3e710e251515820ee736de03
+
+% 0 1 0 0e94fa3e8a7ac4bc0fc42ed9d5416329
+
+% 0 1 0 1a50f96456ebc31316b94759595933cc
+
+% 1 1 0 03cfb0092098a0b81ddaaeb22d29b86b
+
+@ 0 6 0 150504b62c567bb31932a7e33efc60be
++         `.knownHosts`, kapsamdaki bir `KnownHosts` üzerinde bir given'dır, bu yüzden tek başına `given KnownHosts = …`
++         katı politikayı kullanılabilir kılar; `.trustOnFirstUse`, `ssh`'in `StrictHostKeyChecking=accept-new`
++         ile yaptığı gibi dosyanın söz etmediği bir anahtarı kabul eder;
++         `.insecurelyAcceptAll` ise anahtarı kaydetmeye değmeyen bir sunucuya karşı yapılan
++         testler içindir. İlk kez görülen bir anahtarı kabul eden bir politika onu kaydetmelidir;
++         `KnownHosts.line` bunu dosyanın kendi biçiminde yazar.
+
+% 0 1 0 046c89c6d3d84f8e1257a54cfd971896
+
+@ 0 14 0 19571fd9faef2b4012a4027f73f2eafb
++     entry .knownHosts   katı politika: bir anahtar yalnızca kapsamdaki bir `KnownHosts` onun `Known` olduğunu söylerse kabul edilir
++         Kapsamdaki bir `KnownHosts` ve bir `Crypto`'dan kurulan bir given; bu yüzden bir `given KnownHosts`
++         var olduğunda içe aktarma gerektirmez. `Changed`, `Revoked` ya da `Unknown` kararı
++         anahtarı reddeder. Doğrudan da çağrılabilir: `Ssh.HostKeys.knownHosts(using known, crypto)`.
++     entry .trustOnFirstUse   `Known` ya da `Unknown` bir anahtarı kabul eder, `Changed` ya da `Revoked` bir anahtarı reddeder
++         `ssh`'in `StrictHostKeyChecking=accept-new` altında yaptığı şey: dosyanın hiç
++         görmediği bir ana makineye güvenilir, anahtarı dosyadakinden farklı olan bir ana makineye ise güvenilmez.
++         Karma girdiler için bir `Crypto` gerektirir. Kabul ettiği anahtarı kaydetmek çağıranın
++         sorumluluğundadır, çünkü politika dosyaya yazmaz.
++     entry .insecurelyAcceptAll   her anahtarı hiçbir şey doğrulamadan kabul eder
++         Atılacak bir sunucuya karşı yapılan testler içindir. Bu politika altındaki bir bağlantı şifrelenir ama
++         kimliği doğrulanmaz: yol üzerindeki herhangi biri sunucu olabilir.
++     entry #accept   sunulan ana makine, port, anahtar türü ve anahtar blob'u ile devam edilip edilmeyeceği
++   entry .Credentials   bir taşıma katmanına yalnızca bir URL verildiğinde kimliklerin nereden geldiği: kullanıcı ve imzalayıcılar
+
+% 1 1 0 0147a503cfaecdf10bbaf8cd7663c029
+
+@ 0 4 0 09923f5459661e3a161f8d8600d718b7
++         Bir git taşıma katmanı ya da `ssh://user@host/path` verilen herhangi bir istemci, bir ana makine için
++         (URL söylemiyorsa) hangi kullanıcı olunacağını ve orada denenecek imzalayıcıları bilmelidir; `Credentials`
++         ikisini de yanıtlar. Octogenarian'ın `gitTransports.soundnessSsh`'i bağlamsal bir değer olarak
++         bir tane alır.
+
+% 2 1 0 04670e0fa62f014a17ece49f82375d96
+
+% 3 1 0 1765e04839db677518f78ea117155341
+
+% 4 1 0 0f2b4df49df38eb3165488d5bc07d309
+
+% 5 1 0 13b64a54ce652d691bb101deb0a807a3
+
+% 2 1 0 0f6a6202aaa143731b8242e1e1de2d1a
+
+% 1 1 0 18cdc960d5cd8a211e44256cd0d6aed1
+
+% 0 1 0 19daf6e41b87cd2b0475c5ef50776afc
+
+% 1 1 0 1002ebe31c5daae7106ccb5e0706905d
+
+@ 0 2 0 17e2f230ca98cf191b8edda799f87a37
++         `Ssh.Credentials(signers*)` her ana makineye aynı imzalayıcıları sunar ve kullanıcı hakkında
++         bir görüşü yoktur; `.agent` bir `ssh-agent`'ın tuttuğu her anahtarı sunar.
+
+% 0 1 0 130797d3c93e9fc61f7fa9e78fb1b5d7
+
+% 0 1 0 1949e4ae27fedfdf0b74d8a430fddd4a
+
+@ 0 10 0 1e525375d614376912fbc18679570502
++     entry .apply   her ana makine için aynı imzalayıcılar; kullanıcı hakkında bir görüş yoktur
++         `Ssh.Credentials(Ssh.Signer(key1), Ssh.Signer(key2))`: `user` her ana makine için `Unset`'tir
++         ve `signers`, ana makine ve kullanıcı ne olursa olsun verilen listedir.
++     entry .agent   bir soket yolundaki `ssh-agent`'ın tuttuğu her anahtar, her çağrıda yeniden listelenir
++         Bir `Socket.Backend` ve `Diagnostics` gerektirir. `signers` her seferinde ajandan
++         kimliklerini ister; ulaşılamayan bir ajan bir hata yerine hiç imzalayıcı vermez,
++         bu yüzden kimlik doğrulama ardından `Unauthenticated` ile başarısız olur.
++     entry #user   bir ana makinede olunacak kullanıcı ya da URL'nin veya çağıranın kullanıcısını kullanmak için `Unset`
++     entry #signers   bir ana makine ve kullanıcı için sırayla denenecek imzalayıcılar
++   entry .Endpoint   bir hedef: ana makine, port, kullanıcı ve imzalayıcılar; `session` metodu bağlanır, kimlik doğrular ve komut çalıştırır
+
+% 1 1 0 0b0d35b0bdad10f6134a67dd673bb5c1
+
+@ 0 5 0 01c69571fb72b2780d98fe8d2b34b508
++         Bir `Endpoint` (`.sessional` aracılığıyla) `Sessional`'dır, bu yüzden `endpoint.session: ssh ?=> …`
++         bir TCP bağlantısı açar, anahtar değişimini gerçekleştirir, ana makine anahtarını kapsamdaki
++         `Ssh.HostKeys`'e göre denetler, `#signers` ile `#user` olarak kimlik doğrular (sunucunun ilk kabul ettiği
++         kazanır), bloğa bir `Session` ödünç verir ve blok nasıl biterse bitsin, bittiğinde bağlantıyı keser ve
++         soketi kapatır.
+
+% 2 1 0 0f7d12a9c543d2ec0f0e24a7d34db3f0
+
+% 3 1 0 1195fab0899d0bd8158e157ab0ce4351
+
+% 4 1 0 0d4b1a5ae14f075a16089caad8b491e0
+
+% 5 1 0 062669d4a3c2186708495ebb7cc1c13b
+
+% 2 1 0 0fa4331ff26c2bb01f9015f6cb3acddb
+
+% 3 1 0 0936963771dcd08a1ca00e9c60c2b437
+
+% 1 1 0 0f173221c2aa9384153235e384a73d0f
+
+% 0 1 0 18464b19ab8acee113076f882fe63822
+
+% 0 1 0 0a2e252fedb67daa153c82ae9a1e2c86
+
+% 1 1 0 0972f93f3fc5e790017b3c9975ea599d
+
+% 0 1 0 1cc3b0e519c77d4c1c98c05c46dfe672
+
+% 0 1 0 18bedf4f231657dd01e3928261366abe
+
+% 0 1 0 10c2dbeb812baf2e02ea066e413669df
+
+% 0 1 0 0fb9e38a6025e33914d9df573dc04272
+
+% 0 1 0 018052ee56965d9f12185afc6e0ed849
+
+% 0 1 0 1abdabe4d61121cd1b4eabfd80b1b326
+
+% 0 1 0 05d2c76b83f6009b1ea303915249dbb4
+
+% 1 1 0 12665113cd9f6d460876088d634dfae4
+
+@ 0 6 0 0087e02b1484b5f01fde5f7fa225427c
++         Oturum; `Online`, bir `Socket.Backend`, bir `Every[Socket.Option.Tcp]`, bir
++         `Ssh.Provider`, `Ssh.Algorithms`, `Ssh.HostKeys`, bir `Hash in Sha2[256]`, bir
++         `Tactic[Ssh.Error]` ve `Diagnostics` gerektirir. Kurulamayan bir bağlantı
++         `Unreachable(reason)` ile `Ssh.Error` bildirir; 1–65535 dışındaki bir port `Malformed` bildirir.
++         Tanıtıcı blok içinde adlandırılmalıdır — `ssh ?=>` —, çünkü içindeki yalın bir `session`
++         ödünç verilen değere değil, aperture'ın `session` genişletmesine çözümlenir.
+
+@ 0 2 0 11dc29aa5cc1e6220ab988a0480a1a53
++         `#resolved` bir `SshConfig` uygular; böylece kullanıcının komut satırında adlandırdığı biçimde (`work`)
++         adlandırılan bir uç nokta, yapılandırmanın söylediği ana makine, port ve kullanıcıya dönüşür.
+
+% 0 1 0 1029cb56995d36e518d438073ea70f9b
+
+% 0 1 0 1899ba6bd14b174203e5a13bc92c35ef
+
+@ 0 13 0 1e658004e0514d091aa3e01d8f9d79ea
++     entry .sessional   bir `Endpoint`'i `Sessional` yapan ve bir bloğa `Session` ödünç veren given
++         Birlikte kurulduğu `Online` ve `Tactic[Ssh.Error]` değerlerini yakalayan bir `EndpointSessional`.
++         Companion nesnesi aracılığıyla örtük kapsamdadır; ihtiyaç duyduğu bağlamsal değerler
++         `Ssh.Endpoint` üzerinde listelenmiştir.
++     entry #host   bağlanılacak ana makine, bir ad ya da adres olarak
++     entry #port   TCP portu, standart bir sunucu için 22
++     entry #user   kimliği doğrulanacak kullanıcı
++     entry #signers   sırayla sunulacak kimlik kanıtları; sunucunun kabul ettiği ilki kullanılır
++     entry #resolved   bir `SshConfig`'in çözümlediği biçimiyle uç nokta: `HostName`, `Port` ve `User` değerleri
++         `endpoint.resolved(config)`, `#host`'u bir `Host` örüntüsü olarak arar ve ana makineyi
++         yapılandırmanın `HostName` değeriyle, portu `Port` değeriyle ve ayarlanmışsa kullanıcıyı
++         `User` değeriyle değiştirir (aksi takdirde uç noktanın kendi değerini korur). İmzalayıcılar
++         değişmez: bir `IdentityFile`, çağıranın yüklemesi gereken bir yoldur.
+
+% 2 1 0 014b031bffd130331048a92776fc3dc5
+
+% 3 1 0 17cbb5cd18da1d170bd030a1eb6ff5fd
+
+% 4 1 0 1f1542a2632443fc01d36750298b1347
+
+% 0 1 0 120f2babb24f70821a3d1eff92c10552
+
+% 0 1 0 0a5d3175c4a717a418a9d5e7f107db08
+
+% 0 1 0 19225d95cd79142a0c4e75c5eebfaf37
+
+% 1 1 0 06fe7612153b574105061ad72f7ccc7e
+
+@ 0 1 0 19acfd450103a4580ea4f1b4ff337f2c
++   entry .EndpointSessional   `Ssh.Endpoint#session`'ın arkasındaki `Sessional` örneği
+
+% 1 1 0 1b874eb48876953507ce65d7110d41fb
+
+@ 0 5 0 0abfb9b7a8fcb96a1682032757bb7b41
++         Anonim bir given değil, adlandırılmış bir sınıftır; böylece `Result` tür üyesi —
++         `Session^` — çıkarım tarafından tazelenmez. Kapsamdaki bağlamsal değerlerden `Ssh.Endpoint.sessional`
++         tarafından oluşturulur ve normalde bir kullanıcı tarafından adlandırılmaz.
++     entry #session   bağlanır, kimlik doğrular ve bloğa bir `Session` ödünç verir, ardından her şeyi kapatır
++   entry .Error   bir bağlantı başarısız olduğunda her katman tarafından, nasıl başarısız olduğunu söyleyen bir `Reason` ile bildirilir
+
+% 1 1 0 146513e2c9d1f68b14065ab2594bd278
+
+@ 0 4 0 0ec18997a2a17682167c453e4e215510
++         Hata `↯/s.122.2`: _the SSH connection failed because …_; nedenin kendi iletisi ve
++         numarası eklenir. Tek bir hata türü taşıma, kimlik doğrulama ve bağlantı
++         protokollerine hizmet eder, bu yüzden bir `Tactic[Ssh.Error]` hiçbirinin ihtiyaç duyduğu tek taktiktir;
++         bozuk bir iletiden kaynaklanan bir `Wire.Error`, `Malformed` olarak bunun içine katlanır.
+
+% 2 1 0 0d662a3a485767e90e7865ea61e8f69a
+
+% 3 1 0 12b4ec81b13df6a711d144a689faa601
+
+% 4 1 0 00e2ff06281897c81ce6b923e15d5ff5
+
+% 0 1 0 06dc15c047182bd40d9e861f38721fad
+
+% 0 1 0 1ef0105e4efff4cb091df97e0041b808
+
+% 1 1 0 04109648f45e38f40c6cfdd419a5ab00
+
+@ 0 2 0 08471f0dc997ccc401ab31646f866bb8
++     entry .communicable   her `Reason`'ı iletisi olarak gösterir
++     entry .Reason   bir bağlantının başarısız olabileceği yollar; her biri numarası ve iletisiyle
+
+% 1 1 0 12175bfea6918f710901343728060f6b
+
+@ 2 1 0 0b804e345695bba80da08b16d2291588
++         column  Durum
+
+% 3 1 0 0130f0a4a3c86e3b1cf19c71354168e2
+
+@ 4 2 0 11e1efca3a0c744d0861bd2cd8a7e823
++         column  İleti
++         column  Not
+
+% 0 1 0 07171baff44bc53a1dda77f764b8f0eb
+
+@ 0 7 0 00691563a92a0cf21a5ecc641dd2e7f3
++         row  `Unexpected(message)`  2  _the server sent an unexpected message `message`_  `SSH_MSG_UNIMPLEMENTED` için `3` dahil: sunucu bu istemcinin gönderdiği bir şeyi anlamadı
++         row  `NoCommonAlgorithm(kind)`  3  _the server offers no supported `kind` algorithm_  `key exchange`, `host key` ya da `cipher`
++         row  `HostKeyRejected(keyType)`  4  _the server's `keyType` host key was not accepted_  `Ssh.HostKeys` politikası anahtarı reddetti
++         row  `BadSignature`  5  _the server's signature over the exchange is wrong_  ana makine anahtarının değişim karması üzerindeki imzası doğrulanamadı
++         row  `Disconnected(code, text)`  6  _the server disconnected with code `code`: `text`_  sunucu `SSH_MSG_DISCONNECT` gönderdi
++         row  `ClosedConnection`  7  _the connection was closed_  soket bir iletinin ortasında kapandı
++         row  `Integrity`  8  _a packet failed its integrity check_  AEAD denetimi
+
+% 0 1 0 105dcd02270ed6790ecbc90d99fd2c75
+
+@ 0 5 0 05dc4b4695cba4520c21c54a5d2bfb3b
++         row  `Unauthenticated(methods)`  10  _no identity was accepted; allowed: `methods`_  hiçbir imzalayıcı kabul edilmedi; yöntemler sunucunun izin vereceği yöntemlerdir, `publickey` ya da `publickey,password`
++         row  `Agent(detail)`  11  _the SSH agent `detail`_  `ssh-agent`'a ulaşılamadı, anahtarlarını listelemedi ya da imzalamayı reddetti
++         row  `ChannelRefused(detail)`  12  _the server refused to open a channel: `detail`_  bir oturum kanalı
++         row  `RequestRefused(kind)`  13  _the server refused the `kind` request_  bir `exec` isteği
++         row  `Unreachable(reason)`  14  _the server could not be reached: `reason`_  TCP bağlantısı kurulamadı; `Socket.Error.Reason`'ı taşır
+
+% 1 1 0 1dae7ee167fceeb903275c37feed7127
+
+@ 0 1 0 1de2b7f6347ab5ee0e67ca475c8eb49a
++     entry #reason   bağlantının neden başarısız olduğu
+
+@ 0 1 0 12043259fdccfdc202d9c4c4610d0289
++ entry .Transport   bağlı bir `Duplex` üzerindeki SSH taşıma katmanı: anahtar değişimi, şifreli paketler, kimlik doğrulama
+
+% 1 1 0 10d162f6096af53319814964efc4e00d
+
+@ 0 8 0 1d8ebc214e5f297711e0e4ee2d2e121e
++       `Transport(duplex, hostname, port)`, bir sunucuya zaten bağlı olan coaxial bir `Duplex`'i
++       sarar. `#connect` kimlik bilgisi değişimini ve ilk anahtar değişimini gerçekleştirir
++       (RFC 4253 §4 ve §7: iki yönde `KEXINIT`, tek bir ECDH gidiş-dönüşü, değişim karması, ana makine
++       anahtarının bunun üzerindeki imzası ve `NEWKEYS`) ve herhangi bir şeye güvenmeden önce sunucunun anahtarını
++       kapsamdaki `Ssh.HostKeys` politikasına göre denetler; bundan sonra `#send` ve
++       `#receive`, uzlaşılan AEAD şifresi altında şifrelenmiş olarak her seferinde bir paketin yükünü
++       taşır. `#authenticate`, bunların üzerindeki RFC 4252 açık anahtar kimlik doğrulamasıdır;
++       `Session` ise onun üzerindeki bağlantı protokolüdür.
+
+% 2 1 0 142872ab04bf203b1443ad0a03c30c7a
+
+% 3 1 0 0bc8227b3118a95612112ab290e1c119
+
+% 4 1 0 039c0b56cac663bd048cd545fa62667d
+
+% 5 1 0 0c7c043c9e2b2c4b0ba5d6b905e0a9ec
+
+% 6 1 0 1ad6ae5fac297b6306f0c7ff1884d670
+
+% 7 1 0 1d40cfcf1ec337c2179c0ff0432769bb
+
+% 8 1 0 0cd2e70f7f46dbdd01e324e44aed4bf2
+
+% 9 1 0 1801a6a490cfc3c3059861dfe53f5348
+
+% 10 1 0 129520bd1095c0bb050a81e4b7d41849
+
+% 11 1 0 17961043907077320fce479c12e877f7
+
+% 5 1 0 0b6e49032e57d5100ea6ea6985b4592d
+
+% 2 1 0 1b98970a8d8d7b5418115f24d24ee8e7
+
+% 3 1 0 0961e2d9321bd24c123d0cb5381ac8eb
+
+% 4 1 0 19f2125286da553307f854a61acda61a
+
+% 0 1 0 14992d8421b941401e98bf28f952235d
+
+% 1 1 0 0f7849e46cea362b13f4e6ee861446d9
+
+% 0 1 0 09993cb2bc9c900d0392591cadca0ea7
+
+% 0 1 0 0630bf5b246ea6ff14abd1ee82d91f4c
+
+% 1 1 0 0dc959bfc5edfb7f1b0de6cfe777007c
+
+@ 0 5 0 0ef53a32609f66dc14c5420906568019
++       Kurucu; bir `Ssh.Provider`, `Ssh.Algorithms`, `Ssh.HostKeys` ve bir `Hash
++       in Sha2[256]` değerini bağlamsal değerler olarak alır; her işlem bir `Tactic[Ssh.Error]` ve
++       `Diagnostics` alır. `hostname` ve `port`, ana makine anahtarı politikasına sorulan değerlerdir,
++       bu yüzden çözümlenmiş bir adres değil, kullanıcının sunucuyu tanıdığı adlar (`known_hosts`'ta olduğu gibi)
++       olmalıdır.
+
+@ 0 8 0 1a8b71f43c974ce118f305c61068e7bb
++       Bir taşıma katmanı tek bir iş parçacığı tarafından sürülür: bir ileti gönderilir ve yanıtı
++       aynı çağıran tarafından okunur; taşıma katmanı bir `Session` ve onun üzerinde açılan her `Channel` tarafından
++       paylaşılır. İçindeki hiçbir şeyi aynı anda iki iş parçacığından çağırmak güvenli değildir. Şifreler AEAD
++       şifreleridir — OpenSSH'in tanımladığı biçimiyle `chacha20-poly1305@openssh.com` ve RFC 5647'deki
++       biçimiyle `aes256-gcm@openssh.com` / `aes128-gcm@openssh.com` —, bu yüzden ayrı bir MAC kullanılmaz ve
++       RFC 4253'ün sınırlarından sonra yeniden anahtarlama henüz yapılmamaktadır. Taşıma katmanının kendi bakım
++       iletileri (`IGNORE`, `DEBUG`, `EXT_INFO`) `#receive` tarafından tüketilir; sunucudan gelen bir `DISCONNECT`,
++       `Disconnected(code, text)` ile `Ssh.Error` bildirir.
+
+% 1 1 0 0fc00af0a1779b750493bba149a11879
+
+% 1 1 0 04cef0dfec01fd9a083b7eb5ebd89d1d
+
+% 2 1 0 1dc41ce288ad771d1dd35d21669cf3a4
+
+@ 0 1 0 0b788f57d1bfbf52125a6d04db76eaca
++   entry .Negotiated   bir anahtar değişiminin uzlaştığı algoritmalar: kex yöntemi, ana makine anahtarı algoritması ve şifre
+
+% 1 1 0 1ce2fce57290dc6c0bcd5ad19b5725de
+
+@ 0 3 0 07fbe0eae74602fd0f9c253509844957
++         `connect` tamamlandığında `Transport#negotiated` olarak kullanılabilir. `cipher`,
++         istemciden sunucuya şifredir; sunucudan istemciye olan ayrıca, ancak aynı tercih listesinden
++         uzlaşılır.
+
+% 2 1 0 0be5e9f29c6bb5ca11d4e72878aadd71
+
+% 3 1 0 039a8c983808faf514cb65a11f828244
+
+% 0 1 0 0f12f2830648859b0381f7a8a0739cd9
+
+% 1 1 0 107a565651a69e99130785cfad1a0cf4
+
+@ 0 49 0 18d73fc6aeb86bb3022b8eec21c2cbeb
++     entry #kex   uzlaşılan anahtar değişimi yöntemi: `curve25519-sha256`, `curve25519-sha256@libssh.org` ya da `ecdh-sha2-nistp256`
++     entry #hostKey   uzlaşılan ana makine anahtarı algoritması: `ssh-ed25519`, `ecdsa-sha2-nistp256`, `rsa-sha2-512` ya da `rsa-sha2-256`
++     entry #cipher   bu istemcinin gönderdiği paketler için uzlaşılan şifre
++   entry #sessionId   oturumu tanımlayan, ilk anahtar değişiminin değişim karması; ondan önce `Unset`
++       RFC 4253 §7.2: ardından kaç anahtar değişimi gelirse gelsin oturum tanımlayıcısı hiç değişmez
++       ve açık anahtar kimlik doğrulamasının imzaladığı şey odur; bu yüzden bir imza başka bir bağlantıda
++       yeniden oynatılamaz.
++   entry #negotiated   anahtar değişiminin uzlaştığı algoritmalar ya da `connect` öncesinde `Unset`
++   entry #serverVersion   sunucunun `SSH-2.0-OpenSSH_10.0` gibi kimlik bilgisi satırı ya da `connect` öncesinde `Unset`
++       `SSH-` satırından önceki satırlara protokol tarafından izin verilir ve bunlar yüz taneye kadar
++       atlanır; satırın `SSH-2.0-` ya da `SSH-1.99-` ile başladığı denetlenir ve başka herhangi biri
++       `Malformed` ile `Ssh.Error` bildirir.
++   entry #connect   kimlik bilgisi değişimi ve ilk anahtar değişimi; bağlantıyı şifreli bırakır
++       `Ssh.Version`'ı gönderir, sunucunun satırını okur ve anahtar değişimini gerçekleştirir:
++       istemcinin tercih listeleri gönderilir, her birinin sunucuyla paylaşılan ilk öğesi seçilir
++       (aksi takdirde `NoCommonAlgorithm(kind)`), geçici bir X25519 ya da P-256 anahtarı üzerinde uzlaşılır,
++       sunucunun ana makine anahtarı `Ssh.HostKeys` politikasına verilir (reddedilirse
++       `HostKeyRejected(keyType)`), değişim karması üzerindeki imzası uzlaşılan
++       algoritma altında doğrulanır (doğrulanmazsa `BadSignature`) ve her iki yön `NEWKEYS`'te türetilen
++       anahtarlara geçer. Ardından `#negotiated`, `#sessionId` ve `#serverVersion` ayarlanır.
++   entry #send   verilen yükle, geçerli anahtarlar altında doldurulup şifrelenmiş tek bir paket gönderir
++       RFC 4253 §6: yük, şifrenin bloğuna kadar rastgele baytlarla doldurulur (en az
++       dört bayt dolgu; bir AEAD şifresiyle, OpenSSH'in hesapladığı gibi uzunluk alanı hizalamanın
++       dışında tutulur), mühürlenir ve çift yönlü kanala yazılır. Yükün
++       ilk baytı bir `Ssh.Message` numarası olmalıdır.
++   entry #receive   taşıma katmanının bakım işleri halledilmiş ve `DISCONNECT` bildirilmiş olarak bir sonraki paketin yükü
++       Bir paketi okur ve mührünü açar (AEAD etiketi başarısız olursa `Integrity`), dolguyu ayıklar
++       ve yükü döndürür — yük `IGNORE`, `DEBUG` ya da `EXT_INFO` değilse; bunlar
++       tüketilir ve onun yerine bir sonraki paket okunur; `UNIMPLEMENTED` ise sunucunun bu istemciyi
++       anlamadığı anlamına geldiğinden `Unexpected(3)` bildirir; `DISCONNECT` ise
++       `Disconnected(code, text)` bildirir. Kapanmış bir soket
++       `ClosedConnection` bildirir.
++   entry #expect   verilen `Ssh.Message` türünde olması gereken bir paketi, ilk baytını geçmiş bir okuyucu olarak alır
++       `transport.expect(Ssh.Message.ServiceAccept)`, ileti baytından sonraya konumlanmış bir
++       `Wire.Reader` döndürür; başka herhangi bir türdeki paket
++       `Unexpected(number)` ile `Ssh.Error` bildirir.
++   entry #service   sunucunun kabul etmesi gereken, `ssh-userauth` gibi bir hizmet ister
++       `SERVICE_REQUEST` gönderir ve aynı hizmeti adlandıran `SERVICE_ACCEPT` bekler
++       (aksi takdirde `ServiceRefused(name)`). Bu taşıma katmanında zaten verilmiş bir hizmet
++       yeniden istenmez, bu yüzden `ssh-userauth`'u kendisi isteyen `#authenticate`, çağıranın
++       kendi isteğinin ardından zararsızca gelebilir.
++   entry #authenticate   sunucu birini kabul edene kadar her imzalayıcıyla sırayla, bir kullanıcı olarak açık anahtar kimlik doğrulaması
++       RFC 4252 §7, imzalayıcılar sırayla: her biri için önce sunucuya anahtarı kabul edip
++       etmeyeceği sorulur (imzasız `USERAUTH_REQUEST`) ve yalnızca kabul edilebilir bir anahtardan
++       imza istenir — bu, çok sayıda anahtar tutan bir ajan için önemlidir, çünkü bir
++       sunucu reddedilen denemeleri sayar. İmza, `#sessionId`'yi ve isteği kapsar.
++       Duyurular atlanır. Hiçbir imzalayıcı kabul edilmediğinde, `methods`'un sunucunun izin vereceği
++       `publickey` gibi virgülle ayrılmış liste olduğu `Unauthenticated(methods)` ile
++       `Ssh.Error` bildirilir.
+
+% 2 1 0 007b50f4141e12da0b85cfd6b9136f98
+
+% 3 1 0 1f4a2c4eac5bbd01025759bb7aeb1993
+
+% 4 1 0 04ebb34df9de587e0a45d21f97e91ab3
+
+% 5 1 0 0317f27f5409d58614f984d247fd78f1
+
+% 6 1 0 172dd2c8d20638b0075eb8da38224558
+
+% 7 1 0 125e36c6040624fd098bb21e3dda4781
+
+% 8 1 0 0bf7e1fd0712bbe20d6de8a692bd00ef
+
+% 9 1 0 1160619a68ff6dab016ef9cc293db8d9
+
+% 10 1 0 1e58f3af9e9aaef218558e7c37ada96c
+
+% 11 1 0 082f299b4e53aea11f9d44917efbb5e3
+
+% 12 1 0 0d65bd746905dbf1029c389ff2eafbe8
+
+% 14 1 0 06b1d39bb605224f05e8203f3a8d314d
+
+% 15 1 0 11320139ef1ac3420e618ebee1df0f7c
+
+% 0 1 0 168909f810ae192117f7b0bd7c8e7eef
+
+% 2 1 0 0b1c2b7db3c4e3690594e872f05dd681
+
+% 3 1 0 0521443cab66e4810ee89ddc280b1da0
+
+% 4 1 0 11924e7b71a15fb0092b2755699d267d
+
+% 0 1 0 14ae2da87c2efc480978ad49ffd20f83
+
+% 1 1 0 1a7f3aae35bb4f6b03b8910fd1a2b5da
+
+@ 0 3 0 1cc4351dfb67348717e0f6da74895a1e
++   entry #disconnect   bağlantıyı `SSH_MSG_DISCONNECT` (by application) ile kibarca sonlandırır ve çift yönlü kanalı kapatır
++       RFC 4253 §11.1. `Session#close` bunu çağırır ve bir `Ssh.Endpoint`'in oturumu da bloğu
++       bittiğinde bunu yapar.
+
+@ 0 1 0 13b44240636883bb14342570b8a332a6
++ entry .Session   sunucuda komut çalıştıran, kimliği doğrulanmış bir bağlantı
+
+% 1 1 0 07362d31a1a98d6b16b7d3e39e9cfe82
+
+@ 0 6 0 149cf28f66b2535e1cf5a447b46d5c40
++       `Session(transport)`, bağlanmış ve kimliği doğrulanmış bir `Transport` üzerinde RFC 4254'ün
++       bağlantı protokolüdür: `#exec` bir komutu tek bir alışveriş olarak çalıştırır — girdi
++       yazılır, çıktı ve standart hata toplanır, çıkış durumu beklenir — ve `#channel`,
++       git'inki gibi okuma ve yazmayı iç içe yürüten bir protokol için bir bloğa bir `Channel`
++       ödünç verir. Bir oturum genellikle elle kurulmaz, `Ssh.Endpoint#session` tarafından
++       ödünç verilir.
+
+% 2 1 0 06cca4cd07432be618ab052f29902cf2
+
+% 3 1 0 1fbab8339384c9b11aea654944ce3cfc
+
+% 4 1 0 17cdb4591a3417800fc0211453e3a2fa
+
+% 5 1 0 19a23ca851324f3c04981fabf13faf3a
+
+% 6 1 0 1bfa660d0d730cf8102f26bb67179072
+
+% 7 1 0 0fb22a1a95bc95c31f40f6f56dbb3496
+
+% 8 1 0 1023829a296ad9c11a94ef5a56f9ff22
+
+% 9 1 0 1a43cda41027567b02cf38c4b2feed89
+
+% 10 1 0 033c33480da6f1510e456e6ae6ed6ef5
+
+% 11 1 0 058622e0ff3a2b460c8d421c2cace636
+
+% 12 1 0 04bc26ec48854a6c12d17005db2bccff
+
+% 14 1 0 105d8eef2260ced707dee926bc5ef009
+
+% 15 1 0 04ab130f6df413bb0981132156684b07
+
+% 16 1 0 12949a65b8c06d7915a8e6d638c1c2c2
+
+% 18 1 0 113d8f4b3e0bfa041e291e63b40218aa
+
+% 0 1 0 123055d28fffbb6e1c1a43c8d9d278ae
+
+% 0 1 0 0447b201e0d529a60f045609209dca5b
+
+% 0 1 0 0492974d8b72177c01c20d11a749f89b
+
+% 0 1 0 14c71b715bc8422e1981ee157e661326
+
+% 1 1 0 0243e2cd9f20be20027796e5a126c814
+
+% 0 1 0 0652ba882ff62b76187167e4ba89e6f0
+
+% 1 1 0 0c70d406d3817ef508a7fa3f97aa4ee1
+
+% 0 1 0 01bf6047448e6a54065fc63636adc627
+
+% 0 1 0 0276d0295a0c47cf0bd6fd1677a13eb9
+
+% 1 1 0 078c901bd6ad31ba0408dacf76a7950c
+
+@ 0 3 0 07ff78da090e9b491091749a30179851
++       Tek bir oturum üzerinden birkaç komut art arda çalışabilir: her biri kendi
++       kanalını açar. Her işlem bir `Tactic[Ssh.Error]` ve `Diagnostics` alır ve oturum,
++       sürdüğü taşıma katmanı gibi, tek bir iş parçacığı içindir.
+
+% 0 1 0 01302a4f56d33f4f19e716b1b7380789
+
+% 1 1 0 12ae76193576534d16b4a0f7928e3f74
+
+% 1 1 0 1ef8f3e8281a43d50a2ae6dce86a81ff
+
+@ 0 1 0 0f8f78e325428fd3099ad997bea0c8fa
++   entry .Result   bir komutun ne yazdığı ve nasıl çıktığı
+
+% 1 1 0 1e262eab0fdf76b5177b4c9716b149cf
+
+@ 0 21 0 0e8c6839d06ecd4b16a136a11828690f
++         `Session#exec` tarafından döndürülür. `stdout` ve `stderr`, her akışın tamamıdır,
++         `Data` olarak; `status` sunucunun bildirdiği çıkış durumudur ya da kanal bir çıkış durumu olmadan
++         kapandıysa (örneğin bir sinyalle öldürülen bir süreç) `Unset`'tir. Alanlar dizidir, bu yüzden
++         iki sonuç yalnızca başvuruyla eşittir: sonucu değil, `stdout.read[Text]`'i
++         karşılaştırın.
++     entry #stdout   komutun standart çıktıya yazdığı her şey
++     entry #stderr   komutun standart hataya yazdığı her şey
++     entry #status   çıkış durumu ya da hiçbiri bildirilmediyse `Unset`
++   entry #open   çağıranın kapatması gereken bir oturum kanalı açar
++       RFC 4254 §5.1 ve §6.1: bir `session` için `CHANNEL_OPEN` gönderir ve onayı bekler;
++       sunucu reddederse `ChannelRefused(detail)` ile `Ssh.Error` bildirir.
++       Sunucunun önce gönderdiği genel bir istek (OpenSSH ana makine anahtarlarını bu yolla duyurur)
++       reddedilir ve atlanır. `#channel` aynısıdır, kapatma işi halledilmiş olarak.
++   entry #exec   bir komutu verilen standart girdi ve ortamla çalıştırır, çıktısını ve durumunu toplar
++       `ssh.exec(command, input = Data(), environment = Nil)` bir kanal açar, her
++       ortam değişkenini ayarlar (sunucu bunu yalnızca `AcceptEnv` adın geçmesine izin veriyorsa uygular
++       ve her iki durumda da bir şey söylemez), komutu başlatır (sunucu başlatmazsa `RequestRefused(t"exec")`),
++       girdiyi yazar, girdiyi kapatır, her iki çıktı akışını sonuna kadar okur
++       ve kanalı kapatır. Komut, uzak kabuğun yorumladığı bir `Text` ya da `sh"…"`'dan
++       gelen bir guillotine `Command` olabilir; ikincisinin argümanları tek tek tırnak içine alınır,
++       böylece boşluk ya da kabuk karakterleri içeren bir değer tek bir argüman olarak kalır (bkz.
+
+% 0 1 0 1023dd2c83b2c41a12babaa0904b16a6
+
+% 2 1 0 0bacd7a87bd8e4151557868c473994e8
+
+% 3 1 0 0e0a9b852b7587f204fc526b1c09aa70
+
+% 4 1 0 0de1523543379e0e0f853a3074779f41
+
+% 5 1 0 02bd33d4483f90660932d715fbc585f9
+
+% 6 1 0 1facd2a04772630e130c1963e666a210
+
+% 7 1 0 0929175cb362f98c0bd7c9aeb912950c
+
+% 8 1 0 122934a867e930340e6d196379edd8a3
+
+% 9 1 0 1ad12e2b1ddf6d560b7e55dbdfd96ca1
+
+% 10 1 0 0be04184bc2c1764090c4bbc1e80a800
+
+% 11 1 0 12f43efbe1d7f8a510154649a9995a2f
+
+% 12 1 0 187cd8b3ad9499d402b01e1739ea9882
+
+% 14 1 0 14cbfe7266a882b702db0aa49e08d2f8
+
+% 15 1 0 1e82aaa5fd7801d71b19491baa7e235e
+
+% 16 1 0 171cfee848276fe30d0c731bf5b9558f
+
+% 0 1 0 0a135823aa111b0515df2811fab7d4db
+
+% 2 1 0 08120a1423ba0c9d1f0a410571b146ec
+
+% 0 1 0 01df3ecfdda16f1204dbbd1842ce2b1b
+
+% 0 1 0 08b6688ee6b3edfa0c9c5ce1654aaee9
+
+% 1 1 0 10e741e2d1f0269a11fb4deeab02c92d
+
+@ 0 10 0 1bbeb6d489e612c3060ca7eac336e185
++       Akış denetiminin pencere ayarlamaları boyunca her iki yönde megabaytlarca veri geçer;
++       standart çıktının tamamı bellekte tutulur, bu yüzden çıktısı akış olarak işlenmesi gereken
++       bir komut bunun yerine `#channel` ve `Channel#stdout` kullanır.
++   entry #channel   bir bloğa açık bir oturum kanalı ödünç verir ve ardından kapatır
++       Yazma ve okumayı iç içe yürüten bir protokol içindir — bir `Channel`'ın `exec`, `write`,
++       `eof`, `stdout` ve `next` metotlarının hepsi kullanılabilir — ve blok nasıl biterse bitsin
++       kapatma güvence altındadır.
++   entry #close   taşıma katmanının bağlantısını keser
++       `Transport#disconnect`: kibar `SSH_MSG_DISCONNECT` ve kapatılan çift yönlü kanal. Bir
++       `Ssh.Endpoint`'in oturumu, bloğu bittiğinde bunu kendisi yapar.
+
+@ 0 1 0 0ab58e665e674e2917ff91ea98e745a9
++ entry .Channel   bir oturum kanalı: uzak bir süreç, standart akışları, çıkış durumu ve akış denetimi
+
+% 1 1 0 1f7b887a82bdcf5c1eb80707b2fecd70
+
+@ 0 7 0 168f1a7313ea376e04d3b5c561c34252
++       RFC 4254 §5–6. Bir kanal sunucudaki bir süreçtir: standart çıktısı
++       `CHANNEL_DATA` olarak, standart hatası `CHANNEL_EXTENDED_DATA` olarak, çıkış durumu ise bir
++       istek olarak gelir; veri her yönde yalnızca karşı tarafın penceresinin izin verdiği kadar
++       akar. Bir kanal `Session#open` ile açılır ya da `Session#channel` tarafından ödünç verilir ve
++       taşıma katmanının tek iş parçacığı tarafından sürülür: yazma, sunucu pencere açana kadar
++       bağlantıyı pompalar; okuma ise bir sonraki olaya kadar pompalar ve gelen diğer her şeyi
++       sırası gelene kadar kuyruğa alır.
+
+% 2 1 0 12f48d3b62110c7f1dae5efafabaca8e
+
+% 3 1 0 101cda01be2a8429170c9308306193cb
+
+% 4 1 0 0aef722fd88207340d2551bfddf55822
+
+% 5 1 0 15bafbe91bb6816b19c607195218a29c
+
+% 6 1 0 06100fdca01a2ec90b826f7c1da4db46
+
+% 7 1 0 186352ae6d349c1704637e500ba15722
+
+% 8 1 0 138db0d3c961bc7b1f0049a41d2dbece
+
+% 9 1 0 052657109005fead197cdbf49b7eb44e
+
+% 10 1 0 11ed36a226080f730e25b647e153a762
+
+% 11 1 0 0e6399623775451101694e49208017bd
+
+% 12 1 0 035da120522633ef175bcd399ae020ff
+
+% 14 1 0 10d307e63374e3770ea17964327a816a
+
+% 15 1 0 1651070f8e5075be0d95348beee57784
+
+% 16 1 0 006c464cf3cc2e9704db1dd0dec1c3b6
+
+% 18 1 0 1a5b3498d56808421fd763f273bed607
+
+% 19 1 0 11c563db1b7f3bab0503157402ef6327
+
+% 0 1 0 0540d6816449b4671022aa343b514ae6
+
+% 0 1 0 093ecfbf7a17e44316df008887c95434
+
+% 0 1 0 1fde36cb0225a0c61d6388360462adeb
+
+% 1 1 0 10b89a030828eed5021af6499b8368ea
+
+% 0 1 0 10bee944f5f8ad1c0f1bb985142a81de
+
+% 0 1 0 1477a347f2fe97930ba82bc2b763c3e4
+
+% 0 1 0 1f38aec62d86032b1504bb5bdd8ba761
+
+% 1 1 0 02f6d2a34017281f0acd37ccc13b61d1
+
+@ 0 5 0 13e8ab2e58990c5217f1bb6ca0323fec
++       Olağan sıra şudur: (isteğe bağlı olarak) `#env`, ardından `#exec`, ardından `#write` ve `#eof`, ardından
++       `#stdout` ya da `#next`, ardından `#close`. Her işlem bir `Tactic[Ssh.Error]` ve
++       `Diagnostics` alır. Akışın ortasında sunucudan gelen genel bir istek, yanıt bekliyorsa
++       reddedilir, aksi takdirde yok sayılır; başka bir kanala ait bir ileti
++       `Malformed` bildirir.
+
+% 1 1 0 077a3274a2131d721ff3dca34c5e2795
+
+% 1 1 0 1bec1d5058e42380103fad17fbdcffd4
+
+@ 0 20 0 11241053528e13b704494c3df8c5625f
++   entry .InitialWindow   bu istemcinin açılışta sunucuya verdiği pencere: 2 MiB
++       İstemci pencereyi ayarlamadan önce sunucunun gönderebileceği miktar; yarısı kullanıldığında
++       yeniden doldurulur, böylece bir çıktı akışı istemci tarafında hiç takılmaz.
++   entry .MaxPacket   bu istemcinin bir kanalda kabul ettiği en büyük paket: 32768 bayt
++   entry .Event   bir kanalın ilettiği şey: çıktı, hata çıktısı, bir çıkış, bir sinyal, bir yanıt, girdi sonu ya da kapanış
++       `Channel#next` tarafından döndürülür. `Stdout(data)` ve `Stderr(data)` iki akışın
++       öbekleridir; `Exit(status)` sürecin çıkış durumu; `Signal(name)` onu öldüren
++       sinyal; `Reply(success)`, `reply = true` ile yapılan bir isteğin yanıtı; `Eof`
++       sunucunun çıktısının sonu; `Closed` ise sunucunun kapatmasıdır ve bundan sonra `next`
++       `Unset` olur.
++   entry #closed   sunucunun kanalın kendi tarafını kapatıp kapatmadığı
++   entry #exitStatus   sunucu bildirdikten sonra sürecin çıkış durumu
++       Çıktı bittikten sonra gelen `exit-status` isteği ulaştığında ayarlanır: onu
++       `#stdout` boşaltıldıktan ya da `#next` `Closed` döndürdükten sonra okuyun.
++   entry #request   verilen türde bir kanal isteği gönderir ve `reply` ile sunucunun yanıtını bekler
++       `channel.request(kind, reply)(writer => …)`, isteğin türe özgü alanlarını lambda aracılığıyla
++       yazar ve gönderir; `reply` true olduğunda sunucunun `CHANNEL_SUCCESS` ya da `CHANNEL_FAILURE`
++       yanıtına kadar bağlantıyı pompalar ve hangisi olduğunu döndürür; aksi takdirde
++       hemen `true` döndürür. `#exec` ve `#env` bunun üzerine kuruludur; sunucunun anlamadığı
++       bir istek `false` döndürür.
+
+% 2 1 0 13e2a0287d205bc210e400d27c423db5
+
+% 3 1 0 049d14e433bdf7b80eb685fb17314bb1
+
+% 4 1 0 1f509f0644f8bf5d1a7eac40ef642182
+
+% 5 1 0 0ee1484021f919ca1d449b887a8d9865
+
+% 6 1 0 007f21725e03a59c1483ea090fc62894
+
+% 7 1 0 0021d56d1a167c3b1b9face71fed3c2a
+
+% 8 1 0 00b8702f92139ec602b6102f1a893bbe
+
+% 9 1 0 030be7a53b26e9ee17a8c02b3011166d
+
+% 10 1 0 1fb840e2c19357fb1558e7757c010cc2
+
+% 11 1 0 063ef26b17341c1e0016267fe2129ba4
+
+% 12 1 0 12caad659b2edc51172dd3baa9d156fa
+
+% 14 1 0 18ef2dbb2b2743630e9d1d546ec0ed8b
+
+% 15 1 0 065d28df80b3d45b0481e2dad898dbd2
+
+% 16 1 0 1e20d7078640b6d104b3d8d014b3e4ae
+
+% 18 1 0 0c4643c1260325b216995b3294b3d55e
+
+% 19 1 0 07cf104622196b520522d8a1a76ea7bc
+
+% 0 1 0 0c92d7b01e634e971a00ae6c167d6a1b
+
+% 1 1 0 19426c72127320fc1a04ed17a77cfd20
+
+@ 0 33 0 19f2087423fa2b6107b4f58e6c5c0d05
++   entry #env   süreç için bir ortam değişkeni ayarlar; sunucu bunu yalnızca `AcceptEnv` izin veriyorsa uygular
++       Yanıtsız bir `env` isteğidir, bu yüzden sunucu her iki durumda da bir şey söylemez: sunucunun
++       `AcceptEnv` listesinde olmayan bir değişken sessizce düşürülür. `#exec`'ten önce gelmelidir.
++   entry #exec   sunucunun kabul etmesi gereken bir komutu başlatır
++       Yanıtlı bir `exec` isteği: bir `Text`, kullanıcının kabuğu tarafından yazıldığı gibi çalıştırılır; bir
++       guillotine `Command` ise argüman argüman tırnak içine alınır (`Invocable`). Sunucu reddederse
++       `RequestRefused(t"exec")` ile `Ssh.Error` bildirir; `ForceCommand` içeren bir
++       `sshd` ya da kısıtlı bir anahtar bunu yapar.
++   entry #write   sürecin standart girdisine yazar; pencere yoksa pencere bekler
++       Sunucunun penceresinden ve en büyük paket boyutundan büyük olmayan paketler hâlinde gönderilir;
++       pencere tükendiğinde `CHANNEL_WINDOW_ADJUST` için bağlantıyı pompalar. Bu arada gelen
++       olaylar `#next` için kuyruğa alınır. Kapalı bir kanala yazmak
++       hiçbir şey yapmaz.
++   entry #eof   sürecin standart girdisini sonlandırır
++       `CHANNEL_EOF`'u bir kez gönderir; ikinci bir çağrı ya da kanal kapandıktan sonraki bir çağrı
++       hiçbir şey yapmaz. Girdisini sonuna kadar okuyan bir komut — `cat`, `sort`, `tr` — bu gönderilene
++       kadar çıkmaz.
++   entry #next   süreçten gelen bir sonraki olay ya da kanal kapandığında ve hiçbir şey kalmadığında `Unset`
++       Önce kuyruktaki olaylar, ardından bağlantının ilettiği şey; bir olay gelene kadar pompalar.
++       `#stdout` bir kanalı tüketmenin olağan yoludur; `next` ise `Reply` ve `Signal` dahil
++       her olayı sırayla görmesi gereken bir protokol içindir.
++   entry #stdout   sürecin standart çıktısı, süreç bittiğinde biten tembel bir öbek zinciri olarak
++       Zorlandıkça bağlantıyı pompalayan bir `Chain[Data]`: `Stdout` öbekleri
++       verilir, `Stderr` öbekleri `#stderr` için saklanır ve zincir `Closed`'da biter.
++       Tembeldir, bu yüzden uzun süre çalışan bir komutun çıktısı geldikçe işlenebilir; onu sonuna kadar
++       zorlamak `#exitStatus`'u ayarlanmış bırakır.
++   entry #stderr   şimdiye kadar alınan standart hata öbekleri, sırayla
++       `#stdout` zorlandıkça (ya da `#next` çağrıldıkça) doldurulur; kanal kapandığında
++       tamamlanmış olur.
++   entry #close   kanalı kapatır; sunucu da kendi tarafını kapatana kadar sunucunun olaylarını boşaltır
++       `CHANNEL_CLOSE`'u (bir kez) gönderir ve sunucunun kendi kapatma iletisi gelene kadar pompalar; böylece
++       çıkış durumu kaydedilir ve taşıma katmanı paketler arasında, bir sonraki kanala hazır
++       bırakılır. `Session#channel` ve `Session#exec` bunu bir `finally` içinde çağırır.
+
+@ 0 1 0 10af5daf3e4956ea1b1f0b49eba57519
++ entry .Signer   bir kimlik kanıtı: kimlik doğrulama isteğini imzalayan, yüklenmiş bir özel anahtar ya da bir `ssh-agent`'ın tuttuğu bir anahtar
+
+% 1 1 0 16b87b9dfb5da7310f42ba2c0968ef46
+
+@ 0 7 0 09cd30f2e8881e2d0efca51d255b835e
++       `Transport#authenticate` ve bir `Ssh.Endpoint`'in aldığı şey: `#algorithm` sunucuya sunulan
++       imza algoritmasıdır (`ssh-ed25519`, `ecdsa-sha2-nistp256`,
++       `rsa-sha2-256`, …), `#blob` OpenSSH'in aktarım biçimindeki açık anahtar, `#sign` ise
++       sunucunun doğrulayacağı veri üzerindeki, RFC 4253 §6.6'nın tam imza blob'udur — önce algoritmanın adı,
++       ardından imza. Bu süreçteki bir anahtar üzerinde bir imzalayıcı
++       `Signer(key)` ile oluşturulur; bir ajanın tuttuğu anahtar üzerindeki imzalayıcı `Agent#identities`'ten gelir ve
++       anahtar ajandan hiç çıkmadan imzalar.
+
+% 2 1 0 114ddc8d8a0658fc09c0f26665257142
+
+% 3 1 0 0cb908e1256054e2082ce1614fa177f5
+
+% 4 1 0 156c8daa0159420707627acac9c7e978
+
+% 5 1 0 0c747457b4f859ac1952b613edd3cbda
+
+% 4 1 0 04122962340fd5a60b8db0cf6a4f440e
+
+% 5 1 0 08958a3d15fa774f078a287b87bccce7
+
+% 1 1 0 186ee4fc2e0ced620735883da98b3837
+
+% 0 1 0 0bc03ff50930604c02b4eb890cfce50d
+
+% 0 1 0 00723f135afde9b412a9b6e7e47e4609
+
+% 0 1 0 0ba8bd8d98e1db800c9ee9712452044d
+
+% 0 1 0 05f67b39eee70df11d2229d001abb1ea
+
+% 1 1 0 1631efa0804da6bc11d82f7ba331b595
+
+% 0 1 0 18d2eb270c44c5b90d7a21e1012175f9
+
+% 0 1 0 172773169de7a44e03b4f62955b93910
+
+@ 0 13 0 044d6e1a436f3f51134a2c029a36301b
++   entry .apply   bu süreçte tutulan bir özel anahtar üzerinde, `Identity`'si olan her şifre için bir imzalayıcı
++       `Signer(key: PrivateKey[cipher]^)`, şifrenin bir `Identity`'si (Ed25519,
++       `Ecdsa[256 | 384 | 521]` ya da `Rsa[2048 | 3072 | 4096]`) ve bir `KeyAlgorithm`'i olmasını ve
++       şifrenin kendisinin bağlamsal bir değer olarak bulunmasını gerektirir; anahtar bir sağlayıcıyla okunduğunda
++       bu kapsamdadır. Sonuç anahtarı yakalar. Bir RSA anahtarı `rsa-sha2-256` olarak imzalar;
++       SHA-1'li `ssh-rsa` sunulmaz. PEM'den okunan bir anahtar — PKCS#8, PKCS#1, SEC1 ya da
++       `openssh-key-v1`, şifrelenmemiş — onu tutmak için bir `Cloak` (`cloaks.heapCloak`) gerektirir.
++   entry #algorithm   sunucuya sunulan imza algoritmasının adı
++   entry #blob   OpenSSH'in aktarım biçimindeki açık anahtar; bir `known_hosts` ya da `authorized_keys` satırının türden sonra kodladığı biçimde
++   entry #sign   veri üzerindeki imza blob'u (algoritma adı, ardından imza)
++       Pratikte oturum tanımlayıcısı ve kimlik doğrulama isteği üzerinde. İmzalamayı reddeden bir
++       ajan boş bir blob verir; sunucu da bunu sıradan bir başarısızlık olarak
++       reddeder.
+
+@ 0 1 0 0a5217ce2c706a0001be12a30b311374
++ entry .Identity   bir şifrenin anahtarlarının bir kullanıcıyı SSH sunucusuna nasıl tanıttığı: algoritma adı ve imzanın aktarım biçimi
+
+% 1 1 0 0e3fa772873af32f111af86cef0b23cb
+
+@ 0 7 0 0e5a0715aa2149b20e96a7546fe4bcc4
++       RFC 4252 §7. Bir özel anahtarın olabileceği her şifre için bir örneği olan bir tür sınıfı:
++       `.ed25519` ham olarak (RFC 8709) `ssh-ed25519` şeklinde imzalar; `.ecdsa`,
++       `ecdsa-sha2-nistp256`, `-nistp384` ya da `-nistp521` olarak, `r` ve `s` değerlerini `mpint` olarak (RFC
++       5656 §3.1.2), eğrisinin eşleştiği özet altında imzalar; `.rsa` ise `rsa-sha2-256` olarak
++       imzalar (RFC 8332). Her örnek şifresini kapsamdaki `Ssh.Provider`'dan celbeder, bu yüzden bir
++       ECDSA anahtarı, ortalıkta hangi `Signature.Digest` olursa olsun doğru özet altında imzalar.
++       Given'lar companion nesnesindedir, bu yüzden `Signer(key)` onları içe aktarma olmadan bulur.
+
+% 1 1 0 176a918dabb9a3be0c6a1c0c124b9ef5
+
+@ 0 10 0 1f5da3d522b78cc91f87227830ec07dd
++   entry .ed25519   `Ed25519` anahtarları için `Identity`: `ssh-ed25519`, ham 64 baytlık imza
++       Kapsamda bir `Ssh.Provider` gerektirir.
++   entry .ecdsa   `Ecdsa[256]`, `Ecdsa[384]` ve `Ecdsa[521]` anahtarları için `ecdsa-sha2-nistp*` olarak `Identity`
++       Sağlayıcının DER `SEQUENCE { r, s }` değeri, SSH aktarım biçiminin gerektirdiği gibi iki `mpint`
++       olarak yeniden kodlanır; özet eğriye göre SHA-256, SHA-384 ya da SHA-512'dir. Kapsamda bir
++       `Ssh.Provider` gerektirir.
++   entry .rsa   `Rsa[2048]`, `Rsa[3072]` ve `Rsa[4096]` anahtarları için `rsa-sha2-256` olarak `Identity`
++       PKCS#1 v1.5 üzerinde SHA-256. Kapsamda bir `Ssh.Provider` gerektirir.
++   entry #algorithm   kimlik doğrulama isteğinin taşıdığı imza algoritmasının adı
++   entry #sign   verilen özel anahtarla, algoritmanın aktarım biçiminde, veri üzerindeki imza
+
+@ 0 1 0 08b28036c2a7fc980ee6bd8dc0fa4910
++ entry .Agent   bir `ssh-agent` istemcisi: ajanın tuttuğu anahtarları listeler ve onları hiç görmeden onlarla imzalar
+
+% 1 1 0 0c2b01ad0713c0ea0a49fe503857f644
+
+@ 0 4 0 1e87b703a788570a010003cecf59fd32
++       `Agent(path)` ajana `path`'teki Unix alan soketi üzerinden ulaşır — bu,
++       `SSH_AUTH_SOCK` ortam değişkeninin adlandırdığı yoldur — ve draft-miller-ssh-agent konuşur: her
++       işlem, yeni bir bağlantı üzerinden bir istek ve bir yanıttır. Bir
++       `Socket.Backend` (`socketBackends.javaBaseSockets`) ve `Diagnostics` gerektirir.
+
+% 2 1 0 17af3a2bb7c56a59087fe0855b4a97b8
+
+% 3 1 0 15a1551b84852f9118dd60621c846f25
+
+% 4 1 0 0ccdc8000dfc69b60d263a795c6529c4
+
+% 5 1 0 0c4b39e83ad3782c05bd56bc687f32e9
+
+% 6 1 0 1bfb88024adb2e8c0b5385bcf3db9fdb
+
+% 7 1 0 13a57d6528fa34ab151fbe73dbb0d569
+
+% 1 1 0 12a3314cbed13efc075d2d240f9c888e
+
+% 0 1 0 112891b88b3d9232001e5e91403981f0
+
+% 0 1 0 127066072c4c0ec6031c045b2e5211b8
+
+% 1 1 0 0028d7d0b6e2e8db0d06262062a3f05b
+
+@ 0 3 0 0c02dbdd2a3f8c3619ddd3ba89e8157e
++       Ulaşılamayan, anahtarlarını listelemeyen, bağlantıyı kapatan ya da hatalı bir uzunluk
++       gönderen bir ajan `Agent(detail)` ile `Ssh.Error` bildirir. `Ssh.Credentials.agent`,
++       yalnızca bir URL verilen taşıma katmanları için bir ajanı bir `Credentials` olarak sarar.
+
+% 1 1 0 1410b70faf729f560d4c2e2e8e4a5d8f
+
+% 1 1 0 1691a3718b2060b309c67ecde5ae7a29
+
+@ 0 6 0 1dcd79437e038a5207e66bcfa3cedb21
++   entry #identities   ajanın tuttuğu anahtarlar; her biri ajana başvuran bir `Signer` olarak
++       Bir `Tactic[Ssh.Error]` alır. Her imzalayıcının `algorithm` değeri anahtarın türüdür; ancak
++       bir `ssh-rsa` anahtarı `rsa-sha2-256` olarak sunulur ve ajandan bir bayrakla SHA-256
++       imzası istenir; `blob` değeri ajanın listelediği biçimiyle anahtardır; `sign` ise bir
++       imzalama isteği gönderir ve ajanın tam imza blob'unu ya da ajan reddederse boş bir blob döndürür
++       (böylece sunucu onu sıradan bir başarısızlık olarak reddeder).
+
+@ 0 1 0 0b2bc8a1c8b63b220804a88a7b03a3d2
++ entry .Invocable   bir değerin, bir SSH sunucusunun kabuğunun çalıştırdığı komut satırına nasıl dönüştüğü
+
+% 1 1 0 0abfbd7c4000666f0439639a09ab88b2
+
+@ 0 4 0 12000dd6bd44612d1bbbef7118745753
++       RFC 4254 §6.5, bir `exec` isteğinin komutunu kullanıcının kabuğuna iletir. Bir `Text` yazıldığı
++       gibi çalıştırılır (`.text`), böylece kabuk onu yorumlar; `sh"…"`'dan gelen bir guillotine `Command`
++       ise argüman argüman tırnak içine alınır (`.command`), böylece içinde boşluk ya da kabuk
++       karakteri bulunan bir değer, yerelde olacağı gibi tek bir argüman olarak kalır.
+
+% 2 1 0 160be210235950581e870fcb4f6c7603
+
+% 3 1 0 02cd1f2771e0df94141f5ca88c2cfe4e
+
+% 0 1 0 19575a63e052847619852b0d975f8758
+
+% 0 1 0 09d2336a757a0f9b1e20c4565c5d3378
+
+% 0 1 0 029f7f47b39946cf0a750a445c3f1381
+
+% 1 1 0 05d7daee60aa48fc02018f7b30724df9
+
+@ 0 7 0 013306916b6a603104184a089362ee75
++       `Session#exec` ve `Channel#exec` herhangi bir `Invocable` değeri alır. Örnekler
++       companion nesnesindedir, bu yüzden içe aktarma gerekmez.
++   entry .text   bir `Text`, uzak kabuğun yorumlaması için yazıldığı gibi komut satırıdır
++   entry .command   bir guillotine `Command` argüman argüman tırnak içine alınır, böylece argümanlar yeniden bölünmez
++       `Command`'in kendisi yerine `[command <: Command]` olarak sınırlanmıştır, çünkü `sh"…"`
++       çalıştırılabilir dosyasının adıyla inceltilmiş bir `Command` verir.
++   entry #line   bir değer için komut satırı
+
+@ 0 1 0 15777f1e6d89f2e60024d1be837386df
++ entry .KnownHosts   OpenSSH'in `known_hosts` dosyası: her ana makinenin daha önce sunduğu anahtar ve şimdi sunulan bir anahtar hakkındaki karar
+
+% 1 1 0 0f83dc6e9dc74b1e1cef17fec8b7bce1
+
+@ 0 8 0 1c8887a0aafe1bd60984c1bde8f66e7a
++       `KnownHosts(text)` dosyanın satırlarını — `hosts type base64 [comment]`; burada
++       `hosts`, `*` ve `?` joker karakterleri, `!` olumsuzlaması ve varsayılan olmayan bir port için
++       `[host]:port` içeren, virgülle ayrılmış bir örüntü listesidir ya da karma bir `|1|salt|hash` girdisidir (ana makine adının
++       tuz altındaki HMAC-SHA1 değeri); isteğe bağlı olarak başlarında `@revoked` ya da
++       `@cert-authority` bulunur — `#entries` içine ayrıştırır; yorumları ve anahtar olmayan satırları
++       OpenSSH'in atladığı gibi atlar. `#verify` ana makine anahtarı denetiminin tamamıdır: bir ana makine, port, anahtar
++       türü ve sunucunun sunduğu anahtar için anahtarın `Known`, `Changed` (her SSH kullanıcısının büyük harflerle
++       okuduğu uyarı), `Unknown` ya da `Revoked` olup olmadığı.
+
+% 2 1 0 17ca206b01d450fa1f3547d369632578
+
+% 0 1 0 1720e2e8c4ef9f5412ebc0f8ad1cbd33
+
+% 1 1 0 1102363ac460b3a9166ac8fe16ad51c3
+
+% 2 1 0 0d3d1cd40cc7dbeb0bd0655fbe8e377f
+
+% 1 1 0 0ca12eff289b0eaf0c7db8af9b3a72f1
+
+% 1 1 0 08523b61cabc55b8031ce33d4330dd85
+
+% 2 1 0 02517437717415010d102ae6d87cd432
+
+% 0 1 0 1ec2f892c862419318567fdf2818c523
+
+% 0 1 0 13f875df8efcc5eb09cd608dd5301f10
+
+% 0 1 0 1ba7c810812aaaa31d529f99f410daf5
+
+% 0 1 0 1d1efced66b3c7b8079678b5320d85e3
+
+% 0 1 0 1a2e2f0d43881a0708d4d680b2689fb3
+
+% 1 1 0 08c68627b91f2b03192be11f7bd7ef68
+
+% 0 1 0 0409e58ce448c7c402709032b6c1e518
+
+% 0 1 0 0f8add520d82583c01dc3d6ee67726ac
+
+% 0 1 0 1b31d35b7301d15d161dc9921117a7ef
+
+% 0 1 0 18c55af9f402553a06b400dea551c5a0
+
+% 0 1 0 1266d4724a675d8d0a58b003795fd5f6
+
+% 0 1 0 15fcf97e1010285902f5b7a41d8f9528
+
+% 0 1 0 0a03e00f31c91e46163957798544db86
+
+% 1 1 0 16a4087ea732ec1b035120fe3fa17bc4
+
+@ 0 8 0 098f5acade917f7c13142ceaed794a9c
++       Ana makine adları büyük/küçük harf duyarsız olarak ve satırdaki herhangi bir takma adla eşleşir; varsayılan olmayan bir port
++       yalnızca köşeli parantezli girdisiyle eşleşir. Karma bir girdiyi eşlemek, HMAC için kapsamda bir `Crypto`
++       (`providers.javaBaseProvider`) gerektirir. Anahtar, OpenSSH'in kendi blob'u olarak karşılaştırılır
++       — türden sonraki base64 alanı; taşıma katmanının aldığı ve
++       `OpenSsh.publicKey`'in okuduğu şey budur —, bu yüzden her anahtar türünden bir girdi kodu
++       çözülmeden karşılaştırılabilir. `Ssh.HostKeys.knownHosts` ve `Ssh.HostKeys.trustOnFirstUse` bir
++       `KnownHosts`'u bir `Transport`'un başvurduğu ana makine anahtarı politikasına dönüştürür; `.line` yeni kabul edilen
++       bir anahtar için bir satır yazar.
+
+% 1 1 0 1466cd754f16fa5a0db304291aafc641
+
+@ 0 7 0 085bef0623b9394611bfb8c4d64076ba
++   entry .Verdict   sunulan bir anahtarın dosya açısından ne olduğu: `Known`, `Unknown`, `Changed` ya da `Revoked`
++       `Known`: ana makine için yetkili olmayan bir girdi bu anahtarı taşır. `Changed`: ana makinenin
++       bu anahtarın türünde girdileri vardır, ancak bu anahtar yoktur. `Unknown`: ana makinenin bu türde
++       hiç girdisi yoktur ya da hiç girdisi yoktur. `Revoked`: dosyada başka ne olursa olsun, bir `@revoked` girdisi
++       bu anahtarı taşır. Bir `@cert-authority` girdisi düz bir anahtara değil, sertifikalara
++       kefil olur, bu yüzden bir anahtarı asla `Known` yapmaz.
++   entry .Host   bir satırın ana makine belirtimi: adlandırdığı örüntüler ya da onları arkasına gizlediği karma
+
+% 1 1 0 197b1bc39d439b95037f3808e8937e8e
+
+@ 0 10 0 0429ce26247efa9f1be0d6483df5d406
++         `Patterns(patterns)`, virgülle ayrılmış listeyi yazıldığı gibi tutar — `github.com`,
++         `*.internal`, `!bad.internal`, `[example.com]:2222` —; `Hashed(salt, hash)` ise
++         bir `|1|salt|hash` girdisini tutar; bu girdi, ana makine bilinene kadar hangi ana makineyi adlandırdığı hakkında
++         hiçbir şey açığa vurmaz.
++     entry #matches   ana makine ve portun adlandırılıp adlandırılmadığı: bir glob eşleşir, hiçbir olumsuzlama dışlamaz ya da HMAC uyuşur
++         22 numaralı port yalın ana makine adıyla eşleşir; diğer her port yalnızca `[host]:port`
++         biçimiyle eşleşir. Örüntüler `KnownHosts.glob` ile büyük/küçük harf duyarsız olarak eşlenir; karma bir girdi
++         köşeli parantezli adın tuz altındaki HMAC-SHA1 değeri hesaplanarak eşlenir; bu,
++         kapsamda bir `Crypto` gerektirir.
++   entry .Entry   dosyanın tek bir satırı: işaretçisi, ana makinesi, anahtar türü, anahtar blob'u ve yorumu
+
+% 1 1 0 178750f07fadd89213f457ad2bf3e29a
+
+@ 0 23 0 1ae379251af4ccf9092c9f9eddc0dcff
++         Anahtar OpenSSH'in kendi blob'u olarak tutulur, böylece her türden sunulan bir anahtarla
++         karşılaştırılabilir ve tam okunduğu gibi yeniden kodlanabilir.
++     entry #marker   `@revoked`, `@cert-authority` ya da düz bir girdi için `Unset`
++     entry #host   ana makineyi adlandıran örüntüler ya da karma
++     entry #keyType   satırın adlandırdığı biçimiyle anahtarın türü: `ssh-ed25519`, `ecdsa-sha2-nistp256`, `ssh-rsa`
++     entry #key   base64'ten kodu çözülmüş anahtar blob'u; kendi türüyle başlar ve bu satırınkiyle aynı olmalıdır
++     entry #comment   satırın anahtardan sonraki kalanı ya da `Unset`
++     entry #revoked   işaretçinin `@revoked` olup olmadığı
++     entry #authority   işaretçinin `@cert-authority` olup olmadığı
++   entry .apply   bütün bir dosyanın metnini ayrıştırır; yorumları ve anahtar olmayan satırları atlar
++       Ayrıştırılabilir her satır için dosya sırasında bir `Entry`. base64'ünün kodu çözülemeyen ya da
++       blob'u satırın adlandırdığı türle başlamayan bir satır anahtar değildir ve OpenSSH'in atladığı gibi
++       atlanır.
++   entry .entry   tek bir satırı ayrıştırır; boşsa, yorumsa ya da anahtar değilse `Unset`
++       Alanlar boşluklardan bölünür; baştaki bir `@…` sözcüğü işaretçidir; ana makine, tür ve
++       base64 ardından gelir ve sonrasındaki her şey yorumdur. Tuzu ya da karması kodu çözülemeyen
++       karma bir ana makine `Unset`'tir.
++   entry .glob   OpenSSH'in ana makine adlarını eşlediği gibi büyük/küçük harf duyarsız eşlenen, `*` ve `?` içeren kabuk tarzı bir glob
++       `KnownHosts.glob(t"*.example.com", t"Git.Example.COM")` `true`'dur. Aynı eşleyici
++       `SshConfig`'in `Host` örüntülerine de hizmet eder.
++   entry .line   bir ana makine ve anahtarı için, `ssh-keyscan`'in yazdığı biçimde bir `known_hosts` satırı
++       `KnownHosts.line(hostname, port, keyType, key)`: 22 numaralı port için yalın, diğer portlar için
++       portuyla birlikte köşeli parantez içinde ana makine, ardından tür, ardından base64 olarak anahtar blob'u.
+
+% 2 1 0 174bce05116aeea90b069ed6883d2f21
+
+% 3 1 0 18217f72b9ea9dde01a3d819dadea695
+
+% 1 1 0 1387f6bcc1070d071a8a9f69b8395044
+
+% 2 1 0 12fd99b76c399c410cfe8e16f6230575
+
+% 0 1 0 06351ef421f72ea6001b4be16dcf8793
+
+% 0 1 0 087560863082bdd213bf479d86b428a1
+
+% 0 1 0 01395b8b0158425311975a8cbf5312a9
+
+% 1 1 0 0d1daf4794baa17b14b14c58efaf90b8
+
+@ 0 9 0 0077b2b359e30e4f1a0a33f31770ecfb
++   entry #entries   dosyanın girdileri, dosya sırasında
++   entry #lookup   bir ana makineyi ve portu (varsayılan olarak 22) adlandıran, iptal edilmiş olsun olmasın girdiler, dosya sırasında
++       Karma girdiler için bir `Crypto` gerektirir. Yetkili girdiler dahildir; `#verify` onları
++       süzer.
++   entry #verify   ana makinenin OpenSSH blob'u olarak sunduğu bir anahtar hakkındaki karar
++       `verify(hostname, port, keyType, key)`: `@revoked` olarak işaretlenmiş eşleşen herhangi bir girdi
++       anahtarı taşıyorsa `Revoked`; değilse iptal edilmemiş, yetkili olmayan herhangi bir girdi
++       onu taşıyorsa `Known`; değilse ana makinenin anahtarın türünde bir girdisi varsa `Changed`; değilse `Unknown`.
++       Karma girdiler için bir `Crypto` gerektirir.
+
+@ 0 1 0 15bd07e3fe399f271bc904a3f93754e6
++ entry .SshConfig   bir istemcinin bir ana makineye kullanıcının kendi `ssh`'i gibi ulaşmak için ihtiyaç duyduğu `~/.ssh/config` bölümü
+
+% 1 1 0 0566ab1b5516d8251f8a517210894eec
+
+@ 0 8 0 065f0376957362201075a93fa9053444
++       `SshConfig(text)`, dosyanın `Host` bloklarını — `KnownHosts.glob`'un eşlediği gibi `*`, `?` ve `!`
++       içeren örüntüler — ve bunların içinde `HostName`, `User`, `Port` ve
++       `IdentityFile` değerlerini, `Keyword value` ya da `Keyword=value` yazımlarından biriyle okur. `#resolve`,
++       kullanıcının adlandırdığı biçimiyle bir hedef için bağlanılacak ana makineyi, kullanıcıyı,
++       portu ve kimlik dosyalarını yanıtlar; OpenSSH'te olduğu gibi elde edilen ilk değer kazanır
++       (bu yüzden özel bloklar `Host *`'tan önce gelir), ancak her `IdentityFile`
++       birikir. `HostName` ve `IdentityFile` içindeki `%h`, verilen ana makineye genişler; `~`
++       ise ev dizinini bilen çağırana bırakılır.
+
+% 2 1 0 03069dac618cc8b11ca8205b30fa8d7d
+
+% 3 1 0 1a53a6ac9bb601dd0d503d34fa24cab3
+
+% 0 1 0 17d4247d18ab8826183bea09eee7bc11
+
+% 0 1 0 10ecaddebc9914210192044103bfb7a7
+
+% 0 1 0 12d5e2bd019cbdac12ddb3ea9930042c
+
+% 0 1 0 1493fbab4a8859fb0c101a3f172eba44
+
+% 0 1 0 0df89ae07bf1967509c58a941f482fe5
+
+% 0 1 0 06f823fead74faaa12e2ac307262fa05
+
+% 0 1 0 0742b5d0ef360036150a82675e5b68a3
+
+% 0 1 0 1d56c64f1e4133c90207c15b323097ff
+
+% 0 1 0 18e5c74240e608b60f83c8c69fdcd92d
+
+% 0 1 0 10326529cd821dd11f4b495b4d1d7d9a
+
+% 0 1 0 1ccd839a765b96ab11ae7b25c1d26056
+
+% 0 1 0 0523b0609d920335007048adaea86898
+
+% 1 1 0 027ab906eee0254000d6127d649f3cbb
+
+% 0 1 0 0e325e9c37903c9d0a42346764aa661e
+
+% 0 1 0 00583d8d88f947201da4223d6599b9a3
+
+% 0 1 0 08c692d3bb86dfd902aede75b87a87e3
+
+% 0 1 0 0bca67c251d3fb151b01e116b12785ad
+
+% 0 1 0 0a02b6e993959a5a005b5025e415c975
+
+% 0 1 0 1a7c27f86ca25c3411fb2d5d9255e154
+
+% 1 1 0 0042836c15661a8907855348a4744dc8
+
+@ 0 3 0 10ce305d3a755f25097850ccbc820003
++       `Match` blokları, `Include` ve diğer tüm anahtar sözcükler yorumlanmaz: bir `Match`
++       bloğunun içeriği tamamen atlanır ve bir `Host` bloğu içindeki bilinmeyen bir anahtar sözcük
++       yok sayılır. `Ssh.Endpoint#resolved` bir yapılandırmayı bir uç noktaya uygular.
+
+% 0 1 0 1736e843b109aad41307ea2791d94a8a
+
+@ 0 1 0 09895b457a469fea04c2efabe9aca5c3
++   entry .Resolution   yapılandırmanın bir ana makine hakkında söyledikleri: ana makine adı, kullanıcı, port ve kimlik dosyaları
+
+% 1 1 0 024f10006ba92b19129bf740815049d6
+
+@ 0 8 0 124c1ff57bf02f1e1439584c87ad3b38
++         `SshConfig#resolve` tarafından döndürülür. `hostName` verilen ana makineye, `port`
++         22'ye geri düşer; hiçbir blok kullanıcı ayarlamadığında `user` `Unset`'tir ve bu durumda
++         onu çağıran sağlar.
++     entry #hostName   bağlanılacak ana makine: `%h` genişletilmiş ilk `HostName` ya da ana makinenin kendisi
++     entry #user   ilk `User` ya da `Unset`
++     entry #port   sayı olan ilk `Port` ya da 22
++     entry #identityFiles   her `IdentityFile`, sırayla; `%h` genişletilmiş, `~` yazıldığı gibi
++   entry .Block   bir `Host` bloğu: uygulandığı örüntüler ve ayarları, küçük harfe çevrilmiş, sırayla
+
+% 1 1 0 1b07749399a1886a19f2ca6afc89b141
+
+@ 0 19 0 13e1241f964ff439002eb480fb2a8119
++         İlk `Host` satırından önceki anahtar sözcükler, her yerde geçerli olan `*` örüntülü bir blok
++         oluşturur ve önce gelir. Anahtar sözcük adları küçük harfe çevrilir, böylece `HostName` ve
++         `hostname` aynı ayardır; değerler yazıldığı gibi tutulur.
++     entry #patterns   bloğun ana makine örüntüleri; olumsuzlama için `!` ile
++     entry #settings   bloğun `(keyword, value)` çiftleri; anahtar sözcük küçük harfe çevrilmiş, dosya sırasında
++     entry #matches   bir ana makinenin bir örüntü tarafından adlandırılıp hiçbiri tarafından dışlanmadığı
++   entry .apply   bir yapılandırma dosyasının metnini bloklarına ayrıştırır
++       Boş satırlar ve `#` yorumları atlanır; `Keyword value`, `Keyword=value` ve
++       `Keyword = value` biçimlerinin hepsi okunur; bir `Match` satırı, örüntüsüz bir blok başlatır;
++       hiçbir şey onunla eşleşmez, bu yüzden içeriği yok sayılır.
++   entry #blocks   `Host` blokları, dosya sırasında; herhangi bir `Host`'tan önceki ayarlar için örtük `*` bloğuyla başlar
++   entry #values   bir ana makine için bir anahtar sözcüğün her değeri, elde edildiği sırayla
++       `config.values(t"work", t"IdentityFile")`: anahtar sözcük, örüntüleri ana makineyle eşleşen her blokta,
++       dosya sırasında, büyük/küçük harf duyarsız olarak eşlenir. `#resolve`, `HostName`, `User` ve `Port` için
++       ilkini alır; `IdentityFile` için hepsini.
++   entry #resolve   bir ana makine için ana makine adı, kullanıcı, port ve kimlik dosyaları
++       İlk `HostName` (`%h` ana makineyle değiştirilmiş olarak) ya da ana makinenin kendisi; ilk
++       `User` ya da `Unset`; sayı olarak ayrıştırılan ilk `Port` ya da 22; ve `%h` değiştirilmiş olarak
++       her `IdentityFile`.
+
+@ 0 1 0 0a8f6116a55e2b7511335e1896fa73f5
++ entry .Wire   RFC 4251 §5'in SSH aktarım kodlaması: alan türleri üzerinde bir `Reader` ve bir `Writer`
+
+% 1 1 0 0d7d457c5c46a9b5185578c01e932fb5
+
+@ 0 6 0 1cab74c9f89a8b91024622dd323ca5b8
++       Taşıma, kimlik doğrulama ve bağlantı protokollerinin her iletisi birkaç alan türünden oluşan bir
++       dizidir: bir `byte`, bir `boolean`, big-endian bir `uint32` ya da `uint64`, uzunluk
++       önekli bir `string` (ikili ya da UTF-8 `text`), ikiye tümleyen bir `mpint` ve
++       virgülle ayrılmış bir `name-list`. Bir `Wire.Writer` bunları bir iletinin `data` değerinde biriktirir;
++       bir `Wire.Reader` ise bir ileti üzerinde onları geri okuyan bir imleçtir ve kısa ya da
++       aşırı büyük bir iletiyi `Wire.Error` olarak bildirir.
+
+% 2 1 0 07d9976bc59aad20131b3a67706fc5a9
+
+% 3 1 0 04c4f44dbd7e55bf160cd1562a27d301
+
+% 4 1 0 02eb8ff76e05ad3517e7c3912f2daba7
+
+% 5 1 0 083618f6c769f89a11ffd41e0fb8da02
+
+% 0 1 0 1b1bf3b11b93e3a70a2d7a50c984b431
+
+% 0 1 0 19c394c73fed1efc1544307a16590b32
+
+% 0 1 0 1e6047e9fb1d7e5e15eac36bdc269670
+
+% 0 1 0 0377579f7408414d12cce3e2ad0a1081
+
+% 0 1 0 07dad37cb453d0461e0ab6fa59ac51d4
+
+% 0 1 0 1854b52facaa71fd0178238145ab010f
+
+% 0 1 0 02abbe5584e5ad171e25ca49b8b9e2da
+
+% 0 1 0 03f4eeba9b8535b80618a3b577634634
+
+% 0 1 0 1d69ecaa3b6b166e0b7b9514db4538c3
+
+% 0 1 0 17693b51efb193f0153650ef0d02e81d
+
+% 0 1 0 01efec4ddb56b060037c09c686a123bb
+
+% 1 1 0 1f813a6427e0e89519fc50a0d7100138
+
+@ 0 9 0 0e4f76cfc7583c76048a9fd2c2a482f0
++       Okuyucu ve yazıcının ikisi de `caps.Mutable`'dır, bu yüzden yerel, tek sahipli değerlerdir:
++       bir okuyucunun metotları `update` metotlarıdır ve her okuma bir `Tactic[Wire.Error]`
++       ve `Diagnostics` alır. Taşıma katmanı bir `Wire.Error`'ı `Ssh.Error` içine `Malformed` olarak,
++       `ssh-agent` istemcisi ise `Agent(detail)` olarak katlar.
++   entry .Limit   bir okuyucunun kabul ettiği en büyük alan: 16 MiB
++       SSH paketleri pratikte en fazla 256 KiB'tır (RFC 4253 §6.1, 32 KiB'ın kabul edilmesini
++       gerektirir), bu yüzden bunun ötesindeki bir uzunluk bozuk ya da düşmanca bir iletidir ve herhangi bir şey
++       ayrılmadan önce `Oversized` olarak bildirilir.
++   entry .Error   bir ileti alanlarının iddia ettiğinden daha kısa, daha uzun ya da daha tuhaf olduğunda bir `Wire.Reader` tarafından bildirilir
+
+% 1 1 0 0a6834c31b97989f05713b19c5fb4542
+
+@ 0 3 0 073a36b88d1fa89a14927390eaa049f1
++         Hata `↯/s.122.1`: _could not decode the SSH message because …_; neden sona eklenir.
++         Her okumanın aldığı `Tactic[Wire.Error]` aracılığıyla bildirilir, bu yüzden okuyucunun kendisi
++         hiçbir şey yakalamaz.
+
+% 2 1 0 06ea74af5a0c7c5806cf716c293110e4
+
+% 3 1 0 08987da35ec9a7531a54c15540602a37
+
+% 4 1 0 013f24e9a705bd531483eb51382f3f9b
+
+% 3 1 0 132131ca82e09cbe129279f9d140d3b7
+
+% 0 1 0 0296bbd438c41f291804b43f81a9fc92
+
+% 0 1 0 14380b4002e94fe61c4aae6edb005461
+
+% 0 1 0 184ad7f1307e5a7a0d7716ec073faa4b
+
+% 1 1 0 1fb55ea3cdc7e57e050454a95b6760bc
+
+@ 0 2 0 088cedb5350b40cd0334f616dbf26dfc
++     entry .communicable   her `Reason`'ı iletisi olarak gösterir
++     entry .Reason   `Truncated`, `Oversized(length)`, `Trailing(count)` ya da `Negative`
+
+% 1 1 0 109fb90510dc90b507fbcc13258adfdd
+
+@ 2 1 0 038dcffcc4dd87730b2e8b484db3fe76
++         column  Durum
+
+% 3 1 0 06679ddfc77f46cf0f12ec6fa5598da5
+
+@ 4 2 0 04e1487e8667c0d1139ceea0cd705456
++         column  İleti
++         column  Not
+
+% 0 1 0 0a12bd7ae463ba1d0df249d5aacf6762
+
+@ 0 2 0 1d6433a0fcfff45b1cfaf03e7ad6c769
++         row  `Oversized(length)`  2  _a field claimed a length of `length` bytes_  `Wire.Limit` ötesinde
++         row  `Trailing(count)`  3  _`count` bytes followed the end of the message_  `Reader#end`'den
+
+% 0 1 0 18d39ac9dd1e39731644f7e7ea143139
+
+% 1 1 0 152c4e8fd08257f602eff6c0cfffa8dc
+
+@ 0 2 0 09b938a0207ff02f0db4887bd3e0a62d
++     entry #reason   iletinin kodunun neden çözülemediği
++   entry .Reader   bir ileti üzerinde, sınırları denetlenerek her seferinde bir alan okuyan bir imleç
+
+% 1 1 0 1431fcbe21ed3c2e1c048d06ab12acd3
+
+@ 0 5 0 0a4118b9e52293e40fef81777528dce0
++         `Wire.Reader(data)` ilk bayttan başlar. Her okuma imleci ilerletir ve ileti alandan önce
++         biterse (`Truncated`) ya da bir uzunluk öneki `Wire.Limit`'i aşarsa (`Oversized`),
++         herhangi bir şey ayrılmadan önce `Wire.Error` bildirir.
++         Bir `Reader` `caps.Mutable`'dır: okumaları `update` metotlarıdır ve onu oluşturan
++         kod tarafından tüketilmelidir.
+
+% 2 1 0 1e2661a656db0fae0eee5f3e290bcd3e
+
+% 3 1 0 0a26f741cae41e161d1f99e29e01ad1e
+
+% 2 1 0 12e155153954ac4514590ff8b945257a
+
+% 3 1 0 1ebba5fbef5d91101d17cdfacefec595
+
+% 3 1 0 079af4869c213e840ab51975ecb3e25a
+
+% 0 1 0 18edc8fa67da6713007100a2aa5ef15c
+
+% 0 1 0 0313cbdfbee104cc10b5ead2039115ba
+
+% 0 1 0 09b39bd8a3c7cda911e807ae062d9f93
+
+% 0 1 0 152be6482e97d766150ced5d0a1e0bd7
+
+% 0 1 0 0864b3ecddc6e5051482f5fb6b18e6c1
+
+% 0 1 0 107ec2e37f0377ab014eb7db4ae0a026
+
+% 0 1 0 042d8a1607fb7ee60075da628fe8530a
+
+% 1 1 0 0b3d0c76b6428c931dd76059f0c060ae
+
+@ 0 17 0 19626dae32bd6eb1116a33ced7028962
++     entry #remaining   henüz okunmamış baytlar
++     entry #finished   her baytın okunup okunmadığı
++     entry #byte   bir bayt
++     entry #boolean   bir bayt; sıfır değilse `true`
++     entry #uint32   `Int` olarak big-endian 32 bitlik bir tamsayı (bu yüzden `0xffffffff`, `-1` olarak okunur)
++     entry #uint64   `Long` olarak big-endian 64 bitlik bir tamsayı
++     entry #string   bir `uint32` uzunluk, ardından o kadar bayt
++         Protokolün ikili `string` türü: bir anahtar blob'u, bir imza, bir paketin kanal verisi.
++     entry #bytes   uzunluk öneki olmadan sonraki `count` bayt: 16 baytlık KEX çerezi gibi sabit boyutlu bir alan
++     entry #text   UTF-8 olarak kodu çözülmüş bir `string`
++         Hizmet adları, kullanıcı adları, algoritma adları ve komut satırlarının hepsi `text`'tir.
++     entry #mpint   ikiye tümleyen big-endian bir tamsayı tutan bir `string`, `BigInt` olarak; boş dize sıfırdır
++     entry #names   virgülle ayrılmış adlardan oluşan bir `text`, liste olarak; boş metin `Nil`'dir
++         Bir `KEXINIT`'in algoritma alanlarının ve bir `USERAUTH_FAILURE`'ın yöntemlerinin `name-list`'i.
++     entry #rest   biçimi kendisinden önce gelene bağlı olan bir yük için henüz okunmamış her şey
++     entry #end   iletinin tamamen tüketildiğini doğrular; aksi takdirde `Trailing(count)` bildirir
++   entry .Writer   `data` değeri o ana kadarki ileti olan, biriktiren bir ileti yazıcısı
+
+% 1 1 0 028028395c74714e1e067c2e71c79a5d
+
+@ 0 3 0 15daee1c7f1e72d300b543ac88b38c6d
++         `Wire.Writer()` boştur; her metot bir alan ekler ve `#data`, yazılan her şeyin yeni bir
++         kopyasıdır. Bir `Writer` `caps.Mutable`'dır, bu yüzden tek bir kod parçası tarafından kurulan ve
++         okunan yerel bir değerdir.
+
+% 2 1 0 12d9b7f95436bda11a21eb931820b3a5
+
+% 3 1 0 13da73a9948731b307fa5d07be8d13bc
+
+% 0 1 0 01e7fb8b2ea0f1ec00c5c82c3f525d26
+
+% 2 1 0 1df30285af365cb615fdd0495060e93c
+
+% 0 1 0 165b2243b55551410e9ef62ee9f2e1f7
+
+% 0 1 0 1bff1c90cd4b80d60481982cba95a224
+
+% 0 1 0 04ee216ed39e164c04f563588957991c
+
+% 0 1 0 19fe402fc8f85b9507bfe95b2e973d86
+
+% 1 1 0 045642b1f9d0b9de11d168b780b1836a
+
+@ 0 15 0 13f5918790b8d53811a75f3e81719770
++     entry #length   şimdiye kadar yazılan baytlar
++     entry #byte   bir bayt
++     entry #boolean   bir bayt: `true` için `1`, `false` için `0`
++     entry #uint32   big-endian 32 bitlik bir tamsayı
++     entry #uint64   big-endian 64 bitlik bir tamsayı
++     entry #string   bir `uint32` uzunluk, ardından baytlar
++     entry #bytes   uzunluk öneki olmadan baytlar: sabit boyutlu bir alan ya da zaten kodlanmış bir ileti
++         `Session` bir komutun çıktı öbeklerini bununla birleştirir; taşıma katmanı da bir iletiyi
++         başka bir iletinin içine (imzalanan kimlik doğrulama isteği) bununla gömer.
++     entry #text   UTF-8 olarak, uzunluk önekli metin
++     entry #mpint   en kısa ikiye tümleyen biçimde, uzunluk önekli bir `BigInt`; sıfır boş dizedir
++         RFC 4251'in öngördüğü gibi: en üst biti ayarlanmış pozitif bir sayı başına sıfır
++         baytı alır (`0x80`, `00 80` olarak kodlanır), negatif bir sayı ise ikiye tümleyenini.
++     entry #names   virgüllerle birleştirilmiş, uzunluk önekli metin olarak bir ad listesi
++     entry #data   şimdiye kadar yazılan her şey, yeni bir `Data` olarak

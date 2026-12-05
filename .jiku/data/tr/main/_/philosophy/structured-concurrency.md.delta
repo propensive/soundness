@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 6 0 06d8ac4ade8873e31baa17ea006153ac
++ Soundness'ta eşzamanlılık yapılandırılmıştır: görevler, onların sahibi olan bir kapsam içinde
++ başlatılır ve bu kapsam, görevleri tamamlanmadan tamamlanmaz. Bir görevdeki hata
++ fark edilmeden kaybolmak yerine onu bekleyen koda ulaşır ve
++ bir kapsamı iptal etmek altındaki her şeyi iptal eder. Eşzamanlı yaşam süreleri sıradan kodun
++ blokları gibi iç içe geçer; böylece paralel iş de sıralı iş kadar net bir başlangıca ve sona
++ sahiptir ve hiçbir görev onu başlatan kapsamdan uzun yaşamaz.
+
+@ 0 4 0 019259e8d8f8e5b7113c3318476125fd
++ column  Gövde bittiğinde hâlâ çalışan bir alt öğe
++ row  `probates.awaitProbate`  beklenir
++ row  `probates.cancelProbate`  iptal edilir
++ row  `probates.panicProbate`  bir paniğe yol açar

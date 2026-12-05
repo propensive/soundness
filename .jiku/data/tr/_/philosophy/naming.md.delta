@@ -1,0 +1,155 @@
+jiku 2 language
+
+@ 0 1 0 0575231b23f581a10d3c47168127ac1b
++ # Adlandırma
+
+@ 0 6 0 056ef03eb7f5c363009a14789757f68c
++ Soundness'ta adlar özenle seçilir, çünkü iyi adlandırılmış bir şey doğru okunur,
++ kötü adlandırılmış bir şey ise onu kullanan her satırı bulanıklaştırır. Metotlar, türler ve bağlamsal
++ değerler, oluşturdukları ifadeler doğal dil gibi okunacak biçimde adlandırılır ve
++ tutarlı gelenekler bir adın göründüğü her yerde aynı anlamı taşıması demektir. İyi
++ adlandırma, kodu [zarif düzyazı](elegant-prose.md) gibi okutmaktan ayrılamaz:
++ doğru yerdeki doğru ad, onu açıklayacak bir yorum ihtiyacını ortadan kaldırır.
+
+@ 0 8 0 068bd5e305a04c491d482beb384a7c95
++ Adlar aynı zamanda Soundness'ın tamamında benzersizdir. Her açık türün `soundness`
++ ad alanında tek bir anlamı vardır: tek bir `Path`, tek bir `Message`, tek bir `Error` vardır ve
++ ayrı bir kavrama ihtiyaç duyan bir modül ayrı bir ad türetir: başka bir `String` değil,
++ `Teletype`; başka bir `Hash` değil, `GitHash`. Şemsiye içe aktarımı mümkün kılan
++ benzersizliktir: `import soundness.*` asla aynı adı taşıyan iki şey arasında seçim yapmaya zorlamaz,
++ belgelerde ya da bir hata iletisinde çıplak bir ad belirsiz değildir ve kodu modüller arasında
++ taşımak, hangi `Path` kastedildiğini asla sessizce değiştirmez. Aynı sözcüğün gerçekten
++ iki şeye uyduğu yerde, biri sonsuza dek nitelenmek yerine yeniden adlandırılır.
+
+@ 0 6 0 015238232e8fe32d191a5a38643e7595
++ Betimleyicilik en küçük adlara kadar uzanır. Tür parametreleri harf değil, sözcüktür:
++ bir metot `element`, `format`, `duration` ya da `plane` üzerinde geneldir; asla `A`, `B`,
++ `T` üzerinde değil; böylece bir imza söz konusu şeylerin türleri hakkında bir cümle gibi okunur ve
++ kısıt ifadeleri (`element: Encodable in Json`) onlar hakkında önermeler gibi okunur. Bu
++ gelenek bildirim başına birkaç karaktere mal olur ve her okumada bunu geri öder;
++ adlandırmanın her zaman yapması gereken takas da budur.
+
+@ 0 1 0 0a9d5175e6d934e0064320f6517e29d9
++ ## Söz öbeği oluşturan adlar
+
+@ 0 2 0 0c407d77cba1a7100e6ee6d67e44d438
++ Bir ad, tek başına nasıl okunduğuna göre değil, *bulunduğu konumda* nasıl okunduğuna göre seçilir. Sınama,
++ ortaya çıkan ifadenin yüksek sesle okunup okunamayacağıdır:
+
+% 2 1 0 08fa801eaa7725681a846bddfc9f1c55
+
+% 3 1 0 14936856d082ae280e2db10b2efaca9e
+
+% 4 1 0 066d0a9bebbd6423183e3f43d65b94d2
+
+% 0 1 0 0567dd676232b453187980514e92885f
+
+% 0 1 0 1d596561c674e412192499b15ff264de
+
+% 0 1 0 11502d4557f8f4841271a24c6191f9fa
+
+% 0 1 0 185dd576a6ad593b1b46441ff1c96764
+
+% 1 1 0 0ee2e190e8b752840eeba1cc1d9f73fe
+
+@ 0 4 0 09543f048e9d26d10a7a76fb86683b0a
++ `on` bir saati bir tarihe bağlar, çünkü İngilizcedeki ilgeç budur; `uncloak` bir sırra ne olduğunu
++ söyler; `Read & Exclusive` adlandırdığı kip gibi okunur. Hiçbiri daha düz anlamlı bir adla
++ iyileşmezdi, birkaçı daha da kötüleşirdi: `combineTimeAndDate`, `on` sözcüğünden daha azını
++ söyler ve çok daha kötü okunur.
+
+@ 0 2 0 139d04ef1292389e0819f60b232d9d8b
++ Aynı şey bağlamsal değerler için de geçerlidir; bunlar türlerine göre değil, neyi *seçtiklerine*
++ göre adlandırılır, çünkü okuyucunun gördüğü içe aktarımdır:
+
+% 2 1 0 0782382dc6d447c1175616e44d115acf
+
+% 3 1 0 16d4f3cfde38d38a1a92b172316619d0
+
+% 4 1 0 0ddb778c4f2b622a1549e128438a4c07
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 0d72380027637f36161a75b41303b8f1
+
+% 0 1 0 1ffc216c123501de05bfcc61dc208228
+
+% 0 1 0 161e68b1f117a22a0b4b7f185305da70
+
+% 1 1 0 16777d0ab7cb49ef143a34772210f5fd
+
+@ 0 2 0 1fd0974086ea16e90a1ab3261ea6dcfd
++ Alışılmadık bir kodda `import strategies.throwUnsafely` ile karşılaşan biri, yalnızca içe aktarım satırından
++ o kod hakkında bir şey öğrenir.
+
+@ 0 1 0 14eda103e0aa19ba0d05a5dd9b52d821
++ ## Sözcük olarak tür parametreleri
+
+@ 0 2 0 07fb8bfdcd0c2ba909dd51a4d37e40f7
++ Bu geleneği değerlendirmenin en kolay yolu karşılaştırmadır: tek bir imza, geleneksel
++ üslupla ve Soundness üslubuyla yazılmış hâliyle:
+
+% 2 1 0 0100ece2d15533d615bfe0bf298dc949
+
+% 3 1 0 022d836750d589161d92cae49545b6e3
+
+% 0 1 0 02af42bc22d19c85061eb632ff60d765
+
+% 1 1 0 0d9fb4b7ef8f89640a7713d604c03685
+
+% 0 1 0 0cb757b386720acc006f3b9950bed93b
+
+% 0 1 0 11e138a2f5f39f8a09af3ab634fd2516
+
+% 1 1 0 14bb6164555d661617801dcbdc27aa0f
+
+% 0 1 0 1b498e6a2c25c8a7038ebcf159e3336f
+
+% 1 1 0 1c2db90d72017cb915130c6185ba05c2
+
+% 1 1 0 136d267ff733a60e0f6246170d49df5f
+
+@ 0 4 0 1b4206db1c51015b06419a645b2e0299
++ Soundness sürümü parçaların ne *olduğunu* söyler: `result` üretilen şeydir, `value` ise
++ okumanın yapıldığı şey; kısıt ifadesi de onlar hakkında bir iddia gibi okunur. Harfleri çözmek için
++ bir anahtara gerek yoktur ve bir imzadaki `T` harfinin bir sonrakindeki `T` harfinden farklı bir şey
++ anlamına geldiği zihinsel kaymaya yer yoktur.
+
+@ 0 1 0 0d4f7130a755dbda1798cf7e9b715427
++ ## Benzersizlik bir özlem değil, zorunluluktur
+
+@ 0 3 0 155ab54fdefdb0d90c0d853ab7379216
++ Ad benzersizliği yalnızca gözden geçirenlerin dikkat ettiği bir gelenek değildir. Her modül
++ tek bir `soundness` ad alanına yeniden dışa aktarıldığından, bir çakışma şemsiye modülde
++ bir derleme hatasıdır; böylece bir çakışma, bir kullanıcı onunla karşılaştığında değil, ortaya çıktığında keşfedilir.
+
+@ 0 6 0 0fe66a5efc816347017a684ea372e144
++ Bunun sonuçları deponun geçmişinde bilinçli yeniden adlandırmalar olarak görünür: aviation'ın
++ `Posix` zaman çizelgesi, `soundness.Posix` adını dosya sistemi düzlemine bırakmak için `Unix` oldu;
++ `Transmitter`, `Trust` ve `enumerate` çakıştıklarında yeniden adlandırıldı; MathML'in öğe
++ türleri genel adları gölgelemek yerine `Mathml` içine yerleştirildi. Her biri
++ bir çalkantıydı ve kabul edildi, çünkü alternatif (tek bir sözcük için sonsuza dek nitelenen iki anlam)
++ her okuyucuya kalıcı bir vergidir.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Maliyeti
+
+@ 0 3 0 117613d0876ac770117d749213a6dabc
++ **Yeniden adlandırmak sarsıcıdır.** Geç bulunan bir çakışma, yayımlanmış bir adı değiştirmek ve
++ aşağı akıştaki kodu bozmak demektir. Politika bunu, alternatifin birikerek büyüdüğü gerekçesiyle
++ kabul eder.
+
+@ 0 3 0 0ca6acca86c6111f116a333491d54033
++ **İyi adlar bulmak zordur.** Biçemli terminal metni için `Teletype`, `AnsiString` adının
++ gerektirmeyeceği bir düşünce gerektirdi ve arayış her zaman ilk denemede
++ başarılı olmaz.
+
+@ 0 4 0 04effdc2e3a0d75a0d331afaa528cab5
++ **Benzersiz adlardan oluşan bir ad alanında çok sayıda ad bulunur.** `import soundness.*`
++ çok şey getirir ve boş görünen bir ad boş olmayabilir; bu, şemsiye içe aktarımın doğrudan
++ bedelidir ve yeni bir modülün adlarının eklenmeden önce bütüne karşı denetlenmesinin
++ nedenidir.
+
+@ 0 2 0 162253b43a3ee4a20198fbd8c90e8cd1
++ Adlandırmanın hizmet ettiği şey için [zarif düzyazı](elegant-prose.md) belgesine,
++ seçilecek adların olabileceğinden neden daha az olduğu için [küçük API'ler](small-apis.md) belgesine bakınız.

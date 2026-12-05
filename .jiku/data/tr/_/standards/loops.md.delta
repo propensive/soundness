@@ -1,0 +1,266 @@
+jiku 2 language
+
+@ 0 1 0 11bbccb16729533509d0e4addc42c7f9
++ # Döngüler ve İndisleme
+
+@ 0 6 0 005a9f0cdaa9815001181e73d5ffa774
++ Soundness sayaçla değil kanıtla yineler. Bir indis, indislediği koleksiyonla sınırlanmış bir
++ `Ordinal` değeridir — `Ordinal in xs.type` — ve yalnızca sınırı önceden kurmuş bir birleştirici
++ bir indis üretebilir. Sınırlanmış bir indisle okuma, bir öğe veren total bir `apply` üzerinden
++ geçer; kanıtlanmamış bir indisle okuma ise bir `Optional` verir. Eritilmekte olan örüntü,
++ indisin hiçbir şeyle kısıtlanmamış çıplak bir `Int` olduğu `var i = 0; while i < xs.length`
++ örüntüsüdür (yol haritası core-4, [#1666]).
+
+@ 0 2 0 064f9ddd10f014bb1c678f2b4c35d3af
++ `make build` tarafından çalıştırılan `etc/check-while-count.py` sınırı korur: hiçbir dosya, `etc/while-baseline.tsv`
++ dosyasının kaydettiğinin ötesinde bir `while`, bir `readUnchecked` ya da bir `.charAt(` edinemez.
+
+@ 0 1 0 144361c702019e661cb8fffac7cade8d
++ ## Neyin yerine ne gelir
+
+% 2 1 0 07781d3a6a565c640701402a0a79c361
+
+@ 0 15 0 17a311b31be14f5a0a8f3b6e3ee51e1c
++ column  Yapı
++ column  Yerine geçen
++ row  gövdede hiç kullanılmayan sayaç  `repeat(n): …`
++ row  sayılabilir bir alıcı üzerinde `xs(i)`  `xs.extent.each: i => … xs(i) …`
++ row  `xs(i)` değerlerinden bir koleksiyon oluşturmak  `xs.tabulate: i => … xs(i) …` (ve damgalı her alt aralık üzerinde `range.tabulate`)
++ row  `if i < xs.length then … xs(i) …`  `xs.pick(i): i => … xs(i) …` ya da gövdenin istediği yalnızca öğeyse `xs.at(i)`
++ row  aynı uzunlukta iki alıcı üzerinde `xs(i)` ve `ys(i)`  `xs.coextent(ys).let: shared => … ys(shared(i)) …` ya da `shared.each: (i, j) => …`
++ row  aynısı, bir kısmı üzerinde  `xs.extent.capped(n).each` ya da sınırlanmış uç noktalardan `start thru end`
++ row  aynısı, koleksiyona bağlı olarak  `xs.iterate: i => …` ve `xs.iterate(range)`
++ row  azalan  `xs.retrace: i => …`
++ row  çağıranı `i` konumundan devam eden korumalı tarama  `xs.prefix(p)` ve `xs.prefix(after)(p)`; yalnızca durma indisi için `xs.spot(p)`
++ row  sondan kırpma  `xs.pare(floor)(p)`
++ row  `iterator.hasNext`  kaynak üzerinde `each` ya da `fuse`
++ row  her seferinde bir bayt ilerleyen imleç  `xs.survey: cursor => …`
++ row  yeni bir diziyi doldurmak  `Array.scribe(n): scribe => …`
+
+% 0 1 0 08f22b0bbd452b500b35b41a6b24fc16
+
+@ 0 1 0 1e064c07ba18f89c1de357862f184e1e
++ row  sabit sayıda yan etki  `repeat(n): …`
+
+% 1 1 0 04f45b8924fc266c1d174dab121efc0c
+
+@ 0 1 0 1f4369b5c59aec7d04e8512656362910
++ ## Hangi alıcılar eritilebilir
+
+@ 0 3 0 115877c11981c568004887a5508de72c
++ Yalnızca `Countable` örneği olan bir alıcının bir `extent` değeri vardır ve yalnızca
++ `Applicable` örneği olan bir alıcı bir sıra sayısıyla okunabilir. Başka herhangi bir şey üzerindeki döngünün sınırlanmış
++ bir biçimi yoktur ve olduğu gibi bırakılır. Karşılaşılan alıcılar:
+
+% 2 1 0 0d52858f0bd1600b114af813c976d110
+
+@ 0 9 0 0b37046c829deaa10ed8a23f4fa14a54
++ column  Alıcı
++ column  Eritilebilir
++ column  Neden olmadığı
++ row  dondurulmuş `Array[element]^{}`, `Data`  evet
++ row  `Sequence`, `Text`, `IndexedSeq`, `Map`, `Set`  evet
++ row  `List`, `Chain`  disasimptotik bir kabulün ardında
++ row  değişebilir `scala.Array`  hayır  `Countable` ya da `Applicable` örneği yok
++ row  değişken sayıda argüman alan `Seq` (bir sınıf parametresi; bir metodun yinelenen parametresi bir `List` değeridir)  hayır  `Countable` ya da `Applicable` örneği yok
++ row  öğeleri yetenek taşıyan `IndexedSeq`  hayır  `Countable` örneği yakalamasızdır ve bir yetenek ona akamaz
+
+% 1 1 0 1b681c630bd4daa8112ffcd76efd16b1
+
+@ 0 2 0 1b88c87827af6a3b0f9bfbd4cafbf5d1
++ Doldurulmakta olan değişebilir bir arabellek, etrafından dolaşılacak bir istisna değildir: onu kendi
++ indislerini damgalayan tanıtıcısıyla `Array.scribe` aracılığıyla yazın.
+
+@ 0 1 0 1b36fdfd2299a02b1f63528371f0a54c
++ ## Kanıtlanmış uzunluklar
+
+@ 0 2 0 0c01d9e44829d7401d2f26a37aa4f8ad
++ Bir damga, bir sınırın yanı sıra bir *uzunluk* da kaydedebilir. `Sized[n]` (proscenium, `Populated` yanında)
++ hayali bir inceltmedir, `Any { type Length = n }`, ve üç biçimde üretilir:
+
+@ 0 16 0 19fe93b3de92486214d4c010dad089b0
++ - **oluşturmayla**: değişmez bir uzunlukla `Array.fill(512)(…)`, `Array.tabulate(8)(…)` ve `Data.fill(16)(…)`,
++   `List(a, b)` ifadesinin `& Populated` döndürdüğü gibi `… & Sized[n]` döndürür; bir `val` ya da
++   bir ifade uzunluğu damgalamaz (yalnızca derleme zamanı sabiti makronun okuyabileceği bir
++   kanıttır). Damga değerin türünün bir inceltmesidir: dondurulmuş dizi için koleksiyon örnekleri
++   (`Traversable`, `Encodable`, `Streamable`, `Countable`, `Applicable`,
++   `Terminable` ve aşağı akışta `Postable`, `Servable`, `Transmissible`, `Readable`,
++   `Encodable in Protobuf`) bir `Sized` örneğine sahiptir — yakalayan bir türle sınırlanmış bir tür
++   değişkeni `any.rd` edindiğinden damga `Self` içinde yazılır — ancak bir *ortam* tür sınıfı (`stream`, `Cursor(…)` ve
++   `Stream(…)` arkasındaki `Addressable`) bir akışın üzerinde olduğu ortamı adlandırır; orada damga anlamsızdır, bu yüzden
++   ortam olarak düşünülen bir `Data` türünü adlandırır: `val payload: Data = Data.fill(100)(_.toByte)`. Yeni bir
++   `Data is X` given'ı için kural: `Self` yalnızca argüman konumunda görünüyorsa yanına bir `sized…` ikizi
++   (`[length <: Int] => (Data & Sized[length]) is X`) ekleyin; böylece kanıtlanmış bir blok, düz olanın kabul edildiği
++   her yerde kabul edilir; `Self` bir sonuç ya da bir akış öğesiyse (bir ortam) eklemeyin;
++ - **bildirimle**: bir yerleşimi sabitleyen bir üretici — 512 baytlık bir tar başlığı, 8 baytlık bir öbek
++   başlığı — sonucunda `Sized[n]` bildirir ve bunu sınırda bir kez karşılar;
++ - **denetimle**: `xs.sized[512]`, `Optional[xs.type & Sized[512]]` verir; karşılığı şudur:
+
+% 0 1 0 08363255e6c11e2b099f524d0c4faff2
+
+@ 0 9 0 19ff9efc772f99da0b55805b3371ab48
++ Bir `Sized[n]` alıcısı üzerinde `xs(156.z)` — ya da sıra sayısı değişmezleri tamsayılarına
++ inline edildiğinden `xs(Quat)` — genişlerken `156 < n` koşuluna karar veren bir makroyla okunur: okuma
++ totaldir ve uzunluğun ötesindeki bir değişmez derlenmez. Sıra sayıları düz türlerini korur
++ (inceltilmiş bir değişmez türü, onu bağlayan her `val` içine çıkarsanırdı); `Sized` bir alıcı üzerindeki
++ değişken bir sıra sayısı, `at` gibi, `Optional` verir; `pick`/`extent` ise hesaplanmış indisler için
++ kanıt olmayı sürdürür. Uzunluklar tür düzeyinde birleşir:
++ kanıtlanmış iki dizinin `Array.concat` sonucu `Sized[n + m]` olur; her ikisi de değişmezse indirgenir,
++ aksi halde simgesel olarak taşınır. Yerleşim sabit olduğunda, yorumlu bir `readUnchecked` yerine damgayı
++ tercih edin: bayt yoklama testleri (`header(156.z)`) tam olarak bu durumdur.
+
+@ 0 1 0 0aa26bec63addfd9036ae4f60e8e0193
++ ## Dondurulmuş bir diziyi düzenleme
+
+@ 0 2 0 14e77fe83ae82fb508da1db997316c6a
++ Dondurulmuş bir diziye (`Array[e]^{}`) hiçbir zaman yazılmaz; bir düzenleme bir kopyadır ve kopyanın
++ biçimi düzenlemeyi adlandırır:
+
+% 2 1 0 14eaae118bedd442052cba66c1c54488
+
+@ 0 6 0 04f705b328e6311d197ee636f85ca31e
++ column  Düzenleme
++ column  Kopya
++ row  tek bir yuva  `xs.define(i, v)`
++ row  kaldırılan tek bir yuva  `xs.omit(i)`
++ row  değiştirilen bir kesim  üç parçayı bir kez kopyalayan `Array.concat(xs.before(i), replacement, xs.after(i))`
++ row  aynı anda birkaç yuva  `Array.thaw(xs)`, `copy(i) = v` ile yazılan ve `Array.freeze` ile yeniden dondurulan özel bir kopya
+
+% 1 1 0 087c70ec25b9e6180b3243ec22266c79
+
+@ 0 3 0 00122ffbfbff7ba419de9cd6a2c0d649
++ Kesimler, bir sıra sayısı çevresinde `before`/`upto`/`from`/`after` ya da sayıya göre `keep`/`skip` ile alınır.
++ Bunların hiçbiri stdlib görünümünden geçmez: `xs.stdlib.updated`, `take ++ … ++ drop` ve bir
++ `ArrayBuffer.from(xs.stdlib)`, bunların yerini aldığı biçimlerdir.
+
+@ 0 1 0 0f2c650aa5ab1dc308d3f091699ef0ba
++ ## Bir `while` ne zaman kalabilir
+
+@ 0 2 0 1b558b2d2a17cf530de15cb3105fd122
++ Bir `while`, yalnızca koşulundaki hiçbir ifade gövdenin indislediği bir koleksiyonun boyutuyla
++ karşılaştırılmıyorsa kalabilir. Üç biçim bu koşulu sağlar.
+
+@ 0 1 0 078d739e211368771830a7664ed2740b
++ 1. **Sınırla değil, durumla sonlanma.** `while !settled do`, `while cursor.more do`,
+
+% 0 1 0 10d9fd1385574bf507901e2d5e7a2a9c
+
+@ 0 6 0 01113677b26ed3e003379ec27b9d65f6
++ 2. **Veriden türetilen indis aritmetiği.** Knuth bölmesi, sıkıştırıcı geri başvuruları,
++    PNG öngörücüleri, bir yığın eleme işlemi, `charCount` ile ilerleyen bir UTF-8 yürüyüşü. Döngünün üstündeki
++    tek bir yorum her indisi aralıkta tutan değişmezi adlandırır ve okumalar, kanıtları olarak o yorumla
++    birlikte `readUnchecked` kullanır.
++ 3. **Sözcük dağarcığının kendi iç yapısı**: denominative, concordance, zephyrine ve proscenium içinde,
++    kütüphanenin geri kalanının kullandığı birleştiricileri gerçekleştiren kod.
+
+@ 0 1 0 08a5c0a76a6963ce183e93c93f0eddc2
++ ## Bir `Iterator` ne zaman dürüst türdür
+
+@ 0 8 0 026156f9c1d01d6d1d30d15b83279cc9
++ `murmuration.Iterator[element]` (rudiments ve şemsiye modül tarafından dışa aktarılır) tek seferlik,
++ durumlu bir çekmedir ve tam olarak bunu belirtmelidir: dış dünyadan bir kez okunan bir kaynak
++ (bir soketin çerçeveleri, bir HTTP olay akışı, bir terminalin tuş basımları, her girdinin yükü açıldıkça öbek
++ öbek serileştirilen bir arşiv) ya da geri izlemeli bir aramanın kaldığı yerden devam ettiği bir imleç.
++ Bir `caps.Stateful` yeteneğidir; bu yüzden onu ilerleten bir metot bir `update def`, onu devralan bir
++ birleştirici bir `consume def` olur ve derleyici tüketilmiş bir yineleyicinin ikinci kez
++ kullanılmasını reddeder. `hasNext`/`next()` çifti yoktur: bir yineleyiciyi okumanın üç dürüst
++ yolu şunlardır:
+
+@ 0 13 0 11edaac9ded9cd190a8e34115bc82266
++ 1. **Bir son işlem** — `each`, `fold`, `exists`, `all`, `count`, `size`, `seek`,
++    `chain`, `to[result]` — yineleyiciyi yerinde tüketir. Döngü `each` metodudur.
++ 2. **`next()`**, yineleyiciyi bir alanda tutan durumlu bir tüketici için (bir `Stream`
++    kaynağı, bir terminalin olay pompası): tek bir çağrı ilerler ve `element |
++    Iterator.Exhausted` verir; bu yüzden çağıran bir öğeye sahip olmadan önce `Iterator.Exhausted`
++    üzerinde eşleme yapmalıdır.
++ 3. **Hareketli stil**, `pull`, öğeye ve öğeler arasında durma hakkına ihtiyaç duyan elle yazılmış bir
++    döngü için: `iterator.pull` yineleyiciyi tüketir ve `Iterator.Exhausted` ya da ona sahip olan
++    bir `Cursor[element]^` verir; `cursor.value` öğeyi okur, `cursor.pull` ise ilerlemek için
++    imleci tüketir. Türlü bir örüntüyle dallanın (`case cursor: Iterator.Cursor[Int]`), her adımda
++    tanıtıcıyı yeniden bağlayın ve aynı ifadede `cursor.pull` öncesinde `cursor.value` değerini
++    okuyun. Tüketilmiş bir imleci yeniden kullanmak
++    ya da imleç olmadan bir değer okumak derlenmez.
+
+@ 0 7 0 112e05ca1fb52a3b05c338f406319366
++ Gerçekleştirimler hızlı çekirdeği sağlar — hareket eden ve öğeyi bir `var` içine somutlaştıran
++ `update def advance(): Boolean` ile düz bir okuma olan `def current: element` — ve
++ geri kalan her şeyi miras alır. Tembel birleştiriciler (`map`, `filter`, `sweep`, `keep`, `skip`,
++ `zip`, `indexed`, `trace`, `excerpt`, `batched`, `distinct`, `concat`, `flatMap`)
++ alıcılarını tüketir ve yakalama kümesi lambdayı adlandıran yeni bir yineleyici döndürür; böylece
++ özel bir değeri yakalayan bir lambda sonucu da özel kılar; `flatMap` asla bir yineleyici değil, bir
++ *koleksiyon* (`Traversable`) döndüren bir lambda alır.
+
+@ 0 4 0 0f1df231c7ac7add1928aa9e5b70e9c3
++ Bir `scala.collection.Iterator` değerine yalnızca bir sınırda ulaşılır: `Iterator.from(javaIterator)`
++ ve `Iterator.from(stdlibIterator)` girişte birini sarar; `iterator.stdlib` ise, her köprü gibi
++ `[stdlib-boundary]` ile etiketlenerek, onda ısrar eden bir stdlib ya da JDK API'sine birini verir.
++ Daha önce `xs.stdlib.iterator` değerine başvuran her şeyin yerel bir biçimi vardı:
+
+% 2 1 0 189001873ce2559308a2a10ac8480785
+
+@ 0 7 0 1ed24952c27b686305f8014cc6f966da
++ column  Kullanım
++ column  Yerel biçim
++ row  bir `Chain` üzerinde bir akış ya da imleç  `Stream(chain)`, `Cursor(chain)`
++ row  bir `Chain` üzerinde bir çerçeveleyici  `chain.frames[F]`
++ row  canlı bir zincir  `each` ile tüketilir
++ row  eşadımlı bir yürüyüş  `zip(…).each` ya da `indexed.each`
++ row  tembel bir ilk eşleşme taraması  adla geçirilen bir `or` ile `fuse`
+
+% 1 1 0 1ade6af34ca3158513f2edadde24349f
+
+@ 0 1 0 1736df3749f7ea5619a360a8f9bd6f27
++ ## Kanıt yorumları
+
+@ 0 5 0 1d48f3163a6f3c340f73abb1361b7b0d
++ `attested` ve `readUnchecked`, bir sınırın programı izleyemediği iki yerdir. Her çağrı
++ noktası, aynı satırda ya da üstündeki satırda, sınırı kanıtlayan yapıyı adlandıran bir yorum
++ taşır — "`n = min(a.length, b.length)`, checked at :117". Yorum kanıttır ve
++ cırcır mekanizması yorumsuz bir `attested` çağrısını reddeder. Onaylamanın kapsamı görünür olsun diye
++ blok biçimini, `xs.attested(i): i => …`, tercih edin.
+
+@ 0 1 0 160e0bac3849e02e11ce3cc3ed77dc58
++ ## Tuzaklar
+
+@ 0 4 0 088118e23b409c1816ccf19aea0a1842
++ Döngüsünden daha uzun yaşayan bir sayaç basitçe silinemez. İlkinin durduğu yerden devam eden
++ sonraki bir döngüyle paylaşılıyor olabilir; bu durumda bildirimi kaldırmak ikincisinin kaç kez
++ çalıştığını sessizce değiştirir; ya da yeniden kullanılmadan önce sıfırlanıyor olabilir; bu durumda
++ bildirim taşınır. İkisi de derleme hatası vermez.
+
+@ 0 5 0 04f6d962ccc2f6cd089b7fd00e04a96c
++ `each` popüler bir addır. İlgisiz bir türdeki aynı adlı bir genişletme, dosyanın içe aktardığı bir türün
++ companion nesnesi aracılığıyla erişildiğinde, aralık `each` metodunu geride bırakır ve damgayı
++ hiçbir hata vermeden siler — okuma basitçe yeniden `Optional` olur. Böyle bir ad hiçbir zaman şemsiye
++ modüle ulaşmaz; bu yüzden normalde bir çakışmayı yakalayan derleme hatası tetiklenemez; çözüm,
++ `hypotenuse.Bcd#each` metodunun `eachNibble` olması gibi, diğer metodu yeniden adlandırmaktır.
+
+@ 0 6 0 01e22303c3fb0f591e98c77559352f5e
++ `package soundness` içine geçen bir ad üç biçimde başarısız olabilir ve hiçbiri adlandırma felsefesinin
++ çakışmaları yakaladığını anlattığı derleme hatası değildir: her biri sessizce başarısız olur. Aynı adı
++ dışa aktaran iki modülden biri düşer. Örtük kapsam aracılığıyla erişilebilen damgasız bir seçenek,
++ damgalı olanı geride bırakır ve damgayı hiçbir hata olmadan siler. Ve *aşırı yüklenmiş* bir genişletmenin
++ bir `export` ile dışa aktarılması yalnızca tek bir aşırı yüklemeyi yönlendirir, öteki kaybolur — bu yüzden `thru`, `till` ve
++ `each` dışa aktarılmak yerine şemsiye dosyalarında elle yazılır.
+
+@ 0 8 0 0c8a196b5dbbcd8b1d3c03512074d41d
++ Genişletme üyeleri damgalı bir sıra sayısı üzerinde çözümlenir: `i.n0`, `i.next`, `i.within(ys)` ve
++ diğerleri bir `Ordinal in xs.type` üzerinde yukarı dönüşüm olmadan çalışır; `i + 1` ve `i - j` ise
++ `Ordinal` companion nesnesindeki damgadan bağımsız given'lardan geçer (aritmetik kanıtlanmış aralığı
++ terk ettiğinden sonuç düz bir `Ordinal` olur). `(i: Ordinal).n0` yukarı dönüşümüne artık hiçbir yerde gerek yoktur.
++ Bunu çalıştıran şey `denominative.internal` içindedir: oradaki her inline genişletme, alıcısını
++ silinmiş bir dönüşümle (`ordinal.asInstanceOf[Int]`) genişletir, çünkü çağrı bir derleme birimini
++ geçtiğinde inline eden, çıplak ya da tür belirtilmiş bir alıcıyı damgaya karşı yeniden türlendiremez.
++ Yeni bir tane eklerken bu disiplini koruyun.
+
+@ 0 3 0 003b39ed536851310736cf643ab8dbd5
++ Tek bir damga iki alıcıya hizmet edemez: `Ordinal in xs.type & Ordinal in ys.type` ikisinin de
++ alt türü değildir (aynı adlı takma ad inceltmeleri tek bir inceltmede kesişmez); bu yüzden paralel bir
++ okuma, belirteci kanıtı aktaran `coextent` üzerinden geçer.
+
+@ 0 3 0 1f1708808cfac34c1aba05306026c57a
++ `extent` ve aralık birleştiricileri `denominative` içinde paket düzeyindedir; bu yüzden onlara ilk kez
++ ulaşan bir dosyanın `import denominative.*` içermesi gerekir; yalnızca opak türlerin kendi
++ companion nesnelerindeki işlemler örtük kapsam aracılığıyla gelir.
+
+% 0 1 0 008df0fcc830bdcd0e955842dd357116

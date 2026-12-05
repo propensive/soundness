@@ -1,0 +1,27 @@
+jiku 2 language
+
+@ 0 24 0 0f562654197a36910ff59a172d566028
++ - [Ağ Adresleri](network-addresses.md) — URL'ler, ana makine adları, IP adresleri ve portlar
++ - [Soketler](sockets.md) — sunum, istemciler, TLS ve konuşmalar
++ - [HTTP İstemcisi](http-client.md) — istekler, başlıklar, gövdeler ve oturumlar
++ - [HTTP Sunucusu](http-server.md) — sunucular, yanıtlar, WebSocket'ler ve HTTP/2
++ - [Otomatik HTTPS](automatic-https.md) — bir ACME otoritesinden edinilen ve yenilenen sertifikalar
++ - [RPC](rpc.md) — JSON-RPC, gRPC ve sunucu tarafından gönderilen olaylar üzerinden arayüzler
++ - [E-posta](email.md) — oluşturmak ve göndermek
++ - [OAuth 2](oauth.md) — belirteçler ve kimlik bilgileri
++ - [OpenAPI](openapi.md) — bir belgeden türlü istemciler
++ - [Hizmet Keşfi](service-discovery.md) — hizmetleri duyurmak ve taramak
++ - [Web Otomasyonu](web-automation.md) — bir tarayıcıyı yönetmek
++ - [HTML](html.md) — HTML oluşturmak, denetlemek, işlemek ve ayrıştırmak
++ - [Web Sayfaları](pages.md) — arketiplerden bütün sayfalar
++ - [Tarayıcı DOM'u](dom.md) — sayfanın türlü betiklenmesi
++ - [CSS](css.md) — stil sayfaları yazmak, doğrulamak ve işlemek
++ - [Formlar](forms.md) — formları işlemek ve ele almak
++ - [SVG](svg.md) — şekiller, yollar, dönüşümler ve belgeler
++ - [Grafikler](charts.md) — seriler, grafik türleri ve işleme
++ - [Etiket yerleşimi](label-placement.md) — engellerinden kaçınan açıklamalar
++ - [Görüntüler](images.md) — pikseller, tuvaller ve dönüştürme
++ - [Ses](audio.md) — okuma, yazma, kaydetme ve çalma
++ - [Yazı Tipleri](fonts.md) — yükleme, ölçme ve alt kümeleme
++ - [PDF](pdf.md) — belge oluşturmak, okumak ve düzenlemek
++ - [Matematiksel İşaretleme](mathematical-markup.md) — MathML ağaçları

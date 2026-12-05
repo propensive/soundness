@@ -1,0 +1,172 @@
+jiku 2 language
+
+@ 0 1 0 1e27888a8077ad330195dde358cb1af9
++ ## Bit bayrakları
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Hakkında
+
+@ 0 4 0 0657daf8459867d715d2a25b406ff657
++ Bir `Flags[Color]`, `Color` [numaralandırmasının][enumeration] her bir durumu için bir tane olmak üzere,
++ tek bir `Long` değerinin bitlerinde tutulan açık/kapalı anahtarlardan oluşan bir kümedir. Bir bayrak, bit numarasıyla değil,
++ her zaman durumunun adı verilerek ayarlanır ve sınanır. Değer tek bir makine sözcüğü olarak kalır; dolayısıyla kopyalanması ve saklanması
++ bir sayı kadar ucuzdur, ama bir küme gibi okunur.
+
+@ 0 1 0 09003c2b61b3b1e219e01362042ed5c5
++ ### Bayrak kümeleri üzerine
+
+@ 0 4 0 0e038f2237c8089d0970a8a0d4d1bff9
++ Bit bayrakları, sistem programlamasındaki en eski veri yapılarından biridir. Bir program bir seçeneği açmak için
++ `flags | 0x10`, bir başkasını sınamak için `flags & 0x04` yazar ve her bitin anlamı,
++ kaydediliyorsa, bir yorumda kaydedilir. Sıkı gösterim korunmaya değerdir: bir
++ `Set[Color]`, tek bir sözcüğe sığan şeyi tutmak için bir bellek ayırmaya ve birkaç işaretçiye mal olur.
+
+@ 0 2 0 1c7382c8ac24dce50b1b695711f745af
++ Türsüz erişim ise korunmaya değmez. Hiçbir şey bir programın başka bir seçenek kümesine ait bir biti
++ ya da hiçbir anlam taşımayan bir biti sınamasını engellemez.
+
+@ 0 5 0 08cb35f0f0d540d206414f586a1d01fa
++ `Flags` sözcüğü korur ve bitlere tür verir. Bir numaralandırmanın her durumu, sıra numarasındaki
++ bitin sahibidir: ilk durum bit 0'ın, ikincisi bit 1'in sahibidir ve bu böyle sürer. Bir bayrak yalnızca
++ doğru numaralandırmanın bir durumuyla adlandırılabilir; dolayısıyla başka bir seçenek kümesinden bir bayrak,
++ [derleme zamanında][compiletime] reddedilen bir [imkânsız durumdur](../../philosophy/impossible-states.md). Her şey
++ `soundness` paketinden gelir. İkinci içe aktarma, örneklerin sonuçlarını yazdırmasını sağlar:
+
+% 2 1 0 164ef4a6940728531a774ec13f38821d
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 1 0 1ad63f40983f77ce16bc0dcfa9ef4781
++ ### Bayrakları ayarlamak ve sınamak
+
+@ 0 1 0 13c2418a1020370b09fc900f219f85d1
++ `Flags[Color]()`, `Color` numaralandırması için, her bayrağı kapalı bir bayrak kümesi oluşturur:
+
+% 2 1 0 0948bd109f6c13811b4e761063799851
+
+% 0 1 0 047e0b908db5c1d81b4c3f89e7516876
+
+% 0 1 0 07994bdddbc43b40073a203eb509aaf3
+
+% 0 1 0 1c5a4dfad6c00edf16fdf2572f3d57f7
+
+% 1 1 0 125fa9ba2111d7640a4acdba83a3c5ff
+
+@ 0 2 0 0b2db63335cba8c705e0bb11ef925aa2
++ Bir duruma `true` atamak onun bayrağını açar. Bir `Flags` değeri [değişmezdir][immutable]; dolayısıyla atama,
++ değeri yeni bir bayrak kümesi olan bir ifadedir ve `none` olduğu gibi bırakılır:
+
+% 2 1 0 192803c352e5b732116ac94e9f45df23
+
+% 0 1 0 1ad8f95a2820a1441c8f3318cc1cf120
+
+% 1 1 0 16bf228b75bbebcc1f37413bc5bdecf9
+
+% 0 1 0 1b346ac2dac547531c596eb9185f6811
+
+% 1 1 0 04f278a09a8a0c8e0f77cbb3227895d1
+
+@ 0 1 0 05db09f59d9cca80182aeb7d31661830
++ Bir bayrak kümesini bir duruma uygulamak onun bayrağını sınar:
+
+% 2 1 0 1f2bb7a01d97f231076f65099953ffea
+
+% 3 1 0 02535018a109a7c0052e0dc954f090b9
+
+% 4 1 0 060cb3eb4ee64db5176f1bd1c556ae34
+
+% 0 1 0 1f0db126808683c515149f8048309343
+
+% 0 1 0 193830a9aff184f713689370ea754da5
+
+% 0 1 0 107102d95cb319ae1c63eb592c898e5d
+
+% 1 1 0 078574710da8b926111ca9b2bb3eb160
+
+@ 0 2 0 1d36cc10a55b20d417ff12cdb6e20fa5
++ Birkaç bayrağı değiştiren bir program genellikle geçerli kümeyi bir `var` içinde tutar ve her yeni
++ kümeyi ona geri atar. `false` atamak bir bayrağı yeniden kapatır:
+
+% 2 1 0 17ce060f34ce65b01a0be59053261daa
+
+% 0 1 0 1136c4b8483491ba06babf6ee7ab7cab
+
+% 0 1 0 1fef0366440310cf143a19c879758e17
+
+% 0 1 0 0dfa5fa6833548010bd43fd7f6736dd9
+
+% 0 1 0 19a76cc7acc8b2750088ce0fd18f2fa2
+
+% 0 1 0 16b7c7e5b5916a6b035a0e65a0ac96d8
+
+% 1 1 0 04437123bce726d80d4248626c0d7fac
+
+@ 0 2 0 1843e1a32988c8bd00098213111506a9
++ Her adım yeni bir değer ürettiği için, bir bayrak kümesi, ta kendisi olan `Long` kadar güvenle
++ iş parçacıkları arasında paylaşılabilir ya da başka bir veri yapısında saklanabilir.
+
+@ 0 1 0 09f5e0addeba2c5f0fd2c6de3d351d57
++ ### Küme olarak bayraklar
+
+@ 0 2 0 0211b242db1442770a830513807b0fe4
++ `set`, açık olan bayrakları numaralandırmanın durumlarından oluşan sıradan bir `Set` olarak okur;
++ bu küme yinelemeye ve [küme işlemlerine](collections.md#sets-and-maps) hazırdır:
+
+% 2 1 0 045797fdc118a9e90b9f2c0159836228
+
+% 3 1 0 06a21a9aa33439c109a142797b1dace2
+
+% 4 1 0 1417fcf3bf991d5414f7eddeb2532f79
+
+% 0 1 0 1e413f10dc5d8abf07f75b8bb33a6892
+
+% 0 1 0 10693cccac605cc702d4edfe4b4fce40
+
+% 1 1 0 15bdbf10b54f591b03bd3816673bd3d7
+
+@ 0 1 0 1d5688beeece252907ec96cc14750fd6
++ ### Derleyicinin reddettikleri
+
+@ 0 2 0 088c907e025585e41f4d00a9a9fde784
++ Bir bayrak kümesi yalnızca kendi numaralandırmasının durumlarını kabul eder. Başka bir numaralandırmanın durumu bir tür
++ hatasıdır; ham bir bit maskesi ise aynı konumdaki bit hangisiyse onu sessizce sınardı:
+
+% 2 1 0 15c9106b63e5ac3d1d600f69bf940a81
+
+% 0 1 0 18677da809aa96ae0f798a9e76197f91
+
+% 0 1 0 1a2b4cf4f0bf96d80dcde922772c4ba0
+
+% 1 1 0 1da5cc49e162bc8911cc0d5541103b44
+
+% 2 1 0 1525a46c87e9e0571e7d21b8e7c42b7a
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 0 1 0 036507956a3da5f908cf31ec98bf4ed3
+
+% 1 1 0 07f2b8311cc534e60b2b7413314b03b3
+
+% 0 1 0 0510db5062dd20591db653ae99d065f0
+
+% 1 1 0 0d5bab44fa635adc1a553c02c250d916
+
+@ 0 1 0 1d4b57af7c7c7a600428d7a034208ea3
++ ### Kaç bayrak
+
+@ 0 5 0 0d7885b1221fe6a70ea2d5887fa16dc4
++ Bir bayrak, durumunun sıra numarasındaki biti kaplar ve bir `Long` 64 bite sahiptir; dolayısıyla en fazla
++ 64 durumlu bir numaralandırma tek bir bayrak kümesine sığar. Durumlar, adları ve sıra numaraları,
++ numaralandırmanın `enum` bildiriminden [türetilen][derivation] `Enumerable` örneğinden gelir;
++ [Ada ve konuma göre numaralandırmalar](decoding.md#enumerations-by-name-and-position), bu örneğin
++ başka neler sağladığını gösterir.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### İlgili konular
+
+@ 0 1 0 09420069984bb0a01ba85f39fde87f94
++ - [Sayılar](numbers.md) ve [ikili veri](binary-data.md), bir bayrak kümesinin altındaki bitleri açıklar.

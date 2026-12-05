@@ -1,0 +1,94 @@
+jiku 2 language
+
+@ 0 4 0 0a4345ceaf750a4f0cc28ef65d5490d2
++     `Scala.highlight` metodunun sonucu bir `SourceCode`'dur: her biri bir `SourceCode.Token` `List`'i olan
++     satırlardan oluşan bir ızgara; bir belirtecin metni, bir `Accent` değeri (bir paletin bir renge eşlediği
++     renk kategorisi), isteğe bağlı bir `Token.Role` değeri (bağlama ya da kullanım), bir `Span` olarak konumu ve
++     daha derin düzeylerde türünü tutan bir `SourceCode.Token.Meta` değeri vardır.
+
+@ 0 24 0 0d4028a11809fe5f050a63c97db9eb47
++       entry #tpe   belirtecin türü, bir stenography `Syntax` olarak
++           `Syntax#text` (kapsamdaki bir `Imports` değerine göre kısaltılmış) ya da
++           `Syntax#qualified` ile işlenir.
++       entry #elaboration   tür denetleyicinin bu çağrı noktasında eklediği şey, varsa
++           Tür denetleyicinin çağrısını kaynak metninin ötesinde ayrıntılandırdığı bir çağrılan belirtecinde bulunur:
++           çıkarsanan tür argümanlarını ve her biri çözülen given'ı adlandıran sentezlenmiş `using`
++           argümanlarını listeleyen bir `prophesy.Elaboration`. Açıkça yazılmış argümanlar hiçbir zaman
++           kaydedilmez.
++     entry #text   belirtecin hiçbir zaman yeni satır içermeyen metni
++     entry #accent   renk kategorisi: anahtar sözcük, terim, tür, sayı, dize, sembol, …
++     entry #meta   tür denetleyicinin belirteç hakkındaki bilgisi ya da belirteç düzeyinde `Unset`
++     entry #span   belirtecin konumu: 0 tabanlı satır, sütun ve uzunluktan oluşan satır kipinde bir `Span`
++         Elle oluşturulmuş bir belirteç için `Span.empty`; bir `SourceCode` içindeki bir belirtecin satırı ve
++         sütunu vardır; bunlar her biri bir `Ordinal` olan `span.startLine`, `span.startColumn` ve `span.endColumn`
++         ile okunur.
++     entry #role   bir terim ya da tür tanımlayıcısı için `Role.Binding` ya da `Role.Usage`, aksi halde `Unset`
++         Ayrıştırma ağacından belirlenir; bu nedenle her derinlikte bulunur: bir `val`, `def`,
++         parametre, örüntü ya da tür tanımının adı bir bağlamadır; bunlardan birine başvuran bir
++         tanımlayıcı ise bir kullanımdır. Anahtar sözcüklerin, sabitlerin ve noktalama işaretlerinin rolü yoktur.
++     entry #length   belirtecin metninin uzunluğu
++     entry #snip   bir karakter ofsetinde ikiye bölünmüş belirteç
++         `token.snip(point)`, metnin `point` öncesini ve sonrasını içeren belirteç çiftidir; her biri
++         özgün belirtecin vurgusunu, meta değerini, aralığını ve rolünü korur.
++     entry .Role   bir terim ya da tür belirtecinin bir ad bağlayıp bağlamadığı ya da bir ada mı başvurduğu
+
+@ 0 1 0 1e07227cc76e22c0013d1afb4f972d77
++ entry .Accent   bir belirtecin, bir paletin tek bir renge eşlediği renk kategorisi
+
+@ 0 8 0 1f976325e0a195670902fab96bd4c231
++       Bir vurgu bir renk kategorisidir, başka bir şey değil. `Error`, tarayıcının okuyamadığı
++       bir belirteçtir (örneğin kapanmamış bir sabit); `Number` sayısal bir sabit; `String` bir dize,
++       karakter ya da interpolasyonlu dize sabiti; `Term`, Scala'nın tanımlayıcı olarak ele aldığı `+` ve `::` gibi
++       sembolik işleçler dahil bir terim tanımlayıcısı; `Typal` bir tür
++       tanımlayıcısı; `Keyword` sert bir anahtar sözcük; `Modifier` bir değiştirici anahtar sözcük (`private`,
++       `lazy`, `override` ve değiştirici olduğu yerde `inline` gibi yumuşak bir değiştirici); `Symbol`
++       `=`, `=>`, `:` ya da `,` gibi bir noktalama belirteci; `Parens` bir parantez; `Unparsed` ise
++       boşluklar, yorumlar ve tarayıcının atladığı diğer her şeydir.
+
+@ 0 5 0 09e9562aa95ac24f078ddae49bb735a3
++       Bir `Term` ya da `Typal` belirtecinin bir ad tanımlayıp tanımlamadığı ya da kullanıp kullanmadığı ayrı bir ek açıklamadır,
++       `Token.Role`; böylece bir `val`'ın adı ve onun bir kullanımı tek bir vurguyu paylaşır ve bir biçemleme politikası
++       bağlamalara rengin üzerine italik ya da kalın ekleyebilir. Terminalde `ScalaSyntaxPalette`
++       her vurguya rengini verir; HTML'de `CommonFormattable` her vurguyu aynı adın küçük harfli halinde
++       bir CSS sınıfı yapar.
+
+@ 0 3 0 10490a4e73710f900acdacccf3e01118
++ entry .ScalaSyntaxPalette   kaynağı terminalde işlemek için vurgu başına bir renk içeren bir palet
++     `syntaxHighlighting` işleyicilerinin given olarak aldığı tür: her `Accent` için bir renkle
++     inceltilmiş, `Form = Srgb` olan bir iridescence `Palette` — `scalaError`,
+
+@ 0 2 0 15c933d27d25d34805075cf2318bbcd0
++     Hiçbir kütüphane bir varsayılan sunmaz, çünkü bir palet bir renk seçimidir; bir program
++     alanları iridescence renkleriyle doldurarak bir tanesini given olarak tanımlar:
+
+@ 0 4 0 0ff083fb6325d5ab070d4a6fca61cc9f
++     Bir palet her vurguyu bir renge eşler, başka bir şey yapmaz: bir belirtecin bağlama
++     mı kullanım mı olduğu onun `Token.Role` değeridir ve bağlamaların her türlü ek biçemlemesi üstüne uygulanan
++     bir politikadır. Aynı palet punctuation'ın `scalaTeletypeFormattable` given'ına ve delicious'ın
++     derleyici iletilerini `teletype` olarak işlemesine hizmet eder. `harlequin.ansi` içindedir.
+
+@ 0 15 0 059d62ed1d2d2fdc0706d4e87653d35e
++   entry .tokenTeletypeable   bir `Token` değerini vurgusunun palet renginde işler
++       Her vurgu, aynı adlı palet renginde işlenir (`Error`,
++       `scalaError` renginde, `Parens`, `scalaParenthesis` renginde vb.); bir `Unparsed` belirteci —
++       boşluklar ve yorumlar — ise `scalaComment` renginde ve italik. Belirtecin rolü
++       biçemlenmez. Bir `ScalaSyntaxPalette` gerektirir.
++   entry .numberedTeletypeable   bir `SourceCode` değerini satır numarası kenar boşluğuyla işler, odağını işaretler
++       Her satırın önüne, son satırın numarasının genişliğine sağa hizalanmış numarası (`SourceCode#offset` değerinden)
++       getirilir; paletin `margin` arka planı üzerinde `accented`
++       renginde, ardından `subdued` renginde bir `┋` ayırıcı. Bir `SourceCode#focus` işaretlenir:
++       sıfır genişlikli tek satırlık bir odak sütununun altında bir `╱╲` imleci, belirli bir
++       genişliği olan ise `‾` alt çizgisi alır; ikisi de `scalaError` renginde; birkaç satıra yayılan bir odak
++       kapsadığı satırları kenar boşluğunda `║` ile işaretler. Bir `ScalaSyntaxPalette` gerektirir.
++   entry .unnumberedTeletypeable   bir `SourceCode` değerini yalnızca satırları olarak, vurguya göre renklendirerek işler
++       Satırlar yeni satırlarla birleştirilir, her belirteç vurgusunun renginde; kenar boşluğu ve
++       odak işaretlemesi yoktur. Bir `ScalaSyntaxPalette` gerektirir.
+
+@ 0 7 0 1fb32f82c93530c61775d75efb80e583
++       `harlequin.md` içinde, `formattables.scalaFormattable` ve
++       `formattables.javaFormattable` ardındaki punctuation `Formattable`'ı: bir Markdown belgesinde `scala` ya da
++       `java` etiketli çitli bir blok `Scala.highlight` ya da
++       `Java.highlight` ile vurgulanır ve `<div class="amok"><pre>…</pre></div>` olarak işlenir; her
++       satır bir `<span class="line">`, her belirteç ise sınıfları vurgusu ve rolü olan bir `<code>`
++       olur. Bu ön uç için biçemleme politikası bir stil sayfasıdır: `.keyword` anahtar sözcükleri
++       renklendirir, `.binding` ise bağlamaları vurgularının renginin üzerine italik yapabilir.

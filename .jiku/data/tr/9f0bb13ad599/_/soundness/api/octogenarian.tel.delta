@@ -1,0 +1,24 @@
+jiku 2 language
+
+% 0 1 0 0f026212a2b772471c4fb8468bb5c5ff
+
+% 0 1 0 1751e012accd74720c57d65fd8292233
+
+@ 0 13 0 0edef29696df810d01000dc31b7787f0
++         `Exec(event)`, `Log.Process` etiketli bir `guillotine.Exec.Event`'i sarar; `.execEvent`
++         guillotine'in olaylarını ona aktarır, böylece arka ucun tek ihtiyacı kapsamdaki bir `Commandline.Event is Loggable`'dır.
++         `logging.silentLogging` bunları atar.
++     entry .execEvent   bir guillotine `Exec.Event`'ini bir `Commandline.Event`'e aktarır
++     entry .communicable   bir olayı _git: `event`_ olarak çizer
++   entry .Outcome   bir `git` çağrısının ürettiği: çıkış durumu, standart çıktısı ve standart hatası
++     entry #exit   çıkış durumu
++     entry #stdout   standart çıktı, metin olarak
++     entry #stderr   standart hata, metin olarak
++     entry #ok   çıkış durumunun sıfır olup olmadığı
++     entry #lines   boş olmayan satırlar olarak standart çıktı
++   entry .reason   git'in standart hatasını bir `Git.Error.Reason` olarak okur
++       Git'in iletilerini — eşleştirmeye yetecek kadar kararlıdırlar — şunlar için eşleştirir: `NoRepository`, `Moved`,
+
+% 7 1 0 1629a76aa3214d6912f2ede136ce4616
+
+% 7 1 0 07f206a66839aca11ebfcd26c08e27a7

@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 0e4ca06698293693048feb52cbda8aab
++ Öğenin ve özniteliklerinin Savagery'nin modellediklerinden olduğunu denetleyin. Bir çizim
++ programının ürettiği SVG, bu alt kümenin dışında yapılar içerebilir; bu durumda onu düz
++ [XML](/doc/soundness/modules/xml.md) olarak okumak yedek yoldur.

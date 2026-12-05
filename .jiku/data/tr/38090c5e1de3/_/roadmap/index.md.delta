@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 17 0 0ec7a54fa0928f921723afad3dc6834b
++ column  Ölçüt
++ column  Öğeler
++ row  `proscenium.compat` boştur  `core-2`
++ row  proscenium dışındaki hiçbir dosya `scala.collection` içe aktarmaz  `core-3`
++ row  `lib/` içinde hiçbir `caps.unsafe` kaçış kapısı kalmaz  `safety-4`
++ row  Platform manifestosu CI'da zorunlu kılınır, dışlamaları gerekçe taşır ve CI'da bir Android APK derlenip imzalanır  `plat-1`, `plat-2`, `plat-3`
++ row  `etc/api-reduction-candidates.md` artık yoktur  `api-5`
++ row  Her hata türünün bir bolt kodu ve bir belge sayfası vardır, CI'da denetlenir  `doc-1`
++ row  Yayımlanan her modül bir `doc/soundness/modules/` konusu tarafından kapsanır  `doc-4`
++ row  API belgeleri her bileşen için üretilir ve yayımlanır  `doc-5`
++ row  `fury build` Soundness'ın kendisini derler, Mill derlemesiyle onay açısından eşdeğer biçimde  `tool-4`
++ row  fume tüm test takımını çalıştırır ve hiçbir takım devre dışı değildir  `tool-2`
++ row  Betikli bir LSP düzenleyici oturumu CI'da başarılı olur  `tool-3`
++ row  Ardışık son on sürümdeki her geriye uyumsuz değişiklik, ajanların yürütebileceği geçiş talimatlarıyla gelmiştir  `dist-2`
++ row  Her sürüm onaylı LIRA dosyaları olarak yayımlanır  `dist-7`
++ row  JOSE, TOML ve WebAuthn yayımlanmıştır  `brd-1`, `brd-2`, `brd-3`
++ row  Yalnızca `doc/` içindeki belgeleri izleyen bir ajan, yeni bir projeyi sıfırdan, yalnızca ekosistem araçlarını kullanarak test edilmiş ve konuşlandırılmış bir JVM ve JavaScript web uygulamasına taşır ve bu anlatım CI'da yürütülüp kaydedilir  `doc-8`

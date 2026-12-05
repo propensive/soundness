@@ -1,0 +1,2107 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1d8e8b9b6df897c60b37185cecc51b16
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 16a2418f4768c50e17d260c62787f987
++ info   yapılandırılmış eşzamanlılık: denetimli görevler, sözler, iptal, yeniden denemeler ve VM olayları
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 5 0 092655dfa0becd181d9291a1362e0f48
++     _Parasite_, eşzamanlı işe sıradan blokların biçimini verir. Her görev, onun sahibi olan
++     bir **denetimli kapsam** içinde başlatılır ve kapsam, görevleri sonuçlanmadan
++     tamamlanmaz: bir görev onu başlatan koddan uzun yaşayamaz, bir görevdeki hata onu
++     birleştiren koda ulaşır ve bir kapsamı iptal etmek altındaki her şeyi iptal eder. Böylece
++     eşzamanlı bir programın yapısı iç içeliğinde görünür olur.
+
+@ 0 7 0 17bedbf742fb03ca0119af453d9ea6b7
++     Merkezî türler azdır. `supervise` bir kapsam açar ve bekleme, uyuma, yol verme gibi her
++     askıya almanın talep ettiği yetenek olan bir `Monitor` tanıtır. `async`, kapsamdaki monitörün
++     çocuğu olarak bir `Task` başlatır; `task` aynısını bir adla yapar, `daemon` ise kapsam
++     sona erdiğinde iptal ettiği ateşle ve unut türünde bir iş başlatır. Bir görevin `await`'i
++     sonucunu döndürür ya da gövdesinin bildirdiği hatayı, türü korunmuş olarak, çağıranın
++     `Tactic`'i aracılığıyla iletir; iptal veya zaman aşımı bir `Async.Error` olarak gelir. `Promise`,
++     belki başka bir iş parçacığından, sonradan sağlanan bir değerdir; bir taraf onu bekler, diğeri yerine getirir.
+
+% 2 1 0 1c87e544bad5b93d02f97675e9f8f038
+
+% 3 1 0 0177da77819900901e2486dbef5d507e
+
+% 4 1 0 05fd99038f13bc471c414b78e51bb33d
+
+% 5 1 0 161672863c3b5cfc0eedb4f9cfc1c91d
+
+% 6 1 0 163040b3086bbfc802548054429d5a11
+
+% 0 1 0 03165a42e74b3e190211c1b579e78b99
+
+% 2 1 0 179610eb5e37e7ee1ae4b9aa17921b76
+
+% 0 1 0 101d18c042acd1c71161a4fdae7ea144
+
+% 0 1 0 1c55d1003a1cd276051d45d739f17181
+
+% 0 1 0 0487f5ec90c7438e0a08d901f8c00042
+
+% 1 1 0 19aa31b5449c726b1b8b7110d3455f79
+
+@ 0 11 0 028f078ad4b187c21eadf49b2230e5fd
++     İki seçim, bir given'ı adıyla içe aktararak yapılır ve `import soundness.*` ikisini de
++     sizin yerinize yapmaz, çünkü `import pkg.*` hiçbir zaman given'ları içe aktarmaz. **İş parçacığı modeli**,
++     `threads` nesnesinden bir `Threading`'dir: `virtualThreads` her görevi bir JVM sanal iş
++     parçacığında, `platformThreads` bir platform iş parçacığında, `adaptiveThreads` JVM'de hangisi
++     varsa onda, `pooledThreads` ince taneli yayılım için yeniden kullanılabilir taşıyıcı iş parçacıklarında ve
++     `javascriptThreads` olay döngüsü için tek bir lif üzerinde hevesle çalıştırır. `probates` paketinden
++     gelen **veraset**, ebeveyninin gövdesi tamamlandığında hâlâ çalışan bir çocuğun akıbetine
++     karar verir: `awaitProbate` onu bekler, `cancelProbate` onu iptal eder, `failProbate` ebeveynin birleştirme noktasında
++     `Async.Error` bildirir ve `panicProbate` panikler. Her askıya alma ayrıca kapsamda bir
++     `Tactic[Async.Error]` gerektirir; bunu `strategies.throwUnsafely` ya da bir `safely` bloğu
++     sağlar.
+
+@ 0 5 0 05cc93ae0803d1521773a03246fdc9dc
++     **İptal** iş birliğine dayalıdır. `task.cancel()` bir görevi *duraksadığı* yerde —
++     bir `snooze`, bir `await`, bir `attend` — keser ve *yol verdiği* yerde durdurur: başka türlü
++     duraksamayan bir gövdedeki bir `relent()` çağrısı. `sleep` kesilemeyen duraksamadır; ne olursa
++     olsun tüm süre sınırını bekler; iptal edilen görev ardından bir sonraki
++     `snooze` ya da `relent()` noktasında durur. Ne duraksayan ne de yol veren bir görev sonuna kadar çalışır.
+
+@ 0 6 0 0a0f7af91ef2aee21e46c3c6e60d55b4
++     **Hatalar** iki yönde ilerler. Bir görev gövdesi kendi `Tactic`'i aracılığıyla bildirir ve
++     hata `await`'e gövdenin bildirdiği türle gelir (`Task[Int] emits CueError`);
++     bir daemon'ın birleştirme noktası yoktur, bu yüzden başarısızlığı kapsamdaki `Probate`'e gider,
++     çevreleyen bir `contain { … }.protect { … }` bölgesince sınırlanır ya da iş parçacığının
++     yakalanmamış istisna işleyicisine tırmanır; orada `Vm.intercept[Fault]` onu görür. Geçici başarısızlıklar
++     `retryTenacities` paketinden bir `Tenacity` altında `retry` ile yeniden denenir.
+
+@ 0 3 0 0c3f88674ab9faf71c909550d1b4eb58
++     Görevler arasındaki **paylaşılan durum**, `rudiments` kütüphanesinin atomik hücreleri ve
++     `Mutex`'i ile yazılır (`Atomic[Int]`, `Atomic.Ref[T]`, `Mutex`); bunlar orada
++     belgelenmiştir; parasite'in kendi `Promise` ve `Timeout` türleri bunların üzerine kuruludur.
+
+@ 0 4 0 1db8a1d91d9be7b206dee6b1fa176b04
++     Altta, bir `Supervisor` `Strand`'leri (JVM'de ve Scala Native'de iş parçacıkları, olay
++     döngüsünde çalışma kuyruğu girdileri) çatallar ve park eder; platform dikiş yerinin tamamı odur;
++     bir `Threading` given'ı bir tane verir ve `supervise` onun üzerinde bir `Monitor` ağacı köklendirir.
++     Kütüphanenin kaynak kümeleri şunlardır:
+
+@ 0 13 0 1d830bc28948717f00b208d1b4a70d19
++     - `parasite.core` — platformdan bağımsız her şey: `supervise`, `async`, `task`, `daemon`,
++       `Task`, `Promise`, `Monitor`, `Worker`, `Probate`, `Timeout`, `Tenacity`, `retry`;
++       `threads`, `probates`, `retryTenacities`, `supervisors` ve `unsupervised` given'ları;
++       `PlatformSupervisor`, `JavascriptSupervisor` ve soyut `PoolingSupervisor`; ve
++       `Vm` yakalamaları `Shutdown` ile `Fault` (tetiklenmeleri için bir JVM gerekir).
++     - JVM'deki `parasite.core` bunlara `VirtualSupervisor` (Loom sanal iş parçacıkları),
++       `AdaptiveSupervisor` (JVM'de varsa sanal, yoksa platform iş parçacıkları) ve
++       `PooledSupervisor`'ı (sanal iş parçacığı taşıyıcılarından oluşan bir havuz) ekler.
++     - Scala Native'deki `parasite.core` aynı üç adı platform iş parçacıkları üzerinde bildirir,
++       çünkü Native'de Loom yoktur: `VirtualSupervisor` ve `AdaptiveSupervisor` platform iş parçacıkları
++       çatallar, `PooledSupervisor` ise onları havuzlar; havuzlamanın en çok kazandırdığı yer burasıdır.
++     - `parasite.jvm` — JVM'in yönetim bean'leri üzerinde `GarbageCollection`
++       (`Vm.intercept[GarbageCollection]`) ve `Heap`.
+
+@ 0 8 0 0c525426f66aeac80852f9675a461ebe
++     `Root`, `ThreadSupervisor` ve `emits` tür takma adı dışında her şey `soundness` şemsiyesine
++     aktarılır; bunlara `parasite.Root`, `parasite.ThreadSupervisor` ve `parasite.emits` olarak
++     erişilir; `threads`, `supervisors` ve `unsupervised` nesneleri ile `probates` ve
++     `retryTenacities` paketleri şemsiyenin kendi nesne ve paketleriyle birleşir; böylece kullanıcı
++     `import soundness.*` yazar ve ardından bir iş parçacığı modeliyle bir veraseti adıyla içe aktarır. Bu given'lardan
++     biri aracılığıyla küresel bir denetleyiciye erişen genel bir sınıf ya da nesne, bunu bir
++     `uses` cümleciğiyle bildirir: `object Main uses parasite.threads`; çünkü denetleyici bir
++     yetenektir.
+
+% 0 1 0 0b30bad04a0176020515f8c74e05e076
+
+% 0 1 0 1a7472dea3a55aea1bf65f9694c58caa
+
+% 0 1 0 005785eafe647448022da931f3d403d5
+
+% 0 1 0 1f616ee6996b280f1b82ac55481111fc
+
+% 0 1 0 1f1932bf4b4524c7149be91eee5800cd
+
+% 0 1 0 1b7835fd35626fb718d015cd94812a52
+
+% 0 1 0 13e40615ec93d7231761136d66258183
+
+@ 0 1 0 02146096468c509b08e818b0671b2f02
++ entry .supervise   denetimli bir kapsam açar: görevlerin altında başlatılıp birleştirildiği kök bir `Monitor`
+
+% 1 1 0 050f3828d0ed40de0135b96bc6330b1c
+
+@ 0 5 0 11b7c8956fa0dc330d6de5c0fecf2dd2
++       `supervise(block)`, bloğu kapsamda taze bir `Monitor` ile — `Threading` given'ının verdiği
++       denetleyici üzerinde bir `Root` — değerlendirir ve bloğun sonucunu döndürür. Monitör,
++       `async`, `task`, `daemon`, `await`, `snooze` ve diğer her askıya almanın talep ettiği şeydir; bu yüzden
++       her görev nihayetinde bir `supervise`'dan türer; kapsam, dalları altında başlatılan görevler olan
++       bir ağacın köküdür ve her görev kapsamdaki en içteki monitörün çocuğudur.
+
+@ 0 3 0 0bc18e607440866d09f608ec0bb2c76e
++       Bir `Threading` (`threads`'ten adıyla içe aktarılır) ve bir `Codepoint` gerektirir; sonucu
++       bir `Tactic[Async.Error] ?=> result` olduğundan, çağrıldığı yerde kapsamda bir
++       `Tactic[Async.Error]` bulunmalıdır; bunu `strategies.throwUnsafely` ya da bir `safely` bloğu sağlar.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 17123fb404c6647a1624cd5bb7e11453
++         label İçinde hiçbir şey olmayan bir kapsam
+
+% 1 1 0 1072d1d1fd0fb0aa13816acd16a90010
+
+% 0 1 0 1808f1bc7a8d73be1e8552eecae778a7
+
+% 0 1 0 187825beab6c18ac06b9a8f2767a7289
+
+% 0 1 0 10f1b0ee07db2add00695d4d9ebf519f
+
+% 0 1 0 0798179fd46066390d73f0f2d8a2bf3e
+
+% 1 1 0 0303efffea63588502988f82044b17d7
+
+% 0 1 0 07e7100702bf8c990a7742427f66cfca
+
+% 1 1 0 01d52a165bd404831ae6430df8497f20
+
+@ 0 1 0 1e5c985b1237167a01c93190f63e7b79
++         label Birleştirilmiş bir görev
+
+% 1 1 0 1b8e4167bcfa3df718482da7b544ae46
+
+% 2 1 0 1dba25fff79a96fa0a42d69b31d41cd5
+
+% 0 1 0 10149774b6e4866a08a866cb8153339d
+
+% 0 1 0 0434809cb4fe6e4d10c48759522703c1
+
+% 1 1 0 0669094f2dcb42ea0f7fe6002f264dbf
+
+@ 0 1 0 0635b852429bd229032893471b28c7d9
++         label Bir çocuğun çocuğu
+
+% 1 1 0 04e81f12023b0479146082c9cdc1a0e7
+
+% 2 1 0 19c1bd2475744b0305391133b316f474
+
+% 3 1 0 1b56899b14b899d3022102583a5d8147
+
+% 0 1 0 1196e31942c3da301d90e32379512fff
+
+% 0 1 0 031576eb8236968118852ca3a67b330f
+
+% 0 1 0 1aca4ecdc3202f491be58fe331b472b9
+
+% 1 1 0 16bb20bcbc9db5d115a0cd82ec189e28
+
+@ 0 1 0 19448b1e3bbb7a4c1bc02e4af2420662
++         label Ebeveynin unuttuğu ve verasetin birleştirdiği bir çocuk
+
+% 1 1 0 098090ab95d013ec0155d28ba6781707
+
+% 2 1 0 172e8ea2be56a2e80391864fc0de96cf
+
+% 3 1 0 0af911824730d65b0322b42db5114223
+
+% 0 1 0 01ef5f69c8471c790011c46a55f30a5a
+
+% 0 1 0 19be6ad1d4e4ed7a096b0408dae92b9c
+
+% 0 1 0 0b2bb134b85073ab1dcc039ef1d6445a
+
+% 0 1 0 114d5b4418b78e120e5cdc7980964050
+
+% 0 1 0 04cf785d1d6cf951175d64b84a0d0072
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 5 0 178ee7d6586be3dc1f94436719b3fee8
++       Bir ebeveyn görev, çocukları tamamlanmadan tamamlanmaz; bu yüzden son çerçevedeki `await`
++       ancak iç görev bittikten sonra döner; `probates.awaitProbate` altında ebeveyn onu
++       bekler, `probates.cancelProbate` altında ise iptal ederdi. Kökün kendisi
++       kendine ait bir temizlik yapmaz: çocukları, her ebeveyn tamamlandıkça veraset tarafından
++       toparlanır ve `supervise` blok döndüğünde döner.
+
+% 1 1 0 1e2b44699fe6eb8f1c92fdca8ec688ba
+
+% 1 1 0 13f8fb2ba405195a0266669581316f55
+
+% 1 1 0 10fa5b3070d031ec18c31ac4e5e57324
+
+% 1 1 0 1198d43569e32b1209456e71047d55cd
+
+@ 0 1 0 0b183906a9d467da1d3bc95535a2e28d
++ entry .async   kapsamdaki monitörün çocuğu olarak bir görev başlatır ve tanıtıcısını döndürür
+
+% 1 1 0 0553be4b15ad8dd81735ebca7d1f387c
+
+@ 0 7 0 0990e146f5321e080da5c147c13f5b1b
++       `async(body)`, gövdeyi kapsamdaki denetleyicinin yeni bir lifinde (`threads.virtualThreads`
++       altında bir sanal iş parçacığında) başlatır ve hemen bir `Task[result]` döndürür. Gövde,
++       bir `Worker` (görevin kendi monitörü; böylece iç içe bir `async` onun çocuğu olur) ve bir
++       `Tactic[error]` alan bir bağlam fonksiyonudur; burada `error`, gövdenin bildirdiği hata türlerinin
++       birleşimidir ve tıpkı eşzamanlı bir `raises` için olduğu gibi çıkarsanır. Tanıtıcının türü
++       bu birleşimi `Task[result] emits (error | Async.Error)` olarak taşır; böylece `await` bildirilen bir
++       hatayı, türü korunmuş olarak, çağıranın `Tactic`'i aracılığıyla iletir.
+
+% 2 1 0 16b60a40480960fa0a4f8ed18d0602ff
+
+% 3 1 0 0b5314df08d7fe2603a88b037b6becfa
+
+% 4 1 0 037e23e2843ba4490d8bd7dc8b170a9b
+
+% 5 1 0 018aa8e6a44d481013d53cbaa8529f0e
+
+% 6 1 0 17fcbefe7d9e8f9918d83a0798c04b30
+
+% 8 1 0 0441da5430f56a1f1ce552f78e10d649
+
+% 10 1 0 0c36f69a857bcb991e88a6d2472b4d4e
+
+% 0 1 0 0fa341e506c4ad061fc8705205abbc20
+
+% 0 1 0 0869f69c985f88f519762e2a36e8191e
+
+% 0 1 0 0f0d7613324c05db191c9b533c10c8d8
+
+% 0 1 0 1e216b4fdcb8b19d11a272cdb0ee8633
+
+% 1 1 0 177c2db543e45bf70151cd3238ed4c05
+
+@ 0 8 0 085ef2bb6891a899065581137db2c019
++       Kapsamda bir `Monitor`, bir `Probate.Shared` ve bir `Codepoint` gerektirir. Gövde
++       monitörü, diğer görev tanıtıcılarını, düz değerleri ve herhangi bir `Durable` yeteneği (bir günlükçü, bir
++       bağlantı) yakalayabilir, ama onu kuran yığına ait olan çevreleyen bir `Tactic` ya da `Emit`'i
++       yakalayamaz: gövdenin kendi taktiği aracılığıyla bildirin, hata `await`'e ulaşır. Dışlayıcı
++       bir kaynak — bir `Producer`, durum tutan bir ayrıştırıcı, açık bir tanıtıcı — da yakalanamaz;
++       onu gövdenin içinde açın ya da `transfer` ile devredin. Gövdenin taktiği bir
++       `AsyncTactic`'tir; iş parçacıkları arasında yığına bağlı bir sınırı kırmak yerine saf hatayı
++       fırlatır; işçi bunu başarısız sonucu olarak kaydeder.
+
+@ 0 2 0 0185b5c4484779201f9137b75b84f594
++       Gövde, `async`'i çağıran iş parçacığının `Stdio` yönlendirmesi altında çalışır; böylece bir ana makinenin
++       bir konuk çevresindeki `Stdio.divert`'ü, konuğun başlattığı her görevi kapsar.
+
+% 1 1 0 13ec6c19cd61fbac1bd720da6a459e76
+
+% 1 1 0 017f7c55b650eb61080424fadb52be61
+
+% 1 1 0 05b5606c47eef5a614f85bf2dc534b29
+
+% 0 1 0 04bae107bbf62b4400fa6e06f74a5a45
+
+% 1 1 0 15e258da9a9ece0a18bd6f8f1b24d5e2
+
+@ 0 7 0 015191b34d8307301a2284d0b7eb7eba
++ entry .task   adlı bir `async`: `task(n"worker")(body)`
++     `async` gibidir; ek olarak görevin `Monitor#name`'i ve `Monitor#stack`'inin bir parçası
++     olan bir `Name[Async]` alır. Ad, kod derlenirken `Async.Rules`'a karşı denetlenir: bir
++     harfle başlar ve yalnızca harf, rakam, `-` ve `_` içerir; bu yüzden yığın yolunun kurulduğu
++     ayırıcıları (`:`, `/`, `@`, `.`) asla taşıyamaz. Adlı görevler çalışan bir programı
++     okunur kılar: bir monitör dökümü, anonim bir iş parçacığı numarası yerine
++     `virtual://server//connection-4//reader` gösterir.
+
+% 2 1 0 0e2ace4fb560cb081ef436416898ee39
+
+% 3 1 0 01122e47edb841a4095ca531c6b35cf7
+
+% 4 1 0 193af1ba499d4db20e73c554f79e26e5
+
+% 5 1 0 1c8c52bb457600cf0086c09b70645b58
+
+% 6 1 0 022734c02a8d5eb607b84916b9436e91
+
+% 0 1 0 084b6d70a9e248330db7a5da1d369080
+
+% 2 1 0 09c132595624ae5618601d8e8631109d
+
+% 0 1 0 1291d567e6b7492a1b695b1c304cdfb4
+
+% 1 1 0 0330586609ddd00f170e8e77bf65420c
+
+@ 0 1 0 176deae0d34853c2023a02931ce63e47
++ entry .daemon   kapsamın sona erdiğinde iptal ettiği ateşle ve unut türünde bir iş başlatır
+
+% 1 1 0 02d8aa0c0dfcb1a5018d3d43e7ab49cc
+
+@ 0 4 0 0575419718e425280880ca62be185e20
++       `daemon(body)`, hiçbir zaman birleştirilmeyen bir arka plan görevi — bir dinleyici, bir yoklama
++       döngüsü — başlatır: bitene ya da ebeveyni tamamlanana kadar çalışır; ebeveyn tamamlandığında
++       ebeveynin veraseti, sıradan çocuklara hangi politikayı uygularsa uygulasın onu iptal eder. Sonuç,
++       `attend()` ve `cancel()` içeren bir `Daemon` tanıtıcısıdır.
+
+% 2 1 0 0200884bee24609b1cc07e429d0a6a58
+
+% 3 1 0 165dba99e08953f60492e75b5849a5aa
+
+% 4 1 0 177c5591b524a44d062b7d85d435c3f2
+
+% 5 1 0 1bd6aaa0af85766213210030e02c0e58
+
+% 6 1 0 1436e43a16c5afed07416ae6693bc3da
+
+% 8 1 0 1d8bfcfdfd2b53301b46c01af66a96ef
+
+% 9 1 0 01329c2e3b70c4db1ab24ce3e809b4f2
+
+% 1 1 0 0cb6a7377109d5121a849f4883689727
+
+% 0 1 0 0b0da39ca8ac65421ec796298588bf83
+
+% 1 1 0 1a9c4f33138db0b10a5c278604e360e3
+
+@ 0 7 0 10845f2a3c290491001f7a37b96c6d26
++       Bir daemon'ın gövdesi *hijyeniktir*: saf bir bağlam fonksiyonudur (`?->{}`), bu yüzden
++       düz değerleri yakalayabilir ve kendi yeteneklerini açabilir, ama ömrü işçininkinden önce
++       bitebilecek çevreleyen bir kapsamdan hiçbir yeteneği — bir `Tactic`, bir `boundary.Label`, bir dosya tanıtıcısı —
++       yakalayamaz. Bir hatanın iletileceği bir birleştirme noktası olmadığından, bildirilen ya da fırlatılan bir hata
++       işçiyi başarısız kılar ve kapsamdaki `Probate#trap`'e gider: bir `contain { … }.protect { … }`
++       bölgesi onu kabul edebilir; aksi halde iş parçacığının yakalanmamış istisna
++       işleyicisine tırmanır; orada `Vm.intercept[Fault]` onu gözlemler. Hiçbir şey sessizce düşürülmez.
+
+@ 0 1 0 1fdaaebcd94a43e21ddb10803032392d
++       Kapsamda bir `Monitor`, bir `Probate.Shared` ve bir `Codepoint` gerektirir.
+
+% 1 1 0 0cbc83d0389bf3790c6fa023af65c392
+
+% 1 1 0 1ec86bcfc7eb8d970dfeb33321702c4e
+
+% 1 1 0 065e07f7dde3eabf0fb16ed1d2908e9e
+
+@ 0 1 0 0ed1cefd1fa3947714cd0a1ad081bb5a
++ entry .transfer   çağırandan devredilen dışlayıcı bir kaynağın sahibi olan bir görev başlatır
+
+% 1 1 0 0c06a73d0c90d65910f66d506cca186e
+
+@ 0 7 0 060e6d8f38c37b3015116758405e19b4
++       Herhangi bir `resource^` üzerinde bir genişletme: `resource.transfer(body)` ve
++       `resource.transfer(name)(body)`. Bir görev gövdesi yalnızca paylaşılan yetenekleri yakalayabilir; bu yüzden
++       dışlayıcı bir kaynak — beslenecek bir `Producer^`, pompalanacak bir `Stream^`, çalıştırılacak bir döngü nesnesi —
++       kapanış içine alınamaz. Onun yerine *tüketilir*: çağıran onu artık kullanamaz ve
++       gövde onu ilk bağlam parametresi olarak, `apply()`'ı kaynağı taze bir dışlayıcı başvuru olarak
++       veren bir `Task.Owned[resource]` taşıyıcısı biçiminde alır. Diğer iki bağlam
++       parametresi, `async`'te olduğu gibi `Worker` ve `Tactic[error]`'dur.
+
+% 2 1 0 1b5606150a71a46c1ff2cb1dbc717db0
+
+% 3 1 0 10fc163c6d1d35930759c1e9293acb31
+
+% 4 1 0 00ff72eef9e5f9401f6a2806b4d5dd2a
+
+% 5 1 0 10e4fe3e6173ec4d1c8fa331f7dc433f
+
+% 6 1 0 19a56be5caf50be20c9b45bf835f8013
+
+% 3 1 0 1f88d3a5d8e76f78198711b50df14fcb
+
+% 0 1 0 1dbdb52dc4e77c7d06b3a44229413f99
+
+% 0 1 0 0ca4128940e2f0fe1a360648ed340765
+
+% 0 1 0 09b08c93142ae15b17d5c984a70fefd3
+
+% 0 1 0 0f2c62d16c9f76930eb3ced4e460b932
+
+% 0 1 0 05f18dc934b199ad063116d94fa384ce
+
+% 0 1 0 00ae841ef5ea47b00eb90a6ec228180d
+
+% 1 1 0 1fe7ce47d3214642006014acf4f18800
+
+@ 0 2 0 0d64b0c4f644db6e1bbe1d852a65031f
++       Okuyucu tarafını (`producer.iterator`) üreticiyi devretmeden *önce* alın, çünkü
++       sonrasında ondan hiçbir şey alınamaz. Sonuç türü `async`'inkiyle aynıdır:
+
+% 0 1 0 0dc5e778d5ec6d861cd9589bef27bae7
+
+% 1 1 0 15633445ab143c70168d3fdc41c82c17
+
+% 1 1 0 04dda7059a47ce64030d83e7c9fd79c6
+
+@ 0 5 0 034b131fe5227e091fc959a4b6ff2e95
++ entry .monitor   kapsamdaki `Monitor`, bir değer olarak: `monitor.name`, `monitor.stack`, `monitor.cancel()`
++     En içteki `Monitor^`'ün transparent inline bir celbi: bir görev gövdesi içinde görevin
++     kendi `Worker`'ıdır (`Monitor` olarak türlenmiş), doğrudan `supervise` altında ise `Root`'tur. `monitor.name` adlı bir görevin
++     adı, `monitor.stack` ebeveynleri boyunca tam yolu, `monitor.cancel()` ise geçerli
++     görevi iptal eder.
+
+@ 0 8 0 1740bb4702d550a5015fa4a6d04ab117
++ entry .relent   başka türlü duraksamayan bir gövdede bir iptal noktası
++     `relent()`, görev normal çalışırken hiçbir şey yapmaz; görev iptal edilmişse orada bir
++     `InterruptedException` fırlatır; böylece gövde bir değer üretmeden durur ve
++     tanıtıcının `await`'i `Async.Error(Cancelled)` bildirir. Hiç duraksamayan iş — veri üzerinde uzun bir
++     döngü — iptal noktalarını onu çağırarak, genellikle her yinelemede bir kez, gönüllü olarak sunar;
++     ne yol veren ne de duraksayan bir gövde iptal edilemez ve sonuna kadar çalışır. Kapsamda
++     bir `Worker` gerektirir, bu yüzden yalnızca bir görev gövdesi içinde çağrılabilir; ayrıca
++     `Worker#relentlessness` değerine de sayılır.
+
+% 2 1 0 04cb9243826b78ee00c132482fc7cdf5
+
+% 3 1 0 0ed2ebea5545c8651a73a030bb9e481e
+
+% 4 1 0 0d6042a7bb6c9bfd1b9b623a7e6ab0c9
+
+% 5 1 0 0bdc778326533ef1198dec4e54321082
+
+% 6 1 0 1d8857f00475cb9216824dc87ff55d20
+
+% 8 1 0 005fe24846112d740af4dfc7416fc72a
+
+% 0 1 0 0ea19bb3239b87bd02f692476d15c7d4
+
+% 0 1 0 170c83660dd53373070ade442146f17e
+
+% 0 1 0 12b18b9da1057aec0e03dc68627675e1
+
+% 0 1 0 1a23f8f148464cd713b15f4f2f84d39d
+
+% 0 1 0 1880bda0730213cc0017fdf8ef03714d
+
+% 1 1 0 000ae23ef16b937b1562ab93564aac62
+
+@ 0 4 0 044feab355a9da6710aaafe28b95e369
++ entry .cancel   kapsamdaki monitörü iptal eder
++     `cancel()`, `monitor.cancel()` demektir: bir görev gövdesi içinde görevin kendisini iptal eder;
++     görevin `await`'i ardından `Async.Error(Cancelled)` bildirir; bir `Root` altında hiçbir şey yapmaz. Kendini
++     iptal eden bir görev, bir sonraki duraksamasında ya da `relent()` noktasında durur.
+
+@ 0 10 0 118646ca0e6d90cf02e9d7ee9a23bdf1
++ entry .snooze   bir süre boyunca ya da bir ana kadar duraksar; iptal edilirse hemen uyanır
++     Bir iptal noktası: `snooze(2.0*Second)` iki saniye duraksar,
++     `snooze(now() + 2.0*Second)` ise şu andan iki saniye sonrasına kadar; iptal edilen bir görev
++     ikisinden de bir `InterruptedException` ile hemen uyanır ve bu, `await`'inin
++     `Async.Error(Cancelled)` bildirmesine yol açar. Argüman herhangi bir `Schedulable`'dır — bir `quantitative` zaman, bir
++     `aviation.Timespan` ya da bir `aviation.Instant` — ve hangisinin kastedildiğini bir sürenin ya da anın
++     türü söyler. Çıplak bir `Long` ancak bir birim adıyla seçildiğinde kabul edilir
++     (`abstractables.millisecondsAbstractable` ya da `epochMillisecondsAbstractable`); kapsamda hem bir
++     süre birimi hem de an okuması varsa belirsiz olarak reddedilir. Kapsamda bir
++     `Monitor` gerektirir.
+
+% 2 1 0 0c343e33fbce5dfc10e38d5d16a643a6
+
+% 3 1 0 123e956de5b68e1005699da6d3ec4631
+
+% 4 1 0 04ce0c1403a3f85f0b072c2a763948f0
+
+% 5 1 0 045c8787a853d3590103383c8ff01408
+
+% 6 1 0 0f855d49c1ca983d060a0f970b7df2de
+
+% 8 1 0 1b69ab818d0a46bd033967354c2826ce
+
+% 0 1 0 0d79beab36fb8a6a16ea3186d0acc708
+
+% 0 1 0 05e4b6c3914849191efe4fe6a9421b76
+
+% 1 1 0 12f6228ef62896b911fb563854ab2b9f
+
+@ 0 3 0 0704b91ae4bad2fe18c764a97d4fb5bd
++     `JavascriptSupervisor` altında bir snooze anında tamamlanır, çünkü olay döngüsünü engellemeden
++     beklemek imkânsızdır. *Snooze*, çalar saatin erteleme düğmesidir ve ikinci bir alarm onu
++     yarıda kesebilir; bir `sleep` ise sonuna kadar uyunur.
+
+@ 0 6 0 08b811b6701d99b81923194e483e1cab
++ entry .sleep   bir süre boyunca ya da bir ana kadar duraksar ve her zaman tüm süre sınırını bekler
++     Bir iptal noktası değildir: erken bir uyanma — sahte ya da bir iptalin ilettiği kesme —
++     kalan süre için yeniden park eder ve kesmeyi tüketir; böylece bir sonraki
++     park onun yüzünden yarıda kesilmez. Görevin iptal edilmiş durumu sürer, bu yüzden görev yine de bir
++     sonraki `snooze` ya da `relent()` noktasında durur. Argüman, `snooze`'da olduğu gibi herhangi bir `Schedulable`'dır ve
++     kapsamda bir `Monitor` gerektirir.
+
+% 2 1 0 0fe87125f459aa1013383fd6050198a8
+
+% 3 1 0 0fd00a81d56e65730acffcee4889f3fa
+
+% 4 1 0 16e11043fa91e016031e31770d8c309f
+
+% 5 1 0 19f2f884cc08f9fc1b4e814940a2142b
+
+% 6 1 0 06499f7348ec10c812bd1f77025d15a6
+
+% 8 1 0 0ad8f0f5d05cd42b0fb1a261a7ebf817
+
+% 0 1 0 186f23d34a2943651b0a729968da3bec
+
+% 0 1 0 08725cfc8ba721281607a9cb18d6ac89
+
+% 1 1 0 1510355f9eeccb0c0f61a48cfcf300c3
+
+@ 0 2 0 182197317f3bf2820f742c982b11a881
++     İki duraksama tam olarak bir bakımdan ayrılır — iptalin onları erken bitirip bitiremeyeceği — ve
++     adları, bakılmak yerine akılda tutulmak üzere seçilmiştir.
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 1 1 0 0a47f914ed53260906bd03717b3d64ff
+
+@ 0 1 0 0549da2c3318c5d600e74b1a34afff19
++       label Duraksadığı yerde kesilir
+
+% 1 1 0 182628244fa94a4506e0b7da0259607a
+
+% 0 1 0 119ae55bd9f4790a17bca6e4f5c3c415
+
+% 1 1 0 0d4dada8ae3b4e290aaea1a63a696c15
+
+% 2 1 0 04e0a8ffb7cc380909e2f1b2b88a683e
+
+% 0 1 0 083da325c932fbfc10ff4d7edbfef4bb
+
+% 0 1 0 02158b3edc1d7df505f95270765b90f4
+
+% 0 1 0 116f097b58d7bf3e0553257ee05a6f5d
+
+% 2 1 0 0d43be25a4b6a10d0047d40ce610a519
+
+% 1 1 0 0cc55b21c906a617129046cc43d24de7
+
+@ 0 1 0 1e681cf6e79c43a01ce12d3c45fb5c71
++       label Yol verdiği yerde durdurulur
+
+% 1 1 0 12944ff48551cb690432c1781d5ee4e3
+
+% 1 1 0 04ab673a4f4d477b0051fb3bc265efdb
+
+% 2 1 0 0383818c353e2f801e906a2284d01d81
+
+% 0 1 0 0a7c8792664542461bbc86df26db9a3c
+
+% 0 1 0 12cad200d87825f6065e59cfd0e4912c
+
+% 0 1 0 1ac8b9bbcc94e8451c4d4b0daf6d1018
+
+% 0 1 0 0e3a1e5970a0a94611274bcb9945e870
+
+% 0 1 0 00fc80522718cac01437241186610c1a
+
+% 2 1 0 190ba3fd8f27e8fa06a3a594cb9b385c
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 6 0 03658e3852f3a9de15d29464ac59a481
++ entry .concurrent   bir `Chain`'in her hücresini kendi görevinde zorlar; böylece engelleyen bir kaynak tüketiciyi engellemez
++     `Chain[result]` üzerinde bir genişletme: `stream.concurrent` aynı öğelere sahip bir zincirdir;
++     "sonraki bir hücre var mı?" sorusu bir görevin içinde sorulur ve beklenir; böylece
++     canlı bir kaynakta engellenen bir hücreyi zorlamak kendi lifinde gerçekleşir. Zincirin
++     geri kalanı da aynı biçimde, tembel olarak sarmalanır. Bir `Monitor` ve bir `Probate.Shared` gerektirir ve
++     zorlayan görev iptal edilirse `Async.Error` bildirir.
+
+@ 0 1 0 15fd54c603f364c612e27d647ec4060e
++ entry .concurrently   numaralı işleri sınırlı sayıda görev üzerinde çalıştırır ve sonuçları iş sırasıyla döndürür
+
+% 1 1 0 102ed8216b1589d7045719d9ea87d425
+
+@ 0 7 0 1c77acdace4b047407f15a8f52448d0d
++       `concurrently(count, parallelism)(job)`, `job(0)`'dan `job(count - 1)`'e kadar olan işleri en fazla
++       `parallelism` görev üzerinde çalıştırır; her görev sıradaki dizini paylaşılan bir sayaçtan alır; tümü
++       tamamlandığında her sonucu işe göre dizinlenmiş bir `Array[result]` olarak döndürür. Bu, küçük işlerden
++       oluşan bir toplu iş için sınırlı yayılımdır: bir görev bir iş parçacığıdır ve başlatılması ile birleştirilmesi
++       birkaç mikrosaniye sürer; böylece başlatma maliyeti `count` kez değil `parallelism` kez ödenir —
++       öğeler çekirdeklerden fazla ve her biri ucuz olduğunda, öğe başına bir `async` yerine
++       tercih edilecek biçim budur.
+
+% 2 1 0 029ff94fe45712e31e3af49c4b6e8016
+
+% 3 1 0 1ec6e19bd873f00e164eb77a06a6ba6a
+
+% 4 1 0 158681ba0d0492ca1e228de09bf9a276
+
+% 5 1 0 17be6f0c429daa7412827526d0d1b02a
+
+% 6 1 0 0736f41a5ee35e77127b64db01ed7e17
+
+% 8 1 0 0a70ed584e9b739a0b450069aaba743a
+
+% 0 1 0 1f2cc576b0593fdb0fc3d155968c0e63
+
+% 1 1 0 05b92fca68a2dc6b0ed13dcbee491dbf
+
+@ 0 6 0 067728dbbf28728201443580f1cc86ee
++       Daha önceki bir iş sahiplenilmeden hiçbir iş çalışmaz; böylece yük kendi kendini dengeler: yavaş bir
++       iş görevini tutarken diğerleri geri kalanlarla devam eder. Bir işin istisnası, üzerinde çalıştığı
++       görevi başarısız kılar ve tıpkı bir `await`'ten olacağı gibi birleştirme noktasında ortaya çıkar. Sıfır iş
++       hiç görev başlatmaz; `parallelism`'den az iş, yalnızca iş sayısı kadar görev başlatır. İş
++       `Int ->{caps.any.only[Durable]} result` türündedir, bu yüzden yalnızca bir görev gövdesinin yakalayabileceğini yakalayabilir.
++       Bir `Monitor`, bir `Probate.Shared`, bir `Codepoint` ve bir `ClassTag[result]` gerektirir.
+
+@ 0 1 0 076d35bbf17e6936184984a9bb068ebd
++ entry .retry   bir bloğu, kapsamdaki `Tenacity` altında, galip gelene ya da teslim olana kadar tekrar tekrar değerlendirir
+
+% 1 1 0 1c776061f9eb0ef31400a3bcb1ca9255
+
+@ 0 7 0 0e7d581cd971f95e16383f244fe04167
++       `retry(body)` gövdeyi çalıştırır; gövdeye iki işlem ödünç verilir: `persevere()`, `Tenacity`'nin
++       öngördüğü gecikmeden sonra bir deneme daha ister, `surrender()` ise hemen vazgeçer.
++       Bir değer döndürmek galip gelmektir. Zamanlama — her denemeden önce ne kadar bekleneceği ve ne zaman
++       durulacağı — bir `Tenacity` given'ıdır; `retryTenacities`'ten adıyla içe aktarılır ya da
++       `Tenacity.exponential` veya `Tenacity.fixed` ve `limit` ile kurulur; denemelerin tükenmesi
++       kaç deneme yapıldığını belirten bir `Tenacity.Error` bildirir. Gecikme bir `snooze` olduğundan
++       bir `Monitor` gerektirir; dolayısıyla iptal edilen bir görev bir sonraki gecikmesinde vazgeçer.
+
+% 2 1 0 095d8d7f3c4a586b17a6212c4ca068d8
+
+% 3 1 0 18d08dde63b75635108d79ad63975117
+
+% 4 1 0 0ce815a51fa7d71b0495e9330adf7850
+
+% 5 1 0 03b6d7879a6c030d040ff83c4367e7a7
+
+% 6 1 0 1e5a8d95dfeb9e9018d42bdf28e0a58e
+
+% 0 1 0 1e584f3ed9c28922132a771abd922a74
+
+% 0 1 0 13e88d4e818157431c6c690cbc52f87e
+
+% 0 1 0 140918b45358b0fb1cc3a678e83fb535
+
+% 0 1 0 0588b1af9b78c097198d5f2636868591
+
+% 0 1 0 1a5ba632e79762a411a82b599af88a16
+
+% 2 1 0 08a66a3ade86a5510be37673ba736baa
+
+% 0 1 0 10e3362d9e0bc4d918faad165a6d7e55
+
+% 0 1 0 00f50d1897b6665d18ee2308bbb7950f
+
+% 0 1 0 146f70b4eb10b4d6136d8c433bd1d388
+
+% 1 1 0 1725c3ec3b5d3c6501d03512a1a580e0
+
+@ 0 2 0 168afedd6b76d53a0d539dc38223bf31
++       Böylece bir gövde, yeniden denemeye değer bir başarısızlığı hiçbir zaman düzelmeyecek olandan ayırır;
++       gerisine zamanlama karar verir.
+
+% 1 1 0 1215ffb905649b9904bdd1347d2e28e7
+
+% 1 1 0 033bc02c0529034b11a5b0af24dea8c8
+
+@ 0 1 0 0a7eda08355af69300c08e281cb173cd
++ entry .contain   bir bölgede ateşle ve unut işçilerinden kaçan istisnaları yakalar: `contain { … }.protect { … }`
+
+% 1 1 0 0c5b2531ea2045f21e462d7e59a5b281
+
+@ 0 8 0 0da279bfe638b83e13525d1ad8c81fb1
++       `contain(handler)`, bir `Containment` kurar; bu, `protect(body)`'si onu gövdenin kapsamı boyunca
++       kuran bir `Probate`'tir: içinde başlatılan bir `daemon` ya da terk edilmiş bir görev, kendisinden kaçan
++       bir hatayı işleyiciye, yani `Error`'dan bir `Remedy`'ye kısmi bir fonksiyona yönlendirir. `Accept`
++       hatayı tüketir, `Reject` onu çevreleyen verasete iletir, `Escalate(other)` ise
++       yerine bir ikame iletir; işleyicinin eşleşmediği bir hata da dışarıya gider; böylece
++       sınırlamalar iç içe geçtikçe köke kadar birleşir; kökte kabul edilmemiş bir hata
++       iş parçacığının yakalanmamış istisna işleyicisine ulaşır. Çocukların akıbetine ilişkin politika, çevreleyen
++       verasetinkidir ve değişmez.
+
+% 2 1 0 187ebb673c1fa66617ffda1364b01fb7
+
+% 3 1 0 17bf1640d757e852113e093964a10bf5
+
+% 4 1 0 02a8880327f734560f93fbb352498250
+
+% 5 1 0 066b0706a92af9371e4b187a662f34dc
+
+% 6 1 0 1226639b79f0d0550507dba364b81273
+
+% 8 1 0 192a1d1729d8abb4160b26d2f7254189
+
+% 10 1 0 13706cb99b44c08b15b7c55259643b34
+
+% 0 1 0 12bd77e5ae40d35f03f814d50576717e
+
+% 0 1 0 00b061d527e1723d0ed1d80ad2e6fa3d
+
+% 0 1 0 10668dddf3dbacb90364827279b84605
+
+% 0 1 0 1ae5e6a73febdd4b0be9a1e832d582dc
+
+% 1 1 0 0bf56b97a94816e903e82a1f161213ef
+
+@ 0 4 0 19007cf81e168a091642e956ac37a7ca
++       Bu, `contingency`'nin türlü `trap`/`handle`'ından ayrıdır; onlar çağıran yığındaki bildirilmiş,
++       *yayılan* hataları işler: bir daemon onlara iletemez ve `contain`, onun fırlattıkları için
++       tümünü yakalayan yerdir. Kapsamda, zincirin dış halkası olacak bir `Probate.Shared`
++       gerektirir.
+
+% 1 1 0 06288e7b91a56d41099a8ec631b2fcd5
+
+% 2 1 0 07c33cb78045374915f906091bd271c4
+
+% 1 1 0 0bba3568ab56d829018186fce06b63f7
+
+@ 0 6 0 1c95f864e1fd235808f07e2ef419917a
++ entry .intercept   hedefi üzerindeki bir olay için bir eylem kaydeder: `Vm.intercept[Shutdown](…)`
++     `event is Interceptable onto target` given'ı olan herhangi bir değer üzerinde bir genişletme: eylem,
++     döndürülen `Hook` iptal edilene kadar olay her gerçekleştiğinde, olay bağlamsal değer olarak verilerek
++     çalışır. parasite'in sağladığı hedefler ve olaylar `Vm.intercept[Shutdown]`,
++     `Vm.intercept[Fault]`, `Vm.intercept[GarbageCollection]` (`parasite.jvm` içinde) ve
++     herhangi bir başvuru için `value.intercept[Destruction]`'dır.
+
+% 2 1 0 1fe891952dbd7d6413e8ac9c231a8018
+
+% 3 1 0 00da62059b52a9e50653d14c2ad9d759
+
+% 0 1 0 0998ee29bc56218c0cc759bd70975346
+
+% 0 1 0 1c6ab6f9433cfd7a0c28bac0ac8d18cc
+
+% 0 1 0 154be730e6151683125166cefcb51704
+
+% 1 1 0 005caee4ee7bd97015083ae89f75fac4
+
+@ 0 7 0 1712224bfa1c396800c89925f3f45acd
++ entry .emits   `Task[result] emits error`: gövdesi `error` bildirebilen bir görev
++     "bu hataları bir yan kanal olarak üretebilir" ifadesini somutlaştıran bir infix tür takma adı. Bir
++     `Task` için `Task[result] emits error`, `Task[result] { type Error <: error }` inceltmesidir;
++     `async`'in döndürdüğü tür budur; sınır hatayı kovaryant tutar, böylece yalnızca
++     `Async.Error` ile başarısız olan bir görev `emits CueError` beklenen yerde kullanılabilir. Diğer her şey için
++     `Emit[error] ?=> left` yükümlülüğüdür; `raises`'in daha zayıf kardeşi. `soundness` şemsiyesine
++     aktarılmaz: `parasite.emits` yazın ya da `async`'in sonuç türünün çıkarsanmasına izin verin.
+
+@ 0 1 0 19ad2cb68ce5aec50f8922dccfd70670
++ entry .Monitor   denetim ağacının bir düğümü: her askıya almanın talep ettiği yetenek
+
+% 1 1 0 0282d8e552c748c80f234e77a4847014
+
+@ 0 5 0 1cff0d542a9308ff1a6fec79eab16d5f
++       Bir `Monitor`, görevlerin sahibi olan bir kapsamdır. `supervise` `Root`'u oluşturur ve her görev
++       bir `Worker`'dır, kendisi de bir monitördür; böylece monitörler, onları başlatan kodun
++       iç içeliğini yansıtan bir ağaç oluşturur. Bekleme, uyuma, yol verme ve başlatma, bağlamsal
++       parametre olarak bir `Monitor^` alır; böylece engelleyebilen bir metot bunu imzasında söyler, tıpkı
++       başarısız olabilen bir metodun `raises` demesi gibi; `monitor` en içtekini celbeder.
+
+@ 0 5 0 189e7855c97d4ec21de702c71312c8df
++       Bir monitör `Durable` (paylaşılan) bir yetenektir: altında başlatılan her görev onu yakalar
++       ve her birleştirme onu yeniden geçirir; böylece tek bir monitörün iki kullanımı asla ayrılmaz, ama
++       ne bir görev tanıtıcısı ne de monitörün kendisi `supervise` bloğundan çıkabilir. Bir görev
++       gövdesi yalnızca kalıcı yetenekleri yakalayabilir; çevreleyen bir kapsamdan gelen bir `Tactic`in
++       bir görev içinde kullanılamamasının nedeni budur.
+
+% 2 1 0 11eca40ec06d7c110ed0f073b7df48e6
+
+% 3 1 0 0612736d07b7aa5908ed9c5989fd9f26
+
+% 4 1 0 1898b3be2a5df9e4143af0b7dd6846ce
+
+% 5 1 0 0815f2421ed1c69e08a12b9dc9d93bd8
+
+% 6 1 0 15bc57038b9ca1ea0558185b309efdab
+
+% 1 1 0 058de2d2e5a9c2f50a146c80c92f432e
+
+% 2 1 0 0f4673baff633d0a1840696322b2c8b3
+
+% 0 1 0 1ed9b38f710fc1c2125f7d74b7f526cb
+
+% 0 1 0 19a16e1ce0a517340c40a464c5e85165
+
+% 0 1 0 0cc654e5376cd9e80f969cead06eb899
+
+% 1 1 0 16aa1cdcea52fcb31bcdf9a5204be4b8
+
+@ 0 3 0 0f06e09968e5c4a10926168b1d4c16b6
++       `#promise`'i kapsam tamamlandığında sonuçlanır, `#attend` bunu bekler ve
++       `#cancel` onu iptal eder. `Findable` ve `Resultant`'tır: `Result` türü, kapsamın
++       ürettiği şeydir (bir kök için `Unit`).
+
+% 1 1 0 1a89c62baf13f85f152176be85be89b6
+
+% 0 1 0 084d438609b19e060b3eb5d55567df7c
+
+% 1 1 0 027946063c507eef07b2f741c2a9e08c
+
+% 0 1 0 05b373f3b2d0d98206da8a301830f347
+
+@ 0 27 0 0cbbac169f9647a0176959dfa20b341a
++   entry #promise   kapsam tamamlandığında kapsamın sonucuyla sonuçlanan söz
++   entry #name   varsa kapsamın adı: bir `task`'ın adı ya da bir kök için denetleyicinin adı
++   entry #chain   bu kapsamın ve atalarının her birinin başlatıldığı kod noktaları, en içteki önce
++       Bir `Root` için boştur; bir işçinin zinciri, kendi `Codepoint`'i ve ardından ebeveyninin zinciridir.
++   entry #stack   kapsamın ataları boyunca tam yolu, metin olarak
++       Bir kök `virtual:` (denetleyicisinin adı) olarak, bir işçi ise
++       `virtual://parent-name@file:line//child-name@file:line` olarak gösterilir; her görevin adı (ya da adsızsa
++       yalnızca kod noktası) `//` ile birleştirilir. Hesaplanması tüm ebeveyn zincirini
++       dolaşır ve varsayılan denetleyiciler, bir iş parçacığı adı istenmedikçe onu hiç değerlendirmez.
++   entry #daemon   bu kapsamın ateşle ve unut türünde olup olmadığı: bir `Daemon` ve bir `Root` için `true`
++       Bir verasetin çocukların akıbetine ilişkin politikası, bunun `false` olduğu çocuklara uygulanır; bir
++       daemon çocuk, ebeveyni tamamlandığında her zaman iptal edilir.
++   entry #attend   kapsam tamamlanana kadar bekler; sonuç ve hata olmadan
++       Çağıran lifi, kapsamdaki `Monitor` altında, `#promise` üzerinde park eder ve
++       kapsam tamamlandığında, başarısız olduğunda ya da iptal edildiğinde döner. Bu arada çağıran
++       görev iptal edilirse `InterruptedException` fırlatır.
++   entry #ready   kapsamın tamamlanıp tamamlanmadığı, başarısız olup olmadığı ya da iptal edilip edilmediği
++   entry #cancel   kapsamı ve altındaki her şeyi iptal eder
++       Bir `Worker` için bu, lifini duraksadığı yerde keser, onu iptal edilmiş olarak işaretler; böylece
++       bir sonraki `relent()` onu durdurur; ardından lifin bitmesini bekler; bir `Root` için hiçbir şey yapmaz.
++   entry #supervisor   bu kapsamın görevlerinin liflerinde çalıştığı `Supervisor`
++       Kökten miras alınır: bir `supervise` bloğunun her görevi, onun `Threading`'inin seçtiği
++       denetleyici üzerinde çalışır. `Supervisor^{this}` olarak türlenmiştir, çünkü denetleyici, monitörün
++       elinde tuttuğu bir yetenektir.
++   entry #snooze   çağıran lifi, herhangi bir `Abstractable across Durations` türündeki bir süre boyunca duraklatır
++       Paket düzeyindeki `snooze`'un arkasındaki metot; bir `Worker` onu, görev iptal edilmişse duraksamadan
++       önce ya da sonra hemen `InterruptedException` fırlatacak biçimde geçersiz kılar.
+
+@ 0 1 0 16ad287389b74b4017a2f5de43e627ab
++ entry .Worker   monitör olarak bir görev: başlatılan bir gövdenin altında çalıştığı ağaç düğümü
+
+% 1 1 0 0a90f99ff0cf87400d84d8cbccaeaaea
+
+@ 0 6 0 109b0e62f72486740a5444439e2d455c
++       Her `Task` ve `Daemon` bir `Worker`'dır: oluşturulurken kendini ebeveyn monitörünün çocuğu
++       olarak kaydeden, ilk gerektiğinde denetleyici üzerinde bir lif çatallayan, onun üzerinde
++       `#evaluate`'i çalıştıran, sonucu bir `Fulfillment` olarak kaydeden ve `#promise`'i
++       sonuçlandıran soyut bir sınıf — kesinlikle durumu son hâline ulaştıktan ve verasetin `cleanup`'ı çalıştıktan sonra;
++       böylece dönen bir `attend`, bir birleştirmenin garanti ettiği her şeyi garanti eder. Bir görev gövdesi içinde
++       `monitor` işçinin kendisidir.
+
+@ 0 7 0 0463b87a145e126a176769d1e0223bea
++       Başarısızlık yolu bilinçli olarak özenlidir. Bir gövdenin başarısızlığı, başka herhangi bir şey
++       denenmeden önce saklanır; `trap`'i fırlatan bir veraset, işçiyi ebeveyninin kaydında
++       ya da sözünü sonuçlanmamış bırakamaz; ve hiçbir tuzağın kabul etmediği bir hata sonuçlanmadan sonra yeniden fırlatılır; böylece
++       kaybolmak yerine iş parçacığının yakalanmamış istisna işleyicisine ulaşır. Bu yolun
++       gerektirdiği her sınıf ilk işçinin doğuşunda yüklenir; böylece uzun ömürlü bir süreçte geç
++       başarısız olan bir sınıf yükleme — bir daemon'ın altında değiştirilen bir jar, okuma ortasında
++       kesilen bir lif — neyin ters gittiğinin kanıtını yok edemez.
+
+@ 0 3 0 0b2d6b8694abc6da1acfe1f0f90e43f5
++       Kullanıcılar işçileri birini oluşturarak değil, `async`, `task` ve `daemon` ile başlatır; aşağıdaki
++       üyeler, bir gövdenin kendi işçisiyle yapabildikleri ve bir ebeveynin bir çocukta
++       gözlemleyebildikleridir.
+
+% 1 1 0 00427648b0819816095113bcf83fe71d
+
+% 1 1 0 0c453391f0d5032206b23d3a54323a20
+
+% 1 1 0 1aea9ab53d8798d9149389648a61f4cd
+
+% 0 1 0 15cbf2798f1820191eb1ff5bc3da2633
+
+@ 0 33 0 0f0671f3a4b96df9086a4bd95d74efdd
++   entry #promise   işçi sona erdiğinde gövdenin sonucuyla sonuçlanan söz
++   entry #chain   bu işçinin başlatıldığı yer, ardından atalarının kod noktaları
++   entry #evaluate   işçinin lifinde, işçiyi argüman olarak alarak bir kez çalıştırılan gövde
++   entry #supervisor   ebeveynin denetleyicisi, `Supervisor^{this}` olarak türlenmiş
++   entry #apply   sonuç ya da işçi tamamlanmamışsa `Unset`
++       `worker()`, `#promise`'i beklemeden okur.
++   entry #relentlessness   işçi başladığından beri geçen milisaniyenin `relent()` çağrısı sayısına bölümü
++       Bir gövdenin ne sıklıkla gönüllü olarak bir iptal noktası sunduğunun kaba bir ölçüsü: yüksek
++       relentlessness değerine sahip, uzun süre çalışan bir gövde, hızla iptal edilemeyen bir gövdedir.
++   entry #delegate   canlı her daemon olmayan çocuğa bir politika uygular, daemon çocukları iptal eder
++       `worker.delegate(child => …)`, bir `Probate#cleanup`'ın tamamlanmış bir ebeveynin çalışır halde
++       bıraktığı çocuklara nasıl ulaştığıdır: her daemon çocuk iptal edilir ve lambda diğer her birinin
++       akıbetine karar verir (`probates.awaitProbate` onu bekler, `probates.cancelProbate` onu iptal eder).
++   entry #stack   işçinin ebeveynleri boyunca yolu, `supervisor://name@site//name@site` biçiminde
++   entry #relent   bir iptal noktası: hemen döner ya da işçi iptal edilmişse `InterruptedException` fırlatır
++       `#relentlessness`'a sayılır; işçi tamamlandıktan ya da başarısız olduktan sonra çağrılırsa panikler,
++       çünkü o zaman hiçbir gövde hâlâ çalışıyor olmamalıdır.
++   entry #snooze   bir süre boyunca duraksar; işçi iptal edilmişse öncesinde ya da sonrasında `InterruptedException` fırlatır
++   entry #map   bu işçinin sonucuna bir fonksiyon uygulayan bir görev
++       `worker.map(f)`, `async(f(worker.join()))` demektir: kapsamdaki monitörün çocuğu olan, bunu
++       birleştirip sonucunu dönüştüren yeni bir görev. Fonksiyon yalnızca bir görev gövdesinin
++       yakalayabileceğini yakalayabilir. Bir `Monitor` ve bir `Probate.Shared` gerektirir.
++   entry #bind   bu işçinin sonucu üzerinde görev üreten bir fonksiyon çalıştıran ve onu birleştiren bir görev
++       `worker.bind(f)`, `async(f(worker.join()).join())` demektir; görevler üzerindeki monadik bind; `Task.monad`
++       bundan kurulan `mercator.Monad[Task]`'tır.
++   entry #cancel   işçiyi iptal eder: lifini keser, iptal edilmiş olarak işaretler ve lifin bitmesini bekler
++       Önceden tamamlanmış ya da başarısız olmuş bir işçi etkilenmez; iptal edilmiş bir işçiyi iptal etmek
++       yalnızca onu bekler. İptal etkileri tam olarak bir kez ve yalnızca iptal edilmiş durum
++       görünür olduktan sonra tetiklenir; böylece iptalle uyandırılan bir birleştirici asla eskimiş bir
++       durum görmez. Gövdesi başlamadan iptal edilen bir işçi onu hiç çalıştırmaz.
++   entry #result   işçi tamamlanmışsa sonuç, beklemeden
++       Gövde bitmemişse `Async.Error(Incomplete)`, iptal edilmişse `Async.Error(Cancelled)`
++       bildirir ve başarısız olmuşsa özgün istisnayı yeniden fırlatır. Şunu gerektirir:
+
+% 0 1 0 1174baf4bedd78fd0e26a4d244337ff5
+
+@ 0 11 0 0460fcb4a04d999f0014c56267b1e6a8
++   entry #join   ham, türsüz birleştirme: işçiyi bekler ve sonucunu döndürür; bir başarısızlığı olduğu gibi yeniden fırlatır
++       `join()` sınırsız bekler; `join(duration)` süre sınırı önce dolarsa `Async.Error(Timeout)`
++       bildirir. Başarısız bir gövdenin istisnası olduğu gibi yeniden fırlatılır, bu yüzden statik
++       hata yalnızca `Async.Error`'dır; türlü birleştirme, `#deliver` üzerinden geçen `Task#await`'tir.
++       Bir `Monitor` ve bir `Tactic[Async.Error]` gerektirir.
++   entry #deliver   türlü birleştirme: sonuç ya da gövdenin bildirdiği hata, çağıranın taktiği aracılığıyla
++       `deliver[error]()` ve `deliver[error](duration)` işçiyi bekler, ardından sonucunu
++       döndürür, gövdenin bildirdiği hatayla (gövdenin `AsyncTactic`'i aracılığıyla bildirilen her şey için
++       sağlam olan biçimde `error` olarak yeniden kurulur) kapsamdaki `Tactic[error | Async.Error]` aracılığıyla yarıda
++       keser, `Async.Error(Cancelled)` ya da `Async.Error(Timeout)` bildirir ya da gerçekten
++       denetlenmeyen bir throwable'ı yeniden fırlatır. `Task#await`, görevin kendi `Error` türüyle bunun aynısıdır.
+
+@ 0 1 0 1162ad5397a0a09f11b579ad1789a454
++ entry .Root   bir denetim ağacının kökü: `supervise`'ın tanıttığı monitör
+
+% 1 1 0 05351dec8801ae1202d0d1fd4f66b87f
+
+@ 0 5 0 0b7b8f6496d3f9d211ea85daf92d9f3a
++       `Root(supervisor)`, `Result`'ı `Unit` olan, ebeveyni olmayan, boş bir
++       `chain`'e, denetleyicinin adından oluşan bir `stack`'e ve hiçbir şey yapmayan bir `cancel()`'a sahip bir `Monitor`'dür. Ömrü
++       `supervise` bloğudur, bu yüzden küresel bir yetenek değildir; `unsupervised.orphanMonitor`,
++       herhangi bir kapsamın dışında engellemek için süreç ömrü boyunca yaşayan tek köktür. `soundness`
++       şemsiyesine aktarılmaz: doğrudan oluşturmak için `parasite.Root` yazın.
+
+% 1 1 0 154e5bdf88babf0c04fc34d8af2beb67
+
+% 1 1 0 05415526ffc61ff31355152eeda1113a
+
+@ 0 1 0 0793af0b85bfef16011d544b96751c45
++   entry #shutdown   kökün canlı her çocuğunu iptal eder
+
+@ 0 1 0 0d5d0a954dc822470ba831611628b194
++ entry .Supervisor   yürütme stratejisi: liflerin nasıl çatallandığı, park edildiği, uyutulduğu ve kesildiği
+
+% 1 1 0 027908cfd07f33b3141b6ed9176799ce
+
+@ 0 6 0 1be44091b9d971361e690d642817d379
++       Bir lifin *askıya alınabildiği* her yol denetleyicisinden geçer; bu yüzden denetleyici,
++       platform dikiş yerinin tamamıdır: farklı bir yürütme modeli için bir arka uç — örneğin WASI
++       beklenebilir kümeleri üzerinde bir olay döngüsü — bir `Threading` given'ıyla seçilen bir
++       `Supervisor` gerçeklemesidir ve parasite'te başka hiçbir şey platforma dokunmaz. Sağlanan gerçeklemeler
++       `PlatformSupervisor`, `VirtualSupervisor`, `AdaptiveSupervisor`, `PooledSupervisor`
++       ve `JavascriptSupervisor`'dır; her biri bir `threads` given'ının verdiği değerdir.
+
+@ 0 5 0 0a67e29a605d1eb6001c7cac3111ce6d
++       Denetleyici `Durable` bir yetenektir: çatallama ve park etme etkilerdir ve bir havuz
++       canlı iş parçacıkları tutar. Küresel tekil nesneler statik yeteneklerdir; bu yüzden birine erişen genel bir sınıf ya da
++       nesne `uses parasite.threads` (ya da denetleyiciyi adıyla) bildirir.
++       Özel bir denetleyici `park`'tan sahte uyanmalara izin vermelidir: her çağıran koşulunu
++       `LockSupport.park`'ın gerektirdiği gibi bir döngü içinde yeniden denetler.
+
+% 1 1 0 1f99ae6ffda49ce718a45d4a96e87ca4
+
+% 0 1 0 0580976b364331dd0202ebcac8a2f577
+
+% 1 1 0 04e601f336e3a0c319ba9ea917465e6d
+
+@ 0 11 0 143679bbe41df4810d20eec96abdba43
++   entry #name   denetleyicinin adı, altındaki her `Monitor#stack`'in ilk parçası: `virtual`, `platform`, …
++   entry #fork   bir bloğu yeni bir lifte başlatır; istenirse lifin adını hesaplayan bir thunk ile
++       Ad bir thunk'tır, çünkü bir işçinin `stack`'ini hesaplamak tüm ebeveyn zincirini dolaşır
++       ve `VirtualSupervisor` onu hiç değerlendirmez; `PlatformSupervisor` onu iş parçacığının
++       adı olarak ayarlar.
++   entry #strand   çağıran lifin kimliği, sonraki bir `Strand#unpark`'ın serbest bırakabileceği bir bekleyen olarak
++   entry #park   çağıran lifi, park durumundan çıkarılana ya da bir süre sınırına kadar askıya alır
++       `park(blocker)` bir `unpark` bekler; `park(blocker, deadline)` ayrıca süre sınırı
++       (`System.nanoTime` tabanında) dolduğunda döner. İkisi de sahte biçimde dönebilir.
++   entry #sleep   çağıran lifi, uyandırma kanalı olmadan, belirli sayıda nanosaniye askıya alır
++   entry #interrupted   çağıran lifin iptal kesmesi durumunu denetler ve temizler
+
+@ 0 8 0 14fd26704ec6ad2c11235ba8a2f37297
++ entry .ThreadSupervisor   her JVM ve Native denetleyicisinin paylaştığı, iş parçacığı tabanlı askıya alma ilkelleri
++     `strand()`'i `Strand.Threaded` olarak sarmalanmış geçerli `Thread` olan,
++     `park`'ı `LockSupport.park` ve `parkNanos` olan, `interrupted()`'ı
++     `Thread.interrupted()` olan ve `sleep`'i süre sınırına kadar tekrar tekrar park eden bir `Supervisor` —
++     çünkü `parkNanos` erken, sahte biçimde ya da önceki bir `unpark`'ın bıraktığı bir izinle dönebilir — ve
++     yalnızca iş parçacığı kesilirse erken durur. Alt sınıfa yalnızca `name` ve `fork`
++     bırakılır. `soundness` şemsiyesine aktarılmaz: iş parçacığı tabanlı özel bir denetleyici
++     `parasite.ThreadSupervisor`'ı genişletir.
+
+@ 0 5 0 1b9b422753328b9d165ad7a572f336a8
++ entry .PlatformSupervisor   her görevi yeni bir platform iş parçacığında çalıştırır
++     `PlatformSupervisor.fork`, görev başına, adı işçinin yığınından türetilen bir `java.lang.Thread`
++     başlatır. Adı `platform`'dur; `threads.platformThreads` ile seçilir ve
++     `supervisors.globalSupervisor` ile `unsupervised.orphanMonitor`'ün arkasındaki denetleyicidir. Scala Native'de
++     `VirtualSupervisor` ve `AdaptiveSupervisor` da onun üzerinden çatallar.
+
+@ 0 7 0 0574974327f8500d17067be1f7adf48d
++ entry .VirtualSupervisor   her görevi bir sanal iş parçacığında (JVM) ya da bir platform iş parçacığında (Native) çalıştırır
++     JVM'de `fork`, `Thread.ofVirtual().start(…)`'tir: çok sayıda başlatılabilecek kadar ucuz bir
++     Loom sanal iş parçacığı; Java 21 gerektirir ve daha eski bir JVM'de çalışma zamanında
++     `UnsupportedOperationException` ile başarısız olur. Loom'un olmadığı Scala Native'de
++     nesne aynı adla vardır ve bir platform iş parçacığı çatallar; böylece
++     `threads.virtualThreads` için yazılmış kod kaynak düzeyinde uyumludur: istek ucuz eşzamanlılık içindir ve
++     mevcut en ucuz yolla karşılanır. Adı `virtual`'dır.
+
+@ 0 7 0 17a246eca9c7f99f159c329efe65c0b9
++ entry .AdaptiveSupervisor   JVM'de varsa sanal iş parçacıkları, yoksa platform iş parçacıkları
++     JVM'de bir kez işlem yapmayan bir sanal iş parçacığıyla yoklar ve sonrasında bu başarılıysa
++     `VirtualSupervisor` üzerinden, `UnsupportedOperationException` fırlattıysa `PlatformSupervisor`
++     üzerinden çatallar; yalnızca bu deterministik sonuç önbelleğe alınır, böylece geçici bir
++     başarısızlık süreci platform iş parçacıklarına sabitleyemez. JVM'ini belirleyemeyen bir uygulamanın
++     `threads.adaptiveThreads` aracılığıyla kullanması gereken budur. Scala Native'de, tıpkı Loom öncesi bir JVM'in
++     yapacağı gibi platform iş parçacıkları çatallar. Adı `adaptive`'dir.
+
+@ 0 6 0 05c59b2aa5d663961b90cda40dfa5004
++ entry .PooledSupervisor   görevleri yeniden kullanılabilir taşıyıcı iş parçacıklarından oluşan bir havuzda çalıştırır
++     `threads.pooledThreads` ile seçilen `PoolingSupervisor` örneği. JVM'de
++     taşıyıcıları sanal iş parçacıklarıdır, bu yüzden taşıyıcısını engelleyen bir görevin maliyeti park edilmiş bir
++     sanal iş parçacığından fazla değildir; Scala Native'de ise platform iş parçacıklarıdır; orada bir iş parçacığını
++     görevler arasında yeniden kullanmak, bir görevin bir iş parçacığı başlatmaktan ucuza gelmesinin tek yoludur; bu yüzden kazanç
++     daha da büyüktür ve engelleyen bir görev, devam edene kadar bir platform iş parçacığını tutar. Adı
+
+% 0 1 0 0b767549762fc18418cbb692f794611b
+
+@ 0 1 0 0e5ec9b7d78a317e1d2a7329ee2f69a5
++ entry .PoolingSupervisor   görev başına bir iş parçacığı başlatmak yerine görevleri boşta bekleyen taşıyıcı iş parçacıklarına veren bir denetleyici
+
+% 1 1 0 0c2724a959d3dcc70c2f8b195e829e57
+
+@ 0 5 0 1533ef69dbc355ec1a568dfb23bbe99a
++       `fork`, bekleyen boşta bir taşıyıcı varsa görevi ona verir ve yalnızca hiç yoksa yeni bir taşıyıcı
++       başlatır; bir görevi bitiren taşıyıcı, bir sonrakini beklemek üzere kendini boşta listesine
++       park eder. Devir birkaç yüz nanosaniye sürer; oysa bir iş parçacığını başlatıp birleştirmek
++       birkaç mikrosaniye sürer; böylece ince taneli yayılım — öğe başına bir görev, bir döngüde
++       başlat ve birleştir — artık iş parçacığı oluşturmanın baskınlığında olmaz.
+
+@ 0 5 0 04989591a74ef61717f250c5079ed940
++       Havuz asla aç kalmaz: `park` ile ya da başka herhangi bir yolla (JDK G/Ç,
++       `Thread.sleep`, bir `synchronized` bloğu) engellenen bir görev taşıyıcısını tutar ve sonraki `fork`
++       bir başkasını başlatır; böylece en kötü durum tam olarak görev başına bir iş parçacığıdır; sabit boyut,
++       görevlerin beklediği bir kuyruk ya da telafi mantığı yoktur. `idleLimit`'in (varsayılan olarak 256) üzerindeki boşta taşıyıcılar
++       emekliye ayrılır; bu, bir patlamadan sonra havuzun belleğini sınırlar.
+
+@ 0 8 0 1f5e2d6330a2195808ccdd80b8ef0126
++       İptal bir el sıkışmadır: her görev girdisi küçük bir durum makinesi çalıştırır; böylece bir göreve
++       yöneltilen kesme, görev bağlıyken iletilir ya da bağlanana kadar ertelenir ve aynı taşıyıcı üzerinde
++       sonraki çalışan göreve asla sızmaz. Bedelleri şunlardır: bir görevin kendine ait bir
++       iş parçacığı yoktur — iş parçacığı yerel değerleri bir taşıyıcının çalıştırdığı görevler boyunca sürer ve bir iş parçacığı
++       dökümü, `Monitor#stack`'in görevleri gösterdiği yerde taşıyıcıları gösterir — ve bir görevde
++       ayarlanan iş parçacığı bağlamı sınıf yükleyicisi bir sonrakince görülebilir; bu yüzden sınıf ya da kaynak
++       yükleyen kod, iş parçacığınınki yerine bilinen bir sınıf yükleyiciden başlamalıdır. Bir görevin
++       `Thread.currentThread`'i, görev süresince sabittir.
+
+@ 0 2 0 033b424e4540f95808441fe15d75fe3d
++       Alt sınıflar `spawn`'ı (bir taşıyıcı iş parçacığının nasıl başlatılacağı) sağlar ve
++       `idleLimit`'i geçersiz kılabilir; `PooledSupervisor` her platform için örnektir.
+
+% 0 1 0 1ee6ec36f11c35ae067f026d9cc8c97e
+
+% 1 1 0 1cf10a55eb90812c14cb4599c195f904
+
+@ 0 7 0 060a13f47748da4e0fe6bd354759b0f1
++   entry #active   şu anda bir görev çalıştıran taşıyıcıların sayısı
++       Dinlenme halindeki bir havuzda hiç yoktur; bu duruma dönmeyen bir havuzda hiç
++       bitmeyen bir görev vardır.
++   entry #idling   bir görev beklerken park edilmiş taşıyıcıların sayısı
++   entry #fork   bloğu boşta bir taşıyıcıya verir ya da yenisini başlatır
++   entry #strand   çağıran bir taşıyıcıysa çağıran taşıyıcının lifi, değilse geçerli iş parçacığınınki
++   entry #park   kısa bir süre döner, ardından çağıran taşıyıcıyı park eder; önceki bir unpark'ın bıraktığı izni dikkate alır
+
+@ 0 9 0 07a8b620c233204b1855f3d7d7b43a46
++ entry .JavascriptSupervisor   JavaScript'in olay döngüsü için tek iş parçacıklı, hevesli model
++     Çatallanan her görev, `fork` anında, çağıran lif üzerinde sonuna kadar çalışır; böylece böyle bir görevin
++     sonuçlandırdığı her söz, kimse onu bekleyemeden önce zaten tamamlanmıştır ve park etmeye
++     hiç gerek kalmaz. Bu, engelle-ve-sürdür ilkeli olmayan bir olay döngüsü için modeldir,
++     ama her platformda aynı biçimde çalışır. Tavanı tek iş parçacıklı
++     yapılandırılmış eşzamanlılıktır: paralellik ve araya girme yoktur; bu yüzden hiçbir tamamlanmış görevin
++     sonuçlandırmadığı bir sözü beklemek — hiç bitemeyecek bir bekleyiş — kilitlenmek yerine
++     panikler, `sleep` ve `snooze` anında tamamlanır ve `interrupted()` her zaman
++     `false`'tur. Adı `javascript`'tir; `threads.javascriptThreads` ile seçilir.
+
+% 2 1 0 1c97b132c1b7230214be0e75754632b0
+
+% 3 1 0 01489d544de4870f13a53b3222ffecf8
+
+% 0 1 0 1fc7454c929f44400c8217de0d536154
+
+% 1 1 0 041f1e87319373441ce8421e29d1d9a1
+
+% 2 1 0 02e24bb418c3cfb71a057e322b2fdb44
+
+% 4 1 0 0268aa48cf356ff8057da97ddfed2494
+
+% 0 1 0 11d69d0e3b528799007e353aacae31da
+
+% 0 1 0 063e578bd55f023600864a5dedb6a5c4
+
+% 0 1 0 1aa46a67eca0261913e3bae5482ba62d
+
+% 1 1 0 0771a650f48928860c24dacb974e9f88
+
+@ 0 1 0 1df7e649760ba2ee13bb9800ccbc6a3d
++ entry .Threading   denetleyici seçimi, yetenek olarak bir given: `threads.virtualThreads`
+
+% 1 1 0 14c39ac024023020193bedb7caa03350
+
+@ 0 4 0 180248977a50cba91177a5c513553a36
++       Bir `Threading`, bir `supervise` bloğunun ağacını üzerinde köklendirdiği `Supervisor`'ı verir ve
++       `threads` given'larından biri adıyla içe aktarılarak seçilir. Bir tane verdiği için `Durable` bir
++       yetenektir ve `Findable`'dır, bu yüzden `summon[Threading]` olarak celbedilir.
++   entry #supervisor   bir kapsamın üzerinde köklendirileceği denetleyici
+
+@ 0 1 0 00d76c90785c9b4903725f2c0614f9b0
++ entry .Strand   bir denetleyicinin çatalladığı bir yürütme biriminin tanıtıcısı: kesme, birleştirme, park durumundan çıkarma
+
+% 1 1 0 012924990fb597b90947208bccfbdf82
+
+@ 0 7 0 1b429c7a9a111eb715436343591d2069
++       Denetimin (`Worker#cancel`) ve uyandırmanın (`Promise`) gerektirdiği en küçük yüzey. JVM'de
++       ve Scala Native'de bir lif bir `Thread`'i sarmalar (`.Threaded`); hevesli bir denetleyici
++       tek `.Eager`'ı kullanır; havuzlu denetleyicinin lifleri ise taşıyıcıları ve görev girdileridir.
++       `unpark`, `Supervisor` yerine burada yer alır, çünkü bir `Promise`'in uyandırma tarafı
++       kapsamda hiçbir `Monitor` olmadan, belki de yabancı bir lif üzerinde çalışır: bir lif
++       kendi kendini uyandırabilir olmalıdır. `Promise` bekleyenlerini bir `Set[Strand]` içinde saklar, bu yüzden
++       aynı iş parçacığı üzerindeki iki tanıtıcı eşittir.
+
+% 1 1 0 0f610201fe442e4614d29f0111c08932
+
+@ 0 4 0 12cc5438bbc8097505fc52216b6c8f09
++   entry .Eager   `JavascriptSupervisor` altında, çatallandığı anda sonuna kadar çalışmış bir görevin lifi
++       Onu kesmek, birleştirmek ve park durumundan çıkarmak hiçbir şey yapmaz: yapısı gereği iptal edilecek,
++       beklenecek ya da uyandırılacak çalışan hiçbir şey yoktur.
++   entry .Threaded   bir `java.lang.Thread` üzerinde bir lif
+
+% 1 1 0 10f97e7cffa3533218cf8b0c9aaa2326
+
+@ 0 7 0 0bf462228d57824c00588c9df8e7376b
++         `interrupt()`, `thread.interrupt()`; `join()`, `thread.join()`; `unpark()` ise
++         `LockSupport.unpark(thread)` demektir. İki `Threaded` lif, nasıl elde edilmiş olurlarsa olsunlar,
++         iş parçacıkları eşit olduğunda eşittir.
++     entry #thread   alttaki iş parçacığı
++   entry #interrupt   lifin iptalini ister
++   entry #join   lif sonlanana kadar engeller
++   entry #unpark   lifi bir `Supervisor#park`'tan serbest bırakır
+
+@ 0 1 0 170f6db8ee0fe60a08499f994262916d
++ entry .Task   başlatılmış bir hesaplamanın tanıtıcısı: sonucu için beklenir ya da iptal edilir
+
+% 1 1 0 1b9e31d576161c9c05fa2da0fbbcab5b
+
+@ 0 7 0 101b2685e31eaf6f0885a5de66f4a538
++       Bir `Task[result]`, `async` ve `task`'ın döndürdüğü şeydir: kapsamdaki monitör altında,
++       gövdesini denetleyicinin bir lifinde çalıştıran bir `Worker`. `Error` tür üyesi,
++       gövdenin bildirebileceği hataların `emits` takma adıyla inceltilmiş birleşimini taşır; böylece
++       `async(abort(CueError(1)))` bir `Task[Nothing] emits (CueError | Async.Error)`'dır ve
++       `await`, bildirilen bir hatayı çağıranın `Tactic[Error | Async.Error]`'ı aracılığıyla, türü
++       korunmuş olarak iletir. `Async.Error` her zaman olasıdır — iptal, zaman aşımı, `probates.failProbate`
++       altında tamamlanmamış bir çocuk — bu yüzden `await` noktasında eklenir.
+
+% 2 1 0 0a4e322a42173ae109300dfad1c95459
+
+% 3 1 0 1b05bd0ab0b86a0408b5aec30fb771b3
+
+% 4 1 0 1007167095e81f091cb9c489d354f8b5
+
+% 5 1 0 14658fd305a274890a7fa1cdd44337eb
+
+% 6 1 0 1e1ee148945c2acd1e7b12629cf850fb
+
+% 8 1 0 09586b28fbe26bd71a02b314f56fec29
+
+% 0 1 0 1035aa5865114ac403852cb116419df7
+
+% 0 1 0 147e8107a0d90f320893921d1674a637
+
+% 0 1 0 06d57b5f2e2d3b280306fd000c23324b
+
+% 0 1 0 1b46eb161e902ee61e108c3f55696c3c
+
+% 0 1 0 11b5ac1a66c4e81505e8a8fd7a680c80
+
+% 1 1 0 186fb8f289bd60cd1e31a6f88c64737f
+
+@ 0 5 0 1d65bce61913f55e180fc6a08664b4b8
++       Görevler birleştirilebilir: `map` ve `bind` bir görevi diğerinden türetir, bir `List[Task[result]]`'ın
++       `sequence`'i tüm sonuçlarının sırayla oluşturduğu tek bir görevdir, bir koleksiyonun `race()`'i ilk
++       sonuçtur ve geri kalanlar iptal edilir; `Task.monad` ise `Task`'ı bir `mercator.Monad` yapar. Bir görev
++       tanıtıcısı, monitörünü yakalayan paylaşılan bir yetenektir; bu yüzden başlatıldığı
++       `supervise` bloğundan çıkamaz.
+
+% 1 1 0 0f537d91372791730fc172b7a6021a9f
+
+% 1 1 0 0feb341967a67ca70cf0be55a760839a
+
+% 1 1 0 152301d210d8d051165518401eead9ca
+
+% 0 1 0 06118b4c5f79d25406ceb8b1edef69cf
+
+@ 0 6 0 146a792a56242338012a57c68585e68d
++   entry .apply   bir gövdeden ve isteğe bağlı bir addan bir görev oluşturur: `async` ve `task`'ın çağırdığı şey
++       `Task[result, error](body, name)`, işçiyi kapsamdaki `Monitor`, `Codepoint` ve
++       `Probate.Shared` altında, `Error = error` ile kurar. Gövde, yalnızca `Durable` yetenekleri
++       yakalayabilen, `Worker`'ın bir fonksiyonudur. Kullanılacak biçimler `async` ve `task`'tır,
++       çünkü gövdenin taktiğini de sağlarlar.
++   entry .Owned   `transfer` edilen bir kaynağın görevinin gövdesine ulaştığı taşıyıcı
+
+% 1 1 0 1a4f5bc9135ba5660d6180345519173f
+
+@ 0 17 0 05e01440a0c154890c0f6d06e6a4eb95
++         Başlatanın tükettiği dışlayıcı kaynağı sarmalayan, gövdenin ilk bağlam parametresi olarak
++         alınan saf bir değer: `producer.transfer: (producer, _, _) ?=> producer().put(…)`.
++         Yalnızca `transfer` tarafından oluşturulur.
++     entry #apply   kaynak, her erişimde taze bir dışlayıcı başvuru olarak
++   entry .monad   `mercator.Monad[Task]`; böylece görevler genel monadik birleştiricilerle birleştirilebilir
++       Çözümlendiğinde kapsamda bir `Monitor` ve bir `Probate.Shared` gerektirir: `point` `async`'tir, `bind`
++       `Task#bind`'dır ve `apply` (map) `Task#map`'tir. Ürettiği görevler aynı monitör kapsamı içinde
++       bağlanır ve beklenir.
++   entry .sleep   bir süre sonra ya da bir anda tamamlanan bir görev: monadik `snooze`
++       `Task.sleep(0.5*Second)`, `async(snooze(time))` demektir; çağıran lifi askıya almadan
++       `bind`/`map` ile birleştirmek içindir; herhangi bir `Schedulable` kabul edilir. Bir `Monitor`,
++       bir `Probate.Shared` ve bir `Codepoint` gerektirir.
++   entry .sequence   bir `List[Task[result]]`'ın her sonucundan oluşan tek bir görev, liste sırasıyla
++       `List[Task[result]]` üzerinde bir genişletme: `tasks.sequence`, her birini sırayla
++       birleştiren ve aynı sırada bir `List[result]` üreten bir görevdir; dolayısıyla sonuçların sırası
++       tamamlanma sırası hakkında hiçbir şey söylemez; görevler zaten paralel çalışır. İptal edilmiş ya da
++       başarısız bir üye, dizinin `await`'inde bildirir. Bir `Monitor` ve bir `Probate.Shared` gerektirir.
+
+% 2 1 0 04e5c73ed365f17900d61f4dee325d6f
+
+% 3 1 0 0bd28caa90e446630675a351cd8990b3
+
+% 4 1 0 10d4e94ac6e6114916907f0fa247ee60
+
+% 5 1 0 1b6be028c54ca1e503f86dce45c8f197
+
+% 6 1 0 0139d2f5a5f542d800ef2012cea1367e
+
+% 8 1 0 0efe9efc54d244e00ce80435ca975177
+
+% 0 1 0 167fee35c1996bfd1c1ab2c9728a8c1b
+
+% 1 1 0 14cd0d0a2c9d26b410a0942ebb46ebd9
+
+@ 0 6 0 09ea812e4248e41512c318c9e27789e9
++   entry .race   bir görev koleksiyonunun ilk sonucu; diğerleri iptal edilir
++       Herhangi bir `Traversable by Task[result]` koleksiyonu — bir `List`, bir `Sequence` —
++       ve bir `Iterable[Task[result]]` üzerinde bir genişletme: `tasks.race()`, her görevin sonucunu sunduğu
++       bir sözü bekler, ilk sunulanı döndürür ve diğer sonuçlar istenmediği için bir `finally` içinde
++       her görevi iptal eder. Zaten tamamlanmış bir görev hemen kazanır. Bir
++       `Monitor`, bir `Probate.Shared` ve bir `Tactic[Async.Error]` gerektirir.
+
+% 2 1 0 19ad3dfb06afa4eb07d5317f453a8096
+
+% 3 1 0 076364713802f97311dc347c23ac26fe
+
+% 4 1 0 1937137c798ce2141fb307b04ced211a
+
+% 5 1 0 1bc22b54dd3c83290cbd6aa63ac76c67
+
+% 6 1 0 0e844db8d7484c111b52f44fc57aeec1
+
+% 8 1 0 1f578c5a187503aa1d733c1464b555b5
+
+% 0 1 0 1201097df4d35df70cdf731899b8b26a
+
+% 1 1 0 09d1cd4a0d10a630066616fb3b4a2c51
+
+@ 0 15 0 060f119602f96bae15e247c8cdc5fa08
++   entry #Error   gövdenin bildirebileceği, `await`'te iletilen hatalar; en geniş hâliyle `Hazard`
++   entry #ready   görevin tamamlanıp tamamlanmadığı, başarısız olup olmadığı ya da iptal edilip edilmediği
++   entry #attend   görevin sonuçlanmasını bekler; sonuç ve hata olmadan
++   entry #cancel   görevi iptal eder: duraksadığı yerde keser, yol verdiği yerde durdurur
++       Bitmiş bir görev etkilenmez. Çağrı görevin lifinin bitmesini bekler; böylece
++       dönüşte gövdeden hiçbir şey çalışmaya devam etmez; görevin `await`'i ardından
++       `Async.Error(Cancelled)` bildirir.
++   entry #await   sonucu bekler; bildirilen bir hatayı çağıranın taktiği aracılığıyla iletir
++       `task.await()` sınırsız bekler; `task.await(duration)`, süre sınırı dolduğunda görev sonuçlanmamışsa
++       `Async.Error(Timeout)` bildirir ve o noktada görevi iptal etmeden
++       bırakır. İkisi de bir `Monitor` ve bir `Tactic[Error | Async.Error]` gerektirir: gövdenin
++       bildirdiği bir hata, gövdenin `Error` türüyle gelir; iptal `Async.Error(Cancelled)` olarak,
++       verasetin `probates.failProbate` altında tamamlanmamış bulduğu bir çocuk ise `Async.Error(Incomplete)` olarak
++       gelir. Bir görev istendiği kadar beklenebilir; sonraki birleştirmeler iletilen değeri
++       doğrudan döndürür.
+
+% 2 1 0 1f7228e43fec742f07b92807c1b50a6f
+
+% 3 1 0 0ae6ddc0f8e5d4121f8a33c572e55500
+
+% 4 1 0 06ab4d89c890f1d90f9f476fb5a9de47
+
+% 5 1 0 1accfbe4c67d62c400b7ea8862208303
+
+% 6 1 0 02d23f6b07ebe3c41771a9791058ec8d
+
+% 8 1 0 160349f7a78cd7aa0ac8ec5341294101
+
+% 10 1 0 0793875fc716649b17012238b15120b0
+
+% 0 1 0 173dcfc7938355200c77bed39d21d548
+
+% 0 1 0 05f62cf736f8131b01c78c29a0a06054
+
+% 1 1 0 1defe6515c2af9ba1d57e2e4ea856edc
+
+@ 0 5 0 10887d2d8960af4a1648ac2739d7a4e6
++   entry #bind   bu görevin sonucuna görev üreten bir fonksiyon uygulayan ve onu birleştiren bir görev
++       `task.bind(n => async(n + 4))`, kapsamdaki monitörün yeni bir çocuğudur; fonksiyon yalnızca
++       bir görev gövdesinin yakalayabileceğini yakalayabilir. Bir `Monitor` ve bir `Probate.Shared` gerektirir.
++   entry #map   bu görevin sonucuna bir fonksiyon uygulayan bir görev
++       `async(3).map(_ + 1).await()`, `4`'tür. Bir `Monitor` ve bir `Probate.Shared` gerektirir.
+
+@ 0 1 0 162e893ecdd219e00faed99aa7a00739
++ entry .Promise   belki başka bir iş parçacığından, sonradan sağlanan bir değer: bir taraf bekler, diğeri yerine getirir
+
+% 1 1 0 1fb0976ce16867dd1373a375f366c481
+
+@ 0 5 0 014ab5f08a5ef6420d608e5a8530a1a9
++       Bir `Promise[value]` tamamlanmamış olarak başlar; `fulfill` ya da `offer` onu bir değerle tam olarak
++       bir kez sonuçlandırır, `cancel` değersiz olarak sonuçlandırır ve `await` çağıran lifi söz
++       sonuçlanana kadar park eder. Sonuçlanma her bekleyeni uyandırır ve çekişme altında hiçbir şey kaybolmaz:
++       eşzamanlı birçok `fulfill` çağrısından tam olarak biri başarılı olur ve sonuçlanmış bir söz hiç
++       karşılaştır-ve-ayarla gerektirmez.
+
+% 2 1 0 09430f18c0e0a8ef03813e8cb246f6c7
+
+% 3 1 0 07e1e3553381ff301f94413785f31b59
+
+% 4 1 0 00fd6b140ae6a74f04e05b88c4a8b3ce
+
+% 5 1 0 1a2deab7e8e2136f05d2d956a845da8c
+
+% 6 1 0 0ee3001de48fc3491cb24544fc5bb867
+
+% 8 1 0 04d5b97b9f6242570f358fc4ceee8822
+
+% 9 1 0 0c0fbedbb3beb3a9126bb1abf7d68231
+
+% 0 1 0 1f50fd87001a99f308d6f7270c456629
+
+% 1 1 0 10a4a711ef93a68708c54ca4791b0ae9
+
+% 0 1 0 1a8d0f7ff90a869c0196e30cbaa45bc2
+
+% 0 1 0 0357353f795fb4ef1cf850053fce7aac
+
+% 0 1 0 08e2dbd29e909eb6108d0481beaf67ed
+
+% 1 1 0 1f309da82f09d20909f674c90dd29b9c
+
+@ 0 5 0 0b606d844aea5f7e107584825cb0ca4c
++       Bir söz yalnızca kimliğiyle anlamlıdır (bir bekleyen onun üzerinde park eder), bu yüzden başvuru
++       eşitliğine sahip düz bir sınıftır. Bekleyen taraf (`await`, `attend`), askıya aldığı için bir `Monitor`
++       gerektirir; sonuçlandıran taraf (`fulfill`, `offer`, `cancel`) hiçbirini gerektirmez; böylece bir söz
++       her yerden — bir geri çağırmadan, yabancı bir iş parçacığından, bir kapanma kancasından — sonuçlandırılabilir. Bir `Worker`'ın
++       `promise`'i, bir görevin tamamlanmasının nasıl gözlemlendiğidir.
+
+% 1 1 0 0da3666996ad3b4e07ebff9aa111c0e4
+
+% 1 1 0 0c7d31f9730ce8bd087d8844801240c0
+
+@ 0 30 0 0cd2d377d15addbc1a41e2e7850b36d2
++   entry .State   bir sözün üç durumu: bekleyenleriyle tamamlanmamış, bir değerle tamamlanmış ya da iptal edilmiş
++       `Incomplete(waiting)`, söz üzerinde park etmiş lifleri tutar; `Complete(value)` ve
++       `Cancelled` son durumlardır.
++   entry #cancelled   sözün iptal edilip edilmediği
++   entry #apply   değer ya da söz tamamlanmamışsa `Unset`, beklemeden
++   entry #ready   sözün bir değerle ya da iptalle sonuçlanıp sonuçlanmadığı
++   entry #complete   sözün bir değer tutup tutmadığı
++   entry #task   sözün tamamlanması bir `Task` olarak: monadik `await`
++       `promise.task`, `async(promise.await())` demektir; çağıran lifi askıya almadan
++       `bind`/`map` ile birleştirmek içindir. Bir `Monitor`, bir `Probate.Shared` ve bir `Codepoint` gerektirir.
++   entry #fulfill   sözü bir değerle sonuçlandırır; zaten sonuçlanmışsa `Async.Error` bildirir
++       Bir değer tutuyorsa `Async.Error(AlreadyComplete)`, iptal edilmişse `Async.Error(Cancelled)`
++       bildirir; bunu kapsamdaki `Tactic[Async.Error]` aracılığıyla yapar; aksi halde değeri yerleştirir
++       ve her bekleyeni uyandırır. By-name argüman tam olarak bir kez değerlendirilir.
++   entry #offer   söz hâlâ tamamlanmamışsa onu bir değerle sonuçlandırır, aksi halde hiçbir şey yapmaz
++       `#fulfill`'in hoşgörülü biçimi: eşzamanlı birçok sunumdan ilki kazanır ve geri kalanlar
++       yok sayılır, iptal edilmiş bir söz iptal edilmiş kalır ve hiçbir hata bildirilmez. `race` onu
++       kaybeden görevler için kullanır.
++   entry #await   değeri bekler; iptalde ya da zaman aşımında `Async.Error` bildirir
++       `promise.await()`, söz sonuçlanana kadar çağıran lifi park eder, ardından değeri
++       döndürür ya da `Async.Error(Cancelled)` bildirir; `promise.await(duration)` ayrıca süre sınırı önce dolarsa
++       `Async.Error(Timeout)` bildirir. Sonuçlanmış bir söz hemen döner.
++       Bir `Monitor` ve bir `Tactic[Async.Error]` gerektirir ve beklerken çağıran görev iptal edilirse
++       `InterruptedException` fırlatır; böylece bir sözü bekleyen görev iptal edilebilir.
++   entry #attend   sözün değerle ya da iptalle sonuçlanmasını bekler, hata olmadan
++       `promise.attend()`, söz her iki biçimde sonuçlandığında döner; `promise.attend(duration)`
++       süre sınırı dolduğunda sessizce döner, bu yüzden çağıran `#ready`'yi denetler. Bir
++       `Monitor` gerektirir.
++   entry #cancel   sözü değersiz olarak sonuçlandırır, her bekleyeni `Async.Error(Cancelled)` ile uyandırır
++       Zaten bir değer tutan bir söz onu korur; iki kez iptal etmek zararsızdır.
+
+@ 0 1 0 0226a61ea4d6f51c0ba75f3cfd594f6e
++ entry .Daemon   `daemon` ile başlatılan ateşle ve unut türündeki işin tanıtıcısı
+
+% 1 1 0 0074b4cd3382be2019556917dbb24bba
+
+@ 0 4 0 1ecedcdce771f92c137269c15e14451a
++       Bir `Daemon`, `daemon` bayrağı `true` olan bir `Worker`'dır: hiçbir zaman birleştirilmez, bu yüzden
++       sonuç üretmez ve ebeveyninin veraseti, sıradan çocuklara hangi politikayı uygularsa uygulasın onu
++       iptal eder. Hataları kapsamdaki `Probate#trap`'e gider ve hiçbiri kabul etmezse
++       yakalanmamış istisna işleyicisine (`Vm.intercept[Fault]`) tırmanır.
+
+% 1 1 0 099e410dae8bffb113e3d0bea0e816f1
+
+% 1 1 0 13a4e8eb24b574d81bd6629348342265
+
+@ 0 5 0 0186529e34eefbd8039d683090dcc527
++   entry .apply   kapsamdaki `Monitor`, `Codepoint` ve `Probate.Shared` altında bir gövdeden bir daemon oluşturur
++       Kullanılacak biçim `daemon`'dır, çünkü gövdenin etiketsiz taktiğini de sağlar ve
++       gövdenin hijyenik olmasını zorunlu kılar.
++   entry #attend   daemon'ın bitmesini bekler; sonuç ve hata olmadan
++   entry #cancel   daemon'ı iptal eder ve lifinin bitmesini bekler
+
+@ 0 1 0 1d0122efa243a7fa111f28f89ac44f60
++ entry .Async   görevler için adlandırma düzlemi ve `Async.Error`'ın yuvası
+
+% 1 1 0 17034be9cfe74e4e0030649830213558
+
+@ 0 3 0 0b5bf70196fd03d518dfdf476b459ae8
++       `Async` mühürlü bir işaretleyicidir: bir görevin adı bir `Name[Async]`'tir; kapsamda
++       `import Async.nominative` varken `n"worker"` olarak yazılır ve kod derlenirken `.Rules`'a karşı denetlenir.
++       Companion nesnesi, her askıya almanın bildirebileceği tek hata olan `Async.Error`'ı barındırır.
+
+% 2 1 0 08cf67bd7fadd11e08525cac995d08b0
+
+% 3 1 0 1564d691a0ec024206a51d37c92b1260
+
+% 1 1 0 01b9e96f6f08eda00c86f6402be195ac
+
+% 0 1 0 03f9daff0809179113d2a7430083f47d
+
+% 1 1 0 09b5a9f26559894a14a4623c7876d6c6
+
+% 1 1 0 0f37d63ce6c9530c119215c0ffbfe6d4
+
+@ 0 8 0 0aca090a1ebe80221a0a6b33f876081a
++   entry .Rules   bir görev adının ne olabileceği: bir harf, ardından harfler, rakamlar, `-` ve `_`
++       `MustMatch["[A-Za-z][A-Za-z0-9_-]*"]`: oluşturulan `Monitor#stack`'in dayandığı hiçbir ayırıcı
++       (`:`, `/`, `@`, `.`) yok, boşluk yok ve boş değil; böylece bir ad, yığını ya da ondan türetilen
++       bir iş parçacığı adını asla bozamaz. `Name[Async](t"bad/name")` `Name.Error` bildirir:
++       _the name bad/name is not valid because it must match [A-Za-z][A-Za-z0-9_-]*_; ve
++       `n"bad/name"` bir derleme hatasıdır.
++   entry .nominative   `Name[Async]`'i `.Rules`'a bağlayan given; `n"…"` için adıyla içe aktarın
++   entry .Error   bir bekleyiş bir değerle bitmediğinde bildirilir: iptal edilmiş, tamamlanmamış, zaten tamamlanmış, zaman aşımına uğramış
+
+% 1 1 0 0c07d4d62368c9a61a669e995c8e4ae0
+
+@ 0 6 0 0ed945905b53dfc107e86e76aab0a171
++         Her `await`, `fulfill` ve `supervise`'ın gerektirdiği `Tactic[Async.Error]` aracılığıyla bildirilir.
++         `#reason`'ı hangisi olduğunu söyler: iptal edilmiş bir görevi ya da sözü beklemekten veya
++         iptal edilmiş bir sözü yerine getirmekten `Cancelled`; bir çocuk hâlâ çalışırken
++         `probates.failProbate` altında bir ebeveynin `await`'inden ya da gövde bitmeden `Worker#result`'tan
++         `Incomplete`; bir sözü iki kez yerine getirmekten `AlreadyComplete`; ve süre sınırı dolduğunda
++         `await(duration)`'dan `Timeout`.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 1483d7674d516abb1cf447f9b7b6208e
+
+% 0 1 0 1df60d93a8a4f5a7099b4ba309ce3cad
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 0 1 0 1ddbe24ca96966e71e52f5d6ca9d7a17
+
+% 0 1 0 1cd8e4ff097f1a1000f2b5f2d634402f
+
+% 0 1 0 0d59ceb3fc1b73e716b392328eaa7b72
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 2 0 0a5b1d6d8a453ce9193693e1edb1575d
++     entry #reason   bekleyişin neden başarısız olduğu, bir `Async.Error.Reason` olarak
++     entry .Reason   dört neden: `Cancelled`, `Incomplete`, `AlreadyComplete`, `Timeout`
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 4 0 143cbd47e45048161229702abb81982f
++           `.communicable` tarafından sırasıyla _the operation was cancelled_, _the task was not
++           completed_, _the promise was already completed_ ve _the operation timed out_ olarak gösterilir;
++           hatanın iletisi budur.
++       entry .communicable   her nedeni hatanın iletisi olarak gösterir
+
+@ 0 1 0 12cb21e1e22349350eb00b3bda1636b1
++ entry .AsyncTactic   bir görev gövdesinin hataları üzerinden bildirdiği `Tactic`: bir sınırı kırmak yerine hatayı fırlatır
+
+% 1 1 0 1660ec49adb857e20d7fbd5d1da056f4
+
+@ 0 10 0 196c39e1b32962c7024516286c5c7b9c
++       `async`, `task` ve `daemon` tarafından gövdenin `Tactic[error]`'ı olarak sağlanır. `contingency`'nin
++       sınır tabanlı taktiklerinden farklı olarak, işçinin iş parçacığına geçemeyecek olan yığına bağlı bir etiketi
++       asla kırmaz: `record` ve `abort` ikisi de saf hatayı fırlatır, işçinin
++       `try`/`catch`'i onu `Fulfillment.Failed` olarak saklar ve hata, türü korunmuş olarak,
++       `Task#await`'te ya da `Probate#trap`'e iletilir. `certify()` hiçbir şey yapmaz ve `diagnostics`
++       bir yığın izi yakalar. Kullanıcılar onunla yalnızca gövdenin taktiğinin türü olarak karşılaşır.
++   entry #diagnostics   bildirilen bir hata için tanılamaları yakalar
++   entry #record   hatayı fırlatır
++   entry #abort   hatayı fırlatır
++   entry #certify   hiçbir şey yapmaz: onaylanacak birikmiş bir durum yoktur
+
+@ 0 1 0 0f023e8e49c215461389fab5c30d4de0
++ entry .Probate   bir görevin bitmemiş çocukları ve kaçan hatalar için politika
+
+% 1 1 0 0b2ba136c09d5a11141a5d97f35f5504
+
+@ 0 6 0 0b03d049fd66bfbf155c01b8ef8bbc5b
++       Bir `Probate`'in iki bölümü vardır. `cleanup(worker)`, ebeveyninin gövdesi tamamlandığında hâlâ çalışan
++       bir çocuğun akıbetine, `Worker#delegate` ile ne yaptığına göre karar verir:
++       `probates` paketindeki dört veraset onu bekler, iptal eder, `Async.Error(Incomplete)` bildirir ya da panikler. `trap`,
++       ateşle ve unut türündeki bir işçiden — bir `daemon` ya da ebeveyninin terk ettiği bir görev — kaçan
++       bir hatanın akıbetine karar verir ve varsayılan olarak onu tırmandırır; böylece hiçbir şey düşürülmez;
++       `contain { … }.protect { … }` bunu işin başlatıldığı yerin yakınında geçersiz kılar.
+
+@ 0 3 0 07f7fec5ebc6fb9e084ea7e447c69178
++       Veraset bir yetenek değil, sıradan bir trait'tir; bu yüzden bir `given … : Probate` saftır ve
++       birini içe aktarmak hiçbir şey yakalamaz; `Shared`, bir işçinin elinde tuttuğu
++       yakalama türlü biçimdir. `import soundness.*` hiçbir given'ı içe aktarmadığından, biri adıyla seçilir:
+
+% 2 1 0 1b48575a9b6cccc00e7b64ff97913701
+
+% 3 1 0 12f9b655596085320e170adf579820cc
+
+% 1 1 0 03e56afae33d2c3b1d67e08d35159064
+
+% 1 1 0 045862bfead4efd619f94274dd0fc679
+
+@ 0 4 0 1b64edda51d885d30dcdef7ea3bf3ab6
++       Hangisinin seçileceği çocukların ne yaptığından çıkar: durumu değiştiren iş, her çocuğun
++       sonuna kadar çalışması için `awaitProbate` ister; saf iş `cancelProbate` alabilir; ve
++       tasarımı başlattığı her görevi beklemek olan kod `failProbate` ya da `panicProbate` ister;
++       böylece unutulmuş bir `await` sessiz bir bekleyiş değil, bir hata olur.
+
+% 0 1 0 1c79dc2f188b950015a1f3d82d171e9f
+
+% 1 1 0 10c3d091de30b0aa09cab1c539262799
+
+% 2 1 0 00f06e416ec9f376167ae3f76e20a28f
+
+@ 0 9 0 0aa158879d1a54b6166a2567d227b647
++   entry #cleanup   ebeveyni tamamlandığında bitmemiş bir çocuğun akıbeti
++       Tamamlanan işçinin kendi lifinde, sözü sonuçlanmadan önce, çocukları toparlanacak
++       işçiyle çağrılır; `worker.delegate(child => …)` canlı her daemon olmayan çocuğu
++       ziyaret eder; daemon'lar ise koşulsuz olarak iptal edilir.
++   entry #trap   ateşle ve unut türündeki bir işçiden kaçan bir hatanın akıbeti; varsayılan olarak `Remedy.Escalate(error)`
++       İşçinin sözü sonuçlanmadan önce çağrılır. `Accept` hatayı tüketir, `Reject`
++       özgün hatanın dışarı yayılmasına izin verir ve `Escalate(other)` bir ikameyi yayar; zincirin
++       sonunda kabul edilmemiş bir hata işçinin lifinde yeniden fırlatılır ve
++       yakalanmamış istisna işleyicisine ulaşır.
+
+@ 0 6 0 12c20e7fa9c87d2c080056f00f201848
++   entry .Shared   yalnızca `Durable` yetenekleri yakalayan bir `Probate`
++       `Probate^{caps.any.only[anticipation.Durable]}`: bir `Worker`'ın elinde tuttuğu şey paylaşılan olmalıdır,
++       çünkü işçi paylaşılan bir `Monitor`'dür; bu yüzden her `(using Monitor^, Shared)` imzası
++       bu türde bir veraset alır. `probates`'in saf verasetleri buna doğal olarak uyar;
++       bir `Tactic` üzerinde kapanış yapan `failProbate` ise yakalamaya ihtiyaç duyan tek verasettir; dışlayıcı
++       bir kaynak üzerinde kapanış yapan bir veraset bir göreve verilemez.
+
+@ 0 1 0 1ad1fde52cb8082b1f54d66eeacc9c88
++ entry .Containment   `contain`'in kurduğu `Probate`: kaçan istisnaları işlenen bir bölge
+
+% 1 1 0 1a3dcd639cea65f20d0553e318777487
+
+@ 0 4 0 077d5c65dec4a71e165208ffc60546fc
++       `cleanup`'ı değiştirmeden çevreleyen verasete devreder ve `trap`'i işleyiciyle
++       geçersiz kılar: eşleşen bir hatanın `Remedy.Accept`'i yayılmayı durdurur, `Reject`
++       özgün hatayı çevreleyen verasetin tuzağına iletir, `Escalate(other)` ikameyi iletir ve
++       eşleşmeyen bir hata da çevreleyen tuzağa gider; böylece sınırlamalar iç içe geçebilir.
+
+% 1 1 0 04574a6cf451a70e0b65fb220b3b2a52
+
+@ 0 5 0 1fad493f9ebbcf3705b1afe90c9ad7f2
++   entry #cleanup   çevreleyen verasetin çocukların akıbetine ilişkin politikası
++   entry #trap   eşleştirdiği bir hata için işleyicinin çaresi, aksi halde çevreleyen verasetinki
++   entry #protect   bir bloğu, kapsamdaki `Probate.Shared` olarak bu sınırlamayla çalıştırır
++       `contain { case … => … }.protect { daemon(…) }`: blok içinde başlatılan daemon'lar ve terk edilmiş
++       görevler kaçan istisnalarını buraya yönlendirir.
+
+@ 0 5 0 0aa57e633b9803a511d48f65d60043ae
++ entry .Remedy   bir tuzağın kaçan bir hata için verdiği karar: kabul etmek, reddetmek ya da başka birini tırmandırmak
++     `Accept` hatayı tüketir (yan etki olarak işlenmiş, örneğin günlüğe yazılmış olarak) ve yayılmayı durdurur;
++     `Reject` özgün hatayı çevreleyen tuzağa iletir; `Escalate(error)` reddeder ama
++     yerine yayılmak üzere farklı, saf ve iş parçacığı güvenli bir hata koyar. Düz bir
++     `Probate#trap` kendisine verilen hatayı tırmandırır; böylece işlenmemiş bir kaçış asla düşürülmez.
+
+@ 0 6 0 1752f1dfdd727eb200f9c4139cb22918
++ entry .Fulfillment   bir işçinin yaşam döngüsü: başlatılıyor, etkin, tamamlanmış, iletilmiş, başarısız ya da iptal edilmiş
++     Lif gövdeyi başlatmadan önce `Initializing`; çalışırken `Active(startTime)`;
++     henüz kimsenin birleştirmediği bir sonucu olduğunda `Completed(duration, value)`;
++     ilk birleştirmeden sonra `Delivered(duration, value)`, böylece sonraki birleştirmeler geçişi atlar;
++     gövdenin bildirdiği ya da fırlattığı throwable ile `Failed(error)`; ve `Cancelled`. Süreler
++     milisaniyedir. İşçiler durumlarını bunlardan birinde tutar; başka türlü dışarıya açılmaz.
+
+@ 0 4 0 1f17bd04f7da234b0cf53ec09ed60bb1
++ entry .Perseverance   bir `retry` denemesinin sonucu: sebat et, teslim ol ya da bir değerle galip gel
++     `Persevere` bir deneme daha ister, `Surrender` `Tenacity.Error` ile vazgeçer ve
++     `Prevail(value)` başarıdır. `retry` onu içeride, gövdenin seçimini sınırının dışına
++     taşımak için kullanır.
+
+@ 0 3 0 052ce8205e4bb2a01e719e9588208043
++ entry .Observation   `Fresh` ya da `Stale` olarak gözlemlenen bir değer
++     İki durumlu bir enum, `Fresh(observation)` ve `Stale(observation)`; döndürdüğü şeyin güncel olup olmadığını
++     söylemek isteyen bir okuyucu içindir. parasite'te şu anda hiçbir şey bunu üretmez.
+
+@ 0 2 0 1adb23b52023d7db19cdfba742af953b
++ entry .Transgression   bir ihlal için üç tutum: `Dispose`, `Escalate`, `Cancel`
++     Üç durumlu bir enum. parasite'te şu anda hiçbir şey bunu tüketmez.
+
+@ 0 1 0 1f196f67a02410860a3a1108c81765f6
++ entry .Tenacity   bir yeniden deneme zamanlaması: her denemeden önce ne kadar bekleneceği ve ne zaman durulacağı
+
+% 1 1 0 13702ac8a90b49fc12c850458d4bb94e
+
+@ 0 5 0 10991bfcbc67ea170f13be4d02c6740a
++       `retry`, bloğunu kapsamdaki `Tenacity` altında çalıştırır. `delay(attempt)`, verilen denemeden önceki
++       nanosaniye cinsinden duraksamadır (`Prim` ilk denemedir ve hiç beklemez) ya da durmak için
++       `Tenacity.Error` bildirir. `Tenacity.exponential` ve `Tenacity.fixed` iki olağan biçimi
++       kurar, `limit` deneme sayısını sınırlar ve `retryTenacities`
++       paketinde adıyla içe aktarılmaya hazır altı tane vardır. Bir tenacity saftır: hiçbir yetenek tutmaz.
+
+% 2 1 0 14d346edf209efe011f1301cf762220b
+
+% 3 1 0 0cf6b3cac8647725075ac57cb4af9526
+
+% 0 1 0 01c14d9711455ebc112e2e9650365bab
+
+% 1 1 0 046869506c22092614d8e2f106a4d72a
+
+% 1 1 0 1545f497c0954cc30fac24b54647f946
+
+% 1 1 0 1a041ac99aacea2d18d7999d7b3b4030
+
+@ 0 8 0 0b8c55fba2b0190300341ba8e4d7699c
++   entry .exponential   geometrik geri çekilme: gecikme yok, sonra `initial`, sonra `initial*base`, `initial*base²`, …
++       Herhangi bir `Abstractable across Durations` başlangıç gecikmesi için `Tenacity.exponential(initial, base)`:
++       ilk deneme anında yapılır, ikincisi `initial` kadar bekler ve sonraki her biri
++       bir öncekinin `base` katı kadar. `limit` uygulanana kadar sınırsızdır.
++   entry .fixed   ilkinden sonraki her denemeden önce aynı gecikme
++       `Tenacity.fixed(duration)`; `Tenacity.fixed(0L)` hemen yeniden dener;
++       `fixedNoDelay…` given'ları budur.
++   entry .Error   bir `retry`'ın denemeleri tükendiğinde ya da gövdesi teslim olduğunda bildirilir
+
+% 1 1 0 033c07b563e6489a1a5f3534b74a6518
+
+@ 0 7 0 0f14bf9ad0fdb64a08f7de74df5fbae7
++         Hata `↯/s.69.1`: _aborted repeated evaluation after `count` attempts_. `limit`'e ulaşıldığında ya da gövde
++         `surrender()`'ı çağırdığında, `retry`'ın gerektirdiği `Tactic[Tenacity.Error]` aracılığıyla
++         bildirilir.
++     entry #count   kaç deneme yapıldığı
++   entry #delay   bir denemeden önceki nanosaniye cinsinden duraksama ya da durmak için bildirilen bir `Tenacity.Error`
++   entry #limit   `n` denemeden sonra vazgeçen aynı zamanlama
++       `tenacity.limit(5)`, altıncı denemede `Tenacity.Error` bildirir.
+
+@ 0 1 0 181eca8b07b0594217854a9c78dfc7aa
++ entry .Schedulable   `snooze` ve `sleep`'in paylaştığı sınır: bir süre ya da bir an, şu andan itibaren nanosaniye olarak
+
+% 1 1 0 031437c5e8b7f6a1166f23865066dad5
+
+@ 0 6 0 1ca4cfe0e527394405f3888a0253dae2
++       `nanoseconds(value)` metodu, `Self` olarak ifade edilen bir duraksamanın ne kadar sürmesi gerektiğini söyleyen
++       bir tür sınıfı. İki companion given'ı, herhangi bir `Abstractable across Durations to Long` türünü
++       (`.duration`: genel biçim zaten bir nanosaniye sayısıdır) ve herhangi bir `Abstractable
++       across Instants to Long` türünü (`.instant`: uyanılacak epoch milisaniyeleri) kapsar; böylece bir
++       `quantitative` zaman, bir `aviation.Timespan` ve bir `aviation.Instant` dönüştürme olmadan
++       kabul edilir.
+
+@ 0 7 0 0ba2b858afe68f8a1dafd2175aafb548
++       Çıplak bir `Long`, bir birim adıyla seçilene kadar ikisi de değildir —
++       bir süre için `abstractables.millisecondsAbstractable`, `nanosecondsAbstractable` ya da
++       `microsecondsAbstractable`, bir an için `epochMillisecondsAbstractable`.
++       Kapsamda hem bir süre birimi hem de an okuması varsa her iki given'ı da karşılar ve
++       belirsiz olarak reddedilir; amaç da budur: çağrı noktasındaki hiçbir şey hangisinin kastedildiğini
++       söyleyemezdi ve nanosaniye okuması altındaki nitelenmemiş bir `snooze(200L)` neredeyse
++       hemen dönerdi.
+
+% 2 1 0 0be5aa725a478b4d06b88c118787f34e
+
+% 3 1 0 10c5b9e8733f398b0e37fc1685b5b68f
+
+% 4 1 0 070f895fd4dde19707711b575dafa202
+
+% 5 1 0 09ff93ef3d5b27030af5d628798deadb
+
+% 6 1 0 130b74f7b492a4061e296777f415593e
+
+% 0 1 0 0b78a915063968591f7338f44c86803a
+
+% 2 1 0 0e4572dffd0e818d02ef17ca7ae2128d
+
+% 0 1 0 07984f1cc990dd5b1d63a5d6ae3a466c
+
+% 1 1 0 1502f46d5bcfc657176e448800629038
+
+@ 0 4 0 0c64b64dfe70792d122cdaa0998f660b
++   entry .duration   herhangi bir `Abstractable across Durations to Long` türü, bir süre olarak `Schedulable`'dır
++   entry .instant   herhangi bir `Abstractable across Instants to Long` türü, bir uyanma anı olarak `Schedulable`'dır
++   entry #nanoseconds   bu değerdeki bir duraksamanın, şu andan itibaren nanosaniye olarak ne kadar sürmesi gerektiği
++   entry #remaining   `value.remaining` genişletmesi: değerin `nanoseconds`'ı
+
+@ 0 1 0 0a337c3cadccf74314048c24d96ae5a7
++ entry .Timeout   önceden dürtülmedikçe bir süre sınırı dolduğunda bir eylem çalıştıran bir bekçi
+
+% 1 1 0 1d7d21bc2f68c8830f2ff45ec956da5a
+
+@ 0 6 0 0a39785e73cb0a821e0f3bed4380a186
++       `Timeout(duration)(action)`, süre sınırına kadar snooze eden ve ardından eylemi bir kez çalıştıran
++       denetimli bir bekçi görevi başlatır. `nudge()` süre sınırını şu andan itibaren süre kadar
++       ileri iter; böylece her etkinlik belirtisinde — örneğin bir bağlantıdaki her istekte — dürtülen bir zaman aşımı
++       ancak o kadar uzun bir sessizlikten sonra tetiklenir; `alive` henüz tetiklenip tetiklenmediğini
++       söyler ve `reset()` tetiklenmiş bir zaman aşımını yeniden başlatır. Etkinliği gören görev hangisiyse
++       ondan dürtülen, atomik bir süre sınırına sahip `Durable` bir yetenektir.
+
+% 2 1 0 0b19655895374c431a8b817db10b5d4b
+
+% 3 1 0 0c9c543f7de36dfc1af0984e6481dfe4
+
+% 4 1 0 1675d0dffa0333d214aac01045961f8b
+
+% 5 1 0 1a494c10a4933faa17de49daeabe6a19
+
+% 6 1 0 183b4327b9a141421994f4c38dc40a7d
+
+% 8 1 0 145fe9b901badb811d5cf7b5f1022e07
+
+% 0 1 0 1f0ef4965b58096602a62547096ae02d
+
+% 0 1 0 06d3d8277228a5281c0bb8378ea1fd7d
+
+% 0 1 0 0fbaa495789dac9300d4e6063954f46e
+
+% 0 1 0 0f67f27a954774a9091bb0a02089712f
+
+% 0 1 0 0b7aecd6eb59485b0e42baa02d87f794
+
+% 0 1 0 18b7301b84b484331395ce9f4bc986e9
+
+% 1 1 0 1855a99be3b957390dd74d336f980acf
+
+@ 0 7 0 08768651db0b261d0ffc31248324666d
++       Eylem bekçi görevinde çalışır; bu yüzden, her görev gövdesi gibi, yalnızca
++       `Durable` yetenekleri yakalayabilir. Oluşturma bir `Monitor` ve bir `Probate.Shared` gerektirir;
++       bekçi, `timeout` adında, o monitörün bir çocuğudur.
++   entry .apply   bir sürelik bir zaman aşımını, tetiklendiğinde çalıştırılacak eylemle başlatır
++   entry #alive   zaman aşımının henüz tetiklenmemiş olup olmadığı
++   entry #nudge   zaman aşımı hâlâ canlıysa süre sınırını şu andan itibaren süre kadar uzatır
++   entry #reset   tetiklenmiş bir zaman aşımını taze bir süre sınırı ve bekçiyle yeniden başlatır
+
+@ 0 1 0 0e9cec37ee2aa46202c941a6f2cc35a9
++ entry .Interceptable   `intercept`'in arkasındaki tür sınıfı: bir hedef üzerindeki bir olay için bir eylemin nasıl kaydedildiği
+
+% 1 1 0 08e8699d075ae68515eec17f874b6338
+
+@ 0 5 0 0b07d3c7891a7e62171cc5c0f6caf5bf
++       `event is Interceptable onto target`, `target.intercept[event](action)`'ın eylemi nasıl kaydettiğini
++       ve sonradan nasıl kaldırıldığını söyler: `register`, sonuçta ortaya çıkan `Hook`'un çağırdığı kayıt silme
++       fonksiyonunu döndürür. Örnekler, hepsi `Vm` üzerine olan `Shutdown.interceptable`,
++       `Fault.interceptable` ve `GarbageCollection.interceptable` ile herhangi bir değer üzerine olan
++       `Destruction.interceptable`'dır.
+
+% 0 1 0 146e320bab2e8d62136cc17e92d809f8
+
+% 0 1 0 1cfb32b57b4ce56302f3fa083f0fd5ce
+
+@ 0 1 0 1dfb865a34740f051af5d994b94b977d
++   entry #register   bir hedef üzerindeki olay için bir eylem kaydeder ve kaydı silen fonksiyonu döndürür
+
+@ 0 1 0 07069f0f18b975270ac89f529896907c
++ entry .Hook   kaydedilmiş bir yakalama; durdurmak için iptal edilir
+
+% 1 1 0 12140ea839f34b74190cec19a33ac6b1
+
+@ 0 3 0 0dffcb11ab5b0b871727ddb62cdd4904
++       `intercept` bir `Hook` döndürür; `hook.cancel()` eylemin kaydını siler, bundan sonra olay
++       onu artık çalıştırmaz. `Hook(unregister)` herhangi bir kayıt silme fonksiyonunu sarmalar.
++   entry #cancel   eylemin kaydını siler
+
+@ 0 1 0 06400591c240199c10f62b0aee303958
++ entry .Shutdown   VM'in kapanması: `Vm.intercept[Shutdown](action)` eylemi çıkışta bir kez çalıştırır
+
+% 1 1 0 1983995e67ce14c81ab1c1c0d0a33e46
+
+@ 0 5 0 1c45a9db7fe482e31090cdae53900909
++       Bir JVM kapanma kancası: eylem `System.exit`'te, son daemon olmayan iş parçacığı
++       sona erdiğinde ya da `SIGINT`/`SIGTERM`'de çalışır; bir sunucunun dinlediği soket dosyasını kaldırdığı
++       yer burasıdır; böylece eskimiş bir dosya bir sonraki süreci asla karşılamaz. Kancalar kendi iş parçacıklarında,
++       eşzamanlı ve tanımlı bir sıra olmadan çalışır ve eylemin fırlattığı bir istisna yutulur;
++       böylece bir kanca diğerlerinin çalışmasını asla engellemez. `Hook#cancel` onu kaldırır.
+
+% 2 1 0 1a5977990d86f64f176db3ba8fa7c356
+
+% 3 1 0 11989804a0a3dbeb1ea4785c6fa8f5ad
+
+% 0 1 0 13543761c23cbb3e0fad13c7007e8fc5
+
+% 0 1 0 02d41cb9632ba548005120aafedff247
+
+% 2 1 0 170832a4f94d25e1125fb029a2f65dbb
+
+% 3 1 0 193b128efd4f8af90960948041e220dd
+
+@ 0 1 0 1f4a002f1c0257f7079e4be54a63b3a0
++   entry .interceptable   `Shutdown is Interceptable onto Vm.type`: bir JVM kapanma kancası kaydeder
+
+@ 0 1 0 03155629fd40952906605c0bd19c8a0f
++ entry .Fault   kimsenin sahibi olmadığı bir iş parçacığından kaçan bir istisna: ölmüş bir daemon, tırmandırılmış bir tuzak
+
+% 1 1 0 07e7f2ad5f2db32a026f253f36a09165
+
+@ 0 6 0 1a5c977d7961176006f7a40f278658cc
++       `Vm.intercept[Fault](action)`, eylemi JVM'in varsayılan yakalanmamış istisna
++       işleyicisi olarak kurar (eylemlerin bir kaydını tutan tek bir paylaşılan işleyici); böylece eylem, bir iş parçacığını
++       sonlandıran her istisna için çalışır: hatasını hiçbir `Probate#trap`'in kabul etmediği bir `daemon`,
++       ebeveyninin terk ettiği bir görev ya da parasite dışındaki herhangi bir iş parçacığı. Bir daemon'ın hatası onu
++       başlatan kodun işleyicisine ulaşamadığında — başlatan kod yoluna devam etmiştir — bir programın
++       beklenmedik olanı işlediği yer burasıdır.
+
+% 2 1 0 1fdc284a594e804202902bf9a465412d
+
+% 3 1 0 0fc584626fab930b15db1a7b3a9a4353
+
+% 0 1 0 1e302db2d5fd33b411c1eb0d39ffff7e
+
+% 0 1 0 1cf64f50ad1d56b80dd92b74f2886df8
+
+% 0 1 0 0c5f038b58c0135a14b26c2f956a4f71
+
+% 2 1 0 17e1d8ebefdf0dae1f90179c0249483a
+
+% 3 1 0 1adc58df7caca7410912647f429d2a45
+
+% 1 1 0 1daba01e42037bf505aa6f596fe4ac36
+
+% 1 1 0 1c92155a014ade620818c50587de015c
+
+@ 0 3 0 152e6c873acb30a11c5805e5e9bea0f0
++   entry .interceptable   `Fault is Interceptable onto Vm.type`: eylemi yakalanmamış istisna kaydına ekler
++   entry #thread   ölen iş parçacığı
++   entry #error   bir `fulminate.Error` olarak sarmalanmış istisna
+
+@ 0 1 0 1481477be18184bf102e3a4561dbd027
++ entry .Destruction   bir değerin erişilemez hale gelmesi: `value.intercept[Destruction](action)`, toplayıcı onu geri aldığında çalışır
+
+% 1 1 0 03b9019cb12f125b0cb68d529e95f70a
+
+@ 0 5 0 1a5ee5b2b420eaf60d1a40af52bb4221
++       Eylemi bir `java.lang.ref.Cleaner` ile kaydeder; böylece eylem, değer phantom erişilebilir
++       hale geldikten sonra, bir sonlandırıcı gibi ama değeri yeniden diriltmeden çalışır.
++       Eylem değere başvurmamalıdır, yoksa değer hiç toplanmaz. `Hook`'u iptal etmek
++       eylemi çalıştırmadan kaydı temizler.
++   entry .interceptable   `Destruction is Interceptable onto any value`: bir temizleyici eylemi kaydeder
+
+@ 0 1 0 038e0e849c7a33040eba62124ffbf422
++ entry .GarbageCollection   JVM toplayıcısının bir çalışması: `Vm.intercept[GarbageCollection](action)` her birini gözlemler
+
+% 1 1 0 02014cc2d41d57bc076be07e6f839b91
+
+@ 0 3 0 03bd6361a3854dd5196518e275246770
++       `parasite.jvm` içindedir. Eylem, JVM'in toplayıcı bean'lerinin bildirdiği her toplama için bir
++       `GarbageCollection` alır: hangi `Collector`'ın çalıştığı, onu hangi `Cause`'un tetiklediği ve
++       her bellek havuzunun öncesinde ve sonrasında kullanılan baytları.
+
+% 2 1 0 0de9aba83f593ca91acdb767492758e5
+
+% 3 1 0 120de4f8157f56291c92d913a1f81e3a
+
+% 0 1 0 0776b1f2f26985ed0e7c8f07274f8913
+
+% 0 1 0 1ff242ee9f4ccede02a59717bb6a4c6d
+
+% 0 1 0 1a621c3d779a7e3616f100fd76482972
+
+% 2 1 0 039d1e0cd22d8b8a0884a966dba3a26c
+
+% 3 1 0 030d58ca6d4d964f167533aa21b80e41
+
+@ 0 2 0 1b0a110b9de938fc1da68e46d5665df7
++   entry .interceptable   `GarbageCollection is Interceptable onto Vm.type`: her toplayıcı bean'ini dinler
++   entry .Collector   çalışan toplayıcı: bir G1, Parallel, CMS ya da Serial nesli veya `Other(name)`
+
+% 1 1 0 1debd8bc2b0fd9631d2713af988b192f
+
+% 0 1 0 0166198277ee432c0d70eb0cef5204cd
+
+@ 0 4 0 1acf80912a3f3d621e1d0bad7b442069
++         `ParNew`, `ConcurrentMarkSweep`, `Copy`, `MarkSweepCompact` ve enum'un tanımadığı bir
++         toplayıcı adı için `Other(name)`.
++     entry .unapply   bir toplayıcıyı JVM'in ona verdiği adla eşleştirir; bilinmeyen biri için `Other(name)`
++   entry .Cause   toplamanın neden çalıştığı: ayırma başarısızlığı, `System.gc()`, ergonomi, … ya da `Other(cause)`
+
+% 1 1 0 1ff51a1b4571984c153a349bec4a34dc
+
+% 0 1 0 16e4c9b01f94e8a8097b730086f0b1c1
+
+% 0 1 0 13e1f54b19450747090689ac39812df1
+
+@ 0 9 0 09f66029033ef61e142fd68cfb2e96ac
++         `G1HumongousAllocation` ve enum'un tanımadığı bir neden için `Other(cause)`.
++     entry .unapply   bir nedeni JVM'in ona verdiği metinle eşleştirir; bilinmeyen biri için `Other(cause)`
++   entry #run   toplamanın sıra numarası, bir `Ordinal` olarak
++   entry #collector   hangi toplayıcının çalıştığı
++   entry #cause   toplamayı neyin tetiklediği
++   entry #bytes   her bellek havuzunun öncesinde ve sonrasında kullanılan baytları, havuzun adına göre
++   entry #before   toplamadan önce tüm havuzlarda kullanılan baytların toplamı
++   entry #after   toplamadan sonra tüm havuzlarda kullanılan baytların toplamı
++   entry #reduction   toplamanın kaç bayt serbest bıraktığı: `before - after`
+
+@ 0 1 0 1f5890285a8ab6d913a266dd88c37ac5
++ entry .Heap   JVM yığın belleği, kullanımdaki baytlar olarak
+
+% 1 1 0 0c8516c0650cc113125dbe0b12da87b5
+
+@ 0 3 0 0e4b1fcaf9fd7ad50e105a7a0d604fb5
++       `parasite.jvm` içindedir. `Heap.used`, JVM'in yönetim bean'lerinin bildirdiği her yığın bellek havuzunun
++       kullanılan baytlarını toplar.
++   entry .used   yığın belleğin bellek havuzlarında şu anda kullanımda olan baytlar
+
+@ 0 1 0 14131b9460436a5013995f085186a28c
++ entry .threads   iş parçacığı modelleri; her biri adıyla içe aktarılacak bir `Threading` given'ı
+
+% 1 1 0 11551e000e0227e912cf52b5220c8377
+
+@ 0 6 0 1ea5e8341c9cb9e612e7e661c343f656
++       Bir `supervise` bloğunun ağacını hangi denetleyici üzerinde köklendireceğine kapsamdaki `Threading`
++       given'ı karar verir ve bu seçim asla örtük değildir: `import soundness.*` bunlardan hiçbirini
++       getirmez; biri adıyla içe aktarılır. `threads` bir paket değil bir nesnedir,
++       çünkü given'ları yeteneklerdir ve yetenek türündeki bir alan, kendisi de yetenek olan bir
++       nesnede yaşamalıdır; bunlardan birine erişen genel bir sınıf ya da nesne
++       `uses parasite.threads` bildirir.
+
+% 2 1 0 07ce85fddc58e08b08ce81aa20462a98
+
+% 3 1 0 0b152e90a3f1813b03a6555a4b59726e
+
+% 4 1 0 1d099fe20a509304100e05a6e1d5b01d
+
+% 1 1 0 0007b448e87440ac1f614f0cade11615
+
+@ 0 3 0 0d1372f1805487430604c094b5c31a3d
++       `virtualThreads`, Java 21'e sahip olduğunu bilen bir JVM uygulamasına uyar; `adaptiveThreads`
++       JVM'ini belirleyemeyen birine; `pooledThreads` ince taneli yayılıma; `platformThreads`
++       görev başına bir platform iş parçacığı gerektiren koda; `javascriptThreads` ise olay döngüsüne.
+
+% 1 1 0 116b740a3ef057671b4f6fddd938b25a
+
+% 1 1 0 1d4a65add82a12030b4f7289114238b2
+
+@ 0 11 0 094a779777b6704e0a2c66c1068d1713
++   entry .platformThreads   her görev yeni bir platform iş parçacığında: `PlatformSupervisor`
++   entry .virtualThreads   her görev bir sanal iş parçacığında: `VirtualSupervisor`
++       Java 21 gerektirir ve daha eski bir JVM'de çalışma zamanında başarısız olur; Loom'un olmadığı
++       Scala Native'de platform iş parçacıkları çatallar.
++   entry .adaptiveThreads   JVM'de varsa sanal iş parçacıkları, yoksa platform iş parçacıkları: `AdaptiveSupervisor`
++   entry .pooledThreads   görevler yeniden kullanılabilir taşıyıcı iş parçacıklarında: `PooledSupervisor`
++       Görev başına bir iş parçacığı başlatmanın baskın olacağı ince taneli yayılım için; bir görevin kendine ait
++       iş parçacığı yoktur, bu yüzden iş parçacığı yerel değerleri bir taşıyıcının çalıştırdığı görevler boyunca sürer.
++   entry .javascriptThreads   görevler çatallandıkları anda, tek bir lif üzerinde hevesle çalışır: `JavascriptSupervisor`
++       Scala.js için model, tek bir lifin sınırlarıyla: araya girme yok, anında biten
++       uykular ve hiçbir tamamlanmış görevin asla bitiremeyeceği bir bekleyişte panik.
+
+@ 0 1 0 018db5cb4c97eeac152d1ce672a12593
++ entry .supervisors   küresel denetleyici, bir given olarak
+
+% 1 1 0 0580f10a363140d90e880dc4a4fe848f
+
+@ 0 4 0 1483b3125d8c2ffc149639115a0b8d67
++       Bir `Threading` yerine doğrudan bir denetleyici değerine ihtiyaç duyan kod için bir `Supervisor`
++       given'ı olan `globalSupervisor`'ı tutan bir nesne. Given'ları yeteneklerdir; bu yüzden birine erişen
++       genel bir tanım `uses parasite.supervisors` bildirir.
++   entry .globalSupervisor   bir `Supervisor` given'ı olarak `PlatformSupervisor`
+
+@ 0 1 0 10a4f3507023ff1707b3c62f09ef9e45
++ entry .unsupervised   herhangi bir `supervise` kapsamı dışında engellemek için süreç ömrü boyunca yaşayan bir monitör
+
+% 1 1 0 0167c28cf676c9b01c9d16b0bbfca4af
+
+@ 0 4 0 119f1a434489ef361df33d883e125db1
++       Hiçbir denetim kapsamının var olamayacağı çağrı noktaları — daemon yaşam döngüleri,
++       süreç ömrü boyunca süren beklemeler — için bilinçli, açıkça içe aktarılan bir kaçış kapısı: `orphanMonitor`,
++       `PlatformSupervisor` üzerinde, çağıran platform iş parçacığını park eden ve hiçbir şeyi denetlemeyen
++       bir `Root`'tur. Engelleyen bölge zaten kapsamlıysa her yerde `supervise` tercih edilmelidir.
+
+% 2 1 0 0c39b2a175e82d0c00dcad50ff1a5ca0
+
+% 3 1 0 05c523be4a157c0f022b0040e3b50543
+
+% 0 1 0 0a8f4f91ba957db61a44a74663fb2e30
+
+% 1 1 0 17cbeeb759e786f4049b40aa5f9e5b77
+
+% 0 1 0 14aa5b64b27ad33e0e60020c088ac000
+
+% 0 1 0 044f5d4d8463b8e40e5e85232f336888
+
+% 0 1 0 16cc184cc40174da1fdca1e677aed5a5
+
+% 1 1 0 11faefc942d7632004fd3ba776c6f02f
+
+% 1 1 0 0c117eae24267a0b0522a3ddc740a434
+
+@ 0 1 0 1e4f9d2950b8ba8a155a9c12903e3c77
++   entry .orphanMonitor   `PlatformSupervisor` üzerinde, kapsamı olmayan kök bir `Monitor`
+
+@ 0 1 0 107ac79c188cb83408f298e7dfbafcf7
++ entry .probates   dört tamamlanma politikası; her biri adıyla içe aktarılacak bir `Probate` given'ı
+
+% 1 1 0 0223b62fa5d2502801120b7dc506e9a1
+
+@ 0 4 0 03c020fa6efb8b3112f9bdb02b6b34ad
++       Bir veraset, ebeveynin gövdesi tamamlandığında hâlâ çalışan bir çocukla ebeveynin ne yapacağına
++       karar verir ve her `async`, `task` ve `daemon` için kapsamda bir tane bulunmalıdır; `import
++       soundness.*` hiçbirini getirmez. Daemon çocuk her politika altında iptal edilir;
++       politikalar sıradan çocuklar konusunda ayrılır.
+
+% 2 1 0 0dca3bcb980f8c6a0db50229c0f6597a
+
+% 3 1 0 1eb0ea445078ee4d047dae6114e0561d
+
+% 4 1 0 1face8857bf4090202ce709c6f2aee98
+
+% 5 1 0 07a66bbec9f461a70139af7fd03a1f69
+
+% 6 1 0 11fc3ca310fcf81f054544a2b744412a
+
+% 0 1 0 1d10db6a57f937290b6d625048e8095a
+
+% 2 1 0 0634fa2f00d27c9c16f2af0478a0a821
+
+% 0 1 0 189f085fae4a522019413f0ecfe89ff3
+
+% 0 1 0 00f32367fa4ed0af03489a430aa117ca
+
+% 0 1 0 0e102d37a0c29e41175dd3aede87d43f
+
+% 0 1 0 0340382fa4eeb3ef11291fbdc28cc8c6
+
+% 0 1 0 023bc31516e84ffa020658361d02e57c
+
+% 0 1 0 04a09b8e5a323be61aa971e1923599e4
+
+% 0 1 0 1b1eb071fd47f1290829f8a0f60f221f
+
+% 1 1 0 1b60e700bf3b8d830c03b253bf5a4ff0
+
+@ 0 4 0 0baf7773bc0d027703f4dcd43cccde19
++       Durumu değiştiren iş, her çocuğun sonuna kadar çalışması için `awaitProbate` ister; saf iş
++       `cancelProbate` alabilir ve nerede olursa orada durabilir; tasarımı başlattığı her görevi
++       beklemek olan kod ise `failProbate` ya da `panicProbate` ister; böylece unutulmuş bir `await`
++       sessiz bir bekleyiş değil, denetlenen ya da denetlenmeyen bir hata olur.
+
+% 1 1 0 13d7e8d3c3cdcf5500e186cf53d26663
+
+@ 0 10 0 10a7c1c69143d50f19b0411e25768825
++   entry .awaitProbate   ebeveyn tamamlanmadan önce bitmemiş her çocuğu bekler
++       Çocuk, tamamlanan işçinin kendi lifinde beklenir; ebeveynin `await`'i ancak her çocuk
++       sonuçlandıktan sonra döner.
++   entry .cancelProbate   ebeveyn bitmemiş her çocuğu iptal eder
++       Çocuk duraksadığı yerde kesilir ve yol verdiği yerde durur; ebeveynin sonucu
++       etkilenmez.
++   entry .panicProbate   bitmemiş bir çocuk bir paniktir: _asynchronous child task did not complete_
++   entry .failProbate   bitmemiş bir çocuk, kapsamdaki `Tactic` aracılığıyla `Async.Error(Incomplete)` bildirir
++       Bir şey yakalayan tek veraset — ortamdaki `Tactic[Async.Error]` — bu yüzden içe aktarıldığı yerde
++       kapsamda bir tane gerektirir; hata ebeveynin `await`'inde ortaya çıkar.
+
+@ 0 1 0 0925414e7041adc9197eca8f35ed8c49
++ entry .retryTenacities   altı yeniden deneme zamanlaması; her biri adıyla içe aktarılacak bir `Tenacity` given'ı
+
+% 1 1 0 04d396aef614fe5808709a270baa6955
+
+@ 0 4 0 16e7e757d8f4b4d7120fc7b47d0bb5d6
++       `retry` kapsamda bir `Tenacity` gerektirir ve `import soundness.*` hiçbirini sağlamaz.
++       Üstel zamanlamalar on milisaniyeden başlar ve her denemede 1,2 katı büyür;
++       `fixedNoDelay` zamanlamaları hemen yeniden dener. Her biri sınırsız (`…Forever`) ya da
++       beş veya on denemeyle sınırlı olarak gelir; sonrasında `retry` `Tenacity.Error` bildirir.
+
+% 2 1 0 09b14ae46ad1e12f179bafed58f3db7a
+
+% 3 1 0 0d4002e647dd38dc11f697d627ebbee5
+
+% 0 1 0 168808e166e2bb5404e25cccd9984669
+
+% 1 1 0 19b99099e2a92d0a0b68ab677fcddcf1
+
+% 1 1 0 1357450fdefb48a302cee704afc68e5e
+
+% 1 1 0 1d080d28a9f2fffa144a27574d0e56be
+
+@ 0 6 0 118c8b7586d406de0bd478af7da7b711
++   entry .exponentialForeverTenacity   on milisaniye, her denemede 1,2 katı büyüyerek, sınırsız
++   entry .exponentialFiveTimesTenacity   on milisaniye, her denemede 1,2 katı büyüyerek, en fazla beş deneme
++   entry .exponentialTenTimesTenacity   on milisaniye, her denemede 1,2 katı büyüyerek, en fazla on deneme
++   entry .fixedNoDelayForeverTenacity   hemen yeniden dener, sınırsız
++   entry .fixedNoDelayFiveTimesTenacity   hemen yeniden dener, en fazla beş deneme
++   entry .fixedNoDelayTenTimesTenacity   hemen yeniden dener, en fazla on deneme

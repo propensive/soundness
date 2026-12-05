@@ -1,0 +1,62 @@
+jiku 2 language
+
+@ 0 8 0 06e6c932e52d14731fe49e961092d47c
++       Örtük kapsamdadır; bu yüzden sunulan ya da eklenen düz metin, içe aktarma olmadan
++       `text/plain` olarak etiketlenir.
++   entry .nominable   `Nominable` olan her şey, adının uzantısına göre `Media`'dır
++       Adlandırılmış bir şeye — bir dosya, bir yol, bir varlık — `Extensions.guess` aracılığıyla adının
++       son `.` karakterinden sonraki metinden tahmin edilen bir medya türü veren given:
++       `report.pdf` `application/pdf`'tir; bilinmeyen uzantılı ya da uzantısız bir ad
++       `application/octet-stream`'dir.
++   entry .Group   üst düzey tür: tam olarak on bir türden biri
+
+@ 0 8 0 02371e93ce0cc2571078d19ae033d930
++       Bir parçanın gövdesi, o parça geçerli parça olduğu sürece girdiden kopyasız olarak **ödünç
++       verilir**: sonraki parçaya geçmeden önce onu okuyun (`part.read[Data]` ya da akış için `part.body()`),
++       çünkü sonraki parçayı zorlamak bu parçadan kalan her şeyi atlar;
++       bundan sonra boş okunur. Bir `Chain` belleğe alır (memoise), bu yüzden `parts.size` ardından
++       `parts.head.let(_.read[Data])` hiçbir şey okumaz. Gövdeler ayırıcının toplu aranmasıyla bulunur;
++       bu yüzden 100 KB'lık ikili bir gövde, girdinin öbeklenmesinden bağımsız olarak birkaç büyük
++       bölge halinde gelir ve bir gövde parça parça okunabilir; her `body()` bir öncekinin
++       durduğu yerden devam eder.
+
+@ 0 16 0 02f0dcc386ca6d401d060c35c42b4601
++   entry .Disposition   bir parçanın nasıl sunulmak istendiği: `Inline`, `Attachment` ya da `FormData`
++       Parçanın `Content-Disposition` başlığının belirteci. Bir form yüklemesinin parçaları
++       `FormData`'dır; `Inline` ve `Attachment` bir iletinin parçalarının yerleşim biçimleridir. Bunların
++       dışındaki bir belirteç ayrıştırmayı `Multipart.Error.Reason.BadDisposition` ile başarısız kılar.
++   entry .parse   herhangi bir bayt kaynağından çok parçalı bir gövdeyi ayrıştırır, her parçaya ulaşıldıkça onu ödünç verir
++       `Multipart.parse(input)`, `is Streamable by Data over Credit` olan herhangi bir değeri — bir
++       `Chain[Data]`, bir istek gövdesi, bir dosya — alır ve sınırı ilk satırından okur
++       (`--boundary`); bu yüzden sınırın önceden bilinmesi gerekmez. Sınırı bir `Content-Type` başlığından
++       elde eden bir çağıran onu ikinci parametre, `boundary`, olarak geçirir: bu durumda
++       ilk ayırıcı aranır, böylece ondan önceki bir giriş bölümü atlanır, ve o sınırın ayırmadığı bir gövde
++       `NoBoundary(boundary)` bildirir. Sonucun tuttuğu bir
++       `Tactic[Multipart.Error]` gerektirir (bir parçanın
++       gövdesi yarıda kesilen bir okumayı onun aracılığıyla bildirir) ve ilk bozuk baytta `Multipart.Error` hatasını
++       bildirir: orada olmayan bir sınır ya da satır sonu için `Expected(char)`,
++       okunamayan bir `Content-Disposition` için `BadDisposition`. Başlıklar ASCII olarak okunur;
++       `Content-Disposition` içermeyen bir parça adsız bir `FormData`'dır.
+
+@ 0 5 0 0db20b645548762207c3ed439ac66514
++         Hata `↯/s.81.2`: _multipart data could not be read because `reason`_. Kusura ulaşıldığında
++         `Multipart.parse` tarafından bir `Tactic[Multipart.Error]` aracılığıyla bildirilir; parçalar tembel okunduğu
++         için bu, çağrı sırasında değil, daha sonraki bir parça zorlanırken de
++         olabilir. `.Reason`'ın numarası hatanın alt numarasıdır (937.1 ile 937.7 arası).
++     entry .Reason   çok parçalı bir gövdenin neden okunamadığı
+
+@ 0 1 0 0f394d2d4ce4fea11b0457a9e5c9a8cd
++           row  `NoBoundary(boundary)`  7  _the boundary `boundary` which was declared does not delimit the body_  yalnızca `parse`'a bir sınır geçirildiğinde bildirilir
+
+@ 0 11 0 1587775f08303a2a0558f76eb56474aa
++       entry #number   nedenin numarası, `1` ile `7` arası; hatanın alt numarasıdır
++     entry .communicable   her nedeni iletisi olarak gösterir
++     entry #reason   gövdenin neden okunamadığı
++   entry #parts   parçalar, sırayla, tembel bir zincir olarak
++       Her parça zincir zorlandıkça ayrıştırılır ve bir parçanın ardılını zorlamak, parçanın gövdesini
++       atlar ve kapatır. Zincir belleğe alır, bu yüzden birden fazla kez dolaşılabilir; ancak
++       bir gövde yalnızca parçası en son zorlanan parça iken okunabilir.
++   entry #at   bir alan adına sahip parça ya da `Unset`
++       `upload.at(t"avatar")`, `Content-Disposition`'ı alanı adlandıran ilk parçayı bulur.
++       Onu bulmak, ona kadar olan her parçayı zorlar ve böylece ondan önceki parçaların gövdelerini
++       kapatır.

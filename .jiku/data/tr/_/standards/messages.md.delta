@@ -1,0 +1,167 @@
+jiku 2 language
+
+@ 0 1 0 040d3839eadabb860ed437b47e76c5de
++ # Soundness İleti Standartları
+
+@ 0 7 0 1157aed8e8bbd5f11ba5f6a4f1937a96
++ Bu belge, `m"…"` interpolatörüyle yazılan, insanların okuyacağı iletiler için kurum stilini
++ tanımlar: `fulminate` hatalarının metni, bir `eucalyptus` günlük olayının taşıdığı `Message`
++ ve bir makronun bildirdiği tanılar. Üçü de tek bir stili paylaşır, çünkü okur onlarla aynı
++ yerlerde karşılaşır — bir terminal, bir günlük, bir derleyici hatası — ve düz yazıdan hangi
++ modülün yazdığını anlayamamalıdır. `logging.md` (ne zaman ve ne günlüklenir) ve `naming.md`
++ (hata türlerinin nasıl adlandırıldığı) belgelerini tamamlar. Örnekler
++ `lib/*/src/core/*.scala` dosyalarından alınmıştır.
+
+% 0 1 0 1a916e1fddcfa8c50e66201e1e56795e
+
+@ 0 2 0 0a441a9021ca74b90efb97dd772c5173
++ Bir ileti, yazıldığı andaki dünya hakkında bir olguyu, bilgili bir meslektaşın yüksek sesle
++ söyleyeceği gibi bildirir: sakin, belirli ve kısa.
+
+@ 0 9 0 1fcd5ac3387d0d7708ceb4cd0d155916
++ - **Küçük harf.** İleti, ilk sözcüğü bir özel ad ya da bir tanımlayıcı olmadıkça
++   küçük harfle başlar (`Burdock can only repackage a JAR file, not a directory`).
++ - **Sonda nokta yok.** İleti, çevresindeki işlemenin noktalama eklediği bir parçadır;
++   bir yığın izine gömülür, önüne bir kod eklenir ya da bir madde olarak listelenir ve
++   sondaki bir nokta bunların her birinde yanlış olur.
++ - **Geniş zaman, bildirme kipi.** Neyin *olduğunu* bildirin; neyin *olduğunu (geçmişte)* ya da neyin
++   *olması gerektiğini* değil: `the JAR did not have a manifest` ya da `the JAR should
++   have a manifest` değil, `the JAR has no manifest`. İstisna, bütünüyle başarısız olan bir işlemdir; başarısızlık
++   olgunun kendisi olduğundan geçmiş zamanla yazılır: `could not list the releases of $repository (HTTP
+
+% 0 1 0 1a6382f5c53c04ca1a8b2b6c5d0eb683
+
+@ 0 7 0 083b3f6b0f6c23c50e0fca0f61803e1d
++ - **Kısa.** Okurun harekete geçmek için ihtiyaç duyduğu tek şeyi söyleyin. Özür yok (`sorry`),
++   alarm yok (`fatal`, `!`), çare hem kesin hem kısa değilse öneri yok ve hata türünün adının
++   zaten söylediğini yeniden söylemek yok.
++ - **Gerçekleştirimden jargon yok.** İleti nesneleri okurun terimleriyle adlandırır —
++   bir port, bir yol, bir başlık, bir alan — onu bildiren kütüphanenin bir sınıfını, metodunu ya da
++   değişkenini asla. `unknown variables reference` bir DAP istemcisine yöneliktir; `null
++   frameRef in scopes()` olmazdı.
+
+@ 0 1 0 0061313c865e5a150c82da9f02a2b1b8
++ ## 2. Yapı
+
+@ 0 2 0 04afbb509a01dc520079381480bbc896
++ Bir iletinin, hatalı olan belirli şey olan bir öznesi ve onda neyin yanlış olduğunu söyleyen bir
++ yüklemi vardır. Özne okurun arayacağı şeyse onunla başlayın:
+
+% 0 1 0 1d7c7855fd07bfa012c75794e827bf90
+
+% 0 1 0 09b5fa9fdb683198093442a904f2e1fa
+
+% 0 1 0 0f22a4e1f16aab361d157fcc315c0608
+
+@ 0 4 0 10fd422d972f0e7a0119778041dde0ae
++ Bağlamı betimlemeyin, içine yerleştirin. `the file could not be read` diyen bir ileti
++ okuru dosyayı aramaya zorlar; `${path} could not be read` zorlamaz. Hatalı olan belirli kaynağı
++ adlandırın — bir yol, bir port, bir URL, bir tanımlayıcı, bir başlık adı, bir satır ve sütun —
++ ve sayı zaten elinizdeyse sayısallaştırın: `${items.size} CBOR issues` doğru, yanlış olan `some
+
+% 0 1 0 0baeb9704ff8af73136460eef5b2e95c
+
+@ 0 2 0 11a4fb64ca443bec16c53b658fb3f9e1
++ Neden biliniyor ve belirtiden farklıysa, onu tercih sırasıyla parantez içinde ya da
++ iki noktadan sonra ekleyin:
+
+% 0 1 0 165c774a6a8e0b341b80d7bc5dbcd66d
+
+% 0 1 0 11318639235892601a6666bc7cbf0da0
+
+@ 0 2 0 190ce2e9f97341cd02befd39671c66b0
++ Başka iletileri bir araya getiren bir ileti kaç tane olduğunu söyler ve `Communicable` türünün
++ `List[Message]` örneğinin onları altında madde işaretleri olarak işlemesine izin verir:
+
+% 0 1 0 1f95f053fe4aeabe10e7c0f5ad8e99dc
+
+@ 0 1 0 04697c2f9668183b11ddfb09fd94b4d1
++ ## 3. Sözcük dağarcığı
+
+@ 0 1 0 060086407914c9690ec020fde74a7b18
++ Yinelenen her durumun tek bir ifadesi vardır:
+
+% 2 1 0 102bb8a92c02849f1046d94665e0b49b
+
+@ 0 10 0 073bb44515ed9bcd0d12d4e59adc43e5
++ column  İfade
++ column  Kullanım
++ column  Örnek
++ row  *is not a valid X*  X olarak ayrıştırılamayan bir değer  `the value $value is not a valid ISO 8601 repeating interval`
++ row  *is not a known X*  ayrıştırılan ama kümede bulunmayan bir değer
++ row  *could not* + fiil  ortamda (ağ, dosya sistemi, süreç) başarısız olan bir işlem  `could not list the releases of $repository`
++ row  *cannot* + fiil  kütüphanenin yapısı gereği reddettiği bir istek  `a command cannot end with an escape character`
++ row  *has no X*  eksik bir parça  `the JAR has no manifest`
++ row  *already has X*  çakışan bir parça
++ row  *must*  yalnızca okurun girdisini değiştirerek karşılayabileceği bir kural  `a port number must be specified after a colon`
+
+% 1 1 0 00c76919e9eefe48191d87bac4d9a8b0
+
+@ 0 5 0 1ed03f945cc5a5cb05569802eabdaea5
++ - Bir kategori (`input`, `data`, `object`) yerine tekil, somut adı (`the manifest`, `this JAR`, `the document`)
++   ve bağlamda böyle tek bir şey bulunduğunda belirli tanımlığı
++   tercih edin.
++ - Yüklemin tamamı olarak asla *invalid*, *illegal*, *bad* ya da *error* kullanmayın: bunlar
++   iletinin içeriğini değil, bir iletinin var olduğu olgusunu adlandırır.
+
+@ 0 1 0 15aefff1dd791f3906d891ee81e2f0b9
++ ## 4. Bir iletinin içermemesi gerekenler
+
+% 2 1 0 1886ff37e4f5826f11f7cee32eba1491
+
+@ 0 6 0 1c7b9222dbe5d0f30faea783c7c494f3
++ column  Asla
++ column  Bunun yerine
++ row  bir gizli bilgi: kısmen bile olsa belirteç, parola, anahtar malzemesi, çerez ya da `Authorization` değeri  yararlıysa kimlik bilgisinin *kaynağı* (`the GITHUB_TOKEN environment variable`)
++ row  bir yük: istek ya da yanıt gövdesi, dosya içeriği, serileştirilmiş belge  soruna yol açan *parça* (bir satır, bir belirteç, bir alan) ve konumu
++ row  bir yığın izi ya da istisna metni  §3 terimleriyle yeniden ifade edilmiş neden; özgün olan hatanın nedeni olarak eklenir
++ row  biçimlendirme: ANSI kaçışları, Markdown, hizalama boşlukları  hiçbir şey; bir `Message` yapılandırılmıştır ve nasıl görüneceğine işleyici karar verir
+
+% 1 1 0 064c95d6aab1dbf20ad37031b4943f55
+
+@ 0 1 0 0cd39488b492804a1e929b54f96bad9f
++ ## 5. `Communicable` aracılığıyla birleştirme
+
+@ 0 3 0 17218340da6f11590577468a6a8db6a7
++ Bir `Message` bir dize değildir. `m"…"` interpolatörü, içine yerleştirilen her değeri, değerin
++ `Communicable` örneğiyle dönüştürülmüş bir `Message` parçası olarak tutar; böylece biçimlendirme her
++ iletide değil, her tür için tek bir yerde bulunur. Sonuçları:
+
+@ 0 13 0 01f2eb64620692c5048fbfc08f651825
++ - İşlenmiş biçimini değil, türlü değeri yerleştirin: `m"…${path.show}…"` değil, `m"…$path…"`.
++   Bir yolun düz yazıda nasıl okunacağına `Path` örneği karar verir ve yollarla ilgili her ileti
++   bu konuda uyuşur.
++ - İletilerde görünen bir türe, companion nesnesinde, genellikle `Textualizable` ya da `Showable`
++   örneğinden türetilen bir `Communicable` örneği verin; çağrı noktasında elle
++   işlemeyin.
++ - Boş ya da dolgulu olabilecek metin `Text` örneği tarafından tırnak içine alınır (`“ ”`); böylece
++   olmayan ya da yalnızca boşluktan oluşan bir değer görünür olur; içine yerleştirilen bir `Text`
++   çevresine asla kendi tırnak işaretlerinizi eklemeyin.
++ - Bir ileti listesi birleştirilmiş bir dize değil, bir listedir: `List[Message]` her satıra bir tane
++   olmak üzere madde işaretleri olarak işlenir. İletileri virgüllerle `join` etmeyin.
++ - Bir makronun bildirdiği derleme zamanı tanıları bolt kodlarını standart önekte taşır
++   (`m"${bolt.label} $message"`); ileti gövdesi bu standarda değişmeden uyar.
+
+@ 0 1 0 1f19b20982c8aa011c3cc1048e9e114f
++ ## 6. Günlük olayları
+
+@ 0 5 0 124b19d4644c3db50691b1e5d6f7d157
++ Bir günlük olayı, bir modülün `Event` türünün bir değeridir ve iletiyi onun `Communicable`
++ örneği işler. Aynı üslup geçerlidir, tek bir ekle: bir olay işlemi ve
++ öznesini adlandırır (`resolved $hash to $url`, `listening on $port`); tamamlandığında geçmiş
++ zamanla, başlarken şimdiki zaman ortacıyla. Düzeyleri `logging.md` belirler;
++ ileti düzeyi yeniden belirtmez (`warning:` bir iletinin parçası değildir).
+
+@ 0 1 0 1e7de92576a275d310f2a572e2294fa0
++ ## 7. Denetim listesi
+
+@ 0 2 0 02bbabe8605fc958162d9fab8269d7a5
++ Bir ileti eklemeden önce onu görüneceği biçimde okuyun — `[↯/s.…]` sonrasında, on iki iletilik bir
++ listede ya da bir yığın izinin sonunda — ve şunları denetleyin:
+
+@ 0 5 0 0d19267b8db329d30ee8839805621a76
++ 1. küçük ilk harf, sonda nokta yok, geniş zaman;
++ 2. hatalı olan belirli kaynak türlü bir değer olarak içine yerleştirilmiş;
++ 3. biliniyorsa bir sayı verilmiş;
++ 4. gizli bilgi yok, yük yok, gerçekleştirim adları yok;
++ 5. hata türünün adı ile ileti aynı şeyi söylemiyor.

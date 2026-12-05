@@ -1,0 +1,89 @@
+jiku 2 language
+
+@ 0 9 0 100b3ca4d8a8e9af1ee2b5559f874e9f
++ column  Stil
++ row  `Bars()`  bir seri ya da bir seri koleksiyonu  kategorik  sürekli  `Bars.Style`
++ row  `StackedBars()`  bir seri koleksiyonu  kategorik  sürekli  `StackedBars.Style`
++ row  `Lines()`  bir seri ya da bir seri koleksiyonu  sürekli  sürekli  `Lines.Style`
++ row  `Scatter()`  bir seri ya da bir seri koleksiyonu  sürekli  sürekli  `Scatter.Style`
++ row  `Pie()`  tam olarak bir seri  kategorik  sürekli  `Pie.Style`
++ row  `Histogram()`  `Samples` ya da bunların bir koleksiyonu  sürekli  sayımlar  `Histogram.Style`
++ row  `Boxes()`  `Samples` ya da bunların bir koleksiyonu  küme başına bir kutu  sürekli  `Boxes.Style`
++ row  `Annulus()`  `Weighted`, `Progressive` düğümlerden oluşan bir `Dag`  yok  yok  `Annulus.Style`
+
+@ 0 19 0 09c98980d3198e611edeab97ea79998d
++ column  Çizdiği
++ column  Tanımlandığı yer
++ row  `fontStyle`, `lettering`  metnin boyutu ve rengi; her metin parçası  `Chart.Style`
++ row  `backdrop`  grafiğin arkasındaki tuval  `Chart.Style`
++ row  `swatch`, `legendLabel`  bir gösterge girdisi  `Chart.Style`
++ row  `leader`  taşınmış bir etiketten noktasına geri uzanan çizgi  `Chart.Style`
++ row  `axisLine`  her eksenin çizgisi  `Chart.Cartesian`
++ row  `axisBreak`  doğrusal bir eksen sıfırdan uzakta başladığında bir kırılma işareti  `Chart.Cartesian`
++ row  `arrowhead`  bir eksenin ucu  `Chart.Cartesian`
++ row  `tick`, `gridLine`  bir derece ve ızgara çizgisi  `Chart.Cartesian`
++ row  `tickLabel`  bir çentiğin etiketi, nerede durduğu ve döndürülüp döndürülmediği  `Chart.Cartesian`
++ row  `axisTitle`  bir eksenin başlığı  `Chart.Cartesian`
++ row  `marker`, `errorBar`  bir nokta ve aralığı  `Chart.Cartesian`
++ row  `pointLabel`  bir `Noted` noktanın notu  `Chart.Cartesian`
++ row  `bar`  bir çubuk  `Bars.Style`
++ row  `line`, `band`  bir seri çizgisi ve bir tahminin bandı  `Lines.Style`
++ row  `box`, `whisker`, `median`  bir kutu grafiğinin parçaları  `Boxes.Style`
++ row  `wedge`, `wedgeLabel`  bir dilim ve yüzdesi  `Pie.Style`
++ row  `shade`, `sector`, `remainder`  bir sektörün rengi ve iki parçası  `Annulus.Style`
+
+@ 0 7 0 1bde30a1648b6c4d09923d7b299b7046
++ row  `backdrop`  paletin arka plan rengindeki tuval  her grafik
++ row  `grid`  ızgara çizgileri  kartezyen grafikler
++ row  `abscissa`, `ordinate`  her eksen, dereceleri ve başlığı  kartezyen grafikler
++ row  `legend`  gösterge  göstergesi olan grafikler
++ row  `series-0`, `series-1`, …  her seri  kartezyen grafikler
++ row  `wedges`  her dilim ve etiketi  `Pie`
++ row  `rank-0`, `rank-1`, …  her bant  `Annulus`
+
+@ 0 1 0 09524893beb0e5fc110f8d8b22a39a27
++ ### Halka grafikler
+
+@ 0 5 0 094a00dfd1bbeae2143c54d55798a5bd
++ Bir `Annulus`, bir bağımlılık çizgesini, bir [`Dag`](graphs.md)'ı, iç içe bantlar olarak çizer. Hiçbir
++ şeye bağımlı olmayan düğümler en içteki banttadır ve sonraki her bant bir sıra daha dışarıdaki
++ düğümleri tutar; böylece bir derleme merkezden dışa doğru dolar. Her düğüm, bandının bir sektörüdür;
++ sıra içindeki boyutuyla orantılı bir açı tarar ve bir bant, sırasının toplam boyuttaki payı kadar
++ kalındır.
+
+@ 0 7 0 11568818c01018f40832037731e60764
++ Bir düğümün boyutu ve `0.0` ile `1.0` arasındaki ilerlemesi, düğüm türü üzerindeki iki tür sınıfından,
++ `Weighted` ve `Progressive`'den gelir. Sektör, düğüm ne kadar tamamlandıysa saat yönünde o kadar dolar;
++ kalan kısım sektörün renginin soluk bir tonundadır. Bu renk paletin ilk rengidir ve sektörün
++ bulunduğu yere göre gölgelendirilir: tonu soldan sağa otuz derece döner ve ortanın altında daha
++ koyu, üstünde daha açıktır. Bir halka grafiğin etiketi ve göstergesi yoktur. Her bant bir
++ `rank-0`, `rank-1`, … grubu, her sektör bir `sector-0`, `sector-1`, … yoludur ve bir sektörün
++ bitmemiş kısmı `sector-0-rest`'tir.
+
+@ 0 3 0 0fbbeed84c453a461e364d4fa195aed8
++ Bir düğüm ilerlemesini taşır; bu yüzden bir halka grafik, her grafik gibi yeni veriyle revize edilir.
++ Uyum, aynı biçim ve boyutlardaki her çizgede geçerliliğini korur ve yalnızca sektörleri daha da
++ dolan bantlar değiştirilir:
+
+% 0 1 0 1877856c8ab7469c04f0ffb78800176f
+
+% 0 1 0 14e225babf96351702cd5d73f93e40d6
+
+% 0 1 0 14c1482790cf4ef70542451dfecf4315
+
+@ 0 5 0 0882828f30df7a830a6f292209c4fb9f
++ `Chart.Standard(hole = 0.3)` merkezi oyar. `sectorGap` ve `bandGap`, sektörler arasındaki ve bantlar
++ arasındaki derzin genişlikleridir. `Annulus.Style`'da bir sektörün konumundan rengi için `shade`,
++ iki parçası için de `sector` ve `remainder` vardır. Sıralama,
++ [çizgelerin](graphs.md#layering) açıkladığı sıralamadır: `import rankings.balancedRanking` her düğümü
++ merkeze değil, bağımlılarına olabildiğince yakın çizer.
+
+@ 0 8 0 16557cb6cd42445b1d8d52e13d86e255
++ - [SVG](svg.md), bir grafiğin işlendiği çizimi açıklar.
++ - [Etiket yerleşimi](label-placement.md), bir grafiğin etiketlerinin birbirinden nasıl kaçındığını açıklar.
++ - [Fontlar](fonts.md), bir grafiğin dizilebileceği yazı tiplerini açıklar.
++ - [Nicelikler](quantities.md), bir ekseni başlıklandıran birimleri açıklar.
++ - [Çizgeler](graphs.md), bir halka grafiğin çizdiği `Dag`'ı açıklar.
++ - [Renkler](colors.md), paletin renklerini açıklar.
++ - [Zaman](time.md), sürekli bir eksenin tutabileceği süreleri ve anları açıklar.
++ - [Göstergeler](gauges.md) ve [tablolar](tables.md) değerleri terminalde sunar, [test](testing.md) ise kıyaslama sonuçlarını grafiğe döker.

@@ -1,0 +1,237 @@
+jiku 2 language
+
+@ 0 1 0 076508918d43b8df18d2953932cd2e95
++ ## Kataloglar
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Hakkında
+
+@ 0 3 0 1ff568dc104ab36c0092e97b26986dd7
++ Bir *katalog*, bir türün her alanı için bir değer tutar. Bu yalnızca doğrudan alanları değil,
++ bunlar aracılığıyla ulaşılabilen her alanı ve değerin bütününü de kapsar. Her değer tek bir
++ fonksiyonla, alanın değerine uygulanarak hesaplanır.
+
+@ 0 4 0 1f89196c1030f130155d8cb2d7770be5
++ Girdiler, alanın *yolu* ile adreslenir: `name` olarak değil, `villain.name` olarak. Bir yol,
++ türün bir vekili üzerinden yapılan seçim olarak yazılır; bu yüzden var olmayan bir yol
++ derleme hatasıdır. Bir katalog bir kez oluşturulur ve birçok kez okunur; aynı tür üzerindeki
++ iki katalog da girdi girdi birleştirilir.
+
+@ 0 4 0 001e7a504c1c08fc16bb3405f362b015
++ Kataloglar, bir yolu izleyerek sonundaki şeyi güncelleyen [optikler](optics.md) ile alanları
++ programın dışındaki bir şemadan gelen [kayıtlar](records.md) arasında yer alır. Bir katalog
++ hiçbir yolu izlemez ve hiçbir şema okumaz. O, değerlere düzleştirilmiş ve türün kendisinin
++ tanımladığı yollarla dizinlenmiş bir türün yapısıdır.
+
+@ 0 1 0 09ba81f9681f37e40d368ada357817f4
++ ### Her alan için bir değer üzerine
+
+@ 0 6 0 0604c93743ae3bdd1b95604a4b9ebd60
++ Bazı şeyler doğal olarak her alana aittir: bir sütunun ne genişlikte olacağı, bir alanın hangi
++ etiketle gösterileceği, günlükte gizlenip gizlenmeyeceği. Alan adından bir değere giden bir eşlem
++ olağan çözümdür ve iki zayıflığı vardır. Farklı derinliklerde aynı adı taşıyan iki alan, örneğin
++ bir `hero` ile bir `villain`'ın `name` alanları çakışır; bu yüzden anahtarın bir yol olması
++ gerekir. Metin olarak yazılan bir yolu ise kimse denetlemez: yanlış yazılmış bir anahtar
++ ancak bir arama boş döndüğünde fark edilir.
+
+@ 0 4 0 17da319ddb3f13a80fee273196348fd2
++ Bir katalog, hangi alanların var olduğu konusunda türü yetkili kabul eder. Girdileri
++ [derleme zamanında][compiletime] türün yapısına göre düzenlenir. Bir arama, girdisini aynı
++ yapının bir vekili aracılığıyla adlandırır; böylece derleyici yolu görür ve türde bulunmayan
++ bir yolu reddeder.
+
+@ 0 2 0 08f142c6dc6fdbb31f394564d8004d95
++ Her şey `soundness` paketinden gelir. Son içe aktarma, örneklerin sonuçlarını yazdırmasını
++ sağlar:
+
+% 2 1 0 0f745224983699021dac04bbe844e68e
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 1 0 14b4d4ef071c7a8a1419ce76ba9da483
++ ### Katalog oluşturmak
+
+@ 0 4 0 1211ebcd2443331c1a6d9ba2be8706d0
++ `catalog` bir değer ve polimorfik bir fonksiyon alır. Fonksiyonu değere ve içindeki her alana,
++ önce derinlik sırasıyla uygular. Fonksiyon her türden bir alanı kabul etmelidir; bu yüzden
++ bir alanla yapabileceği şey, her değerin desteklediği şeydir. Burada her girdi, alanın metin
++ biçimidir:
+
+% 2 1 0 0052b7407f931f2b12c4d89e8c8cb5ed
+
+% 0 1 0 11d3fce420acb6b31579ecde9a021563
+
+% 0 1 0 13c5dbe80c7a43400a12fa801e4bb4cb
+
+% 0 1 0 099437c2d06a90d7054e1f0509d00afa
+
+% 0 1 0 061f6bfd13240a230c99385272e7e967
+
+% 1 1 0 032a79ab39d941800f9e67981109d9f9
+
+% 3 1 0 11762741729c81ef0d738e6ed388c5f7
+
+% 4 1 0 17fd6f6179e0671c05fd7556265bce76
+
+% 5 1 0 1c952e9ded6cb0be1635deb66847e6e4
+
+% 0 1 0 16ed2160a03392dc1490e5906942dfa7
+
+% 1 1 0 1b0a30acbf06779314438026e284a1e9
+
+@ 0 3 0 1f4c93e03d66d9a800c533e4d09ced14
++ Yedi girdi vardır: `Play`'in bütünü, ardından `hero`, `hero.name`, `hero.age`, `villain`,
++ `villain.name` ve `villain.age`. İlk girdi değerin bütünü içindir. Ondan sonra alanlar,
++ bildirildikleri sırayla ve her biri kendi alanlarıyla izlenerek gelir.
+
+@ 0 4 0 18d5cd6d53e14b170d01788de7691e30
++ Bir `Catalog[Play, Text]`, `Play` yapısıyla dizinlenir ve her konumda bir `Text` tutar.
++ Anahtar için olan tür parametresi, aynı tür üzerindeki iki kataloğun birleştirilebilmesini
++ ve birini okumak için kullanılan her yolun denetlenmesini sağlayan şeydir.
++ [Türetme](derivation.md#what-a-derivation-can-see) polimorfik fonksiyonu açıklar.
+
+@ 0 1 0 154fa3174224a47605d5699a3a64fcc0
++ ### Bir girdiyi adreslemek
+
+@ 0 3 0 1fc5b0a94d461d7100bc9c37e3d24bff
++ Bir katalog, anahtar türünün bir vekili üzerinde seçimler olarak yazılan bir yolla okunur.
++ Vekilin kendine ait alanı yoktur. Her seçim derleme zamanında, adlandırdığı girdinin
++ dizinine çözümlenir:
+
+% 2 1 0 1042ee281453720f1419c719fcb801ff
+
+% 0 1 0 041f7b3571df039511e8e436eb27fbb0
+
+% 0 1 0 031bc27c2968f5a80266008e57d65585
+
+% 0 1 0 0853048b50826dc40e5775721117f4b6
+
+% 1 1 0 06ba6b6425f026181de2ec9e9a9f4592
+
+@ 0 2 0 02e968da277e1e3714e1d28e84a47f38
++ Birincisi kötü karakterin adının etiketi, ikincisi `hero` alanının bütünü için girdi,
++ üçüncüsü ise `Play`'in bütünü için girdidir.
+
+@ 0 1 0 129c591533b52749198fe9b55ba09817
++ Türde bulunmayan bir seçim, yazıldığı yerde bildirilir:
+
+% 2 1 0 12f7271f8e0d486a18d1e80563bdf1b5
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 0 1 0 036507956a3da5f908cf31ec98bf4ed3
+
+% 1 1 0 07f2b8311cc534e60b2b7413314b03b3
+
+% 0 1 0 1cd058b1115e025d1e974bbf6c9fdaf0
+
+% 1 1 0 1ea1bd30419cd7c91c81914f50b06940
+
+@ 0 3 0 08929f9252379c55100068a4a6a89bba
++ Yol, alanın adı değil konumudur. Bu yüzden `hero.name` ve `villain.name` ayrı girdilerdir
++ ve hiçbir yerde yanlış yazılabilecek bir dize yoktur. Vekil, kataloğun anahtar türü için
++ sağlanır ve erişimcinin yalnızca onda gezinmesi gerekir.
+
+@ 0 1 0 0b24b8cd27cb087f152da2bad3f529c1
++ ### Bir kataloğu dönüştürmek
+
+@ 0 2 0 12d55788367889390f7c4e3eae9b2bef
++ `map`, her girdiye bir fonksiyon uygular. Aynı tür üzerinde, yeni bir değer türüyle bir
++ katalog verir ve aynı yollar yeni girdileri adresler:
+
+% 2 1 0 05f30e753c01d3411424274390851f5c
+
+% 0 1 0 19d2f04f4cdc8e6000cea964b04a3cda
+
+% 1 1 0 1fba25ff063b2d0a1b96dc2c1a9cab18
+
+% 3 1 0 0f93a7df2c67b81006c8337ec303498b
+
+% 0 1 0 05ce4c5b42176e441560f6180f452114
+
+% 0 1 0 142e4f0b371a4e231ebc506f6a8a14f3
+
+% 1 1 0 1d9e621d80e067fc1e4b74c2166ad906
+
+@ 0 2 0 1a3bae6625e5f6e81e2e5456f898e98b
++ Yapı anahtar türüyle sabitlenmiştir; bu yüzden `map` altında yollarla ilgili hiçbir şey
++ değişmez. `labels` üzerinde geçerli olan bir yol `widths` üzerinde de geçerlidir.
+
+@ 0 1 0 1e98c43c4111a55611129a316dbcc35c
++ ### Katalogları birleştirmek
+
+@ 0 3 0 1e7e60680911008602639e1fa53e1343
++ `braid`, aynı anahtar türü üzerindeki iki kataloğu, her iki değeri alan bir fonksiyonla girdi
++ girdi birleştirir. Derleyici katalogların bir anahtarı paylaşmasını sağlar; böylece girdileri,
++ hiçbir ad eşleştirmesi olmadan, konum konum hizalanır:
+
+% 2 1 0 0ed5171f7744ed6d08bf066ba18beca4
+
+% 0 1 0 1f4867cfdbb24d6b05e963c04f7a9290
+
+% 1 1 0 1904d5277b5900cd0c971b26952adc1f
+
+% 3 1 0 05e0972b87b41ee4164ae323826733c6
+
+% 0 1 0 1058b0db4b19cab21d7cc13b87f8588b
+
+% 1 1 0 17f00a0c835ad49e18a9659fba21a4f7
+
+@ 0 3 0 0de8245acb436f690e7938711224ae19
++ Her alan için bir ayarlar tablosu böyle bir araya getirilir: bir etiket kataloğu, bir
++ genişlik kataloğu ve önemli olan başka her özellik için bir katalog, ayrı ayrı oluşturulup
++ birbirine örülür ve her biri aynı yollarla adreslenir. [Tablolar](tables.md) sonucu düzenler.
+
+@ 0 1 0 05bf569082792ed91f883935d04d8a18
++ ### Türetmede aynı yollar
+
+@ 0 4 0 1912569734911a4901501c453bb9669c
++ Bir kataloğu adresleyen vekil, hiçbir katalog söz konusu olmadığında da bir yolu adlandırır.
++ Bir `Specific`, bir türün yollarını [tür sınıfı][typeclass] örneklerine eşler. Türetilmiş bir
++ örnek her alanı ziyaret ederken ona başvurur; böylece bir alanın davranışı türüyle değil,
++ yoluyla geçersiz kılınabilir:
+
+% 2 1 0 140470fdf333cf7608c887fbbade5228
+
+% 0 1 0 026901931200bf591262a034768d6b95
+
+% 0 1 0 17d909b654b1e5ea18f5278ba0d8c9ae
+
+% 1 1 0 07e08c7c485bdd1119793ba089c36b18
+
+% 3 1 0 1b5c504d5164405c0f1146d2743b93f3
+
+% 4 1 0 052b2bedd2c122be1eb329eb88c36554
+
+% 5 1 0 1d731639283525371cea167afcba1f34
+
+% 0 1 0 0e34db07470cb8631aaef2f9ede40b25
+
+% 0 1 0 179634d519da1c20029ac62ea3d16bbd
+
+% 0 1 0 02e5c92ac7e6ac46128e48b7ba4daeff
+
+% 0 1 0 0d09e59ba4a3f98c03157c8c7e489065
+
+% 0 1 0 07030796535be9e413349efd0e3adbf9
+
+% 1 1 0 1e9cb5ac295c99e0195344cc905a1433
+
+@ 0 5 0 1377f6a9c10611530fde81da5c0c01a0
++ Her durum `root` üzerinden bir yol adlandırır. Değeri, o yoldaki tür için bir örnek olmalıdır;
++ burada bu `Text`'tir, aksi halde tanım derlenmez; bilinmeyen bir yol da aynı şekilde
++ reddedilir. [Optikler](optics.md), `Specific`'i yollar için aynı sözdizimini kullanan
++ merceklerin yanında tanıtır; [JSON](json.md#overriding-one-fields-encoder) ise onun bir alanın
++ kodlayıcısını geçersiz kıldığını gösterir.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### İlgili konular
+
+@ 0 1 0 0cbcd1919cf685610fb929134f173334
++ - [Uluslararasılaştırma](internationalization.md) çevirilerini bir katalogda tutar.

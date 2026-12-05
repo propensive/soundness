@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 20 0 0c61c84743e813b21de449739184d56b
++   entry #port   oluşturma sırasında verilen bağlantı noktası: bağlanacak olan ya da herhangi bir boş bağlantı noktası için `0`
++       `#handle`'ın döndürdüğü `Service`, sunulan her `Http.Connection` gibi gerçekte bağlanan
++       bağlantı noktasını bildirir, böylece `0` ile kurulan bir sunucu yine de adreslenebilir.
++   entry #local   yalnızca `localhost`'un mu (`true`, varsayılan) yoksa her arayüzün mü bağlandığı
++   entry #ssl   TLS sunmak için kullanılan `SSLContext` ya da şifresiz metin için `Unset`
++       Bir TLS sunucusu ALPN ile `h2` ve `http/1.1` önerir; `h2` müzakere eden bir bağlantı
++       aynı işleyiciyle HTTP/2 motoru tarafından yürütülür. TLS yolu, kapsamda hangi `Frontend`
++       olursa olsun her zaman bağlantı başına bir sanal iş parçacığı kullanır, çünkü bir `SSLSocket`
++       bir seçicide çalışamaz.
++   entry #handle   her isteği seçilen bir `Frontend` üzerinde bir işleyiciyle sunar
++       Bağlantı noktasını bağlar ve iptal edildiğinde sunucuyu durduran bir `Service^` döndürür.
++       İşleyici, `Http.Connection`'dan bir `Http.Response^{connection}`'a giden bir bağlam
++       fonksiyonudur: bağlantıyı akışlı bir gövdede tutabilir, başka hiçbir
++       şeyi tutamaz. Bir `Monitor` ve `Probate` (sunucunun kabul döngüsü ve her
++       bağlantı bunların altında daemon olarak çalışır), bir `Httpd.Event is Loggable`, bir
++       `Tactic[Httpd.Error]` (bağlantı noktası bağlanamazsa bildirilir) ve bir `Frontend` gerektirir;
++       companion nesnesi bunu varsayılan olarak `Frontend.ThreadPerConnection` yapar ve şifresiz bir sunucu için
++       `import frontends.reactiveFrontend` bunu geçersiz kılar: o zaman seçici döngülü
++       `Reactor` sunar ve işleyici döngü üzerinde satır içi çalışır. Bir TLS sunucusu
++       ön ucu yok sayar ve bağlantı başına daemon yolunu izler.

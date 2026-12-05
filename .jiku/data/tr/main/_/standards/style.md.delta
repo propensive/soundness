@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 21 0 02f54796904508411e0034bcee60583b
++ - **Duyurmayın, gösterin.** Fikri sunma niyetinizi değil, fikrin kendisini sunun.
++   Boş girizgâhlardan ("Bu bölümde…", "Şunu belirtmek önemlidir ki…") ve
++   yol işaretlerinden ("İlk olarak…", "Sonuç olarak…") kaçının.
++ - **Görünmez kalın.** Birinci şahıs zamirlerinden ve yazının, belgenin ya da yapısının
++   üzerine konuşmaktan kaçının. Belgeye türüyle atıfta bulunmayın: bir tercihi asla
++   "bir eğitime uygun düştüğü" ya da "bu kılavuz için" yapıldığı gerekçesiyle savunmayın. Bunun yerine
++   tercihi doğrudan belirtin — "bir istisna fırlatmak bir eğitime uygun düşer" değil, "`throwUnsafely` stratejisi
++   başarısızlık durumunda bir istisna fırlatır" yazın.
++ - **Yalın ve doğrudan olun.** Süslü, şişirilmiş ya da gereksiz yere teknik sözcükler yerine
++   dolaysız anlatımı tercih edin. Kalabalığı, çekinceleri ve gereksiz nitelemeleri ayıklayın.
++ - **Kendinden emin olun.** Çekince koymak ya da özür dilemek yerine şeyleri açıkça söyleyin;
++   akademik aşırı nitelemeden kaçının.
++ - **Soyutu somutlaştırın.** Soyut fikirleri sabitlemek için somut imgelere ve örneklere
++   başvurun.
++ - **Okurun bakışını yönlendirin.** Her cümleyi, dikkat doğal olarak en önemli olan şeyin
++   üzerine düşecek biçimde kurun.
++ - **Konuyu bilen biri gibi konuşun.** Ses sakin, bilgili ve
++   zorlamasızdır; düzyazı, defalarca elden geçirilmiş olsa bile zahmetsiz hissettirir.
++ - **Ortak bağlama dayanan anlatım araçlarından kaçının.** Meseleyi retorik sorular ya da imalar
++   yerine doğrudan söyleyin. Bürokratik düzyazıdan, aşırı edilgen
++   çatıdan ve özentili sözcük seçiminden kaçının.
+
+@ 0 2 0 0f3b4f38f90820fc0fabf6d5dd5782f5
++ Temel ayrıntılara ve en sık kullanılan özelliklere öncelik verilir; gerçekleştirim ayrıntıları
++ ve sıra dışı özellikler geri planda bırakılır.

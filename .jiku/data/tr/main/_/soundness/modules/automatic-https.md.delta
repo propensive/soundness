@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 06c1651eddc4acc1030c4a2f9bb2f0dd
++ Otoritenin tanımadığı bir nonce bir hata değildir. İstek, yeni bir nonce ile
++ yeniden imzalanır.

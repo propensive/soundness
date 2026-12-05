@@ -1,0 +1,61 @@
+jiku 2 language
+
+@ 0 58 0 00328958a118cc0119fcf574450d9e15
++   entry #Meter   `<meter>`: bilinen bir aralıktaki skaler bir ölçüm, ifade içeriği alır
++       Her biri bir `Decimal` olan `value`, `min`, `max`, `low`, `high` ve `optimum` alır.
++   entry #Nav   `<nav>`: gezinme bağlantıları, akış içeriği alır
++   entry #Noscript   `<noscript>`: betik çalıştırma kapalıyken yedek içerik; saydam, ayrıca `<link>`, `<style>` ve `<meta>` çocukları
++       Bir `<body>` içinde ebeveyninin aldığını alır. Belirtim bir `<head>` içinde yalnızca `<link>`,
++       `<style>` ve `<meta>`'ya izin verir; orası zaten başka hiçbir şeyi kabul etmez; bu üçü
++       öğe nerede olursa olsun kabul edilir.
++   entry #Object   `<object>`: harici bir kaynak; saydam, `data`, `type`, `name`, `form`, `width` ve `height` ile
++       Biçimlendirme öğeleri için bir sınır etiketidir.
++   entry #Ol   `<ol>`: sıralı bir liste, `<li>` öğeleri alır; aralarında yalnızca boşluk
++       `reversed`, `start` ve `type` alır.
++   entry #Optgroup   `<optgroup>`: bir `<legend>` ile birlikte bir grup `<option>`; kendiliğinden kapanır, aralarında boşluk
++       `disabled` ve `label` alır.
++   entry #Option   `<option>`: bir `<select>` ya da `<datalist>` içindeki bir seçenek, metin alır; kendiliğinden kapanır
++       `disabled`, `label`, `selected` ve `value` alır. `import htmlDoms.whatwg.*` içinde
++       `scala.Option`'ı gölgeler; bu da `Optional`'ı yeğlemek için bir neden daha.
++   entry #Output   `<output>`: bir hesaplamanın sonucu, ifade içeriği alır; `for` girdilerini adlandırır
++   entry #P   `<p>`: bir paragraf, ifade içeriği alır; kendiliğinden kapanır
++       `<p>one<p>two`'nun iki paragraf olarak ayrıştırılmasını sağlayan kendiliğinden kapanmadır; `P(Div(…))` derlenmez
++       çünkü bir `<div>` ifade içeriği değildir.
++   entry #Picture   `<picture>`: alternatif `<source>`'ları olan bir görüntü, `<source>` ve `<img>` alır; aralarında boşluk
++   entry #Pre   `<pre>`: önceden biçimlendirilmiş metin, ifade içeriği alır
++       İçindeki boşluklar serileştirici tarafından korunur; başka yerlerde ise girintili
++       biçimlendirme bunları yeniden akıtabilir.
++   entry #Progress   `<progress>`: görevin tamamlanma durumu, ifade içeriği alır; `value` ve `max`
++   entry #Q   `<q>`: satır içi bir alıntı, ifade içeriği alır; `cite` kaynağını verir
++   entry #Rp   `<rp>`: ruby ek açıklamaları için yedek parantezler, metin alır; kendiliğinden kapanır
++   entry #Rt   `<rt>`: bir ruby ek açıklaması, ifade içeriği alır; kendiliğinden kapanır
++   entry #Ruby   `<ruby>`: ruby ek açıklamalı metin, `<rt>` ve `<rp>` ile birlikte ifade içeriği alır
++   entry #S   `<s>`: artık doğru olmayan metin, ifade içeriği alır
++   entry #Samp   `<samp>`: örnek çıktı, ifade içeriği alır
++   entry #Script   `<script>`: bir betik, ham metin alır
++       `Html.Mode.Raw`: içerik, varlıkların kodu çözülmeden ya da etiketler tanınmadan ilk `</script>`'e
++       kadar okunur ve olduğu gibi yazılır. `src`, `type`, `async`,
++       `defer`, `nomodule`, `crossorigin`, `integrity`, `referrerpolicy`, `blocking` ve
++       `fetchpriority` alır.
++   entry #Search   `<search>`: bir arama formu ya da denetim grubu, akış içeriği alır
++   entry #Section   `<section>`: genel bir bölüm, akış içeriği alır
++   entry #Select   `<select>`: bir açılır liste denetimi, `<option>`, `<optgroup>`, `<hr>`, `<button>` ve `<noscript>` alır
++       Çocuklar arasında yalnızca boşluk. `name`, `multiple`, `size`, `disabled`,
++       `required`, `form` ve `autocomplete` alır.
++   entry #Selectedcontent   `<selectedcontent>`: özelleştirilebilir bir `<select>`'in seçili seçeneğinin yansıtılan içeriği; void
++   entry #Slot   `<slot>`: bir gölge ağacı ekleme noktası; saydam, `name` ile
++   entry #Small   `<small>`: yan yorumlar ve ince yazı, ifade içeriği alır
++   entry #Source   `<source>`: bir medya ya da görüntü kaynağı; void
++       `src`, `type`, `srcset`, `sizes`, `media`, `width` ve `height` alır.
++   entry #Span   `<span>`: genel bir ifade kabı
++   entry #Strong   `<strong>`: güçlü önem, ifade içeriği alır
++   entry #Style   `<style>`: gömülü CSS, ham metin alır
++       `Html.Mode.Raw`: `Style(".a { color: red }")` metnini varlık kodlaması olmadan olduğu gibi
++       yazar ve ayrıştırıcı da hiçbir varlığın kodunu çözmez. `media` ve `blocking` alır.
++   entry #Sub   `<sub>`: bir alt simge, ifade içeriği alır
++   entry #Summary   `<summary>`: bir `<details>`'in başlığı, ifade içeriği ya da tek bir başlık alır
++   entry #Sup   `<sup>`: bir üst simge, ifade içeriği alır
++   entry #Svg   `<svg>`: HTML'e yabancı SVG içeriği
++       Yabancı bir etiket: çocukları `Html.Element.foreign` düğümleridir; ayrıştırıcı bunları içindeki
++       her etiket için, öznitelik büyük/küçük harfini koruyarak ve `<![CDATA[…]]>`'ı kabul ederek oluşturur. Ayrıca
++       `width` ve `height` alır.

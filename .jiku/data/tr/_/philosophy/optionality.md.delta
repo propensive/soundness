@@ -1,0 +1,174 @@
+jiku 2 language
+
+@ 0 1 0 11706cc2fe1b2fef1c1b860a9bfb0b0a
++ # İsteğe Bağlılık
+
+@ 0 7 0 0dba26581e4635bf0ca4a33aba4ecfbe
++ Soundness, bulunmayan bir değeri `null` ile de `Option` ile de değil, düz bir `Optional`
++ ile temsil eder. `null` değerinin aksine bir `Optional` türde görünürdür ve kazara
++ başvurusu çözülemez; `Option` türünün aksine değerin etrafına sarmalayıcı eklemez; bu yüzden
++ bulunan bir değer doğrudan değerin kendisidir ve isteğe bağlılık iç içe katmanlar hâlinde
++ yığılmaz. Yokluk, tüm programa yayılmak yerine ortaya çıktığı yerde ele alınır;
++ bu da yaygın durumu, yani bulunan bir değeri, doğrudan ve
++ yüksüz tutar. Soundness'ta `null` hem temsil edilemez hem de gereksiz kabul edilir.
+
+@ 0 1 0 1ae3d7af2c08106e0c6dbec8ef3553b8
++ ## Sarmalayıcısız yokluk
+
+@ 0 2 0 1737b5c13ef67a2707ba368fcd69d3c4
++ Bir `Optional[Text]` ya bir `Text` *değeridir* ya da `Unset`. Ayrılacak bir `Some` yoktur,
++ açılacak bir `Some` da yoktur:
+
+% 2 1 0 1b18f51e00ffd5f40d8410d5d66dbc20
+
+% 3 1 0 1d25141ad39ea89718c65347efac25cf
+
+% 4 1 0 0561c02a0160476b02649f383aea4a44
+
+% 0 1 0 1a6bc6c1d6b615ba162688765b35db3c
+
+% 0 1 0 13fa776b77fed826051b81b2253f0da0
+
+% 0 1 0 0f822d80b70ee63109f76347c57b3358
+
+% 0 1 0 0f64806cc71797b018f0dfd19e32b48a
+
+% 1 1 0 15d72ec80c8820b50413a8484c201316
+
+@ 0 1 0 0b239f2b5c2f6d270188932a1a569b49
++ İşlemler yanıtladıkları sorular gibi okunur:
+
+% 2 1 0 0cb05ca7d2968004001132a8d04fa06e
+
+@ 0 8 0 0364bd648dbbf230170dd2b4b8e65b59
++ column  Metot
++ column  Yaptığı
++ column  Sonuç türü
++ row  `or`  bulunmayan bir değer için bir yedek sağlar  değerin türü
++ row  `let`  bulunan bir değeri dönüştürür, bulunmayana dokunmaz  bir `Optional`
++ row  `lay`  bir yedeği ve bir dönüşümü birlikte sağlar  dönüşümün türü
++ row  `present`  bir değer olup olmadığını sorar  `Boolean`
++ row  `absent`  hiç değer olmadığını sorar  `Boolean`
+
+% 1 1 0 129db27d6a47da480b14c48fa1bac786
+
+@ 0 2 0 1b67f223d4a8979e0b9ae462520c2bfa
++ `assume` ise çevreleyen kodun zaten saptadığı yerde değerin bulunmasında ısrar eder; bu yanlışsa
++ bir `Optional.Error` fırlatır:
+
+% 2 1 0 05e18f3e4e640d7b116072fa895569bf
+
+% 3 1 0 0c9e79b2c98bab5a03e58b0558e7ea72
+
+% 4 1 0 0915851a8058d7521bcd9b8e88af1ac5
+
+% 0 1 0 1d672bf6964d710c1181a5758ef99d93
+
+% 0 1 0 02b594b0c7073e3b0b6fa6cda5e4a9b8
+
+% 0 1 0 106abebcd78276e21935261bbb18925a
+
+% 0 1 0 113c727a8bf07d280a203d270ed68b79
+
+% 1 1 0 1e28bc45ea2024fc1a011de54707a59e
+
+@ 0 1 0 0efc2faea47436341617c58401eafab1
++ ## Sarmalayıcının bedeli neden göründüğünden fazladır
+
+@ 0 4 0 12403bfbe87a7ae117b78a145e472780
++ `Option`, bulunan her değer için bir nesne ayırır. Tek bir ifadede bu
++ görünmezdir; üç isteğe bağlı sütunu olan bir milyon kayıtlık bir tabloda ise yalnızca "evet, bir tane var"
++ demek için var olan üç milyon nesnedir ve her okuma izlenmesi gereken bir
++ işaretçidir.
+
+@ 0 4 0 1e0734753b5307e7024c0399968e1c4c
++ Daha derindeki bedel, sarmalayıcıların *yığılmasıdır*. `Option[Option[T]]`, üç
++ sakini olan ve üzerinde anlaşılmış bir anlamı olmayan geçerli bir türdür; başarısız olabilecek bir arama,
++ kendisi de bulunmayabilecek bir değer döndürdüğünde ortaya çıkar. Onunla karşılaşan kod genellikle onu düzleştirir ve
++ iki yokluğun aynı anlama geldiğini umar.
+
+@ 0 4 0 0dd8a4ed52c710071984974dfc0e93f0
++ `Optional` yığılamaz ve bunu yasaklayan bir kural yüzünden değil. `Optional[value]`,
++ `Unset | value` birleşimidir ve bir birleşim yinelenen bir üyeyi soğurur; bu yüzden `Optional[Optional[Int]]`
++ *aynen* `Optional[Int]` türüdür: onu reddeden bir denetimle değil, sıradan tür eşitliğiyle
++ varılan aynı tür.
+
+@ 0 2 0 01e21b8c367caa8f0e2e779fb5bb2518
++ Bu yüzden belirsiz tür, düzleştirilip atılmak üzere hiç ortaya çıkmaz. Ayırt edilecek bir `Some(None)`
++ yoktur, çünkü onun olabileceği hiçbir şey yoktur.
+
+@ 0 1 0 0bd14eaea0e3fa6b0a54ac5625ef72a2
++ Yokluğun üç temsili, yan yana:
+
+% 2 1 0 0c5b102c9430dbab1cf611c27fca7356
+
+@ 0 7 0 045c2bcf095058a51ff1bd2f2855053c
++ column  Temsil
++ column  Türde görünür mü
++ column  Bulunan değer
++ column  İç içe yokluk
++ row  `null`  hayır  değerin kendisi  ifade edilemez
++ row  `Option`  evet  bir `Some` içine sarılmış  `Option[Option[T]]`, üzerinde anlaşılmış bir anlamı olmadan
++ row  `Optional`  evet  değerin kendisi  soğurulur: `Optional[Optional[Int]]` aynen `Optional[Int]` türüdür
+
+% 1 1 0 0982ed44ce6aef65196e43fecce573f1
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Maliyeti
+
+@ 0 1 0 1893d26e2232a9ad1b29008fe1b8a889
++ İki şey vardır ve açıkça belirtilmeye değerdir.
+
+@ 0 5 0 07076a5fe4e1db8904705b010d777cb1
++ Birincisi bu soğurmanın bedelidir. Soğurma, derleyici birleşimin iki üyesini de görebildiği için
++ işler; *soyut* bir tür için ise göremez: daha sonra zaten isteğe bağlı bir şeyle somutlaştırılan bir `value`,
++ ayrı olması amaçlanan iki yokluğu birleştirirdi. Bu yüzden
++ bir `Optional[value]` alan genel bir metot, `value` türünün belirli bir tür olduğuna dair kanıta
++ ihtiyaç duyar ve bu kanıt imzada görünür:
+
+% 2 1 0 136034696737997a1294b02431558ad9
+
+% 3 1 0 1a4351151dfbf5ab1f9b06fe919a4eae
+
+% 4 1 0 1b93e4c7a32383801019fb19c45c6dc7
+
+% 0 1 0 01e464c011f04054191668e880db99ee
+
+% 0 1 0 143675795e3f849c026fbc4c56b78397
+
+% 1 1 0 1b65b22a8484afe6051c621b51f34b20
+
+@ 0 5 0 0bbb62c2b85eb97a04e54dd2eee93781
++ İkincisi, `Optional` bir monad değildir ve öyleymiş gibi de davranmaz. Yokluğu bir `for`
++ kavrayışı boyunca taşıyan bir `flatMap` yoktur. Yokluk ortaya çıktığı yerde,
++ `or`, `let` ya da `lay` ile ele alınır; bu bir eksiklik değil, asıl amaçtır: bulunmayabilecek bir değer,
++ sonraki her adımın uyum sağlamak zorunda olduğu bir sarmalayıcı içinde program boyunca taşınmak yerine,
++ elde edildiği yere yakın bir noktada belirli hâle getirilir.
+
+@ 0 1 0 0a1bc8b3cd8cd65d1e6dadbb52181f19
++ ## Sınırda `Option` ile buluşmak
+
+@ 0 2 0 144aefe08192ff3e015d7602ccff1b62
++ Diğer kütüphaneler `Option` döndürür ve bir Soundness değerinin bazen ona dönüşmesi gerekir.
++ Dönüştürme her iki yönde de açıktır ve sınırla sınırlıdır:
+
+% 2 1 0 063fe6b9f3738fb104c17965f369e3f8
+
+% 3 1 0 07bc3a86f0d4338402947441518b46f2
+
+% 4 1 0 0781665634b79a521347cc0629befe8f
+
+% 0 1 0 16f2eb55c9ca47691663ea730256a3cf
+
+% 0 1 0 08105fbc02ab5d89190e77e85d43aa37
+
+% 1 1 0 1e97933f09d951740e3fe0e61ca41966
+
+@ 0 3 0 16b10fb9eba3da510116aaf65f3dcbc0
++ Her yerde `Option` benimsemek yerine kenarda dönüştürmek, `null` için uygulanan disiplinin
++ aynısıdır: yabancı bir temsil, varışta bir kez çevrilir ve
++ programın içi tek bir dil konuşur.
+
+@ 0 2 0 1df122a5d57143b01f9cb51f1935fcfa
++ Bunun bir örneği olduğu genel ilke için [sıfır maliyet](zero-cost.md) belgesine,
++ iç içe geçmemenin neden önemli olduğu için [imkânsız durumlar](impossible-states.md) belgesine bakınız.

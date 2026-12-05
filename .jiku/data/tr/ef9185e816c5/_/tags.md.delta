@@ -1,0 +1,51 @@
+jiku 2 language
+
+@ 0 48 0 11110e254fe9489716c26065b919b953
++ abacist: bileşik-birimler karma-tabanlı zaman-ayrıştırma nicelikler
++ acyclicity: çizge dag yönlü-çizge kısmi-sıralı-küme graphviz dot alt-çizge
++ adversaria: ek-açıklamalar üst-veri yansıma derleme-zamanı-yansıma
++ ambience: ortam-değişkeni sistem-özellikleri yapılandırma xdg dizinler ortam
++ anamnesis: veritabanı varlık kalıcılık depolama veri-erişimi
++ anthology: scala-derleyicisi derleme programatik-derleyici tanılamalar
++ anticipation: entegrasyon tür-sınıfı-köprüleri soyut-tür-sınıfları modüller-arası
++ aperture: açma oluşturma kapsamlı-kaynak tanıtıcı yetenek yetki kip
++ apoplexy: openapi swagger api-belirtimi rest şema
++ archimedes: mathml denklemler matematiksel-gösterim işleme
++ austronesian: pojo java-birlikte-çalışabilirliği serileştirme sınıf-yükleyici-yalıtımı
++ aviation: zaman tarih takvim saat-dilimi iso8601 rfc1123 tatiller artık-saniyeler tzdb
++ baroque: karmaşık-sayılar matematik sanal cebir
++ beneficence: derleme-eklentisi yayımlama yapıtlar dağıtım
++ bitumen: tar arşiv pax tarball unix-izinleri
++ breviloquence: cbor ikili-json kısa-ikili-biçim serileştirme
++ burdock: önyükleme kurulum-aracı kendi-kendini-kuran
++ cacophony: ses akustik aiff wav çalma kayıt stereo dalga-biçimi
++ caduceus: e-posta smtp mime gönderen ek zarf
++ caesura: csv tsv dsv hesap-tablosu sayfa ayraçlı-değerler
++ camouflage: önbellek lru-önbelleği bellekleme
++ capricious: rastgele rastgele-sayı-üreteci olasılık gauss gama dağılım örnekleme tohum
++ cardinality: inceltme-türleri sayısal-aralık sınırlı-sayılar aralıklar
++ cartouche: etiket-yerleşimi açıklamalar engeller düzenleyici çakışma-önleme grafik-etiketleri
++ cataclysm: css stil-sayfası seçiciler anahtar-kareler medya-sorguları yazı-tipleri tür-güvenli-css
++ charisma: kimya periyodik-tablo kimyasal-denklem molekül kimyasal-formül
++ chaparral: acme https tls sertifika letsencrypt yenileme sni rfc8555 otomatik
++ chatelaine: webauthn passkey fido2 kimlik-doğrulama parolasız güvenlik-anahtarı tasdik
++ chiaroscuro: fark karşılaştırma kontrast benzerlik test-doğrulamaları ayrıştırma
++ clavichord: klavye tuş-basımı tuşlar değiştirici-tuşlar girdi
++ coaxial: soket tcp udp çoklu-yayın dns ağ alan-soketi bağlanabilir bağlantı
++ concordance: koleksiyonlar birleştirme sona-eklenebilir başa-eklenebilir birleştirme
++ contextual: dize-interpolasyonu interpolatör tür-güvenli-interpolasyon özel-interpolatörler
++ contingency: hata-işleme istisnalar taktikler kurtarma doğrulama etkiler
++ corpuscular: sağlama-toplamı crc32 crc64 adler32 kriptografik-olmayan-karma bütünlük
++ cosmopolite: i18n uluslararasılaştırma yerel-ayar dil çok-dillilik l10n
++ degustation: tasty api-yüzeyi api-atomları inceleme kütüphane-kimliği
++ delicious: anlamsal-tanılamalar derleyici-hataları açıklamalar tanılamalar
++ dendrology: ağaç-diyagramı dag-diyagramı ascii-ağacı görselleştirme ağaç-çizimi
++ denominative: sıra-sayısı indeksleme sıfır-tabanlı bir-tabanlı aralık
++ digression: yığın-izi kod-noktası tam-nitelikli-sınıf-adı iç-gözlem hata-ayıklama
++ dissonance: fark myers-farkı metin-farkı düzenleme-uzaklığı değişiklik-algılama
++ distillate: kod-çözücü kodlayıcı tür-sınıfı dönüştürme çıkarma
++ diuretic: java-birlikte-çalışabilirliği bağdaştırıcılar eski-java uyumluluk java-türleri
++ embarcadero: docker kapsayıcı kapsayıcı-çalışma-ortamı
++ enigmatic: kriptografi aes rsa hmac şifreleme imzalama pem açık-anahtar
++ escapade: ansi-kaçış terminal-biçemleme renkler metin-biçemi köprü şerit teletype
++ escritoire: tablo tablolama ızgara kutu-çizimi terminal-tabloları sütun-hizalama

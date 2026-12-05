@@ -1,0 +1,53 @@
+jiku 2 language
+
+@ 0 30 0 0642d31c7b12f98a19ed76289a4256e7
++   entry .int   ondalık metinden bir `Int` çözer; ayrıştırılamayanı aralık dışındakinden ayırır
++       Bir `Tactic[Number.Error]` gerektirir. `Integer.parseInt` ile ayrıştırır, bu yüzden metin
++       başında sonunda boşluk olmayan, isteğe bağlı işaretli bir ondalık tamsayı olmalıdır. Tamsayı
++       olmayan metin `Reason.Unparseable` ile `Number.Error` bildirir; bir `Int` aralığının dışındaki
++       tamsayı ise `Reason.OutOfRange` ile bildirir.
++   entry .byte   ondalık metinden bir `Byte`'ın kodunu çözer; ayrıştırılamayanı aralık dışında olandan ayırt eder
++       Bir `Tactic[Number.Error]` gerektirir. Tamsayı olmayan metinde `Number.Error`,
++       `Reason.Unparseable` ile bildirilir; −128 ile 127 aralığı dışındaki bir tamsayıda ise `Reason.OutOfRange` ile.
++   entry .short   ondalık metinden bir `Short`'un kodunu çözer; ayrıştırılamayanı aralık dışında olandan ayırt eder
++       Bir `Tactic[Number.Error]` gerektirir. Tamsayı olmayan metinde `Number.Error`,
++       `Reason.Unparseable` ile bildirilir; bir `Short`'un aralığı dışındaki bir tamsayıda ise
++       `Reason.OutOfRange` ile.
++   entry .long   ondalık metinden bir `Long` çözer; ayrıştırılamayanı aralık dışındakinden ayırır
++       Bir `Tactic[Number.Error]` gerektirir; `java.lang.Long.parseLong` ile ayrıştırır. Tamsayı
++       olmayan metin `Reason.Unparseable` ile `Number.Error` bildirir; bir `Long` aralığının
++       dışındaki tamsayı ise `Reason.OutOfRange` ile bildirir.
++   entry .double   metinden bir `Double`'ın kodunu çözer, ayrıştırılamıyorsa `Number.Error` bildirir
++       Bir `Tactic[Number.Error]` gerektirir; `java.lang.Double.parseDouble` ile ayrıştırır, bu yüzden üsler,
++       `NaN` ve `Infinity`, Java'nın kabul ettiği biçimde kabul edilir.
++   entry .float   metinden bir `Float`'un kodunu çözer, ayrıştırılamıyorsa `Number.Error` bildirir
++       Bir `Tactic[Number.Error]` gerektirir; `java.lang.Float.parseFloat` ile ayrıştırır.
++   entry .char   metnin ilk karakteri olarak bir `Char`'ın kodunu çözer
++       Taktik gerektirmez. İlk karakterden sonraki her metin yok sayılır ve boş metin
++       denetlenmez: yalnızca tam olarak bir karakterlik metinle eşleşen `As[Char]` tercih edilmelidir.
++   entry .boolean   kapsamdaki herhangi bir `Truth` yazımından, büyük/küçük harf fark etmeksizin bir `Boolean`'ın kodunu çözer, `Truth.Error` bildirir
++       Bir `Tactic[Truth.Error]` gerektirir ve kapsamdaki her `Truth`'u toplar (`Every[Truth]`). Metnin
++       kenarlarındaki boşluklar kırpılır ve metin küçük harfe çevrilir, ardından sırayla her yazıma sunulur; hiçbirinin
++       tanımadığı metinde `Truth.Error` bildirilir. `Truth` companion nesnesindeki `Truth.trueFalse` her zaman
++       kapsamdadır ve içe aktarılan her `truths` given'ı onun yerine geçmek yerine yanına bir yazım
++       ekler.
+
+@ 0 18 0 16885b2e9230ab0910a207397079e908
++   entry .stringText   bir `String`'i `Text`'e dönüştürür
++   entry .irrefutable   bir `String`, `Text`'e dönüştürüldükten sonra `Text`'in `Irrefutable`'ı ile dönüştürülür
++   entry .textString   `Text`'i bir `String`'e dönüştürür
++   entry .ident   herhangi bir değeri kendisine dönüştürür
++   entry .byteShort   bir `Byte`'ı bir `Short`'a genişletir
++   entry .byteInt   bir `Byte`'ı bir `Int`'e genişletir
++   entry .byteLong   bir `Byte`'ı bir `Long`'a genişletir
++   entry .byteFloat   bir `Byte`'ı bir `Float`'a genişletir
++   entry .byteDouble   bir `Byte`'ı bir `Double`'a genişletir
++   entry .shortInt   bir `Short`'u bir `Int`'e genişletir
++   entry .shortLong   bir `Short`'u bir `Long`'a genişletir
++   entry .shortFloat   bir `Short`'u bir `Float`'a genişletir
++   entry .shortDouble   bir `Short`'u bir `Double`'a genişletir
++   entry .intLong   bir `Int`'i bir `Long`'a genişletir
++   entry .intDouble   bir `Int` değerini `Double` türüne genişletir
++   entry .floatDouble   bir `Float`'u bir `Double`'a genişletir
++   entry #unapply   bir değeri dönüştürür; başarısız olamaz
++   entry #contramap   önce saf bir fonksiyon uygulayarak, yeni bir türden reddedilemez bir dönüşüm

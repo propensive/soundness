@@ -1,0 +1,68 @@
+jiku 2 language
+
+@ 0 1 0 13f238314765d59d0159c433fa627cb5
++ # Örnekler
+
+@ 0 3 0 118caabe485a828e0f4ef835380646e5
++ Bu, kısa örneklerden oluşan bir depodur. Her biri, bir okurun Soundness ile yapmak isteyebileceği
++ bir şeyi, tümünden geçen bir fikrin ışığında, iki ile on satır arası kodla gösterir.
++ İki listeden seçilerek teker teker okunmaları amaçlanır.
+
+@ 0 1 0 16f462eb3f0ed69103512ea22b3a401c
++ ## İki boyut
+
+@ 0 3 0 0d374221d04d833c09f1abfaa03232a2
++ Bir *konu*, örneğin ne yaptığıdır: JSON okumak, bir HTTP isteği yapmak, bir tarih yazmak.
++ Konular [belgelerin](../soundness/modules/overview.md) eğitimleridir ve
++ `topics.tel` içinde listelenir.
+
+@ 0 4 0 0cc9265ff2e3ae7c05702092f7db1d0a
++ Bir *tema*, örneğin gösterdiği fikirdir: bir sabit değerin derleyici tarafından denetlenmesi, bir
++ hatanın bir türde adlandırılması, bir yeteneğin kapsamından çıkamaması. Temalar `themes.tel` içinde,
++ her biri ne anlama geldiğini söyleyen bir cümleyle listelenir ve çoğunun kendine ait bir denemesi
++ [felsefe](../philosophy/correctness.md) altında bulunur.
+
+@ 0 5 0 165a921dbd9cca9e1eb10bd9c03fe67a
++ `json` konusunda `checked-literals` temasına ait bir örnek
++ `json/checked-literals.md` dosyasıdır. Aynı çiftin ikinci bir örneği, temadan sonra bir sözcük taşır;
++ örneğin `json/checked-literals.pointer.md`. Çiftlerin çoğunun örneği yoktur, çünkü konuların çoğu
++ temaların yalnızca bazılarını iyi gösterir: bir örnek yalnızca, çiftin iki boyuttan hiçbirinin
++ tek başına öğretmediği bir şeyi öğrettiği yerde yazılır.
+
+@ 0 1 0 109912b0e81854f51798283e62286277
++ `python3 etc/check-examples.py --matrix` hangi çiftlerin doldurulduğunu gösterir.
+
+@ 0 1 0 06547c0c9f012f3100bacf887bbc5a33
++ ## Bir örnek yazmak
+
+@ 0 3 0 11eff9b174d597c019639fdd0d3186a9
++ Bir örnek; bir başlık, bir iki cümle, tek bir kod bloğu ve arkasındaki eğitime ya da denemeye
++ götüren bir cümleden oluşur. Düzyazı ve kod için standart
++ [eğitimlerinkidir](../standards/style.md) ve buna şu kurallar eklenir:
+
+@ 0 20 0 01f3017254127fe91f38190ec2a9ee0b
++ - Başlık, örneğin ne gösterdiğini konunun sözcükleriyle söyler ve hiçbir boyutu adlandırmaz.
++ - Kod, fikri gösteren en az şeydir: her çerçevede iki ile on satır. Örnek veriler,
++   [başka her yerde](../standards/examples.md) olduğu gibi Shakespeare'den gelir.
++ - Kodda yorum yoktur. Bir yorumun söyleyeceği şey bir `highlight` ya da bir `focus` ile,
++   bir çerçevenin `label` değeriyle ya da kodun çevresindeki cümlelerle söylenir.
++ - Fikrin, yanlış bir şeyin derlenmemesi olduğu yerde örnek bir animasyondur: hatayı içeren,
++   üzerinde derleyicinin kendi iletisi bulunan ve `errors show` ile işaretlenmiş bir çerçeve,
++   ardından onu düzelten bir çerçeve. Bir hata asla elle yazılmaz.
++ - Fikrin bir strateji, bir takvim ya da bir arka uç gibi bir seçim olduğu yerde sürümler,
++   sekmeler altında `alternative` öğeleridir.
++ - Her çerçeve derlenir. Bir sonuç gösteren örnek, onu animasyondan sonra bir `run` bloğundan
++   yazdırır; ağa ya da bir terminale ihtiyaç duyduğu için belgelerin oluşturulduğu yerde
++   çalışamayan bir örnek de bunu belirtir.
++ - Bir işaret, aralığını içinde boşluk olmadan adlandırır, çünkü ilk boşluktan sonra gelen şey
++   onun açıklamasıdır: birkaç sözcükten oluşan bir aralık ilk karakterlerinden son karakterlerine
++   doğru yazılır, örneğin `raises..Error`. Her işaretin bir açıklaması vardır.
++ - Her çerçevenin aynı birkaç içe aktarmayı tekrarlayacağı yerde bunlar, animasyondan önce
++   sade bir bloğa konur ve çerçeveler onu izler.
++ - Bir örnek kendi başına durur. `soundness` paketinin kendisi dışında ihtiyaç duyduğunu içe aktarır
++   ve başka bir örneğe bağımlı olmaz.
+
+@ 0 3 0 1e54fb1abfaef2e60c3bec21aa9a4411
++ Bir örneğin ihtiyaç duyduğu kod kısa değilse ya da güvenli değilse, kusur örnekte değil API'de
++ olabilir. Böyle bir durum, bunları izleyen sorun kaydına yazılır ve API gösterilmeye uygun
++ hâle gelene dek örnek dışarıda bırakılır.

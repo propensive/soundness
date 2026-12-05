@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 0ecea99cb7a8b7440de630b66a8d2a30
++     Algoritmayı anahtarın türü seçer. Bir başlığın `alg` değeri, anahtarın şifresinin temsil ettiği
++     algoritmayla karşılaştırılır ve anahtarla ne yapılacağına karar vermek için asla kullanılmaz; bu nedenle bir
++     belirteç başka bir yolla denetlenmek üzere yeniden etiketlenemez:

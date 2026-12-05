@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 0 7 0 0365dd4a7d2b692d0e0bc7d5a5221d4e
++ entry .harmlessly   en iyi çabayla bir blok çalıştırır: değer ya da atlatılabilen herhangi bir başarısızlıkta `Unset`
++     `harmlessly(block)`, bir sürecin atlatabileceği throwable'lara genişletilmiş `safely`'dir: bloğun
++     bildirdiği bir hata, fırlattığı bir `Exception` ve `Survivable`'ın eşleştiği diğer her throwable
++     — çalışma zamanında bulunmayan bir sınıftan kaynaklanan bir `LinkageError`, bir `AssertionError`, bir
++     `StackOverflowError` — `Unset` olur. Bir `boundary.Break` kendi sınırına geçer;
++     bir kesme ya da tükenmiş bir yığın bellek ise yayılır. Başarısızlığı çağıranı rahatsız etmemesi
++     gereken işler içindir: bir tanılama, bir günlük satırı, bağlanamayabilecek yansımalı bir arama.
+
+% 2 1 0 16e4f6d541d57f60036737d4e8da5d85
+
+% 3 1 0 0faa9475ace46aad0ae6b8dcf51133a8
+
+% 0 1 0 04de48d65c1391981c2d3af460ba5616
+
+% 0 1 0 0147e15fa81575d0138d18d3a7a73ad2
+
+% 1 1 0 1c2bb0c4f3c38b990e28f09867c9a54c
+
+@ 0 6 0 1500429999b276a813bba92c26dfcb49
++ entry .rescind   bir blok çalıştırır ve bir geri alma eylemini yalnızca blok başarısız olursa çalıştırır
++     `rescind(undo)(block)` bloğun değerini döndürür; blok bunun yerine fırlatır ya da iptal olursa,
++     başarısızlık yayılmadan önce `undo` çalışır; böylece yarım kalmış bir değişiklik geri çekilir: geçici
++     bir dosya silinir, bir kilit bırakılır, bir kanal kapatılır. `undo`'nun kendi başarısızlığı
++     bastırılır; böylece yayılan, özgün başarısızlıktır. Hiçbir `catch` içermez:
++     başarısızlık asla işlenmez, yalnızca ona eşlik edilir.
+
+% 2 1 0 158f011794a3fd3f186ddc38d32abaa4
+
+% 3 1 0 17df7afcb126a8011edc6b39de20fd1b
+
+% 0 1 0 15cb8e1e0fc88c0306087bbacffee3d9
+
+% 1 1 0 0d1c0d7e2899687b1e73b03d3f7483cc
+
+@ 0 4 0 191f04421436bd58157b06df8a9ae3a5
++ entry .insulate   bir blok çalıştırır ve atlatabildiği her başarısızlığı bir işleyiciye iletir
++     `insulate(block)(handler)` bloğun değerini ya da `Survivable`'ın eşleştiği bir throwable için
++     `handler`'ınkini döndürür: bir başarısızlığı bildirip yoluna devam etmesi gereken, ancak bir kesmeyi
++     ya da tükenmiş bir yığın belleği yutmaması gereken bir denetçinin sınırı. Bunlar yayılır.
+
+@ 0 6 0 01e317797f49a5eb16cf51043f840de7
++ entry .Survivable   bir sürecin atlatabileceği throwable'ları eşleştiren bir çıkarıcı
++     `case Survivable(error) =>` her `NonFatal` throwable'ı ve ayrıca `LinkageError`,
++     `AssertionError` ve `StackOverflowError`'ı eşleştirir; bir denetçi bunlardan ölmez, bunları bildirir.
++     Bir `InterruptedException`'ı, bir `VirtualMachineError`'ı (örneğin
++     `OutOfMemoryError`), `ThreadDeath`'i ya da `boundary.Break` gibi bir denetim throwable'ını eşleştirmez. Bu,
++     `pacify`, `harmlessly` ve `insulate`'in uyguladığı kuraldır.

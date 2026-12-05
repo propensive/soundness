@@ -1,0 +1,143 @@
+jiku 2 language
+
+@ 0 1 0 11b1d9dbac7517c609511e8e77d4f296
++ # Zarif Düzyazı
+
+@ 0 6 0 192e4867caa6218b09533aa7127958ec
++ Soundness'taki kod zarif bir düzyazı gibi okunmalıdır: alanı bilen biri bir metodu yüksek sesle
++ okuyup ne yaptığını anlayabilmelidir. Diğer ilkelerin hizmet ettiği amaç budur:
++ [doğrudan stil](direct-style.md), özenli [adlandırma](naming.md),
++ [küçük API'ler](small-apis.md) ve [dürüst imzalar](honest-signatures.md), hepsi
++ kodun anlamı yüzeye çıksın ve mekanizma geri plana çekilsin diye vardır. Okuyucu için açıklık,
++ tasarımın şanslı bir yan etkisi olarak değil, birincil hedefi olarak ele alınır.
+
+@ 0 9 0 00f630af2dde9e1b18fa715e3082d676
++ Düzyazı benzetme yoluyla öğrenilebilir; iyi tasarlanmış bir API de öyle. Daha önce
++ `text.read[Json]` görmüş bir okuyucu, `text.read[Markdown]` ifadesinin Markdown ayrıştırdığını,
++ `bytes.read[Audio in Wave]` ifadesinin bir WAV dosyası okuduğunu ve `stream.read[Csv]` ifadesinin
++ CSV okuyacağını doğru tahmin etmelidir: tek bir fiil, her biçimde aynı anlamı taşır. Aynı benzetme
++ tüm sözcük dağarcığında sürer: kodu çözülebilen her şey `text.as[T]`, gösterilebilen
++ her şey `value.show`, akış olarak okunabilen her şey `source.stream[Data]`, denetlenen her
++ sabit değer bir interpolatördür (`url"…"`, `p"…"`, `json"…"`, `v"…"`) ve serileştirilmiş her
++ biçim aynı işlem çifti üzerinden gidip gelir. Soundness'ın bir köşesini öğrenmek,
++ tamamının dilbilgisini öğrenmektir.
+
+@ 0 4 0 07bc9fc9c9d3ac1c061dd1b1333c8136
++ Bu benzetme bir rastlantı değil, bir tasarım kısıtıdır: yeni bir modül ayrıştırmasını *mutlaka*
++ `read`, görüntülemesini `show`, sabit değerlerini bir interpolatör olarak yazmalıdır; çünkü
++ `parseFrom` ya da `stringify` icat ettiği anda okuyucunun doğru tahminleri boşa çıkmaya
++ başlar ve düzyazının akışı bozulur.
+
+@ 0 1 0 0fbdab94d49e82a80a6eb1224785e7ff
++ ## Sınama
+
+@ 0 2 0 15fa1815b0dfb7271522f7bea4632229
++ Bu iddia denetlenebilir: kodu yüksek sesle okuyun ve alanı bilen ama kütüphaneyi bilmeyen
++ birine anlamlı gelip gelmediğine bakın.
+
+% 2 1 0 1ea8275c9ccbd60b1c05c9285907679c
+
+% 3 1 0 14514a5d8c7594410030df39929bc3f4
+
+% 4 1 0 12b14d4b78034b441e5a92aa4d17b52c
+
+% 0 1 0 11d5de95cbbb427e19f1f566cf419196
+
+% 0 1 0 11debf3f8ca0d1ef0fe3bc9f51899a5c
+
+% 0 1 0 196b923a40c8885b0ea0831911ed4fb1
+
+% 0 1 0 1ec9f438ce6113e6059f84cf01229841
+
+% 0 1 0 145858cbd1a860e913502d0d67da3295
+
+% 0 1 0 09d92ce0f689a9410a227fe219f8936a
+
+% 1 1 0 03cc50d3d9ca38531fe3257992d1059b
+
+@ 0 3 0 145db717aa100d21093b0695eb88dc57
++ "Denetle: sunucu, 8080 numaralı bağlantı noktasında şunları işleyen bir soket sunucusudur: isteğin
++ hedefini eşle: eğik çizgi için bir HTTP yanıtı, OK, ana sayfa…". HTTP bilen bir okuyucu
++ bunu Soundness hakkında hiçbir şey bilmeden izleyebilir.
+
+@ 0 1 0 1ab24b93e77c7e4f0ec2f76cda4cb365
++ Aynı sınama başka yerlere uygulandığında:
+
+% 2 1 0 06da447884b50a511536aec664fd13e1
+
+% 3 1 0 1cf254ea407b5ffd042a72dac4d406c7
+
+% 4 1 0 06d058051559dec61c33b5f21e27b24a
+
+% 0 1 0 12cea3836f3c8d9115628600dc5a06b1
+
+% 0 1 0 101d7caa0fcf1db70943a9316fc4f554
+
+% 0 1 0 1efa76fd5405969200bfd834d84b96a2
+
+% 0 1 0 0567dd676232b453187980514e92885f
+
+% 0 1 0 1beb41604f6a00bb1330ae8f161608b1
+
+% 0 1 0 1ed1bd904def568018b2775f634e6ae5
+
+% 1 1 0 029ce7110081b51702585b287f75ed4a
+
+@ 0 1 0 146d5a6dfd0d006a0f4d67a2f770e581
++ Her biri, bir makineye verilen bir talimat olarak değil, alana ilişkin bir önerme olarak okunur.
+
+@ 0 1 0 0b15b6b50dc99b9507e1167f59d816d6
++ ## Mekanizmayı gizlemenin bedeli
+
+@ 0 2 0 080a90c8970e7d5101ffc4f12535b67a
++ İyi okunan düzyazı, arkasında hiçbir şey olmayan düzyazı değildir. Yukarıdaki her satır
++ aynı anda diğer ilkelerin birkaçına dayanır ve okuyucunun bunların hiçbirini fark etmemesi amaçlanır:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 6 0 1e6d54f9efee65be1b14332443f218c5
++ column  İfade
++ column  Dayandığı şeyler
++ column  Okuyucunun gördüğü
++ row  `path.open[Directory](Read & Exclusive)`  bir [kapsamlı yetenek](delimited-scopes.md), tür düzeyinde bir yetki kümesi ve tanıtıcının dışarı kaçmadığını kanıtlayan [yakalama denetimi](capture-checking.md)  bir dizinin özel okuma için açılması
++ row  `t"2011-12-13".as[Date]`  hedef türe göre çözülen bir tür sınıfı, bağlamsal bir hata stratejisi ve bir takvim  metnin bir tarihe dönüşmesi
++ row  `5.25.pm on 2018-Aug-11`  derleme zamanında denetlenen bir sabit değer, [infix](infix-types.md) bir kurucu ve `13.00.am` değerini reddeden bir doğrulama  bir tarihteki bir saat
+
+% 1 1 0 07c85d279b80a6de06f5c2c9bf309c7b
+
+@ 0 3 0 0de12326003c82a3109d9166e913edd2
++ Amaç budur: geri plana çekilen bir mekanizma. Mekanizmanın görünür olması *gerektiğinde*, yani
++ bir yeteneğin adlandırılması ya da bir türün belirtilmesi gerektiğinde, bunun nedeni okuyucunun
++ bunu gerçekten bilmesi gerekmesidir; tasarımın sızdırması değil.
+
+@ 0 1 0 0970d700e34264b81fa1e73a79c5296c
++ ## Düzyazının bozulduğu yerler
+
+@ 0 1 0 102f38f04e77ea411269d0e0bbcbcac2
++ Bu konuda dürüst olmak, ilkeyi tek başına dile getirmekten daha yararlıdır.
+
+@ 0 2 0 1eb69c9eb1336bb81173b2ac365b9463
++ **Tür belirtimleri araya girer.** Çıkarımın ulaşamadığı yerde bir tür yazılmalıdır ve bir
++ ifadenin ortasındaki uzun bir infix tür cümleyi olduğu yerde durdurur.
+
+@ 0 3 0 072fec0eff6f32c4019b737c4c900d13
++ **Hata iletileri düzyazı değildir.** Eksik bir given, başarısız bir implicit arama olarak,
++ kütüphanenin değil derleyicinin sözcükleriyle bildirilir; bu yüzden
++ `explainMissingContext` vardır ve bu yüzden o bir çözüm değil, bir onarımdır.
+
+@ 0 4 0 051cb752a9e2ef471ec1c85abbc11191
++ **Bazı alanların iyi bir İngilizcesi yoktur.** Bir akış hattı iyi okunur; altındaki `Duct` ve
++ `Intake` sözcükleri ise iyi okunmaz ve okunamazdı da, çünkü bu kavramların gündelik
++ adları yoktur. Buna verilen yanıt, bu tür sözcükleri okuyucuların çoğunun hiç karşılaşmayacağı
++ yüzeyin altında tutmaktır; düzyazı gibi okunuyormuş gibi davranmak değil.
+
+@ 0 4 0 02ac4c8818b4668f1096c5b94d6b252c
++ **Yüksek sesle okumak bir sınamadır, kanıt değil.** Kod güzelce akıp yine de yanlış olabilir ve
++ bu ilke, diğer ilkelerin sağladığı denetimin yerini tutmaz. Doğru olan kodun doğru
++ *görünmesini* ve, daha yararlısı, yanlış olan kodun alanı bilen bir okuyucuya yanlış
++ görünmesini sağlar.
+
+@ 0 3 0 18c61c76b1eeace018da2b6e0635f379
++ Bunu en doğrudan üreten iki disiplin için [adlandırma](naming.md) ve [küçük API'ler](small-apis.md)
++ belgelerine, bir cümlenin cümle olarak kalmasını sağlayan biçim için ise
++ [doğrudan stil](direct-style.md) belgesine bakınız.

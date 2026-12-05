@@ -1,0 +1,39 @@
+jiku 2 language
+
+@ 0 1 0 163676075f1e9927052753894fd4a055
++   entry .Bits   bir kodlamanın her karakterinin taşıdığı bit sayısı, tür olarak: `Serialization.Bits[Hex]` değeri `4`
+
+% 0 1 0 0d2aab38ee569ecc0f5bcc34eb049c93
+
+@ 0 6 0 0a795d45706928b61794a1ff1025f7ee
++       `Alphabet(chars, padding)` bir alfabe oluşturmanın tek yoludur ve `chars` bir dize
++       literali olmalıdır, çünkü çağrı derlenirken denetlenir: kodlama için tam olarak `2^bits`
++       karakter, `padding` değeri `true` ise dolgu için bir karakter daha içermelidir; hiçbir
++       karakter iki kez geçemez ve her karakter ASCII olmalıdır. Bunlardan herhangi birini ihlal eden
++       bir alfabe derlenmez; bu nedenle yanlış bir alfabe çalışma zamanında var olamaz. Bir
++       alfabe saftır (`caps.Pure`); bu nedenle bir yeteneği yakalayamaz.
+
+@ 0 23 0 1e225fc8f81c7002092d64c65fbc4b09
++   entry .serialization     baytları bir aşama olarak bir alfabeden akıtır, metin verir
++       `via(alphabet)`'ın bir `Stream[Data] over Credit`'i bir `Stream[Text] over Credit`'e
++       serileştirmesini sağlayan `Ductile` given'ı. Talep, tabanın tam aritmetiğiyle çevrilir; böylece
++       aşağı akıştan 1024 onaltılık karakter için gelen bir istek, yukarı akıştan 512 bayt ister;
++       alfabenin dolgusu varsa, dolgu akış bittiğinde yazılır.
++   entry .deserialization   metni bir aşama olarak bir alfabeden akıtır, bayt verir
++       `via(alphabet)`'ın bir `Stream[Text] over Credit`'i bir `Stream[Data] over Credit`'e seri
++       durumdan çıkarmasını sağlayan `Ductile` given'ı. Alfabede olmayan bir karakter için bildirilen bir `Tactic[Serialization.Error]`
++       gerektirir ve örnek bu taktiği yakalar. Öbekler arasında bölünen
++       gruplar ve dolgu karşıya taşınır.
++   entry .apply        `Alphabet("…", padding)`: bir dize literalinden alfabe; boyutu ve karakterleri derleme zamanında denetlenir
++       Üçüncü bir argüman `#tolerance` değerini verir. Kodlama beklenen türden alınır
++       ya da `Alphabet[Hex]("…", false)` biçiminde yazılır.
++   entry #chars        değer sırasıyla kodlamanın karakterleri, ardından varsa dolgu karakteri
++   entry #bits         her karakterin taşıdığı bit sayısı, kodlamadan: `Hex` için 4, `Base64` için 6
++   entry #padding      çıktının `#chars`'ın son karakteriyle tam bir gruba doldurulup doldurulmadığı
++   entry #tolerance    seri durumdan çıkarırken kabul edilen, temsil ettikleri değerlere eşlenmiş ek karakterler
++       Katı bir alfabe için boştur. Toleranslı bir alfabe için genellikle diğer harf büyüklüğündeki katı
++       alfabenin tersidir; `hexUpperCase`'inki `hexStrictLowerCase.inverse` olduğu gibi.
++   entry #apply        sıfırdan başlayarak bir değerin karakteri
++   entry #invert       bir karakterin değeri ya da verilen konumda bir `Serialization.Error`
++       `alphabet.invert(position, char)` karakteri `#inversions` içinde arar; değeri olmayan bir karakter
++       `Serialization.Error(position, char)` bildirir, bu yüzden bir

@@ -1,0 +1,82 @@
+jiku 2 language
+
+@ 0 3 0 1d35a1bffe7c2dd41c5cecfc7292df04
++     Biçiminde olmayan, bozuk ya da erken kesilmiş girdi, kod çözücüler tarafından bir
++     `Compression.Error` olarak, açıcının oluşturulduğu yerde kapsamda bulunan `Tactic` aracılığıyla bildirilir.
++     Nedeni bir ayrıntıyla birlikte `Corrupt`, `Truncated` ya da `Unsupported`'dır.
+
+@ 0 26 0 07a0284ae314e7ab0e7304a95e90048f
++   entry #Self   bu örneğin hizmet ettiği biçim, `Compressor`'ın bir alt türü
++   entry #compress   öbek öbek sıkıştırılmış, öbeklerden oluşan tembel bir zincir
++       `compression.compress(chain)`, `chain.compress[format]`'ın çağırdığı şeydir. Varsayılan
++       gerçekleme zinciri bir akışa uyarlar, `#compressor` içinden geçirir ve kanalın her
++       dolumu için bir çıktı öbeği üretir; sonuç tembel bir `Chain[Data]`'dır, yani tüketilene dek
++       hiçbir şey sıkıştırılmaz. Çıktının öbek sınırlarının girdininkilerle
++       hiçbir ilişkisi yoktur.
++   entry #decompress   öbek öbek açılmış, sıkıştırılmış öbeklerden oluşan tembel bir zincir
++       `compression.decompress(chain)`, `chain.decompress[format]`'ın `#decompressor` üzerinden
++       çağırdığı şeydir. Girdi herhangi bir bayt sınırında bölünebilir: bir baytta bir beslenen bir gzip başlığı ya da bir LZMA2 öbek
++       başlığı aşama tarafından yeniden birleştirilir. Bozuk girdi, zincir kurulurken değil,
++       zorlandığında `Compression.Error` bildirir; bu yüzden taktiğin o sırada da
++       kapsamda olması gerekir.
++   entry #compressor   akan bir boru hattı için yeni bir sıkıştırıcı `Duct[Data, Data]` aşaması
++       `stream.compress[format]` ve `data.compress[format]`'ın kullandığı fabrika. Bir
++       `Buffering` alır ve `Transport` ile `Upstream`'i ikisi de `Credit` olan bir kanal döndürür: talep
++       değişmeden geçer, çünkü sıkıştırma oranı önceden bilinemez, ve kanalın
++       kendi sınırlı arabelleği genişlemeyi soğurur. Her çağrı kendi durumu olan yeni bir kanal oluşturur, bu yüzden
++       bir kanal asla iki akış arasında paylaşılmaz.
++   entry #decompressor   akan bir boru hattı için yeni bir açıcı `Duct[Data, Data]` aşaması
++       `stream.decompress[format]` ve `data.decompress[format]`'ın kullandığı, bir
++       `Buffering` alan fabrika. DEFLATE ailesi akışının sonunda durur ve bir gzip
++       kuyruğunu doğrulamadan tüketir; `Xz` her bloğun CRC-32, CRC-64 ya da SHA-256 denetimini
++       doğrular ve kesik bir akış bir hatadır. Ayrıca bir `Tactic[Compression.Error]` alır;
++       kanal onu saklar ve onun aracılığıyla bildirir; erken biten bir gzip, zlib ya da deflate akışı
++       da bir hatadır.
+
+@ 0 6 0 1bb955c7b37df5050d5c513d78a35350
++       Biçimler birlikte çalışır: `compress`'in bütün olarak ürettiği şey bir
++       akış üzerinden açılır, tersi de geçerlidir. Adı verilen biçimde olmayan, bozuk ya da
++       kesik girdi, kapsamdaki `Tactic` aracılığıyla nedeni hangisi olduğunu söyleyen bir `Compression.Error` bildirir —
++       `Data` biçimi döndüğünde ya da zincir veya akış zorlandığında. Ham
++       `Lzma2` sözlük boyutu taşımaz, bu yüzden `decompress[Lzma2]` 6 numaralı ön ayarın 8 MiB'lik
++       sözlüğünü varsayar; `Lzma2.decompress(chain, dictSize)` başka bir boyut alır.
+
+@ 0 4 0 1169142a64854653148118af1d68d584
++       Sıkıştırıcının tek bir sıkıştırma düzeyi vardır, zlib'in varsayılanı olan 6: başka birini
++       seçecek bir parametre yoktur. JVM'de akış `java.util.zip` tarafından üretilir; başka yerlerde
++       `pneumatic.core` içindeki saf Scala aktarımı tarafından, bayt bayt aynı çıktıyla. Bozuk bir akış
++       okunurken `Compression.Error` bildirir.
+
+@ 0 2 0 0d04c95d0388b34e0a8751e78ba98789
++       Verisi tamamlanmadan biten bir akış `Truncated` nedeniyle
++       `Compression.Error` bildirir.
+
+@ 0 4 0 1dc0a05c3bcccfdb17e6bcac3559b369
++ entry .gunzip   `data.gunzip`: tek çağrıda açılmış bütün bir gzip değeri
++     `Data` üzerinde, bütün bir `Gzip` değerini açıp özgün baytları tek bir `Data` olarak döndüren
++     bir genişletme; `data.decompress[Gzip]` kanal üzerinden aynı dönüşümdür.
++     Gzip olmayan girdi, kapsamdaki `Tactic` aracılığıyla `Compression.Error` bildirir.
+
+@ 0 5 0 1743ed2e6b4b38750d397e18ab68a843
++       `Lzma2`, kap çerçevelemesi olmadan aynı kodektir; `Deflate`'in `Gzip`'e olduğu gibi
++       `Xz`'ye karşılık gelir. Bozuk girdi `Compression.Error` bildirir: nedeni, hiç `.xz` olmayan
++       ya da denetimi uyuşmayan bir şey için `Corrupt`, erken biten bir akış için
++       `Truncated`'dır. LZMA2 dışında bir süzgeç kullanan bir akışın (BCJ dal süzgeçleri,
++       delta) nedeni `Unsupported`'dır.
+
+@ 0 7 0 0f850033f242e92411d19b9e0967eebd
++       Kabın kaydetmiş olacağı şeyi çağıranın bilmesi gerekir: ham bir LZMA2 akışı hangi
++       sözlük boyutuyla kodlandığını söylemez, bu yüzden `decompress[Lzma2]`, `.DefaultPreset`'in
++       sözlüğünü (8 MiB) varsayar; `.compress` ya da `.compressor` ile başka bir ön ayarda
++       kodlanmış bir akış, o ön ayarın kullandığı sözlük boyutu verilerek `.decompress` ya da `.decompressor` ile
++       çözülür: 0'dan 9'a kadarki ön ayarlar için 256 KiB, 1 MiB, 2 MiB, 4 MiB, 4 MiB, 8 MiB, 8 MiB,
++       16 MiB, 32 MiB ve 64 MiB. Akışın geriye dönük başvuruları için fazla küçük bir boyut
++       bozuk veri olarak, _invalid match distance_ ayrıntısıyla başarısız olur.
+
+@ 0 3 0 171f9fd954375c1c07fbc760675cd947
++       `Xz`'den farklı olarak ham kodlayıcı, onu bölümlere ayıracak bir blok çerçevelemesi olmadığından
++       kodlamadan önce tüm girdisini arabelleğe alır; kod çözücü artımlıdır ve en fazla bir
++       öbeğin sıkıştırılmış yükünü tutar. Bozuk girdi `Compression.Error` bildirir.
+
+@ 0 1 0 1886493538fd81100d927bd3af19de3b
++       Bozuk girdi `Compression.Error` bildirir.

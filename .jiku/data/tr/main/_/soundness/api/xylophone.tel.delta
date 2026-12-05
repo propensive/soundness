@@ -1,0 +1,466 @@
+jiku 2 language
+
+@ 0 13 0 01eed3cefa196aca07a96dab03de32f0
++     Seçim paketleri adıyla içe aktarılacak given'lardır, çünkü `import xylophone.*` (ve
++     `import soundness.*`) given'ları içe aktarmaz: `xmlSchemas.freeformXmlSchema`;
++     `formatting.compactXmlFormatting` ve `formatting.indentedXmlFormatting`;
++     `namespaceOptions.strictNamespaces` ve `namespaceOptions.lenientNamespaces`;
++     `optionalityOptions.strictXmlAbsence`, `lenientXmlAbsence`, `strictXmlFaults` ve
++     `lenientXmlFaults`; `dynamicAccess.dynamicXml`; ve HTTP bileşeninden `construables.xmlConstruable`,
++     `construables.textXmlConstruable`, `postables.xmlPostable` ve `servables.xmlServable`.
++     Her paket şemsiye modülün aynı adlı kendi paketiyle birleşir, bu nedenle
++     `import formatting.indentedXmlFormatting`, `import soundness.*` sonrasında çalışır. Kodek
++     kipleri `codecs.direct`, `codecs.derived` ve `codecs.strict` distillate'ten gelir ve
++     kapsamdaki her kayıt için `read[T in Xml]` ile `in[Text over Xml]` işlemlerinin
++     üretilmiş ağaçsız bir kodek mi, türetilmiş ağaç kodeği mi, yoksa üretilemediği yerde derleme
++     hatası veren üretilmiş kodek mi kullanacağını seçer.
+
+@ 0 23 0 117c249eca88c0920ae5ac71b0de8815
++       Odaklarda konumlar `Unset` kalır; her odağın kaynak satırını ve sütununu taşıması için
++       `parsing.trackPositions` ile yüklenen bir `Document[Xml]`'i `asTracked` aracılığıyla
++       çözün.
++   entry #elements   çözümlenmiş bir ada sahip her çocuk öğe, bir `Fragment` olarak
++       `xml.elements(Xml.Name(t"urn:a", t"x"))`, buradaki her öğe düğümünün, belge onu hangi
++       önekle bağlarsa bağlasın ad alanı URI'si ve yerel kısmı adınkiyle aynı olan her
++       çocuğudur; `Xml.Name(t"x")` hiçbir ad alanında olmayan çocukları seçer. `selectDynamic`'ten farklı olarak
++       bu ne bir `Dynamical` ne de bir `Scope` gerektirir.
++   entry #element   çözümlenmiş bir ada sahip, bir sıradaki çocuk öğe, tek düğümlü bir `Fragment` olarak
++       `xml.element(name)` ilk eşleşme, `xml.element(name, Sec)` ise ikincisidir; eşleşmesi olmayan bir
++       sıra bir hata değil, boş bir `Fragment` verir.
++   entry #selectDynamic   `xml.child`: bu ada sahip her çocuk öğe, bir `Fragment` olarak
++       Silinmiş bir `Xml is Dynamical` ile etkinleştirilen dinamik gezinme — `import
++       dynamicAccess.dynamicXml` ya da bir `dynamically[Xml]:` bloğu — ve kapsamdaki
++       `Xml.Scope`. `xml.book`, parçadaki her öğe düğümünün `book` etiketli her çocuk öğesini
++       belge sırasıyla seçer; XML etiketleri benzersiz olmadığından sonuç sıfır ya da daha fazla
++       öğeden oluşan bir `Fragment`'tır. Öneki bağlı olan önekli bir ad (`` xml.`a:x` ``) — önek
++       `Scope` given'ı ya da ebeveyn öğenin kendi bağlamalarıyla bağlanmış olabilir — çocuk hangi öneki
++       kullanırsa kullansın çözümlenmiş ada göre seçer; bağlanmamış bir önek ham etiketle eşleşir.
++   entry #applyDynamic   `xml.child(ordinal)`: bu ada sahip tek bir çocuk öğe; varsayılan olarak ilki
++       `xml.book()`, `book` etiketli ilk çocuk öğedir, `xml.book(Sec)` ise ikincisi;
++       her biri tek düğümlü bir `Fragment` olarak ya da böyle bir çocuk yoksa boş bir `Fragment` olarak döner.
++       `#selectDynamic` gibi etkinleştirilir, bu nedenle adımlar zincirlenir: `data.b().c().as[Int]`.
+
+@ 0 6 0 0afc5406157c91c8115149f09a855f27
++         `Xml.Text(t"hello")` bir metin düğümüdür; `Topic`'i `"#text"`'tir. Varlıklar
++         girişte çözümlenir (`&amp;`, `text` içinde `&` karakteridir) ve çıkışta yeniden kaçışlanır;
++         bir satır başı karakteri `&#xD;` olarak yazılır, böylece satır sonu normalleştirmesi onu
++         yeniden yazamaz. Text ve `String` değerleri, tür güvenli bir etiketin çocuklarında örtük olarak bir `Xml.Text`'e
++         dönüştürülür (`.text`, `.string`).
++     entry #text   varlıkları çözümlenmiş karakterler
+
+@ 0 5 0 04237d4e7bbfc48b06f738daa9c8a4bf
++         Giriş bölümündeki bir stil sayfası talimatı okuma ve yazmayı atlatır. Hedef,
++         bildirime ayrıldığı için büyük-küçük harf fark etmeksizin `xml` olamaz.
++     entry #target   talimatın hedefi
++     entry #data   talimatın verisi ya da `<?target?>` için boş metin
++   entry .Doctype   olduğu gibi geri serileştirilen bir `<!DOCTYPE …>` bildirimi
+
+@ 0 22 0 1dfb42fb9969cf001feb7ef10757e858
++   entry .loadableData   `data.load[Xml]` ya da `path.load[Xml]`: bir bayt kaynağından, geldiği anda ayrıştırılan bir belge
++       `.loadable` gibi, ama baytlardan: bir dosya, bir sınıf yolu kaynağı ya da bir HTTP gövdesi hiçbir
++       `Charset` olmadan yüklenir ve konumlar baytları sayar.
++   entry .streamable   bir `Document[Xml]`, bir fiber üzerinde serileştirilerek `Text` olarak akar
++       `.emit`'in çekme biçimi üzerine kurulu `Streamable by Text over Credit` given'ı: bir
++       `Monitor` ve bir `Probate` gerektirir, bu nedenle `supervise` altında kullanılır. `document.read[Text]`
++       bütün belgeyi, başlığıyla birlikte, kapsamdaki `Xml.Formatting` altında görüntüler.
++   entry .abstractable   HTTP gövdesi olarak bir `Xml` değeri: `Codepage`'in karakter kümesiyle `application/xml`
++       telekinesis'in bir `Postable` ve bir `Servable` türettiği `Abstractable across HttpStreams`
++       given'ı; gövde, değerin kapsamdaki `Codepage` ile kodlanmış
++       `show` çıktısıdır. `xylophone.http`'nin `postables.xmlPostable` ve `servables.xmlServable` given'ları
++       doğrudan biçimlerdir.
++   entry .instantiable   `Xml` olarak geri okunan bir HTTP istek ya da yanıt gövdesi
++       `Instantiable across HttpRequests from Text` given'ı: gövdenin metnini
++       kapsamdaki ayrıştırma bağlamıyla ayrıştırır, bozuk XML için `Parse.Error` bildirir.
++   entry .showable   herhangi bir `Xml`'i kapsamdaki `Xml.Formatting` altında metin olarak görüntüler
++       `xml.show` bir düğümü, parçayı ya da başlığı tek bir `Text`'e dönüştürür: varsayılan olarak
++       tek satırda sıkışık, `formatting.indentedXmlFormatting` içe aktarıldığında girintili. Karakter
++       verisi kaçışlanır (`&`, `<`, `>` ve `&#xD;` olarak `\r`), öznitelik değerleri ek olarak
++       `"`, sekme ve yeni satır için kaçışlanır; yorumların, CDATA bölümlerinin, doctype'ların ve
++       işleme talimatlarının içeriği olduğu gibi yazılır. Kapsamı, kullandığı ve hiçbir atanın bildirmediği bir
++       öneki bağlayan bir öğe için `xmlns` bildirimi yazılır.
+
+@ 0 8 0 0bd1eabca0505d70128107ca88f11f03
++       Çocukları arasında karakter verisi bulunan bir öğe her zaman satır içi yazılır, böylece
++       girintileme içeriğini asla değiştiremez.
++   entry .inspectable   `xml"…"` literali olarak, sıkışık ve tek satırda bir hata ayıklama görüntüsü
++       Bir hata ayıklayıcı `Formatting` sağlayamadığından sıkışık biçimlendirmeyi sabitler ve
++       düğümün kendi kaynağını bir literale kaçışlayarak görüntüler: `xml"<message>hello</message>"`; bu,
++       aynı işaretlemeyi tutan `Text`'ten ve honeycomb'un
++       `html"…"`'inden ayırt edilebilir.
++   entry .Formatting   bir ağacın nasıl serileştirildiği: varsa girinti birimi ve bir yeni satırın onu bitirip bitirmediği
+
+@ 0 21 0 1f2bbcd25bb7bfbc1eab1842aaf86e4c
++         `indent`, yalnızca öğe içeren içerik girintilenirken her iç içe geçme düzeyi için yazılan
++         boşluktur ya da her şeyi tek satırda tutmak için `Unset`'tir; `trailingNewline` sona bir
++         yeni satır ekler. Companion nesnesinin `default`'u sıkışıktır; `formatting` paketi
++         adıyla içe aktarılmak üzere `compactXmlFormatting` (aynısı) ve `indentedXmlFormatting` (iki boşluk,
++         sonda yeni satırla) içerir. Her görüntüleyici — `show`, `emit`, `lend`,
++         `Streamable` ve `in[Text over Xml]` — kapsamdaki `Xml.Formatting`'i alır.
++     entry .apply   isteğe bağlı bir girinti biriminden ve sondaki yeni satır bayrağından bir biçimlendirme
++     entry .default   sıkışık: girinti yok, sonda yeni satır yok
++     entry #indent   girinti birimi ya da tek satırlık çıktı için `Unset`
++     entry #trailingNewline   çıktının bir yeni satırla bitip bitmediği
++   entry .emit   bir `Document[Xml]`'i bloklar halinde serileştirir: bir yineleyiciyle çekilir ya da bir fonksiyona itilir
++       İki biçim vardır. `Xml.emit(document)` bir fiber üzerinde serileştirir ve metni
++       bir `Iterator[Text]` aracılığıyla verir; böylece büyük bir belge tamamen görüntülenmeden bir sokete ya da dosyaya
++       yazılır; bir `Xml.Formatting`, bir `Monitor` ve bir `Probate` gerektirir, bu nedenle
++       `supervise` altında çalışır. `Xml.emit[medium](document, deliver)` itme biçimidir:
++       çağıranın iş parçacığında serileştirir ve her bloğu doldukça `deliver`'a verir;
++       blok başına ne fiber ne de iş parçacığı devri vardır — bir dosyaya, bir
++       sokete ya da bir `OutputStream`'e yazmak için doğru biçim budur. Ortam, tür argümanıyla bir
++       `Xml.Emitter` aracılığıyla seçilir: `emit[Text]` metin blokları, `emit[Data]` ise ara bir `Text` olmadan
++       doğrudan serileştiriciden kaçışlanıp kodlanmış UTF-8 baytları teslim eder.
++       Her ikisi de bir `Xml.Formatting`, itme biçimi ise blok boyutu için bir `Buffering` alır.
+
+@ 0 6 0 13d10789d7bf4b150575eebde971225d
++   entry .lend   bir belgeyi UTF-8'e serileştirir ve dolan her bloğu hiçbir şey kopyalamadan ödünç verir
++       İtme biçimindeki `emit`'in ödünç verme biçimi: tüketici, yazıcının kendi tamponunu
++       her dizinin aralıkta olduğunu kanıtlayan damgalı bir aralıkla bir `Region[Data]` olarak görür; bu yalnızca
++       çağrı süresince geçerlidir — `Stream.lend` disiplini. Baytları tutması gereken bir tüketici
++       onları kendisi somutlaştırır; yaygın durum için o tüketici `emit[Data]`'dır.
++       Bir `Xml.Formatting` ve bir `Buffering` gerektirir.
+
+@ 0 8 0 1e986738b0b6dc381b90e8b968ddae4f
++         Ortam üzerinde bir tür sınıfı: `Emitter[Text]` bir `Producer[Text]` aracılığıyla,
++         `Emitter[Data]` ise `lend` arkasındaki bayt düzeyindeki UTF-8 yazıcı aracılığıyla yazar ve her
++         bloğu somutlaştırır. Her iki given da companion nesnesindedir, bu nedenle `emit[Text]` ve `emit[Data]`
++         içe aktarma gerektirmez.
++     entry .text   metin ortamı: `Text` blokları
++     entry .data   bayt ortamı: doğrudan serileştiriciden kodlanmış UTF-8 `Data` blokları
++     entry #emit   bir belgeyi bir biçimlendirme altında yazar ve her bloğu bir fonksiyona verir
++   entry .Out   bir `Xml.Printable`'ın yazdığı çıktı: her işaretleme çeşidi için bir tane olmak üzere beş yaprak işlem
+
+@ 0 88 0 1b4c9ba304090a13012e90529aa0cd7d
++         Serileştiricinin ve üretilmiş yazıcıların üzerinden yazdığı, özel ve durum tutan bir yetenek;
++         böylece tek bir dolaşım hem metin çıktısına (`show`, çekme biçimindeki `emit`) hem de bayt
++         çıktısına (`lend`, `emit[Data]`) hizmet eder. Gerçekleştirimleri içseldir; elle yazılmış bir
++         `Xml.Printable` bu metotları ya da `Xml.Printable` üzerindeki
++         `writeLeaf` gibi yardımcıları çağırır.
++     entry #ascii   ASCII olduğu bilinen işaretleme: sınırlayıcılar ve anahtar sözcükler
++     entry #name   olduğu gibi yazılan bir öğe ya da öznitelik adı veya bir önek
++         Bir belge adlarını tekrarlar, bu nedenle bayt düzeyindeki bir çıktı kodlamalarını önbelleğe alabilir.
++     entry #raw   hiçbir şey için kaçışlanmadan olduğu gibi yazılan metin: yorumlar, CDATA, doctype'lar ve PI'lar
++     entry #text   metin içeriği için kaçışlanmış karakter verisi
++     entry #attribute   çift tırnaklı bir öznitelik için kaçışlanmış bir öznitelik değeri
++   entry .header   bildirimsiz okunan bir belge için varsayılan başlık, `<?xml version="1.0"?>`
++   entry .name   biçimin adı, `XML`, bir `Format` olarak
++   entry .Topic   companion nesnesinin kendi konusu, `"xml"`, bir `Tag.Container` olarak
++       `object Xml` kendisi de `head` ve `body` kabul eden, `xml` etiketli bir `Tag.Container`'dır;
++       tür güvenli etiket mekanizması bir köke böyle ulaşır; bu, bir
++       `Xml` değerinin örnek üyesi olan `Topic` değildir.
++   entry .Transport   companion nesnesinin bir kap olarak kendi kabul edilebilir çocukları: `"head" | "body"`
++   entry .Integral   kullanılmayan bir işaretleyici trait
++   entry .Decimal   kullanılmayan bir işaretleyici trait
++   entry .Id   kullanılmayan bir işaretleyici trait
++   entry .nodes   parçaları birleştirerek bir `List[Xml]`'i tek bir `Array[Xml.Node]`'a düzleştirir
++       `List[Xml]` üzerinde bir genişletme: her `Fragment` düğümlerini, her düğüm de
++       kendisini katar; böylece karışık değerlerden oluşturulan bir çocuk listesi, bir
++       `Xml.Element`'in aldığı diziye dönüşür.
++   entry .text   tür güvenli bir etiketin çocukları için bir `Text`'i bir `Xml.Text`'e dönüştürür
++       `"#text"` kabul eden her etiket için bir `Conversion[Text, Xml of label]`; böylece `p(t"hello")`
++       tür güvenli bir etikette çalışır. Genel kullanım için değildir: companion nesnesi aracılığıyla yalnızca
++       bir `Xml of label` beklendiği yerde bulunur.
++   entry .string   `.text` gibi bir `String`'i bir `Xml.Text`'e dönüştürür
++   entry .conversion3   etiketin içerik içinde kaldığı yerde bir `Xml of label`'ı bir `Xml of content`'e genişletir
++   entry .comment   bir `Xml.Comment`'i herhangi bir tür güvenli etiketin çocuğu olarak kabul eder
++   entry .lens   bir öğeden, belirli bir addaki ilk alt öğesine giden ve güncellemede onu değiştiren bir mercek
++       Bir `Xml` değerinin bir mercek aracılığıyla güncellenmesini sağlayan given'lardan biri; companion nesnesindedir,
++       bu yüzden içe aktarma olmadan bulunur. Verilen addaki ilk alt öğeye gider ve
++       güncellemede onu değiştirir, böyle bir alt öğe yoksa yeni değeri ekler. Her güncelleme
++       öğeyi değişmez biçimde yeniden kurar; metin ve yorum düğümlerini yerinde korur. Kapsamda bir
++       `Xml.Scope` (companion nesnesinin varsayılanı yalnızca `xml`'i bağlar) ve `Xml is
++       Dynamical` izni gerektirir.
++
++       ```scala
++       import soundness.*
++       import strategies.throwUnsafely
++       import xmlSchemas.freeformXmlSchema
++       import dynamicAccess.dynamicXml
++
++       val document = t"<doc><x>1</x><x>2</x><x>3</x></doc>".read[Xml]
++       document.lens(_.x = x"<x>9</x>").show        // the first <x> replaced
++       document.lens(_(Each) = x"<x>0</x>").show    // every <x> replaced
++       document.lens(_(Sec) = x"<x>0</x>").show     // the second <x> replaced
++       ```
++   entry .ordinalOptical   n'inci alt öğeye bir optik: `_(Sec) = …`
++       Yalnızca öğe alt düğümlerini sayar, bu yüzden aralarındaki metin ve yorumlar sırayı
++       kaydırmaz.
++   entry .eachOptical   her alt öğeye bir optik: `_(Each) = …`
++   entry .xmlConversion   bir `Xml` beklendiği yerde herhangi bir `Encodable in Xml` değerini `Xml`'e dönüştürür
++       `document.lens(_.Person = Person(t"Percy", 30))` arkasındaki zorlama: bir mercek atamasının
++       sağ tarafı ya da herhangi bir `Xml` parametresi bir case class, bir `Int` ya da bir
++       `Text` kabul eder ve onu kodlar. Companion nesnesinde bulunur, bu yüzden içe aktarma gerektirmez.
++   entry .sequences   bir dönüşümü bir `Seq`'in öğeleri üzerine yükseltir
++   entry .interpolator   `x"…"` interpolatörünün gerçekleştirimi: bir literali derlenirken ayrıştırır ve denetler
++       `StringContext` üzerindeki `x` genişletmesinin kullandığı `Interpolable` given'ı. Makrosu
++       literalin parçalarını hoşgörülü biçimde ayrıştırır, literalin kullandığı her öneki
++       kapsamdaki `Namespace` given'larına göre denetler (bildirilmemiş, bağlanmamış bir önek derleme hatasıdır),
++       bozuk bir literali tam olarak hatalı aralıkta raporlar ve her boşluğu
++       konumuna göre doldurur: içerik olarak bir `Text` ya da herhangi bir `Encodable in Xml`, düğüm olarak bir `Xml`,
++       öznitelik değeri olarak bir `Text`. Bkz. `x`.
++   entry .extrapolator   `x"…"` örüntüsünün gerçekleştirimi: bir literal biçimiyle eşleşir ve boşluklarını bağlar
++       `case x"<a id=$value>$child</a>"` arkasındaki `Extrapolable` given'ı. Bir örüntünün alabileceği
++       biçimler ve her boşluğun neyi bağladığı için bkz. `x`.
++   entry .Hole   bir `x"…"` literalinin ya da örüntüsünün boşluk içerebileceği konumlar
++       `Text` (karakter verisi), `Tagbody` (bir başlangıç etiketinin içinde, öznitelikler için), `Comment`,
++       `Element(tag)` (bütün öğe), `Attribute(tag, attribute)` (bir özniteliğin değeri)
++       ve `Node(parent)` (bir çocuk düğüm). İnterpolatör makrosu her `$`'ı düştüğü bağlama göre
++       sınıflandırır ve CDATA içi gibi anlamı olmayan bir konumdakini
++       `Xml.Issue.BadInsertion` ile reddeder.
++   entry .select   bu ağaca karşı bir XPath değerlendirir ve eşleşen düğümleri bir `Fragment` olarak döndürür
++       `Xml` üzerinde bir genişletme. `xml.select(xp"//book[@id='1']")`, eşleşen ağaç düğümlerinden
++       belge sırasıyla oluşan bir `Fragment`'tır. Öznitelik seçen bir yol (`//a/@href`)
++       burada hiçbir şey vermez, çünkü öznitelikler düğüm değildir: değerlerini
++       `selectText` ya da `evaluate` ile okuyun. Değeri bir düğüm kümesi olmayan bir ifade
++       `NotNodeSet` ile `XPath.Error` bildirir; motorun desteklemediği bir ifade ya da kendisine
++       verilmemiş bir değişken de `XPath.Error` bildirir. Önekli ad sınamaları yolun kendi kapsamı
++       (`XPath#in(scope)` ya da yazıldığı yerdeki `Namespace` given'ları, bir
++       `xp"…"` literali için) aracılığıyla çözümlenir.
++   entry .selectText   ilk eşleşen düğümün ya da skaler bir ifadenin dize değeri
++       `xml.selectText(xp"//a/@href")` özniteliğin değeridir, hiçbir şey eşleşmediğinde `Unset`;
++       bir sayı, mantıksal değer ya da dize ifadesi için değerin metnidir.
+
+@ 0 17 0 0eaff2bf8f6cc45815ab70a2030a1c54
++         Kendine ait ad alanı olmayan bir tür, alanlarının öğelerini, belge onları hangi ad alanına
++         koyarsa koysun, yalnızca yerel ada göre eşler. Doğrudan ve aşamalı ayrıştırıcılar
++         (`Xml.Parsable.derived`, `.staged`) ham etiketleri eşler ve ek açıklamaya
++         başvurmaz.
++     entry #uri   ad alanı URI'si
++     entry #qualified   alanların öğelerinin ad alanını paylaşıp paylaşmadığı (varsayılan) ya da hiçbirinde olmadığı
++   entry .unqualified   tek bir alanın öğesini türünün ad alanının dışında tutan ek açıklama
++       Bir `@xmlns` türünün bir alanındaki `@unqualified reference: Text`,
++       `<reference xmlns="">` yazar ve öğeyi ad alanı dışında okur.
++       `xylophone.unqualified` ve `soundness.unqualified` olarak dışa aktarılır.
++   entry .attribute   bir alanı çocuk öğe yerine öznitelik yapan ek açıklama
++       `case class Play(title: Text, @attribute year: Int)`,
++       `<Play year="1603"><title>Hamlet</title></Play>` olarak kodlanır ve özniteliği geri çözer.
++       `Optional` bir öznitelik alanı `Unset` olduğunda basitçe bulunmaz. Ek açıklamaya
++       şemsiye modülün `soundness.attribute` tür takma adı aracılığıyla `@attribute` olarak (
++       `attribute` adlı bir terim galilei ve tarantula'nınkilerle çakışırdı), `@Xml.attribute` olarak ya da
++       `@xylophone.attribute` olarak erişilir. Doğrudan ve aşamalı ayrıştırıcılar da ona uyar.
+
+@ 0 34 0 19139aee901ae0e11b36bc574585530f
++         Bir `Decodable in Xml` ya da `Encodable in Xml` üzerinde bir karışım: tekrarlanabilir bir alan — bir
++         koleksiyon, bir `Map` ya da kodlama tarafında bir `Optional` — alanın adını paylaşan tüm
++         çocuk öğeler olarak, öğe başına bir tane yazılır ve hepsinden
++         belge sırasıyla okunur (bitişik olmaları gerekmez). Çarpım türetmesi
++         karışımı tanır ve eşleşen çocuklardan oluşan yapay bir `Fragment`'ı çözücüye verir.
++         Karışımı olmayan bir kodek yalnızca ilk eşleşen çocuğu okur.
++     entry #repeatable   geçersiz kılınmadıkça `true`
++   entry .collectionDecodable   alanın adını taşıyan her öğeden herhangi bir `Iterable` koleksiyonu okur
++       stdlib `Factory`'si olan bir koleksiyon türü ve
++       `Decodable in Xml`'i olan bir öğe türü için: eşleşen her çocuk bir öğe olarak çözülür, sıfır çocuk
++       boş koleksiyonu oluşturur (eksik bir tekrarlanan alan boştur, asla hata değildir) ve tek başına bir
++       öğe tek öğeli bir koleksiyon olarak çözülür; bu, `as[List[T]]`'nin bir
++       belge kökünde gördüğü biçimdir. Tekrarlanabilir.
++   entry .listDecodable   `.collectionDecodable` gibi bir `List[T]` okur
++       Opak Soundness koleksiyonları `Iterable`'a uymaz, bu nedenle `List`, `Set` ve
++       `Sequence`'in her birinin kendi given'ı vardır.
++   entry .setDecodable   `.collectionDecodable` gibi bir `Set[T]` okur
++   entry .seriesDecodable   `.collectionDecodable` gibi bir `Sequence[T]` okur
++   entry .collectionEncodable   bir `Iterable`'ı, çarpım kodlayıcısının yeniden etiketlemesi için öğe başına bir düğümlü bir `Fragment` olarak yazar
++       Tekrarlanabilir: çarpım kodlayıcısı parçayı tekrarlanan aynı adlı
++       çocuklara düzleştirir. Öğe başına öğe biçimi olmayan iç içe bir koleksiyon,
++       çevreleyen çarpımın yeniden etiketlediği adsız bir öğenin altına yerleşir.
++   entry .listEncodable   `.collectionEncodable` gibi bir `List[T]` yazar
++   entry .setEncodable   `.collectionEncodable` gibi bir `Set[T]` yazar
++   entry .seriesEncodable   `.collectionEncodable` gibi bir `Sequence[T]` yazar
++   entry .optionalDecodable   bir `Optional[T]` alanını okur: öğe ya da öznitelik yoksa `Unset`
++       Eksik bir çocuk öğe (ya da bir `@attribute` alanı için eksik bir öznitelik)
++       `Unset` olarak çözülür ya da
++       `optionalityOptions.strictXmlAbsence` altında `Missing` ile `Xml.Error` bildirir; mevcut bir öğe `T` olarak ya da
++       `optionalityOptions.lenientXmlFaults` altında iç çözücü onu reddettiğinde `Unset` olarak çözülür. XML'de
++       null yoktur: boş bir öğe mevcut bir değerdir, bu nedenle bir boşluk seçeneği yoktur.
++       Tekrarlanabilir değildir — mevcut bir isteğe bağlı değer ilk eşleşen çocuktur — bu nedenle
++       `Optional[List[T]]` desteklenen bir biçim değildir (bir `List` alanı yokken zaten
++       boştur).
+
+@ 0 7 0 1e1976c95e2225f119b8299edd2c5fc7
++   entry .optionalEncodable   bir `Optional[T]` alanını yazar: `Unset` olduğunda hiç öğe yazılmaz
++       `Unset` boş bir `Fragment` olarak kodlanır; tekrarlanabilirliği gözeten çarpım kodlayıcısı onu
++       hiç çocuk öğe (ya da öznitelik) kalmayacak biçimde düzleştirir; mevcut bir değer, zorunlu bir alanın
++       üreteceği tek, yeniden etiketlenmiş çocuk olarak kodlanır.
++   entry .mapEncodable   bir `Map[K, V]`'yi, her biri bir `<key>` ve bir `<value>` içeren, girdi başına bir çocuk olarak yazar
++       Anahtarlar ve değerler XML olarak kodlanabilen herhangi bir tür olabilir, bu nedenle bir anahtarın geçerli bir öğe
++       adı olması gerekmez. Her girdi öğesi çarpım kodlayıcısı tarafından alanın adıyla yeniden etiketlenir.
+
+@ 0 9 0 1ef1caea7af615df19d3aac05e8d06d7
++         türetilmiş kodeğin öğe üzerine bir `kind="Circle"` özniteliği yazmasını ve varyantı
++         ondan okumasını sağlar; varsayılan etiket-varyant düzeninin
++         (`.xmlDiscriminable`) yerine geçer. Aşamalı ayrıştırıcı da onu, `xylophone.staged` içindeki aşamalama
++         derleyicisi aracılığıyla tanır.
++     entry #attribute   özniteliğin adı
++     entry #discriminate   bir öğedeki özniteliğin değeri ya da `Unset`
++     entry #rewrite   özniteliği bir varyant adına ayarlanmış öğenin bir kopyası
++     entry #variant   öğenin kendisi: varyantın içeriği öğedir
++   entry .DecodableDerivation   case class'lar ve mühürlü türler için `Decodable in Xml`'in Wisteria türetmesi
+
+@ 0 24 0 1152fa6e139cf6f71778181f95055178
++         `.DecodableDerivation`'ın aynası. Bir çarpım, türün kısa adıyla etiketlenmiş bir öğeye
++         kodlanır; her alan, alanın aktarım adıyla etiketlenmiş bir çocuk öğe olur
++         (kendi kodlayıcısının ürettiği her şeyi yeniden etiketleyerek), bir `@attribute` alanı bir
++         öznitelik, tekrarlanabilir bir alan tekrarlanan çocuklara düzleştirilir; bir `@xmlns` ya da
++         `Xml.Namespaced` türünün öğeleri, bildirim kökte olacak şekilde kendi ad alanına
++         yerleştirilir. Bir toplam varyantını kodlar ve öğeyi varyantın adıyla yeniden etiketler, böylece
++         `.xmlDiscriminable` aracılığıyla gidiş-dönüş yapar. Doğrudan çağrılmaz: ona `.encodable`
++         ulaşır.
++     entry .conjunction   bir çarpım kodlayıcısı türetir
++     entry .disjunction   bir toplam kodlayıcısı türetir
++   entry .aggregableDerived   `import codecs.derived` altında `read[T in Xml]`, doğrudan bir ayrıştırıcı bulunsa bile ağaç yolunu kullanır
++       Kodek kipi given'larından biri: `codecs.derived`, kapsamdaki her kayıt için türetilmiş ağaç kodeklerini
++       seçer ve doğrudan bir örneği geçersiz kılar.
++   entry .aggregableDerivedText   `.aggregableDerived`'ın `Text` biçimi
++   entry .readableDerived   `.aggregableDerived`'ın bütün-`Data` biçimi
++   entry .readableDerivedText   `.aggregableDerived`'ın bütün-`Text` biçimi
++   entry .encodableOverDerived   `import codecs.derived` altında `in[Text over Xml]` ağaç üzerinden görüntüler
++   entry .aggregableStrict   `import codecs.strict` altında `read[T in Xml]` doğrudan ayrıştırır ya da derlenmez
++       `Xml1#aggregableStrictFailure` ile eşlenir: doğrudan kodeği olan bir tür onunla okunur,
++       hiç olmayan bir tür ise sessizce ağaca geri düşmek yerine türü adlandıran bir
++       derleme hatasıdır.
++   entry .aggregableStrictText   `.aggregableStrict`'in `Text` biçimi
++   entry .encodableOverStrict   `import codecs.strict` altında `in[Text over Xml]` doğrudan yazdırır ya da derlenmez
++   entry .Parsing   doğrudan ayrıştırıcıların temeli: hiçbir ağaç oluşturmadan bir `Xml.Reader`'dan bir değer okur
+
+@ 0 6 0 107c1742e6f8842906494fa6f443de6a
++         Adlandırılmış bir `Xml.Parsing`. Bir türün kapsamda bir `Xml.Parsable`'ı olduğunda,
++         `source.read[T in Xml]` (`Xml1#aggregableParsed` aracılığıyla) onu girdi üzerinde
++         bir `Xml.Reader` aracılığıyla çalıştırır ve doğrudan okuduğu değerler için asla bir `Xml` ağacı
++         somutlaştırmaz; yalnızca `Decodable in Xml`'i olan alan türleri
++         tek bir öğe somutlaştıran `fromDecodable` aracılığıyla köprülenir. Kapsayıcı bir given yoktur, bu nedenle
++         bir tür katılmadıkça hiçbir okumanın davranışı değişmez:
+
+@ 0 46 0 1e18057e121d72cb0fbd15c2f3ce3f54
++     entry .apply   okuyucu üzerinde bir fonksiyondan bir ayrıştırıcı
++         `Xml.Parsable[T](reader => …)`: fonksiyon öğe açıkken çağrılır ve
++         `Xml.Parsing#parse`'ın yapması gerektiği gibi onu tüketmelidir.
++     entry .fromDecodable   ağaç dünyasından köprü: tek bir öğeyi somutlaştırır ve çözer
++         Özel bir çözücünün türetilmiş bir doğrudan ayrıştırıcıya üstün gelmesi gerektiğinde tek satırlık kaçış kapısı.
++         Tekrarlanabilir bir çözücü (özel bir koleksiyon) toplama anlambilimini korur: her
++         geçiş ayrı ayrı somutlaştırılır ve yapay bir `Fragment` olarak
++         birlikte çözülür. Yokluk ve öznitelik okumaları, ağaç türetmesinin vereceği aynı işaret
++         girdileri üzerinden çözücüye devredilir.
++     entry .derived   bir case class ya da mühürlü tür için Wisteria ile türetilmiş, adlandırılmış olarak sarmalanmış doğrudan ayrıştırıcı
++         `given Play is Xml.Parsable = Xml.Parsable.derived`. Her alanın ayrıştırıcısı
++         `Xml.Field` aracılığıyla çözümlenir: açık bir `Parsable`, bir metin kodeği, yapısal türetme ya da
++         bir `Decodable in Xml` üzerinden köprü; böylece iç içe kayıtlar da doğrudan ayrıştırılır.
++     entry .staged   bir case class için makroyla üretilmiş, `derived`'dan daha hızlı monomorfik bir ayrıştırıcı
++         `derived`'ın aşamalı karşılığı: alan değerleri tür güvenli yerel değişkenlerde yaşar, çocuk
++         öğeler paketlenmiş `Long` literal karşılaştırmalarıyla dağıtılır ve kayıt
++         doğrudan bir yapıcı çağrısıyla oluşturulur — ne `Array[Any]` tamponu, ne `Mirror`, ne de alan başına
++         kutulama vardır. Anlambilimi `derived` ile aynıdır. Tek parametre listeli, üst düzey ya da bir object içinde iç içe
++         bir case class gerektirir; toplamlar, metot içi sınıflar ve diğer biçimler
++         `derived` kullanır.
++     entry .fromField   herhangi bir `Xml.Parsing`'i (örneğin bir `Xml.Field`'ı) adlandırılmış bir `Parsable` olarak sarmalar
++     entry .iterable   herhangi bir `Iterable` koleksiyonu için, alanın her geçişini toplayan doğrudan bir ayrıştırıcı
++         `.fieldCollection`'ı destekler; öğeler verilen öğe ayrıştırıcısıyla ayrıştırılır, böylece iç içe
++         çarpımlar da doğrudan ayrıştırılır.
++     entry .declared   `derives Xml.Direct` olan bir türün `Parsable`'ı
++         Türün companion nesnesindeki `Xml.Direct` örneği aracılığıyla çözümlenen bir given.
++     entry .Direct   üretilmiş ayrıştırıcıların temeli; okuyucuyu nötr bir taşıyıcı olarak alır
++       entry #parse   `parseCarrier` aracılığıyla okur
++     entry .parseField   üretilmiş bir ayrıştırıcının bir alan konumunda adlandırılmış bir ayrıştırıcıyı çağırır
++         Yakalaması silinmiş olan üretilmiş kod için çağrı noktaları: ayrıştırıcı ve okuyucu
++         `AnyRef` olarak taşınır ve yetenek burada yeniden öne sürülür. Elle yazılan kullanım için değildir.
++     entry .absentField   üretilmiş bir ayrıştırıcıdan adlandırılmış bir ayrıştırıcının `absent()`'ını çağırır
++     entry .assemble   üretilmiş ayrıştırıcılar için bir alan değerleri dizisinden bir çarpım oluşturur
++     entry .wireNames   üretilmiş ayrıştırıcılar için bir alan adları dizisine `@name` yeniden adlandırmalarını uygular
++     entry .missing   üretilmiş ayrıştırıcılar için `Xml.Error(Missing)` bildirir ve bir işaret değeriyle devam eder
++     entry .focusing   üretilmiş ayrıştırıcılar için bir bloğu bir alanı adlandıran bir odak altında çalıştırır
++     entry .childIndex   bir çocuğun etiketinin bir kaydın öznitelik olmayan alan anahtarları arasındaki dizini ya da `-1`
++     entry .repeats   bir ayrıştırıcının tekrarlanan geçişleri toplayıp toplamadığı
++     entry .parseElement   türetilmiş çarpım motoru için tekrarlanan bir alanın tek bir geçişini ayrıştırır
++     entry .gathered   tekrarlanan bir alanın değerini toplanan geçişlerinden oluşturur
++     entry .product   türetilmiş çarpım motoru: alanlar, bir yedek varsayılan ve bir yapıcı, bir `Xml.Field` olarak
++         `ParsableDerivation.conjunction`'ın oluşturduğu şey: önce öznitelikleri, sonra her
++         çocuğu aktarım adına göre okur; tekrarlanan alanları toplar, bilinmeyen çocukları ve
++         yinelemeleri atlar, eksik alanları ayrıştırıcıları ya da kaydın
++         varsayılanı aracılığıyla doldurur. Doğrudan kullanım için değildir.
++   entry .Field   doğrudan ayrıştırmanın alan başına yüzü; evrensel bir yedekle
+
+@ 0 28 0 1dc346bc1d9655241d872af64f06e3d3
++         Çarpım türetmesinin her alan için çözümlediği tür sınıfı. Yedek given'ı
++         (`Xml3`'ten devralınan `field`), bir alanın aktarım biçimi doğrudan ve ağaç yollarında
++         aynı olsun diye `.decodable`'ın sırasını yansıtır: açık bir `Xml.Parsable`, bir
++         `Decodable in Text` kodeği, yapısal türetme ya da kalan herhangi bir
++         `Decodable in Xml` üzerinden köprü. `Xml.Field(parsing)` herhangi bir `Xml.Parsing`'i
++         alan ayrıştırıcısı olarak kullanıma uyarlar.
++     entry .apply   bir `Xml.Parsing`'i yakalamasını koruyarak alan ayrıştırıcısı olarak uyarlar
++   entry .intParsable   doğrudan `Int` ayrıştırıcısı: içeriği doğrudan tamponlanmış baytlardan okur
++       Doğrudan ilkellerden biri (`.intParsable`, `.longParsable`, `.shortParsable`,
++       `.byteParsable`, `.doubleParsable`, `.floatParsable`, `.booleanParsable`); ağaç
++       ilkellerini tam olarak yansıtır: eksik ya da yanlış biçimli bir öğe ve ayrıştırılamayan bir
++       değer `Xml.Error` bildirir (durdurmaz) ve sıfır işaret değeriyle devam eder, böylece
++       `validate[Xml.Focus]` altında biriktirme her iki yolda aynı davranır. `Int`, `Long`,
++       `Double` ve `Boolean` bir `Text` somutlaştırılmadan baytlardan ayrıştırılır.
++   entry .longParsable   doğrudan `Long` ayrıştırıcısı, `.intParsable` gibi
++   entry .shortParsable   doğrudan `Short` ayrıştırıcısı, `.intParsable` gibi
++   entry .byteParsable   doğrudan `Byte` ayrıştırıcısı, `.intParsable` gibi
++   entry .doubleParsable   doğrudan `Double` ayrıştırıcısı, `.intParsable` gibi
++   entry .floatParsable   doğrudan `Float` ayrıştırıcısı, `.intParsable` gibi
++   entry .booleanParsable   doğrudan `Boolean` ayrıştırıcısı, `.intParsable` gibi
++   entry .fieldCollection   herhangi bir `Iterable` koleksiyonu için `Xml.Field`: aynı adlı her çocuğu toplar
++       Yedeğin üstünde bildirilir, böylece bir koleksiyon asla `Reflection` durumuna ulaşmaz (bir
++       `List`'in kendi aynası onu bir toplam olarak türetirdi). Öğeler, öğe türünün kendi
++       alan ayrıştırıcısıyla ayrıştırılır.
++   entry .fieldList   bir `List[T]` için `Xml.Field`, `.fieldCollection` gibi
++   entry .fieldSet   bir `Set[T]` için `Xml.Field`, `.fieldCollection` gibi
++   entry .fieldSeries   bir `Sequence[T]` için `Xml.Field`, `.fieldCollection` gibi
++   entry .ParsableDerivation   case class'lar ve mühürlü türler için `Xml.Field`'ın Wisteria türetmesi
+
+@ 0 6 0 1167a7284dd00b5104894f5a4ff3ac2e
++         `Encodable in Xml`'in doğrudan yazdırma karşılığı. `write(value, out)` değeri
++         kendi öğesi olarak, `write(value, label, out)` ise etiketli bir alan öğesi olarak
++         bir `Xml.Out` içine yazar. Biçimlendirmenin sıkışık olduğu her yerde `in[Text over Xml]` ve
++         `in[Data over Xml]` (`Xml1#encodableOverPrinted`) aracılığıyla erişilir;
++         girintili biçimlendirme hâlâ ağaç üzerinden görüntülenir. Yüzeyi açık
++         örnekler, `Inlinable.printable[T]`, `derives Xml.Direct` ve `import codecs.direct`'tir.
+
+@ 0 19 0 0029d1bc7166b2a817e098117e5cedcd
++     entry .fromEncodable   ağaç dünyasından köprü: değeri kodlar ve ağacı yerinde yazar
++         Öğeyi, türetmenin yaptığı gibi, iç içe geçtiği yerde yeniden etiketler.
++     entry .declared   `derives Xml.Direct` olan bir türün `Printable`'ı
++     entry .Direct   üretilmiş yazıcıların temeli; yazıcıyı nötr bir taşıyıcı olarak alır
++       entry #write   `writeCarrier` aracılığıyla, değerin kendi öğesi ya da etiketli bir alan olarak yazar
++     entry .writeAscii   üretilmiş bir yazıcıdan ASCII işaretleme yazar
++         Üretilmiş yazıcıların çağırdığı yardımcılar (`.writeAscii`, `.writeName`, `.writeLeaf`,
++         `.absent`, `.nodes`, `.some`, `.writeNodes`, `.writeField`): yazıcı
++         `AnyRef` olarak taşınır ve burada yeniden öne sürülür. Üretilmiş yazıcılar kullanıcı modüllerine
++         yerleştirildiği için geneldir; elle yazılan kullanım için değildir.
++     entry .writeName   üretilmiş bir yazıcıdan bir ad yazar
++     entry .writeLeaf   bir yaprak öğe yazar: kaçışlanmış metnin etrafında etiket
++     entry .absent   bir `Optional` değerin yok olup olmadığı ve dolayısıyla hiç öğe yazmayıp yazmadığı
++     entry .nodes   `Encodable`'ı aracılığıyla kodlanan bir alanın kattığı düğümler, yeniden etiketlenmiş ve düzleştirilmiş
++     entry .some   bir alanın herhangi bir düğüm katıp katmadığı
++     entry .writeNodes   bir alanın düğümlerini sıkışık biçimde yazar
++     entry .writeField   üretilmiş bir yazıcının bir alan konumunda adlandırılmış bir `Printable`'ı çağırır
++     entry #write   bir değeri kendi öğesi olarak ya da etiketli bir alan öğesi olarak yazar
++   entry .Direct   üretilmiş bir ayrıştırıcı ve yazıcı için `derives` taşıyıcısı: `case class Play(…) derives Xml.Direct`
+
+@ 0 24 0 100effd1ad394c580b45c45f70d7b825
++         Okuyucuları yalnızca xylophone'un okuma yolu oluşturur.
++     entry .NameEnd   `-1`: kapanış etiketi için `childWord` işaret değeri
++     entry .NameOpaque   `-2`: bir `Long`'a paketlenemeyen bir ad için `childWord` işaret değeri
++     entry #errorTactic   okuma yerinin `Tactic[Xml.Error]`'ı
++     entry #foci   okuma yerinin `Foci[Xml.Focus]`'u
++     entry #attributes   yeni açılmış öğenin öznitelikleri; sonraki öğe açılana kadar geçerlidir
++     entry #name   yeni açılmış öğenin, kapsamdaki bağlamalar aracılığıyla çözümlenmiş `Xml.Name`'i
++     entry #nextChild   sonraki çocuk öğeyi açar ve adını verir ya da kapanış etiketi tüketildiğinde `Unset`
++         Çocuk öğeler arasındaki karakter verisi, yorumlar, CDATA bölümleri ve işleme talimatları
++         şeffaf biçimde tüketilir.
++     entry #childWord   sonraki çocuğun bir `Long`'a paketlenmiş adı ya da `NameEnd` veya `NameOpaque`
++         Alan adlarını literal sabitler olarak karşılaştıran aşamalı ayrıştırıcılar için; yüksek sözcük için
++         `childWordHigh`, paketlenemeyen bir ad için `childLabel` ile birlikte.
++     entry #childWordHigh   paketlenmiş çocuk adının yüksek sözcüğü
++     entry #childLabel   `childWord` ile yeni açılmış çocuğun etiketi
++     entry #text   öğenin kapanış etiketiyle birlikte tüketilen metin içeriği ya da tam olarak tek bir metin parçası yoksa `Unset`
++         Burada CDATA metin değildir; bu, ağaç çözücülerinin biçim kurallarıyla uyumludur.
++     entry #int   doğrudan baytlardan `Int` olarak ayrıştırılan, kapanış etiketiyle tüketilen içerik ya da `Unset`
++     entry #long   `Long` olarak içerik, `#int` gibi
++     entry #double   `Double` olarak içerik, `#int` gibi
++     entry #boolean   `Boolean` olarak içerik, `#int` gibi
++     entry #skipElement   öğenin tüm alt ağacını atlar; her kapanış etiketini doğrular, hiçbir şey oluşturmaz
++     entry #element   yalnızca `Decodable in Xml`'i olan bir tür için öğeyi bir `Xml` ağacı olarak somutlaştırır
++     entry #fault   okuma yerinin taktiği aracılığıyla bir nedenle `Xml.Error` bildirir ve devam eder
+
+@ 0 1 0 1bf7526fd025363f19350d5ea5e22009
++ entry .Xml2   `Xml`'in companion nesnesinin ağacı somutlaştıran okuma yolunu ve `in[Text over Xml]`'i barındıran katmanı

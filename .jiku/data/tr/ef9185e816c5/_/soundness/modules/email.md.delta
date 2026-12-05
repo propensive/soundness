@@ -1,0 +1,37 @@
+jiku 2 language
+
+@ 0 3 0 00586349754752910e81389c6ed8870d
++ Her şey `soundness` paketinden gelir. Bir kurye ve bir gönderen kapsamdadır. Hiçbir kurye
++ sağlanmaz; bu yüzden bu sayfadaki örnekler hiçbir şey teslim etmeyen ve kendisine verileni
++ bildiren bir kurye kullanır:
+
+% 0 1 0 02d06dba79e994aa188b6d222a9ccf55
+
+% 0 1 0 168ae4276c93b04801f592add4aa1a02
+
+% 0 1 0 07575c6b4544f8961ad3ad112f8306a9
+
+% 0 1 0 0960a5ced8d273d10cfc75bf2bfc74c6
+
+% 0 1 0 13336c5e94651d110bd2c326e5c023db
+
+@ 0 2 0 0e22be3dd5c6ae680f6b938a523941ac
++ Kurye bir [yetenektir][capability]; bu yüzden given, kuryeyi bir alanda tutmak yerine, her
++ istendiğinde `() =>` ile yeni bir tane oluşturur.
+
+% 0 1 0 189f03b5b047634e06828813ef8e6aa6
+
+@ 0 3 0 0ff0844b97ea97820d380edb27481a7e
++ `send`'in sonucu kuryenin döndürdüğü şeydir; burada bu `Text`'tir. Bir HTML belgesi de
++ aynı biçimde bir HTML iletisi olarak gönderilir. Teslim edemeyen bir kurye bir
++ `Courier.Error` bildirir; bu hata, sorunlu göndereni, alıcıyı ve konuyu adlandırır.
+
+% 0 1 0 0a6d2e36c394ce7a1b95587822524ca8
+
+@ 0 6 0 010ce1dd1397cb720a0f6f3406a7a0a9
++ Kurye teslimatın mekanizmasıdır ve bir [given][given] olarak sağlanır. Hiçbiri sağlanmaz: bir
++ teslimat hizmeti, `Courier` trait'i gerçeklenerek, yukarıda `Herald`'ın yaptığı gibi takılır;
++ ileti oluşturan hiçbir koda dokunulmaz. Trait'in tek bir metodu, `send`, vardır; bu metot
++ e-postayı üst verisi `Envelope` olan bir belge olarak alır. Tek bir tür üyesi de vardır:
++ `Result`, yani `send`'in döndürdüğü şey; belki hizmetin ileti için verdiği tanımlayıcıyla
++ bir makbuz, belki de `Unit`.

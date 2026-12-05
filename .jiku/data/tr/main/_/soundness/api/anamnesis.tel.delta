@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1d6c26e0f5090fcd09024a83eae15d8f
++       `#store` bir mutex ile korunur; bu yüzden eşzamanlı depolamalar tutarlı biçimde tekilleştirir; ilişkilendirme
++       metotları korunmaz ve ilişkileri birden çok iş parçacığından değiştirilen bir veritabanı
++       kendi eşzamanlamasına ihtiyaç duyar.

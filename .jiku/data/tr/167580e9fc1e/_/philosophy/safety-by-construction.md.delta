@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 00543af9c2a3807e111626140b6fb5eb
++ Bunun hizmet ettiği kural için [imkânsız durumlar](impossible-states.md) belgesine,
++ böyle bir sabit değerin nasıl oluşturulduğu için [interpolasyon](/doc/soundness/modules/interpolation.md) belgesine bakınız.

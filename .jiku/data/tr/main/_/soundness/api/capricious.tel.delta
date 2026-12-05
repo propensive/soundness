@@ -1,0 +1,27 @@
+jiku 2 language
+
+@ 0 4 0 1d7594fab101ebd20c23499aee0c5825
++       Bir `Random`, bir `scala.util.Random`'u sarar. Bir yetenektir (`caps.Unscoped`), bu yüzden ondan
++       çeken kod onu yakalama kümesinde taşır; ayrıca bir `Findable`'dır, bu yüzden bağlamsal bir değer olarak
++       erişilir. Kapsamdaki `Randomization`'dan `stochastic` ya da `Seed#stochastic` ile oluşturulur
++       ya da adıyla `Random.global` veya `Random.secure` olarak erişilir.
+
+@ 0 14 0 0babfad4db5352d61a77beae373f1c1d
++   entry .global   kapsam gerektirmeden kullanım için, tek bir paylaşılan, tohumsuz üreteç üzerinde bir `Random`
++       Her çağrı, `randomization.unseededRandomization` tarafından tembel olarak oluşturulan
++       aynı süreç genelindeki üreteci sarar; bu yüzden ondan yapılan çekimler asla yeniden üretilemez.
++       Kullanıldığı yerde `arbitrary[Int]()(using Random.global)` biçiminde adlandırılır: istenmeden
++       hiçbir şey ondan çekmez.
++   entry .secure   tek bir paylaşılan, kriptografik olarak güvenli üreteç üzerinde bir `Random`
++       `global` gibi, ama `randomization.secureUnseededRandomization` üzerinde: tahmin edilmesi zor olması gereken
++       bir değerin, örneğin bir oturum tanımlayıcısının, hiçbir `Random` geçirilmediği yerdeki
++       kaynağıdır.
++   entry .apply   kapsamdaki `Randomization` ile, verilen `Seed` tohumuyla başlatılan yeni bir `Random`
++       `Random(seed)`, bağlamsal `Randomization` değerinden bir üreteç başlatır; bu değer
++       `seed` kapsamdayken çözümlenir: `seededRandomization` altında üreteç
++       `Seed#stochastic` metodunda olduğu gibi `seed` ile başlar; tohumsuz bir rastgeleleştirme ise onu yok sayar.
++   entry .Size   bağlamsal bir değer olarak, rastgele bir koleksiyonun kaç öğesi olduğu
+
+@ 0 2 0 0b661e39adf3ac5a18fdae69b6cf4c64
++       Varyant, başarısız olamayan dizinine göre seçilir; bu yüzden bir numaralandırma, kapsamda
++       hiçbir hata stratejisi olmadan bir örnek türetir.

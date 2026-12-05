@@ -1,0 +1,72 @@
+jiku 2 language
+
+@ 0 8 0 19f1f2348237caeb0668b01373d739e2
++     Bir değeri sayılabilir ve indislenebilir kılan tür sınıfları burada yer alır: `Countable` (onun
++     `size`'ı ve ondan türetilen sıra sayıları: `gamut`, `extent`, `limit`, `ult`, `pen`, `ant`),
++     `Vacuiscible` (yalnızca boşluk, `nil`, her yerde O(1)), `Applicable` (bir indis ya da anahtarla `contains` ve
++     `access`; rudiments'in `apply`, `at`, `defines`, `confine` ve
++     `pick`'inin arkasında), `Definable` ve `Omissible` (yazınca-kopyala `define` ve `omit`) ve
++     `Terminable` ile `Truncable` (`last` ve `lead`). Örnekleri dondurulmuş
++     `Array[e]^{}` ve `Data`, `Sequence`, `Text`, `Set`, `Map`, `Ledger`, standart kütüphanenin
++     `IndexedSeq`'i ve birkaç değişebilir arabelleği kapsar — ve bir onayın ardında, `List` ile `Chain`'i.
+
+@ 0 10 0 17a761c86cd1faed02a6969a3b11394e
++     Bu onay üçüncü fikirdir. Bir işlem, maliyeti öznesinin dışındaki verilerle büyüdüğünde
++     *disasimptotik*tir: `size` bir `Sequence` üzerinde bedavadır ama bir `List` üzerinde bir dolaşmadır;
++     bir `List` üzerinde `last` sonuna kadar yürür, bir `List` üzerinde `at` başından yürür ve bir
++     `Chain` üzerinde `size` tüm akışı zorlar ve hiç dönmeyebilir. Bu tür örnekler `using` konumunda düz bir işaretleyici
++     tür alır — `Dysasymptotic.LinearSize`, `LinearAccess`, `UnboundedSize`,
++     `LinearScan` — ve bir dosya, eşleşen given'ı
++     `dysasymptotics` paketinden *adıyla* içe aktararak buna katılır (`import dysasymptotics.linearSize`; joker içe aktarma
++     given'ları kapsama getirmez); ideal olarak maliyeti kabul eden blokta, bunun neden kabul edilebilir
++     olduğunu söyleyen bir yorumla. Her onay grep ile bulunabilir ve `nil` asla
++     kapıya bağlanmaz. Kapıdan kaçan bir `.stdlib.length` maliyeti gizler; bunun yerine kapıyı açın.
+
+@ 0 5 0 0fa05f6b249ab66306be13e7f9813c70
++ entry .nil   `xs.nil`: bir değerin boş olup olmadığı, her biçim için O(1)'de
++     Her `Countable`'ın genişlettiği `Vacuiscible` üzerinden: `List`, `Chain`, `Set`, `Map`, `Text`,
++     dondurulmuş dizi, `Option`, bir `StringBuilder`, … Asla kapıya bağlı değildir: bir `List`'in boşluğu tek bir
++     işaretçi sınamasıdır, bu yüzden `list.size` onay gerektirirken `list.nil` gerektirmez ve
++     standart kütüphanenin `nonEmpty`'sinin karşılığı olan deyim `!xs.nil`'dir.
+
+@ 0 6 0 1b476f2ea0a6cb8204d0b9c330a18b55
++ entry .prefix   `xs.prefix(p)`: bir yüklemi sağlayan en uzun baştaki indis dizisi, kısıtlı bir aralık olarak
++     Sonucun `limit`'i durma indisidir, bu yüzden `xs.prefix(p)`, çağıranları ardından `i`'den dilimleyen ya da devam eden
++     `while i < size && p(i) do i += 1` döngülerinin yerini alır. İki argümanlı biçim
++     `xs.prefix(after)(p)`, `after`'ı bir sonraki diziyle *uzatır* — birikimlidir, böylece boş bir dizi
++     çapasını yitiremez (her boş `Interval` sıfır konumuna normalleşir) ve sınır
++     her zaman devam noktasıdır. Çok aşamalı bir tarama ardışık aşamalar olarak okunur:
+
+@ 0 7 0 130a850a3ec6b8291a25b6a2fb1ac4c0
++ entry .Interval   bir başlangıç sıra sayısından belirli sayıda konum boyunca uzanan bitişik bir sıra sayıları aralığı
++     `Interval`, burada dışa aktarılan opak tür `denominative.internal.Interval`'dır: bir başlangıç
++     `Ordinal`'ı ve bir boyut tek bir `Long`'a paketlenir, bu yüzden bir aralık hiç bellek ayırmaya mal olmaz.
++     `Ter thru Sen` (bitiş dahil), `Ter till Sen` (bitiş hariç) ya da `Ter span 3` (bir
++     başlangıç ve bir boyut) olarak yazılır, ya da tamsayılardan `Interval.zerary(start, end)`,
++     `Interval.sized(start, count)` ve `Interval.initial(size)` ile kurulur. Boş bir aralık, hangi başlangıç
++     istenmiş olursa olsun, sıfır boyutlu sıfır konumuna normalleşir.
+
+@ 0 5 0 12330ddf64c832621990640dbea2a90b
++       Bu nedenle böyle bir işlemin tür sınıfı örneği bu işaretleyici türlerden birini bir `using`
++       parametresi olarak alır ve bir program, eşleşen given'ı `dysasymptotics` paketinden adıyla
++       içe aktararak buna katılır. Bunlar yetenek değil, düz işaretleyicilerdir: hiçbir yetki
++       taşımazlar ve çözümlemeden başka hiçbir şeyi kısıtlamazlar; böylece gizli bir maliyetin her onayı
++       grep ile bulunabilen bir içe aktarmadır, ideal olarak blok kapsamlı ve yorumlu.
+
+@ 0 1 0 075e5d2f370159a31381be5b20b7ff9e
++ entry .dysasymptotics   gizli bir maliyetin dört onayı; her biri adıyla içe aktarılacak bir given
+
+@ 0 3 0 1724348b580e071c1aaf8e576bee20c2
++       Örnekler: `Sequence` (amortize O(1)), `Text` ve standart kütüphanenin `IndexedSeq`'i, kapısız;
++       `List` ve dondurulmuş dizi, her biri tüm yapısını kopyaladığından `dysasymptotics.linearSize`
++       ardında; ve `Chain`, `dysasymptotics.unboundedSize` ardında.
+
+@ 0 8 0 1788e53e1da97d441776016e88b1c9a3
++   entry #lead   son öğesi olmadan değer
++   entry .sequence   son öğesi olmadan bir `Sequence`, amortize O(1)'de
++   entry .text   son `Char`'ı olmadan bir `Text`
++   entry .indexedSeq   son öğesi olmadan standart kütüphanenin bir `IndexedSeq`'i
++   entry .list   son öğesi olmadan bir `List`, omurgasını kopyalayarak; `dysasymptotics.linearSize` gerektirir
++   entry .frozenArray   bir yuva kısaltılmış taze bir dondurulmuş dizi; `dysasymptotics.linearSize` ve bir `ClassTag` gerektirir
++       Boş bir dizi boş bir diziye kısaltılır.
++   entry .chain   son öğesi olmadan bir `Chain`; `dysasymptotics.unboundedSize` gerektirir
