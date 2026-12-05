@@ -246,3 +246,51 @@ trait TermShapes:
       def body(using Quotes): Term =
         given Contexts.Context = context
         wrapTerm(method(term.tree).nn.rhs)
+
+  // An object of no name which extends an interface — a trait, or a class whose constructor
+  // takes nothing — and defines some of its methods: the term which is that object, after its
+  // definition. The body of each method is made from the interface's method which it defines,
+  // and from the terms which refer to its parameters, in order; whatever the body defines is
+  // the new method's, whose `Quotes` it is given.
+  def implementation(interface: Type, methods: List[Symbol.Method])
+    ( body: Quotes ?=> (Symbol.Method, List[Term]) => Term )
+    ( using quotes: Quotes )
+  :   Term =
+
+    import quotes.reflect as stock
+
+    val parent = interface.rawType.asInstanceOf[stock.TypeRepr]
+    val parents = scala.List(stock.Inferred(stock.TypeRepr.of[Object]), stock.Inferred(parent))
+    val declared = List.iterator(methods).map(_.asInstanceOf[stock.Symbol]).toList
+
+    def declarations(owner: stock.Symbol): scala.List[stock.Symbol] = declared.map: method =>
+      stock.Symbol.newMethod
+        ( owner, method.name, method.info, stock.Flags.EmptyFlags, stock.Symbol.noSymbol )
+
+    val module =
+      stock.Symbol.newModule
+        ( owner         = stock.Symbol.spliceOwner,
+          name          = stock.Symbol.freshName(parent.typeSymbol.name),
+          modFlags      = stock.Flags.EmptyFlags,
+          clsFlags      = stock.Flags.EmptyFlags,
+          parents       = _ => parents.map(_.tpe),
+          decls         = declarations(_),
+          privateWithin = stock.Symbol.noSymbol )
+
+    // The methods are found again in the order they were declared, so that one of several
+    // overloads is defined by its own body.
+    val definitions = declared.zip(module.moduleClass.declaredMethods).map: (method, definition) =>
+      stock.DefDef
+        ( definition,
+          parameters =>
+            val arguments = List.from(parameters.flatten).asInstanceOf[List[Term]]
+
+            val made =
+              body(using definition.asQuotes)(method.asInstanceOf[Symbol.Method], arguments)
+
+            Some(made.tree.asInstanceOf[stock.Term]) )
+
+    val (value, definition) = stock.ClassDef.module(module, parents, body = definitions)
+
+    wrapTerm:
+      stock.Block(scala.List(value, definition), stock.Ref(module)).asInstanceOf[tpd.Tree]
