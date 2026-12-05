@@ -74,6 +74,16 @@ object Symbol extends scala.caps.Pure:
     val found = List.iterator(methods).find(_.asInstanceOf[Symbol].name == name)
     found.getOrElse(Unset).asInstanceOf[Optional[Method]]
 
+  private def memberNamed(scope: Symbols.Symbol, name: Text)(using Contexts.Context)
+  :   Optional[Symbol] =
+
+    val named = scope.info.decls.toList.filter: member =>
+      member.isTerm && !member.isConstructor && member.name.toString == name.s
+
+    named.find(_.is(Flags.Method)).orElse(named.headOption) match
+      case Some(member) => optional(member)
+      case None         => Unset
+
   private def declared(symbol: Symbols.Symbol)(using Contexts.Context): List[Symbols.Symbol] =
     List.from(symbol.info.decls.toList)
 
@@ -111,6 +121,12 @@ object Symbol extends scala.caps.Pure:
       // The method of a given name which the class declares itself, if it declares one.
       def method(name: Text)(using Quotes): Optional[Method] =
         methodNamed(symbol.ownMethods, name)
+
+      // The method, the value or the object of a given name which the class declares itself:
+      // the method, where one name is two of them.
+      def member(name: Text)(using Quotes): Optional[Symbol] =
+        given Contexts.Context = context
+        memberNamed(symbol.raw, name)
 
     // A class is also a type.
     extension (symbol: Class)
@@ -210,6 +226,12 @@ object Symbol extends scala.caps.Pure:
       def method(name: Text)(using Quotes): Optional[Method] =
         methodNamed(symbol.ownMethods, name)
 
+      // The method, the value or the object of a given name which the object declares itself:
+      // the method, where one name is two of them.
+      def member(name: Text)(using Quotes): Optional[Symbol] =
+        given Contexts.Context = context
+        memberNamed(symbol.raw.moduleClass, name)
+
     // An object is also a term.
     extension (symbol: Module)
       def ref(using Quotes): Term =
@@ -293,6 +315,15 @@ object Symbol extends scala.caps.Pure:
         given Contexts.Context = context
         List.from(symbol.raw.allOverriddenSymbols.toList).map(_.asInstanceOf[Method])
 
+      // What the method is defined as, where the compiler has its definition, as it has of a
+      // field's.
+      def body(using Quotes): Optional[Term] =
+        given Contexts.Context = context
+
+        symbol.raw.defTree match
+          case definition: tpd.DefDef if !definition.rhs.isEmpty => wrapTerm(definition.rhs)
+          case _                                                 => Unset
+
   // A `val`, a `var` or a parameter.
   opaque type Field <: Symbol = Symbol
 
@@ -301,13 +332,6 @@ object Symbol extends scala.caps.Pure:
       kindTest: raw => raw.isTerm && !raw.isOneOf(Flags.Method | Flags.Module)
 
     def unapply(symbol: Field): Some[Field] = Some(symbol)
-
-    // The type a field is declared with: for a parameter, perhaps a `Type.ByName` or a
-    // `Type.Repeated`.
-    extension (symbol: Field)
-      def info(using Quotes): Type =
-        given Contexts.Context = context
-        wrapType(symbol.raw.info)
 
     // A field is also a term, where it is in scope by its name alone: a local value or a
     // parameter. A member is selected from the term it belongs to, with `select`, as a method is.
@@ -394,6 +418,20 @@ object Symbol extends scala.caps.Pure:
       given Contexts.Context = context
       if symbol.raw.isType then wrapType(symbol.raw.typeRef) else Unset
 
+    // The type a definition is declared with. A field's is the type of its value: for a
+    // parameter, perhaps a `Type.ByName` or a `Type.Repeated`. A method's is a `Type.Method`
+    // or a `Type.Polymorphic`, and an abstract type's or a type parameter's is its
+    // `Type.Bounds`.
+    def info(using Quotes): Type =
+      given Contexts.Context = context
+      wrapType(symbol.raw.info)
+
+    // The type which only the value a definition defines has, where it defines a value: the
+    // stock `termRef`. A type's own is its `reference`.
+    def singleton(using Quotes): Optional[Type] =
+      given Contexts.Context = context
+      if symbol.raw.isTerm then wrapType(symbol.raw.termRef) else Unset
+
     // Where the definition was written, if the compiler knows: a definition read from a class
     // file may have no place.
     def position(using Quotes): Optional[Position] =
@@ -458,6 +496,11 @@ object Symbol extends scala.caps.Pure:
     def caseValue(using Quotes): Boolean =
       given Contexts.Context = context
       symbol.raw.is(Flags.Case) && !symbol.raw.isClass
+
+    // Whether it is an `opaque type`, whose alias is hidden outside the scope it is defined in.
+    def opaqueAlias(using Quotes): Boolean =
+      given Contexts.Context = context
+      symbol.raw.is(Flags.Opaque) && !symbol.raw.isClass
 
     // Whether it is a `lazy val`, whose body is not evaluated where it is written.
     def lazyValue(using Quotes): Boolean =

@@ -102,6 +102,15 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
     def dealias(using Quotes): Type = wrapType(tpe.rawType.dealias(using context))
     def widen(using Quotes): Type = wrapType(tpe.rawType.widen(using context))
 
+    // The same type, written as simply as the compiler can: with what an applied type lambda
+    // or a match type reduces to, and with unions and intersections of the same thing merged.
+    def simplified(using Quotes): Type = wrapType(tpe.rawType.simplified(using context))
+
+    // The type as the stock API has it, for a callee which is still written against that. It
+    // goes when the last of those is converted.
+    def repr(using quotes: Quotes): quotes.reflect.TypeRepr =
+      tpe.rawType.asInstanceOf[quotes.reflect.TypeRepr]
+
     // The definition a type refers to, if it refers to one: its class, or the alias it names.
     def symbol(using Quotes): Optional[Symbol] =
       given Contexts.Context = context
@@ -341,6 +350,10 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
     extension (tpe: Refinement)
       def parent: Type = wrapType(tpe.rawType.asInstanceOf[Types.RefinedType].parent)
       def name: Text = tpe.rawType.asInstanceOf[Types.RefinedType].refinedName.toString.tt
+
+      // What the member is declared as: for a type member, its `Type.Bounds`, which are the
+      // same type twice for an alias.
+      def info: Type = wrapType(tpe.rawType.asInstanceOf[Types.RefinedType].refinedInfo)
 
       // What the member is refined to: the type a type member is an alias of, the type of a
       // value member, or, for a type member which is only bounded, its upper bound.

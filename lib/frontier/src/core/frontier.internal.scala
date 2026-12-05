@@ -33,14 +33,17 @@
 package frontier
 
 import scala.collection.immutable.{List, Nil}
-import scala.quoted.{Type, *}
+import scala.io.{Codec, Source}
+import scala.jdk.CollectionConverters.*
+import scala.quoted.{Quotes, quotes}
 
-import dotty.tools.dotc.*
+import dotty.tools.dotc.{config, core}
 
 import anticipation.*
 import contingency.*
 import gigantism.*
 import gossamer.*
+import prepositional.*
 import proscenium.*
 import spectacular.*
 import vacuous.*
@@ -70,110 +73,66 @@ object internal:
   // `inlining` phase.
   transparent inline def explanation[target]: target = ${explain[target]}
 
-  private object SafeInlined:
-    def unapply(using Quotes)(scrutinee: quotes.reflect.ImplicitSearchFailure)
-    :
-      Option
-        [ (Option[quotes.reflect.Tree], List[quotes.reflect.Definition], quotes.reflect.Term) ] =
+  // The given definitions which the classpath records as instances of a typeclass: each
+  // `META-INF/givens/<typeclass>` resource (Beneficence's compiler plugin writes them) names
+  // one to a line, as the object or class which declares it and its own name.
+  private def givens(tpe: Type)(using Quotes): List[Symbol] =
+    tpe.dealias.classSymbol.lay(Nil): typeclass =>
+      val path = "META-INF/givens/"+typeclass.fullName.s
+      val resources = getClass.getClassLoader.nn.getResources(path).nn.asScala.toList
 
-      import quotes.reflect.*
+      val entries: List[String] = resources.flatMap: url =>
+        val source = Source.fromURL(url)(using Codec.UTF8)
 
-      // The unchecked test admits any tree, so selecting from one which is not `Inlined` fails.
-      harmlessly:
-        scrutinee match
-          case inlined: Inlined @unchecked => Some((inlined.call, inlined.bindings, inlined.body))
-          case _                           => None
+        try source.getLines().toList.collect:
+          case line if !line.isBlank && !line.startsWith("#") => line.trim.nn
+        finally source.close()
 
-      . or(None)
+      entries.distinct.flatMap(lookup(_))
 
-  object NoCandidates:
-    def unapply(using Quotes)(scrutinee: quotes.reflect.ImplicitSearchFailure): Option[Text] =
-      scrutinee match
-        case _: dotty.tools.dotc.ast.untpd.SearchFailureIdent => Some(scrutinee.explanation.tt)
-        case _                                                => None
+  private def lookup(entry: String)(using Quotes): List[Symbol] =
+    val separator = entry.lastIndexOf('.')
 
-  def explain[target: Type]: Macro[target] =
-    import quotes.reflect.*
+    if separator < 0 then Nil else
+      val owner: Text = entry.take(separator).tt
+      val name: Text = entry.drop(separator + 1).tt
 
+      val member: Optional[Symbol] = Symbol.Module.named(owner) match
+        case Symbol.Module(module) => module.member(name)
+        case _                     => Symbol.Class.named(owner).let(_.member(name))
+
+      member.lay[List[Symbol]](Nil)(List(_))
+
+  def explain[target: Lucid](using Quotes): Term of target =
     // The catch-all `given`s to exclude from the diagnostic re-search so it
     // doesn't propose (or recurse into) itself. Resolved by name and guarded
     // against absence — the real recursion stop is the name check in `seek`.
+    // (Each is a top-level definition, and is found as a member of its package.)
     val self: List[Symbol] =
-      List("frontier.context.explainMissingContext", "soundness.explainMissingContext")
+      List(t"frontier.context.explainMissingContext", t"soundness.explainMissingContext")
       . flatMap: path =>
-          harmlessly(List(Symbol.requiredMethod(path))).or(Nil)
+          Symbol.Method.named(path).lay[List[Symbol]](Nil)(List(_))
 
-      . concat:
-        // The `soundness` catch-all is a top-level definition, so it may only
-        // be reachable as a member of the package's synthetic file object.
-        harmlessly(Symbol.requiredPackage("soundness").methodMember("explainMissingContext"))
-        . or(Nil)
+    // The message is a tree which is already drawn, or marked up: it is reported as it is,
+    // and not as a `Message`, which would be laid out again.
+    def abort(text: Text): Nothing = quotes.reflect.report.errorAndAbort(text.s)
 
     sealed trait Result
 
-    given context: core.Contexts.Context = quotes.absolve match
-      case quotes: runtime.impl.QuotesImpl => quotes.ctx
+    // A candidate which the compiler tried, by the definition it is, where it is one.
+    case class Candidate(name: Text, symbol: Optional[Symbol], missing: List[Result])
+    extends Result
 
-    // The catch-all is a candidate in every search, so it is expanded in the searches for the
-    // requirements of the candidates which an expansion's own search tries, where `self` is
-    // not ignored. Whatever such an expansion says is never shown: the enclosing one aborts
-    // with its own account, and descends into the same requirements itself (`seek`), under
-    // one budget. So an expansion with another trial of the catch-all open above it stops at
-    // once; left to run, each would search again, and the work doubled with every level of a
-    // chain (#2629). An expansion in a search the compiler makes for itself is not one of
-    // these, at any depth: its account may be the one reported.
-    val trials: Int = context.searchHistory.openSearchPairs.count: (candidate, _) =>
-      val symbol: Any = candidate.ref.symbol
-      self.exists { catchAll => (catchAll: Any) == symbol }
-
-    if trials > 1 then report.errorAndAbort("contextual value not found")
-
-    val scope: AnyRef = context.implicits
-    val known = resolutions(context.run.nn)
-
-    // The type the macro is given may be wrapped in an annotation which the type the compiler
-    // searches for, as a method's parameter, does not have.
-    def bare(repr: TypeRepr): TypeRepr = repr match
-      case AnnotatedType(underlying, _) => bare(underlying)
-      case _                            => repr
-
-    def remember(repr: TypeRepr): Unit = known.synchronized(known += ((scope, bare(repr))))
-
-    def remembered(repr: TypeRepr): Boolean =
-      known.synchronized(known.contains((scope, bare(repr))))
-
-    // The types of the contextual arguments throughout an instance which was found: each is a
-    // search the compiler will make again as it resolves the instance itself.
-    def rememberAll(tree: Tree): Unit =
-      val traverser = new TreeTraverser:
-        override def traverseTree(tree: Tree)(owner: Symbol): Unit =
-          tree match
-            case Apply(function, _) => function.tpe.widenTermRefByName match
-              case method: MethodType if method.isImplicit =>
-                val MethodType(_, types, _) = method
-                types.foreach(remember(_))
-
-              case _ =>
-                ()
-
-            case _ =>
-              ()
-
-          super.traverseTree(tree)(owner)
-
-      harmlessly(traverser.traverseTree(tree)(Symbol.spliceOwner))
-
-    case class Candidate(name: Text, symbol: Symbol, missing: List[Result]) extends Result
     case class Available(name: Text, requirements: List[Result]) extends Result
 
     case class Missing(name: Text, available: List[Available], candidates: List[Candidate])
     extends Result
 
-    case class Found(name: Text, expr: Expr[Any]) extends Result
+    case class Found(name: Text, term: Term) extends Result
 
     // A `NotGiven[X]` requirement, unwrapped: `found` is the `X` that violates
     // it, if one is in scope.
-    case class Prohibited(name: Text, found: Option[Found]) extends Result
+    case class Prohibited(name: Text, found: Optional[Found]) extends Result
 
     val initialGas = 3
 
@@ -187,48 +146,42 @@ object internal:
     val maxDepth: Int = 6
     var budget: Int = 256
 
-    // Another diagnostic given's account of why a requirement was not met (`specific`).
-    var another: Optional[String] = Unset
-
-    val notGiven = TypeRepr.of[scala.util.NotGiven[?]].typeSymbol
-
     object Prohibition:
-      def unapply(repr: TypeRepr): Option[TypeRepr] = repr.dealias match
-        case AppliedType(tycon, List(inner)) if tycon.typeSymbol == notGiven => Some(inner)
-        case _                                                               => None
+      def unapply(tpe: Type): Option[Type] = tpe.dealias match
+        case '[scala.util.NotGiven[inner]] => Some(Type[inner])
+        case _                             => None
 
-    def resultOf(t: TypeRepr): TypeRepr = t match
-      case PolyType(_, _, body)   => resultOf(body)
-      case MethodType(_, _, body) => resultOf(body)
-      case ByNameType(body)       => resultOf(body)
-      case _                      => t
+    def resultOf(tpe: Type): Type = tpe match
+      case Type.Polymorphic(body) => resultOf(body)
+      case Type.Method(_, body)   => resultOf(body)
+      case Type.ByName(body)      => resultOf(body)
+      case _                      => tpe
 
     case class Matched
       ( symbol:     Symbol,
         typeParams: List[Symbol],
-        bindings:   scala.collection.immutable.Map[Symbol, TypeRepr] )
+        bindings:   scala.collection.immutable.Map[Symbol, Type] )
 
-    val givensCache = scala.collection.mutable.Map.empty[TypeRepr, List[Symbol]]
+    val givensCache = scala.collection.mutable.Map.empty[Type, List[Symbol]]
 
     // The same requirement recurs throughout an explanation (several candidates sharing a
     // parameter type, say), so its proposals are computed once for each set of exclusions and
     // depth, and a repeat costs nothing from the budget.
     val availableCache =
       scala.collection.mutable.Map.empty
-        [ (TypeRepr, scala.collection.immutable.Set[Symbol], Int), List[Available] ]
+        [ (Type, scala.collection.immutable.Set[Symbol], Int), List[Available] ]
 
-    def cachedGivens(repr: TypeRepr): List[Symbol] =
-      givensCache.getOrElseUpdate(repr, beneficence.givens(repr))
+    def cachedGivens(tpe: Type): List[Symbol] = givensCache.getOrElseUpdate(tpe, givens(tpe))
 
     val canonicalCache = scala.collection.mutable.Map.empty[Symbol, Symbol]
 
     def canonical(symbol: Symbol): Symbol =
       canonicalCache.getOrElseUpdate(symbol, computeCanonical(symbol))
 
-    def availableFor(repr: TypeRepr, exclusions: List[Symbol], gas: Int): List[Available] =
+    def availableFor(repr: Type, exclusions: List[Symbol], gas: Int): List[Available] =
       // Compare exclusions by canonical (de-exported) symbol so that excluding
       // `gossamer.verse` also filters out any re-export like `soundness.verse`.
-      val excludedCanonicals = exclusions.map(canonical).filterNot(_.isNoSymbol).toSet
+      val excludedCanonicals = exclusions.map(canonical).toSet
       val key = (repr, excludedCanonicals, gas)
 
       availableCache.get(key).getOrElse:
@@ -251,7 +204,7 @@ object internal:
 
                   case paramType =>
                     val nextAvailable = availableFor(paramType, m.symbol :: exclusions, gas - 1)
-                    Missing(stenography.internal.name(paramType), nextAvailable, Nil)
+                    Missing(stenography.internal.name(paramType.repr), nextAvailable, Nil)
 
               Available(formatProposal(m), requirements)
 
@@ -262,21 +215,21 @@ object internal:
     // tree's body forwards to the original. Walk through forwarders to find
     // the canonical (non-exported) symbol that ultimately backs it.
     def computeCanonical(symbol: Symbol): Symbol =
-      if !symbol.flags.is(Flags.Exported) then symbol
-      else
-        val target = symbol.tree.absolve match
-          case d: DefDef => d.rhs.fold(Symbol.noSymbol)(underlyingSymbol)
-          case _         => Symbol.noSymbol
+      if !symbol.exported then symbol else
+        val target: Optional[Symbol] = symbol match
+          case Symbol.Method(method) => method.body.let(underlyingSymbol(_))
+          case _                     => Unset
 
-        if target.exists && target != symbol then canonical(target) else symbol
+        target.lay(symbol): target =>
+          if target != symbol then canonical(target) else symbol
 
-    def underlyingSymbol(tree: Term): Symbol = tree match
-      case Apply(fun, _)     => underlyingSymbol(fun)
-      case TypeApply(fun, _) => underlyingSymbol(fun)
-      case Inlined(_, _, b)  => underlyingSymbol(b)
-      case Block(_, expr)    => underlyingSymbol(expr)
-      case Typed(expr, _)    => underlyingSymbol(expr)
-      case _                 => tree.symbol
+    def underlyingSymbol(tree: Term): Optional[Symbol] = tree match
+      case Term.Apply(function, _*)     => underlyingSymbol(function)
+      case Term.TypeApply(function, _*) => underlyingSymbol(function)
+      case Term.Inlined(_, body)        => underlyingSymbol(body)
+      case Term.Block(_, result)        => underlyingSymbol(result)
+      case Term.Typed(body, _)          => underlyingSymbol(body)
+      case _                            => tree.symbol
 
     // Several classpath givens can be exports/re-exports of the same canonical
     // definition. We can't always trace the export forwarder via `canonical`
@@ -289,18 +242,24 @@ object internal:
     // each group, prefer an exported symbol over the original (tie-breaking
     // by shortest stenography rendering).
     def dedupeExportsByCanonical(matched: List[Matched]): List[Matched] =
-      matched.groupBy(_.symbol.name.toString.stripSuffix("$")).values.toList.map: group =>
-        val exports = group.filter(_.symbol.flags.is(Flags.Exported))
+      matched.groupBy(_.symbol.name.s.stripSuffix("$")).values.toList.map: group =>
+        val exports = group.filter(_.symbol.exported)
         val candidates = if exports.nonEmpty then exports else group
         candidates.minBy: m => renderSymbol(m.symbol).length
 
     // Same export-preferring dedupe applied to method-level candidates
     // surfaced by the implicit-search-failure trace.
     def dedupeCandidates(candidates: List[Candidate]): List[Candidate] =
-      candidates.groupBy(_.symbol.name.toString.stripSuffix("$")).values.toList.flatMap: group =>
-        val exports = group.filter(_.symbol.flags.is(Flags.Exported))
+      // A candidate which is no definition is not among them: it has no name to group it by.
+      val known: List[(Symbol, Candidate)] = candidates.flatMap: candidate =>
+        candidate.symbol.lay[List[(Symbol, Candidate)]](Nil): symbol =>
+          List(symbol -> candidate)
+
+      known.groupBy(_(0).name.s.stripSuffix("$")).values.toList.flatMap: group =>
+        val exports = group.filter(_(0).exported)
         val pool = if exports.nonEmpty then exports else group
-        List(pool.minBy{ c => renderSymbol(c.symbol).length })
+        val closest = pool.minBy { (symbol, _) => renderSymbol(symbol).length }
+        List(closest(1))
 
     // Render a proposal: the symbol's stenography path, suffixed by an
     // explicit type-parameter substitution `[T = X, U = Y]` whenever the
@@ -312,7 +271,7 @@ object internal:
 
       val pairs = matched.typeParams.collect:
         case tp if matched.bindings.contains(tp) =>
-          s"${tp.name.toString} = ${stenography.internal.name(matched.bindings(tp)).s}"
+          s"${tp.name.s} = ${stenography.internal.name(matched.bindings(tp).repr).s}"
 
       if pairs.isEmpty then baseName.tt
       else s"$baseName [${pairs.mkString(", ")}]".tt
@@ -322,7 +281,7 @@ object internal:
     // TermRef, and the synthetic `<filename>$package` segments Scala 3 inserts
     // for top-level definitions.
     def renderSymbol(symbol: Symbol): Text =
-      val raw = stenography.internal.name(symbol.termRef).s
+      val raw = symbol.singleton.lay(symbol.name.s)(tpe => stenography.internal.name(tpe.repr).s)
       raw.stripSuffix(".type").split('.').iterator
       . filterNot(_.stripSuffix("$").endsWith("$package"))
       . mkString(".").tt
@@ -332,9 +291,10 @@ object internal:
     // Returns None for any candidate that fails to fully match: missing
     // bindings, bounds violations, or a substituted result type that doesn't
     // satisfy `<:< target` after substitution.
-    def matchAgainst(symbol: Symbol, target: TypeRepr): Option[Matched] =
-      val typeParams =
-        symbol.paramSymss.headOption.filter(_.forall(_.isType)).getOrElse(Nil)
+    def matchAgainst(symbol: Symbol, target: Type): Option[Matched] =
+      val typeParams: List[Symbol] = symbol match
+        case Symbol.Method(method) => proscenium.List.iterator(method.typeParameters).toList
+        case _                     => Nil
 
       if typeParams.isEmpty then
         val resultRaw = resultOf(symbol.info)
@@ -350,7 +310,7 @@ object internal:
 
             if !boundsRespected(typeParams, pairs) then None
             else
-              val substituted = resultOf(symbol.info.appliedTo(args))
+              val substituted = resultOf(Type.Applied(symbol.info, args*))
 
               if substituted <:< target then Some(Matched(symbol, typeParams, pairs)) else None
 
@@ -367,35 +327,35 @@ object internal:
     //     doesn't share top-level structure with the target).
     def candidateArgLists
       ( symbol:     Symbol,
-        target:     TypeRepr,
+        target:     Type,
         typeParams: List[Symbol] )
-    :   List[List[TypeRepr]] =
+    :   List[List[Type]] =
 
       val raw = resultOf(symbol.info)
       val bindings = unify(raw, target, typeParams.toSet)
 
-      val unified: List[List[TypeRepr]] =
+      val unified: List[List[Type]] =
         if typeParams.forall(bindings.contains) then List(typeParams.map(bindings)) else Nil
 
-      val applied: List[List[TypeRepr]] = target.dealias match
-        case AppliedType(_, args) if args.length == typeParams.length => List(args)
-        case _                                                        => Nil
+      val applied: List[List[Type]] = target.dealias match
+        case Type.Applied(_, args*) if args.length == typeParams.length => List(args.toList)
+        case _                                                          => Nil
 
       val refinementValues = collectRefinementValues(target.dealias)
 
-      val refinement: List[List[TypeRepr]] =
+      val refinement: List[List[Type]] =
         if refinementValues.length == typeParams.length then List(refinementValues) else Nil
 
       (unified ++ applied ++ refinement).distinct
 
-    def collectRefinementValues(t: TypeRepr): List[TypeRepr] =
-      t.dealias match
-        case Refinement(parent, _, info) =>
-          val parentValues = collectRefinementValues(parent)
+    def collectRefinementValues(tpe: Type): List[Type] =
+      tpe.dealias match
+        case refinement: Type.Refinement =>
+          val parentValues = collectRefinementValues(refinement.parent)
 
-          val infoValue = info match
-            case TypeBounds(lo, hi) if lo =:= hi => List(hi)
-            case _                               => Nil
+          val infoValue = refinement.info match
+            case Type.Bounds(lower, upper) if lower =:= upper => List(upper)
+            case _                                            => Nil
 
           parentValues ++ infoValue
 
@@ -404,38 +364,32 @@ object internal:
 
     def boundsRespected
       ( typeParams: List[Symbol],
-        bindings:   scala.collection.immutable.Map[Symbol, TypeRepr] )
+        bindings:   scala.collection.immutable.Map[Symbol, Type] )
     :   Boolean =
 
       typeParams.forall: tp =>
         bindings.get(tp).fold(true): boundType =>
           tp.info match
-            case TypeBounds(lo, hi) => lo <:< boundType && boundType <:< hi
-            case _                  => true
+            case Type.Bounds(lower, upper) => lower <:< boundType && boundType <:< upper
+            case _                         => true
 
     // Compute the using-clause types for a matched candidate, with type
     // variables instantiated according to the bindings recovered during
     // matching. We obtain them from the symbol's type (`info.appliedTo(args)`)
     // rather than from the source AST, so the substitution applies to the
     // bound `TypeParamRef`s that `Symbol.tree` would expose unsubstituted.
-    def usingTypesInstantiated(matched: Matched): List[TypeRepr] =
+    def usingTypesInstantiated(matched: Matched): List[Type] =
       if matched.typeParams.isEmpty then usingTypes(matched.symbol)
       else
         val args = matched.typeParams.map(matched.bindings)
 
-        matched.symbol.info.appliedTo(args) match
-          case mt: MethodType =>
-            collectUsingClause(mt)
+        Type.Applied(matched.symbol.info, args*) match
+          case method: Type.Method => collectUsingClause(method)
+          case _                   => usingTypes(matched.symbol)
 
-          case _ =>
-            usingTypes(matched.symbol)
-
-    def collectUsingClause(mt: MethodType): List[TypeRepr] =
-      val MethodType(paramNames, paramTypes, _) = mt
-      // Tell whether this is a using clause by checking if it's a contextual
-      // method type. In dotty's quotes.reflect, `MethodType.isImplicit` is
-      // exposed for contextual/implicit clauses.
-      if mt.isImplicit then paramTypes else Nil
+    // The parameter types of a clause, if it is a using clause.
+    def collectUsingClause(method: Type.Method): List[Type] =
+      if method.contextual then proscenium.List.iterator(method.parameters).toList else Nil
 
     // Detect when a candidate is a member of an opaque type's companion
     // object. For a `given` declared in such a companion, dotty's `<:<` will
@@ -443,18 +397,17 @@ object internal:
     // alias when matching it against types based on the opaque's underlying.
     // Scan the owner chain for any module whose enclosing scope contains a
     // sibling opaque type with the same name.
-    def opaqueCompanionType(symbol: Symbol): Option[Symbol] =
-      def loop(current: Symbol): Option[Symbol] =
-        if current.isNoSymbol || current == defn.RootClass then None
-        else if current.flags.is(Flags.Module) then
-          val moduleName = current.name.toString.stripSuffix("$")
+    def opaqueCompanionType(symbol: Symbol): Optional[Symbol] =
+      def loop(current: Optional[Symbol]): Optional[Symbol] = current match
+        case Symbol.Module(module) =>
+          val sibling: Optional[Symbol] = module.owner.let(_.typeMember(module.name)) match
+            case Symbol.Alias(alias) if alias.opaqueAlias => alias
+            case _                                        => Unset
 
-          val sibling = current.owner.declaredTypes.find: t =>
-            t.name.toString == moduleName && t.flags.is(Flags.Opaque)
+          sibling.lay(loop(module.owner))(sibling => sibling)
 
-          sibling.orElse(loop(current.owner))
-        else
-          loop(current.owner)
+        case _ =>
+          current.let(current => loop(current.owner))
 
       loop(symbol.owner)
 
@@ -462,22 +415,20 @@ object internal:
     // literally mentions the opaque type — otherwise the apparent match is
     // only via the opaque's underlying alias, which isn't supposed to be
     // visible at the call site.
-    def respectsOpaqueScope(symbol: Symbol, target: TypeRepr): Boolean =
-      opaqueCompanionType(symbol) match
-        case Some(opaqueType) => mentions(target, opaqueType)
-        case None             => true
+    def respectsOpaqueScope(symbol: Symbol, target: Type): Boolean =
+      opaqueCompanionType(symbol).lay(true)(mentions(target, _))
 
-    def mentions(t: TypeRepr, sym: Symbol): Boolean =
-      if t.typeSymbol == sym then true
-      else t.dealias match
-        case AppliedType(tycon, args) =>
-          mentions(tycon, sym) || args.exists(mentions(_, sym))
+    def mentions(tpe: Type, symbol: Symbol): Boolean =
+      if tpe.symbol.lay(false)(_ == symbol) then true
+      else tpe.dealias match
+        case Type.Applied(tycon, args*) =>
+          mentions(tycon, symbol) || args.exists(mentions(_, symbol))
 
-        case Refinement(parent, _, info) =>
-          mentions(parent, sym) || mentions(info, sym)
+        case refinement: Type.Refinement =>
+          mentions(refinement.parent, symbol) || mentions(refinement.info, symbol)
 
-        case TypeBounds(lo, hi) =>
-          mentions(lo, sym) || mentions(hi, sym)
+        case Type.Bounds(lower, upper) =>
+          mentions(lower, symbol) || mentions(upper, symbol)
 
         case _ =>
           false
@@ -486,84 +437,82 @@ object internal:
     // alongside a concrete `target` and collect the implied parameter bindings.
     // Used to instantiate type variables in `using` clauses according to the
     // type that the proposed given is being asked to provide.
-    def unify(template: TypeRepr, target: TypeRepr, params: scala.collection.immutable.Set[Symbol])
-    :   scala.collection.immutable.Map[Symbol, TypeRepr] =
+    def unify(template: Type, target: Type, params: scala.collection.immutable.Set[Symbol])
+    :   scala.collection.immutable.Map[Symbol, Type] =
 
-      val templateSymbol = template.typeSymbol
+      val parameter: Optional[Symbol] =
+        template.symbol.let(symbol => if params.contains(symbol) then symbol else Unset)
 
-      if params.contains(templateSymbol)
-      then scala.collection.immutable.Map(templateSymbol -> target)
-      else (template.dealias, target.dealias) match
-        case (AppliedType(tTycon, tArgs), AppliedType(rTycon, rArgs))
+      parameter.lay(unifyParts(template, target, params)): parameter =>
+        scala.collection.immutable.Map(parameter -> target)
+
+    def unifyParts
+      ( template: Type, target: Type, params: scala.collection.immutable.Set[Symbol] )
+    :   scala.collection.immutable.Map[Symbol, Type] =
+
+      (template.dealias, target.dealias) match
+        case (Type.Applied(tTycon, tArgs*), Type.Applied(rTycon, rArgs*))
         if tArgs.length == rArgs.length =>
           val tyconBindings = unify(tTycon, rTycon, params)
 
           tArgs.zip(rArgs).foldLeft(tyconBindings): (acc, pair) =>
             acc ++ unify(pair(0), pair(1), params)
 
-        case (tRef: Refinement, rRef: Refinement) =>
-          val Refinement(tParent, tName, tInfo) = tRef
-          val Refinement(rParent, rName, rInfo) = rRef
-
-          if tName != rName then scala.collection.immutable.Map.empty
-          else unify(tParent, rParent, params) ++ unifyInfo(tInfo, rInfo, params)
+        case (template: Type.Refinement, target: Type.Refinement) =>
+          if template.name != target.name then scala.collection.immutable.Map.empty
+          else
+            unify(template.parent, target.parent, params)
+            ++ unifyInfo(template.info, target.info, params)
 
         case _ =>
           scala.collection.immutable.Map.empty
 
     def unifyInfo
-      ( template: TypeRepr,
-        target:   TypeRepr,
+      ( template: Type,
+        target:   Type,
         params:   scala.collection.immutable.Set[Symbol] )
-    :   scala.collection.immutable.Map[Symbol, TypeRepr] =
+    :   scala.collection.immutable.Map[Symbol, Type] =
 
       (template, target) match
-        case (TypeBounds(tLo, tHi), TypeBounds(rLo, rHi)) =>
+        case (Type.Bounds(tLo, tHi), Type.Bounds(rLo, rHi)) =>
           unify(tHi, rHi, params) ++ unify(tLo, rLo, params)
 
         case _ =>
           unify(template, target, params)
 
-    def usingTypes(symbol: Symbol): List[TypeRepr] =
-      symbol.tree.absolve match
-        case d: DefDef =>
-          d.paramss.flatMap:
-            case TermParamClause(params) =>
-              if params.headOption.exists(_.symbol.flags.is(Flags.Given))
-              then params.map(_.tpt.tpe)
-              else Nil
+    // The types a given's using clauses ask for, as it declares them.
+    def usingTypes(symbol: Symbol): List[Type] = symbol match
+      case Symbol.Method(method) =>
+        proscenium.List.iterator(method.parameters).toList.flatMap: clause =>
+          val parameters = proscenium.List.iterator(clause).toList
+          if parameters.headOption.exists(_.contextual) then parameters.map(_.info) else Nil
 
-            case _ =>
-              Nil
+      case _ =>
+        Nil
 
-        case _ =>
-          Nil
-
-    def missing(repr: TypeRepr, candidates: List[Candidate]): Missing =
+    def missing(repr: Type, candidates: List[Candidate]): Missing =
       // Don't propose any classpath given that the implicit search has already
       // tried as a candidate for this position; doing so would just repeat
       // information already shown under the `▪ candidate` lines.
-      val candidateSymbols = candidates.map(_.symbol).filterNot(_.isNoSymbol)
+      val candidateSymbols: List[Symbol] =
+        candidates.flatMap(_.symbol.lay[List[Symbol]](Nil)(List(_)))
 
       Missing
-        ( stenography.internal.name(repr),
+        ( stenography.internal.name(repr.repr),
           availableFor(repr, candidateSymbols, initialGas),
           candidates )
 
     // A `NotGiven[X]` requirement is never searched as such (the catch-all
     // is a candidate for it, and dotty would invert the result); `X` is
     // searched instead, and the requirement holds when that search fails.
-    def prohibited(inner: TypeRepr, exclusions: List[Symbol]): Prohibited =
-      val name = stenography.internal.name(inner)
+    def prohibited(inner: Type, exclusions: List[Symbol]): Prohibited =
+      val name = stenography.internal.name(inner.repr)
 
-      Implicits.searchIgnoring(inner)((self ::: exclusions)*).absolve match
-        case success: ImplicitSearchSuccess =>
-          Prohibited(name, Some(Found(name, success.tree.asExpr)))
+      Term.search(inner, (self ::: exclusions)*) match
+        case _: Term.Failure => Prohibited(name, Unset)
+        case found           => Prohibited(name, Found(name, found))
 
-        case _: ImplicitSearchFailure =>
-          Prohibited(name, None)
-
-    def seek(repr: TypeRepr, exclusions: List[Symbol], depth: Int): Result =
+    def seek(repr: Type, exclusions: List[Symbol], depth: Int): Result =
       budget -= 1
 
       if depth > maxDepth || budget < 0 then missing(repr, Nil) else repr match
@@ -572,122 +521,101 @@ object internal:
 
     // Whether `tpe` is a `scala.ContextFunctionN`, the type of a given written
     // `result prohibits prohibited`.
-    def isContextFunction(tpe: TypeRepr): Boolean =
-      tpe.widen.dealias.typeSymbol.fullName.matches("scala\\.ContextFunction[0-9]+")
+    def isContextFunction(tpe: Type): Boolean =
+      tpe.widen.dealias.symbol.lay(false)(_.fullName.s.matches("scala\\.ContextFunction[0-9]+"))
 
     // The account which another diagnostic given gave of a search's failure, if one did. This
     // catch-all is tried in the searches for a candidate's own requirements too, and its
     // account of one of those is not another's: it is known by its headline.
-    def specific(failure: ImplicitSearchFailure): Optional[String] =
-      harmlessly:
-        failure.asInstanceOf[dotty.tools.dotc.ast.tpd.Tree].tpe match
-          case diagnostic: dotty.tools.dotc.typer.Implicits.DiagnosticFailure =>
-            val account = diagnostic.msg.message
-            if account.contains("contextual value") then Unset else account
+    def specific(failure: Term.Failure): Optional[Text] =
+      harmlessly(failure.diagnosis).let: account =>
+        if account.s.contains("contextual value") then Unset else account
 
-          case _ =>
-            Unset
-
-    def search(repr: TypeRepr, exclusions: List[Symbol], depth: Int): Result =
-      Implicits.searchIgnoring(repr)((self ::: exclusions)*).absolve match
-        case success: ImplicitSearchSuccess =>
-          if depth == 1 then
-            remember(repr)
-            rememberAll(success.tree)
-
-          Found(t"${stenography.internal.name(repr)}", success.tree.asExpr)
-
-        case failure: ImplicitSearchFailure =>
+    def search(repr: Type, exclusions: List[Symbol], depth: Int): Result =
+      Term.search(repr, (self ::: exclusions)*) match
+        case failure: Term.Failure =>
           // A library may have a diagnostic given of its own for what was sought, which aborts
           // with an account in the words of its subject: that a case class has no such field,
           // say. The compiler keeps that account, as it keeps this one, and reports whichever
           // was given first; this catch-all is tried first, so it stands aside, and says the
-          // same. It does so at every depth: the catch-all is not expanded beneath its own
-          // search, so an account given for a requirement is met here first. One met below the
-          // first level is kept until the tree is to be reported (`emit`), since the descent
-          // is made where an abort would be caught as a tree of a shape which is not known.
-          specific(failure).let: account =>
-            if depth == 1 then report.errorAndAbort(account)
-            else if another.absent then another = account
+          // same.
+          if depth == 1 then specific(failure).let(abort(_))
 
           failure match
-            case _: dotty.tools.dotc.ast.untpd.SearchFailureIdent =>
-              missing(repr, Nil)
+            // An inline candidate fails as its expansion; what it was is the call expanded.
+            case inlined: Term.Inlined => inlined.call match
+              case call@Term.TypeApply(_, arguments*) =>
+                if call.symbol.lay(false)(_.name == t"explainMissingContext")
+                then missing(repr, Nil)
+                else
+                  val excluded = call.symbol.lay(exclusions)(_ :: exclusions)
 
-            case SafeInlined(call, bindings, body) => call match
-              case None =>
+                  Candidate
+                    ( "???",
+                      call.symbol,
+                      List(seek(arguments.head, excluded, depth + 1)) )
+
+              case _ =>
                 missing(repr, Nil)
 
-              case Some(term) => term match
-                case TypeApply(left, right) =>
-                  if term.symbol.name == "explainMissingContext"
-                  then missing(repr, Nil)
-                  else
-                    Candidate
-                      ( "???",
-                        term.symbol,
-                        List(seek(right.head.tpe, term.symbol :: exclusions, depth + 1)) )
-
-                case _ =>
-                  missing(repr, Nil)
-
-            // The `Apply @unchecked` test matches non-`Apply` trees too (the
-            // unchecked bind skips the runtime check), so a `TypeApply` — e.g.
-            // from a polymorphic given whose using-clause failed — reaches
-            // `Apply.unapply`, which throws a `MatchError`. Guard the extractor
-            // so Frontier degrades to a plain `missing` rather than crashing
-            // expansion on any tree shape it doesn't recognise.
-            case apply: Apply @unchecked =>
+            // Frontier degrades to a plain `missing` rather than crashing expansion on any
+            // tree shape it doesn't recognise.
+            case Term.Apply(function, _*) =>
               harmlessly:
-                apply match
-                  case Apply(function, arguments) =>
-                    // A given of context-function type fails as `name.apply(…)`:
-                    // the candidate is the given, and its parameter types come
-                    // from the application (where the function's type arguments
-                    // are instantiated), not from `ContextFunctionN.apply`.
-                    val (symbol, info) = function match
-                      case Select(qualifier, "apply") if isContextFunction(qualifier.tpe) =>
-                        (underlyingSymbol(qualifier), function.tpe.widen)
+                // A given of context-function type fails as `name.apply(…)`:
+                // the candidate is the given, and its parameter types come
+                // from the application (where the function's type arguments
+                // are instantiated), not from `ContextFunctionN.apply`.
+                val candidate: (Optional[Symbol], Optional[Type]) = function match
+                  case Term.Select(qualifier, name)
+                    if name == t"apply" && isContextFunction(qualifier.tpe) =>
+
+                    (underlyingSymbol(qualifier), function.tpe.widen)
+
+                  case _ =>
+                    (function.symbol, function.symbol.let(_.info))
+
+                def resolve(symbol: Symbol, methodType: Type): Missing = methodType match
+                  case Type.Polymorphic(_) =>
+                    resolve(symbol, function.tpe.simplified)
+
+                  case Type.Method(types, more) =>
+                    // A given may take its context in several clauses, as one whose
+                    // later parameters are captured by its result does: what each
+                    // requires is a requirement of the candidate, not the first's alone.
+                    def later(tpe: Type): List[Type] = tpe match
+                      case clause: Type.Method =>
+                        collectUsingClause(clause) ::: later(clause.result)
 
                       case _ =>
-                        (function.symbol, function.symbol.info)
+                        Nil
 
-                    def resolve(methodType: TypeRepr): Missing = methodType match
-                      case PolyType(_, _, _) =>
-                        resolve(function.tpe.simplified)
+                    val required: List[Type] =
+                      proscenium.List.iterator(types).toList ::: later(more)
 
-                      case MethodType(_, types, more) =>
-                        // A given may take its context in several clauses, as one whose
-                        // later parameters are captured by its result does: what each
-                        // requires is a requirement of the candidate, not the first's alone.
-                        def later(tpe: TypeRepr): List[TypeRepr] = tpe match
-                          case clause: MethodType =>
-                            val MethodType(_, types, more) = clause
-                            (if clause.isImplicit then types else Nil) ::: later(more)
+                    val requirements = required.map(seek(_, Nil, depth + 1))
+                    val candidate = Candidate(renderSymbol(symbol), symbol, requirements)
 
-                          case _ =>
-                            Nil
+                    val candidates = seek(repr, symbol :: exclusions, depth) match
+                      case Missing(_, _, candidates) => candidate :: candidates
+                      case _                         => Nil
 
-                        val required: List[TypeRepr] = types ::: later(more)
-                        val requirements = required.map(seek(_, Nil, depth + 1))
-                        val candidate = Candidate(renderSymbol(symbol), symbol, requirements)
+                    missing(repr, dedupeCandidates(candidates))
 
-                        val candidates = seek(repr, symbol :: exclusions, depth) match
-                          case Missing(_, _, candidates) => candidate :: candidates
-                          case _                         => Nil
+                  case _ =>
+                    missing(repr, Nil)
 
-                        missing(repr, dedupeCandidates(candidates))
-
-                      case _ =>
-                        missing(repr, Nil)
-
-                    resolve(info)
-
+                candidate(0).lay(missing(repr, Nil)): symbol =>
+                  candidate(1).lay(missing(repr, Nil))(resolve(symbol, _))
 
               . or(missing(repr, Nil))
 
+            // A search which found no candidate leaves nothing to say what was tried.
             case _ =>
               missing(repr, Nil)
+
+        case found =>
+          Found(t"${stenography.internal.name(repr.repr)}", found)
 
     // Convert the compiler-typed search `Result` into the format-neutral,
     // pre-rendered `Diagnostic` model the shared renderer consumes.
@@ -707,17 +635,15 @@ object internal:
 
       // The violating `Found` is labelled with the given that satisfied it,
       // which is the one the user has to remove (or guard against).
-      case Prohibited(name, Some(Found(_, expr))) =>
-        val label: Optional[Text] =
-          harmlessly:
-            val symbol = underlyingSymbol(expr.asTerm)
-            if symbol.isNoSymbol || !symbol.isTerm then Unset else renderSymbol(symbol)
+      case Prohibited(name, found) =>
+        found.lay(Diagnostic.Prohibits(name, t"absent", proscenium.Nil)): found =>
+          val label: Optional[Text] =
+            harmlessly:
+              underlyingSymbol(found.term).let: symbol =>
+                if symbol.singleton.absent then Unset else renderSymbol(symbol)
 
-        val found = Diagnostic.Found(name, label, proscenium.Nil)
-        Diagnostic.Prohibits(name, Unset, proscenium.List(found))
-
-      case Prohibited(name, None) =>
-        Diagnostic.Prohibits(name, t"absent", proscenium.Nil)
+          val violation = Diagnostic.Found(name, label, proscenium.Nil)
+          Diagnostic.Prohibits(name, Unset, proscenium.List(violation))
 
     // Build the diagnostic tree rooted at the type Frontier was asked to
     // resolve, with its tried candidates and proposed alternatives beneath it.
@@ -734,9 +660,8 @@ object internal:
     // arguments behave; `NotGiven` needs the special case below), while the
     // rendered tree becomes the authoritative message if the overall search
     // fails.
-    def emit(missing: Missing): Expr[target] =
-      another.let(report.errorAndAbort(_))
-      report.errorAndAbort(message(buildDiagnostic(missing), headline(missing)))
+    def emit(missing: Missing): Term of target =
+      abort(message(buildDiagnostic(missing), headline(missing)))
 
     // How many of a result's requirements, however deep, were found.
     def met(result: Result): Int = result match
@@ -772,10 +697,13 @@ object internal:
     // Under `-Zsemantic-diagnostics` the compiler's messages carry markup which says what
     // each part of them is, and whoever compiles is going to parse it; so the tree is written
     // in that markup too, and arrives as a tree. Otherwise it is drawn for a terminal.
-    def message(tree: Diagnostic, headline: Text): String =
+    def message(tree: Diagnostic, headline: Text): Text =
+      given context: core.Contexts.Context = quotes.absolve match
+        case quotes: scala.quoted.runtime.impl.QuotesImpl => quotes.ctx
+
       if config.Proscala.enabled(config.Proscala.SemanticDiagnostics)
-      then Diagnostic.markup(tree, headline).s
-      else Diagnostic.render(tree, headline).s
+      then Diagnostic.markup(tree, headline)
+      else Diagnostic.render(tree, headline)
 
     // `NotGiven[X]` is resolved by inverting every candidate's result
     // (`negateIfNot` in `Implicits.rank`): a failing candidate becomes
@@ -788,15 +716,15 @@ object internal:
     // falls through to `NotGiven.amb1`/`amb2`/`default`, which implement the
     // negation correctly in both directions. So a `NotGiven` at the top level
     // gets no tree; one in requirement position is unwrapped by `seek`.
-    TypeRepr.of[target] match
+    Type[target] match
       case Prohibition(_) =>
-        '{scala.util.NotGiven.value}.asExprOf[target]
+        '{scala.util.NotGiven.value}.term.narrow[target]
 
       case repr if remembered(repr) =>
         report.errorAndAbort("contextual value resolves without the catch-all")
 
       case _ =>
-        seek(TypeRepr.of[target], Nil, 1).absolve match
+        seek(Type[target], Nil, 1).absolve match
           case Found(name, _) =>
             // The search resolves without the catch-all, so the catch-all must fail
             // rather than return the found term: the inliner instantiated every open
@@ -811,7 +739,7 @@ object internal:
             val found = Diagnostic.Found(name, Unset, proscenium.Nil)
             val tree = Diagnostic.Resolving(name, Unset, proscenium.List(found))
             val headline = t"contextual value resolves without the catch-all"
-            report.errorAndAbort(message(tree, headline))
+            abort(message(tree, headline))
 
           case m: Missing =>
             emit(m)

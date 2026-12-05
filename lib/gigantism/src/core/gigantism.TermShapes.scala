@@ -37,6 +37,7 @@ import scala.reflect.TypeTest
 
 import dotty.tools.dotc.ast.tpd
 import dotty.tools.dotc.core.{Contexts, Types}
+import dotty.tools.dotc.typer.Implicits
 
 import anticipation.*
 import vacuous.*
@@ -144,6 +145,30 @@ trait TermShapes:
 
     def unapply(term: This)(using Quotes): Some[Symbol] =
       Some(wrapSymbol(term.tree.symbol(using context)))
+
+  // The shape of what `Term.search` leaves when it finds no given instance. It is not a term
+  // which can be spliced. A search which found no candidate at all leaves a bare
+  // `Term.Ident`; one which found a candidate that needs another given it could not find
+  // leaves the application of that candidate, a `Term.Apply`, or, of an inline one, a
+  // `Term.Inlined` whose `call` it is.
+  opaque type Failure <: Term = Term
+
+  object Failure:
+    given test: TypeTest[Optional[Tree], Failure] =
+      shapeTest(_.tpe.isInstanceOf[Implicits.SearchFailureType])
+
+    def unapply(term: Failure)(using Quotes): Some[Text] = Some(term.explanation)
+
+    extension (term: Failure)
+      // The compiler's account of the failure, in the words it would use to report it.
+      def explanation(using Quotes): Text =
+        term.tree.tpe.asInstanceOf[Implicits.SearchFailureType].explanation(using context).tt
+
+      // The account which a diagnostic given, one that aborts with a message of its own
+      // instead of being an instance, gave of the failure, if one was a candidate.
+      def diagnosis(using Quotes): Optional[Text] = term.tree.tpe match
+        case failure: Implicits.DiagnosticFailure => failure.msg(using context).message.tt
+        case _                                    => Unset
 
   // The shape of a term which is `new` of a type, before its constructor is applied; a new
   // instance is made with `Term.construct`.

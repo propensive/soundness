@@ -142,6 +142,16 @@ object Term extends scala.caps.Pure, TermShapes:
       case success: stock.ImplicitSearchSuccess => wrapTerm(success.tree.asInstanceOf[tpd.Tree])
       case _                                    => Unset
 
+  // What the same search leaves: the given instance, or, where there is none, a
+  // `Term.Failure`, which is as much of one as the compiler had put together when it gave up.
+  def search(tpe: Type, ignoring: Symbol*)(using quotes: Quotes): Term =
+    import quotes.reflect as stock
+    val ignored = List.iterator(ignoring).map(_.raw.asInstanceOf[stock.Symbol]).toList
+
+    stock.Implicits.searchIgnoring(tpe.rawType.asInstanceOf[stock.TypeRepr])(ignored*) match
+      case success: stock.ImplicitSearchSuccess => wrapTerm(success.tree.asInstanceOf[tpd.Tree])
+      case failure                              => wrapTerm(failure.asInstanceOf[tpd.Tree])
+
   // The compiler's account of why the same search finds no given instance — that there is
   // none, that two are ambiguous, that one was found which needs another that is missing — in
   // the words it would use to report it; and nothing, where the search finds one.
