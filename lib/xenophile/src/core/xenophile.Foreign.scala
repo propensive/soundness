@@ -81,13 +81,14 @@ object Foreign extends prophesy.Completable:
 
     import quotes.reflect.*
 
-    val members = Xenophile.refinements(receiver).to(Map)
+    // A completion engine gives the receiver as the stock API has it.
+    val members = Xenophile.refinements(gigantism.Type(receiver)).to(Map)
 
     members(t"Topic").lay(Nil): topicRepr =>
       members(t"Origin").lay(Nil): originRepr =>
         members(t"Locus").lay(Nil): locusRepr =>
           (topicRepr.dealias, locusRepr.dealias) match
-            case (ConstantType(StringConstant(topic)), ConstantType(StringConstant(locus))) =>
+            case (gigantism.Type.Constant(topic: String), gigantism.Type.Constant(locus: String)) =>
               Xenophile.definitions(originRepr, locus.tt)(topic.tt).lay(Nil): prototypes =>
                 prototypes.to[List].order(_(0).s).map: (name, prototype) =>
                   // The `Optional` parameter list is bound to a typed local before it is read

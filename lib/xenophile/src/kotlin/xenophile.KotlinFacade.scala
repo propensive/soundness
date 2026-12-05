@@ -59,11 +59,18 @@ import rudiments.sortingAlgorithms.timsort
 // results into `Optional`s. `kotlin.String` results become `Text`; other Kotlin-typed results
 // wrap as further facades.
 object KotlinFacade:
+  // `Xenophile.refinements` is Gigantism's, and this engine is still written against the stock
+  // API (see the report): the type members of a refinement, as the stock API has them.
+  private[xenophile] def refinements(using quotes: Quotes)(repr: quotes.reflect.TypeRepr)
+  :   scala.collection.immutable.Map[Text, quotes.reflect.TypeRepr] =
+
+    Xenophile.refinements(gigantism.Type(repr)).view.mapValues(_.repr).toMap
+
   // The full applied Scala type of the facade's underlying value, from its `Transport`.
   private def transport(using quotes: Quotes)(self: Expr[Facade]): quotes.reflect.TypeRepr =
     import quotes.reflect.*
 
-    val recorded = Xenophile.refinements(self.asTerm.tpe.widen).to(Map)(t"Transport").or:
+    val recorded = refinements(self.asTerm.tpe.widen).to(Map)(t"Transport").or:
       halt(m"the facade does not record its underlying type")
 
     // The companion of a Kotlin class, a nested Java class reached through a static field, can
@@ -263,7 +270,7 @@ object KotlinFacade:
     val stringy = TypeRepr.of[String] <:< target || target =:= TypeRepr.of[CharSequence]
 
     val transported =
-      Xenophile.refinements(argument.tpe.widen).to(Map)(t"Transport").lay(false)(_ <:< target)
+      refinements(argument.tpe.widen).to(Map)(t"Transport").lay(false)(_ <:< target)
 
     val direct = argument.tpe.widen <:< target || (textual && stringy) || transported
 
@@ -1491,7 +1498,7 @@ object KotlinFacade:
 
     // A concrete-scrutinee match rather than an Optional combinator: an inline lambda
     // whose arms are quote literals crashes pickleQuotes (the aviation.internal caveat).
-    Xenophile.refinements(self.asTerm.tpe.widen).get(t"Transport") match
+    refinements(self.asTerm.tpe.widen).get(t"Transport") match
       case scala.None => '{$self.raw}
 
       case scala.Some(transport) =>

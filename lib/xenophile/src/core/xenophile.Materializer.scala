@@ -32,7 +32,10 @@
                                                                                                   */
 package xenophile
 
-import scala.quoted.*
+import scala.quoted.Quotes
+
+import gigantism.*
+import prepositional.*
 
 // The terminal step of a foreign call: turning a navigation into the tree that performs it. The
 // steps before it — peeling the navigation apart, and checking it against the ecosystem's
@@ -45,4 +48,4 @@ import scala.quoted.*
 // on the classpath reflectively — so it depends on none of them, and the single `call`
 // extension can live here rather than being duplicated once per backend.
 trait Materializer:
-  def materialize[result: Type](self: Expr[Foreign])(using Quotes): Expr[result]
+  def materialize[result: Lucid](self: Term of Foreign)(using Quotes): Term of result
