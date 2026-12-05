@@ -1,0 +1,679 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 14b7ea2cc44022971599f7702adf9185
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1e79e4695b1c25aa085ae9689953b275
++ info   rekaman dan named tuple yang field-nya diberi tipe dari skema yang dibaca saat kode dikompilasi
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 1e8127f8c079d09919e45f48bafacc90
++     _Polyvinyl_ adalah mesin penyedia tipe di balik rekaman berbasis skema milik Soundness.
++     Sebuah **spesifikasi** — objek yang memperluas `Specification` — membaca sebuah skema (JSON
++     Schema, XML Schema, dokumen skema TEL, definisi tabel sebuah basis data) sementara kode yang
++     memanggilnya dikompilasi, dan metode `record` serta `tuple`-nya mengubah data mentah menjadi
++     nilai yang field-fieldnya memiliki tipe persis seperti yang dideklarasikan skema.
++     `record.name` lolos pemeriksaan tipe sebagai `Text` dan `record.nope` tidak dapat
++     dikompilasi, tanpa ada kelas Scala yang ditulis untuk mencerminkan skema itu.
+
+@ 0 1 0 0834dd4adcd801ed166db1a53f6f5320
++     Bagian-bagiannya tersusun seperti ini:
+
+@ 0 10 0 0664c3fe8a052e101a4bf2b07848130c
++     - sebuah `Specification` menyediakan skema sebagai list berurutan berisi
++       `Specification.Member`, dan sejumlah kecil primitif atas data yang mendasarinya: `access`,
++       `absent`, dan `repeated`, dan untuk format yang lebih kaya `entries`, `kind`, `elements`, dan
++       `pairs`;
++     - setiap `Specification.Member` adalah `Specification.Member.Value` (sebuah skalar, yang
++       disebut dengan label tipe), `Specification.Member.Record` berisi anggota-anggota lebih
++       lanjut, atau `Specification.Member.Union` berisi alternatif-alternatif, dan membawa sebuah
++       `Specification.Multiplicity`: `One`, `Optional`, `Many`, atau `Keyed`;
++     - instans `Intensional` untuk setiap label tipe menyatakan tipe Scala apa yang menjadi wujud
++       sebuah skalar dan bagaimana satu nilainya dibaca; pembacaan `Intensional.Fallible` dapat
++       gagal;
++     - makro `record` dan `tuple` menyatukan semua ini menjadi penghalusan struktural dari
++       `Record`, yang dibaca secara malas, atau menjadi named tuple, yang dibaca secara segera.
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 0 1 0 1a8ec18672c39e03185024ae675e9c25
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 0312b5b1490cf40113dea322c192b2c9
+
+% 0 1 0 138e6f155c61d06f1b614e1acbe56630
+
+% 0 1 0 16e2f0b08bc444f40dc50acffb8c9a1a
+
+% 0 1 0 1854204de30aae1f097a5db828bd42ba
+
+% 0 1 0 1b06eaaee677f79211fa8f98f2a2ea36
+
+% 0 1 0 096cd005e507031b151f4a286aabfd00
+
+% 0 1 0 1e5b4ee5df4d29d0134b95df1bdea303
+
+% 0 1 0 0b5cc8f746dd9f3c0fd26f43b2590475
+
+% 0 1 0 1e1efd36401482cc05976ff2fb8d3853
+
+% 0 1 0 0c09b282f14c934105380f2d61776caf
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 3 0 0ecc7b9abca2d9ef19bb1a3bfec72653
++     Spesifikasi-spesifikasi konkret tinggal bersama format-formatnya: `Json.Provider` di jacinta,
++     `Xml.Provider` di xylophone, `Tel.Provider` di stratiform, dan `record()` milik klien
++     OpenAPI. Polyvinyl sendiri tidak mengetahui apa pun tentang format mana pun.
+
+@ 0 5 0 13814946ae99b7081ff36a8c97741498
++     **Urutan kompilasi.** Makro mengevaluasi objek spesifikasi sementara lokasi pemanggilan
++     dikompilasi, dengan memuat kelasnya melalui classpath kompiler, sehingga objek itu harus
++     dikompilasi sebelum kode yang memanggil `record` atau `tuple`-nya: deklarasikan ia dalam
++     berkasnya sendiri. Kompiler mengurutkan berkas-berkas terpisah dalam satu kali kompilasi
++     untuk keperluan ini, dengan menangguhkan unit yang memanggil sampai objek itu dihasilkan;
++     satu berkas yang memuat keduanya tidak dapat diurutkan.
+
+@ 0 7 0 03d6defeebaf71970d29dcf683434708
++     Pustaka ini memiliki satu set sumber yang diterbitkan, `polyvinyl.core`, yang dikompilasi
++     untuk setiap platform dan diekspor sepenuhnya ke payung `soundness`: `Intensional`,
++     `Specification.Member`, `Specification.Multiplicity`, `Record`, dan `Specification`. Komponen
++     kedua, `polyvinyl.fixtures`, bersifat internal dan tidak diterbitkan: ia memuat
++     spesifikasi-spesifikasi tes (`TreeProvider` atas tipe dokumen `Tree` yang kecil, dan objek
++     seperti `PersonRecords` dan `ShapeRecords`) yang harus dikompilasi sebelum lokasi
++     pemanggilannya di dalam tes, dan merupakan contoh lengkap yang ringkas dari sebuah
++     `Specification` yang utuh.
+
+@ 0 2 0 1f1a10506a35df8b0632f87cc55271e9
++     Rekaman adalah sebuah `Selectable`, sehingga kode yang membaca rekaman sebaiknya tidak
++     diperiksa capture-nya: di bawah pemeriksaan capture, memilih field `Text` dari `Record` yang
++     diperhalus saat ini ditolak.
+
+% 0 1 0 0aa68fcad3c751a111ec846d97a35e0a
+
+% 0 1 0 0dca070edc2c86bf1112695f8698ddca
+
+% 0 1 0 16187f063511b01604dea561fe643b12
+
+% 0 1 0 1c71f6f59de9a0780d892be6fd794b68
+
+% 0 1 0 021cb88f010b1f73025cf2443a5423e4
+
+@ 0 1 0 100beaa20e60510717c444d34cb67290
++ entry .Specification   penyedia tipe atas satu format dokumen: skema sebagai `#fields`, dan primitif-primitif pembacaan
+
+% 1 1 0 1fbc5970b762e715016eccc2ebfd7252
+
+@ 0 3 0 1c5fa61f0dee663c0a0aa9d890177dc1
++       `Specification` adalah objek asal sebuah tipe rekaman berbasis skema. Spesifikasi konkret
++       adalah sebuah `object` (biasanya memperluas kelas penyedia milik sebuah format, seperti
++       `Json.Provider`) yang menyatakan:
+
+@ 0 6 0 011e8977a78be7b000563b4ea5d5da64
++       - `#Origin`, tipe data mentahnya (`Json`, `Xml`, `Tel`), dan `#Form`, tipe penanda yang
++         menjadi tempat instans-instans `Intensional`-nya ditemukan;
++       - `#Failure`, galat yang dapat menggagalkan field mana pun saat dibaca;
++       - `#fields`, skemanya, sebagai list berurutan berisi `Member` bernama;
++       - primitif `#access`, `#absent`, dan `#repeated`, serta, bila formatnya memilikinya,
++         `#required`, `#entries`, `#kind`, `#elements`, `#pairs`, dan `#unoffered`.
+
+@ 0 4 0 007b8cd4c0642f4805e9307f2f7ce837
++       Dengan itu ia sudah memiliki `#record` dan `#tuple` tanpa perlu mendeklarasikan apa pun
++       lagi: keduanya `transparent inline`, diekspansi di tempat keduanya dipanggil dengan objek
++       spesifikasi sebagai receiver, sehingga makro menemukan objek itu melalui tipenya, memuatnya,
++       dan mengevaluasi `#fields`-nya. Karena itu objek tersebut harus dikompilasi sebelum kode
++       yang memanggilnya, dalam berkasnya sendiri.
+
+% 2 1 0 1ba2a1518413244d046144d495162184
+
+% 3 1 0 115a10cc3936fbe71a094491ee1e4fbc
+
+% 0 1 0 060c8756c5bc68ed03ef8b25b8228dda
+
+% 0 1 0 0b1657291b3efd4d0c5ac8aed6ec388b
+
+% 0 1 0 1fca43ca7261d78c05f46113f329e024
+
+% 0 1 0 0bc89da13a281f5d0a9d1813da65509c
+
+% 0 1 0 19cd78cf64ddf0201e9e5979281cca0b
+
+% 0 1 0 144ffbf443339eba1b39755e26d7410b
+
+% 0 1 0 18f5109599ebad670609d5653e74b597
+
+% 0 1 0 0c4026e4f15aef1514c17d49cf3d3754
+
+% 0 1 0 10234c844f7d73da0b755346d7aefc15
+
+% 0 1 0 12057c34d6bf407a097383a6c4098455
+
+% 0 1 0 1c2e2c134f494a6d1bc2d88ff3d7774d
+
+% 0 1 0 07b4b179c928eee30d3a5756aac40de3
+
+% 0 1 0 13d8ae79615cd9e517477034f73bfee9
+
+% 0 1 0 05042ad12966d193132c46df4bffd617
+
+% 0 1 0 047c59d1efb5309b0c5c45ecfd713942
+
+% 0 1 0 0711717e7789638f1ecefd9bd3906c58
+
+% 0 1 0 1eb3f0e0b5f7491d17ea9c45f88a172f
+
+% 0 1 0 064fc1ca2eee24a4068cf5e62c9a03e0
+
+% 0 1 0 028eb5f288598e2c15416a39418d0873
+
+% 0 1 0 1bd02338c9ee809209f8c3e9ce5c32f3
+
+% 0 1 0 09309df4f1d70f38003a2ee87aba12a1
+
+% 0 1 0 15436800a5b04cd91b753b845975dcf0
+
+% 0 1 0 10f0bbaeb36ee2851a58b00a0ae48660
+
+% 0 1 0 1b7e8e262e48d1d719ca96e099015f99
+
+% 1 1 0 02e618c23026e3680fa1de89cdbc137c
+
+@ 0 4 0 0643bd446b3c111e04aca73da73e8bf8
++       Dengan itu, `object People extends TreeProvider(List(t"name" -> Member.Value(t"text")))`,
++       di berkas lain, menjadikan `People.record(tree).name` sebuah field bertipe `Text`. Instans
++       `Intensional` tinggal di objek pendamping tipe `#Form`, sehingga ditemukan tanpa impor.
+
+@ 0 3 0 0a234a897cd99b70160f71d983b0ef53
++       Skema yang tidak dapat dibaca dimunculkan dari `#fields` sebagai `Specification.Error`, yang
++       dilaporkan makro sebagai galat kompilasi di lokasi pemanggilan, sebagaimana makro
++       melaporkan field yang label tipenya tidak memiliki instans `Intensional`.
+
+% 1 1 0 17be0a99ef75a7420098461be2fa466c
+
+% 0 1 0 006eef61ad47c1da151826df85d6b981
+
+% 0 1 0 14c25f9bf061344b034538f2863046cc
+
+@ 0 1 0 11417341a0d8ec3d0c3a414c426b82f2
++   entry .Error   skema yang tidak dapat dibaca: dilaporkan sebagai galat kompilasi di tempat `record` atau `tuple` dipanggil
+
+% 1 1 0 0847baaf210a3918063f4ddc85607ac8
+
+@ 0 25 0 167a28d77d14351c1fd87b6bd721d4cb
++         _the specification could not be read because `detail`_. Dimunculkan oleh `#fields`
++         sebuah spesifikasi ketika skemanya tidak dapat diurai atau disusun — dokumen yang cacat,
++         referensi yang tidak dapat di-resolve. Makro `record` dan `tuple` membaca field-field di
++         bawah taktik yang menghentikan kompilasi, sehingga galat itu muncul sebagai galat
++         kompilasi di lokasi pemanggilan, bukan pada waktu eksekusi.
++     entry #detail   apa yang salah dengan skema itu
++   entry .Raising   spesifikasi yang membaca dari `origin` dalam `form`, yang field-fieldnya gagal dengan `failure`
++       `Specification.Raising[form, origin, failure]` adalah `(Specification in form from origin) {
++       type Failure = failure }`: tipe sebuah objek spesifikasi sebagaimana dirujuk oleh makro,
++       digunakan oleh `.recordExpansion` dan `.tupleExpansion`.
++   entry .record   implementasi makro di balik `Specification#record`
++       Tidak dipanggil secara langsung: `#record` pada objek spesifikasi men-splice ini, yang
++       menemukan objek itu dari tipe singleton-nya, mengevaluasi `#fields`-nya, dan membangun tipe
++       `Record` yang diperhalus beserta transformasi yang dipakai untuk membaca field-fieldnya. Ia
++       berhenti dengan _record and tuple can only be called on a specification object_ ketika
++       receiver-nya bukan sebuah objek.
++   entry .tuple   implementasi makro di balik `Specification#tuple`
++       Tidak dipanggil secara langsung: `#tuple` pada objek spesifikasi men-splice ini. Ia
++       membangun tipe named tuple dan kode yang membaca setiap field sekaligus, dan berhenti dengan
++       _the tuple's fields may raise `Failure`, but no Tactic for it is in scope_ ketika tidak ada
++       `Tactic[Failure]` yang ditemukan di lokasi pemanggilan.
++   entry .recordExpansion   tipe `Record` yang diperhalus beserta transformasinya, dari list field yang eksplisit
++       Untuk makro pustaka lain yang sudah memegang field-field dari sebagian dokumen — misalnya
++       skema respons di dalam sebuah dokumen OpenAPI — dan objek spesifikasi yang hanya
++       menyediakan primitif-primitif format serta instans-instans `Intensional`. Ia mengembalikan
++       tipe `Record` yang diperhalus dan transformasi yang diteruskan ke `#build`. Berjalan di dalam
++       makro, di bawah `Quotes`.
++   entry .tupleExpansion   tipe named tuple dan fungsi yang membangunnya, dari list field yang eksplisit
++       Seperti `.recordExpansion`, untuk bentuk named tuple: ia mengembalikan tipe named tuple dan
++       kode yang membaca nilai bertipe origin ke dalamnya. Berjalan di dalam makro, di bawah
+
+% 0 1 0 196e2589d01345b90648403dd713f140
+
+@ 0 68 0 142e0623eb30881f0371f08872fa5273
++   entry #Origin   tipe data mentah yang dibaca spesifikasi, seperti `Json` atau `Xml`
++   entry #Form   tipe penanda yang menjadi tempat instans-instans `Intensional` milik spesifikasi ditemukan
++       Instans untuk label tipe `"text"` adalah sebuah `"text" is Intensional in Form from Origin
++       to Text`. Biasanya `Form` adalah kelas penyedia itu sendiri, sehingga instans-instansnya
++       tinggal di objek pendampingnya dan ditemukan melalui cakupan implisit.
++   entry #Failure   galat yang dapat menggagalkan setiap field saat dibaca
++       Nilai wajib yang tidak ada, nilai dengan jenis yang salah, nilai yang melanggar batasan
++       skema. Field sebuah rekaman bertipe `Record.Field[result, Failure]`, sehingga setiap akses
++       membutuhkan `Tactic[Failure]`, dan pemanggil dapat mengumpulkan setiap masalah dalam sebuah
++       dokumen di bawah satu taktik (dengan `validate` dan `track`, satu `venture` per field).
++       Setiap instans `Intensional.Fallible` yang digunakan spesifikasi harus memunculkan
++       `Failure` atau subtipenya.
++   entry #fields   skemanya: field-field rekaman secara berurutan, masing-masing sebuah nama dan sebuah `Member`
++       Dievaluasi oleh makro sementara lokasi pemanggilan dikompilasi. Anggota-anggota sebuah
++       rekaman tidak berurutan, tetapi elemen-elemen named tuple mengikuti urutan ini. Skema yang
++       tidak dapat dibaca memunculkan `Specification.Error`, yang menjadi galat kompilasi.
++   entry #access   nilai sebuah field bernama di dalam sebuah nilai, atau sentinel untuk field yang tidak ada
++       Primitif yang dipakai untuk mengambil setiap field `Multiplicity.One` dan
++       `Multiplicity.Optional`: properti objek JSON, anak elemen XML yang berlabel field itu. Field
++       yang tidak ada bukan galat di sini; ia adalah nilai yang baginya `#absent` bernilai benar.
++   entry #absent   apakah nilai yang dikembalikan `#access` mewakili field yang tidak ada
++       Field `Optional` bernilai `Unset` di mana ini benar.
++   entry #repeated   setiap nilai sebuah field yang membawa berapa pun banyaknya, dalam urutan dokumen
++       Primitif di balik `Multiplicity.Many`: elemen-elemen array JSON, atau setiap saudara dengan
++       kata kunci field itu dalam format yang mengulang field. Field yang tidak ada tidak memiliki
++       nilai sama sekali.
++   entry #required   nilai sebuah field yang wajib ada, gagal di mana format menyatakannya demikian
++       Diterapkan pada field yang dibaca di bawah `Multiplicity.One`. Secara bawaan ia
++       mengembalikan nilai apa adanya, dan instans `Intensional` milik field itu yang menghadapi
++       nilai yang tidak ada; sebuah spesifikasi meng-override-nya untuk memunculkan `#Failure`-nya
++       bagi field wajib yang tidak ada.
++   entry #entries   nilai-nilai field berkunci berdasarkan nama, untuk `Multiplicity.Keyed`
++       Format yang memiliki kamus meng-override ini; secara bawaan ia memicu panic dengan _this
++       specification has no keyed fields_, sehingga anggota berkunci hanya dapat dipakai di mana
++       ini di-override.
++   entry #kind   jenis sebuah nilai, yang dipakai `Member.Union` untuk memilih alternatifnya
++       `t"leaf"`, `t"node"`, `t"string"`, `t"array"`: nama apa pun yang diberikan spesifikasi
++       kepada bentuk-bentuk yang dapat diambil nilainya, sesuai dengan jenis-jenis yang menjadi
++       kunci alternatif-alternatif union-nya. Secara bawaan ia memicu panic dengan _this
++       specification has no unions_.
++   entry #elements   elemen-elemen sebuah nilai yang sendirinya merupakan urutan, untuk alternatif `Many` dari sebuah union
++       Secara bawaan ia memicu panic dengan _this specification has no unions_.
++   entry #pairs   nilai-nilai bernama di dalam sebuah nilai yang sendirinya merupakan kamus, untuk alternatif `Keyed`
++       Secara bawaan ia memicu panic dengan _this specification has no unions_.
++   entry #unoffered   gagal untuk nilai sebuah union yang jenisnya tidak ditawarkan oleh alternatif mana pun
++       Menerima jenis nilai itu dan jenis-jenis yang ditawarkan. Sebuah spesifikasi
++       meng-override-nya untuk memunculkan `#Failure`-nya; secara bawaan ia memicu panic dengan
++       _the value's kind, `kind`, is none the union offers_.
++   entry #Context   konteks tempat anggota-anggota sebuah rekaman dibaca, untuk spesifikasi yang sumbernya tidak berada di dalam nilai-nilainya
++       Misalnya sebuah berkas yang terbuka, yang oleh rekaman hanya ditunjukkan tempat mencarinya.
++       Rekaman yang dibuat oleh `Specification.recordWith` meminta sebuah konteks di mana pun
++       sebuah anggota dipilih, selain sebuah `Tactic`, dan meneruskannya ke `#accessWith`,
++       `#repeatedWith`, `#entriesWith`, dan `#series`. Konteks itu dilacak ke mana pun ia
++       diteruskan, sehingga tipe yang disebut tidak perlu menyatakan bahwa ia sebuah kapabilitas,
++       dan boleh saja merupakan kapabilitas. Spesifikasi tanpa konteks membiarkannya tidak
++       terdefinisi.
++   entry #accessWith   `#access`, dalam sebuah konteks
++       Yang dipakai rekaman buatan `recordWith` untuk mengambil sebuah field. Secara bawaan ia
++       adalah `#access`.
++   entry #repeatedWith   `#repeated`, dalam sebuah konteks
++   entry #entriesWith   `#entries`, dalam sebuah konteks
++   entry #Series   koleksi yang menjadi wujud anggota bermultiplisitas `Series` saat dibaca
++       Tipe milik spesifikasi itu sendiri, atas konteks yang dipakai untuk membuat rekaman dan atas
++       tipe sebuah elemen.
++   entry #series   membuat koleksi sebuah anggota `Series`, dari fungsi yang membaca satu elemen
++       Fungsi itu diterapkan pada sebuah nilai, sebuah konteks, dan sebuah taktik, dan merupakan
++       apa yang akan diterapkan makro pada setiap elemen anggota `Many`. Koleksi menyimpannya dan
++       membaca sebuah elemen ketika diminta, dalam konteks apa pun yang diberikan kepadanya saat
++       itu. Secara bawaan ia memicu panic dengan _this specification has no series_.
++   entry #build   membungkus sebuah nilai dan transformasi field sebagai `Record`
++       Dipanggil oleh kode hasil generasi untuk setiap rekaman dan rekaman bersarang; secara
++       bawaan `Record(data, transform)`. Transformasinya adalah fungsi murni, karena rekaman
++       menyimpannya.
++   entry #record   rekaman yang dibaca secara malas atas sebuah nilai, diperhalus dengan satu anggota bertipe untuk setiap field
+
+% 1 1 0 007c1cb5af8091181fa8a2dcd1c3bee1
+
+@ 0 5 0 0ace6e003780f2c40d20dcd62c1303ce
++         `spec.record(value)` dideklarasikan mengembalikan `Record`, tetapi karena ia `transparent
++         inline`, panggilannya memiliki penghalusan struktural darinya: untuk skema dengan tiga
++         field, `Record { def age: Record.Field[Int, Failure]; def name: Record.Field[Text,
++         Failure]; def employed: Record.Field[Boolean, Failure] }`. Field yang tidak ada dalam skema
++         tidak dapat dikompilasi.
+
+@ 0 4 0 0f0ccf862cb718ca002fa23107baa166
++         Rekaman memegang nilai mentah dan membaca sebuah field setiap kali field itu dipilih,
++         sehingga field yang cacat baru diketahui ketika dibaca, dan field yang dibaca dua kali
++         dikonversi dua kali. Setiap akses field gagal melalui `Tactic[Failure]` dalam cakupan di
++         tempat field itu dipilih.
+
+% 2 1 0 00b4976bd926d33f125bbe7a3b261d25
+
+% 3 1 0 121a94869cd2721e1c6bc9283d4d2795
+
+% 4 1 0 1b812c3e122227de031c36ab55c04c88
+
+% 5 1 0 0c049e0247be77a104c3e9a14e6fb743
+
+% 6 1 0 13088df6c7d6fe6612ce9be68d700b80
+
+% 8 1 0 1b7d57d6d97740ba037a948ee7ae747d
+
+% 0 1 0 1cda08154806309318f088b013407e3d
+
+% 0 1 0 115eaaba5cfad25b03899f5c860e1633
+
+% 1 1 0 0b0653c6fead68b00ec26d7ca826325e
+
+@ 0 3 0 090a62edb826260e1766500faf3935ae
++         `Member.Record` bersarang menjadi rekaman bersarang, anggota `Many` menjadi `List`,
++         anggota `Optional` menjadi `Optional`, dan anggota `Keyed` menjadi `Map[Text, _]`.
++   entry #tuple   named tuple yang dibaca secara segera atas sebuah nilai, satu elemen per field dalam urutan skema
+
+% 1 1 0 04ff8b7e8e4fffdc103afc65640b8d0f
+
+@ 0 4 0 068792a01a52975b110004e26bbc90ba
++         `spec.tuple(value)` membaca setiap field sekaligus, ketika tuple dibangun: field yang
++         cacat menggagalkan konstruksi entah field itu pernah dipakai atau tidak, sehingga
++         elemen-elemennya memiliki tipe polosnya (`Int`, bukan `Record.Field[Int, Failure]`) dan
++         sebuah `Tactic[Failure]` harus ada dalam cakupan pada pemanggilan, yang tidak dapat
++         dikompilasi tanpanya.
+
+% 2 1 0 144c0768ca524bac028923e839dba54e
+
+% 3 1 0 06ba25ec2e8a8c3217e76e5bc362fdf0
+
+% 4 1 0 13d43eeecb193f8402c6c3c541c6a8ea
+
+% 5 1 0 0955b589a9f2bd2e1190d731f0f31e3a
+
+% 6 1 0 16036521f1651df404cfc8b1dce7ebf0
+
+% 8 1 0 1b9a71e35d0c4ef415b26a2d0454a5ae
+
+% 0 1 0 0acaa67d173345b31443c58194348e1b
+
+% 0 1 0 08b852a2f56771a90983bd9b2cafa156
+
+% 0 1 0 13776354efa1c93a1177916e170d9cc7
+
+% 1 1 0 0e37fdffe4f28a300b8a7f8060880544
+
+@ 0 2 0 01bef1c5f4bc78bf12e2bec4159f883d
++         Anggota rekaman bersarang menjadi named tuple bersarang, dan alternatif rekaman dari sebuah
++         union juga menjadi tuple bersarang.
+
+@ 0 1 0 18b4a4cafca3ead31a9fea0dfff7f8ec
++   entry .Member   satu field dalam skema sebuah spesifikasi: skalar, rekaman bersarang, atau union
+
+% 1 1 0 0b3bf64a5abea3e600d45492aafce34d
+
+@ 0 2 0 1f9074e137c197b3002eca37ca7ca304
++         `#fields` sebuah spesifikasi adalah list berisi `Member` bernama, dalam urutan yang diikuti
++         elemen-elemen named tuple. Ada tiga jenis:
+
+@ 0 8 0 0dd6d23bbeded09815af083f0e62ce73
++         - `Member.Value(fieldType, params, multiplicity)`: sebuah skalar, dibaca oleh instans
++           `Intensional` untuk label `fieldType` (`t"text"`, `t"integer"`), yang menerima `params`
++           (sebuah batas, sebuah pola) apa adanya;
++         - `Member.Record(fields, multiplicity)`: rekaman bersarang berisi anggota-anggota lebih
++           lanjut, dibaca dari nilai milik field itu sendiri oleh spesifikasi yang sama;
++         - `Member.Union(alternatives, multiplicity)`: alternatif-alternatif, masing-masing berkunci
++           jenis nilai (sebagaimana dilaporkan `Specification#kind`) yang memilihnya, dibaca sebagai
++           union Scala dari tipe-tipenya.
+
+@ 0 2 0 0b04922c9a4ab46217a4e5443f26f0f3
++         Masing-masing membawa sebuah `Multiplicity`, secara bawaan `One`, yang ditetapkan dengan
++         `#optional`, `#many`, dan `#keyed`.
+
+% 2 1 0 1468f666ba2632571dbec997dde2ab02
+
+% 0 1 0 10c83641e9ec49e30ab13c21bd7364fd
+
+% 1 1 0 0207a0cab5a7499a0bf4506eda1da0fb
+
+% 0 1 0 1e2fb9f2e29dd9980021853d34359368
+
+% 0 1 0 00343613fc5ffbdb100127d9a55f59d4
+
+% 1 1 0 00194a939c0357f71032585ee6ef9920
+
+% 0 1 0 12d529a03583becd0c5333702ab09647
+
+% 0 1 0 1956b32af6bb29250457fd2299849140
+
+% 1 1 0 1a382d4db2b976b11296eccb33aef446
+
+% 0 1 0 1166592741ffe09d0f8f67dffc4d3dff
+
+% 0 1 0 13d778ec4e5f83e40a7591aa293dec73
+
+% 1 1 0 1684f67196560de702b99859d6bef2d4
+
+% 0 1 0 124ba4f248340fc20e682d26dbade710
+
+% 0 1 0 01695ae756265dff093df446e8aa7709
+
+% 1 1 0 153518dd4f7d1c101037f60f366e8f67
+
+% 0 1 0 0845c0ee572c6b540865f9198bb5388f
+
+% 0 1 0 1b3bc51b641e4a581eff98734477948e
+
+% 0 1 0 1dd3a30aa1df9d420cddbf3ca2e46bc4
+
+% 1 1 0 196098c5347c0bac0aa5f2d272740a99
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+@ 0 3 0 14317d5ff51da6a40af8640b5aa32b96
++         Alternatif sebuah union boleh membawa multiplisitasnya sendiri, sehingga union dengan satu
++         alternatif menyarangkan satu multiplisitas di dalam yang lain (`List[List[Text]]`); sebuah
++         `Member` sendiri hanya membawa satu.
+
+% 0 1 0 0a6c368f0b21219e1265105d86c78017
+
+% 0 1 0 1a199b8b1cd93f121f0f321014da98af
+
+@ 0 4 0 143438ebdb3d5af2035a8f09d13a071c
++     entry .Value   field skalar, dibaca oleh instans `Intensional` untuk label tipenya
++       entry #fieldType   label tipe, seperti `t"text"`, yang dipakai untuk menemukan instans `Intensional` milik field itu
++           Instans dikunci dengan label yang persis: `t"Text"` tidak menemukan instans untuk
++           `"text"`, dan label tanpa instans merupakan galat kompilasi, _could not find an
+
+% 0 1 0 152e2c7431dd489712f7863bb5d60035
+
+@ 0 7 0 090b64e6a1cd29711961e1e1b3aa89c6
++       entry #params   parameter-parameter anggota itu, diteruskan apa adanya ke instansnya
++           Misalnya sebuah batas atau sebuah pola, untuk instans yang dibuat dengan
++           `Intensional.parametric`.
++       entry #multiplicity   berapa banyak nilai yang dibawa field itu
++     entry .Record   rekaman bersarang berisi anggota-anggota lebih lanjut
++       entry #fields   field-field rekaman bersarang itu, secara berurutan
++       entry #multiplicity   berapa banyak rekaman bersarang yang dibawa field itu
++     entry .Union   field yang nilainya dapat mengambil salah satu dari beberapa bentuk, dipilih berdasarkan jenisnya
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 20 0 1c273ff4b56e8b440b76f9f0c8d00c9a
++           Setiap alternatif berkunci jenis (`Specification#kind`) nilai yang memilihnya, dan field
++           itu dibaca sebagai union dari tipe-tipe alternatifnya (`Text | List[Text]`). Nilai yang
++           jenisnya tidak ditawarkan alternatif mana pun diteruskan ke
++           `Specification#unoffered`. Dalam sebuah tuple, alternatif rekaman menjadi named tuple
++           bersarang.
++       entry #alternatives   setiap alternatif, berkunci jenis nilai yang memilihnya
++       entry #multiplicity   berapa banyak nilai yang dibawa field itu
++     entry #multiplicity   berapa banyak nilai yang dibawa field itu
++     entry #of   anggota ini dengan multiplisitas lain
++     entry #optional   anggota ini dibaca sebagai `Optional`, `Unset` di mana nilainya tidak ada
++     entry #many   anggota ini dibaca sebagai `List` berisi berapa pun banyaknya nilai
++     entry #keyed   anggota ini dibaca sebagai `Map[Text, _]` berisi nilai-nilai yang masing-masing bernama
++     entry #series   anggota ini dibaca sebagai koleksi milik spesifikasi itu sendiri, elemen demi elemen
++   entry .Multiplicity   berapa banyak nilai yang dibawa sebuah field: satu, paling banyak satu, berapa pun, atau berapa pun berdasarkan nama
++       `One` membaca tepat satu nilai, melalui `Specification#access` dan `Specification#required`;
++       `Optional` membaca paling banyak satu, sebagai `Optional` yang bernilai `Unset` di mana
++       `Specification#absent` bernilai benar; `Many` membaca berapa pun banyaknya, sebagai `List`,
++       melalui `Specification#repeated`; dan `Keyed` membaca berapa pun banyaknya yang
++       masing-masing bernama, sebagai `Map[Text, _]`, melalui `Specification#entries`. `Series`
++       membaca berapa pun banyaknya sebagai koleksi milik spesifikasi itu sendiri, yaitu
++       `#Series`-nya, yang dibuat oleh `Specification#series`, yang membaca sebuah elemen hanya
++       ketika diminta; ia ditujukan bagi spesifikasi yang dibaca dalam sebuah `#Context`.
+
+@ 0 3 0 1a386b3bd90c18f41fd2115afe0f2098
++       Makro menerapkan multiplisitas itu sendiri, sehingga instans `Intensional` hanya
++       menggambarkan satu nilai, dan spesifikasi tidak menyatakan apa pun lagi tentang
++       opsionalitas atau pengulangan. Sebuah `Member` menerimanya dengan `#of`, atau `#optional`,
++       `#many`, dan `#keyed`.
+
+@ 0 1 0 05b2f7a22824f92f09a5ddf9f99bc5a7
++ entry .Record   nilai yang field-fieldnya diberi tipe oleh sebuah spesifikasi, dibaca secara malas dari data yang mendasarinya
+
+% 1 1 0 01256a4c1a3b8fb30ec5a18b8d6b4a02
+
+@ 0 5 0 101d7d3dbee135b20169b2c5891ec48d
++       `Record` adalah sebuah `Selectable` atas nilai mentah (`#recordData`-nya) dan fungsi dari
++       nama sebuah field ke pembacaan field itu (`#recordAccess`-nya). Ia tidak dibangun dengan
++       tangan: metode `record` milik spesifikasi mengembalikan penghalusan struktural dari
++       `Record from Origin` dengan satu anggota untuk setiap field skema, bertipe
++       `Record.Field[result, Failure]`, sehingga field yang dipilih memiliki tipe dari skema dan
++       dibaca melalui `Tactic` milik pemanggil.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 0 1 0 0ff09fd85a6fbb540f3b2a2530c17d7e
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 05e58c57513ff4fb1664b4fb5914cddd
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 05af3bccaae7232102b763a9c4c9bc67
+
+% 0 1 0 120f060ef5cfca661bd1cdd26d5d66d3
+
+% 0 1 0 180089370c1d10780972ae432a4d7076
+
+% 0 1 0 044278a0f086c25013a038d69169575d
+
+% 1 1 0 1b77df62f0be3244068fb7bba1d8d215
+
+@ 0 5 0 0a45ab6df480da940d311ab7fd0cbace
++       Anggota-anggotanya sendiri sengaja diberi nama yang tidak lazim (`recordData`,
++       `recordAccess`) agar sebuah skema dapat mendeklarasikan hampir semua nama field; data
++       mentahnya dicapai dengan ekstensi `.data`, yang dikalahkan oleh field skema bernama `data`.
++       Field skema yang namanya sama dengan metode `java.lang.Object` (`notify`, `toString`) tidak
++       dapat dicapai melalui seleksi, hanya melalui `#selectDynamic`.
+
+% 1 1 0 037f76c84e5ff13018aa5d45cc0e2d8c
+
+@ 0 20 0 01e5c14f3d076e8d0be0ac6a8e307ab5
++   entry .Field   tipe field sebuah rekaman: nilainya, dibaca di bawah `Tactic` milik kode yang membacanya
++       `Record.Field[result, failure]` adalah fungsi konteks murni `Tactic[failure]^ ?->
++       result`, yang diterapkan di mana pun field itu dipilih, sebagaimana `result raises failure`
++       akan diterapkan. Karena murni, tipe yang menyebut sebuah rekaman — galat yang membawa
++       rekaman sebagai payload-nya — tidak meng-capture apa pun.
++   entry .apply   rekaman atas sebuah nilai dan transformasi field
++       `Record(data, access)`: cara kode hasil generasi membangun rekaman, yang dipanggil oleh
++       `Specification#build`. Accessor-nya adalah fungsi murni, karena rekaman menyimpannya.
++   entry .data   data yang mendasari rekaman, bertipe `Origin` milik spesifikasi
++       Sebuah ekstensi alih-alih anggota, agar skema dapat mendeklarasikan field bernama `data`,
++       yang kemudian didahulukan: anggota sebuah penghalusan dipilih sebelum ekstensi dicoba.
++   entry #recordData   nilai mentah yang menjadi sumber pembacaan field-field rekaman
++   entry #recordAccess   fungsi dari nama sebuah field dan data rekaman ke pembacaan field itu
++   entry #selectDynamic   membaca sebuah field berdasarkan nama, seperti yang dilakukan seleksi field pada rekaman yang diperhalus
++       Nama itu tiba dalam pengodean JVM (`street$minusaddress` untuk `street-address`) dan
++       didekode sebelum dicari. Hasilnya adalah pembacaan field itu, sebuah fungsi konteks atas
++       `Tactic[Failure]` milik spesifikasi, yang diterapkan oleh tipe field yang diperhalus di
++       lokasi pemanggilan; bila dipanggil berdasarkan nama, pemanggil melakukan cast dan
++       menerapkannya. Nama yang bukan field memicu panic dengan _the record has no field named
++       `field`_.
+
+@ 0 1 0 1243bb4a6e9beba718cc43f2bcea7086
++ entry .Intensional   bagaimana sebuah label tipe skalar dibaca: tipe Scala yang menjadi wujudnya, dan bagaimana satu nilai dibaca
+
+% 1 1 0 0da8945ec082949c1cb43f4c0fe55fa2
+
+@ 0 4 0 012b14412e2f378416a0311d64f611e9
++       Sebuah spesifikasi mendeklarasikan satu instans untuk setiap label tipe skalar yang dapat
++       disebut oleh skemanya. Sebuah `"text" is Intensional in Form from Origin to Text` membaca
++       `Specification.Member.Value(t"text")` sebagai `Text` dari nilai bertipe `Origin` milik
++       spesifikasi; `Form` adalah tipe penanda milik spesifikasi, sehingga instans-instansnya
++       diberikan di objek pendampingnya dan ditemukan tanpa impor.
+
+% 2 1 0 08652242f78d0b2004f187869f0a2fe5
+
+% 3 1 0 1332dfdad31ea9cd13523fb8223948f1
+
+% 0 1 0 0723387d36447c2802dcda6c5b7f85c2
+
+% 0 1 0 08f2ff5a34b9e4c8003f1c36f4420995
+
+% 0 1 0 040f32c4a66024181a3a2330549eff60
+
+% 0 1 0 0008f08f938ccae116a377729ed135f2
+
+% 0 1 0 1aec714bd69579831df92817866abefd
+
+% 0 1 0 087bd9b09db6efb7060285b6318299f2
+
+% 1 1 0 109ff7d3c0ec9ff41ea2e463ed4a9622
+
+@ 0 4 0 06d7cb2c2e1d06e21c5d01a02d5685bf
++       Sebuah instans membaca satu nilai: `Specification.Multiplicity` milik anggota diterapkan
++       oleh makro di sekelilingnya. Pembacaan yang dapat gagal adalah `Intensional.Fallible`,
++       yang biasanya dibuat dengan `Intensional.Reading`. Sebuah instans menyimpan accessor-nya,
++       sehingga ia meng-capture apa pun yang di-capture accessor itu; instans atas fungsi murni
++       sendiri bersifat murni.
+
+% 1 1 0 05f258209aa23315014eba4d1806de66
+
+% 1 1 0 11df7d05bc42b12b171a55af59535d79
+
+@ 0 1 0 0e56a3fa84abed50152a2a79f81bb276
++   entry .Fallible   sebuah `Intensional` yang pembacaannya dapat gagal, melalui `Tactic` untuk `Error`-nya
+
+% 1 1 0 16b41b321df325520f725efce156c4ea
+
+@ 0 4 0 142977d89304885d158146619359fc09
++         Pembacaan yang dapat gagal — nilai dengan jenis yang salah, nilai di luar batasnya, string
++         yang tidak cocok dengan polanya — adalah sebuah `Fallible`, yang `#transform`-nya menerima
++         `Tactic[Error]`. Dalam sebuah rekaman, field dibaca di bawah `Tactic` milik kode yang
++         memilihnya; dalam sebuah tuple, di bawah yang berada di tempat tuple itu dibangun.
+
+@ 0 9 0 06c8c241ef9c3e770c9892425ef638f5
++         `Error` milik instans harus berupa `Failure` milik spesifikasi atau subtipenya, agar setiap
++         field gagal dengan satu cara; instans yang memunculkan hal lain merupakan galat kompilasi,
++         _the instance for `label` raises `error`, not the specification's `failure`_. Kemungkinan
++         gagal dideklarasikan di sini, alih-alih sebagai hasil `raises`, karena di bawah
++         pemeriksaan capture hasil `raises` tidak dapat mengimplementasikan metode abstrak.
++     entry #Self   label tipe yang dibaca instans ini
++     entry #Error   galat yang dapat dimunculkan pembacaan itu
++     entry #transform   membaca satu nilai, dengan parameter-parameter anggota, memunculkan galat melalui `Tactic`
++   entry .Reading   instans `Fallible` atas fungsi murni dari nilai, parameternya, dan `Tactic`
+
+% 1 1 0 17a83e990dde0bc512536346a59c4571
+
+@ 0 4 0 063b0222be71aecd0321528cd7712737
++         `Intensional.Reading[label, form, origin, result, error]` adalah sebuah kelas, sehingga
++         sebuah format dapat mendeklarasikan setiap pembaca fallible-nya sebagai given bertipe
++         kelas: given yang diberi tipe `Fallible` yang diperhalus akan menjadi field yang
++         meng-capture `any`, sehingga objek yang memegangnya menjadi sebuah kapabilitas.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 1 1 0 11621829530a7bef0191b6af5796467c
+
+% 0 1 0 0d3e9870591dc63401924cece0565571
+
+% 0 1 0 1a1315823408bce809a79f992364962d
+
+% 0 1 0 07009eedece20825038f65815972471c
+
+% 0 1 0 145b92940fec9a39046bcd6d77bf8f09
+
+% 0 1 0 07412f7cbbe51efb0c85f7c54860b0f1
+
+% 0 1 0 0d68c179663c3aea13a937c1f54493ee
+
+% 0 1 0 0e929d0885f3dc501a4c040152ccaa18
+
+% 1 1 0 123b18ed36c9eafe04c35744221ae67d
+
+@ 0 9 0 07f7b98d2ffbfb6415ef0830da83f30a
++   entry .apply   instans dari fungsi atas nilai saja
++       `Intensional(accessor)` membuat instans yang mengabaikan parameter-parameter anggota. Tipe
++       label, form, origin, dan result-nya berasal dari tipe yang diharapkan dari given yang
++       didefinisikannya.
++   entry .parametric   instans dari fungsi atas nilai dan parameter-parameter anggota
++       Untuk label tipe yang pembacaannya bergantung pada parameternya, seperti bilangan bulat
++       terbatas atau sebuah pola: fungsi itu menerima `params` milik `Specification.Member.Value`
++       apa adanya.
++   entry #Self   label tipe yang dibaca instans ini, sebuah tipe `String` literal seperti `"text"`
++   entry #transform   membaca satu nilai bertipe origin, dengan parameter-parameter anggota

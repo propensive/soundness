@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 12 0 131cff812cc343a11200f382fac03af9
++ column  Kode
++ column  Alasan
++ column  Makna
++ column  Pesan
++ column  Penyelesaian
++ row  `↯/s.128.4.1`  `OutOfRange`  Sebuah angka berada di luar batas tipenya: facet `minInclusive`, `maxInclusive`, `minExclusive` atau `maxExclusive`, atau batas yang tersirat dari tipe bawaan seperti `xs:positiveInteger`. Batas yang tidak ada bernilai `Unset`.  `↯/s.128.4.1 the XML did not conform to its schema because the value 200 is outside the range 0 to 150`  Berikan nilai di dalam rentang tersebut, atau longgarkan facet-nya.
++ row  `↯/s.128.4.2`  `LengthOutOfRange`  Panjang sebuah nilai melanggar facet `length`, `minLength` atau `maxLength`.  `↯/s.128.4.2 the XML did not conform to its schema because the length of abcd is outside the range 3 to 3`  Berikan nilai dengan panjang yang diizinkan.
++ row  `↯/s.128.4.3`  `PatternMismatch`  Sebuah nilai tidak cocok dengan facet `pattern`.  `↯/s.128.4.3 the XML did not conform to its schema because the value nope does not match the pattern \d{3}-[A-Z]{2}`  Berikan nilai yang cocok dengan pola tersebut.
++ row  `↯/s.128.4.4`  `NotPermitted`  Sebuah nilai tidak termasuk dalam nilai-nilai facet `enumeration`.  `↯/s.128.4.4 the XML did not conform to its schema because the value urgent is not one of low, normal, high`  Berikan salah satu nilai yang diizinkan.
++ row  `↯/s.128.4.5`  `TooManyDigits`  Sebuah bilangan desimal memiliki lebih banyak digit daripada yang diizinkan facet `totalDigits` atau `fractionDigits`.  `↯/s.128.4.5 the XML did not conform to its schema because the value 1.234 has more digits than the 5 total or 2 fraction digits permitted`  Bulatkan atau potong nilai tersebut ke jumlah digit yang diizinkan.
++ row  `↯/s.128.4.6`  `Absent`  Sebuah elemen atau atribut wajib — yang memiliki `minOccurs` minimal satu, atau `use="required"` — tidak ada, atau elemen yang dinamainya berada di namespace yang salah.  `↯/s.128.4.6 the XML did not conform to its schema because the element or attribute city is required`  Tambahkan elemen atau atribut tersebut, di namespace yang diharapkan skema.
++ row  `↯/s.128.4.7`  `Malformed`  Teks sebuah nilai tidak dapat dibaca sebagai tipenya — misalnya teks `xs:int` yang bukan angka — atau elemen tersebut tidak memiliki teks untuk dibaca.  `↯/s.128.4.7 the XML did not conform to its schema because the text none is not a valid Double`  Berikan elemen atau atribut tersebut teks bertipe yang dideklarasikan skema.

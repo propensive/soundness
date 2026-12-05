@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 12 0 01becbfee9c75a7014a280a00d20f9d7
++         Tipe opaque di atas `Long`. Halamannya di bawah paket `vexillology` memuat penjelasan
++         lengkapnya.
++     entry .apply   set flag kosong atas sebuah enumerasi, tanpa bit yang diset, `Flags[Color]()`
++   entry .apply   apakah sebuah case diset dalam suatu flag, `flags(case)`
++       Memerlukan enumerasi yang `Enumerable`, untuk menemukan ordinal case tersebut.
++   entry .update   salinan suatu flag dengan sebuah case diset atau dikosongkan, `flags(case) = enabled`
++       Mengembalikan `Flags` baru alih-alih mengubah receiver, sehingga variabel yang memegang
++       flag-flag itu ditetapkan ulang: `flags = flags(Orange) = true`.
++   entry .bits   flag-flag itu sebagai bit-bit dasarnya, sebuah `B64`: case berindeks `n` memiliki bit `n`
++       Tidak memerlukan `Enumerable`. Sebuah `B64` dikonversi menjadi `Long` dengan `.long`.
++   entry .set   case-case yang diset dalam suatu flag, sebagai `Set` dari enumerasi tersebut
++       Hanya mengunjungi bit-bit yang diset, dari yang terendah.

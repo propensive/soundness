@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 19 0 0a7a5b8043edd4f4133e031f0cd3abf8
++         Galat `↯/s.78.1`: _could not read the diff at line `lineNo`: `line`_. Dimunculkan oleh
++         `Diff.aggregable` (`read[Diff[Text]]`) untuk baris perintah yang rentangnya bukan angka,
++         atau yang sama sekali bukan perintah. Rentang yang cacat menghentikan pembacaan; baris
++         perintah yang tidak dikenali dimunculkan sebagai galat lalu dilewati, sehingga di bawah
++         taktik yang memulihkan, sisa diff tetap dibaca.
++     entry #lineNo   nomor baris, dihitung dari 1, dari baris yang tidak dapat dibaca
++     entry #line     teks baris yang tidak dapat dibaca
++   entry #edits     edit-edit, dalam urutan penerapannya
++   entry #size      jumlah penyisipan dan penghapusan, tidak termasuk elemen yang tidak berubah
++       Bernilai nol tepat ketika kedua urutan sama.
++   entry #flip      diff kebalikan, yang mengubah urutan kanan kembali menjadi urutan kiri
++       Setiap `Ins` menjadi `Del` dan setiap `Del` menjadi `Ins`, dan posisi setiap `Par`
++       ditukar. Tipe elemennya menjadi `Optional[element]`, karena penyisipan yang dibalik adalah
++       penghapusan yang nilainya ada tetapi bertipe opsional.
++   entry #map       menerapkan fungsi pada elemen setiap edit
++       Posisi dipertahankan; edit tanpa nilai tetap tanpa nilai. Hasilnya adalah `Diff` biasa,
++       bukan yang `Retained`: tandai ulang dengan `retained` jika setiap edit masih membawa
++       nilainya.
++   entry #patch     menerapkan diff pada urutan asli, menghasilkan targetnya

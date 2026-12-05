@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 0ed2f997f419be9b017570e6716c0244
++ - Berkas dan direktori sementara dibuat sebagai pinjaman `Scratch`, yang menghapus apa yang dibuatnya ketika cakupannya berakhir, dan berkas sementara milik JDK sendiri dilarang di seluruh Soundness. ([#2524](https://github.com/propensive/soundness/pull/2524))
++ - Path pada [sistem berkas](../soundness/modules/filesystem.md) milik host sendiri bertipe `Path on Local`, bukan `Path on Linux`, sehingga path yang berakar pada drive dapat diberikan ke pustaka build, staging, daemon, dan git. ([#2527](https://github.com/propensive/soundness/pull/2527))
++ - `path.hold` memetakan sebuah berkas untuk diubah di tempat pada Scala Native, sebagaimana di JVM. ([#2523](https://github.com/propensive/soundness/pull/2523))
++ - `create` mematuhi `createParents` ketika berada dalam cakupan, dan `Home.Config` serta empat tata letak lainnya mengikuti variabel XDG dari [lingkungan](../soundness/modules/environment.md). ([#2520](https://github.com/propensive/soundness/pull/2520))

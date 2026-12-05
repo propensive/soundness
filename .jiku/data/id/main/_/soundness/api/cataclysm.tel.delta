@@ -1,0 +1,239 @@
+jiku 2 language
+
+@ 0 9 0 005634f84464dfcd05e283c9434a113a
++     Tipe utamanya adalah `Css`: stylesheet sebagai list `Css.Node` — rule, deklarasi, dan
++     at-rule — yang dibaca dari teks dengan `read[Css]`, ditulis dengan interpolator `css"…"`,
++     digabungkan dengan `+`, dan dirender dengan `show` di bawah `Css.Formatting` yang dipilih
++     berdasarkan nama dari paket `formatting`. Selektor sebuah rule adalah `SelectorList` berisi
++     `Selector`, masing-masing berupa `Selector.Compound` dari bagian-bagian `Selector.Simple`
++     yang digabungkan oleh `Selector.Combinator`, yang mencakup seluruh Selectors Level 4. Nilai
++     properti bertipe: panjang, sudut, waktu, dan flex grid adalah kuantitas dalam satuan CSS
++     sendiri (`4.0*Px`, `90.0*Deg`, `200.0*Ms`, `2.0*Fr`), warna dirender sebagai triplet hex,
++     dan typeclass `Css.Convertible` menyatakan tipe native mana yang dapat diterima untuk tipe
++     definisi nilai mana.
+
+@ 0 4 0 11ec27d164e78a991fd5a8aa84902959
++       Objek pendamping juga memuat kata kunci yang berlaku di seluruh CSS (`.inherit`,
++       `.initial`, `.unset`, `.revert`, `.revertLayer`) dan kata kunci warna (`.transparent`,
++       `.currentColor`) sebagai nilai bertipe untuk substitusi, konstruktor `.Style` untuk gaya
++       inline, typeclass `.Convertible`, tipe tata bahasa `.Syntax`, dan galat-galat `.Error`.
+
+@ 0 7 0 1cf499503d2b46fb19890116cff87b34
++   entry .aggregable   membaca stylesheet dari teks, mengakumulasi setiap `Css.Error` menjadi satu `Css.Errors`
++       Given yang memungkinkan teks di-`read[Css]`. Penguraian memvalidasi setiap deklarasi —
++       propertinya harus dikenal, dan nilainya harus memenuhi tata bahasa properti — dan
++       berjalan di bawah sebuah `track`, sehingga setiap `Css.Error` diakumulasi alih-alih
++       menghentikan penguraian, dan satu `Css.Errors` yang memuat semuanya dimunculkan di akhir.
++       Stylesheet yang sepenuhnya valid menghasilkan `Css` tanpa ada yang dimunculkan. Given ini
++       memerlukan `Tactic[Css.Errors]` dan `Diagnostics` dalam cakupan.
+
+@ 0 25 0 19aa7f0d3f146299123396b2e2b72b2a
++       Node yang dibangun secara langsung tidak divalidasi; `read[Css]` dan `css"…"` adalah
++       jalur yang diperiksa.
++   entry .streamable   merender stylesheet secara malas sebagai `Stream[Text]`, untuk disajikan
++       Given yang memungkinkan `Css` di-stream chunk demi chunk, sehingga stylesheet yang besar
++       tidak pernah ditahan sebagai satu teks: sebuah produsen menulis hasil render dari sebuah
++       tugas selagi stream dikonsumsi. Given ini memerlukan `Monitor`, `Probate`, dan
++       `Css.Formatting` dalam cakupan, dan berpasangan dengan `.media` untuk menyajikan
++       stylesheet sebagai respons HTTP.
++   entry .showable   merender stylesheet sebagai teks, di bawah `Css.Formatting` dalam cakupan
++       `css.show` menulis seluruh stylesheet ke satu `Text`. Tata letak rule dan deklarasi
++       ditentukan oleh formatting-nya: `formatting.indentedCssFormatting` memberikan satu rule
++       per blok dengan indentasi dua spasi dan baris baru di akhir,
++       `formatting.compactCssFormatting` memberikan `a{color:red;}`. Perenderan bersifat
++       bolak-balik: stylesheet yang dibaca kembali dari hasil render-nya sendiri setara dengan
++       aslinya.
++   entry .interpolator   `Interpolable` di balik `css"…"`; lihat `cataclysm.css`
++       Given interpolator kontekstual yang mengekspansi literal `css"…"`. Tipe hasilnya
++       transparan: literal berisi deklarasi polos adalah `Css.Style`, dan literal dengan
++       selektor atau at-rule adalah `Css`. Tidak dipanggil secara langsung; ekstensi `css` pada
++       `StringContext` adalah permukaannya.
++   entry .addable   `css + css`: satu stylesheet dari kedua list rule, secara berurutan
++       Given `Addable`: `css"a { … }" + css"b { … }"` adalah stylesheet berisi kedua rule, dan
++       `stylesheet + Css.fontFace(font)` menambahkan at-rule sebuah fon ke gaya milik halaman.
++   entry .media   tipe media stylesheet untuk HTTP: `text/css; charset=UTF-8`
++       Given `Media`, sehingga `Css` dapat menjadi body respons dengan tipe konten yang tepat,
++       di-stream melalui `.streamable`.
++   entry .Style   sekumpulan deklarasi untuk atribut inline `style="…"`, diperiksa saat kode dikompilasi
+
+@ 0 5 0 065e24c7fe3a75430a410039a920b63d
++         `Css.Style` adalah list pasangan properti–nilai tanpa selektor, untuk atribut `style`
++         sebuah elemen. Ia dibangun dengan argumen bernama, dengan setiap nama berupa nama
++         properti camelCase (dikonversi ke kebab-case: `borderWidth` menjadi `border-width`) dan
++         setiap nilai berupa tipe apa pun yang memiliki `Css.Convertible` yang tipe definisi
++         nilainya diterima properti — `4.0*Px` untuk panjang, warna untuk warna, `Css.inherit` di
++         mana saja:
+
+@ 0 7 0 1293d4cb4743278e0980612f9fbfe003
++         Properti yang tidak dikenal dataset adalah galat kompilasi, _cataclysm: `name` is not
++         a known CSS property_, dan nilai dengan jenis yang salah adalah galat lain, _cataclysm: a
++         `length` value is not valid for the `color` property_. Literal `css"…"` berisi deklarasi
++         polos (`css"color: red; width: 4px"`) juga merupakan `Css.Style`, dan dua gaya digabung
++         dengan `+`. Dengan `cataclysm.html`, `Css.Style` diterima langsung sebagai atribut
++         `style` honeycomb (`inlineStyle`); ekstensi `style` dari `cataclysm.fonts` membuat gaya
++         yang memilih sebuah `Face` phoenicia.
+
+@ 0 15 0 050deb7b7e19b29900bd1c09e4da73ff
++     entry .of   gaya dari pasangan properti–nilai yang sudah dirender, tanpa pemeriksaan
++         `Css.Style.of(List(t"font-family" -> t"\"Inter\""))` membangun gaya dari pasangan teks
++         tanpa pemeriksaan; inilah factory yang dihasilkan makro `Css.Style(…)` dan ekstensi
++         `style` fon, dan cara untuk membawa deklarasi yang tidak dapat diperiksa dataset.
++     entry .applyDynamic   `Css.Style()`: gaya kosong
++     entry .applyDynamicNamed   `Css.Style(property = value, …)`: konstruktor argumen bernama yang diperiksa
++         Makro di balik `Css.Style(borderWidth = 2.0*Px, color = red)`: setiap nama dibaca
++         sebagai literal, diubah dari camelCase ke properti CSS-nya, dan `Css.Convertible` milik
++         nilai di-summon; properti harus ada dalam dataset dan harus menerima nilai bertipe
++         convertible itu, atau kode tidak terkompilasi.
++     entry .addable   `style + style`: satu gaya dari kedua list properti, secara berurutan
++     entry #properties   pasangan properti–nilai, masing-masing sudah dirender sebagai teks
++     entry #text   deklarasi sebagai teks atribut `style`: `color: #ff0000; width: 4px`
++         Setiap pasangan dirender sebagai `name: value`, digabung dengan `; ` dan tanpa titik koma
++         di akhir.
++   entry .Value   nilai CSS yang telah dirender dan ditandai dengan tipe definisi nilainya, `Css.Value of "length"`
+
+@ 0 6 0 11fb3d9ef5545f490f060c3a6650ec03
++         `Css.Value` adalah teks yang telah dirender untuk CSS, yang anggota tipe `Topic`-nya
++         menyebut tipe definisi nilai yang dipenuhinya: `"length"`, `"color"`, `"time"`,
++         `"angle"`, `"percentage"`, `"number"`, `"integer"`, `"flex"`, atau `"*"` untuk kata kunci
++         yang berlaku di seluruh CSS. Trait ini bersifat `into`, sehingga nilai native yang
++         memiliki `Css.Convertible` — sebuah kuantitas, sebuah warna, sebuah `Int` — diterima di
++         mana pun `Css.Value of` topiknya diharapkan, diangkat oleh `.converter`.
++         `Css.Value(text)` membungkus teks tanpa topik.
+
+@ 0 24 0 1ea14f949f41f15218ebef830ad71863
++     entry .apply   membungkus teks yang sudah dirender sebagai nilai tanpa topik
++     entry .converter   `Conversion` yang mengangkat tipe `Css.Convertible` apa pun menjadi `Css.Value of` topiknya
++         Satu given generik, sehingga tipe convertible baru hanya memerlukan satu instans
++         `Css.Convertible` dan tidak memerlukan konversinya sendiri.
++     entry #text   nilai sebagai teks CSS
++   entry .Keyword   kata kunci yang berlaku di seluruh CSS: `inherit`, `initial`, `unset`, `revert`, dan `revert-layer`
++       Enum dengan case `Inherit`, `Initial`, `Unset`, `Revert`, dan `RevertLayer`, yang valid
++       sebagai satu-satunya nilai setiap properti. Case-case itu dijangkau melalui nilai huruf
++       kecil `Css.inherit`, `Css.initial`, `Css.unset`, `Css.revert`, dan `Css.revertLayer`,
++       yang menghindari bentrokan yang akan terjadi antara `Unset` polos dan `Unset` milik
++       vacuous, dan `Css.Convertible`-nya bertopik `"*"`, sehingga kata kunci itu diterima untuk
++       properti apa pun yang dikenal dalam `Css.Style(…)` atau `css"…"`.
++   entry .ColorKeyword   kata kunci warna `transparent` dan `currentcolor`
++       Enum dengan case `Transparent` dan `CurrentColor`, dijangkau sebagai `Css.transparent`
++       dan `Css.currentColor`, dengan `Css.Convertible` bertopik `"color"`.
++   entry .inherit   kata kunci `inherit`, sebagai nilai untuk properti apa pun
++   entry .initial   kata kunci `initial`, sebagai nilai untuk properti apa pun
++   entry .unset   kata kunci `unset`, sebagai nilai untuk properti apa pun
++       Dinamai dengan huruf kecil agar tidak membayangi `Unset` milik vacuous.
++   entry .revert   kata kunci `revert`, sebagai nilai untuk properti apa pun
++   entry .revertLayer   kata kunci `revert-layer`, sebagai nilai untuk properti apa pun
++   entry .transparent   kata kunci warna `transparent`
++   entry .currentColor   kata kunci warna `currentcolor`
++   entry .Error   satu kesalahan dalam teks CSS, dengan baris, kolom, dan alasannya
+
+@ 0 6 0 1f084579ffa8c4870a27b6efebc84333
++         Galat `↯/s.90.1`: _invalid CSS at line `n` column `n`: `reason`_, dengan nomor alasan
++         itu sendiri sebagai subkode. Satu galat dimunculkan untuk setiap masalah yang ditemukan
++         saat membaca stylesheet atau mengurai selektor, tata bahasa, atau nilai; `read[Css]`
++         mengumpulkan semuanya ke dalam `Css.Errors`, sementara `SelectorList.parse` dan
++         `Css.Syntax.Matcher.check` memunculkan satu `Css.Error` melalui `Tactic[Css.Error]`.
++         Membuatnya memerlukan `Diagnostics`.
+
+@ 0 6 0 0101ff0bec1f978c19c4e404fc93f083
++         Instans-instans di objek pendamping mencakup satuan CSS — setiap `Quantity` dalam satuan
++         `Pixels`, `Rems`, `Exs`, `Chs`, viewport, dan persentase, serta `Ems`, `Metres`,
++         `Inches`, `Points`, `Picas`, dan `Seconds` milik quantitative sendiri — satuan sudut dan
++         flex, `Int` dan `Double`, kata kunci, dan warna apa pun yang memiliki instans
++         `Chromatic`. Angka dirender tanpa `.0` yang berlebihan (`12px`, bukan `12.0px`),
++         dibulatkan ke enam tempat desimal agar panjang fisik yang dikonversi tidak membocorkan
++         derau floating-point.
+
+@ 0 38 0 020c63d52bbf21351d4f860eede4a6d3
++     entry .pixels   kuantitas `Pixels` sebagai `<length>`: `4px`
++     entry .ems   kuantitas `Ems` (milik quantitative) sebagai `<length>`: `2em`
++     entry .rems   kuantitas `Rems` sebagai `<length>`: `2rem`
++     entry .exs   kuantitas `Exs` sebagai `<length>`: `1ex`
++     entry .chs   kuantitas `Chs` sebagai `<length>`: `40ch`
++     entry .vws   kuantitas `ViewportWidths` sebagai `<length>`: `100vw`
++     entry .vhs   kuantitas `ViewportHeights` sebagai `<length>`: `100vh`
++     entry .vmins   kuantitas `ViewportMins` sebagai `<length>`: `50vmin`
++     entry .vmaxes   kuantitas `ViewportMaxes` sebagai `<length>`: `50vmax`
++     entry .metres   panjang fisik apa pun (kuantitas `Metres`) sebagai `<length>`, dalam `mm`
++         Kuantitas `Distance` — ditulis sebagai `3.0*Cm`, `10.0*Mm`, `1.0*Metre`, atau panjang
++         quantitative apa pun — dirender dalam milimeter, karena CSS membaca `cm`, `mm`, dan `m`
++         sama baiknya: `3.0*Cm` adalah `30mm`. Inci, poin, dan pica mempertahankan satuannya
++         sendiri.
++     entry .inches   kuantitas `Inches` sebagai `<length>`: `1in`
++     entry .points   kuantitas `Points` sebagai `<length>`: `12pt`
++     entry .picas   kuantitas `Picas` sebagai `<length>`: `1pc`
++     entry .percents   kuantitas `Percents` sebagai `<percentage>`: `50%`
++     entry .chromatic   warna apa pun yang memiliki instans `Chromatic` sebagai `<color>`, dirender sebagai hex
++         Mencakup `Chroma` milik anticipation dan setiap bentuk warna iridescence (`Srgb`, `Hsl`,
++         `Cielab`, …, dan literal `rgb"#3344ff"`) melalui instans `Color.chromatic`-nya,
++         masing-masing dirender sebagai triplet hex enam digit dari kanal merah, hijau, dan
++         birunya, yang dibatasi ke 0–255. Instans dicari untuk supertipe apa pun dari warna itu,
++         sehingga kelas warna yang memperoleh `Chromatic`-nya dari bentuknya tetap ditemukan
++         ketika `Css.Style(…)` meminta tipe persis nilai tersebut.
++     entry .seconds   waktu apa pun (kuantitas `Seconds`) sebagai `<time>`, dalam `ms`
++         `200.0*Ms` adalah `200ms`; `1.5*S` adalah `1500ms`.
++     entry .degrees   kuantitas `Degrees` sebagai `<angle>`: `90deg`
++     entry .radians   kuantitas `Radians` sebagai `<angle>`: `1rad`
++     entry .turns   kuantitas `Turns` sebagai `<angle>`: `0.5turn`
++     entry .flexes   kuantitas `Flexes` sebagai `<flex>`: `2fr`
++     entry .integer   sebuah `Int` sebagai `<integer>`
++     entry .decimal   sebuah `Double` sebagai `<number>`, tanpa `.0` yang berlebihan
++     entry .keyword   sebuah `Css.Keyword` sebagai ejaan CSS-nya, valid untuk setiap properti
++         Topiknya adalah `"*"`, yang diterima pemeriksaan properti untuk properti apa pun yang
++         dikenal.
++     entry .colorKeyword   sebuah `Css.ColorKeyword` sebagai `transparent` atau `currentcolor`
++     entry #value   merender nilai native sebagai teks CSS
++   entry #rules   node-node stylesheet, secara berurutan
++   entry .Syntax   tata bahasa nilai sebuah properti, dalam sintaks definisi nilai CSS, sebagai pohon
+
+@ 0 8 0 1284f818821f385e1d630a760aa00006
++     Substitusi bertipe. Pada posisi **nilai**, `$value` harus merupakan seluruh nilai sebuah
++     deklarasi, dan tipenya harus memiliki `Css.Convertible` yang topiknya diterima properti:
++     warna untuk `color`, panjang untuk `width`, waktu untuk `transition-duration`, atau kata
++     kunci yang berlaku di seluruh CSS untuk apa pun. Pada posisi **selektor**, `$name` harus
++     berupa `Name[CssClass]` atau `Name[DomId]`, yang dirender sebagai selektor class (titik dan
++     nama) atau selektor id (tanda pagar dan nama) dan dapat digabungkan dengan teks literal
++     (`div$button`). Di tempat lain mana pun — nama properti, prelude at-rule, atau bercampur
++     dengan teks literal di dalam nilai (`margin: $width 0`) — merupakan galat kompilasi.
+
+@ 0 26 0 081040a659812f0e0d165134b5bce0d6
++ entry .Rem   satu ukuran fon elemen root, `Quantity[Rems[1]]`: `2.0*Rem` dirender sebagai `2rem`
++ entry .Ex   satu tinggi-x fon elemen, `Quantity[Exs[1]]`: dirender sebagai `ex`
++ entry .Ch   satu lebar majuan karakter `0` pada fon elemen, `Quantity[Chs[1]]`: dirender sebagai `ch`
++ entry .Vw   satu persen lebar viewport, `Quantity[ViewportWidths[1]]`: dirender sebagai `vw`
++ entry .Vh   satu persen tinggi viewport, `Quantity[ViewportHeights[1]]`: dirender sebagai `vh`
++ entry .Vmin   satu persen sisi viewport yang lebih kecil, `Quantity[ViewportMins[1]]`: dirender sebagai `vmin`
++ entry .Vmax   satu persen sisi viewport yang lebih besar, `Quantity[ViewportMaxes[1]]`: dirender sebagai `vmax`
++ entry .Cm   satu sentimeter, sebagai `Metres` quantitative: `3.0*Cm` dirender sebagai `30mm`
++     Besaran `Metres` yang praktis, bukan tipe baru: `3.0*Cm == 0.03*Metre`, dan setiap panjang
++     fisik dirender dalam milimeter melalui `Css.Convertible.metres`.
++ entry .Mm   satu milimeter, sebagai `Metres` quantitative: `10.0*Mm` dirender sebagai `10mm`
++ entry .Pt   satu poin tipografis, `Quantity[Points[1]]`: dirender sebagai `pt`
++     `Points` milik quantitative, sehingga dapat saling dikonversi dengan inci, pica, dan meter.
++ entry .Pc   satu pica, `Quantity[Picas[1]]`: dirender sebagai `pc`
++ entry .Pct   satu persen, `Quantity[Percents[1]]`: `50.0*Pct` dirender sebagai `50%`
++     Dimensi baru, bukan angka: persentase tidak dapat dijumlahkan dengan panjang atau `Double`,
++     dan `Css.Convertible.percents` merendernya dengan topik `"percentage"`.
++ entry .S   satu detik, sebagai `Seconds` quantitative: `1.5*S` dirender sebagai `1500ms`
++     Waktu dirender dalam milidetik, apa pun besaran yang digunakan untuk menuliskannya.
++ entry .Ms   satu milidetik, sebagai `Seconds` quantitative: `200.0*Ms` dirender sebagai `200ms`
++ entry .Deg   satu derajat, `Quantity[Degrees[1]]`: `90.0*Deg` dirender sebagai `90deg`
++     Sudut adalah dimensi baru yang tidak dapat saling dikonversi: `1.0*Deg + 1.0*Rad` tidak
++     terkompilasi.
++ entry .Rad   satu radian, `Quantity[Radians[1]]`: dirender sebagai `rad`
++ entry .Turn   satu putaran penuh, `Quantity[Turns[1]]`: `0.5*Turn` dirender sebagai `0.5turn`
++ entry .Fr   satu bagian ruang kosong sebuah track grid, `Quantity[Flexes[1]]`: `2.0*Fr` dirender sebagai `2fr`
+
+@ 0 6 0 109c49662c54b3800f423c4d7e09a84d
++       Tipe given bernama diurai dengan tata bahasa tipe given yang terbatas, yang di dalamnya
++       operand infiks tidak boleh berupa tipe literal, sehingga typeface-nya diberi tanda kurung:
++       `given inter: (Typeface of "Inter") is Typesettable in Web = …`. Penyediaan yang juga
++       dapat digunakan perender selain peramban — `<style>` sebuah SVG, sebuah PDF — meminta
++       `Typesettable in (? >: Web)`, yang dipenuhi baik oleh penyediaan `Web` maupun oleh
++       penyediaan `Medium` tertanam.
+
+@ 0 5 0 03aec654fb6c85560b51918ec912ddf0
++       Sumber daya dibaca dan diurai selama ekspansi makro (sekali per path), sehingga
++       stylesheet harus berada pada classpath kompiler, dan tipe given bernama itu diberi tanda
++       kurung, sebagaimana keharusan bagi tipe given yang memuat literal. Stylesheet yang tidak
++       dapat dibaca atau diurai adalah galat kompilasi yang menyebutkan path-nya. Hanya
++       `cataclysm.html` yang memiliki ini; modul itu bergantung pada hellenism dan honeycomb.

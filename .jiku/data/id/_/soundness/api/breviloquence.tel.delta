@@ -1,0 +1,1852 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 02c24cf3cbd2ab1013330955e06463ab
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0fcab838a3d347b2092b795eeed69c9f
++ info   CBOR (RFC 8949) sebagai pohon bertipe, codec turunan dan codec yang dihasilkan, parser streaming, dan body HTTP
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 8 0 0adff90548faa2e4076748f2bd3feef1
++     _Breviloquence_ membaca dan menulis [CBOR](https://datatracker.ietf.org/doc/html/rfc8949),
++     sepupu biner dari JSON, dengan antarmuka yang sama yang diberikan Soundness kepada
++     saudara-saudara tekstualnya: byte diurai menjadi nilai `Cbor`, case class dikonversi ke dan
++     dari nilai itu dengan codec yang diturunkan dari definisinya, dan navigasi, pembaruan, serta
++     lensa bekerja seperti pada JSON dan YAML. Di tempat yang bentuk transmisinya tidak dibaca
++     manusia — protokol perangkat, entri cache, antrean pesan — CBOR mempertahankan model data JSON
++     (map, array, integer, float, teks, string byte, boolean, `null`, dan `undefined`) dalam bentuk
++     biner yang ringkas, dan menambahkan **tag** yang menandai sebuah nilai dengan maknanya.
+
+@ 0 5 0 143f4a48dec0eec91e048ed9cb90acbb
++     Sebuah `Cbor` adalah pohon imutabel atas `Cbor.Ast`, tipe penyimpanan opaque yang aksesornya
++     (`isMap`, `entries`, `key`, `value`, `long`, `string`, …) mengklasifikasi dan membaca satu
++     node. Sebuah nilai dikodekan dengan `in[Cbor]` dan sebuah pohon didekode dengan `as[T]`; byte
++     berasal dari `Cbor.Ast.encodable` dan kembali melalui `Cbor.Ast.parse`, atau, dalam satu
++     langkah untuk masing-masing arah, `in[Data over Cbor]` dan `read[T in Cbor]`:
+
+% 2 1 0 16f9d7bb9f391dfc001459c038ad2b4e
+
+% 3 1 0 09222fa0ca691d7c148aae13e7fbc4f1
+
+% 4 1 0 0a3ceaf396bc5a311497b117a33a68d5
+
+% 0 1 0 18ee8e1ba585b2ee198a70721d374a1a
+
+% 0 1 0 08c152d49378e447160881afb557962c
+
+% 0 1 0 0cddcd20ae4510510d59c996ec38484a
+
+% 0 1 0 06e677f66cf68c750a59dbf253c2920b
+
+% 0 1 0 0f9519b6891e1cea0790a47a669ec1ef
+
+% 0 1 0 1862989715c9132b09720cdce049177d
+
+% 1 1 0 1e54dd97a5b4f50c056650b06273ba75
+
+@ 0 5 0 04be20b186db4f1a0d92830fb9ebd528
++     Pembacaan bersifat streaming: `read[Cbor]`, `read[Cbor.Ast]`, dan `read[T in Cbor]` atas
++     `Chain[Data]` atau `Stream[Data]` menjalankan `CborParser`, sebuah kapabilitas ber-state atas
++     `zephyrine.Cursor`, yang membaca setiap chunk saat ditarik dan tidak pernah merakit input
++     terlebih dahulu. Nilai yang terbagi di beberapa chunk terbaca persis sama dengan nilai yang
++     tiba utuh, dan setiap `Cbor.Error` melaporkan offset byte absolut.
+
+@ 0 10 0 1c3b05b0d27866c20419de7ff2f77c41
++     Tiga jalur mengarah dari byte ke sebuah nilai. Jalur **turunan** mengurai seluruh pohon dan
++     mendekodenya melalui `Decodable in Cbor`, yang diturunkan untuk case class atau hierarki sealed
++     apa pun. Jalur **langsung**, `Cbor.Parsable` dan `Cbor.Printable`, mengonsumsi item langsung
++     dari tepi parser melalui sebuah `Cbor.Reader`, atau menulisnya langsung ke produsen byte,
++     tanpa membangun pohon; `Inlinable.parsable[T]` dan `Inlinable.printable[T]` menghasilkan
++     instans semacam itu pada waktu kompilasi, `derives Cbor.Direct` menghasilkan keduanya ke dalam
++     objek pendamping, dan `import codecs.direct` memilih codec yang dihasilkan untuk setiap rekaman
++     dalam cakupan. Opsi ketiga, `import codecs.strict`, menjadikan rekaman tanpa codec langsung
++     sebagai galat kompilasi. Tanpa mode yang diimpor, sebuah tipe mengambil jalur langsung tepat
++     ketika ia memiliki `Cbor.Parsable` atau `Cbor.Printable` sendiri, dan jalur turunan bila tidak.
+
+@ 0 1 0 1af03583aa97792d1ed95982f8b2b936
++     Pustaka ini memiliki tiga komponen:
+
+@ 0 11 0 16da09a4fd54b93913bdf6fcfff58e56
++     - `breviloquence.core` — `Cbor`, `Cbor.Ast`, `CborParser`, `Cbor.Reader`, codec turunan dan
++       langsung, optik, `Inlinable`, serta paket `optionalityOptions`, `dynamicAccess`, dan
++       `conversions`. Dikompilasi untuk JVM, Scala.js, dan Scala Native.
++     - `breviloquence.staged` — kompiler staging di dalam makro (`InlinableStager`) yang
++       memungkinkan `Inlinable.parsable` mengevaluasi instans `Inlinable` yang ditulis tangan, serta
++       `Discriminable in Cbor` dari sebuah sum sealed, saat kode dikompilasi. Komponen ini membawa
++       kompiler Scala ke classpath makro, sehingga menjadi komponen terpisah yang harus dipilih
++       secara eksplisit; tanpanya, field yang tipenya hanya memiliki instans tulisan tangan
++       mengambil sambungan waktu eksekusi, dan sebuah sum tidak dihasilkan. Hanya JVM.
++     - `breviloquence.http` — given `postables`, `servables`, dan `construables` yang menjadikan
++       `Cbor` sebagai body permintaan atau respons `application/cbor` dengan telekinesis. Hanya JVM.
+
+@ 0 3 0 058f99677d70baa406a9f0ac16b462c3
++     `Cbor` dan `Cbor2` diekspor ke payung `soundness`, bersama ekstensi `parse`, dan setiap paket
++     pilihan bergabung dengan paket milik payung: pengguna menulis `import soundness.*` lalu
++     mengimpor sebuah kebijakan menurut nama, karena `import soundness.*` tidak mengimpor given
+
+% 0 1 0 1f8d9d237446f7ac13865b623bcd0d24
+
+% 0 1 0 0bb9d244bc4648f20a19a3bc24bafbdc
+
+% 0 1 0 063a0ed12c64fddc156d5a4ce74f2b6f
+
+% 0 1 0 104f3eca87bb771a1a6413181fe20d3f
+
+% 0 1 0 1b64f3bf1f2ee61400bf726b7dee47e6
+
+% 0 1 0 1e435648e360435108e156e414c77194
+
+% 0 1 0 052926ec0b94db1d0396cd9bd23caebc
+
+@ 0 1 0 1eb90146bf2d815d1c3ce88650f18476
++ entry .Cbor   dokumen CBOR: pohon imutabel, beserta codec, kait parser, dan optiknya
+
+% 1 1 0 090209f3f6cf0efd0e85a1c48694b7ae
+
+@ 0 7 0 0b9ad31eac8aa2d01477eebe9793e604
++       Sebuah `Cbor` membungkus satu node `Cbor.Ast` — akar sebuah dokumen — dan merupakan tipe yang
++       dihasilkan setiap pengodean dan dikonsumsi setiap dekode. Ia bersifat `Dynamic`, sehingga
++       dengan `dynamicAccess.dynamicCbor` dalam cakupan, field sebuah map terbaca sebagai anggota,
++       array dapat diindeks, dan penugasan menghasilkan salinan yang diperbarui; ia dibandingkan
++       secara struktural dengan `==`, entri map posisi demi posisi (CBOR kanonis mengurutkan kunci
++       secara deterministik, sehingga dokumen yang telah bolak-balik dibandingkan sama, tetapi dua
++       map dengan entri yang sama dalam urutan berbeda tidak).
+
+% 2 1 0 0825354a57666aba02f6a273c29abfee
+
+% 3 1 0 0eff69ed7ccaebf2100e7c5dbfdcc625
+
+% 4 1 0 04e625dc3fc62b9019170ea80cb8ad83
+
+% 5 1 0 0c5c35100da37a0d0db8b3d841b7b3bf
+
+% 7 1 0 0e4e97936058e0c5072ae4cc7c332aef
+
+% 2 1 0 1c61a718f9beb3c81b2ef691cfae48e5
+
+% 0 1 0 05f9857e3f22b7e9017a12a8d5741423
+
+% 0 1 0 0c64d7eabf92d3591d8b6f0e29a1185c
+
+% 0 1 0 1b9ea3524b6aaeb209c7a5dad3c1ac76
+
+% 1 1 0 0e9b8b8e554f1a0f1fa2d8081d9a19f7
+
+@ 0 12 0 001fd450aa230730152764e14399317b
++       Objek pendamping memuat segala hal yang dapat dilakukan `Cbor`: given `Encodable in Cbor` dan
++       `Decodable in Cbor` untuk primitif, koleksi, `Optional`, `Option`, dan `Map` (`Cbor.decodable`
++       dan `Cbor.encodable` menurunkannya untuk case class atau hierarki sealed apa pun), jalur baca
++       `.aggregable`, `Cbor.aggregableIn`, dan `Cbor.aggregableParsed` yang mengubah byte ber-chunk
++       menjadi pohon atau nilai, jalur tulis `Cbor.encodableOver` dan `Cbor.encodableOverPrinted` di
++       balik `in[Data over Cbor]`, optik `.lens` dan array, `.emit` untuk menserialisasi satu blok
++       setiap kali, serta permukaan codec langsung `.Parsable`, `.Printable`, `.Reader`, dan
++       `.Direct`. Semua ini berada dalam cakupan implisit: hanya kebijakan dalam
++       `optionalityOptions`, `dynamicAccess`, `conversions`, dan `codecs` yang diimpor menurut nama.
++       Yang ditulis di sini sebagai `Cbor.…` diwarisi alih-alih dideklarasikan: trait berprioritas
++       lebih rendah `Cbor1` dan `Cbor2` mendeklarasikan dan mendokumentasikannya.
+
+@ 0 5 0 137922e17a8cbdae177152c5325c2428
++       Dekode memerlukan `Tactic[Cbor.Error]` dalam cakupan (`strategies.throwUnsafely`, blok
++       `safely` atau `unsafely`, atau klausa `raises Cbor.Error`). Pembacaan yang gagal memunculkan
++       `Cbor.Error` dengan sebuah `Cbor.Error.Reason`: input yang cacat menyebut offset byte, dan
++       konversi yang gagal menyatakan tipe mana yang ditemukan dan mana yang diharapkan, atau bahwa
++       sebuah field tidak ada.
+
+% 1 1 0 0113e06e5eac465b1b04f12ad34217b5
+
+% 2 1 0 0dbd2326a7735c6602dc633bd2e3987b
+
+% 1 1 0 1019ae734818d93e0fe2368caf08a2e4
+
+% 2 1 0 118acb3bf6e0c22216a429d64579f486
+
+% 0 1 0 0126836c20f0effa13fbab59e6c0638f
+
+% 0 1 0 08ee871eef7d3ca8035821ade2a179b7
+
+@ 0 22 0 1ed0ef709c9a4872000d198aaaa08585
++   entry #apply   field sebuah map menurut nama, atau elemen sebuah array menurut indeks
++       `cbor(t"name")` adalah nilai di bawah kunci `name`, sebagai `Cbor`, atau `Cbor` yang akarnya
++       `undefined` jika map itu tidak memiliki kunci tersebut (sehingga rangkaian pencarian ke field
++       yang hilang menghasilkan `undefined` alih-alih gagal); mencari field pada sesuatu yang bukan
++       map memunculkan `Cbor.Error` dengan `NotType(found, Map)`. `cbor(2)` adalah elemen ketiga
++       sebuah array, dan memunculkan `NotType` pada hal lain.
++   entry #selectDynamic   `cbor.field`: entri map menurut nama, di bawah `dynamicAccess.dynamicCbor`
++       Bentuk `Dynamic` dari `#apply` dengan kunci teks, hanya tersedia bila sebuah
++       `(? >: Cbor) is Dynamical` berada dalam cakupan — `import dynamicAccess.dynamicCbor` untuk
++       seluruh cakupan, atau blok `dynamically[Cbor]:` untuk satu ekspresi — sehingga nama field
++       yang salah eja tidak dapat dikira sebuah metode di tempat akses dinamis tidak dimaksudkan.
++       Memunculkan `Cbor.Error` jika receiver bukan map.
++   entry #applyDynamic   `cbor.field(index)`: elemen dari field yang bernilai array
++       Di bawah `dynamicAccess.dynamicCbor`, `cbor.values(1)` adalah elemen kedua dari array di
++       bawah kunci `values`. Memunculkan `Cbor.Error` jika receiver bukan map atau field itu bukan
++       array.
++   entry #updateDynamic   `cbor.field = value`: salinan dengan entri diganti, ditambah, atau dihapus
++       Di bawah `dynamicAccess.dynamicCbor`, `person.age = 40` adalah `Cbor` baru yang entri
++       `age`-nya memuat pengodean dari `40` (nilai `Encodable in Cbor` apa pun;
++       `conversions.encodableToCbor` memungkinkan penugasan lensa juga menerimanya), ditambahkan
++       sebagai entri baru jika kuncinya tidak ada. `person.age = Unset` menghapus entri itu.
++       Keduanya memunculkan `Cbor.Error` dengan `NotType(found, Map)` jika receiver bukan map.
+
+% 2 1 0 0debbdafa1f6685a18159b9682175ee4
+
+% 3 1 0 023928d166a8de760aaf1187bedb183b
+
+% 4 1 0 12ec4ab81ba41a97139139fbe4b5c64b
+
+% 5 1 0 1df36cc553a628fc1d0adabed8186510
+
+% 7 1 0 1e30defe796c086c17d08ba5f121e682
+
+% 0 1 0 17538327139d1f0e0a29d47cd67e914e
+
+% 2 1 0 0dd14cd9fa6e84c50531db75fe7d5e71
+
+% 0 1 0 17ce32ef177251850c83b8233cbf2c4f
+
+% 0 1 0 124f70c9144a1a210c8f4be8e27ed9b6
+
+% 1 1 0 076fbb4ee92a747f0520e367db7c9b1f
+
+@ 0 13 0 165c6961eca9c1fb0526cb0bc46dc047
++   entry #as   mendekode dokumen sebagai sebuah tipe, melalui `Decodable in Cbor`-nya
++       `cbor.as[Person]` menjalankan dekoder tipe itu atas pohon dan memerlukan `Tactic[Cbor.Error]`.
++       Case class didekode dari map menurut nama field (diganti namanya oleh anotasi `@name[Cbor]`),
++       hierarki sealed melalui `Discriminable in Cbor`-nya, koleksi dari array, dan primitif dari
++       daun yang sesuai; field `Optional` atau `Option` membaca kunci yang tidak ada, `null`, atau
++       nilai yang salah tipe sebagaimana dinyatakan `optionalityOptions`. Di bawah cakupan
++       `Validate`, setiap field yang salah tipe atau tidak ada mengakumulasi galatnya sendiri dengan
++       sebuah `Pointer` kepadanya, dan case class hanya dikonstruksi bila setiap field bersih.
++   entry .ast   membungkus node AST sebagai dokumen `Cbor`
++       `Cbor.ast(node)` adalah kebalikan dari `.unseal`: sebuah `Cbor.Ast` — hasil dari
++       `Cbor.Ast.parse`, atau node yang dicapai melalui aksesor — sebagai dokumen yang dapat
++       didekode, dinavigasi, dan diperbarui.
+
+% 2 1 0 1da374f7ccec1f0a1aabe809094860be
+
+% 3 1 0 190b2e12d7a265651ba2075b65fc4fec
+
+% 4 1 0 033f3f9a4d342bdc041b28c1e6b0636b
+
+% 0 1 0 15dc158b77ccd8c406a4605fb45f17c9
+
+% 1 1 0 1d29210ed99cf8a91c63a170bc0c0b70
+
+@ 0 17 0 0e50fa3c4e7ced4f04a0c03397ee8f3b
++   entry .unseal   node AST di akar sebuah dokumen
++       `Cbor.unseal(cbor)` mengekspos pohon sebagai `Cbor.Ast`, untuk aksesor (`isTag`, `entries`,
++       `key`, …), untuk `show` dalam notasi diagnostik, dan untuk `Cbor.Ast.encodable.encoded`, yang
++       memberikan byte dokumen itu.
++   entry .applyDynamicNamed   `Cbor.make(key = value, …)`: map yang dibangun dari argumen bernama
++       Objek pendamping bersifat `Dynamic` dengan satu nama metode `make`, sehingga
++       `Cbor.make(name = t"Kate".in[Cbor], age = 30.in[Cbor])` adalah map dengan entri-entri itu
++       dalam urutan itu, dengan setiap argumen sudah berupa `Cbor`. Inilah cara merakit map di
++       tempat yang tidak cocok untuk case class mana pun.
++   entry .emit   byte sebuah dokumen satu blok setiap kali, ditarik sebagai iterator atau didorong ke sebuah fungsi
++       Dua bentuk atas penelusuran depth-first yang sama, masing-masing memerlukan `Buffering` dalam
++       cakupan untuk ukuran blok. `Cbor.emit(cbor)` adalah `Iterator[Data]^` yang menserialisasi
++       blok berikutnya hanya ketika ditarik, tanpa fiber: sebuah blok berakhir pada batas node
++       pertama setelah kapasitas buffering, sehingga satu string panjang dapat melampauinya.
++       `Cbor.emit(cbor, deliver)` menserialisasi pada thread pemanggil dan menyerahkan setiap blok
++       kepada `deliver` saat blok itu terisi, bentuk yang sesuai untuk menulis ke berkas, socket,
++       atau `OutputStream`. Byte-nya persis yang ditulis `Cbor.Ast.encodable`, dan `.streamable`
++       membungkus bentuk tarik sebagai `Stream`.
+
+% 2 1 0 007d3be9bfa1775302490979e46c1694
+
+% 3 1 0 0b7f7090773ad529063aa809c0927341
+
+% 2 1 0 1e835696c9ebfcf4009bc88477d3044c
+
+% 0 1 0 024902c67eb3f2481356eb44773a021e
+
+% 0 1 0 1f7d38aaff0cfd3c0cb7fd0dfa909bf7
+
+% 0 1 0 17b05650567989c60dc6102662e099af
+
+% 0 1 0 1ac0f620c1a3a79606ac085ac7c1e7e9
+
+% 0 1 0 03e3504ec26462471783254e2bd6d5c6
+
+% 0 1 0 152e1583280cafe80cda1d5b89ff6fc5
+
+% 1 1 0 0790b4cb62e650b41689cd0cf3b948c3
+
+@ 0 24 0 1e3e5e37e2d726521e25e874787af5a7
++   entry .streamable   sebuah `Cbor` sebagai `Stream[Data]` yang diukur dengan `Credit`, melalui `.emit`
++       Memerlukan `Buffering`. Inilah yang memungkinkan sebuah dokumen ditulis dengan
++       `stream.transfer`, atau dikirim ke mana pun `Streamable by Data` diterima, tanpa seluruh
++       pengodeannya berada di memori.
++   entry .aggregable   membaca byte ber-chunk menjadi `Cbor`: given di balik `read[Cbor]`
++       `Chain(bytes).read[Cbor]` dan `stream.read[Cbor]` mengurai satu item data, membaca setiap
++       chunk saat ditarik, dan menolak byte sisa dengan `Cbor.Error(Trailing(offset))`. Memerlukan
++       `Tactic[Cbor.Error]`; seluruh pohon dibangun, sehingga ukuran input membatasi memori yang
++       digunakan.
++   entry .aggregableDerived   di bawah `codecs.derived`, jalur pohon bahkan bila sebuah `Cbor.Parsable` berada dalam cakupan
++       `import codecs.derived` memilih codec turunan untuk setiap tipe: given ini mengungguli
++       `Cbor.aggregableParsed` dan berlaku tepat di tempat given itu berlaku, sehingga
++       `read[T in Cbor]` mengurai pohon dan mendekodenya melalui `Decodable in Cbor` milik tipe itu
++       bahkan ketika parser langsung berada dalam cakupan.
++   entry .readableDerived   di bawah `codecs.derived`, `data.read[T in Cbor]` melalui pohon
++       Padanan `.aggregableDerived` untuk `Data` utuh, yang mengungguli `Cbor.readableParsed`.
++   entry .encodableOverDerived   di bawah `codecs.derived`, `in[Data over Cbor]` melalui pohon
++       Mengungguli `Cbor.encodableOverPrinted` di mana pun sebuah `Cbor.Printable` berada dalam
++       cakupan, sehingga nilainya dikodekan menjadi pohon melalui `Encodable in Cbor`-nya lalu
++       diserialisasi.
++   entry .aggregableStrict   di bawah `codecs.strict`, jalur baca langsung untuk tipe yang memiliki `Cbor.Parsable`
++       `import codecs.strict` adalah `codecs.direct` tanpa fallback: tipe dengan parser langsung
++       dibaca melaluinya, dan tipe tanpa parser langsung bertemu `Cbor.aggregableStrictFailure`,
++       galat kompilasi yang menyebut tipe itu, alih-alih jalur pohon.
++   entry .encodableOverStrict   di bawah `codecs.strict`, `in[Data over Cbor]` melalui sebuah `Cbor.Printable`
++       Separuh penulisan dari pasangan strict; tipe tanpa `Cbor.Printable` bertemu
+
+% 0 1 0 191acb45b26ec13019bea35782d7d32e
+
+@ 0 68 0 0c454c30824d592b19797add28ae3e12
++   entry .option   mendekode field `Option[T]`, dengan tiga kebijakan `optionalityOptions` yang sama seperti `Cbor.optional`
++       Nilai yang tidak ada, `null`, dan nilai yang salah menghasilkan `None` di bawah kebijakan yang
++       longgar dan memunculkan `Cbor.Error` di bawah kebijakan yang ketat; nilai yang ada didekode
++       menjadi `Some`.
++   entry .optionEncodable   mengodekan `Option[T]`: pengodean nilainya, atau `undefined` untuk `None`
++   entry .unit   mendekode `null` CBOR sebagai `()`
++       Apa pun selain `null` memunculkan `Cbor.Error`: `Absent` untuk `undefined`, dan
++       `NotType(found, Null)` untuk yang lain.
++   entry .boolean   mendekode boolean CBOR sebagai `Boolean`
++       Node lain apa pun memunculkan `Cbor.Error(NotType(found, Boolean))`.
++   entry .double   mendekode float CBOR sebagai `Double`, atau nilai integer yang diperlebar
++       Float presisi setengah, tunggal, dan ganda semuanya diurai menjadi `Double`; node integer
++       dikonversi. Node lain apa pun memunculkan `Cbor.Error(NotType(found, Float))`.
++   entry .float   mendekode float atau integer CBOR sebagai `Float`
++   entry .long   mendekode integer CBOR sebagai `Long`, atau nilai float yang dipotong
++       Integer di luar jangkauan `Long` gagal pada waktu penguraian dengan `Overflow(offset)`; node
++       float dipotong. Node lain apa pun memunculkan `Cbor.Error(NotType(found, Integer))`.
++   entry .int   mendekode integer CBOR sebagai `Int`
++       Melalui `.long`, lalu dipersempit dengan `toInt`: nilai di luar jangkauan `Int` melingkar
++       alih-alih gagal.
++   entry .text   mendekode string teks CBOR sebagai `Text`
++       Node lain apa pun memunculkan `Cbor.Error(NotType(found, TextString))`.
++   entry .string   mendekode string teks CBOR sebagai `String`
++   entry .byteString   mendekode string byte CBOR sebagai `Array[Byte]` beku, yaitu `Data`
++       Node lain apa pun memunculkan `Cbor.Error(NotType(found, ByteString))`.
++   entry .cbor   mendekode `Cbor` sebagai dirinya sendiri, sehingga sebuah field dapat mempertahankan subpohonnya sebagai dokumen
++   entry .integralEncodable   mengodekan bilangan `Integral` apa pun sebagai integer CBOR, melalui `toLong`
++   entry .textEncodable   mengodekan `Text` sebagai string teks CBOR
++   entry .stringEncodable   mengodekan `String` sebagai string teks CBOR
++   entry .doubleEncodable   mengodekan `Double` sebagai float CBOR 64 bit
++       Float selalu ditulis dalam 64 bit; pengodean yang lebih pendek diurai tetapi tidak pernah
++       dihasilkan.
++   entry .floatEncodable   mengodekan `Float` sebagai float CBOR 64 bit
++   entry .intEncodable   mengodekan `Int` sebagai integer CBOR, dalam pengodean head terpendek
++   entry .longEncodable   mengodekan `Long` sebagai integer CBOR, dalam pengodean head terpendek
++       Nilai negatif ditulis sebagai tipe mayor 1; head-nya memakan 1, 2, 3, 5, atau 9 byte sesuai
++       besarnya.
++   entry .booleanEncodable   mengodekan `Boolean` sebagai `true` atau `false` CBOR
++   entry .unitEncodable   mengodekan `()` sebagai `null` CBOR
++   entry .bytesEncodable   mengodekan `Array[Byte]` beku (`Data`) sebagai string byte CBOR
++   entry .cborEncodable   mengodekan `Cbor` sebagai dirinya sendiri
++   entry .listEncodable   mengodekan `List[T]` sebagai array CBOR, melalui `Encodable in Cbor` milik elemennya
++       Menangkap codec elemen, yang diambil secara by-name agar tipe rekursif (sebuah `Tree` dengan
++       `children: List[Tree]`) dapat diturunkan.
++   entry .setEncodable   mengodekan `Set[T]` sebagai array CBOR berisi elemen-elemennya, dalam urutan set itu
++   entry .seriesEncodable   mengodekan `Sequence[T]` sebagai array CBOR
++   entry .collectionDecodable   mendekode array CBOR menjadi koleksi `Iterable` apa pun yang memiliki `Factory`
++       Instans umum untuk tipe koleksi stdlib; `.listDecodable`, `.setDecodable`, dan
++       `.seriesDecodable` adalah padanannya untuk `List`, `Set`, dan `Sequence` milik Soundness
++       sendiri, yang bersifat opaque sehingga tidak cocok dengan `Iterable`. Node yang bukan array
++       memunculkan `Cbor.Error(NotType(found, Array))`. Menangkap taktik dan dekoder elemen.
++   entry .listDecodable   mendekode array CBOR sebagai `List[T]`
++       Dekoder elemen diambil secara by-name, sehingga tipe yang rekursif melalui `List` (sebuah
++       `Tree` dengan `children: List[Tree]`) dapat diturunkan tanpa instans yang ditulis tangan.
++   entry .setDecodable   mendekode array CBOR sebagai `Set[T]`
++   entry .seriesDecodable   mendekode array CBOR sebagai `Sequence[T]`
++   entry .mapDecodable   mendekode map CBOR dengan kunci teks sebagai `Map[K, V]`
++       Setiap kunci didekode melalui `Decodable in Text` milik `K` dan setiap nilai melalui
++       `Decodable in Cbor` milik `V`; kunci yang bukan string teks memunculkan
++       `Cbor.Error(NonStringKey)`. Node yang bukan map didekode sebagai map kosong.
++   entry .mapEncodable   mengodekan `Map[K, V]` sebagai map CBOR dengan kunci teks
++       Kunci ditulis melalui `Encodable in Text` milik `K`, dalam urutan iterasi map itu.
++   entry .lens   `cbor.lens(_.field = value)`: sebuah `Lens` dari dokumen ke salah satu entri map-nya
++       Setiap nama menjadi `name is Lens from Cbor onto Cbor` yang membaca entri dengan
++       `#selectDynamic` dan menulisnya dengan pembaruan imutabel, sehingga
++       `play.lens(_.hero.name = t"Kent")` membangun ulang path dari akar. Ia memerlukan
++       `(? >: Cbor) is Dynamical` (`dynamicAccess.dynamicCbor`) dan `Tactic[Cbor.Error]`; dengan
++       `conversions.encodableToCbor` diimpor, nilai yang ditugaskan dapat berupa apa pun yang
++       `Encodable in Cbor` alih-alih sebuah `Cbor`.
+
+% 2 1 0 11ced4a36058486b1359e36ec76fac45
+
+% 3 1 0 041b5dca307c30c40a921467463408b3
+
+% 4 1 0 0abff5d4053bf1fd0751d8e5bc63c7ca
+
+% 5 1 0 034538189c5b902d06b5c3636da09c3f
+
+% 6 1 0 0650882d4893f2a11c8359a1d5c3679c
+
+% 2 1 0 13b6353bc9dd48db0686b02802951178
+
+% 3 1 0 076de571ba6d83f0167a37f3985b5d44
+
+% 0 1 0 130b27c72aad91a716f7851983e1d9be
+
+% 0 1 0 00857ffaaab2c60c1681696147ba0e30
+
+% 0 1 0 1f198abd6d7721bb168ea9ec57f7158e
+
+% 0 1 0 093ab500d79f10c90044f55dadaae518
+
+% 1 1 0 0d910f5b2964e70d1f742ffa456a1da1
+
+@ 0 8 0 14987a389565bee108a04c5925c39d05
++   entry .ordinalOptical   `cbor.lens(_.values(Sec) = x)`: optik ke satu elemen array menurut ordinal
++       Sebuah `Ordinal` (`Prim`, `Sec`, `Ter`, …) yang diterapkan di dalam path lensa memilih satu
++       elemen dari entri bernilai array; ordinal yang melewati ujung, atau sesuatu yang bukan array,
++       membiarkan dokumen tidak berubah.
++   entry .eachOptical   `cbor.lens(_.values(Each) = x)`: optik atas setiap elemen array
++       Menerapkan pembaruan pada setiap elemen; sesuatu yang bukan array dibiarkan tidak berubah.
++   entry .filterOptical   `cbor.lens(_.values(Filter[Cbor](p)) = x)`: optik atas elemen-elemen yang dipilih sebuah predikat
++       Menerapkan pembaruan pada setiap elemen yang memenuhi predikat dan mempertahankan sisanya.
+
+% 2 1 0 0174c9b150f7506315207879be49f192
+
+% 3 1 0 129166c86f28bd021f317e2675f587de
+
+% 4 1 0 09eb99f350149cc21198a72c161c275f
+
+% 5 1 0 0e84bc44111a159503fc2f7a18507bbe
+
+% 6 1 0 1f77e874e2bbb64f09dd39b6bef21bfe
+
+% 2 1 0 11a18eca10c3c894018b4baa8decf77b
+
+% 0 1 0 0e91b96fdfc0cf4c050f6e2d009c45ad
+
+% 0 1 0 01bb103938969ccb1c7e46cba9de2c87
+
+% 0 1 0 03fcb8d9ef96b32807975634d70532c7
+
+% 0 1 0 059c0519022bb53404528aaf97f98871
+
+% 1 1 0 18bd140fe38f95be15eac9a644dee5da
+
+@ 0 13 0 1aedf81d8ed717ce13727055a66c59b9
++   entry .abstractable   sebuah `Cbor` sebagai body HTTP: `application/cbor` dan byte yang dikodekan
++       Given `Abstractable across HttpStreams` yang menjadi dasar telekinesis menurunkan body
++       permintaan atau respons: `cbor.generic` adalah pasangan tipe media dan byte.
++       `postables.cborPostable` dan `servables.cborServable` dari komponen `breviloquence.http`
++       adalah bentuk bernama untuk `post` milik klien dan respons milik server, dan sebuah body
++       diurai kembali melalui `.aggregable`.
++   entry .discriminatedUnion   sebuah `Discriminable in Cbor` untuk hierarki sealed, melalui kunci map bernama
++       `given (Status is Discriminable in Cbor) = Cbor.discriminatedUnion(t"kind")` menyatakan,
++       sekali, bahwa sebuah `Status` dikodekan sebagai map variannya dengan entri `kind` tambahan
++       yang memuat nama varian (diganti namanya oleh `@name[Cbor]` pada case), dan didekode dengan
++       membaca kembali entri yang sama. Hasilnya adalah `.DiscriminantKey`, satu-satunya bentuk yang
++       dapat dikenali generator codec langsung, sehingga sum dengan instans ini juga dapat
++       dihasilkan oleh `Inlinable.parsable` ketika `breviloquence.staged` ada di classpath
++       kompilasi.
+
+% 2 1 0 1d0c6bb88af9f98d0b043ad7a787c266
+
+% 3 1 0 15e07262289e383315db4cd95bba54fe
+
+% 4 1 0 1c3c5e0a2f8e02aa1286f68fedcbd327
+
+% 0 1 0 0e8b9ce63e8b41fb088398a055553f4a
+
+% 0 1 0 05cac0ee6d70eeec1fafff0c1ee1d089
+
+% 0 1 0 1f000fe81ac728e60a459e11b7e91cc2
+
+% 0 1 0 1fee4682de9f1aa517b5ceb10b935bab
+
+% 0 1 0 1df9463995fa27af0b8518ca5787c3bb
+
+% 1 1 0 08bce1d2e4fd6b0f14264745635d36fa
+
+@ 0 1 0 129ff61a1e517bb5010d2aced7d0b2c6
++   entry .DiscriminantKey   `Discriminable in Cbor` yang didiskriminasi kunci map, sebagai kelas yang dapat dikenali generator
+
+% 1 1 0 01753abb31bce7690729e89bd3f60266
+
+@ 0 12 0 1533abe985c4d4cd06a4dec3940d4d02
++         Kelas yang dikembalikan `Cbor.discriminatedUnion`: sebuah `Discriminable` dengan
++         `Form = Cbor` yang menulis nama varian di bawah `#key`, membacanya kembali dari entri yang
++         sama, dan membuang entri itu sebelum sebuah varian didekode sebagai produknya. Ia adalah
++         kelas bernama, bukan instans anonim, karena parser langsung yang dihasilkan melakukan
++         dispatch atas diskriminan secara monomorfik dan harus mengekstrak kuncinya pada waktu
++         ekspansi.
++     entry #key   kunci map yang memuat nama sebuah varian
++     entry #rewrite   menambahkan entri diskriminator ke map hasil pengodean sebuah varian
++     entry #discriminate   nama varian yang dibawa dokumen di bawah kunci itu, atau `Unset`
++         `Unset` bila dokumen bukan map, tidak memiliki kunci itu, atau nilai kuncinya bukan teks;
++         dekoder turunan kemudian memunculkan `Cbor.Error(Absent)`.
++     entry #variant   dokumen dengan entri diskriminator dihapus, siap didekode sebagai produk
++   entry .Ast   satu node CBOR: tipe penyimpanan opaque di balik sebuah dokumen, beserta aksesor dan codec-nya
+
+% 1 1 0 0ab1283a6faa9ba71fded67a5b40a331
+
+@ 0 12 0 0cb342b9083119b817b9ee81223e6541
++         `Cbor.Ast` adalah representasi sebuah item data CBOR: union opaque atas nilai-nilai JVM yang
++         menyimpan setiap tipe mayor — `Long` untuk integer, `Double` untuk float, `String` untuk
++         string teks, `Array[Byte]` beku untuk string byte, `Boolean`, `.CborNull` untuk `null`,
++         `Unset` untuk `undefined`, `.Tag` untuk nilai bertag, dan `Array[Any]` beku untuk array
++         atau map (array pendukung sebuah array berpanjang ganjil, diberi padding dengan sentinel,
++         dan milik map berpanjang genap, dengan kunci dan nilai berselang-seling, itulah cara
++         keduanya dibedakan). Sebuah node tidak pernah dicocokkan dengan pola: aksesor di objek
++         pendamping mengklasifikasinya (`unset`, `nullary`, `isInteger`, `isFloat`, `isTextString`,
++         `isByteString`, `isBoolean`, `isTag`, `isArray`, `isMap`, `primitive`) dan membacanya
++         (`long`, `double`, `string`, `byteString`, `boolean`, `tag`, `array`, `elements`,
++         `element`, `entries`, `key`, `value`, `index`), dan masing-masing berada dalam cakupan
++         implisit di mana pun `Cbor.Ast` digunakan, hanya melalui `import soundness.*`.
+
+% 2 1 0 00f473ce2f5becf70f506297ca0dccd5
+
+% 3 1 0 04e328420a4eb14002be63647b910839
+
+% 4 1 0 1985394b682b1e5c00d287e83752d8a0
+
+% 0 1 0 1d630fbfa6f5d748166349f26e75fc3e
+
+% 0 1 0 15147f46283bdd590d72af05f7cde88d
+
+% 0 1 0 0cbe2f3047ee97f90b69875d7ec99cf8
+
+% 0 1 0 00e42d9bb0c2aba9118564691b883767
+
+% 0 1 0 1d161dfca017c9461cb924326b0c879d
+
+% 0 1 0 0cb6afc89e794acc12ff4700909fcb49
+
+% 1 1 0 046178f6962e0e77146f013c4a647734
+
+@ 0 5 0 0eab1aa427e98a5f0f1a5aba814eca06
++         Sebuah node diurai dari byte dengan `parse` (sebuah ekstensi pada objek pendamping, dari
++         `breviloquence.parse`), dibaca dari byte ber-chunk dengan `read[Cbor.Ast]` melalui
++         `.aggregable`, diserialisasi melalui `.encodable`, dan dirender dalam notasi diagnostik
++         RFC 8949 melalui `.showable`. `Cbor.ast` membungkus node sebagai dokumen dan `Cbor.unseal`
++         mengeluarkan kembali node akarnya.
+
+% 0 1 0 19196bdc1fcf19ed04c80e61f5429dbc
+
+% 0 1 0 0f42cc8aa8a26fad0c51a4ca9bf2cbec
+
+% 1 1 0 033d518832110ef1189399948dcddd65
+
+@ 0 38 0 05d174994d6da57f1a9313a7c86f85ea
++     entry .apply   membungkus nilai penyimpanan — `Long`, `String`, `Tag`, `Unset`, … — sebagai node
++         `Cbor.Ast(42L)`, `Cbor.Ast("text")`, `Cbor.Ast(Unset)` untuk `undefined`,
++         `Cbor.Ast(Cbor.CborNull)` untuk `null`, atau `Cbor.Ast(Cbor.Tag(1L, 1363896240L))`.
++         Argumennya harus salah satu anggota `.CborTypes`; array atau map justru dibangun dengan
++         `.array` atau `.map`, yang menata array pendukungnya dengan benar.
++     entry .map   node map dari array kunci dan array nilai yang sejajar
++         `Cbor.Ast.map(keys, values)` menyelang-nyelingkan dua `Array[Any]` beku berisi node menjadi
++         array pendukung berpanjang genap yang merupakan wujud node map; kedua array harus sama
++         panjang.
++     entry .array   elemen-elemen sebuah node sebagai array, atau node array dari array elemen
++         Sebagai metode objek pendamping, `Cbor.Ast.array(elements)` membuat node array dari
++         `Array[Any]` beku berisi node, dengan menambahkan padding berupa sentinel jika panjangnya
++         genap agar dapat dibedakan dari map. Sebagai aksesor, `ast.array` adalah elemen-elemen node
++         array sebagai `Array[Cbor.Ast]` beku (tanpa padding), dan memunculkan
++         `Cbor.Error(NotType(found, Array))` pada node lain apa pun.
++     entry .length   jumlah elemen yang dimuat node array, tanpa menghitung padding
++         Aksesor `elements` adalah hitungan yang sama; `.size` adalah jumlah entri node map.
++     entry .size   jumlah entri yang dimuat node map
++         Aksesor `entries` adalah hitungan yang sama.
++     entry .Sentinel   objek padding di ujung array pendukung dari array berjumlah genap
++         Detail implementasi tata letak penyimpanan, publik karena aksesornya inline: ia tidak
++         pernah menjadi nilai sebuah node, dan `elements` tidak pernah menghitungnya.
++     entry .encodable   menserialisasi node menjadi byte CBOR-nya: `Cbor.Ast.encodable.encoded(ast)`
++         Given `Encodable in Data`, dan dengan demikian `ast.encode`: pohon ditulis secara depth
++         first, dengan integer dalam pengodean head terpendek, float selalu dalam 64 bit, teks
++         sebagai UTF-8, dan array serta map diawali panjangnya (tidak pernah berpanjang tak tentu,
++         yang diurai tetapi tidak dihasilkan). Byte-nya persis yang ditulis `Cbor.Printable` yang
++         dihasilkan dan yang diberikan `Cbor.emit` blok demi blok.
++     entry .aggregable   membaca byte ber-chunk menjadi node: given di balik `read[Cbor.Ast]`
++         `Chain(bytes).read[Cbor.Ast]` dan `stream.read[Cbor.Ast]` mengurai satu item data melalui
++         `CborParser`, menarik setiap chunk saat parser membutuhkannya, dan menolak byte sisa dengan
++         `Cbor.Error(Trailing(offset))`. Memerlukan `Tactic[Cbor.Error]`.
++     entry .showable   merender node dalam notasi diagnostik RFC 8949: `ast.show`
++         Rendering yang dapat dibaca manusia yang didefinisikan spesifikasi, padanan hex dump dari
++         format ini yang dapat dibaca: integer dan float sebagai angka (`NaN`, `Infinity`,
++         `-Infinity` ditulis lengkap), string teks dikutip dengan escape `\"`, `\\`, `\n`, `\r`, `\t`,
++         dan `\uXXXX`, string byte sebagai `h'0102'`, boolean, `null`, dan `undefined` menurut
++         namanya, tag sebagai `1(1363896240)`, array sebagai `[1, 2, 3]`, dan map sebagai
++         `{"a": 1}`. Inilah yang digunakan ketika sebuah pesan tidak sebagaimana mestinya.
+
+% 0 1 0 0af85d2d4584af9d12bb8605bb68e43c
+
+% 1 1 0 158e85274d8cd94c0c04d4c98d8066a7
+
+@ 0 1 0 10bc42a246cc95e81adccaf6e5d90d4c
++           label Sebuah rekaman, dikodekan
+
+% 1 1 0 14006b1dae29689116c3698aa64c21fa
+
+% 0 1 0 19300448114fc7e810c6bf10a88a596e
+
+% 0 1 0 18f6fe48cb7dc1e41de3d51f99255dc2
+
+% 0 1 0 14baa297b21aefd106a438be3cbc0748
+
+% 0 1 0 03a08728a3b5aa6b11fd40d9eea628f6
+
+% 0 1 0 126447142f3b28c302c59e4a60876857
+
+% 1 1 0 16dd2ce4df65e66a18b11de2926e5f80
+
+@ 0 1 0 166a914e6725b6811920e3dbf5f7bd0e
++           label Byte-nya, dalam notasi diagnostik
+
+% 1 1 0 11d5dfe18490d23f12a2dc06646ea68a
+
+% 0 1 0 1d5e83dbfdd8d4150275e9c3dce95887
+
+% 1 1 0 05b084462bc5150112d00bfd9146781b
+
+@ 0 1 0 06bcc9928a1d8c20156687df9a7b3a5a
++           label Dan didekode kembali
+
+% 1 1 0 0595f4d8ff8a00a503010ffe13ce1dd4
+
+% 0 1 0 004ab0872bf773eb032901694a3572ce
+
+% 0 1 0 06815e163f7fc80707491a0170cb6846
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+@ 0 40 0 0b086012ed96c42b0012b2f7ea914083
++     entry .unset   apakah sebuah node bernilai `undefined` (atau tidak ada): ia adalah `Unset`
++     entry .nullary   apakah sebuah node adalah `null` CBOR
++         `null` dan `undefined` berbeda dalam bentuk transmisi (0xF6 dan 0xF7) dan juga berbeda di
++         sini: `null` adalah sentinel `.CborNull`, agar tidak bertabrakan dengan `Unset` yang
++         didukung null yang merepresentasikan `undefined` dan kunci yang tidak ada.
++     entry .isInteger   apakah sebuah node adalah integer (tipe mayor 0 dan 1), disimpan sebagai `Long`
++     entry .isFloat   apakah sebuah node adalah float, disimpan sebagai `Double` berapa pun lebarnya dalam bentuk transmisi
++     entry .isTextString   apakah sebuah node adalah string teks (tipe mayor 3), disimpan sebagai `String`
++     entry .isByteString   apakah sebuah node adalah string byte (tipe mayor 2), disimpan sebagai `Array[Byte]` beku
++     entry .isBoolean   apakah sebuah node adalah `true` atau `false`
++     entry .isTag   apakah sebuah node adalah nilai bertag, sebuah `Cbor.Tag`
++     entry .isArray   apakah sebuah node adalah array (tipe mayor 4)
++     entry .isMap   apakah sebuah node adalah map (tipe mayor 5)
++     entry .primitive   jenis node ini, sebagai `Cbor.Error.Primitive`
++         Klasifikasi yang dilaporkan sebuah galat: `Integer`, `Float`, `TextString`, `ByteString`,
++         `Boolean`, `Map`, `Array`, `Tag`, `Undefined`, atau `Null`.
++     entry .elements   jumlah elemen node array
++         Tanpa biaya pada array; pada node lain apa pun hasilnya tidak bermakna, jadi periksa
++         `isArray` terlebih dahulu.
++     entry .element   elemen node array menurut indeks, tanpa pemeriksaan
++         `ast.element(i)` membaca array pendukung secara langsung: indeksnya harus di bawah
++         `elements`, dan node itu harus berupa array.
++     entry .entries   jumlah entri node map
++     entry .key   kunci node map menurut indeks entri, tanpa pemeriksaan
++         `ast.key(i)` untuk `i` di bawah `entries`. Kunci dapat berupa node apa pun, meskipun codec
++         turunan hanya menggunakan kunci teks dan mengabaikan entri di bawah kunci lain.
++     entry .value   nilai node map menurut indeks entri, tanpa pemeriksaan
++     entry .index   indeks entri dari sebuah kunci teks dalam node map, atau `-1` jika tidak ada
++         Pemindaian linear yang membandingkan setiap kunci dengan `String` itu; kecocokan pertama
++         yang menang, itulah sebabnya kunci yang berulang terbaca sebagai kemunculan pertamanya.
++     entry .long   nilai node integer, atau nilai float yang dipotong; selain itu memunculkan `NotType`
++         Node lain apa pun memunculkan `Cbor.Error(NotType(found, Integer))`, atau `Absent` untuk
++         `undefined`. Di bawah cakupan `Validate` yang akumulatif, galat itu didaftarkan dan `0L`
++         dikembalikan agar field-field saudaranya terus mengakumulasi; dekoder turunan tidak pernah
++         mengonstruksi dari nilai itu.
++     entry .double   nilai node float, atau nilai integer yang diperlebar; selain itu memunculkan `NotType`
++     entry .string   nilai node string teks sebagai `String`; selain itu memunculkan `NotType`
++     entry .byteString   byte dari node string byte sebagai `Array[Byte]` beku; selain itu memunculkan `NotType`
++     entry .boolean   nilai node boolean; selain itu memunculkan `NotType`
++     entry .tag   node bertag sebagai `Cbor.Tag`; selain itu memunculkan `NotType`
+
+% 1 1 0 1e03289a2c53cc2801a1e458f38e1240
+
+% 2 1 0 19c87c5498aa050e03e53657ccfa0b2f
+
+% 3 1 0 189b01c93156ac75108512d1a7d0940b
+
+% 0 1 0 134bf453fc3d50200e251b264b4ff614
+
+% 0 1 0 05191e66d77fdd75115fc0a7a2769a7d
+
+% 0 1 0 02d648d214972f1a0dd7f41853a12d6f
+
+% 1 1 0 128c43708b93f33f149a57121577dfa4
+
+@ 0 1 0 013aac4ce6e3f6ba02fe40e2ae25d80b
++   entry .Tag   nilai bertag: nomor tag dan node yang ditandainya
+
+% 1 1 0 1b0bc7802b5cad170df98633e05a11cb
+
+@ 0 22 0 16bceef833603e1318710f6fd371fa55
++         Tag CBOR (tipe mayor 6) menandai sebuah nilai dengan maknanya — tag 1 adalah waktu epoch,
++         tag 2 adalah integer besar, dan registrinya mencapai ratusan. Tag yang diurai mempertahankan
++         nomor maupun isinya, sehingga dokumen yang membawa tag dapat bolak-balik tanpa
++         kehilangannya; tidak ada bagian pustaka yang menafsirkan makna sebuah tag. Dua tag sama
++         bila nomor dan nilainya sama. Codec turunan tidak menghasilkan tag, dan mendekode node
++         bertag sebagai primitif memunculkan `Cbor.Error(NotType(Tag, …))`; bacalah tag dengan
++         `ast.tag` dan dekode `#value`-nya.
++     entry #tag   nomor tag
++     entry #value   node yang ditandai, sebagai `Any`; cast ke `Cbor.Ast` untuk membacanya
++   entry .CborNull   sentinel yang menyimpan `null` CBOR, berbeda dari `Unset`
++       Sebuah objek sekaligus tipe dari objek itu. `undefined` (0xF7) dan kunci yang tidak ada
++       adalah `Unset` yang didukung null; `null` (0xF6) akan menjadi `null` JVM yang sama, sehingga
++       digunakan sentinel ini, yang diperiksa oleh `nullary`.
++   entry .CborInteger   tipe penyimpanan node integer: `Long`
++   entry .CborFloat   tipe penyimpanan node float: `Double`
++   entry .CborText   tipe penyimpanan node string teks: `String`
++   entry .CborBytes   tipe penyimpanan node string byte: `Array[Byte]` beku
++   entry .CborArray   tipe penyimpanan node array: `Array[Any]` beku berpanjang ganjil
++   entry .CborMap   tipe penyimpanan node map: `Array[Any]` beku berpanjang genap, dengan kunci dan nilai berselang-seling
++   entry .CborBoolean   tipe penyimpanan node boolean: `Boolean`
++   entry .CborUndefined   tipe penyimpanan `undefined`: `Unset`
++   entry .CborTypes   union dari setiap tipe penyimpanan yang dapat menjadi wujud `Cbor.Ast`
+
+% 0 1 0 1d965c47dbac1f5a1ca426898885fed0
+
+@ 0 2 0 096f2b2f85e9424c1c3c1b2704319e2a
++       CborNull | CborUndefined | Tag`: apa yang diterima `Cbor.Ast.apply`.
++   entry .Error   dimunculkan ketika CBOR tidak dapat diurai atau sebuah node tidak dapat didekode sebagai tipe yang diminta
+
+% 1 1 0 09cfa78a4db6343611a485e9571b5da9
+
+@ 0 8 0 04f1532060a882461f75e3852b205ee0
++         Galat `↯/s.104.1`: _could not process the CBOR value because `reason`_, dengan nomor milik
++         `.Reason` sebagai komponen kedua galat. Dimunculkan oleh `Cbor.Ast.parse` dan setiap
++         `read[…]` untuk input yang cacat, dengan offset byte absolut tempat kesalahan ditemukan —
++         input yang berhenti di tengah nilai menyebut offset byte yang seharusnya menyusul, byte sisa
++         menyebut tempat kelebihannya dimulai, dan byte head yang dicadangkan menyebut offset dan
++         nilainya — serta oleh setiap dekoder untuk node berjenis salah, field yang hilang, atau
++         kunci map yang bukan teks. Ia memerlukan `Diagnostics` dalam cakupan untuk dikonstruksi,
++         seperti setiap `fulminate.Error`.
+
+% 2 1 0 0419aa60d83fbddb03c5bb5fcae77cfe
+
+% 3 1 0 011220c8497dffca086b3e597c5ca170
+
+% 0 1 0 13f99d288ed84d931e192d804dc36085
+
+% 0 1 0 0ca0e49a18245efd109102bb9532d74e
+
+% 0 1 0 135ed7d83d68a9fe03dfd2deeea87e42
+
+% 0 1 0 141f40e3a639d67411d9678ba872ef90
+
+% 1 1 0 111bb33879f13de0147eba5bcf18fc68
+
+@ 0 4 0 1c23f5a0b4b92f87166c547840687d2b
++         Di bawah cakupan `Validate`, dekode mengakumulasi satu galat per field yang salah,
++         masing-masing dengan sebuah `Pointer` yang menyebut field itu (`lead.name` untuk rekaman
++         bersarang).
++     entry #reason   alasan nilai itu tidak dapat diproses, sebagai `Cbor.Error.Reason`
++     entry .Reason   kesalahan spesifiknya: di mana input rusak, atau apa yang tidak cocok
+
+% 1 1 0 0b3435f3f19df4380468ee2e9444edd5
+
+@ 0 3 0 14cea7c339bc2e340d3c14f6064a346a
++           Sebuah enum `Clarification`, dengan setiap case bernomor. Case 1 hingga 7 adalah
++           kesalahan penguraian, dan membawa offset byte absolut ke dalam input, dihitung dari
++           awalnya bagaimanapun pembagian chunk-nya; case 8 hingga 11 adalah kesalahan dekode,
++           mengenai pohon:
+
+% 0 1 0 01eaeca5798d1a3b02d48ba44beec41c
+
+% 0 1 0 01d268914a0d3e2d01fb4fa702406f38
+
+@ 0 10 0 0a14be7fef2440720a2463c61cac457e
++           column  Kode
++           column  Pesan
++           column  Catatan
++           row  `Truncated(offset)`  1  _the input was truncated at byte `offset`_  item itu membutuhkan byte yang tidak ada
++           row  `Reserved(offset, byte)`  2  _a reserved CBOR head byte `byte` was found at byte `offset`_  informasi tambahan 28 hingga 30
++           row  `BadSimpleValue(offset, value)`  3  _an invalid simple value `value` was found at byte `offset`_  nilai sederhana dua byte di bawah 32
++           row  `InvalidUtf8(offset)`  4  _invalid UTF-8 was found at byte `offset`_  dalam string teks
++           row  `Overflow(offset)`  5  _an integer too large for Long was found at byte `offset`_  integer tak bertanda 64 bit, atau integer negatif, di luar `Long`
++           row  `UnexpectedBreak(offset)`  6  _an unexpected break stop code was found at byte `offset`_  0xFF di luar item berpanjang tak tentu
++           row  `Trailing(offset)`  7  _unexpected trailing bytes were found from byte `offset`_  item sudah berakhir tetapi input belum
+
+% 0 1 0 07b9d16aae1960950db3edc4cfbe1327
+
+@ 0 3 0 1671c71bf976cfe20a1aed075dc21a87
++           row  `NotType(found, expected)`  9  _the CBOR value had type `found` instead of `expected`_  masing-masing sebuah `.Primitive`
++           row  `NonStringKey`  10  _the map key was not a string_  saat mendekode `Map`
++           row  `Absent`  11  _the CBOR value was not present_  kunci field wajib atau diskriminator hierarki sealed tidak ada, atau sebuah `Optional` tidak ada di bawah `optionalityOptions.strictCborAbsence`
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
+
+@ 0 3 0 000aa72b3f3e6967118deee0d22022f6
++       entry #number   nomor alasan, 1 hingga 11, yang dilaporkan galat sebagai komponen keduanya
++       entry .communicable   merender setiap alasan sebagai pesannya
++     entry .Primitive   jenis-jenis node CBOR yang disebut sebuah galat: apa yang ditemukan dan apa yang diharapkan
+
+% 1 1 0 1b3a9ffa99dd2b2c1d5d26cf1fe9c11d
+
+@ 0 5 0 0d70d2d8e57c374501131421d5be2a40
++           `Integer`, `Float`, `ByteString`, `TextString`, `Array`, `Map`, `Tag`, `Boolean`, `Null`,
++           dan `Undefined`: klasifikasi yang diberikan aksesor `primitive` milik `Cbor.Ast`, yang
++           digunakan oleh `Reason.NotType`.
++       entry .communicable   merender setiap jenis sebagai pesan: `integer`, `byte string`, `text string`, …
++   entry .Reader   tepi terbatas dari parser yang menjadi jalur baca sebuah `Cbor.Parsable`: satu item per panggilan
+
+% 1 1 0 0c1ae3274648ebfb11bcf40d9b0c8ce4
+
+@ 0 8 0 13e8b5d1600593031dff489539a94175
++         Sebuah `Cbor.Reader` membungkus sebuah `CborParser` dan `Tactic[Cbor.Error]` dari pembacaan
++         yang membuatnya, dan diserahkan kepada `parse` milik sebuah `Cbor.Parsable` agar instans itu
++         dapat mengonsumsi item data langsung dari input, tanpa membangun `Cbor.Ast`. Setiap metode
++         mengonsumsi tepat satu item, atau satu langkah struktural; kegagalan dibatalkan melalui
++         taktik yang dibawa, sehingga body `parse` tidak memerlukan kosakata galatnya sendiri. Nilai
++         dan kegagalan sepenuhnya sesuai dengan aksesor `Cbor.Ast` — integer dikonversi menjadi float
++         dan float menjadi integer, seperti yang dilakukan `long` dan `double` pada sebuah node —
++         sehingga pembacaan langsung dan pembacaan pohon menghasilkan nilai yang sama.
+
+@ 0 5 0 0a91ea89ab29b7b20ef5added20d3a79
++         Ia adalah kapabilitas eksklusif yang ber-state (`caps.ExclusiveCapability, caps.Stateful`),
++         dimiliki oleh satu panggilan `parse` selama durasinya: setiap metode pembacaan adalah
++         `update def`, yang hanya dapat dipanggil melalui `Cbor.Reader^`, dan tidak ada bagian darinya
++         yang boleh dipertahankan setelah panggilan itu. Hanya jalur baca milik pustaka yang
++         mengonstruksinya; instans yang ditulis tangan menerimanya.
+
+% 2 1 0 0e9c179f18881ded0ec31413e50a86c6
+
+% 3 1 0 1c7f592ae4d507cc1b7e8c9fef2752f4
+
+% 4 1 0 001537aa3fe5860801decf914f479f46
+
+% 0 1 0 0843c77b25fe644403e9a0df7c04b14f
+
+% 0 1 0 16caed482e36362310778fb8482fab92
+
+% 0 1 0 1ec8133b1f1646f5110f68ad78b1446c
+
+% 0 1 0 0548ec5534d2783717fd0ed39af4102d
+
+% 0 1 0 067f8dd4458373a603c77efbaa4df968
+
+% 0 1 0 17463def8ce5f1451b9250be410a848b
+
+% 0 1 0 0f98fdce4001230118642cbef4af3534
+
+% 0 1 0 12f28584ba75af490b0ebaac59e3fa7a
+
+% 0 1 0 1cad2506ad40bebf120d5bcefc632520
+
+% 0 1 0 11778ce21bdadd9e12804704b65bf5b6
+
+% 0 1 0 15b4e74dfd7f7ea812b19fe2af91d2d0
+
+% 0 1 0 1cae175a287e0d85124c70870e5392f7
+
+% 0 1 0 0c44a19c3abd1c8b09cba141e17fb783
+
+% 0 1 0 152bdd8d0ff90cba04af792424f83d5b
+
+% 1 1 0 045c1dd457f4af6513f5ed647284f528
+
+% 2 1 0 0a66a57f63ea265e1c165cf0f71c12f9
+
+% 1 1 0 1ad2802ab39adb881ac6093292dadf36
+
+@ 0 54 0 1ae6d137a263c9c218785dd4b0763901
++     entry .KeyOpaque   nilai yang dikembalikan `#keyWord` untuk kunci yang tidak dapat dikemasnya: `-2L`
++         Mustahil sebagai kunci terkemas, yang semua byte-nya ASCII 7 bit. Pemanggil yang melihatnya
++         mengambil langkah `#keyName` sebagai gantinya.
++     entry .of   menegaskan kembali reader yang berpindah sebagai pembawa `AnyRef`, untuk parser yang dihasilkan
++         `Cbor.Reader.of(carrier)` meng-cast referensi netral kembali menjadi `Cbor.Reader^`. Ia
++         adalah titik masuk parser yang di-splice `Inlinable.parsable` ke dalam modul pengguna, di
++         mana body yang dihasilkan menerima reader dengan capture terhapus; kode yang ditulis tangan
++         tidak membutuhkannya.
++     entry #long   mengonsumsi item integer sebagai `Long`, atau nilai float yang dipotong
++     entry #int   mengonsumsi item integer sebagai `Int`
++     entry #double   mengonsumsi item float sebagai `Double`, atau nilai integer yang diperlebar
++     entry #boolean   mengonsumsi item `true` atau `false`
++     entry #text   mengonsumsi item string teks sebagai `Text`
++     entry #string   mengonsumsi item string teks sebagai `String`
++     entry #byteString   mengonsumsi item string byte sebagai `Array[Byte]` beku
++     entry #hasUndefined   apakah item berikutnya adalah `undefined`, tanpa mengonsumsinya
++         Intipan yang dilakukan pembungkus opsional untuk memetakan `undefined` dalam bentuk transmisi
++         (0xF7) ke nilai yang tidak ada, persis seperti yang dilakukan `Cbor.optional` di jalur pohon.
++     entry #undefined   mengonsumsi item `undefined`
++     entry #openMap   membuka map: jumlah entrinya, atau `-1` untuk map berpanjang tak tentu
++         Map berpanjang tak tentu diakhiri kode henti break, yang dikonsumsi oleh `#breakEnd`. Item
++         lain apa pun dikonsumsi utuh dan terbaca sebagai map kosong — setiap field tidak ada — yang
++         merupakan perlakuan dekoder rekaman jalur pohon terhadap sesuatu yang bukan map.
++     entry #openArray   membuka array: jumlah elemennya, atau `-1` untuk array berpanjang tak tentu
++         Item yang bukan array gagal dengan `Cbor.Error(NotType(found, Array))`, seperti yang
++         dilakukan aksesor pohon `array`.
++     entry #breakEnd   mengonsumsi kode henti break jika itu yang berikutnya: akhir item berpanjang tak tentu
++         `true` ketika break ada di sana dan dikonsumsi, `false` (tanpa mengonsumsi apa pun) ketika
++         item berikutnya adalah elemen atau entri lain.
++     entry #keyWord   kunci map berikutnya yang dikemas ke dalam `Long`, untuk dibandingkan dengan literal
++         Parser yang dihasilkan mengompilasi nama field menjadi nilai langsung (immediate): kunci teks
++         berpanjang tentu, satu hingga enam belas byte, dan bersih 7 bit dikemas menjadi dua word,
++         dengan word rendah dikembalikan dan word tinggi disimpan di `#keyHigh`, dan kunci itu
++         dikonsumsi. Kunci yang tidak dapat dikemas menghasilkan `.KeyOpaque` dan tidak mengonsumsi
++         apa pun, sehingga pemanggil mengambil `#keyName` sebagai gantinya. Kunci yang terbagi di
++         batas chunk di-buffer utuh terlebih dahulu, sehingga dikemas seperti kunci yang tiba utuh.
++     entry #keyHigh   word tinggi dari kunci yang terakhir dikemas `#keyWord`
++     entry #keyName   mengonsumsi kunci map berikutnya: isi kunci teks, atau `null` untuk kunci non-teks
++         Entri dengan kunci non-teks diabaikan oleh dekoder rekaman, sehingga pemanggil yang melihat
++         `null` melewati nilai entri itu dengan `#skipValue` lalu melanjutkan.
++     entry #value   mengonsumsi satu item utuh sebagai dokumen `Cbor`
++         Sambungan kembali ke dunia pohon: field yang tipenya hanya memiliki `Decodable in Cbor`
++         dibaca melalui metode ini lalu didekode, dengan hanya mewujudkan subpohon field itu.
++     entry #skipValue   mengonsumsi satu item utuh, tanpa membangun apa pun
++         Untuk kunci yang tidak dikenal: isi string dilewati, tidak di-buffer, sehingga pelompatan
++         memakai memori terbatas berapa pun ukuran item itu, dan item yang cacat gagal persis seperti
++         saat diurai.
++     entry #discriminant   nilai teks di bawah sebuah kunci dari map berikutnya, dengan reader dibiarkan di posisi semula
++         Primitif dispatch untuk hierarki sealed: entri diskriminan dapat muncul di mana saja dalam
++         map, sehingga map dipindai lebih dahulu dan reader diputar kembali ke awalnya sebelum varian
++         yang dipilih menguraikannya. `Unset` bila item itu bukan map, tidak memiliki kunci tersebut,
++         atau nilai kuncinya bukan teks. Map disimpan di buffer selama pemindaian, satu-satunya
++         tempat pembacaan langsung menyimpan lebih dari satu item.
++   entry .Parsable   typeclass penguraian langsung: tipe yang mengonsumsi item CBOR dari sebuah `Cbor.Reader`
+
+% 1 1 0 14ed13171c2791370597bf482d87691f
+
+@ 0 10 0 022c19c2f46bb53f0b9b236dc060daad
++         `Cbor.Parsable` adalah padanan penguraian langsung dari `Decodable in Cbor`: sementara dekoder
++         menelusuri pohon yang sudah diwujudkan, `parse(reader)` milik sebuah instans mengonsumsi item
++         data langsung dari input melalui `Cbor.Reader`, sehingga `read[T in Cbor]` menginstansiasi
++         nilai tanpa membangun pohon dan hanya menyimpan item yang sedang dibaca. Ia adalah permukaan
++         yang dipilih secara eksplisit untuk jalur langsung: instans eksplisit
++         (`Cbor.Parsable(reader => …)`), instans yang dihasilkan pada waktu kompilasi oleh
++         `Inlinable.parsable[T]`, instans yang dihasilkan ke dalam objek pendamping oleh
++         `derives Cbor.Direct`, atau `import codecs.direct` untuk setiap rekaman dalam cakupan. Tanpa
++         salah satunya, tidak ada pembacaan yang berubah perilakunya. Tipe field tanpa instans
++         dijembatani melalui `.fromDecodable`, yang mengurai subpohon field itu lalu mendekodenya.
+
+% 2 1 0 18e1b442313eb642026f1fede2c1b0be
+
+% 3 1 0 1a26e9af6089fb5c150708ce2101e507
+
+% 4 1 0 1810ed95ac97cfb70e855a75aa3d99a4
+
+% 2 1 0 1920e53fb20042c81fd7bca6efbe1239
+
+% 0 1 0 02ccba7a8e551b5f17b8873ed89af308
+
+% 0 1 0 057cf2a251af79100f23f8e1a0cdd003
+
+% 0 1 0 1bf937536571e09c007fb2f77be5161a
+
+% 0 1 0 037b2a7acaaee92906ba0cb6115e7dc9
+
+% 1 1 0 1b1d969bc8eca3aa1a30122921013828
+
+@ 0 4 0 0ae9ad948dcf10c0089a8b240c413841
++         Sebuah instans adalah `distillate.Parsable` dengan `Transport = Cbor` dan
++         `Reader = Cbor.Reader`; `#absent` menyatakan apa yang dihasilkan field bertipe itu bila
++         kuncinya tidak ada di map. Given `generated` milik objek pendamping (diwarisi dari
++         `Cbor.Parsable2`) adalah instans `codecs.direct`, dan `.declared` adalah instans
++         `derives Cbor.Direct`.
+
+% 0 1 0 175eec23c8252c07063d30bd0fc84742
+
+% 1 1 0 1d1355b25300a442156f85444190875c
+
+% 1 1 0 13c4584dc22b18881f2d76c3c25a546d
+
+% 0 1 0 0ad4e69a403365f900b0a3da6d681c01
+
+@ 0 24 0 1f12f987d49ac0331590fbffe4232aac
++     entry #Transport   format yang dibaca parser ini: `Cbor`
++     entry #Reader   reader yang menjadi jalur bacanya: `Cbor.Reader`
++     entry #absent   apa yang dihasilkan field bertipe ini bila kuncinya tidak ada di map
++         Memunculkan `Cbor.Error(Absent)` kecuali ditimpa; `.fromDecodable` menimpanya untuk
++         mendekode `undefined` melalui dekoder yang dijembatani, dan dengan cara itulah field
++         `Optional` dijembatani ke `Unset`.
++     entry .apply   instans dari sebuah fungsi atas reader: `Cbor.Parsable(reader => …)`
++         Fungsi itu menerima `Cbor.Reader^` dan harus mengonsumsi tepat satu item. Instans itu
++         menangkap fungsinya.
++     entry .fromDecodable   instans yang mengurai satu item sebagai pohon lalu mendekodenya dengan `Decodable in Cbor`
++         Jembatan universal dari dunia pohon, dan jalan keluar satu baris ketika dekoder kustom harus
++         mengalahkan parser langsung yang dihasilkan: `Cbor.Parsable.fromDecodable(decoder)`.
++         `#absent`-nya mendekode `undefined` melalui dekoder itu.
++     entry .declared   parser yang dihasilkan sebuah tipe ke dalam objek pendampingnya dengan `derives Cbor.Direct`
++         Sebuah given yang di-resolve melalui `Cbor.Direct[T]`, sehingga rekaman yang dideklarasikan
++         dengan klausa `derives` diurai secara langsung tanpa impor.
++     entry .missing   memunculkan `Cbor.Error(Absent)` untuk field wajib yang kuncinya tidak ada di map
++         Publik karena parser yang dihasilkan, yang di-splice ke dalam modul pengguna, memanggilnya.
++     entry .parseField   memanggil `Cbor.Parsable` nominal dari parser yang dihasilkan, dengan reader sebagai pembawa
++         Titik panggilan untuk instans yang ditulis tangan atau rekursif pada posisi field dalam kode
++         yang dihasilkan, yang capture-nya terhapus; kedua argumen berpindah sebagai `AnyRef` dan
++         kapabilitasnya ditegaskan kembali di sini. Bukan untuk kode yang ditulis tangan.
++     entry .absentField   memanggil `absent` milik `Cbor.Parsable` nominal dari parser yang dihasilkan
++     entry .Direct   kelas dasar parser yang dihasilkan, yang menerima reader sebagai pembawa
+
+% 1 1 0 1bc3e9cbec2169a50d1921325477cb08
+
+@ 0 5 0 0a3aa0a4f151469e1eac621c909078ef
++           `Cbor.Parsable` abstrak yang `parse`-nya meneruskan ke `#parseCarrier` dengan reader
++           sebagai `AnyRef`: kode yang dihasilkan capture-nya terhapus, sehingga kapabilitas
++           ditegaskan di tepi ini alih-alih di body yang dihasilkan. `Inlinable.parsable`
++           memperluasnya; kode yang ditulis tangan menggunakan `Cbor.Parsable.apply`.
++   entry .Printable   typeclass pencetakan langsung: tipe yang menulis byte CBOR-nya langsung ke produsen
+
+% 1 1 0 16d880e45abecf4a06d8056866285c4f
+
+@ 0 7 0 1eefc02977afe6710da128289ac8528d
++         `Cbor.Printable` adalah padanan penulisan dari `Cbor.Parsable`, dan padanan langsung dari
++         `Encodable in Cbor`: `write(value, out)` menaruh byte nilai itu ke dalam `Producer.Bytes`
++         tanpa membangun pohon, dan `in[Data over Cbor]` menggunakan instans di mana pun ada.
++         Byte-nya persis yang ditulis pengodean turunan. Permukaannya adalah instans eksplisit,
++         `Inlinable.printable[T]`, `derives Cbor.Direct`, dan `import codecs.direct`; tipe field tanpa
++         instans dijembatani melalui `.fromEncodable`.
+
+% 2 1 0 0e8c6613deeb27661fa8cd44fd7c675a
+
+% 3 1 0 198945676f735dd917e5e8aadf65653b
+
+% 2 1 0 154bbffdbd406e7e08281b5343c93cce
+
+% 0 1 0 17d211bf184fe7910f34ca9f87ad7d87
+
+% 0 1 0 0c9f7f5af900aaf509adc309b84c9300
+
+% 0 1 0 0332ae4a7a3c20531c2a5e0c826c35e9
+
+% 1 1 0 0ed275ab51f2be910f5b49b77c92c338
+
+@ 0 3 0 1037c48b418a675f0990dcce300e652d
++         `.print` memberikan byte secara utuh dan `.emit` menyerahkannya satu blok setiap kali,
++         sehingga sebuah nilai dapat dikirim tanpa seluruh pengodeannya pernah disimpan. Metode-metode
++         `write…` adalah penulis daun yang dipanggil printer yang dihasilkan.
+
+% 1 1 0 07dc6cc2670ee2d500f3ac44001fed33
+
+% 1 1 0 04db787be7a30ebb19c8817c6c5d3434
+
+@ 0 29 0 1c2c3b4c99ddff7b111ce804918ecf57
++     entry #write   menulis byte CBOR sebuah nilai ke produsen byte
++     entry .print   seluruh byte CBOR sebuah nilai melalui `Cbor.Printable`-nya
++         `Cbor.Printable.print(value)` mengumpulkan apa yang dihasilkan `#write` menjadi satu `Data`.
++     entry .emit   byte sebuah nilai dalam blok-blok berkapasitas `Buffering`, masing-masing diserahkan ke sebuah fungsi saat terisi
++         `Cbor.Printable.emit(value, deliver)` menserialisasi pada thread pemanggil dan tidak pernah
++         membangun array dari seluruh nilai: bentuk yang sesuai untuk menulis rekaman besar ke berkas
++         atau socket. Memerlukan `Cbor.Printable` milik tipe itu dan `Buffering`.
++     entry .fromEncodable   instans yang mengodekan nilai menjadi pohon lalu menulis pohon itu
++         Jembatan dari dunia pohon, untuk tipe field yang hanya memiliki `Encodable in Cbor`, atau
++         untuk memaksakan encoder kustom di atas printer yang dihasilkan.
++     entry .declared   printer yang dihasilkan sebuah tipe ke dalam objek pendampingnya dengan `derives Cbor.Direct`
++     entry .present   apakah pohon hasil pengodean sebuah field ditulis sama sekali: `false` untuk `undefined`
++         Pengodean turunan menghilangkan field yang pengodeannya `undefined`, seperti `Optional` yang
++         tidak ditetapkan; printer yang dihasilkan menanyakan hal ini sebelum menulis field yang
++         dijembatani.
++     entry .writeHead   menulis head sebuah tipe mayor dengan hitungan: penulis daun untuk head array atau map
++         `writeHead(out, 5, entries)` membuka map dengan entri sebanyak itu; `4` membuka array.
++         Produsen berpindah sebagai pembawa `AnyRef`, seperti pada setiap metode `write…`, karena kode
++         yang dihasilkan capture-nya terhapus; kode yang ditulis tangan menggunakan
++         `Cbor.Ast.encodable` atau `Cbor.emit`.
++     entry .writeLong   menulis integer dalam pengodean head terpendek, negatif sebagai tipe mayor 1
++     entry .writeDouble   menulis float 64 bit
++     entry .writeText   menulis string teks, sebagai UTF-8 dengan head panjangnya
++     entry .writeBytes   menulis string byte dengan head panjangnya
++     entry .writeBoolean   menulis `true` atau `false`
++     entry .writeAst   menulis seluruh node `Cbor.Ast`: sambungan untuk field yang dipertahankan sebagai dokumen
++     entry .writeField   memanggil `Cbor.Printable` nominal dari printer yang dihasilkan, dengan produsen sebagai pembawa
++         Titik panggilan untuk instans yang ditulis tangan atau rekursif pada posisi field. Bukan
++         untuk kode yang ditulis tangan.
++     entry .Direct   kelas dasar printer yang dihasilkan, yang menerima produsen sebagai pembawa
+
+% 1 1 0 10303acb56773a9e0735568b6ced8543
+
+@ 0 4 0 1a6bfeea769976d906fc5a8f749c24a2
++           `Cbor.Printable` abstrak yang `write`-nya meneruskan ke `#writeCarrier` dengan produsen
++           sebagai `AnyRef`, seperti yang dilakukan `Cbor.Parsable.Direct` untuk parser.
++           `Inlinable.printable` memperluasnya.
++   entry .Parsable2   trait yang memuat given parser `codecs.direct`
+
+% 1 1 0 1d0c3eeb500bbda005cd843a70e19242
+
+% 2 1 0 0600d98314bcc2d30d7a329f2455bf3e
+
+@ 0 9 0 0f4a346f653fb0081a09e3cb8e6def41
++         Dicampurkan ke objek pendamping `Cbor.Parsable` agar satu given-nya berada di bawah instans
++         `declared` milik objek pendamping; bukan untuk penggunaan langsung.
++     entry #generated   di bawah `codecs.direct`, `Cbor.Parsable` yang dihasilkan untuk rekaman apa pun
++         Given inline yang bersyarat pada `Codecs.Direct` dan pada `Inlinable.Generates[T]`, bukti
++         bahwa generator membangun tipe itu secara struktural sebagai rekaman: tipe yang bukan
++         rekaman — case class generik, hierarki sealed — gagal memenuhi bukti itu dan tetap
++         menggunakan jalur turunan kecuali memiliki instansnya sendiri. Mengekspansi
++         `Inlinable.parsable[T]` di tempat ia dibutuhkan.
++   entry .Printable2   trait yang memuat given printer `codecs.direct`
+
+% 1 1 0 1b8c7884f9d538ae0d42436bcf4f5cd7
+
+% 2 1 0 06d2c93378384d3a09694090f9d45996
+
+@ 0 5 0 1fb23c3813493ac61edc4abed7f619d5
++         Dicampurkan ke objek pendamping `Cbor.Printable`; bukan untuk penggunaan langsung.
++     entry #generated   di bawah `codecs.direct`, `Cbor.Printable` yang dihasilkan untuk rekaman apa pun
++         Padanan penulisan dari `Cbor.Parsable.generated`: mengekspansi `Inlinable.printable[T]` untuk
++         tipe apa pun yang memiliki bukti `Inlinable.Generates[T]`.
++   entry .Direct   `derives Cbor.Direct`: parser dan printer yang dihasilkan untuk sebuah rekaman, dibuat sekali ke dalam objek pendampingnya
+
+% 1 1 0 1bebd89cc805d582161b74767ce2018e
+
+@ 0 6 0 1922c22c4e906c01079e5b22c05c9523
++         Typeclass bertipe `Self` tidak memiliki parameter tipe, sehingga baik `Cbor.Parsable` maupun
++         `Cbor.Printable` tidak dapat muncul dalam klausa `derives`; `Cbor.Direct[T]` adalah pembawa
++         yang dapat. `case class Play(…) derives Cbor.Direct` menghasilkan parser dan printer milik
++         `Play` sekali, ke dalam objek pendampingnya, tempat given `declared` dari `Cbor.Parsable` dan
++         `Cbor.Printable` menemukannya, sehingga `Play` dibaca dan ditulis secara langsung tanpa
++         impor dan tanpa ekspansi per penggunaan.
+
+% 2 1 0 195620877bab2f7d0384b2dd5d6d4501
+
+% 3 1 0 057b6eedb113fdbb0e97b1b0eb206065
+
+% 4 1 0 086cf28352dee8ac0b6edbb3ced08a3a
+
+% 0 1 0 1d2307c2f2ac19990226392804540d59
+
+% 0 1 0 145758cf7cc2344e174d469633148cbd
+
+% 1 1 0 036e96bbb1feb2cd198b015e1c947c17
+
+% 2 1 0 1c46eef67e9ec6bc17807d5571f8f910
+
+% 1 1 0 1bba3f8e79d12227160640984672b31f
+
+% 1 1 0 1400ae07b98a9161141bc5c01c0d4b2a
+
+@ 0 3 0 0aef5cac8c7ea24e183e37439e6ec07d
++     entry .derived   kait `derives`: `Inlinable.parsable[T]` dan `Inlinable.printable[T]`, berpasangan
++     entry #parsable   `Cbor.Parsable` yang dihasilkan
++     entry #printable   `Cbor.Printable` yang dihasilkan
+
+@ 0 1 0 03b8124fe44b59c2120a5f799b05b994
++ entry .Cbor1   trait yang memuat given jalur langsung dari `object Cbor`, di atas jalur turunan
+
+% 1 1 0 0645f92d4ca9a6320349385f10f52344
+
+% 2 1 0 1acc6865ce59e92108b78dd703e2d0c0
+
+@ 0 28 0 02316cc0e04f148809dbe0cfcf864c20
++       Dicampurkan ke `object Cbor` di antara `Cbor2` dan anggota objek itu sendiri, agar given-nya
++       mengungguli jalur turunan dan diungguli oleh pasangan `codecs.derived` dan `codecs.strict`;
++       bukan untuk penggunaan langsung. Anggota-anggotanya — `aggregableParsed`, `readableParsed`,
++       `encodableOverPrinted`, `aggregableStrictFailure`, dan `encodableOverStrictFailure` —
++       didokumentasikan di sini; `object Cbor` mewarisinya.
++   entry #aggregableParsed   jalur baca langsung: sebuah `Cbor.Parsable` menjalankan parser, tanpa membangun pohon
++       Berada dalam cakupan untuk tipe apa pun yang memiliki `(value is Cbor.Parsable)^`, di atas
++       `Cbor.aggregableIn`: `read[T in Cbor]` atas `Chain[Data]` atau `Stream[Data]` kemudian
++       mengonsumsi item langsung dari `CborParser` melalui `Cbor.Reader`, dengan menyimpan paling
++       banyak satu item yang sedang dibaca (pemindaian diskriminan sebuah sum menyimpan map-nya),
++       sehingga dokumen besar di-stream dengan memori terbatas. Byte sisa ditolak persis seperti di
++       jalur pohon. Given ini menangkap parsable dan `Tactic[Cbor.Error]` yang digunakannya; summon
++       yang menyebut tipenya harus mengizinkan capture itu
++       (`summon[((T in Cbor) is Aggregable by Data)^]`), sedangkan resolusi melalui `read` tidak
++       memerlukan apa pun.
++   entry #readableParsed   `data.read[T in Cbor]` untuk `Data` utuh, diurai di tempat melalui `Cbor.Parsable`
++       Padanan dalam memori dari `#aggregableParsed`: bila seluruh isi sudah berupa `Data`, ia
++       diurai di tempatnya alih-alih dibungkus dalam chain satu elemen. Menangkap parsable dan
++       taktik, seperti yang dilakukan `#aggregableParsed`.
++   entry #encodableOverPrinted   `in[Data over Cbor]` yang ditulis langsung melalui `Cbor.Printable`
++       Berada dalam cakupan untuk tipe apa pun yang memiliki `(value is Cbor.Printable)^`, di atas
++       `Cbor.encodableOver`: byte nilai itu ditulis langsung ke produsen byte, tanpa membangun
++       pohon, dan persis sama dengan yang ditulis pengodean turunan.
++   entry #aggregableStrictFailure   di bawah `codecs.strict`, galat kompilasi untuk tipe tanpa parser langsung
++       Given inline yang dipilih untuk setiap tipe yang tidak diambil pasangan strict, yang kemudian
++       melaporkan _breviloquence: `T` has no direct codec_ di tempat penggunaan. Ia ada agar
++       `read[T in Cbor]` tidak pernah diam-diam kembali ke pohon di bawah `codecs.strict`.
++   entry #encodableOverStrictFailure   di bawah `codecs.strict`, galat kompilasi untuk tipe tanpa printer langsung
++       Padanan penulisan dari `#aggregableStrictFailure`, untuk `in[Data over Cbor]`.
+
+@ 0 1 0 0f894a2f928fdc1014de04d5963a710e
++ entry .Cbor2   trait yang memuat given jalur turunan dari `object Cbor`, pada prioritas terendah
+
+% 1 1 0 02a1519bd9d9af4b0909cbeecdd4f5a9
+
+% 2 1 0 1a01d9360676232202eb3054c714b2a9
+
+@ 0 14 0 1bcc4c7f114147c806dac869385f47b6
++       Dicampurkan ke `object Cbor` di bawah semua yang lain, dan diekspor ke payung `soundness`
++       bersama `Cbor` agar given-nya tetap dapat dijangkau di sana; bukan untuk penggunaan langsung.
++       Anggota-anggotanya — `decodable`, `encodable`, `optional`, `optionalEncodable`,
++       `aggregableIn`, `encodableOver`, `DecodableDerivation`, dan `EncodableDerivation` —
++       didokumentasikan di sini; `object Cbor` mewarisinya.
++   entry #aggregableIn   `read[T in Cbor]` atas byte ber-chunk: mengurai pohon, lalu mendekodenya
++       `source.read[Person in Cbor]` adalah singkatan dari `source.read[Cbor].as[Person]` untuk tipe
++       apa pun yang `Decodable in Cbor`. Inilah jalur baca turunan; `Cbor.aggregableParsed`
++       mengunggulinya setiap kali tipe itu memiliki `Cbor.Parsable`, sehingga ekspresi yang sama
++       membaca secara langsung, tanpa pohon, begitu parser langsung berada dalam cakupan.
++       Memerlukan `Tactic[Cbor.Error]`.
++   entry #encodableOver   `in[Data over Cbor]`: byte CBOR sebuah nilai melalui pohonnya
++       Cerminan sisi tulis dari `read[T in Cbor]`: `person.in[Data over Cbor]` mengodekan nilai itu
++       menjadi `Cbor` lalu menserialisasinya. `Cbor.encodableOverPrinted` mengunggulinya setiap kali
++       tipe itu memiliki `Cbor.Printable`, dengan menulis byte yang sama tanpa pohon.
+
+% 2 1 0 1bd9f3fb8a5fab7f1796320a2398a875
+
+% 3 1 0 0441d03e83a811c31c9f756933603f66
+
+% 4 1 0 077e6accc0c89fb31b15ba04b7754e25
+
+% 6 1 0 018122a2fb54b6e50c3ad7d0a31885cf
+
+% 0 1 0 1b775328b78ae6b4150524c9a2296346
+
+% 1 1 0 1e65b05ec1045c811a7e90b219430117
+
+@ 0 22 0 1d4ab9ab8d66aee117b885da63fd5e45
++   entry #decodable   menurunkan `Decodable in Cbor` untuk case class, hierarki sealed, atau tipe yang dapat didekode dari teks apa pun
++       Given inline, pada prioritas terendah, yang mengambil rute pertama dari dua rute: tipe yang
++       `Decodable in Text` didekode dari string teks CBOR melalui dekoder itu, dan tipe yang memiliki
++       `Reflection` diturunkan — case class dari map, menurut nama field, hierarki sealed melalui
++       `Discriminable in Cbor`-nya (dideklarasikan sekali dengan `Cbor.discriminatedUnion`). Anotasi
++       `@name[Cbor]` (atau `@name` saja) mengganti nama kunci sebuah field atau diskriminator sebuah
++       varian; field dengan nilai bawaan mengambil nilai itu bila kuncinya tidak ada; galat rekaman
++       bersarang ditunjuk pada `outer.inner`. Derivasinya adalah `#DecodableDerivation`.
++   entry #encodable   menurunkan `Encodable in Cbor` untuk case class, hierarki sealed, atau tipe yang dapat dikodekan ke teks apa pun
++       Padanan penulisan dari `#decodable`: tipe yang `Encodable in Text` dikodekan sebagai string
++       teks, dan tipe yang memiliki `Reflection` diturunkan — case class sebagai map dari
++       field-fieldnya (field yang pengodeannya `undefined`, seperti `Optional` yang tidak ditetapkan,
++       dihilangkan), hierarki sealed sebagai map varian dengan entri diskriminator yang ditambahkan
++       oleh `Discriminable in Cbor`-nya. Derivasinya adalah `#EncodableDerivation`.
++   entry #optional   mendekode field `Optional[T]`, membaca ketiadaan, `null`, dan kesalahan menurut kebijakan `optionalityOptions`
++       Kunci yang tidak ada, dan `undefined` dalam bentuk transmisi (0xF7), terbaca sebagai `Unset`
++       kecuali `strictCborAbsence` berada dalam cakupan, yang memunculkan `Cbor.Error(Absent)`;
++       `null` dalam bentuk transmisi (0xF6) terbaca sebagai `Unset` kecuali `strictCborNulls`
++       berada dalam cakupan, yang menyerahkannya ke dekoder dalam; dan nilai yang ditolak dekoder
++       dalam adalah galat kecuali `lenientCborFaults` berada dalam cakupan, yang membacanya sebagai
++       `Unset`. Given ini menangkap `Tactic[Cbor.Error]` dan dekoder dalam.
+
+% 2 1 0 0aac66f2c4e5793111121e1fec2e611c
+
+@ 3 1 0 198b9c833168660e12b12a202bcc6fe4
++       alternative Bawaan
+
+% 4 1 0 1d05044bf85812b016d038fc89c7cb3c
+
+% 5 1 0 03864beb60017cc70dab5648dd0bbef0
+
+% 6 1 0 05bd9a060b663b110694ae35aa7e13ab
+
+% 8 1 0 1aa8830d845b978c1fcc9c973114bac1
+
+% 4 1 0 054c174c60863132008d21e77d7f931f
+
+% 5 1 0 155d4439536cb5001e4eb1d131159b20
+
+% 1 1 0 134ad0f88cd72fe416068e2a854682fd
+
+% 2 1 0 0bc1bdbb8cc8c9991cc36bcedd8f5b3c
+
+% 1 1 0 0837e9e131b78ffa1fcd084283cfd403
+
+% 0 1 0 141e0f9184d89fa91e54ff55680333d3
+
+@ 1 1 0 061ec2dcaab5dc8e1ff758f23371fc9e
++       alternative Null ketat
+
+% 2 1 0 1b2d956832fbe0ae02b50fc45e6c56b6
+
+% 3 1 0 02b2b7dc5c33d6350b58b548780476b4
+
+% 4 1 0 1c9262d6171162e70cf14eb9078d2333
+
+% 5 1 0 1a1766bd5581f5f60e9ec8dd3faaf01c
+
+% 7 1 0 15f89e6a6861607d0bd0d403b964ec11
+
+% 4 1 0 0fa114da51b6dcbf02ba2a7f7da4f38d
+
+% 5 1 0 00fd45de8ee917d7012a0cbe66eff381
+
+% 2 1 0 1b7e86fe2490c10a0e027a155c70fe3f
+
+@ 3 1 0 0c937b503d3f0a430d53fe080ddbc978
++       alternative Kesalahan longgar
+
+% 4 1 0 0bf6ab205ea1ea9b0c37079dc40fd0f1
+
+% 5 1 0 09403ba083559f0f13dc6045e7d84174
+
+% 6 1 0 15c8a5923ce4b7b50e4759aa805b6f6f
+
+% 7 1 0 03f6b75eab7155061f77f54fa609e15c
+
+% 9 1 0 0c9bc6c32cd816fa0c0c144cb3abf361
+
+% 1 1 0 1ea6b49814da2cdf00eb277a40d3612d
+
+% 2 1 0 13d87050d925466b0cd1127efd88a93a
+
+% 2 1 0 058284b21e6cd63404144327f02bb680
+
+% 3 1 0 1dfa410a1e80af3f18a02f3abce958b8
+
+% 4 1 0 1a828d6a285e098e071118ac0c3161c8
+
+@ 0 4 0 0cd5f600f319469f006b5990504a6cb1
++   entry #optionalEncodable   mengodekan `Optional[T]`: pengodean nilainya, atau `undefined` bila tidak ditetapkan
++       Field yang tidak ditetapkan dikodekan sebagai `undefined`, yang kemudian dihilangkan dari map
++       oleh pengodean rekaman turunan, sehingga field `Optional` tidak memakan apa pun dalam bentuk
++       transmisi ketika tidak ada.
++   entry #DecodableDerivation   derivasi wisteria di balik `Cbor.decodable`
+
+% 1 1 0 18f50daadec1a0ab011ef5776fbba6e4
+
+@ 0 3 0 076355d4dccfa3690e77bd961ad58f82
++         Sebuah `Derivable[Decodable in Cbor]`: `.conjunction` mendekode case class dari map dan
++         `.disjunction` mendekode hierarki sealed melalui `Discriminable in Cbor`-nya. Ia dicapai
++         melalui `Cbor.decodable`, dan dapat disebut namanya untuk menurunkan instans secara eksplisit
+
+% 0 1 0 1b88673fb25161131b41bad82dad9e66
+
+@ 0 12 0 0307e6a52c083d4c1beab66ed679cbaf
++     entry .conjunction   mendekode sebuah produk: setiap field dari entri map dengan nama (yang diganti) miliknya
++         Nama field dipetakan ke kunci melalui pelabelan ulang `@name[Cbor]` (atau `@name` saja);
++         kunci yang tidak ada mengambil nilai bawaan field jika ada, dan selain itu mendekode
++         `undefined` (sebuah `Optional` terbaca `Unset`, tipe wajib memunculkan
++         `Cbor.Error(Absent)`). Di bawah cakupan `Validate` yang akumulatif, setiap field yang salah
++         mendaftarkan galatnya sendiri dengan sebuah `Pointer`, dan konstruktor hanya dijalankan bila
++         setiap field bersih. Sesuatu yang bukan map didekode sebagai map tanpa entri.
++     entry .disjunction   mendekode sebuah sum: diskriminator memilih varian, yang mendekode map yang sama
++         Memerlukan `Discriminable in Cbor` untuk tipe itu, seperti
++         `Cbor.discriminatedUnion(t"kind")`; diskriminator yang hilang memunculkan
++         `Cbor.Error(Absent)`. `@name[Cbor]` pada sebuah case mengganti nilai diskriminatornya.
++   entry #EncodableDerivation   derivasi wisteria di balik `Cbor.encodable`
+
+% 1 1 0 15a176e258718e481c831470b3f19aeb
+
+@ 0 8 0 0a25a284f76892091914d47f414af3f7
++         Sebuah `Derivable[Encodable in Cbor]`: `.conjunction` mengodekan case class sebagai map dan
++         `.disjunction` mengodekan hierarki sealed sebagai map varian dengan entri diskriminatornya.
++     entry .conjunction   mengodekan produk sebagai map dari field-fieldnya, menghilangkan yang dikodekan sebagai `undefined`
++         Kuncinya adalah nama field, dilabeli ulang oleh `@name[Cbor]`; field yang pengodeannya
++         `undefined` — `Optional` yang tidak ditetapkan, sebuah `None` — dihilangkan dari map.
++     entry .disjunction   mengodekan sum sebagai map varian dengan entri diskriminator ditambahkan
++         Melalui `Discriminable in Cbor` milik tipe itu, dengan nama varian dilabeli ulang oleh
++         `@name[Cbor]` pada case.
+
+@ 0 1 0 09dfcb4c146e0953194762d66fe3ba69
++ entry .CborParser   parser CBOR streaming: satu item data setiap kali dari sebuah `Cursor` byte
+
+% 1 1 0 067d32b888d79dfc171337fb4b66184a
+
+@ 0 8 0 00935b67a890f7ff1b350d8a0765af34
++       `CborParser` membaca item data CBOR dari `zephyrine.Cursor[Data]`, sehingga dokumen yang tiba
++       dalam chunk dibaca saat ia tiba, dan buffer hanya menyimpan item yang sedang dibaca —
++       keseluruhan string byte atau string teks, karena hasilnya satu array, tetapi tidak pernah
++       elemen-elemen sebuah kontainer setelah dikonsumsi. Inilah yang digunakan setiap jalur baca:
++       `Cbor.Ast.parse` atas `Data` atau `Chain[Data]`, `read[Cbor.Ast]`, `read[Cbor]`, dan
++       `read[T in Cbor]` atas chain atau `Stream[Data]`, serta `Cbor.Parsable` melalui `Cbor.Reader`
++       yang membungkusnya. Setiap `Cbor.Error` yang dimunculkannya membawa offset byte absolut dari
++       kesalahan itu, dihitung dari awal input bagaimanapun pembagian chunk-nya.
+
+@ 0 6 0 1da655183ad67bb101d9b9ef172c722f
++       Ia publik sebagai tipe — parser yang dihasilkan, yang di-splice ke dalam modul pengguna,
++       mengikat satu per rekaman dan membaca melalui tepi langsungnya — tetapi hanya jalur baca milik
++       pustaka yang dapat mengonstruksinya. Ia adalah kapabilitas ber-state
++       (`caps.ExclusiveCapability, caps.Stateful`, sebuah `Cursor.Snapshot[Data, Byte]`): setiap
++       metode pembacaan adalah `update def`, yang hanya dapat dipanggil melalui `CborParser^`. Kode
++       yang ditulis tangan membaca melalui `Cbor.Reader`, yang metode-metodenya meneruskan ke metode
++       `direct…` di sini dengan taktik milik pembacaan itu.
+
+@ 0 8 0 0db01dc8365d11a002e1ada28400a99d
++       Dua kelompok metode: `#value` adalah jalur pohon, yang mengurai satu item utuh menjadi
++       `Cbor.Ast`; metode-metode `direct…` adalah tepi tingkat byte untuk penguraian langsung,
++       masing-masing mengonsumsi satu item lengkap dengan jalur cepat untuk bentuk head yang umum dan
++       fallback melalui `#value` untuk apa pun yang tidak lazim — tag, item yang salah tipe,
++       ketiadaan — sehingga nilai dan kegagalan sepenuhnya sesuai dengan aksesor pohon. String,
++       array, dan map berpanjang tak tentu semuanya dibaca; float presisi setengah dan presisi
++       tunggal diperlebar menjadi `Double`; integer di luar `Long` gagal dengan `Overflow`; nilai
++       sederhana selain boolean, `null`, dan `undefined` gagal dengan `BadSimpleValue`.
+
+% 0 1 0 0e7c792dd4da13741883d258313d6305
+
+% 1 1 0 1e998905cd13235d1365505e579fb3ce
+
+% 2 1 0 11242652656878c20ae1b18bf6d5196b
+
+@ 0 48 0 10edad4833075cf81dded679ebe64f01
++   entry .of   menegaskan kembali parser yang berpindah sebagai pembawa `AnyRef`, untuk parser yang dihasilkan
++       `CborParser.of(carrier)` meng-cast referensi netral kembali menjadi `CborParser^`: titik
++       penegasan kembali dari parser yang di-splice `Inlinable.parsable` ke dalam modul pengguna.
++       Kode yang ditulis tangan tidak membutuhkannya.
++   entry #directKeyHigh   word tinggi dari kunci yang terakhir dikemas `#directKeyWord`
++   entry #value   mengurai satu item data utuh menjadi `Cbor.Ast`
++       Jalur pohon: jalur cepat untuk integer kecil di dalam head, string teks pendek, dan string
++       byte, lalu dekode umum menurut tipe mayor. Elemen-elemen kontainer diurai secara rekursif;
++       tag membungkus isinya yang telah diurai dalam `Cbor.Tag`. Memerlukan `Tactic[Cbor.Error]`,
++       dan memunculkan `Truncated`, `Reserved`, `BadSimpleValue`, `InvalidUtf8`, `Overflow`, atau
++       `UnexpectedBreak` dengan offset kesalahannya.
++   entry #directLong   mengonsumsi item integer sebagai `Long`, atau nilai float yang dipotong
++   entry #directDouble   mengonsumsi item float sebagai `Double`, atau nilai integer yang diperlebar
++   entry #directBoolean   mengonsumsi item `true` atau `false`
++   entry #directString   mengonsumsi item string teks sebagai `String`, membacanya di tempat
++       String berpanjang tentu didekode langsung dari buffer; chunk-chunk string berpanjang tak tentu
++       digabungkan. UTF-8 yang tidak valid memunculkan `InvalidUtf8(offset)`.
++   entry #directBytes   mengonsumsi item string byte sebagai `Array[Byte]` beku
++   entry #directIsUndefined   apakah item berikutnya adalah `undefined` (0xF7), tanpa mengonsumsinya
++   entry #directUndefined   mengonsumsi item `undefined`
++   entry #directOpenMap   membuka map: jumlah entrinya, atau `-1` untuk panjang tak tentu
++       Item lain apa pun dikonsumsi utuh dan terbaca sebagai map kosong, sebagaimana dekoder rekaman
++       jalur pohon memperlakukan sesuatu yang bukan map.
++   entry #directOpenArray   membuka array: jumlah elemennya, atau `-1` untuk panjang tak tentu
++       Item lain apa pun gagal dengan `Cbor.Error(NotType(found, Array))`, seperti yang dilakukan
++       aksesor pohon `array`.
++   entry #directBreak   mengonsumsi kode henti break (0xFF) jika itu yang berikutnya
++       `true` ketika ia dikonsumsi: langkah akhir dari map atau array berpanjang tak tentu.
++   entry #directKeyWord   kunci map berikutnya yang dikemas ke dalam `Long`, atau `Cbor.Reader.KeyOpaque`
++       Kunci teks berpanjang tentu, satu hingga enam belas byte, dan bersih 7 bit dikemas menjadi
++       dua word — word rendah dikembalikan, word tinggi disimpan di `#directKeyHigh` — dan
++       dikonsumsi; selain itu menghasilkan `KeyOpaque` dan tidak mengonsumsi apa pun, sehingga
++       pemanggil mengambil `#directKeyName`. Kunci yang terbagi di batas chunk di-buffer utuh
++       terlebih dahulu; hanya kunci yang terpotong yang opaque di sini, dan langkah umum kemudian
++       melaporkan pemotongan itu.
++   entry #directKeyName   mengonsumsi kunci map berikutnya: isi kunci teks, atau `null` untuk kunci non-teks
++       Dekoder rekaman mengabaikan entri dengan kunci non-teks, sehingga pemanggil melewati nilainya
++       dengan `#directSkipValue` lalu melanjutkan.
++   entry #directSkipValue   mengonsumsi satu item utuh, tanpa membangun apa pun
++       Untuk kunci yang tidak dikenal dan rekaman yang tidak berbentuk map: menolak persis bentuk
++       head yang ditolak `#value`, sehingga item cacat yang dilewati gagal seperti di jalur pohon,
++       dan isi string dilewati, tidak di-buffer, sehingga pelompatan memakai memori terbatas berapa
++       pun ukuran item itu.
++   entry #directDiscriminant   teks di bawah sebuah kunci dari map berikutnya, dengan parser dibiarkan di posisi awalnya
++       Primitif dispatch untuk entri diskriminan hierarki sealed, yang dapat muncul di mana saja
++       dalam map: map dipindai, posisinya diputar kembali, dan hasilnya adalah nilai teks kunci itu
++       atau `null` bila item itu bukan map, tidak memiliki kunci tersebut, atau nilainya bukan teks.
++       Map disimpan di buffer selama pemindaian — satu-satunya tempat buffer tumbuh melebihi satu
++       item — dan dilepaskan sebelum penguraian milik varian itu dimulai.
+
+@ 0 1 0 04132812775e3c4a0312d2fdc1c48e4e
++ entry .Inlinable   generator kode waktu kompilasi untuk codec langsung: `Inlinable.parsable[T]` dan `Inlinable.printable[T]`
+
+% 1 1 0 1f0b04deb1b7dc92159cbdf6ed6ddc25
+
+@ 0 9 0 12eaa0b308e5716813129ad846cbdfc4
++       `Inlinable` adalah padanan tingkat `Expr` dari `Cbor.Parsable` dan `Cbor.Printable`: sebuah
++       typeclass yang metode-metodenya adalah generator kode pada waktu makro. Sebuah instans
++       menerima `Expr` dari reader dan mengembalikan `Expr` dari nilai yang diurai (atau menerima
++       nilai dan produsen lalu mengembalikan kode penulisan), yang di-splice oleh makro pembangkit
++       langsung ke dalam satu parser atau printer datar yang monomorfik — rekaman bersarang, loop
++       koleksi, dispatch varian, dan parser daun kustom semuanya di-inline, tanpa dispatch waktu
++       eksekusi dan tanpa lompatan adaptor. Titik masuk bagi pengguna adalah `.parsable` dan
++       `.printable`, yang menghasilkan `Cbor.Parsable` atau `Cbor.Printable` untuk case class, atau
++       untuk hierarki sealed yang `Discriminable in Cbor`-nya adalah `Cbor.discriminatedUnion`:
+
+% 2 1 0 185e64622047259017fbebba0241ca04
+
+% 3 1 0 00b46f0da421e8ea113d5f9a48e7161b
+
+% 4 1 0 07093079af93a7eb0c8aa242a1f1d351
+
+% 6 1 0 1686318b6f1bfbd50bdfc2158b6eb5ac
+
+% 3 1 0 196d6e506060ded71a6ed2a252c54872
+
+% 0 1 0 1d9f1aa1b2c0474a164bbe1d36750865
+
+% 0 1 0 048c5c61d72583770310ed8ccd67cfd0
+
+% 0 1 0 099867edae2ec05f01cecf5145ec9d62
+
+% 1 1 0 0a37fe805d7e07cb156ffa1f5e0308fb
+
+@ 0 6 0 1c66ceb94245ebe503f24a9044af092e
++       Parser yang dihasilkan membandingkan kunci map dengan nama field yang dikompilasi menjadi
++       nilai langsung (`Cbor.Reader#keyWord`), mengambil nilai bawaan yang dideklarasikan sebuah
++       field bila kuncinya hilang, menjembatani field `Optional` ke `Unset`, melewati kunci yang
++       tidak dikenal secara utuh, mengabaikan kunci non-teks, membiarkan kemunculan pertama dari
++       kunci berulang yang menang, dan mengonversi float ke dalam field integer seperti yang
++       dilakukan aksesor pohon — sehingga pembacaan langsung dan pembacaan pohon atas byte yang sama
++       sepakat, dan printer yang dihasilkan menulis persis byte pengodean turunan.
+
+@ 0 8 0 183488e3a8e29b130e5c5b74e6c251e0
++       Generator me-resolve tipe setiap field menuruni sebuah tangga: daun bawaan (given `.int`,
++       `.long`, `.double`, `.float`, `.boolean`, `.text`, `.string`, `.byteString`, `.cbor`), lalu
++       instans `Inlinable` yang ditemukan melalui summon staging, lalu generator struktural untuk
++       koleksi (`.iterable`), case class (`.derived`), atau sum, dan akhirnya sambungan waktu
++       eksekusi: field yang tipenya memiliki `Cbor.Parsable` sendiri memanggilnya, dan apa pun
++       selainnya dijembatani melalui `Decodable in Cbor`-nya, dengan hanya mewujudkan subpohon field
++       itu. Kemunculan rekursif (sebuah `Tree` dengan `children: List[Tree]`) mengambil sambungan
++       alih-alih diekspansi tanpa akhir.
+
+@ 0 8 0 09af09a0d2b458e51b21707833c3baeb
++       Instans adalah nilai waktu eksekusi biasa, sehingga instans yang ditulis tangan, dan
++       `Discriminable in Cbor` milik sebuah sum, hanya dapat dikonsultasikan dengan mengevaluasinya
++       saat kode dikompilasi — yang memerlukan kompiler staging di dalam makro, dan bersamanya
++       jar-jar kompiler. Itulah `breviloquence.staged`: bila ia ada di classpath kompilasi,
++       `.Stager` mengevaluasinya; tanpanya, field yang tipenya hanya memiliki instans yang ditulis
++       tangan mengambil sambungan waktu eksekusi, dan `Inlinable.parsable` dari sebuah sum
++       melaporkan bahwa sum itu tidak dapat di-inline. Bagaimanapun juga, sebuah instans (beserta
++       tipenya) harus dikompilasi dalam proses kompilasi yang lebih awal daripada ekspansinya:
++       instans dari proses yang sama turun menjadi sambungan.
+
+@ 0 2 0 06cf7ba5415be13f15cc98957ddd80f5
++       Alternatif codec turunan, `derives Cbor.Direct` dan `import codecs.direct`, keduanya
++       diekspansi melalui generator ini.
+
+% 1 1 0 0d55c626bce25dc51b0e4ea2b2908519
+
+% 2 1 0 05380eb9aa9fc7c309542d69456c61ee
+
+% 0 1 0 01f273a44ce84d6612f745758edd37c4
+
+% 0 1 0 0d41467978a67a13021f1221bcce568e
+
+@ 0 15 0 077e93d0ea1564870fc4b0f020f3e005
++   entry .parsable   menghasilkan `Cbor.Parsable` monomorfik untuk case class atau sum yang didiskriminasi kunci
++       `Inlinable.parsable[T]` adalah sebuah makro: parser yang disusun melalui instans-instans
++       `Inlinable` pada waktu kompilasi, dengan rekaman bersarang, loop koleksi, dispatch varian, dan
++       parser daun kustom semuanya di-inline menjadi satu. Tipe yang tidak dapat dibangun generator —
++       sum tanpa `breviloquence.staged`, tipe tanpa field yang dapat dibacanya — menjadi galat
++       kompilasi yang menyebut tipe itu.
++   entry .printable   menghasilkan `Cbor.Printable` monomorfik untuk case class atau sum yang didiskriminasi kunci
++       Padanan penulisan dari `.parsable`, disusun melalui instans-instans yang sama: printer yang
++       menulis nilai langsung ke produsen byte, menghasilkan persis byte pengodean turunan. Field
++       yang instansnya tidak mencetak (`#prints` bernilai `false`) ditulis melalui sambungan
++       `Encodable in Cbor`-nya.
++   entry .derived   instans struktural untuk case class, melalui refleksi saat kodenya dihasilkan
++       `Inlinable.derived[T]` tidak memerlukan makronya sendiri: `Type[T]` tiba bersama panggilan
++       `parse` atau `write`. Inilah yang ditempatkan `derives Inlinable.ForCbor` dalam objek
++       pendamping.
++   entry .Generates   bukti bahwa generator membangun codec sebuah tipe secara struktural, sebagai rekaman
+
+% 1 1 0 0dceaffab42805571cd2a5fcddd57b3d
+
+@ 0 9 0 0a70aa0d238a4e54171422d9de07bc3c
++         Syarat pada given `codecs.direct` (`Cbor.Parsable.generated` dan
++         `Cbor.Printable.generated`): `Inlinable.Generates[T]` ter-resolve untuk case class yang
++         dapat diekspansi generator, dan given-nya gagal untuk tipe lain — case class generik,
++         hierarki sealed — sehingga pencarian instans yang dihasilkan juga gagal dan jalur turunan
++         yang ter-resolve. Ini adalah uji bentuk yang murah, sehingga pencarian di bawah mode ini
++         tetap murah; diskriminan sebuah sum hanya diketahui oleh kompiler staging, sehingga sum
++         tetap menggunakan jalur turunan di bawah `codecs.direct` kecuali memiliki instansnya
++         sendiri.
++     entry .generates   given transparent inline yang menyediakan bukti itu, atau gagal melakukannya
++   entry .Stager   kait yang digunakan `breviloquence.staged` untuk mengevaluasi instans saat kode dikompilasi
+
+% 1 1 0 0e42fffa5a69fa2a1542b4ccd7f0a58c
+
+@ 0 12 0 1992e36eb353ac13091cc58bd6a74abd
++         Sebuah trait dengan dua operasi waktu makro — `#summon`, yang mengevaluasi instans
++         `Inlinable` untuk tipe sebuah field, dan `#discriminantKey`, yang mengevaluasi
++         `Discriminable in Cbor` milik sebuah sum dan mengembalikan kuncinya jika berupa
++         `Cbor.DiscriminantKey` — dan objek pendamping yang memuat implementasinya,
++         `InlinableStager.Implementation`, menurut nama dari classloader milik makro itu sendiri bila
++         `breviloquence.staged` ada di classpath kompilasi, dan menjawab `None` untuk segalanya bila
++         tidak. Generator inti memanggil objek pendamping itu; kode pengguna tidak pernah.
++     entry .summon   `Inlinable` untuk sebuah tipe, dievaluasi oleh kompiler staging, atau `None`
++     entry .discriminantKey   kunci map diskriminan sebuah sum, jika `Discriminable in Cbor`-nya adalah `Cbor.DiscriminantKey`
++     entry #summon   implementasi summon ber-staging
++     entry #discriminantKey   implementasi evaluasi kunci diskriminan
++   entry .ForCbor   `derives Inlinable.ForCbor`: `Inlinable` struktural sebuah case class, ditempatkan di objek pendampingnya
+
+% 1 1 0 1b047e398d93a00d1cfc2a62d3b59860
+
+@ 0 39 0 0a56a63a24ce7e611750384c19e049c7
++         Typeclass bertipe `Self` tidak dapat muncul dalam klausa `derives`, sehingga
++         `case class Play(…) derives Inlinable.ForCbor` menyintesis subtrait berparameter ini — yang
++         *merupakan* `Play is Inlinable` — ke dalam objek pendamping `Play`, tempat summon staging
++         menemukannya ketika `Play` menjadi field dari tipe yang sedang dihasilkan dalam proses
++         kompilasi berikutnya. Ia mendelegasikan setiap operasi kepada instans struktural yang
++         dibungkusnya.
++     entry .derived   kait `derives`: membungkus `Inlinable.derived[T]`
++     entry #parse   mendelegasikan ke generator milik instans yang dibungkus
++     entry #absent   mendelegasikan ke generator field-tidak-ada milik instans yang dibungkus
++     entry #prints   apakah instans yang dibungkus menghasilkan printer
++     entry #write   mendelegasikan ke generator penulis milik instans yang dibungkus
++   entry #parse   menghasilkan kode yang mengurai satu item `Self` dari ekspresi reader
++       Menerima `Expr[Cbor.Reader]`, `Quotes`, dan `Type[Self]`, lalu mengembalikan `Expr[Self]` yang
++       di-splice makro pembangkit. Body instans yang ditulis tangan adalah kode ber-quote biasa atas
++       metode-metode reader (`'{$reader.int()}`), dan dikonsultasikan pada waktu ekspansi hanya bila
++       `breviloquence.staged` ada di classpath kompilasi.
++   entry #prints   apakah instans ini juga menghasilkan printer: `false` kecuali ditimpa
++       Instans yang hanya mengurai tetap jujur: field bertipe itu ditulis melalui sambungan
++       `Encodable in Cbor`-nya alih-alih gagal.
++   entry #write   menghasilkan kode yang menulis nilai `Self` ke dalam ekspresi produsen
++       Produsen berpindah sebagai `Expr[AnyRef]`, karena kode yang dihasilkan capture-nya terhapus;
++       metode-metode `write…` milik `Cbor.Printable` menegaskannya kembali. Bawaannya melaporkan
++       galat kompilasi, _breviloquence: the Inlinable for `T` generates no printer_; instans yang
++       menimpanya juga menimpa `#prints`.
++   entry #absent   menghasilkan apa yang dihasilkan field `Self` bila kuncinya tidak ada di map
++       Pembatalan dengan `Cbor.Error(Absent)` melalui `Cbor.Parsable.missing` kecuali ditimpa,
++       mencerminkan instans-instans waktu eksekusi.
++   entry .int   generator daun untuk `Int`: `reader.int()`
++   entry .long   generator daun untuk `Long`: `reader.long()`
++   entry .double   generator daun untuk `Double`: `reader.double()`
++   entry .float   generator daun untuk `Float`: `reader.double().toFloat`
++   entry .boolean   generator daun untuk `Boolean`: `reader.boolean()`
++   entry .text   generator daun untuk `Text`: `reader.text()`
++   entry .string   generator daun untuk `String`: `reader.string()`
++   entry .byteString   generator daun untuk `Data`: `reader.byteString()`
++   entry .cbor   generator daun untuk field `Cbor`: satu item utuh yang dipertahankan sebagai dokumen
++   entry .iterable   generator untuk koleksi `Iterable` apa pun dengan elemen yang dapat di-inline
++       Menyusun loop atas array berpanjang tentu atau tak tentu melalui instans elemen dan `Factory`
++       koleksi itu; `List`, `Set`, dan `Sequence` milik Soundness sendiri dikenali menurut simbol
++       dan dibangun pada tipe dasarnya.
+
+@ 0 1 0 08fcd3036c2fd03d17e18c33610a5199
++ entry .InlinableStager   kompiler staging di dalam makro di balik `Inlinable.parsable`, dari `breviloquence.staged`
+
+% 1 1 0 0489a6ee4ef8757a17089c129a416e23
+
+% 2 1 0 0f69d2139e1211041302e235df7f80b4
+
+@ 0 13 0 1389287b393e8581152508ec6d46eab7
++       Bukan untuk penggunaan langsung. Implementasi `Inlinable.Stager` milik komponen
++       `breviloquence.staged`: untuk setiap tipe field, ia menjalankan kompiler staging baru atas
++       classpath classloader makro (dengan direktori output saat ini dikecualikan, karena tipe yang
++       didefinisikan dalam kompilasi yang sedang berlangsung tidak memiliki berkas kelas yang dapat
++       dipercaya) dan men-summon instans `Inlinable`, atau `Discriminable in Cbor` milik sum, secara
++       langsung, agar generator dapat mengonsultasikannya. Tipe itu berpindah ke kompiler dalam
++       sebagai pohon kelas, yang membatasi evaluasi pada tipe berbentuk kelas; tipe opaque dan
++       struktural turun menjadi sambungan waktu eksekusi. Setiap summon melaporkan durasinya sebagai
++       pesan informasi kompiler. Hanya JVM: komponen ini bergantung pada jar kompiler Scala dan
++       staging, itulah sebabnya ia dipisahkan dari `breviloquence.core`.
++   entry .evaluate   `Inlinable` untuk sebuah tipe field, di-summon di dalam kompiler staging baru, atau `None`
++   entry .discriminantKey   kunci diskriminan sebuah sum, jika `Discriminable in Cbor`-nya dievaluasi menjadi `Cbor.DiscriminantKey`
++   entry .Implementation   `Inlinable.Stager` yang dimuat `Inlinable.Stager` menurut nama
+
+% 1 1 0 09211261f363640e0031af5b16f55ce4
+
+@ 0 2 0 1c0f7a5509d69fca16ec51b16014548a
++         Objek yang ditemukan `Inlinable.Stager` melalui `Class.forName` ketika komponen ini ada di
++         classpath makro.
+
+% 0 1 0 0f572bb7a736555b161a4d9d2c9a3e1d
+
+% 0 1 0 04fe5e628e6f525900cc53370a3357fa
+
+@ 0 1 0 16a38d3835af591e00265c000299a28d
++ entry .inlining   mesin di balik `Inlinable`: tangga resolusi, generator struktural, dan makro titik masuk
+
+% 1 1 0 1f36cb84cd561b3a08bc32ef2e09d0ea
+
+% 2 1 0 0f9d2dd07df285d202c052c5c422221a
+
+@ 0 14 0 08607e6c8f57a5e20916cf4aa43b5f39
++       Bukan untuk penggunaan langsung. Resolusi instans pada waktu ekspansi (daun bawaan, summon
++       ber-staging, koleksi struktural, produk atau sum, sambungan waktu eksekusi), generator yang
++       mengeluarkan loop dispatch kunci sebuah rekaman, loop sebuah koleksi, dan dispatch diskriminan
++       sebuah sum, serta implementasi makro yang menjadi hasil ekspansi `Inlinable.parsable`,
++       `Inlinable.printable`, dan `Inlinable.Generates`. Anggota-anggota publiknya ada karena kode
++       yang dihasilkan di-splice ke dalam modul pengguna.
++   entry .fieldSeam   sambungan waktu eksekusi untuk field tanpa `Inlinable`: `Cbor.Parsable`-nya, atau `Decodable in Cbor`-nya yang dijembatani
++       Metode inline yang diekspansi di tempat parser yang dihasilkan di-splice: `Cbor.Parsable`
++       nominal dipanggil secara langsung, dan apa pun selainnya mengurai subpohon field itu lalu
++       mendekodenya melalui `Cbor.Parsable.fromDecodable`.
++   entry .fieldSeamAbsent   padanan ketiadaan dari sambungan: apa yang dihasilkan field yang dijembatani bila kuncinya hilang
++   entry .generates   makro di balik `Inlinable.Generates`: bukti untuk sebuah rekaman, atau galat kompilasi
++   entry .inlinableParsable   makro di balik `Inlinable.parsable`
++   entry .inlinablePrintable   makro di balik `Inlinable.printable`
+
+@ 0 7 0 00a23f8589943dae1a3addab50cbdf6d
++ entry .parse   `Cbor.Ast.parse(bytes)`: mengurai tepat satu item data, menolak byte sisa
++     Sebuah ekstensi pada objek pendamping `Cbor.Ast`, diekspor ke payung sebagai `soundness.parse`.
++     `Cbor.Ast.parse(data)` membaca item itu di tempat dari sebuah `Data`; `Cbor.Ast.parse(chain)`
++     membacanya dari `Chain[Data]` saat chunk-chunknya ditarik. Keduanya memerlukan
++     `Tactic[Cbor.Error]` dan memunculkan `Cbor.Error` dengan offset absolut dari kesalahan apa pun,
++     termasuk `Trailing(offset)` bila ada byte yang menyusul item itu. Sebuah stream justru dibaca
++     dengan `stream.read[Cbor.Ast]`, yang juga melakukan streaming.
+
+% 2 1 0 14b80e74c0bc1f4f1d84b1a982c7d099
+
+% 3 1 0 12d4567134d87c010c63fa3a5e89e2cd
+
+% 4 1 0 0845ff9979a9ec1c1601bcb6b6bbf3dc
+
+% 0 1 0 196aeaeb290c642317211e733b5bb3b6
+
+% 0 1 0 179b903bca1f161c129e860c04e21881
+
+% 1 1 0 16a3637228986c250a545a5acaa438e5
+
+@ 0 1 0 0ce909dd38c8a38b09b0e4b0b9fbfe67
++ entry .optionalityOptions   cara field `Optional` atau `Option` membaca ketiadaan, `null`, dan nilai yang salah: enam given yang diimpor menurut nama
+
+% 1 1 0 1010aac353629ce60398a801134c50cf
+
+@ 0 8 0 0ec84c065216a9fc1e674918e5087ead
++       Tiga kebijakan independen, masing-masing dengan given yang ketat dan yang longgar, menentukan
++       apa yang dihasilkan field `Optional[T]` atau `Option[T]` bila kuncinya tidak ada di map (atau
++       bentuk transmisinya memuat `undefined`), bila bentuk transmisinya memuat `null`, dan bila
++       dekoder dalam menolak nilainya. Nilai bawaannya, tanpa ada yang diimpor, adalah ketiadaan
++       longgar, null longgar, dan kesalahan ketat: field yang tidak ada atau `null` terbaca sebagai
++       `Unset` atau `None`, dan field yang salah tipe adalah `Cbor.Error`. Setiap kebijakan diubah
++       secara terpisah dengan mengimpor satu given menurut nama — `import soundness.*` tidak membawa
++       satu pun — dan pilihannya berlaku dalam cakupan impor itu.
+
+% 2 1 0 1faa101180bca5ef0892028058586941
+
+@ 3 1 0 1ce14ac8f0b5bfa714f53a034f8edc5f
++       alternative Bawaan
+
+% 4 1 0 009f3506983f380c102b8c7553ab40b4
+
+% 5 1 0 052d1f9106bef7b0094f2e1134dcb72d
+
+% 6 1 0 15d6cd1e62cf007f18a299882670f06f
+
+% 8 1 0 19e96ce045f6dbd509208721958fc267
+
+% 4 1 0 0f4a0fc4ee40f47819682e77f7c662b3
+
+% 1 1 0 0ad1d278df0a1b040bead9d5bd65907c
+
+% 1 1 0 08654eb1912df4b81356fede659fc844
+
+% 0 1 0 027bda8a9b2a1a1e1dfb965a552864ce
+
+% 1 1 0 014121e35f9609b913d2bf8659a39b27
+
+% 0 1 0 1b9f2b9c174a8da01a742b4869ca8d64
+
+@ 0 1 0 08cf580088938a470696e6e0a7198fd8
++       alternative Ketiadaan ketat
+
+% 1 1 0 0c4b511dbe2f67191e7306802be6583a
+
+% 2 1 0 0af76077936f5100097a156d594d003f
+
+% 3 1 0 03d198faee4dda8a142bd64d7aefbc86
+
+% 0 1 0 019a9214c38098661b299f736cf36098
+
+% 2 1 0 145ab1c2059e0c0c12a5b36e9153bcec
+
+% 4 1 0 0fbe6072156a8f940d510eda95fb42d3
+
+% 0 1 0 0ff6584c3445bee51765d319f9f4bf95
+
+@ 1 1 0 11ba217ff2b91ea014bb352983fe82c7
++       alternative Null ketat
+
+% 2 1 0 177574bd912cc54e067b80cf4a2d75a0
+
+% 3 1 0 1e9c20172935178b1cc3b2f2d6f6ef2b
+
+% 4 1 0 068590272cdf4d4507197228e1a0973d
+
+% 5 1 0 0056ff15fb962be209576f5c4bbe78d1
+
+% 7 1 0 0db40bcebe8857c70dd479251b22eb42
+
+% 1 1 0 1fb773f421a3469b07b949d3cd2b3077
+
+% 2 1 0 1cea0d3702671a1611d94985a0f815e1
+
+@ 3 1 0 0d06d579479ad4821b8f5bdf13501e64
++       alternative Kesalahan longgar
+
+% 4 1 0 1ccc1ab9e4d156ff042a7e18a9b80cb5
+
+% 5 1 0 0b8507a703a4f2d701b5a2394e85d803
+
+% 6 1 0 1280307ec08fa9371756597b9f12f5d9
+
+% 7 1 0 0b5b871585242d7e160c0067ac4144bd
+
+% 9 1 0 0cc01c1e65fb2bbd12169dfa44f12288
+
+% 1 1 0 0d911de47a8e304516c80bddc93347cd
+
+% 2 1 0 174fd4fb3a40945f08a0517e0bf9a43e
+
+% 3 1 0 15812174477d959d033ce44a23e20fa3
+
+% 4 1 0 1fc4bf17605138e305ff0655a4e6472d
+
+@ 0 13 0 0eca42477074008d0861746973119079
++       Given-given ini adalah `distillate.Decodable.Absence in Cbor`, `Nullity in Cbor`, dan
++       `Fault in Cbor`, tipe kebijakan yang sama yang digunakan setiap format Soundness, sehingga
++       program yang membaca beberapa format menetapkan kebijakan setiap format secara independen.
++       Kebijakan ini berlaku pada jalur pohon (`Cbor.optional` dan `Cbor.option`) dan, melalui
++       sambungan, pada field `Optional` dari parser langsung yang dihasilkan.
++   entry .strictCborAbsence   kunci yang tidak ada, atau `undefined` dalam bentuk transmisi, memunculkan `Cbor.Error(Absent)`
++   entry .lenientCborAbsence   kunci yang tidak ada, atau `undefined` dalam bentuk transmisi, terbaca sebagai `Unset` atau `None`: bawaan
++   entry .strictCborNulls   `null` dalam bentuk transmisi diserahkan ke dekoder dalam, yang menolaknya untuk sebagian besar tipe
++   entry .lenientCborNulls   `null` dalam bentuk transmisi terbaca sebagai `Unset` atau `None`: bawaan
++   entry .strictCborFaults   nilai yang ditolak dekoder dalam memunculkan `Cbor.Error`-nya: bawaan
++   entry .lenientCborFaults   nilai yang ditolak dekoder dalam terbaca sebagai `Unset` atau `None`
++       Dekoder dalam berjalan di bawah `tolerate`, sehingga di bawah cakupan `Validate` yang
++       akumulatif galatnya tetap dicatat pada field itu.
+
+@ 0 1 0 14466d8d91167e3e0c08f5661a31b771
++ entry .dynamicAccess   given yang memungkinkan `cbor.field`, `cbor.field(i)`, dan `cbor.field = value`
+
+% 1 1 0 1418babed992f3b01eba0bac6617e1a7
+
+@ 0 5 0 140f8af4ae68429e04848aeaf36844dc
++       Akses anggota dinamis pada `Cbor` dibatasi oleh `(? >: Cbor) is Dynamical` agar nama metode
++       yang salah eja tidak diam-diam menjadi pencarian map di tempat yang tidak dimaksudkan.
++       `import dynamicAccess.dynamicCbor` memberikannya untuk sisa sebuah cakupan; blok
++       `dynamically[Cbor]:` memberikannya untuk satu ekspresi. Given `Cbor.lens` memerlukan bukti
++       yang sama.
+
+% 2 1 0 115e593578041b9f192a633b79be6665
+
+% 3 1 0 156980a30cc718aa158e27f1b12d4f52
+
+% 4 1 0 14d27717555f70ab0d9b71d4c6e3efe4
+
+% 5 1 0 0380b099f86fba6010a9a076ee1c4e7f
+
+% 7 1 0 1865cc2757f7ad8b102ef6778aa78f14
+
+% 1 1 0 041a143e7ed07b5d1eef65243318f594
+
+% 0 1 0 0755fb3786ee2edd14b68e3123ba28f0
+
+% 0 1 0 1be14409bc02f2cf0b7f9d1f7e92d8f7
+
+% 1 1 0 14a559c4eb2023490512eeec51592158
+
+@ 0 1 0 18deab71faaa188d1a304d737b3f7d5b
++   entry .dynamicCbor   `Cbor is Dynamical`: given yang di-erase yang membuka `selectDynamic`, `applyDynamic`, dan `updateDynamic`
+
+@ 0 1 0 0b496cf61669ea10069692939192ca38
++ entry .conversions   `Conversion` yang memungkinkan nilai `Encodable in Cbor` apa pun berdiri di tempat yang membutuhkan `Cbor`
+
+% 1 1 0 1e9a77294af115c50511189f0d319ce6
+
+@ 0 4 0 0e433093c2e879c31a70e8a5edf849d7
++       Diimpor berdasarkan nama untuk cakupan yang melakukan penugasan melalui lens:
++       `import conversions.encodableToCbor` memungkinkan `play.lens(_.year = 1608)` menerima `Int`
++       secara langsung, padahal tanpanya penugasan itu memerlukan `5.in[Cbor]`.
++   entry .encodableToCbor   `Conversion[T, Cbor]` untuk `T` apa pun yang `Encodable in Cbor`: `_.encode`
+
+@ 0 1 0 1a9b38bc762af62b1a9380dd4ef68627
++ entry .postables   given yang mengirim `Cbor` sebagai body permintaan `application/cbor`
+
+% 1 1 0 1bc78b717e14d4371bd0ef3795ab81b5
+
+@ 0 4 0 0a86820bae4cd8ea0e3649b0b70e03ce
++       Dari `breviloquence.http` (khusus JVM). Diimpor berdasarkan nama —
++       `import postables.cborPostable` — agar klien telekinesis dapat melakukan `post` atas nilai
++       `Cbor`: body-nya adalah byte dokumen yang telah dikodekan, tanpa charset, dan tipe medianya
++       adalah `application/cbor`.
++   entry .cborPostable   `Cbor is Postable`: `application/cbor`, byte yang telah dikodekan sebagai body
+
+@ 0 1 0 0627eeb5ca7d932b1fb3b9c15e104423
++ entry .servables   given yang menyajikan `Cbor` sebagai body respons `application/cbor`
+
+% 1 1 0 090946111647a80804e066edc05ac6d2
+
+@ 0 4 0 197e55d5318dcce50d0ddc6be5772455
++       Dari `breviloquence.http` (khusus JVM). Diimpor berdasarkan nama —
++       `import servables.cborServable` — agar handler scintillate atau telekinesis dapat merespons
++       dengan nilai `Cbor`: body tetap berisi byte dokumen yang telah dikodekan, bertipe
++       `application/cbor`.
++   entry .cborServable   `Cbor is Servable`: `application/cbor`, byte yang telah dikodekan sebagai body tetap
+
+@ 0 1 0 03f5d2be9ee0440601a97e607b14a163
++ entry .construables   given yang membaca kembali body `application/cbor` menjadi `Cbor`
+
+% 1 1 0 03af7528a954f3a90f0dd2d0762e6d65
+
+@ 0 5 0 006afdfdc1a9f88819f85176cecccf8a
++       Dari `breviloquence.http` (khusus JVM). Diimpor berdasarkan nama —
++       `import construables.cborConstruable` — agar body permintaan atau respons yang tipe medianya
++       `application/cbor` ditafsirkan sebagai `Cbor`, melalui `Cbor.aggregable`; API biner lalu
++       dikonsumsi dan disediakan dengan kode yang sama seperti API JSON, hanya tipe formatnya yang
++       berbeda.
+
+% 0 1 0 1635e134d0d77ef017c026c34e1f6b50

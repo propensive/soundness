@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 10 0 1a5d328bb5bd979b084b05645521cf20
++   entry .apply   cache dengan masa berlaku, atau tanpa masa berlaku, `Cache[Value]()`, yang menyimpan nilainya selamanya
++       Masa berlakunya adalah durasi apa pun yang `Abstractable across Durations to Long` —
++       misalnya `Quantity` detik dari aviation, dengan `durationInterfaces.aviationDuration`
++       diimpor — yang dibaca dengan presisi milidetik. Masa berlaku diukur sejak saat nilai
++       terakhir kali dihitung, bukan sejak terakhir kali dibaca. Waktunya ditentukan oleh
++       `Timekeeper` dalam cakupan di tempat cache dibuat: jam sistem, kecuali diberikan yang
++       lain, seperti yang dilakukan sebuah tes untuk melihat nilai kedaluwarsa.
++   entry #establish   nilai yang di-cache, dihitung oleh blok yang diberikan jika belum ada atau sudah kedaluwarsa
++       Blok diteruskan secara by-name dan hanya dievaluasi ketika diperlukan, sementara lock
++       cache dipegang; pemanggil lain menunggunya dan menerima nilai yang sama.

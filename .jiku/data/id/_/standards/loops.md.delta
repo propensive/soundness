@@ -1,0 +1,277 @@
+jiku 2 language
+
+@ 0 1 0 11bbccb16729533509d0e4addc42c7f9
++ # Loop dan pengindeksan
+
+@ 0 6 0 005a9f0cdaa9815001181e73d5ffa774
++ Soundness beriterasi dengan bukti, bukan dengan penghitung. Sebuah indeks adalah `Ordinal` yang
++ terkurung pada koleksi yang diindeksnya — `Ordinal in xs.type` — dan hanya kombinator yang sudah
++ menetapkan batasnya yang dapat mencetaknya. Membaca dengan indeks terkurung melalui `apply` total
++ yang menghasilkan sebuah elemen; membaca dengan indeks yang belum terbukti menghasilkan
++ `Optional`. Pola yang sedang dikuras adalah `var i = 0; while i < xs.length`, di mana indeksnya
++ adalah `Int` polos yang tidak dibatasi oleh apa pun (roadmap core-4, [#1666]).
+
+@ 0 2 0 064f9ddd10f014bb1c678f2b4c35d3af
++ `etc/check-while-count.py`, yang dijalankan oleh `make build`, menahan garis: tidak ada berkas yang
++ boleh bertambah `while`, `readUnchecked`, atau `.charAt(` melebihi apa yang dicatat oleh
++ `etc/while-baseline.tsv`.
+
+@ 0 1 0 144361c702019e661cb8fffac7cade8d
++ ## Apa menggantikan apa
+
+% 2 1 0 07781d3a6a565c640701402a0a79c361
+
+@ 0 15 0 17a311b31be14f5a0a8f3b6e3ee51e1c
++ column  Bentuk
++ column  Pengganti
++ row  penghitung yang tidak pernah digunakan di dalam body  `repeat(n): …`
++ row  `xs(i)` atas receiver yang dapat dihitung  `xs.extent.each: i => … xs(i) …`
++ row  membangun koleksi dari `xs(i)`  `xs.tabulate: i => … xs(i) …` (dan `range.tabulate` atas sub-interval ber-brand mana pun)
++ row  `if i < xs.length then … xs(i) …`  `xs.pick(i): i => … xs(i) …`, atau `xs.at(i)` jika elemennya adalah satu-satunya yang diinginkan body
++ row  `xs(i)` dan `ys(i)` atas dua receiver yang sama panjang  `xs.coextent(ys).let: shared => … ys(shared(i)) …`, atau `shared.each: (i, j) => …`
++ row  sama, atas sebagiannya  `xs.extent.capped(n).each`, atau `start thru end` dari titik ujung yang terkurung
++ row  sama, ditambatkan pada koleksinya  `xs.iterate: i => …`, dan `xs.iterate(range)`
++ row  menurun  `xs.retrace: i => …`
++ row  pemindaian terjaga yang pemanggilnya melanjutkan pada `i`  `xs.prefix(p)` dan `xs.prefix(after)(p)`; indeks berhentinya saja adalah `xs.spot(p)`
++ row  pemangkasan di akhir  `xs.pare(floor)(p)`
++ row  `iterator.hasNext`  `each` atau `fuse` pada sumbernya
++ row  kursor byte demi byte  `xs.survey: cursor => …`
++ row  mengisi array baru  `Array.scribe(n): scribe => …`
+
+% 0 1 0 08f22b0bbd452b500b35b41a6b24fc16
+
+@ 0 1 0 1e064c07ba18f89c1de357862f184e1e
++ row  efek samping dengan jumlah tetap  `repeat(n): …`
+
+% 1 1 0 04f45b8924fc266c1d174dab121efc0c
+
+@ 0 1 0 1f4369b5c59aec7d04e8512656362910
++ ## Receiver mana yang dapat dikuras
+
+@ 0 3 0 115877c11981c568004887a5508de72c
++ Hanya receiver dengan instans `Countable` yang memiliki `extent`, dan hanya receiver dengan
++ instans `Applicable` yang dapat dibaca dengan sebuah ordinal. Loop atas apa pun yang lain tidak
++ memiliki bentuk terkurung dan dibiarkan apa adanya. Receiver-receiver yang sering muncul:
+
+% 2 1 0 0d52858f0bd1600b114af813c976d110
+
+% 0 1 0 1371cad64decd9181584229521d6f040
+
+@ 0 8 0 0872c87e88d75bb01c2be4daa8391687
++ column  Dapat dikuras
++ column  Mengapa tidak
++ row  `Array[element]^{}` beku, `Data`  ya
++ row  `Sequence`, `Text`, `IndexedSeq`, `Map`, `Set`  ya
++ row  `List`, `Chain`  di balik pengakuan disasimtotik
++ row  `scala.Array` mutabel  tidak  tidak ada instans `Countable` atau `Applicable`
++ row  `Seq` varargs (parameter kelas; parameter berulang sebuah metode adalah `List`)  tidak  tidak ada instans `Countable` atau `Applicable`
++ row  `IndexedSeq` yang elemennya membawa kapabilitas  tidak  instans `Countable` bebas capture, dan kapabilitas tidak dapat mengalir ke dalamnya
+
+% 1 1 0 1b681c630bd4daa8112ffcd76efd16b1
+
+@ 0 2 0 1b88c87827af6a3b0f9bfbd4cafbf5d1
++ Buffer mutabel yang sedang diisi bukanlah pengecualian yang perlu dicari jalan pintasnya: tuliskan
++ melalui `Array.scribe`, yang handle-nya memberi brand pada indeks-indeksnya sendiri.
+
+@ 0 1 0 1b36fdfd2299a02b1f63528371f0a54c
++ ## Panjang yang terbukti
+
+@ 0 2 0 0c01d9e44829d7401d2f26a37aa4f8ad
++ Sebuah brand dapat mencatat *panjang* selain batas. `Sized[n]` (proscenium, di samping `Populated`)
++ adalah penghalusan phantom, `Any { type Length = n }`, yang dicetak dengan tiga cara:
+
+@ 0 17 0 12aca934ad84c53b149787944b766098
++ - **melalui konstruksi**: `Array.fill(512)(…)`, `Array.tabulate(8)(…)`, dan `Data.fill(16)(…)`
++   dengan panjang literal mengembalikan `… & Sized[n]`, sebagaimana `List(a, b)` mengembalikan
++   `& Populated`; panjang berupa `val` atau ekspresi tidak memberi brand (hanya konstanta waktu
++   kompilasi yang merupakan bukti yang dapat dibaca makro). Brand itu adalah penghalusan dari tipe
++   nilai: instans-instans koleksi untuk array beku (`Traversable`, `Encodable`, `Streamable`,
++   `Countable`, `Applicable`, `Terminable`, dan di hilirnya `Postable`, `Servable`,
++   `Transmissible`, `Readable`, `Encodable in Protobuf`) memiliki instans `Sized` — dieja dengan
++   brand di dalam `Self`, karena variabel tipe yang dibatasi oleh tipe yang menangkap memperoleh
++   `any.rd` — tetapi typeclass *medium* (`Addressable`, di balik `stream`, `Cursor(…)`, dan
++   `Stream(…)`) menamai medium yang menjadi dasar sebuah stream, tempat brand tidak bermakna,
++   sehingga `Data` yang dimaksudkan sebagai medium menyebutkan tipenya:
++   `val payload: Data = Data.fill(100)(_.toByte)`. Aturan untuk given `Data is X` yang baru: jika
++   `Self` hanya muncul di posisi argumen, tambahkan kembaran `sized…`
++   (`[length <: Int] => (Data & Sized[length]) is X`) di sampingnya, sehingga blok yang terbukti
++   diterima di mana pun blok polos diterima; jika `Self` adalah hasil atau elemen stream (sebuah
++   medium), jangan;
++ - **melalui deklarasi**: produsen yang menetapkan tata letak — header tar 512 byte, header chunk 8
++   byte — mendeklarasikan `Sized[n]` pada hasilnya dan melunasinya sekali di perbatasan;
++ - **melalui pemeriksaan**: `xs.sized[512]` menghasilkan `Optional[xs.type & Sized[512]]`, padanan
++   dari `occupied`.
+
+@ 0 9 0 19ff9efc772f99da0b55805b3371ab48
++ Pada receiver `Sized[n]`, `xs(156.z)` — atau `xs(Quat)`, karena literal ordinal di-inline menjadi
++ bilangan bulatnya — dibaca oleh makro yang memutuskan `156 < n` saat diekspansi: pembacaannya
++ total, dan literal yang melampaui panjangnya tidak dapat dikompilasi. Ordinal mempertahankan tipe
++ polosnya (tipe literal yang diperhalus akan terinferensi ke setiap `val` yang mengikatnya); ordinal
++ berupa variabel pada receiver `Sized` menghasilkan `Optional`, seperti `at`, dan `pick`/`extent`
++ tetap menjadi bukti untuk indeks yang dihitung. Panjang digabungkan pada tingkat tipe:
++ `Array.concat` dari dua array yang terbukti adalah `Sized[n + m]`, direduksi ketika keduanya
++ literal dan dibawa secara simbolis jika tidak. Utamakan brand daripada `readUnchecked` dengan
++ komentar setiap kali tata letaknya tetap: tes-tes pemeriksaan byte (`header(156.z)`) persis kasus
++ ini.
+
+@ 0 1 0 0aa26bec63addfd9036ae4f60e8e0193
++ ## Menyunting array beku
+
+@ 0 2 0 14e77fe83ae82fb508da1db997316c6a
++ Array beku (`Array[e]^{}`) tidak pernah ditulisi; sebuah suntingan adalah salinan, dan bentuk
++ salinan itu menamai suntingannya:
+
+% 2 1 0 14eaae118bedd442052cba66c1c54488
+
+@ 0 6 0 04f705b328e6311d197ee636f85ca31e
++ column  Suntingan
++ column  Salinan
++ row  satu slot  `xs.define(i, v)`
++ row  satu slot dihapus  `xs.omit(i)`
++ row  satu segmen diganti  `Array.concat(xs.before(i), replacement, xs.after(i))`, yang menyalin ketiga bagian sekali
++ row  beberapa slot sekaligus  `Array.thaw(xs)`, salinan eksklusif yang ditulisi dengan `copy(i) = v` lalu dibekukan lagi oleh `Array.freeze`
+
+% 1 1 0 087c70ec25b9e6180b3243ec22266c79
+
+@ 0 3 0 00122ffbfbff7ba419de9cd6a2c0d649
++ Segmen adalah `before`/`upto`/`from`/`after` di sekitar sebuah ordinal, atau `keep`/`skip`
++ berdasarkan jumlah. Tidak satu pun dari ini melalui tampilan stdlib: `xs.stdlib.updated`,
++ `take ++ … ++ drop`, dan `ArrayBuffer.from(xs.stdlib)` adalah bentuk-bentuk yang digantikannya.
+
+@ 0 1 0 0f2c650aa5ab1dc308d3f091699ef0ba
++ ## Kapan `while` boleh tetap
+
+@ 0 2 0 1b558b2d2a17cf530de15cb3105fd122
++ Sebuah `while` hanya boleh tetap ada jika tidak ada ekspresi dalam kondisinya yang dibandingkan
++ dengan ukuran koleksi yang diindeks oleh body-nya. Tiga bentuk memenuhi syarat.
+
+@ 0 1 0 078d739e211368771830a7664ed2740b
++ 1. **Penghentian berdasarkan keadaan, bukan batas.** `while !settled do`, `while cursor.more do`,
+
+% 0 1 0 10d9fd1385574bf507901e2d5e7a2a9c
+
+@ 0 6 0 01113677b26ed3e003379ec27b9d65f6
++ 2. **Aritmetika indeks yang diturunkan dari data.** Pembagian Knuth, back-reference kompresor,
++    prediktor PNG, sift pada heap, penelusuran UTF-8 yang maju sebesar `charCount`. Satu komentar
++    di atas loop menyebutkan invarian yang menjaga setiap indeks tetap dalam rentang, dan pembacaan
++    menggunakan `readUnchecked` dengan komentar tersebut sebagai buktinya.
++ 3. **Internal milik kosakata itu sendiri**, di denominative, concordance, zephyrine, dan
++    proscenium, yang mengimplementasikan kombinator-kombinator yang digunakan bagian lain pustaka.
+
+@ 0 1 0 08a5c0a76a6963ce183e93c93f0eddc2
++ ## Kapan `Iterator` adalah tipe yang jujur
+
+@ 0 8 0 026156f9c1d01d6d1d30d15b83279cc9
++ `murmuration.Iterator[element]` (diekspor oleh rudiments dan payung) adalah pull yang sekali jalan
++ dan berkeadaan, dan itulah tepatnya yang seharusnya dinyatakannya: sumber yang dibaca sekali dari
++ dunia luar (frame-frame sebuah socket, stream peristiwa HTTP, tekanan tombol sebuah terminal, arsip
++ yang diserialisasi chunk demi chunk saat payload setiap entri terbuka), atau kursor tempat
++ pencarian backtracking melanjutkan. Iterator adalah kapabilitas `caps.Stateful`, sehingga metode
++ yang memajukannya adalah `update def`, kombinator yang mengambil alihnya adalah `consume def`, dan
++ kompiler menolak penggunaan kedua dari iterator yang telah dikonsumsi. Tidak ada pasangan
++ `hasNext`/`next()`: tiga cara jujur untuk membacanya adalah
+
+@ 0 13 0 11edaac9ded9cd190a8e34115bc82266
++ 1. **Operasi terminal** — `each`, `fold`, `exists`, `all`, `count`, `size`, `seek`, `chain`,
++    `to[result]` — yang menguras iterator di tempat. `each` adalah loop-nya.
++ 2. **`next()`**, untuk konsumen berkeadaan yang memegang iterator dalam sebuah field (sumber
++    `Stream`, pompa peristiwa sebuah terminal): satu pemanggilan memajukan dan menghasilkan
++    `element | Iterator.Exhausted`, sehingga pemanggil harus mencocokkan `Iterator.Exhausted`
++    sebelum memiliki elemen.
++ 3. **Gaya bergerak**, `pull`, untuk loop yang ditulis tangan yang membutuhkan elemennya dan hak
++    untuk berhenti di antara elemen: `iterator.pull` mengonsumsi iterator dan menghasilkan
++    `Iterator.Exhausted` atau `Cursor[element]^` yang memilikinya; `cursor.value` membaca elemennya
++    dan `cursor.pull` mengonsumsi kursor untuk maju. Bercabanglah dengan pola bertipe
++    (`case cursor: Iterator.Cursor[Int]`), ikat ulang handle-nya di setiap langkah, dan baca
++    `cursor.value` sebelum `cursor.pull` dalam ekspresi yang sama. Menggunakan ulang kursor yang
++    telah dikonsumsi, atau membaca nilai tanpa kursor, tidak dapat dikompilasi.
+
+@ 0 7 0 112e05ca1fb52a3b05c338f406319366
++ Implementasi menyediakan inti yang cepat — `update def advance(): Boolean`, yang bergerak dan
++ mewujudkan elemen ke dalam sebuah `var`, dan `def current: element`, pembacaan biasa — dan mewarisi
++ semua yang lain. Kombinator malas (`map`, `filter`, `sweep`, `keep`, `skip`, `zip`, `indexed`,
++ `trace`, `excerpt`, `batched`, `distinct`, `concat`, `flatMap`) mengonsumsi receiver-nya dan
++ mengembalikan iterator baru yang set capture-nya menyebutkan lambda tersebut, sehingga lambda yang
++ menangkap nilai eksklusif juga membuat hasilnya eksklusif; `flatMap` menerima lambda yang
++ mengembalikan sebuah *koleksi* (`Traversable`), tidak pernah iterator.
+
+@ 0 4 0 0f1df231c7ac7add1928aa9e5b70e9c3
++ `scala.collection.Iterator` hanya dijangkau di perbatasan: `Iterator.from(javaIterator)` dan
++ `Iterator.from(stdlibIterator)` membungkusnya saat masuk, dan `iterator.stdlib` menyerahkannya
++ keluar ke API stdlib atau JDK yang bersikeras memintanya, diberi tag `[stdlib-boundary]` seperti
++ setiap jembatan. Segala sesuatu yang sebelumnya menggunakan `xs.stdlib.iterator` memiliki bentuk
++ native:
+
+% 2 1 0 189001873ce2559308a2a10ac8480785
+
+@ 0 7 0 1ed24952c27b686305f8014cc6f966da
++ column  Penggunaan
++ column  Bentuk native
++ row  stream atau kursor atas `Chain`  `Stream(chain)`, `Cursor(chain)`
++ row  framer atas `Chain`  `chain.frames[F]`
++ row  chain yang hidup  dikuras dengan `each`
++ row  penelusuran serempak  `zip(…).each` atau `indexed.each`
++ row  pemindaian kecocokan pertama yang malas  `fuse` dengan `or` by-name
+
+% 1 1 0 1ade6af34ca3158513f2edadde24349f
+
+@ 0 1 0 1736df3749f7ea5619a360a8f9bd6f27
++ ## Komentar bukti
+
+@ 0 5 0 1d48f3163a6f3c340f73abb1361b7b0d
++ `attested` dan `readUnchecked` adalah dua tempat di mana batas tidak dapat mengikuti program.
++ Setiap lokasi pemanggilannya membawa komentar, di baris yang sama atau di baris di atasnya, yang
++ menyebutkan konstruksi yang membuktikan batas tersebut — "`n = min(a.length, b.length)`, checked at
++ :117". Komentar itu adalah buktinya, dan ratchet menolak `attested` tanpa komentar. Utamakan
++ bentuk blok, `xs.attested(i): i => …`, agar bentangan atestasinya terlihat.
+
+@ 0 1 0 160e0bac3849e02e11ce3cc3ed77dc58
++ ## Jebakan
+
+@ 0 4 0 088118e23b409c1816ccf19aea0a1842
++ Penghitung yang hidup lebih lama daripada loop-nya tidak dapat begitu saja dihapus. Penghitung itu
++ mungkin digunakan bersama oleh loop berikutnya yang melanjutkan dari tempat loop pertama berhenti,
++ dan dalam hal itu menghapus deklarasinya diam-diam mengubah berapa kali loop kedua berjalan; atau
++ penghitung itu mungkin di-reset sebelum digunakan kembali, dan dalam hal itu deklarasinya
++ berpindah. Tidak satu pun gagal dikompilasi.
+
+@ 0 5 0 04f6d962ccc2f6cd089b7fd00e04a96c
++ `each` adalah nama yang populer. Ekstensi bernama sama pada tipe yang tidak berkaitan, yang
++ dijangkau melalui objek pendamping dari tipe yang diimpor berkas tersebut, mengungguli `each`
++ milik interval dan melucuti brand-nya tanpa galat apa pun — pembacaannya begitu saja menjadi
++ `Optional` lagi. Nama seperti itu tidak pernah mencapai payung, sehingga galat kompilasi yang
++ biasanya menangkap bentrokan tidak dapat terpicu; perbaikannya adalah mengganti nama metode yang
++ lain itu, seperti `hypotenuse.Bcd#each` menjadi `eachNibble`.
+
+@ 0 6 0 01e22303c3fb0f591e98c77559352f5e
++ Sebuah nama yang menyeberang ke `package soundness` dapat gagal dengan tiga cara, dan tidak satu
++ pun di antaranya adalah galat kompilasi yang menurut filosofi penamaan menangkap bentrokan:
++ masing-masing gagal secara diam-diam. Dua modul yang mengekspor satu nama menjatuhkan salah
++ satunya. Alternatif tanpa brand yang dapat dijangkau melalui cakupan implisit mengungguli
++ alternatif ber-brand dan melucuti brand-nya tanpa galat sama sekali. Dan `export` dari ekstensi
++ yang *di-overload* hanya meneruskan satu overload, sehingga yang lain lenyap — itulah sebabnya
++ `thru`, `till`, dan `each` ditulis tangan di berkas-berkas payungnya alih-alih diekspor.
+
+@ 0 8 0 0c8a196b5dbbcd8b1d3c03512074d41d
++ Anggota ekstensi di-resolve pada ordinal ber-brand: `i.n0`, `i.next`, `i.within(ys)`, dan
++ lainnya bekerja pada `Ordinal in xs.type` tanpa upcast, dan `i + 1` serta `i - j` melalui
++ given-given generik-brand di objek pendamping `Ordinal` (hasilnya adalah `Ordinal` polos, karena
++ aritmetika meninggalkan rentang yang terbukti). Upcast `(i: Ordinal).n0` tidak lagi diperlukan di
++ mana pun. Yang membuat ini berfungsi ada di dalam `denominative.internal`: setiap ekstensi inline
++ di sana memperlebar receiver-nya dengan cast yang di-erase (`ordinal.asInstanceOf[Int]`), karena
++ inliner tidak dapat memberi tipe ulang pada receiver polos atau yang diberi anotasi tipe terhadap
++ brand begitu pemanggilannya melintasi unit kompilasi. Pertahankan disiplin itu saat
++ menambahkannya.
+
+@ 0 3 0 003b39ed536851310736cf643ab8dbd5
++ Satu brand tidak dapat melayani dua receiver: `Ordinal in xs.type & Ordinal in ys.type` bukan
++ subtipe dari keduanya (penghalusan alias bernama sama tidak beririsan menjadi satu), sehingga
++ pembacaan paralel melalui `coextent`, yang token-nya memindahkan bukti sebagai gantinya.
+
+@ 0 3 0 1f1708808cfac34c1aba05306026c57a
++ `extent` dan kombinator-kombinator interval berada di tingkat paket dalam `denominative`, sehingga
++ berkas yang menjangkaunya untuk pertama kali membutuhkan `import denominative.*`; hanya
++ operasi-operasi di objek pendamping milik tipe-tipe opaque itu sendiri yang datang melalui cakupan
++ implisit.
+
+% 0 1 0 008df0fcc830bdcd0e955842dd357116

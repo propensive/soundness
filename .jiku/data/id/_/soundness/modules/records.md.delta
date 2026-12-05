@@ -1,0 +1,393 @@
+jiku 2 language
+
+@ 0 1 0 1d840f45fbb16f031609c87d13146ca1
++ ## Rekaman
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Tentang
+
+@ 0 2 0 0b47deaceb5f5375094501120b62cb30
++ Bentuk sebagian data didefinisikan di luar program: oleh tabel basis data, JSON Schema, atau format
++ konfigurasi. Program tetap sebaiknya membaca field-field-nya dengan tipe statis.
+
+@ 0 3 0 111b4b168ef19fe70fe4b225e7b74bec
++ Sebuah `Record` adalah nilai yang field-field-nya berasal dari *spesifikasi* eksternal semacam itu,
++ yang dibaca saat kode dikompilasi. Jadi `record.name` lolos pemeriksaan tipe sebagai `Text`, dan
++ `record.nope` tidak dapat dikompilasi, dan tidak ada kelas yang ditulis secara manual untuk
++ mencerminkan skemanya.
+
+@ 0 4 0 0eec04775ed0dca908ae485e6a0f0d21
++ *Penyedia* [JSON](json.md#typed-records-from-a-schema), [XML](xml.md), dan [TEL](tel.md) dibangun
++ di atas ini. JSON Schema, XML Schema, atau dokumen skema TEL menghasilkan rekaman bertipe. Begitu
++ pula skema respons sebuah operasi, melalui `record()` di klien [OpenAPI](openapi.md). Sumber skema
++ apa pun yang dapat dibaca program pada [waktu kompilasi][compiletime] dapat melakukan hal yang
++ sama.
+
+@ 0 1 0 16916f4af379805c10863649483879a9
++ ### Tentang skema eksternal
+
+@ 0 4 0 001b90fa898e50e41d1a04dcf678293b
++ Ketika bentuk data yang otoritatif berada di tempat lain, case class yang ditulis secara manual
++ adalah salinan, dan salinan akan menyimpang. Skemanya mendapat field baru, kelasnya tidak, dan
++ ketidakcocokan itu muncul pada [waktu eksekusi][runtime]. Alternatif yang biasa adalah membaca
++ field secara dinamis, melalui string. Itu sama sekali melepaskan pemeriksaan.
+
+@ 0 6 0 0af74a7015d4a5cb14fa18d6bc912bb1
++ Sebuah `Record` menghindari keduanya. Skemanya dibaca sekali, saat program dikompilasi.
++ [Tipe struktural](https://docs.scala-lang.org/scala3/book/types-structural.html) Scala kemudian
++ membangun antarmuka rekaman yang tepat darinya, dengan setiap field bertipe sesuai deklarasi skema.
++ Skema tidak dapat menyimpang dari kode, karena tipe-tipe dalam kode *adalah* tipe-tipe skema. Ini
++ adalah [keamanan melalui konstruksi](../../philosophy/safety-by-construction.md), tanpa kelas yang
++ perlu dipelihara.
+
+@ 0 2 0 0cffae2607360ad60bcda2026686055f
++ Semuanya berasal dari paket `soundness`. Impor-impor lainnya memilih sebuah pengodean, dan sebuah
++ [strategi](errors.md#choosing-a-strategy) untuk galat:
+
+% 0 1 0 05f2ae76781bc53c0f28815590cdc90c
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 0d72380027637f36161a75b41303b8f1
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 1 1 0 136db627b754cbf6014cc8648b37c4d8
+
+@ 0 1 0 1de3c5e81966ed9a0a9a478f1ff2f2b8
++ ### Menggunakan rekaman
+
+@ 0 4 0 045e17f26ec883ab1ceef8a3bbefc591
++ Objek penyedia memuat sebuah skema. Yang ini adalah `Json.Provider`, yang dibangun dari dokumen
++ JSON Schema. Dalam program sungguhan, objek ini dideklarasikan dalam berkasnya sendiri, karena
++ alasan yang dijelaskan dalam [urutan kompilasi](#compilation-order). Karena alasan yang sama,
++ contoh-contoh di halaman ini diperiksa tetapi tidak dijalankan:
+
+% 2 1 0 1495e086766d02ac0e49c4cc565a1d96
+
+% 3 1 0 037cbf5a08061e54161d8eea8837b1fa
+
+% 4 1 0 1bf1a6d1e02507bb143060564250fc6d
+
+% 0 1 0 0a87af4d0ec5fbda119ab390fdcbe436
+
+% 0 1 0 10ba014d2254dcd3076d9a543f8c2249
+
+% 0 1 0 168ff146ffda150b0e476e586aafc1e1
+
+% 0 1 0 09f81909fffbe8de1292b168fb564187
+
+% 0 1 0 1362070d19456a6d1ff95300d33f9885
+
+% 0 1 0 1801801a4ba865a909d63b9099a9992b
+
+% 0 1 0 1bc5bcc4ed89e3c3023374c5cfcb26fa
+
+% 0 1 0 0fc9cff73f111a0c12cc06307ef02288
+
+% 0 1 0 0c77b11fd8ee05fc0bb832a353adbbc7
+
+% 0 1 0 149015473f8af5b818332c25647b5a7d
+
+% 0 1 0 1a255adce984755704338ad3cff63d03
+
+% 0 1 0 15b0a682f57e42d110c3ee2a34fe3242
+
+% 0 1 0 1d086cabb9160ecc000956b4641e580d
+
+% 0 1 0 0be86f8d69ffc11606058c9696122812
+
+% 0 1 0 198a6ee6c6d76ce702d2e920fb535def
+
+% 0 1 0 0fc0f10454a7b6240d1b534d7132a368
+
+% 0 1 0 13b304132bf680561a0826cc1dc574d1
+
+% 1 1 0 16359d219418402c0d5966083d89828b
+
+@ 0 4 0 0a6350e4e16f10791d0e97a3db039968
++ Metode `record` milik penyedia mengubah data mentah menjadi rekaman bertipe. Setiap field memiliki
++ tipe yang diberikan skema kepadanya. `name` adalah string dalam skema, sehingga ia berupa `Text`.
++ `weight` adalah bilangan, sehingga ia berupa `Double`. Skema tidak mewajibkan `age`, sehingga ia
++ berupa [`Optional[Int]`](optional-values.md):
+
+% 2 1 0 112fa67ece34020f1a1a758111efd135
+
+% 3 1 0 00f8569c1c4f2f8d1b3af9136f4c5a1e
+
+% 4 1 0 0bc2fa5a9112f36e1f72bf4421b4c700
+
+% 0 1 0 108651c2c97f7f1d0ee01c648046e110
+
+% 0 1 0 1624c445b5cfbd1714b78624b2dece95
+
+% 0 1 0 05099aaa0b26d7820d459bffbf69c43d
+
+% 0 1 0 1654877f489d45260b574b5c5821e7f7
+
+% 1 1 0 092d2da64375bcb01a4984954e2e4d54
+
+@ 0 1 0 1cb8ac1eeedacbd51defa056f0cdf47e
++ Skema tidak memiliki field bernama `nope`, sehingga `record.nope` tidak dapat dikompilasi.
+
+@ 0 3 0 0d7805b9e8231baf023e636ac2a1d6cd
++ Objek bersarang menjadi rekaman bersarang, dan array menjadi list. Setiap akses diperiksa terhadap
++ spesifikasi. Kelas yang ditulis secara manual akan memberikan jaminan yang sama, tetapi tidak ada
++ kelas.
+
+@ 0 1 0 1297ee29ce312e180c580059c8012a89
++ ### Tuple alih-alih rekaman
+
+@ 0 3 0 17b87d2b6620cc77109a5c013c523088
++ Penyedia yang sama dapat menghasilkan
++ [tuple bernama](https://docs.scala-lang.org/scala3/reference/other-new-features/named-tuples.html)
++ alih-alih rekaman, melalui `tuple`, kembaran dari `record`.
+
+@ 0 4 0 0efd3f1eba8e9d4c1280cd02c96a30a0
++ Untuk skema di atas, `Catalogue.tuple(input)` bertipe
++ `(name: Text, age: Optional[Int], children: List[(weight: Double)])`. Tuple ini memiliki satu
++ elemen untuk setiap field, dinamai sebagaimana skema menamainya, dalam urutan skema. Objek bersarang
++ menjadi tuple bernama bersarang, dan array menjadi list darinya.
+
+@ 0 2 0 0a42c18029eebbb50ca44ce744c50d3b
++ Tuple bernama dibaca berdasarkan nama, seperti rekaman. Ia juga tuple biasa, sehingga dapat
++ diuraikan berdasarkan posisi, dan dikonversi ke bentuk tanpa namanya:
+
+% 2 1 0 014cf7d06a18e04407802a815ae4df97
+
+% 3 1 0 0fdfb4137ff3146a1ac374e488d30375
+
+% 4 1 0 1439dc20721d88771fce1539b5d99b5c
+
+% 0 1 0 1f6e4dc25c4c376c0626f81f48ac2e29
+
+% 0 1 0 19f05445560f6b0d13dab74dc7bc04e6
+
+% 0 1 0 0ca1c0cc2f3da06409d6932376f118f5
+
+% 0 1 0 02722cb3b490be451ca0580240fb25f8
+
+% 1 1 0 032553bf6fb3351f110fed15570d48d1
+
+@ 0 1 0 0ac4dc1592e56b6f111ca590978a820e
++ #### Eager dan malas
+
+@ 0 1 0 1e696f22220149510810c11e5983c33e
++ Kedua bentuk itu berbeda dalam hal *kapan* data dibaca.
+
+@ 0 3 0 1352b3a18fa6a8f4062beddb32a145b5
++ Rekaman bersifat malas. Ia memuat data mentah, dan setiap akses membaca dan mengonversi field-nya
++ dari awal. Field yang cacat baru diketahui ketika field itu dibaca, dan field yang dibaca dua kali
++ dikonversi dua kali.
+
+@ 0 3 0 17830e587ee7be7d08b53c8597d57aa8
++ Tuple bersifat eager. Setiap field dibaca sekali, ketika tuple dibangun, dan tuple memuat nilai-nilai
++ yang telah dikonversi. Field yang cacat menggagalkan pembangunan tuple, terlepas dari apakah program
++ pernah membacanya.
+
+@ 0 4 0 0274cc60b41412d70aea30266f495bc4
++ Hal ini mengubah tipe field-field-nya. Membaca field apa pun dapat gagal: nilai yang wajib mungkin
++ tidak ada, nilai mungkin berjenis salah, atau nilai mungkin melanggar batasan skema. Kegagalannya
++ berupa galat milik spesifikasi itu sendiri, seperti `Json.Provider.Error`, melalui
++ [taktik][tactic] kode yang membacanya.
+
+@ 0 4 0 12647dc8cc3fc6ff101ea0a1dadcd658
++ Dalam rekaman, sebuah field bertipe `Record.Field[Int, Json.Provider.Error]`. Itu adalah fungsi
++ konteks atas taktik, yang diterapkan di mana pun field itu dipilih, sehingga setiap akses
++ memerlukan handler dalam cakupan. Dalam tuple, kegagalan hanya dapat terjadi selama pembangunan.
++ Tipe elemennya cukup `Int`, dan handler harus berada dalam cakupan di tempat tuple dibangun.
+
+@ 0 4 0 0ccdeb81c82052fb08c985a0b3632b6e
++ Karena setiap kegagalan melewati taktik pemanggil, pembaca memilih cara menghadapinya. Satu field
++ dapat dibungkus dalam `attempt` atau `recover`. Seluruh rekaman dapat dibaca dengan `validate` dan
++ `track`, dengan sebuah `venture` untuk setiap field, yang mengumpulkan setiap masalah dalam sebuah
++ dokumen dan melaporkannya bersama-sama. [Galat](errors.md) menjelaskan semua ini.
+
+@ 0 1 0 154878b7202306cc0991d8a35db4942f
++ Ringkasnya:
+
+% 2 1 0 0a2574fa96d0527e1c294b140e771c53
+
+@ 0 2 0 092eb247a1b982011f0c932a25111838
++ column  Aspek
++ column  Rekaman
+
+% 0 1 0 0dde188c80bb71191b0734c4c22cf7b2
+
+@ 0 5 0 121061a1e83fa3a20d6d6ff8154f19c9
++ row  Data dibaca  pada setiap akses field  sekali, ketika tuple dibangun
++ row  Field yang cacat menggagalkan  saat field itu diakses  pembangunannya
++ row  Field bertipe skema integer bertipe  `Record.Field[Int, Json.Provider.Error]`  `Int`
++ row  `Tactic` harus berada dalam cakupan  di mana pun field dipilih  di tempat tuple dibangun
++ row  Dapat diuraikan berdasarkan posisi  tidak  ya
+
+% 1 1 0 0890aedd503880fc1ecf1e4ed13528da
+
+@ 0 1 0 1d1044c1c644821f051efb9aa4f52670
++ ### Mendefinisikan spesifikasi
+
+@ 0 3 0 0bd933504291edf3031de0abec2320cb
++ Sumber skema baru dipasang dengan mengimplementasikan `Specification`. Implementasi semacam itu
++ adalah sebuah *penyedia*. Sumbernya bisa berupa definisi tabel sebuah basis data, XML Schema, atau
++ format proprietary.
+
+@ 0 3 0 05be6f171d94ee541d3e3e583564c7d0
++ Penyedia menyediakan nama dan tipe field sebagai list terurut nilai-nilai `Member`. Elemen-elemen
++ sebuah tuple mengikuti urutan itu. Penyedia juga menyediakan operasi-operasi primitif atas data yang
++ mendasarinya:
+
+% 2 1 0 067ef579623e5b5f1da8b1743822c627
+
+% 0 1 0 1798a3663178fcb20e21d7ac388408da
+
+@ 0 11 0 02a1f577d7754fa913d0b76b97c07b47
++ column  Bawaan
++ column  Menyediakan
++ row  `access`  tidak ada: wajib diimplementasikan  nilai sebuah field bernama, diambil dari sebuah nilai
++ row  `absent`  tidak ada: wajib diimplementasikan  apakah nilai yang diambil mewakili field yang hilang
++ row  `repeated`  tidak ada: wajib diimplementasikan  setiap nilai dari field yang muncul berkali-kali
++ row  `required`  mengembalikan nilai apa adanya  nilai field yang dibaca di bawah `One`; ditimpa agar gagal ketika field tidak ada
++ row  `entries`  gagal  nilai-nilai field berkunci berdasarkan nama
++ row  `kind`  gagal  jenis sebuah nilai, yang digunakan union untuk memilih alternatifnya
++ row  `elements`  gagal  elemen-elemen dari nilai yang dirinya sendiri berupa urutan
++ row  `pairs`  gagal  nilai-nilai bernama dari nilai yang dirinya sendiri berupa kamus
++ row  `unoffered`  gagal  kegagalan untuk nilai berjenis yang tidak ditawarkan oleh alternatif mana pun dari sebuah union
+
+% 1 1 0 0c4d4bac0c82dae001c2031378c6ef0d
+
+@ 0 4 0 097693ffac2e622f03d09fbdb911c4c8
++ Nilai-nilai field berulang adalah elemen-elemen sebuah array JSON, misalnya. Dalam format yang
++ mengulang sebuah field, nilai-nilai itu adalah setiap saudara dengan kata kunci field tersebut.
++ Format yang memiliki union atau kamus menyediakan `entries`, `kind`, `elements`, dan `pairs`.
++ Format yang tidak memilikinya membiarkan nilai bawaannya.
+
+@ 0 3 0 10ec7fb16861e7240547d552e5a4c016
++ Sebuah `Member` adalah salah satu dari tiga hal. `Value` menamai tipe skalar yang dideklarasikan
++ skema. `Record` memuat anggota-anggota lebih lanjut. `Union` memuat alternatif, masing-masing
++ dikunci oleh *jenis* nilai yang memilihnya. Setiap anggota membawa sebuah `Multiplicity`:
+
+% 2 1 0 12d3d2591838a7c8060e99930ecb4fb6
+
+@ 0 8 0 0b8f7f45e8642f4808b29825da684b87
++ column  Multiplisitas
++ column  Dibaca sebagai
++ column  Melalui
++ row  `One`  nilainya  `access`, lalu `required`
++ row  `Optional`  sebuah `Optional`, `Unset` jika `absent`  `access` dan `absent`
++ row  `Many`  sebuah `List`  `repeated`
++ row  `Keyed`  sebuah `Map[Text, _]`  `entries`
++ row  `Series`  koleksi milik penyedia sendiri  `series`
+
+% 1 1 0 11ee20ecc155cca907ecce0332878653
+
+@ 0 3 0 1cd768d1dbd54a87179eed47e14380c2
++ Penyedia tidak menyatakan apa pun lagi tentang opsionalitas atau pengulangan. Makronya sendiri yang
++ menerapkan multiplisitas. Alternatif sebuah union dapat membawa multiplisitasnya sendiri, sehingga
++ union dengan satu alternatif menyarangkan satu multiplisitas di dalam multiplisitas lain.
+
+@ 0 3 0 1d41592a2a0146d01a70b98397cbac41
++ Penyedia menamai galat yang menjadi bentuk kegagalan field-field-nya sebagai tipe `Failure`-nya.
++ Primitif yang dapat gagal adalah `access`, `repeated`, `required`, `entries`, `elements`, `pairs`,
++ dan `unoffered`, dan masing-masing menerima taktik untuk galat itu.
+
+@ 0 3 0 14c86b782bee841d103ff66d13abd57a
++ Satu [typeclass][typeclass] melengkapi gambarannya. Ada instans `Intensional` untuk setiap nama
++ tipe skalar yang dapat dideklarasikan skema. Instans itu menyatakan menjadi tipe Scala apa nama
++ itu, dan cara membaca satu nilainya. Ada tiga cara untuk membuatnya:
+
+% 2 1 0 19e67c7afbdc077a1725b97f4a038f86
+
+@ 0 5 0 1fb663572e8024b4120bf6991064f336
++ column  Konstruktor
++ column  Dari
++ row  `Intensional(accessor)`  fungsi dari nilai
++ row  `Intensional.parametric`  fungsi dari nilai dan parameter anggota, untuk tipe seperti integer terbatas
++ row  `Intensional.Reading`  fungsi dari nilai, parameternya, dan sebuah `Tactic`, untuk pembacaan yang dapat gagal
+
+% 1 1 0 1dcbc75308d55a5c03efac495ee4ac66
+
+@ 0 4 0 14be4780ec4863b10789750828d9b1d4
++ Pembacaan dapat gagal: nilainya mungkin berjenis salah, atau di luar batasnya, atau berupa string
++ yang tidak cocok dengan polanya. Pembacaan semacam itu adalah `Intensional.Fallible`, yang
++ `transform`-nya menerima taktik untuk `Error`-nya. `Error` itu harus berupa `Failure` milik
++ penyedia, atau subtipenya, sehingga setiap field gagal dengan satu cara. Instans yang memunculkan
++ hal lain merupakan galat kompilasi.
+
+@ 0 3 0 194f71fa8cc7dd2d1467232435ceae45
++ Instans-instans itu berada di objek pendamping penyedia, sehingga ditemukan tanpa impor. Penyedia
++ atas XML, misalnya, akan mengambil elemen anak berdasarkan labelnya, menganggap sebuah field tidak
++ ada jika anak semacam itu tidak ada, dan mengulang atas setiap anak dengan label tersebut.
+
+@ 0 8 0 1c99d68021f7e6be0f4e30746f1b30dd
++ Sebagian sumber tidak berada di dalam nilai-nilai yang dibaca darinya. Rekaman atas berkas yang
++ dipetakan ke memori hanya memuat tempat untuk mencari, dan berkas itu sendiri terbuka untuk
++ sementara, lalu ditutup. Penyedia untuk sumber semacam itu menamai sebuah `Context`, dan membuat
++ rekaman-rekamannya dengan `Specification.recordWith`, dengan memberikan tipe konteks tempat
++ masing-masing rekaman akan dibaca. Anggota rekaman semacam itu hanya dibaca di tempat nilai bertipe
++ itu tersedia sebagai [given][given], di samping taktiknya, sehingga rekaman tidak dapat dibaca
++ setelah sumbernya hilang, dan tipenya dapat menyatakan dari sumber mana di antara beberapa sumber
++ sebuah rekaman berasal. `accessWith`, `repeatedWith`, dan `entriesWith` milik penyedia diberi
++ konteks tersebut, dan menggantikan `access`, `repeated`, dan `entries`.
+
+@ 0 4 0 13ba4505815484a517b75d57c5da1b7c
++ `Series` juga ditujukan untuk penyedia semacam itu. Ia dibaca sebagai tipe `Series` milik penyedia,
++ yaitu koleksi miliknya sendiri, yang dibuat oleh `series` dari fungsi yang membaca satu elemen.
++ Koleksi itu membaca sebuah elemen ketika diminta, dalam konteks yang diberikan saat itu, sehingga
++ field dari seratus ribu rekaman tidak memerlukan biaya apa pun sampai salah satunya dicari.
+
+@ 0 4 0 0358996d140f37351c43a6458cba92dd
++ Setiap objek spesifikasi mendapatkan `record` dan `tuple` dari `Specification` itu sendiri. Tidak
++ ada yang perlu dideklarasikan dalam objek itu selain skemanya. Kedua metode bersifat
++ `transparent inline`. Keduanya diekspansi di tempat dipanggil, dengan objek spesifikasi yang
++ diketahui, sehingga makro dapat menemukan objek itu melalui tipenya dan mengevaluasi `fields`-nya.
+
+@ 0 2 0 04b58d986e6bd4ab006ddd86147446fe
++ Tipe kembalian yang dideklarasikan untuk `record` adalah `Record`. Yang sebenarnya dimiliki sebuah
++ pemanggilan adalah *penghalusan struktural* darinya. Untuk skema dengan tiga field, tipenya seperti
++ ini:
+
+% 2 1 0 1c2568f587c9170719fc9b1ad125d6c9
+
+% 3 1 0 1ed21e237cc24fd90e523a12648f71a6
+
+% 4 1 0 0c3816223885b26d1a0c50a562b38883
+
+% 0 1 0 17f2029924debc9c1c0d0353f75c9da4
+
+% 1 1 0 153542cc04765f8d1b04d96f03859948
+
+@ 0 1 0 04a28d1a5cd6e69701578fcf5297c03e
++ Hanya metode transparent yang memungkinkan tipe yang lebih presisi itu mencapai tempat
++ pemanggilannya.
+
+@ 0 1 0 0b1a118ce0e154e600cde691e54a3410
++ ### Urutan kompilasi
+
+@ 0 1 0 1d5f63fe9441d1ca0b48a50e4f874434
++ Objek skema harus berada dalam *berkas yang berbeda* dari kode yang memanggil metode `record`-nya.
+
+@ 0 5 0 1a53a2db9e2eca910df7607bfd39fb3c
++ Makro berjalan saat kode pemanggil dikompilasi. Makro mengevaluasi objek skema sebagai nilai waktu
++ eksekusi, dengan membaca dokumen JSON Schema atau mengkueri basis data. Jadi objek itu harus sudah
++ dikompilasi. Scala menjamin urutan ini untuk sebuah makro dan penggunaannya, asalkan keduanya berada
++ dalam berkas terpisah tanpa siklus di antaranya. Jika keduanya berada dalam satu berkas, skemanya
++ belum tersedia ketika makro memerlukannya.
+
+@ 0 2 0 19d654797f5c3ab313b3010bf3ac380f
++ Inilah pula yang membuat pola ini menjadi penyedia tipe, dalam pengertian F#. Kompiler berkonsultasi
++ dengan skema yang otoritatif, dan tipe-tipe yang menjadi acuan pemeriksaan program dibangun
++ darinya.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### Terkait
+
+@ 0 9 0 006b2353a026cc6d0aca7d6df2737831
++ - [JSON](json.md#typed-records-from-a-schema), [XML](xml.md), dan [TEL](tel.md) masing-masing
++   menjelaskan penyedia untuk bahasa skemanya sendiri.
++ - [OpenAPI](openapi.md) membangun rekaman dari skema respons sebuah API.
++ - [Galat](errors.md) menjelaskan `attempt`, `recover`, `validate`, dan `track`, yang menghadapi
++   kegagalan sebuah field.
++ - [Nilai opsional](optional-values.md) menjelaskan tipe field yang tidak diwajibkan skema.
++ - [Metaprogramming](metaprogramming.md) menjelaskan makro yang diandalkan oleh penyedia.
++ - [Katalog](catalogs.md), [basis data](database.md), dan [tabel](tables.md) bekerja dengan
++   field-field sebuah rekaman berdasarkan nama.

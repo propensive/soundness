@@ -1,0 +1,545 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0ccec126e6ef834d0295d5459f8b67cc
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0e0b52da7b114da211aabf53557e99bb
++ info   logger, format log, dan tujuan log untuk peristiwa bertipe yang dipancarkan `Log`
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 0bf8906695a569ce188dd5267d985dc6
++     _Eucalyptus_ adalah separuh waktu eksekusi dari logging bertipe Soundness. Metode yang
++     mencatat log menyatakannya dalam tipenya (`Long logs Backup.Event`) dan memancarkan
++     peristiwa bertipe dengan `Log.info`, `Log.warn` dan seterusnya; nama-nama itu, bersama
++     `Log.Level`, `Loggable` dan trait `LogSink`, berada di `anticipation`, di bawah setiap
++     pustaka yang mencatat log. Eucalyptus menyediakan apa yang ditambahkan sebuah *aplikasi*:
++     sebuah `Logger`, yaitu `LogSink` yang ditaruh dalam cakupan sebagai given, format log
++     (sebuah `Inscribable`) yang menampilkan setiap peristiwa, dan tujuan tempat menuliskannya.
+
+@ 0 4 0 1c43ee1c5041321c0fac8a5df497f4e8
++     Setiap `Logger` dalam cakupan menerima setiap peristiwa yang diterimanya masuk, sehingga
++     perutean adalah soal logger mana yang ada dalam cakupan, masing-masing dengan ambang,
++     kategori, format, dan tujuannya sendiri. Tanpa logger dalam cakupan, logging senyap dan
++     gratis: argumen setiap metode `Log` bersifat by-name, dan tidak pernah dievaluasi kecuali
++     ada logger yang menerima level-nya.
+
+% 2 1 0 1f3ac7ed2b2cb9660452ea5d8263cdce
+
+% 3 1 0 07d2d9cfa7fca7070e9d31d29e24ea5d
+
+% 4 1 0 15a80a1b8904630d0dbf3455ea7b68fe
+
+% 5 1 0 09dc85d9de11a52d068864afdcd17f0e
+
+% 0 1 0 1ce543c070756ca7033d2356903af397
+
+% 0 1 0 1619ecc7ffe347c9086fae87aebae597
+
+% 0 1 0 0b178855fe8e97de19453fe2261f42bc
+
+% 0 1 0 11940fc83390cb92044b6066111370d3
+
+% 0 1 0 0a521d99b45fc7d610917706d09c2d5c
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 037c3d11b9a634a1015cf79f672406ef
+
+% 0 1 0 1c1f3e45ded604af0bc729117e24f8f7
+
+% 0 1 0 0b10b55d046ad30e04a673b2be4d5060
+
+% 0 1 0 02c573240d33b38616e69334fc6d9971
+
+% 0 1 0 1d70a33a28591f950407d01673683cbe
+
+% 0 1 0 0b03cdf861f7f9ca13a3d49ccd6a5f62
+
+% 0 1 0 1341e110599cae041f2ca3b0349ef68b
+
+% 1 1 0 00c2720300089f161ce7b38ed2b97baf
+
+@ 0 6 0 17322d27e34bffd61ccf6b9033af3c57
++     Sebuah `Logger` menulis melalui daemon latar belakang, sehingga ia memerlukan `Monitor`
++     yang disediakan `supervise`, sebuah `Probate` (dari `probates`) untuk cara daemon itu
++     dituntaskan di akhir supervisi, dan sebuah `Writable` untuk tujuannya. Formatnya dipilih
++     dengan mengimpor satu given dari `logFormats` berdasarkan nama, dan `logging.silentLogging`
++     membungkam seluruh berkas; keduanya adalah paket pilihan, yang diimpor berdasarkan nama
++     karena `import logFormats.*` tidak mengimpor given.
+
+@ 0 5 0 035bcd0c5584de611ad49ac0623fea9f
++     Menulis ke terminal memerlukan tujuan yang dapat ditulisi oleh bentuk format itu. `Out`
++     hanya dapat ditulisi oleh `Teletype`, melalui `writables.outTeletypeWritable` dari
++     escapade, sehingga logger terminal memakai format `Teletype` `ansiTimestampedLogFormat`
++     dengan sebuah `LogPalette`; tidak ada `Writable` untuk `Out` oleh `Text`, sehingga
++     `Logger(Out)` dengan `timestampedLogFormat` tidak dapat dikompilasi.
+
+@ 0 1 0 023bbc681e3a961c01643d67e0d3bd59
++     Pustaka ini memiliki empat set sumber:
+
+@ 0 7 0 04b6b34380962c9414ec2331d8a9e70c
++     - `eucalyptus.core` — `Logger`, `Inscribable`, `mute`, `Taggable`, format teks
++       `timestampedLogFormat` dan `untimestampedLogFormat`, serta `logging.silentLogging`.
++     - `eucalyptus.ansi` — `LogPalette` dan format terminal `ansiTimestampedLogFormat`.
++     - `eucalyptus.gcp` — `googleCloudPlatformLogFormat`, satu objek JSON per peristiwa, dalam
++       bentuk yang dibaca agen logging Google Cloud.
++     - `eucalyptus.syslog` — `Syslog`, tujuan yang menyerahkan baris-baris ke log sistem melalui
++       perintah `logger`.
+
+@ 0 2 0 1a2101a3b7e72fe312918ad7326971a5
++     Semuanya diekspor ke payung `soundness`, dan paket pilihan `logFormats` serta `logging`
++     digabung dengan milik payung itu sendiri.
+
+% 0 1 0 12c5b3d8a770eeea1c3861fe65e897f0
+
+% 0 1 0 0710479ed3336c9703adce0c5329d37e
+
+% 0 1 0 12fa5bf8a2f2106a07edb1105ccaa9c1
+
+% 0 1 0 0a73aa28a7e969cf0dc18b840c884f47
+
+% 0 1 0 082f0b3b90faa2840558f5665b7fbb1c
+
+% 0 1 0 17f53a2bc14be2941c6423732c5014dd
+
+% 0 1 0 0af2b1943a09bb1f1b6efba761c48d64
+
+@ 0 1 0 141937c5be689caf1cc03bcd284791d8
++ entry .Logger   sink log yang menampilkan setiap peristiwa melalui sebuah format dan menuliskannya ke sebuah tujuan
+
+% 1 1 0 11bc2533fc63b09505ef41e256fd12fe
+
+@ 0 5 0 1bd0ee0a8e91765b1a500b6fbb7f524a
++       Sebuah `Logger[Event, Form]` adalah `LogSink`: ditaruh dalam cakupan sebagai given, ia
++       menerima setiap peristiwa bertipe `Event` (atau subtipenya) yang dicatat dalam cakupan
++       itu, pada level ambangnya atau di atasnya. Parameter tipe pertama memilih peristiwa mana
++       yang diterimanya — `Any` untuk semua — dan yang kedua adalah pembawa tempat peristiwa
++       ditranskripsikan sebelum diformat, biasanya `Message`, yang menjadi bentuk setiap
++       peristiwa `Communicable`.
+
+% 2 1 0 014307bf02819b671f8945a8e9c131ba
+
+% 3 1 0 13e8b49eeae9462c06cbcf01eb301408
+
+% 4 1 0 038e7eb99f6712c108bcb72c41be48a7
+
+% 5 1 0 02c1e41d838af427088ebe95fe536f43
+
+% 0 1 0 05c7b6b663c0853b10f681bb6ec5d7d3
+
+% 0 1 0 1c4feda9015341a80f1b872d295c8d8c
+
+% 1 1 0 15ef1512078e38f21ea84a9b721a8b69
+
+% 0 1 0 1f6b7d85434f8a0f0596cfc8c38449be
+
+% 1 1 0 0a9da5baa3d8112f0d7acd3e0cbe7b45
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 04056516d35cf1d601f7d1e0db07ca4d
+
+% 1 1 0 030b1f52d68ee63b1a9ec7e8e6008402
+
+% 0 1 0 05da92369f2ca9f70e4665b985045ad5
+
+% 0 1 0 04166a8e0922cdee113a4ee01d545d76
+
+% 2 1 0 00b71327dc7caf4808ff0d2ade4e9fac
+
+% 0 1 0 189d3013649b2fa812c81da8eb9d8e67
+
+% 0 1 0 0febba9b2b1b932906ca717ba2ecb624
+
+% 0 1 0 01cf1b354c3b44751ec38be8ed8ba099
+
+% 1 1 0 171e7bed863cbdc01b8bdbc83bd62e53
+
+@ 0 5 0 1e116f4a6736d28a197a14a5a3b24624
++       Beberapa logger dapat berada dalam cakupan sekaligus, dan `Loggable.fanOut` mengantarkan
++       setiap peristiwa ke semua logger yang menerimanya. Sebuah logger menerima peristiwa ketika
++       level-nya berada pada atau di atas ambang logger (`#accepts`) dan, jika logger itu diberi
++       kategori, ketika tipe waktu eksekusi peristiwa mencampurkan salah satunya (`admits`);
++       peristiwa dibangun dan diformat hanya jika ada logger yang menerimanya.
+
+@ 0 5 0 10115d3b33ee82a51c7f8869b6285bfa
++       Pemformatan terjadi pada thread logging, dan penulisan pada sebuah daemon: setiap peristiwa
++       menjadi satu rekaman dalam antrean, yang dialirkan daemon ke tujuan. Penulisan yang gagal
++       (`Truncation.Error`) mengakhiri stream itu, dan daemon memulai stream baru dari antrean
++       yang sama, sehingga kegagalan sementara tidak membungkam logger; daemon berhenti ketika VM
++       dimatikan.
+
+% 1 1 0 04cdee506d3bd5d31f3aba033a6d4bea
+
+% 0 1 0 171744aece8ce670069cf50284aee4e1
+
+% 0 1 0 0f2763c8a52f5010178bc4f95b17241d
+
+@ 0 5 0 0afa8854f2ad843b1b7f10dc813008b9
++   entry .apply   membuat logger yang menulis ke sebuah tujuan, dengan level ambang dan kategori opsional
++       `Logger(destination, level, name, categories)`. `level` secara bawaan `Log.Level.Info`,
++       dan `categories` himpunan kosong, yang menerima peristiwa dari setiap kategori; himpunan
++       `Log.Category` yang tidak kosong (`Log.Network`, `Log.Filesystem`, …) hanya menerima
++       peristiwa yang tipe waktu eksekusinya mencampurkan salah satu trait penandanya. `name`
++       diterima tetapi belum dipakai.
+
+@ 0 5 0 13a0225eccb9c44a1fd866048d6091df
++       Ia memerlukan dalam cakupan sebuah format, `Form is Inscribable in Format` untuk pembawa
++       logger (salah satu given `logFormats`), sebuah `Writable` untuk tujuan oleh array dari
++       format itu (tujuan apa pun yang dapat ditulisi oleh `Text` memenuhi syarat, melalui
++       `Writable.chunked`), sebuah `Buffering`, sebuah `Monitor` (dari `supervise`), sebuah
++       `Probate`, dan sebuah `Codepoint`, yang disediakan kompiler.
+
+@ 0 11 0 08b6410a2702dd6c1ce2d570cc897deb
++       Antrean dan daemon penulis menjadi milik **lokasi pemanggilan**: setiap `Logger` yang
++       dibangun pada posisi sumber yang sama berbagi satu, sehingga given yang dievaluasi ulang
++       pada setiap summon tidak memulai thread baru setiap kali. Konsekuensinya, tujuan
++       ditetapkan oleh pemanggilan pertama pada posisi itu: helper yang membangun `Logger(path)`
++       untuk path yang berbeda dari satu baris akan menulis semuanya ke path pertama. Bangun
++       logger untuk tujuan yang berbeda pada lokasi pemanggilan yang berbeda.
++   entry #accepts   apakah logger mencatat peristiwa pada sebuah level: pada atau di atas ambangnya
++   entry #submit   mengantrekan peristiwa yang telah ditranskripsikan untuk diformat dan ditulis, pada sebuah level dan timestamp
++       Dipanggil oleh `Loggable.fanOut` begitu `#accepts` dan `admits` lolos; peristiwa diformat
++       pada thread pemanggil dan rekamannya diantrekan untuk daemon penulis. Biasanya tidak
++       dipanggil langsung.
+
+@ 0 1 0 01f23714e4f6b8050f5171fcca911262
++ entry .Inscribable   format log: bagaimana sebuah nilai, beserta level dan timestamp-nya, ditampilkan sebagai satu rekaman
+
+% 1 1 0 1ad5c70e545178790d2839c3a78848c8
+
+@ 0 4 0 17c52d5247cd3a6e17f40ebde12bd29a
++       Sebuah typeclass, `Message is Inscribable in Text`, yang `#formatter`-nya mengubah sebuah
++       nilai, `Log.Level`-nya, dan timestamp-nya (milidetik sejak epoch) menjadi satu rekaman
++       bertipe `Form`. Sebuah `Logger` memakai yang ada dalam cakupan untuk tipe pembawanya;
++       yang standar diimpor berdasarkan nama dari `logFormats`. Format kustom adalah sebuah
++       lambda:
+
+% 2 1 0 18ffe2a7acfcf7fa0dd556a09ae778c8
+
+% 3 1 0 01cd5b82ed8163ce1656bd2531990aaa
+
+% 0 1 0 06f3c9423dcc0e0c0e2eb8bb09d5818c
+
+% 0 1 0 1bf89d00fe1712970beeeaff66de4823
+
+% 1 1 0 067724501d31efe80b3bd43774441596
+
+@ 0 2 0 068fdf478391e22100b18825bd57ab3f
++       Format teks sebaiknya mengakhiri setiap rekaman dengan baris baru, karena tujuan menulis
++       rekaman-rekaman itu satu demi satu.
+
+% 1 1 0 1774c6543172df4a01c0f1217070a709
+
+@ 0 6 0 10b982234ed493e0062731a4101ed4d0
++   entry #formatter   menampilkan sebuah nilai beserta level dan timestamp-nya sebagai satu rekaman
++   entry #contramap   format untuk tipe lain, yang mengonversinya ke tipe ini terlebih dahulu
++       `format.contramap[Event](_.message)` memformat sebuah `Event` dengan memetakannya ke tipe
++       yang ditangani format ini; level dan timestamp diteruskan tanpa perubahan.
++   entry #format   menampilkan sebuah nilai sebagai rekaman, sebagai metode ekstensi pada nilai itu
++       `message.format(level, timestamp)`, sama dengan `#formatter`.
+
+@ 0 1 0 13032050755a496e0343c60b71a62384
++ entry .Taggable   typeclass untuk nilai yang dapat diberi tag bertipe `Operand`
+
+% 1 1 0 13369e02b063625b1c0ffb769af99f30
+
+@ 0 3 0 010f7b80afbe31f01be0933614c70536
++       `value.tag(operand)` mengembalikan nilai itu dengan tag yang ditambahkan. Belum ada apa
++       pun di Soundness yang menyediakan atau memakai instansnya.
++   entry #tag   nilai itu dengan tag yang ditambahkan
+
+@ 0 5 0 17615a27363cfcae0a15e467065aee55
++ entry .mute   menjalankan blok dengan logging satu tipe peristiwa diredam, apa pun logger yang ada dalam cakupan
++     `mute[Event]:` mengevaluasi bloknya dengan given `Event is Loggable` yang senyap, yang
++     mengungguli `Loggable.fanOut` yang jika tidak akan disediakan oleh logger dalam cakupan,
++     sehingga peristiwa dengan tipe persis itu dibuang di dalam blok sementara setiap peristiwa
++     lain dicatat seperti biasa. Peristiwa yang ditranskripsikan ke tipe lain sebelum dicatat
++     tidak terpengaruh.
+
+% 2 1 0 0227f722b0a7cf981a7a3f3af083aa3c
+
+% 3 1 0 067c3a1976d8433e10109c410ef7f32b
+
+% 4 1 0 07c79db7c2da4b541c5c0fa5234c1602
+
+% 5 1 0 0007de54ed699eaf1ed42a400b1ee2e6
+
+% 0 1 0 1ada92353fa6ddde1632d32f66e61a60
+
+% 0 1 0 16fb5d50566da01109298db539961a51
+
+% 0 1 0 11d4ff0576bcb9751615aba5345b8ecd
+
+% 0 1 0 1f1a7df1e3ce1ac20304bc881d29aaa9
+
+% 0 1 0 08c6e88c35954d9d170f0860fa9f5983
+
+% 0 1 0 1e44ae0c3334bc1f1ffa25564d7c0da2
+
+% 0 1 0 067500ae5726e0a9145ad21631985588
+
+% 0 1 0 18ab3e12f7fc3a4c0229c588c51c7db4
+
+% 0 1 0 038cb454ebe9ad4a083ac525354e8db2
+
+% 1 1 0 188f77a1884b666e16deba745dc5b23e
+
+@ 0 5 0 178377afbf899c3113d25ede5fa0be84
++ entry .dateFormat   pola tanggal dan waktu dari format-format bertimestamp: `2026-Nov-04 09:30:00.250`
++     Sebuah `java.text.SimpleDateFormat` untuk `yyyy-MMM-dd HH:mm:ss.SSS` dalam zona waktu bawaan
++     JVM, yang dipakai oleh `timestampedLogFormat` dan `ansiTimestampedLogFormat`. Sebuah
++     `SimpleDateFormat` tidak aman untuk pemakaian konkuren, sehingga tidak boleh dipanggil
++     langsung dari beberapa thread.
+
+@ 0 4 0 06ddaf65c8ade4070b6a153833d6af86
++ entry .LogPalette   warna-warna yang dipakai `ansiTimestampedLogFormat` untuk mewarnai level dan tanggal
++     Sebuah `Palette` dalam `Srgb` dengan empat warna tambahan: `error` untuk `Fail`, `warning`
++     untuk `Warn`, `informative` untuk `Info`, dan `subdued` untuk `Fine` serta untuk tanggal.
++     Tidak ada palet yang disediakan, sehingga logger terminal mendefinisikannya sebagai given.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 1 1 0 1ce24c5daafd9a3201fb893f381ddb2a
+
+% 0 1 0 12cc132884ad92d21728ad250527aa86
+
+% 0 1 0 045552636ab390d117494ddfc8a2cba6
+
+% 0 1 0 1391c565c244eb0509de2ecaf3d88970
+
+% 0 1 0 006e2bc7f09e26c30f554b4235b3d8ee
+
+% 0 1 0 16e6a90a8f27bdec134d021182a42479
+
+% 0 1 0 1c191978229114421d99a1839c5328c2
+
+% 0 1 0 150a25c9b8ae2af903953681ebf47a06
+
+% 0 1 0 077a29b127cf27d009a2a48530b272ea
+
+% 1 1 0 1552d453f6a404551645440ad3b5bb5d
+
+@ 0 1 0 0e2b7f6658ec93651db583f5d8213d82
++ entry .Syslog   log sistem sebagai tujuan log, dengan tag opsional pada setiap baris
+
+% 1 1 0 1cf0579c0c6a04d305d2f37e0b0cc92d
+
+@ 0 5 0 1e6cf176540342f01503d53ca6af6ab7
++       `Syslog(tag)` adalah tujuan untuk `Logger` dengan format `Text`: rekaman-rekamannya
++       dialirkan melalui pipe ke input standar perintah `logger`, dengan `-t tag` ketika tag
++       diberikan, sehingga rekaman itu tiba di log sistem sebagaimana `logger` menuliskannya.
++       Kegagalan meluncurkan `logger` atau menulis kepadanya diabaikan alih-alih dimunculkan,
++       dan peluncuran itu sendiri tidak dicatat.
+
+% 2 1 0 1ca7d0300c2c35930c1c50db82b43d54
+
+% 3 1 0 124d1e4358d9326b02f853d880883418
+
+% 4 1 0 1fa6c135f625a4d20d314029ff1d4527
+
+% 5 1 0 0fb75a2c9a6130310fb8f6a36c75f1a1
+
+% 1 1 0 1ade5faef96ded430d0e7bedbbdbc536
+
+% 1 1 0 0b0ea79ca47b401a11e959474b75a85b
+
+% 1 1 0 1d378d75969569d41e4c7e06d8aa594d
+
+% 2 1 0 11cc57f4cc1f838d1d869aed412a7bf0
+
+% 0 1 0 1bb3badd16a9a4cf0b6ca904b78709dc
+
+% 0 1 0 10d9fd00ee4fc0a51db9fc044a867b0f
+
+% 1 1 0 01158e10044404d3060003b27f887709
+
+@ 0 6 0 08a1dab565d9c6fc105d26a10a4f0248
++       Format tanpa timestamp cocok untuknya, karena log sistem menambahkan timestamp sendiri.
++       Perintah `logger` harus ada di path: ini untuk sistem mirip Unix.
++   entry .writable   `Syslog` adalah `Writable` oleh `Text`: setiap stream dialirkan melalui pipe ke proses `logger`
++       Memerlukan `Monitor` dalam cakupan, yang disediakan oleh blok `supervise` milik
++       `Logger`. Teksnya dikodekan dalam codepage bawaan sistem.
++   entry #tag   tag yang dipasang `logger -t` pada setiap baris, atau `Unset` jika tidak ada
+
+@ 0 1 0 0cff200417d9c57f1bfeebee5dd93ccc
++ entry .EucalyptusGcp   objek penanda kosong dari set sumber `eucalyptus.gcp`
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 1 0 0e3157755fde47e31533ddaaa6718dd2
++       Bukan untuk dipakai langsung; format Google Cloud adalah
++       `logFormats.googleCloudPlatformLogFormat`.
+
+@ 0 1 0 1e5cc560acfeddd80f80b58465794cd9
++ entry .logFormats   format-format log standar, masing-masing berupa given untuk diimpor berdasarkan nama
+
+% 1 1 0 181c20a900bd90810978de4425d5b71c
+
+@ 0 3 0 1885f09e030bbcc01c69e6e2054e3739
++       Sebuah `Logger` menampilkan setiap peristiwa melalui given `Inscribable` dalam cakupan
++       untuk pembawanya, dan tidak ada satu pun dalam cakupan implisit: satu diimpor berdasarkan
++       nama, karena `import logFormats.*` tidak mengimpor given.
+
+% 2 1 0 1c28ca043dc89693045a459ef4938542
+
+@ 0 1 0 0a312f54c8f327751435acd336ef783d
++       alternative Dengan timestamp
+
+% 1 1 0 1784426b20d96f5f0a049dc2000c28d3
+
+% 2 1 0 038d8551ce1f09300e42f8ec1e3303d3
+
+% 0 1 0 16d245f5c3f18951058f7d3cfb727b7e
+
+% 2 1 0 06c9e6d86c160b5701a1bcec7439f538
+
+% 3 1 0 1413923e701164c80ecbb510c92789a0
+
+% 0 1 0 1736c71cf7c37de608153f969048869d
+
+@ 0 1 0 10ca40bf9a63c7b70d32a3c4b6b575f8
++       alternative Tanpa timestamp
+
+% 1 1 0 0c45bb7b1ff1a3dd061852a0bd2b2152
+
+% 2 1 0 056bbd241b4725451e33a4a814742e98
+
+% 0 1 0 1414d599d9bd800d09340c970c877d7a
+
+% 2 1 0 19f2bdf0b30eef8e1b484b31e1495fac
+
+% 3 1 0 1533e3f9bf9015551d285bcdb1c67683
+
+% 0 1 0 11d5491b31fe67cd011d8190dc16ec7e
+
+% 0 1 0 09cb2ba5df3d22e505e062c187400130
+
+% 1 1 0 0c9281cfa6e2fb8c09557be0fbfb698e
+
+% 2 1 0 164c22bd7386834e00a27fcf8b6f605c
+
+% 0 1 0 0beb8705f7c8b44b1e920db1d2648e54
+
+% 2 1 0 0e53bc5e7bc8d44b0be644a062aae158
+
+% 3 1 0 1ff2917c5eedb685195ea4e0fcbb4447
+
+% 0 1 0 080eeea6a4cc35051d24baeb395db192
+
+% 1 1 0 17d079d1b971851912729ae2800b6fd1
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 20 0 0837d9fce7ce78ab11a555eb46de00ce
++       `timestampedLogFormat` dan `untimestampedLogFormat` memformat nilai `Communicable` apa
++       pun, `ansiTimestampedLogFormat` dan `googleCloudPlatformLogFormat` hanya `Message`, yang
++       menjadi tujuan transkripsi setiap peristiwa oleh `Logger[…, Message]`.
++       `textLevelLogFormat` dan `teletypeableLogFormat`, yang menampilkan `Log.Level`, dipakai
++       oleh yang lain dan tidak diekspor ke `logFormats` milik payung.
++   entry .timestampedLogFormat   satu baris teks: tanggal dan waktu, level dalam kurung siku, dan pesannya
++       `2026-Nov-04 09:30:00.250 [INFO] server listening on 8080`, diakhiri baris baru, untuk
++       peristiwa `Communicable` apa pun, dengan timestamp yang diformat oleh `dateFormat`.
++   entry .untimestampedLogFormat   satu baris teks: level dalam kurung siku, dan pesannya
++       `[INFO] server listening on 8080`, diakhiri baris baru, untuk peristiwa `Communicable`
++       apa pun. Cocok untuk tujuan yang menambahkan timestamp sendiri, seperti `Syslog`.
++   entry .textLevelLogFormat   menampilkan `Log.Level` sebagai `FINE`, `INFO`, `WARN` atau `FAIL`
++       `Showable` untuk `Log.Level` yang disisipkan oleh format-format teks. Ini tidak diekspor
++       ke paket `logFormats` milik payung; impor sebagai `eucalyptus.logFormats.textLevelLogFormat`.
++   entry .ansiTimestampedLogFormat   teletype: tanggal dan waktu yang diredupkan, level dengan latar berwarna, `>` dan pesannya
++       Sebuah `Message is Inscribable in Teletype`, untuk terminal, di `eucalyptus.ansi`. Ia
++       memerlukan `LogPalette` dalam cakupan untuk warnanya. Pesan dipotong menjadi baris-baris
++       paling panjang 76 karakter, dan setiap baris lanjutan diindentasi agar sejajar di bawah
++       pesan pada baris pertama. Dengan `Out` sebagai tujuan, ia juga memerlukan
++       `writables.outTeletypeWritable` dan sebuah `Stdio`.
+
+% 2 1 0 121166e142bfa6631d6c74a0a2a1dec4
+
+% 3 1 0 1dfa9dec4d374c0500be1b42ce3f8ea2
+
+% 4 1 0 051ccd7f33271c9615b538d37ba76087
+
+% 5 1 0 032d5eaa16dccc620bdd4cc1b85c0fd9
+
+% 0 1 0 0db93c1f93e7563403069dce88e9043c
+
+% 1 1 0 0be73e12f3d9cc6914df752efc0e58ea
+
+% 0 1 0 097beb2d551a40861eb78cf8410cfc61
+
+% 0 1 0 0735120d942630ba078c2e2d1d2d49c2
+
+% 1 1 0 12ebf5ace5b38af30f5a490e48a38fa3
+
+% 0 1 0 1f5b362253dbea8907db7b747d1958c1
+
+% 0 1 0 024e3953ffdde04b1a9c6da8602dede1
+
+% 0 1 0 0b4daaf07ee83e5d097c1d72c83a34a8
+
+% 0 1 0 0360f05ad4ca9ed8023f066cefc0cf0c
+
+% 0 1 0 103d56bd0323da9507b622e4319c1e8a
+
+% 0 1 0 1613bb2420871d4518c43569f57fcbb1
+
+% 0 1 0 081f210512adfd2009f49ff275f843e7
+
+% 0 1 0 15934dced264e82e043010c35fd83d64
+
+% 0 1 0 13ed7dfeccf697c2055659443cb2a25c
+
+% 2 1 0 0ca8f8baeb079cb714ed3efff419ea28
+
+% 0 1 0 00abc36b07433beb075370c3c3a2a2c4
+
+% 0 1 0 0086a82005593420173e05557a6c4248
+
+% 1 1 0 06e97cbfb8c149fc180d1d378dacd50c
+
+@ 0 12 0 052cd92f50fb673602376e017a96b1f2
++       Rekaman-rekamannya tidak membawa baris baru di akhir, sehingga peristiwa-peristiwa
++       berurutan yang ditulis ke `Out` tidak dipisahkan olehnya.
++   entry .teletypeableLogFormat   menampilkan `Log.Level` sebagai label tebal dengan warna `LogPalette` untuk level-nya
++       `Teletypeable` untuk `Log.Level` yang dipakai `ansiTimestampedLogFormat`, di
++       `eucalyptus.ansi`. Ia memerlukan `LogPalette`, dan tidak diekspor ke paket `logFormats`
++       milik payung.
++   entry .googleCloudPlatformLogFormat   satu objek JSON ringkas per peristiwa, dengan `severity` dan `message`
++       Sebuah `Message is Inscribable in Text`, di `eucalyptus.gcp`, yang menulis
++       `{"severity":"WARNING","message":"…"}`, bentuk terstruktur yang dibaca agen logging Google
++       Cloud dari output standar sebuah kontainer. Level-level dipetakan ke `DEBUG`, `INFO`,
++       `WARNING` dan `ERROR`; pesannya berupa teks polos, tanpa gaya. Tidak ada timestamp yang
++       ditulis, karena agen mencatat timestamp sendiri, dan rekaman tidak memiliki baris baru di
++       akhir.
+
+@ 0 1 0 04ae0a4fe0cfbfda1dd174a1b1b76f88
++ entry .logging   logger untuk diimpor berdasarkan nama, yang menggantikan logger dalam cakupan
+
+% 1 1 0 1236c58cde4a781c0a64b5e15a8e8268
+
+@ 0 7 0 1b3268d2e55da413045a26a123dcdda4
++       Sebuah paket pilihan, digabung dengan `logging` milik payung. Given yang diimpor
++       berdasarkan nama mengungguli `Loggable.fanOut` bercakupan objek pendamping yang disediakan
++       logger dalam cakupan.
++   entry .silentLogging   membuang setiap peristiwa, untuk seluruh cakupan tempat ia diimpor
++       `import logging.silentLogging` menyediakan `Loggable` senyap untuk setiap tipe peristiwa,
++       sehingga tidak ada yang dicatat dalam berkas itu yang sampai ke `Logger` mana pun, dan
++       tidak ada peristiwa yang pernah dibangun. Cocok untuk tes atau skrip yang memanggil
++       pustaka yang mencatat log tetapi output-nya tidak diinginkan; untuk satu tipe peristiwa
++       di dalam satu blok, `mute` lebih halus.
+
+% 2 1 0 0a5244e24b8de8e805a0f411dc48cdb4
+
+% 3 1 0 11d03768b7dae62f18892c35da2b9479
+
+% 0 1 0 0b1a7e211e92884b152d013f713fb2b2
+
+% 0 1 0 0c5bb0523ba9d5151e79e1cc1e0b8d5c
+
+% 1 1 0 047a6a08833bb4ab186c8b2c7144c0b4

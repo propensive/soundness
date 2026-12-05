@@ -1,0 +1,671 @@
+jiku 2 language
+
+@ 0 1 0 05ba557e23bb8419068e4bd32fc88fcf
++ ## Kompilasi
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Tentang
+
+@ 0 4 0 126bdafe7130c9321e38cfc20801caf6
++ Kompiler Scala diinvokasi sebagai API bertipe. Sumber-sumber disediakan sebagai nilai. Opsi adalah
++ flag bertipe, yang hanya valid untuk versi-versi kompiler yang mendukungnya. Hasil, yaitu diagnostik
++ beserta posisinya, kemajuan, serta keberhasilan atau kegagalan, berupa [stream](streams.md) dan
++ nilai, bukan output konsol.
+
+@ 0 3 0 1a540de7ae07df550a4d3758c869676e
++ Inilah mesin di balik [eksekusi bertahap](staging.md) dan [benchmark](../../standards/benchmarking.md)
++ waktu kompilasi, dan ia melayani tool apa pun yang mengompilasi Scala atas nama pengguna.
+
+@ 0 4 0 0b6ba3c82fed24091914a261b2c0aef9
++ Kompilasi hanyalah separuh pekerjaan. Output-nya kemudian *ditautkan* menjadi sebuah artefak: JAR
++ executable, JavaScript, komponen WebAssembly, biner native, atau paket Android. Representasi antara
++ yang dihasilkan sebuah kompilasi, dan artefak yang dihasilkan sebuah linker, keduanya adalah tipe.
++ Ketidakcocokan antara keduanya adalah galat kompilasi di dalam tool, dan bukan kegagalan pada saat
++ penautan.
+
+@ 0 1 0 171f1a32ad615436022c6d3507b92be3
++ ### Tentang mengendalikan kompiler
+
+@ 0 4 0 0ad43c5a348a3ebc065a727fc5e3f94b
++ Baris perintah kompiler dua kali lipat bertipe string. Opsi adalah string yang validitasnya
++ bergantung pada versi kompiler, dan diagnostik kembali sebagai teks berformat yang harus diurai
++ lagi. Build tool, notebook, atau code runner menginginkan kebalikannya: opsi bertipe, yang diperiksa
++ terhadap versi yang digunakan, dan diagnostik yang terstruktur.
+
+@ 0 3 0 1893ee5a2d30a5560c76ee419c6a6311
++ `Scalac` menyediakan hal itu. Ia memanggil kompiler di dalam proses yang sama, atas kode sumber
++ di memori. Kompilasi yang dideskripsikan sebagai nilai dan dijalankan oleh sebuah toolchain
++ adalah [gaya langsung](../../philosophy/direct-style.md): build adalah kode, yang diperiksa
++ seperti kode lainnya.
+
+@ 0 1 0 19c6640c8bea873815109d890d75ca79
++ Semuanya berasal dari paket `soundness`:
+
+% 2 1 0 128d8a54c105d7d2054418bec79c5bc7
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 18ae396b9904f6e1093e5037604e75ac
+
+% 0 1 0 07e2cd564ae26ae60d2bca9b2ff8480e
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 049ee78ccae9490c10df891508d8f166
+
+% 0 1 0 0cac328595c4173e1ea47b6f00edbe51
+
+% 0 1 0 1346275f0ca3e4a003aa4260910f7dac
+
+% 1 1 0 0e23e86ae81b750f047cfaa2192660e5
+
+@ 0 1 0 1f48d7512eb50abf0a1717bc3792790b
++ Contoh-contoh di halaman ini menjalankan kompiler dan linker, sehingga contoh-contoh itu
++ dikompilasi tetapi tidak dijalankan.
+
+@ 0 1 0 1c8a2960ca9e46920ec9e3ad1b88ec93
++ ### Mengonfigurasi kompiler
+
+@ 0 2 0 1ad12102b46ea295058a9e1d3f625bb0
++ Sebuah `Scalac` diparameterisasi dengan versi bahasanya, dan membawa opsi-opsinya. Setiap opsi
++ adalah nilai bertipe, yang hanya dapat dipakai pada versi yang menerimanya:
+
+% 2 1 0 19b59f46fd31bcce04dbf76c09ece9f1
+
+% 0 1 0 12159ea07f9199cc164515309d4db551
+
+% 1 1 0 0b300f42df9b42c404a4d8517c1912a6
+
+@ 0 3 0 02bc54412a90cf61188fe9f1f67de781
++ Opsi-opsinya mencerminkan opsi milik kompiler sendiri, untuk peringatan, fitur bahasa, dan flag
++ internal, di bawah `scalacOptions`. Opsi yang tidak ada pada versi yang dipilih adalah galat
++ kompilasi di dalam perkakas, bukan keluhan dari kompiler pada [waktu eksekusi][runtime].
+
+@ 0 1 0 15131191bcf0fb8c11e8eb6e17af1e1d
++ ### Mengompilasi
+
+@ 0 3 0 1381cfb28b221869199bde2bc1da6c88
++ Kode sumber berupa map dari nama ke konten. Kode sumber dikompilasi terhadap sebuah
++ [classpath](classpath.md) ke dalam direktori keluaran. Proses yang dikembalikan menyajikan
++ diagnostik dan kemajuannya sebagai stream, dan selesai dengan sebuah hasil:
+
+% 2 1 0 0ef30e60ab01bcda0345e29cd8aa4b32
+
+% 3 1 0 0b970084b71af9101fd728623184215f
+
+% 0 1 0 0bb61dfbd52ba34f196dd471d6ca2498
+
+% 0 1 0 08e659a6ae11244a14b2e5a9e9bc63dc
+
+% 0 1 0 0e2e7ddbd5589fa20e0a3e8f37ba965c
+
+% 0 1 0 00fbc2efaf33200306cf81fd16ea8879
+
+% 0 1 0 13fc00d1195c387600be8a05d650e07e
+
+% 1 1 0 0fd1b76c462b4df71d14f5323c32a7fa
+
+@ 0 5 0 1e6f21e8b95e079f012bd78d1176292f
++ `complete()` memberikan `Compiler.Result`, yang berupa `Success`, `Failure`, atau `Crash`.
++ Setiap `Compiler.Notice` membawa tingkat kepentingannya, yaitu info, peringatan, atau galat,
++ berkasnya, dan rentangnya. Sebuah perkakas dapat menggarisbawahi kode yang bermasalah, dan tidak
++ perlu menggemakan keluaran kompiler. Crash juga tiba sebagai nilai, dengan
++ [stack trace](stack-traces.md)-nya, dan proses dapat dibatalkan sebelum kompilasi berakhir.
+
+@ 0 1 0 0259b420ac5a94cb089d5b38f7ef5729
++ ### Diagnostik semantik
+
+@ 0 4 0 144308e2001eb240056c95e97fbaa48d
++ Pesan galat kompiler biasanya berupa kalimat dengan tipe-tipe yang disisipkan ke dalamnya. Saat
++ pesan itu sampai ke sebuah perkakas, tipe-tipe tersebut hanyalah kata-kata. Bila diminta
++ diagnostik semantik, kompiler justru menandai setiap argumen yang diinterpolasi di dalam pesan
++ itu sendiri, dengan TASTy yang sudah di-pickle untuk tipe-tipe di antaranya, dan sebuah
++ `Compiler.Notice` menyimpan bentuk bermarkup itu di samping bentuk polosnya.
+
+@ 0 5 0 17170543d479f510024c56dd235d3427
++ Markup itu diurai menjadi `SemanticMessage`: pohon bertipe berisi rentang bergaya, placeholder,
++ dan tipe. Setiap tipe di-unpickle dari TASTy-nya dan ditampilkan kembali melalui mesin yang sama
++ yang menampilkan tipe di tempat lain, sehingga sebuah tipe terbaca seperti di dalam kode,
++ disingkat sesuai apa yang diimpor. Karena itu, pesan "found `A`, required `B`" tiba sebagai dua
++ tipe untuk ditampilkan, ditautkan, dan dibandingkan, bukan sebagai string yang harus diurai
++ lagi.
+
+@ 0 1 0 0aa27acd6b8911c10b0854129c84b17b
++ ### Universe
+
+@ 0 4 0 089f77aac05b3c950cdbe963b4759ea9
++ Sebuah kompilasi memancarkan satu representasi antara, dan pilihan itu menentukan artefak
++ pustaka mana yang dapat ditautkan dengannya. Universe adalah parameter tipe dari `Compilation`,
++ sehingga kompilasi Scala.js tidak dapat tertukar dengan kompilasi native. Flag kompiler yang
++ dibutuhkan setiap universe mengikuti darinya, dan tidak diberikan secara manual:
+
+% 2 1 0 06cbb163f52adcf10848b8bdb3a8f731
+
+% 0 1 0 1ca2be2b02865046019dfd869b225bb8
+
+@ 0 6 0 1fa313a0c7c3c7ee0a02fdd1d9d4e647
++ column  Memancarkan
++ column  Flag kompiler
++ column  Pustaka waktu eksekusi di classpath
++ row  `Toolchain.Universe.Classfile`  classfile JVM
++ row  `Toolchain.Universe.Sjsir`  IR Scala.js  `-scalajs`  `scalajs-javalib`, `scalajs-library_2.13`, `scalajs-scalalib_2.13`, `scala3-library_sjs1`
++ row  `Toolchain.Universe.Nir`  IR Scala Native  `-Xplugin:` dengan jar `NirPlugin`  `scalalib`, `scala3lib`, `javalib`, `auxlib`, `clib`, `posixlib`, `nativelib`
+
+% 1 1 0 0eae251f216b35210db5e4a163178b0e
+
+@ 0 2 0 08adf14bfa84571205d9c9e8c5d7b750
++ Bentuk dengan satu argumen tipe menyasar universe classfile. `targeting` memilih universe lain
++ secara eksplisit:
+
+% 2 1 0 0710286efa77ee4d154ac27dd530c1fe
+
+% 0 1 0 02c9c16f195c0f681c6c0063e5f535a5
+
+% 1 1 0 1454af0b223f79a412bde38cf1267602
+
+@ 0 4 0 0a229e6cd3967dd31bb787054a7b3ea2
++ Pustaka waktu eksekusi diberikan di classpath seperti pustaka lainnya. Ketiadaannya muncul
++ sebagai diagnostik kompiler biasa, bukan sebagai jenis kegagalan tersendiri.
++ `Toolchain.Universe.Nir` juga membutuhkan `NirPlugin` dalam cakupan, yang menjadi bukti letak
++ plugin kompiler Scala Native, karena NIR dipancarkan oleh sebuah plugin dan bukan oleh backend
++ yang terpasang di dalam kompiler.
+
+@ 0 1 0 0ce64313819c7457124b96cca9376c66
++ ### Menghasilkan artefak
+
+@ 0 4 0 0e25d434e977cffa099c0cb84754ca4b
++ Universe dan format aplikasi adalah node dari sebuah `Toolchain`, yaitu
++ [graf asiklik berarah](graphs.md) yang sisi-sisinya adalah perkakas. Menghasilkan sebuah artefak
++ berarti mencari sebuah jalur. `produce` menerima apa yang Anda miliki, format yang Anda
++ inginkan, dan lokasi keluaran, lalu menjalankan setiap perkakas pada jalur di antara keduanya:
+
+% 2 1 0 09918801d59dc23208968890ad10f1b1
+
+% 3 1 0 15dc58678d7031cd15d506b0f3d2cc9a
+
+% 1 1 0 1c2d87d9877a5a961f91f2779a6a7a4b
+
+% 1 1 0 0c0ac7d95ce74e5a04e790b6b378b00e
+
+% 2 1 0 07ae6509c0480396016edb5818b92cbb
+
+% 2 1 0 0a04fe4e76a9017419f0c11883e357bf
+
+% 1 1 0 0ecbd31fe4b5d76c01f16667d0f22f19
+
+% 0 1 0 12807c05fa81c9a00d58d5a81df2fcaf
+
+% 1 1 0 1ab76c366d19ab600c8fdad881e000cf
+
+% 2 1 0 195f89df7739bf4310a845738cc7f47f
+
+@ 0 1 0 0f5cd41d9d7011cd059f7f45f005cc6c
++ Setiap universe menjangkau himpunan format aplikasinya sendiri:
+
+% 2 1 0 027af26be40c0c540f6e8849c2e49b51
+
+@ 0 1 0 1fdb37517ee31af21de769ee329d04bf
++ column  Dari
+
+% 1 1 0 067d9fc95eeb822b031fe1e11505d551
+
+@ 0 12 0 122432ad6f6b86a8023ea07b3b6041c6
++ column  Artefak
++ row  universe apa pun  `Library`  keluaran yang belum ditautkan, dikemas untuk perakitan hilir
++ row  `Toolchain.Universe.Classfile`  `Artifact.Jar`  JAR yang dapat dieksekusi
++ row  `Toolchain.Universe.Classfile`  `Shrunk.Jar`  JAR yang dapat dieksekusi berisi hanya apa yang dijangkau titik masuknya
++ row  `Toolchain.Universe.Classfile`  `Dex`  arsip bytecode Dalvik
++ row  `Toolchain.Universe.Classfile`  `Apk`  paket Android yang lengkap, ditandatangani, dan diselaraskan
++ row  `Toolchain.Universe.Classfile`  `Xeq`  bundel yang dapat dijalankan langsung dari shell
++ row  `Toolchain.Universe.Sjsir`  `Js`  modul ECMAScript, modul CommonJS, atau skrip biasa
++ row  `Toolchain.Universe.Sjsir`  `Wasm`  modul WebAssembly dengan perekat JavaScript
++ row  `Toolchain.Universe.Sjsir`  `Wasi`  komponen mandiri pada generasi WASI yang dinyatakan
++ row  `Toolchain.Universe.Sjsir`  `OciImage`  komponen itu, dibungkus sebagai artefak OCI
++ row  `Toolchain.Universe.Nir`  `Artifact.Binary`  executable native untuk satu target triple
+
+% 1 1 0 03cea5103215f88a0f10c9faaf296125
+
+@ 0 2 0 1255a5c22a8c5f461a5957d4a4dbc51e
++ Sistem modul sebuah node `Js` adalah bagian dari identitasnya, sebagaimana target triple adalah
++ bagian dari identitas sebuah biner.
+
+@ 0 5 0 0b0332fdfe4e88dd02587a359a0e0873
++ Format yang berjarak beberapa sisi tidak membutuhkan penanganan khusus. Sebuah `Apk` menjalankan
++ dexing lalu pengemasan, dan sebuah `OciImage` menautkan komponen lalu membungkusnya, karena
++ memang itulah jalurnya. Build yang tidak dapat menjangkau sebuah format menyatakannya, dengan
++ `NoPath` yang menyebut kedua format itu, dan tidak gagal di tengah jalan. Pengaturan yang tidak
++ mengonfigurasi apa pun pada jalur itu ditolak sebelum perkakas apa pun berjalan.
+
+@ 0 3 0 1a71dbeb7b2a69a21900ebea7cccdc01
++ Sisi yang perkakasnya memiliki prasyarat berasal dari penyedia yang menuntut bukti prasyarat
++ itu, sehingga sisi yang perkakasnya tidak ada tidak dapat dibangun. `sjsEdges.wasi()`
++ membutuhkan `WasiToolchain` yang sudah diperiksa dan sebuah `Wasi.World`, dan `nativeEdges()`
++ memeriksa keberadaan `clang`.
+
+@ 0 7 0 01d1961a9b4229a71c2bcddcfd6def38
++ Identitas sebuah format adalah jenisnya, yaitu sumber, representasi antara, atau aplikasi, serta
++ `id`-nya. Di mana pun sebuah parameter mengubah apa yang diterima pengguna, parameter itu
++ menjadi bagian dari `id`, dan setiap parameterisasi adalah node tersendiri: sistem modul yang
++ dipakai host JavaScript untuk mengimpor, generasi WASI yang diikuti ABI sebuah artefak, target
++ triple tempat sebuah biner berjalan, mode pengiriman sebuah bundel. Biner untuk
++ `Triple.Arm64MacOs` sama berbedanya dari biner untuk `Triple.X64Linux` seperti JAR berbeda dari
++ bundel JavaScript. Kenyataan bahwa keduanya berbagi linker tidak membuat keduanya dapat saling
++ dipertukarkan.
+
+@ 0 4 0 0795099dff2520ad0827d8e596951077
++ Himpunan node bersifat terbuka. `Artifact`, `Tool`, dan `Edge` adalah tipe publik biasa,
++ sehingga sisi yang didaftarkan untuk format yang belum pernah dikenal pustaka-pustaka ini
++ memperluas graf. Sebuah format dapat dideklarasikan sebagai data, melalui jenis dan namanya,
++ dan dengan cara itulah registri yang dibaca pada waktu eksekusi mendeklarasikannya:
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1f8ced20858dc90d10be2e346d15aee1
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 1d680c2b556b92ed1072be9d42c404fb
+
+% 0 1 0 17fee84469b3e45b10b95f7a90d005f1
+
+% 1 1 0 11c539aca559bf831ead2df7229701f7
+
+@ 0 2 0 138e4c108ff8add9041f05c630af2213
++ Format yang dideklarasikan adalah node yang sama dengan format bawaan berjenis dan bernama sama,
++ sehingga `Artifact.ir(t"classfile")` menjangkau setiap sisi yang didaftarkan untuk
++ `Toolchain.Universe.Classfile`.
+
+@ 0 1 0 029cfdc37e4f4c980d06210cbcb11a33
++ ### Hasil kiriman dan jalur
+
+@ 0 2 0 123e0bd85bb3a2621314332b7011fa39
++ Nilai yang mengalir di sepanjang jalur adalah `Deliverable`, dan case-nya menyatakan di mana
++ dalam graf nilai itu berada:
+
+% 2 1 0 1c6dcfeb7a282a3d1af4042ffffb6636
+
+% 0 1 0 1503943567fd01b60ea504684a530e76
+
+@ 0 5 0 00606cfffb63343b18cebc78de265f3f
++ column  Memuat
++ column  Berada di
++ row  `Deliverable.Sources`  kode sumber  node sumber
++ row  `Deliverable.Emission`  direktori keluaran dan classpath tempat ia dikompilasi  representasi antara
++ row  `Deliverable.Product`  berkas yang sudah ditautkan atau dikemas  format aplikasi
+
+% 1 1 0 02120ee06a3fcf2806364ae37b06c4a1
+
+@ 0 1 0 1d7692f65c0d0bb615cf7738902fca66
++ Jalurnya sendiri dapat diminta secara langsung, dan dengan cara itulah sebuah perkakas
++ melaporkan apa yang akan dijalankannya:
+
+% 2 1 0 0c8c545207de936b0cfac3216f74a31c
+
+% 0 1 0 01045a015eb918650a6cadc0157e4297
+
+% 1 1 0 0017fa6f3f75b02b170c24b0c5c7a027
+
+@ 0 5 0 1e9525f31cb09a1c0f916414d8067086
++ Di sini `steps` adalah `List(t"dex", t"apk")`. Jalurnya adalah jalur terpendek yang *unik*. Bila
++ tidak ada jalur, `path` memunculkan `NoPath`. Bila ada dua jalur yang sama pendeknya, ia
++ memunculkan `AmbiguousPath`, yang diselesaikan dengan menghasilkan format antara secara
++ eksplisit dalam langkah terpisah, bukan dengan pemecahan seri yang tidak dapat dilihat
++ pemanggil. Perakitan diperiksa dengan sama ketatnya. `Toolchain` menolak sisi duplikat di antara
++ pasangan format yang sama, dan menolak siklus.
+
+@ 0 4 0 0902ac925980af2c0f2bc2607be57cb0
++ Setiap produk antara pada jalur yang terdiri atas beberapa tahap ditulis di bawah tujuan, di
++ bawah `id` formatnya, dan produk akhir ditulis ke tujuan itu sendiri. Karena itu, sebuah APK,
++ yang jalurnya `Classfile → Dex → Apk`, di-dex ke dalam `dex/` dan dikemas dari sana. Tidak ada
++ satu pun tentang urutan itu yang ditulis ke dalam perkakas APK.
+
+@ 0 3 0 0dfd68fe4471ea0807c5fe813a46e708
++ Rig staging harus melipat classpath yang sedang dijalankannya sendiri ke dalam JAR yang
++ dihasilkannya. Rig ini memasangkan `Bundler.applicationClasspath`, yaitu classpath aplikasi yang
++ sedang berjalan, yang diintrospeksi dari classloader yang memuatnya, dengan keluaran
++ kompilasinya:
+
+% 2 1 0 0f2f02f5dc5fb8b11398db8b6bd1faba
+
+% 0 1 0 1d5aa46ac2e542b4145d4785c16c1f39
+
+% 1 1 0 1bc106c3143bee3b17c4e09c21c37254
+
+% 0 1 0 074bc77ba3ee9afe196e1b740a448c34
+
+% 1 1 0 097d40fb9681d44b13c6f3bda0b28760
+
+% 2 1 0 07aca853d16b13b9177f11563e1ff8b3
+
+% 0 1 0 05636782faa22b9e0b53b21a17ce2295
+
+% 0 1 0 17d7a3f1018014aa074fe4e76ebbe7e3
+
+% 0 1 0 0aaa1ef94abcad581e98c5eca89a1d72
+
+% 1 1 0 07151190e86893b90ed0d6489ade454f
+
+@ 0 1 0 0be19ab73c174de518cfc915e1abff1a
++ ### Pengaturan
+
+@ 0 4 0 13ccd8cb705105331e4d7393a82b9007
++ Sebuah perkakas dikonfigurasi oleh `Setting`. Sebuah pengaturan ditujukan kepada format-format
++ yang produksinya dikonfigurasinya, bukan kepada perkakas secara langsung. `produce` menerapkan
++ setiap pengaturan, secara berurutan, ke setiap sisi pada jalur yang sasarannya berlaku bagi
++ pengaturan itu. Pengaturan yang tidak cocok dengan format mana pun pada jalur memunculkan
++ `InapplicableSetting` sebelum perkakas apa pun berjalan.
+
+@ 0 4 0 0ab12d1e8ac2c3de1200bb0daabb914d
++ Menujukan pengaturan kepada format memungkinkan satu pengaturan mengonfigurasi beberapa tahap.
++ Level API Android adalah properti aplikasi, tetapi ia mengatur baik cara D8 melakukan
++ desugaring maupun apa yang dideklarasikan manifest. Jadi `apkOptions.minApi` berlaku untuk `Dex`
++ dan `Apk` sekaligus, dan diteruskan ke tipe konfigurasi masing-masing node. Kelompok pengaturan
++ lainnya adalah:
+
+% 2 1 0 076521c9ef69d9880ab6c6fb897e060e
+
+@ 0 7 0 129fcf56dd50a5dd079e89e7ccfdd453
++ column  Pengaturan
++ column  Mengonfigurasi
++ column  Berlaku untuk
++ row  `linkerOptions.checkIr`, `sourceMaps`, `esVersion.*`, `optimize.*`  linker Scala.js  setiap format yang dihasilkan linker Scala.js
++ row  `nativeOptions.gc.*`  garbage collector  biner native
++ row  `nativeOptions.mode.*`  mode build  biner native
++ row  `nativeOptions.lto.*`  optimisasi waktu penautan  biner native
+
+% 1 1 0 00c5073ab7a6f31419abb8bed06c25e3
+
+@ 0 2 0 0bc4b1a148567a5e184f4eb9f33844e5
++ Titik masuk juga bersifat ambien di sepanjang jalur dengan cara yang sama, dan setiap perkakas
++ menerapkan atau mengabaikannya sesuai tuntutan formatnya:
+
+% 2 1 0 0cfbb4e1ac3afced1bcd5430b4c16b26
+
+% 1 1 0 0879672f488bb99b0b24df0e8634226f
+
+@ 0 8 0 1a9b1bbb2f2c463e1b70e8b51e80d1f0
++ column  Titik masuk
++ row  `Artifact.Jar`  paling banyak satu, dicatat sebagai `Main-Class`-nya
++ row  `Shrunk`  berapa pun, masing-masing menjadi akar dari apa yang dipertahankan
++ row  `Shrunk.Jar`  paling banyak satu, dicatat sebagai `Main-Class`-nya
++ row  `Artifact.Binary`  tepat satu
++ row  `Apk`  tepat satu
++ row  `Js`, `Wasm`, `Wasi`  berapa pun, masing-masing dijalankan sebagai inisialisasi modul
++ row  `Library`, `Dex`  diabaikan, karena keduanya tidak mencatat titik masuk
+
+% 1 1 0 0a6d88949f840503018562e5181f59d9
+
+@ 0 1 0 00e1e667ba8ac71215259d511bfc1887
++ ### Penyusutan
+
+@ 0 4 0 13334c1ea02e331118c58c5cb1926ca1
++ JAR yang dapat dieksekusi yang dibuat melalui `jarEdges` memuat seluruh classpath: setiap kelas
++ dari setiap pustaka, baik dapat dijangkau aplikasi maupun tidak. `shrinkEdges` menambahkan
++ jalur yang hanya memuat apa yang dapat dijangkaunya. `Shrunk` adalah dunia tertutup berisi
++ classfile, yaitu kelas-kelas yang dijangkau titik masuk dan tidak ada yang lain, dan
++ `Shrunk.Jar` adalah JAR yang dapat dieksekusi dari dunia tertutup itu:
+
+% 2 1 0 138d05cbc961579703df9ad8790fb2ff
+
+% 3 1 0 0c362cee6644de03186d65fff7c52d91
+
+% 0 1 0 0730bd52f4dce4600ed4cd194424ad7f
+
+% 1 1 0 10940be9b50f47410278f07b5365260e
+
+% 2 1 0 11f508a1dc589c930cfb9bbc536e87e7
+
+% 0 1 0 0c68586cecbfd2eb0275b6e6f30c6210
+
+% 1 1 0 0c06c9464f17384c0e53ff4e747009ae
+
+% 0 1 0 0f6c67afaeef497616c9282890ff6bb7
+
+% 1 1 0 0f735ff2b8ce437813566305dbfe30ec
+
+% 2 1 0 1c7d41a1d3fb09c00b1a090168bcf61e
+
+@ 0 3 0 12eb73885909bea61f19aa333673f683
++ Jalurnya adalah `Classfile → Shrunk → Shrunk.Jar`, sehingga dunia tertutup ditulis di bawah
++ tujuan, di bawah `shrunk/`, dan JAR-nya dikemas dari sana. `shrinkEdges` menerima `Scalac` yang
++ mengompilasi kelas-kelas itu, karena ia mengompilasinya lagi.
+
+@ 0 7 0 1199e09ac4fb49b2035bf1b8e058f7ae
++ Perkakas yang menyusutkan bytecode harus diberi tahu tentang semua yang dibangkitkan kompiler:
++ penerus yang dimiliki sebuah kelas untuk metode-metode sebuah trait, bridge, field di balik
++ nilai lazy, sisi statis sebuah objek. Di sini penyusutan dilakukan lebih awal, pada TASTy yang
++ ditulis kompiler di samping setiap kelas. Kelas-kelas yang dikompilasi oleh kompiler ini
++ dikompilasi ulang dari TASTy itu, dan anggota yang tidak dijangkau apa pun dikeluarkan setelah
++ inlining dan sebelum fase-fase yang membangkitkan semua hal tadi, sehingga tidak ada satu pun
++ yang dibangkitkan untuk anggota yang tidak dipertahankan. Unit yang tidak dijangkau apa pun
++ tidak pernah dibaca, dan makro di dalamnya tidak pernah berjalan.
+
+@ 0 1 0 16647cf285cd8043115e9cea918c916c
++ Tiga jenis kelas membentuk dunia tertutup:
+
+% 2 1 0 1b4f21a3e931f92f1c7711c46d45b637
+
+@ 0 5 0 152cdee041f22ffe006b1fdaa061f8f8
++ column  Kelas
++ column  Perlakuan
++ row  dikompilasi oleh kompiler ini, dan dijangkau  dikompilasi ulang dari TASTy-nya, hanya dengan anggota yang dijangkau
++ row  dikompilasi oleh kompiler ini, dan hanya disebut sebagai tipe  ditulis sebagai cangkang: sebuah nama, flag-nya, dan induk-induknya
++ row  lainnya: Java, Kotlin, pustaka standar  disalin apa adanya, jika bytecode yang dipertahankan merujuknya
+
+% 1 1 0 15234f9800c066a2057a8b79b468c665
+
+@ 0 3 0 11b0439f3d43f1d9199eb493275dcdcc
++ Pustaka standar, dan pustaka Scala lain mana pun, diambil satu kelas demi satu kelas. Pustaka
++ tanpa TASTy diambil utuh begitu satu kelasnya dijangkau, karena pustaka semacam itu mungkin
++ memuat kelas-kelasnya sendiri berdasarkan nama, yang tidak tampak dari rujukan mana pun di dalam
++ bytecode.
+
+@ 0 1 0 08060bbf6492927218998d64ad7214bb
++ Yang tidak dapat dilihat analisis adalah apa yang dijangkau melalui refleksi, dan hal itu
++ diberitahukan dengan pengaturan:
+
+% 2 1 0 098cdb0529fccd461ed1c7e831aa2e33
+
+@ 0 7 0 1b8ca3fb3ac7fdc603237c3be11c42f1
++ column  Pengaturan
++ column  Efek
++ row  `shrinkOptions.keep(pattern)`  kelas yang cocok dipertahankan beserta setiap anggotanya
++ row  `shrinkOptions.pin(pattern)`  unit yang kelas tingkat atasnya cocok disalin apa adanya, beserta semua yang dirujuknya
++ row  `shrinkOptions.services(false)`  implementasi yang dinamai berkas `META-INF/services` tidak lagi menjadi titik masuk
++ row  `shrinkOptions.fine(true)`  pustaka tanpa TASTy juga diambil satu kelas demi satu kelas
++ row  `shrinkOptions.name(name)`  nama berkas JAR
+
+% 1 1 0 0648bc630bf5b04a1cbb396b3780e552
+
+@ 0 4 0 06eb46f93a5067c112d2d4e52a8a41a4
++ Dalam sebuah pola, `*` mewakili bagian dari nama dan `**` mewakili sejumlah paket berapa pun,
++ sehingga `com.example.plugins.**` cocok dengan setiap kelas di bawah paket itu. Kelas yang
++ disebut dalam pemanggilan `Class.forName` literal yang dijangkau dipertahankan tanpa perlu
++ diminta, demikian pula anggota yang dipanggil melalui tipe struktural, berdasarkan namanya.
+
+@ 0 1 0 0beb6d56e5c481c40f206f0d64d6b99f
++ Di luar toolchain, sebuah `Shrink` melakukan hal yang sama pada classpath apa pun, dan
++ melaporkan apa yang dilakukannya:
+
+% 2 1 0 15aba3d434f49f010d73a9b8d3ad8da0
+
+% 0 1 0 19bc8b2637cfe4261d59d200138434dc
+
+% 1 1 0 064fdea89c35c1910448b864df137649
+
+@ 0 4 0 0e3aa7c3462945a41ff3ad410a94d97a
++ Di sini `report.kept` adalah jumlah kelas di dunia tertutup dan `report.classes` jumlah kelas di
++ classpath, `report.read` adalah jumlah unit yang dikompilasi ulang dari `report.units` yang
++ mungkin dikompilasi ulang, dan `report.why(fqcn"scala.Option")` adalah rantai kelas, yang
++ masing-masing merujuk kelas sebelumnya, yang menyebabkan sebuah kelas dipertahankan.
+
+@ 0 5 0 109fcbefee4f30860da199cabf24cd9c
++ Dunia tertutup diperiksa sebelum ditulis. Rujukan dari apa pun yang dipertahankan ke anggota
++ yang telah dihapus ditemukan dua kali, di pohon-pohon kompiler sebelum bytecode apa pun
++ dibangkitkan dan di bytecode sesudahnya, dan memunculkan `Shrink.Error` yang menyebut kedua
++ ujungnya; apa yang semula akan menjadi `NoSuchMethodError` saat aplikasi berjalan menjadi galat
++ saat aplikasi di-build. Unit yang tidak dapat dikompilasi ulang di-pin, dan `report.notes`
++ menyatakan alasannya.
+
+@ 0 5 0 1b5224c8db8189af07cfd52148cf6796
++ Apa yang dilihat refleksi dari sebuah kelas berubah karena kelas itu disusutkan, sebagaimana
++ mestinya. Kelas yang kehilangan anggota memiliki `serialVersionUID` bawaan yang lain, sehingga
++ kelas yang instansnya ditulis oleh satu build dan dibaca oleh build lain sebaiknya diberi
++ nilai itu secara eksplisit dengan `@SerialVersionUID`; di dalam satu dunia tertutup, serialisasi tidak
++ terpengaruh. Kelas dan metode yang didaftar refleksi adalah yang dipertahankan, dan signature
++ generik dapat menyebut kelas yang tidak dipertahankan.
+
+@ 0 5 0 1afd43078992b7bb10ab11e6ef80aa8b
++ Ada dua hal di luar jangkauannya. Kode yang dikompilasi pada waktu eksekusi, oleh kompiler
++ staging, membutuhkan TASTy dari semua yang dirujuknya, yang tidak dimuat dunia tertutup, sehingga
++ kelas-kelas yang dipakainya harus di-pin dan TASTy-nya diberikan secara terpisah. Selain itu,
++ kompilasi ulang berjalan dengan satu set opsi untuk seluruh classpath: milik Soundness sendiri,
++ ditambah opsi milik `Scalac`, meskipun apakah setiap unit sudah melalui pemeriksaan capture
++ dibaca dari TASTy-nya.
+
+@ 0 1 0 01a5a5745bc1e2061fc4144095fb09d6
++ ### Komponen WASI
+
+@ 0 7 0 1faec297f4216ce214db6dd5edbf759b
++ Komponen WASI adalah `Wasi(Wasi.Version.Wasip2)`: `*.wasm` model komponen yang impor dan
++ ekspornya dideskripsikan oleh WIT. Komponen ini memiliki dua prasyarat di luar linker, dan
++ penyedia sisinya menuntut keduanya, sehingga sisi tanpa keduanya tidak dapat dikonstruksi.
++ `WasiToolchain` adalah bukti bahwa perkakas native yang dipanggil oleh proses penautan,
++ `wasm-tools` dan fork scala-wasm dari `wit-bindgen`, tersedia, dan hanya diperoleh melalui
++ konstruktor pemeriksa `WasiToolchain()`. `Wasi.World` menyebut direktori paket WIT dan world yang
++ menjadi sasaran penautan:
+
+% 2 1 0 1ce69b7caf901814093f7a8f6ae5382d
+
+% 0 1 0 0daaf1540ba5303c04cc1b680558d6fc
+
+% 0 1 0 17099b064064fab80e8eada9e3131d6c
+
+% 0 1 0 1d3efac76d8a78a11ea178644c0b544c
+
+% 0 1 0 11827c6dcd4e11c816c782af0ecdcf0c
+
+% 0 1 0 122be381deb3ea3e071349aa600f4a8c
+
+% 0 1 0 1516e59fa6995b260ab0dcb61db42036
+
+% 0 1 0 0ef9d386219041e1118997911b705766
+
+% 1 1 0 093bf00f9e8f39c60e669ba07eb1726f
+
+@ 0 1 0 0a9d32e8653f852a05bca5d6efb22b44
++ Generasi WASI adalah node terpisah, karena generasi menentukan ABI sebuah artefak:
+
+% 2 1 0 08ad8290ed7b146d1999ae56c479f33d
+
+@ 0 6 0 138103b2dda9f41111506de58f826e0d
++ column  Generasi
++ column  Antarmuka
++ column  Dapat dihasilkan
++ row  `Wasi.Version.Wasip1`  antarmuka syscall datar bergaya libc pada modul inti  tidak
++ row  `Wasi.Version.Wasip2`  model komponen  ya
++ row  `Wasi.Version.Wasip3`  model komponen dengan asinkronisitas native  tidak
+
+% 1 1 0 1ffd084c60a1eeb00a9bbc8bebd4e3f2
+
+@ 0 2 0 05d7353a8c9e6d8c0ce2341d56843a86
++ Meminta generasi yang tidak memiliki sisi penghasilnya memunculkan `NoPath`, dan tidak diam-diam
++ menghasilkan sesuatu yang lain.
+
+@ 0 3 0 1c815e332ac786900b6513387d2022b2
++ Membungkus komponen sebagai artefak OCI adalah sisi tambahan, `Wasi(Wasip2) → OciImage`, dan
++ bukan sesuatu yang diketahui oleh penautan komponen. Jalurnya menyusun keduanya. `Js(module)` dan
++ `Wasm` sama sekali tidak membutuhkan perkakas native, karena linker-nya adalah pustaka JVM biasa.
+
+@ 0 1 0 002a80955e48dab10d44acf1368cca5d
++ ### Biner native
+
+@ 0 3 0 029ffa58de176bcc0048af32a7e6fe24
++ Sisi-sisi native memanggil `clang` dan `clang++` di shell. `nativeEdges` memeriksa keberadaan
++ keduanya sekali, dan memunculkan `Toolchain.Error` jika salah satunya tidak ada. Ia menerima
++ triple-triple yang menjadi sasaran, dan secara bawaan memakai triple milik host build itu
++ sendiri:
+
+% 2 1 0 0557d5f000dec0e111eca217b2be3cb8
+
+% 0 1 0 11eb61515f171dc112264d9bc53da98c
+
+% 0 1 0 02d5a70498b737420f483c7f26f79bc1
+
+% 0 1 0 0048018eafa33aea1d9ccfd148f535da
+
+% 0 1 0 0bced7ddaff379f80e74b967532c2568
+
+% 0 1 0 1ad1bd2349d024ea16d5e575b3749768
+
+% 1 1 0 1dfdeee7c251bd170f4d65842be40513
+
+% 0 1 0 0b3be89f7c8960750569d87e2906d9c9
+
+% 1 1 0 0a86fa864997842d0ca5a26ab988e246
+
+% 2 1 0 1b7878d722d63c761a3a0e02fade2ae6
+
+@ 0 3 0 07253a8ee0efdd6b162f5055daf09253
++ Setiap triple adalah node tersendiri, yang ditampilkan sebagai target triple LLVM seperti
++ `aarch64-apple-darwin` atau `x86_64-unknown-linux-gnu`. Sasaran selain host build membutuhkan
++ toolchain C yang dapat melakukan kompilasi silang ke sasaran itu.
+
+@ 0 1 0 11f492d6c84113ae0a11967989712c99
++ ### Bahasa lain
+
+@ 0 3 0 0626b95806221dd412bf16992e22c795
++ `Javac` mengompilasi kode sumber Java melalui bentuk API yang sama. Perkakas yang
++ mengorkestrasi kompilasi tidak berganti idiom dari satu bahasa ke bahasa lain, dan aplikasi
++ campuran Scala dan Java ditautkan menjadi satu artefak.
+
+@ 0 3 0 119a952ade3c916a10dc1ea3e517ffb3
++ `Kotlinc` melakukan hal yang sama untuk Kotlin. Ia diparameterisasi dengan versi bahasa yang
++ menjadi sasarannya, dan opsi-opsinya, seperti `-Werror`, `-jvm-target`, dan mode API eksplisit,
++ berada di bawah `kotlincOptions` dan diperiksa terhadap versi dengan cara yang sama:
+
+% 2 1 0 0166d07ffe96e9b71f7ae3a5932e01ca
+
+% 0 1 0 03e8659c168c9a0d1037b5d6d0d0f009
+
+% 0 1 0 07b6c1ffaed6afc915b342bd05d2baf6
+
+% 0 1 0 1b39bdfdff5569ed0f625e4955a7f25f
+
+% 0 1 0 06aecee2de532b0314804e82a98650fc
+
+% 1 1 0 17420239b0bb98a002b0ac481f3bf3c1
+
+@ 0 5 0 0b69c74cab7e93b40888ac033c477da3
++ Kompiler Kotlin membaca kode sumbernya dari disk, sehingga kode sumber ditulis ke direktori
++ sementara, yang dihapus ketika kompilasi berakhir. Sebuah diagnostik tetap menyebut kode sumber
++ sebagaimana diberikan, bukan berkas tempat ia ditulis. Pustaka standar Kotlin tidak pernah
++ disertakan secara tersirat. Seperti setiap entri classpath lainnya, pustaka itu diberikan secara
++ eksplisit. Keluarannya berupa classfile, yang dapat ditautkan seperti artefak classfile mana
++ pun, termasuk `Dex` atau `Apk`.
+
+@ 0 3 0 1daf64c42f8234be1f77a4d9a402f940
++ Seperti kompiler Scala di balik `Scalac`, kompiler Kotlin sendiri adalah dependensi khusus
++ kompilasi. Perkakas yang menjalankannya menaruh `kotlin-compiler-embeddable` di classpath waktu
++ eksekusinya sendiri, dan memilih versi yang ingin dijalankannya alih-alih mewarisinya.
+
+@ 0 2 0 0e02a785f263902918a70a6087dd21cc
++ Memanggil *ke dalam* pustaka Kotlin yang sudah dikompilasi sama sekali tidak membutuhkan
++ kompilasi. Deklarasinya dibaca dari classfile-nya, sebagaimana dijelaskan dalam
++ [interoperabilitas asing](foreign-interop.md).
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### Terkait
+
+@ 0 8 0 0552d718685b09f319690869e8208066
++ - [Staging](staging.md) mengompilasi kode ber-quote dengan `Scalac` dan menjalankannya di tempat
++   lain.
++ - [Classpath](classpath.md) menjelaskan classpath yang dibaca dan dihasilkan sebuah kompilasi.
++ - [Pengemasan](packaging.md) menjelaskan berkas JAR dan arsip lain yang ditulis sebuah
++   toolchain.
++ - [Graf](graphs.md) menjelaskan `Dag`, yang merupakan wujud sebuah `Toolchain`.
++ - [Interoperabilitas asing](foreign-interop.md) memanggil ke dalam Kotlin yang sudah
++   dikompilasi dan bahasa lainnya.
++ - [Konkurensi](concurrency.md) menjelaskan `supervise`, tempat sebuah kompilasi berjalan.
++ - [Kontainer](docker.md), [metaprogramming](metaprogramming.md), dan
++   [penyorotan sintaks](syntax-highlighting.md) memakai keluaran dan model kompiler.

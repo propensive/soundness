@@ -1,0 +1,52 @@
+jiku 2 language
+
+% 0 1 0 1ad340d1437ff1b107d49cc79e81bbde
+
+@ 0 1 0 14537c6bfcf2a0de0514d9749caa092c
++ Dimunculkan ketika data tidak dapat didekompresi.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Penyebab
+
+@ 0 3 0 0327e6566433932e0540a031b1f0a18f
++ Dekompresor membaca byte yang mengaku berada dalam suatu format: gzip, zlib, deflate, XZ, LZMA2,
++ Brotli, atau LZW. Galat ini melaporkan byte yang tidak sesuai dengan yang dituntut format tersebut.
++ Pesannya adalah `the data could not be decompressed because $reason`.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Varian
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 3 0 17c5dabcf166ec4616e8785a29a4a26d
++ column  Kode
++ column  Alasan
++ column  Pesan
+
+% 0 1 0 05695b5272e1983702f865e1ea95ba9c
+
+% 0 1 0 074a36b3a231c9e711ee918ac51897ee
+
+% 0 1 0 1910a4f984f364521dba7cc63ff52724
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Penyelesaian
+
+@ 0 3 0 1ac089d52b8b92d51c4753d3300da32a
++ `Corrupt` paling sering berarti data tersebut memang tidak pernah berada dalam format yang
++ disebutkan: teks yang diberikan kepada `decompress[Gzip]`, atau stream zlib yang dibaca sebagai
++ deflate mentah. Periksa dalam format apa data tersebut. Jika tidak, data tersebut telah rusak, dan
++ harus didapatkan kembali.
+
+@ 0 3 0 12cb72948ce6e9851ffaeb968a339753
++ `Truncated` berarti data berhenti di tengah jalan, seperti halnya unduhan yang terputus.
++ `Unsupported` berarti data berada dalam format tersebut, tetapi menggunakan bagian format yang
++ tidak diimplementasikan, seperti filter XZ selain LZMA2.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Lihat juga
+
+@ 0 1 0 0b4735d624a35d4b0178b59b6a64869b
++ - Sumber: `lib/pneumatic/src/core/pneumatic.Compression.scala`

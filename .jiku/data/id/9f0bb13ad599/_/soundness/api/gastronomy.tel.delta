@@ -1,0 +1,14 @@
+jiku 2 language
+
+% 0 2 0 13cb20562ad12b90122b786e4aeea2b0
+
+@ 0 9 0 08fae36999e3381915e6efdc9645d2ff
++   entry .sha2_224   `0x1013`, `sha2-224`: varint dua byte dalam amplop
++   entry .blake3   `0x1e`, `blake3`: entri draf dalam tabel, tetapi tidak ambigu dan diimplementasikan secara luas
++   entry .md5   `0xd5`, `md5`: entri draf dalam tabel
++   entry .name   nama terdaftar dari kode yang dikenal pustaka ini, atau `Unset`
++       `Multicodec.name(0x12)` adalah `t"sha2-256"`; `0x00` adalah `identity`. Kode di luar set di
++       atas sah dan dapat direpresentasikan dalam `Multihash`, tetapi tidak memiliki nama di sini.
++   entry .apply   `Multicodec[algorithm](code, name)`: instans untuk algoritme buatan sendiri
++   entry #code   kode multicodec algoritme, sebagaimana terdaftar dalam tabel multiformats
++   entry #name   nama multicodec terdaftar algoritme, seperti `sha2-256`

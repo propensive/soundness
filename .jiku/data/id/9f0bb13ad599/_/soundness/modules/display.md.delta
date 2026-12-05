@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 8 0 1431c98063de65a00a71fea57e055f77
++ column  Dicoba
++ column  Tampilan
++ row  1  instans `Inspectable` milik tipe itu sendiri
++ row  2  instans `Encodable in Text`-nya, di antara `⸤` dan `⸥`
++ row  3  instans `Showable`-nya, di antara `⸢` dan `⸣`
++ row  4  untuk `Optional`, nilai yang dipegangnya, di antara `｢` dan `｣`, atau `○` bila tidak diisi
++ row  5  tampilan struktural yang diderivasi dari bentuknya
++ row  6  tampilan upaya terakhir, `toString`-nya di antara `“` dan `”`
+
+@ 0 2 0 00ab82423b62806a0907786a980e61f6
++ Tanda kurung itu menandai tampilan yang dipinjam dari typeclass lain, atau dari `toString`, dan
++ bukan milik tipe itu sendiri.

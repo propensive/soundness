@@ -1,0 +1,777 @@
+jiku 2 language
+
+@ 0 1 0 1a36bab86e4429c305e66f2f23460bbd
++ info   warna dalam setiap model — sRGB, HSL, HSV, CIELAB, XYZ, CMY, CMYK — dikonversi, dicampur, disesuaikan, dan dikemas
+
+@ 0 6 0 14996bf8010acdd104eab89b2ad61e90
++     _Iridescence_ merepresentasikan warna dalam model mana pun yang sesuai dengan tugasnya —
++     `Srgb` untuk layar, `Cielab` untuk jarak perseptual, `Hsl` atau `Hsv` untuk penyesuaian
++     yang intuitif, `Cmy` dan `Cmyk` untuk cetak, `Xyz` sebagai pusat yang tidak bergantung
++     pada perangkat — dan mengonversi di antaranya dengan satu metode, `to[Model]`. Setiap
++     model adalah tipenya sendiri, sehingga kompiler mengetahui model sebuah nilai, dan
++     konversi yang bergantung pada kondisi pengamatan tidak dapat ditulis tanpa `Colorimetry`
++     dalam cakupan yang menyatakan iluminannya.
+
+@ 0 7 0 1149cd0e913493ba174e1dafa9e3328e
++     Di sekitarnya: 141 `WebColors` bernama; `rgb"#abcdef"`, literal heksadesimal yang
++     diperiksa saat kode dikompilasi, yang menghasilkan `Chroma` bilangan bulat yang diharapkan
++     terminal dan dikonversi menjadi `Color in Srgb` dengan `color`; pencampuran, berpasangan
++     dengan `mix` atau berdasarkan bagian dengan aritmetika `Daub` (`5*Red + 3*Yellow`) di bawah
++     mode campuran yang diimpor dari `mixing`; `Theme` dan `Palette` untuk himpunan warna yang
++     terkoordinasi, dengan Solarized bawaan dan dipilih oleh `luminosity`; dan `Pixel[layout]`,
++     warna yang dikemas ke dalam bilangan bulat dalam tata letak kanal apa pun, dengan `Rgb12`
++     dan `Rgb32` untuk dua pengemasan tetap.
+
+@ 0 1 0 0b0d4dc9c30d45bf017052a16342fbee
++ entry .Color   warna dalam suatu model, dikonversi ke model lain dengan `to[Model]`
+
+@ 0 5 0 0657368ab4c6e5fb1271eafc2c329d90
++       Trait yang diperluas oleh setiap model warna. Anggota tipe `Form` milik sebuah `Color`
++       adalah modelnya sendiri, dan `to[Model]` mengonversinya melalui instans `Perceptual` dari
++       `Form` ke `Model`, yang ditemukan di objek pendamping (companion) kedua model tersebut.
++       Ejaan berpreposisi `Color in Srgb` menyebut warna yang `Form`-nya adalah `Srgb`, dan
++       merupakan tipe yang dimiliki entri `WebColors` dan peran `Palette`; sebuah `Srgb` konkret
++       adalah salah satunya.
+
+@ 0 3 0 07cff04bc9efdd1103195184bd98191b
++       Sebuah warna bersifat `Pure`: ia tidak memegang kapabilitas apa pun, sehingga dapat
++       disimpan dan dibagikan dengan bebas. Setiap warna bersifat `Chromatic` (`.chromatic`),
++       sehingga diterima di mana pun terminal atau citra membutuhkan `Chroma`, dan `n*color`
++       mengangkatnya menjadi `Daub` sebanyak `n` bagian untuk pencampuran.
+
+@ 0 18 0 095e78863339f17d022d9ebe5c5b0d2d
++   entry .chromatic   warna apa pun yang memiliki konversi ke `Srgb` bersifat `Chromatic`: `Chroma` 24-bit untuk terminal dan citra
++       Mengonversi ke `Srgb` dan menskalakan setiap kanal ke `0`–`255`, dengan pemotongan
++       (`0.5` menjadi `127`). Inilah yang memungkinkan `e"${WebColors.Red}(text)"` mewarnai teks
++       terminal, dan `Fg(WebColors.Red)` menerima warna secara langsung. `Pixel#chroma` justru
++       membulatkan, sehingga warna yang dikemas lalu dibongkar dapat berbeda satu dari ini pada
++       sebuah kanal.
++   entry .multiplicable   `parts*color` untuk sebuah `Double`: `Daub` berisi sebanyak itu bagian warna tersebut
++       Instans `Multiplicable` berada di sini, bukan di objek pendamping (companion) `Daub`,
++       karena `Daub` hanya muncul pada hasilnya: cakupan implisit dari `0.5*WebColors.Red`
++       dibangun dari `Double` dan tipe warna tersebut. Sebuah `Color in Srgb` dan `Srgb` polos
++       sama-sama terangkat menjadi `Daub[Srgb]` yang sama, sehingga keduanya dapat dijumlahkan
++       satu sama lain.
++   entry .wholeMultiplicable   `parts*color` untuk sebuah `Int`: `Daub` berisi sebanyak itu bagian warna tersebut
++       `5*WebColors.Red` adalah lima bagian merah. Jumlah bagian hanya berarti ketika
++       daub-daub dijumlahkan.
++   entry #Form   model milik warna itu sendiri: `Srgb` untuk sebuah `Srgb`, dan seterusnya
++   entry #to   warna yang dikonversi ke model lain: `color.to[Cielab]`
++       Membutuhkan instans `Form is Perceptual in Model`, yang disediakan objek pendamping
++       (companion) untuk setiap pasangan, dan untuk `Srgb`, `Xyz`, atau `Cielab` sebagai sumber
++       atau tujuan (selain `Xyz` ke `Srgb`) sebuah `Colorimetry` dalam cakupan. Mengonversi
++       warna ke modelnya sendiri adalah identitas. Hasilnya adalah tipe konkret tujuan,
++       sehingga `to[Hsl].rotate(…)` dapat dirangkai.
+
+@ 0 1 0 16299ac6114d4b0e0e36b0abd3a0900e
++ entry .Srgb   warna sebagai pecahan merah, hijau, dan biru dari intensitas penuh, model layar
+
+@ 0 4 0 15be838fce13c0811aa7ca0d4bedd58f
++       `Srgb(red, green, blue)`, masing-masing dalam `0`–`1`. Model yang menjadi jalur
++       konversi semua model lain: instans `Chromatic` menampilkan warna dengan mengonversi ke
++       sini, `Palette` dan `Spectrum` membandingkan warna di sini, dan `WebColors`
++       didefinisikan di sini. Gamma sRGB standar diterapkan dalam perjalanan ke `Xyz`, dengan
++       primer D65.
+
+% 0 1 0 19ee7d09db08dd6b0f30b2fe11a164fd
+
+@ 0 14 0 1285e6e2de2996c90f1a32852574e74d
++   entry .xyz   `Srgb` ke `Xyz`: melinearkan setiap kanal dan menerapkan matriks sRGB; membutuhkan `Colorimetry`
++   entry .cielab   `Srgb` ke `Cielab`, melalui `Xyz`; membutuhkan `Colorimetry`
++   entry .cmy   `Srgb` ke `Cmy`: komplemen setiap kanal
++   entry .cmyk   `Srgb` ke `Cmyk`, melalui `Cmy`
++   entry .hsl   `Srgb` ke `Hsl`: hue sebagai `Angle` pada lingkaran warna, saturasi, dan kecerahan
++       Abu-abu (semua kanal sama) memiliki hue `0` dan saturasi `0`.
++   entry .hsv   `Srgb` ke `Hsv`: hue sebagai `Angle`, saturasi, dan value (kanal yang paling terang)
++   entry #red   kanal merah, `0`–`1`
++   entry #green   kanal hijau, `0`–`1`
++   entry #blue   kanal biru, `0`–`1`
++   entry #mix   warna ini dan warna lain, dicampur kanal demi kanal dalam suatu rasio
++       `mix(that, ratio)` adalah `(1 - ratio)` dari warna ini dan `ratio` dari `that` pada setiap
++       kanal, sehingga `mix(that)` (rasio `0.5`) adalah rata-ratanya, `mix(that, 0)` adalah warna
++       ini, dan `mix(that, 1)` adalah warna yang lain. Ini adalah campuran nilai layar;
++       `Cielab#mix` mencampur apa yang dipersepsikan mata.
+
+@ 0 1 0 1efe20d12e9df92f03bca4134cb3ad98
++ entry .Hsl   warna sebagai hue, saturasi, dan kecerahan: model untuk menyesuaikan warna
+
+@ 0 5 0 1ece9779724b739c0cf4f70d7da9b432
++       `Hsl(hue, saturation, lightness)`, dengan hue berupa `Angle` — sebuah titik pada
++       lingkaran warna, sehingga satuannya dituliskan (`208.8.deg`, `π.rad`) alih-alih diasumsikan
++       — dan dua lainnya dalam `0`–`1`. Metode-metodenya adalah penyesuaian yang biasa dicari
++       orang: `rotate` hue, `saturate` atau `desaturate`, `lighten` atau `darken`, mengambil
++       `complement`. Konversikan ke `Hsl`, sesuaikan, lalu konversikan kembali.
+
+@ 0 15 0 0bf73bbc5ad20f271e9faeba0f2f3344
++   entry .perceptual   `Hsl` ke `Srgb`
++   entry #hue   hue, sebagai `Angle` mengelilingi lingkaran warna
++   entry #saturation   saturasi, `0` (abu-abu) hingga `1` (murni)
++   entry #lightness   kecerahan, `0` (hitam) hingga `1` (putih)
++   entry #saturate   hue dan kecerahan yang sama pada saturasi penuh
++   entry #desaturate   kecerahan yang sama tanpa saturasi: abu-abu
++   entry #rotate   hue yang diputar sebesar suatu sudut, dibungkus ke nilai prinsipalnya
++       `rotate(360.deg)` membiarkan hue tidak berubah, dan putaran mundur yang melewati nol
++       terbungkus ke puncak lingkaran; putaran yang tepat berakhir di nol bernilai `0`, bukan
++       satu putaran penuh.
++   entry #complement   hue yang diputar setengah lingkaran: `rotate(180.deg)`
++   entry #pure   hue pada saturasi penuh dan kecerahan tengah: warna paling murni dari hue tersebut
++   entry #lighten   kecerahan yang digeser sebagian jalan menuju `1`
++       `lighten(0.5)` pada kecerahan `0.4` menghasilkan `0.7`; `lighten(1)` adalah putih.
++   entry #darken   kecerahan yang digeser sebagian jalan menuju `0`
++       `darken(0.5)` pada kecerahan `0.4` menghasilkan `0.2`; `darken(1)` adalah hitam.
+
+@ 0 1 0 02f86f0f270cccf717a4eda46ff81b5a
++ entry .Hsv   warna sebagai hue, saturasi, dan value, dengan tint, shade, dan tone
+
+@ 0 14 0 18dd052dd283bc0604ffa4c7070af825
++   entry .perceptual   `Hsv` ke `Srgb`
++   entry #hue   hue, sebagai `Angle`
++   entry #saturation   saturasi, `0`–`1`
++   entry #value   value: intensitas kanal yang paling kuat, `0`–`1`
++   entry #saturate   hue dan value yang sama pada saturasi penuh
++   entry #desaturate   value yang sama tanpa saturasi
++   entry #rotate   hue yang diputar sebesar suatu sudut, dibungkus ke nilai prinsipalnya
++   entry #complement   hue yang diputar setengah lingkaran
++   entry #pure   hue pada saturasi penuh dan value penuh
++   entry #shade   warna yang digelapkan: value diskalakan dengan `1 - black`
++       `shade(0)` adalah warna yang tidak berubah; `shade(1)` memiliki value `0`.
++   entry #tint   warna yang diputihkan: saturasi diskalakan dengan `1 - white`
++       `tint(0)` adalah warna yang tidak berubah; `tint(1)` memiliki saturasi `0`.
++   entry #tone   `shade(black)` lalu `tint(white)`
+
+@ 0 1 0 12ee962371cecf7915cf81a05b263200
++ entry .Cielab   CIE L*a*b*: model tempat jarak antarwarna sesuai dengan seberapa berbeda tampaknya
+
+@ 0 7 0 1d326111cff3ef550eb3ac3314774b88
++       `Cielab(lightness, greenRed, blueYellow)`: L* dari `0` (hitam) hingga `100` (putih),
++       dan dua sumbu lawan, a* (`greenRed`, negatif ke arah hijau) dan b* (`blueYellow`, negatif
++       ke arah biru), masing-masing kira-kira `-128`–`127`. Ruang ini dibangun agar jarak yang
++       sama berpadanan dengan perbedaan yang dipersepsikan sama, yang diukur oleh `#delta`:
++       delta yang kecil berarti dua warna sulit dibedakan. Ini adalah model yang tepat untuk
++       memilih warna latar depan yang mudah dibaca di atas sebuah latar belakang, di mana jarak
++       RGB mentah menyesatkan, dan `#mix` di sini memberikan titik tengah yang lebih alami
++       daripada mencampur nilai layar.
+
+@ 0 8 0 0097a1f38d14aa291b72ac14c3f31283
++   entry .xyz   `Cielab` ke `Xyz`, relatif terhadap putih acuan 2° dari `Colorimetry`
++   entry .srgb   `Cielab` ke `Srgb`, melalui `Xyz`; membutuhkan `Colorimetry`
++   entry #lightness   L*: `0` hitam hingga `100` putih
++   entry #greenRed   a*: negatif ke arah hijau, positif ke arah merah
++   entry #blueYellow   b*: negatif ke arah biru, positif ke arah kuning
++   entry #delta   jarak Euklides ke warna lain pada ketiga sumbu: ΔE*ab
++   entry #mix   warna ini dan warna lain, dicampur pada ketiga sumbu dalam suatu rasio
++       `mix(that)` adalah titik tengahnya; `mix(that, ratio)` adalah sejauh `ratio` menuju `that`.
+
+@ 0 1 0 104acb10326818a909e5f1dd719bf4b4
++ entry .Cmy   warna sebagai sian, magenta, dan kuning: komplemen subtraktif dari sRGB
+
+@ 0 1 0 1db4be1f535ca35b0c8831e5a36cb3d2
++ entry .Cmyk   warna sebagai sian, magenta, kuning, dan key (hitam): model pencetak
+
+@ 0 1 0 030693afa02fc5b70008fc2dd47ea127
++ entry .Perceptual   typeclass konversi antarmodel warna: `Form is Perceptual in Model`
+
+@ 0 7 0 056b2d93667e88eb0fd209d04154ed9e
++       `color.to[Model]` men-summon sebuah `color.Form is Perceptual in Model` dan memanggil
++       `#convert`-nya. Instans dideklarasikan di objek pendamping (companion) model asal
++       konversinya (`Srgb.hsl`, `Cielab.xyz`, …), sehingga ter-resolve tanpa impor; model baru
++       bergabung ke pustaka dengan memperluas `Color` dengan `type Form = NewModel` dan
++       mendeklarasikan sebuah `Perceptual` ke dan dari `Srgb` di objek pendampingnya. Instans
++       `identity` milik objek pendamping membuat konversi warna ke modelnya sendiri tanpa
++       biaya, dan `Daub.perceptual` memungkinkan sebuah daub dikonversi sebagai warna yang
++       dikandungnya.
+
+@ 0 10 0 0549d96cc1dd06d512af7293d0210f96
++   entry .identity   warna apa pun dikonversi ke modelnya sendiri tanpa perubahan
++   entry .unconverted   tidak pernah ditemukan: membatalkan kompilasi, sambil menjelaskan mengapa sebuah model tidak dikonversi ke model lain
++       Sebuah `transparent inline given` yang ditandai `@scala.annotation.internal.diagnostic`,
++       kandidat untuk setiap konversi yang dicari. Makronya selalu membatalkan kompilasi:
++       dengan saran untuk mengimpor sebuah `Colorimetry`, jika konversinya ke atau dari
++       `Cielab` atau `Xyz` dan tidak ada yang berada dalam cakupan, dan jika tidak, dengan
++       _there is no conversion from a `Hsl` to a `Cmyk`_. Dengan opsi kompiler
++       `-Zdiagnostic-givens`, itulah yang dilaporkan kompiler.
++   entry #Self   model asal konversi
++   entry #Form   model tujuan konversi
++   entry #convert   konversinya, dari warna `Self` ke warna `Form`
+
+@ 0 1 0 1ec709b35293c9240ff83fd3bef1f12b
++ entry .Blendable   typeclass model yang warnanya digabungkan koordinat demi koordinat
+
+@ 0 7 0 12581a1d68fd61310d225e485a05561b
++       Pencampuran bekerja satu koordinat pada satu waktu, sehingga sebuah model cukup
++       menyatakan bagaimana operasi titik demi titik atas koordinat-koordinatnya membangun
++       kembali sebuah warna: `#zip(left, right, operation)`. Penjumlahan `Daub` membutuhkannya,
++       bersama dengan sebuah mode `Mixing`. `Srgb`, `Cmy`, `Cmyk`, `Cielab`, dan `Xyz` memiliki
++       instans di objek pendamping (companion); `Hsl` dan `Hsv` sengaja tidak memilikinya,
++       karena hue-nya adalah sudut pada lingkaran dan merata-ratakan dua hue per koordinat akan
++       mengambil jalan memutar yang panjang setiap kali pasangan itu mengapit nol — dua merah
++       akan menghasilkan sian.
+
+@ 0 7 0 1a8ecc60ecb3d5f31a8760ccd0309b0d
++   entry .srgb   `Srgb` dicampur pada merah, hijau, dan biru
++   entry .cmy   `Cmy` dicampur pada sian, magenta, dan kuning
++   entry .cmyk   `Cmyk` dicampur pada sian, magenta, kuning, dan key
++   entry .cielab   `Cielab` dicampur pada L*, a*, dan b*
++   entry .xyz   `Xyz` dicampur pada X, Y, dan Z
++   entry #Self   model yang warnanya dicampur
++   entry #zip   dua warna yang digabungkan oleh fungsi yang diterapkan pada setiap pasangan koordinat
+
+@ 0 5 0 1a8b3ee75fcafe6b138cb52634dd34f3
++       Objek pendamping (companion) ini sengaja tidak memiliki instans bawaan: mode yang dapat
++       dicapai melalui cakupan implisit akan ditemukan setiap kali mode yang diimpor tidak
++       berlaku, sehingga mencampur CIELAB di bawah `import mixing.multiplyMixing` akan diam-diam
++       beralih ke campuran proporsional alih-alih ditolak. Mode selalu disebutkan melalui impor
++       dari `mixing`. Satu-satunya given milik objek pendamping ini, `unmixed`, bukanlah
++       instans: ia tidak pernah ditemukan.
+
+@ 0 5 0 1e7eafb0048151d50c556f60f54ba73d
++   entry .unmixed   tidak pernah ditemukan: membatalkan kompilasi, sambil menjelaskan mengapa tidak ada mode campuran yang berlaku pada sebuah model
++       Sebuah `transparent inline given` yang ditandai `@scala.annotation.internal.diagnostic`.
++       Untuk model yang tidak `Tonal`, seperti `Cielab`, ia menyatakan bahwa satu-satunya mode
++       campuran adalah `mixing.proportionalMixing`; untuk model yang bersifat demikian, ia menyatakan
++       bahwa sebuah mode harus diimpor dari `mixing`.
+
+@ 0 1 0 18d8e9c5fa29444709769d9fe3933b5f
++ entry .Daub   sejumlah cat: sebuah warna beserta jumlah bagiannya yang masuk ke dalam campuran
+
+@ 0 5 0 147f3a5b8496e19c0ae7401e9fce043d
++       `5*WebColors.Red` adalah `Daub[Srgb]` berisi lima bagian merah (melalui
++       `Color.wholeMultiplicable`, atau `Color.multiplicable` untuk sebuah `Double`). Sebuah
++       daub sendiri adalah `Color` — lima bagian merah tetaplah merah — sehingga ekspresi seperti
++       `5*Red + 3*Yellow` dikonversi, ditampilkan, dan diukur seperti warna mana pun, dan
++       `#parts` hanya berarti ketika daub lain ditambahkan kepadanya. Penjumlahan membutuhkan
++       model yang `Blendable` dan sebuah mode `Mixing` yang diimpor dari `mixing`.
+
+@ 0 6 0 073133f870bd6cc81d9c24603df32e20
++       Bagian adalah proporsi, sehingga `5*Red + 3*Yellow` dan `50*Red + 30*Yellow` adalah warna
++       yang sama, dan daub ketiga ditimbang terhadap total sejauh ini, bukan terhadap
++       tetangganya: `1*Red + 1*Lime + 1*Blue` adalah sepertiga yang sama dari masing-masing.
++       Daub dengan nol bagian sama sekali tidak ikut berperan — `0*Red + 1*Blue` di bawah
++       `multiply` adalah biru, tidak digelapkan oleh merah. Sebuah `Color in Srgb` dan `Srgb`
++       polos terangkat menjadi `Daub[Srgb]` yang sama, sehingga entri `WebColors` dan literal
++       dapat dicampur bersama.
+
+@ 0 8 0 0b558878745352e018e2718b52ceacee
++   entry .addable   `left + right`: daub kanan diletakkan di atas daub kiri sesuai porsinya dari total bagian, di bawah `Mixing` dalam cakupan
++       Membutuhkan `topic is Blendable` dan `topic is Mixing`. Hasilnya memiliki jumlah
++       bagian keduanya dan, koordinat demi koordinat, `backdrop + (mode(backdrop, layer) -
++       backdrop)*share` dengan `share` adalah pecahan daub kanan dari total baru. Daub tanpa
++       bagian di sisi mana pun mengembalikan sisi lainnya tanpa perubahan.
++   entry .perceptual   sebuah daub dikonversi ke model apa pun yang dapat menjadi tujuan konversi warnanya
++   entry #parts   berapa bagian dari warna tersebut: bobot yang dibawanya ketika daub lain ditambahkan
++   entry #color   warna itu sendiri, dalam modelnya
+
+@ 0 7 0 1a5607ff895df7311bb626a8fbae957e
++       `Colorimetry(x2, y2, z2, x10, y10, z10)` memuat nilai-nilai tristimulus XYZ dari putih
++       acuan untuk pengamat 2° CIE 1931 dan pengamat 10° CIE 1964. Konversi antara `Xyz` dan
++       `Cielab` (dan karenanya antara `Srgb` dan `Cielab`) membagi dengannya, sehingga
++       koordinat yang sama berarti warna yang berbeda di bawah cahaya siang hari dan di bawah
++       bohlam tungsten; konversi menggunakan nilai-nilai 2°. Salah satunya dipilih dengan
++       mengimpor given dari paket `colorimetry`, atau diikat secara lokal; tidak ada bawaan,
++       karena menganggap iluminan berarti menganggap kondisi pengamatan.
+
+@ 0 6 0 1e40f3ee755313ea0e7d44e2a5f85d5b
++       `proportionalMixing` merata-ratakan warna menurut bagiannya, yang merupakan hal yang
++       dilakukan `mix` berpasangan dan satu-satunya mode yang bermakna dalam model yang
++       koordinatnya tidak terbatas pada `0`–`1`. Sisanya adalah mode campuran Photoshop dan
++       GIMP, yang didefinisikan sebagaimana spesifikasi compositing W3C mendefinisikannya, dan
++       hanya ditawarkan untuk model `Tonal` (`Srgb`, `Cmy`, `Cmyk`): memintanya dalam `Cielab`
++       tidak dapat dikompilasi. Tepat satu mode diimpor di tempat daub-daub dijumlahkan; tidak
++       ada yang berada dalam cakupan secara bawaan.
+
+@ 0 3 0 1abdbd42ecdad1af1fd28273ad548c5f
++       Porsi sebuah daub dari total bagian berperan sebagai opasitasnya: mode diterapkan dengan
++       kekuatan penuh dan hasilnya dicampur kembali dalam proporsi itu, sehingga
++       `3*White + 1*Black` di bawah `multiply` adalah `Srgb(0.75, 0.75, 0.75)` dan
++       `9*White + 1*Black` adalah abu-abu `0.9`.
+
+@ 0 1 0 044c0fe98c640eb112da5b5260b0be38
++ entry .Theme   himpunan warna yang terkoordinasi: latar belakang, latar depan, aksen, dan apakah tema itu gelap atau terang
+
+@ 0 6 0 18c859e368a585cc09478275324ed072
++       Sebuah `Theme` memiliki model (`#Form`, yang dapat dikonversi ke `Srgb`), sebuah
++       `#background` dan `#foreground` dalam model itu, list warna aksen `#colors`, dan
++       `#luminosity`-nya. `#spectrum`-nya menetapkan aksen-aksen ke delapan peran primer —
++       merah, kuning, hijau, biru, sian, magenta, hitam, putih — berdasarkan warna terdekat,
++       sehingga program yang menginginkan "merah milik tema" menanyakannya kepada spektrum.
++       `Solarized` adalah tema bawaan, dan `themes.solarizedTheme` adalah given yang memilihnya
++       dalam `Brightness` yang berada dalam cakupan.
+
+@ 0 7 0 0fdfa2cd2801c73c1aa955f86b6622f4
++   entry #Form   model tempat warna-warna tema berada
++   entry #luminosity   apakah tema itu gelap atau terang
++   entry #background   warna latar belakang
++   entry #foreground   warna latar depan
++   entry #colors   warna-warna aksen tema, yang menjadi dasar penetapan spektrum
++   entry #spectrum   aksen-aksen yang ditetapkan ke delapan peran primer berdasarkan warna terdekat, sekali saja
++       Sebuah `lazy val`, yang dihitung saat pertama kali digunakan dari `#colors` dengan
++       `Spectrum.apply`.
+
+@ 0 1 0 0a703a5a4cfccca10f977b9c69b384aa
++ entry .Solarized   enam belas warna tema Solarized, sebagai `Theme` dalam `Srgb`
+
+@ 0 3 0 17935f6bdbcfc811115ec848382af271
++   entry .solarizedTheme   Solarized, dalam varian gelap atau terang yang dipilih oleh `Brightness` dalam cakupan
++       Membutuhkan given `Brightness` — `luminosity.darkBrightness` atau
++       `luminosity.lightBrightness` — dan merupakan sebuah `Solarized`, sehingga keenam belas
++       warnanya dapat dicapai berdasarkan nama.
+
+@ 0 1 0 15c3513de882f21300dd02678f7e5aa9
++ entry .Spectrum   aksen-aksen sebuah tema yang ditetapkan ke delapan peran warna primer
+
+@ 0 6 0 1bd82e0191b1b38818595921382ea5a7
++       `Spectrum(colors)` menerima list warna dalam model apa pun yang dapat dikonversi ke `Srgb`
++       dan menetapkan satu warna ke masing-masing `black`, `white`, `red`, `green`, `blue`,
++       `yellow`, `cyan` dan `magenta`, dalam urutan itu, yaitu warna yang terdekat (menurut jarak
++       sRGB) ke warna primer murni di antara warna yang belum ditetapkan; ketika list habis, list
++       itu diisi ulang, sehingga list yang pendek melayani setiap peran. `Theme#spectrum` adalah
++       salah satunya, yang dihitung dari aksen-aksen tema.
+
+@ 0 11 0 036cde28a102833d1e3f2b782d56751d
++   entry .apply   `Spectrum(colors)`: peran-peran ditetapkan berdasarkan warna terdekat, tanpa pengulangan hingga list habis
++       Panik hanya jika list kosong.
++   entry #Form   model tempat warna-warna itu berada
++   entry #red   warna yang terdekat ke merah murni
++   entry #yellow   warna yang terdekat ke kuning murni
++   entry #green   warna yang terdekat ke hijau murni
++   entry #blue   warna yang terdekat ke biru murni
++   entry #cyan   warna yang terdekat ke sian murni
++   entry #magenta   warna yang terdekat ke magenta murni
++   entry #black   warna yang terdekat ke hitam
++   entry #white   warna yang terdekat ke putih
+
+@ 0 1 0 11c0ddc360a47f80129410a949f2c48a
++ entry .Palette   set warna berdasarkan peran, dengan `subdue` dan `accent` untuk mendorong sebuah warna ke arah latar belakang atau menjauh darinya
+
+@ 0 7 0 0064c05ed02a8e4417125f6157e5459e
++       `Palette` memiliki sebuah model (`#Form`), `#background` dan `#foreground`, serta peran apa
++       pun yang dideklarasikan trait yang meng-extend-nya (`palettes.Reporting` menambahkan
++       `success`, `error`, `warning`; trait palet milik sebuah pustaka menambahkan perannya
++       sendiri). `#subdue(color)` mencampur sebuah warna setengah jalan ke arah latar belakang dan
++       `#accent(color)` ke arah latar depan, dan `#mix` memadukan dua peran apa pun, sehingga palet
++       dengan sedikit peran menghasilkan banyak warna. Trait ini `into`, sehingga sebuah nilai
++       diadaptasi ke trait ini di tempat `Palette` diharapkan, dan `Selectable`, sehingga sebuah
++       peran dapat dibaca berdasarkan nama dengan `selectDynamic` di JVM.
+
+@ 0 2 0 0e7f2248fb54cd1b18381b2da3c9aaaa
++       Palet yang ditulis dari literal heksadesimal memberi setiap peran sebuah `rgb"…".color`,
++       karena peran-perannya adalah `Color in Srgb`.
+
+@ 0 11 0 0bebd43196016f261a2024057f52e26a
++   entry #Form   model tempat peran-peran itu berada, yang dapat dikonversi ke `Srgb`
++   entry #background   warna latar belakang
++   entry #foreground   warna latar depan
++   entry #black   hitam murni, `Srgb(0, 0, 0)`
++   entry #white   putih murni, `Srgb(1, 1, 1)`
++   entry #subdue   warna yang dicampur ke arah latar belakang, setengah jalan secara bawaan
++   entry #accent   warna yang dicampur ke arah latar depan, setengah jalan secara bawaan
++   entry #mix   dua warna yang dipadukan kanal demi kanal dalam sRGB, setengah jalan secara bawaan
++   entry #selectDynamic   peran yang dibaca berdasarkan namanya, melalui refleksi: `palette.selectDynamic("error")`
++       Hanya JVM: metode ini memanggil metode bernama itu secara reflektif, sehingga tidak
++       tersedia di Scala Native, tempat peran-peran bernama tetap merupakan pemanggilan biasa.
+
+@ 0 1 0 10da0686342e214c0b30bf7a30101ca8
++ entry .palettes   set peran yang dapat dideklarasikan sebuah `Palette`: hasil laporan, enam belas warna terminal, sintaksis
+
+@ 0 4 0 0c061147cec0da750526d69ad15365d4
++       Trait mix-in, masing-masing dengan self-type `Palette`, yang menamai peran-peran yang harus
++       disediakan oleh suatu jenis palet, sehingga kode yang memberi gaya pada laporan, terminal,
++       atau kode sumber dapat meminta `Palette with palettes.Reporting` dan menyapa peran-perannya
++       berdasarkan nama.
++   entry .Reporting   peran-peran palet untuk hasil: `success`, `error` dan `warning`
+
+@ 0 5 0 102cb9806640defb1cb063daae69326e
++         Mix-in ber-self-type untuk `Palette`.
++     entry #success   warna untuk keberhasilan
++     entry #error   warna untuk galat
++     entry #warning   warna untuk peringatan
++   entry .Terminal   enam belas warna ANSI sebagai peran: `black` hingga `white` dan `brightBlack` hingga `brightWhite`
+
+@ 0 19 0 009954f5cc8010eb1e917d8147bfeca1
++         Mix-in ber-self-type untuk `Palette`, untuk palet yang mereproduksi atau menggantikan
++         palet enam belas warna milik terminal itu sendiri.
++     entry #black   warna ANSI 0
++     entry #red   warna ANSI 1
++     entry #green   warna ANSI 2
++     entry #yellow   warna ANSI 3
++     entry #blue   warna ANSI 4
++     entry #magenta   warna ANSI 5
++     entry #cyan   warna ANSI 6
++     entry #white   warna ANSI 7
++     entry #brightBlack   warna ANSI 8
++     entry #brightRed   warna ANSI 9
++     entry #brightGreen   warna ANSI 10
++     entry #brightYellow   warna ANSI 11
++     entry #brightBlue   warna ANSI 12
++     entry #brightMagenta   warna ANSI 13
++     entry #brightCyan   warna ANSI 14
++     entry #brightWhite   warna ANSI 15
++   entry .Syntax   peran-peran palet penyorotan sintaksis
+
+@ 0 12 0 11161dba3746eec601d9de6bca119136
++         Mix-in ber-self-type untuk `Palette`: satu peran per kelas token yang dibedakan oleh
++         penyorot.
++     entry #error   token yang keliru
++     entry #number   literal numerik
++     entry #modifier   kata kunci pengubah
++     entry #identifier   sebuah identifier
++     entry #term   kata kunci tingkat term
++     entry #meta   token meta: anotasi, direktif
++     entry #string   literal string
++     entry #parenthesis   kurung siku dan tanda kurung
++     entry #symbol   operator atau simbol
++     entry #comment   komentar
+
+@ 0 1 0 0da58443870dfb170733c446193ca6eb
++ entry .WebColors   141 warna bernama CSS, masing-masing berupa `Color in Srgb`
+
+@ 0 4 0 17aa76cd4187bff901ebee871e807c98
++       Warna-warna yang dapat dinamai halaman web, dari `AliceBlue` hingga `YellowGreen`, sebagai
++       nilai bertipe `Color in Srgb`, sehingga masing-masing dikonversi, dicampur, dan ditampilkan
++       seperti warna lain, dan masing-masing `Chromatic`, sehingga dapat langsung memberi gaya
++       pada teks terminal. `.colors` mencantumkan semuanya, dalam urutan yang secara garis besar
++       alfabetis.
+
+@ 0 4 0 053327a5d4ce9cf807052d86f047f01c
++       Nilai-nilainya adalah definisi CSS yang dibulatkan ke tiga angka desimal, sehingga
++       `WebColors.Tomato` adalah `Srgb(1, 0.388, 0.278)` dan `Chroma`-nya adalah
++       `Chroma(255, 98, 70)`, berselisih paling banyak satu per kanal dari `rgb(255, 99, 71)` CSS,
++       karena konversi `Chromatic` memotong nilai. `Gray` dan nama-nama abu-abu lainnya hanya
++       memakai ejaan Amerika.
+
+@ 0 142 0 04814cd85904a1e5030cf0aed631b4b2
++   entry .colors   setiap warna bernama, sebagai list dalam urutan yang secara garis besar alfabetis
++   entry .AliceBlue   warna CSS `aliceblue`: `Srgb(0.941, 0.973, 1)`
++   entry .AntiqueWhite   warna CSS `antiquewhite`: `Srgb(0.98, 0.922, 0.843)`
++   entry .Aquamarine   warna CSS `aquamarine`: `Srgb(0.498, 1, 0.831)`
++   entry .Aqua   warna CSS `aqua`: `Srgb(0, 1, 1)`
++   entry .Azure   warna CSS `azure`: `Srgb(0.941, 1, 1)`
++   entry .Beige   warna CSS `beige`: `Srgb(0.961, 0.961, 0.863)`
++   entry .Bisque   warna CSS `bisque`: `Srgb(1, 0.894, 0.769)`
++   entry .Black   warna CSS `black`: `Srgb(0, 0, 0)`
++   entry .BlanchedAlmond   warna CSS `blanchedalmond`: `Srgb(1, 0.922, 0.804)`
++   entry .Blue   warna CSS `blue`: `Srgb(0, 0, 1)`
++   entry .BlueViolet   warna CSS `blueviolet`: `Srgb(0.541, 0.169, 0.886)`
++   entry .Brown   warna CSS `brown`: `Srgb(0.647, 0.165, 0.165)`
++   entry .BurlyWood   warna CSS `burlywood`: `Srgb(0.871, 0.722, 0.529)`
++   entry .CadetBlue   warna CSS `cadetblue`: `Srgb(0.373, 0.62, 0.627)`
++   entry .Chartreuse   warna CSS `chartreuse`: `Srgb(0.498, 1, 0)`
++   entry .Chocolate   warna CSS `chocolate`: `Srgb(0.824, 0.412, 0.118)`
++   entry .Coral   warna CSS `coral`: `Srgb(1, 0.498, 0.314)`
++   entry .CornflowerBlue   warna CSS `cornflowerblue`: `Srgb(0.392, 0.584, 0.929)`
++   entry .Cornsilk   warna CSS `cornsilk`: `Srgb(1, 0.973, 0.863)`
++   entry .Crimson   warna CSS `crimson`: `Srgb(0.863, 0.078, 0.235)`
++   entry .Cyan   warna CSS `cyan`: `Srgb(0, 1, 1)`
++   entry .DarkBlue   warna CSS `darkblue`: `Srgb(0, 0, 0.545)`
++   entry .DarkCyan   warna CSS `darkcyan`: `Srgb(0, 0.545, 0.545)`
++   entry .DarkGoldenrod   warna CSS `darkgoldenrod`: `Srgb(0.722, 0.525, 0.043)`
++   entry .DarkGray   warna CSS `darkgray`: `Srgb(0.663, 0.663, 0.663)`
++   entry .DarkGreen   warna CSS `darkgreen`: `Srgb(0, 0.392, 0)`
++   entry .DarkKhaki   warna CSS `darkkhaki`: `Srgb(0.741, 0.718, 0.42)`
++   entry .DarkMagenta   warna CSS `darkmagenta`: `Srgb(0.545, 0, 0.545)`
++   entry .DarkOliveGreen   warna CSS `darkolivegreen`: `Srgb(0.333, 0.42, 0.184)`
++   entry .DarkOrange   warna CSS `darkorange`: `Srgb(1, 0.549, 0)`
++   entry .DarkOrchid   warna CSS `darkorchid`: `Srgb(0.6, 0.196, 0.8)`
++   entry .DarkRed   warna CSS `darkred`: `Srgb(0.545, 0, 0)`
++   entry .DarkSalmon   warna CSS `darksalmon`: `Srgb(0.914, 0.588, 0.478)`
++   entry .DarkSeaGreen   warna CSS `darkseagreen`: `Srgb(0.561, 0.737, 0.545)`
++   entry .DarkSlateBlue   warna CSS `darkslateblue`: `Srgb(0.282, 0.239, 0.545)`
++   entry .DarkSlateGray   warna CSS `darkslategray`: `Srgb(0.184, 0.31, 0.31)`
++   entry .DarkTurquoise   warna CSS `darkturquoise`: `Srgb(0, 0.808, 0.82)`
++   entry .DarkViolet   warna CSS `darkviolet`: `Srgb(0.58, 0, 0.827)`
++   entry .DeepPink   warna CSS `deeppink`: `Srgb(1, 0.078, 0.576)`
++   entry .DeepSkyBlue   warna CSS `deepskyblue`: `Srgb(0, 0.749, 1)`
++   entry .DimGray   warna CSS `dimgray`: `Srgb(0.412, 0.412, 0.412)`
++   entry .DodgerBlue   warna CSS `dodgerblue`: `Srgb(0.118, 0.565, 1)`
++   entry .FireBrick   warna CSS `firebrick`: `Srgb(0.698, 0.133, 0.133)`
++   entry .FloralWhite   warna CSS `floralwhite`: `Srgb(1, 0.98, 0.941)`
++   entry .ForestGreen   warna CSS `forestgreen`: `Srgb(0.133, 0.545, 0.133)`
++   entry .Fuchsia   warna CSS `fuchsia`: `Srgb(1, 0, 1)`
++   entry .Gainsboro   warna CSS `gainsboro`: `Srgb(0.863, 0.863, 0.863)`
++   entry .GhostWhite   warna CSS `ghostwhite`: `Srgb(0.973, 0.973, 1)`
++   entry .Goldenrod   warna CSS `goldenrod`: `Srgb(0.855, 0.647, 0.125)`
++   entry .Gold   warna CSS `gold`: `Srgb(1, 0.843, 0)`
++   entry .Gray   warna CSS `gray`: `Srgb(0.502, 0.502, 0.502)`
++   entry .Green   warna CSS `green`: `Srgb(0, 0.502, 0)`
++   entry .GreenYellow   warna CSS `greenyellow`: `Srgb(0.678, 1, 0.184)`
++   entry .HoneyDew   warna CSS `honeydew`: `Srgb(0.941, 1, 0.941)`
++   entry .HotPink   warna CSS `hotpink`: `Srgb(1, 0.412, 0.706)`
++   entry .IndianRed   warna CSS `indianred`: `Srgb(0.804, 0.361, 0.361)`
++   entry .Indigo   warna CSS `indigo`: `Srgb(0.294, 0, 0.51)`
++   entry .Ivory   warna CSS `ivory`: `Srgb(1, 1, 0.941)`
++   entry .Khaki   warna CSS `khaki`: `Srgb(0.941, 0.902, 0.549)`
++   entry .LavenderBlush   warna CSS `lavenderblush`: `Srgb(1, 0.941, 0.961)`
++   entry .Lavender   warna CSS `lavender`: `Srgb(0.902, 0.902, 0.98)`
++   entry .LawnGreen   warna CSS `lawngreen`: `Srgb(0.486, 0.988, 0)`
++   entry .LemonChiffon   warna CSS `lemonchiffon`: `Srgb(1, 0.98, 0.804)`
++   entry .LightBlue   warna CSS `lightblue`: `Srgb(0.678, 0.847, 0.902)`
++   entry .LightCoral   warna CSS `lightcoral`: `Srgb(0.941, 0.502, 0.502)`
++   entry .LightCyan   warna CSS `lightcyan`: `Srgb(0.878, 1, 1)`
++   entry .LightGoldenrodYellow   warna CSS `lightgoldenrodyellow`: `Srgb(0.98, 0.98, 0.824)`
++   entry .LightGray   warna CSS `lightgray`: `Srgb(0.827, 0.827, 0.827)`
++   entry .LightGreen   warna CSS `lightgreen`: `Srgb(0.565, 0.933, 0.565)`
++   entry .LightPink   warna CSS `lightpink`: `Srgb(1, 0.714, 0.757)`
++   entry .LightSalmon   warna CSS `lightsalmon`: `Srgb(1, 0.627, 0.478)`
++   entry .LightSeaGreen   warna CSS `lightseagreen`: `Srgb(0.125, 0.698, 0.667)`
++   entry .LightSkyBlue   warna CSS `lightskyblue`: `Srgb(0.529, 0.808, 0.98)`
++   entry .LightSlateGray   warna CSS `lightslategray`: `Srgb(0.467, 0.533, 0.6)`
++   entry .LightSteelBlue   warna CSS `lightsteelblue`: `Srgb(0.69, 0.769, 0.871)`
++   entry .LightYellow   warna CSS `lightyellow`: `Srgb(1, 1, 0.878)`
++   entry .LimeGreen   warna CSS `limegreen`: `Srgb(0.196, 0.804, 0.196)`
++   entry .Lime   warna CSS `lime`: `Srgb(0, 1, 0)`
++   entry .Linen   warna CSS `linen`: `Srgb(0.98, 0.941, 0.902)`
++   entry .Magenta   warna CSS `magenta`: `Srgb(1, 0, 1)`
++   entry .Maroon   warna CSS `maroon`: `Srgb(0.502, 0, 0)`
++   entry .MediumAquamarine   warna CSS `mediumaquamarine`: `Srgb(0.4, 0.804, 0.667)`
++   entry .MediumBlue   warna CSS `mediumblue`: `Srgb(0, 0, 0.804)`
++   entry .MediumOrchid   warna CSS `mediumorchid`: `Srgb(0.729, 0.333, 0.827)`
++   entry .MediumPurple   warna CSS `mediumpurple`: `Srgb(0.576, 0.439, 0.859)`
++   entry .MediumSeaGreen   warna CSS `mediumseagreen`: `Srgb(0.235, 0.702, 0.443)`
++   entry .MediumSlateBlue   warna CSS `mediumslateblue`: `Srgb(0.482, 0.408, 0.933)`
++   entry .MediumSpringGreen   warna CSS `mediumspringgreen`: `Srgb(0, 0.98, 0.604)`
++   entry .MediumTurquoise   warna CSS `mediumturquoise`: `Srgb(0.282, 0.82, 0.8)`
++   entry .MediumVioletRed   warna CSS `mediumvioletred`: `Srgb(0.78, 0.082, 0.522)`
++   entry .MidnightBlue   warna CSS `midnightblue`: `Srgb(0.098, 0.098, 0.439)`
++   entry .MintCream   warna CSS `mintcream`: `Srgb(0.961, 1, 0.98)`
++   entry .MistyRose   warna CSS `mistyrose`: `Srgb(1, 0.894, 0.882)`
++   entry .Moccasin   warna CSS `moccasin`: `Srgb(1, 0.894, 0.71)`
++   entry .NavajoWhite   warna CSS `navajowhite`: `Srgb(1, 0.871, 0.678)`
++   entry .Navy   warna CSS `navy`: `Srgb(0, 0, 0.502)`
++   entry .OldLace   warna CSS `oldlace`: `Srgb(0.992, 0.961, 0.902)`
++   entry .OliveDrab   warna CSS `olivedrab`: `Srgb(0.42, 0.557, 0.137)`
++   entry .Olive   warna CSS `olive`: `Srgb(0.502, 0.502, 0)`
++   entry .OrangeRed   warna CSS `orangered`: `Srgb(1, 0.271, 0)`
++   entry .Orange   warna CSS `orange`: `Srgb(1, 0.647, 0)`
++   entry .Orchid   warna CSS `orchid`: `Srgb(0.855, 0.439, 0.839)`
++   entry .PaleGoldenrod   warna CSS `palegoldenrod`: `Srgb(0.933, 0.91, 0.667)`
++   entry .PaleGreen   warna CSS `palegreen`: `Srgb(0.596, 0.984, 0.596)`
++   entry .PaleTurquoise   warna CSS `paleturquoise`: `Srgb(0.686, 0.933, 0.933)`
++   entry .PaleVioletRed   warna CSS `palevioletred`: `Srgb(0.859, 0.439, 0.576)`
++   entry .PapayaWhip   warna CSS `papayawhip`: `Srgb(1, 0.937, 0.835)`
++   entry .PeachPuff   warna CSS `peachpuff`: `Srgb(1, 0.855, 0.725)`
++   entry .Peru   warna CSS `peru`: `Srgb(0.804, 0.522, 0.247)`
++   entry .Pink   warna CSS `pink`: `Srgb(1, 0.753, 0.796)`
++   entry .Plum   warna CSS `plum`: `Srgb(0.867, 0.627, 0.867)`
++   entry .PowderBlue   warna CSS `powderblue`: `Srgb(0.69, 0.878, 0.902)`
++   entry .Purple   warna CSS `purple`: `Srgb(0.502, 0, 0.502)`
++   entry .RebeccaPurple   warna CSS `rebeccapurple`: `Srgb(0.4, 0.2, 0.6)`
++   entry .Red   warna CSS `red`: `Srgb(1, 0, 0)`
++   entry .RosyBrown   warna CSS `rosybrown`: `Srgb(0.737, 0.561, 0.561)`
++   entry .RoyalBlue   warna CSS `royalblue`: `Srgb(0.255, 0.412, 0.882)`
++   entry .SaddleBrown   warna CSS `saddlebrown`: `Srgb(0.545, 0.271, 0.075)`
++   entry .Salmon   warna CSS `salmon`: `Srgb(0.98, 0.502, 0.447)`
++   entry .SandyBrown   warna CSS `sandybrown`: `Srgb(0.957, 0.643, 0.376)`
++   entry .SeaGreen   warna CSS `seagreen`: `Srgb(0.18, 0.545, 0.341)`
++   entry .SeaShell   warna CSS `seashell`: `Srgb(1, 0.961, 0.933)`
++   entry .Sienna   warna CSS `sienna`: `Srgb(0.627, 0.322, 0.176)`
++   entry .Silver   warna CSS `silver`: `Srgb(0.753, 0.753, 0.753)`
++   entry .SkyBlue   warna CSS `skyblue`: `Srgb(0.529, 0.808, 0.922)`
++   entry .SlateBlue   warna CSS `slateblue`: `Srgb(0.416, 0.353, 0.804)`
++   entry .SlateGray   warna CSS `slategray`: `Srgb(0.439, 0.502, 0.565)`
++   entry .Snow   warna CSS `snow`: `Srgb(1, 0.98, 0.98)`
++   entry .SpringGreen   warna CSS `springgreen`: `Srgb(0, 1, 0.498)`
++   entry .SteelBlue   warna CSS `steelblue`: `Srgb(0.275, 0.51, 0.706)`
++   entry .Tan   warna CSS `tan`: `Srgb(0.824, 0.706, 0.549)`
++   entry .Teal   warna CSS `teal`: `Srgb(0, 0.502, 0.502)`
++   entry .Thistle   warna CSS `thistle`: `Srgb(0.847, 0.749, 0.847)`
++   entry .Tomato   warna CSS `tomato`: `Srgb(1, 0.388, 0.278)`
++   entry .Turquoise   warna CSS `turquoise`: `Srgb(0.251, 0.878, 0.816)`
++   entry .Violet   warna CSS `violet`: `Srgb(0.933, 0.51, 0.933)`
++   entry .Wheat   warna CSS `wheat`: `Srgb(0.961, 0.871, 0.702)`
++   entry .WhiteSmoke   warna CSS `whitesmoke`: `Srgb(0.961, 0.961, 0.961)`
++   entry .White   warna CSS `white`: `Srgb(1, 1, 1)`
++   entry .YellowGreen   warna CSS `yellowgreen`: `Srgb(0.604, 0.804, 0.196)`
++   entry .Yellow   warna CSS `yellow`: `Srgb(1, 1, 0)`
+
+@ 0 7 0 04fb490bcd922786036f612c182a0045
++ entry .rgb   interpolator `rgb"…"`: warna heksadesimal sebagai `Chroma`, diperiksa saat kode dikompilasi
++     `rgb"#rrggbb"` atau `rgb"rrggbb"` membaca enam digit heksadesimal, huruf besar maupun
++     kecil, sebagai kanal merah, hijau dan biru sebuah `Chroma`, warna 24-bit berbilangan bulat
++     yang diterima terminal dan gambar. Makro ini mengurai literal selagi kode dikompilasi dan
++     men-splice `Chroma(r, g, b)`, sehingga literal yang cacat merupakan galat kompilasi: _the
++     color must be in the form `rgb"#rrggbb"` or `rgb"rrggbb"` where rr, gg and bb are 2-digit hex
++     values_. Interpolator ini tidak menerima substitusi, _an rgb literal cannot have
++     substitutions_.
+
+% 0 1 0 10b9b7257a8131270b42ecd47e412943
+
+@ 0 5 0 036562bc0fdf26560737456b58d272b8
++ entry .color   `chroma.color`: `Chroma` sebagai `Srgb`, setiap kanal dibagi `255`
++     Ekstensi pada `Chroma` milik anticipation. `Chroma` sudah berupa sRGB, hanya dengan kanal
++     berbilangan bulat, sehingga konversinya adalah satu pembagian per kanal dan tidak
++     kehilangan apa pun; inilah satu-satunya langkah dari literal `rgb"…"`, atau `Chroma` lain
++     apa pun, menuju bagian pustaka selebihnya.
+
+@ 0 2 0 05c7b3944f5d58470f5b1e98684daafb
++     Jalan kembalinya adalah given `Color.chromatic`, yang memotong setiap kanal, sehingga warna
++     yang kanal-kanalnya bukan kelipatan `1/255` dapat kembali satu lebih rendah.
+
+@ 0 3 0 04e2d89a57daf6d713fcf5f28fa1cb93
++ entry .Rgb   tata letak piksel warna 24-bit: masing-masing delapan bit untuk merah, hijau dan biru
++     `(Red[8], Green[8], Blue[8])`, tata letak `Chroma` dan `chroma.packed`. Penyimpanannya,
++     `anticipation.Channel.Storage[Rgb]`, adalah `Int`.
+
+@ 0 3 0 14b4d360bc6cca6409c47d036d673395
++ entry .Rgba   tata letak piksel warna 32-bit dengan alfa: masing-masing delapan bit untuk merah, hijau, biru dan alfa
++     `(Red[8], Green[8], Blue[8], Alpha[8])`. `Pixel[Rgba](color)` mengatur kanal alfa menjadi
++     sepenuhnya opak, karena `Color` tidak memiliki transparansi.
+
+@ 0 4 0 10e5ed7c159249970d4568e6d14fa23f
++ entry .Cmyk8   tata letak piksel CMYK 32-bit: masing-masing delapan bit untuk sian, magenta, kuning dan key
++     `(Cyan[8], Magenta[8], Yellow[8], Key[8])`. Dinamai `Cmyk8` karena `Cmyk` adalah model
++     warna berbasis `Double`. `Pixel[Cmyk8](color)` memisahkan warna menjadi tinta-tinta seperti
++     yang dilakukan `to[Cmyk]`, dan `color` piksel itu berupa `Cmyk`.
+
+@ 0 8 0 106d51d37ff8ab76160747e07ececff4
++ entry .Pixel   satu warna yang dikemas ke dalam bilangan bulat dalam sebuah tata letak kanal: `Pixel[Rgb]`, `Pixel[Rgba]`, `Pixel[Cmyk8]`, …
++     `Pixel[layout]` adalah tipe opaque `iridescence.PixelOpaque.Pixel`, yang diekspor di sini:
++     sebuah `Long` yang menyimpan kanal-kanal `layout` — tuple berisi tipe-tipe kanal milik
++     anticipation seperti `(Red[5], Green[6], Blue[5])`, yang paling signifikan lebih dahulu — di
++     bit-bit rendahnya. Geseran dan mask setiap kanal mengikuti dari tuple itu selagi kode
++     dikompilasi, sehingga membaca sebuah kanal adalah satu operasi geser-dan-mask dengan operand
++     konstan tanpa dispatch pada waktu eksekusi, dan kanal yang tidak dimiliki tata letak itu
++     memang tidak ada untuk dibaca: `Pixel[Rgb]` tidak memiliki `alpha`, dan memintanya adalah
++     galat kompilasi _this pixel's layout has no alpha channel_.
+
+@ 0 5 0 1006941a94fc663615843760cf36f335
++     `Pixel[layout](color)` mengemas `Color in Srgb` apa pun ke kanal mana pun yang dimiliki tata
++     letak itu: merah, hijau dan biru (dengan kanal alfa apa pun dibuat sepenuhnya opak), sian,
++     magenta, kuning dan key, atau satu kanal abu-abu menurut luma Rec. 601. Setiap proporsi
++     diskalakan ke kedalaman kanal dan dibulatkan. `Pixel.make` membungkus `Long` mentah yang
++     sudah berada dalam tata letak itu, dan `Pixel.value` membuka bungkusnya.
+
+@ 0 6 0 0dbaffeaf6f454da05d5f215a191ae0a
++     Accessor kanal — `red`, `green`, `blue`, `alpha`, `cyan`, `magenta`, `yellow`, `key`,
++     `grey`, serta `channel["label"]` dan `proportion["label"]` untuk label apa pun —
++     mengembalikan nilai kanal mentah atau pecahannya dari kedalaman penuh. `color` adalah piksel
++     dalam model alami tata letaknya (`Srgb` untuk tata letak RGB dan abu-abu, `Cmyk` untuk tata
++     letak CMYK), `srgb` selalu berupa `Srgb`, dan `chroma` adalah `Chroma` 24-bit, dengan
++     pembulatan seperti `chroma` milik `Rgb32`. Piksel bersifat `Chromatic`, sehingga dapat
++     langsung memberi gaya pada teks terminal.
+
+@ 0 1 0 01a988a3eab17d320a116289bed10956
++ entry .PixelOpaque   rumah bagi tipe opaque `Pixel`, objek pendampingnya, dan accessor kanalnya
+
+@ 0 4 0 0d39126e1f8f043e0ddce29496345da8
++       Objek yang ada agar `Pixel` dapat bersifat opaque; tipe itu diekspor ke paket
++       `iridescence` sebagai `Pixel`, yang halamannya memuat penjelasan lengkap. Metode ekstensi
++       yang dideklarasikan di sini berlaku untuk `Pixel[layout]` apa pun tanpa impor, melalui
++       cakupan implisit tipe itu.
+
+@ 0 1 0 115e565c139ee0d00c2fb3a1934d911e
++   entry .Pixel   warna yang dikemas ke dalam `Long` dalam sebuah tata letak kanal; lihat `iridescence.Pixel`
+
+@ 0 4 0 047a7cb1b1e65cd5161bc8b65c15a658
++         Tipe opaque `Pixel[layout <: Tuple] = Long` beserta objek pendampingnya.
++     entry .underlying   given `Underlying` yang menunjukkan bahwa `Pixel` pada dasarnya adalah `Long`
++     entry .chromatic   `Pixel` bersifat `Chromatic`: `chroma`-nya, sehingga dapat langsung memberi gaya pada teks terminal
++     entry .make   `Pixel.make[layout](value)`: `Long` mentah yang sudah dikemas dalam tata letak itu, sebagai `Pixel`
+
+@ 0 30 0 1516d9491c337e671cdf46fd4cb2f920
++         bernilai `1023`. Tidak ada bit yang diperiksa atau di-mask.
++     entry .value   `Long` mentah dari sebuah `Pixel`
++     entry .apply   `Pixel[layout](color)`: `Color in Srgb` yang diskalakan ke kanal-kanal tata letak itu lalu dikemas
++         Mengonversi warna ke `Srgb` lalu mengemasnya ke dalam tata letak RGB (dengan kanal alfa
++         apa pun diatur ke opasitas penuh), tata letak CMYK (key adalah komplemen dari kanal
++         paling terang, tinta-tintanya sisanya), atau satu kanal abu-abu (luma Rec. 601,
++         `0.299·red + 0.587·green + 0.114·blue`), dengan setiap proporsi diskalakan ke kedalaman
++         kanal dan dibulatkan.
++   entry .channel   `pixel.channel["label"]`: nilai mentah kanal berlabel, untuk tata letak konkret
++       Dikompilasi menjadi satu geseran dan satu mask dengan operand konstan. Label yang tidak
++       dimuat tata letak itu gagal dikompilasi, karena geserannya tidak dapat dihitung.
++   entry .red   nilai mentah kanal merah, pada tata letak yang memilikinya
++   entry .green   nilai mentah kanal hijau, pada tata letak yang memilikinya
++   entry .blue   nilai mentah kanal biru, pada tata letak yang memilikinya
++   entry .alpha   nilai mentah kanal alfa, pada tata letak yang memilikinya
++   entry .cyan   nilai mentah kanal sian, pada tata letak yang memilikinya
++   entry .magenta   nilai mentah kanal magenta, pada tata letak yang memilikinya
++   entry .yellow   nilai mentah kanal kuning, pada tata letak yang memilikinya
++   entry .key   nilai mentah kanal key (hitam), pada tata letak yang memilikinya
++   entry .grey   nilai mentah kanal abu-abu, pada tata letak yang memilikinya
++   entry .proportion   `pixel.proportion["label"]`: sebuah kanal sebagai pecahan dari kedalaman penuhnya, `0`–`1`
++       `Pixel.make[(Red[16], Green[16], Blue[16])](65535L << 32).proportion["red"]` bernilai
++       `1.0`.
++   entry .color   piksel dalam model alami tata letaknya: `Srgb` untuk RGB dan abu-abu, `Cmyk` untuk CMYK
++       Metode transparent inline, sehingga tipe statis hasilnya adalah model itu sendiri. Tepat
++       pada kedalaman kanal berapa pun.
++   entry .srgb   piksel sebagai `Srgb`, apa pun model tata letaknya
++       Piksel CMYK dikonversi melalui `Cmyk`; piksel abu-abu memiliki kanal-kanal yang sama.
++   entry .chroma   piksel yang diskalakan ulang menjadi `Chroma` 24-bit, dibulatkan ke langkah terdekat
++       Tata letak RGB diskalakan ulang kanal demi kanal, dengan pembulatan seperti `chroma` milik
++       `Rgb32`; tata letak lainnya melalui `srgb`. Di tempat konversi `Color.chromatic` memotong,
++       metode ini membulatkan, sehingga keduanya dapat berselisih satu pada sebuah kanal.
+
+@ 0 6 0 1639b49f56abc738134ce2292455a799
++ entry .Rgb12   warna dalam dua belas bit, empat per kanal: `#rgb` pada singkatan CSS
++     `Rgb12` adalah tipe opaque `iridescence.Rgb12Opaque.Rgb12`, yang diekspor di sini: sebuah
++     `Int` yang menyimpan merah, hijau dan biru masing-masing empat bit. `Rgb12(red, green, blue)`
++     menerima setiap kanal dalam `0`–`15`, hanya menyimpan empat bit rendahnya, dan ekstensi
++     `red`, `green` dan `blue` membacanya kembali. `color` memberikan `Srgb` (setiap kanal dibagi
++     `15`), dan `chroma` memberikan `Chroma` 24-bit, setiap kanal dikali `17`, sehingga `f`
++     menjadi `ff`.
+
+@ 0 1 0 090d1c2cf82e2d331542f1d562d30655
++ entry .Rgb12Opaque   rumah bagi tipe opaque `Rgb12`, objek pendampingnya, dan accessor kanalnya
+
+@ 0 3 0 177d363a8e7a7fa71d2eb037ee8d67e0
++       Objek yang ada agar `Rgb12` dapat bersifat opaque; tipe itu diekspor ke paket
++       `iridescence`, yang halamannya untuk `Rgb12` memuat penjelasan lengkap. Metode ekstensi di
++       sini berlaku untuk `Rgb12` apa pun tanpa impor.
+
+@ 0 1 0 06c95456a681c97a1e615fa93558b772
++   entry .Rgb12   warna dua belas bit dalam sebuah `Int`; lihat `iridescence.Rgb12`
+
+@ 0 10 0 1c87d83a6c05895715b87583a6c9e7e2
++         Tipe opaque `Rgb12 = Int` beserta objek pendampingnya.
++     entry .underlying   given `Underlying` yang menunjukkan bahwa `Rgb12` pada dasarnya adalah `Int`
++     entry .inspectable   `Rgb12` diinspeksi sebagai heksadesimal tiga digitnya, `#f0f`
++     entry .chromatic   `Rgb12` bersifat `Chromatic`, melalui `chroma`-nya
++     entry .apply   `Rgb12(red, green, blue)`: tiga kanal empat bit, masing-masing di-mask ke `0`–`15`
++   entry .red   kanal merah, `0`–`15`
++   entry .green   kanal hijau, `0`–`15`
++   entry .blue   kanal biru, `0`–`15`
++   entry .color   warna sebagai `Srgb`, setiap kanal dibagi `15`
++   entry .chroma   warna sebagai `Chroma` 24-bit, setiap kanal dikali `17`
+
+@ 0 7 0 0e3a6897afe0c1991bb0a0bc159d0b7e
++ entry .Rgb32   warna dalam tiga puluh dua bit: sepuluh untuk merah, dua belas untuk hijau, sepuluh untuk biru
++     `Rgb32` adalah tipe opaque `iridescence.Rgb32Opaque.Rgb32`, yang diekspor di sini: sebuah
++     `Int` yang menyimpan merah dalam `0`–`1023`, hijau dalam `0`–`4095` dan biru dalam
++     `0`–`1023`, dengan bit tambahan untuk hijau yang sesuai dengan kepekaan mata yang lebih
++     besar terhadapnya. `Rgb32(red, green, blue)` me-mask setiap kanal ke lebarnya, ekstensi
++     `red`, `green` dan `blue` membacanya kembali, `color` memberikan `Srgb`, dan `chroma`
++     memberikan `Chroma` 24-bit, dibulatkan ke langkah terdekat.
+
+@ 0 1 0 16fa02b261f30d661f9c8f68f968dd09
++ entry .Rgb32Opaque   rumah bagi tipe opaque `Rgb32`, objek pendampingnya, dan accessor kanalnya
+
+@ 0 3 0 06eb803d66f107831d8fbe0f2b3ac2f2
++       Objek yang ada agar `Rgb32` dapat bersifat opaque; tipe itu diekspor ke paket
++       `iridescence`, yang halamannya untuk `Rgb32` memuat penjelasan lengkap. Metode ekstensi di
++       sini berlaku untuk `Rgb32` apa pun tanpa impor.
+
+@ 0 1 0 01b7b70043f0d8b419ba01d44688bd90
++   entry .Rgb32   warna 10/12/10-bit dalam sebuah `Int`; lihat `iridescence.Rgb32`
+
+@ 0 10 0 1bef92de82caf1b6192b9af4f20cfb61
++         Tipe opaque `Rgb32 = Int` beserta objek pendampingnya.
++     entry .underlying   given `Underlying` yang menunjukkan bahwa `Rgb32` pada dasarnya adalah `Int`
++     entry .chromatic   `Rgb32` bersifat `Chromatic`, melalui `chroma`-nya
++     entry .inspectable   `Rgb32` diinspeksi sebagai ketiga kanalnya, `rgb32(1023, 4095, 0)`
++     entry .apply   `Rgb32(red, green, blue)`: kanal sepuluh, dua belas dan sepuluh bit, masing-masing di-mask ke lebarnya
++   entry .red   kanal merah, `0`–`1023`
++   entry .green   kanal hijau, `0`–`4095`
++   entry .blue   kanal biru, `0`–`1023`
++   entry .color   warna sebagai `Srgb`, setiap kanal dibagi nilai maksimumnya
++   entry .chroma   warna sebagai `Chroma` 24-bit, setiap kanal diskalakan ulang ke `0`–`255` dan dibulatkan
+
+@ 0 1 0 1c9ca38233d2d6970d38e2a6c3db28d7
++ entry .internal   makro di balik `rgb"…"` dan given-given diagnostik
+
+@ 0 6 0 0c6fdcc39501a2290cd8453cf8bfdec0
++       Bukan untuk dipakai langsung: objek ini ada agar makro-makro memiliki rumah yang stabil.
++   entry .unconverted   makro di balik `Perceptual.unconverted`: mengapa sebuah model tidak dikonversi ke model lain
++   entry .unmixed   makro di balik `Mixing.unmixed`: mengapa tidak ada mode paduan yang berlaku untuk sebuah model
++   entry .rgbMacro   mengurai literal `rgb"…"` selagi kode dikompilasi dan men-splice `Chroma`-nya
++       Menerima enam digit heksadesimal dengan atau tanpa `#` di depan, dan menghentikan kompilasi
++       dengan sebuah pesan jika tidak demikian, atau jika literal itu memiliki substitusi.

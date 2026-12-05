@@ -1,0 +1,46 @@
+jiku 2 language
+
+% 0 1 0 1db61383370d56d11fe1357f0f096a48
+
+@ 0 1 0 03be594d7e3eae9a0b4703d7a05b332e
++ Dimunculkan ketika ekspresi path YAML cacat.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Penyebab
+
+@ 0 2 0 01d2b4b0a17ca43001d4fa3057a12bb7
++ Path YAML menamai sebuah lokasi di dalam dokumen. Sintaksisnya diperiksa ketika ditulis sebagai
++ literal dan ketika diurai pada waktu eksekusi, oleh parser yang sama.
+
+@ 0 3 0 0a534239e2aae04a06bea069ae544316
++ ## Varian
++ (`↯/s.134.2.1`, `UnknownDocument`, dihentikan ketika `YamlPath` kehilangan URL dokumennya yang
++ tidak pernah terisi dan `YamlPath.Registry`; nomor-nomor lainnya tidak berubah.)
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 3 0 17c5dabcf166ec4616e8785a29a4a26d
++ column  Kode
++ column  Alasan
++ column  Pesan
+
+% 0 1 0 1da20c55b1980c491fb75ddb407b62f3
+
+% 0 1 0 0c1634627ec31f6f1a847a8c258c71f2
+
+% 0 1 0 0e25860be06e6a121e118c881aba1d55
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Penyelesaian
+
+@ 0 2 0 1dba1c18a4aa68e30bb67b01f4861f54
++ Alasan tersebut menyebutkan karakter atau konstruksi yang bermasalah. Path harus dimulai dari
++ root, dan setiap langkahnya harus berupa kunci atau indeks.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Lihat juga
+
+@ 0 1 0 07d67378f3bffaeb1a2234896cb1800b
++ - Sumber: `lib/ypsiloid/src/core/ypsiloid.YamlPath.scala`

@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 099de66aea54d9f618fbc03a5cc74ef9
++ `distillate.Decodable.enumeration` mendekode sebuah `reflect.Enum` berdasarkan namanya (yang
++ mungkin telah diberi label ulang). Pesan yang ditampilkan adalah `the specified variant ($inputLabel) is not one of the valid variants

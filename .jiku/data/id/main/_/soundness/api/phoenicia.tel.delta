@@ -1,0 +1,255 @@
+jiku 2 language
+
+@ 0 4 0 0c92507de9aed5d90ee106cb82566dec
++       Tabel-tabel sebuah fon dibaca melalui `#tables`, sebuah `Map` dari `Sfnt.Table.Tag` ke
++       `TableOffset` milik tabel itu; tag yang tidak dinamai pustaka ini dibuang darinya.
++       `Sfnt.assemble` adalah kebalikannya: ia menserialisasi sekumpulan tabel sebagai berkas fon,
++       dan dengan cara itulah `Truetype#subset` menulis hasilnya.
+
+@ 0 24 0 1f47efafc0cdd4640e25b6bbffbed509
++   entry .apply   membaca fon dari byte atau dari sumber streamable apa pun, sebagai `Truetype` atau `Opentype`
++       `Sfnt(data)` membungkus sebuah nilai `Data`; `Sfnt(source)` membaca seluruh sumber
++       `Streamable by Data over Credit` apa pun dan membungkus hasilnya. Keduanya memeriksa
++       direktori tabel untuk mencari tabel `CFF ` — outline PostScript — dan mengembalikan
++       `Opentype` jika tabel itu ada, dan `Truetype` jika tidak. Pemeriksaan itu dibungkus dalam
++       `safely`, sehingga byte dengan direktori yang tidak terbaca menjadi `Truetype` alih-alih
++       gagal: konstruksi selalu total, dan kesalahannya muncul sebagai `Font.Error` ketika sebuah
++       tabel pertama kali dibaca.
++   entry .PlatformId   platform sebuah rekaman `cmap` atau `name`: Unicode, Macintosh, Windows, atau kustom
++       Enum yang ordinalnya adalah identifier platform OpenType 0 sampai 3. Pustaka ini membaca
++       identifier platform sebagai `Int` biasa dalam `CmapTable.GlyphEncoding` dan
++       `NameTable.Record`, dengan menempatkan rekaman Windows dan Unicode di atas rekaman
++       Macintosh; enum ini menamai nilai-nilai tersebut.
++   entry .EncodingId   identifier pengodean Unicode dari sebuah rekaman `cmap`
++       `Unicode1`, `Unicode1_1`, `IsoIec10646`, `Unicode2Bmp`, `Unicode2Full`,
++       `UnicodeVariation` dan `UnicodeFull`, yang ordinalnya adalah identifier pengodean 0
++       sampai 6 dari platform Unicode. `CmapTable#best` lebih memilih pengodean Unicode penuh
++       (4 dan 6) daripada pengodean yang hanya mencakup BMP.
++   entry .NameId   identifier string dalam tabel penamaan; ordinal setiap case adalah id namanya
++       `Copyright`, `Family`, `Subfamily`, `UniqueId`, `FullName`, `Version`,
++       `PostScriptName`, `Trademark`, `Manufacturer`, `Designer`, `Description`, `VendorUrl`,
++       `DesignerUrl`, `License`, `LicenseUrl`, `Reserved`, `TypographicFamily`,
++       `TypographicSubfamily`, `CompatibleFullName`, `SampleText`, `PostScriptCidName`,
++       `WwsFamily`, `WwsSubfamily`, `LightBackgroundPalette`, `DarkBackgroundPalette` dan
++       `VariationsPostScriptNamePrefix`, sesuai urutan id 0 sampai 25 pada tabel `name`
++       OpenType. `NameTable#apply` menerima salah satunya dan memberikan rekaman terbaik
++       untuknya.
+
+@ 0 1 0 0646bfdbf9cdc8c11f65cf95da95f936
++   entry .Table   tag tabel-tabel yang dapat dibawa sebuah fon, sebagai enum `Ttf` (TrueType) dan `Otf` (OpenType)
+
+@ 0 12 0 1328713b5ea681db15f3c00cda3bcd5a
++         Tag empat karakter sebuah tabel mengidentifikasinya di dalam direktori. Tag-tag itu
++         dibagi menjadi set TrueType (`Sfnt.Table.Ttf`: `cmap`, `head`, `hhea`, `hmtx`, `maxp`,
++         `name`, `post`, `glyf`, `loca`, `fvar`, …) dan set OpenType (`Sfnt.Table.Otf`: `CFF `,
++         `OS/2`, `GSUB`, `GPOS`, `GDEF`, `STAT`, …), yang keduanya merupakan `Sfnt.Table.Tag` dan
++         kunci dari `Sfnt#tables`. Setiap objek pendamping adalah extractor dari teks tag, sehingga
++         sebuah entri direktori diklasifikasikan dengan mencocokkan `Sfnt.Table.Otf(tag)` dan
++         `Sfnt.Table.Ttf (tag)`; tag yang tidak dinamai keduanya dibuang dari map tabel.
++     entry .Tag   tipe bersama tag `Ttf` dan `Otf`
++       entry #text   tag sebagaimana dieja dalam berkas: `cmap`, `OS/2`, `CFF `, `cvt `
++           Empat karakter, termasuk spasi di akhir `CFF ` dan `cvt `. Tag TrueType ditulis dalam
++           huruf kecil dan tag OpenType dalam huruf besar, dengan `OS/2` dan `CFF ` sebagai
++           pengecualian.
++     entry .Ttf   tabel-tabel TrueType: `avar`, `cmap`, `cvar`, `cvt `, `fpgm`, `fvar`, `gasp`, `glyf`, …
+
+@ 0 5 0 19822a736b603574149397700cf8bf03
++           `Hhea`, `Hmtx`, `Kern`, `Loca`, `Maxp`, `Meta`, `Name`, `Post`, `Prep`, `Sbix`, `Vhea`
++           dan `Vmtx`. Objek pendampingnya mengekstrak sebuah case dari teksnya
++           (`Sfnt.Table.Ttf(t"cmap")`), dengan `cvt ` dieja beserta spasi di akhirnya.
++       entry .extract   tag `Ttf` untuk teks empat karakter, atau `Unset`
++     entry .Otf   tabel-tabel OpenType: `BASE`, `CFF `, `CFF2`, `COLR`, `GDEF`, `GPOS`, `GSUB`, `OS/2`, …
+
+@ 0 13 0 1650c32a890ec4af15fb6873adb25c62
++           `Stat`, `Svg`, `Vdmx`, `Vorg` dan `Vvar`. Objek pendampingnya mengekstrak sebuah case
++           dari teksnya (`Sfnt.Table.Otf(t"OS/2")`), dengan `OS/2` dan `CFF ` dieja sebagaimana
++           berkas mengejanya.
++       entry .extract   tag `Otf` untuk teks empat karakter, atau `Unset`
++   entry .assemble   menserialisasi tabel-tabel bertag sebagai berkas sfnt lengkap, dengan checksum
++       `Sfnt.assemble(version, tables)` menerima versi empat byte (empat byte pertama sebuah
++       fon: `0x00010000` untuk TrueType) dan list pasangan `(tag, bytes)`, lalu menulis header,
++       direktori yang diurutkan menurut tag dengan field pencarian yang diwajibkan format, dan
++       tabel-tabel yang disejajarkan per empat byte dan diberi padding nol. Setiap entri
++       direktori membawa checksum tabelnya, dan jika ada tabel `head` di antaranya, penyesuaian
++       checksum-nya diatur agar jumlah seluruh berkas sama dengan konstanta format. Tabel `head`
++       harus diberikan dengan penyesuaiannya dinolkan. `Truetype#subset` membangun hasilnya
++       dengan cara ini.
++   entry #data   byte-byte berkas fon
++   entry #TableOffset   entri direktori: tag, checksum, offset, dan panjang sebuah tabel
+
+@ 0 20 0 1a4b769cdd4b1bf016f8c4a94b36a283
++         Nilai-nilai `#tables`. Offset dan panjangnya menentukan letak tabel di dalam `#data`;
++         checksum-nya adalah milik berkas, yang dicatat pustaka ini tetapi tidak diverifikasi.
++     entry #id   `Sfnt.Table.Tag` milik tabel
++     entry #checksum   checksum yang dicatat direktori, sebagai `B32`
++     entry #offset   offset tabel dari awal berkas
++     entry #length   panjang tabel dalam byte
++   entry #numTables   banyaknya tabel yang dideklarasikan direktori
++   entry #searchRange   field `searchRange` direktori: pangkat dua terbesar yang tidak melebihi jumlahnya, dikali 16
++   entry #entrySelector   field `entrySelector` direktori: logaritma dari `searchRange` dibagi 16
++   entry #rangeShift   field `rangeShift` direktori: jumlahnya dikali 16, dikurangi `searchRange`
++   entry #tables   setiap tabel yang dinamai pustaka ini, menurut tag, dengan offset dan panjangnya
++       Sebuah `Map[Sfnt.Table.Tag, TableOffset]` yang dibaca dari direktori. Tag yang bukan case
++       `Ttf` maupun `Otf` dibuang, sehingga tabel privat sebuah fon tidak terwakili. Membaca map
++       itu bersifat total; direktori yang cacat membuatnya kosong, dan setiap accessor tabel
++       kemudian memunculkan `Font.Error` dengan `MissingTable`.
++   entry #glyph   glif untuk sebuah karakter, melalui map karakter pilihan fon itu
++       `cmap.glyph(char)`: glifnya adalah `Glyph[this.type]`, bertipe untuk fon ini, sehingga
++       glif dari satu fon tidak dapat dipakai dengan fon lain. Karakter yang tidak dipetakan fon
++       itu menghasilkan glif 0, glif-hilang, alih-alih galat. Memunculkan `Font.Error` dengan
++       `MissingEncoding` jika fon itu tidak memiliki subtabel `cmap` yang dapat dipakai, atau
++       `MissingTable` jika tidak memiliki `cmap`.
+
+@ 0 35 0 0d7121c47a1ae3971e23617ee33a90eb
++   entry #leftSideBearing   left side bearing sebuah karakter dalam satuan desain fon
++       Bearing glif karakter itu dari `hmtx`, yang berlanjut dalam lariknya sendiri untuk glif di
++       luar jumlah metrik. Memunculkan `Font.Error` jika tabel yang diperlukan tidak ada.
++   entry #head   tabel `head`: unit per em, kotak pembatas, tanggal pembuatan, dan format `loca`
++       Diurai sebagai `HeadTable`; memunculkan `Font.Error` dengan `MissingTable` jika tidak ada
++       dan dengan `MagicNumber` jika konstanta pemeriksa tabel itu bukan `0x5f0f3cf5` milik
++       format tersebut.
++   entry #cmap   tabel `cmap`: pemetaan karakter ke glif
++       Sebagai `CmapTable`, yang subtabel `best`-nya dipilih menurut preferensi Unicode dan yang
++       `glyph`-nya me-resolve sebuah karakter. Memunculkan `Font.Error` dengan `MissingTable` jika
++       tidak ada.
++   entry #hhea   tabel `hhea`: ascender, descender, jarak antarbaris, dan jumlah metrik
++       Diurai sebagai `HheaTable`; memunculkan `Font.Error` dengan `MissingTable` jika tidak ada.
++   entry #hmtx   tabel `hmtx`: lebar maju dan left side bearing per glif
++       Sebagai `HmtxTable` yang ukurannya ditentukan oleh `hhea.numberOfHMetrics`; memunculkan
++       `Font.Error` jika salah satu tabel tidak ada.
++   entry #maxp   tabel `maxp`: jumlah glif
++       Sebagai `MaxpTable`; memunculkan `Font.Error` dengan `MissingTable` jika tidak ada.
++   entry #post   tabel `post`: sudut italic, metrik garis bawah, dan apakah fon itu monospace
++       Sebagai `PostTable`; memunculkan `Font.Error` dengan `MissingTable` jika tidak ada.
++   entry #os2   tabel `OS/2`: kelas ketebalan dan lebar, metrik tipografis, hak penyematan
++       Sebagai `Os2Table`; memunculkan `Font.Error` dengan `MissingTable` jika tidak ada.
++   entry #name   tabel `name`: nama-nama fon yang dilokalkan, menurut `Sfnt.NameId`
++       Sebagai `NameTable`; memunculkan `Font.Error` dengan `MissingTable` jika tidak ada.
++   entry #fontName   nama PostScript fon itu, atau `Unset`
++       `name(Sfnt.NameId.PostScriptName)`, dengan `Font.Error` apa pun diserap: nama yang dipakai
++       dokumen PDF dan PostScript untuk merujuk sebuah fon. `Unset` untuk fon yang tidak
++       mencatatnya atau tidak memiliki tabel `name`.
++   entry #familyName   nama family fon itu, atau `Unset`
++       `name(Sfnt.NameId.Family)`, dengan `Font.Error` apa pun diserap.
++   entry #fvar   tabel `fvar` sebuah fon variabel, atau `Unset` untuk fon statis
++       Sumbu-sumbu tempat outline fon variabel bergerak, masing-masing dengan jangkauannya.
++       `Font.Coverage.of` membaca jangkauan ketebalan dan lebar dari sini bila tabel itu ada.
++   entry #features   fitur tata letak yang diimplementasikan fon, menurut tag, dari `GSUB` dan `GPOS`
++       Daftar fitur dari kedua tabel tata letak, sebagai `Face.Feature`, dengan duplikat
++       dihapus. Fon yang tidak memiliki kedua tabel itu tidak mengimplementasikan fitur apa pun.
++       Inilah yang dicatat `Font.Coverage.of`, sehingga face yang mengaktifkan fitur yang tidak
++       dimiliki fon itu ditolak.
+
+@ 0 20 0 0e944d5ec2eec0541e55ab3a7ccba2d1
++     entry #offset   offset tabel di dalam berkas
++     entry #version   versi tabel, yang menentukan field-field belakangan mana yang ada
++     entry #weightClass   ketebalan pada skala 1–1000; `Weight(weightClass)` adalah `Weight`-nya
++     entry #widthClass   kelas lebar, 1 sampai 9; `Stretch.widthClass` menamainya
++     entry #fsType   bit-bit hak penyematan
++     entry #familyClass   kelas dan subkelas fon IBM
++     entry #selection   bit-bit `fsSelection`: italic, garis bawah, negatif, outline, coret, tebal, …
++     entry #typoAscender   ascender tipografis
++     entry #typoDescender   descender tipografis
++     entry #typoLineGap   jarak antarbaris tipografis
++     entry #winAscent   ascent Windows: bagian atas wilayah clipping
++     entry #winDescent   descent Windows: bagian bawah wilayah clipping
++     entry #xHeight   x-height, sejak versi 2 tabel; `Unset` sebelumnya
++     entry #capHeight   cap height, sejak versi 2 tabel; `Unset` sebelumnya
++     entry #embeddable   apakah fon itu boleh disematkan dalam dokumen
++         Penyematan yang dapat dipasang bernilai 0, dan di antara bit-bit pembatasan hanya
++         `0x0002` yang melarang penyematan sepenuhnya, sehingga fon preview-and-print dan fon yang
++         dapat disunting terhitung dapat disematkan.
++     entry #italic   apakah bit-bit seleksi menandai face itu sebagai italic atau oblique
++         Bit 0 dari `fsSelection` menandai face italic dan bit 9 face oblique; keduanya condong.
++   entry #NameTable   tabel penamaan: string per platform yang dilokalkan, seperti nama family dan nama PostScript
+
+@ 0 9 0 1e995057357f21b71e5c520cfc59d7a3
++         Rekaman-rekaman tabel `name`, masing-masing sebuah string untuk satu id nama pada satu
++         platform, pengodean, dan bahasa. `apply` memilih rekaman terbaik untuk sebuah
++         `Sfnt.NameId`: Windows bahasa Inggris AS lebih dulu, lalu rekaman Windows dan Unicode
++         lainnya, lalu Macintosh lama. String Windows dan Unicode didekode dari UTF-16BE, string
++         Macintosh dari MacRoman dengan ISO-8859-1 sebagai cadangan.
++     entry #offset   offset tabel di dalam berkas
++     entry #count   banyaknya rekaman nama
++     entry #records   setiap rekaman, dengan platform, pengodean, bahasa, id nama, dan bentangannya
++     entry #apply   string terbaik untuk sebuah id nama, atau `Unset` jika fon tidak mencatat satu pun
+
+@ 0 9 0 038cb873360cfb9b1701bcf053a6c547
++     entry #Record   satu rekaman nama: platform, pengodean, bahasa, id nama, dan letak string-nya
++       entry #platformId   platformnya: 0 Unicode, 1 Macintosh, 3 Windows
++       entry #encodingId   pengodean di dalam platform itu
++       entry #languageId   bahasanya; `0x409` adalah Windows bahasa Inggris AS
++       entry #nameId   id nama, dicocokkan dengan `Sfnt.NameId#ordinal`
++       entry #length   panjang string dalam byte
++       entry #start   offset string di dalam berkas
++       entry #decode   string-nya, didekode dengan pengodean platformnya
++   entry #CmapTable   pemetaan karakter ke glif, sebagai subtabel pengodean dalam beberapa format
+
+@ 0 20 0 117d6773ea55655908939344d0b24f49
++         Tabel `cmap` memuat satu atau lebih subtabel `GlyphEncoding`, masing-masing untuk satu
++         platform dan pengodean, dan masing-masing dalam salah satu format yang dibaca pustaka
++         ini: 0 (larik berindeks byte), 4 (rentang tersegmentasi atas Basic Multilingual Plane), 6
++         (deret padat) dan 12 (grup yang mencakup seluruh Unicode). `best` memilih subtabel yang
++         diutamakan — Unicode penuh sebelum BMP, Unicode sebelum simbol Windows dan Macintosh —
++         dan `glyph` me-resolve sebuah karakter melaluinya. Subtabel dalam format lain apa pun
++         memunculkan `Font.Error` dengan `UnknownFormat` ketika `format`-nya pertama kali dibaca.
++     entry #offset   offset tabel di dalam berkas
++     entry #version   versi tabel
++     entry #numTables   banyaknya subtabel pengodean
++     entry #glyphEncodings   setiap subtabel pengodean, dengan platform, pengodean, dan offset-nya
++     entry #best   subtabel yang diutamakan, atau `Unset` jika tidak ada
++         Diperingkat menurut (platform, pengodean): Unicode penuh Windows (3, 10) lebih dulu, lalu
++         Unicode penuh (0, 4) dan (0, 6), BMP Windows (3, 1), BMP Unicode (0, 3), Unicode lainnya,
++         simbol Windows (3, 0), dan Macintosh Roman (1, 0) paling akhir.
++     entry #glyph   glif untuk sebuah karakter melalui subtabel terbaik
++         Memunculkan `Font.Error` dengan `MissingEncoding` jika tidak ada subtabel, dan
++         `UnknownFormat` jika subtabel terbaik berada dalam format yang tidak dibaca pustaka ini.
++         Karakter yang tidak dipetakan adalah glif 0.
++     entry #GlyphEncoding   satu subtabel pengodean: platform, pengodean, offset, dan format hasil urainya
+
+@ 0 30 0 10bd53b315d267e21e0736dd7b8aa133
++           `format` subtabel itu diurai sekali, pada pemakaian pertama, menjadi `Format` yang
++           `glyph`-nya melakukan pencarian; hasil urai itu dimemoisasi di bawah mutex sehingga
++           pembacaan konkuren memakainya bersama.
++       entry #platformId   platform subtabel
++       entry #encodingId   pengodean subtabel
++       entry #offset   offset subtabel di dalam berkas
++       entry #formatId   nomor format subtabel, dibaca secara langsung
++       entry #format   subtabel hasil urai, yang memunculkan `Font.Error` dengan `UnknownFormat` untuk format yang tidak dibaca
++       entry #Segment   segmen format 4: rentang karakter dengan delta dan offset rentangnya
++         entry #start   karakter pertama segmen
++         entry #end   karakter terakhir segmen
++         entry #delta   ditambahkan ke sebuah karakter untuk memperoleh glifnya, bila offset rentangnya nol
++         entry #rangeOffset   bukan nol bila segmen melakukan indireksi melalui larik id glif
++       entry #Format   apa yang dapat dilakukan setiap subtabel hasil urai: memetakan karakter ke glif fon ini
++         entry #glyph   glif untuk sebuah karakter, atau glif 0 jika tidak dipetakan
++       entry #Format0   larik id glif berindeks byte, hanya untuk 256 kode karakter pertama
++         entry #start   offset larik
++         entry #glyph   glif untuk karakter di bawah 256, atau glif 0 jika tidak
++       entry #Format4   rentang tersegmentasi atas Basic Multilingual Plane, melalui delta atau indireksi
++         entry #idRangeOffsetsStart   offset larik offset rentang, yang menjadi acuan relatif indireksi
++         entry #segments   segmen-segmen, menurut urutan karakter akhirnya
++         entry #glyph   glif untuk sebuah karakter: dicari per segmen, lalu melalui delta atau melalui larik id glif
++       entry #Format6   deret padat id glif untuk rentang kode karakter yang bersambung
++         entry #first   kode karakter pertama dalam deret
++         entry #count   banyaknya kode dalam deret
++         entry #start   offset larik id glif
++         entry #glyph   glif untuk karakter di dalam deret, atau glif 0 jika tidak
++       entry #Format12   grup pemetaan berurutan yang mencakup seluruh Unicode, dicari secara biner
++         entry #groupCount   banyaknya grup
++         entry #start   offset larik grup
++         entry #glyph   glif untuk sebuah karakter, melalui pencarian biner atas grup-grup
+
+@ 0 4 0 02b6fede37f4de701e90c2f28720ff75
++       Setiap renderer mendeklarasikan mediumnya sendiri sebagai trait dengan objek pendamping,
++       dan objek pendamping itulah tempat penyediaan yang selalu dapat dipenuhi medium itu
++       berada, dalam cakupan implisit: `object Web` milik cataclysm memuat family generik CSS,
++       `object Print` milik facsimile memuat empat belas fon standar PDF. Sebuah tes atau renderer
++       buatan sendiri mendeklarasikannya dalam satu baris:
+
+@ 0 5 0 0a50e9ef2b02585b1fd58229342d76d9
++       Penyediaan bersifat `Locative`: bila dibuat dari sumber daya classpath
++       (`Typesettable.embedded (cp"/fonts/Inter.ttf")`), ia menyimpan path itu sebagai `Locus`-nya,
++       dan `Font` yang dibuat darinya diperiksa terhadap berkas itu saat kode dikompilasi. Seluruh
++       tipe itu kemudian diberi tanda kurung dalam given bernama, karena rantai infiks dengan tipe
++       literal tidak diterima dalam tipe given bila tidak demikian:

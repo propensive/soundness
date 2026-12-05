@@ -1,0 +1,97 @@
+jiku 2 language
+
+@ 0 5 0 093bfb1e2ac70bd703936f8547e0d34f
++       Eksekusi berulang dari sel yang sama berkumpul di sini, yang menggeneralisasi akumulasi
++       putusan berulang ke setiap jenis tes. Dijaga mutex, karena worker milik runner berantrean
++       mencatat secara konkuren.
++   entry #record   menambahkan sebuah eksekusi
++   entry #runs   eksekusi-eksekusi sejauh ini
+
+@ 0 1 0 12e790fccb8f1c331e0d06ee8943bb64
++ entry .Axis   satu variabel input sebuah tes: domain nilai berlabel, masing-masing sebuah koordinat sel-sel tes itu
+
+@ 0 25 0 17a59dba5ad25316040947b7e2f24c18
++         Spesifikasinya, nilai-nilai berbeda dari sel yang diterima seleksi dalam urutan
++         kemunculan pertama (tidak ada untuk sumbu emergen), dan, untuk sumbu emergen yang
++         produsennya mendeklarasikannya, batas tempat nilai-nilainya akan berada. Host melengkapi
++         batasan sumbu dari informasi ini.
++     entry #spec   sumbunya
++     entry #values   nilai-nilai sel yang diterima; kosong untuk sumbu emergen
++     entry #least   nilai terkecil yang akan dihasilkan sumbu emergen, jika dideklarasikan
++     entry #most   nilai terbesar yang akan dihasilkan sumbu emergen, jika dideklarasikan
++   entry .apply   sumbu dari label dan nilai, label dan sebuah `Range`, atau objek pendamping sebuah enum
++       `Axis(label)(values*)` memerlukan `Axable` untuk tipe nilainya; `Axis(label)(range)` adalah
++       sebuah `Axis[Int]`; `Axis(companion)` menerima objek pendamping sebuah enum (apa pun yang
++       memiliki `valueOf`) beserta sebuah `Enumerable`, dilabeli dengan nama sederhana enum itu
++       dalam huruf kecil.
++   entry .emergent   sumbu tanpa nilai yang dideklarasikan, yang diisi oleh eksekusi
++       `Axis.emergent[Int](t"N")`: spesifikasinya ditandai emergen, dan `Entry#cell` memperluas
++       nilai-nilai sumbu itu ketika koordinat berdatangan.
++   entry .companion   `Conversion` yang memungkinkan objek pendamping sebuah enum mewakili sebuah sumbu
++       Posisi generik seperti `over` tidak dapat menggerakkan konversi ini, sehingga posisi itu
++       menerima overload eksplisit untuk objek pendamping.
++   entry #label   label sumbu itu
++   entry #values   nilai-nilai yang dideklarasikan, dalam urutan deklarasi
++   entry #emergent   apakah nilai-nilainya berasal dari eksekusi
++   entry #axable   `Axable` untuk tipe nilainya
++   entry #spec   `Axis.Spec` yang ter-erase
++   entry #point   satu nilai sebagai `Value`
++   entry #coordinate   satu nilai sebagai pasangan `(Axis.Spec, Value)` yang menjadi alamat sebuah sel
+
+@ 0 4 0 10588e1a89b327c4155f39fa4e26285a
++       Typeclass di balik `Axis`. Objek pendampingnya mencakup `Int` dan `Long` (integral),
++       `Double` (desimal, dilabeli dengan `Decimalizer` dalam cakupan), `Text` (diskret), dan
++       setiap `reflect.Enum` yang memiliki `Enumerable` (diskret, dilabeli dengan nama case). Tipe
++       milik pemanggil sendiri menyediakan `label`, serta `domain`/`numeric` jika tipenya numerik.
+
+@ 0 8 0 0ec4022b280cb34f017993aa31a867f4
++   entry .int   `Int` pada sumbu integral
++   entry .long   `Long` pada sumbu integral
++   entry .double   `Double` pada sumbu desimal
++   entry .text   `Text` pada sumbu diskret, dilabeli dengan dirinya sendiri
++   entry .enumerable   enum apa pun yang memiliki `Enumerable`, pada sumbu diskret yang dilabeli dengan nama case
++   entry #domain   domain sumbu untuk tipe itu; `Discrete` secara bawaan
++   entry #label   teks stabil sebuah nilai, dipakai dalam laporan dan dicocokkan oleh seleksi `axis=value`
++   entry #numeric   nilai itu sebagai angka, untuk domain numerik; `Unset` secara bawaan
+
+@ 0 9 0 046a80707beb756b1c913607368a5c90
++       `Baseline(compare, metric, mode)` secara bawaan memakai `Mean` dari metrik `Cadential` di
++       bawah mode `Geometric`. Case-case ketiga enum itu diekspor pada tingkat paket, sehingga
++       `Baseline(Min, Temporal, Arithmetic)` terbaca tanpa kualifikasi.
++   entry .Compare   statistik sel mana yang dibandingkan: `Min`, `Mean`, atau `Max`
++   entry .Metric   angka mana yang dibandingkan: `Cadential` (throughput) atau `Temporal` (waktu)
++   entry .Mode   rata-rata mana yang merangkum perbandingan: `Geometric` atau `Arithmetic`
++   entry #compare   statistiknya
++   entry #metric   angkanya
++   entry #mode   rata-ratanya
+
+@ 0 4 0 1012886bfa00bea71252d5f5db4492fb
++       Dihasilkan oleh `Profile` milik sedentary dari sampel eksekusi JFR: sebanyak `#total` sampel
++       diambil selama jendela profiling, dan `#frames` adalah metode-metode terpanas dalam urutan
++       jumlah sampel menurun, berdasarkan waktu sendiri (self time). Host menampilkannya sebagai
++       histogram, diwarnai menurut paket.
+
+@ 0 9 0 19acf2a016fc86dd1e97f77ddb8c893d
++       `Selection.parse(terms)` membaca suku-suku yang diteruskan host ke `Suite#invoke`. Suku
++       identitas — hash enam digit heksadesimal, moniker, dan glob nama — digabungkan (union) satu
++       sama lain; suku `kind:test|bench|stress|profile`, suku `tag:a,b` (salah satu dari tag yang
++       didaftarkan; suku `tag:` kedua beririsan) dan batasan sumbu (`parser=jacinta`, `N<32`,
++       `N>=4`, `N=4..64`, `N=4..`, `N=..64`) diiriskan dengan gabungan itu; dan suku `not:<term>`
++       dikurangkan paling akhir, masing-masing menghapus apa pun yang akan diterima oleh sukunya.
++       Suku yang tidak dikenali adalah glob nama. Glob mengikuti aturan kaleidoscope: `*` cocok di
++       dalam satu mata rantai path yang digabung dengan `/`, sehingga melintasi suite memerlukan
++       `**`, seperti dalam `jacinta/**` atau `**/parseJson`; id suite (yang dapat memuat `-`) juga
++       cocok. Seleksi kosong menerima segalanya.
+
+@ 0 11 0 03128c0b999cc3a01f93c5300069f470
++       Pasangan tingkat rendah dari akumulator `Report`: setiap datum yang dicatat sebuah eksekusi
++       juga keluar, melalui sink yang dipasang `Suite#invoke`, sebagai salah satu peristiwa ini,
++       dan host (fume, atau `Suite.run`) menampilkannya sebagai tampilan terminal, HTML, atau apa
++       pun. Peristiwa-peristiwa ini kaya tetapi **aman untuk transmisi**: setiap payload adalah case
++       class datar berisi skalar, `Optional`, `List`, dan `Map[Text, Text]`, sehingga seluruh enum
++       menurunkan skema dan codec BinTEL tanpa instans yang ditulis tangan, dan `Streamer`
++       membawanya melintasi batas classloader. Struktur rekursif diratakan secara struktural:
++       stack trace menjadi rantai penyebabnya secara berurutan (`Trace`), sebuah `Juxtaposition`
++       menjadi baris-baris berindeks kedalaman (`CompareRow`) yang darinya renderer membangun
++       kembali pohonnya, dan buku besar metrik menjadi list nilai berlabel (`MetricValue`). Sebuah
++       `Message` ditampilkan menjadi `Text` pada batas ini.

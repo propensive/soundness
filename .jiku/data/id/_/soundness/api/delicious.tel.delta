@@ -1,0 +1,582 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 10e669029b2ac30c082b52eb1c4f5fea
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 03d576093bc755b307da376dc3391b3f
++ info   diagnostik semantik kompiler sebagai pohon, dengan tipe-tipenya direifikasi dan ditampilkan sebagaimana pengguna akan menulisnya
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 1d2a2e7c1f93ebbf13bcef370c324884
++     _Delicious_ membaca **diagnostik semantik** yang dikeluarkan kompiler proscala di bawah
++     `-Zsemantic-diagnostics` (`scalacOptions.semanticDiagnostics` milik anthology): pesan kompiler
++     yang setiap tipe, simbol, nama, dan contoh kodenya diberi markup dengan penanda berupa karakter
++     area penggunaan pribadi, dan setiap tipenya juga membawa bentuk TASTy hasil pickle-nya. Pesan
++     kompiler biasa adalah teks yang di dalamnya `List[Int]` hanyalah sembilan karakter; pesan
++     semantik tahu bahwa `List[Int]` adalah sebuah tipe, tipe yang mana, dan bahwa `List` adalah
+
+% 0 1 0 15b623c1783cd0650ccdd2d9e9e15009
+
+@ 0 7 0 05b678f89ec603f9034991e78d81944f
++     `Markup.parse` mengubah teks bermarkup menjadi pohon node `Markup` — `Textual`, `Typed`,
++     `Symbolic`, `Named`, `Code`, dan `Spanned` — dan `SemanticMessage` membungkus satu pesan utuh.
++     Sebuah `Reifier`, bila diberi classpath, meng-unpickle payload TASTy setiap node `Typed`
++     kembali menjadi `Syntax` stenography, sehingga tipe itu dapat ditampilkan dalam bentuk singkat
++     terhadap sekumpulan impor, persis sebagaimana pengguna akan menulisnya; `render` melakukan ini
++     untuk satu pesan utuh sebagai teks, dan `teletype` sebagai output terminal bergaya dengan setiap
++     contoh kode dan tipe diberi penyorotan sintaksis oleh harlequin.
+
+% 2 1 0 1ecef6f26d4c3e7e089ec5ccf1c49810
+
+% 1 1 0 0d439f278d701a4f174ee816c0a57fd2
+
+% 2 1 0 0529ee19d740d90219dbbae4fcda7edf
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 1c65036f2fdab0ad1f81bd7f049017d3
+
+% 0 1 0 0fa7f5534cbdfbd716ba6a33625e1d39
+
+% 0 1 0 0849888e78e7ca071f5f38cfc87090dc
+
+% 0 1 0 0a73a5e2eccc41891e4b4fc38f3f27ad
+
+% 1 1 0 0f621344fe04df0a1d55fea7d58d0e38
+
+% 2 1 0 083ed2ebb7561b4f08f4cdf69394aac1
+
+% 3 1 0 16f70afb08d15f5a03629ebd1a2ad01c
+
+% 1 1 0 0c5ceab6fcbd3b691fba3cf9ed81c8a0
+
+% 0 1 0 0fd73a1d639ff0ed034a42ef5e5bc682
+
+% 0 1 0 0c832a4892374eca05c67a8e6c216bb0
+
+% 1 1 0 01a46fa427d68ae3155d0ec406295164
+
+% 0 1 0 0af70759b1a1829e00f3cbaf4e7eba7e
+
+% 0 1 0 12c8baac562b76870cf4fe54abb5580e
+
+% 0 1 0 0f9ab65a4332d7900cd759785612d0f6
+
+% 1 1 0 1d9236868ad2408c0664593a322e9aa0
+
+@ 0 5 0 06bd7f6ab5157a400c3696486a5a8777
++     Apa pun yang tidak dapat di-pickle kompiler — tipe lokal, skolem, variabel tipe, tipe galat —
++     diganti dengan sebuah `Placeholder` sebelum pickling, dan disubstitusikan kembali ke dalam
++     tampilan menurut nama yang dicetak kompiler untuknya, sehingga sebuah diagnostik tidak pernah
++     berubah menjadi crash: payload yang tidak dapat di-unpickle kembali ke teks milik kompiler
++     sendiri. Pustaka ini dibagi menjadi tiga set sumber:
+
+@ 0 9 0 10f766f74bab0f3b033005bbc2166607
++     - `delicious.core` — `Markup`, `SemanticMessage`, `Placeholder`, `PlaceholderKind`, dan
++       `Rendition`: penguraian murni, yang tidak bergantung pada apa pun selain teks, dan tersedia di
++       setiap platform.
++     - `delicious.scala` — `Reifier` dan ekstensi `render`, yang menyematkan kompiler Scala untuk
++       meng-unpickle TASTy, sehingga khusus JVM.
++     - `delicious.ansi` — ekstensi `teletype`, yang menampilkan pesan dengan penyorotan sintaksis
++       harlequin; khusus JVM.
++     - `delicious.compiler` — `Shim` atas satu konstruktor internal kompiler yang berbeda antara
++       jalur rilis Scala 3.9 dan 3.10; bukan untuk dipakai langsung.
+
+@ 0 2 0 15ebed86febd599909712501e4e0335e
++     Semuanya diekspor ke payung `soundness` kecuali `teletype`, yang di sana bertabrakan dengan
++     tampilan `Teletypeable` milik escapade, sehingga dipanggil sebagai
+
+% 0 1 0 058554b06b18a2a21b7f77fb5e3636bf
+
+% 0 1 0 096b211c26be9d17100ab892a9103365
+
+% 0 1 0 00f550bc174eb1151a9ef8c5a9356e0b
+
+% 0 1 0 1eb56ce52ae13ed11e4f94f1d593996a
+
+% 0 1 0 0c940c957c8175210eb6497ce49aed8f
+
+@ 0 1 0 05cdfd43c86b3ca20001a02163e233f7
++ entry .SemanticMessage   pesan kompiler yang diurai menjadi pohon markup-nya
+
+% 1 1 0 18603f8045da362e0b38e1103cbbb3fc
+
+@ 0 6 0 015a6d99e58d1e581c300f75a0176fee
++       Sebuah `SemanticMessage` adalah node-node `Markup` dari satu pesan kompiler bermarkup, dibuat
++       oleh `SemanticMessage.parse` dari teks yang dibawa `Compiler.Notice#markup` milik anthology
++       ketika kompiler dijalankan dengan `scalacOptions.semanticDiagnostics`. Darinya, `#plain`
++       adalah pesan dengan penanda-penandanya dibuang (teks yang sama dengan `message` milik notice
++       itu sendiri), `#types` adalah node-node `Markup.Typed` yang disebutnya, dan `render` serta
++       `teletype` (dengan sebuah `Reifier`) adalah tampilannya dengan setiap tipe direifikasi.
+
+% 2 1 0 188cb46e1d00a6b21acd304bde346cf1
+
+% 1 1 0 02e77927d71f2d6f11c9e39a53fe776f
+
+% 2 1 0 0a010bfe4e9f3a5301637f19e5c27f8c
+
+% 1 1 0 05e58c57513ff4fb1664b4fb5914cddd
+
+% 0 1 0 0044fc7e7f6b42ab01676e50edfcde10
+
+% 0 1 0 1de352ceb677a4d815dcbbf392272771
+
+% 0 1 0 00e706a65af7e2760080004bd1653f11
+
+% 1 1 0 0ebbb6c323402d600a77dd7896c5a5db
+
+% 0 1 0 07eda9492b835ea10cd1c858a8ccd70d
+
+% 1 1 0 077077e93dfb9cb411cafc110a74d828
+
+% 1 1 0 03b5b500c9e0a9c913ad0be1a1f299ec
+
+@ 0 12 0 00a44b3079ebbdec196daa84202eed85
++   entry .marked   apakah sebuah teks mengandung penanda diagnostik semantik
++       Bernilai benar bila ada karakter dari rentang penggunaan pribadi yang dipakai penanda, sehingga
++       pesan dari kompiler tanpa diagnostik semantik dapat dibedakan dengan murah dari pesan yang
++       memilikinya. Pengujian yang sama dengan `Markup.marked`.
++   entry .parse   mengurai pesan bermarkup menjadi sebuah `SemanticMessage`
++       `Markup.parse` yang diterapkan pada seluruh teks: pesan tanpa penanda diurai menjadi satu node
++       `Markup.Textual`, sehingga aman dipanggil pada pesan apa pun.
++   entry #markup   node-node pesan, secara berurutan
++   entry #plain   pesan dengan setiap penanda dibuang, hanya menyisakan teks yang terlihat
++   entry #types   setiap node `Markup.Typed` dalam pesan, yang terluar lebih dulu, termasuk yang bersarang
++       Ditemukan melalui node `Named`, `Symbolic`, `Code`, dan `Spanned` tanpa kecuali, dan anak
++       `Typed` milik sebuah node `Typed` menyusul sesudahnya.
+
+@ 0 1 0 10392efc6327aea10a17ff757bb6f292
++ entry .Markup   satu node diagnostik semantik: teks, tipe, simbol, nama, kode, atau rentang
+
+% 1 1 0 0bab96ea7ae1c71815e3b2acc1940bd2
+
+@ 0 3 0 16603c32f21febe9040169b5fd75091e
++       Enum dari jenis-jenis node penyusun pesan kompiler bermarkup, dengan `Markup.parse` untuk
++       membaca pohon dari teks kompiler dan `Markup.plain` untuk membuangnya. Sebuah node adalah salah
++       satu dari:
+
+% 2 1 0 189953c96a082d95014e8052d0abe099
+
+% 3 1 0 12cb44dc6a0b377b0bdaa45b128098e4
+
+% 0 1 0 0826b203939cba391ea89e2657721703
+
+@ 0 6 0 093e957a8247a7150ce035ecc6797829
++       row  `Textual(text)`  teks biasa di antara penanda
++       row  `Typed(tasty, placeholders, rendition, children)`  sebuah tipe: `tasty` adalah bentuk TASTy hasil pickle-nya sebagai teks Base64 (`Unset` bila kompiler tidak menyediakannya), direifikasi oleh `Reifier#syntax`; `placeholders` mewakili bagian-bagian yang tidak dapat di-pickle; `children` adalah tampilan cetak kompiler, sebagai cadangan
++       row  `Symbolic(name, full, rendition, children)`  referensi simbol, menurut `name` dan nama lengkapnya (`full`)
++       row  `Named(isType, rendition, children)`  sebuah nama, beserta keterangan apakah ia nama tipe
++       row  `Code(rendition, children)`  contoh kode, yang diberi penyorotan sintaksis oleh `teletype`
++       row  `Spanned(kind, rendition, children)`  penanda dengan `kind` yang tidak dikenal pustaka ini, dipertahankan bersama anak-anaknya
+
+% 1 1 0 0fc614ff67c9f0c814daac95ad5f0506
+
+@ 0 2 0 0907561eef7316610e666c7c0d565014
++       Setiap node selain `Textual` memiliki `Rendition`, bentuk yang dipakai kompiler untuk
++       menyajikannya, dan `children`, node-node di dalamnya; `#plain` pada node mana pun adalah teks
++       yang terlihat.
+
+% 2 1 0 1a6d062472b7d03705fe5602b9406e0a
+
+% 3 1 0 04dfec268351b6841812df3b0170c41f
+
+% 0 1 0 182d52ab7845d8ac0888b05262c852c7
+
+% 0 1 0 0bd4b1e20aa9d53e13fd554fe64dc938
+
+% 0 1 0 0668d36d19c770671bb0c91ab1200e53
+
+% 0 1 0 112a44bc3f93a5a905236a4f37d783e1
+
+% 0 1 0 146acacfe9c26fa400ea0a1f7cd4311c
+
+% 1 1 0 16e21531c49f39d4183881ab794162d6
+
+% 1 1 0 1020f9a6ad7df1290df3021be28024fd
+
+% 2 1 0 1061d10216ec014f0935cf14b47ceda5
+
+% 0 1 0 090271f39425e3e2178b3b4106b3f9b4
+
+@ 0 15 0 0dbcc134f3d373a1003f570cc3543d3d
++   entry .marked   apakah sebuah teks mengandung salah satu penanda yang dibaca `parse`
++       Karakter dalam rentang penggunaan pribadi `U+E000` hingga `U+E003`.
++   entry .parse   mengurai teks bermarkup menjadi list node, sebagaimana dilakukan parser milik kompiler sendiri
++       Mengikuti `DiagnosticMarkup.parse` milik kompiler secara persis: sebuah penanda dibuka dengan
++       karakter awal, jenisnya, pemisah atribut, atribut `key=value` (di-percent-encode bila sebuah
++       nilai memuat karakter yang dicadangkan, didekode di sini), dan pemisah teks, lalu ditutup
++       dengan karakter akhir. Apa pun yang tidak membentuk penanda lengkap dibuang dan konten di
++       sekitarnya dipertahankan sebagai teks — karakter awal atau akhir yang tersesat lenyap, header
++       yang terpotong terbaca sebagai teks biasa — dan anak-anak penanda yang tidak pernah ditutup
++       di-splice ke induknya, sehingga pesan yang terpotong tetap dapat diurai. Jenisnya menentukan
++       node: `type`, `sym`, `name`, dan `code` memiliki kasusnya sendiri, dan jenis lain apa pun
++       menjadi `Spanned`.
++   entry .plain   teks dengan setiap penanda dibuang, hanya menyisakan konten yang terlihat
++       Teks tanpa penanda dikembalikan apa adanya, tanpa diurai.
++   entry #plain   teks yang terlihat dari node ini: teksnya sendiri, atau gabungan teks anak-anaknya
+
+@ 0 1 0 083d2679dab4cc4d12476d36f144cd9f
++ entry .Placeholder   apa yang menggantikan bagian sebuah tipe yang tidak dapat di-pickle kompiler
+
+% 1 1 0 199c4e074f36f5241d764565078cca99
+
+@ 0 7 0 040d2bb923ab551517f3bd1ac5c6d928
++       Pickler yang memberi node `Markup.Typed` payload TASTy-nya hanya dapat mem-pickle apa yang
++       dapat di-resolve terhadap classpath saja; tipe atau term lokal, skolem, variabel tipe, atau
++       tipe galat diganti, sebagai satu subpohon maksimal yang utuh, dengan tipe literal string
++       sentinel `⟨scala-diag:N⟩` dan dicatat sebagai `Placeholder` bernomor `N`, beserta `#kind`,
++       `#name`, `#arity`-nya, tempat ia didefinisikan, dan teks yang `#printed` kompiler untuknya.
++       `Reifier.substitute` mengembalikan teks cetakan itu ke tempat setiap sentinel berada, sehingga
++       `List[Bad.Local]` ditampilkan dengan `Bad.Local` walaupun `Local` tidak ada di classpath mana
++       pun.
+
+% 2 1 0 1c592e04cc0ca21911cb733e123a0117
+
+% 3 1 0 0f65b79e773d586a146c596d685e6233
+
+% 0 1 0 131d0ae923e93e9615dddbcca2d5ad74
+
+% 0 1 0 06c02171d2c33f1a1eb422e2f67b23c3
+
+% 0 1 0 1a03b0be906bf49b1c04edec021be777
+
+% 0 1 0 0ec9f9ae299e503b136e72a162582fe6
+
+% 1 1 0 0562b756f05dbd8e1e8dae86782e00c5
+
+% 0 1 0 05c392df7bfdb1300324997d7f675aa7
+
+% 1 1 0 1342f732be9187f306dd4eb5c20da7a4
+
+@ 0 19 0 04285066a53954e4015a95ce4b14e557
++   entry .Prefix   prefiks yang dicadangkan untuk sentinel placeholder, `⟨scala-diag:`
++       Tipe literal string sungguhan yang kebetulan diawali prefiks itu di-escape oleh kompiler
++       dengan bentuk `esc:`, yang dibaca kembali oleh `escaped`.
++   entry .text   teks sentinel untuk sebuah nomor placeholder: `⟨scala-diag:N⟩`
++   entry .reference   nomor placeholder, jika sebuah teks adalah referensi sentinel
++       `Unset` untuk teks lain, termasuk literal yang di-escape.
++   entry .escaped   literal aslinya, jika sebuah teks adalah literal string sungguhan yang di-escape
++       `⟨scala-diag:esc:…⟩` mengembalikan `…`-nya.
++   entry .decode   placeholder dari enam field-nya yang dipisahkan `|`, atau `Unset`
++       Field-fieldnya adalah nomor, jenis, nama, arity, tempat definisi (yang boleh kosong), dan teks
++       cetakan, masing-masing di-percent-encode bila sebaliknya akan memuat `|`. Nomor yang bukan
++       angka, atau field yang terlalu sedikit atau terlalu banyak, menghasilkan `Unset`; jenis yang
++       tidak dikenal dipertahankan sebagai `PlaceholderKind.Other`.
++   entry #id   nomor placeholder, sebagaimana dirujuk sentinel
++   entry #kind   apa yang diganti: tipe atau term lokal, galat, variabel tipe, atau skolem
++   entry #name   nama dari apa yang diganti
++   entry #arity   jumlah parameter tipe dari apa yang diganti
++   entry #definedAt   tempat ia didefinisikan, sebagaimana dicatat kompiler, atau `Unset`
++   entry #printed   teks yang dicetak kompiler untuknya, dipakai sebagai penggantinya saat ditampilkan
+
+@ 0 1 0 0e45e5faaf73b15b0c5f8db3a89d90a7
++ entry .PlaceholderKind   jenis hal yang digantikan sebuah placeholder
+
+% 1 1 0 0a2c9583ecf498401630efa18aae6967
+
+@ 0 1 0 0c6aec073574691a02ec37c219c0a4fc
++       `PlaceholderKind(text)` membaca sebuah jenis dari nama transmisinya:
+
+% 2 1 0 0b07d6136ce5552200b7146aabcfee94
+
+% 3 1 0 12377e8704d2d4bd0498a9333f9ba1fc
+
+@ 0 8 0 0019b84dedd30459055e6fd4b2d7cdce
++       column  Nama transmisi
++       column  Yang diganti
++       row  `LocalType`  `local-type`  definisi tipe yang lokal bagi kompilasi
++       row  `LocalTerm`  `local-term`  definisi term yang lokal bagi kompilasi
++       row  `Error`  `error`  tipe galat
++       row  `Typevar`  `typevar`  variabel tipe yang belum diinstansiasi
++       row  `Skolem`  `skolem`  sebuah skolem
++       row  `Other(kind)`  selainnya  jenis yang tidak dikenal pustaka ini, dengan mempertahankan teks kompiler
+
+% 1 1 0 1c1697438e05b1df132dce798357ffae
+
+@ 0 1 0 156f9152bc9cc2781fae2e28d2073ed7
++   entry .apply   jenis dari nama transmisinya, dengan nama yang tidak dikenal dipertahankan sebagai `Other`
+
+@ 0 1 0 11f9ac386941d5dd032ce2013fe107ed
++ entry .Rendition   bentuk penyajian referensi simbol: bawaan, deklarasi, berlokasi, atau lengkap
+
+% 1 1 0 0eaeb636df82922c0f7d133f96cb75ff
+
+@ 0 2 0 17b9b776e3c1790400806d6e54675a0a
++       Dibawa oleh setiap node `Markup` selain `Textual`. Ia diurai dari atribut `style` milik
++       penanda, tetapi bukan penataan visual; `Rendition(text)` membacanya dari nama transmisinya:
+
+% 2 1 0 153960f7c34ab80213c4359539ae8b7c
+
+% 3 1 0 0df73552183a5d670e54c968b36c9515
+
+@ 0 6 0 1fb13dd8886f636f00ff613baaa17fef
++       column  Nama transmisi
++       column  Simbol ditampilkan
++       row  `Declaration`  `dcl`  sebagai deklarasinya: `def act: Int`
++       row  `Located`  `located`  sebagai nama berlokasinya
++       row  `Full`  `full`  sebagai nama lengkapnya
++       row  `Default`  selainnya, atau `Unset`  sebagaimana biasa dicetak
+
+% 1 1 0 1b787c8d9a237ba513edc990cc2421d9
+
+@ 0 1 0 086366e63624d78702a7dbb6059a8de5
++   entry .apply   rendition dari nama transmisi opsional, `Default` bila tidak ada atau tidak dikenal
+
+@ 0 1 0 07e98667f8ac752d14ce28189d8f014f
++ entry .Reifier   meng-unpickle tipe-tipe TASTy dalam diagnostik semantik kembali menjadi `Syntax` stenography
+
+% 1 1 0 0362fbbfe0344a3d16cc57c93ecd808f
+
+@ 0 6 0 1eb90a6f0cb5949c042cb3b79b539a63
++       Sebuah `Reifier(classpath)` memegang konteks kompiler atas `LocalClasspath` hellenism, dibuat
++       secara lazy pada pemakaian pertama, yang terhadapnya payload TASTy setiap node `Markup.Typed`
++       di-unpickle menjadi tipe dan ditampilkan sebagai `Syntax` stenography. Classpath-nya
++       seharusnya adalah classpath yang dipakai untuk mengompilasi kode yang didiagnosis — pickler
++       menjamin sebuah payload dapat di-resolve terhadap classpath saja, karena semua yang lain sudah
++       diganti dengan `Placeholder`, yang dikembalikan oleh `Reifier.substitute` menurut teks
++       cetakannya.
+
+% 2 1 0 12d1904dca711d4700390a2a1f0d79b2
+
+% 3 1 0 13dda6292de5c3de1263ee0c7ed948f9
+
+% 1 1 0 137597125b21f63c186261e669985a5b
+
+% 2 1 0 1e96b9abc0fcba340070a39287452576
+
+% 0 1 0 195cd0173d523ce2111e41aa1fca939b
+
+% 0 1 0 1e2355df2af30ca113f56b995457e3a0
+
+% 0 1 0 0f1c50ba9254b1911afb162fdf1ac8f7
+
+% 0 1 0 1545b2f815f548860975fa87e9745a61
+
+% 0 1 0 0ff9de39011e863f1462a00e5bf36349
+
+% 1 1 0 16ecbd5479ba18e50a10ba6b2ee829d0
+
+@ 0 3 0 05a4b6115b48251214f7a529a32c1cf1
++       Reifier adalah nilai untuk disimpan, bukan untuk dibuat per pesan: konteksnya memuat tabel
++       simbol classpath sekali saja. `render` dan `teletype` menerimanya, dan `#imports` membangun
++       `Imports` yang menjadi acuan penyingkatan sebuah tampilan. Di `delicious.scala`.
+
+% 1 1 0 1c0735ad49f621ae0dde793edb408b41
+
+% 1 1 0 0f60779434b6b2910b50bb3b29932007
+
+% 2 1 0 08a9d4330436429c0f109c550354d8ab
+
+@ 0 6 0 0eb55383ef37e104176c8dd71aeae3c0
++   entry .substitute   menulis ulang sentinel placeholder dalam sebuah `Syntax` menjadi teks cetakannya
++       Menelusuri sebuah `Syntax`, mengganti setiap primitif yang teksnya berupa sentinel
++       `⟨scala-diag:N⟩` berkutip dengan `Syntax.Symbolic` dari teks cetakan placeholder `N`, dan
++       setiap literal sungguhan yang di-escape `⟨scala-diag:esc:…⟩` dengan literal yang diwakilinya.
++       Hal ini sahih karena pickler mengganti subpohon maksimal secara utuh, sehingga sentinel
++       selalu berupa tipe lengkap, tidak pernah konstruktor atau prefiks. Primitif lainnya dibiarkan.
+
+% 2 1 0 0ed588a31e11140b06fcfb7f522b7f3d
+
+% 3 1 0 0a9105b2f3e04f3b00e26e657b2701ad
+
+% 0 1 0 10481c013d965c211e512b4f0987d478
+
+% 0 1 0 12b3513a81ea8f6d1f36f999290ec088
+
+% 0 1 0 19c6a115b3c0368009f7313a8bea8395
+
+% 0 1 0 0989867aa0f4996610d3998ab37a7d66
+
+% 0 1 0 0c569ad83d9a41ea14aa8667a33d4405
+
+% 1 1 0 0800bb2e9b9f94ec1dd3e8b9cae448d9
+
+@ 0 10 0 112ae7e59446139a1f5518baac639ab3
++   entry #imports   sebuah `Imports` untuk menampilkan terhadap classpath ini, dengan `export` di-resolve
++       `reifier.imports(designators, direct)` adalah `Imports.resolve` di bawah konteks reifier:
++       sebuah `Imports` yang cakupan wildcard-nya adalah `designators` dan nama-nama yang diimpor
++       langsungnya adalah `direct`, diperluas dengan target (tipe dan objek pendamping) dari setiap
++       alias `export` yang dideklarasikan di setiap `designators`. Inilah yang membuat tipe yang
++       dijangkau melalui prelude yang diimpor dengan wildcard — `jacinta.Json` di bawah `import
++       soundness.*` — ditampilkan dengan nama daunnya, `Json`, sebagaimana pengguna akan menulisnya,
++       sedangkan `Imports` yang dibangun dengan tangan menampilkannya secara berkualifikasi. Cakupan
++       yang tidak mendeklarasikan export, atau yang tidak dapat di-resolve, tidak menambahkan apa pun
++       dan tidak melempar eksepsi. Kedua himpunan itu berupa
++       `scala.collection.immutable.Set[Designator]` stdlib, sebagaimana `Imports` sendiri menyimpannya.
+
+% 2 1 0 108105e6ffc401a71c4add3135b9ea37
+
+% 3 1 0 19ae83a5658d68b6155d15d7c99551f3
+
+% 1 1 0 10f090fe19e7ee750458b0e6da583f6b
+
+% 0 1 0 10b704fe52bb6dee1f18ea5b12009793
+
+% 0 1 0 0f868c383c2afcbe1d0b597309c15d47
+
+% 0 1 0 1df60d62fdbecea91a7a49c2dcd8a040
+
+% 0 1 0 1fa71ac0b0bb1d170dd8174b1e5a2017
+
+% 1 1 0 13077f144c7aad810cae270f077295d2
+
+@ 0 7 0 08cea3b13a3fca9318808eed926b0ad9
++   entry #syntax   `Syntax` dari payload sebuah node `Markup.Typed`, atau `Unset` jika tidak dapat di-unpickle
++       Mendekode TASTy Base64 milik node itu, meng-unpickle-nya sebagai pohon tipe di bawah konteks
++       reifier, mengonversi tipenya menjadi `Syntax` stenography, dan menerapkan `Reifier.substitute`
++       dengan placeholder milik node itu. Node tanpa payload, atau yang payload-nya tidak dapat
++       di-unpickle (di-pickle oleh versi kompiler yang berbeda, atau terhadap classpath lain),
++       menghasilkan `Unset` alih-alih galat, sehingga pemanggil kembali ke anak-anak cetakan milik
++       node itu.
+
+@ 0 8 0 104d454ca16141bd1a54695b5aba3c1a
++ entry .render   pesan semantik sebagai teks, dengan setiap tipe ditampilkan ulang melalui stenography
++     Ekstensi pada `SemanticMessage`, di `delicious.scala`: `message.render(reifier)(using Imports)`
++     menggabungkan node-node pesan, menampilkan setiap node `Markup.Typed` sebagai `Syntax#text` dari
++     `reifier.syntax(node)` — disingkat menurut `Imports` dalam cakupan, sehingga `List[Int]` terbaca
++     sebagai `List[Int]` di bawah impor `scala.*` dan sebagai
++     `scala.collection.immutable.List[scala.Int]` di bawah `Imports.empty` — dan setiap node lain
++     sebagai teks yang terlihat. Tipe yang tidak dapat direifikasi kembali ke teks cetakan kompiler,
++     sehingga hasilnya tidak pernah lebih buruk daripada `SemanticMessage#plain`.
+
+% 2 1 0 1b7485af4daa45d5134d2a485752597b
+
+@ 0 1 0 08f225166e68361705acb5dcc1e7e2be
++     alternative Polos
+
+% 1 1 0 0a0ea2de9a05df011d64223ddb917928
+
+% 2 1 0 1754ae32105eed9a12f190ac4cd0232e
+
+% 0 1 0 0f4d5c6b3daf24ef0a83e2fd2e1eda07
+
+% 0 1 0 07af79ab4f9a50800e235710fa93f5f0
+
+@ 0 1 0 18f167d6b882391f0514f14b61cf37e6
++     alternative Berkualifikasi lengkap
+
+% 1 1 0 0bf289308be305f003e966b06a846e7a
+
+% 2 1 0 06be9f9b3ae47e9a01deb44e0f56c2cf
+
+% 3 1 0 136879d3ebd4bc2505af849ddcfda1eb
+
+% 4 1 0 0a4bc5437cc8088405cb1f154094c80b
+
+% 0 1 0 0292c53d6b9facfb083437abf8e55e4d
+
+% 1 1 0 08b9d33086c6b7a51fdebb42dda4a2bc
+
+% 0 1 0 1327d12ef7f16c220d8e1add77a2793f
+
+@ 0 1 0 009f567177c2f1451c570616f775c979
++     alternative Disingkat
+
+% 1 1 0 0bd3ad58a779fb3906763955d706bf7a
+
+% 2 1 0 1a2da4d7a0e4dbbc15a9760d4f966e4c
+
+% 3 1 0 1b87fc0d3634d4c80f39cbac8961b2d4
+
+% 4 1 0 0b3955b7512895240c6644555eda4ac4
+
+% 0 1 0 01bfbc019f831d16179a311ca587130a
+
+% 1 1 0 0a3cb561e8020c2212906907c5fb95d1
+
+% 0 1 0 1422cdf8f4c1c07209d70bd006942562
+
+% 1 1 0 0959e5a974f123191283828c2f663165
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 10 0 1bd89306f11969c6124d04ec4aa038df
++ entry .teletype   pesan semantik sebagai teks terminal bergaya, dengan kode dan tipe diberi penyorotan sintaksis
++     Ekstensi pada `SemanticMessage`, di `delicious.ansi`, dipanggil sebagai
++     `delicious.teletype(message)(reifier)` — ekstensi ini tidak diekspor ke payung, tempat
++     `teletype` adalah tampilan `Teletypeable` milik escapade. Ekstensi ini membutuhkan `Imports`,
++     `ScalaSyntaxPalette`, dan `Highlight` dalam cakupan (`Highlight.default`, yang sudah
++     di-tokenize, ditemukan tanpa impor). Setiap node `Markup.Code` disorot oleh harlequin sebagai
++     term Scala, dan setiap node `Markup.Typed` direifikasi melalui `Reifier`, ditampilkan terhadap
++     `Imports`, dan disorot dalam posisi tipe; tipe yang tidak dapat direifikasi justru disorot dari
++     teks cetakan kompiler. Penataan ANSI apa pun yang dimasukkan kompiler sendiri ke dalam teks
++     dibuang lebih dulu, sehingga penyorotannya dimulai dari nol.
+
+% 2 1 0 02a363100a696c5100a56ada7739d6e7
+
+% 3 1 0 02c6f418f1aa06240a45a058ab83c53e
+
+% 1 1 0 0ea062f168fab3031f31d3875dd50b06
+
+% 2 1 0 18dad787821159e5025eb2fa9c86c403
+
+% 0 1 0 077749de4e6b83e1063dc8ed9e357a72
+
+% 0 1 0 045552636ab390d117494ddfc8a2cba6
+
+% 0 1 0 0d545189ad4bcdc80b75e86e9b2c7856
+
+% 0 1 0 16ed73310fd01ea417e78b58a524b3cb
+
+% 0 1 0 14c0ffec95a94f360596baac5450968a
+
+% 0 1 0 14e6d1d56a0552390c9137daf72bee47
+
+% 0 1 0 0c9a0d1bde7ffcc915b9a6695ce25e96
+
+% 0 1 0 00c4e3ca5bc9383204aac10905120d1f
+
+% 0 1 0 118fb17f1caf098918184c1d6c93ae00
+
+% 0 1 0 15dd2babbd84a4c90944ab37c1a8abef
+
+% 0 1 0 05278e039bf9d64f00722c5f62fd5de3
+
+% 0 1 0 0d90b6038e246a4b1921011701c01ff1
+
+% 0 1 0 1042c10eb6cdab760947b72144b2dac4
+
+% 0 1 0 0413921d2621b6490e9735fb408ab1d7
+
+% 0 1 0 162e7b79aecaa52800616c39be3cf672
+
+% 0 1 0 1753044b6845d15418eede5a99d422ca
+
+% 0 1 0 062c59b8d875ec261ce4b99c9cfe00dd
+
+% 0 1 0 1cdd72dd4df554520b96e8d4e6782f5e
+
+% 1 1 0 0da0658abe450d250c0bd0f46a90d6bf
+
+% 0 1 0 09eae7e79421fb3c052f2f5b5e3d6378
+
+% 0 1 0 1ea2a0c5d02d95de122077dbea9f8dd8
+
+% 0 1 0 0ce90d10d03eeb7916a3b4500345d00d
+
+% 1 1 0 1a99c6a08f9cc5b1107d21462d2e25e8
+
+@ 0 2 0 111699e3c2a541580a1c44d66bcfc99d
++     Tidak ada pustaka yang menyertakan `ScalaSyntaxPalette`, karena palet adalah soal pilihan warna:
++     sebuah program mendefinisikannya sebagai given, seperti dalam contoh, dengan satu warna untuk
++     setiap aksen.
+
+@ 0 1 0 009b7ab22dca918404eb284fcbf03aba
++ entry .Shim   ejaan API internal kompiler yang dibungkus delicious, per jalur rilis kompiler
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 7 0 0c614c333d6a3455102d04de83a2a369
++       Bukan untuk dipakai langsung. `delicious.compiler` memuat satu `Shim` untuk jalur rilis Scala
++       3.9 dan satu untuk 3.10, yang mendefinisikan nama yang sama terhadap bentuk masing-masing
++       jalur, sehingga tidak ada bagian lain dari delicious yang perlu tahu jalur mana yang berlaku.
++   entry .compilationUnitInfo   sebuah `CompilationUnitInfo` atas berkas virtual dan `TastyInfo`-nya
++       3.9 menerima `TastyInfo` sebagai nilai dan 3.10 sebagai pemuat lazy; shim menyediakannya
++       sesuai harapan masing-masing jalur, selalu ada, karena unpickler pohon membacanya tanpa
++       syarat.

@@ -1,0 +1,253 @@
+jiku 2 language
+
+@ 0 9 0 0fa37f7b7c5a379c054ede2eba4ef3c7
++   entry .javaBaseCrypto   penyedia JDK, setiap kali `providers.javaBaseProvider` diimpor
++       Given `JavaBaseCrypto.type` yang diturunkan dari penanda `Provider.JavaBase` milik
++       gastronomy, sehingga satu `import providers.javaBaseProvider` mengaktifkan hashing
++       sekaligus kriptografi. Di Scala.js dan Scala Native, `JavaBaseCrypto` yang disediakannya
++       adalah kembaran yang meneruskan algoritma-algoritma portabel ke `SoundnessCrypto`.
++   entry .soundnessCrypto   penyedia Scala murni, setiap kali `providers.soundnessProvider` diimpor
++       Given `SoundnessCrypto.type` yang diturunkan dari penanda `SoundnessHashing` milik
++       gastronomy, sehingga satu impor itu memberikan implementasi Scala untuk hash maupun
++       cipher.
++   entry .SymmetricCipher   block cipher sebagaimana dilihat penyedia: transformasi bergaya JCE atas kunci mentah
+
+@ 0 11 0 1b786c4d6028adc4105515eee91921f5
++         Kontrak yang dipenuhi `#aes` dan block cipher lama. `transformation` adalah spesifikasi
++         JCE lengkap yang dibangun sebuah `BlockCipher`, seperti `AES/CBC/PKCS5Padding`;
++         `encrypt` dan `decrypt` membingkai IV sebagai blok terdepan ciphertext bila IV
++         diberikan; `stream` dan `decryptStream` membuka sebuah `Cipher.Session` untuk pemrosesan
++         per chunk.
++     entry #encrypt   mengenkripsi `data` di bawah `key`, dengan menambahkan `iv` di depan ciphertext bila diberikan
++     entry #decrypt   mendekripsi `data`, membaca `ivSize` byte terdepan sebagai IV bila ukurannya diberikan
++     entry #blockSize   ukuran blok dalam byte dari sebuah transformasi: 16 untuk AES, 8 untuk DES, Triple-DES, Blowfish, dan RC2
++     entry #generateKey   materi kunci acak baru sebanyak `bits` bit
++     entry #stream   `Cipher.Session` yang mengenkripsi di bawah `key` dengan `iv` sudah diterapkan
++     entry #decryptStream   `Cipher.Session` yang mendekripsi di bawah `key`, dengan IV sudah dipisahkan dari ciphertext
++   entry .PublicKeyCipher   cipher asimetris: mengenkripsi menuju kunci publik, mendekripsi dengan kunci privat
+
+@ 0 8 0 098951aeac8c96a1102ad539c359d488
++         Kontrak yang dipenuhi `#rsa`. Kuncinya berupa PKCS#8 (privat) dan
++         `SubjectPublicKeyInfo` (publik); `generateKeyPair` mengembalikan kunci privat, yang
++         darinya `privateToPublic` memulihkan kunci publik.
++     entry #encrypt   mengenkripsi `input` di bawah kunci publik `SubjectPublicKeyInfo`
++     entry #decrypt   mendekripsi `input` dengan kunci privat PKCS#8
++     entry #generateKeyPair   kunci privat PKCS#8 baru sebesar `bits` bit
++     entry #privateToPublic   `SubjectPublicKeyInfo` dari sebuah kunci privat PKCS#8
++   entry .SignatureScheme   skema tanda tangan: menandatangani dengan kunci privat, memverifikasi dengan kunci publik
+
+@ 0 11 0 00db0693acd7b72502f8ec318417a5e5
++         Kontrak yang dipenuhi `#rsaSignature` serta member struktural `dsa`, `ecdsa`,
++         `ed25519`, dan `mlDsa`. `verify` menjawab `false` alih-alih melempar eksepsi ketika
++         sebuah tanda tangan tidak dapat didekode (ML-DSA milik JDK melempar eksepsi pada byte
++         terakhir yang rusak, yang harus ditangkap oleh penyedia).
++     entry #sign   tanda tangan atas `data` dengan kunci privat PKCS#8
++     entry #verify   apakah `signature` adalah tanda tangan yang sah atas `data` di bawah kunci `SubjectPublicKeyInfo`
++     entry #generateKeyPair   kunci privat PKCS#8 baru, yang membawa separuh publiknya bila skema tidak dapat menurunkannya
++     entry #privateToPublic   `SubjectPublicKeyInfo` dari sebuah kunci privat PKCS#8
++   entry .Mac   kode autentikasi pesan berkunci
++     entry #mac   kode autentikasi atas `data` di bawah `key`
++   entry .KeyAgreement   kesepakatan bergaya Diffie–Hellman: dua pasangan kunci, satu rahasia bersama
+
+@ 0 8 0 0d107aa0cff750be16255f094cd48ea9
++         Kontrak yang dipenuhi member struktural `x25519` dan `ecdh`. `generateKeyPair`
++         mengembalikan kunci privat PKCS#8 yang membawa separuh publiknya, `privateToPublic`
++         memulihkan separuh itu sebagai `SubjectPublicKeyInfo`, dan `agree` adalah rahasia
++         bersama mentah, yang diumpankan sebuah protokol ke fungsi penurunan kunci alih-alih
++         dipakai secara langsung.
++     entry #generateKeyPair   kunci privat PKCS#8 baru yang membawa separuh publiknya
++     entry #privateToPublic   `SubjectPublicKeyInfo` dari sebuah kunci privat PKCS#8
++     entry #agree   rahasia bersama mentah dari sebuah kunci privat dan kunci publik milik pihak lawan
++   entry .StreamCipher   stream cipher sebagai keystream, diterapkan oleh `xor`
+
+@ 0 6 0 0368f83c126f75081a945c5e3e0f4b66
++         Kontrak yang dipenuhi member struktural `chaCha20`: `xor` menerapkan keystream untuk
++         kunci, nonce, dan counter blok awal pada data, yang sekaligus mengenkripsi dan
++         mendekripsi.
++     entry #generateKey   materi kunci acak baru sebanyak `bits` bit
++     entry #xor   `data` yang digabungkan dengan keystream dari `key`, `nonce`, dan blok `counter`
++   entry .Aead   enkripsi terautentikasi dengan data terkait: menyegel di bawah sebuah nonce, membuka segel atau menolak
+
+@ 0 9 0 05ddc42fec6ff8ff0ecc55bcf3c0e010
++         Kontrak yang dipenuhi member struktural `aesGcm` dan `chaCha20Poly1305`. `seal`
++         mengembalikan ciphertext dengan tag ditambahkan di akhir; `unseal` bernilai `Unset`
++         ketika tag tidak terverifikasi.
++     entry #generateKey   materi kunci acak baru sebanyak `bits` bit
++     entry #seal   ciphertext dari `plaintext` di bawah `key` dan `nonce`, yang juga mengautentikasi `associated`, dengan tag ditambahkan di akhir
++     entry #unseal   plaintext dari `ciphertext`, atau `Unset` jika tag tidak terverifikasi
++   entry .Random   sumber byte acak yang kuat secara kriptografis
++     entry #bytes   `size` byte acak
++   entry .Error   dimunculkan ketika dekripsi atau pembukaan segel gagal: kunci yang salah, data yang rusak, tag yang buruk
+
+@ 0 6 0 19808348a394b0f41ef2dc9d0d9193e9
++         Galat `↯/s.105.2`: _could not decrypt the data because `reason`_. Enkripsi bersifat
++         total — tipe-tipenya menjamin transformasi yang sah — sehingga hanya sisi pemrosesan yang
++         dapat gagal: `Data#decrypt`, `decrypt` streaming (saat jendela terakhirnya ditarik),
++         `unseal`, dan mengenkripsi dengan `BlockCipher.NoPadding` atas input yang tidak selaras.
++         Kegagalan milik penyedia sendiri (`javax.crypto.BadPaddingException` dan lainnya)
++         dipetakan ke sebuah `#reason` dan pesannya disimpan sebagai `#detail`.
+
+@ 0 1 0 0230dfb66ee664001eab337641163884
++ entry .Secret   handle untuk satu rahasia yang disimpan melalui sebuah `Cloak`; tidak diekspor ke `soundness`
+
+@ 0 7 0 1c49c373c07266c11d024d526f236c7a
++       Tidak untuk dipakai secara langsung: kode pengguna menjangkau rahasia hanya melalui
++       `Password`, `PrivateKey`, dan `SymmetricKey` beserta metode `uncloak` mereka. Sebuah
++       `Secret` sendiri bukan kapabilitas; sifat terlacaknya berasal dari `Cloak` yang
++       membuatnya — rahasia dari cloak off-heap atau cloak yang mengenkripsi meng-capture cloak
++       itu, sedangkan rahasia dari cloak heap bersifat pure.
++   entry #uncloak   meminjamkan rahasia kepada sebuah blok sebagai array byte mutabel, yang dinolkan saat blok keluar
++       Array itu diwujudkan dari tempat mana pun cloak menyimpannya dan dinolkan dalam sebuah
++       `finally`, baik blok keluar secara normal maupun secara mendadak, sehingga array itu tidak
++       boleh lolos dari blok.
+
+@ 0 1 0 0932fefeb7813ae9037d8b5500c10c02
++ entry .PrivateKey   kunci privat yang disimpan oleh sebuah `Cloak`: menandatangani, mendekripsi, bersepakat, dan menghasilkan separuh publiknya
+
+@ 0 5 0 1ba99dce0b1a1b7e07c4c2440c1c94ef
++       Sebuah `PrivateKey[cipher]` disimpan secara opaque oleh `Cloak` mana pun yang berada dalam
++       cakupan saat kunci itu dibuat — dibangkitkan dengan `.generate`, atau dibaca dari dokumen
++       kunci dengan `.pemDecodable` dan `.derDecodable` — dan meng-capture cloak itu.
++       Operasi-operasi yang memerlukan materinya (`#public`, `#sign`, `uncloak`, `agree`)
++       mewujudkannya secara sementara melalui cloak dan menolkan salinannya begitu selesai;
++       hanya `#pem`, yang digerbangi oleh `Divulgence`, yang membiarkannya lolos.
+
+@ 0 1 0 19c8d736e51f348e1609bfe1f41bc50e
++ entry .KeyAlgorithm   cara kunci sebuah cipher dikenali dalam dokumen kunci: typeclass di balik pembacaan kunci
+
+@ 0 9 0 0d793704c71d4d4e1f3a664f61c4a7f0
++       `PrivateKeyInfo` PKCS#8 dan `SubjectPublicKeyInfo` X.509 sama-sama membawa sebuah
++       `AlgorithmIdentifier` — pengenal objek dengan parameter opsional, seperti kurva sebuah
++       kunci EC — dan material kunci yang ukurannya, untuk RSA dan DSA, merupakan satu-satunya
++       catatan tentang kekuatan kunci itu. Membaca sebuah berkas menjadi `PrivateKey[Rsa[2048]]`
++       harus memeriksa keduanya, karena JDK akan dengan senang hati menandatangani dengan kunci
++       4096-bit yang diserahkan kepadanya di bawah tipe itu, dan tipenya lalu menjadi dusta.
++       `cipher is KeyAlgorithm` adalah pemeriksaan itu, dengan sebuah given dalam objek pendamping
++       setiap cipher yang memiliki dokumen kunci: `Rsa`, `Dsa`, `Ecdsa`, `Ecdh`, `Ed25519`,
++       `X25519`, dan `MlDsa`. Objek pendampingnya menyimpan busur-busur pengenal objek yang dikenal
++       pustaka, untuk mengenali sebuah pengenal dan untuk menamai apa yang ditemukan.
+
+@ 0 27 0 04d32871e9ece7140b3241b2e8fbb0e7
++   entry .Material   separuh dokumen kunci yang diperiksa sebuah algoritma: oktet privat atau bit publik
++       `Private(octets)` adalah isi OCTET STRING `privateKey` dari sebuah `PrivateKeyInfo`;
++       `Public(bits)` adalah isi BIT STRING `subjectPublicKey` dari sebuah `SubjectPublicKeyInfo`.
++   entry .Rsa   busur-busur `rsaEncryption`, 1.2.840.113549.1.1.1
++   entry .Ec   busur-busur `id-ecPublicKey`, 1.2.840.10045.2.1
++   entry .Ed25519   busur-busur `id-Ed25519`, 1.3.101.112
++   entry .X25519   busur-busur `id-X25519`, 1.3.101.110
++   entry .Dsa   busur-busur `id-dsa`, 1.2.840.10040.4.1
++   entry .MlDsa   busur-busur ML-DSA-44, -65, atau -87 menurut level (RFC 9881)
++   entry .P256   busur-busur kurva P-256, `secp256r1`
++   entry .P384   busur-busur kurva P-384, `secp384r1`
++   entry .P521   busur-busur kurva P-521, `secp521r1`
++   entry .curve   busur-busur kurva untuk suatu ukuran kunci: 256 adalah P-256, 384 adalah P-384, selain itu P-521
++   entry .identifier   busur-busur dan parameter opsional sebuah `AlgorithmIdentifier`, atau `Unset` jika nilainya bukan pengenal semacam itu
++   entry .rsaModulus   modulus material kunci RSA, tempat ukuran kunci dibaca
++       Bilangan bulat kedua dari sebuah `RSAPrivateKey` (setelah versinya) atau yang pertama dari
++       sebuah `RSAPublicKey`; `Unset` jika materialnya bukan salah satunya.
++   entry .describe   nama yang mudah dibaca untuk apa yang dibawa sebuah dokumen, untuk galat `Mismatch`
++       `RSA-2048`, `Ed25519`, `X25519`, `ECDSA P-256`, `DSA-1024`, `ML-DSA-65`, atau untuk hal lain
++       _the object identifier 1.2.3.4_.
++   entry #name   nama algoritma beserta ukurannya, seperti `RSA-2048` atau `ECDSA P-256`
++   entry #sshName   nama algoritma dalam format OpenSSH, atau `Unset` jika OpenSSH tidak memilikinya
++       `ssh-rsa`, `ssh-ed25519`, `ecdsa-sha2-nistp256`; `Unset` untuk DSA, ECDH, X25519, dan
++       ML-DSA, sehingga `OpenSsh.line` bernilai `Unset` untuk kunci-kunci tersebut.
++   entry #algorithm   `AlgorithmIdentifier` untuk kunci bertipe ini, atau `Unset` jika hanya kunci itu sendiri yang mengetahui parameternya
++       Dipakai oleh `PublicKey.raw` untuk membangun dokumen di sekitar material mentah; `Unset`
++       untuk DSA.
++   entry #conforms   apakah sebuah `AlgorithmIdentifier` menamai algoritma ini, dengan parameternya, dan materialnya berukuran ini
+
+@ 0 6 0 0b1959930d1eadec17c210912cdd8f6a
++       Skema tanda tangan module-lattice yang distandardisasi dari CRYSTALS-Dilithium, sebagai
++       `MlDsa[44]`, `MlDsa[65]`, atau `MlDsa[87]` (dimensi matriksnya, 6×5 untuk ML-DSA-65):
++       sebuah `Cipher & Signing` yang menandatangani pesan secara langsung, sehingga tidak ada
++       `Signature.Digest` yang terlibat. Dicapai melalui anggota struktural `mlDsa(level)` milik
++       penyedia, yang hanya dimiliki penyedia JDK, dan hanya pada JDK 24 atau yang lebih baru (JDK
++       yang lebih lama panik pada penggunaan pertama). Tidak diperlukan izin.
+
+@ 0 4 0 03a52b0cc9d307e311a17ac95beb04c1
++       `Hmac in algorithm` adalah hasil ekstensi `hmac`: byte kode autentikasi, dengan algoritma
++       hash sebagai anggota tipe phantom `#Form`. Nilai ini `Showable` sebagai base64 (dengan
++       `Alphabet[Base64]` dalam cakupan), `Inspectable` sebagai heksadesimal, dan
++       `Encodable in Data`, sehingga dapat diserialisasi melalui pengodean basis apa pun.
+
+@ 0 1 0 0863739d2abc473707ee797806ee4323
++ entry .uncloak   meminjamkan sebuah kunci ke sebuah blok sebagai kapabilitas `Encryptor` dan `Decryptor` yang terkurung di dalamnya
+
+@ 0 10 0 0fb8949244e9d0ce07a6f7c4bb88f403
++       Tiga ekstensi: `publicKey.uncloak(block)` meminjamkan sebuah `Encryptor[cipher]`,
++       `privateKey.uncloak(block)` sebuah `Decryptor[cipher]`, dan `symmetricKey.uncloak(block)`
++       keduanya sekaligus. Masing-masing adalah cakupan terbatas: bloknya adalah fungsi konteks
++       atas kapabilitas-kapabilitas itu, yang diambil oleh ekstensi `encrypt` dan `decrypt`, dan
++       pemeriksaan capture mengurungnya — mengembalikan sebuah kapabilitas, atau closure yang akan
++       mengenkripsi atau mendekripsi belakangan, atau menyimpannya dalam variabel luar, adalah
++       galat kompilasi (_leaks into outer capture set_, _outlives its scope_). Material kunci
++       diwujudkan melalui cloak milik kunci selama blok berlangsung dan dinolkan ketika blok itu
++       berakhir; kapabilitas yang dipinjamkan melihat array sementara itu, sehingga pandangannya
++       mati bersamanya, dan itulah sebabnya stream yang dienkripsi secara lazy harus dikuras di
++       dalam blok.
+
+@ 0 11 0 11a718be6cf08abd1572609af48f0722
++       Dekode bersifat **total**: tag yang tidak dimodelkan di sini — `T61String`, `BMPString`,
++       `ENUMERATED`, tag aplikasi atau privat — didekode menjadi `Unknown`, dan tag konteks
++       terkonstruksi didekode menjadi `Tagged(_, true, _)` hanya bila isinya tepat satu nilai yang
++       well-formed, dan menjadi `Unknown` dalam hal lain. Karena itu, tag *implisit* hanya bisa
++       ditulis: `[0] IMPLICIT INTEGER` dan `[0] IMPLICIT OCTET STRING` identik byte demi byte, dan
++       membedakan keduanya memerlukan skema modul, sehingga decoder menghasilkan
++       `Unknown(Asn1.Context, 0, false, bytes)` untuk tag implisit primitif. Inilah sebabnya
++       pengenal kunci otoritas yang ditulis oleh `Certificate.issued` terbaca kembali sebagai
++       `Unknown`. Karena tidak ada yang dibuang, mendekode lalu mengodekan ulang menghasilkan
++       kembali byte aslinya secara persis, dan hal itulah yang diandalkan oleh verifikasi tanda
++       tangan atas `TBSCertificate` sebuah sertifikat.
+
+@ 0 5 0 0f105ebbb05c084f165d3eb89a04b956
++       Case yang membawa byte menyimpan `Data`, yang kesamaannya berdasarkan identitas, sehingga
++       dua nilai yang hanya berbeda pada isi sebuah `OctetString` tetap bisa dinilai tidak sama;
++       bandingkanlah pengodeannya (`value.in[Der]`, yang dibandingkan `Der` berdasarkan byte-nya).
++       Komponen ini murni manipulasi byte tanpa penyedia kripto, sehingga dapat dikompilasi untuk
++       JVM, Scala.js, dan Scala Native sekaligus.
+
+@ 0 23 0 0951a0b9b6839a3e0fa8a8aa1f26b0b3
++   entry .Universal   kelas tag universal, `0`
++       Dua bit tertinggi oktet pengenal menamai kelas tag; `Universal` adalah kelas setiap tipe
++       yang dimodelkan, dan `tagClass` dari sebuah `Asn1.Unknown` yang menyimpan tipe universal
++       yang tidak dimodelkan.
++   entry .Application   kelas tag aplikasi, `1`
++       Tag kelas aplikasi tidak dimodelkan, sehingga nilai yang memilikinya didekode menjadi
++       `Asn1.Unknown` dengan ini sebagai `tagClass`-nya.
++   entry .Context   kelas tag khusus konteks, `2`
++       Kelas setiap nilai `Asn1.Tagged`, dan `tagClass` dari sebuah `Asn1.Unknown` yang dibaca
++       dari tag konteks implisit, seperti pada `Asn1.Unknown(Asn1.Context, 1, false, bytes)`.
++   entry .Private   kelas tag privat, `3`
++       Tag kelas privat tidak dimodelkan, sehingga nilai yang memilikinya didekode menjadi
++       `Asn1.Unknown` dengan ini sebagai `tagClass`-nya.
++   entry .encodable   mengodekan sebuah nilai sebagai DER, seperti `value.in[Der]`
++       Given `Asn1 is Encodable in Der`, dalam cakupan implisit. Setiap node merender isinya sendiri
++       lebih dulu, karena panjang yang pasti harus mendahului isi yang diukurnya dan sebuah `SET`
++       diurutkan menurut pengodean anggota-anggotanya, dengan biaya satu salinan per tingkat
++       sarang: tidak berarti untuk struktur berskala kilobyte yang dilayaninya. Pengodean tidak
++       pernah gagal: sebuah `ObjectId` dengan kurang dari dua busur ditulis dengan busurnya apa
++       adanya.
++   entry .decodable   mendekode sebuah dokumen DER, seperti `der.as[Asn1]`
++       Given `Asn1 is Decodable in Der`, dalam cakupan implisit, yang memerlukan sebuah
++       `Tactic[Asn1.Error]`, yang di-capture-nya. Given ini mengurai seluruh dokumen dan
++       memunculkan `Asn1.Error` untuk apa pun yang bukan DER ketat, termasuk byte setelah nilainya
+
+@ 0 3 0 0e0406cc56d97cdb094d244e684942e3
++   entry .aggregable   membaca sebuah nilai dari sumber byte, seperti `bytes.read[Asn1 in Der]`
++       Given `(Asn1 in Der) is Aggregable by Data`, yang memerlukan sebuah `Tactic[Asn1.Error]`.
++       Seluruh sumber dibaca sebelum penguraian; hasilnya adalah nilai `Asn1`.
+
+@ 0 1 0 0c935f1632de3b1a1fe930de7486f9a7
++ entry .SignatureAlgorithm   `AlgorithmIdentifier` yang dimiliki sepasang cipher dan digest dalam sebuah sertifikat
+
+@ 0 9 0 1b23a2fabf9ebf691f5c3c919123e79e
++       `cipher is SignatureAlgorithm` memberikan, untuk sebuah `Signature.Digest`,
++       `AlgorithmIdentifier` ASN.1 yang menamai skema tanda tangan yang dipakai untuk
++       menandatangani sebuah sertifikat, atau `Unset` bila pasangan itu tidak memiliki pengenal.
++       Ini adalah sifat *pasangan*, bukan cipher saja — `sha256WithRSAEncryption` dan
++       `sha384WithRSAEncryption` adalah pengenal objek yang berbeda atas tipe kunci yang sama —
++       kecuali untuk skema seperti Ed25519 atau ML-DSA yang tidak memakai digest, yang pengenalnya
++       hanya menamai cipher-nya. `Certificate` men-summon-nya untuk cipher kunci penandatangan, dan
++       mengubah `Unset` menjadi `Certificate.Error(UnknownAlgorithm)` alih-alih menulis pengenal
++       yang tidak akan dikenali oleh pemverifikasi mana pun.

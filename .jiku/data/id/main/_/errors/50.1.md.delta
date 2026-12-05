@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 3 0 1ad0acda2d7dcfd519412561b3ce793d
++ Plutocrat memeriksa bahwa sebuah ISIN panjangnya dua belas karakter, diawali kode negara dua huruf
++ yang dikenal, hanya memuat digit dan huruf kapital, serta lolos checksum Luhn. Pesannya adalah `the ISIN
+
+@ 0 2 0 19b579315f7887200a8054a7d5075021
++ Dua karakter pertama bukan kode negara ISO 3166-1 alpha-2 yang dikenal.

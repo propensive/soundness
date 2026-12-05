@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 1 0 1287a5d9a239ffa41131b7e453fa0606
++ # `SN-750` — `BcodlError` (dihentikan)
+
+@ 0 2 0 1a537637d484d5a0090a985cc99411f5
++ Galat ini sudah tidak ada. Halaman ini dipertahankan agar kodenya tidak dipakai ulang, dan agar
++ rujukan kepadanya dari rilis yang lebih lama tetap dapat diselesaikan.
+
+@ 0 1 0 1a08cb6777f7bfef175fcbc06499ad14
++ ## Apa yang terjadi padanya
+
+@ 0 2 0 11d21b42fb6a4e05032be3756de116f7
++ Modul `cellulose`, yang mengimplementasikan CoDL dan bentuk binernya, BCoDL, telah dihapus.
++ Perannya diisi oleh [TEL](../en/modules/tel.md), yang pengodean binernya adalah BinTEL.

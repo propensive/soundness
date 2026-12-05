@@ -1,0 +1,305 @@
+jiku 2 language
+
+@ 0 1 0 1d143e919d57047115dbef2b115f5242
++ ## Pengodean basis
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Tentang
+
+@ 0 4 0 12fcee1183d020e3026936582562ab48
++ Data biner sering kali harus melewati kanal yang hanya membawa teks: sebuah URL, string JSON,
++ header email. Sebuah
++ [pengodean basis](https://en.wikipedia.org/wiki/Binary-to-text_encoding) memetakan byte ke
++ himpunan karakter yang aman, sehingga byte-byte itu selamat dalam perjalanannya.
+
+@ 0 3 0 063696cad69e2cd91f0816d99d92a793
++ Byte diserialisasi menjadi teks, dan sebaliknya, dalam Base64, Base32, heksadesimal, dan
++ basis-basis yang lebih kecil. Pengodean disebut sebagai sebuah tipe, dan himpunan karakternya,
++ yang disebut *alfabet*-nya, dipilih dalam cakupan.
+
+@ 0 1 0 09e76515746de7641cf678f4df5f8080
++ ### Tentang pengodean basis
+
+@ 0 5 0 16a0e512ac8e33d01b231299f0e4110a
++ "Base64" bukanlah satu hal. Alfabet standar, alfabet yang aman untuk URL, dan varian-varian yang
++ dipakai oleh MIME, bcrypt, dan IMAP semuanya mengodekan byte yang sama menjadi karakter yang
++ berbeda, dan mencampurnya merusak hasilnya. Dekode memunculkan pertanyaan lebih lanjut: apa yang
++ harus dilakukan terhadap karakter yang sama sekali tidak ada dalam alfabet. Sebagian besar API
++ mengubur pilihan-pilihan ini di dalam flag, atau menetapkannya diam-diam.
+
+@ 0 1 0 0423f9127da4e9d41bb7ba02abd7d851
++ Di sini pengodean adalah sebuah tipe, dan alfabet adalah nilai yang eksplisit:
+
+@ 0 5 0 1addbfd2093b122118d92ddcc75fc6a1
++ - Basis, yaitu berapa bit yang dibawa setiap karakter, adalah parameter tipe.
++ - Alfabet adalah sebuah [given][given], yang dibawa ke dalam cakupan melalui impor, sehingga
++   bentuk standar dan bentuk aman-URL dari Base64 hanya berbeda satu baris.
++ - Dekode memvalidasi setiap karakter, dan melaporkan karakter yang berada di luar alfabet
++   sebagai galat bertipe.
+
+@ 0 2 0 1e92bbe01a610f6f0d6a3469fd0198ff
++ Menyebut alfabet melalui impor, alih-alih memberikan sebuah flag, adalah gaya
++ [konteks deklaratif](../../philosophy/declarative-context.md) yang dipakai di seluruh pustaka.
+
+@ 0 6 0 0d83c56e1eb3ea611a93f68990123b43
++ Kata "encoding" dipakai untuk dua pekerjaan yang berbeda, dan ada baiknya cermat tentang
++ pekerjaan mana yang ini. Yang terjadi di sini adalah *serialisasi*. Byte menjadi teks, dan tidak
++ ada makna byte itu yang dirujuk atau dipertahankan: byte yang sama diserialisasi secara identik,
++ entah byte itu dulunya sebuah citra atau sebuah tanda tangan. Mengubah sebuah *nilai* menjadi
++ JSON atau XML adalah pekerjaan yang lain. Itu adalah [pengodean](json.md), dan ia perlu tahu apa
++ nilai itu. Operasi-operasi di sini dinamai sesuai dengan itu: `serialize` dan `deserialize`.
+
+@ 0 2 0 08f142c6dc6fdbb31f394564d8004d95
++ Semuanya berasal dari paket `soundness`. Impor terakhir memungkinkan contoh-contoh mencetak
++ hasilnya:
+
+% 2 1 0 0f745224983699021dac04bbe844e68e
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 0d72380027637f36161a75b41303b8f1
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 1 0 0a42bec28543a29a1272a565021a68bf
++ ### Menserialisasi byte
+
+@ 0 2 0 165c043848ab7121026a63d39c5d712a
++ `serialize` menulis byte sebagai teks dalam pengodean yang disebut. Karakter-karakternya berasal
++ dari alfabet dalam cakupan:
+
+% 2 1 0 0d919a20bffba2cf15cc2b949d276bf3
+
+% 0 1 0 1921fb6b9141e2261014d1e74d1c48f0
+
+% 0 1 0 03c3d5f384c61d251fab7a59dc745ba3
+
+% 1 1 0 17c11bfa83fd16d00a697beb7820127e
+
+% 3 1 0 12cf486fa04b835b1cb2e75891c56841
+
+% 4 1 0 1746fa7dcaa2ecbe02ad5b6637838229
+
+% 5 1 0 0d281da3536257be047d350336aea041
+
+% 0 1 0 0686837be74895480ad4f5489ab297c3
+
+% 1 1 0 1dd107db3c84a13413af0e823cdcbd79
+
+@ 0 2 0 1eb8235562bcc7be10cb928ea2e57bf8
++ `serialize` bekerja pada nilai apa pun yang dapat dikodekan menjadi byte, bukan hanya pada byte
++ mentah. Nilai yang memiliki instans `Encodable in Data`, seperti sebuah [digest](hashing.md),
++ diserialisasi secara langsung.
+
+@ 0 1 0 07c314cfd56dc0941cea46136cc69cd3
++ Tanpa alfabet untuk basis itu dalam cakupan, tidak ada apa pun untuk menserialisasi:
+
+% 2 1 0 0e63aee57abb9e480054fc9b4def4916
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 0e92ecaeedeffbe11f2998ef28aa46b9
+
+% 2 1 0 0e12389ea3123ad90f1b569ab59b25ed
+
+% 0 1 0 17042211b66dd8a816680bb5b4b60884
+
+% 1 1 0 169994fda9c950d017e05f24d5c1c688
+
+@ 0 1 0 11056ce85ea6d02d09ae1c8a011aba0e
++ ### Deserialisasi
+
+@ 0 2 0 1049c1279791cac104c7d01414e65000
++ `deserialize` membaca teks kembali menjadi byte, dalam pengodean yang sama. Karakter di luar
++ alfabet memunculkan `Serialization.Error`, sehingga deserialisasi membutuhkan
++ [strategi][strategy] dalam cakupan:
+
+% 2 1 0 19d39811b5931b0a06c79a90fbb1e95b
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 1 1 0 136db627b754cbf6014cc8648b37c4d8
+
+% 3 1 0 042e73bdc0550b5d19298413dd7d0b7b
+
+% 4 1 0 19c9b9965081e8b50118a06e4b3ee733
+
+% 5 1 0 025e7ee7206dd45e16ff93ea93595efb
+
+% 0 1 0 0dd062ae6276e45e0808f944c4eb3713
+
+% 1 1 0 01c89d42f81aed9010d03fc0c95852d6
+
+% 3 1 0 0c5a9711940bdd4d02c4942285101dc3
+
+% 4 1 0 0d0e806e88af423b193018ed1e2f2eee
+
+% 1 1 0 175051f738f725751d0e1d27d9b0cfb2
+
+% 2 1 0 139c2fbdca539ada047e80c6f060b41c
+
+% 0 1 0 0a87743c9a8dea4b17c5aecd30c5f88e
+
+% 1 1 0 147931322a1d829b1756c133b063db44
+
+@ 0 1 0 0ee7a62c0f742ae60ae06e3e852f9287
++ ### Memilih alfabet
+
+@ 0 3 0 00a46f646055eb140bb4992945eb0fa3
++ Alfabet dalam cakupan menentukan karakter-karakter yang persis. `base64Standard` dan `base64Url`
++ adalah pilihan yang umum. Bentuk aman-URL tidak memakai padding, dan menghindari `+` dan `/`, yang
++ memiliki makna di dalam URL:
+
+% 2 1 0 1f87b918ccaa3ea512cee0a63ad83242
+
+% 3 1 0 08a2685e5535eee7006cc2e92984c13b
+
+% 4 1 0 01b872764d9049071d934cc72d65f167
+
+% 1 1 0 0aec10e0e6434631069d840d20311d4e
+
+% 0 1 0 068968989e5227490fd0ab43d0543684
+
+% 0 1 0 0900b58e7b42f2b10af9a396ab1362cd
+
+% 1 1 0 123e132970abea3302dded92da3277af
+
+% 0 1 0 0e050b7bce38fa3510acc39b2a36a0bf
+
+% 0 1 0 1c24a70cd02a3c6905c81e8ef0fa93ed
+
+% 1 1 0 10d3db50ab97fbdb05729532cf6cee9f
+
+@ 0 4 0 121a13fd2ff15dfd07e54e93ebcd354e
++ Alfabet yang *ketat* hanya menerima karakternya sendiri saat dekode. Alfabet yang toleran juga
++ menerima padanan yang dikenali, seperti heksadesimal dalam huruf besar maupun kecil. Karena itu
++ ketatnya sebuah dekode adalah pilihan di antara impor: `hexLowerCase` membaca kedua bentuk huruf,
++ dan `hexStrictLowerCase` hanya bentuknya sendiri.
+
+@ 0 1 0 1e588572ec612396020807a8ff37a582
++ Himpunan lengkapnya ada di paket `alphabets`:
+
+% 2 1 0 1c78fb5d3df47eac1cc7f0c37d30faad
+
+@ 0 1 0 1714f8ed59bfbc0d176a5806fb4a40b2
++ column  Basis
+
+% 0 1 0 1ca77613e7a1c24100f8bf0c68a101b5
+
+@ 0 33 0 1c76c1b18d1abb3f0755b3f55a17e17f
++ column  Varian
++ column  Ber-padding
++ column  Juga menerima
++ row  `Base64`  `base64Standard`  standar  ya
++ row  `Base64`  `base64Unpadded`  standar, tanpa padding  tidak
++ row  `Base64`  `base64Url`  aman-URL, dengan `-` dan `_`  tidak
++ row  `Base64`  `base64Xml`  XML, dengan `+` dan `-`, padding dengan `.`  ya
++ row  `Base64`  `base64Imap`  IMAP, dengan `+` dan `,`  tidak
++ row  `Base64`  `base64Yui`  YUI, dengan `.` dan `_`  tidak
++ row  `Base64`  `base64Radix64`  Radix-64  ya
++ row  `Base64`  `base64Bcrypt`  bcrypt, dengan `.` dan `/` lebih dulu  tidak
++ row  `Base64`  `base64Sasl`  SASL, dengan `+` dan `,`  tidak
++ row  `Base64`  `base64Uuencoding`  uuencoding  tidak
++ row  `Base32`  `base32StrictUpperCase`  standar, huruf besar  ya
++ row  `Base32`  `base32StrictLowerCase`  standar, huruf kecil  ya
++ row  `Base32`  `base32UpperCase`  standar, huruf besar  ya  huruf kecil
++ row  `Base32`  `base32LowerCase`  standar, huruf kecil  ya  huruf besar
++ row  `Base32`  `base32ExtendedHexUpperCase`  extended hex, huruf besar  ya  huruf kecil
++ row  `Base32`  `base32ExtendedHexLowerCase`  extended hex, huruf kecil  ya  huruf besar
++ row  `Base32`  `base32ZBase32`  z-base-32  ya
++ row  `Base32`  `base32ZBase32Unpadded`  z-base-32, tanpa padding  tidak
++ row  `Base32`  `base32Geohash`  Geohash  tidak
++ row  `Base32`  `base32WordSafe`  aman-kata  tidak
++ row  `Base32`  `base32Crockford`  Crockford  tidak  huruf kecil; `o` dan `O` sebagai `0`; `i`, `I`, `l` dan `L` sebagai `1`
++ row  `Hex`  `hexStrictUpperCase`  huruf besar  tidak
++ row  `Hex`  `hexStrictLowerCase`  huruf kecil  tidak
++ row  `Hex`  `hexUpperCase`  huruf besar  tidak  huruf kecil
++ row  `Hex`  `hexLowerCase`  huruf kecil  tidak  huruf besar
++ row  `Hex`  `hexBioctal`  bioctal  tidak
++ row  `Octal`  `octalStandard`  standar  tidak
++ row  `Quaternary`  `quaternaryStandard`  `0123`  tidak
++ row  `Quaternary`  `quaternaryDnaNucleotide`  nukleotida DNA, `ATCG`  tidak
++ row  `Binary`  `binaryStandard`  `01`  tidak
+
+% 1 1 0 0bc6cb7489d20bb81aa2f868b1f3642f
+
+@ 0 1 0 1c06c44e232d760a0f1f735162752e13
++ ### Basis lain
+
+@ 0 2 0 191a6b41bfc6eacb01fa643302b81b17
++ `serialize` dan `deserialize` yang sama menangani setiap basis, masing-masing dengan
++ alfabet-alfabetnya sendiri. Basis adalah jumlah bit yang dibawa setiap karakter:
+
+% 2 1 0 1aa40a76328d955f00c11a941f7f7c89
+
+@ 0 2 0 068fe886bc2d186115b465ece0cbc04f
++ column  Pengodean
++ column  Bit per karakter
+
+% 0 1 0 1bc07f3c58023cb701f85b19585b9dc5
+
+% 0 1 0 16667b48b178c8980c1b18acbca7875a
+
+% 0 1 0 12c0623181158c2116ceed89c10ae6eb
+
+% 0 1 0 11a7ca1744415e6d0e62c89ac950a630
+
+% 0 1 0 0374135d4834c576008ff9e33f3d7497
+
+% 0 1 0 07eaa86b232259ee0920c5539dab1998
+
+% 1 1 0 03603ab54ccf5dea1e4b952d8af5a6fe
+
+% 2 1 0 08a7f2ed1d747c8615a9dad5db38053c
+
+% 0 1 0 175587a7f960cb7209bf0fbbdbcd86e0
+
+% 1 1 0 10bf12a5d86b358605b1ba259c8f2c99
+
+% 3 1 0 1fa55c843d35ca2e1ae5296a148f765a
+
+% 4 1 0 06a33d62794cd3d70f1eebfd2aa4fc20
+
+% 5 1 0 1bd3d4da63c9f4971ef07e80970319e3
+
+% 0 1 0 13423416dcdf23d6180ec02a126fafb0
+
+% 0 1 0 168ded439e6f2e19111a8a44510a87ca
+
+% 0 1 0 02352bd34e90060f103449014d4a4e57
+
+% 1 1 0 026239180dcb727c1447b624d2df5f01
+
+@ 0 2 0 00381214a04edfb51f73e23de5acc380
++ Literal heksadesimal untuk byte ditulis dengan interpolator `hex"…"`, seperti ditunjukkan dalam
++ [data biner](binary-data.md#reading).
+
+@ 0 1 0 1c12cb6a3eb5951802149028c1042a35
++ ### Mengodekan stream
+
+@ 0 3 0 09c269883b41bdc417a3da892936884b
++ Alfabet juga merupakan sebuah tahap dalam [stream](streams.md#composing-a-pipeline). Byte
++ dikodekan selagi mengalir, tanpa dikumpulkan terlebih dahulu, yang dibutuhkan oleh body
++ berpengodean basis yang ditulis ke socket, atau berkas besar yang disiapkan untuk diangkut
++ sebagai teks:
+
+% 2 1 0 1f4acc7b6d62e2930fa649986a117bac
+
+% 0 1 0 004f3a2e35d34d3a062a60ef6d77d50d
+
+% 1 1 0 089343e7e4993a700a034166a3a33e4d
+
+@ 0 4 0 03524f69fb472243051667a9e5d62766
++ Bentuk streaming dan bentuk nilai-utuh sepakat byte demi byte. Itu termasuk batas-batas tempat
++ satu grup Base64 berisi tiga byte, atau satu grup Base32 berisi lima byte, terbelah di antara dua
++ chunk. Dekode berjalan dengan cara yang sama, sehingga sebuah stream dapat dikodekan di satu
++ sisi dan didekode di sisi lain, tanpa satu pun sisi memegang keseluruhannya.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### Terkait
+
+@ 0 1 0 0125843c5adce93e1aaec3c194677576
++ - [CBOR](cbor.md), [kriptografi](cryptography.md), [SSH](ssh.md), [geografi](geography.md) dan
++   [teks](text.md) mengodekan byte dan koordinat dalam alfabet-alfabet ini.

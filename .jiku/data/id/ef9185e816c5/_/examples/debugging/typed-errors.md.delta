@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 1 0 1525e4a7a957cb6e1551416a617b7f24
++ # Permintaan kepada VM dapat ditolak
+
+@ 0 3 0 168c9e0b079015dc08307b844d3cd79c
++ VM dapat menjawab permintaan apa pun dengan sebuah galat: thread-nya telah mati, frame-nya sudah
++ hilang, koneksinya terputus. Setiap metode sebuah sesi `raises Debugger.Error`, sehingga metode yang
++ menanyakan sesuatu kepada VM harus mendeklarasikan galat itu atau memutuskan apa yang dilakukan
++ terhadapnya.
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 1fd89d0a41d68ae00a7c626c69803bc1
+
+@ 0 1 0 0bee1772299d4bab02a2e057156f584e
++   label Penolakan itu tidak diperhitungkan
+
+% 0 1 0 1477c34ff41c7c99183443e1d3238ae1
+
+% 1 1 0 0960c596329e4eb20a0b442aaa85c43a
+
+% 0 1 0 1e08687cb13957e8035b172cb8fc6d89
+
+% 1 1 0 051dddca37b9759e0823d8a32fac3262
+
+@ 0 2 0 1ad11225fb3ab5701d036fd2b5f5803b
++   label Penolakan itu dideklarasikan
++   highlight raises..Error  diteruskan kepada pemanggil
+
+% 1 1 0 094488e219acbd4000809ac96f129b08
+
+% 0 1 0 1636123759f8e61d00f4cece0d80263e
+
+% 0 1 0 0712c4862a830cfe1a47a1554d6d66f3
+
+% 1 1 0 15bd238c8df88cd515c6ac5a434df68d
+
+@ 0 3 0 00f5ec64e3a4855907c40052edfbce5e
++   label Atau thread yang tidak dapat dinamai diberi sebuah nama
++   highlight safely  hasil Optional sebagai pengganti galat
++   highlight or(t"exeunt")  arti ketiadaannya di sini
+
+% 1 1 0 113e7bd988f5df6f05afba4167f04583
+
+% 0 1 0 1f75ae734e17be47168fa469c2ddbfbf
+
+% 0 1 0 0fc302efafad757714e1c2e004791887
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 4 0 1df00f3578a91d9701dcd19260fe85e7
++ Contoh ini dikompilasi, tetapi tidak dijalankan, karena contoh ini memerlukan JVM lain untuk
++ di-debug. [Thread dan frame](../../soundness/modules/debugging.md#threads-and-frames) memuat
++ permintaan-permintaannya, dan [galat](../../soundness/modules/errors.md#choosing-a-strategy) memuat
++ strategi-strategi yang menghadapi sebuah `Debugger.Error`.

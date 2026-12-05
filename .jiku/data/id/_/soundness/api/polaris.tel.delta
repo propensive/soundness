@@ -1,0 +1,391 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 09cbac8af64cca111f523c05306fffdd
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 103a904729db1d011e11b9a57aa4e175
++ info   tata letak biner lebar tetap sebagai case class, dibaca dari byte oleh typeclass turunan
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 1cd33b5b10c56028140188541b9a262f
++     _Polaris_ membaca data biner terstruktur — rekaman lebar tetap pada header berkas, paket
++     jaringan, dan protokol perangkat — dengan memetakan byte ke tipe-tipe Scala. Case class yang
++     field-nya bertipe numerik berukuran (`B32`, `U16`, `S64`, …) *adalah* sebuah tata letak biner:
++     tipe setiap field menyatakan lebar dan interpretasinya, dan derivasi menyusunnya sesuai urutan
++     deklarasi sambil menghitung setiap offset, sehingga tidak ada aritmetika indeks yang harus
++     dijaga agar tetap selaras dengan spesifikasi.
+
+% 2 1 0 1c2ad74512ccb1f51e7145c0ca3b72e7
+
+% 3 1 0 161d47b011669c0c01d8765722849a1a
+
+% 5 1 0 16c3f9719ab0d235151492185c61e48c
+
+% 7 1 0 028da08a0ef7f4da08128d79734deafd
+
+% 8 1 0 1fdc5c0f91f083530499aa90df74b2a5
+
+% 0 1 0 1d4a329bc89775530ea5c6c433ef9b84
+
+% 0 1 0 04e594a8aeb47ad5072081b065a6447e
+
+% 0 1 0 0708bf558873885b1095289b326d44eb
+
+% 0 1 0 07715eefd2188c950644914a4a949b3a
+
+% 0 1 0 08e28ddc53a8290c0b9b5de5af22a391
+
+% 0 1 0 01e41fe9c3432470173975e4f1ad10a0
+
+% 1 1 0 1730089acb2ac3fe0a629312c82d29c6
+
+@ 0 6 0 156018afcf720612097017fbdb143b7e
++     `Debufferable` adalah typeclass pembacaan, dengan instans untuk keenam belas tipe numerik
++     berukuran dan polos serta derivasi untuk tipe produk; `Unpackable` berada di atasnya dan
++     merupakan apa yang di-resolve oleh `unpack` dan `unpackFrom`, mencakup satu nilai dan array
++     nilai yang diawali hitungan. `Sextant` adalah posisi baca, sebuah kapabilitas mutabel yang
++     diperkenalkan oleh blok `sextant { … }`, sehingga `unpack` yang berturut-turut maju menelusuri
++     byte. `Bufferable` adalah typeclass penulisan, yang diturunkan atas tipe produk dengan cara
++     yang sama.
+
+@ 0 3 0 0f13131089ff02b31e8edc2d01c5c8c7
++     Semua bilangan multibyte dibaca big-endian. Pembacaan tidak diperiksa batasnya terhadap
++     sebuah tata letak: membaca melewati akhir byte melempar `ArrayIndexOutOfBoundsException` milik
++     platform, jadi periksa dahulu panjang input yang tidak tepercaya terhadap `byteWidth`.
+
+@ 0 2 0 1b3e8826b3f3c2c115eda0f35bc4df81
++     Pustaka ini memiliki satu set sumber, `polaris.core`, yang dikompilasi untuk setiap platform.
++     Semuanya diekspor ke payung `soundness`.
+
+% 0 1 0 1e99a68f3a13f4b01ebaf9bb80becb1b
+
+% 0 1 0 0458fc73c6faf8ef1e4364774861601e
+
+% 0 1 0 18421c7989c65eaf105980ecdc46258e
+
+% 0 1 0 1dc07a79636d637f09481912bb693347
+
+@ 0 1 0 163c478cdfe00aac0263e811a56445d5
++ entry .Sextant   posisi baca dalam array byte: kapabilitas mutabel yang dimajukan oleh `unpack` yang berturut-turut
+
+% 1 1 0 195df160d6729e6100f0141ef4b8fa6c
+
+@ 0 6 0 1da2292f3cc822a302fe95c2b07b37fb
++       `Sextant` adalah kursor atas `Data`, dinamai menurut instrumen navigator yang membaca
++       posisi. Ia adalah sebuah *kapabilitas*: ia memegang offset yang mutabel, sehingga membongkar
++       melaluinya merupakan efek, dan ia adalah `caps.Mutable`, sehingga hanya referensi eksklusif
++       (`Sextant^`) yang boleh memajukannya. Dua pembaca yang berbagi satu posisi masing-masing akan
++       mengonsumsi byte yang diharapkan pembaca lainnya, dan pemeriksa capture mencegah sebuah
++       sextant di-alias atau lolos dari blok yang memperkenalkannya.
+
+@ 0 2 0 148a92ef422446070a4891999708dd53
++       Cara yang biasa untuk mendapatkannya adalah ekstensi `sextant { … }` pada `Data`, yang
++       membuat sebuah sextant pada offset 0 dan meneruskannya sebagai nilai kontekstual ke blok,
++       tempat `unpack` menemukannya:
+
+% 2 1 0 1176a3b4b87e08e103f64b21c9e651c1
+
+% 3 1 0 1131f92c2c665092153b14d092aaf759
+
+% 0 1 0 123a919e2a1521ab1b1b69356eaf0dd7
+
+% 2 1 0 0a776139e96a8d82089815302a730c86
+
+% 0 1 0 1ddebf43c097c95b026b9c597aaa57bf
+
+% 0 1 0 0bb458fb892c730e14615277165dbd2f
+
+% 0 1 0 1b8926e3e876645813e7ad0227cd43f8
+
+% 1 1 0 100a75981895c429020b570bb5aafda9
+
+@ 0 3 0 11af4f717ad9e5101d9139fe5b556235
++       `Sextant(bytes, initialPosition)` membuatnya secara langsung, dimulai dari `initialPosition`
++       (bawaan 0). Ia `Findable`, sehingga pencarian kapabilitas dalam cakupan pada waktu kompilasi
++       dapat melihatnya.
+
+% 0 1 0 0389495f23863fd4114352f29c876024
+
+% 1 1 0 043341d63486eadb1c43796fec48c33d
+
+@ 0 7 0 11f3752cd4642a2e13d65b99ff90dba6
++   entry #offset   posisi baca saat ini, sebagai indeks byte dari awal data
++       Setiap `unpack` memajukannya sebesar lebar nilai yang dibaca, sehingga ia menunjukkan di
++       mana pembacaan berikutnya akan dimulai, untuk format yang mencatat di mana sebuah bagian
++       dimulai.
++   entry #advance   memajukan posisi baca sejumlah byte, tanpa membacanya
++       Sebuah metode `update`, sehingga ia membutuhkan referensi eksklusif ke sextant: ia melewati
++       padding, atau field yang tidak dibutuhkan pembaca ini. Jumlahnya tidak diperiksa terhadap
++       panjang data; pembacaan berikutnya yang melewati akhir akan melempar eksepsi.
+
+@ 0 4 0 16c22ea65cacb0b419d39e470736b82e
++ entry .sextant   menjalankan sebuah blok dengan `Sextant` atas byte-byte ini, dimulai pada offset 0
++     Ekstensi pada `Data`: `data.sextant { … }` membuat `Sextant` di awal byte dan meneruskannya
++     ke blok sebagai `Sextant^` kontekstual, sehingga setiap `unpack` di dalamnya membaca nilai
++     berikutnya dan maju melewatinya. Hasil blok dikembalikan; sextant tidak lolos darinya.
+
+% 2 1 0 13685c49a3596f731af58bc867b3243a
+
+% 3 1 0 1403721f9d627ff903ebc470c1aae95e
+
+% 0 1 0 0b8dd91f168f9f411604f405a1d497f3
+
+% 0 1 0 042ceab7dc8b776904abe6c283b8d2e5
+
+% 1 1 0 1600cb0237cfc65408bde456bed1c805
+
+@ 0 5 0 073547ae56a6d6ba059e1cb430b13697
++ entry .unpack   membaca nilai berikutnya dari suatu tipe dari `Sextant` dalam cakupan, dan maju melewatinya
++     `unpack[T]` me-resolve `T is Unpackable` dan membaca melalui `Sextant^` kontekstual. Untuk
++     tipe `Debufferable`, hasilnya adalah nilai itu, dan sextant maju sebesar lebarnya; untuk
++     array beku `Array[T]^{}`, hasilnya adalah fungsi dari sebuah hitungan ke array, yang dibaca
++     ketika hitungannya diketahui dan tidak memajukan sextant milik pemanggil.
+
+% 2 1 0 1dfd7966c029244809727cfba8d974b5
+
+% 3 1 0 0a6721b047fcd7181b2f1204a919c2d4
+
+% 0 1 0 1fdcb482e4ee8fa80144b2c2e3ad482a
+
+% 0 1 0 0fef4b35ee9da589046e932543227729
+
+% 0 1 0 09077f0a2d3eb8af1bbafb7c49c0bc4c
+
+% 0 1 0 13c7830be363e96c097e6d0c01f16ffd
+
+% 0 1 0 17c2a8953184dff305917e0ff6154f89
+
+% 0 1 0 16895e3f0af4c58d128d038d0e51374a
+
+% 1 1 0 1f49531429cb7bc81e0f5ba3f202c733
+
+@ 0 1 0 0dd5dd11df8d33361c2553bdfdf80388
++     Membaca melewati akhir data melempar `ArrayIndexOutOfBoundsException`.
+
+@ 0 4 0 03bb1240aafa7eb70deb2cfa5c3f082c
++ entry .unpackFrom   membaca nilai dari tipe yang dipilih dari byte pada sebuah offset
++     Ekstensi pada `Data`: `bytes.unpackFrom[T](offset)` membuat `Sextant` pada `offset` dan
++     membongkar satu `T` melaluinya, untuk satu kali pembacaan yang baginya blok `sextant { … }`
++     akan menjadi seremoni berlebihan. Seperti `unpack`, tipe array menghasilkan fungsi dari
++     sebuah hitungan ke array.
+
+% 2 1 0 1b860fa6acd49d58037fc0982688c900
+
+% 3 1 0 0f40d7cfcad580e116ba12d63a03001c
+
+% 0 1 0 097c6da54be58c1213b257fd8c88c9b9
+
+% 0 1 0 031a107a366d51ae1dcf9491d1e99e78
+
+% 1 1 0 070d160dde7f930602066cb24629405f
+
+@ 0 1 0 0a8194d988649fb507ecbb0113d77965
++     Bilangan dibaca big-endian; membaca melewati akhir byte melempar
+
+% 0 1 0 13c98c4bf2f42cd707995dfcdd299db7
+
+@ 0 3 0 1e42cf37419187e80007b6ebe534d3be
++ entry .byteWidth   jumlah byte yang ditempati sebuah tipe `Debufferable`, tanpa perlu memegang nilainya
++     `byteWidth[T]` adalah `Debufferable#width` milik `T`: 1, 2, 4, atau 8 untuk tipe-tipe
++     numerik, dan jumlah lebar field-fieldnya untuk tipe produk turunan, termasuk rekaman
++     bersarang.
+
+% 2 1 0 141e98f499f1f8871d90dada3b726ec2
+
+% 3 1 0 19689daa9e9bcdc7027f2f7dc92e0743
+
+% 5 1 0 1bd67e2f4a60e3df1f0f1f3ed69440a5
+
+% 7 1 0 15c243291c50b3211ffe840b90dd08db
+
+% 8 1 0 060159b02f74a8e515d1d85b94873361
+
+% 0 1 0 19a8379502353d32002a98f68a34eb21
+
+% 0 1 0 18ede67eb0ac1f791e63883251302a3b
+
+% 1 1 0 17bd52a34f8919c817c693837832941e
+
+@ 0 1 0 04f97d587a8ea2eb0b0999a80e683afc
++ entry .Debufferable   typeclass untuk tipe lebar tetap yang dapat dibaca dari byte
+
+% 1 1 0 00285643dae6b9ec0c24fa9429eb6111
+
+@ 0 4 0 05d328707a1504a91b743f2e696ff647
++       `T is Debufferable` menyatakan dua hal: `#width`, jumlah byte yang ditempati sebuah `T`, dan
++       `#debuffer`, yang membacanya dari sebuah `Sextant` dan memajukannya sebesar lebar itu.
++       Objek pendampingnya memiliki instans untuk tipe bit berukuran (`B8`–`B64`), bilangan bulat
++       bertanda dan tak bertanda (`S8`–`S64`, `U8`–`U64`), serta `Byte`, `Short`, `Int`, dan `Long`
++       milik Scala, semuanya big-endian.
+
+@ 0 3 0 10907f2955d5b2f70d060c47de5a212a
++       Sebuah case class menurunkan instansnya dari instans field-fieldnya, yang dibaca sesuai
++       urutan deklarasi; field yang tipenya sendiri merupakan rekaman turunan menyumbangkan seluruh
++       lebarnya, sehingga tata letak dapat disusun:
+
+% 2 1 0 031513b8415209391d716f545f826489
+
+% 3 1 0 05fc8dfc172113501a32ea3b120d3812
+
+% 0 1 0 1fdd7b5d876af13f1375c1df5811816d
+
+% 0 1 0 093c6418b1f1700a18f1408c98a066b3
+
+% 0 1 0 19f5a982f5ed769b1178f02b5cab27cd
+
+% 0 1 0 05382fa3d6e7556f0114762520bf6b64
+
+% 1 1 0 0e0efd2aced3a71f14e341467866d41d
+
+@ 0 4 0 1cc1283acc28c920045ba906b7c4a6ab
++       Tata letak yang bukan produk dari field-field lebar tetap — misalnya warna yang dipadatkan,
++       atau tipe dengan interpretasinya sendiri atas beberapa byte — mendefinisikan instans dengan
++       `.apply`. Hanya tipe produk yang dapat diturunkan: tidak ada derivasi untuk tipe sum, karena
++       tata letak biner tidak memiliki tag standar.
+
+% 0 1 0 0b13c66425e1e9af02701f31336a7aef
+
+% 0 1 0 0530e3b0af9686c915294e9d54ef4407
+
+@ 0 4 0 0685db29a5fbb5a41661dbcb6d55dbd7
++   entry .apply   membuat instans dari lebar byte dan sebuah fungsi atas byte dan offset
++       `Debufferable(width)((bytes, offset) => …)` membaca nilai yang dimulai pada `offset` di dalam
++       `bytes`, dan instans itu memajukan sextant sebesar `width` sesudahnya. Dengan cara inilah
++       instans-instans primitif ditulis.
+
+% 2 1 0 10e6cd3262e804841da714aa06019370
+
+% 3 1 0 0f647d6a609c0e9b031fa88b43128aa8
+
+% 0 1 0 0d18e47f1119b2200b93055586d0584a
+
+% 0 1 0 0eea53aebcf56b79079aa2d188561520
+
+% 0 1 0 09ff443a9b96e04514ef739c5cfa7270
+
+% 0 1 0 010627f547b111d20edfa81f496df6a0
+
+% 0 1 0 07e985f315e8fe64076748f5854e7339
+
+% 1 1 0 1c1ba8a1e3cfbf2614cf21c5caf1f23b
+
+@ 0 17 0 0ee623b99a171e721ed138521b65c898
++   entry .b8   membaca satu byte sebagai `B8`
++   entry .b16   membaca dua byte, big-endian, sebagai `B16`
++   entry .b32   membaca empat byte, big-endian, sebagai `B32`
++   entry .b64   membaca delapan byte, big-endian, sebagai `B64`
++   entry .s8   membaca satu byte sebagai `S8` bertanda
++   entry .s16   membaca dua byte, big-endian, sebagai `S16` bertanda
++   entry .s32   membaca empat byte, big-endian, sebagai `S32` bertanda
++   entry .s64   membaca delapan byte, big-endian, sebagai `S64` bertanda
++   entry .u8   membaca satu byte sebagai `U8` tak bertanda
++   entry .u16   membaca dua byte, big-endian, sebagai `U16` tak bertanda
++   entry .u32   membaca empat byte, big-endian, sebagai `U32` tak bertanda
++   entry .u64   membaca delapan byte, big-endian, sebagai `U64` tak bertanda
++   entry .byte   membaca satu byte sebagai `Byte`
++   entry .short   membaca dua byte, big-endian dan bertanda, sebagai `Short`
++   entry .int   membaca empat byte, big-endian dan bertanda, sebagai `Int`
++   entry .long   membaca delapan byte, big-endian dan bertanda, sebagai `Long`
++   entry .Join   instans yang dibangun derivasi untuk tipe produk: lebar total dan sebuah pembaca
+
+% 1 1 0 1ef2a5fffbd880710548274c9ea2c999
+
+@ 0 11 0 1c3f9e9a1ee0e6620b9ae87d37e80ba5
++         Dibangun oleh `.conjunction`, yang dipanggil `Debufferable.derived` untuk sebuah case
++         class: lebarnya adalah jumlah lebar field-fieldnya, dan pembacanya membaca setiap field
++         secara bergiliran melalui sextant yang sama lalu membangun tipe produknya. Biasanya tidak
++         disebut oleh kode pengguna.
++     entry #width   lebar total tipe produk dalam byte
++   entry .conjunction   menurunkan instans untuk tipe produk dari instans field-fieldnya
++       Separuh bagian produk dari derivasi `ProductDerivable`, yang dipanggil oleh
++       `Debufferable.derived`; kode pengguna menulis `Debufferable.derived` alih-alih memanggil
++       ini.
++   entry #width   jumlah byte yang ditempati nilai bertipe ini
++   entry #debuffer   membaca satu nilai dari `Sextant` dan memajukannya sebesar `#width`
++       Menerima `Sextant^` eksklusif, karena membaca menggeser posisinya. Instans yang ditulis
++       dengan tangan harus mendeklarasikan parameternya sebagai `Sextant^`.
+
+@ 0 1 0 0d5651f804986d570528d6cbcd12db54
++ entry .Unpackable   typeclass untuk apa yang dapat dibaca `unpack`: satu nilai, atau array berdasarkan hitungan
+
+% 1 1 0 14e8748307678f7f0d857d5bf35eb401
+
+@ 0 5 0 15cfe83f9f0bfffa01937f3b8a0f70cd
++       `unpack` dan `unpackFrom` me-resolve `T is Unpackable`, yang tipe `#Wrap`-nya menyatakan
++       bentuk hasilnya: untuk tipe `Debufferable` apa pun, hasilnya adalah nilai itu sendiri
++       (`.debufferable`), dan untuk array beku `Array[T]^{}` hasilnya adalah `Int -> Array[T]^{}`,
++       fungsi dari sebuah hitungan ke array (`.frozenArray`). Bentuk kedua inilah cara bagian yang
++       diawali hitungan dibaca dengan satu panggilan, dengan hitungan yang diberikan begitu ia
++       diketahui:
+
+% 2 1 0 101f2d23ff7aec9f19c67154b2e9f42c
+
+% 3 1 0 03d6052d347a526b17a25650fa63a1c0
+
+% 0 1 0 1aa256b3c3eaba231e857ad3a82b9acc
+
+% 2 1 0 1ffa999e06af01e805f159fb93195e92
+
+% 0 1 0 1a99a969f45d1da400ca55945ef59f24
+
+% 0 1 0 16978b100aa45a800899f2518d562014
+
+% 1 1 0 1486b42c8dbc4b3814d509addd9d5223
+
+% 1 1 0 04e4339749d5334b05c8e37331dacb86
+
+% 1 1 0 18c9444f483bbfd410ea04b02fd30f1f
+
+@ 0 11 0 181db71a9f151f93186df0ea0b445e65
++   entry .frozenArray   membaca array beku berisi elemen `Debufferable`, sebagai fungsi dari sebuah hitungan
++       Menyediakan `Array[T]^{} is Unpackable` untuk setiap `T` yang memiliki `Debufferable` dan
++       `ClassTag`. Hasilnya mencatat data dan offset awal serta membuat sextant baru setiap kali
++       diterapkan, sehingga fungsi itu murni, boleh diterapkan lebih dari sekali, dan tidak pernah
++       memajukan sextant milik pemanggil: pembaca yang berlanjut setelah array harus `advance`
++       melewatinya.
++   entry .debufferable   membaca satu nilai dari tipe `Debufferable` apa pun
++       Menyediakan `T is Unpackable` untuk setiap `T is Debufferable`, dengan nilai itu sendiri
++       sebagai hasilnya, sambil memajukan sextant sebesar lebar tipe itu.
++   entry #Wrap   bentuk hasilnya: nilai itu sendiri, atau fungsi dari sebuah hitungan
++   entry #Result   tipe hasil yang diberikan `unpack`: `Wrap[Self]`
++   entry #unpack   membaca dari sebuah `Sextant`, menghasilkan `Wrap[Self]`
+
+@ 0 1 0 17534bcf3c7c8ca61019df5e28fc9780
++ entry .Bufferable   typeclass untuk tipe lebar tetap yang dapat ditulis ke byte
+
+% 1 1 0 0d13d52abe5441de08b35195ea4a1bb6
+
+@ 0 4 0 0e2cfb1d5cf5552218c2fb42fb34e609
++       Padanan penulisan dari `Debufferable`: `T is Bufferable` menyatakan `#width` yang ditempati
++       sebuah `T` dan `#sextant`, yang menulisnya melalui sebuah `Sextant`. Tipe produk
++       menurunkan instansnya dari instans field-fieldnya dengan `Bufferable.derived`, seperti yang
++       dilakukan `Debufferable`, sehingga sebuah tata letak dideklarasikan sekali untuk kedua arah.
+
+@ 0 2 0 0108aef959994f7f1b3d47846c385dc3
++       Objek pendampingnya saat ini tidak mendeklarasikan instans untuk tipe-tipe numerik, sehingga
++       tipe produk turunan tidak memiliki instans field untuk disusun sampai instans itu
++       disediakan.
+
+% 1 1 0 194264aa4963e1fa063450dc9f63064d
+
+@ 0 1 0 1af25351a8d860560fdc0b0659848eb4
++   entry .Join   instans yang dibangun derivasi untuk tipe produk: lebar total dan sebuah penulis
+
+% 1 1 0 098a8491887f78cf17111b4bb46f3356
+
+@ 0 9 0 17ad53ac0996101712b994363cc3dd4d
++         Dibangun oleh `.conjunction`, yang dipanggil `Bufferable.derived` untuk sebuah case class:
++         lebarnya adalah jumlah lebar field-fieldnya, dan penulisnya menulis setiap field secara
++         bergiliran melalui sextant yang sama. Biasanya tidak disebut oleh kode pengguna.
++     entry #width   lebar total tipe produk dalam byte
++   entry .conjunction   menurunkan instans untuk tipe produk dari instans field-fieldnya
++       Separuh bagian produk dari derivasi `ProductDerivable`, yang dipanggil oleh
++       `Bufferable.derived`.
++   entry #width   jumlah byte yang ditempati nilai bertipe ini
++   entry #sextant   menulis sebuah nilai melalui `Sextant`
++       Menerima `Sextant^` eksklusif; instans yang ditulis dengan tangan harus mendeklarasikan
++       parameternya demikian.

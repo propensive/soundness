@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 4 0 0c6116eacc3d79580791d7aa9f90e04a
++ Sebuah `Dag` hanya menyimpan arah maju. Menemukan pendahulu sebuah node berarti memindai setiap
++ sisi, biaya yang tidak sebanding dengan pertanyaannya. Operasi yang membutuhkannya adalah
++ `predecessors`, `ancestors`, `lineage`, `bypass`, dan `-`. Tanpa pengakuan atas biaya itu,
++ operasi-operasi tersebut tidak dapat dikompilasi:
+
+@ 0 1 0 1fccbd4ca65e749c06d18d427ee6fa15
++ Sebuah impor memberikan pengakuan itu:
+
+@ 0 1 0 0525d872b386b967004632b9e2c3686e
++ `predecessors` tidak membutuhkan pengakuan di sini. `frozen.snapshot` mengembalikan sebuah
++ `Dag`.
+
+@ 0 12 0 0e39f88be623f93716bcfae4ef7e4cc8
++ column  Suntingan
++ column  Mengembalikan
++ column  Pengakuan
++ row  `add(a, b)`  sebuah `Dag`, atau memunculkan `Dag.Error`
++ row  `remove(a, b)`  sebuah `Dag`
++ row  `- n`  sebuah `Dag`  `linearScan`
++ row  `bypass(n)`  sebuah `Dag`  `linearScan`
++ row  `bypassAll(nodes)`  sebuah `Dag`  `linearScan`
++ row  `subgraph(nodes)`  sebuah `Dag`  `linearSize`
++ row  `+ (a -> b)`  sebuah `Digraph`
++ row  `++ other`  sebuah `Digraph`
++ row  `map(f)`  sebuah `Digraph`
+
+@ 0 7 0 01f82b72ee0ab78c14f169b00c6f3ca8
++ - [Pohon](trees.md) menggambar pohon dan graf sebagai teks.
++ - [Koleksi](collections.md) menjelaskan kosakata yang dimiliki bersama oleh sebuah graf, dan
++   pengakuan biaya dalam `dysasymptotics`.
++ - [Konkurensi](concurrency.md) menjalankan tugas-tugas yang diurutkan oleh graf dependensi.
++ - [Keadaan mustahil](../../philosophy/impossible-states.md) menjelaskan mengapa sebuah `Dag`
++   tidak dapat memuat siklus.
++ - [Grafik](charts.md) menggambar graf sebagai anulus, dan [kompiler](compiler.md) membangun
++   toolchain sebagai graf.

@@ -1,0 +1,14 @@
+jiku 2 language
+
+% 0 1 0 14644cf113124db400a8e5689769adfa
+
+@ 0 2 0 1bf672c70eba3d0109e91e4446f51d17
++ Pembatas yang dideklarasikan, dalam header `Content-Type` atau sebagai argumen kedua
++ `Multipart.parse`, tidak ditemukan di dalam body.
+
+@ 0 1 0 033a9dfca39444e317458f5a3e07efd2
++ **Contoh.** `↯/s.81.2.7 multipart data could not be read because the boundary xyz which was declared does not delimit the body`
+
+@ 0 2 0 12e11e51640df4e50c3697a776351137
++ **Penyelesaian.** Kirim pembatas yang digunakan untuk menulis body, atau urai body tanpa pembatas
++ agar pembatasnya diambil dari baris pertamanya.

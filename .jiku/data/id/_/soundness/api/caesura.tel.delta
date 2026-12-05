@@ -1,0 +1,1218 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 020e9af13aaabefd037e0c106d73c906
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0122281df872933d11bbbe64e55428e0
++ info   CSV, TSV dan teks berpemisah lainnya: baris yang diurai menurut format pilihan, serta didekode ke dan dari case class
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 0b90bbdc36bec69907e2da5a854f3769
++     _Caesura_ membaca dan menulis nilai-nilai berpemisah — CSV, kerabatnya yang dipisahkan tab
++     yaitu TSV, dan data yang dipisahkan spasi — dengan konvensi kutipan, escape, dan header yang
++     ditentukan oleh `Dsv.Format` pilihan dalam cakupan, bukan ditebak. Teks diurai menjadi
++     sebuah `Sheet`, yaitu array baris yang sudah termaterialisasi; setiap baris adalah sebuah
++     `Dsv`, array sel yang mengetahui nama-nama kolomnya bila datanya memiliki header; dan sebuah
++     baris didekode menjadi case class, atau case class dikodekan menjadi baris, melalui derivasi
++     dari tipenya, sehingga pemetaan dari kolom ke field tidak pernah ditulis dengan tangan.
+
+% 2 1 0 157faad6c82e52c50bf58b529fdeb7b4
+
+% 3 1 0 1db1e66a5d0b97031899cd30ccbcd243
+
+% 4 1 0 160216c1a1e0dcb80dd50ad18540fbfb
+
+% 5 1 0 05c6384ba52fc12e16323a3799a2523f
+
+% 2 1 0 14c39385ba74b21405046ae62c5ce01d
+
+% 0 1 0 17a61f7822ba883218d25c74b7a0ca86
+
+% 0 1 0 055b5394d0d16f731c844c2e2be3a093
+
+% 0 1 0 16a7d9be2959183a011edd33c632f9a9
+
+% 0 1 0 1fe12e8ad6210e681ccc4e41bf354214
+
+% 0 1 0 1eb272f55d9b8c7c1d3977de6d265cbb
+
+% 1 1 0 1f3448ae4af0427603cab0510db1523a
+
+@ 0 4 0 06ae211399ab16a404d1e52b5520b32b
++     Case class bersarang dibentangkan melintasi sejumlah kolom sebanyak field-nya (_rentang_-nya,
++     typeclass `Spannable`), field `Optional` membaca baris yang pendek sebagai `Unset`, dan
++     dengan format yang memiliki header, setiap field dicocokkan dengan kolom yang bernama sama
++     dengannya, sehingga urutan kolom tidak harus sama dengan urutan field.
+
+@ 0 8 0 16146c939335515d1e5bc9526aeefb1c
++     Ada dua jalan dari teks menuju nilai. **Decoder baris** membangun sebuah `Dsv` untuk setiap
++     baris dan mendekodenya dengan `Decodable in Dsv`, yang diturunkan oleh setiap tipe product;
++     di bawah strategi akumulatif, decoder ini melaporkan setiap sel yang buruk, masing-masing
++     difokuskan pada sebuah `CellRef`. **Parser langsung** membaca tipe yang memiliki
++     `Dsv.Parsable` langsung dari buffer baris parser yang dapat dipakai ulang, tanpa membangun
++     `Dsv` sama sekali, dan inilah jalur cepat untuk berkas besar. Mode-mode `codecs`
++     (`codecs.direct`, `codecs.derived`, `codecs.strict`) memilih di antara keduanya,
++     sebagaimana untuk setiap format lainnya. Berkas yang terlalu besar untuk ditampung dibaca
++     dengan `rows` atau `rowsOf` pada stream karakter, yang menghasilkan satu baris setiap kali.
+
+@ 0 2 0 1d0fdc96dcc78fe1102834540490ffed
++     Pilihan-pilihannya adalah given di dalam paket, masing-masing diimpor berdasarkan nama,
++     karena `import soundness.*` tidak mengimpor given:
+
+@ 0 4 0 189a87854667815a0da8b506ffdb7ed3
++     - `dsvFormats` — formatnya: `csvFormat`, `tsvFormat` dan `ssvFormat`, masing-masing dengan
++       varian `…WithHeaderFormat`. Tidak ada yang dapat diurai atau di-render tanpanya.
++     - `dsvRedesignations` — bagaimana nama member camel-case dipetakan ke nama header untuk
++       akses dinamis, seperti `capitalizedWordsRedesignation` (`targetPerson` menjadi
+
+% 0 1 0 024886e34a0318e208528f75ff1dc570
+
+@ 0 7 0 1dfc5856cee9db9316fb2f12c739a33c
++     - `dynamicAccess` — `dynamicDsv`, yang memungkinkan sel-sel sebuah baris dibaca sebagai
++       member, `row.age[Int]`.
++     - `optionalityOptions` — apakah field `Optional` memperlakukan sel yang hilang atau cacat
++       sebagai `Unset` atau sebagai galat.
++     - `optics` — lensa atas sel-sel sebuah baris dan baris-baris sebuah lembar, untuk `lens`
++       milik `panopticon`.
++     - `construables` — tipe media `text/csv` dan `text/tab-separated-values` yang ditafsirkan
++       sebagai `Sheet`, untuk klien HTTP.
+
+@ 0 4 0 14a735e060de17a30a39c17ba8fdea89
++     Pustaka ini memiliki dua komponen. `caesura.core` berisi segalanya kecuali pemetaan tipe
++     media, dan netral platform. `caesura.http` menambahkan paket `construables`, dan bergantung
++     pada `gesticulate`. Semuanya diekspor ke payung `soundness`, dan paket-paket pilihan
++     digabung dengan paket-paket payung yang bernama sama.
+
+% 0 1 0 014d286e745d74f914bcc9be0dd95fda
+
+% 0 1 0 16642a3698bb01fb0dd8211931d94a1e
+
+% 0 1 0 1e5fc3d62f56cee60ce69937f7479516
+
+% 0 1 0 0228b5520494dbe50e2865c7ca8a49e8
+
+% 0 1 0 0b9ac194a85040510cf6b6af99485961
+
+% 0 1 0 0fcfd56bf7af14880b149c12eda5f072
+
+@ 0 1 0 04580a743ebd61310a91feab0ee86cac
++ entry .Dsv   satu baris data berpemisah: array sel, dengan nama-nama kolom bila datanya memiliki header
+
+% 1 1 0 1cdddb4d89b044290c456c6c352102f7
+
+@ 0 6 0 027398ee00ef8d81132cac0fc0082d5b
++       Sebuah `Dsv` adalah satu baris tunggal: `#data`-nya adalah sel-sel baris sebagai `Text`,
++       secara berurutan, dan `#columns`-nya memetakan setiap nama kolom ke indeksnya bila baris
++       itu diurai dengan format yang memiliki header (dan `Unset` jika tidak). Inilah nilai
++       penyusun baris-baris sebuah `Sheet`, yang dihasilkan oleh `rows` dari sebuah stream, dan
++       `Form` dari setiap codec baris: sebuah tipe adalah `Decodable in Dsv` jika dapat dibaca
++       dari sebuah baris, dan `Encodable in Dsv` jika dapat ditulis sebagai baris.
+
+% 2 1 0 1765863041372b2b1aaa5d6c51c6346d
+
+% 3 1 0 15b383ec5e0e57f20c49028b9883f244
+
+% 4 1 0 187337b17e9510bf09b8495083d4cc79
+
+% 5 1 0 03b2440034291db808f7723a839a129e
+
+% 7 1 0 127aca9201509d670a0233f460bcc869
+
+% 0 1 0 09203616bb9e165d142ffbb5ba4ecb9e
+
+% 0 1 0 0682035aa3b4758b0c1c5be2cf71ceea
+
+% 0 1 0 0811167fe2934f4509162a573d8cd081
+
+% 0 1 0 10f3898c3d36d10a1353813c16f528f7
+
+% 1 1 0 01bdead578251831156519239552625a
+
+@ 0 8 0 1f7a0704a63c1f2b0fc881a719ed4d17
++       Objek pendamping memuat setiap codec, sehingga tidak ada yang membutuhkan impor: decoder
++       sel untuk `Int`, `Long`, `Double`, `Float`, `Boolean`, `Text` dan `String`; fallback yang
++       membaca sel pertama sebuah baris sebagai tipe apa pun yang `Decodable in Text` (di
++       `Dsv2`); field `Optional`; pengodean tipe apa pun yang `Encodable in Text` sebagai baris
++       satu sel; derivasi decoder dan encoder baris untuk setiap tipe product; dan given
++       `Aggregable` di balik `read[Play in Dsv]` dan `read[List[Play] in Dsv]` (sebagian berada di
++       induknya, `Dsv1` dan `Dsv2`). Objek ini juga memuat `Format`, `Error`, `Redesignation`,
++       serta typeclass penguraian langsung `Parsable` dan `Field`.
+
+@ 0 4 0 1337022ad5e3f6de18db43ece8981125
++       Decoder sel primitif tidak membatalkan proses pada sel yang buruk: decoder ini memunculkan
++       `Dsv.Error` dan melanjutkan dengan sebuah placeholder, sehingga ketika sebuah baris
++       didekode menjadi product di bawah strategi akumulatif (`Validate[…, CellRef]`), setiap sel
++       yang cacat atau hilang dilaporkan, masing-masing difokuskan pada `CellRef` kolomnya, bukan
++       hanya yang pertama.
+
+@ 0 2 0 18f53452490d48f5003f1fee965f9ad2
++       Dengan `dynamicAccess.dynamicDsv` diimpor dan sebuah `Dsv.Redesignation` dalam cakupan,
++       sebuah sel menjadi member dari baris: `row.age[Int]` (lihat `#selectDynamic`).
+
+% 0 1 0 0d4b17993e3918591a071121ce79cbb8
+
+% 1 1 0 067dc4c3cfd1cbd207b592932154fce8
+
+% 1 1 0 0d33899b04fc59110e9cf1c241ac3412
+
+% 0 1 0 0fd4d7af4eca3bd91377666fbf8322e0
+
+@ 0 34 0 0f4d889be2c6b2e2026d1ae6900e3e0e
++   entry .apply   membuat sebuah baris dari sel-selnya, yang diberikan sebagai argumen atau sebagai `Iterable[Text]`
++       `Dsv(t"a", t"b")` dan `Dsv(cells)` membuat baris tanpa nama kolom. Baris dengan nama
++       kolom berasal dari penguraian dengan format yang memiliki header, atau dari konstruktor
++       case class, `Dsv(data, columns)`.
++   entry .optionalDecodable   mendekode field `Optional`: sel yang hilang menjadi `Unset`, sel yang ada didekode oleh tipe di dalamnya
++       Baris tanpa sel — baris posisional yang pendek, atau kolom header yang tidak dimiliki
++       baris tersebut — didekode menjadi `Unset`; sel yang ada, bahkan yang kosong, didekode oleh
++       `Decodable in Dsv` milik tipe di dalamnya. Kedua jawaban itu adalah kebijakan yang dipilih
++       di `optionalityOptions`: `Decodable.Absence in Dsv` yang ketat memunculkan
++       `Dsv.Error.Reason.Absent` untuk sel yang hilang, dan `Decodable.Fault in Dsv` yang longgar
++       membaca sel yang ditolak oleh decoder di dalamnya sebagai `Unset`. Bawaannya adalah
++       ketiadaan yang longgar dan kesalahan yang ketat. Membutuhkan sebuah `Dsv.Format` dan
++       sebuah `Tactic[Dsv.Error]`.
++   entry .encoder   menulis tipe apa pun yang `Encodable in Text` sebagai baris satu sel
++   entry .int   mendekode sel pertama sebuah baris sebagai `Int`, dengan memunculkan `Dsv.Error` dan melanjutkan jika tidak bisa
++       Seperti setiap decoder sel primitif: sel yang hilang memunculkan
++       `Dsv.Error.Reason.Absent` dan sel yang tidak dapat diurai memunculkan
++       `Dsv.Error.Reason.Unparseable(cell, t"Int")`, masing-masing melalui `raise`, sehingga
++       strategi akumulatif mengumpulkan galatnya dan dekode berlanjut dengan `0`. Membutuhkan
++       sebuah `Dsv.Format` dan sebuah `Tactic[Dsv.Error]`.
++   entry .long   mendekode sel pertama sebuah baris sebagai `Long`, dengan memunculkan `Dsv.Error` dan melanjutkan jika tidak bisa
++   entry .double   mendekode sel pertama sebuah baris sebagai `Double`, dengan memunculkan `Dsv.Error` dan melanjutkan jika tidak bisa
++   entry .float   mendekode sel pertama sebuah baris sebagai `Float`, dengan memunculkan `Dsv.Error` dan melanjutkan jika tidak bisa
++   entry .boolean   mendekode sel pertama sebuah baris sebagai `Boolean`: hanya `true` dan `false` yang diterima
++       Teks lain apa pun, termasuk `TRUE` atau `1`, memunculkan `Dsv.Error.Reason.Unparseable`
++       dan dekode berlanjut dengan `false`.
++   entry .text   mendekode sel pertama sebuah baris sebagai `Text`; memunculkan `Dsv.Error` hanya jika selnya hilang
++   entry .string   mendekode sel pertama sebuah baris sebagai `String`; memunculkan `Dsv.Error` hanya jika selnya hilang
++   entry .decodableDerivation   menurunkan decoder baris untuk tipe product apa pun, dengan mengambil sel-sel field-nya secara bergiliran
++       Setiap field mengambil sel sebanyak rentangnya (`Spannable`): satu untuk field yang
++       `Decodable in Text`, dan jumlah rentang field-field miliknya untuk case class bersarang. Di
++       bawah format yang memiliki header, setiap field justru ditemukan melalui kolom yang bernama
++       sama dengannya, persis seperti ejaan field tersebut, dan field yang kolomnya tidak ada
++       menerima baris kosong, sehingga field `Optional` menjadi `Unset`. Di bawah strategi
++       akumulatif, setiap field didekode di dalam `focus(CellRef(…))`, dan rekamannya hanya
++       dikonstruksi jika setiap field berhasil didekode dengan bersih.
+
+% 2 1 0 00488595a3a51ca40884ff78214c1662
+
+% 3 1 0 1b846d63d0a3c37a0918cdac167cf329
+
+% 4 1 0 01c029e0a41c687d052761c964781278
+
+% 5 1 0 06d957eef4eebc2f179d276d874c953a
+
+% 7 1 0 01802095551cf21700b11848593c8d8a
+
+% 3 1 0 191e8d1fe301741a04bb0961fc6afae6
+
+% 0 1 0 15e110ebd34f929f014bf88d99401893
+
+% 1 1 0 198bcec437302afb148e60e19f0841ff
+
+@ 0 20 0 12c656c981dfcb9908152ea15da00c1f
++   entry .encodableDerivation   menurunkan encoder baris untuk tipe product apa pun, dengan menyambung sel-sel field-nya
++       Case class bersarang menyumbangkan sel-selnya sendiri di tempatnya, sehingga pengodean
++       adalah cerminan dari pembacaan posisional `.decodableDerivation`.
++   entry .showable   me-render sebuah baris sebagai satu baris teks berpemisah dalam `Dsv.Format` yang ada dalam cakupan
++       Sel-sel digabung dengan pemisah format tersebut. Sebuah sel hanya dikutip jika memuat
++       karakter kutip, pemisah, line feed, atau carriage return, dan tanda kutip di dalam sel yang
++       dikutip ditulis ganda.
++   entry .aggregableDerived   di bawah `codecs.derived`, membaca `Play in Dsv` melalui decoder baris bahkan jika `Play` memiliki `Dsv.Parsable`
++       Dipilih oleh `import codecs.derived`, given ini mengungguli jalur langsung untuk tipe yang
++       memiliki `Dsv.Parsable` dalam cakupan, sehingga program dapat membandingkan keduanya, atau
++       mempertahankan decoder baris akumulatif untuk satu pembacaan.
++   entry .aggregableStrict   di bawah `codecs.strict`, membaca `Play in Dsv` secara langsung, melalui `Dsv.Parsable` dalam cakupan
++       Dipasangkan dengan `Dsv1#aggregableStrictFailure`: di bawah `import codecs.strict`, tipe
++       yang memiliki `Dsv.Parsable` diurai secara langsung, dan tipe yang tidak memilikinya
++       menjadi galat kompilasi yang menyebutkan tipenya, alih-alih kembali ke decoder baris.
++   entry .aggregableParsedList   `read[List[Play] in Dsv]`: mengurai setiap baris secara langsung, melalui `Dsv.Parsable` milik `Play`
++       Tidak ada padanan decoder baris untuk seluruh lembar, sehingga pembacaan ini bersifat
++       langsung di setiap mode `codecs`, dan membutuhkan `Dsv.Parsable` untuk tipe elemennya
++       (yang diturunkan oleh `codecs.direct` untuk product apa pun). Membutuhkan sebuah
++       `Dsv.Format`, sebuah `Tactic[Dsv.Error]` dan sebuah `Buffering`.
+
+% 2 1 0 02dd1ffe816e148e0c6e67d925d3e0d2
+
+% 3 1 0 02f0534548654ae30438d2403850b721
+
+% 4 1 0 148cd4ca52d52fae17f73ec1a0495ac5
+
+% 5 1 0 152f39525e327d1a145dff0260a517e9
+
+% 0 1 0 14e82097fcd5855d1bde4f5045b26a28
+
+% 0 1 0 125b6790ea8071fb0fda2447dc3e0ac7
+
+% 0 1 0 000aa57660abbcc30ef7a39a20048446
+
+% 1 1 0 1b6cf42032db80f0071a1371f08424bc
+
+@ 0 1 0 026f971a1005b2e60487db67fe405655
++   entry .Parsing   induk bersama `Dsv.Parsable` dan `Dsv.Field`: membaca nilai dari sebuah `DsvReader`
+
+% 1 1 0 0d565a598aa815771904323f722eb84f
+
+@ 0 5 0 00121d9ed0eaa4c007ae4cfd9f449540
++         Sebuah `distillate.Parsable` yang `#Transport`-nya adalah `Dsv` dan `#Reader`-nya adalah
++         `DsvReader`. Sebuah instans menempati `#width` sel dari baris saat ini dan membacanya,
++         mulai dari offset tertentu, dengan `#parse`. Baik `Parsable` maupun `Field` bukan subtipe
++         satu sama lain: `Parsable` adalah permukaan opt-in yang mengalihkan pembacaan ke jalur
++         langsung, dan `Field` adalah permukaan operasional yang di-resolve oleh setiap tipe field.
+
+% 1 1 0 1b6fea3da392583c1acea222db5f1bfe
+
+@ 0 5 0 030c9a6b98f83632090390b353c6dd43
++     entry #Transport   format transportasinya: `Dsv`
++     entry #Reader   pembaca token yang menjadi sumber penguraian instans: `DsvReader`
++     entry #width   jumlah sel yang ditempati nilai dalam baris posisional; `1` kecuali di-override
++     entry #parse   membaca nilai dari baris saat ini pada sebuah `DsvReader`, mulai dari offset sel (`0` secara bawaan)
++   entry .Parsable2   tempat berprioritas rendah bagi `Dsv.Parsable.generated`, derivasi `codecs.direct`
+
+% 1 1 0 043f73f10d7c484c13cc078f3c222dc7
+
+% 2 1 0 1add02e9fbc850f11d02230e690d0442
+
+@ 0 7 0 0f7bbcac27d705591ba5576f66831a22
++         Induk dari objek pendamping `Dsv.Parsable`, yang memuat given yang diaktifkan oleh
++         `codecs.direct`. Tidak untuk dipakai langsung.
++     entry #generated   di bawah `codecs.direct`, sebuah `Dsv.Parsable` yang diturunkan untuk setiap tipe product
++         Tipe yang memiliki `Dsv.Parsable` sendiri memakai miliknya itu. Derivasi ini membaca
++         setiap field melalui `Dsv.Field`, sehingga product yang memiliki field yang bukan
++         `Decodable in Text` (atau product dari field-field semacam itu) gagal diturunkan alih-alih
++         beralih ke fallback.
++   entry .Parsable   typeclass opt-in untuk mengurai sebuah tipe langsung dari sumbernya, tanpa `Dsv` per baris
+
+% 1 1 0 130c991831fbd6f00042c6667a7cd691
+
+@ 0 4 0 1f4db59a85ed474f1c5cfd3c1e4ad41a
++         Tipe yang `Dsv.Parsable` dibaca oleh `read[Play in Dsv]`, `read[List[Play] in Dsv]` dan
++         `rowsOf[Play]` langsung dari buffer baris parser yang dapat dipakai ulang, dengan sel-selnya
++         dialamatkan di tempat, sehingga tidak ada nilai baris `Dsv` yang dibangun untuk setiap
++         rekaman. Mendeklarasikan instans ini mengalihkan jalurnya; tipe tanpa instans ini tetap
++         memakai decoder baris, kecuali `codecs.direct` diimpor.
+
+% 2 1 0 19bae06f36a5d40712d700157cd6ef7a
+
+% 3 1 0 0820bb5d8dde7b6f032620c50756ffba
+
+% 4 1 0 052eae230db21f7f0cf8cd9a01d0da29
+
+% 1 1 0 0f4120b9c78c1c640477f4b6e8c52dba
+
+% 0 1 0 0ee076335a2ce1b50dbecfd94e91347a
+
+% 0 1 0 1a420fa516684915025cd96bcf71b983
+
+% 0 1 0 0a6296f1de4ba6b11f6a21b4a8789f79
+
+% 0 1 0 1363b44f2d71f53c10ffde66e7f57b3b
+
+% 0 1 0 0875568724b97aa30ec5c29c342a5a3f
+
+% 1 1 0 0a0c128ae8398bdf1afce9baa8b501cd
+
+@ 0 3 0 10f04dfa4cb680cf037499a0a7060920
++         Field dicocokkan berdasarkan judul kolom di bawah format yang memiliki header, dan secara
++         posisional jika tidak, dan field `Optional` yang tidak tercapai oleh baris menjadi `Unset`.
++         Penguraian langsung gagal dengan cepat: ia tidak mengakumulasi setiap sel yang buruk
++         seperti yang dilakukan decoder baris.
+
+@ 0 1 0 12465fea0188fb3f0269aa700fd8ff2d
++         Objek pendampingnya mewarisi derivasi `codecs.direct`, `generated`, dari induknya
+
+% 0 1 0 14ddc79dbc7d651c1d334e686df80997
+
+% 0 1 0 0b6b4643cf11d3fd0ffddf9f1ceec9d3
+
+% 1 1 0 153a1942a39a5aa60126f8fb8702b960
+
+@ 0 6 0 04d8754eabd7b8ca01fe8e282d015ab3
++     entry .derived   menurunkan sebuah `Dsv.Parsable` untuk tipe product, dengan setiap field dibaca melalui `Dsv.Field`-nya
++         `given Play is Dsv.Parsable = Dsv.Parsable.derived`, atau `derives Dsv.Parsable`. Setiap
++         field harus memiliki `Dsv.Field`, yang dimiliki oleh setiap tipe `Decodable in Text`,
++         setiap `Optional` darinya, dan setiap product dari field-field semacam itu.
++     entry .fromField   membuat sebuah `Dsv.Parsable` dari sebuah `Dsv.Field`, dengan mempertahankan lebarnya
++   entry .Field   cara satu field dari product yang diurai langsung membaca sel-selnya dari sebuah `DsvReader`
+
+% 1 1 0 197c710d8baca0681b6130ac05f958fd
+
+@ 0 17 0 1e493acbd351f5bb1da3a92a7e1a6b09
++         Typeclass yang di-summon oleh derivasi `Dsv.Parsable` untuk setiap field. Typeclass ini
++         selalu ter-resolve untuk tipe yang `Decodable in Text`, yang membaca satu sel; product
++         bersarang adalah sebuah `Field` dengan lebar total field-field miliknya (melalui
++         `Dsv.ParsableDerivation`); dan field `Optional` juga demikian. Sel yang hilang
++         membatalkan pembacaan dengan `Dsv.Error.Reason.Absent` melalui taktik milik pembaca,
++         kecuali jika `.optional` mencegatnya.
++     entry .decodable   tipe apa pun yang `Decodable in Text`, dibaca dari satu sel
++     entry .optional   field `Optional`: `Unset` untuk sel yang hilang, sesuai kebijakan `optionalityOptions`
++         Seperti `Dsv.optionalDecodable` untuk decoder baris: sel yang hilang menjadi `Unset`
++         kecuali ketiadaan diperlakukan ketat, dan sel yang ditolak oleh field di dalamnya
++         memunculkan galat kecuali kesalahan diperlakukan longgar, yang membuatnya `Unset`.
++     entry .parseField   memanggil `#parse` sebuah field pada pembaca yang dipegang sebagai rujukan netral; untuk kode yang dihasilkan
++         Tidak untuk dipakai langsung: lambda parse hasil derivasi tidak dapat menerima kapabilitas
++         pembaca sebagai parameter, sehingga lambda itu membawanya sebagai `AnyRef` dan memanggil
++         melalui metode ini.
++     entry .fieldColumn   indeks kolom sebuah judul pada pembaca yang dipegang sebagai rujukan netral; untuk kode yang dihasilkan
++         Tidak untuk dipakai langsung. `Unset` dalam mode posisional.
++   entry .ParsableDerivation   derivasi product dari `Dsv.Field`, di balik `Dsv.Parsable.derived`
+
+% 1 1 0 0317bd52bdd4192d10b6aa4591875375
+
+% 2 1 0 06ad95e4f518f6db0cd3d358817bdfe6
+
+@ 0 8 0 0482e9c34516771b116b8528099f4028
++         Tidak untuk dipakai langsung: `Dsv.Parsable.derived` memanggilnya. Di bawah format yang
++         memiliki header, sebuah field ditemukan melalui nama kolomnya; jika tidak, setiap field
++         membaca rentangnya dari offset yang terus berjalan.
++     entry .DsvProductParser   `Dsv.Field` yang dihasilkan derivasi: sebuah lebar dan fungsi parse
++       entry #width   rentang total field-field product
++       entry #parse   membaca product dari baris saat ini, mulai dari offset sel
++     entry .conjunction   makro yang menurunkan `Dsv.Field` untuk sebuah product
++   entry .DecodableDerivation   derivasi product dari `Decodable in Dsv`, di balik `Dsv.decodableDerivation`
+
+% 1 1 0 1a6fa2c1341de2d410c68e7a3db604b7
+
+% 2 1 0 114973f0417b16e71f167160dcec98fc
+
+@ 0 10 0 16efdf4e1997a3e10b120fc094d4086e
++         Tidak untuk dipakai langsung: given `Dsv.decodableDerivation` memanggilnya. Derivasi ini
++         menelusuri field-field sekali, mendekode masing-masing dari rentangnya (atau, di bawah
++         header, dari kolom yang dinamainya), dan di bawah strategi akumulatif memfokuskan
++         masing-masing pada sebuah `CellRef` serta membangun rekaman hanya jika setiap field
++         berhasil.
++     entry .DsvProductDecoder   `Decodable in Dsv` yang dihasilkan derivasi, membungkus fungsi dekodenya
++       entry #Self   tipe product yang didekode
++       entry #Form   bentuk sumber dekode: `Dsv`
++       entry #decoded   mendekode sebuah baris menjadi product
++     entry .conjunction   makro yang menurunkan decoder baris untuk sebuah product
++   entry .EncodableDerivation   derivasi product dari `Encodable in Dsv`, di balik `Dsv.encodableDerivation`
+
+% 1 1 0 021f318b6341b87f044301015fadfcc2
+
+% 2 1 0 00d3e8ff363eac591fba724d3ad4aa23
+
+@ 0 3 0 07ca8c2f086a7852097d9798f2f303c9
++         Tidak untuk dipakai langsung: given `Dsv.encodableDerivation` memanggilnya.
++     entry .conjunction   makro yang menurunkan encoder baris untuk sebuah product, dengan menyambung sel-sel field-nya
++   entry .Error   dimunculkan ketika teks berpemisah tidak dapat diurai, atau sebuah baris tidak dapat didekode
+
+% 1 1 0 0eaef628a277e2dc16d98a64493b878b
+
+@ 0 8 0 093cfd6ca3fea84d0f92e17ed6fb5545
++         Galat `↯/s.83.1`, dengan subkode dari `#reason`-nya. Kegagalan **penguraian**, yaitu tanda
++         kutip yang ditemukan setelah awal sel yang tidak dikutip, berbunyi _could not parse row
++         data at row `row`, column `column` because a quote was found after the start of a
++         cell_, dan membawa baris dan kolom (berbasis 1) serta offset karakter di dalam masukan.
++         Kegagalan **dekode** berbunyi _could not decode the cell because the cell was absent_,
++         atau _because the value `value` could not be parsed as `expected`_; posisinya tidak
++         berada di dalam galat itu sendiri (`#row` dan `#column` bernilai `Prim`, `#offset`
++         bernilai `0`) melainkan di dalam fokus `CellRef` yang dicatat bersamanya oleh strategi
++         akumulatif.
+
+% 2 1 0 033d2bae05b5636f121c39a5c0865243
+
+% 3 1 0 0cd2971282f7001f1a5e4790c8900af1
+
+% 4 1 0 0673b0a7296cf7b4033d7ac8f3503688
+
+% 0 1 0 1beda05b355ecc71182945a9c5f0608f
+
+% 0 1 0 0deca616a9f105d20ed9bf8e6a0e8f16
+
+% 1 1 0 10db13c5b24fcaf801a0b490c4f1e01c
+
+@ 0 7 0 1a101b7e8479d11e19383548a7c0bf14
++         Dimunculkan melalui `Tactic[Dsv.Error]` dalam cakupan oleh `read[Sheet]`,
++         `read[Play in Dsv]`, `rows`, `rowsOf` dan `Dsv#as`. `Reason` adalah enum `MisplacedQuote`
++         (subkode 1, kegagalan penguraian), `Absent` (2, sel yang hilang dari baris pendek atau
++         kolom header yang tidak dimiliki baris) dan `Unparseable(value, expected)` (3, sel yang
++         ditolak oleh decoder-nya, beserta teks sel dan nama tipe yang diharapkan).
++     entry .communicable   me-render sebuah `Dsv.Error.Reason` sebagai klausa penutup pesan galat
++     entry .Reason   alasan data berpemisah gagal: `MisplacedQuote`, `Absent`, atau `Unparseable(value, expected)`
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 16 0 049a46177a45dd0d1080474b8da42a2c
++           `MisplacedQuote` (subkode 1) adalah kegagalan penguraian: karakter kutip yang ditemukan
++           setelah awal sel yang tidak dikutip. `Absent` (2) adalah kegagalan dekode untuk sel
++           yang tidak dimiliki baris. `Unparseable(value, expected)` (3) adalah kegagalan dekode
++           untuk sel yang teksnya, `value`, tidak dapat dibaca sebagai tipe yang disebutkan oleh
++           `expected`.
++       entry #number   subkode alasan, yang mengikuti nomor galat 364
++     entry .apply   membuat galat fase dekode dari sebuah format dan sebuah alasan, tanpa posisi
++         Posisinya diisi dengan placeholder (`Prim`, `Prim`, `0`), karena posisi sebuah decoder
++         dibawa oleh `CellRef` yang menjadi fokusnya.
++     entry #format   `Dsv.Format` yang dipakai untuk membaca data
++     entry #reason   `Dsv.Error.Reason` untuk kegagalan tersebut
++     entry #row   baris (berbasis 1) dari kegagalan penguraian; `Prim` untuk kegagalan dekode
++     entry #column   kolom (berbasis 1) dari kegagalan penguraian; `Prim` untuk kegagalan dekode
++     entry #offset   offset karakter (unit kode UTF-16) dari kegagalan penguraian di dalam teks yang didekode; `0` untuk kegagalan dekode
++         Offset byte tidak tersedia: parser membaca teks yang sudah didekode dari byte.
++   entry .Format   konvensi sebuah format berpemisah: baris header, karakter pemisah, kutip, dan escape
+
+% 1 1 0 09c8b8fa0679f57902b05ae786bd84d1
+
+@ 0 5 0 0a0b9daa9ce0269b1957edb54c6531dc
++         Sebuah `Dsv.Format` menyatakan apakah baris pertama data adalah header (`#header`),
++         karakter mana yang memisahkan sel (`#delimiter`), mana yang mengutip sel (`#quote`), dan
++         mana yang meng-escape tanda kutip (`#escape`). Tidak ada yang dapat diurai atau di-render
++         tanpa format dalam cakupan; format-format standar ada di `dsvFormats`, diimpor
++         berdasarkan nama, dan format lain apa pun adalah nilai yang diikat sebagai given lokal:
+
+% 2 1 0 1386790ec791d4a71506647e55ff3cff
+
+% 3 1 0 1366d5230773448c0f19618bb7d7c73d
+
+% 1 1 0 10c75085845bdbdf08b47c1db265ea53
+
+% 0 1 0 142599fd82657df1155bea3a07d75a89
+
+% 0 1 0 1ebbf2d116d2f8d31903e7360e28fefd
+
+% 1 1 0 1e8529da1a7749d2125c82fe9dcb94be
+
+@ 0 4 0 06030242dba683e41a95a656300a0ee7
++         Di bawah format yang memiliki header, `read[Sheet]` mengambil baris pertama sebagai
++         nama-nama kolom, sehingga sel-sel setiap baris dapat dialamatkan berdasarkan nama dan
++         decoder hasil derivasi mencocokkan field dengan kolom berdasarkan nama. Parser maupun
++         renderer meng-escape tanda kutip di dalam sel yang dikutip dengan menuliskannya ganda,
++         yang merupakan konvensi yang dipakai oleh setiap format standar.
+
+% 0 1 0 1508125cf7fef7f61d8319dcd87dbc34
+
+@ 0 9 0 05f96a31b55a3bf90e96bf37f82813d4
++     entry #header   apakah baris pertama menamai kolom-kolom
++     entry #delimiter   karakter di antara sel: `,`, tab, atau spasi untuk format-format standar
++     entry #quote   karakter yang mengapit sel yang memuat pemisah, tanda kutip, atau pemisah baris
++     entry #escape   karakter yang meng-escape tanda kutip di dalam sel yang dikutip; sama dengan `#quote` untuk setiap format standar
++     entry #Delimiter   pemisah sebagai identifier stabil, untuk dipakai dalam pola
++     entry #Quote   karakter kutip sebagai identifier stabil, untuk dipakai dalam pola
++     entry #Escape   karakter escape sebagai identifier stabil, untuk dipakai dalam pola
++     entry #doublingEscapes   apakah tanda kutip di-escape dengan menuliskannya ganda: apakah `#escape` adalah `#quote`
++   entry .Redesignation   cara nama member camel-case dipetakan ke nama header, untuk akses dinamis ke sel-sel sebuah baris
+
+% 1 1 0 11cd38295d1d015c117110509dcb50ec
+
+@ 0 5 0 192670bbe17c5d8d0878b9f66b75c786
++         Trait satu metode: `#transform` memetakan nama Scala seperti `targetPerson` ke teks header
++         yang harus dicocokkannya, seperti `Target Person`. `Dsv#selectDynamic` membutuhkan satu
++         dalam cakupan, sehingga `row.targetPerson[Text]` membaca kolom `Target Person`. Yang
++         standar ada di `dsvRedesignations`, diimpor berdasarkan nama; tidak ada bawaan, dan lambda
++         dari `Text` ke `Text` juga merupakan redesignasi.
+
+% 2 1 0 12019cebb5fdea621250e3893b73b001
+
+% 3 1 0 1036662d75223c0419881d80edb0792a
+
+% 0 1 0 08a16e738ce0b07f01f65c41faa924b3
+
+% 0 1 0 0ec4837b87acc86700c2d1b88ea599ba
+
+% 1 1 0 0ba0b79a0ca1c2eb0d87a700aeea01fb
+
+@ 0 2 0 0d730f68a43a319c165c12d34afa24d6
++         Redesignasi hanya berlaku untuk akses member dinamis: decoder hasil derivasi mencocokkan
++         setiap field dengan kolom yang namanya persis sama dengan nama field.
+
+% 0 1 0 16788863de4161b602ada6917fe546f9
+
+@ 0 6 0 19631abb3598dca9189703a34a565806
++     entry #transform   memetakan nama member ke teks header yang harus dicocokkannya
++   entry #data   sel-sel baris, secara berurutan
++   entry #columns   indeks setiap kolom berdasarkan namanya, bila datanya memiliki header; `Unset` jika tidak
++   entry #as   mendekode baris sebagai tipe yang `Decodable in Dsv`, seperti case class apa pun
++       Membutuhkan sebuah `Tactic[Dsv.Error]`, dan mengakumulasi melalui `Foci[CellRef]` dalam
++       cakupan, yang merupakan bawaan kecuali strategi akumulatif seperti
++       `Validate[…, CellRef]` memasoknya.
+
+% 2 1 0 05970c840df65a1211fdaa027e91b053
+
+% 3 1 0 16044d9e5b8964131425d98c26c7a592
+
+% 4 1 0 1e7ccc08fd641dd715b50b689a382515
+
+% 5 1 0 1f7e6312b5e3ef060bb5a0e23562ec96
+
+% 7 1 0 0d8adab957b7c5331fe023d56149815d
+
+% 0 1 0 13e8407d633ef8f1026090b05ae905df
+
+% 1 1 0 17c2ea0fb67613db15d90aa25470a3c0
+
+@ 0 9 0 0785dcaf6d37236a0141d5cb9fe76379
++   entry #header   nama-nama kolom secara berurutan, bila baris memilikinya; `Unset` jika tidak
++   entry #apply   membaca sel dari kolom bernama, didekode ke tipe apa pun yang `Decodable in Text`
++       `row[Int](t"age")` bernilai `Unset` jika baris tidak memiliki nama kolom atau tidak
++       memiliki kolom tersebut, dan selain itu berupa sel yang didekode oleh `Decodable in Text`
++       milik tipe tersebut, yang dapat memunculkan galat melalui taktiknya sendiri.
++   entry #selectDynamic   membaca sel sebuah kolom sebagai member, `row.age[Int]`, dengan akses dinamis diaktifkan
++       Membutuhkan `Dsv is Dynamical` — `import dynamicAccess.dynamicDsv`, atau blok
++       `dynamically[Dsv]:` — dan sebuah `Dsv.Redesignation`, yang memetakan nama member ke nama
++       kolom. Hasilnya `Optional`, yaitu `Unset` jika baris tidak memiliki kolom tersebut.
+
+% 2 1 0 17e458d5e1d65e921c0c121aa9947411
+
+% 3 1 0 11bafae62ee783b7044b8a376b273ae7
+
+% 4 1 0 0fbce4b5001b9e9f19f94b9b161eedfd
+
+% 5 1 0 0ac6fe0c9d69b88800e44575fe6eb673
+
+% 6 1 0 0fa50f3806b9226b18681f9ab43bce81
+
+% 7 1 0 156620f48034ad181908abb65e9722d3
+
+% 0 1 0 0df91fec60d1f5f70c49b13e37b33673
+
+% 0 1 0 14235b01f51171170bb5112bf0b6f865
+
+% 1 1 0 0526d609e51556ff059d1e8427f4a8b3
+
+@ 0 1 0 08f02878ccbc0ad90ad7cda2def8abbe
++ entry .Dsv1   given berprioritas menengah dari objek pendamping `Dsv`: pembacaan langsung `Play in Dsv`, dan kegagalan `codecs.strict`
+
+% 1 1 0 0ce44a0378205b25195ad7cea083ed24
+
+% 2 1 0 119bf8f3c54ff5b20d8fbbbb4f3e5a75
+
+@ 0 10 0 1ccf62aefd16c89e0a3590c8b85ec4e1
++       Induk dari objek pendamping `Dsv`, sehingga given-given-nya berada di implicit scope
++       milik `Dsv` dengan prioritas lebih rendah daripada given milik objek pendamping itu
++       sendiri. Tidak dirujuk secara langsung.
++   entry #aggregableParsed   `read[Play in Dsv]` melalui `Dsv.Parsable` milik `Play`: baris pertama, diurai secara langsung
++       Mengungguli decoder baris di `Dsv2`, sehingga mendeklarasikan `Dsv.Parsable` mengalihkan
++       jalurnya. Masukan tanpa baris data memunculkan `Dsv.Error.Reason.Absent`. Membutuhkan
++       sebuah `Dsv.Format`, sebuah `Tactic[Dsv.Error]` dan sebuah `Buffering`.
++   entry #aggregableStrictFailure   di bawah `codecs.strict`, galat kompilasi untuk pembacaan `Play in Dsv` tanpa codec langsung
++       Given inline yang menyebutkan tipenya di dalam galat, yang dimunculkan di tempat
++       pemakaian setelah pemilihan, sehingga `codecs.strict` melaporkan tipe yang tidak dapat
++       dibaca jalur langsung alih-alih membiarkan decoder baris mengambilnya.
+
+@ 0 1 0 18510e87faae352a102428eab697a273
++ entry .Dsv2   given berprioritas terendah dari objek pendamping `Dsv`: fallback teks, penulisan rekaman tunggal, dan pembacaan melalui decoder baris
+
+% 1 1 0 1fa65211ffde180e119459a123f0f944
+
+% 2 1 0 1aa5b644b00ed99618c1007834e9e150
+
+@ 0 6 0 0118444651c330ed14fc3fe8298bf5c0
++       Induk dari objek pendamping `Dsv`, di bawah `Dsv1`, yang memuat instans-instans yang
++       dipakai suatu tipe hanya jika tidak ada yang lebih spesifik. Tidak dirujuk secara
++       langsung.
++   entry #decoder   tipe apa pun yang `Decodable in Text`, didekode dari sel pertama sebuah baris
++       Ditempatkan di bawah decoder sel primitif, yang mengakumulasi galat, sehingga `Int` dan
++       yang lainnya memakai decoder itu; decoder ini membatalkan proses pada sel yang buruk
++       melalui decoder teks.
++   entry #encodableOver   `play.in[Text over Dsv]`: sebuah nilai sebagai satu rekaman teks dalam `Dsv.Format` yang ada dalam cakupan
+
+% 1 1 0 07ae3233eddc7483030a25f8778bf48f
+
+% 2 1 0 0eb63a6b29751e2718c8cfd9d8f1d9ef
+
+% 3 1 0 015a458bf73e25b60ed648a53a043704
+
+% 2 1 0 140bb1e6d6131e840715f8716d009e9f
+
+% 0 1 0 0b4f7e87ead7069f16ba6279e3e1aa44
+
+% 1 1 0 0dff37059cb07f470f9edb7ba5778ed8
+
+@ 0 5 0 122d108e3a2814bd1cbe35b183bb6b88
++   entry #encodableOverData   `play.in[Data over Dsv]`: sebuah nilai sebagai satu rekaman, dikodekan sebagai byte dalam `Codepage` yang ada dalam cakupan
++   entry #aggregableIn   `read[Play in Dsv]` melalui decoder baris: baris pertama, didekode dengan `Decodable in Dsv` milik `Play`
++       Jalur untuk tipe tanpa `Dsv.Parsable`, dan untuk tipe apa pun di bawah `codecs.derived`.
++       Pembacaan dari stream hanya mengurai sejauh rekaman pertama membentang. Membutuhkan
++       sebuah `Dsv.Format`, sebuah `Tactic[Dsv.Error]` dan sebuah `Buffering`.
+
+@ 0 1 0 13536bc052ff43501e350a2c50457b3c
++ entry .Sheet   data berpemisah yang disimpan di memori: setiap baris, beserta format dan nama kolom saat dibaca
+
+% 1 1 0 0f6d2863cc87fc751363ac7b1d72d0ed
+
+@ 0 5 0 1e0f4dff69edede91c5631f7aae92667
++       Sebuah `Sheet` adalah bentuk termaterialisasi dari data berpemisah: `#rows`-nya adalah
++       array baris `Dsv`, yang dapat diputar ulang, diindeks, dan murah untuk dibandingkan,
++       beserta `#format` yang dipakai saat penguraiannya dan `#columns` yang dinamai oleh baris
++       header, jika ada. Teks dibaca sebagai lembar dengan `read[Sheet]` di bawah sebuah
++       `Dsv.Format`, dan lembar di-render kembali menjadi teks dengan `show` di bawah sebuah
++       format; list nilai yang dapat dikodekan menjadi lembar dengan `dsv`.
+
+% 2 1 0 1158a1154d8f0d801308bcfbfed42de3
+
+% 3 1 0 1c043fa19308c0f31f941d86007a2c3b
+
+% 4 1 0 0f107fca50d42ed5128cc217bc40a733
+
+% 5 1 0 1fee0d22ec33a8aa0da8565ae0c7638e
+
+% 7 1 0 00dee516bc40d1231ca03d8c87fdd3df
+
+% 2 1 0 15c1a2751ab5a203004df30e4a8d19bf
+
+% 0 1 0 08080e3360115f3b1b0bd7f74c746ad0
+
+% 0 1 0 19ee054e69d3539a1cc2d6d5c96a352d
+
+% 0 1 0 08b0e42f537763cf00bac963357c57c3
+
+% 1 1 0 045cd0790bc49a1b0808a947ca62a4ab
+
+@ 0 3 0 1f1ab31e0637677e141ec848e6de6a46
++       Format menentukan bagaimana baris-baris yang sama ditulis, dengan mengutip sel yang memuat
++       pemisahnya: dalam CSV koma perlu dikutip, dalam TSV tidak ada yang perlu, dan nilai yang
++       dipisahkan spasi mengutip spasi:
+
+% 2 1 0 0defa960a51dce610569b7ccb3872c5d
+
+% 0 1 0 01ab4f889598d811064f397710341cb9
+
+% 1 1 0 07e75f02f257fec61b5a384ef8447304
+
+% 2 1 0 15243dae0c5a169f058356bfbae2df1b
+
+% 3 1 0 1862135d2616f7991ffb5e227672322b
+
+% 0 1 0 034a5b5220d489590ed65b54edfcfd7f
+
+% 0 1 0 03b4caee985343971c47c291192576c1
+
+% 1 1 0 1f4512e25051fd1111a773e6a7679fbb
+
+% 2 1 0 08e62befa4060add1c9c57603df77a65
+
+% 0 1 0 0d167756f2131c341a39913ce51e1b4b
+
+% 0 1 0 1a784c8c157e8cd10d6b9fc0ef00df2b
+
+@ 0 1 0 177be68b0bac4162093bae7f116dafad
++       alternative Dipisahkan spasi
+
+% 1 1 0 05f10c1a154d3d54131e9e0f274ca813
+
+% 2 1 0 021a4f48664b9d5913bbee0bae4642b6
+
+% 0 1 0 0731817d8d62d9a518b6f52d2f0e1911
+
+% 0 1 0 1ce4df4d66962429177cc169f899ade3
+
+% 1 1 0 095601b44a52bd211e55bc3b635febd1
+
+% 2 1 0 16ec5372c633881a165f61c385fb5ac1
+
+@ 0 5 0 18de68e0232c49f70a6c45c8f2265d52
++       Berkas yang terlalu besar untuk ditampung tidak membutuhkan lembar: `rows` pada stream
++       karakter menghasilkan baris-barisnya satu per satu melalui parser yang sama, dan `rowsOf`
++       mengurai masing-masing langsung menjadi sebuah tipe. Lembar juga bersifat `Tabular`,
++       sehingga `escritoire` me-render-nya sebagai tabel dengan satu kolom per header (atau per
++       posisi), dan lembar dapat menjadi body respons HTTP, dikirim sebagai `text/csv`, atau
++       sebagai `text/tab-separated-values` bila pemisah formatnya adalah tab.
+
+% 0 1 0 1f87c5b90c2233991edaef1e4c4457fe
+
+% 1 1 0 0153037c83c75fea08b2a437adec6ca0
+
+% 0 1 0 1fa04fb8bf3302ff028eba98d45a2b21
+
+@ 0 31 0 054fcf3c4ce0817016dee5292d8bc574
++   entry .aggregable   membaca teks sebagai `Sheet`, dalam `Dsv.Format` yang ada dalam cakupan
++       Given di balik `read[Sheet]`. Sel yang dikutip boleh memuat pemisah, pemisah baris, dan
++       tanda kutip ganda, serta boleh membentang melintasi chunk-chunk sebuah stream. Di bawah
++       format yang memiliki header, baris pertama diambil sebagai nama-nama kolom: baris itu
++       bukan salah satu `#rows`, `Dsv#columns` setiap baris memetakan nama ke indeks, dan
++       `#columns` milik lembar mendaftarkannya. Membutuhkan sebuah `Tactic[Dsv.Error]`, yang
++       melaluinya tanda kutip yang ditemukan setelah awal sel tak dikutip dimunculkan sebagai
++       `Dsv.Error.Reason.MisplacedQuote`.
++   entry .showable   me-render lembar sebagai teks berpemisah dalam `Dsv.Format` yang ada dalam cakupan, satu baris teks per baris data
++       Baris-baris digabung dengan line feed, tanpa line feed di akhir; setiap baris di-render
++       seperti yang dilakukan `Dsv.showable`, dengan hanya mengutip sel yang membutuhkannya. Header
++       tidak ditulis: `#columns` milik lembar tidak di-render.
++   entry .streamable   me-render lembar sebagai stream teks, satu baris dan satu line feed per chunk
++       Membutuhkan sebuah `Dsv.Format`. Inilah yang memungkinkan lembar ditulis ke sink apa pun
++       yang menerima stream `Text`.
++   entry .inspectable   rendering debug dari format, nama kolom, dan sel-sel sebuah lembar, tanpa membutuhkan format
++       `Sheet(format:○ ╱ columns:○ ╱ rows:⟦⟨ t"hello" t"world" ⟩⟧)`: setiap sel diinspeksi
++       sebagai `Text`, sehingga sel yang memuat pemisah tidak mungkin dikira dua sel, seperti
++       yang bisa terjadi pada rendering `show`.
++   entry .tabular   me-render lembar sebagai tabel `escritoire`, dengan satu kolom per nama header atau per posisi
++       Kolom-kolomnya adalah `#columns` milik lembar jika ada, dan selain itu bilangan `1`, `2`,
++       … hingga lebar baris pertama; setiap kolom dapat diciutkan, dan sel yang tidak dimiliki
++       baris dibiarkan kosong.
++   entry .abstractable   mengirim lembar sebagai body HTTP, sebagai `text/csv`, atau `text/tab-separated-values` untuk pemisah tab
++       Membutuhkan sebuah `Codepage` untuk mengodekan teks dan sebuah `Dsv.Format`; tipe media
++       dipilih dari pemisah `#format` milik lembar itu sendiri.
++   entry #rows   baris-baris secara berurutan, masing-masing sebuah `Dsv`; baris header tidak termasuk
++   entry #format   `Dsv.Format` yang dipakai saat lembar diurai, atau `Unset` untuk lembar yang dibangun dengan tangan
++   entry #columns   nama-nama kolom dari baris header, secara berurutan; `Unset` jika data tidak memiliki header
++   entry #as   mendekode setiap baris sebagai tipe yang `Decodable in Dsv`, ke dalam sebuah `List`
++       Membutuhkan sebuah `Tactic[Dsv.Error]` dan sebuah `Foci[CellRef]`, yang merupakan bawaan
++       kecuali strategi akumulatif memasoknya.
+
+@ 0 1 0 139cb53e270976ed1b38478d4e90cb89
++ entry .DsvReader   pembaca token tempat `Dsv.Parsable` membaca: satu baris setiap kali, dengan sel-selnya dialamatkan di tempat
+
+% 1 1 0 0759b9f730f47ddb1434a5f7f0f1884c
+
+@ 0 6 0 00585776e8727ac31cbf49b3d3a07757
++       Sebuah `DsvReader` adalah pandangan parser langsung atas masukan: pembaca ini maju satu
++       baris data setiap kali dengan `#nextRow` dan mengekspos sel-sel baris saat ini, yang
++       disimpan di buffer parser yang dapat dipakai ulang, berdasarkan indeks dengan `#cell` dan
++       berdasarkan judul dengan `#column`, sehingga sebuah `Dsv.Parsable` membaca rekaman tanpa
++       membangun nilai baris `Dsv`. Pembaca ini membawa format dan taktik galat, sehingga
++       instans-instans tidak membutuhkan keduanya. Pembaca ini adalah kapabilitas eksklusif yang
++       berstatus, dimiliki oleh pembacaan selama berlangsung: tidak ada bagian darinya yang boleh
++       disimpan di dalam nilai hasil penguraian.
+
+@ 0 4 0 0b024023b80c3de90f5d3dc9c62d63aa
++       Pembaca hanya dibuat oleh caesura sendiri, untuk `read[Play in Dsv]`,
++       `read[List[Play] in Dsv]` dan `rowsOf`; sebuah program hanya berjumpa dengannya ketika
++       menulis `Dsv.Parsable` atau `Dsv.Field` dengan tangan, alih-alih menurunkannya. Kelas ini
++       tidak diekspor ke payung `soundness`, dan bernama `caesura.DsvReader`.
+
+% 1 1 0 1c136326d7284fa1122de92f5454350a
+
+% 0 1 0 0948d4ac44fa986c083dfd2441aa2599
+
+@ 0 5 0 1f6bb735002ebcde14a097017848dce4
++   entry #absent   membatalkan pembacaan dengan `Dsv.Error.Reason.Absent`, untuk sel yang tidak dimiliki baris
++   entry #nextRow   maju ke baris data berikutnya, dengan mengonsumsi baris header lebih dulu di bawah format ber-header; `false` di akhir
++   entry #cells   jumlah sel pada baris saat ini
++   entry #cell   sel pada suatu indeks di baris saat ini, atau `Unset` jika barisnya lebih pendek
++   entry #column   indeks sebuah judul, atau `Unset` dalam mode posisional atau untuk judul yang tidak dikenal
+
+@ 0 1 0 1931793dec8d672b03b2b55089f6fd6b
++ entry .CellRef   posisi sel yang sedang didekode: fokus yang dicatat bersama setiap `Dsv.Error` yang diakumulasi
+
+% 1 1 0 1f30695f7697d1c40242750c0b64652b
+
+@ 0 4 0 165da680e10f171013cc9d643576cef2
++       Ketika sebuah baris didekode menjadi product di bawah strategi akumulatif, setiap field
++       didekode di dalam `focus(CellRef(…))`, sehingga setiap galat yang dikumpulkan strategi
++       disertai `CellRef` kolom tempat galat itu ditemukan. `Validate[…, CellRef]` menyebutnya
++       sebagai tipe fokus, dan handler-nya membacanya sebagai `prior`.
+
+% 2 1 0 0ff9dbbc069ecef503621642b15b52ab
+
+% 3 1 0 03c85318deb830c0034635b363d0a068
+
+% 4 1 0 0539795e4efb96620e18b4d97423bcaf
+
+% 0 1 0 0bf87a32fe9bce971e59d6ea8c2a0221
+
+% 0 1 0 0116a331765d22681fde66f1f935428d
+
+% 0 1 0 0ca2412ef5c2001f05dc584802c06612
+
+% 0 1 0 1298b5d778c7614201a05ffed7767653
+
+% 0 1 0 0da089cb780e8f1f06dba8037296c453
+
+% 0 1 0 116dc653125986ba021eae5756b2fd3b
+
+% 0 1 0 1004a4a8589cfa250475be3357ffdd9b
+
+% 0 1 0 10efafb5be8d28cd0cc24230709a1448
+
+% 0 1 0 08dca152ea5077170041192da16dc639
+
+% 0 1 0 15b235bf75e7d4bc04bb90ea6c30447e
+
+% 0 1 0 1c506d8dfe4cc7340ee3e690c0821d1d
+
+% 0 1 0 031ae2d0e8306390179a6a855f2a6122
+
+% 1 1 0 04fe748f63e5a01315ed451888f4c3f6
+
+% 0 1 0 041e1e20608328be0401aa07d9c07fba
+
+@ 0 2 0 165c1de9e975f6fa19b1e889c329d3cf
++   entry #ordinal   baris dari sel tersebut; decoder hasil derivasi, yang hanya melihat satu baris, selalu mencatat `Prim`
++   entry #column   nama field yang sedang didekode, yang merupakan nama kolom di bawah header
+
+@ 0 1 0 01de81d3f7d339cf1219c8854b4f889a
++ entry .Spannable   berapa banyak sel yang ditempati sebuah tipe dalam baris posisional, field demi field
+
+% 1 1 0 01980d2628a59e971275facd80ffa23d
+
+@ 0 5 0 09c3b8a250168932144faee5d824c41b
++       Sebuah `Spannable` memberikan rentang field-field sebuah tipe: satu sel untuk field yang
++       `Decodable in Text`, rentang tipe di dalamnya untuk field `Optional`, dan total rentang
++       field-field miliknya untuk case class bersarang. Decoder baris dan parser langsung
++       memakainya untuk mengetahui di mana setiap field dari baris posisional dimulai, tanpa
++       harus menemukannya saat penguraian. `Spannable.derived` memberikan instans untuk tipe
++       product apa pun.
+
+% 2 1 0 004667344b776ea1164d9f9bc26ce8b7
+
+% 3 1 0 1e28fe5f7086e83c001b2b75f9079b45
+
+% 2 1 0 093da510b04cedbd0acf2b1b15087cc2
+
+% 3 1 0 1369de36ee640c7d01b6fb9559bca1af
+
+% 0 1 0 07703d6ec2f03d1c07a217e99199b859
+
+% 1 1 0 0c4d52369903207507494f4bbbe3db85
+
+@ 0 8 0 1bbb74d9a0f844e9006ad0a2d72f1acc
++       Dekode posisional pada dasarnya rapuh: field yang ditambahkan ke case class bersarang
++       menggeser setiap kolom sesudahnya, tanpa ada apa pun di dalam berkas yang menyatakannya.
++       Format yang memiliki header, yang mencocokkan field dengan kolom berdasarkan nama,
++       menghindari masalah ini.
++   entry .conjunction   makro yang menurunkan rentang-rentang sebuah product, satu per field
++   entry .decoder   rentang satu sel, untuk tipe apa pun yang `Decodable in Text`
++   entry .optional   field `Optional` merentang tepat sebanyak sel tipe di dalamnya
++       Nilai yang ada menempati rentang tipe di dalamnya, dan nilai yang tidak ada membiarkan
++       sel-sel itu kosong.
++   entry #spans   rentang setiap field, secara berurutan; untuk tipe satu sel, `Array(1)`
+
+@ 0 3 0 0454ceb3db1bb50004c96a3612a8d82f
++ entry .dsv   mengodekan sebuah nilai sebagai baris `Dsv`, atau list nilai sebagai `Sheet`
++     Ekstensi pada nilai apa pun yang `Encodable in Dsv`, yang diturunkan oleh setiap tipe
++     product, dan pada `List` dari nilai-nilai tersebut. Hasilnya di-render sebagai teks dengan
++     `show` di bawah sebuah `Dsv.Format`.
+
+% 2 1 0 030990b77ed369061a54f53af83d0976
+
+% 3 1 0 0f4ea8d1f2a1736618fa534c11a82f83
+
+% 4 1 0 0ba827392f31c7450050d7659975a26f
+
+% 2 1 0 1fda446533af28140dcbbfb059d4c789
+
+% 0 1 0 113f786de134340f1f84189fdc8eb036
+
+% 0 1 0 12970b3f06b32ada1429f4b631d9e1bf
+
+% 0 1 0 1805ed7ee2b7154a0697753c63d176a4
+
+% 1 1 0 0932fe5a4a36552216fb013cc6ab22b1
+
+@ 0 7 0 0e4b93953df60d311fce91ff9c13a478
++ entry .rows   baris-baris dari stream karakter, diurai satu per satu, sebagai `Iterator[Dsv]` sekali pakai
++     Padanan streaming dari `read[Sheet]`, yang menyimpan setiap baris: ekstensi pada
++     `Stream[Text] over Credit`, yang dikonsumsinya, dengan menghasilkan setiap baris begitu
++     diurai. Sel yang dikutip boleh membentang melintasi batas chunk dan baris, karena parser
++     membawa keadaannya melintasi pengisian ulang. Di bawah format yang memiliki header, baris
++     header tidak dihasilkan, tetapi setiap baris mengetahui nama-nama kolomnya. Membutuhkan
++     sebuah `Dsv.Format`, sebuah `Tactic[Dsv.Error]` dan sebuah `Buffering`.
+
+% 2 1 0 12fe13ba470fe7591478f8a403b1d4e5
+
+% 3 1 0 1671c95e1823939f08b7371d4d1ba631
+
+% 0 1 0 1b1812d8c43d37cd028fd0909b36432e
+
+% 1 1 0 10548205dea2c975137bb30dde7bcd8b
+
+% 0 1 0 1ef2adb272067c72102c8e0d39e42945
+
+% 0 1 0 0c583d633053fb8b1dd5e78a78d870fd
+
+% 1 1 0 189da9506320136b055b400612e91a28
+
+@ 0 5 0 1ab7c2d6c93b15ed19757138e2c5084b
++ entry .rowsOf   baris-baris dari stream karakter, masing-masing diurai langsung menjadi sebuah tipe melalui `Dsv.Parsable`-nya
++     `stream.rowsOf[Play]` mengonsumsi stream dan menghasilkan satu `Play` per baris data, yang
++     dibaca langsung dari buffer parser tanpa membangun `Dsv`: cara tercepat untuk melewati
++     berkas besar. `Play` membutuhkan `Dsv.Parsable`, yang dideklarasikan atau (di bawah
++     `codecs.direct`) diturunkan. Membutuhkan sebuah `Dsv.Format`, sebuah `Tactic[Dsv.Error]`
++     dan sebuah `Buffering`.
+
+% 2 1 0 0040e41791771ff3135cf06324929aa7
+
+% 3 1 0 1a9cd7004e47e5f50aeee5336f134f52
+
+% 4 1 0 071ba7be3b426a7608a34e8d7815eb83
+
+% 5 1 0 18838c979750591d03bd0773b788be94
+
+% 0 1 0 038939ef05b829b20b6e6b23852fcba4
+
+% 0 1 0 15e612278eac352704bd92db529db0d7
+
+% 0 1 0 06c8a7c6b17ef6060b319816997e447e
+
+% 1 1 0 03ede130fbe75fbe0a1dc6d6ecebf869
+
+@ 0 1 0 121c3cc575e8f6e7036bd0b7bbdaebf6
++ entry .dsvFormats   format-format berpemisah standar — CSV, TSV, dan dipisahkan spasi, dengan dan tanpa header — untuk diimpor berdasarkan nama
+
+% 1 1 0 15dbb7b02ef428991a823afabd794124
+
+@ 0 3 0 1b1d9cb682dc5b6002a451691d5e073c
++       Setiap penguraian dan setiap rendering membutuhkan sebuah `Dsv.Format` dalam cakupan, dan
++       pilihannya tidak pernah implisit: `import soundness.*` tidak membawa masuk satu pun dari
++       format ini, dan sebuah format diimpor berdasarkan nama. Masing-masing mengutip dengan `"`
++       dan meng-escape tanda kutip dengan menuliskannya ganda.
+
+% 2 1 0 0828e7fe4ad6c8a5080b73f1579913a8
+
+@ 0 1 0 15baee82b66ca01c0cc2759e1bfb8499
++       alternative Posisional
+
+% 1 1 0 05706e03e4e3cb0604e400e3e010c263
+
+% 2 1 0 01fe32038b0aed550012d85c634ce7a9
+
+% 3 1 0 181106b8d20b34cd0de2869f7771dbd2
+
+% 1 1 0 16720c4f54ccae8f09079eaafc42d606
+
+% 0 1 0 112deb5090e0cbbf016672c40d132477
+
+@ 0 1 0 16c0380d96e7de8906fe122a62155355
++       alternative Dengan header
+
+% 1 1 0 1401044f7d6ff1890fb7e344d723ec06
+
+% 2 1 0 0c1a033f829067ef0c619d7665eeef70
+
+% 0 1 0 18999b3f2807e2c81a66eac3e863e836
+
+% 1 1 0 0ce980cd582d348d087a1ff84eabd63e
+
+% 0 1 0 171b428a80a049ad0abf184e98a68f0f
+
+% 1 1 0 191b1eb9611956ca14e3df0b19352edc
+
+% 2 1 0 1d5c641360f2b3e111b1dc01a426c551
+
+@ 0 1 0 0b75032617ebd57813b43350fc0dcbda
++       Format dengan pemisah lain adalah nilai `Dsv.Format` yang diikat sebagai given lokal.
+
+% 1 1 0 0ef38f4e95b04bc604ac605ba9ea3cbc
+
+@ 0 6 0 0016deded6241ef60f63adf921af07ac
++   entry .csvFormat   nilai yang dipisahkan koma, tanpa baris header
++   entry .csvWithHeaderFormat   nilai yang dipisahkan koma, yang baris pertamanya menamai kolom-kolom
++   entry .tsvFormat   nilai yang dipisahkan tab, tanpa baris header
++   entry .tsvWithHeaderFormat   nilai yang dipisahkan tab, yang baris pertamanya menamai kolom-kolom
++   entry .ssvFormat   nilai yang dipisahkan spasi, tanpa baris header
++   entry .ssvWithHeaderFormat   nilai yang dipisahkan spasi, yang baris pertamanya menamai kolom-kolom
+
+@ 0 1 0 0f191be03215c3741655db7feb5c2359
++ entry .dsvRedesignations   pemetaan dari nama member camel-case ke nama header, untuk akses dinamis, untuk diimpor berdasarkan nama
+
+% 1 1 0 1308e876ad4fb5a90087e49d3467d4e1
+
+@ 0 4 0 05d2c465af20c50903387e56f6af70cc
++       `Dsv#selectDynamic`, bentuk member `row.targetPerson[Text]`, membutuhkan sebuah
++       `Dsv.Redesignation` dalam cakupan untuk menemukan kolom yang dinamai oleh sebuah member,
++       dan tidak ada bawaan: redesignasi diimpor berdasarkan nama, atau lambda dari `Text` ke
++       `Text` diikat sebagai given lokal.
+
+% 2 1 0 1cf437d0a4c61d5c0386e7cb196d2e67
+
+@ 0 1 0 0b1c5ecccbde06fc1cb978cdeada645b
++       alternative Tidak diubah
+
+% 1 1 0 0aa61bc8d0956d81147cdf053d62ec89
+
+% 2 1 0 07099bc4a59de9b3138d3976559d95ec
+
+% 0 1 0 1583d89760b8025c1c4f252613bee528
+
+% 0 1 0 0cbfd9e66366fec91f5a14e20ca42e72
+
+@ 0 1 0 1a8a19951c50e59c018b467b17a72234
++       alternative Kata berhuruf kapital
+
+% 1 1 0 11614d7621d245cf049a93fea2003c18
+
+% 2 1 0 1d4979988c6275c90544f51c4a439f5d
+
+% 0 1 0 02b9369023a65146045439d57c443ae7
+
+% 0 1 0 1f2ab3609fef787117fdd28e3f4b940f
+
+@ 0 1 0 0fe7cd51128e28e8140ecc3140075280
++       alternative Kata berhuruf kecil
+
+% 1 1 0 00484666919677250ec9e9f15705d14c
+
+% 2 1 0 028ce89b580e1a0c00a8cdc7a0b67c67
+
+% 0 1 0 05f99a0f9517a7651dae4a7614ad62c4
+
+% 0 1 0 08ea52c8ab28d7221247da3d29981442
+
+% 1 1 0 0f47adc1389072fe07c54198ffb1be59
+
+% 2 1 0 18e5dd43c86cf5ea04cadf84c2af8c8f
+
+% 0 1 0 1acfed3c19209eeb1822be049e9c0a78
+
+@ 0 9 0 0d6bba026558f2d300226bde8ffe5672
++   entry .unchangedRedesignation   nama member apa adanya: `targetPerson` cocok dengan header `targetPerson`
++   entry .capitalizedWordsRedesignation   kata-kata berhuruf kapital yang dipisahkan spasi: `targetPerson` cocok dengan `Target Person`
++   entry .lowerWordsRedesignation   kata-kata berhuruf kecil yang dipisahkan spasi: `targetPerson` cocok dengan `target person`
++   entry .lowerDottedRedesignation   kata-kata berhuruf kecil, dimaksudkan untuk header bertitik seperti `target.person`
++       Sebagaimana diimplementasikan, kata-katanya digabung dengan spasi, sehingga hasilnya
++       `target person`, sama dengan `lowerWordsRedesignation`.
++   entry .lowerSlashedRedesignation   kata-kata berhuruf kecil, dimaksudkan untuk header bergaris miring seperti `target/person`
++       Sebagaimana diimplementasikan, kata-katanya digabung dengan spasi, sehingga hasilnya
++       `target person`, sama dengan `lowerWordsRedesignation`.
+
+@ 0 1 0 06bfc2b1399100e51531ea791d69a42e
++ entry .dynamicAccess   given yang memungkinkan sel-sel sebuah baris dibaca sebagai member, untuk diimpor berdasarkan nama
+
+% 1 1 0 061f2533603fccca1a7e9395e1731027
+
+@ 0 3 0 01cc9f508d542ea8029f1784b5969702
++       Akses member dinamis nonaktif kecuali `Dsv is Dynamical` ada dalam cakupan, sehingga member
++       yang salah eja tidak diam-diam menjadi pencarian kolom. `import dynamicAccess.dynamicDsv`
++       memberikannya untuk sisa cakupan; `dynamically[Dsv]:` memberikannya untuk satu blok.
+
+% 2 1 0 075bbb1cdd305a8c182b36c1542925d1
+
+% 3 1 0 17a840fcf43a624c11d6a619b8121639
+
+% 4 1 0 165d8cc6691fa74e08dd9797ea79b7d0
+
+% 5 1 0 19892d40cd812a211a75d78c32b5a025
+
+% 6 1 0 0dc61b4e065ae0710abe7c48e79277f3
+
+% 7 1 0 0630f9f820b0b4b808acc33750d3fbfe
+
+% 0 1 0 06a8869839236aca104fdf7742a6a841
+
+% 1 1 0 1c87405818aab70808bbf15552359a39
+
+@ 0 3 0 1356470e9648df5b09892d075ffd9094
++   entry .dynamicDsv   `Dsv is Dynamical`: mengaktifkan `row.column[T]` untuk setiap baris dalam cakupan
++       Saksi yang di-erase; tidak memakan biaya apa pun pada waktu eksekusi. Given
++       `optics.dsvCellLens` juga membutuhkannya.
+
+@ 0 1 0 07d1c11eda3de78f19012ce9a92eb8b2
++ entry .optionalityOptions   kebijakan untuk sel yang hilang atau cacat pada field `Optional`, untuk diimpor berdasarkan nama
+
+% 1 1 0 18cbb7ad67251d181753607ed331a5e1
+
+@ 0 5 0 0fc1bd85d2a6fe8f1ae99667ab600722
++       Field `Optional` dari baris yang didekode menghadapi dua situasi: selnya **tidak ada**
++       (baris posisional yang pendek, atau kolom header yang tidak dimiliki baris), atau selnya
++       ada tetapi decoder di dalamnya **menolaknya**. Secara bawaan, sel yang tidak ada menjadi
++       `Unset` dan sel yang ditolak menjadi galat; masing-masing diubah dengan mengimpor salah
++       satu given ini berdasarkan nama. Sel kosong adalah nilai yang ada, bukan yang tidak ada.
+
+% 2 1 0 04550645d7799cc11264aa4e6591b383
+
+@ 0 1 0 184d48e7399fe047179e0899a9dba6bf
++       alternative Bawaan
+
+% 1 1 0 0dc5c595e538b6cd19dfdb1c478872c5
+
+% 2 1 0 08bb033480a2a44c0fc67c6001ac56f3
+
+% 3 1 0 13f812eb2dad90891bf95d2ec369d2a4
+
+% 1 1 0 1a716b0e2fb67de1163741fa20a636f0
+
+% 0 1 0 1b2b260396b5378b194f065a2b7011b5
+
+@ 0 1 0 17f5b2fbd0fdd4d6187da5973c1ea22e
++       alternative Kesalahan longgar
+
+% 1 1 0 0ee7add46e08edf207590826f772d947
+
+% 2 1 0 10a4fbd25ff64e7b09f4b2c7aef93aea
+
+% 3 1 0 0c77cf296db4ae7e0e2d7a7974ed51dd
+
+% 0 1 0 0ffeae2d400649fe004291da41f91b6d
+
+% 1 1 0 1d8e25ffeb603a3b0fe51a2986770be7
+
+% 0 1 0 02e8ec173f7dc04d06962da03a17219d
+
+% 1 1 0 1b157a04c68531240619097d0ebac7b1
+
+% 2 1 0 10d2d0f3cb7ee63d0b2df1d57e1f8575
+
+@ 0 1 0 043141935ee31e8f0f89f92f44746af8
++       Kebijakan ini mengatur decoder baris (`Dsv.optionalDecodable`) maupun parser langsung
+
+% 0 1 0 0cf5fe17ec8ad2ba041b6efd9baa1e08
+
+@ 0 5 0 0f1db66db91b4b5b1e78ee84f503025a
++   entry .strictDsvAbsence   sel yang tidak ada untuk field `Optional` memunculkan `Dsv.Error.Reason.Absent`
++   entry .lenientDsvAbsence   sel yang tidak ada untuk field `Optional` menjadi `Unset`; ini bawaannya
++   entry .strictDsvFaults   sel yang ditolak oleh decoder di dalamnya memunculkan `Dsv.Error`, bahkan untuk field `Optional`; ini bawaannya
++   entry .lenientDsvFaults   sel yang ditolak oleh decoder di dalamnya menjadi `Unset` untuk field `Optional`
++       Dekode di dalamnya berjalan di bawah `tolerate`, sehingga galatnya dibuang alih-alih
++       dimunculkan.
+
+@ 0 1 0 024b6476007288d51368465d6af936dd
++ entry .optics   lensa atas sel-sel sebuah baris berdasarkan nama kolom dan atas baris-baris sebuah lembar, untuk diimpor berdasarkan nama
+
+% 1 1 0 052b9d8cb2704b7500e5037948f86563
+
+@ 0 4 0 1b6d6a125bffe2be062532233b2e8fca
++       Optik `panopticon` untuk data tabular, yang mencerminkan struktur baris-dan-sel: sel dari
++       baris yang memiliki header dialamatkan berdasarkan nama kolomnya, dan baris-baris sebuah
++       lembar berdasarkan posisi, semuanya sekaligus, atau berdasarkan predikat. Dengan optik
++       ini diimpor, `lens` memperbarui lembar sebagai pengganti salinan yang ditulis dengan
++       tangan.
+
+% 2 1 0 19a6aaebd8a4135a19a16a448d9608c7
+
+% 3 1 0 139dab432b4b2f5a099e24429bba4a11
+
+% 4 1 0 119b09b7cbd3a7490b634ebe755fb6c3
+
+% 1 1 0 13c625ff44364bc10ad00fb737250f51
+
+% 0 1 0 1c9505469b96240e06c6eb5f3418f13d
+
+% 1 1 0 096f4a69a56b769b1bf777fc5e54165d
+
+% 2 1 0 0db35588c2151ea91d53e7698935c8c3
+
+% 0 1 0 1123cfa9b6b7a2aa1af514c6cdce3fd7
+
+% 0 1 0 12eefb93f02dbbd41badfc1d137b99df
+
+% 0 1 0 1de68d6c5614ea650ccf818e98af4a10
+
+% 1 1 0 0bfa5b4fb5eff0fd1548b1655ff4507f
+
+@ 0 7 0 005fa9bdf9d9564a1a92779016e2a1ac
++   entry .dsvCellLens   lensa dari sebuah baris ke sel kolom bernama, `_.name`
++       Membutuhkan `Dsv is Dynamical` (`dynamicAccess.dynamicDsv`). Membaca kolom yang tidak
++       dimiliki baris menghasilkan teks kosong, dan menulisnya membiarkan baris tidak berubah.
++       Nama kolomnya adalah nama member sebagaimana ditulis: tidak ada `Dsv.Redesignation` yang
++       diterapkan.
++   entry .dsvRowOptical   mengalamatkan baris sebuah lembar pada suatu `Ordinal`: `_(Sec)` adalah baris kedua
++   entry .dsvRowEachOptical   mengalamatkan setiap baris sebuah lembar: `_(Each)`
++   entry .dsvRowFilterOptical   mengalamatkan baris-baris sebuah lembar yang cocok dengan predikat: `_(Filter[Dsv](…))`
+
+@ 0 1 0 1e55c4c3ef201ba70dac2b2a3c4bda1e
++ entry .construables   tipe media `text/csv` dan `text/tab-separated-values` yang ditafsirkan sebagai `Sheet`, untuk diimpor berdasarkan nama
+
+% 1 1 0 15c0a1e896c81a5613d5c98cf346586f
+
+@ 0 4 0 1896b27d0878d4aa09e2442211897b4f
++       Di dalam komponen `caesura.http`. Sebuah `Construable` memberi tahu klien HTTP tipe apa
++       yang dipakai untuk membaca body respons dengan tipe media tertentu; tidak ada yang
++       ditafsirkan tanpa pilihan yang disengaja, sehingga setiap pemetaan diimpor berdasarkan
++       nama. Dengan satu pemetaan dalam cakupan, klien `apoplexy` membaca respons CSV sebagai
++       `Sheet`.
+
+% 2 1 0 12089d89c4e416cb138af6737850a06e
+
+% 3 1 0 00d33b9fdcd5cd8112c4114dd825dfba
+
+% 0 1 0 10e05a85a698ba8512baa178efd7990c
+
+% 1 1 0 0e5513c9d853c595032fcf9d0f2b31a6
+
+@ 0 2 0 0607b29e4e0b75420cc59b27f5eb5602
++   entry .csvConstruable   body `text/csv` adalah sebuah `Sheet`
++   entry .tsvConstruable   body `text/tab-separated-values` adalah sebuah `Sheet`

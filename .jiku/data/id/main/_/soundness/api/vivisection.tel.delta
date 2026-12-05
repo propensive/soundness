@@ -1,0 +1,472 @@
+jiku 2 language
+
+@ 0 7 0 19d8dab19c1fc0bd16439680aeaacc9a
++     Protokol di bawahnya dimodelkan sebagai nilai. Setiap identifier yang diberikan VM adalah
++     sebuah `Jdwp.Ref` yang ditandai menurut jenisnya — `ThreadId`, `FrameId`, `MethodId`,
++     `ObjectId` dan seterusnya — sehingga yang satu tidak pernah dapat diberikan di tempat yang lain
++     diharapkan, namun semuanya tidak memakan biaya apa pun saat waktu eksekusi. Sebuah perhentian
++     adalah `Halt`: kapabilitas yang dipinjamkan kepada handler breakpoint atau langkah tepat selama
++     thread tetap ditangguhkan, yang merupakan satu-satunya waktu identifier-identifier yang
++     diberikannya berlaku. Sesi itu sendiri, `Debug`, dikurung dalam bloknya oleh pemeriksaan
++     capture, sehingga ia tidak dapat dipakai setelah debuggee pergi.
+
+@ 0 7 0 16fd11ff872f4f691b7c9f599ddb20cb
++       `port` adalah port TCP tempat agen mendengarkan, `5005` secara bawaan. `port` bernilai `0`
++       membiarkan agen mem-bind port bebas pilihannya sendiri, yang dibaca sesi dari baris
++       `Listening for transport dt_socket at address: N` milik agen pada output standar debuggee
++       sebelum melakukan attach, sehingga tidak ada proses lain yang dapat mengambil port itu di
++       antaranya; inilah yang dipakai `launch` milik adapter DAP. `suspended` (`true` secara
++       bawaan) membuat VM menunggu sebelum menjalankan `main`, yang dibutuhkan oleh breakpoint dalam
++       inisialisasi — atau breakpoint apa pun yang dipasang sebelum program berjalan: pasang
++       breakpoint-breakpointnya, lalu `debug.resume()`.
+
+@ 0 2 0 09be21c6cec3a5ae0f46477711f94443
++           row  `Disconnected`  −1  _the connection to the debuggee was lost_  dimunculkan oleh pustaka ini, bukan oleh VM: koneksi yang terputus, atau peluncuran yang tidak pernah berhasil
++           row  `Other(code)`  `code`  _the VM reported error code `code`_  nomor apa pun yang dikirim VM yang tidak disebut di sini, sehingga dekode tidak pernah kehilangannya
+
+@ 0 3 0 060a08e57ff5a9911e67d9ca1fa7e689
++       entry #number   kode galat JDWP, atau −1 untuk `Disconnected`
++       entry .apply   `Reason(code)`: alasan untuk sebuah kode galat JDWP, `Other(code)` untuk kode yang tidak dikenali
++     entry .communicable   menampilkan setiap alasan sebagai pesan, _the thread was not suspended_ dan sejenisnya
+
+@ 0 11 0 136fc4bab86af9c313e5d39aab8d7ea9
++         Sebuah langkah logis selesai ketika *posisi sumber* berubah, yang dibaca melalui SMAP
++         kelas: melangkahi baris yang memuat pemanggilan inline melewati seluruh baris itu, beserta
++         body-nya, padahal bytecode akan turun ke dalam body yang di-inline; melangkah masuk ke
++         dalamnya berhenti pada baris pertama body yang di-inline, seolah-olah itu sebuah pemanggilan;
++         dan pendaratan di kode perantara — sebuah bridge, mixin atau penerus statis, accessor field
++         atau lazy val, metode sintetis selain body lambda, atau kelas apa pun di bawah `java.*`,
++         `javax.*`, `jdk.*`, `sun.*`, `com.sun.*` atau `scala.runtime.*` — tidak pernah ditampilkan:
++         langkah berlanjut ke dalam untuk `Into` dan ke luar untuk yang lain, sampai ia berhenti di
++         kode yang ditulis pemrogram. Accessor dan penerus tidak membawa flag, sehingga keduanya
++         dikenali dari bentuk bytecode-nya, yang membutuhkan `canGetBytecodes` dan
++         `canGetConstantPool` milik VM. Pendaratan yang tidak dapat dibaca SMAP, atau batas pengaman
++         64 iterasi, melaporkan perhentian apa adanya.
+
+@ 0 9 0 0e0af605404abea018e9885bd952643d
++   entry #name   nama sebagaimana ditulis dalam kode sumber
++   entry #static   tipe Scala yang dideklarasikan, bila dipulihkan dari TASTy oleh sebuah `Evaluator`; `Unset` jika tidak
++   entry #erased   tipe JVM, setelah di-demangle: `Int`, `Array[Int]`, `scala.collection.List`
++   entry #value   nilai, sebagai `Variable.Snapshot`; `Unset` untuk lazy val yang belum dievaluasi
++   entry #provenance   tempat penyimpanannya berada, sehingga sebuah penugasan tahu ke mana harus menulis
++   entry #mutable   apakah variabel itu sebuah `var`: penyimpanannya adalah sel `scala.runtime.*Ref`
++   entry #state   apakah binding lazy sudah dievaluasi: `Forced`, atau `Unforced`
++   entry .inspectable   menampilkan variabel sebagai `name:value`, dengan `∿∿∿` untuk lazy val yang belum dievaluasi dan `○` untuk ketiadaan nilai
++   entry .Snapshot   tampilan sisi debugger atas sebuah nilai remote: primitif, string, prefiks array, objek, atau null
+
+@ 0 11 0 0be8f2d19153ea95166f75d3692cac98
++         `Primitive(value)` memuat `Jdwp.Value` yang sudah didekode; `Str(id, text)` sebuah
++         string, diambil secara eager; `Arr(id, component, length, prefix)` identitas array,
++         `Jdwp.Tag` komponennya, panjangnya, dan sepuluh elemen pertamanya, diambil secara eager;
++         `Obj(id, cls)` objek lain apa pun sebagai ringkasan — identitasnya dan kelasnya yang sudah
++         di-demangle — untuk diperluas oleh `Halt#children`; dan `Null` referensi null.
++     entry .inspectable   menampilkan snapshot: literal sebagai dirinya sendiri, array sebagai `⦋🅸₀1∣₁2∣…⦌＠id`, objek sebagai `Cls＠id`
++         Identitas remote ditampilkan sebagai nama kelas (atau huruf komponen array) diikuti oleh
++         `＠` lebar penuh dan identifier objek JDWP — cukup dekat dengan `Play@1a2b` milik Java
++         untuk terbaca sebagai identitas, dan berbeda dari tampilan literal apa pun. Given ini
++         diparameterisasi atas tipe-tipe case enumerasi, karena `Inspectable` bersifat invarian.
++   entry .Provenance   tempat penyimpanan sebuah variabel ditemukan, membawa identitas apa pun yang dibutuhkan penulisan
+
+@ 0 8 0 1d7a0a3d451fd8471044cee26df82baa
++         `Local(slot)` adalah slot frame; `Captured(fieldPath, holder, field)` field capture pada
++         `this` atau pada `$outer` di sepanjang `fieldPath`; `Field(owner, target, field)` field
++         anggota pada `target`, dengan kelas `owner`-nya yang sudah di-demangle;
++         `Element(array, index)` elemen array; dan `Cell(cell, elem, inner)` field `elem` dari sel
++         `scala.runtime.*Ref` yang ditemukan pada `inner`. Identifier-identifier ini stabil hanya
++         selama thread milik halt tetap ditangguhkan.
++   entry .State   apakah binding lazy sudah dievaluasi: `Forced` atau `Unforced`
++       Lazy val yang belum dievaluasi *tidak pernah* dipaksa evaluasinya oleh debugger — memaksanya
++       akan mengubah program yang sedang diamati — sehingga nilainya tidak ada dan ia ditampilkan
++       sebagai `∿∿∿`.
+
+@ 0 2 0 0edc459562585ea4018925621ae9d1e8
++       Permintaan dan balasan dikorelasikan menurut id paket, sehingga banyak perintah dapat sedang
++       berjalan sekaligus dan peristiwa yang tiba di tengah salah satunya tidak mengganggunya.
+
+@ 0 2 0 09c61d7ff031e62d03ac66c1dc1b90ed
++   entry .Handshake   empat belas byte ASCII `JDWP-Handshake` yang dikirim setiap ujung, dan diharapkan kembali, sebelum paket apa pun
++   entry .Ref   satu `Long` opaque yang ditandai oleh jenis phantom: tipe di bawah setiap identifier JDWP
+
+@ 0 23 0 195355d6aeca84261f8a235f6d4e17fc
++         `Ref[kind]` adalah `Long` saat waktu eksekusi dan tipe tersendiri per `Ref.Kind` saat
++         waktu kompilasi, sehingga `ThreadId` tidak pernah dapat diberikan di tempat `FieldId`
++         diharapkan, sementara kovariansi pada jenisnya memungkinkan `ThreadId` diperlebar menjadi
++         `ObjectId`. `Ref(long)` membuatnya dan `Ref.empty` adalah objek null (identifier nol);
++         ekstensi `long` dan `empty` membacanya kembali. Lebar transmisi setiap jenis dinegosiasikan
++         per koneksi (`IdSizes`), itulah sebabnya `Reader` dan `Writer` dibangun dengan ukuran-ukuran
++         tersebut.
++     entry .Kind   akar dari jenis-jenis phantom yang dapat dibawa sebuah referensi
++     entry .Object   jenis dari referensi objek apa pun; `Thread`, `Group`, `Str` dan `Loader` memperluasnya
++     entry .Thread   jenis dari referensi thread
++     entry .Group   jenis dari referensi thread group
++     entry .Str   jenis dari referensi string
++     entry .Loader   jenis dari referensi class loader
++     entry .Type   jenis dari identifier tipe referensi (kelas, antarmuka, atau tipe array)
++     entry .Method   jenis dari identifier metode
++     entry .Field   jenis dari identifier field
++     entry .Frame   jenis dari identifier frame
++     entry .apply   `Ref[kind](long)`: membungkus identifier yang dikirim VM
++     entry .empty   objek null, identifier nol, pada jenis apa pun
++     entry .showable   menampilkan referensi sebagai identifier desimalnya
++     entry .equality   `CanEqual` antara referensi-referensi dengan jenis yang sama
++   entry .long   identifier yang dibungkus sebuah referensi, sebagai `Long`; ekstensi pada `Ref` apa pun
++   entry .empty   apakah sebuah referensi adalah objek null (identifier nol); ekstensi pada `Ref` apa pun
++   entry .IdSizes   lima lebar identifier hasil negosiasi, dalam byte, masing-masing 1 sampai 8
+
+@ 0 15 0 07a52b862e14ff3f0c3a45196955828a
++         `VirtualMachine.IDSizes`: `field`, `method`, `objectId` (yang juga menentukan ukuran
++         string, thread, thread group, class loader, objek kelas, dan array), `referenceType` dan
++         `frame`. Sebuah `Reader` atau `Writer` dibangun dengan ukuran-ukuran yang dinegosiasikan
++         koneksi (`Connection#sizes`); `IdSizes.bootstrap` semuanya delapan, dipakai hanya untuk
++         mendekode balasan IDSizes itu sendiri yang tata letaknya tetap dan untuk mem-frame paket,
++         yang tidak membawa identifier.
++     entry #field   lebar identifier field
++     entry #method   lebar identifier metode
++     entry #objectId   lebar identifier objek, dan setiap jenis yang dapat diperlebar menjadi identifier objek
++     entry #referenceType   lebar identifier tipe referensi
++     entry #frame   lebar identifier frame
++     entry .bootstrap   semuanya delapan: ukuran-ukuran yang dipakai sebelum negosiasi, untuk balasan IDSizes dan header paket
++   entry .TypeTag   apakah sebuah tipe referensi adalah kelas (1), antarmuka (2), atau array (3)
++     entry .apply   `TypeTag(byte)`: tag untuk sebuah byte transmisi, `Class` untuk byte yang tidak dikenali
++     entry #id   byte transmisi
++   entry .SuspendPolicy   seberapa banyak bagian VM yang ditangguhkan ketika sebuah peristiwa terjadi: `None`, `EventThread` atau `All`
+
+@ 0 7 0 0a64db754c16c940108d8bfd7eefa2b2
++         `None` (0) tidak menangguhkan apa pun, `EventThread` (1) hanya thread yang memunculkan
++         peristiwa itu, `All` (2) setiap thread. JDWP menangguhkan sekali per komposit, dan
++         dispatcher melanjutkan menurut kebijakan komposit itu; breakpoint yang membawa handler
++         memakai `All`, permintaan langkah atau class-prepare memakai `EventThread`.
++     entry .apply   `SuspendPolicy(byte)`: kebijakan untuk sebuah byte transmisi, `None` untuk byte yang tidak dikenali
++     entry #id   byte transmisi
++   entry .EventKind   jenis-jenis peristiwa yang dapat diminta sebuah permintaan dan dilaporkan sebuah komposit, menurut nomor JDWP-nya
+
+@ 0 9 0 062f39ba17c34632134ffb125d3fa76f
++         `MethodExit` (41), `VmStart` (90), `VmDeath` (99), dan `Other(id)` untuk nomor apa pun
++         yang tidak disebut di sini. `Debug#clear` menerima jenis permintaan yang hendak dibatalkan.
++     entry .apply   `EventKind(int)`: jenis untuk sebuah nomor transmisi, `Other(id)` untuk nomor yang tidak dikenali
++     entry #id   nomor transmisi
++   entry .StepDepth   arah sebuah langkah: `Into` (0), `Over` (1) atau `Out` (2)
++     entry #id   nomor transmisi
++   entry .StepSize   ukuran butir sebuah langkah: `Min` (0), satu instruksi bytecode, atau `Line` (1), satu baris sumber
++     entry #id   nomor transmisi
++   entry .Tag   byte tag yang mengidentifikasi tipe waktu eksekusi sebuah nilai dalam transmisi
+
+@ 0 12 0 14c50cee66f6443118b77be2221f7032
++         `LoaderTag` (`l`) dan `ClassTag0` (`c`, dinamai demikian agar tidak membayangi
++         `scala.reflect.ClassTag`). Sebuah nilai diminta dengan tag dari tipe yang dideklarasikannya
++         — karakter pertama dari signature JVM — dan balasannya membawa tag yang tepat.
++     entry .apply   `Tag(char)`: tag untuk sebuah karakter signature atau transmisi, `ObjectTag` untuk karakter yang tidak dikenali
++     entry .isObject   apakah payload transmisi sebuah tag adalah identifier objek alih-alih primitif inline
++     entry #id   karakter transmisi
++   entry .Location   lokasi yang dapat dieksekusi: tipe referensi, salah satu metodenya, dan indeks bytecode di dalamnya
++     entry #tag   apakah tipe itu kelas, antarmuka, atau array
++     entry #cls   tipe referensi
++     entry #method   metode
++     entry #index   indeks bytecode di dalam metode; tabel baris memetakannya ke baris sumber
++   entry .Value   nilai bertag yang dibaca dari atau ditulis ke slot, field, atau elemen array
+
+@ 0 8 0 1a3b0f519ee535fb08de7b849a748464
++         Primitif didekode secara eager sebagai `OfByte`, `OfChar`, `OfDouble`, `OfFloat`,
++         `OfInt`, `OfLong`, `OfShort` dan `OfBoolean`; `Void` adalah hasil void; dan
++         `Reference(tag, id)` tetap sebagai identifier dengan tag waktu eksekusinya, untuk
++         ditafsirkan oleh `Halt` dan `Variable.Snapshot`. `Halt#assign` menerima `Value` bertipe
++         ter-erase variabel tersebut.
++     entry .inspectable   menampilkan primitif menurut notasinya sendiri, referensi sebagai `tag＠id`, dan null sebagai `null`
++         Diparameterisasi atas tipe-tipe case enumerasi, karena `Inspectable` bersifat invarian:
++         instans untuk `Value` saja tidak akan mencakup `OfInt` atau `Reference`.
++   entry .Modifier   batasan-batasan pada permintaan peristiwa, masing-masing dengan modkind JDWP-nya
+
+@ 0 34 0 059917bf3f3248b117d80bb747469e37
++         `Count(count)` (1) memicu permintaan sebanyak itu lalu mengakhirinya; `ThreadOnly` (3),
++         `ClassOnly` (4), `ClassMatch(pattern)` (5) dan `ClassExclude(pattern)` (6) membatasi
++         menurut thread atau kelas, dengan pola berupa nama persis atau nama yang dibatasi oleh
++         satu `*`; `LocationOnly(location)` (7) memasang breakpoint; `ExceptionOnly(cls,
++         caught, uncaught)` (8) memilih eksepsi, dengan referensi kosong berarti kelas apa pun;
++         `FieldOnly(cls, field)` (9) menyebut field yang diawasi; `Step(thread, size, depth)` (10)
++         menggambarkan sebuah langkah; dan `SourceNameMatch(pattern)` (12) membatasi peristiwa
++         class-prepare menurut berkas sumber, bila VM mendukungnya. JDWP menerapkan `Count` hanya
++         pada peristiwa yang lolos dari modifier-modifier sebelumnya, sehingga ia diletakkan
++         terakhir.
++   entry .Version   balasan versi VM: deskripsi, versi mayor dan minor JDWP, serta versi dan nama VM
++     entry #description   teks deskripsi VM itu sendiri
++     entry #major   versi mayor JDWP
++     entry #minor   versi minor JDWP
++     entry #vmVersion   string versi VM
++     entry #vmName   nama VM
++   entry .ClassInfo   tipe referensi yang telah dimuat: tag, identifier, signature JNI, dan statusnya
++     entry #tag   kelas, antarmuka, atau array
++     entry #cls   tipe referensi
++     entry #signature   signature JNI, `Lcom/example/Main;`
++     entry #status   bit-bit status kelas: verified, prepared, initialized, error
++   entry .MethodInfo   metode dari sebuah tipe referensi: identifier, nama, signature JNI, dan modifier-nya
++     entry #method   metode
++     entry #name   nama metode, `<init>` untuk konstruktor
++     entry #signature   signature JNI, `(I)Ljava/lang/String;`
++     entry #modifiers   flag-flag akses; bit 0x40 menandai bridge, 0x1000 metode sintetis
++   entry .FieldInfo   field dari sebuah tipe referensi: identifier, nama, signature JNI, dan modifier-nya
++     entry #field   field
++     entry #name   nama field
++     entry #signature   signature JNI
++     entry #modifiers   flag-flag akses; bit 0x8 menandai field statis
++   entry .LineEntry   satu baris tabel baris: indeks bytecode dan baris sumber yang dimulai di sana
++     entry #index   indeks bytecode
++     entry #line   baris sumber
++   entry .LineTable   tabel baris sebuah metode: indeks bytecode pertama dan terakhirnya serta baris-barisnya
+
+@ 0 6 0 09a2e865a75c4b570e10f8bcc97652b9
++         `start` bernilai −1 untuk metode tanpa kode yang dapat dieksekusi (abstrak, native). Baris
++         sumber sebuah lokasi adalah `line` dari entri terakhir yang `index`-nya tidak melebihi
++         indeks lokasi itu.
++     entry #start   indeks bytecode terendah, atau −1 untuk metode tanpa kode
++     entry #end   indeks bytecode tertinggi
++     entry #lines   baris-baris, dalam urutan bytecode
++   entry .SlotInfo   satu baris tabel variabel lokal: rentang bytecode slot, nama, signature JNI, dan nomor slot
+
+@ 0 17 0 1d817599fa26272e196e08a08240e638
++         Sebuah slot hidup pada indeks bytecode di dalam `[index, index + length)`;
++         `Halt#variables` menyaring berdasarkan hal ini.
++     entry #index   indeks bytecode tempat slot mulai hidup
++     entry #name   nama variabel
++     entry #signature   signature JNI
++     entry #length   jumlah indeks bytecode tempat slot itu hidup
++     entry #slot   nomor slot, sebagaimana diterima `Connection#slotValues`
++   entry .VariableTable   tabel variabel lokal sebuah metode: jumlah argumen dan slot-slotnya
++     entry #argCount   jumlah slot yang ditempati parameter-parameter metode
++     entry #slots   slot-slot, sebagai `SlotInfo`
++   entry .ThreadStatus   status sebuah thread: keadaan jalannya dan apakah ia ditangguhkan
++     entry #threadStatus   zombie (0), berjalan (1), tidur (2), monitor (3) atau menunggu (4)
++     entry #suspendStatus   1 bila thread ditangguhkan
++   entry .Invocation   hasil dari metode yang diinvokasi di dalam debuggee: nilai kembaliannya dan eksepsi yang dilemparnya
++     entry #result   nilai kembalian, `Void` untuk metode void
++     entry #exception   eksepsi yang dilempar, atau referensi null bila metode kembali secara normal
++   entry .Capabilities   flag-flag dari `VirtualMachine.CapabilitiesNew` yang dirujuk pustaka ini
+
+@ 0 14 0 125151eb908fb2a11be34627df90df44
++         Didekode oleh `Connection#capabilitiesNew` dan dimemoisasi oleh `Debug#capabilities`;
++         balasan pendek dari VM lama membiarkan flag-flag yang hilang bernilai false. Urutan
++         konstruktornya adalah `canWatchFieldModification`, `canWatchFieldAccess`,
++         `canGetBytecodes`, `canGetSyntheticAttribute`, `canPopFrames`,
++         `canGetSourceDebugExtension`, `canUseSourceNameFilters`, `canGetConstantPool`.
++     entry #canWatchFieldModification   apakah `Debug#watch` pada penulisan dimungkinkan
++     entry #canWatchFieldAccess   apakah `Debug#watch` pada pembacaan dimungkinkan
++     entry #canGetBytecodes   apakah bytecode sebuah metode dapat dibaca, yang dipakai filter langkah untuk mengenali penerus
++     entry #canGetSyntheticAttribute   apakah VM melaporkan anggota sintetis
++     entry #canPopFrames   apakah `Halt#pop` dimungkinkan
++     entry #canGetSourceDebugExtension   apakah SMAP dapat dibaca, yang dibutuhkan posisi dan langkah yang sadar inline
++     entry #canUseSourceNameFilters   apakah permintaan class-prepare dapat dipersempit menurut berkas sumber
++     entry #canGetConstantPool   apakah constant pool sebuah kelas dapat dibaca, yang dibutuhkan filter langkah
++   entry .Reader   mendekode payload paket: big-endian, dengan pembacaan identifier pada lebar hasil negosiasi
+
+@ 0 4 0 16f175bf89fd015901135406d0c560df
++         Sebuah `Reader(data, sizes)` menelusuri payload `Data` yang sudah dimaterialisasi dari
++         awal; setiap pembacaan memajukan posisinya, sehingga ia adalah kelas `caps.Mutable` yang
++         dipegang sebagai `Reader^` dan dipakai oleh satu decoder pada satu waktu, secara berurutan.
++         `Connection#request` mengembalikan satu atas payload sebuah balasan, dan
++         `Event.composite` mendekode sebuah komposit darinya.
+
+@ 0 26 0 0f2225bb0f33ab371381abca15672abb
++     entry #byte   menulis satu byte
++     entry #boolean   menulis boolean sebagai satu byte
++     entry #short   menulis integer 16-bit big-endian
++     entry #char   menulis karakter 16-bit big-endian
++     entry #int   menulis integer 32-bit big-endian
++     entry #long   menulis integer 64-bit big-endian
++     entry #float   menulis float IEEE 32-bit
++     entry #double   menulis double IEEE 64-bit
++     entry #id   menulis identifier pada lebar yang diberikan, dalam byte
++     entry #objectId   menulis `ObjectId` pada lebar objek hasil negosiasi
++     entry #threadId   menulis `ThreadId` pada lebar objek hasil negosiasi
++     entry #threadGroupId   menulis `ThreadGroupId` pada lebar objek hasil negosiasi
++     entry #stringId   menulis `StringId` pada lebar objek hasil negosiasi
++     entry #classLoaderId   menulis `ClassLoaderId` pada lebar objek hasil negosiasi
++     entry #referenceTypeId   menulis `ReferenceTypeId` pada lebar tipe referensi hasil negosiasi
++     entry #methodId   menulis `MethodId` pada lebar metode hasil negosiasi
++     entry #fieldId   menulis `FieldId` pada lebar field hasil negosiasi
++     entry #frameId   menulis `FrameId` pada lebar frame hasil negosiasi
++     entry #string   menulis string JDWP berprefiks panjang, dalam UTF-8 termodifikasi JNI
++     entry #location   menulis sebuah `Location`
++     entry #value   menulis sebuah `Value` beserta byte tag-nya
++     entry #untaggedValue   menulis sebuah `Value` tanpa tag, untuk penulisan field atau wilayah array primitif
++     entry #modifier   menulis sebuah `Modifier`: byte modkind-nya lalu payload-nya
++     entry #bytes   menambahkan byte mentah
++     entry #data   byte yang sudah ditulis sejauh ini, sebagai `Data`
++   entry .Event   peristiwa-peristiwa yang dikirim balik oleh VM, didekode dari perintah Composite
+
+@ 0 11 0 072bd1556d6d179505ca1f99d24b1782
++         `VmStart(request, thread)`, `VmDeath(request)`, `ThreadStart` dan `ThreadDeath`
++         (`request, thread`), `Breakpoint`, `SingleStep`, `MethodEntry` dan `MethodExit`
++         (`request, thread, location`), `Thrown(request, thread, location, exception,
++         catchLocation)`, `FieldAccess(request, thread, location, tag, cls, field, obj)`,
++         `FieldModified(…, obj, incoming)`, `ClassPrepared(request, thread, tag, cls, signature,
++         status)` dan `Unknown(kind, request)`. Hanya jenis-jenis yang diminta debugger ini yang
++         dimodelkan secara penuh: jenis yang tidak dikenali didekode sebagai `Unknown` dan
++         mengakhiri komposit, karena panjang payload-nya tidak diketahui dan stream tidak dapat
++         disinkronkan ulang di dalam paket (paket berikutnya tidak terpengaruh, karena di-frame
++         menurut panjang). `request` adalah id permintaan peristiwa yang menyebabkan peristiwa itu,
++         `0` untuk peristiwa otomatis seperti `VmStart`.
++     entry .Composite   satu perintah Composite: kebijakan penangguhan dan peristiwa-peristiwa yang dibawanya
+
+@ 0 6 0 018fe14ad4de32e51b66125e99a233b5
++           JDWP menangguhkan sekali per komposit, menurut `policy`-nya, dan dispatcher melanjutkannya
++           sekali; komposit yang tidak diklaim handler mana pun diserahkan utuh kepada `Debug#events`.
++       entry #policy   seberapa banyak bagian VM yang ditangguhkan komposit itu
++       entry #events   peristiwa-peristiwa, dalam urutan pengiriman VM
++     entry .composite   mendekode komposit dari reader yang diposisikan pada payload perintah Composite
++   entry .Packet   paket JDWP yang lengkap: id, flag, kode galat, command set, perintah, dan body
+
+@ 0 16 0 130451885326344909b39d3857fd47be
++         Prefiks panjang 4 byte menghitung seluruh paket, termasuk header-nya; bit tinggi `flags`
++         menandai balasan, yang membawa kode galat 2 byte di tempat perintah membawa command set
++         1 byte dan perintah 1 byte. `Packet.command` mem-frame sebuah perintah, `Packet.reply`
++         sebuah balasan (seperti yang dilakukan VM palsu dalam tes), dan `Packet.decode`
++         membacanya kembali.
++     entry #id   id paket, yang mengorelasikan balasan dengan perintahnya
++     entry #flags   byte flag; bit tingginya menandai balasan
++     entry #code   kode galat sebuah balasan, nol untuk keberhasilan; nol untuk perintah
++     entry #commandSet   nomor set sebuah perintah; nol untuk balasan
++     entry #command   nomor sebuah perintah di dalam set-nya; nol untuk balasan
++     entry #body   payload setelah header sebelas byte
++     entry #reply   apakah paket itu sebuah balasan
++     entry .headerLength   sebelas: byte-byte sebelum payload
++     entry .command   mem-frame paket perintah dari sebuah id, sebuah set, nomor perintah, dan body
++     entry .reply   mem-frame paket balasan dari sebuah id, kode galat (bukan nol untuk kegagalan), dan body
++     entry .decode   mendekode satu paket lengkap, tepat sepanjang byte miliknya sendiri
++   entry .Connection   klien tingkat transmisi: mem-frame dan mengorelasikan paket melalui kanal dupleks
+
+@ 0 8 0 09875a7d934736441c110917d3792987
++         Sebuah `Connection` memiliki pompa-pompa yang dibutuhkan sesi: satu tugas penulis menguras
++         paket keluar sehingga penulisan tidak pernah berselang-seling, satu tugas pembaca menyusun
++         kembali paket yang di-frame menurut panjang dan memenuhi promise yang dituntaskan setiap
++         balasan atau memasukkan setiap komposit ke antrean, dan satu tugas dispatcher menjalankan
++         handler-handler yang terdaftar — tidak pernah pembaca, sehingga perintah milik sebuah
++         handler tidak dapat menunggu tugas yang harus mengantarkan balasannya. Handler yang
++         mengeluarkan perintah memompa antrean komposit secara re-entrant selagi ia menunggu, karena
++         metode yang diinvokasi dapat memunculkan peristiwa (class prepare selama penautan) yang
++         menangguhkan thread yang sedang menjalankan invokasi itu sendiri, dan hanya dispatcher yang
++         dapat menuntaskannya.
+
+@ 0 6 0 0ddd119c48ea39040506d16b1825d55f
++         Ia adalah `SharedCapability`, dikendalikan oleh ketiga tugasnya dan thread milik sesi
++         sekaligus, dengan setiap bagian keadaannya disinkronkan. `Debug` membungkus satu; ia
++         dijangkau secara langsung untuk perintah-perintah yang tidak diekspos sesi, seperti yang
++         dilakukan `Evaluator` untuk mengalokasikan array, melakukan interning string, dan
++         menginvokasi `defineClass` di dalam debuggee. Metode-metode perintah dinamai menurut nama
++         dalam spesifikasi, dikelompokkan menurut command set, dan masing-masing menerima
++         `Tactic[Debugger.Error]` yang melaluinya kode galat sebuah balasan dimunculkan.
+
+@ 0 78 0 1dbf90eb5aa0c7ed0665faa33dcf432d
++     entry #sizes   lebar identifier yang dinegosiasikan pada awal sesi
++     entry #request   mem-frame dan mengeluarkan sebuah perintah, mengembalikan reader atas payload balasannya
++         `request(set, command)(write)` meminjamkan sebuah `Writer` kepada `write`, mengirim paket,
++         menunggu balasan, dan mengembalikan `Reader^` yang diposisikan pada payload-nya. Balasan
++         yang gagal memunculkan `Debugger.Error` dengan alasan dari VM dan detail
++         `command (set, command)`, dan reader kosong dikembalikan sehingga dekode menurun
++         kualitasnya alih-alih crash.
++     entry #version   `VirtualMachine.Version` (1, 1): versi VM
++     entry #allClasses   `VirtualMachine.AllClasses` (1, 3): setiap tipe referensi yang telah dimuat
++         Mengenumerasi seluruh VM, sehingga tidak boleh dipanggil selagi sebuah thread ditangguhkan
++         sambil memegang kunci pemuatan kelas (pada peristiwa `ClassPrepare`): pakai
++         `Connection#classesBySignature`.
++     entry #classesBySignature   `VirtualMachine.ClassesBySignature` (1, 2): kelas-kelas yang telah dimuat dengan tepat satu signature JNI
++         Satu per loader pendefinisi. Aman pada peristiwa `ClassPrepare`, tidak seperti
++         `Connection#allClasses`.
++     entry #allThreads   `VirtualMachine.AllThreads` (1, 4): setiap thread
++     entry #suspendAll   `VirtualMachine.Suspend` (1, 8): menangguhkan setiap thread
++     entry #resumeAll   `VirtualMachine.Resume` (1, 9): melanjutkan setiap thread
++     entry #dispose   `VirtualMachine.Dispose` (1, 6): mengakhiri sesi debugging, menghapus setiap permintaan
++     entry #createString   `VirtualMachine.CreateString` (1, 11): melakukan interning string di dalam debuggee, untuk sebuah invokasi
++     entry #capabilitiesNew   `VirtualMachine.CapabilitiesNew` (1, 17): flag-flag yang disebut dalam `Capabilities`
++     entry #signature   `ReferenceType.Signature` (2, 1): signature JNI sebuah tipe
++     entry #sourceFile   `ReferenceType.SourceFile` (2, 7): berkas sumber tempat sebuah tipe dikompilasi, menurut nama dasarnya
++     entry #classLoader   `ReferenceType.ClassLoader` (2, 2): loader yang mendefinisikan sebuah tipe, atau referensi null untuk kelas bootstrap
++     entry #smap   SMAP sebuah kelas yang sudah diurai, dimemoisasi selama sesi, atau `Unset` jika kelas itu tidak memilikinya
++         Diurai oleh digression dari `Connection#sourceDebugExtension`; ketiadaannya juga
++         dimemoisasi, sehingga kelas tanpa debug extension (atau VM tanpa
++         `canGetSourceDebugExtension`) hanya memakan satu round trip, untuk selamanya. Inilah yang
++         membuat posisi dan langkah sadar akan inline.
++     entry #sourceDebugExtension   `ReferenceType.SourceDebugExtension` (2, 12): teks SMAP mentah
++     entry #methods   `ReferenceType.Methods` (2, 5): metode-metode sebuah tipe
++     entry #fields   `ReferenceType.Fields` (2, 4): field-field milik sebuah tipe sendiri, tanpa field warisan
++     entry #constantPool   `ReferenceType.ConstantPool` (2, 18): nama-nama yang dibawa referensi metode sebuah kelas, dimemoisasi
++         Mengembalikan pool yang diurai oleh pustaka ini sendiri, yang dirujuk filter langkah untuk
++         mengenali penerus dari nama callee-nya; pool itu package-private, sehingga pemanggil di
++         luar pustaka hanya dapat meneruskannya. Membutuhkan `canGetConstantPool`; tanpanya pool
++         itu kosong.
++     entry #bytecodes   `Method.Bytecodes` (6, 3): bytecode sebuah metode, sebagai reader pada opcode pertamanya
++         Membutuhkan `canGetBytecodes`.
++     entry #superclass   `ClassType.Superclass` (3, 1): superkelas langsung, atau referensi kosong untuk `Object`
++         Menelusurinya mencapai field-field warisan, yang dihilangkan oleh `Connection#fields`;
++         `Halt#exceptionInfo` menelusurinya untuk menemukan `detailMessage` milik `Throwable`.
++     entry #invokeStatic   `ClassType.InvokeMethod` (3, 3): menginvokasi metode statis pada thread yang ditangguhkan
++         Satu thread: setiap thread lain tetap ditangguhkan selama itu, sehingga metode yang
++         membutuhkan thread lain akan mengalami deadlock. Mengembalikan `Invocation` dengan
++         hasilnya dan eksepsi apa pun.
++     entry #newInstance   `ClassType.NewInstance` (3, 4): membangun objek pada thread yang ditangguhkan
++     entry #newArray   `ArrayType.NewInstance` (4, 1): mengalokasikan array dengan panjang tertentu di dalam debuggee
++     entry #lineTable   `Method.LineTable` (6, 1): pemetaan bytecode ke baris milik sebuah metode
++     entry #variableTable   `Method.VariableTable` (6, 2): tabel variabel lokal sebuah metode, atau `Unset` tanpa informasi debug
++         Kelas yang dikompilasi tanpa informasi debug variabel lokal membuat VM menjawab
++         `AbsentInformation` (101), yang didekode sebagai `Unset` alih-alih dimunculkan, karena
++         pemanggil mundur ke keadaan capture dan field.
++     entry #referenceType   `ObjectReference.ReferenceType` (9, 1): tipe waktu eksekusi sebuah objek, beserta tag-nya
++     entry #fieldValues   `ObjectReference.GetValues` (9, 2): nilai-nilai field sebuah objek
++     entry #setFieldValues   `ObjectReference.SetValues` (9, 3): menulis field-field sebuah objek, tanpa tag
++     entry #invokeMethod   `ObjectReference.InvokeMethod` (9, 6): menginvokasi metode instans pada thread yang ditangguhkan
++         Satu thread, seperti `Connection#invokeStatic`. Invokasi JDWP mengabaikan kontrol akses,
++         yang memungkinkan `Evaluator` memanggil `defineClass` milik class loader yang protected.
++     entry #reflectedType   `ClassObjectReference.ReflectedType` (17, 1): tipe referensi yang diwakili sebuah objek `java.lang.Class`
++     entry #stringValue   `StringReference.Value` (10, 1): teks sebuah objek string
++     entry #threadName   `ThreadReference.Name` (11, 1): nama sebuah thread
++     entry #suspendThread   `ThreadReference.Suspend` (11, 2): menangguhkan satu thread
++     entry #resumeThread   `ThreadReference.Resume` (11, 3): melanjutkan satu thread
++     entry #threadStatus   `ThreadReference.Status` (11, 4): status jalan dan penangguhan sebuah thread
++     entry #frameCount   `ThreadReference.FrameCount` (11, 7): kedalaman stack sebuah thread yang ditangguhkan
++     entry #frames   `ThreadReference.Frames` (11, 6): rentang frame sebuah thread yang ditangguhkan, beserta lokasinya
++     entry #arrayLength   `ArrayReference.Length` (13, 1): panjang sebuah array
++     entry #arrayValues   `ArrayReference.GetValues` (13, 2): rentang elemen sebuah array
++     entry #setArrayValues   `ArrayReference.SetValues` (13, 3): menulis rentang elemen sebuah array, tanpa tag
++     entry #eventRequestSet   `EventRequest.Set` (15, 1): memasang permintaan peristiwa, mengembalikan id-nya
++         Menerima `EventKind`, `SuspendPolicy`, dan modifier-modifier `Modifier`; id itulah yang
++         diterima `Connection#eventRequestClear` dan `Debug#clear`.
++     entry #eventRequestClear   `EventRequest.Clear` (15, 2): membatalkan permintaan peristiwa menurut jenis dan id
++     entry #slotValues   `StackFrame.GetValues` (16, 1): nilai-nilai slot sebuah frame, masing-masing diminta dengan tag tipenya
++     entry #setSlotValues   `StackFrame.SetValues` (16, 2): menulis slot-slot sebuah frame
++     entry #thisObject   `StackFrame.ThisObject` (16, 3): `this` milik sebuah frame, objek null dalam frame statis atau native
++     entry #popFrames   `StackFrame.PopFrames` (16, 4): membuang frame-frame sampai dengan satu frame tertentu, sehingga melanjutkan akan mengeksekusi ulang pemanggilannya
++         Membutuhkan `canPopFrames` dan thread yang ditangguhkan oleh sebuah peristiwa.
++     entry .Reply   hasil sebuah perintah: `Ok(data)` dengan payload-nya, atau `Failed(code)` dengan kode galat dari VM
++         Tipe tersendiri alih-alih `Either`, sehingga kanal balasan tidak membawa payload bertipe
++         `Nothing`. `Failed(-1)` adalah koneksi yang terputus.
++     entry .Slot   menyimpan handler breakpoint, sebagai `Halt => Unit`, dalam registri koneksi
+
+@ 0 4 0 06fcd97a3193d235003438a6703dd107
++           Tidak untuk dipakai secara langsung: wadah yang menjauhkan handler yang meng-capture sesi
++           dari dunia yang dilacak capture-nya, karena handler itu hidup dan mati bersama sesi.
++           `run`-nya adalah handler tersebut.
++     entry .PrepareSlot   menyimpan handler class-prepare, sebagai `Event.ClassPrepared => Unit`, dalam registri
+
+@ 0 2 0 00d5c21e8874d5dd0856995ffd4a8a34
++           Tidak untuk dipakai secara langsung: padanan class-prepare dari `Slot`, yang menerima
++           peristiwa mentah karena kelas yang baru disiapkan tidak memiliki frame berhenti untuk
++           diperiksa. `run`-nya adalah handler tersebut.
+
+@ 0 4 0 1e00dca47e08b9180476ef309c64cd04
++       Setiap metode menurun menjadi hasil kosong pada kegagalan apa pun — kelas yang tidak ada
++       pada classpath, TASTy yang tidak dapat dibaca kompiler — karena debugger membaca tipe secara
++       oportunistis dan tidak boleh sekali pun menggagalkan frame. Tipe yang tercetak sebagai
++       `proscenium.Int` dinormalisasi menjadi nama-nama polos yang dipakai saat kelas evaluasi
++       sintetis dikompilasi.
+
+@ 0 10 0 08532d6e5d99a8830af3cfe19f53caea
++   entry #parameters   tipe sumber yang dapat dikompilasi dari setiap binding sebuah metode, dikunci menurut nama
++       Bentuk cetak kompiler itu sendiri, Scala valid yang dapat di-resolve, yang dipakai
++       `Evaluator` untuk memberi tipe pada parameter-parameter kelas sintetis. `className` adalah
++       kelas waktu eksekusi yang sudah di-demangle (`com.example.Main`) dan `methodName`
++       metodenya.
++   entry #elaborations   lokasi-lokasi pemanggilan dalam body sebuah metode yang dielaborasi typer, sebagai `prophesy.Elaboration`
++       Argumen tipe yang disimpulkan dan argumen `using` yang disintesis, dibaca dari pohon yang
++       di-unpickle beserta posisi sumbernya, sehingga argumen yang ditulis dapat dibedakan dari
++       argumen yang disimpulkan.
++   entry #rendered   tampilan bagi manusia atas tipe yang dideklarasikan setiap binding, melalui stenography
++       Sadar akan capture set dan akurat terhadap sumber, dikunci menurut nama: apa yang
++       ditampilkan debugger sebagai `Variable#static`.

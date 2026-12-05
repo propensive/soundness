@@ -1,0 +1,39 @@
+jiku 2 language
+
+@ 0 8 0 0b9204f4827a51480c8ce4f88f0f56b5
++ entry .n   interpolator `n"…"`: literal nama, diperiksa terhadap plane-plane dalam cakupan saat kode dikompilasi
++     `n"main"` adalah sebuah `Name` yang plane-nya adalah interseksi setiap plane yang memiliki
++     given `Nominative` dalam cakupan dan aturannya dipenuhi literal itu, sehingga satu literal
++     dapat dipakai di mana pun salah satu plane itu dibutuhkan, dan menjadi galat kompilasi jika
++     tidak ada plane dalam cakupan yang menerimanya: _the name `.` is not a valid identifier in
++     any namespace in scope_, diikuti aturan yang dilanggar nama itu di setiap plane
++     tersebut. Dengan tipe yang diharapkan `Name[Tag]`, literal yang melanggar
++     salah satu aturan `Tag` gagal menyesuaikan diri, karena `Tag` tidak termasuk plane tempat
++     literal itu ditemukan valid.
+
+@ 0 23 0 1d3d4d19160870a61fc9a3bdede26579
++     entry .verify   `Name.verify[literal, plane]`: literal yang diperiksa terhadap satu plane saat kode dikompilasi
++         Metode `inline` yang menerima nama sebagai tipe literal string dan plane sebagai tipe, dan
++         diekspansi menjadi literal yang di-cast ke `Name[plane]` atau menggagalkan kompilasi dengan
++         kata-kata aturan itu sendiri, _the name 0day is not valid because it must not start with 0_.
++         Interpolator `n"…"` adalah cara yang lazim untuk menulis literal terperiksa; `verify` adalah
++         bentuk untuk kode yang sudah memegang plane-nya dan tidak menginginkan inferensi atas setiap
++         plane dalam cakupan yang dilakukan `n"…"`.
++     entry .encodable   sebuah nama dikodekan sebagai teks dirinya
++         Given `Encodable in Text` untuk `Name[plane]` apa pun: identitas, sehingga sebuah nama
++         diserialisasi persis seperti teksnya.
++     entry .inspectable   sebuah nama diinspeksi sebagai `n"…"`, dapat dibedakan dari teks dirinya
++         Given `Inspectable` untuk subtipe apa pun dari `Name[Any]`. Sebuah `Name` adalah `Text`,
++         sehingga tanpa instansnya sendiri ia akan mencapai instans `Text` dan ditampilkan sebagai
++         `t"…"`, dan nama yang tervalidasi tidak dapat dibedakan dari teks yang tidak diperiksa;
++         instans ini menampilkan `n"puck"`, dengan karakter-karakter di-escape seperti pada literal
++         teks. Ia ditulis untuk setiap subtipe `Name[Any]` alih-alih untuk satu plane, karena
++         `Self` sebuah typeclass bersifat invarian dan instans untuk `Name[Linux]` tidak akan
++         mencakup `Name[Linux & Posix]`.
++     entry .decodable   `text.as[Name[plane]]`: dekode tervalidasi, melalui typeclass `Decodable`
++         Given `inline`, tersedia untuk `plane` apa pun yang memiliki given `Nominative` dalam
++         cakupan, yang mendekode teks dengan `Name[plane](text)`. Ia membutuhkan
++         `Tactic[Name.Error]` dalam cakupan, yang dimunculkan dengan aturan pertama yang gagal
++         dipenuhi teks, sehingga format apa pun yang mendekode field-field-nya melalui `Decodable` —
++         dokumen JSON, argumen baris perintah, elemen path — dapat membaca `Name[plane]` secara
++         langsung dan menolak yang tidak valid di batas.

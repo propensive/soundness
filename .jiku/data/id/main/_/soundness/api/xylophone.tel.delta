@@ -1,0 +1,736 @@
+jiku 2 language
+
+@ 0 13 0 01eed3cefa196aca07a96dab03de32f0
++     Paket-paket pilihan adalah given yang diimpor berdasarkan nama, karena
++     `import xylophone.*` (dan `import soundness.*`) tidak mengimpor given:
++     `xmlSchemas.freeformXmlSchema`; `formatting.compactXmlFormatting` dan
++     `formatting.indentedXmlFormatting`; `namespaceOptions.strictNamespaces` dan
++     `namespaceOptions.lenientNamespaces`; `optionalityOptions.strictXmlAbsence`,
++     `lenientXmlAbsence`, `strictXmlFaults` dan `lenientXmlFaults`; `dynamicAccess.dynamicXml`;
++     dan, dari komponen HTTP, `construables.xmlConstruable`, `construables.textXmlConstruable`,
++     `postables.xmlPostable` dan `servables.xmlServable`. Setiap paket bergabung dengan paket
++     bernama sama milik payung, sehingga `import formatting.indentedXmlFormatting` berfungsi
++     setelah `import soundness.*`. Mode codec `codecs.direct`, `codecs.derived` dan
++     `codecs.strict` berasal dari distillate dan memilih, untuk setiap rekaman dalam cakupan,
++     apakah `read[T in Xml]` dan `in[Text over Xml]` memakai codec hasil generasi yang bebas
++     pohon, codec pohon hasil derivasi, atau codec hasil generasi dengan galat kompilasi di
++     tempat codec tidak dapat dibangkitkan.
+
+@ 0 23 0 117c249eca88c0920ae5ac71b0de8815
++       Posisi tetap `Unset` pada fokus-fokus itu; dekode `Document[Xml]` yang dimuat dengan
++       `parsing.trackPositions` melalui `asTracked` agar setiap fokus membawa baris dan kolom
++       sumbernya.
++   entry #elements   setiap elemen anak dengan nama yang di-resolve, sebagai `Fragment`
++       `xml.elements(Xml.Name(t"urn:a", t"x"))` adalah setiap anak, dari setiap node elemen di
++       sini, yang URI namespace dan bagian lokalnya sama dengan milik nama itu, apa pun prefiks
++       yang dipakai dokumen untuk mengikatnya; `Xml.Name(t"x")` memilih anak-anak tanpa
++       namespace. Tidak seperti `selectDynamic`, ini tidak memerlukan `Dynamical` maupun
++       `Scope`.
++   entry #element   elemen anak pada sebuah ordinal dengan nama yang di-resolve, sebagai `Fragment` satu node
++       `xml.element(name)` adalah kecocokan pertama dan `xml.element(name, Sec)` yang kedua;
++       ordinal tanpa kecocokan memberikan `Fragment` kosong, bukan galat.
++   entry #selectDynamic   `xml.child`: setiap elemen anak dengan nama itu, sebagai `Fragment`
++       Navigasi dinamis, digerbangi oleh `Xml is Dynamical` yang di-erase — `import
++       dynamicAccess.dynamicXml`, atau blok `dynamically[Xml]:` — dan oleh `Xml.Scope` dalam
++       cakupan. `xml.book` memilih setiap elemen anak berlabel `book` dari setiap node elemen
++       dalam fragmen, dalam urutan dokumen; tag XML tidak unik, sehingga hasilnya adalah
++       `Fragment` berisi nol atau lebih. Nama berprefiks (`` xml.`a:x` ``) yang prefiksnya
++       terikat, oleh given `Scope` atau oleh ikatan elemen induk itu sendiri, memilih menurut
++       nama yang di-resolve, apa pun prefiks yang dipakai anak itu; prefiks yang tidak terikat
++       mencocokkan label mentah.
++   entry #applyDynamic   `xml.child(ordinal)`: satu elemen anak dengan nama itu, berbawaan yang pertama
++       `xml.book()` adalah elemen anak pertama berlabel `book` dan `xml.book(Sec)` yang kedua,
++       masing-masing sebagai `Fragment` satu node, atau `Fragment` kosong bila tidak ada anak
++       semacam itu. Digerbangi seperti `#selectDynamic`, sehingga langkah-langkahnya dapat
++       dirantai: `data.b().c().as[Int]`.
+
+@ 0 4 0 1bbd3d27d59fec85142f26eea10892e9
++         Elemen milik tag bertipe (`Tag.Container#node`) adalah `Element` dengan
++         `Xml.Vacuiscible` dicampurkan, sehingga dapat diterapkan pada anak-anak; atributnya
++         dibaca dan ditulis dengan `#selectDynamic` dan `#updateDynamic`, masing-masing diperiksa
++         terhadap given `Xml.XmlAttribute` milik tag itu.
+
+@ 0 27 0 0fcb92231f2b1dae163a976ed683b29d
++     entry .apply   membuat elemen dari label, atribut, anak-anak, dan scope opsional
++         `Xml.Element(label, attributes, children)` memiliki scope kosong; berikan `Xml.Scope`
++         sebagai argumen keempat untuk elemen yang prefiks-prefiksnya (atau namespace bawaannya)
++         harus dideklarasikan ketika ia ditulis.
++     entry .unapply   pola `Xml.Element(label, attributes, children)`: tiga field, tidak pernah scope-nya
++     entry #label   nama elemen sebagaimana ditulis, lengkap dengan prefiksnya
++     entry #attributes   atribut-atribut elemen, dalam urutan dokumen
++         Sebuah `Attributes`, termasuk deklarasi `xmlns` apa pun, yang disimpan sebagai atribut
++         agar dokumen ditulis kembali seperti saat dibaca. `attributes(t"id")` adalah nilai
++         (melempar eksepsi bila tidak ada), `attributes.fetch(t"id")` sebuah `Optional`.
++     entry #children   node-node anak, berurutan
++     entry #scope   ikatan namespace yang berlaku pada elemen ini, dari leluhurnya dan dirinya sendiri
++         `Xml.Scope` yang diisi oleh parser, literal, atau encoder; kosong untuk elemen yang
++         dibangun dengan tangan tanpa scope yang diberikan. Bukan bagian dari kesetaraan.
++     entry #bindings   scope yang diperluas dengan deklarasi `xmlns` apa pun di antara atribut-atribut elemen ini sendiri
++         Untuk elemen yang dibangun dengan tangan dengan deklarasi di atributnya tetapi tanpa
++         scope, di sinilah deklarasi-deklarasi itu berlaku.
++     entry #prefix   prefiks label, atau `Unset` bila label tidak mengandung titik dua
++     entry #localName   label dengan prefiksnya dihapus
++     entry #resolve   URI yang diikat ke sebuah prefiks pada elemen ini, atau `Unset` bila tidak terikat
++         `element.resolve(Unset)` adalah namespace bawaan. Prefiks yang diikat oleh atribut
++         elemen itu sendiri dapat di-resolve, demikian pula yang diikat oleh leluhurnya.
++     entry #namespace   URI dari nama elemen ini sendiri, atau `Unset` bila tidak berada dalam namespace
++     entry #qualified   nama yang di-resolve: URI namespace dan bagian lokal, sebagai `Xml.Name`
++         Accessor-nya adalah `qualified`, bukan `name`, karena tag-tag bertipe adalah elemen dan
++         `Format` sudah memberinya `name`. Dua elemen yang nama `qualified`-nya sama adalah nama
++         elemen yang sama apa pun prefiks yang dipakainya; ditampilkan dalam notasi Clark,
+
+@ 0 14 0 073b4b6737a46e0c01f94e54d85bc954
++     entry #attribute   nilai atribut dengan nama yang di-resolve, atau `Unset`
++         `element.attribute(Xml.Name(t"urn:a", t"id"))` menemukan atribut yang prefiksnya
++         di-resolve ke URI itu dan yang bagian lokalnya cocok; `Xml.Name(t"id")` menemukan
++         atribut tanpa prefiks `id`. Atribut tanpa prefiks tidak berada dalam namespace mana pun,
++         apa pun namespace bawaannya.
++     entry #selectDynamic   `element.attr`: nilai sebuah atribut, diperiksa terhadap given atribut milik tag
++         Untuk tag bertipe: `element.href` membaca atribut `href`, asalkan
++         `"href" is Xml.XmlAttribute on element.Topic in element.Form` ada dalam cakupan,
++         sehingga atribut yang salah eja atau tidak berlaku adalah galat kompilasi. Hasilnya
++         adalah `Optional[Text]`.
++     entry #updateDynamic   `element.attr = value`: salinan elemen dengan atribut itu disetel
++         Untuk tag bertipe: mengembalikan `Element` baru dengan `Topic`, `Transport` dan `Form`
++         yang sama dengan atribut yang diperbarui, diperiksa terhadap given `Xml.XmlAttribute`
++         milik tag itu.
++   entry .Text   deret data karakter
+
+@ 0 6 0 0afc5406157c91c8115149f09a855f27
++         `Xml.Text(t"hello")` adalah node teks; `Topic`-nya adalah `"#text"`. Entitas di-resolve
++         saat masuk (`&amp;` adalah karakter `&` dalam `text`) dan di-escape ulang saat keluar;
++         carriage return ditulis sebagai `&#xD;` agar normalisasi akhir baris tidak dapat
++         menulis ulangnya. Nilai teks dan `String` dikonversi menjadi `Xml.Text` secara implisit
++         di dalam anak-anak sebuah tag bertipe (`.text`, `.string`).
++     entry #text   karakter-karakternya, dengan entitas di-resolve
+
+@ 0 1 0 03fd87a65736dc62114737bb553f9690
++   entry .Cdata   bagian `<![CDATA[…]]>`, dipertahankan sebagai sebuah bagian
+
+@ 0 7 0 1bc60f316fbd5ae21246f90c30ee4e24
++         Teks yang mengandung `<not a tag>` bertahan melewati round trip tanpa di-escape menjadi
++         sesuatu yang lain. Bagian CDATA bukan teks untuk keperluan dekode: elemen yang
++         satu-satunya anaknya adalah `Cdata` tidak memiliki satu deret teks tunggal, sehingga
++         `as[Int]` padanya memunculkan `Xml.Error` dengan `Untextual`; pembaca-pembaca milik
++         penyedia skema menggabungkan teks dan CDATA tanpa membedakannya.
++     entry #text   konten di antara pemisah-pemisahnya, apa adanya
++   entry .Comment   komentar `<!-- … -->`, di mana pun ia muncul
+
+@ 0 4 0 1f5e17c6c8b6274208209246da2cec53
++         Dipertahankan di prolog maupun di antara elemen, dan ditulis kembali apa adanya.
++         Komentar di antara anak-anak yang diharapkan decoder hasil derivasi diabaikan.
++     entry #text   konten komentar
++   entry .ProcessingInstruction   instruksi `<?target data?>`, termasuk `<?target?>` tanpa data
+
+@ 0 5 0 04237d4e7bbfc48b06f738daa9c8a4bf
++         Instruksi stylesheet di prolog bertahan melewati pembacaan dan penulisan. Target-nya
++         tidak boleh `xml` dalam huruf besar-kecil apa pun, yang dicadangkan untuk deklarasi.
++     entry #target   target instruksi
++     entry #data   data instruksi, atau teks kosong untuk `<?target?>`
++   entry .Doctype   deklarasi `<!DOCTYPE …>`, yang diserialisasi kembali apa adanya
+
+@ 0 4 0 1ad84e2fdcfab9371feb073252b0d1fa
++         Parser mempertahankan teks deklarasi itu; ia tidak mendukung internal subset DTD,
++         sehingga deklarasi yang memilikinya tidak diurai.
++     entry #text   konten deklarasi setelah `DOCTYPE`
++   entry .Header   deklarasi `<?xml …?>`: versi, pengodean, standalone, dan indeks posisi
+
+@ 0 5 0 03f74bba38021533050934d75282e1e2
++         Metadata sebuah `Document[Xml]`: `load[Xml]` mengisinya dari deklarasi (dan
++         `Xml.header` adalah header `1.0` polos untuk dokumen yang tidak memilikinya), dan
++         `show` serta `emit` menuliskannya kembali. `positionIndex` ada ketika dokumen dimuat
++         dengan `parsing.trackPositions` dalam cakupan, dan dikecualikan dari `equals` dan
++         `hashCode`, sehingga pemuatan terlacak dan tidak terlacak atas sumber yang sama
++         dibandingkan setara.
+
+@ 0 22 0 1dfb42fb9969cf001feb7ef10757e858
++   entry .loadableData   `data.load[Xml]` atau `path.load[Xml]`: dokumen dari sumber byte, diurai saat datang
++       Seperti `.loadable`, dari byte: berkas, sumber daya classpath, atau body HTTP dimuat tanpa
++       `Charset`, dan posisi menghitung byte.
++   entry .streamable   `Document[Xml]` di-stream sebagai `Text`, diserialisasi pada sebuah fiber
++       Given `Streamable by Text over Credit`, dibangun di atas bentuk pull dari `.emit`:
++       memerlukan `Monitor` dan `Probate`, sehingga dipakai di bawah `supervise`.
++       `document.read[Text]` menampilkan seluruh dokumen, lengkap dengan header, di bawah
++       `Xml.Formatting` dalam cakupan.
++   entry .abstractable   nilai `Xml` sebagai body HTTP: `application/xml` dengan charset milik `Codepage`
++       Given `Abstractable across HttpStreams`, yang darinya telekinesis menurunkan `Postable`
++       dan `Servable`; body-nya adalah `show` dari nilai itu, dikodekan dalam `Codepage` dalam
++       cakupan. Given `postables.xmlPostable` dan `servables.xmlServable` dari `xylophone.http`
++       adalah bentuk langsungnya.
++   entry .instantiable   body permintaan atau respons HTTP, dibaca kembali sebagai `Xml`
++       Given `Instantiable across HttpRequests from Text`: mengurai teks body dengan konteks
++       penguraian dalam cakupan, memunculkan `Parse.Error` untuk XML yang cacat.
++   entry .showable   menampilkan `Xml` apa pun sebagai teks, di bawah `Xml.Formatting` dalam cakupan
++       `xml.show` menampilkan sebuah node, fragmen, atau header menjadi satu `Text`: ringkas
++       dalam satu baris secara bawaan, atau berindentasi bila
++       `formatting.indentedXmlFormatting` diimpor. Data karakter di-escape (`&`, `<`, `>`, dan
++       `\r` sebagai `&#xD;`), nilai atribut juga untuk `"`, tab dan baris baru, dan konten
++       komentar, bagian CDATA, doctype, dan processing instruction ditulis apa adanya. Elemen
++       yang scope-nya mengikat prefiks yang dipakainya tetapi tidak dideklarasikan leluhur mana
++       pun mendapat deklarasi `xmlns` yang dituliskan untuknya.
+
+@ 0 8 0 0bd1eabca0505d70128107ca88f11f03
++       Elemen dengan data karakter di antara anak-anaknya selalu ditulis inline, sehingga
++       indentasi tidak pernah dapat mengubah kontennya.
++   entry .inspectable   tampilan debug sebagai literal `xml"…"`, ringkas dan dalam satu baris
++       Menetapkan pemformatan ringkas, karena debugger tidak dapat menyediakan `Formatting`, dan
++       menampilkan sumber node itu sendiri yang di-escape ke dalam literal:
++       `xml"<message>hello</message>"`, yang dapat dibedakan dari `Text` yang memegang markup
++       yang sama dan dari `html"…"` milik honeycomb.
++   entry .Formatting   bagaimana sebuah pohon diserialisasi: satuan indentasi, bila ada, dan apakah diakhiri baris baru
+
+@ 0 21 0 1f2bbcd25bb7bfbc1eab1842aaf86e4c
++         `indent` adalah spasi putih yang dipancarkan per tingkat persarangan saat mengindentasi
++         konten yang hanya berisi elemen, atau `Unset` untuk mempertahankan semuanya dalam satu
++         baris; `trailingNewline` menambahkan baris baru di akhir. `default` di objek pendamping
++         bersifat ringkas, dan paket `formatting` menyertakan `compactXmlFormatting` (sama) dan
++         `indentedXmlFormatting` (dua spasi, dengan baris baru di akhir), untuk diimpor
++         berdasarkan nama. Setiap penampil — `show`, `emit`, `lend`, `Streamable`, dan
++         `in[Text over Xml]` — mengambil `Xml.Formatting` dalam cakupan.
++     entry .apply   pemformatan dari satuan indentasi opsional dan flag baris baru di akhir
++     entry .default   ringkas: tanpa indentasi, tanpa baris baru di akhir
++     entry #indent   satuan indentasi, atau `Unset` untuk output satu baris
++     entry #trailingNewline   apakah output diakhiri baris baru
++   entry .emit   menserialisasi `Document[Xml]` dalam blok-blok: ditarik melalui iterator, atau didorong ke sebuah fungsi
++       Dua bentuk. `Xml.emit(document)` menserialisasi pada sebuah fiber dan menyerahkan teksnya
++       melalui `Iterator[Text]`, sehingga dokumen besar ditulis ke socket atau berkas sebelum
++       selesai ditampilkan sepenuhnya; ia memerlukan `Xml.Formatting`, `Monitor` dan `Probate`,
++       sehingga berjalan di bawah `supervise`. `Xml.emit[medium](document, deliver)` adalah
++       bentuk dorong: ia menserialisasi pada thread pemanggil dan menyerahkan setiap blok ke
++       `deliver` begitu blok itu penuh, tanpa fiber dan tanpa serah-terima thread per blok —
++       bentuk yang tepat untuk menulis ke berkas, socket, atau `OutputStream`. Medium dipilih
++       oleh argumen tipe melalui `Xml.Emitter`: `emit[Text]` mengirimkan blok-blok teks, dan
++       `emit[Data]` mengirimkan byte UTF-8 yang di-escape dan dikodekan langsung dari
++       serializer, tanpa `Text` perantara. Keduanya menerima `Xml.Formatting`, dan bentuk dorong
++       juga menerima `Buffering` untuk ukuran blok.
+
+@ 0 6 0 13d10789d7bf4b150575eebde971225d
++   entry .lend   menserialisasi dokumen ke UTF-8 dan meminjamkan setiap blok yang terisi, tanpa menyalin apa pun
++       Bentuk peminjaman dari `emit` dorong: konsumen melihat buffer milik penulis sebagai
++       `Region[Data]` dengan interval ber-brand yang membuktikan setiap indeks berada dalam
++       jangkauan, hanya berlaku selama panggilan itu — disiplin `Stream.lend`. Konsumen yang
++       harus menyimpan byte itu mewujudkannya sendiri; `emit[Data]` adalah konsumen semacam itu
++       untuk kasus umum. Memerlukan `Xml.Formatting` dan `Buffering`.
+
+@ 0 1 0 18008add0b749b9f1d06902afdfa919e
++   entry .Emitter   bagaimana bentuk dorong `emit` mencapai konsumennya: sebagai blok teks atau sebagai byte UTF-8
+
+@ 0 8 0 1e986738b0b6dc381b90e8b968ddae4f
++         Typeclass atas medium: `Emitter[Text]` menulis melalui `Producer[Text]`, dan
++         `Emitter[Data]` melalui penulis UTF-8 tingkat byte di balik `lend`, yang mewujudkan
++         setiap blok. Kedua given berada di objek pendamping, sehingga `emit[Text]` dan
++         `emit[Data]` tidak memerlukan impor.
++     entry .text   medium teks: blok-blok `Text`
++     entry .data   medium byte: blok-blok `Data` UTF-8, dikodekan langsung dari serializer
++     entry #emit   menulis dokumen di bawah sebuah pemformatan, menyerahkan setiap blok ke sebuah fungsi
++   entry .Out   output yang ditulisi `Xml.Printable`: lima operasi daun, satu per jenis markup
+
+@ 0 88 0 1b4c9ba304090a13012e90529aa0cd7d
++         Kapabilitas eksklusif dan berkeadaan yang menjadi jalur penulisan serializer dan
++         printer hasil generasi, sehingga satu penelusuran melayani output teks (`show`, `emit`
++         pull) maupun output byte (`lend`, `emit[Data]`). Implementasinya bersifat internal;
++         `Xml.Printable` yang ditulis tangan memanggil metode-metode ini, atau helper-helper
++         pada `Xml.Printable` seperti `writeLeaf`.
++     entry #ascii   markup yang diketahui ASCII: pemisah dan kata kunci
++     entry #name   nama elemen atau atribut, atau sebuah prefiks, ditulis apa adanya
++         Sebuah dokumen mengulang nama-namanya, sehingga output tingkat byte dapat menyimpan
++         pengodeannya dalam cache.
++     entry #raw   teks yang ditulis apa adanya, tanpa escape apa pun: komentar, CDATA, doctype dan PI
++     entry #text   data karakter, di-escape untuk konten teks
++     entry #attribute   nilai atribut, di-escape untuk atribut bertanda kutip ganda
++   entry .header   header bawaan, `<?xml version="1.0"?>`, untuk dokumen yang dibaca tanpa header
++   entry .name   nama format ini, `XML`, sebagai `Format`
++   entry .Topic   topik milik objek pendamping itu sendiri, `"xml"`, sebagai `Tag.Container`
++       `object Xml` sendiri adalah `Tag.Container` berlabel `xml` yang menerima `head` dan
++       `body`, dan dengan cara inilah mesin tag bertipe mencapai sebuah root; ini bukan `Topic`
++       dari nilai `Xml`, yang merupakan anggota instans.
++   entry .Transport   anak-anak yang diterima objek pendamping itu sendiri sebagai wadah: `"head" | "body"`
++   entry .Integral   trait penanda yang tidak dipakai
++   entry .Decimal   trait penanda yang tidak dipakai
++   entry .Id   trait penanda yang tidak dipakai
++   entry .nodes   meratakan `List[Xml]` menjadi satu `Array[Xml.Node]`, men-splice fragmen-fragmen
++       Ekstensi pada `List[Xml]`: setiap `Fragment` menyumbangkan node-node-nya dan setiap node
++       menyumbangkan dirinya sendiri, sehingga list anak yang dibangun dari nilai-nilai campuran
++       menjadi array yang diterima `Xml.Element`.
++   entry .text   mengonversi `Text` menjadi `Xml.Text`, untuk anak-anak sebuah tag bertipe
++       `Conversion[Text, Xml of label]` untuk label apa pun yang menerima `"#text"`, sehingga
++       `p(t"hello")` berfungsi pada tag bertipe. Bukan untuk penggunaan umum: ia ditemukan
++       melalui objek pendamping hanya di tempat `Xml of label` diharapkan.
++   entry .string   mengonversi `String` menjadi `Xml.Text`, seperti `.text`
++   entry .conversion3   memperlebar `Xml of label` menjadi `Xml of content` bila label itu termasuk dalam content
++   entry .comment   menerima `Xml.Comment` sebagai anak dari tag bertipe apa pun
++   entry .lens   lensa dari sebuah elemen ke elemen anak pertamanya yang bernama tertentu, menggantinya saat pembaruan
++       Salah satu given yang memungkinkan nilai `Xml` diperbarui melalui lensa, di objek
++       pendamping, sehingga ditemukan tanpa impor. Ia bernavigasi ke elemen anak pertama dengan
++       nama yang diberikan dan menggantinya saat pembaruan, atau menambahkan nilai baru bila
++       tidak ada anak semacam itu. Setiap pembaruan membangun ulang elemen secara imutabel,
++       mempertahankan node teks dan komentar di tempatnya. Memerlukan `Xml.Scope` dalam
++       cakupan (bawaan objek pendamping hanya mengikat `xml`) dan izin `Xml is
++       Dynamical`.
++
++       ```scala
++       import soundness.*
++       import strategies.throwUnsafely
++       import xmlSchemas.freeformXmlSchema
++       import dynamicAccess.dynamicXml
++
++       val document = t"<doc><x>1</x><x>2</x><x>3</x></doc>".read[Xml]
++       document.lens(_.x = x"<x>9</x>").show        // the first <x> replaced
++       document.lens(_(Each) = x"<x>0</x>").show    // every <x> replaced
++       document.lens(_(Sec) = x"<x>0</x>").show     // the second <x> replaced
++       ```
++   entry .ordinalOptical   optik ke elemen anak ke-n: `_(Sec) = …`
++       Hanya menghitung anak berupa elemen, sehingga teks dan komentar di antaranya tidak
++       menggeser ordinal.
++   entry .eachOptical   optik ke setiap elemen anak: `_(Each) = …`
++   entry .xmlConversion   mengonversi nilai `Encodable in Xml` apa pun menjadi `Xml`, di tempat `Xml` diharapkan
++       Koersi di balik `document.lens(_.Person = Person(t"Percy", 30))`: sisi kanan sebuah
++       penetapan lensa, atau parameter `Xml` mana pun, menerima case class, `Int` atau `Text`
++       dan mengodekannya. Ia berada di objek pendamping, sehingga tidak memerlukan impor.
++   entry .sequences   mengangkat sebuah konversi atas elemen-elemen sebuah `Seq`
++   entry .interpolator   implementasi interpolator `x"…"`: mengurai dan memeriksa literal saat dikompilasi
++       Given `Interpolable` yang dipakai ekstensi `x` pada `StringContext`. Makronya mengurai
++       bagian-bagian literal secara longgar, memeriksa setiap prefiks yang dipakai literal
++       terhadap given `Namespace` dalam cakupan (prefiks yang tidak dideklarasikan dan tidak
++       terikat adalah galat kompilasi), melaporkan literal yang cacat tepat pada rentang yang
++       bermasalah, dan menyubstitusi setiap lubang menurut posisinya: `Text` atau
++       `Encodable in Xml` apa pun sebagai konten, `Xml` sebagai node, `Text` sebagai nilai
++       atribut. Lihat `x`.
++   entry .extrapolator   implementasi pola `x"…"`: mencocokkan bentuk literal dan mengikat lubang-lubangnya
++       Given `Extrapolable` di balik `case x"<a id=$value>$child</a>"`. Lihat `x` untuk
++       bentuk-bentuk yang boleh diambil sebuah pola dan apa yang diikat setiap lubang.
++   entry .Hole   posisi-posisi tempat literal atau pola `x"…"` boleh memiliki lubang
++       `Text` (data karakter), `Tagbody` (di dalam tag pembuka, untuk atribut), `Comment`,
++       `Element(tag)` (seluruh elemen), `Attribute(tag, attribute)` (nilai sebuah atribut) dan
++       `Node(parent)` (node anak). Makro interpolator mengklasifikasikan setiap `$` menurut
++       konteks tempat ia mendarat dan menolak lubang pada posisi yang tidak bermakna, seperti di
++       dalam CDATA, dengan `Xml.Issue.BadInsertion`.
++   entry .select   mengevaluasi XPath terhadap pohon ini dan mengembalikan node-node yang cocok sebagai `Fragment`
++       Ekstensi pada `Xml`. `xml.select(xp"//book[@id='1']")` adalah `Fragment` berisi node-node
++       pohon yang cocok dalam urutan dokumen. Path yang memilih atribut (`//a/@href`) tidak
++       menghasilkan apa pun di sini, karena atribut bukan node: bacalah nilainya dengan
++       `selectText` atau `evaluate`. Ekspresi yang nilainya bukan node-set memunculkan
++       `XPath.Error` dengan `NotNodeSet`; ekspresi yang tidak didukung mesin, atau variabel yang
++       tidak diberikan kepadanya, juga memunculkan `XPath.Error`. Name test berprefiks
++       di-resolve melalui scope milik path itu sendiri (`XPath#in(scope)`, atau given
++       `Namespace` tempat sebuah literal `xp"…"` ditulis).
++   entry .selectText   string-value dari node pertama yang cocok, atau dari ekspresi skalar
++       `xml.selectText(xp"//a/@href")` adalah nilai atribut itu, `Unset` bila tidak ada yang
++       cocok; untuk ekspresi number, boolean atau string, hasilnya adalah teks dari nilai itu.
+
+@ 0 17 0 0eaff2bf8f6cc45815ab70a2030a1c54
++         Tipe tanpa namespace miliknya sendiri mencocokkan elemen-elemen field-nya hanya menurut
++         nama lokal, apa pun namespace tempat dokumen meletakkannya. Parser langsung dan staged
++         (`Xml.Parsable.derived`, `.staged`) mencocokkan label mentah dan tidak merujuk anotasi
++         itu.
++     entry #uri   URI namespace
++     entry #qualified   apakah elemen-elemen field berbagi namespace itu (bawaan) atau tidak berada dalam namespace
++   entry .unqualified   anotasi yang menjaga elemen satu field tetap di luar namespace tipenya
++       `@unqualified reference: Text` pada field dari tipe `@xmlns` menulis
++       `<reference xmlns="">` dan membaca elemen itu tanpa namespace. Diekspor sebagai
++       `xylophone.unqualified` dan `soundness.unqualified`.
++   entry .attribute   anotasi yang menjadikan sebuah field atribut, bukan elemen anak
++       `case class Play(title: Text, @attribute year: Int)` dikodekan sebagai
++       `<Play year="1603"><title>Hamlet</title></Play>` dan mendekode atribut itu kembali.
++       Field atribut `Optional` sekadar tidak ada bila `Unset`. Anotasi ini dicapai sebagai
++       `@attribute` melalui alias tipe payung `soundness.attribute` (term bernama `attribute`
++       akan berbenturan dengan milik galilei dan tarantula), sebagai `@Xml.attribute`, atau
++       sebagai `@xylophone.attribute`. Parser langsung dan staged juga menghormatinya.
+
+@ 0 1 0 079e6416d4bd22091174ed14c6606a70
++   entry .XmlAttribute   atribut sebuah tag bertipe: labelnya, elemen tempat ia berlaku, atau `global`
+
+@ 0 41 0 121655ea4a17169705a81acdbb281211
++         Typeclass yang dipakai tag bertipe (`Tag`) untuk mendeklarasikan atributnya: given
++         `"href" is Xml.XmlAttribute on "a" in Schema` menyatakan bahwa `href` boleh dipakai pada
++         `<a>`, dan `Element#selectDynamic` serta `#updateDynamic` me-resolve-nya. Bukan untuk
++         penggunaan XML biasa; honeycomb dan savagery membangun kosakata mereka di atasnya.
++     entry #label   nama atribut
++     entry #elements   label elemen tempat atribut berlaku
++     entry #global   apakah atribut berlaku pada setiap elemen
++     entry #targets   apakah sebuah tag tertentu boleh membawanya
++     entry #merge   gabungan dua deklarasi dari atribut yang sama
++     entry #Self   label atribut sebagai tipe literal
++     entry #Topic   tipe nilai atribut
++     entry #Plane   label elemen tempat atribut dideklarasikan
++   entry .decodable   titik masuk untuk `Decodable in Xml`: dekoder teks jika ada, selain itu derivasi
++       Given inline yang, untuk tipe apa pun, di-resolve menjadi jembatan `Decodable in Text`
++       bila tipe itu memilikinya (sehingga `Text`, identifier, dan setiap tipe yang dapat
++       didekode dari teks dibaca dari teks sebuah elemen), dan selain itu menjadi derivasi
++       Wisteria untuk case class atau enumerasi. Cabang teks memunculkan `Xml.Error` dengan
++       `Missing` untuk field yang tidak ada dan `Empty` untuk elemen tanpa teks, lalu berlanjut
++       dengan teks kosong. Tipe primitif memiliki given khusus (`.int`, `.boolean`, …) yang
++       mendahului given ini, sehingga bilangan yang buruk memunculkan `Malformed` dan berlanjut
++       dengan nol alih-alih membatalkan.
++   entry .encodable   titik masuk untuk `Encodable in Xml`: enkoder teks jika ada, selain itu derivasi
++       Cerminan `.decodable`: tipe dengan `Encodable in Text` (`Text`, `Int`, `Long`, …) menjadi
++       `Xml.Text` daun, dan case class atau enumerasi dikodekan melalui `EncodableDerivation`.
++   entry .int   membaca `Int` dari teks sebuah elemen, memunculkan `Xml.Error` dan berlanjut dengan `0` saat gagal
++       Salah satu dekoder primitif (`.int`, `.long`, `.short`, `.byte`, `.double`, `.float`,
++       `.boolean`), masing-masing meng-capture `Tactic[Xml.Error]` yang dipakainya untuk
++       memunculkan galat. Teks yang bukan bilangan memunculkan `Malformed(text, t"Int")`; elemen
++       tanpa tepat satu deret teks, atau field yang tidak ada, memunculkan `Untextual(t"Int")`;
++       masing-masing berlanjut dengan sentinel nol, sehingga rekaman dengan beberapa field buruk
++       melaporkan semuanya di bawah `validate[Xml.Focus]`.
++   entry .long   membaca `Long`, sebagaimana `.int` membaca `Int`
++   entry .short   membaca `Short`, sebagaimana `.int` membaca `Int`
++   entry .byte   membaca `Byte`, sebagaimana `.int` membaca `Int`
++   entry .double   membaca `Double`, sebagaimana `.int` membaca `Int`
++   entry .float   membaca `Float`, sebagaimana `.int` membaca `Int`
++   entry .boolean   membaca `Boolean` dari teks `true` atau `false`, berlanjut dengan `false` saat gagal
++   entry .booleanEncodable   menulis `Boolean` sebagai teks `true` atau `false`
++       Diperlukan karena tidak ada `Boolean is Encodable in Text` yang dapat dipakai jembatan
++       `.encodable`; tipe primitif lainnya dikodekan melalui enkoder teks mereka.
++   entry .Repeatable   menandai codec yang bentuk transmisinya adalah setiap anak bernama sama, bukan hanya yang pertama
+
+@ 0 34 0 19139aee901ae0e11b36bc574585530f
++         Mixin pada `Decodable in Xml` atau `Encodable in Xml`: field yang dapat berulang —
++         sebuah koleksi, `Map`, atau `Optional` di sisi pengodean — ditulis sebagai semua elemen
++         anak yang berbagi nama field itu, satu per item, dan dibaca dari semuanya dalam urutan
++         dokumen (tidak harus bersebelahan). Derivasi produk mengenali mixin ini dan menyerahkan
++         `Fragment` sintetis berisi anak-anak yang cocok kepada dekoder. Codec tanpa mixin ini
++         hanya membaca anak pertama yang cocok.
++     entry #repeatable   `true` kecuali di-override
++   entry .collectionDecodable   membaca koleksi `Iterable` apa pun dari setiap elemen yang bernama sama dengan field
++       Untuk tipe koleksi dengan `Factory` stdlib dan tipe elemen dengan `Decodable in Xml`:
++       setiap anak yang cocok didekode sebagai satu item, nol anak membangun koleksi kosong
++       (field berulang yang tidak ada berarti kosong, tidak pernah galat), dan elemen tunggal
++       didekode sebagai koleksi satu item, yaitu bentuk yang dilihat `as[List[T]]` pada akar
++       dokumen. Dapat berulang.
++   entry .listDecodable   membaca `List[T]`, sebagaimana `.collectionDecodable`
++       Koleksi opaque Soundness tidak sesuai dengan `Iterable`, sehingga `List`, `Set` dan
++       `Sequence` masing-masing memiliki given sendiri.
++   entry .setDecodable   membaca `Set[T]`, sebagaimana `.collectionDecodable`
++   entry .seriesDecodable   membaca `Sequence[T]`, sebagaimana `.collectionDecodable`
++   entry .collectionEncodable   menulis `Iterable` sebagai `Fragment` berisi satu node per item, untuk diberi label ulang oleh enkoder produk
++       Dapat berulang: enkoder produk meratakan fragmen itu menjadi anak-anak berulang yang
++       bernama sama. Koleksi bersarang, yang tidak memiliki bentuk elemen per item, bersarang di
++       bawah elemen tanpa nama yang diberi label ulang oleh produk yang melingkupinya.
++   entry .listEncodable   menulis `List[T]`, sebagaimana `.collectionEncodable`
++   entry .setEncodable   menulis `Set[T]`, sebagaimana `.collectionEncodable`
++   entry .seriesEncodable   menulis `Sequence[T]`, sebagaimana `.collectionEncodable`
++   entry .optionalDecodable   membaca field `Optional[T]`: `Unset` bila elemen atau atribut tidak ada
++       Elemen anak yang tidak ada (atau, untuk field `@attribute`, atribut yang tidak ada)
++       didekode menjadi `Unset`, atau memunculkan `Xml.Error` dengan `Missing` di bawah
++       `optionalityOptions.strictXmlAbsence`; elemen yang ada didekode sebagai `T`, atau sebagai
++       `Unset` bila dekoder di dalamnya menolaknya di bawah `optionalityOptions.lenientXmlFaults`.
++       XML tidak mengenal null: elemen kosong adalah nilai yang ada, sehingga tidak ada opsi
++       nullitas. Tidak dapat berulang — opsional yang ada adalah anak pertama yang cocok —
++       sehingga `Optional[List[T]]` bukan bentuk yang didukung (field `List` sudah kosong bila
++       tidak ada).
+
+@ 0 7 0 1e1976c95e2225f119b8299edd2c5fc7
++   entry .optionalEncodable   menulis field `Optional[T]`: sama sekali tanpa elemen bila `Unset`
++       `Unset` dikodekan menjadi `Fragment` kosong, yang oleh enkoder produk yang sadar
++       pengulangan diratakan menjadi tanpa elemen anak (atau tanpa atribut); nilai yang ada
++       dikodekan sebagai satu anak berlabel ulang, sama seperti yang dihasilkan field wajib.
++   entry .mapEncodable   menulis `Map[K, V]` sebagai satu anak per entri, masing-masing berisi `<key>` dan `<value>`
++       Kunci dan nilai boleh bertipe apa pun yang dapat dikodekan ke XML, sehingga kunci tidak
++       harus berupa nama elemen yang valid. Setiap elemen entri diberi label ulang dengan nama
++       field oleh enkoder produk.
+
+@ 0 11 0 0a44e53606952370012d152cb66abeb6
++   entry .mapDecodable   membaca `Map[K, V]` dari setiap elemen entri yang bernama sama dengan field
++       Anak `<key>` dan `<value>` dari setiap elemen yang terkumpul didekode sebagai tipe kunci
++       dan tipe nilai; anak yang tidak ada diberi sentinel ketiadaan, sehingga tipe primitif
++       mencatat galat terfokus dan nilai `Optional` terbaca sebagai `Unset`.
++   entry .xmlDiscriminable   diskriminator tipe sum bawaan: nama lokal elemen adalah variannya
++       Sealed trait dengan case `Book` dan `Magazine` didekode dari `<book …/>` dan
++       `<magazine …/>` berdasarkan labelnya, tanpa field diskriminator; `<s:Book>` tetap varian
++       `Book`, karena prefiks bersifat leksikal. Label yang tidak menamai varian mana pun
++       memunculkan `Xml.Error` dengan `UnknownVariant`. `@name[Xml](t"red")` pada sebuah varian
++       mengganti nama elemennya. Given `Xml.DiscriminantAttribute` menggantikan skema ini dengan
++       sebuah atribut.
++   entry .DiscriminantAttribute   diskriminator sum yang membaca dan menulis varian sebagai atribut
+
+@ 0 9 0 1ef1caea7af615df19d3aac05e8d06d7
++         membuat codec hasil derivasi menulis atribut `kind="Circle"` pada elemen dan membaca
++         varian darinya, menggantikan skema bawaan label-sebagai-varian (`.xmlDiscriminable`).
++         Parser bertahap (staged) juga mengenalinya, melalui kompiler staging di
++         `xylophone.staged`.
++     entry #attribute   nama atribut
++     entry #discriminate   nilai atribut pada sebuah elemen, atau `Unset`
++     entry #rewrite   salinan elemen dengan atribut yang diisi nama varian
++     entry #variant   elemen itu sendiri: konten varian adalah elemen tersebut
++   entry .DecodableDerivation   derivasi Wisteria untuk `Decodable in Xml` bagi case class dan tipe sealed
+
+@ 0 13 0 0bc07e3d2cb68595007e0d4d4c28c843
++         Produk didekode dari elemen yang memiliki satu elemen anak per field, dicocokkan dengan
++         nama transmisi field (sadar `@name`) dalam urutan apa pun; field bertanda `@attribute`
++         dibaca dari atribut; field yang dapat berulang mengumpulkan setiap anak yang cocok;
++         field yang elemennya tidak ada diberi sentinel ketiadaan, sehingga `Optional` terbaca
++         sebagai `Unset`, tipe primitif memunculkan galat lalu berlanjut, dan rekaman bersarang
++         yang memiliki `Default` menggantinya dengan satu galat `AbsentProduct` alih-alih
++         rentetan galat sub-field. Teks, komentar, dan instruksi pemrosesan di antara anak-anak
++         diabaikan. Sum memilih variannya melalui `Discriminable in Xml` yang ada dalam cakupan.
++         Setiap field didekode di bawah fokus yang menamai path-nya, untuk
++         `validate[Xml.Focus]`. Tipe rekursif terikat melalui derivasinya sendiri. Tidak
++         dipanggil secara langsung: `.decodable` mencapainya.
++     entry .conjunction   menderivasi dekoder produk
++     entry .disjunction   menderivasi dekoder sum
++   entry .EncodableDerivation   derivasi Wisteria untuk `Encodable in Xml`: produk adalah elemen dengan satu anak per field
+
+@ 0 24 0 1152fa6e139cf6f71778181f95055178
++         Cerminan `.DecodableDerivation`. Produk dikodekan menjadi elemen berlabel nama pendek
++         tipenya, setiap field menjadi elemen anak berlabel nama transmisi field itu (memberi
++         label ulang apa pun yang dihasilkan enkodernya sendiri), field `@attribute` menjadi
++         atribut, field yang dapat berulang diratakan menjadi anak-anak berulang, dan elemen dari
++         tipe `@xmlns` atau `Xml.Namespaced` ditempatkan dalam namespace-nya dengan deklarasi
++         pada akar. Sum mengodekan variannya dan memberi label ulang elemen dengan nama varian,
++         sehingga dapat melakukan round trip melalui `.xmlDiscriminable`. Tidak dipanggil secara
++         langsung: `.encodable` mencapainya.
++     entry .conjunction   menderivasi enkoder produk
++     entry .disjunction   menderivasi enkoder sum
++   entry .aggregableDerived   di bawah `import codecs.derived`, `read[T in Xml]` memakai jalur pohon meskipun ada parser langsung
++       Salah satu given mode codec: `codecs.derived` memilih codec pohon hasil derivasi untuk
++       setiap rekaman dalam cakupan, mengalahkan instans langsung.
++   entry .aggregableDerivedText   bentuk `Text` dari `.aggregableDerived`
++   entry .readableDerived   bentuk `Data` utuh dari `.aggregableDerived`
++   entry .readableDerivedText   bentuk `Text` utuh dari `.aggregableDerived`
++   entry .encodableOverDerived   di bawah `import codecs.derived`, `in[Text over Xml]` menampilkan melalui pohon
++   entry .aggregableStrict   di bawah `import codecs.strict`, `read[T in Xml]` mengurai secara langsung, atau gagal dikompilasi
++       Berpasangan dengan `Xml1#aggregableStrictFailure`: tipe dengan codec langsung dibaca
++       melaluinya, dan tipe tanpa codec langsung menjadi galat kompilasi yang menyebut tipe itu,
++       alih-alih diam-diam kembali ke pohon.
++   entry .aggregableStrictText   bentuk `Text` dari `.aggregableStrict`
++   entry .encodableOverStrict   di bawah `import codecs.strict`, `in[Text over Xml]` mencetak secara langsung, atau gagal dikompilasi
++   entry .Parsing   basis parser langsung: membaca nilai dari `Xml.Reader` tanpa membangun pohon
+
+@ 0 8 0 0ed772c9209a34490fff0e575dcb20ec
++         `Parsable` distilat atas XML: `parse(reader)` dipanggil dengan elemen saat ini baru
++         saja dibuka pada reader (nama dan atributnya sudah dikonsumsi) dan harus mengonsumsi
++         konten elemen dan tag penutupnya secara penuh, melalui tepat satu dari konsumen konten
++         milik reader (`nextChild` hingga `Unset`, `text`, `skipElement` atau `element`).
++         `Xml.Parsable` adalah face nominal yang harus dipilih secara eksplisit (instans
++         eksplisit, `Xml.Parsable.derived`, `derives Xml.Direct`, `codecs.direct`) dan
++         `Xml.Field` adalah face operasional yang di-resolve derivasi produk per field. Berbeda
++         dengan `Json.Parsing` milik jacinta, tidak ada bentuk: codec XML tidak membawa
++         morfologi.
+
+@ 0 9 0 19f23cfdfae7981c03507edd19da4463
++     entry #repeatable   `true` untuk parser koleksi, dikumpulkan kemunculan demi kemunculan
++     entry #absent   apa yang dihasilkan field bertipe ini bila tidak ada elemen anak atau atribut yang membawa namanya
++         Membatalkan dengan `Xml.Error(Missing)` kecuali di-override: tipe primitif memunculkan
++         galat dan berlanjut dengan sentinel nol, jembatan mendelegasikan ke dekodernya atas
++         sentinel ketiadaan, dan produk hasil derivasi dijabarkan per sub-field. Menerima `Foci`
++         dari lokasi pembacaan.
++     entry #attribute   bagaimana field bertipe ini dibaca dari nilai atribut, untuk field `@attribute`
++         Bawaannya `absent()`, karena bentuk yang tidak dapat dibaca dari daun teks
++         memperlakukan atribut sebagai input berbentuk salah, persis seperti jalur pohon.
++   entry .Parsable   parser langsung yang dipilih secara eksplisit untuk sebuah tipe: `read[T in Xml]` membaca `T` langsung dari input
+
+@ 0 6 0 107c1742e6f8842906494fa6f443de6a
++         `Xml.Parsing` nominal. Begitu sebuah tipe memiliki `Xml.Parsable` dalam cakupan,
++         `source.read[T in Xml]` (melalui `Xml1#aggregableParsed`) menjalankannya atas input
++         melalui `Xml.Reader` dan tidak pernah mewujudkan pohon `Xml`, untuk nilai-nilai yang
++         dibacanya secara langsung; tipe field yang hanya memiliki `Decodable in Xml` dijembatani
++         melalui `fromDecodable`, yang mewujudkan satu elemen. Tidak ada given menyeluruh,
++         sehingga tidak ada pembacaan yang berubah perilakunya sampai sebuah tipe memilih ikut:
+
+@ 0 8 0 1c5fa5d21519fead0390026c237e9702
++         Semantiknya mencerminkan jalur pohon secara persis: nama transmisi, field `@attribute`,
++         duplikat yang dimenangkan kecocokan pertama, pengumpulan field berulang, nilai bawaan,
++         field yang tidak ada, dan fokus galat. Case class yang memiliki `Reflection` sekaligus
++         `Decodable in Xml` yang ditulis tangan akan diderivasi di sini dan menyimpang dari
++         dekodernya; obatnya satu baris, `given MyType is Xml.Parsable = Xml.Parsable.fromDecodable(summon[MyType is
++         Decodable in Xml])`. `derived` adalah metode, bukan given, sehingga sebuah tipe diurai
++         secara langsung hanya setelah ia memilih ikut; `derives Xml.Direct` dan
++         `import codecs.direct` adalah jalan lainnya. Parser langsung mencocokkan label mentah:
++         `@xmlns` tidak dirujuk.
+
+@ 0 46 0 1e18057e121d72cb0fbd15c2f3ce3f54
++     entry .apply   parser dari sebuah fungsi atas reader
++         `Xml.Parsable[T](reader => …)`: fungsi itu dipanggil dengan elemen yang sudah dibuka dan
++         harus mengonsumsinya, sebagaimana `Xml.Parsing#parse` harus.
++     entry .fromDecodable   jembatan dari dunia pohon: mewujudkan satu elemen lalu mendekodenya
++         Pintu darurat satu baris ketika dekoder kustom harus mengalahkan parser langsung hasil
++         derivasi. Dekoder yang dapat berulang (koleksi kustom) mempertahankan semantik
++         pengumpulannya: setiap kemunculan diwujudkan secara terpisah dan didekode bersama
++         sebagai `Fragment` sintetis. Pembacaan ketiadaan dan atribut didelegasikan ke dekoder
++         atas input sentinel yang sama yang akan diberikan derivasi pohon kepadanya.
++     entry .derived   parser langsung hasil derivasi Wisteria untuk case class atau tipe sealed, dibungkus sebagai nominal
++         `given Play is Xml.Parsable = Xml.Parsable.derived`. Parser setiap field di-resolve
++         melalui `Xml.Field`: `Parsable` eksplisit, codec teks, derivasi struktural, atau
++         jembatan atas `Decodable in Xml`, sehingga rekaman bersarang juga diurai secara
++         langsung.
++     entry .staged   parser monomorfik hasil makro untuk case class, lebih cepat daripada `derived`
++         Padanan bertahap (staged) dari `derived`: nilai field disimpan dalam variabel lokal
++         bertipe, elemen anak di-dispatch melalui perbandingan literal `Long` yang di-pack, dan
++         rekaman dibangun dengan pemanggilan konstruktor langsung — tanpa buffer `Array[Any]`,
++         tanpa `Mirror`, tanpa boxing per field. Semantiknya sama dengan `derived`. Memerlukan
++         case class tingkat atas atau yang bersarang dalam objek, dengan satu daftar parameter;
++         sum, kelas lokal metode, dan bentuk lain memakai `derived`.
++     entry .fromField   membungkus `Xml.Parsing` apa pun (seperti `Xml.Field`) sebagai `Parsable` nominal
++     entry .iterable   parser langsung untuk koleksi `Iterable` apa pun, mengumpulkan setiap kemunculan field
++         Mendasari `.fieldCollection`; item-item diurai melalui parser elemen yang diberikan,
++         sehingga produk bersarang diurai secara langsung.
++     entry .declared   `Parsable` dari tipe yang `derives Xml.Direct`
++         Given yang di-resolve melalui instans `Xml.Direct` milik tipe itu di objek
++         pendampingnya.
++     entry .Direct   basis parser hasil generasi, yang menerima reader sebagai pembawa netral
++       entry #parse   membaca melalui `parseCarrier`
++     entry .parseField   memanggil parser nominal pada posisi field dari parser hasil generasi
++         Titik pemanggilan untuk kode hasil generasi, yang capture-nya di-erase: parser dan
++         reader berpindah sebagai `AnyRef` dan kapabilitasnya ditegaskan ulang di sini. Bukan
++         untuk penggunaan tulisan tangan.
++     entry .absentField   memanggil `absent()` milik parser nominal dari parser hasil generasi
++     entry .assemble   membangun produk dari array nilai field, untuk parser hasil generasi
++     entry .wireNames   menerapkan penggantian nama `@name` pada array nama field, untuk parser hasil generasi
++     entry .missing   memunculkan `Xml.Error(Missing)` dan berlanjut dengan sentinel, untuk parser hasil generasi
++     entry .focusing   menjalankan sebuah blok di bawah fokus yang menamai sebuah field, untuk parser hasil generasi
++     entry .childIndex   indeks label sebuah anak di antara kunci field non-atribut sebuah rekaman, atau `-1`
++     entry .repeats   apakah sebuah parser mengumpulkan kemunculan berulang
++     entry .parseElement   mengurai satu kemunculan field berulang, untuk mesin produk hasil derivasi
++     entry .gathered   membangun nilai field berulang dari kemunculan-kemunculan yang terkumpul
++     entry .product   mesin produk hasil derivasi: field, nilai bawaan cadangan, dan konstruktor, sebagai `Xml.Field`
++         Apa yang dibangun `ParsableDerivation.conjunction`: membaca atribut terlebih dahulu,
++         lalu setiap anak berdasarkan nama transmisinya, mengumpulkan field berulang, melewati
++         anak yang tidak dikenal dan duplikat, dan mengisi field yang tidak ada melalui parsernya
++         atau nilai bawaan rekaman. Bukan untuk penggunaan langsung.
++   entry .Field   face per field dari penguraian langsung, dengan cadangan universal
+
+@ 0 28 0 1dc346bc1d9655241d872af64f06e3d3
++         Typeclass yang di-resolve derivasi produk untuk setiap field. Given cadangannya
++         (`field`, diwarisi dari `Xml3`) mencerminkan urutan `.decodable` sehingga format
++         transmisi sebuah field identik pada jalur langsung dan jalur pohon: `Xml.Parsable`
++         eksplisit, codec `Decodable in Text`, derivasi struktural, atau jembatan atas
++         `Decodable in Xml` yang tersisa. `Xml.Field(parsing)` mengadaptasi `Xml.Parsing` apa pun
++         untuk dipakai sebagai parser field.
++     entry .apply   mengadaptasi `Xml.Parsing` sebagai parser field, mempertahankan capture-nya
++   entry .intParsable   parser `Int` langsung: membaca konten langsung dari byte yang di-buffer
++       Salah satu primitif langsung (`.intParsable`, `.longParsable`, `.shortParsable`,
++       `.byteParsable`, `.doubleParsable`, `.floatParsable`, `.booleanParsable`), yang
++       mencerminkan primitif pohon secara persis: elemen yang tidak ada atau berbentuk salah dan
++       nilai yang tidak dapat diurai memunculkan `Xml.Error` (bukan membatalkan) dan berlanjut
++       dengan sentinel nol, sehingga akumulasi di bawah `validate[Xml.Focus]` berperilaku
++       identik pada kedua jalur. `Int`, `Long`, `Double` dan `Boolean` diurai dari byte tanpa
++       mewujudkan `Text`.
++   entry .longParsable   parser `Long` langsung, sebagaimana `.intParsable`
++   entry .shortParsable   parser `Short` langsung, sebagaimana `.intParsable`
++   entry .byteParsable   parser `Byte` langsung, sebagaimana `.intParsable`
++   entry .doubleParsable   parser `Double` langsung, sebagaimana `.intParsable`
++   entry .floatParsable   parser `Float` langsung, sebagaimana `.intParsable`
++   entry .booleanParsable   parser `Boolean` langsung, sebagaimana `.intParsable`
++   entry .fieldCollection   `Xml.Field` untuk koleksi `Iterable` apa pun: mengumpulkan setiap anak bernama sama
++       Dideklarasikan di atas cadangan sehingga koleksi tidak pernah mencapai case
++       `Reflection`-nya (mirror milik `List` sendiri akan menderivasinya sebagai sum). Item-item
++       diurai melalui parser field milik elemen itu sendiri.
++   entry .fieldList   `Xml.Field` untuk `List[T]`, sebagaimana `.fieldCollection`
++   entry .fieldSet   `Xml.Field` untuk `Set[T]`, sebagaimana `.fieldCollection`
++   entry .fieldSeries   `Xml.Field` untuk `Sequence[T]`, sebagaimana `.fieldCollection`
++   entry .ParsableDerivation   derivasi Wisteria untuk `Xml.Field` bagi case class dan tipe sealed
+
+@ 0 7 0 0b61502a8b639bae1db042b81bc2a336
++         Produk menderivasi mesin langsung (`Xml.Parsable.product`) atas nama transmisi,
++         penanda atribut, parser field, dan nilai bawaan dari field-field-nya; sum diderivasi
++         melalui jembatan pohon atas `Decodable in Xml`-nya, karena varian dipilih berdasarkan
++         label elemen. Dicapai melalui `Xml.Parsable.derived` dan cadangan `field`.
++     entry .conjunction   menderivasi parser langsung sebuah produk
++     entry .disjunction   menderivasi parser sebuah sum, dijembatani melalui dekodernya
++   entry .Parsable2   lapisan berprioritas lebih rendah dari objek pendamping `Xml.Parsable`, yang memuat `generated`
+
+@ 0 6 0 16394314a1f537881d8dbe3b535293ee
++         Bukan untuk penggunaan langsung: memuat given `codecs.direct` di bawah `declared` milik
++         objek pendamping itu sendiri, sehingga tipe yang menderivasi `Xml.Direct` memakai codec
++         yang dihasilkannya satu kali.
++     entry #generated   di bawah `import codecs.direct`, parser yang dibangkitkan untuk setiap rekaman yang membutuhkannya
++         Di bawah `declared` milik `Xml.Parsable` sendiri: tipe yang bukan rekaman gagal pada
++         `Inlinable.Generates` dan mengambil jalur derivasi.
++   entry .Printable2   lapisan berprioritas lebih rendah dari objek pendamping `Xml.Printable`, yang memuat `generated`
+
+@ 0 3 0 10fa3d9b446242481ff38495adaff3ed
++         Bukan untuk penggunaan langsung; cerminan `Xml.Parsable2`.
++     entry #generated   di bawah `import codecs.direct`, pencetak yang dibangkitkan untuk setiap rekaman yang membutuhkannya
++   entry .Printable   pencetak langsung untuk sebuah tipe: menulis teks XML ringkasnya tanpa membangun pohon
+
+@ 0 6 0 1167a7284dd00b5104894f5a4ff3ac2e
++         Padanan pencetakan langsung dari `Encodable in Xml`. `write(value, out)` menulis nilai
++         sebagai elemennya sendiri dan `write(value, label, out)` sebagai elemen sebuah field,
++         berlabel, ke dalam `Xml.Out`. Ia dicapai melalui `in[Text over Xml]` dan
++         `in[Data over Xml]` (`Xml1#encodableOverPrinted`) di mana pun pemformatannya ringkas;
++         pemformatan berindentasi tetap ditampilkan melalui pohon. Permukaannya adalah instans
++         eksplisit, `Inlinable.printable[T]`, `derives Xml.Direct` dan `import codecs.direct`.
+
+@ 0 2 0 1d71d6b5549d6cfe0367b196461207e1
++         Pencetak dibangkitkan pada waktu kompilasi untuk rekaman tanpa anotasi `@name` atau
++         `@attribute` dan tanpa namespace; rekaman lain dicetak melalui pohon.
+
+@ 0 23 0 0ce2ee6d528515a81d7859870c5020d2
++     entry .print   teks XML ringkas sebuah nilai, utuh, melalui `Printable`-nya
++     entry .emit   teks sebuah nilai dalam blok-blok sebesar kapasitas `Buffering`, masing-masing diserahkan ke sebuah fungsi begitu penuh
++         Teks dari nilai utuh tidak pernah dibangun. Memerlukan `Xml.Printable` milik nilai itu
++         dan sebuah `Buffering`.
++     entry .fromEncodable   jembatan dari dunia pohon: mengodekan nilai dan menulis pohonnya di tempat
++         Memberi label ulang elemen di tempat ia bersarang, sebagaimana derivasi memberinya
++         label ulang.
++     entry .declared   `Printable` dari tipe yang `derives Xml.Direct`
++     entry .Direct   basis pencetak hasil generasi, yang menerima writer sebagai pembawa netral
++       entry #write   menulis melalui `writeCarrier`, sebagai elemen milik nilai itu sendiri atau sebagai field berlabel
++     entry .writeAscii   menulis markup ASCII dari pencetak hasil generasi
++         Pembantu-pembantu yang dipanggil pencetak hasil generasi (`.writeAscii`, `.writeName`,
++         `.writeLeaf`, `.absent`, `.nodes`, `.some`, `.writeNodes`, `.writeField`): writer
++         berpindah sebagai `AnyRef` dan ditegaskan ulang di sini. Publik karena pencetak hasil
++         generasi di-splice ke dalam modul pengguna; bukan untuk penggunaan tulisan tangan.
++     entry .writeName   menulis sebuah nama dari pencetak hasil generasi
++     entry .writeLeaf   menulis elemen daun: label di sekeliling teks yang di-escape
++     entry .absent   apakah nilai `Optional` tidak ada, dan karenanya tidak menulis elemen
++     entry .nodes   node-node yang disumbangkan field yang dikodekan melalui `Encodable`-nya, diberi label ulang dan diratakan
++     entry .some   apakah sebuah field menyumbangkan node apa pun
++     entry .writeNodes   menulis node-node sebuah field secara ringkas
++     entry .writeField   memanggil `Printable` nominal pada posisi field dari pencetak hasil generasi
++     entry #write   menulis nilai sebagai elemennya sendiri, atau sebagai elemen sebuah field dengan label
++   entry .Direct   pembawa `derives` untuk parser dan pencetak hasil generasi: `case class Play(…) derives Xml.Direct`
+
+@ 0 4 0 01fdfd8a851caff7006a9ca87ff319f8
++         Typeclass bertipe `Self` tidak memiliki parameter tipe, sehingga tidak dapat muncul
++         sendiri dalam klausa `derives`; `Xml.Direct[Play]` memuat `Xml.Parsable` dan
++         `Xml.Printable` hasil generasi milik `Play`, yang dibangkitkan satu kali ke dalam objek
++         pendamping oleh `derived`, dan given `declared` milik `Xml.Parsable` dan
++         `Xml.Printable` di-resolve melaluinya tanpa impor.
+
+@ 0 24 0 100effd1ad394c580b45c45f70d7b825
++         Hanya jalur pembacaan xylophone yang membangun reader.
++     entry .NameEnd   `-1`: sentinel `childWord` untuk tag penutup
++     entry .NameOpaque   `-2`: sentinel `childWord` untuk nama yang tidak dapat di-pack ke dalam `Long`
++     entry #errorTactic   `Tactic[Xml.Error]` dari lokasi pembacaan
++     entry #foci   `Foci[Xml.Focus]` dari lokasi pembacaan
++     entry #attributes   atribut elemen yang baru dibuka, berlaku hingga elemen berikutnya dibuka
++     entry #name   `Xml.Name` hasil resolusi dari elemen yang baru dibuka, melalui binding dalam cakupan
++     entry #nextChild   membuka elemen anak berikutnya dan memberikan namanya, atau `Unset` begitu tag penutup dikonsumsi
++         Data karakter, komentar, bagian CDATA, dan instruksi pemrosesan di antara elemen anak
++         dikonsumsi secara transparan.
++     entry #childWord   nama anak berikutnya yang di-pack ke dalam `Long`, atau `NameEnd` atau `NameOpaque`
++         Untuk parser bertahap (staged), yang membandingkan nama field sebagai konstanta literal;
++         dengan `childWordHigh` untuk word tinggi, dan `childLabel` untuk nama yang tidak dapat
++         di-pack.
++     entry #childWordHigh   word tinggi dari nama anak yang di-pack
++     entry #childLabel   label anak yang baru dibuka oleh `childWord`
++     entry #text   konten teks elemen, dikonsumsi bersama tag penutupnya, atau `Unset` kecuali tepat satu deret teks
++         CDATA tidak dianggap teks di sini, sesuai dengan aturan bentuk dekoder pohon.
++     entry #int   konten yang diurai sebagai `Int` langsung dari byte, dikonsumsi bersama tag penutup, atau `Unset`
++     entry #long   konten sebagai `Long`, sebagaimana `#int`
++     entry #double   konten sebagai `Double`, sebagaimana `#int`
++     entry #boolean   konten sebagai `Boolean`, sebagaimana `#int`
++     entry #skipElement   melewati seluruh subpohon elemen, memvalidasi setiap tag penutup, tanpa membangun apa pun
++     entry #element   mewujudkan elemen sebagai pohon `Xml`, untuk tipe yang hanya memiliki `Decodable in Xml`
++     entry #fault   memunculkan `Xml.Error` dengan sebuah alasan melalui taktik lokasi pembacaan, lalu berlanjut
+
+@ 0 1 0 1bf7526fd025363f19350d5ea5e22009
++ entry .Xml2   lapisan objek pendamping `Xml` yang memuat jalur pembacaan pewujud pohon dan `in[Text over Xml]`
+
+@ 0 16 0 1323f2a75e665dbe0b625ffddcd6d9f1
++       Bukan untuk penggunaan langsung: `object Xml` memperluasnya melalui `Xml1`, sehingga
++       `Xml` mewarisi given-given ini dan given itu di-resolve melalui cakupan implisitnya; given
++       itu dideklarasikan, dan didokumentasikan, di sini. Berada di bawah `Xml1`, sehingga tipe
++       tanpa codec langsung di-resolve di sini persis seperti sebelum penguraian langsung ada.
++   entry #encodableOver   `value.in[Text over Xml]`: teks XML sebuah nilai, melalui pohon
++       Mengodekan melalui `Encodable in Xml` dan menampilkan di bawah `Xml.Formatting` dalam
++       cakupan, sebagaimana `show`. `Xml1#encodableOverPrinted` mengalahkannya bila nilai itu
++       memiliki `Xml.Printable` dan pemformatannya ringkas.
++   entry #encodableOverData   `value.in[Data over Xml]`: teks yang sama sebagai byte, dalam `Codepage` yang ada dalam cakupan
++   entry #aggregableIn   `source.read[T in Xml]` dari byte: mengurai pohon dan mendekodenya dalam satu langkah
++       Singkatan untuk `source.read[Xml].as[T]` bagi `T` apa pun yang memiliki
++       `Decodable in Xml`; stream diurai begitu datang; deklarasi di awal dibuang. Memerlukan
++       konteks penguraian, `Tactic[Parse.Error]`, `Tactic[Xml.Error]` dan `Buffering`. Bila `T`
++       memiliki `Xml.Parsable`, `Xml1#aggregableParsed` menang dan tidak ada pohon yang dibangun.
++   entry #aggregableInText   `text.read[T in Xml]`: sebagaimana `#aggregableIn`, dari teks

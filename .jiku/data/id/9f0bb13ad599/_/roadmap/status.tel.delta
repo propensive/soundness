@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 3 0 1d978083cec1800a1c94c46973a8700a
++   status done
++   done  #2530 (2026-11-20)
++   baseline  lib/sigillate: Jws, Jwe, Jwk, dan Jwt, dengan komponen `http` dan `server`; 95 tes, yang mengambil vektornya dari RFC 7515 §A.1–A.7, RFC 7516 §A.1–A.5, RFC 7517, RFC 7638, dan RFC 8037; `↯/s.147.1`; doc/en/modules/jose.md (2026-11-20)
+
+% 1 2 0 09bdf54590857d591a8545cb3ee491cd
+
+@ 0 1 0 049ddac88d5f34260c7a028bfdb08cf5
++   baseline  lib/chatelaine: WebAuthn.registration/register dan authentication/authenticate, atestasi `none` dan `packed`, dengan komponen `server`; seremoni registrasi dan autentikasi dari vektor tes spesifikasi W3C (§16.2–16.11) lulus, demikian pula seremoni yang diskrip terhadap autentikator perangkat lunak di kode sumber tes; belum ada autentikator virtual peramban yang digerakkan; `↯/s.148.1`; doc/en/modules/webauthn.md (2026-11-20)

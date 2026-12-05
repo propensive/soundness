@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 13 0 1d0d77212c0b2e9304a57f77e98950f1
++ column  Kode
++ column  Alasan
++ column  Makna
++ column  Pesan
++ column  Penyelesaian
++ row  `↯/s.73.6.1`  `CouldNotParseTime`  Sebuah nilai waktu pada baris itu tidak dapat diurai.  `↯/s.73.6.1 the timezone could not be parsed at line 42: could not parse time 25:00`  Perbaiki berkas TZDB sumbernya atau gunakan salinan lain.
++ row  `↯/s.73.6.2`  `UnexpectedRule`  Sebuah baris `Rule` muncul di tempat yang tidak diharapkan parser.  `↯/s.73.6.2 the timezone could not be parsed at line 42: unexpected rule`  Pastikan berkas mengikuti struktur TZDB yang terdokumentasi.
++ row  `↯/s.73.6.3`  `UnexpectedLink`  Sebuah baris `Link` muncul pada posisi yang tidak terduga.  `↯/s.73.6.3 the timezone could not be parsed at line 42: unexpected link`  Pastikan berkas mengikuti struktur TZDB yang terdokumentasi.
++ row  `↯/s.73.6.4`  `UnexpectedZoneInfo`  Sebuah baris informasi zona muncul di tempat yang tidak semestinya.  `↯/s.73.6.4 the timezone could not be parsed at line 42: unexpected zone info`  Pastikan berkas mengikuti struktur TZDB yang terdokumentasi.
++ row  `↯/s.73.6.5`  `UnparsableDate`  Sebuah field tanggal pada baris itu tidak dapat diurai.  `↯/s.73.6.5 the timezone could not be parsed at line 42: the date could not be parsed`  Perbaiki baris yang bermasalah.
++ row  `↯/s.73.6.6`  `BadZoneInfo`  Sebuah baris informasi zona memiliki konten yang tidak valid secara struktural.  `↯/s.73.6.6 the timezone could not be parsed at line 42: bad zone information: [ Elsinore Hamlet Yorick ]`  Pastikan jumlah dan urutan kolom pada baris itu benar.
++ row  `↯/s.73.6.7`  `BadName`  Sebuah nama (zona atau aturan) tidak valid secara sintaksis.  `↯/s.73.6.7 the timezone could not be parsed at line 42: the name verona/Juliet! is not valid`  Gunakan hanya karakter yang diizinkan oleh sintaksis TZDB.
++ row  `↯/s.73.6.8`  `NoTzdbFile`  Berkas TZDB yang disebut tidak dapat ditemukan di classpath.  `↯/s.73.6.8 the timezone could not be parsed at line 0: the zonefile europe could not be found on the classpath`  Pastikan sumber daya TZDB dibundel di classpath; distribusi Aviation menyediakannya.

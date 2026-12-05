@@ -1,0 +1,684 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1db213c190fed19215fd6243300d601f
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1ac7afa3d9bd82550a707a3898a19b3f
++ info   paket payung: satu `import soundness.*` menjangkau setiap pustaka Soundness
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 5 0 008b538b5ff63612125fabab9b2b446c
++     _Soundness_ adalah keluarga yang terdiri dari jauh lebih dari seratus pustaka, masing-masing
++     dalam paketnya sendiri (`gossamer` untuk teks, `galilei` untuk sistem berkas, `jacinta` untuk
++     JSON, …), dan `soundness` adalah paket yang menghimpun semuanya. Sebuah program menulis satu
++     impor wildcard lalu menyebut apa pun yang dibutuhkannya, dari pustaka mana pun, tanpa perlu
++     tahu dari pustaka mana nama itu berasal:
+
+% 2 1 0 1f27894bfa5ee96700974cf2315ab044
+
+% 3 1 0 07d03e053d6dbfa412e64f480fa525ea
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 1411f34d13fb367d1e0236b786102c0b
+
+% 0 1 0 0d23fdfe469a9fb009d07926302e05d2
+
+% 0 1 0 1ea7b92cf800b6e9050c075d7a5aa5a4
+
+% 0 1 0 160d215c046410ab0b4670a71dceb6ad
+
+% 1 1 0 1ad70419275fbe121262246c7ad0e029
+
+@ 0 10 0 109e7b7d381ebf8d195aca70c8bdb572
++     Paket ini hampir tidak memuat apa pun miliknya sendiri. Setiap pustaka memiliki, di setiap
++     komponennya, sebuah berkas bernama `soundness_<library>_<component>.scala` yang meng-`export`
++     nama-nama publik komponen itu ke dalam `package soundness`, sehingga payung itu tumbuh
++     seiring komponen-komponen yang ada di classpath: program yang bergantung pada `galilei.jvm`
++     melihat backend sistem berkas galilei di dalamnya, dan program yang tidak bergantung padanya
++     tidak melihatnya. Penerus-penerus ini didokumentasikan di tempat mereka didefinisikan, di
++     halaman masing-masing pustaka — `Classloader` di halaman hellenism, `Json` di halaman
++     jacinta — dan tidak di sini. Halaman ini hanya mendokumentasikan apa yang *dideklarasikan*
++     payung itu sendiri: segelintir penerus yang ditulis tangan yang tidak dapat dinyatakan oleh
++     sebuah `export`, alias-alias koleksi, dua tipe anotasi, `explainMissingContext` yang bersifat
++     catch-all, dan titik masuk `repackage`.
+
+@ 0 10 0 0503dd47d3c1b0171be895e5f5e242e2
++     **Paket pilihan.** Given yang memilih sebuah implementasi — strategi penanganan galat, sebuah
++     classloader, sebuah code page, sebuah format log, sebuah backend sistem berkas — tinggal di
++     sebuah paket kecil yang dinamai menurut perannya: `strategies`, `classloaders`, `codepages`,
++     `logFormats`, `filesystemBackends`. Payung itu mencerminkan masing-masing sebagai `package`
++     dengan nama yang sama, dan blok-blok bernama sama dari pustaka yang berbeda bergabung,
++     sehingga `soundness.construables` memuat given-given `Construable` dari jacinta, xylophone,
++     honeycomb, caesura, dan selusin lainnya, dan `soundness.wasiApis` memuat given dari setiap
++     pustaka yang memiliki backend WASI. Jalur melalui payung dan jalur melalui pustaka merujuk
++     given yang sama: `import soundness.monthFormats.englishMonths` dan `import
++     aviation.monthFormats.englishMonths` dapat saling menggantikan.
+
+@ 0 7 0 1eaa53881dd3ea8014c4656499ec1423
++     Given dari paket pilihan selalu **diimpor berdasarkan nama**, karena `import strategies.*`
++     tidak mengimpor given: wildcard Scala hanya memilih anggota biasa, dan sebuah given
++     membutuhkan namanya sendiri atau selektor `given`. Selain itu, given yang diimpor ke dalam
++     cakupan leksikal mengungguli given mana pun di objek pendamping, dan itulah yang memungkinkan
++     sebuah paket pilihan menimpa bawaan sebuah pustaka. Karena itu `import soundness.*` sendiri
++     tidak membawa pilihan apa pun ke dalam cakupan — dengan satu pengecualian yang disengaja,
++     `explainMissingContext`, yang merupakan `implicit def` gaya lama justru agar wildcard
++     menyertakannya.
+
+@ 0 5 0 15d4e9f0dccd02c11e5356472f4f7c41
++     **Nama yang ditinggalkan.** Tipe dan term tinggal di namespace yang terpisah, sehingga tipe
++     `via` dan metode `via` dapat hidup berdampingan; tetapi dua pustaka yang mengekspor satu
++     *term* (atau satu *tipe*) yang sama ke dalam `package soundness` tidak menjadi overload —
++     kompiler mempertahankan satu dan diam-diam membuang yang lain. Setiap bentrokan seperti itu
++     telah diputuskan, dan yang kalah dicapai melalui paketnya sendiri, tempat ia mempertahankan
++     namanya:
+
+% 0 1 0 1b6bea430224b167173b77cbfa415e01
+
+@ 0 15 0 192a359268eec99603e43374202f6470
++     column  Nama
++     column  Di dalam payung
++     column  Capai yang lain sebagai
++     row  `Channel`  WebSocket milik perihelion  `anticipation.Channel` (kanal piksel)
++     row  `Completion`, `Completions`  milik exoskeleton  `harlequin.Completion`, `prophesy.Completion`
++     row  `Fragment`  milik honeycomb  `harlequin.Fragment`
++     row  `Descriptor`  OCI milik embarcadero  `hallucination.Descriptor`
++     row  `Diagnostic`  milik harlequin  `frontier.Diagnostic`
++     row  `Message`  milik fulminate  `perihelion.Websocket.Message` (sebuah frame WebSocket)
++     row  `Tag`  tag HTML milik honeycomb  `probably.Tag`, `xylophone.Tag`
++     row  `Attributive`, `Renderable`  milik honeycomb  `xylophone.Attributive`, `xylophone.Renderable`
++     row  `Universe`, `Classfile`  milik anthology, milik mandible  `degustation.Universe`, `degustation.Classfile`
++     row  `as`  dekode milik distillate  `scintillate.as` (body permintaan)
++     row  `teletype`  tampilan milik escapade  `delicious.teletype`
++     row  `Kelvin(…)` sebagai `apply`  `apply` deindexing milik rudiments  `import quantitative.*`
+
+% 1 1 0 1fe05398f31a392a1e01412394c85d10
+
+@ 0 8 0 155650acff16a34118650e7be0c1ea5f
++     Beberapa nama tidak ada karena alasan lain: sebuah `export` tidak dapat meneruskannya dengan
++     setia. `Scribe`/`scribe` dan `Surveyor`/`survey` milik rudiments, serta `Region` dan `Slate`
++     milik zephyrine, dicapai langsung dari `rudiments` dan `zephyrine`; `wsClient` dan
++     `wsSessional` milik perihelion diimpor berdasarkan nama dari `perihelion`. Definisi yang
++     sengaja dijauhkan dari payung membawa anotasi `unexported` di kode sumbernya, dan halaman
++     setiap pustaka menyebutkan nama-namanya yang tidak diekspor. Tipe-tipe elemen MathML berada
++     di dalam `Mathml` alih-alih di tingkat teratas, sehingga `import soundness.Mathml.*`
++     memberikan nama-nama elemen polos di tempat MathML ditulis dengan tangan.
+
+@ 0 3 0 052eca2412609c460d0a286f753eaa7d
++     Ada satu pembayangan yang patut diketahui: `System` milik ambience diekspor, sehingga di
++     bawah `import soundness.*` sebuah `System` polos adalah milik Soundness, dan milik JDK harus
++     ditulis `java.lang.System` (untuk `System.nanoTime`, `System.arraycopy`, …).
+
+@ 0 3 0 1834630768f344ab010764d96f42bec5
++     **Mengapa sebagian penerus ditulis tangan.** Penerus `export` yang disintesis adalah metode
++     biasa, dan sebagian definisi tidak selamat dalam perjalanan itu, sehingga payung
++     mendeklarasikannya ulang, masing-masing mendelegasikan ke aslinya di pustakanya:
+
+@ 0 15 0 1d44b880508c497410578124839d3134
++     - `export` atas metode ekstensi yang *di-overload* hanya meneruskan satu overload, sehingga
++       `thru`, `till`, `tabulate`, dan `each` untuk interval dideklarasikan di sini, setiap
++       overload dalam satu unit kompilasi;
++     - ekstensi yang bukti typeclass-nya berupa klausa `using` dependen di posisi terdepan —
++       kelompok deindexing `apply`, `at`, `defines`, `confine`, `pick`, `unsafeAttested`, bersama
++       `define`, `omit`, `keep`, dan `skip` — membutuhkan klausa itu agar summon yang gagal
++       menyingkirkan kandidatnya, dan sebuah penerus tidak dapat membawanya;
++     - penerus kehilangan penghalusan beranotasi capture, sehingga `via` dan `accepting` milik
++       zephyrine, `throwUnsafely` milik contingency, dan keempat given `httpServers` milik
++       scintillate ditulis lengkap dengan set capture-nya;
++     - `export` atas sebuah objek adalah sebuah `def`, prefiks tak stabil yang membuat tipe opaque
++       menjadi transparan, sehingga objek-objek pendamping koleksi diteruskan sebagai `val` stabil
++       di samping alias tipe berparameter (`List`, `Sequence`, `Set`, `Map`, `Chain`);
++     - `export` atas sebuah case class membawa proksi konstruktornya, sebuah term, sehingga
++       `assign` dan `attribute` hanya berupa alias tipe, dan nama-nama term-nya diserahkan kepada
++       anamnesis dan galilei.
+
+@ 0 6 0 053af8d316cfaf4c12acf92ee06ec896
++     **Bagaimana dokumentasi diorganisasi.** Setiap paket memiliki halamannya sendiri, yang
++     dinamai menurut paket itu; nama yang dicapai melalui `soundness` didokumentasikan di halaman
++     paket yang mendefinisikannya, dan halaman setiap pustaka menyebutkan apa yang disumbangkan
++     setiap komponennya, paket pilihan mana yang dicerminkannya ke dalam payung, dan given mana
++     yang diimpor berdasarkan nama. Halaman ini memiliki sebuah entri untuk setiap deklarasi milik
++     payung itu sendiri, dan untuk dua paket pilihan yang given-givennya dideklarasikan di sini
++     alih-alih diekspor.
+
+% 0 1 0 1fc842fa91f423f6194eba67aa7a2420
+
+% 0 1 0 13c80a33ef99f3ba0c85db502606332c
+
+% 0 1 0 07e938e88f794de21ee4aef72c4e5da2
+
+% 0 1 0 1dc77c0a102f9b9615298ea68f15e5ec
+
+@ 0 8 0 0d748645130d011b08255a6e39cf8254
++ entry .List   list berantai opaque `proscenium.List`, dengan objek pendampingnya sebagai nilai stabil
++     `type List[+element] = proscenium.List[element]` dan `val List = proscenium.List`: list
++     Soundness, yang didokumentasikan di halaman proscenium, sebagaimana dinamai oleh payung. Tipe
++     itu adalah alias berparameter, karena alias polos atas konstruktor opaque tidak dapat
++     ditembus (`::`, `CanEqual`, dan metode-metode ekstensi akan memperlakukannya sebagai `List`
++     yang berbeda); dan objek pendampingnya adalah sebuah `val` alih-alih `def` hasil `export`,
++     karena anggota objek pendamping yang dipilih melalui prefiks `def` melihat sisi kanan tipe
++     opaque itu dan membuka seluruh API pustaka standar. `Nil`, `::`, dan `#::` diteruskan di
++     sampingnya.
+
+% 2 1 0 1d5458575237339e0b6192668054763e
+
+% 3 1 0 1ba0ccdc08437c4b0602f78537064c92
+
+% 0 1 0 01ed19fed8a88b98057ae194a159bfd5
+
+% 0 1 0 1a2f01312c8454d91137e5ff1bb475d1
+
+% 1 1 0 1c5c4fcaef4011461409f42f2de5e821
+
+@ 0 2 0 0f712a82afe1aaf30255142b969231b3
++     List yang dibangun dari koleksi pustaka standar adalah `List.from(xs)`, bukan `xs.to[List]`,
++     yang pada receiver stdlib mencapai `to` milik Scala sendiri dan gagal karena tidak ada
++     factory.
+
+@ 0 5 0 078e1935f7885ee811241073ea0350f6
++ entry .Sequence   urutan berindeks opaque `proscenium.Sequence`, dengan objek pendampingnya sebagai nilai stabil
++     `type Sequence[+element] = proscenium.Sequence[element]` dan `val Sequence =
++     proscenium.Sequence`: sebuah `Vector` imutabel di balik tipe opaque, sebagaimana
++     digambarkan halaman proscenium. Diteruskan sebagai alias berparameter dan `val` stabil
++     karena alasan yang sama dengan `List`.
+
+% 2 1 0 00b717e417ffaf26110da6700f447778
+
+% 3 1 0 1a7495fb577f9dd91bcf3e6c76edba7a
+
+% 5 1 0 1a6908132ae54f4b04243fac558fdc41
+
+% 0 1 0 1ee0190c84e7cd800c449cbed5d20051
+
+% 1 1 0 1e458d3b85a3cc8e1575b92ebed5826c
+
+@ 0 4 0 0dde3ee6e89b5ca205ca1edc6487460c
++ entry .Set   set hash opaque `proscenium.Set`, dengan objek pendampingnya sebagai nilai stabil
++     `type Set[element] = proscenium.Set[element]` dan `val Set = proscenium.Set`, diteruskan
++     sebagai alias dan `val` stabil karena alasan yang sama dengan `List`. Sebuah `Set` bersifat
++     `Reshapable` tetapi tidak memiliki urutan yang stabil, sehingga ia tidak dapat di-`sort`.
+
+@ 0 5 0 0a5ebff2da2aaa770652fd051598ffcd
++ entry .Map   map hash opaque `proscenium.Map`, dengan objek pendampingnya sebagai nilai stabil
++     `type Map[key, +value] = proscenium.Map[key, value]` dan `val Map = proscenium.Map`,
++     diteruskan sebagai alias dan `val` stabil karena alasan yang sama dengan `List`.
++     `map.confine(key)`, `map(key)`, `map.define(key, value)`, dan `map.omit(key)` adalah
++     ekstensi deindexing milik payung.
+
+% 2 1 0 1dd28fc07ae889150132fb540e89861f
+
+% 3 1 0 1c1bed034ffe626203a924908af8295b
+
+% 5 1 0 1f21e0fb0c508d94064fdff9c530322e
+
+% 6 1 0 15529da984c51c1011b8100801ae3ba3
+
+% 7 1 0 0fa034f4c263ac3f006dd7c9d12a0513
+
+@ 0 5 0 1b7dc9a57d807a2e1de50f1a4cb07b2a
++ entry .Chain   urutan malas opaque `proscenium.Chain`, dengan objek pendampingnya sebagai nilai stabil
++     `type Chain[+element] = proscenium.Chain[element]` dan `val Chain = proscenium.Chain`:
++     sebuah `LazyList` di balik tipe opaque, diteruskan sebagai alias dan `val` stabil karena
++     alasan yang sama dengan `List`. `keep` dan `skip` malas miliknya tinggal di objek
++     pendampingnya, dan `keep` serta `skip` milik payung sendiri dibentuk sedemikian rupa
++     sehingga receiver `Chain` tetap mencapainya.
+
+@ 0 5 0 1facdda4504812290b96edeb704db533
++ entry .infer   `infer[context]`: men-summon nilai kontekstual di lokasi ekspansi inline
++     `transparent inline def infer[context]: context = summonInline[context]`, dideklarasikan di
++     payung agar kode yang ditulis dengan `import soundness.*` memiliki ejaan yang sama dengan
++     milik proscenium. Di dalam metode inline, pencarian terjadi di tempat metode itu diekspansi,
++     bukan di tempat ia didefinisikan; `summon` adalah bentuk non-inline-nya.
+
+@ 0 7 0 082797ce229aa68a1a18215ef8aeae99
++ entry .explainMissingContext   menjelaskan setiap pencarian implisit yang gagal, dibawa masuk oleh `import soundness.*`
++     Bentuk payung dari catch-all milik frontier, `frontier.context.explainMissingContext`. Ia
++     menjadi kandidat dalam setiap pencarian implisit; ketika sebuah pencarian gagal, kompiler
++     melaporkan pohon yang ditampilkan berisi kandidat-kandidat yang dicoba, apa yang dibutuhkan
++     masing-masing, dan instans mana di classpath yang akan memenuhinya, sebagai pengganti
++     pesannya sendiri yang singkat. Ketika pencarian akan berhasil tanpanya, ia menyingkir dan
++     tidak menyumbangkan apa pun, sehingga ia tidak pernah mengubah instans mana yang dipakai
++     sebuah program.
+
+% 2 1 0 0d68f2da6f39c8281aea57d204f30184
+
+% 3 1 0 1eb3c5d85c95e3591b3497e278632098
+
+% 0 1 0 12921236bce385d40855562298c83f0e
+
+% 1 1 0 1ce8b8e2cc9e49dd052da87a9b8e52e8
+
+@ 0 5 0 1c568bb050982a781591a1f3f59cdab9
++     Ia adalah `transparent inline implicit def` gaya lama alih-alih sebuah `given`, karena impor
++     wildcard mengecualikan given dan yang satu ini harus berada dalam cakupan bagi siapa pun yang
++     menulis `import soundness.*`. Ia dianotasi `@scala.annotation.internal.diagnostic`, yang
++     dihormati oleh kompiler Proscala; halaman frontier menjelaskan batas-batasnya dan
++     bentuk-bentuk pohonnya.
+
+@ 0 3 0 11e92bcc2ac0b75c1d150d4d557f3cec
++ entry .repackage   titik masuk `@main` milik repackager burdock: `java -cp app.jar soundness.repackage`
++     Titik masuk baris perintah, di dalam paket `soundness` agar dapat diluncurkan dengan nama
++     lengkap yang dibawa oleh setiap aplikasi Soundness:
+
+% 0 1 0 04b53e90373db9ee0dcbb0c2bab35fe3
+
+% 0 1 0 131a1acda8fe5890080ba4c51a9b9971
+
+% 1 1 0 08f7cc58abbb6dca1d9632309e2fd5cd
+
+@ 0 3 0 1b370e4a62f24f2c1aaf9295df56de63
++     Ia meneruskan argumen-argumennya, sebagai `List[Text]`, ke `burdock.repackage`, yang menulis
++     ulang JAR aplikasi yang sedang berjalan di tempat, dengan mengeksternalisasi
++     dependensi-dependensinya yang diterbitkan; halaman burdock menjelaskan argumen dan
++     outputnya.
+
+@ 0 6 0 0d82d376197d09ee04a32dd17d0918d6
++ entry .assign   anotasi `@assign(layer)` milik stratiform, diteruskan sebagai tipe saja
++     `type assign = stratiform.assign`: anotasi field yang menempatkan field sebuah case class di
++     dalam sebuah lapisan skema TEL, sebagaimana digambarkan halaman stratiform. Ia adalah alias
++     tipe alih-alih `export`, karena mengekspor kelas itu juga akan mengekspor proksi
++     konstruktornya, sebuah term `assign`, yang akan menyembunyikan metode `assign` milik
++     anamnesis; anotasi `@assign(…)` terbaca sama dengan cara mana pun.
+
+% 2 1 0 014572436a4986eb154e88c593d9552c
+
+% 3 1 0 11cce612f15effe81e9ff5e6ace44106
+
+% 0 1 0 19bfc4712dbfb1a2148c364ad3079f76
+
+% 0 1 0 1f9ac28a530652d90ffc8d9231c55124
+
+% 1 1 0 1cf7f8ffbe45ff4519ec94c093e0a0b0
+
+@ 0 6 0 1ccbfd64dc4c8501039edc772535c03e
++ entry .attribute   anotasi `@attribute` milik xylophone, sebagai tipe; term-nya milik galilei
++     `type attribute = xylophone.Xml.attribute`: anotasi yang menandai field sebuah case class
++     sebagai atribut XML alih-alih elemen anak. Ia adalah alias tipe alih-alih `export`, karena
++     galilei dan tarantula sudah mengekspor sebuah *term* bernama `attribute` ke dalam payung
++     (membaca atribut diperluas sebuah path, atau atribut sebuah elemen), yang akan bertabrakan
++     dengan objek pendamping case class itu; sebuah anotasi hanya membutuhkan tipenya.
+
+% 2 1 0 16da3c51bf20479d1f2c8b988d1173c4
+
+% 3 1 0 0f823ecd35b01a7d12b0bc9d96343149
+
+% 0 1 0 045ceb6de96059cf17c04afedd43b60d
+
+% 1 1 0 19acb75380c33efa083d5bad022668bc
+
+@ 0 7 0 0d7bf49eee93caa50570c13229d582c9
++ entry .thru   `start thru end`: interval di antara dua ordinal, ujung akhir termasuk, terkurung jika kedua ujungnya terkurung
++     `Ter thru Sen` adalah interval `Ter`, `Quat`, `Quin`, dan `Sen`. Ada dua overload, keduanya
++     dideklarasikan di payung: atas `Ordinal` polos hasilnya adalah `Interval` polos, dan atas
++     dua ordinal yang terkurung pada nilai yang sama (`Ordinal in form`) hasilnya adalah
++     `Interval in form`, yang setiap ordinalnya membaca nilai itu secara total. Keduanya
++     dideklarasikan di sini alih-alih diekspor dari denominative karena sebuah `export` hanya
++     meneruskan satu overload, dan receiver `Ordinal` polos kemudian akan ditawari overload yang
++     terkurung lalu gagal.
+
+% 2 1 0 09adc7dc5bfc1a1a0d062f6a5f03f247
+
+% 3 1 0 1b48bb1f32a3fc5c0b2c407213f78f92
+
+% 0 1 0 0fd6950ebf8822c90139575f9997b12f
+
+% 1 1 0 12ab99a5f4e041c91dca18df18ddee2d
+
+@ 0 4 0 1f9bdf784bbf10ee087ed62d821eb97c
++ entry .till   `start till end`: interval di antara dua ordinal, ujung akhir tidak termasuk, terkurung jika kedua ujungnya terkurung
++     `Ter till Sen` adalah `Ter`, `Quat`, dan `Quin`; `Sec till Sec` kosong. Seperti `thru`,
++     kedua overload — polos dan terkurung — dideklarasikan bersama di payung, karena sebuah
++     `export` hanya akan meneruskan satu.
+
+@ 0 6 0 1694799cd12ffffd11363a2c547e845a
++ entry .tabulate   `xs.tabulate { i => … }`: sebuah `Sequence` berisi satu elemen per ordinal dari sebuah nilai atau interval
++     Padanan pengumpul dari `each`: membangun sebuah `Sequence` dengan satu elemen per posisi,
++     secara berurutan. Ada tiga overload, dideklarasikan bersama di payung karena alasan yang sama
++     dengan `thru`: atas nilai `Countable`, lambda menerima `Ordinal in value.type`, sehingga
++     pembacaannya atas nilai itu polos; atas `Interval` polos, ia menerima `Ordinal` polos; atas
++     `Interval in form`, sebuah `Ordinal in form`. Masing-masing mendelegasikan ke
++     `denominative.tabulate`.
+
+% 2 1 0 1880c967d758dd5c1b4f264f577117b0
+
+% 3 1 0 0aa22d41fc34640f03054059b855fa9a
+
+% 5 1 0 136b082868d7a2aa097853d9bf2f0997
+
+% 0 1 0 16ef06ec0a46527c08432d64a386e767
+
+% 1 1 0 0f9ef1d86bc0edfe03e0faa3de45675c
+
+@ 0 9 0 033400a6c2a7cff111e67a5d163477f6
++ entry .each   `interval.each { i => … }`: mengunjungi setiap ordinal sebuah interval, secara berurutan
++     Payung mendeklarasikan dua overload interval dari `each` di samping `each` koleksi yang
++     diekspornya dari rudiments: atas `Interval` polos lambda menerima sebuah `Ordinal`, dan atas
++     `Interval in form` yang terkurung ia menerima `Ordinal in form`, sehingga pembacaan di
++     dalamnya bersifat total. Semuanya harus berbagi satu cakupan — dua definisi tingkat teratas
++     dengan satu nama di `package soundness` tidak menjadi overload, dan salah satunya diam-diam
++     dibuang — dan overload yang terkurung harus berada di samping yang polos, atau yang polos
++     menang untuk receiver yang terkurung dan melucuti brand-nya tanpa galat. Bentuk koleksinya,
++     `xs.each { x => … }`, didokumentasikan di halaman rudiments.
+
+% 2 1 0 153b3d3649416408196da30b52bc4f27
+
+% 3 1 0 19bba5ce688cc672029f37f307b43b45
+
+% 0 1 0 161651618b79a789158fce49c3020b76
+
+% 0 1 0 0552678106cff1b81283dcaf10ddd11d
+
+% 1 1 0 0ad4724f5a7c13b40d1558b0f8946e14
+
+@ 0 9 0 1d45363e228532f700af66460a323ed0
++ entry .apply   `xs(index)`: elemen pada sebuah indeks, polos untuk indeks yang terkurung dan `Optional` untuk lainnya
++     Pembacaan deindexing universal untuk nilai apa pun yang memiliki instans `Applicable` —
++     koleksi berdasarkan `Ordinal`, `Map` berdasarkan kunci, `Text` berdasarkan `Ordinal` —
++     dideklarasikan ulang di sini alih-alih diekspor, karena buktinya berupa klausa `using`
++     dependen di posisi terdepan yang tidak dapat dibawa sebuah penerus. Ia mendelegasikan secara
++     inline ke `rudiments.apply`, sehingga indeks bertipe `Operand in xs.type` (dari `confine`,
++     `pick`, `each`, …) membaca elemen secara polos dan indeks lain apa pun diperiksa, sehingga
++     menghasilkan sebuah `Optional`. Overload kedua membaca array beku bertipe `& Sized[n]`
++     dengan ordinal literal, diperiksa terhadap `n` saat kode dikompilasi. Halaman rudiments
++     memuat uraian lengkapnya.
+
+% 2 1 0 112d22a355f79f5c033fb41a8ff74223
+
+% 3 1 0 0393554810a2c50a123a191180104efc
+
+% 5 1 0 14f679673800de550134491034f80566
+
+% 0 1 0 148f7bab0c2baa491d476cf8cc91a95d
+
+% 0 1 0 123c90370b7f934f053a53c5a0039953
+
+% 1 1 0 0149e2b7178398530a10c24f23e59ace
+
+@ 0 4 0 1178d2323c6133bf140fd133c730e7fc
++ entry .at   `xs.at(index)`: pembacaan yang sama dengan `xs(index)`, polos untuk indeks yang terkurung dan `Optional` untuk lainnya
++     Identik dengan `apply`, dideklarasikan ulang di payung bersamanya dan mendelegasikan ke
++     `rudiments.at`; dipertahankan untuk kode yang mengeja akses posisional `xs.at(Sec)` dan
++     akses berkunci `map.at(key)`.
+
+@ 0 4 0 152b5822d57a6b740c71fa1adae7f186
++ entry .defines   `xs.defines(index)`: apakah sebuah indeks atau kunci terdefinisi untuk sebuah nilai
++     Benar ketika instans `Applicable` milik nilai itu memuat indeks tersebut: ordinal di dalam
++     bentangan sebuah koleksi, atau kunci yang ada di dalam sebuah `Map`. Dideklarasikan ulang di
++     payung bersama anggota lain kelompok deindexing, dengan badan satu barisnya diduplikasi
++     alih-alih didelegasikan.
+
+@ 0 5 0 173813604391eafe13ccab6fb6caeaa3
++ entry .confine   `xs.confine(index)`: memeriksa sebuah indeks terhadap sebuah nilai dan mengembalikannya dengan brand nilai itu
++     `Unset` jika indeks tidak terdefinisi untuk nilai itu, dan jika terdefinisi, indeks itu
++     sendiri bertipe `Operand in xs.type`, sehingga `xs(i)` berikutnya polos dan tidak memeriksa
++     apa pun lagi. Bekerja untuk kunci maupun ordinal. Dideklarasikan ulang di payung bersama
++     anggota lain kelompok deindexing.
+
+% 2 1 0 0a69ac665b168dac0f60c7859eb0aabb
+
+% 3 1 0 19467f19d12a97791cf4ae1fa3af3587
+
+% 5 1 0 0a63bf4f20e90a390ec170ebe81048b6
+
+% 6 1 0 0e9e786f724e62d31b38f7bbed843f38
+
+% 7 1 0 11d3f7a712ac1de5042ab5324ddb80b2
+
+@ 0 4 0 0f9b2944b23b47330eb03233f88a82d6
++ entry .pick   `xs.pick(index) { i => … }`: memeriksa sebuah indeks dan menjalankan lambda dengan indeks itu terkurung, atau menghasilkan `Unset`
++     Bentuk gabungan dari `confine` dan `let`: lambda menerima indeks bertipe `Operand in
++     xs.type`, sehingga pembacaannya atas `xs` polos, dan hasilnya `Optional`, yaitu `Unset`
++     ketika indeks tidak terdefinisi. Dideklarasikan ulang di payung bersama anggota lain
++     kelompok deindexing.
+
+% 2 1 0 1882bca90340f1271d5d8411fdfcde9b
+
+% 3 1 0 089403dade3bbb32091b5b789207fc3a
+
+% 5 1 0 13c41bfc069f06ca1311ab8bba544ce8
+
+% 0 1 0 071c6ed34526443800e7693becbb5d88
+
+% 1 1 0 12ae67c410a162c302a71da2584a3f2d
+
+@ 0 7 0 166762606bb1a6260b0c1a19ab194671
++ entry .unsafeAttested   memberi brand pada sebuah indeks, atau interval, sebagai sah untuk sebuah nilai berdasarkan jaminan pemanggil
++     `xs.unsafeAttested(index)` adalah `confine` tanpa pemeriksaan, yang langsung mencetak
++     `Operand in xs.type`; `xs.unsafeAttested(index) { i => … }` membatasi atestasi itu pada
++     sebuah lambda; dan `interval.unsafeAttested(xs)` memberi brand pada sebuah `Interval` sebagai
++     `Interval in xs.type`. Setiap bentuk menerima token `Unsafe` yang di-erase, sehingga
++     panggilannya berada di dalam `unsafely`, dan setiap panggilan membawa komentar yang menyebut
++     konstruksi yang membuktikan batasnya. Dideklarasikan ulang di payung bersama anggota lain
++     kelompok deindexing.
+
+% 2 1 0 0e5a676a895e3c8b1169f4cb608a62b6
+
+% 3 1 0 09c8b47f128664fe0b7cbfa99e5856c8
+
+% 0 1 0 11ffb27e0432af721657799d6bedaaa1
+
+% 0 1 0 1ee937620fd36ed00be4b497beef38db
+
+% 0 1 0 04533c7bf32cb0ae13438b2019f825fc
+
+% 0 1 0 1f4851f735ca7cdf1d5f6948c7c02ac4
+
+% 1 1 0 10cd1a69ef614cbe000df8a84294e013
+
+@ 0 5 0 02d835c8cb8d3612059e2466926bff48
++ entry .define   `xs.define(index, value)`: salinan sebuah kontainer dengan satu posisi atau kunci ditetapkan
++     Melalui instans `Definable` milik receiver: `xs.define(Sec, 9)` pada sebuah `Sequence`,
++     `map.define(key, value)` pada sebuah `Map`. Ordinal di luar jangkauan membiarkan kontainer
++     tidak berubah, dan kunci yang tidak ada menambahkan sebuah entri. Dideklarasikan ulang di
++     payung karena buktinya berupa klausa `using` dependen di posisi terdepan.
+
+% 2 1 0 0cd3d68fce8db45b002f1e228b3f1e1f
+
+% 3 1 0 1395deafe5e342661f281454d25ab356
+
+% 0 1 0 0b6ee581a3070a66071a154659e36e50
+
+% 1 1 0 15197378eb781c3511dad2148f8e13a4
+
+@ 0 4 0 16051de06086b83c0f553d7fd5345114
++ entry .omit   `xs.omit(index)`: salinan sebuah kontainer tanpa satu kunci atau posisi
++     Melalui instans `Omissible` milik receiver: `map.omit(key)` menghapus sebuah entri, dan
++     kunci yang tidak ada membiarkan map seperti semula. Dideklarasikan ulang di payung karena
++     buktinya berupa klausa `using` dependen di posisi terdepan.
+
+@ 0 7 0 03ac612c6442982f00fe9c2cdc933261
++ entry .keep   `count` elemen pertama (atau, dengan `Bidi.Rtl`, terakhir), atau deret terdepan yang cocok dengan sebuah predikat
++     `xs.keep(3)` mengambil tiga elemen, `xs.keep(3, Bidi.Rtl)` tiga elemen terakhir, dan
++     `xs.keep(_ < 4)` deret terdepan yang cocok — sebuah prefiks, bukan filter. Mempertahankan
++     bentuk melalui `Segmentable`, sehingga `Text` tetap menjadi `Text`. Dideklarasikan ulang di
++     payung alih-alih diekspor agar receiver `Chain`, yang tidak memiliki instans `Segmentable`,
++     menyingkirkan kandidat ini dan mencapai `keep` malas di objek pendamping `Chain`; sebuah
++     penerus akan mengklaim panggilan itu lalu gagal.
+
+% 2 1 0 17b4f6f0f71d13971f720d4fd284c764
+
+% 3 1 0 17e4fa1be447729b076fa0b1fd5558b8
+
+% 0 1 0 1c5b47f448c8732b01e88325ac9eb147
+
+% 0 1 0 09e4677c6ad2b13c1ec42e243423942a
+
+% 1 1 0 0214fbb2069a22511571fccf1abbe021
+
+@ 0 4 0 144b7daa5c4f40601509e367a39e657a
++ entry .skip   semua kecuali `count` elemen pertama (atau, dengan `Bidi.Rtl`, terakhir), atau semua setelah deret terdepan yang cocok
++     Komplemen dari `keep`: `xs.skip(2)` membuang dua elemen, `xs.skip(2, Bidi.Rtl)` dua elemen
++     terakhir, dan `xs.skip(_ == ' ')` deret spasi di depan. Dideklarasikan ulang di payung
++     karena alasan yang sama dengan `keep`, agar sebuah `Chain` mencapai `skip` malas di objek
++     pendampingnya.
+
+@ 0 7 0 0556083e6b9a8bcb03fbc875faf6d68e
++ entry .via   `stream.via(stage)`: stream yang ditarik melalui sebuah tahap yang memiliki instans `Ductile`
++     Penerus tulisan tangan milik payung untuk komposisi tarik zephyrine: mengonsumsi stream dan
++     tahap itu, dan menghasilkan stream bertipe `Result` milik tahap itu atas `Transport`-nya,
++     dengan membutuhkan sebuah `Buffering`. Penerus yang disintesis akan kehilangan penghalusan
++     dependen `ductile.Result` di bawah pemeriksaan capture, sehingga yang ini ditulis lengkap
++     dan mendelegasikan ke `zephyrine.via`; perilakunya identik. *Tipe* `via` (nilai yang
++     dihitung dalam sebuah locale) adalah milik cosmopolite, di namespace tipe, dan tidak
++     bertabrakan.
+
+% 2 1 0 0583191f97c4728c024a71a148c11579
+
+% 3 1 0 11edfdc66cfa1bff01c176d2a9e8673e
+
+% 0 1 0 1ce543c070756ca7033d2356903af397
+
+% 0 1 0 0b1e22680a708fa418dc46e682b2353f
+
+% 0 1 0 0fa7d1ff594903310b01de83c23aa37e
+
+% 0 1 0 1fe95cbfb72bd37419a1f42d10c935b2
+
+% 1 1 0 0f2697f1eaf1876e0eff40de9d842df4
+
+@ 0 5 0 14b048d2340666bb055d68765460f79c
++ entry .accepting   `intake.accepting(stage)`: intake yang mendorong melalui sebuah tahap yang memiliki instans `Ductile`
++     Penerus tulisan tangan milik payung untuk komposisi dorong zephyrine: mengonsumsi intake dan
++     tahap itu, dan menghasilkan intake bertipe `Operand` milik tahap itu atas `Upstream`-nya,
++     dengan membutuhkan sebuah `Buffering`. Ditulis lengkap alih-alih diekspor karena alasan yang
++     sama dengan `via`, dan mendelegasikan ke `zephyrine.accepting`.
+
+@ 0 6 0 0e705eff31b104850a9a5dc4229c23c1
++ entry .dispose   `handle.dispose()`: melepaskan handle sumber daya WIT, dalam kode yang dikompilasi ke Wasm
++     Ekstensi inline pada `xenophile.Wasm.Handle`, hanya di komponen `wasm` milik xenophile. Ia
++     diekspansi menjadi `WasmInvoke.dispose`, yang mengeluarkan impor Component Model
++     `[resource-drop]` milik sumber daya itu; seperti `invoke`, ia berupa `inline` biasa agar
++     impornya terwujud di lokasi pemanggilan hilir yang ditautkan ke Wasm. Sebuah program
++     sebaiknya melepaskan setiap handle yang diperolehnya ketika selesai memakainya, biasanya
++     dalam sebuah `finally`.
+
+@ 0 5 0 110cfbfd7ba1761d0023aeafdea35d19
++ entry .threads   model-model threading milik parasite, masing-masing sebuah given `Threading` yang diimpor berdasarkan nama
++     Sebuah objek berisi penerus ke `parasite.threads`: `platformThreads`, `virtualThreads`,
++     `adaptiveThreads`, `pooledThreads`, dan `javascriptThreads`, yang didokumentasikan di
++     halaman parasite. Ia adalah objek, bukan paket, sebagaimana milik parasite sendiri:
++     given-givennya adalah kapabilitas, yang harus tinggal di dalam sebuah objek.
+
+% 2 1 0 040e53f4eb6fc992064f626e9cfd3198
+
+% 3 1 0 1d07e33a8606e3ee03f423aa8a04e042
+
+% 0 1 0 1c1f3e45ded604af0bc729117e24f8f7
+
+% 1 1 0 1fbd7da930f7d31d0fab2066905f33c7
+
+@ 0 4 0 08fc25de57db6c121570dfee4ddd34de
++ entry .supervisors   supervisor global milik parasite, sebagai given yang diimpor berdasarkan nama
++     Sebuah objek yang meneruskan `parasite.supervisors.globalSupervisor`, yaitu
++     `PlatformSupervisor` sebagai given `Supervisor`, untuk kode yang membutuhkan supervisor
++     secara langsung alih-alih sebuah `Threading`.
+
+@ 0 5 0 0ee708c3c0504ce603a16ee9fe99f8b3
++ entry .unsupervised   monitor seumur proses milik parasite, untuk pemblokiran di luar cakupan `supervise` mana pun
++     Sebuah objek yang meneruskan `parasite.unsupervised.orphanMonitor`, sebuah `Monitor` yang
++     memarkir thread platform pemanggil dan tidak menyupervisi apa pun: pintu darurat yang
++     disengaja untuk siklus hidup daemon dan penantian seumur proses. Utamakan `supervise` di
++     mana pun wilayah pemblokiran sudah memiliki cakupan.
+
+@ 0 1 0 1ad2761431b3688b08d662095e7e8bf6
++ entry .strategies   strategi-strategi penanganan galat, digabungkan dari setiap pustaka; `throwUnsafely` dideklarasikan di sini
+
+% 1 1 0 0878aa0482e67db11b706d924e0bd498
+
+@ 0 3 0 10445cc01dda1631063d081391a393a2
++       Paket pilihan `strategies` milik payung. Given-givennya adalah `Tactic`, yang menentukan
++       apa yang terjadi ketika sebuah galat dimunculkan, dan masing-masing diimpor berdasarkan
++       nama, karena `import strategies.*` tidak mengimpor given. Sebagian besar adalah penerus ke
+
+% 0 1 0 066b94b7dd9bc73c10a37d9c3acfff34
+
+@ 0 2 0 1619f30045411d481fdb0b40dcb6a05f
++       `uncheckedErrors`), yang didokumentasikan di halaman contingency; hanya `throwUnsafely`
++       yang dideklarasikan di sini.
+
+% 0 1 0 18315661a642cc4713beb70855b927f5
+
+% 1 1 0 06e1f9e27e2e381a09e64b718299b319
+
+% 1 1 0 08179c3df5912f8c1f58536a294a48ae
+
+% 0 1 0 19afb8e95c25a4f5044a33e4074e9c21
+
+% 1 1 0 0ef047122ef6aa300ace3e4f0699c88f
+
+% 0 1 0 0e3ef618e488455508792ae085ee09a9
+
+@ 0 7 0 00f18026316b86631c7962cf211dea2e
++   entry .throwUnsafely   melempar setiap galat sebagai eksepsi biasa, tanpa membutuhkan kapabilitas
++       `ThrowTactic[Hazard]^{}` murni yang mendelegasikan ke
++       `contingency.strategies.throwUnsafely`, sehingga melalui kontravariansi ia memenuhi setiap
++       `Tactic[error]` sekaligus. Ia adalah given yang mendelegasikan alih-alih penerus ekspor:
++       penerus adalah sebuah metode, dan nama payung dari given berupa nilai akan masuk ke set
++       capture setiap instans `^{tactic}` yang di-summon melaluinya, sedangkan metode bukan
++       referensi capture yang sah. Cocok untuk skrip dan lapisan terluar sebuah program; sebuah
++       pustaka sebaiknya menyatakan apa yang dimunculkannya.
+
+@ 0 1 0 008339a2089dfa9c058050e907dde547
++ entry .httpServers   server-server HTTP milik scintillate, masing-masing sebuah given `Protocolic` yang diimpor berdasarkan nama
+
+% 1 1 0 086c62bf7392c7701cfad8130309328a
+
+@ 0 7 0 1b76d5e422e43862142131dc1af0c40e
++       Paket pilihan `httpServers` milik payung: server mana yang menjawab
++       `tcp"8080".serve[Http]` dipilih dengan mengimpor salah satunya berdasarkan nama. Keempatnya
++       dideklarasikan di sini sebagai penerus tulisan tangan ke `scintillate.httpServers`, karena
++       penerus ekspor yang disintesis kehilangan tipe penghalusan beranotasi capture milik
++       given-given itu. Masing-masing bertipe `scintillate.httpServers.HttpdFor[port]` untuk port
++       80, 443, 8080, atau 8000, meng-capture `Tactic[Httpd.Error]` dan `Monitor` yang diberikan
++       kepadanya, dan membutuhkan sebuah `Probate`, sebuah `Httpd.Event is Loggable`, dan sebuah
++       `WebserverErrorPage` dalam cakupan.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 0 1 0 0ff09fd85a6fbb540f3b2a2530c17d7e
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 05e58c57513ff4fb1664b4fb5914cddd
+
+% 0 1 0 0b1a7e211e92884b152d013f713fb2b2
+
+% 1 1 0 041863eca0f6d4e71b29eb621b1a83f0
+
+% 0 1 0 0501b13bd2211d43198087765cafdd33
+
+% 0 1 0 11738106f6d88b28149224b62d875beb
+
+% 0 1 0 07aee3a963c81e41082d67adafd250ef
+
+% 0 1 0 1e5e0a61e64bc2840669a827caf48567
+
+% 0 1 0 116b1bd0a8b68ab10d6b03f914f29df8
+
+% 0 1 0 0a2c389b0309ea7915422e5e13a19957
+
+% 1 1 0 04cf7290391dc935025305928ede3a56
+
+% 0 1 0 1f3234416814a8c9156c65143687a776
+
+% 0 1 0 0a31d44dd24d71231cf170324d917bac
+
+% 0 1 0 0db19d4bf145a35613d9ff6dc6aba3c6
+
+@ 0 12 0 0247a1e7202fb7f61cdd06cde7c1af74
++   entry .jdkHttpserver   `Http` yang dilayani oleh `Httpd` milik JDK di `localhost`
++       Meneruskan `scintillate.httpServers.jdkHttpserver`: server yang dibangun di atas
++       `com.sun.net.httpserver` milik JDK, yang di-bind hanya ke antarmuka loopback.
++   entry .jdkHttpserverPublic   `Http` yang dilayani oleh `Httpd` milik JDK di setiap antarmuka
++       Meneruskan `scintillate.httpServers.jdkHttpserverPublic`: seperti `jdkHttpserver`, tetapi
++       di-bind ke setiap antarmuka jaringan, sehingga dapat dijangkau dari mesin lain.
++   entry .soundnessHttpd   `Http` yang dilayani oleh `SocketServer` milik scintillate sendiri di `localhost`
++       Meneruskan `scintillate.httpServers.soundnessHttpd`: server milik Soundness sendiri, yang
++       juga berbicara HTTP/2 melalui TLS, yang di-bind hanya ke antarmuka loopback.
++   entry .soundnessHttpdPublic   `Http` yang dilayani oleh `SocketServer` milik scintillate sendiri di setiap antarmuka
++       Meneruskan `scintillate.httpServers.soundnessHttpdPublic`: seperti `soundnessHttpd`, tetapi
++       di-bind ke setiap antarmuka jaringan.

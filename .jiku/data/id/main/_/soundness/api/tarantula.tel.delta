@@ -1,0 +1,164 @@
+jiku 2 language
+
+% 0 1 0 00f11d7cea85a13712a814f463a384a7
+
+@ 0 2 0 1140fe626badada311ea985208055956
++       entry .apply   mendekode kode galat W3C, seperti `no such element`, menjadi `Reason`-nya
++           Total: kode yang tidak dikenali menjadi `Other(code)`.
+
+@ 0 8 0 1499ece3e2e90ee10dbba25d4134850f
++       entry #x   tepi kiri, dari titik asal viewport atau layar
++       entry #y   tepi atas, dari titik asal viewport atau layar
++       entry #width   lebar, dalam piksel CSS
++       entry #height   tinggi, dalam piksel CSS
++     entry .cm   panjang dalam sentimeter, sebagai `Quantity[Metres[1]]` yang diterima halaman dan margin cetakan
++         `WebDriver.Session.cm(1.5)` adalah lima belas milimeter. Kuantitas panjang apa pun dapat
++         dipakai dalam `Page` atau `Margin` — `21.0*Centi(Metre)`, `8.5*Inch` — sehingga ini
++         hanyalah kemudahan.
++     entry .Page   ukuran kertas tempat cetakan ditata; US Letter secara default
+
+@ 0 3 0 134592f498efdbde021b25424d880a4c
++           Panjang berupa `Quantity[Metres[1]]`, sehingga dapat ditulis dalam satuan apa pun, dan
++           dikirim ke driver dalam sentimeter sebagaimana diwajibkan protokol. Nilai default-nya
++           adalah milik spesifikasi itu sendiri: 21.59cm kali 27.94cm.
+
+@ 0 3 0 0260b2fa9c42d6e3123bff1ac48f0c05
++       entry #width   lebar halaman, sebagai panjang
++       entry #height   tinggi halaman, sebagai panjang
++     entry .Margin   keempat margin halaman cetakan; masing-masing satu sentimeter secara default
+
+@ 0 3 0 09dfb0ad1a19e0911a60e2cdfe981bd6
++           Panjang berupa `Quantity[Metres[1]]`, dikirim ke driver dalam sentimeter. `.uniform`
++           membuat empat margin yang sama.
++       entry .uniform   empat margin yang sama dengan panjang yang diberikan
+
+@ 0 4 0 167c5a1f0b31e4de1997703be1579bc5
++           Setiap field memiliki nilai default spesifikasi: `Portrait`, skala `1.0`, tanpa grafik
++           latar belakang, `Page` US Letter, `Margin` satu sentimeter, diperkecil agar muat, dan
++           semua halaman. `pageRanges` adalah bentuk tekstual milik protokol itu sendiri, seperti
++           `List(t"1-3", t"5")`, karena rentang di sana boleh terbuka ujungnya.
+
+@ 0 8 0 1621f1d53a22e20d002b00d6c8c2573e
++       entry #orientation   `Portrait` atau `Landscape`
++       entry #scale   faktor skala, dari 0.1 hingga 2.0; `1.0` secara default
++       entry #background   apakah warna dan gambar latar belakang ikut dicetak; `false` secara default
++       entry #page   ukuran kertas, sebagai `WebDriver.Session.Page`
++       entry #margin   margin, sebagai `WebDriver.Session.Margin`
++       entry #shrinkToFit   apakah konten diperkecil agar muat selebar halaman; `true` secara default
++       entry #pageRanges   halaman yang dicetak, sebagai teks seperti `1-3` atau `5`; semua halaman bila kosong
++     entry .Timeouts   tiga timeout yang disimpan sebuah sesi, dalam milidetik
+
+@ 0 34 0 1ca14ddfb081e19e1ecafc70f0a6f038
++       entry .encodable   mengodekan aksi sebagai JSON spesifikasi, seperti `{"type":"keyDown","value":"a"}`
++           Ditulis secara manual, karena diskriminatornya adalah field `type` dengan nilai
++           camel-case dan setiap varian membawa kuncinya sendiri; `PointerMove` tanpa titik asal
++           relatif terhadap `viewport`.
++       entry .KeyDown   menekan tombol, menurut karakter atau codepoint yang diketiknya
++         entry #value   tombolnya, sebagai karakter atau codepoint penggunaan-pribadi dari `WebDriver.Session.Action.codepoint`
++       entry .KeyUp   melepas tombol, menurut karakter atau codepoint yang diketiknya
++         entry #value   tombolnya, sebagai karakter atau codepoint penggunaan-pribadi dari `WebDriver.Session.Action.codepoint`
++       entry .Pause   menunggu selama sejumlah milidetik sebelum langkah berikutnya
++         entry #duration   jeda, dalam milidetik
++       entry .PointerDown   menekan tombol pointer; tombol kiri secara default
++         entry #button   tombolnya, dinomori seperti DOM: `0` kiri, `1` tengah, `2` kanan
++       entry .PointerUp   melepas tombol pointer; tombol kiri secara default
++         entry #button   tombolnya, dinomori seperti DOM: `0` kiri, `1` tengah, `2` kanan
++       entry .PointerMove   menggerakkan pointer, relatif terhadap viewport atau terhadap pusat sebuah elemen
++         entry #x   offset horizontal, dalam piksel CSS
++         entry #y   offset vertikal, dalam piksel CSS
++         entry #duration   berapa lama gerakan berlangsung, dalam milidetik; `100` secara default
++         entry #origin   elemen yang pusatnya menjadi acuan offset, atau `Unset` untuk viewport
++     entry #sessionId   id yang diberikan driver kepada sesi ini saat dibuat
++     entry #capabilities   apa yang disetujui driver, yang dapat berbeda dari apa yang diminta
++         Objek kapabilitas hasil negosiasi dari balasan driver atas `POST /session`: ia menamai
++         peramban dan versi yang menjawab serta menyatakan apakah perilaku opsional, seperti
++         `setWindowRect` atau `acceptInsecureCerts`, tersedia. Kunci vendor (`moz:*`, `goog:*`)
++         dibiarkan sebagai `Json`; `#browserName`, `#browserVersion`, dan `#platformName` membaca
++         kunci-kunci yang umum.
++     entry #browserName   nama peramban yang menjawab, dari kapabilitas hasil negosiasi
++     entry #browserVersion   versi peramban yang menjawab, atau `Unset` bila driver tidak menyebutkannya
++     entry #platformName   sistem operasi tempat peramban berjalan, atau `Unset` bila driver tidak menyebutkannya
++     entry #navigateTo   memuat URL di jendela saat ini, dan menunggu hingga selesai dimuat
++         Menerima `HttpUrl`, seperti hasil `url"https://…"`, atau tipe URL apa pun yang
++         `Abstractable across Urls to Text`. Overload untuk `HttpUrl` ada karena hasil interpolator
++         memiliki tipe singleton `Url["https"]`, yang akan ditolak oleh bentuk generik yang
++         dideklarasikan untuk `Url["http" | "https"]`.
+
+@ 0 21 0 06523951e7356d0a1a19054d2e2bd61a
++     entry #url   URL jendela saat ini, sebagai tipe URL pilihan pemanggil
++         `browser.url[HttpUrl]()`, atau tipe apa pun yang `Instantiable across Urls from Text`.
++     entry #back   mundur satu halaman dalam riwayat jendela saat ini
++     entry #forward   maju satu halaman dalam riwayat jendela saat ini
++     entry #refresh   memuat ulang halaman saat ini
++     entry #title   judul halaman saat ini
++     entry #source   markup halaman saat ini, sebagaimana peramban menserialisasi DOM-nya
++         DOM sebagaimana keadaannya sekarang, diserialisasi, bukan byte yang dikirim server: apa
++         pun yang telah diubah oleh skrip halaman ikut disertakan.
++     entry #screenshotData   PNG dari viewport saat ini, atau dari satu elemen, sebagai byte mentah
++         `screenshotData()` menangkap viewport dan `screenshotData(element)` satu elemen. Byte-nya
++         adalah yang dikirim driver, didekode dari Base64. Ekstensi `screenshot` dalam komponen
++         `tarantula.image` mendekodenya lebih lanjut, menjadi `Raster in Png`.
++     entry #window   handle jendela atau tab saat ini
++     entry #windows   handle setiap jendela dan tab yang terbuka, tanpa urutan tertentu
++     entry #closeWindow   menutup jendela saat ini, dan mengembalikan handle jendela-jendela yang tersisa
++         Perintah tidak menuju jendela mana pun sampai `#switchTo` memilih jendela lain; menutup
++         jendela terakhir mengakhiri sesi peramban sejauh menyangkut driver.
++     entry #switchTo   menjadikan jendela atau tab lain, menurut handle-nya, sebagai target setiap perintah
++         Hanya jendela saat ini yang menanggapi perintah, sehingga handle dari `#newWindow` atau
++         `#windows` diberikan ke sini sebelum jendela itu dapat dipakai.
+
+@ 0 15 0 1f8baeed0726c23a1fbda2702d19b014
++     entry #newWindow   membuka tab baru, atau jendela baru, dan mengembalikan handle-nya tanpa berpindah ke sana
++         `newWindow()` membuka tab dan `newWindow(tab = false)` membuka jendela. Sesuai
++         spesifikasi, jendela saat ini dibiarkan di tempatnya: berikan handle-nya ke `#switchTo`
++         untuk memakainya.
++     entry #windowRect   posisi dan ukuran jendela saat ini, atau memindahkan dan mengubah ukurannya
++         `windowRect()` membaca `WebDriver.Session.Rect` jendela; `windowRect(rect)` meminta yang
++         baru, yang mungkin tidak dikabulkan sepenuhnya oleh window manager, dan yang mungkin
++         diabaikan oleh peramban headless.
++     entry #maximize   memaksimalkan jendela saat ini, dan mengembalikan geometri yang sebenarnya diambil
++     entry #minimize   meminimalkan jendela saat ini, dan mengembalikan geometri yang sebenarnya diambil
++     entry #fullscreen   menjadikan jendela saat ini layar penuh, dan mengembalikan geometri yang sebenarnya diambil
++     entry #frame   memasuki sebuah frame, menurut elemennya atau indeksnya, sebagai target setiap perintah
++         Perintah mengalamatkan konteks penjelajahan saat ini, sehingga memasuki frame adalah
++         perubahan mode, bukan argumen untuk setiap perintah. `#parentFrame` keluar satu tingkat,
++         dan `#topFrame` kembali ke dokumen tingkat atas dari kedalaman berapa pun. Frame yang
++         tidak ada memunculkan `WebDriver.Error` dengan alasan `NoSuchFrame`.
+
+@ 0 29 0 1dc7a62c129e75570cf4f96e1f54a4fe
++     entry #shadowRoot   shadow root terbuka yang ditampung sebuah elemen
++         Biasanya ditulis melalui ekstensi `shadowRoot` pada elemen. Shadow root yang tertutup
++         atau tidak ada memunculkan `WebDriver.Error` dengan alasan `NoSuchShadowRoot`.
++     entry #click   mengklik elemen di pusatnya, setelah menggulirnya ke dalam tampilan terlebih dahulu
++         Biasanya ditulis melalui ekstensi `click`: `button.click()`. Elemen yang tertutup elemen
++         lain memunculkan `WebDriver.Error` dengan alasan `ElementClickIntercepted`, dan elemen
++         yang tidak dapat diklik memunculkan `ElementNotInteractable`.
++     entry #clear   mengosongkan elemen yang dapat disunting, seperti input atau area teks
++     entry #value   mengetikkan teks ke dalam elemen, seperti yang dilakukan keyboard
++         Biasanya ditulis melalui ekstensi `value`: `field.value(t"search terms")`. Teks
++         ditambahkan ke apa yang sudah ada; `#clear` terlebih dahulu untuk menggantinya.
++     entry #innerText   teks elemen sebagaimana ditampilkan, menurut algoritma `innerText`
++         Apa yang dilihat pembaca, dengan teks tersembunyi dihilangkan dan jeda baris di tempat
++         yang ditentukan tata letak, alih-alih `textContent` milik DOM. Dinamai `innerText`
++         alih-alih `text`, yang sudah menjadi ekstensi dalam payung `soundness`.
++     entry #tagName   nama tag elemen, seperti `h1`
++     entry #role   peran ARIA elemen hasil komputasi, seperti `button` atau `heading`
++     entry #label   nama aksesibel elemen hasil komputasi, sebagaimana akan diumumkan pembaca layar
++     entry #enabled   apakah kontrol formulir aktif
++     entry #selected   apakah kotak centang, tombol radio, atau opsi terpilih
++     entry #attribute   atribut sebagaimana tertulis dalam markup, atau `Unset` bila elemen tidak memilikinya
++         Berbeda dari `#property` begitu skrip menyentuh node itu: atribut `value` sebuah input
++         adalah nilai saat halaman disajikan, sedangkan properti-nya adalah isi field saat ini.
++     entry #property   properti DOM yang hidup dari sebuah elemen, atau `Unset` bila tidak ada
++     entry #css   nilai hasil komputasi dari properti CSS pada elemen, seperti `color`
++     entry #rect   kotak pembatas elemen, sebagai `WebDriver.Session.Rect` dalam piksel CSS
++     entry #displayed   apakah elemen ditampilkan, menurut pemeriksaan keterlihatan dari spesifikasi
++         Spesifikasi W3C menghapus perintah `displayed` dari JSON Wire Protocol, sehingga ini
++         menjalankan `getClientRects().length > 0` milik elemen sebagai skrip, seperti yang
++         dilakukan setiap klien yang sesuai.
+
+@ 0 3 0 162be19f0493f12110fa158b6ae9bccc
++ entry .click   mengklik elemen di pusatnya, melalui `WebDriver.Session` yang ada dalam cakupan
++     Ekstensi pada `WebDriver.Element`, yang mendelegasikan ke `WebDriver.Session#click`. Elemen
++     yang tertutup elemen lain memunculkan `WebDriver.Error` dengan alasan
++     `ElementClickIntercepted`.

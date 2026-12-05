@@ -1,0 +1,52 @@
+jiku 2 language
+
+@ 0 6 0 180f15359b93ca3d06aed49479fd5a4b
++     Sebuah tipe galat memiliki kode bolt — `Error(25, 1, 0)`, galat pertama dari modul kedua
++     puluh lima, adalah `↯/s.25.1` — yang stabil antarrilis, tidak pernah dipakai ulang, dan
++     didokumentasikan di `doc/work/errors/25.1.md`; penyebab-penyebabnya yang berbeda adalah case dari
++     enum `Reason` yang memperluas `Clarification`, masing-masing diberi nomor di dalam galat itu
++     (`↯/s.25.1.1`), dan masing-masing ditampilkan melalui `Communicable`-nya sendiri. Sebuah
++     galat lengkap, dibangun langkah demi langkah (900 mewakili nomor modul tempat galat itu
++     berada):
+
+@ 0 11 0 00754b8c838935451e83a02692b7a2af
++       Sebuah galat diidentifikasi oleh tiga angka, yang membentuk kode bolt-nya. `module` adalah
++       nomor pustaka tempat galat itu berada, sebagaimana dicatat oleh `s.tel` dalam registri
++       `bolt`; `number` adalah nomor milik galat itu sendiri di dalam pustaka tersebut, yaitu
++       nomor bebas berikutnya saat tipe galat ditulis, dan tidak pernah dipakai ulang (nomor yang
++       dihentikan tetap berada di registri, dengan tanda demikian); dan `variant` adalah nomor
++       alasan galat — `number` dari case `Reason`-nya, sebuah enum yang memperluas
++       `Clarification` — atau 0 jika galat tidak memiliki alasan. Galat itu didokumentasikan di
++       `doc/work/errors/<module>.<number>.md` beserta penyebabnya dan penyelesaian yang lazim, sehingga
++       `↯/s.25.1` dalam laporan pengguna dapat dicari alih-alih ditebak. Galat yang ditulis
++       `Error(message)` memiliki `module = 0`: tidak ada kode, dan `getMessage` sebagai gantinya
++       memberi awalan berupa komponennya. Kode itu ditampilkan dalam awalan `[↯/s.25.1.2]` dari
++       `#labelled`, dari `getMessage`, dan dari `halt` waktu kompilasi.
+
+@ 0 4 0 09841ddff78e3e0f1470142376faa577
++       Gaya baku untuk pesan adalah `doc/work/standards/messages.md`: huruf kecil, tanpa titik di
++       akhir, kala kini, sumber daya spesifik yang bermasalah diinterpolasi sebagai nilai bertipe,
++       dan tidak pernah *invalid* atau *bad* sebagai keseluruhan predikat. Galat dimaksudkan untuk
++       dicocokkan dengan pola: handler mendekonstruksi case class dan `Reason`-nya, tidak pernah
++       teksnya.
+
+@ 0 1 0 1b00085c23cb817210b7e86018390e25
++     Gaya baku untuk isi sebuah pesan adalah `doc/work/standards/messages.md`.
+
+@ 0 8 0 0a1b5cee94d0e9b919081a6989fc0ce7
++ entry .Clarification   trait yang diperluas oleh enum `Reason`: sebuah nomor untuk setiap penyebab berbeda dari sebuah galat
++     `trait Clarification { def number: Int }`. Penyebab-penyebab berbeda dari sebuah galat
++     adalah case dari enum `Reason` yang memperluas `Clarification`, masing-masing dengan nomor
++     yang unik di dalam galat itu, sehingga `Error(25, 1, reason.number)` ditampilkan sebagai
++     `↯/s.25.1.1`, `↯/s.25.1.2`… dan masing-masing memiliki subbagian di halaman galat itu dalam
++     `doc/work/errors`. Sebuah `Reason` membawa datanya sendiri ketika diagnosis membutuhkannya
++     (`Ipv4ByteOutOfRange(byte: Int)`), dan memberikan instans `Communicable`-nya sendiri yang
++     merumuskan setiap case, yang diinterpolasi oleh pesan galat. `halt` atau `warn` yang diberi
++     sebuah `Clarification` menempatkan nomornya dalam awalan diagnostik.
+
+@ 0 6 0 0c68a17808bb31e102ebadd1ad9bad35
++     position)` — atau berupa nomor alasannya sebagai `[↯/s.25.1.2] `: `halt(module, number,
++     reason, message)` dan `halt(module, number, reason, message, position)`, dengan `reason`
++     berupa sebuah `Clarification`. Parameter posisi dari bentuk bernomor bertipe `Matchable`,
++     dan nilai yang bukan `quotes.reflect.Position` (atau `null`) dilaporkan tanpa posisi. Setiap
++     kode yang dimunculkan makro memiliki halaman di `doc/work/errors`, seperti galat waktu eksekusi.

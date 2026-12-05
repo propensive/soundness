@@ -1,0 +1,175 @@
+jiku 2 language
+
+@ 0 1 0 0358872660e6faa409dcd901a28eaf0f
++ # Dokumentasi dan kemudahan dipelajari
+
+@ 0 5 0 1aa4b69c31a4451302d427c9d596b1d5
++ Dokumentasi adalah bagian dari kisah keamanan. API yang tidak terdokumentasi mengundang tebakan,
++ dan tebakan adalah cara kegagalan yang mengejutkan terjadi — bagi manusia dan, lebih parah lagi,
++ bagi agen AI, yang dengan yakin akan menyintesis apa pun yang tidak dikatakan dokumentasi.
++ Standarnya adalah cakupan total: setiap modul terdokumentasi, setiap kode galat dijelaskan, setiap
++ gagasan baru dispesifikasikan, dan setiap pesan mengikuti konvensi tertulis.
+
+@ 0 9 0 1723ba1cd99058ba0fdd50aaa077dd16
++ Saat ini prosanya ada dalam tiga sistem paralel: panduan topik di `doc/en/modules/` — arah yang
++ dituju, dan tempat sebagian besar penulisan dilakukan — templat lama per modul di `lib/*/doc/`,
++ warisan dari masa ketika setiap modul memiliki repositorinya sendiri, dan salinan terpisah materi
++ filosofi di bawah `web/res/content/`. Tiga sistem berarti divergensi, dan divergensi berarti salah
++ satunya berbohong. Jalur ini meleburnya menjadi satu, melengkapi cakupan, dan menambahkan lapisan
++ yang tidak dapat disediakan prosa: dokumentasi API yang dihasilkan dan dapat dicari —
++ infrastruktur yang juga diandalkan oleh fluence dan pemversian LIRA yang diturunkan dari API.
++ Jalur ini berakhir dengan uji kemudahan dipelajari yang paling kuat: sebuah agen, hanya dengan
++ berbekal dokumentasi, membangun dan men-deploy aplikasi yang berfungsi.
+
+@ 0 1 0 0c0d9dd5db7d32ca0190c6fa32c2b6a2
++ Butir-butir jalur ini, beserta horizon dan dependensi kerasnya; [`status.tel`](status.tel) mencatat posisi masing-masing:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 2 0 19713a418b5f653b07d58e9a0583f064
++ column  Butir
++ column  Judul
+
+% 0 1 0 1d660ee4e7a7cab803a3c88e3fac2fde
+
+@ 0 9 0 1ce6cf6087aa92f50856244ff2ce403b
++ column  Membutuhkan
++ row  doc-1  setiap tipe galat memiliki kode dan halaman  dekat
++ row  doc-2  standar pesan sudah ditulis  dekat
++ row  doc-3  sistem dokumentasi lama dipensiunkan  dekat
++ row  doc-4  setiap modul dicakup oleh sebuah topik  menengah
++ row  doc-5  dokumentasi API dihasilkan dan dipublikasikan  menengah
++ row  doc-6  situs web diturunkan dari `doc/`  menengah
++ row  doc-7  gagasan baru hanya berjarak satu lompatan  jauh
++ row  doc-8  panduan langkah demi langkah  jauh  tool-2, tool-4
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 088d38de12cb74151b1461e9ac2f6ca0
++ ## doc-1: setiap tipe galat memiliki kode dan halaman
+
+@ 0 2 0 17d7c44780401f8b1f8c498157714b45
++ Horizon: dekat
++ Garis dasar: 41 tipe galat tidak membawa kode bolt; ada 247 halaman galat (diukur 2026-10-21; 40 dan 241 pada 2026-09-25; 39 dan 233 pada 2026-08-01)
+
+@ 0 3 0 1e3b6eb02bb2fb540217d4d349a13903
++ Kode bolt mencakup galat kompilasi yang dimunculkan makro; tipe galat waktu eksekusi yang tersisa
++ mendapatkan kode dan halaman dengan disiplin tanpa-pemakaian-ulang yang sama, dan kesetaraan
++ antara tipe, kode, dan halaman menjadi pemeriksaan CI agar tidak dapat bergeser. Belum ada apa
++ pun di `etc/` yang memeriksa kesetaraan itu.
+
+@ 0 1 0 1e10bdcf95bed4aa128a9f1ce07e87ce
++ Selesai bila: pemeriksaan kesetaraan berjalan di CI dan
+
+% 0 1 0 1bdf33953eae45dc1c2f5b884dbb8f33
+
+@ 0 1 0 0c7a7d2a401bbbd21b0119d42a3bc1bb
++ ## doc-2: standar pesan sudah ditulis
+
+@ 2 1 0 17ab2720867ae8111d9d599f47d28d50
++ Selesai: #2306 (2026-10-21)
+
+@ 0 3 0 1428b21c265c30b913cda163dc81d49d
++ `doc/standards/messages.md` dulunya menyatakan dirinya sendiri sebagai kerangka, padahal konvensi
++ pesan menopang setiap modul. Standarnya kini sudah ditulis: register, struktur, kosakata, apa yang
++ tidak boleh dimuat sebuah pesan, komposisi melalui `Communicable`, dan peristiwa log.
+
+@ 2 1 0 03f202f8bf010c101dd08021ad543252
++ Selesai bila:
+
+% 0 1 0 0dba55afda5b5758005ab4659f4df53c
+
+@ 0 1 0 0c9927a8b037ae271c8e087c8ab10f12
++ ## doc-3: sistem dokumentasi lama dipensiunkan
+
+@ 0 5 0 1093e7c0e6b946dd05516daccac71e83
++ Selesai: #1791 (2026-08-14)
++ Garis dasarnya adalah 92 berkas boilerplate readme per modul, dan 98 direktori `lib/*/doc/`
++ (diukur 2026-08-01). Boilerplate itu lebih tua daripada monorepo; apa pun di `lib/*/doc/` yang
++ layak dipertahankan dipindahkan ke topik-topik `doc/modules/`, dan sisanya dihapus alih-alih
++ dibiarkan menyesatkan. Tidak ada lagi direktori `lib/*/doc/`, dan frasa boilerplate itu tidak
++ cocok dengan apa pun.
+
+@ 0 1 0 0900a5ddb113209d1354b00d82edbee4
++ ## doc-4: setiap modul dicakup oleh sebuah topik
+
+@ 0 2 0 197393089856cb5c0f2509c3bbcd6fd5
++ Selesai: #2306 (2026-10-21)
++ Garis dasarnya adalah 99 topik di `doc/modules/` dan 1 dari 144 pustaka belum tercakup (diukur 2026-09-25; 91 topik dan 35 belum tercakup pada 2026-08-01); 101 topik mencakup 145 dari 145 pada 2026-10-21
+
+@ 0 5 0 10c607d670b62b8101dae541037747a8
++ Setiap modul yang dipublikasikan dicakup oleh setidaknya satu topik `doc/modules/`, dan sebuah
++ skrip cakupan memetakan modul ke topik sehingga modul yatim terlihat: `etc/check-doc-coverage.py`,
++ yang dijalankan oleh `make
++ build`, keluar dengan status bukan nol jika ada modul yatim. Yang terakhir, burdock, dicakup
++ oleh `packaging.md`; entri `COVERED_BY` yang dulu menyebut topik itu untuk ziggurat (pustaka yang
++ dihapus oleh #1973) kini menyebut burdock.
+
+@ 2 1 0 13a1375cd0328fbe1525b12456615af8
++ Selesai bila:
+
+% 0 1 0 1ba62d2089bad9d41967ba24204a3f6c
+
+@ 0 1 0 1cc798e6e2c1e8c61aa3cdb9cfd3b3f5
++ ## doc-5: dokumentasi API dihasilkan dan dipublikasikan
+
+@ 0 2 0 03ba7b62e48036560475cb2eba36751b
++ Horizon: menengah
++ Garis dasar: setiap `docJar` yang dipublikasikan kosong — `build.mill` menimpa task itu agar menulis jar kosong (diukur 2026-09-25, tidak berubah sejak 2026-08-01)
+
+@ 0 3 0 0c7f063f00f74dd013697a3434dc1109
++ Pipeline ekstraksi adalah fondasi bersama: fluence melakukan pencarian di dalamnya (`tool-7`) dan
++ pemversian yang diturunkan dari API membandingkan perbedaannya (`dist-4`). Dokumentasi API yang
++ dipublikasikan adalah hasil yang segera.
+
+@ 0 2 0 1d7cd2efcc0c94871a130646ff65da22
++ Selesai bila: artefak dokumentasi setiap komponen yang dipublikasikan tidak kosong, dan dokumentasi
++ API dipublikasikan untuk setiap rilis.
+
+@ 0 1 0 02251824a373debc15f49bd28471c2b0
++ ## doc-6: situs web diturunkan dari `doc/`
+
+@ 2 1 0 145e5b98677ee68d1071327f412959a9
++ Horizon: menengah
+
+@ 0 3 0 0c895d7ebf2623bb11579fc074f5b2ef
++ Prosa di bawah `web/res/content/` menduplikasi materi filosofi secara manual: sepuluh halaman,
++ terakhir disentuh di #801, masing-masing salinan yang lebih tua dan lebih pendek dari sebuah
++ halaman `doc/philosophy/`. Situs web ditampilkan dari `doc/` — satu sumber, tanpa salinan paralel.
+
+@ 0 1 0 1c13dd5d72371e8b1044905d160d2cb9
++ Selesai bila: `web/res/content/` tidak memuat duplikat yang dipelihara manual dari halaman `doc/`
++ mana pun.
+
+@ 0 1 0 05112a75a76d057a037f86af8ebaf9cb
++ ## doc-7: gagasan baru hanya berjarak satu lompatan
+
+@ 2 1 0 1da71cc8a3d2501102512a3a7983010d
++ Horizon: jauh
+
+@ 0 3 0 1c487f6f26957dc41d1705e960be1b65
++ Setiap gagasan baru dalam Soundness — pemeriksaan capture dalam praktik, mutabilitas yang
++ diperiksa separasinya, cakupan yang dibatasi, galat yang dideklarasikan — memiliki halaman
++ filosofi, dan setiap API yang mewujudkan gagasan itu menautkan ke halaman tersebut. Pembaca tidak
++ pernah berjarak lebih dari satu lompatan dari penjelasannya.
+
+@ 0 2 0 036ddf33fefdc5fc01e4c723c46ef4d0
++ Selesai bila: sebuah pemeriksaan tautan memverifikasi bahwa setiap halaman filosofi dirujuk dari
++ panduan topik modul-modul yang mewujudkannya, dan pemeriksaan itu berjalan dalam build biasa.
+
+@ 0 1 0 094c970e32420b4017ae996cd8ad2bb0
++ ## doc-8: panduan langkah demi langkah
+
+@ 0 2 0 12f719b526ca670611e64c8611bfb812
++ Horizon: jauh
++ Membutuhkan: tool-2, tool-4
+
+@ 0 3 0 011ab0612ca4077f0673854c02ada675
++ Uji integratif atas kemudahan dipelajari, dan kriteria terakhir gerbang ini: tutorial dari nol
++ yang dapat dijalankan sebuah agen dari awal hingga akhir — proyek baru, build dengan fury, tes
++ dengan fume, deploy aplikasi web JVM-dan-JavaScript — hanya dengan memakai `doc/` dan perkakas
++ ekosistem.
+
+@ 0 2 0 087239e290d576c213d6e958e2895253
++ Selesai bila: panduan langkah demi langkah itu dijalankan oleh sebuah agen di CI dan hasil
++ jalannya dicatat bersama setiap rilis.

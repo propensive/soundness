@@ -1,0 +1,84 @@
+jiku 2 language
+
+@ 0 8 0 176fa41a55701d131b561e4999826db4
++   entry .militaryTimeFormat   `1430`: dua puluh empat jam, dua digit, tanpa pemisah
++   entry .civilianTimeFormat   `02:30 PM`: dua belas jam, dua digit, titik dua, dan meridiem huruf kapital
++   entry .associatedPressTimeFormat   `2:30 p.m.`: dua belas jam, tanpa padding, titik dua, dan meridiem bertanda baca
++   entry .frenchTimeFormat   `14h30`: dua puluh empat jam dengan `h` di antaranya
++   entry .iso8601TimeFormat   `14:30:59`: dua puluh empat jam, titik dua, dan detik
++   entry .iso8601MillisecondsTimeFormat   `14:30:59.250`: dua puluh empat jam, titik dua, detik, dan milidetik
++   entry .ledgerTimeFormat   `14.30`: dua puluh empat jam dengan titik di antaranya
++   entry .railwayTimeFormat   `14:30`: dua puluh empat jam dengan titik dua di antaranya
+
+@ 0 1 0 09abf494e533b97304e03285f189aef8
++ entry .timeSpecificities   apakah waktu yang ditampilkan sampai menit atau detik, given yang diimpor berdasarkan nama
+
+@ 0 5 0 1f0261bd21991cc21604fb74d8682464
++       Sebuah `Clockface.Specificity`, yang dibutuhkan oleh `Clockface.showable` sebagai salah satu
++       dari empat bagiannya. Apakah detik benar-benar ditulis ditentukan oleh `seconds` milik
++       `Clockface.Format`.
++   entry .minutesSpecificity   sampai menit
++   entry .secondsSpecificity   sampai detik
++   entry .millisecondsSpecificity   sampai milidetik, jika detik ditulis
+
+@ 0 5 0 08cda5ce7c17fec113e56bcbeeec558a
++       `time.show` menampilkannya dengan `Clockface.Format`, `Numerics`, `Separation` dan
++       `Specificity` dalam cakupan — empat given, yang dibundel oleh masing-masing given
++       `timeFormats` (`militaryTimeFormat` untuk `1430`, `civilianTimeFormat` untuk `02:30 PM`)
++       atau diimpor satu per satu dari `hourFormats`, `timeNumerics`, `timeSeparators` dan
++       `timeSpecificities`. Sebuah `Horology` menambahkan jam, menit atau detik ke sebuah
++       clockface, berputar kembali pada tengah malam.
+
+@ 0 8 0 1aa28fb067d779510d17f6cac7024116
++   entry .showable   menampilkan clockface dari `Format`, `Numerics`, `Separation` dan `Specificity` dalam cakupan
++       Jam direduksi menjadi 1 sampai 12 ketika `Format` adalah `halfDay`, diberi padding menjadi
++       dua digit di bawah `Numerics.FixedWidth`, diikuti oleh pemisah dari `Separation` dan menit
++       dua digit, lalu — ketika `Format` menyatakan `seconds` — pemisah kedua dan detik dua digit,
++       dan akhirnya postfix `Format` untuk meridiem (` PM`, atau tidak ada apa-apa). Di bawah
++       `Specificity.Milliseconds`, detik yang ditulis diikuti oleh titik dan tiga digit milidetik.
++   entry .Format   apakah jam memiliki dua belas jam, menampilkan detik, dan apa yang mengikuti waktu
+
+@ 0 13 0 1f595ec0312383ff086af90d951d9df8
++         Sebuah `Format` menjawab `#halfDay` (dua belas jam, 1 sampai 12, atau dua puluh empat,
++         0 sampai 23), `#seconds` (apakah detik ditampilkan) dan `#postfix(meridiem)` (apa yang
++         mengikuti waktu: spasi dan meridiem untuk jam dua belas jam, tidak ada apa-apa untuk jam
++         dua puluh empat jam). Paket `hourFormats` memiliki empat format standar.
++     entry #halfDay   apakah jam berjalan dari 1 sampai 12 dengan meridiem alih-alih 0 sampai 23
++     entry #seconds   apakah detik ditampilkan
++     entry #postfix   teks setelah waktu, berdasarkan meridiem: ` PM`, atau tidak ada apa-apa
++   entry .Numerics   apakah jam diberi padding menjadi dua digit: `FixedWidth` atau `VariableWidth`
++       `timeNumerics.fixedWidthTimeNumerics` menghasilkan `02:30` dan `variableWidthTimeNumerics`
++       menghasilkan `2:30`; menit dan detik selalu dua digit.
++   entry .Specificity   apakah waktu dinyatakan sampai menit, detik, atau milidetik
++       Salah satu dari empat given yang dibutuhkan `Clockface.showable`, dari `timeSpecificities`.
++   entry .Separation   teks di antara jam dan menit, dan di antara menit dan detik
+
+@ 0 12 0 1d22868ee3a0d20d1dfd60ba08a4cf69
++         `#separatorChar()` adalah pemisahnya (`:`, `.`, `h` atau tidak ada; paket
++         `timeSeparators` memiliki masing-masing), `#separator` sama tetapi sebagai nilai, dan
++         `#secondSeparator` — sama kecuali di-override — adalah apa yang mendahului detik.
++     entry #separatorChar   pemisah, sebagai teks
++     entry #separator   pemisah, sebagai teks: `#separatorChar()`
++     entry #secondSeparator   apa yang mendahului detik; pemisah biasa kecuali di-override
++   entry #hour   jam, 0 sampai 23
++   entry #minute   menit, 0 sampai 59
++   entry #second   detik, 0 sampai 59
++   entry #nanos   nanodetik di dalam detik tersebut
++   entry #on   waktu ini pada suatu tanggal, sebagai `Timestamp`: `5.25.pm on 2018-Aug-11`
++       Membutuhkan `Calendar` dalam cakupan. Hasilnya adalah `Timestamp(date, this)`.
+
+@ 0 14 0 0420fec1e61595d1120875cc1c8f1537
++   entry .apply   `Timezone(name)`: zona berdasarkan nama, atau `Timezone.Error` jika tidak ada
++       Membutuhkan `Tactic[Timezone.Error]`; sama dengan `name.as[Timezone]`.
++   entry .system   zona yang diatur pada platform
++       Dibaca setiap kali dipanggil, karena program dapat mengubah zona platform. Namanya adalah
++       nama milik platform itu sendiri, seperti `Europe/London`.
++   entry .unsafeFrom   membungkus nama tanpa memeriksanya; untuk makro `tz"…"` dan `ts"…"`
++       Menerima kapabilitas `Unsafe`. Makro telah memvalidasi nama saat ekspansi, sehingga kode
++       yang dihasilkan tidak memeriksa apa pun lagi; kode biasa menggunakan `.apply`.
++   entry .decodable   `text.as[Timezone]`, memunculkan `Timezone.Error` untuk nama yang tidak dikenal
++       Memeriksa nama dengan `ZoneId.of`; membutuhkan `Tactic[Timezone.Error]`.
++   entry .interpolable   literal `tz"Europe/London"`, diperiksa terhadap basis data zona saat kode dikompilasi
++       Dicapai melalui ekstensi `tz` pada `StringContext`; nama harus berupa literal tanpa
++       substitusi, dan nama yang tidak dikenal menjadi galat kompilasi.
++   entry .Error   dimunculkan untuk nama yang bukan zona dalam basis data

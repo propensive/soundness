@@ -1,0 +1,45 @@
+jiku 2 language
+
+@ 0 9 0 18fec6f0745a2e3303c6d7ede277ff88
++ Saat ini prosanya ada dalam tiga sistem paralel: panduan topik di `doc/work/soundness/modules/` —
++ arah yang dituju, dan tempat sebagian besar penulisan dilakukan — templat lama per modul di
++ `lib/*/doc/`, warisan dari masa ketika setiap modul memiliki repositorinya sendiri, dan salinan
++ terpisah materi filosofi di bawah `web/res/content/`. Tiga sistem berarti divergensi, dan
++ divergensi berarti salah satunya berbohong. Jalur ini meleburnya menjadi satu, melengkapi cakupan,
++ dan menambahkan lapisan yang tidak dapat disediakan prosa: dokumentasi API yang dihasilkan dan
++ dapat dicari — infrastruktur yang juga diandalkan oleh fluence dan pemversian LIRA yang diturunkan
++ dari API. Jalur ini berakhir dengan uji kemudahan dipelajari yang paling kuat: sebuah agen, hanya
++ dengan berbekal dokumentasi, membangun dan men-deploy aplikasi yang berfungsi.
+
+@ 0 3 0 0159d8134df7ee6d11f763fb21913385
++ `doc/work/standards/messages.md` dulunya menyatakan dirinya sendiri sebagai kerangka, padahal
++ konvensi pesan menopang setiap modul. Standarnya kini sudah ditulis: register, struktur, kosakata,
++ apa yang tidak boleh dimuat sebuah pesan, komposisi melalui `Communicable`, dan peristiwa log.
+
+% 0 1 0 0d058f6728c5dcb01b3e933f5d633bc3
+
+@ 0 5 0 013b0edf65e4af1e17f85f3aa7922f99
++ Selesai: #1791 (2026-08-14)
++ Garis dasarnya adalah 92 berkas boilerplate readme per modul, dan 98 direktori `lib/*/doc/`
++ (diukur 2026-08-01). Boilerplate itu lebih tua daripada monorepo; apa pun di `lib/*/doc/` yang
++ layak dipertahankan dipindahkan ke topik-topik `doc/work/soundness/modules/`, dan sisanya dihapus
++ alih-alih dibiarkan menyesatkan. Tidak ada lagi direktori `lib/*/doc/`, dan frasa boilerplate itu
++ tidak cocok dengan apa pun.
+
+@ 0 2 0 0f2e79aa2fb742540e781b793bb298a3
++ Selesai: #2306 (2026-10-21)
++ Garis dasarnya adalah 99 topik di `doc/work/soundness/modules/` dan 1 dari 144 pustaka belum tercakup (diukur 2026-09-25; 91 topik dan 35 belum tercakup pada 2026-08-01); 101 topik mencakup 145 dari 145 pada 2026-10-21
+
+@ 0 5 0 1a3d346f8d8345721a5f85b3f99b3f85
++ Setiap modul yang dipublikasikan dicakup oleh setidaknya satu topik `doc/work/soundness/modules/`,
++ dan sebuah skrip cakupan memetakan modul ke topik sehingga modul yatim terlihat:
++ `etc/check-doc-coverage.py`, yang dijalankan oleh `make
++ build`, keluar dengan status bukan nol jika ada modul yatim. Yang terakhir, burdock, dicakup
++ oleh `packaging.md`; entri `COVERED_BY` yang dulu menyebut topik itu untuk ziggurat (pustaka yang
++ dihapus oleh #1973) kini menyebut burdock.
+
+@ 0 3 0 0864272c52cb10310fe2fbb6e33b102e
++ Prosa di bawah `web/res/content/` menduplikasi materi filosofi secara manual: sepuluh halaman,
++ terakhir disentuh di #801, masing-masing salinan yang lebih tua dan lebih pendek dari sebuah
++ halaman `doc/work/philosophy/`. Situs web ditampilkan dari `doc/` — satu sumber, tanpa salinan
++ paralel.

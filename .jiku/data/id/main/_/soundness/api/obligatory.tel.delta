@@ -1,0 +1,145 @@
+jiku 2 language
+
+@ 0 4 0 1e300a53ca06d9c30ec1622bdd04e3ff
++       `Framing` adalah tempat `Framing.Error`, galat yang dimunculkan setiap framer pada stream
++       yang tidak dapat di-deframe-nya. Namanya diambil dari tindakan, bukan dari frame —
++       obligatory tidak memiliki tipe `Frame` — dan berbeda dari `Grpc.Framing`, konvensi pesan
++       gRPC, yang memunculkan `Grpc.Error` sebagai gantinya.
+
+@ 0 10 0 0536b01d63ecac73111bcaebbd816e35
++         Galat `↯/s.112.2`: _could not deframe the message because `reason`_. Dimunculkan,
++         melalui `Tactic[Framing.Error]` yang ditangkap given framer, saat iterator yang sudah
++         di-frame dibaca. `reason` menyatakan apa yang salah: `ShortRead` ketika input berakhir
++         di tengah sebuah frame (`LengthPrefix` dengan byte lebih sedikit daripada yang
++         dijanjikan header-nya, `ContentLength` dengan header atau body yang terpotong);
++         `MissingLineFeed` ketika `CrLf` menjumpai carriage return yang tidak diikuti line feed;
++         `MalformedLength` ketika nilai header `Content-Length` tidak ada atau bukan angka; dan
++         `UnknownHeader`, dicadangkan untuk header yang ditolak protokol (`ContentLength` saat
++         ini melewati header yang tidak dikenal alih-alih memunculkannya).
++     entry .Reason   alasan sebuah frame tidak dapat dibaca
++         Angkanya adalah nomor detail galat:
+
+@ 0 46 0 1e47f49d1a9d55960abab3330b1223e1
++   entry .notification   mengirim notifikasi, ke kanal `JsonRpc` atau melalui POST ke URL HTTP
++       Dua overload, masing-masing mengirim `Request` tanpa id dan mengembalikan
++       `Promise[Unit]` yang sudah dipenuhi, karena notifikasi tidak mengharapkan jawaban.
++       `JsonRpc.notification(target: JsonRpc, method, payload)` menaruh dokumen di kanal keluar
++       milik target. `JsonRpc.notification(url: HttpUrl, method, payload)` mengirimkannya
++       melalui POST ke URL dan membuang responsnya; overload ini memerlukan `Monitor`,
++       `Probate`, dan `Online` dalam cakupan, dan kegagalan koneksi, HTTP, tipe media, atau
++       pemotongan diabaikan, karena pengiriman notifikasi tidak dikonfirmasi. Stub klien `@rpc`
++       memanggil keduanya untuk metode `Unit`.
++   entry .call   mengirim permintaan di kanal `JsonRpc` dan mengembalikan panggilan `Pending` untuk ditunggu
++       `JsonRpc.call(target, method, payload)` membuat id UUID, mendaftarkan sebuah promise
++       di bawahnya, menaruh `Request` di kanal keluar milik target, dan mengembalikan pasangan
++       `.Pending` berisi id dan promise. `.outcome` menunggunya; `.answer` memenuhi atau
++       membatalkannya ketika respons tiba. Id disimpan karena respons galat tidak dapat
++       memenuhi promise dan harus dicocokkan kembali ke pemanggil melalui id.
++   entry .request   mengirim permintaan, di kanal `JsonRpc` atau melalui POST ke URL HTTP, sebagai promise atas hasilnya
++       Dua overload. `JsonRpc.request(target: JsonRpc, method, payload)` adalah `.call` tanpa
++       id: `Promise[Json]` atas hasilnya, yang dipenuhi `.answer` ketika respons tiba di
++       pembaca koneksi, atau dibatalkan jika pihak lawan menjawab dengan galat (kesalahannya
++       kemudian hanya dapat dipulihkan melalui `.outcome` pada `.Pending`).
++       `JsonRpc.request(url: HttpUrl, method, payload)` mengirim `Request` melalui POST ke URL
++       dalam sebuah tugas dan memenuhi promise dengan dokumen respons; overload ini memerlukan
++       `Monitor`, `Probate`, dan `Online` dalam cakupan, dan kegagalan koneksi, HTTP, tipe
++       media, atau penguraian membatalkan promise, sehingga pemanggil yang menunggu menerima
++       `Async.Error`.
++   entry .outcome   menunggu respons panggilan `Pending`, memunculkan kesalahan dari pihak lawan sebagai `JsonRpc.Error`
++       `JsonRpc.outcome(pending)` menunggu promise, dan memerlukan `Monitor` serta
++       `Tactic[JsonRpc.Error]`. Respons dengan `result` dikembalikan sebagai `Json`; respons
++       dengan `error` tiba sebagai `JsonRpc.Error(Failed, code, message)`, dengan kode dan pesan
++       dari pihak lawan agar pemanggil memetakannya ke kosakatanya sendiri; dan promise yang
++       dibatalkan tanpa kesalahan tercatat — karena koneksi berakhir lebih dulu — menjadi
++       `JsonRpc.Error(Abandoned)`. Metode `#proxy` yang dihasilkan memanggil fungsi ini.
++   entry .answer   mengarahkan respons yang masuk ke `.call` yang menunggunya, berdasarkan id
++       `JsonRpc.answer(json)` membaca `id` respons dan tepat satu dari `result` dan `error`:
++       `result` memenuhi promise yang tertunda dengan `.receive`, dan `error` mencatat
++       `.Failure` lalu membatalkannya dengan `.receiveFailure`. Dokumen tanpa `id` yang dapat
++       dibaca, atau dengan id yang tidak ditunggu oleh apa pun, diabaikan. Dispatcher `.serve`
++       memanggil fungsi ini untuk setiap dokumen tanpa anggota `method`, sehingga pembaca
++       koneksi dapat menyalurkan setiap dokumen yang masuk ke satu dispatcher.
++   entry .receive   memenuhi panggilan tertunda dengan id tertentu menggunakan hasilnya
++       `JsonRpc.receive(id, result)` menyelesaikan lalu melupakan promise yang terdaftar di
++       bawah `id`; id yang tidak dikenal diabaikan. Pemanggil biasanya adalah `.answer`.
++   entry .receiveFailure   mencatat kesalahan untuk panggilan tertunda dengan id tertentu dan membatalkannya
++       `JsonRpc.receiveFailure(id, failure)` menyimpan `.Failure` agar ditemukan oleh
++       `.outcome` dan membatalkan promise yang terdaftar di bawah `id`, karena respons galat
++       tidak membawa hasil untuk memenuhinya. Pemanggil biasanya adalah `.answer`.
++   entry .Pending   permintaan yang sedang berjalan: id korelasinya dan promise atas responsnya
+
+@ 0 5 0 0de9b56a4adeaa5a0efcf64fcd2fbfd8
++         Dikembalikan oleh `JsonRpc.call` dan dikonsumsi oleh `JsonRpc.outcome`. Id disimpan di
++         samping promise karena respons galat tidak dapat memenuhi promise dan dicocokkan
++         kembali melalui id.
++     entry #id   UUID yang digunakan saat permintaan dikirim
++     entry #promise   promise yang dipenuhi `JsonRpc.answer` dengan hasilnya, atau dibatalkan saat terjadi kesalahan
++   entry .Error   dimunculkan ketika operasi JSON-RPC gagal: galat `↯/s.112.7`
+
+@ 0 8 0 006f037cf547abf80c7a7f10a8933020
++         Galat `↯/s.112.7`: _the JSON-RPC operation failed because `reason`_. Dilempar oleh
++         dispatcher `JsonRpc.serve` untuk metode yang tidak dideklarasikan antarmuka
++         (`UnknownMethod`), dan dimunculkan oleh `JsonRpc.outcome` — dan karenanya oleh setiap
++         metode `#proxy` yang dihasilkan — ketika pihak lawan menjawab dengan galat (`Failed`,
++         dengan `#code` dan `#detail` membawa `error.code` dan `error.message` dari pihak lawan)
++         atau ketika permintaan tidak pernah dijawab karena promise-nya dibatalkan
++         (`Abandoned`). Klien protokol memulihkan kosakata galatnya sendiri dari kode tersebut:
++         klien LSP memetakan `code` ke `Lsp.Error.Reason`.
++     entry .Reason   alasan operasi gagal
+
+% 0 1 0 0654696a2bacc7d60899b72f5f7097a5
+
+@ 0 5 0 097aa670524adbe5116bbd43d79818fe
++         `Sse.Source(capacity)` menyimpan `capacity` peristiwa terakhir dalam sebuah ring dan
++         mengisi stream langsung dari peristiwa-peristiwa tersebut. `#put` membubuhkan nomor urut
++         pada setiap peristiwa sebagai `id`-nya, dan `#stream(start)` adalah chain peristiwa
++         setelah id `start` — diputar ulang dari ring, lalu secara langsung saat ditaruh — yang
++         merupakan perilaku penyambungan kembali yang dituntut protokol: klien mengirim
++         `Last-Event-ID` yang dilihatnya, dan sumber melanjutkan dari sana.
+
+@ 0 17 0 08d7daf69accaa780bbe9136aed3d186
++         Sumber ini tersinkronisasi, sehingga peristiwa dapat ditaruh dari thread mana pun; tetapi
++         setiap panggilan `#stream(start)` dengan start menggantikan spool langsung dan
++         mengakhiri stream konsumen sebelumnya, sehingga satu sumber melayani satu konsumen
++         pada satu waktu.
++     entry #put   menyimpan dan menerbitkan peristiwa, membubuhkan nomor urutnya sebagai id
++         `put(value)` menerima apa pun yang `Encodable in Sse` — `Text`, `Json`, atau `Sse` —
++         menetapkan `id`-nya ke nomor urut berikutnya, menyimpannya di ring (mengeluarkan yang
++         tertua setelah `capacity` terlampaui), dan mengirimkannya ke stream langsung.
++     entry #stream   peristiwa setelah id terakhir yang dilihat, diputar ulang dari buffer lalu secara langsung
++         `stream(start)` dengan id start memutar ulang setiap peristiwa dalam buffer yang id-nya
++         lebih besar daripada `start`, lalu berlanjut dengan setiap peristiwa yang ditaruh
++         sesudahnya, sebagai `Chain[Sse]`; metode ini memunculkan `Sse.Error(CapacityExceeded)`
++         jika lebih dari `capacity` peristiwa telah ditaruh sejak `start`, karena pemutaran ulang
++         akan memiliki celah. Tanpa start, hasilnya hanya peristiwa langsung. Memulai pemutaran
++         ulang mengakhiri stream konsumen sebelumnya.
++   entry #event   nama peristiwa, `message` kecuali stream menamainya
++   entry #data   baris-baris data, berurutan; konsumen menggabungkannya dengan baris baru
++   entry #id   id peristiwa, jika stream menetapkannya, yang dikirim kembali oleh klien sebagai `Last-Event-ID`
++   entry #retry   interval penyambungan kembali dalam milidetik, jika stream menetapkannya
+
+@ 0 14 0 1781d994fe6b933814fb506bfcc62c47
++         Enum kode-kode kanonis, masing-masing dengan `#code` numeriknya: `Ok` (0) berarti
++         berhasil dan setiap kode lainnya adalah kegagalan — `Cancelled` (1), `Unknown` (2),
++         `InvalidArgument` (3), `DeadlineExceeded` (4), `NotFound` (5), `AlreadyExists` (6),
++         `PermissionDenied` (7), `ResourceExhausted` (8), `FailedPrecondition` (9),
++         `Aborted` (10), `OutOfRange` (11), `Unimplemented` (12), `Internal` (13),
++         `Unavailable` (14), `DataLoss` (15), dan `Unauthenticated` (16). `Grpc.Error` membawa
++         status yang dikembalikan server, sehingga pemanggil mencocokkannya:
++         `case Grpc.Error(Grpc.Status.NotFound, _) => …`. Kegagalan tingkat transport yang
++         dideteksi sendiri oleh kanal dilaporkan sebagai `Internal`.
++     entry .of   status dari sebuah kode numerik, atau `Unset` untuk kode yang tidak dikenal
++         `Grpc.Status.of(5)` adalah `Grpc.Status.NotFound`. Kanal membaca trailer `grpc-status`
++         dengan fungsi ini, dan memperlakukan kode yang hilang atau tidak dikenal sebagai
++         `Unknown`.
++     entry .communicable   menampilkan status sebagai namanya, untuk pesan `Grpc.Error`
++     entry #code   kode numerik, `0` hingga `16`
++   entry .Method   metode gRPC yang memenuhi syarat penuh: nama layanan dan nama rpc
+
+@ 0 6 0 003a74f3cedad63b1352fef1d1378cbb
++         `Grpc.Metadata(entries)` adalah list pasangan nama dan nilai header yang dikirim
++         bersama pseudo-header gRPC — `containerd-namespace` milik containerd, sebuah token
++         otorisasi. `defaults` sebuah kanal dikirim bersama setiap panggilan, dan metadata
++         panggilan itu sendiri ditambahkan setelahnya.
++     entry #entries   pasangan nama dan nilai header, berurutan
++   entry .Endpoint   endpoint gRPC: target kanal bercakupan, `Grpc.Endpoint(…).session`

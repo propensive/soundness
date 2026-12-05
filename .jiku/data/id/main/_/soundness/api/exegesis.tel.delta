@@ -1,0 +1,937 @@
+jiku 2 language
+
+@ 0 8 0 10a37fa7b6f2df8f1ea33a641972d401
++     Kosakata protokol dimodelkan sebagai case class dan enum biasa di dalam `object Lsp` —
++     `Lsp.Position`, `Lsp.Range`, `Lsp.Diagnostic`, `Lsp.Hover`, `Lsp.CompletionList`,
++     `Lsp.ServerCapabilities` dan lainnya — masing-masing dengan codec JSON hasil derivasi,
++     sehingga handler menerima nilai bertipe dan mengembalikan nilai bertipe dan tidak pernah
++     merakit JSON secara manual. Permukaan transmisinya sendiri adalah tujuh trait `@rpc`
++     (`LspLifecycle`, `LspLanguage`, `LspNavigation`, `LspEditing`, `LspAdvanced`,
++     `LspWorkspace`, `LspResolve`), yang digabungkan dalam trait `Lsp`; `Lsp.Dispatch` mengubah
++     implementasi apa pun darinya menjadi dispatcher JSON-RPC, dan `Lsp.Connection` memegang
++     proksi klien hasil generasi untuk masing-masing.
+
+@ 0 3 0 13a5c5728e3076de0009a78e19856b13
++       Imporlah `Lsp.*` di dalam objek yang memakainya: beberapa anggotanya (`document`,
++       `context`, `arguments`, `query`, `Document`) bertabrakan dengan nama-nama pustaka lain di
++       payung `soundness`, itulah sebabnya payung mengekspor `Lsp` dan bukan isinya.
+
+@ 0 4 0 086eec1efc86891b1073c9473f40b0bc
++   entry #Origin   ujung jauh protokol dari sudut pandang server: `Lsp.Client`
++       Tipe origin `JsonRpc`: antarmuka yang metode-metodenya dapat dipanggil balik oleh
++       implementasi `Lsp` pada pihak lawan yang mengiriminya pesan. Handle `client` milik server
++       adalah salah satunya.
++   entry .Position   sebuah baris dan sebuah karakter, keduanya berbasis nol, dalam unit kode UTF-16
+
+@ 0 12 0 1f55f4699b14aa2f0e8db21cd13e2b26
++         Posisi protokol: `line` dan `character` dihitung dari nol, dan `character` adalah offset
++         dalam unit kode UTF-16, pengodean bawaan protokol dan satuan karakter dasar `Text`,
++         sehingga tidak ada transkode di mana pun dalam pustaka ini. `Document#offset` dan
++         `Document#position` mengonversi antara posisi dan offset ke dalam teks dokumen, dengan
++         pembatasan sebagaimana diwajibkan protokol. `#span` dan `.from` mengonversi ke dan dari
++         `Span` milik zephyrine, yang juga berbasis nol.
++     entry .from   posisi dari awal sebuah `Span`, atau `Unset` bila span itu tidak memiliki baris
++         Mengambil baris awal dan kolom awal span itu (nol bila tidak ada).
++     entry #line   baris berbasis nol
++     entry #character   offset berbasis nol di dalam baris, dalam unit kode UTF-16
++     entry #span   posisi itu sebagai `Span` berlebar nol pada barisnya
++   entry .Range   dua posisi, awalnya inklusif dan akhirnya eksklusif
+
+@ 0 12 0 0ea4ac1f16ea66091d7d272fe2f90c2b
++         Rentang protokol. `Document#apply(range)` membaca teks di dalamnya, dan
++         `Document#fullRange` adalah rentang seluruh dokumen. `.from` mengonversi `Span`, memakai
++         baris dan kolom awal bila akhirnya tidak ada, dan `#span` mengonversi kembali.
++         `encodable` dan `decodable` milik objek pendamping adalah codec JSON-nya, diturunkan
++         sekali di sini sehingga setiap pemakaian berbagi codec yang sama.
++     entry .from   rentang dari sebuah `Span`, atau `Unset` bila span itu tidak memiliki baris awal
++     entry .encodable   encoder JSON hasil derivasi untuk rentang
++     entry .decodable   decoder JSON hasil derivasi untuk rentang; rentang yang cacat melempar `Json.Error`
++     entry #start   tempat rentang dimulai
++     entry #end   tempat rentang berakhir, eksklusif
++     entry #span   rentang itu sebagai `Span` atas areanya
++   entry .Location   rentang di dalam dokumen yang disebut dengan URI
+
+@ 0 7 0 1422d7841ff9b63800e8cbf820577a50
++         Yang dikembalikan sebagai list oleh `definition`, `declaration`, `references`,
++         `typeDefinition` dan `implementation`. Objek pendampingnya memegang codec JSON hasil
++         derivasi.
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; lokasi yang cacat melempar `Json.Error`
++     entry #uri   URI dokumen, sebagaimana ditulis editor (`file:///…`)
++     entry #range   rentang di dalam dokumen itu
++   entry .Envelope   dua anggota pesan JSON-RPC apa pun yang menentukan penanganannya
+
+@ 0 11 0 0990bb33e899c2941215f65808347d47
++         Pesan yang dibaca hanya untuk `method`-nya, yang tidak dimiliki respons, dan `id`-nya,
++         yang tidak dimiliki notifikasi. Keduanya opsional, sehingga setiap pesan dapat didekode,
++         dan proksi memakainya untuk mengklasifikasikan pesan tanpa mengetahui bentuknya: tanpa
++         metode berarti respons, tanpa id berarti notifikasi.
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi
++     entry #method   metode yang disebut pesan itu, atau `Unset` untuk respons
++     entry #id   id yang menjadi dasar korelasi pesan itu, sebagai JSON mentah, atau `Unset` untuk notifikasi
++   entry .TextDocumentIdentifier   dokumen yang disebut dengan URI-nya
++     entry #uri   URI dokumen
++   entry .VersionedTextDocumentIdentifier   dokumen yang disebut dengan URI dan versinya
+
+@ 0 5 0 1cdbdfcb2e68078718442b84a1aab941
++         Yang dibawa `textDocument/didChange`: versinya adalah hitungan suntingan editor, yang
++         dicatat sesi sebagai `Document#version`.
++     entry #uri   URI dokumen
++     entry #version   nomor versi dokumen menurut editor
++   entry .TextDocumentItem   dokumen terbuka secara utuh: URI, bahasa, versi dan teks
+
+@ 0 7 0 032162b68103606b1ba32bb85ce67be1
++         Yang dibawa `textDocument/didOpen`, dan yang dikembalikan `Workspace#document` sebagai
++         snapshot dokumen yang dipegang sesi.
++     entry #uri   URI dokumen
++     entry #languageId   identifier bahasa menurut editor, seperti `scala` atau `rust`
++     entry #version   nomor versi dokumen menurut editor
++     entry #text   seluruh teks dokumen
++   entry .TextDocumentContentChangeEvent   satu suntingan: rentang yang diganti dengan teks, atau seluruh teks yang diganti
+
+@ 0 10 0 0888b5a35af968671c8729ed5e50531d
++         Peristiwa yang memiliki `range` menyisipkan teks pada offset UTF-16 rentang itu;
++         peristiwa tanpanya mengganti seluruh dokumen, dan begitulah editor yang memakai
++         sinkronisasi penuh melaporkan setiap perubahan. `Connection#edit` mengirim list peristiwa
++         ini, dan `Connection#replace` mengirim bentuk tanpa rentang.
++     entry #range   rentang yang diganti, atau `Unset` untuk mengganti seluruh dokumen
++     entry #text   teks pengganti
++   entry .ClientInfo   nama dan versi editor, sebagaimana dilaporkan saat inisialisasi
++     entry #name   nama editor
++     entry #version   versi editor, bila ia memberikannya
++   entry .ServerInfo   nama dan versi server, sebagaimana diumumkan dalam hasil `initialize`
+
+@ 0 8 0 02b0e836544bedab07250ec70e074524
++         `Lsp.listen(name, version)` mengirimkannya; `Connection#initialize` mengembalikannya di
++         dalam `InitializeResult`.
++     entry #name   nama server
++     entry #version   versi server, bila ia memberikannya
++   entry .Folder   folder workspace: URI dan nama tampilannya
++     entry #uri   URI folder
++     entry #name   nama tampilan folder
++   entry .CompletionOptions   cara server melakukan completion: karakter pemicu dan apakah item di-resolve
+
+@ 0 11 0 1a281ec47fae715a1aa47a6945e66145
++         Diturunkan oleh `Registry#capabilities` dari pendaftaran `complete(triggers*)`, dengan
++         `resolveProvider` diatur bila `resolveCompletion` juga didaftarkan.
++     entry #triggerCharacters   karakter-karakter yang bila diketik meminta completion, bila ada
++     entry #resolveProvider   apakah `completionItem/resolve` dilayani
++   entry .SignatureHelpOptions   karakter-karakter yang memicu signature help
++     entry #triggerCharacters   karakter pemicu, bila ada
++   entry .DocumentLinkOptions   apakah tautan dokumen di-resolve secara lazy
++     entry #resolveProvider   apakah `documentLink/resolve` dilayani
++   entry .CodeLensOptions   apakah code lens di-resolve secara lazy
++     entry #resolveProvider   apakah `codeLens/resolve` dilayani
++   entry .DocumentOnTypeFormattingOptions   karakter-karakter yang bila diketik memicu pemformatan
+
+@ 0 5 0 1382f48c85468d771cfcf9d80e9c7d04
++         Diturunkan dari `formatOnType(first, more*)`: protokol mewajibkan satu karakter pemicu
++         dan mengizinkan lebih.
++     entry #firstTriggerCharacter   karakter yang harus memicu pemformatan
++     entry #moreTriggerCharacter   karakter pemicu tambahan, bila ada
++   entry .SemanticTokensOptions   legenda yang dipakai semantic tokens sebuah server, dan permintaan mana yang dilayaninya
+
+@ 0 6 0 1e81ba4ba33dec4412afbf3fa739403e
++         Diturunkan dari `semanticTokens(legend)`, dengan `full` diatur bila handler itu ada dan
++         `range` bila `semanticTokensRange` didaftarkan.
++     entry #legend   tipe dan modifier token yang menjadi sasaran indeks data token server
++     entry #range   apakah `textDocument/semanticTokens/range` dilayani
++     entry #full   apakah `textDocument/semanticTokens/full` dilayani
++   entry .DiagnosticOptions   perilaku diagnostik pull sebuah server
+
+@ 0 7 0 08db8dbc8aa23d12029254b6ebbcf6f2
++         Opsi yang diterima `diagnostics(options)` saat pendaftaran: protokol mewajibkan server
++         menyatakan apakah diagnostik sebuah dokumen bergantung pada berkas lain dan apakah ia
++         dapat melapor untuk seluruh workspace.
++     entry #identifier   identifier tempat klien menyimpan hasilnya, bila ada
++     entry #interFileDependencies   apakah perubahan pada satu berkas dapat mengubah diagnostik berkas lain
++     entry #workspaceDiagnostics   apakah server melaporkan diagnostik untuk seluruh workspace
++   entry .ExecuteCommandOptions   perintah-perintah yang dijalankan server
+
+@ 0 3 0 0a22787d85ed650d125a8a61864a2a88
++         Diturunkan dari setiap pendaftaran `command(name)`; tidak ada bila tidak ada pendaftaran.
++     entry #commands   nama-nama perintah yang terdaftar
++   entry .ServerCapabilities   apa yang dinyatakan server kepada editornya tentang hal yang dapat dilakukannya
+
+@ 0 6 0 01586a9c75c8717801a4cfae2251a2a4
++         Rekaman yang dikirim dalam hasil `initialize`. Server yang dibangun dengan `Lsp.listen`
++         tidak pernah menulisnya: `Registry#capabilities` menurunkannya dari handler-handler yang
++         terdaftar, setiap flag penyedia diatur tepat bila handler-nya ada, dengan
++         `textDocumentSync` selalu `Incremental`, dan pendaftaran `capabilities(adjust)` mengubah
++         rekaman hasil derivasi itu paling akhir. Proksi mengubah rekaman server upstream dengan
++         `rewrite.capabilities`, dan klien membacanya dari `Connection#initialize`.
+
+@ 0 3 0 162feb40514bef540714541f0e4b4948
++         Setiap field bersifat opsional dan bawaannya `Unset`, yang dihilangkan oleh codec.
++     entry #textDocumentSync   bagaimana server ingin perubahan dokumen dilaporkan
++     entry #completionProvider   completion, beserta opsinya
+
+@ 0 29 0 01ebac0669e8f18c05985bb0d4c9fab6
++     entry #definitionProvider   lompat ke definisi
++     entry #referencesProvider   cari referensi
++     entry #documentSymbolProvider   simbol dokumen
++     entry #documentFormattingProvider   pemformatan seluruh dokumen
++     entry #renameProvider   rename
++     entry #codeActionProvider   code action
++     entry #signatureHelpProvider   signature help, beserta karakter pemicunya
++     entry #declarationProvider   lompat ke deklarasi
++     entry #typeDefinitionProvider   lompat ke definisi tipe
++     entry #implementationProvider   lompat ke implementasi
++     entry #documentHighlightProvider   sorotan dokumen
++     entry #foldingRangeProvider   rentang pelipatan
++     entry #selectionRangeProvider   rentang seleksi
++     entry #colorProvider   warna dokumen dan presentasi warna
++     entry #documentRangeFormattingProvider   pemformatan rentang
++     entry #documentLinkProvider   tautan dokumen, beserta opsinya
++     entry #codeLensProvider   code lens, beserta opsinya
++     entry #documentOnTypeFormattingProvider   pemformatan on-type, beserta karakter pemicunya
++     entry #callHierarchyProvider   hierarki panggilan
++     entry #typeHierarchyProvider   hierarki tipe
++     entry #semanticTokensProvider   semantic tokens, beserta legendanya
++     entry #inlayHintProvider   inlay hint
++     entry #inlineValueProvider   inline value
++     entry #linkedEditingRangeProvider   rentang penyuntingan bertaut
++     entry #monikerProvider   moniker
++     entry #diagnosticProvider   diagnostik pull, beserta opsinya
++     entry #workspaceSymbolProvider   simbol workspace
++     entry #executeCommandProvider   perintah, beserta nama-namanya
++   entry .InitializeResult   jawaban server atas `initialize`: kapabilitas dan identitasnya
+
+@ 0 7 0 0b98865e07cfa9a902d2b30b478cec00
++         Dikembalikan oleh `Connection#initialize`, dan merupakan payload yang diubah
++         `rewrite.capabilities` dalam proksi. Objek pendampingnya memegang codec JSON hasil
++         derivasi.
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; hasil yang cacat melempar `Json.Error`
++     entry #capabilities   apa yang dapat dilakukan server
++     entry #serverInfo   nama dan versi server, bila ia memberikannya
++   entry .MarkupContent   teks untuk ditampilkan, Markdown kecuali jenisnya menyatakan lain
+
+@ 0 5 0 0cd7de541061bd0c0ea78f90cbc4e66f
++         Yang dibawa oleh `Hover` dan dokumentasi `CompletionItem`. `kind` bawaannya `markdown`;
++         `plaintext` adalah nilai lain yang dikenal protokol.
++     entry #kind   `markdown` (bawaan) atau `plaintext`
++     entry #value   teksnya
++   entry .CompletionContext   mengapa editor meminta completion
+
+@ 0 6 0 0909a51e203048c8078a6b68d41ce522
++         `triggerKind` adalah nomor protokol: 1 untuk permintaan eksplisit, 2 untuk karakter
++         pemicu (yang kemudian diberikan dalam `triggerCharacter`), 3 untuk permintaan ulang atas
++         list yang tidak lengkap. Handler `complete` membacanya sebagai `context`, yang bernilai
++         `Unset` bila editor tidak mengirimkannya.
++     entry #triggerKind   nomor protokol untuk jenis pemicu
++     entry #triggerCharacter   karakter yang diketik, bila karakter pemicu yang meminta completion
++   entry .CompletionItem   satu completion: label, jenis, detail, dokumentasi dan teks sisipannya
+
+@ 0 3 0 1f7235018a9c082813434e0f8c9a6132
++         Yang dipegang `CompletionList`, dan yang diisi secara lazy oleh `resolveCompletion`:
++         server yang menghitung dokumentasi sesuai permintaan mengembalikan item polos dari
++         `complete` dan melengkapinya dalam `resolveCompletion`, membawa apa pun yang
++         dibutuhkannya dalam `data`.
+
+@ 0 9 0 185027609091ad9c000f1b17d1efe518
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; item yang cacat melempar `Json.Error`
++     entry #label   teks yang ditampilkan dalam list, dan disisipkan kecuali `insertText` menyatakan lain
++     entry #kind   jenis item, yang ditampilkan editor sebagai ikon
++     entry #detail   tipe atau signature singkat, ditampilkan di samping label
++     entry #documentation   dokumentasi yang lebih panjang, sebagai markup
++     entry #insertText   teks yang disisipkan, bila berbeda dari label
++     entry #data   apa pun yang ingin diterima kembali oleh server pada `completionItem/resolve`, sebagai JSON mentah
++   entry .CompletionList   item-item yang dikembalikan permintaan completion, dan apakah masih ada lagi
+
+@ 0 7 0 0454fce04485c4c012c3ce2844e240f3
++         Yang dikembalikan handler `complete`. `isIncomplete` memberi tahu editor untuk bertanya
++         lagi saat pengguna mengetik alih-alih menyaring list yang sudah dimilikinya.
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; list yang cacat melempar `Json.Error`
++     entry #isIncomplete   apakah pengetikan lebih lanjut harus bertanya lagi kepada server
++     entry #items   completion-completion itu
++   entry .Hover   apa yang ditampilkan hover: markup, dan rentang tempat ia berlaku
+
+@ 0 9 0 0e327d7a59929ae61c342c577c4bbb03
++         Yang dikembalikan handler `hover` di dalam `Optional`: `Unset` berarti tidak ada yang
++         ditampilkan, dan dikirim sebagai `null` dalam transmisi.
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; hover yang cacat melempar `Json.Error`
++     entry #contents   markup yang ditampilkan
++     entry #range   rentang yang dideskripsikan hover, yang dapat disorot editor, bila diberikan
++   entry .ReferenceContext   apakah permintaan referensi menginginkan deklarasi disertakan
++     entry #includeDeclaration   apakah deklarasi simbol itu sendiri dihitung sebagai referensi
++   entry .DocumentSymbol   simbol dalam dokumen, beserta jenis, rentang dan anak-anaknya
+
+@ 0 16 0 1bccd600e985fd13110635eabed24612
++         Yang dikembalikan sebagai list oleh handler `documentSymbols`, dan bentuk hierarkis dari
++         simbol protokol (dibandingkan dengan `WorkspaceSymbol` yang datar): sebuah simbol
++         menyarangkan `children`-nya, dan `range`-nya melingkupi seluruh definisi sementara
++         `selectionRange` menunjuk namanya.
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; simbol yang cacat melempar `Json.Error`
++     entry #name   nama simbol
++     entry #kind   jenis simbol
++     entry #range   seluruh definisi
++     entry #selectionRange   nama simbol di dalam definisi
++     entry #detail   tipe atau signature, bila ada
++     entry #children   simbol-simbol bersarang, bila ada
++   entry .FormattingOptions   preferensi pemformatan editor: ukuran tab dan spasi atau tab
++     entry #tabSize   lebar sebuah tab
++     entry #insertSpaces   apakah indentasi memakai spasi alih-alih tab
++   entry .TextEdit   rentang dokumen yang diganti dengan teks baru
+
+@ 0 7 0 19e552dfe419f7631e32a7750463bcab
++         Yang dikembalikan sebagai list oleh `format`, `formatRange`, `formatOnType` dan
++         `savingEdits`, dan yang dipegang `WorkspaceEdit` per dokumen.
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; suntingan yang cacat melempar `Json.Error`
++     entry #range   rentang yang diganti
++     entry #newText   teks pengganti
++   entry .WorkspaceEdit   suntingan-suntingan lintas dokumen, dikunci dengan URI
+
+@ 0 8 0 0ef503a7ce8bd13e0c513e971a36578e
++         Yang dikembalikan `rename`, dan yang dapat dikembalikan handler `creatingFiles`,
++         `renamingFiles` dan `deletingFiles` untuk mengubah operasi berkas sebelum terjadi. Hanya
++         bentuk `changes` dari suntingan protokol yang dimodelkan, bukan perubahan dokumen
++         berversi.
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; suntingan yang cacat melempar `Json.Error`
++     entry #changes   suntingan untuk setiap dokumen, menurut URI, bila ada
++   entry .CodeActionContext   diagnostik pada rentang tempat code action diminta
+
+@ 0 4 0 1e56933b8c88b1e103fe5efdfcbdbf21
++         Handler `codeActions` membacanya sebagai `context`; perbaikan cepat biasanya dihitung
++         dari diagnostik-diagnostik ini.
++     entry #diagnostics   diagnostik yang ditampilkan editor pada rentang itu
++   entry .CodeAction   aksi berjudul yang dapat ditawarkan editor: sebuah suntingan, dalam suatu jenis
+
+@ 0 16 0 16bcda28eb75d90d18f75a4581c71071
++         Yang dikembalikan sebagai list oleh handler `codeActions`. `kind` adalah string protokol
++         bertitik seperti `quickfix` atau `refactor.extract`; `edit` dapat dibiarkan `Unset` dan
++         diisi oleh `resolveCodeAction`, yang membawa apa yang dibutuhkannya dalam `data`.
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; aksi yang cacat melempar `Json.Error`
++     entry #title   judul yang ditampilkan kepada pengguna
++     entry #kind   jenis aksi, seperti `quickfix`
++     entry #edit   suntingan yang diterapkan aksi, bila sudah dihitung
++     entry #data   apa pun yang ingin diterima kembali oleh server pada `codeAction/resolve`, sebagai JSON mentah
++   entry .ParameterInformation   satu parameter dari sebuah signature, menurut labelnya
++     entry #label   label parameter, sebagaimana tampil dalam signature
++   entry .SignatureInformation   satu signature: label, dokumentasi dan parameternya
++     entry #label   signature itu, sebagai teks
++     entry #documentation   dokumentasi, sebagai markup, bila ada
++     entry #parameters   parameter-parameternya, bila dicantumkan
++   entry .SignatureHelp   signature-signature pada sebuah tempat pemanggilan, dan mana yang aktif
+
+@ 0 7 0 0ae5dad27a9fd59106ea5667f1dca553
++         Yang dikembalikan handler `signatureHelp` di dalam `Optional`: `Unset` berarti tidak ada
++         yang ditampilkan.
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; nilai yang cacat melempar `Json.Error`
++     entry #signatures   signature-signature kandidat
++     entry #activeSignature   indeks signature yang ditampilkan pertama, bila ada
++   entry .DocumentHighlight   rentang yang akan disorot, sebagai pembacaan, penulisan atau teks biasa
+
+@ 0 7 0 08533b117d3e88bb0daf5ba94bc2e471
++         Yang dikembalikan sebagai list oleh handler `documentHighlights`: setiap kemunculan
++         simbol di bawah kursor.
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; sorotan yang cacat melempar `Json.Error`
++     entry #range   rentang yang akan disorot
++     entry #kind   apakah kemunculan itu membaca, menulis, atau berupa teks biasa
++   entry .FoldingRange   wilayah baris yang dapat dilipat, opsional dengan suatu jenis
+
+@ 0 11 0 0b2ead50dcc4bc391dba05b1666bc0cb
++         Yang dikembalikan sebagai list oleh handler `foldingRanges`. `kind` adalah string
++         protokol seperti `comment`, `imports` atau `region`.
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; rentang yang cacat melempar `Json.Error`
++     entry #startLine   baris pertama yang dilipat
++     entry #startCharacter   karakter pada baris pertama tempat lipatan dimulai, bila bukan di ujung baris
++     entry #endLine   baris terakhir yang dilipat
++     entry #endCharacter   karakter pada baris terakhir tempat lipatan berakhir, bila bukan di ujung baris
++     entry #kind   `comment`, `imports`, `region`, atau jenis milik server sendiri
++     entry #collapsedText   teks yang ditampilkan sebagai pengganti baris-baris yang dilipat, bila ada
++   entry .SelectionRange   sebuah rentang dan rentang pelingkup yang menjadi perluasannya
+
+@ 0 8 0 049ae03ab403a0941fd406395ab9dbb5
++         Yang dikembalikan handler `selectionRanges`, satu per posisi yang ditanyakan: rantai
++         rentang yang makin lebar, masing-masing merupakan `parent` dari yang sebelumnya, yang
++         ditelusuri oleh perintah perluasan seleksi milik editor.
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; rentang yang cacat melempar `Json.Error`
++     entry #range   rentang ini
++     entry #parent   rentang lebih lebar berikutnya, bila ada
++   entry .Command   perintah berjudul dengan argumen sembarang, seperti yang dibawa code lens atau aksi
+
+@ 0 7 0 1a9f8c7a10036d511044cfa8aad76c7c
++         `arguments` adalah `LSPAny[]` milik protokol, disimpan sebagai `Json` mentah. Editor
++         menjalankan perintah itu dengan mengirim `workspace/executeCommand`, yang dijawab oleh
++         pendaftaran `command(name)`.
++     entry #title   judul yang ditampilkan kepada pengguna
++     entry #command   nama perintah
++     entry #arguments   argumen-argumennya, sebagai array JSON mentah, bila ada
++   entry .CodeLens   perintah yang ditampilkan inline pada sebuah rentang
+
+@ 0 8 0 0d0f48672b28c64204363723364227e6
++         Yang dikembalikan sebagai list oleh handler `codeLenses`. `command` dapat dibiarkan
++         `Unset` dan diisi oleh `resolveCodeLens`, yang membawa apa yang dibutuhkannya dalam
++         `data`.
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; lensa yang cacat melempar `Json.Error`
++     entry #range   tempat lensa ditampilkan
++     entry #command   perintah yang dijalankan lensa, bila sudah dihitung
++     entry #data   apa pun yang ingin diterima kembali oleh server pada `codeLens/resolve`, sebagai JSON mentah
++   entry .DocumentLink   rentang yang menaut ke sebuah target
+
+@ 0 14 0 0b3b1a559042cc8407b1ca17378fc761
++         Yang dikembalikan sebagai list oleh handler `documentLinks`. `target` dapat dibiarkan
++         `Unset` dan diisi oleh `resolveDocumentLink`.
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; tautan yang cacat melempar `Json.Error`
++     entry #range   rentang yang ditautkan
++     entry #target   URI yang menjadi tujuan tautan rentang itu, bila sudah dihitung
++     entry #tooltip   teks yang ditampilkan saat kursor berada di atas tautan, bila ada
++     entry #data   apa pun yang ingin diterima kembali oleh server pada `documentLink/resolve`, sebagai JSON mentah
++   entry .Color   warna sebagai merah, hijau, biru dan alfa, masing-masing dari 0 hingga 1
++     entry #red   komponen merah
++     entry #green   komponen hijau
++     entry #blue   komponen biru
++     entry #alpha   komponen alfa
++   entry .ColorInformation   literal warna dalam dokumen: rentang dan nilainya
+
+@ 0 7 0 12ed68bf2785b680101cacaa5bfe83e8
++         Yang dikembalikan sebagai list oleh handler `documentColors`; editor menampilkan contoh
++         warna pada masing-masing.
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; nilai yang cacat melempar `Json.Error`
++     entry #range   tempat literal warna itu berada
++     entry #color   warna yang dinyatakannya
++   entry .ColorPresentation   satu cara menuliskan warna, sebagai suntingan berlabel
+
+@ 0 8 0 11bca51653a5f0520ba26b2e8b535fed
++         Yang dikembalikan sebagai list oleh handler `colorPresentations`: masing-masing adalah
++         ejaan warna yang dipilih pengguna (`#ff0000`, `rgb(255, 0, 0)`, …) beserta suntingan yang
++         menuliskannya.
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; nilai yang cacat melempar `Json.Error`
++     entry #label   ejaan yang ditampilkan kepada pengguna
++     entry #textEdit   suntingan yang menuliskannya, bila berbeda dari menyisipkan label
++     entry #additionalTextEdits   suntingan tambahan, seperti sebuah impor, bila ada
++   entry .CallHierarchyItem   sesuatu yang dapat dipanggil dalam hierarki panggilan: simbol beserta lokasinya
+
+@ 0 24 0 121ca0023ebc2bd90b6b2dabe7c9cb8e
++         Yang dikembalikan sebagai list oleh handler persiapan `callHierarchy`, dan yang diterima
++         handler panggilan masuk dan keluarnya sebagai `item`. `data` membawa apa pun yang
++         dibutuhkan server untuk menemukan kembali yang dapat dipanggil itu saat editor meminta
++         pemanggil atau yang dipanggilnya.
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; item yang cacat melempar `Json.Error`
++     entry #name   nama yang dapat dipanggil itu
++     entry #kind   jenis simbol
++     entry #tags   tag-tag simbol, seperti deprecated, bila ada
++     entry #detail   signature atau tipe, bila ada
++     entry #uri   dokumen tempat yang dapat dipanggil itu didefinisikan
++     entry #range   seluruh definisi
++     entry #selectionRange   nama yang dapat dipanggil itu di dalam definisi
++     entry #data   apa pun yang ingin diterima kembali oleh server bersama item itu, sebagai JSON mentah
++   entry .CallHierarchyIncomingCall   pemanggil sebuah item, dan di mana dalam pemanggil itu panggilan-panggilannya berada
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; nilai yang cacat melempar `Json.Error`
++     entry #from   item yang memanggil
++     entry #fromRanges   rentang-rentang di dalam pemanggil tempat panggilan terjadi
++   entry .CallHierarchyOutgoingCall   yang dipanggil oleh sebuah item, dan di mana dalam item itu panggilan-panggilannya berada
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; nilai yang cacat melempar `Json.Error`
++     entry #to   item yang dipanggil
++     entry #fromRanges   rentang-rentang di dalam pemanggil tempat panggilan terjadi
++   entry .TypeHierarchyItem   tipe dalam hierarki tipe: simbol beserta lokasinya
+
+@ 0 13 0 06d2b3152f6236881bffb0f7188ea50e
++         Yang dikembalikan sebagai list oleh handler persiapan `typeHierarchy`, dan yang diterima
++         handler supertipe dan subtipenya sebagai `item`.
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; item yang cacat melempar `Json.Error`
++     entry #name   nama tipe
++     entry #kind   jenis simbol
++     entry #tags   tag-tag simbol, bila ada
++     entry #detail   detail tambahan, bila ada
++     entry #uri   dokumen tempat tipe itu didefinisikan
++     entry #range   seluruh definisi
++     entry #selectionRange   nama tipe di dalam definisi
++     entry #data   apa pun yang ingin diterima kembali oleh server bersama item itu, sebagai JSON mentah
++   entry .SemanticTokensLegend   tipe dan modifier token yang menjadi sasaran indeks data token server
+
+@ 0 6 0 06d9ecd997751ace1b65a340fcbce21e
++         Diberikan saat pendaftaran, `semanticTokens(legend)`, dan diiklankan dalam kapabilitas:
++         setiap token dalam `SemanticTokens#data` menyebut tipe dan modifier-nya dengan indeks ke
++         dalam list-list ini.
++     entry #tokenTypes   tipe-tipe token, dalam urutan indeks
++     entry #tokenModifiers   modifier-modifier token, dalam urutan bit
++   entry .SemanticTokens   semantic tokens sebuah dokumen, sebagai array bilangan bulat datar milik protokol
+
+@ 0 12 0 07033fd9efedacf91b9e69b1fb6fb51e
++         Yang dikembalikan handler `semanticTokens` dan `semanticTokensRange`. `data` adalah
++         pengodean protokol: lima bilangan bulat per token — selisih baris, selisih karakter awal,
++         panjang, indeks tipe token, himpunan bit modifier — relatif terhadap token sebelumnya.
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; nilai yang cacat melempar `Json.Error`
++     entry #resultId   identifier untuk hasil ini, yang disebut oleh permintaan delta berikutnya
++     entry #data   token-token, masing-masing lima bilangan bulat, relatif terhadap token sebelumnya
++   entry .SemanticTokensEdit   sisipan (splice) ke dalam array token sebelumnya
++     entry #start   indeks ke dalam data sebelumnya tempat suntingan dimulai
++     entry #deleteCount   berapa banyak bilangan bulat yang dihapus
++     entry #data   bilangan-bilangan bulat yang disisipkan, bila ada
++   entry .SemanticTokensDelta   suntingan-suntingan yang mengubah array token sebelumnya menjadi yang sekarang
+
+@ 0 6 0 18705961d4a78d551b51442ac47ae834
++         Yang dikembalikan handler `semanticTokensDelta`, bila diberi `previousResultId`.
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; nilai yang cacat melempar `Json.Error`
++     entry #resultId   identifier untuk hasil setelah suntingan
++     entry #edits   splice yang akan diterapkan
++   entry .InlayHint   label yang ditampilkan inline pada sebuah posisi, seperti tipe hasil inferensi
+
+@ 0 17 0 05a822aaf455def9130e8c5f22aea3c3
++         Yang dikembalikan sebagai list oleh handler `inlayHints`. `tooltip` dapat dibiarkan
++         `Unset` dan diisi oleh `resolveInlayHint`.
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; hint yang cacat melempar `Json.Error`
++     entry #position   tempat hint ditampilkan
++     entry #label   teks hint
++     entry #kind   apakah hint itu tipe atau nama parameter
++     entry #tooltip   teks yang ditampilkan saat kursor berada di atas hint, bila ada
++     entry #paddingLeft   apakah diberi padding sebelum hint
++     entry #paddingRight   apakah diberi padding sesudah hint
++     entry #data   apa pun yang ingin diterima kembali oleh server pada `inlayHint/resolve`, sebagai JSON mentah
++   entry .InlineValueContext   keadaan debugger saat permintaan inline value dibuat
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; nilai yang cacat melempar `Json.Error`
++     entry #frameId   stack frame tempat debugger berhenti
++     entry #stoppedLocation   rentang pernyataan tempat debugger berhenti
++   entry .InlineValueText   nilai yang ditampilkan inline pada sebuah rentang saat debugging
+
+@ 0 19 0 19b2aad28fd15a6c10df72514b2fe0eb
++         Yang dikembalikan sebagai list oleh handler `inlineValues`. Hanya bentuk teks literal dari
++         inline value protokol yang dimodelkan.
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; nilai yang cacat melempar `Json.Error`
++     entry #range   tempat nilai ditampilkan
++     entry #text   teks yang ditampilkan
++   entry .LinkedEditingRanges   rentang-rentang yang disunting bersama, seperti dua nama sebuah tag
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; nilai yang cacat melempar `Json.Error`
++     entry #ranges   rentang-rentang yang berubah bersama
++     entry #wordPattern   ekspresi reguler yang harus dicocoki teks bertaut, bila ada
++   entry .Moniker   identitas stabil untuk sebuah simbol lintas proyek
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; moniker yang cacat melempar `Json.Error`
++     entry #scheme   skema moniker, seperti `tsc` atau `.NET`
++     entry #identifier   identifier di dalam skema
++     entry #unique   seberapa unik moniker itu: `document`, `project`, `group`, `scheme` atau `global`
++     entry #kind   `import`, `export` atau `local`, bila diberikan
++   entry .DocumentDiagnosticReport   jawaban diagnostik pull untuk satu dokumen
+
+@ 0 9 0 0658fefb23f0094c1507145c56845d76
++         Yang dikembalikan handler `diagnostics`, dan yang diminta `Connection#diagnostics`.
++         Hanya jenis `full` yang dimodelkan: `kind` bawaannya adalah jenis itu, dan laporan yang
++         tidak berubah dinyatakan dengan mengembalikan `resultId` yang sama.
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; laporan yang cacat melempar `Json.Error`
++     entry #kind   `full`, bawaannya
++     entry #resultId   identifier untuk hasil ini, yang disebut oleh permintaan berikutnya
++     entry #items   diagnostik-diagnostiknya
++   entry .WorkspaceSymbol   simbol di mana pun dalam workspace, beserta lokasinya
+
+@ 0 12 0 005830f09d1d1ca51227d71ba0470069
++         Yang dikembalikan sebagai list oleh handler `workspaceSymbols`, sebagai jawaban atas
++         `query`; padanan datar dari `DocumentSymbol`. `resolveWorkspaceSymbol` dapat mengisi
++         lokasinya secara lazy.
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; simbol yang cacat melempar `Json.Error`
++     entry #name   nama simbol
++     entry #kind   jenis simbol
++     entry #tags   tag-tag simbol, bila ada
++     entry #location   tempat simbol itu berada
++     entry #containerName   nama wadah simbol itu, bila ada
++     entry #data   apa pun yang ingin diterima kembali oleh server pada `workspaceSymbol/resolve`, sebagai JSON mentah
++   entry .FileEvent   berkas yang dipantau yang telah dibuat, diubah atau dihapus
+
+@ 0 7 0 15dcdce70243c45e151e67275f7bc9c0
++         Yang diterima handler `watchedFiles` sebagai list `changes`. Field-nya dieja
++         `` `type` `` dalam Scala, seperti dalam protokol.
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; peristiwa yang cacat melempar `Json.Error`
++     entry #uri   URI berkas
++     entry #type   apakah berkas itu dibuat, diubah atau dihapus
++   entry .WorkspaceFoldersChangeEvent   folder-folder yang ditambahkan ke dan dihapus dari workspace
+
+@ 0 6 0 140c6504347d29e5071b7ce9cba018f3
++         Yang diterima handler `foldersChanged` sebagai `event`.
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; peristiwa yang cacat melempar `Json.Error`
++     entry #added   folder-folder yang ditambahkan
++     entry #removed   folder-folder yang dihapus
++   entry .FileCreate   berkas yang akan, atau baru saja, dibuat
+
+@ 0 5 0 1685e1b9eb9515a713e9b7d69ee6ebae
++         Yang diterima handler `creatingFiles` dan `createdFiles` sebagai list `files`.
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; nilai yang cacat melempar `Json.Error`
++     entry #uri   URI berkas
++   entry .FileRename   berkas yang akan, atau baru saja, diganti namanya
+
+@ 0 6 0 0bc6901a1b32149b149e6fa5571a772a
++         Yang diterima handler `renamingFiles` dan `renamedFiles` sebagai list `files`.
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; nilai yang cacat melempar `Json.Error`
++     entry #oldUri   URI sebelum penggantian nama
++     entry #newUri   URI sesudahnya
++   entry .FileDelete   berkas yang akan, atau baru saja, dihapus
+
+@ 0 5 0 17a90903bd9a093007e0a8b3d2dac6b2
++         Yang diterima handler `deletingFiles` dan `deletedFiles` sebagai list `files`.
++     entry .encodable   encoder JSON hasil derivasi
++     entry .decodable   decoder JSON hasil derivasi; nilai yang cacat melempar `Json.Error`
++     entry #uri   URI berkas
++   entry .Diagnostic   masalah pada sebuah rentang: tingkat keparahan, kode, sumber dan pesannya
+
+@ 0 2 0 1a2416e32e80803e0ff4f09faa243eab
++         Yang dipublikasikan server dengan `client.publishDiagnostics`, dikembalikan dari handler
++         `diagnostics`, dan yang sampai ke `Listener#diagnostics` milik klien.
+
+@ 0 128 0 1be40316d1bf8bfc074441cd0223c70f
++     entry #documents   URI setiap dokumen yang telah dibuka editor dan belum ditutup
++     entry #document   snapshot dokumen terbuka menurut URI, sebagai `TextDocumentItem`, atau `Unset`
++     entry #processId   id proses editor, bila ia melaporkannya
++     entry #clientInfo   nama dan versi editor, bila ia melaporkannya
++     entry #root   URI akar workspace yang dilaporkan editor, bila ada
++     entry #folders   folder-folder workspace yang dilaporkan editor
++     entry #clientCapabilities   kapabilitas editor, sebagai JSON mentah yang dikirimnya
++         Tidak dimodelkan, karena rekaman kapabilitas klien itu besar dan server hanya membaca
++         sudut-sudut yang dipedulikannya; impor `dynamicAccess.dynamicJson` menjangkau isinya.
++     entry #trace   tingkat trace yang terakhir diatur editor dengan `$/setTrace`, bila ada
++     entry #client   notifikasi-notifikasi yang boleh dikirim server kepada editornya, sebagai `Lsp.Client`
++         Terkurung bersama workspace: ia menangkap handle tempat ia dibaca.
++   entry .Focused   bentuk handler bercakupan dokumen tanpa payload
++       `(document: Document^, workspace: Workspace^, emit: Emit[Lsp.Error]^) ?=> result`.
++       Handler itu dipinjami dokumen yang disebut permintaan, workspace, dan emitter yang menjadi
++       jalur pelaporan `raise(Lsp.Error(…))`; hasilnya murni, sehingga tidak ada yang dipinjamkan
++       yang dapat keluar melalui nilai kembalian, closure, atau tugas. `OpenedHandler`,
++       `ClosedHandler`, `DocumentSymbolsHandler`, `FoldingRangesHandler`,
++       `DocumentLinksHandler`, `CodeLensesHandler`, `DocumentColorsHandler` dan
++       `SemanticTokensHandler` adalah instansnya.
++   entry .Focused1   handler bercakupan dokumen dengan satu payload bertanda
++       Seperti `Focused`, dengan parameter konteks pertama `payload: payload` yang membawa tanda
++       (`Position aka "position"`, `Range aka "range"`, …) dan dibaca melalui accessor bernama
++       itu. `HoverHandler` adalah `Focused1[Position aka "position", Optional[Hover]]`.
++   entry .Focused2   handler bercakupan dokumen dengan dua payload bertanda
++       Seperti `Focused1`, dengan dua payload; `CompleteHandler` menerima `position` dan
++       `context` opsional, `RenameHandler` menerima `position` dan `newName`.
++   entry .Focused3   handler bercakupan dokumen dengan tiga payload bertanda
++       Seperti `Focused1`, dengan tiga payload; `FormatOnTypeHandler` menerima `position`,
++       `character` yang diketik dan `options` pemformatan.
++   entry .Ambient   bentuk handler bercakupan workspace tanpa payload
++       `(workspace: Workspace^, emit: Emit[Lsp.Error]^) ?=> result`: tidak ada satu dokumen pun
++       yang menjadi subjeknya, sehingga hanya workspace dan emitter yang dipinjamkan.
++       `ReadyHandler` dan `TerminatingHandler` adalah instansnya.
++   entry .Ambient1   handler bercakupan workspace dengan satu payload bertanda
++       Seperti `Ambient`, dengan satu payload bertanda; `WorkspaceSymbolsHandler` membaca `query`,
++       `CommandHandler` membaca `arguments`-nya, `ResolveHandler` membaca `item`-nya.
++   entry .ReadyHandler   handler untuk `initialized`: `Ambient[Unit]`
++   entry .TerminatingHandler   handler untuk `shutdown`: `Ambient[Unit]`
++   entry .OpenedHandler   handler untuk `textDocument/didOpen`: `Focused[Unit]`
++   entry .ChangedHandler   handler untuk `textDocument/didChange`, dengan `changes` yang sudah diterapkan
++       `Focused1[List[TextDocumentContentChangeEvent] aka "changes", Unit]`; saat handler ini
++       berjalan, sesi sudah menerapkan perubahan-perubahannya, sehingga `document.text` sudah
++       mutakhir.
++   entry .SavedHandler   handler untuk `textDocument/didSave`, dengan `savedText` bila editor mengirimkannya
++   entry .ClosedHandler   handler untuk `textDocument/didClose`: `Focused[Unit]`
++       Dokumen masih dapat dibaca selama handler berjalan dan dihapus sesudahnya.
++   entry .SavingHandler   handler untuk `textDocument/willSave`, dengan `reason`-nya
++   entry .SavingEditsHandler   handler untuk `textDocument/willSaveWaitUntil`: suntingan yang diterapkan sebelum menyimpan
++   entry .HoverHandler   handler untuk `textDocument/hover`: dari `position` ke `Hover` opsional
++   entry .CompleteHandler   handler untuk `textDocument/completion`: dari `position` dan `context` ke sebuah list
++   entry .DefinitionHandler   handler untuk `textDocument/definition`: dari `position` ke lokasi-lokasi
++   entry .ReferencesHandler   handler untuk `textDocument/references`, dengan `includeDeclaration`
++   entry .DocumentSymbolsHandler   handler untuk `textDocument/documentSymbol`
++   entry .FormatHandler   handler untuk `textDocument/formatting`, dengan `options` dari editor
++   entry .RenameHandler   handler untuk `textDocument/rename`: dari `position` dan `newName` ke `WorkspaceEdit`
++   entry .CodeActionsHandler   handler untuk `textDocument/codeAction`: sebuah `range` dan `context`-nya
++   entry .SignatureHelpHandler   handler untuk `textDocument/signatureHelp`
++   entry .DeclarationHandler   handler untuk `textDocument/declaration`
++   entry .TypeDefinitionHandler   handler untuk `textDocument/typeDefinition`
++   entry .ImplementationHandler   handler untuk `textDocument/implementation`
++   entry .DocumentHighlightsHandler   handler untuk `textDocument/documentHighlight`
++   entry .FoldingRangesHandler   handler untuk `textDocument/foldingRange`
++   entry .SelectionRangesHandler   handler untuk `textDocument/selectionRange`: dari `positions` ke rentang-rentang
++   entry .DocumentLinksHandler   handler untuk `textDocument/documentLink`
++   entry .CodeLensesHandler   handler untuk `textDocument/codeLens`
++   entry .DocumentColorsHandler   handler untuk `textDocument/documentColor`
++   entry .ColorPresentationsHandler   handler untuk `textDocument/colorPresentation`: sebuah `color` dan `range`-nya
++   entry .FormatRangeHandler   handler untuk `textDocument/rangeFormatting`: sebuah `range` dan `options`
++   entry .FormatOnTypeHandler   handler untuk `textDocument/onTypeFormatting`: `position`, `character`, `options`
++   entry .PrepareRenameHandler   handler untuk `textDocument/prepareRename`: rentang yang akan diganti namanya, atau `Unset`
++   entry .CallHierarchyHandler   handler persiapan dari `callHierarchy`: dari `position` ke item-item hierarki
++   entry .IncomingCallsHandler   handler panggilan masuk dari `callHierarchy`: dari `item` ke pemanggil-pemanggilnya
++   entry .OutgoingCallsHandler   handler panggilan keluar dari `callHierarchy`: dari `item` ke yang dipanggilnya
++   entry .TypeHierarchyHandler   handler persiapan dari `typeHierarchy`: dari `position` ke item-item hierarki
++   entry .SupertypesHandler   handler supertipe dari `typeHierarchy`: dari `item` ke supertipe-supertipenya
++   entry .SubtypesHandler   handler subtipe dari `typeHierarchy`: dari `item` ke subtipe-subtipenya
++   entry .SemanticTokensHandler   handler untuk `textDocument/semanticTokens/full`
++   entry .SemanticTokensDeltaHandler   handler untuk `textDocument/semanticTokens/full/delta`, dengan `previousResultId`
++   entry .SemanticTokensRangeHandler   handler untuk `textDocument/semanticTokens/range`, dengan `range`-nya
++   entry .InlayHintsHandler   handler untuk `textDocument/inlayHint`, dengan `range`-nya
++   entry .InlineValuesHandler   handler untuk `textDocument/inlineValue`: sebuah `range` dan `context`-nya
++   entry .LinkedEditingRangeHandler   handler untuk `textDocument/linkedEditingRange`
++   entry .MonikersHandler   handler untuk `textDocument/moniker`
++   entry .DiagnosticsHandler   handler untuk `textDocument/diagnostic`: `identifier` dan `previousResultId`
++   entry .WorkspaceSymbolsHandler   handler untuk `workspace/symbol`: dari `query` ke simbol-simbol
++   entry .CommandHandler   handler untuk satu nama `workspace/executeCommand`: dari `arguments` ke hasil opsional
++   entry .ConfigurationHandler   handler untuk `workspace/didChangeConfiguration`, dengan `settings`-nya
++   entry .WatchedFilesHandler   handler untuk `workspace/didChangeWatchedFiles`, dengan `changes`-nya
++   entry .FoldersChangedHandler   handler untuk `workspace/didChangeWorkspaceFolders`, dengan `event`-nya
++   entry .CreatingFilesHandler   handler untuk `workspace/willCreateFiles`: dari `files` ke suntingan opsional
++   entry .CreatedFilesHandler   handler untuk `workspace/didCreateFiles`
++   entry .RenamingFilesHandler   handler untuk `workspace/willRenameFiles`: dari `files` ke suntingan opsional
++   entry .RenamedFilesHandler   handler untuk `workspace/didRenameFiles`
++   entry .DeletingFilesHandler   handler untuk `workspace/willDeleteFiles`: dari `files` ke suntingan opsional
++   entry .DeletedFilesHandler   handler untuk `workspace/didDeleteFiles`
++   entry .ResolveHandler   handler untuk permintaan `*/resolve`: sebuah `item` yang dikembalikan dalam keadaan terisi
++       `ResolveHandler[item] = Ambient1[item aka "item", item]`: editor mengirim kembali item yang
++       diterimanya sebelumnya, dan handler mengembalikannya dengan field-field yang dihitung
++       secara lazy sudah diatur. Bacalah item itu sebagai `item[CompletionItem]` (atau tipe apa
++       pun yang sesuai), karena accessor-nya generik.
++   entry .document   dokumen saat ini, di dalam handler bercakupan dokumen
++       Accessor transparent inline untuk parameter konteks `Document^`: `document.text`,
++       `document.word(position)`, `document.uri`. Hanya tersedia di tempat parameter-parameter
++       handler `Focused` berada dalam cakupan.
++   entry .workspace   handle workspace, di dalam handler apa pun
++       Accessor transparent inline untuk parameter konteks `Workspace^`.
++   entry .client   editor, sebagai `Lsp.Client`, di dalam handler apa pun
++       `workspace.client`: kanal untuk `publishDiagnostics`, `showMessage`, `logMessage` dan
++       notifikasi-notifikasi lain yang dikirim server tanpa diminta. Ia menangkap handle
++       workspace dan terkurung bersamanya.
++   entry .position   payload `position` dari permintaan hover, definisi, rename atau sejenisnya
++       Accessor inline untuk parameter konteks `Position aka "position"`.
++   entry .range   payload `range` dari permintaan code action, inlay hint, pemformatan rentang atau sejenisnya
++   entry .options   payload `FormattingOptions` dari permintaan pemformatan
++   entry .newName   nama baru yang diminta oleh permintaan rename
++   entry .character   karakter yang diketik, dalam permintaan pemformatan on-type
++   entry .savedText   teks yang dikirim editor bersama `didSave`, bila ia menyertakannya
++   entry .reason   mengapa sebuah dokumen sedang disimpan, dalam handler `saving` atau `savingEdits`
++   entry .color   `Color` yang menjadi pokok permintaan presentasi warna
++   entry .positions   posisi-posisi yang ditanyakan permintaan rentang seleksi
++   entry .previousResultId   id hasil yang menjadi dasar permintaan delta semantic tokens
++   entry .identifier   identifier diagnostik yang disebut permintaan diagnostik pull, bila ada
++   entry .query   teks kueri dari permintaan simbol workspace
++   entry .arguments   argumen-argumen sebuah perintah, sebagai list nilai JSON mentah, bila ada
++   entry .settings   pengaturan yang diantarkan perubahan konfigurasi, sebagai JSON mentah
++   entry .event   peristiwa perubahan folder
++   entry .includeDeclaration   apakah permintaan referensi menginginkan deklarasi disertakan
++   entry .item   item yang menjadi pokok permintaan resolve, hierarki panggilan atau hierarki tipe
++       Generik atas tipe item, sehingga handler menyebutkannya: `item[CompletionItem]`,
+
+@ 0 3 0 1fe7257b8dc086881f85529623aa7113
++   entry .context   konteks permintaan completion, code action atau inline value
++       Generik: `Optional[CompletionContext]` dalam handler `complete`, `CodeActionContext` dalam
++       `codeActions`, `InlineValueContext` dalam `inlineValues`; tipenya diinferensi dari
+
+@ 0 15 0 19454ae65160bc52078d60637f54d4ed
++   entry .changes   perubahan konten dari handler `changed`, atau peristiwa berkas dari `watchedFiles`
++   entry .files   berkas-berkas yang menjadi pokok handler operasi berkas
++   entry .ready   mendaftarkan apa yang dijalankan begitu editor mengirim `initialized`
++       Setiap kombinator pendaftaran menerima sebuah handler dan membutuhkan `Lsp.Registry^` dalam
++       cakupan — blok `listen`, atau metode yang menerima `(using Lsp.Registry^)` — dan mencatat
++       handler itu di dalamnya; kombinator-kombinator itu adalah metode biasa, bukan inline,
++       sehingga fungsi konteks sebuah handler diberi tipe sekali di definisinya. Pendaftaran kedua
++       untuk fitur yang sama menggantikan yang pertama. `ready` adalah `ReadyHandler`, dijalankan
++       setelah handshake, tempat server mulai mengindeks atau meminta konfigurasi kepada editor.
++   entry .terminating   mendaftarkan apa yang dijalankan saat editor mengirim `shutdown`
++       Sebuah `TerminatingHandler`; notifikasi `exit` yang menyusulnya mengakhiri input proses dan
++       dengan demikian juga loop `listen`.
++   entry .opened   mendaftarkan apa yang dijalankan saat editor membuka sebuah dokumen
++       Sebuah `OpenedHandler`: dokumen sudah berada di penyimpanan sebelum handler ini berjalan,
++       sehingga memublikasikan diagnostik untuknya adalah isi yang lazim.
+
+@ 0 61 0 11267e3842c8be6b1ce1c258f20ed77d
++   entry .definition   mendaftarkan handler lompat-ke-definisi
++       Sebuah `DefinitionHandler`: dari `position` ke list `Location`, kosong bila tidak ada.
++   entry .references   mendaftarkan handler pencarian referensi
++       Sebuah `ReferencesHandler`, yang membaca `position` dan `includeDeclaration`.
++   entry .documentSymbols   mendaftarkan handler simbol dokumen
++   entry .format   mendaftarkan handler pemformatan seluruh dokumen
++       Sebuah `FormatHandler`, yang membaca `options` dari editor dan mengembalikan suntingan yang
++       akan diterapkan.
++   entry .rename   mendaftarkan handler rename
++       Sebuah `RenameHandler`, yang membaca `position` dan `newName` dan mengembalikan
++       `WorkspaceEdit`.
++   entry .codeActions   mendaftarkan handler code action
++       Sebuah `CodeActionsHandler`, yang membaca `range` dan `context` yang memegang
++       diagnostiknya.
++   entry .signatureHelp   mendaftarkan handler signature help, beserta karakter pemicunya
++       `signatureHelp(triggers*)(handler)`: pemicu-pemicu itu menjadi `SignatureHelpOptions` yang
++       diiklankan.
++   entry .declaration   mendaftarkan handler lompat-ke-deklarasi
++   entry .typeDefinition   mendaftarkan handler lompat-ke-definisi-tipe
++   entry .implementation   mendaftarkan handler lompat-ke-implementasi
++   entry .documentHighlights   mendaftarkan handler sorotan dokumen
++   entry .foldingRanges   mendaftarkan handler rentang pelipatan
++   entry .selectionRanges   mendaftarkan handler rentang seleksi
++       Sebuah `SelectionRangesHandler`: satu rantai `SelectionRange` per posisi dalam `positions`.
++   entry .documentLinks   mendaftarkan handler tautan dokumen
++   entry .codeLenses   mendaftarkan handler code lens
++       `resolveProvider` dalam `CodeLensOptions` yang diiklankan diatur bila `resolveCodeLens`
++       didaftarkan.
++   entry .documentColors   mendaftarkan handler warna dokumen, dan mengiklankan `colorProvider`
++   entry .colorPresentations   mendaftarkan handler presentasi warna
++   entry .formatRange   mendaftarkan handler pemformatan rentang
++   entry .formatOnType   mendaftarkan handler pemformatan on-type, beserta karakter pemicunya
++       `formatOnType(first, more*)(handler)`: protokol mewajibkan satu karakter pemicu; handler
++       membaca `position`, `character` yang diketik dan `options`.
++   entry .prepareRename   mendaftarkan handler yang menyatakan apa yang akan dicakup rename pada sebuah posisi
++   entry .callHierarchy   mendaftarkan ketiga handler hierarki panggilan sekaligus
++       `callHierarchy(prepare)(incoming, outgoing)`: kapabilitas ini atomik, sehingga handler
++       persiapan (dari `position` ke item-item), handler panggilan masuk dan handler panggilan
++       keluar (masing-masing dari `item` ke panggilan-panggilan) didaftarkan bersamaan.
++   entry .typeHierarchy   mendaftarkan ketiga handler hierarki tipe sekaligus
++       `typeHierarchy(prepare)(supertypes, subtypes)`, seperti `callHierarchy`.
++   entry .semanticTokens   mendaftarkan handler semantic tokens penuh, beserta legendanya
++       `semanticTokens(legend)(handler)`: `SemanticTokensLegend` wajib ada, karena data token
++       mengindeks ke dalamnya, dan diiklankan dalam `SemanticTokensOptions`.
++   entry .semanticTokensDelta   mendaftarkan handler delta semantic tokens
++       Sebuah `SemanticTokensDeltaHandler`, yang membaca `previousResultId`.
++   entry .semanticTokensRange   mendaftarkan handler semantic tokens berentang
++       Mengatur `range` dalam `SemanticTokensOptions` yang diiklankan, yang hanya ada bila
++       `semanticTokens` juga didaftarkan.
++   entry .inlayHints   mendaftarkan handler inlay hint
++   entry .inlineValues   mendaftarkan handler inline value
++   entry .linkedEditingRange   mendaftarkan handler rentang penyuntingan bertaut
++   entry .monikers   mendaftarkan handler moniker
++   entry .diagnostics   mendaftarkan handler diagnostik pull, beserta opsinya
++       `diagnostics(options)(handler)`: `DiagnosticOptions` diwajibkan protokol dan diiklankan
++       sebagaimana diberikan.
++   entry .workspaceSymbols   mendaftarkan handler pencarian simbol workspace
++       Sebuah `WorkspaceSymbolsHandler`, yang membaca `query`.
++   entry .command   mendaftarkan sebuah perintah menurut namanya
++       `command(name)(handler)`: permintaan-permintaan `workspace/executeCommand` dimultipleks di
++       antara nama-nama yang terdaftar, yang diiklankan dalam `ExecuteCommandOptions`. Handler-nya
++       adalah `CommandHandler`, yang membaca `arguments` (list JSON mentah yang opsional) dan
++       mengembalikan hasil JSON yang opsional. Permintaan untuk nama yang tidak didaftarkan siapa
++       pun dijawab dengan galat `InvalidParams`, _the command `name` is not registered_.
+
+@ 0 12 0 0db4b4ba86c56dcd19648d366cc1f8c5
++         Listener berjalan pada tugas pembaca milik sesi, sehingga sebuah metode tidak boleh
++         menunggu permintaan dari koneksi yang sama: jawabannya akan tiba pada thread yang sedang
++         diblokirnya.
++     entry .Quiet   listener yang mengabaikan segalanya
++     entry .quiet   given yang menyediakan `Quiet`; dalam cakupan implisit
++     entry #diagnostics   diagnostik yang dipublikasikan server untuk sebuah dokumen, beserta versinya bila diberikan
++     entry #message   sebuah `window/showMessage`, untuk ditampilkan kepada pengguna, beserta tingkatnya
++     entry #log   sebuah `window/logMessage`, untuk log editor, beserta tingkatnya
++     entry #trace   pesan `$/logTrace`
++     entry #telemetry   sebuah `telemetry/event`, sebagai JSON mentah
++     entry #progress   notifikasi `$/progress`: token dan nilainya, sebagai JSON mentah
++     entry #cancel   sebuah `$/cancelRequest`, dengan id yang ingin dibatalkan server
++     entry #request   permintaan server kepada kliennya, dijawab secara mentah
+
+@ 0 8 0 0ac6d1a25b8a444f165f381c091e8f63
++         `client/registerCapability` dan apa pun lainnya yang diminta server: himpunannya
++         terbuka, sehingga metode dan parameternya mentah dan jawabannya adalah JSON mentah.
++         `Unset`, bawaannya, menjawab dengan JSON `null`, yang harus ditoleransi server untuk
++         kapabilitas yang tidak pernah diklaim kliennya.
++     entry #intercept   melihat setiap pesan lebih dulu; `true` berarti pesan itu sudah ditangani dan tidak diarahkan lebih jauh
++         Yang dipakai proksi untuk meneruskan pesan, termasuk respons, alih-alih bertindak atasnya;
++         klien biasa membiarkan bawaannya, `false`.
++   entry .Transit   apa yang dilakukan proksi terhadap pesan yang ditunjukkan kepada sebuah hook
+
+@ 0 7 0 1b0923b472a0bc951339bd0140503c50
++         Hasil dari hook `rewrite.outbound` atau `rewrite.inbound`. `Forward` meneruskan pesan
++         tanpa perubahan, dan itu pula yang terjadi pada segala sesuatu yang tidak dilihat hook
++         mana pun; `Rewrite(message)` meneruskan pesan lain sebagai gantinya; `Drop` menelannya —
++         permintaan yang dibuang dalam perjalanan keluar tidak pernah dijawab, jadi buanglah
++         notifikasi, atau jawablah permintaan itu; dan `Answer(result)` menjawab permintaan keluar
++         di sini, sehingga server tidak pernah melihatnya, dan diabaikan untuk pesan yang bukan
++         permintaan dan untuk pesan masuk.
+
+@ 0 5 0 16b47eff20545ec407dd417eeeaba5b0
++         Proksi-proksi hasil generasi di balik metode-metode itu adalah `vals` publik
++         `#lifecycle`, `#language`, `#navigation`, `#editing`, `#advanced`, `#workspace` dan
++         `#resolve`, satu per trait transmisi, untuk permintaan yang tidak dicakup metode-metode
++         bernama (rentang seleksi, warna, hierarki, resolve, operasi berkas): setiap metode
++         transmisi menerima parameter milik protokol sendiri dan men-summon decoder hasilnya di
++         bawah taktik pemanggilan itu.
+
+@ 0 20 0 157a2d2f025a5a4511756b14ed72698a
++     entry #Origin   ujung jauh koneksi: `Lsp`
++     entry #lifecycle   klien hasil generasi untuk `LspLifecycle`: inisialisasi, shutdown dan sinkronisasi dokumen
++     entry #language   klien hasil generasi untuk `LspLanguage`: completion, hover, definisi dan lainnya
++     entry #navigation   klien hasil generasi untuk `LspNavigation`: deklarasi, pelipatan, tautan, warna
++     entry #editing   klien hasil generasi untuk `LspEditing`: pemformatan rentang dan on-type, hierarki
++     entry #advanced   klien hasil generasi untuk `LspAdvanced`: semantic tokens, inlay hint, diagnostik
++     entry #workspace   klien hasil generasi untuk `LspWorkspace`: simbol, perintah, operasi berkas
++     entry #resolve   klien hasil generasi untuk `LspResolve`: permintaan-permintaan `*/resolve`
++     entry #send   mengirim pesan persis seperti yang diberikan, tanpa mencetak id dan tanpa menunggu jawaban
++         Sambungan mentah yang menjadi jalur penerusan proksi, sehingga id milik editor sendiri dan
++         metode-metode yang tidak dimodelkan pustaka ini menyeberang tanpa perubahan.
++     entry #initialize   handshake: mengirim `initialize` dan mengembalikan kapabilitas server
++         `initialize(root, name, version, folders, capabilities)`: semuanya opsional; klien
++         melaporkan dirinya sebagai `soundness` tanpa versi dan tanpa kapabilitas kecuali diberi
++         tahu lain, dan jawaban server adalah `InitializeResult`. Ikuti dengan `#initialized`.
++     entry #initialized   memberi tahu server bahwa handshake sudah selesai
++     entry #shutdown   meminta server untuk shut down, dan menunggu konfirmasinya
++     entry #exit   memberi tahu server untuk keluar; notifikasi yang mengakhiri server yang berperilaku baik
++     entry #open   memberi tahu server bahwa sebuah dokumen terbuka, beserta bahasa, teks dan versinya
+
+@ 0 27 0 1c59cd009604a07e03b4a376d9a53661
++     entry #edit   mengirim sekumpulan perubahan ke dokumen yang terbuka, beserta versi barunya
++     entry #replace   bentuk seluruh-dokumen dari `#edit`: mengganti teks di bawah versi baru
++     entry #save   memberi tahu server bahwa sebuah dokumen telah disimpan, beserta teksnya bila server menginginkannya
++     entry #close   memberi tahu server bahwa sebuah dokumen ditutup
++     entry #hover   hover pada sebuah posisi, atau `Unset`
++     entry #complete   completion pada sebuah posisi, dengan `CompletionContext` opsional
++     entry #definition   lokasi-lokasi definisi dari simbol pada sebuah posisi
++     entry #references   referensi-referensi ke simbol pada sebuah posisi, termasuk deklarasinya secara bawaan
++     entry #symbols   simbol-simbol dokumen
++     entry #format   suntingan-suntingan yang memformat dokumen menurut opsi yang diberikan
++     entry #rename   suntingan workspace yang mengganti nama simbol pada sebuah posisi
++     entry #codeActions   code action pada sebuah rentang, bila diberi konteksnya
++     entry #signatureHelp   signature help pada sebuah posisi, atau `Unset`
++     entry #declaration   lokasi-lokasi deklarasi dari simbol pada sebuah posisi
++     entry #typeDefinition   lokasi-lokasi definisi tipe dari simbol pada sebuah posisi
++     entry #implementation   lokasi-lokasi implementasi dari simbol pada sebuah posisi
++     entry #highlights   sorotan dokumen untuk simbol pada sebuah posisi
++     entry #foldingRanges   rentang-rentang pelipatan dokumen
++     entry #documentLinks   tautan-tautan dokumen
++     entry #codeLenses   code lens dokumen
++     entry #semanticTokens   semantic tokens penuh dokumen
++     entry #inlayHints   inlay hint di dalam sebuah rentang
++     entry #diagnostics   diagnostik pull dokumen, sebagai laporan penuh
++     entry #search   simbol-simbol workspace yang cocok dengan sebuah kueri
++     entry #execute   menjalankan perintah menurut nama dengan argumen JSON mentah, mengembalikan hasil mentahnya
++     entry #configure   memberi tahu server bahwa konfigurasi berubah, dengan pengaturan sebagai JSON mentah
++   entry .Dispatch   membangun dispatcher JSON-RPC untuk implementasi `Lsp`
+
+@ 0 10 0 170cc971c87e25dc19ba5f2cf9ae3934
++         `Lsp.Dispatch(server)` adalah `Json => Optional[Json]`: ia membaca metode yang disebut
++         sebuah pesan dan mengarahkan pesan itu ke dispatcher hasil generasi dari trait transmisi
++         yang mendeklarasikannya, mengembalikan respons atau `Unset` untuk notifikasi; pesan tanpa
++         metode adalah respons dan ditangani oleh dispatcher siklus hidup; metode yang tidak
++         dikenal menghasilkan `Unset`. Dispatch dihasilkan per sub-trait alih-alih sekali untuk
++         seluruh protokol karena `JsonRpc.serve` milik obligatory meng-inline codec untuk setiap
++         metode, dan satu kelas untuk seluruh LSP akan melampaui batas constant pool JVM — itu
++         pula sebabnya trait itu dipecah menjadi tujuh. `Lsp.dispatcher` adalah pemanggilan yang
++         sama.
++     entry .apply   dispatcher untuk sebuah server, yang mengarahkan setiap pesan menurut trait yang mendeklarasikan metodenya
++   entry .Error   kesalahan yang dimunculkan handler, dan respons galat yang menjadi jawaban server
+
+@ 0 7 0 19eb896038bc768d1a195f7ca79b6235
++         Galat `↯/s.114.1`: _the LSP operation failed because `reason`_, dinomori menurut alasan
++         (147.1 untuk `Parse` hingga 147.11 untuk `Unstarted`). Setiap `Reason` membawa kode
++         transmisi JSON-RPC yang ditetapkan protokol untuknya: `Parse` −32700, `InvalidRequest`
++         −32600, `MethodNotFound` −32601, `InvalidParams` −32602, `Internal` −32603,
++         `ServerNotInitialized` −32002, `RequestCancelled` −32800, `ContentModified` −32801,
++         `ServerCancelled` −32802, `RequestFailed` −32803 dan `Unstarted` −32000, milik pustaka
++         ini sendiri, untuk subproses server yang gagal diluncurkan.
+
+@ 0 1 0 0efb3fde513d3c871d565bc184e92c85
++ entry .LspNavigation   trait transmisi untuk navigasi, pelipatan, tautan, lensa dan warna

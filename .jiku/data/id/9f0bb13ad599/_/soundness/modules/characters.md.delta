@@ -1,0 +1,12 @@
+jiku 2 language
+
+% 0 1 0 04edaa4762b37e2b0e385af5f0551258
+
+@ 0 1 0 1ac5cb23e93a044c173a5d922a49a802
++ Setiap charset memakai sanitizer dalam cakupan.
+
+@ 0 4 0 02e014dd225711831e5e0dc01eba7d8d
++ Pengodean memiliki masalah sebaliknya: karakter yang tidak memiliki byte dalam pengodean itu,
++ seperti `é` dalam ASCII. Secara bawaan sebuah `Codepage` menuliskan pengganti milik pengodean
++ itu, `?`, di tempatnya. Dengan `encodingSanitizers.strictEncodingSanitizer` diimpor, ia
++ memunculkan `Codepage.Error` yang menyebut karakter itu sebagai gantinya.

@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 6 0 1889c953ce024d7f0440aab3316da853
++       Sebuah *plane* adalah ruang tempat sebuah nilai berada: sistem berkas untuk sebuah path
++       (`Path on Linux`, `Path on Classpath`), ruang pencarian sebuah classloader, atau node-node
++       tempat sebuah graf digambar. Sebuah typeclass atau tipe nilai memperluas `Planar` agar
++       `on` dapat menamai plane itu, dan kebijakan sistem berkas milik galilei
++       (`CreateParents`, `DeleteRecursively`) bersifat `Planar` sehingga satu kebijakan dipilih
++       per sistem berkas.
++   entry #Plane   ruang, seperti sistem berkas atau classpath, tempat sebuah nilai berada

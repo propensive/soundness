@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 2 0 03d2a6717a93b7301fa139eafc5e1362
++ Sebuah subnet menjawab apakah suatu alamat berada di dalamnya, yang dibutuhkan oleh aturan akses
++ atau keputusan routing. Ia adalah sebuah nilai, bukan sepasang string untuk dibandingkan dengan
++ tangan:
+
+% 2 1 0 17c3afb96ce5b0b4191c289a9789be98
+
+% 3 1 0 016143cc3b124dfc019328c01c2706dd
+
+% 4 1 0 0ec0d1055ed9aa261902d6a7a71fecea
+
+% 0 1 0 063313b58912e3cb025a2b9c30e79389
+
+% 0 1 0 085dd84c88f22d4f14eb78e9d0056e57
+
+% 1 1 0 11bc9d5152416ea311727f7a28acd198

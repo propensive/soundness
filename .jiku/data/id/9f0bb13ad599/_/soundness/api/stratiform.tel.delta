@@ -1,0 +1,165 @@
+jiku 2 language
+
+@ 0 9 0 0d52bfbd3f8c06af1604bc618e01e9e1
++       RaTEL adalah pengodean akses acak TEL. Jika BinTEL dibaca dari depan ke belakang, image
++       RaTEL dibaca di tempat: setiap tipe struct memiliki *baris* berlebar tetap dengan sebuah
++       *slot* untuk setiap anggota pada offset yang ditentukan skema, instans-instans sebuah tipe
++       rekaman membentuk sebuah *tabel*, nilai berlebar variabel terletak di wilayah yang dialamati
++       dengan offset, dan *indeks* atas anggota berkunci dan anggota yang dideklarasikan dengan
++       `index`, masing-masing sebuah B+tree, membuat pencarian menjadi penurunan melalui beberapa
++       halaman. Sebuah `Ratel` adalah image sebagai nilai — byte-nya, `data` — dan bersifat
++       `Encodable in Data`, sehingga `claim` milik galilei menerbitkannya. Objek `Ratel` menulis
++       image (`encode`); image dibaca dengan membuka apa pun yang memuatnya sebagai `Ratel`,
++       dengan `open` milik aperture, dan diubah di tempat dengan membukanya untuk ditulis.
+
+@ 0 5 0 198128dbfdf7e814075d0cf618c1553c
++       Sebuah image berada dalam salah satu keadaan yang ditetapkan spesifikasi. Apa yang ditulis,
++       dan apa yang diterbitkan, bersifat *tersegel*: ringkas, tidak pernah diubah, dan dapat
++       dipakai bersama oleh pembaca berapa pun banyaknya. Satu-satunya proses yang memiliki
++       sebuah dokumen menyimpan image kerja yang *tak tersegel*, yang diubahnya di tempatnya
++       berada, dan disegelnya untuk diterbitkan. Image yang sedang diubah bersifat *kotor*, dan
++       tidak ada pembaca yang membukanya.
+
+@ 0 4 0 187696732fd02be50d880edc17213d9b
++       `Ratel of T` adalah image dari nilai bertipe `T`, yang ditulis di bawah skema yang
++       diturunkan dari `T`: apa yang diberikan `value.ratel`. Image ini diterbitkan dengan nama
++       yang diklaim untuknya, dan dibuka sebagai tipe itu, sehingga sebuah case class menjadi
++       satu-satunya deklarasi yang dimiliki bersama oleh penerbit dan para pembacanya.
+
+@ 0 58 0 041d8a79c0f609020f6021c492d1c381
++       Sebuah image selalu membawa skema komposisinya, beserta signature-nya, dan image yang
++       tersegel membawa hash nilai dokumen, serta dapat membawa digest body dan header-nya. Image
++       kerja tidak deterministik secara byte, tetapi image tersegel deterministik: byte-nya
++       merupakan fungsi dari dokumen semata.
++   entry #Topic   tipe yang nilainya menjadi isi image, jika tipe itu diketahui: `Ratel of Cast`
++   entry .encode   root `Tel.Element` yang telah diberi tipe sebagai image RaTEL, melalui penulis kanonis spesifikasi
++       `Ratel.encode(element, schema, codecs, digests)` menata dokumen di bawah `schema`, yang
++       diberikan sebagaimana dideklarasikan — beserta lapisan-lapisannya — dan disematkan sebagai
++       BinTEL di samping signature-nya. `codecs` secara default adalah `Tel.Codec.Bindings.all`;
++       `digests` (secara default `true`) menambahkan bagian digest. Apa yang ditulisnya bersifat
++       tersegel. Metode ini memunculkan `Ratel.Error`: `SchemaUnlayoutable` (`↯/t.5.11`),
++       `CodecUnresolved` (`↯/t.5.19`), `WidthMismatch` (`↯/t.5.22`) untuk nilai yang byte-nya
++       tidak selebar yang dideklarasikan skalarnya, `Unencodable` untuk model yang tidak
++       dideskripsikan skema, dan `Oversized` untuk image berukuran 2 GiB atau lebih; serta
++       `Tel.Error(EncodingRejected)` untuk nilai yang ditolak codec-nya. Ekstensi
++       `tel.ratel(schema)`, `element.ratel(schema)`, dan `value.ratel` memanggil metode ini.
++   entry .openable   membuka apa pun yang `Viewable` — sebuah path, sebuah image, sebuah `Terrain` yang sudah di tangan — sebagai `Ratel`, untuk dibaca di tempat
++       `source.open[Ratel]()` meminjamkan view `Terrain` atas sumber melalui instans
++       `zephyrine.Viewable`-nya, menyalin dan memeriksa header, mendekode skema yang tersemat,
++       menghitung ulang signature-nya, menurunkan tata letak dan memeriksa direktori tabel dan
++       indeks terhadapnya (`↯/t.5.1`–`↯/t.5.13`, `↯/t.5.19`, `↯/t.5.28`, `↯/t.5.29`), lalu memberi
++       blok sebuah `Ratel.Reader`, yang dinamai oleh accessor `ratel`. Tidak ada lagi yang dibaca
++       sampai diminta. Pembaca meng-capture view itu, dan tidak dapat hidup lebih lama daripada
++       bloknya. Flag-nya adalah `Ratel.Flag`.
++
++       Dengan mode yang mencakup `Write`, sumber meminjamkan byte-nya untuk diubah, melalui
++       `Viewable#hold` -- sebuah berkas dipetakan di bawah kunci eksklusif, sebuah `Holding`
++       diambil apa adanya -- dan image dibuka oleh pemiliknya: image tersegel dibuka segelnya,
++       ditandai kotor selama blok berlangsung, dan pembaca menerima perubahan dari `Ratel.Row` dan
++       `Ratel.Rows`. Sumber yang tidak dapat diubah, seperti nilai `Ratel`, ditolak dengan
++       `Unwritable`.
++   entry .typedOpenable   membuka apa pun yang `Viewable` sebagai `Ratel of topic`: image dari nilai bertipe `topic`, dan bukan yang lain
++       Seperti `openable`, tetapi image yang signature skemanya bukan signature dari skema yang
++       diturunkan dari `topic` ditolak dengan `Mismatched`, sebelum blok dijalankan.
++   entry .surveyable   membaca image di tempat dari view yang dipinjamkan pihak lain: jalur yang dipakai `Observer` sebuah nama terbitan untuk membukanya
++   entry .typedSurveyable   seperti `surveyable`, untuk image dari nilai bertipe `topic`, dengan menolak yang lain melalui `Mismatched`
++   entry .State   keadaan saat sebuah image dibaca: `Sealed`, atau `Unsealed`
++       Image tersegel bersifat ringkas dan tidak berubah, dan dapat dipakai bersama; image tak
++       tersegel adalah image kerja yang telah ditutup pemiliknya. Image yang sedang diubah
++       bersifat kotor, dan sama sekali tidak dibaca.
++   entry .Flag   apa yang dapat diminta dari `open[Ratel]`: `Verify`, dan `Codecs(bindings)`
++       `Verify` menjalankan `verify` milik pembaca sebelum blok, sehingga pembaca itu menjadi
++       pembaca yang memverifikasi dalam pengertian spesifikasi. `Codecs(bindings)` mengikat codec
++       untuk pengodean yang tidak didefinisikan modul ini, mendahului `Tel.Codec.Bindings.all`.
++   entry .viewable   image sebagai view atas byte-nya di tempatnya berada di heap, sehingga image dibuka sebagaimana sebuah berkas dibuka
++   entry .Reader   image yang terbuka: skemanya, baris root-nya, dan operasi atas seluruh dokumen
++     entry #Topic   brand pembaca ini: tipe tersendiri, yang dibawa oleh setiap baris yang diberikannya
++     entry #root   root dokumen, sebagai `Ratel.Row of reader.Topic`
++     entry #schema   skema komposisi yang dibawa image
++     entry #signature   signature skema yang dibawa image, yang dibandingkan oleh pembaca yang mensyaratkan skema tepercaya
++     entry #valueHash   hash nilai dokumen, jika header membawanya
++     entry #materialise   model semantik yang dikodekan image, sebagaimana `Bintel.decode` akan memberikannya
++     entry #verify   memeriksa digest, seluruh dokumen, header setiap baris, setiap indeks sebagai pohon dan terhadap baris-barisnya, dan hash nilai
++     entry #state   apakah image dibuka dalam keadaan tersegel, atau sebagai image kerja
++     entry #seal   dokumen dari image ini, ditulis ulang dari awal sebagai image tersegel: byte yang sama apa pun riwayatnya
++     entry #sealAs   seperti `seal`, untuk image dari nilai bertipe tertentu: sebuah `Ratel of topic`, atau `Mismatched`
++     entry #repack   dokumen dari image ini, ditulis ulang dari awal sebagai image kerja, dengan ruang untuk tumbuh dan tanpa sampah
++   entry .Row   satu rekaman, dibaca di tempat: `text`, `data`, `texts`, `flag`, `count`, `record`, `/`, `has`, `holds`, `as`
+
+@ 0 28 0 1dd4ed84314c571a05bb804f43e08b14
++         Nilai biasa — sebuah tabel dan indeks rekaman — yang menyatakan letak sebuah rekaman.
++         Setiap accessor menerima `Ratel.Reader` secara kontekstual, sebagaimana blok
++         `open[Ratel]` memberikannya, sehingga sebuah baris dapat disimpan, dikumpulkan, atau
++         dikembalikan, tetapi hanya dibaca di tempat yang diberi pembaca. Tipenya adalah
++         `Ratel.Row of brand`, dengan brand berupa `Topic` dari pembaca asal baris itu, dan setiap
++         accessor meminta `Ratel.Reader of brand`: ketika beberapa image terbuka, sebuah baris
++         dibaca melalui pembacanya sendiri, dan tidak dapat dibaca melalui pembaca image lain,
++         maupun setelah bloknya berakhir.
++
++         Dalam image yang dibuka untuk ditulis, `set`, `unset`, `delete`, dan `replace` mengubah
++         rekaman. Masing-masing diperiksa sebelum apa pun ditulis -- sebuah nilai terhadap
++         skalarnya, sebuah kunci terhadap kunci-kunci saudara rekaman itu, sebuah anggota yang
++         tidak boleh absen -- dan operasi yang ditolak, dengan sebuah `Tel.Error`, membiarkan image
++         seperti semula. Melalui pembaca yang tidak dibuka untuk ditulis, masing-masing
++         memunculkan `Ratel.Error` dengan alasan `Unwritable`.
++     entry #Topic   brand dari pembaca asal baris ini
++     entry #set   memberi nilai pada anggota skalar, nilai-nilai pada skalar yang dapat berulang, atau menghadirkan sebuah flag
++     entry #updateDynamic   `set`, sebagai penugasan ke nama anggota: `row.firstLine = value` menetapkan `first-line`
++     entry #unset   membiarkan anggota skalar yang boleh absen tanpa nilai, atau meniadakan sebuah flag
++     entry #delete   mengeluarkan rekaman, yang harus merupakan bagian dari sebuah koleksi, dari koleksi itu, beserta setiap rekaman di dalamnya
++     entry #replace   menempatkan sebuah nilai di tempat rekaman dalam koleksinya, dan mengembalikan rekaman yang kini berada di sana
++   entry .Rows   rekaman-rekaman dari anggota yang dapat berulang: `size`, `apply`, `each`, `find`, `where`, `sorted`, serta `insert` dan `move`
++     entry #count   berapa banyak rekaman yang ada saat ini, yang untuk image yang sedang diubah bisa berbeda dari `size`
++     entry #insert   memasukkan sebuah nilai ke dalam koleksi sebagai rekaman baru, setelah yang lain atau sebelum sebuah posisi, dan mengembalikan rekaman itu
++         Image harus telah dibuka untuk ditulis. Nilai itu diperiksa sebagaimana dokumen bertipe
++         rekaman itu diperiksa, dan kuncinya terhadap kunci rekaman-rekaman lain, sebelum apa pun
++         ditulis.
++     entry #move   memindahkan rekaman pada satu posisi ke posisi lain
++   entry .Cell   bahan pembentuk rekaman `Ratel.Provider`, dan sumber pembacaan anggota-anggotanya
+
+@ 0 18 0 1fd517c11046daf4088b0b1360dbad9c
++         Galat `↯/s.118.11`: _the RaTEL image cannot be used because `reason`_. `Ratel.Error.Reason`
++         menomori case-nya dari 1 sampai 30 menurut kode `↯/t.5` spesifikasi RaTEL, yang dibawa
++         oleh kode bolt galat itu — `BadMagic`, `UnsupportedVersion`, `ReservedSet`,
++         `BadLength`, `BadDirectory`, `ExtentsOverlap`, `DigestMismatch`, `BadSignature`,
++         `SchemaUndecodable`, `SignatureMismatch`, `SchemaUnlayoutable`, `BadTableDirectory`,
++         `BadRootTable`, `BadRef`, `BadRecordIndex`, `RowRevisited`, `BadTag`, `BadUtf8`,
++         `CodecUnresolved`, `CodecDecodeFailed`, `CodecNoncanonical`, `WidthMismatch`,
++         `BadIndex`, `BadTree`, `IndexDisagrees`, `NonzeroPadding`, `ValueHashMismatch`,
++         `InvalidState`, `Dirty`, `BadRowHeader` — lalu berlanjut dengan yang berada di luar
++         taksonomi itu: `NestingLimitExceeded` (31), `Unencodable` (32), `Oversized` (33),
++         `Unindexed` (34) untuk pencarian yang tidak dijawab indeks mana pun, serta `Unknown`
++         (35), `Inapplicable` (36), dan `Absent` (37) untuk anggota yang tidak dimiliki sebuah
++         baris, dimilikinya dalam jenis lain, atau tidak memiliki nilai, `Unwritable` (38) untuk
++         image yang tidak dapat diubah, atau perubahan melalui pembaca yang tidak dibuka untuk
++         ditulis, dan `Mismatched` (39) untuk image yang ditulis dengan skema lain daripada skema
++         yang dipakai untuk membacanya. `↯/t.5.1` sampai `↯/t.5.13`, `↯/t.5.19`, `↯/t.5.28`, dan
++         `↯/t.5.29` dimunculkan saat image dibuka; sisanya oleh akses yang menjumpainya, atau
++         oleh `verify`. `CodecNoncanonical` dan `NonzeroPadding`, pemeriksaan opsional dalam
++         spesifikasi, belum dimunculkan.
+
+@ 0 3 0 12c36a225e7c93c80260ddc224eb75de
++ entry .key   `@key`: menandai sebuah field case class sebagai kunci rekamannya, dalam skema yang diturunkan darinya
++     Field itu dideklarasikan sebagai `key`, sehingga tidak ada dua rekaman dalam satu koleksi
++     yang boleh memiliki nilai yang sama untuknya, dan image RaTEL dari tipe tersebut memiliki
++     indeks primer, yang dipakai `find` untuk mencari sebuah rekaman.
+
+@ 0 4 0 152d378fa25368d40facdfb2dffe24fa
++ entry .index   `@index(paths)`: mendeklarasikan indeks sekunder atas sebuah field case class yang berupa koleksi
++     Setiap path adalah TELP, seperti `/play` atau `/stage/city`, dari sebuah elemen koleksi ke
++     salah satu anggota skalarnya; path root, `/`, mengindeks nilai-nilai dari koleksi skalar itu
++     sendiri. Sebuah field dapat membawa beberapa path, masing-masing satu indeks.
+
+@ 0 3 0 1367738ce54d3f221416bb95346fc53e
++ entry .encoding   `@encoding(name)`: menamai pengodean biner dari sebuah field case class yang berupa skalar
++     BinTEL dan RaTEL menyimpan nilai-nilainya sebagai byte dari codec yang terikat pada nama itu
++     -- `u32`, `uuid`, dan codec standar lainnya, atau codec yang diikat aplikasi -- alih-alih
++     sebagai teks.
+
+@ 0 3 0 11934fe7d1436cd111b3ee05fe22b1da
++ entry .width   `@width(bytes)`: menjanjikan bahwa setiap nilai dari field skalar yang dikodekan berukuran sebanyak itu byte, sehingga RaTEL menyimpannya di dalam rekamannya
++     Nilai dengan panjang lain ditolak saat ditulis. Lebar tanpa pengodean, atau dengan
++     `@intern`, tidak dapat dikompilasi.
+
+@ 0 1 0 1252a394c260c43a081e065f0c23ea7d
++ entry .intern   `@intern`: membuat RaTEL menyimpan setiap nilai berbeda dari sebuah field skalar sekali saja, dalam tabel string image

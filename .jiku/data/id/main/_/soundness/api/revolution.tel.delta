@@ -1,0 +1,156 @@
+jiku 2 language
+
+% 0 1 0 19a575c9f8908fd503d714602457633c
+
+@ 0 7 0 09f30b8412ef933211be5af8afe5151e
++       `Semver` adalah versi dalam pengertian [SemVer 2.0](https://semver.org/): tiga bilangan,
++       prarilis opsional (`-rc.1`), dan metadata build opsional (`+build.5`), masing-masing
++       berupa list identifier yang berupa bilangan jika dapat diurai sebagai bilangan dan teks
++       jika tidak. Versi ini ditulis sebagai literal terperiksa dengan `v"…"`, didekode dari teks
++       dengan `as[Semver]`, dan dikodekan kembali persis seperti yang ditulis. `Semver(1, 4, 2)`
++       membuat versi dari bagian-bagiannya, dan membutuhkan `Tactic[Semver.Error]`: bilangan
++       negatif, atau identifier yang tidak diterima tata bahasa, dimunculkan sebagai galat yang
++       sama.
+
+@ 0 1 0 0ab3e639bfa84fa1102355ca1f3df7c2
++   entry .apply   membuat versi dari bagian-bagiannya, memunculkan `Semver.Error` jika ada bilangan negatif atau identifier yang tidak sah
+
+@ 0 9 0 0d11367a456e5a6704b152ef7fe0d8ed
++         Galat `↯/s.97.1`: _`version` is not a valid semantic version because …_, dengan salah
++         satu dari lima alasan: `BadFormat` (_the string did not match the SemVer 2.0 grammar_,
++         seperti `1.2` atau `1.2.3.4`), `EmptyIdentifier` (_a prerelease or build identifier was
++         empty_, seperti pada `1.2.3-`), `LeadingZero` (_a numeric identifier had a leading
++         zero_, seperti pada `01.1.1` atau `1.2.3-0123`), `InvalidCharacter` (_an identifier
++         contained a character outside `[0-9A-Za-z-]`_), dan `Negative` (_a version number or a
++         numeric identifier was negative_, seperti pada `Semver(-1, 0, 0)`). Dimunculkan oleh
++         `Semver.decodable` dan oleh `Semver(…)`; literal `v"…"` melaporkan masalah yang sama
++         sebagai galat kompilasi.
++     entry .Reason   alasan teks bukan versi semantik: format buruk, identifier kosong, nol di depan, karakter tidak sah, atau bilangan negatif
+
+% 0 1 0 1a90dce8b2e40cc31d979260e43072cf
+
+% 7 1 0 108bdc10970ddc240cebcd7bbc674a64
+
+@ 0 9 0 1defdf24a0570b1e0ea05963d4a1de63
++   entry .apply   manifest dari entri-entri yang diberikan
++       `Manifest(entries*)` menerima nilai `Manifest.Entry`, yang biasanya dibuat dengan
++       menerapkan atribut pada nilainya:
++       `Manifest(ManifestVersion(), MainClass(fqcn"com.example.Main"))`. Entri yang lebih
++       belakang untuk atribut yang sama menggantikan entri sebelumnya.
++   entry .streamable   mengalirkan manifest sebagai byte `MANIFEST.MF`
++   entry .aggregable   membaca manifest dari stream byte, `source.read[Manifest]`
++       Mengurai bagian utama melalui `java.util.jar.Manifest`, dengan menyimpan nama dan teks
++       setiap atribut; bagian per entri tidak disimpan.
++   entry .addable   `manifest + entry`: menambahkan atau mengganti satu atribut
+
+% 0 1 0 187506249a38d24f0e52a6316c430243
+
+@ 0 4 0 16cefb69817b8a2a1fcfab1b3f2c3de4
++   entry .subtractable   `manifest - attribute`: menghapus atribut, berdasarkan objeknya
++       `manifest - MainClass` adalah manifest tanpa atribut `Main-Class`-nya; menghapus atribut
++       yang tidak ada membiarkan manifest seperti semula.
++   entry .Attribute   atribut manifest, dinamai oleh tipe literal kuncinya dan tipe nilainya
+
+@ 0 5 0 0d1192c485e20dd5096461377d369184
++         Objek-objek `manifestAttributes` meng-extend `Manifest.Attribute["Main-Class", Fqcn]`
++         dan sejenisnya. Kunci sebuah atribut adalah parameter tipe pertamanya, sebuah tipe
++         literal, dan parameter keduanya adalah tipe nilainya: `Fqcn` untuk `MainClass`, `Semver`
++         untuk `ImplementationVersion`, `Text` untuk `CreatedBy`. Nilai bertipe lain ditolak
++         sebagai ketidakcocokan dengan tipe tersebut.
+
+@ 0 3 0 13c2fdc2c9169fb519e8ccfe77a41419
++         Atribut baru adalah objek dengan bentuk yang sama. Jika nilainya berupa `Text`, `Fqcn`,
++         `Semver`, `Boolean`, atau `List[Text]`, tidak ada lagi yang dibutuhkan; untuk tipe lain,
++         instans diberikan untuk kuncinya:
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 0 1 0 03116ecba09df5bb1ac5d05622168521
+
+% 0 1 0 1c65da18fae4b2ad166780207ec5a777
+
+@ 0 1 0 1381419466d095d90646d9087c0c441a
++     entry #Topic   tipe nilai atribut
+
+@ 0 10 0 092836e118e6f69e032add8df8411713
++     entry #key   nama atribut, sebagaimana muncul dalam manifest
++     entry #parse   mendekode teks sebagai nilai atribut ini, melalui `DecodableManifest`-nya
++         `MainClass.parse(t"com.example.Main")` adalah `Fqcn`. Membutuhkan instans
++         `DecodableManifest` untuk tipe nilai tersebut, dan apa pun yang dibutuhkannya
++         (`Tactic[Fqcn.Error]` untuk sebuah `Fqcn`).
++     entry #apply   membuat entri manifest untuk nilai bertipe atribut ini
++         `MainClass(fqcn"com.example.Main")` adalah `Manifest.Entry`; tipe nilainya adalah
++         parameter tipe kedua atribut tersebut. Atribut yang nilainya `Unit`, seperti
++         `ManifestVersion`, diterapkan tanpa argumen: `ManifestVersion()`.
++   entry .Entry   satu atribut manifest, sebagai kunci dan teks terkodekannya
+
+@ 0 9 0 114a4d37888fcec2079795dd5caaf0db
++         Dibuat oleh `Manifest.Attribute#apply`, seperti `MainClass(fqcn"com.example.Main")`,
++         dan dikumpulkan oleh `Manifest(entries*)` atau ditambahkan dengan `+`.
++     entry #key     nama atribut
++     entry #value   nilai atribut, dikodekan sebagai teks
++   entry #entries   nama dan teks setiap atribut, sebagai map
++   entry #apply   nilai sebuah atribut, didekode ke tipenya, atau `Unset` jika manifest tidak memilikinya
++       `manifest(MainClass)` adalah `Optional[Fqcn]`. Membutuhkan instans `DecodableManifest`
++       untuk tipe nilai tersebut.
++   entry #serialize   manifest sebagai byte berkas `MANIFEST.MF`, dibungkus sesuai tuntutan format
+
+@ 0 2 0 081b2751b2c1333411f04893a7dfeebd
++       Instans ditulis `"Main-Class" is EncodableManifest of Fqcn`: `Self` adalah nama atribut
++       sebagai tipe literal, dan `Topic` adalah tipe nilainya.
+
+@ 0 3 0 18e3feeed43be6cd05242b9026864958
++       Objek pendamping memiliki instans untuk setiap nama atribut, untuk masing-masing tipe
++       `Text`, `Fqcn`, `Semver`, `Boolean`, dan `List[Text]`, serta satu instans khusus untuk
++       `Manifest-Version` (`Unit`, selalu ditulis sebagai `1.0`). Instans-instans ini mencakup
++       setiap atribut `manifestAttributes`.
+
+@ 0 7 0 1740b7ddd633014813ac5c089e4e37e2
++   entry .manifestVersion   menulis `Manifest-Version`, selalu sebagai `1.0`
++   entry .text   menulis atribut yang nilainya berupa teks
++   entry .fqcn   menulis atribut yang nilainya berupa `Fqcn`
++   entry .texts   menulis atribut yang nilainya berupa list teks, dengan spasi di antara elemennya
++   entry .semver   menulis atribut yang nilainya berupa `Semver`, sebagai teks SemVer-nya
++   entry .boolean   menulis atribut yang nilainya berupa `Boolean`, sebagai `true` atau `false`
++   entry #encode   menulis nilai sebagai teks atribut
+
+@ 0 2 0 1604711f969721580146be368bd1793b
++       Instans ditulis `"Main-Class" is DecodableManifest of Fqcn`: `Self` adalah nama atribut
++       sebagai tipe literal, dan `Topic` adalah tipe hasil dekode teksnya.
+
+@ 0 4 0 035264f3fc052e200a5adc6c6bffbb01
++       Objek pendamping memiliki instans untuk setiap nama atribut, untuk masing-masing tipe
++       `Text`, `Fqcn` (yang membutuhkan `Tactic[Fqcn.Error]`), `Semver` (yang membutuhkan
++       `Tactic[Semver.Error]`), `Boolean`, dan `List[Text]`. `Manifest-Version` tidak memilikinya,
++       sehingga membacanya melalui `Manifest#apply` tidak dapat dikompilasi; `Manifest#entries`
++       tetap menyimpan teksnya.
+
+@ 0 6 0 0d275c8ac6965fb31d2d7269ec6253d3
++   entry .text   membaca atribut yang nilainya berupa teks
++   entry .fqcn   membaca atribut sebagai `Fqcn`, memunculkan `Fqcn.Error` jika bukan nama kelas yang sah
++   entry .semver   membaca atribut sebagai `Semver`, memunculkan `Semver.Error` jika bukan versi semantik
++   entry .boolean   membaca atribut sebagai `Boolean`: `true`, dalam huruf besar atau kecil apa pun, dan `false` jika tidak
++   entry .texts   membaca atribut sebagai list teks, dipecah pada spasinya
++   entry #decoded   mendekode teks atribut menjadi nilainya
+
+% 7 1 0 193aea56c9dc73220ad225d0eef690fb
+
+@ 0 18 0 03bc71c210ada3da0c75de708599ec4c
++       Masing-masing memiliki tipe nilainya: `MainClass` sebuah `Fqcn`, `ImplementationVersion`
++       sebuah `Semver`, `Sealed` sebuah `Boolean`, `ClassPath` dan `ExtensionList` sebuah
++       `List[Text]`, `ManifestVersion` tidak bertipe nilai apa pun, dan sisanya `Text`.
++   entry .ManifestVersion   `Manifest-Version`: versi format manifest, ditulis sebagai `1.0` oleh `ManifestVersion()`
++   entry .MainClass   `Main-Class`: kelas yang metode `main`-nya dijalankan oleh `java -jar`, sebagai `Fqcn`
++   entry .CreatedBy   `Created-By`: tool yang membuat arsip, sebagai teks
++   entry .ClassPath   `Class-Path`: JAR tambahan untuk dimasukkan ke classpath, relatif terhadap JAR ini
++   entry .ContentType   `Content-Type`: tipe MIME dari sumber daya yang dibundel
++   entry .ExtensionList   `Extension-List`: paket opsional yang dibutuhkan arsip
++   entry .ExtensionName   `Extension-Name`: nama paket opsional yang disediakan arsip
++   entry .ImplementationTitle   `Implementation-Title`: judul implementasi
++   entry .ImplementationVendor   `Implementation-Vendor`: organisasi yang membuat implementasi
++   entry .ImplementationVersion   `Implementation-Version`: versi implementasi, sebagai `Semver`
++   entry .Sealed   `Sealed`: apakah paket-paket dalam arsip disegel terhadap kelas dari tempat lain
++   entry .SignatureVersion   `Signature-Version`: versi format berkas tanda tangan
++   entry .SpecificationTitle   `Specification-Title`: judul spesifikasi yang diimplementasikan
++   entry .SpecificationVendor   `Specification-Vendor`: organisasi yang memiliki spesifikasi
++   entry .SpecificationVersion   `Specification-Version`: versi spesifikasi yang diimplementasikan

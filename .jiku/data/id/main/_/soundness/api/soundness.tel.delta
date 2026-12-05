@@ -1,0 +1,53 @@
+jiku 2 language
+
+@ 0 15 0 1ba3a3c303e2ab3315a250585c78b551
++     - `export` atas metode ekstensi yang *di-overload* hanya meneruskan satu overload, sehingga
++       `thru`, `till`, `tabulate`, dan `each` untuk interval dideklarasikan di sini, setiap
++       overload dalam satu unit kompilasi;
++     - ekstensi yang bukti typeclass-nya berupa klausa `using` dependen di posisi terdepan —
++       kelompok deindexing `apply`, `at`, `defines`, `confine`, `pick`, `unsafeAttested`, bersama
++       `define`, `omit`, `keep`, dan `skip` — membutuhkan klausa itu agar summon yang gagal
++       menyingkirkan kandidatnya, dan sebuah penerus tidak dapat membawanya;
++     - penerus kehilangan penghalusan beranotasi capture, sehingga `via` dan `accepting` milik
++       zephyrine, `throwUnsafely` milik contingency, dan keempat given `httpServers` milik
++       scintillate ditulis lengkap dengan set capture-nya;
++     - `export` atas sebuah objek adalah sebuah `def`, prefiks tak stabil yang membuat tipe opaque
++       menjadi transparan, sehingga objek-objek pendamping koleksi diteruskan sebagai `val` stabil
++       di samping alias tipe berparameter (`List`, `Sequence`, `Set`, `Map`, `Chain`);
++     - `export` atas sebuah case class membawa proksi konstruktornya, sebuah term, sehingga
++       `assign` dan `attribute` hanya berupa alias tipe, dan nama-nama term-nya diserahkan kepada
++       anamnesis dan galilei.
+
+@ 0 6 0 112151c5e62bca941cd6b584847d72a8
++     **Bagaimana dokumentasi diorganisasi.** Setiap paket memiliki halamannya sendiri, yang
++     dinamai menurut paket itu; nama yang dicapai melalui `soundness` didokumentasikan di halaman
++     paket yang mendefinisikannya, dan halaman setiap pustaka menyebutkan apa yang disumbangkan
++     setiap komponennya, paket pilihan mana yang dicerminkannya ke dalam payung, dan given mana
++     yang diimpor berdasarkan nama. Halaman ini memiliki sebuah entri untuk setiap deklarasi milik
++     payung itu sendiri, dan untuk dua paket pilihan yang given-givennya dideklarasikan di sini
++     alih-alih diekspor.
+
+@ 0 8 0 1f46d8978c5083081fa25076f142e3c5
++ entry .List   list berantai opaque `proscenium.List`, dengan objek pendampingnya sebagai nilai stabil
++     `type List[+element] = proscenium.List[element]` dan `val List = proscenium.List`: list
++     Soundness, yang didokumentasikan di halaman proscenium, sebagaimana dinamai oleh payung. Tipe
++     itu adalah alias berparameter, karena alias polos atas konstruktor opaque tidak dapat
++     ditembus (`::`, `CanEqual`, dan metode-metode ekstensi akan memperlakukannya sebagai `List`
++     yang berbeda); dan objek pendampingnya adalah sebuah `val` alih-alih `def` hasil `export`,
++     karena anggota objek pendamping yang dipilih melalui prefiks `def` melihat sisi kanan tipe
++     opaque itu dan membuka seluruh API pustaka standar. `Nil`, `::`, dan `#::` diteruskan di
++     sampingnya.
+
+@ 0 5 0 1f7853b97b4a73571e829a0d323fda06
++ entry .Sequence   urutan berindeks opaque `proscenium.Sequence`, dengan objek pendampingnya sebagai nilai stabil
++     `type Sequence[+element] = proscenium.Sequence[element]` dan `val Sequence =
++     proscenium.Sequence`: sebuah `Vector` imutabel di balik tipe opaque, sebagaimana
++     digambarkan halaman proscenium. Diteruskan sebagai alias berparameter dan `val` stabil
++     karena alasan yang sama dengan `List`.
+
+@ 0 5 0 0326b450bee7f9191b352ab4b0ac6322
++     Ia adalah `transparent inline implicit def` gaya lama alih-alih sebuah `given`, karena impor
++     wildcard mengecualikan given dan yang satu ini harus berada dalam cakupan bagi siapa pun yang
++     menulis `import soundness.*`. Ia dianotasi `@scala.annotation.internal.diagnostic`, yang
++     dihormati oleh kompiler Proscala; halaman frontier menjelaskan batas-batasnya dan
++     bentuk-bentuk pohonnya.

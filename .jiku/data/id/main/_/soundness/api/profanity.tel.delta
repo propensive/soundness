@@ -1,0 +1,140 @@
+jiku 2 language
+
+@ 0 6 0 02680990e0651574109a7cd166522913
++     _Profanity_ adalah sisi input sebuah program terminal interaktif. Terminal melaporkan
++     segalanya — tekanan tombol, perubahan ukuran, perubahan fokus, paste, warna latar
++     belakangnya — sebagai escape sequence pada input standar, dan hanya dalam mode raw, yang
++     harus dimatikan lagi bagaimanapun program keluar. Profanity membatasi sesi mode raw pada
++     sebuah blok, mendekode input menjadi `Terminal.Event` bertipe, dan membangun penyuntingan
++     baris serta menu di atas stream peristiwa.
+
+@ 0 4 0 0061aaa4b8e080a302c5e38e09834aad
++     Sesinya adalah `interactive`. Di dalamnya, `Terminal` adalah kapabilitas kontekstual:
++     `Terminal#eventIterator`-nya menghasilkan peristiwa, `Terminal#stdio`-nya menulis ke layar
++     dengan lebar dan kedalaman warna terminal yang sebenarnya, dan pemeriksaan capture
++     membatasinya pada blok, karena mode raw dan input standar dibongkar ketika blok berakhir.
+
+@ 0 6 0 1e02801de0c65a02089598cf125394d8
++     `Terminal.Event` adalah union dari empat kosakata: `Keypress` milik clavichord (sebuah
++     karakter, tombol penyuntingan bernama, tombol fungsi, atau salah satunya yang ditekan
++     bersama `Shift`, `Alt`, `Ctrl`, atau `Meta`), laporan `Terminal.Info` dari terminal,
++     `Interrupt` (sinyal POSIX seperti `WINCH`), dan `WindowsSignal`. `Keyboard.Standard`
++     melakukan dekodenya, mencakup sequence tombol lama dan VT, parameter modifier, bentuk CSI-u
++     protokol keyboard kitty, bracketed paste, laporan fokus, laporan posisi kursor dan ukuran,
++     serta balasan warna latar belakang.
+
+@ 0 7 0 1c59f44ae6dadd231247605d3ceffa9a
++ entry .terminalStdio   stream standar yang disediakan `Terminal` dalam cakupan, sebagai `Stdio`
++     Given tingkat atas yang menjadikan `Terminal#stdio` sebagai `Stdio` di mana pun `Terminal`
++     berada dalam konteks, sehingga `Out.println` di dalam blok `interactive` menulis melalui
++     stream sesi, dengan termcap yang melaporkan dukungan ANSI, true color, dan lebar langsung
++     terminal. Ini adalah satu instans kanonis, bukan sebuah pilihan, sehingga berupa given
++     bernama di tingkat atas paket. Given ini diekspor oleh payung, dan karena
++     `import soundness.*` tidak mengimpor given, ia diimpor berdasarkan nama di tempat yang
++     membutuhkannya: `import soundness.terminalStdio`.
+
+@ 0 7 0 1b91b4a1ce2b29a8186fccdfccf97f3b
++         `Feature` adalah sequence `#enable` dan sequence `#disable`: bracketed paste, pelaporan
++         fokus, pelacakan mouse, layar alternatif, protokol keyboard kitty. Fitur-fitur standar
++         adalah given di paket `terminalFeatures`, dan `interactive` men-summon setiap fitur
++         dalam cakupan sebagai `Every[Terminal.Feature]`, menyalakan masing-masing untuk sesi
++         dan mematikannya di akhir sesi, secara bersarang sehingga yang terakhir dinyalakan
++         adalah yang pertama dimatikan. Kueri sekali jalan, seperti untuk warna latar belakang
++         atau ukuran, memiliki `#disable` yang kosong.
+
+@ 0 8 0 14ec96edc18d4ea80312fb92cc4eadc4
++         column  Laporan
++         column  Dikirim
++         row  `WindowSize(rows, columns)`  ukuran terminal; `Terminal` mencatatnya sebelum meneruskannya  sebagai balasan atas `Terminal.reportSize`: saat sesi dimulai, setelah perubahan ukuran, atau untuk `terminalFeatures.terminalSizeFeature`
++         row  `CursorPosition(row, column)`  letak kursor, dalam koordinat layar berbasis satu  sebagai balasan atas `Terminal.anchorQuery`, atau sebagai laporan DECXCPR berawalan `?`
++         row  `BgColor(red, green, blue)`  warna latar belakang, dengan komponen enam belas bit; `Terminal` memperbarui `#mode`-nya dari warna ini  sebagai balasan atas kueri `terminalFeatures.backgroundColorFeature`
++         row  `LoseFocus`, `GainFocus`  perubahan fokus  dengan `terminalFeatures.focusReportingFeature`
++         row  `Paste(text)`  keseluruhan bracketed paste, alih-alih satu tekanan tombol per karakter  dengan `terminalFeatures.bracketedPasteFeature`
++         row  `Redraw`  permintaan untuk menggambar ulang  tidak pernah oleh terminal: aplikasi menaruhnya di stream peristiwa untuk membangunkan loop peristiwanya setelah tugas latar belakang mengubah apa yang ditampilkan
+
+@ 0 46 0 0289c21331bd87180cbaddef37a4caee
++   entry .Event   setiap peristiwa yang dihasilkan sesi terminal: tekanan tombol, laporan, atau sinyal
++       Union `Keypress | Terminal.Info | Interrupt | WindowsSignal`. `Keypress` milik
++       clavichord, agar driver peramban dapat menamai tekanan tombol tanpa bergantung pada
++       pustaka terminal; berupa union alih-alih sealed trait, karena tipe di modul lain tidak
++       dapat meng-extend sealed trait di sini. Pencocokan atasnya tetap diperiksa
++       kelengkapannya.
++   entry #in   stream input standar sesi
++   entry #out   stream output standar sesi
++   entry #err   stream error standar sesi
++   entry #keyboard   decoder `Keyboard.Standard` yang mengubah input menjadi peristiwa
++       `Keyboard.Lookahead`-nya merujuk input langsung: karakter escape tunggal yang segera
++       diikuti input lain mengawali sebuah sequence, dan yang diikuti saluran yang sunyi selama
++       sepuluh milidetik adalah tombol `Escape`.
++   entry #mode   apakah latar belakang terminal terang atau gelap, jika diketahui
++       Sebuah `Optional[Brightness]`, dibaca saat sesi dimulai dari variabel lingkungan
++       `TERMINAL_BG` (sebagai komponen heksadesimal `rrrr/gggg/bbbb`), dan diperbarui ketika
++       terminal membalas kueri yang dikirim `terminalFeatures.backgroundColorFeature`. Nilainya
++       juga dapat ditetapkan.
++   entry #rows   tinggi terminal dalam baris, jika diketahui
++       Diperbarui oleh setiap laporan ukuran dan sinyal perubahan ukuran, dan dapat ditetapkan di
++       dalam sesi: `terminal.rows = 10`.
++   entry #columns   lebar terminal dalam kolom, jika diketahui
++       Diperbarui oleh setiap laporan ukuran dan sinyal perubahan ukuran, dan dapat ditetapkan di
++       dalam sesi: `terminal.columns = 40`.
++   entry #knownColumns   lebar terminal, atau 80 selama belum diketahui
++       Nilai cadangan yang konservatif ini disengaja: menggambar untuk terminal yang lebih sempit
++       daripada yang sebenarnya tidak berbahaya, sedangkan menganggapnya lebih lebar akan
++       menghamburkan output yang dialamatkan secara absolut.
++   entry #knownRows   tinggi terminal, atau 24 selama belum diketahui
++   entry #cap   termcap sesi: ANSI, true color, dan lebar langsung terminal
++   entry #stdio   stream standar sesi, yang membawa `#cap` sebagai termcap-nya
++       `Stdio` yang digunakan untuk menulis ke terminal, dengan stream milik `Console` dan
++       termcap yang lebarnya mengikuti lebar terminal. `terminalStdio` menjadikannya `Stdio`
++       dalam cakupan di mana pun `Terminal` berada.
++   entry #events   relay tempat pemompa input dan handler sinyal menaruh peristiwa
++       Sebuah `Relay[Terminal.Event]`. Aplikasi dapat menaruh peristiwanya sendiri di sana —
++       seperti `Terminal.Info.Redraw`, untuk membangunkan loop peristiwa — dan `interactive`
++       menghentikannya ketika sesi berakhir, yang mengakhiri setiap iterator di atasnya.
++   entry #eventIterator   iterator atas peristiwa-peristiwa sesi, dalam urutan kedatangannya
++       Setiap panggilan menguras antrean peristiwa bersama dari awal, sehingga dua iterator
++       berbagi peristiwa di antara keduanya alih-alih masing-masing melihat semuanya. Iterator
++       habis ketika input sesi berakhir.
++   entry #pumpInput   tugas daemon yang membaca input standar dan mendekodenya menjadi peristiwa
++       Dimulai bersama sesi, tugas ini membaca karakter dari input `Console`, mendekodenya
++       dengan `#keyboard`, mencatat setiap laporan ukuran atau warna latar belakang, dan menaruh
++       setiap peristiwa di `#events`. Bagaimanapun tugas ini berakhir — sesi menutup input
++       standar, input habis, atau kegagalan dekode — ia menghentikan stream peristiwa, sehingga
++       loop atas peristiwa-peristiwa melihat akhirnya alih-alih memblokir selamanya.
++       `interactive` menunggunya saat pembongkaran.
+
+@ 0 8 0 00a4a2b0cf97e9771812368e6079fc4f
++         - sequence protokol keyboard kitty, `\e[…u`, melalui `Keyboard.csiu`;
++         - bracketed paste, `\e[200~…\e[201~`, sebagai satu `Terminal.Info.Paste`;
++         - laporan posisi kursor, sebagai `Terminal.Info.WindowSize` (bentuk polos, yang
++           diklasifikasi ulang oleh `Terminal` ketika sedang menjawab `Terminal.anchorQuery`) atau
++           `Terminal.Info.CursorPosition` (bentuk berawalan `?`);
++         - laporan fokus, sebagai `Terminal.Info.LoseFocus` dan `Terminal.Info.GainFocus`;
++         - balasan atas kueri warna latar belakang OSC 11, sebagai `Terminal.Info.BgColor`;
++         - sequence CSI lainnya sebagai `EscapeSeq`, dan setiap karakter lainnya sebagai `CharKey`.
+
+@ 0 23 0 1e4fa3a7d97d49aa1dfd1b6ad917a85c
++   entry .bracketedPasteFeature   bracketed paste: sebuah paste tiba sebagai satu `Terminal.Info.Paste`
++       `\e[?2004h` untuk menyalakan, `\e[?2004l` untuk mematikan. Tanpanya, teks yang di-paste
++       tidak dapat dibedakan dari ketikan, dan baris baru yang di-paste adalah `Enter`.
++   entry .focusReportingFeature   pelaporan fokus: peristiwa `Terminal.Info.GainFocus` dan `LoseFocus`
++       `\e[?1004h` untuk menyalakan, `\e[?1004l` untuk mematikan.
++   entry .mouseTrackingFeature   pelacakan mouse, dalam bentuk SGR: penekanan tombol mouse sebagai escape sequence
++       `\e[?1000h\e[?1006h` untuk menyalakan, `\e[?1006l\e[?1000l` untuk mematikan. Laporannya
++       tidak didekode menjadi peristiwa mouse: laporan tiba sebagai `Keypress.EscapeSeq`.
++   entry .alternateScreenFeature   buffer layar alternatif, yang membiarkan scrollback tetap utuh
++       `\e[?1049h` untuk menyalakan, `\e[?1049l` untuk mematikan: antarmuka layar penuh
++       menggambar di layar terpisah, dan isi terminal sebelumnya kembali ketika sesi berakhir.
++   entry .kittyKeyboardFeature   protokol keyboard kitty: tombol dan modifier yang tidak ambigu sebagai CSI-u
++       `\e[>1u` mendorong flag disambiguasi protokol, dan `\e[<u` mengeluarkannya. Dengannya,
++       kombinasi `Shift`+`Enter`, `Ctrl`+`I` dan `Tab`, atau `Escape` dan `Alt` dilaporkan secara
++       terpisah, didekode oleh `Keyboard.csiu`. Terminal yang tidak mengimplementasikan protokol
++       ini mengabaikan kedua sequence.
++   entry .backgroundColorFeature   kueri sekali jalan untuk warna latar belakang, dijawab sebagai `Terminal.Info.BgColor`
++       Mengirim `\e]11;?\e\` ketika sesi dimulai dan tidak mengirim apa pun di akhirnya.
++       Balasannya memperbarui `Terminal#mode`, sehingga program dapat memilih warna terang atau
++       gelap.
++   entry .terminalSizeFeature   kueri sekali jalan untuk ukuran, dijawab sebagai `Terminal.Info.WindowSize`
++       Mengirim `Terminal.reportSize` ketika sesi dimulai dan tidak mengirim apa pun di akhirnya.
++       `interactive` sudah mengirimkannya sekali pada terminal sungguhan, sehingga fitur ini
++       terutama berguna untuk sesi di atas stream yang diteruskan.

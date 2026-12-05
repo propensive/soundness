@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 037cfceaa03558c210fcc809b1438d8d
++ Nomor-nomor itu adalah identitas galat. Sebuah tipe galat memiliki kode bolt — nomor modulnya dan
++ nomornya sendiri di dalam modul — dan setiap alasan memiliki nomor di dalamnya, dan setiap kode
++ memiliki halaman di `doc/work/errors` yang menjelaskan penyebab dan cara penyelesaian yang lazim —
++ sehingga `↯/s.100.2` dalam laporan pengguna dapat dicari, bukan ditebak-tebak.

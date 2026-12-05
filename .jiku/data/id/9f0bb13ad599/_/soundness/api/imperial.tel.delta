@@ -1,0 +1,57 @@
+jiku 2 language
+
+@ 0 5 0 12f616587e1d40261eaad5c40b24f46b
++     Sebuah tata letak juga menyatakan apakah ia dimaksudkan untuk ditulisi: `readOnly` bernilai
++     `true` untuk `/boot`, `/efi`, `/sys`, `/usr` dan segala sesuatu di bawahnya, serta direktori
++     per proses di bawah `/proc`. Lima tata letak `Home` yang boleh dipindahkan oleh pengguna
++     menurut spesifikasi XDG Base Directory mengikuti variabel-variabelnya: `Home.Config` adalah
++     `$HOME/.config` kecuali `XDG_CONFIG_HOME` diatur ke sebuah path absolut, dan dalam hal itu
++     nilainya adalah path tersebut.
+
+@ 0 25 0 00cbd246801ef52a1510286dae4d794c
++         `BaseLayout.Dir` milik sebuah tata letak diteruskan ke tata letak bersarangnya sebagai
++         nilai kontekstual, dan dengan cara itulah objek bersarang mengetahui direktori tempat ia
++         berada. Segmen disimpan dari yang terdalam terlebih dahulu.
++     entry #home   apakah path tersebut relatif terhadap direktori home pengguna
++     entry #path   segmen-segmen path, dari yang terdalam terlebih dahulu
++     entry #/   direktori sebuah anak, menurut namanya
++     entry #render   path absolut sebagai teks, berdasarkan path direktori home
++         Sebuah `Dir` yang tidak relatif terhadap home dan tidak memiliki segmen ditampilkan
++         sebagai `/`.
++   entry #readOnly   apakah direktori tersebut menurut konvensi tidak ditulisi oleh program
++       `true` untuk `/boot`, `/efi`, `/sys`, `/usr` dan segala sesuatu di bawahnya, serta
++       direktori-direktori `/proc`; `false` untuk setiap tata letak di bawah `Home`.
++   entry #Topic   nama-nama direktori dari node ini hingga root-nya, sebagai tipe tuple
++   entry #absolutePath   path absolut tata letak, sebagai teks
++       Memerlukan sebuah `Environment` dan sebuah `System`. Tata letak yang menamai sebuah
++       `#variable` adalah nilai variabel tersebut, jika nilainya path absolut. Jika tidak, tata
++       letak di bawah `Home` membaca variabel lingkungan `HOME`, tanpa `/` di akhir, dan
++       memunculkan `Environment.Error` jika variabel tersebut tidak diatur.
++   entry #variable   variabel lingkungan yang memindahkan tata letak tersebut, jika ada
++   entry #relocation   tempat `#variable` menaruh tata letak tersebut: nilainya, jika diatur ke sebuah path absolut
++   entry #dir   `BaseLayout.Dir` milik tata letak ini, yang diberikan kepada tata letak yang bersarang di dalamnya
++   entry #apply   path absolut tata letak, sebagai tipe path pilihan pemanggil
++       `layout[Path on Linux]()` membuat nilai bertipe apa pun yang bersifat `Instantiable across
++       Paths from Text` dari `#absolutePath`. Memerlukan sebuah `Environment` dan sebuah `System`,
++       dan memunculkan `Environment.Error` (untuk tata letak `Home` yang `HOME`-nya tidak diatur)
++       serta `Property.Error`.
+
+@ 0 5 0 01aa2e748611aecf137de178c7d6d652
++       `Cache`, `Config`, `Local.Bin`, `Local.Share`, dan `Local.State` adalah direktori-direktori
++       yang boleh dipindahkan oleh pengguna menurut spesifikasi XDG Base Directory, dan masing-masing
++       berada di tempat yang ditunjuk variabelnya bila variabel itu diatur ke sebuah path absolut:
++       `Home.Config` adalah `$XDG_CONFIG_HOME`, dan `$HOME/.config` jika tidak. Nilai relatif atau
++       kosong diabaikan, sebagaimana disyaratkan spesifikasi. Tata letak lainnya tetap.
+
+@ 0 3 0 11d0e7a0fc4ed11505d86722fbaebfdd
++   entry .Cache   direktori cache pengguna, `$XDG_CACHE_HOME` atau `~/.cache`
++   entry .Config   direktori konfigurasi pengguna, `$XDG_CONFIG_HOME` atau `~/.config`
++   entry .Local   prefiks instalasi lokal pengguna, `~/.local`
+
+@ 0 6 0 12bb298788522c6106cc24f983f11dce
++         Padanan per pengguna dari `/usr`, yang memuat program, pustaka, data, dan state milik
++         pengguna sendiri.
++     entry .Bin   executable milik pengguna sendiri, `$XDG_BIN_HOME` atau `~/.local/bin`
++     entry .Lib   pustaka milik pengguna sendiri, `~/.local/lib`
++     entry .Share   data aplikasi milik pengguna sendiri, `$XDG_DATA_HOME` atau `~/.local/share`
++     entry .State   state aplikasi milik pengguna, `$XDG_STATE_HOME` atau `~/.local/state`

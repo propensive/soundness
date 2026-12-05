@@ -1,0 +1,2238 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1954ec5cbcb9353201bf8bfae011212c
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 12728080ef384eb31296ccf7ce0d6f79
++ info   dokumen PDF yang dibaca sebagai nilai bertipe dan disunting di tempat, diimplementasikan langsung terhadap formatnya
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 15ed656b7d4c16430fbff6ae5e5736ae
++     _Facsimile_ membaca dan menulis dokumen [PDF](https://en.wikipedia.org/wiki/PDF) tanpa
++     mendelegasikan ke pustaka PDF eksternal. Sintaks objek sebuah dokumen (COS), tabel-tabel
++     referensi silangnya, filter-filter stream-nya, dan enkripsinya semuanya diimplementasikan di
++     sini, dan apa yang dilihat program bersifat bertipe: halaman beserta geometrinya sebagai
++     nilai `Page` dengan kotak-kotak dalam satuan point, teks yang ditata di atasnya sebagai
++     `Text` atau `TextRun` yang berposisi, fon sebagai `Pdf.Font`, kamus informasi sebagai
++     `Pdf.Info`, bookmark sebagai pohon `Bookmark`, tautan dan catatan sebagai `Annotation`,
++     dan berkas tersemat sebagai `Pdf.Attachment`.
+
+@ 0 8 0 19820030076fbf2f145a3eaadf27e50c
++     PDF memiliki dua lapisan. Lapisan luar adalah COS, bahasa objek kecil berisi angka, nama,
++     string, larik, kamus, dan stream, yang dialamatkan melalui referensi tak langsung dan
++     diindeks oleh tabel referensi silang di akhir berkas; lapisan ini adalah enum `Cos`.
++     Lapisan dalam adalah stream konten: mesin tumpukan yang operator-operatornya menempatkan
++     glif dan path pada sebuah halaman; lapisan ini adalah enum `Pdf.Operator`. Keduanya tidak
++     kenal ampun di dunia nyata, sehingga sebuah dokumen tidak pernah diasumsikan well-formed:
++     tabel referensi silang yang berbohong dibangun ulang dengan memindai berkas untuk mencari
++     objek, stream yang panjang terdeklarasinya salah diukur sampai `endstream`-nya, dan tanggal
++     yang cacat dianggap tidak ada.
+
+@ 0 7 0 1930a90b4367e5aa1b2a1a0a0492e420
++     Sebuah dokumen **dibuka** di dalam sebuah cakupan. Pembukaan memetakan berkas dan membaca
++     header serta rantai referensi silangnya (dan, untuk berkas terenkripsi, memeriksa kata
++     sandi), lalu blok dijalankan dengan `Pdf` kontekstual, yang dicapai melalui accessor
++     tingkat paket `pdf`. `Pdf` adalah kapabilitas yang dikurung dalam blok oleh pemeriksaan
++     capture, demikian pula apa pun yang masih di-resolve melaluinya (sebuah `Page`, sebuah
++     `Attachment`, sebuah `Spring` atas payload stream), sedangkan semua yang telah didekode —
++     `Data`, nilai `Cos`, `Text`, `Pdf.Info`, `Pdf.Font`, `Bookmark` — bersifat murni dan lolos
++     dengan bebas:
+
+% 2 1 0 1b24394b2179e5820f389bfeb8fe7f3f
+
+% 3 1 0 10b8819165486e0105ab0e2d1dd99e76
+
+% 4 1 0 150fff676a6eba02021517ea22191144
+
+% 5 1 0 116c4e18872547b21d494cb1b4e0115d
+
+% 0 1 0 11940fc83390cb92044b6066111370d3
+
+% 0 1 0 037c3d11b9a634a1015cf79f672406ef
+
+% 2 1 0 0fc8040959fded99158fb97d0d26fe74
+
+% 3 1 0 1dabf5f2aa44c43a0e27f4866f9d7488
+
+% 4 1 0 16b0cb17ea26800b092ad60bd6a3852e
+
+% 0 1 0 08bff537256137901faf6c245233f87a
+
+% 0 1 0 09bdf88126d0507516408a3a6c2d6cb8
+
+% 0 1 0 0442d134d2ad7a4f1f672ffe7ce030e3
+
+% 0 1 0 1d51078e6cc692e21a837cc138c3fdb1
+
+% 0 1 0 0fe1df472822373e048d8be78de898ac
+
+% 0 1 0 1db6f000ad4d3dda0dd3fffee608a1e8
+
+% 0 1 0 0d71a9b9d327edec1d738d6183014931
+
+% 1 1 0 0b9d3fd54ab9a0fb1c3478177f190197
+
+@ 0 8 0 12bab23a84fa56f80c4b530b98b2c663
++     Membuka dengan `Read & Write` menghasilkan handle yang padanya ekstensi-ekstensi
++     **penyuntingan** — `setContents`, `appendPage`, `removePage`, `setInfo`, `setBookmarks`,
++     `addLink`, `embedFont`, `useFont`, serta `set`, `allocate`, `newStream`, dan `free` yang
++     tingkat rendah — tersedia, dan suntingan-suntingannya di-commit sebagai *pembaruan
++     inkremental* ketika cakupan ditutup: byte-byte asli tetap di tempatnya, dan objek-objek yang
++     berubah ditambahkan di akhir bersama bagian referensi silang yang baru, sehingga pembaca
++     yang hanya memahami berkas asli tetap melihat dokumen yang valid. `create[Pdf]` menyusun
++     dokumen baru dengan permukaan yang sama dan menuliskannya secara utuh, ke sebuah berkas
++     sementara di sebelahnya yang dipindahkan secara atomik ke target.
+
+@ 0 8 0 14d0c114ca31c5ee0fc086685ccee70f
++     Payload stream didekode melalui rantai filter apa pun yang dideklarasikan stream itu —
++     `FlateDecode`, `LZWDecode`, `ASCII85Decode`, `ASCIIHexDecode`, `RunLengthDecode`, serta
++     prediktor PNG dan TIFF — secara eager dengan `Pdf#payload` atau secara lazy, sebagai stream
++     chunk, dengan `Pdf#spring`. Codec gambar (`DCTDecode`, `JPXDecode`, `CCITTFaxDecode`,
++     `JBIG2Decode`) tidak didekode: rantai berhenti pada codec gambar pertama dan payload
++     dikembalikan sebagai gambar yang masih terkodekan. Security handler standar didukung,
++     dengan RC4, AES-128, dan AES-256; kata sandi adalah sebuah `Password`, sehingga sebuah
++     `Cloak` (seperti `cloaks.heapCloak`) harus berada dalam cakupan untuk membuka berkas
++     terenkripsi.
+
+@ 0 1 0 077df09bc24708d50aa8247034b55636
++     Pustaka ini memiliki dua source set:
+
+@ 0 8 0 0c65e4814392972f19b4115e5ad21213
++     - `facsimile.core` — segala hal tentang dokumen di memori: `Pdf`, `Page`, `Cos`,
++       `Pdf.Operator`, `Pdf.Font`, `Print` dan keempat belas fon standar, ekstensi-ekstensi
++       penyuntingan, dan `winAnsi`. Komponen ini dapat dikompilasi untuk JVM dan Scala Native
++       (bukan Scala.js, karena lapisan enkripsinya memakai JCE).
++     - `facsimile.file` — jembatan ke sistem berkas dan ke byte: `PdfFile`, lokator tempat
++       sebuah dokumen dibuka, dan given `pdfPathOpenable`, `pdfDataOpenable`, serta
++       `pdfCreatable` yang memungkinkan sebuah path atau `Data` dibuka sebagai `Pdf` dan sebuah
++       path dibuat sebagai `Pdf`. Hanya JVM, karena dokumen di disk dibaca melalui `Ram` yang
++       dipetakan ke memori.
+
+@ 0 7 0 1a2246614f471e3f017d877335185f0c
++     Semuanya diekspor ke payung `soundness`. `PdfFile(…).open(…)` tidak memerlukan impor
++     (`Openable`-nya berada dalam objek pendamping `PdfFile`), tetapi `path.open[Pdf]()`,
++     `data.open[Pdf]()`, dan `path.create[Pdf]()` di-resolve melalui given tingkat atas yang
++     diimpor berdasarkan nama (`import soundness.pdfCreatable`), karena `import soundness.*`
++     tidak mengimpor given. Di dalam sebuah cakupan, `pdf` adalah dokumen kontekstual; blok yang
++     dibuka dengan `doc ?=>` menamainya sebagai gantinya, dan ekstensi-ekstensi penyuntingan
++     memerlukan hal itu karena bertipe pada handle yang diberi hak tulis.
+
+% 0 1 0 12a36b408a35db3f0afb0f5e7390d34b
+
+% 0 1 0 123087e29370a0a318d713fb0dcc0a5c
+
+% 0 1 0 1a2891b22803084304bf5a44b0ad3726
+
+% 0 1 0 1c166263c749f2d21d2a3ac0fbd2f8b8
+
+% 0 1 0 173a953e46e6477b06ad34df44a6840e
+
+@ 0 1 0 1edbf3a378cd38e417258af2faec9cea
++ entry .Pdf   dokumen PDF yang terbuka: kapabilitas bercakupan yang menjadi jalur resolusi setiap pembacaan dan suntingan
+
+% 1 1 0 1e3be3b505476b4709dc26b396ac849c
+
+@ 0 6 0 1547f024ba27bbcd06f45b73ecde788f
++       `Pdf` adalah dokumen yang terbuka: ia memiliki sumber byte dan cache objek-objek yang
++       telah di-resolve, dan payload stream mana pun tidak pernah didereferensi kecuali
++       melaluinya. Dokumen itu hanya ada di dalam cakupan yang dibuka oleh `PdfFile#open`,
++       `path.open[Pdf]()`, `data.open[Pdf]()`, atau `path.create[Pdf]()`, tempat ia menjadi nilai
++       kontekstual yang dikembalikan accessor tingkat paket `pdf`, dan ia adalah kapabilitas:
++       kompiler mengurungnya, beserta setiap nilai yang masih di-resolve melaluinya, di dalam
++       cakupan itu.
+
+@ 0 7 0 130af20dc089522e0e6d0e448df4a3a5
++       Pembacaan tersedia dalam setiap mode. Pohon halaman diratakan menjadi urutan yang diindeks
++       dengan ordinal (`#page`, `#pageCount`), dengan atribut-atribut yang dapat diwariskan —
++       sumber daya, media box, crop box, rotasi — diakumulasikan di sepanjang setiap jalur. Kamus
++       informasi adalah `#info`, destinasi bernama `#destinations`, outline `#bookmarks`, berkas
++       tersemat `#attachments`, label halaman `#pageLabel`, dan metadata XMP `#xmp`. Di bawah
++       permukaan bertipe, `#apply` me-resolve objek apa pun berdasarkan nomor, `#resolved`
++       mengikuti sebuah referensi, dan `#payload` serta `#spring` mendekode sebuah stream.
+
+% 2 1 0 166fdb2d7b68cee00579703a060c92d2
+
+% 3 1 0 0b9b7bbe6e187c100897fd87938d6c1b
+
+% 4 1 0 16fd253a19883f111a505dbced65d886
+
+% 0 1 0 0ccd4ea8e6d3bf0b193712af94be6a92
+
+% 1 1 0 069b5729ff24b94c18f7a59ed6c47570
+
+% 0 1 0 0cf6873fef46145c1eb4c704000a1519
+
+% 1 1 0 12fd95a0cd207dc317b684180c61ea84
+
+@ 0 7 0 1ceb2920c45608d20859000b303531a4
++       Penyuntingan adalah permukaan ekstensi pada `(Pdf & Granting[Grant.Write])^`, handle yang
++       disediakan cakupan yang dibuka dengan `Read & Write` (atau `create[Pdf]`): `set`,
++       `allocate`, `newStream`, `free`, `setContents`, `setRotation`, `setBox`, `setPageEntry`,
++       `setInfo`, `embedFont`, `useFont`, `addResource`, `setAnnotations`, `addLink`,
++       `setBookmarks`, `appendPage`, dan `removePage`. Suntingan terakumulasi dalam sebuah
++       overlay yang dirujuk lebih dulu oleh setiap pembacaan, sehingga perubahan langsung
++       terlihat oleh `#apply` dan `#page`, dan ditulis sebagai pembaruan inkremental ketika
++       cakupan ditutup.
+
+@ 0 9 0 0b8b572cbd0694901331ec688f99678f
++       Ketangguhan sudah terpasang, bukan pilihan yang harus diaktifkan. Header `%PDF-` diterima
++       di mana saja dalam kibibyte pertama. Rantai referensi silang — tabel klasik dan stream
++       referensi silang, melalui `/Prev`, yang terbaru lebih dulu — ditelusuri secara ketat, dan
++       jika ada bagiannya yang hilang atau rusak, seluruh berkas dipindai untuk mencari penanda
++       `N G obj` sebagai gantinya, dengan salinan terakhir setiap objek yang menang dan trailer
++       dipulihkan dari kamus `trailer` yang masih tersisa atau dari katalog. Offset individual
++       yang tidak memuat objek yang diklaimnya beralih ke posisi hasil pemindaian. Dokumen yang
++       dibangun ulang dengan cara ini dibaca seperti dokumen lain tetapi tidak dapat disunting di
++       tempat, karena pembaruan inkremental tidak memiliki bagian untuk dirantaikan: membukanya
++       dengan hak tulis memunculkan `Pdf.Error` dengan `WriteUnsupported`.
+
+@ 0 1 0 0a58e823b4afe8010ab80b0793cec9ff
++       Setiap metode yang dapat gagal menerima `Tactic[Pdf.Error]`.
+
+% 1 1 0 0223c289ee57b0b705127b239da0bc63
+
+% 0 1 0 110f7f14cd811ea110ee4a4d4d4db8c0
+
+% 0 1 0 1d180895aa73181b19fc18cb9468ed05
+
+% 1 1 0 03cd3279529852491ccf02abce714db8
+
+@ 0 1 0 1f70886283305f7517e0bfacc5df42a6
++   entry .Version   versi dari header `%PDF-M.m`, sebagai `major` dan `minor`
+
+% 1 1 0 14d44cb1e3eb07b80582be003fd6a735
+
+@ 0 6 0 1c2d28c56de8cbd31b3fc1cf35aab857
++         Case class berisi dua `Int`. Header dibaca sebelum hal lain dipercaya, dan berkas tanpa
++         header memunculkan `Pdf.Error` dengan `NotPdf`. Dokumen yang disusun dengan
++         `create[Pdf]` berversi 1.7.
++     entry #major   versi mayor, `1` untuk setiap dokumen yang dicakup ISO 32000-1
++     entry #minor   versi minor
++   entry .Attachment   berkas tersemat dari pohon nama `/EmbeddedFiles` dokumen
+
+% 1 1 0 19451ea486cc094b0cd17f386e9e7896
+
+@ 0 4 0 0314bb097371ee6506741229020ee261
++         Metadata sebuah lampiran — `#name`, `#filename`, `#description`, `#mediaType` —
++         dimaterialisasi ketika `Pdf#attachments` mendaftarnya, tetapi `#data`-nya masih dibaca
++         melalui dokumen, sehingga sebuah `Attachment` dikurung dalam cakupan tempat ia didaftar:
++         panggil `data` di dalam cakupan dan simpan hasilnya.
+
+% 2 1 0 027af22b730b668e19aa71b1a7b180db
+
+% 3 1 0 0e8540cd83a6bd93003e4970c4bdcc2f
+
+% 4 1 0 0581291516b8eb811a08477dc629b686
+
+% 0 1 0 14face0626ee78880b510d760a5c4b78
+
+% 1 1 0 0492f74e7daae4761fce851969d384e5
+
+% 0 1 0 0788c7cd853132960f9085d939566ee5
+
+% 0 1 0 17afadcfc705818d06bb39a1e1f4027e
+
+% 1 1 0 0404a80f13e974db0acdd6acdbd92cfd
+
+@ 0 9 0 1b9f35961e99663306f7f455255679d3
++     entry #name   kunci lampiran dalam pohon nama
++     entry #filename   nama spesifikasi berkas, dari `/UF` atau `/F`, jika diberikan
++     entry #description   teks `/Desc`, jika diberikan
++     entry #mediaType   `/Subtype` stream tersemat, tipe media yang dideklarasikan untuk berkas itu
++     entry #data   byte-byte berkas tersemat, didekode melalui filter-filternya
++         Membaca stream tersemat melalui dokumen, sehingga hanya berfungsi di dalam cakupan tempat
++         lampiran itu didaftar. Lampiran yang spesifikasi berkasnya tidak memiliki stream tersemat
++         memunculkan `Pdf.Error` dengan `MissingEntry(EF)`.
++   entry .Error   dimunculkan ketika sebuah dokumen tidak dapat dibaca, didekode, didekripsi, atau ditulis
+
+% 1 1 0 1f152f9cceefc86218b1a6e00b8b57f8
+
+@ 0 5 0 1b7ae8706ffea6b404bb5bc8bf30ce45
++         Galat `↯/s.110.1`: _the PDF could not be read because `reason`_, dengan alasan berupa
++         `Pdf.Error.Reason` yang membawa nomor dan pesannya sendiri. Galat ini dimunculkan
++         melalui `Tactic[Pdf.Error]`, yang diterima setiap metode pembacaan dan penyuntingan, dan
++         merupakan satu-satunya galat yang dimunculkan pustaka ini: kegagalan sistem berkas saat
++         membuka atau meng-commit dokumen dilipat ke dalamnya sebagai `Io`.
+
+% 2 1 0 1734c18d5451fbf91ad6563e8ff102fb
+
+% 3 1 0 1c7e27f7db0b9d7c1b058e8b46aeb366
+
+% 0 1 0 08806c1373a8241d11fb7150bd003c38
+
+% 0 1 0 09917af1550d944409c46d59c1305a5d
+
+% 0 1 0 04d4ca94581c3d6519560eac64cdcceb
+
+% 0 1 0 160feb77a38752af0ab6b10f9840a815
+
+% 1 1 0 1c9167376f59a0091b9dbb7c20ed72f6
+
+@ 0 1 0 05f86b3c2f1531460298e6be0a74a7aa
++         Alasan-alasannya, berdasarkan nomor:
+
+@ 0 4 0 020f4e29df75a0741e00f74292741ca4
++         1. `NotPdf` — _the file does not begin with a PDF header_: tidak ada `%PDF-` dalam
++             kibibyte pertama.
++         2. `Truncated` — _the PDF file ended unexpectedly_: parser melewati akhir berkas di
++             dalam sebuah objek.
+
+% 0 1 0 18f6cad7e7361bee09b1c263edbb1b69
+
+% 0 1 0 0719bdf58d8d30bb04054143ef3ebc36
+
+% 0 1 0 01ef7ff023600bdf186fa1760a755249
+
+% 0 1 0 0960b1fd6fea23e00424e57a99087251
+
+@ 0 2 0 079b8662496780c210e65d51d162f466
++             galat sintaks dalam sebuah objek, yang menyebutkan apa yang diharapkan parser
++             (sebuah objek, kunci nama, kata kunci `endobj`, kamus stream).
+
+% 0 1 0 01018cd21503d2c500c33f8814000aff
+
+@ 0 2 0 1df5ca40739e8ae11eee9112fe6b6051
++             invalid_: objek yang menurut stream referensi silang terkompresi tidak dapat
++             ditemukan dalam wadahnya.
+
+% 0 1 0 180d8a2fa97c30740a2bcf7e715c0e14
+
+% 0 1 0 1eca3af6564c4dbf09c5602439f0dbb2
+
+@ 0 2 0 0403b075b49191ed0db0a4db284cdf12
++         8. `MissingEntry(key)` — _the required dictionary entry `key` was absent_: tidak ada
++             `/Root`, tidak ada `/Pages`, halaman tanpa `/MediaBox`, lampiran tanpa `/EF`.
+
+% 0 1 0 06db524313b2588100565a5dd72e7cb6
+
+@ 0 2 0 0ee48d527072a81719e101161f96762e
++             `/Filter` yang bukan nama maupun larik nama, `/DecodeParms` yang bukan kamus, entri
++             `/Pages` yang bukan referensi.
+
+% 0 1 0 0c1a79db1b0fbd26041567f2e95910d9
+
+% 0 1 0 1a6054541a807e2b1e5392ae186be141
+
+@ 0 2 0 0c30f7a354fe71691e5f4b424472c4c8
++             filter_: codec yang disebutkan (`FlateDecode`, `LZWDecode`, `ASCII85Decode`,
++             `ASCIIHexDecode`) menolak input-nya.
+
+% 0 1 0 174ef7f7b9d719f91242d7fe60421a34
+
+@ 0 2 0 0374c12570739de1098821e48c68d52c
++             operands_: operator yang dikenal dengan jumlah atau jenis operan yang salah
++             (operator yang tidak dikenal adalah `Pdf.Operator.Unrecognized`, bukan galat).
+
+% 0 1 0 127cecf66e251488021a864ed3867f47
+
+@ 0 4 0 14eb5d62f877169704f1a3a98022cf22
++             supported_: security handler selain `Standard`, atau `/Encrypt` yang bukan kamus.
++         14. `BadPassword` — _the password was incorrect_: dimunculkan saat dokumen dibuka,
++             bukan pada string terdekripsi pertama.
+
+% 0 1 0 1b6e6eb261be115e0c0eb59bc401ff58
+
+@ 0 3 0 0da659638319fe2401a53e013bac4b57
++         16. `Io(detail)` — _an I/O operation failed: `detail`_: path tidak valid, berkas tidak
++             dapat dibuka atau ditulis, atau berkas sudah ada dan `CreateFlag.Replace` tidak
++             diberikan.
+
+% 0 1 0 17d9ba38191548bd12b835e4a2edfb93
+
+@ 0 6 0 103205fabd353bf80c668d0534cf21a2
++             on-disk file with a valid cross-reference table can be edited in place)_:
++             dimunculkan ketika `Data` di memori dibuka dengan `Write`, atau ketika cakupan tulis
++             atas berkas yang tabel referensi silangnya harus dibangun ulang dengan pemindaian
++             ditutup dengan suntingan.
++         18. `MissingPage(page)` — _the document has no page `N`_: `Pdf#page` melewati halaman
++             terakhir, dengan nomor berbasis satu.
++     entry .Reason   alasan sebuah dokumen tidak dapat dibaca, sebagai case bernomor yang communicable
+
+% 1 1 0 13ab584fcfcf95ee05fb4475000b073c
+
+@ 0 6 0 054736455fe669771fc4f96e09e38d2e
++           Enum yang case-case-nya didaftar pada halaman `Pdf.Error`, masing-masing dengan
++           `number` dan pesan; `communicable` menampilkan pesan itu.
++       entry #number   nomor alasan, 1 hingga 18, subnomor galat `↯/s.110.1`
++     entry .communicable   menampilkan setiap alasan sebagai pesan dalam daftar `Pdf.Error`-nya
++     entry #reason   `Pdf.Error.Reason` mana yang dibawa galat ini
++   entry .Font   fon sebagaimana dideklarasikan sumber daya sebuah halaman, beserta lebar-lebarnya dan dekode kodenya
+
+% 1 1 0 0453a396ab871b9819184c9419bb7800
+
+@ 0 7 0 1a590bf7bccb5a0a06269821c5925075
++         `Pdf.Font` adalah nilai murni yang sepenuhnya dimaterialisasi — ia hidup lebih lama dari
++         cakupan — yang dibaca dari sumber daya `/Font` sebuah halaman oleh `Page#fonts`, dengan
++         kunci berupa nama sumber daya yang dirujuk operator `SetFont` (`Tf`). Nilai ini adalah
++         enum subtipe-subtipe fon dari ISO 32000-2 §9: `Type1`, `MmType1`, `TrueType`, `Type3`
++         (yang juga membawa `matrix`-nya, transformasi dari ruang glif ke ruang teks), dan
++         `Type0` (fon komposit, yang kodenya dua byte). Kelimanya berbagi `#baseFont`,
++         `#standard`, `#embedded`, `#descriptor`, `#width`, `#codes`, dan `#decode`.
+
+% 2 1 0 1316e451933afc9c005abcb408290c82
+
+% 3 1 0 17242da6b888c6e30ec7f2b01489894f
+
+% 4 1 0 034c4e9e011a331c1b15ff82a02e7dff
+
+% 0 1 0 193a3d883127740d15f9d952f9158ad6
+
+% 1 1 0 10a9957d62a129b90f059acd3ac8f1e1
+
+% 0 1 0 07210d0c18ddc42909850affeec1faaf
+
+% 1 1 0 059f6c2f600b1fa30bc81a59e7041196
+
+@ 0 8 0 18075d3d3a12fc8e0695275000937513
++         Mendekode operan show-text ke Unicode memakai informasi terbaik yang ditawarkan berkas:
++         peta `/ToUnicode` milik fon itu sendiri lebih dulu, lalu `/Differences`-nya, lalu
++         pengodean dasar yang dideklarasikannya (`WinAnsiEncoding`, `MacRomanEncoding`, atau
++         `StandardEncoding`), dan akhirnya, untuk kode satu byte dalam jangkauan ASCII yang dapat
++         dicetak, kode itu sendiri. Kode yang tidak dicakup aturan mana pun didekode sebagai
++         U+FFFD. Lebar berasal dari larik `/Widths` (atau `/W` untuk fon komposit), diskalakan
++         melalui `/FontMatrix` untuk fon Type 3, dan beralih ke metrik bawaan keempat belas fon
++         standar bila fon itu salah satunya dan tidak mendeklarasikan lebar apa pun.
+
+% 1 1 0 12b722f25e6b08250cb4fc9b1a99dfd5
+
+% 0 1 0 1123f98a50abb0720a4413bfb36d9beb
+
+@ 0 1 0 1e7427b0f49f2cac18009a71476278c7
++     entry .Standard   keempat belas fon standar yang dimiliki setiap pembaca PDF, masing-masing dengan nama PostScript-nya
+
+% 1 1 0 1be76c417ff2fa660df9fafe74f4d2ac
+
+% 0 1 0 0f2628a01aae7da912bf56b1cf4fe593
+
+% 0 1 0 0dc80d448310ab6e046ea1b70dda34e6
+
+@ 0 25 0 122cdd1b97f527d001334dd3de89098d
++           `CourierBold`, `CourierOblique`, `CourierBoldOblique`, `Symbol`, dan `ZapfDingbats`
++           (ISO 32000-2 §9.6.2.2). Fon yang `/BaseFont`-nya salah satu nama ini, atau salah satu
++           alias yang kompatibel secara metrik (`ArialMT` untuk Helvetica, `TimesNewRomanPSMT`
++           untuk Times, `CourierNewPSMT` untuk Courier, beserta varian tebal dan miringnya),
++           dengan atau tanpa tag subset seperti `ABCDEF+`, dikenali sebagai `#standard` dan
++           lebar bawaannya dipakai bila kamus tidak mendeklarasikan lebar apa pun.
++           `Print.standard` memetakan sebuah `Font in Print` ke salah satunya.
++       entry #baseFont   nama PostScript yang diberikan entri `/BaseFont` untuk fon ini, seperti `Helvetica-Bold`
++     entry #baseFont   nama `/BaseFont` fon itu
++     entry #standard   yang mana dari keempat belas fon standar ini, atau `Unset` untuk fon lain
++     entry #embedded   program fon tersemat sebagai `Sfnt`, jika ada
++         `/FontFile2` (atau `/FontFile3` bersubtipe `OpenType`) dari deskriptor fon, diurai
++         sebagai `Sfnt` phoenicia: `Truetype` untuk outline kuadratik, `Opentype` untuk CFF.
++         Untuk fon komposit, program milik turunannya.
++     entry #descriptor   kamus `/FontDescriptor` mentah, atau map kosong
++     entry #width   lebar maju sebuah kode, dalam perseribu em
++         Dari larik `/Widths` untuk fon sederhana, diimbangi dengan `/FirstChar`; dari `/W` (atau
++         `/DW`, default 1000) untuk fon komposit; dari metrik bawaan fon standar bila kamus tidak
++         memiliki lebar untuk kode itu; dan selain itu `/MissingWidth`, atau 500 bila itu pun
++         tidak ada.
++     entry #codes   kode-kode karakter sebuah operan show-text: byte, atau pasangan big-endian untuk fon komposit
++     entry #decode   operan show-text sebagai teks Unicode, sejauh yang dimungkinkan fon itu
++         Memetakan setiap kode melalui `/ToUnicode`, `/Differences`, pengodean dasar, dan
++         akhirnya ASCII yang dapat dicetak, dalam urutan itu, dan menulis U+FFFD untuk kode yang
++         tidak dicakup satu pun. Inilah dekode yang dipakai `Page#text` dan `Page#runs`.
+
+% 2 1 0 14d8979453c366f70e671b8f44caf3f7
+
+% 3 1 0 11eec88d81e302340ce45547285a69f5
+
+% 4 1 0 0f4d452e19b9f1580eeae8ae0d8ec192
+
+% 0 1 0 1bdf1d93f7d3a97915cf6ac02c5928e2
+
+% 1 1 0 0f53f0f515b2b32c0acd295b7776bebf
+
+% 0 1 0 0cca5687dcfdab9412e287a7eb69beda
+
+% 1 1 0 12d9ac1a22de824d0acde9389c664197
+
+@ 0 1 0 1a55840a895abdec1412bff2273c05b6
++   entry .Info   kamus informasi dokumen, yang sepenuhnya dimaterialisasi
+
+% 1 1 0 1d39468bca6a00b110bfb1f0db3fb20d
+
+@ 0 4 0 0d3562bee6e347b01c3b6944b675f1b0
++         Delapan entri standar kamus `/Info` (ISO 32000-2 §14.3.3), masing-masing `Optional`:
++         `#title`, `#author`, `#subject`, `#keywords`, `#creator`, `#producer`, `#created`, dan
++         `#modified`. `Pdf#info` membacanya, dan `setInfo` menulisnya kembali, dengan menghilangkan
++         field-field yang tidak ada. Sebuah `Info` adalah nilai murni dan lolos dari cakupan.
+
+% 2 1 0 11525ad3811257f81ab8cfdbc6c071f5
+
+% 3 1 0 0b86bac968ae1c7111635fce4f6514a3
+
+% 4 1 0 0f5766403e5f3f3711f1e9d9c63a203c
+
+% 0 1 0 1edba912cebe1ffa1b091f917c8b18a1
+
+% 0 1 0 090b8c825ce99ec11e296ea1c1f75201
+
+% 1 1 0 10a575d2f3be464e090b40797f2596c0
+
+% 0 1 0 182285f818fbaa33091e52d3a5001710
+
+% 1 1 0 1459870ee943ae990b8af35e77f25143
+
+@ 0 4 0 10bcfeb756961b2416640f2652121a84
++         Tanggal dibaca dari bentuk `D:YYYYMMDDHHmmSS±HH'mm'` milik PDF, yang semua bagiannya
++         setelah tahun bersifat opsional, ke dalam `Info.Timing`; tanggal yang cacat dibaca
++         sebagai `Unset`, tidak pernah sebagai galat, karena berkas nyata penuh dengan tanggal
++         yang sedikit keliru.
++     entry .Timing   tanggal dari kamus informasi: sebuah timestamp dan, jika diberikan, offset UTC-nya
+
+% 1 1 0 02ec804d4b4744c518777ab40307496b
+
+@ 0 4 0 117522e6dab032571f3210c74be3470f
++           Tanggal PDF membawa zona yang opsional, sehingga `Timing` memasangkan `Timestamp`
++           dengan offset `Optional[Duration]` dari UTC alih-alih mengklaim sebuah instan.
++           Menulisnya kembali dengan `setInfo` menghasilkan bentuk `D:`, dengan offset sebagai
++           `±HH'mm'` bila ada dan tanpa apa pun bila tidak ada.
+
+% 0 1 0 1347c58a42787fa91b2b19aa23e9089b
+
+% 1 1 0 06b2b3821b59f61500c87df20de0e769
+
+% 0 1 0 0e894c0cf029bc940b3d6f069aaae086
+
+% 0 1 0 180dc6fc817ba0fc1e5ec8e960f8b052
+
+% 0 1 0 084d7c0384eb86f00b5e7e660a57253b
+
+% 0 1 0 1c160f7fe2a53f3a18e64b9cab693f1a
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
+
+@ 0 11 0 08bf918cc3dee4ea0aadef61b041ec1b
++       entry #timestamp   tanggal dan waktu sebagaimana ditulis
++       entry #offset   offset dari UTC, atau `Unset` bila tanggal itu tidak memberikannya
++     entry #title   `/Title`
++     entry #author   `/Author`
++     entry #subject   `/Subject`
++     entry #keywords   `/Keywords`
++     entry #creator   `/Creator`, aplikasi yang membuat dokumen aslinya
++     entry #producer   `/Producer`, aplikasi yang mengonversinya ke PDF
++     entry #created   `/CreationDate`, jika ada dan well-formed
++     entry #modified   `/ModDate`, jika ada dan well-formed
++   entry .Matrix   matriks transformasi PDF: enam entri yang hidup, sebagai `Affine[Double]` milik mosquito
+
+% 1 1 0 1bd03b269ae651a2182fc8135d8b7ece
+
+@ 0 6 0 08e483ad3a9a05ba1e2f9c14a4a88aca
++         `Pdf.Matrix` adalah alias tipe `Affine[Double]`, yang dipakai bersama dengan SVG. PDF
++         mendokumentasikan tata letak vektor-baris yang ditranspos — `a b 0 / c d 0 / e f 1` —
++         yang di dalamnya `this * that` mentransformasi dengan `this` lebih dulu; komposisi itu
++         adalah `andThen` milik `Affine`, dan keenam angka muncul dalam urutan yang sama di bawah
++         kedua konvensi, sehingga matriks yang dibaca dari operator `Concat` atau
++         `SetTextMatrix`, atau ditulis ke dalamnya, adalah format transmisi tanpa perubahan.
+
+% 2 1 0 13aa13e9482298cf13d8d0d1685d939c
+
+% 3 1 0 10d4cd88c1fdc6f70a2895e641cee06c
+
+% 0 1 0 1676e977f8bc8e2f12deec9256db1546
+
+% 0 1 0 157ebc820db46fac10a6229c84015c1d
+
+% 1 1 0 0e3f4b9147b7995b141db5db4b40fdaa
+
+@ 0 3 0 00ba2a4561b5c88f03d1b2cdf334b74d
++     entry .Identity   matriks identitas, `1 0 0 1 0 0`
++     entry .apply   matriks dari keenam entrinya, `a b c d e f`, dalam urutan yang ditulis stream konten
++   entry .Operator   operator stream konten dengan operan bertipe
+
+% 1 1 0 1c9d74d7a31ddcaf0d24b055896476e1
+
+@ 0 6 0 06a1fb25006a474e0f755a487b086ae7
++         Stream konten sebuah halaman adalah urutan operator (ISO 32000-2 §8–9, §14.6), yang
++         dibaca `Page#operators` sebagai `List[Pdf.Operator]` dan menjadi sumber penulisan
++         kembali oleh `setContents` dan `appendPage`. Koordinat tetap `Double`: koordinat adalah
++         nilai ruang pengguna, yang hanya bermakna di bawah matriks transformasi yang berlaku.
++         Operan show-text tetap berupa `Data` terkodekan, karena memetakannya ke teks memerlukan
++         fon (`winAnsi` mengodekan teks untuk fon WinAnsi sederhana). Enum ini cukup simetris
++         untuk diserialisasi kembali secara persis.
+
+% 0 1 0 0af85d2d4584af9d12bb8605bb68e43c
+
+% 1 1 0 158e85274d8cd94c0c04d4c98d8066a7
+
+@ 0 1 0 1d1d6d304a038c94003c7ee98766cefc
++           label Mulai objek teks dan pilih fon
+
+% 1 1 0 19ae12f78b0457b619e2b0d5f1799214
+
+% 2 1 0 0faa774fcc36a978088a39cd87b228af
+
+% 4 1 0 1983352d50c95f44078ebf6e3671f22e
+
+% 5 1 0 13e1e8f4dc8449aa094385b5988d991f
+
+% 0 1 0 18db30d2a80825540d5a5f382f7c1572
+
+% 1 1 0 114165cce5d3a8a00ed12d8cac3059b5
+
+@ 0 1 0 15a45eb29b32c92705bc11cf42c169c6
++           label Posisikan teks dan tampilkan
+
+% 1 1 0 043d25fc1963cfd80280f83a5b1a7908
+
+% 2 1 0 1aa29b52376194d81045f62dca3e597f
+
+% 4 1 0 0ff2d94cca17754a1d3bdc7d43616765
+
+% 5 1 0 152c91b54350211719bf85c287286f6b
+
+% 1 1 0 08bd97487fbce27005a83033deb351aa
+
+% 2 1 0 144dd63c8eb2a90202c49bd909bb0a5c
+
+% 3 1 0 0747307c8933af4702cac04e8f11cb41
+
+% 4 1 0 1c0a54b032fddbb7115d977baec89380
+
+% 5 1 0 19b04ab2a489a3ac0e41475176e7fc35
+
+@ 0 1 0 09d64e315371e0c301f2815a8d1c468a
++           label Isi persegi panjang di bawahnya, dalam status grafis yang disimpan
+
+% 1 1 0 0f67a22b818d08f403786131c77120bc
+
+% 2 1 0 15691d4dd089ae921e0909a29d5a0970
+
+% 4 1 0 035920230d7230690c5be285f6f30827
+
+% 5 1 0 14a5074ccbedec6617adb1c7753a877e
+
+% 6 1 0 1a7636ae2cc928b70fbc0e8aa3a418a2
+
+% 7 1 0 000ee4d11ce3135d0d1e2ca5a1eb4bdb
+
+% 8 1 0 1a4985d4f8e420bf072942e375909bf1
+
+% 9 1 0 0efd83a407e898180d5a0929f0f9cbc2
+
+% 10 1 0 0d5ba8f97af13efe1f83d4348aadd15a
+
+% 11 1 0 09047c18a22e2711097b931530844cae
+
+% 12 1 0 1a3d64b05ccfa486199892f25cdf4197
+
+% 13 1 0 1960b07001c05fe90eb64e2927c991fa
+
+% 4 1 0 1d0267814f5e40871e15f51e81e05687
+
+% 5 1 0 128fd87eab77fe7517b5b3bec911678c
+
+@ 0 1 0 17495f0e536ded821d3d29be9250688d
++           label Gambar XObject gambar yang dinamai dalam sumber daya halaman
+
+% 1 1 0 140eb9bf55d374af1c6c31147065dbf5
+
+% 2 1 0 199420fa1d7a7f0501cc6a136535d63c
+
+% 4 1 0 0ed7662a1947fa30098f23bdea8e718e
+
+% 5 1 0 01e54a3f59f9b5ac1c3e913a3ee27abe
+
+% 6 1 0 1393d259a7632e401c582f56119ded59
+
+% 7 1 0 07aa6f1044a8b4490c0bec2a68f94cc5
+
+% 8 1 0 056cebfdf3aa7ab61a214038ae0143a9
+
+% 9 1 0 1aff4779b7d41f840186ba22efe2fffa
+
+% 10 1 0 1762f39f9999e3301373bd5229c9a3d4
+
+% 11 1 0 11a7879709aa174903d254b0d671936b
+
+% 12 1 0 04101287ea576c9d1e9117c0005b4743
+
+% 13 1 0 0830652dcc32a8870e7509b1e1218ec7
+
+% 0 1 0 02047b8178065ecf1eb53c9fc9f651d1
+
+% 0 1 0 0f5abdfd59582bcb1a788e67ffd83c08
+
+% 0 1 0 01cf81297e3a7e080e0bc396e0dc9180
+
+% 0 1 0 175823aad6b192b5171c121a753d2f94
+
+% 0 1 0 16234a95748a0db700de7dbf412ad799
+
+% 0 1 0 06815e163f7fc80707491a0170cb6846
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+@ 0 1 0 1b3695ff04ad912d06b7eb168a6acc68
++         Case-case-nya, menurut operator yang dibaca dan ditulis masing-masing:
+
+@ 0 1 0 1ddedfda0658fcf601ae8ebbbb29a406
++         - **Status grafis** (§8.4.4): `Save` (`q`), `Restore` (`Q`), `Concat(matrix)`
+
+% 0 1 0 18d27bf547aa5376013df4f348abb3f3
+
+% 0 1 0 1e23cd3e0877175f15f0389e1439f04a
+
+% 0 1 0 1e37aa3d4d77d0521d07b0424caf63d4
+
+% 0 1 0 0636c083926d9acf0f667adba9a5ff73
+
+@ 0 1 0 1c0fe8d3b3baa03412fad6f0ed996afa
++         - **Konstruksi dan pengecatan path** (§8.5): `Move(x, y)` (`m`), `Line(x, y)` (`l`),
+
+% 0 1 0 179ba1b78b6484230855514b20229923
+
+% 0 1 0 1b6f1b0dc39735a20a33ecc48521f1c4
+
+% 0 1 0 11901c4cef14547a07bc0054b434029b
+
+% 0 1 0 1544229d600ac20d158647a80c44c1b3
+
+% 0 1 0 17beb308987d461f124551979c72598b
+
+@ 0 1 0 19d7519df4ac13cd087778739aeb985e
++         - **Teks** (§9.4): `BeginText` (`BT`), `EndText` (`ET`), `Offset(dx, dy)` (`Td`),
+
+% 0 1 0 0251788eba725eef06ee2785a5080ecd
+
+% 0 1 0 1295f26515cd71e819fc89804481130e
+
+% 0 1 0 1b5e1f8a4322f62a0fc6305335edfbfd
+
+% 0 1 0 1d65555f5f3d85281bc9629bf0aeb5cf
+
+@ 0 2 0 197a73ff310d1cab05c16a71873b10ef
++           (`Tj`), `ShowTexts(elements)` (`TJ`, yang elemen-elemennya berupa string `Data` dan
++           penyesuaian `Double`), `NextLineShow(string)` (`'`), `NextLineShowSpaced(word, char,
+
+% 0 1 0 197b65f4f1b11742066f6a3a88a6c553
+
+@ 0 1 0 0a89bd1d95e0d58315a048a2a3d102ca
++         - **Warna** (§8.6.8): `StrokeSpace(name)` (`CS`), `FillSpace(name)` (`cs`),
+
+% 0 1 0 05889c74520afa2310a0faaa599f1b94
+
+% 0 1 0 1b4da962554378e00a250cbbfb42d305
+
+@ 0 3 0 0d6b07c781b8da1f0c4665f72d0bf792
++           (`RG`, sebuah `Srgb`), `FillRgb(color)` (`rg`), `StrokeCmyk(color)` (`K`, sebuah
++           `Cmyk`), `FillCmyk(color)` (`k`).
++         - **XObject, gambar inline, dan shading** (§8.8–8.10): `Draw(name)` (`Do`),
+
+% 0 1 0 1afd9fba3d0e483805a9fe1a5b9f2a4f
+
+@ 0 1 0 0eeff30ecaca1ab51485952bea5b0c04
++         - **Konten bertanda dan kompatibilitas** (§14.6, §7.8.2): `MarkPoint(tag,
+
+% 0 1 0 192acca9889b3b2403eee69c759a1589
+
+% 0 1 0 0240cef752f101c71d18241b8224a11f
+
+@ 0 1 0 0a39a41014acc3490c204fd8e7c402d5
++         - **Metrik glif Type 3** (§9.6.4): `GlyphWidth(wx, wy)` (`d0`), `GlyphMetrics(wx,
+
+% 0 1 0 1f14711e0599a02b101f7cc024a523f8
+
+@ 0 4 0 18dd9d1d5f2d051a0da543e4e661789a
++         - `Unrecognized(operator, operands)`: operator apa pun yang tidak terdaftar, disimpan
++           beserta operan-operannya alih-alih gagal, sebagaimana diharuskan bagian kompatibilitas
++           `BX`/`EX`. Operator yang *dikenal* dengan operan yang cacat memunculkan `Pdf.Error`
++           dengan `MalformedOperator`.
+
+% 1 1 0 03314e6fdf1e278208f9166d3c993e37
+
+% 0 1 0 1ea6f2ef7146b3e70bc1367823bb33d2
+
+@ 0 8 0 1a7ea092d09d482e0068f5b6061d1da1
++     entry .LineCap   bentuk ujung garis yang di-stroke: `Butt`, `Round`, atau `Square`
++         Operan `SetLineCap` (`J`), berdasarkan ordinal: 0, 1, dan 2 sebagaimana format itu
++         menomorinya.
++     entry .LineJoin   bentuk sudut path yang di-stroke: `Miter`, `Round`, atau `Bevel`
++         Operan `SetLineJoin` (`j`), berdasarkan ordinal.
++     entry .FillRule   wilayah mana yang dilingkupi sebuah path: winding `NonZero` atau `EvenOdd`
++         Dibawa oleh `Fill`, `FillStroke`, `CloseFillStroke`, dan `Clip`, yang dalam format itu
++         memiliki dua operator (`f` dan `f*`, `W` dan `W*`) untuk kedua aturan.
++     entry .TextRenderMode   cara glif dicat: isi, stroke, keduanya, tak terlihat, masing-masing dengan atau tanpa clipping
+
+% 0 1 0 0fbc2b7ef9efac731eeb462c5be6f5e6
+
+@ 0 4 0 146662a821c6fcb41fa37c3768062b72
++         `FillStrokeClip`, dan `Clip`, operan `SetRenderMode` (`Tr`) berdasarkan ordinal, 0
++         hingga 7. Teks dalam mode `Invisible` — cara lazim menempatkan lapisan OCR di atas
++         halaman hasil pindai — tetap diekstrak oleh `Page#text`.
++   entry .Rect   persegi panjang dalam ruang pengguna default, sebagai empat panjang yang typesafe dalam point
+
+% 1 1 0 0594fc5f49ead97d1856b46bc5dd5393
+
+@ 0 6 0 1125eef7bfc952570f952bdb3f738350
++         Satu point PDF tepat 1/72 inci, yaitu satuan `Points` milik quantitative, sehingga kotak
++         halaman, persegi panjang sebuah tautan, atau tampilan sebuah destinasi adalah `Pdf.Rect`
++         berisi empat `Quantity[Points[1]]`: `#left`, `#bottom`, `#right`, `#top`. Persegi
++         panjang yang dibaca dari berkas dinormalisasi ke kiri-bawah dan kanan-atas, apa pun
++         urutan sudut-sudut yang diberikan berkas, dan diskalakan dengan `/UserUnit` halaman;
++         persegi panjang yang ditulis ke berkas ditulis sebagai `[left bottom right top]`.
+
+% 2 1 0 0c4ff3236db2b3b50faa2f5e733029a1
+
+% 3 1 0 18a436fbe1731dfd0569473b1912554a
+
+% 0 1 0 0f3d8023bf34238811b1c5cb55be56ad
+
+% 0 1 0 1faf3c44952edf6a188d24d4fe021692
+
+% 0 1 0 0445b55e5a469f0003102335d0759262
+
+% 0 1 0 0255e38643ccc94b0e78cc2491703b4a
+
+% 0 1 0 184c55335d48c0950bf719ebe30bbf82
+
+% 1 1 0 0b55b2b6ca8bc0b616c317ba727c7765
+
+@ 0 4 0 1ea6ac722314d79810cf01da63154ac2
++     entry #left   koordinat x sudut kiri-bawah
++     entry #bottom   koordinat y sudut kiri-bawah
++     entry #right   koordinat x sudut kanan-atas
++     entry #top   koordinat y sudut kanan-atas
+
+% 0 1 0 19d8c41773155dd41f5a21b191201b8c
+
+% 0 1 0 1565566b4e3488fc080f5cee1132eed6
+
+@ 0 20 0 08ef7d3c0dd154d813204c431e5f7318
++   entry #version   versi dari header `%PDF-`
++   entry #trailer   kamus trailer, sebagaimana ditinggalkan bagian referensi silang terbaru
++       Entri-entri trailer terbaru, dengan entri-entri bagian yang lebih lama di bawahnya:
++       `/Root`, `/Info`, `/ID`, `/Encrypt`, `/Size`. Dokumen yang tabelnya dibangun ulang dengan
++       pemindaian memiliki trailer yang dipulihkan dari kamus `trailer` yang masih tersisa atau
++       dibangun dari katalog yang ditemukan melalui pemindaian.
++   entry #encrypted   apakah trailer memiliki entri `/Encrypt`
++       Dokumen terenkripsi sudah dibuka kuncinya pada saat blok cakupan berjalan — kata sandi
++       kosong dicoba bila tidak ada yang diberikan, yang mencakup berkas yang dienkripsi hanya
++       untuk membatasi izin — sehingga ini menyatakan berkas itu apa, bukan apakah masih ada
++       yang terkunci.
++   entry #catalog   katalog dokumen, kamus `/Root`
++       Memunculkan `Pdf.Error` dengan `MissingEntry(Root)` jika trailer tidak memiliki `/Root`
++       atau entri itu bukan kamus.
++   entry #page   halaman pada posisi ordinal dalam pohon halaman yang diratakan
++       `pdf.page(Prim)` adalah halaman pertama. Pohon halaman ditelusuri secara depth-first ke
++       dalam urutan baca, dengan mengakumulasi atribut-atribut yang dapat diwariskan —
++       `/Resources`, `/MediaBox`, `/CropBox`, dan `/Rotate` — sehingga sebuah `Page` menjawab
++       untuk atribut-atribut itu entah ditetapkan pada daun atau pada leluhurnya. Pohon yang
++       bersiklus memunculkan `Pdf.Error` dengan `CircularPageTree`, dan ordinal yang melewati
++       halaman terakhir memunculkan `MissingPage` dengan nomornya yang berbasis satu.
+
+@ 0 2 0 16d05081437e5a200beda0723bbdad00
++       `Page` menangkap dokumen dan tidak dapat meninggalkan cakupan; kotak, teks, fon, dan
++       anotasinya dapat.
+
+% 2 1 0 17e3ca5b02ec53930e4686ee4d97a206
+
+% 3 1 0 1d89737030e7b05b05d130dd1ece7b17
+
+% 4 1 0 1c35dd510073214607da8bd79058d182
+
+% 0 1 0 086d3c87ea823cd9127e01e768dd37d5
+
+% 1 1 0 169107fd7fa25f7a0677698089ba4e99
+
+% 2 1 0 1a685ddae0459c4907d33f75cd84607f
+
+% 3 1 0 0917370732a9ec1514a6bbbde76b158d
+
+@ 0 5 0 165437c195bcf8fb075aa8d5bc952fd3
++   entry #pageCount   jumlah halaman dalam pohon halaman yang diratakan
++   entry #destinations   destinasi bernama dokumen, berdasarkan nama
++       Membaca baik pohon nama modern `/Names` → `/Dests` maupun kamus `/Dests` yang lebih lama
++       dalam katalog, me-resolve masing-masing menjadi `Destination` dengan halaman yang
++       diberikan sebagai ordinalnya dalam urutan halaman yang diratakan. Nama yang targetnya
++       tidak dapat ditafsirkan dihilangkan.
+
+% 2 1 0 13d40d31123bd24c1b2a417b6e8deb14
+
+% 3 1 0 1d372155dbba8d3519298def01223661
+
+% 4 1 0 1d8d9eed73d44f8c045c01c956b26fd1
+
+% 0 1 0 0b4295b6a5e06ab605b3a3f4c56e8c24
+
+% 1 1 0 07aed022f332648f1d7cca0f13d37bff
+
+% 0 1 0 1c36a25e4c72881415f024e4764e8953
+
+% 1 1 0 1da871e23e44728e1bd535b2109b927b
+
+@ 0 30 0 0c3cbd0317ae961012ff1007f97180b4
++   entry #bookmarks   outline dokumen sebagai pohon `Bookmark`
++       Menelusuri pohon `/Outlines` melalui `/First` dan `/Next`, mematerialisasi judul setiap
++       item, destinasinya (dari `/Dest`, atau `/D` dari aksi `/GoTo`, dengan destinasi bernama
++       dicari), dan anak-anaknya. Siklus dalam rantai saudara atau anak menghentikan penelusuran
++       alih-alih berputar terus. Hasilnya murni dan lolos dari cakupan; `setBookmarks` menulis
++       pohon kembali.
++   entry #attachments   berkas-berkas yang tersemat dalam dokumen, dari pohon nama `/EmbeddedFiles`
++       Masing-masing adalah `Pdf.Attachment` yang metadatanya dibaca sekarang dan `data`-nya
++       masih dibaca melalui dokumen, sehingga daftar itu dikurung dalam cakupan.
++   entry #pageLabel   label yang ditampilkan penampil untuk sebuah halaman, dari `/PageLabels`
++       Label halaman di bawah pohon angka `/PageLabels` milik katalog (ISO 32000-2 §12.4.2):
++       prefiks `/P`, lalu angka yang diberi gaya oleh `/S` — `D` desimal, `R` dan `r` angka
++       Romawi huruf besar dan kecil, `A` dan `a` alfabetis huruf besar dan kecil — yang dihitung
++       dari `/St` (default 1) di awal rentang. Tanpa pohon `/PageLabels`, atau untuk halaman
++       sebelum rentang pertama, nomor halaman biasa yang berbasis satu.
++   entry #xmp   byte-byte stream metadata XMP, jika katalog memilikinya
++       Payload terdekode dari stream `/Metadata` milik katalog, yang berupa XML, atau `Unset`
++       jika tidak ada.
++   entry #info   kamus informasi sebagai `Pdf.Info`
++       Membaca `/Info` milik trailer, dengan setiap entri teks didekode dari PDFDocEncoding atau
++       UTF-16 dan setiap tanggal diurai dari bentuk `D:`. Dokumen tanpa `/Info` memberikan
++       `Info` dengan setiap field `Unset`.
++   entry #apply   sebuah objek berdasarkan referensi, atau berdasarkan nomor dan generasi
++       `pdf(ref)` dan `pdf(number, generation = 0)` me-resolve objek tak langsung: dari overlay
++       tulis lebih dulu (sehingga suntingan yang sedang berlangsung terlihat), lalu cache, lalu
++       offset tercatatnya dalam berkas, atau stream objek tempat ia dikompresi. Entri yang
++       dibebaskan, hilang, atau tidak valid, atau generasi yang tidak cocok, adalah `Cos.Nil`,
++       sebagaimana ditetapkan ISO 32000-2 §7.3.10, bukan galat. Objek yang offset tercatatnya
++       memuat hal lain ditemukan dengan memindai berkas sebagai gantinya. Objek yang merujuk
++       dirinya sendiri saat dimuat memunculkan `Pdf.Error` dengan `CircularReference`.
+
+% 2 1 0 0fcbfcbeb3bf549105c24ee121133046
+
+% 3 1 0 033a7aa2e1cc75421df5610b3c8a5998
+
+% 4 1 0 037f2733e152f83811329d24535c36ff
+
+% 0 1 0 09b1fe55c14509951e336bb2a0f755a6
+
+% 1 1 0 0331c1e07675ff111dfe476276ce662a
+
+% 0 1 0 090091d7846dec640c48ae79201e641c
+
+% 1 1 0 008ac7f2582629da07d1105316a6c411
+
+@ 0 5 0 0c6bc843b0790d690b8660658d6e2edf
++       String dalam dokumen terenkripsi didekripsi saat objek dimuat; payload stream didekripsi
++       ketika `#payload` atau `#spring` membacanya.
++   entry #resolved   sebuah nilai dengan satu tingkat ketaklangsungan dihapus
++       `Cos.Ref` dicari dengan `#apply`; `Cos` lainnya dikembalikan apa adanya. Cara lazim untuk
++       membaca entri kamus yang mungkin langsung atau tak langsung:
+
+% 0 1 0 09c41eaf85edaec907feb049ca2e0291
+
+@ 0 10 0 0d56a4eeef5191ee0269e36513b42d4d
++   entry #payload   byte-byte terdekode sebuah stream, secara utuh
++       Membaca byte mentah antara `stream` dan `endstream` — memercayai `/Length` bila byte yang
++       ditunjuknya diikuti oleh `endstream`, dan selain itu mencari penanda tersebut —
++       mendekripsinya jika dokumen terenkripsi, dan menjalankannya melalui rantai filter stream:
++       `FlateDecode`, `LZWDecode`, `ASCII85Decode`, `ASCIIHexDecode`, dan `RunLengthDecode`,
++       masing-masing dengan prediktor PNG atau TIFF-nya jika `/DecodeParms` memintanya. Rantai
++       berhenti pada codec gambar pertama (`DCTDecode`, `JPXDecode`, `CCITTFaxDecode`,
++       `JBIG2Decode`), yang output-nya adalah gambar terkodekan. Filter yang tidak dikenal
++       memunculkan `Pdf.Error` dengan `UnknownFilter`, dan codec yang menolak input-nya
++       memunculkan `CorruptStream`.
+
+% 2 1 0 07d1c30439ed8ea505e43ef118e4af54
+
+% 3 1 0 131522e411f508c31dbc033fb6198690
+
+% 4 1 0 0bc074af186400211e68cd2b266b3f61
+
+% 6 1 0 15f9e0ac81e5953c0ec9fd6542ddc98f
+
+% 7 1 0 12f2378b98472bec1baac3df35f160b8
+
+% 8 1 0 0da7e6078cb09784189536e94aa29a43
+
+% 0 1 0 0db6e560c276d7fc0e99d49ba4674b70
+
+% 1 1 0 0861104054aa66991badf38a85bd9021
+
+% 2 1 0 062346fc5b08fe6c0f7700f605a7e38d
+
+@ 0 8 0 1db0896579b26b25114a20b3cc89361a
++   entry #spring   byte-byte terdekode sebuah stream sebagai `Spring` chunk yang dapat dimaterialisasi ulang
++       Bila `#payload` mematerialisasi stream secara utuh, `spring` mengembalikan `Spring[Data]`
++       yang setiap `apply()`-nya mencetak endpoint pull baru yang membaca rentang mentah dalam
++       chunk 64 KiB dan mendekode melalui rantai filter yang sama sebagai pipeline streaming
++       (inflater dan dekompresor LZW milik pneumatic, dengan prediktor dan dekoder ASCII
++       dikumpulkan di belakangnya), sehingga berkas tersemat atau gambar yang besar tidak pernah
++       ditahan secara utuh. Endpoint itu membaca melalui dokumen sehingga tidak dapat hidup lebih
++       lama dari cakupan. Stream terenkripsi didekripsi secara utuh sebelum difilter, karena
++       cipher-nya membentang di seluruh payload.
+
+% 2 1 0 175870a3378d414d05af725d347c3670
+
+% 3 1 0 0c43858b8acc251512704c6ed9712310
+
+% 4 1 0 1b7ab454bfc8fc7709abcc45329e85d5
+
+% 6 1 0 0fcaf6b311fdfb2a09a9bc64bb589619
+
+% 7 1 0 1352ba4214f223881b084a91fa779d91
+
+% 8 1 0 17cd06de3592d4f60c0dd679a4436a48
+
+% 0 1 0 1e8b0a990e23162d1bb7100c7188f33e
+
+% 1 1 0 024802c2fbabb7da13193e4a39d1e435
+
+% 2 1 0 088f62245c7e76951b6a2ad29cf041a6
+
+@ 0 1 0 161634d5398b65b00d1eb0dadd953c10
++   entry .Destination   tempat sebuah tautan atau bookmark mendarat: sebuah halaman, dan cara penampil harus menyesuaikannya
+
+% 1 1 0 103ef4ea946ac39f0738891226ed9641
+
+@ 0 4 0 137a6a0a17012abd05e939c86336534f
++         Enum destinasi eksplisit dari ISO 32000-2 §12.3.2.3, dengan halaman diberikan sebagai
++         ordinalnya dalam urutan halaman yang diratakan (`Prim` adalah halaman pertama) dan
++         parameter tampilan, yang boleh dihilangkan menurut format itu, sebagai
++         `Optional[Double]` dalam satuan ruang pengguna:
+
+% 0 1 0 1682596b9e5a64c91ea7da6dc8713ea7
+
+% 0 1 0 0c1c263a0de533d10a1161cb385ec376
+
+% 0 1 0 1146f4c2a8020cb60a9b179beb6c5f64
+
+@ 0 9 0 086fa1324de069870f27feb01cba0a73
++         column  Menampilkan
++         row  `Xyz(page, left, top, zoom)`  `/XYZ`  posisi di sudut kiri-atas, pada suatu zoom
++         row  `Fit(page)`  `/Fit`  seluruh halaman
++         row  `FitWidth(page, top)`  `/FitH`  lebar halaman, dengan `top` di bagian atas jendela
++         row  `FitHeight(page, left)`  `/FitV`  tinggi halaman, dengan `left` di sebelah kiri
++         row  `FitRect(page, rect)`  `/FitR`  persegi panjang pada halaman, sebagai `Pdf.Rect`
++         row  `FitBox(page)`  `/FitB`  kotak pembatas halaman
++         row  `FitBoxWidth(page, top)`  `/FitBH`  lebar kotak pembatas
++         row  `FitBoxHeight(page, left)`  `/FitBV`  tinggi kotak pembatas
+
+% 1 1 0 0ca462c8466979c902f717c121d52f50
+
+@ 0 4 0 189f3dfe70336ebd0e9686cb0f7ab369
++         Sebuah destinasi dibaca dari larik eksplisit, kamus yang membungkusnya pada `/D`, atau
++         nama atau string yang dicari di antara destinasi bernama dokumen (dirujuk sekali saja,
++         sehingga nama yang merujuk dirinya sendiri tidak dapat berputar terus).
++         `Pdf#destinations` memberikan yang bernama; `Annotation.Link` dan `Bookmark` membawa
++         miliknya; `addLink` dan `setBookmarks` menuliskannya.
+
+% 0 1 0 0bafc6e12c30055a0a28a12d787a9c1c
+
+% 0 1 0 07c9d8ae29a550400a27e5083886916e
+
+@ 0 2 0 04a70d8509080f621632fd2bb8f4b93b
++     entry .page   halaman destinasi, sebagai ordinal, apa pun case-nya
++         Ekstensi pada `Destination`, karena setiap case mendeklarasikan field `page`-nya sendiri.
+
+@ 0 1 0 1a88a3031731d15c07277d700a0e444f
++ entry .Page   satu halaman dokumen, dengan atribut-atribut warisannya diterapkan
+
+% 1 1 0 0b400273be2ccae80ac458bba039e2fd
+
+@ 0 6 0 006278e3f7cd64bd0b31240f2c44c32a
++       `Page` adalah daun pohon halaman, dicapai oleh `Pdf#page` pada posisi ordinal, dengan
++       atribut-atribut yang menurut format itu dapat diwarisi halaman dari leluhurnya —
++       `/Resources`, `/MediaBox`, `/CropBox`, `/Rotate` — sudah di-resolve, entri milik anak
++       sendiri mengalahkan milik leluhur. Halaman di-resolve secara lazy melalui dokumen,
++       sehingga ia menangkap `Pdf` dan tidak dapat hidup lebih lama dari cakupan; semua yang
++       diekstrak darinya — kotak, rotasi, fon, teks, anotasi — bersifat murni dan portabel.
+
+% 2 1 0 005e29228f3cb10f1eb68c053fec1bbf
+
+% 3 1 0 0e07bbc9230f91d014c66132d68b037e
+
+% 4 1 0 1e7650b60f92fb090c703140df0ab532
+
+% 0 1 0 11ea3b10d4d3f93f10e74c41bd44afd7
+
+% 1 1 0 16425d2f72d67c610e189c4c3891127d
+
+% 0 1 0 07e6fb53238b17dd0092a935e64e7f99
+
+% 0 1 0 0cf794271f5811b31b7499705b2590b6
+
+% 1 1 0 0777dde2f40067b2148ed4f571b1e6d3
+
+@ 0 6 0 1c26a154a713a9791912d7761e7a2b73
++       Kotak-kotaknya mengikuti default format itu: `/MediaBox` wajib ada (pada halaman atau
++       leluhurnya); crop box secara default sama dengan media box; dan bleed box, trim box, serta
++       art box, yang tidak dapat diwariskan, secara default sama dengan crop box. Setiap kotak
++       diskalakan dengan `/UserUnit` halaman, sehingga apa yang dibaca berada dalam satuan point.
++       `#width` dan `#height` adalah ukuran yang ditampilkan: crop box, dengan sumbu-sumbunya
++       dipertukarkan bila halaman diputar seperempat putaran ke arah mana pun.
+
+@ 0 3 0 00b71b848843193306cdcd169a0896b3
++       Ekstensi-ekstensi penyuntingan menerima sebuah `Page` untuk menyatakan halaman mana yang
++       diubah: `setContents`, `setRotation`, `setBox`, `setPageEntry`, `addResource`,
++       `useFont`, `setAnnotations`, `addLink`, dan `removePage`.
+
+% 1 1 0 00bf255f6c9b027b1dc1dae3abb7b1ff
+
+% 0 1 0 0f0187f2c69474e102843144d828f7b1
+
+% 0 1 0 06819af656ea477a1903a4be75858ce6
+
+@ 0 23 0 130ae701dcd56f6e0a64c0a9e805671c
++   entry .Rotation   cara halaman diputar untuk ditampilkan: `None`, `Quarter`, `Half`, atau `ThreeQuarters`
++       `/Rotate` milik halaman, yang diberikan format itu dalam derajat searah jarum jam sebagai
++       kelipatan 90, dinormalisasi: `Quarter` adalah 90, `Half` 180, `ThreeQuarters` 270, dan
++       nilai apa pun yang bukan salah satunya (atau tanpa entri) adalah `None`. `setRotation`
++       menulisnya kembali.
++   entry #index   posisi ordinal halaman dalam urutan halaman yang diratakan
++   entry #dictionary   kamus milik halaman itu sendiri, tanpa entri warisan
++   entry #userUnit   ukuran satu satuan ruang pengguna dalam kelipatan 1/72 inci: `/UserUnit`, default 1
++       Tidak dapat diwariskan. Setiap kotak pada halaman dikalikan dengannya, sehingga halaman
++       yang mendeklarasikan `/UserUnit 2` atas media box 300 point dibaca selebar 600 point.
++   entry #mediaBox   media box, dalam point: milik halaman sendiri atau warisan
++       Memunculkan `Pdf.Error` dengan `MissingEntry(MediaBox)` bila baik halaman maupun leluhur
++       mana pun tidak mendeklarasikannya.
++   entry #cropBox   crop box, secara default sama dengan media box
++   entry #bleedBox   bleed box, secara default sama dengan crop box
++   entry #trimBox   trim box, secara default sama dengan crop box
++   entry #artBox   art box, secara default sama dengan crop box
++   entry #rotation   rotasi halaman, milik sendiri atau warisan
++   entry #width   lebar yang ditampilkan: lebar crop box, atau tingginya bila halaman diputar seperempat
++   entry #height   tinggi yang ditampilkan: tinggi crop box, atau lebarnya bila halaman diputar seperempat
++   entry #fonts   fon-fon halaman, dengan kunci berupa nama sumber daya yang dirujuk operator `Tf`
++       Membaca kamus `/Font` dari sumber daya halaman (milik sendiri atau warisan) menjadi
++       `Pdf.Font`. Kamus fon yang tidak dapat ditafsirkan ditinggalkan alih-alih menyebabkan
++       kegagalan, karena fon dirujuk secara oportunistik selama ekstraksi teks.
+
+% 2 1 0 1f49a0749883a43b1ee7a7fc818e5eb2
+
+% 3 1 0 1fafc5733905e64b0a21dabc6dab735c
+
+% 4 1 0 12bf08691e482fc50094b100113a5b0a
+
+% 0 1 0 06311cc0c7499c010a3a1f4967f12dc7
+
+% 1 1 0 09ba61071ddef3ca12f1da17619af0c2
+
+% 0 1 0 12712960327b8ff8118a125a50df6412
+
+% 1 1 0 05c83ece7dc0787d119b915c387eb883
+
+@ 0 19 0 1f12752695cb36841d0c4c998891e5f2
++   entry #content   stream konten halaman, terdekode
++       `/Contents` milik halaman — satu stream, atau larik stream yang menurut format itu harus
++       diperlakukan sebagai satu — didekode melalui filter setiap stream dan disambung dengan
++       baris baru di antaranya, sebagai byte.
++   entry #operators   stream konten sebagai `Pdf.Operator` bertipe
++       Melakukan lexing atas `#content` dan menafsirkan setiap instruksi, memberikan
++       `Unrecognized` untuk operator yang tidak dikenal pustaka ini dan memunculkan `Pdf.Error`
++       dengan `MalformedOperator` untuk operator yang dikenalnya tetapi operannya salah.
++   entry #runs   setiap operasi show-text, terdekode dan berposisi, sebagai `TextRun`
++       Menjalankan status teks stream konten — fon, ukuran, matriks, spasi, rise, leading —
++       melalui `#operators` dan memberikan setiap `ShowText`, `ShowTexts`, `NextLineShow`, dan
++       `NextLineShowSpaced` sebagai `TextRun` dengan teks Unicode, fon, ukuran efektif, titik
++       asal garis dasar, dan lebar majunya, dalam point. Untuk pembaca yang memerlukan
++       koordinat, bukan paragraf.
++   entry #text   teks biasa halaman, dalam urutan konten
++       Merekonstruksi urutan baca dari posisi glif-glif: tampilan yang berdampingan menyambung,
++       celah di sepanjang garis dasar menjadi spasi, dan perubahan garis dasar menjadi baris
++       baru — dengan ketelitian `pdftotext -raw`. Teks dalam mode render tak terlihat (lapisan
++       OCR) disertakan.
+
+% 2 1 0 0dce2bcbcc41d27008e91fe036851a1f
+
+% 3 1 0 178588cb3b3c6ab80b317a7595c0eac7
+
+% 4 1 0 19d8801a5e01ea4f158e24db9fc4704d
+
+% 0 1 0 0c28b1aeb1094c330c88da6a7d1f89f3
+
+% 1 1 0 151bceb46ef8de7813a9e8fb4d847c6c
+
+% 2 1 0 1729b26881495bf3119c8fb1e1034d41
+
+% 3 1 0 131980c65b1a315e1771b052bfe88450
+
+@ 0 5 0 1de853f42e444bcd0b82816e376d0ad4
++   entry #annotations   anotasi-anotasi halaman sebagai `Annotation` bertipe
++       Membaca larik `/Annots` halaman: `/Link` dengan destinasinya (eksplisit, atau melalui aksi
++       `/GoTo`, atau bernama) dan URI-nya, catatan `/Text` dengan isinya, `/Widget` dengan nama
++       field-nya, dan selainnya sebagai `Annotation.Other` dengan subtipenya. Masing-masing
++       membawa persegi panjangnya dalam point dan kamus mentahnya.
+
+@ 0 1 0 16e06cc04b8b78a40279ccdd5a283985
++ entry .Cos   model objek COS: nilai-nilai penyusun berkas PDF
+
+% 1 1 0 0ba8e5bafb13292803db579722216312
+
+@ 0 6 0 01de09fe180c30c70e61a084859ba06e
++       COS ("Carousel Object System") adalah bahasa objek di bawah PDF (ISO 32000-2 §7.3):
++       `Cos` adalah enum berisi delapan tipe dasarnya ditambah stream dan referensi tak
++       langsung. Setiap kamus yang dibaca pustaka ini — halaman, katalog, trailer, fon — adalah
++       `Map[Text, Cos]`, dan metode-metode ekstensi pada `Cos` membaca sebuah nilai sebagai tipe
++       yang diharapkan, dan memberikan `Unset` bila bukan, sehingga tidak ada pembacaan yang
++       pernah melempar eksepsi karena bentuk yang tidak diduganya.
+
+% 2 1 0 0d346365fd025fe102e2ed11c90b2e36
+
+% 3 1 0 1805af5449d1d22e164fc40fc2f53af9
+
+@ 0 12 0 1351022488af720418ff65a3afd46326
++       column  Objek PDF
++       column  Catatan
++       row  `Nil`  objek `null`  entri kamus yang nilainya `Nil` setara dengan kunci yang tidak ada, yang dipatuhi `apply`
++       row  `Truth(value)`  boolean
++       row  `Integral(value)`  bilangan bulat  sebagai `Long`
++       row  `Real(value)`  bilangan real  sebagai `Double`; `double` membaca kedua tipe numerik, dan perbedaannya dipertahankan untuk penulisan
++       row  `Name(text)`  nama, seperti `/Type`  tanpa garis miringnya
++       row  `Chars(bytes)`  string  sebagai byte mentahnya; penafsirannya (PDFDocEncoding, UTF-16, tanggal) ditunda ke `text` dan ke lapisan bertipe
++       row  `Sequence(elements)`  larik
++       row  `Dictionary(entries)`  kamus
++       row  `Body(entries, start)`  stream  sebuah *lokator*: kamusnya dan offset berkas payload mentahnya, yang hanya dibaca melalui `Pdf#payload` atau `Pdf#spring`; stream yang dibuat oleh `newStream` memiliki `start` negatif, yang menjadi kunci byte-bytenya dalam overlay tulis
++       row  `Ref(number, generation)`  referensi tak langsung  di-resolve oleh `Pdf#apply` atau `Pdf#resolved`
+
+% 1 1 0 101fd67c30fe9050188ae723488aa4d2
+
+% 3 1 0 018972576e6d4c000079669df77825bf
+
+% 4 1 0 16c3c8d9cf49051d1f31123164299935
+
+% 5 1 0 125a78711b6478fe103b376941a10dc7
+
+% 0 1 0 013ac2c112313bde10b2ed47e019a07b
+
+% 1 1 0 1065482d4eabb9c710d4eebe154468fd
+
+% 0 1 0 1e48bb152e3eb1b602b4a52786bc585d
+
+% 0 1 0 1b70e84b078d2fa4197240af87e527c7
+
+% 1 1 0 0e8bdd54e9ae80e40e2f011531c4e2b0
+
+@ 0 3 0 021fa2d5f1a8be821f6d7c472d6966cc
++       Penulisan memakai nilai-nilai yang sama: `set`, `allocate`, dan `newStream` menerima
++       `Cos`, dan sumber daya `appendPage` serta kamus-kamus `setAnnotations` dibangun sebagai
++       nilai `Cos`. Angka yang bulat sebaiknya ditulis sebagai `Integral`.
+
+% 1 1 0 1343163e72027e8e17dc1c162e637ecc
+
+@ 0 20 0 1113f4d687a917a2146cff943ce6941b
++   entry .dictionary   entri-entri sebuah kamus, atau kamus sebuah stream; `Unset` untuk selainnya
++       Ekstensi pada `Cos`. `Body` menjawab dengan kamusnya, karena untuk keperluan pencarian
++       sebuah stream adalah kamusnya.
++   entry .apply   entri kamus berdasarkan kunci, dengan nilai `Nil` dibaca sebagai tidak ada
++       Ekstensi pada `Cos`: `cos(t"Type")` adalah `Unset` bila nilainya bukan kamus atau stream,
++       tidak memiliki kunci itu, atau memiliki kunci itu dengan objek `null` sebagai nilainya
++       (ISO 32000-2 §7.3.9). Hasilnya dapat berupa `Ref`, yang diikuti oleh `Pdf#resolved`.
++   entry .long   nilai `Integral`, atau `Unset`
++   entry .double   nilai `Integral` atau `Real` sebagai `Double`, atau `Unset`
++   entry .name   teks sebuah `Name`, atau `Unset`
++   entry .truth   nilai `Truth`, atau `Unset`
++   entry .chars   byte mentah string `Chars`, atau `Unset`
++   entry .text   string `Chars` sebagai teks, berdasarkan byte-order mark-nya atau PDFDocEncoding
++       String yang diawali mark UTF-16BE `FE FF` didekode sebagai UTF-16BE, yang diawali mark
++       UTF-8 `EF BB BF` sebagai UTF-8, dan selainnya sebagai PDFDocEncoding (Latin-1 dengan
++       karakter-karakter tipografis dari ISO 32000-2 Lampiran D.7 pada 0x18–0x1F dan
++       0x80–0xA0). Urutan yang cacat didekode sebagai U+FFFD. Teks yang ditulis oleh `setInfo`,
++       `addLink`, dan `setBookmarks` menempuh jalur sebaliknya: Latin-1 bila setiap karakter
++       muat, selain itu UTF-16BE dengan mark-nya.
++   entry .elements   elemen-elemen sebuah `Sequence`, atau `Unset`
+
+@ 0 1 0 14a9e6de25c7529010f03580ef3634d0
++ entry .Annotation   anotasi halaman: tautan, catatan, widget formulir, atau subtipe lain beserta kamusnya
+
+% 1 1 0 1cdd1339329060b60f7ff01900a00005
+
+@ 0 4 0 09f15738d319d05a010f5a51d5fa86ff
++       Enum dari apa yang dimuat larik `/Annots` sebuah halaman (ISO 32000-2 §12.5), dibaca oleh
++       `Page#annotations`. Tiga subtipe diberi tipe, dan dua puluhan sisanya disimpan sebagai
++       `Other`; setiap case membawa persegi panjangnya dalam point dan kamus mentahnya sebagai
++       pintu darurat.
+
+% 2 1 0 0c81c2ec10ff4cd80f3498b3d4f88d62
+
+% 3 1 0 0fabdb6af5c3a9d011bb6bc80041f816
+
+@ 0 6 0 0c973c9bfbb863de1ed192f6d0ecfb9b
++       column  Subtipe
++       column  Membawa
++       row  `Link(rect, destination, uri, dictionary)`  `/Link`  targetnya: sebuah `Pdf.Destination` (dari `/Dest`, atau `/D` dari aksi `/GoTo`, dengan destinasi bernama di-resolve), sebuah `uri` (dari aksi `/URI`), atau tidak keduanya
++       row  `Note(rect, contents, open, dictionary)`  `/Text`, catatan tempel  `/Contents`-nya, dan apakah ditampilkan `/Open`
++       row  `Widget(rect, fieldName, dictionary)`  `/Widget`, tampilan field formulir  nama `/T` field itu
++       row  `Other(subtype, rect, dictionary)`  `/Subtype` lainnya  subtipenya, berdasarkan nama
+
+% 1 1 0 02606b6d2b0333551f90dedc341e05e8
+
+% 3 1 0 136698eb716f63c603b91d117579228b
+
+% 4 1 0 04efec72913c9228018dc045c10b17e4
+
+% 5 1 0 044e9e96fd512df40c90eb89c6ec68d3
+
+% 0 1 0 02db9f61746cfef100477d434a8705eb
+
+% 1 1 0 0b2776da1be2403814bbf7805a06ca87
+
+% 0 1 0 033be616dac5ffab198bf1cb118325cc
+
+% 0 1 0 1a2c212aa14184ab04cd62367221c716
+
+% 0 1 0 097707e2021f903a044c6c40bcb58b04
+
+% 1 1 0 140bba67d074a7d71e71c42b2a304a68
+
+@ 0 2 0 1d5af7bac3534d1b02c1e598ce9b55b3
++       `addLink` menulis anotasi tautan; `setAnnotations` mengganti anotasi-anotasi halaman
++       dengan kamus-kamus mentah.
+
+% 1 1 0 1332bfbf90300a550bd2096b6e08cc9b
+
+% 1 1 0 021fbdc6c701e46016bf5ea767a18d05
+
+% 0 1 0 11d472c6e272734d130f9ab957c18e8f
+
+@ 0 4 0 0e7585ba58528a190a22d3a69803b3ce
++   entry .rect   persegi panjang anotasi dalam point, apa pun case-nya
++       Ekstensi pada `Annotation`, karena setiap case memiliki field `rect`-nya sendiri.
++   entry .dictionary   kamus mentah anotasi, apa pun case-nya
++       Ekstensi pada `Annotation`.
+
+@ 0 1 0 0c205e91165f399c146972a438f40fab
++ entry .Bookmark   satu entri outline dokumen, beserta destinasi dan anak-anaknya
+
+% 1 1 0 17c2ffe96a4db1f01699417e9e9eb8c4
+
+@ 0 4 0 1761695037540f711cd0e3469b637607
++       "Outline" PDF adalah apa yang disajikan setiap penampil sebagai bookmark.
++       `Pdf#bookmarks` membaca pohonnya sebagai `List[Bookmark]`, yang sepenuhnya
++       dimaterialisasi, sehingga merupakan nilai murni yang lolos dari cakupan; `setBookmarks`
++       menulisnya kembali, membangun ulang seluruh tautan
++       `/First`/`/Last`/`/Next`/`/Prev`/`/Parent`/`/Count`.
+
+% 2 1 0 0bee110e2ae909e20e83b990693be16e
+
+% 3 1 0 12ced40d6dab14c40afe6006f61bfb11
+
+% 0 1 0 04d9fe57d23ce3b8062c5a1842bb6d6e
+
+% 0 1 0 02a723a58c8373751c0bf4d681732680
+
+% 0 1 0 0747e41bbdd344170a8802faade7b24b
+
+% 0 1 0 19f6a3bb372d54f70e82603b56fbd159
+
+% 0 1 0 1837dee3ac13d0b902a6120dd1a0306c
+
+% 1 1 0 0b021e2df33086970b4076deb83a46f9
+
+% 1 1 0 104056dfe680b64d0f9a8e4fd242f252
+
+% 0 1 0 0fa5f9de33252bbe0d198ef538deb427
+
+@ 0 3 0 0de853b41a5753f20af83bbdcada3f9c
++   entry #title   teks bookmark
++   entry #destination   tujuannya, atau `Unset` untuk judul yang hanya mengelompokkan anak-anaknya
++   entry #children   bookmark-bookmark yang bersarang di bawahnya
+
+@ 0 1 0 01152ff423e9ad9d0e2852d99b3d25fd
++ entry .TextRun   satu operasi show-text, terdekode dan berposisi dalam point
+
+% 1 1 0 10d9b7580a5acda81788f4846b8c404e
+
+@ 0 5 0 1ef3152f783394a609402f1feca570dc
++       `Page#runs` memberikan satu `TextRun` per operator `ShowText`, `ShowTexts`,
++       `NextLineShow`, atau `NextLineShowSpaced`: `#text` Unicode-nya, `#font` yang dipakai
++       untuk me-render-nya, `#size` efektif (ukuran fon yang diskalakan oleh matriks teks dan
++       matriks transformasi), titik asal garis dasarnya `#x` dan `#y` dalam ruang halaman yang
++       tidak diputar, dan lebar majunya `#width` — semuanya sebagai `Quantity[Points[1]]`.
++       `TextRun` adalah nilai murni dan lolos dari cakupan.
+
+% 2 1 0 0a67a170adc9620209bb3135d62e81b5
+
+% 3 1 0 1c5dac68989ba1381b1b678abd1f0833
+
+% 4 1 0 00a5736fe8811d9e1c967bdf9d937a70
+
+% 0 1 0 1d1d2921749ea1de1a6f1fc257500755
+
+% 1 1 0 0ded71ff61783374097562cb213abca8
+
+% 0 1 0 06df3c2d514a0dcf1315756b66003309
+
+% 1 1 0 02332855d77ec0d7000caf1826ea0b6b
+
+% 1 1 0 020cc4274ad6be480ca0f23365df5f0c
+
+@ 0 6 0 0f8714e4dd9db86802577fad20def820
++   entry #text   teks run itu, didekode melalui fonnya
++   entry #font   `Pdf.Font` yang dipakai run itu
++   entry #size   ukuran fon efektif, dalam point
++   entry #x   koordinat x titik asal garis dasar, dalam point
++   entry #y   koordinat y titik asal garis dasar, dalam point
++   entry #width   lebar maju run itu di sepanjang garis dasarnya, dalam point
+
+@ 0 1 0 1043b91eb10a0caa0e99502e4df2f588
++ entry .Print   medium cetak: fon yang dapat ditampilkan pembaca PDF, termasuk keempat belas fon standar
+
+% 1 1 0 1168cdd98fc39cfd0f262eb4504ab6a5
+
+@ 0 7 0 0d11c60265e7a0000b0af726d0214698
++       `Print` adalah `Medium` phoenicia, padanan `Web` milik cataclysm: sebuah typeface
++       *dapat di-typeset dalam cetak* bila pembaca PDF dapat menampilkannya, yaitu bila
++       programnya tersemat dalam dokumen atau typeface itu adalah salah satu dari keempat belas
++       fon standar yang dimiliki setiap pembaca (ISO 32000-2 §9.6.2.2). Objek pendampingnya
++       memuat kelima typeface standar sebagai nilai — `.Helvetica`, `.Times`, `.Courier`,
++       `.Symbol`, `.ZapfDingbats` — dan given `Typesettable in Print` untuk masing-masing, dalam
++       cakupan implisit `(Typeface of "Helvetica") is Typesettable in Print`, sehingga tidak
++       diperlukan impor.
+
+@ 0 5 0 0b78ab6b42274616186546a228865d7f
++       `.font` membuat `Font in Print` dari sebuah face, dengan memeriksa pada waktu kompilasi
++       (bila cakupan penyediaan itu diketahui) bahwa typeface tersebut memiliki penyediaan untuk
++       cetak dan bahwa face yang dimintanya — sebuah ketebalan, sebuah kemiringan — tercakup;
++       `useFont` kemudian menamai fon itu pada sebuah halaman, menyematkan programnya jika
++       penyediaannya berupa penyediaan tersemat dan mendeklarasikannya berdasarkan nama jika
++       standar, sehingga sebuah dokumen tidak pernah menamai fon yang tidak dapat ditampilkan
++       pembacanya.
+
+% 2 1 0 19f537360896659b11f70082910f6fac
+
+% 3 1 0 088b7e31858448d71ea78d49a296db37
+
+% 4 1 0 1e6bd2d6a48611dc0d0f09eec981dc13
+
+% 0 1 0 041cca09b550a0bc004834017943587b
+
+% 0 1 0 1a99465c4db3deb40f09ddbb58b0b29f
+
+% 0 1 0 12c17d9071f8b76f157a9cdd2d0dcf06
+
+% 1 1 0 19c6c3af387f2e2a077a7b2709bced82
+
+@ 0 2 0 06c0ef02360f6a9b09f1011dd6f6d2c4
++       Typeface milik sendiri menjadi tersedia dalam cetak dengan mendeklarasikan penyediaan
++       untuknya, yang disematkan dari sebuah `Sfnt`:
+
+% 2 1 0 0435199927a3db660603c94d2a37c68b
+
+% 3 1 0 11449df8a39ae89216ed5618b8753a9d
+
+% 4 1 0 0106d730af09bd7a09ece23f19386488
+
+% 0 1 0 08ffd9b2436737e41843fd536b942f3a
+
+% 0 1 0 0edec2fd658c2917081bfb746082eaf8
+
+% 0 1 0 04a9a6aff3ded05812c5fbd67410e69f
+
+% 1 1 0 0512f9b555567d6811fa40f45511ca8d
+
+@ 0 3 0 0d0eca8cee86dc5007519638dd118ff3
++       `Font in Print` untuk typeface standar dipetakan ke `Pdf.Font.Standard` oleh `.standard`
++       — tebal mulai dari ketebalan 600, face oblique atau italic untuk kemiringan apa pun — dan
++       fon dari penyediaan tersemat menyerahkan programnya melalui `.embedded`.
+
+% 0 1 0 1e4ee1b4e11c503c02d4042f66627c4b
+
+% 0 1 0 19eefff2449a4f5b1e61f1c1d90e013a
+
+@ 0 1 0 17bba2410eb7f0cc0e07c63d6ddc6d12
++   entry .Provision   instans `Typesettable` yang dipakai bersama oleh typeface-typeface standar
+
+% 1 1 0 0e40ca16b3fec8a408bccf46df01af35
+
+@ 0 15 0 0fce2eb65e9097d0114618a2ae2de343
++         Kelas bernama, sehingga kelima penyediaan standar memiliki tipe yang stabil:
++         masing-masing adalah sumber lokal (fon milik pembaca sendiri) dengan `coverage` yang
++         menjelaskan face-face yang dimilikinya. Typeface teks mencakup reguler dan tebal,
++         masing-masing tegak dan miring; `Symbol` dan `ZapfDingbats` mencakup satu face reguler
++         yang tegak. Biasanya tidak dikonstruksi oleh pengguna, yang penyediaan miliknya berasal
++         dari `Typesettable.embedded`, `Typesettable.local`, dan kerabatnya di phoenicia.
++     entry #coverage   face-face mana yang dimiliki typeface itu dalam cetak
++     entry #sources   sumber-sumber penyediaan: satu `Typesettable.Source.Local` yang dinamai sesuai typeface itu
++   entry .Helvetica   typeface `Helvetica`, `Typeface of "Helvetica"`
++       Reguler dan tebal, tegak dan oblique: `Print.Helvetica.bold`, `Print.Helvetica.italic`,
++       dan `Print.Helvetica.face` memilih di antara `Pdf.Font.Standard.Helvetica`,
++       `HelveticaBold`, `HelveticaOblique`, dan `HelveticaBoldOblique`.
++   entry .Times   typeface `Times`, `Typeface of "Times"`
++       Reguler dan tebal, tegak dan italic: `TimesRoman`, `TimesBold`, `TimesItalic`, dan
+
+% 0 1 0 143976bb9a979c450d4419ab6c3ad54d
+
+@ 0 5 0 112e1ad682dbce600d1611dc89c6aef7
++   entry .Courier   typeface `Courier`, `Typeface of "Courier"`
++       Reguler dan tebal, tegak dan oblique: `Courier`, `CourierBold`, `CourierOblique`, dan
++       `CourierBoldOblique`.
++   entry .Symbol   typeface `Symbol`, `Typeface of "Symbol"`
++       Satu face, dengan pengodean bawaannya sendiri: `useFont` mendeklarasikannya tanpa
+
+% 0 1 0 02082cc9c8fc667d14da829a9f276a7e
+
+@ 0 26 0 0584abf3d26adad00ac6924e188575ad
++   entry .ZapfDingbats   typeface `ZapfDingbats`, `Typeface of "ZapfDingbats"`
++       Satu face, dengan pengodean bawaannya sendiri.
++   entry .helvetica   `Typeface of "Helvetica" is Typesettable in Print`, dalam cakupan implisit
++       Given yang membuat Helvetica tersedia dalam cetak tanpa menyematkan apa pun. Given ini
++       ditemukan melalui objek pendamping `Print`, yang berada dalam cakupan implisit refinement
++       itu, sehingga tidak diperlukan impor.
++   entry .times   `Typeface of "Times" is Typesettable in Print`, dalam cakupan implisit
++   entry .courier   `Typeface of "Courier" is Typesettable in Print`, dalam cakupan implisit
++   entry .symbol   `Typeface of "Symbol" is Typesettable in Print`, dalam cakupan implisit
++   entry .zapfDingbats   `Typeface of "ZapfDingbats" is Typesettable in Print`, dalam cakupan implisit
++   entry .standard   fon standar yang dipilih sebuah `Font in Print`, atau `Unset` untuk typeface lain
++       Tebal mulai dari ketebalan 600, dan face oblique atau italic untuk kemiringan apa pun:
++       `Print.Helvetica` pada ketebalan 700 dan dengan kemiringan adalah
++       `Pdf.Font.Standard.HelveticaBoldOblique`. Typeface yang bukan salah satu dari kelimanya
++       adalah `Unset`, dan dengan cara itulah `useFont` memutuskan untuk mendeklarasikan fon
++       berdasarkan nama typeface-nya sendiri.
++   entry .embedded   `Sfnt` yang disematkan untuk sebuah fon, dari sumber-sumber tersemat penyediaannya
++       Sumber tersemat pertama yang cakupannya menerima face itu, atau selain itu sumber
++       tersemat pertama, atau selain itu `Unset` untuk penyediaan tanpa berkas (penyediaan
++       standar atau lokal).
++   entry .font   `Font in Print` dari sebuah face, diperiksa terhadap penyediaan typeface itu untuk cetak
++       `Print.font(face)` memerlukan `Typeface of family is Typesettable in (? >: Print)` untuk
++       keluarga face itu — salah satu dari kelima given standar, atau penyediaan yang
++       dideklarasikan untuk `Medium` atau `Print` — dan `Tactic[Font.Error]`, yang dimunculkan
++       bila cakupan penyediaan tidak menerima face itu. Metode ini inline sehingga, bila
++       penyediaan menamai berkas tersemat yang dapat dibaca kompiler, pemeriksaan terjadi saat
++       kode dikompilasi; pemeriksaan pada waktu eksekusi selalu dijalankan. Gunakan di tempat
++       tipe yang diharapkan belum menamai mediumnya; `Font.of[Print]` sama, dengan mediumnya
++       ditulis.
+
+% 2 1 0 1d47128c9e9985191af200fb336b0de6
+
+% 3 1 0 0dfde23d0c9389780b3e25d18e4d22b3
+
+% 4 1 0 1cd0507ecd1c6baf02108dc5edf04e9c
+
+% 0 1 0 02e1f8b9268a36071b3a6f90ef4184cc
+
+% 1 1 0 0f4c9fd55fc2d8221b16999d9d1ad04c
+
+@ 0 5 0 18fbc11c690f912a1d5e663b1106464a
++ entry .pdf   dokumen kontekstual di dalam cakupan yang terbuka: `pdf.pageCount`, bukan `summon[Pdf]`
++     Accessor transparent inline untuk `Pdf^` dalam cakupan, mengikuti `monitor` milik
++     parasite. Setiap cakupan yang dibuka dengan `PdfFile#open`, `path.open[Pdf]()`, atau
++     `data.open[Pdf]()` menjadikan dokumen itu kontekstual, sehingga blok yang tidak menamainya
++     menulis `pdf.page(Prim)`; blok yang menamainya — `open(Read & Write): doc ?=>` — boleh
++     memakai salah satunya.
+
+% 2 1 0 1fbb6490d754456200155dbcff07c6fa
+
+% 3 1 0 10ade1bab3d7236d1b5f13c32782ab5f
+
+% 4 1 0 19a554c47355d0c60fc11fbf22ae78c4
+
+% 3 1 0 1bf5df70f7125301122df185d3213f00
+
+% 0 1 0 08f6b8b94087fc4f069e17aecbb08933
+
+% 1 1 0 1c5df1b7e4cd83d90da9e6d2f89769ad
+
+% 2 1 0 1900719ad4448e2d0f19379510c4a807
+
+@ 0 1 0 15cbfaf3f4a8435200d223e8d8c0048b
++     Di luar cakupan tidak ada `Pdf` dalam konteks dan accessor itu tidak dapat dikompilasi.
+
+@ 0 7 0 06bf06f19405518c136652683aa4b44c
++ entry .set   mengganti, atau mendefinisikan, sebuah objek berdasarkan referensi
++     Ekstensi pada handle yang diberi hak tulis `(Pdf & Granting[Grant.Write])^`, tersedia di
++     dalam cakupan yang dibuka dengan `Read & Write` atau `create[Pdf]`. `doc.set(ref, value)`
++     mencatat `value` sebagai objek yang dinamai `ref`, dalam overlay yang dirujuk lebih dulu
++     oleh setiap pembacaan, sehingga perubahan itu langsung terlihat oleh `Pdf#apply`; perubahan
++     itu ditulis sebagai bagian dari pembaruan inkremental ketika cakupan ditutup. Objek yang
++     sebelumnya dibebaskan menjadi tidak dibebaskan lagi. (Namanya `set` dan bukan `update`,
++     yang sintaks penugasannya bertabrakan dengan `update` lain.)
+
+% 2 1 0 1fd7ef87678aff73023ad44cd43ea559
+
+% 3 1 0 1949594e9c823b47032d131c10c2609d
+
+% 4 1 0 02ab7a4958a2a669189c38843bf74ba9
+
+% 0 1 0 18d79cde07884f651df865de65b04244
+
+% 1 1 0 105dfc8910a80e3a024c4b33088705b8
+
+% 0 1 0 1f51a40cbc874bd4038b86ae98133734
+
+% 1 1 0 1c001897740fd9fa1c1c8fcdc1531e63
+
+@ 0 5 0 1e8653f0cb2008990c379dce7df5d946
++ entry .allocate   menambahkan objek baru, mengembalikan referensi kepadanya
++     Ekstensi pada handle yang diberi hak tulis. Objek itu mengambil nomor bebas berikutnya —
++     satu di atas nomor terbesar yang dipakai berkas asli — pada generasi 0, dan referensinya
++     dapat langsung dipakai dalam objek-objek lain. Cara tingkat rendah untuk menambahkan kamus
++     atau stream (`newStream`) yang tidak dicakup operasi-operasi penyuntingan bertipe.
+
+@ 0 6 0 166c9f37094a77490612f6430b178ee0
++ entry .newStream   objek stream baru yang membawa byte-byte yang diberikan, tanpa kompresi
++     Ekstensi pada handle yang diberi hak tulis. `doc.newStream(data, entries)` membuat
++     `Cos.Body` yang kamusnya adalah `entries` dengan `/Length` ditetapkan ke panjang data, dan
++     yang byte-bytenya tinggal dalam overlay tulis sampai pembaruan ditulis. Hasilnya adalah
++     nilai, belum objek: lakukan `allocate` padanya, atau tempatkan di tempat yang menginginkan
++     stream langsung. Byte-byte ditulis sebagaimana diberikan, tanpa filter apa pun.
+
+% 2 1 0 12a072d8f19ad6dc17e844db8bc5db01
+
+% 3 1 0 1e57c5e456ad89311190308a9e407569
+
+% 4 1 0 05a4b886a9608c0001b26b9694a32143
+
+% 0 1 0 181d54ab6a874eca0c8a1ada7e97a5ea
+
+% 1 1 0 1ace7b5cb461092c067783bd98ec15ea
+
+% 0 1 0 1c027aa4398f5b0209425923f970cef3
+
+% 0 1 0 1b85b707fc8760a31e659ff0831afdae
+
+% 0 1 0 0ecc002f01e397bc0dae5fcc75742c4a
+
+% 0 1 0 0fec442f7c0ec6b20e1fabbb7d83bdf0
+
+% 0 1 0 109e284955aa1248170c059822fc0884
+
+% 1 1 0 1fe5e130582029ec10a31df2bae99b18
+
+@ 0 5 0 0c48da04b93a74e50d34d2950fbfdaf3
++ entry .free   menghapus sebuah objek: nomornya menjadi entri referensi silang yang bebas
++     Ekstensi pada handle yang diberi hak tulis. Objek yang ditambahkan dalam cakupan ini
++     cukup dibuang; objek dari berkas asli dicatat sebagai dibebaskan, sehingga pembaruan
++     inkremental menulis entri bebas untuknya dan `Pdf#apply` memberikan `Cos.Nil` untuknya
++     sejak saat itu. (Dinamai `free`, karena `delete` milik galilei.)
+
+@ 0 5 0 05d3c5b5fa5e56460e5e3e5e5a37344c
++ entry .setContents   mengganti konten sebuah halaman dengan operator-operator yang diberikan
++     Ekstensi pada handle yang diberi hak tulis. Operator-operator diserialisasi ke stream
++     konten baru tanpa kompresi dan `/Contents` halaman diarahkan kepadanya; stream konten
++     sebelumnya dibiarkan di tempatnya tetapi tidak lagi dirujuk. Fon atau XObject apa pun yang
++     dinamai operator-operator itu harus berada dalam sumber daya halaman (`useFont`,
++     `addResource`).
+
+% 2 1 0 1b440edcada696871d226d78590baac1
+
+% 3 1 0 0929ba4bb0c541b818000a89259dd2f6
+
+% 4 1 0 173904681961cd4819a36e027faa440b
+
+% 0 1 0 1d037a7bafab04950ba25b15a987c5eb
+
+% 1 1 0 09bb761ecb9167c808ee029bcf555de0
+
+% 0 1 0 072128fd5256a7c3022032dc633c7b41
+
+% 1 1 0 1e361e9352eb5c2b0da8ddf76d5d55d3
+
+% 0 1 0 101475b861d5f0a0083a86ff7075bea9
+
+% 2 1 0 08006e81fd03579401e20c8085b386bd
+
+% 3 1 0 00ffd94da2c8919412eee19e96919f17
+
+% 4 1 0 00c0d52067768c971ee9940b49b9d7c6
+
+% 0 1 0 0d993003d6ee727909c6c0529e839e0c
+
+% 0 1 0 0cf42b09bff8a50e0f6eb8a4f401259a
+
+% 1 1 0 1da52ff07be301760f4743cf4023990f
+
+% 2 1 0 1e2768e07954a0b50be4fd75210660f2
+
+@ 0 3 0 17539cea8576c6fc0d9f6600e6bc53ec
++ entry .setRotation   menetapkan rotasi sebuah halaman
++     Ekstensi pada handle yang diberi hak tulis. Menulis `/Rotate` halaman sebagai 0, 90, 180,
++     atau 270 untuk `Page.Rotation.None`, `Quarter`, `Half`, dan `ThreeQuarters`.
+
+@ 0 5 0 161800dbfec9ae8f0de50a66e618fa64
++ entry .setBox   menetapkan sebuah kotak halaman, berdasarkan nama, ke persegi panjang dalam point
++     Ekstensi pada handle yang diberi hak tulis. `doc.setBox(page, t"CropBox", rect)` menulis
++     kotak bernama itu — `MediaBox`, `CropBox`, `BleedBox`, `TrimBox`, atau `ArtBox` — sebagai
++     `[left bottom right top]` pada kamus milik halaman sendiri. Persegi panjang ditulis dalam
++     point sebagaimana diberikan; halaman dengan `/UserUnit` selain 1 akan membacanya kembali
++     dalam keadaan terskala.
+
+@ 0 4 0 1840b9c284386c4c0a5cd7e6e6a2b48a
++ entry .setPageEntry   menetapkan entri apa pun dalam kamus sebuah halaman
++     Ekstensi pada handle yang diberi hak tulis: `doc.setPageEntry(page, t"UserUnit",
++     Cos.Real(2.0))`. Pintu darurat untuk atribut halaman yang tidak dicakup operasi-operasi
++     bertipe.
+
+@ 0 6 0 09fbdd89827ead6308d67143268cd5ce
++ entry .setInfo   mengganti kamus informasi dokumen
++     Ekstensi pada handle yang diberi hak tulis. Setiap field `Pdf.Info` yang ada ditulis
++     sebagai string teks, dan setiap `Timing` dalam bentuk `D:YYYYMMDDHHmmSS` dengan offset-nya
++     sebagai `±HH'mm'` bila ada; field yang tidak ada dihilangkan. Objek `/Info` yang sudah ada
++     diganti jika trailer memilikinya, dan selain itu objek baru dibuat dan ditautkan dari
++     trailer pembaruan inkremental.
+
+% 2 1 0 09c2153db5a15b290f269dc4656c9758
+
+% 3 1 0 0920dcf3055a929e0b598c5649ac5328
+
+% 4 1 0 05bc969298da206008978a56c275c05c
+
+% 0 1 0 1ff6ce9139c7cdb5111d930d18cf03f2
+
+% 1 1 0 05584584e12bdcf71efd720eeb4561e7
+
+% 0 1 0 16e5700b163066b40eac8b35549a4aa5
+
+% 1 1 0 149de9ca0e8a3cac17e1475d0d6fe15f
+
+@ 0 10 0 14f1be61ec7a99011b05f35fa1e202cd
++ entry .embedFont   menyematkan program fon sebagai fon TrueType WinAnsi sederhana, mengembalikan referensi `/Font`-nya
++     Ekstensi pada handle yang diberi hak tulis. `doc.embedFont(sfnt)` menulis program itu
++     sebagai stream `/FontFile2`, membangun `/FontDescriptor` dari tabel-tabelnya (ascent,
++     descent, tinggi huruf kapital, sudut italic, kotak pembatas, dengan default yang masuk akal
++     bila sebuah tabel hilang atau tidak dapat dibaca) dan larik `/Widths` untuk kode 32 hingga
++     255 di bawah `WinAnsiEncoding`, lalu mengalokasikan kamus `/Font` di sekelilingnya. `name`
++     secara default adalah nama PostScript milik program itu sendiri (atau `Embedded`). Dengan
++     `subset`, hanya glif-glif yang dibutuhkan teks yang diberikan yang disematkan, di bawah tag
++     enam huruf yang lazim (`ABCDEF+Name`, diturunkan dari nama dan teks, sehingga subset yang
++     identik tersemat secara identik); hanya `Truetype` yang dapat di-subset, karena `Opentype`
++     CFF tidak memiliki `glyf` dan `loca` untuk ditulis ulang, dan disematkan secara utuh.
+
+@ 0 2 0 147e4b158622bc881cc2c53c97d7b314
++     Referensinya adalah *objek* fon; `addResource` menamainya pada sebuah halaman di bawah nama
++     sumber daya yang dipakai operator `SetFont` milik konten.
+
+% 2 1 0 1141f60d4b65031b05c7faf766ebfcae
+
+% 3 1 0 1c26ff0f30ec3704159a947298e81d83
+
+% 4 1 0 0103797e7953b8bb0c926985bb0ab630
+
+% 0 1 0 021c0f8bcfb9b7e01912660b321ec15f
+
+% 1 1 0 1bcd778442f08abf0cba9559d7b67fc0
+
+% 0 1 0 13a0c229041a0bab0d6102ce6553c077
+
+% 0 1 0 04bf6ef78ce08ab6108f291d8a7395e7
+
+% 1 1 0 187577684342f6d20605081fcfd8d9e6
+
+@ 0 9 0 0eb2c933ee470d7d0537ab6d075a172d
++ entry .useFont   membuat sebuah `Font in Print` tersedia bagi konten halaman di bawah sebuah nama sumber daya
++     Ekstensi pada handle yang diberi hak tulis. `Font in Print` hanya ada untuk typeface yang
++     memiliki penyediaan untuk cetak, sehingga `doc.useFont(page, t"F1", font)` selalu memiliki
++     sesuatu yang dapat ditampilkan pembaca: fon dari penyediaan tersemat disematkan dengan
++     `embedFont` (di-subset ke `subset` jika diberikan), dan typeface standar dideklarasikan
++     berdasarkan nama `Pdf.Font.Standard`-nya sebagai fon `Type1` — dengan `WinAnsiEncoding`
++     untuk fon-fon teks, dan pengodean bawaan untuk `Symbol` dan `ZapfDingbats` — tanpa
++     menyematkan apa pun. Penyediaan lokal dari typeface lain dideklarasikan berdasarkan nama
++     typeface itu. Fon itu kemudian didaftarkan dalam sumber daya `/Font` halaman sebagai
++     `name`, nama yang dirujuk `SetFont`.
+
+% 2 1 0 127b4db6bb352fd11bcfffd7b0b3dd2f
+
+% 3 1 0 17a5b5fd4b380fdf070a2d56bea04203
+
+% 4 1 0 19b8688345a2b2160255ebdfcb607918
+
+% 0 1 0 1a9238e8ad8b31b30fa83ff7447cde30
+
+% 1 1 0 09e752612e1a085f04e301eed4a58b6f
+
+% 1 1 0 08663655cf9e50ee0e081823ff756827
+
+% 0 1 0 1c064f53fee8d814121949dbd8aa1eea
+
+% 2 1 0 08642e4f6ce197a4146de0117a903186
+
+% 3 1 0 0b69acc50577f91f13942aa571890e1f
+
+% 4 1 0 195045777117f7521d11607f20694162
+
+% 0 1 0 18f25248d66ed3d71fd35eb6fda8d0c1
+
+% 0 1 0 0d68832fda9a32a30449e51137d16830
+
+% 1 1 0 09b396567c4de97c0f98d127eecdfb76
+
+% 2 1 0 0985b20dcda04f77110f34736c3e9fb4
+
+@ 0 6 0 104eb2056bae8b2204e7287c20c86133
++ entry .addResource   mendaftarkan sumber daya pada sebuah halaman di bawah sebuah kategori dan nama
++     Ekstensi pada handle yang diberi hak tulis. `doc.addResource(page, t"Font", t"F1", ref)`
++     menaruh `ref` ke dalam `/Resources` halaman di bawah kamus kategori (`Font`, `XObject`,
++     `ExtGState`, …) sebagai `name`, membuat kamus sumber daya dan kamus kategori bila perlu dan
++     mempertahankan entri-entri lainnya. Nama itulah yang dirujuk operator konten: `/F1` untuk
++     `SetFont`, `/Im1` untuk `Draw`.
+
+@ 0 4 0 0107482c513c90630daa0d039943d5f2
++ entry .setAnnotations   mengganti anotasi-anotasi sebuah halaman dengan kamus anotasi mentah
++     Ekstensi pada handle yang diberi hak tulis. Setiap `Cos` menjadi objek tak langsung dan
++     `/Annots` halaman ditetapkan ke larik referensi-referensinya, membuang apa yang ada
++     sebelumnya. `addLink` menambahkan satu tautan bertipe tanpa mengusik yang lain.
+
+@ 0 5 0 0aeb0dca3bdb96fb0d8c1363d8356ccb
++ entry .addLink   menambahkan anotasi tautan di atas sebuah persegi panjang, ke URI atau destinasi di dalam dokumen
++     Ekstensi pada handle yang diberi hak tulis. `doc.addLink(page, rect, uri = t"https://…")`
++     menulis anotasi `/Link` dengan aksi `/URI`, dan `doc.addLink(page, rect,
++     destination = Destination.Fit(Sec))` menulis anotasi dengan larik `/Dest` eksplisit;
++     keduanya boleh diberikan. Anotasi itu ditambahkan ke `/Annots` yang sudah ada pada
++     halaman.
+
+% 2 1 0 0bc6f5d75ec075541fef550fa1a76013
+
+% 3 1 0 1339db60978e5af2015c8aca7753bfcb
+
+% 4 1 0 10236587f278e6650b42bf69ab5b09f5
+
+% 0 1 0 0aec58f90534fdcb16ce6ba99cfb415e
+
+% 1 1 0 0f8641ad961aa07208a8f4bde81ebf94
+
+% 0 1 0 04fcaa64a354d9f612eda23977fd1ff7
+
+% 1 1 0 19ff73d70089256615217d993d825499
+
+@ 0 5 0 143956f031049f9e158decc340f6ab74
++ entry .setBookmarks   mengganti outline dokumen dengan pohon `Bookmark`
++     Ekstensi pada handle yang diberi hak tulis. Pohon itu dibangun ulang sebagai objek-objek
++     baru dengan tautan `/First`/`/Last`/`/Next`/`/Prev`/`/Parent`/`/Count` yang lengkap dan
++     setiap destinasi sebagai larik eksplisit, dan `/Outlines` milik katalog diarahkan ke akar
++     yang baru. Objek-objek outline sebelumnya dibiarkan tanpa rujukan.
+
+% 2 1 0 1c011cadd78252c11c368aa0ff28c8c5
+
+% 3 1 0 0d84b5c59e6d25e006aba745f994cc42
+
+% 4 1 0 133bdac147b978051fdbeed8914b1370
+
+% 0 1 0 04f1a09a07bb29e9012a083e7b29cb3a
+
+% 1 1 0 10b3b050a6fa96430a2efb63da63bf48
+
+% 0 1 0 164bc24cb1381f0e1d97e20287ca6912
+
+% 1 1 0 10839e0c2ab622e31fd68109762d617d
+
+@ 0 8 0 16127f7ca128db4b0142d99cbd326461
++ entry .appendPage   menambahkan halaman berukuran tertentu di akhir, dengan konten dan sumber daya opsional, mengembalikan referensinya
++     Ekstensi pada handle yang diberi hak tulis. `doc.appendPage(mediaBox, operators,
++     resources)` mengalokasikan halaman dengan media box itu, stream konten yang diserialisasi
++     dari operator-operator jika ada yang diberikan, dan `resources` (sebuah `Cos.Dictionary`,
++     atau referensi kepadanya) sebagai `/Resources`-nya, lalu menambahkannya ke akhir `/Kids`
++     milik pohon halaman akar dan menaikkan `/Count`. Dokumen dengan pohon yang lebih dalam
++     mendapatkan halaman itu di akar, yang valid dan menempatkannya di urutan terakhir.
++     Memunculkan `Pdf.Error` dengan `MissingEntry(Pages)` atau
++     `TypeMismatch(Pages, a reference)` jika pohon halaman katalog tidak ada atau inline.
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 1 1 0 0a47f914ed53260906bd03717b3d64ff
+
+@ 0 1 0 06244775eb0ce85a1420204a6ca6161f
++       label Halaman A4 kosong
+
+% 1 1 0 04826c8730c81568171b058eb353cc6c
+
+% 2 1 0 06c14bde0490e18b00aea8f363404d88
+
+% 3 1 0 081f0c89f90d025e00c57f8d209866bd
+
+% 5 1 0 17729b7b6a4cda270c27f3bd0d167898
+
+% 6 1 0 19e7e3dad15074fd084c35c3d94f7af7
+
+% 7 1 0 14f0e8444c99538c04852c3294bfa4b9
+
+% 2 1 0 1422cc5524a6eacf01d6596468d79d31
+
+% 3 1 0 172e37ed5ccf92580895f67b186e5758
+
+% 0 1 0 19917e832f94f3501227907f2b77887e
+
+% 1 1 0 114cb1ec0f22bd0216cd7d0c55cbd5bb
+
+@ 0 1 0 0ee687db02f5f0821c4d52ae1a2782b1
++       label Dengan fon yang dideklarasikan dalam sumber dayanya
+
+% 1 1 0 1186e7a4bb6c030c04118fe85b45b640
+
+% 2 1 0 1aad178bf5e2d8e1165642d56b2af4d5
+
+% 3 1 0 1de6b7b9105f92eb06a12946e6566671
+
+% 5 1 0 088bf2d2d8cd8d511821da887eb2712b
+
+% 6 1 0 1f18b1282c0e609b07f4273eead7e1c8
+
+% 7 1 0 0470bfa8611f1f6315cb09fcd0da6304
+
+% 9 1 0 1a89c536d8ed27611d30a20cfc15a6c3
+
+% 10 1 0 0dba7951043d31c81e8619089fd99a50
+
+% 11 1 0 1e641d355d1e7d4c019f040a11647af7
+
+% 12 1 0 1570d40f4530d7520aa758798fcfcebe
+
+% 13 1 0 050aa60dbe9d22c9129b8c6d4c78a92b
+
+% 15 1 0 01d32dfe1e376cff1b0e6636c3acdf09
+
+% 2 1 0 19844fe313a36f0f000eb9c771b1040b
+
+% 3 1 0 126a73d165a9ec6101fde0e81ad46205
+
+% 0 1 0 03e2cf038cd120be1155597665f3b720
+
+% 1 1 0 0c7f3b3900dfeff50c80c4ab0ac1f6c9
+
+@ 0 1 0 001c74fb333862ce0c913de6ecdeccb7
++       label Dengan konten yang memakai fon itu
+
+% 1 1 0 1315a1911e9b192b016347144adf2885
+
+% 2 1 0 024f8d9d898d5f9f1d0601c1aff46673
+
+% 3 1 0 0bcbc8b47fab69c4074a2f6574cd58c4
+
+% 5 1 0 1d7e8297d7fc2f4d14fc37a09b9a1bcd
+
+% 6 1 0 060c2a5f4e5550a40e9201f23b574eab
+
+% 7 1 0 05488166a751fe4b0fda3b4d294d1ba7
+
+% 9 1 0 0b672cd6cad0ed7a0ec225781f201e7d
+
+% 10 1 0 091717c2a0ded27b0ea6df2a4bba2b71
+
+% 11 1 0 08f2811cef8f56161263eeb9db9846b9
+
+% 12 1 0 1457f3cc2f8018b91be4bdb96886c957
+
+% 13 1 0 13149bd23e9aca0e19af3f366aa35dec
+
+% 15 1 0 0d9e5c9e5164de550d6b531c4998fe6d
+
+% 17 1 0 0c574eff06c3ad1b036459b2895f685b
+
+% 18 1 0 0aad405d432422fe00fd6d3c88a8d52c
+
+% 19 1 0 00f0992da4142d7a07c2ff75391b9e87
+
+% 20 1 0 009c379fc08dcd9908fa4050be3c54bb
+
+% 2 1 0 078301bbdbded1a601b7cdf0a8316a83
+
+% 3 1 0 059918497afec12f0712c3e26f190e6f
+
+% 2 1 0 1e52015671c87acd013d9c3aed0ebb6a
+
+% 1 1 0 06881bce2724d7eb011bbcd6a8519b62
+
+@ 0 1 0 07d665a42142b76413b1aa35fbcaf12c
++       label Dibaca kembali setelah cakupan menulis pembaruannya
+
+% 1 1 0 0a6484338262c6d80fef4e34b07335ca
+
+% 2 1 0 0d1efebc36bf6f0315768c3ffd00f333
+
+% 3 1 0 04ae1e10971a773200ecbc439fef98af
+
+% 5 1 0 11ab732cb122d3e11bbebb416af92844
+
+% 6 1 0 0aaea1dc598c1fa10015430e2befb5da
+
+% 7 1 0 15a7beb2d5ee9a3114de5fb8c02a2805
+
+% 9 1 0 00b4d2e186034ab90162f9c494d68891
+
+% 10 1 0 108f2db8e0590f64002bdc89e04f4c12
+
+% 11 1 0 1f85b495232ed78e192f2fc98d0315e5
+
+% 12 1 0 004abc847e81a9d109d47745f0534023
+
+% 13 1 0 1d26624aa767ce8308b5dd2dfe3248a5
+
+% 15 1 0 17f325002beacd7d092e47d59c5ca3ae
+
+% 17 1 0 1fc2533136eb9c9b1d6d4a7de841ec37
+
+% 18 1 0 01f55a34bf5ec51a123f683c1c8995bd
+
+% 19 1 0 1d558b5a0ac3151f002029752bf0731d
+
+% 20 1 0 0d49ed7896cbf1bd075eaf3e406b1fe8
+
+% 0 1 0 14bcb4a037c1daa50d0d54485c84bed7
+
+% 1 1 0 0b059585f8d78444114c8b2f97828354
+
+% 2 1 0 0f21e26eccf691070696b56b8893439d
+
+% 0 1 0 12e37d524f4ddd4616f507d7199d4aaa
+
+% 0 1 0 18967c055db9c259130769197be3ab53
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 6 0 1642c3604eb6b29c1e5ab899f7bc1b49
++ entry .removePage   menghapus sebuah halaman dari `/Kids` induknya dan membebaskan objeknya
++     Ekstensi pada handle yang diberi hak tulis. Halaman itu dilepaskan dari node induknya,
++     yang `/Count`-nya ditetapkan ke jumlah anak yang tersisa, dan objeknya dibebaskan. Hanya
++     halaman yang induknya merupakan pemegang `/Kids` langsung yang ditangani — pohon satu
++     tingkat yang dimiliki kebanyakan dokumen; halaman yang bersarang lebih dalam, atau halaman
++     yang dimuat pohon secara inline alih-alih melalui referensi, dibiarkan di tempatnya. Stream
++     konten dan sumber daya halaman itu tidak dibebaskan.
+
+@ 0 5 0 1fa3740f925ce150180f97f01421a454
++ entry .winAnsi   mengodekan teks untuk fon WinAnsi sederhana, sebagai operan `ShowText`
++     `winAnsi(t"Hello")` adalah `Data` yang diterima `Pdf.Operator.ShowText` untuk fon yang
++     dideklarasikan dengan `WinAnsiEncoding` — fon-fon yang dihasilkan `useFont` dan
++     `embedFont`. Setiap karakter adalah kode WinAnsi-nya (Windows-1252); karakter di luar
++     pengodean itu tidak memiliki kode dan ditulis sebagai `?`.
+
+% 2 1 0 151ecfe0f97f32f512660a660a3592d2
+
+% 3 1 0 07bd965fa1ee1f8904f371a0f1fc0d30
+
+% 0 1 0 12671febe66f291a0be1fecde5c44e37
+
+% 1 1 0 0e83488c1116398610836de8b4e4efec
+
+@ 0 1 0 1e48901167dc56b30a3e3241124232d3
++ entry .PdfFile   PDF yang belum dibuka: lokator untuk sebuah path atau untuk byte di memori, yang dibuka dalam sebuah cakupan
+
+% 1 1 0 0ab89488020944cb03b8682b9eaff63e
+
+@ 0 7 0 1fc6fdf5ae6159cf08e9525fe5e74231
++       `PdfFile` menamai sebuah dokumen tanpa membacanya — `PdfFile(path)` untuk berkas di disk,
++       `PdfFile(data)` untuk byte yang sudah ada di memori — dan `open` (dari aperture, melalui
++       given `Openable` dalam objek pendamping ini) membacanya tepat selama durasi blok. Header,
++       rantai referensi silang, dan, untuk dokumen terenkripsi, kunci-kunci enkripsi dibaca saat
++       cakupan dibuka, sehingga berkas yang cacat atau kata sandi yang salah gagal di sana dan
++       bukan pada akses pertama. Blok dijalankan dengan `Pdf` kontekstual, yang dicapai sebagai
++       `pdf` atau diikat dengan `doc ?=>`.
+
+% 2 1 0 190cecfd89e60cca0bbd15b4aa690690
+
+% 3 1 0 05e9a254c8d394e60528f8d9eb854fc9
+
+% 4 1 0 08dfd52ca900361612073d007b3e6f88
+
+% 0 1 0 0f1506dcebeefbd11ecb8cd518148c2e
+
+% 0 1 0 03707192063befd509d25a349c661005
+
+% 1 1 0 04b4445bad0d8f661c4007a648b34bfe
+
+% 0 1 0 13beb6873904a54a129ad5e8d4e63773
+
+% 1 1 0 0fd3b4341b2b597114c01f5d8fa253f6
+
+% 0 1 0 12ebd3ae3646f1d50624f08a24660f8e
+
+% 1 1 0 0c5b4ae48165cc75009625de98a1cb86
+
+@ 0 9 0 14e9f8bf1204b74f1ee973366f6d9a83
++       Membuka dengan `Read & Write` menghasilkan handle yang diberi hak tulis, tempat
++       ekstensi-ekstensi penyuntingan bertipe. Berkas dipetakan sebagai `Ram` galilei dan
++       tampilan dokumen disematkan pada ukurannya; ketika cakupan ditutup dengan suntingan,
++       overlay diserialisasi sebagai pembaruan inkremental — tabel referensi silang klasik
++       setelah tabel klasik, stream referensi silang setelah stream, sehingga rantai `/Prev`
++       tetap dapat diikuti — lalu ditambahkan di akhir. Cakupan yang tidak membuat suntingan tidak
++       menambahkan apa pun. Data di memori tidak memiliki tempat untuk ditulis kembali, sehingga
++       membukanya dengan `Write` memunculkan `Pdf.Error` dengan `WriteUnsupported`, demikian
++       pula menutup cakupan tulis atas berkas yang tabelnya harus dibangun ulang dengan
++       pemindaian.
+
+% 2 1 0 0e1a64803c44141e042a5ba224c2dd85
+
+% 3 1 0 102278ea8a11068313a2c4d10c53d40d
+
+% 4 1 0 09e930c996aa58ae1a80aac2d8a3f23d
+
+% 0 1 0 1384953ac5f24e8a0062ae9196526844
+
+% 0 1 0 1635906d63839b8d11f84b68f438a474
+
+% 0 1 0 1992c6edef296a691e3b049cf7f861d4
+
+% 1 1 0 183f67b64f295e470f9c46924d7e5bc5
+
+@ 0 3 0 1f0b280f08dd6d6219ee6d11dd230ac7
++       Dokumen terenkripsi dibuka dengan memberikan `Password`-nya sebagai flag, yang memerlukan
++       `Cloak` dalam cakupan untuk menyatakan tempat rahasia itu disimpan; kata sandi kosong
++       dicoba bila tidak ada yang diberikan, yang membuka berkas yang dienkripsi hanya untuk
++       membatasi izin.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 0 1 0 0ff09fd85a6fbb540f3b2a2530c17d7e
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 05e58c57513ff4fb1664b4fb5914cddd
+
+% 2 1 0 04ea60e84068f7921bdf4ecb54884444
+
+% 0 1 0 15631df66dfa223907ed1b125ded4627
+
+% 0 1 0 1df69b05c3ee6fe51e255776e8a451f4
+
+% 0 1 0 0305e8613fdab04014b059971f070af0
+
+% 0 1 0 1167bc07ba14b97304f19819b9f6fc40
+
+% 1 1 0 0f9227d906e0c26e0b4d5588e162d754
+
+@ 0 3 0 0d6a59f37a0f68920ffcab2e90f67eb0
++       Kata sandi yang salah memunculkan `Pdf.Error` dengan `BadPassword`; security handler
++       selain yang standar memunculkan `UnsupportedEncryption`. Membuka path yang tidak ada atau
++       tidak dapat dibaca memunculkan `Io`.
+
+@ 0 3 0 1768caa1f25efda81eadff557558d5ae
++       Cakupan-cakupan yang sama dapat dicapai tanpa menamai `PdfFile`, melalui given tingkat
++       atas `pdfPathOpenable` (`path.open[Pdf]()`), `pdfDataOpenable` (`data.open[Pdf]()`), dan
++       `pdfCreatable` (`path.create[Pdf]()`), masing-masing diimpor berdasarkan nama.
+
+% 1 1 0 0606a394e54e00840738927de7f11664
+
+% 1 1 0 1209f5334b3c6b040f1b3d773c09234b
+
+% 0 1 0 02594cf7176201e5107ac90958e0ea59
+
+% 0 1 0 0cde4809d9a3d31d0fdc621459ba9156
+
+@ 0 10 0 10ce980756ee10b314cae133bedeca36
++   entry .apply   lokator untuk dokumen pada sebuah path, atau untuk byte di memori
++       `PdfFile(path)` menerima nilai apa pun yang `Abstractable across Paths to Text` — sebuah
++       `Path` galilei, atau teks — yang di-resolve terhadap direktori kerja saat dibuka.
++       `PdfFile(data)` memegang byte-byte itu, yang dibaca di tempat; dokumen semacam itu hanya
++       dapat dibuka untuk dibaca.
++   entry .openable   given `Openable` yang memungkinkan `PdfFile#open` menjalankan blok dengan sebuah `Pdf`
++       Berada dalam objek pendamping `PdfFile`, sehingga berada dalam cakupan implisit dan
++       `open` tidak memerlukan impor; dan karena `PdfFile` memiliki satu `Openable`, bentuk
++       `Pdf` disimpulkan alih-alih ditulis. Given ini memerlukan `Tactic[Pdf.Error]` dalam
++       cakupan, yang ditangkapnya.
++   entry .PdfOpenable   kelas `Openable` di balik `PdfFile#open`
+
+% 1 1 0 1ad61162f0dbdbde0e3533cebb4c53f3
+
+@ 0 6 0 0abd9eac2b1a0d99046b216ef0e3abbd
++         `Self = PdfFile`, `Form = Pdf`, `Operand = Password`, `Result = Pdf`: membuka sebuah
++         `PdfFile` dalam suatu mode, dengan flag `Password` opsional, dan menjalankan blok
++         dengan `Pdf` yang diberi hak sesuai yang diberikan mode itu. `.openable` adalah
++         instansnya; kelas ini publik agar given itu dapat dinamai berdasarkan tipe.
++     entry #open   membuka berkas dalam mode itu, dengan flag kata sandi, untuk blok
++   entry .PdfPathOpenable   kelas `Openable` di balik `path.open[Pdf]()`
+
+% 1 1 0 1628b6b89ae41ada012c0a142ffdf39a
+
+@ 0 6 0 0af864e38d3af39f15d0dff6bf2d2942
++         `Self` adalah tipe path apa pun yang `Abstractable across Paths to Text`,
++         `Form = Pdf`, `Operand = Password`: `path.open[Pdf]()` adalah `PdfFile(path).open()`.
++         Bentuknya harus ditulis, karena sebuah path dapat dibuka dalam beberapa bentuk. Given
++         tingkat atas `pdfPathOpenable` adalah instansnya.
++     entry #open   membuka path sebagai PDF dalam mode itu, dengan flag kata sandi, untuk blok
++   entry .PdfDataOpenable   kelas `Openable` di balik `data.open[Pdf]()`
+
+% 1 1 0 1ea32da102b3d59216264a67c701dc13
+
+@ 0 5 0 06505404e2407f0a1b4065cc526cf7d1
++         `Self = Data`, `Form = Pdf`, `Operand = Password`: `data.open[Pdf]()` adalah
++         `PdfFile(data).open()`, hanya untuk membaca. Given tingkat atas `pdfDataOpenable`
++         adalah instansnya.
++     entry #open   membuka byte-byte sebagai PDF dalam mode itu, dengan flag kata sandi, untuk blok
++   entry .PdfCreatable   kelas `Creatable` di balik `path.create[Pdf]()`
+
+% 1 1 0 0c1954d8a69f6e291572ca2f1f32ff64
+
+@ 0 10 0 188c06147aceb629049c702fcbe7905c
++         `Self` adalah tipe path apa pun yang `Abstractable across Paths to Text`,
++         `Form = Pdf`, `Operand = CreateFlag`, `Grants = Grant.Read & Grant.Write`: blok
++         menyunting dokumen baru yang kosong — sebuah katalog dan pohon halaman kosong, versi
++         1.7 — melalui permukaan tulis yang sama seperti menyunting dokumen yang sudah ada, dan
++         ketika blok kembali, dokumen ditulis secara utuh ke berkas sementara tersembunyi di
++         sebelahnya lalu dipindahkan secara atomik ke target, sehingga kegagalan di tengah jalan
++         tidak meninggalkan apa pun. `CreateFlag.Replace` mengizinkan target yang sudah ada
++         (selain itu `Pdf.Error` dengan `Io`, _the file already exists_), dan
++         `CreateFlag.Parents` membuat direktori induk yang belum ada. Given tingkat atas
++         `pdfCreatable` adalah instansnya.
++     entry #create   menyusun dokumen baru dalam blok dan menuliskannya ke path
+
+@ 0 7 0 1ebbcdbac6f2367710bf4992f7130ca4
++ entry .pdfPathOpenable   memungkinkan sebuah path dibuka sebagai `Pdf`: `path.open[Pdf]()`
++     Given tingkat atas dalam `facsimile.file`, diimpor berdasarkan nama — `import
++     soundness.pdfPathOpenable` — karena `import soundness.*` tidak mengimpor given, dan
++     `Openable` tidak memiliki given cadangan generik, sehingga situs pemanggilan yang melupakannya
++     gagal dikompilasi. Given ini adalah instans `PdfFile.PdfPathOpenable` untuk tipe path apa
++     pun yang `Abstractable across Paths to Text`, dan memerlukan `Tactic[Pdf.Error]`.
++     `PdfFile(path).open()` adalah cakupan yang sama tanpa impor.
+
+% 2 1 0 04d3238b91bd875b06f6ec63fc662c47
+
+% 3 1 0 1fe1207d0be83e001748ebac474bbc70
+
+% 0 1 0 14776516ddba09ab11f7149d0c768fa5
+
+% 1 1 0 1ba07a710056c87018d2304fe87f9276
+
+% 0 1 0 1e1e90f6c681f6f40edfae894b0eec46
+
+% 0 1 0 0f629badb7ab23510f86b17c622f34e0
+
+% 1 1 0 0276b77903df9f5108a1ad7dfee64207
+
+% 2 1 0 1644d04b46aacbe8046a331da2f40155
+
+@ 0 5 0 1d9cd55e7c8be41f07f839aedb038be9
++ entry .pdfDataOpenable   memungkinkan byte di memori dibuka sebagai `Pdf`: `data.open[Pdf]()`
++     Given tingkat atas dalam `facsimile.file`, diimpor berdasarkan nama sebagai `import
++     soundness.pdfDataOpenable`. Instans `PdfFile.PdfDataOpenable`, yang memerlukan
++     `Tactic[Pdf.Error]`; hanya untuk membaca, karena byte di memori tidak memiliki tempat untuk
++     ditulis kembali. `PdfFile(data).open()` adalah cakupan yang sama tanpa impor.
+
+% 2 1 0 1ea65bc1153706d210df653b46ea7166
+
+% 3 1 0 0901f58c0dcb3873121b08bbaa46b5b3
+
+% 0 1 0 0950eca827f6e24f0c364cb02ee6784e
+
+% 1 1 0 1f46ea88d91c375b1a6f77d90809d800
+
+% 3 1 0 1508ada6c7b921b60a7501c4ffa0ff3e
+
+% 0 1 0 0bac349b55aacae51cb7153d6bbf290e
+
+% 1 1 0 1ac44a5ca729a53a10cf7be4606c34a0
+
+% 2 1 0 1c54752e922e1ae01520f5d88aa12c36
+
+@ 0 7 0 1ccc00d6c78ccaa6087e079a8aeab87b
++ entry .pdfCreatable   memungkinkan sebuah path dibuat sebagai `Pdf`: `path.create[Pdf](): doc ?=> …`
++     Given tingkat atas dalam `facsimile.file`, diimpor berdasarkan nama sebagai `import
++     soundness.pdfCreatable`. Instans `PdfFile.PdfCreatable` untuk tipe path apa pun yang
++     `Abstractable across Paths to Text`, yang memerlukan `Tactic[Pdf.Error]`. Blok menerima
++     dokumen baru dengan hak baca-dan-tulis, dan hasilnya ditulis secara utuh, secara atomik,
++     ketika blok kembali; `CreateFlag.Replace` dan `CreateFlag.Parents` mengatur target yang
++     sudah ada dan direktori-direktorinya.
+
+% 2 1 0 136b45bccbec4a5310231eecf3242b00
+
+% 3 1 0 0a58527daad45597099a7f9ea5d9cc08
+
+% 4 1 0 0a7f4878b9de26c508e5932d61cbf376
+
+% 5 1 0 1a6a22c95cc631971de735249a75a13e
+
+% 2 1 0 0a54d12639764dd9099914d66e26e10d
+
+% 3 1 0 0ca9078a2fc2ddca0c01ba94f9438b2f
+
+% 4 1 0 1a6bd2d40cc89bcd17c8d645da24a59a
+
+% 0 1 0 1407125b252b997f1532762c38b92374
+
+% 0 1 0 08f1f4b1076d386d0e8c93af27e17f58
+
+% 0 1 0 0afd9b2531946b0f0393eab867e94bb4
+
+% 0 1 0 0735e44ca7889fcb13680c0ecc055ea0
+
+% 1 1 0 074679851e923e9f0054e101af5552e5

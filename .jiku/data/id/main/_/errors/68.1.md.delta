@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 5 0 066a45536ca421a713061ec17293049a
++ Nomenclature mendefinisikan tipe-tipe serupa `Name` yang diparameterkan oleh sebuah sistem
++ `Nominative`, yang aturannya membatasi nilai yang valid. Ketika sebuah kandidat melanggar suatu
++ aturan, galat ini dilempar dengan membawa `name`, `Rule` yang gagal, dan `parameter` yang
++ menjelaskan keberatan spesifik aturan itu.

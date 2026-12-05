@@ -1,0 +1,1501 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 181208bb8e1b61921cc7c7acca994648
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 070d55ffe2c201b41054fa1f33ee109d
++ info   remote procedure call bertipe: JSON-RPC, gRPC, server-sent events, dan framing pesan
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 1c7c2bc9a8ff39ed0e5eff2b640df3bf
++     _Obligatory_ membuat remote procedure call bertipe di kedua ujungnya. Antarmuka RPC adalah
++     trait biasa yang metode-metodenya membawa anotasi `@rpc`; dari satu definisi itu, sebuah
++     makro menurunkan **dispatcher sisi server** yang merutekan permintaan masuk ke sebuah
++     implementasi, dan **stub klien** yang mengubah setiap pemanggilan metode menjadi pesan
++     transmisi, sehingga kedua sisi tidak dapat berbeda pendapat tentang nama sebuah metode,
++     parameternya, atau hasilnya. Bentuk yang sama melayani dua protokol: JSON-RPC 2.0, yang
++     payload-nya berupa `Json`, dan gRPC di atas HTTP/2, yang payload-nya berupa pesan Protocol
++     Buffers.
+
+@ 0 6 0 1dbb1059ee1924390430dbe049aa6195
++     Di bawah protokol-protokol itu terdapat perpipaan stream pesan. **Framing** memotong stream
++     teks atau byte menjadi pesan-pesannya berdasarkan konvensi yang dinamai sebagai tipe —
++     `LengthPrefix`, `ContentLength`, `CrLf`, `Linefeed`, `CarriageReturn`, `Sse`, atau
++     `Grpc.Framing` — melalui ekstensi `frames` dan typeclass `Framable`; dan sebuah nilai `Sse`
++     adalah satu server-sent event, dengan `Sse.Source` menyimpan buffer berisi event-event itu
++     yang dapat diputar ulang untuk respons `text/event-stream`.
+
+% 2 1 0 015612327cb29c291284fdb7a970c12f
+
+% 3 1 0 132559872a7f5e5818fb6dbe8a86c7a5
+
+% 4 1 0 0d7151a43e6281391a48047847451b79
+
+% 2 1 0 1ffa06cbaa856763054f085afa384185
+
+% 3 1 0 0b661f856c5a2b921b0fb8008f20e69a
+
+% 5 1 0 132d8bcdba6627c8181a0c0895995e55
+
+% 6 1 0 0c61ea64dc5a77780df5e27b1cfc0cfe
+
+% 0 1 0 013ebe4898310f3819572e0bfaa4ae3a
+
+% 0 1 0 1213fec88dccd3e71082ac419383b354
+
+% 0 1 0 04b8d46e97492f07036d83eeac7c021a
+
+% 0 1 0 00592949af9e49521361c8a0d9785094
+
+% 0 1 0 04310b8972df79280e04a912ec3d5cb5
+
+% 1 1 0 1a24ee2fc89b8cb5131cb1c1dbaf58e9
+
+@ 0 11 0 083e8eb353b8b76f02c636f2ef1e373f
++     Metode yang tipe hasilnya `Unit` adalah *notifikasi*: klien mengirimkannya tanpa id dan tidak
++     menunggu respons, dan dispatcher menjawabnya dengan `Unset`. Setiap metode lain adalah
++     permintaan, yang dikorelasikan berdasarkan id. Di sisi pemanggil, `remote[Echo](url)`
++     membuat klien yang mengirim setiap pemanggilan melalui POST ke sebuah URL HTTP sebagai
++     JSON-RPC, dan `client`/`proxy` milik sebuah instans `JsonRpc` membuat klien di atas kanal
++     dua arah berisi pesan `Json`, dan dengan cara inilah language server (`exegesis`), agen
++     (`espionage`), atau sesi MCP (`synesthesia`) berbicara dengan pihak lawannya. Untuk gRPC,
++     `Grpc.remote[Echo](channel, t"echo.Echo")` menurunkan stub di atas sebuah `Grpc.Channel`,
++     yaitu satu koneksi HTTP/2 persisten: metode yang mengembalikan nilai melakukan pemanggilan
++     unary, metode yang mengembalikan `Chain` melakukan pemanggilan server-streaming, dan status
++     selain `Ok` tiba sebagai `Grpc.Error` yang membawa `Grpc.Status` kanonis.
+
+@ 0 6 0 0ec0dd0843a4716b01302a22dfc635ed
++     MCP dibangun di atas bagian JSON-RPC: `Mcp.Server` di `synesthesia` adalah sebuah `JsonRpc`
++     yang `Origin`-nya adalah antarmuka klien, setiap permintaan di-dispatch oleh
++     `JsonRpc.serve`, kesalahan dijawab dengan `JsonRpc.failure`, dan bagian server-ke-klien dari
++     transport HTTP streamable milik MCP adalah `JsonRpc#stream` berisi event `Sse`, yang dilayani
++     sebagai `text/event-stream` oleh `Sse.servable`. Language Server Protocol melakukan hal yang
++     sama di atas stream standar yang di-frame dengan `ContentLength`, dan Agent Client Protocol
++     di atas stream yang di-frame dengan `Linefeed`.
+
+@ 0 1 0 1c2315358367c5db196b18bacc02b83e
++     Pustaka ini dipecah menjadi tiga set sumber:
+
+@ 0 8 0 14a2b4dbc3eef69411310374de5c9b06
++     - `obligatory.core` — typeclass framing `Framable`, ekstensi `frames`, framer
++       `CarriageReturn`, `Linefeed`, `CrLf`, `ContentLength`, dan `LengthPrefix`,
++       `Framing.Error`, anotasi `@rpc` dan `@bare`, serta `Rpc.Error`. Ia dikompilasi untuk JVM,
++       Scala.js, dan Scala Native.
++     - `obligatory.json` — `JsonRpc`, `remote`, dan `Sse`. Hanya JVM, karena ia mencapai HTTP
++       melalui `telekinesis` dan `jacinta.http`.
++     - `obligatory.grpc` — `Grpc` dan `GrpcSessional`, di atas klien HTTP/2 milik `telekinesis`
++       dan Protocol Buffers milik `locomotion`. Hanya JVM.
+
+@ 0 6 0 158d27a12e3f0cd517ad59a949429d74
++     Semuanya diekspor ke payung `soundness`. Pustaka ini tidak memiliki paket pilihan: setiap
++     given berada di objek pendamping subjeknya (`Sse.framable`, `LengthPrefix.framable`,
++     `Grpc.Endpoint.sessional`, …) dan ditemukan melalui cakupan implisit tanpa impor. Yang memang
++     dibutuhkan sebuah contoh adalah `Tactic` untuk galat-galat yang dimunculkan framer atau
++     pemanggilan — setidaknya `import strategies.throwUnsafely` — dan, untuk apa pun di atas
++     sebuah koneksi, cakupan `supervise` yang menyediakan `Monitor` dan `Probate`.
+
+% 0 1 0 0e54dc62de0993661f606bd62a10cbd2
+
+% 0 1 0 1365aa8a54b97c05055e92fedc1cdab9
+
+% 0 1 0 167feb5cd6bc483d136efb95ec0715b4
+
+% 0 1 0 0b41cae943974c7b189767beb31972cd
+
+% 0 1 0 1881221f0f435dab1e42f49ff260cb0d
+
+% 0 1 0 19a86f2751a907bc184a7c7689d338f0
+
+@ 0 1 0 1b963bdf41cc22e9165d8ce4783486b4
++ entry .Framable   typeclass yang memotong stream menjadi frame-frame berdasarkan konvensi yang dinamai
+
+% 1 1 0 108c33e78f4fad9905d4780a6a3eed91
+
+@ 0 5 0 1a0fcea759f6a28c0d3b229e8d420176
++       `element is Framable by frame` adalah bukti bahwa stream berisi `element` (`Text` atau
++       `Data`) dapat dipecah menjadi pesan-pesan berdasarkan konvensi yang dinamai `frame` —
++       `CrLf`, `Linefeed`, `CarriageReturn`, `ContentLength`, `LengthPrefix`, `Sse`, atau
++       `Grpc.Framing` — masing-masing tipe sealed tanpa penghuni yang objek pendampingnya memuat
++       given-nya. Ekstensi `frames` pada `Iterator[element]^` atau `Chain[element]` menerapkannya:
++       `chain.frames[Linefeed]`.
+
+@ 0 3 0 03bf9bfb280592d31e31e506dfd119c0
++       Sebuah framer menyimpan posisinya sendiri dalam sebuah `Cursor` atas input, sehingga batas
++       chunk tidak berarti apa-apa baginya: pesan yang terpecah di tiga chunk, dua pesan dalam satu
++       chunk, dan pesan terakhir tanpa terminator semuanya dikirimkan utuh.
+
+% 2 1 0 18a460d5bae971f003a10610f0dece3d
+
+% 3 1 0 0820af156097af2b068e28e23e66ac20
+
+% 2 1 0 1b4d93f3905c53771b93a5eefdbb2163
+
+% 1 1 0 0593fb8b9162f077138f4bf83319ba50
+
+@ 0 5 0 1b6d56e968886d41186466d5ff82a49e
++       Iterator ber-frame menarik dari inputnya secara lazy dan karena itu menangkapnya, dan juga
++       menangkap framer-nya, karena framer yang dibangun dari `Tactic[Framing.Error]` memunculkan
++       galat melaluinya selama iterasi, bukan di awal. Karena itu, framer yang membutuhkan taktik
++       (`CrLf`, `ContentLength`, `LengthPrefix`, `Grpc.Framing`) membutuhkannya dalam cakupan di
++       tempat `frames` dipanggil; `CarriageReturn`, `Linefeed`, dan `Sse` tidak dapat gagal dan
++       tidak membutuhkannya.
+
+@ 0 2 0 13e4947cf90026c21853b5c8f7fc5fa9
++       Framer buatan pengguna adalah sebuah `new Framable` dengan `Self` dan `Operand` ditetapkan
++       dan `frames` diimplementasikan, paling mudah di atas `Framable.frames` dan sebuah `Cursor`.
+
+% 1 1 0 1161d15563a7b08118800f80dfa65034
+
+% 0 1 0 1dd6c0c49ffa68ea11bebb0c57045d51
+
+@ 0 10 0 151d1f80efa11fae01dd894e8a89f755
++   entry .frames   membungkus thunk yang membaca satu frame, atau `Unset` di akhir, sebagai iterator
++       `Framable.frames[data](frame)` mengubah ekspresi by-name — yang membaca dan mengembalikan
++       frame berikutnya, atau `Unset` begitu input habis — menjadi `murmuration.Iterator[data]`,
++       menyembunyikan buffering satu-langkah-di-depan yang jika tidak akan diduplikasi setiap
++       framer. Thunk itu biasanya menutup atas `Cursor` milik pemanggil, sehingga iterator
++       menangkap thunk itu (`^{frame, caps.any}`). Dengan cara inilah setiap framer dalam pustaka,
++       dan `Sse.framable`, ditulis.
++   entry #frames   pesan-pesan ber-frame dari sebuah stream input, sebagai iterator sekali jalan yang lazy
++       Menerima `Iterator[Self]^` dan mengembalikan `Iterator[Self]^{input, this}` berisi
++       frame-frame-nya. Dipanggil melalui ekstensi `frames`, bukan secara langsung.
+
+@ 0 7 0 087844b8758ab4c119b2a67480d8df69
++ entry .frames   `stream.frames[Convention]`: pesan-pesan sebuah stream, berdasarkan konvensi framing
++     Ekstensi pada `Iterator[element]^` dan pada `Chain[element]`, masing-masing mengembalikan
++     `Iterator[element]` sekali jalan berisi pesan-pesan yang dibatasi oleh given
++     `element is Framable by frame` dalam cakupan. Argumen tipe menamai konvensinya:
++     `frames[LengthPrefix]`, `frames[ContentLength]`, `frames[CrLf]`, `frames[Linefeed]`,
++     `frames[CarriageReturn]`, `frames[Sse]`, atau `frames[Grpc.Framing]`. Receiver-nya
++     dikonsumsi: iterator ber-frame adalah satu-satunya pembaca inputnya.
+
+% 2 1 0 06b70005d6216bfc1b685ebb9b424b34
+
+% 3 1 0 0849c0ec96291db2061795a3552817db
+
+% 4 1 0 183e51cc584faca21eac01113b59b4e5
+
+% 0 1 0 01b5f6639dba21fe1f20e49c40a99bbb
+
+% 0 1 0 15eb285d9fca2ec10ee6c080ec8d094d
+
+% 0 1 0 1e58a159388b44031efbb8368512cd05
+
+% 0 1 0 023cb931f96fda95141d2e790899c1a7
+
+% 0 1 0 065d0b9a3e166d0519488bfec95b27fe
+
+% 0 1 0 1cc021532b1318201fed00172f55f919
+
+% 0 1 0 0db1aa190f7b505008c9f260bf65a481
+
+% 1 1 0 01a49e12abb8679d1156b80bee87d009
+
+@ 0 5 0 1dd966f64245b1100d649aa395b5f562
++     Buktinya bersifat polimorfik terhadap capture: framer yang memunculkan `Framing.Error`
++     (`CrLf`, `ContentLength`, `LengthPrefix`) membutuhkan `Tactic[Framing.Error]` dalam cakupan
++     di lokasi pemanggilan, dan iterator mempertahankannya, sehingga frame yang terpotong atau
++     cacat dimunculkan sebagai galat saat dibaca, bukan saat `frames` dipanggil. Receiver `Chain`
++     adalah cara `.chain` sebuah stream tiba: `stream.chain.frames[Linefeed]` membaca output
++     sebuah subproses baris demi baris.
+
+@ 0 1 0 1babd0165c573a9814f89680cbcee84f
++ entry .Framing   tindakan membatasi pesan-pesan dalam sebuah stream, dan galat ketika tindakan itu gagal
+
+% 1 1 0 09be15ece9c73f1e0208635e611a4398
+
+@ 0 4 0 1e300a53ca06d9c30ec1622bdd04e3ff
++       `Framing` adalah rumah bagi `Framing.Error`, galat yang dimunculkan setiap framer pada stream
++       yang tidak dapat di-deframe-nya. Ia dinamai berdasarkan tindakannya, bukan frame-nya —
++       obligatory tidak memiliki tipe `Frame` — dan berbeda dari `Grpc.Framing`, konvensi pesan
++       gRPC, yang justru memunculkan `Grpc.Error`.
+
+% 1 1 0 1fe94366cf0a3bd90279c3da40d3cf09
+
+@ 0 1 0 139a09562dc763c50f78024b60a2ef88
++   entry .Error   dimunculkan ketika sebuah stream tidak dapat dipecah menjadi frame: galat `↯/s.112.2`
+
+% 1 1 0 1c36b3769c5a6a2c1208ab9797e3629e
+
+@ 0 10 0 1ceb0c9c4da34359118163e0dac34ee2
++         Galat `↯/s.112.2`: _could not deframe the message because `reason`_. Dimunculkan, melalui
++         `Tactic[Framing.Error]` yang ditangkap given framer, saat iterator ber-frame dibaca.
++         `reason` menyatakan apa yang salah: `ShortRead` ketika input berakhir di dalam sebuah frame
++         (`LengthPrefix` dengan byte lebih sedikit daripada yang dijanjikan header-nya,
++         `ContentLength` dengan header atau body yang terpotong); `MissingLineFeed` ketika `CrLf`
++         menjumpai carriage return yang tidak diikuti line feed; `MalformedLength` ketika nilai
++         header `Content-Length` tidak ada atau bukan angka; dan `UnknownHeader`, yang dicadangkan
++         untuk header yang ditolak protokol (`ContentLength` saat ini melewati header yang tidak
++         dikenali alih-alih memunculkannya).
++     entry .Reason   mengapa sebuah frame tidak dapat dibaca
++         Nomornya adalah nomor detail galat:
+
+% 3 1 0 1c3c8fa4c76c609a0d18d6510c3500ea
+
+% 4 1 0 1297d7099dcfda7a0a7b581815043b00
+
+@ 5 3 0 09cbb2932ef5fca603e49f5b8b313bf0
++         column  Kode
++         column  Pesan
++         column  Catatan
+
+% 0 1 0 11796bcc7d5d8c520121e216d8978bc2
+
+% 0 1 0 034859d340cb4ade170b3284c11ed730
+
+% 0 1 0 15d463aa4ad64116093fbc505de801ef
+
+% 0 1 0 1fd7fadf16bedcc9053ea7055f1446fb
+
+% 1 1 0 148107bd6dcc8c9a0112a186534afb90
+
+@ 0 2 0 158be23c86b4a36e1bb2d1e663321064
++     entry .communicable   menampilkan setiap `Framing.Error.Reason` sebagai pesannya
++     entry #reason   mengapa frame tidak dapat dibaca
+
+@ 0 1 0 0bbf2d9308ed84b31e5240cf80c9d93d
++ entry .CarriageReturn   konvensi framing untuk baris yang diakhiri carriage return saja
+
+% 1 1 0 078ec04105f20d4b0b1fd469996c8dfa
+
+@ 0 4 0 1c7f40b4b208acef07bcf1a7ebf9e186
++       Tipe sealed yang menamai konvensi yang diterapkan `frames[CarriageReturn]` pada stream
++       `Text`: setiap frame adalah teks sebelum sebuah `\r`, yang dikonsumsi; fragmen terakhir tanpa
++       terminator dihasilkan apa adanya, dan input kosong tidak menghasilkan apa pun. Konvensi ini
++       tidak dapat gagal, sehingga tidak dibutuhkan taktik.
+
+% 2 1 0 0298ff36abb9ba081479d017ca09eaaa
+
+% 3 1 0 0777e5f6bc4a4abd1157544c184d1034
+
+% 0 1 0 00631730011a71e0113468695aabb6fc
+
+% 1 1 0 066ccff8352fe2f805ef26ec4424a6e8
+
+@ 0 1 0 02fe9d6a8f861c081ed66768bb581b78
++   entry .framable   given `Text is Framable by CarriageReturn`, dalam cakupan implisit
+
+@ 0 1 0 04012cb8a6f8a69f0477655b24bccb8b
++ entry .Linefeed   konvensi framing untuk baris yang diakhiri line feed, untuk teks atau byte
+
+% 1 1 0 0ae959a21ef497bc0a629612a128a40a
+
+@ 0 7 0 09600fcc02aa7572135feb3863a0418b
++       Tipe sealed yang menamai konvensi yang diterapkan `frames[Linefeed]`: setiap frame adalah
++       konten sebelum sebuah `\n`, yang dikonsumsi; fragmen terakhir tanpa terminator dihasilkan
++       apa adanya, dan baris kosong dipertahankan sebagai frame kosong. Ia tidak dapat gagal,
++       sehingga tidak dibutuhkan taktik. Dua given melayaninya: `.framable` untuk stream `Text`,
++       dan `.framableData` untuk stream `Data`, yang memecah pada byte mentah sebelum dekode teks
++       apa pun, sehingga konten UTF-8 multi-byte lolos utuh — bentuk JSON yang dibatasi baris baru
++       di atas stream biner, seperti yang dipakai Agent Client Protocol.
+
+% 2 1 0 1ddb909287e34a24068906f4b2de7907
+
+% 3 1 0 03286c1085f3f5830ef47661d026cfd6
+
+% 1 1 0 1b393a49198909460836d728f5136ee6
+
+% 2 1 0 10176be1a29bef310dd4ade131ced455
+
+% 0 1 0 1dcb0ec8498407de1ad9c1c0359b3e82
+
+% 1 1 0 14f0f7ab1953ffe71084f3cf54855173
+
+@ 0 8 0 0f0790dcc5dec5710c16ed0b91f15530
++       Framer byte membaca stream *langsung*, seperti output sebuah subproses: ia mengonsumsi
++       terminator dengan `advance()` kursor yang tidak mengisi ulang, sehingga baris yang berakhir
++       tepat di ujung chunk-nya dikirimkan seketika alih-alih memblokir untuk menunggu byte
++       sesudahnya; pengisian ulang dibayar di awal baris berikutnya.
++   entry .framable   given `Text is Framable by Linefeed`, dalam cakupan implisit
++   entry .framableData   given `Data is Framable by Linefeed`: memecah byte pada byte `\n` mentah
++       Dalam cakupan implisit. Memecah pada byte 10 sebelum dekode apa pun, sehingga konten UTF-8
++       tidak pernah terpotong di dalam sebuah karakter; fragmen terakhir tanpa terminator
++       dihasilkan apa adanya.
+
+@ 0 1 0 17fe30b1c214248c1b6ff1749950291f
++ entry .CrLf   konvensi framing untuk baris yang diakhiri carriage return dan line feed
+
+% 1 1 0 145b73a8f2d31a420f13a01e7116401d
+
+@ 0 5 0 1225fd68cb998476114a18d3716f9252
++       Tipe sealed yang menamai konvensi yang diterapkan `frames[CrLf]` pada stream `Text`: setiap
++       frame adalah teks sebelum `\r\n`, yang keduanya dikonsumsi; fragmen terakhir tanpa
++       terminator dihasilkan apa adanya. `\r` yang tidak diikuti `\n` adalah pelanggaran protokol,
++       yang dimunculkan sebagai `Framing.Error(MissingLineFeed)`, sehingga given ini membutuhkan
++       `Tactic[Framing.Error]` dalam cakupan, yang dipertahankan iterator ber-frame.
+
+% 2 1 0 13bb1301c9ebd10e0e3c6a1a1050cb66
+
+% 3 1 0 0cff337c002748960aabfaefdaa297b8
+
+% 4 1 0 14e7256774cea5be1d1f68c45dacc42f
+
+% 0 1 0 069ea1b5866efff318cc4c0befbdfe54
+
+% 1 1 0 075c88c381e2292b177e401f68c30cca
+
+@ 0 1 0 143c8c0972368e7c17a0d7ea444cad25
++   entry .framable   given `Text is Framable by CrLf`; membutuhkan `Tactic[Framing.Error]`
+
+@ 0 1 0 1523faff4a6928d50572924633f33720
++ entry .ContentLength   konvensi framing berupa blok header `Content-Length` sebelum setiap body
+
+% 1 1 0 0e3564d90561628213cb367d3305221f
+
+@ 0 9 0 07743c53ea38d30f0de59a4de2dd5ed4
++       Tipe sealed yang menamai konvensi yang diterapkan `frames[ContentLength]` pada stream
++       `Data`: protokol dasar Language Server Protocol, dan framing bergaya HTTP yang menjadi
++       asalnya. Setiap pesan adalah blok header `Name: value`, masing-masing diakhiri `\r\n`, satu
++       `\r\n` kosong, lalu tepat `Content-Length` byte body, yang dihasilkan sebagai `Data`.
++       Hitungannya adalah *byte*, sebagaimana didefinisikan spesifikasinya, itulah sebabnya framer
++       ini bekerja pada `Data` dan menyerahkan dekode teks kepada pemanggil: menghitung karakter
++       hanya bertepatan dengan byte untuk ASCII dan merusak stream pada body UTF-8 multi-byte mana
++       pun. Nama header dicocokkan tanpa membedakan huruf besar dan kecil, dan header selain
++       `Content-Length` (misalnya `Content-Type`) dilewati.
+
+% 2 1 0 12d0a87f9f42272a1583d40fa735ae87
+
+% 3 1 0 1fa412d765958ac61805e5e43688afce
+
+% 4 1 0 13c90b87718f2d0c180b383b5c3384a7
+
+% 1 1 0 1f0d33ac9029de9b05c44d6992611c68
+
+% 0 1 0 07c9c22a5b80d5610c7ad5c18f49bcd9
+
+% 0 1 0 02b8a43376fc7ecf1033350b03ec4b74
+
+% 1 1 0 1a80d556dd2fa8b5188b88335729d612
+
+@ 0 4 0 176c00c3065130ed1bde4285f93eea5c
++       Blok header tanpa `Content-Length` numerik memunculkan `Framing.Error(MalformedLength)`, dan
++       input yang berakhir di dalam header atau body memunculkan `Framing.Error(ShortRead)`,
++       sehingga given ini membutuhkan `Tactic[Framing.Error]`, yang dipertahankan iterator
++       ber-frame.
++   entry .framable   given `Data is Framable by ContentLength`; membutuhkan `Tactic[Framing.Error]`
+
+@ 0 1 0 0a7109e13fd0afc807add075fbc7be84
++ entry .LengthPrefix   konvensi framing berupa panjang big-endian empat byte sebelum setiap rekaman
+
+% 1 1 0 11c65d5cd27b3fc40974977d13b338ba
+
+@ 0 4 0 0a940ac6b9664a741585c08cf9ed346c
++       Tipe sealed yang menamai konvensi yang diterapkan `frames[LengthPrefix]` pada stream `Data`:
++       setiap rekaman adalah empat byte panjang big-endian, lalu byte sebanyak itu, yang dihasilkan
++       sebagai `Data`. `.encode` adalah bagian penulisnya, yang memberi prefiks pada satu rekaman
++       untuk transmisi, sehingga stream ber-frame dapat dihasilkan sekaligus dibaca; sebuah
++       `Duplex` yang membawa pesan BinTEL di-frame dengan cara ini.
+
+% 2 1 0 0aff3c7c5f6f01bf0e48b3b1e5726bcd
+
+% 3 1 0 0c986d8620d0a681122a52d0e5e42a6f
+
+% 4 1 0 1d4791f9b022020e18c3ab1be9c1c971
+
+% 0 1 0 0a0df8633f29cc450b2ccc10b306f5c1
+
+% 0 1 0 0696122e1252c0ac074a8c983264a0da
+
+% 1 1 0 171d55f7c5cc4b0701b91bfcf6509e05
+
+@ 0 9 0 10d338907f73322e10331fc1971abc6b
++       Input yang berakhir di dalam header atau rekaman memunculkan `Framing.Error(ShortRead)`,
++       sehingga given ini membutuhkan `Tactic[Framing.Error]`, yang dipertahankan iterator
++       ber-frame. Panjang dibaca dengan setiap byte di-mask sebelum digeser, sehingga rekaman
++       sepanjang 128 byte atau lebih, atau lebih panjang dari 32767, di-frame dengan benar meskipun
++       byte `Data` bertanda.
++   entry .encode   memberi prefiks pada satu rekaman berupa panjangnya sebagai empat byte big-endian
++       `LengthPrefix.encode(record)` adalah `Data` berisi header empat byte diikuti rekaman itu:
++       kebalikan dari `.framable`, dan yang dipanggil penulis stream berprefiks panjang untuk
++       setiap rekaman.
++   entry .framable   given `Data is Framable by LengthPrefix`; membutuhkan `Tactic[Framing.Error]`
+
+@ 0 1 0 05a129c020ddf4061d986bf87d83207c
++ entry .Associable   typeclass yang memasangkan nilai sesi dengan respons yang diaturnya
+
+% 1 1 0 04b614026f4b238414125379cf0eced0
+
+@ 0 7 0 096888983312d0fb13804c53e878f325
++       `Self is Associable by Operand to Target`: `association(operand)` membuat nilai sesi dari
++       sebuah operand, dan `associate(session)(response)` melekatkan sesi itu pada respons bertipe
++       `Target`. Ini adalah hook untuk transport yang harus menandai setiap respons dengan sesi
++       tempat respons itu berada (seperti MCP menandai respons dengan header id sesinya); pustaka
++       ini mendeklarasikan typeclass-nya tanpa instans apa pun.
++   entry #association   membuat nilai sesi `Self` dari sebuah `Operand`
++   entry #associate   melekatkan sesi pada respons `Target`, mengembalikan respons yang telah ditandai
+
+@ 0 1 0 1fcc2ee040324fc21a2c040a184a99bf
++ entry .Rpc   rumah bagi `Rpc.Error`, kegagalan generik sebuah pemanggilan remote
+
+% 1 1 0 01cb95cdccd2f97907487bea39354f38
+
+@ 0 7 0 10facd6a3377f8540a4eb121f2bd9f44
++       Objek ini hanya memuat `Rpc.Error`. Kegagalan spesifik protokol adalah `JsonRpc.Error` dan
++       `Grpc.Error`, masing-masing membawa apa yang dilaporkan format transmisinya; `Rpc.Error`
++       hanya menyatakan bahwa sebuah pemanggilan gagal.
++   entry .Error   dimunculkan ketika remote procedure call gagal: galat `↯/s.112.8`
++       Galat `↯/s.112.8`: _the remote procedure call failed_. Kegagalan generik tanpa detail, untuk
++       transport yang tidak dapat menyampaikan lebih banyak; `JsonRpc.Error` dan `Grpc.Error`
++       membawa kode dan pesan dari pihak lawan.
+
+@ 0 9 0 0d716715d1ba21000fcb9695e7ba4222
++ entry .rpc   anotasi `@rpc`: menandai metode sebuah antarmuka sebagai remote procedure
++     `@rpc def call(request: Ping): Pong` mendeklarasikan bahwa `call` adalah metode yang diekspos
++     protokol. `JsonRpc.serve`, `JsonRpc#proxy`, `remote`, dan `Grpc.remote` masing-masing membaca
++     metode-metode `@rpc` sebuah antarmuka (termasuk yang diwarisinya) dan mengabaikan setiap
++     anggota lain. Nama metode adalah nama metode transmisi — nama JSON-RPC yang mengandung garis
++     miring ditulis sebagai identifier dengan backquote, `` @rpc def `prompts/list`(…) `` — nama
++     parameternya adalah anggota-anggota objek `params` JSON-RPC, dan hasil `Unit` menandai
++     notifikasi, yang tidak mengharapkan respons. Metode gRPC `@rpc` menerima tepat satu pesan
++     permintaan. Anotasi ini dideklarasikan dalam objek `annotations` dan diekspor.
+
+@ 0 7 0 139481e33424ec0f045021d30a1e0b69
++ entry .bare   anotasi `@bare`: parameter JSON-RPC yang merupakan seluruh nilai `params`
++     Menandai satu parameter metode `@rpc` sebagai didekode dari seluruh nilai `params`, alih-alih
++     dari field bernama sama dalam objek `params`; sisi klien juga mengirimkannya sebagai seluruh
++     `params`. Untuk protokol transmisi yang `params`-nya adalah objek polos yang didekode
++     langsung menjadi satu tipe, seperti keluarga `*/resolve` milik LSP. Sebuah metode boleh
++     mendeklarasikan paling banyak satu parameter `@bare`: yang kedua adalah galat kompilasi di
++     `JsonRpc#proxy`. Anotasi ini dideklarasikan dalam objek `annotations` dan diekspor.
+
+@ 0 1 0 1d044ad1bde91951017d95654230d3a4
++ entry .annotations   rumah bagi anotasi `@rpc` dan `@bare`
+
+% 1 1 0 04e621464944ac1d0dbae72c8fea6bab
+
+@ 0 6 0 18b13a364ca9125313fe077762449a3a
++       Kedua anotasi dideklarasikan di sini, alih-alih di tingkat atas paket, agar `rpc` tidak
++       berbagi nama classfile dengan `Rpc` pada sistem berkas yang tidak membedakan huruf besar
++       dan kecil; keduanya diekspor ke `obligatory` dan payung `soundness`, sehingga `@rpc` dan
++       `@bare` ditulis tanpa kualifikasi.
++   entry .rpc   menandai metode sebuah antarmuka sebagai remote procedure; lihat `obligatory.rpc`
++   entry .bare   menandai parameter sebagai seluruh nilai `params` JSON-RPC; lihat `obligatory.bare`
+
+@ 0 1 0 19faf76ab9d192e21602b758de2cc4ec
++ entry .JsonRpc   JSON-RPC 2.0: dispatcher dan stub klien yang diturunkan dari antarmuka `@rpc`, di atas HTTP atau sebuah kanal
+
+% 1 1 0 10e729884a2f28f706b99cdb15d0bdf6
+
+@ 0 9 0 100547103a84178a0d45aef4ceb95b80
++       `JsonRpc` adalah dua hal. Sebagai **objek**, ia adalah perangkat JSON-RPC 2.0: `.serve`
++       menurunkan dispatcher dari antarmuka berisi metode-metode `@rpc`, `.Request`, `.Response`,
++       dan `.Failure` adalah tiga bentuk pesan, `.failure` menulis respons galat yang sesuai
++       spesifikasi, dan `.call`, `.request`, `.notification`, `.outcome`, serta `.answer` adalah
++       mesin korelasi yang menjadi bahan pembangun sebuah klien. Sebagai **trait**, ia adalah
++       koneksi dua arah: kelas protokol memperluas `JsonRpc`, menamai antarmuka pihak lawan sebagai
++       `Origin`-nya, dan mendapatkan `#client` (stub dari antarmuka itu yang pemanggilannya
++       diantrekan pada kanal keluar koneksi), `#put` untuk pesan-pesannya sendiri, dan
++       `#outgoing` atau `#stream` untuk dikuras oleh transport.
+
+% 2 1 0 0db83e3c081630d708d386d561e0f4ba
+
+% 3 1 0 1ec53f5a1e6e7f15180b7fe982065482
+
+@ 0 1 0 19f00fc56b7e1d6a101a839d14860dd9
++         label Antarmuka berisi metode-metode remote
+
+% 1 1 0 13690aa4d70db9e10c5f6a31ea8f2921
+
+% 2 1 0 1b1589ee76c0abea001652545b8dc6b7
+
+% 3 1 0 0675ef31a7918d1e1b60971d251f4a81
+
+% 5 1 0 0c060c4a10f41ede0a3b241202f7814f
+
+% 6 1 0 1546347dc8c2565516ac4f788c8b3b8a
+
+% 8 1 0 1ea87b2e5f464f780d5e138bf3418197
+
+% 9 1 0 0620400443b9f1740462d8debe2b0e0a
+
+% 10 1 0 00650472f2900278017638622f5adf8b
+
+% 1 1 0 0bb48eb5e71a55341b767ae7f3520dbc
+
+@ 0 1 0 055d6e13f5e9df1a07dbb596f81b1737
++         label Sebuah implementasi menjadi dispatcher
+
+% 1 1 0 138be5bc30dd9d500434de6f573f7d7f
+
+% 2 1 0 1681facef18cf0180b2860514f592259
+
+% 3 1 0 1a58f390ee70c42f1bedeb19f853e252
+
+% 5 1 0 1bf366614e795f590bd14bbf74bb6806
+
+% 6 1 0 05ca2187a28cf6ba0d678a83242c336b
+
+% 8 1 0 1e44939d967c2f151e360de9585af0c1
+
+% 9 1 0 0116c057fd18963412c339a23c41f359
+
+% 10 1 0 10a6d7284ee4386a191080caa4e2d409
+
+% 12 1 0 1b7882cb29ef584a1e7e0da6eacf6791
+
+% 13 1 0 18ec0852909802dc08b508626035c163
+
+% 14 1 0 0db0248dd44505961fcf0e9deb21378f
+
+% 16 1 0 0c242aa1a146b26b0248d7c1ae3c36cc
+
+% 1 1 0 0e70b1634f9ae4d41967b9d534d1eb56
+
+@ 0 1 0 13358fb0d50226431007c0fb017ed1a5
++         label Sebuah permintaan di-dispatch dan dijawab
+
+% 1 1 0 08ba1c16f02716f612d916a72e7b97f1
+
+% 2 1 0 074c372185377a6e15ee9629b5da19af
+
+% 3 1 0 0329e129353c85f117785c496252b812
+
+% 5 1 0 132b2f53e6429db7077938ec6b2cf535
+
+% 6 1 0 1020a08e5c174dda15d988de9f92e6c4
+
+% 8 1 0 072edcfa8dfd56440d895fc60b1255b8
+
+% 9 1 0 0555ae8e481926b2007e2b67d05e9b36
+
+% 10 1 0 17c24bc6b92ac47418d430d00355e8dd
+
+% 12 1 0 00655c9947ea301a1c9fcaa52c205277
+
+% 13 1 0 064b36dce536da9f1076b4e2f67af13c
+
+% 14 1 0 0e33462a49921d4c01b8512269c6017a
+
+% 16 1 0 06c85035b36c3f2518ff2ce16b927483
+
+% 18 1 0 040ed28eff949d7a00a284bfa126bb78
+
+% 19 1 0 04ecaf2166d6cf35121424256a561f3d
+
+% 1 1 0 0dc25ea83d18f7141e8ac4e88257fa30
+
+@ 0 1 0 1744e19c8efc76a9184f52b1a43747d9
++         label Sebuah notifikasi di-dispatch dan tidak menghasilkan respons
+
+% 1 1 0 06fa76c6e0bceb9c16b1c23bdb9be86d
+
+% 2 1 0 19c817a9961e6d3715385de9c2f257f7
+
+% 3 1 0 102fdd4cce2a3bac02c84f90219ae827
+
+% 5 1 0 100497d4bbe62c921c20a1110edb48b4
+
+% 6 1 0 00483a5ba51032a410941373b6b23428
+
+% 8 1 0 1aabdd5731aa9b0e1ffe996c572b9bd1
+
+% 9 1 0 1156ae00bfd102ea170b1a2414ac2e62
+
+% 10 1 0 04cea3dda559cb4212c064afbf214849
+
+% 12 1 0 1cfb5a5bc9446bab1b28f29880f9ade8
+
+% 13 1 0 02f9078c2b7d0e2f1d5cc133e59996b6
+
+% 14 1 0 0fbb6328248dbf8c0a24006f067a7112
+
+% 16 1 0 15337713bc8046a5143593773f3abafd
+
+% 18 1 0 13ffc29b9e0510c50bd91a792915f796
+
+% 19 1 0 13a5fbb607069965184f999db45bdcc9
+
+% 0 1 0 0ffaa65478b8c361061cd4b3752949bc
+
+% 0 1 0 0ecc3830f3a0f2c90fa7c9eca7845c6c
+
+% 1 1 0 1eb86a172aaf360b126cbe5d26fccc80
+
+% 2 1 0 09dbeed81ab7a3091f2a8f87847a3e1a
+
+@ 0 10 0 116ab51a463d8ae51535f608b215d9da
++       Parameter-parameter sebuah metode adalah anggota-anggota objek `params` permintaan,
++       berdasarkan nama, masing-masing didekode dengan `Json.Decodable` milik tipenya; parameter
++       `@bare` justru merupakan seluruh nilai `params`. Hasilnya dikodekan dengan `Encodable in Json`
++       milik tipenya dan dibungkus dalam sebuah `Response` yang menggemakan id permintaan. Metode
++       yang mengembalikan `Unit` adalah notifikasi, yang dijawab dengan `Unset`. Permintaan yang
++       metodenya tidak dideklarasikan antarmuka melempar `JsonRpc.Error(UnknownMethod)`, dan
++       permintaan yang parameternya tidak dapat didekode melempar `Json.Error`, masing-masing untuk
++       ditangkap perulangan penyaji dan dijawab dengan `.failure` (`-32601` dan `-32602` dalam
++       kosakata spesifikasi). Pesan tanpa anggota `method` adalah respons, yang dirutekan dispatcher
++       ke `.answer` dan untuknya dikembalikan `Unset`, sehingga satu dispatcher dapat membaca stream
++       dua arah.
+
+@ 0 5 0 109459591e7dc8e91fae36a927744ca9
++       Dispatcher menutup atas implementasi saja dan hanya mempertahankan kapabilitas yang tahan
++       lama, sehingga ia dapat dipanggil dari sebuah tugas. Setiap ekspansi `.serve` meng-inline
++       codec pembawa skema untuk setiap metode, dan antarmuka yang sangat besar — milik Language
++       Server Protocol — dapat melampaui constant pool per kelas milik JVM: pecah antarmuka itu ke
++       beberapa trait, turunkan satu dispatcher per trait, dan rutekan berdasarkan `.methods`.
+
+@ 0 9 0 0d9c29af31ab5f90124041b915c47456
++       **Di atas HTTP.** `remote[Echo](url)` adalah klien untuk dispatcher yang dipasang di balik
++       sebuah rute HTTP: setiap pemanggilan mengirim `Request` ke URL itu melalui POST dan mendekode
++       `Response`-nya. **Di atas sebuah kanal.** Untuk koneksi dua arah yang berumur panjang —
++       stream standar yang di-frame dengan `ContentLength` atau `Linefeed`, sebuah socket, atau sesi
++       MCP — sebuah kelas memperluas trait `JsonRpc`, dan penulis transport menguras `#outgoing`
++       sementara pembacanya mengumpankan setiap dokumen masuk ke dispatcher. `Mcp.Server` milik
++       `synesthesia` adalah kelas seperti itu, dengan `Origin = Mcp.Client`: `serve`-nya
++       men-dispatch setiap permintaan POST melalui `.serve`, menjawab kesalahan dengan `.failure`,
++       dan men-stream `#stream` berisi event `Sse` kembali sebagai `text/event-stream`.
+
+% 0 1 0 1aaa155934d22d05151c5a8122692d3d
+
+% 1 1 0 0ac2c0e0c878a05d061ae7ccab3997df
+
+% 0 1 0 110d2606f44d246f1e9e78d92f9d1828
+
+% 0 1 0 091bece190e186611d4880daa5fe867a
+
+@ 0 6 0 1f2fd76ef3a6aab10cf148cd684f06c2
++   entry .serve   menurunkan dispatcher, `Json => Optional[Json]`, dari implementasi sebuah antarmuka
++       `JsonRpc.serve[Interface](implementation)` adalah makro yang membaca metode-metode `@rpc`
++       dari `Interface` dan mengembalikan fungsi dari dokumen permintaan ke dokumen responsnya —
++       `Unset` untuk notifikasi, atau untuk respons yang dirutekan ke `.answer`. Tipe hasilnya
++       adalah `Json ->{caps.any.only[Durable]} Optional[Json]`: dispatcher hanya mempertahankan
++       kapabilitas yang tahan lama dan implementasinya, sehingga ia dapat dipegang oleh sebuah
++       tugas.
+
+@ 0 13 0 1d38c97fd74e9f541f2d4f91d6e6e4d1
++       Makro ini membutuhkan `Encodable in Json` untuk tipe hasil setiap metode di lokasi ekspansi
++       — jika tidak ada, terjadi galat kompilasi yang menamai metode itu — dan men-summon
++       `Json.Decodable` setiap parameter di dalam dispatcher yang dihasilkan di bawah taktik per
++       pemanggilan, sehingga decoder yang tidak ada dilaporkan oleh pesan "no given instance" milik
++       kompiler sendiri di lokasi `serve`. Metode yang tidak dikenal dilempar sebagai
++       `JsonRpc.Error(UnknownMethod)` dan parameter yang tidak dapat didekode sebagai `Json.Error`,
++       untuk ditangkap perulangan penyaji dan dijawab dengan `.failure`; tidak dibutuhkan taktik di
++       lokasi ekspansi.
++   entry .methods   nama-nama metode `@rpc` sebuah antarmuka, untuk perutean di antara beberapa dispatcher
++       `JsonRpc.methods[Interface]` adalah sebuah `List[Text]` berisi nama-nama metode `@rpc`
++       antarmuka itu, termasuk yang diwarisi. Protokol yang terlalu besar untuk satu kelas
++       dispatcher menurunkan satu dispatcher dengan `.serve` per sub-antarmuka dan merutekan setiap
++       permintaan ke dispatcher yang `methods`-nya memuat `method` permintaan itu; `exegesis`
++       melakukan hal ini untuk tujuh kelompok metode LSP.
++   entry .Request   dokumen permintaan atau notifikasi JSON-RPC, sebagai nilai
+
+% 1 1 0 119f365b3c97037d0c7d70c57fee948d
+
+@ 0 14 0 1a2f4a0468568c43140558daafc8bfd5
++         `Request(jsonrpc, method, params, id)`: versi `jsonrpc` (`"2.0"`), nama `method`, dokumen
++         `params`, dan `id`, yang bernilai `Unset` untuk notifikasi. `.decodable` milik objek
++         pendamping membacanya dari sebuah `Json`, sehingga `safely(json.as[JsonRpc.Request])`
++         membedakan permintaan dari respons — respons tidak memiliki anggota `method` dan gagal
++         didekode — dan `json.as[JsonRpc.Request].id` adalah id yang digemakan dalam sebuah
++         kegagalan.
++     entry .decodable   given `JsonRpc.Request is Json.Decodable`, dalam cakupan implisit
++         Jangkar derivasi murni yang melempar eksepsi: ia melempar `Json.Error` alih-alih
++         memunculkannya melalui taktik bercakupan, sehingga ia dapat di-summon di dalam `safely`
++         tanpa summon itu menangkap taktiknya.
++     entry #jsonrpc   versi protokol, `"2.0"`
++     entry #method   nama metode
++     entry #params   parameter-parameternya: objek berisi anggota bernama, atau nilai polos untuk parameter `@bare`
++     entry #id   id korelasi, atau `Unset` untuk notifikasi
++   entry .Response   dokumen respons JSON-RPC yang berhasil, sebagai nilai
+
+% 1 1 0 03a01275090517001144b0fc008b54a3
+
+@ 0 8 0 0e4c8a077b33842904e2e925022f08ec
++         `Response(jsonrpc, result, id)`: versi, `result` yang telah dikodekan, dan `id` permintaan
++         yang dijawabnya. `JsonRpc.serve` membangun satu untuk setiap permintaan yang di-dispatch-nya;
++         protokol yang menjawab permintaan sendiri (misalnya sebuah proksi) membangunnya dengan
++         `JsonRpc.Response("2.0", result, id).in[Json]`. Kesalahan bukanlah `Response` melainkan dokumen `JsonRpc.failure`.
++     entry #jsonrpc   versi protokol, `"2.0"`
++     entry #result   hasil metode yang telah dikodekan
++     entry #id   id permintaan yang dijawab
++   entry .Failure   anggota `error` dari respons galat JSON-RPC: kode, pesan, dan data opsional
+
+% 1 1 0 0268f6e5d42442e1049b4ba0f5199057
+
+@ 0 3 0 0be9437a7dbb3a7113159504162ce501
++         `Failure(code, message, data)` adalah objek yang diletakkan pihak lawan yang patuh dalam
++         anggota `error` sebuah respons sebagai pengganti `result`. Kode-kodenya adalah milik
++         spesifikasi, dan sebuah protokol boleh mendefinisikan kodenya sendiri di luar itu:
+
+% 2 1 0 09c9e296603c81631f8fd7dfc680d35f
+
+@ 0 7 0 18d5442eaa9195d4010510e9815680bc
++         column  Kode
++         column  Makna
++         row  -32700  JSON tidak dapat diurai
++         row  -32600  permintaan tidak valid
++         row  -32601  metode tidak dikenal
++         row  -32602  parameter tidak valid
++         row  -32603  galat internal
+
+% 1 1 0 0d90478489faa4831b5abe5d2f89db91
+
+@ 0 15 0 13affb388a77135c1e245c11675065db
++         `JsonRpc.failure` membangun seluruh dokumen respons di sekeliling satu objek seperti itu;
++         `JsonRpc.answer` membacanya kembali dari sebuah respons dan menyerahkannya kepada
++         `JsonRpc.receiveFailure`, tempat `JsonRpc.outcome` mengubahnya menjadi
++         `JsonRpc.Error(Failed)` yang membawa kode dan pesannya.
++     entry .decodable   given `JsonRpc.Failure is Json.Decodable`, dalam cakupan implisit
++         Jangkar derivasi murni yang melempar eksepsi, seperti `JsonRpc.Request.decodable`, sehingga
++         `safely(json.error.as[JsonRpc.Failure])` berfungsi di lokasi penggunaan.
++     entry #code   kode galat numerik
++     entry #message   pesan galat yang dapat dibaca manusia
++     entry #data   detail lebih lanjut yang dilampirkan pihak lawan, atau `Unset`
++   entry .failure   dokumen respons galat yang benar menurut spesifikasi, menggemakan id permintaan yang gagal
++       `JsonRpc.failure(code, message, id)` adalah `Json` dari sebuah respons galat: kesalahannya
++       dibawa dalam anggota `error` sebagai `.Failure`, tidak ada anggota `result`, dan `id`
++       menggemakan id permintaan yang gagal — sebagai `null` JSON eksplisit, sebagaimana diwajibkan
++       spesifikasi, ketika id dihilangkan karena permintaan tidak dapat diurai dan id-nya tidak
++       dapat diketahui.
+
+% 2 1 0 18f43889d06676750883b59caee3e19e
+
+% 3 1 0 11e28b841bb1aa79024bb5d80384bf40
+
+% 0 1 0 10d6f7e0646a3ed70876a012b19a9826
+
+% 0 1 0 1bde9bbbacc964b11cad4d18135dab71
+
+% 1 1 0 13903722b44c908413f40a303d08c76c
+
+@ 0 46 0 1660d5f84df6337f1e47753ea2096121
++   entry .notification   mengirim notifikasi, ke kanal `JsonRpc` atau melalui POST ke URL HTTP
++       Dua overload, masing-masing mengirim `Request` tanpa id dan mengembalikan
++       `Promise[Unit]` yang sudah dipenuhi, karena notifikasi tidak mengharapkan jawaban.
++       `JsonRpc.notification(target: JsonRpc, method, payload)` menaruh dokumen di kanal keluar
++       milik target. `JsonRpc.notification(url: HttpUrl, method, payload)` mengirimkannya
++       melalui POST ke URL dan membuang responsnya; overload ini memerlukan `Monitor`,
++       `Probate`, dan `Online` dalam cakupan, dan kegagalan koneksi, HTTP, tipe media, atau
++       pemotongan diabaikan, karena pengiriman notifikasi tidak dikonfirmasi. Stub klien `@rpc`
++       memanggil keduanya untuk metode `Unit`.
++   entry .call   mengirim permintaan di kanal `JsonRpc` dan mengembalikan panggilan `Pending` untuk ditunggu
++       `JsonRpc.call(target, method, payload)` membuat id UUID, mendaftarkan sebuah promise
++       di bawahnya, menaruh `Request` di kanal keluar milik target, dan mengembalikan pasangan
++       `.Pending` berisi id dan promise. `.outcome` menunggunya; `.answer` memenuhi atau
++       membatalkannya ketika respons tiba. Id disimpan karena respons galat tidak dapat
++       memenuhi promise dan harus dicocokkan kembali ke pemanggil melalui id.
++   entry .request   mengirim permintaan, di kanal `JsonRpc` atau melalui POST ke URL HTTP, sebagai promise atas hasilnya
++       Dua overload. `JsonRpc.request(target: JsonRpc, method, payload)` adalah `.call` tanpa
++       id: `Promise[Json]` atas hasilnya, yang dipenuhi `.answer` ketika respons tiba di
++       pembaca koneksi, atau dibatalkan jika pihak lawan menjawab dengan galat (kesalahannya
++       kemudian hanya dapat dipulihkan melalui `.outcome` pada `.Pending`).
++       `JsonRpc.request(url: HttpUrl, method, payload)` mengirim `Request` melalui POST ke URL
++       dalam sebuah tugas dan memenuhi promise dengan dokumen respons; overload ini memerlukan
++       `Monitor`, `Probate`, dan `Online` dalam cakupan, dan kegagalan koneksi, HTTP, tipe
++       media, atau penguraian membatalkan promise, sehingga pemanggil yang menunggu menerima
++       `Async.Error`.
++   entry .outcome   menunggu respons panggilan `Pending`, memunculkan kesalahan dari pihak lawan sebagai `JsonRpc.Error`
++       `JsonRpc.outcome(pending)` menunggu promise, dan memerlukan `Monitor` serta
++       `Tactic[JsonRpc.Error]`. Respons dengan `result` dikembalikan sebagai `Json`; respons
++       dengan `error` tiba sebagai `JsonRpc.Error(Failed, code, message)`, dengan kode dan pesan
++       dari pihak lawan agar pemanggil memetakannya ke kosakatanya sendiri; dan promise yang
++       dibatalkan tanpa kesalahan tercatat — karena koneksi berakhir lebih dulu — menjadi
++       `JsonRpc.Error(Abandoned)`. Metode `#proxy` yang dihasilkan memanggil fungsi ini.
++   entry .answer   mengarahkan respons yang masuk ke `.call` yang menunggunya, berdasarkan id
++       `JsonRpc.answer(json)` membaca `id` respons dan tepat satu dari `result` dan `error`:
++       `result` memenuhi promise yang tertunda dengan `.receive`, dan `error` mencatat
++       `.Failure` lalu membatalkannya dengan `.receiveFailure`. Dokumen tanpa `id` yang dapat
++       dibaca, atau dengan id yang tidak ditunggu oleh apa pun, diabaikan. Dispatcher `.serve`
++       memanggil fungsi ini untuk setiap dokumen tanpa anggota `method`, sehingga pembaca
++       koneksi dapat menyalurkan setiap dokumen yang masuk ke satu dispatcher.
++   entry .receive   memenuhi panggilan tertunda dengan id tertentu menggunakan hasilnya
++       `JsonRpc.receive(id, result)` menyelesaikan lalu melupakan promise yang terdaftar di
++       bawah `id`; id yang tidak dikenal diabaikan. Pemanggil biasanya adalah `.answer`.
++   entry .receiveFailure   mencatat kesalahan untuk panggilan tertunda dengan id tertentu dan membatalkannya
++       `JsonRpc.receiveFailure(id, failure)` menyimpan `.Failure` agar ditemukan oleh
++       `.outcome` dan membatalkan promise yang terdaftar di bawah `id`, karena respons galat
++       tidak membawa hasil untuk memenuhinya. Pemanggil biasanya adalah `.answer`.
++   entry .Pending   permintaan yang sedang berjalan: id korelasinya dan promise atas responsnya
+
+% 1 1 0 0d9e68676dea64951feb6b21b5852b57
+
+@ 0 5 0 1d9895eb8aff3b37159a023a1db82d1d
++         Dikembalikan oleh `JsonRpc.call` dan dikonsumsi oleh `JsonRpc.outcome`. Id disimpan di
++         samping promise karena respons galat tidak dapat memenuhi promise dan dicocokkan
++         kembali melalui id.
++     entry #id   UUID yang digunakan saat permintaan dikirim
++     entry #promise   promise yang dipenuhi `JsonRpc.answer` dengan hasilnya, atau dibatalkan saat terjadi kesalahan
++   entry .Error   dimunculkan ketika operasi JSON-RPC gagal: galat `↯/s.112.7`
+
+% 1 1 0 057bca10a44fb127012c81e37b93fc0f
+
+@ 0 8 0 0027911dc4db33e01f727cd732bad5bc
++         Galat `↯/s.112.7`: _the JSON-RPC operation failed because `reason`_. Dilempar oleh
++         dispatcher `JsonRpc.serve` untuk metode yang tidak dideklarasikan antarmuka
++         (`UnknownMethod`), dan dimunculkan oleh `JsonRpc.outcome` — dan karenanya oleh setiap
++         metode `#proxy` yang dihasilkan — ketika pihak lawan menjawab dengan galat (`Failed`,
++         dengan `#code` dan `#detail` membawa `error.code` dan `error.message` dari pihak lawan)
++         atau ketika permintaan tidak pernah dijawab karena promise-nya dibatalkan
++         (`Abandoned`). Klien protokol memulihkan kosakata galatnya sendiri dari kode tersebut:
++         klien LSP memetakan `code` ke `Lsp.Error.Reason`.
++     entry .Reason   alasan operasi gagal
+
+% 0 1 0 0b726a6b693cfa3d1397bcb0614e8f8a
+
+% 0 1 0 15920f7dee8a2f5a06352777d80b0961
+
+@ 0 32 0 0b803d02144f8aee0663e3d77b94b0c0
++         never answered_. Angka tersebut adalah nomor detail galat.
++     entry .communicable   menampilkan setiap `JsonRpc.Error.Reason` sebagai pesannya
++     entry #reason   alasan operasi gagal
++     entry #code   `error.code` dari pihak lawan, bila kesalahan datang kembali melalui transmisi; selain itu `Unset`
++     entry #detail   `error.message` dari pihak lawan, bila kesalahan datang kembali melalui transmisi; selain itu `Unset`
++   entry #client   stub antarmuka `Origin` yang panggilannya dikirim pada koneksi ini
++       `proxy[Origin]`: sebuah `Origin^` yang setiap metode `@rpc`-nya menaruh
++       `JsonRpc.Request` di kanal keluar instans ini. Hasilnya adalah kapabilitas, karena
++       menahan koneksi.
++   entry #proxy   stub dari antarmuka `@rpc` apa pun yang panggilannya dikirim pada koneksi ini
++       `proxy[Interface]` adalah makro yang membangun objek yang mengimplementasikan
++       `Interface`: setiap metode `@rpc` mengodekan parameternya sebagai objek `params` (atau
++       parameter `@bare` sebagai keseluruhan `params`), menaruh permintaan di kanal instans ini
++       dengan `JsonRpc.call`, menunggunya dengan `JsonRpc.outcome`, dan mendekode hasilnya
++       dengan `Json.Decodable` milik tipe tersebut, yang di-summon di dalam metode yang
++       dihasilkan di bawah taktik panggilan itu sendiri. Metode `Unit` mengirim notifikasi dan
++       langsung kembali. Makro ini memerlukan `Monitor` di lokasi ekspansinya dan
++       `Encodable in Json` untuk setiap parameter; respons galat dari pihak lawan melempar
++       `JsonRpc.Error(Failed)` dari panggilan. Protokol yang permukaannya terbagi ke beberapa
++       antarmuka membangun satu proksi per antarmuka, semuanya berbagi satu kanal keluar.
++   entry #put   mengantrekan dokumen di kanal keluar koneksi ini
++       Untuk pesan yang tidak dibuat oleh stub: respons yang dijawab sendiri oleh protokol,
++       kegagalan dari `JsonRpc.failure`, notifikasi yang diprakarsai server.
++   entry #stop   mengakhiri kanal keluar, sehingga `#outgoing` dan `#stream` selesai setelah dikuras
++       Pembaca kanal selesai setelah apa yang sudah ditaruh, alih-alih menunggu lebih banyak.
++       Subkelas yang sudah memiliki anggota bernama `stop()` harus meng-override-nya.
++   entry #outgoing   dokumen keluar, sebagai `Chain[Json]` untuk dikuras oleh penulis transport
++       Setiap accessor menguras antrean bersama melalui tampilan baru dengan pemilik tunggal:
++       gunakan `outgoing` atau `stream`, bukan keduanya, pada satu instans.
++   entry #stream   dokumen keluar sebagai peristiwa `Sse`, untuk respons `text/event-stream`
++       Setiap dokumen menjadi `Sse` yang satu-satunya baris `data`-nya adalah JSON ringkasnya,
++       yang disajikan `Sse.servable` sebagai `text/event-stream`: separuh server-ke-klien dari
++       transport HTTP streamable milik MCP. Gunakan `stream` atau `outgoing`, bukan keduanya,
++       pada satu instans.
+
+@ 0 6 0 005b306c92fb955208f16c8a630834b0
++ entry .remote   `remote[Interface](url)`: stub klien JSON-RPC yang mengirim setiap panggilan melalui POST ke URL HTTP
++     Makro yang membangun objek yang mengimplementasikan `Interface` dari metode-metode
++     `@rpc`-nya, untuk dispatcher yang dipasang di balik rute HTTP. Setiap metode mengodekan
++     parameternya sebagai objek `params`, mengirim `JsonRpc.Request` melalui POST ke `url`
++     dengan `JsonRpc.request`, menunggu respons, dan mendekode `result` dengan
++     `Json.Decodable` milik tipe hasil; metode `Unit` mengirim notifikasi dengan
++     `JsonRpc.notification` dan kembali setelah notifikasi itu dikirim.
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 0 1 0 1a8ec18672c39e03185024ae675e9c25
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 1 1 0 149c77db45ac644f1a74f205bbafc35a
+
+% 2 1 0 00c648c4451d3840102b5a9ac5af6427
+
+% 0 1 0 1c1f3e45ded604af0bc729117e24f8f7
+
+% 0 1 0 059174723a298f9c186e2cbad03d1515
+
+% 0 1 0 11638efeb008c55609d015e26792ca37
+
+% 2 1 0 1b92696f897689ba1a719427b33c8f80
+
+% 3 1 0 109e179f2da37a521fae52f792b39466
+
+% 5 1 0 1628154c9fc5e5d81d9bcfc8b04c6455
+
+% 6 1 0 1c0aa24e5082690b1fb1f23a467e898f
+
+% 0 1 0 02c573240d33b38616e69334fc6d9971
+
+% 0 1 0 0a2a8d667154a8c80f795fb1eb7ca1fd
+
+% 0 1 0 19bd53717efe5eed1cf1c9f3d94081b9
+
+% 1 1 0 11f5997087bca1a30f765f8e613c24fd
+
+@ 0 5 0 1468e252ed4733e61f62a179ac5a8b3e
++     Lokasi ekspansi harus memiliki `Monitor`, `Probate`, dan `Online` dalam cakupan — setiap
++     yang hilang menjadi galat kompilasi — serta `Encodable in Json` untuk setiap parameter dan
++     `Json.Decodable` untuk setiap hasil. Kegagalan koneksi, HTTP, atau penguraian membatalkan
++     promise permintaan, yang dilempar oleh metode yang dihasilkan dari panggilan sebagai
++     `Async.Error`. Untuk klien di atas kanal dua arah alih-alih HTTP, lihat `JsonRpc#proxy`.
+
+@ 0 1 0 1228d0d85679ffb90aa97731bd254dfa
++ entry .Sse   satu server-sent event: nama peristiwanya, baris data, id, dan interval retry
+
+% 1 1 0 0ab10a8695d98876158ce7286b7630ea
+
+@ 0 8 0 1fb235948a7291111074705467f7b428
++       `Sse(event, data, id, retry)` adalah satu peristiwa dari `text/event-stream`: nama
++       `event` (`"message"` kecuali ditetapkan), baris-baris `data`, serta `id` dan interval
++       `retry` opsional dalam milidetik. Objek pendampingnya memuat segala sesuatu untuk membaca
++       dan menulis stream: `.framable` memecah stream teks menjadi peristiwa di baris kosong,
++       `.decodable` mengurai field satu peristiwa, `.encodable` menampilkan satu peristiwa,
++       `.servable` menyajikan `Chain[Sse]` sebagai respons HTTP streaming, dan `.jsonEncodable`
++       serta `.textEncodable` membuat peristiwa dari dokumen JSON atau satu baris teks.
++       `Sse.Source` adalah buffer peristiwa yang dapat diputar ulang untuk klien yang
++       tersambung kembali dengan id terakhir yang dilihatnya.
+
+% 2 1 0 06d146a9bcda11fd07f0eb18d111784d
+
+% 3 1 0 188b17d6ee19b4881d9aeea6766665df
+
+@ 0 1 0 10630a5e204a38121af89e256906d263
++         label Teks sebuah stream peristiwa
+
+% 1 1 0 043cc594da2b334603d4862be80ffae2
+
+% 2 1 0 0c9255001deda2d6193f81b60146bf5e
+
+% 3 1 0 18ea2d6076e455591c071d1d1a4a9da2
+
+% 5 1 0 125890a7a2d1bce51376b6d2a72164c9
+
+% 1 1 0 15ad0e7c1eb3cb680ff73f28fad50add
+
+@ 0 1 0 09b4ea18cc89849a13583744845154d1
++         label Di-frame menjadi peristiwa di setiap baris kosong
+
+% 1 1 0 0632a021a393d3fb0da72990650cbcdb
+
+% 2 1 0 1a84ef9afe1eeb1e147fd974b9832b01
+
+% 3 1 0 0c5e44e5c48994e0177e91900bfc9abd
+
+% 5 1 0 0675c07744881d0f11b4ec931b434922
+
+% 0 1 0 15dee661d85d37eb174ba6d4e1026c77
+
+% 0 1 0 0859dfacf01525f1155350716510fef1
+
+% 1 1 0 06fdd9c673ac3c1a11898a702f3b2643
+
+@ 0 1 0 1b3fb89c8892cd6001cc74582b6d8336
++         label Setiap peristiwa didekode menjadi field-fieldnya
+
+% 1 1 0 1fc44a804b47f931055e83dcef3b5a2d
+
+% 2 1 0 1451d1bf73e8ac3a1659b3e7a9990e1e
+
+% 3 1 0 05df0e09992aef7c060ea3e346b2c37b
+
+% 5 1 0 1d84ff1bca43471f0f91a80eac204e07
+
+% 0 1 0 08ec8e3b17b5d32b0b976211a164b6f7
+
+% 0 1 0 063224d02abdea150210021c113a1cbc
+
+% 1 1 0 0311bed8e49ea4b0046afbe99ef47607
+
+% 2 1 0 1d14b26503ea4fe702dd1d6137a3c058
+
+@ 0 3 0 0cc34dc080dfed4414114926fe96050c
++       `JsonRpc#stream` adalah `Chain[Sse]` berisi dokumen keluar sebuah koneksi, yang merupakan
++       cara server MCP men-stream notifikasinya ke klien; `Sse.servable` adalah given yang
++       memungkinkan handler HTTP mengembalikan chain itu sebagai respons.
+
+% 0 1 0 150fa6533cf08426038d26901519e6a3
+
+% 1 1 0 0c5d1c57b6db92ba1e0c2c5277254138
+
+@ 0 27 0 06abfb524adcb3931940ea4fff6a095b
++   entry .servable   menyajikan `Chain[Sse]` sebagai respons HTTP `text/event-stream` streaming
++       Given `Chain[Sse] is Servable`, dalam cakupan implisit: handler HTTP yang mengembalikan
++       `Chain[Sse]` mengirim body mengalir berisi teks `.encodable` setiap peristiwa, dikodekan
++       UTF-8, di bawah tipe media `text/event-stream`, dan mengirimkan setiap peristiwa saat
++       chain menghasilkannya.
++   entry .framable   given `Text is Framable by Sse`: satu frame per peristiwa, dipecah di baris kosong
++       Dalam cakupan implisit; `text.frames[Sse]` menghasilkan baris-baris setiap peristiwa
++       sebagai satu `Text`, tanpa baris kosong yang mengakhirinya, dan peristiwa terakhir tanpa
++       baris kosong penutup apa adanya. Given ini tidak dapat gagal. Frame-frame tersebut
++       kemudian didekode dengan `.decodable`: `frame.as[Sse]`.
++   entry .decodable   mengurai baris-baris `field: value` satu peristiwa menjadi `Sse`; memerlukan `Tactic[Sse.Error]`
++       Given `Sse is Decodable in Text`, dalam cakupan implisit, sehingga `text.as[Sse]` membaca
++       satu peristiwa yang sudah di-frame. Setiap baris berbentuk `field: value`, dengan satu
++       spasi opsional setelah titik dua; `event` menetapkan nama, setiap baris `data`
++       ditambahkan secara berurutan, `id` disimpan sebagai teks, dan `retry` diurai sebagai
++       `Long`. Baris tanpa titik dua memunculkan `Sse.Error(MalformedField)`, nama field yang
++       tidak dikenal memunculkan `Sse.Error(UnknownField)`, dan `retry` yang bukan angka
++       memunculkan `Sse.Error(BadRetryValue)`; setiap galat dalam satu frame dimunculkan, dan
++       frame yang memiliki galat apa pun tidak pernah dikirimkan sebagai peristiwa yang terisi
++       setengah.
++   entry .encodable   menampilkan `Sse` sebagai teks transmisinya: baris `event:`, `data:`, `id:`, dan `retry:`, lalu satu baris kosong
++       Given `Sse is Encodable in Text`, dalam cakupan implisit: `sse.encode` adalah
++       `event: name`, satu `data: line` per baris data, `id: …` dan `retry: …` bila ditetapkan,
++       masing-masing diakhiri `\n`, dan `\n` terakhir untuk mengakhiri peristiwa. `.servable`
++       menulis teks ini untuk setiap peristiwa yang disajikannya.
++   entry .jsonEncodable   membuat `Sse` dari dokumen `Json`: peristiwa `message` dengan JSON ringkas sebagai datanya
++       Given `Json is Encodable in Sse`, dalam cakupan implisit: `json.encode` sebagai `Sse`
++       memiliki nama peristiwa `message` dan satu baris data berisi tampilan ringkas dokumen,
++       yaitu apa yang disimpan `Sse.Source#put(json)` dan dihasilkan `JsonRpc#stream`.
++   entry .textEncodable   membuat `Sse` dari `Text`: peristiwa `message` dengan teks sebagai satu-satunya baris data
++       Given `Text is Encodable in Sse`, dalam cakupan implisit, sehingga `Sse.Source#put(t"…")`
++       berfungsi.
++   entry .Error   dimunculkan ketika server-sent event tidak valid, atau pemutaran ulang melampaui buffer sumber: galat `↯/s.112.5`
+
+% 1 1 0 1d4fe11890f19e7602ee3f40365523d6
+
+@ 0 7 0 0c898753b5b056260f36d5638585b177
++         Galat `↯/s.112.5`: _the server-sent event was not valid because `reason`_. Dimunculkan
++         oleh `Sse.decodable` untuk baris yang cacat (`MalformedField`), nama field yang tidak
++         dikenal (`UnknownField`), atau `retry` yang bukan bilangan bulat (`BadRetryValue`), dan
++         oleh `Sse.Source#stream` ketika pemutaran ulang yang diminta menjangkau lebih jauh ke
++         belakang daripada kapasitas sumber (`CapacityExceeded`).
++     entry .Reason   alasan peristiwa, atau pemutaran ulang, tidak valid
++         Angkanya adalah nomor detail galat:
+
+% 3 1 0 1d443b425db050651557c15cff807ee8
+
+% 4 1 0 005c28d0a4e95d7f04da95df7f047c41
+
+@ 5 3 0 18bc1dae84c32bd41b32da1463652ba4
++         column  Kode
++         column  Pesan
++         column  Catatan
+
+% 0 1 0 1f06d451e2d932271836a1aafa15672b
+
+% 0 1 0 05a311f96df4a68d14b645f6587f6857
+
+% 0 1 0 05ab5e21aaafc17a09f670f490448441
+
+% 0 1 0 001416a8b2b403c300d3853be107d8df
+
+% 1 1 0 0cb98cc39c17e78100d2b08c3d085e0a
+
+@ 0 3 0 1949e8aea82b0c3b0632008ca9f868a9
++     entry .communicable   menampilkan setiap `Sse.Error.Reason` sebagai pesannya
++     entry #reason   alasan peristiwa, atau pemutaran ulang, tidak valid
++   entry .Source   buffer peristiwa yang dapat diputar ulang, bernomor menurut id, untuk klien yang tersambung kembali
+
+% 1 1 0 1e6577b9cd04d2181c7def95f73d80f9
+
+@ 0 5 0 1551284250a21e350c40cba1332051ab
++         `Sse.Source(capacity)` menyimpan `capacity` peristiwa terakhir dalam sebuah ring dan
++         mengisi stream langsung dari peristiwa-peristiwa tersebut. `#put` membubuhkan nomor urut
++         pada setiap peristiwa sebagai `id`-nya, dan `#stream(start)` adalah chain peristiwa
++         setelah id `start` — diputar ulang dari ring, lalu secara langsung saat ditaruh — yang
++         merupakan perilaku penyambungan kembali yang dituntut protokol: klien mengirim
++         `Last-Event-ID` yang dilihatnya, dan sumber melanjutkan dari sana.
+
+% 2 1 0 145619edf69056d400cf10ad7765c12a
+
+% 3 1 0 14ff874b57ef3c5e13c70caa31c2c9e6
+
+% 4 1 0 0ed05fcf289a8cd31b3105aa077f1bf1
+
+% 0 1 0 14507dc1b739096a0d7255100d423f11
+
+% 0 1 0 1293f89741b811cc14c375e21da725a9
+
+% 0 1 0 1ba29754a636195c130bef1285288a96
+
+% 0 1 0 0b3951b9bfe2dd960b3f685ae8c7b4d6
+
+% 0 1 0 0980ce4c3008e1731b56c486b317a0d9
+
+% 1 1 0 03f6bb3df693f9451a9249ec77c3dca1
+
+@ 0 17 0 1b1cfa8db70d0b0a08b2b71afae6a356
++         Sumber ini tersinkronisasi, sehingga peristiwa dapat ditaruh dari thread mana pun; tetapi
++         setiap panggilan `#stream(start)` dengan start menggantikan spool langsung dan
++         mengakhiri stream konsumen sebelumnya, sehingga satu sumber melayani satu konsumen
++         pada satu waktu.
++     entry #put   menyimpan dan menerbitkan peristiwa, membubuhkan nomor urutnya sebagai id
++         `put(value)` menerima apa pun yang `Encodable in Sse` — `Text`, `Json`, atau `Sse` —
++         menetapkan `id`-nya ke nomor urut berikutnya, menyimpannya di ring (mengeluarkan yang
++         tertua setelah `capacity` terlampaui), dan mengirimkannya ke stream langsung.
++     entry #stream   peristiwa setelah id terakhir yang dilihat, diputar ulang dari buffer lalu secara langsung
++         `stream(start)` dengan id start memutar ulang setiap peristiwa dalam buffer yang id-nya
++         lebih besar daripada `start`, lalu berlanjut dengan setiap peristiwa yang ditaruh
++         sesudahnya, sebagai `Chain[Sse]`; metode ini memunculkan `Sse.Error(CapacityExceeded)`
++         jika lebih dari `capacity` peristiwa telah ditaruh sejak `start`, karena pemutaran ulang
++         akan memiliki celah. Tanpa start, hasilnya hanya peristiwa langsung. Memulai pemutaran
++         ulang mengakhiri stream konsumen sebelumnya.
++   entry #event   nama peristiwa, `message` kecuali stream menamainya
++   entry #data   baris-baris data, berurutan; konsumen menggabungkannya dengan baris baru
++   entry #id   id peristiwa, jika stream menetapkannya, yang dikirim kembali oleh klien sebagai `Last-Event-ID`
++   entry #retry   interval penyambungan kembali dalam milidetik, jika stream menetapkannya
+
+@ 0 1 0 129409bc5d6cd2a409d9ae99d05c99f0
++ entry .internal   implementasi makro di balik `JsonRpc.serve`, `JsonRpc.methods`, `JsonRpc#proxy`, dan `remote`
+
+% 1 1 0 11d5a1855a0bd8ad14b75aafb12cb844
+
+% 2 1 0 1d70faa39fe80a750e5d9444ce619a36
+
+@ 0 7 0 09637ca10cde2739131d80ba7db3705d
++       Tidak untuk digunakan langsung: objek ini ada agar makro JSON-RPC memiliki tempat yang
++       stabil. Setiap makro membaca metode-metode `@rpc` sebuah antarmuka (termasuk yang
++       diwarisi) dan menghasilkan kode yang di-splice oleh `JsonRpc` dan `remote`.
++   entry .methodNames   makro di balik `JsonRpc.methods`: nama-nama metode `@rpc` sebuah antarmuka
++   entry .dispatcher   makro di balik `JsonRpc.serve`: pencocokan atas nama metode, yang mendekode dan mengodekan masing-masing
++   entry .remote   makro di balik `remote`: objek yang mengimplementasikan antarmuka melalui POST HTTP
++   entry .client   makro di balik `JsonRpc#proxy`: objek yang mengimplementasikan antarmuka melalui sebuah kanal
+
+@ 0 1 0 03dcc7a2b6de0784089d290c679b093b
++ entry .Grpc   gRPC melalui HTTP/2: kanal, endpoint, status kanonis, framing pesan, dan stub turunan
+
+% 1 1 0 0f9b0020c82a295b0db060eab220a7de
+
+@ 0 8 0 14f59bc2aa3e4bc40e5fea9ae14c2a67
++       `Grpc` mengelompokkan kosakata gRPC — `Status`, `Method`, `Metadata`, `Endpoint`,
++       `Channel`, `Error`, dan `Framing` — di bawah satu nama, sebagaimana `telekinesis`
++       mengelompokkan tipe-tipenya di bawah `Http` dan `Http2`. `Grpc.Channel` adalah satu
++       koneksi HTTP/2 persisten tempat setiap panggilan membuka satu stream termultipleks:
++       permintaan adalah satu pesan Protocol Buffers berawalan panjang, respons adalah satu
++       pesan (`Channel#unary`) atau urutan pesan yang didekode secara malas
++       (`Channel#serverStreaming`), dan status kanonis tiba dalam trailer `grpc-status` milik
++       respons. `Grpc.remote` menurunkan stub bertipe untuk antarmuka layanan berisi metode
++       `@rpc` di atas sebuah kanal, sehingga sebuah panggilan adalah pemanggilan metode.
+
+% 2 1 0 197ae190836cac7d0147eca91d242e73
+
+% 0 1 0 0ff09fd85a6fbb540f3b2a2530c17d7e
+
+% 1 1 0 10f090fe19e7ee750458b0e6da583f6b
+
+% 1 1 0 05e58c57513ff4fb1664b4fb5914cddd
+
+% 2 1 0 04ea60e84068f7921bdf4ecb54884444
+
+% 0 1 0 0501b13bd2211d43198087765cafdd33
+
+% 0 1 0 0e73e7682d74a82f06278b1faec7f952
+
+% 0 1 0 0b1a7e211e92884b152d013f713fb2b2
+
+% 0 1 0 099cc1f5b3c02f8d103cd6a42f21344b
+
+% 0 1 0 08f5b05833287b1618a12d159d43d9ad
+
+% 0 1 0 12c65388be6c9cba0f41551ac4c2f48c
+
+% 0 1 0 11456b760a806ff90248e5c1f27698dd
+
+% 0 1 0 1dfe7bdbf2cbdaea1da06ac1ccaab8bd
+
+% 0 1 0 06ebef5403ea94af1a20eba023d619b7
+
+% 0 1 0 09545cd0bdf4771e04d278b7e462a8cb
+
+% 0 1 0 1607e1b04c0c531e167bacdb8f38df29
+
+% 0 1 0 1a650a14ba7e2b220ea0cb0fe7e0940c
+
+% 1 1 0 039ed632a320dea006f6295022ccb505
+
+@ 0 8 0 1eaa359dc59cad7e186e857b9f1b3eb7
++       Pesan dikodekan dan didekode dengan `Encodable in Protobuf` dan `Decodable in Protobuf`
++       dari `locomotion`, yang diturunkan untuk case class. Permintaan selalu berupa satu pesan:
++       panggilan client-streaming dan dua arah menunggu peningkatan pada `Http2`. Sebuah kanal
++       menahan koneksinya, yang memegang `Monitor` ambien, sehingga kanal adalah kapabilitas dan
++       hidup di dalam cakupan `supervise`; `Grpc.Endpoint(…).session: channel ?=> …` justru
++       membatasi kanal pada satu blok, dan memutus koneksi ketika blok berakhir. Respons dengan
++       status selain `Ok`, status HTTP selain 200, body yang terpotong, atau tanpa pesan
++       memunculkan `Grpc.Error`, yang `status`-nya adalah `Grpc.Status` kanonis.
+
+% 0 1 0 0dcb6423fd3698930e5256943b3381b4
+
+% 1 1 0 132def176c7657fc0546d41a2cab4384
+
+% 1 1 0 1519932a1c29406004316c37e738bee8
+
+@ 0 1 0 1ac33d7b84241ef6112487a86b29fb74
++   entry .Status   tujuh belas kode status gRPC kanonis, dibawa dalam trailer `grpc-status`
+
+% 1 1 0 09958014b99aedf60e5621892f3606f8
+
+@ 0 14 0 1e2cf17acec069b01df11a711101e279
++         Enum kode-kode kanonis, masing-masing dengan `#code` numeriknya: `Ok` (0) berarti
++         berhasil dan setiap kode lainnya adalah kegagalan — `Cancelled` (1), `Unknown` (2),
++         `InvalidArgument` (3), `DeadlineExceeded` (4), `NotFound` (5), `AlreadyExists` (6),
++         `PermissionDenied` (7), `ResourceExhausted` (8), `FailedPrecondition` (9),
++         `Aborted` (10), `OutOfRange` (11), `Unimplemented` (12), `Internal` (13),
++         `Unavailable` (14), `DataLoss` (15), dan `Unauthenticated` (16). `Grpc.Error` membawa
++         status yang dikembalikan server, sehingga pemanggil mencocokkannya:
++         `case Grpc.Error(Grpc.Status.NotFound, _) => …`. Kegagalan tingkat transport yang
++         dideteksi sendiri oleh kanal dilaporkan sebagai `Internal`.
++     entry .of   status dari sebuah kode numerik, atau `Unset` untuk kode yang tidak dikenal
++         `Grpc.Status.of(5)` adalah `Grpc.Status.NotFound`. Kanal membaca trailer `grpc-status`
++         dengan fungsi ini, dan memperlakukan kode yang hilang atau tidak dikenal sebagai
++         `Unknown`.
++     entry .communicable   menampilkan status sebagai namanya, untuk pesan `Grpc.Error`
++     entry #code   kode numerik, `0` hingga `16`
++   entry .Method   metode gRPC yang memenuhi syarat penuh: nama layanan dan nama rpc
+
+% 1 1 0 096e4c6515d3c2291d39d4b84aae34a5
+
+@ 0 9 0 1325013890d4089414e365b34a5ad6bf
++         `Grpc.Method(service, rpc)` menamai metode sebagaimana transmisi mengalamatkannya,
++         melalui `:path` HTTP/2 `/<package>.<Service>/<Method>` —
++         `Grpc.Method(t"grpc.health.v1.Health", t"Check")` untuk `/grpc.health.v1.Health/Check`.
++         `Channel#unary` dan `Channel#serverStreaming` menerima satu nilai ini; `Grpc.remote`
++         membangun satu untuk setiap metode `@rpc` dari nama layanan dan nama metode itu sendiri.
++     entry #service   nama layanan yang memenuhi syarat penuh, yaitu paket dan `Service`
++     entry #rpc   nama metode di dalam layanan
++     entry #path   `:path` HTTP/2, `/service/rpc`
++   entry .Metadata   metadata panggilan khusus: pasangan kunci/nilai yang dikirim sebagai header HTTP/2 bersama panggilan
+
+% 1 1 0 070b0fcc04b7b17a0d1a8b012e8da516
+
+@ 0 6 0 02ad4658da297dfb0a7fb949aef24795
++         `Grpc.Metadata(entries)` adalah list pasangan nama dan nilai header yang dikirim
++         bersama pseudo-header gRPC — `containerd-namespace` milik containerd, sebuah token
++         otorisasi. `defaults` sebuah kanal dikirim bersama setiap panggilan, dan metadata
++         panggilan itu sendiri ditambahkan setelahnya.
++     entry #entries   pasangan nama dan nilai header, berurutan
++   entry .Endpoint   endpoint gRPC: target kanal bercakupan, `Grpc.Endpoint(…).session`
+
+% 1 1 0 140e1e3f5717388f0562df2632e985ef
+
+@ 0 7 0 0b4ba86507be99e4156c1e109c11f5a6
++         `Grpc.Endpoint(endpoint, defaults)` memasangkan `Http2.Endpoint` — alamat apa pun yang
++         `Connectable` dan `Showable`, seperti `Endpoint` TCP atau socket Unix — dengan
++         `Metadata` yang harus dibawa setiap panggilan. Satu-satunya kegunaannya adalah sebagai
++         subjek sesi: given `.sessional` milik objek pendampingnya menjadikannya `Sessional`,
++         sehingga `Grpc.Endpoint(…).session: channel ?=> …` membuka koneksi HTTP/2,
++         menyelesaikan handshake, meminjamkan `Grpc.Channel^` kepada blok, dan memutus koneksi
++         ketika blok berakhir — sedangkan `Grpc.Channel.apply` menahan koneksinya tetap terbuka
++         hingga cakupan `supervise` yang melingkupinya berakhir.
+
+% 2 1 0 0a6e62180f97c73312228ca23939b932
+
+% 3 1 0 13b3eb261bceeed81f8332df75de9ce9
+
+% 4 1 0 1da145652dfff2a9020a803c9e27045c
+
+% 5 1 0 12e355363e3784a306a9821e6b3680d1
+
+% 6 1 0 19a9ce7bb78684461e848cb465108e6a
+
+% 7 1 0 0cbc51aaa049d8d30523c120a4c2816d
+
+% 8 1 0 0d829c04f0cad5ee1fd4b4d6dc6b9f1b
+
+% 0 1 0 1cc3b0e519c77d4c1c98c05c46dfe672
+
+% 2 1 0 0962506583a0991f035adf6c7aeaefad
+
+% 3 1 0 09ef38a3e68c015012861e4f59c87e25
+
+% 5 1 0 1f8660474e5d317a1c5e0c9252cb8a84
+
+% 0 1 0 0c4809ceeab50ae11a2d49c014ebb97f
+
+% 0 1 0 1782753e3b0e8ba404948b2f6e5a64f7
+
+% 0 1 0 076b0b5c257e608402adb47ec1f55e76
+
+% 1 1 0 0bedf1a1641ebe621359bd5ecc29e843
+
+@ 0 16 0 0ff0f4f9433c31151f643b7e1e6f0530
++         Kanal tersebut adalah kapabilitas baru (fresh) milik blok: mengembalikannya, atau apa
++         pun yang menangkapnya, dari blok ditolak oleh pemeriksa capture.
++     entry .sessional   given yang menjadikan `Grpc.Endpoint` subjek sesi kanal bercakupan
++         `GrpcSessional[endpoint]`, dalam cakupan implisit, untuk tipe endpoint apa pun yang
++         `Connectable` dan `Showable`. Given ini memerlukan `Monitor`, `Probate`,
++         `Tactic[Async.Error]`, `Tactic[Socket.Error]`, dan `Socket.Event is Loggable` dalam
++         cakupan, dan menangkap semuanya, karena daemon pembaca dan penulis koneksi berjalan di
++         bawahnya.
++     entry #endpoint   endpoint HTTP/2 yang dituju koneksi
++     entry #defaults   metadata yang dikirim bersama setiap panggilan pada kanal
++   entry .remote   `Grpc.remote[Interface](channel, service)`: stub klien bertipe di atas sebuah kanal
++       Makro yang membangun objek yang mengimplementasikan `Interface` dari metode-metode
++       `@rpc`-nya, yang masing-masing harus menerima tepat satu pesan permintaan. Metode yang
++       mengembalikan nilai melakukan panggilan `Channel#unary`; metode yang mengembalikan
++       `Chain[Response]` melakukan panggilan `Channel#serverStreaming`. `:path` masing-masing
++       adalah `/service/method`, dari nama layanan proto yang memenuhi syarat penuh yang
++       diberikan dan nama metode itu sendiri, sehingga `Grpc.remote[Echo](channel, t"echo.Echo")`
++       mengirim `call` ke `/echo.Echo/call`.
+
+@ 0 7 0 161ebc13a1fc3cc800bbde8060840e79
++       Codec Protocol Buffers (`Encodable in Protobuf` untuk setiap permintaan, `Decodable in
++       Protobuf` untuk setiap respons) dan kapabilitas panggilan — `Monitor` serta taktik untuk
++       `Grpc.Error`, `Http2.Error`, `Async.Error`, dan `Protobuf.Error` — di-summon di lokasi
++       pemanggilan `remote`, sehingga makro ini harus dipanggil di tempat semuanya berada dalam
++       cakupan; metode-metode stub kemudian memiliki signature polos milik antarmuka, dan
++       panggilan yang gagal melempar melalui taktik yang ditangkap di sana. Metode dengan nol
++       atau beberapa parameter adalah galat kompilasi.
++   entry .Channel   kanal gRPC di atas satu koneksi HTTP/2 persisten, untuk panggilan unary dan server-streaming
+
+% 1 1 0 19c1bbff87a7cc9e0e96221172a39c9b
+
+@ 0 9 0 08b512b08c6f6d950101e9101bc33202
++         `Channel` membungkus `Http2.Connection`, `:authority` yang akan dikirim, dan `Metadata`
++         yang dibawa setiap panggilan. `Channel.apply(endpoint)` membuka satu kanal di dalam
++         cakupan `supervise` dan membiarkan koneksinya terbuka hingga cakupan berakhir;
++         `Grpc.Endpoint(…).session` meminjamkan satu kanal selama durasi sebuah blok. Setiap
++         panggilan adalah satu stream HTTP/2: `POST` ke `:path` metode dengan
++         `content-type: application/grpc+proto`, `te: trailers`, dan metadata sebagai header,
++         body berisi tepat satu pesan berawalan `Grpc.Framing`, serta respons yang pesannya
++         di-deframe dari body dan statusnya dibaca dari field `grpc-status` dan `grpc-message`
++         pada trailer (atau pada header, untuk respons Trailers-Only).
+
+% 2 1 0 1118f39a777bd87101f009dfc5ef24df
+
+% 3 1 0 0adb407da6200e351f99c749fda76171
+
+% 4 1 0 063c24f7cc38880a01f699e20b6eef9e
+
+% 5 1 0 12920f0a336b33441c43aaed2671953d
+
+% 6 1 0 0ccc17e545a24c8708c6f6413fc6c0f3
+
+% 7 1 0 091f46d74d2e14b80a56bed22401979a
+
+% 8 1 0 0f49ad4fd599fae6070fc65515cab38f
+
+% 2 1 0 1ad1c811aec9cc511ccc81fc833d54b0
+
+% 3 1 0 06e1821c853b76b61d160a272a3637cc
+
+% 5 1 0 023bb0a9c45ffb8404872eb364bd8182
+
+% 0 1 0 0ff26a3025010e07007c9a9ca28fa52c
+
+% 0 1 0 150b0f3d47e77784004f31c745c5d90f
+
+% 0 1 0 1a50ab14d13ba2b2095c56e2cf0d62dc
+
+% 0 1 0 17bbd7974fee50e51fc638095207eb4b
+
+% 1 1 0 10216f9ac7bec56314420f3b4892506b
+
+@ 0 29 0 0d2e3cf00999514c0a5e0624965bf874
++         Kanal adalah kapabilitas (`Channel^{monitor, caps.any}`), karena koneksinya memegang
++         `Monitor` ambien. Konstruktor `new Channel(connection, authority, defaults)` bersifat
++         publik, untuk koneksi yang dibuka dengan cara lain; `Host` dari permintaan yang
++         dibangunnya diambil dari bagian `authority` sebelum `:` apa pun, atau `Localhost` bila
++         bagian itu bukan nama host (misalnya literal IPv6 dalam kurung siku), yang tidak
++         berbahaya karena transport HTTP/2 mengirim `authority` sebagai `:authority` dan
++         mengabaikannya.
++     entry .apply   membuka kanal ke endpoint cleartext (h2c), dengan menyelesaikan handshake HTTP/2
++         `Grpc.Channel(endpoint, defaults)` menyambungkan `Http2.Endpoint`, menyelesaikan
++         handshake, dan mengembalikan kanal. Daemon baca dan tulis koneksi menangkap `Monitor`
++         dan `Probate` ambien, sehingga fungsi ini harus dipanggil di dalam cakupan `supervise`,
++         dan memerlukan `Tactic[Async.Error]` dan `Tactic[Socket.Error]` untuk koneksi yang tidak
++         dapat dibuat. Koneksi tetap terbuka hingga cakupan berakhir; untuk koneksi yang dibatasi
++         pada satu blok, gunakan `Grpc.Endpoint(…).session`.
++     entry #unary   mengirim satu pesan dan membaca tepat satu pesan respons, lalu memeriksa statusnya
++         `channel.unary[Request, Response](method, value, metadata)` mengodekan `value` dengan
++         `Encodable in Protobuf`-nya, mengirimkannya, mendekode pesan respons pertama dengan
++         `Decodable in Protobuf` untuk `Response`, dan mengembalikannya. Metode ini memerlukan
++         `Monitor` serta taktik untuk `Grpc.Error`, `Http2.Error`, `Async.Error`, dan
++         `Protobuf.Error`. Status di trailer diperiksa sebelum sebuah pesan diminta, sehingga
++         respons galat Trailers-Only memunculkan `Grpc.Error` dengan status sebenarnya, bukan
++         `Internal` karena pesan yang hilang; status HTTP selain 200, body yang terpotong, atau
++         status berhasil tanpa pesan masing-masing memunculkan `Grpc.Error(Internal, …)`.
++     entry #serverStreaming   mengirim satu pesan dan mendekode setiap pesan respons secara malas sebagai `Chain`
++         `channel.serverStreaming[Request, Response](method, value, metadata)` sama seperti
++         `#unary`, tetapi mengembalikan `Chain[Response]` berisi setiap pesan dalam body
++         respons, yang didekode saat chain dipaksa. Status di trailer baru diverifikasi setelah
++         body habis, sehingga status selain `Ok` dimunculkan di akhir chain, dan chain harus
++         dikonsumsi di dalam cakupan `supervise` yang memiliki kanal tersebut.
++   entry .Error   dimunculkan ketika panggilan gRPC gagal: status kanonis dan pesan dari server
+
+% 1 1 0 012dcca6444840f5037bbb9b21eceffc
+
+@ 0 10 0 1534491fc2f8faa41c61888b5441a97f
++         _the gRPC call failed with status `status`: `detail`_. Dimunculkan oleh `Channel#unary`
++         dan `Channel#serverStreaming` (dan karenanya oleh setiap metode stub `Grpc.remote`)
++         ketika `grpc-status` respons bukan `Ok`, dengan `#status` berupa `Grpc.Status` kanonis
++         dan `#detail` berupa teks `grpc-message`; serta dengan `Grpc.Status.Internal` dan
++         diagnostik lokal ketika server mengembalikan status HTTP selain 200, tidak mengirim
++         pesan untuk panggilan unary, memotong respons, atau mengirim frame pesan yang terpotong
++         (`Grpc.Framing.framable`). Galat ini tidak membawa nomor galat fulminate.
++     entry #status   status kanonis, mencerminkan kode `grpc-status`
++     entry #detail   teks `grpc-message`, atau diagnostik lokal
++   entry .Framing   framing pesan gRPC: satu byte flag kompresi, panjang empat byte, lalu payload
+
+% 1 1 0 0c128efd0b26a34d0f4d199ebe8d06f9
+
+@ 0 7 0 0015fa0f3d4d6a800119a81a72ee8d1f
++         Setiap pesan gRPC, apa pun codec-nya, diawali dalam transmisi oleh satu byte yang
++         bernilai `1` jika payload dikompresi dengan `grpc-encoding` panggilan (di sini gzip)
++         dan `0` jika tidak, lalu panjangnya sebagai empat byte big-endian. `.encode` memberi
++         awalan pada satu pesan, dan `.framable` merakit ulang pesan utuh dari body respons
++         yang dipecah menjadi chunk secara sembarang, sehingga `body.frames[Grpc.Framing]`
++         adalah `Iterator[Data]` berisi pesan-pesannya, yang didekompresi bila ditandai.
++         `Grpc.Framing` adalah tipe sealed yang menjadi nama konvensi tersebut; kegagalannya
++         adalah `Grpc.Error`, bukan `Framing.Error`.
+
+% 2 1 0 0a9564034ca414fb0b37d75ae1ffa58c
+
+% 3 1 0 1dff50f4418f7fe31173a9dc5afbd527
+
+% 4 1 0 0c6ef3b7f570f70c0e1d5a7772d2f70a
+
+% 0 1 0 1549dce1def0d2b3146a423ec9cc1b2e
+
+% 0 1 0 0d58d694702ca6d41c37fcdd4c940a4b
+
+% 0 1 0 03b273905b0a865a02efa0007292f33c
+
+% 0 1 0 17f661e428c8e14c06145efd85384357
+
+% 0 1 0 0d7d112cfa88365c1543dd4405c34829
+
+% 1 1 0 13f42f9289c8e88818eba79b0a0a33f2
+
+@ 0 11 0 00b7ea925c904e9710292df72b5c4125
++     entry .encode   memberi awalan pada satu pesan untuk transmisi, mengompresinya dengan gzip bila diminta
++         `Grpc.Framing.encode(message, compress)` adalah header lima byte diikuti payload: pesan
++         sebagaimana diberikan, atau kompresi gzip-nya dengan byte flag ditetapkan bila
++         `compress` bernilai `true` (nilainya `false` kecuali ditetapkan). Kanal mengirim setiap
++         pesan permintaan tanpa kompresi.
++     entry .framable   given `Data is Framable by Grpc.Framing`; memerlukan `Tactic[Grpc.Error]`
++         Dalam cakupan implisit. Membaca setiap header lima byte dan mengambil byte sebanyak itu,
++         lalu men-gunzip payload yang flag-nya ditetapkan; input yang berakhir di batas pesan
++         mengakhiri iterator, dan berakhir di tengah header atau payload memunculkan
++         `Grpc.Error(Internal, "the gRPC message frame was truncated")`. Panjang di-mask byte
++         demi byte, sehingga pesan berukuran 128 byte atau lebih di-frame dengan benar.
+
+@ 0 1 0 0b18d5b10efae680098e2ba45236cdff
++ entry .GrpcSessional   instans `Sessional` yang meminjamkan `Grpc.Channel` bercakupan untuk `Grpc.Endpoint`
+
+% 1 1 0 027ed91951aeef35186dcee4b342c221
+
+@ 0 8 0 1a70b92740780f730eb179bab8e7e2a9
++       `GrpcSessional[endpoint]` adalah kelas di balik `Grpc.Endpoint.sessional`: `Self`-nya
++       adalah `Grpc.Endpoint[endpoint]` dan `Result`-nya adalah `Grpc.Channel^` baru (fresh).
++       `session(target)` membuka koneksi HTTP/2 endpoint melalui `Http2.EndpointSessional`,
++       menyelesaikan handshake, meminjamkan kanal di atasnya kepada blok, dan memutus koneksi
++       beserta daemon pembaca dan penulisnya ketika blok berakhir — tidak seperti
++       `Grpc.Channel.apply`, yang koneksinya ditahan tetap terbuka oleh daemon yang diparkir
++       hingga cakupan `supervise` yang melingkupinya berakhir. Ini adalah kelas bernama, bukan
++       given anonim, karena instans anonim akan mem-freshen tipe-tipe kapabilitas dalam
++       `Result` yang disimpulkannya.
+
+@ 0 4 0 19e3fb255645135611c91956492ccd33
++       Kelas ini dikonstruksi dengan `Monitor`, `Probate`, `Tactic[Async.Error]`,
++       `Tactic[Socket.Error]`, dan `Socket.Event is Loggable`, yang semuanya diambil
++       `Grpc.Endpoint.sessional` dari cakupan; pengguna menulis
++       `Grpc.Endpoint(endpoint).session: channel ?=> …` dan tidak pernah menamai kelas ini.
+
+% 0 1 0 026d6bc26b4b257c1b33bf53dbbfd801
+
+@ 0 7 0 11aa7950ca207358009db789616ce42b
++   entry #Self   tipe subjek, `Grpc.Endpoint[endpoint]`
++   entry #Result   nilai yang dipinjamkan, `Grpc.Channel^` baru (fresh) yang tidak boleh lolos dari blok
++   entry #session   membuka koneksi, meminjamkan kanal kepada blok, dan menutupnya sesudahnya
++       `session(target)(lambda)`: blok menerima `Grpc.Channel^` sebagai nilai kontekstual,
++       sehingga panggilan di dalamnya berbentuk `channel.unary[…](…)` dengan `channel` sebagai
++       parameter konteks yang dinamai blok. Koneksi yang tidak dapat dibuat memunculkan
++       `Socket.Error` atau `Async.Error` melalui taktik yang ditangkap oleh instans.
+
+@ 0 1 0 0ea0c1e17dc4b2b00bb87aa67dc1124f
++ entry .grpcInternal   implementasi makro di balik `Grpc.remote`
+
+% 1 1 0 11425998ffe5882e197e0a89277992bf
+
+% 2 1 0 038a205e94a595b30282d863b630e9b0
+
+@ 0 5 0 19671ee6f2155246123e5e1fce1312bb
++       Tidak untuk digunakan langsung: objek ini ada agar makro stub gRPC memiliki tempat yang
++       stabil.
++   entry .remote   makro di balik `Grpc.remote`: objek yang mengimplementasikan antarmuka di atas sebuah kanal
++       Untuk setiap metode `@rpc` pada antarmuka, makro ini menghasilkan body yang men-summon
++       codec Protocol Buffers, `Monitor`, dan keempat taktik di lokasi ekspansi, lalu memanggil
++       `Grpc.Channel#unary` atau, untuk hasil `Chain`, `Grpc.Channel#serverStreaming`.

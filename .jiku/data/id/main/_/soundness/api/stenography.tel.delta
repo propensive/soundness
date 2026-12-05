@@ -1,0 +1,128 @@
+jiku 2 language
+
+@ 0 20 0 14aab81bb9a083161ca15ca2518f7fe5
++       - `Simple(designator)`, tipe bernama, ditulis sebagai `designator.text`, dan
++         `Value(designator)`, tipe singleton dari path yang stabil, ditulis dengan `.type`.
++       - `Symbolic(text)` dan `Primitive(text)`, teks yang ditulis apa adanya: parameter tipe,
++         akar capture, `?`, tipe konstan seperti `42L` atau `"hello"`.
++       - `Application(left, elements, infix)`, tipe terapan, `List[Int]`; ketika `infix` disetel
++         (konstruktor tipenya dideklarasikan `infix`) dan namanya dapat dijangkau tanpa
++         kualifikasi, ia ditulis `A op B`.
++       - `Infix(left, middle, right)`, tipe operator biner: `|`, `&`, `is`, `<:`, `>:`, `=>`
++         dan `=>>` di antara parameter tipe dan badan, serta alias infiks apa pun.
++       - `Prefix(middle, right)` dan `Suffix(left, suffix)`: `into T`, tipe by-name
++         `=> T` dan `-> T`, `case P => R`, `T *` berulang, `T?` fleksibel, kapabilitas reach
++         `c*`, dan `c.rd` baca-saja.
++       - `Projection(base, text)`, proyeksi tipe `A#B`, yang memberi tanda kurung pada basis
++         yang diperhalus atau infiks; dan `Selection(left, right)`, seleksi path `a.B`.
++       - `Structural(syntax, types, terms)`, penghalusan `Play { type A = X; def f: Y }`, yang
++         anggota aliasnya dapat ditulis dengan alias infiks: `Play { type Form = Json }`
++         sebagai `Play in Json`. Anggota yang hanya membatasi tipenya, `type A <: X`, tetap
++         menjadi `Declaration` dan tidak pernah ditulis dengan alias.
++       - `Named(isUsing, name, syntax)`, parameter bernama atau elemen named-tuple, `x: Int`,
++         atau `using x: Int`.
+
+@ 0 6 0 170fcf0d0bdf1b7d15cb0f78f6c2e48d
++       - `Sequence(style, syntaxes)`, list yang dipisahkan koma dalam kurung `(`, `[`, atau `{`:
++         tuple, parameter tipe, capture set.
++       - `Declaration(method, syntaxes, result)`, signature sebuah anggota, `(x: Int): String`,
++         seperti yang dibuat `Syntax.signature`.
++       - `Compound(syntaxes)`, beberapa pohon yang ditulis berurutan.
++       - `Match(scrutinee, cases)`, tipe match, ditulis dalam satu baris sebagai
+
+@ 0 5 0 160a0fc39296f0090acdac3b8d8de659
++       - `Capturing(base, refs)`, tipe dengan capture set: `T^{a, b}`, `T^{}` untuk `refs`
++         kosong, dan `T^` untuk `Unset`, himpunan universal.
++       - `Function(parameters, contextual, impure, refs, result)`, tipe fungsi, yang panahnya
++         mencatat apakah ia fungsi konteks (`?=>`), apakah tidak murni (`=>` alih-alih `->`),
++         dan capture set-nya (`->{a}`).
+
+@ 0 12 0 1b055fc187d2896e096a422ad5d456be
++       Hasilnya adalah literal `Text`, yang dihitung selama kode dikompilasi. Dalam satu eksekusi
++       kompilasi, pohon tipe yang sudah ditampilkan dan ringkasan cakupan yang ditelusuri di-cache,
++       sehingga biaya menampilkan banyak tipe terhadap cakupan besar dibayar sekali.
++   entry .apply   `Syntax(repr)`: tipe kompiler yang dikonversi menjadi pohon `Syntax`, di dalam makro
++       Menerima sebuah `quotes.reflect.TypeRepr`, dengan `Quotes` dan `Bindings` dalam cakupan
++       (`Bindings()` baru adalah bawaannya), dan mengembalikan pohonnya. Pohon itu hanya bergantung
++       pada tipenya, bukan pada tempat ia akan ditulis: tidak ada nama yang disingkat, tidak ada
++       alias infiks yang disubstitusi, dan tidak ada panah yang dipilih hingga `#text`. Hasilnya
++       di-cache dalam `Bindings`, berkunci tipe, sehingga pohon yang dikonversi dua kali dengan
++       satu `Bindings` dibangun sekali. Tipe dengan bentuk yang tidak dikenali metode ini dicoba
++       ulang sebagai referensi simbol tipenya, dan jika tidak berhasil menjadi
++       `Primitive("<unknown>")`, sehingga konversi tidak pernah gagal.
+
+@ 0 53 0 14fb1cb9c0c60a6f12f97711788837e4
++       Sebuah skolem, `?1` milik kompiler untuk argumen tak stabil dari metode dependen, ditulis
++       sebagai tipe yang diwakilinya, dan anggota tipe yang dipilih darinya ditulis sebagai alias
++       anggota itu jika tipe tersebut mengaliaskannya, atau sebagai proyeksi pada tipe itu jika
++       tipe tersebut hanya membatasinya.
++   entry .term   `Designator` dari sebuah referensi term, di dalam makro
++       Mengonversi sebuah `quotes.reflect.TermRef` dengan `Syntax(…)` dan mengembalikan designator
++       dari `Value` yang dihasilkannya, seperti designator paket atau objek yang disebut dalam
++       impor. Panik jika referensi itu tidak terkonversi menjadi `Value`.
++   entry .signature   tipe yang dideklarasikan sebuah anggota sebagai `Syntax.Declaration`, untuk menulis signature anggota
++       Menerima nama anggota dan info-nya sebagai `TypeRepr`, dengan `Quotes` dan `Bindings` dalam
++       cakupan. Tipe metode menjadi list parameter dan hasilnya, `(x: Int): String`; anggota tanpa
++       parameter atau by-name hanya hasilnya, `: Int`; anggota tipe terbatas menjadi batasnya,
++       `? <: Int`; dan type lambda menjadi parameter tipe dan badannya. Flag `method` pada hasilnya
++       menyatakan apakah ia anggota term (`def`) atau anggota tipe (`type`).
++   entry .clause   klausa parameter sebagai teks sumber: `(x: Int, y: Text)`, `(using Play)`, atau `[T <: U: Bound]`
++       Menampilkan satu `quotes.reflect.ParamClause`. Untuk klausa term, setiap parameter ditulis
++       dengan nama dan tipenya, `inline` jika dideklarasikan demikian, dan dengan `using` sebelum
++       parameter kontekstual ketika `showUsing` disetel; parameter kontekstual anonim ditulis
++       sebagai tipenya saja, dan satu parameter tanpa nama ditulis tanpa tanda kurung. Parameter
++       bernama `evidence$…`, hasil desugaring context bound, dihilangkan, karena ditulis sebagai
++       batas pada parameter tipe. Untuk klausa tipe, setiap parameter ditulis dengan batasnya dan
++       dengan context bound yang diberikan untuk namanya dalam `context`, map yang dibuat
++       `.contextBounds`.
++   entry .contextBounds   context bound sebuah metode, dipulihkan dari parameter `evidence$`-nya
++       Menerima klausa-klausa parameter sebuah metode dan mengembalikan map dari nama setiap
++       parameter tipe ke batas yang dipakai untuk mendeklarasikannya: `T is Showable` atau
++       `Showable[T]` menjadi batas `Showable` pada `T`, dan beberapa batas pada satu parameter
++       menjadi urutan `{A, B}`. Inilah yang diperlukan `.clause` untuk menulis `[T: Showable]`
++       alih-alih parameter `evidence$1`.
++   entry .typeBounds   sebuah tipe dengan batasnya, `T <: U`, `T >: L`, atau keduanya, menghilangkan yang trivial
++       Menerima `Syntax` dari nama yang dibatasi serta batas bawah dan atasnya. Batas bawah
++       `Nothing` dan batas atas `Any` dihilangkan, batas yang sama ditulis sebagai tipe yang
++       ditetapkannya, dan parameter capture-set, yang dikodekan kompiler sebagai batas
++       `>: CapSet <: CapSet^`, ditulis seperti saat dideklarasikan, `cap^`, hanya dengan batasnya
++       yang tidak trivial: `cap^ >: {alpha}`.
++   entry .symbolic   sebuah nama sebagai `Syntax.Symbolic`, tanpa awalan `_$` dari nama sintesis kompiler
++       Untuk parameter tipe atau nama polos lain yang dibaca dari kompiler, yang bentuk sintesisnya
++       seperti `_$1` tidak boleh sampai ke pengguna apa adanya.
++   entry .Space   `Syntax.Symbolic` untuk satu spasi, untuk menyusun urutan token
++   entry .Colon   `Syntax.Symbolic` untuk `: `, di antara sebuah nama dan tipenya
++   entry .Comma   `Syntax.Symbolic` untuk `, `, di antara elemen-elemen sebuah list
++   entry .Open   `Syntax.Symbolic` untuk `(`, membuka list parameter atau tuple
++   entry .Close   `Syntax.Symbolic` untuk `)`, menutup list parameter atau tuple
++   entry .OpenType   `Syntax.Symbolic` untuk `[`, membuka list parameter tipe atau argumen tipe
++   entry .CloseType   `Syntax.Symbolic` untuk `]`, menutup list parameter tipe atau argumen tipe
++   entry .Plus   `Syntax.Symbolic` untuk `+`, penanda kovariansi
++   entry .Minus   `Syntax.Symbolic` untuk `-`, penanda kontravariansi
++   entry #text   pohon yang ditulis sebagai teks sumber, dikualifikasi dan disingkat sesuai arahan sebuah `Imports`
++       Memerlukan sebuah `Imports` dalam cakupan. Setiap `Designator` ditulis seperti
++       `Designator#text` menulisnya, tanpa kualifikasi jika designator itu atau pemiliknya
++       diimpor; konstruktor tipe infiks ditulis `A op B` jika namanya dapat dijangkau tanpa
++       kualifikasi; anggota penghalusan yang diperhalus oleh alias infiks dalam `Imports#aliases`
++       ditulis dengan alias itu; dan tipe fungsi tanpa capture set ditulis `->` jika
++       `Imports#pureFuns` disetel, dan `=>` jika tidak, begitu pula tipe by-name yang murni.
+
+@ 0 6 0 0ccf4916aea2eb6a0890e5dab1966308
++       Tanda kurung hanya ditambahkan jika presedensi mengharuskannya, berdasarkan `#precedence`:
++       `|` mengikat paling longgar, lalu `&`, lalu panah, dan tipe fungsi di sebelah kiri panah
++       diberi tanda kurung sedangkan yang di sebelah kanan tidak, karena tipe fungsi berasosiasi ke
++       kanan. Operator infiks alfabetis seperti `is` dan `by` mendapat skor terendah, sehingga tipe
++       fungsi yang parameternya berupa salah satunya ditulis `(Addable by Int) => String`, dengan
++       tanda kurung yang sebenarnya tidak diwajibkan Scala.
+
+@ 0 10 0 13b6286e03b09b7d05c42df6bbaa8cd1
++   entry #qualified   pohon yang ditulis dengan kualifikasi penuh: `#text` terhadap `Imports.empty`
++       Setiap nama dengan path lengkapnya, tanpa alias infiks, dan dengan asumsi fungsi murni,
++       sehingga `->` dan `=>` tetap berbeda. Bentuk untuk log, kunci cache, atau perbandingan, ketika
++       impor pembacanya tidak diketahui.
++   entry #precedence   seberapa erat node itu mengikat, dari 0 (paling longgar) hingga 10, yang menentukan tempat `#text` memasang tanda kurung
++       Tipe bernama, aplikasi, urutan, dan atom lain bernilai 10; proyeksi atau tipe capturing 9;
++       tipe operator infiks diberi skor menurut karakter pertama operatornya seperti operator
++       Scala (`|` 1, `^` 2, `&` 3, `=` dan `!` 4, `<` dan `>` 5, `:` 6, `+` dan `-` 7,
++       `*`, `/`, dan `%` 8, huruf 0); tipe fungsi 4; dan node penghalusan, prefiks, sufiks, atau
++       bernama 0, sehingga node itu diberi tanda kurung di mana pun ia dilingkupi.

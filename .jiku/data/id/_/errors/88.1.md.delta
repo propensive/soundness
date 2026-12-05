@@ -1,0 +1,37 @@
+jiku 2 language
+
+@ 0 1 0 1f308a04c1c559dc08ab1a98952f9d89
++ # `↯/s.88.1` — Lambda tidak didukung
+
+@ 0 2 0 0c78993f69ce4d2e1c277faab88b6f65
++ Dimunculkan pada waktu kompilasi oleh makro `disassemble` milik Mandible ketika bentuk AST
++ ekspresi lambda tidak dikenali.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Penyebab
+
+@ 0 4 0 0d6a805f93ef1214059623b7d09f7251
++ Makro itu melakukan pencocokan pola pada ekspresi lambda untuk mengekstrak entri classfile yang
++ mendasarinya. Beberapa bentuk lambda — biasanya yang memakai kelas dalam anonim atau desugaring
++ yang tidak lazim — tidak dikenali.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Contoh pesan
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 16597d9e0954bb3119f9aab6e42b228d
+
+% 1 1 0 16dbd307ceb1a8ee197b44da72ff3c4c
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Penyelesaian
+
+@ 0 1 0 1ef2e39bb42a00c114697d444df45338
++ Tulis ulang lambda itu dalam bentuk yang lebih sederhana (misalnya `(x: Int) => x + 1`).
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Lihat juga
+
+@ 0 1 0 1ba645a119fe3f8f0808dbb78cadc0b9
++ - Sumber: `lib/mandible/src/core/mandible.internal.scala`

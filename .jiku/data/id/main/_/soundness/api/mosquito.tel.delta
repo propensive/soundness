@@ -1,0 +1,111 @@
+jiku 2 language
+
+@ 0 12 0 10414adda7f6030c1052878bb4b577d8
++       Aritmetikanya melalui instans typeclass, masing-masing `inline` dan berkunci pada ukuran,
++       sehingga ketidakcocokan tidak dapat dikompilasi: `+` dan `-` antara dua vektor berukuran
++       sama (`.addable`, `.subtractable`), `-` unary (`.negatable`), `*` dan `/` dengan skalar
++       (`.scalarMultiplicable`, `.scalarDivisible`) atau per elemen dengan vektor lain yang
++       berukuran sama (`.vectorMultiplicable`, `.vectorDivisible`). Hasil kali skalar dua vektor
++       adalah `dot`, bukan `*`; skalar diletakkan di kanan (`v*2`, bukan `2*v`); dan
++       elemen-elemennya menentukan hasilnya, sehingga menjumlahkan vektor dalam kaki dengan
++       vektor dalam meter menghasilkan meter, dan hasil kali per elemen dua vektor dalam meter
++       adalah vektor dalam meter persegi. Operasi-operasi yang bukan instans — `element`,
++       `apply`, `list`, `iarray`, `size`, `norm`, `map`, `unitary`, `dot` dan `cross` — adalah
++       metode ekstensi yang dideklarasikan di `mosquito.internal`, tersedia dengan
++       `import soundness.*`, dan masing-masing memiliki halamannya di sana.
+
+@ 0 19 0 051f4a986e9269f30432c9e429db3606
++   entry .apply   `Affine[Double](a, b, c, d, e, f)`: transformasi dari keenam entrinya
++       Memerlukan `Zeroic` dan `Unital` milik elemen untuk baris bawah yang tetap, serta sebuah
++       `ClassTag`. Tidak inline, berbeda dengan konstruktor `Matrix`, agar hasilnya terlihat
++       sebagai `Affine` di lokasi pemanggilan.
++   entry .identity   `Affine.identity[Double]`: transformasi identitas
++   entry .a   entri pertama: skala x
++   entry .b   entri kedua: kemiringan y
++   entry .c   entri ketiga: kemiringan x
++   entry .d   entri keempat: skala y
++   entry .e   entri kelima: translasi x
++   entry .f   entri keenam: translasi y
++   entry .transform   `affine.transform(x, y)`: titik `(a·x + c·y + e, b·x + d·y + f)`
++       Inline, memerlukan `Multiplicable` dan `Addable` milik elemen pada tipenya sendiri;
++       sebuah `Affine[Double]` mentransformasi titik dalam enam `dmul` dan empat `dadd`.
++       Diimpor menurut nama: `import mosquito.Affine.transform`.
++   entry .andThen   `first.andThen(next)`: transformasi yang menerapkan `first` lalu `next`
++       Hasil kali vektor kolom `next*first`, yang setara dengan `first*next` vektor baris PDF,
++       dispesialisasi untuk keenam entri aktif. Memerlukan `Multiplicable`, `Addable`,
++       `Zeroic`, `Unital` milik elemen dan sebuah `ClassTag`. Diimpor menurut nama:
++       `import mosquito.Affine.andThen`.
+
+@ 0 65 0 1b809a1fa94c090107ca8fa22b1778b5
++     entry .addable   `v + w` antara dua vektor berukuran sama: elemen-elemennya dijumlahkan berpasangan
++         Instans inline yang memerlukan `value is Addable by value2 to result` untuk kedua tipe
++         elemen dan sebuah `ClassTag[result]`; hasilnya adalah `Vector[result, size]`.
++         Penjumlahan elemen di-resolve di lokasi ekspansi, sehingga dua `Vector[Double, n]`
++         dijumlahkan dalam loop berisi `dadd`, dan dua vektor kuantitas dijumlahkan melalui
++         penjumlahan quantitative yang satuannya diperiksa:
++         `Vector(1.0*Foot, 1.0*Foot) + Vector(3.0*Metre, 4.0*Metre)` dinyatakan dalam meter.
++         Ukuran yang berbeda tidak dapat dikompilasi.
++     entry .subtractable   `v - w` antara dua vektor berukuran sama: elemen-elemennya dikurangkan berpasangan
++         Seperti `.addable`, memerlukan `value is Subtractable by value2 to result`.
++     entry .negatable   `-v`: setiap elemen dinegasikan
++         Memerlukan `value is Negatable to result`; `-Vector(1, -2, 3)` adalah
++         `Vector(-1, 2, -3)`.
++     entry .scalarMultiplicable   `v*scalar`: setiap elemen dikalikan dengan skalar
++         Memerlukan `value is Multiplicable by scalar to result`: `Vector(1, 2, 3)*2` adalah
++         `Vector(2, 4, 6)`, dan `Vector(1.0*Metre, 2.0*Metre)*2.0` adalah vektor dalam meter.
++         Skalarnya hanya di sebelah kanan; `2*v` tidak terdefinisi. Operand `Vector` mencapai
++         `.vectorMultiplicable` sebagai gantinya, karena tidak ada elemen yang dikalikan dengan
++         vektor.
++     entry .scalarDivisible   `v/scalar`: setiap elemen dibagi dengan skalar
++         Memerlukan `value is Divisible by scalar to result`: `Vector(2.0, 4.0)/2.0` adalah
++         `Vector(1.0, 2.0)`, dan `Vector(7, 8, 9)/2` adalah `Vector(3, 4, 4)`, pembagian
++         bilangan bulat sebagaimana elemen-elemennya membagi.
++     entry .vectorMultiplicable   `v*w` antara dua vektor berukuran sama: elemen-elemennya dikalikan berpasangan
++         Hasil kali Hadamard, yang memerlukan `value is Multiplicable by value2 to result`:
++         `Vector(1, 2, 3)*Vector(4, 5, 6)` adalah `Vector(4, 10, 18)`, dan dua vektor dalam meter
++         dikalikan menjadi vektor dalam meter persegi. Hasil kali skalarnya adalah `dot`. Ukuran
++         yang berbeda tidak dapat dikompilasi.
++     entry .vectorDivisible   `v/w` antara dua vektor berukuran sama: elemen-elemennya dibagi berpasangan
++         `Vector(8, 9)/Vector(2, 3)` adalah `Vector(4, 3)`.
++     entry .inspectable   tampilan debug, dalam satu baris: `⟨1 ∣ 2 ∣ 3⟩`
++         Tersedia untuk vektor apa pun yang elemennya `Inspectable`; pemisah `∣` adalah pemisah
++         yang dipakai `Matrix` di antara elemen-elemen satu baris.
++     entry .showable   menampilkan vektor sebagai kolom di antara kurung tinggi
++         `Vector(1, 3, 6).show` terdiri atas tiga baris, `⎛ 1 ⎞`, `⎜ 3 ⎟`, `⎝ 6 ⎠`, dengan
++         elemen-elemen rata kanan terhadap yang terlebar; vektor dua elemen tidak memiliki baris
++         tengah, dan vektor satu elemen adalah `( 42 )`. Ia memerlukan elemen yang `Showable`,
++         ukuran sebagai `ValueOf`, dan sebuah `Text is Measurable` dalam cakupan
++         (`import textMetrics.uniformMetric`) untuk mengukur lebar elemen-elemennya.
++     entry #data   komponen-komponennya, sebagai `Array[element]^{}` beku dari kelas elemen itu sendiri
++   entry .element   `v.element(i)`: satu komponen, berbasis nol
++       Inline, sehingga pembacaan dari sebuah `Vector[Double, n]` adalah sebuah `daload`; tidak
++       diperlukan bukti batas, dan indeks di luar jangkauan melempar eksepsi.
++   entry .apply   `v(i)`: satu komponen, berbasis nol; sama dengan `element`
++   entry .list   komponen-komponennya sebagai `List[element]`
++   entry .iarray   komponen-komponennya sebagai `Array[element]^{}` beku tempat mereka disimpan
++   entry .size   jumlah komponen, sebagai nilai, dari ukuran di dalam tipe
++   entry .norm   panjang Euklides: akar kuadrat dari jumlah kuadrat komponen-komponennya
++       Inline, memerlukan `Multiplicable`, `Addable` dan `Rootable[2]` milik elemen yang
++       kembali ke elemen: `Vector(3.0, 4.0).norm` adalah 5.0, dan vektor dalam meter memiliki
++       norma dalam meter.
++   entry .map   `v.map(f)`: vektor berukuran sama dengan `f` diterapkan pada setiap komponen
++       Fungsinya inline, diterapkan di badan loop alih-alih melalui `Function1`, sehingga
++       elemen primitif tidak di-box di sepanjang jalan; ia boleh mengubah tipe elemen
++       (`Vector(1, 2, 3).map(_.toString)`), asalkan ada sebuah `ClassTag` untuk hasilnya.
++       `Vector(1.0*Metre, 2.0*Metre).map(_*Metre)` adalah vektor dalam meter persegi.
++   entry .unitary   vektor satuan dengan arah yang sama, sebuah `Vector[Double, size]`
++       Setiap komponen dibagi dengan `norm`: `Vector(3.0, 4.0).unitary` adalah
++       `Vector(0.6, 0.8)`.
++   entry .dot   `v.dot(w)`: hasil kali skalar dua vektor berukuran sama
++       Jumlah hasil kali berpasangan, dalam tipe yang diberikan `Multiplicable` milik elemen:
++       `Vector(1, 2, 3).dot(Vector(4, 3, 7))` adalah 31, dan `Vector(5*Inch, 2*Inch,
++       Inch).dot(Vector(2*Inch, 3*Inch, 6*Inch))` adalah 22 inci persegi. Inline, dengan
++       aritmetika elemen di-resolve di lokasi pemanggilan. Ukuran yang berbeda tidak dapat
++       dikompilasi.
++   entry .cross   `v.cross(w)`: hasil kali vektor, dalam tiga atau tujuh dimensi
++       Dua overload, pada `Vector[left, 3]` dan `Vector[left, 7]` — satu-satunya dimensi tempat
++       hasil kali vektor ada — masing-masing memerlukan `Multiplicable`, `Addable` dan
++       `Subtractable` milik elemen: `Vector(1, 2, 3).cross(Vector(4, 3, 7))` adalah
++       `Vector(5, 5, -5)`, antikomutatif dan ortogonal terhadap kedua operand. Hasil kali tujuh
++       dimensi mengikuti triple indeks bidang Fano. Ukuran lain apa pun tidak dapat
++       dikompilasi.

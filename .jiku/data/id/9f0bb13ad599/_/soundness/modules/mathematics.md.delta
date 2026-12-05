@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 6 0 028183159a36bc8510d256d502a7fd76
++ Secara internal, sebuah permutasi disimpan sebagai
++ [tabel inversi](https://en.wikipedia.org/wiki/Inversion_(discrete_mathematics))-nya dalam bentuk
++ basis faktorial, yaitu satu bilangan bulat yang mengidentifikasinya secara unik. Itu membuat
++ permutasi ringkas untuk disimpan dan dienumerasi: `Permutation.bySize(n)` memberikan seluruh `n!`
++ permutasi, sebagai [chain](collections.md#lazy-chains) yang malas. Permutasi atas *n* elemen
++ menempati ruang O(*n* log *n*), yang merupakan ruang sekecil mungkin, karena ada *n*! permutasi
++ yang harus dibedakan.
+
+% 0 2 0 1509aa9fc2d59aab049a65e78d949d44
+
+@ 0 4 0 0f8b86e915c7fa4d015a05b8e723c808
++ Sebuah permutasi membiarkan setiap posisi setelah posisi terakhir yang dipindahkannya, sehingga
++ `shuffle`, yang indeks keenamnya tetap di tempat, adalah permutasi atas lima elemen. Karena itu,
++ menerapkannya pada urutan yang lebih panjang bukanlah galat: ia menata ulang posisi-posisi awal yang
++ dicakupnya, dan membiarkan sisanya di tempat semula. Satu indeks dipetakan dengan cara yang sama,
++ dengan `shuffle(3)`.

@@ -1,0 +1,37 @@
+jiku 2 language
+
+@ 0 9 0 1cbc54560ba1f9da0f16355dd3401738
++     entry #stream   setiap peristiwa, satu per satu, saat tiba
++         `Chain` malas berisi `Watch.Event` yang memblokir hingga peristiwa berikutnya dan
++         berakhir ketika pendaftaran dibatalkan. Ini adalah pengurasan antrean peristiwa dengan
++         satu pemilik: dua penelusuran bersaing untuk peristiwa yang sama.
++     entry #batches   peristiwa-peristiwa yang digabungkan menjadi satu `Watch.Batch` setiap kali pohon tenang selama beberapa saat
++         `batches(quiet)` menerima nilai durasi apa pun (`0.2*Second`) dan menghasilkan sebuah
++         `Watch.Batch` setiap kali tidak ada peristiwa yang tiba selama itu, sehingga
++         serangkaian penyimpanan beruntun dari sebuah editor dilaporkan sekali, setelah
++         semuanya mereda.
++   entry .Event   satu perubahan pada direktori yang dipantau: berkas yang dibuat, dimodifikasi, atau dihapus, atau direktori yang dibuat
+
+@ 0 8 0 1c9373b54519320a00b9e961cdf089e6
++         Apa yang dikembalikan `Watcher#watch`: membatalkannya menghentikan pengiriman peristiwa
++         selanjutnya untuk direktori-direktori yang didaftarkan dalam pemanggilan itu.
++         `Watch#unregister` membatalkannya.
++     entry #cancel   berhenti mengirimkan peristiwa untuk direktori-direktori yang terdaftar
++   entry #watch   mendaftarkan direktori, masing-masing dengan filter pada nama entri, dan mengirimkan peristiwa ke sebuah relay
++       `watch(directories, spool)`: setiap direktori dipasangkan dengan predikat murni pada nama
++       entri-entrinya, dan peristiwa untuk nama yang cocok dimasukkan ke dalam `Relay`.
++       Memunculkan `Watch.Error` jika sebuah direktori tidak dapat didaftarkan. `Watch(paths)`
++       membangun filter-filternya dan memanggilnya; pengguna jarang memanggilnya secara
++       langsung.
+
+@ 0 9 0 02300b4f400a12e614ebbc808adc1276
++ entry .PollingWatcher   `Watcher` yang membandingkan snapshot setiap direktori pada interval tetap
++     `PollingWatcher(interval)`, biasanya dibuat melalui `watchers.polling(interval)`, dengan
++     nilai durasi apa pun. Pada setiap interval, watcher ini mendaftar setiap direktori yang
++     dipantau, mencatat jenis, waktu modifikasi, dan ukuran setiap entri, lalu membandingkannya
++     dengan pemindaian sebelumnya untuk melaporkan pembuatan, modifikasi, dan penghapusan.
++     Watcher ini tidak memerlukan dukungan sistem operasi, dengan biaya latensi yang dibatasi
++     oleh interval dan kebutaan terhadap perubahan yang membiarkan ukuran dan waktu modifikasi
++     seperti semula. Setiap pendaftaran memiliki tugas latar belakangnya sendiri, yang
++     diinterupsi ketika pendaftaran dibatalkan; pendaftaran memunculkan `Watch.Error` dengan
++     `Nonexistent` atau `NotDirectory` ketika sebuah path tidak ada atau bukan direktori.

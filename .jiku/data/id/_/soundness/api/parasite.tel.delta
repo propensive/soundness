@@ -1,0 +1,2174 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1d8e8b9b6df897c60b37185cecc51b16
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 16a2418f4768c50e17d260c62787f987
++ info   konkurensi terstruktur: tugas terawasi, promise, pembatalan, percobaan ulang, dan peristiwa VM
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 5 0 092655dfa0becd181d9291a1362e0f48
++     _Parasite_ memberi pekerjaan konkuren bentuk blok biasa. Setiap tugas di-spawn di dalam
++     sebuah **cakupan terawasi** yang memilikinya, dan cakupan tersebut tidak selesai sampai
++     tugas-tugasnya tuntas: tugas tidak dapat hidup lebih lama daripada kode yang memulainya,
++     kegagalan dalam tugas sampai ke kode yang melakukan join padanya, dan membatalkan sebuah
++     cakupan membatalkan segala sesuatu di bawahnya. Dengan demikian, struktur program konkuren
++     terlihat dari susunan bersarangnya.
+
+@ 0 7 0 17bedbf742fb03ca0119af453d9ea6b7
++     Tipe-tipe pokoknya sedikit. `supervise` membuka sebuah cakupan dan memperkenalkan `Monitor`,
++     kapabilitas yang dituntut setiap penangguhan — menunggu (await), tidur, menyerahkan giliran.
++     `async` men-spawn sebuah `Task` sebagai anak dari monitor dalam cakupan; `task` sama saja
++     tetapi dengan nama, dan `daemon` men-spawn pekerjaan fire-and-forget yang dibatalkan oleh
++     cakupan saat cakupan berakhir. `await` milik sebuah tugas mengembalikan hasilnya, atau
++     menyampaikan galat yang dimunculkan body-nya, tetap bertipe, melalui `Tactic` pemanggil;
++     pembatalan atau batas waktu tiba sebagai `Async.Error`. `Promise` adalah nilai yang disediakan
++     belakangan, mungkin dari thread lain, yang ditunggu oleh satu pihak dan dipenuhi oleh pihak
++     lainnya.
+
+% 2 1 0 1c87e544bad5b93d02f97675e9f8f038
+
+% 3 1 0 0177da77819900901e2486dbef5d507e
+
+% 4 1 0 05fd99038f13bc471c414b78e51bb33d
+
+% 5 1 0 161672863c3b5cfc0eedb4f9cfc1c91d
+
+% 6 1 0 163040b3086bbfc802548054429d5a11
+
+% 0 1 0 03165a42e74b3e190211c1b579e78b99
+
+% 2 1 0 179610eb5e37e7ee1ae4b9aa17921b76
+
+% 0 1 0 101d18c042acd1c71161a4fdae7ea144
+
+% 0 1 0 1c55d1003a1cd276051d45d739f17181
+
+% 0 1 0 0487f5ec90c7438e0a08d901f8c00042
+
+% 1 1 0 19aa31b5449c726b1b8b7110d3455f79
+
+@ 0 11 0 028f078ad4b187c21eadf49b2230e5fd
++     Dua pilihan dibuat dengan mengimpor given berdasarkan nama, dan `import soundness.*` tidak
++     membuat keduanya untuk Anda, karena `import pkg.*` tidak pernah mengimpor given. **Model
++     threading** adalah `Threading` dari objek `threads`: `virtualThreads` menjalankan setiap tugas
++     pada thread virtual JVM, `platformThreads` pada thread platform, `adaptiveThreads` pada
++     jenis mana pun yang dimiliki JVM, `pooledThreads` pada thread pembawa yang dapat dipakai ulang
++     untuk fan-out berbutir halus, dan `javascriptThreads` secara eager pada satu strand untuk event
++     loop. **Probate**, dari paket `probates`, menentukan nasib anak yang masih berjalan ketika
++     body induknya selesai: `awaitProbate` menunggunya, `cancelProbate` membatalkannya,
++     `failProbate` memunculkan `Async.Error` pada join induk, dan `panicProbate` memicu panik.
++     Setiap penangguhan juga membutuhkan `Tactic[Async.Error]` dalam cakupan, yang disediakan oleh
++     `strategies.throwUnsafely` atau blok `safely`.
+
+@ 0 5 0 05cc93ae0803d1521773a03246fdc9dc
++     **Pembatalan** bersifat kooperatif. `task.cancel()` menginterupsi tugas di tempat tugas
++     tersebut *berhenti sejenak* — `snooze`, `await`, `attend` — dan menghentikannya di tempat
++     tugas itu *mengalah*: pemanggilan `relent()` dalam body yang tidak berhenti sejenak dengan
++     cara lain. `sleep` adalah jeda yang tidak dapat diinterupsi, yang menunggu hingga seluruh
++     tenggatnya habis apa pun yang terjadi; tugas yang dibatalkan kemudian berhenti pada `snooze`
++     atau `relent()` berikutnya. Tugas yang tidak pernah berhenti sejenak maupun mengalah berjalan
++     hingga selesai.
+
+@ 0 6 0 0a0f7af91ef2aee21e46c3c6e60d55b4
++     **Galat** bergerak ke dua arah. Body tugas memunculkan galat melalui `Tactic`-nya sendiri,
++     dan galat tersebut tiba di `await` dengan tipe sebagaimana dideklarasikan body
++     (`Task[Int] emits CueError`); daemon tidak memiliki join, sehingga kegagalannya diteruskan ke
++     `Probate` dalam cakupan, ditampung oleh region `contain { … }.protect { … }` yang
++     melingkupinya, atau dieskalasi ke handler eksepsi tak tertangkap milik thread, tempat
++     `Vm.intercept[Fault]` melihatnya. Kegagalan sementara dicoba ulang dengan `retry` di bawah
++     `Tenacity` dari paket `retryTenacities`.
+
+@ 0 3 0 0c3f88674ab9faf71c909550d1b4eb58
++     **Keadaan bersama** antartugas ditulis dengan sel atomik dan `Mutex` dari pustaka
++     `rudiments` (`Atomic[Int]`, `Atomic.Ref[T]`, `Mutex`), yang didokumentasikan di sana;
++     `Promise` dan `Timeout` milik parasite sendiri dibangun di atasnya.
+
+@ 0 4 0 1db8a1d91d9be7b206dee6b1fa176b04
++     Di lapisan bawahnya, sebuah `Supervisor` mem-fork dan memarkir `Strand` — thread pada JVM dan
++     Scala Native, entri antrean eksekusi pada event loop — dan merupakan keseluruhan sambungan
++     platform; given `Threading` menyerahkan satu supervisor, dan `supervise` menambatkan akar
++     pohon `Monitor` padanya. Set sumber pustaka ini adalah:
+
+@ 0 13 0 1d830bc28948717f00b208d1b4a70d19
++     - `parasite.core` — semua yang netral platform: `supervise`, `async`, `task`, `daemon`,
++       `Task`, `Promise`, `Monitor`, `Worker`, `Probate`, `Timeout`, `Tenacity`, `retry`, given
++       `threads`, `probates`, `retryTenacities`, `supervisors`, dan `unsupervised`,
++       `PlatformSupervisor`, `JavascriptSupervisor`, dan `PoolingSupervisor` yang abstrak, serta
++       intersepsi `Vm` `Shutdown` dan `Fault` (yang membutuhkan JVM untuk terpicu).
++     - `parasite.core` pada JVM menambahkan `VirtualSupervisor` (thread virtual Loom),
++       `AdaptiveSupervisor` (virtual jika JVM memilikinya, platform jika tidak), dan
++       `PooledSupervisor` (pool pembawa thread virtual).
++     - `parasite.core` pada Scala Native mendeklarasikan tiga nama yang sama di atas thread
++       platform, karena Native tidak memiliki Loom: `VirtualSupervisor` dan `AdaptiveSupervisor`
++       mem-fork thread platform, dan `PooledSupervisor` menampungnya dalam pool, tempat pooling
++       paling banyak menghemat.
++     - `parasite.jvm` — `GarbageCollection` (`Vm.intercept[GarbageCollection]`) dan `Heap`, di
++       atas management bean JVM.
+
+@ 0 8 0 0c525426f66aeac80852f9675a461ebe
++     Semuanya diekspor ke payung `soundness` kecuali `Root`, `ThreadSupervisor`, dan alias tipe
++     `emits`, yang dijangkau sebagai `parasite.Root`, `parasite.ThreadSupervisor`, dan
++     `parasite.emits`; objek `threads`, `supervisors`, dan `unsupervised` serta paket `probates`
++     dan `retryTenacities` digabungkan dengan milik payung sendiri, sehingga pengguna menulis
++     `import soundness.*` lalu mengimpor satu threading dan satu probate berdasarkan nama. Kelas
++     atau objek publik yang menjangkau supervisor global melalui salah satu given ini
++     mendeklarasikannya dengan klausa `uses`, `object Main uses parasite.threads`, karena
++     supervisor adalah kapabilitas.
+
+% 0 1 0 0b30bad04a0176020515f8c74e05e076
+
+% 0 1 0 1a7472dea3a55aea1bf65f9694c58caa
+
+% 0 1 0 005785eafe647448022da931f3d403d5
+
+% 0 1 0 1f616ee6996b280f1b82ac55481111fc
+
+% 0 1 0 1f1932bf4b4524c7149be91eee5800cd
+
+% 0 1 0 1b7835fd35626fb718d015cd94812a52
+
+% 0 1 0 13e40615ec93d7231761136d66258183
+
+@ 0 1 0 02146096468c509b08e818b0671b2f02
++ entry .supervise   membuka cakupan terawasi: `Monitor` akar tempat tugas di-spawn dan di-join
+
+% 1 1 0 050f3828d0ed40de0135b96bc6330b1c
+
+@ 0 5 0 11b7c8956fa0dc330d6de5c0fecf2dd2
++       `supervise(block)` mengevaluasi blok dengan `Monitor` baru dalam cakupan — sebuah `Root`
++       atas supervisor yang diserahkan given `Threading` — dan mengembalikan hasil blok tersebut.
++       Monitor inilah yang dituntut oleh `async`, `task`, `daemon`, `await`, `snooze`, dan setiap
++       penangguhan lainnya, sehingga setiap tugas pada akhirnya berasal dari sebuah `supervise`;
++       cakupan tersebut adalah akar pohon yang cabang-cabangnya adalah tugas-tugas yang di-spawn di
++       bawahnya, masing-masing anak dari monitor terdalam dalam cakupan.
+
+@ 0 3 0 0bc18e607440866d09f608ec0bb2c76e
++       Fungsi ini membutuhkan `Threading` (diimpor berdasarkan nama dari `threads`) dan
++       `Codepoint`, dan hasilnya adalah `Tactic[Async.Error] ?=> result`, sehingga
++       `Tactic[Async.Error]` harus ada dalam cakupan di tempat fungsi ini dipanggil, yang disediakan
++       oleh `strategies.throwUnsafely` atau blok `safely`.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 17123fb404c6647a1624cd5bb7e11453
++         label Cakupan tanpa isi
+
+% 1 1 0 1072d1d1fd0fb0aa13816acd16a90010
+
+% 0 1 0 1808f1bc7a8d73be1e8552eecae778a7
+
+% 0 1 0 187825beab6c18ac06b9a8f2767a7289
+
+% 0 1 0 10f1b0ee07db2add00695d4d9ebf519f
+
+% 0 1 0 0798179fd46066390d73f0f2d8a2bf3e
+
+% 1 1 0 0303efffea63588502988f82044b17d7
+
+% 0 1 0 07e7100702bf8c990a7742427f66cfca
+
+% 1 1 0 01d52a165bd404831ae6430df8497f20
+
+@ 0 1 0 1e5c985b1237167a01c93190f63e7b79
++         label Sebuah tugas, di-join
+
+% 1 1 0 1b8e4167bcfa3df718482da7b544ae46
+
+% 2 1 0 1dba25fff79a96fa0a42d69b31d41cd5
+
+% 0 1 0 10149774b6e4866a08a866cb8153339d
+
+% 0 1 0 0434809cb4fe6e4d10c48759522703c1
+
+% 1 1 0 0669094f2dcb42ea0f7fe6002f264dbf
+
+@ 0 1 0 0635b852429bd229032893471b28c7d9
++         label Anak dari seorang anak
+
+% 1 1 0 04e81f12023b0479146082c9cdc1a0e7
+
+% 2 1 0 19c1bd2475744b0305391133b316f474
+
+% 3 1 0 1b56899b14b899d3022102583a5d8147
+
+% 0 1 0 1196e31942c3da301d90e32379512fff
+
+% 0 1 0 031576eb8236968118852ca3a67b330f
+
+% 0 1 0 1aca4ecdc3202f491be58fe331b472b9
+
+% 1 1 0 16bb20bcbc9db5d115a0cd82ec189e28
+
+@ 0 1 0 19448b1e3bbb7a4c1bc02e4af2420662
++         label Anak yang dilupakan induknya, yang di-join oleh probate
+
+% 1 1 0 098090ab95d013ec0155d28ba6781707
+
+% 2 1 0 172e8ea2be56a2e80391864fc0de96cf
+
+% 3 1 0 0af911824730d65b0322b42db5114223
+
+% 0 1 0 01ef5f69c8471c790011c46a55f30a5a
+
+% 0 1 0 19be6ad1d4e4ed7a096b0408dae92b9c
+
+% 0 1 0 0b2bb134b85073ab1dcc039ef1d6445a
+
+% 0 1 0 114d5b4418b78e120e5cdc7980964050
+
+% 0 1 0 04cf785d1d6cf951175d64b84a0d0072
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 5 0 178ee7d6586be3dc1f94436719b3fee8
++       Tugas induk tidak selesai sampai anak-anaknya selesai, sehingga `await` pada frame terakhir
++       baru kembali setelah tugas di dalamnya rampung; di bawah `probates.awaitProbate` induk
++       menunggunya, dan di bawah `probates.cancelProbate` induk akan membatalkannya. Akar itu
++       sendiri tidak melakukan pembersihan apa pun: anak-anaknya dirapikan oleh probate saat setiap
++       induk selesai, dan `supervise` kembali ketika blok kembali.
+
+% 1 1 0 1e2b44699fe6eb8f1c92fdca8ec688ba
+
+% 1 1 0 13f8fb2ba405195a0266669581316f55
+
+% 1 1 0 10fa5b3070d031ec18c31ac4e5e57324
+
+% 1 1 0 1198d43569e32b1209456e71047d55cd
+
+@ 0 1 0 0b183906a9d467da1d3bc95535a2e28d
++ entry .async   men-spawn tugas sebagai anak dari monitor dalam cakupan, dan mengembalikan handle-nya
+
+% 1 1 0 0553be4b15ad8dd81735ebca7d1f387c
+
+@ 0 7 0 0990e146f5321e080da5c147c13f5b1b
++       `async(body)` memulai body pada strand baru milik supervisor dalam cakupan — sebuah thread
++       virtual di bawah `threads.virtualThreads` — dan langsung mengembalikan `Task[result]`. Body
++       tersebut adalah fungsi konteks yang diberi `Worker` (monitor milik tugas itu sendiri,
++       sehingga `async` bersarang menjadi anaknya) dan `Tactic[error]`, dengan `error` adalah union
++       dari tipe-tipe galat yang dimunculkan body, yang diinferensi persis seperti untuk `raises`
++       sinkron. Tipe handle membawa union tersebut sebagai
++       `Task[result] emits (error | Async.Error)`, sehingga `await` menyampaikan galat yang
++       dimunculkan, tetap bertipe, melalui `Tactic` pemanggil.
+
+% 2 1 0 16b60a40480960fa0a4f8ed18d0602ff
+
+% 3 1 0 0b5314df08d7fe2603a88b037b6becfa
+
+% 4 1 0 037e23e2843ba4490d8bd7dc8b170a9b
+
+% 5 1 0 018aa8e6a44d481013d53cbaa8529f0e
+
+% 6 1 0 17fcbefe7d9e8f9918d83a0798c04b30
+
+% 8 1 0 0441da5430f56a1f1ce552f78e10d649
+
+% 10 1 0 0c36f69a857bcb991e88a6d2472b4d4e
+
+% 0 1 0 0fa341e506c4ad061fc8705205abbc20
+
+% 0 1 0 0869f69c985f88f519762e2a36e8191e
+
+% 0 1 0 0f0d7613324c05db191c9b533c10c8d8
+
+% 0 1 0 1e216b4fdcb8b19d11a272cdb0ee8633
+
+% 1 1 0 177c2db543e45bf70151cd3238ed4c05
+
+@ 0 8 0 085ef2bb6891a899065581137db2c019
++       Fungsi ini membutuhkan `Monitor`, `Probate.Shared`, dan `Codepoint` dalam cakupan. Body boleh
++       meng-capture monitor, handle tugas lain, nilai biasa, dan kapabilitas `Durable` apa pun
++       (logger, koneksi), tetapi tidak boleh meng-capture `Tactic` atau `Emit` yang melingkupinya,
++       yang menjadi milik stack yang memasangnya: munculkan galat melalui taktik milik body sendiri,
++       dan galat itu akan tiba di `await`. Sumber daya eksklusif — `Producer`, parser berkeadaan,
++       handle yang terbuka — juga tidak dapat di-capture; bukalah di dalam body atau serahkan
++       dengan `transfer`. Taktik body adalah `AsyncTactic`, yang melempar galat murni alih-alih
++       memecah batas yang terkurung pada stack melintasi thread; worker mencatatnya sebagai hasil
++       kegagalannya.
+
+@ 0 2 0 0185b5c4484779201f9137b75b84f594
++       Body berjalan di bawah pengalihan `Stdio` milik thread yang memanggil `async`, sehingga
++       `Stdio.divert` milik host di sekeliling sebuah guest mencakup setiap tugas yang dimulai guest
++       tersebut.
+
+% 1 1 0 13ec6c19cd61fbac1bd720da6a459e76
+
+% 1 1 0 017f7c55b650eb61080424fadb52be61
+
+% 1 1 0 05b5606c47eef5a614f85bf2dc534b29
+
+% 0 1 0 04bae107bbf62b4400fa6e06f74a5a45
+
+% 1 1 0 15e258da9a9ece0a18bd6f8f1b24d5e2
+
+@ 0 7 0 015191b34d8307301a2284d0b7eb7eba
++ entry .task   `async` dengan nama: `task(n"worker")(body)`
++     Seperti `async`, dengan `Name[Async]` yang menjadi `Monitor#name` tugas tersebut dan salah
++     satu segmen `Monitor#stack`-nya. Nama diperiksa terhadap `Async.Rules` saat kode dikompilasi:
++     nama diawali huruf dan hanya berisi huruf, angka, `-`, dan `_`, sehingga tidak pernah dapat
++     membawa pemisah (`:`, `/`, `@`, `.`) yang membentuk path stack. Tugas bernama membuat program
++     yang berjalan mudah dibaca: dump monitor menampilkan `virtual://server//connection-4//reader`
++     alih-alih nomor thread anonim.
+
+% 2 1 0 0e2ace4fb560cb081ef436416898ee39
+
+% 3 1 0 01122e47edb841a4095ca531c6b35cf7
+
+% 4 1 0 193af1ba499d4db20e73c554f79e26e5
+
+% 5 1 0 1c8c52bb457600cf0086c09b70645b58
+
+% 6 1 0 022734c02a8d5eb607b84916b9436e91
+
+% 0 1 0 084b6d70a9e248330db7a5da1d369080
+
+% 2 1 0 09c132595624ae5618601d8e8631109d
+
+% 0 1 0 1291d567e6b7492a1b695b1c304cdfb4
+
+% 1 1 0 0330586609ddd00f170e8e77bf65420c
+
+@ 0 1 0 176deae0d34853c2023a02931ce63e47
++ entry .daemon   men-spawn pekerjaan fire-and-forget yang dibatalkan oleh cakupan saat cakupan berakhir
+
+% 1 1 0 02d8aa0c0dfcb1a5018d3d43e7ab49cc
+
+@ 0 4 0 0575419718e425280880ca62be185e20
++       `daemon(body)` memulai tugas latar belakang — listener, loop polling — yang tidak pernah
++       di-join: tugas ini berjalan sampai selesai atau sampai induknya selesai, saat probate milik
++       induk membatalkannya, apa pun kebijakan yang diterapkan probate pada anak-anak biasa.
++       Hasilnya adalah handle `Daemon` dengan `attend()` dan `cancel()`.
+
+% 2 1 0 0200884bee24609b1cc07e429d0a6a58
+
+% 3 1 0 165dba99e08953f60492e75b5849a5aa
+
+% 4 1 0 177c5591b524a44d062b7d85d435c3f2
+
+% 5 1 0 1bd6aaa0af85766213210030e02c0e58
+
+% 6 1 0 1436e43a16c5afed07416ae6693bc3da
+
+% 8 1 0 1d8bfcfdfd2b53301b46c01af66a96ef
+
+% 9 1 0 01329c2e3b70c4db1ab24ce3e809b4f2
+
+% 1 1 0 0cb6a7377109d5121a849f4883689727
+
+% 0 1 0 0b0da39ca8ac65421ec796298588bf83
+
+% 1 1 0 1a9c4f33138db0b10a5c278604e360e3
+
+@ 0 7 0 10845f2a3c290491001f7a37b96c6d26
++       Body daemon bersifat *higienis*: ia adalah fungsi konteks murni (`?->{}`), sehingga boleh
++       meng-capture nilai biasa dan membuka kapabilitasnya sendiri, tetapi tidak boleh
++       meng-capture kapabilitas apa pun dari cakupan yang melingkupinya — `Tactic`,
++       `boundary.Label`, handle berkas — yang masa hidupnya dapat berakhir sebelum worker berakhir.
++       Karena tidak ada join tempat galat dapat disampaikan, galat yang dimunculkan atau dilempar
++       menggagalkan worker dan diteruskan ke `Probate#trap` dalam cakupan: region
++       `contain { … }.protect { … }` dapat menerimanya, dan jika tidak, galat itu dieskalasi ke
++       handler eksepsi tak tertangkap milik thread, tempat `Vm.intercept[Fault]` mengamatinya.
++       Tidak ada yang dibuang diam-diam.
+
+@ 0 1 0 1fdaaebcd94a43e21ddb10803032392d
++       Fungsi ini membutuhkan `Monitor`, `Probate.Shared`, dan `Codepoint` dalam cakupan.
+
+% 1 1 0 0cbc83d0389bf3790c6fa023af65c392
+
+% 1 1 0 1ec86bcfc7eb8d970dfeb33321702c4e
+
+% 1 1 0 065e07f7dde3eabf0fb16ed1d2908e9e
+
+@ 0 1 0 0ed1cefd1fa3947714cd0a1ad081bb5a
++ entry .transfer   men-spawn tugas yang memiliki sumber daya eksklusif, yang diserahkan oleh pemanggil
+
+% 1 1 0 0c06a73d0c90d65910f66d506cca186e
+
+@ 0 7 0 060e6d8f38c37b3015116758405e19b4
++       Ekstensi pada `resource^` apa pun: `resource.transfer(body)` dan
++       `resource.transfer(name)(body)`. Body tugas hanya boleh meng-capture kapabilitas bersama,
++       sehingga sumber daya eksklusif — `Producer^` untuk diisi, `Stream^` untuk dipompa, objek loop
++       untuk dijalankan — tidak dapat ditutup di dalamnya. Sebagai gantinya, sumber daya itu
++       *dikonsumsi*: pemanggil tidak dapat lagi menggunakannya, dan body menerimanya sebagai
++       parameter konteks pertamanya, pembawa `Task.Owned[resource]` yang `apply()`-nya
++       menghasilkan sumber daya tersebut sebagai referensi eksklusif yang baru. Dua parameter
++       konteks lainnya adalah `Worker` dan `Tactic[error]`, seperti pada `async`.
+
+% 2 1 0 1b5606150a71a46c1ff2cb1dbc717db0
+
+% 3 1 0 10fc163c6d1d35930759c1e9293acb31
+
+% 4 1 0 00ff72eef9e5f9401f6a2806b4d5dd2a
+
+% 5 1 0 10e4fe3e6173ec4d1c8fa331f7dc433f
+
+% 6 1 0 19a56be5caf50be20c9b45bf835f8013
+
+% 3 1 0 1f88d3a5d8e76f78198711b50df14fcb
+
+% 0 1 0 1dbdb52dc4e77c7d06b3a44229413f99
+
+% 0 1 0 0ca4128940e2f0fe1a360648ed340765
+
+% 0 1 0 09b08c93142ae15b17d5c984a70fefd3
+
+% 0 1 0 0f2c62d16c9f76930eb3ced4e460b932
+
+% 0 1 0 05f18dc934b199ad063116d94fa384ce
+
+% 0 1 0 00ae841ef5ea47b00eb90a6ec228180d
+
+% 1 1 0 1fe7ce47d3214642006014acf4f18800
+
+@ 0 2 0 0d64b0c4f644db6e1bbe1d852a65031f
++       Ambil sisi pembaca (`producer.iterator`) *sebelum* mentransfer producer, karena tidak ada
++       yang dapat diambil darinya sesudahnya. Tipe hasilnya sama dengan milik `async`,
+
+% 0 1 0 0dc5e778d5ec6d861cd9589bef27bae7
+
+% 1 1 0 15633445ab143c70168d3fdc41c82c17
+
+% 1 1 0 04dda7059a47ce64030d83e7c9fd79c6
+
+@ 0 5 0 034b131fe5227e091fc959a4b6ff2e95
++ entry .monitor   `Monitor` dalam cakupan, sebagai nilai: `monitor.name`, `monitor.stack`, `monitor.cancel()`
++     Summon transparent inline atas `Monitor^` terdalam: di dalam body tugas, ini adalah `Worker`
++     milik tugas itu sendiri (bertipe `Monitor`), dan langsung di bawah `supervise`, ini adalah
++     `Root`. `monitor.name` adalah nama tugas bernama, `monitor.stack` path lengkapnya melalui
++     induk-induknya, dan `monitor.cancel()` membatalkan tugas saat ini.
+
+@ 0 7 0 0c4be05e89c0690915926dee0a119c15
++ entry .relent   titik pembatalan dalam body yang tidak berhenti sejenak dengan cara lain
++     `relent()` tidak melakukan apa pun selama tugas berjalan normal; jika tugas telah dibatalkan,
++     ia melempar `InterruptedException` di situ, sehingga body berhenti tanpa menghasilkan nilai
++     dan `await` milik handle memunculkan `Async.Error(Cancelled)`. Pekerjaan yang tidak pernah
++     berhenti sejenak — loop panjang atas data — menyediakan titik pembatalannya sendiri dengan
++     memanggilnya, biasanya sekali per iterasi; body yang tidak pernah mengalah maupun berhenti
++     sejenak tidak dapat dibatalkan dan berjalan hingga selesai. Fungsi ini membutuhkan `Worker`
++     dalam cakupan, sehingga hanya dapat dipanggil di dalam body tugas, dan juga dihitung dalam
+
+% 0 1 0 1b7b049ebfbd3bf319a7a1627a41cb58
+
+% 2 1 0 04cb9243826b78ee00c132482fc7cdf5
+
+% 3 1 0 0ed2ebea5545c8651a73a030bb9e481e
+
+% 4 1 0 0d6042a7bb6c9bfd1b9b623a7e6ab0c9
+
+% 5 1 0 0bdc778326533ef1198dec4e54321082
+
+% 6 1 0 1d8857f00475cb9216824dc87ff55d20
+
+% 8 1 0 005fe24846112d740af4dfc7416fc72a
+
+% 0 1 0 0ea19bb3239b87bd02f692476d15c7d4
+
+% 0 1 0 170c83660dd53373070ade442146f17e
+
+% 0 1 0 12b18b9da1057aec0e03dc68627675e1
+
+% 0 1 0 1a23f8f148464cd713b15f4f2f84d39d
+
+% 0 1 0 1880bda0730213cc0017fdf8ef03714d
+
+% 1 1 0 000ae23ef16b937b1562ab93564aac62
+
+@ 0 4 0 044feab355a9da6710aaafe28b95e369
++ entry .cancel   membatalkan monitor dalam cakupan
++     `cancel()` adalah `monitor.cancel()`: di dalam body tugas, ia membatalkan tugas itu sendiri,
++     yang `await`-nya kemudian memunculkan `Async.Error(Cancelled)`; di bawah `Root`, ia tidak
++     melakukan apa pun. Tugas yang membatalkan dirinya sendiri berhenti pada jeda atau `relent()`
++     berikutnya.
+
+@ 0 10 0 118646ca0e6d90cf02e9d7ee9a23bdf1
++ entry .snooze   berhenti sejenak selama suatu durasi atau sampai suatu instan, langsung bangun jika dibatalkan
++     Titik pembatalan: `snooze(2.0*Second)` berhenti sejenak selama dua detik dan
++     `snooze(now() + 2.0*Second)` sampai dua detik dari sekarang, dan tugas yang dibatalkan
++     langsung bangun dari keduanya dengan `InterruptedException`, yang membuat `await`-nya
++     memunculkan `Async.Error(Cancelled)`. Argumennya adalah `Schedulable` apa pun — waktu
++     `quantitative`, `aviation.Timespan`, atau `aviation.Instant` — dan tipe durasi atau instan
++     menentukan mana yang dimaksud. `Long` biasa hanya diterima setelah satuan dipilih berdasarkan
++     nama (`abstractables.millisecondsAbstractable` atau `epochMillisecondsAbstractable`); jika
++     satuan durasi dan pembacaan instan sama-sama ada dalam cakupan, ia ditolak karena ambigu.
++     Fungsi ini membutuhkan `Monitor` dalam cakupan.
+
+% 2 1 0 0c343e33fbce5dfc10e38d5d16a643a6
+
+% 3 1 0 123e956de5b68e1005699da6d3ec4631
+
+% 4 1 0 04ce0c1403a3f85f0b072c2a763948f0
+
+% 5 1 0 045c8787a853d3590103383c8ff01408
+
+% 6 1 0 0f855d49c1ca983d060a0f970b7df2de
+
+% 8 1 0 1b69ab818d0a46bd033967354c2826ce
+
+% 0 1 0 0d79beab36fb8a6a16ea3186d0acc708
+
+% 0 1 0 05e4b6c3914849191efe4fe6a9421b76
+
+% 1 1 0 12f6228ef62896b911fb563854ab2b9f
+
+@ 0 3 0 0704b91ae4bad2fe18c764a97d4fb5bd
++     Di bawah `JavascriptSupervisor`, snooze langsung selesai, karena menunda tanpa memblokir
++     event loop tidak mungkin dilakukan. *Snooze* adalah tombol tunda pada jam weker, yang dapat
++     dipotong oleh alarm kedua; `sleep` adalah tidur yang dijalani hingga tuntas.
+
+@ 0 6 0 08b811b6701d99b81923194e483e1cab
++ entry .sleep   berhenti sejenak selama suatu durasi atau sampai suatu instan, dan selalu menunggu hingga seluruh tenggatnya habis
++     Bukan titik pembatalan: bangun lebih awal — yang palsu, atau karena interupsi yang dikirim
++     pembatalan — memarkir ulang strand untuk sisa waktu yang tersisa, sambil mengonsumsi
++     interupsi tersebut agar pemarkiran berikutnya tidak terpotong olehnya. Keadaan dibatalkan
++     milik tugas tetap bertahan, sehingga tugas tetap berhenti pada `snooze` atau `relent()`
++     berikutnya. Argumennya adalah `Schedulable` apa pun, seperti pada `snooze`, dan fungsi ini
++     membutuhkan `Monitor` dalam cakupan.
+
+% 2 1 0 0fe87125f459aa1013383fd6050198a8
+
+% 3 1 0 0fd00a81d56e65730acffcee4889f3fa
+
+% 4 1 0 16e11043fa91e016031e31770d8c309f
+
+% 5 1 0 19f2f884cc08f9fc1b4e814940a2142b
+
+% 6 1 0 06499f7348ec10c812bd1f77025d15a6
+
+% 8 1 0 0ad8f0f5d05cd42b0fb1a261a7ebf817
+
+% 0 1 0 186f23d34a2943651b0a729968da3bec
+
+% 0 1 0 08725cfc8ba721281607a9cb18d6ac89
+
+% 1 1 0 1510355f9eeccb0c0f61a48cfcf300c3
+
+@ 0 2 0 182197317f3bf2820f742c982b11a881
++     Kedua jeda ini berbeda tepat dalam satu hal — apakah pembatalan dapat mengakhirinya lebih
++     awal — dan namanya dimaksudkan untuk diingat alih-alih dicari.
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 1 1 0 0a47f914ed53260906bd03717b3d64ff
+
+@ 0 1 0 0549da2c3318c5d600e74b1a34afff19
++       label Diinterupsi di tempat ia berhenti sejenak
+
+% 1 1 0 182628244fa94a4506e0b7da0259607a
+
+% 0 1 0 119ae55bd9f4790a17bca6e4f5c3c415
+
+% 1 1 0 0d4dada8ae3b4e290aaea1a63a696c15
+
+% 2 1 0 04e0a8ffb7cc380909e2f1b2b88a683e
+
+% 0 1 0 083da325c932fbfc10ff4d7edbfef4bb
+
+% 0 1 0 02158b3edc1d7df505f95270765b90f4
+
+% 0 1 0 116f097b58d7bf3e0553257ee05a6f5d
+
+% 2 1 0 0d43be25a4b6a10d0047d40ce610a519
+
+% 1 1 0 0cc55b21c906a617129046cc43d24de7
+
+@ 0 1 0 1e681cf6e79c43a01ce12d3c45fb5c71
++       label Dihentikan di tempat ia mengalah
+
+% 1 1 0 12944ff48551cb690432c1781d5ee4e3
+
+% 1 1 0 04ab673a4f4d477b0051fb3bc265efdb
+
+% 2 1 0 0383818c353e2f801e906a2284d01d81
+
+% 0 1 0 0a7c8792664542461bbc86df26db9a3c
+
+% 0 1 0 12cad200d87825f6065e59cfd0e4912c
+
+% 0 1 0 1ac8b9bbcc94e8451c4d4b0daf6d1018
+
+% 0 1 0 0e3a1e5970a0a94611274bcb9945e870
+
+% 0 1 0 00fc80522718cac01437241186610c1a
+
+% 2 1 0 190ba3fd8f27e8fa06a3a594cb9b385c
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 6 0 03658e3852f3a9de15d29464ac59a481
++ entry .concurrent   memaksa setiap sel `Chain` dalam tugasnya sendiri, agar sumber yang memblokir tidak memblokir konsumen
++     Ekstensi pada `Chain[result]`: `stream.concurrent` adalah chain dengan elemen yang sama,
++     tempat pertanyaan "apakah ada sel berikutnya?" diajukan di dalam sebuah tugas lalu ditunggu,
++     sehingga pemaksaan sel yang memblokir pada sumber hidup terjadi pada strand-nya sendiri. Sisa
++     chain dibungkus dengan cara yang sama, secara malas. Fungsi ini membutuhkan `Monitor` dan
++     `Probate.Shared`, dan memunculkan `Async.Error` jika tugas yang memaksa dibatalkan.
+
+@ 0 1 0 15fd54c603f364c612e27d647ec4060e
++ entry .concurrently   menjalankan pekerjaan bernomor di sejumlah tugas yang terbatas, dan mengembalikan hasilnya sesuai urutan pekerjaan
+
+% 1 1 0 102ed8216b1589d7045719d9ea87d425
+
+@ 0 7 0 1c77acdace4b047407f15a8f52448d0d
++       `concurrently(count, parallelism)(job)` menjalankan `job(0)` hingga `job(count - 1)` di
++       paling banyak `parallelism` tugas, masing-masing mengambil indeks berikutnya dari penghitung
++       bersama, dan mengembalikan setiap hasil sebagai `Array[result]` yang diindeks menurut
++       pekerjaan setelah semuanya selesai. Inilah fan-out terbatas untuk sekumpulan pekerjaan
++       kecil: tugas adalah thread, yang memulai dan join-nya memakan beberapa mikrodetik, sehingga
++       biaya spawn dibayar `parallelism` kali alih-alih `count` kali — bentuk yang lebih disukai
++       daripada satu `async` per elemen setiap kali jumlah elemen melebihi jumlah core dan setiap
++       elemen murah.
+
+% 2 1 0 029ff94fe45712e31e3af49c4b6e8016
+
+% 3 1 0 1ec6e19bd873f00e164eb77a06a6ba6a
+
+% 4 1 0 158681ba0d0492ca1e228de09bf9a276
+
+% 5 1 0 17be6f0c429daa7412827526d0d1b02a
+
+% 6 1 0 0736f41a5ee35e77127b64db01ed7e17
+
+% 8 1 0 0a70ed584e9b739a0b450069aaba743a
+
+% 0 1 0 1f2cc576b0593fdb0fc3d155968c0e63
+
+% 1 1 0 05b92fca68a2dc6b0ed13dcbee491dbf
+
+@ 0 6 0 067728dbbf28728201443580f1cc86ee
++       Tidak ada pekerjaan yang berjalan sebelum pekerjaan yang lebih awal diklaim, sehingga beban
++       menyeimbangkan dirinya sendiri: pekerjaan yang lambat menahan tugasnya sementara tugas-tugas
++       lain melanjutkan sisanya. Eksepsi sebuah pekerjaan menggagalkan tugas tempat ia berjalan dan
++       muncul pada join, sebagaimana dari sebuah `await`. Nol pekerjaan tidak memulai tugas apa pun;
++       pekerjaan yang lebih sedikit daripada `parallelism` hanya memulai tugas sebanyak jumlah
++       pekerjaan. Pekerjaan tersebut bertipe `Int ->{caps.any.only[Durable]} result`, sehingga
++       hanya boleh meng-capture apa yang boleh di-capture body tugas. Fungsi ini membutuhkan
++       `Monitor`, `Probate.Shared`, `Codepoint`, dan `ClassTag[result]`.
+
+@ 0 1 0 076d35bbf17e6936184984a9bb068ebd
++ entry .retry   mengevaluasi sebuah blok berulang kali di bawah `Tenacity` dalam cakupan, sampai berhasil atau menyerah
+
+% 1 1 0 1c776061f9eb0ef31400a3bcb1ca9255
+
+@ 0 7 0 0e7d581cd971f95e16383f244fe04167
++       `retry(body)` menjalankan body, yang dipinjamkan dua operasi: `persevere()` meminta percobaan
++       lain setelah jeda yang ditetapkan `Tenacity`, dan `surrender()` langsung menyerah.
++       Mengembalikan nilai berarti berhasil. Jadwalnya — berapa lama menunggu sebelum setiap
++       percobaan dan kapan berhenti — adalah given `Tenacity`, yang diimpor berdasarkan nama dari
++       `retryTenacities` atau dibangun dengan `Tenacity.exponential` atau `Tenacity.fixed` dan
++       `limit`; kehabisan percobaan memunculkan `Tenacity.Error` yang menyebutkan berapa banyak
++       percobaan yang telah dilakukan. Fungsi ini membutuhkan `Monitor`, karena jedanya berupa
++       `snooze`, sehingga tugas yang dibatalkan menyerah pada jeda berikutnya.
+
+% 2 1 0 095d8d7f3c4a586b17a6212c4ca068d8
+
+% 3 1 0 18d08dde63b75635108d79ad63975117
+
+% 4 1 0 0ce815a51fa7d71b0495e9330adf7850
+
+% 5 1 0 03b6d7879a6c030d040ff83c4367e7a7
+
+% 6 1 0 1e5a8d95dfeb9e9018d42bdf28e0a58e
+
+% 0 1 0 1e584f3ed9c28922132a771abd922a74
+
+% 0 1 0 13e88d4e818157431c6c690cbc52f87e
+
+% 0 1 0 140918b45358b0fb1cc3a678e83fb535
+
+% 0 1 0 0588b1af9b78c097198d5f2636868591
+
+% 0 1 0 1a5ba632e79762a411a82b599af88a16
+
+% 2 1 0 08a66a3ade86a5510be37673ba736baa
+
+% 0 1 0 10e3362d9e0bc4d918faad165a6d7e55
+
+% 0 1 0 00f50d1897b6665d18ee2308bbb7950f
+
+% 0 1 0 146f70b4eb10b4d6136d8c433bd1d388
+
+% 1 1 0 1725c3ec3b5d3c6501d03512a1a580e0
+
+@ 0 2 0 168afedd6b76d53a0d539dc38223bf31
++       Dengan demikian, body membedakan kegagalan yang layak dicoba ulang dari kegagalan yang tidak
++       akan pernah berhasil, dan jadwal menentukan sisanya.
+
+% 1 1 0 1215ffb905649b9904bdd1347d2e28e7
+
+% 1 1 0 033bc02c0529034b11a5b0af24dea8c8
+
+@ 0 1 0 0a7eda08355af69300c08e281cb173cd
++ entry .contain   menangkap eksepsi yang lolos dari worker fire-and-forget dalam suatu region: `contain { … }.protect { … }`
+
+% 1 1 0 0c5b2531ea2045f21e462d7e59a5b281
+
+@ 0 8 0 0da279bfe638b83e13525d1ad8c81fb1
++       `contain(handler)` membangun `Containment`, sebuah `Probate` yang `protect(body)`-nya
++       memasangnya selama rentang body: `daemon` atau tugas terbengkalai yang di-spawn di dalamnya
++       mengarahkan galat yang lolos darinya ke handler, sebuah fungsi parsial dari `Error` ke
++       `Remedy`. `Accept` mengonsumsi galat, `Reject` meneruskannya ke probate yang melingkupi, dan
++       `Escalate(other)` meneruskan penggantinya; galat yang tidak cocok dengan handler juga
++       diteruskan ke luar, sehingga containment tersusun sesuai susunan bersarangnya, hingga ke
++       akar, tempat galat yang tidak diterima sampai ke handler eksepsi tak tertangkap milik
++       thread. Kebijakan nasib anak tetap milik probate yang melingkupi, tanpa perubahan.
+
+% 2 1 0 187ebb673c1fa66617ffda1364b01fb7
+
+% 3 1 0 17bf1640d757e852113e093964a10bf5
+
+% 4 1 0 02a8880327f734560f93fbb352498250
+
+% 5 1 0 066b0706a92af9371e4b187a662f34dc
+
+% 6 1 0 1226639b79f0d0550507dba364b81273
+
+% 8 1 0 192a1d1729d8abb4160b26d2f7254189
+
+% 10 1 0 13706cb99b44c08b15b7c55259643b34
+
+% 0 1 0 12bd77e5ae40d35f03f814d50576717e
+
+% 0 1 0 00b061d527e1723d0ed1d80ad2e6fa3d
+
+% 0 1 0 10668dddf3dbacb90364827279b84605
+
+% 0 1 0 1ae5e6a73febdd4b0be9a1e832d582dc
+
+% 1 1 0 0bf56b97a94816e903e82a1f161213ef
+
+@ 0 4 0 19007cf81e168a091642e956ac37a7ca
++       Ini berbeda dari `trap`/`handle` bertipe milik `contingency`, yang menangani galat
++       terdeklarasi yang *dipancarkan* pada stack pemanggil: daemon tidak dapat menyampaikan galat
++       ke sana, dan `contain` adalah catch-all untuk apa yang dilemparnya. Fungsi ini membutuhkan
++       `Probate.Shared` dalam cakupan, yang menjadi mata rantai terluar.
+
+% 1 1 0 06288e7b91a56d41099a8ec631b2fcd5
+
+% 2 1 0 07c33cb78045374915f906091bd271c4
+
+% 1 1 0 0bba3568ab56d829018186fce06b63f7
+
+@ 0 6 0 1c95f864e1fd235808f07e2ef419917a
++ entry .intercept   mendaftarkan aksi untuk sebuah peristiwa pada targetnya: `Vm.intercept[Shutdown](…)`
++     Ekstensi pada nilai apa pun yang memiliki given `event is Interceptable onto target`: aksi
++     berjalan setiap kali peristiwa terjadi, dengan peristiwa tersebut sebagai nilai konteks,
++     sampai `Hook` yang dikembalikan dibatalkan. Target dan peristiwa yang disediakan parasite
++     adalah `Vm.intercept[Shutdown]`, `Vm.intercept[Fault]`, `Vm.intercept[GarbageCollection]`
++     (di `parasite.jvm`), dan `value.intercept[Destruction]` untuk referensi apa pun.
+
+% 2 1 0 1fe891952dbd7d6413e8ac9c231a8018
+
+% 3 1 0 00da62059b52a9e50653d14c2ad9d759
+
+% 0 1 0 0998ee29bc56218c0cc759bd70975346
+
+% 0 1 0 1c6ab6f9433cfd7a0c28bac0ac8d18cc
+
+% 0 1 0 154be730e6151683125166cefcb51704
+
+% 1 1 0 005caee4ee7bd97015083ae89f75fac4
+
+@ 0 7 0 1712224bfa1c396800c89925f3f45acd
++ entry .emits   `Task[result] emits error`: tugas yang body-nya dapat memunculkan `error`
++     Alias tipe infiks yang mereifikasi "dapat menghasilkan galat-galat ini sebagai saluran
++     samping". Untuk `Task`, `Task[result] emits error` adalah penghalusan
++     `Task[result] { type Error <: error }`, tipe yang dikembalikan `async`; batas tersebut menjaga
++     galat tetap kovarian, sehingga tugas yang hanya gagal dengan `Async.Error` dapat digunakan di
++     tempat yang mengharapkan `emits CueError`. Untuk hal lain, ia adalah kewajiban
++     `Emit[error] ?=> left`, saudara yang lebih lemah dari `raises`. Tidak diekspor ke payung
++     `soundness`: tulis `parasite.emits`, atau biarkan tipe hasil `async` diinferensi.
+
+@ 0 1 0 19ad2cb68ce5aec50f8922dccfd70670
++ entry .Monitor   node pohon supervisi: kapabilitas yang dituntut setiap penangguhan
+
+% 1 1 0 0282d8e552c748c80f234e77a4847014
+
+@ 0 5 0 1cff0d542a9308ff1a6fec79eab16d5f
++       `Monitor` adalah cakupan yang memiliki tugas. `supervise` membuat `Root`, dan setiap tugas
++       adalah `Worker`, yang juga merupakan monitor, sehingga monitor-monitor membentuk pohon yang
++       mencerminkan susunan bersarang kode yang men-spawn-nya. Menunggu, tidur, menyerahkan
++       giliran, dan men-spawn semuanya menerima `Monitor^` sebagai parameter kontekstual, sehingga
++       metode yang dapat memblokir menyatakannya dalam signature-nya, sebagaimana metode yang dapat
++       gagal menyatakan `raises`; `monitor` men-summon monitor yang terdalam.
+
+@ 0 5 0 189e7855c97d4ec21de702c71312c8df
++       Monitor adalah kapabilitas `Durable` (bersama): setiap tugas yang di-spawn di bawahnya
++       meng-capture-nya, dan setiap join meneruskannya lagi, sehingga dua penggunaan satu monitor
++       tidak pernah dipisahkan, tetapi baik handle tugas maupun monitor itu sendiri tidak dapat
++       meninggalkan blok `supervise`. Body tugas hanya boleh meng-capture kapabilitas yang tahan
++       lama, itulah sebabnya `Tactic` dari cakupan yang melingkupi tidak dapat digunakan di
++       dalamnya.
+
+% 2 1 0 11eca40ec06d7c110ed0f073b7df48e6
+
+% 3 1 0 0612736d07b7aa5908ed9c5989fd9f26
+
+% 4 1 0 1898b3be2a5df9e4143af0b7dd6846ce
+
+% 5 1 0 0815f2421ed1c69e08a12b9dc9d93bd8
+
+% 6 1 0 15bc57038b9ca1ea0558185b309efdab
+
+% 1 1 0 058de2d2e5a9c2f50a146c80c92f432e
+
+% 2 1 0 0f4673baff633d0a1840696322b2c8b3
+
+% 0 1 0 1ed9b38f710fc1c2125f7d74b7f526cb
+
+% 0 1 0 19a16e1ce0a517340c40a464c5e85165
+
+% 0 1 0 0cc654e5376cd9e80f969cead06eb899
+
+% 1 1 0 16aa1cdcea52fcb31bcdf9a5204be4b8
+
+@ 0 3 0 0f06e09968e5c4a10926168b1d4c16b6
++       `#promise`-nya dituntaskan ketika cakupan selesai, `#attend` menunggu hal itu, dan
++       `#cancel` membatalkannya. Monitor bersifat `Findable` dan `Resultant`: tipe `Result`-nya
++       adalah apa yang dihasilkan cakupan (`Unit` untuk akar).
+
+% 1 1 0 1a89c62baf13f85f152176be85be89b6
+
+% 0 1 0 084d438609b19e060b3eb5d55567df7c
+
+% 1 1 0 027946063c507eef07b2f741c2a9e08c
+
+% 0 1 0 05b373f3b2d0d98206da8a301830f347
+
+@ 0 27 0 0cbbac169f9647a0176959dfa20b341a
++   entry #promise   promise yang dituntaskan dengan hasil cakupan ketika cakupan selesai
++   entry #name   nama cakupan, jika ada: nama sebuah `task`, atau nama supervisor untuk akar
++   entry #chain   codepoint tempat cakupan ini dan setiap leluhurnya di-spawn, yang terdalam lebih dahulu
++       Kosong untuk `Root`; chain milik worker adalah `Codepoint`-nya sendiri diikuti chain milik
++       induknya.
++   entry #stack   path lengkap cakupan melalui leluhurnya, sebagai teks
++       Akar ditampilkan sebagai `virtual:` (nama supervisornya); worker sebagai
++       `virtual://parent-name@file:line//child-name@file:line`, dengan nama setiap tugas (atau
++       hanya codepoint-nya, jika tidak bernama) digabungkan dengan `//`. Menghitungnya berarti
++       menelusuri seluruh rantai induk, dan supervisor bawaan tidak pernah mengevaluasinya kecuali
++       jika nama thread dibutuhkan.
++   entry #daemon   apakah cakupan ini fire-and-forget: `true` untuk `Daemon` dan untuk `Root`
++       Kebijakan nasib anak milik probate berlaku untuk anak-anak yang nilainya `false`; anak
++       daemon selalu dibatalkan ketika induknya selesai.
++   entry #attend   menunggu sampai cakupan selesai, tanpa hasil dan tanpa galat
++       Memarkir strand pemanggil pada `#promise`, di bawah `Monitor` dalam cakupan, dan kembali
++       baik cakupan selesai, gagal, maupun dibatalkan. Melempar `InterruptedException` jika tugas
++       pemanggil dibatalkan sementara itu.
++   entry #ready   apakah cakupan telah selesai, gagal, atau dibatalkan
++   entry #cancel   membatalkan cakupan dan segala sesuatu di bawahnya
++       Untuk `Worker`, ini menginterupsi strand-nya di tempat ia berhenti sejenak, menandainya
++       sebagai dibatalkan agar `relent()` berikutnya menghentikannya, dan menunggu strand berakhir;
++       untuk `Root`, ini tidak melakukan apa pun.
++   entry #supervisor   `Supervisor` yang strand-nya menjalankan tugas-tugas cakupan ini
++       Diwarisi dari akar: setiap tugas dalam blok `supervise` berjalan pada supervisor yang dipilih
++       `Threading`-nya. Bertipe `Supervisor^{this}`, karena supervisor adalah kapabilitas yang
++       dipertahankan oleh monitor.
++   entry #snooze   memarkir strand pemanggil selama suatu durasi, dalam tipe `Abstractable across Durations` apa pun
++       Metode di balik `snooze` tingkat paket; `Worker` meng-override-nya untuk langsung melempar
++       `InterruptedException` jika tugas dibatalkan, sebelum atau sesudah jeda.
+
+@ 0 1 0 16ad287389b74b4017a2f5de43e627ab
++ entry .Worker   tugas sebagai monitor: node pohon tempat body yang di-spawn berjalan
+
+% 1 1 0 0a90f99ff0cf87400d84d8cbccaeaaea
+
+@ 0 6 0 109b0e62f72486740a5444439e2d455c
++       Setiap `Task` dan `Daemon` adalah `Worker`: kelas abstrak yang mendaftarkan dirinya sebagai
++       anak monitor induknya saat dikonstruksi, mem-fork strand pada supervisor ketika pertama kali
++       dibutuhkan, menjalankan `#evaluate` padanya, mencatat hasilnya sebagai `Fulfillment`, dan
++       menuntaskan `#promise` — secara ketat setelah keadaannya final dan `cleanup` milik probate
++       telah berjalan, sehingga `attend` yang kembali menjamin semua yang dijamin oleh join. Di
++       dalam body tugas, `monitor` adalah worker tersebut.
+
+@ 0 7 0 0463b87a145e126a176769d1e0223bea
++       Jalur kegagalan dirancang dengan cermat. Kegagalan body disimpan sebelum hal lain dicoba;
++       probate yang `trap`-nya melempar eksepsi tidak dapat membiarkan worker tetap berada di
++       registri induknya atau promise-nya belum tuntas; dan galat yang tidak diterima trap mana pun
++       dilempar ulang setelah penuntasan, sehingga sampai ke handler eksepsi tak tertangkap milik
++       thread alih-alih lenyap. Setiap kelas yang dibutuhkan jalur tersebut dimuat saat worker
++       pertama lahir, sehingga pemuatan kelas yang gagal di akhir proses yang berumur panjang — jar
++       yang diganti di bawah sebuah daemon, strand yang diinterupsi di tengah pembacaan — tidak
++       dapat menghancurkan bukti tentang apa yang salah.
+
+@ 0 3 0 0b2d6b8694abc6da1acfe1f0f90e43f5
++       Pengguna men-spawn worker dengan `async`, `task`, dan `daemon` alih-alih mengonstruksinya;
++       member di bawah ini adalah apa yang dapat dilakukan body dengan worker-nya sendiri dan apa
++       yang dapat diamati induk dari seorang anak.
+
+% 1 1 0 00427648b0819816095113bcf83fe71d
+
+% 1 1 0 0c453391f0d5032206b23d3a54323a20
+
+% 1 1 0 1aea9ab53d8798d9149389648a61f4cd
+
+% 0 1 0 15cbf2798f1820191eb1ff5bc3da2633
+
+@ 0 45 0 0878141ff6be540019b5bec1bfff5b56
++   entry #promise   promise yang dituntaskan dengan hasil body ketika worker berakhir
++   entry #chain   lokasi spawn worker ini diikuti codepoint leluhurnya
++   entry #evaluate   body, dijalankan sekali pada strand worker dengan worker sebagai argumennya
++   entry #supervisor   supervisor milik induk, bertipe `Supervisor^{this}`
++   entry #apply   hasilnya, atau `Unset` jika worker belum selesai
++       `worker()` membaca `#promise` tanpa menunggu.
++   entry #relentlessness   milidetik yang berlalu sejak worker dimulai, dibagi jumlah pemanggilan `relent()`
++       Ukuran kasar seberapa sering body menyediakan titik pembatalan: body yang berjalan lama
++       dengan relentlessness tinggi adalah body yang tidak dapat dibatalkan dengan segera.
++   entry #delegate   menerapkan kebijakan pada setiap anak non-daemon yang masih hidup, sambil membatalkan anak-anak daemon
++       `worker.delegate(child => …)` adalah cara `Probate#cleanup` menjangkau anak-anak yang
++       dibiarkan berjalan oleh induk yang telah selesai: setiap anak daemon dibatalkan, dan lambda
++       menentukan nasib setiap anak lainnya (`probates.awaitProbate` menunggunya,
++       `probates.cancelProbate` membatalkannya).
++   entry #stack   path worker melalui induk-induknya, sebagai `supervisor://name@site//name@site`
++   entry #relent   titik pembatalan: langsung kembali, atau melempar `InterruptedException` jika worker dibatalkan
++       Dihitung dalam `#relentlessness`; memicu panik jika dipanggil setelah worker selesai atau
++       gagal, karena saat itu seharusnya tidak ada body yang masih berjalan.
++   entry #snooze   berhenti sejenak selama suatu durasi, melempar `InterruptedException` sebelum atau sesudahnya jika worker dibatalkan
++   entry #map   tugas yang menerapkan fungsi pada hasil worker ini
++       `worker.map(f)` adalah `async(f(worker.join()))`: tugas baru, anak dari monitor dalam
++       cakupan, yang melakukan join pada worker ini dan mentransformasi hasilnya. Fungsi tersebut
++       hanya boleh meng-capture apa yang boleh di-capture body tugas. Membutuhkan `Monitor` dan
++       `Probate.Shared`.
++   entry #bind   tugas yang menjalankan fungsi penghasil tugas pada hasil worker ini lalu melakukan join padanya
++       `worker.bind(f)` adalah `async(f(worker.join()).join())`, bind monadik atas tugas;
++       `Task.monad` adalah `mercator.Monad[Task]` yang dibangun darinya.
++   entry #cancel   membatalkan worker: menginterupsi strand-nya, menandainya sebagai dibatalkan, dan menunggu strand berakhir
++       Worker yang sudah selesai atau gagal tidak terpengaruh, dan membatalkan worker yang sudah
++       dibatalkan hanya menunggunya. Efek pembatalan terpicu tepat sekali, dan hanya setelah keadaan
++       dibatalkan terlihat, sehingga pihak yang melakukan join yang dibangunkan oleh pembatalan
++       tidak pernah melihat keadaan usang. Worker yang dibatalkan sebelum body-nya dimulai tidak
++       pernah menjalankannya.
++   entry #result   hasilnya jika worker telah selesai, tanpa menunggu
++       Memunculkan `Async.Error(Incomplete)` jika body belum selesai, `Async.Error(Cancelled)` jika
++       dibatalkan, dan melempar ulang eksepsi asli jika gagal. Membutuhkan `Tactic[Async.Error]`.
++   entry #join   join mentah tanpa tipe: menunggu worker dan mengembalikan hasilnya, melempar ulang kegagalan apa adanya
++       `join()` menunggu tanpa batas; `join(duration)` memunculkan `Async.Error(Timeout)` jika
++       tenggat lewat lebih dahulu. Eksepsi body yang gagal dilempar ulang apa adanya, sehingga
++       galat statisnya hanya `Async.Error`; join bertipe adalah `Task#await`, yang melalui
++       `#deliver`. Membutuhkan `Monitor` dan `Tactic[Async.Error]`.
++   entry #deliver   join bertipe: hasilnya, atau galat yang dimunculkan body melalui taktik pemanggil
++       `deliver[error]()` dan `deliver[error](duration)` menunggu worker lalu mengembalikan
++       hasilnya, membatalkan melalui `Tactic[error | Async.Error]` dalam cakupan dengan galat yang
++       dimunculkan body (direkonstruksi sebagai `error`, yang sahih untuk apa pun yang dimunculkan
++       melalui `AsyncTactic` milik body), memunculkan `Async.Error(Cancelled)` atau
++       `Async.Error(Timeout)`, atau melempar ulang throwable yang memang tidak terperiksa.
++       `Task#await` adalah metode ini dengan tipe `Error` milik tugas itu sendiri.
+
+@ 0 1 0 1162ad5397a0a09f11b579ad1789a454
++ entry .Root   akar pohon supervisi: monitor yang diperkenalkan `supervise`
+
+% 1 1 0 05351dec8801ae1202d0d1fd4f66b87f
+
+@ 0 5 0 0b7b8f6496d3f9d211ea85daf92d9f3a
++       `Root(supervisor)` adalah `Monitor` dengan `Unit` sebagai `Result`-nya, tanpa induk, dengan
++       `chain` kosong, `stack` berupa nama supervisor, dan `cancel()` yang tidak melakukan apa pun.
++       Masa hidupnya adalah blok `supervise`, sehingga ia bukan kapabilitas global;
++       `unsupervised.orphanMonitor` adalah satu-satunya akar yang hidup selama proses, untuk
++       pemblokiran di luar cakupan mana pun. Tidak diekspor ke payung `soundness`: tulis
++       `parasite.Root` untuk mengonstruksinya secara langsung.
+
+% 1 1 0 154e5bdf88babf0c04fc34d8af2beb67
+
+% 1 1 0 05415526ffc61ff31355152eeda1113a
+
+@ 0 1 0 0793af0b85bfef16011d544b96751c45
++   entry #shutdown   membatalkan setiap anak akar yang masih hidup
+
+@ 0 1 0 0d5d0a954dc822470ba831611628b194
++ entry .Supervisor   strategi eksekusi: cara strand di-fork, diparkir, ditidurkan, dan diinterupsi
+
+% 1 1 0 027908cfd07f33b3141b6ed9176799ce
+
+@ 0 6 0 1be44091b9d971361e690d642817d379
++       Setiap cara strand dapat *ditangguhkan* dirutekan melalui supervisornya, sehingga
++       supervisor adalah keseluruhan sambungan platform: backend untuk model eksekusi yang berbeda
++       — misalnya event loop atas waitable set WASI — adalah implementasi `Supervisor` yang dipilih
++       oleh given `Threading`, dan tidak ada bagian lain dari parasite yang menyentuh platform.
++       Implementasi yang disediakan adalah `PlatformSupervisor`, `VirtualSupervisor`,
++       `AdaptiveSupervisor`, `PooledSupervisor`, dan `JavascriptSupervisor`, masing-masing nilai
++       yang diserahkan oleh given `threads`.
+
+@ 0 5 0 0a67e29a605d1eb6001c7cac3111ce6d
++       Supervisor adalah kapabilitas `Durable`: mem-fork dan memarkir adalah efek, dan pool
++       menampung thread yang hidup. Singleton globalnya adalah kapabilitas statis, sehingga kelas
++       atau objek publik yang menjangkau salah satunya mendeklarasikan `uses parasite.threads`
++       (atau supervisor tersebut berdasarkan nama). Supervisor kustom harus mengizinkan bangun palsu
++       dari `park`: setiap pemanggil memeriksa ulang kondisinya dalam loop, sebagaimana dituntut
++       `LockSupport.park`.
+
+% 1 1 0 1f99ae6ffda49ce718a45d4a96e87ca4
+
+% 0 1 0 0580976b364331dd0202ebcac8a2f577
+
+% 1 1 0 04e601f336e3a0c319ba9ea917465e6d
+
+@ 0 11 0 143679bbe41df4810d20eec96abdba43
++   entry #name   nama supervisor, segmen pertama setiap `Monitor#stack` di bawahnya: `virtual`, `platform`, …
++   entry #fork   memulai sebuah blok pada strand baru, dengan thunk yang menghitung nama strand jika dibutuhkan
++       Nama berupa thunk karena menghitung `stack` sebuah worker berarti menelusuri seluruh rantai
++       induk, dan `VirtualSupervisor` tidak pernah mengevaluasinya; `PlatformSupervisor`
++       menetapkannya sebagai nama thread.
++   entry #strand   identitas strand pemanggil, sebagai penunggu yang dapat dilepaskan oleh `Strand#unpark` di kemudian waktu
++   entry #park   menangguhkan strand pemanggil sampai di-unpark, atau sampai tenggat
++       `park(blocker)` menunggu `unpark`; `park(blocker, deadline)` juga kembali ketika tenggat
++       (berdasarkan `System.nanoTime`) lewat. Keduanya dapat kembali secara palsu.
++   entry #sleep   menangguhkan strand pemanggil selama sejumlah nanodetik, tanpa saluran untuk membangunkan
++   entry #interrupted   memeriksa dan menghapus status interupsi-pembatalan strand pemanggil
+
+@ 0 8 0 14fd26704ec6ad2c11235ba8a2f37297
++ entry .ThreadSupervisor   primitif penangguhan berbasis thread yang digunakan bersama oleh setiap supervisor JVM dan Native
++     `Supervisor` yang `strand()`-nya adalah `Thread` saat ini yang dibungkus sebagai
++     `Strand.Threaded`, yang `park`-nya adalah `LockSupport.park` dan `parkNanos`, yang
++     `interrupted()`-nya adalah `Thread.interrupted()`, dan yang `sleep`-nya memarkir berulang
++     kali sampai tenggatnya — karena `parkNanos` dapat kembali lebih awal, secara palsu atau karena
++     izin yang ditinggalkan oleh `unpark` sebelumnya — dan berhenti lebih awal hanya jika thread
++     diinterupsi. Hanya `name` dan `fork` yang diserahkan kepada subkelas. Tidak diekspor ke
++     payung `soundness`: supervisor kustom berbasis thread meng-extend `parasite.ThreadSupervisor`.
+
+@ 0 5 0 1b9b422753328b9d165ad7a572f336a8
++ entry .PlatformSupervisor   menjalankan setiap tugas pada thread platform baru
++     `PlatformSupervisor.fork` memulai satu `java.lang.Thread` per tugas, yang dinamai dari stack
++     worker. Bernama `platform`; dipilih oleh `threads.platformThreads`, dan merupakan supervisor di
++     balik `supervisors.globalSupervisor` dan `unsupervised.orphanMonitor`. Di Scala Native,
++     supervisor ini juga menjadi jalur fork bagi `VirtualSupervisor` dan `AdaptiveSupervisor`.
+
+@ 0 7 0 0574974327f8500d17067be1f7adf48d
++ entry .VirtualSupervisor   menjalankan setiap tugas pada thread virtual (JVM) atau thread platform (Native)
++     Pada JVM, `fork` adalah `Thread.ofVirtual().start(…)`: thread virtual Loom, cukup murah untuk
++     di-spawn dalam jumlah besar, yang membutuhkan Java 21 dan gagal saat waktu eksekusi dengan
++     `UnsupportedOperationException` pada JVM yang lebih lama. Di Scala Native, yang tidak memiliki
++     Loom, objek ini ada dengan nama yang sama dan mem-fork thread platform, sehingga kode yang
++     ditulis untuk `threads.virtualThreads` kompatibel di tingkat sumber: permintaannya adalah
++     konkurensi murah, yang dipenuhi dengan opsi termurah yang tersedia. Bernama `virtual`.
+
+@ 0 7 0 17a246eca9c7f99f159c329efe65c0b9
++ entry .AdaptiveSupervisor   thread virtual jika JVM memilikinya, thread platform jika tidak
++     Pada JVM, supervisor ini menguji sekali dengan thread virtual yang tidak melakukan apa-apa,
++     lalu selanjutnya mem-fork melalui `VirtualSupervisor` jika uji itu berhasil dan
++     `PlatformSupervisor` jika uji itu melempar `UnsupportedOperationException`; hanya hasil
++     deterministik itu yang di-cache, sehingga kegagalan sementara tidak dapat mengunci proses
++     pada thread platform. Inilah yang sebaiknya digunakan aplikasi yang tidak dapat menentukan
++     JVM-nya, melalui `threads.adaptiveThreads`. Di Scala Native, supervisor ini mem-fork thread
++     platform, persis seperti yang akan dilakukan JVM pra-Loom. Bernama `adaptive`.
+
+@ 0 7 0 08066ece0f5537501b72131bbec78297
++ entry .PooledSupervisor   menjalankan tugas pada pool thread pembawa yang dapat dipakai ulang
++     Instans `PoolingSupervisor`, dipilih oleh `threads.pooledThreads`. Pada JVM, pembawanya
++     adalah thread virtual, sehingga tugas yang memblokir pembawanya tidak menghabiskan biaya lebih
++     dari sebuah thread virtual yang diparkir; di Scala Native, pembawanya adalah thread platform,
++     tempat memakai ulang thread antartugas adalah satu-satunya cara agar biaya tugas lebih kecil
++     daripada memulai thread, sehingga penghematannya lebih besar lagi, dan tugas yang memblokir
++     menahan thread platform sampai tugas itu berlanjut. Bernama `pooled`.
+
+@ 0 1 0 0e5ec9b7d78a317e1d2a7329ee2f69a5
++ entry .PoolingSupervisor   supervisor yang menyerahkan tugas ke thread pembawa yang menganggur alih-alih memulai satu per tugas
+
+% 1 1 0 0c2724a959d3dcc70c2f8b195e829e57
+
+@ 0 5 0 1533ef69dbc355ec1a568dfb23bbe99a
++       `fork` menyerahkan tugas ke pembawa yang menganggur jika ada yang menunggu, dan memulai
++       pembawa baru hanya jika tidak ada; pembawa yang menyelesaikan sebuah tugas memarkir dirinya
++       di daftar menganggur untuk tugas berikutnya. Penyerahan ini memakan beberapa ratus nanodetik,
++       sedangkan memulai dan join sebuah thread memakan beberapa mikrodetik, sehingga fan-out
++       berbutir halus — satu tugas per elemen, spawn-dan-join di dalam loop — tidak lagi didominasi
++       oleh pembuatan thread.
+
+@ 0 5 0 04989591a74ef61717f250c5079ed940
++       Pool tidak pernah kelaparan: tugas yang memblokir, melalui `park` atau cara lain (I/O JDK,
++       `Thread.sleep`, blok `synchronized`), mempertahankan pembawanya dan `fork` berikutnya memulai
++       pembawa lain, sehingga kasus terburuknya tepat satu thread per tugas, tanpa ukuran tetap,
++       tanpa antrean tempat tugas menunggu, dan tanpa logika kompensasi. Pembawa menganggur di atas
++       `idleLimit` (256 secara bawaan) pensiun, yang membatasi memori pool setelah lonjakan.
+
+@ 0 8 0 1f5e2d6330a2195808ccdd80b8ef0126
++       Pembatalan berupa handshake: setiap entri tugas menjalankan mesin keadaan kecil, sehingga
++       interupsi yang ditujukan ke sebuah tugas disampaikan selagi tugas itu terpasang atau ditunda
++       hingga tugas itu terpasang, dan tidak pernah bocor ke tugas berikutnya yang berjalan pada
++       pembawa yang sama. Konsekuensinya adalah tugas tidak memiliki thread sendiri — thread-local
++       bertahan di antara tugas-tugas yang dijalankan sebuah pembawa, dan dump thread menampilkan
++       pembawa sedangkan `Monitor#stack` menampilkan tugas — dan classloader konteks thread yang
++       ditetapkan pada satu tugas dapat terlihat oleh tugas berikutnya, sehingga kode yang memuat
++       kelas atau sumber daya sebaiknya memulai dari classloader yang diketahui alih-alih milik
++       thread. `Thread.currentThread` milik sebuah tugas stabil selama tugas itu berlangsung.
+
+@ 0 2 0 033b424e4540f95808441fe15d75fe3d
++       Subkelas menyediakan `spawn` (cara thread pembawa dimulai) dan dapat meng-override
++       `idleLimit`; `PooledSupervisor` adalah instansnya untuk setiap platform.
+
+% 0 1 0 1ee6ec36f11c35ae067f026d9cc8c97e
+
+% 1 1 0 1cf10a55eb90812c14cb4599c195f904
+
+@ 0 7 0 060a13f47748da4e0fe6bd354759b0f1
++   entry #active   jumlah pembawa yang sedang menjalankan tugas
++       Pool yang diam tidak memiliki satu pun; pool yang tidak kembali ke keadaan itu memiliki tugas
++       yang tidak pernah selesai.
++   entry #idling   jumlah pembawa yang diparkir menunggu tugas
++   entry #fork   menyerahkan blok ke pembawa yang menganggur, atau memulai pembawa baru
++   entry #strand   strand milik pembawa pemanggil jika pemanggil adalah pembawa, atau strand thread saat ini jika bukan
++   entry #park   berputar sebentar lalu memarkir pembawa pemanggil, dengan menghormati izin yang ditinggalkan oleh unpark sebelumnya
+
+@ 0 9 0 07a8b620c233204b1855f3d7d7b43a46
++ entry .JavascriptSupervisor   model eager berutas tunggal untuk event loop JavaScript
++     Setiap tugas yang di-fork berjalan hingga selesai pada saat `fork`, pada strand pemanggil,
++     sehingga setiap promise yang dituntaskan tugas semacam itu sudah lengkap sebelum siapa pun
++     dapat menunggunya, dan pemarkiran tidak pernah dibutuhkan. Inilah model untuk event loop, yang
++     tidak memiliki primitif blokir-dan-lanjutkan, meskipun model ini berjalan identik di platform
++     mana pun. Batasnya adalah konkurensi terstruktur berutas tunggal: tanpa paralelisme dan tanpa
++     penyelingan, sehingga menunggu promise yang belum dituntaskan oleh tugas mana pun yang telah
++     selesai — penantian yang tidak akan pernah berakhir — memicu panik alih-alih deadlock, `sleep`
++     dan `snooze` langsung selesai, dan `interrupted()` selalu `false`. Bernama `javascript`;
++     dipilih oleh `threads.javascriptThreads`.
+
+% 2 1 0 1c97b132c1b7230214be0e75754632b0
+
+% 3 1 0 01489d544de4870f13a53b3222ffecf8
+
+% 0 1 0 1fc7454c929f44400c8217de0d536154
+
+% 1 1 0 041f1e87319373441ce8421e29d1d9a1
+
+% 2 1 0 02e24bb418c3cfb71a057e322b2fdb44
+
+% 4 1 0 0268aa48cf356ff8057da97ddfed2494
+
+% 0 1 0 11d69d0e3b528799007e353aacae31da
+
+% 0 1 0 063e578bd55f023600864a5dedb6a5c4
+
+% 0 1 0 1aa46a67eca0261913e3bae5482ba62d
+
+% 1 1 0 0771a650f48928860c24dacb974e9f88
+
+@ 0 1 0 1df7e649760ba2ee13bb9800ccbc6a3d
++ entry .Threading   pilihan supervisor, sebagai given kapabilitas: `threads.virtualThreads`
+
+% 1 1 0 14c39ac024023020193bedb7caa03350
+
+@ 0 4 0 180248977a50cba91177a5c513553a36
++       `Threading` menyerahkan `Supervisor` tempat blok `supervise` menambatkan akar pohonnya, dan
++       dipilih dengan mengimpor salah satu given `threads` berdasarkan nama. Ia adalah kapabilitas
++       `Durable`, karena menyerahkan satu supervisor, dan `Findable`, sehingga di-summon sebagai
++       `summon[Threading]`.
++   entry #supervisor   supervisor tempat menambatkan akar sebuah cakupan
+
+@ 0 1 0 00d76c90785c9b4903725f2c0614f9b0
++ entry .Strand   handle pada satu unit eksekusi yang di-fork oleh supervisor: interupsi, join, unpark
+
+% 1 1 0 012924990fb597b90947208bccfbdf82
+
+@ 0 7 0 1b429c7a9a111eb715436343591d2069
++       Permukaan minimal yang dibutuhkan oleh supervisi (`Worker#cancel`) dan pembangunan
++       (`Promise`). Di JVM dan Scala Native, sebuah strand membungkus sebuah `Thread` (`.Threaded`);
++       supervisor eager memakai satu-satunya `.Eager`; dan strand milik supervisor ber-pool adalah
++       pembawa dan entri tugasnya. `unpark` berada di sini, bukan di `Supervisor`, karena sisi
++       pembangun sebuah `Promise` berjalan tanpa `Monitor` dalam cakupan, mungkin pada strand asing:
++       sebuah strand harus dapat membangunkan dirinya sendiri. `Promise` menyimpan para penunggunya
++       dalam sebuah `Set[Strand]`, sehingga dua handle pada thread yang sama bernilai sama.
+
+% 1 1 0 0f610201fe442e4614d29f0111c08932
+
+@ 0 4 0 12cc5438bbc8097505fc52216b6c8f09
++   entry .Eager   strand milik tugas yang sudah berjalan sampai selesai saat di-fork, di bawah `JavascriptSupervisor`
++       Menginterupsi, melakukan join, dan melakukan unpark padanya tidak berbuat apa-apa: menurut
++       konstruksinya, tidak ada yang sedang berjalan untuk dibatalkan, ditunggu, atau dibangunkan.
++   entry .Threaded   strand di atas sebuah `java.lang.Thread`
+
+% 1 1 0 10f97e7cffa3533218cf8b0c9aaa2326
+
+@ 0 7 0 0bf462228d57824c00588c9df8e7376b
++         `interrupt()` adalah `thread.interrupt()`, `join()` adalah `thread.join()`, dan `unpark()`
++         adalah `LockSupport.unpark(thread)`. Dua strand `Threaded` bernilai sama bila thread-nya
++         sama, bagaimanapun keduanya diperoleh.
++     entry #thread   thread yang mendasarinya
++   entry #interrupt   meminta pembatalan strand
++   entry #join   memblokir hingga strand berakhir
++   entry #unpark   melepaskan strand dari sebuah `Supervisor#park`
+
+@ 0 1 0 170f6db8ee0fe60a08499f994262916d
++ entry .Task   handle pada komputasi yang diluncurkan: ditunggu hasilnya, atau dibatalkan
+
+% 1 1 0 1b9e31d576161c9c05fa2da0fbbcab5b
+
+@ 0 7 0 101b2685e31eaf6f0885a5de66f4a538
++       Sebuah `Task[result]` adalah apa yang dikembalikan oleh `async` dan `task`: sebuah `Worker` di
++       bawah monitor dalam cakupan, yang menjalankan body-nya pada sebuah strand milik supervisor.
++       Anggota tipe `Error`-nya membawa union galat yang mungkin dimunculkan body, yang diperhalus
++       oleh alias `emits`, sehingga `async(abort(CueError(1)))` adalah `Task[Nothing] emits (CueError
++       | Async.Error)`, dan `await` menyerahkan galat yang dimunculkan melalui `Tactic[Error |
++       Async.Error]` milik pemanggil, tetap bertipe. `Async.Error` selalu mungkin terjadi —
++       pembatalan, batas waktu, anak yang belum selesai di bawah `probates.failProbate` — sehingga ia
++       ditambahkan di lokasi `await`.
+
+% 2 1 0 0a4e322a42173ae109300dfad1c95459
+
+% 3 1 0 1b05bd0ab0b86a0408b5aec30fb771b3
+
+% 4 1 0 1007167095e81f091cb9c489d354f8b5
+
+% 5 1 0 14658fd305a274890a7fa1cdd44337eb
+
+% 6 1 0 1e1ee148945c2acd1e7b12629cf850fb
+
+% 8 1 0 09586b28fbe26bd71a02b314f56fec29
+
+% 0 1 0 1035aa5865114ac403852cb116419df7
+
+% 0 1 0 147e8107a0d90f320893921d1674a637
+
+% 0 1 0 06d57b5f2e2d3b280306fd000c23324b
+
+% 0 1 0 1b46eb161e902ee61e108c3f55696c3c
+
+% 0 1 0 11b5ac1a66c4e81505e8a8fd7a680c80
+
+% 1 1 0 186fb8f289bd60cd1e31a6f88c64737f
+
+@ 0 5 0 1d65bce61913f55e180fc6a08664b4b8
++       Tugas dapat dikomposisikan: `map` dan `bind` menurunkan satu tugas dari tugas lain, `sequence`
++       milik sebuah `List[Task[result]]` adalah satu tugas berisi semua hasilnya secara berurutan,
++       `race()` milik sebuah koleksi adalah hasil pertama dengan sisanya dibatalkan, dan `Task.monad`
++       menjadikan `Task` sebuah `mercator.Monad`. Handle tugas adalah kapabilitas bersama yang
++       meng-capture monitornya, sehingga ia tidak dapat meninggalkan blok `supervise` tempat ia
++       diluncurkan.
+
+% 1 1 0 0f537d91372791730fc172b7a6021a9f
+
+% 1 1 0 0feb341967a67ca70cf0be55a760839a
+
+% 1 1 0 152301d210d8d051165518401eead9ca
+
+% 0 1 0 06118b4c5f79d25406ceb8b1edef69cf
+
+@ 0 6 0 146a792a56242338012a57c68585e68d
++   entry .apply   mengonstruksi tugas dari sebuah body dan nama opsional: yang dipanggil oleh `async` dan `task`
++       `Task[result, error](body, name)` membangun worker di bawah `Monitor`, `Codepoint`, dan
++       `Probate.Shared` dalam cakupan, dengan `Error = error`. Body-nya adalah fungsi dari `Worker`
++       yang hanya boleh meng-capture kapabilitas `Durable`. `async` dan `task` adalah bentuk yang
++       sebaiknya dipakai, karena keduanya juga menyediakan taktik untuk body.
++   entry .Owned   pembawa yang mengantarkan sumber daya yang di-`transfer` ke body tugasnya
+
+% 1 1 0 1a4f5bc9135ba5660d6180345519173f
+
+@ 0 17 0 05e01440a0c154890c0f6d06e6a4eb95
++         Nilai murni yang membungkus sumber daya eksklusif yang dikonsumsi oleh peluncur, yang
++         diterima sebagai parameter konteks pertama body: `producer.transfer: (producer, _, _) ?=>
++         producer().put(…)`. Ia hanya dikonstruksi oleh `transfer`.
++     entry #apply   sumber daya itu, sebagai referensi eksklusif baru pada setiap akses
++   entry .monad   `mercator.Monad[Task]`, sehingga tugas dapat dikomposisikan dengan kombinator monadik generik
++       Membutuhkan `Monitor` dan `Probate.Shared` dalam cakupan saat di-resolve: `point` adalah
++       `async`, `bind` adalah `Task#bind`, dan `apply` (map) adalah `Task#map`. Tugas yang
++       dihasilkannya di-bind dan ditunggu di dalam cakupan monitor yang sama.
++   entry .sleep   tugas yang selesai setelah suatu durasi atau pada suatu instan: `snooze` versi monadik
++       `Task.sleep(0.5*Second)` adalah `async(snooze(time))`, untuk komposisi dengan `bind`/`map`
++       tanpa menangguhkan strand pemanggil; `Schedulable` apa pun diterima. Membutuhkan `Monitor`,
++       `Probate.Shared`, dan `Codepoint`.
++   entry .sequence   satu tugas berisi setiap hasil dari sebuah `List[Task[result]]`, dalam urutan list
++       Ekstensi pada `List[Task[result]]`: `tasks.sequence` adalah tugas yang melakukan join pada
++       masing-masing secara bergiliran dan menghasilkan `List[result]` dalam urutan yang sama,
++       sehingga urutan hasil tidak menyatakan apa pun tentang urutan penyelesaian; tugas-tugasnya
++       sudah berjalan paralel. Anggota yang dibatalkan atau gagal memunculkan galat pada `await`
++       milik sequence itu. Membutuhkan `Monitor` dan `Probate.Shared`.
+
+% 2 1 0 04e5c73ed365f17900d61f4dee325d6f
+
+% 3 1 0 0bd28caa90e446630675a351cd8990b3
+
+% 4 1 0 10d4e94ac6e6114916907f0fa247ee60
+
+% 5 1 0 1b6be028c54ca1e503f86dce45c8f197
+
+% 6 1 0 0139d2f5a5f542d800ef2012cea1367e
+
+% 8 1 0 0efe9efc54d244e00ce80435ca975177
+
+% 0 1 0 167fee35c1996bfd1c1ab2c9728a8c1b
+
+% 1 1 0 14cd0d0a2c9d26b410a0942ebb46ebd9
+
+@ 0 6 0 09ea812e4248e41512c318c9e27789e9
++   entry .race   hasil pertama dari sekumpulan tugas, sambil membatalkan yang lain
++       Ekstensi pada koleksi apa pun yang `Traversable by Task[result]` — sebuah `List`, sebuah
++       `Sequence` — dan pada `Iterable[Task[result]]`: `tasks.race()` menunggu sebuah promise yang
++       ditawari hasil oleh setiap tugas, mengembalikan tawaran pertama, dan membatalkan setiap tugas
++       di dalam `finally`, karena hasil lainnya tidak diperlukan. Tugas yang sudah selesai langsung
++       menang. Membutuhkan `Monitor`, `Probate.Shared`, dan `Tactic[Async.Error]`.
+
+% 2 1 0 19ad3dfb06afa4eb07d5317f453a8096
+
+% 3 1 0 076364713802f97311dc347c23ac26fe
+
+% 4 1 0 1937137c798ce2141fb307b04ced211a
+
+% 5 1 0 1bc22b54dd3c83290cbd6aa63ac76c67
+
+% 6 1 0 0e844db8d7484c111b52f44fc57aeec1
+
+% 8 1 0 1f578c5a187503aa1d733c1464b555b5
+
+% 0 1 0 1201097df4d35df70cdf731899b8b26a
+
+% 1 1 0 09d1cd4a0d10a630066616fb3b4a2c51
+
+@ 0 15 0 060f119602f96bae15e247c8cdc5fa08
++   entry #Error   galat yang mungkin dimunculkan body, diserahkan pada `await`; `Hazard` dalam bentuk terluasnya
++   entry #ready   apakah tugas sudah selesai, gagal, atau dibatalkan
++   entry #attend   menunggu tugas tuntas, tanpa hasil dan tanpa galat
++   entry #cancel   membatalkan tugas: menginterupsinya di tempat ia berhenti sejenak, menghentikannya di tempat ia mengalah
++       Tugas yang sudah selesai tidak terpengaruh. Panggilan ini menunggu strand tugas berakhir,
++       sehingga saat kembali tidak ada bagian body yang masih berjalan; `await`-nya kemudian
++       memunculkan `Async.Error(Cancelled)`.
++   entry #await   menunggu hasil, menyerahkan galat yang dimunculkan melalui taktik milik pemanggil
++       `task.await()` menunggu tanpa batas; `task.await(duration)` memunculkan `Async.Error(Timeout)`
++       jika tugas belum tuntas saat tenggat lewat, dan meninggalkannya pada titik itu tanpa
++       membatalkannya. Keduanya membutuhkan `Monitor` dan `Tactic[Error | Async.Error]`: galat yang
++       dimunculkan body tiba dengan tipe `Error` milik body, pembatalan sebagai
++       `Async.Error(Cancelled)`, dan anak yang oleh probate didapati belum selesai di bawah
++       `probates.failProbate` sebagai `Async.Error(Incomplete)`. Sebuah tugas dapat ditunggu berapa
++       kali pun; join berikutnya langsung mengembalikan nilai yang sudah diserahkan.
+
+% 2 1 0 1f7228e43fec742f07b92807c1b50a6f
+
+% 3 1 0 0ae6ddc0f8e5d4121f8a33c572e55500
+
+% 4 1 0 06ab4d89c890f1d90f9f476fb5a9de47
+
+% 5 1 0 1accfbe4c67d62c400b7ea8862208303
+
+% 6 1 0 02d23f6b07ebe3c41771a9791058ec8d
+
+% 8 1 0 160349f7a78cd7aa0ac8ec5341294101
+
+% 10 1 0 0793875fc716649b17012238b15120b0
+
+% 0 1 0 173dcfc7938355200c77bed39d21d548
+
+% 0 1 0 05f62cf736f8131b01c78c29a0a06054
+
+% 1 1 0 1defe6515c2af9ba1d57e2e4ea856edc
+
+@ 0 5 0 10887d2d8960af4a1648ac2739d7a4e6
++   entry #bind   tugas yang menerapkan fungsi penghasil tugas pada hasil tugas ini lalu melakukan join padanya
++       `task.bind(n => async(n + 4))` adalah anak baru dari monitor dalam cakupan; fungsinya hanya
++       boleh meng-capture apa yang boleh di-capture oleh body tugas. Membutuhkan `Monitor` dan
++       `Probate.Shared`.
++   entry #map   tugas yang menerapkan sebuah fungsi pada hasil tugas ini
++       `async(3).map(_ + 1).await()` adalah `4`. Membutuhkan `Monitor` dan `Probate.Shared`.
+
+@ 0 1 0 162e893ecdd219e00faed99aa7a00739
++ entry .Promise   nilai yang diberikan belakangan, mungkin dari thread lain: satu sisi menunggu, sisi lain memenuhinya
+
+% 1 1 0 1fb0976ce16867dd1373a375f366c481
+
+@ 0 5 0 014ab5f08a5ef6420d608e5a8530a1a9
++       Sebuah `Promise[value]` dimulai dalam keadaan belum selesai; `fulfill` atau `offer`
++       menuntaskannya dengan sebuah nilai tepat satu kali, `cancel` menuntaskannya tanpa nilai, dan
++       `await` memarkir strand pemanggil hingga promise itu tuntas. Penuntasan membangunkan setiap
++       penunggu, dan tidak ada yang hilang di bawah persaingan: dari banyak `fulfill` yang berjalan
++       bersamaan, tepat satu yang berhasil, dan promise yang sudah tuntas sama sekali tidak
++       memerlukan compare-and-set.
+
+% 2 1 0 09430f18c0e0a8ef03813e8cb246f6c7
+
+% 3 1 0 07e1e3553381ff301f94413785f31b59
+
+% 4 1 0 00fd6b140ae6a74f04e05b88c4a8b3ce
+
+% 5 1 0 1a2deab7e8e2136f05d2d956a845da8c
+
+% 6 1 0 0ee3001de48fc3491cb24544fc5bb867
+
+% 8 1 0 04d5b97b9f6242570f358fc4ceee8822
+
+% 9 1 0 0c0fbedbb3beb3a9126bb1abf7d68231
+
+% 0 1 0 1f50fd87001a99f308d6f7270c456629
+
+% 1 1 0 10a4a711ef93a68708c54ca4791b0ae9
+
+% 0 1 0 1a8d0f7ff90a869c0196e30cbaa45bc2
+
+% 0 1 0 0357353f795fb4ef1cf850053fce7aac
+
+% 0 1 0 08e2dbd29e909eb6108d0481beaf67ed
+
+% 1 1 0 1f309da82f09d20909f674c90dd29b9c
+
+@ 0 5 0 0b606d844aea5f7e107584825cb0ca4c
++       Sebuah promise hanya bermakna melalui identitasnya (penunggu memarkir diri padanya), sehingga
++       ia adalah kelas biasa dengan kesamaan referensi. Sisi penunggu (`await`, `attend`) membutuhkan
++       `Monitor`, karena ia menangguhkan; sisi penuntas (`fulfill`, `offer`, `cancel`) tidak
++       membutuhkan apa pun, sehingga sebuah promise dapat dituntaskan dari mana saja — callback,
++       thread asing, shutdown hook. `promise` milik sebuah `Worker` adalah cara penyelesaian tugas
++       diamati.
+
+% 1 1 0 0da3666996ad3b4e07ebff9aa111c0e4
+
+% 1 1 0 0c7d31f9730ce8bd087d8844801240c0
+
+@ 0 30 0 0cd2d377d15addbc1a41e2e7850b36d2
++   entry .State   tiga keadaan sebuah promise: belum selesai dengan para penunggunya, selesai dengan sebuah nilai, atau dibatalkan
++       `Incomplete(waiting)` menyimpan strand yang terparkir pada promise; `Complete(value)` dan
++       `Cancelled` adalah keadaan akhir.
++   entry #cancelled   apakah promise dibatalkan
++   entry #apply   nilainya, atau `Unset` jika promise belum selesai, tanpa menunggu
++   entry #ready   apakah promise sudah tuntas, oleh sebuah nilai atau oleh pembatalan
++   entry #complete   apakah promise menyimpan sebuah nilai
++   entry #task   penyelesaian promise sebagai sebuah `Task`: `await` versi monadik
++       `promise.task` adalah `async(promise.await())`, untuk komposisi dengan `bind`/`map` tanpa
++       menangguhkan strand pemanggil. Membutuhkan `Monitor`, `Probate.Shared`, dan `Codepoint`.
++   entry #fulfill   menuntaskan promise dengan sebuah nilai, memunculkan `Async.Error` jika ia sudah tuntas
++       Memunculkan `Async.Error(AlreadyComplete)` jika ia sudah menyimpan nilai dan
++       `Async.Error(Cancelled)` jika ia sudah dibatalkan, melalui `Tactic[Async.Error]` dalam
++       cakupan; jika tidak, ia memasang nilainya dan membangunkan setiap penunggu. Argumen by-name
++       dievaluasi tepat satu kali.
++   entry #offer   menuntaskan promise dengan sebuah nilai jika masih belum selesai, dan jika tidak, tidak berbuat apa-apa
++       Bentuk pemaaf dari `#fulfill`: tawaran pertama dari banyak tawaran yang bersamaan menang dan
++       sisanya diabaikan, promise yang dibatalkan tetap dibatalkan, dan tidak ada galat yang
++       dimunculkan. `race` memakainya untuk tugas-tugas yang kalah.
++   entry #await   menunggu nilai, memunculkan `Async.Error` saat pembatalan atau batas waktu
++       `promise.await()` memarkir strand pemanggil hingga promise tuntas, lalu mengembalikan nilainya
++       atau memunculkan `Async.Error(Cancelled)`; `promise.await(duration)` juga memunculkan
++       `Async.Error(Timeout)` bila tenggat lewat lebih dulu. Promise yang sudah tuntas langsung
++       kembali. Membutuhkan `Monitor` dan `Tactic[Async.Error]`, dan melempar `InterruptedException`
++       jika tugas pemanggil dibatalkan selagi menunggu, sehingga tugas yang menunggu sebuah promise
++       dapat dibatalkan.
++   entry #attend   menunggu promise tuntas, oleh nilai atau pembatalan, tanpa galat
++       `promise.attend()` kembali begitu promise tuntas dengan cara apa pun;
++       `promise.attend(duration)` kembali tanpa suara saat tenggat lewat, sehingga pemanggil
++       memeriksa `#ready`. Membutuhkan `Monitor`.
++   entry #cancel   menuntaskan promise tanpa nilai, membangunkan setiap penunggu dengan `Async.Error(Cancelled)`
++       Promise yang sudah menyimpan nilai tetap menyimpannya; membatalkan dua kali tidak berbahaya.
+
+@ 0 1 0 0226a61ea4d6f51c0ba75f3cfd594f6e
++ entry .Daemon   handle pada pekerjaan fire-and-forget yang diluncurkan oleh `daemon`
+
+% 1 1 0 0074b4cd3382be2019556917dbb24bba
+
+@ 0 4 0 1ecedcdce771f92c137269c15e14451a
++       Sebuah `Daemon` adalah `Worker` yang flag `daemon`-nya `true`: ia tidak pernah di-join,
++       sehingga tidak menghasilkan apa pun, dan probate milik induknya membatalkannya apa pun
++       kebijakan yang diterapkannya pada anak-anak biasa. Galatnya diteruskan ke `Probate#trap` dalam
++       cakupan, dan dieskalasi ke handler eksepsi tak tertangkap (`Vm.intercept[Fault]`) jika tidak
++       ada yang menerimanya.
+
+% 1 1 0 099e410dae8bffb113e3d0bea0e816f1
+
+% 1 1 0 13a4e8eb24b574d81bd6629348342265
+
+@ 0 5 0 0186529e34eefbd8039d683090dcc527
++   entry .apply   mengonstruksi daemon dari sebuah body di bawah `Monitor`, `Codepoint`, dan `Probate.Shared` dalam cakupan
++       `daemon` adalah bentuk yang sebaiknya dipakai, karena ia juga menyediakan taktik tanpa label
++       untuk body dan memastikan bahwa body-nya higienis.
++   entry #attend   menunggu daemon selesai, tanpa hasil dan tanpa galat
++   entry #cancel   membatalkan daemon dan menunggu strand-nya berakhir
+
+@ 0 1 0 1d0122efa243a7fa111f28f89ac44f60
++ entry .Async   plane penamaan untuk tugas, dan tempat `Async.Error`
+
+% 1 1 0 17034be9cfe74e4e0030649830213558
+
+@ 0 3 0 0b5bf70196fd03d518dfdf476b459ae8
++       `Async` adalah penanda sealed: nama sebuah tugas adalah `Name[Async]`, ditulis `n"worker"`
++       dengan `import Async.nominative` dalam cakupan dan diperiksa terhadap `.Rules` saat kode
++       dikompilasi. Objek pendampingnya menyimpan `Async.Error`, satu-satunya galat yang dapat
++       dimunculkan oleh setiap penangguhan.
+
+% 2 1 0 08cf67bd7fadd11e08525cac995d08b0
+
+% 3 1 0 1564d691a0ec024206a51d37c92b1260
+
+% 1 1 0 01b9e96f6f08eda00c86f6402be195ac
+
+% 0 1 0 03f9daff0809179113d2a7430083f47d
+
+% 1 1 0 09b5a9f26559894a14a4623c7876d6c6
+
+% 1 1 0 0f37d63ce6c9530c119215c0ffbfe6d4
+
+@ 0 8 0 0aca090a1ebe80221a0a6b33f876081a
++   entry .Rules   apa yang boleh menjadi nama tugas: sebuah huruf, lalu huruf, digit, `-`, dan `_`
++       `MustMatch["[A-Za-z][A-Za-z0-9_-]*"]`: tanpa pemisah yang diandalkan oleh `Monitor#stack` yang
++       tersusun (`:`, `/`, `@`, `.`), tanpa spasi putih, dan tidak kosong, sehingga sebuah nama tidak
++       pernah dapat merusak stack atau nama thread yang diturunkan darinya.
++       `Name[Async](t"bad/name")` memunculkan `Name.Error`, _the name bad/name is not valid because
++       it must match [A-Za-z][A-Za-z0-9_-]*_, dan `n"bad/name"` adalah galat kompilasi.
++   entry .nominative   given yang mengikat `Name[Async]` pada `.Rules`; impor ia berdasarkan nama untuk `n"…"`
++   entry .Error   dimunculkan ketika penantian tidak berakhir dengan sebuah nilai: dibatalkan, belum selesai, sudah selesai, melewati batas waktu
+
+% 1 1 0 0c07d4d62368c9a61a669e995c8e4ae0
+
+@ 0 6 0 0ed945905b53dfc107e86e76aab0a171
++         Dimunculkan melalui `Tactic[Async.Error]` yang dibutuhkan oleh setiap `await`, `fulfill`,
++         dan `supervise`. `#reason`-nya menyatakan yang mana: `Cancelled` dari menunggu tugas atau
++         promise yang dibatalkan, atau memenuhi promise yang dibatalkan; `Incomplete` dari `await`
++         milik induk di bawah `probates.failProbate` ketika seorang anak masih berjalan, atau
++         `Worker#result` sebelum body selesai; `AlreadyComplete` dari memenuhi sebuah promise dua
++         kali; dan `Timeout` dari `await(duration)` ketika tenggat sudah lewat.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 1483d7674d516abb1cf447f9b7b6208e
+
+% 0 1 0 1df60d93a8a4f5a7099b4ba309ce3cad
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 0 1 0 1ddbe24ca96966e71e52f5d6ca9d7a17
+
+% 0 1 0 1cd8e4ff097f1a1000f2b5f2d634402f
+
+% 0 1 0 0d59ceb3fc1b73e716b392328eaa7b72
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 2 0 0a5b1d6d8a453ce9193693e1edb1575d
++     entry #reason   mengapa penantian gagal, sebagai sebuah `Async.Error.Reason`
++     entry .Reason   empat alasan: `Cancelled`, `Incomplete`, `AlreadyComplete`, `Timeout`
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 4 0 143cbd47e45048161229702abb81982f
++           Ditampilkan oleh `.communicable` sebagai _the operation was cancelled_, _the task was not
++           completed_, _the promise was already completed_, dan _the operation timed out_, yang
++           merupakan pesan galatnya.
++       entry .communicable   menampilkan setiap alasan sebagai pesan galat
+
+@ 0 1 0 12cb21e1e22349350eb00b3bda1636b1
++ entry .AsyncTactic   `Tactic` yang menjadi jalur body tugas memunculkan galat: ia melempar galat alih-alih mematahkan sebuah boundary
+
+% 1 1 0 1660ec49adb857e20d7fbd5d1da056f4
+
+@ 0 10 0 196c39e1b32962c7024516286c5c7b9c
++       Disediakan oleh `async`, `task`, dan `daemon` sebagai `Tactic[error]` milik body. Tidak
++       seperti taktik berbasis boundary dari `contingency`, ia tidak pernah mematahkan label yang
++       terkurung di stack, yang tidak dapat menyeberang ke thread milik worker: `record` dan `abort`
++       sama-sama melempar galat murni, `try`/`catch` milik worker menyimpannya sebagai
++       `Fulfillment.Failed`, dan galat itu diserahkan, tetap bertipe, pada `Task#await` atau ke
++       `Probate#trap`. `certify()` tidak berbuat apa-apa dan `diagnostics` menangkap stack trace.
++       Pengguna hanya menjumpainya sebagai tipe taktik milik body.
++   entry #diagnostics   menangkap diagnostik untuk galat yang dimunculkan
++   entry #record   melempar galat
++   entry #abort   melempar galat
++   entry #certify   tidak berbuat apa-apa: tidak ada keadaan terakumulasi untuk disertifikasi
+
+@ 0 1 0 0f023e8e49c215461389fab5c30d4de0
++ entry .Probate   kebijakan untuk anak-anak tugas yang belum selesai dan galat yang lolos
+
+% 1 1 0 0b2ba136c09d5a11141a5d97f35f5504
+
+@ 0 6 0 0b03d049fd66bfbf155c01b8ef8bbc5b
++       Sebuah `Probate` memiliki dua bagian. `cleanup(worker)` memutuskan nasib anak yang masih
++       berjalan ketika body induknya selesai, melalui apa yang dilakukannya dengan `Worker#delegate`:
++       keempat probate dari paket `probates` menunggunya, membatalkannya, memunculkan
++       `Async.Error(Incomplete)`, atau panic. `trap` memutuskan nasib galat yang lolos dari worker
++       fire-and-forget — sebuah `daemon`, atau tugas yang ditinggalkan induknya — dan secara bawaan
++       mengeskalasinya, sehingga tidak ada yang terbuang; `contain { … }.protect { … }` menimpanya di
++       dekat tempat pekerjaan diluncurkan.
+
+@ 0 3 0 07f7fec5ebc6fb9e084ea7e447c69178
++       Probate adalah trait biasa, bukan kapabilitas, sehingga sebuah `given … : Probate` bersifat
++       murni dan mengimpornya tidak meng-capture apa pun; `Shared` adalah bentuk bertipe capture yang
++       disimpan oleh worker. Probate dipilih berdasarkan nama, karena `import soundness.*` tidak
++       mengimpor given:
+
+% 2 1 0 1b48575a9b6cccc00e7b64ff97913701
+
+% 3 1 0 12f9b655596085320e170adf579820cc
+
+% 1 1 0 03e56afae33d2c3b1d67e08d35159064
+
+% 1 1 0 045862bfead4efd619f94274dd0fc679
+
+@ 0 4 0 1b64edda51d885d30dcdef7ea3bf3ab6
++       Pilihan mengikuti apa yang dikerjakan anak-anaknya: pekerjaan yang memutasi keadaan memerlukan
++       `awaitProbate`, sehingga setiap anak berjalan sampai akhir; pekerjaan murni dapat memakai
++       `cancelProbate`; dan kode yang dirancang untuk menunggu setiap tugas yang diluncurkannya
++       memerlukan `failProbate` atau `panicProbate`, sehingga `await` yang terlupa menjadi galat,
++       bukan penantian yang diam-diam.
+
+% 0 1 0 1c79dc2f188b950015a1f3d82d171e9f
+
+% 1 1 0 10c3d091de30b0aa09cab1c539262799
+
+% 2 1 0 00f06e416ec9f376167ae3f76e20a28f
+
+@ 0 9 0 0aa158879d1a54b6166a2567d227b647
++   entry #cleanup   nasib anak yang belum selesai ketika induknya selesai
++       Dipanggil pada strand milik worker yang sedang selesai, sebelum promise-nya tuntas, dengan
++       worker yang anak-anaknya akan dirapikan; `worker.delegate(child => …)` mengunjungi setiap anak
++       non-daemon yang masih hidup, sedangkan daemon dibatalkan tanpa syarat.
++   entry #trap   nasib galat yang lolos dari worker fire-and-forget; secara bawaan `Remedy.Escalate(error)`
++       Dipanggil sebelum promise milik worker tuntas. `Accept` mengonsumsi galat, `Reject` membiarkan
++       galat aslinya merambat keluar, dan `Escalate(other)` merambatkan penggantinya; di ujung
++       rantai, galat yang tidak diterima dilempar ulang pada strand milik worker, hingga mencapai
++       handler eksepsi tak tertangkap.
+
+@ 0 6 0 12c20e7fa9c87d2c080056f00f201848
++   entry .Shared   `Probate` yang hanya meng-capture kapabilitas `Durable`
++       `Probate^{caps.any.only[anticipation.Durable]}`: apa yang disimpan oleh sebuah `Worker` harus
++       bersifat bersama, karena worker adalah `Monitor` bersama, sehingga setiap signature `(using
++       Monitor^, Shared)` menerima probate bertipe ini. Probate murni dari `probates` memenuhinya
++       secara trivial, dan `failProbate`, yang menutup atas sebuah `Tactic`, adalah satu-satunya yang
++       membutuhkan capture; probate yang menutup atas sumber daya eksklusif tidak dapat diserahkan ke
++       sebuah tugas.
+
+@ 0 1 0 1ad1fde52cb8082b1f54d66eeacc9c88
++ entry .Containment   `Probate` yang dibangun oleh `contain`: wilayah yang eksepsi-eksepsinya yang lolos ditangani
+
+% 1 1 0 1a3dcd639cea65f20d0553e318777487
+
+@ 0 4 0 077d5c65dec4a71e165208ffc60546fc
++       Mendelegasikan `cleanup` tanpa perubahan ke probate yang melingkupinya dan menimpa `trap`
++       dengan handler: `Remedy.Accept` dari galat yang cocok menghentikan perambatan, `Reject`
++       meneruskan galat aslinya ke trap milik probate yang melingkupi, `Escalate(other)` meneruskan
++       penggantinya, dan galat yang tidak cocok juga diteruskan ke trap yang melingkupi, sehingga
++       containment dapat bersarang.
+
+% 1 1 0 04574a6cf451a70e0b65fb220b3b2a52
+
+@ 0 5 0 1fad493f9ebbcf3705b1afe90c9ad7f2
++   entry #cleanup   kebijakan nasib anak milik probate yang melingkupi
++   entry #trap   remedi dari handler untuk galat yang cocok dengannya, atau jika tidak, milik probate yang melingkupi
++   entry #protect   menjalankan sebuah blok dengan containment ini sebagai `Probate.Shared` dalam cakupan
++       `contain { case … => … }.protect { daemon(…) }`: daemon dan tugas yang ditinggalkan, yang
++       diluncurkan di dalam blok, mengarahkan eksepsi-eksepsinya yang lolos ke sini.
+
+@ 0 5 0 0aa57e633b9803a511d48f65d60043ae
++ entry .Remedy   apa yang diputuskan sebuah trap untuk galat yang lolos: menerimanya, menolaknya, atau mengeskalasi galat lain
++     `Accept` mengonsumsi galat (ditangani sebagai efek samping, misalnya dicatat ke log) dan
++     menghentikan perambatan; `Reject` meneruskan galat aslinya ke trap yang melingkupi;
++     `Escalate(error)` menolak tetapi mengganti galat itu dengan galat lain yang murni dan aman untuk
++     thread untuk dirambatkan sebagai gantinya. `Probate#trap` polos mengeskalasi galat yang
++     diberikan kepadanya, sehingga galat lolos yang tidak ditangani tidak pernah terbuang.
+
+@ 0 6 0 1752f1dfdd727eb200f9c4139cb22918
++ entry .Fulfillment   siklus hidup sebuah worker: diinisialisasi, aktif, selesai, diserahkan, gagal, atau dibatalkan
++     `Initializing` sebelum strand memulai body; `Active(startTime)` selama ia berjalan;
++     `Completed(duration, value)` begitu ia memiliki hasil yang belum di-join siapa pun;
++     `Delivered(duration, value)` setelah join pertama, sehingga join berikutnya melewati transisi
++     itu; `Failed(error)` dengan throwable yang dimunculkan atau dilempar body; dan `Cancelled`.
++     Durasinya dalam milidetik. Worker menyimpan keadaannya dalam salah satu dari ini; keadaan itu
++     tidak diekspos dengan cara lain.
+
+@ 0 4 0 1f17bd04f7da234b0cf53ec09ed60bb1
++ entry .Perseverance   hasil dari satu percobaan `retry`: bertahan, menyerah, atau berhasil dengan sebuah nilai
++     `Persevere` meminta percobaan berikutnya, `Surrender` menyerah dengan `Tenacity.Error`, dan
++     `Prevail(value)` adalah keberhasilan. `retry` memakainya secara internal untuk membawa pilihan
++     body keluar dari boundary-nya.
+
+@ 0 3 0 052ce8205e4bb2a01e719e9588208043
++ entry .Observation   nilai yang diamati sebagai `Fresh` atau `Stale`
++     Enum dengan dua case, `Fresh(observation)` dan `Stale(observation)`, untuk pembaca yang ingin
++     menyatakan apakah yang dikembalikannya masih mutakhir. Saat ini tidak ada apa pun di parasite
++     yang menghasilkannya.
+
+@ 0 2 0 1adb23b52023d7db19cdfba742af953b
++ entry .Transgression   tiga disposisi untuk sebuah pelanggaran: `Dispose`, `Escalate`, `Cancel`
++     Enum dengan tiga case. Saat ini tidak ada apa pun di parasite yang mengonsumsinya.
+
+@ 0 1 0 1f196f67a02410860a3a1108c81765f6
++ entry .Tenacity   jadwal percobaan ulang: berapa lama menunggu sebelum setiap percobaan, dan kapan berhenti
+
+% 1 1 0 13702ac8a90b49fc12c850458d4bb94e
+
+@ 0 5 0 10991bfcbc67ea170f13be4d02c6740a
++       `retry` menjalankan bloknya di bawah `Tenacity` dalam cakupan. `delay(attempt)` adalah jeda
++       dalam nanodetik sebelum percobaan tertentu (`Prim` adalah yang pertama, yang tidak pernah
++       menunggu), atau memunculkan `Tenacity.Error` untuk berhenti. `Tenacity.exponential` dan
++       `Tenacity.fixed` membangun dua bentuk yang lazim, `limit` membatasi jumlah percobaan, dan
++       paket `retryTenacities` memiliki enam yang siap diimpor berdasarkan nama. Sebuah tenacity
++       bersifat murni: ia tidak menyimpan kapabilitas.
+
+% 2 1 0 14d346edf209efe011f1301cf762220b
+
+% 3 1 0 0cf6b3cac8647725075ac57cb4af9526
+
+% 0 1 0 01c14d9711455ebc112e2e9650365bab
+
+% 1 1 0 046869506c22092614d8e2f106a4d72a
+
+% 1 1 0 1545f497c0954cc30fac24b54647f946
+
+% 1 1 0 1a041ac99aacea2d18d7999d7b3b4030
+
+@ 0 8 0 0b8c55fba2b0190300341ba8e4d7699c
++   entry .exponential   backoff geometris: tanpa jeda, lalu `initial`, lalu `initial*base`, `initial*base²`, …
++       `Tenacity.exponential(initial, base)` untuk jeda awal bertipe `Abstractable across Durations`
++       apa pun: percobaan pertama langsung, yang kedua menunggu `initial`, dan setiap percobaan
++       berikutnya `base` kali jeda sebelumnya. Tidak terbatas sampai diberi `limit`.
++   entry .fixed   jeda yang sama sebelum setiap percobaan setelah yang pertama
++       `Tenacity.fixed(duration)`; `Tenacity.fixed(0L)` mencoba ulang dengan segera, dan itulah given
++       `fixedNoDelay…`.
++   entry .Error   dimunculkan ketika sebuah `retry` kehabisan percobaan, atau body-nya menyerah
+
+% 1 1 0 033c07b563e6489a1a5f3534b74a6518
+
+@ 0 7 0 0f14bf9ad0fdb64a08f7de74df5fbae7
++         Galat `↯/s.69.1`: _aborted repeated evaluation after `count` attempts_. Dimunculkan melalui
++         `Tactic[Tenacity.Error]` yang dibutuhkan `retry`, ketika `limit` sudah tercapai atau body
++         memanggil `surrender()`.
++     entry #count   berapa banyak percobaan yang dilakukan
++   entry #delay   jeda sebelum sebuah percobaan, dalam nanodetik, atau `Tenacity.Error` yang dimunculkan untuk berhenti
++   entry #limit   jadwal yang sama, menyerah setelah `n` percobaan
++       `tenacity.limit(5)` memunculkan `Tenacity.Error` pada percobaan keenam.
+
+@ 0 1 0 181eca8b07b0594217854a9c78dfc7aa
++ entry .Schedulable   batasan yang sama-sama dipakai `snooze` dan `sleep`: sebuah durasi atau instan, sebagai nanodetik dari sekarang
+
+% 1 1 0 031437c5e8b7f6a1166f23865066dad5
+
+@ 0 6 0 1ca4cfe0e527394405f3888a0253dae2
++       Typeclass yang `nanoseconds(value)`-nya menyatakan berapa lama jeda yang dinyatakan sebagai
++       `Self` harus berlangsung. Dua given di objek pendampingnya mencakup tipe `Abstractable across
++       Durations to Long` apa pun (`.duration`: bentuk generiknya sudah berupa hitungan nanodetik)
++       dan tipe `Abstractable across Instants to Long` apa pun (`.instant`: milidetik epoch saat
++       bangun), sehingga waktu `quantitative`, sebuah `aviation.Timespan`, dan sebuah
++       `aviation.Instant` diterima tanpa konversi.
+
+@ 0 7 0 0ba2b858afe68f8a1dafd2175aafb548
++       `Long` polos bukan keduanya sampai sebuah satuan dipilih berdasarkan nama —
++       `abstractables.millisecondsAbstractable`, `nanosecondsAbstractable`, atau
++       `microsecondsAbstractable` untuk durasi, `epochMillisecondsAbstractable` untuk instan. Dengan
++       satuan durasi dan pembacaan instan sekaligus dalam cakupan, ia memenuhi kedua given dan
++       ditolak karena ambigu, dan memang itulah tujuannya: tidak ada apa pun di lokasi pemanggilan
++       yang dapat menyatakan mana yang dimaksud, dan `snooze(200L)` tanpa kualifikasi di bawah
++       pembacaan nanodetik akan kembali hampir seketika.
+
+% 2 1 0 0be5aa725a478b4d06b88c118787f34e
+
+% 3 1 0 10c5b9e8733f398b0e37fc1685b5b68f
+
+% 4 1 0 070f895fd4dde19707711b575dafa202
+
+% 5 1 0 09ff93ef3d5b27030af5d628798deadb
+
+% 6 1 0 130b74f7b492a4061e296777f415593e
+
+% 0 1 0 0b78a915063968591f7338f44c86803a
+
+% 2 1 0 0e4572dffd0e818d02ef17ca7ae2128d
+
+% 0 1 0 07984f1cc990dd5b1d63a5d6ae3a466c
+
+% 1 1 0 1502f46d5bcfc657176e448800629038
+
+@ 0 4 0 0c64b64dfe70792d122cdaa0998f660b
++   entry .duration   tipe `Abstractable across Durations to Long` apa pun adalah `Schedulable`, sebagai durasi
++   entry .instant   tipe `Abstractable across Instants to Long` apa pun adalah `Schedulable`, sebagai instan untuk bangun
++   entry #nanoseconds   berapa lama, dalam nanodetik dari sekarang, jeda sebesar nilai ini harus berlangsung
++   entry #remaining   ekstensi `value.remaining`: `nanoseconds`-nya
+
+@ 0 1 0 0a337c3cadccf74314048c24d96ae5a7
++ entry .Timeout   watchdog yang menjalankan sebuah aksi saat tenggat lewat, kecuali ia disenggol lebih dulu
+
+% 1 1 0 1d7d21bc2f68c8830f2ff45ec956da5a
+
+@ 0 6 0 0a39785e73cb0a821e0f3bed4380a186
++       `Timeout(duration)(action)` memulai tugas watchdog yang disupervisi, yang tertidur hingga
++       tenggat lalu menjalankan aksinya, satu kali. `nudge()` memundurkan tenggat menjadi durasi itu
++       dihitung dari sekarang, sehingga batas waktu yang disenggol pada setiap tanda aktivitas —
++       misalnya setiap permintaan pada sebuah koneksi — baru terpicu setelah keheningan selama itu;
++       `alive` menyatakan apakah ia belum terpicu, dan `reset()` memulai ulang batas waktu yang sudah
++       terpicu. Ia adalah kapabilitas `Durable` yang disenggol dari tugas mana pun yang melihat
++       aktivitas, dengan tenggat atomik.
+
+% 2 1 0 0b19655895374c431a8b817db10b5d4b
+
+% 3 1 0 0c9c543f7de36dfc1af0984e6481dfe4
+
+% 4 1 0 1675d0dffa0333d214aac01045961f8b
+
+% 5 1 0 1a494c10a4933faa17de49daeabe6a19
+
+% 6 1 0 183b4327b9a141421994f4c38dc40a7d
+
+% 8 1 0 145fe9b901badb811d5cf7b5f1022e07
+
+% 0 1 0 1f0ef4965b58096602a62547096ae02d
+
+% 0 1 0 06d3d8277228a5281c0bb8378ea1fd7d
+
+% 0 1 0 0fbaa495789dac9300d4e6063954f46e
+
+% 0 1 0 0f67f27a954774a9091bb0a02089712f
+
+% 0 1 0 0b7aecd6eb59485b0e42baa02d87f794
+
+% 0 1 0 18b7301b84b484331395ce9f4bc986e9
+
+% 1 1 0 1855a99be3b957390dd74d336f980acf
+
+@ 0 7 0 08768651db0b261d0ffc31248324666d
++       Aksinya berjalan pada tugas watchdog, sehingga, seperti body tugas mana pun, ia hanya boleh
++       meng-capture kapabilitas `Durable`. Konstruksinya membutuhkan `Monitor` dan `Probate.Shared`;
++       watchdog itu adalah anak dari monitor tersebut, bernama `timeout`.
++   entry .apply   memulai batas waktu dengan suatu durasi, beserta aksi yang dijalankan saat ia terpicu
++   entry #alive   apakah batas waktu belum terpicu
++   entry #nudge   memperpanjang tenggat menjadi durasi itu dihitung dari sekarang, jika batas waktu masih hidup
++   entry #reset   memulai ulang batas waktu yang sudah terpicu, dengan tenggat dan watchdog yang baru
+
+@ 0 1 0 0e9cec37ee2aa46202c941a6f2cc35a9
++ entry .Interceptable   typeclass di balik `intercept`: bagaimana sebuah aksi didaftarkan untuk suatu peristiwa pada suatu target
+
+% 1 1 0 08e8699d075ae68515eec17f874b6338
+
+@ 0 5 0 0b07d3c7891a7e62171cc5c0f6caf5bf
++       `event is Interceptable onto target` menyatakan bagaimana `target.intercept[event](action)`
++       mendaftarkan aksi dan bagaimana aksi itu kelak dihapus: `register` mengembalikan fungsi
++       pencabut pendaftaran yang dipanggil oleh `Hook` yang dihasilkan. Instansnya adalah
++       `Shutdown.interceptable`, `Fault.interceptable`, dan `GarbageCollection.interceptable`,
++       semuanya pada `Vm`, serta `Destruction.interceptable`, pada nilai apa pun.
+
+% 0 1 0 146e320bab2e8d62136cc17e92d809f8
+
+% 0 1 0 1cfb32b57b4ce56302f3fa083f0fd5ce
+
+@ 0 1 0 1dfb865a34740f051af5d994b94b977d
++   entry #register   mendaftarkan aksi untuk peristiwa pada sebuah target, mengembalikan fungsi yang mencabut pendaftarannya
+
+@ 0 1 0 07069f0f18b975270ac89f529896907c
++ entry .Hook   intersepsi yang terdaftar, dibatalkan untuk menghentikannya
+
+% 1 1 0 12140ea839f34b74190cec19a33ac6b1
+
+@ 0 3 0 0dffcb11ab5b0b871727ddb62cdd4904
++       `intercept` mengembalikan sebuah `Hook`; `hook.cancel()` mencabut pendaftaran aksi, dan
++       setelah itu peristiwa tidak lagi menjalankannya. `Hook(unregister)` membungkus fungsi pencabut
++       pendaftaran apa pun.
++   entry #cancel   mencabut pendaftaran aksi
+
+@ 0 1 0 06400591c240199c10f62b0aee303958
++ entry .Shutdown   VM yang sedang dimatikan: `Vm.intercept[Shutdown](action)` menjalankan aksi satu kali, saat keluar
+
+% 1 1 0 1983995e67ce14c81ab1c1c0d0a33e46
+
+@ 0 5 0 1c45a9db7fe482e31090cdae53900909
++       Shutdown hook JVM: aksinya berjalan pada `System.exit`, saat thread non-daemon terakhir
++       berakhir, atau pada `SIGINT`/`SIGTERM`, dan di situlah sebuah server menghapus berkas socket
++       tempat ia mendengarkan, sehingga berkas basi tidak pernah menyambut proses berikutnya. Hook
++       berjalan pada thread-nya masing-masing, secara bersamaan dan tanpa urutan yang ditentukan, dan
++       eksepsi yang dilempar oleh aksi ditelan, sehingga satu hook tidak pernah menghalangi yang lain
++       berjalan. `Hook#cancel` menghapusnya.
+
+% 2 1 0 1a5977990d86f64f176db3ba8fa7c356
+
+% 3 1 0 11989804a0a3dbeb1ea4785c6fa8f5ad
+
+% 0 1 0 13543761c23cbb3e0fad13c7007e8fc5
+
+% 0 1 0 02d41cb9632ba548005120aafedff247
+
+% 2 1 0 170832a4f94d25e1125fb029a2f65dbb
+
+% 3 1 0 193b128efd4f8af90960948041e220dd
+
+@ 0 1 0 1f4a002f1c0257f7079e4be54a63b3a0
++   entry .interceptable   `Shutdown is Interceptable onto Vm.type`: mendaftarkan shutdown hook JVM
+
+@ 0 1 0 03155629fd40952906605c0bd19c8a0f
++ entry .Fault   eksepsi yang lolos dari thread yang tidak dimiliki siapa pun: daemon yang mati, trap yang dieskalasi
+
+% 1 1 0 07e7f2ad5f2db32a026f253f36a09165
+
+@ 0 6 0 1a5c977d7961176006f7a40f278658cc
++       `Vm.intercept[Fault](action)` memasang aksi sebagai handler eksepsi tak tertangkap bawaan JVM
++       (satu handler bersama, dengan registri aksi), sehingga aksi itu berjalan untuk setiap eksepsi
++       yang mengakhiri sebuah thread: `daemon` yang galatnya tidak diterima oleh `Probate#trap` mana
++       pun, tugas yang ditinggalkan induknya, atau thread apa pun di luar parasite. Ketika galat
++       sebuah daemon tidak dapat mencapai handler milik kode yang meluncurkannya — kode peluncur itu
++       sudah berlanjut — di sinilah program menangani hal yang tidak terduga.
+
+% 2 1 0 1fdc284a594e804202902bf9a465412d
+
+% 3 1 0 0fc584626fab930b15db1a7b3a9a4353
+
+% 0 1 0 1e302db2d5fd33b411c1eb0d39ffff7e
+
+% 0 1 0 1cf64f50ad1d56b80dd92b74f2886df8
+
+% 0 1 0 0c5f038b58c0135a14b26c2f956a4f71
+
+% 2 1 0 17e1d8ebefdf0dae1f90179c0249483a
+
+% 3 1 0 1adc58df7caca7410912647f429d2a45
+
+% 1 1 0 1daba01e42037bf505aa6f596fe4ac36
+
+% 1 1 0 1c92155a014ade620818c50587de015c
+
+@ 0 3 0 152e6c873acb30a11c5805e5e9bea0f0
++   entry .interceptable   `Fault is Interceptable onto Vm.type`: menambahkan aksi ke registri eksepsi tak tertangkap
++   entry #thread   thread yang mati
++   entry #error   eksepsinya, dibungkus sebagai `fulminate.Error`
+
+@ 0 1 0 1481477be18184bf102e3a4561dbd027
++ entry .Destruction   nilai yang menjadi tak terjangkau: `value.intercept[Destruction](action)` berjalan saat collector mengklaim kembali nilai itu
+
+% 1 1 0 03b9019cb12f125b0cb68d529e95f70a
+
+@ 0 5 0 1a5ee5b2b420eaf60d1a40af52bb4221
++       Mendaftarkan aksi pada sebuah `java.lang.ref.Cleaner`, sehingga aksi berjalan setelah nilai
++       menjadi phantom-reachable, sebagaimana finalizer, tetapi tanpa menghidupkan kembali nilainya.
++       Aksi tidak boleh mereferensikan nilai itu, atau nilai itu tidak akan pernah dikoleksi.
++       Membatalkan `Hook` membersihkan pendaftarannya tanpa menjalankan aksi.
++   entry .interceptable   `Destruction is Interceptable onto any value`: mendaftarkan aksi cleaner
+
+@ 0 1 0 038e0e849c7a33040eba62124ffbf422
++ entry .GarbageCollection   satu kali jalannya collector JVM: `Vm.intercept[GarbageCollection](action)` mengamati masing-masing
+
+% 1 1 0 02014cc2d41d57bc076be07e6f839b91
+
+@ 0 3 0 03bd6361a3854dd5196518e275246770
++       Di `parasite.jvm`. Aksi menerima sebuah `GarbageCollection` untuk setiap koleksi yang
++       dinotifikasikan oleh bean collector JVM: `Collector` mana yang berjalan, `Cause` apa yang
++       memicunya, dan byte terpakai di setiap memory pool sebelum dan sesudahnya.
+
+% 2 1 0 0de9aba83f593ca91acdb767492758e5
+
+% 3 1 0 120de4f8157f56291c92d913a1f81e3a
+
+% 0 1 0 0776b1f2f26985ed0e7c8f07274f8913
+
+% 0 1 0 1ff242ee9f4ccede02a59717bb6a4c6d
+
+% 0 1 0 1a621c3d779a7e3616f100fd76482972
+
+% 2 1 0 039d1e0cd22d8b8a0884a966dba3a26c
+
+% 3 1 0 030d58ca6d4d964f167533aa21b80e41
+
+@ 0 2 0 1b0a110b9de938fc1da68e46d5665df7
++   entry .interceptable   `GarbageCollection is Interceptable onto Vm.type`: mendengarkan setiap bean collector
++   entry .Collector   collector yang berjalan: generasi G1, Parallel, CMS, atau Serial, atau `Other(name)`
+
+% 1 1 0 1debd8bc2b0fd9631d2713af988b192f
+
+% 0 1 0 0166198277ee432c0d70eb0cef5204cd
+
+@ 0 4 0 1acf80912a3f3d621e1d0bad7b442069
++         `ParNew`, `ConcurrentMarkSweep`, `Copy`, `MarkSweepCompact`, dan `Other(name)` untuk nama
++         collector yang tidak dikenal enum ini.
++     entry .unapply   mencocokkan collector berdasarkan nama yang diberikan JVM, `Other(name)` untuk yang tidak dikenal
++   entry .Cause   mengapa koleksi berjalan: kegagalan alokasi, `System.gc()`, ergonomics, …, atau `Other(cause)`
+
+% 1 1 0 1ff51a1b4571984c153a349bec4a34dc
+
+% 0 1 0 16e4c9b01f94e8a8097b730086f0b1c1
+
+% 0 1 0 13e1f54b19450747090689ac39812df1
+
+@ 0 9 0 09f66029033ef61e142fd68cfb2e96ac
++         `G1HumongousAllocation`, dan `Other(cause)` untuk penyebab yang tidak dikenal enum ini.
++     entry .unapply   mencocokkan penyebab berdasarkan teks yang diberikan JVM, `Other(cause)` untuk yang tidak dikenal
++   entry #run   nomor urut koleksi, sebagai `Ordinal`
++   entry #collector   collector mana yang berjalan
++   entry #cause   apa yang memicu koleksi
++   entry #bytes   byte terpakai setiap memory pool sebelum dan sesudahnya, menurut nama pool
++   entry #before   byte terpakai di semua pool sebelum koleksi, dijumlahkan
++   entry #after   byte terpakai di semua pool setelah koleksi, dijumlahkan
++   entry #reduction   berapa byte yang dibebaskan koleksi: `before - after`
+
+@ 0 1 0 1f5890285a8ab6d913a266dd88c37ac5
++ entry .Heap   heap JVM, sebagai byte yang sedang terpakai
+
+% 1 1 0 0c8516c0650cc113125dbe0b12da87b5
+
+@ 0 3 0 0e4b1fcaf9fd7ad50e105a7a0d604fb5
++       Di `parasite.jvm`. `Heap.used` menjumlahkan byte terpakai di setiap memory pool heap yang
++       dilaporkan oleh bean manajemen JVM.
++   entry .used   byte yang saat ini terpakai di seluruh memory pool heap
+
+@ 0 1 0 14131b9460436a5013995f085186a28c
++ entry .threads   model threading, masing-masing sebuah given `Threading` untuk diimpor berdasarkan nama
+
+% 1 1 0 11551e000e0227e912cf52b5220c8377
+
+@ 0 6 0 1ea5e8341c9cb9e612e7e661c343f656
++       Supervisor tempat sebuah blok `supervise` mengakarkan pohonnya ditentukan oleh given
++       `Threading` dalam cakupan, dan pilihan itu tidak pernah implisit: `import soundness.*` tidak
++       membawa satu pun dari ini, dan salah satunya diimpor berdasarkan nama. `threads` adalah objek,
++       bukan paket, karena given-nya adalah kapabilitas, dan field bertipe kapabilitas harus berada
++       dalam objek yang juga kapabilitas; kelas atau objek publik yang menjangkau salah satunya
++       mendeklarasikan `uses parasite.threads`.
+
+% 2 1 0 07ce85fddc58e08b08ce81aa20462a98
+
+% 3 1 0 0b152e90a3f1813b03a6555a4b59726e
+
+% 4 1 0 1d099fe20a509304100e05a6e1d5b01d
+
+% 1 1 0 0007b448e87440ac1f614f0cade11615
+
+@ 0 3 0 0d1372f1805487430604c094b5c31a3d
++       `virtualThreads` cocok untuk aplikasi JVM yang tahu bahwa ia memiliki Java 21;
++       `adaptiveThreads` untuk aplikasi yang tidak dapat menentukan JVM-nya; `pooledThreads` untuk
++       fan-out berbutir halus; `platformThreads` untuk kode yang membutuhkan satu platform thread per
++       tugas; dan `javascriptThreads` untuk event loop.
+
+% 1 1 0 116b740a3ef057671b4f6fddd938b25a
+
+% 1 1 0 1d4a65add82a12030b4f7289114238b2
+
+@ 0 11 0 094a779777b6704e0a2c66c1068d1713
++   entry .platformThreads   setiap tugas pada platform thread baru: `PlatformSupervisor`
++   entry .virtualThreads   setiap tugas pada virtual thread: `VirtualSupervisor`
++       Membutuhkan Java 21 dan gagal pada waktu eksekusi di JVM yang lebih lama; melakukan fork
++       platform thread di Scala Native, yang tidak memiliki Loom.
++   entry .adaptiveThreads   virtual thread bila JVM memilikinya, platform thread bila tidak: `AdaptiveSupervisor`
++   entry .pooledThreads   tugas pada thread pembawa yang dapat dipakai ulang: `PooledSupervisor`
++       Untuk fan-out berbutir halus, ketika memulai satu thread per tugas akan mendominasi; sebuah
++       tugas tidak memiliki thread sendiri, sehingga thread-local bertahan melintasi tugas-tugas yang
++       dijalankan oleh satu pembawa.
++   entry .javascriptThreads   tugas dijalankan secara eager saat di-fork, pada satu strand: `JavascriptSupervisor`
++       Model untuk Scala.js, dengan keterbatasan satu strand: tanpa penyelingan, tidur seketika, dan
++       panic pada penantian yang tidak akan pernah dapat diakhiri oleh tugas mana pun yang sudah
++       selesai.
+
+@ 0 1 0 018db5cb4c97eeac152d1ce672a12593
++ entry .supervisors   supervisor global, sebagai given
+
+% 1 1 0 0580f10a363140d90e880dc4a4fe848f
+
+@ 0 4 0 1483b3125d8c2ffc149639115a0b8d67
++       Objek yang menyimpan `globalSupervisor`, given `Supervisor` untuk kode yang membutuhkan nilai
++       supervisor secara langsung, bukan sebuah `Threading`. Given-nya adalah kapabilitas, sehingga
++       definisi publik yang menjangkau salah satunya mendeklarasikan `uses parasite.supervisors`.
++   entry .globalSupervisor   `PlatformSupervisor`, sebagai given `Supervisor`
+
+@ 0 1 0 10a4f3507023ff1707b3c62f09ef9e45
++ entry .unsupervised   monitor seumur proses untuk memblokir di luar cakupan `supervise` mana pun
+
+% 1 1 0 0167c28cf676c9b01c9d16b0bbfca4af
+
+@ 0 4 0 119f1a434489ef361df33d883e125db1
++       Pintu darurat yang disengaja dan diimpor secara eksplisit untuk lokasi pemanggilan — siklus
++       hidup daemon, penantian seumur proses — yang tidak mungkin memiliki cakupan supervisi:
++       `orphanMonitor` adalah `Root` di atas `PlatformSupervisor` yang memarkir platform thread
++       pemanggil dan tidak menyupervisi apa pun. Utamakan `supervise` di mana pun wilayah pemblokiran
++       sudah memiliki cakupan.
+
+% 2 1 0 0c39b2a175e82d0c00dcad50ff1a5ca0
+
+% 3 1 0 05c523be4a157c0f022b0040e3b50543
+
+% 0 1 0 0a8f4f91ba957db61a44a74663fb2e30
+
+% 1 1 0 17cbeeb759e786f4049b40aa5f9e5b77
+
+% 0 1 0 14aa5b64b27ad33e0e60020c088ac000
+
+% 0 1 0 044f5d4d8463b8e40e5e85232f336888
+
+% 0 1 0 16cc184cc40174da1fdca1e677aed5a5
+
+% 1 1 0 11faefc942d7632004fd3ba776c6f02f
+
+% 1 1 0 0c117eae24267a0b0522a3ddc740a434
+
+@ 0 1 0 1e4f9d2950b8ba8a155a9c12903e3c77
++   entry .orphanMonitor   `Monitor` akar tanpa cakupan, di atas `PlatformSupervisor`
+
+@ 0 1 0 107ac79c188cb83408f298e7dfbafcf7
++ entry .probates   empat kebijakan penyelesaian, masing-masing sebuah given `Probate` untuk diimpor berdasarkan nama
+
+% 1 1 0 0223b62fa5d2502801120b7dc506e9a1
+
+@ 0 4 0 03c020fa6efb8b3112f9bdb02b6b34ad
++       Probate memutuskan apa yang dilakukan induk terhadap anak yang masih berjalan ketika body
++       induk selesai, dan salah satunya harus ada dalam cakupan untuk setiap `async`, `task`, dan
++       `daemon`; `import soundness.*` tidak membawa satu pun. Anak daemon dibatalkan di bawah setiap
++       kebijakan; kebijakan-kebijakan itu berbeda dalam hal anak-anak biasa.
+
+% 2 1 0 0dca3bcb980f8c6a0db50229c0f6597a
+
+% 3 1 0 1eb0ea445078ee4d047dae6114e0561d
+
+% 4 1 0 1face8857bf4090202ce709c6f2aee98
+
+% 5 1 0 07a66bbec9f461a70139af7fd03a1f69
+
+% 6 1 0 11fc3ca310fcf81f054544a2b744412a
+
+% 0 1 0 1d10db6a57f937290b6d625048e8095a
+
+% 2 1 0 0634fa2f00d27c9c16f2af0478a0a821
+
+% 0 1 0 189f085fae4a522019413f0ecfe89ff3
+
+% 0 1 0 00f32367fa4ed0af03489a430aa117ca
+
+% 0 1 0 0e102d37a0c29e41175dd3aede87d43f
+
+% 0 1 0 0340382fa4eeb3ef11291fbdc28cc8c6
+
+% 0 1 0 023bc31516e84ffa020658361d02e57c
+
+% 0 1 0 04a09b8e5a323be61aa971e1923599e4
+
+% 0 1 0 1b1eb071fd47f1290829f8a0f60f221f
+
+% 1 1 0 1b60e700bf3b8d830c03b253bf5a4ff0
+
+@ 0 4 0 0baf7773bc0d027703f4dcd43cccde19
++       Pekerjaan yang memutasi keadaan memerlukan `awaitProbate`, sehingga setiap anak berjalan
++       sampai akhir; pekerjaan murni dapat memakai `cancelProbate` dan berhenti di mana pun ia
++       kebetulan berada; dan kode yang dirancang untuk menunggu setiap tugas yang diluncurkannya
++       memerlukan `failProbate` atau `panicProbate`, sehingga `await` yang terlupa menjadi galat —
++       terperiksa atau tidak — bukan penantian yang diam-diam.
+
+% 1 1 0 13d7e8d3c3cdcf5500e186cf53d26663
+
+@ 0 10 0 10a7c1c69143d50f19b0411e25768825
++   entry .awaitProbate   induk menunggu setiap anak yang belum selesai sebelum selesai
++       Anak ditunggu pada strand milik worker yang sedang selesai; `await` milik induk baru kembali
++       setelah setiap anak tuntas.
++   entry .cancelProbate   induk membatalkan setiap anak yang belum selesai
++       Anak diinterupsi di tempat ia berhenti sejenak dan berhenti di tempat ia mengalah; hasil induk
++       tidak terpengaruh.
++   entry .panicProbate   anak yang belum selesai adalah panic: _asynchronous child task did not complete_
++   entry .failProbate   anak yang belum selesai memunculkan `Async.Error(Incomplete)` melalui `Tactic` dalam cakupan
++       Satu-satunya probate yang meng-capture sesuatu — `Tactic[Async.Error]` ambien — sehingga ia
++       membutuhkan taktik itu dalam cakupan di tempat ia diimpor; galatnya muncul pada `await` milik
++       induk.
+
+@ 0 1 0 0925414e7041adc9197eca8f35ed8c49
++ entry .retryTenacities   enam jadwal percobaan ulang, masing-masing sebuah given `Tenacity` untuk diimpor berdasarkan nama
+
+% 1 1 0 04d396aef614fe5808709a270baa6955
+
+@ 0 4 0 16e7e757d8f4b4d7120fc7b47d0bb5d6
++       `retry` membutuhkan sebuah `Tenacity` dalam cakupan, dan `import soundness.*` tidak
++       menyediakannya. Jadwal eksponensial dimulai pada sepuluh milidetik dan tumbuh dengan faktor
++       1.2 per percobaan; jadwal `fixedNoDelay` mencoba ulang dengan segera. Masing-masing tersedia
++       tanpa batas (`…Forever`) atau dibatasi lima atau sepuluh percobaan, setelah itu `retry`
++       memunculkan `Tenacity.Error`.
+
+% 2 1 0 09b14ae46ad1e12f179bafed58f3db7a
+
+% 3 1 0 0d4002e647dd38dc11f697d627ebbee5
+
+% 0 1 0 168808e166e2bb5404e25cccd9984669
+
+% 1 1 0 19b99099e2a92d0a0b68ab677fcddcf1
+
+% 1 1 0 1357450fdefb48a302cee704afc68e5e
+
+% 1 1 0 1d080d28a9f2fffa144a27574d0e56be
+
+@ 0 6 0 118c8b7586d406de0bd478af7da7b711
++   entry .exponentialForeverTenacity   sepuluh milidetik, tumbuh 1.2 kali setiap percobaan, tanpa batas
++   entry .exponentialFiveTimesTenacity   sepuluh milidetik, tumbuh 1.2 kali setiap percobaan, paling banyak lima percobaan
++   entry .exponentialTenTimesTenacity   sepuluh milidetik, tumbuh 1.2 kali setiap percobaan, paling banyak sepuluh percobaan
++   entry .fixedNoDelayForeverTenacity   mencoba ulang dengan segera, tanpa batas
++   entry .fixedNoDelayFiveTimesTenacity   mencoba ulang dengan segera, paling banyak lima percobaan
++   entry .fixedNoDelayTenTimesTenacity   mencoba ulang dengan segera, paling banyak sepuluh percobaan

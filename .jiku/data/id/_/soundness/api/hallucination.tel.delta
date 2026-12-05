@@ -1,0 +1,1482 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1858fc9b32d9fcd900c4c57120d035cf
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 00204fbe0542b3d5089e475121b77bec
++ info   citra raster sebagai nilai imutabel bertipe: dibaca, diperiksa, ditransformasi, dan ditulis dalam lima format
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 0f9612e5132e65f30c0f327d54be9ba9
++     _Hallucination_ membaca dan menulis citra raster — PNG, JPEG, WebP, GIF, dan BMP —
++     sebagai nilai `Raster`: kisi piksel imutabel yang mengetahui lebar dan tingginya, membaca
++     setiap piksel sebagai warna bertipe, dan membawa **format**-nya di dalam tipenya, sehingga
++     `Raster in Png` dan `Raster in Jpeg` adalah tipe yang berbeda dan konversi di antara
++     keduanya cukup dengan satu metode, `to[Jpeg]`. `BufferedImage` milik JVM bersifat
++     mutabel, melupakan format asalnya, dan menyerahkan setiap keputusan pengodean kepada
++     pemanggilan yang dikendalikan flag; sebuah `Raster` adalah nilai, dan membaca byte yang
++     bukan format yang disebutkan menghasilkan `Raster.Error` yang bertipe, bukan null.
+
+@ 0 6 0 11b2b0530b6c77b50f8b23aa199675cf
++     Sebuah raster juga dapat membawa **tata letak piksel**-nya di dalam tipenya — `Raster by
++     Rgba`, atau `Raster by (Channel.Red[5], Channel.Green[6], Channel.Blue[5])` — yang berupa
++     tuple tipe `Channel` iridescence, dimulai dari yang paling signifikan. `pixel` milik raster
++     yang tata letaknya bertipe membaca sebuah `Pixel[layout]` dengan satu shift dan mask yang
++     dihitung saat kode dikompilasi, dan `repack` mengonversi antartata letak. Apa pun tata
++     letaknya, `descriptor` milik raster adalah cerminan waktu eksekusi dari tata letak itu,
++     untuk operasi yang harus bekerja pada citra apa pun, dan `raster(x, y)` membaca sebuah
++     piksel sebagai `Chroma`.
+
+% 2 1 0 10d6ccf403fd968e08c4d88372f2abaa
+
+% 3 1 0 0e97137eae2dbb38150ba4b8c16bb34e
+
+% 1 1 0 0e3bcc542e4df8490371466e2b036867
+
+% 2 1 0 1146cecce2df4bae08a5fd0e1631e470
+
+% 4 1 0 0a96f99cf232f2a61f33378c16a83167
+
+% 5 1 0 16bd276ff6462fd0027b9d37a64fcd2f
+
+% 0 1 0 0fb5852b4c490a681eb62788dbf5f8be
+
+% 0 1 0 1384129907b88e1007063b939ebc5d2a
+
+% 0 1 0 0bece0311d300bb107ca4080d1f2f260
+
+% 0 1 0 1969baa4e24f782f0f13476c866b6656
+
+% 0 1 0 0bf8b147f714be560bcc4c62430b8f2d
+
+% 1 1 0 15642813da1b69f81ac0e6dbf561c2ae
+
+@ 0 4 0 075e689ad687cc7f1b5b7554a0b3180d
++     Membaca adalah `read[…]` yang sama dengan yang ditawarkan setiap sumber lain, dengan
++     menyebutkan format sebagai bentuk raster; menulis adalah membaca raster sebagai `Data`,
++     melalui given `Streamable` di objek pendamping (companion) `Raster`. Raster yang formatnya
++     tidak diketahui dikenali dari byte-byte pembukanya oleh `Raster(data)`, di antara format
++     yang disebutkan oleh `Raster.Formats` dalam cakupan.
+
+@ 0 4 0 1212595954647b190e549950f54b7e36
++     Citra yang ingin ditulis piksel demi piksel oleh suatu algoritma gambar dibuka sebagai
++     `Canvas` (`raster.open[Canvas](Read & Write)`), yang memberikan sebuah `CanvasHandle`
++     tercakup atas buffer-nya; `snapshot` milik handle itu mengambil salinan yang independen.
++     Given `canvasOpenable` berada di tingkat atas dan harus diimpor berdasarkan nama.
+
+@ 0 4 0 048f4128fd590c19047af80163ad7889
++     Setiap format adalah sebuah `Rasterizable` — `Bmp`, `Gif`, `Jpeg`, `Png`, `Webp` — yang
++     objek pendamping (companion)-nya memuat codec-nya sebagai given `rasterization`, dalam
++     cakupan implisit; `Png()` adalah instans yang sama sebagai nilai, untuk `Raster.Formats`.
++     Pustaka ini dipecah per komponen, sehingga program hanya mengompilasi codec yang
++     disebutkannya:
+
+% 0 1 0 143404192f53d8f2163b904f839167f4
+
+@ 0 2 0 00d8472e87b88a290c13b3c61b978d99
++       `Descriptor`, `Canvas`, serta ekstensi `pixel` dan `repack`. Pada JVM, komponen ini juga
++       memuat jembatan `javax.imageio` yang digunakan backend-backend format.
+
+% 0 1 0 1ff3030626b16c32077488b80d3368bf
+
+@ 0 11 0 1b61b914701be97904ab32cf0e63265e
++       masing-masing satu codec, dengan implementasi Scala murni yang dikompilasi di setiap
++       platform. Pada JVM, dekode dan pengodean berjalan melalui `javax.imageio`, yang
++       codec nativenya lebih cepat; pada Scala.js dan WASI, codec murni yang digunakan.
++       Masing-masing menambahkan given `construables` (`pngConstruable`, …) yang mengikat tipe
++       media format itu ke `Raster in Png`.
++     - `hallucination.webp` — codec WebP, VP8 lossy dan VP8L lossless, Scala murni di setiap
++       platform karena tidak ada JRE standar yang memiliki pembaca WebP.
++     - `hallucination.formats` — given `allRasterFormats`, sebuah `Raster.Formats` berisi
++       kelima format, agar `Raster(data)` dapat mengenali format apa pun yang diimplementasikan
++       pustaka; komponen ini menautkan setiap codec.
++     - `hallucination.canvas` — `CanvasHandle`, `RasterOpenable`, dan given `canvasOpenable`,
++       di atas `Openable` milik aperture.
+
+@ 0 4 0 0063c791e3c609ea10a1b4755cdb3df9
++     Semuanya kecuali `Descriptor` diekspor ke payung `soundness`: `Descriptor` akan bentrok
++     dengan `Descriptor` OCI di sana, sehingga ia dicapai sebagai `hallucination.Descriptor`.
++     Paket `construables` digabungkan dengan paket milik payung, dan given-given di dalamnya
++     diimpor berdasarkan nama, karena `import soundness.*` tidak mengimpor given.
+
+@ 0 3 0 1e32a8db59d385d31572fdc5bed06fe5
++     Sebuah `Raster` juga `Graphical`, antarmuka anticipation untuk apa pun yang memiliki
++     lebar, tinggi, dan piksel, dan sebuah `Raster in <format>` bersifat `Abstractable`
++     menjadi body HTTP dengan tipe media format tersebut, sehingga sebuah citra dapat
++     disajikan langsung sebagai respons.
+
+% 0 1 0 1e6c105b23e39ab002e5d5c0b6a3148e
+
+% 0 1 0 0644dbe5d72a27d21319ddaac75ce299
+
+% 0 1 0 085d85dfb349acdb08c7a0ad201b8b26
+
+% 0 1 0 0b764c105012dec31922728379e92d17
+
+@ 0 1 0 1c23d5e565a1019f030cccf0bad5adb5
++ entry .Raster   citra raster imutabel: piksel dalam tata letak yang diketahui, dengan formatnya di dalam tipenya
+
+% 1 1 0 03171eda5edaba3304cf5f08d5b46f4d
+
+@ 0 7 0 1781f21b0b9600ce15ba169a5c6cad10
++       Sebuah `Raster` adalah kisi piksel berukuran `width` kali `height`, disimpan satu word
++       mesin per piksel dalam tipe primitif penyimpanan yang dibutuhkan tata letaknya (byte,
++       short, int, atau long), dan imutabel setelah dibangun. Tipenya menerima dua refinement
++       opsional: phantom **bentuk**, `Raster in Png`, adalah format citra, yang ditetapkan oleh
++       `to[Format]` dan dibaca oleh given `Streamable`; dan phantom **operand**, `Raster by
++       Rgba`, adalah tata letak piksel, sebuah tuple tipe kanal iridescence yang digunakan oleh
++       `pixel` dan `repack`. Padanan waktu eksekusi dari tata letak itu adalah `#descriptor`,
++       yang dirujuk oleh operasi-operasi yang tidak bergantung pada tata letak.
+
+@ 0 4 0 018fda60133d5b18014d6aa0fd2f0984
++       Sebuah raster dibangun dari fungsi piksel dengan `.apply`, didekode dari byte dengan
++       `data.read[Raster in Png]` (melalui `.aggregable`) atau dikenali dari byte-byte
++       pembukanya dengan `Raster(data)`, dan ditulis dengan `raster.to[Png].read[Data]`
++       (melalui `.streamable`).
+
+% 2 1 0 06ffc281cffed56116a1f029990ab5ec
+
+% 3 1 0 04aac41d864af1e41bfa248d52001dea
+
+% 4 1 0 024031a92163097b1784269236f46191
+
+% 5 1 0 07facb93fbd2569b1f85daa4aff67f08
+
+% 0 1 0 124573f0683a1e4909f63d108e1fc831
+
+% 0 1 0 16f7118a50ee7b2b0844621c943b62e6
+
+% 0 1 0 0e637bd88af4d9c01721fc038a5aa4dc
+
+% 0 1 0 0e706d6135128c5b198bc6414d154710
+
+% 0 1 0 093be098fb7a41d9117a2e723a94aa40
+
+% 0 1 0 07632159e21eb7250ae5d39d29b9b9ec
+
+% 1 1 0 137ad7898f9c2848107898ed20ed979c
+
+@ 0 6 0 06f38b052f09879718e04fed0ef22d07
++       `#apply` membaca sebuah piksel sebagai `Chroma` apa pun tata letaknya; ekstensi `pixel`
++       milik raster yang tata letaknya bertipe justru membaca sebuah `Pixel[layout]` dengan
++       shift dan mask yang konstan. `#crop`, `#flipX`, `#flipY`, dan `#rotate` masing-masing
++       membangun raster baru dengan tata letak yang sama; tidak satu pun yang memutasi.
++       Penulisan piksel di tempat dilakukan melalui sebuah `Canvas` yang dibuka atas raster,
++       yang dimutasi di tempat oleh sebuah `CanvasHandle` dengan hak akses `Write` — satu-satunya
++       pengecualian yang disengaja terhadap imutabilitas raster, yang dibatasi pada blok itu.
+
+@ 0 4 0 1f5d15916f74ec7e1e5aff5054fb0f85
++       Membaca citra melalui tipe `Raster in <format>` diteruskan ke codec format tersebut:
++       byte yang bukan format itu memunculkan `Raster.Error`. Tata letak raster hasil dekode
++       adalah `Rgb` atau `Rgba` tergantung pada apakah citra memiliki kanal alfa (`Rgba` untuk
++       setiap GIF, karena GIF bisa transparan); `repack[Rgba]` menyeragamkannya.
+
+% 1 1 0 0f3de730e52373e6038448d5908666c9
+
+% 1 1 0 118cfd6626c8edbc09dc51dd2cda4947
+
+% 0 1 0 1e8ecacf46cb6c8b16091e8a61e55250
+
+% 0 1 0 168371370612324b1e8714704cd4d5db
+
+@ 0 7 0 0ca06bab43af94aa14186a97babda3cc
++   entry .apply   raster dari fungsi piksel, dengan atau tanpa tata letak, atau didekode dari byte yang formatnya tidak disebutkan
++       Tiga overload. `Raster(width, height)((x, y) => chroma)` mengevaluasi fungsi itu pada
++       setiap koordinat, baris demi baris dari kiri atas, mengemas setiap `Chroma` sebagai RGB
++       24-bit, dan menghasilkan `Raster by Rgb`. `Raster[layout](width, height)((x, y) =>
++       pixel)` menerima sebuah `Pixel[layout]` per koordinat dan menghasilkan `Raster by
++       layout`, dalam tipe primitif penyimpanan yang dibutuhkan total kedalaman bit tata
++       letaknya, sehingga raster berisi piksel `(Channel.Red[5], Channel.Green[6],
++       Channel.Blue[5])` disimpan dua byte per piksel.
+
+% 2 1 0 0df7c1d17ce40aef1849c0b21ef9cf92
+
+% 3 1 0 103cbba1145907d9011749819299fd50
+
+% 0 1 0 0f39387c38bcb58e19dd092c02e32f07
+
+% 0 1 0 1d6b18fe4e32f0cb117e1b0ccc35f80f
+
+% 0 1 0 01fb29a10a2eb0a702c45b50c8aaeba4
+
+% 1 1 0 0fcaa67a77193ee71dceadd15a20b4cc
+
+@ 0 9 0 1c26bb9955b63c4f1cbcf4ffd010e721
++       `Raster(input)`, untuk `input` apa pun yang `Streamable by Data` (byte, berkas, body
++       respons), membaca seluruh input dan mendekodenya dalam format mana pun, di antara yang
++       disebutkan oleh `Raster.Formats` dalam cakupan, yang mengenali byte-byte pembukanya,
++       sesuai urutan penyebutannya. Ia membutuhkan sebuah `Tactic[Raster.Error]`, dan
++       memunculkan `Raster.Error` tanpa format (`rasterizable` bernilai `Unset`) ketika tidak
++       ada kandidat yang mengenali data, atau galat milik format yang dikenali itu sendiri
++       ketika codec-nya menolak data tersebut. Hanya format yang telah ditautkan dan disebutkan
++       yang dapat dikenali: `import soundness.allRasterFormats` (dari `hallucination.formats`)
++       menyebutkan kelimanya, atau sebuah given `Raster.Formats(Png(), Jpeg())` mempersempit
++       kandidat menjadi format yang dikompilasi program.
+
+% 2 1 0 16b8460f88f7706f06c56267cf33052a
+
+% 3 1 0 03d2baaf575a1cad0a6d5c23829fd59b
+
+% 4 1 0 124c1eb344be215c10bf45a479dc4b5a
+
+% 5 1 0 0f4161fff2c8d79c1ae74ee9a0813f2a
+
+% 7 1 0 096a6611fdab580e0800121567fd2eab
+
+% 8 1 0 0021943da1bfa6a60ed58ad05d2c36de
+
+% 0 1 0 10fad68983126bd71c71701e1688b38b
+
+% 0 1 0 00a66bb2d66cdab80a5a73861ff6d9a5
+
+% 0 1 0 1193e721a53669d00571767ff4a4f11d
+
+% 1 1 0 13cee88bcb07cc7c030ca246a14d4678
+
+@ 0 11 0 1b1e398533b8ecb50b13f2b3a398f9db
++       Hasil overload yang mengenali format adalah `Raster` polos, tanpa phantom bentuk: format
++       adalah fakta waktu eksekusi, sehingga raster itu harus diberi format dengan `to[Png]`
++       sebelum ditulis.
++   entry .streamable   menulis `Raster in <format>` sebagai byte format tersebut, sebagai `raster.read[Data]`
++       Given yang membuat raster dengan phantom bentuk menjadi `Streamable by Data`: membaca
++       `Raster in Png` sebagai `Data` mengodekannya melalui codec `Png`, dan raster yang sama
++       yang dibaca melalui `to[Jpeg]` dikodekan sebagai JPEG. Ia membutuhkan sebuah `<format> is
++       Rasterizable` dalam cakupan, yang disediakan oleh objek pendamping (companion) setiap
++       format, sehingga tidak diperlukan impor; raster tanpa phantom bentuk tidak dapat
++       ditulis sampai `to[Format]` memberinya satu. Bentuk yang dikodekan adalah truecolour
++       8-bit, dengan alfa jika tata letak raster dan format (`Rasterizable#alpha`) sama-sama
++       membawanya; JPEG dan BMP membuang alfa, dan GIF mengkuantisasi ke palet 256 warna.
+
+% 2 1 0 03f8b1f63ff7752c06555596cd7ec2d3
+
+% 3 1 0 1fbdd8c227504660043ea020fa30ee1e
+
+% 4 1 0 11b4defdfdf28a6519eb80b75a8b2cc9
+
+% 5 1 0 0c6c30313e44e53b1fa755ffafac2eea
+
+% 7 1 0 1196908dcb0aec1a12777e2ae8e7c697
+
+% 1 1 0 0276a1532cfe9b11167f9fc50c18dcb4
+
+% 1 1 0 1e923162b3a8bc551bf13bfed45e3a2b
+
+% 1 1 0 02b08ea628ed5e6d1de9d01378a8ec2d
+
+@ 0 16 0 03307abe810b7d0108b2b5684c267456
++       Ini juga `Streamable` yang digunakan oleh `source[Data]` dan body HTTP `Abstractable`.
++   entry .abstractable   `Raster in <format>` sebagai body respons HTTP dengan tipe media format tersebut
++       Given yang membuat raster dengan phantom bentuk menjadi `Abstractable` ke
++       `HttpStreams`: `genericize`-nya memasangkan `mediaType` format (`image/png`,
++       `image/jpeg`, …) dengan byte hasil pengodean sebagai body, sehingga `Raster in Png` dapat
++       dikembalikan dari handler permintaan atau dikirim sebagai body, dan klien melihat
++       `Content-Type: image/png`.
++   entry .graphical   `Raster` sebagai `Graphical` milik anticipation: lebar, tinggi, dan satu `Chroma` per piksel
++       Given yang memungkinkan raster apa pun, apa pun tata letaknya, digunakan di mana pun
++       sebuah `Graphical` dibutuhkan: `width`, `height`, dan `pixel(x, y)` mendelegasikan ke
++       `#width`, `#height`, dan `#apply`.
++   entry .aggregable   mendekode byte sebagai `Raster in <format>`: `data.read[Raster in Png]`
++       Given yang membuat `Raster in <format>` menjadi `Aggregable by Data` untuk setiap
++       `<format> is Rasterizable`: byte-byte dikumpulkan dan diserahkan kepada `read` milik
++       format tersebut. Ia membutuhkan sebuah `Tactic[Raster.Error]`, yang dimunculkan ketika
++       data bukan format itu (atau, untuk codec murni, terpotong, memiliki checksum yang salah,
++       atau menggunakan varian yang tidak didukung, dengan `Raster.Error#reason` menyebutkan
++       yang mana).
+
+% 2 1 0 06cf7a770e40acfb1c865419b48d7e9b
+
+% 3 1 0 103c9e40fbd82b820077abd9d622f2e9
+
+% 4 1 0 1ebba07b23b8105e065eb17a724f679e
+
+% 5 1 0 19a94e3f9eb2c5aa0a75e999d7882626
+
+% 7 1 0 1594ee730386810d00fb816d07fc388b
+
+% 8 1 0 0b90be188bbd85f108162054d963553d
+
+% 0 1 0 1fabd0c66d335c47160addf9a050b042
+
+% 0 1 0 1cc4113d5b5d03f11db0ee9c886116a1
+
+% 1 1 0 0dccac67bb5f01500cdb1355b7f5bea4
+
+@ 0 8 0 06a85dad4da28c3c077e53c1c6f969c4
++       Given yang sama membaca berkas, sumber daya classpath, atau body respons HTTP sebagai
++       raster, karena masing-masing adalah `Streamable by Data`.
++   entry .aggregable2   mendekode byte sebagai `Raster` polos, dengan mengenali format dari byte-byte pembukanya
++       Given yang membuat `Raster` itu sendiri menjadi `Aggregable by Data`, sehingga
++       `data.read[Raster]` berfungsi tanpa menyebutkan format. Ini adalah `Raster(data)` dalam
++       bentuk given: ia membutuhkan sebuah `Raster.Formats` dalam cakupan (seperti
++       `allRasterFormats`) dan sebuah `Tactic[Raster.Error]`, dan memunculkan `Raster.Error`
++       tanpa format ketika tidak satu pun kandidat mengenali byte-byte tersebut.
++   entry .Error   dimunculkan ketika byte tidak dapat dibaca sebagai citra raster
+
+% 1 1 0 12abfff80dbcd7bb05de204116cea90a
+
+@ 0 6 0 1c8ad58b73f9648418aa8c64b417b663
++         _unable to read the raster image in `format` format_, dengan format berupa
++         `Rasterizable#name` dari codec yang gagal (`PNG`, `JPEG`, `WEBP`, `GIF`, `BMP`), atau
++         `unspecified` ketika `Raster(data)` tidak menemukan format yang mengenali byte-byte
++         tersebut. Galat ini dimunculkan oleh given-given `Aggregable`, oleh
++         `Rasterizable#read` dan `Rasterizable#decode`, serta oleh `Raster(data)`. Ia adalah
++         case class, sehingga dua galat untuk format dan alasan yang sama bernilai setara; begitulah
++         sebuah tes memeriksa codec mana yang menolak input-nya:
+
+% 0 1 0 135a541905f74d6c120275d826122d42
+
+@ 0 6 0 10086ea991079f4908c6b6458ffc88cd
++         Backend `javax.imageio` yang digunakan pada JVM tidak melaporkan alasan; codec murni
++         yang digunakan pada Scala.js dan WASI (dan WebP di mana pun) menyebutkan sebabnya di
++         `#reason`. Membuatnya membutuhkan sebuah `Diagnostics` dalam cakupan, seperti
++         `errorDiagnostics.stackTracesDiagnostics`.
++     entry .Reason   mengapa sebuah codec murni menolak input-nya
++         Enum tanpa nomor berisi kegagalan-kegagalan yang dibedakan oleh codec Scala murni,
++         tanpa pesan sendiri:
+
+% 0 1 0 1682596b9e5a64c91ea7da6dc8713ea7
+
+% 0 1 0 0c1c263a0de533d10a1161cb385ec376
+
+@ 0 8 0 0d21f133159b5e100d0bcc8d2034260b
++         column  Makna
++         row  `BadSignature`  byte-byte pembuka bukan magic milik format tersebut
++         row  `BadCrc`  checksum sebuah chunk PNG tidak cocok
++         row  `Truncated`  data berakhir sebelum citra berakhir, atau pembacaan melampaui akhirnya
++         row  `UnsupportedVariant`  bentuk yang tidak diimplementasikan codec: BMP dengan pengodean run-length, JPEG dengan pengodean aritmetika, blok ekstensi GIF yang tidak dikenalnya
++         row  `Bitstream`  stream berpengodean entropi yang cacat, dalam JPEG atau WebP
++         row  `Huffman`  stream berpengodean entropi yang cacat, dalam JPEG atau WebP
++         row  `InvalidTransform`  transformasi lossless WebP yang tidak dapat diterapkan oleh dekoder
+
+% 1 1 0 0b3813efce48534d0ccd4308f946acd2
+
+@ 0 3 0 02b6a87d7d43de221e9e898dcaa84552
++     entry #rasterizable   format yang codec-nya gagal, atau `Unset` ketika tidak ada format yang dikenali
++     entry #reason   `Raster.Error.Reason` dari codec murni, atau `Unset` dari backend `javax.imageio`
++   entry .Formats   format-format yang akan dicoba `Raster(data)`, secara berurutan, ketika format tidak disebutkan
+
+% 1 1 0 15c469f1d9cc6e4010c01d6cb4c9f2f0
+
+@ 0 5 0 02c45d448187da431a01bf2879dcce09
++         Sebuah `Raster` yang didekode tanpa format yang disebutkan harus mengenali formatnya
++         dari byte-byte pembuka data, dan ia hanya dapat mengenali format yang codec-nya telah
++         ditautkan: setiap codec adalah komponennya sendiri. Jadi kandidat-kandidatnya adalah
++         nilai kontekstual, `Raster.Formats`, yang mendaftar `Rasterizable` yang akan dicoba
++         secara berurutan; `#recognise` mengembalikan yang pertama yang `sniff`-nya menerima
++         data tersebut.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 0e153802d4a4aece0e84a60074e9f31c
+
+% 0 1 0 09d396f74be3e445044950f7285bce36
+
+% 1 1 0 067fa7e6f1a5ff560b9604a248c0f3d4
+
+@ 0 32 0 028e4756517a8818063d16e83072e707
++         `hallucination.formats` menyediakan `allRasterFormats`, sebuah given berisi kelima
++         format, untuk program yang tidak keberatan menautkan setiap codec; program yang
++         menautkan lebih sedikit memberikan given-nya sendiri.
++     entry .apply   sebuah `Raster.Formats` berisi codec-codec yang diberikan, sesuai urutan pencobaannya
++         `Raster.Formats(Png(), Jpeg(), Gif())`: setiap argumen adalah sebuah `Rasterizable`,
++         yang dikembalikan oleh `apply` milik objek pendamping (companion) setiap format.
++     entry #candidates   codec-codec yang akan dicoba, secara berurutan
++     entry #recognise   kandidat pertama yang `sniff`-nya menerima data tersebut, atau `Unset`
++         Hanya membaca byte-byte pembuka: PNG dari signature delapan byte-nya, JPEG dari penanda
++         SOI-nya, GIF dari `GIF`, BMP dari `BM`, WebP dari header `RIFF`/`WEBP`-nya. Data kosong
++         dan data yang tidak berada dalam format yang disebutkan menghasilkan `Unset`. Pengenalan
++         tidak menyatakan apa pun tentang apakah sisa data dapat didekode.
++   entry #width   lebar citra, dalam piksel
++   entry #height   tinggi citra, dalam piksel
++   entry #descriptor   deskripsi waktu eksekusi dari tata letak piksel: label dan kedalaman setiap kanal
++       Sebuah `Descriptor` — dicapai sebagai `hallucination.Descriptor`, karena tidak diekspor
++       ke payung — yang ditetapkan ketika raster dibangun dari tata letak statisnya. Inilah
++       yang digunakan oleh operasi-operasi yang tidak bergantung pada tata letak:
++       `descriptor.hasAlpha`, `descriptor.alpha(word)`, `descriptor.chroma(word)`. Descriptor
++       citra hasil dekode memiliki kanal delapan bit: `Rgb` atau `Rgba`.
++   entry #Operand   tata letak piksel, sebuah tuple tipe kanal, ketika tipe raster menyatakannya
++       Anggota tipe di balik `Raster by Rgba`: sebuah `Tuple` berisi tipe kanal iridescence
++       seperti `Channel.Red[8]`. Ia adalah phantom: tata letak ditetapkan ketika raster
++       dibangun, dan refinement itu mencatatnya untuk `pixel` dan canvas. Raster yang dibaca
++       dari byte tidak memiliki tata letak di dalam tipenya; `repack[Rgba]` memberinya satu.
++   entry #apply   piksel pada `(x, y)` sebagai `Chroma`, apa pun tata letaknya
++       `raster(x, y)` membaca word piksel dan menskalakan ulang kanal-kanalnya ke RGB 24-bit
++       melalui descriptor: kanal tata letak RGB diskalakan ulang ke delapan bit, tata letak
++       CMYK atau skala abu-abu dikonversi melalui model warnanya, dan alfa diabaikan.
++       Koordinat berjalan dari kiri atas, `x` mendatar dan `y` ke bawah. Hasilnya adalah
++       `Chroma` iridescence, dengan `red`, `green`, dan `blue` sebagai byte. Untuk raster yang
++       tata letaknya bertipe, ekstensi `pixel` membaca `Pixel` bertipe tanpa konversi apa pun.
+
+% 2 1 0 04f0180853d58a880469b047177b8fa4
+
+% 3 1 0 16394fdbc04b75c71c7f1a82937bb3e5
+
+% 0 1 0 19a148a3181a8f741d68242b1c9c2c31
+
+% 0 1 0 1f711620ccb5e0260d9e80adba1b194a
+
+% 1 1 0 1ee70c5c89a4440612fe8b25e5314b1c
+
+@ 0 5 0 1a76089a840e06c50e678e04ea515b54
++   entry #to   citra yang sama, dinyatakan ulang dalam format lain: `raster.to[Jpeg]`
++       Menetapkan phantom bentuk, dan tidak ada yang lain: `to[Jpeg]` mengembalikan piksel
++       yang sama sebagai `Raster in Jpeg`, yang kemudian dikodekan sebagai JPEG ketika dibaca
++       sebagai `Data`. Parameter tipenya harus `Rasterizable` — `Bmp`, `Gif`, `Jpeg`, `Png`,
++       atau `Webp`, asalkan komponennya ditautkan. Tidak ada pengodean yang terjadi sampai
++       raster itu dibaca.
+
+% 2 1 0 1cda47398d2d266c1222bd92131f4bec
+
+% 3 1 0 1f0e77343a7325191a7efacf365bd69d
+
+% 4 1 0 0338d784595584910e343f96963b7b56
+
+% 5 1 0 0de49e020b68de601de1b30973280563
+
+% 7 1 0 1b8144e7045d6e9f0c32447ea5520f4f
+
+% 1 1 0 0d3e392f40ff147d1f330468a2e7b1f0
+
+% 0 1 0 0a07c5cff6042f870222bb3cfa2c4096
+
+% 1 1 0 05d7f19a12d67aab147366349ad41d76
+
+@ 0 5 0 112d3de96648c3a60875858d4eb665a1
++   entry #crop   raster baru dengan baris dan kolom dibuang dari salah satu dari keempat tepinya
++       `crop(left, bottom, top, right)`, setiap parameter secara bawaan bernilai `0`: jumlah
++       piksel yang dibuang dari setiap tepi. `crop(top = 1, bottom = 1)` mempertahankan
++       baris-baris tengah, `crop(right = 1)` membuang kolom paling kanan, dan `crop()` adalah
++       salinan. Hasilnya memiliki tata letak yang sama; piksel-pikselnya disalin, bukan dibagi.
+
+% 2 1 0 013cd445cc19fbb814c2838afad83704
+
+% 3 1 0 131cbd7484d77aa81b56d3ce9180ce13
+
+% 0 1 0 0bfa632ec5f13ef001c43f6a583fbd18
+
+% 0 1 0 145edfbd8617d64b119a2c997492ccea
+
+% 0 1 0 1ec5db8cb8763a5a0a176c073c5621c0
+
+% 1 1 0 13601956e7ffc3fe19efa9df5e84e64e
+
+@ 0 11 0 1ce6472e57e7a7670a8c9b554a590963
++   entry #flipX   raster baru yang dicerminkan dari kiri ke kanan
++       Piksel pada `(x, y)` menjadi piksel pada `(width - 1 - x, y)`; dimensinya dipertahankan,
++       dan membalik dua kali memulihkan citra.
++   entry #flipY   raster baru yang dicerminkan dari atas ke bawah
++       Piksel pada `(x, y)` menjadi piksel pada `(x, height - 1 - y)`; dimensinya
++       dipertahankan. `flipX.flipY` adalah `rotate(180)`.
++   entry #rotate   raster baru yang diputar searah jarum jam sebanyak seperempat, setengah, atau tiga perempat putaran
++       Sudutnya bertipe `90 | 180 | 270`, sehingga hanya rotasi yang tidak memerlukan
++       resampling yang dapat ditulis; `rotate(45)` tidak dapat dikompilasi. `rotate(90)` dan
++       `rotate(270)` menukar lebar dan tinggi; `rotate(180)` mempertahankannya. Empat kali
++       seperempat putaran, atau `rotate(90).rotate(270)`, memulihkan citra.
+
+% 2 1 0 04184d7c3c362714020603641ffa2054
+
+% 3 1 0 0c38edb1b085d70b025a73dc73f5e25d
+
+% 0 1 0 01a4ce5daaa1bb8c1d69ad83f292306e
+
+% 0 1 0 099637506012c572163998fef76e80fc
+
+% 0 1 0 07e093a5a01b9cf30dfa960aa479e6b9
+
+% 0 1 0 03230312df8d5a2b13407425d12411b7
+
+% 1 1 0 1b1a7fb2ba8022b60a287e625a5c7447
+
+@ 0 3 0 17064ef12db491e31762976c4340493d
++   entry #portrait   apakah citra lebih tinggi daripada lebarnya
++   entry #square   apakah lebar dan tingginya sama
++   entry #landscape   apakah citra lebih lebar daripada tingginya
+
+@ 0 1 0 15c07cc72e23e1460d9140a0deca6b4a
++ entry .Rasterizable   format citra raster dan codec-nya: nama, tipe media, dekode, pengodean, sniff
+
+% 1 1 0 180766ad787686ad1d3acaf5d3dfd88b
+
+@ 0 8 0 095be0cff4601868092899349cf9006c
++       Typeclass sebuah format citra. Objek pendamping (companion) setiap format memuat satu
++       instans sebagai given `rasterization` — `Png.rasterization: Png is Rasterizable` — dan
++       mengembalikan instans yang sama dari `Png()`, sehingga sebuah format adalah tipe
++       (phantom bentuk dalam `Raster in Png`) sekaligus nilai (kandidat dalam
++       `Raster.Formats`). Instans itu berada di komponen milik format itu sendiri, sehingga
++       program hanya mengompilasi codec yang disebutkannya, dan instans itu memilih
++       implementasinya sendiri per platform: `Bmp`, `Gif`, `Jpeg`, dan `Png` mendekode dan
++       mengodekan melalui `javax.imageio` pada JVM dan melalui codec Scala murninya pada
++       Scala.js dan WASI, sedangkan `Webp` adalah Scala murni di mana pun.
+
+% 2 1 0 15cd616f1b8e86d30999e437ebefecad
+
+% 3 1 0 1c69bad9e3d85fd01954337e421e3224
+
+% 0 1 0 1cb097517cb417f51fd5f913b7719bf8
+
+% 0 1 0 0925b021becb9b7c15e891265519aa88
+
+% 0 1 0 101ccbc49933d34e128fa3721c396ac5
+
+% 0 1 0 11abd35cb9efd7c31ee3751ddeb992cd
+
+% 1 1 0 04b57ffd1ed0278b16a8962aca45e88c
+
+@ 0 3 0 18f380b56651276d03ab919fc518450b
++       Program yang menginginkan implementasi lain untuk suatu format menyediakan given-nya
++       sendiri; given-given `Raster` untuk membaca dan menulis mengambil `<format> is
++       Rasterizable` mana pun yang berada dalam cakupan.
+
+% 1 1 0 13abc2622c8abfcd183b1dec127684ad
+
+% 0 1 0 095f2c119672d22405997eb7b8b17f73
+
+@ 0 25 0 104b688c2fac22f71be5253bdad51cd8
++   entry #name   nama format, sebagaimana dikenal oleh `javax.imageio`: `PNG`, `JPEG`, `WEBP`, `GIF`, `BMP`
++       Digunakan dalam pesan `Raster.Error`, dan pada JVM untuk memilih pembaca dan penulis
++       `javax.imageio`.
++   entry #mediaType   tipe media format: `image/png`, `image/jpeg`, `image/webp`, `image/gif`, `image/bmp`
++       Tipe yang digunakan untuk menyajikan `Raster in <format>` ketika ia menjadi body HTTP.
++   entry #alpha   apakah bentuk yang dikodekan dapat membawa kanal alfa
++       `true` untuk PNG, GIF, dan WebP; `false` untuk JPEG dan BMP, yang enkodernya membuang
++       alfa milik raster. Format yang dapat membawa alfa hanya menuliskannya ketika tata letak
++       raster juga memiliki kanal alfa.
++   entry #decode   mendekode byte dalam format ini menjadi `Raster`, memunculkan `Raster.Error` bila gagal
++       Titik masuk codec mentah: seluruh byte citra menjadi raster dengan tata letak `Rgb` atau
++       `Rgba` delapan bit. Membutuhkan sebuah `Tactic[Raster.Error]`. `data.read[Raster in Png]`
++       adalah cara yang lazim untuk mencapainya; `#read` sama saja untuk sumber streamable apa
++       pun.
++   entry #encode   mengodekan raster, apa pun tata letaknya, sebagai byte format ini
++       Setiap raster diskalakan ulang ke truecolour delapan bit saat keluar, dengan alfa jika
++       format dan tata letaknya sama-sama memilikinya. `raster.to[Png].read[Data]` adalah cara
++       yang lazim untuk mencapainya.
++   entry #sniff   apakah data diawali dengan byte magic format ini
++       Hanya membaca beberapa byte pertama, dan tidak mendekode: `Png().sniff(jpegBytes)`
++       bernilai `false` dan `Png().sniff(truncatedPng)` bisa bernilai `true`.
++       `Raster.Formats#recognise` menanyai setiap kandidat secara bergiliran.
++   entry #read   membaca sumber streamable apa pun sebagai `Raster in <this format>`
++       `Png().read(file)`, untuk sumber apa pun yang `Streamable by Data`, membacanya utuh dan
++       mendekodenya dengan `#decode`, dengan hasil bertipe `Raster in Png`. Membutuhkan sebuah
++       `Tactic[Raster.Error]`. Given `Raster.aggregable` memanggil ini untuk
++       `source.read[Raster in Png]`.
+
+@ 0 1 0 139316a5f15de65d136a432cb1eaf766
++ entry .Descriptor   cerminan waktu eksekusi dari tata letak piksel: label dan kedalaman bit setiap kanal, secara berurutan
+
+% 1 1 0 09920297641f8bd50b59d8f1ff958684
+
+@ 0 8 0 04cb086308cddfd50643b40d816784f4
++       Sebuah `Descriptor` adalah list `Descriptor.Entry`, satu per kanal, dimulai dari yang
++       paling signifikan, seperti `red` 8, `green` 8, `blue` 8, `alpha` 8 untuk `Rgba`. Setiap
++       `Raster` memuat satu sebagai `descriptor`-nya, yang ditetapkan ketika raster dibangun
++       dari tata letak statisnya, dan ia menjalankan operasi-operasi yang tidak dapat
++       menggunakan accessor inline milik `Pixel` karena operasi itu generik terhadap tata
++       letak: `Raster#apply`, `repack`, given `Graphical`, dan codec-codec. Ia membaca word
++       piksel apa pun sebagai warna (`#chroma`, `#srgb`, `#alpha`) dan mengemas warna ke dalam
++       sebuah word (`#pack`), dengan mencoba RGB, lalu CMYK, lalu abu-abu, tergantung pada
++       kelompok kanal mana yang dimiliki tata letak itu secara lengkap.
+
+% 2 1 0 0f4d5812391b1439099d073e24309554
+
+% 3 1 0 1cff6bf1b626c89e06a3573f72600da2
+
+% 0 1 0 1c5eb705fbdfa00518f85495257b1027
+
+% 0 1 0 0eaf76ec8de2d35506cc63334daf47da
+
+% 0 1 0 049f1968dcc651490f1e04a28a1a9f5b
+
+% 0 1 0 1d16620f855f2aff12845aacb456da15
+
+% 0 1 0 1abef1424b8347b604e336b9a469e83c
+
+% 1 1 0 159eca2f51282588095698c16e3fcf3b
+
+@ 0 2 0 10ee7705893fb56818f314aea43d729d
++       `Descriptor` tidak diekspor ke payung `soundness`, karena `Descriptor` OCI milik
++       embarcadero diekspor: capai ia sebagai `hallucination.Descriptor`.
+
+% 1 1 0 0d044f3ba4b541330349d29aac95c957
+
+@ 0 1 0 09f0ee17d6ad512c16be5937f1e6c8b8
++   entry .Entry   satu kanal tata letak: label dan kedalamannya dalam bit
+
+% 1 1 0 0acd7fbc173e7e590035e4aec4c24ce8
+
+@ 0 36 0 1deb6b95d0a7e9e21facfd92bb4a07d0
++         `Descriptor.Entry(label, depth)`: label adalah nama kanal sebagaimana diberikan oleh
++         `Channel.Label` milik iridescence (`red`, `green`, `blue`, `alpha`, `cyan`,
++         `magenta`, `yellow`, `key`, `grey`), dan kedalaman adalah jumlah bit yang
++         ditempatinya.
++     entry #label   nama kanal, seperti `red` atau `alpha`
++     entry #depth   lebar kanal dalam bit
++   entry .rgb   descriptor tata letak `Rgb` delapan bit
++   entry .rgba   descriptor tata letak `Rgba` delapan bit
++   entry .of   descriptor sebuah tata letak statis: `Descriptor.of[(Channel.Red[5], Channel.Green[6], Channel.Blue[5])]`
++       Metode inline yang menelusuri tuple tata letak saat kode dikompilasi, membaca label dan
++       kedalaman setiap kanal dari fungsi tipe `Channel` milik iridescence, dan membangun
++       entri-entrinya sebagai nilai.
++   entry #entries   kanal-kanal, dimulai dari yang paling signifikan
++   entry #totalBits   jumlah bit yang ditempati satu piksel: jumlah kedalaman semua kanal
++   entry #storageBits   lebar tipe primitif tempat piksel disimpan: 8, 16, 32, atau 64
++       Yang terkecil di antara byte, short, int, dan long yang dapat menampung `#totalBits`;
++       raster dengan tata letak ini adalah array datar dari tipe primitif tersebut.
++   entry #locate   shift dan kedalaman sebuah kanal berlabel, atau `Unset` jika tata letak tidak memilikinya
++       `locate(t"green")` pada `Rgba` adalah `(16, 8)`: kanal itu dimulai enam belas bit di atas
++       bit paling tidak signifikan dan lebarnya delapan bit, sehingga `(word >>> 16) & 0xff`
++       adalah nilainya.
++   entry #has   apakah tata letak memiliki kanal dengan label yang diberikan
++   entry #hasAlpha   apakah tata letak memiliki kanal `alpha`
++       Inilah yang dirujuk enkoder untuk memutuskan apakah alfa ditulis.
++   entry #alpha   opasitas sebuah word piksel, dalam interval satuan; `1.0` jika tidak ada kanal alfa
++   entry #srgb   warna sebuah word piksel sebagai `Srgb`, melalui model mana pun yang dimiliki tata letak
++       Mencoba kanal RGB terlebih dahulu, lalu CMYK, lalu abu-abu; tata letak dengan kelompok
++       yang tidak lengkap (`red` tetapi tanpa `green`) beralih ke berikutnya, dan tata letak
++       tanpa kelompok apa pun menghasilkan hitam. Hasilnya tepat pada kedalaman kanal berapa pun.
++   entry #chroma   warna sebuah word piksel yang diskalakan ulang ke RGB 24-bit, sebagai `Chroma`
++       Inilah yang dikembalikan `Raster#apply`: kanal RGB diskalakan ulang ke delapan bit
++       dengan pembulatan, dan model lain dikonversi melalui `#srgb`.
++   entry #pack   word piksel yang memuat sebuah warna dan opasitas, dalam tata letak ini
++       `pack(srgb, alpha)` menskalakan setiap komponen ke kedalaman kanalnya dan menggesernya ke
++       tempatnya: ke kanal RGB, dengan alfa jika tata letak memilikinya, atau ke kanal CMYK
++       (dikonversi dari warnanya), atau ke kanal abu-abu menurut luma Rec. 601. Opasitas
++       secara bawaan bernilai `1.0`. Ini adalah padanan waktu eksekusi dari
++       `Pixel[layout](color)`, dan yang digunakan `repack` untuk mengonversi antartata letak.
+
+@ 0 1 0 1226825a1dfcbf1d01500f4e46bdb1aa
++ entry .Canvas   bentuk tempat raster dibuka, untuk akses piksel tercakup: `raster.open[Canvas](…)`
+
+% 1 1 0 0418f6d2b37059660f7bbd9999c4e0c9
+
+@ 0 8 0 10cc665c1472db3e14dabbea7f7c7271
++       Sebuah `Raster` bersifat imutabel, dan membangunnya melalui `Raster(width, height)(…)`
++       bukanlah bentuk yang diinginkan setiap algoritma gambar. `Canvas` adalah phantom bentuk
++       yang membuka raster yang tata letaknya bertipe melalui protokol `Openable` milik
++       aperture: blok menerima sebuah `CanvasHandle[layout]` sebagai nilai kontekstual, yang
++       dibatasi pada blok itu oleh pemeriksaan capture, yang membaca piksel melalui
++       `canvas(x, y)` dan, ketika dibuka dengan hak akses `Write`, menuliskannya melalui
++       `canvas(x, y) = pixel`, sambil memutasi buffer raster di tempat. Canvas yang dibuka
++       hanya untuk membaca tidak memiliki `update`: ketidakcocokan itu adalah galat
++       kompilasi, bukan galat waktu eksekusi.
+
+% 2 1 0 04d234b0297bb95704f4f72209762f12
+
+% 3 1 0 0e74c24afbfe41cb191cdc9913bf803b
+
+% 4 1 0 0d9a371e77492c440857e8afed1da07b
+
+% 0 1 0 1c3284e96f0fbb7702e1820d66a4928f
+
+% 2 1 0 1a854046e98ed93d01304a2d669a00fa
+
+% 0 1 0 10c608fa1d8300a8122344d0004fa9ee
+
+% 0 1 0 1a37991062247e3a0c3872457d15530f
+
+% 1 1 0 1a4e7f561985213113500ed33ebf440c
+
+@ 0 5 0 09eb8a2c040eafd512accd39a64d67a5
++       Instans `Openable`, `canvasOpenable` di `hallucination.canvas`, adalah given tingkat
++       atas dan harus diimpor berdasarkan nama (`import soundness.canvasOpenable`); tanpanya,
++       `open[Canvas]` tidak dapat dikompilasi, karena `Openable` tidak memiliki cadangan.
++       Raster harus memiliki tata letak di dalam tipenya (`Raster by Rgba`, yang diberikan oleh
++       `Raster[Rgba](…)` dan `repack[Rgba]`), agar tipe piksel milik handle diketahui.
+
+@ 0 2 0 175200580c3764b216c70960ba44a819
++       Pipeline di bawah ini membaca sebuah citra, memangkasnya, menggambar di atasnya melalui
++       canvas, dan menuliskannya dalam format lain:
+
+% 2 1 0 1094315abf09cb6f0f54e292e22ea097
+
+% 3 1 0 1c4467d6efbd340b1f51fd9afd2098db
+
+@ 0 1 0 0d8b39c665346d8c17331c380602ff93
++         label Membaca sebuah PNG
+
+% 1 1 0 167e8df7155fd853163af16b27a385cc
+
+% 2 1 0 0eb9659423b561d603329577602f118a
+
+% 3 1 0 011e32a18032e456044065898222dd31
+
+% 4 1 0 0f8826c3ca6f798d0b379b50844781f5
+
+% 5 1 0 1ae73e31dce5cc44006f403b4ae3ad24
+
+% 7 1 0 12988c2f74aa9ba70d5ce4609e1e756d
+
+% 8 1 0 045d9c3ca4eaadb3122c550593f8940b
+
+% 0 1 0 0ff7aa5309b04f220440e4c9ef1d948c
+
+% 1 1 0 118d282d692bba85128f78c1bb7adc05
+
+@ 0 1 0 166c8e980bfb486f1c2b046cc97529f7
++         label Memangkasnya dan memberinya tata letak
+
+% 1 1 0 16207b7ed409cbc701895cac85279338
+
+% 2 1 0 0475dae81fb2d48d152a731e0f5f028f
+
+% 3 1 0 1b1c91dba712b69c17063dd82519e23b
+
+% 4 1 0 133e2b7bfaf4cddc0ebab17cabb85c88
+
+% 5 1 0 13431f3baac7c05504860f25ee6f3780
+
+% 7 1 0 1032bf5254b053060a9185c9e17a3ff8
+
+% 8 1 0 1ce39b8ae4ae93791e29521d5e6ec278
+
+% 10 1 0 01394c3f803ffee8056c56700c31c529
+
+% 1 1 0 0e60011a772685c903869eeab56125ad
+
+@ 0 1 0 1100516a70b6062502935106d250a208
++         label Melukis melalui canvas
+
+% 1 1 0 064b6ea846c2f91210d6c12742f5570b
+
+% 2 1 0 0a287f78c0fa8f591f94a99580e492aa
+
+% 3 1 0 0bb2069c2edb0b25036f4516c19eaedc
+
+% 4 1 0 1751bca6162db77715f6521a36201ff2
+
+% 5 1 0 1d14b3cd4761446a08205f0eb5379943
+
+% 7 1 0 00b2a706624bfef71a691b244cc08e10
+
+% 8 1 0 08f9ca6b1851bcf40e5ad9b99bf10a2c
+
+% 10 1 0 1e71d5721c39edf30b9d7e5dc6c53d05
+
+% 12 1 0 134334100d7bbd4d16ad9ec885f6abdd
+
+% 13 1 0 159b1eba2411781b059456c3162b0827
+
+% 1 1 0 1ef3436b20d13e6d1ca7a71b7f39359d
+
+@ 0 1 0 0a438317dff9eb1107dd1190797cc429
++         label Menuliskannya sebagai GIF
+
+% 1 1 0 077a7555b392ca8d19672d69cf45b83c
+
+% 2 1 0 1faeee4ddce39da907cdc350c79d4d89
+
+% 3 1 0 0f93ef3137dafe3a0744fd6c54d2c6d9
+
+% 4 1 0 1eca0d9241d8748519ad518ae5a00d25
+
+% 5 1 0 10787c49e908c5ec08a7dc56ac71b9a0
+
+% 7 1 0 10eabae23d40d94d03f8526dc9389ca4
+
+% 8 1 0 094eb521c31a2b150cd5166a3aae29cb
+
+% 10 1 0 1612d81f3c7c7d930d18cb12bb15fb8d
+
+% 12 1 0 1403b374f7e27c4113dd8d1be02fde49
+
+% 13 1 0 15b3ffc60dc66d6a0d3b85ebe0266883
+
+% 0 1 0 13ab67618ad61fb70243b5c29e15b3c8
+
+% 1 1 0 075bd18f57edcf3a0e925d8f7f130c11
+
+% 2 1 0 07d873b6a7d907f6135c6fd005bf2299
+
+@ 0 4 0 0f512188fd352c7d0e31c33e2d719bb6
++       Menulis melalui canvas adalah satu-satunya cara piksel raster berubah setelah dibangun,
++       dan perubahan itu terlihat oleh setiap pemegang raster, sebagaimana penulisan melalui
++       handle berkas yang terbuka; `CanvasHandle#snapshot` justru mengambil salinan yang
++       independen untuk menurunkan citra baru.
+
+% 0 1 0 17844e2ecc87874010022500c7ff5b40
+
+% 1 1 0 0659bc897a9fbc5f162b25e8caf39b1d
+
+% 1 1 0 13d1eb60cf58ad2a1319b5b835e9bd42
+
+@ 0 1 0 0ab415492e7662a102fa3283495ec5a1
++ entry .CanvasHandle   handle tercakup atas piksel raster yang terbuka: membaca dengan `apply`, menulis dengan `update`
+
+% 1 1 0 16fef69b14b8223f1ee848a0c40308db
+
+@ 0 5 0 0a32d75c4feb9e1b18eaefcd87ebe11b
++       Apa yang diberikan `raster.open[Canvas](…)` kepada bloknya, diinterseksikan dengan
++       `Granting` dari hak akses mode tersebut: sebuah `CanvasHandle[layout] &
++       Granting[Grant.Read]` dapat membaca, dan yang memiliki `Grant.Write` juga dapat
++       menulis. Operasi piksel adalah ekstensi yang digerbangi oleh hak akses tersebut,
++       sehingga handle baca-saja memang tidak memiliki `update`. Handle itu adalah kapabilitas
++       eksklusif: ia tidak dapat lolos dari bloknya, dan tidak ada handle lain atas raster yang
++       sama yang terbuka pada saat yang sama.
+
+% 2 1 0 08c722027cbde4a10465b9024797c00b
+
+% 3 1 0 12b55777eb42005209f3b3b534bddb51
+
+% 4 1 0 1fd09c36ec659cec0d1a73132a217db9
+
+% 0 1 0 10adb3a3ee3efb701d339e383c782587
+
+% 0 1 0 1be5b29374f3afc71b06e5717404667f
+
+% 0 1 0 18df9f234ebc8af009d653b24d2f96da
+
+% 2 1 0 132e0ab4d3f9c0df0723a1e4dc7d5657
+
+% 0 1 0 1405d38d1cfacd781bf92b96306bb490
+
+% 0 1 0 1a5c94bd0293883c1408199df781bb1e
+
+% 0 1 0 03a95f6c1992441f1fc3a1487a92aebe
+
+% 1 1 0 1721d37b0337e2ab19a319de2539eeac
+
+% 1 1 0 11c0d9185fd41d5d00305c3b2b052d82
+
+% 1 1 0 09e7f972812bbbec1b666f330dd97d69
+
+@ 0 14 0 13bb3a98dd8fc2311860be33e5ee7d80
++   entry .apply   `canvas(x, y)`: piksel bertipe pada sebuah koordinat, melalui canvas terbuka mana pun
++       Ekstensi pada handle yang diberi hak akses `Read`, yang dimiliki setiap canvas terbuka:
++       shift dan mask konstan yang sama dengan ekstensi `pixel` pada raster, yang menghasilkan
++       sebuah `Pixel[layout]`.
++   entry .update   `canvas(x, y) = pixel`: menulis piksel di tempat, melalui canvas yang dibuka dengan `Write`
++       Ekstensi hanya pada handle yang diberi hak akses `Write`: canvas yang dibuka dengan
++       `open[Canvas]()` tidak memiliki `update`, dan penugasan itu tidak dapat dikompilasi.
++       Penulisan menyimpan word piksel langsung ke buffer raster, sehingga perubahan itu
++       langsung terlihat oleh raster itu sendiri dan setiap referensi lain kepadanya.
++   entry #width   lebar raster yang terbuka
++   entry #height   tinggi raster yang terbuka
++   entry #snapshot   salinan independen dari raster seperti keadaannya saat ini
++       Sebuah `Raster by layout` baru dengan buffer-nya sendiri, yang tidak terpengaruh oleh
++       penulisan melalui canvas sesudahnya, untuk menurunkan citra dari keadaan sebuah gambar
++       tanpa menutupnya.
+
+@ 0 1 0 1f13cc0c8716a69503115fdb310a563e
++ entry .RasterOpenable   kelas instans `Openable` yang membuka `Raster by layout` sebagai `Canvas`
+
+% 1 1 0 0d90cb9f1e8a0a2d0a1e7e9394f4de56
+
+@ 0 6 0 0bc3128fd7037a5a0df0546761fc513e
++       Instans typeclass di balik `raster.open[Canvas](…)`: `Self`-nya adalah `Raster by
++       layout`, `Form`-nya adalah `Canvas`, ia tidak menerima flag (`Operand` adalah
++       `Nothing`), dan `Result`-nya adalah `CanvasHandle[layout]`. Ia adalah kelas bernama,
++       bukan given anonim, agar tipe handle dinyatakan dengan tepat; given yang menyediakannya
++       adalah `canvasOpenable`, yang diimpor oleh program. Tidak ada keuntungan dengan
++       menyebut kelas ini secara langsung.
+
+% 1 1 0 19b3b545bd61f77d11120026bac9dee0
+
+@ 0 8 0 1072b18c7583275a14cfde31b832cd32
++   entry #Self   `Raster by layout`: tipe raster yang dibuka oleh instans ini
++   entry #Form   `Canvas`: bentuk tempat raster dibuka
++   entry #Operand   `Nothing`: canvas tidak menerima flag
++   entry #Result   `CanvasHandle[layout]`: handle yang diterima blok
++   entry #open   menjalankan blok dengan sebuah `CanvasHandle` atas raster, diberi hak akses sesuai mode
++       Dipanggil oleh `open` milik aperture: membungkus raster dalam sebuah handle,
++       memperhalusnya dengan hak akses mode tersebut, dan meneruskannya ke blok sebagai nilai
++       kontekstual. Handle-nya baru untuk setiap pembukaan.
+
+@ 0 6 0 183b3f86a3a092cb065385e55ea39f9b
++ entry .canvasOpenable   given yang memungkinkan `Raster by layout` dibuka sebagai `Canvas`; impor berdasarkan nama
++     Given tingkat atas di `hallucination.canvas`, agar mendekode citra tidak sekaligus
++     mengompilasi mesin sumber daya tercakup: ia tidak berada dalam cakupan implisit, dan
++     harus diimpor sebagai `import soundness.canvasOpenable` (atau `import
++     hallucination.canvasOpenable`). Ia menyediakan sebuah `RasterOpenable[layout]` untuk
++     setiap tata letak. Tanpanya, `raster.open[Canvas]()` gagal dikompilasi, karena `Openable`
++     tidak memiliki cadangan generik.
+
+% 2 1 0 18fb071f3a80de7218b38c0be084a605
+
+% 3 1 0 14eeca1d1e0edee51db1d10c537b2a6a
+
+% 0 1 0 02fcb6e46b60bae10c952107e1966e60
+
+% 0 1 0 0a30702a0f0b5fae0fd64f8d54c04819
+
+% 0 1 0 0e0e44d66534f14a19bb760ec1938d94
+
+% 0 1 0 1cbb15bca553236a05085fe3875a487f
+
+% 1 1 0 07274075444e89fd1b3675a0275c6e11
+
+@ 0 7 0 10a20a08f79fe2db00bef06efe4dbe45
++ entry .pixel   piksel bertipe dari raster yang tata letaknya bertipe: `raster.pixel(x, y)` sebagai `Pixel[layout]`
++     Ekstensi inline pada `Raster by layout`. Tipe primitif penyimpanan raster diketahui dari
++     tata letaknya saat kode dikompilasi, sehingga pembacaannya berupa satu pemuatan array,
++     dan accessor kanal milik `Pixel` (`red`, `alpha`, `grey`, …) masing-masing berupa shift
++     dan mask yang konstan: inilah jalur panas untuk pekerjaan piksel demi piksel, dan tidak
++     ada konversi ke `Chroma` di sepanjang jalan. Raster tanpa tata letak di dalam tipenya
++     tidak memiliki `pixel`; `Raster#apply` membacanya sebagai `Chroma`, dan `repack[Rgba]`
++     memberinya tata letak.
+
+% 2 1 0 16560c72494a2f4a137d4b16593c885d
+
+% 3 1 0 0e8b0ab9d00db236176ee27911bc4849
+
+% 0 1 0 02779ceb893dd037097869860f5132e2
+
+% 0 1 0 070559266627fe0317099718d5077bae
+
+% 0 1 0 1159ca9e24e2742712e6c3ff29b653d0
+
+% 0 1 0 0c997d5ff6f625381ae0c3468eef23ba
+
+% 1 1 0 0a74fbe175de669309c4ea49c05be992
+
+@ 0 7 0 0807542d575de6af0d0bfeeb2b251c2b
++ entry .repack   salinan raster dalam tata letak piksel lain: `raster.repack[Rgba]`
++     Ekstensi inline pada `Raster` apa pun, yang menghasilkan `Raster by layout`. Setiap
++     piksel dibaca sebagai warna dan opasitas melalui descriptor raster dan dikemas ke dalam
++     tata letak baru: kanal diskalakan ulang jika kedalamannya berbeda, warna dikonversi jika
++     modelnya berbeda (RGB, CMYK, atau abu-abu), alfa dibawa jika kedua tata letak
++     memilikinya dan diatur sepenuhnya opak jika hanya tata letak tujuan yang memilikinya.
++     Mengemas ulang ke tata letak yang sudah dimiliki raster mengembalikan raster yang sama,
++     sehingga `decoded.repack[Rgba]` tidak memakan biaya ketika citranya sudah memiliki alfa.
+
+% 2 1 0 1afc87f86e2e60fe00de0c835282ae20
+
+% 3 1 0 08c5aacbfb36dea8159eb08789ccb031
+
+% 0 1 0 1163113909c525f016c84c94794aacd9
+
+% 0 1 0 07a706bc069306af027f146093e01de4
+
+% 0 1 0 1d80bb02930611e607121ed842dc5b3b
+
+% 0 1 0 0a9062d2b5d3cbb91cf54678a98660e2
+
+% 0 1 0 1bd488d1c436838109117c5feb9cfaf1
+
+% 0 1 0 0dda79316ce8d7d81c6f6b3bc1ee8a32
+
+% 1 1 0 1b88033161a3479a015d34ce5156db5b
+
+@ 0 1 0 12b57e937f15990d0cb7a45abb8fa7bf
++ entry .Png   format PNG: lossless, dengan alfa; `Raster in Png`
+
+% 1 1 0 0d38a4f713b928010bf42b5224220396
+
+@ 0 4 0 10aae165325d1ffb07caed634ee12fe6
++       Phantom bentuk untuk citra PNG, dan objek pendamping (companion) yang memuat codec-nya.
++       PNG dibaca dengan `data.read[Raster in Png]`, ditulis dengan
++       `raster.to[Png].read[Data]`, dan disebutkan sebagai kandidat pengenalan dengan `Png()`.
++       Tipe medianya adalah `image/png`, dan ia membawa alfa.
+
+% 2 1 0 17333bc3179c9e2a1a1bc51882184dbd
+
+% 3 1 0 08b344c473090ab4146b3a80f19be4f2
+
+% 4 1 0 13df2dd0d3bd20100f0713d630acb698
+
+% 5 1 0 06010378f1745f950b2d1d1fd09cdc03
+
+% 0 1 0 1d9ca25a1dd27b580a1e83e4045204a1
+
+% 1 1 0 082db0466c5bcc7e18aaab60219cbadb
+
+% 0 1 0 03013410fefdbf560cde28a9622b3f39
+
+% 1 1 0 056f0d4bbef040830bec6f23a59da88f
+
+@ 0 9 0 014acbad35465caf1695df468ef4ca25
++       Pada JVM, `hallucination.png` mendekode dan mengodekan melalui `javax.imageio`. Pada
++       Scala.js dan WASI, ia menggunakan codec Scala murninya, di atas `Zlib` milik pneumatic:
++       dekodenya mencakup setiap chunk kritis dan tipe warna (skala abu-abu, truecolour, palet,
++       dengan dan tanpa alfa), kedalaman bit 1 hingga 16 (sampel enam belas bit direduksi
++       menjadi byte tingginya), kelima filter, transparansi `tRNS`, dan interlacing Adam7,
++       serta memverifikasi CRC setiap chunk, dengan memunculkan `Raster.Error` beralasan
++       `BadCrc` bila tidak cocok; pengodeannya menulis truecolour delapan bit, dengan alfa jika
++       tata letak raster memilikinya, dan memilih filter setiap scanline berdasarkan jumlah
++       selisih mutlak terkecil. Kedua implementasi itu sepakat piksel demi piksel.
+
+% 1 1 0 02e43caf09ad51bc0f081053592fa8da
+
+% 2 1 0 0fc28f16148828f01a1a0c583cabe323
+
+% 3 1 0 1978e228cc83c2351334f4496caaef05
+
+@ 0 6 0 10dece970f82c852183e90fcaa67a084
++   entry .apply   codec PNG sebagai nilai `Rasterizable`, untuk `Raster.Formats(Png(), …)`
++       Instans yang sama dengan given `.rasterization`.
++   entry .rasterization   given `Png is Rasterizable`, dalam cakupan implisit
++       Nama `PNG`, tipe media `image/png`, alfa `true`; `sniff` memeriksa dua byte pertama dari
++       signature PNG delapan byte. Ia berada di objek pendamping (companion) `Png`, sehingga
++       membaca atau menulis `Raster in Png` tidak memerlukan impor.
+
+@ 0 1 0 127f67a04f5e1abc0c3c544c993e97a5
++ entry .Gif   format GIF: palet 256 warna, dengan satu entri transparan; `Raster in Gif`
+
+% 1 1 0 04521bd605e1596a1998b140686a8944
+
+@ 0 7 0 129f9cd5ee0efc8c1f4b59a084419d12
++       Phantom bentuk untuk citra GIF, dan objek pendamping (companion) yang memuat codec-nya.
++       GIF dibaca dengan `data.read[Raster in Gif]`, ditulis dengan
++       `raster.to[Gif].read[Data]`, dan disebutkan untuk pengenalan dengan `Gif()`. Tipe
++       medianya adalah `image/gif`. GIF hasil dekode selalu memiliki tata letak `Rgba`, karena
++       GIF mana pun dapat mendeklarasikan warna transparan; GIF hasil pengodean memuat paling
++       banyak 256 warna, sehingga raster dengan lebih banyak warna dikuantisasi dengan median
++       cut, dan raster dengan alfa memiliki satu entri palet yang dicadangkan untuk
++       transparansi, dengan piksel yang opasitasnya kurang dari setengah dijadikan transparan.
+
+% 2 1 0 0bd6dbaa00095b271361961422bb0f86
+
+% 3 1 0 0a22c85a0e9817c11dfa226f8634eaba
+
+% 4 1 0 03fd2f242daf7d9708eab22b9567fd78
+
+% 5 1 0 0333da98785a802810c2f9a5d7f6d734
+
+% 0 1 0 1fe5ffa7518c04cc14ee1e0f75dd7ffc
+
+% 1 1 0 03bc2ab9b5d881b50bd0f50bd7105443
+
+% 0 1 0 145fc058213c26b100afe1be1181e202
+
+% 1 1 0 030e5ca3a0c427fb1297fd5866a4de4d
+
+@ 0 6 0 061a53d64908ec580eafe2185ccce93c
++       Pada JVM, `hallucination.gif` mendekode dan mengodekan melalui `javax.imageio`. Pada
++       Scala.js dan WASI, ia menggunakan codec Scala murninya: dekodenya membaca GIF87a dan
++       GIF89a, dengan tabel warna global dan lokal, interlacing, dan transparansi, sambil
++       mengomposisikan frame pertama ke layar logis — frame-frame berikutnya dari sebuah
++       animasi diabaikan — dan memunculkan `Raster.Error` beralasan `UnsupportedVariant` untuk
++       blok yang tidak dikenalnya; pengodeannya menulis satu frame GIF89a dengan varian LZW
++       milik GIF.
+
+% 1 1 0 1e25141b88c637ff14b236cd7b175bc4
+
+% 2 1 0 05e37ac7932f587a18a5b10c9321aee5
+
+% 3 1 0 091191cce1846db80f7c52b62cf21854
+
+@ 0 6 0 163f1d931199eefc16cc1eaba20da99c
++   entry .apply   codec GIF sebagai nilai `Rasterizable`, untuk `Raster.Formats(Gif(), …)`
++       Instans yang sama dengan given `.rasterization`.
++   entry .rasterization   given `Gif is Rasterizable`, dalam cakupan implisit
++       Nama `GIF`, tipe media `image/gif`, alfa `true`; `sniff` memeriksa tiga byte `GIF`. Ia
++       berada di objek pendamping (companion) `Gif`, sehingga membaca atau menulis
++       `Raster in Gif` tidak memerlukan impor.
+
+@ 0 1 0 01efef014c3a36491906aaa47a490374
++ entry .Bmp   format BMP: piksel 24-bit tanpa kompresi, tanpa alfa; `Raster in Bmp`
+
+% 1 1 0 1c86c467bd62b6ae0679ab4be23dede5
+
+@ 0 4 0 18b29f408fea6d7c13e881cbeb75c2e8
++       Phantom bentuk untuk bitmap Windows, dan objek pendamping (companion) yang memuat
++       codec-nya. BMP dibaca dengan `data.read[Raster in Bmp]`, ditulis dengan
++       `raster.to[Bmp].read[Data]`, dan disebutkan untuk pengenalan dengan `Bmp()`. Tipe
++       medianya adalah `image/bmp`, dan enkodernya membuang alfa: raster yang transparan
++       ditulis opak.
+
+% 2 1 0 10d49c29963dcbba1cbbf1e70c6dd46a
+
+% 3 1 0 15d7901314af40ab018e245788aa57ba
+
+% 4 1 0 08b8f4ff9c49fcf50bc8974ae067be33
+
+% 5 1 0 03ec5dbdcd19c27a033f265e6e09ee0c
+
+% 0 1 0 09af332b7947de840ba74551a175bf25
+
+% 1 1 0 1a5fe3e071fa294e0d4e5455f1a7dde5
+
+% 0 1 0 02bf63c9f712cd320928eeea319f7d45
+
+% 1 1 0 153d5996479fd35219640d1952559bfa
+
+@ 0 7 0 1a02598a3e9025ca0c1be11016e0b1e2
++       Pada JVM, `hallucination.bmp` mendekode dan mengodekan melalui `javax.imageio`. Pada
++       Scala.js dan WASI, ia menggunakan codec Scala murninya: dekodenya membaca citra palet 1,
++       4, dan 8 bit serta piksel 16, 24, dan 32 bit, `BI_RGB` atau `BI_BITFIELDS` (dengan mask
++       alfa dalam header V4 atau V5 yang menghasilkan raster `Rgba`), dalam urutan baris mana
++       pun, dan memunculkan `Raster.Error` beralasan `UnsupportedVariant` untuk berkas dengan
++       pengodean run-length atau berkas dengan header inti OS/2; pengodeannya menulis `BI_RGB`
++       24-bit dari bawah ke atas, bentuk yang paling luas dapat dibaca.
+
+% 1 1 0 1d1eb6e79b45df371e875f5b1aee3abc
+
+% 2 1 0 06f61d64ee32ef5903bb3a18503a53b3
+
+% 3 1 0 16195f8819381ada06f7a6f11e156c89
+
+@ 0 6 0 068bc32ca3fcdc271cc880bb28d41080
++   entry .apply   codec BMP sebagai nilai `Rasterizable`, untuk `Raster.Formats(Bmp(), …)`
++       Instans yang sama dengan given `.rasterization`.
++   entry .rasterization   given `Bmp is Rasterizable`, dalam cakupan implisit
++       Nama `BMP`, tipe media `image/bmp`, alfa `false`; `sniff` memeriksa dua byte `BM`. Ia
++       berada di objek pendamping (companion) `Bmp`, sehingga membaca atau menulis
++       `Raster in Bmp` tidak memerlukan impor.
+
+@ 0 7 0 198fd0c8902f303a0e68c84d74a35057
++ entry .allRasterFormats   sebuah `Raster.Formats` berisi setiap format yang diimplementasikan pustaka, sebagai given
++     Given tingkat atas di `hallucination.formats`, yang diimpor berdasarkan nama sebagai
++     `import soundness.allRasterFormats`: `Raster.Formats(Bmp(), Gif(), Jpeg(), Png(),
++     Webp())`, dalam urutan itu, sehingga `Raster(data)` dan `data.read[Raster]` mengenali
++     kelima format mana pun dari byte-byte pembuka data. Bergantung pada
++     `hallucination.formats` menautkan kelima codec; program yang membutuhkan lebih sedikit
++     sebaiknya bergantung pada komponen-komponen format tersebut dan memberikan
++     `Raster.Formats`-nya sendiri.
+
+% 2 1 0 07cba0d85854cdfd0e44f1e3565ba8a7
+
+% 3 1 0 13dcef6d09880bf51e6d21f79270d703
+
+% 0 1 0 13a7d2a416321bae0f4ac72f4a55d679
+
+% 1 1 0 1296b0bde1196e7e14b137e69a101e84
+
+% 2 1 0 096c2aff2bc3fbfe15d255b45026209b
+
+% 4 1 0 1840bf5dc640fbf008873da1f11dc7d9
+
+% 5 1 0 1d7a452af9615938107d6e0a66b49624
+
+% 0 1 0 17ad4e67bf1da93d071bdcbc0baa8dd9
+
+% 0 1 0 0b6c89afef0975200715cc77cc50c03b
+
+% 1 1 0 0abddec70ab4802f0a8765aeaaa0b56a
+
+@ 0 1 0 15b3b7ee17f936f701b5edc9a35423ad
++ entry .construables   pengikatan tipe media yang menafsirkan body HTTP sebagai `Raster`, diimpor berdasarkan nama
+
+% 1 1 0 14e3cc7ff730cd051c1b6c9388baaced
+
+@ 0 7 0 05df38053d63e2820072ea756be2c34f
++       Keluarga `Construable` milik gesticulate memetakan tipe media, sebagai string
++       singleton, ke tipe Soundness yang menjadi tipe pembacaan dan penulisan body bertipe
++       media tersebut. Setiap komponen format menambahkan satu: `("image/png" is Construable
++       to (Raster in Png))`, dan demikian pula untuk `image/gif`, `image/bmp`, `image/jpeg`, dan
++       `image/webp`. Klien yang mengetahui tipe media sebuah respons dari spesifikasi API
++       kemudian dapat menanyakan, saat kode dikompilasi, sebagai apa respons itu ditafsirkan —
++       `Raster in Png` untuk respons `image/png` — dan server dapat memberi tipe pada body
++       permintaan dengan cara yang sama.
+
+% 2 1 0 0b5222f28ceef0ed19cdca008572bf79
+
+% 3 1 0 06b854d183d914a4070350db3c4d8e56
+
+% 0 1 0 1178b3a0be85f2961ae01449e23de4bc
+
+% 1 1 0 1045e4fbed8c34da1526b3780777e4bb
+
+@ 0 9 0 1345925740477917190851e94ad727ed
++       Tidak ada yang ditafsirkan tanpa pilihan yang disengaja: `import soundness.*` tidak
++       membawa satu pun dari ini, dan masing-masing diimpor berdasarkan nama. Paket ini
++       digabungkan dengan `construables` milik payung, sehingga impornya sama dari pustaka
++       mana pun given itu berasal.
++   entry .pngConstruable   `image/png` ditafsirkan sebagai `Raster in Png`
++       Di `hallucination.png`. Impor berdasarkan nama: `import construables.pngConstruable`.
++   entry .gifConstruable   `image/gif` ditafsirkan sebagai `Raster in Gif`
++       Di `hallucination.gif`. Impor berdasarkan nama: `import construables.gifConstruable`.
++   entry .bmpConstruable   `image/bmp` ditafsirkan sebagai `Raster in Bmp`
++       Di `hallucination.bmp`. Impor berdasarkan nama: `import construables.bmpConstruable`.
+
+@ 0 13 0 1a741c90b4582dab0eb68ed48f036a11
++   entry .jpegConstruable   menafsirkan respons `image/jpeg` sebagai `Raster in Jpeg`
++       Given `("image/jpeg" is Construable to (Raster in Jpeg))`, yang dideklarasikan di
++       `hallucination.jpeg`, yang memberi tahu klien bertipe media (seperti `Api` milik
++       apoplexy) bahwa body bertipe media `image/jpeg` dibaca sebagai `Raster in Jpeg`, melalui
++       codec milik `Jpeg` sendiri. Typeclass ini tidak membawa operasi sendiri. Ia berada di
++       paket pilihan `construables` sehingga harus diimpor berdasarkan nama, `import
++       construables.jpegConstruable`; `import soundness.*` tidak membawanya.
++   entry .webpConstruable   menafsirkan respons `image/webp` sebagai `Raster in Webp`
++       Given `("image/webp" is Construable to (Raster in Webp))`, yang dideklarasikan di
++       `hallucination.webp`, yang memberi tahu klien bertipe media (seperti `Api` milik
++       apoplexy) bahwa body bertipe media `image/webp` dibaca sebagai `Raster in Webp`, melalui
++       codec milik `Webp` sendiri. Ia berada di paket pilihan `construables` sehingga harus
++       diimpor berdasarkan nama, `import construables.webpConstruable`; `import soundness.*`
++       tidak membawanya.
+
+@ 0 1 0 0476c879a6960d1507bb1e61593be70f
++ entry .Jpeg   format JPEG: `Raster in Jpeg`, dibaca dan ditulis oleh codec DCT baseline dan progresif
+
+% 1 1 0 069d1090b51a33b712dd5c2ea0581794
+
+@ 0 5 0 032d87feda90c8151b8048a774e573c2
++       `Jpeg` adalah tipe format phantom untuk raster JPEG, `Raster in Jpeg`, dan objek
++       pendamping (companion)-nya memuat codec sebagai given `.rasterization`, sebuah `Jpeg is
++       Rasterizable`, yang berada dalam cakupan implisit di mana pun `Jpeg` disebutkan.
++       `Jpeg()` mengembalikan instans yang sama itu sebagai nilai `Rasterizable` polos, untuk
++       `Raster.Formats(Jpeg(), …)` dan untuk `Raster.Error(Jpeg())`. Tipe ini adalah sealed
++       trait tanpa instans: ia ada hanya untuk ditulis di dalam tipe.
+
+% 2 1 0 0c77e566b7c92d391f3599690db7ce55
+
+% 3 1 0 0d9fcfa43dd7f0460cf8260fc4492b33
+
+% 4 1 0 1f925ca66a84412f08d0cd6d057aa1d0
+
+% 0 1 0 1f23fa791fecc19a01e6df230e3f0ac8
+
+% 0 1 0 12d92fdbf40d0e6d0af3deee5b22a31a
+
+% 0 1 0 1140030085fb2ac21ab8ef2add0014df
+
+% 1 1 0 17364f37361f3b1518d0eb3b6961b0a4
+
+@ 0 6 0 0b8e23ac2191c9d00f637594dc03bf6f
++       Pembacaan berjalan melalui `Rasterizable#read`, sehingga membutuhkan sebuah
++       `Tactic[Raster.Error]` dan memunculkan `Raster.Error(Jpeg())` ketika byte-nya bukan JPEG,
++       dengan `Raster.Error.Reason` jika codec murni yang mendekodenya: `Truncated` untuk data
++       yang berakhir di tengah stream, `Bitstream` untuk urutan penanda yang cacat, dan
++       `UnsupportedVariant` untuk bagian standar yang tidak diimplementasikan codec. Penulisan
++       tidak pernah gagal: `encode` menerima `Raster` apa pun, apa pun tata letak pikselnya,
++       dan membuang kanal alfa, karena `alpha` bernilai `false` untuk JPEG.
+
+@ 0 7 0 0445fe77f3e2505b05ff1f3ee352d73e
++       Komponennya adalah `hallucination.jpeg`, yang hanya bergantung pada
++       `hallucination.core`, sehingga program yang menyebut `Jpeg` mengompilasi codec ini dan
++       tidak ada yang lain. Komponen ini memiliki pemisahan platform: pada JVM, dekode dan
++       pengodean berjalan melalui `javax.imageio`, yang codec nativenya lebih cepat daripada
++       codec murni mana pun, dan codec Scala murni dikompilasi di sampingnya dan diuji
++       terhadapnya; pada Scala.js dan WASI, codec murni adalah satu-satunya. Kedua dekoder
++       sangat mirip hasilnya tetapi tidak identik bit demi bit, karena masing-masing
++       menggunakan DCT invers-nya sendiri, sehingga piksel yang dibaca dari JPEG dapat berbeda
++       beberapa satuan antarplatform.
+
+@ 0 9 0 114d73a9d79d8a7403b080fde198d3ee
++       Dekoder murni membaca citra berpengodean Huffman baseline dan progresif pada delapan bit
++       per sampel dengan satu, tiga, atau empat komponen: skala abu-abu, YCbCr, RGB (melalui
++       penanda Adobe), CMYK, dan YCCK, dengan subsampling kroma apa pun, interval restart,
++       serta segmen aplikasi JFIF dan Adobe. Pengodean aritmetika, mode lossless dan
++       hierarkis, sampel dua belas bit, dan tinggi yang didefinisikan oleh DNL adalah
++       `UnsupportedVariant`. Enkoder murni menulis JPEG sekuensial baseline pada kualitas 90,
++       dengan tabel Huffman yang dioptimalkan per citra dan kroma 4:4:4 penuh; kualitas bukan
++       parameter API publik, sehingga program yang membutuhkan kualitas lain harus menyediakan
++       `Jpeg is Rasterizable`-nya sendiri. Backend JVM menulis dengan bawaan `javax.imageio`.
+
+% 2 1 0 1fab0dce772de375108861b8f42730a9
+
+% 3 1 0 1f90879feca944ce0f8179044f75605e
+
+@ 0 1 0 04308478b5bbec9a1affe177aca759a6
++         label Membaca sebuah JPEG, dengan menyebutkan formatnya
+
+% 1 1 0 17d6ff0a2cdf008302fa729b044413b3
+
+% 2 1 0 176229be9d6f497118a598de2b1079ac
+
+% 3 1 0 02b6945e1317eb3009c494994731f0c5
+
+% 5 1 0 0a6db7607b114232143e1d337d1f6ee3
+
+% 6 1 0 1c9a4d1d3768f1e11897cba256ec7dfc
+
+% 0 1 0 165b00557f69ec29039e7cdf8c32f5bd
+
+% 1 1 0 1528fff76529b5641f749364cc3da7c2
+
+@ 0 1 0 1aa0b3b30d1ad1511ddb10f3b4957e39
++         label Menyatakannya ulang sebagai WebP lossless
+
+% 1 1 0 1f27e4da8ac4ef3801ab6633b066a318
+
+% 2 1 0 1e986e683a58e58503aec3e62f478da8
+
+% 3 1 0 1034ab749ab7144e0c4b864279610a68
+
+% 5 1 0 1600975914aa43a31a988819a864a375
+
+% 6 1 0 1de15e60bf5cd99a1062cfc142db166b
+
+% 0 1 0 1a187425d14055ae1de2e48337310088
+
+% 0 1 0 11599f4a44ffc2ec05ea55a8468319d5
+
+% 1 1 0 0b3d48b8c6dd66ae12261e90c5a5dd4e
+
+@ 0 1 0 00e006155d40787902b4933a00ef7239
++         label Membiarkan byte menyebutkan formatnya sendiri
+
+% 1 1 0 19fee779dfd340041b955aff3a100ead
+
+% 2 1 0 0e78ecd157eabb320122ae9cddd914a5
+
+% 3 1 0 10fbdbf44e9609580ffb020827091338
+
+% 5 1 0 17b97a3520c6b28d0dd8a74db36d66b4
+
+% 0 1 0 092638cce237786f01133289b5a3e2ac
+
+% 0 1 0 1683180863534cf00d425ad3762caf6a
+
+% 0 1 0 066104e3ed11128411c3b98cc950efe4
+
+% 1 1 0 00412a7a4ee46bad17ff416ded3a85d5
+
+% 2 1 0 0dd21c8c41979d960210f048544c7ab9
+
+@ 0 1 0 01baec3a1b8778c90811621dbe2ad61c
++       Semuanya diekspor ke payung `soundness`: `Jpeg` itu sendiri, dan
+
+% 0 1 0 18fd6f9e169a7f720c8792918e8afc54
+
+% 1 1 0 12361ccf6a8718b6037459a0346976c7
+
+% 2 1 0 1dcf430b2d6c330912904eb2b53c29b4
+
+% 0 1 0 10f5b5024f54720e1ab94b7247bbdeb2
+
+% 1 1 0 09c22927e02f2dab0c308d22de1df231
+
+@ 0 13 0 0d85fad08d72d5fd0eb28f8595f73ee0
++   entry .apply   codec JPEG sebagai nilai `Rasterizable`: `Jpeg()`
++       Mengembalikan `.rasterization`, sehingga `Jpeg()` dapat dicantumkan dalam
++       `Raster.Formats(…)` untuk pengenalan format, di-sniff langsung dengan
++       `Jpeg().sniff(data)`, atau dicocokkan dalam sebuah `Raster.Error`: `read[Raster in Jpeg]`
++       yang gagal adalah `Raster.Error(Jpeg())`.
++   entry .rasterization   given `Jpeg is Rasterizable`: codec JPEG, dalam cakupan implisit
++       Bernama `JPEG`, dengan tipe media `image/jpeg` dan tanpa kanal alfa. `decode`-nya
++       membaca JPEG menjadi `Raster`, memunculkan `Raster.Error` dengan sebuah
++       `Tactic[Raster.Error]` dalam cakupan; `encode`-nya menulis raster apa pun sebagai JPEG,
++       dengan membuang alfa; dan `sniff`-nya bernilai benar untuk data yang diawali byte
++       `ff d8 ff`, yang merupakan cara `Raster.Formats#recognise` membedakan JPEG dari format
++       lain tanpa mendekodenya. Pada JVM ia mendelegasikan ke `javax.imageio`; pada Scala.js
++       dan WASI, ke codec Scala murni. Karena berada di objek pendamping (companion), ia tidak
++       memerlukan impor; codec JPEG yang berbeda adalah given biasa dengan tipe yang sama, yang
++       diikat secara lokal agar diutamakan.
+
+@ 0 1 0 1509c9c16612114f07eafe3e6af63c31
++ entry .Webp   format WebP: `Raster in Webp`, dibaca dalam bentuk lossy, lossless, dan extended
+
+% 1 1 0 0a0e077f38cdd1731a8e98a8fd460ccf
+
+@ 0 4 0 0254609db6db64210e303f9f8aa63b08
++       `Webp` adalah tipe format phantom untuk raster WebP, `Raster in Webp`, dan objek
++       pendamping (companion)-nya memuat codec sebagai given `.rasterization`, sebuah `Webp is
++       Rasterizable`, dalam cakupan implisit di mana pun `Webp` disebutkan. `Webp()`
++       mengembalikan instans itu sebagai nilai `Rasterizable`. Tipe ini adalah sealed trait
++       tanpa instans: ia ada hanya untuk ditulis di dalam tipe.
+
+% 2 1 0 1bf68d436b88d6481b9b2ae97a32445f
+
+% 3 1 0 1971cf425d44a01116b317c836f7ca06
+
+% 4 1 0 10e1a68238c88a010ef145c78e50e2e7
+
+% 0 1 0 0377be7baa85de71011d21a8d86d9758
+
+% 0 1 0 1ec220beaf7c79df0a37c7f305f4d48a
+
+% 0 1 0 0af03e48aa97884007a10e8874253d76
+
+% 0 1 0 1b9750a378579c011387a75ee49a15fc
+
+% 1 1 0 0698a051463bf80c0de9d655f2b05355
+
+@ 0 5 0 19ce1bf67242ed8e0297814afa94ae34
++       WebP tidak memiliki pembaca `javax.imageio` di JRE standar mana pun, sehingga, tidak
++       seperti format lain, format ini tidak memiliki pemisahan platform: codec Scala murni,
++       port dari crate Rust `image-webp`, berjalan sama di JVM, Scala.js, dan WASI, dan byte
++       yang sama didekode menjadi piksel yang sama di masing-masing. Dekodernya tepat byte demi
++       byte terhadap `dwebp -nofancy` milik libwebp, yang menggunakan upsampling kroma
++       sederhana yang sama.
+
+@ 0 12 0 09bd95d7a91655b81120e03050f5c004
++       Dekoder membaca ketiga jenis kontainer berdasarkan chunk pertama setelah header RIFF:
++       gambar `VP8L` lossless, dengan transformasi predictor, warna, subtract-green, dan
++       pengindeksan warna, grup meta-Huffman, referensi mundur, dan cache warna, yang menghasilkan
++       raster RGBA; keyframe `VP8` lossy, dengan prediksi intra, dekuantisasi, dan loop filter,
++       yang menghasilkan raster RGB opak; dan kontainer `VP8X` yang diperluas, tempat gambar lossy
++       dapat membawa chunk `ALPH` (mentah atau terkompresi VP8L, dengan salah satu dari keempat
++       filter) sehingga didekode menjadi RGBA, sedangkan animasi didekode hanya menjadi frame
++       pertamanya, yang dikomposisikan di atas kanvas. Enkoder menulis VP8L lossless, dengan
++       transformasi subtract-green dan predictor serta pengodean run-length, sehingga raster
++       melakukan round trip melalui `to[Webp]` piksel demi piksel, termasuk alfanya: `alpha`
++       bernilai `true` untuk WebP. Enkoder VP8 lossy ada di dalam komponen, tetapi tidak dapat
++       dijangkau melalui API publik, sehingga setiap WebP yang ditulis program bersifat lossless;
++       program yang membutuhkan keluaran lossy menyediakan `Webp is Rasterizable` miliknya sendiri.
+
+@ 0 6 0 095871f9d9e849760a25697db623899c
++       Pembacaan membutuhkan `Tactic[Raster.Error]` dan memunculkan `Raster.Error(Webp())` dengan
++       sebuah alasan: `BadSignature` untuk byte tanpa header `RIFF…WEBP` atau dengan chunk pertama
++       yang tidak dikenal, `Truncated` untuk stream yang berakhir terlalu cepat, `Bitstream` untuk
++       kode atau token Huffman yang cacat, `InvalidTransform` untuk transformasi VP8L yang
++       diterapkan dua kali, dan `UnsupportedVariant` untuk inter-frame VP8, versi VP8L yang bukan
++       nol, kompresi alfa yang tidak dikenal, atau berkas diperluas yang tidak memuat satu pun
++       chunk yang dikenal dekoder.
+
+@ 0 2 0 1bfd074b5128d602115200fda50b5307
++       Bila ditulis sebagai WebP lossless, raster RGBA mempertahankan setiap pikselnya; bila
++       ditulis sebagai JPEG, raster itu kehilangan kanal alfanya dan sebagian presisinya:
+
+% 2 1 0 047b43b660d5ed641727ca11d11bf2f7
+
+% 0 1 0 058c7b020fcd018f12e1533aa7389467
+
+% 1 1 0 0f1e8972c5bc4a7c1d3a9d98f62ad51e
+
+% 2 1 0 1cacbf78e274161d0556158797cc469b
+
+% 3 1 0 03d72d804e2a173c104fe0d48b56bc30
+
+% 5 1 0 0a579a0b42c3be851aa240b29840acd1
+
+% 6 1 0 0e69df1f981fa8501c38f2c540faf216
+
+% 0 1 0 04d74b3105b173250856c86a86c7188f
+
+% 0 1 0 19934c3d13cafd280877d0d211142196
+
+% 0 1 0 0860fd824df7d51607657df316deeebc
+
+% 1 1 0 0c6e96ff208e463a046d7c91f7fb88ee
+
+% 2 1 0 1553e35c3b5b00041fb79b0dd495eb25
+
+% 3 1 0 02fb6c672be9ce430bb8f288f412a57f
+
+% 5 1 0 18e5f08c4814e197199bebc30ff4c981
+
+% 6 1 0 1e85bac03270b7430fb0c68bf27da674
+
+% 0 1 0 0c30cf89c8aacd081271831aaf9ed85d
+
+% 0 1 0 1da2dd5ee323a5110397ae8f0328085c
+
+% 1 1 0 0262a397b70044cb09562052a627cb56
+
+% 2 1 0 05a776b66bfb292f17f13b73b2a6a03e
+
+@ 0 2 0 00374f8e160707e10199fba21555d523
++       Komponennya adalah `hallucination.webp`, yang hanya bergantung pada `hallucination.core`.
++       Semuanya diekspor ke payung `soundness`: `Webp` itu sendiri, dan
+
+% 0 1 0 004cd705cba59d531874d04da06983f1
+
+% 1 1 0 12bc343ee10902fe010efab7e7a3028b
+
+% 2 1 0 028dd3a01dde464a0dfbb48941eb88de
+
+% 0 1 0 125ff86256121b501f8ddc1c2736f0b9
+
+% 1 1 0 1e6d73edc62cc22313ecf42780515b9a
+
+@ 0 14 0 0af029ea35fe53fa0dc742c0b526a462
++   entry .apply   codec WebP sebagai nilai `Rasterizable`: `Webp()`
++       Mengembalikan `.rasterization`, sehingga `Webp()` dapat dicantumkan dalam
++       `Raster.Formats(…)`, dipakai langsung untuk mengenali data dengan `Webp().sniff(data)`,
++       atau dicocokkan dalam `Raster.Error`: `read[Raster in Webp]` yang gagal adalah
++       `Raster.Error(Webp())`.
++   entry .rasterization   given `Webp is Rasterizable`: codec WebP, dalam cakupan implisit
++       Bernama `WEBP`, dengan tipe media `image/webp` dan kanal alfa. `decode`-nya membaca WebP
++       lossless, lossy, atau diperluas menjadi `Raster`, dengan memunculkan `Raster.Error` bila
++       ada `Tactic[Raster.Error]` dalam cakupan; `encode`-nya menulis raster apa pun sebagai WebP
++       VP8L lossless, dengan mempertahankan alfa bila raster memilikinya; dan `sniff`-nya bernilai
++       benar untuk data sepanjang sedikitnya dua belas byte yang diawali `RIFF` dan memuat `WEBP`
++       pada offset delapan, yang menjadi cara `Raster.Formats#recognise` membedakan WebP dari
++       format lain tanpa mendekodenya. Codec murni yang sama melayani setiap platform. Karena
++       berada di objek pendamping, given ini tidak memerlukan impor; codec WebP lain adalah given
++       biasa dengan tipe yang sama, yang diikat secara lokal agar didahulukan.

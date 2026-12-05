@@ -1,0 +1,299 @@
+jiku 2 language
+
+% 0 1 0 14edb6fa5c158d0e1269b6f64a8afe10
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Tentang
+
+@ 0 2 0 0d20a238e38a9a341eb56ff8487dcbee
++ Sebagian besar mesin yang berjalan pada [waktu kompilasi][compiletime] di sini bertumpu pada
++ sekumpulan kecil alat untuk menulis dan men-debug makro. Alat-alat itu tersedia bagi proyek apa
++ pun yang melakukan hal yang sama:
+
+% 2 1 0 02e952449c2e31201816cc246dffc239
+
+@ 0 7 0 03863bfaa53ef3e51cf09de621708789
++ column  Alat
++ column  Fungsi
++ row  `every`  mengumpulkan *semua* instans given dari suatu tipe yang terlihat di lokasi pemanggilan
++ row  `reify`  mengubah koleksi tingkat tipe menjadi nilai pada waktu eksekusi
++ row  `Syntax.name`  menampilkan sebuah tipe sebagaimana ia akan ditulis di bawah impor-impor pemanggil
++ row  `Introspect`  menampilkan ekspansi makro sebagai pohon yang dapat diperiksa
++ row  `Classfile`  membaca kembali bytecode yang terkompilasi, untuk pekerjaan langka yang harus melihat apa yang dihasilkan kompiler
+
+% 1 1 0 1ebec83733b5aaf509b56d06ac169252
+
+@ 0 2 0 024bf518c2e6740b17c33a220877e01e
++ Mengumpulkan setiap given adalah mekanisme di balik konfigurasi yang dapat dipasang-copot di
++ seluruh pustaka ini.
+
+@ 0 1 0 0e0d92548ed9e4801307df6243ebf8c5
++ ### Tentang metaprogramming
+
+@ 0 5 0 168e1760119565be0faad09caa1c6d22
++ Makro Scala 3 berprinsip, tetapi kekurangan alat. Seorang penulis makro menatap ekspansi dengan
++ `println`, menampilkan tipe dengan `show` yang mengabaikan impor-impor pemanggil, dan tidak dapat
++ mengajukan pertanyaan sederhana, "given mana dari tipe ini yang ada dalam cakupan?", karena
++ pencarian implisit menjawab dengan satu given, atau dengan ambiguitas. Celah-celah ini bersifat
++ umum, dan setiap proyek makro mengisinya lagi.
+
+@ 0 2 0 0bde9eedaeee561b16c4bd07a9785620
++ Di sini celah-celah itu diisi sekali saja. Makro yang memeriksa kode saat dikompilasi adalah cara
++ sebagian besar [keamanan melalui konstruksi](../../philosophy/safety-by-construction.md) dicapai di
++ tempat lain.
+
+@ 0 2 0 0d4a86d72c7bf8530bee6e539f01ffee
++ Semuanya berasal dari paket `soundness`, dan impor kedua memungkinkan contoh-contohnya mencetak
++ hasilnya:
+
+% 2 1 0 1ac8246fb79068c101a1474fc737cb6e
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 1 0 0b3a228170132cb40fd843bcc8eb05a2
++ ### Setiap given dalam cakupan
+
+@ 0 3 0 095323ebc31cf17604b80d7b1b89f14a
++ Pencarian implisit menemukan *sebuah* [given][given]. `every` menemukan *semuanya*. Ia adalah
++ pencarian pada waktu kompilasi yang mengembalikan list-nya, dan list itu mencakup instans-instans
++ yang akan saling ambigu satu sama lain:
+
+% 2 1 0 1ffc41b879b0735911ccbd45cf54b4e4
+
+% 0 1 0 022823c9cdbf251e0950c4acac12f204
+
+% 0 1 0 10911dcabe96953002aa5ec6afcfa058
+
+% 0 1 0 190d7e1d69d8930505afbe082ab0b99b
+
+% 1 1 0 024afd096a53bcb60201a10c12e58f10
+
+% 3 1 0 1b9c1a56853c48741e471e564712e8f0
+
+% 4 1 0 1106419f0977a0b7142b2efb6ced751f
+
+% 5 1 0 0c7ad765f816367705a3f5785d823f6f
+
+% 0 1 0 1a5f61729f2065840045ba3b936e1e1d
+
+% 1 1 0 0502f46ad5082d640177f88cc51d8fb1
+
+@ 0 4 0 142904429dffb5ea06c59cff6bbdabd3
++ Ini membalik alur konfigurasi yang lazim. Alih-alih satu nilai yang menyebut semua opsi, setiap
++ opsi dideklarasikan sebagai given di tempat ia berlaku, dan pemakainya mengumpulkan apa pun yang
++ ada dalam cakupan. Begitulah [opsi socket](sockets.md) terakumulasi, begitulah setiap
++ [sink log](logging.md) menerima peristiwa, dan begitulah [fitur terminal](terminal.md)
++ diaktifkan.
+
+@ 0 1 0 1443d222710924b405413a576da5fa87
++ ### Nilai tingkat tipe
+
+@ 0 6 0 00211dc3fb0fe7f8194c8cd3e098e104
++ Parameter tipe bagi pemeriksaan tipe adalah seperti parameter biasa bagi eksekusi: cara untuk
++ meneruskan informasi ke tempat yang akan memakainya. Tipe adalah medium yang lebih miskin.
++ Operasi tingkat tipe jauh kurang ekspresif dibandingkan operasi atas nilai, dan kode yang ditulis
++ dengannya lebih sulit ditulis dan dibaca. Makro menutup celah itu. Logikanya ditulis sebagai kode
++ biasa atas nilai, yang kebetulan *berjalan* pada waktu kompilasi. Lalu ada satu hal yang kurang:
++ cara untuk membawa sebuah koleksi di antara kedua dunia itu.
+
+@ 0 2 0 0d5e6212b60a18ea072ccc958db07150
++ Koleksi tingkat tipe melakukan hal itu. Makro yang diparameterisasi oleh data statis, seperti
++ list nama atau sebuah pemetaan, membawa data itu dalam sebuah tipe, dan *mereifikasinya* menjadi
++ nilai pada waktu eksekusi:
+
+% 2 1 0 09c039062a241a730d8ade655cbff3a9
+
+% 3 1 0 012f660b6441d48c0d34db0005376f5d
+
+% 4 1 0 166701549f44245215d6e09b30a7fbb1
+
+% 0 1 0 17f78e30a12608461278694a38f95ade
+
+% 0 1 0 10a495a603fc8e7406e67196166db7f8
+
+% 1 1 0 00b5e4929c18ee220c3af3c4f1311398
+
+@ 0 1 0 1e0f031a8cad40481ee288a4069fd5ef
++ Setiap nilai pada waktu eksekusi memiliki bentuk tingkat tipe:
+
+% 2 1 0 02223ded8a663cac0185038d2a94aed9
+
+@ 0 6 0 0ef8ec8af91db60611b83a09beaf0a3c
++ column  Nilai
++ column  Bentuk tingkat tipe
++ row  sebuah `Int`, `String`, `Double` atau `Boolean`  tipe singleton-nya
++ row  sebuah `List`  sebuah `Tuple`, di bawah `TypeList`
++ row  sebuah `Set`  sebuah union, di bawah `TypeSet`
++ row  sebuah `Map`  tuple berisi pasangan, di bawah `TypeMap`
+
+% 1 1 0 184ea2afc3994ce71c8efbe76dafcbf5
+
+@ 0 3 0 10dd74d460dfc56402742c04a22c12c5
++ `reify` memiliki bentuk kedua, yang menerima sebuah `Type` alih-alih parameter tipe statis, untuk
++ dipakai di dalam implementasi makro tempat tipe itu hanya diketahui secara abstrak. `reifyAs`
++ menetapkan tipe hasilnya bila inferensi membutuhkan bantuan.
+
+@ 0 2 0 088819382a19e6c61782fc1211d34dfd
++ Data itu tetap berada di dalam sistem tipe, tempat makro dapat memeriksanya, sampai saat sebuah
++ nilai dibutuhkan.
+
+@ 0 1 0 02e67584481a47db061530f2d93f4ecf
++ ### Abstraksi atas wadah
+
+@ 0 4 0 0f08ebc164b5e0e71e9e2e82f707d204
++ Banyak tipe merupakan *wadah* dalam pengertian yang sama. Sebuah [`Optional`](optional-values.md),
++ sebuah `Attempt`, sebuah [`Task`](concurrency.md) dan sebuah [koleksi](collections.md) semuanya
++ memungkinkan sebuah nilai dimasukkan, dipetakan, dan di-flat-map. Menulis sebuah operasi sekali
++ untuk semuanya membutuhkan kemampuan-kemampuan itu sebagai nilai, dan bukan sebagai metode yang
++ kebetulan memiliki nama yang sama.
+
+@ 0 4 0 03e8e24fb6b05f0918f121454c6a1cee
++ `Functor` menyediakan `point`, yang mengangkat sebuah nilai ke dalam wadah, dan pemetaan. `Monad`
++ menambahkan `bind`, yaitu `flatMap` dengan nama yang tidak bertabrakan dengan metode yang sudah
++ dimiliki wadah itu. Instans dibangun untuk tipe apa pun yang menyediakan metode-metode yang
++ dibutuhkan, sehingga wadah yang ditulis tanpa memikirkan semua ini tetap ikut serta.
+
+@ 0 2 0 1733d5748fbdf5c20fa38b8fb260686d
++ Dua operasi langsung menyusul, dan keduanya adalah alasan mengapa hal ini layak dimiliki.
++ `sequence` membalik koleksi berisi wadah dari dalam ke luar:
+
+% 2 1 0 1163e8fb96ea8ecf19aafb0b56b23dee
+
+% 3 1 0 06b8ecd189518f701b5b08cebb3378ec
+
+% 4 1 0 19a074a397f7b9600aa408a7107ccc6d
+
+% 0 1 0 0b28864e51f3bf2f1a5b84d3fb4d5466
+
+% 0 1 0 1d1aa63dd71184c70af282495389967a
+
+% 1 1 0 0e131cf6f89a87410ce9d77c752f55f3
+
+@ 0 3 0 11fd97dce8fc44111f038f6648963c1e
++ `traverse` memetakan fungsi yang mungkin gagal atas sebuah koleksi, dan mengumpulkan hasilnya
++ dalam satu wadah, bukan dalam koleksi berisi wadah. Inilah bentuk "urai semua ini, dan gagal jika
++ salah satunya gagal":
+
+% 2 1 0 09c7f284ac513cf818cec90c31946a78
+
+% 0 1 0 12441277e737bca316e21b4e940c2e0a
+
+% 1 1 0 18c1e94cf3a6194d103d07ac2e44bd97
+
+% 3 1 0 0e71113bb94c189803a24cd92afa5842
+
+% 4 1 0 0e3ef1691fb309121d9cf10d2696c5a8
+
+% 5 1 0 19d3b996bab655580228dc7642fdc787
+
+% 0 1 0 017660f8082cede70c641820e52d5e6e
+
+% 0 1 0 04e9483172b5b43e00d5461c9964aced
+
+% 1 1 0 07837bfd2c76f2ce08bc8079b57065fc
+
+@ 0 2 0 0e2bb6c7c7ed69e40b065a569695b31c
++ Keduanya bekerja pada koleksi apa pun, dan hasilnya mempertahankan bentuk koleksi itu. `List`
++ berisi `Option` menjadi `Option` berisi `List`, dan `Set` menjadi `Option` berisi `Set`.
+
+@ 0 1 0 013ebc61db91f7f11e9caa8c563f2bff
++ ### Tipe sebagai teks sumber
+
+@ 0 3 0 17202fb0ef7fdeb801fea8e47f2e904d
++ Tipe yang ditampilkan dalam pesan galat atau dalam kode hasil generasi seharusnya terbaca seperti
++ yang akan ditulis *pengguna*, dengan impor-impor mereka dihormati dan sintaks infiks dipakai bila
++ tipenya infiks. `Syntax.name` melakukan itu, dan mencakup seluruh tata bahasa tipe:
+
+% 2 1 0 054aa511c7047e890075a0d8f25e0ab0
+
+% 3 1 0 1f93e770ce9fd2301448ff2735df3ef7
+
+% 4 1 0 0f6b8ca03c9f361807855d7b31dabc3e
+
+% 0 1 0 17fda5b6846c405d06f426639c88f2d4
+
+% 0 1 0 13241c353240b67617eea41973ae724f
+
+% 0 1 0 1379c8b769fe40f10b5ea78f4456ce2f
+
+% 1 1 0 03dfdbca5a7fbda808b156f0b4680826
+
+@ 0 1 0 1aa18f57ac1caff404ebdfee2fc7bb56
++ Pesan galat dari makro yang dibangun dengannya terbaca sebagai Scala, bukan sebagai bagian dalam
++ kompiler.
+
+@ 0 1 0 1845581bafe3c0eb0ea87e750c9c776e
++ ### Memeriksa ekspansi
+
+@ 0 3 0 17a38054fed2c829174b8cd6f0743898
++ `Introspect.syntax` menangkap pohon sebuah ekspresi, sebagaimana dilihat kompiler, dengan tag,
++ node, dan tipenya. Hasilnya adalah nilai yang ditampilkan sebagai diagram yang dapat dinavigasi.
++ `Introspect.semantics` melakukan hal yang sama untuk flag dan member sebuah simbol:
+
+% 2 1 0 16dc476bc008da35153c4f5c985c4614
+
+% 0 1 0 1e445ea87371d1170635b1c185e04d48
+
+% 0 1 0 1c500db5a2354c3f0399f246d2f19802
+
+% 0 1 0 0560bdd659866c820f54124d832a0b0f
+
+% 1 1 0 1af4d5734031a3f20013a935bb76343f
+
+@ 0 6 0 0a3b3ec24dec340c00385d947c6fed9e
++ Bagi penulis makro, ini menggantikan penggalian dengan `println` dengan tampilan terstruktur atas
++ apa yang sesungguhnya dihasilkan sebuah ekspansi. Keduanya juga bekerja dari *luar* makro, pada
++ ekspresi apa pun dalam kode biasa, sehingga berguna untuk menjawab pertanyaan tentang bahasa itu
++ sendiri. Memeriksa `1 + x`, seperti di atas, menunjukkan sebuah `Apply` dari `Select` atas sebuah
++ `Literal` dan sebuah `Ident`. Melakukan hal yang sama untuk `val y: 5 = 5` menunjukkan satu
++ `Literal` saja, karena [tipe singleton][singleton type] memungkinkan kompiler melipat
++ penjumlahannya.
+
+@ 0 3 0 0cf837cc58204c241c4aa0caeb8546f1
++ Di dalam makro, tempat sebuah `Quotes` tersedia, metode ekstensi `syntax` dan `semantics`
++ melakukan hal yang sama untuk sebuah `Expr` atau `Symbol`. Hasilnya diwarnai melalui sebuah
++ `TastyPalette`, sehingga terbaca dengan baik di terminal.
+
+@ 0 4 0 1c1528a73e8c892a10a28c924d2bcf76
++ Makro yang harus gagal melakukannya dengan `halt`, yang menerima sebuah `Message`. Karena itu,
++ galat kompilasi sebuah makro dibangun dari pesan terstruktur yang sama dengan
++ [galat waktu eksekusi](errors.md), dengan substitusinya disorot bila output kompiler
++ mendukungnya, dan galat itu dapat dilekatkan pada sebuah posisi di kode sumber.
+
+@ 0 1 0 05ecba1fa70a0f9a126a88b747a79b89
++ ### Turun ke bytecode
+
+@ 0 3 0 1906c5c8994cc4e10a1eefd51b448e35
++ Sesekali pertanyaannya bukan apa yang *ditipekan* kompiler, melainkan apa yang *dihasilkannya*:
++ apakah sebuah kombinator lenyap karena di-inline, atau menjadi apa sebuah jalur panas setelah
++ dikompilasi. Sebuah berkas kelas diurai menjadi metode dan instruksi bertipe, dan setiap instruksi
++ membawa state stack operand, yang direkonstruksi:
+
+% 2 1 0 1b2085db1aa9a12114f9b7faaca44635
+
+% 0 1 0 1c6ebcc10acd18391d9e394993a97f61
+
+% 0 1 0 0d6c0fbd76b60e0514395d2690f9b701
+
+% 1 1 0 17533632b2a4194f192edf53d16160ae
+
+@ 0 3 0 14afc885a48e89c001866e0c77e00e2b
++ `bytecode` setiap metode adalah instruksi-instruksi JVM-nya, beserta state stack-nya, siap
++ ditampilkan. Ekspresi ber-quote juga dapat dikompilasi dan didisasembel dalam satu langkah. Inilah
++ landasan bagi pekerjaan performa yang harus memverifikasi apa yang dilakukan pengoptimal, dan
++ bukan mengasumsikannya.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### Terkait
+
+@ 0 6 0 13259efe3a5b86bf1049c4375bdecc83
++ - [Staging](staging.md) menjalankan kode ber-quote di lingkungan lain.
++ - [Derivasi](derivation.md) membangkitkan instans typeclass dari struktur sebuah tipe.
++ - [Anotasi](annotations.md) membaca anotasi tanpa makro.
++ - [Kompiler](compiler.md) menjalankan kompiler Scala sebagai pustaka.
++ - [Classpath](classpath.md) menjelaskan classloader yang dipakai untuk membaca berkas kelas.
++ - [Interpolasi](interpolation.md) dan [rekaman](records.md) dibangun dengan alat-alat ini.

@@ -1,0 +1,15 @@
+jiku 2 language
+
+% 4 1 0 15e6a895458bd2d6147acefbbfe52eef
+
+% 4 1 0 01433c0f4787890615aaec8a85cd9611
+
+% 4 1 0 0122d02c7f95aad1136f263bc9575658
+
+@ 0 6 0 1c74390e481d23371a212d68849cc0ca
++     Ekstensi ini membutuhkan kebijakan `CreateParents` dan `OverwritePreexisting` untuk plane-nya
++     (diimpor dari `filesystemOptions` menurut nama), `Tactic[Io.Error]`, dan `Tactic[Tar.Error]`.
++     Mode ditetapkan melalui atribut `unix:mode`, dan dibiarkan tanpa pemberitahuan sesuai bawaan
++     sistem berkas bila atribut itu tidak didukung. Untuk mengekstrak arsip yang terlalu besar untuk
++     ditahan sebagai `Tarfile`, iterasi `Tarfile.read` atau sebuah blok `open[Tar]` dan bangun
++     `Tarfile` berisi satu entri setiap kalinya.

@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 00543af9c2a3807e111626140b6fb5eb
++ Lihat [keadaan mustahil](impossible-states.md) untuk aturan yang dilayani oleh hal ini, dan
++ [interpolasi](/doc/soundness/modules/interpolation.md) untuk cara literal semacam itu dibangun.

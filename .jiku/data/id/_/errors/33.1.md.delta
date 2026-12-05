@@ -1,0 +1,65 @@
+jiku 2 language
+
+% 0 1 0 01ab9429f62750d802d1f088c8ec4eec
+
+@ 0 3 0 1373da2b2348116915771c294a6ef18e
++ Dimunculkan ketika Praxinoscope tidak dapat mengompilasi ekspresi reguler ke bentuk RE2-nya, atau
++ ketika analisis atas ekspresi yang telah dikompilasi tidak dapat diselesaikan. Setiap varian
++ menunjukkan masalahnya secara tepat.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Penyebab
+
+@ 0 10 0 1a9f8c66ae73b626123333eda15a4283
++ Praxinoscope mengurai sintaksis ekspresi reguler RE2: subset ketat dari sintaksis regex umum yang
++ mengecualikan setiap konstruksi yang akan merusak jaminan pencocokan dalam waktu linear. Ketika
++ parser tidak dapat menerima input, ia memunculkan `Motif.Error` yang membawa `index` karakter
++ tempat masalah terdeteksi dan sebuah `Reason` yang menjelaskan apa yang salah. Pesan yang
++ dikonstruksi adalah `the regular expression could not be
++ compiled because $reason at $index`. Dua varian lainnya (`BudgetExceeded` dan `Unverifiable`)
++ tidak timbul dari penguraian, melainkan dari analisis penyertaan (`subsumes`/`intersects`), yang
++ kasus terburuknya eksponensial dan karena itu diberi anggaran.
+
+@ 0 5 0 00dbf7de19a5aec415d490257d0bfebb
++ ## Varian
++ Anggaran yang dilaporkan `↯/s.33.1.18` mencakup hasil kali setiap program yang sedang
++ dijelajahi, sehingga bentuk `subsumes` yang menerima list kandidat — yang memutuskan
++ `L(⋂candidates) ⊆ L(cover)` atas automaton hasil kali para kandidat — dapat menghabiskannya pada
++ pola-pola yang masing-masing akan diputuskan dengan mudah jika berdiri sendiri.
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 25 0 16cb2231d09e5a2c0a5f9fb399b2e439
++ column  Kode
++ column  Alasan
++ column  Makna
++ column  Penyelesaian
++ row  `↯/s.33.1.1`  `UnclosedGroup`  Sebuah grup dibuka dengan `(` tetapi tidak pernah ditutup dengan `)`.  Tambahkan `)` yang hilang, atau escape `(` jika yang dimaksud adalah tanda kurung literal.
++ row  `↯/s.33.1.2`  `NotInGroup`  Ditemukan `)` tanpa `(` yang berpadanan.  Tambahkan `(` yang hilang, escape `)` jika seharusnya literal, atau hapus tanda kurung tutup yang tersesat.
++ row  `↯/s.33.1.3`  `UnexpectedChar`  Ditemukan karakter yang tidak semestinya berada di posisi ini, seperti quantifier tanpa sesuatu untuk diulang, atau karakter tersesat dalam rentang repetisi.  Tinjau pola di sekitar indeks yang dilaporkan.
++ row  `↯/s.33.1.4`  `BadRepetition`  Rentang repetisi `{n,m}` memiliki `m < n`.  Tukar kedua batasnya, atau gunakan `{n,}` jika batas atas tidak diperlukan.
++ row  `↯/s.33.1.5`  `IncompleteRepetition`  Rentang repetisi dibuka dengan `{` tetapi tidak pernah ditutup dengan `}`.  Tambahkan `}` yang hilang.
++ row  `↯/s.33.1.6`  `EmptyCharClass`  Kelas karakter `[…]` tidak berisi karakter apa pun.  Tambahkan setidaknya satu karakter ke kelas tersebut, atau hapus `[]` yang kosong.
++ row  `↯/s.33.1.7`  `UnclosedClass`  Kelas karakter dibuka dengan `[` tetapi tidak pernah ditutup dengan `]`.  Tambahkan `]` yang hilang, atau escape `[` jika yang dimaksud adalah kurung siku literal.
++ row  `↯/s.33.1.8`  `UnclosedEscape`  Pola diakhiri dengan `\` yang tidak memiliki apa pun untuk di-escape.  Hapus backslash di akhir atau escape karakter yang seharusnya mengikutinya.
++ row  `↯/s.33.1.9`  `InvalidEscape`  Sebuah urutan escape tidak memiliki makna dalam sintaksis RE2, seperti karakter alfanumerik yang di-escape tanpa interpretasi khusus, escape heksadesimal `\x` yang cacat, atau escape properti Unicode (`\p{…}`), yang belum didukung.  Hapus backslash jika karakter tersebut dimaksudkan secara literal, atau perbaiki urutan escape-nya.
++ row  `↯/s.33.1.10`  `InvertedRange`  Rentang kelas karakter `[a-b]` memiliki ujung akhir yang lebih rendah daripada awalnya.  Tukar kedua ujung rentang tersebut.
++ row  `↯/s.33.1.11`  `Backreference`  Pola tersebut berisi backreference (`\1`…`\9` atau `\k<…>`). Backreference membuat pencocokan menjadi NP-hard, sehingga sintaksis RE2 sengaja mengecualikannya.  Susun ulang pola tanpa backreference, atau gunakan backend regex JVM, yang mendukungnya.
++ row  `↯/s.33.1.12`  `Lookaround`  Pola tersebut berisi lookahead (`(?=…)`, `(?!…)`) atau lookbehind (`(?<=…)`, `(?<!…)`), yang sengaja dikecualikan oleh sintaksis RE2.  Susun ulang pola tersebut, atau gunakan backend regex JVM, yang mendukung lookaround.
++ row  `↯/s.33.1.13`  `PossessiveQuantifier`  Pola tersebut berisi quantifier posesif (`*+`, `++`, `?+` atau `{n,m}+`). Pencocokan posesif adalah perangkat pengendali backtracking, dan pencocokan RE2 tidak pernah melakukan backtracking, sehingga konstruksi ini tidak bermakna di sini.  Gunakan quantifier greedy biasa.
++ row  `↯/s.33.1.14`  `AtomicGroup`  Pola tersebut berisi grup atomik (`(?>…)`), yang, seperti quantifier posesif, mengendalikan backtracking dan tidak bermakna dalam pencocokan RE2.  Gunakan grup biasa.
++ row  `↯/s.33.1.15`  `UnsupportedGroup`  Pola tersebut menggunakan sintaksis grup yang tidak didukung, seperti grup bernama (`(?<name>…)` atau `(?P<name>…)`).  Gunakan grup penangkap biasa.
++ row  `↯/s.33.1.16`  `Flag`  Pola tersebut berisi flag inline (`(?i)`, `(?m)`, `(?s)`, …), yang belum didukung.  Nyatakan maksudnya secara langsung dalam pola, misalnya `[Aa]` sebagai pengganti flag tidak peka huruf besar-kecil.
++ row  `↯/s.33.1.17`  `RepetitionTooLarge`  Batas repetisi dalam `{n,m}` melebihi 1000, batas yang sama yang diberlakukan RE2, karena repetisi berbatas dikompilasi dengan ekspansi.  Gunakan quantifier tanpa batas, atau susun ulang pola tersebut.
++ row  `↯/s.33.1.18`  `BudgetExceeded`  Sebuah analisis penyertaan (`subsumes` atau `intersects`) menjelajahi lebih banyak state daripada yang diizinkan anggarannya. Penyertaan bahasa reguler dapat diputuskan, tetapi kasus terburuknya eksponensial.  Sederhanakan salah satu atau kedua pola, atau kurangi jumlah kandidat dalam sebuah irisan.
++ row  `↯/s.33.1.19`  `Unverifiable`  Analisis penyertaan dicoba pada pola yang berisi konstruksi yang tidak dapat dimodelkan analisis tersebut: batas kata (`\b` atau `\B`), atau anchor baris dengan flag `m`, yang keduanya bergantung pada simbol di sekitar sebuah posisi, bukan pada posisi itu saja.  Hapus batas tersebut dari pola-pola yang dibandingkan.
++ row  `↯/s.33.1.20`  `InvalidPosixClass`  Kelas karakter `[[:name:]]` menyebutkan sesuatu di luar himpunan POSIX (`alnum`, `alpha`, `ascii`, `blank`, `cntrl`, `digit`, `graph`, `lower`, `print`, `punct`, `space`, `upper`, `word`, `xdigit`).  Perbaiki nama kelas tersebut. Perhatikan bahwa `[:name:]` di luar kelas karakter yang melingkupinya adalah kelas biasa berisi karakter-karakter tersebut, bukan kelas POSIX.
++ row  `↯/s.33.1.21`  `UnknownUnicodeClass`  Escape `\p{…}` atau `\P{…}` tidak menyebutkan kategori umum Unicode (`L`, `Lu`, `Nd`, …) maupun skrip (`Greek`, `Han`, …).  Perbaiki nama kelas tersebut. Nama skrip adalah nama-nama Unicode, dieja seperti RE2 mengejanya — `\p{Greek}`, bukan `\p{IsGreek}` milik Java.
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Lihat juga
+
+@ 0 1 0 16925ae68c77d67b063afb3fb8b12c95
++ - Sumber: `lib/praxinoscope/src/core/praxinoscope.Motif.scala`

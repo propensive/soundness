@@ -1,0 +1,346 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1419c199c87f09a716d897571d592da1
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 06384c8e740db55d1a8c16c732c4e35d
++ info   checksum CRC-32, CRC-64 dan Adler-32, serta `Digestion` inkremental yang dilalui setiap hash
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 4 0 009013e270241754031f8c05ea33ffb6
++     _Corpuscular_ memuat tiga checksum non-kriptografis yang dibutuhkan format kompresi dan
++     kontainer — `Crc32` (gzip, PNG, ZIP, XZ), `Crc64` (bentuk ECMA-182 yang dipakai XZ) dan
++     `Adler32` (zlib) — serta antarmuka `Digestion` yang dipakai untuk menghitung setiap hash di
++     Soundness secara inkremental, baik kriptografis maupun tidak.
+
+@ 0 6 0 014017e83f55804407f905f816d3082e
++     Setiap checksum dinamai dua kali. Sebagai **tipe**, `Crc32` adalah sebuah `Algorithm`,
++     penanda yang menamai checksum pada posisi tipe, sehingga checksum sebuah nilai dihitung
++     dengan `digest[Crc32]` yang sama seperti hash-nya dihitung dengan `digest[Sha2[256]]`,
++     melalui gastronomy. Sebagai **objek**, `Crc32` membuat `Crc32.Accumulator` yang berjalan,
++     sebuah `Digestion` mutabel untuk kode yang mengumpankan byte saat byte itu mengalir lewat
++     dan membaca checksum sebagai bilangan bulat yang ditulis format kontainer ke dalam
++     trailer-nya.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 1a94ea18d9ba3afe12b51cc7d574e969
+
+% 0 1 0 1c9738c047469a341d2a96b1813d4d1e
+
+% 0 1 0 09583daf6313cc2613f1f3df627c02f3
+
+% 0 1 0 1e404fe2bff6e6610c0b85f4b2228256
+
+% 0 1 0 074261751fe351b51cb0c863efdcf261
+
+% 0 1 0 03cbb34af1e02d35150e3cd7c88679bb
+
+% 0 1 0 1e20b38aecfb172e09776a80bb680410
+
+% 0 1 0 18c45e59b0925c4f0185d317380b948b
+
+% 1 1 0 1c5416bc9626d17a1e6147ba927123cc
+
+@ 0 7 0 1b670c0418c3da2c121a4dcd9cd43217
++     Checksum mendeteksi kerusakan yang tidak disengaja dan tidak melindungi dari apa pun,
++     sehingga `digest` dengan checksum digerbangi oleh izin gastronomy
++     `cryptoPermits.permitNonCryptographicHashes`, yang mengakui bahwa tidak ada lawan dalam
++     model ancaman. Provider JDK, `providers.javaBaseProvider`, menawarkan CRC-32 dan Adler-32;
++     CRC-64 tidak memiliki implementasi JDK, dan hanya ditawarkan oleh
++     `providers.soundnessProvider`, yang memakai implementasi pustaka ini untuk ketiganya. Input
++     yang sama menghasilkan nilai periksa yang dipublikasikan di bawah masing-masing provider:
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 0 1 0 0a1936722edc2a0c11f64770a6628716
+
+% 1 1 0 02749d0fdf58669b04220e45c8933bc1
+
+% 2 1 0 0bec4a69dc7ba1a40e9e00b2dc0d1855
+
+% 3 1 0 03f9754a510f68991e20292fa1cfd6e6
+
+% 0 1 0 0ae38e960889630b076b85581dec183b
+
+% 0 1 0 08a8a5c5d348a581106f022baeba1933
+
+% 1 1 0 11ef13e9e3362e4f13b32cbe85df577e
+
+% 2 1 0 0a9f2c60d4bdde8113a6424914493c78
+
+% 3 1 0 066f89fbfb17449219664c64c2ae2ae4
+
+% 0 1 0 000d1240738cdbce0b563161f3a18a3a
+
+% 0 1 0 16d7760bbfc544870b42e5fab0b3e0e6
+
+% 1 1 0 1879e4bcff85d1ca04430ae1b76f5d05
+
+% 2 1 0 0a8571ed587de19b07fd469bcf9fb116
+
+% 3 1 0 1c4c60dbdd13270f12537837ac0c31df
+
+% 0 1 0 0c1cb6fc07e9e90b1e4935aab37ceaeb
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 4 0 00e7dd4867b01ed01a490fcc384568e9
++     Pustaka ini memiliki satu set sumber, `corpuscular.core`, yang ditulis dalam Scala portabel,
++     sehingga checksum menghasilkan nilai yang sama di JVM, Scala.js, Scala Native dan
++     WebAssembly. `Adler32`, `Algorithm`, `Crc32`, `Crc64` dan `Digestion` diekspor ke payung
++     `soundness`.
+
+% 0 1 0 1b8683a9c12fec06023fb43c7afe81ed
+
+% 0 1 0 0844c343521906821b8c52c6854fdbbc
+
+% 0 1 0 089129042379844f0d7666f7f28dceaa
+
+% 0 1 0 075bce279f516beb039a97ab9f26acec
+
+% 0 1 0 18be7dab9dfafae60f304bb88a4a8a6a
+
+@ 0 6 0 1e20083b5441c4b919f62512ca0463ab
++ entry .Algorithm   tipe penanda algoritma hash atau checksum, dinamai pada posisi tipe sebagai `digest[Crc32]`
++     Sebuah trait tanpa anggota. Setiap algoritma yang dapat dipakai Soundness untuk menghitung
++     digest adalah tipe yang memperluasnya: checksum `Crc32`, `Crc64` dan `Adler32` di sini, serta
++     `Sha2[256]`, `Sha1`, `Md5`, `Blake3` dan `Murmur3` milik gastronomy. Algoritma tidak pernah
++     diinstansiasi; sebuah `Digest in Crc32` membawa algoritmanya dalam tipenya, sehingga digest
++     dari algoritma yang berbeda tidak pernah tertukar.
+
+@ 0 1 0 1d152179b90a163618e28e502a45678e
++ entry .Digestion   komputasi hash atau checksum yang inkremental: tambahkan byte, lalu baca digest-nya
+
+% 1 1 0 0efac0ea4bf7acd11ffed2f16b5ea09f
+
+@ 0 5 0 0dcd1c83106da6bb1643ac0ad34468c1
++       Sebuah `Digestion` adalah keadaan mutabel dari satu hash yang sedang dihitung. Ia
++       mutabel secara jujur — sebuah `caps.Mutable`, yang `append` dan `digest`-nya adalah metode
++       `update` — sehingga yang baru adalah `Digestion^` eksklusif, dan setiap komputasi
++       memerlukan miliknya sendiri. Akumulator checksum (`Crc32.Accumulator`, `Crc64.Accumulator`,
++       `Adler32.Accumulator`) mengimplementasikannya secara langsung, dan provider `Hashing`
++       milik gastronomy menyediakan satu untuk setiap hash kriptografis.
+
+% 2 1 0 045f1bf3e8523a63008c7aa3a8a86df6
+
+% 3 1 0 03edc219c82d75ac1c0526f1e64cafd8
+
+% 0 1 0 1d23ee73391c3a9513f1f8d7e177e00a
+
+% 0 1 0 10b2afa1f14f9d4c1fba33a7a4e898c5
+
+% 0 1 0 017b73e31da16858143f81c739c10076
+
+% 0 1 0 1db1956b4e4ec50306c19599b0bd3233
+
+% 1 1 0 119f02a7c21aa6ff1789e415ffb4bb39
+
+@ 0 3 0 12199b63d5a29aff0e51868bd8e5d4b9
++       Konsumen streaming yang membaca ke dalam jendela yang dapat dipakai ulang mengumpankannya
++       dengan `#append` berjendela alih-alih membuat snapshot-nya: hashing mengonsumsi inputnya
++       secara sinkron dan tidak pernah menyimpannya.
+
+% 0 1 0 0255169508086e3015145186898d53c0
+
+@ 0 10 0 1b3dd2a817deec621fc85367f0ee6b5d
++   entry #append   mengumpankan byte ke komputasi: seluruh `Data`, atau sebuah jendela dari array mutabel
++       `append(bytes)` menghitung hash seluruh `Data` imutabel. `append(array, start, count)`
++       menghitung hash `count` byte dari array mutabel mulai dari `start`, yang hanya memerlukan
++       akses baca ke array itu; implementasi bawaan menyalin jendelanya, dan akumulator checksum
++       meng-override-nya untuk membaca array di tempat, tanpa alokasi.
++   entry #digest   hasil sejauh ini, sebagai byte
++       Untuk checksum, nilai checksum sebagai byte big-endian: empat untuk `Crc32` dan
++       `Adler32`, delapan untuk `Crc64`. Apakah penambahan berikutnya boleh menyusul bergantung
++       pada implementasinya; akumulator checksum mengizinkannya, dan hasilnya lalu mencakup
++       setiap byte yang ditambahkan.
+
+@ 0 1 0 1a29ddcd1322b7981fed4d97b3d32479
++ entry .Crc32   checksum CRC-32 standar, sebagaimana dipakai oleh gzip, PNG, ZIP dan XZ
+
+% 1 1 0 07b93f4bb33efb8d0ab8a18c7e2b0492
+
+@ 0 5 0 1807e1f085d2cc4c14a29810e4868bee
++       CRC-32 terbalik dengan polinomial `0xedb88320`, yang nilai periksanya untuk `123456789`
++       adalah `0xcbf43926`. Sebagai tipe, ia adalah sebuah `Algorithm`, sehingga `digest[Crc32]`
++       menghitung checksum nilai apa pun yang dapat di-digest melalui gastronomy (di balik
++       `cryptoPermits.permitNonCryptographicHashes`). Sebagai objek, ia menawarkan `.checksum`
++       sekali jalan atas beberapa segmen dan `.Accumulator` yang berjalan.
+
+% 3 1 0 12b33af144aeab2805914a41616ec2a2
+
+% 4 1 0 1f0a50f10146b1a41836bf094365eacf
+
+% 0 1 0 09730c1324e280861b3abc366113ccb8
+
+% 0 1 0 132fe1dab4722ef304758c21df95b4af
+
+% 1 1 0 1eb818675efbec2511628e369b557482
+
+% 0 1 0 1e1e6b686953f98f04ad5fdba3943de7
+
+% 1 1 0 13b344d28194409a0aefd03e96de9463
+
+@ 0 2 0 0df8b77009221b340580259811c4a9f7
++       `.checksum` mengembalikan CRC sebagai `Int` bertanda, bit-bit yang ditulis format-format
++       itu; `Accumulator#value` mengembalikannya sebagai `Long` tak bertanda.
+
+% 0 1 0 0946697535422bcb185e30d11de5d009
+
+% 0 1 0 0ab39a9bad90bfe015364972cdd272e4
+
+@ 0 9 0 14625cdd5e9ecce606eb16e611250435
++   entry .table   tabel lookup 256 entri dari algoritma CRC-32 per byte
++       Sebuah `Array[Int]` beku, dihitung sekali, diindeks oleh byte rendah dari CRC berjalan
++       yang di-xor dengan byte input berikutnya.
++   entry .checksum   CRC-32 dari urutan segmen byte, yang diperlakukan sebagai satu stream, sebagai `Int`
++       Sebagaimana dibutuhkan chunk PNG dan entri ZIP: `Crc32.checksum(a, b)` sama dengan
++       checksum `a` yang diikuti `b`. Tanpa segmen, atau dengan segmen kosong, hasilnya 0.
++   entry .apply   CRC-32 berjalan yang baru, sebuah `Crc32.Accumulator`
++       Mengembalikan `Accumulator^` eksklusif; setiap checksum memerlukan miliknya sendiri.
++   entry .Accumulator   keadaan berjalan sebuah CRC-32, diumpankan secara inkremental, sebagai `Digestion`
+
+% 1 1 0 0d7ce50902b9316916bd111deebc9f37
+
+@ 0 5 0 0b647ca6240562e1029db3bee2189194
++         Sebuah `Digestion` mutabel yang `append`-nya, baik atas seluruh `Data` maupun atas
++         jendela array mutabel, sama-sama menjalankan loop native atas array di tempat, tanpa
++         salinan. `#update` adalah loop yang sama atas `scala.Array[Byte]` mentah, untuk kode
++         yang sudah memegangnya. `#value` membaca CRC sebagai bilangan tak bertanda dan `#digest`
++         sebagai empat byte big-endian; keduanya dapat dibaca kapan saja, dan penambahan dapat
++         berlanjut sesudahnya.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 1431880c979b543c01476a2c782ba8fc
+
+% 0 1 0 1c96497c2f8de588007aa9a3fb11dc0b
+
+% 0 1 0 16854cac5b767d3a1aa48968f4f92ba7
+
+% 0 1 0 18703ec35eec9b6c1da7fdd3fe5b5513
+
+% 0 1 0 0f14f047d495f70f10791e8f366f213a
+
+% 0 1 0 1fe558f0ac62820c017131c2b26fa031
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 6 0 048dc8c5ac001fc51e76ea03c08b2707
++     entry #update   mengumpankan `length` byte dari `scala.Array[Byte]` mentah mulai dari `index`
++         Loop primitif yang menjadi tujuan delegasi metode `append`; ia membaca array di tempat.
++     entry #reset    mengembalikan akumulator ke keadaan awalnya, CRC dari nol byte
++     entry #value    CRC-32 sejauh ini, sebagai `Long` tak bertanda dari 0 hingga 0xffffffff
++     entry #digest   CRC-32 sejauh ini, sebagai empat byte big-endian
++   entry #Bits   lebar checksum: `32`
+
+@ 0 1 0 0997ce01faafb32b163c0420c41da0ad
++ entry .Crc64   checksum CRC-64 dalam bentuk ECMA-182 yang dipakai XZ
+
+% 1 1 0 1fcd78db7cb07ebc0103beb8b3be1209
+
+@ 0 6 0 02890777ba4e4794143527f1b50baaec
++       CRC-64 terbalik dengan polinomial `0xc96c5795d7870f42`, yang nilai periksanya untuk
++       `123456789` adalah `0x995dc9bbdf1939fa`. Sebagai tipe, ia adalah sebuah `Algorithm`,
++       sehingga `digest[Crc64]` menghitung checksum nilai apa pun yang dapat di-digest — tetapi
++       hanya di bawah `providers.soundnessProvider`, karena JDK tidak memiliki CRC-64 dan
++       `providers.javaBaseProvider` tidak menawarkannya. Sebagai objek, ia membuat `.Accumulator`
++       yang berjalan.
+
+% 3 1 0 00585802d121cf6b0813689bf933f063
+
+% 4 1 0 146aca2d224db582053f14ac59ebff88
+
+% 0 1 0 1a663aafd06d1ba308f78348dccc82ec
+
+% 1 1 0 1deb6f14c17dfdc7049313dc3c1b5fc2
+
+% 0 1 0 03d96fb11737d5041f0f22ee7ce8299a
+
+% 1 1 0 0c87b46af899038c0e8eaa0e19622097
+
+@ 0 3 0 1ff6645938e8678c05654a064ee0ea40
++       Akumulatornya memakai slicing-by-eight, yang mengonsumsi delapan byte per langkah melalui
++       delapan lookup tabel yang independen, tiga hingga empat kali lebih cepat daripada loop per
++       byte dan secepat implementasi xz-java.
+
+% 1 1 0 12b7169b875944181536ea3272b01e90
+
+@ 0 7 0 0d7028a3fe1b69800fb4944b03181624
++   entry .table   delapan tabel slicing CRC-64 berisi 256 entri, diratakan menjadi satu array
++       Sebuah `Array[Long]` beku berisi 2048 entri: `table(n)` untuk `n` di bawah 256 adalah tabel
++       per byte yang klasik, dan `table(k*256 + n)` melipat sebuah byte yang berada `k` posisi
++       lebih jauh ke dalam word delapan byte.
++   entry .apply   CRC-64 berjalan yang baru, sebuah `Crc64.Accumulator`
++       Mengembalikan `Accumulator^` eksklusif; setiap checksum memerlukan miliknya sendiri.
++   entry .Accumulator   keadaan berjalan sebuah CRC-64, diumpankan secara inkremental, sebagai `Digestion`
+
+% 1 1 0 1e8acaf1cb74a7761d65985061011dca
+
+@ 0 10 0 02973516c349fb140672c7380fd709cc
++         Sebuah `Digestion` mutabel yang `append`-nya membaca input di tempat, delapan byte
++         sekaligus dengan ekor per byte, sehingga input yang tersegmentasi menghasilkan checksum
++         yang sama dengan keseluruhannya pada setiap perataan. `#value` membaca CRC sebagai `Long`
++         dan `#digest` sebagai delapan byte big-endian; keduanya dapat dibaca kapan saja, dan
++         penambahan dapat berlanjut.
++     entry #update   mengumpankan `length` byte dari `scala.Array[Byte]` mentah mulai dari `index`
++         Loop primitif yang menjadi tujuan delegasi metode `append`; ia membaca array di tempat.
++     entry #reset    mengembalikan akumulator ke keadaan awalnya, CRC dari nol byte
++     entry #value    CRC-64 sejauh ini, sebagai `Long`: 0 untuk nol byte
++     entry #digest   CRC-64 sejauh ini, sebagai delapan byte big-endian
++   entry #Bits   lebar checksum: `64`
+
+@ 0 1 0 1b9a549dc18fc3b517bf919da1878f72
++ entry .Adler32   checksum Adler-32, sebagaimana dipakai oleh wrapper zlib
+
+% 1 1 0 17b8f3c34ff6c08b021f85a5d676359a
+
+@ 0 6 0 19960a06886d01d808497af66cc5cbc7
++       Adler-32: dua jumlah berjalan modulo 65521, bilangan prima terbesar di bawah 65536, yang
++       digabung sebagai `s2 << 16 | s1`. Nilai periksanya untuk `123456789` adalah `0x091e01de`,
++       dan checksum dari nol byte adalah 1. Sebagai tipe, ia adalah sebuah `Algorithm`, sehingga
++       `digest[Adler32]` menghitung checksum nilai apa pun yang dapat di-digest melalui
++       gastronomy (di balik `cryptoPermits.permitNonCryptographicHashes`). Sebagai objek, ia
++       membuat `.Accumulator` yang berjalan.
+
+% 3 1 0 1403026d068616640395620618269d9f
+
+% 4 1 0 004bb23588b3052202c8d2cc683283a9
+
+% 0 1 0 1f4590c678ffa99907a0a6f65946af74
+
+% 0 1 0 026e5e79dff0956f16ec2c8dc1ef3659
+
+% 0 1 0 0ad9c65688b790041a8983dbed64f764
+
+% 1 1 0 15139e0de5fcb0d9043170fe09213cfe
+
+% 1 1 0 16ae23c91f9724981af182a3a1c61f27
+
+@ 0 3 0 1ad5f8667c5c001611f0f9d8227df1b2
++   entry .apply   Adler-32 berjalan yang baru, sebuah `Adler32.Accumulator`
++       Mengembalikan `Accumulator^` eksklusif; setiap checksum memerlukan miliknya sendiri.
++   entry .Accumulator   keadaan berjalan sebuah Adler-32, diumpankan secara inkremental, sebagai `Digestion`
+
+% 1 1 0 179b795297c49c4e067c1025155d5db1
+
+@ 0 9 0 0d3706fe4d0975801924ed44755057b0
++         Sebuah `Digestion` mutabel yang `append`-nya membaca input di tempat. `#value` membaca
++         checksum sebagai `Long` dan `#digest` sebagai empat byte big-endian; keduanya dapat
++         dibaca kapan saja, dan penambahan dapat berlanjut.
++     entry #update   mengumpankan `length` byte dari `scala.Array[Byte]` mentah mulai dari `index`
++         Loop primitif yang menjadi tujuan delegasi metode `append`; ia membaca array di tempat.
++     entry #reset    mengembalikan akumulator ke keadaan awalnya, yang nilainya 1
++     entry #value    Adler-32 sejauh ini, sebagai `Long`: 1 untuk nol byte
++     entry #digest   Adler-32 sejauh ini, sebagai empat byte big-endian
++   entry #Bits   lebar checksum: `32`

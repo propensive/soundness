@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 0187173ad76c8a53104b2ea57abaef8f
++ Sebagian keadaan asing hanya boleh disentuh dari satu thread: kompiler beserta konteksnya adalah
++ contoh yang lazim. `Lane` adalah satu thread yang diserahi pekerjaan, dan yang mengerjakan
++ pekerjaan itu satu blok demi satu blok, dalam urutan pengirimannya. `submit` memberikan `Task`
++ biasa atas hasil blok itu, sehingga ia ditunggu, dibatalkan, dan disupervisi seperti tugas
++ lainnya, tugas mana pun yang mengirimkannya:

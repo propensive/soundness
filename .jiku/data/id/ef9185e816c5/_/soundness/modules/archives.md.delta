@@ -1,0 +1,16 @@
+jiku 2 language
+
+% 0 1 0 1bc128afd88bb77b0cdc409553647a1f
+
+@ 0 3 0 0ad188cc2b4eadbe1bdb745d39a27cf1
++ Path sebuah entri adalah `Path on Zip`, yang relatif terhadap akar arsip. Ia ditulis dari akar
++ itu, sebagai `% / "hello.txt"`, dan baik literal maupun teks yang didekode tidak dapat menyebut
++ path absolut, atau naik melampaui akar dengan `..`.
+
+% 0 1 0 143a58d6a1af90b11198045684cc65b9
+
+% 0 1 0 09c8a9923d523721092e9544db793d38
+
+% 0 1 0 16aae94ccb9929f3017b5f59e0df3c11
+
+% 0 1 0 152766c6f4eaa2920adfb6348b04d351

@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 2 0 157a3a44b6f07b3214a91645500dd5a3
++ Selesai bila: modulnya dirilis bersama tes, halaman galat, dan topik `doc/soundness/modules/`, dan berhasil
++ melakukan round-trip pada vektor contoh RFC 7515/7516.
+
+@ 0 2 0 127cb5949af86617091c53779bd8b0f3
++ Selesai bila: modulnya dirilis bersama tes, halaman galat, dan topik `doc/soundness/modules/`, dan lolos suite
++ kepatuhan TOML standar.
+
+@ 0 2 0 0242546bb2e491fe01ce6eb76fd4fb16
++ Selesai bila: modulnya dirilis bersama tes, halaman galat, dan topik `doc/soundness/modules/`, dan seremoni
++ registrasi-dan-asersi yang diskripkan lolos terhadap authenticator referensi.
+
+@ 0 2 0 0fa92f02db91bc5c0ffba1a2a59e6cd3
++ Selesai bila: modulnya dirilis bersama tes, halaman galat, dan topik `doc/soundness/modules/`, dan dapat
++ berinteroperasi dengan server dan klien HTTP/3 referensi.
+
+@ 0 2 0 128a7f59440161e006b6ecc0692efdcb
++ Selesai bila: modulnya dirilis bersama tes, halaman galat, dan topik `doc/soundness/modules/`, dan sesi yang
++ diskripkan lolos terhadap server IMAP referensi.

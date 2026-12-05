@@ -1,0 +1,116 @@
+jiku 2 language
+
+@ 0 9 0 054c470753a832781edc651fc0521bc2
++     Arsip adalah data. Sebuah `Tarfile` adalah `List` berisi `Tar.Entry` — berkas, direktori, tautan
++     keras atau simbolik, perangkat, FIFO, atau berkas sparse, masing-masing dengan mode Unix,
++     pemilik, dan stempel waktunya sebagai nilai bertipe — dan sebuah `Arfile` adalah `List` berisi
++     anggota `Ar.Entry`. Masing-masing di-stream sebagai byte melalui given `Streamable`, sehingga
++     menulisnya ke disk sama dengan menulis nilai lain mana pun, dan sebuah `Tarfile` dikompresi
++     dengan `gzip`, `zlib`, atau `deflate`. Nama sebuah entri adalah `Tar.Ref`, path `Relative on
++     Tar` yang tidak dapat absolut atau naik melampaui akar arsip, sehingga entri yang berniat jahat
++     gagal diurai alih-alih lolos keluar saat ekstraksi. Body sebuah entri adalah `Archive.Body`:
++     chunk yang ditarik secara lazy dari sumber dan dimemoisasi, sehingga arsip sebesar apa pun
++     dibaca entri demi entri tanpa diwujudkan seluruhnya di memori.
+
+@ 0 6 0 06c34c4ecfda24630c479190f31da40f
++     entry #Self   receiver: `Data`
++     entry #Form   format yang dipilih: `Tar`
++     entry #Operand   tipe flag: `Tar.Flag`
++     entry #Result   handle yang dipinjamkan ke blok: `Tar.Handle`
++     entry #open   mengurai data sebagai arsip dan menjalankan blok dengan sebuah `Tar.Handle`
++   entry .Header   header USTAR 512 byte, sebagai irisan field mentah, beserta dekoder untuk field-fieldnya
+
+@ 0 43 0 1915b6fb8a4449d01ffb55b6b96fd55d
++         Sebuah `Tar.Header` memuat enam belas field dari blok header USTAR sebagai irisan `Data`
++         yang belum didekode — tidak ada yang ditafsirkan dalam case class itu — dan objek
++         pendampingnya memuat dekoder yang diterapkan pembaca pada field-field itu: `.parse`
++         mengiris sebuah blok, `.verifyChecksum` memeriksanya, `.decodeOctal` membaca field
++         numerik, `.decodeNulText` membaca field teks yang diakhiri NUL, dan `.isZeroBlock` mengenali
++         penanda akhir arsip. Ini adalah alat milik pembaca sendiri, publik untuk program yang harus
++         memeriksa atau memperbaiki arsip pada tingkat blok; program yang membaca entri menggunakan
++         `Tarfile.read`.
++     entry .blockSize   ukuran sebuah blok tar, dan sebuah header: 512 byte
++     entry .checksumOffset   posisi awal field checksum dalam header: byte 148
++     entry .checksumLength   panjang field checksum: 8 byte
++     entry .parse   mengiris blok 512 byte menjadi sebuah `Tar.Header`
++         Blok yang lebih pendek dari `.blockSize` memunculkan `Tar.Error` dengan alasan
++         `TruncatedStream` lalu diiris sebisanya, dengan flag tipe yang hilang dibaca sebagai berkas
++         biasa.
++     entry .verifyChecksum   memeriksa checksum yang tercatat dalam blok header terhadap jumlah byte-nya
++         Penjumlahan memperlakukan delapan byte checksum sebagai spasi, sebagaimana ditetapkan
++         format; ketidakcocokan memunculkan `Tar.Error` dengan alasan `BadChecksum`, yang membawa
++         kedua nilai. Blok yang gagal dalam checksum tidak dapat dipercaya untuk apa pun, termasuk
++         ukuran yang menentukan letak header berikutnya, sehingga pembaca mengakhiri penelusuran di
++         titik itu alih-alih menghasilkan rentetan galat dari byte yang rusak.
++     entry .decodeOctal   field numerik: spasi di awal yang opsional, digit oktal, lalu NUL atau spasi
++         Mengembalikan nilainya sebagai `U32`. Field tanpa digit, atau dengan terminator selain NUL
++         atau spasi, memunculkan `Tar.Error` dengan alasan `BadOctal`, dengan menyebut field itu.
++     entry .decodeNulText   field teks, hingga byte NUL pertamanya, sebagai UTF-8
++     entry .isZeroBlock   apakah sebuah blok seluruhnya nol: penanda akhir arsip
++     entry #name   100 byte pertama dari nama entri
++     entry #mode   bit izin akses, oktal
++     entry #uid   id numerik pemilik, oktal
++     entry #gid   id numerik grup, oktal
++     entry #size   ukuran entri dalam byte, oktal
++     entry #mtime   waktu modifikasi dalam detik sejak epoch, oktal
++     entry #checksum   checksum header, oktal
++     entry #typeFlag   satu byte yang menyatakan jenis entri ini
++         Byte yang dihasilkan pengodean sebuah `TypeFlag`: `'0'` atau NUL untuk berkas, `'5'` untuk
++         direktori, `'2'` untuk tautan simbolik, `'x'` untuk header pax extended, dan seterusnya.
++     entry #linkName   100 byte pertama dari target sebuah tautan
++     entry #magic   enam byte yang seharusnya berbunyi `ustar` dan NUL
++     entry #version   dua byte yang seharusnya berbunyi `00`
++     entry #uname   nama pemilik, hingga 32 byte
++     entry #gname   nama grup, hingga 32 byte
++     entry #devMajor   nomor mayor entri perangkat, oktal
++     entry #devMinor   nomor minor entri perangkat, oktal
++     entry #prefix   prefiks USTAR: hingga 155 byte yang digabung di depan `#name` dengan `/`
++   entry .Entry   entri arsip tar: berkas, direktori, tautan, perangkat, FIFO, berkas sparse, atau blok metadata
+
+@ 0 6 0 0137dc3c962b8e2b00bb79c1c61b341b
++         `Tar.Entry` adalah enum dari jenis-jenis entri yang disimpan format ini, masing-masing
++         berupa case class yang membawa metadata Unix yang memang hendak dipertahankan format ini:
++         `path` (sebuah `Tar.Ref`), `mode` (sebuah `UnixMode`), `user` (sebuah `UnixUser`), `group`
++         (sebuah `UnixGroup`), dan `mtime` (detik sejak epoch, sebagai `U32`), serta map `pax` berisi
++         rekaman header extended apa pun di luar rekaman struktural (`path`, `linkpath`, `uname`, dan
++         `gname`, yang dilebur ke dalam field yang ditimpanya), seperti `atime`, `ctime`, atau
++         `mtime` subdetik.
+
+@ 0 6 0 18299665205a2e2601715c9fb93e86a5
++         Metode-metode milik entri itu sendiri memberikan bentuk terserialisasinya: `#header` adalah
++         header USTAR 512 byte-nya, `#dataBlocks` adalah payload-nya yang dipecah ulang menjadi blok
++         512 byte, dan `#serialize` adalah keduanya bersama-sama. Nama atau target tautan yang lebih
++         panjang dari 100 byte, atau nama pemilik atau grup yang lebih panjang dari 32, tidak muat di
++         header: `Tarfile` menulis nilai lengkapnya dalam header pax atau blok nama panjang GNU
++         sebelum entri itu, sesuai `LongNameFormat`-nya, dan field header memuat prefiks yang
++         terpotong.
+
+@ 0 6 0 145db4d04fe771660fd62171e1b433ad
++     entry .apply   entri berkas, dicap dengan waktu saat ini, sebagaimana dinyatakan `Timekeeper` dalam cakupan
++         `Tar.Entry(name, data, mode, user, group)` membuat sebuah `File` dari apa pun yang
++         `Streamable by Data` — `Data`, `Text` dalam sebuah codepage, sebuah `Stream` — yang dibaca
++         ke dalam `Archive.Body` dan dimemoisasi. Mode bawaannya adalah `UnixMode()` (`rw-r--r--`),
++         pemilik dan grup ber-id `0`, dan waktu modifikasi adalah saat pemanggilan. Untuk stempel
++         waktu yang tetap, sebagaimana dibutuhkan arsip yang dapat direproduksi, gunakan `.at`.
+
+@ 0 6 0 01ed9e15fd4df2140bfc22bce18c680d
++       Pembacaan berjalan ke arah sebaliknya: `.read` mengurai entri secara malas dari stream byte
++       apa pun, dan `.from` membaca seluruh arsip kembali menjadi sebuah `Tarfile`, yang
++       diserialisasi ulang dengan entri-entri yang sama. Sebuah `Tarfile` juga dihasilkan oleh
++       `directory.archive[Tar]()`, dan dibongkar ke sistem berkas dengan `extractTo` (dalam
++       `bitumen.jvm`). Tar mengizinkan nama ganda, dengan entri yang belakangan menggantikan yang
++       lebih awal saat ekstraksi, sehingga tidak ada yang diperiksa saat sebuah list dibangun.
+
+@ 0 12 0 1d850421498641f40b798f9241b9c3a4
++   entry .zeroBlock   blok berisi 512 byte nol: dua di antaranya mengakhiri setiap arsip
++   entry .streamable   men-stream sebuah `Tarfile` sebagai blok-blok tar-nya: `tarfile.source[Data]`, `path.write(tarfile)`
++       Given yang menjadikan `Tarfile` `Streamable by Data over Credit`, dalam cakupan implisit.
++       Stream-nya adalah pembuka setiap entri (blok pax atau nama panjang GNU, sebagaimana
++       dibutuhkan `longNameFormat`), header dan payload ber-padding, lalu dua blok nol; body setiap
++       entri dibuka ketika stream mencapainya.
++   entry .read   mengurai stream byte sebagai entri tar, secara malas, satu entri per langkah
++       `Tarfile.read(stream)` mengembalikan `Iterator[Tar.Entry]^` yang mengurai langsung dari
++       stream saat ia maju, menyerap batas chunk apa pun yang dibawa stream: arsip tidak pernah
++       diwujudkan seluruhnya. Ia mengonsumsi stream — kepemilikan stream berpindah ke iterator —
++       dan memerlukan `Tactic[Tar.Error]`. Arsip terkompresi adalah stream yang didekompresi dan
++       dibaca dengan cara yang sama: `Tarfile.read(stream.decompress[Gzip])`.

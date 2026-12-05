@@ -1,0 +1,58 @@
+jiku 2 language
+
+% 0 1 0 0f9f7606100f273e166695bc9dbb2a10
+
+@ 0 2 0 1150a678e12de40b1108079fd587f3ad
++   baseline  1669 loop while, 993 readUnchecked, 514 charAt di inti lib (2026-10-21, setelah #2274 menjadikan Array beku satu-satunya array imutabel; 1606, 476, 507 pada 2026-09-25)
++   criterion  tidak ada koleksi yang mengekspos apply berindeks parsial (issue #1666); setiap while yang tersisa adalah bentuk yang disahkan doc/work/standards/loops.md, dengan komentar yang menyebutkan invariannya
+
+@ 0 1 0 00b880a91082413204e9196c41d2f096
++   criterion  doc/work/standards/capabilities.md ada, mendefinisikan setiap tag yang dikenali sensus, dan bagian-bagian resep di rep/DECISIONS.md menautkannya
+
+@ 0 2 0 0dc0dcbd00f7c47016ed4ce89be1e923
++   baseline  104 dari 145 baris dibangun untuk JavaScript, 108 untuk Native, 34 pengecualian JavaScript beserta alasannya; etc/check-compatibility.py membangkitkan ulang dan memeriksa berkas itu dalam make build (2026-10-21; 101 dari 144 pada 2026-09-25; 94 dari 132 pada 2026-08-01)
++   criterion  CI membangkitkan ulang etc/compatibility.tsv, gagal jika ada divergensi, dan tidak ada pengecualian tanpa alasan
+
+@ 0 1 0 1d5dac460d0144ed0e9ce85ab7f751a9
++   criterion  setiap alasan pengecualian di etc/compatibility.tsv bersifat inheren; pemeriksaan kosakata alasan menegakkannya di CI
+
+@ 0 2 0 173a4b08b8f1520e09515e59d4878c6f
++   baseline  4 nama yang diganti masih di tingkat teratas; 61 keluarga prefiks dengan 210 nama ditambah 216 nama tunggal terdaftar (2026-09-25)
++   criterion  tabel penggantian nama di etc/api-nesting-proposal.md diterapkan sepenuhnya, dan bagian 'Remaining names by prefix family' di etc/api-reduction-candidates.md tidak mendaftar nama apa pun di luar 'Reviewed items which should not be moved'
+
+@ 0 2 0 0675b33ae36d6a561117a05e02987c2d
++   baseline  3 singkatan C2 terdaftar (2026-09-25)
++   criterion  bagian C2 di etc/api-reduction-candidates.md kosong (C3 dan C3b telah digantikan oleh etc/api-nesting-proposal.md dan ditutup bersamanya)
+
+@ 0 1 0 06c6c31327182c871e92b37f5e2c26af
++   criterion  etc/api-reduction-candidates.md tidak ada lagi
+
+@ 0 2 0 0051b6e0c43f7f740580661bc8f6c07d
++   baseline  0 nama diekspor oleh dua pustaka; 19 dari 22 baris R8 berkeyakinan tinggi selesai; Tag/Renderable masih @unexported (2026-11-12, kemudian; 6 nama, 2 homonim @unexported, ~110 kandidat R8 lebih awal pada hari yang sama)
++   criterion  tidak ada nama yang diekspor oleh lebih dari satu pustaka, tidak ada @unexported yang menghindari bentrokan, dan setiap baris tabel R8 di etc/api-nesting-proposal.md diterapkan atau ditinjau-dan-dipertahankan
+
+% 0 1 0 131794d631e522870773aff16ae8aac7
+
+@ 0 2 0 07a6b381d30a92cb023b924906e9d974
++   baseline  101 topik di doc/work/soundness/modules/; 145 dari 145 pustaka tercakup (2026-10-21; 1 dari 144 tidak tercakup pada 2026-09-25; 91 topik dan 35 tidak tercakup pada 2026-08-01)
++   criterion  python3 etc/check-doc-coverage.py melaporkan setiap pustaka tercakup dan keluar dengan 0
+
+@ 0 2 0 1154d170629482bb139ba48e21c12602
++   baseline  suite DAP yang diskrip berhenti di breakpoint, melangkah, dan memeriksa nilai melalui instans Inspectable-nya; topik doc/work/soundness/modules/debugging.md (2026-10-21; objek diperiksa sebagai nama kelas JVM dan tidak ada topik pada 2026-09-25)
++   criterion  sesi DAP yang diskrip (breakpoint, langkah, pemeriksaan dengan nilai yang disajikan Soundness) lulus terhadap aplikasi yang sedang berjalan di CI
+
+@ 0 2 0 07448ba163d12a581789fe21f1724c6c
++   baseline  doc/work/migration.md dan 0.65.0.md–0.73.0.md ada; direktif migrasi di etc/release menjadi gerbang rilis; tidak ada pemeriksaan pull request (2026-10-21; catatan hingga 0.68.0 pada 2026-09-25)
++   criterion  doc/work/migration.md ada; rilis (direktif migrasi di etc/release) menolak membuat tag tanpa doc/work/migration/<version>.md; sebuah pemeriksaan CI menggagalkan setiap pull request yang mengubah lib/**/src tanpa menyentuh doc/work/migration/<version>.md yang belum dirilis
+
+@ 0 2 0 196b66a1e2f12f001fec8234a42c1ee3
++   baseline  lib/reliquary (7387 baris) ditambah anthology.lira, degustation.lira, mandible.lira, xenophile.lira beserta tes-tesnya (2026-09-25)
++   criterion  lib/reliquary tidak ada, tidak ada direktori lib/*/src/lira yang tersisa, dan build.mill, etc/, serta doc/work/soundness/modules tidak menyebut reliquary
+
+@ 0 3 0 1022043b4940d100089e5ec885e64e12
++   status done
++   done  #2530 (2026-11-20)
++   baseline  lib/sigillate: Jws, Jwe, Jwk, dan Jwt, dengan komponen `http` dan `server`; 95 tes, yang mengambil vektornya dari RFC 7515 §A.1–A.7, RFC 7516 §A.1–A.5, RFC 7517, RFC 7638, dan RFC 8037; `↯/s.147.1`; doc/work/soundness/modules/jose.md (2026-11-20)
+
+@ 0 1 0 0b21a7d8349a92fd16fa9db438708eef
++   baseline  lib/chatelaine: WebAuthn.registration/register dan authentication/authenticate, atestasi `none` dan `packed`, dengan komponen `server`; seremoni registrasi dan autentikasi dari vektor tes spesifikasi W3C (§16.2–16.11) lulus, demikian pula seremoni yang diskrip terhadap autentikator perangkat lunak di kode sumber tes; belum ada autentikator virtual peramban yang digerakkan; `↯/s.148.1`; doc/work/soundness/modules/webauthn.md (2026-11-20)

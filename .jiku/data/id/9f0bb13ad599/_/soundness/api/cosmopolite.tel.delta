@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 8 0 107b358d0629d709038c662ccb2b3bd8
++   entry .encodable   menulis locale sebagai kode bahasanya, seperti `t"fr"`
++   entry .inspectable   tampilan debug sebuah locale, sebagai `Locale(fr)`
++       Bentuk konstruktor, agar tidak tertukar dengan kode polos yang ditulis `.encodable`.
++   entry .decodable   membaca locale dari kode bahasa, dengan fallback ke bahasa Inggris
++       Didekode menjadi `Locale[en & pl & fr & de & es]`: `t"pl"`, `t"fr"`, `t"de"` dan `t"es"`
++       adalah bahasanya masing-masing, dalam huruf besar maupun kecil dan dengan subtag wilayah
++       apa pun diabaikan, sehingga `t"FR"`, `t"fr-CA"` dan `t"fr_CA"` semuanya bahasa Prancis.
++       Teks lain apa pun diam-diam menjadi `en`.
++   entry #language   bahasa yang dipakai locale ini

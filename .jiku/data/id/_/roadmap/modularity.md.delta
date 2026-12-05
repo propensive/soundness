@@ -1,0 +1,1419 @@
+jiku 2 language
+
+@ 0 1 0 1c0bf6953362d69700309eb01b8f5d56
++ # Batas modul
+
+@ 0 9 0 12ff44dbb5898e6b07601783c5b7f228
++ Soundness memiliki 134 pustaka, dan masing-masing dimaksudkan untuk memiliki satu tujuan yang dapat
++ dinamai. Seiring tumbuhnya modul-modul itu, masing-masing menumpuk kode yang dulu dibutuhkan agar
++ dapat dikompilasi tetapi kini tidak lagi termasuk di dalamnya, dan graf dependensi mencatat
++ penumpukan itu: jalur kritis build memiliki kedalaman sembilan belas modul, framework tes berada di
++ dalam closure pustaka satuan, dan algoritme yang sama — CRC-32, pengodean Huffman kanonis, varint,
++ I/O tingkat bit — diimplementasikan di hingga enam tempat. Jalur ini (issue #1640) memulihkan
++ batas-batasnya: setiap modul menyatakan tujuannya dan hanya memuat kode yang melayani tujuan itu;
++ pengulangan dihapus; dependensi keras diputus dengan antarmuka typeclass bergaya anticipation atau
++ submodul integrasi di mana pun antarmuka ringan sudah memadai; dan build menjadi lebih dangkal dan
++ lebih lebar.
+
+@ 0 5 0 0d533d15e455afc3014c61e4691fc553
++ Batasan yang berlaku di sepanjang jalur ini adalah bahwa **semantik dan perilaku tidak berubah**.
++ Kode boleh ditulis ulang, dipindahkan, dipecah, dan digabungkan, tetapi setiap tahap harus
++ membiarkan perilaku yang dapat diamati tetap identik, lolos `make attest` secara mandiri, dan
++ menjaga benchmark tetap dapat dikompilasi (`make build`). Dokumen ini dihasilkan dari audit penuh
++ atas basis kode (2026-08); rujukan berkas dan baris adalah cuplikan dari audit itu dan harus
++ diverifikasi ulang pada saat implementasi.
+
+@ 0 1 0 0c0d9dd5db7d32ca0190c6fa32c2b6a2
++ Butir-butir jalur ini, beserta horizon dan dependensi kerasnya; [`status.tel`](status.tel) mencatat posisi masing-masing:
+
+% 2 1 0 1a49486c3b4d2d2d15f5c2c51b85eebd
+
+@ 0 2 0 19713a418b5f653b07d58e9a0583f064
++ column  Butir
++ column  Judul
+
+% 0 1 0 1d660ee4e7a7cab803a3c88e3fac2fde
+
+@ 0 11 0 0d718bf8cfd7484c09729d24957fd801
++ column  Membutuhkan
++ row  mod-1  sisi mati dan kode mati  dekat
++ row  mod-2  submodul integrasi satu given  dekat
++ row  mod-3  pemecahan modul  dekat → menengah
++ row  mod-4  pemecahan per codec dan per format  menengah
++ row  mod-5  deduplikasi algoritme  menengah  mod-4
++ row  mod-6  kernel derivasi staged  menengah → jauh
++ row  mod-7  tujuan tambahan  jauh
++ row  mod-8  sisi mati, putaran kedua — dan kesalahan deklarasi yang disembunyikannya  dekat
++ row  mod-9  kepala jalur kritis  dekat
++ row  mod-10  given tulang punggung  dekat
+
+% 1 1 0 05a4b136286d643f1087d589f9b9043e
+
+@ 0 1 0 03a72508a020fb7e0ebf064262aeb8c9
++ ## Garis dasar yang terukur (2026-08)
+
+@ 0 1 0 1de97e98f9dd81521be0ee8cbebb61af
++ Jalur kritisnya memiliki kedalaman 19 modul: exegesis → obligatory.json → jacinta.schema →
+
+% 0 1 0 1b334e0e4a87f93000102b7c3baad291
+
+% 0 1 0 0abb5c7ac57337d21f9e195d204c4df6
+
+% 0 1 0 0656e890707d9da70ae3ea0bf1fd614d
+
+@ 0 1 0 1d2f4254db8247871568d578de803452
++ Modul dengan fan-in tertinggi:
+
+% 2 1 0 073dfa29635d719f1473e2defc7ab331
+
+@ 0 2 0 1862e1fc01e90c601b205da056fd96a7
++ column  Modul
++ column  Dependen
+
+% 0 1 0 082e5e636ca340fd16ba4ef8ad3c1a8c
+
+% 0 1 0 003d37829c3fedad17628f30c4a928c5
+
+% 0 1 0 0fe2d0d6b9ceb10305f4c42a0b50186e
+
+% 0 1 0 101d8748017db18613d9499338894c96
+
+% 0 1 0 12d8d49bb4e9f8380515adf30c770f9b
+
+% 0 1 0 0f6febac77fc99211a5090d1666aeb41
+
+% 0 1 0 067dcff5451e8bbe01e446c461e31eac
+
+% 1 1 0 02446483d23aeded1cbda7a93cccd3b8
+
+@ 0 1 0 065dd3ac45d21d2c0cf88cfb8f6bb2ec
++ Modul terbesar:
+
+% 2 1 0 1d1c901a2cfe880d1176e91c82d17ee6
+
+@ 0 3 0 1613e10c086d1209047362f879d40508
++ column  Modul
++ column  Baris
++ column  Dependensi
+
+% 0 1 0 07178ad1a998d69c0d3694aed2c685cb
+
+% 0 1 0 1119539066f94d381442a57071eef21a
+
+% 0 1 0 023b994d758a5245069c2514cac89dee
+
+% 0 1 0 0ed674ac14092ff61bf066c717d642c7
+
+% 0 1 0 0e285cb81088a8320487c9ad06c1ffd9
+
+% 0 1 0 12ff1a36c13343ab04d3f85e4318a99c
+
+% 0 1 0 0a9e9496e4ea18ce042fe343f1f146d3
+
+% 0 1 0 1e2552998794e4aa1c4caa2b24a9e320
+
+% 1 1 0 077d66b92bdc656f02df94146f3c238c
+
+@ 0 1 0 13a1100292722ac61fd153e7b35cebc0
++ ## Mekanisme yang berlaku untuk setiap tahap
+
+@ 0 26 0 1c5c77fe7604294a1b4f3905cb5ae4bf
++ - Komponen baru berarti: sebuah objek `build.mill`, sebuah direktori `lib/<name>/src/<sub>/`,
++   sebuah berkas ekspor `soundness_<lib>_<sub>.scala`, dan keanggotaan dalam **tepat satu** bundel;
++   `./mill groupCheck.validate` menegakkan hal ini. Pustaka baru juga membutuhkan entri
++   `allLibraries`. Sejak #1744, bundel adalah satuan publikasi dan setiap bundel menurunkan
++   dependensi POM-nya dari closure-nya, sehingga komponen yang tidak berada dalam bundel mana pun
++   sama sekali tidak dipublikasikan, dan komponen yang berada dalam dua bundel dikemas dua kali;
++   `groupCheck.excluded` tidak lagi mendaftarkan modul antarmuka, dan hanya memuat tiga plugin
++   kompiler mandiri. Utamakan bundel yang sudah memiliki komponen-komponen saudaranya (semua
++   `anticipation.*` berada di `base`), dan periksa bahwa sisi lintas bundel yang baru adalah sisi
++   yang sudah ada dalam graf.
++ - Ketika sebuah definisi berpindah antarkomponen, barisnya di berkas ekspor `soundness_*.scala` yang
++   lama harus dihapus **dalam commit yang sama** — ekspor tingkat atas yang terduplikasi
++   diselesaikan secara diam-diam menurut urutan classpath.
++ - Flag `scalaJs`/`scalaNative` harus sesuai dengan closure dependensi yang baru. Memisahkan ekor
++   yang khusus JVM dari sebuah modul dapat membuat sisanya *memperoleh* platform (misalnya
++   facsimile.core dapat membuang `scalaJs = false` begitu lapisan sistem berkasnya dipisahkan);
++   perolehan seperti itu mengubah agregat `soundness.js`/`soundness.native` dan dilakukan dengan
++   sengaja.
++ - Komponen `*.wasi` (turbulence.wasi, capricious.wasi, …) menyediakan backend alternatif;
++   setiap restrukturisasi Stdio atau entropi harus menargetkan ulang komponen-komponen itu dan
++   menjaga `soundness.wasi` tetap hijau.
++ - `bench.model` bergantung pada keenam modul `*.staged`, dan benchmark tidak terlihat oleh
++   `soundness.all`; jalankan `make build` setelah setiap tahap.
++ - Given yang dipindahkan keluar dari objek pendamping meninggalkan cakupan implisit, sehingga
++   memerlukan penyisiran impor di hilir; given yang dipindahkan *ke dalam* pendamping tipe
++   subjeknya kembali masuk ke cakupan implisit (lebih disukai untuk pembalikan sisi — tidak perlu
++   penyisiran).
++ - Verifikasi per tahap: `make attest` dan `make build`; tahap yang menyentuh derivasi staged atau
++   parser format juga menjalankan `make bench` untuk format yang terdampak — kesetaraan performa
++   adalah bagian dari pelestarian perilaku.
+
+@ 0 1 0 0aa20f1db19802d60be28005779a1ca9
++ ## Koreksi yang ditetapkan selama audit
+
+@ 0 14 0 0721b74f599bb4721e9dca72fec4cf72
++ 1. "cordillera" adalah sebuah paket di dalam `telekinesis.http2`, bukan pustaka; butir deduplikasi
++    yang mengutipnya adalah butir telekinesis.http2. Paket itu sejak itu telah diganti namanya
++    menjadi `telekinesis`, sehingga perbedaan itu tidak lagi muncul.
++ 2. murmuration baru setengah terpasang: terdaftar di `groupCheck.disabledLibraries` dan tidak ada
++    di `allLibraries`, padahal `rudiments.core` sudah bergantung pada `murmuration.core`. Setiap
++    pemindahan ke murmuration memerlukan keputusan pendaftaran terlebih dahulu.
++ 3. scintillate menurunkan ulang deteksi chunked-transfer dua kali dengan perbedaan laten
++    (`== t"chunked"` vs `.contains(t"chunked")`); konsolidasi penguraian header harus
++    mempertahankan hal ini bug demi bug atau memperbaikinya dengan persetujuan eksplisit.
++ 4. `screenshot(): Raster in Png` milik tarantula adalah API publik; pemutusan hallucination
++    mempertahankan metode yang mendekode (dalam submodul integrasi) dan menambahkan varian `Data`
++    mentah — tipe kembalian yang ada tidak pernah berubah.
++ 5. gossamer benar-benar memakai kaleidoscope tetapi hanya menjangkaunya secara transitif;
++    dependensi itu harus dideklarasikan ketika dependensi yang mati dibuang.
+
+@ 0 1 0 1c289e99c8bd54ef10ef66aba138d1de
++ ## mod-1: sisi mati dan kode mati
+
+@ 2 2 0 05cd6a40c6af8e3618fc57699a3f3ce2
++ Horizon: dekat
++ Selesai: #1746 (2026-08-08)
+
+@ 0 2 0 0b19bf840edf850f050376f9193f5cb9
++ Sisi build yang ada tetapi tidak dipakai, dan tipe antarmuka yang tidak dikonsumsi apa pun. Satu
++ PR, tanpa perpindahan kode selain penghapusan:
+
+@ 0 9 0 06d8692cb3aa9baf1a495db404c119f4
++ - fulminate.core: `anticipation.http` → `anticipation.text` (http tidak dipakai; dependensi itu
++   ada hanya untuk menjangkau text secara transitif — dan karena fan-in fulminate secara efektif
++   adalah seluruh repositori, hal ini menghapus anticipation.codec/generic dari closure minimum
++   global).
++ - urticose.url: buang `anticipation.html`. xylophone.core: `urticose.core` pindah ke
++   xylophone.test. gossamer.core: buang mercator (khusus tes) dan contextual (interpolator `t"…"`
++   adalah makro polos), deklarasikan kaleidoscope. turbulence.core: buang stenography.
++   rudiments.core: buang `anticipation.http` (sekalian verifikasi `anticipation.path`).
++ - Hapus tipe anticipation yang tidak memiliki konsumen: `Legible` (src/text), `HtmlContent` dan
++   `Sgml` (src/html), beserta baris ekspornya.
+
+@ 0 2 0 0427aa4b331e7cdc0536a3527c0fb716
++ Selesai bila: setiap sisi yang dibuang diverifikasi tidak dipakai dengan grep, penghapusannya
++ dapat dikompilasi, dan `make attest` lolos.
+
+@ 0 1 0 1d478bfd0a1326751f9d7b944e9e5c73
++ ## mod-2: submodul integrasi satu given
+
+@ 2 2 0 01178d1a1eccf7f11738b1f239139195
++ Horizon: dekat
++ Selesai: #1746 (2026-08-08)
+
+@ 0 4 0 099b0f71e4a89c9a02e7b38a1307223d
++ Dependensi yang ada hanya untuk membawa satu instans given (atau satu berkas kecil) dipindahkan ke
++ submodul integrasi, mengikuti templat yang sudah mapan dari `jacinta.time`, `eucalyptus.ansi`,
++ dan `hallucination.ansi`. Tahap-tahapnya saling independen kecuali jika disebutkan lain.
+
+@ 0 11 0 0a88da91f0112a4b037b219c72951b90
++ - **urticose.ansi**: given `Url is Teletypeable` (urticose.Url.scala:61) dan `UrlPalette`
++   pindah ke `urticose.ansi` yang baru (dependensi: urticose.url, escapade.core). Ini memotong
++   escapade dan iridescence dari closure setiap pengguna URL, JSON, dan YAML. Jebakan: fallback
++   generik `given showable: [value: Showable] => value is Teletypeable`
++   (escapade.Teletypeable.scala:68) berarti tempat pemanggilan yang lupa mengimpor yang baru tetap
++   dapat dikompilasi dan diam-diam ditampilkan tanpa gaya — ekspor given itu dari tingkat atas
++   `soundness`, sisir interpolasi `e"…"` internal atas URL, dan tambahkan tes yang menegaskan
++   gaya.
++ - **honeycomb → anticipation.url**: given spesifik `HttpUrl is Attributive to Whatwg.Url`
++   (honeycomb.Attributive.scala:67) berperilaku identik dengan given generik di :64 (yang
++   dialirkan melalui `abstractable = _.show` milik `Url`). Tambahkan tes tampilan yang membuktikan
++   output yang identik, hapus :67, dan tukar dependensi honeycomb.core dari urticose.url ke
+
+% 0 1 0 15e6446a3445db20117009eafaf5e614
+
+@ 0 30 0 0114b26e9e67446c13b393d8c9c507ea
++ - **anticipation.check** (sejak itu dipindahkan ke `hypotenuse.check`, paket `hypotenuse`, karena
++   batas `Commensurable`-nya toh membuatnya bergantung pada hypotenuse): sebuah submodul
++   anticipation baru (di bundel `base` bersama saudara-saudaranya) yang memuat typeclass
++   `Checkable` milik probably; probably.core mengekspor ulang typeclass itu, dan
++   quantitative.core menukar dependensi probably.core-nya dengan anticipation.check (tempat
++   makronya adalah quantitative.internal.scala:208 dan protointernal.scala:790). Ini membebaskan
++   ~40 modul — abacist, aviation, dan semua yang di atasnya — dari closure framework tes.
++ - **pemecahan chiaroscuro**: `chiaroscuro.core` mempertahankan
++   Contrastable/Decomposable/Similarity; `chiaroscuro.render` yang baru mengambil
++   Juxtaposition.scala dan bersamanya dependensi escapade, escritoire, dan dendrology.
++   probably.core bergantung pada keduanya, sehingga perilakunya tidak berubah, tetapi segala yang
++   hanya membutuhkan kontras struktural terlepas dari tumpukan perenderan.
++ - **dekomposisi escapade**: `digression.ansi` yang baru mengambil given Teletypeable untuk
++   StackTrace/frame/metode, palet stack trace, dan given `graphical`
++   (escapade.Teletypeable.scala:75–213), sehingga memotong escritoire, digression,
++   anticipation.gfx, dan (verifikasi) iridescence dari escapade.core; given yang dapat ditulis ke
++   Stdio (escapade.Teletype.scala:71–79, 134 — satu-satunya pemakaian turbulence oleh escapade)
++   pindah ke `escapade.io`. escapade.core berakhir sebagai csi + gossamer + anticipation.url:
++   benar-benar berbentuk ANSI. Jebakan fallback diam yang sama seperti pada urticose.ansi
++   berlaku.
++ - **fulminate.print**: `Message is Printable` (fulminate.Message.scala:46, yang mengabaikan
++   termcap-nya) pindah keluar dari pendamping Message ke `fulminate.print`, sehingga memotong
++   anticipation.print dari fulminate.core. Sisir tempat-tempat summon Printable-atas-Message dan
++   verifikasi interaksinya dengan pesaing opt-in milik escapade,
++   `displayableTypes.messagePrintable`.
++ - **tarantula.image**: sesuai koreksi 4; tarantula.core membuang hallucination (beserta closure
++   gesticulate/pneumatic.flate/iridescence-nya) dari otomasi peramban.
++ - **pembalikan spectacular** (setelah tahap escapade): `Uuid is Showable` pindah ke pendamping
++   Uuid di inimitable; `StackTrace is Showable` ke pendamping StackTrace di digression; setiap
++   pemindahan membalik sisi build dalam commit yang sama (spectacular kehilangan dependensinya;
++   modul daun memperoleh spectacular.core — diverifikasi asiklik). Pemindahan dari pendamping ke
++   pendamping mempertahankan cakupan implisit, sehingga tidak perlu penyisiran impor. Given
++   `typeRepr`/`meta` **tidak** dipindahkan: tipe milik kompiler tidak memiliki pendamping untuk
++   menampungnya, dan hilangnya cakupan implisit akan diam-diam mengubah fallthrough `summonFrom`
++   di spectacular.Inspectable.scala:241.
+
+@ 0 6 0 0be87865924c25270b5a86d8830b7f68
++ Dicatat sebagai sudah benar apa adanya, agar tidak diperdebatkan ulang: fulminate →
++ anticipation.log dan gigantism (Communicable extends Transcribable adalah desain yang disengaja,
++ dan closure anticipation.log berada di dalam closure fulminate begitu mod-1 selesai); escapade →
++ anticipation.url/gfx; dependensi hellenism; xylophone → serpentine (XPath benar-benar memakai
++ ulang aljabar path); empat belas dependensi inti stratiform (semuanya dipakai, semuanya ringan;
++ hanya given panopticon yang pindah, di mod-3).
+
+@ 0 2 0 0475c56d88a613f81386694467b5e5a5
++ Selesai bila: setiap sisi yang didaftarkan telah dipotong, submodul-submodul baru telah dibundel,
++ dan tidak ada modul hilir yang kembali memperoleh closure yang telah diputus secara transitif.
+
+@ 0 1 0 06c7a3615ea4588115c41be6e4c8fe83
++ ## mod-3: pemecahan modul
+
+@ 0 1 0 1be1c26a35f84add18c6be13de5a0e85
++ Horizon: dekat–menengah
+
+@ 0 29 0 0c4f79c4ebb1847902c246a598428096
++ - **legerdemain.query** — keuntungan jalur kritis terbesar: telekinesis memakai legerdemain hanya
++   untuk tipe `Query`, dan kode widget HTML milik legerdemainlah yang membutuhkan honeycomb.
++   `Query` dipisahkan menjadi `legerdemain.query` yang bebas honeycomb; telekinesis.core
++   menargetkannya ulang, sehingga seluruh tumpukan HTML/XML terpotong dari jalur klien HTTP.
++   Periksa flag platform: query menjadi sepenuhnya lintas platform.
++ - **ethereal.dist** — **terblokir sebagaimana dispesifikasikan; membutuhkan keputusan desain
++   sebelum dicoba lagi.** Niatnya adalah memisahkan Runners, Assembler, Installer, dan Upgrade
++   (toolchain unduh/verifikasi/kemas/pembaruan-diri) dari daemon, dengan membawa serta
++   telekinesis.jvm, urticose.url, gastronomy, dan zeppelin. Setelah diperiksa, daemon dan
++   toolchain itu tidak dapat dipisahkan menurut garis itu: `cli` (ethereal_core.scala:88)
++   membentang sepanjang sisa berkas dan *merupakan* daemon itu, dan resolusi `name`-nya pulih dari
++   properti `ethereal.name` yang tidak ada dengan menjalankan seluruh jalur pembangunan berkas
++   eksekusi, yang memanggil `Runners.version`, `Runners.download`, `Assembler.PublicKeyLength`, dan
++   `Assembler.assemble`. Jadi core tidak dapat melepaskan Runners maupun Assembler, dan keduanya
++   bersama-sama membutuhkan keempat dependensi berat itu; memindahkan hanya Installer dan Upgrade
++   (yang tidak dirujuk core) tidak memotong apa pun, karena keduanya hanya membutuhkan zeppelin,
++   yang toh dibutuhkan Assembler. Menempatkan `cli` di komponen baru justru akan menyisakan `core`
++   yang hampir hanya memuat tipe-tipe pendukung daemon, dan dua konsumen eksternal yang sebenarnya
++   — anthology.xeq (`Runners`) dan ziggurat.packager (`Assembler`) — tetap akan mengambil
++   komponen baru itu, sehingga pemecahan tersebut juga tidak memberi apa-apa bagi mereka.
++   Melakukannya dengan benar berarti mengekstrak cabang pembangunan berkas eksekusi ke balik
++   antarmuka yang disediakan `ethereal.dist`, yang mengubah cara jalur itu dijangkau dan dengan
++   demikian melewati garis tanpa-perubahan-semantik. Pengamatan tentang `quantitative.units`
++   tetap berlaku dengan sendirinya: hanya ada satu literal seperti itu, bukan dua —
++   `val idleTimeout = Quantity[Hours[1]](6.0)` di ethereal_core.scala:266 — dan
++   `Long is Abstractable across Durations to Long` akan menggantikannya secara persis.
++ - **ypsiloid de-jacinta**: `Bcd` (jacinta.internal.scala:284+, sebuah opaque atas
++   `IArray[Double]`) pindah ke **hypotenuse**, sehingga memutus ypsiloid → jacinta — pustaka YAML
++   yang bergantung pada pustaka JSON adalah satu-satunya sisi paling salah dalam graf itu.
++   YamlPath (satu-satunya pengimpor serpentine, urticose, beneficence, dan symbolism di ypsiloid)
++   pindah ke `ypsiloid.pointer`.
+
+@ 0 2 0 0d149f81a87a3d4c0c1948ce540fb2d4
++   **Selesai.** Blok `Bcd` sepanjang 351 baris pindah ke `hypotenuse.Bcd`, dan ypsiloid sama
++   sekali tidak lagi memiliki jacinta di classpath kompilasinya.
+
+@ 0 8 0 177aca8cf9202e5f0eaa4e71232eee14
++   Upaya sebelumnya gagal karena mencoba mempertahankan perilaku capture yang *diinferensikan*
++   untuk konstruktor `Bcd` di dalam `object internal`, tempat setiap hasilnya membawa kapabilitas
++   `any.rd` baru yang dicuci oleh parser jacinta dengan `unsafeAssumePure`. Menyatakannya secara
++   eksplisit memperbaiki jacinta tetapi merusak ypsiloid, dan sebaliknya. Penyelesaiannya adalah
++   bahwa `Bcd` hanyalah nilai murni — ia alias opaque untuk `IArray[Double]` yang imutabel —
++   sehingga konstruktornya mengembalikannya secara murni, setiap `unsafeAssumePure` di sekitarnya
++   hilang, dan satu-satunya langkah yang benar-benar tidak murni, yaitu mengadopsi array mutabel
++   yang baru dibangun, ditunaikan sekali oleh `Bcd.adopt` di pendampingnya, bukan di setiap tempat
++   pemanggilan.
+
+@ 0 6 0 18be91292d999cfa19cbaaef442227a5
++   Dua jebakan yang layak dicatat. `Bcd.fromContent15` dulunya `private[jacinta]` dan
++   satu-satunya pemanggilnya, `jacinta.Json.Parser`, kini berada di pustaka lain, sehingga metode
++   itu menjadi publik — satu-satunya perluasan akses yang dituntut pemindahan ini. Dan mengekspor
++   ulang tipe itu (`export hypotenuse.Bcd` di paket `jacinta`) *tidak* setara dengan
++   mengimpornya: alias itu tidak membawa cakupan implisit pendampingnya, sehingga `bcd.toLong`
++   dan `bcd.toDouble` berhenti dapat diselesaikan sampai berkas-berkas yang memakainya mengimpor
++   `hypotenuse.Bcd` secara langsung.
+
+@ 0 18 0 04d988bfcbf375011b57a62a233498c1
++   Separuh YamlPath dari tahap ini independen dari `Bcd`, dan **juga terblokir**, dengan alasan
++   yang sama yang memblokir ethereal.dist: YamlPath memang satu-satunya pengimpor serpentine,
++   urticose, beneficence, dan symbolism di ypsiloid, tetapi `ypsiloid.core` memakainya secara
++   meluas — `Yaml.Focus` membawa `pointer: YamlPath`, ada given `Yaml is Positionable by YamlPath`,
++   dan interpolator `yp"…"` beserta makronya berada di core — sehingga YamlPath tidak dapat
++   dipindahkan ke komponen di atas core, dan memindahkannya ke bawah core akan membiarkan closure
++   dependensi core tidak berubah. Memotong keempat dependensi itu berarti memisahkan AST Yaml dari
++   tipe pointer-nya, yang merupakan perubahan jauh lebih besar daripada yang dijelaskan tahap ini.
++ - **jacinta.optics dan penghapusan URL dari JsonPointer** (setelah tahap ypsiloid; API publik,
++   sehingga membutuhkan kehati-hatian terbesar): given lensa panopticon meninggalkan
++   jacinta.Json.scala menuju `jacinta.optics`; kunci registri dokumen JsonPointer berubah dari
++   `HttpUrl` menjadi Text atau `Abstractable across Urls`, dengan kemudahan HttpUrl konkret di
++   `jacinta.url` dan jacinta.schema mempertahankan pencarian bernuansa URL melaluinya. Inti
++   pointer RFC 6901 (yang juga ditulis tangan di ypsiloid.YamlPath dan apoplexy.internal)
++   dibagikan sebagai bagian dari tahap ini.
++ - **pemecahan stratiform** (dua PR): (a) `stratiform.base256` adalah codec biner-ke-teks yang
++   umum dan pindah ke **monotonous** (dengan memperluas `Serializable` ke alfabet non-ASCII);
++   stratiform.binary dan revolution menargetkan ulang; `decodeOctal` buatan tangan milik bitumen
++   mengadopsi monotonous.Octal; given yang menghadap turbulence pindah ke `stratiform.io`.
+
+@ 0 20 0 07482f063ed96e6c18698cb47992ab55
++   **(a) adalah pekerjaan mod-5, bukan pemecahan modul, dan isi tanda kurung itulah seluruh
++   pekerjaannya.** `monotonous.Alphabet` sendiri tidak terikat pada ASCII — ia menurunkan jumlah
++   bit per karakter sebagai `log2(chars.length)`, yang menghasilkan 8 untuk alfabet 256 karakter —
++   tetapi `Serializable.base` terikat: ia menghitung lebih dulu
++   `Array.tabulate(1 << bits)(alphabet(_).toByte)`, sebuah tabel pencarian *byte* ASCII, dan
++   komentarnya menyatakan invariannya dengan gamblang ("Every alphabet character is ASCII, so
++   decoding the output as Latin-1 yields identical text"), yang memungkinkannya membangun hasil dari
++   byte Latin-1 tanpa boxing per karakter. Alfabet `Base256` jelas bukan ASCII (`ḀḁЂЃĄą…`),
++   sehingga `char.toByte` akan memotong setiap karakter di dalamnya. Mengintegrasikan codec itu
++   karenanya berarti mengubah jalur cepat monotonous yang terdokumentasi, yang sensitif terhadap
++   performa dan termasuk dalam pekerjaan codec mod-5, dengan syarat tes kesetaraan terhadap
++   `Base256.encode`/`decode` yang ada sekarang dan benchmark. Ini juga memindahkan 13 berkas
++   konsumen di stratiform dan reliquary dari `Base256.encode(data)` ke kosakata
++   `serialize`/`deserialize`. Relokasi verbatim `Base256` ke paket `monotonous` akan mengacak 13
++   berkas yang sama tanpa mencapai penyatuan, sehingga itu adalah pilihan terburuk dari keduanya
++   dan tidak dilakukan. (b) lapisan penyuntingan yang mempertahankan presentasi (Mutation,
++   Revision, TelHandle, ~1.607 baris, ditambah given telOpenable) menjadi `stratiform.editing`,
++   sehingga memotong aperture; given lensa (Tel2.scala:107–137) menjadi `stratiform.optics`,
++   sehingga memotong panopticon; lapisan skema (Tels.scala, Tels2.scala) menjadi
++   `stratiform.schema`, mencerminkan penempatan bundel jacinta.schema.
+
+@ 0 5 0 1dfe4abd8191d79c0830c306b1dd9ce6
++   **Status:** `stratiform.optics` **selesai** — ketiga given lens/optic dulunya anggota
++   `trait Tel2` (dan karena itu diwarisi ke dalam cakupan implisit `Tel`) dan kini menjadi given
++   tingkat atas `telLens`, `telOrdinalOptical`, dan `telEachOptical`, sehingga memotong panopticon
++   dari stratiform.core. `Tel` adalah kelas biasa, bukan `Product`, sehingga lensa `deref` generik
++   milik panopticon tidak dapat diam-diam menggantikan impor yang terlupa.
+
+@ 0 3 0 121c7106a045edd716f958a155a3e5b5
++   `stratiform.schema` **terblokir**: `Tel.scala` memiliki 51 rujukan kode ke `Tels` — `assign`,
++   `resolveType`, `keywordMap`, dan sejenisnya — sehingga lapisan skema terjalin ke dalam AST inti
++   dan tidak dapat dipindahkan ke atasnya. Tidak seperti jacinta, yang intinya tidak memakai
++   skemanya, inti stratiform memakainya.
+
+@ 0 26 0 107eec50ea0ba64512e5f0dc887ae72d
++   `stratiform.editing` **sebagian dianalisis dan belum dicoba**. Satu temuan yang berguna:
++   `import aperture.*` di `Tel.scala` sudah mati — berkas itu tidak merujuk apa pun darinya —
++   sehingga sisi aperture sepenuhnya bertumpu pada `TelHandle.scala` ditambah dua given
++   `Openable`. Keduanya itulah hambatannya: `telOpenable` milik `Tel` (Tel.scala:83) sengaja
++   mengungguli `telViewOpenable` milik `Tel2` (Tel2.scala:100) karena given di dalam objek
++   mengalahkan given yang diwarisi dari trait, dan itulah yang membuat sumber yang dapat ditulisi
++   diselesaikan ke instans write-back. Meratakan keduanya menjadi given tingkat atas di komponen
++   baru menghancurkan urutan itu dan membuat keduanya ambigu untuk sumber yang sekaligus `Readable`
++   dan `Writable`. Melakukan tahap ini berarti membangun ulang pelapisan object-extends-trait di
++   dalam `stratiform.editing`, dengan sengaja, beserta tes yang memastikan instans mana yang
++   dipilih oleh sumber baca-tulis.
++ - **turbulence.stdio** — jawaban konkret untuk "turbulence membutuhkan tujuan yang lebih jelas":
++   *stream* dan *stream standar* adalah modul yang berbeda. Terverifikasi: Stdio, In, Out, dan Err
++   tidak pernah menyentuh aljabar streaming (semuanya hanya mengimpor java.io, anticipation.print,
++   rudiments, dan beneficence). Semuanya pindah ke modul **di bawah** turbulence
++   (`Component(anticipation.print, rudiments.core, beneficence.core)`, ~290 baris termasuk given
++   `stdios`); turbulence.wasi menargetkan ulang modul baru itu, yang memang ada untuk
++   disubstitusinya. Ekspor tingkat atas `Stdio` dan `stdios` pindah dalam commit yang sama.
++   **Selesai**, dengan koreksi. Perkiraan enam konsumen yang hanya memakai stdio ternyata keliru:
++   camouflage sama sekali tidak menyebut tipe stdio, dendrology dan escritoire tidak pernah
++   memiliki turbulence di classpath-nya, dan burdock, probably, serta ultimatum benar-benar
++   menjangkau aljabar streaming, masing-masing melalui zeppelin, eucalyptus, dan profanity —
++   menargetkan ulang mereka tidak mengubah apa pun. Mendaftar setiap komponen yang
++   *mendeklarasikan* turbulence.core dan tidak memakai nama streaming apa pun menghasilkan tepat
++   dua: `pneumatic.core` dan `dendrology.demo`. Menargetkan ulang pneumatic.core (yang juga harus
++   mendeklarasikan contingency dan zephyrine yang selama ini didapatnya melalui turbulence)
++   mengurangi classpath kompilasinya dari 42 modul menjadi 23, dengan membuang turbulence.core,
++   parasite, capricious, dan hieroglyph.
+
+@ 0 15 0 0d880753cd0e75230ccb609ee2e91094
++   Dua subbutir **ditunda, dan membutuhkan keputusan**: `shred` tidak dapat begitu saja dipindahkan
++   ke cakupan tes turbulence, karena tes zephyrine juga memakainya dan menjangkaunya secara
++   transitif melalui probably; tempat alaminya adalah `capricious` (ia adalah pembangkit data acak
++   atas `Chain` milik zephyrine), yang berarti capricious bergantung pada zephyrine. Sampai ia
++   dipindahkan, turbulence.core mempertahankan dependensi capricious-nya. `Document`/`Documentary`
++   masih perlu dipindahkan ke `anticipation.document` yang baru; konsumennya lebih luas daripada
++   "modul format" (caduceus, exegesis, dan archimedes di antaranya), sehingga itu menjadi tahap
++   tersendiri.
++ - **perampingan rudiments** — penyisiran terluas dalam program ini; pertahankan agar murni
++   mekanis. Kluster pengindeksan terkurung (Scribe, Grouping, Lattice, Surveyor, Deindex,
++   Segmentable, Populated, ~730 baris, semuanya langsung berada di atas denominative — bentuk yang
++   dituju bersama oleh ypsiloid, stratiform, facsimile, dan escapade) menjadi pustaka baru (nama
++   sementara **`concordance`**) di antara denominative dan rudiments. Mutex, Counter, dan Loop
++   (konkurensi JVM) pindah ke parasite; Exit ke imperial atau ambience; DecimalConverter ke gossamer
++   (bergabung kembali dengan Decimalizer, dan memotong beneficence); Bijection ke murmuration begitu
++   koreksi 2 diputuskan.
+
+@ 0 7 0 187ef67c59b80db21ef105e8030df3a6
++   Ekstraksi `concordance` **selesai**, dengan satu keputusan yang layak dipertahankan:
++   sumber-sumbernya tetap memakai `package rudiments`. Pengemasan ulang dicoba lebih dulu lalu
++   ditinggalkan — ekstensi `apply`, `at`, dan `prim` milik `Deindex` adalah kosakata pengindeksan
++   di seluruh pohon, sehingga paket baru memaksa sebuah impor ke hampir setiap berkas yang
++   mengindeks apa pun; kaskadenya mencapai enam puluhan komponen dalam enam putaran dan masih terus
++   menyebar. Mempertahankan paketnya membuat pemecahan itu tidak terlihat: tidak ada satu pun
++   berkas sumber yang berubah. `Bijection` ikut bersama kluster itu alih-alih ke murmuration,
++   karena satu-satunya konsumennya adalah `Deindex.bijection` dan ia membutuhkan denominative, yang
++   tidak dimiliki murmuration.
+
+@ 0 3 0 115d557849c44d7606ce4e9a095f8ea7
++   **Pemindahan tempat yang tersisa tidak dapat dilakukan sebagaimana dispesifikasikan**, dan
++   alasannya struktural, bukan soal usaha: setiap tempat yang diusulkan berada *di atas* modul yang
++   sudah memakai kode itu. Disetujui untuk dikerjakan, dicoba, dan ternyata terblokir:
+
+% 2 1 0 12e89c9f9dbba44d0c3a7eca0f749572
+
+@ 0 9 0 1d60853c25d059f70616fcbc55492ac5
++   column  Utilitas
++   column  Tempat yang diusulkan
++   column  Hasil
++   column  Karena
++   row  `Loop`  parasite  sebuah siklus  `fulminate.internal` dan `wisteria.internal` memakai `loop`, dan parasite bergantung pada keduanya secara transitif (parasite → digression → spectacular → wisteria; demikian pula fulminate)
++   row  `Exit`  imperial atau ambience  sebuah siklus  `contingency.Fatal` memakai `Exit`, dan imperial bergantung pada contingency
++   row  `DecimalConverter`  gossamer  sebuah siklus  `spectacular.Showable` memakainya, dan gossamer bergantung pada spectacular
++   row  `Mutex`  parasite  mungkin, tetapi merugikan  `turbulence.Out` dan `turbulence.Err` memakainya, sehingga `turbulence.stdio` akan tumbuh dari 16 modul menjadi setidaknya 37
++   row  `Counter`  parasite  dihapus  tidak memiliki pengguna, dan `rudiments.Atomic` menggantikannya
+
+% 1 1 0 04a6dafcab3b1f0700df7ecf3f412401
+
+@ 0 5 0 17e0e9954dc13ea0111da3db739272c5
++   `turbulence.stdio` adalah komponen yang sengaja dibuat minimal oleh jalur ini, dan closure
++   parasite berukuran 37 modul, sehingga memindahkan `Mutex` akan membatalkan sebagian besar hasil
++   pemisahan stream standar. `Counter` tidak memiliki pengguna di dalam maupun di luar rudiments —
++   satu-satunya `Counter` lain di pohon ini adalah `ultimatum.Reckoning.Counter`, sebuah enum
++   bersarang yang tidak terkait — dan `Atomic[Int]` dengan `ere(_ + 1)` adalah `getAndIncrement`,
++   sehingga utilitas itu dihapus alih-alih dipindahkan.
+
+@ 0 4 0 05e26c1fcefcc25b1873e545739510d5
++   Jadi rudiments menampung utilitas-utilitas ini justru *karena* utilitas itu dipakai dari bawah
++   topik tempat utilitas itu seharusnya berada. Memindahkannya menurut subjek berarti lebih dulu
++   memindahkan konsumen tingkat rendahnya, yang merupakan perubahan jauh lebih besar daripada yang
++   dijelaskan butir ini. Pengukuran sebelumnya juga tetap berlaku: tidak satu pun pemindahan ini
++   akan mengecilkan closure mana pun.
+
+@ 0 2 0 0af9614a2d739fbc06784e964f343b44
++ - **gossamer.lexicon**: Dictionary.scala (434 baris) pindah ke sebuah submodul; periksa dulu
++   tumpang-tindihnya dengan nomenclature.lexicon.
+
+@ 0 1 0 0019c01d1678ba6f04c58bd1915ffdea
++ Kemajuan pada 2026-09-25, tahap demi tahap:
+
+% 2 1 0 035174b7ae3c4d180c9e988279f3920b
+
+@ 0 15 0 1e5b68cb2e7357fa00f95dda0481fe08
++ column  Tahap
++ column  Keadaan
++ row  legerdemain.query  sudah masuk
++ row  de-jacinta melalui hypotenuse.Bcd  sudah masuk
++ row  jacinta.optics  sudah masuk
++ row  stratiform.optics  sudah masuk
++ row  turbulence.stdio  sudah masuk
++ row  concordance  sudah masuk
++ row  gossamer.lexicon  sudah masuk
++ row  ethereal.dist  terblokir, sebagaimana dicatat di atas
++ row  ypsiloid.pointer  terblokir, sebagaimana dicatat di atas
++ row  stratiform.schema  terblokir, sebagaimana dicatat di atas
++ row  jacinta.url  belum masuk: `JsonPointer` masih dikunci oleh `HttpUrl`
++ row  stratiform.editing  belum masuk
++ row  pemindahan stratiform.base256 ke monotonous  belum masuk
+
+% 1 1 0 0b4daf3e26ef237f0f8e47279b1c073c
+
+@ 0 2 0 027c26b98f3044d3114ee809badb1d4d
++ Selesai bila: setiap modul yang dipecah telah dibundel dan daftar dependensi induknya hanya memuat
++ sisi yang dipakai oleh kode yang tersisa.
+
+@ 0 1 0 1cd93e78bf22ebf7097e3b73ba3c7f7a
++ ## mod-4: pemecahan per codec dan per format
+
+@ 0 2 0 028181b7e5c4e45b1bb880ca1a360a78
++ Horizon: menengah — berurutan: pneumatic, lalu hallucination, lalu facsimile.
++ Selesai: #1748, #1756 (2026-08-09) — tahap facsimile yang dicatat di bawah sebagai terblokir bukan bagian dari kriterianya.
+
+@ 0 9 0 018b8a1dfaa8a7891845bbfd0e326ad1
++ - **pneumatic per codec**: `pneumatic.{brotli,lzma,lzw}` di samping `flate` yang sudah ada;
++   BrotliDictionaryData (1.761 baris berisi tabel murni) ikut bersama brotli alih-alih membebani
++   setiap konsumen. telekinesis.http2, galilei, zeppelin, facsimile, dan hallucination kemudian
++   hanya mengambil flate (+lzw).
++ - **hallucination per format**: lima codec berbagi inti ~890 baris; semuanya menjadi
++   `hallucination.{jpeg,png,gif,webp,bmp}`, dengan `hallucination.aperture` untuk
++   CanvasHandle/RasterOpenable; deskriptor tipe media gesticulate mengikuti formatnya;
++   pneumatic.flate pindah ke komponen png; tarantula.image menargetkan ulang png. Deduplikasi
++   (Crc32, GifLzw) menunggu mod-5 — pecah dulu, deduplikasi kemudian, satu tujuan per PR.
+
+@ 0 6 0 0e0574ff612f14891056b37540f914c1
++   Perkiraan ukuran intinya tepat: berkas-berkas yang tetap tinggal berjumlah ~880 baris. Komponen
++   aperture **selesai**, meski dinamai `hallucination.canvas` — komponen bernama `aperture` yang
++   bersarang di dalam `object hallucination` membayangi pustaka `aperture` yang menjadi
++   dependensinya, dan berkas build mill menyelesaikan nama bagian dalam lebih dulu. Given
++   `openable` milik `Canvas` ikut bersama `CanvasHandle` dan `RasterOpenable`, yang mengosongkan
++   pendamping `Canvas`, sehingga pendamping itu dihapus dan `Canvas` kini hanyalah phantom bentuk.
+
+@ 0 4 0 1e25b6c51e4b91910156e8192510dcf4
++   **Selesai, sebagai desain ulang backend, bukan pemindahan berkas.** `Rasterizable` kini adalah
++   antarmuka codec, bukan sekadar deskriptor: ia membawa `decode`, `encode`, dan `sniff` di samping
++   `name`, `mediaType`, dan `alpha`, dan setiap format menyediakan instansnya sendiri dari
++   komponennya sendiri. `RasterBackend` yang terpusat telah dihapus.
+
+@ 0 2 0 1ca43ea3dcc465aa1b721d422d1354ed
++   Setiap format kini memilih implementasinya sendiri per platform, dengan memakai pola direktori
++   sumber `-jvm`/`-native`:
+
+% 2 1 0 1d8a91771d42b89b098703bbce2f3aaa
+
+% 0 1 0 1a7dd60ad396a15b0d4046a86458c5e8
+
+@ 0 7 0 1b7d6b55e272a9900fc484e372e4489e
++   column  Mendekode di JVM melalui
++   column  Di Scala.js dan WASI melalui
++   row  PNG  `javax.imageio`  codec murninya
++   row  JPEG  `javax.imageio`  codec murninya
++   row  GIF  `javax.imageio`  codec murninya
++   row  BMP  `javax.imageio`  codec murninya
++   row  WebP  codec murninya  codec murninya
+
+% 1 1 0 171027a4c6bd4ec308c1166b1d3162e9
+
+@ 0 4 0 147a87dac42de711074926edfd9d7124
++   WebP memakai codec murninya di mana-mana karena tidak ada JRE standar yang menyertakan pembaca
++   WebP. Hal itu melarutkan apa yang tampak seperti kebijakan inti — itu hanya menjadi kebijakan
++   karena inti yang menentukan pilihannya. Codec murni tetap berada di direktori bersama setiap
++   komponen, sehingga tetap dikompilasi dan tetap dites secara diferensial terhadap ImageIO di JVM.
+
+@ 0 5 0 0cc81871dda3f10d0cf1238dbb2620a1
++   Pendeteksian (sniffing) menerima kandidatnya secara eksplisit: `Raster(data)` dan given
++   `Aggregable` kini membutuhkan `RasterFormats`, yang mendaftarkan format-format yang ditautkan
++   pemanggil. `hallucination.formats` bergantung pada kelimanya dan menyediakan setiap format,
++   sehingga "dekode apa saja" tetap cukup dengan satu impor. Menyediakan codec alternatif, atau
++   menambahkan format baru, kini cukup dengan given biasa di komponen baru; tidak ada yang berubah
++   di inti.
+
+@ 0 1 0 1e5664f909a9482b10cdc73c2e01fbea
++   Ukuran yang dihasilkan:
+
+% 2 1 0 1c5a8c0eb703f2231802843a3d8c2267
+
+@ 0 2 0 1ebb07d94328d3361140869cbd0dc86b
++   column  Komponen
++   column  Baris
+
+% 0 1 0 0f871560ef4013dd0c0865b41860e5e6
+
+% 0 1 0 14cf32adf71f46f204f71c4ffa6cdf95
+
+% 0 1 0 0cb7ba25752849b2033db2670016e78c
+
+% 0 1 0 0f5b4742d4b42e41002a7cbd3bc13ede
+
+% 0 1 0 08d14909d967537c08bb37e0350e15c2
+
+% 0 1 0 0a18b6323e2a1eb105fba500f50be7f4
+
+% 1 1 0 1efebe0a824f630a1b15638b3a86ad95
+
+@ 0 9 0 0d5aef3a12c3f5020473854c26b0cf02
++   Inti mencakup `Quantization`, yang dibagi oleh encoder palet GIF dengan JPEG dan karena itu
++   tetap tinggal.
++   Dekoder tangkapan layar tarantula kini hanya melihat `hallucination.core` dan
++   `hallucination.png`.
++ - **pemecahan facsimile**: Ascii85 pindah ke monotonous; Rc4 ke enigmatic; Predictor (filter
++   baris PNG/TIFF, yang menduplikasi logika PngCodec) ke komponen png atau pneumatic;
++   `facsimile.crypto` mengambil Guard (memotong enigmatic dan gastronomy dari inti);
++   `facsimile.file` mengambil PdfFile (memotong galilei dan ambience, dan memungkinkan inti membuang
++   `scalaJs = false`); `facsimile.fonts` mengambil mesin fon ~900 baris yang menghadap phoenicia.
++   aviation tetap bersama PdfInfo atau ikut bersama komponen file.
+
+@ 0 1 0 193c66f240467c870ce1fb54e0840389
++   Memetakan setiap dependensi berat ke berkas-berkas yang mengimpornya menghasilkan:
+
+% 2 1 0 0abd9cc392c059da0a1c1441205170e3
+
+@ 0 2 0 089c2fc114f97250075d8bf8f2939925
++   column  Dependensi
++   column  Diimpor oleh
+
+% 0 1 0 00ade9ec433ce1351a6c9758ed9eb28e
+
+% 0 1 0 06c3fc9670e6a0dc1b761343f9c979cb
+
+@ 0 1 0 1b9a4e2908595af70708da56d7579863
++   row  galilei dan ambience  hanya PdfFile
+
+% 0 1 0 05819080335bf65c1e62c856abfd1204
+
+% 0 1 0 0e37e3045d676a6412697391f0b09d80
+
+% 1 1 0 11ece45022b362d91292d2ca3567f788
+
+@ 0 6 0 1ca52501fa1c3d5d0fc99e1e03ebeba8
++   **`facsimile.file` selesai**, dan membawa serta galilei dan ambience: classpath kompilasi
++   facsimile.core turun dari 67 modul menjadi 62. `PdfFile` muncul di `Pdf` hanya sebagai tiga
++   given `Openable`, yang ikut pindah bersamanya sebagai `pdfPathOpenable`, `pdfDataOpenable`, dan
++   `pdfCreatable`. Komentarnya mencatat bahwa given-given itu "anchored here — the form's companion
++   — so `path.open[Pdf]()` … resolve with no import", sehingga perubahan ini dengan sadar
++   mengorbankan ergonomi tersebut; `Openable` tidak memiliki fallback, sehingga tempat pemanggilan
++   yang lupa mengimpor akan gagal dikompilasi.
+
+@ 0 3 0 012515250dedfba404315b7baf3d7773
++   Inti mempertahankan `scalaJs = false`, berlawanan dengan peta jalan: alasannya ada dua, yaitu
++   pembacaan yang dipetakan ke memori *dan* JCE, dan hanya yang pertama yang ikut pergi bersama
++   `PdfFile`. `enigmatic` tetap tinggal karena `Pdf` sendiri memakainya.
+
+@ 0 9 0 1dfbe106bbfaa8c409904ade43d68d64
++   **`facsimile.crypto` dan `facsimile.fonts` terblokir**, keduanya karena `Pdf` dan model halaman
++   bergantung pada apa yang akan diambil keduanya. Enkripsi terjalin ke dalam `Pdf`: `guard` adalah
++   var privat bertipe `Optional[Guard]`, `decryptStrings` menerima sebuah `Guard`, dan
++   `Guard.Method` menggerakkan `cryptMethod`. Fon terjalin ke dalam model halaman: `Page.fonts`
++   mengembalikan `Map[Text, PdfFont]`, `TextExtractor.extract` menerimanya, dan `TextRun` memiliki
++   field `font: PdfFont`. Hanya `FontEmbedder` yang mungkin dapat dipisahkan, dan itu hanya akan
++   memotong gastronomy jika `Guard` juga dipindahkan — sehingga keduanya saling terkait. Ascii85,
++   Rc4, dan Predictor adalah butir deduplikasi mod-5, bukan pemecahan, dan Ascii85 khususnya tidak
++   dapat memakai `monotonous.Serializable.base`, yang pengemasan bitnya mengasumsikan alfabet
++   berukuran pangkat dua; base-85 bukan salah satunya.
+
+@ 0 2 0 170a19735a360d51052f9b635de2ba0b
++ Selesai bila: konsumen satu format tidak lagi mengompilasi kode format lain, dan flag platform
++ mencerminkan closure yang baru.
+
+@ 0 1 0 1460eab221a796bf19b6ea6384d445ab
++ ## mod-5: deduplikasi algoritme
+
+@ 0 1 0 02cb1cf489ff8832138ebe3d90bd9caf
++ Horizon: menengah — setelah mod-4, agar tidak ada yang dipindahkan dua kali.
+
+@ 0 5 0 0fc9cb6f71acc6c4143b7230295e2f19
++ - **Pustaka primitif biner** (**`corpuscular`**, kini sudah dibuat): varint/LEB128 (berbenih dari
++   stratiform.Varint), pengakses big-/little-endian dan pembangun byte yang dapat ditambal mundur
++   (berbenih dari hallucination.Binary), pembaca/penulis bit dalam varian LSB-dulu dan MSB-dulu,
++   serta pembangun tabel Huffman kanonis (berbenih dari milik pneumatic.BrotliDecoder, yang paling
++   bersih di antara keempatnya). Pustaka ini masuk bersama tes yang mereplikasi setiap kasus tepi
++   dari setiap donornya *sebelum* konsumen mana pun bermigrasi.
+
+@ 0 2 0 03b3b29a952fe65906202c681cb72bd7
++   **Varint tidak dapat dibagi pakai seperti yang diasumsikan roadmap.** `stratiform.Varint.decode`
++   dan `ProtobufParser` milik locomotion bukanlah fungsi yang sama dengan perbedaan kosmetis:
+
+% 2 1 0 1661b3f3790480e71f4d61a21b6ad967
+
+@ 0 1 0 02e58a16872a0b31181438982f1ed8a5
++   column  Aspek
+
+% 0 1 0 0731529e5afd023302434c236999f23d
+
+% 0 1 0 0c87e91422efe79407f22826120aa4cd
+
+@ 0 3 0 1389366d772cf7ac07e8222ac2147caa
++   row  pengodean yang panjang  berhenti ketika `shift >= 64`  menoleransi `shift` hingga 70 dan *membuang* bit di atas 63 (`if shift < 64 then result |= …`)
++   row  hasilnya  sebuah `Decoded(value, offset)` yang dialokasikan  memutasi field `pos` milik parser, tanpa alokasi apa pun
++   row  galat  `VarintError`  `ProtobufError`, yang membawa posisi
+
+% 1 1 0 05151a4534aabcaa1619369be1294c60
+
+@ 0 4 0 1bd3dd94aaaea12b0b4419520d62599d
++   Membuang bit-bit tinggi adalah aturan protobuf untuk pengodean non-kanonis, sehingga menyatukan
++   keduanya mengubah perilaku salah satunya pada input yang cacat; decoder bersama akan melakukan
++   alokasi di loop panas protobuf atau memerlukan API bergaya cursor yang saat ini tidak dimiliki
++   donor mana pun; dan posisi-posisi itu merupakan bagian dari diagnostik protobuf.
+
+@ 0 10 0 049c3eb9abe7f78c12f9ec9bc5824499
++   *Encoder*-nya lebih mirip, dan `size`/`write` mungkin masih layak dibagi pakai. Yang benar-benar
++   terduplikasi ada **di dalam locomotion**: `ProtobufParser` memiliki loop dekode yang sama dua kali,
++   yang hanya berbeda dalam hal apakah batasnya `data.length` atau `boundary`. Itu adalah refaktor
++   lokal, dengan memparameterkan batasnya — layak dilakukan, tetapi itu loop panas, sehingga
++   memerlukan `make bench` untuk protobuf sebelum dan sesudah perubahan, alih-alih dikerjakan
++   begitu saja.
++ - **Checksum dipindahkan ke ~~gastronomy~~ `corpuscular`**: API CRC-32/CRC-64/Adler-32 yang cepat
++   dan bukan `Digestion`. **Selesai** (2026-10-21): `corpuscular_core.scala` memuat satu-satunya
++   pembangkitan tabel `Crc32`, `Crc64`, dan `Adler32` di `lib/`, dan setiap bekas donor membacanya
++   dari sana; zeppelin mempertahankan `java.util.zip.CRC32`, seperti diputuskan di bawah. Pembangun
++   Huffman dan loop varint semuanya masih berada di donornya, dan corpuscular tidak memiliki
++   keduanya:
+
+% 2 1 0 0c41e5c3524c50f008181ce51b1dbc66
+
+@ 0 5 0 055e81cb37a4673101a34010a5bd5d29
++   column  Algoritma
++   column  Masih dipegang oleh
++   row  pembangun Huffman, sisi dekode (lima)  Inflater dan Brotli milik pneumatic, WebP dan JPEG milik hallucination, HPACK milik telekinesis
++   row  pembangun Huffman, sisi enkode  empat
++   row  loop varint  stratiform, tiga milik locomotion, `Scribe` milik rudiments, degustation, launcher milik ethereal, multihash milik gastronomy, kontainer XZ milik pneumatic, packfile milik octogenarian
+
+% 1 1 0 02c0b668bb474eff0e0bf482baac9423
+
+@ 0 4 0 147c27f9fa3880a60eaa1490d3e51a1e
++   Bukan gastronomy: `gastronomy.core` berdiri di atas 45 modul sedangkan `pneumatic.core` di atas
++   24, dan baik pneumatic maupun hallucination tidak bergantung pada gastronomy, sehingga menaruh
++   checksum cepat di sana akan hampir menggandakan closure keduanya demi menghemat satu tabel dan
++   satu loop. `corpuscular` berada di bawah keduanya, hanya di atas `anticipation.codec`.
+
+@ 0 2 0 014a79df4948999d0f005f0a8f479459
++   Hitungan "empat CRC-32 buatan tangan" perlu dikoreksi ke dua arah. Ada lima implementasi dari
++   tiga algoritma:
+
+% 2 1 0 1b67e0770464ed701af4399f47aa8ef5
+
+@ 0 8 0 01e7dce719d2e8490b49d35fcd630e61
++   column  Implementasi
++   column  Algoritma
++   column  Bentuk
++   row  `Crc32` milik pneumatic  CRC-32  streaming, port dari JZlib
++   row  `Adler32` milik pneumatic  Adler-32  streaming, port dari JZlib
++   row  `Crc64` milik pneumatic  CRC-64  di lapisan XZ
++   row  `Crc32` milik hallucination  CRC-32  sekali jalan
++   row  `crc32` milik zeppelin  CRC-32  mendelegasikan ke `java.util.zip.CRC32`
+
+% 1 1 0 171deac81d062b5613a42ae135c8eda7
+
+@ 0 5 0 0be10b52b0cc00441e3b28d9a59101f9
++   Namun **dua CRC-32 sama sekali tidak boleh dideduplikasi**: milik zeppelin, yang mendelegasikan ke
++   `java.util.zip.CRC32`, dan CRC-32 `Digestion` milik gastronomy, yang juga melalui
++   `JavaBaseHashing`. Keduanya adalah intrinsik JVM; menggantinya dengan loop Scala berbasis tabel
++   akan menjadi regresi kinerja tanpa manfaat. Hal yang sama berlaku bagi pneumatic di JVM, yang
++   `FlateBackend`-nya menggunakan `JavaCrc32`; `Crc32` murninya hanya jalur JS/native.
+
+@ 0 9 0 1683a6b6b7664eb00a020453f6feff9f
++   Asimetri itu sendiri layak diselesaikan, dan dicatat di sini sebagai keputusan yang masih terbuka.
++   pneumatic memilih checksum-nya per platform — `flate-jvm` menyediakan `JavaCrc32`, `flate-native`
++   yang murni — sedangkan zeppelin dan gastronomy memakai `java.util.zip` tanpa syarat. Bagi zeppelin,
++   pilihan itu merupakan bagian dari alasan ia terpaku pada JVM (`scalaJs = false`, "zip archives
++   (`java.util.zip`, `galilei`)"): pustaka ZIP yang dikompilasi lintas platform akan memerlukan
++   checksum murni, yang kini disediakan `corpuscular`. Jadi penyambungannya mungkin dilakukan, dan
++   pemisahan direktori sumber `<name>-jvm`/`<name>-native` milik pneumatic adalah presedennya.
++   Keputusannya adalah apakah akan mengadopsinya — entah membuat pilihan platform konsisten di mana
++   pun, atau menyatakan dengan jelas pustaka mana yang memang khusus JVM dan berhenti membayar
++   abstraksi itu di tempat lain.
+
+@ 0 8 0 13f5d0a4707888b319f3f2b060788e6f
++   **Migrasi pneumatic sudah selesai**, dan disiplin capture yang diperlukannya ternyata tiga hal
++   kecil, bukan penulisan ulang. `FlateChecksum` kini adalah trait `caps.Mutable` dengan metode
++   `update def`, sesuai dengan checker milik XzCheck dan milik `corpuscular`. Agar dapat
++   dikompilasi, diperlukan: mendeklarasikan field yang memegangnya sebagai `FlateChecksum^` (`val`
++   biasa menyembunyikan kesegaran, sehingga referensinya hanya-baca dan tidak ada metode update yang
++   boleh dipanggil padanya), hal yang sama pada factory `crc32()` di kedua backend flate, dan
++   menandai dua pembacaan di `Inflater` sebagai terpisah secara manual — `window` dan `adler`
++   keduanya dijangkau melalui `this`, yang ditolak oleh pemeriksa separasi meskipun `update`
++   menerima buffer-nya secara hanya-baca dan tidak menyimpan referensi kepadanya.
+
+@ 0 5 0 162d9627c3ea0b441a5156886e9639ba
++   Komentar build yang menyatakan bahwa pneumatic "compiled with capture checking (not separation
++   checking)" karena "the faithfully-ported, aliasing-heavy zlib machinery does not (yet) satisfy
++   the stricter ruleset" sudah usang: `settings.sep` menerapkan keduanya, dan sejak awal sudah
++   diterapkan pada modul ini. Komentar itu telah dikoreksi.
++ - **Migrasi konsumen** ke pustaka primitif biner, dipecah per konsumen:
+
+% 2 1 0 0978bba7b6b59df71810796b44a0988d
+
+@ 0 5 0 11bc7d78f5061df504a5a5b23307af26
++   column  Kelompok
++   column  Konsumen
++   row  (a)  codec pneumatic dan hallucination
++   row  (b)  Hpack dan FrameReader milik telekinesis.http2
++   row  (c)  stratiform, locomotion (yang memiliki dua salinan varint internal), mandible, breviloquence, phoenicia, anthology, dan zeppelin
+
+% 1 1 0 16b3cf80618a9a520ec574fc6f3faeea
+
+@ 0 8 0 1e01417cf9d3bc6909a04632274a3bfa
++ - **Dedup yang tersisa**: rutin escape string JSON (jacinta.Json.scala:1247–1279, disalin
++   apa adanya ke ypsiloid) menjadi helper di tingkat gossamer; tokenizer CSI di escapade.csi
++   menggantikan mesin keadaan escape-sequence privat milik yossarian.Pty dan
++   profanity.Keyboard (tes yossarian menjadi gerbangnya); kapabilitas `SecureEntropy` di
++   capricious menggantikan penggunaan langsung `SecureRandom`/`UUID.randomUUID` di perihelion,
++   enigmatic, dan inimitable (memulihkan paritas wasi) — **memerlukan keputusan; lihat di
++   bawah**; telekinesis mengekspor pemindai blok header tingkat byte miliknya untuk
++   obligatory.ContentLength dan scintillate (koreksi 3 berlaku).
+
+@ 0 1 0 0509974d92157a020cd2911b1b1ef4c6
++   **Dua premis pertama ini gugur setelah diperiksa.**
+
+@ 0 8 0 1f270dba38f29b86043a016324798c0c
++   Pengolah escape string itu *tidak* disalin apa adanya. jacinta menamai tujuh escape (tanda kutip,
++   backslash, backspace, formfeed, newline, return, tab); ypsiloid menamai lima, tanpa backspace dan
++   formfeed, yang kemudian dikeluarkan oleh cabang `c < ' '`-nya sebagai referensi unicode enam
++   karakter -- YAML yang valid, byte yang berbeda. ypsiloid juga membungkus seluruh rutin itu dalam
++   `if plainSafe(string)`, karena YAML boleh mengeluarkan skalar polos tanpa tanda kutip sedangkan
++   JSON tidak. Yang benar-benar sama adalah sekitar dua belas baris loop jendela geser dan sebuah
++   helper `escape`; perbedaannya justru bagian-bagian yang penting. Membaginya berarti
++   memparameterkan tabel escape, di dua serializer panas, demi dua belas baris. (Apakah penghilangan
++   di ypsiloid itu disengaja layak ditanyakan.)
+
+@ 0 9 0 0b87cdad94d1f23e12b6b6a1dac65d50
++   Butir CSI sama sekali bukan deduplikasi: `escapade.csi` adalah *penulis* -- `cuu`, `cud`, `sgr`
++   dan kawan-kawannya membangkitkan sekuens -- dan tidak memuat parser, sehingga ini berarti menulis
++   tokenizer, bukan memindahkannya. Kedua konsumen itu lalu berbeda dalam hal-hal yang membuat
++   tokenizer sulit dibagi: yossarian mengurai buffer lengkap dengan mesin keadaan murni dan
++   *memunculkan* `Pty.Error` pada input yang cacat, sebagaimana mestinya emulator terminal;
++   profanity membaca TTY yang hidup, tempat penguraian terjalin dengan pewaktuan -- `Lookahead`-nya
++   ada untuk memutuskan apakah ESC tunggal adalah tombol Escape atau awal sekuens yang terpotong
++   melintasi batas paket -- dan ia menurun menjadi `Keypress.Escape` alih-alih gagal, karena pengguna
++   dapat mengetik apa saja. Tokenizer bersama harus mengabstraksikan model input sekaligus kebijakan
++   galatnya.
+
+@ 0 6 0 00b4c6de4aa283021b6985b0560dd46c
++ **SecureEntropy.** Daftar lokasinya perlu dikoreksi sebelum ini dicoba. Penggunaan `SecureRandom`
++ oleh enigmatic semuanya ada di `core-jvm`, backend JVM-nya, berdampingan dengan kembaran
++ `core-native` dan provider OpenSSL — itu adalah pola backend platform yang bekerja sebagaimana
++ mestinya, bukan celah paritas, dan harus dipertahankan. perihelion adalah `scalaJs = false`,
++ sehingga `SecureRandom` per koneksi miliknya untuk kunci masking WebSocket memang khusus JVM menurut
++ konstruksinya. Lokasi yang sebenarnya adalah `Uuid.apply()` milik inimitable, yang memanggil
++ `ju.UUID.randomUUID()` dalam pustaka yang dikompilasi lintas ke setiap platform.
+
+@ 0 3 0 00492ac0f9d4713c1db5918f12330818
++ capricious adalah tempat yang layak — `capricious.core` dikompilasi lintas platform (`scalaNative =
++ false` ada pada `capricious.wasi`), dan capricious sudah memiliki preseden yang tepat: komponen
++ `wasi` yang menyediakan `Randomization` yang didukung import `wasi:random/random`.
+
+@ 0 7 0 08cf915f0fd68cca0737629bcff1ce81
++ Yang menjadikan ini keputusan, bukan sekadar perubahan, adalah bentuknya. `Uuid()` memiliki sekitar
++ 28 lokasi pemanggilan di seluruh pohon, sehingga `def apply()(using SecureEntropy)` adalah
++ perubahan API publik yang mewajibkan kapabilitas itu ada dalam cakupan di mana-mana. Alternatifnya
++ adalah backend `core-jvm`/`core-native` di dalam inimitable, seperti yang dilakukan galilei dan
++ pneumatic, yang memperbaiki paritas tanpa perubahan API. Memilih di antara keduanya bergantung pada
++ apakah `java.util.UUID.randomUUID` memang kurang memadai di JS, Native, dan WASI — ia dapat
++ dikompilasi di semuanya, jadi ini pertanyaan tentang kualitas entropi, dan perlu diukur di
++ platform-platform itu alih-alih diasumsikan.
+
+@ 0 7 0 1b24b0303545910b0aa36d19999c60f5
++ Kemajuan (2026-09-25): tabel CRC dan Adler kini satu implementasi, di corpuscular — pneumatic,
++ CRC-64 milik XZ (#2043), hashing Soundness milik gastronomy, dan codec PNG milik hallucination
++ mendelegasikan kepadanya, dan dua pengguna intrinsik JVM tetap dipertahankan secara sengaja.
++ corpuscular belum memiliki pembangun Huffman maupun varint: empat pembangun tabel dekode Huffman
++ (Brotli, Inflater, WebP, JPEG) ditambah pohon-pohon milik encoder dan tabel milik HPACK sendiri
++ masih tersisa, beserta sekitar enam belas loop varint — lima milik stratiform, empat milik
++ locomotion, tujuh salinan `uvarint` di atomizer xenophile, mandible, dan degustation, dan multihash
++ milik gastronomy.
+
+@ 0 2 0 003706967ab9751809688859992fc6b0
++ Selesai bila: setiap algoritma memiliki tepat satu implementasi, diverifikasi dengan grep untuk
++ pola-pola signature-nya (tabel CRC, pembangun Huffman, loop varint).
+
+@ 0 1 0 1e29ef05a59f39df1ae5c12562d2f627
++ ## mod-6: kernel derivasi staged
+
+@ 0 1 0 1ab4c6134dcf82e60833eaa1d94025d0
++ Horizon: menengah–jauh
+
+@ 0 5 0 10c4b1c6a2e5eba3045896cbcaf60b65
++ Keenam mesin derivasi staged (jacinta, breviloquence, locomotion, xylophone, stratiform.staged,
++ stratiform.binaryStaged — ~7.400 baris) berbagi lingkungan waktu ekspansi yang identik kata demi
++ kata: macroClassloader, currentOutputDirectory, definedInCurrentRun, innerClasspath, transport
++ TypeShape, `summonViaStaging` dan cache-nya — ~250–300 baris per mesin, dan
++ prescience.internal.scala sudah memuat versi purwarupa yang mereka semua salin.
+
+@ 0 7 0 1d88069719eedbcf1c0690d784ecafcd
++ `prescience.staged` yang baru (dibundel bersama saudara-saudaranya) menyediakan kernel itu sekali
++ saja, diparameterkan oleh `Class` milik trait format (`TypeRepr.typeConstructorOf` alih-alih
++ `TypeRepr.of` yang statis). Generator khusus format, metode inline `fieldSeam`, trait `Inlinable`,
++ dan keenam kelas `XxxReader` **tetap berada di paket formatnya**: generator-generator itu
++ meng-quote anggota `rawParser`/`rawTactic` bergaya `private[jacinta]`, yang tidak dapat disebut
++ oleh quote yang ditulis di luar paket, dan segel kapabilitas itu menopang beban. Dedup yang
++ diharapkan: ~1.600–1.800 baris.
+
+@ 0 3 0 11aafb77d44c65531b40ccd05f93e4ad
++ Migrasi dilakukan satu format per PR — xylophone, locomotion, jacinta, breviloquence, lalu
++ stratiform (staged dan binaryStaged bersama-sama) — masing-masing diverifikasi dengan
++ `make attest`, `make build`, dan `make bench` untuk format itu.
+
+@ 0 5 0 1c892ac14299257116098d988bc1395e
++ Kemajuan (2026-10-21): belum ada. Keenam mesin masih mendefinisikan `macroClassloader`,
++ `currentOutputDirectory`, `definedInCurrentRun`, dan `innerClasspath` — empat di antaranya kini
++ di sebuah `*.InlinableStager.scala` (masing-masing 216–265 baris), dua milik stratiform di
++ `stagedInternal.scala` dan `bintelInternal.scala` (yang juga mempertahankan `summonViaStaging`) —
++ salinan purwarupa milik prescience menjadi yang ketujuh, dan `prescience.staged` belum ada.
+
+@ 0 2 0 0ee67e39efac44a613414d9c9a787d98
++ Selesai bila: tidak ada modul `*.staged` yang memuat salinan lingkungan ekspansinya sendiri, dan
++ korpus benchmark menunjukkan paritas kinerja per format.
+
+@ 0 1 0 0f07aa0f86de62551b73a455e333ff8b
++ ## mod-7: target ambisius
+
+@ 0 2 0 07738317d7525a781d3b2ab3678051fc
++ Horizon: jauh — masing-masing memerlukan persetujuan eksplisit sebelum dimulai, karena
++ masing-masing melewati batas tanpa-perubahan-semantik atau membawa risiko regresi yang nyata.
+
+@ 0 13 0 0113d59f40d4d6ae0219fc147fd1d7da
++ - **Penyatuan penuh mesin staged** (melampaui kernel mod-6): memerlukan pembukaan segel
++   `rawParser`/`rawTactic` (perubahan API dan segel kapabilitas) dan pengabstraksian
++   `Expr[Reader]` atas tipe-tipe berkelas kapabilitas melintasi batas modul, tempat bahaya pickling
++   cc-in-quotes yang sudah diketahui berada. Potensi dedup lanjutan ~4.000 baris.
++ - **Substrat AST dokumen bersama untuk jacinta dan ypsiloid** (nama sementara
++   **`palimpsest`**): tata letak node `Array[Any]`, PositionIndex, NumberMode, pool parser, dan
++   tata letak deskriptor yang dicerminkan ypsiloid dari jacinta. Penghambat menurut audit: sentinel
++   `arrayPad` milik ypsiloid yang peka identitas (dibandingkan dengan `eq`), tata letak deskriptor
++   yang sengaja dibuat berbeda, dan risiko kinerja parser panas. Jika disetujui: ekstrak dari
++   jacinta apa adanya dengan jacinta mendelegasikan (dibandingkan lewat bench), lalu arahkan ulang
++   ypsiloid secara terpisah.
++ - ~~**Melebur anticipation.html**~~ Selesai: `anticipation.html` dan `GenericHtmlAttribute`
++   dihapus sepenuhnya setelah kedua konsumennya (gesticulate, telekinesis) ternyata tidak memiliki
++   konsumen sendiri.
+
+@ 0 1 0 0c1aa529286631ff183e3fb0f90375a7
++ ## Ditolak, beserta alasannya — dicatat agar tidak diperdebatkan ulang
+
+@ 0 9 0 0f2dc95f7574a2b604475e7bf274c6a0
++ - Membalik fulminate ↔ anticipation.log: arah saat ini disengaja
++   (`Communicable extends Transcribable` memungkinkan `Loggable.fanOut` mencatat galat apa pun tanpa
++   anticipation menyebut `Message`), dan edge itu murah setelah mod-1.
++ - Memindahkan given `typeRepr`/`meta` milik spectacular: tidak ada objek pendamping yang dapat
++   menampungnya, dan hilangnya cakupan implisit diam-diam mengubah fallthrough `summonFrom`.
++ - Membagi pakai keenam kelas `XxxReader`: hanya ~15 baris yang sama, dan segel `private[pkg]`
++   menopang beban.
++ - Melebur zephyrine ke dalam turbulence, menggambar ulang batas gossamer/hieroglyph, atau melebur
++   proscenium/rudiments/vacuous: lolos audit — pelapisannya nyata.
+
+@ 0 1 0 0da3690fa3085b6a159f26650d478819
++ ## Bentuk dan hasil yang diharapkan
+
+@ 0 8 0 0030a332be0492c914ca9e0d217f3f38
++ Lima PR, satu per fase: mod-1 dan mod-2 bersama, lalu mod-3, mod-4, mod-5, dan mod-6 masing-masing
++ tersendiri. Langkah-langkah dalam satu fase tetap dapat diverifikasi satu per satu — masing-masing
++ harus membiarkan pohon tetap terkompilasi dan perilaku tidak berubah — tetapi dikumpulkan menjadi
++ satu perubahan yang dapat ditinjau, bukan satu PR per langkah. Dalam satu PR, jalur-jalur yang
++ independen boleh dikerjakan dalam urutan apa pun: rantai escapade (urticose.ansi → dekomposisi
++ escapade → inversi spectacular); anticipation.check + chiaroscuro; legerdemain.query;
++ ethereal.dist; rantai ypsiloid → jacinta; pemecahan stratiform; turbulence.stdio → rudiments;
++ rantai pneumatic → hallucination → facsimile → dedup; dan kernel staged. mod-7 tetap di luar
++ sampai disetujui secara terpisah.
+
+@ 0 1 0 0afb682d27cabf921b34144ae5d6adbd
++ Hasil yang diharapkan:
+
+% 2 1 0 19648c1ca47bf226144143f1ddf34a03
+
+@ 0 5 0 1ba0a16ed39b305019a80067e286e558
++ column  Hasil
++ column  Ukuran
++ row  jalur kritis memendek  di tiga titik sempit: legerdemain.query, urticose.ansi, perampingan escapade
++ row  kerangka tes keluar dari closure  ~40 modul
++ row  algoritma terduplikasi hilang  ~2.500 baris di mod-5, ~1.700 di mod-6
+
+% 1 1 0 1454c34e7b5dbaed1dd8423001dc2fd7
+
+@ 0 4 0 0abd7ef205a2e24c1537df009de374ad
++ Rudiments dan turbulence — dua modul yang secara khusus disebut dalam isu — juga mendapat tujuan
++ yang tegas dalam satu kalimat: "utilitas metode ekstensi pada tipe-tipe inti" dan "aljabar
++ pull-streaming", dengan stream standar, primitif konkurensi, keluar proses, dan pengindeksan
++ terkurung masing-masing berada di tempat yang semestinya.
+
+@ 0 1 0 16e98842bd50447f0e09791c259a4fef
++ # Audit kedua (2026-08-09)
+
+@ 0 11 0 02f8aa4af204df740d2316663b14eff7
++ Dengan mod-1 hingga mod-5 telah masuk (atau terhambat dengan alasan yang dicatat), graf diukur
++ ulang pada ujung `modularity/decided-items` dan disisir lagi. Metode: graf komponen diurai dari
++ `build.mill` dan kedalaman, fan-in, serta closure dihitung per *komponen* (garis dasar pertama
++ menghitung pustaka, sehingga kedua angka kedalaman itu tidak dapat dibandingkan); setiap
++ dependensi yang dideklarasikan yang nama paketnya tidak pernah muncul di sumber konsumen ditandai;
++ dan setiap tanda lalu diverifikasi secara manual terhadap berkas ekspor `soundness_*.scala` milik
++ dependensi itu (untuk nama tingkat atas yang dapat dipakai tanpa menyebut paketnya) dan terhadap
++ cakupan implisit (given di objek pendamping tipe-tipe yang disebut). Rujukan berkas dan baris
++ adalah cuplikan dari audit ini dan harus diverifikasi ulang saat implementasi. Vonis grep adalah
++ bukti petunjuk, bukan pembuktian: pemeriksaan definitif untuk setiap penghapusan di bawah adalah
++ mengompilasi komponen itu (dan dependennya) tanpa edge tersebut.
+
+@ 0 1 0 00ad68ddd113ef6215181512757afeae
++ ## Garis dasar yang diukur ulang
+
+@ 0 1 0 0d256cfbca8f67890d8d13152c21aff4
++ Jalur kritisnya sedalam 27 komponen: exegesis.core → obligatory.json → hyperbole.core →
+
+% 0 1 0 0715a7a62fb6f4121d79edc36dfce553
+
+% 0 1 0 11478dd1149dff851846c9dab6c21e13
+
+% 0 1 0 13ace6cf09686e9d0258f75a438feeb6
+
+% 0 1 0 0238e852d1a3caed1c9b6afff1908ef0
+
+% 0 1 0 12b1b71a0eaefdfc000b271cd918e0ca
+
+@ 0 1 0 1972573c9fd51e7c08b4082d93eaf718
++ Komponen dengan fan-in tertinggi, dan komponen dengan closure terbesar:
+
+% 2 1 0 09147ce4096567fd13ef22242f834c0d
+
+@ 3 1 0 0c95247ea3f6de3d0d243400ece0415d
++ column  Komponen
+
+% 0 1 0 0128f56b897381a8072ab88e904846dc
+
+% 0 1 0 11117353ee417e481b39435ea922a6af
+
+% 0 1 0 053bfe961cb7ba73065212939f557b8a
+
+% 0 1 0 0d885ad4fe56443a1efa56e1f68eade8
+
+% 0 1 0 1056b80e10dd7a000e754de7432c2c39
+
+% 0 1 0 1184b20276e5a75c093ce144acce781b
+
+% 0 1 0 1f6865bde2c59acc0ee24e2c2ca7b490
+
+% 0 1 0 0012d0ccb37e5af311f85f6c4f4d56fe
+
+% 1 1 0 1114192a177b545508d819a01ef41031
+
+% 2 1 0 0d319a2b6604f7aa00c8337e177f9257
+
+@ 0 2 0 0b91ce9bd83d07560b5b69f18988a4f3
++ column  Komponen
++ column  Closure (komponen)
+
+% 0 1 0 01779f8f7e7630cc041b9470c967a061
+
+% 0 1 0 00fc44dbda3e359816d4e476b8472bab
+
+% 0 1 0 100d65934ed8390f01a61b8bc9b7b2bb
+
+% 0 1 0 095dc6dfd3179ba31d41b71680be7409
+
+% 0 1 0 1951605f10b35aec1a8f1b800c4e0aca
+
+% 1 1 0 0a31b3bbef903b4511f593f95cba8047
+
+@ 0 1 0 182b6a7a8a900ea81a7e948f8a92922d
++ Simulasi penerapan semua langkah di bawah sekaligus menghasilkan:
+
+% 2 1 0 0968ace54ef4c0fa16bf58621fa20a0f
+
+@ 0 5 0 0c19b1c4ea3bde5906a1e92519416a77
++ column  Ukuran
++ column  Terukur
++ column  Simulasi
++ row  jalur kritis  27  23
++ row  closure exegesis.core  99  59
+
+% 1 1 0 1de1c2042d81fa8502168e712d5a9956
+
+@ 0 1 0 1e167a91790e2596155a67e4174d3787
++   cell  closure gossamer.core
+
+% 1 1 0 157792c62a1ff31609513d6fd4ee45ba
+
+% 0 1 0 146486612fcdc9d916d90ccf49b44acf
+
+% 1 1 0 02461475a35264d50522a6c8dfe082f0
+
+@ 0 1 0 076d78091d87333d1233a0c4ee95cd11
++   cell  closure pneumatic.core
+
+% 1 1 0 1063a56a7a8bce301ba7464a67d52a77
+
+% 0 1 0 146486612fcdc9d716d90ccf49b44acd
+
+% 1 1 0 01bda74d002a835e00e416c942ad5c40
+
+@ 0 2 0 1c59d78497cfe2e8077e0eb8315f037f
++ Tulang punggung yang tersisa adalah anthology → hellenism.jvm → galilei → turbulence → parasite →
++ nomenclature → gossamer → fondasi, yang satu-satunya tautan kerasnya dicatat di bagian akhir.
+
+@ 0 3 0 155bd62fc837b7dc09e6730377e5c279
++ Kedua ujung jalur yang diukur ternyata lunak: kepalanya (exegesis/obligatory turun hingga
++ harlequin) sebagian besar disatukan oleh edge mati, dan ekornya di bawah gossamer bergantung pada
++ segelintir given yang dapat dipindahkan.
+
+@ 0 1 0 143193f04542de6f0fc868bb11b42ebb
++ ## mod-8: edge mati, babak kedua — dan kesalahan deklarasi yang disembunyikannya
+
+@ 0 2 0 0a0f9a960f4eb5981f0af2cf9bd83d1d
++ Horizon: dekat. Satu PR, hanya penghapusan dan koreksi daftar dependensi.
++ Selesai: #1758 (2026-08-10)
+
+@ 0 4 0 1136d2db8565e44613c35c26b89fe670
++ Pemindaian memunculkan dua hal yang tidak ditemukan mod-1 pada audit pertama: babak kedua edge yang
++ benar-benar mati, dan — lebih mendesak — komponen yang menggunakan dependensi yang tidak pernah
++ dideklarasikannya, menjangkaunya melalui edge mati milik *pihak lain*. Kesalahan deklarasi itu
++ adalah utang kebenaran (satu penyusunan ulang classpath lagi menuju build yang rusak) dan
++ didahulukan, dalam PR yang sama:
+
+@ 0 8 0 1481bfecc7e8a8591ed7a28fe47098a5
++ - **hallucination.png** menggunakan `corpuscular.Crc32.checksum`
++   (hallucination.PngCodec.scala:84, 360) tetapi hanya mendeklarasikan `core`, yang edge
++   corpuscular-nya sendiri selain itu mati. Pindahkan deklarasi `corpuscular.core` dari core ke png.
++ - **obligatory.grpc** mengimpor spectacular (obligatory.Grpc.scala:44,
++   obligatory.GrpcChannel.scala:47) tanpa mendeklarasikannya, menjangkaunya melalui edge spectacular
++   milik locomotion.core yang mati. Deklarasikan sebelum edge itu diputus.
++ - **ziggurat.packager** menggunakan `digest[Sha2[256]]` (ziggurat.Packager.scala:133) dengan
++   gastronomy yang tidak dideklarasikan, yang saat ini disuplai melalui telekinesis.jvm →
++   coaxial.jvm. Deklarasikan.
+
+@ 0 3 0 0137607c91997fc30343d6b35048c019
++ **Edge saluran** — mati menurut nama, tetapi satu-satunya pemasok modul yang benar-benar diimpor
++ konsumen. Ini adalah daftar dependensi yang salah dideklarasikan, bukan edge yang dapat diputus:
++ deklarasikan apa yang benar-benar dipakai, lalu putuskan per kasus apakah saluran itu dibuang:
+
+% 2 1 0 1a0c229f5367e47d00167539abec6842
+
+@ 0 4 0 0ddea31851f5afba0c2874154bb66a52
++ column  Edge saluran
++ column  Satu-satunya pemasok
++ column  Catatan
++ row  breviloquence.core → urticose.url  gossamer.core  sumbernya mengimpor gossamer, spectacular, distillate, dan wisteria, tidak satu pun dideklarasikan
+
+% 0 1 0 03c4306e5264bda00dd425b84e5a4708
+
+@ 0 4 0 0d163215d0e30ca715474b257c59ace1
++ row  serpentine.core → ambience.core  anticipation.path dan anticipation.print  given `textPath` di anticipation_serpentine_core.scala memerlukan `Paths`
++ row  profanity.core → eucalyptus.core  turbulence.core dan parasite.core
++ row  profanity.core → frontier.core  escapade.core  escapade.csi yang dideklarasikan profanity tidak memuat `Teletype`
++ row  honeycomb.core → xylophone.core  typonym.core, adversaria.core, dan wisteria.core  semuanya diimpor oleh honeycomb
+
+% 1 1 0 1cadea5ff3fe3bae00cd729f3fbc605a
+
+@ 0 2 0 163057ec4390d8e902cf42d0974e6264
++ **Dipastikan mati** (tidak ada nama ekspor yang dipakai, tidak ada rute cakupan implisit, closure
++ disuplai ulang oleh dependensi lain yang dideklarasikan):
+
+% 2 1 0 01ee1cd005794210169d9758f02fe20a
+
+@ 0 3 0 0babedd5f255f2150bec8482c7e6faf1
++ column  Komponen
++ column  Edge mati ke
++ column  Catatan
+
+% 0 1 0 13fa7a8ad745340114936a80b98b3547
+
+% 0 1 0 1bf2984c6a5ee1920d0f33f834ad222d
+
+@ 0 1 0 1f5cef08287b134214f44356f8cb4803
++ row  zephyrine.core  hypotenuse.core  verifikasi bahwa anticipation.opaque tetap sampai
+
+% 0 1 0 070b0c73cfb02c2a138ba4ffe54180f8
+
+% 0 1 0 05489cffb0c4954119cf4a5b14df084c
+
+% 0 1 0 0779c68d3c02ac1718cb67125d5a044b
+
+% 0 1 0 06854ce9895a550f0a56d8813c9b2478
+
+% 0 1 0 04481a6e713c30c11624896fe610086a
+
+% 0 1 0 065c8b81598fc31e01a99d5f452a00b4
+
+% 0 1 0 1c3083aefebd2dd30f5aee200a071028
+
+@ 0 1 0 0731374a9828f5af1633d8d2aca9339d
++ row  apoplexy.core  legerdemain.core  ia menjangkau legerdemain.query melalui telekinesis.core, dan hanya itu yang diperlukannya
+
+% 0 1 0 16be5f4639d403561eea1bccabe84b87
+
+% 0 1 0 004463021dc8bdfc1180f41134a9f893
+
+% 0 1 0 07886598f195c5b910ba4288017fe50b
+
+% 0 1 0 0b22d0c6dc9f0ee20144969f7cf09424
+
+% 0 1 0 08dc503a58ff8971156537a954fee108
+
+% 0 1 0 01b7757830ceca9a03aa00b9783f054a
+
+% 0 1 0 0fc56cc8595f9c3811359087ab809e5a
+
+% 0 1 0 1093a363e03d7482117962bccf199eb2
+
+% 0 1 0 105e3ff9b3f0c3a50fa39f984675c4ca
+
+% 0 1 0 17b94d1f4207536612694bcb98f9f164
+
+% 0 1 0 137ad45e622d4d721a8358116d57f098
+
+% 0 1 0 033a53f304bbf728134515bde1a55298
+
+% 0 1 0 1e95ecb90c4b10560be7df048049e46c
+
+% 0 1 0 1c69f045cc535c4219c155159dee2052
+
+% 0 1 0 11d71e49a4fd60e4119e9fb5b1ee5ab8
+
+% 0 1 0 11f078a70ef24c8d0c14d69f7ee738b4
+
+% 0 1 0 118963868e1f874f1b6d5f7c66d5babc
+
+@ 0 1 0 030b4a577ccf70741f8f234b5b54cba3
++ row  embarcadero.containerd  coaxial.core  redundan: disuplai ulang melalui telekinesis.http2 → coaxial.jvm
+
+% 0 1 0 02168908615567301c57ee6f3978fc1d
+
+% 0 1 0 12189922980b02fd10ed30fd285fbf58
+
+% 1 1 0 122335951f09dfb61141fd1bf0268f8f
+
+@ 0 7 0 0637b2b10227d62a163509b647354e44
++ Dua jebakan pemindaian, dicatat agar penyisiran berikutnya tidak mengulanginya: sumber
++ telekinesis.http2 dahulu berada di `package cordillera`, sehingga grep nama paket menyatakan edge
++ itu mati padahal benar-benar dipakai (embarcadero.containerd mengimpornya) — paket itu kini
++ `telekinesis`, tetapi komponen yang paketnya berbeda dari pustakanya akan tersandung jebakan yang
++ sama; dan komponen dengan `override def sources` menarik direktori saudara yang terlewat oleh
++ pemindaian per komponen — enigmatic.core → aperture.core tampak mati tetapi dipakai di `core-jvm`
+
+% 0 1 0 0886111f7a9cac330f2209db8213e4d1
+
+@ 0 2 0 13924ba9e119a27e0d9535a0d1782505
++ Selesai bila: setiap kesalahan deklarasi diperbaiki, setiap edge mati dihapus, dan setiap komponen
++ yang terdampak beserta dependennya dapat dikompilasi (`make attest`, `make build`).
+
+@ 0 1 0 02516fbf1a8b64aa14c50ba8681b41bb
++ ## mod-9: kepala jalur kritis
+
+@ 0 4 0 0f4412c044c803ac0990c823976a3a50
++ Selesai: #1759 (2026-08-10) — `harlequin.scala` tetap menjadi butir desain yang disetujui terpisah.
++ Horizon: dekat. Rantai exegesis → obligatory.json → hyperbole → harlequin → anthology disatukan
++ oleh edge mati di tautan-tautan teratasnya; memutusnya melepaskan tumpukan LSP dan JSON-RPC dari
++ tumpukan kompiler sepenuhnya.
+
+@ 0 26 0 193ab67b39317179095eda03cd428af9
++ - **obligatory.json** membuang scintillate.server, hyperbole.core, dan revolution.core — ketiganya
++   mati. obligatory.json adalah peer JSON-RPC ditambah codec SSE: ia tidak pernah menyajikan HTTP
++   (`Servable`-nya milik telekinesis, dijangkau melalui jacinta.http; `httpBackends.javaNetHttp`
++   berasal dari telekinesis.jvm melalui jacinta.schema), tidak pernah menginspeksi TASTy, dan tidak
++   pernah menyentuh manifest. Edge hyperbole itulah yang menempatkan seluruh tumpukan
++   harlequin/anthology di bawah exegesis; menghapusnya meruntuhkan jalur terdalam yang diukur.
++   (eucalyptus.core benar-benar dipakai — obligatory.JsonRpc.scala:42.)
++ - **exegesis.core** → ethereal.core dan → exoskeleton.completions pindah ke **exegesis.demo**,
++   satu-satunya konsumen sebenarnya (exegesis_demoserver.scala:38–53, exegesis_demoproxy.scala:39–59;
++   tidak ada apa pun di bawah src/core yang merujuk keduanya). ethereal adalah alasan yang
++   dinyatakan untuk `scalaJs = false` milik exegesis (build.mill), sehingga core mungkin mendapat
++   satu platform tambahan — perubahan flag yang disengaja menurut aturan mod-mechanics, bergantung
++   pada closure obligatory.json sendiri.
++ - **hyperbole.core** mengarahkan ulang harlequin.ansi → harlequin.core ditambah escapade.core.
++   Tidak ada apa pun di hyperbole yang menyebut `ScalaSyntaxPalette` atau `syntaxHighlighting`
++   (seluruh isi harlequin.ansi, dan bercakupan paket, sehingga tidak dapat dijangkau melalui cakupan
++   implisit); yang dipakai hyperbole adalah `SourceCode`/`Scala.highlight`
++   (hyperbole.internal.scala:85, 93) dan escapade secara langsung (TastySymbol.scala:36,
++   TastyTree.scala:39). escritoire dan dendrology.tree benar-benar dipakai dan tetap dipertahankan.
++ - **mandible.core** mengganti dependensi hyperbole.core-nya dengan empat modul yang benar-benar
++   diimpornya — anthology.scala (mandible_core.scala:68), hellenism.jvm
++   (mandible.Classfile.scala:43), escritoire.core (mandible.Bytecode.scala:48–57), dan
++   escapade.core. hyperbole hanyalah saluran; tidak ada apa pun di mandible yang memakainya.
++ - **perihelion.core** mengganti scintillate.server dengan telekinesis.core (hanya `Servable`,
++   `Http`, dan kawan-kawannya yang dipakai — perihelion.Websocket.scala:201–202; telekinesis.http2
++   dan hellenism.core, yang ikut terbawa, tidak dipakai) dan membuang eucalyptus.core sepenuhnya
++   (pencatatan log melalui `Log` milik anticipation, perihelion.WebsocketEvent.scala:35).
+
+@ 0 13 0 01ff6f890767fabc095b57caeac6d989
++ **harlequin.scala (butir desain, memerlukan persetujuan sebelum dimulai).** Penggunaan
++ Scalac/LocalClasspath di harlequin terbatas pada `Highlight`, `Diagnostic` (yang hanya memerlukan
++ `Importance` milik anthology.core) dan ~300 baris `SourceCode`
++ (harlequin.SourceCode.scala:376–689: `resolveTypes`, `frontend`, mesin completion). Komponen
++ `harlequin.scala` akan membebaskan harlequin.core — dan bersamanya harlequin.md serta setiap
++ konsumen yang menampilkan Markdown — dari anthology.scala, hellenism.jvm, dan galilei.jvm.
++ Komponen itu *tidak* akan membebaskan mereka dari jar scala3-compiler itu sendiri: tokenizer-nya
++ mengimpor `dotty.tools.dotc.parsing` secara langsung (harlequin.SourceCode.scala:41–46).
++ Penghambat yang harus disiasati dalam desain: `SourceCode.apply` menerima `using Highlight` dan
++ melakukan pencocokan pola pada field `scalac`/`classpath`-nya (harlequin.SourceCode.scala:73–90),
++ sehingga `Highlight` harus diabstraksikan menjadi antarmuka resolver yang disediakan
++ `harlequin.scala`, dengan jalur yang ditokenisasi sebagai bawaan core. Juga murah dan independen:
++ dependensi hellenism.jvm eksplisit milik harlequin.core sudah tersirat oleh anthology.scala →
++ anthology.core.
+
+@ 0 2 0 0e7348d6fa045f53175f8a7dcd460c0e
++ Selesai bila: closure exegesis.core tidak memuat modul tumpukan kompiler, dan rantai terdalam
++ melalui obligatory.json berakhir di jacinta.
+
+@ 0 1 0 0ea6968abf2b063e06f5ad0ba95ef015
++ ## mod-10: given tulang punggung
+
+@ 0 6 0 0d0b11849e39b9be037f46a2e2ba5bd7
++ Horizon: dekat. gossamer.core memiliki fan-in 44, sehingga segala sesuatu di bawahnya membebani
++ hampir seluruh pohon — dan apa yang berada di bawahnya bergantung pada given yang jumlahnya hanya
++ satu digit. Ini adalah pemindahan submodul integrasi bergaya mod-2, dengan jebakan yang sama seperti
++ yang dicatat mod-2: given yang dipindahkan keluar dari objek pendamping (atau keluar dari tingkat
++ atas paket) meninggalkan cakupan implisit, sehingga setiap pemindahan memerlukan penyisiran import
++ di hilir, ekspor tingkat atas `soundness`, dan, di tempat terdapat fallback generik yang diam-diam,
++ sebuah tes yang mematok instans yang terpilih. Langkah-langkahnya, masing-masing dirinci di bawah:
+
+% 2 1 0 04af983ea5076db9112747823da1a828
+
+% 3 1 0 0f434ebbe4ff62050298bb6cd4779f76
+
+@ 0 10 0 05415a0e45dcc3e100ddcfe3e3fb1eb5
++ column  Dipegang oleh
++ column  Solusi
++ row  gossamer.core → distillate.core  `textDecodable` dan keempat given `enumIdentification`  submodul bergaya `gossamer.codec`
++ row  distillate.core → digression.core  Decodable `fqcn`  dibalik ke komponen di sisi digression
++ row  distillate.core → inimitable.core  Decodable `uuid`  pembalikan yang sama
++ row  distillate.core → wisteria.core  `VariantError`  kelas galat dipindahkan ke tempat yang dapat dilihat keduanya
++ row  digression.core → iridescence.core  `StackTrace.Palette`, `hex`, dan `defaultPalette`  dipindahkan ke digression.ansi
++ row  digression.core → spectacular.core  given `showable` dan satu panggilan `show`  sebuah `digression.show`, diperingkat terakhir
++ row  parasite.core → mercator.core  `Monad[Task]`  komponen `parasite.monad`
++ row  turbulence.core → capricious.core  butir `shred` yang ditunda  keputusan terbuka mod-3 tentang tempatnya
+
+% 1 1 0 0f02c03fc3f6696c0e8acc01423a3b42
+
+@ 0 34 0 195476f600c0a2b4145db1a497ed8874
++ - **gossamer.core → distillate.core** bertumpu pada lima given dalam satu berkas: `textDecodable`
++   (gossamer_core.scala:124) dan keempat given `Identifiable` bergaya case `enumIdentification`
++   (gossamer_core.scala:614–625) — yang terakhir ini sudah bersifat opt-in di balik import eksplisit,
++   sehingga pemindahannya tidak merugikan penggunanya sama sekali. Pindahkan ke submodul bergaya
++   `gossamer.codec`. Memutus satu edge ini bernilai tiga tingkat jalur kritis (ia mengeluarkan
++   distillate → digression → iridescence → geodesy.angle dari bawah node ber-fan-in 44).
++ - **distillate.core → digression.core** adalah satu given dua baris (Decodable `fqcn`,
++   distillate.Decodable.scala:62). Balikkan: `Fqcn` adalah tipe milik digression, sehingga given itu
++   semestinya berada di komponen sisi digression yang bergantung pada distillate.
++ - **distillate.core → inimitable.core** berbentuk identik (Decodable `uuid`,
++   distillate.Decodable.scala:64) dan menerima pembalikan yang identik.
++ - **distillate.core → wisteria.core** hanya menggunakan `VariantError` sebagai tipe galat given
++   `enumeration` (distillate.Decodable.scala:108–114). Pindahkan kelas galat itu (`Error` fulminate
++   biasa di wisteria.VariantError.scala) ke komponen yang dapat dilihat keduanya; given `enumeration`
++   sendiri tetap di cakupan objek pendamping. Perhatikan bahwa wisteria tetap berada di closure
++   melalui spectacular.core apa pun yang terjadi — pemutusan ini untuk dependen distillate sendiri.
++ - **digression.core → iridescence.core** adalah `StackTrace.Palette`, `hex`, dan `defaultPalette`
++   (digression.StackTrace.scala:135–163), ~30 baris warna murni. Ketiganya pindah ke
++   **digression.ansi**, yang mendapat iridescence.core; kedua konsumen yang ada
++   (digression_ansi.scala, probably.AnsiRenderer.scala:137, 355) sudah berada di hilirnya. Ini
++   memutus iridescence → geodesy.angle dari tulang punggung dalam satu langkah.
++ - **digression.core → spectacular.core** adalah satu given (`showable`,
++   digression.StackTrace.scala:111–133) ditambah satu `.show` pada sebuah `Int` (baris 128, cukup
++   `int.toString.tt`). Dapat dipindahkan ke `digression.show`, tetapi peringkatkan di bawah yang lain:
++   given itu berada di objek pendamping `StackTrace`, sehingga memindahkannya mengorbankan resolusi
++   cakupan implisit untuk setiap `stackTrace.show` di hilir, dan closure spectacular sendiri
++   (stenography, wisteria) adalah modul-modul yang tetap dipertahankan tulang punggung.
++ - **parasite.core → mercator.core** adalah satu given, `Monad[Task]`
++   (parasite.Task.scala:90–99). Komponen `parasite.monad` memutusnya; peringatannya seperti biasa
++   (for-comprehension atas `Task` saat ini diselesaikan tanpa import dari objek pendamping).
++ - **turbulence.core → capricious.core** dipastikan tepat berupa butir `shred` yang ditunda
++   (turbulence_core.scala:319–324) dan bukan yang lain; keputusan terbuka mod-3 tentang tempat
++   `shred` tidak berubah, hanya saja kini itulah keseluruhan edge-nya.
+
+@ 0 1 0 1ff6bc8bad1b7c7b0fc2f54e8a984280
++ **Dibebaskan pada audit kedua, sehingga tidak diperdebatkan ulang:**
+
+% 2 1 0 151aece8353443051c3d1e824164f600
+
+% 3 1 0 156f60c5a1b846d70316e17ebee33e31
+
+@ 0 6 0 0b1c9d6396f610bb04164b4ba323d250
++ column  Dipertahankan karena
++ row  gossamer.core → kaleidoscope.core  `Scanner` berada di dalam ekspansi makro interpolator (gossamer.internal.scala:239–292), dan closure kaleidoscope sendiri hanya contingency
++ row  digression.core → contingency.core  `raises` ada di signature `Fqcn.apply`
++ row  parasite.core → anticipation.time  ~17 lokasi signature, dan dependensinya berkedalaman 2 tanpa tumpukan teks — gratis
++ row  iridescence.core → geodesy.angle  `Angle` ada di field publik `Hsl`/`Hsv`, dan iridescence sudah bergantung langsung pada hypotenuse, sehingga edge itu hanya menambah satu node dangkal
++ row  turbulence.core → anticipation.http  tiga lokasi, tetapi penataan shadowing `import zephyrine.{stream as _, *}` di turbulence.Streamable.scala:48–50 bergantung pada `HttpStreams.Body.stream` sebagai saudara dalam modul yang sama, dan dependensinya berkedalaman 3 serta di luar tulang punggung — tidak sepadan dengan gesekannya
+
+% 1 1 0 1f99ffa482ccfb511b14a4a7756d6156
+
+@ 0 8 0 19973b9a9f1496cf0356097fdc2dba29
++ **Satu-satunya edge keras: parasite.core → nomenclature.core → gossamer.core.** `Name[Async]` ada
++ di signature publik `task` (parasite_core.scala:150), `Task.apply`, `Monitor`, dan kedua supervisor
++ platform (~20 lokasi), dan `Async is Nominative under Rules` (parasite.Async.scala:47) menempatkan
++ nomenclature di dalam mesin implisit. Tidak ada pemindahan yang dapat memutus ini: pilihannya
++ adalah antara nama tervalidasi dan `Text` dalam API konkurensi, yang merupakan keputusan desain
++ kelas mod-7. Sampai keputusan itu dibuat, gossamer dan segala sesuatu di bawahnya tetap berada di
++ closure parasite, turbulence, dan sebagian besar pohon. Setelah mod-8/9/10, inilah satu-satunya
++ titik lunak tulang punggung yang tersisa.
+
+@ 0 8 0 1482686188fb4295063686354bfba8a5
++ Selesai bila: `parasite.core` tidak mendeklarasikan edge `mercator.core` dan `turbulence.core`
++ tidak mendeklarasikan edge `capricious.core`, dan closure `gossamer.core` memuat tidak lebih dari 23
++ komponen. Langkah gossamer, distillate, dan digression masuk di #1760 (2026-08-10). Edge turbulence
++ sudah hilang: `turbulence.core` tidak lagi mencantumkan `capricious.core`, dan `shred` menerima
++ ukuran chunk-nya sebagai `Int` by-name (2026-10-21). Langkah parasite-lah yang tersisa —
++ `parasite.core` masih mendeklarasikan `mercator.core` untuk given `Monad[Task]` — dan closure
++ `gossamer.core` berjumlah 26 menurut penelusuran `build.mill` (termasuk `beneficence.core` dan
++ `proscenium.core` yang implisit): distillate, wisteria, kaleidoscope, dan spectacular semuanya masih
++ ada di dalamnya.
+
+@ 0 1 0 1e7c1a3ac299bb6c0caf8967c9ae6fc8
++ ## Bentuk audit kedua
+
+@ 0 6 0 0a3d042588f0675d0401be4239c2971f
++ Tiga PR: mod-8 (kesalahan deklarasi lebih dulu, lalu edge mati), mod-9 (kepala jalur kritis,
++ termasuk pengarahan ulang yang murah; harlequin.scala tetap di luar sampai desainnya disetujui),
++ mod-10 (given tulang punggung, satu submodul integrasi per langkah, masing-masing dengan penyisiran
++ import dan tes pematoknya). Hasil yang diharapkan adalah angka simulasi di [garis dasar yang diukur
++ ulang](#the-re-measured-baseline), dengan sisa kedalaman terpusat pada satu pertanyaan yang
++ benar-benar terbuka, yaitu nama tugas tervalidasi milik parasite.

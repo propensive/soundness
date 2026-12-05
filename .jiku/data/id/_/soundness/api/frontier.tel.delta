@@ -1,0 +1,234 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1839d307a452d6e40b6426e09bb0c989
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1d5d77e097f4a573135aea5c8b4ecee4
++ info   menjelaskan given yang hilang sebagai pohon kandidat yang dicoba dan given di classpath yang akan cocok
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 4 0 15781cd8e8cd524117f24b34ea0c8644
++     _Frontier_ menggantikan pesan kompiler yang singkat _no given instance of type `T` was found_
++     dengan penjelasan tentang pencariannya: kandidat mana yang dicoba, parameter kontekstual
++     milik kandidat itu sendiri yang mana yang tidak dapat ditemukan, dan given mana di tempat
++     lain pada classpath — yang tidak diimpor, atau berada dalam paket pilihan — yang akan
++     menyuplai nilai yang hilang, beserta impor yang menyebutkan masing-masing.
+
+% 0 1 0 121f5d49fa83450310393c10f05ce4fa
+
+% 0 1 0 1b9261087ab5c65c00494e8c15158853
+
+% 0 1 0 003b0f83b764717304597eb74f0aacc5
+
+% 0 1 0 1a1aad2b12e3225a03151ad4b70d251e
+
+% 1 1 0 10f0167f8011fb52161242df18c834d2
+
+@ 0 6 0 0e4302b1c58e79600cb440ac0084a4ac
++     Pustaka ini bekerja melalui satu given catch-all, `explainMissingContext`, bertipe
++     `[any] => any`, yang menjadi kandidat untuk setiap pencarian. Ketika dicoba, given ini
++     menjalankan ulang pencarian itu sendiri dan entah mendapati bahwa pencarian berhasil
++     tanpanya, sehingga ia gagal dan membiarkan kompiler memilih instans dengan inferensi tipenya
++     tetap utuh, atau membangun pohon `Diagnostic` tentang apa yang hilang lalu membatalkan
++     dengan pohon itu ditampilkan sebagai pesan. Catch-all ini tidak pernah menyumbangkan term
++     ke dalam program: ia murni bersifat diagnostik.
+
+@ 0 7 0 078b94650e82336d0a4c194a77e1e2f2
++     Pustaka ini bergantung pada anotasi `@scala.annotation.internal.diagnostic`, yang ada dalam
++     kompiler Proscala yang dipakai Soundness untuk build. Given yang membawanya dan membatalkan
++     selama pencarian implisit gagal seperti kandidat biasa, sehingga `summonFrom`, argumen
++     `using` default, dan `NotGiven` berperilaku seperti tanpa anotasi itu; tetapi kompiler
++     menyimpan galatnya sebagai `DiagnosticFailure`, dan jika seluruh pencarian gagal, pesan itu
++     dilaporkan apa adanya sebagai pengganti pesan kompiler sendiri (dan pengganti
++     `@implicitNotFound` mana pun). Di bawah kompiler tanpa anotasi itu, catch-all ini tidak dapat
++     digunakan.
+
+@ 0 1 0 063ed4f4d045da3e04b5beaf4ec2366a
++     Catch-all ini dibawa ke dalam cakupan dengan salah satu dari dua cara:
+
+@ 0 4 0 17473136a501065a08e47c2ac175fac4
++     - `import soundness.*` membawa masuk `soundness.explainMissingContext`, sebuah
++       `implicit def` gaya lama alih-alih `given` justru agar impor wildcard menyertakannya;
++     - `import frontier.context.explainMissingContext` membawa masuk `given` itu berdasarkan
++       nama, untuk kode yang tidak mengimpor payung.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 12921236bce385d40855562298c83f0e
+
+% 1 1 0 1ce8b8e2cc9e49dd052da87a9b8e52e8
+
+@ 0 5 0 0ad980165e6bd28b173fb26df2620255
++     Dalam rantai klausa `using`, penjelasan yang ditampilkan adalah penjelasan untuk nilai
++     hilang yang terdalam — penyebab paling dalam — karena catch-all berekspansi di sana lebih
++     dulu. Sebuah penjelasan dibatasi: rantai kandidat yang lebih dalam dari enam, atau lebih dari
++     256 pencarian implisit dalam satu penjelasan, dilaporkan sebagai hilang alih-alih ditelusuri,
++     dan pohon yang ditampilkan dipotong pada 100 baris.
+
+@ 0 3 0 1995f22dc81cceef0ca99943218a7b68
++     Pustaka ini adalah satu set sumber, `frontier.core`. `Diagnostic` sengaja tidak diekspor ke
++     payung `soundness`, tempat ia akan bentrok dengan `harlequin.Diagnostic`: jangkau sebagai
++     `frontier.Diagnostic`.
+
+% 0 1 0 194151561e25ce5919101cdcc2b88ded
+
+% 0 1 0 0f221ed2717ac3a9100b15b50965dad6
+
+@ 0 1 0 143f892d26c7f152076ee372cd452cfa
++ entry .context   paket pilihan yang memegang given catch-all `explainMissingContext`, diimpor berdasarkan nama
+
+% 1 1 0 0250e6d3bec738dc1f6e99a441ce4524
+
+@ 0 3 0 1df638e1da7a94dd01c6a065c74420a9
++       Sebuah paket yang satu-satunya given-nya diimpor berdasarkan nama, karena
++       `import frontier.context.*` tidak mengimpor given. Kode yang mengimpor payung `soundness`
++       tidak memerlukannya: `import soundness.*` membawa masuk `soundness.explainMissingContext`
++       yang setara.
+
+% 0 1 0 0d9fb0b7a1b2e2741a9a29ca5ceafd0b
+
+@ 0 10 0 13ba0b5714ff1e5017f905e65dccb707
++   entry .explainMissingContext   menjelaskan pencarian implisit yang gagal sebagai pohon kandidat dan usulan dari classpath
++       Sebuah `transparent inline given` bertipe `[any] => any`, ditandai
++       `@scala.annotation.internal.diagnostic`, sehingga ia menjadi kandidat dalam setiap
++       pencarian implisit. Ketika dicoba, ia mengulang pencarian tanpa dirinya sendiri: jika
++       pencarian berhasil, catch-all gagal, sehingga kompiler memilih instans itu sendiri dengan
++       variabel tipenya masih terbuka; jika pencarian gagal, catch-all membatalkan dengan pohon
++       `Diagnostic` yang ditampilkan, yang dilaporkan kompiler sebagai galat jika tidak ada
++       kandidat lain yang berhasil. Untuk target `NotGiven[X]` ia berhasil secara trivial,
++       sehingga negasi per kandidat oleh kompiler mengubahnya menjadi kegagalan dan instans milik
++       `NotGiven` sendiri yang memutuskan, dan `NotGiven[X]` berlaku tepat ketika tidak ada `X`.
+
+% 2 1 0 06cf5b78f266969317260c70d1be036e
+
+% 0 1 0 00973241d22ea8a4012caaf81aeec69a
+
+% 0 1 0 08ee91ce048da1c30d2890f29f3caf49
+
+% 0 1 0 08ee91ce048da1c40d2890f29f3caf4a
+
+% 0 1 0 12689b8f01a131a817529a2fc39db27f
+
+% 0 1 0 001296c3f114510b1dcb0810a6100700
+
+% 1 1 0 173abe80ab8de7320a022afa3ad9a82f
+
+@ 0 3 0 040e488b9dfa1b2209cd459f85f02a20
++       Pesan itu melaporkan `B` yang hilang, penyebab paling dalam. Usulan untuk given polimorfik
++       menyebutkan pengikatan parameter tipenya (`textual = Char`), dan persyaratan `NotGiven[X]`
++       dari sebuah kandidat ditampilkan sebagai _prohibits X_, beserta given yang melanggarnya.
+
+@ 0 1 0 112679f98c94cf5e029814da099941fd
++ entry .Diagnostic   pohon pra-tampil yang menggambarkan pencarian implisit yang gagal, beserta penampilnya
+
+% 1 1 0 111ccd669e24327e0e2215c7b3f5a7e6
+
+@ 0 5 0 1af5b916d8cd9dbc0744090e38b9c065
++       Model penjelasan yang netral format: setiap node memiliki jenis, `#name` yang sudah
++       ditampilkan sebagai `Text`, `#label` opsional, dan `#children`-nya. Karena nama-namanya
++       sudah ditampilkan, penampilnya tidak memiliki dependensi pada kompiler, dan model yang sama
++       dapat dibangun oleh makro apa pun yang perlu menjelaskan kegagalan — derivasi generik
++       Wisteria melampirkan nama field atau varian ke setiap node sebagai labelnya.
+
+@ 0 2 0 0583359f1acf43ba1ad88239ce325dfc
++       Keenam case enum ini adalah jenis-jenis node-nya, masing-masing menerima nama, label
++       opsional, dan list anak:
+
+% 0 1 0 16a4f2fae7bcd8cc1df54f58ca7e7d4d
+
+% 0 1 0 00b3930032b27e6005e4b094b4e13e02
+
+@ 0 1 0 0172b5911aaf8af60e0fb1a645f2b799
++       column  Ditampilkan sebagai
+
+% 0 1 0 0826b203939cba391ea89e2657721703
+
+@ 0 6 0 07fa099bd11b47731c29c850c3e3ecd1
++       row  `Resolving`  _■ resolving T_  akar: tipe yang sedang di-resolve
++       row  `Candidate`  _▪ candidate g_  given dalam cakupan yang telah dicoba
++       row  `Requires`  _✗ requires T_  parameter kontekstual sebuah kandidat yang tidak dapat ditemukan
++       row  `Propose`  _▸ propose pkg.g_  given pada classpath, di luar cakupan, yang akan menyuplai nilai itu
++       row  `Prohibits`  _⊘ prohibits X_  persyaratan `NotGiven[X]`, dibuka menjadi `X`; anaknya adalah `Found` yang melanggarnya, atau ia tidak memiliki anak dan berlabel `absent` ketika persyaratan itu berlaku
++       row  `Found`  _✓ found T_  nilai yang ditemukan
+
+% 1 1 0 085a396440b94d5306c5eeced83a5004
+
+% 2 1 0 0673280dafa8be1405a02105a60e7489
+
+% 3 1 0 1b4080545ef535db03e59e50845d3623
+
+% 0 1 0 159b8d4e6cbaeaa113aac703fafd78db
+
+% 0 1 0 0c010ed7b57d2432034695f2df013319
+
+% 0 1 0 074caed5ee138b4b1f3de4bb9a5c300f
+
+% 0 1 0 0144d3b883890cf6199de2eb989393b7
+
+% 0 1 0 1ac6c91edfd6628f153d3499d8dd5942
+
+% 1 1 0 189bdac6354e2b190f71ebae5e8f5b8a
+
+@ 0 1 0 1197c363afaa19051362d291bf39f096
++       `Diagnostic` tidak diekspor ke payung `soundness`, tempat ia akan bentrok dengan
+
+% 0 1 0 1dd3fb3c96d677ba0f578faa816a4a11
+
+% 0 1 0 149718fb9e8fd11705bdc5d2784127e8
+
+@ 0 7 0 0f5e55e677ee66fd1d4195833f518f79
++   entry .render   menampilkan pohon diagnostik sebagai teks berwarna ANSI, di bawah sebuah judul utama, hingga paling banyak sejumlah baris tertentu
++       Akarnya seharusnya node `Resolving`, yang menyuplai baris _■ resolving T_; node lain apa
++       pun dibungkus di dalamnya. `headline` secara default bernilai _contextual value not found_,
++       dan `limit` 100: paling banyak sejumlah itu baris pohon yang ditulis, diikuti _… n more_
++       ketika ada baris yang dihilangkan. Subpohon bukan daun yang identik dengan subpohon yang
++       sudah ditulis hanya ditulis sebagai baris pertamanya, berlabel _as above_, karena penjelasan
++       dalam cakupan yang besar dapat mencapai ribuan baris.
+
+% 2 1 0 019e19c47039c5bf1abf90decbf575e6
+
+% 3 1 0 09191a818f4814431c9d16f104a5c608
+
+% 0 1 0 03d6c89fab88062410e2e91683f1cc17
+
+% 0 1 0 0496797d163b904a1aee7903434fe546
+
+% 0 1 0 172dc24bf11f412d152e2648b4ff9f32
+
+% 1 1 0 04344e64d8e0e93c0151bedc6c1ff3a0
+
+@ 0 6 0 0beef1a9cb55de5b058ededce6df918f
++   entry .treeStyle   gaya box-drawing yang digunakan untuk menggambar pohon diagnostik
++   entry .expandable   membuat `Diagnostic` dapat diekspansi menjadi anak-anaknya, untuk digambar sebagai pohon
++   entry #name   nama yang sudah ditampilkan dari tipe atau given milik node
++   entry #label   anotasi opsional yang ditampilkan setelah nama, seperti nama field atau `absent`
++   entry #children   node-node anak dari node ini
++   entry #rebuild   jenis node yang sama dengan nama yang sama, tetapi dengan label dan anak yang baru
+
+@ 0 1 0 121f77e66ff8a44e0911ee9a30e423e0
++ entry .internal   makro di balik `explainMissingContext`
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 7 0 0faa10a70af475360a95cad1e69d78dc
++       Bukan untuk penggunaan langsung. Setiap langkah dari catch-all ke makronya harus
++       `transparent inline`: hanya panggilan transparent inline yang diekspansi selama pengetikan,
++       sehingga langkah yang tidak transparan akan membiarkan makro tidak terekspansi selagi
++       catch-all dicoba, dan pencarian akan berhasil secara keliru.
++   entry .explanation   entry point transparent inline dari makro penjelas
++   entry .explain   makro yang menjalankan ulang sebuah pencarian lalu membangun dan menampilkan `Diagnostic`-nya
++   entry .NoCandidates   mencocokkan kegagalan pencarian implisit yang tidak memiliki kandidat, dengan memberikan penjelasannya
+
+% 0 1 0 0eb601d2d8703d0a0cbc3f0c257d69cf
+
+@ 0 2 0 1e1fd34ade08fb8e132b0c4df5ca9693
++         Sebuah extractor atas `quotes.reflect.ImplicitSearchFailure`, yang digunakan oleh makro.
++     entry .unapply   penjelasan kegagalan pencarian tanpa kandidat, jika memang demikian

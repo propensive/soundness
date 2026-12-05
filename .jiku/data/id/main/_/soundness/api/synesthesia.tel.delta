@@ -1,0 +1,136 @@
+jiku 2 language
+
+@ 0 24 0 03a2093270791fc60ebbb170b9e4e0f0
++         Apa yang dikirim masing-masing sisi tentang dirinya ketika sesi diinisialisasi: klien dalam
++         `initialize`, dan server dalam balasan `Initialize`-nya, tempat `Mcp.Interface`
++         membangunnya dari `name` dan `version` server. Objek pendampingnya menampung codec JSON hasil
++         derivasi yang ditambatkan; dekode memerlukan `Tactic[Json.Error]`.
++     entry #name   nama program
++     entry #title   judul yang dapat dibaca manusia, jika diberikan
++     entry #icons   ikon yang mewakili program, jika diberikan
++     entry #version   versi program, sebagai teks
++     entry #description   deskripsi program, jika diberikan
++     entry #websiteUrl   situs web program, jika diberikan
++   entry .ClientInfo   nama, judul, versi, deskripsi, dan ikon sebuah klien
++     entry #name   nama klien
++     entry #title   judul klien
++     entry #version   versi klien
++     entry #description   deskripsi klien
++     entry #icons   ikon yang mewakili klien, jika diberikan
++   entry .ServerInfo   nama, judul, versi, deskripsi, ikon, dan situs web sebuah server
++     entry #name   nama server
++     entry #title   judul server
++     entry #version   versi server
++     entry #description   deskripsi server
++     entry #icons   ikon yang mewakili server, jika diberikan
++     entry #websiteUrl   situs web server, sebagai `HttpUrl`
++   entry .Initialize   balasan server terhadap `initialize`: versi, kapabilitas, identitas, dan instruksi
+
+@ 0 37 0 0f8cb5e57b1cda960ca38a988b401eb7
++         `Mcp.Interface#initialize` menjawab dengan `Mcp.version`, `ServerCapabilities()` bawaan
++         (tool, prompt, dan sumber daya, masing-masing dengan notifikasi perubahan daftar), sebuah
++         `Implementation` berisi nama dan versi server, dan `description` server sebagai instruksi.
++     entry #protocolVersion   versi protokol yang digunakan server
++     entry #capabilities   apa yang dapat dilakukan server, sebagai `ServerCapabilities`
++     entry #serverInfo   identitas server, sebagai `Implementation`
++     entry #instructions   teks bagi model tentang cara menggunakan server, jika diberikan
++   entry .ListChanged   flag kapabilitas: apakah notifikasi perubahan daftar dikirim
++     entry #listChanged   apakah server memberi notifikasi ketika daftar berubah, jika dinyatakan
++   entry .Resources   kapabilitas sumber daya: dukungan langganan dan perubahan daftar
++     entry #subscribe   apakah klien boleh berlangganan sebuah sumber daya, `true` secara bawaan
++     entry #listChanged   apakah server memberi notifikasi ketika daftar sumber daya berubah, `true` secara bawaan
++   entry .Sampling   kapabilitas sampling sebuah klien: penyertaan konteks dan penggunaan tool
++     entry #context   dukungan klien untuk menyertakan konteks, jika dinyatakan
++     entry #tools   dukungan klien untuk tool selama sampling, jika dinyatakan
++   entry .Elicitation   kapabilitas elisitasi sebuah klien: mode formulir dan URL
++     entry #form   apakah klien dapat menampilkan formulir, jika dinyatakan
++     entry #url   apakah klien dapat membuka URL, jika dinyatakan
++   entry .RequestsElicitation   permintaan elisitasi yang boleh dibuat sebuah tugas
++     entry #create   apakah `elicitation/create` boleh berjalan sebagai tugas, jika dinyatakan
++   entry .Call   apakah `tools/call` boleh berjalan sebagai tugas
++     entry #call   nilai kapabilitas itu, jika dinyatakan
++   entry .RequestsSampling   permintaan sampling yang boleh dibuat sebuah tugas
++     entry #createMessage   apakah `sampling/createMessage` boleh berjalan sebagai tugas, jika dinyatakan
++   entry .Tasks   kapabilitas tugas: membuat daftar, membatalkan, dan permintaan mana yang boleh menjadi tugas
++     entry #list   apakah tugas boleh didaftar, jika dinyatakan
++     entry #cancel   apakah tugas boleh dibatalkan, jika dinyatakan
++     entry #requests   permintaan mana yang boleh berjalan sebagai tugas, sebagai `Requests`, jika dinyatakan
++   entry .ListTasks   balasan terhadap `tasks/list`: tugas dan kursor lanjutan
++     entry #nextCursor   kursor untuk halaman berikutnya, jika ada
++     entry #tasks   tugas-tugas, sebagai list `Task`
++   entry .Requests   permintaan mana yang boleh berjalan sebagai tugas: sampling, elisitasi, dan pemanggilan tool
++     entry #sampling   permintaan sampling, sebagai `RequestsSampling`, jika dinyatakan
++     entry #elicitation   permintaan elisitasi, sebagai `RequestsElicitation`, jika dinyatakan
++     entry #tools   pemanggilan tool, sebagai `Call`, jika dinyatakan
++   entry .ServerCapabilities   apa yang ditawarkan server: tool, prompt, sumber daya, logging, pelengkapan, tugas
+
+@ 0 10 0 108fde49490038a404e1b0a3fde2a97f
++         `Debug`, `Info`, `Notice`, `Warning`, `Error`, `Critical`, `Alert`, dan `Emergency`,
++         dikodekan sebagai namanya dalam huruf kecil. `Mcp.Client#log` mengirim pada `Info`, dan
++         `logging/setLevel` menetapkan tingkat yang ditampung sebuah `Mcp.Interface`.
++     entry .encodable   menulis case sebagai namanya dalam huruf kecil
++     entry .decodable   membaca nama tingkat dalam huruf kecil, dan memunculkan `Json.Error` untuk yang lain
++   entry .LoggingMessage   notifikasi log: tingkat, nama logger, dan data
++     entry #level   tingkat keparahan, sebagai `LoggingLevel`
++     entry #logger   nama logger, jika diberikan
++     entry #data   pesan, sebagai JSON
++   entry .TaskStatus   keadaan sebuah tugas: sedang bekerja, menunggu input, selesai, gagal, atau dibatalkan
+
+@ 0 20 0 1cb7e484929ae4680ea76f90ee0ba1d4
++     entry #name   nama tool
++     entry #inputSchema   skema JSON dari argumen tool
++     entry #outputSchema   skema JSON dari hasil terstruktur tool, jika diberikan
++     entry #title   judul yang dapat dibaca manusia, jika diberikan
++     entry #icons   ikon, jika diberikan
++     entry #description   deskripsi, agar model dapat memutuskan kapan memanggilnya, jika diberikan
++     entry #execution   apakah tool boleh berjalan sebagai tugas, jika dinyatakan
++     entry #annotations   petunjuk perilaku, sebagai `ToolAnnotations`, jika diberikan
++     entry #_meta   metadata protokol, jika ada; sumber daya antarmuka pengguna milik tool `@ui` disebut di sini
++   entry .ToolExecution   cara sebuah tool dieksekusi: dukungan tugasnya
++     entry #taskSupport   apakah tool boleh berjalan sebagai tugas, jika dinyatakan
++   entry .ToolAnnotations   petunjuk tentang perilaku sebuah tool: hanya-baca, destruktif, idempoten, dunia terbuka
++     entry #title   judul yang dapat dibaca manusia, jika diberikan
++     entry #readOnlyHint   apakah tool tidak mengubah apa pun, jika dinyatakan
++     entry #destructiveHint   apakah tool dapat membuat perubahan destruktif, jika dinyatakan
++     entry #idempotentHint   apakah mengulangi panggilan dengan argumen yang sama tidak menimbulkan efek tambahan, jika dinyatakan
++     entry #openWorldHint   apakah tool menjangkau keluar dari dunia tertutupnya sendiri, jika dinyatakan
++   entry .ToolChoice   cara permintaan sampling membiarkan model memilih tool
++     entry #mode   mode, sebagai `Mode`, jika dinyatakan
++   entry .Mode   apakah model sampling boleh, harus, atau tidak boleh menggunakan tool
+
+@ 0 35 0 0a518273709bd8b91fbcfd0f212947d2
++         Objek pendampingnya juga menambatkan codec JSON dari `SamplingMessageContentBlock`, union
++         yang beranggotakan tipe ini, karena alias tipe tidak memiliki objek pendamping sendiri.
++     entry .encodable   menulis `SamplingMessageContentBlock` apa pun beserta diskriminator `type`-nya
++     entry .decodable   membaca `SamplingMessageContentBlock` menurut `type`-nya, dan memunculkan `Json.Error` untuk yang tidak dikenal
++     entry #id   id yang akan digunakan untuk mencocokkan hasil
++     entry #name   tool yang akan dipanggil
++     entry #input   argumen, sebagai JSON
++   entry .ToolResultContent   hasil pemanggilan tool, dalam pesan sampling
++     entry #toolUseId   id dari `ToolUseContent` yang dijawab oleh hasil ini
++     entry #content   hasil sebagai blok konten
++     entry #structuredContent   hasil sebagai JSON, jika diberikan
++     entry #isError   apakah tool gagal, jika dinyatakan
++   entry .ModelPreferences   preferensi server tentang model mana yang melakukan sampling: petunjuk dan prioritas
++     entry #hints   nama model yang diutamakan, berurutan, jika diberikan
++     entry #costPriority   seberapa besar bobot biaya, dari 0 hingga 1, jika diberikan
++     entry #speedPriority   seberapa besar bobot kecepatan, dari 0 hingga 1, jika diberikan
++     entry #intelligencePriority   seberapa besar bobot kemampuan, dari 0 hingga 1, jika diberikan
++   entry .ModelHint   petunjuk yang menyebut model atau keluarga model yang diutamakan
++     entry #name   nama model atau substring darinya, jika diberikan
++   entry .CreateMessage   balasan terhadap `sampling/createMessage`: pesan model
++     entry #role   siapa yang berbicara, sebagai `Role`
++     entry #content   blok-blok pesan, masing-masing berupa `SamplingMessageContentBlock`
++     entry #model   nama model yang menjawab
++     entry #stopReason   mengapa pembangkitan berhenti, jika diberikan
++   entry .Task   permintaan yang berjalan lama: id, status, cap waktu, dan interval polling-nya
++     entry #taskId   id tugas
++     entry #status   keadaan tugas, sebagai `TaskStatus`
++     entry #statusMessage   keterangan keadaan yang dapat dibaca manusia, jika diberikan
++     entry #createdAt   kapan tugas dibuat, sebagai cap waktu ISO 8601
++     entry #lastUpdatedAt   kapan tugas terakhir berubah, sebagai cap waktu ISO 8601
++     entry #ttl   berapa lama hasil disimpan, dalam milidetik, jika diberikan
++     entry #pollInterval   seberapa sering melakukan polling, dalam milidetik, jika disarankan
++   entry .CreateTaskResult   balasan terhadap permintaan yang menjadi tugas
++     entry #task   tugas yang dibuat, sebagai `Task`
++   entry .ElicitAction   apa yang dilakukan pengguna terhadap sebuah elisitasi: diterima, ditolak, atau dibatalkan

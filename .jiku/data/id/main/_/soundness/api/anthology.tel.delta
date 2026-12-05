@@ -1,0 +1,135 @@
+jiku 2 language
+
+@ 0 5 0 0f0e36229080ed850cb910f7ffe58423
++       Alat dikonfigurasi oleh `.Setting` yang dialamatkan ke *format* yang produksinya
++       dikonfigurasi, bukan ke alat: `apkOptions.minApi(24)` berlaku untuk `Dex` maupun `Apk`,
++       karena tingkat API menentukan cara D8 melakukan desugaring sekaligus apa yang dideklarasikan
++       manifest, dan `linkerOptions.optimize.fast` berlaku untuk setiap format yang dihasilkan
++       linker Scala.js. Setting yang tidak cocok dengan format mana pun pada path ditolak sebelum
++       alat apa pun berjalan.
+
+@ 0 6 0 13f98e980ce8c13f1093260b4cfab91e
++   entry .apply   merakit toolchain dari sejumlah list edge, sambil memeriksa duplikat dan siklus
++       `Toolchain(jarEdges(), dexEdges(), apkEdges())`, atau `Toolchain(List(edge1, edge2))`.
++       Memunculkan `Link.Error` dengan alasan `DuplicateEdge(source, target)` ketika dua edge
++       menghubungkan pasangan format yang sama, dan `CyclicToolchain` ketika edge-edge membentuk
++       siklus; karena itu toolchain yang ada adalah DAG yang setiap pasangan node-nya memiliki
++       paling banyak satu edge langsung.
++   entry .Error   dimunculkan ketika alat native yang dipanggil toolchain lewat shell tidak ada di `PATH`
+
+@ 0 8 0 0c88efe0f13986081d0719d89fd20481
++         Galat `↯/s.137.2`: _the native tool `tool` is not available on the PATH_. Dimunculkan
++         oleh konstruktor yang melakukan probing — `WasiToolchain()` untuk `wasm-tools` dan
++         `wit-bindgen`, `nativeEdges()` untuk `clang` dan `clang++` — sehingga edge yang
++         perkakasnya tidak ada tidak dapat dibangun, dan alat yang hilang ditemukan saat
++         toolchain dirakit, bukan saat penautan gagal. `nativeEdges()` juga melaporkan host build
++         yang tidak dikenali, yang tidak dapat menyebut triple-nya sendiri, sebagai ketiadaan
++         `clang`.
++     entry #tool   nama alat yang hilang
++   entry .Setting   setting alat, dialamatkan ke format yang produksinya dikonfigurasi
+
+@ 0 6 0 07b4951109da55df132398fa53c087b7
++         `Toolchain` menerapkan setiap setting, dalam urutan yang diberikan, pada setting awal
++         setiap edge di path yang targetnya diterima oleh `#appliesTo`; `#edit` lalu
++         mentransformasi setting edge itu. Kontraknya adalah bahwa `appliesTo(format)`
++         mengimplikasikan bahwa `edit(format, _)` menerima dan mengembalikan tipe setting setiap
++         edge yang menargetkan `format`; setting yang mencakup beberapa format dengan tipe setting
++         berbeda — tingkat API Android mengonfigurasi dexing sekaligus pengemasan — melakukan
++         dispatch berdasarkan argumen `format`-nya.
+
+@ 0 5 0 092a9d05ed0837600c72d815acc62b03
++     entry .host   triple milik host build itu sendiri, dari `os.name` dan `os.arch`, atau `Unset` bila tidak dikenali
++         macOS, Linux, dan Windows pada ARM64 atau x86-64 dikenali; platform lain apa pun adalah
++         `Unset`, dan `nativeEdges()` tanpa triple eksplisit melaporkannya sebagai ketiadaan
++         `clang`, karena host semacam itu juga tidak memiliki runtime Scala Native.
++     entry #text   target triple LLVM
+
+@ 0 9 0 00368ec22347176001fcdd20e798c845
++       `EntryPoint(Fqcn(t"com.example.Main"))`. Titik masuk diteruskan ke `Toolchain#produce`
++       dan bersifat ambien di sepanjang path, dengan setiap alat menerapkan atau mengabaikannya
++       sesuai tuntutan formatnya: `Artifact.Jar` yang dapat dieksekusi menerima paling banyak
++       satu, sebagai `Main-Class`-nya (tidak ada berarti JAR tanpa kelas main; dua memunculkan
++       `Link.Error` dengan alasan `ManyEntryPoints`); `Artifact.Binary` native memerlukan tepat
++       satu (selain itu `NoEntryPoint`); `Apk` memerlukan tepat satu, yaitu activity
++       peluncurnya; penautan JavaScript dan Wasm menginisialisasi masing-masing sebagai
++       penginisialisasi modul; dan `Library` atau `Dex` mengabaikannya sama sekali, karena
++       keduanya tidak mencatat titik masuk.
++   entry #mainClass   nama kelas yang sepenuhnya terkualifikasi
+
+@ 0 7 0 091b589111114bf9061ed4bcd9010c2d
++         Dua keterbatasan timbul dari tabel simbol bergaya REPL yang dipertahankan: mendefinisikan
++         ulang nama tingkat atas yang dikompilasi sebelumnya dalam sesi yang sama tidak didukung
++         (nama sumber dan nama kelas yang berbeda untuk setiap kompilasi, seperti yang dihasilkan
++         REPL, aman); dan makro yang didefinisikan oleh satu kompilasi dimuat pada penggunaan
++         berikutnya dari *classpath*, bukan dari simbol yang dipertahankan, sehingga pemanggil yang
++         menginginkan ekspansi makro dalam sesi yang sama harus melakukan `save` ke direktori pada
++         classpath sesi. Handle sesi adalah kapabilitas eksklusif yang segar dan dikurung di dalam
++         blok, sehingga tidak dapat dikembalikan dari blok itu.
+
+@ 0 1 0 0aacf5ae5940d6e61e5b126515e7a375
++     entry .Frontend   kompiler, konteks dasar, classpath, dan opsi sesi, sebagaimana adanya
+
+@ 0 11 0 04ecb061c442415e05704b5a7518e156
++           Untuk alat yang mengetik sumber di dalam sesi tanpa mengompilasinya — given
++           `highlighting.sessionScala` milik harlequin menerima satu — sehingga melihat apa yang
++           telah didefinisikan oleh kompilasi-kompilasi sesi, tanpa membayar pemuatan apa pun
++           lagi. Ini adalah nilai-nilai milik kompiler sendiri: hanya sah di thread sesi, dan
++           hanya sampai crash berikutnya (yang menggantikannya), sehingga pemanggil mengambil
++           `Session#frontend` yang baru untuk setiap penggunaan alih-alih menyimpannya.
++       entry #compiler   `dotty.tools.dotc.Compiler` milik sesi
++       entry #context   konteks dasar yang tabel simbolnya telah dimuat dan ditambahi oleh sesi
++       entry #classpath   classpath yang digunakan untuk membuka sesi, sebagai teks
++       entry #options   argumen kompiler yang digunakan untuk membuka sesi
++     entry .Process   proses satu kompilasi di dalam sesi, dengan output-nya disimpan di memori
+
+@ 0 7 0 0dce1e6269a1721d0d1e72f917fc0ac3
++           `Compiler.Process` yang hasilnya sudah lengkap saat dikembalikan, karena kompilasi
++           sesi berjalan secara sinkron; `complete()` tetap berfungsi dan mengembalikannya.
++           `#classfiles` memuat apa yang dihasilkan kompilasi dan `#save` mewujudkannya.
++       entry #classfiles   setiap artefak yang dihasilkan kompilasi, dengan kunci path-nya pada classpath
++           Classfile, TASTy, `.sjsir`, atau `.nir`, sebagai `Map[Path on Classpath, Data]` dengan
++           kunci lokasi yang akan dimiliki masing-masing pada classpath yang berakar di output
++           (`/Alpha.class`, `/pkg/Name.tasty`). Kosong jika kompilasi gagal sebelum back end
++           berjalan.
+
+@ 0 6 0 19afd6943b79cf17043ff1338fdfdbdb
++       `kotlincEdges(kotlinc)` adalah list berisi satu edge yang membawa `Kotlinc` yang
++       dikendalikannya. Hanya backend JVM yang dimodelkan: backend Kotlin lainnya menghasilkan
++       klib, bukan universe yang dikenal anthology. Alat itu, bernama `kotlinc`, memetakan
++       kegagalan ke `Link.Error` dengan alasan `CompilationFailed(notices)`, crash ke
++       `CompilerCrash`, dan kompiler yang tidak dapat dikonfigurasi ke
++       `CompilerUnusable(t"kotlinc")`, seperti yang dilakukan `scalacEdges`.
++   entry .apply   list edge untuk sebuah `Kotlinc`
+
+@ 0 7 0 00f63babad12178b1fe3f5ee2e669637
++         Immix adalah default; Commix varian konkurennya; Boehm adalah collector konservatif;
++         `none` mengalokasikan tanpa mengumpulkan.
++     entry .immix   collector Immix (default)
++     entry .commix   collector Commix yang konkuren
++     entry .boehm   collector konservatif Boehm
++     entry .none   tanpa garbage collection
++   entry .mode   mode build: `debug`, `releaseFast`, atau `releaseFull`
+
+@ 0 6 0 0a36664d3541e5fc13cdf7cafdf31c13
++         `debug` adalah default dan paling cepat ditautkan; mode rilis melakukan optimasi,
++         `releaseFull` paling agresif.
++     entry .debug   build debug (default)
++     entry .releaseFast   build teroptimasi, mengutamakan waktu penautan
++     entry .releaseFull   build yang teroptimasi sepenuhnya
++   entry .lto   optimasi waktu penautan: `none`, `thin`, atau `full`
+
+@ 0 2 0 14e9944b7dc9adb50ed58674590fb6f1
++         `none` adalah default.
++     entry .none   tanpa optimasi waktu penautan (default)
+
+@ 0 5 0 012d9c2dccb100e50d5853d1442b11bc
++       Emisi harus telah dikompilasi ke `Toolchain.Universe.Nir` — oleh `Scalac` yang ditargetkan
++       ulang dengan given `NirPlugin` — terhadap JAR runtime Scala Native. JAR milik kompiler
++       sendiri hanya ada di classpath kompilasi dan tidak terjangkau pada waktu eksekusi native,
++       itulah sebabnya kode yang menggunakan kompiler hanya di dalam makro tetap dapat ditautkan.
++       Build yang melempar eksepsi memunculkan `Link.Error` dengan alasan `Failed`.
+
+@ 0 3 0 066598e5ae5ede6a14c574e05c848780
++   entry .apply   melakukan probing untuk `clang` dan `clang++`, lalu satu edge per triple (atau triple milik host)
++       Memunculkan `Toolchain.Error(t"clang")` untuk kompiler yang hilang, dan hal yang sama untuk
++       host build yang triple-nya tidak dikenali ketika tidak ada triple yang disebutkan.

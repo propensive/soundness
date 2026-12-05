@@ -1,0 +1,50 @@
+jiku 2 language
+
+% 0 1 0 0bce2f7b5838d1170aee00a2af4f94e3
+
+@ 0 1 0 0bfb679f9dbfa11712bb259b8a1897be
++ Dimunculkan ketika Exoskeleton tidak dapat memasang aplikasi baris perintah.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Penyebab
+
+@ 0 4 0 08858a96e01a12451d987418a73a70cd
++ Installer Exoskeleton menulis berkas shell-completion dan berkas peluncur ke dalam lingkungan
++ pengguna. Galat ini melaporkan kegagalan pada tahap penemuan (menentukan lokasi penulisan) atau pada
++ tahap I/O (benar-benar menulis). Pesannya adalah `the installation failed because
+
+% 0 1 0 04ca5a28474c5b9905df7261499fb1eb
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Varian
+
+% 0 1 0 168e1f1fb6dbf43300a9ddd1d7e5e513
+
+@ 0 3 0 05d1e0598770261e00122cc642a56416
++ Installer tidak dapat mengumpulkan cukup informasi tentang lingkungan — misalnya variabel lingkungan
++ atau berkas konfigurasi shell yang diperlukan tidak ada.
+
+@ 0 1 0 0945954da965167410505a272eccfb45
++ **Contoh.** `[↯/s.109.3.1] the installation failed because it was not possible to get enough information about the install environment`
+
+@ 0 3 0 132610e500e85f91083a325d098b41ad
++ **Penyelesaian.** Jalankan installer dalam lingkungan yang menyediakan variabel dan berkas
++ konfigurasi yang diharapkan; lihat dokumentasi untuk lingkungan yang didukung.
+
+% 0 1 0 1000f20a954ee16415a6d1cbf885bacf
+
+@ 0 1 0 0ff515532e84277511eda9a1651e17eb
++ Terjadi galat I/O saat menulis salah satu berkas instalasi.
+
+@ 0 1 0 04aef35cde3027aa059f92bebe85661d
++ **Contoh.** `[↯/s.109.3.2] the installation failed because an I/O error occurred when trying to write an installation file`
+
+@ 0 2 0 1de6b9de53e9ccae0643961730c75902
++ **Penyelesaian.** Periksa izin sistem berkas dan ruang kosong di lokasi tujuan.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Lihat juga
+
+@ 0 2 0 0ba58c02050968b61af7168a4d7259d1
++ - Sumber: `lib/exoskeleton/src/core/exoskeleton.Install.scala`
++ - `↯/s.109.1` — peluncur tmux tidak dapat dieksekusi

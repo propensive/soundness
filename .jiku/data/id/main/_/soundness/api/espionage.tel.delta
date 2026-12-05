@@ -1,0 +1,92 @@
+jiku 2 language
+
+@ 0 6 0 1274b1d1c8efd7140ac846930710dad7
++         Nilai yang dikembalikan `Connection#prompt`, setelah agen menyelesaikan semua yang
++         dilakukannya dalam giliran itu. `EndTurn` berarti agen selesai; `MaxTokens` dan
++         `MaxTurnRequests` berarti anggarannya habis, dalam token atau dalam permintaan model;
++         `Refusal` berarti agen menolak melanjutkan; dan `Cancelled` berarti klien membatalkan
++         giliran dengan `Connection#cancel`, yang wajib dijawab agen dengan cara ini. Dalam
++         transmisi, case-case-nya adalah `end_turn`, `max_tokens`, `max_turn_requests`,
++         `refusal` dan `cancelled`.
+
+@ 0 9 0 169e296c4c4cf30109215c8b2b42df4a
++         Hasil sebuah handler izin. `Selected` menyebut salah satu opsi yang ditawarkan;
++         `Cancelled` menolak untuk memilih. `Cancelled` juga merupakan jawaban yang diwajibkan
++         protokol untuk setiap permintaan izin yang masih tertunda ketika gilirannya
++         dibatalkan, dan koneksi menyediakannya sendiri: permintaan yang tiba setelah
++         `Connection#cancel` dijawab `Cancelled` tanpa memanggil handler, dan permintaan yang
++         sudah berada di dalam handler ketika pembatalan tiba dijawab `Cancelled` saat handler
++         kembali, dengan pilihannya dibuang. Dalam transmisi, hasil ini dibedakan oleh anggota
++         `outcome`.
++     entry .encodable   mengodekan hasil dengan diskriminator `outcome`-nya
++     entry .decodable   mendekode berdasarkan anggota `outcome`, dan memunculkan `Json.Error` untuk hasil yang tidak dikenal
+
+@ 0 4 0 0b3d9a81e52d9f55155c943d7a714083
++   entry .Cancelled   jawaban izin yang tidak memilih apa pun, diwajibkan untuk giliran yang dibatalkan
++       Sebuah `RequestPermissionOutcome`. Handler mengembalikannya untuk menolak, dan ini
++       adalah jawaban atas permintaan yang tidak memiliki handler terdaftar. Ia berbeda dari
++       `StopReason.Cancelled`, yang merupakan cara giliran yang dibatalkan berakhir.
+
+@ 0 8 0 0bf14783c12a33610537f67755fee19e
++   entry .permission   mendaftarkan handler untuk `session/request_permission`
++       Sebuah `PermissionHandler`, yang dipinjami `Acp.sessionId`, `Acp.toolCall` dan
++       `Acp.options`, dan mengembalikan `Acp.Selected(optionId)` atau `Acp.Cancelled`. Tanpa
++       handler terdaftar, setiap permintaan dijawab `Cancelled`. Permintaan dalam giliran yang
++       dibatalkan dijawab `Cancelled` apa pun jawaban handler.
++   entry .readFile   mendaftarkan handler untuk `fs/read_text_file`, dan mengumumkan kapabilitasnya
++       Sebuah `ReadFileHandler`, yang dipinjami `Acp.path`, `Acp.line` dan `Acp.limit`, dan
++       mengembalikan teksnya. Mendaftarkannya menetapkan `FsCapabilities#readTextFile`.
+
+@ 0 7 0 02d75603007c7e620cf7b3ca37faa8e6
++         Pesan dari agen dirutekan menurut jenisnya. Respons dikorelasikan dengan permintaan
++         yang menunggunya, sehingga beberapa permintaan dapat berjalan bersamaan dan dijawab
++         dalam urutan apa pun. Notifikasi `session/update` dikirimkan pada tugas pembaca, secara
++         berurutan. Permintaan — izin, operasi berkas, terminal — masing-masing dikirimkan pada
++         tugas yang di-spawn, sehingga handler izin yang menunggu pengguna tidak menghambat
++         pembaruan maupun respons. Permintaan untuk method yang tidak dimodelkan pustaka ini
++         dijawab `Method not found`, dan notifikasi yang tidak dimodelkan diabaikan.
+
+@ 0 40 0 157c9ff27f14fa8b1039e0829ce64e60
++     entry #Origin   ujung jauh koneksi: `Acp.Agent`
++     entry #lifecycle   klien yang dihasilkan untuk `Acp.Agent.Lifecycle`: `initialize` dan `authenticate`
++         Memanggilnya secara langsung melewati konversi galat dan pemeriksaan versi yang
++         dilakukan metode-metode koneksi itu sendiri.
++     entry #sessions   klien yang dihasilkan untuk `Acp.Agent.Session`: method-method `session/*`
++         Seperti `#lifecycle`, utamakan metode-metode milik koneksi itu sendiri.
++     entry #send   mengirim pesan persis seperti yang diberikan, tanpa membuat id dan tanpa menunggu jawaban
++         Sambungan mentah untuk method ekstensi atau notifikasi yang tidak dimodelkan pustaka
++         ini. Permintaan yang dikirim dengan cara ini tidak memiliki tujuan perutean untuk
++         responsnya, sehingga cara ini untuk notifikasi.
++     entry #initialize   handshake: mengirim versi protokol dan kapabilitas klien
++         `Acp.connect` memanggilnya sebelum meminjamkan koneksi, sehingga klien tidak perlu.
++         Ia memunculkan `Acp.Error` beralasan `Incompatible` bila agen menjawab dengan versi
++         protokol selain `Acp.version`, dan mencatat jawaban agen untuk `#agentCapabilities`
++         dan `#authMethods`.
++     entry #authenticate   mengautentikasi dengan salah satu metode yang ditawarkan agen, menurut id-nya
++         Untuk agen yang menjawab sebuah permintaan dengan `Acp.Error.Reason.AuthRequired`:
++         id-nya adalah `AuthMethod#id` dari `#authMethods`.
++     entry #newSession   membuka sesi di sebuah direktori kerja, dengan server MCP opsional
++         `newSession(cwd, mcpServers)` mengembalikan `NewSessionResult`, yang `sessionId`-nya
++         diterima setiap pemanggilan berikutnya tentang sesi itu. `cwd` sebaiknya berupa path
++         absolut: agen bekerja relatif terhadapnya.
++     entry #loadSession   melanjutkan sesi menurut id-nya, dengan memutar ulang riwayatnya melalui handler pembaruan
++         Agen memutar ulang seluruh percakapan sebagai notifikasi `session/update` — yang
++         dirutekan ke handler yang didaftarkan dengan `Acp.updated`, termasuk
++         `UserMessageChunk` — sebelum metode ini kembali. Hanya agen yang
++         `AgentCapabilities#loadSession`-nya `true` yang mendukungnya.
++     entry #prompt   satu giliran prompt: memblokir hingga agen melaporkan mengapa giliran berakhir
++         `prompt(sessionId, content)` menerima `List[ContentBlock]`, dan
++         `prompt(sessionId, text)` menerima satu `TextContent`. Metode ini mengembalikan
++         `StopReason` setelah agen menyelesaikan semua yang dilakukannya dalam giliran itu,
++         sementara pembaruan giliran dialirkan secara konkuren ke handler pembaruan. Membuka
++         giliran menghapus pembatalan sesi, sehingga klien dapat mengirim prompt lagi setelah
++         membatalkan.
++     entry #cancel   membatalkan giliran sesi yang sedang berjalan
++         Sebuah notifikasi, bukan permintaan: hasil giliran adalah `#prompt` yang sedang
++         berjalan, yang wajib diselesaikan agen dengan `StopReason.Cancelled`. Permintaan izin
++         yang tertunda saat ini dipanggil, dan permintaan apa pun yang tiba sebelum giliran
++         berikutnya dibuka, dijawab `Cancelled`, sebagaimana diwajibkan protokol.
++     entry #setMode   mengalihkan sesi ke salah satu modenya, menurut id
++         Id-id itu adalah `SessionMode#id` dalam `NewSessionResult#modes`.
++     entry #agentCapabilities   apa yang dilaporkan agen tentang kemampuannya, saat inisialisasi
++     entry #authMethods   cara-cara yang ditawarkan agen untuk autentikasi, saat inisialisasi

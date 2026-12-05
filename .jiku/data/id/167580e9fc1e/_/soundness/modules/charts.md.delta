@@ -1,0 +1,100 @@
+jiku 2 language
+
+@ 0 13 0 1f804944cbbab0300db1429dc29c7687
++ column  Jenis
++ column  Menggambar
++ column  Absis
++ column  Ordinat
++ column  Gaya
++ row  `Bars()`  sebuah seri, atau koleksi seri  kategoris  kontinu  `Bars.Style`
++ row  `StackedBars()`  koleksi seri  kategoris  kontinu  `StackedBars.Style`
++ row  `Lines()`  sebuah seri, atau koleksi seri  kontinu  kontinu  `Lines.Style`
++ row  `Scatter()`  sebuah seri, atau koleksi seri  kontinu  kontinu  `Scatter.Style`
++ row  `Pie()`  tepat satu seri  kategoris  kontinu  `Pie.Style`
++ row  `Histogram()`  `Samples`, atau koleksinya  kontinu  cacah  `Histogram.Style`
++ row  `Boxes()`  `Samples`, atau koleksinya  satu kotak per himpunan  kontinu  `Boxes.Style`
++ row  `Annulus()`  sebuah `Dag` dengan node `Weighted`, `Progressive`  tidak ada  tidak ada  `Annulus.Style`
+
+@ 0 19 0 09c98980d3198e611edeab97ea79998d
++ column  Menggambar
++ column  Didefinisikan pada
++ row  `fontStyle`, `lettering`  ukuran dan warna teks; setiap deret teks  `Chart.Style`
++ row  `backdrop`  kanvas di belakang grafik  `Chart.Style`
++ row  `swatch`, `legendLabel`  sebuah entri legenda  `Chart.Style`
++ row  `leader`  garis dari label yang dipindahkan kembali ke titiknya  `Chart.Style`
++ row  `axisLine`  goresan setiap sumbu  `Chart.Cartesian`
++ row  `axisBreak`  tanda putus ketika sumbu linear dimulai jauh dari nol  `Chart.Cartesian`
++ row  `arrowhead`  ujung sebuah sumbu  `Chart.Cartesian`
++ row  `tick`, `gridLine`  sebuah gradasi dan garis kisinya  `Chart.Cartesian`
++ row  `tickLabel`  label sebuah tick, letaknya, dan apakah label itu diputar  `Chart.Cartesian`
++ row  `axisTitle`  judul sebuah sumbu  `Chart.Cartesian`
++ row  `marker`, `errorBar`  sebuah titik dan intervalnya  `Chart.Cartesian`
++ row  `pointLabel`  catatan sebuah titik `Noted`  `Chart.Cartesian`
++ row  `bar`  sebuah batang  `Bars.Style`
++ row  `line`, `band`  garis seri dan pita sebuah estimasi  `Lines.Style`
++ row  `box`, `whisker`, `median`  bagian-bagian box plot  `Boxes.Style`
++ row  `wedge`, `wedgeLabel`  sebuah irisan dan persentasenya  `Pie.Style`
++ row  `shade`, `sector`, `remainder`  warna sebuah sektor dan kedua bagiannya  `Annulus.Style`
+
+@ 0 9 0 06c6133bd9e58bc6092f45bc8024c224
++ column  Memuat
++ column  Pada
++ row  `backdrop`  kanvas, dalam warna latar belakang palet  setiap grafik
++ row  `grid`  garis-garis kisi  grafik kartesius
++ row  `abscissa`, `ordinate`  setiap sumbu, gradasinya, dan judulnya  grafik kartesius
++ row  `legend`  legenda  grafik yang memiliki legenda
++ row  `series-0`, `series-1`, …  setiap seri  grafik kartesius
++ row  `wedges`  setiap irisan dan labelnya  `Pie`
++ row  `rank-0`, `rank-1`, …  setiap pita  `Annulus`
+
+@ 0 1 0 09524893beb0e5fc110f8d8b22a39a27
++ ### Anulus
+
+@ 0 5 0 094a00dfd1bbeae2143c54d55798a5bd
++ Sebuah `Annulus` menggambar graf dependensi, sebuah [`Dag`](graphs.md), sebagai pita-pita
++ konsentris. Node yang tidak bergantung pada apa pun berada di pita terdalam, dan setiap pita
++ berikutnya memuat node satu peringkat lebih ke luar, sehingga sebuah build terisi dari pusat ke
++ arah luar. Setiap node adalah sebuah sektor dari pitanya, yang menyapu sudut sebanding dengan
++ ukurannya di dalam peringkat itu, dan tebal sebuah pita sebanding dengan bagian peringkatnya dari
++ ukuran total.
+
+@ 0 7 0 11568818c01018f40832037731e60764
++ Ukuran sebuah node dan kemajuannya, dari `0.0` hingga `1.0`, berasal dari dua typeclass pada tipe
++ node, `Weighted` dan `Progressive`. Sektor terisi searah jarum jam sejauh node itu telah selesai,
++ dengan sisanya dalam rona redup dari warna sektor itu. Warna tersebut adalah warna pertama palet,
++ yang diberi nuansa menurut letak sektornya: ronanya berputar sejauh tiga puluh derajat dari kiri
++ ke kanan, dan warnanya lebih gelap di bawah titik tengah dan lebih terang di atasnya. Sebuah anulus
++ tidak memiliki label dan legenda. Setiap pita adalah grup `rank-0`, `rank-1`, …, setiap sektor
++ adalah path `sector-0`, `sector-1`, …, dan bagian sektor yang belum selesai adalah
++ `sector-0-rest`.
+
+@ 0 3 0 0fbbeed84c453a461e364d4fa195aed8
++ Sebuah node membawa kemajuannya, sehingga sebuah anulus direvisi seperti grafik lain, dengan data
++ baru. Pencocokannya bertahan untuk graf apa pun dengan bentuk dan ukuran yang sama, dan hanya
++ pita-pita yang sektornya telah terisi lebih jauh yang diganti:
+
+% 0 1 0 1877856c8ab7469c04f0ffb78800176f
+
+% 0 1 0 14e225babf96351702cd5d73f93e40d6
+
+% 0 1 0 14c1482790cf4ef70542451dfecf4315
+
+@ 0 5 0 0882828f30df7a830a6f292209c4fb9f
++ `Chart.Standard(hole = 0.3)` melubangi pusatnya. `sectorGap` dan `bandGap` adalah lebar nat di
++ antara sektor dan di antara pita. `Annulus.Style` memiliki `shade` untuk warna sebuah sektor
++ berdasarkan posisinya, serta `sector` dan `remainder` untuk kedua bagiannya. Pemeringkatannya
++ adalah yang dijelaskan oleh [graf](graphs.md#layering): `import rankings.balancedRanking`
++ menggambar setiap node sedekat mungkin dengan dependennya, alih-alih sedekat mungkin dengan
++ pusat.
+
+@ 0 8 0 16557cb6cd42445b1d8d52e13d86e255
++ - [SVG](svg.md) menjelaskan gambar yang menjadi hasil tampilan sebuah grafik.
++ - [Penempatan label](label-placement.md) menjelaskan bagaimana label-label sebuah grafik saling
++   menghindar.
++ - [Fon](fonts.md) menjelaskan typeface yang dapat digunakan untuk menata sebuah grafik.
++ - [Kuantitas](quantities.md) menjelaskan satuan yang menjadi judul sebuah sumbu.
++ - [Graf](graphs.md) menjelaskan `Dag` yang digambar oleh sebuah anulus.
++ - [Warna](colors.md) menjelaskan warna-warna palet.
++ - [Waktu](time.md) menjelaskan durasi dan instan yang dapat dimuat oleh sumbu kontinu.
++ - [Indikator](gauges.md) dan [tabel](tables.md) menyajikan nilai di terminal, dan
++   [pengujian](testing.md) membuat grafik hasil benchmark.

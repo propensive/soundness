@@ -1,0 +1,92 @@
+jiku 2 language
+
+@ 0 12 0 10ca590af1c6f32116cc230058719290
++     Sebuah `Name` adalah subtipe dari `Text`, sehingga ia dapat diteruskan di mana pun teks
++     diterima dan dianggap sama dengan teks yang dibungkusnya; ia kovarian dalam plane-nya,
++     sehingga `Name[A & B]` dapat dipakai di tempat `Name[A]` atau `Name[B]` dibutuhkan, dan dengan
++     cara inilah satu literal `n"…"` mengambil tipe setiap plane dalam cakupan yang aturannya ia
++     penuhi. Aturan-aturannya adalah objek `Rule` yang dipasangkan dengan tipe `Check` —
++     `MustStart`, `MustNotStart`, `MustEnd`, `MustNotEnd`, `MustContain`, `MustNotContain`,
++     `MustNotEqual`, `MustNotBeReserved`, `MustMatch`, dan `MustNotMatch`, masing-masing diparameterisasi oleh sebuah
++     literal — dan tiga aturan predikat yang justru diparameterisasi oleh deskripsinya sendiri:
++     `JavaIdentifier`, `CssIdentifier`, dan `DomIdentifier`. Sebuah aturan tahu cara
++     mendeskripsikan dirinya, sehingga galat kompilasi untuk literal yang buruk dan galat waktu
++     eksekusi untuk input yang buruk mengatakan hal yang sama, dengan kata-kata yang sama.
++     Plane `DomId`, `CssClass`, dan `Required` sudah tersedia bawaan; plane sistem berkas milik
++     galilei (`Linux`, `Windows`, `MacOs`, …), plane `Classpath` milik hellenism, dan plane
++     `Probing` untuk id tes milik probably didefinisikan dengan cara yang sama.
+
+@ 0 6 0 1742caf5ff2a0c341fff318da6bfd1fb
++ entry .Check   tipe sebuah aturan yang diterapkan pada parameternya: `MustStart["x-"]` adalah `Check["x-"]`
++     Trait yang diperluas oleh sealed trait sebuah aturan, diparameterisasi oleh parameter literal
++     aturan itu. Aturan-aturan sebuah plane adalah interseksi `Check`, dan makro-makro memecah
++     interseksi itu menjadi anggota-anggota `Check`-nya, membaca parameter masing-masing sebagai
++     konstanta string, dan menemukan objek `Rule` yang bernama sama. Sebuah `Check` tidak pernah
++     diinstansiasi: ia hanyalah deskripsi pada tingkat tipe.
+
+@ 0 5 0 09cc3cf5ec22f98f1c7040507bab69b9
++ entry .MustNotBeReserved   aturan bahwa sebuah nama bukan nama yang dicadangkan, dalam huruf besar atau kecil apa pun dan dengan satu ekstensi apa pun: `MustNotBeReserved["AUX"]`
++     _must not be AUX, with or without an extension, since that name is reserved_. Aturan ini
++     menolak `AUX`, `aux`, dan `Aux.txt`, serta menerima `AUX.tar.gz` dan `AUXILIARY`. Plane
++     `Windows` milik galilei memakainya untuk setiap nama perangkat, sehingga sebuah galat menamai
++     perangkat itu alih-alih menampilkan ekspresi reguler.
+
+@ 0 8 0 0061ccbc2875d44b089bbea15e9895cd
++ entry .JavaIdentifier   aturan bahwa sebuah nama adalah identifier Java, diparameterisasi oleh deskripsinya
++     _must be a valid Java identifier_, untuk `JavaIdentifier["a valid Java identifier"]`.
++     Pemeriksaannya adalah definisi milik `java.lang.Character`: tidak kosong, sebuah karakter
++     awal identifier diikuti karakter-karakter bagian identifier; kata kunci tidak dikecualikan.
++     Tidak seperti aturan-aturan `Must…`, parameternya bukan sesuatu untuk dibandingkan,
++     melainkan frasa yang harus dipakai galat, yaitu bentuk yang diambil sebuah aturan ketika
++     pemeriksaannya adalah predikatnya sendiri alih-alih perbandingan dengan literal. Ini adalah
++     aturan plane `Probing` milik probably, plane untuk id tes.
+
+@ 0 7 0 0d89d18e708d8eeb0a46d59570db1bb1
++ entry .CssIdentifier   aturan bahwa sebuah nama adalah identifier CSS, diparameterisasi oleh deskripsinya
++     _must be a valid CSS identifier_, untuk `CssIdentifier["a valid CSS identifier"]`.
++     Pemeriksaannya adalah tata bahasa `<ident-token>` dari CSS Syntax Module Level 3 tanpa
++     escape: `-` atau `--` opsional di depan, sebuah karakter awal identifier (huruf, `_`, atau
++     karakter non-ASCII apa pun), lalu karakter-karakter identifier, yang juga mencakup digit dan
++     `-`. `-` saja, digit di depan, dan escape sequence semuanya ditolak. Ini adalah aturan plane
++     `CssClass`.
+
+@ 0 4 0 0adb34d2d666cbee0567089bedc4124f
++ entry .DomIdentifier   aturan bahwa sebuah nama adalah id elemen HTML, diparameterisasi oleh deskripsinya
++     _must be a valid DOM id_, untuk `DomIdentifier["a valid DOM id"]`. Pemeriksaannya adalah
++     milik HTML Living Standard: setidaknya satu karakter dan tanpa spasi putih ASCII (tab, baris
++     baru, form feed, carriage return, atau spasi). Ini adalah aturan plane `DomId`.
+
+@ 0 23 0 058507c1570f496e184b3e5745fbb804
++     entry .verify   `Name.verify[literal, plane]`: literal yang diperiksa terhadap satu plane saat kode dikompilasi
++         Metode `inline` yang menerima nama sebagai tipe literal string dan plane sebagai tipe, dan
++         diekspansi menjadi literal yang di-cast ke `Name[plane]` atau menggagalkan kompilasi dengan
++         kata-kata aturan itu sendiri, _the name 0day is not valid because it must not start with 0_.
++         Interpolator `n"…"` adalah cara yang lazim untuk menulis literal terperiksa; `verify` adalah
++         bentuk untuk kode yang sudah memegang plane-nya dan tidak menginginkan inferensi atas setiap
++         plane dalam cakupan yang dilakukan `n"…"`.
++     entry .encodable   sebuah nama dikodekan sebagai teks dirinya
++         Given `Encodable in Text` untuk `Name[plane]` apa pun: identitas, sehingga sebuah nama
++         diserialisasi persis seperti teksnya.
++     entry .inspectable   sebuah nama diinspeksi sebagai `n"…"`, dapat dibedakan dari teks dirinya
++         Given `Inspectable` untuk subtipe apa pun dari `Name[Any]`. Sebuah `Name` adalah `Text`,
++         sehingga tanpa instansnya sendiri ia akan mencapai instans `Text` dan ditampilkan sebagai
++         `t"…"`, dan nama yang tervalidasi tidak dapat dibedakan dari teks yang tidak diperiksa;
++         instans ini menampilkan `n"puck"`, dengan karakter-karakter di-escape seperti pada literal
++         teks. Ia ditulis untuk setiap subtipe `Name[Any]` alih-alih untuk satu plane, karena
++         `Self` sebuah typeclass bersifat invarian dan instans untuk `Name[Linux]` tidak akan
++         mencakup `Name[Linux & Posix]`.
++     entry .decodable   `text.as[Name[plane]]`: dekode tervalidasi, melalui typeclass `Decodable`
++         Given `inline`, tersedia untuk `plane` apa pun yang memiliki given `Nominative` dalam
++         cakupan, yang mendekode teks dengan `Name[plane](text)`. Ia membutuhkan
++         `Tactic[Name.Error]` dalam cakupan, yang dimunculkan dengan aturan pertama yang gagal
++         dipenuhi teks, sehingga format apa pun yang mendekode field-field-nya melalui `Decodable` —
++         dokumen JSON, argumen baris perintah, elemen path — dapat membaca `Name[plane]` secara
++         langsung dan menolak yang tidak valid di batas.
+
+@ 0 6 0 14802cd909618fe30e0334c84d33a2b3
++       entry #name   teks yang ditolak
++       entry #rule   `Rule` yang menolaknya, seperti `MustNotStart` atau `CssIdentifier`
++       entry #parameter   parameter aturan: literal yang menjadi argumen tipe `Check`-nya
++           Untuk `MustNotStart["0"]` ini adalah `0`; untuk aturan yang diparameterisasi deskripsi
++           seperti `CssIdentifier["a valid CSS identifier"]`, ini adalah deskripsinya.
++     entry .Extractor   objek tujuan ekspansi literal `n"…"`: nama melalui inferensi, atau sebuah pola

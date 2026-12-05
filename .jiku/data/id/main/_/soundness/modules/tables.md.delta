@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 185552f97e6aad56061ba2b5ec5fb72e
++ column  Efek
++ row  `width`  tidak ada  lebar yang diisi
++ row  `gap`  `2`  jumlah sel di antara kolom yang bersebelahan
++ row  `uniform`  `false`  bila `true`, hanya mempertimbangkan tata letak dengan lebar kolom yang sama
++ row  `downward`  `false`  bila `true`, membaca butir menurun di setiap kolom alih-alih mendatar di setiap baris
++ row  `align`  `TextAlignment.Left`  cara setiap sel diberi padding di dalam kolomnya

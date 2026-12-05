@@ -1,0 +1,126 @@
+jiku 2 language
+
+@ 0 3 0 1ac9bb86b2f7995318062364861802d9
++       Sebagai **objek**, `Media` memegang tata bahasanya: enumerasi `.Group`, `.Subtype`, dan
++       `.Suffix` yang menyusun sebuah `MediaType`, serta `.parse`, parser di balik
++       `as[MediaType]`, `MediaType.unapply`, dan `media"…"`.
+
+@ 0 8 0 06e6c932e52d14731fe49e961092d47c
++       Berada dalam cakupan implisit, sehingga teks biasa yang disajikan atau dilampirkan diberi
++       label `text/plain` tanpa impor.
++   entry .nominable   apa pun yang `Nominable` adalah `Media`, berdasarkan ekstensi namanya
++       Given yang memberi sesuatu yang bernama — sebuah berkas, path, atau aset — tipe media yang
++       ditebak dari teks setelah `.` terakhir dalam namanya, melalui `Extensions.guess`:
++       `report.pdf` adalah `application/pdf`, dan nama dengan ekstensi yang tidak dikenal atau
++       tanpa ekstensi adalah `application/octet-stream`.
++   entry .Group   tipe tingkat teratas: salah satu dari tepat sebelas
+
+@ 0 8 0 0d2f79abe162f83613d5952a0c30c477
++         `Example`, `Model`, dan `Haptics` — tipe-tipe tingkat teratas yang didaftarkan IANA,
++         dengan `Haptics` sebagai yang terbaru (RFC 9695). `#name` adalah bentuk huruf kecil yang
++         ditulis dalam tipe media, dan sebuah grup ditampilkan dan diinspeksi dalam bentuk itu
++         (`.showable`, `.inspectable`). Teks dengan grup lain apa pun gagal diurai dengan
++         `MediaType.Error.Reason.InvalidGroup`.
++     entry .inspectable   tampilan debug berupa grup dalam huruf kecil: `application`
++     entry .showable   menampilkan grup sebagaimana ditulis dalam tipe media: `application`
++     entry #name   grup dalam huruf kecil, sebagaimana ditulis dalam tipe media
++   entry .Subtype   sebuah subtipe, dan pohon registrasi mana dari keempatnya tempat ia berada
+
+@ 0 9 0 17be3238b960d5090718a274a0619c5c
++         `Standard(value)` adalah subtipe dalam pohon standar, yang didaftarkan pada IANA
++         (`json`, `html`); `Vendor(value)` adalah `vnd.value`, milik sebuah vendor;
++         `Personal(value)` adalah `prs.value`, milik perorangan; dan `X(value)` adalah `x-value`,
++         prefiks eksperimental lama (`x.value` diurai menjadi hal yang sama). Pohon itu adalah
++         bagian dari nilainya, sehingga pencocokan pada `Media.Subtype.Vendor(_)` menemukan tipe
++         vendor tanpa memeriksa prefiks. `#name` menampilkan subtipe dengan prefiksnya, dan parser
++         menerima setiap prefiks secara bergiliran.
++     entry .showable   menampilkan subtipe sebagaimana ditulis: `vnd.api`, `prs.thing`, `x-tar`
++     entry #name   subtipe dengan prefiks pohonnya, sebagaimana ditulis dalam tipe media
++   entry .Suffix   sufiks sintaks terstruktur: `+xml`, `+json`, `+zip`, …
+
+@ 0 23 0 1b9b5b682a01a4cf06857e665f6b6b01
++         Sufiks-sufiks yang didaftarkan IANA: `Xml`, `Json`, `Ber`, `Cbor`, `Der`, `FastInfoset`,
++         `Wbxml`, `Zip`, `Tlv`, `JsonSeq`, `Sqlite3`, `Jwt`, `Gzip`, `CborSeq`, dan `Zstd`.
++         Sebuah tipe media dapat membawa beberapa, secara berurutan (`application/thing+xml+gzip`).
++         `#name` adalah bentuk terdaftar yang ditulis dalam tipe media — `json-seq`, `fastinfoset`
++         — dan parser membaca kembali bentuk itu tanpa membedakan huruf besar-kecil; sufiks yang
++         tidak ada dalam list ini gagal diurai dengan `MediaType.Error.Reason.InvalidSuffix`.
++     entry .showable   menampilkan sufiks sebagaimana ditulis dalam tipe media: `json-seq`, bukan `JsonSeq`
++     entry #name   sufiks dalam ejaan terdaftarnya, sebagaimana ditulis setelah `+`
++   entry .unsafeParse   mengurai literal yang telah diperiksa oleh makro `media"…"`
++       Untuk ekspansi interpolator, yang pada waktu eksekusi mengurai ulang teks yang telah
++       diverifikasi pada waktu kompilasi, sehingga menerima token `Unsafe` sebagai pengganti
++       taktik. Bukan untuk kode aplikasi: gunakan `as[MediaType]` atau `MediaType.unapply`.
++   entry .parse   mengurai teks sebagai tipe media, memunculkan `MediaType.Error` untuk apa yang salah
++       Parser di balik `as[MediaType]`, `MediaType.unapply`, dan `media"…"`. Ia memecah pada `;`
++       untuk parameter (sambil memangkas spasi putih), pada `/` untuk grup, dan pada `+` untuk
++       sufiks; grup harus berupa `Media.Group` (tanpa membedakan huruf besar-kecil), setiap
++       sufiks berupa `Media.Suffix` menurut nama kebab-case-nya, dan setiap parameter berupa
++       `key=value`. Membutuhkan sebuah `Tactic[MediaType.Error]`. Kesalahan `MissingParam` atau
++       `NotOneSlash` *dimunculkan* alih-alih membatalkan, sehingga di bawah taktik yang toleran
++       penguraian berlanjut dengan tebakan terbaik (`text` sebagai grup, parameternya dibuang);
++       kesalahan lainnya membatalkan.
++   entry #mediaType   tipe media dari sebuah nilai yang tipenya `is Media`
++       Ekstensi yang disediakan setiap instans `Media`: `t"hello".mediaType`, `path.mediaType`,
++       `json.mediaType`.
+
+@ 0 8 0 02371e93ce0cc2571078d19ae033d930
++       Body sebuah bagian **dipinjamkan** dari input, tanpa salinan, selama bagian itu adalah
++       bagian saat ini: bacalah (`part.read[Data]`, atau `part.body()` untuk stream-nya) sebelum
++       beralih ke bagian berikutnya, karena memaksa bagian berikutnya melewati apa pun yang
++       tersisa dari bagian ini, yang setelah itu terbaca kosong. Sebuah `Chain` memoisasi,
++       sehingga `parts.size` yang diikuti `parts.head.let(_.read[Data])` tidak membaca apa pun.
++       Body ditemukan melalui pencarian massal atas pemisah, sehingga body biner 100 KB tiba
++       sebagai beberapa wilayah besar apa pun pemotongan chunk input-nya, dan sebuah body dapat
++       dibaca sepotong demi sepotong, dengan setiap `body()` melanjutkan dari tempat yang
++       terakhir berhenti.
+
+@ 0 3 0 1f56e81c979e59240fcc374340d292f1
++       Body yang cacat memunculkan `Multipart.Error` dengan sebuah `.Error.Reason`;
++       `Acceptable.multipart` milik scintillate membaca `Content-Type` sebuah permintaan untuk
++       mendapatkan pembatas dan mengurai body permintaan dengan ini.
+
+@ 0 16 0 02f0dcc386ca6d401d060c35c42b4601
++   entry .Disposition   cara sebuah bagian dimaksudkan untuk disajikan: `Inline`, `Attachment`, atau `FormData`
++       Token dari header `Content-Disposition` milik bagian itu. Bagian-bagian unggahan formulir
++       adalah `FormData`; `Inline` dan `Attachment` adalah disposisi bagian-bagian sebuah pesan.
++       Token selain ini menggagalkan penguraian dengan `Multipart.Error.Reason.BadDisposition`.
++   entry .parse   mengurai body multipart dari sumber byte apa pun, meminjamkan setiap bagian saat bagian itu dicapai
++       `Multipart.parse(input)` menerima nilai apa pun yang `is Streamable by Data over Credit`
++       — sebuah `Chain[Data]`, body permintaan, sebuah berkas — dan membaca pembatas dari baris
++       pertamanya (`--boundary`), sehingga pembatas tidak perlu diketahui sebelumnya. Pemanggil
++       yang memperoleh pembatas dari header `Content-Type` meneruskannya sebagai parameter kedua,
++       `boundary`: pemisah pertama kemudian dicari, sehingga pembuka sebelum pemisah itu
++       dilewati, dan body yang tidak dipisahkan oleh pembatas tersebut memunculkan
++       `NoBoundary(boundary)`. Ia membutuhkan sebuah `Tactic[Multipart.Error]`, yang
++       dipertahankan oleh hasilnya (body sebuah bagian memunculkan pembacaan yang terputus
++       melaluinya), dan memunculkan `Multipart.Error` pada byte cacat pertama: `Expected(char)`
++       untuk pembatas atau akhir baris yang tidak ada, `BadDisposition` untuk
++       `Content-Disposition` yang tidak dapat dibaca. Header dibaca sebagai ASCII; bagian tanpa
++       `Content-Disposition` adalah `FormData` tanpa nama.
+
+@ 0 5 0 0db20b645548762207c3ed439ac66514
++         Galat `↯/s.81.2`: _multipart data could not be read because `reason`_. Dimunculkan
++         melalui sebuah `Tactic[Multipart.Error]` oleh `Multipart.parse` saat mencapai
++         kesalahannya, yang, karena bagian-bagian dibaca secara malas, dapat terjadi ketika bagian
++         yang lebih belakang dipaksa, alih-alih pada saat pemanggilan. Nomor `.Reason` adalah
++         sub-nomor galat itu (937.1 hingga 937.7).
++     entry .Reason   alasan body multipart tidak dapat dibaca
+
+@ 0 2 0 0b3632f4c787d5fa1650302f61a8e0c2
++           row  `Truncated`  6  _the body ended before its closing boundary_  yang dimunculkan `Acceptable.multipart` untuk body permintaan yang terputus sebelum waktunya
++           row  `NoBoundary(boundary)`  7  _the boundary `boundary` which was declared does not delimit the body_  dimunculkan hanya jika sebuah pembatas diteruskan ke `parse`
+
+@ 0 11 0 1587775f08303a2a0558f76eb56474aa
++       entry #number   nomor alasan, `1` hingga `7`, yang merupakan sub-nomor galat itu
++     entry .communicable   menampilkan setiap alasan sebagai pesannya
++     entry #reason   alasan body tidak dapat dibaca
++   entry #parts   bagian-bagian, secara berurutan, sebagai rantai malas
++       Setiap bagian diurai saat rantai dipaksa, dan memaksa penerus sebuah bagian melewati dan
++       menutup body bagian itu. Rantai itu memoisasi, sehingga dapat ditelusuri lebih dari
++       sekali, tetapi sebuah body hanya dapat dibaca selama bagiannya adalah yang terakhir
++       dipaksa.
++   entry #at   bagian dengan nama field tertentu, atau `Unset`
++       `upload.at(t"avatar")` menemukan bagian pertama yang `Content-Disposition`-nya menamai
++       field itu. Menemukannya memaksa setiap bagian sampai bagian itu, sehingga menutup body
++       bagian-bagian sebelumnya.

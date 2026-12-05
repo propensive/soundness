@@ -1,0 +1,173 @@
+jiku 2 language
+
+@ 0 1 0 106a4523943e569304e25e3ed1a03c55
++ # Tipe infiks
+
+@ 0 12 0 1b187bd43a1fdc9307a82dd2c06605f0
++ Soundness memakai tipe infiks di mana-mana, sehingga sebuah tipe terbaca sebagai frasa, bukan
++ sebagai kekusutan kurung. Ditulis sebagai kata depan dan kata kerja — `Path on Linux`, `Html of
++ "br"`, `Text is Decodable in Json`, `Quantity is Multiplicable by Duration`, sebuah metode yang
++ `raises HttpError` atau `logs ExecEvent` — tipe infiks memungkinkan sebuah signature menyatakan
++ dengan kata-kata sederhana apa sebuah nilai itu dan apa yang dibutuhkan sebuah operasi, dan ini
++ bagian dari upaya membuat kode terbaca seperti [prosa yang elegan](elegant-prose.md). Kekuatan
++ sejatinya adalah bahwa tipe infiks dapat [dikomposisikan](composability.md): masing-masing
++ menambahkan satu klausa lagi pada sebuah tipe tanpa penyarangan, sehingga
++ `Html.Element of "ul" over "li" in Whatwg` tersusun persis seperti deskripsi dalam bahasa Inggris,
++ dan `of`, `in`, `by`, atau `over` yang sama membawa makna yang sama di mana pun ia muncul. Pembaca
++ yang telah memahami satu tipe semacam itu dapat membaca tipe berikutnya dengan analogi, dan penulis
++ dapat mendeskripsikan tipe yang presisi dengan menyebut bagian-bagiannya satu per satu, alih-alih
++ merakit tipe dengan parameter yang bersarang dalam.
+
+@ 0 1 0 1c7bd5f570572279183fcbc50c97ddec
++ ## Cara kerjanya
+
+@ 0 2 0 1e1bf1adafa25b550e5e5d27378ffac2
++ Setiap kata depan adalah alias tipe yang memperhalus (refine) satu anggota tipe. `in` menetapkan
++ `Form`, `on` menetapkan `Plane`, `by` menetapkan `Operand`, `to` menetapkan `Result`:
+
+% 2 1 0 0a3df684de560fff0d4b8eb2b00c0562
+
+% 3 1 0 0f3a125fff11041918dd93bbf3878ae9
+
+% 4 1 0 030c16e6e39be4991a9fdaab5e4afb5d
+
+% 0 1 0 1d5d9e707fe0ada50cf575c783e452c4
+
+% 0 1 0 05efabe8b7e73b2503618d9a2ca651aa
+
+% 0 1 0 080bd845c627aa000c78c57eceee71a0
+
+% 0 1 0 14a7a79b32edc6600882c9bb36df5e8a
+
+% 1 1 0 0d83cb08ce19efe112195f97b969972f
+
+@ 0 2 0 1e0987335cab534b05380b1fbf31d327
++ Itulah seluruh mekanismenya. Karena masing-masing memperhalus anggota yang *berbeda*, kata-kata
++ depan itu dapat diterapkan berturut-turut tanpa penyarangan, dan urutannya tidak berpengaruh:
+
+% 2 1 0 030a110766d416d610571db6d2994c25
+
+% 3 1 0 0ff3ee90f6f72488084d6dccd7b000de
+
+% 4 1 0 0af939135b405f2801f67018b84da68c
+
+% 0 1 0 0fb6a82d35c6d65e08ba5ec18939021e
+
+% 0 1 0 15554d82c81fd691118c9a77e608b965
+
+% 0 1 0 0a2a2f80e83aef561494cc52ab2ef156
+
+% 1 1 0 11d2afd3e28e6048128c0d794dce417b
+
+@ 0 2 0 012a8ed522fb026a13adfb3e4c9eb2f1
++ Himpunannya kecil dan tetap, dan setiap kata depan mempertahankan maknanya di mana-mana: `over`
++ selalu berarti transport, `by` selalu operand, `on` selalu plane.
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 5 0 1496a1f4da615f4512a6a984f9457399
++ column  Kata depan
++ column  Memperhalus
++ column  Menamai
++ column  Contoh
++ row  `in`  `Form`  bentuk atau format  `Text is Decodable in Json`
+
+% 0 1 0 1cbc9526413b60ff1fcc4e975ab2d89a
+
+@ 0 1 0 0565960d7e9d52b919cfc537af8246ba
++ row  `of`  `Topic`  topik  `Html of "br"`
+
+% 0 1 0 101e0af2790905031095b73c0b0660d9
+
+@ 0 2 0 0a3b1b45568bd19a1e262c951b18b54f
++ row  `to`  `Result`  hasil  `Text is Extractable to Int`
++ row  `from`  `Origin`  asal  `Ordinal is Optical from Yaml`
+
+% 0 1 0 1db90ca477d521151fa7a397dc5d85f9
+
+% 0 1 0 059504fa7ec63f590c032e925fc757f4
+
+% 0 1 0 13fcf65a814f61e415765c4b1b1eeb44
+
+@ 0 3 0 03e8783470d8593c1c37e98b1f791e14
++ row  `against`  `Contrast`  kontras  `Aes[256] over BlockCipher.Cbc against BlockCipher.Pkcs7`
++ row  `under`  `Limit`  batas  `Tar is Nominative under Rules`
++ row  `at`  `Locus`  lokus  `value is Decodable in Json at Json.Focus`
+
+% 1 1 0 13386474ce3c48a51bf7497908e7fef5
+
+@ 0 1 0 0167c0eab2af1f2f086d3e4a8aa69241
++ ## Harga dari alternatifnya
+
+@ 0 1 0 1130aa6323a3cd741e708c998c351e09
++ Tipe-tipe yang sama, ditulis secara konvensional:
+
+% 2 1 0 12447cf3f3ecad87049cea40e2a465e8
+
+% 3 1 0 18f7e451aba2759d009736ff874b1898
+
+% 4 1 0 0737e30e6ccac50a145dd3d85123f82c
+
+% 0 1 0 0898652a95445ba01ad78444cd9d30c6
+
+% 0 1 0 1a47321b8fd4c1a012a8a33f07bd7861
+
+% 0 1 0 10432b0bcb872a860db1c35c8ee27e5e
+
+% 1 1 0 1a76458bf0c8c55f1e3402c338afbf2b
+
+@ 0 1 0 0b18e533ee96d8ee0a3bb95bcf8ee0ec
++ Tiga masalah, yang masing-masing dihindari oleh bentuk infiks.
+
+@ 0 3 0 003e2395844199371045b7eb102bed34
++ **Posisi membawa makna.** Dalam `Element["ul", "li", Whatwg]` pembaca harus tahu bahwa parameter
++ pertama adalah tag, yang kedua anak-anak yang diizinkan, dan yang ketiga spesifikasinya. Dalam
++ `Html.Element of "ul" over "li" in Whatwg` kata-kata depannya yang menyatakan hal itu.
+
+@ 0 4 0 086393719a25e98504d3774758b0d3bd
++ **Setiap parameter harus diberikan.** Konstruktor tipe konvensional menerima semua argumennya atau
++ tidak sama sekali, sehingga tipe yang hanya sebagian ditentukan memerlukan wildcard untuk setiap
++ posisi yang tidak disebutkan. Bentuk infiks hanya menyebutkan apa yang dibatasinya:
++ `Text is Decodable` adalah tipe yang sepenuhnya sah, dan `in Json` mempersempitnya.
+
+@ 0 3 0 18d9ba4ea4717eeb181835e936c861cf
++ **Memperluas berarti perubahan yang merusak.** Menambahkan parameter tipe keempat pada `Element[…]`
++ membatalkan setiap penggunaannya. Menambahkan refinement keempat hanya menambahkan sebuah kata depan
++ yang tidak perlu disebutkan oleh kode yang sudah ada.
+
+@ 0 1 0 0adc6f59495157dc008d9185c67e66b0
++ ## Ketika tipe infiks sulit dibaca
+
+@ 0 1 0 0e8c224a0b726c420d0a3f7e71ac6c1c
++ Konvensi ini bukannya tanpa kelemahan, dan dua di antaranya patut diketahui.
+
+@ 0 4 0 17b184d0f01ac7da02100a58fd1cc6a9
++ Tipe dengan banyak klausa bisa menjadi panjang, dan tipe infiks yang panjang terbungkus dengan
++ canggung melintasi baris — `(value is Streamable by Data over Credit) { type Transport = Credit }`
++ bukanlah prosa menurut ukuran siapa pun. Bila hal itu terjadi, jawabannya biasanya adalah alias
++ bernama, bukan frasa yang lebih panjang.
+
+@ 0 5 0 101a2de97981623e0ecbaae479028550
++ Selain itu, sebuah kata depan hanya sebaik analogi yang dibangkitkannya. `over` yang berarti
++ "transport" terbaca wajar dalam `Stream[Data] over Credit` dan kurang wajar dalam
++ `Instant over Unix`, karena lini waktunya tidak mengangkut apa pun. Kosakatanya cukup kecil sehingga
++ ketegangan semacam itu terlihat, dan ketegangan itu diterima alih-alih disembunyikan — alternatifnya
++ adalah kosakata yang lebih besar, yang setiap katanya lebih jarang dipakai dan lebih sulit diingat.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Apa biayanya
+
+@ 0 3 0 11d65db4c15472f90399495df585913a
++ Tipe infiks tidak lazim. Pembaca yang datang dari Scala biasa telah mengenal `A => B` dan `A & B`,
++ dan hampir tidak ada yang lain dalam posisi infiks, sehingga `Text is Decodable in Json` tampak
++ seperti beberapa hal sebelum tampak seperti sebuah tipe. Harga itu dibayar di depan, dan hanya
++ sekali.
+
+@ 0 4 0 12066019a77a9fcb1a29e4ccc64d4ddf
++ Pesan galat adalah harga yang lebih menetap: kompiler melaporkan refinement yang telah
++ *di-desugar*, sehingga ketidakcocokan digambarkan dalam bentuk `{ type Form = Json }`, bukan
++ `in Json`, dan pembaca harus melakukan penerjemahan yang semestinya dihindarkan oleh sintaksis itu.
+
+@ 0 2 0 1156763ef15ece801ae39e250cccb9e9
++ Lihat [komposabilitas](composability.md) untuk sifat yang dilayani oleh konvensi ini, dan
++ [prosa yang elegan](elegant-prose.md) untuk pengalaman membaca yang ditujunya.

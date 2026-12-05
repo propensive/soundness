@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 5 0 1f52db954f55f5811eeec5c28a446ede
++ Keberatan terhadap imutabilitas selalu sama: mengubah satu field jauh di dalam sebuah struktur
++ berarti membangun ulang setiap lapisan di atasnya. Itu benar, dan itu masalah sintaksis, bukan
++ masalah semantik — jadi Soundness menyelesaikannya dengan sintaksis. Sebuah
++ [lens](/doc/soundness/modules/optics.md) menerima pembaruan yang ditulis sebagai penugasan path biasa dan
++ melakukan pembangunan ulangnya:
+
+@ 0 5 0 13b944085c973784002ec33f12ef5462
++ Sebuah **`Canvas`**, yang diperoleh dengan membuka sebuah [raster](/doc/soundness/modules/images.md) untuk
++ penulisan, memutasi piksel di tempat — karena menghasilkan gambar besar dengan satu pemanggilan
++ fungsi per piksel adalah bentuk yang salah untuk algoritme menggambar. Mutasinya dicakup pada blok
++ `open` dan dibatasi oleh hak akses `Write`, dan `snapshot` mengambil salinan independen untuk apa
++ pun yang harus hidup lebih lama darinya.

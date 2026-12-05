@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 0f0a020048ce75790f970f9a5a6f8db9
++       Enumerasi `NetForward` (ditampilkan `→`, dari `-->`), `BothDirections` (`⇄`, dari `<=>`),
++       `Equilibrium` (`⇋`, dari `<~>`), `Stoichiometric` (`=`, dari `===`), dan `Resonance`
++       (`↔`, dari `<->`). Panah yang ditulis seorang kimiawan mengandung makna, dan persamaan
++       mempertahankannya.
++   entry .showable   menampilkan reaksi sebagai panahnya

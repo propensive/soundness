@@ -1,0 +1,2406 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1dc5e629935d905319a491e5a1a8a06a
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0856b83007c342180225e6890cec472c
++ info   fondasi tempat setiap pustaka Soundness berdiri: kombinator, operasi koleksi, bukti, builder, dan atomik
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 4 0 1471a1f80e2d67e40e50299c37ce69bd
++     _Rudiments_ adalah lapisan definisi serbaguna yang dipakai oleh setiap pustaka Soundness lainnya
++     dan yang terus-menerus dijangkau oleh program yang ditulis dengan Soundness tanpa terpikir bahwa
++     definisi itu milik pustaka mana pun. Ia tidak memiliki tipe sentral; ia memiliki kosakata.
++     Pembaca yang baru mengenal Soundness menjumpai bagian-bagiannya kira-kira dalam urutan berikut:
+
+@ 0 33 0 0bc2c1ff476dd59e0b0432d3b2ceda14
++     - **Kombinator sehari-hari** pada nilai apa pun: `pipe`, `tap`, `also`, `when`, `give`, `twin`,
++       `yet`, `upon`, serta accessor kontekstual `state`, `next`, `prior`, dan `ordinal` yang
++       diberikan oleh operasi fold dan iterasi kepada lambda-lambdanya.
++     - **Operasi koleksi**, ditulis satu kali atas typeclass `Traversable`, `Countable`,
++       `Applicable`, `Segmentable`, dan kerabatnya, sehingga `head`, `last`, `tail`, `keep`, `skip`,
++       `snip`, `before`, `after`, `sort`, `order`, `fuse`, `each`, `indexed`, `seek`, `where`,
++       `total`, `mean`, dan sisanya bermakna sama pada sebuah `List`, `Sequence`, `Set`, `Map`,
++       `Array` beku, `Text`, dan setiap tipe lain yang memiliki instans. Typeclass itu sendiri berada
++       di `murmuration` (`Traversable`, `Reshapable`, `Mappable`, `Convertible`, …) dan
++       `denominative` (`Countable`, `Applicable`, `Definable`, …) dan diekspor ulang di sini,
++       sehingga `import rudiments.*` menyajikan satu permukaan.
++     - **Bukti di dalam tipe.** Operasi yang hanya aman pada sebagian input tidak dibuat parsial:
++       ia diberi tipe yang menuntut bukti. `head`, `last`, `lead`, `tail`, dan `reduce` bersifat
++       total pada receiver bertipe `& Populated` (literal yang tidak kosong, atau hasil `occupied`)
++       dan `Optional` bila tidak; ordinal yang sudah diperiksa terhadap sebuah koleksi oleh
++       `confine`, `pick`, `iterate`, atau sebuah `Surveyor` bertipe `Ordinal in xs.type`, dan `xs(i)`
++       dengan indeks semacam itu membaca elemennya secara polos, sedangkan indeks lain membaca sebuah
++       `Optional`; array beku yang panjangnya berupa literal bertipe `& Sized[n]`, dan ordinal
++       literal di luar `n` tidak dapat dikompilasi. Biaya `size` atau akses posisional pada linked
++       list juga merupakan bukti — impor `dysasymptotics.linearSize` atau `linearAccess` — alih-alih
++       penelusuran yang diam-diam.
++     - **Builder dan pemindai** untuk loop panas parser dan codec: `Array.scribe` dan
++       `Array.collect` meminjamkan sebuah `Scribe` (handle tulis yang setiap indeksnya terbukti
++       berada dalam rentang), `survey` meminjamkan sebuah `Surveyor` (kursor pengatur langkah yang
++       run-nya kembali sebagai interval ber-brand), `lattice` mengalamatkan bidang dua dimensi,
++       `pairs`/`triples`/`quads` menelusuri koleksi secara berkelompok, dan `Scroll` adalah array
++       yang dapat tumbuh tanpa boxing.
++     - **Primitif konkurensi**: sel `Atomic` di atas atomik JDK, dibaca sebagai `cell()`,
++       ditulis sebagai `cell() = v`, dan ditransisikan dengan `ere` dan `since`, yang mengompilasi
++       literal lambda seperti `_ + 1` menjadi intrinsik JDK; `Mutex`; nilai `Scoped` yang terikat
++       thread; dan `Loop`, iterasi yang dapat dihentikan untuk tugas latar belakang.
++     - **Nilai-nilai kecil**: `Exit` dan `Termination` (apa yang dikembalikan sebuah perintah),
++     `Bytes` (hitungan
++       byte dengan literal `kib`/`mib`/`gib`), `Digit`, serta helper waktu kompilasi `typeName`,
++       `reflectClass`, `probe`, dan `!!`.
+
+% 2 1 0 1952c9361316573007d1e8185c2a09e6
+
+% 3 1 0 0a3ffc15827748f5156a52681336e96d
+
+% 4 1 0 041867c881835ff00f14cd92a27246e2
+
+% 0 1 0 097e48206aa1712e1e35289c7bc93717
+
+% 0 1 0 0088be0e17ed730304eb277b1216f6bc
+
+% 0 1 0 0e80b59ebc1de7b21d228d4a1aedf3bc
+
+% 0 1 0 18d4b92d0c6c15a70e378af499ec65cf
+
+% 0 1 0 1002d24306e491cd0a8c794885d4a108
+
+% 0 1 0 1bb9fd8c801f83311a72e06befce42f8
+
+% 0 1 0 0c60cc9855bf31d1156c8276d7a6d7a0
+
+% 0 1 0 06dee464bb4276a7071f2471e2082026
+
+% 0 1 0 06c1b67e946d9c1e163eaa0cc839c7bf
+
+% 0 1 0 1f0034626edc9b32128dd1a9b5617d12
+
+% 0 1 0 0078701ccdcba2900a7bfcf7da12358a
+
+% 0 1 0 148035c480be40c905e2bb707e1d4853
+
+% 0 1 0 0451c02ce6d6363b0760275320e85442
+
+% 0 1 0 004ffe1ba55ff23c092e2abfd8981efa
+
+% 1 1 0 135f26b3535af277125fbaec396c0be5
+
+@ 0 11 0 0394e6696b54dcb6112a694e8426cfbe
++     Paket ini dideklarasikan oleh dua pustaka, dan pembagiannya menyangkut graf build, bukan
++     namespace. `rudiments.core` menyimpan kombinator, operasi koleksi, `Atomic`, `Mutex`, `Scoped`,
++     `Loop`, `Exit`, `Bytes`, dan operasi pengurutan, dan bergantung pada `murmuration`,
++     `denominative`, `vacuous`, `symbolism`, dan `anticipation`. Pustaka `concordance`, yang duduk
++     langsung di atas `denominative` agar pustaka di bawah rudiments dapat mengindeks dengan aman,
++     mendeklarasikan kosakata pengindeksan terkurung — `apply`, `at`, `defines`, `confine`, `pick`,
++     `unsafeAttested`, `sized` — serta `Populated`, `Segmentable`, `Appendable`, `Prependable`,
++     `Bijection`, `Scribe`, `Scroll`, `Surveyor`, `Lattice`, dan kombinator pengelompokan, semuanya
++     di `package rudiments`; setiap entri semacam itu menyatakannya. Keduanya dikompilasi untuk JVM,
++     Scala.js, dan Scala Native, dengan `Atomic` bertumpu pada `java.util.concurrent.atomic` di mana
++     pun platform menyediakannya.
+
+@ 0 8 0 1fa4a32196b1b9c90beaed1db2e4aa08
++     Hampir semuanya diekspor ke payung `soundness`. Pengecualiannya, yang dijangkau dengan impor
++     berdasarkan nama seperti `import rudiments.occupied`, adalah `occupied`, `find`, `Scribe` dan
++     `Array.scribe`/`Array.collect` beserta `appendVarint` dan `appendUtf8`, `Surveyor` dan `survey`,
++     `Lattice` dan `lattice`, `Scroll`, serta kombinator pengelompokan `pairs`, `triples`, `quads`,
++     `quints`, `octuples`, dan `adjacent` — para peminjam bertipe dependen tidak diekspor karena
++     penerus ekspor hasil sintesis tidak dapat membawa tipenya. Algoritme pengurutan adalah given
++     yang dipilih berdasarkan nama dari `sortingAlgorithms` (`import sortingAlgorithms.timsort`),
++     karena `import soundness.*` tidak mengimpor given.
+
+% 0 1 0 0b440c0eefac4b7716b9bc5dc1f4fe1f
+
+% 0 1 0 100265f3014fcb951356d2733b6ae83f
+
+% 0 1 0 11125257a7f305a6126c2afaab885805
+
+% 0 1 0 0d54f2283abdb2871d3e51c55d84141b
+
+% 0 1 0 09cebb02f6da96ec174adeab0a89769f
+
+% 0 1 0 1a285f1b9a4e3b5202fb08c6f0de9c2d
+
+% 0 1 0 1e652ce139c6bbfc0d8a31b5d83b32e9
+
+@ 0 4 0 146d3e876d0c8ed40e9b9383280f6f05
++ entry .pipe   `value.pipe(f)`: menerapkan fungsi pada sebuah nilai, ditulis dari kiri ke kanan
++     `value.pipe(lambda)` adalah `lambda(value)`, sehingga komputasi terbaca sesuai urutan
++     terjadinya, bukan dari dalam ke luar. Receiver-nya by-name dan metodenya inline, sehingga tidak
++     ada yang dialokasikan dan nilainya dievaluasi tepat satu kali.
+
+% 2 1 0 1e03be572968264512c465aff38a921c
+
+% 3 1 0 1d9104a50bce7ac214bee7254d686447
+
+% 0 1 0 031dea022f2c94cd0bbbc0cae9b879bc
+
+% 1 1 0 01482a1a2b1fff0919f539d154ecc9a0
+
+@ 0 4 0 1c71aab84ff282681e777ddbe4b2a75c
++ entry .tap   `value.tap(f)`: menjalankan efek samping pada sebuah nilai dan mengembalikan nilai itu
++     `value.tap(block)` mengevaluasi nilai satu kali, meneruskannya ke `block` demi efeknya —
++     logging, asersi, pengukuran — dan menghasilkan nilai itu tanpa perubahan, sehingga sebuah
++     langkah dapat diamati di tengah rantai tanpa mengikatnya ke sebuah nama.
+
+% 2 1 0 0b564ab039e3a8520743fd8e951c10d9
+
+% 3 1 0 05692b6d0f4189b3130d4a25d35d140b
+
+% 0 1 0 13d71bd59acee33b0df07fa0c51ddd28
+
+% 0 1 0 1be0b75d6b6a998b0068f5ed5648f0bf
+
+% 1 1 0 0841812adc2d89630b47b6257636e6fb
+
+@ 0 3 0 0ca31e3600668c830098bf5abf7ff6b2
++ entry .also   `value.also(block)`: mengevaluasi sebuah blok setelah sebuah nilai, dan mengembalikan nilai itu
++     Seperti `tap`, tetapi bloknya tidak menerima nilai: `value.also(cleanup())` mengevaluasi nilai,
++     lalu blok, dan menghasilkan nilai itu.
+
+@ 0 5 0 1646cd89ad2f647d02081b0214044eb5
++ entry .when   `value.when(condition)(f)`: menerapkan fungsi hanya jika suatu kondisi terpenuhi
++     Dua overload: `value.when(predicate: Boolean)(lambda)` dan `value.when(predicate: value =>
++     Boolean)(lambda)`. Keduanya menghasilkan `lambda(value)` bila kondisinya benar dan `value` tanpa
++     perubahan bila tidak, yaitu langkah bersyarat dalam pipeline tanpa `if`/`else` yang mengulang
++     nilainya.
+
+% 2 1 0 031dd27802a256a408f3150f303a4829
+
+% 3 1 0 040e9d15a0afcde81c9d73de13a0c3af
+
+% 0 1 0 0307b3e53e4772140bb31158290f72a4
+
+% 1 1 0 15c775de96bdf2ca111c8739b8d8a395
+
+@ 0 4 0 1263515e12167832065aa8f8a538150c
++ entry .give   `value.give(block)`: menyediakan nilai sebagai nilai kontekstual di dalam sebuah blok
++     `value.give { summon[Type] }` mengevaluasi blok dengan `value` sebagai given bertipe nilai itu:
++     `block: value ?=> result`. Inilah cara menyerahkan nilai eksplisit ke kode yang mengharapkan
++     nilai kontekstual, tanpa mendeklarasikan `given` di cakupan yang melingkupinya.
+
+@ 0 3 0 11fba40799afb5d605bf2e014944d2c8
++ entry .unit   membuang sebuah nilai, menghasilkan `()`
++     `expression.unit` mengevaluasi ekspresi demi efeknya dan memberikan `Unit`, yang lebih rapi
++     daripada `val _ = expression` atau `()` di akhir.
+
+@ 0 3 0 1ad5d412846b09db18893706e2a4385f
++ entry .waive   `value.waive`: fungsi konstan yang mengabaikan argumennya dan mengembalikan nilai itu
++     `value.waive` adalah `_ => value`, bertipe `Any => value`: untuk API yang menerima fungsi
++     sementara pemanggil hanya memiliki nilai, seperti `optional.lay(fallback.waive)(f)`.
+
+@ 0 2 0 0a3af870957c65ee0ead594ac158e5cf
++ entry .twin   `value.twin`: pasangan `(value, value)`
++     Memasangkan sebuah nilai dengan dirinya sendiri, untuk API yang menerima pasangan.
+
+@ 0 1 0 145f67964174f338022b4221b0dd9d55
++ entry .triple   `value.triple`: tripel `(value, value, value)`
+
+@ 0 3 0 13cc66e45e5e216a11f4a5a2bd538f50
++ entry .typed   `value.typed[Subtype]`: apakah nilai merupakan instans dari subtipe tipe statisnya
++     `value.typed[T]` adalah `value.isInstanceOf[T]`, dengan `T` dibatasi dari atas oleh tipe nilai
++     itu sendiri, sehingga pengujian terhadap tipe yang tidak berhubungan menjadi galat kompilasi,
++     bukan `false` yang konstan.
+
+@ 0 8 0 0654ee848f807ebc19ed71a0ad67fcd9
++ entry .unsafeMatchable   meng-cast sebuah nilai menjadi `value & Matchable`, di bawah token `Unsafe`
++     Pencocokan pola pada nilai yang tipenya bukan `Matchable` — tipe opaque, atau parameter tipe
++     abstrak — dilarang di bawah matchability ketat. `value.unsafeMatchable` menambahkan `Matchable`
++     ke tipe statis melalui cast, dan menerima parameter kontekstual `Unsafe` yang di-erase sehingga
++     lokasinya harus berada di dalam `unsafely` (atau dengan cara lain memegang token itu): namanya
++     menyatakan bahwa jaminan kompiler telah dikesampingkan, karena mencocokkan representasi tipe
++     opaque adalah persis apa yang hendak dicegah oleh opasitas. Bersifat transparan, sehingga tipe
++     hasilnya tepat `value & Matchable`.
+
+@ 0 4 0 15e9cd01d02acd601ec98fef880392e1
++ entry .yet   `statement yet block`: mengevaluasi sebuah pernyataan, lalu sebuah blok, menghasilkan hasil blok
++     Operator pengurutan infiks pada ekspresi `Unit`: `log() yet compute()` menjalankan `log()` demi
++     efeknya dan menghasilkan `compute()`. Ia terbaca baik di akhir metode satu baris yang tindakan
++     pertamanya adalah sebuah efek.
+
+@ 0 3 0 019fe3846d55faf910e80287dea2282d
++ entry .upon   `lambda.upon(value)`: menerapkan fungsi by-name pada argumen by-name
++     Untuk fungsi bertipe `(=> input) => result`: `lambda.upon(expression)` meneruskan ekspresi tanpa
++     dievaluasi, sehingga fungsinya memutuskan apakah dan kapan mengevaluasinya.
+
+@ 0 3 0 097c2bdcab77407d062cd110daca4534
++ entry .and   `lambda and input`: aplikasi fungsi infiks
++     `lambda and argument` adalah `lambda(argument)`, dievaluasi by-name. Ia menjadikan fungsi
++     sebagai subjek kalimat dalam rantai operasi: `handler and event`.
+
+@ 0 4 0 1acdb0c9e872d3bd1c92f84d933ca8b8
++ entry .context   `lambda.context`: fungsi sebagai fungsi konteks
++     Mengonversi `input => result` menjadi `input ?=> result`, sehingga fungsi biasa dapat diteruskan
++     di tempat yang mengharapkan fungsi konteks — blok yang membaca argumennya dengan `summon` atau
++     melalui accessor seperti `state`.
+
+@ 0 4 0 01b06757df82c02d17995f3d791ed8a5
++ entry .that   `that(block)`: identitas pada blok by-name, untuk penekanan
++     `that { … }` mengevaluasi bloknya dan menghasilkan hasilnya: ia ada agar sebuah konstruksi dapat
++     dinamai menurut apa yang ditegaskannya, `assert(that(x > 0))`, dan untuk memberi blok inline
++     jangkar sintaksis di tempat yang memerlukannya.
+
+@ 0 5 0 03c3052d266af5e51230b6853ca202e5
++ entry .state   akumulator di dalam lambda `fuse`, sebagai nilai kontekstual
++     Lambda `fuse` adalah fungsi konteks yang diberi dua nilai bertag, keadaan berjalan dan elemen
++     berikutnya. `state` membaca yang pertama: `xs.fuse(0)(state + next)`. Tag-nya adalah tipe `value
++     aka "state"`, yang hanya disediakan oleh `fuse`, sehingga `state` di luar lambda semacam itu
++     adalah galat kompilasi yang menyatakan bahwa tidak ditemukan given bertipe itu.
+
+@ 0 3 0 016140fd99be07d408072f3a35e29b05
++ entry .next   elemen berikutnya di dalam lambda `fuse`, sebagai nilai kontekstual
++     Nilai bertag kedua yang diterima lambda `fuse`: `xs.fuse(t"")(state + next.show)`. Lihat `state`
++     untuk pemberian tag-nya.
+
+@ 0 3 0 08f6551faf7c90e11f1a8c9d26349ad9
++ entry .prior   nilai sebelumnya di dalam lambda yang diberi nilai semacam itu, sebagai nilai kontekstual
++     Membaca `value aka "prior"` kontekstual: elemen yang lebih awal dari dua elemen dalam operasi
++     seperti pemindaian berpasangan dari pustaka lain yang meneruskannya.
+
+@ 0 4 0 07871485936f670e1cbcbc10869b9003
++ entry .ordinal   posisi elemen saat ini di dalam lambda `each`, sebagai nilai kontekstual
++     Lambda `each` diberi `Ordinal` elemen sebagai `Ordinal aka "ordinal"` kontekstual, dan `ordinal`
++     membacanya: `xs.each { x => labels ::= t"$ordinal: $x" }`. Posisi dimulai dari `Prim`.
+
+@ 0 3 0 143b9e58015f76120033bed9230c7e1d
++ entry .repeat   `repeat(count)(action)`: menjalankan sebuah aksi sejumlah kali yang tetap
++     `repeat(3) { step() }` mengevaluasi blok tiga kali, sebagai loop yang tidak memerlukan indeks.
++     Hitungan negatif atau nol sama sekali tidak menjalankannya.
+
+@ 0 5 0 1ffce46aba42832402989c937b3471c7
++ entry .fixpoint   `fixpoint(initial)(recur ?=> …)`: komputasi rekursif dari lambda pengikat simpul
++     `fixpoint(initial)` menerapkan sebuah `Fixpoint` pada nilai awal: lambda diberi rekursi itu
++     sendiri sebagai fungsi kontekstual `recur: value => value`, dan memanggilnya untuk berekursi.
++     Simpulnya diikat secara malas, sehingga `recur` hanya masuk kembali ke lambda saat ia
++     diterapkan, dan lambda memutuskan kapan rekursi berhenti.
+
+% 2 1 0 1bd2dd2058029f9f03f64d96e033f020
+
+% 3 1 0 191c499d30f0f8f90c2023fdf78156e8
+
+% 0 1 0 17b141d40e0bd94d09ee0404c58f727d
+
+% 0 1 0 151ac6f36045e089008490070e19cbac
+
+% 1 1 0 097e5d910d9fca0d00c510ae3c4b3922
+
+@ 0 1 0 138b17b5a9220a4e1ecbb9629e393d17
++ entry .Fixpoint   bentuk lambda `fixpoint`: diberi rekursinya, sebuah fungsi atas nilai
+
+% 1 1 0 1fd9e9f366c3502c09e6517619e6326b
+
+@ 0 5 0 0ad9d1ea19be35d30e46e89442a269df
++       Trait SAM yang `apply`-nya menerima rekursi sebagai `value ->{this} value` kontekstual dan
++       menghasilkan langkah `value ->{recur} value`. Literal fungsi konteks `recur ?=> …` dikonversi
++       menjadinya pada panggilan `fixpoint`; trait ini ada karena fungsi konteks tidak dapat menamai
++       nilai fungsi di dalam tipenya sendiri, dan capture `recur` yang disimpan harus dinyatakan agar
++       rekursi lolos pemeriksaan capture.
+
+% 0 1 0 1c84e199e517a6080565db4f8ede49ba
+
+@ 0 1 0 09c09e4542a9338403a25f0f1c809f7f
++   entry #apply   langkahnya, diberi rekursi untuk dipanggil
+
+@ 0 5 0 1579a59524022c8d103011bb1e7bd34e
++ entry .probe   `probe[T]`: menghentikan kompilasi, melaporkan apa tipe `T` itu
++     Alat bantu debugging untuk kode tingkat tipe: `probe[SomeMatchType[X]]` gagal dikompilasi dengan
++     _the type is …_ yang menunjukkan tipe sebagaimana dilihat kompiler, setelah dealias dan
++     diperlebar, sehingga pembaca dapat mengetahui menjadi apa sebuah tipe rumit tereduksi tanpa
++     menebak. Ia mengembalikan `Nothing`, dan tidak pernah bertahan sampai dijalankan.
+
+@ 0 4 0 0084682249ed8d370c25f87af0b2aa45
++ entry .typeName   `typeName[T]`: nama sebuah tipe, sebagai teks, pada waktu kompilasi
++     `typeName[List[Int]]` adalah `t"List[Int]"`, ditampilkan oleh printer milik kompiler sendiri
++     saat kode dikompilasi, dengan semua anotasi pemeriksaan capture dibuang. Berguna untuk pesan dan
++     untuk kode generik yang menamai tipe tempat ia diinstansiasi.
+
+@ 0 4 0 0a4495726683f49c01a7840d21292aac
++ entry .reflectClass   `reflectClass[T]`: `Class[T]` dari sebuah tipe, berdasarkan nama lengkapnya
++     Mencari kelas berdasarkan nama simbol tipe dengan `Class.forName` saat kode dijalankan, bertipe
++     `Class[T]`. Untuk kelas yang dimuat melalui classloader tertentu, atau kelas bersarang,
++     `hellenism.ClassRef[T]` me-resolve nama binernya dengan benar dan lebih diutamakan.
+
+@ 0 6 0 1a68d262497d45b507d8afc397bfe074
++ entry .!!   `!![T]`: nilai ter-erase dari tipe apa pun, untuk parameter bukti yang di-erase
++     Ditulis `!![T]`, ini adalah pemanggil nilai ter-erase milik kompiler: ia menghasilkan sebuah `T`
++     yang hanya ada pada waktu kompilasi dan tidak memiliki representasi pada waktu eksekusi,
++     sehingga ia dapat diteruskan di tempat parameter `erased` bertipe itu dibutuhkan — `lambda(using
++     !![data is Dynamical])` adalah cara `dynamically` memberikan izinnya — dan tidak di tempat lain.
++     Pemakaian yang nilainya pernah dievaluasi adalah galat kompilasi.
+
+@ 0 5 0 050b8a46791e09c10a98d9198930a9ba
++ entry .each   mengunjungi setiap elemen, memberi lambda posisi setiap elemen sebagai `ordinal` kontekstual
++     Dua overload, satu untuk receiver `Traversable` apa pun — koleksi opaque, sebuah `Text`, array
++     beku — dan satu untuk `Iterable` stdlib. Lambda-nya adalah fungsi konteks yang diberi `Ordinal`
++     elemen sebagai `Ordinal aka "ordinal"`, dibaca dengan `ordinal`, dihitung dari `Prim`. `each`
++     adalah ejaan gaya baku untuk `foreach`, yang tetap ada hanya agar loop `for` dapat di-desugar.
+
+% 2 1 0 02f1ca1a89081b39145e654222ca18dd
+
+% 3 1 0 01e1d89bfc67d345007aa44b0ffa6bb7
+
+% 0 1 0 0bfb2c35de08db64184bb07e4986372e
+
+% 0 1 0 0f40905cb882073b1dc119dc621253f7
+
+% 0 1 0 0fa3bb4e115ff8a20dc4c676d1e8ad4e
+
+% 0 1 0 10ac5a5ee9859a4301ad612d20291283
+
+% 1 1 0 0fd573d5d6c5281201469154b9855daf
+
+@ 0 5 0 08d193c36d47a9841b7ca382f95c843c
++ entry .fuse   melakukan fold dari kiri, dengan akumulator dan elemen berikutnya sebagai `state` dan `next`
++     `xs.fuse(base)(lambda)` adalah left fold yang lambda-nya berupa fungsi konteks: ia membaca
++     akumulator berjalan sebagai `state` dan elemen sebagai `next`, sehingga `xs.fuse(0)(state +
++     next)` menjumlahkan. Di-overload untuk `Traversable` apa pun dan untuk `Iterable` stdlib;
++     inline, sehingga loop-nya ditulis di tempat.
+
+% 2 1 0 05882bfc69cb0bd000fc1e2f907ccc18
+
+% 3 1 0 0d3ef4e339b19fd61125f17febb69b52
+
+% 0 1 0 1227941a64c1b9ee14f247116a5b821b
+
+% 0 1 0 1313c99e15a1b2e818245224ff2b4d01
+
+% 1 1 0 19b1d1218cc8eaa51086969eee464bd6
+
+@ 0 3 0 035bbc4896e17f3e16e72fafedc1ab4a
++ entry .all   apakah setiap elemen memenuhi sebuah predikat
++     `xs.all(_ > 0)` adalah `forall` milik stdlib; di-overload untuk receiver `Traversable` dan untuk
++     `Iterable`. Bernilai benar untuk receiver yang kosong.
+
+@ 0 4 0 1c7212dd2c9f9a92105a057ef8de3467
++ entry .find   elemen pertama yang memenuhi sebuah predikat, atau `Unset`
++     `xs.find(predicate)` pada `Traversable` apa pun, menghasilkan `Optional[element]` alih-alih
++     sebuah `Option`; operasi yang sama dengan `seek`, dengan nama milik stdlib. Tidak diekspor ke
++     payung `soundness`: `import rudiments.find`, atau pakai `seek`.
+
+@ 0 5 0 094005dab921437b0cc60f69af8d781b
++ entry .seek   elemen pertama yang memenuhi sebuah predikat, atau `Unset`
++     `xs.seek(_.startsWith(t"x"))` pada `Traversable` apa pun menghasilkan elemennya sebagai
++     `Optional`. Tidak ada overload yang menerima nilai (`seek(value)`): dengan tipe elemen yang
++     bergantung pada path, overload itu akan ambigu dengan bentuk predikat untuk setiap lambda,
++     sehingga elemen tertentu dicari dengan `seek(_ == value)`, dan posisinya dengan `where`.
+
+@ 0 4 0 061675a97387d70c1466c504ac79ed93
++ entry .reap   elemen pertama yang diterima sebuah fungsi parsial, ditransformasi olehnya, atau `Unset`
++     `xs.reap { case Some(x) => x }` adalah padanan total dari `collectFirst` milik stdlib, dan
++     saudara berhasil-tunggal dari `sweep`. Namanya tersendiri, bukan overload `seek`, karena closure
++     literal case cocok dengan bentuk predikat maupun bentuk fungsi parsial.
+
+% 2 1 0 1377fea5dbf50d0f1f1246715adc548e
+
+% 3 1 0 04c6204ce2b7050b1f7af09515759068
+
+% 0 1 0 1c7c17ee257eeb6d17300112c4640e02
+
+% 1 1 0 1d4e66f5cc8f2b1215f303eec38e04c0
+
+@ 0 3 0 1915d5815e2b073518073bdccbe17710
++ entry .where   posisi elemen pertama yang memenuhi sebuah predikat, sebagai `Optional[Ordinal]`
++     `xs.where(_ == x)` menggantikan `indexOf`: hasilnya adalah `Ordinal`, bukan `Int`, dan ketiadaan
++     kecocokan adalah `Unset`, bukan `-1`. Elemen itu sendiri dicari dengan `seek`.
+
+% 2 1 0 126e350bcde1570a038ba739ebe4ee9c
+
+% 3 1 0 018e259aa11d3ed1171b8b2c2a4ae6d2
+
+% 0 1 0 18aaf930dd65d6b1098eaa3dc35e9d83
+
+% 1 1 0 19724826174019000abd325de5a69537
+
+@ 0 5 0 0b81f79a45507ac90f8dba3cf8dc583d
++ entry .indexed   setiap elemen dipasangkan dengan `Ordinal`-nya, dalam bentuk receiver itu sendiri
++     `xs.indexed` adalah padanan total dari `zipWithIndex`: sebuah `List` memberikan `List[(element,
++     Ordinal)]`, sebuah `Sequence` memberikan `Sequence` berisi pasangan. Ia membutuhkan instans
++     `Reshapable.Stable`, sehingga `Set` atau `Map` yang tidak berurutan — yang elemennya tidak
++     memiliki posisi — tidak diterima. Ordinalnya berbasis nol pada `Prim`; aritmetika padanya
++     melalui `n0` atau penjumlahan ordinal.
+
+@ 0 5 0 0a8ddc0a56ddd83b1b81f1c37d2b5819
++ entry .sift   elemen-elemen yang merupakan instans dari sebuah tipe, sebagai koleksi bertipe itu
++     `xs.sift[Subtype]` mempertahankan elemen yang cocok dengan uji tipe dan mempersempit hasilnya:
++     `List(None, Some(1), None).sift[None.type]` adalah `List[None.type]`, dan tipe singleton atau
++     union dari tipe singleton juga berlaku (`List.range(0, 10).sift[5 | 7]` adalah `List(5, 7)`).
++     Di-overload untuk `Traversable` (memberikan `List`) dan untuk `Iterable`.
+
+@ 0 3 0 1d1cd45881fe61ea0c3a74884c92523a
++ entry .bi   setiap elemen dipasangkan dengan dirinya sendiri, dengan mempertahankan bentuk
++     `List(1, 2).bi` adalah `List((1, 1), (2, 2))`; sebuah `Set` memberikan `Set` berisi pasangan.
++     Untuk `Traversable`, ia membutuhkan instans `Reshapable`, dan overload `Iterable` memetakan
++     secara langsung.
+
+@ 0 2 0 1f4f8c62d954257315c227bb8b383312
++ entry .tri   setiap elemen ditripelkan dengan dirinya sendiri, dengan mempertahankan bentuk
++     `Set(1, 2).tri` adalah `Set((1, 1, 1), (2, 2, 2))`. Lihat `bi`.
+
+@ 0 3 0 1849d881385ab37b1a65777fb289b925
++ entry .weave   menyelang-nyelingkan dua `Iterable` elemen demi elemen
++     `left.weave(right)` menghasilkan `left(0), right(0), left(1), right(1), …`, berhenti saat salah
++     satunya habis. Hanya didefinisikan pada `Iterable` stdlib.
+
+@ 0 4 0 1bdf0696bfa559eb1d3f344402288c71
++ entry .annex   memasangkan setiap elemen dengan nilai yang dihitung, sambil meratakan elemen tuple
++     `xs.annex(f)` memetakan setiap elemen `x` menjadi `(x, f(x))`; bila elemennya sudah berupa
++     tuple, `f(x)` ditambahkan padanya sebagai komponen tambahan, bukan disarangkan. Pada `Iterable`
++     stdlib, menghasilkan `Iterable[Tuple]` yang tipe persisnya diperhalus di lokasi pemanggilan.
+
+@ 0 4 0 0f7be42f08d29fea08d63095f14522d0
++ entry .intercalate   menggabungkan `Iterable` bersarang dengan sebuah pemisah di antaranya
++     `parts.intercalate(List(0))` menyambung koleksi-koleksi dalam dengan pemisah di antara setiap
++     pasangan; pemisahnya bawaannya kosong, sehingga `intercalate()` adalah perataan. Pada
++     `Iterable[Iterable[value]]` stdlib.
+
+@ 0 7 0 17c826334cb83aa711f9b1d77d445014
++ entry .total   jumlah elemen, menurut instans `Addable`-nya
++     `xs.total` menjumlahkan elemen. Tipe hasilnya menyesuaikan diri: bila tipe elemen memiliki
++     instans `Zeroic` (setiap tipe numerik memilikinya), penjumlahan dimulai dari nol dan hasilnya
++     adalah tipe elemen polos; bila tidak, hasilnya `Optional`, `Unset` untuk receiver yang kosong.
++     Di-overload untuk `Traversable` dan untuk `Iterable`, dan transparan, sehingga dalam posisi
++     argumen dengan tipe yang diharapkan, penyempitan itu mungkin tidak tersedia — `xs.total.or(0)`
++     adalah ejaan yang andal di sana, karena `Int` sesuai dengan `Optional[Int]`.
+
+% 2 1 0 0e4ccec85fe0eca11ea9f509158438cc
+
+% 3 1 0 1bcd4c1837a8b387133a6b677abf82eb
+
+% 0 1 0 014c0585dbb75fb31a85a2369acf1df1
+
+% 0 1 0 0772ddcc30bf07de16c9eaab82ad9794
+
+% 1 1 0 1c733524c63c6c011df76364a5af2cb8
+
+@ 0 3 0 167f5446f85a1e90081e167544e4fad4
++ entry .product   hasil kali elemen, menurut instans `Multiplicable` dan `Unital`-nya
++     `xs.product` mengalikan elemen, dimulai dari `one` milik tipe itu. Di-overload untuk
++     `Traversable` dan untuk `Iterable`.
+
+@ 0 2 0 01f1140792d6c9031b2b5856fc4832d7
++ entry .sumBy   jumlah dari proyeksi numerik setiap elemen
++     `xs.sumBy(_.length)` pada `Iterable` stdlib, melalui sebuah `Numeric` untuk tipe yang
++     diproyeksikan.
+
+@ 0 4 0 0d256334ccffd4b01fb80ff2ddc6cf5d
++ entry .mean   rata-rata aritmetika elemen, atau `Unset` untuk receiver yang kosong
++     `xs.mean` adalah `xs.total` dibagi jumlahnya, untuk tipe elemen yang `Addable` dengan dirinya
++     sendiri dan `Divisible` oleh `Double` menjadi dirinya sendiri — `Double`, atau sebuah kuantitas.
++     Di-overload untuk `Traversable` dan `Iterable`.
+
+@ 0 5 0 0c08d14a22473491017c7dda8f71c504
++ entry .mean2   rata-rata yang dihitung terhadap sebuah poros sembarang, untuk stabilitas numerik yang lebih baik
++     `xs.mean2` mengurangkan elemen pertama dari setiap elemen, merata-ratakan selisihnya, dan
++     menambahkan kembali porosnya, sehingga kehilangan presisi lebih sedikit daripada `mean` ketika
++     nilainya besar dan berdekatan. Pada `Iterable` stdlib, dengan instans
++     subtractable/addable/divisible yang dibutuhkan aritmetikanya.
+
+@ 0 3 0 0addf39177e67d3d1bb1dda80f630667
++ entry .variance   variansi populasi elemen, atau `Unset` untuk receiver yang kosong
++     Rata-rata kuadrat simpangan dari `mean`. Di-overload untuk `Traversable` dan `Iterable`; tipe
++     hasilnya adalah tipe elemen yang dikuadratkan lalu dibagi `Double`.
+
+@ 0 3 0 1bc8eaefa3381a3003af012c7382717f
++ entry .std   simpangan baku populasi elemen, atau `Unset` untuk receiver yang kosong
++     Dihitung dalam satuan elemen pertama, sehingga simpangan baku dari kuantitas berdimensi kembali
++     dalam tipe kuantitas itu sendiri. Di-overload untuk `Traversable` dan `Iterable`.
+
+@ 0 3 0 00bf76bccee6ac4b0c0782addc9bc16b
++ entry .indexBy   map dari kunci yang dihitung ke setiap elemen
++     `xs.indexBy(_.id)` membangun `Map[key, element]`; bila dua elemen berbagi kunci, yang belakangan
++     menang. Pada `Iterable` stdlib.
+
+@ 0 4 0 19f8fd77ad9f07291da4cfdd2101996b
++ entry .longestTrain   awal dan panjang deret terpanjang elemen yang memenuhi sebuah predikat
++     `xs.longestTrain(_ == 0)` adalah `(start, length)` dari deret berurutan terpanjang yang memenuhi
++     predikat, sebagai `Int` berbasis nol; `(0, 0)` bila tidak ada. Di-overload untuk `Traversable`
++     dan `Iterable`.
+
+% 2 1 0 1c2a35fd60b799011c043187f15c7561
+
+% 3 1 0 1ad7c380559943261902ca592b7051e2
+
+% 0 1 0 17233a1d697d528907836c195c1ca4de
+
+% 1 1 0 0d8b5e848fa0cd640410ba54e80c7bab
+
+@ 0 4 0 0ea9bf6ba19e3e7d1e0f7e0f1e5b94c1
++ entry .iterator   penelusuran sekali jalan atas sebuah `Traversable`, untuk konsumen yang menarik elemen
++     `xs.iterator` adalah `Iterator` murmuration atas elemen-elemennya, yang `next()`-nya
++     menghasilkan `Iterator.Exhausted` di akhir alih-alih melempar. Untuk loop yang harus menarik
++     elemen satu per satu, bukan diberi elemen oleh `each`.
+
+@ 0 8 0 0b6dc291f4a34cea17080a5be739c96f
++ entry .to   mengonversi koleksi ke bentuk yang diminta: `xs.to[List]`, `text.to[Set]`, `pairs.to[Map]`
++     `xs.to[Form]` melalui instans `Convertible` dari receiver ke bentuk itu, yang dapat berupa tipe
++     sebenarnya atau konstruktor yang belum diterapkan; setiap `Traversable` memiliki instans untuk
++     koleksi-koleksi, dan sebuah `Text` dikonversi menjadi koleksi `Char`. Overload kedua mengonversi
++     tuple menjadi case class: `(t"Hamlet", 30).to[Person]`, melalui `Mirror.ProductOf`. Transparan,
++     sehingga hasilnya diterapkan sepenuhnya di lokasi pemanggilan; bila tidak ada tipe yang
++     diharapkan yang menetapkannya, konstruktor polos dapat dibiarkan tidak diterapkan, dan bentuk
++     factory berkurung `xs.to(List)` menjadi cadangannya di sana.
+
+% 2 1 0 0145e9dbad8894040e9421801346f5e3
+
+% 3 1 0 0687585246a75b9b06cceb3888284f52
+
+% 0 1 0 1e5e7764220cbd490a2d76cf00b5f449
+
+% 0 1 0 1d7f4095206501b1089cbb72ee674199
+
+% 1 1 0 087e97e7542417aa037af40f42aa3d2c
+
+@ 0 5 0 1a50f2ca63500b4d17dfde7f73fc14ba
++ entry .occupied   memeriksa sekali bahwa sebuah nilai tidak kosong, mencatat buktinya sebagai `& Populated`
++     `xs.occupied` adalah `Optional[xs.type & Populated]`: `Unset` untuk receiver yang kosong, dan
++     selain itu nilai yang sama bertipe dengan bukti ketidakkosongan, yang padanya `head`, `last`,
++     `lead`, `tail`, dan `reduce` bersifat total. Satu pemeriksaan, yang dilunasi di dalam tipe,
++     alih-alih `Optional` pada setiap pembacaan. Tidak diekspor ke payung `soundness`: `import
+
+% 0 1 0 062ec4feddc307aa044373138c366966
+
+% 2 1 0 17d7fd2df403323a1d5732e586db9046
+
+% 3 1 0 19f0ca6b5e6d5833048f06054434053a
+
+% 0 1 0 0969f05a35c8acae1228f5af4b1e84dd
+
+% 0 1 0 1ea7b92cf800b6e9050c075d7a5aa5a4
+
+% 0 1 0 1b57f3a3e9c3c7f21e5ea56a3ce0ad18
+
+% 1 1 0 0d3d2c42c29627d0161b9ba4646e5d4c
+
+@ 0 10 0 09f80845643d38711203600530eba2f0
++ entry .Populated   bukti, di dalam tipe, bahwa sebuah koleksi tidak kosong
++     `Populated` adalah `proscenium.Populated` — refinement struktural `Any { type Occupied = true }`
++     — yang dideklarasikan ulang di sini dengan nama yang dipakai kode terdahulu, dan dikirimkan
++     dalam pustaka `concordance`. Nilai bertipe `List[Int] & Populated` diketahui memiliki elemen,
++     sehingga `head`, `last`, `lead`, `tail`, dan `reduce` bersifat total padanya. Bukti ini dicetak
++     oleh konstruktor literal tidak kosong pada objek pendamping koleksi (`List(1, 2, 3)`
++     memilikinya; `List()` dan `List(xs*)` tidak), oleh `occupied`, dan oleh API yang mengembalikan
++     sesuatu yang diketahui tidak kosong, seperti `Text#cut`. Karena struktural, ia ter-erase menjadi
++     tiada: sebuah `Text & Populated` tetaplah `String` pada waktu eksekusi, dan `populatedEquality`
++     memungkinkan nilai ber-brand dibandingkan dengan dirinya yang polos.
+
+@ 0 7 0 0cbb07a61ce38ffb057b1f501a4fec9c
++ entry .head   elemen pertama: polos pada receiver `Populated`, `Optional` bila tidak
++     `xs.head` menyesuaikan diri dengan apa yang dibuktikan oleh tipe receiver. Pada sebuah
++     `List[Int] & Populated` — literal yang tidak kosong, atau hasil `occupied` — ia adalah `Int`;
++     pada `List[Int]` polos ia adalah `Optional[Int]`, `Unset` bila kosong, setelah memeriksa
++     kekosongan sekali. Tidak ada `head` parsial yang dapat melempar: program yang menginginkan
++     elemen polos pada koleksi berukuran tidak diketahui melakukan binding `occupied` lebih dulu,
++     atau `at(Prim)`. Pada sebuah `List`, `head` gratis; `at(Sec)` dan seterusnya menelusuri list dan
++     membutuhkan `dysasymptotics.linearAccess`.
+
+% 2 1 0 1cc63d3f1d40a34a1c0c602fb57b99da
+
+% 3 1 0 0bf0536d3a25ef761d52caef9218d1f5
+
+@ 0 1 0 1854497f21db9f7215928b0ce002a9b1
++       label List yang belum terbukti: head berupa Optional
+
+% 1 1 0 0b0ccc11015bf91807a79bb7ed32f795
+
+% 0 1 0 1399b8218c9871a20a67fa53b000b346
+
+% 0 1 0 04d3ad29e33b3d4d14a2c1806baadbd7
+
+% 1 1 0 15dc2f8bf5dd7f6c1976f5e3d5b94497
+
+@ 0 1 0 0300df5b47ad78cc0968ab49572ebd3e
++       label Literal membuktikan dirinya sendiri: head polos
+
+% 1 1 0 0ca3c7233be52ed8009e4a226cd41ef3
+
+% 0 1 0 167d13c003e1a02f1e7a12cd1a1ddfd6
+
+% 1 1 0 1e82086adf23b57e02b4ac913f14d750
+
+@ 0 1 0 04bc2976d905976f1649b57e3a0595d0
++       label Nilai yang sudah diperiksa membawa buktinya ke dalam sebuah blok
+
+% 1 1 0 13c0499e3873bac70f2c92d69a2c4af2
+
+% 0 1 0 01bf6f107225b2b30d0501b6a6e0a3bf
+
+% 0 1 0 1b604f942fe4295805d9999f7b46ede1
+
+% 1 1 0 17882c064c75821e183f2463d44eec26
+
+% 2 1 0 0d84dc0f1de8b7f90272dfa29912f987
+
+@ 0 2 0 0ba2097a5e4f509a1a76bc695c70a624
++     Satu jebakan: receiver semestinya berupa nilai bernama atau literal; ekspresi seperti `(if c
++     then xs else ys).head` mungkin tidak membawa bukti yang sebenarnya dapat dilihat kompiler.
+
+@ 0 5 0 02ef8f738dae7874138843ca1643bfb9
++ entry .last   elemen terakhir: polos pada receiver `Populated`, `Optional` bila tidak
++     `xs.last` melalui instans `Terminable` milik receiver, sehingga setiap kontainer menjawab dengan
++     biayanya sendiri: O(1) untuk `Sequence` atau array, penelusuran untuk `List` (yang karenanya
++     membutuhkan `dysasymptotics.linearSize`), dan pemaksaan untuk `Chain` (`unboundedSize`). Ia
++     menyesuaikan diri seperti `head`: sebuah elemen pada receiver `Populated`, `Optional` bila
++     tidak.
+
+@ 0 4 0 0f1aa142cfdc329d0e58b42d133da4f2
++ entry .lead   semua elemen sebelum elemen terakhir: polos pada receiver `Populated`, `Optional` bila tidak
++     `xs.lead` adalah cerminan `tail`, melalui instans `Truncable` milik receiver; `lead` dan `last`
++     bersama-sama menyusun kembali keseluruhannya. Hasilnya adalah tipe koleksi polos, tidak pernah
++     ber-brand: lead dari list satu elemen adalah kosong.
+
+@ 0 5 0 1d3dd77a468ff431042c6b565874154d
++ entry .tail   semua elemen setelah elemen pertama: polos pada receiver `Populated`, `Optional` bila tidak
++     `xs.tail` adalah `xs.skip(1)` untuk receiver apa pun yang `Segmentable` dan `Countable`,
++     termasuk `Text` (`t"hello".tail` adalah `t"ello"`). Ia menyesuaikan diri seperti `head`,
++     sehingga pada receiver yang belum terbukti ia adalah `Optional`, `Unset` untuk yang kosong;
++     segmennya sendiri tidak pernah ber-brand, karena tail dari nilai satu elemen adalah kosong.
+
+@ 0 4 0 19f012ac990b575017b0d28de43d269d
++ entry .reduce   menggabungkan elemen berpasangan dari kiri, hanya pada receiver `Populated`
++     `xs.reduce(_ + _)` hanya didefinisikan untuk receiver bertipe `& Populated`, dan itulah yang
++     membuatnya total: tidak ada kasus kosong. Koleksi berukuran tidak diketahui melalui `occupied`
++     lebih dulu, atau memakai `fuse` dengan nilai dasar.
+
+@ 0 3 0 1ae6128771d4b1f71d159e7164aafe78
++ entry .populatedEquality   memungkinkan `value & Populated` dibandingkan dengan `value` polos
++     Given `CanEqual`, dalam implicit scope, yang tanpanya kesamaan ketat akan menolak `List(1, 2) ==
++     xs` ketika tipe literal membawa bukti dan `xs` tidak.
+
+@ 0 1 0 182ffd10f14cd45402ca35a351a2f569
++ entry .populatedEqualityReversed   `CanEqual` untuk `value == (value & Populated)`, ke arah sebaliknya
+
+@ 0 3 0 1d850d109b58786f101732a5b0c17bee
++ entry .sizedEquality   memungkinkan `value & Sized[n]` dibandingkan dengan `value` polos
++     Given `CanEqual`, dalam implicit scope, sehingga array berpanjang literal dapat dibandingkan
++     dengan array yang tidak ber-brand.
+
+@ 0 1 0 1f8ee637f4139f6c146ac6aaa526d7d2
++ entry .sizedEqualityReversed   `CanEqual` untuk `value == (value & Sized[n])`, ke arah sebaliknya
+
+@ 0 6 0 092c276755c753de0c3d78277f7c063f
++ entry .segment   `value.segment(interval)`: bagian sebuah nilai di dalam suatu interval
++     `xs.segment(Sec thru Quat)` adalah segmen dari nilai `Segmentable` apa pun atas sebuah
++     `Interval` ordinal, dalam tipe `Segment` milik instans: sebuah `List` untuk `List`, sebuah
++     `Text` untuk `Text`, array beku untuk array beku. Operasi posisional `before`, `upto`, `from`,
++     `after`, `keep`, `skip`, `snip`, dan `tail` semuanya ditulis berdasarkan operasi ini, dan
++     interval di luar bentangan nilai dijepit.
+
+% 2 1 0 0d30c300738307211c3dd5700096c75a
+
+% 3 1 0 006b4f08964eae33093a62bd7776dfca
+
+% 0 1 0 0d40a1dd3a6d167214b0533784092bf7
+
+% 1 1 0 07895d7f45a9b8b81cd28b45cdc2b39b
+
+@ 0 6 0 1448bfc06c757a840a7da941b25b6e53
++ entry .before   semua elemen sebelum suatu posisi, atau sebelum elemen pertama yang cocok dengan sebuah predikat
++     `xs.before(Ter)` adalah segmen dua elemen pertama. Overload predikat, `xs.before(_ == ' ')`,
++     adalah semua elemen yang tepat berada sebelum elemen pertama yang cocok, dan semua elemen
++     sebelum elemen terakhir bila tidak ada yang cocok. Pada nilai apa pun yang `Segmentable` dan
++     `Countable` (bentuk ordinal) atau sekaligus `Traversable` (bentuk predikat).
+
+@ 0 3 0 028fcb13558a40a60083f201f578058c
++ entry .upto   semua elemen sampai dengan suatu posisi, atau sampai dengan elemen pertama yang cocok dengan sebuah predikat
++     `xs.upto(Ter)` adalah tiga elemen pertama; `xs.upto(_ == ':')` menyertakan elemen yang cocok,
++     dan mencapai elemen terakhir bila tidak ada yang cocok.
+
+@ 0 3 0 05e882fcc6d18e28157ed5938cb1da86
++ entry .from   semua elemen sejak suatu posisi dan seterusnya
++     `xs.from(Ter)` adalah segmen dari elemen ketiga sampai akhir. Nama ini tidak ambigu di payung
++     `soundness`, karena tidak ada pustaka lain yang mengekspor `from` pada sebuah nilai.
+
+@ 0 2 0 0c11371dd87b19670aa280fc29aee990
++ entry .after   semua elemen setelah suatu posisi
++     `xs.after(Ter)` adalah segmen dari elemen keempat sampai akhir.
+
+@ 0 8 0 1b39d4ce164d9e7b13cec9d409d3d7d2
++ entry .keep   `count` elemen pertama (atau, dengan `Rtl`, terakhir), atau deret awal yang cocok dengan sebuah predikat
++     `xs.keep(3)` adalah `take` milik stdlib, dan `xs.keep(3, Rtl)` adalah `takeRight`-nya;
++     `xs.keep(_ < 4)` adalah `takeWhile` dan `xs.keep(predicate, Rtl)` kembarannya dari kanan ke
++     kiri. Setiap bentuk mempertahankan bentuk melalui `Segmentable` — sebuah `Text` mempertahankan
++     tipenya, teks bergaya mempertahankan gayanya — dan menjepit alih-alih gagal ketika hitungannya
++     melebihi bentangan. Sebuah `Chain` tidak memiliki instans `Segmentable`, karena segmentasi akan
++     memaksanya; objek pendampingnya menyimpan overload `keep` dan `skip` malas miliknya sendiri
++     (tanpa `Bidi`), yang diutamakan oleh resolusi overload untuk receiver `Chain`.
+
+% 2 1 0 17cee86077059f3706e6e8a97eb21b5f
+
+% 3 1 0 17fcfce205e0f42c194f41329ef22a93
+
+% 0 1 0 1b67ae63a79275ef1253558f2c887fc6
+
+% 0 1 0 09e4677c6ad2b13c1ec42e243423942a
+
+% 0 1 0 08e86adf036fb17a1066f3681d71dccb
+
+% 1 1 0 15a159a0676f2174113569ca157e6920
+
+@ 0 3 0 0fa9e78b259caec204a21e518073935e
++ entry .skip   semua kecuali `count` elemen pertama (atau, dengan `Rtl`, terakhir), atau semua setelah deret awal yang cocok
++     `xs.skip(2)` adalah `drop` milik stdlib, `xs.skip(2, Rtl)` adalah `dropRight`-nya, dan
++     `xs.skip(_ == ' ')` adalah `dropWhile`-nya. Mempertahankan bentuk dan dijepit, seperti `keep`;
++     malas pada sebuah `Chain`.
+
+@ 0 5 0 0d44e5ae9b0e8e5802a384479068ebf8
++ entry .snip   membelah nilai pada suatu posisi, atau pada elemen pertama yang cocok dengan sebuah predikat, menjadi dua segmen
++     `t"Hello".snip(2)` adalah `(t"He", t"llo")`: `count` elemen pertama dan sisanya. Overload
++     predikat `xs.snip(predicate, start)` mencari elemen pertama pada atau setelah `start` yang
++     cocok, dan menghasilkan kedua sisinya dengan elemen yang cocok mengawali sisi kanan, sebagai
++     `Optional`, `Unset` bila tidak ada yang cocok.
+
+@ 0 5 0 19e52517831565461ae8ca9e0528820d
++ entry .define   salinan kontainer dengan satu posisi atau kunci ditetapkan: kembaran tulis dari `at`
++     `xs.define(Sec, 9)` pada sebuah `Sequence`, `map.define(key, value)` pada sebuah `Map`, melalui
++     instans `Definable` milik receiver. Total: ordinal di luar rentang mengembalikan kontainer tanpa
++     perubahan, dan kunci yang tidak ada mendefinisikan entri baru. Pada sebuah `List`, definisi
++     posisional menelusuri list dan membutuhkan `dysasymptotics.linearAccess`.
+
+@ 0 3 0 12febad58ad231cc1ab75dda132172c8
++ entry .omit   salinan kontainer tanpa satu kunci, atau satu posisi
++     `map.omit(key)` menghapus sebuah entri (kunci yang tidak ada membiarkan map seperti semula);
++     array beku meng-`omit` sebuah posisi. Melalui instans `Omissible` milik receiver.
+
+@ 0 10 0 10dac1cfa8da3f3204bbf152d2989a3a
++ entry .sort   elemen-elemen dalam urutannya sendiri, menurut sebuah `Comparable` untuk tipe elemen dan algoritme dalam cakupan
++     `xs.sort` mengurutkan receiver `Reshapable.Stable` — sebuah `List`, `Sequence`, `Chain`, array
++     beku; sebuah `Map` mengurutkan pasangan-pasangannya ke dalam sebuah `Ledger` — menurut
++     `Comparable` milik tipe elemen (bilangan memilikinya; sebuah `Text` membutuhkan kolasi, seperti
++     `collations.codepointCollation` dengan `collationComparable`) dan menurut given `SortAlgorithm`
++     dalam cakupan, yang dipilih berdasarkan nama dari `sortingAlgorithms`. Sebuah `Set` tidak
++     memiliki instans stabil, sehingga ia tidak dapat diurutkan: itu adalah penolakan yang jujur,
++     bukan penghilangan urutan secara diam-diam. Overload kedua, `array.sort()`, mengurutkan `Array^`
++     mutabel di tempat dan tidak mengembalikan apa pun. Array sementaranya diberi ukuran dari instans
++     `Countable` milik receiver bila berkas sudah membuka gerbang untuknya (`linearSize` untuk
++     `List`), dan ditumbuhkan dari sebuah iterator bila tidak.
+
+% 2 1 0 072eb08ac58a71461f23c08156810f1b
+
+% 3 1 0 1bff1f359076e7d40a85775b654b863a
+
+% 4 1 0 130c999c8484a0c60f6a53e8f78bc42c
+
+% 0 1 0 114019d44cbebe68120ef00f2ecc1e7d
+
+% 0 1 0 1601313cbc738e131406efd811c15b47
+
+% 1 1 0 005ea0f9d3ced86e0b95f8b24c0efbd3
+
+@ 0 7 0 06da9ee08f56af9a067350edbcd0c564
++ entry .order   elemen-elemen diurutkan menurut kunci yang dihitung dari masing-masing: `xs.order(_.age)`
++     `xs.order(lambda)` adalah `sortBy` milik stdlib, stabil, sehingga kunci yang sama mempertahankan
++     urutannya. Kunci dihitung sekali per elemen sebelum pengurutan, bukan dua kali per perbandingan.
++     Membutuhkan `Comparable` untuk kunci, `SortAlgorithm` dari `sortingAlgorithms`, dan receiver
++     `Reshapable.Stable`, seperti `sort`. Tidak ada overload komparator (`sortWith`): lambda dua
++     parameter akan merusak untupling pada receiver berelemen pasangan seperti `map.order { (key,
++     value) => key }`.
+
+% 2 1 0 01d33ff11d31cf64118d939cef48abb7
+
+% 3 1 0 1cf28ef576aa5839137b7de617333144
+
+% 4 1 0 1060110ed4c0a5550cc618dc377b3351
+
+% 0 1 0 1ea6ee3f69ae02c400e7cc8668774b60
+
+% 0 1 0 0ad69b5674847eb50df80876de345b78
+
+% 1 1 0 0eb4a660a264e14d0a94cb8728d033a9
+
+@ 0 5 0 14be4e9bb840593d18a3dcb66dcc9620
++ entry .maximize   elemen yang kuncinya terbesar, atau `Unset` pada receiver yang kosong
++     `xs.maximize(_.score)` menemukan dalam satu lintasan elemen yang akan diberikan oleh
++     `xs.order(_.score).last`: yang pertama dari beberapa elemen berkunci sama menang. Atas kunci
++     `Comparable` apa pun — sebuah `Text`, `Ordinal`, tanggal — tidak seperti `maximum` numerik milik
++     hypotenuse. `def maximize` lokal dalam cakupan membayangi ekstensi ini.
+
+@ 0 2 0 1512b80a2ebbee401744f54dd567c997
++ entry .minimize   elemen yang kuncinya terkecil, atau `Unset` pada receiver yang kosong
++     Padanan `maximize`: `xs.minimize(_.length)`.
+
+@ 0 1 0 0156283d47a1076e05a26aca65d5b68c
++ entry .sortingAlgorithms   algoritme pengurutan, masing-masing sebuah given `SortAlgorithm` untuk diimpor berdasarkan nama
+
+% 1 1 0 07afd6615a390ccf07613740d093c415
+
+@ 0 5 0 1ce686b2500646de08d7e67f6c0357b3
++       Algoritme yang dipakai `sort`, `order`, dan `array.sort()` adalah given `SortAlgorithm` dalam
++       cakupan, dan tidak ada yang implisit: `import sortingAlgorithms.timsort` (atau yang lain)
++       harus muncul di berkas. Paket ini mencerminkan `murmuration.sortingAlgorithms` agar kode yang
++       menjangkau koleksi melalui `rudiments` dapat memilih salah satunya sebagai
++       `rudiments.sortingAlgorithms.x`; payung `soundness` menggabungkan keduanya.
+
+% 2 1 0 09565f705cc270030c795101941890fc
+
+% 3 1 0 1f9429ba58d270b818c5f9fb5190542e
+
+% 0 1 0 181bdb6108d3a40a1c0ebcab9db44ebd
+
+% 0 1 0 078817f50e87290a07194cade0bfa3fb
+
+% 1 1 0 1d0f1a1da4b7b96402b79112e674b35b
+
+@ 0 8 0 1308bb8d2906933d0f66686699bd68fc
++       Timsort dan Powersort stabil dan cepat pada data yang sebagian terurut; quicksort dan heapsort
++       memakai lebih sedikit memori; bubble sort dan insertion sort cocok untuk input yang sangat
++       kecil.
++   entry .timsort   Timsort: stabil, adaptif, pengurutan objek milik JDK sendiri
++   entry .powersort   Powersort: stabil, adaptif, dengan kebijakan merge yang terbukti lebih baik daripada Timsort
++   entry .quicksort   quicksort: di tempat, tidak stabil
++   entry .heapsort   heapsort: di tempat, tidak stabil, dengan batas yang terjamin
++   entry .bubbleSort   bubble sort: stabil, kuadratik, untuk input yang sangat kecil
++   entry .insertionSort   insertion sort: stabil, kuadratik, cepat pada input sangat kecil yang hampir terurut
+
+@ 0 1 0 1f81b95581b00e871b49891f55b7bc62
++ entry .sorting   saluran penghubung antara koleksi dan array yang diurutkan oleh algoritme pengurutan
+
+% 1 1 0 1720f3dd8461facb18139d94c8c17e57
+
+% 2 1 0 1b90e2162628cd16148a85b1573ce7cf
+
+@ 0 12 0 038021a3549dd62f13bbea34c9560aaa
++       Tidak untuk dipakai langsung: publik hanya karena `sort` dan `order` bersifat inline dan tidak
++       boleh menjangkau ke dalam definisi private. `Entry` memasangkan kunci dengan elemennya untuk
++       `order`; `extremum` adalah pemindaian satu lintasan di balik `maximize` dan `minimize`;
++       `comparator` mengubah `Comparable` menjadi `java.util.Comparator` yang diterima algoritme;
++       `sorted` dan `ordered` menguras sebuah iterator ke dalam array sementara, mengurutkannya, lalu
++       mengiterasinya kembali.
++   entry .Entry   kunci pengurutan di samping elemen asalnya
++     entry #key   kunci yang dihitung oleh lambda `order`, tanpa tipe
++     entry #element   elemen tempat kunci itu dihitung, tanpa tipe
++   entry .extremum   elemen dengan kunci terbesar atau terkecil, dalam satu lintasan
++   entry .comparator   sebuah `java.util.Comparator` dari sebuah `Comparable`
++   entry .sorted   elemen-elemen sebuah iterator, diurutkan menurut urutannya sendiri
++   entry .ordered   elemen-elemen sebuah iterator, diurutkan menurut sebuah proyeksi
+
+@ 0 3 0 0dd005b15e73a14e119afd9d87496d1f
++ entry .upsert   map dengan satu kunci ditetapkan dari fungsi atas nilainya saat ini, ada atau tidak ada
++     `map.upsert(key, _.or(0) + 1)` meneruskan nilai saat ini sebagai `Optional` dan menyimpan
++     hasilnya: penyisipan bila kuncinya tidak ada, pembaruan bila ada.
+
+@ 0 3 0 1e1038453eb8dd120536cc468d1a2395
++ entry .collate   menggabungkan dua map, mengombinasikan nilai dari kunci yang ada di keduanya
++     `left.collate(right)(merge)` memiliki setiap kunci dari kedua map; bila keduanya mendefinisikan
++     sebuah kunci, nilainya adalah `merge(leftValue, rightValue)`.
+
+% 2 1 0 0dcef7462ff64fd91d9f923154259f8a
+
+% 3 1 0 19397f9056b7bf1b1302cd4768a3caf3
+
+% 0 1 0 046f54319d3654321599558bb1ecd8c7
+
+% 0 1 0 06758eb9a81a02b81309164456355d9d
+
+% 0 1 0 01cf28d65d19a60f0019442323ceb269
+
+% 1 1 0 17dfd3782006dc74127ed06c612f7658
+
+@ 0 3 0 173255c7d741978c1252a78d344538ab
++ entry .establish   nilai pada sebuah kunci map mutabel, menghitung dan menyimpannya bila tidak ada
++     `map.establish(key)(compute)` pada sebuah `scala.collection.mutable.Map` adalah
++     `getOrElseUpdate`: idiom memoisasi, dengan nama yang menyatakan bahwa entri itu ditetapkan
++     sekali.
+
+@ 0 3 0 08eb875ecb8e1fe81f88b34fa101aad7
++ entry .plus   menambahkan elemen ke list pada sebuah kunci dari `Map[key, List[value]]`
++     `map.plus(key, value)` menambahkan `value` di depan list di bawah `key`, memulai list baru bila
++     kuncinya tidak ada: penyisipan pada multimap.
+
+@ 0 3 0 140b887e56cc9ef10b900d4797cdc24e
++ entry .unwind   membalik sebuah list ke atas list lain: `reversed.unwind(tail)`
++     `list.unwind(tail)` adalah `list.reverse + tail`: langkah yang menyelesaikan akumulator yang
++     dibangun dengan menambahkan di depan, ketika ada sisa yang harus ditambahkan sesudahnya.
+
+@ 0 3 0 198c1c8a3fb4dd7014b4f44772384582
++ entry .unique   satu-satunya elemen dari list satu elemen, atau `Unset`
++     `list.unique` adalah elemennya bila list memiliki tepat satu, dan `Unset` untuk list yang kosong
++     atau lebih panjang — pemeriksaan bahwa sebuah pencarian menemukan tepat satu jawaban.
+
+@ 0 4 0 0ad80351736c701e16201258727db26a
++ entry .unused   `unused(base)(taken)`: yang pertama dari `base`, `base2`, `base3`, … yang tidak ditolak oleh `taken`
++     Untuk memilih nama baru — variabel dalam kode hasil generasi, berkas di samping berkas lain —
++     tanpa penghitung milik sendiri. `base` tanpa hiasan adalah kandidat pertama dan sufiksnya
++     dimulai dari 2, sehingga `base1` tidak pernah dihasilkan.
+
+% 2 1 0 0628cefdf216be3e04a51e85f07e0311
+
+% 3 1 0 12c67d13b6e442f107a35cce0002253a
+
+% 0 1 0 1647140c3cf4b568150c67330faf0d4b
+
+% 0 1 0 1e08c1e90a0719d615c9dbeab55931d3
+
+% 1 1 0 17af720a2c5edf1d0c4369df9861d164
+
+@ 0 2 0 0653b737515a90bc03eb8ccd0e11b97f
++ entry .runs   membelah list menjadi deret maksimal elemen bersebelahan yang sama
++     `List(1, 2, 2, 1, 1, 1).runs` adalah `List(List(1), List(2, 2), List(1, 1, 1))`.
+
+@ 0 3 0 03b062f9e377dc6209e161e44b573bd8
++ entry .runsBy   membelah list menjadi deret elemen bersebelahan yang proyeksinya sama
++     `List(1, 2, 2, 1, 1, 1, 4, 4).runsBy(_%3)` mengelompokkan menurut proyeksi, sehingga `1, 1, 1,
++     4, 4` membentuk satu deret.
+
+@ 0 3 0 0dd5cb00cdb32a0d12b237a500037f4a
++ entry .snapshot   salinan beku dari sebuah `scala.Array` mutabel
++     `array.snapshot` menyalin array JVM ke dalam `Array[element]^{}` beku yang baru, yang tidak
++     terpengaruh oleh penulisan berikutnya ke array aslinya. Membutuhkan `ClassTag` untuk elemen.
+
+@ 0 3 0 11cd4e4b27430fc80ef8e8f54a879c92
++ entry .place   menyalin array beku ke dalam sebuah `scala.Array` mutabel pada suatu posisi
++     `target.place(source, ordinal)` adalah `System.arraycopy` dari array beku ke array mutabel,
++     dimulai pada `ordinal` (bawaannya `Prim`). Bentuk terkurung untuk sebuah `Scribe` adalah
+
+% 0 1 0 114c81021532676d04aae696798721ed
+
+@ 0 3 0 0088ff1efa63d9c10d27b25cea25b841
++ entry .javaInputStream   sebuah `Data` sebagai `java.io.InputStream`
++     Untuk menyerahkan byte ke API Java yang membaca stream: `ByteArrayInputStream` di atas array
++     itu, tanpa penyalinan.
+
+@ 0 8 0 0d4a7cc443cc7a3b165736414ce663b3
++ entry .Bytes   hitungan byte, sebagai kuantitas: `4.kib`, `data.bytes`
++     `Bytes` adalah tipe opaque `rudiments.internal.Bytes`, sebuah `Long` opaque, yang diekspor di
++     sini. Aritmetika dan perbandingan memperlakukannya sebagai kuantitas: dua `Bytes` dapat
++     dijumlahkan dan dikurangkan, sebuah `Bytes` dapat dikalikan dan dibagi dengan `Int`, dan satu
++     `Bytes` dibagi yang lain adalah rasio `Double`, semuanya melalui given di objek pendampingnya,
++     sehingga tidak diperlukan impor. Dikonstruksi dengan `Bytes(long)` atau ekstensi literal `b`,
++     `kib`, `mib`, `gib`, dan `tib` pada `Int` atau `Long` (satuan biner: `1.kib` adalah 1024 byte),
++     dan dari sebuah `Data` dengan `bytes`; dibaca kembali dengan `long`, dan ditampilkan sebagai
++     `1024 bytes`.
+
+% 2 1 0 00932d85a6921757064e26a6e56a7308
+
+% 3 1 0 10881c050a9a0b0f1ee397b30e4e37e2
+
+% 0 1 0 1b7d436d0877d6251b50d1013e47f363
+
+% 0 1 0 15a2f032bb2d416f1f9e73c7938145ec
+
+% 0 1 0 1ff93883786571760b6eb8b6071fe709
+
+% 1 1 0 17ec48607ef8899c1bf9c9ede6ea7df6
+
+@ 0 6 0 1e368e7a077d158815f8729945dcc69b
++ entry .b   `n.b`: sebuah `Bytes` sebesar `n` byte, pada `Int` atau `Long`
++ entry .kib   `n.kib`: sebuah `Bytes` sebesar `n` kibibyte (×1024)
++ entry .mib   `n.mib`: sebuah `Bytes` sebesar `n` mebibyte (×1024²)
++ entry .gib   `n.gib`: sebuah `Bytes` sebesar `n` gibibyte (×1024³)
++ entry .tib   `n.tib`: sebuah `Bytes` sebesar `n` tebibyte (×1024⁴)
++ entry .bytes   `data.bytes`: panjang sebuah `Data` sebagai `Bytes`
+
+@ 0 5 0 1a8da5c6066dea59017d33fe71b7374f
++ entry .Digit   digit desimal, `0` sampai `9`, sebagai tipe
++     `Digit` adalah tipe opaque `rudiments.internal.Digit`, union `0 | 1 | … | 9`, yang diekspor di
++     sini, sehingga nilai bertipe `Digit` diketahui merupakan satu digit desimal. `Digit(char)` dan
++     `Digit(int)` membuatnya sebagai `Optional`, `Unset` untuk hal lain; ekstensi `int` dan `char`
++     membacanya kembali.
+
+% 2 1 0 1e8c88fd32c0312a1c9fcb00d0ff3b14
+
+% 3 1 0 065025eba33198df1e0d175021be2895
+
+% 0 1 0 03f18f19cf7a05ed1157a9bd706c5c11
+
+% 0 1 0 05194f237c40d8c4159f4dd88e1a92ce
+
+% 1 1 0 0c6ae1031bac64f70c6ddaf7180fa10d
+
+@ 0 3 0 1152a441acff1522026ea9825bb991af
++ entry .tuple   case class sebagai tuple dari field-field-nya
++     `person.tuple` adalah `Tuple.fromProductTyped(person)`, bertipe `MirroredElemTypes` milik
++     produk; kebalikan dari konversi tuple `to[Product]`.
+
+@ 0 3 0 191bb31f27479ea900e6f829ca46d3d9
++ entry .contains   `tuple.contains[T]`: apakah sebuah tipe tuple memiliki komponen bertipe tertentu, pada waktu kompilasi
++     Ekstensi inline yang di-erase pada sebuah `Tuple`: `(erasedValue[(Int, Text)]).contains[Text]`
++     adalah `true`, dihitung dari tipe-tipenya. Tidak diekspor ke payung `soundness`.
+
+@ 0 2 0 09c7c9943c15d49e050b6b1c134a020c
++ entry .indexOf   `tuple.indexOf[T]`: posisi sebuah tipe komponen dalam tipe tuple, atau `-1`
++     Dihitung pada waktu kompilasi dari tipe-tipenya; tidak diekspor ke payung.
+
+@ 0 3 0 0ec357c44eb18e0f00957a40a7a2f848
++ entry .subtypes   `tuple.subtypes[S]`: komponen-komponen tipe tuple yang merupakan subtipe dari sebuah tipe, sebagai tipe tuple
++     Filter tingkat tipe transparent inline, yang dipakai oleh kode derivasi; tidak diekspor ke
++     payung.
+
+@ 0 5 0 1e68393baf0d8d6108aa458cdb038cd9
++ entry .literal   membaca konstanta literal dari sebuah `TypeRepr`, di dalam makro
++     `repr.literal[Int]` (atau primitif apa pun, `String`, `Unit`, atau `Null`) adalah konstanta yang
++     dipegang sebuah `ConstantType`, sebagai `Optional`, dan `Unset` untuk tipe lain atau konstanta
++     jenis lain. Ekstensi pada `quotes.reflect.TypeRepr` untuk penulis makro; tidak diekspor ke
++     payung.
+
+@ 0 1 0 00909455c03bd2e4028480e6a7a59465
++ entry .Atomic   sel atomik di atas atomik JDK: `Atomic.Int`, `Atomic.Long`, `Atomic.Bool`, `Atomic.Ref`, dan array-array
+
+% 1 1 0 0479f6561d6be84b1d3e3af39f3b236f
+
+@ 0 7 0 1c18bdafa4926e35144a9d0ba1a6f8c7
++       Sel `Atomic` adalah nilai yang dibagi antar-thread yang pembacaan dan penulisannya atomik dan
++       transisinya bebas kunci. Masing-masing adalah pembungkus opaque atas kelas
++       `java.util.concurrent.atomic` yang bersesuaian — `Atomic.Int` atas `AtomicInteger`,
++       `Atomic.Long` atas `AtomicLong`, `Atomic.Bool` atas `AtomicBoolean`, `Atomic.Ref[value]` atas
++       `AtomicReference`, serta `Atomic.Ints`, `Atomic.Longs`, dan `Atomic.Refs` atas array atomik —
++       dan setiap operasi bersifat inline, sehingga bytecode-nya adalah panggilan JDK mentah. Namanya
++       menyatakan apa yang dipegang sel, bukan untuk apa sel itu.
+
+@ 0 8 0 17173fdccc6fe3af04db860d9557848f
++       `Atomic[value]` adalah match type yang mengeja sel yang tepat untuk sebuah tipe: `Atomic[Int]`
++       adalah `Atomic.Int`, `Atomic[Boolean]` adalah `Atomic.Bool`, dan tipe lain adalah
++       `Atomic.Ref`. Ia menjadikan sel tanpa boxing sebagai ejaan yang jelas (`Atomic.Ref[Int]` sah
++       dan melakukan boxing pada setiap penulisan). `Atomic(initial)` mengonstruksi menurut tipe
++       argumen, sehingga `Atomic(0)` adalah `Atomic.Int`; `Atomic[Int](0)` akan memilih cabang `Ref`
++       generik dan tidak sesuai, yang merupakan galat tipe, bukan boxing diam-diam. Match type ini
++       tidak tereduksi untuk tipe koleksi opaque atau parameter tipe abstrak — `Atomic[List[x]]` —
++       dan sel semacam itu ditulis `Atomic.Ref[List[x]]`.
+
+% 2 1 0 0726a11f32de371e19197e85ea790045
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 0174fb0f730d18bc1dfd74a1bdc140b3
++         label Penghitung bersama sebagai var adalah data race
+
+% 1 1 0 0164db097a2aadd11576b4aae39863a4
+
+% 0 1 0 0eafd200297710950885edf6a3ff9c59
+
+% 0 1 0 1143032b3d37d5d4022aff7002270168
+
+% 1 1 0 1b320da8a316663701233a5eacc21830
+
+@ 0 1 0 0aaca3e1c383d7d40ec6271a1236c426
++         label Sel atomik dibaca sebagai `cell()` dan ditulis sebagai `cell() = v`
+
+% 1 1 0 120583ca20e79a1405993beb984fb32f
+
+% 2 1 0 0bd93a48f95931ec0a7ada37fe66402a
+
+% 0 1 0 04bf7e296cbcfb21066add83feab85b3
+
+% 1 1 0 0f553a9c13e231bd06529b11abef1b89
+
+@ 0 1 0 0659a6c8879a5de30c4a49abf629e007
++         label Transisi adalah satu langkah atomik, dikompilasi menjadi intrinsik JDK
+
+% 1 1 0 192de7b53ddf715601da84a9a9cf617a
+
+% 2 1 0 18af3c7007bdd28312af8e21b073f7da
+
+% 0 1 0 0e7a64ae5bb486130ce15ac32f8ecd63
+
+% 1 1 0 1ab0c57775861165024d6fc4ca6160dd
+
+% 2 1 0 081b3423bf27c01d0aa724a6a044d7b4
+
+@ 0 6 0 1e6647e57e505709140ffb119d125c0a
++       Setiap sel dibaca dengan `apply()`, ditulis dengan `update` (sehingga `cell() = v`),
++       dipublikasikan dengan release store, ditukar dengan `swap`, dan di-compare-and-set dengan
++       `replace`. Sel skalar dan `Ref` juga bertransisi dengan `ere` dan `since`: transisi yang sama,
++       mengembalikan nilai yang tergeser atau nilai yang dipasang. Sel referensi tidak pernah
++       membutuhkan `nn`: sebuah `Ref[Optional[x]]` yang memegang `Unset` terbaca sebagai `Unset`,
++       sedangkan memanggil `nn` pada `AtomicReference` mentah akan melempar.
+
+% 0 1 0 066d72055af8f10300952218e05bf5aa
+
+@ 0 5 0 15eb73b0270f0f5a15498f2d61ada392
++   entry .apply   `Atomic(initial)`: sel untuk tipe argumen
++       Di-overload pada `Int`, `Long`, `Boolean`, dan tipe lainnya, mencerminkan cabang-cabang match
++       type: `Atomic(0)` adalah `Atomic.Int`, `Atomic(t"x")` adalah `Atomic.Ref[Text]`. Argumennya
++       yang menentukan pilihan; jangan meneruskan argumen tipe.
++   entry .Int   integer atomik 32-bit, atas `AtomicInteger`
+
+% 1 1 0 131361ee91ad46bc198bcf03df20cccc
+
+@ 0 6 0 06efd485932db7470ad145dab716d208
++         `Atomic.Int(initial)` (atau `Atomic.Int()`, dimulai dari nol) membuatnya. Pembacaan adalah
++         `count()`, penulisan `count() = n`. Transisi `ere` dan `since` mengenali bentuk lambda pada
++         waktu kompilasi: `_ + 1` menjadi `getAndIncrement`/`incrementAndGet`, `_ + n` menjadi
++         `getAndAdd`/`addAndGet`, `_ - 1` dan `_ - n` kembaran pengurangnya, sebuah konstanta menjadi
++         `getAndSet`, dan bentuk lain menjadi loop percobaan ulang compare-and-set dengan body
++         transisi di-inline ke dalamnya. Dalam semua kasus, tidak ada yang dialokasikan.
+
+% 2 1 0 0b22895f2ff0ff970711af4bdf69f8b3
+
+% 3 1 0 1364d684f22b9b0c0974f396dac888a7
+
+% 0 1 0 0bef53516ba92f600337acbc2c0909c8
+
+% 0 1 0 0fe0e501b241e1f61d9ba006f4144f42
+
+% 0 1 0 1b41d073cf0f8e061c5fea1d413556f8
+
+% 0 1 0 011c9491126f4608099c172e161d3c7b
+
+% 0 1 0 1e6f8191e6f9925c1b794ba7aa07e6a8
+
+% 1 1 0 0a513cef12c34bed13cfadaef6aff63c
+
+@ 0 19 0 0bcfd80220f8ed471f79ed94b3cce603
++     entry .apply   `Atomic.Int(initial)` membuat sel, dimulai dari nol secara bawaan; `count()` membacanya
++         Dua overload yang berbagi nama. Pada objek pendamping, `Atomic.Int(initial)` (atau
++         `Atomic.Int()`) membuat sel atas `AtomicInteger` yang baru. Sebagai ekstensi pada sel,
++         `count()` adalah pembacaan volatile, `get`.
++     entry .update   `count() = n`: store volatile
++     entry .publish   `count.publish(n)`: release store, diurutkan sebelum store berikutnya tetapi lebih murah daripada `update`
++         Sebuah `lazySet`: ring dengan produsen tunggal dapat memublikasikan penulisan slot dan tahu
++         bahwa pembaca yang melihat indeks yang dipublikasikan sesudahnya juga melihat penulisan itu.
++         Bukan pengganti `update` bila store itu sendiri adalah titik publikasinya.
++     entry .swap   `count.swap(n)`: menyimpan `n` dan mengembalikan nilai yang tergeser
++     entry .replace   `count.replace(expected, updated)`: compare-and-set, bernilai benar jika berhasil
++     entry .ere   `count.ere(transition)` atau `count.ere(n)`: menerapkan transisi dan mengembalikan nilai yang digesernya
++         Transisinya adalah literal lambda, yang bentuknya diperiksa pada waktu kompilasi; `ere(n)`
++         dengan sebuah nilai adalah `getAndSet`. Tidak ada `since(n)`: ia akan mengembalikan
++         argumennya sendiri, dan menetapkan nilai tanpa menginginkan nilai lamanya adalah `count() =
++         n`.
++     entry .since   `count.since(transition)`: menerapkan transisi dan mengembalikan nilai yang dipasangnya
++         `_ + 1` dikompilasi menjadi `incrementAndGet`, `_ + n` menjadi `addAndGet`, `_ - 1` dan `_ -
++         n` menjadi kembaran pengurangnya, dan bentuk lain menjadi loop compare-and-set.
++   entry .Long   integer atomik 64-bit, atas `AtomicLong`
+
+% 1 1 0 0fe143539f3e5e7c002a620471aea7be
+
+@ 0 13 0 05ec850c25ee5a0f05865cff5bc5ba33
++         Seperti `Atomic.Int`, untuk `Long`: `Atomic.Long(initial)` atau `Atomic.Long()`, dengan
++         operasi yang sama dan pengenalan bentuk transisi yang sama pada waktu kompilasi (menjangkau
++         intrinsik milik `AtomicLong`).
++     entry .apply   `Atomic.Long(initial)` membuat sel, dimulai dari nol secara bawaan; `tally()` membacanya
++         Dua overload yang berbagi nama: konstruktor objek pendamping atas `AtomicLong` yang baru,
++         dan ekstensi `tally()`, pembacaan volatile.
++     entry .update   `tally() = n`: store volatile ke sebuah `Atomic.Long`
++     entry .publish   `tally.publish(n)`: release store (`lazySet`) ke sebuah `Atomic.Long`
++     entry .swap   `tally.swap(n)`: menyimpan nilai dalam sebuah `Atomic.Long` dan mengembalikan nilai yang tergeser
++     entry .replace   `tally.replace(expected, updated)`: compare-and-set pada sebuah `Atomic.Long`, bernilai benar jika berhasil
++     entry .ere   menerapkan transisi pada sebuah `Atomic.Long` (atau menyimpan nilai) dan mengembalikan nilai yang tergeser
++     entry .since   menerapkan transisi pada sebuah `Atomic.Long` dan mengembalikan nilai yang dipasang
++   entry .Bool   flag atomik, atas `AtomicBoolean`
+
+% 1 1 0 0bdcc34ee306918d01163f3a30141214
+
+@ 0 4 0 16df0113ec22e9b70e05953d33b40090
++         `Atomic.Bool()` dimulai dengan `false`. Idiom sekali jalannya adalah `flag.ere(true)`: ia
++         mengembalikan `false` tepat satu kali, kepada pemanggil yang mengangkat flag, dan `true`
++         kepada setiap pemanggil berikutnya, sehingga "I am the call that closed it" adalah satu
++         ekspresi. Transisi seperti `since(!_)` menegasikan melalui loop compare-and-set.
+
+% 2 1 0 0da895482ad0bd9a1b93ed8442633c08
+
+% 3 1 0 1c2c223ed9a0c2f71c19a364ec7ae342
+
+% 0 1 0 1449b0ea9937b38403da538dc7ec23a8
+
+% 0 1 0 1a4098cbdfc392980c0f6370d3184778
+
+% 1 1 0 0bf62a7edaf768a919046265850c5a9c
+
+@ 0 12 0 1f2145f915323e820cb9719c05f46367
++     entry .apply   `Atomic.Bool(initial)` membuat flag, bawaannya `false`; `flag()` membacanya
++         Dua overload yang berbagi nama: konstruktor objek pendamping atas `AtomicBoolean` yang baru,
++         dan ekstensi `flag()`, pembacaan volatile.
++     entry .update   `flag() = state`: store volatile ke sebuah `Atomic.Bool`
++     entry .publish   `flag.publish(state)`: release store (`lazySet`) ke sebuah `Atomic.Bool`
++     entry .swap   `flag.swap(state)`: menyimpan keadaan dalam sebuah `Atomic.Bool` dan mengembalikan keadaan yang tergeser
++     entry .replace   `flag.replace(expected, updated)`: compare-and-set pada sebuah `Atomic.Bool`, bernilai benar jika berhasil
++     entry .ere   menerapkan transisi pada sebuah `Atomic.Bool` (atau menyimpan keadaan) dan mengembalikan keadaan yang tergeser
++         `flag.ere(true)` adalah idiom sekali jalan: ia mengembalikan `false` tepat satu kali, kepada
++         pemanggil yang mengangkat flag.
++     entry .since   menerapkan transisi pada sebuah `Atomic.Bool` dan mengembalikan keadaan yang dipasang
++   entry .Ref   sel referensi atomik, atas `AtomicReference`
+
+% 1 1 0 09c891f07df23fd31444a7cbc8a18228
+
+@ 0 8 0 14d20cb68a302df515ee98ba06da55e4
++         `Atomic.Ref(initial)` memegang nilai apa pun; `Atomic.Ref.vacant[value]` adalah
++         `Atomic.Ref[Optional[value]]` yang dimulai dengan `Unset`. Pembacaan tidak pernah
++         membutuhkan `nn`, dan sel kosong terbaca sebagai `Unset` alih-alih melempar. Transisi `ere`
++         dan `since` menerima literal lambda, yang dapat memanggil metode pada nilai, mengonstruksi
++         darinya, atau mencocokkannya lalu membangunnya kembali; transisi yang berupa *nilai* fungsi,
++         bukan literal, melalui `revise`. Bila `value` sendiri adalah tipe fungsi, overload nilai
++         dari `ere` tidak dapat dipilih — kompiler berkomitmen pada overload transisi — sehingga
++         simpan fungsi dengan `cell() = f`.
+
+% 2 1 0 0dd94f17147d8a5903a102f2a8f97db2
+
+% 3 1 0 06bda2d6236ee4981a1d92a01d76e23a
+
+% 0 1 0 022035ece1c06dca0edc8fd2b9bbe1d3
+
+% 0 1 0 145b450f0b53bbd71eceae55c8cb5817
+
+% 0 1 0 0c60cf9924ea869b109add0f445d0e85
+
+% 0 1 0 0348b235305e69f508f8bd169233dae0
+
+% 1 1 0 0cc62cab9aa7a1b2029dd26dceb1d58d
+
+@ 0 17 0 17284737de3bbf741af1fc222d4d05eb
++     entry .apply   `Atomic.Ref(initial)` membuat sel yang memegang `initial`; `cell()` membacanya
++         Dua overload yang berbagi nama: konstruktor objek pendamping atas `AtomicReference` yang
++         baru, dan ekstensi `cell()`, pembacaan volatile yang tidak membutuhkan `nn` dan tidak
++         melempar pada sel yang memegang `Unset`.
++     entry .vacant   `Atomic.Ref.vacant[value]`: sebuah `Ref[Optional[value]]` yang awalnya tidak berisi
++     entry .update   `cell() = value`: store volatile ke sebuah `Atomic.Ref`
++     entry .publish   `cell.publish(value)`: release store (`lazySet`) ke sebuah `Atomic.Ref`
++     entry .swap   `cell.swap(value)`: menyimpan nilai dalam sebuah `Atomic.Ref` dan mengembalikan nilai yang tergeser
++     entry .replace   `cell.replace(expected, updated)`: compare-and-set berdasarkan kesamaan referensi, bernilai benar jika berhasil
++     entry .ere   menerapkan transisi pada sebuah `Atomic.Ref` (atau menyimpan nilai) dan mengembalikan nilai yang tergeser
++     entry .since   menerapkan transisi pada sebuah `Atomic.Ref` dan mengembalikan nilai yang dipasang
++     entry .revise   menerapkan transisi yang berupa nilai fungsi, bukan literal, dan mengembalikan nilai yang dipasang
++         Pintu darurat untuk transisi yang bentuknya tidak dapat diperiksa — fungsi yang diteruskan
++         sebagai parameter. Ia menjalankan loop compare-and-set, sehingga transisinya dapat
++         dijalankan ulang di bawah persaingan dan harus murni; transisi yang mengembalikan referensi
++         yang sama selesai tanpa menulis.
++   entry .Ints   array atomik integer 32-bit, atas `AtomicIntegerArray`, diindeks dengan `Ordinal`
+
+% 1 1 0 0ca37f84d72ff5520ca6aa627d8d8231
+
+@ 0 13 0 0e05a79dad0fd8e80f23866bbdc83cdf
++         `Atomic.Ints(size)` berisi nol semua, dan sebuah slot terbaca sebagai `Int` polos — nol yang
++         baru adalah sebuah nilai, bukan ketiadaan. Slot dialamatkan dengan `Ordinal`, sebagaimana
++         setiap indeks Soundness; ordinalnya tidak terkurung, karena indeks ring yang di-mask berada
++         dalam rentang menurut konstruksinya. Tidak ada `ere`/`since` per slot: array-array ini
++         memublikasikan dan membaca.
++     entry .apply   `Atomic.Ints(size)` membuat array bernilai nol; `ints(ordinal)` membaca sebuah slot
++         Dua overload yang berbagi nama: konstruktor objek pendamping atas `AtomicIntegerArray` yang
++         baru, dan ekstensi `ints(ordinal)`, pembacaan volatile atas sebuah slot.
++     entry .countable   ukuran sebuah `Atomic.Ints`, untuk `size`
++     entry .update   `ints(ordinal) = n`: store volatile ke sebuah slot `Atomic.Ints`
++     entry .publish   `ints.publish(ordinal, n)`: release store ke sebuah slot `Atomic.Ints`
++     entry .swap   `ints.swap(ordinal, n)`: menyimpan ke sebuah slot `Atomic.Ints` dan mengembalikan nilai yang tergeser
++     entry .replace   `ints.replace(ordinal, expected, updated)`: compare-and-set pada sebuah slot `Atomic.Ints`
++   entry .Longs   array atomik integer 64-bit, atas `AtomicLongArray`, diindeks dengan `Ordinal`
+
+% 1 1 0 1c8d716a694f36be158217b508cadc6c
+
+@ 0 10 0 153e8d92ecd046531651a73e684b59e4
++         Seperti `Atomic.Ints`, untuk slot `Long`.
++     entry .apply   `Atomic.Longs(size)` membuat array bernilai nol; `longs(ordinal)` membaca sebuah slot
++         Dua overload yang berbagi nama: konstruktor objek pendamping atas `AtomicLongArray` yang
++         baru, dan ekstensi `longs(ordinal)`, pembacaan volatile atas sebuah slot.
++     entry .countable   ukuran sebuah `Atomic.Longs`, untuk `size`
++     entry .update   `longs(ordinal) = n`: store volatile ke sebuah slot `Atomic.Longs`
++     entry .publish   `longs.publish(ordinal, n)`: release store ke sebuah slot `Atomic.Longs`
++     entry .swap   `longs.swap(ordinal, n)`: menyimpan ke sebuah slot `Atomic.Longs` dan mengembalikan nilai yang tergeser
++     entry .replace   `longs.replace(ordinal, expected, updated)`: compare-and-set pada sebuah slot `Atomic.Longs`
++   entry .Refs   array atomik berisi referensi, atas `AtomicReferenceArray`, yang slot-slotnya `Optional`
+
+% 1 1 0 179fd5ba3e878c0b050fe0308b0162f0
+
+@ 0 12 0 178e8fb8bfdf4c8c078bec5728b0e217
++         `Atomic.Refs[value](size)` dimulai dengan setiap slot bernilai null, yang merupakan
++         ketiadaan, sehingga sebuah slot terbaca sebagai `Optional[value]` — perbedaan yang jujur
++         dari `Atomic.Ref`, yang dikonstruksi dengan sebuah nilai, dan dari `Atomic.Ints`, yang slot
++         barunya memegang nol sungguhan.
++     entry .apply   `Atomic.Refs[value](size)` membuat array berisi slot `Unset`; `refs(ordinal)` membaca salah satunya
++         Dua overload yang berbagi nama: konstruktor objek pendamping atas `AtomicReferenceArray`
++         yang baru, dan ekstensi `refs(ordinal)`, pembacaan volatile atas sebuah slot sebagai
++         `Optional`.
++     entry .countable   ukuran sebuah `Atomic.Refs`, untuk `size`
++     entry .update   `refs(ordinal) = value`: store volatile ke sebuah slot `Atomic.Refs`
++     entry .publish   `refs.publish(ordinal, value)`: release store ke sebuah slot `Atomic.Refs`
++     entry .swap   `refs.swap(ordinal, value)`: menyimpan ke sebuah slot `Atomic.Refs` dan mengembalikan nilai yang tergeser
++     entry .replace   `refs.replace(ordinal, expected, updated)`: compare-and-set pada sebuah slot `Atomic.Refs`
+
+@ 0 1 0 04816ad0f54d8e800f8a880c7f47a297
++ entry .atomicMacros   makro di balik `ere` dan `since` milik `Atomic`
+
+% 1 1 0 084d776bf2d1b7bd1fc0dcbf20f20f01
+
+% 2 1 0 00dfd8b54083fa0309b9529b6210510e
+
+@ 0 7 0 19e9353139b0d6d208ca4f6f3dbc60d9
++       Tidak untuk dipakai langsung. Masing-masing dari `int`, `long`, `bool`, dan `ref` memeriksa
++       pohon lambda transisi dan memancarkan intrinsik JDK untuk bentuk yang dikenali (`_ + 1`, `_ +
++       n`, `_ - n`, sebuah konstanta) atau loop compare-and-set bila tidak.
++   entry .int   makro transisi untuk `Atomic.Int`
++   entry .long   makro transisi untuk `Atomic.Long`
++   entry .bool   makro transisi untuk `Atomic.Bool`
++   entry .ref   makro transisi untuk `Atomic.Ref`
+
+@ 0 1 0 0640e67a1a0a4f3d1de13466b8ccbdbd
++ entry .Mutex   kunci reentrant, diterapkan pada sebuah blok: `mutex { … }`
+
+% 1 1 0 16e42be15f35253300d97a6e148fb711
+
+@ 0 4 0 0812debe9f80734a08f86c143f9f4e35
++       `Mutex()` membungkus sebuah `ReentrantLock`, dan `mutex(block)` (atau `mutex { … }`)
++       mengevaluasi blok sambil memegangnya, dan melepaskannya di dalam `finally`. Inline, sehingga
++       penguncian dan pembukaan kunci berada di sekeliling blok dalam kode milik pemanggil sendiri.
++       Untuk satu nilai bersama, sel `Atomic` biasanya merupakan alat yang lebih baik; mutex menjaga
++       pembaruan majemuk atas beberapa nilai.
+
+% 2 1 0 0f4d4ade3289f6591c18ff5aca4c17bf
+
+% 3 1 0 07617115dcc9822103293bc8fd279189
+
+% 0 1 0 1cf25415ae0c32120f588b88a2f5a623
+
+% 0 1 0 0c9cbf5569f970fd11ccbe39a8d822ad
+
+% 0 1 0 195a7b970357a109140e6b1ac076e00f
+
+% 0 1 0 1e39f3ecdfe692b203942c6fa86ef8df
+
+% 0 1 0 15274bd2d2fb60900e28604476a74d4c
+
+% 1 1 0 138cd4ede8903603036194847041de9d
+
+@ 0 1 0 06504564d8f726cd1d55a9cee9cc0224
++   entry #apply   mengevaluasi blok sambil memegang kunci
+
+@ 0 1 0 045859e7a46faa291daba2ab5e17a72d
++ entry .Scoped   nilai yang terikat pada thread saat ini selama bentangan sebuah blok
+
+% 1 1 0 12a531e7a514acd80a832658adbab568
+
+@ 0 5 0 1cfb5696d96867a30dfe45995e354b85
++       `Scoped[value]()` adalah slot thread-local yang terbaca sebagai `Unset` sampai sebuah blok
++       mengikatnya: `scoped(v) { … }` mengevaluasi blok dengan `scoped()` membaca `v` pada thread
++       itu, memulihkan binding sebelumnya sesudahnya (bahkan ketika blok melempar), dan menghapus
++       entrinya sepenuhnya bila sebelumnya tidak ada, sehingga thread dalam pool tidak menyimpan apa
++       pun. Thread lain melihat binding-nya sendiri atau `Unset`.
+
+% 2 1 0 09f0cca1c5e7f2c21c9b492666163c84
+
+% 3 1 0 07da46be87f1d6751b21f9a6bea82e86
+
+% 0 1 0 1e58d17b98f6428c06d5097c94b95b2b
+
+% 0 1 0 123b91b84131b0041e051e580f5e8f9a
+
+% 0 1 0 0b5d706242d70f20187b997da26875fa
+
+% 0 1 0 0b914abfa22fdc110ce8045df43b1eeb
+
+% 0 1 0 108ee56ed1634a4d14d452da40a04c76
+
+% 1 1 0 1fc129b90ab4ea641fd9f9fc6bfbb209
+
+@ 0 2 0 137f7505487c237516886b9b5e7a9e26
++   entry .apply   `Scoped[value]()`: slot baru yang belum terikat
++   entry #apply   `scoped()`: binding saat ini, atau `Unset`; `scoped(v)(block)`: mengikat untuk sebuah blok
+
+@ 0 1 0 0372e44ba7bd825e1567730559190f2f
++ entry .Loop   iterasi yang dapat dihentikan, dijalankan pada satu tugas dan dihentikan dari tugas lain
+
+% 1 1 0 0abaab00ea63c1aa0f61e939ece2e53d
+
+@ 0 6 0 19d26cbf037d756a16febb29f9c40c0c
++       Sebuah `Loop` menjalankan iterasinya berulang kali selama keadaannya `Active`, dan `stop()`
++       dari thread mana pun memindahkannya ke `Stopping`, sehingga iterasi saat ini selesai dan tidak
++       ada iterasi berikutnya yang dimulai; `run()` lalu menandainya `Finished`. Dibangun dengan
++       `loop { … }` dan diserahkan ke sebuah tugas: loop accept pada server socket, loop polling pada
++       pengamat sistem berkas. Iterasinya hanya boleh meng-capture kapabilitas bersama, karena ia
++       berjalan pada sebuah tugas dan dihentikan dari tempat lain.
+
+% 2 1 0 029cb7de0739365d14844bf9d4a61289
+
+% 3 1 0 1b8dc8fdb216293c119a4dd8122894e7
+
+% 0 1 0 12e7a1af61532d821d99b1d4839e2cd2
+
+% 0 1 0 184a57e8ae288e4c15326d3086c7db3a
+
+% 0 1 0 17793854676f27431624b5d409e82b2c
+
+% 0 1 0 111a1327fe7e0a651c0519a6dd33095d
+
+% 1 1 0 1b4f5f311c6f48150e7429acfbc42c61
+
+% 0 1 0 1adc9ff2c6cffdb30ab39540f9dea883
+
+@ 0 6 0 17e9a1e21339c9a90146d4fc6729269f
++   entry .State   siklus hidup sebuah loop: `Active`, `Stopping`, atau `Finished`
++       Enum dari tiga keadaan yang dilalui loop, secara berurutan: ia `Active` sampai `stop()`
++       dipanggil, `Stopping` sampai iterasi yang sedang berlangsung selesai, dan `Finished` begitu
++       `run()` kembali.
++   entry #stop   meminta loop berhenti setelah iterasi saat ini
++   entry #run   menjalankan iterasi sampai loop dihentikan, lalu menandainya selesai
+
+@ 0 4 0 10d463f105a5484c09d8515b004fd044
++ entry .loop   `loop { … }`: sebuah `Loop` yang iterasinya adalah blok itu
++     Mengonstruksi `Loop` dari sebuah blok efek, dengan kapabilitas baru milik loop itu sendiri
++     diserap saat konstruksi sehingga loop atas keadaan murni adalah nilai murni. Bloknya hanya boleh
++     menyimpan kapabilitas `Durable` (bersama).
+
+@ 0 1 0 0313d76eb178a97e09387fc1cb72e77d
++ entry .Exit   status keluar proses: `Exit.Ok` atau `Exit.Fail(status)`
+
+% 1 1 0 06da261918e6d21c03f1dfb13bfc04dd
+
+@ 0 4 0 1b7568c8bb74ff800c128b99099478d3
++       Hasil yang dikembalikan program baris perintah: `Exit.Ok` adalah status 0 dan `Exit.Fail(n)`
++       status bukan nol. `Exit(n)` mengklasifikasikan sebuah integer, dan `exit()` membaca integernya
++       kembali. Sebuah `Exit` adalah `Termination`, sehingga body aplikasi dapat mengembalikannya,
++       atau union `Exit` dengan objek `Status` miliknya sendiri.
+
+% 2 1 0 1c6b53688db445ad15d077d3fa384d85
+
+% 3 1 0 1e87b49d03bee75313021e9d040c89ea
+
+% 0 1 0 01ef92540632a28b06061b7850d6c257
+
+% 0 1 0 17b1dbdf15c105141e933ff2000f370b
+
+% 0 1 0 0ce71e360264ba7406e51e02a77d60cb
+
+% 1 1 0 14807d7a640e3a500a83b6620a9ae9e7
+
+% 0 1 0 1208ee3fec2e3c3b0b4d18276ec4ab13
+
+@ 0 4 0 0aab3656d3b0b3100ed9fbbd80591ced
++   entry .apply   `Exit(status)`: `Ok` untuk nol, `Fail(status)` bila tidak
++   entry #exit   exit itu sendiri, sebagai `Termination`-nya
++   entry #apply   status sebagai `Int`: 0 untuk `Ok`
++   entry #terminate   keluar dari JVM dengan status ini, tidak pernah kembali
+
+@ 0 1 0 1e115e60be7a06cd14c8fcbdcfc2e67a
++ entry .Termination   apa pun yang dapat menentukan status keluar sebuah proses
+
+% 1 1 0 1ddd8f0e3a45a7e81cafb58cf6f6e8f1
+
+@ 0 6 0 12cbb6b14d82859f1ef7cdfd0c991b35
++       Trait yang diimplementasikan oleh hasil sebuah aplikasi: `exit` menyatakan ke `Exit` mana
++       hasil itu dipetakan. `Exit` adalah `Termination` yang paling sederhana; program dengan
++       beberapa hasil bernama mendeklarasikan objek-objek `Status` yang memperluasnya, dan
++       mengembalikan union dari objek-objek itu, yang dicatat oleh mesin CLI agar pohon bantuan dapat
++       mencantumkan status-status yang dapat menjadi akhir sebuah perintah. Termination bersifat
++       murni (ia memperluas `scala.caps.Pure`), sehingga ia tidak pernah boleh memegang kapabilitas
++       yang hidup.
++   entry #exit   `Exit` yang menjadi pemetaan hasil ini
+
+@ 0 1 0 1cee08f40865eaf90743017af3aa4ffe
++ entry .Dynamical   izin ter-erase untuk akses field `scala.Dynamic` pada nilai data tanpa tipe
+
+% 1 1 0 16c538298a15cd98096a84c162267109
+
+@ 0 6 0 19f65bf1dea209de0ef087b6c9c09b02
++       Format seperti `Json`, `Yaml`, `Cbor`, atau `Tel` menggerbangi akses anggota dinamisnya
++       (`json. server.port`) dengan `(? >: Json) is Dynamical`, sehingga izin itu diberikan hanya
++       untuk format tersebut (`Json is Dynamical`, yang disediakan oleh given `dynamicAccess` milik
++       format itu), untuk union beberapa format, atau untuk setiap format (`Any is Dynamical`). Ia
++       sealed dan ter-erase: tidak pernah ada nilainya, dan `dynamically` adalah satu-satunya cara
++       mencetaknya di dalam sebuah blok. Dikirimkan dalam `rudiments.core`.
+
+% 1 1 0 0b6de20d60f9fb960acd6b67489417c5
+
+% 0 1 0 0658c764e3175f4a06f97efe16a29e92
+
+@ 0 1 0 0cc969d430c446c6194a9fafee395cd9
++ entry .Dynamically   bentuk blok dari izin `Dynamical`: `Dynamically[data](block)`
+
+% 1 1 0 1507d40b315cc10314d09ff9f8f866b8
+
+@ 0 4 0 037ba256dbf25ccd0dd881ac451aa3fb
++       `Dynamically` adalah objek `Dynamically[Any]`, dan `Dynamically[-data]` adalah kelas
++       kontravarian yang `apply`-nya mengevaluasi blok dengan `(? >: data) is Dynamical` ter-erase
++       dalam cakupan. Kontravarian agar objek itu merupakan `Dynamically[data]` untuk setiap `data`,
++       dan agar `dynamically` tanpa argumen tipe menginferensi `Any`. Dijangkau melalui
++       `dynamically`.
+
+% 1 1 0 0e6d92f61ad7aa1e13251c25c8c305df
+
+@ 0 1 0 117d35886f44fbcf0010892b420fc7b0
++   entry #apply   mengevaluasi blok dengan izin itu dalam cakupan
+
+@ 0 5 0 0cdb9462870f37260365d2b9c72b16b0
++ entry .dynamically   `dynamically[Json] { … }`: memberikan akses anggota dinamis untuk sebuah blok
++     `dynamically[Json]` mengizinkan `json.field.subfield` di dalam blok, hanya untuk JSON; union
++     `dynamically[Json | Yaml]` mencakup beberapa format, dan `dynamically` tanpa argumen tipe
++     mencakup setiap format yang memiliki akses dinamis. Izinnya ter-erase, sehingga bloknya tidak
++     menambah biaya apa pun.
+
+% 2 1 0 042ecf57b77db2a20ca511bd779ef599
+
+% 3 1 0 1a7d906e53c5afb9149a0a47d4f82030
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 1ae140ed179c925e18b873aa83aad471
+
+% 0 1 0 1ed4604c5ef2be1e199ad00fc1ecf803
+
+% 0 1 0 13caeacfdbf3766116109151311a4743
+
+% 1 1 0 0f7b1c99eb2b76e709b79e2d2d3c29fd
+
+@ 0 1 0 1aab3a156b051d250d9469dedcacd0b0
++ entry .Defaulting   bukti bahwa sebuah parameter tipe memiliki tipe bawaan ketika tidak ada yang membatasinya
+
+% 1 1 0 12cd904e032267ed0908b436abc840c4
+
+@ 0 6 0 17e0a4815f7f511801dbecf1f8ff1ac9
++       `topic is Defaulting to Text` adalah given ter-erase yang di-resolve ketika `topic` sudah
++       diinferensi — sebagai dirinya sendiri, melalui instans objek pendamping — atau dibiarkan tak
++       terbatasi, dan dalam kasus itu instans `Defaulting2` berprioritas lebih rendah me-resolve-nya
++       ke tipe bawaan. Factory seperti `Flag[topic](name)` memakainya sehingga `Flag(t"jobs")` tanpa
++       argumen tipe menghasilkan `Flag of Text` sedangkan `Flag[Int](t"jobs")` menghasilkan `Flag of
++       Int`. Trait ini sealed dan tidak memiliki nilai; kedua given-nya ter-erase.
+
+% 0 1 0 0ba0ec54b13fc04f0328123cc87aa0a1
+
+@ 0 1 0 0f148883810fa9830431a5150da1d6e8
++ entry .Defaulting2   instans `Defaulting` cadangan yang me-resolve parameter tak terbatasi ke tipe bawaan
+
+% 1 1 0 18ec57295348eaeb1192d2cf32acd0d8
+
+% 2 1 0 1f98652ff904c5470153143b36cafb47
+
+@ 0 3 0 08cd066e6b42ef3309a05936766f9246
++       Tidak untuk dipakai langsung: induk berprioritas lebih rendah dari objek pendamping
++       `Defaulting`, yang menyimpan given `[value, anything] => value is Defaulting to anything` yang
++       menjadi tujuan jatuhnya parameter tak terbatasi.
+
+@ 0 1 0 0d55ad1194bea1d414c0f99a9d102337
++ entry .DecimalConverter   menampilkan sebuah `Double` sebagai teks: kebijakan di balik penampilan bilangan
+
+% 1 1 0 0ebc3fcfc513244e14bd85861a6f8641
+
+@ 0 5 0 00cba6dcd494807e1ccd878f0498fcc9
++       Sebuah `DecimalConverter` memiliki satu metode, `decimalize(double): Text`, dan merupakan
++       nilai kontekstual `Findable`, sehingga tampilan desimal ditentukan oleh konverter mana pun
++       yang ada dalam cakupan. `Decimalizer(significantFigures, decimalPlaces, …)` milik Gossamer
++       adalah implementasi yang dapat dikonfigurasi, dan instans `Showable` numerik melakukan summon
++       terhadapnya.
++   entry #decimalize   sebuah `Double`, sebagai teks
+
+@ 0 5 0 089a2ada8d04d77213aa85ce49f6f59f
++ entry .&   `case A(x) & B(y)`: mencocokkan satu nilai terhadap dua extractor sekaligus
++     Objek extractor, diekspor dari `rudiments.internal`, yang `unapply`-nya menghasilkan scrutinee
++     dua kali: `value match case AsInt(x) & AsLong(y) => …` mengikat `x` dari extractor pertama dan
++     `y` dari extractor kedua pada nilai yang sama, yang jika tidak akan membutuhkan pencocokan
++     bersarang atau guard.
+
+@ 0 1 0 12fdeff0dd305b5e13d7ea1b051e00a7
++ entry .internal   tempat `Bytes`, `Digit`, extractor `&`, dan makro di balik `probe`, `typeName`, dan `reflectClass`
+
+% 1 1 0 047a97f65e431f090d73fff44cf79a35
+
+% 2 1 0 0ecb8edcede973a11c1f788697dd595f
+
+@ 0 4 0 1738b17d2007985f152fad9e0e258470
++       Tidak untuk dipakai langsung: `Bytes`, `Digit`, dan `&` diekspor dari sini ke paket
++       `rudiments`, tempat halaman-halamannya berada; `probe`, `name`, dan `reflectClass` adalah
++       implementasi makro.
++   entry .Bytes   hitungan byte opaque, sebuah `Long` yang diperlakukan sebagai kuantitas; lihat `rudiments.Bytes`
+
+% 1 1 0 1a9b1e222bfc3e371042c38a07017433
+
+@ 0 7 0 1d7781037ce087c0189942ec13fe92e6
++         Tipe opaque `Bytes = Long`, beserta konstruktornya, given aritmetika dan perbandingannya,
++         serta accessor-nya. Halamannya di bawah paket `rudiments` memuat uraian lengkapnya; setiap
++         given di sini berada dalam implicit scope untuk sebuah `Bytes`.
++     entry .apply   `Bytes(long)`: hitungan byte dari sebuah `Long`
++     entry .comparable   mengurutkan hitungan byte secara numerik
++     entry .zeroic   nol byte, sehingga `total` atas hitungan byte dimulai dari nol dan polos
++     entry .communicable   menampilkan hitungan byte dalam pesan sebagai `n bytes`
+
+% 0 1 0 07083782653a076f107485ff40107d5f
+
+% 0 1 0 1a270c8aea0f9abb1dd49c93a3e39aa2
+
+% 0 1 0 025466a3b94dbb861d5cc6bafa37a607
+
+% 0 1 0 0e97f2d9ca1546e80070c4b1831cb087
+
+% 0 1 0 033b7aaa1bbd0cf80ca85a3c69ff0d48
+
+@ 0 4 0 14d8a8d333e7b0f207eab40d8341e365
++     entry .divisible2   `Bytes / Bytes`, sebagai rasio `Double`
++     entry .long   `bytes.long`: hitungannya sebagai `Long`
++     entry .text   `bytes.text`: hitungannya sebagai teks, `1024 bytes`
++   entry .Digit   digit desimal opaque, `0 | 1 | … | 9`; lihat `rudiments.Digit`
+
+% 1 1 0 04c58a93a8eec80e1594dd64f375fe7e
+
+@ 0 6 0 1471aae313909061149c930c86c91933
++         Tipe opaque `Digit`, beserta konstruktornya. Accessor `int` dan `char` adalah ekstensi yang
++         dideklarasikan di sampingnya di `internal`.
++     entry .apply   `Digit('7')` atau `Digit(7)`: digit dari sebuah karakter atau integer, atau `Unset`
++   entry .int   `digit.int`: sebuah `Digit` sebagai `Int`
++   entry .char   `digit.char`: sebuah `Digit` sebagai `Char`, `'0'` sampai `'9'`
++   entry .&   extractor kembar; lihat `rudiments.&`
+
+% 1 1 0 1a35a4c181b1f7dd009fda63efe155f2
+
+@ 0 6 0 18ce72b28632ce640fec4fa8c4608179
++         Objek yang `unapply`-nya mengembalikan scrutinee dua kali, sehingga `case A(x) & B(y)`
++         mencocokkan satu nilai terhadap dua extractor.
++     entry .unapply   menghasilkan scrutinee yang dipasangkan dengan dirinya sendiri, selalu cocok
++   entry .probe   makro di balik `probe[T]`: berhenti dengan nama tipe
++   entry .name   makro di balik `typeName[T]`
++   entry .reflectClass   makro di balik `reflectClass[T]`
+
+@ 0 43 0 1de174c2bddd4554146fb9d3f0ab29c1
++ entry .Traversable   diekspor ulang dari `murmuration`: typeclass untuk apa pun yang dapat ditelusuri elemen demi elemen
++     `import rudiments.*` menyajikan typeclass koleksi sebagai satu permukaan, sehingga
++     `Traversable`, `Reshapable`, `Mappable`, `Reversible`, `Inclusive`, `Convertible`, `Keyed`,
++     `Intersectable`, `Iterator`, dan `SortAlgorithm`, beserta operasi yang ditulis di atasnya,
++     diekspor di sini dari `murmuration`. Masing-masing memiliki uraian lengkap di halaman
++     `murmuration`-nya; operasi yang membutuhkan `Ordinal` atau `Optional` (`each`, `seek`, `where`,
++     `head`, …) dideklarasikan di `rudiments` sendiri.
++ entry .Reshapable   diekspor ulang dari `murmuration`: membangun kembali koleksi dalam bentuknya sendiri dari elemen yang ditransformasi
++ entry .Mappable   diekspor ulang dari `murmuration`: typeclass pemetaan nilai di balik `map`
++ entry .Reversible   diekspor ulang dari `murmuration`: typeclass di balik `reverse`
++ entry .Inclusive   diekspor ulang dari `murmuration`: typeclass keanggotaan di balik `has`
++ entry .Convertible   diekspor ulang dari `murmuration`: konversi ke bentuk yang diminta, di balik `to[Form]`
++ entry .Keyed   diekspor ulang dari `murmuration`: kontainer dengan kunci dan nilai, di balik `keys` dan `values`
++ entry .Intersectable   diekspor ulang dari `murmuration`: typeclass aljabar himpunan di balik `intersect` dan `except`
++ entry .SortAlgorithm   diekspor ulang dari `murmuration`: algoritme pengurutan, dipilih dari `sortingAlgorithms`
++ entry .Iterator   diekspor ulang dari `murmuration`: penelusuran sekali jalan yang `next()`-nya menghasilkan `Iterator.Exhausted` di akhir
++ entry .reverse   diekspor ulang dari `murmuration`: elemen-elemen dalam urutan terbalik
++ entry .has   diekspor ulang dari `murmuration`: apakah koleksi memuat sebuah nilai (sebuah `Map`: kuncinya)
++ entry .map   diekspor ulang dari `murmuration`: mentransformasi setiap elemen (nilai-nilai sebuah `Map`), dengan mempertahankan bentuk
++ entry .remap   diekspor ulang dari `murmuration`: mentransformasi setiap elemen (pasangan-pasangan sebuah `Map`) ke bentuk baru
++ entry .bind   diekspor ulang dari `murmuration`: bind monadik, setiap elemen ke sebuah koleksi, lalu diratakan
++ entry .flatMap   diekspor ulang dari `murmuration`: `bind` dengan nama yang menjadi hasil desugar `for`-comprehension
++ entry .filter   diekspor ulang dari `murmuration`: elemen-elemen yang memenuhi sebuah predikat; tidak ada `filterNot`
++ entry .withFilter   diekspor ulang dari `murmuration`: guard yang menjadi hasil desugar `for`-comprehension
++ entry .foreach   diekspor ulang dari `murmuration`: mengunjungi setiap elemen; `each` adalah ejaan yang diutamakan
++ entry .exists   diekspor ulang dari `murmuration`: apakah ada elemen yang memenuhi sebuah predikat
++ entry .fold   diekspor ulang dari `murmuration`: left fold dengan lambda dua parameter; `fuse` adalah bentuk kontekstualnya
++ entry .flat   diekspor ulang dari `murmuration`: meratakan satu tingkat penyarangan
++ entry .trace   diekspor ulang dari `murmuration`: left fold yang menyimpan setiap keadaan antara
++ entry .excerpt   diekspor ulang dari `murmuration`: elemen-elemen di antara dua posisi berbasis nol
++ entry .group   diekspor ulang dari `murmuration`: elemen-elemen dikelompokkan menurut kunci ke dalam sebuah `Map`
++ entry .distinct   diekspor ulang dari `murmuration`: elemen-elemen dengan duplikat dihapus
++ entry .deduplicate   diekspor ulang dari `murmuration`: elemen-elemen dengan duplikat menurut kunci dihapus
++ entry .zip   diekspor ulang dari `murmuration`: memasangkan elemen-elemen dari dua koleksi
++ entry .batched   diekspor ulang dari `murmuration`: elemen-elemen dalam kelompok berukuran tertentu
++ entry .span   diekspor ulang dari `murmuration`: membelah pada elemen pertama yang tidak memenuhi sebuah predikat
++ entry .partition   diekspor ulang dari `murmuration`: membelah menjadi elemen yang memenuhi sebuah predikat dan sisanya
++ entry .sweep   diekspor ulang dari `murmuration`: elemen-elemen yang diterima sebuah fungsi parsial, ditransformasi; `collect` milik stdlib
++ entry .keys   diekspor ulang dari `murmuration`: kunci-kunci dari kontainer berkunci
++ entry .values   diekspor ulang dari `murmuration`: nilai-nilai dari kontainer berkunci
++ entry .count   diekspor ulang dari `murmuration`: berapa banyak elemen yang memenuhi sebuah predikat; `count(_ == x)` menghitung sebuah nilai
++ entry .intersect   diekspor ulang dari `murmuration`: elemen-elemen yang dimiliki bersama oleh dua set
++ entry .except   diekspor ulang dari `murmuration`: elemen-elemen sebuah set yang tidak ada di set lain
+
+@ 0 8 0 1db8da0a6c1550a31c5bd8e012685cd6
++ entry .apply   `xs(index)`: membaca elemen secara polos dengan indeks terkurung, atau sebagai `Optional` dengan indeks lainnya
++     Operasi pengindeksan universal, yang dikirimkan dalam pustaka `concordance`, untuk nilai apa pun
++     yang memiliki instans `Applicable` — koleksi menurut `Ordinal`, `Map` menurut kunci, `Text`
++     menurut `Ordinal`, `Bijection` menurut kunci. Ia memilih pada waktu kompilasi berdasarkan tipe
++     indeks: indeks bertipe `Operand in xs.type` — yang sudah diperiksa terhadap nilai *ini* oleh
++     `confine`, `pick`, `iterate`, `within`, sebuah `Surveyor`, atau sebuah `Lattice` — langsung
++     mencapai elemennya dan hasilnya adalah elemen polos; indeks lain diperiksa batasnya dan hasilnya
++     `Optional`. Tidak ada pembacaan parsial yang dapat melempar.
+
+% 2 1 0 0bbed1313d3f94f40c3136767c4fff5b
+
+% 3 1 0 1e4907700d1960ea0ea7e1ed29420c89
+
+@ 0 1 0 165cce3032208c14078a36fa388354f2
++       label Indeks yang belum diperiksa membaca sebuah Optional
+
+% 1 1 0 0f5001cc97ce698f0f5ccddd076a8807
+
+% 0 1 0 12cc05c723d951d01bf333e3a35bc131
+
+% 0 1 0 1dfe1171c01f57561f68a3d689e24b64
+
+% 0 1 0 107f7ffecd41739112ffb8ca0aae6cd2
+
+% 1 1 0 0b198210f35e050312f221c95b4a9d15
+
+@ 0 1 0 0edb32f1b5639fa10507fa1aae5b864d
++       label confine memeriksa sekali dan memberi brand pada indeks
+
+% 1 1 0 17b341a5824ee32c14c90f455e0e94c9
+
+% 0 1 0 0eab6ee4e9c61fca1db8630807488092
+
+% 1 1 0 1413ed0e7f302f1a1d5b86a7b52eeb2a
+
+@ 0 1 0 1c2e6de8db1110b90dae09ea8cf310f6
++       label pick menyatukan pemeriksaan dan pemakaian
+
+% 1 1 0 1b7229d7c2f4bbf612d45228d9cbeed6
+
+% 0 1 0 1f4d3266e3024f14125cf713378f06ba
+
+% 1 1 0 049c9241d174927904f8629326552a40
+
+@ 0 1 0 1a1f468aa1d2b78010da0381d72418e7
++       label iterate membagikan indeks yang sudah terbukti
+
+% 1 1 0 18d8cbf3347d0ebb1c223d3a27135c34
+
+% 0 1 0 0a0e62a455a4b496031624e203295df2
+
+% 1 1 0 00b7dc73c21b93ac062c1aec81b301a2
+
+% 2 1 0 07df9bc68aa19fed13d21e93ee733071
+
+@ 0 7 0 054e39aeb023cc7a16a91acd17428b3e
++     Array beku bertipe `& Sized[n]` (`Array.fill`, `Array.tabulate`, `Data.fill` berpanjang literal,
++     atau `sized[n]`) memiliki overload tambahan: ordinal *literal* — `Ter`, `7.z` — dibandingkan
++     dengan `n` saat kode dikompilasi, sehingga pembacaannya polos dan literal di luar rentang adalah
++     galat kompilasi, _the ordinal 3 is beyond the array's proven length of 3_; ordinal variabel
++     mengambil jalur `Optional`. Pada sebuah `List`, posisi apa pun selain head menelusuri list dan
++     membutuhkan `dysasymptotics.linearAccess`. `rudiments.*` yang diimpor dengan wildcard membayangi
++     `apply(Int)` milik `Array^` mutabel dengan yang ini.
+
+@ 0 4 0 141b705ce1e723dc045b0b064f96343f
++ entry .at   `xs.at(index)`: pembacaan yang sama dengan `xs(index)`, dengan namanya yang lebih lama
++     Identik dengan `apply` — polos dengan indeks terkurung, `Optional` bila tidak — dan
++     dipertahankan sebagai jembatan untuk kode yang mengeja akses posisional sebagai `xs.at(Sec)` dan
++     akses berkunci sebagai `map.at(key)`. Dikirimkan dalam pustaka `concordance`.
+
+@ 0 4 0 0803d5decb6f8d2d1aa5bb7bda85b2e4
++ entry .defines   `xs.defines(index)`: apakah sebuah indeks atau kunci terdefinisi untuk sebuah nilai
++     `map.defines(key)` dan `xs.defines(ordinal)` melalui instans `Applicable`, serta
++     `map.defines(key)` pada `scala.collection.Map` stdlib. Dikirimkan dalam pustaka `concordance`.
+
+@ 0 6 0 0ec98f63a85bc4a1198c56543601359f
++ entry .confine   `xs.confine(index)`: memeriksa indeks terhadap sebuah nilai dan mengembalikannya dengan brand untuk nilai itu
++     Menghasilkan `Optional[Operand in xs.type]`: `Unset` jika indeksnya tidak terdefinisi, dan
++     selain itu indeks itu sendiri beserta bukti bahwa ia berada dalam rentang untuk `xs`, sehingga
++     `xs(i)` berikutnya polos dan tidak melakukan pemeriksaan kedua. Ia menggeneralisasi `within`
++     milik denominative (untuk ordinal) ke tipe indeks apa pun, termasuk kunci map. Sahih untuk
++     receiver imutabel pada path yang stabil. Dikirimkan dalam pustaka `concordance`.
+
+% 2 1 0 07d9c7f33edbdbe114fb3daf56ac3d30
+
+% 3 1 0 03792bc28574b97201a38ca982ef66e1
+
+% 0 1 0 15cf56b2bc02120016b6b20e40e2baaf
+
+% 0 1 0 0da9c637cc4e9b64118a0f91df8eab30
+
+% 1 1 0 1c21d1584739288d11a66d75c481722e
+
+@ 0 5 0 06471e8c5ac7790a0c5ea33c7f8094ab
++ entry .pick   `xs.pick(index)(lambda)`: bentuk gabungan dari `confine` dan `let`
++     Indeks yang sudah diperiksa mencapai lambda dalam keadaan sudah terkurung, sehingga pembacaan
++     `xs` pada indeks itu di dalam body bersifat polos, dan tidak ada `Optional[Operand]` perantara
++     yang dibangun; hasilnya `Optional[result]`, `Unset` bila indeksnya tidak terdefinisi. Bila body
++     hanya membaca elemennya, `xs(index)` sudah menyatakannya. Dikirimkan dalam pustaka
++     `concordance`.
+
+% 2 1 0 1a03d2902deac80906c11fe4cdeaaefd
+
+% 3 1 0 1ec24d7142837f85159868d4d8a287bb
+
+% 0 1 0 0c8ffee8a59f2d47097aa598b759c0af
+
+% 0 1 0 0fde935f94566e1915268c6a871cada3
+
+% 1 1 0 10d16cf69683761f1dd6ca578e403708
+
+@ 0 8 0 1b50183640cfef100ffb23ea3a883160
++ entry .unsafeAttested   memberi brand pada indeks, atau interval, sebagai valid untuk sebuah nilai atas jaminan pemanggil
++     `xs.unsafeAttested(index)` adalah `confine` tanpa pemeriksaan: ia mencetak `Operand in xs.type`
++     secara langsung, di bawah token `Unsafe` (sehingga lokasinya berada di dalam `unsafely`), untuk
++     dua tempat yang tidak dapat diikuti oleh bukti — batas quote sebuah makro, dan aritmetika
++     indeks. Bentuk blok `xs.unsafeAttested(index) { i => … }` membatasi atestasi pada sebuah lambda,
++     dan `interval.unsafeAttested(xs)` mengatestasi sebuah `Interval` untuk operasi massal seperti
++     `xs.iterate(range)`. Setiap lokasi pemanggilan membawa komentar yang menyebutkan konstruksi yang
++     membuktikan batasnya: komentar itulah buktinya. Dikirimkan dalam pustaka `concordance`.
+
+% 2 1 0 1cd85ead19fdec4703634a9a40e683ad
+
+% 3 1 0 0b0d21502cdd7db105acc32c456e0422
+
+% 0 1 0 11ffb27e0432af721657799d6bedaaa1
+
+% 0 1 0 1ee937620fd36ed00be4b497beef38db
+
+% 0 1 0 04533c7bf32cb0ae13438b2019f825fc
+
+% 0 1 0 1f4851f735ca7cdf1d5f6948c7c02ac4
+
+% 1 1 0 10cd1a69ef614cbe000df8a84294e013
+
+@ 0 7 0 06ee487203d6dc1a042a835f87ce92f3
++ entry .sized   `xs.sized[n]`: memeriksa panjang sebuah nilai sekali, mencatatnya sebagai `& Sized[n]`
++     `Array(1, 2, 3, 4).sized[4]` adalah `Optional[xs.type & Sized[4]]`: `Unset` bila panjangnya
++     berbeda, dan selain itu nilai itu dengan panjangnya di dalam tipe, sehingga ordinal literal di
++     bawah `n` terbaca polos dan ordinal pada atau di luar batas itu tidak dapat dikompilasi. Padanan
++     `occupied` untuk panjang, untuk nilai `Countable` apa pun; konstruktor literal `Array.fill(n)`,
++     `Array.tabulate (n)`, dan `Data.fill(n)` memberi brand pada hasilnya dengan cara yang sama bila
++     `n` adalah literal (panjang berupa `val` tidak). Dikirimkan dalam pustaka `concordance`.
+
+% 2 1 0 1e391b7e6f981cce0093871ceb6ea71a
+
+% 3 1 0 0487f07a08dcdcc41b5524594e013d44
+
+% 0 1 0 0dd65affd32388491946efc95b0b306d
+
+% 0 1 0 0ddc205161ed88c804ef921137450220
+
+% 1 1 0 02b80e8c963a1f210ec0aca89c7b5db2
+
+@ 0 3 0 19985a3640bac60406e8258bab6061c8
++ entry .bijection   `map.bijection`: sebuah `Bijection` dari map stdlib
++     Ekstensi pada `scala.collection.Map`, yang sekaligus membangun map kebalikannya. Dikirimkan
++     dalam pustaka `concordance`.
+
+@ 0 1 0 0172e50f04b03f921722ee88cce2826c
++ entry .Bijection   map satu-ke-satu, yang dapat dibaca ke dua arah
+
+% 1 1 0 164e37163e6dabf21d2add349f16b209
+
+@ 0 5 0 165c070d8d6b2d140c127a940534e803
++       `Bijection(map)` memegang map imutabel stdlib dan transposisinya, sehingga `flip` menukar
++       kunci dan nilai dalam waktu konstan, `get` mencari berdasarkan kunci, dan `-` menghapus sebuah
++       kunci beserta entri transposisinya. Ia adalah `Map` stdlib dan `Iterable` berisi pasangan,
++       serta `Applicable` menurut kunci, sehingga `bijection(key)`, `at`, dan `defines` berlaku
++       padanya. Dikirimkan dalam pustaka `concordance`.
+
+% 2 1 0 1c986bffa397b5451b139bfb6a8b4054
+
+% 3 1 0 123461f1e4b56f6d03aa9fe372f3eba4
+
+% 0 1 0 0e9fce4d71e1a7220bb3be962a0240d7
+
+% 0 1 0 0b7732fb2a9be54817d641b15a116686
+
+% 0 1 0 0a07342b0ce5e2e4021027f5f57f8a3a
+
+% 0 1 0 0b54f2a250c3c0d4103bfd073ff0ae43
+
+% 1 1 0 0668d4f465c1d7800c185bb98c34c544
+
+@ 0 8 0 00d9ce1d073cfd9f13e65ea208297780
++   entry .apply   `Bijection(map)`: bijeksi dari sebuah map, dengan menghitung kebalikannya
++   entry .indexable   instans `Applicable`: bijeksi mengindeks menurut kunci
++   entry #map   map maju
++   entry #transposition   map kebalikan, dari nilai ke kunci
++   entry #iterator   pasangan-pasangannya, dalam urutan map maju
++   entry #-   menghapus sebuah kunci dan entri transposisinya; di-overload untuk beberapa kunci
++   entry #get   nilai pada sebuah kunci, sebagai `Option` stdlib
++   entry #flip   bijeksi kebalikan, yang berbagi kedua map; membaliknya dua kali menghasilkan yang asli
+
+@ 0 1 0 06a3f49c55061f620e81c07ce33fc59a
++ entry .Segmentable   typeclass untuk nilai yang bagian bersambungnya dapat diambil menurut `Interval`
+
+% 1 1 0 101c66efb61c2b961782d5232ec0e0e9
+
+@ 0 16 0 1a88a31abcdbbc310e0ef198bc0be915
++       `value is Segmentable` memiliki satu metode, `segment(value, interval)`, dan anggota tipe
++       `Segment` untuk hasilnya: tipe koleksi polos untuk koleksi (segmen dari list tidak kosong bisa
++       kosong, sehingga tidak ada brand `Populated` yang bertahan) dan tipe nilai itu sendiri untuk
++       tipe tekstual, yang ditetapkan oleh `Textual` sehingga segmen teks bergaya mempertahankan
++       gayanya. Setiap operasi posisional — `segment`, `before`, `upto`, `from`, `after`, `keep`,
++       `skip`, `snip`, `tail` — ditulis di atasnya. Instans untuk `List`, `Sequence`, array beku,
++       `IndexedSeq` stdlib, dan `Text` ada di objek pendamping; `Chain` sengaja tidak memilikinya,
++       karena segmentasi akan memaksanya, dan membawa `keep` dan `skip` malas miliknya sendiri.
++       Dikirimkan dalam pustaka `concordance`.
++   entry .indexedSeq   `IndexedSeq` stdlib, melalui `slice`
++   entry .frozenArray   array beku, disalin dengan `ClassTag`-nya, bukan melalui `slice`
++   entry .sequence   sebuah `Sequence` (subtipe apa pun, sehingga literal ber-brand memenuhi syarat), menjadi `Sequence` polos
++   entry .list   sebuah `List` (subtipe apa pun), menjadi `List` polos
++   entry .text   sebuah `Text`, melalui `substring`, dijepit pada panjang teks
++   entry #Segment   tipe sebuah segmen: koleksi polos, atau tipe tekstual itu sendiri
++   entry #segment   bagian sebuah nilai di dalam suatu interval
+
+@ 0 1 0 05330b14bd24730715aae296c3cb41d6
++ entry .Appendable   typeclass di balik `xs :+ element`: pertumbuhan satu elemen
+
+% 1 1 0 0012e75db999894a048d28196c1a61cf
+
+@ 0 8 0 07238222d46e03ba1d315551b108bc6c
++       `self is Appendable by element` menambahkan satu elemen: di ujung untuk bentuk berurutan
++       (`List`, `Sequence`, `Chain`, array beku), dan sebagai penambahan keanggotaan untuk `Set`,
++       yang tidak memiliki ujung. Penyambungan koleksi dengan koleksi adalah `Concatenable` milik
++       symbolism, `xs + ys`. Instans yang penambahannya membangun ulang seluruh koleksi — `List` dan
++       array beku, keduanya O(n) — menuntut penanda `Dysasymptotic.LinearSize`, sehingga berkas yang
++       menambahkan elemen ke list mengimpor `dysasymptotics.linearSize` dan menyatakannya;
++       `Sequence`, `Chain`, atau `Set` menambahkan tanpa gerbang. Parametrik subtipe pada receiver,
++       sehingga literal tidak kosong yang ber-brand mempertahankan brand-nya. Dikirimkan dalam
++       pustaka `concordance`.
+
+% 2 1 0 0b28ddeffa04e78e1fa8829856e69b15
+
+% 3 1 0 135bce9d30fb33e51b10c93ff860421d
+
+% 0 1 0 0bf87a32fe9bce971e59d6ea8c2a0221
+
+% 0 1 0 11a54c60b13fec2014ffd68bf0f50705
+
+% 0 1 0 11a8e71c5f4441111fd5352b9eddd523
+
+% 0 1 0 0ef2fe39bcbd927401c72a99bdc404e9
+
+% 1 1 0 067ef1e1653b2d940ba9d749d9d9d2b8
+
+@ 0 6 0 16430718bfb4aa9d19f702d706f52d06
++   entry .list   menambahkan ke `List` dengan menyalinnya: digerbangi `linearSize`
++   entry .sequence   menambahkan ke `Sequence`
++   entry .chain   menambahkan ke `Chain`, secara malas
++   entry .set   menambahkan elemen ke `Set`
++   entry .frozenArray   menambahkan ke array beku dengan membangunnya ulang: digerbangi `linearSize`
++   entry #append   koleksi dengan satu elemen ditambahkan
+
+@ 0 3 0 0dd36966a267d6ce09d42acbf7a73c49
++ entry .:+   `xs :+ element`: koleksi dengan satu elemen ditambahkan di akhir, melalui `Appendable`
++     Dikirimkan dalam pustaka `concordance`. Pada `List` atau array beku, ia membutuhkan
++     `dysasymptotics.linearSize` dalam cakupan, karena penambahannya linear.
+
+@ 0 1 0 138732ab51bf5b970e203833abe07b90
++ entry .Prependable   typeclass di balik `element +: xs`: pertumbuhan satu elemen di depan
+
+% 1 1 0 02ab087e25abe6260bb0a01c908f0590
+
+@ 0 8 0 096690c3b3e401bd1c1f0bc9e67dbd6a
++       Padanan penambahan-di-depan dari `Appendable`. Penambahan di depan adalah O(1) untuk `List`
++       dan `Chain`, sehingga hanya pembangunan ulang array beku yang digerbangi
++       `Dysasymptotic.LinearSize`; `Sequence` menambahkan di depan tanpa gerbang. Dikirimkan dalam
++       pustaka `concordance`.
++   entry .list   menambahkan di depan `List`, seperti `::`
++   entry .sequence   menambahkan di depan `Sequence`
++   entry .chain   menambahkan di depan `Chain`, secara malas
++   entry .frozenArray   menambahkan di depan array beku dengan membangunnya ulang: digerbangi `linearSize`
++   entry #prepend   koleksi dengan satu elemen di depan
+
+@ 0 3 0 00e284b17b7f99c812f2817ce340d8ec
++ entry .+:   `element +: xs`: koleksi dengan satu elemen ditambahkan di depan, melalui `Prependable`
++     Asosiatif kanan, sehingga receiver-nya adalah elemen dan koleksinya adalah argumen. Dikirimkan
++     dalam pustaka `concordance`.
+
+@ 0 1 0 0d573a260a28e23611a6a0683f3bef14
++ entry .Scribe   handle tulis atas array baru, yang setiap indeksnya terbukti berada dalam rentang
+
+% 1 1 0 0426eb4f25923b8d0a2c0c02ba6fd498
+
+@ 0 10 0 1165bd5e815f3d8d1c5a6eb23df53069
++       Sebuah `Scribe[element]` adalah padanan sisi tulis dari pembacaan terkurung: handle opaque
++       atas array yang baru saja dialokasikan oleh `Array.scribe` atau `Array.collect`, yang
++       memberikan penulisan (dan pembacaan kembali) hanya melalui ordinal yang ber-brand untuk scribe
++       itu sendiri — `scribe(i) = v` dengan `i: Ordinal in scribe.type` — dan `append` berurutan pada
++       kursornya sendiri, yang dijepit di ujung buffer berukuran pasti dan menumbuhkan buffer yang
++       tidak berukuran. Tidak ada posisi yang dapat dijangkau pemanggil yang berada di luar rentang,
++       dan karena peminjam mempensiunkan satu-satunya penulis saat lambda-nya kembali, membekukan
++       hasilnya tidak memerlukan penyalinan. Scribe bersifat `Countable`, sehingga seluruh keluarga
++       pemindaian terkurung (`iterate`, `spot`, `lead`, `pare`, `retrace`) dan `lattice` berlaku
++       langsung padanya. Dikirimkan dalam pustaka `concordance`, dan tidak diekspor ke payung
++       `soundness`: `import rudiments.*` atau `import rudiments.{Scribe, scribe}`.
+
+% 2 1 0 111c6b769e9b32ed0374c96dbc6b579b
+
+@ 0 1 0 1b37cbc63d64b0a31268700657abfadb
++       alternative Stream JDK
+
+% 1 1 0 00cc9ac3f75593f208b44d40daab7ed9
+
+% 0 1 0 099a245f4b461b9f16fea7de35561733
+
+% 0 1 0 0619683095c7ac4f19da1cd620f96cdf
+
+% 0 1 0 0a58d2b91b6ab5220cf3a7042469e024
+
+% 0 1 0 04127fc204e7b6b417b7bd950902f559
+
+@ 0 1 0 1931c8d8ad311abd000202e4559841fc
++       alternative Scribe tanpa ukuran
+
+% 1 1 0 0aba5ff1cae5244a0c8c93b7ffc5023f
+
+% 0 1 0 036272047b09ae7515113fb5cb5d34fc
+
+% 0 1 0 03452cd9c32155f319c5a49a3fe63f69
+
+% 0 1 0 1aad5137a790d48a00fa8ec28ca06aec
+
+% 0 1 0 009247110c41171a027d2ad242b06d26
+
+% 0 1 0 1fd9766e21a893991b57463fb451f537
+
+@ 0 1 0 0b5b8cbb6010e0ee074cb62d1cd8f488
++       alternative Scribe berukuran
+
+% 1 1 0 12a82291a6605bab02d1b077bf233034
+
+% 0 1 0 0f6de79b4633b4bf16fd96f8e4f8985f
+
+% 0 1 0 0ed0879315885e1516f3aacb226bf176
+
+% 0 1 0 1185ed626bfeebc61c5da7c09b8e0324
+
+% 1 1 0 177a52d428bd207f1fbdee0eaeffd83c
+
+% 2 1 0 0d53e48d12c1f6500baaa334542001b1
+
+@ 0 2 0 10edd69970ec4019018b3fe52f370d75
++       Scribe byte juga memiliki `appendVarint` dan `appendUtf8`, yang menulis seluruh nilai dengan
++       satu pemeriksaan kapasitas.
+
+% 0 1 0 1aa8d125363a8a491af3e35f32479ae3
+
+% 0 1 0 0744d36044a6ee7f0f4841d1c2027f33
+
+% 0 1 0 09b47ccc21ac248800fedddb8dbc00cc
+
+@ 0 1 0 13179e2e30221efe13ed7c8816f2be2a
++   entry .Core   pembawa di balik scribe: buffer dan kursornya
+
+% 1 1 0 16ea6ef1ce25accf01047d5261b75fb5
+
+% 2 1 0 1f98a4512f835cc2115116ae80eaca90
+
+@ 0 27 0 012d8cde5632554d13075f76b8c65c23
++         Tidak untuk dipakai langsung: publik hanya karena peminjam dan accessor inline berekspansi
++         di paket milik pemanggil dan harus menamainya. Ia memegang buffer tanpa tipe, kursor
++         penambahan `mark`, dan apakah scribe itu tumbuh.
++     entry #mark   kursor penambahan
++     entry #buffer   array pendukung tanpa tipe
++     entry #growable   apakah penambahan melewati ujung menumbuhkan buffer
++   entry .countable   ukuran scribe adalah panjang buffer-nya, sehingga keluarga pemindaian terkurung berlaku padanya
++   entry .apply   `Scribe(buffer)` mencetak scribe berukuran pasti; `scribe(i)` membaca kembali pada ordinal ber-brand
++       Dua overload yang berbagi nama. Pada objek pendamping, `Scribe(buffer)` membungkus array JVM
++       mutabel sebagai scribe berukuran pasti — cetakan yang dipakai `Array.scribe`, yang menjepit
++       alih-alih tumbuh. Sebagai ekstensi pada scribe, `scribe(i)` membaca kembali elemen pada `i:
++       Ordinal in scribe.type`, tanpa pemeriksaan batas, karena brand membuktikan rentangnya.
++   entry .varintLength   berapa byte yang dibutuhkan pengodean LEB128 sebuah `Long`, 1 sampai 10
++   entry .varintInto   menulis sebuah `Long` sebagai LEB128 ke dalam array byte JVM pada suatu posisi, mengembalikan posisi sesudahnya
++   entry .utf8Length   panjang pengodean UTF-8 sebuah string, tanpa mengodekannya
++       Pasangan surrogate dihitung sebagai satu urutan empat byte dan surrogate tunggal sebagai satu
++       byte `?` yang disubstitusikan oleh enkoder JDK.
++   entry .utf8Into   mengodekan string sebagai UTF-8 ke dalam array byte JVM pada suatu posisi, mengembalikan posisi sesudahnya
++   entry .update   `scribe(i) = value`: menulis pada ordinal yang ber-brand untuk scribe, tanpa pemeriksaan batas
++   entry .append   menulis pada kursor scribe dan memajukannya: satu elemen, seluruh array beku, atau satu jendela dari array beku
++       `append(value)` menulis satu elemen; `append(array)` menyalin array beku; `append(array, from,
++       count)` menyalin satu jendela darinya, untuk format framing yang menambahkan potongan dari
++       blok yang lebih besar. Pada scribe berukuran pasti, penulisan melewati ujung dibuang; scribe
++       tanpa ukuran tumbuh dengan penggandaan.
++   entry .mark   `scribe.mark`: jumlah elemen yang sejauh ini sudah ditambahkan ke scribe
++   entry .place   `scribe.place(array, at)`: menyalin array beku ke dalam pada posisi ber-brand, mengembalikan berapa banyak yang muat
++       Penyalinannya dijepit pada ujung scribe, dan tidak memindahkan kursor penambahan.
+
+@ 0 3 0 08a90da4569ad68e085eeed55d103a1b
++ entry .appendVarint   `scribe.appendVarint(long)`: menambahkan varint LEB128 ke scribe byte
++     Satu sampai sepuluh byte, ditulis dengan satu pemeriksaan kapasitas; nilai di bawah 128
++     ditambahkan sebagai byte tunggal itu sendiri. Dikirimkan dalam pustaka `concordance`; tidak
++     diekspor ke payung.
+
+@ 0 4 0 0d278120dfdc114c0a18d0795efbf6ed
++ entry .appendUtf8   `scribe.appendUtf8(string)`: menambahkan pengodean UTF-8 sebuah string ke scribe byte
++     Dikodekan langsung ke dalam buffer tanpa array perantara, dengan jalur cepat ASCII; surrogate
++     tunggal dikodekan sebagai `?`. Dikirimkan dalam pustaka `concordance`; tidak diekspor ke payung.
+
+@ 0 8 0 13bbb9591793e5501089c40fe5de3df1
++ entry .scribe   `Array.scribe[element](size)(scribe => extent => …)`: alokasikan, pinjamkan scribe, bekukan
++     Ekstensi pada objek pendamping `Array`, tersedia dalam pustaka `concordance`. Ekstensi ini
++     mengalokasikan larik berisi tepat `size` elemen, meminjamkan sebuah `Scribe` atasnya
++     beserta bentangannya sebagai `Interval in scribe.type` — sehingga `scribe.iterate(extent)`
++     dan `scribe(i) = v` bersifat total — dan mengembalikan larik yang dibekukan setelah lambda,
++     satu-satunya penulis, selesai. Penulisan melewati ujung melalui `append` dibuang, tidak
++     pernah membuat larik tumbuh: hasilnya selalu tepat sepanjang `size`. Memerlukan `ClassTag`
++     untuk elemennya. Tidak diekspor ke payung: `import rudiments.scribe`.
+
+% 2 1 0 0028c7f169f53ae91ecddecf0b1bbb86
+
+% 3 1 0 12e4ad49820580fc1adefc3be8980a05
+
+% 0 1 0 131b7078fa788d5914928ff900d90b64
+
+% 0 1 0 1f9fe3a6ba7de5ec033bddc95187970e
+
+% 0 1 0 04f8b52eb7b936ad1da79b3e504ede7e
+
+% 0 1 0 05c71502cccae5ff0e7c3b9d9e770025
+
+% 1 1 0 0e781b5e07af689d018f101451d04c8b
+
+@ 0 9 0 16c709ef2229ed89049b1e5efa369457
++ entry .collect   `Array.collect[element](hint)(scribe => …)`: larik berisi tepat apa yang ditambahkan sebuah blok
++     Ekstensi pada objek pendamping `Array`, tersedia dalam pustaka `concordance`: pemberi
++     pinjaman yang dapat tumbuh, untuk hasil yang panjangnya tidak diketahui sebelumnya — yang
++     dulu di mana-mana dipenuhi dengan `java.io.ByteArrayOutputStream`, tanpa sinkronisasinya,
++     `IOException`-nya yang mustahil, ataupun salinan yang dibuat `toByteArray` pada setiap
++     panggilan. Scribe dimulai dengan `hint` elemen (minimal 16), berlipat dua sesuai kebutuhan
++     `append`, dan hasilnya dibekukan tanpa salinan bila buffer terisi tepat penuh. Lambda tidak
++     menerima bentangan ber-brand, karena tidak ada bentangan tetap untuk di-brand: scribe tanpa
++     ukuran ditulisi melalui `append` dan `place`. Tidak diekspor ke payung:
++     `import rudiments.collect`.
+
+% 2 1 0 1d7d94b2ff1df95c171b89d64b0efb68
+
+% 3 1 0 0aebc319b3ab30c019350d6b3a3c4633
+
+% 0 1 0 08288b8fd3de9931063f267df82ded5f
+
+% 0 1 0 070f79ed6730c4b40b079fa09f564956
+
+% 0 1 0 144076bb95e49f0d143b1c88125a4853
+
+% 0 1 0 0a71cccc5744238013517f252c16be85
+
+% 1 1 0 0b6381153a2a17ad0748ffd73065a3b6
+
+@ 0 1 0 1e7720f70f91b9f90a025f5b09de267c
++ entry .Scroll   larik primitif (atau apa pun) yang dapat tumbuh, tanpa boxing, diindeks dengan `Int`
+
+% 1 1 0 0a13d99c00ba95e615c31f75cb20e894
+
+@ 0 9 0 14d7fd7c9955787208c3d78269a76007
++       `Scroll[Int]()` adalah pengganti tanpa boxing untuk `ArrayBuffer[Int]` stdlib, yang
++       penyimpanan dasarnya memuat referensi ter-box: scroll dengan tipe elemen konkret membaca
++       dan menulis larik JVM primitif secara langsung, sehingga `scroll.append(1)` adalah sebuah
++       `iastore`. Ia saudara `Scribe` untuk builder deskriptor dan stack gaya yang menulis pada
++       posisi terhitung dan dipakai ulang di berbagai penguraian: dapat dibuat secara publik,
++       dapat di-`clear`, dan diindeks dengan `Int` biasa, diperiksa terhadap `length`-nya (jika
++       tidak, `IndexOutOfBoundsException`). `freeze` menghasilkan elemen-elemen sejauh ini
++       sebagai larik beku berukuran tepat dan membiarkan scroll tetap dapat dipakai. Tersedia
++       dalam pustaka `concordance`; tidak diekspor ke payung, jadi `import rudiments.Scroll`.
+
+% 2 1 0 1c2f11c2405d91bd1ccdba1ed184833b
+
+% 3 1 0 0bfc9d946f24058813fb39a885db1abb
+
+% 0 1 0 0624148bf54848f9022c856de4aadf66
+
+% 0 1 0 1d1d10126e8c749314788e3bd0d3898b
+
+% 0 1 0 0e3360120345563106df8579c9888a3e
+
+% 0 1 0 062aeb2a0bcb6c3a1c98c4bd2669fa51
+
+% 0 1 0 1d9f3e4dedb9d33201f95ff7bb7ce2ac
+
+% 0 1 0 1918dc4f65d189d116a2fd2fa4b433aa
+
+% 0 1 0 0e143a1317a2e898026eac693ea50cb2
+
+% 0 1 0 1057533327ecb6f213944b7eeb34e82c
+
+% 1 1 0 023533307e7139eb1396d34a052a673f
+
+% 0 1 0 16fabe80158479210589a2063b025141
+
+@ 0 1 0 0d95fdc49f7c80bd01bd411f643a3707
++   entry .Core   pembawa di balik scroll: buffer tanpa tipe dan panjangnya
+
+% 1 1 0 1e908079d7899d281702c8b0248ecff6
+
+% 2 1 0 00d21d58328154b8113af06657f90cef
+
+@ 0 16 0 03754967e09f524603e10bfda778b9c3
++         Tidak untuk dipakai langsung: publik karena accessor inline diekspansi di paket
++         pemanggil.
++     entry #buffer   larik dasar tanpa tipe
++     entry #length   banyaknya elemen yang dimuat
++   entry .apply   `Scroll[element](capacity)` membuat scroll kosong; `scroll(index)` membaca sebuah elemen
++       Dua overload yang berbagi nama. Pada objek pendamping, `Scroll[element](capacity)` membuat
++       scroll kosong dengan sedikitnya 16 slot, dan memerlukan `ClassTag` untuk elemennya.
++       Sebagai ekstensi pada scroll, `scroll(index)` adalah elemen pada `Int` berbasis nol,
++       diperiksa terhadap panjangnya, dan melempar `IndexOutOfBoundsException` di luarnya.
++   entry .length   `scroll.length`: banyaknya elemen yang dimuat sebuah scroll
++   entry .isEmpty   `scroll.isEmpty`: apakah sebuah scroll tidak memuat elemen apa pun
++   entry .update   `scroll(index) = value`: mengganti elemen scroll pada indeks di bawah panjangnya
++   entry .last   `scroll.last`: elemen yang paling akhir ditambahkan ke scroll; melempar pada scroll kosong
++   entry .append   menambahkan ke scroll satu elemen, setiap elemen scroll lain, atau sebuah jendela larik JVM
++   entry .retract   `scroll.retract(count)`: melupakan `count` elemen terakhir scroll, dengan mempertahankan kapasitasnya
++   entry .clear   `scroll.clear()`: melupakan setiap elemen scroll, dengan mempertahankan kapasitasnya
++   entry .freeze   `scroll.freeze`: elemen-elemen sejauh ini, sebagai larik beku berukuran tepat; scroll tidak berubah
+
+@ 0 1 0 0b810339d7d741951f314449eb3b5408
++ entry .Surveyor   kursor yang melangkah atas koleksi berindeks, yang rangkaian dan posisinya dikembalikan dalam keadaan ber-brand
+
+% 1 1 0 00f5e6a047ae40140f5b90690d500bb4
+
+@ 0 10 0 0c25df8e118cf3d6001f6faec803dfb9
++       `Surveyor` adalah kursor parser yang terkurung: posisi mutabel atas koleksi yang stabil
++       dan dapat diindeks, dipinjamkan oleh `value.survey { surveyor => … }`, yang setiap
++       produknya di-brand ke koleksi itu — rangkaian sebagai `Interval in value.type`, posisi
++       sebagai `Ordinal in value.type` — sehingga produk-produk itu dapat diumpankan ke `apply`,
++       `iterate` dan `segment` tanpa pemeriksaan batas, dan panjang rangkaian berasal dari ukuran
++       interval, bukan dari aritmetika indeks. Inilah bentuk yang akhirnya dicapai parser-parser
++       pemindai: `pace(_ == ' ')` melewati spasi putih dan melaporkan seberapa banyak,
++       `pace(_ != ':')` memindai hingga sebuah pemisah, `peek` melakukan dispatch berdasarkan
++       elemen saat ini, `next` mengonsumsi satu elemen, `matches` menguji sebuah penanda, dan
++       `glimpse` meminjamkan lookahead tetap. Tidak ada operasi baca pada posisi telanjang,
++       sehingga tidak ada operasi parsial yang dapat dipanggil. Tersedia dalam pustaka
++       `concordance`; tidak diekspor ke payung (`import rudiments.{Surveyor, survey}`).
+
+% 2 1 0 05ccf2e65e75d0e60dc007b60dab1d7a
+
+% 3 1 0 1943ac968cf207ae02f00c27792c8495
+
+% 0 1 0 001a59c0422f73f90a787d3de4f2b71a
+
+% 0 1 0 06906807fb58cd08128be32388bf272f
+
+% 0 1 0 0b90ada8824b9cce0f0e37b6aec25796
+
+% 0 1 0 1d25350e9dbbe4db1332cd13924a95fe
+
+% 0 1 0 03a1f923022f5460080f0ece23b7e86f
+
+% 0 1 0 1e0e9b95e8bc065d0d00abccb2962901
+
+% 0 1 0 17f8a9f9b1a84d901e87b4d160e7a9d4
+
+% 0 1 0 0e472172ca4365340200cc2a5c211fb6
+
+% 1 1 0 13bda11534736bfc13113e48c08f6be6
+
+% 0 1 0 03aac2006e934f88094ad5ab8e03d880
+
+@ 0 14 0 1dad381cc79397280ae55bd9aa881f6d
++   entry #passed   posisinya, dihitung dari awal koleksi
++   entry #more   apakah masih tersisa sedikitnya satu elemen
++   entry #advance   melangkahi satu elemen; false bila sudah habis
++   entry #peek   apakah elemen saat ini memenuhi sebuah predikat, tanpa maju; false bila sudah habis
++   entry #next   `next(otherwise)(lambda)`: mengonsumsi elemen saat ini ke dalam lambda, atau menghasilkan `otherwise` bila sudah habis
++   entry #take   mengonsumsi hingga `count` elemen, mengembalikan rangkaian ber-brand yang benar-benar dilalui
++   entry #matches   apakah elemen-elemen di sini cocok dengan sebuah pola menurut suatu kesamaan, tanpa maju
++       `surveyor.matches(t"bcd") { (left, right) => left == right }` membandingkan elemen demi
++       elemen terhadap pola `Countable` dan `Applicable by Ordinal` apa pun; false bila elemen
++       yang tersisa lebih sedikit daripada yang dimiliki pola.
++   entry #glimpse   jendela ber-brand berisi `count` elemen berikutnya, tanpa maju, atau `Unset` bila yang tersisa lebih sedikit
++   entry #point   posisi saat ini yang ber-brand, atau `Unset` bila sudah habis
++   entry #remainder   segala sesuatu yang belum dilalui, sebagai interval ber-brand yang mungkin kosong
++   entry #pace   maju melewati rangkaian elemen yang memenuhi sebuah predikat, mengembalikannya sebagai interval ber-brand
+
+@ 0 8 0 0fce32316058257e1ee2dccb26b07129
++ entry .survey   `value.survey { surveyor => … }`: meminjamkan `Surveyor` atas sebuah koleksi, atau atas sub-interval ber-brand
++     Ekstensi pada nilai apa pun yang `Applicable by Ordinal` dan `Countable` — `Text`,
++     `Sequence`, larik beku, `Scribe` — tersedia dalam pustaka `concordance`. Bentuk satu
++     argumen `value.survey(range)` mengurung surveyor pada sebuah `Interval in value.type`
++     (seperti `value.extent.capped(4)` atau `value.extent.beyond(2)`): surveyor dimulai di awal
++     interval itu dan habis di batasnya, sehingga pemindaian yang dibatasi oleh apa pun selain
++     panjang koleksi itu sendiri tidak dapat melampauinya. Tidak diekspor ke payung:
++     `import rudiments.survey`.
+
+@ 0 1 0 061f8c4654ea9b5d026be70646ae095e
++ entry .Lattice   pengalamatan dua dimensi atas koleksi linear: baris dan titik sebagai interval dan ordinal ber-brand
+
+% 1 1 0 185a5df4333be6550f5fcca28975f79b
+
+@ 0 9 0 0f14e961aef2c7e11ae8629be445b61c
++       `Lattice` sendiri tidak mem-brand apa pun; ia menurunkan interval dan ordinal linear yang
++       ber-brand untuk sebuah koleksi dari koordinat `(x, y)`, sehingga setiap akses mengalir
++       melalui mekanisme yang terkurung. Aritmetika yang digantikannya adalah `y*stride + x`
++       dengan stride yang berbeda dari lebarnya — plane piksel, baris berselang-seling, kroma
++       yang di-subsample. `row(y)` adalah sebuah baris sebagai `Interval in value.type`,
++       `point(x, y)` sebuah posisi sebagai `Ordinal in value.type`, masing-masing `Unset` di luar
++       lattice, dan `rows` mengunjungi setiap baris beserta indeksnya. Pemberi pinjaman membatasi
++       tingginya pada banyaknya baris utuh yang muat, sehingga `row` dan `point` total melalui
++       konstruksi, dan baris parsial di bagian akhir berada di luar lattice. Tersedia dalam
++       pustaka `concordance`; tidak diekspor ke payung (`import rudiments.lattice`).
+
+% 2 1 0 0fae1d0c9dd4ae931ad0b2480bbcebc2
+
+% 3 1 0 129a121ece6e4b5709d0e2b98345ab8e
+
+% 0 1 0 0bf68aae6c11b23b0ffdce76ac3c9980
+
+% 0 1 0 1d58359ff74e59e715acc4e49fba74df
+
+% 0 1 0 1be6527587b3db5a148feeaec479f91b
+
+% 0 1 0 139553c7c469e7db158f20b9f0f5374d
+
+% 0 1 0 1bb19472cb5722ab0e707e15e8718ecb
+
+% 0 1 0 13c890324b44d12c0317e4c688c6cd29
+
+% 0 1 0 0f6130ac4cbb0a2c0071228b7c5a74dc
+
+% 1 1 0 0d46ef9d8a8443e2188c933cc9546f9c
+
+% 0 1 0 09ca94c70a1efec307e2a980b31026cd
+
+@ 0 5 0 0bcc97e4dd0927ab1682c074b69edf71
++   entry #width   banyaknya elemen dalam satu baris
++   entry #height   banyaknya baris utuh yang muat dalam koleksi
++   entry #row   baris `y` sebagai interval ber-brand, atau `Unset` di luar lattice
++   entry #point   posisi linear `(x, y)` sebagai ordinal ber-brand, atau `Unset` di luar lattice
++   entry #rows   mengunjungi setiap baris secara berurutan, sebagai indeks dan interval ber-brand-nya
+
+@ 0 6 0 08d36a1b7710c94d11318b738773a0c0
++ entry .lattice   `value.lattice(width, stride, offset) { lattice => … }`: meminjamkan `Lattice` atas nilai `Countable`
++     Stride dibatasi minimal sebesar lebarnya (baris yang tumpang tindih akan saling menjadi
++     alias), geometri yang degeneratif menghasilkan lattice bertinggi nol, dan tingginya adalah
++     banyaknya baris utuh yang muat mulai dari `offset`. `value.lattice(width)` adalah lattice
++     baris-baris berurutan dari awal. Karena `Scribe` bersifat `Countable`, lattice atasnya
++     mengalamati sebuah handle tulis. Tersedia dalam pustaka `concordance`; tidak diekspor ke
++     payung.
+
+@ 0 7 0 1a42d6c79f045183002f634414894b86
++ entry .pairs   mengunjungi koleksi dalam pasangan-pasangan utuh yang saling lepas, mengembalikan sisa di akhir sebagai interval ber-brand
++     `xs.pairs { (a, b) => … }` pada nilai `Countable`, `Applicable by Ordinal` apa pun
++     meneruskan elemen-elemen setiap pasangan secara berurutan dan mengembalikan 0 atau 1 elemen
++     sisa di akhir sebagai `Interval in xs.type`, yang kemudian ditangani `iterate` atau `apply`
++     sebagaimana didefinisikan codec. Untuk `List`, diperlukan `dysasymptotics.linearSize`
++     maupun `linearAccess`; `Sequence`, `Text`, atau larik beku tidak memerlukan keduanya.
++     Tersedia dalam pustaka `concordance`; tidak diekspor ke payung (`import rudiments.pairs`).
+
+% 2 1 0 0d183aefa193cc410e18b4596950f1b8
+
+% 3 1 0 1dd5eb5861431bec0a3e9501bbfe22ab
+
+% 0 1 0 045cb050cab877f90dfa50c0e9869be8
+
+% 0 1 0 034140ba1135937a006c27da995bbeeb
+
+% 0 1 0 0de1be3d49af471a07084bc14ad95f41
+
+% 0 1 0 05afac5ddec816bb0fbbabe8d41a707c
+
+% 1 1 0 04bfe202603d706118f24103358bf974
+
+@ 0 3 0 127675960d86a86e0057a762bd958dda
++ entry .triples   mengunjungi koleksi dalam tripel-tripel utuh yang saling lepas; sisa ber-brand memuat 0 sampai 2 elemen
++     Seperti `pairs`, tiga sekaligus. Tersedia dalam pustaka `concordance`; tidak diekspor ke
++     payung.
+
+@ 0 3 0 1d0882102b8ee38e0485031817d30342
++ entry .quads   mengunjungi koleksi dalam kelompok-kelompok utuh berisi empat yang saling lepas; sisa ber-brand memuat 0 sampai 3 elemen
++     Seperti `pairs`, empat sekaligus. Tersedia dalam pustaka `concordance`; tidak diekspor ke
++     payung.
+
+@ 0 3 0 1e13582bf7b123c41b4bbafa231a4733
++ entry .quints   mengunjungi koleksi dalam kelompok-kelompok utuh berisi lima yang saling lepas; sisa ber-brand memuat 0 sampai 4 elemen
++     Seperti `pairs`, lima sekaligus. Tersedia dalam pustaka `concordance`; tidak diekspor ke
++     payung.
+
+@ 0 3 0 03232a0c7b5addf30fe524f2d1eeb4c0
++ entry .octuples   mengunjungi koleksi dalam kelompok-kelompok utuh berisi delapan yang saling lepas; sisa ber-brand memuat 0 sampai 7 elemen
++     Seperti `pairs`, delapan sekaligus. Tersedia dalam pustaka `concordance`; tidak diekspor ke
++     payung.
+
+@ 0 4 0 1386a864c1ded95f0e4731ad6422867d
++ entry .adjacent   mengunjungi setiap pasangan bersebelahan yang tumpang tindih: bentuk jendela-batas
++     `xs.adjacent { (left, right) => … }` meneruskan `(xs(0), xs(1))`, `(xs(1), xs(2))`, …
++     secara berurutan; empat elemen menghasilkan tiga pasangan, sedangkan `pairs` menghasilkan
++     dua, dan kurang dari dua elemen tidak menghasilkan apa pun. Tersedia dalam pustaka
++     `concordance`; tidak diekspor ke payung.
+
+% 2 1 0 09c2510bf4eca1bc1de18793d28fdaf2
+
+% 3 1 0 089adbc33e270abd1438d361bfb3dffd
+
+% 0 1 0 180d763d9e7af827102d3d4e56ddd476
+
+% 0 1 0 1d02fa391a513307171c7574dc40437e
+
+% 0 1 0 120513fab8e73ab90207dfb6f795c456
+
+% 0 1 0 023ac62009eb8ea502df1649555c7b63
+
+% 1 1 0 09eff49e6bb96a0b106b314cc83a7c32
+
+@ 0 1 0 0353f6d909b1f66b0db99f89eb733c26
++ entry .sizedMacros   makro di balik pembacaan ordinal literal pada larik `Sized`
+
+% 1 1 0 03a3b8c2824c3eea09e06d995fc2404d
+
+% 2 1 0 1b0a79799c184f060bf23e2cc2e960c0
+
+@ 0 7 0 0a0d03d39efa425c13ba0c195a5e33ad
++       Tidak untuk dipakai langsung. `read` diekspansi oleh `apply` pada
++       `Array[element] & Sized[n]`: makro ini mengenali ordinal literal — literal `Int` melalui
++       `z`, atau salah satu ordinal bernama `Prim` sampai `Sept` — dalam pohon yang di-inline,
++       membandingkannya dengan `n`, dan menghasilkan pembacaan langsung atau galat kompilasi
++       _the ordinal i is beyond the array's proven length of n_; ordinal variabel dihasilkan
++       sebagai pembacaan `Optional` yang diperiksa. Tersedia dalam pustaka `concordance`.
++   entry .read   makronya: ordinal literal yang diperiksa terhadap panjang yang terbukti saat kode dikompilasi

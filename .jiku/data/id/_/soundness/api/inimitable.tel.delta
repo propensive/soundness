@@ -1,0 +1,199 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1e1d180f2d06b6cf03a7e2c4c32ef25e
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0c79fcb9c99bb15116d4276462082f34
++ info   UUID sebagai nilai yang well-formed: dibangkitkan, ditulis sebagai literal yang diperiksa, diurai dengan galat bertipe
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 17956fbe1da8649700504779ce186b54
++     _Inimitable_ merepresentasikan sebuah [UUID](https://en.wikipedia.org/wiki/Universally_unique_identifier),
++     pengenal 128-bit yang cukup unik untuk diberikan tanpa koordinasi, sebagai nilai `Uuid` yang
++     diketahui well-formed. Sebuah string dapat memuat pengenal yang cacat sampai sesuatu
++     menguraikannya dan gagal; sebuah `Uuid` tidak bisa. Literal yang ditulis dengan `uuid"…"`
++     diperiksa saat kode dikompilasi, teks yang diurai pada waktu eksekusi memunculkan `Uuid.Error`
++     yang bertipe, dan kedua paruh 64-bit serta enam belas byte pengenal tersebut tersedia secara
++     langsung.
+
+% 2 1 0 1297b56df900fc8604f937b9c1e3a7fd
+
+% 3 1 0 128270408b7eb3e01c001cc58682f4e3
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 090d70cddcbe0a981c3955a735e166c5
+
+% 0 1 0 055a1ba2c68be4150589e0e1f079b2c1
+
+% 0 1 0 0cb21e82a9b1ae3818249283e6d0fec2
+
+% 0 1 0 185b51a993d5f83f1469b901b0a0d57c
+
+% 0 1 0 124db967bd75d01a0b1f9f096fb1a06b
+
+% 0 1 0 01c6c86a2e358b1c1e45d99af2b307f0
+
+% 1 1 0 012c53dd5fa3164715b6f12642db67fa
+
+@ 0 6 0 11853f8d18a036fc0cea59f7bb4808a5
++     Sebuah `Uuid` ditampilkan, dikodekan, dan didekode sebagai teks kanonisnya yang bertanda
++     hubung melalui given di objek pendampingnya, sehingga `as[Uuid]` membacanya dari teks tanpa
++     impor apa pun. Untuk konsumen yang generik atas domain `Uuids`
++     (`[uuid: Instantiable across Uuids from Text]`), instans yang menjadikan `Uuid` sebagai
++     representasi domain tersebut adalah `uuidInterfaces.soundnessUuid`, sebuah given yang harus
++     diimpor menurut namanya, karena `import
++     uuidInterfaces.*` tidak mengimpor given; given ini dideklarasikan dalam paket
++     `anticipation`.
+
+@ 0 2 0 08e5ae18824579d81a593ef78ad9b24e
++     Pustaka ini memiliki satu set sumber, `inimitable.core`, untuk setiap platform. Semuanya
++     diekspor ke payung `soundness`.
+
+% 0 1 0 0d2f65ed52a733c71c3edae14a1d4284
+
+% 0 1 0 0b02ceef1a4fe8e50394670b2b36fafc
+
+@ 0 1 0 1824a6144f353f340b36feb184077eac
++ entry .Uuid   pengenal unik universal 128-bit, sebagai kedua paruh 64-bit-nya
+
+% 1 1 0 0d09c9a43601f4d014b65f97459ecc5f
+
+@ 0 5 0 1dcf837e0617b42313e36dbc7a975305
++       Sebuah `Uuid` adalah case class dari 64 bit paling signifikan dan paling tidak signifikan,
++       `#msb` dan `#lsb`. Nilai baru dibuat dengan `Uuid()`, yang mengambil pengenal acak (versi 4)
++       dari `java.util.UUID.randomUUID`; ditulis secara literal dengan `uuid"…"`; diurai dari teks
++       dengan `.parse`, yang memunculkan `Uuid.Error`, atau dengan `.extract`, yang memberikan
++       sebuah `Optional`; atau dibangun langsung dari kedua paruhnya.
+
+@ 0 1 0 1a01088173aea14903ce128e13b4e226
++       Objek pendampingnya juga merupakan extractor, sehingga sebuah pola cocok dengan teks yang
++       merupakan UUID valid:
+
+% 2 1 0 072034875836d5aa002bea5a08995952
+
+% 3 1 0 073023ce76f27dc01ccf192f60fdf449
+
+% 0 1 0 10cb0856fd036f9e0c358bfee458c332
+
+% 0 1 0 0767d48afe8fef5006b0d983abef1a5f
+
+% 0 1 0 108211a64af5c4ad15bc97f5c3aecf76
+
+% 1 1 0 17504f391b40996b0b490e74c2363c1d
+
+@ 0 4 0 11a4bc68cbc53ee50640542dbd19aa53
++       Sebuah `Uuid` ditampilkan dalam bentuk kanonisnya yang berhuruf kecil dan bertanda hubung
++       melalui `#text`, `show`, `encode`, `inspect`, dan sebagai pesan; `uuid.in[Data]` memberikan
++       enam belas byte-nya, paruh paling signifikan terlebih dahulu, masing-masing paruh
++       big-endian. `#^` dan `#unary_~` memperlakukannya sebagai pola bit, untuk menurunkan satu
++       pengenal dari pengenal-pengenal lain.
+
+% 0 1 0 16f04f54aedec6230b592ac91aefbd49
+
+% 0 1 0 19f0e99cd0b9c4041fc37a5e1773bfed
+
+@ 0 7 0 1461b176a2b6a19f0b2a26e353b3966d
++   entry .apply   sebuah UUID acak yang baru
++       Mengambil pengenal versi 4 dari `java.util.UUID.randomUUID`. Setiap pemanggilan memberikan
++       pengenal baru; `jvmInstanceId` adalah pengenal yang diambil sekali per program yang berjalan.
++       Konstruktor case class `Uuid(msb, lsb)` membangunnya dari kedua paruhnya.
++   entry .parse   membaca sebuah UUID dari teksnya, dan memunculkan `Uuid.Error` jika teks tersebut bukan UUID
++       Menerima bentuk-bentuk yang diterima oleh `java.util.UUID.fromString`: lima kelompok digit
++       heksadesimal yang dipisahkan oleh tanda hubung. Memerlukan sebuah `Tactic[Uuid.Error]`.
+
+% 2 1 0 1bfc80f8639b74f7036aa8a69982b111
+
+% 3 1 0 1065a02dad35869809f993de9213ea14
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 0e7f21646ad12c53110d625a2d2f0bdb
+
+% 1 1 0 15858c53d9b9a5271ad3e777a9291077
+
+@ 0 15 0 0b6f89103b154dfe005e2d81c058e8dd
++   entry .extract   membaca sebuah UUID dari teksnya, atau `Unset` jika teks tersebut bukan UUID
++       Seperti `.parse`, tanpa taktik: teks yang cacat memberikan `Unset`. Ini juga merupakan
++       metode di balik `unapply` milik objek pendamping, sehingga `case Uuid(id) =>` cocok dengan
++       teks yang valid.
++   entry .decodable   mendekode sebuah `Uuid` dari teks, dan memunculkan `Uuid.Error` jika teksnya cacat
++       Memerlukan sebuah `Tactic[Uuid.Error]`, sehingga `t"…".as[Uuid]` memunculkan galat melalui
++       strategi dalam cakupan. Given ini berada dalam cakupan implisit, seperti semua given milik
++       objek pendamping.
++   entry .showable   menampilkan sebuah UUID sebagai teks kanonisnya yang bertanda hubung
++   entry .inspectable   menginspeksi sebuah UUID sebagai teks kanonisnya yang bertanda hubung, sama seperti `show`
++       Bentuk kanonis sudah menampilkan kedua paruh secara utuh dan bentuknya tidak mungkin keliru
++       dikenali, sehingga tampilan debug tidak menambahkan apa pun padanya.
++   entry .communicable   menampilkan sebuah UUID dalam pesan sebagai teks kanonisnya
++   entry .encodable   mengodekan sebuah UUID sebagai teks kanonisnya yang bertanda hubung
++   entry .encodableInData   mengodekan sebuah UUID sebagai enam belas byte-nya, paruh paling signifikan terlebih dahulu
++       Setiap paruh 64-bit ditulis big-endian. Gunakan melalui `uuid.in[Data]`: `uuid.encode`
++       biasa akan ambigu dengan pengodean `Text`.
+
+% 2 1 0 0fec794f0dad2c331129d7f2eaa87313
+
+% 3 1 0 06fe6fd66971e8b10f0ebdcb46e43ddc
+
+% 0 1 0 0ca1d077f46fd2041331f1f7a410e8c8
+
+% 1 1 0 05b0f17dadc80ea41b8a89550d00e37a
+
+@ 0 1 0 18fe6c681cbe63561baa9c05f2dc3ae5
++   entry .Error   dimunculkan ketika teks bukan UUID yang valid
+
+% 0 1 0 0eb601d2d8703d0a0cbc3f0c257d69cf
+
+@ 0 15 0 05c5e3189dfb521519e71614aca0a8ba
++         Galat `↯/s.47.1`: _`badUuid` is not a valid UUID_. Dimunculkan oleh `Uuid.parse` dan
++         oleh pendekodean sebuah `Uuid` dari teks. Interpolator `uuid"…"` melaporkan pesan yang
++         sama sebagai galat kompilasi.
++     entry #badUuid   teks yang gagal diurai
++   entry #msb   64 bit paling signifikan
++   entry #lsb   64 bit paling tidak signifikan
++   entry #java   UUID sebagai `java.util.UUID`, untuk API yang memerlukannya
++   entry #text   bentuk kanonis berhuruf kecil dan bertanda hubung, seperti `a0cb16f0-d41e-4c28-862f-bd6164bbcc8c`
++   entry #unary_~   invers bitwise dari UUID, ditulis `~uuid`
++       Membalik semua 128 bit; hasilnya umumnya bukan pengenal versi 4 yang valid, dan hal itu
++       hanya penting bagi konsumen yang menginspeksi bit-bit versi.
++   entry #^   XOR (OR eksklusif) bitwise dari dua UUID
++       Menggabungkan kedua paruh bit demi bit. Karena XOR adalah inversnya sendiri, `(a ^ b) ^ b
++       == a`, sehingga operasi ini merupakan cara murah untuk menurunkan pengenal yang stabil
++       dari dua pengenal lain dan untuk memulihkan salah satunya dari hasilnya.
+
+@ 0 4 0 0405fd11a6f9f9c91a2befb5510a3de4
++ entry .uuid   interpolator `uuid"…"`: literal UUID, yang diperiksa saat kode dikompilasi
++     Sebuah makro yang mengurai literal pada waktu kompilasi dan berekspansi menjadi
++     `Uuid(msb, lsb)` dengan kedua paruhnya sebagai konstanta, sehingga tidak ada penguraian pada
++     waktu eksekusi. Literal yang cacat adalah galat kompilasi: _not-a-uuid is not a valid UUID_.
++     Interpolator ini tidak menerima substitusi.
+
+% 2 1 0 02e5054b42fd4d3b04e96ccc1295e389
+
+% 3 1 0 16738013ba57579e03072c064d53000b
+
+% 0 1 0 0789aea081483de5113864ad0094eb44
+
+% 1 1 0 1a06198b71ff91a01c5bef249bd85443
+
+@ 0 4 0 11b2ac67eed70a310f51fd01f4c4c9f5
++ entry .jvmInstanceId   sebuah UUID yang diambil sekali per program yang berjalan, yang mengidentifikasi proses ini
++     Sebuah nilai lazy, yang dibangkitkan dengan `Uuid()` saat pertama kali dibaca dan tetap sama
++     sesudahnya sepanjang masa hidup program, sehingga nilai ini membedakan satu instans yang
++     berjalan dari instans lain — dalam log, atau dalam lock atau pesan yang harus menyebutkan
++     pemiliknya.
+
+@ 0 1 0 1bde3917f187c91b11a7531f724c17ac
++ entry .internal   makro di balik interpolator `uuid"…"`
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 2 0 062abcb811f2f2890e691c611bfe5559
++       Tidak untuk digunakan langsung.
++   entry .uuid   mengurai literal `uuid"…"` pada waktu kompilasi

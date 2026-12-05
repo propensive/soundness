@@ -1,0 +1,750 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 026dba39094ed9ac08404b0481ba81d6
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1f86def002901d0d1ddd908b1aa994e9
++ info   mesin ekspresi reguler RE2: pencocokan dalam waktu linear, dan keterkandungan pola yang dapat diputuskan
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 8 0 14b0e81f11cfc39217dabbf013702c04
++     _Praxinoscope_ adalah implementasi Scala murni dari sintaks
++     [RE2](https://github.com/google/re2/wiki/Syntax): mesin ekspresi reguler yang waktu
++     pencocokannya linear terhadap panjang input, apa pun polanya. Ia mencapainya dengan
++     mengompilasi pola menjadi automaton hingga dan menyimulasikannya tanpa backtracking, yang
++     dimungkinkan karena subset RE2 meninggalkan konstruksi yang tidak dapat diungkapkan sebuah
++     automaton — backreference, lookahead dan lookbehind, kuantifier posesif, dan grup atomik —
++     dan menolaknya ketika pola diurai. Pembatasan yang sama membuat dua pertanyaan lain dapat
++     diputuskan: apakah satu pola mencocokkan semua yang dicocokkan pola lain (`subsumes`) dan
++     apakah ada input yang cocok dengan keduanya (`intersects`).
+
+@ 0 6 0 1d74a54fb531421111ae1655698cd641
++     Sebuah pola diurai menjadi `Motif`, yang memegang pohon `Motif.Node` strukturalnya, jumlah
++     grup capture-nya, dan `Motif.Program` hasil kompilasinya, dan dicocokkan oleh `matches`,
++     `seek`, `search`, `groups`, dan `spans`. Kelas karakter adalah himpunan codepoint,
++     `Motif.Ranges`; mesin virtual `Pike` menjalankan sebuah program atas input apa pun yang dapat
++     didekode sebuah `Symbolizer` menjadi simbol (`Text` sebagai codepoint Unicode, saat ini); dan
++     `Subsumption` memutuskan keterkandungan dan irisan atas program-program hasil kompilasi.
+
+% 2 1 0 0fc0e01fdc003bb00b1325900c0443d8
+
+% 3 1 0 02cdf2650c3a18c40a5149e1855581de
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 19da03f730fc3f9910c014e2c8138632
+
+% 0 1 0 00692078999f67fd0c877cb213366c27
+
+% 0 1 0 184209af5d76b6771ec523177ad1c485
+
+% 0 1 0 1ca0b9f609e366fe0238f054a2aba244
+
+% 0 1 0 0b7a7093ffb74799144fe2dd404fc8c4
+
+% 0 1 0 110973c05d89ba4f147ac2df3792732c
+
+% 1 1 0 0c781181596d3d3b0262a3fa50b38d81
+
+@ 0 7 0 0b8e9192e2837b490fef55c404ef4ed5
++     Cara yang biasa untuk mencapai mesin ini bukan melalui `Motif` tetapi melalui literal `r"…"`
++     milik kaleidoscope, dengan `import regexBackends.re2`: setiap literal dalam cakupan kemudian
++     diurai dan dikompilasi saat kode dikompilasi, ditolak di sana jika keluar dari subset RE2, dan
++     di-staging ke dalam extractor-nya sehingga tidak ada yang diurai pada waktu eksekusi,
++     sementara literal tanpa capture dikompilasi lebih lanjut menjadi automaton statis, `Fsa`.
++     Tipe penanda `Re2` adalah yang menandai sebuah `Regex in Re2` seperti itu; instans
++     `Regex.Engine`-nya tinggal di kaleidoscope, yang berada di atas pustaka ini.
+
+@ 0 12 0 12c5dfe10b0364a30d9e0ec1bd040cef
++     Sintaks yang diterima adalah milik RE2: literal dan `.`; escape `\n \t \r \f \a \v \e`,
++     `\xHH`, `\x{…}`, dan tanda baca yang di-escape; kelas ASCII `\d \w \s` beserta
++     komplemennya; kelas POSIX di dalam kurung siku, `[[:alpha:]]` dan `[[:^alpha:]]`; kategori
++     umum dan skrip Unicode, `\pL`, `\p{Lu}`, `\p{Greek}`, `\P{…}`, dan `\p{^…}`; kelas berkurung
++     siku dengan rentang dan negasi; deret berkutip `\Q…\E`; alternasi; grup penangkap, grup
++     non-penangkap `(?:…)`, dan grup bernama `(?<name>…)`/`(?P<name>…)` (nama tidak berperan
++     apa pun, grup dinomori menurut posisi); kuantifier `* + ? {n} {n,} {n,m}` dengan sufiks
++     enggan `?`, dengan jumlah pengulangan paling banyak `Motif.maxRepetition` (1000); flag
++     inline `i` (case folding), `m` (anchor multibaris), `s` (titik mencocokkan baris baru),
++     dan `U` (menukar sifat rakus), sebagai `(?i)` hingga akhir grup yang melingkupinya atau
++     `(?i:…)` untuk satu grup, dan `(?-i)` untuk menghapusnya; serta anchor `^ $ \A \z \b \B`.
++     Pencocokan dilakukan atas code point Unicode, sehingga karakter astral adalah satu simbol.
+
+@ 0 3 0 1f538f8514f5287d186b0280d0f099af
++     Pustaka ini adalah satu set sumber, `praxinoscope.core`, yang dikompilasi untuk JVM,
++     Scala.js, dan Scala Native, dan tidak menjalani pemeriksaan capture: Pike VM memang
++     mutabel secara desain. Semuanya diekspor ke payung `soundness`.
+
+% 0 1 0 0943afc710b4907404c244469294b459
+
+% 0 1 0 1941f0c78b1f80dc0a6c537cac896203
+
+% 0 1 0 084e71060ece581002859e84951a5ad9
+
+% 0 1 0 1c6c5751fd70a988035a851cdd9c25fc
+
+% 0 1 0 06ff01176f41801e04d884f364d24005
+
+% 0 1 0 1d6f5ed891f1ceca1083ed4c7ae25a4e
+
+@ 0 8 0 1e81a7c9afa077421b5019fc9f3d19d6
++ entry .Re2   penanda mesin RE2: `Form` dari `Regex in Re2` milik kaleidoscope
++     Trait phantom sealed tanpa anggota. `Regex in Re2` milik kaleidoscope adalah ekspresi
++     reguler yang ditandai untuk dicocokkan oleh pustaka ini: ia adalah tipe dari literal
++     `r"…"` yang dikompilasi di bawah `import regexBackends.re2`, dan dari `Regex#re2`, yang
++     menandai ulang sebuah regex setelah memeriksanya terhadap subset RE2. Instans
++     `Regex.Engine` untuk `Re2` tidak dapat berada di objek pendamping trait ini, karena `Regex`
++     didefinisikan di atas pustaka ini, sehingga instans itu adalah `Regex.Engine.re2` di
++     kaleidoscope — tetap dalam cakupan implisit, sehingga tidak perlu impor untuk mencocokkan
++     `Regex in Re2`.
+
+% 2 1 0 1d6da639705377d11794e5bd65d09b52
+
+% 3 1 0 1ed5fe9efda107d21f4de1e0f176aab9
+
+% 0 1 0 141f233fcd26b6930e8e815f40388dc8
+
+% 0 1 0 0a93c6c32257479d090e4298cb7036fb
+
+% 0 1 0 06049b0b6773827a19e65c627cd6cd2f
+
+% 1 1 0 00342a8f8c0528211dfe85896da1375d
+
+@ 0 1 0 0f73bdb4725ba503073fc1a0b044c93e
++ entry .Motif   ekspresi reguler RE2 yang telah diurai: polanya, pohon node-nya, capture-nya, dan programnya
+
+% 1 1 0 1376cd144cc46cea1dbacca0a07d967d
+
+@ 0 5 0 0453ed98f3c44f9e1b578f4328a5a560
++       Sebuah `Motif` adalah hasil penguraian pola dalam sintaks RE2: `#pattern` sumbernya,
++       pohon `#node` strukturalnya, jumlah grup penangkap `#captures`, dan `#program` hasil
++       kompilasi yang dijalankan pencocok. `.parse` (atau `.apply`) membangunnya, dengan
++       memunculkan `Motif.Error` beserta posisi dan alasan untuk apa pun yang ditolak sintaks,
++       termasuk setiap konstruksi yang sengaja ditinggalkan RE2.
+
+@ 0 5 0 0c05865350344fc30151f14fab57df4f
++       Pencocokan selalu linear terhadap input: `#matches` adalah uji atas seluruh input, `#seek`
++       menemukan kecocokan paling kiri dari sebuah posisi, `#search` setiap kecocokan secara
++       bergiliran, dan `#groups`, `#spans`, serta `#slots` melaporkan apa yang dicocokkan setiap
++       grup penangkap. `#subsumes` dan `#intersects` membandingkan bahasa dua motif, yang hanya
++       dapat diputuskan oleh mesin automaton.
+
+% 2 1 0 1430da8beadfb5c80254432888ac87fb
+
+% 3 1 0 12fa36b64c8568eb08ba7206d4ae160b
+
+% 4 1 0 07396bcf11563e921f387022b0b1cc46
+
+% 0 1 0 1f09c0d97e67b35b120b4f682f7a78e7
+
+% 0 1 0 0382a60058b2c7940ad2edcffd07bdc4
+
+% 0 1 0 0b88a7684dde5bf70fcd14ad3e116395
+
+% 0 1 0 1b9ade2a74d31cc80a04358e09736d72
+
+% 0 1 0 180c544ccaa9bd87130f5e59ee2c0d3d
+
+% 1 1 0 1b39a9fa59a5c6c40bbbaae0b9e372a5
+
+@ 0 4 0 00ed87580386ce230cb497c89fb36555
++       Tipe input apa pun yang memiliki `Symbolizer` dapat dicocokkan; `Text` adalah yang
++       disediakan. Motif yang dibuat dari literal `r"…"` di bawah `regexBackends.re2` di-staging
++       menjadi program pada waktu kompilasi melalui `.staged`, sehingga `#node`-nya adalah
++       `Node.Empty`: hanya program yang berperan dalam pencocokan.
+
+% 1 1 0 1d9f7410cee67d180258edef4a6ede63
+
+% 0 1 0 1d51df9b8ec3bb160ff753ef0f944313
+
+% 0 1 0 1d9369dd9432fdb2159bf13ebb3f06c2
+
+% 0 1 0 0db9cb07ce2870de09053fad4fdb5ad5
+
+@ 0 6 0 093e0e64246bbbfb09f6bea0cd035fe8
++   entry .parse   mengurai sintaks RE2 menjadi `Motif`, atau memunculkan `Motif.Error` pada posisi yang bermasalah
++       Parser recursive-descent untuk sintaks RE2 yang tercantum pada paket `praxinoscope`:
++       kelas karakter di-resolve menjadi `Ranges` sambil berjalan (sehingga kelas yang dinegasi
++       dan komplemennya adalah node yang sama), grup penangkap dinomori mulai dari 1 menurut
++       urutan pembukaannya, flag inline dicakup pada grup yang melingkupinya, dan pohon node
++       dikompilasi menjadi `Program` di akhir. Memerlukan `Tactic[Motif.Error]`.
+
+% 2 1 0 064b3987c4a090080a970f9bcdcdc510
+
+% 3 1 0 0ebc012a72f4a63216d9cb9ce02ee39a
+
+% 4 1 0 17dd813d14b1e48f0ea331fe589271f1
+
+% 0 1 0 16aa1f845545e01816d2761a77c88b19
+
+% 0 1 0 0578aae5f6f1391900c5b615e7832df2
+
+% 0 1 0 12cf823e716946de12864edb7a9fb5ab
+
+% 0 1 0 175de8784fadd61001cd95f93a9e18d0
+
+% 0 1 0 18b1fea2dd5a83760e26c72b962eec33
+
+% 1 1 0 0424ebbedb18c8fa10a24fda15ab3a11
+
+@ 0 19 0 1771f598a5c36d5101c1f2757d5a9c3c
++       Apa yang ditolak, dan mengapa: backreference `\1` atau `\k<name>` (`Backreference`),
++       lookaround `(?=…)`, `(?!…)`, `(?<=…)`, `(?<!…)` (`Lookaround`), kuantifier posesif `*+`
++       (`PossessiveQuantifier`), grup atomik `(?>…)` (`AtomicGroup`), huruf flag selain `i`,
++       `m`, `s`, `U` (`Flag`), jumlah pengulangan di atas 1000 (`RepetitionTooLarge`), escape
++       atas huruf yang tidak bermakna (`InvalidEscape`), serta kesalahan struktural berupa grup,
++       kelas, atau pengulangan yang tidak ditutup, `)` yang tersasar, `[]` yang kosong, atau
++       `[z-a]` yang terbalik. `{` yang tidak diikuti digit adalah literal, sebagaimana RE2
++       membacanya, sehingga `a{x}` mencocokkan keempat karakter itu.
++   entry .apply   `Motif(text)`: sama dengan `.parse`
++   entry .staged   membangun ulang motif yang dikompilasi pada waktu kompilasi, paling banyak sekali per pola
++       `Motif.staged(pattern, captures, program)` adalah hasil ekspansi sebuah motif yang
++       di-staging: programnya by-name dan baru diwujudkan pada panggilan pertama untuk sebuah
++       pola, lalu disajikan dari cache yang dikunci oleh teks pola. Sebuah `case r"…" =>` di
++       bawah `regexBackends.re2` mengonstruksi extractor-nya pada setiap pencocokan, sehingga
++       tanpa cache, tabel hasil staging akan dibangun ulang setiap kali. `node` milik motif yang
++       di-staging adalah `Node.Empty`.
++   entry .maxRepetition   jumlah terbesar yang boleh disebut kuantifier `{n,m}`: 1000, sebagaimana ditetapkan RE2
++       Pengulangan terbatas dikompilasi melalui ekspansi, sehingga batas ini membatasi ukuran
++       program; melampauinya adalah `Motif.Error.Reason.RepetitionTooLarge`.
++   entry .Node   bentuk struktural dari pola yang telah diurai
+
+% 1 1 0 182f6fb72b1982330f55b18f234b997b
+
+@ 0 7 0 17321c3b1133da110dd068e5d136b899
++         Sebuah enum dengan delapan case. `Empty` mencocokkan string kosong; `Literal(codepoint)`
++         satu code point; `Klass(ranges)` code point apa pun dalam sebuah `Ranges` (setiap bentuk
++         kelas — `[…]`, `.`, `\d`, `\p{…}`, `[[:…:]]` — menjadi satu, dengan negasi sudah
++         diterapkan); `Sequence(nodes)` dan `Alternation(options)` menyambung dan memilih;
++         `Repeat(child, minimum, maximum, reluctant)` adalah kuantifier apa pun, dengan
++         `maximum` bernilai `Unset` untuk yang tidak terbatas; `Group(child, index)` adalah grup
++         yang `index`-nya adalah nomor capture-nya yang dimulai dari 1, atau `Unset` untuk grup
++         non-penangkap; dan `Boundary(anchor)` adalah uji lebar-nol, salah satu dari
+
+% 0 1 0 0dad7127e67934bf0d272de655e5b179
+
+% 2 1 0 0b3d99911d950a6e1f3822d1d3bd3aea
+
+% 3 1 0 15484e91dd0bb08802fa93b1f92e3905
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 0 1 0 03d4fd48b124361b1f8b57f864a43c93
+
+% 0 1 0 14ec70927ea6fa1a1acf42fda950cc41
+
+% 1 1 0 136fbc53234504480d868f53d15da598
+
+@ 0 1 0 1b8015c17d8057951e7bf560332ea3f8
++     entry .Anchor   uji lebar-nol: `Start`, `End`, `WordBoundary`, `NonWordBoundary`, `LineStart`, `LineEnd`
+
+% 0 1 0 1682596b9e5a64c91ea7da6dc8713ea7
+
+% 0 1 0 15586ecedce1ea9407abc83c8d205c1f
+
+@ 0 8 0 1d9cf35cfc8c685b1d1742f097809fb2
++         column  Ditulis
++         column  Mencocokkan
++         row  `Start`  `^` atau `\A`  awal seluruh input
++         row  `End`  `$` atau `\z`  akhir seluruh input
++         row  `WordBoundary`  `\b`  tempat karakter kata (`\w`, ASCII) bertemu karakter bukan-kata
++         row  `NonWordBoundary`  `\B`  tempat hal itu tidak terjadi
++         row  `LineStart`  `^` di bawah flag `m`  awal input, atau tepat setelah baris baru
++         row  `LineEnd`  `$` di bawah flag `m`  akhir input, atau tepat sebelum baris baru
+
+% 1 1 0 036d356c4c4bcb5c092418a65d75b056
+
+@ 0 3 0 15115f44849489d315abc8db8a0f1b7b
++         Analisis penyertaan tidak dapat memodelkan empat yang terakhir, dan memunculkan
++         `Unverifiable` untuk program yang memuat salah satunya.
++   entry .Error   dimunculkan ketika sebuah pola bukan sintaks RE2, atau sebuah analisis tidak dapat menjawab
+
+% 1 1 0 0bc741daa135adf5191d363c7060cbb4
+
+@ 0 7 0 0e762ab953a8320b1d6b190e0468ef03
++         Galat `↯/s.33.1`: _the regular expression could not be compiled because `reason` at
++         `index`_, dengan nomor alasan sebagai sub-nomornya. Dimunculkan oleh `Motif.parse`
++         melalui `Tactic[Motif.Error]` pada offset karakter yang bermasalah; oleh
++         `Program.compile` ketika sebuah program melampaui `Program.maxOps`; oleh `Subsumption`
++         (dan dengan demikian `Motif#subsumes`, `Motif#intersects`, dan `Regex#subsumes` milik
++         kaleidoscope) untuk pola dengan batas kata atau baris, atau eksplorasi yang melewati
++         `Subsumption.maxStates`; dan oleh `Regex#re2` milik kaleidoscope, yang mengurai sebuah
++         regex untuk mesin ini sambil menandainya ulang.
+
+% 2 1 0 11049fa13392726b0e0784976e02d970
+
+% 3 1 0 0db0405c83d6cc991f760a60b4bb428e
+
+% 0 1 0 0483013d33748f6811bc39a224aadaf7
+
+% 1 1 0 1214283a9bbc83d91470efafaaf610e9
+
+@ 0 1 0 05ab83ddbca06d870644534ed2a5ee20
++     entry .Reason   mengapa sebuah pola ditolak, sebagai salah satu dari dua puluh satu case bernomor
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 2 0 04cfeb5096710fe11cba485d6ba3f0da
++           `number` setiap case adalah sub-nomor galat itu. Case 11 hingga 16 adalah konstruksi
++           yang ditinggalkan RE2, dan 17 hingga 19 adalah batas; sisanya adalah kesalahan
++           struktural:
+
+% 0 1 0 01eaeca5798d1a3b02d48ba44beec41c
+
+% 0 1 0 01d268914a0d3e2d01fb4fa702406f38
+
+@ 0 3 0 075c8938c15f40a10e73d11963c54606
++           column  Kode
++           column  Pesan
++           column  Catatan
+
+% 0 1 0 0dbd608b927438ed1052771639ddeb10
+
+@ 0 2 0 1ece6f28827fd0bd03a844d891e8a6b8
++           row  `NotInGroup`  2  _a closing parenthesis was found without a corresponding opening parenthesis_  `)` yang tersasar
++           row  `UnexpectedChar`  3  _an unexpected character was found_  kuantifier yang salah tempat atau pengulangan yang cacat
+
+% 0 1 0 0c6b3bc1475dad3e0129c98fbfaa22e0
+
+% 0 1 0 04db4ba7ac9d7d9d1ad60e57cf750d90
+
+% 0 1 0 05e62773619e333f1af1c40e8fe4d7bf
+
+% 0 1 0 1e00e4df3df3b3a5198a2ff42ca7f983
+
+% 0 1 0 1c3016cd07456abe164ef5cec774022c
+
+@ 0 1 0 0afb260550bef2be10a9ab0c4d8084e1
++           row  `InvalidEscape`  9  _the escape sequence is not valid_  huruf yang di-escape tanpa makna, atau bentuk `\x` yang buruk
+
+% 0 1 0 1bec5736c562a99d1d699955ae500a3f
+
+% 0 1 0 0661484c219229a8003f2583d887f94b
+
+% 0 1 0 1468ff2e860244300977343cfe963128
+
+% 0 1 0 054d95a8f533ca111b5c4e12b427c55d
+
+% 0 1 0 1129704098cf0bc611cd78d5dc49ef36
+
+@ 0 5 0 1d3195ef487ad50018c57c8733591885
++           row  `UnsupportedGroup`  15  _the group syntax is not supported_  `(?P` yang tidak diikuti `<`
++           row  `Flag`  16  _inline flags are not supported_  huruf flag selain `i`, `m`, `s`, atau `U`
++           row  `RepetitionTooLarge`  17  _the number of repetitions exceeds the limit of 1000_  jumlah di atas `Motif.maxRepetition`, atau program di atas `Motif.Program.maxOps`
++           row  `BudgetExceeded`  18  _the analysis exceeded its computation budget_  analisis penyertaan yang melewati `Subsumption.maxStates`
++           row  `Unverifiable`  19  _the pattern contains constructs which the analysis cannot verify_  pertanyaan penyertaan tentang pola dengan batas kata atau baris
+
+% 0 1 0 1861a6dfe59bf5f30ef06f4d0bdd08b0
+
+% 0 1 0 17acb28af431b1fa038f134c5fca3ffd
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
+
+@ 0 17 0 1ffc1aa9bfb784d1027f82f622ec5f6f
++       entry .communicable   menampilkan setiap alasan sebagai pesan: _backreferences are not part of RE2 syntax_, …
++       entry #number   nomor alasan, 1 hingga 21, yang merupakan sub-nomor dari `Motif.Error`-nya
++     entry #index   offset di dalam pola tempat kesalahan ditemukan; 0 untuk kegagalan analisis
++     entry #reason   `Motif.Error.Reason`
++   entry #pattern   pola sebagaimana diurai
++   entry #node   pohon struktural, sebuah `Motif.Node`; `Node.Empty` untuk motif yang di-staging pada waktu kompilasi
++   entry #captures   jumlah grup penangkap
++   entry #program   `Program` hasil kompilasi yang dijalankan Pike VM
++   entry #matches   apakah seluruh input cocok
++       Uji atas seluruh input, ter-anchor di kedua ujung: `Motif.parse(t"abc").matches(t"xabcx")`
++       bernilai false. Menerima input apa pun yang memiliki `Symbolizer`; `Text` disediakan.
++       Linear terhadap input.
++   entry #seek   interval kecocokan paling kiri pada atau setelah `start`, atau `Unset`
++       Paling-kiri-pertama: kecocokan yang akan ditemukan pertama kali oleh mesin backtracking.
++       `start` adalah sebuah `Ordinal`, secara default `Prim`, dan `Interval`-nya berbasis nol
++       atas unit UTF-16. Pola yang harus diawali sebuah literal dicari dengan melompat di antara
++       kemunculan literal itu (`Program#prefix`), dan pola yang harus diawali suatu kelas simbol
++       dicari dengan memindai simbol semacam itu; pola nullable cocok secara kosong pada `start`.
+
+% 2 1 0 0d4544e0c0e06fa9130912721c0a2e19
+
+% 3 1 0 1dad5799a5d0f3b71eb34e9f4145bb28
+
+% 4 1 0 0d7bc01f85e229940320821c44594079
+
+% 0 1 0 0f700c0c300ab9890b0e98591ae5e899
+
+% 0 1 0 168d546d0780109a0647c8b9d6ec730e
+
+% 1 1 0 00f1ee6ea97f33641b8b3c95b6321a23
+
+@ 0 5 0 1210a9f201e2dfd21fd40c7cbb1cffc5
++   entry #search   setiap kecocokan pada atau setelah `start`, sebagai `Chain` interval yang dibangun secara malas
++       Setiap pencarian dilanjutkan pada akhir kecocokan sebelumnya, atau satu posisi setelahnya
++       jika kecocokan itu kosong, sehingga `a*` atas `ab` menghasilkan interval 0–1, 1–1, dan
++       2–2. `Regex#search` milik kaleidoscope pada `Regex in Re2` berbeda karena melanjutkan
++       satu posisi setelah akhir setiap kecocokan, agar sesuai dengan `java.util.regex`.
+
+% 2 1 0 14f3e641ca2402240f96beaf7b6e4cca
+
+% 3 1 0 048403be1b8ccdb40e292b5359eafc25
+
+% 4 1 0 09b5af39d5f4e10a1cb84a72404a8c8b
+
+% 0 1 0 1ef322299d71a67408985454260f3fab
+
+% 0 1 0 17890b4b30f5961a10b42fa945c9845a
+
+% 1 1 0 0c8615a002720044169bcd1b2aeb9414
+
+@ 0 8 0 088d9de641ca59230a710ed9b6a921cb
++   entry #subsumes   apakah motif ini mencocokkan setiap input yang dicocokkan motif lain, atau setiap input yang dicocokkan semua motif dalam sebuah list
++       `motif.subsumes(that)` memutuskan `L(that) ⊆ L(this)`; `motif.subsumes(those)` memutuskan
++       `L(⋂those) ⊆ L(this)`, penyertaan input yang dicocokkan oleh *semua* motif dalam sebuah
++       list sekaligus, yang tidak dapat diungkapkan oleh satu pola RE2 pun (RE2 tidak memiliki
++       operator irisan) dan yang salah dijawab oleh pemeriksaan berpasangan. Keduanya adalah
++       `Subsumption.subsumes` atas program hasil kompilasi, dan memunculkan `Motif.Error` untuk
++       batas kata atau baris dalam pola mana pun (`Unverifiable`) atau pasangan yang
++       menghabiskan anggaran (`BudgetExceeded`). Pola yang ekuivalen saling men-subsume,
++       sehingga dua pemeriksaan memutuskan ekuivalensi.
+
+% 2 1 0 137c4a3486a1c0630c5c719ef0f8f437
+
+% 3 1 0 18c2914225019a440f5b20056dbd08f7
+
+% 4 1 0 0204d68a603630f00f7dfaf53bd5e53f
+
+% 0 1 0 00bde870845fdb5e0a3290d7ef9f8ebd
+
+% 0 1 0 0e11b8ab513adf0c1b52e65f7e1daf76
+
+% 0 1 0 142642c374ee9635089915b9d5399804
+
+% 0 1 0 1d37c0486d2b0e2316f287193e1cd396
+
+% 0 1 0 1568f680644b4b9a19a49305e1f53fc9
+
+% 0 1 0 1d9ef17f845f09e80dd2e3f42d3cd2b7
+
+% 1 1 0 1b95c51dfd6ba8931f4180154bac3fec
+
+@ 0 4 0 1708a28c47b05feb0a1104912386b50a
++   entry #intersects   apakah ada input yang cocok dengan motif ini sekaligus motif lain
++       `Subsumption.intersects` atas kedua program: pertanyaan keterjangkauan polinomial, tidak
++       seperti `#subsumes`. Dua pola nullable beririsan pada input kosong. Memunculkan
++       `Motif.Error` untuk batas kata atau baris di salah satunya.
+
+% 2 1 0 06cf3d650b6f01c6181bf950491ad8bd
+
+% 3 1 0 1d8ddbb1e44133920bc154eaeab364e2
+
+% 4 1 0 1dcde43e6d8161b610f89fc46154887e
+
+% 0 1 0 0d3d9151e64b0a70022671434fad695b
+
+% 0 1 0 0672453af2523de00db40f08368a5f41
+
+% 1 1 0 1ecccf02ee621dc417aaa85c83d8ea61
+
+@ 0 4 0 1f82eb2a8c03b8c208a0dbed9c0b68ea
++   entry #groups   apa yang dicocokkan setiap grup penangkap dalam kecocokan seluruh input, dalam urutan grup
++       `Optional[List[Optional[Interval]]]`: `Unset` jika input tidak cocok, dan di dalam list,
++       `Unset` untuk grup yang tidak ikut dalam iterasi apa pun. Grup yang diulang mencatat
++       iterasi terakhirnya; grup rakus menangkap sebanyak mungkin dan grup enggan sesedikit
++       mungkin.
+
+% 2 1 0 1c52d24b97392fbb0fdb39badd3974b1
+
+% 3 1 0 0ec68399e22b4de50b81b0cf82353e23
+
+% 4 1 0 0aa264f9c719c9c205e04cff3789e074
+
+% 0 1 0 11fa89adc119d4b613240df335cceab1
+
+% 0 1 0 01df58a78f05353d033f6fa7f109d7d8
+
+% 1 1 0 1944e17512f90cf21485a4d0cae33d2c
+
+@ 0 9 0 138a991615504caa0fef40da64bb3e3e
++   entry #spans   seperti `#groups`, dengan seluruh kecocokan pada indeks 0, dan secara opsional tanpa anchor mulai dari `start`
++       Dengan `anchored` bernilai true (default), seluruh input harus cocok; dengan false,
++       kecocokan paling kiri dari `start` yang dilaporkan, sebagaimana ditemukan `#seek`.
++   entry #slots   array slot capture mentah dari sebuah kecocokan: batas grup `n` pada `2n` dan `2n + 1`
++       Slot thread pemenang sebagai `Array[Int]`, dengan seluruh kecocokan pada 0 dan 1 dan `-1`
++       untuk slot yang tidak dicapai thread mana pun; `Unset` jika tidak ada kecocokan. Ia ada di
++       samping `#spans` karena sebuah `Interval` tidak dapat mencatat *posisi* kecocokan kosong,
++       yang dibutuhkan pemanggil yang menelusuri kecocokan berulang. `anchored` bernilai false
++       mencari dari `start` alih-alih mensyaratkan seluruh input.
+
+@ 0 1 0 0e96103ccb380d5202e533618c6f9478
++   entry .Program   pola yang dikompilasi menjadi array instruksi datar, untuk Pike VM dan analisis penyertaan
+
+% 1 1 0 1621b2c671ca647507cc709bf33bdf7c
+
+@ 0 6 0 16214606bb41027c10ee8a3f86765107
++         Sebuah `Program` adalah `#ops` sebuah pola sebagai array `Program.Op`, dengan grup
++         capture `n` mencatat batasnya di slot `2n` dan `2n + 1` dan seluruh kecocokan di slot 0
++         dan 1, sehingga `#slots` adalah `2 × (captures + 1)`. `.compile` membangunnya dari
++         `Motif.Node`, dan `Motif#program` menyimpannya; `Pike.run` mengeksekusinya dan
++         `Subsumption` menganalisisnya. `#nullable`, `#firstBounds`, dan `#prefix` yang dihitung
++         secara malas adalah yang memungkinkan pencarian tanpa anchor melewati posisi-posisi
++         yang tidak mungkin menjadi awal kecocokan.
+
+% 1 1 0 11a36b717fcf0dea10ef716e6d325fbb
+
+% 0 1 0 08c5b9c39794f37d0d37aa799129316a
+
+@ 0 30 0 1b2ad6c35958e53814c63748ebdcf29b
++     entry .compile   mengompilasi pohon node menjadi program, dengan memunculkan `Motif.Error` jika program itu tumbuh melewati `.maxOps`
++         Mengeluarkan satu op `Symbol` per literal atau kelas, `Split` untuk alternasi dan
++         pengulangan (cabang yang diutamakan lebih dulu, yang merupakan cara sifat rakus dan
++         enggan dikodekan), `Jump` untuk loop, `Save` di sekitar grup penangkap, `Test` untuk
++         anchor, dan `Accept` terakhir. Pengulangan terbatas `{n,m}` diekspansi, sehingga
++         pengulangan terbatas yang bersarang tumbuh secara geometris; setelah melewati `maxOps`
++         op, kompilasi memunculkan `Motif.Error.Reason.RepetitionTooLarge`.
++     entry .maxOps   batas atas panjang program: 100000 op
++     entry .Op   satu instruksi: `Symbol`, `Split`, `Jump`, `Save`, `Test`, atau `Accept`
++         `Symbol(bounds, next)` mengonsumsi satu simbol di dalam batas berselang-seling
++         `lo, hi, lo, hi, …` (sebuah `Ranges` yang diratakan untuk pemindaian tanpa alokasi) dan
++         melanjutkan di `next`; `Split(preferred, alternate)` mencabangkan sebuah thread, dengan
++         mengutamakan yang pertama; `Jump(target)` melanjutkan di tempat lain; `Save(slot, next)`
++         mencatat posisi saat ini di slot capture; `Test(anchor, next)` lolos hanya di tempat
++         `Motif.Node.Anchor` berlaku; `Accept` mengakhiri sebuah kecocokan. Hanya `Symbol` yang
++         mengonsumsi input; sisanya diikuti tanpa biaya dalam ε-closure milik VM.
++     entry #ops   instruksi-instruksi, diindeks menurut program counter
++     entry #slots   jumlah slot capture: dua per grup, ditambah dua untuk seluruh kecocokan
++     entry #captures   jumlah grup penangkap
++     entry #entry   program counter tempat eksekusi dimulai: 0
++     entry #nullable   apakah sebuah kecocokan boleh tidak mengonsumsi apa pun, yang berarti tidak ada posisi yang dapat dilewati saat mencari
++     entry #firstBounds   batas berselang-seling dari setiap simbol yang dapat mengawali sebuah kecocokan, digabungkan
++         Kosong jika tidak ada simbol yang dapat mengawali kecocokan. Pencarian tanpa anchor atas
++         pola tanpa prefiks literal memindai simbol di dalam batas ini sebelum memulai thread.
++     entry #prefix   literal terpanjang yang harus mengawali setiap kecocokan, atau teks kosong
++         Dibatasi 32 unit UTF-16, dan kosong jika op pengonsumsi pertama bukan satu simbol unik.
++         Pencarian tanpa anchor melompat di antara kemunculannya dengan `Symbolizer#find`, yang
++         untuk `Text` adalah `String.indexOf`, alih-alih melangkah melalui setiap posisi.
++   entry .Ranges   himpunan simbol sebagai deret code point yang terurut dan saling lepas: bentuk yang diambil setiap kelas karakter
+
+% 1 1 0 0b10706c7b9020781eb9f8df68edd836
+
+@ 0 6 0 18ba5e8e65e80c610796c2a9ca8ae1bd
++         Sebuah `Ranges` menyimpan `#spans`-nya sebagai list batas inklusif yang berselang-seling,
++         `lo :: hi :: lo :: hi :: …`, terurut, saling lepas, dan tidak pernah bersebelahan,
++         sehingga dua himpunan sama tepat ketika rentangnya sama. Konstruktornya privat;
++         `.apply`, `.point`, `.empty`, dan kelas-kelas bernama membangun himpunan yang
++         dinormalisasi, dan `#union`, `#negate`, `#intersect`, serta `#folded` mempertahankan
++         invarian itu. Simbol adalah anggota alfabet terurut yang dikodekan sebagai `Int`, yang
++         saat ini berupa code point Unicode hingga `.maxSymbol`.
+
+% 2 1 0 098db9929ceac719015cc7e79c477e85
+
+% 3 1 0 034a68e9e85023190e13839279ae0e5f
+
+% 0 1 0 16664aac82dbcac41fb8be1ecfa86284
+
+% 0 1 0 0b477e35de0aa03c04d6713accc85ec1
+
+% 0 1 0 060a4cbea73abc71086f0e579c4d03e0
+
+% 0 1 0 1a2aadf9b2f82cb51f0ee7ae1b9fa6b1
+
+% 0 1 0 11ccd510f51dec37174dd15c05206f88
+
+% 0 1 0 12ff04ca2fb232e21e2f3561bd64cab0
+
+% 1 1 0 018ba37588e1c941164874dc04749887
+
+@ 0 2 0 1193a59fa51825141b8e9194c6a6e249
++         Parser me-resolve setiap bentuk kelas menjadi `Ranges`, sehingga
++         `Motif.parse(t"[a-cd-f]").node` adalah `Klass(Ranges('a', 'f'))`, dengan deret yang
++         bersebelahan digabungkan.
+
+% 1 1 0 0e1fa9c91bbb895f018f5823215afc8c
+
+@ 0 18 0 0fd1b65c20386ea707f3c817bb619bb8
++     entry .maxSymbol   simbol terbesar dalam domain code point Unicode: `0x10ffff`
++         Batas atas yang menjadi acuan komplemen `#negate`. Domain simbol lain mana pun lebih
++         kecil, sehingga ini adalah batas universal yang aman.
++     entry .empty   himpunan tanpa simbol
++     entry .apply   `Ranges(lo, hi)`: deret inklusif dari `lo` hingga `hi`
++     entry .point   `Ranges.point(symbol)`: himpunan berisi satu simbol
++     entry .digit   `\d`: digit ASCII `0`–`9`
++         Kelas perl milik RE2 hanya ASCII, begitu pula `.word` dan `.space`.
++     entry .word   `\w`: huruf ASCII, digit, dan `_`
++     entry .space   `\s`: tab, baris baru, tab vertikal, form feed, carriage return, dan spasi
++     entry .any   `.`: setiap code point kecuali baris baru
++         Di bawah flag `s`, `.` justru adalah `.anySymbol`.
++     entry .anySymbol   setiap code point: `\p{Any}`, dan `.` di bawah flag `s`
++     entry .where   setiap simbol yang diterima sebuah predikat, sebagai deret yang digabungkan
++         Memindai seluruh domain code point sekali, yang merupakan cara kelas-kelas Unicode dibuat
++         eksak tanpa salinan kedua basis data Unicode: tabel `Character` milik JDK sendiri yang
++         menjawab predikat itu. Satu lintasan per kelas yang berbeda, yang dimemoisasi oleh
++         `.unicode`.
++     entry .posix   kelas-kelas POSIX dari `[[:name:]]`, menurut nama, semuanya hanya ASCII
+
+% 0 1 0 1d3e69d0ac70cfea011da5218b4bcc4e
+
+@ 0 19 0 1f777df5507e5fad1c43c01c896a8e87
++         `punct`, `space`, `upper`, `word`, dan `xdigit`, sebagai `Map[String, Ranges]`; nama
++         yang tidak ada menjadi `Motif.Error.Reason.InvalidPosixClass` saat diurai.
++     entry .unicode   kategori umum atau skrip Unicode menurut nama yang dipakai `\p{…}`, atau `Unset`
++         `Any` adalah seluruh domain; kategori dua huruf seperti `Lu` atau `Nd` dicocokkan secara
++         eksak; grup satu huruf seperti `L` adalah gabungan subkategorinya, sebagaimana
++         didefinisikan RE2; dan nama lain dicoba sebagai skrip, `Greek` atau `Han`. Hasilnya
++         dimemoisasi, karena setiap kelas membutuhkan satu lintasan atas domain. Nama yang tidak
++         dikenal menjadi `Motif.Error.Reason.UnknownUnicodeClass` saat diurai.
++     entry #spans   batas inklusif yang berselang-seling, `lo :: hi :: lo :: hi :: …`
++     entry #vacant   apakah himpunan itu kosong
++     entry #contains   apakah sebuah simbol ada di dalam himpunan
++     entry #union   simbol-simbol di salah satu himpunan, digabungkan
++     entry #negate   simbol-simbol yang tidak ada di himpunan, hingga `max` (secara default `Ranges.maxSymbol`)
++     entry #intersect   simbol-simbol yang ada di kedua himpunan
++     entry #folded   closure himpunan di bawah case folding sederhana, sebagaimana didefinisikan flag `i`
++         Orbit folding tidak selalu berupa pasangan — `K`, `k`, dan tanda Kelvin di-fold bersama —
++         sehingga closure dihitung atas orbit alih-alih dengan memetakan setiap simbol ke atas dan
++         ke bawah. Hanya code point yang memiliki variasi huruf besar-kecil yang diperiksa,
++         sehingga biayanya sebanding dengan jumlahnya, bukan dengan ukuran himpunan.
+
+@ 0 1 0 1708042325488d8d0956d3aaee6e24f1
++ entry .Pike   mesin virtual yang menjalankan sebuah `Program` atas input dalam waktu linear
+
+% 1 1 0 02f813c8c5a1f44206eaedcb0411da52
+
+@ 0 7 0 10af1e65c95fda2419a91589490fcd63
++       Pike VM menyimulasikan automaton secara breadth-first: pada setiap posisi input ia
++       menyimpan list thread yang diurutkan menurut prioritas, satu per program counter,
++       memajukan setiap thread melewati simbol itu sekaligus, dan tidak pernah melakukan
++       backtracking. Setiap program counter bergabung ke list thread sebuah posisi paling banyak
++       sekali, sehingga sebuah eksekusi paling banyak memakan panjang input dikali panjang
++       program, apa pun polanya, yang merupakan jaminan yang menjadi landasan seluruh pustaka.
++       Urutan thread adalah urutan preferensi, sehingga thread pertama yang menerima adalah
++       kecocokan yang akan ditemukan pertama kali oleh mesin backtracking, dengan batas capture
++       yang sama.
+
+% 1 1 0 1599e6c900928d0f033abaa1a547e3c4
+
+% 1 1 0 07fc889f22c4dee617b8d635fed7bb23
+
+@ 0 8 0 1c5a3496d2b8be260a135ee4542ea078
++   entry .run   menjalankan program dari offset UTF-16, dengan mengembalikan slot capture thread pemenang atau `Unset`
++       `Pike.run(program, input, start, anchoredStart, anchoredEnd)`, atas input apa pun yang
++       memiliki `Symbolizer`. Dengan `anchoredStart` bernilai false, sebuah thread baru
++       berprioritas terendah bergabung di setiap posisi hingga kecocokan ditemukan — semantik
++       `seek` paling-kiri-pertama — dan posisi yang tidak mungkin menjadi awal kecocokan
++       dilewati melalui `Motif.Program#prefix` atau `Motif.Program#firstBounds`; dengan
++       `anchoredEnd` bernilai true, kecocokan harus mencapai akhir input. Slot-slotnya adalah
++       `Array[Int]` dengan `-1` di tempat tidak ada thread yang menyimpan posisi. `Motif#matches`,
++       `#seek`, `#search`, dan `#slots` adalah pemanggil yang lazim.
+
+@ 0 1 0 12ace39a58a502f114e06e6d88842444
++ entry .Subsumption   memutuskan penyertaan dan irisan bahasa dari program-program hasil kompilasi
+
+% 1 1 0 05e2fca2c0db1577027411265afe0d3f
+
+@ 0 8 0 1b2603b19ecce2301c8db2b1661c984e
++       Dua pertanyaan yang tidak dapat dijawab mesin backtracking, yang dapat diputuskan di sini
++       karena pola RE2 adalah bahasa reguler: `.subsumes`, apakah setiap input yang dicocokkan
++       satu program juga dicocokkan program lain (eksponensial pada kasus terburuk: program
++       penutup dideterminisasi sambil berjalan, sehingga eksplorasinya dianggarkan oleh
++       `.maxStates`), dan `.intersects`, apakah ada input yang dicocokkan keduanya (polinomial).
++       `Motif#subsumes`, `Motif#intersects`, serta `Regex#subsumes` dan `Regex#intersects` milik
++       kaleidoscope adalah cara lazim untuk menanyakannya. Batas kata dan baris bergantung pada
++       konteks dengan cara yang tidak dimodelkan oleh analisis ini, sehingga program yang
++       memuat salah satunya memunculkan `Motif.Error.Reason.Unverifiable`.
+
+% 1 1 0 0f5a471778a43182172894f29cb3d647
+
+% 1 1 0 111002e0e861d1011d9ca12132e04e30
+
+@ 0 12 0 04826fadd4692fa803fc43980c380272
++   entry .maxStates   anggaran state yang dijelajahi: 100000, yang jika dilewati membuat `.subsumes` memunculkan `BudgetExceeded`
++   entry .subsumes   apakah setiap input yang dicocokkan satu program, atau oleh semua program dalam sebuah list, dicocokkan oleh penutupnya
++       `Subsumption.subsumes(first, second)` memutuskan `L(second) ⊆ L(first)`;
++       `Subsumption.subsumes(cover, candidates)` memutuskan `L(⋂candidates) ⊆ L(cover)`:
++       setiap kandidat dijelajahi program counter demi program counter sementara penutupnya
++       dideterminisasi, dan penyertaan gagal pada state terjangkau yang diterima setiap
++       kandidat tetapi tidak diterima penutupnya. List kandidat yang kosong menjawab `false`,
++       gagal secara tertutup, alih-alih memutuskan apakah penutupnya mencocokkan segalanya.
++       Memunculkan `Motif.Error` untuk `Unverifiable` atau `BudgetExceeded`.
++   entry .intersects   apakah ada input yang dicocokkan oleh kedua program
++       Keterjangkauan, dalam hasil kali kedua automaton, sebuah titik tempat keduanya menerima.
++       Memunculkan `Motif.Error` untuk `Unverifiable` atau `BudgetExceeded`.
+
+@ 0 1 0 192e139c74be97fd1f927693a1ba9451
++ entry .Symbolizer   cara sebuah input dibaca sebagai simbol-simbol berurutan yang dikodekan sebagai `Int`, agar program dapat berjalan di atasnya
+
+% 1 1 0 131863d3c37729fe00d5cd7e29b8e6bd
+
+@ 0 7 0 0bd06c363ce6f1760c64da8ef6d8476f
++       Sebuah typeclass, `input is Symbolizer`, yang mendekode input menjadi simbol-simbol yang
++       dikonsumsi `Motif.Program`: `#length`-nya, `#symbol` pada offset UTF-16, offset simbol
++       `#next`, simbol `#before` sebuah offset, apakah sebuah simbol adalah karakter `#word`, dan
++       `#find`, yang menemukan literal untuk mempercepat pencarian. Representasi program tidak
++       bergantung pada hal lain apa pun tentang input, sehingga domain byte UTF-8, untuk
++       pencocokan streaming atau native, dapat ditambahkan tanpa mengubah `Motif.Program` atau
++       `Pike`. `.text` adalah satu-satunya instans yang disediakan, atas `Text` sebagai code point
++       Unicode, dalam cakupan implisit.
+
+% 0 1 0 06a3482c0d7db7ec0577c7feb5e48d30
+
+@ 0 10 0 0593113c319c728607deda3f77374088
++   entry .text   `Text is Symbolizer`: code point Unicode atas teks UTF-16
++       `codePointAt` dan `codePointBefore`, sehingga karakter astral adalah satu simbol; `find`
++       adalah `String.indexOf`, yang diintrinsifikasi JVM menjadi pemindaian tervektorisasi.
++   entry #Self   tipe input
++   entry #length   panjang input dalam offset
++   entry #symbol   simbol pada sebuah offset
++   entry #next   offset setelah simbol pada sebuah offset
++   entry #before   simbol yang berakhir pada sebuah offset
++   entry #word   apakah sebuah simbol adalah karakter kata (`\w`, ASCII), untuk `\b` dan `\B`
++   entry #find   offset kemunculan pertama sebuah literal pada atau setelah `from`, atau negatif jika tidak ada
+
+@ 0 1 0 0f3fdf6dcf0abbf10bd64ecbcb60cfa5
++ entry .Fsa   pencocok seluruh input yang dihasilkan saat kode dikompilasi: automaton statis untuk satu pola
+
+% 1 1 0 005bdaba259950b80c8d635ead3151b1
+
+@ 0 8 0 1400f26c67fbf1db0367d5cbccf294d7
++       Sebuah `Fsa` membungkus `#test` dari `Text` ke `Boolean`, yang dihasilkan melalui
++       konstruksi subset untuk literal `r"…"` tanpa capture di bawah `regexBackends.re2`: tabel
++       transisi padat atas kelas-kelas simbol pola, yang dijalankan oleh loop tanpa alokasi yang
++       tidak melakukan backtracking maupun melacak thread. Ia adalah wadah bernama alih-alih tipe
++       fungsi telanjang agar konsumen yang menjalani pemeriksaan capture dapat membawanya melalui
++       kode ber-quote. Generator menolak — dan literal itu kembali ke `Motif.Program` hasil
++       staging-nya — untuk pola dengan batas kata atau baris, atau pola yang automatonnya
++       melebihi 512 state. Sebuah program tidak membangunnya secara manual.
+
+% 0 1 0 0490c245d46a921d14849afbd7cd88dd
+
+@ 0 5 0 10c1ed0ec104f8e0197a691349c7b18b
++   entry .of   pencocok untuk sebuah pola, dibangun paling banyak sekali
++       `Fsa.of(key)(fsa)`: `fsa` bersifat by-name dan hanya dievaluasi saat `key` — literal
++       string pola itu — pertama kali terlihat, karena sebuah extractor dikonstruksi pada setiap
++       pencocokan.
++   entry #test   uji seluruh input yang dihasilkan
++   entry #matches   apakah seluruh teks cocok
+
+@ 0 1 0 0d6d73a683c4f693102942fde59bcb8b
++ entry .internal   staging motif dan program ke dalam kode hasil kompilasi, dan generator pencocok statis
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 4 0 0fb0b651419061f914bed7b56968a78d
++       Bukan untuk penggunaan langsung: given `ToExpr` yang memungkinkan makro `r"…"` milik
++       kaleidoscope men-splice sebuah `Motif` (sebagai panggilan `Motif.staged`), sebuah
++       `Motif.Program`, setiap `Motif.Program.Op`, dan setiap `Motif.Node.Anchor` ke dalam
++       extractor yang dikeluarkannya, serta `matcher`, yang mengompilasi program melalui
++       konstruksi subset menjadi `Fsa` yang dipakai literal tanpa capture.
+
+% 0 1 0 089aac5872cfd9120426d9f1d9567cd2
+
+% 0 1 0 16825a90dfe47cf40aa0c1f291873d09
+
+@ 0 7 0 1b6defa793eba4d90831ffb63f71ab12
++   entry .program   `ToExpr[Program]`: op-op sebagai literal array
++   entry .motif   `ToExpr[Motif]`: panggilan `Motif.staged(pattern, captures, program)`, di-cache menurut pola
++   entry .maxStates   batas automaton yang dihasilkan: 512 state, yang jika dilampaui membuat `.matcher` menolak
++   entry .matcher   menghasilkan ekspresi `Fsa` untuk sebuah program, atau `Unset`
++       Konstruksi subset menjadi tabel padat atas kelas-kelas ekuivalensi alfabet, dengan map
++       kelas berindeks langsung untuk ASCII dan pencarian biner di atasnya; `Unset` untuk
++       program dengan batas kata atau baris, atau program yang jumlah state-nya melebihi
++       `.maxStates`.

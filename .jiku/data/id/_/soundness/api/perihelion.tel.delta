@@ -1,0 +1,789 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 132bb41f85bb6a6e045576da68ac2626
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0c923f48569655030680da73dcdc8fb3
++ info   WebSocket: koneksi HTTP yang di-upgrade sebagai loop pesan bertipe, sebagai handler server dan sebagai klien
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 11 0 1a8ce956a70ba2e41f099b37468ca50a
++     _Perihelion_ berbicara dengan protokol WebSocket (RFC 6455) di kedua sisi koneksi. Di
++     **server**, sebuah handler scintillate mengembalikan `webSocket(initial)(handle)`: permintaan
++     di-upgrade dengan handshake `101 Switching Protocols`, dan koneksi menjadi mesin keadaan —
++     setiap pesan masuk didekode ke tipe pesan milik handler dan diteruskan ke `handle` bersama
++     keadaan saat ini, yang menjawab dengan sebuah `Control`: `Reply` untuk mengirim pesan dan
++     melanjutkan, `Continue` untuk menunggu tanpa suara, `Conclude` untuk mengirim pesan terakhir
++     lalu menutup, atau `Terminate` untuk langsung menutup. Di **klien**, sebuah `Websocket.Url`
++     (`ws://` atau `wss://`) adalah transport coaxial, sehingga `url.react(initial) { message => … }`
++     terhubung, melakukan handshake, dan menjalankan loop yang sama ke arah sebaliknya,
++     `url.exchange` membiarkan klien berbicara lebih dulu, dan `url.session` meminjamkan
++     `Websocket.Connection` yang hidup untuk pemakaian bebas.
+
+% 2 1 0 14a9db8bd66c8acc14b9bea12c4246ff
+
+% 3 1 0 1556b562dbe9b8e615d9c7a041ddafeb
+
+% 4 1 0 01805e9c4062e8f60bf416663d1141de
+
+% 5 1 0 099cd5ae59da604103ddab577af02d53
+
+% 1 1 0 0f10f48845cf5f3a0ff95c84f7617e49
+
+% 2 1 0 18da14192dee5d581d1a292548e03f9e
+
+% 3 1 0 187529a5da0ee20a19c92d590f917b26
+
+% 4 1 0 19476aed4f06d1ce0fe98b227333ed8c
+
+% 0 1 0 1d5e1a4fa6f0818802d7be243df390a3
+
+% 1 1 0 1bfa93eae20509af1227c391aea01fc4
+
+% 2 1 0 015a8ad26de56fb30c59f0a5e6f28aad
+
+% 3 1 0 07ebe7c5883ba8531ba5e9c0406acb5d
+
+% 4 1 0 178f86d904add64615fe46ffd0c812a6
+
+% 6 1 0 1a06e3e5afd1d52b1d6c68a5eba8a53a
+
+% 8 1 0 04a66ec93f178d9216bf9ef8e3c318ec
+
+% 0 1 0 0720d9ea1d5184400000e4513ad2860f
+
+% 0 1 0 104956e7a842c818046ba912fe996ab6
+
+% 0 1 0 00ede44a02af135806b8dbe602e703a7
+
+% 1 1 0 1e471ca9d9776c9a15940a2b48e06712
+
+@ 0 10 0 1499af827f0f55ad054138bbcf4d694d
++     Pesan-pesannya bertipe. `Message` mentah (frame `Text` atau `Binary`) adalah bentuk tanpa tipe;
++     tipe `Ingressive`/`Transmissible` coaxial apa pun seperti `Text` dibawa secara langsung; dan
++     `value over Json` (atau `over Tel`, atau format apa pun yang `Encodable in Text`) membawa sebuah
++     rekaman sebagai teks format itu dalam frame teks, melalui `overIngressive` dan
++     `overTransmissible`. Sisi-sisi tajam protokol — masking (klien melakukan masking, server tidak,
++     dan masing-masing sisi menolak kesalahan sisi lainnya), fragmentasi dan perakitan ulang,
++     `Ping`/`Pong`, validasi UTF-8 inkremental atas teks, kode penutupan — ditangani oleh `Reader`
++     dan `Channel` bersama, tidak pernah muncul di handler, dan sesuai dengan suite tes Autobahn.
++     Pelanggaran adalah sebuah `Websocket.Error` yang alasannya membawa kode penutupan yang dikirim
++     ke pihak lawan.
+
+@ 0 8 0 13923c98d586f3f911b1fcd453997ecd
++     Pustaka ini adalah satu komponen, `perihelion.core` (JVM), di atas server milik scintillate dan
++     socket milik coaxial. `Websocket.Masking`, `over`, `overIngressive`, `overTransmissible`,
++     `Websocket`, `webSocket`, dan `WsSessional` diekspor ke payung `soundness`. Tiga nama tidak
++     diekspor: `Message`, karena `Message` milik fulminate sudah memegang nama itu di payung (`import
++     perihelion.Websocket.Message`), serta given klien `wsClient` dan `wsSessional`, yang tipe
++     refinement beranotasi capture-nya akan hilang oleh penerus ekspor hasil sintesis (`import
++     perihelion.wsClient`, `import perihelion.wsSessional`). `Channel` dan `Reader` bersifat publik
++     di dalam paket tetapi tidak diekspor.
+
+% 0 1 0 0a9d023e7b04b8921b8c9dd6156648e3
+
+% 0 1 0 11ac59b705b277d400a35d384aab4b45
+
+% 0 1 0 012bed43bcaeca060cac55a54eb47237
+
+% 0 1 0 1896cd76afb12fde0fa44395e16fc8ae
+
+% 0 1 0 092b60bd3c85e512057f2b0dd81136f9
+
+@ 0 12 0 1e3785b3a10f25320d9e28d4802444e3
++ entry .webSocket   meng-upgrade permintaan yang sedang dilayani menjadi WebSocket, ditangani sebagai loop pesan yang berkeadaan
++     `webSocket(initial)(handle)` dipanggil di dalam handler scintillate, tempat sebuah
++     `Http.Request` (koneksinya) berada dalam konteks, dan mengembalikan `Websocket[message, state]`,
++     yang bersifat `Servable`: mengembalikannya dari handler mengirim handshake `101` dan koneksi
++     menjadi loop. `initial` adalah keadaan awal (bawaannya `()`), dan `handle` adalah fungsi konteks
++     `(state: state) ?=> message => Control[state]`: setiap pesan yang didekode diteruskan dengan
++     keadaan dalam konteks, dan `Control` yang dikembalikan menyatakan apa yang dikirim dan apa
++     keadaan berikutnya (`Unset` mempertahankan keadaan saat ini). Tipe pesan diinferensi dari
++     parameter handler, sehingga anotasinya diberikan di sana; handler yang membaca keadaannya
++     menamainya dengan parameter konteks eksplisit, `(count: Int) ?=> (message: Message) => …`,
++     karena parameter konteks yang disisipkan melalui konversi tidak memiliki nama.
+
+% 2 1 0 1e96894f68dde62d050ba9ce5bdab416
+
+% 1 1 0 0a47f914ed53260906bd03717b3d64ff
+
+@ 0 1 0 1704f4b53f1ef8e215573007c25d1f9f
++       label Gema pesan mentah
+
+% 1 1 0 0ff14f74d9442e12082f5d2b9e5ddad1
+
+% 2 1 0 192c4d6cff6a52870e60fdafb3ba8a5d
+
+% 3 1 0 1dd347e0b4a567010b82b758dc3151ce
+
+% 4 1 0 0074e3342253e71f003ceabfd2029844
+
+% 5 1 0 11c9f64289e5e22f1810b1dd676f3a31
+
+% 6 1 0 05e73fa26af4ce1102dc44090edcf5f5
+
+% 7 1 0 029904f52db9ba7a1b5196d29bd75972
+
+% 8 1 0 1f1f8b24cc5ae4cf1622345cbac27f0a
+
+% 10 1 0 1626643816d7ac751a536657b8dad6cb
+
+% 11 1 0 128b346aa780857a0d6c1d34bdbec689
+
+% 0 1 0 09ae018fe6f9bc1c00262ab0c28f3168
+
+% 0 1 0 17e82f5d9d17008c1c006a7a0591a6a3
+
+% 1 1 0 07db47cabc29fe76196b335aa29e39a8
+
+@ 0 1 0 003f130bfd2e04411af128d0c8a822f6
++       label Hitungan pesan, dialirkan sebagai keadaan
+
+% 1 1 0 133d0349330c24e00c750a646956a62b
+
+% 2 1 0 079319c79e70996b14bc2c562e462354
+
+% 3 1 0 185a8210923e06ac05f51adb0f25b0ec
+
+% 4 1 0 1834574b1aa764890e081eb389b458c6
+
+% 5 1 0 1cd8e77d128a556f07c074b73f99d56b
+
+% 6 1 0 1f270432dd55949204e961f236af99b9
+
+% 7 1 0 110fbe0a78f9e9f411723551ee9ef333
+
+% 8 1 0 1450046b2c9cfdcb146165c655440b22
+
+% 10 1 0 1c8fce0eba51ea3718b8e1c3a53a15d5
+
+% 11 1 0 1a510ece387f1eb31a16baee69053b03
+
+% 0 1 0 190f1b65d369248d11ab4d445577bbb1
+
+% 0 1 0 0285570f5b648e23116ad9b5e88c2e19
+
+% 1 1 0 0be67d2de57757f90154d75aa90aa76d
+
+@ 0 1 0 1d26139a8867557e09c5ac6fc25c883d
++       label Pesan bertipe melalui JSON, dan penutupan setelah pesan kesepuluh
+
+% 1 1 0 0d09bc33998df24e00ba523b9f21423a
+
+% 2 1 0 0391d0cbe956bfe71dacfd6718a4bb07
+
+% 1 1 0 02f9133e32e33ef50a86ff900d15e009
+
+% 2 1 0 1a61e3b90ac8534d1ff6138089a0b7de
+
+% 3 1 0 06ff3cd12fd31a3e0640e265eccb0618
+
+% 4 1 0 0308d532679d6b951c207f2426e56a10
+
+% 5 1 0 0a1d6895194489581d1557eb782ff217
+
+% 0 1 0 16d36e63e38a71cf1a67a289145a770d
+
+% 0 1 0 03214a9eeeaf913115b5b1a17c3cf419
+
+% 0 1 0 10129a26846d36790c11befb6781a581
+
+% 0 1 0 05d56be7634328310857c5007450e233
+
+% 0 1 0 0cdffacd1abfd7bc098823410d964616
+
+% 2 1 0 1bc8aea50a9581d01a6af71b7b896d81
+
+% 3 1 0 16267895b137474b19caaf14dde0beca
+
+% 0 1 0 16821d6a062e7a111aba588c9a19227a
+
+% 0 1 0 177f7198d5a2efc01f10ff1353f86903
+
+% 0 1 0 0ad3a464d1f7d7441c9d22dd0dc686c8
+
+% 1 1 0 0fe134fdaab1b269070280cbafb47c62
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 10 0 0ab2a1366996c5bc01cd501f078b52fb
++     Tipe pesan harus `Ingressive`: `Message` mentah (didekode secara identitas, sehingga handler
++     melihat apakah sebuah frame berupa teks atau biner), `Text` atau `Data` melalui instans milik
++     coaxial sendiri, atau `value over format` melalui `overIngressive`, yang membutuhkan `Decodable
++     in Text` milik format (milik `Json` membutuhkan given `formatting` dan `textSanitizers`),
++     `Decodable in format` milik nilai, sebuah `Charset`, dan sebuah `Tactic[Hazard]` (seperti
++     `strategies.throwUnsafely`). `Reply` atau `Conclude` menerima nilai `Transmissible` apa pun,
++     yang diserialisasi menjadi satu frame utuh. Handler berjalan pada tugasnya sendiri di bawah
++     `Monitor` dan `Probate` dalam cakupan; sebuah `Websocket.Error` di dalam loop menutup koneksi
++     dengan kode penutupan dari alasannya, dan `Close` dari pihak lawan mengakhirinya dengan tipe
++     keadaan awal sebagai hasil tugas.
+
+@ 0 1 0 1257611121a1d72a041b3ce60ced9cf2
++ entry .Websocket   WebSocket sisi server: respons handshake, kanalnya, dan tugas handler-nya
+
+% 1 1 0 0f5adb41861b83b41444a3071a40a041
+
+@ 0 8 0 08fc6848eab0a94114c7a0b952bcd31a
++       `Websocket[message, state]` adalah apa yang dikembalikan `webSocket`: nilai `Servable` yang
++       responsnya adalah handshake `101 Switching Protocols` — `Sec-WebSocket-Accept` yang dihitung
++       dari `Sec-WebSocket-Key` milik permintaan dan `.magic`, `Connection: Upgrade`, `Upgrade:
++       websocket` — dengan stream frame keluar sebagai body-nya, yang dipompa scintillate ke socket
++       selama koneksi berlangsung. Saat dikonstruksi, ia memulai `#task`, yang membaca frame dari
++       klien, merakitnya kembali menjadi pesan, mendekode masing-masing menjadi `message`, dan
++       menjalankan loop handler. Handler dapat menyimpan nilai ini sebelum mengembalikannya, untuk
++       mendorong pesan melalui `#channel` sebelum klien mengirim apa pun:
+
+% 2 1 0 1b95623c2c6dcd8f00ef08895ca8adc7
+
+% 3 1 0 1ca957080fcca3d411e10f8ddc96a80b
+
+% 4 1 0 0410b19376de0a0b1057cede599336d0
+
+% 5 1 0 0ea53b8ab6af1c091b1a80278830078c
+
+% 2 1 0 1f3740e9f8bf446a06d8a014827e08f1
+
+% 1 1 0 147c451fbb64a563180fed72b9c8b8dd
+
+% 2 1 0 0b2de5fe18b3637e169700403c80b6a2
+
+% 3 1 0 0c8600c4e787e5de156d692a197920ea
+
+% 4 1 0 1091d5c91f7a4d2f18637a8b86f3716e
+
+% 0 1 0 07aee3a963c81e41082d67adafd250ef
+
+% 2 1 0 1e8b62b807c19b281d160a97b2e9d558
+
+% 0 1 0 0e423d575fca47920401920097bdb49e
+
+% 0 1 0 1a72c4f461f9b50106aee49671d91870
+
+% 0 1 0 1c73668f2fd536661d12be36746a7943
+
+% 0 1 0 0a165248ebd96d43177b061fe011df16
+
+% 1 1 0 007e39fc3ac946321af1717ef647a365
+
+@ 0 6 0 0dc89300c132b98a160a6a622cc2e1b5
++       Konstruktornya menerima permintaan, keadaan awal, dekoder dari `Message` ke tipe milik
++       handler, dan handler-nya; `webSocket` membangun dekoder itu dan merupakan cara yang
++       dimaksudkan untuk membuatnya. Permintaan tanpa header `Sec-WebSocket-Key` adalah panic:
++       handler semestinya hanya meng-upgrade permintaan yang memang memintanya. Objek pendampingnya
++       menyimpan bagian-bagian protokol lainnya: `.Url` dan `.Connection` milik klien, `.Frame` di
++       tingkat transmisi, serta tipe `.Error` dan `.Event`.
+
+% 0 1 0 16c195590f87e3e306ba97313850a060
+
+% 1 1 0 0fcb3266317b8b9c0787a3c906648a50
+
+% 0 1 0 1331208fd70561a6086c895868d59c76
+
+% 0 1 0 1518e122d114c2500d43eecbc7c9f946
+
+@ 0 17 0 0b4c8b7b2a5eac8e1aaf2c29666c19e3
++   entry .magic   GUID yang ditambahkan RFC 6455 ke kunci, `258EAFA5-E914-47DA-95CA-C5AB0DC85B11`
++       `Sec-WebSocket-Accept` adalah Base64 dari SHA-1 atas `Sec-WebSocket-Key` milik klien yang
++       diikuti teks ini; server menghitungnya di `.servable` dan klien memeriksanya di `wsClient`.
++   entry .servable   melayani sebuah `Websocket` sebagai handshake `101` yang body-nya adalah stream frame keluar
++       Given yang memungkinkan handler mengembalikan sebuah `Websocket`. Body-nya bersifat `Flowing`,
++       dan sumbernya adalah satu-satunya endpoint pembaca milik kanal, yang dimaterialisasi tepat
++       satu kali oleh penulis respons milik server.
++   entry .Url   URL `ws://` atau `wss://`: `urticose.Url["ws" | "wss"]`
++       Didekode dari teks sebagaimana `Url` apa pun (`t"ws://localhost:8080/".as[Websocket.Url]`),
++       tanpa mesin skema khusus; port bawaannya `80` untuk `ws` dan `443` untuk `wss` bila authority
++       tidak menyebutkannya. Koneksi `wss://` dibuka melalui TLS lewat `SecureEndpoint` milik
++       coaxial, dikonfigurasi oleh given `Tls` dalam cakupan — secara bawaan penyimpanan kepercayaan
++       sistem dengan verifikasi hostname, atau `Tls(context, verify = false)` untuk server tes
++       bertanda tangan sendiri. Dengan `wsClient` dalam cakupan, URL ini adalah transport
++       `Duplexable`, sehingga `url.react`, `url.exchange`, dan (dengan `wsSessional`) `url.session`
++       berlaku padanya.
++   entry .Connection   koneksi klien yang hidup: pesan masuk yang sudah dirakit ulang, `send`, dan `close`
+
+% 1 1 0 1b9490961431a6440770d10b8d0282f1
+
+@ 0 5 0 1669897b3aff7ae3124e10a10f6d669e
++         Apa yang dihubungkan `wsClient` ke sebuah `Websocket.Url` dan apa yang dipinjamkan
++         `url.session`: handshake sudah selesai, sebuah daemon latar belakang memompa setiap frame
++         yang di-spool ke socket, dan stream masuk sudah dimajukan melewati `101`. `react` dan
++         `exchange` milik coaxial menjalankannya sebagai mesin keadaan; cakupan sesi memakai
++         `#messages`, `#send`, dan `#close` secara langsung.
+
+% 0 1 0 0af85d2d4584af9d12bb8605bb68e43c
+
+% 0 1 0 1df5341098744f941cc2cd12aa621758
+
+% 0 1 0 06815e163f7fc80707491a0170cb6846
+
+% 1 1 0 1e82e1081086f5830ac1bff309a1334e
+
+% 0 1 0 00920982337d627e01fe9c94d2198ebe
+
+% 0 1 0 0a2e252fedb67daa153c82ae9a1e2c86
+
+% 0 1 0 1cc3b0e519c77d4c1c98c05c46dfe672
+
+% 1 1 0 0ef91427fd5ba7ce1185a09ea5211102
+
+% 0 1 0 1483d7674d516abb1cf447f9b7b6208e
+
+% 0 1 0 031cb3caf20d802a1bfde3d303278fab
+
+% 0 1 0 00ed41fc23e6d82a10dec47c6ff8e153
+
+% 0 1 0 05a4be4afdfc5fd616c1ab116ec4c482
+
+% 0 1 0 14e2104f99484339197a71b252edb935
+
+% 0 1 0 1bdac8d8b52a79ac1a92ae12a7008c08
+
+% 1 1 0 0cb47c875281e80107dfbeea5c9f1a91
+
+@ 0 21 0 048d280938aa804814eb2369a0fe0852
++     entry #messages   pesan-pesan masuk, satu pesan utuh per elemen stream, sebagai byte
++         Menjalankan `Reader` bersama atas koneksi: `Ping` dijawab, `Pong` dibuang, fragmen dirakit
++         ulang, teks divalidasi sebagai UTF-8, dan `Close` dari pihak lawan mengakhiri stream. Setiap
++         elemen adalah payload sebuah pesan — byte UTF-8 dari pesan teks, atau byte pesan biner apa
++         adanya — dan batas chunk membingkai pesan. Membutuhkan `Tactic[Websocket.Error]` untuk
++         pelanggaran protokol.
++     entry #send   mengirim satu pesan, sebagai satu frame utuh, dengan masking di kanal
++         Stream-nya dikonsumsi dan dimemoisasi sebagai byte frame; `serialize` milik nilai
++         `Transmissible` menghasilkan stream persis seperti itu.
++     entry #close   mengirim frame penutupan `1000`, menghentikan pompa, dan menutup socket
++         Menunggu pompa selesai menulis apa yang sudah di-spool. Membutuhkan `Monitor`.
++   entry #key   `Sec-WebSocket-Key` milik klien, yang darinya kunci accept milik handshake dihitung
++   entry #channel   sisi keluar: `send` mendorong pesan ke klien, `close` mengakhiri koneksi
++       `Channel` yang dipakai loop handler untuk membalas. Handler dapat menyimpan `Websocket` dan
++       memanggil `channel.send(Message.Text(…))` sebelum mengembalikannya, untuk menyapa klien yang
++       belum berbicara; frame itu di-spool dan ditulis begitu `101` sudah dikirim.
++   entry #task   loop handler, yang berjalan sejak konstruksi; hasilnya adalah keadaan akhir
++       Selesai dengan keadaan yang terakhir dikembalikan handler ketika klien menutup atau handler
++       menyimpulkan atau menghentikan koneksi, atau dengan keadaan awal setelah sebuah
++       `Websocket.Error` menutup koneksi dengan kode penutupan dari alasannya.
++   entry .Error   dimunculkan ketika pihak lawan melanggar protokol, beserta kode penutupan yang dikirim
+
+% 1 1 0 1adec524b6ddd56b0b01a406d58f733a
+
+@ 0 7 0 06836fee2fc00dae0d25f54ca666fa58
++         Galat `↯/s.115.1`, dengan nomor alasan sebagai detailnya: _the WebSocket protocol was
++         violated because `reason`_. Dimunculkan oleh `Websocket.Frame.parse` dan `Reader` ketika
++         sebuah frame atau pesan melanggar RFC 6455, oleh `wsClient` ketika handshake gagal, dan
++         ketika koneksi terputus sebelum waktunya. Loop sisi server menangkapnya, menutup koneksi
++         dengan `reason.closeCode`, dan mengembalikan keadaan awal; klien melihatnya melalui
++         `Tactic[Websocket.Error]` miliknya.
++     entry .Reason   mengapa protokol dilanggar, masing-masing dengan kode penutupan RFC 6455-nya
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 1 0 10b3946ab7b638521079ee1765d1560d
++           Setiap case membawa kode penutupan RFC 6455 yang dikirim:
+
+% 0 1 0 01eaeca5798d1a3b02d48ba44beec41c
+
+% 0 1 0 01d268914a0d3e2d01fb4fa702406f38
+
+@ 0 14 0 1fea3b28cc6dbbca07da20222a9007ad
++           column  Kode
++           column  Pesan
++           column  Catatan
++           row  `Unmasked`  1  _the client sent an unmasked frame_  kode penutupan 1002
++           row  `BadOpcode(code)`  2  _the frame used the reserved opcode `code`_  kode penutupan 1002
++           row  `BadControl`  3  _a control frame was fragmented or exceeded 125 bytes_  kode penutupan 1002
++           row  `BadFragmentation`  4  _the message fragmentation was invalid_  kode penutupan 1002: frame data tiba selagi pesan terfragmentasi masih terbuka, atau sebuah lanjutan tidak memiliki apa pun untuk dilanjutkan
++           row  `TooLarge(size)`  5  _the frame payload of `size` bytes exceeded the limit_  kode penutupan 1009: payload melebihi 16 MiB
++           row  `InvalidText`  6  _a text frame contained invalid UTF-8_  kode penutupan 1007: juga alasan penutupan yang tidak valid
++           row  `ReservedBits`  7  _a reserved header bit (RSV1/2/3) was set_  kode penutupan 1002: tidak ada ekstensi yang dinegosiasikan
++           row  `BadClose`  8  _the close frame had a malformed payload or invalid code_  kode penutupan 1002: payload penutupan satu byte, atau kode penutupan yang tidak valid
++           row  `Masked`  9  _the server sent a masked frame_  kode penutupan 1002
++           row  `Handshake(detail)`  10  _the WebSocket handshake failed because `detail`_  kode penutupan 1002: URL tidak memiliki host, server tidak menjawab `101`, atau `Sec-WebSocket-Accept`-nya salah
++           row  `Truncated`  11  _the connection closed before the frame was complete_  kode penutupan 1006: byte koneksi berakhir di tengah frame
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
+
+@ 0 5 0 0cf314acb91d2b84115f28f042a165c7
++       entry #number   nomor alasan, yang merupakan nomor detail galat
++       entry #closeCode   kode penutupan RFC 6455 yang dikirim ke pihak lawan sebelum menutup
++     entry .communicable   menampilkan setiap alasan sebagai pesan
++     entry #reason   mengapa protokol dilanggar
++   entry .Event   apa yang dicatat sebuah koneksi ke log: pesan yang dikirim dan diterima, serta penutupan
+
+% 1 1 0 0abe8dbe6573fea417b25062eaf355f3
+
+@ 0 13 0 120a8bde4ceb98c11cd04801e063b0e6
++         Setiap `Event` diberi tag `Log.Network` dan `Log.Protocol`. `Sent` dicatat pada `fine` oleh
++         `Channel#send` dengan jumlah byte pesan, `Received` pada `fine` oleh loop server untuk
++         setiap pesan yang ditangani, dan `Closed` pada `info` oleh `Channel#close` dengan kode
++         penutupannya. Sebuah `Websocket.Event is Loggable` harus ada dalam cakupan di mana pun
++         `Channel#send` atau `Channel#close` dipanggil; `logging.silentLogging` membuang semuanya.
++     entry .communicable   menampilkan setiap peristiwa sebagai pesan
++     entry .Sent   sebuah pesan dikirim: _sent a `bytes`-byte websocket message_
++       entry #bytes   panjang pesan
++     entry .Received   sebuah pesan diterima: _received a `bytes`-byte websocket message_
++       entry #bytes   panjang pesan
++     entry .Closed   koneksi ditutup: _closed the websocket connection with code `code`_
++       entry #code   kode penutupan yang dikirim
++   entry .Frame   satu frame WebSocket: format transmisi, diurai dari kursor dan dikodekan menjadi byte
+
+% 1 1 0 1acabb006f8c3dc41472e07ed71717d3
+
+@ 0 8 0 007635fc33a18362080a6a22f966a5da
++         Enum tipe frame, masing-masing dengan `#opcode` dan `#payload`-nya: `Continuation(last,
++         data)`, `Text(last, data)`, dan `Binary(last, data)` adalah frame data, yang `last`-nya
++         adalah bit FIN; `Close(code, reason)` membawa kode dua byte dan sebuah alasan; `Ping(data)`
++         dan `Pong(data)` adalah frame kontrol. `.parse` membaca satu frame dari sebuah `Cursor`,
++         sambil menegakkan arah masking dan setiap aturan struktural, dan `#encode` menulis satu
++         frame tanpa masking; `Masking.Client#outbound` melakukan masking pada frame yang sudah
++         dikodekan untuk dikirim dari klien. Program yang memakai `webSocket` atau `wsClient` tidak
++         pernah menangani frame; frame ditujukan untuk tes protokol atau ekstensi.
+
+% 2 1 0 13d1f5533cd871ac153ba64abf1f7fb3
+
+% 3 1 0 07c2852813f3a1d0093e9b1e99c560a6
+
+% 1 1 0 10c75085845bdbdf08b47c1db265ea53
+
+% 0 1 0 166802820f76e93a021fc47a77b6b80b
+
+% 0 1 0 0cfbc081861c42dd15b78560b7806927
+
+% 0 1 0 04c1465e2f2bf4cb0a7383320bb745b8
+
+% 0 1 0 17d6e84b7b70b2831f7a0f16aa045214
+
+% 0 1 0 026ba5e60dcac5301c27b352aea226bb
+
+% 0 1 0 122254d81847ff98003573a2d956c3ed
+
+% 1 1 0 1669f5b39b4b715619d9eeff85ec5495
+
+@ 0 22 0 0272f708fcc301891120e781c58fc001
++     entry .maxPayload   payload frame terbesar yang diterima, 16 MiB; yang lebih besar ditutup dengan `1009`
++     entry .maxControlPayload   payload frame kontrol terbesar, 125 byte
++     entry .closeData   payload sebuah frame close: kode dua byte diikuti alasannya
++     entry .validCloseCode   apakah sebuah kode close boleh muncul dalam transmisi
++         `1000`–`1003`, `1007`–`1011`, dan rentang aplikasi `3000`–`4999`. Kode `1004`, `1005`,
++         dan `1006` tidak pernah dikirimkan, dan `1012`–`2999` belum ditetapkan, sehingga frame close
++         yang membawa salah satunya adalah `BadClose`.
++     entry .parse   mendekode satu frame dari sebuah kursor, atau `Unset` pada akhir stream yang bersih
++         Mengonsumsi tepat byte-byte frame itu dan membuka mask payload-nya. Given `Masking`
++         menetapkan arahnya: `Masking.Server` mengharuskan frame di-mask (frame dari klien),
++         `Masking.Client` mengharuskannya tanpa mask (frame dari server), dan yang salah
++         memunculkan `Websocket.Error` dengan `Unmasked` atau `Masked`. Juga dimunculkan:
++         `ReservedBits`, `TooLarge`, `BadControl`, `BadOpcode`, dan `BadClose`. Payload close tanpa
++         byte didekode dengan kode penanda `1005`. Parser hanya memblokir di kepala sebuah frame,
++         tidak pernah setelah byte terakhir sebuah frame, sehingga `Ping` atau `Pong` yang kosong
++         dikembalikan tanpa menunggu frame berikutnya dari pihak lawan.
++     entry .unmask   meng-XOR sebuah payload dengan kunci mask empat byte, atau mengembalikannya tanpa perubahan untuk kunci kosong
++         Merupakan inversnya sendiri: memasang mask dan membuka mask adalah operasi yang sama.
++     entry #opcode   opcode frame: `0x0` continuation, `0x1` text, `0x2` binary, `0x8` close, `0x9` ping, `0xa` pong
++     entry #payload   payload frame; untuk `Close`, kode dan alasan sebagaimana ditata oleh `closeData`
++     entry #fin   apakah frame ini melengkapi pesannya; selalu `true` untuk frame kontrol
++     entry #encode   frame sebagai byte tanpa mask: header, panjang dalam bentuk pendek, 16-bit, atau 64-bit, lalu payload
+
+@ 0 1 0 1664029380975c240a2c32bc8e4055e9
++   entry .Masking   sisi koneksi yang mana ini, dan dengan demikian apakah frame di-mask
+
+% 1 1 0 1e04818e5fdd793610f220fe5f353cdb
+
+@ 0 6 0 1226e513c849b97d0a93c48a63eaffcc
++         RFC 6455 mengharuskan klien memasang mask pada setiap frame yang dikirimnya dengan kunci
++         32-bit yang baru, dan server mengirim tanpa mask; masing-masing sisi menolak frame yang
++         di-mask dengan cara yang salah. Sebuah `Masking` menetapkan sisi itu: `#outbound(frame)`
++         memasang mask pada (atau meneruskan) frame lengkap yang telah dikodekan dalam perjalanannya
++         keluar, dan `#inbound` menyatakan apakah frame yang dibaca dari pihak lawan harus di-mask.
++         `Websocket` memasang `.Server` dan `wsClient` memasang `.Client()`; penggunaan langsung
++         `Websocket.Frame.parse`, `Reader`, atau `Channel` memerlukan salah satunya sebagai given.
+
+% 2 1 0 163c02fc5cfa532d1a5fc947327e8fa7
+
+% 3 1 0 1c667ec88b13317b00ccf464896706e4
+
+% 0 1 0 1a18fe401d7a0ab706b53933593da461
+
+% 0 1 0 11458e6d13f0e7e909ca530481920352
+
+% 0 1 0 0b9055256702baa609b836a1653beaec
+
+% 1 1 0 17da91d3f8f473410202609cfd54b54e
+
+@ 0 6 0 06ff395dd61479ec090a2d6c82afe4f2
++     entry .Server   sisi server: mengirim tanpa mask, mengharuskan frame masuk di-mask
++     entry .Client   sisi klien: memasang mask pada setiap frame keluar dengan kunci baru, menolak frame masuk yang di-mask
++         `Masking.Client()` menyimpan satu `SecureRandom` per koneksi untuk kunci-kuncinya, sehingga
++         dua kali pemasangan mask pada frame yang sama menghasilkan hasil yang berbeda.
++     entry #outbound   memasang mask pada frame lengkap tanpa mask untuk dikirim, atau mengembalikannya tanpa perubahan di server
++     entry #inbound   apakah frame yang dibaca dari pihak lawan harus di-mask
+
+@ 0 1 0 1c48bd527b671d7501df88c70b3d0f68
++ entry .Message   pesan WebSocket yang lengkap: `Text` yang dirakit ulang dan didekode dari UTF-8, atau `Binary` sebagai byte
+
+% 1 1 0 138d732300dafb6210e7e12a96bc7e3f
+
+@ 0 7 0 04340edec7fcbbc21a3d451e89168812
++       Enum dari dua jenis pesan yang dilihat sebuah handler ketika tipe pesannya adalah `Message`
++       itu sendiri: `Message.Text(text)` untuk pesan teks, dengan fragmen-fragmennya dirakit ulang
++       dan didekode, dan `Message.Binary(data)` untuk pesan biner. Frame kontrol dan fragmentasi
++       tidak pernah muncul di sini. Sebuah `Message` bersifat `Ingressive` sekaligus
++       `Transmissible`, sehingga dapat menjadi tipe parameter handler dan argumen sebuah `Reply`,
++       dan `Channel#send` menerimanya. Tipe ini tidak diekspor ke `soundness` — `Message` milik
++       fulminate memegang nama itu di payung — sehingga diimpor berdasarkan nama:
++       `import perihelion.Websocket.Message`.
+
+% 2 1 0 01867b6e6cafe21c05d10a3910b063f9
+
+% 3 1 0 03c2d799168037a40e91ee7e3659f2bc
+
+% 2 1 0 1f757edcbe626ea5054dea547a99db2f
+
+% 0 1 0 108515f6d52a4e801a3a2904e69a8f54
+
+% 0 1 0 021573f72ab8f23a15be1aba38458561
+
+% 0 1 0 18be03259578b3981e0939a5e735c2ad
+
+% 1 1 0 1f302432427523c404929644515a00f2
+
+@ 0 7 0 0c0f832805b7be4f1a0e27fc2c132d5e
++   entry .ingressive   `Message is Ingressive` formal, agar `Message` memenuhi batasan pesan `webSocket`
++       Reader sudah menghasilkan `Message`, sehingga channel `Message` didekode dengan identitas dan
++       instans ini tidak pernah diterapkan; instans ini ada agar tipe mentah itu memenuhi persyaratan
++       `Ingressive`, dan berada di objek pendamping sehingga tidak diperlukan impor.
++   entry .transmissible   menserialisasi sebuah pesan menjadi satu frame lengkap tanpa mask
++       `Text` menjadi frame teks berisi byte UTF-8-nya dan `Binary` menjadi frame biner, sehingga
++       sebuah `Message` dapat menjadi argumen `Reply` atau `Conclude` dan ditulis apa adanya.
+
+@ 0 1 0 08e6f3d136b305e802acfa93658241ee
++ entry .Channel   sisi keluar sebuah koneksi: antrean frame yang thread-safe, dipompa ke socket
+
+% 1 1 0 11c4b0e9d9c2fe6b0b0caee48f124aba
+
+@ 0 9 0 16658b2ce007faf21064650052dc6dbb
++       Sebuah `Channel` adalah saluran terbatas untuk frame yang telah dikodekan. Reader (yang
++       menjawab `Ping` dan `Close`), loop handler (`Reply` dan `Conclude`), dan `#send` milik
++       program sendiri semuanya memasukkan ke antrean di sini, di bawah sebuah lock, dan satu pompa
++       — penulis respons milik server atau daemon milik klien — mengurasnya ke socket, sehingga
++       antrean yang penuh memberi tekanan balik kepada setiap produsen. Setiap frame di-mask satu
++       kali di batas ini oleh `Websocket.Masking` dalam cakupan: diteruskan apa adanya oleh
++       `Websocket.Masking.Server`, di-mask dengan kunci baru oleh `Websocket.Masking.Client`.
++       Channel ini dikonstruksi dengan sebuah `Websocket.Masking` dan sebuah `Buffering`;
++       `Websocket#channel` dan koneksi klien memegang channel untuk koneksi mereka, dan sebuah
++       program menjangkaunya melalui keduanya. Publik di dalam paket, tidak diekspor ke
++       `soundness`.
+
+% 0 1 0 1dd0ecd19a35a3250bd156936d95a2c1
+
+% 0 1 0 165089220e647c38108ff8dae5aa494f
+
+@ 0 6 0 08d4be06982d814f01185410fb1d48a4
++   entry #send   memasukkan satu pesan ke antrean sebagai satu frame lengkap, sambil mencatat `Websocket.Event.Sent` ke log
++       Menerima sebuah `Message`; frame itu segera di-flush, karena protokol interaktif harus
++       mengirimkan setiap frame dengan segera alih-alih mengisi sebuah blok. Memerlukan
++       `Websocket.Event is Loggable`.
++   entry #stop   mengakhiri stream keluar, sehingga pompa selesai dan body koneksi berakhir
++   entry #close   memasukkan frame close dengan sebuah kode (bawaan `1000`) ke antrean, mencatat `Websocket.Event.Closed` ke log, lalu berhenti
+
+@ 0 1 0 1d6d4af5003279c50eefa90779fea3d5
++ entry .Reader   membaca frame dari pihak lawan menjadi pesan: perakitan ulang, `Ping`/`Pong`, `Close`, validasi UTF-8
+
+% 1 1 0 1dba574e4eef7b0e1ab04e721d8008c3
+
+@ 0 12 0 161f822db50791b00228b640c9d3231c
++       `Reader(body, channel)` adalah separuh sisi masuk yang dipakai bersama oleh server dan klien.
++       `#messages`-nya adalah `Chain[Message]` malas atas frame-frame yang di-parse dari `body`
++       (sebuah `Spring[Data]`, yang dipinjamkan ulang setiap kali chain itu dipaksa): frame data
++       diakumulasikan sampai frame yang membawa FIN, pesan teks divalidasi sebagai UTF-8 secara
++       inkremental sehingga byte yang buruk langsung menggagalkan koneksi, `Ping` dijawab dengan
++       `Pong` melalui channel, `Pong` dibuang, dan `Close` dipantulkan kembali (dengan `1000` untuk
++       kode yang tidak ada), channel dihentikan, dan chain diakhiri. Pelanggaran memunculkan
++       `Websocket.Error`, dengan `Truncated` untuk body yang terpotong. Reader memerlukan
++       `Tactic[Websocket.Error]` dan `Websocket.Masking` dari sisinya. Kursor atas body baru dibuat
++       ketika pesan pertama dipaksa, sehingga server dapat mengirim `101`-nya dan klien frame
++       pertamanya sebelum pembacaan apa pun memblokir. Publik di dalam paket, tidak diekspor ke
++       `soundness`.
+
+% 2 1 0 1bb6c6f9d4898ad616f536bc719db004
+
+% 3 1 0 0a55f19edbefb6741a9b91fddc0790a2
+
+% 1 1 0 08179c3df5912f8c1f58536a294a48ae
+
+% 0 1 0 10663412eea971e402de49e0f8b1b802
+
+% 0 1 0 146b15c27016c22f08affd79657a602d
+
+% 0 1 0 01695849077b5cc30440a2ef48c02fbe
+
+% 0 1 0 137bd5e60597627010bd732b6d1a7dce
+
+% 0 1 0 04e623de3e2e52a7121d792fc67f98be
+
+% 1 1 0 07b4a65c9de603c80ef61ed1e1e9388d
+
+% 1 1 0 1d84b1e9f313e24d0164eaeb86837970
+
+% 0 1 0 12d52007b7e3bf07141814c22454a5f7
+
+@ 0 1 0 0934f57c8206c92d0f67ca00a355341a
++   entry #messages   pesan-pesan yang telah dirakit ulang, secara malas, sampai pihak lawan menutup atau body berakhir
+
+@ 0 4 0 1bdea7082c12861b07f5493e205d3a35
++ entry .over   menandai sebuah nilai dengan format yang ditumpanginya, `value.over[Json]`, sehingga balasan diserialisasi melaluinya
++     `over` adalah anggota tipe phantom, sehingga `value.over[Json]` adalah cast tanpa operasi ke
++     `value over Json`, yang memilih `overTransmissible` untuk `Reply` atau `Conclude` dan cocok
++     dengan parameter handler bertipe `(ping: Ping over Json)`. Diekspor ke `soundness`.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 1 1 0 1ce24c5daafd9a3201fb893f381ddb2a
+
+% 2 1 0 056eff890dc280701473075183f5b4b3
+
+% 0 1 0 1ab72a907c4906e20db82abd0401602b
+
+% 1 1 0 165600c6d046526a0b8082e6fce6081d
+
+@ 0 6 0 01b236f5eaee99d019a965f9de52c8c2
++ entry .overTransmissible   menserialisasi `value over format` sebagai satu frame teks berisi teks format itu
++     Given yang membuat `value over transport` apa pun menjadi `Transmissible` ketika
++     `transport is Encodable in Text` (seperti `Json` dan `Tel`) dan `value is Encodable in
++     transport`, dengan sebuah `Codepage` untuk byte-byte-nya. Nilai itu dikodekan ke format,
++     format ke teks, dan teks dibungkus dalam satu frame teks tanpa mask, sehingga
++     `Reply(Ping(1).over[Json], …)` adalah satu frame lengkap. Diekspor ke `soundness`.
+
+@ 0 7 0 07effe617cc4c34415c271d4cced647c
++ entry .overIngressive   mendekode byte frame teks sebagai `value over format`
++     Given yang membuat `value over transport` apa pun menjadi `Ingressive` ketika `transport is
++     Decodable in Text` dan `value is Decodable in transport`. Given ini memerlukan sebuah
++     `Charset` untuk mendekode byte-byte itu dan, karena dekoder format bersyarat pada sebuah
++     taktik, sebuah `Tactic[Hazard]` secara langsung — `strategies.throwUnsafely` memenuhinya —
++     sehingga payload yang cacat melempar eksepsi alih-alih dilaporkan melalui taktik yang lebih
++     sempit. Diekspor ke `soundness`.
+
+@ 0 10 0 178ad2e60c411b951f23a17f2ad55e56
++ entry .wsClient   menjadikan `Websocket.Url` sebuah transport `Duplexable` coaxial: `url.react`, `url.exchange`
++     Given yang menghubungkan sebuah klien. `connect` membuka TCP (`ws`) atau TLS (`wss`, melalui
++     `SecureEndpoint` dan `Tls` dalam cakupan) ke host dan port URL itu, mengirim handshake dengan
++     `Sec-WebSocket-Key` 16 byte yang baru, membaca tepat blok header respons (tidak pernah
++     melewatinya hingga masuk ke frame yang belum dikirim server), memeriksa `101` dan
++     `Sec-WebSocket-Accept` yang benar, lalu memulai daemon yang memompa frame keluar; `receive`
++     adalah `messages` milik koneksi; `transmit` memasang mask dan mengantrekan satu pesan sebagai
++     satu frame; `close` mengirim `1000`. Given ini adalah `Duplexable`, bukan sekadar
++     `Serviceable`, karena channel-nya aman untuk dipakai mengirim secara konkuren, dan itulah
++     yang memungkinkan `exchange` mengirim secara proaktif.
+
+% 2 1 0 1e7b32327b74cc15032403cf0f913db4
+
+% 3 1 0 0d207794cac8f0040f4634635c88515f
+
+% 4 1 0 04978ef7445ce29a1d089f50631ff9c4
+
+% 5 1 0 05d6de6699f9b4aa1c10e4c985e4f1cd
+
+% 0 1 0 15afa59c6f4168b61350c610bbcf3dec
+
+% 0 1 0 11638efeb008c55609d015e26792ca37
+
+% 1 1 0 0429402ebfafdf9c0640a2a85f24ef9d
+
+% 2 1 0 1ef571dc91da5cfe109a49a0476cefb5
+
+% 3 1 0 0ddf0c39c863f9541fa065d430a5fc11
+
+% 4 1 0 0b63f2adc53930f901b81cd9051e8946
+
+% 1 1 0 0c8301042015c0570ab1b7128fa8a91a
+
+% 2 1 0 0ad4d9087b657cbd105b1e9366b88d57
+
+% 3 1 0 0c67a1059e0483d1178cee0471a33f2c
+
+% 4 1 0 01857a8b155e53e00556043080a6f7a6
+
+% 6 1 0 029903b13b46e60700f3db5e021070ca
+
+% 8 1 0 03c3eef1b5ecba9a0af81904d4945a21
+
+% 0 1 0 0e2346fe6b5fc62210a69b05dfe6b60e
+
+% 0 1 0 03bd8ba15f2f8b330bc26dbb1eaa9eb8
+
+% 0 1 0 0918d98002d2adb7196e46fbd7a6083c
+
+% 0 1 0 072f708db04047851ada2a3c93e27455
+
+% 1 1 0 0f48db55935af8520a3a2890578bc0df
+
+@ 0 8 0 1c43530c01db25ea1f95fb504175ca77
++     `url.react(initial)(handle)` menunggu server berbicara lebih dulu; `url.exchange
++     (initial)(handle)(interact)` menyerahkan sebuah `Transmitter` kepada `interact` sebelum loop
++     dimulai. Keduanya mengembalikan keadaan akhir begitu handler menyimpulkan atau server menutup.
++     Given ini memerlukan `Online` (`internetAccess.online`), `Monitor` dan `Probate`,
++     `Every[Socket.Option.Tcp]`, `Tls`, serta taktik untuk `Websocket.Error`,
++     `Http.Response.Error`, dan `Port.Error`, dan ia menyimpan semuanya, sehingga ia adalah
++     kapabilitas. Given ini tidak diekspor ke `soundness`, karena penerus yang disintesis akan
++     kehilangan refinement-nya: `import perihelion.wsClient`.
+
+@ 0 1 0 187d986df208594f0dc95abecbea210e
++ entry .WsSessional   meminjamkan `Websocket.Connection` yang terhubung kepada sebuah cakupan: `url.session { connection ?=> … }`
+
+% 1 1 0 012f626fd7ed91931d988d818aafbe3e
+
+@ 0 7 0 00d2caedbe8208f712284f732f837c06
++       Instans `Sessional` untuk `Websocket.Url`, di balik given `wsSessional`. `#session`
++       terhubung melalui `wsClient`, meminjamkan `Websocket.Connection` — handshake selesai, pompa
++       berjalan — kepada lambda, dan menutupnya dengan frame close `1000` ketika lambda berakhir,
++       baik lambda itu mengembalikan nilai maupun melempar eksepsi. Koneksi itu adalah kapabilitas
++       baru, sehingga baik koneksi itu maupun stream yang dipinjam darinya tidak dapat keluar dari
++       blok. Untuk konsumsi sebagai mesin keadaan, `url.react` dan `url.exchange` adalah bentuk yang
++       wajar; sebuah sesi melayani interaksi yang tidak cocok dengan handler per pesan.
+
+% 2 1 0 0e777d5abc69a1de0d31430e5d5a2d54
+
+% 3 1 0 1f9df24ce557fa9e1998503e54024d50
+
+% 4 1 0 1f721d0962aa3bf8083e25d54744a9eb
+
+% 5 1 0 0932cfa5072a739104f7a0351f072e17
+
+% 0 1 0 1641402876a5c5c51ca8f30b603ace71
+
+% 0 1 0 1884f26bf28188a80dd0c391c47df8c6
+
+% 1 1 0 0081119c3d60eabd1aceb39da2249178
+
+% 2 1 0 14afc0a3a011f4bd062e52375aaa32b0
+
+% 3 1 0 131d9a10dfbd85bb0f2f07f6d2ffde30
+
+% 4 1 0 16b71aa4b037dbd31b3a8c9c221f00af
+
+% 2 1 0 190e8e62bd75063d1ce7b2c2bfcd363d
+
+% 0 1 0 14fa2f0eff98171b0d0c8d9bb68a9b02
+
+% 0 1 0 0599d39cba00a48a08a1319c09b4e569
+
+% 1 1 0 0864af7521e0e6c41d049ebb3ebd542c
+
+@ 0 2 0 0ae0423617a84ece1f0740cfc32e16b9
++       Instans ini memerlukan given `wsClient` (sebagai parameter yang meng-capture), sebuah
++       `Monitor`, dan `Tactic[Socket.Error]` untuk kegagalan koneksi.
+
+% 0 1 0 02051f0ca203583c09af34c9b86346c4
+
+% 0 1 0 1ab93f0e39c86b6f17642610bcb46ce8
+
+@ 0 3 0 1ba0be66dcad83181ffa775e30a543b1
++   entry #session   terhubung ke URL, meminjamkan koneksi kepada lambda, dan menutupnya sesudahnya
++   entry #Result   handle yang dipinjamkan: sebuah `Websocket.Connection^` yang baru
++   entry #Self   subjeknya: `Websocket.Url`
+
+@ 0 4 0 0e3e7b8960d42c11114c51f3b1bdb030
++ entry .wsSessional   given `WsSessional`: diimpor berdasarkan nama, `import perihelion.wsSessional`
++     Dibangun dari given `wsClient`, sebuah `Monitor`, dan `Tactic[Socket.Error]`, yang semuanya
++     disimpannya. Tidak diekspor ke `soundness`, karena penerus yang disintesis akan kehilangan
++     tipe beranotasi capture-nya.

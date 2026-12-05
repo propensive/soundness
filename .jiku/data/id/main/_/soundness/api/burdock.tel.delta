@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 6 0 114ffb1e31937d9c1b9dc25a6280d460
++     **Cache.** JAR dependensi disimpan, berdasarkan hash, sebagai
++     `~/.cache/soundness/jars/<sha256>.jar`. Makro `externalize` dan pengemas ulang menggunakan
++     direktori itu di bawah direktori home pengguna; bootstrap menghormati `XDG_CACHE_HOME`, dengan
++     menggunakan `$XDG_CACHE_HOME/soundness/jars` ketika variabel itu diset dan tidak kosong. Rilis
++     sebelumnya menggunakan `~/.cache/burdock`; tidak ada yang memigrasikannya, sehingga peluncuran
++     pertama setelah peningkatan versi mengunduh ulang setiap persyaratan, dan direktori lama itu
++     boleh dihapus.
+
+@ 0 1 0 05851bcbf31da1f210a6d48df75abe0d
++ entry .ProgressBar   bilah kemajuan pengemas ulang: indikator empat puluh sel dalam warna bara

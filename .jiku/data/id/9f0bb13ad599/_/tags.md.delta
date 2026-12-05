@@ -1,0 +1,134 @@
+jiku 2 language
+
+@ 0 56 0 11caf6f81b812be11e5cb69fedc01425
++ abacist: satuan-komposit radiks-campuran dekomposisi-waktu kuantitas
++ acyclicity: graf dag graf-berarah poset graphviz dot subgraf
++ adversaria: anotasi metadata refleksi refleksi-waktu-kompilasi
++ ambience: variabel-lingkungan properti-sistem konfigurasi xdg direktori lingkungan
++ anamnesis: basis-data entitas persistensi penyimpanan akses-data
++ anthology: kompiler-scala kompilasi kompiler-terprogram diagnostik
++ anticipation: integrasi jembatan-typeclass typeclass-abstrak lintas-modul
++ aperture: membuka membuat sumber-daya-bercakupan handle kapabilitas hak-akses mode
++ apoplexy: openapi swagger spesifikasi-api rest skema
++ archimedes: mathml persamaan notasi-matematika perenderan
++ austronesian: pojo interop-java serialisasi isolasi-classloader
++ aviation: waktu tanggal kalender zona-waktu iso8601 rfc1123 hari-libur detik-kabisat tzdb
++ baroque: bilangan-kompleks matematika imajiner aljabar
++ beneficence: plugin-build publikasi artefak distribusi
++ bitumen: tar arsip pax tarball izin-unix
++ breviloquence: cbor json-biner biner-ringkas serialisasi
++ burdock: bootstrap penginstal penginstal-mandiri
++ cacophony: audio suara aiff wav pemutaran perekaman stereo bentuk-gelombang
++ caduceus: email smtp mime pengirim lampiran amplop
++ caesura: csv tsv dsv spreadsheet lembar nilai-berpembatas
++ camouflage: cache cache-lru memoisasi
++ capricious: acak rng probabilitas gaussian gamma distribusi pengambilan-sampel seed
++ cardinality: tipe-penghalusan rentang-numerik bilangan-terbatas rentang
++ cartouche: penempatan-label keterangan rintangan penata penghindaran-tabrakan label-grafik
++ cataclysm: css stylesheet selektor keyframe media-query fon css-aman-tipe
++ charisma: kimia tabel-periodik persamaan-kimia molekul rumus-kimia
++ chatelaine: webauthn passkey fido2 autentikasi tanpa-kata-sandi kunci-keamanan atestasi
++ chiaroscuro: diff perbandingan kontras kemiripan asersi-tes dekomposisi
++ clavichord: papan-ketik tekanan-tombol tombol pengubah input
++ coaxial: socket tcp udp multicast dns jaringan socket-domain dapat-diikat koneksi
++ concordance: koleksi konkatenasi dapat-ditambahkan dapat-didahului penggabungan
++ contextual: interpolasi-string interpolator interpolasi-aman-tipe interpolator-kustom
++ contingency: penanganan-galat eksepsi taktik pemulihan validasi efek
++ corpuscular: checksum crc32 crc64 adler32 hash-nonkriptografis integritas
++ cosmopolite: i18n internasionalisasi lokal bahasa poliglot l10n
++ degustation: tasty permukaan-api atom-api inspeksi identitas-pustaka
++ delicious: diagnostik-semantik galat-kompiler penjelasan diagnostik
++ dendrology: diagram-pohon diagram-dag pohon-ascii visualisasi perenderan-pohon
++ denominative: ordinal pengindeksan berbasis-nol berbasis-satu interval
++ digression: stacktrace codepoint fqcn introspeksi debugging
++ dissonance: diff myers-diff diff-teks jarak-edit deteksi-perubahan
++ distillate: dekoder enkoder typeclass konversi ekstraksi
++ diuretic: interop-java adaptor java-lama kompatibilitas tipe-java
++ embarcadero: docker kontainer runtime-kontainer
++ enigmatic: kriptografi aes rsa hmac enkripsi penandatanganan pem kunci-publik
++ escapade: escape-ansi gaya-terminal warna gaya-teks hyperlink ribbon teletype
++ escritoire: tabel tabulasi kisi gambar-kotak tabel-terminal perataan-kolom
++ espionage: acp protokol-klien-agen agen-pemrograman integrasi-ide json-rpc
++ ethereal: daemon ipc proses-latar-belakang penginstal-layanan klien-server
++ eucalyptus: logging log realm logger logging-terstruktur
++ exegesis: lsp language-server-protocol integrasi-ide
++ exoskeleton: cli baris-perintah kerangka-aplikasi titik-masuk pelengkapan-shell
++ facsimile: pdf cos dokumen pohon-halaman ekstraksi-teks anotasi penanda-buku
++ frontier: implisit pencarian-given refleksi-waktu-kompilasi enumerasi
++ fulminate: pesan-galat diagnostik gagal-cepat pesan-terstruktur pesan-internasionalisasi
++ galilei: sistem-berkas io berkas direktori symlink volume posix
+
+@ 0 73 0 1664f69f267412ca0851f9a8c5192d8b
++ iridescence: warna ruang-warna rgb cielab hsl srgb palet tema kolorimetri
++ jacinta: json parser serialisasi pointer-json skema-json validasi-skema akses-dinamis
++ kaleidoscope: regex glob pencocokan-pola pemindai ekspresi-reguler
++ larceny: plugin-kompiler galat-kompilasi pengujian pengujian-waktu-kompilasi
++ legerdemain: formulir widget formulir-html input field
++ locomotion: protobuf protocol-buffers format-transmisi serialisasi-biner
++ mandible: bytecode jvm classfile berkas-kelas
++ mercator: functor monad aplikatif typeclass pemrograman-fungsional
++ metamorphose: permutasi kombinatorika factoradic lehmer
++ monotonous: base64 base32 hex pengodean-biner pengodean-basis serialisasi
++ mosquito: matriks aljabar-linear matematika vektor
++ murmuration: koleksi typeclass dapat-ditelusuri dapat-dilipat dapat-dipetakan dapat-difilter
++ nomenclature: validasi-nama tingkat-tipe batasan tipe-penghalusan tipe-literal-string
++ obligatory: rpc json-rpc sse server-sent-events framing prefiks-panjang protokol
++ octogenarian: git kontrol-versi repositori-git commit url-ssh
++ orthodoxy: oauth autentikasi otorisasi oauth2 cakupan
++ panopticon: lensa optik komposabel case-class accessor
++ parasite: asinkron threading konkurensi tugas promise daemon supervisi
++ perihelion: websocket frame protokol-ws
++ phoenicia: fon tipografi ttf truetype metrik-fon opentype
++ plutocrat: mata-uang uang harga keuangan luhn isin titik-tetap
++ pneumatic: kompresi deflate gzip zlib brotli xz lzma2 lzw
++ polysyllabic: pemenggalan-kata algoritme-liang pemenggalan-baris penataan-huruf
++ polyvinyl: tipe-struktural rekaman rekaman-anonim penyedia-tipe
++ praxinoscope: regex re2 automaton waktu-linear mesin-regex redos
++ prepositional: typeclass infrastruktur-tipe tipe-penghalusan tipe-abstrak
++ prescience: staging typeclass-makro pembangkitan-kode waktu-ekspansi
++ probably: pengujian runner-tes pengujian-properti benchmark asersi
++ profanity: terminal tui papan-ketik editor-baris interaktif konsol
++ prophesy: pelengkapan tipe-dinamis pelengkapan-tab saran-ide
++ proscenium: ekspor-ulang stdlib utilitas pengurangan-boilerplate
++ punctuation: markdown commonmark prosa pemformatan-teks
++ quantitative: satuan kuantitas analisis-dimensi satuan-si pengukuran fisika
++ querencia: dom peramban dom-bertipe ui-web sisi-klien
++ revolution: manifes-jar semver pemversian
++ rudiments: utilitas pustaka-inti bijeksi perulangan dapat-diindeks
++ savagery: svg grafik-vektor grafik-2d path bentuk
++ scintillate: server-http servlet kerangka-web routing-http
++ sedentary: benchmarking pengujian-kinerja mikro-benchmark
++ serpentine: path path-sistem-berkas posix windows linux path-relatif path-absolut
++ sibylline: llm anthropic openai gemini penyelesaian-chat penggunaan-alat output-terstruktur streaming
++ sigillate: jose jwt jws jwe jwk token bearer autentikasi penandatanganan enkripsi
++ spectacular: tampilkan pencetakan-rapi tampilan inspeksi
++ stenography: nama-tipe nama-lengkap impor perenderan-simbol tipe-scala
++ stratiform: tel bahasa-konfigurasi rekaman skema tel-biner
++ superlunary: staging eksekusi-jarak-jauh pemrograman-multitahap komputasi-terdistribusi
++ surveillance: pemantau-berkas sistem-berkas peristiwa-berkas pemantauan-direktori nio
++ susurration: ssh klien-ssh known-hosts identitas transport sesi perintah-jarak-jauh
++ symbolism: operator aritmetika typeclass overloading-operator aljabar
++ syndesis: mdns dns-sd zeroconf bonjour penemuan-layanan multicast
++ synesthesia: mcp model-context-protocol llm protokol-ai
++ tarantula: webdriver otomasi-peramban chrome firefox safari sisi selenium headless
++ tasseomancy: grafik graf plotting visualisasi-data svg benchmark grafik-batang grafik-garis grafik-lingkaran histogram
++ telekinesis: http klien-http cookie autentikasi klien-rest permintaan-web
++ tessellate: tata-letak gambar-kotak reflow perataan flex tata-letak-teks
++ turbulence: stream io stdio streaming reaktif pemisahan-baris
++ typonym: tingkat-tipe list-tipe map-tipe heterogen refleksi
++ ultimatum: tata-letak-terminal panel bilah-progres spinner indikator sparkline tui
++ ulysses: bloom-filter struktur-data-probabilistik palimpsest
++ umbrageous: plugin-kompiler bayangan isolasi-namespace
++ urticose: hostname alamat-email alamat-ip alamat-mac port identifier-jaringan endpoint dns
++ vacuous: opsional keamanan-null opsi maybe dapat-null
++ vexillology: flag-bit flag enumerasi bitfield
++ vicarious: katalog proksi terindeks-tipe rekaman
++ virility: roff manpage halaman-man troff dokumentasi bantuan-cli
++ vivisection: debugging jdi breakpoint stepping dap adaptor-debug variabel
++ wisteria: derivasi tipe-produk tipe-jumlah case-class derivasi-typeclass magnolia
++ xenophile: ffi interop-asing wit webidl typescript kotlin wasm native
++ xylophone: xml xml-schema xml-aman-tipe xml-dinamis
++ yossarian: pty emulator-terminal escape-ansi buffer-layar vt100 kursor
++ ypsiloid: yaml parser serialisasi ast-yaml jangkar
++ zephyrine: parser penguraian kursor pemancar format-jarang tata-letak-biner mengemas membongkar
++ zeppelin: zip arsip berkas-zip kompresi

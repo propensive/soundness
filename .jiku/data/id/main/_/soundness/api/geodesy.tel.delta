@@ -1,0 +1,147 @@
+jiku 2 language
+
+@ 0 10 0 07b6cb0e9b88ff010b7a107d47a3bd3a
++     _Geodesy_ memberikan tipe-tipe bagi kode geografis untuk hal-hal yang selama ini disimpannya
++     dalam double polos. Sebuah `Angle` adalah kuantitas sudut yang sesungguhnya — dibentuk dalam
++     derajat, radian, atau putaran, dijumlahkan dan diskalakan secara modular, dinormalkan ke nilai
++     pokok atau kanonis — sehingga tidak ada `Double` yang mewakili sudut yang satuannya harus
++     diingat-ingat. Sebuah `Location` adalah lintang dan bujur yang dikemas dalam satu word mesin,
++     yang darinya dihitung arah awal ke lokasi lain, jarak lingkaran besar di antara keduanya, dan
++     geohash posisinya. Sebuah arah di-resolve ke salah satu titik mawar kompas 4, 8, atau 16
++     titik, yang dipilih oleh argumen tipe, atau tetap berupa `Angle` yang diukur dari utara atau
++     timur; dan sebuah `Geolocation` adalah lokasi dengan ketinggian, ketidakpastian, dan
++     parameter, yang dibaca dari dan ditulis sebagai URI `geo:` RFC 5870.
+
+@ 0 6 0 1c34f8af0c3dc5f91785f1c83a934a4d
++     - `geodesy.angle` — `Angle`, aritmetikanya, `Degree`, `ArcMinute`, `ArcSecond`, serta ekstensi
++       `deg` dan `rad`. Ia hanya bergantung pada hypotenuse dan symbolism, sehingga pustaka di bawah
++       tumpukan teks (hue sebuah warna, sebuah rotasi) dapat memakai sudut tanpa sisanya.
++     - `geodesy.core` — `Location`, `Compass` dan arah-arah mata angin, `Directional`, `Locatable`,
++       `Geolocation`, `angleShowable`, dan paket `compassBearings`.
+
+@ 0 37 0 11533cf789e46065013f31f3585457db
++       Bukan untuk dipakai langsung: `Angle` diekspor dari sini ke paket `geodesy`, dan ekstensi di
++       bawah ditemukan melalui cakupan implisit tipe opaque itu. Halamannya di bawah paket `geodesy`
++       memuat penjelasan lengkapnya.
++   entry .Angle   tipe sudut opaque; lihat `geodesy.Angle`
++     entry .apply   sudut sebesar radian yang diberikan
++         `Angle(math.Pi)` adalah setengah putaran; `.rad` pada `Double` sama saja.
++     entry .degrees   sudut sebesar derajat yang diberikan, seperti `Angle.degrees(45)`
++         Konstruktor objek pendamping; ekstensi `degrees` pada sebuah sudut membacanya kembali.
++         `45.deg` dan `45.0*Degree` adalah sudut yang sama.
++     entry .turns   sudut sebesar pecahan putaran penuh yang diberikan, seperti `Angle.turns(0.5)`
++     entry .addable   `angle + angle`, direduksi modulo satu putaran penuh
++         `350.deg + 20.deg` adalah 10°. Given `Addable`, di objek pendamping.
++     entry .subtractable   `angle - angle`, direduksi modulo satu putaran penuh ke hasil nonnegatif
++         `10.deg - 20.deg` adalah 350°: hasilnya adalah nilai pokok.
++     entry .multiplicable   `angle * double`, direduksi modulo satu putaran penuh
++         `Angle.degrees(100)*4.0` adalah 40°. `ArcMinute*60.0` adalah satu derajat.
++     entry .divisible   `angle / double`, direduksi modulo satu putaran penuh
++         `Angle.degrees(90)/2.0` adalah 45°; `Degree/60.0` adalah `ArcMinute`.
++     entry .multiplicable2   `double * angle`: skalar yang mengalikan sudut dari kiri
++         `2.0*Angle.degrees(90)` adalah 180°, sebagaimana `Angle.degrees(90)*2.0`.
++     entry .inspectable   tampilan debug dalam derajat dengan presisi penuh: `7.25°`
++         Tidak seperti `angleShowable`, yang membulatkan ke satu angka desimal untuk tampilan,
++         inspeksi menulis tampilan `Double` itu sendiri atas derajatnya, karena tampilan yang
++         membulatkan akan menyembunyikan state yang justru hendak ditunjukkannya. Ada di objek
++         pendamping, sehingga tidak memerlukan impor.
++   entry .degrees   sudut dalam derajat, sebagai `Double`
++       `45.deg.degrees` adalah `45.0`. Tidak direduksi: sudut yang dibentuk sebagai
++       `Angle.degrees(375)` terbaca kembali sebagai 375 sampai `principal` atau `canonical` diambil.
++   entry .radians   sudut dalam radian, sebagai `Double`
++       Representasinya sendiri: `90.deg.radians` adalah π/2. Jarak lingkaran besar dari
++       `Location#surfaceDistance` adalah sudut yang radiannya, dikalikan jari-jari sebuah bola,
++       merupakan panjang di sepanjang permukaannya.
++   entry .turns   sudut sebagai pecahan putaran penuh
++       `Angle.degrees(90).turns` adalah `0.25`.
++   entry .principal   sudut ekuivalen dalam `[0, 2π)`: 375° menjadi 15°, −30° menjadi 330°
++       Bentuk yang menjadi normalisasi arah kompas sebelum mencapai `Directional`.
++   entry .canonical   sudut ekuivalen dalam `[−π, π)`: 355° menjadi −5°, 190° menjadi −170°
++       Bentuk penyimpanan bujur, agar bujur barat mempertahankan tandanya.
+
+@ 0 4 0 0de2d245ccf44a321ad5b9e096721711
++       Bentuk fixed-point menampung koordinat hingga sekitar satu sentimeter di permukaan Bumi,
++       sehingga koordinat terbaca kembali dalam kisaran sepersepuluh juta derajat dari yang
++       diberikan, tidak persis: bandingkan sudut yang dibaca kembali dengan toleransi. Bujur
++       disimpan dalam rentang kanonisnya, `[−180°, 180°)`, sehingga bujur barat terbaca kembali
++       negatif.
+
+@ 0 4 0 1ef27ae84b7669ff05d52910493a5666
++       `Compass[n](angle)` me-resolve sudut, yang diukur searah jarum jam dari utara, ke titik mawar
++       terdekat; setiap titik mencakup sektor yang berpusat padanya, sehingga pada mawar delapan
++       titik `Northeast` mencakup 22.5° hingga 67.5°. Sudutnya dinormalkan lebih dahulu, sehingga
++       sudut negatif diukur berlawanan arah jarum jam dan sudut yang melewati satu putaran penuh
++       melingkar kembali.
+
+@ 0 12 0 0761c38893b866a219144994297d81e0
++   entry .apply   titik mawar 4, 8, atau 16 titik yang terdekat ke sudut yang diukur searah jarum jam dari utara
++       `Compass[8](Angle.degrees(315))` adalah `Northwest`. Metode inline: jumlah titik adalah
++       argumen tipe literal, `4`, `8` atau `16`, dan hasilnya bertipe `Compass[n]`.
++   entry .points4   empat arah mata angin utama, searah jarum jam dari utara
++       Array imutabel berisi `North`, `East`, `South`, `West`: titik *i* berpusat pada *i* × 90°.
++   entry .points8   delapan arah mata angin, searah jarum jam dari utara
++       Arah-arah utama dengan satu arah antara di antara setiap pasangnya: `North`, `Northeast`,
++       `East`, … `Northwest`. Titik *i* berpusat pada *i* × 45°.
++   entry .points16   enam belas arah mata angin, searah jarum jam dari utara
++       Delapan arah mata angin dengan satu arah setengah di antara setiap pasangnya: `North`,
++       `NorthNortheast`, `Northeast`, … `NorthNorthwest`. Setiap titik keempat adalah arah utama,
++       dan titik *i* berpusat pada *i* × 22.5°.
+
+@ 0 4 0 160c0dbdf51b8e401517fee8f13c2e4c
++       `Geolocation` adalah isi URI `geo:` RFC 5870 sebagai case class: sebuah `Location`,
++       ketinggian opsional dalam meter, sistem referensi koordinat opsional (`crs`),
++       ketidakpastian opsional dalam meter (`u`), dan parameter lain apa pun. Ia didekode dari
++       teks `geo:` dan dikodekan kembali ke bentuk itu:
+
+@ 0 6 0 1169717c7d9745ee17478d7fe047d365
++       Dekode memerlukan `Tactic[Geolocation.Error]` dan memunculkan galat yang `Reason`-nya menamai
++       kesalahannya; di bawah taktik yang memulihkan, `Geolocation` parsial dikembalikan, dengan
++       bagian-bagian yang berhasil diurai. Koordinat dan ketinggian adalah bilangan berbentuk
++       `-?[0-9]+(.[0-9]+)?` (tanpa eksponen, tanpa `+` di depan). Sesuai urutan dalam RFC, `crs`
++       hanya dikenali sebagai parameter pertama dan `u` hanya sebagai yang pertama sesudahnya;
++       parameter lain apa pun, termasuk `crs` atau `u` yang salah tempat, disimpan di
++       `#parameters`.
+
+@ 0 8 0 1c3762ab81c309fa0734b9d762b0e251
++       entry #number   subkode alasan, 1 hingga 7
++     entry .communicable   menampilkan setiap `Geolocation.Error.Reason` sebagai pesannya
++     entry #reason   mengapa URI gagal didekode, sebuah `Geolocation.Error.Reason`
++   entry #location   lintang dan bujur, sebagai `Location`
++   entry #altitude   ketinggian dalam meter, atau `Unset`
++   entry #crs   sistem referensi koordinat yang dinamai oleh parameter `crs`, atau `Unset` (berarti WGS-84)
++   entry #uncertainty   ketidakpastian dalam meter, dari parameter `u`, atau `Unset`
++   entry #parameters   setiap parameter setelah `crs` dan `u`, berdasarkan nama, sebagai `Map[Text, Text]`
+
+@ 0 30 0 1f469e17a649a12813b1dc8c49d7b6e7
++     entry .encodable   menulis lokasi sebagai `latitude,longitude` dalam derajat, dengan enam angka desimal
++         `Location(51.5.deg, 0.25.deg).encode` adalah `t"51.500000,0.250000"`: pasangan koordinat
++         URI `geo:`, yang dipakai ulang oleh encoder `Geolocation`. Ada di objek pendamping,
++         sehingga tidak memerlukan impor.
++     entry .inspectable   tampilan debug dengan presisi penuh, ditandai sebagai posisi: `⌖51.5°,0.126°`
++         Setiap koordinat ditampilkan oleh inspeksi milik `Angle` sendiri, dengan presisi penuh nilai
++         yang disimpan, setelah `⌖` yang menandai pasangan itu sebagai posisi, bukan dua sudut
++         lepas. Ada di objek pendamping, sehingga tidak memerlukan impor.
++   entry .latitude   lintang, sebagai `Angle` dalam `[−90°, 90°]`
++       Dibaca kembali dari bentuk fixed-point, sehingga berada dalam kisaran sepersepuluh juta
++       derajat dari sudut yang membentuk lokasi itu.
++   entry .longitude   bujur, sebagai `Angle` dalam `[−180°, 180°)`
++       Bujur barat bernilai negatif:
++       `Location(0.deg, Angle.degrees(-74.006)).longitude.degrees` kira-kira `-74.006`.
++   entry .pair   lintang dan bujur, sebagai tuple sudut
++   entry .geohash   geohash basis-32 lokasi itu, sepanjang jumlah karakter yang diberikan
++       `Location(57.64911.deg, 10.40744.deg).geohash(11)` adalah `t"u4pruydqqvj"`, contoh
++       kanonisnya. Hash yang lebih pendek adalah prefiks dari yang lebih panjang, dan lokasi yang
++       berdekatan biasanya berbagi prefiks, meskipun dua lokasi di kedua sisi batas sel mungkin
++       tidak berbagi sama sekali, sehingga kecocokan prefiks adalah saringan pertama untuk
++       kedekatan, bukan jawaban.
++   entry .surfaceDistance   jarak pisah lingkaran besar antara dua lokasi, sebagai `Angle`
++       Dengan rumus haversine. Radian sudut itu dikalikan jari-jari sebuah bola adalah jarak di
++       sepanjang permukaannya: `london.surfaceDistance(paris).radians*6371` kira-kira 344 km di
++       Bumi. Simetris, dan nol dari sebuah lokasi ke dirinya sendiri; kedua kutub terpisah setengah
++       putaran.
++   entry .bearing   arah awal menuju lokasi lain, di-resolve oleh given `Directional`
++       `here.bearing[Compass[8]](there)` mengambil arah lingkaran besar di `here`, searah jarum jam
++       dari utara dan dinormalkan ke `[0°, 360°)`, lalu meneruskannya ke `T is Directional` dalam
++       cakupan: mawar kompas atau konvensi sudut dari `compassBearings`, yang diimpor berdasarkan
++       nama. Di sepanjang lingkaran besar, arah berubah selama perjalanan, sehingga ini adalah arah
++       saat berangkat.

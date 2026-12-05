@@ -1,0 +1,580 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 156c0042ea075de716dcd091500586e5
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 103629cd6cdabfbe1a2d06180576bdf5
++ info   tabel periodik, molekul, rumus, dan persamaan kimia sebagai nilai bertipe
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 5 0 163bd43c71dd86ee06f3fcdad7e99da5
++     _Charisma_ memodelkan notasi kimia sebagai struktur, bukan teks. Ke-118 unsur adalah nilai
++     pada `PeriodicTable`; unsur-unsur berikatan menjadi `Molecule` dengan `*`, yang dapat
++     membawa muatan dan wujud zat; molekul dengan koefisien dijumlahkan menjadi
++     `Chemical.Formula` dengan `+`; dan dua rumus bergabung, dengan salah satu dari lima panah
++     reaksi bertipe, menjadi `Chemical.Equation` yang dapat menyatakan apakah ia setara.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 1a7e25f2ee091fad1e8e94495e464ada
+
+% 0 1 0 114147192ce1f0220ad31cc37492a060
+
+% 0 1 0 0e5cb0ce3a9e5f4d1473d79a002fb3a5
+
+% 0 1 0 1012ba5281a966e01246e89a8478e66e
+
+% 0 1 0 1faab479dc315f50055bdd6e3dc14f38
+
+% 0 1 0 059d8d04765b34801b9939b3fc9f84ef
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 4 0 03316eaea154698c0a4825b2ba7ff5a9
++     Operator-operatornya didefinisikan pada dua trait: `Molecular`, yang di-extend unsur dan
++     molekul, memiliki `*` untuk ikatan, `*` untuk koefisien, dan operator muatan; `Formulable`,
++     yang di-extend setiap nilai molekuler dan setiap rumus, memiliki `+` dan panah-panah reaksi.
++     Jadi unsur, molekul, dan rumus semuanya dapat berada di sisi mana pun dari sebuah persamaan.
+
+@ 0 4 0 0b02f2ec81907e990a81ff3de5f350ee
++     Setiap nilai dirender dengan `show` dalam notasi konvensional — jumlah sebagai subskrip,
++     muatan sebagai superskrip, urutan Hill dengan karbon dan hidrogen lebih dulu — dan
++     diinspeksi secara berbeda, sehingga unsur, molekul, dan rumus satu suku tidak pernah
++     tertukar dalam kegagalan tes.
+
+@ 0 2 0 1a15cd6622cbd41609137a3e65e7a9f8
++     Pustaka ini adalah satu set sumber, `charisma.core`, yang netral platform, dan semuanya
++     diekspor ke payung `soundness`. Tidak ada given yang perlu diimpor.
+
+% 0 1 0 0eec00f5382711ff1472fbe828f8ef2f
+
+% 0 1 0 098fa0d92269751b19c86629687019d4
+
+% 0 1 0 01a59ab4267dbf1404f2279078ad0f74
+
+% 0 1 0 13ba45690287a76b111f880282b5d119
+
+% 0 1 0 12ac5f266e89c3e819f797ab2885a785
+
+@ 0 1 0 01378691848364bd0c1742170214fc0a
++ entry .Chemical   namespace untuk kosakata kimia: unsur, rumus, dan persamaan
+
+% 1 1 0 04297b7914bf33d91dd7afaac6083ff2
+
+@ 0 3 0 04a30196041a52d20363a4761b23bab3
++       Tidak ada tipe `Chemical`: objek ini memuat `Element`, `Formula`, dan `Equation`, tiga
++       jenis entitas kimia yang namanya akan terlalu umum untuk payung. Molekul adalah
++       `Molecule`, di tingkat atas paket.
+
+% 1 1 0 089dce62e63601a7054c213f69120113
+
+% 1 1 0 0816248f4e0f5a6a17684c30f30b6387
+
+@ 0 1 0 15280788efa6e7fe01d962a7f4219bf2
++   entry .Element   sebuah unsur kimia: nomor atom, simbol, dan namanya
+
+% 1 1 0 1e9f63d226eacbb900203f3f8c73ce69
+
+@ 0 2 0 1cb708e16a6d6c500ab5eb339dfb569e
++         Unsur adalah sebuah nilai, biasanya diambil dari `PeriodicTable`, dan bersifat
++         `Molecular`: dengan sendirinya ia adalah molekul satu atom, ia berikatan dengan `*`, dan
++         sebuah argumen tipe mengulanginya.
+
+% 2 1 0 11699786aed31c42129bd572020eac4b
+
+% 3 1 0 03cad26679fb0123177a651a87f203ac
+
+% 0 1 0 0096caa091644153111ed891aed90540
+
+% 0 1 0 0adc88edff1ea2960c26e1e718ef8d41
+
+% 0 1 0 02afd1e76f78712a184b6496ab3b2b8c
+
+% 0 1 0 19df082991b2d1c316c8b1e3533d013f
+
+% 0 1 0 1f85c15cd92f731f05f58a5332c6b463
+
+% 1 1 0 15c294af6ab7f216055d63c7883a9833
+
+@ 0 12 0 075d3928f014d4471d2719d0d1d023c3
++         Unsur ditampilkan sebagai simbolnya saja, dan diinspeksi dengan tanda atom dan nomor
++         atomnya, yang membedakannya dari teks pendek lain apa pun.
++     entry .showable   menampilkan unsur sebagai simbolnya, `Fe`
++     entry .inspectable   menginspeksi unsur dengan tanda atom dan nomornya, `⚛Fe(26)`
++     entry #number   nomor atom
++     entry #symbol   simbol kimia, `Fe`
++     entry #name   nama dalam bahasa Inggris, `Iron`
++     entry #apply   molekul berisi unsur ini yang diulang, dengan jumlahnya sebagai argumen tipe, `O[2]`
++         `O[2]` adalah molekul dua atom oksigen: jumlahnya adalah tipe literal bilangan asli,
++         sehingga harus diketahui saat kode dikompilasi. Untuk jumlah yang baru diketahui pada
++         waktu eksekusi, gunakan `O ** n`.
++     entry #molecule   unsur ini sebagai molekul satu atom
+
+@ 0 1 0 0077ef00fcb0f3680ffcfc506fc0a4f1
++   entry .Formula   jumlahan molekul, masing-masing dengan koefisien: `2H₂ + O₂`
+
+% 1 1 0 1272e01e968dc3dd07f2db09511e03c8
+
+@ 0 3 0 042704868b197ab71e4e71dd3b9ad73b
++         Rumus adalah `Ledger` dari setiap `Molecule` ke koefisiennya. Rumus dibuat dari nilai
++         molekuler dengan koefisien (`H[2]*2`) atau dengan `.apply`, dan bertambah dengan `+`,
++         yang menjumlahkan koefisien molekul yang muncul di kedua suku.
+
+% 2 1 0 1769c7c84d8bedf4189f8bb584e34a10
+
+% 3 1 0 12ca4fb91296658b18c9199f8c0c139c
+
+% 4 1 0 13f1e469ce15e1c40b26c549ff2023b0
+
+% 0 1 0 19ad8c51345cc3450a0ce64afef48876
+
+% 0 1 0 07e382595117bb4910c2106daa7e8255
+
+% 0 1 0 06fa04dfcbe9bcbd0b38b5982ec53f2d
+
+% 0 1 0 0a493f9b96054150086122d8a0ac74dd
+
+% 1 1 0 0f841ca3789a71fa142d772e265bd38e
+
+@ 0 10 0 19ab90aeb0c93bb31f3a0866d6f14e5b
++         Koefisien 1 dibiarkan implisit oleh `show` tetapi dituliskan oleh `inspect`, sehingga
++         rumus satu suku tidak pernah diinspeksi sama dengan molekul yang dimuatnya.
++     entry .apply   rumus berisi satu molekul dengan koefisien 1
++     entry .showable   menampilkan rumus sebagai suku-sukunya yang digabung dengan ` + `, tanpa koefisien 1
++     entry .inspectable   menginspeksi rumus dengan setiap koefisien dituliskan, atau `∅` jika kosong
++     entry #molecules   setiap molekul dalam rumus, beserta koefisiennya
++     entry #formula   rumus itu sendiri, sebagaimana disyaratkan `Formulable`
++     entry #atoms   jumlah atom setiap unsur di seluruh suku, dengan memperhitungkan koefisien
++         Multiset atom pada satu sisi persamaan: atom setiap molekul dikalikan koefisiennya, lalu
++         dijumlahkan. Dua sisi setara jika `atoms`-nya sama.
+
+@ 0 1 0 194a8438e2a9c3b70a4461cd53f44389
++   entry .Equation   dua rumus yang digabung oleh panah reaksi: `2H₂ + O₂ → 2H₂O`
+
+% 1 1 0 182deb5e124895120ac60687384d4422
+
+@ 0 2 0 07fd50d897fb637c0a8c4e995c72be4d
++         Persamaan dibuat dari dua nilai formulable dengan salah satu panah milik `Formulable`,
++         `-->`, `<->`, `<=>`, `<~>`, atau `===`, masing-masing memberikan `Reaction` yang
++         berbeda.
+
+% 0 1 0 0af85d2d4584af9d12bb8605bb68e43c
+
+@ 0 1 0 0b6a79d6518c7cd31c35d380a8d87779
++         alternative Maju
+
+% 1 1 0 0ac0f6686f027f880a8532a051d5d81c
+
+% 2 1 0 1124775b40b143831f70f2e8107f006b
+
+% 3 1 0 16fe0e1d451b3f270c74906a0ab4bd97
+
+% 0 1 0 0feaff12a952ea2d1d4e380a15a55960
+
+@ 0 1 0 1b3ffd6b576a53be15442b32343077f0
++         alternative Dua arah
+
+% 1 1 0 08a6c54cf8b769771d0e7d7c2c64f884
+
+% 2 1 0 04cc48c803e42c4d1505a33be8fc5353
+
+% 3 1 0 1178f24c8c38c4cf08ef75352cfa29b9
+
+% 0 1 0 0afe359ff97567560a618265bb732998
+
+@ 0 1 0 1a30953c37a0de5817c11df8a4b4e32e
++         alternative Kesetimbangan
+
+% 1 1 0 14acf53d0be933de05a998f6bb5672f5
+
+% 2 1 0 1e35bb5c8115c5d70e02b24de0e4f7d0
+
+% 3 1 0 03963f30aca3773e0a2acfc803c08a7e
+
+% 0 1 0 169f763e838c5384154f8d0ae0f2ddcf
+
+% 0 1 0 06815e163f7fc80707491a0170cb6846
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+@ 0 12 0 04673803ee0dd1c8014fef67403ae88d
++         `#balanced` membandingkan atom kedua sisi; tidak ada hal lain yang diperiksa, sehingga
++         persamaan yang tidak setara tetap merupakan nilai yang valid.
++     entry .showable   menampilkan persamaan sebagai kedua sisinya dengan panah reaksi di antaranya
++     entry .inspectable   menginspeksi persamaan dengan bagian-bagiannya dan reaksinya disebut namanya, bukan digambar
++         `Equation(2H₂ + 1O₂ ╱ NetForward ╱ 2H₂O)`, sehingga inspeksinya tidak pernah sama
++         dengan notasi yang dihasilkan `show`.
++     entry #lhs   rumus di sebelah kiri panah
++     entry #reaction   jenis reaksi yang ditunjukkan panah
++     entry #rhs   rumus di sebelah kanan panah
++     entry #balanced   apakah kedua sisi memiliki jumlah atom yang sama untuk setiap unsur
++         Membandingkan `lhs.atoms` dengan `rhs.atoms`. Muatan tidak dibandingkan, sehingga
++         persamaan yang sisi-sisinya hanya berbeda muatan dianggap setara.
+
+% 2 1 0 0c094415c82b92411d3a819b9ddc5f06
+
+% 3 1 0 065730463cdf797402532ddecd4e0576
+
+% 4 1 0 1084f693e06ddf6b06c900d0b94e789b
+
+% 0 1 0 093947e4d98b46460b97a37c5a91a5c7
+
+% 0 1 0 08434e7dd6145fb203157befad794b98
+
+% 1 1 0 0c29dda3e34fde8b08ab075db97195ef
+
+@ 0 1 0 061c2f7b6bdae24f0977b7658719df52
++ entry .Molecule   atom-atom yang berikatan, dengan muatan listrik dan wujud zat opsional
+
+% 1 1 0 1171cca64a2a4a561fa02602f2dc48dc
+
+@ 0 3 0 057f831ccb9ad2281310ce59b76b50cc
++       Molekul adalah `Map` dari setiap unsur ke jumlahnya, sebuah muatan, dan `PhysicalState`
++       opsional. Molekul biasanya dibangun dari unsur-unsur dengan operator milik `Molecular`,
++       bukan dikonstruksi secara langsung.
+
+% 2 1 0 1efaedfebf415a400482e5e7844b615e
+
+% 3 1 0 17bf00c6e47c25e41573d4c87717fcff
+
+% 0 1 0 1be9af58c81138fa0f9c01122e57d8da
+
+% 0 1 0 0e6f22dab54a5e1e019a6cc08a161f43
+
+% 0 1 0 17a2f104107ba83106e7e8431c34a9f4
+
+% 0 1 0 026740018ae032c3143abff95f1e2e6f
+
+% 1 1 0 0184b3434265f1fa1f4ce6d73983582c
+
+@ 0 6 0 1eaad6d717391a1e1331d3b754b964d4
++       Molekul ditampilkan dalam urutan Hill: karbon lebih dulu lalu hidrogen jika molekul
++       mengandung karbon, dan setiap unsur lainnya (termasuk hidrogen, dalam molekul tanpa
++       karbon) diurutkan secara alfabetis menurut simbol. Jumlah ditulis sebagai subskrip, muatan
++       sebagai besaran superskrip (dihilangkan untuk ±1) diikuti `⁺` atau `⁻`, dan wujud zat
++       menyusul dalam tanda kurung. Mengikat dua molekul menjumlahkan atom dan muatannya serta
++       membiarkan wujudnya tidak ditetapkan, sehingga wujud harus diterapkan pada molekul yang
++       sudah jadi.
+
+% 0 1 0 1a750f59616e982b154c42bc6dbeebe9
+
+% 1 1 0 1b31ebf85c8a86cc0f31d46c7adbb38f
+
+@ 0 7 0 09c5da15e3ef67420c4d1b305fb14a4d
++   entry .apply   molekul kosong tanpa muatan, atau molekul satu atom dari sebuah unsur
++   entry .showable   menampilkan molekul dalam urutan Hill, dengan jumlah subskrip, muatan, dan wujud: `O₄S²⁻(aq)`
++   entry .inspectable   menginspeksi molekul sebagai rumus yang diberikan `show`, `H₂O`
++   entry #elements   setiap unsur dalam molekul, beserta jumlah atomnya
++   entry #charge   muatan listrik, dalam satuan muatan elementer
++   entry #state   wujud zat, atau `Unset` jika tidak diberikan
++   entry #molecule   molekul itu sendiri, sebagaimana disyaratkan `Molecular`
+
+@ 0 1 0 0da2972d9e5737d804a9a556c3da284b
++ entry .Molecular   apa pun yang merupakan molekul: berikatan dengan `*`, dapat diskalakan, dan membawa muatan serta wujud zat
+
+% 1 1 0 083fba2ddb236a651e2df312d2fd217e
+
+@ 0 2 0 17bfc81dc38a48c31be174f46e093700
++       Trait yang di-extend oleh `Chemical.Element` dan `Molecule`. Setiap operator bekerja
++       pada `#molecule` milik nilai tersebut.
+
+% 2 1 0 098f7220f814690211fc5f4b2bd37913
+
+% 3 1 0 0b70cc632c2fa46b136753117011eda9
+
+% 0 1 0 0b38a06ea3a181070caecea128802ddb
+
+% 0 1 0 099cc170dddeb36316411e71b74b4f37
+
+% 0 1 0 01b054fdcb6b58fa10b1f7253648005e
+
+% 0 1 0 0681b0d6ddccc517094d98b7013c9453
+
+% 0 1 0 1d11e3bc931e973417f148daf0336f3c
+
+% 0 1 0 1dd67adc018989370874e069516867b2
+
+% 1 1 0 0bc9d1ab28b6c5380494699ee1e197a8
+
+@ 0 3 0 130621a1f012e7a6185c1335c4da7a7b
++       Ada dua perkalian, keduanya ditulis `*`: dengan nilai molekuler lain, ia mengikat keduanya
++       menjadi satu `Molecule`, dan dengan `Int`, ia memberikan `Chemical.Formula` dengan
++       koefisien tersebut. `**` justru mengalikan atom-atom di dalam molekul.
+
+% 1 1 0 1a4965b24bdfa4d0175fb4f55c921636
+
+% 0 1 0 14ced0bdf8a0ff7901b77a2603ca4bc0
+
+@ 0 12 0 097182029a6ec3760fd03df2ff9bd53a
++   entry #molecule   nilai ini sebagai `Molecule`
++   entry #formula   nilai ini sebagai rumus berisi satu molekul dengan koefisien 1
++   entry #*   berikatan dengan molekul lain, atau memberikan rumus dengan koefisien `Int`
++       `H[2]*O` adalah satu molekul dengan atom dan muatan keduanya; `water*2` adalah rumus
++       `2H₂O`. Ikatan membiarkan wujud zat tidak ditetapkan.
++   entry #**   molekul dengan setiap jumlah atom dan muatannya dikalikan
++       `(H[2]*O) ** 3` adalah `H₆O₃`, satu molekul; bandingkan dengan `*` dengan `Int`, yang
++       memberikan koefisien.
++   entry #unary_-   molekul dengan muatan diturunkan satu: `-Cl` adalah ion klorida
++   entry #unary_+   molekul dengan muatan dinaikkan satu: `+Na` adalah ion natrium
++   entry #ion   molekul dengan muatan diganti: `Fe.ion(3)`
++   entry #inState   molekul dengan wujud zat diganti, atau dihapus dengan `Unset`
+
+% 1 1 0 15bd0166f7899cee0cf9f9879770e211
+
+% 2 1 0 1106c3b1fc862df21e28b03fbb570482
+
+% 0 1 0 0973230b615ea8b1139d782f38e5c8b7
+
+% 0 1 0 17618ec681b98a25189d4cf481196a35
+
+% 1 1 0 1ee8e69699eabe34179a2e0977eab669
+
+@ 0 2 0 022b063e6d4ed1df10b776d0d7313221
++       Perhatikan presedensinya: `Na*Cl.inState(…)` menetapkan wujud hanya pada klorin, lalu
++       ikatan membuangnya.
+
+@ 0 1 0 0eac964146e5769010bb15a4eafbe3fc
++ entry .Formulable   apa pun yang dapat menjadi salah satu sisi persamaan: dijumlahkan dengan `+` dan menerima panah reaksi
+
+% 1 1 0 129c56c341f42db404fd69753e9e2344
+
+@ 0 2 0 1096f692aaa2f356076ca5d215ca1bf2
++       Trait yang di-extend oleh nilai-nilai `Molecular` dan oleh `Chemical.Formula`. Operatornya
++       bekerja pada `#formula` milik nilai tersebut, sehingga unsur, molekul, dan rumus dapat
++       bercampur dengan bebas.
+
+% 2 1 0 1fc93bec26c6983f19bbd1bebae9ec51
+
+% 3 1 0 17a36e365651b0e10d40d3a8df386ab6
+
+% 0 1 0 10786b38141cebb218e31b1534ee1ed1
+
+% 0 1 0 1eb5b0ac1072c0be1e28f48133c9e8a8
+
+% 0 1 0 08a39b1c2298ea2518f1fcd895c28ad3
+
+% 0 1 0 0d812ea3a471517b036599f4bdb7d5f7
+
+% 1 1 0 03e681f2f7db20fc05f65c8e9f13cac3
+
+@ 0 3 0 1f0e81482fe61fa41a3e58d426dc7ae9
++       `-->` diawali `-`, sehingga ia mengikat sama eratnya dengan `+` dan berasosiasi ke kiri:
++       jumlahan di sebelah kanannya harus diberi tanda kurung, atau `+` akan berlaku pada
++       persamaan dan baris itu tidak terkompilasi. Panah-panah lainnya mengikat lebih longgar
++       daripada `+`.
+
+@ 0 3 0 14b6406d7847411d07f45bf9ea21743f
++       Setiap panah membuat `Chemical.Equation` dengan `Reaction` yang berbeda: `-->` reaksi
++       maju bersih, `<=>` reaksi yang berlangsung dua arah, `<~>` reaksi dalam kesetimbangan,
++       `<->` resonansi, dan `===` relasi stoikiometrik.
+
+% 0 1 0 0dc1772b1c87e5df122940ec0a3c85cb
+
+% 0 1 0 144a5504c36ee2bd1eca19311c5501f6
+
+@ 0 10 0 0f91c64fcf78c2f1062e5df9f199f093
++   entry #formula   nilai ini sebagai `Chemical.Formula`
++   entry #+   jumlahan dua rumus, dengan menjumlahkan koefisien molekul yang ada di keduanya
++   entry #-->   persamaan dengan reaksi maju bersih, `→`
++       `lhs --> rhs`. Panah ini mengikat sama eratnya dengan `+` dan berasosiasi ke kiri,
++       sehingga jumlahan di sebelah kanan memerlukan tanda kurung: `CH₄ + 2O₂ → CO₂ + 2H₂O`
++       adalah `C*H[4] + O[2]*2 --> (C*O[2] + H[2]*O*2)`.
++   entry #<->   persamaan dengan resonansi, `Reaction.Resonance`
++   entry #<=>   persamaan yang berlangsung dua arah, `⇄`
++   entry #<~>   persamaan dalam kesetimbangan, `⇋`
++   entry #===   persamaan dengan relasi stoikiometrik, `Reaction.Stoichiometric`
+
+@ 0 1 0 0996117b8cd57ad900cb4f7c5be984e1
++ entry .PhysicalState   wujud zat sebuah molekul: padat, cair, gas, atau larutan berair
+
+% 1 1 0 1408c0187a5d0c701b1c8d12aca4154e
+
+@ 0 5 0 0dc504a4604e3a73040659a61d8fd4dd
++       Enumerasi `Solid`, `Liquid`, `Gas`, dan `Aqueous`, yang ditampilkan sebagai `(s)`, `(l)`,
++       `(g)`, dan `(aq)` setelah molekul. Wujud diterapkan dengan `Molecular#inState` dan
++       merupakan anotasi, bukan bagian dari identitas zat untuk ikatan: mengikat dua molekul
++       membiarkan wujud hasilnya tidak ditetapkan.
++   entry .showable   menampilkan wujud sebagai `(s)`, `(l)`, `(g)`, atau `(aq)`
+
+@ 0 1 0 06a978e891636c0409d10cae95bb2061
++ entry .Reaction   relasi yang dinyatakan persamaan kimia antara kedua sisinya
+
+% 1 1 0 0ac93b4b92993c9f0738d8c3e70d5330
+
+@ 0 5 0 1873ab0c7ba5917117a8dfb71699998a
++       Enumerasi `NetForward` (ditampilkan `→`, dari `-->`), `BothDirections` (`⇄`, dari `<=>`),
++       `Equilibrium` (`⇋`, dari `<~>`), `Stoichiometric` (`↔`, dari `===`), dan `Resonance`
++       (`=`, dari `<->`). Panah yang ditulis seorang kimiawan mengandung makna, dan persamaan
++       mempertahankannya.
++   entry .showable   menampilkan reaksi sebagai panahnya
+
+@ 0 1 0 1b744dbb3f1c51c20d2f00aac13d326c
++ entry .PeriodicTable   ke-118 unsur kimia, berdasarkan simbol, nomor atom, atau nama
+
+% 1 1 0 021c67b693c55e71180fda499144d818
+
+@ 0 2 0 113a849ad24c43e71b0247c764ee1587
++       Setiap unsur adalah `val` yang dinamai menurut simbolnya, sehingga unsur-unsur diimpor
++       satu per satu atau sekaligus; dan sebuah unsur dapat ditemukan pada waktu eksekusi
++       berdasarkan nomor atau simbolnya.
+
+% 2 1 0 035098e25528a19613fe44df9d7d1d90
+
+% 3 1 0 104694ccee4e9d6b1d9dfcd8ba909f38
+
+% 0 1 0 05ad2a909b4f448c1fddacb0931dcb41
+
+% 0 1 0 0ff1d406afbb5dab0852f3745a0c7d11
+
+% 0 1 0 05ec797a958ea4890258076c8c822f67
+
+% 0 1 0 151de6032a494c7118a0c15c2c1f6755
+
+% 0 1 0 18c268f064998c6c1f9b9fe008babfc9
+
+% 0 1 0 0aab1fdad10e5b5e027e4495f8151c07
+
+% 1 1 0 10344f8ee16d43900585870247520a2e
+
+@ 0 1 0 04b7971097e31a3b1441b3df4bd2a19f
++       Setelah oganeson, `.element` memberikan unsur sistematis IUPAC untuk nomor atom berapa pun.
+
+% 0 1 0 07ff5912b246d3cf14720c8e16c084b0
+
+@ 0 129 0 10f3e29466f9954d1a3d0d0eefd3eece
++   entry .apply   unsur dengan nomor atom atau simbol tertentu, atau `Unset` jika tidak ada
++       `PeriodicTable(26)` dan `PeriodicTable(t"Fe")` keduanya adalah besi; nomor di luar 1
++       hingga 118 atau simbol yang tidak dikenal menghasilkan `Unset`. Pencarian simbol peka
++       huruf besar-kecil.
++   entry .elements   setiap unsur, dalam urutan nomor atom
++   entry .symbols   setiap unsur, berkunci simbolnya
++   entry .element   unsur dengan nomor atom tertentu, beserta nama dan simbol sistematis IUPAC-nya
++       Membangun nama sementara dari digit-digit nomor — `nil`, `un`, `bi`, `tri`, `quad`,
++       `pent`, `hex`, `sept`, `oct`, `enn` — dan `ium`, dengan `i` ganda dilesapkan: 119 adalah
++       `Ununennium` (`Uue`), 120 `Unbinilium` (`Ubn`), dan 122 `Unbibium` (`Ubb`). Fungsi ini
++       memberikan unsur sistematis untuk setiap nomor, termasuk yang memiliki nama sebenarnya
++       dalam tabel.
++   entry .H   hidrogen, unsur 1
++   entry .He   helium, unsur 2
++   entry .Li   litium, unsur 3
++   entry .Be   berilium, unsur 4
++   entry .B   boron, unsur 5
++   entry .C   karbon, unsur 6
++   entry .N   nitrogen, unsur 7
++   entry .O   oksigen, unsur 8
++   entry .F   fluorin, unsur 9
++   entry .Ne   neon, unsur 10
++   entry .Na   natrium, unsur 11
++   entry .Mg   magnesium, unsur 12
++   entry .Al   aluminium, unsur 13
++   entry .Si   silikon, unsur 14
++   entry .P   fosfor, unsur 15
++   entry .S   belerang, unsur 16
++   entry .Cl   klorin, unsur 17
++   entry .Ar   argon, unsur 18
++   entry .K   kalium, unsur 19
++   entry .Ca   kalsium, unsur 20
++   entry .Sc   skandium, unsur 21
++   entry .Ti   titanium, unsur 22
++   entry .V   vanadium, unsur 23
++   entry .Cr   kromium, unsur 24
++   entry .Mn   mangan, unsur 25
++   entry .Fe   besi, unsur 26
++   entry .Co   kobalt, unsur 27
++   entry .Ni   nikel, unsur 28
++   entry .Cu   tembaga, unsur 29
++   entry .Zn   seng, unsur 30
++   entry .Ga   galium, unsur 31
++   entry .Ge   germanium, unsur 32
++   entry .As   arsen, unsur 33
++   entry .Se   selenium, unsur 34
++   entry .Br   bromin, unsur 35
++   entry .Kr   kripton, unsur 36
++   entry .Rb   rubidium, unsur 37
++   entry .Sr   stronsium, unsur 38
++   entry .Y   itrium, unsur 39
++   entry .Zr   zirkonium, unsur 40
++   entry .Nb   niobium, unsur 41
++   entry .Mo   molibdenum, unsur 42
++   entry .Tc   teknesium, unsur 43
++   entry .Ru   rutenium, unsur 44
++   entry .Rh   rodium, unsur 45
++   entry .Pd   paladium, unsur 46
++   entry .Ag   perak, unsur 47
++   entry .Cd   kadmium, unsur 48
++   entry .In   indium, unsur 49
++   entry .Sn   timah, unsur 50
++   entry .Sb   antimon, unsur 51
++   entry .Te   telurium, unsur 52
++   entry .I   iodin, unsur 53
++   entry .Xe   xenon, unsur 54
++   entry .Cs   sesium, unsur 55
++   entry .Ba   barium, unsur 56
++   entry .La   lantanum, unsur 57
++   entry .Ce   serium, unsur 58
++   entry .Pr   praseodimium, unsur 59
++   entry .Nd   neodimium, unsur 60
++   entry .Pm   prometium, unsur 61
++   entry .Sm   samarium, unsur 62
++   entry .Eu   europium, unsur 63
++   entry .Gd   gadolinium, unsur 64
++   entry .Tb   terbium, unsur 65
++   entry .Dy   disprosium, unsur 66
++   entry .Ho   holmium, unsur 67
++   entry .Er   erbium, unsur 68
++   entry .Tm   tulium, unsur 69
++   entry .Yb   iterbium, unsur 70
++   entry .Lu   lutesium, unsur 71
++   entry .Hf   hafnium, unsur 72
++   entry .Ta   tantalum, unsur 73
++   entry .W   tungsten, unsur 74
++   entry .Re   renium, unsur 75
++   entry .Os   osmium, unsur 76
++   entry .Ir   iridium, unsur 77
++   entry .Pt   platina, unsur 78
++   entry .Au   emas, unsur 79
++   entry .Hg   raksa, unsur 80
++   entry .Tl   talium, unsur 81
++   entry .Pb   timbal, unsur 82
++   entry .Bi   bismut, unsur 83
++   entry .Po   polonium, unsur 84
++   entry .At   astatin, unsur 85
++   entry .Rn   radon, unsur 86
++   entry .Fr   fransium, unsur 87
++   entry .Ra   radium, unsur 88
++   entry .Ac   aktinium, unsur 89
++   entry .Th   torium, unsur 90
++   entry .Pa   protaktinium, unsur 91
++   entry .U   uranium, unsur 92
++   entry .Np   neptunium, unsur 93
++   entry .Pu   plutonium, unsur 94
++   entry .Am   amerisium, unsur 95
++   entry .Cm   kurium, unsur 96
++   entry .Bk   berkelium, unsur 97
++   entry .Cf   kalifornium, unsur 98
++   entry .Es   einsteinium, unsur 99
++   entry .Fm   fermium, unsur 100
++   entry .Md   mendelevium, unsur 101
++   entry .No   nobelium, unsur 102
++   entry .Lr   lawrensium, unsur 103
++   entry .Rf   rutherfordium, unsur 104
++   entry .Db   dubnium, unsur 105
++   entry .Sg   seaborgium, unsur 106
++   entry .Bh   bohrium, unsur 107
++   entry .Hs   hassium, unsur 108
++   entry .Mt   meitnerium, unsur 109
++   entry .Ds   darmstadtium, unsur 110
++   entry .Rg   roentgenium, unsur 111
++   entry .Cn   kopernisium, unsur 112
++   entry .Nh   nihonium, unsur 113
++   entry .Fl   flerovium, unsur 114
++   entry .Mc   moskovium, unsur 115
++   entry .Lv   livermorium, unsur 116
++   entry .Ts   tenesin, unsur 117
++   entry .Og   oganeson, unsur 118

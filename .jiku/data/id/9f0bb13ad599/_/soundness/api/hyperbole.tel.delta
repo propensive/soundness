@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 7 0 17ba98e4f07396441288739143c29fab
++ entry .tastySymbolTeletypeable   menampilkan sebuah `Tasty.Symbol` sebagai tabel dua kolom berisi properti-propertinya
++     Given `Teletypeable` untuk `Tasty.Symbol`, yang membutuhkan sebuah `TastyPalette`. Tabelnya
++     memiliki satu baris untuk nama (prefiks diredupkan, nama ditebalkan), satu baris flag dengan
++     flag yang terpasang disorot pada warna `flagOn` palet, satu baris properti dengan properti
++     yang dimiliki pada `propertyOn`, dan satu baris per detail. Ini adalah given tingkat atas,
++     sehingga ia di-resolve tanpa impor di dalam `hyperbole` dan berdasarkan nama di tempat lain:
++     `import soundness.tastySymbolTeletypeable`.

@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 12 0 0328e4edae00a06504391bb13ac7c424
++ column  Kode
++ column  Alasan
++ column  Makna
++ column  Pesan
++ column  Penyelesaian
++ row  `↯/s.128.3.1`  `NotSchema`  Elemen dokumen bukan `schema` dalam namespace XML Schema.  `↯/s.128.3.1 the XML Schema could not be read because the document element is root, not an XML Schema`  Teruskan dokumen skema itu sendiri, dengan prefiks `xs:`, `xsd:`, atau prefiks default-nya terikat ke `http://www.w3.org/2001/XMLSchema`.
++ row  `↯/s.128.3.2`  `Unexpected`  Sebuah elemen muncul di tempat yang tidak diizinkan oleh tata bahasa skema.  `↯/s.128.3.2 the XML Schema could not be read because {http://www.w3.org/2001/XMLSchema}oops may not appear in schema`  Perbaiki skemanya, atau laporkan konstruksi itu jika konstruksi tersebut belum dapat dibaca oleh model.
++ row  `↯/s.128.3.3`  `MissingAttribute`  Sebuah deklarasi tidak memiliki atribut yang wajib dimilikinya, seperti `name` milik elemen global.  `↯/s.128.3.3 the XML Schema could not be read because the element has no name attribute`  Tambahkan atribut itu.
++ row  `↯/s.128.3.4`  `BadOccurs`  Sebuah `minOccurs` atau `maxOccurs` bukan angka dan bukan pula `unbounded`.  `↯/s.128.3.4 the XML Schema could not be read because lots is not a valid number of occurrences`  Gunakan bilangan bulat non-negatif, atau `unbounded` untuk `maxOccurs`.
++ row  `↯/s.128.3.5`  `UnknownPrefix`  Sebuah `type`, `ref`, `base`, `itemType`, `memberTypes` atau `substitutionGroup` memakai prefiks yang tidak diikat oleh dokumen.  `↯/s.128.3.5 the XML Schema could not be read because the prefix zz is not bound to a namespace`  Deklarasikan prefiks itu dengan `xmlns:zz="…"` pada elemen skema atau salah satu leluhurnya.
++ row  `↯/s.128.3.6`  `BadFacet`  Nilai sebuah facet bukan dari jenis yang diterima facet itu, seperti `length` yang bukan numerik.  `↯/s.128.3.6 the XML Schema could not be read because many is not a valid value for the maxLength facet`  Berikan facet itu nilai dari jenis yang tepat.
++ row  `↯/s.128.3.7`  `Duplicate`  Sebuah elemen, tipe, atribut, atau grup global dideklarasikan dua kali dengan satu nama.  `↯/s.128.3.7 the XML Schema could not be read because the element a is declared more than once`  Hapus atau ganti nama salah satu deklarasi itu.

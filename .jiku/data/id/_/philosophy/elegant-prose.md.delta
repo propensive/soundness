@@ -1,0 +1,147 @@
+jiku 2 language
+
+@ 0 1 0 11b1d9dbac7517c609511e8e77d4f296
++ # Prosa yang elegan
+
+@ 0 6 0 192e4867caa6218b09533aa7127958ec
++ Kode dalam Soundness seharusnya terbaca seperti prosa yang elegan: seseorang yang memahami
++ domainnya seharusnya dapat membaca sebuah metode dengan lantang dan memahami apa yang dilakukannya.
++ Inilah tujuan yang dilayani oleh prinsip-prinsip lainnya — [gaya langsung](direct-style.md),
++ [penamaan](naming.md) yang cermat, [API kecil](small-apis.md), dan
++ [signature jujur](honest-signatures.md) semuanya ada agar makna kode muncul ke permukaan dan
++ mesinnya surut ke belakang. Kejelasan bagi pembaca diperlakukan sebagai tujuan utama desain, bukan
++ sebagai efek samping yang kebetulan menguntungkan.
+
+@ 0 9 0 00f630af2dde9e1b18fa715e3082d676
++ Prosa dapat dipelajari melalui analogi, demikian pula API yang dirancang dengan baik. Pembaca yang
++ telah melihat `text.read[Json]` seharusnya dapat menebak dengan benar bahwa `text.read[Markdown]`
++ mengurai Markdown, bahwa `bytes.read[Audio in Wave]` membaca berkas WAV, dan bahwa
++ `stream.read[Csv]` akan membaca CSV — satu kata kerja, dengan makna yang sama di setiap format.
++ Analogi yang sama berlaku di seluruh kosakata: apa pun yang dapat didekode adalah `text.as[T]`, apa
++ pun yang dapat ditampilkan adalah `value.show`, apa pun yang mengalir sebagai stream adalah
++ `source.stream[Data]`, setiap literal yang diperiksa adalah sebuah interpolator (`url"…"`, `p"…"`,
++ `json"…"`, `v"…"`), dan setiap bentuk terserialisasi melakukan perjalanan pulang-pergi melalui
++ pasangan operasi yang sama. Mempelajari satu sudut Soundness berarti mempelajari tata bahasa
++ seluruhnya.
+
+@ 0 4 0 07bc9fc9c9d3ac1c061dd1b1333c8136
++ Analogi tersebut adalah batasan desain, bukan kebetulan: sebuah modul baru *harus* menamai
++ penguraiannya `read`, perenderannya `show`, literalnya sebagai interpolator — karena begitu modul
++ itu menciptakan `parseFrom` atau `stringify`, tebakan pembaca yang semula benar mulai meleset, dan
++ prosanya tidak lagi mengalir.
+
+@ 0 1 0 0fbdab94d49e82a80a6eb1224785e7ff
++ ## Ujiannya
+
+@ 0 2 0 15fa1815b0dfb7271522f7bea4632229
++ Klaim ini dapat diperiksa: bacalah kode itu dengan lantang dan lihat apakah kode itu masuk akal
++ bagi seseorang yang memahami domainnya tetapi tidak memahami pustakanya.
+
+% 2 1 0 1ea8275c9ccbd60b1c05c9285907679c
+
+% 3 1 0 14514a5d8c7594410030df39929bc3f4
+
+% 4 1 0 12b14d4b78034b441e5a92aa4d17b52c
+
+% 0 1 0 11d5de95cbbb427e19f1f566cf419196
+
+% 0 1 0 11debf3f8ca0d1ef0fe3bc9f51899a5c
+
+% 0 1 0 196b923a40c8885b0ea0831911ed4fb1
+
+% 0 1 0 1ec9f438ce6113e6059f84cf01229841
+
+% 0 1 0 145858cbd1a860e913502d0d67da3295
+
+% 0 1 0 09d92ce0f689a9410a227fe219f8936a
+
+% 1 1 0 03cc50d3d9ca38531fe3257992d1059b
+
+@ 0 3 0 145db717aa100d21093b0695eb88dc57
++ "Supervise: server adalah server socket pada port 8080 yang menangani — cocokkan target
++ permintaan: untuk garis miring, sebuah respons HTTP, OK, halaman beranda…". Pembaca yang memahami HTTP dapat
++ mengikutinya tanpa mengetahui apa pun tentang Soundness.
+
+@ 0 1 0 1ab24b93e77c7e4f0ec2f76cda4cb365
++ Ujian yang sama diterapkan di tempat lain:
+
+% 2 1 0 06da447884b50a511536aec664fd13e1
+
+% 3 1 0 1cf254ea407b5ffd042a72dac4d406c7
+
+% 4 1 0 06d058051559dec61c33b5f21e27b24a
+
+% 0 1 0 12cea3836f3c8d9115628600dc5a06b1
+
+% 0 1 0 101d7caa0fcf1db70943a9316fc4f554
+
+% 0 1 0 1efa76fd5405969200bfd834d84b96a2
+
+% 0 1 0 0567dd676232b453187980514e92885f
+
+% 0 1 0 1beb41604f6a00bb1330ae8f161608b1
+
+% 0 1 0 1ed1bd904def568018b2775f634e6ae5
+
+% 1 1 0 029ce7110081b51702585b287f75ed4a
+
+@ 0 1 0 146d5a6dfd0d006a0f4d67a2f770e581
++ Masing-masing terbaca sebagai pernyataan tentang domain, bukan sebagai instruksi kepada mesin.
+
+@ 0 1 0 0b15b6b50dc99b9507e1167f59d816d6
++ ## Berapa biaya menyembunyikan mesinnya
+
+@ 0 2 0 080a90c8970e7d5101ffc4f12535b67a
++ Prosa yang terbaca dengan baik bukanlah prosa yang tidak memiliki apa-apa di baliknya. Setiap
++ baris di atas bertumpu pada beberapa prinsip lain sekaligus, dan pembaca dimaksudkan untuk tidak
++ menyadari satu pun:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 6 0 1e6d54f9efee65be1b14332443f218c5
++ column  Ekspresi
++ column  Bertumpu pada
++ column  Yang dilihat pembaca
++ row  `path.open[Directory](Read & Exclusive)`  sebuah [kapabilitas bercakupan](delimited-scopes.md), himpunan hak akses tingkat tipe, dan [pemeriksaan capture](capture-checking.md) yang membuktikan bahwa handle tersebut tidak lolos  sebuah direktori yang dibuka untuk pembacaan eksklusif
++ row  `t"2011-12-13".as[Date]`  typeclass yang di-resolve berdasarkan tipe target, strategi galat kontekstual, dan sebuah kalender  teks yang menjadi tanggal
++ row  `5.25.pm on 2018-Aug-11`  literal yang diperiksa pada waktu kompilasi, konstruktor [infiks](infix-types.md), dan validasi yang menolak `13.00.am`  sebuah waktu pada sebuah tanggal
+
+% 1 1 0 07c85d279b80a6de06f5c2c9bf309c7b
+
+@ 0 3 0 0de12326003c82a3109d9166e913edd2
++ Itulah tujuannya: mesin yang surut ke belakang. Ketika mesinnya *memang harus* terlihat — ketika
++ sebuah kapabilitas harus dinamai, atau sebuah tipe harus dinyatakan — itu karena pembaca memang
++ perlu mengetahuinya, bukan karena desainnya bocor.
+
+@ 0 1 0 0970d700e34264b81fa1e73a79c5296c
++ ## Di mana prosa tidak lagi berhasil
+
+@ 0 1 0 102f38f04e77ea411269d0e0bbcbcac2
++ Bersikap jujur tentang hal ini lebih berguna daripada prinsip yang dinyatakan begitu saja.
+
+@ 0 2 0 1eb69c9eb1336bb81173b2ac365b9463
++ **Anotasi tipe menyela.** Ketika inferensi tidak dapat menjangkau, sebuah tipe harus ditulis, dan
++ tipe infiks yang panjang di tengah ekspresi menghentikan kalimat seketika.
+
+@ 0 3 0 072fec0eff6f32c4019b737c4c900d13
++ **Pesan galat bukanlah prosa.** Given yang hilang dilaporkan sebagai pencarian implisit yang gagal,
++ dalam kosakata kompiler, bukan kosakata pustaka — itulah sebabnya `explainMissingContext` ada, dan
++ mengapa ia merupakan perbaikan, bukan solusi.
+
+@ 0 4 0 051cb752a9e2ef471ec1c85abbc11191
++ **Sebagian domain tidak memiliki bahasa Inggris yang baik.** Pipeline streaming terbaca dengan
++ baik; kosakata `Duct` dan `Intake` di bawahnya tidak, dan memang tidak bisa, karena konsep-konsep
++ itu tidak memiliki nama sehari-hari. Tanggapannya adalah menjaga kosakata semacam itu di bawah
++ permukaan, tempat sebagian besar pembaca tidak pernah menjumpainya, bukan berpura-pura bahwa
++ kosakata itu terbaca sebagai prosa.
+
+@ 0 4 0 02ac4c8818b4668f1096c5b94d6b252c
++ **Membaca dengan lantang adalah ujian, bukan bukti.** Kode dapat mengalir dengan indah dan tetap
++ salah, dan prinsip ini bukan pengganti pemeriksaan yang disediakan prinsip-prinsip lainnya. Prinsip
++ ini membuat kode yang benar *terlihat* benar, dan — yang lebih berguna — membuat kode yang salah
++ terlihat salah bagi pembaca yang memahami domainnya.
+
+@ 0 3 0 18c61c76b1eeace018da2b6e0635f379
++ Lihat [penamaan](naming.md) dan [API kecil](small-apis.md) untuk dua disiplin yang paling langsung
++ menghasilkan hal ini, dan [gaya langsung](direct-style.md) untuk bentuk yang memungkinkan sebuah
++ kalimat tetap menjadi kalimat.

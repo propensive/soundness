@@ -1,0 +1,39 @@
+jiku 2 language
+
+@ 0 34 0 1c16e465cb562ae8072e284457ae1994
++ - **Keamanan.** Sulit atau mustahil untuk menulis kode Soundness yang gagal secara mengejutkan pada
++   waktu eksekusi. Setiap API bersifat total, atau
++   [mendeklarasikan galat yang dimunculkannya](../philosophy/error-handling.md). Mutabilitas hanya
++   diizinkan di tempat pemeriksaan separasi membuktikannya aman; pemeriksaan capture menegakkan apa
++   yang dijanjikan signature. Ketidaktotalan di mana pun — termasuk di pustaka standar Java dan Scala
++   di bawah kita — melemahkan segalanya, sehingga API parsial diganti, bukan ditoleransi.
++ - **Koherensi.** API dapat diprediksi, jelas, dan digeneralisasi. Hal-hal yang serupa berbagi satu
++   API; variasi adalah parameter, bukan nama. Jika dua hal berbagi nama, keduanya adalah hal yang
++   sama; jika namanya berbeda, keduanya bukan hal yang sama.
++ - **Baterai sudah termasuk.** Satu platform untuk aplikasi CLI, aplikasi web (server dan
++   front-end), pengetesan, pekerjaan ilmiah, dan perkakas pengembangan — dibangun di atas
++   standar terbuka, bukan temuan proprietary, dan cukup modular sehingga baterai yang tidak dipakai
++   tidak menimbulkan biaya.
++ - **Kesetaraan target.** JVM, Android, JavaScript, dan WASM/WASI semuanya merupakan target yang
++   layak, dan membangun untuk masing-masing tidak lebih sulit daripada untuk JVM.
++ - **Dunia yang terasa native.** Mengembangkan, men-debug, dan menjalankan kode Soundness tidak
++   pernah terasa seperti mengoperasikan sistem canggih di dalam lingkungan yang tidak dirancang
++   untuknya. Pengodean Java untuk nilai tidak pernah terlihat.
++ - **Mudah dipelajari, terdokumentasi, terspesifikasi.** Setiap API terdokumentasi; setiap pesan
++   galat informatif dan memiliki halaman dokumentasi; setiap gagasan baru memiliki spesifikasi.
++   Dokumentasi ditulis agar manusia maupun agen AI dapat bertindak berdasarkan dokumentasi itu
++   secara andal.
++ - **Stabilitas yang mengutamakan migrasi.** API berubah setiap kali ada desain yang lebih baik atau
++   lebih aman. Stabilitas tidak datang dari membekukan API, tetapi dari membuat migrasi murah:
++   setiap perubahan yang merusak dikirim bersama instruksi yang cukup presisi untuk dijalankan
++   sebuah agen.
++ - **Toolchain yang tepercaya.** Membangun, mengetes, men-debug, menjelajahi, dan mendistribusikan
++   kode Soundness dilakukan melalui perkakasnya sendiri — `fury`, `fume`, `flame`, `fluence`,
++   server LSP `exegesis`, debugger `vivisection`, dan server MCP `synesthesia` — dengan rilis yang
++   beratestasi, dapat diprediksi, dan dapat diverifikasi, serta pustaka yang didistribusikan sebagai
++   berkas LIRA yang dijamin dapat dikomposisikan dengan aman. TEL adalah bahasa konfigurasi di mana
++   pun konfigurasi dibutuhkan. Perkakas yang bukan modul repositori ini — fury, fume, flame,
++   fluence — dikembangkan di repositorinya masing-masing; peta jalan ini hanya melacak apa yang
++   harus disediakan Soundness bagi perkakas-perkakas itu. Soundness dibangun dengan kompiler
++   Proscala, yang dapat dimodifikasi kapan pun keamanan menuntutnya, dengan satu batasan: artefak
++   yang dipublikasikan tetap dapat dibaca oleh kompiler Scala arus utama.

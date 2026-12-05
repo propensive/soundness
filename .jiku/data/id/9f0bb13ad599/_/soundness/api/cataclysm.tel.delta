@@ -1,0 +1,54 @@
+jiku 2 language
+
+% 10 1 0 0910609b9679525c13cff87a432f4ae2
+
+% 10 1 0 1cb9e1b064257f0f16b50789eafee86e
+
+% 10 1 0 109f42a57f87821b140bc3d53c7858ea
+
+@ 0 6 0 049bb7a47a646cb60f770042f48e549f
++       Tipe given bernama diurai dengan tata bahasa tipe given yang terbatas, yang di dalamnya
++       operand infiks tidak boleh berupa tipe literal, sehingga typeface-nya diberi tanda kurung:
++       `given inter: (Typeface of "Inter") is Typesettable in Web = …`. Penyediaan yang juga
++       dapat digunakan perender selain peramban — `<style>` sebuah SVG, sebuah PDF — meminta
++       `Typesettable in (? >: Web)`, yang dipenuhi baik oleh penyediaan `Web` maupun oleh
++       penyediaan `Medium` tertanam.
+
+@ 0 1 0 1cd8e0a12386afb5193d73e99a82a0ba
++   entry .Provision   penyediaan web sebagai nilai: sumber-sumbernya dan cakupan yang dideklarasikannya
+
+@ 0 32 0 0b5c195f738b6d571cb44228d729119f
++         Kelas yang dikembalikan setiap factory dalam `Web`, agar sebuah penyediaan memiliki tipe
++         yang stabil: `Web.Provision[family](sources, coverage)` adalah `(Typeface of family) is
++         Typesettable in Web` yang `#sources`-nya adalah `Typesettable.Source` tempat peramban
++         memperoleh typeface dan yang `#coverage`-nya adalah `Font.Coverage` yang dideklarasikan
++         bersamanya. `FontFace.rules` merender satu sumber setiap kali.
++     entry #sources   tempat peramban memperoleh typeface: ditautkan, diimpor, lokal, atau generik
++     entry #coverage   bobot, kemiringan, lebar, dan sumbu yang dideklarasikan ditawarkan penyediaan
++     entry #Self   typeface yang disediakan, `Typeface of family`
++     entry #Form   medium, `Web`
++   entry .sansSerif   keluarga generik `sans-serif`, disediakan di web tanpa deklarasi
++       Peramban mengatur setiap keluarga generik dari apa pun yang dimilikinya, sehingga
++       penyediaan ini memiliki satu sumber `Generic` dan `Font.Coverage.Unknown`, yang menerima
++       setiap face; penyediaan ini tidak merender at-rule, dan merender `font-family:
++       sans-serif` tanpa tanda kutip.
++   entry .serif   keluarga generik `serif`, disediakan tanpa deklarasi
++   entry .monospace   keluarga generik `monospace`, disediakan tanpa deklarasi
++   entry .cursive   keluarga generik `cursive`, disediakan tanpa deklarasi
++   entry .fantasy   keluarga generik `fantasy`, disediakan tanpa deklarasi
++   entry .systemUi   keluarga generik `system-ui`, disediakan tanpa deklarasi
++   entry .linked   penyediaan dari berkas fon yang diambil peramban dari sebuah URL
++       `Web.linked[family](url, coverage, format)` menerima tipe URL apa pun yang `Abstractable
++       across Urls to Text` (sebuah `HttpUrl` dari `url"…"`, atau teks), `Font.Coverage` yang
++       dideklarasikan dimiliki berkas itu — karena berkasnya tidak tersedia untuk dibaca, hanya
++       yang dideklarasikan yang diterima, sehingga fon yang dideklarasikan pada satu bobot
++       menolak permintaan untuk bobot lain alih-alih membiarkan peramban menyintesisnya — dan
++       `Typesettable.Source.Format` opsional (`Ttf`, `Otf`, `Woff`, atau `Woff2`) untuk
++       petunjuk `format()`. Argumen tipe `family` biasanya diinferensi dari tipe given yang
++       dideklarasikan. Penyediaan ini dirender sebagai `@font-face` yang `src`-nya
++       `url("…") format("woff2")`.
++   entry .local   penyediaan dari fon yang diharapkan telah terpasang pada pembaca
++       `Web.local[family](coverage)` menyebut typeface dalam `src: local("Name")`, dengan nama
++       keluarga typeface berupa literal `family`. Tidak ada yang menjamin pembaca memilikinya,
++       sehingga ini adalah penyediaan terlemah, dan cakupannya — `Font.Coverage.Unknown` kecuali
++       diberikan, yang menerima setiap face — hanya menyatakan apa yang dideklarasikan.

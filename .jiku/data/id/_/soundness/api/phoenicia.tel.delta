@@ -1,0 +1,1771 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1866150ecbc5dda91e755367aeb0d04c
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1cd8dc1c0400040d07ec64e45739db0b
++ info   fon TrueType dan OpenType sebagai nilai, serta typeface, face, dan penyediaan bertipe untuk menata teks
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 2 0 14bfe67a88d84b3400f8977d0802f9c7
++     _Phoenicia_ membaca berkas fon dan memberi tipe pada cara sebuah dokumen menyebut dan
++     menggunakan fon. Pustaka ini memiliki dua lapisan yang bertemu di tengah.
+
+@ 0 9 0 1742c8e63e946a03011664ee56254400
++     Lapisan bawah adalah **berkas fon**. Sebuah `Sfnt` adalah wadah tabel yang dipakai bersama oleh
++     TrueType dan OpenType, dibaca dari sumber byte apa pun; `Truetype` adalah wadah yang outline-nya
++     kuadratik (`glyf` dan `loca`), `Opentype` adalah wadah yang outline-nya PostScript (`CFF `), dan
++     `Sfnt(data)` membedakan keduanya berdasarkan tabel yang ada. Tabel-tabel di-parse secara malas,
++     masing-masing sebagai nilai: `cmap` memetakan karakter ke `Glyph`-nya, `hmtx` memberikan lebar
++     maju dan side bearing, `head` jumlah unit per em dan kotak pembatas, `name` nama keluarga dan
++     nama PostScript, `OS/2` ketebalan, lebar, dan hak penyematan, `fvar` sumbu-sumbu fon variabel,
++     dan `GSUB`/`GPOS` fitur tata letak yang diimplementasikannya. `Sfnt#width` mengukur sebuah teks
++     dalam em, dan `Truetype#subset` membangun fon baru yang hanya berisi glif yang dibutuhkan suatu
++     teks.
+
+@ 0 9 0 1970f43a040cecbd022bec103d031176
++     Lapisan atas adalah **permintaan tipografis**. Sebuah `Typeface` adalah keluarga fon menurut
++     namanya, yang juga merupakan tipenya (`Typeface["Inter"]` adalah `Typeface of "Inter"`); sebuah
++     `Face` menyatakan bagaimana typeface itu harus ditata — sebuah `Weight`, sebuah `Slant`, sebuah
++     `Stretch`, posisi pada sumbu `Variation` lainnya, dan `Face.Feature` yang diaktifkan atau
++     dinonaktifkan — dan tidak menyatakan apa pun tentang asal fon itu. Penyediaan `Typesettable`
++     menyatakan bagaimana sebuah `Medium` (web, cetak, atau medium apa pun yang didefinisikan sebuah
++     renderer) memperoleh typeface itu dan face mana yang kemudian dapat ditatanya, sebagai sebuah
++     `Coverage`. Sebuah `Font` memasangkan face dengan penyediaan dalam cakupan untuk typeface-nya
++     dalam suatu medium, dan merupakan satu-satunya bentuk fon yang diterima renderer, sehingga
++     sebuah dokumen tidak dapat menyebut typeface yang tidak dibawanya, dan juga tidak dapat meminta
++     face yang tidak dapat ditata oleh sebuah penyediaan.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 14aa36c394dcafe60d01e835074ba4f2
+
+% 0 1 0 10891421cbed82481ae8fac7a21e8b9e
+
+% 1 1 0 1e2995190281206e1fe9d76dbddc58fd
+
+% 2 1 0 04c585ec192223b016fd40b1dd3724e2
+
+% 0 1 0 0d350c7e5e66a51f113866595e1f5456
+
+% 0 1 0 16f500912f13cb8f08eeb14977aa4460
+
+% 0 1 0 0c402fde44414bad06248bef18d0d589
+
+% 0 1 0 13ab6dde57221b8e0ddfd7a0c7b91d14
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 8 0 12ae2323372107d50640764eeefc1216
++     Permintaan itu diperiksa dua kali. Selalu pada waktu eksekusi, ketika fon dibuat: ketebalan yang
++     tidak dimiliki penyediaan, italic yang tidak tersedia, fitur yang tidak diimplementasikan
++     tabelnya, atau nilai sumbu di luar rentang fon memunculkan `Font.Error`, yang menyebut typeface
++     dan masalahnya. Dan, bila penyediaan dibuat dari berkas classpath (`Typesettable.embedded
++     (cp"/fonts/Inter.ttf")`, yang path-nya menjadi `Locus` milik penyediaan) dan permintaan face
++     tercatat dalam tipenya (`inter.bold.italic` memiliki `Weights = 700` dan `Slanting =
++     "italic"`), kompiler membaca berkas itu dan menolak pemasangan tersebut selagi kode
++     dikompilasi, dengan pesan yang sama.
+
+@ 0 7 0 03b29709a6290b771a7b1635b1608754
++     Pustaka ini adalah satu set sumber, `phoenicia.core`, yang dikompilasi untuk JVM, Scala.js,
++     dan Scala Native dan tidak bergantung pada apa pun yang khusus platform; `Sfnt(source)` membaca
++     dari apa pun yang `Streamable by Data`. Medium dan penyediaannya berada bersama renderer:
++     `Web` milik cataclysm memuat keluarga generik CSS serta factory `Web.linked`, `Web.imported`,
++     dan `Web.local`, dan `Print` milik facsimile memuat empat belas fon standar PDF. Given-given itu
++     berada di objek pendamping medium, sehingga tidak memerlukan impor. Penyediaan milik sebuah
++     proyek sendiri adalah given yang dideklarasikan dan diimpornya berdasarkan nama, karena
++     `import pkg.*` tidak mengimpor given.
+
+@ 0 3 0 012e1b7c32c785c9065f36ae71793b3b
++     Semuanya diekspor ke payung `soundness`: `Coverage`, `Face`, `Font`, `Glyph`, `Medium`,
++     `Opentype`, `Sfnt`, `Slant`, `Stretch`, `Truetype`, `Typeface`, `Typesettable`, `Variation`,
++     dan `Weight`.
+
+% 0 1 0 109fa47ff5f3bd6d0571fce426a43e07
+
+% 0 1 0 0f0b1d6064528d4c10db460412c24385
+
+% 0 1 0 15104d77b892450111a9fd20a13773cc
+
+% 0 1 0 0b3ddc8123ae0d7208516ef15515dab8
+
+% 0 1 0 17e121497a8530891227fd00ebb19157
+
+% 0 1 0 0e23135c50c6b3041b84a24f166220ba
+
+% 0 1 0 028d54a33b69a0541369b63c2b9a0532
+
+@ 0 1 0 0001bfb9f303302f0c82f773be6bf1c9
++ entry .Sfnt   berkas fon sebagai nilai: wadah tabel sfnt yang dipakai bersama oleh TrueType dan OpenType
+
+% 1 1 0 078ca577aad2f05307ec65aa94722b04
+
+@ 0 6 0 11e925aa775bb68a14d1d7b26a7e6ee5
++       Sebuah `Sfnt` adalah berkas fon, yang disimpan sebagai `#data`-nya dan dibaca secara malas
++       tabel demi tabel. Namanya berasal dari format itu sendiri: _sfnt_ adalah wadahnya — sebuah
++       header, direktori tabel bertag, dan tabel-tabelnya — yang dipakai oleh TrueType maupun
++       OpenType, yang hanya berbeda dalam cara menyimpan outline. Segala yang dimiliki bersama oleh
++       keduanya didefinisikan di sini: peta karakter, metrik horizontal, header, tabel penamaan,
++       metrik OS/2, metadata PostScript, sumbu-sumbu fon variabel, dan fitur tata letak.
+
+@ 0 4 0 116690128ed80f251b3d5f1099aaf80f
++       `Sfnt(source)` membaca fon dari apa pun yang `Streamable by Data` — path galilei, sumber daya
++       classpath, sebuah URL — dan `Sfnt(data)` membungkus byte yang sudah tersedia. Keduanya
++       mengembalikan `Opentype` jika direktori memiliki tabel `CFF ` dan `Truetype` jika tidak,
++       sehingga sebuah pencocokan dapat mengambil operasi khusus TrueType di tempat yang berlaku:
+
+% 2 1 0 0458cfbdd150f22b1eeaa197f93ea748
+
+% 3 1 0 0b015a9bc7599c141f3e57e33903e4de
+
+% 4 1 0 01e824b796eff2cb0d05fce3b09fc212
+
+% 0 1 0 01d582a488c5c4e40e69712408c1d2b1
+
+% 0 1 0 02c7ff65c19d25490413248f952c3c41
+
+% 0 1 0 0c02291d1d8f9ce9044d9909f8d08ccf
+
+% 0 1 0 0b1f30df551bfc2414ad1a957135dfc5
+
+% 1 1 0 14b781944cb7957905c51c4b02739cc6
+
+@ 0 9 0 18fb08e1af16ad3516a3336e3df6fa73
++       Konstruksinya total: membungkus byte tidak pernah gagal, dan direktori yang tidak terbaca
++       menghasilkan `Truetype`. Setiap tabel di-parse saat pertama kali diminta, sehingga berkas yang
++       bukan fon, atau yang tidak memiliki tabel yang dibutuhkan suatu operasi, memunculkan
++       `Font.Error` pada pembacaan itu, dengan `Font.Error.Reason.MissingTable` yang menyebut tabel
++       itu, `MagicNumber` untuk tabel `head` yang konstanta pemeriksanya salah, `UnknownFormat` untuk
++       format subtabel `cmap` yang tidak dibaca pustaka ini, dan `MissingEncoding` untuk fon tanpa
++       peta karakter yang dapat dipakai. Aksesor `#head`, `#cmap`, `#hhea`, `#hmtx`, `#maxp`,
++       `#post`, `#os2`, dan `#name` semuanya menerima `Tactic[Font.Error]`; `#fontName`,
++       `#familyName`, `#fvar`, dan `#features` menyerap galat itu dan menjawab `Unset` atau `Nil`.
+
+@ 0 4 0 013338be52c1b7bb1e6138e37bd4648d
++       Pertanyaan yang paling sering diajukan kode tipografi dijawab secara langsung: `#glyph`
++       me-resolve karakter melalui peta karakter yang diutamakan, `#advanceWidth` dan
++       `#leftSideBearing` memberikan metrik sebuah karakter dalam satuan desain, dan `#width`
++       mengukur sebuah teks dalam em, sebuah kuantitas bertipe yang dikalikan dengan ukuran poin
++       untuk memberikan lebar fisik.
+
+% 2 1 0 13e7f947d5185997005d214326523a8d
+
+% 3 1 0 11778af9a091cadf1f1d4173eaa3cc04
+
+% 4 1 0 08eb928478cb23820b277272794d517f
+
+% 0 1 0 1a335216f558fc410addc81ce8e31847
+
+% 0 1 0 0f591fdb6abba76918920f53298cd19b
+
+% 1 1 0 0f313be179f64f2b0b87f8e4e15ad751
+
+@ 0 4 0 139f3bbe5d90c86a18835bce616f7318
++       Tabel-tabel sebuah fon dibaca melalui `#tables`, sebuah `Map` dari `Sfnt.Table.Tag` ke
++       `TableOffset` milik tabel itu; tag yang tidak dinamai pustaka ini dibuang darinya.
++       `Sfnt.assemble` adalah kebalikannya: ia menserialisasi sekumpulan tabel sebagai berkas fon,
++       dan begitulah `Truetype#subset` menulis hasilnya.
+
+% 1 1 0 184de4136bd9bd84034cea2723fbfe38
+
+% 1 1 0 1eadeb55b32c6dbf0417cfc30bec68ab
+
+% 1 1 0 0f766614488e070f0f031dc9a8c8fbd2
+
+% 0 1 0 08f5437fa29f893b030c74eca9fc87ff
+
+@ 0 24 0 1f47efafc0cdd4640e25b6bbffbed509
++   entry .apply   membaca fon dari byte atau dari sumber apa pun yang dapat di-stream, sebagai `Truetype` atau `Opentype`
++       `Sfnt(data)` membungkus nilai `Data`; `Sfnt(source)` membaca sumber `Streamable by Data over
++       Credit` apa pun secara utuh dan membungkus hasilnya. Keduanya memeriksa direktori tabel untuk
++       mencari tabel `CFF ` — outline PostScript — dan mengembalikan `Opentype` bila tabel itu ada,
++       atau `Truetype` bila tidak. Pemeriksaan itu dibungkus dalam `safely`, sehingga byte dengan
++       direktori yang tidak terbaca menjadi `Truetype` alih-alih gagal: konstruksi selalu total, dan
++       kesalahannya muncul sebagai `Font.Error` ketika sebuah tabel pertama kali dibaca.
++   entry .PlatformId   platform dari sebuah rekaman `cmap` atau `name`: Unicode, Macintosh, Windows, atau kustom
++       Enum yang ordinalnya adalah pengenal platform OpenType 0 hingga 3. Pustaka ini membaca
++       pengenal platform sebagai `Int` biasa dalam `CmapTable.GlyphEncoding` dan `NameTable.Record`,
++       dengan memeringkatkan rekaman Windows dan Unicode di atas rekaman Macintosh; enum ini menamai
++       nilai-nilainya.
++   entry .EncodingId   pengenal pengodean Unicode dari sebuah rekaman `cmap`
++       `Unicode1`, `Unicode1_1`, `IsoIec10646`, `Unicode2Bmp`, `Unicode2Full`, `UnicodeVariation`,
++       dan `UnicodeFull`, yang ordinalnya adalah pengenal pengodean 0 hingga 6 dari platform Unicode.
++       `CmapTable#best` lebih mengutamakan pengodean Unicode penuh (4 dan 6) daripada pengodean yang
++       hanya BMP.
++   entry .NameId   pengenal string-string tabel penamaan; ordinal setiap case adalah id namanya
++       `Copyright`, `Family`, `Subfamily`, `UniqueId`, `FullName`, `Version`, `PostScriptName`,
++       `Trademark`, `Manufacturer`, `Designer`, `Description`, `VendorUrl`, `DesignerUrl`,
++       `License`, `LicenseUrl`, `Reserved`, `TypographicFamily`, `TypographicSubfamily`,
++       `CompatibleFullName`, `SampleText`, `PostScriptCidName`, `WwsFamily`, `WwsSubfamily`,
++       `LightBackgroundPalette`, `DarkBackgroundPalette`, dan `VariationsPostScriptNamePrefix`,
++       dalam urutan id 0 hingga 25 dari tabel `name` OpenType. `NameTable#apply` menerima salah
++       satunya dan memberikan rekaman terbaik untuknya.
+
+% 2 1 0 0de3995b31de4a100ca7cd2d234cfafc
+
+% 3 1 0 13d2c235fd4698d50e0194aec7f96766
+
+% 4 1 0 14f4c9f3f21e2804123d1ae31deb93f7
+
+% 0 1 0 157aa9d18c6cf6e60b0a1a0e831174ee
+
+% 1 1 0 14389f33fc5b3ef7099c7a757357e55c
+
+@ 0 1 0 0646bfdbf9cdc8c11f65cf95da95f936
++   entry .Table   tag dari tabel-tabel yang dapat dibawa sebuah fon, sebagai enum `Ttf` (TrueType) dan `Otf` (OpenType)
+
+% 1 1 0 1c5fa3dac41df3d4111caa166a9ed6b4
+
+@ 0 12 0 1328713b5ea681db15f3c00cda3bcd5a
++         Tag empat karakter sebuah tabel mengidentifikasinya di dalam direktori. Tag-tag itu dibagi
++         menjadi set TrueType (`Sfnt.Table.Ttf`: `cmap`, `head`, `hhea`, `hmtx`, `maxp`, `name`,
++         `post`, `glyf`, `loca`, `fvar`, …) dan set OpenType (`Sfnt.Table.Otf`: `CFF `, `OS/2`,
++         `GSUB`, `GPOS`, `GDEF`, `STAT`, …), yang keduanya merupakan `Sfnt.Table.Tag` dan kunci dari
++         `Sfnt#tables`. Setiap objek pendamping adalah extractor dari teks tag, sehingga sebuah entri
++         direktori diklasifikasikan dengan mencocokkan `Sfnt.Table.Otf(tag)` dan `Sfnt.Table.Ttf
++         (tag)`; tag yang tidak dinamai keduanya dibuang dari map tabel.
++     entry .Tag   tipe bersama dari tag `Ttf` dan `Otf`
++       entry #text   tag sebagaimana dieja di dalam berkas: `cmap`, `OS/2`, `CFF `, `cvt `
++           Empat karakter, termasuk spasi di akhir `CFF ` dan `cvt `. Tag TrueType berhuruf kecil dan
++           tag OpenType berhuruf besar, dengan `OS/2` dan `CFF ` sebagai pengecualian.
++     entry .Ttf   tabel-tabel TrueType: `avar`, `cmap`, `cvar`, `cvt `, `fpgm`, `fvar`, `gasp`, `glyf`, …
+
+% 1 1 0 01fcbbf4cd79c79702882760a3ed10fb
+
+% 0 1 0 04084330bd08b5d40f42d2128de3368d
+
+@ 0 5 0 19822a736b603574149397700cf8bf03
++           `Hhea`, `Hmtx`, `Kern`, `Loca`, `Maxp`, `Meta`, `Name`, `Post`, `Prep`, `Sbix`, `Vhea`,
++           dan `Vmtx`. Objek pendampingnya mengekstrak sebuah case dari teksnya
++           (`Sfnt.Table.Ttf(t"cmap")`), dengan `cvt ` dieja beserta spasi di akhirnya.
++       entry .extract   tag `Ttf` untuk teks empat karakter, atau `Unset`
++     entry .Otf   tabel-tabel OpenType: `BASE`, `CFF `, `CFF2`, `COLR`, `GDEF`, `GPOS`, `GSUB`, `OS/2`, …
+
+% 1 1 0 1cafae1a72627da906a3b22aad2f218d
+
+% 0 1 0 195bd23271ac3356126d6c8e790c19ca
+
+% 0 1 0 17239c2bce2f2a1113cf2b06ad35568d
+
+@ 0 13 0 094de8236bd3ab9b07f6cf83111a74c2
++           `Stat`, `Svg`, `Vdmx`, `Vorg`, dan `Vvar`. Objek pendampingnya mengekstrak sebuah case dari
++           teksnya (`Sfnt.Table.Otf(t"OS/2")`), dengan `OS/2` dan `CFF ` dieja seperti di dalam
++           berkas.
++       entry .extract   tag `Otf` untuk teks empat karakter, atau `Unset`
++   entry .assemble   menserialisasi tabel-tabel bertag sebagai berkas sfnt yang lengkap, dengan checksum
++       `Sfnt.assemble(version, tables)` menerima versi empat byte (empat byte pertama sebuah fon:
++       `0x00010000` untuk TrueType) dan list pasangan `(tag, bytes)`, lalu menulis header,
++       direktori yang diurutkan menurut tag dengan field pencarian yang dituntut format itu, serta
++       tabel-tabel yang disejajarkan pada empat byte dan diberi padding nol. Setiap entri direktori
++       membawa checksum tabelnya, dan jika tabel `head` termasuk di antaranya, penyesuaian
++       checksum-nya diatur agar jumlah seluruh berkas sama dengan konstanta format itu. Tabel `head`
++       harus diberikan dengan penyesuaiannya dinolkan. `Truetype#subset` membangun hasilnya dengan
++       cara ini.
++   entry #data   byte-byte berkas fon
++   entry #TableOffset   sebuah entri direktori: tag, checksum, offset, dan panjang sebuah tabel
+
+% 1 1 0 107201dc06eb1e6f1edcf48d2e5a7e6d
+
+@ 0 20 0 1a4b769cdd4b1bf016f8c4a94b36a283
++         Nilai-nilai dari `#tables`. Offset dan panjang menentukan letak tabel di dalam `#data`;
++         checksum-nya adalah milik berkas, yang dicatat pustaka ini tetapi tidak diverifikasi.
++     entry #id   `Sfnt.Table.Tag` milik tabel
++     entry #checksum   checksum yang dicatat direktori, sebagai `B32`
++     entry #offset   offset tabel dari awal berkas
++     entry #length   panjang tabel dalam byte
++   entry #numTables   jumlah tabel yang dideklarasikan direktori
++   entry #searchRange   field `searchRange` direktori: pangkat dua terbesar yang tidak melebihi jumlah tabel, dikali 16
++   entry #entrySelector   field `entrySelector` direktori: logaritma dari `searchRange` dibagi 16
++   entry #rangeShift   field `rangeShift` direktori: jumlah tabel dikali 16, dikurangi `searchRange`
++   entry #tables   setiap tabel yang dinamai pustaka ini, menurut tag, dengan offset dan panjangnya
++       Sebuah `Map[Sfnt.Table.Tag, TableOffset]` yang dibaca dari direktori. Tag yang bukan case
++       `Ttf` maupun `Otf` dibuang, sehingga tabel privat sebuah fon tidak terwakili. Membaca map ini
++       bersifat total; direktori yang cacat membuatnya kosong, dan setiap aksesor tabel kemudian
++       memunculkan `Font.Error` dengan `MissingTable`.
++   entry #glyph   glif untuk sebuah karakter, melalui peta karakter yang diutamakan fon itu
++       `cmap.glyph(char)`: glif itu adalah `Glyph[this.type]`, bertipe untuk fon ini, sehingga glif
++       dari satu fon tidak dapat dipakai dengan fon lain. Karakter yang tidak dipetakan fon itu
++       menghasilkan glif 0, glif-hilang, alih-alih galat. Memunculkan `Font.Error` dengan
++       `MissingEncoding` jika fon tidak memiliki subtabel `cmap` yang dapat dipakai, atau
++       `MissingTable` jika fon tidak memiliki `cmap`.
+
+% 2 1 0 01589e61a9a43eec1b77923bdba4c157
+
+% 3 1 0 1111d550203a46b20ab7a8e3b96581f0
+
+% 4 1 0 1a8292b8723b295f14f4af7248ee7121
+
+% 0 1 0 12322af46b5987e801e328e66d6e8761
+
+% 1 1 0 0f31409e14edba8d1979ce961e592b60
+
+@ 0 9 0 105b0c978c0885e118f08a40d070d393
++   entry #advanceWidth   lebar maju sebuah karakter dalam satuan desain fon
++       Lebar maju horizontal dari glif karakter itu menurut `hmtx`, dalam satuan `head.unitsPerEm` per
++       em. Glif di luar jumlah metrik tabel mengulang lebar maju terakhir, sebagaimana ditetapkan
++       format itu untuk ekor monospace. Memunculkan `Font.Error` jika `cmap`, `hhea`, atau `hmtx`
++       tidak ada.
++   entry #width   lebar sebuah teks dalam fon ini, sebagai kuantitas dalam em
++       Jumlah lebar maju karakter-karakternya, dibagi unit per em, sebagai `Quantity[Ems[1]]`.
++       Lebar em adalah kuantitas bertipe, sehingga tidak dapat tertukar dengan ukuran piksel atau
++       poin; menskalakannya dengan ukuran fon adalah aritmetika yang eksplisit.
+
+% 2 1 0 1b8562d593ca5ac817abd5e390e20023
+
+% 3 1 0 18bb21b93b6fcb741ac84c181afdbede
+
+% 4 1 0 0c43af336724a6f71b688c0b2a045484
+
+% 0 1 0 080d990923bb95ff1e2cdabed7295ca8
+
+% 1 1 0 0b954aa3d20c99cf128da7a0a2d4456d
+
+@ 0 35 0 13de57935fd2f2e20c85dd3a665fe9f0
++   entry #leftSideBearing   left side bearing sebuah karakter dalam satuan desain fon
++       Bearing dari glif karakter itu menurut `hmtx`, yang berlanjut dalam array tersendiri untuk
++       glif di luar jumlah metrik. Memunculkan `Font.Error` jika tabel yang dibutuhkan tidak ada.
++   entry #head   tabel `head`: unit per em, kotak pembatas, tanggal pembuatan, dan format `loca`
++       Diurai sebagai `HeadTable`; memunculkan `Font.Error` dengan `MissingTable` jika tidak ada dan
++       dengan `MagicNumber` jika konstanta pemeriksa tabel itu bukan `0x5f0f3cf5` milik format.
++   entry #cmap   tabel `cmap`: pemetaan karakter ke glif
++       Sebagai `CmapTable`, yang subtabel `best`-nya dipilih menurut preferensi Unicode dan yang
++       `glyph`-nya me-resolve sebuah karakter. Memunculkan `Font.Error` dengan `MissingTable` jika
++       tidak ada.
++   entry #hhea   tabel `hhea`: ascender, descender, jarak baris, dan jumlah metrik
++       Diurai sebagai `HheaTable`; memunculkan `Font.Error` dengan `MissingTable` jika tidak ada.
++   entry #hmtx   tabel `hmtx`: lebar maju dan left side bearing per glif
++       Sebagai `HmtxTable` yang ukurannya ditentukan oleh `hhea.numberOfHMetrics`; memunculkan
++       `Font.Error` jika salah satu dari kedua tabel itu tidak ada.
++   entry #maxp   tabel `maxp`: jumlah glif
++       Sebagai `MaxpTable`; memunculkan `Font.Error` dengan `MissingTable` jika tidak ada.
++   entry #post   tabel `post`: sudut italic, metrik garis bawah, dan apakah fon itu monospace
++       Sebagai `PostTable`; memunculkan `Font.Error` dengan `MissingTable` jika tidak ada.
++   entry #os2   tabel `OS/2`: kelas ketebalan dan lebar, metrik tipografis, hak penyematan
++       Sebagai `Os2Table`; memunculkan `Font.Error` dengan `MissingTable` jika tidak ada.
++   entry #name   tabel `name`: nama-nama fon yang dilokalkan, menurut `Sfnt.NameId`
++       Sebagai `NameTable`; memunculkan `Font.Error` dengan `MissingTable` jika tidak ada.
++   entry #fontName   nama PostScript fon, atau `Unset`
++       `name(Sfnt.NameId.PostScriptName)`, dengan `Font.Error` apa pun diserap: nama yang dipakai
++       dokumen PDF dan PostScript untuk merujuk sebuah fon. `Unset` untuk fon yang tidak mencatatnya
++       atau tidak memiliki tabel `name`.
++   entry #familyName   nama keluarga fon, atau `Unset`
++       `name(Sfnt.NameId.Family)`, dengan `Font.Error` apa pun diserap.
++   entry #fvar   tabel `fvar` dari fon variabel, atau `Unset` untuk fon statis
++       Sumbu-sumbu tempat outline fon variabel bergerak, masing-masing dengan rentangnya.
++       `Coverage.of` membaca rentang ketebalan dan lebar dari sini bila tabel itu ada.
++   entry #features   fitur tata letak yang diimplementasikan fon, menurut tag, dari `GSUB` dan `GPOS`
++       Daftar fitur dari kedua tabel tata letak itu, sebagai `Face.Feature`, setelah deduplikasi.
++       Fon yang tidak memiliki kedua tabel itu tidak mengimplementasikan fitur apa pun. Inilah yang
++       dicatat `Coverage.of`, sehingga face yang mengaktifkan fitur yang tidak dimiliki fon akan
++       ditolak.
+
+% 2 1 0 193d7615390939c91c14cf3b7557fde9
+
+% 3 1 0 0dd9d82342add75d0a21f3be962c06f7
+
+% 0 1 0 023e88caee675ae30c25145143d93c9a
+
+% 1 1 0 1d390aee43c25ddb1d7c5e94c8854bdc
+
+@ 0 1 0 195baa6fd3d260a41f10e2833dcc78e7
++   entry #FvarTable   tabel variasi fon dari sebuah fon variabel
+
+% 1 1 0 193c9eb7e84c685a06375c7310a770d7
+
+@ 0 13 0 1cec7e728098abc10359e7f5cc9beff4
++         Sumbu-sumbu fon variabel — `wght`, `wdth`, `ital`, `slnt`, `opsz`, atau sumbu milik fon itu
++         sendiri — masing-masing dengan nilai minimum, bawaan, dan maksimum yang diterimanya, sebagai
++         rekaman `Axis`. Dijangkau melalui `Sfnt#fvar`.
++     entry #axisCount   jumlah sumbu
++     entry #axisSize   ukuran dalam byte setiap rekaman sumbu
++     entry #axes   sumbu-sumbu, masing-masing dengan tag, rentang, dan id namanya
++     entry #Axis   satu sumbu: tag empat karakternya, nilai minimum, bawaan, dan maksimumnya, serta id `name`-nya
++       entry #tag   tag sumbu, seperti `wght`
++       entry #minimum   nilai terkecil yang diterima sumbu
++       entry #default   nilai bawaan sumbu
++       entry #maximum   nilai terbesar yang diterima sumbu
++       entry #nameId   id tabel `name` untuk nama tampilan sumbu
++   entry #HeadTable   header fon: versi, konstanta pemeriksa, unit per em, kotak pembatas, flag
+
+% 1 1 0 058934154e9eb90e16d06afbd0c00de6
+
+@ 0 5 0 0f9bc475c4f5e1900f083d2b341898a6
++         Tabel `head`, diurai field demi field dalam tipe lebar-tetap milik format itu sendiri
++         (`U16`, `S16`, `B16`, `B32`, `S64`), sehingga setiap field terbaca sebagai integer atau pola
++         bit yang didefinisikan format. `unitsPerEm` adalah skala yang menghubungkan satuan desain
++         dengan em; `xMin`, `yMin`, `xMax`, dan `yMax` adalah kotak pembatas setiap glif;
++         `indexToLocFormat` menyatakan apakah `loca` menggunakan offset pendek atau panjang.
+
+% 2 1 0 19ef62565b2fbbd91c8080ba024d0dda
+
+% 3 1 0 0680a632c9ae5d021dcf479880fd454e
+
+% 4 1 0 00113718cebb877a0e98c5151b7e892a
+
+% 0 1 0 128237ade6865a061c6406d0ecfac66b
+
+% 0 1 0 0d4ac6149dae80b7144afc32d0ad1439
+
+% 1 1 0 143d68e7cb1492be1b527236566bed52
+
+@ 0 20 0 067b8f3359954acc1fbc2d2cdfac26e8
++     entry #majorVersion   versi mayor tabel, 1
++     entry #minorVersion   versi minor tabel, 0
++     entry #fontRevisionHigh   bagian bilangan bulat dari nomor revisi fon
++     entry #fontRevisionLow   bagian pecahan dari nomor revisi fon
++     entry #checksumAdjustment   nilai yang membuat jumlah seluruh berkas sama dengan konstanta format
++     entry #magicNumber   konstanta pemeriksa `0x5f0f3cf5`; `Sfnt#head` memunculkan `MagicNumber` jika berbeda
++     entry #flags   bit-bit flag header
++     entry #unitsPerEm   jumlah satuan desain dalam satu em, yang menjadi pembagi lebar maju untuk memberikan lebar em
++     entry #created   tanggal pembuatan, dalam detik sejak 1904
++     entry #modified   tanggal modifikasi, dalam detik sejak 1904
++     entry #xMin   tepi kiri kotak pembatas semua glif
++     entry #yMin   tepi bawah kotak pembatas semua glif
++     entry #xMax   tepi kanan kotak pembatas semua glif
++     entry #yMax   tepi atas kotak pembatas semua glif
++     entry #macStyle   bit gaya Macintosh: tebal, miring, bergaris bawah, …
++     entry #lowestRecPpem   ukuran terkecil yang masih terbaca, dalam piksel per em
++     entry #fontDirectionHint   petunjuk arah yang sudah usang
++     entry #indexToLocFormat   0 untuk offset `loca` pendek (dibagi dua, 16-bit), 1 untuk yang panjang (32-bit)
++     entry #glyphDataFormat   format data glif, 0
++   entry #HheaTable   header horizontal: ascender, descender, jarak baris, kemiringan caret, dan jumlah metrik
+
+% 1 1 0 0812011019a2943e0fc02883d7f1f15f
+
+@ 0 22 0 15978ae2ea5331de124a4f86fe5cb256
++         Tabel `hhea`, diurai field demi field. `ascender`, `descender`, dan `lineGap` adalah metrik
++         vertikal yang dibutuhkan tata letak baris, dalam satuan desain; `numberOfHMetrics` adalah
++         jumlah pasangan lengkap (lebar maju, bearing) yang dimuat `hmtx` sebelum ekor monospace-nya.
++     entry #majorVersion   versi mayor tabel
++     entry #minorVersion   versi minor tabel
++     entry #ascender   ascender tipografis, dalam satuan desain
++     entry #descender   descender tipografis, dalam satuan desain, negatif di bawah garis dasar
++     entry #lineGap   jarak baris tipografis
++     entry #advanceWidthMax   lebar maju terbesar di `hmtx`
++     entry #minLeftSideBearing   left side bearing terkecil
++     entry #minRightSideBearing   right side bearing terkecil
++     entry #xMaxExtent   bentangan horizontal terbesar dari glif mana pun
++     entry #caretSlopeRise   kenaikan kemiringan caret; 1 untuk caret tegak
++     entry #caretSlopeRun   jarak datar kemiringan caret; 0 untuk caret tegak
++     entry #caretOffset   offset horizontal caret
++     entry #reserved0   field yang dicadangkan
++     entry #reserved1   field yang dicadangkan
++     entry #reserved2   field yang dicadangkan
++     entry #reserved4   field yang dicadangkan
++     entry #metricDataFormat   format data metrik, 0
++     entry #numberOfHMetrics   jumlah pasangan metrik lengkap di `hmtx`
++   entry #HmtxTable   metrik horizontal: satu lebar maju dan left side bearing per glif
+
+% 1 1 0 169e15ebf15bef1011b21e0c483050f3
+
+@ 0 12 0 010a1181545e1c16093a9184b8a4e237
++         Satu pasangan `HMetrics` per glif hingga jumlah yang dideklarasikan `hhea`, setelah itu
++         lebar maju terakhir berulang — ekor monospace — dan bearing berlanjut dalam array tersendiri.
++         `Sfnt#advanceWidth` dan `Sfnt#leftSideBearing` mencari glif sebuah karakter di sini.
++     entry #offset   offset tabel di dalam berkas
++     entry #count   jumlah pasangan metrik lengkap, dari `hhea`
++     entry #metrics   pasangan-pasangan metrik lengkap, dibaca satu kali
++     entry #advanceWidth   lebar maju sebuah glif menurut id, mengulang yang terakhir untuk bagian ekor
++     entry #leftSideBearing   left side bearing sebuah glif menurut id, dari pasangan-pasangan atau dari ekor bearing
++     entry #HMetrics   lebar maju dan left side bearing satu glif
++       entry #advanceWidth   lebar maju horizontal, dalam satuan desain
++       entry #leftSideBearing   left side bearing, dalam satuan desain
++   entry #MaxpTable   profil maksimum; hanya jumlah glif yang dibaca
+
+% 1 1 0 1de1a7a9f010e8211f95070062b6bf56
+
+@ 0 4 0 177eae10948580a4178b06534de28ea8
++         Tabel `maxp`. `glyphCount` menentukan ukuran tabel `loca` dan membatasi setiap id glif.
++     entry #offset   offset tabel di dalam berkas
++     entry #glyphCount   jumlah glif dalam fon
++   entry #PostTable   metadata PostScript: sudut italic, posisi dan ketebalan garis bawah, pitch tetap
+
+% 1 1 0 0819608ec2d75535020ea0466c14e933
+
+@ 0 3 0 1655c1ee0592f93209aa21d44bcc7f3f
++         Tabel `post`. Sudut italic adalah bilangan derajat fixed-point, negatif untuk kemiringan ke
++         kanan, dan merupakan salah satu tanda yang dibaca `Coverage.of` untuk memutuskan bahwa
++         sebuah berkas adalah italic.
+
+% 2 1 0 0d8007feb17c29d80633110110991d13
+
+% 3 1 0 1bb832052ec26fed1ca18ace09d9b8d0
+
+% 4 1 0 12910f6aa4bb4a0612b49f226e185336
+
+% 0 1 0 182cc677406fb3f9005bca4610f62a92
+
+% 1 1 0 0ed542def9e6811d027eeeea8067746e
+
+@ 0 6 0 02506cc09eb384340182fef0f64db8a6
++     entry #offset   offset tabel di dalam berkas
++     entry #italicAngle   sudut italic dalam derajat, 0 untuk tegak, didekode dari fixed point 16.16
++     entry #underlinePosition   posisi garis bawah relatif terhadap garis dasar
++     entry #underlineThickness   ketebalan garis bawah
++     entry #monospaced   apakah fon itu ber-pitch tetap
++   entry #Os2Table   metrik OS/2 dan Windows: kelas ketebalan dan lebar, hak penyematan, metrik tipografis
+
+% 1 1 0 0a9dfe56abbc4d430b4744ccb143107f
+
+@ 0 6 0 0af574572a7fa3f51b6d8c1be46edc09
++         Tabel `OS/2`, dibaca field demi field pada offset yang didefinisikan versinya. Kelas
++         ketebalan (1–1000, skala yang dipakai `Weight`) dan kelas lebar (1–9, yang dinamai
++         `Stretch.widthClass`) adalah apa yang dicatat `Coverage.of` untuk fon statis; bit-bit seleksi
++         menyatakan apakah face itu italic; ascender, descender, dan jarak baris tipografis, ascent dan
++         descent Windows, x-height, dan cap height adalah apa yang dibutuhkan deskriptor fon PDF. Field
++         yang lebih baru daripada versi sebuah tabel bernilai `Unset`.
+
+% 2 1 0 1f3c26e404c5056811b71529abc83609
+
+% 3 1 0 0b41dfb5ba5754301cf4906be14f8b2d
+
+% 4 1 0 1faaf41055f072b810686fd5f69f36dc
+
+% 0 1 0 0d9556c6db19f57c0f556392467fc482
+
+% 1 1 0 19d674a81db981d4004d720453dc7c2b
+
+@ 0 20 0 1407cbc0b9127c3113b64c62ab6e40bd
++     entry #offset   offset tabel di dalam berkas
++     entry #version   versi tabel, yang menentukan field tambahan mana yang tersedia
++     entry #weightClass   ketebalan pada skala 1–1000; `Weight(weightClass)` adalah `Weight`-nya
++     entry #widthClass   kelas lebar, 1 hingga 9; `Stretch.widthClass` menamainya
++     entry #fsType   bit-bit hak penyematan
++     entry #familyClass   kelas dan subkelas fon IBM
++     entry #selection   bit-bit `fsSelection`: italic, underscore, negative, outlined, strikeout, bold, …
++     entry #typoAscender   ascender tipografis
++     entry #typoDescender   descender tipografis
++     entry #typoLineGap   jarak baris tipografis
++     entry #winAscent   ascent Windows: bagian atas wilayah kliping
++     entry #winDescent   descent Windows: bagian bawah wilayah kliping
++     entry #xHeight   x-height, sejak versi 2 tabel; `Unset` sebelumnya
++     entry #capHeight   cap height, sejak versi 2 tabel; `Unset` sebelumnya
++     entry #embeddable   apakah fon boleh disematkan dalam sebuah dokumen
++         Penyematan yang dapat dipasang bernilai 0, dan dari bit-bit pembatasan hanya `0x0002` yang
++         melarang penyematan sepenuhnya, sehingga fon preview-and-print dan fon yang dapat disunting
++         dihitung sebagai dapat disematkan.
++     entry #italic   apakah bit-bit seleksi menandai face itu sebagai italic atau oblique
++         Bit 0 dari `fsSelection` menandai face italic dan bit 9 face oblique; keduanya miring.
++   entry #NameTable   tabel penamaan: string-string yang dilokalkan per platform, seperti nama keluarga dan nama PostScript
+
+% 1 1 0 13e7def6a423940d08436c3fb8de6172
+
+@ 0 9 0 1e995057357f21b71e5c520cfc59d7a3
++         Rekaman-rekaman tabel `name`, masing-masing sebuah string untuk satu id nama pada satu
++         platform, pengodean, dan bahasa. `apply` memilih rekaman terbaik untuk sebuah
++         `Sfnt.NameId`: bahasa Inggris AS Windows lebih dulu, lalu rekaman Windows dan Unicode
++         lainnya, lalu Macintosh lama. String Windows dan Unicode didekode dari UTF-16BE, string
++         Macintosh dari MacRoman dengan ISO-8859-1 sebagai cadangan.
++     entry #offset   offset tabel di dalam berkas
++     entry #count   jumlah rekaman nama
++     entry #records   setiap rekaman, dengan platform, pengodean, bahasa, id nama, dan bentangannya
++     entry #apply   string terbaik untuk sebuah id nama, atau `Unset` jika fon tidak mencatat satu pun
+
+% 1 1 0 09199ca52fc79c1f06aff5a8509d8145
+
+% 2 1 0 128d011e463d04bf0778473a555495e8
+
+% 3 1 0 118501d041d753f11774bc8293c2de4c
+
+% 0 1 0 17fe423f4b6b726e1936f006fdbeb132
+
+% 1 1 0 19ec48fa56284abc0067fe5fb53d3124
+
+@ 0 9 0 038cb873360cfb9b1701bcf053a6c547
++     entry #Record   satu rekaman nama: platform, pengodean, bahasa, id nama, dan letak string-nya
++       entry #platformId   platformnya: 0 Unicode, 1 Macintosh, 3 Windows
++       entry #encodingId   pengodean di dalam platform
++       entry #languageId   bahasanya; `0x409` adalah bahasa Inggris AS Windows
++       entry #nameId   id nama, dicocokkan dengan `Sfnt.NameId#ordinal`
++       entry #length   panjang string dalam byte
++       entry #start   offset string di dalam berkas
++       entry #decode   string-nya, didekode menurut pengodean platformnya
++   entry #CmapTable   pemetaan karakter ke glif, sebagai subtabel pengodean dalam beberapa format
+
+% 1 1 0 01b72f255071c2a511efcddc775cace6
+
+@ 0 20 0 117d6773ea55655908939344d0b24f49
++         Tabel `cmap` memuat satu atau lebih subtabel `GlyphEncoding`, masing-masing untuk sebuah
++         platform dan pengodean, dan masing-masing dalam salah satu format yang dibaca pustaka ini: 0
++         (array berindeks byte), 4 (rentang tersegmentasi atas Basic Multilingual Plane), 6 (deret
++         padat), dan 12 (grup yang mencakup seluruh Unicode). `best` memilih subtabel yang diutamakan
++         — Unicode penuh sebelum BMP, Unicode sebelum simbol Windows dan Macintosh — dan `glyph`
++         me-resolve sebuah karakter melaluinya. Subtabel dalam format lain apa pun memunculkan
++         `Font.Error` dengan `UnknownFormat` ketika `format`-nya pertama kali dibaca.
++     entry #offset   offset tabel di dalam berkas
++     entry #version   versi tabel
++     entry #numTables   jumlah subtabel pengodean
++     entry #glyphEncodings   setiap subtabel pengodean, dengan platform, pengodean, dan offset-nya
++     entry #best   subtabel yang diutamakan, atau `Unset` jika tidak ada
++         Diperingkatkan menurut (platform, pengodean): Unicode penuh Windows (3, 10) lebih dulu, lalu
++         Unicode penuh (0, 4) dan (0, 6), BMP Windows (3, 1), BMP Unicode (0, 3), Unicode lainnya,
++         simbol Windows (3, 0), dan Macintosh Roman (1, 0) terakhir.
++     entry #glyph   glif untuk sebuah karakter melalui subtabel terbaik
++         Memunculkan `Font.Error` dengan `MissingEncoding` jika tidak ada subtabel, dan
++         `UnknownFormat` jika subtabel terbaik berada dalam format yang tidak dibaca pustaka ini.
++         Karakter yang tidak dipetakan adalah glif 0.
++     entry #GlyphEncoding   satu subtabel pengodean: platform, pengodean, offset, dan format hasil parse-nya
+
+% 1 1 0 0d8f14ce80a70db50682924a774aff90
+
+@ 0 30 0 1ab351025f728ec2004e474f1fc98f35
++           `format` subtabel di-parse satu kali, pada penggunaan pertama, menjadi sebuah `Format` yang
++           `glyph`-nya melakukan pencarian; hasil parse itu dimemoisasi di bawah mutex sehingga
++           pembacaan konkuren memakainya bersama.
++       entry #platformId   platform subtabel
++       entry #encodingId   pengodean subtabel
++       entry #offset   offset subtabel di dalam berkas
++       entry #formatId   nomor format subtabel, dibaca secara eager
++       entry #format   subtabel hasil parse, memunculkan `Font.Error` dengan `UnknownFormat` untuk format yang tidak dibaca
++       entry #Segment   segmen format 4: rentang karakter dengan delta dan offset rentangnya
++         entry #start   karakter pertama segmen
++         entry #end   karakter terakhir segmen
++         entry #delta   ditambahkan ke sebuah karakter untuk memberikan glifnya, bila offset rentangnya nol
++         entry #rangeOffset   bukan nol bila segmen melakukan indireksi melalui array id glif
++       entry #Format   apa yang dapat dilakukan setiap subtabel hasil parse: memetakan karakter ke glif fon ini
++         entry #glyph   glif untuk sebuah karakter, atau glif 0 jika tidak dipetakan
++       entry #Format0   array id glif berindeks byte, hanya untuk 256 kode karakter pertama
++         entry #start   offset array
++         entry #glyph   glif untuk karakter di bawah 256, atau glif 0 untuk lainnya
++       entry #Format4   rentang tersegmentasi atas Basic Multilingual Plane, melalui delta atau indireksi
++         entry #idRangeOffsetsStart   offset array offset-rentang, yang menjadi acuan relatif indireksi
++         entry #segments   segmen-segmen, dalam urutan karakter akhirnya
++         entry #glyph   glif untuk sebuah karakter: ditemukan menurut segmen, lalu melalui delta atau array id glif
++       entry #Format6   deret padat id glif untuk rentang kode karakter yang bersambung
++         entry #first   kode karakter pertama dari deret
++         entry #count   jumlah kode dalam deret
++         entry #start   offset array id glif
++         entry #glyph   glif untuk karakter di dalam deret, atau glif 0 untuk lainnya
++       entry #Format12   grup pemetaan berurutan yang mencakup seluruh Unicode, dicari secara biner
++         entry #groupCount   jumlah grup
++         entry #start   offset array grup
++         entry #glyph   glif untuk sebuah karakter, melalui pencarian biner atas grup-grup
+
+@ 0 1 0 0cdf83def44c05a011e576661ed7a75c
++ entry .Truetype   fon TrueType: sfnt yang outline-nya kuadratik, di `glyf` dan `loca`, yang dapat dibuat subset-nya
+
+% 1 1 0 0f6d0daaef38c31b1efd2708c5640e10
+
+@ 0 5 0 1f7bfbe93ca6fbe41c407a88cb99acaf
++       Sebuah `Truetype` adalah `Sfnt` dengan dua tabel outline — `loca`, indeks letak data setiap
++       glif, dan `glyf`, data itu sendiri — serta operasi-operasi yang membutuhkannya.
++       `Truetype(source)` membacanya dari sumber apa pun yang dapat di-stream tanpa memeriksa
++       formatnya; `Sfnt(source)` adalah jalan masuk yang lazim, karena ia mengembalikan `Truetype`
++       untuk fon tanpa tabel `CFF `.
+
+@ 0 2 0 0b3dbde7ac8f3f2f191501b4e258ddf1
++       Operasi yang penting adalah `#subset`: fon baru yang hanya berisi outline yang dibutuhkan
++       sejumlah karakter, untuk disematkan dalam sebuah dokumen.
+
+% 2 1 0 01e34357d1b1ace312bda73e1eccb3bd
+
+% 3 1 0 082f214d778838a10b376348fbbcb81e
+
+% 4 1 0 04bf0752aa0731c81b0a8592033ab19f
+
+% 0 1 0 085ef5989bf2586711352803bcfe1585
+
+% 1 1 0 1f43393010905c2c00b0d29c9ed4bca2
+
+@ 0 7 0 13e15d547801325a1014f3b5778f991d
++       Pembuatan subset mempertahankan penomoran glif yang asli — glif yang tidak dipakai tetap
++       memiliki nomornya dengan outline kosong — sehingga peta karakter, metrik, dan setiap referensi
++       antarglif tetap sah tanpa ditulis ulang, dan setiap tabel lain dibawa tanpa perubahan. Glif
++       komposit diikuti: set yang dipertahankan adalah closure transitif di bawah komposisi
++       (`#glyphClosure`), sehingga karakter beraksen mempertahankan komponen-komponen yang
++       membentuknya. Hasilnya adalah berkas yang lengkap, termasuk checksum, dengan `head` dialihkan
++       ke offset `loca` panjang.
+
+% 1 1 0 0d0668d2963a5cac1d77311fe281e317
+
+% 1 1 0 03b9109a5c4a70e80bd1193965612465
+
+@ 0 17 0 13d55e93ad58c91418e67185942eebf9
++   entry .apply   membaca fon TrueType dari sumber apa pun yang dapat di-stream
++       `Truetype(source)` membaca sumber `Streamable by Data over Credit` secara utuh;
++       `Truetype(data)` adalah konstruktor case class atas byte. Keduanya tidak memeriksa format
++       outline: `Sfnt(…)` yang memeriksanya, dan itulah yang dipakai bila berkas itu mungkin
++       OpenType.
++   entry #data   byte-byte berkas fon
++   entry #loca   tabel `loca`: offset setiap glif di dalam `glyf`
++       Ukurannya ditentukan oleh `maxp.glyphCount` dan dibaca dalam format yang disebut
++       `head.indexToLocFormat`. Memunculkan `Font.Error` dengan `MissingTable` jika `loca`, `maxp`,
++       atau `head` tidak ada.
++   entry #glyf   tabel `glyf`: outline glif, diindeks melalui `loca`
++       Memunculkan `Font.Error` dengan `MissingTable` jika `glyf` atau `loca` tidak ada.
++   entry #subset   fon baru yang hanya berisi glif yang dibutuhkan sejumlah karakter, dengan penomoran dipertahankan
++       `subset(chars: Set[Char])` atau `subset(text: Text)`. Glif yang dipertahankan adalah glif
++       yang dipetakan dari karakter-karakter itu, glif 0, dan closure transitif di bawah komponen
++       komposit. Setiap glif lain mempertahankan nomornya dan kehilangan outline-nya; `glyf` dan
++       `loca` dibangun ulang (yang terakhir selalu dalam format panjang, dengan `head` disesuaikan
++       untuk menyatakannya), dan setiap tabel lain disalin byte demi byte. Seluruh berkas dirakit
++       ulang dengan `Sfnt.assemble`, sehingga checksum-nya sah. Memunculkan `Font.Error` jika tabel
++       yang dibutuhkan untuk pembangunan ulang tidak ada.
+
+% 2 1 0 1491c2eb7077bb6f113ebac8c10128e5
+
+% 3 1 0 1c43205d7c84a62d0aabcf5c7ffebea0
+
+% 4 1 0 128150f0a8e57f601696e138a75cc2b1
+
+% 0 1 0 1e54c0e3d5f664e215a06352159ec437
+
+% 1 1 0 094218539787af3605ca9832dcd856d7
+
+@ 0 5 0 1e05bac3a07e98391176986ca47d9db8
++   entry #glyphClosure   glif-glif yang dibutuhkan untuk merender sekumpulan glif, dengan mengikuti komponen komposit
++       Closure transitif dari sekumpulan id glif di bawah `GlyphRecord#components`: glif komposit
++       digambar dari glif lain, yang mungkin juga komposit. `#subset` menggunakannya untuk
++       memutuskan apa yang dipertahankan. Memunculkan `Font.Error` jika `glyf` atau `loca` tidak ada.
++   entry #LocaTable   indeks lokasi glif: untuk setiap glif, tempat datanya dimulai di dalam `glyf`
+
+% 1 1 0 0be39871a176076307e815a4cf7c3890
+
+@ 0 8 0 1dad3bbcb148a6791533d1c867acfae6
++         Satu offset per glif ditambah satu lagi, sehingga bentangan sebuah glif adalah selisih antara
++         offset-nya dan offset berikutnya. Dalam format pendek, offset disimpan dalam keadaan dibagi
++         dua dalam enam belas bit; dalam format panjang, offset disimpan apa adanya.
++     entry #offset   offset tabel di dalam berkas
++     entry #glyphCount   jumlah glif, dari `maxp`
++     entry #longFormat   apakah offset 32-bit (`true`) atau 16-bit yang dibagi dua (`false`)
++     entry #offsets   offset-offset, tanpa dibagi dua, dibaca satu kali
++   entry #GlyfTable   outline glif, masing-masing dijangkau menurut id sebagai `GlyphRecord`
+
+% 1 1 0 16647e7ae6ed233e183495ec885cdeda
+
+@ 0 7 0 1ae66e92beb693900dc31769f9409964
++         `glyf(id)` menemukan data sebuah glif melalui `loca`. Rekaman itu menyingkap byte mentah,
++         jumlah kontur, apakah glif itu komposit dan, jika ya, komponen-komponen yang membentuknya;
++         outline itu sendiri tidak didekode lebih jauh dari ini.
++     entry #offset   offset tabel di dalam berkas
++     entry #loca   tabel `loca` yang menjadi indeks outline-outline itu
++     entry #apply   rekaman untuk sebuah id glif
++     entry #GlyphRecord   data mentah satu glif: bentangannya, jumlah konturnya, dan komponen kompositnya
+
+% 1 1 0 0e216b8083a71b041f7fc195c58820d0
+
+@ 0 12 0 0a069cfa24b5049c0797d2d3d93fbc72
++           Glif tanpa outline — spasi, atau glif yang dibuang oleh `#subset` — memiliki bentangan nol;
++           glif komposit memiliki jumlah kontur negatif dan mendaftar glif-glif yang membentuknya.
++       entry #start   offset data glif di dalam berkas
++       entry #length   panjang data glif; 0 untuk glif tanpa outline
++       entry #empty   apakah glif itu tidak memiliki outline
++       entry #bytes   data mentah glif
++       entry #contourCount   jumlah kontur, atau nilai negatif untuk glif komposit
++       entry #composite   apakah glif itu dirakit dari glif-glif lain
++       entry #components   id glif-glif yang membentuk sebuah glif komposit; `Nil` untuk glif sederhana
++           Dibaca satu kali, dengan menelusuri rekaman komponen menurut flag-nya: argumen word atau
++           byte, dan satu skala, skala x dan y yang terpisah, atau transformasi 2×2.
+
+@ 0 1 0 182d0e6aa3d51277062e20b4752d43d4
++ entry .Opentype   fon OpenType: sfnt yang outline-nya PostScript, dalam tabel `CFF `
+
+% 1 1 0 1dd00472635714ef1561a03d7f211472
+
+@ 0 5 0 121ca1c72fd327a202a59853e1987736
++       Sebuah `Sfnt` yang outline glifnya disimpan dalam `CFF `. Setiap tabel bersama berfungsi —
++       pemetaan karakter, metrik, nama, `OS/2`, `fvar`, fitur tata letak — tetapi data outline belum
++       di-parse, sehingga tidak ada padanan `Truetype#glyf` dan tidak ada pembuatan subset.
++       `Sfnt(source)` mengembalikan `Opentype` ketika menemukan tabel `CFF `; `Opentype(source)`
++       membacanya tanpa pemeriksaan.
+
+% 1 1 0 0c4c215b71ade75b0b6d56ebb8f467cc
+
+% 1 1 0 09b149d3fc254bef09ba8abba6758304
+
+@ 0 2 0 0c91981056ea5ecc1f041c6f3a788ea9
++   entry .apply   membaca fon OpenType dari sumber apa pun yang dapat di-stream
++   entry #data   byte-byte berkas fon
+
+@ 0 1 0 0c5db2110664c2570b4ab363baa721e7
++ entry .Glyph   glif dari satu fon tertentu, menurut id-nya
+
+% 1 1 0 11b918146ab2279108f4a4429996976c
+
+@ 0 5 0 18e1d59210ffb7b8181885211bffd32d
++       `Glyph[font.type]` adalah pembungkus opaque atas sebuah id glif, bertipe untuk fon tempat glif
++       itu di-resolve, sehingga glif dari satu fon tidak dapat dipakai untuk mengindeks fon lain.
++       `Sfnt#glyph(char)` adalah cara untuk memperolehnya; `glyph.id`, sebuah ekstensi yang
++       dideklarasikan di `internal`, membaca kembali id-nya (0 adalah glif-hilang). `Glyph(font, id)`
++       membungkus id yang sudah diketahui. Tipenya adalah `phoenicia.internal.Glyph`, yang diekspor
++       di sini.
+
+% 2 1 0 052a7e1e06e94e0f056f2e0594b80f82
+
+% 3 1 0 0b8aa9def61b663a1feb47bce5956c14
+
+% 4 1 0 0437f580ddb9394b0e7e2814ea5147d5
+
+% 0 1 0 1ea461913e74a44f1c6eba2654932309
+
+% 1 1 0 06a9444b0df9015216b804848f2c4e9c
+
+@ 0 2 0 07dd1ebec1967310045a30e568b0ac77
++       Anggota-anggota objek pendampingnya dideklarasikan di `internal.Glyph`, tempat tipe itu
++       diekspor, dan didokumentasikan di sana.
+
+% 1 1 0 12674fa921ae801c1856518f6b62ffa3
+
+@ 0 1 0 0d00cde479db274807a554a0b3bcdf7a
++ entry .Typeface   keluarga fon menurut namanya, yang juga merupakan tipenya: `Typeface["Inter"]` adalah `Typeface of "Inter"`
+
+% 1 1 0 00c18c298fa0541d0f3401adfe263f02
+
+@ 0 5 0 1857563d580f4d3d1b4c12f772e2d551
++       Sebuah `Typeface` menamai sebuah keluarga — nama yang ditulis sebuah dokumen ketika merujuk
++       typeface itu, `font-family` CSS atau `/BaseFont` PDF — dan membawa nama itu sebagai
++       `Topic`-nya, sehingga `Typeface["Inter"]` memiliki tipe `Typeface of "Inter"` dan penyediaan
++       untuk satu typeface dapat dibedakan dari penyediaan untuk typeface lain selagi kode
++       dikompilasi. Tipe ini tidak menyatakan apa pun tentang asal fon itu: itu adalah urusan
++       penyediaan `Typesettable`.
+
+@ 0 3 0 02b07e962b0b2fe902a1e75a96489591
++       Face-face sebuah typeface dijangkau secara fluent. `#face` (atau `#regular`) adalah face
++       regular yang tegak, dan `#bold`, `#light`, `#italic`, dan lainnya memilih dari sana; setiap
++       face adalah `Face of "Inter"`, yang membawa permintaannya dalam tipenya untuk pemeriksaan
++       pada waktu kompilasi.
+
+% 2 1 0 0e3de47e2ccd08a110fee7d5c02ccfdc
+
+% 3 1 0 0f0502210be118600c016a683d7b3c63
+
+% 0 1 0 1fd77387225ee42216a80fae5635289c
+
+% 0 1 0 0569c5651bd2d5710d79c49a6d57b445
+
+% 0 1 0 0591e0ad8475396a07feb7f5d602e53f
+
+% 0 1 0 042ea1d71f2fedc109f39a620eaa62dc
+
+% 1 1 0 044bc9cfdfb4316c007f6287f5b8305e
+
+@ 0 4 0 07a8f6deb7d9484b0ff0751aa6c41618
++       Keluarga generik CSS — `.SansSerif`, `.Serif`, `.Monospace`, `.Cursive`, `.Fantasy`, dan
++       `.SystemUi` — juga merupakan typeface; peramban menata masing-masing dari apa pun yang
++       dimilikinya, sehingga objek pendamping `Web` milik cataclysm menyediakannya tanpa perlu
++       mendeklarasikan apa pun. Dua typeface sama bila namanya sama, dan sebuah typeface ditampilkan
++       sebagai namanya.
+
+% 1 1 0 029191e12616d51d011f5bcee30664ad
+
+% 2 1 0 0c8cd626203e4d7f1cfb92633fa45ddf
+
+% 2 1 0 16b416dfa30cbdec108782ef3340319b
+
+@ 0 25 0 0af5d7232768e72d03175cc37e6dcdc8
++   entry .apply   `Typeface["Inter"]`: typeface dari sebuah keluarga, dari namanya sebagai tipe literal
++       Metode inline yang argumen tipenya adalah nama keluarga, sebagai `Label`: nama itu dibaca dari
++       tipe dengan `constValue`, sehingga harus berupa literal. Hasilnya adalah `Typeface of
++       family`, dengan nama itu sebagai nilai sekaligus tipe.
++   entry .SansSerif   keluarga generik CSS `sans-serif`, sebuah `Typeface of "sans-serif"`
++   entry .Serif   keluarga generik CSS `serif`, sebuah `Typeface of "serif"`
++   entry .Monospace   keluarga generik CSS `monospace`, sebuah `Typeface of "monospace"`
++   entry .Cursive   keluarga generik CSS `cursive`, sebuah `Typeface of "cursive"`
++   entry .Fantasy   keluarga generik CSS `fantasy`, sebuah `Typeface of "fantasy"`
++   entry .SystemUi   keluarga generik CSS `system-ui`, sebuah `Typeface of "system-ui"`
++   entry .showable   menampilkan typeface sebagai nama keluarganya
++   entry .inspectable   menginspeksi typeface sebagai `Typeface["Inter"]`
++   entry #name   nama keluarga, sebagai teks
++   entry #Topic   nama keluarga sebagai tipe literal: `"Inter"` untuk `Typeface["Inter"]`
++   entry #face   face regular yang tegak dari typeface itu, yang menjadi titik pemilihan face lainnya
++       Sebuah `Face of Topic` pada `Weight.Regular`, `Slant.Upright`, dan `Stretch.Normal`, tanpa
++       variasi dan tanpa fitur, yang tipenya mencatat `Weights = 400`, `Slanting = "upright"`, dan
++       `Enabled = Nothing`. `#regular` adalah face yang sama.
++   entry #regular   face regular yang tegak; sama dengan `#face`
++   entry #light   face light (300) yang tegak
++   entry #medium   face medium (500) yang tegak
++   entry #semibold   face semibold (600) yang tegak
++   entry #bold   face bold (700) yang tegak
++   entry #black   face black (900) yang tegak
++   entry #italic   face italic regular
+
+@ 0 1 0 0772c9b9f4dc08981eb17598a0b450d6
++ entry .Face   bagaimana sebuah typeface harus ditata: ketebalan, kemiringan, lebar, sumbu variasi, dan fitur tata letak
+
+% 1 1 0 1b60a2357a29fbf918a49303d16ead1b
+
+@ 0 5 0 017d643ec3b2880b0eaf3c19bd9c3756
++       Sebuah `Face` mendeskripsikan sebuah permintaan: sebuah `#typeface` pada suatu `#weight`,
++       `#slant`, dan `#stretch`, dengan `#variations` pada sumbu lain dari fon variabel dan
++       `#features` yang diaktifkan atau dinonaktifkan. Tipe ini tidak menyatakan apa pun tentang
++       asal fon; memasangkannya dengan penyediaan `Typesettable` menghasilkan sebuah `Font`.
++       Keluarga typeface itu adalah `Topic` milik face, sehingga `Typeface["Inter"].bold` adalah
++       `Face of "Inter"`.
+
+@ 0 2 0 07ba8bacd63b51dd049fe305f1f7e347
++       Face dibangun secara fluent dari `face` milik sebuah typeface, dengan setiap metode
++       mengembalikan face baru yang satu bagiannya diubah dan tipenya diperbarui agar sesuai:
+
+% 2 1 0 150083330a06980c148330eaf92b6044
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 04554ff5aa7fbff011575f4fe320ecd7
++         label Face regular
+
+% 1 1 0 04c62758f4f83ac1153f9fb7ce33b9af
+
+% 0 1 0 0184f8be8bf7a3db003c5c0054d7f08e
+
+% 0 1 0 02de0783f879a54910f30064330e8f62
+
+% 1 1 0 1f7fca2031e3261912e5430dd89e41fb
+
+% 0 1 0 121c3c927674ac221315e5bd29a3a62c
+
+% 1 1 0 1d6e75103b2ce451138ae63de30a7210
+
+% 0 1 0 0d71b14ffd26e3501840c43492c7d6de
+
+% 0 1 0 1be8535929107ef8169e964b530d3074
+
+% 1 1 0 08893dbd810f73c5080ae887ef94bdb8
+
+% 0 1 0 1effa55a791cc2561b59e3931df954f0
+
+% 1 1 0 128ae89ae0a17a080c53be56ca133ec4
+
+% 0 1 0 1d1d0436b816aece0cf422f0fd200839
+
+% 0 1 0 030cb1b67323f5581aeefb5daa8d3223
+
+% 1 1 0 17abffee9f19b9b51227bb572eb61f84
+
+@ 0 1 0 19c61af23a6d01220888c182f086757a
++         label Dengan angka oldstyle
+
+% 1 1 0 066baf3fbf40be5e0ec41ef05a4d2ae9
+
+% 0 1 0 0338895b0ad0be5110a2fb002bedd872
+
+% 0 1 0 18a5affb21db0d8306e71d1bbc44b9da
+
+% 1 1 0 03208a2d69f8707a1db07b7af8ea612d
+
+@ 0 1 0 0cf795cd3ff681c00ca1e60da84e84aa
++         label Ketebalan yang ditentukan pada waktu eksekusi
+
+% 1 1 0 0565070e99edbd38189dd18933ec865d
+
+% 0 1 0 0b2fdbff1fe44bc207c1115b13aa6ce6
+
+% 0 1 0 0c0aa6b929b0c0130b682ec920d3f242
+
+% 0 1 0 054a0417a0857ac20b9419f2045bb890
+
+% 1 1 0 0d91bb94e3a6bdc806259c1d088a6784
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 9 0 07345358dec714fe1c5b999b31194c92
++       Tiga anggota tipe mencatat apa yang diminta kode, sejauh hal itu diketahui selagi kode
++       dikompilasi: `#Weights` adalah ketebalan sebagai literal (`700`), `#Slanting` adalah
++       `"upright"` atau `"italic"`, dan `#Enabled` adalah union dari tag fitur-fitur yang diaktifkan
++       (`"onum" | "tnum"`, atau `Nothing` bila tidak ada). Bagian yang ditentukan pada waktu eksekusi
++       — `#weighing` dengan ketebalan yang dihitung, `#slanted`, `#featuring` dengan fitur menurut
++       tag-nya — dicatat sebagai `Face.Runtime`. Ketika sebuah `Font` dibuat dari penyediaan yang
++       berkasnya ada di classpath, permintaan yang tercatat diperiksa terhadap berkas itu selagi kode
++       dikompilasi; sisanya diperiksa ketika fon dibuat. Face yang dianotasi sebagai `Face of
++       "Inter"` biasa kehilangan catatan itu, dan hanya diperiksa pada waktu eksekusi.
+
+@ 0 2 0 135a63b7af107b8a18c5ad4a75c104f0
++       `Face(typeface, weight, slant, …)` membangun face dari nilai-nilai waktu eksekusi, dengan
++       setiap anggota tipe bernilai `Runtime`. Sebuah face ditampilkan sebagai `Inter 700 italic`.
+
+% 1 1 0 15b5badb1ec0839e10188b1b40403207
+
+% 2 1 0 0daf18bbbf36f6ac13c4eb7e509d7b5c
+
+% 0 1 0 011566bfdd640c841186f1c1dc58fad3
+
+% 0 1 0 0d8247cc4d067a2e1e25d2357ce87338
+
+% 0 1 0 1d813bd53f13f3d308064c2d493b6b86
+
+% 0 1 0 0c8caa14dfa91dfb1ad3ca2bd89b8599
+
+@ 0 14 0 0678009e746a07e804e795f88c2bae3b
++   entry .Runtime   tipe penanda untuk bagian permintaan yang ditentukan pada waktu eksekusi
++       Trait tersegel yang hanya dipakai sebagai tipe: `Weights = Face.Runtime` menyatakan bahwa
++       ketebalan itu dihitung alih-alih dipilih berdasarkan nama, sehingga pemeriksaan waktu
++       kompilasi menyerahkannya kepada pemeriksaan waktu eksekusi.
++   entry .Shape   `Face.Shape[family, weights, slanting, enabled]`: face dengan seluruh permintaannya dalam tipenya
++       Refinement `Face { type Topic = family; type Weights = weights; type Slanting =
++       slanting; type Enabled = enabled }`, yang dikembalikan oleh setiap metode fluent.
++   entry .apply   face dari nilai-nilai waktu eksekusi: `Face(typeface, weight, slant, stretch, variations, features)`
++       Setiap parameter setelah typeface memiliki nilai bawaan — regular, tegak, normal, tidak ada,
++       tidak ada — dan hasilnya adalah `Face.Shape[family, Runtime, Runtime, Runtime]`, sehingga
++       fon yang dibuat darinya hanya diperiksa pada waktu eksekusi.
++   entry .showable   menampilkan face sebagai typeface, ketebalan, dan kemiringannya: `Inter 700 italic`
++       Kemiringan dihilangkan bila tegak: `Inter 400`.
++   entry .inspectable   menginspeksi face sebagai `Face("Inter", Weight(700), Slant.Italic)`
++   entry .Feature   fitur tata letak OpenType menurut tag empat karakternya, yang juga merupakan tipenya
+
+% 1 1 0 1d47b1870b7424bf15c82c46d7213a4f
+
+@ 0 5 0 07689c5ef1a1d5751aee5512b31599d2
++         `Face.Feature.OldstyleNumerals` adalah `Feature of "onum"`: tag-nya adalah `Topic` milik
++         fitur itu, sehingga face yang mengaktifkannya mencatat `"onum"` dalam tipe `Enabled`-nya.
++         Fitur-fitur terdaftar yang umum memiliki nama; set stilistik dan varian karakter bernomor
++         (`.stylisticSet(3)` adalah `ss03`); dan `Face.Feature(t"…")` menerima tag lain apa pun, yang
++         hanya diketahui pada waktu eksekusi sebagai `Feature of Runtime`.
+
+@ 0 3 0 1c22c6c81c286f7c1af81b9bf9082b2b
++         Sebuah fitur menjadi `Setting` melalui `#enabled`, `#disabled`, atau `#set(value)`, dan face
++         menerima setting melalui `Face#enabling`, `Face#disabling`, dan `Face#featuring`. Dua fitur
++         sama bila tag-nya sama; sebuah fitur ditampilkan sebagai tag-nya.
+
+% 2 1 0 0889b0e1d22969a71d0e9aefaa7b6c96
+
+% 3 1 0 08d077412ca15afc1a461d852a13b098
+
+% 0 1 0 1769430724898de31be42a7827eae01f
+
+% 0 1 0 10b86447a4f855c910404542c7ca3e48
+
+% 0 1 0 065936e7b4611481136f34010d2ff993
+
+% 0 1 0 119715f7bd03c72a0612a8019b4c38ec
+
+% 1 1 0 02f032f2bd8bcc581c50b694c13481d9
+
+@ 0 7 0 1aef83525e0e9aeb174782461d5bc31b
++     entry .apply   `Face.Feature(tag)`: fitur menurut tag apa pun, hanya diketahui pada waktu eksekusi
++         Hasilnya adalah `Feature of Runtime`, sehingga mengaktifkannya menambahkan `Face.Runtime`
++         ke tipe `Enabled` sebuah face alih-alih tag-nya, dan pemeriksaan waktu kompilasi
++         melewatinya.
++     entry .Ligatures   ligatur standar, `liga`
++     entry .DiscretionaryLigatures   ligatur diskresioner, `dlig`
++     entry .HistoricalLigatures   ligatur historis, `hlig`
++     entry .ContextualAlternates   alternatif kontekstual, `calt`
+
+% 0 1 0 038625b720d2781315ef270d5b523c66
+
+@ 0 17 0 012ac394e4f5fff810064a84be0a37a5
++     entry .OldstyleNumerals   angka oldstyle, `onum`
++     entry .LiningNumerals   angka lining, `lnum`
++     entry .TabularNumerals   angka tabular, `tnum`
++     entry .ProportionalNumerals   angka proporsional, `pnum`
++     entry .SlashedZero   nol bergaris miring, `zero`
++     entry .Fractions   pecahan, `frac`
++     entry .Ordinals   penanda ordinal, `ordn`
++     entry .SmallCapitals   kapital kecil dari huruf kecil, `smcp`
++     entry .CapitalSmallCapitals   kapital kecil dari huruf kapital, `c2sc`
++     entry .Swashes   bentuk swash, `swsh`
++     entry .Superscript   bentuk superskrip, `sups`
++     entry .Subscript   bentuk subskrip, `subs`
++     entry .stylisticSet   set stilistik _n_, `ss01` hingga `ss20`, sebagai fitur waktu eksekusi
++         Nomornya diberi padding nol hingga dua digit. Hasilnya adalah `Feature of Runtime`, karena
++         tag-nya dibuat pada waktu eksekusi.
++     entry .characterVariant   varian karakter _n_, `cv01` hingga `cv99`, sebagai fitur waktu eksekusi
++     entry .Setting   fitur dengan nilai yang ditetapkan untuknya: 0 menonaktifkan, 1 mengaktifkan, nilai lebih tinggi memilih alternatif
+
+% 1 1 0 023ef310e079b2031585c9aa0cdb1ac0
+
+@ 0 58 0 0021f1bbcce04e6b187ed3366d466d0c
++           Apa yang dimuat sebuah face dalam list `features`-nya. Sebagian besar fitur hanya hidup
++           atau mati; varian karakter dan beberapa fitur lain memilih di antara alternatif dengan
++           nilai yang lebih tinggi.
++       entry #feature   fiturnya
++       entry #value   nilainya: 0 mati, 1 hidup, atau nomor sebuah alternatif
++     entry .showable   menampilkan fitur sebagai tag-nya
++     entry .inspectable   menginspeksi fitur sebagai `Face.Feature("onum")`
++     entry #tag   tag empat karakter
++     entry #enabled   setting yang menghidupkan fitur, nilai 1
++     entry #disabled   setting yang mematikan fitur, nilai 0
++     entry #set   setting dengan nilai pilihan, untuk fitur yang memilih di antara alternatif
++   entry #typeface   typeface yang menjadi asal face itu
++   entry #weight   ketebalan, pada skala 1–1000
++   entry #slant   tegak, italic, atau oblique pada suatu sudut
++   entry #stretch   lebar sebagai persentase dari normal
++   entry #variations   posisi pada sumbu lain dari fon variabel
++   entry #features   setting fitur tata letak, dalam urutan penambahannya
++   entry #Topic   nama keluarga sebagai tipe literal
++   entry #Weights   ketebalan yang diminta sebagai tipe literal (`700`), atau `Face.Runtime`
++   entry #Slanting   kemiringan yang diminta sebagai `"upright"` atau `"italic"`, atau `Face.Runtime`
++   entry #Enabled   tag fitur-fitur yang diaktifkan sebagai tipe union, `Nothing` bila tidak ada, atau disertai `Face.Runtime`
++   entry #weighing   face pada ketebalan apa pun, yang ditentukan pada waktu eksekusi
++       `Weights` menjadi `Face.Runtime`, sehingga ketebalan hanya diperiksa ketika fon dibuat.
++       Ketebalan bernama (`#bold`, `#light`, …) justru mencatat literalnya.
++   entry #thin   face pada ketebalan 100
++   entry #light   face pada ketebalan 300
++   entry #regular   face pada ketebalan 400
++   entry #medium   face pada ketebalan 500
++   entry #semibold   face pada ketebalan 600
++   entry #bold   face pada ketebalan 700
++   entry #black   face pada ketebalan 900
++   entry #slanted   face pada kemiringan apa pun, yang ditentukan pada waktu eksekusi
++       `Slanting` menjadi `Face.Runtime`. `#italic`, `#upright`, dan `#oblique` justru mencatat
++       kemiringannya.
++   entry #italic   face italic; `Slanting` menjadi `"italic"`
++   entry #upright   face tegak; `Slanting` menjadi `"upright"`
++   entry #oblique   face yang dimiringkan pada sudut dalam derajat, condong ke kanan bila positif
++       Oblique adalah face tegak yang dimiringkan, bukan italic yang digambar tersendiri, tetapi
++       dicatat sebagai `"italic"` untuk pemeriksaan jangkauan, karena penyediaan yang menawarkan
++       face italic-lah yang menatanya.
++   entry #stretched   face pada lebar apa pun
++       Lebar tidak dicatat dalam tipe, sehingga hanya diperiksa ketika fon dibuat.
++   entry #condensed   face pada 75% lebar normal
++   entry #expanded   face pada 125% lebar normal
++   entry #varying   face dengan posisi pada sumbu lain dari fon variabel
++       `varying(Variation.Axis.OpticalSize, 24.0)` menambahkan sebuah `Variation`. Sumbu ketebalan,
++       lebar, italic, dan kemiringan yang terdaftar diatur melalui ketebalan, lebar, dan kemiringan
++       face, sehingga fon statis dan fon variabel diminta dengan cara yang sama; `varying` ditujukan
++       untuk ukuran optis dan sumbu milik fon itu sendiri. Sumbu yang tidak dimiliki fon, atau nilai
++       di luar rentangnya, ditolak ketika fon dibuat.
++   entry #featuring   face dengan setting fitur yang dibuat pada waktu eksekusi
++       Menambahkan sebuah `Face.Feature.Setting`. Setting itu dapat mengaktifkan apa saja, sehingga
++       `Enabled` mendapat tambahan `Face.Runtime`, dan pemeriksaan waktu kompilasi melewati apa yang
++       tidak dapat dilihatnya.
++   entry #enabling   face dengan sebuah fitur diaktifkan, tag-nya dicatat dalam tipe
++       `enabling(Face.Feature.OldstyleNumerals)` menambahkan `"onum"` ke `Enabled`, sehingga
++       penyediaan yang berkasnya tidak memiliki fitur itu menolak fon tersebut selagi kode
++       dikompilasi.
++   entry #disabling   face dengan sebuah fitur dinonaktifkan
++       Menonaktifkan fitur yang tidak dimiliki fon tidak mengubah apa pun, sehingga tidak menambah
++       persyaratan dan tipenya tidak berubah.
+
+@ 0 1 0 0d049b2356a65e1b1ccc5e0e48ecf6f3
++ entry .Weight   ketebalan pada skala 1–1000 yang dipakai bersama oleh CSS dan OpenType, dengan nama-nama yang lazim
+
+% 1 1 0 09eff044f2ccc99f0e9efc84d3c2f83d
+
+@ 0 6 0 1d9f6627f944869015753bd166fddcbd
++       Sebuah `Int` opaque (`phoenicia.internal.Weight`, diekspor di sini). `Weight(value)` membawa
++       nilai di luar skala ke ujung yang lebih dekat alih-alih menolaknya. Sembilan ketebalan bernama
++       adalah `.Thin` (100), `.ExtraLight` (200), `.Light` (300), `.Regular` (400), `.Medium` (500),
++       `.Semibold` (600), `.Bold` (700), `.ExtraBold` (800), dan `.Black` (900). Sebuah `.Range`
++       adalah rentang inklusif, seperti yang ditawarkan sumbu `wght` fon variabel atau deklarasi
++       `@font-face`, yang dibuat dengan `lower to upper` atau `weight.range`.
+
+% 2 1 0 1ecd1e6b0efe3c8f11f6db5270a8fb8b
+
+% 3 1 0 132e69f2d79997410c2fcf7ca434e4e7
+
+% 0 1 0 042644f2a8dfa05b0810f3ab0e6b7700
+
+% 0 1 0 0eb743b5eedaf65a09612bc077dd7dd1
+
+% 1 1 0 043e0da8ea1c9ec11dc0fdb1ba05b93b
+
+@ 0 2 0 08188797f03da00117d84e37e501b492
++       Anggota-anggota objek pendampingnya dideklarasikan di `internal.Weight`, tempat tipe itu
++       diekspor, dan didokumentasikan di sana.
+
+% 2 1 0 1bec525c99cc39040bd1063941c247cc
+
+% 2 1 0 067d5b52c2dc79e0025d4cb595104d4e
+
+@ 0 1 0 1c9672acf789b333099c1f2a3a5b6499
++ entry .Slant   apakah sebuah face condong: tegak, italic sejati, atau oblique pada suatu sudut
+
+% 1 1 0 1c8d022b8beb5c8617eb7646050514a3
+
+@ 0 6 0 094430f8c55a14c504f606c7b5255625
++       `Upright` dan `Italic` adalah dua face yang digambar; `Oblique(angle)` adalah face tegak yang
++       dimiringkan pada sudut dalam derajat, condong ke kanan bila positif. Untuk jangkauan, oblique
++       dihitung sebagai italic. Kemiringan ditampilkan sebagai `upright`, `italic`, atau
++       `oblique 11.5°`.
++   entry .showable   menampilkan kemiringan sebagai `upright`, `italic`, atau `oblique 11.5°`
++   entry .inspectable   menginspeksi kemiringan sebagai `Slant.Upright`, `Slant.Italic`, atau `Slant.Oblique(11.5)`
++   entry #upright   apakah kemiringannya `Upright`
+
+@ 0 1 0 1d6f08e8fab9fee5172a95132721e8b0
++ entry .Stretch   lebar sebuah face sebagai persentase dari lebar normalnya, dari 50% hingga 200%
+
+% 1 1 0 1b67957a969d3982049c622769fb225a
+
+@ 0 5 0 16e4978ed37437800d16a707a051e10e
++       Sebuah `Double` opaque (`phoenicia.internal.Stretch`, diekspor di sini), sebagaimana diukur
++       oleh `font-stretch` CSS. `Stretch(percentage)` membatasi nilainya pada 50–200. Sembilan lebar
++       bernama dari `.UltraCondensed` (50%) melalui `.Normal` (100%) hingga `.UltraExpanded` (200%)
++       adalah lebar yang dinomori 1 hingga 9 oleh `usWidthClass` tabel OS/2, yang dipetakan oleh
++       `.widthClass`. Sebuah `.Range` adalah rentang inklusif, seperti yang ditawarkan sumbu `wdth`
++       fon variabel.
+
+@ 0 2 0 05b6503d0bee3df803580d5fba17aa62
++       Anggota-anggota objek pendampingnya dideklarasikan di `internal.Stretch`, tempat tipe itu
++       diekspor, dan didokumentasikan di sana.
+
+% 2 1 0 08e77ae33884235d0b9f361cfeed72b0
+
+@ 0 1 0 0ff5cf9aad030ea61eff1bfb01e2cdc0
++ entry .Variation   posisi pada satu sumbu fon variabel
+
+% 1 1 0 0c18be9fb183f9ea03ab208313f9e44f
+
+@ 0 5 0 0cb7e82dcfbd31091b26cbc372a23707
++       `Variation(axis, value)` adalah apa yang ditambahkan `Face#varying` ke sebuah face. Sumbu
++       ketebalan, lebar, italic, dan kemiringan yang terdaftar diatur melalui `Weight`, `Stretch`,
++       dan `Slant` milik face, sehingga `Variation` ditujukan untuk ukuran optis dan sumbu milik fon
++       itu sendiri. Sebuah penyediaan memeriksa setiap variasi terhadap rentang `fvar` milik fon:
++       sumbu yang tidak dimiliki fon ditolak dengan `Font.Error.Reason.UnknownAxis`, nilai di luar
++       rentang dengan `AxisOutOfRange`.
+
+% 2 1 0 0f3c1498ec3ec97c070d06e66ac5f1dd
+
+% 3 1 0 1125ea5ffc3d4f091ac851150b05e94f
+
+% 0 1 0 18d424417af5566f138a0ee981ac6578
+
+% 1 1 0 09545358c386809e14b15dac95bc09ee
+
+% 1 1 0 1b1a18c5db142b161c1b4d29ad292f67
+
+% 2 1 0 017f05980cf9c1380185dd5d7a5482ec
+
+@ 0 1 0 067ae38ffb01d2d40f8525953387402a
++   entry .Axis   sumbu variasi menurut tag empat karakternya
+
+% 1 1 0 145f4148020c60a70e49df43c0c48061
+
+@ 0 19 0 04f3aeea0a009413154872e0e0e354eb
++         Sebuah `Text` opaque. Lima sumbu terdaftar memiliki nama — `.Weight` (`wght`), `.Width`
++         (`wdth`), `.Italic` (`ital`), `.Slant` (`slnt`), dan `.OpticalSize` (`opsz`) — dan sumbu
++         milik sebuah fon sendiri dibuat dari tag-nya dengan `Variation.Axis(tag)`.
++     entry .apply   sumbu dari tag-nya
++     entry .Weight   sumbu `wght`
++     entry .Width   sumbu `wdth`
++     entry .Italic   sumbu `ital`
++     entry .Slant   sumbu `slnt`
++     entry .OpticalSize   sumbu `opsz`
++     entry .showable   menampilkan sumbu sebagai tag-nya
++     entry .inspectable   menginspeksi sumbu sebagai `Variation.Axis("opsz")`
++     entry .tag   tag empat karakter
++   entry .Range   nilai-nilai yang diterima sebuah fon pada satu sumbu, dari tabel `fvar`-nya
++     entry #axis   sumbunya
++     entry #lower   nilai terkecil yang diterima
++     entry #upper   nilai terbesar yang diterima
++     entry #contains   apakah sebuah nilai berada di dalam rentang
++   entry #axis   sumbunya
++   entry #value   posisi pada sumbu itu
+
+@ 0 1 0 17d8a4db9386a541179f33b124c20c1a
++ entry .Medium   medium tempat teks ditata: web, cetak, atau medium apa pun yang didefinisikan sebuah renderer
+
+% 1 1 0 164f3733010e4fa016b730f0fcf058a4
+
+@ 0 5 0 061927d782f5affe0023df31f3f4caab
++       Trait terbuka. Penyediaan `Typesettable` menyebut medium yang dilayaninya sebagai `Form`-nya,
++       dan `Font in Web` adalah fon untuk peramban, `Font in Print` fon untuk PDF. Penyediaan
++       `in Medium` itu sendiri — berkas fon tertanam — melayani setiap medium, karena sebuah berkas
++       dapat dibawa ke mana saja, dan itulah sebabnya peminta meminta penyediaan `in (? >:
++       medium)` alih-alih `in medium`.
+
+@ 0 4 0 1236a77117f0bec41a71e19796f1eb59
++       Setiap renderer mendeklarasikan mediumnya sendiri sebagai trait dengan objek pendamping, dan
++       objek pendamping itulah tempat penyediaan yang selalu dapat dipenuhi medium itu berada, dalam
++       cakupan implisit: `object Web` milik cataclysm memuat keluarga generik CSS, `object Print`
++       milik facsimile memuat empat belas fon standar PDF. Sebuah tes atau renderer tersendiri
++       mendeklarasikan medium dalam satu baris:
+
+% 2 1 0 0fd58c4c51e6fcda11c18ba0aaf2cddf
+
+% 3 1 0 136953f30898647d05e0420401af0f1e
+
+% 2 1 0 0c1bd193120172b21ae02cb9f3afbb62
+
+% 1 1 0 12b201685371fa2914380c76084cfdbc
+
+% 2 1 0 1d2357269924b1ac19facc48518da793
+
+% 3 1 0 1df29d565a498ccd057f13efef4f36f5
+
+@ 0 1 0 1afdf3ca45c6c1801cf558ff1403188c
++ entry .Typesettable   penyediaan sebuah typeface dalam suatu medium: dari mana fon itu berasal, dan face mana yang ditatanya
+
+% 1 1 0 16d61dd86bf58055027cfc83fa9ec0d5
+
+@ 0 8 0 0677e2c93a40a4ed01c605619d4df30b
++       Sebuah `Typeface of "Inter" is Typesettable in Web` menyatakan bagaimana web memperoleh Inter
++       — sebagai `#sources`-nya: berkas fon itu sendiri, sebuah URL, fon yang telah dipasang pembaca,
++       sebuah stylesheet, atau tidak ada apa pun untuk keluarga generik — dan face mana yang kemudian
++       dapat ditatanya, sebagai `#coverage`-nya. Medium yang dilayani adalah `Form`-nya, anggota tipe
++       yang diwarisi dari `Formal`: `Medium` untuk setiap medium, atau satu medium seperti `Web`.
++       Penyediaan dideklarasikan satu kali, sebagai given, dan sebuah `Font` hanya dapat dibuat di
++       tempat penyediaan untuk typeface itu dalam medium tersebut berada dalam cakupan: itulah yang
++       menjamin bahwa sebuah dokumen membawa apa yang dibutuhkan mediumnya untuk setiap typeface
++       yang disebutnya.
+
+% 2 1 0 0e69cfb0089c1e8f0a228523858934ad
+
+% 3 1 0 0694d98170217235132d82443eb6c934
+
+% 4 1 0 09b0dc000b8165860246e3300eceb64d
+
+% 0 1 0 0ec3b16c63b240e905072027e08983c3
+
+% 0 1 0 1d71b97489d920e306751232a49a3683
+
+% 0 1 0 1d66122d61624ee41d9b9d5338d43fdd
+
+% 0 1 0 187acf8f10fb57de0db00dd08059b2a8
+
+% 1 1 0 1fb8b47aa69b73b9092133b6ce155499
+
+@ 0 7 0 04590d238ceedadb161bfee666e5abdd
++       `.embedded` membuat penyediaan dari berkas fon, yang dapat dibawa oleh setiap medium, sehingga
++       penyediaan itu `in Medium`; jangkauannya dibaca dari berkas-berkas itu, dan beberapa berkas —
++       regular, bold, italic — membentuk satu penyediaan yang jangkauannya adalah union dari
++       jangkauan mereka. Penyediaan milik satu medium dideklarasikan melalui medium itu:
++       `Web.linked` untuk berkas di sebuah URL, `Web.imported` untuk stylesheet, `Web.local` untuk
++       fon yang terpasang, masing-masing dengan jangkauan yang dideklarasikan untuknya, karena tidak
++       ada berkas yang dapat dibaca; empat belas fon standar `Print` tidak memerlukan deklarasi,
++       begitu pula keluarga generik di web.
+
+@ 0 4 0 17b876113cfb0ebe01ddce3f02b2a577
++       Peminta meminta penyediaan `in (? >: medium)`: instans `in Medium` melayani setiap medium,
++       sedangkan instans `in Web` hanya melayani web, dan `Font.of[Print](face)` dengan hanya
++       penyediaan `Web` dalam cakupan adalah galat kompilasi. Pesan `@missingContext` menyatakan
++       hal itu, dan menyebut dua cara untuk mendeklarasikan penyediaan.
+
+@ 0 5 0 0825728665a9f59503055d809b0fd5c6
++       Sebuah penyediaan bersifat `Locative`: bila dibuat dari sumber daya classpath
++       (`Typesettable.embedded (cp"/fonts/Inter.ttf")`), penyediaan itu menyimpan path-nya sebagai
++       `Locus`-nya, dan `Font` yang dibuat darinya diperiksa terhadap berkas itu selagi kode
++       dikompilasi. Seluruh tipenya kemudian diberi tanda kurung dalam given bernama, karena rantai
++       infiks dengan tipe literal tidak diterima dalam tipe given jika tidak demikian:
+
+% 2 1 0 1c6a5435bb0d273f0f3029ff3131fcb7
+
+% 0 1 0 0ff09fd85a6fbb540f3b2a2530c17d7e
+
+% 1 1 0 10f090fe19e7ee750458b0e6da583f6b
+
+% 0 1 0 18d07e8a352d11ed1ecd461c9345d31b
+
+% 0 1 0 088e390e17f4c8ae01c149c44fd1bbad
+
+% 1 1 0 17cf565af6301afc1f1e0ae3951de9b6
+
+@ 0 3 0 0fc6ab032dd5443917bc0b01cf86eed3
++       Penyediaan adalah data murni dan berada di tempat medium berada: di objek pendamping `Web`
++       atau `Print` untuk penyediaan yang selalu dimiliki sebuah medium, dan di objek yang diimpor
++       sebuah proyek berdasarkan nama untuk penyediaan miliknya sendiri — `import fonts.inter`,
++       karena `import fonts.*` tidak mengimpor given.
+
+% 1 1 0 1616cca3f7c6e3c30048ed2e32dd91ba
+
+% 2 1 0 14afe8ec5325a26e037ce8b0dee74556
+
+% 1 1 0 1c15c96efd7af7af0f0d4109eed1e62e
+
+% 1 1 0 020f1537fe2ce5260d5314a53ad64b86
+
+@ 0 1 0 0a8830c6adfc80e306051fc6c45d10d1
++   entry .Source   bagaimana sebuah medium memperoleh typeface: tertanam, ditautkan, lokal, diimpor, atau generik
+
+% 1 1 0 1901000c13a44ec3033defaa75ef7923
+
+@ 0 10 0 1fd60cdfa8c2e8fb029380c0deb87318
++         `Embedded(sfnt)` membawa berkas fon itu sendiri di dalam dokumen; `Linked(url, format)`
++         menyebut berkas yang harus diambil, dengan `Format`-nya jika diketahui; `Local(name)`
++         menyebut fon yang sudah terpasang pada pembaca; `Imported(url)` menyebut stylesheet yang
++         mendeklarasikan typeface itu; dan `Generic` adalah keluarga yang dapat ditata oleh setiap
++         medium. Sebuah dokumen mengumpulkan sumber-sumber fonnya dan menghasilkan apa pun yang
++         dibutuhkan mediumnya — aturan `@font-face`, program yang tertanam.
++     entry .Format   format berkas fon yang ditautkan: `Ttf`, `Otf`, `Woff`, atau `Woff2`
++         Apa yang dideklarasikan `src` milik `@font-face` dengan `format(…)`, sehingga peramban dapat
++         melewati berkas yang tidak dapat dibacanya.
++   entry .Embedding   penyediaan yang dikembalikan `.embedded`: berkas-berkas yang dibawa di dalam dokumen
+
+% 1 1 0 181b1776bf92744e1720a756da1949e9
+
+@ 0 15 0 074ef594c183338e0acb30d11a181a46
++         Kelas bernama, sehingga penyediaan itu memiliki tipe yang stabil. Ia `in Medium`,
++         sumber-sumbernya adalah satu `Source.Embedded` per berkas, dan jangkauannya adalah
++         `Coverage.combine` atas `Coverage.of` dari berkas-berkas itu.
++     entry #Self   typeface yang disediakan
++     entry #Form   `Medium`: berkas tertanam melayani setiap medium
++     entry #sources   satu `Typesettable.Source.Embedded` per berkas fon
++     entry #coverage   union dari jangkauan berkas-berkas itu, dibaca dari tabel-tabelnya
++   entry .embedded   penyediaan dari berkas fon, `in Medium`, dengan jangkauan yang dibaca dari berkas-berkas itu
++       Dua overload. `Typesettable.embedded[family](sfnts*)` menerima sejumlah `Sfnt` berapa pun
++       yang sudah tersedia dan membuat `Typeface of family is Typesettable in Medium`; keluarganya
++       diberikan secara eksplisit atau disimpulkan dari tipe yang dideklarasikan given.
++       `Typesettable.embedded (source)` menerima satu sumber `Locative` yang dapat di-stream — sebuah
++       sumber daya `cp"…"` — membacanya, dan menyimpan path-nya sebagai `Locus` milik penyediaan,
++       sehingga `Font` yang dibuat dari penyediaan itu diperiksa selagi kode dikompilasi terhadap
++       berkas pada path itu di classpath kompiler. Bila berkas itu tidak ada di classpath kompiler,
++       pemeriksaan diserahkan ke waktu eksekusi.
+
+% 2 1 0 0ed84d5ccb4d89541ac59b9d374e518d
+
+% 3 1 0 1fca932335e3697a10a2d869321f9a3c
+
+% 4 1 0 1c7a7410d73bf6090737e55738130c5e
+
+% 2 1 0 03264539c79d32080a9a95ea147082e5
+
+% 0 1 0 0f44654b5b4588f20d270017fe412b5f
+
+% 1 1 0 0224dd887c2f602d1dea1aeb2dbc4396
+
+@ 0 3 0 0b351250db6feb9e0f4bff0eb75ee79a
++   entry #Self   typeface yang disediakan, sebuah `Typeface of family`
++   entry #sources   bagaimana medium memperoleh typeface itu, satu `Typesettable.Source` per bagian
++   entry #coverage   face-face yang dapat ditata oleh penyediaan itu
+
+@ 0 1 0 0741e81772fb52580e0e4c00487490cf
++ entry .Coverage   face mana yang dapat ditata sebuah penyediaan: ketebalan, kemiringan, lebar, sumbu, dan fitur
+
+% 1 1 0 1dc12cc4f9f755c5191d516aa4454bba
+
+@ 0 5 0 17d692121e37018d0d2447b7c54e5053
++       Sebuah `Coverage` adalah `Unknown` — tidak ada yang diketahui tentang face yang ditawarkan
++       suatu sumber, sehingga setiap face diterima — atau `Entries(entries)`, sebuah list
++       `Coverage.Entry`, masing-masing berupa satu face yang ditawarkan sebuah penyediaan atau
++       rentang face yang ditawarkan fon variabel. Sebuah `Font` hanya dibuat untuk face yang
++       diterima oleh jangkauan; `#complaint` memberikan `Font.Error.Reason` mengapa sebuah face tidak
++       diterima, atau `Unset` jika diterima.
+
+@ 0 5 0 00e0279350c4ccb00988c4cac78247ed
++       Jangkauan dicocokkan seperti peramban mencocokkan deklarasi `@font-face`: entri-entri yang
++       mencakup ketebalan itu dicari terlebih dahulu, lalu dari entri-entri itu yang memiliki
++       kemiringan tersebut, lalu lebarnya, dan variasi serta fitur face diperiksa terhadap apa yang
++       tersisa. Langkah pertama yang gagal menyebut penolakannya: `UncoveredWeight`, `UncoveredSlant`,
++       `UncoveredStretch`, `UnknownAxis`, `AxisOutOfRange`, atau `MissingFeature`.
+
+@ 0 7 0 1d1206267dd7c32a1e979523926d98c2
++       `.of(sfnt)` membaca jangkauan sebuah berkas fon dari tabel-tabelnya — sumbu `fvar` fon
++       variabel, atau jika tidak ada, satu ketebalan dan lebar yang dicatat tabel `OS/2`, bit italic
++       dari `OS/2` dan `post`, serta fitur dari `GSUB` dan `GPOS` — dan `.combine` menyatukan
++       jangkauan beberapa berkas. `Coverage(weights = …, italic = …)` mendeklarasikan jangkauan
++       sebuah sumber yang berkasnya tidak tersedia, sebuah URL atau fon yang terpasang; hanya apa yang
++       dideklarasikan yang diterima, sehingga fon tertaut yang dideklarasikan pada satu ketebalan
++       menolak permintaan untuk ketebalan lain alih-alih membiarkan peramban menyintesisnya.
+
+% 2 1 0 16c1a2cb7e038d260c2fbcb205da06a5
+
+% 3 1 0 197e3704e71f89490385220e29001fd9
+
+% 4 1 0 19caa94135d6b4d31be3128fcca52010
+
+% 0 1 0 041f7ba406b014f41225266f45670872
+
+% 0 1 0 08f91640e7fe16f40c5fec30f9807291
+
+% 0 1 0 18e643efdc9e3b621ee9ab0dc2340cc6
+
+% 0 1 0 0d339d4c183b840704c68660060df84c
+
+% 1 1 0 140583bcad764f6d1a3d3c13f772dde3
+
+% 2 1 0 188700662bb987f0195d0088bf2f59b2
+
+% 3 1 0 1db9a2eef0be519f09285df32996ebaf
+
+% 1 1 0 13c1c9b3c3007e6917b22ce0f7264ca5
+
+@ 0 1 0 0d272a16e1e60a9000c19a3fe7cd534c
++   entry .Entry   satu face yang ditawarkan sebuah penyediaan, atau jangkauan yang ditawarkan fon variabel
+
+% 1 1 0 1f9051b251db0cb107afda4d1ac13807
+
+@ 0 3 0 044eb7edef18a5b212155c15f5e8b920
++         Rentang ketebalan dan lebar yang dicakup, apakah entri itu tegak, italic, atau keduanya,
++         sumbu-sumbu lain beserta jangkauannya, dan fitur tata letak yang diimplementasikan —
++         atau `Unset` untuk fitur sebuah face yang dideklarasikan tanpa berkas, yang dengan
++         demikian menerima fitur apa pun.
+
+% 2 1 0 18ecba61dae7a5fd17bc504d0149b329
+
+% 3 1 0 159383fb6c6da50318a93ba85fa293e3
+
+% 0 1 0 07fae3b532d799d9037ccf21f667ddde
+
+% 1 1 0 0e1cb3e9d8454f7c0ccb8da1d26aec57
+
+@ 0 29 0 0b3adea0af96d1871ca133ea626f3092
++     entry #weights   rentang ketebalan
++     entry #upright   apakah face tegak ditawarkan
++     entry #italic   apakah face italic ditawarkan
++     entry #stretches   rentang lebar
++     entry #axes   sumbu-sumbu variasi lainnya, masing-masing dengan jangkauannya
++     entry #features   fitur yang diimplementasikan, atau `Unset` jika tidak diketahui
++     entry #sets   apakah ketebalan, kemiringan, dan lebar entri itu menerima sebuah face
++     entry #complaint   pengaturan variasi atau fitur pertama yang tidak dapat diberikan entri itu, atau `Unset`
++         `complaint(name, variations, settings)` memeriksa sumbu dan nilai setiap variasi
++         terhadap `axes` (`UnknownAxis`, `AxisOutOfRange`) dan fitur setiap pengaturan terhadap
++         `features` (`MissingFeature`), dengan menyebut typeface-nya dalam alasan. Fitur yang
++         tidak diketahui menerima apa saja.
++   entry .apply   jangkauan yang dideklarasikan, untuk sumber yang berkasnya tidak tersedia
++       `Coverage(weights, upright, italic, stretches, axes)`, masing-masing dengan nilai bawaan —
++       reguler, hanya tegak, lebar normal, tanpa sumbu — yang membentuk satu `Entry` dengan fitur
++       yang tidak diketahui. Untuk URL atau fon yang terpasang, yang face-nya adalah apa yang
++       dinyatakan deklarasi dan tidak lebih.
++   entry .of   jangkauan sebuah berkas fon, dibaca dari tabel-tabelnya
++       Dari `fvar` sebuah fon variabel: sumbu `wght` sebagai rentang ketebalan, `wdth` sebagai
++       rentang lebar, sumbu `ital` atau `slnt` sebagai penawaran kedua postur, dan setiap sumbu
++       sebagai `Variation.Range`. Dari fon statis: kelas ketebalan dan lebar `OS/2` sebagai
++       ketebalan dan lebar tunggal. Bit italic `OS/2` dan sudut italic `post` yang bukan nol
++       menjadikan entri itu italic. Fiturnya adalah `Sfnt#features`. Berkas yang tabelnya tidak
++       dapat dibaca memiliki jangkauan `Unknown`, yang menerima segalanya, alih-alih menolak face
++       yang mungkin saja dimilikinya.
++   entry .combine   gabungan beberapa jangkauan; satu `Unknown` saja menjadikan keseluruhannya `Unknown`
++   entry #complaint   mengapa sebuah face tidak dapat diatur dari jangkauan ini, atau `Unset` jika dapat
++       Dua overload. `complaint(face)` memeriksa seluruh face. `complaint(name, weight, slant,
++       stretch, variations, features)` hanya memeriksa apa yang diberikan: bagian yang
++       diteruskan sebagai `Unset` tidak diperiksa, dan bentuk inilah yang dipakai pemeriksaan
++       waktu kompilasi bila ketebalan atau kemiringan sebuah face ditentukan pada waktu eksekusi.
++       Jangkauan `Unknown` tidak pernah mengajukan keberatan.
+
+@ 0 1 0 0c2244085e8284e712a00e43ffb4b3fe
++ entry .Font   sebuah face yang dipasangkan dengan penyediaan untuk typeface-nya dalam suatu medium: apa yang diterima renderer
+
+% 1 1 0 14a85fce5520f1a102b1beb993b35da8
+
+@ 0 6 0 05e009981d69a23c0e13cf49b47f7482
++       `Font in Web` adalah sebuah face bersama penyediaan `Typesettable` yang membuat
++       typeface-nya tersedia di web; `Font in Print` sama halnya untuk PDF. Mediumnya adalah
++       `Form` fon itu, sebuah anggota tipe yang diwarisinya dari `Formal`: `Web`, `Print`, atau
++       medium apa pun tempat fon itu dibuat. Renderer hanya menerima fon dalam bentuk ini,
++       sehingga sebuah dokumen tidak dapat menyebut typeface yang penyediaannya tidak dibawanya;
++       dokumen itu kemudian mengumpulkan penyediaan fon-fonnya dan menghasilkan apa pun yang
++       dibutuhkan mediumnya.
+
+@ 0 6 0 1f7fe236ec8c62b5160fd2efcc19b6eb
++       Fon dibuat dengan salah satu dari dua cara. `Font(face)` menyimpulkan medium dari tipe
++       yang diharapkan, yang berlaku untuk `Optional[Font in Web]` maupun `Font in Web`,
++       sehingga field seperti `Lettering(…, font = Font(inter.bold))` tidak memerlukan anotasi.
++       `Font.of[Web](face)` menyebut mediumnya, untuk tempat yang tidak memiliki tipe yang
++       diharapkan untuk menyimpulkannya. Keduanya memerlukan
++       `Typeface of family is Typesettable in (? >: medium)` dalam cakupan — penyediaan untuk
++       typeface itu dalam medium tersebut, atau dalam setiap medium — dan `Tactic[Font.Error]`.
+
+% 2 1 0 125b0bfe28a0eede002b202ace4c0f87
+
+% 3 1 0 1c42b24180ede9de1085b38050d7843d
+
+% 4 1 0 006abfe38fd8410709484402f4cdebf4
+
+% 2 1 0 125872f2f7be30ac107700393afdc178
+
+% 2 1 0 1e3a5fdd1f8219d51307ddf394a88d12
+
+% 2 1 0 101eac0fbc3bb91801c2f7ac6ba22696
+
+% 0 1 0 17dd2c034102d2ee03de10456ee197f4
+
+% 0 1 0 0f155b072f013bfc0a04ba245c6cf25e
+
+% 1 1 0 10f3136a5247606614fcf2298db18f20
+
+@ 0 8 0 0e1f9edb6d01993d0012d3c2e1a7df29
++       Face yang tidak dapat diatur oleh penyediaan — ketebalan yang tidak dimilikinya, italic
++       yang tidak tersedia padanya, fitur yang tidak diimplementasikan berkasnya, nilai sumbu di
++       luar jangkauannya — ditolak alih-alih disintesis atau diabaikan diam-diam. Penolakan itu
++       berupa `Font.Error` ketika fon dibuat, yang menyebut typeface dan masalahnya. Dan bila
++       berkas penyediaan ada di classpath (`Locus`-nya, dari `Typesettable.embedded(cp"…")`) dan
++       permintaan face itu ada dalam tipenya, penolakan itu menjadi galat kompilasi dengan pesan
++       yang sama, _phoenicia: the font at /fonts/Inter.ttf cannot set this face: Inter is not
++       provided at weight 300_. Hanya apa yang diketahui secara statis yang diperiksa secara
++       statis; pemeriksaan waktu eksekusi selalu dijalankan.
+
+@ 0 1 0 004b61c62a504e291c549425b71844d4
++       Fon ditampilkan sebagai face-nya: `Inter 700 italic`.
+
+% 1 1 0 16037dbbbd1d1b5b0f3d596d4cee9c6f
+
+% 2 1 0 0709d8ac5eba537702ba4141abd86bbc
+
+% 1 1 0 022c7470f76563fe1d1b1998f8a8a4ab
+
+% 1 1 0 00c6d790ce27ec4507d47e05e616c43a
+
+@ 0 1 0 1aa7a474aec88e3b11877786d7fa877c
++   entry .Error   dimunculkan ketika fon tidak dapat dibaca atau face tidak dapat diatur
+
+% 1 1 0 070c11b9b382a52f10ac0012a60c942e
+
+@ 0 4 0 019da1316175b04302682a8c61d77367
++         Galat `↯/s.89.1`, _the font could not be used because …_, dengan `Reason` yang
++         nomornya merupakan subkode galat itu. Alasan pembacaan tabel dimunculkan oleh accessor
++         `Sfnt`; alasan jangkauan oleh `Font(…)`, `Font.of[…](…)` dan `Font.paired` ketika
++         `Coverage` penyediaan menolak face itu.
+
+% 2 1 0 1e93e1320fd6713e034c6a69dc493bab
+
+% 3 1 0 0dc8c28f47c5da4f07a3b401b1624d6a
+
+% 0 1 0 0d375dffa5cb104510e1e4be880d77cc
+
+% 0 1 0 107914071670bd261df9fbb8862d6e87
+
+% 0 1 0 0e179f043036efa40dfa965b9dec8eda
+
+% 0 1 0 035922082b4c447c1dcc12eb85a072db
+
+% 1 1 0 03e7fc7e0387bcef0889a2a6c9912504
+
+@ 0 1 0 07b4985405fcfd22113ad33f4438b4cc
++     entry .Reason   alasannya: tabel yang hilang atau tidak terbaca, atau face yang tidak dapat diatur penyediaan
+
+% 1 1 0 0638f6b27c63fd7616ecf253b017f3ec
+
+@ 0 2 0 0e564163af85634f02392d43a498ec5f
++           Case 1 sampai 4 adalah cacat pada fon; 5 sampai 10 adalah alasan jangkauan, masing-masing
++           menyebut typeface-nya:
+
+% 0 1 0 01eaeca5798d1a3b02d48ba44beec41c
+
+% 0 1 0 01d268914a0d3e2d01fb4fa702406f38
+
+@ 0 3 0 075c8938c15f40a10e73d11963c54606
++           column  Kode
++           column  Pesan
++           column  Catatan
+
+% 0 1 0 1c4ad983f4b5fa30181d9ad19cc706a5
+
+@ 0 2 0 0054814f03f3d5fb1a93dd1bb214f017
++           row  `UnknownFormat(format)`  2  _the table contains data in unknown format `format`_  format subtabel `cmap` yang tidak dibaca pustaka ini
++           row  `MagicNumber`  3  _the font did not contain expected check data_  tabel `head` dengan konstanta yang salah
+
+% 0 1 0 1ddf15d6fbb89b70090a67d9323b6f17
+
+% 0 1 0 13f42d1e7aee81791c845d0381cda9a9
+
+% 0 1 0 1a5ab34546c5197f1220c337f331eb81
+
+% 0 1 0 00ab2183a62de84f0a289632e92f0b2d
+
+% 0 1 0 18b39f7e79dfe7e41b5ae69629822f24
+
+% 0 1 0 0c065683cdd6b3ef11b4bc4dbed67f87
+
+% 0 1 0 1e923beff40363a4089e955ee33b00c7
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
+
+@ 0 14 0 1fff80839d9997da13f14f30e649ef04
++       entry #number   nomor alasan itu, 1 sampai 10, yang merupakan subkode galat
++     entry .communicable   menampilkan setiap alasan sebagai pesannya
++     entry #reason   alasannya
++   entry .apply   `Font(face)`: memasangkan face dengan penyediaan dalam cakupan, dalam medium yang disebut tipe yang diharapkan
++       Metode inline yang mediumnya disimpulkan dari tipe yang diharapkan: `Font in Web`, atau
++       `Optional[Font in Web]`, karena `Form` adalah anggota tipe dan tipe yang diharapkan
++       menetapkannya. Memerlukan `Typeface of family is Typesettable in (? >: medium)` dan
++       `Tactic[Font.Error]`. Bila penyediaan membawa `Locus`, permintaan face yang tercatat
++       diperiksa pada waktu kompilasi; pemeriksaan waktu eksekusi tetap dijalankan sesudahnya.
++       Bila tidak ada tipe yang diharapkan, gunakan `.of`.
++   entry .of   `Font.of[Web](face)`: pemasangan yang sama dengan mediumnya disebut
++       Mengembalikan `.Of[medium]` yang `apply`-nya menerima face, sehingga hanya mediumnya yang
++       perlu ditulis dan family-nya disimpulkan dari face. `Web.font(face)` milik Cataclysm
++       adalah `Font.of[Web](face)`.
++   entry .Of   helper yang dikembalikan `.of`, yang `apply`-nya menerima face
+
+% 1 1 0 0af5c9210c2d09dd1d95629e46ab13fb
+
+@ 0 14 0 16a55c120b9a73f40a6110c65d862239
++         `Font.of[medium]` adalah sebuah `Of[medium]`; `Font.of[medium](face)` adalah
++         `apply`-nya. Kedua klausa itu terpisah agar medium dapat disebut tanpa family-nya.
++     entry #apply   memasangkan face dengan penyediaan dalam cakupan untuk typeface-nya, dalam medium yang disebut
++   entry .paired   pemasangan waktu eksekusi yang menjadi hasil ekspansi bentuk inline: pemeriksaan jangkauan, lalu fonnya
++       `Font.paired[family, medium](face)` memeriksa `provision.coverage.complaint(face)`,
++       memunculkan `Font.Error` dengan alasannya jika ada, dan jika tidak, membuat
++       `Font in medium`. `.apply` dan `.of` yang inline menambahkan pemeriksaan waktu kompilasi
++       di depannya; kode yang tidak memerlukan pemeriksaan statis, atau memiliki face yang
++       permintaannya tidak ada dalam tipenya, dapat memanggil ini secara langsung.
++   entry .showable   menampilkan fon sebagai face-nya: `Inter 700 italic`
++   entry .inspectable   menginspeksi fon sebagai `Font(Face("Inter", Weight(700), Slant.Italic))`
++   entry #face   face-nya
++   entry #provision   penyediaan yang membuat typeface tersedia dalam medium itu
++   entry #typeface   typeface dari face itu
+
+@ 0 1 0 0cf5baab85f731440b64b372aa49e5a7
++ entry .internal   tipe opaque `Glyph`, `Weight` dan `Stretch`, serta makro di balik `Font(…)`
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 4 0 086e18a9ada832a01cf705c32199716d
++       Tidak untuk dipakai langsung. `Glyph`, `Weight` dan `Stretch` dideklarasikan di sini
++       sebagai tipe opaque, beserta objek pendampingnya, dan diekspor ke paket `phoenicia`, tempat
++       halaman-halamannya berada; objek ini ada agar tipe-tipe opaque itu dan makro `Font`
++       memiliki tempat yang stabil.
++   entry .Glyph   glif dari satu fon; lihat `phoenicia.Glyph`
+
+% 1 1 0 1d627a11a94314041be65e496f9e5129
+
+@ 0 3 0 14da46e639e336d4174ab61b53f0904b
++         Objek pendamping tipe opaque `Glyph`, diekspor bersamanya ke paket `phoenicia`.
++     entry .apply   `Glyph(font, id)`: membungkus id glif sebagai glif dari fon itu
++   entry .Weight   ketebalan pada skala 1–1000; lihat `phoenicia.Weight`
+
+% 1 1 0 0ef8f8b9044d280e0bf5f1b0c09c9cc4
+
+@ 0 22 0 0b5ebd34e20d2eb2165fc00ac6091f2b
++         Objek pendamping tipe opaque `Weight`, diekspor bersamanya ke paket `phoenicia`.
++     entry .apply   ketebalan dari sebuah bilangan bulat, dibatasi pada 1–1000
++     entry .Thin   ketebalan 100
++     entry .ExtraLight   ketebalan 200
++     entry .Light   ketebalan 300
++     entry .Regular   ketebalan 400
++     entry .Medium   ketebalan 500
++     entry .Semibold   ketebalan 600
++     entry .Bold   ketebalan 700
++     entry .ExtraBold   ketebalan 800
++     entry .Black   ketebalan 900
++     entry .Range   rentang ketebalan yang inklusif
++       entry #lower   ketebalan paling ringan dalam rentang itu
++       entry #upper   ketebalan paling berat dalam rentang itu
++       entry #contains   apakah sebuah ketebalan terletak dalam rentang itu
++     entry .showable   menampilkan ketebalan sebagai angkanya: `700`
++     entry .inspectable   menginspeksi ketebalan sebagai `Weight(700)`
++     entry .value   ketebalan itu sebagai bilangan bulat
++     entry .to   `lower to upper`: rentang inklusif di antara dua ketebalan
++     entry .range   rentang yang hanya berisi ketebalan ini
++   entry .Stretch   lebar sebagai persentase; lihat `phoenicia.Stretch`
+
+% 1 1 0 0428f2bee5250dd801e6371b89b5e1a5
+
+@ 0 3 0 1710d841929ea8b410f97e4d2dbec662
++         Objek pendamping tipe opaque `Stretch`, diekspor bersamanya ke paket `phoenicia`.
++     entry .apply   lebar dari sebuah persentase, dibatasi pada 50–200
+
+% 0 1 0 1dc6dc90d21fdf010aa6f9dc5f69d397
+
+% 0 1 0 08d469758f6dd4f91daffd39af248e4f
+
+% 0 1 0 0699a8c2c79ef89f0c27fd14b400230c
+
+% 0 1 0 080b3c0ef8d044b20869433ee9bca0cd
+
+% 0 1 0 147375e30489178d02b8d2e2cd24749d
+
+% 0 1 0 1f20daa655ed25b60a1ec7cecf62ff6f
+
+% 0 1 0 13b3369dc384fd1c1229c72b91260d22
+
+% 0 1 0 167d2d2478be0668074a24f23cee198b
+
+% 0 1 0 08cf05b3dc43292807e370548b988b71
+
+@ 0 17 0 1cd9f63e8eb7f66103b9ab3bcc973586
++     entry .widthClass   lebar yang disebut kelas lebar OS/2 1 sampai 9; `Normal` untuk 5 atau nilai yang tidak dikenal
++     entry .Range   rentang lebar yang inklusif
++       entry #lower   lebar tersempit dalam rentang itu
++       entry #upper   lebar terlebar dalam rentang itu
++       entry #contains   apakah sebuah lebar terletak dalam rentang itu
++     entry .showable   menampilkan lebar sebagai persentase: `100.0%`
++     entry .inspectable   menginspeksi lebar sebagai `Stretch(100.0)`
++     entry .percentage   lebar itu sebagai persentase dari lebar normal
++     entry .to   `lower to upper`: rentang inklusif di antara dua lebar
++     entry .range   rentang yang hanya berisi lebar ini
++   entry .id   id glif dalam fonnya; 0 adalah glif-hilang (missing glyph)
++   entry .font   makro di balik `Font(face)` dan `Font.of[medium](face)`
++       Membaca `Locus` penyediaan dari tipenya; jika itu literal string yang menyebut sumber
++       daya di classpath kompiler, makro ini membaca fon itu (sekali per path), menurunkan
++       `Coverage`-nya dan memeriksa anggota tipe `Weights`, `Slanting` dan `Enabled` milik face
++       terhadapnya, lalu berhenti dengan _phoenicia: the font at `path` cannot set this face: …_
++       bila ditolak. Setelah itu makro ini diekspansi menjadi `Font.paired`.

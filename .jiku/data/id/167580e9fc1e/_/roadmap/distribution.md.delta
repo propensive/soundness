@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 5 0 00347af4a10aaba916a72e149b1c8348
++ Butir batu kunci: `doc/work/migration.md` mendefinisikan format instruksi migrasi yang dapat
++ dijalankan agen — apa yang berubah, cara mendeteksi kode yang terdampak, penulisan ulang yang
++ persis, dan cara memverifikasinya — dan CI menegakkan bahwa pull request berlabel breaking membawa
++ instruksi dalam format itu. Beberapa jalur berakhir di sini: inilah yang dilalui `api-6` dan yang
++ disajikan `tool-5` kepada agen.
+
+@ 0 8 0 1fe93c35d555a65e0825091d1355b30e
++ Selesai bila: `doc/work/migration.md` mendefinisikan konvensinya, rilis menolak berjalan tanpa
++ `doc/work/migration/<version>.md`, dan sebuah pemeriksaan CI menggagalkan setiap pull request yang
++ mengubah `lib/**/src` tanpa menyentuh catatan migrasi yang belum dirilis. Dua yang pertama sudah
++ terpenuhi: konvensinya sudah ditulis, `0.65.0.md` dan seterusnya sudah ada, dan direktif
++ `migration` di `etc/release` menolak sebuah tag selama catatan versi itu tidak ada atau catatan
++ versi lain belum dirilis. Yang tersisa adalah pemeriksaan pull request: `main.yml` hanya
++ memverifikasi atestasi dan tidak lebih. Konvensinya tidak berbasis label: setiap perubahan yang
++ material mencatat dirinya di `doc/work/migration/<version>.md` milik rilis berikutnya, yang
++ dinamai sesuai rilis itu sejak awal.
+
+% 0 1 0 1737f7af088689a90b003adb8b963063

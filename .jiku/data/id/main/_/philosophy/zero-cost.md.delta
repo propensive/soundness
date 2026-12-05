@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 03566b013a540b9118efea850ad75d97
++ Klaim kinerja yang hanya dinyatakan cenderung berhenti menjadi benar — sebuah anotasi inline dihapus,
++ sebuah metode typeclass tidak lagi terspesialisasi, dan jaminannya diam-diam hilang sementara
++ dokumentasi masih menjanjikannya.

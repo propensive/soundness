@@ -1,0 +1,93 @@
+jiku 2 language
+
+% 0 1 0 182e5a146de471671ed109e2dac10ae1
+
+% 13 1 0 07bc1b324fd18511056103022cf0e2fe
+
+% 13 1 0 0f53d955aee656510a540ded6f997cea
+
+% 13 1 0 113f626d2f749ca00b56f8ad5568d7d9
+
+% 0 1 0 065f0116a5331c401b37f14168443ac7
+
+% 3 1 0 0d6b18f4ec3c3869029cd2e2f223fa9f
+
+% 14 2 0 0380bb90ef40167f158502e1499f20a3
+
+% 13 1 0 0ea5c37bd6dd51db05fb92d548307de1
+
+% 0 1 0 03b614ed5742b7ed0a62df489739acad
+
+@ 0 11 0 199c91bd5b6d34641e8f4c8a78917a6b
++       entry #save   menulis artefak yang dihasilkan di bawah sebuah direktori, sebagai `pkg/Name.class`
++           Menerima tipe path apa pun yang `Abstractable across Paths to Text`, sambil membuat
++           direktori paket bila perlu. Menyimpan ke direktori pada classpath sesi adalah cara
++           sebuah makro yang dikompilasi dalam sesi menjadi dapat diekspansi oleh kompilasi
++           berikutnya.
++     entry #frontend   kompiler dan konteks sesi sebagaimana adanya, untuk pengetikan tanpa kompilasi
++     entry #compile   mengompilasi sumber bernama di dalam sesi, secara sinkron
++         `session.compile(sources)` — atau, bila sesi bersifat kontekstual, `sources.compile()` —
++         menjalankan kompiler di thread pemanggil terhadap tabel simbol yang dipertahankan dan
++         mengembalikan `Scalac.Session.Process` yang hasilnya sudah lengkap. Proses itu
++         meminjam sesi, sehingga kompilasi berikutnya menunggu sampai proses itu dikonsumsi.
++   entry .Sessional   kelas instans `aperture.Sessional` yang membuka `Scalac.Session` untuk sebuah `Setup`
+
+@ 0 18 0 0df6be18c88976000a40f9a8bc8896ec
++         Kelas bernama di balik `Scalac.Setup.sessional`; pengguna hanya menjangkaunya melalui
++         `setup.session: …`. `#Self`-nya adalah `Scalac.Setup[version, universe]` dan `#Result`-nya
++         adalah handle `Scalac.Session^` segar yang dikurung oleh setiap panggilan `session` di
++         dalam bloknya.
++     entry #Self   subjeknya: `Scalac.Setup[version, universe]`
++     entry #Result   handle yang diterima blok sesi: `Scalac.Session^` yang segar
++     entry #session   menjalankan sebuah blok dengan sesi baru sebagai handle kontekstualnya
++         Tidak ada apa pun di tingkat OS yang dibongkar ketika blok berakhir: konteks yang hangat
++         hanyalah memori, yang diklaim kembali bersama handle-nya.
++   entry #options   opsi kompiler, secara berurutan
++   entry #commandLineArguments   flag dari setiap opsi, digabungkan secara berurutan
++       Apa yang disumbangkan oleh opsi; flag emisi universe, `-d`, `-classpath`, dan sumbernya
++       ditambahkan saat pemanggilan.
++   entry #version   versi kompiler yang tertanam, `Scalac.version`
++   entry #targeting   kompiler yang sama dengan target universe lain: `scalac.targeting[Toolchain.Universe.Sjsir]`
++       Opsi dipertahankan; hanya universe yang berubah, dan bersamanya flag emisi yang
++       ditambahkan oleh kompilasi (`-scalajs`, atau `-Xplugin:` untuk Native, yang kemudian
++       memerlukan given `NirPlugin` saat pemanggilan).
++   entry #on   mengikat kompiler ke sebuah classpath, sebagai `Scalac.Setup`, siap membuka sesi
+
+@ 0 10 0 04f10e1b449122b311def997cc25d958
++   entry #apply   mengompilasi sumber bernama terhadap sebuah classpath ke dalam direktori, dalam tugasnya sendiri
++       `scalac(classpath)(sources, out)`: argumen kompiler adalah flag emisi universe, `-d out`,
++       `-classpath`, lalu `#commandLineArguments`; metode ini mencatatnya sebagai
++       `Compiler.Event.Running`, memulai tugas bernama `scalac` yang menjalankan kompilasi pada
++       kompiler bersama, dan langsung mengembalikan `Compiler.Process`. Metode ini memerlukan
++       `System`, `Monitor`, `Probate`, `Toolchain.Universe.Emission` untuk universe kompiler,
++       `Tactic[Compiler.Error]`, dan `Compiler.Event is Loggable`. Direktori output harus sudah
++       ada: kompiler menolak `-d` yang tidak dapat ditemukannya, dan panggilan langsung tidak
++       membuatnya (alat `scalacEdges` membuatnya). Crash menjadi `Compiler.Result.Crash` dan
++       menggantikan kompiler bersama.
+
+% 1 1 0 083f71636537b2e10b640ad8dfdc3ae9
+
+% 13 1 0 0f4c34e3fad178a909678af63d45e937
+
+% 13 1 0 0a82ae30f51d8df602e549be608e3a47
+
+% 14 2 0 0a9042c27abc5261175fc10d57f34266
+
+% 0 1 0 02ae12fccf72d1330b8f00a7da5f4519
+
+% 14 2 0 07d742d5c5698de71051d6ffb6191fa8
+
+% 14 2 0 149e71f205d03356097732723850de66
+
+% 14 2 0 05e1c4a73a92b2b4039518643c3fa3c3
+
+% 14 2 0 04d4b8a66cd382fa062af972dfcd342e
+
+% 14 2 0 09453a1b8c70d1ec066a3cb6caaf5ea9
+
+% 14 2 0 1527526b8ce54a9419953ad811183603
+
+% 0 1 0 0828b4ed4954fd851bd161c78478fffa
+
+@ 0 1 0 13d9850eef3bbae705f04e6fdaf2619b
++   entry .apply   edge pembungkus, bila diberi `Wasi.World`

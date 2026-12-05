@@ -1,0 +1,127 @@
+jiku 2 language
+
+@ 0 12 0 06c3b48d74737d8c1e10f7e01add72b7
++ column  Metode
++ column  Membaca
++ row  `text`  sebuah skalar, sebagai teksnya, atau `Unset` jika skalar itu tidak ada
++ row  `data`  sebuah skalar, sebagai byte yang disimpan
++ row  `texts`  nilai-nilai sebuah skalar yang dapat berulang
++ row  `values`  nilai-nilai sebuah skalar yang dapat berulang, sebagai `Ratel.Values`, masing-masing dibaca di tempatnya
++ row  `selections`  isian-isian sebuah select yang dapat berulang, sebagai `Ratel.Selections`
++ row  `flag`, `count`  apakah sebuah flag ada, dan berapa kali
++ row  `record`  sebuah struct yang tidak dapat berulang, sebagai baris lain
++ row  `/`  rekaman-rekaman sebuah struct yang dapat berulang, sebagai `Ratel.Rows`
++ row  `has`  apakah sebuah anggota opsional ada
++ row  `as`  seluruh rekaman, didekode sebagai sebuah nilai
+
+@ 0 11 0 08482e54641dbfe31026443ffa1a69ad
++ Sebuah `Ratel.Rows` memiliki `size`, dibaca menurut posisi atau dengan `each`, dan memiliki `find`,
++ `where`, serta `sorted`, yang memberikan rekaman-rekamannya dalam urutan kuncinya. Sebuah
++ `Ratel.Values` memiliki `count` dan dibaca menurut posisi atau dengan `each`. Sebuah
++ `Ratel.Selections`, yang diminta dengan nama definisi select-nya, memiliki `count`, dan memberikan,
++ untuk isian pada suatu posisi, `keyword` dari variannya serta `text` atau `record`-nya. Sebuah baris
++ adalah nilai biasa yang menyatakan letak sebuah rekaman, dan dibaca melalui reader yang diberikan
++ kepada bloknya, sehingga baris itu hanya dibaca selama image-nya terbuka. Tipenya,
++ `Ratel.Row of brand`, membawa brand dari reader tersebut. Setiap accessor meminta reader dengan
++ brand itu, sehingga ketika beberapa image terbuka, sebuah baris dibaca melalui reader-nya sendiri,
++ dan baris yang dibawa ke tempat reader-nya tidak berada dalam cakupan tidak dapat dikompilasi di
++ sana. `as` mendekode satu rekaman, beserta apa pun isinya, melalui typeclass yang sama dengan
++ dokumen TEL:
+
+@ 0 11 0 0295699ed6fd49780cb2ce36b5802d28
++ Reader yang membuka berkas yang tidak ditulisnya sendiri tidak memercayai apa pun di dalamnya:
++ setiap offset diperiksa sebelum diikuti, dan sebuah kesalahan dimunculkan sebagai `Ratel.Error`
++ oleh akses yang menjumpainya, sementara rekaman-rekaman lain tetap dapat dibaca. `verify` milik
++ reader memeriksa seluruh image sekaligus, yaitu digest-nya, indeksnya terhadap baris-barisnya, dan
++ hash nilainya, dan membuka dengan `Ratel.Flag.Verify` melakukannya sebelum blok berjalan: ia juga
++ memeriksa bahwa setiap byte yang tidak menampung apa pun, yaitu padding dan slot anggota yang tidak
++ ada, bernilai nol. `Ratel.Flag.Canonical` membuat setiap nilai sebuah skalar yang dikodekan
++ dikodekan kembali ketika dibaca, dan menolak byte yang bukan hasil pengodean teksnya.
++ `materialise` mengembalikan seluruh dokumen sebagai model asal penulisannya, sehingga ketiga
++ pengodean dapat dikonversi satu sama lain tanpa kehilangan apa pun. Pengodean milik aplikasi sendiri
++ diikat ke codec-nya dengan `Ratel.Flag.Codecs`, dan validator yang dinamai oleh sebuah skema diikat
++ dengan `Ratel.Flag.Validators`.
+
+@ 0 4 0 15077e11e8c377131fb40cf89b5ff76b
++ Sebuah path dibaca di bawah kunci bersama atas berkasnya, yang dipegang selama blok berlangsung:
++ sejumlah program berapa pun dapat membaca sebuah berkas kerja sekaligus, dan tidak ada yang
++ membacanya selama pemiliknya membukanya untuk ditulis, saat pembukaannya memunculkan `Io.Error`
++ berjenis `Busy`. Berkas yang diterbitkan dengan cara diganti dibaca tanpa kunci, dengan `observe`.
+
+@ 0 1 0 09ca03bca65d92ba0c11b1108d863265
++ row  `fill`  sebuah anggota struct yang tidak dapat berulang, dengan sebuah nilai yang menjadi rekamannya, menggantikan rekaman yang sudah dimilikinya
+
+@ 0 4 0 04a8bc1a8efdb5f21839613849682cbf
++ Sebuah select diubah melalui varian-variannya. `set` pada kata kunci sebuah varian memilih varian
++ itu, dengan sebuah nilai jika varian itu menampung nilai, dan `fill` memilih varian yang menampung
++ sebuah rekaman, masing-masing menggantikan varian mana pun yang sebelumnya dipilih; `unset` pada
++ varian yang dipilih membuat select yang boleh tidak ada menjadi tanpa pilihan, sebagaimana ia
++ membuat anggota struct tanpa rekamannya.
+
+@ 0 2 0 15ddef9b30146de30f7f399e81f302c5
++ Nilai-nilai sebuah skalar yang dapat berulang, dan isian-isian sebuah select yang dapat berulang,
++ diubah satu per satu melalui `row.values(keyword)` dan `row.selections(name)`:
+
+% 2 1 0 1e5faa9fdec9fc6f106aefab668bcf2c
+
+@ 0 9 0 1b4ccc2a42f4aded012fad201984ab95
++ column  Metode
++ column  Mengubah
++ row  `insert`  sebuah `Ratel.Values`, dengan sebuah nilai, setelah yang lain atau sebelum suatu posisi
++ row  `values(n) = …`  nilai pada suatu posisi
++ row  `insert`  sebuah `Ratel.Selections`, dengan kata kunci varian yang berupa flag, atau dengan kata kunci varian yang menampung nilai, beserta nilainya
++ row  `fill`  sebuah `Ratel.Selections`, dengan kata kunci varian yang menampung rekaman, dan sebuah nilai yang menjadi rekaman itu
++ row  `replace`, `refill`  isian pada suatu posisi, dengan isian lain, yang boleh dari varian lain
++ row  `delete`  nilai atau isian pada suatu posisi
++ row  `move`  nilai atau isian pada satu posisi, ke posisi lain
+
+% 1 1 0 0126f93416464272031ffe43caa33d52
+
+@ 0 11 0 099dacea57dbaa63182480564395f88d
++ Sebuah perubahan diperiksa sebelum bagian mana pun darinya ditulis. Nilai yang tidak diterima oleh
++ skalarnya, kunci yang dimiliki rekaman lain, anggota yang tidak boleh tidak ada, nilai terakhir dari
++ sebuah anggota berulang yang wajib memiliki setidaknya satu nilai, dan rekaman yang ditolak oleh
++ validator struct-nya, atau oleh struct tempat ia berada, masing-masing ditolak, dengan `Tel.Error`,
++ dan membiarkan image seperti semula; indeks-indeks dijaga selaras dengan apa yang diterima. Selama
++ blok berjalan, berkas ditandai sebagai sedang diubah, dan reader tidak akan membukanya. `seal`
++ memberikan dokumen sebagai image tersegel, yang byte-nya adalah byte dokumen itu, apa pun yang
++ dilakukan untuk mencapainya, dan `sealAs` memberikannya sebagai image dari suatu tipe; `repack`
++ memberikan image kerja yang baru, dengan ruang untuk bertumbuh. Image yang dibuka untuk ditulis
++ ketika tersegel dibuka segelnya terlebih dahulu, sehingga image itu harus merupakan salinan milik
++ pemiliknya sendiri, dan tidak pernah berkas yang telah dipetakan oleh program lain. `ratel.state`
++ menyatakan keadaan sebuah image, `Sealed` atau `Unsealed`.
+
+@ 0 7 0 17f2721031c8d1040dffa32fe726800d
++ Sebuah berkas kerja bertumbuh ketika diubah: apa yang penuh dipindahkan ke ruang dua kali lipat, di
++ akhir berkas, dan apa yang ditinggalkannya adalah *sampah*, yang dihitung oleh `ratel.garbage`,
++ dibandingkan dengan panjang `ratel.committed` dari apa yang telah dialokasikan berkas itu.
++ `ratel.reserve(bytes)` memperpanjang berkas menjelang serangkaian penyisipan, sehingga berkas itu
++ lebih jarang dipetakan ulang. Repack mengambil kembali sampah tersebut. Program yang dihentikan
++ ketika sedang membuka sebuah berkas untuk ditulis meninggalkan berkas itu dalam tanda sedang diubah,
++ dan berkas itu kemudian tidak dapat dibuka oleh siapa pun, kecuali oleh pemilik yang meminta
++ `Ratel.Flag.Salvage`, yang untuknya seluruh image diverifikasi terlebih dahulu.
+
+@ 0 6 0 13068a465134c314024005f8b5e5121b
++ Dokumen yang terlalu besar untuk ditampung di memori disegel, atau di-repack, dari satu berkas ke
++ berkas lain. `seal` dan `repack` menerima tujuan penulisan image baru, sebuah path atau sebuah
++ `Holding`, dan menuliskannya di sana baris demi baris dari image yang terbuka, tanpa membentuk
++ dokumen maupun image baru itu di heap; byte-nya adalah byte yang diberikan oleh `seal()` dan
++ `repack()`. Apa yang harus disimpan sementara itu disimpan dalam berkas-berkas di samping berkas
++ baru, yang dihapus sesudahnya:
+
+% 2 1 0 09c74e244aced1e31a4ef88fc6b647e1
+
+% 3 1 0 11f4f7764a19303012db893110dd32b2
+
+% 0 1 0 0e3f840364dbe90b18625841040bf24d
+
+% 0 1 0 0102dc85a5548b1e0b51410cb5dd7f64
+
+% 0 1 0 08c4be98c80a82f20170f1ace2eb9c1d
+
+% 1 1 0 19a16b4157dcf6071aa5af40e23dcf05
+
+@ 0 3 0 0f0f3e1cb2ffbe18023dd0a008e8c830
++ Repack menomori ulang baris-baris. `renumber` melakukan repack seperti `repack`, dan memberikan
++ kepada bloknya sebuah `Ratel.Renumbering`, yang diterapkan pada baris dari image lama, di dalam blok
++ yang membuka image baru, dan memberikan baris yang dimiliki rekaman yang sama di sana.

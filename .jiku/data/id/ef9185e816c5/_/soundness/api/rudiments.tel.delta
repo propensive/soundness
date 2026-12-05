@@ -1,0 +1,136 @@
+jiku 2 language
+
+@ 0 33 0 17f26642629aeb55160659fc6f449b6e
++     - **Kombinator sehari-hari** pada nilai apa pun: `pipe`, `tap`, `also`, `when`, `give`,
++       `twin`, `yet`, `upon`, dan accessor kontekstual `state`, `next`, `prior` dan `ordinal`
++       yang diserahkan operasi fold dan iterasi kepada lambda-lambdanya.
++     - **Operasi koleksi**, ditulis sekali atas typeclass `Traversable`, `Countable`,
++       `Applicable`, `Segmentable` dan kerabatnya, sehingga `head`, `last`, `tail`, `keep`,
++       `skip`, `snip`, `before`, `after`, `sort`, `order`, `fuse`, `each`, `indexed`, `seek`,
++       `where`, `total`, `mean` dan selebihnya bermakna sama pada `List`, `Sequence`, `Set`,
++       `Map`, `Array` beku, `Text`, dan setiap tipe lain yang memiliki instans. Typeclass itu
++       sendiri berada di `murmuration` (`Traversable`, `Reshapable`, `Mappable`, `Convertible`,
++       …) dan `denominative` (`Countable`, `Applicable`, `Definable`, …) dan diekspor ulang di
++       sini, sehingga `import rudiments.*` menyajikan satu permukaan.
++     - **Bukti dalam tipe.** Operasi yang hanya aman pada sebagian input tidak dibuat parsial:
++       operasi itu diberi tipe yang menuntut buktinya. `head`, `last`, `lead`, `tail` dan
++       `reduce` total pada receiver bertipe `& Populated` (literal yang tidak kosong, atau hasil
++       `occupied`) dan `Optional` jika tidak; ordinal yang telah diperiksa terhadap sebuah
++       koleksi oleh `confine`, `pick`, `iterate` atau `Surveyor` bertipe `Ordinal in xs.type`,
++       dan `xs(i)` dengan indeks semacam itu membaca elemennya secara langsung, sedangkan indeks
++       lain mana pun membaca sebuah `Optional`; larik beku yang panjangnya berupa literal bertipe
++       `& Sized[n]`, dan ordinal literal di luar `n` tidak dapat dikompilasi. Biaya `size` atau
++       akses posisional pada linked list juga merupakan bukti — impor
++       `dysasymptotics.linearSize` atau `linearAccess` — alih-alih penelusuran diam-diam.
++     - **Builder dan pemindai** untuk loop panas parser dan codec: `Array.scribe` dan
++       `Array.collect` meminjamkan sebuah `Scribe` (handle tulis yang setiap indeksnya terbukti
++       berada dalam jangkauan), `survey` meminjamkan sebuah `Surveyor` (kursor yang melangkah dan
++       rangkaiannya dikembalikan sebagai interval ber-brand), `lattice` mengalamati bidang dua
++       dimensi, `pairs`/`triples`/`quads` menelusuri koleksi dalam kelompok, dan `Scroll` adalah
++       larik tanpa boxing yang dapat tumbuh.
++     - **Primitif konkurensi**: sel `Atomic` di atas atomic JDK, dibaca sebagai `cell()`,
++       ditulis sebagai `cell() = v`, dan ditransisikan dengan `ere` dan `since`, yang
++       mengompilasi literal lambda seperti `_ + 1` menjadi intrinsik JDK; `Mutex`; nilai
++       `Scoped` yang terikat pada thread; dan `Loop`, iterasi yang dapat dihentikan untuk tugas
++       latar belakang.
++     - **Nilai-nilai kecil**: `Exit` dan `Termination` (apa yang dikembalikan sebuah perintah),
++       `Memory` (hitungan byte dengan literal `kib`/`mib`/`gib`), `Digit`, dan helper waktu
++       kompilasi `typeName`, `reflectClass`, `probe` dan `!!`.
+
+@ 0 11 0 0882f0d01b38ba4e1865d4ab8163d7df
++     Paket ini dideklarasikan oleh dua pustaka, dan pemisahannya berkaitan dengan graf build,
++     bukan dengan namespace. `rudiments.core` memuat kombinator, operasi koleksi, `Atomic`,
++     `Mutex`, `Scoped`, `Loop`, `Exit`, `Memory` dan operasi pengurutan, dan bergantung pada
++     `murmuration`, `denominative`, `vacuous`, `symbolism` dan `anticipation`. Pustaka
++     `concordance`, yang berada langsung di atas `denominative` agar pustaka di bawah rudiments
++     dapat mengindeks dengan aman, mendeklarasikan kosakata pengindeksan terkurung — `apply`,
++     `at`, `defines`, `confine`, `pick`, `unsafeAttested`, `sized` — dan `Populated`,
++     `Segmentable`, `Appendable`, `Prependable`, `Bijection`, `Scribe`, `Scroll`, `Surveyor`,
++     `Lattice` serta kombinator pengelompokan, semuanya dalam `package rudiments`; setiap entri
++     semacam itu menyatakannya. Keduanya dikompilasi untuk JVM, Scala.js, dan Scala Native,
++     dengan `Atomic` bertumpu pada `java.util.concurrent.atomic` di mana pun platform
++     menyediakannya.
+
+@ 0 1 0 0535eecbae15bc3f109040c2d5863b35
++ entry .sortingInternal   saluran penghubung antara koleksi dan larik yang diurutkan algoritma pengurutan
+
+@ 0 12 0 038021a3549dd62f13bbea34c9560aaa
++       Tidak untuk dipakai langsung: publik hanya karena `sort` dan `order` bersifat inline dan
++       tidak boleh menjangkau anggota privat. `Entry` memasangkan sebuah kunci dengan elemennya
++       untuk `order`; `extremum` adalah pemindaian sekali lintas di balik `maximize` dan
++       `minimize`; `comparator` mengubah `Comparable` menjadi `java.util.Comparator` yang
++       diterima algoritma-algoritma itu; `sorted` dan `ordered` menguras iterator ke dalam larik
++       sementara, mengurutkannya, dan mengiterasinya kembali.
++   entry .Entry   kunci pengurutan di samping elemen asalnya
++     entry #key   kunci yang dihitung lambda `order`, tanpa tipe
++     entry #element   elemen yang menjadi dasar perhitungan kunci, tanpa tipe
++   entry .extremum   elemen dengan kunci terbesar atau terkecil, dalam sekali lintas
++   entry .comparator   `java.util.Comparator` dari sebuah `Comparable`
++   entry .sorted   elemen-elemen sebuah iterator, diurutkan menurut urutannya sendiri
++   entry .ordered   elemen-elemen sebuah iterator, diurutkan menurut sebuah proyeksi
+
+@ 0 8 0 0fe745b8661e80b91c1557df95ff27c9
++ entry .Memory   hitungan byte, sebagai kuantitas: `4.kib`, `data.bytes`
++     `Memory` adalah tipe opaque `rudiments.internal.Memory`, sebuah `Long` yang opaque,
++     diekspor di sini. Aritmetika dan perbandingan memperlakukannya sebagai kuantitas: dua
++     `Memory` dapat dijumlahkan dan dikurangkan, sebuah `Memory` dapat dikalikan dan dibagi
++     dengan `Int`, dan satu `Memory` dibagi dengan yang lain adalah rasio `Double`, semuanya
++     melalui given di objek pendampingnya, sehingga tidak perlu impor. Dibuat dengan
++     `Memory(long)` atau ekstensi literal `b`, `kib`, `mib`, `gib` dan `tib` pada `Int` atau
++     `Long` (satuan biner: `1.kib` adalah 1024 byte), dan dari `Data` dengan `bytes`; dibaca
++     kembali dengan `long`, dan ditampilkan sebagai `1024 bytes`.
+
+% 0 1 0 1c92fec48a6f4dfb1aedc4b146972e49
+
+@ 0 6 0 034747922a70407e085116d3a6a620bf
++ entry .b   `n.b`: `Memory` sebesar `n` byte, pada `Int` atau `Long`
++ entry .kib   `n.kib`: `Memory` sebesar `n` kibibyte (×1024)
++ entry .mib   `n.mib`: `Memory` sebesar `n` mebibyte (×1024²)
++ entry .gib   `n.gib`: `Memory` sebesar `n` gibibyte (×1024³)
++ entry .tib   `n.tib`: `Memory` sebesar `n` tebibyte (×1024⁴)
++ entry .bytes   `data.bytes`: panjang sebuah `Data` sebagai `Memory`
+
+@ 0 1 0 06bebad57dba00c11c86019577047782
++ entry .internal   rumah bagi `Memory`, `Digit`, extractor `&`, dan makro di balik `probe`, `typeName` dan `reflectClass`
+
+@ 0 4 0 1187368ab6db671d097c03bb742d6f8a
++       Tidak untuk dipakai langsung: `Memory`, `Digit` dan `&` diekspor dari sini ke paket
++       `rudiments`, tempat halaman-halamannya berada; `probe`, `name` dan `reflectClass` adalah
++       implementasi makronya.
++   entry .Memory   hitungan byte yang opaque, sebuah `Long` yang diperlakukan sebagai kuantitas; lihat `rudiments.Memory`
+
+@ 0 7 0 016e2836f958117706da0f689b771a5f
++         Tipe opaque `Memory = Long`, dengan konstruktornya, given aritmetika dan
++         perbandingannya, serta accessor-nya. Halamannya di bawah paket `rudiments` memuat
++         penjelasan lengkap; setiap given di sini berada dalam cakupan implisit untuk `Memory`.
++     entry .apply   `Memory(long)`: hitungan byte dari sebuah `Long`
++     entry .comparable   mengurutkan hitungan byte secara numerik
++     entry .zeroic   nol byte, sehingga `total` atas hitungan byte dimulai dari nol dan hasilnya langsung
++     entry .communicable   menampilkan hitungan byte dalam pesan sebagai `n bytes`
+
+@ 0 9 0 1c4272dd222a927b16636fc8dfd49645
++     entry .addable   `Memory + Memory`
++     entry .subtractable   `Memory - Memory`
++     entry .multiplicable   `Memory * Int`
++     entry .multiplicable2   `Int * Memory`
++     entry .divisible   `Memory / Int`
++     entry .divisible2   `Memory / Memory`, sebagai rasio `Double`
++     entry .long   `bytes.long`: hitungan itu sebagai `Long`
++     entry .text   `bytes.text`: hitungan itu sebagai teks, `1024 bytes`
++   entry .Digit   digit desimal yang opaque, `0 | 1 | … | 9`; lihat `rudiments.Digit`
+
+@ 0 6 0 1471aae313909061149c930c86c91933
++         Tipe opaque `Digit`, dengan konstruktor-konstruktornya. Accessor `int` dan `char`
++         adalah ekstensi yang dideklarasikan di sampingnya dalam `internal`.
++     entry .apply   `Digit('7')` atau `Digit(7)`: digit dari sebuah karakter atau bilangan bulat, atau `Unset`
++   entry .int   `digit.int`: sebuah `Digit` sebagai `Int`
++   entry .char   `digit.char`: sebuah `Digit` sebagai `Char`, `'0'` sampai `'9'`
++   entry .&   extractor kembar; lihat `rudiments.&`
+
+@ 0 6 0 18ce72b28632ce640fec4fa8c4608179
++         Objek yang `unapply`-nya mengembalikan scrutinee-nya dua kali, sehingga
++         `case A(x) & B(y)` mencocokkan satu nilai dengan dua extractor.
++     entry .unapply   menghasilkan scrutinee yang dipasangkan dengan dirinya sendiri, selalu cocok
++   entry .probe   makro di balik `probe[T]`: berhenti dengan nama tipe itu
++   entry .name   makro di balik `typeName[T]`
++   entry .reflectClass   makro di balik `reflectClass[T]`

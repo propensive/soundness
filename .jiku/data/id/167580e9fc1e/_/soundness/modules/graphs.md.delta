@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 7 0 0f69aa704889b83009468d9357fd3e7e
++ - [Pohon](trees.md) menggambar pohon dan graf sebagai teks.
++ - [Koleksi](collections.md) menjelaskan kosakata yang dimiliki bersama oleh sebuah graf, dan
++   pengakuan biaya dalam `dysasymptotics`.
++ - [Konkurensi](concurrency.md) menjalankan tugas-tugas yang diurutkan oleh graf dependensi.
++ - [Keadaan mustahil](../../philosophy/impossible-states.md) menjelaskan mengapa sebuah `Dag`
++   tidak dapat memuat siklus.
++ - [Grafik](charts.md) menggambar graf sebagai anulus, dan [kompiler](compiler.md) membangun
++   toolchain sebagai graf.

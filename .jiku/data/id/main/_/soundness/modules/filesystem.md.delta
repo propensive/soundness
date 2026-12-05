@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 9 0 0ccdbc369a6ab185079e5eb2dd3d6b63
++ `Terrain(data)` adalah tampilan atas byte yang sudah ada di memori, untuk membaca format yang
++ dirancang untuk berkas yang dipetakan dari `Data` sebagai gantinya. Path bersifat `Viewable`,
++ typeclass dari nilai yang dapat meminjamkan tampilan atas byte-nya, sehingga format yang dibaca di
++ tempat dibuka langsung dari berkasnya. [RaTEL](tel.md#ratel) adalah format seperti itu, sebuah
++ dokumen TEL yang ditata sedemikian rupa sehingga satu rekaman dapat ditemukan tanpa membaca
++ sisanya, dan `file.open[Ratel]()` memetakan berkas tersebut selama bloknya berlangsung. Berkas
++ yang dibaca melalui `Viewable` dipetakan di bawah kunci bersama, sedangkan `mapped` tidak mengambil
++ kunci: pembaca dalam jumlah berapa pun memegangnya bersama-sama, dan berkas itu `Busy` selama
++ `hold` atas berkas yang sama berlangsung, sebagaimana `hold` juga demikian selama ada pembaca.
++ Kuncinya diambil di JVM; di Scala Native berkas dipetakan tanpa kunci.

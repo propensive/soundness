@@ -1,0 +1,100 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0b32e05725835bca1f985912aa004d7f
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 191066454a39ac3c195efbed2f3029ba
++ info   plugin kompiler yang melakukan shading pada paket, memindahkan deklarasinya ke bawah prefiks baru saat dikompilasi
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 0551362ea18d00150c8814c990d689f8
++     _Umbrageous_ merelokasi (melakukan "shading" pada) paket pada waktu kompilasi. Dengan pemetaan
++     dari sebuah paket ke prefiks baru, setiap deklarasi paket itu, dan subpaketnya, dikompilasi
++     seolah-olah ditulis di bawah prefiks tersebut, sehingga dua versi sebuah pustaka, atau sebuah
++     pustaka dan salinannya yang di-vendor ke pustaka lain, dapat hidup dalam satu classpath tanpa
++     kelas-kelasnya bertabrakan. Tidak seperti alat shading bytecode, plugin ini bekerja pada kode
++     sumber saat diurai, sehingga nama hasil shading itulah yang dilihat typer, TASTy, dan setiap
++     fase berikutnya.
+
+@ 0 3 0 0b306703bd5128f8051ee7e7f374d665
++     Plugin diaktifkan dengan memberikan jar-nya kepada kompiler sebagai `-Xplugin:<path to the
++     umbrageous plugin jar>` (`plugin.properties` milik jar itu menyebut `umbrageous.ShaderPlugin`),
++     dan setiap pemetaan sebagai opsi plugin berbentuk `<package>:<new-prefix>`:
+
+% 0 1 0 121f5d49fa83450310393c10f05ce4fa
+
+% 0 1 0 158741edf7b88012099d8f5dd584058f
+
+% 0 1 0 0e36e04daf9f65340e86dc80875c0fe3
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 2 0 16b13ae65161bc370eb5dc8c384580fb
++     Dengan pemetaan itu, sumber yang mendeklarasikan `package testing.globe` dikompilasi menjadi
++     `shaded.v1.testing.globe`. Untuk setiap sumber, plugin menulis ulang tiga hal:
+
+@ 0 6 0 0cd9d66ab35ed6ac1dcb6e84f4b746b1
++     - klausa `package` yang namanya adalah paket yang dipetakan, atau berada di dalamnya,
++       dipindahkan ke bawah prefiks; bila beberapa pemetaan cocok, paket terpanjang yang menang;
++     - setiap klausa `package` mendapat impor wildcard dari prefiks setiap pemetaan (kecuali
++       pemetaan yang memindahkan klausa itu), sehingga `import testing.globe.*` di paket lain tetap
++       ter-resolve, kini ke paket hasil shading;
++     - referensi berkualifikasi penuh `_root_.testing.…` ke paket yang dipetakan dialihkan ke
+
+% 0 1 0 1778b714023f11d202e2aaa819e1d40c
+
+@ 0 2 0 0303cc69276c0e611760105d3a526cdb
++     Opsi yang tidak berbentuk `<package>:<new-prefix>` dilaporkan sebagai peringatan dan
++     diabaikan. Prefiks boleh mengandung titik.
+
+@ 0 4 0 141a643a31119ef60b78c9cf4d1e5624
++     Pustaka ini adalah satu set sumber khusus JVM, `umbrageous.plugin`, yang bergantung pada
++     kompiler Scala dan tidak pada bagian Soundness mana pun. Ia diterbitkan sebagai artefak
++     mandiri, bukan dalam bundel Soundness, karena jar `-Xplugin` harus mendeklarasikan tepat satu
++     plugin. Kedua kelasnya diekspor ke payung `soundness`, meskipun tidak ada program yang
++     memerlukannya saat waktu eksekusi.
+
+% 0 1 0 0d68011425c7c64e1e7684730e0547a5
+
+% 0 1 0 1aa1b4d5641af56c029971e938ffc7d8
+
+@ 0 1 0 197de56ff3c2265f0de899e612533e27
++ entry .ShaderPlugin   kelas plugin kompiler, yang disebut dalam `plugin.properties` milik umbrageous
+
+% 1 1 0 1bea3a3b3d3ea755072ff495c799e9f9
+
+@ 0 4 0 1edce66b60f01cb30e3c3d7f47817878
++       `StandardPlugin` yang diinstansiasi kompiler ketika jar umbrageous diberikan dengan
++       `-Xplugin:`. Ia memasang satu fase, `Shader`, dan menyerahkan kepadanya opsi-opsi plugin,
++       yang masing-masing adalah pemetaan `<package>:<new-prefix>` yang diberikan sebagai
++       `-P:umbrageous:<package>:<new-prefix>`.
++       Ia tidak digunakan secara langsung.
+
+% 0 1 0 1ba35b0747441ab51f6b4ff3d195bc24
+
+@ 0 1 0 0ccd8843369b212b0582c852b8b72235
++   entry #name   nama plugin, `umbrageous`, yang digunakan untuk mengalamatkan opsi-opsinya
+
+@ 0 1 0 026291eff2343af81039b0f18b3f7cd2
++ entry .Shader   fase plugin yang memindahkan paket-paket terpetakan ke bawah prefiksnya, setelah penguraian
+
+% 1 1 0 181951bf227ecdd91010a27e799d496d
+
+@ 0 7 0 11dacdf90c70d8b3044ecf394092b093
++       Sebuah fase bernama `shade`, yang berjalan setelah `parser` dan sebelum `typer`, atas
++       pohon tanpa tipe dari setiap unit kompilasi. Fase ini dibangun oleh `ShaderPlugin` dengan
++       opsi-opsi plugin, dan mengurai setiap opsi sebagai pemetaan `<package>:<new-prefix>`,
++       dengan memberi peringatan dan melewati opsi lain apa pun. Kemudian fase ini menulis ulang
++       setiap klausa `package` dari paket terpetakan ke bawah prefiksnya, menambahkan impor
++       wildcard dari prefiks setiap pemetaan lain ke setiap klausa `package`, dan mengalihkan
++       setiap referensi berkualifikasi `_root_` ke dalam paket terpetakan. Fase ini tidak dipakai
++       secara langsung.
+
+% 0 1 0 104b2e37635872f60990d8e8dffe39a1
+
+@ 0 1 0 128c6c0a5c8bedc50f53676df1495c4e
++   entry #phaseName   nama fase itu, `shade`

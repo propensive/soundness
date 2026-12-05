@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 5 0 1e064743c3944e6b1c9111dbfccf2fb2
++       Model ini diuji terhadap korpus deskripsi yang dipublikasikan — contoh-contoh dari OpenAPI
++       Initiative, Petstore milik Swagger, Museum milik Redocly, Twilio, Kubernetes, Discord, Box,
++       dan Stripe (1.538 skema) — dan dapat memuat milik GitHub, OpenAI, dan Cloudflare.
++       `callbacks`, `links`, `webhooks`, dan referensi ke dokumen lain tidak dimodelkan.

@@ -1,0 +1,174 @@
+jiku 2 language
+
+@ 0 1 0 142b83973858fed20ac3d5dd48e1d050
++ # Imutabilitas
+
+@ 0 7 0 1a230fbebbefcfc11cb6e74407e2fa77
++ Nilai-nilai Soundness bersifat imutabel: begitu dikonstruksi, sebuah nilai tidak pernah berubah,
++ dan operasi apa pun yang akan mengubahnya justru mengembalikan nilai baru. Ini menghilangkan
++ seluruh golongan bug — kejutan aliasing, data race, dan perubahan yang terasa dari kejauhan — dan
++ membuat sebuah nilai aman untuk dibagikan dengan bebas antar-thread dan antar-cakupan tanpa
++ penyalinan defensif. Nilai imutabel juga lebih mudah dinalar, karena maknanya ditetapkan pada saat
++ ia dibuat dan tidak dapat dibatalkan oleh kode yang berjalan di tempat lain.
+
+@ 0 1 0 1e0bda0e5956cc2a0160c5289eda389e
++ ## Memperbarui tanpa memutasi
+
+@ 0 5 0 19c178493ef357260f6607f371b646a3
++ Keberatan terhadap imutabilitas selalu sama: mengubah satu field jauh di dalam sebuah struktur
++ berarti membangun ulang setiap lapisan di atasnya. Itu benar, dan itu masalah sintaksis, bukan
++ masalah semantik — jadi Soundness menyelesaikannya dengan sintaksis. Sebuah
++ [lens](../en/modules/optics.md) menerima pembaruan yang ditulis sebagai penugasan path biasa dan
++ melakukan pembangunan ulangnya:
+
+% 2 1 0 039650cfae1264e0142553c689d387d7
+
+% 3 1 0 08ae8ed4d750f6d819fee9b799a0b21f
+
+% 4 1 0 1a33d307a99ae5c200c0d68df273d96a
+
+% 0 1 0 11d3fce420acb6b31579ecde9a021563
+
+% 0 1 0 0a826de8ae4effd70e125f0b28f9b284
+
+% 0 1 0 020debf66e114ca6012828b10dd75205
+
+% 0 1 0 1ddf7b1759804b76189e14b087fb4351
+
+% 1 1 0 0a25eed5e86dcbb60fb30cc25599e3dd
+
+@ 0 3 0 132225dace18f3d6065f7ff46994ba04
++ Hasilnya adalah `Play` yang baru; yang asli tidak tersentuh dan setiap referensi lain kepadanya
++ tetap melihat apa yang dilihatnya sebelumnya. Beberapa pembaruan diterapkan bersama-sama, dan
++ pembaruan yang berbagi prefiks membangun ulang struktur bersama itu sekali saja, bukan sekali untuk
++ masing-masing:
+
+% 2 1 0 0006f04d01654bc807968e629c6a0ab2
+
+% 3 1 0 0520a141cac424e6004cf8aeaa19769c
+
+% 4 1 0 0e7cb712fd9893f408c7f49a214796c2
+
+% 0 1 0 0dbc24d0de27c1dc15bed3f95832083e
+
+% 0 1 0 1603281dbfae6bc0117d3db346ca9aa2
+
+% 0 1 0 0dca8f83ab9724a11181ee68ec5b7eb0
+
+% 1 1 0 1381e7b34096df27089233877df9cbe3
+
+@ 0 2 0 075dd8b4becc7c051bd0f99fac49c57e
++ Sintaksis yang sama menjangkau ke dalam koleksi dengan `Each` dan `Filter`, sehingga "beri setiap
++ pemain usia tiga puluh" adalah satu ekspresi, bukan pembangunan ulang yang ditulis secara manual.
+
+@ 0 1 0 06ded5d5266d0294059bb92bf873e4c7
++ ## Berbagi tanpa menyalin
+
+@ 0 4 0 14eb3a16ab4f1c550ca560f1bb28f55d
++ Nilai imutabel tidak membutuhkan salinan defensif, karena tidak ada yang perlu dipertahankan.
++ `Data` yang diberikan kepada tiga thread dibaca oleh tiga thread; dokumen hasil penguraian yang
++ disimpan dalam cache tidak dapat diubah oleh siapa pun yang mengambilnya; konfigurasi yang
++ diberikan kepada sebuah subsistem tidak dapat kembali dalam keadaan berubah.
+
+@ 0 4 0 12b9ee915926204303c41e2af6287ff8
++ Itulah yang membuat pembagian struktural aman. Sebuah lens hanya membangun ulang tulang punggung
++ yang ditelusurinya, dan setiap cabang yang tidak disentuhnya adalah *objek yang sama* di nilai lama
++ maupun nilai baru. Karena itu imutabilitas-lah yang membuat pembangunan ulang menjadi murah: tanpa
++ imutabilitas, berbagi substruktur antara dua nilai akan menjadi bug.
+
+@ 0 1 0 141458cbd430e910195f01db8bccd159
++ ## Di mana mutasi bertahan, dan mengapa
+
+@ 0 2 0 1191bb0c606344bc0772e8670b0d3eaa
++ Imutabilitas adalah sifat nilai, bukan larangan terhadap mesin. Empat tempat di Soundness sengaja
++ dibuat mutabel:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 7 0 143176bf35715a5c0808a88a03934fbc
++ column  Tempat
++ column  Memutasi
++ column  Dijaga aman oleh
++ row  builder  buffer yang dimilikinya secara eksklusif  tidak ada yang mengamati keadaan perantaranya
++ row  kernel streaming  jendela ke dalam sebuah buffer  pemeriksaan capture dan separasi
++ row  sebuah `Canvas`  piksel, di tempat  cakupan blok `open` dan hak akses `Write`
++ row  sel atomik  satu word mesin bersama  operasi yang tak terbagi
+
+% 1 1 0 0421a2960068d86c01c37043ae4af191
+
+@ 0 1 0 12093d507dade89513a1c9bc9242c9a1
++ Tiga yang pertama terkurung.
+
+@ 0 2 0 1568d9bbf84829b705172c26c0db28cd
++ Sebuah **builder** memutasi buffer yang dimilikinya secara eksklusif dan menghasilkan nilai
++ imutabel di akhir. Tidak ada yang mengamati keadaan perantaranya, sehingga tidak ada yang
++ bergantung padanya.
+
+@ 0 6 0 1e7c55cf0a26e2841392056db47c9da9
++ **Kernel streaming** mengekspos jendela mutabel ke dalam sebuah buffer, dan itulah yang membuatnya
++ zero-copy. Jendela itu milik tepat satu konsumen, dan kompiler menegakkannya: `Stream` adalah
++ kapabilitas eksklusif, sehingga membuat alias untuknya, atau membiarkannya lolos dari cakupan yang
++ memiliki sumbernya, tidak dapat dikompilasi. Mutasi diizinkan di sini karena
++ [pemeriksaan capture dan separasi](capture-checking.md) membuktikan bahwa tidak ada pihak lain
++ yang dapat melihatnya.
+
+@ 0 5 0 1a9da3d198e21a4c054df4a851599267
++ Sebuah **`Canvas`**, yang diperoleh dengan membuka sebuah [raster](../en/modules/images.md) untuk
++ penulisan, memutasi piksel di tempat — karena menghasilkan gambar besar dengan satu pemanggilan
++ fungsi per piksel adalah bentuk yang salah untuk algoritme menggambar. Mutasinya dicakup pada blok
++ `open` dan dibatasi oleh hak akses `Write`, dan `snapshot` mengambil salinan independen untuk apa
++ pun yang harus hidup lebih lama darinya.
+
+@ 0 2 0 06ebaafe3e53caeb1fa9d496674440a6
++ Polanya sama di ketiganya: mutasi adalah teknik implementasi lokal dengan bukti keterkurungan,
++ tidak pernah merupakan sifat nilai yang dapat dilihat pihak lain.
+
+@ 0 7 0 1f1fbcafef1a1df7010542ef28025d98
++ **Sel atomik** adalah pengecualiannya, dan patut disebut sebagai pengecualian, bukan disembunyikan.
++ `Atomic[Int]` atau `Atomic.Ref[State]` sengaja *tidak* dikurung: seluruh tujuannya adalah agar dua
++ thread melihat satu lokasi, sehingga tidak ada analisis aliasing yang dapat membantu dan tidak ada
++ yang dicoba. Yang menggantikan keterkurungan adalah jaminan yang berbeda. Lokasinya adalah satu
++ word mesin, dan setiap operasi padanya tak terbagi, sehingga tidak ada keadaan perantara yang dapat
++ diamati thread lain. Tipenya tidak menjanjikan bahwa mutasinya tidak terlihat; tipenya menjanjikan
++ bahwa mutasi itu tidak dapat tertangkap dalam keadaan setengah jadi.
+
+@ 0 4 0 13b31f2bd144bce214efc4839123d317
++ Itulah sebabnya operasi-operasinya dinamai menurut nilai yang dikembalikannya. `count.ere(_ + 1)`
++ menghasilkan nilai yang digesernya dan `count.since(_ + 1)` nilai yang dipasangnya, sehingga
++ pemanggil dapat mengetahui apakah dirinya, dan bukan pihak lain, yang melakukan transisi itu —
++ pertanyaan yang hanya muncul begitu mutasi dibagikan, dan yang tidak dapat dijawab oleh sebuah
++ `var`:
+
+% 2 1 0 1b9690b9eb41d622187b205741018c6f
+
+% 3 1 0 12d35964dd654e6a0367a75fd50dc5c4
+
+% 4 1 0 029018b9749c1cd911adc908e177f332
+
+% 0 1 0 1673e2b6ab600dac1654a0c5e24eff3e
+
+% 1 1 0 07ca53e1605b0ff40a810b4aabcb1e78
+
+@ 0 3 0 03551aa5779a10c0154e8e0fe5f1e1ba
++ Sel bersama adalah perangkat tingkat rendah, dan koleksi ini menggunakannya ketika konkurensi
++ adalah pokok persoalannya: mengawasi tugas, mengakumulasi galat di seluruh sebuah cakupan, dan
++ cincin serah-terima di bawah kernel streaming. Sel bersama bukanlah cara sebuah nilai dimodelkan.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Apa biayanya
+
+@ 0 5 0 0a4e170cbb75bf641a8c2e8c0366a897
++ Pembangunan ulang tidak gratis. Pembaruan lens mengalokasikan satu objek per tingkat yang
++ ditelusurinya, sehingga perulangan ketat yang memperbarui struktur yang dalam mengalokasikan lebih
++ banyak daripada mutasi di tempat. Ketika hal itu penting — dan hal itu jauh lebih jarang penting
++ daripada yang disangka intuisi, karena alokasinya muda dan berumur pendek — jawabannya adalah
++ builder atau wilayah mutabel yang bercakupan, bukan menjadikan nilainya sendiri mutabel.
+
+@ 0 2 0 082b3c583579f6890b9b7f5c8b3c50db
++ Pertukarannya disengaja: bayar sedikit alokasi untuk menghilangkan golongan bug yang jika tidak
++ demikian hanya ditemukan di produksi, pada hari Selasa, di bawah beban.
+
+@ 0 3 0 076397851cf4950004a37b97e0f66075
++ Lihat [keadaan mustahil](impossible-states.md) untuk disiplin terkait tentang apa yang boleh
++ menjadi sebuah nilai, dan [pemeriksaan capture](capture-checking.md) untuk bagaimana mutasi yang
++ terkurung dibuktikan aman.

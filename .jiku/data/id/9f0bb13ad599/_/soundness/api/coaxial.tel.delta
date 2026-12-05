@@ -1,0 +1,253 @@
+jiku 2 language
+
+@ 0 21 0 1c88bce5fcad4a4e07fe6defab6270bc
++     - `coaxial.core` — seluruh API netral platform: `Socket` (beserta `Backend`, `Option`,
++       `Event`, `Service` dan `Error`-nya), `Bind`, typeclass `Bindable`, `Connectable`,
++       `Routable`, `Serviceable`, `Duplexable` dan `Subscribable`, `Duplex`, `Uds`,
++       `Multicast`, `Packet`, `UdpResponse`, `Control`, `Transmitter`, `Transmissible`,
++       `Ingressive`, pinjaman `listen`, `listenOn`, `subscribe`, `transmit`, `react`,
++       `exchange` dan `duplex`, given `connectableSessional` dan paket `socketOptions`. Modul
++       ini dikompilasi di mana pun ada backend.
++     - `coaxial.jvm` — `socketBackends.javaBaseSockets` di atas `java.net` dan
++       `java.nio.channels` (socket TCP, UDP, multicast dan domain Unix), lapisan TLS (`Tls`,
++       `TlsAcceptance`, `Trust`, `SecureEndpoint` untuk klien dan `SecurePort` untuk server,
++       dengan ALPN dan autentikasi mutual), `Connection` stream mentah beserta pinjaman
++       `listenConnections`-nya, dan `streamsDuplex`.
++     - `coaxial.native` (Scala Native) — `socketBackends.scalaNativeSockets` (TCP, UDP dan
++       multicast; socket domain Unix memunculkan `Unsupported`), serta `Tls` dan
++       `SecureEndpoint` di atas OpenSSL melalui API C-nya: klien TLS dengan verifikasi tetapi
++       tanpa ALPN, tanpa TLS sisi server, dan tanpa `TlsAcceptance`/`Trust`.
++     - `coaxial.wasi` (komponen Wasm) — `socketBackends.wasiSockets` di atas `wasi:sockets`:
++       hanya TCP, ke literal IPv4, tanpa UDP, multicast, domain Unix atau TLS; ditambah
++       antarmuka WIT `wasiApis.wasiSocketsApi` dan tipe `WasiSocketsApi`.
++     - `coaxial.dns` — `ask` pada sebuah `Endpoint[Udp.Port]`: satu pesan DNS ke nameserver
++       beserta jawabannya, melalui pertukaran datagram sekali jalan milik backend.
+
+% 0 1 0 0ef0240ab34bf6181b42005fbe4aa220
+
+@ 0 81 0 0026cee60d2e94f80e45ba74dd55ff4a
++     entry #ServerSocket   handle socket stream yang telah di-bind dan sedang mendengarkan (TCP atau domain Unix)
++     entry #DatagramSocket   handle socket datagram yang telah di-bind
++     entry #MulticastSocket   handle socket yang bergabung dengan grup multicast pada setiap antarmukanya
++     entry #Exchange   handle koneksi klien permintaan/respons
++     entry #Courier   handle tujuan datagram fire-and-forget
++     entry #listenTcp   mem-bind port TCP, pada satu antarmuka atau semuanya, dengan opsi yang diberikan
++         `listenTcp(port, interface, options)` memunculkan `Bind.Error` — `PortInUse`,
++         `PermissionDenied` atau `AddressUnavailable`, diklasifikasikan dari kegagalan platform —
++         dan mengembalikan `#ServerSocket` yang diterima oleh `#accept`. Backend JVM dan Native
++         mem-bind sebuah `java.net.ServerSocket` (yang mematuhi opsi `Timeout`); WASI mem-bind
++         socket TCP `wasi:sockets` pada alamat wildcard IPv4.
++     entry #listenDomain   mem-bind socket domain Unix pada sebuah path, dengan opsi yang diberikan
++         Memunculkan `Bind.Error(Unsupported)` pada Scala Native dan WASI, yang tidak memiliki
++         socket domain Unix. Di JVM, berkas socket dibuat pada path milik `Uds` dan belum
++         boleh ada sebelumnya.
++     entry #accept   memblokir hingga koneksi masuk berikutnya, sebagai `Duplex`
++         Handler membaca permintaan dari `source` milik duplex, dan loop penerimaan menulis
++         respons dengan `send`. Memunculkan `Socket.Error(Accept)` ketika penerimaan gagal, yang
++         merupakan laporan dari penerimaan yang terinterupsi saat server dihentikan.
++     entry #shutdown   menutup socket stream yang sedang mendengarkan, membebaskan `#accept` yang tertunda
++     entry #listenUdp   mem-bind port UDP, dengan opsi yang diberikan, untuk menerima datagram
++         Opsi diterapkan sebelum bind, sehingga `ReuseAddress` dan `ReusePort` berlaku.
++         Antarmuka, jika diberikan, menjadi antarmuka multicast keluar milik socket. Opsi
++         `DatagramSize` menetapkan buffer tempat setiap datagram diterima (1472 byte kecuali
++         diatur). Mengembalikan handle unit pada WASI, tempat setiap operasi datagram memunculkan
++         galat.
++     entry #receive   memblokir hingga datagram berikutnya pada socket UDP yang telah di-bind, sebagai `Packet`
++         Memunculkan `Socket.Error(Timeout)` ketika opsi `Timeout` habis dan `Accept` untuk
++         kegagalan lain. Datagram yang lebih panjang daripada `DatagramSize` dipotong sesuai
++         ukuran itu.
++     entry #reply   mengirim datagram kembali ke pengirim dan port dari paket yang diterima
++         Memunculkan `Socket.Error(Transmit)` jika pengiriman gagal.
++     entry #unbind   menutup socket UDP yang telah di-bind, membebaskan `#receive` yang tertunda
++     entry #exchangeUdp   mengirim satu datagram dari port efemeral dan memblokir hingga satu balasan
++         `exchangeUdp(endpoint, interface, options, data)` adalah bentuk kueri DNS, NTP atau
++         STUN: socket baru, satu datagram keluar, satu `Packet` masuk, socket ditutup. Sebuah
++         `Socket.Option.Timeout` dalam `options` membatasi waktu tunggu, yang muncul sebagai
++         `Socket.Error(Timeout)`; balasan membawa pengirimnya, sehingga pemanggil dapat memeriksa
++         bahwa balasan itu datang dari tempat yang benar. `ask` dalam `coaxial.dns` dibangun di
++         atasnya. Memunculkan `Transmit` pada WASI, yang tidak memiliki UDP.
++     entry #joinMulticast   mem-bind port grup dengan penggunaan ulang alamat dan port, lalu bergabung dengan grup pada setiap antarmuka
++         `joinMulticast(multicast, interfaces, options)` mem-bind port dengan `SO_REUSEADDR` dan
++         `SO_REUSEPORT` (sesuai rancangan, bukan opsi: beberapa pelanggan pada satu host berbagi
++         port), lalu bergabung dengan grup pada setiap antarmuka yang memiliki alamat dari
++         keluarga grup itu — antarmuka yang ditolak sistem operasi ditinggalkan — dan
++         mempertahankan keanggotaan itu hingga `#leaveMulticast`. Penggabungan wildcard dihindari
++         karena memilih satu antarmuka secara sembarang, dan tidak andal di macOS.
++     entry #receiveMulticast   memblokir hingga datagram berikutnya yang dikirimkan grup, sebagai `Packet`
++     entry #sendGroup   mengirim datagram ke grup itu sendiri
++         Di JVM, sekali melalui setiap antarmuka yang digabungi (grup link-local IPv6 membutuhkan
++         antarmuka sebagai cakupannya); di Scala Native, sekali melalui rute multicast bawaan
++         kernel. Memunculkan `Socket.Error(Transmit)` jika gagal.
++     entry #sendTo   mengirim datagram dari socket grup ke satu tujuan unicast dan port
++         Respons kepada pengirim yang memintanya. Memunculkan `Socket.Error(Transmit)` jika gagal.
++     entry #leaveMulticast   menutup socket grup, melepaskan keanggotaannya dan membebaskan penerimaan yang tertunda
++     entry #dialTcp   terhubung ke endpoint TCP remote untuk satu pertukaran permintaan/respons
++         Memunculkan `Socket.Error` dengan `Dns` untuk host yang tidak dapat di-resolve,
++         `Refused`, `Timeout` atau `Connect`. Pada WASI host harus berupa literal IPv4 (tidak ada
++         resolver), jika tidak `Dns`.
++     entry #dialTcpPort   terhubung ke port TCP pada host lokal untuk satu pertukaran permintaan/respons
++     entry #dialDomain   terhubung ke socket domain Unix untuk satu pertukaran permintaan/respons
++         Memunculkan `Socket.Error(Unsupported)` pada Scala Native dan WASI.
++     entry #request   mengalirkan permintaan keluar dan menutup setengah sisi output
++         Menerima stream permintaan sebagai parameter `consume`: stream itu dikuras dan ditutup
++         di sini, dan tidak boleh digunakan setelahnya.
++     entry #response   respons, sebagai stream tarik sekali pakai yang baru yang berakhir ketika pihak lawan menutup setengah koneksi
++         `response(exchange)` membutuhkan `Buffering` (jendela pengisian ulang) dan
++         `Tactic[Truncation.Error]`, yang dimunculkan dengan jumlah byte yang telah dibaca ketika
++         pembacaan gagal di tengah jalan. Stream menangkap taktik itu, sehingga dibaca di tempat
++         ia dibuat.
++     entry #hangUp   menutup koneksi permintaan/respons
++     entry #duplexTcp   terhubung ke endpoint TCP remote sebagai `Duplex` persisten
++         Kanalnya memblokir, sehingga loop baca memarkir di `read` alih-alih melakukan polling
++         sibuk, dan opsi (serta, ketika antarmuka diberikan, bind lokal) diterapkan sebelum
++         terhubung. Memunculkan `Socket.Error` seperti `#dialTcp`.
++     entry #duplexDomain   terhubung ke socket domain Unix sebagai `Duplex` persisten
++         Memunculkan `Socket.Error(Unsupported)` pada Scala Native dan WASI.
++     entry #routeUdp   kurir ke endpoint UDP remote, dari port efemeral
++         Me-resolve host endpoint saat kurir dibuat; antarmuka, jika diberikan, menjadi antarmuka
++         multicast keluar milik socket.
++     entry #routeUdpPort   kurir ke port UDP pada host lokal
++     entry #dispatch   mengirim seluruh stream sebagai satu datagram ke tujuan kurir
++         Stream di-memoize menjadi satu datagram, sehingga harus muat dalam satu datagram.
++   entry .Event   apa yang dicatat socket ke log: mendengarkan, terhubung dan ditutup, masing-masing diberi tag `Log.Network`
+
+@ 0 16 0 04a2b34e207deef8199e6b0abdeee8b7
++         Setiap `Event` meng-extend `Log.Network`, sehingga konfigurasi logging dapat memilih atau
++         membungkamnya berdasarkan tag. `listen` dan `subscribe` mencatat `Listening` pada level
++         `info` ketika server dimulai dan `Closed` pada level `fine` ketika berhenti; `transmit`,
++         `react` dan `exchange` mencatat `Connected` pada level `fine`; `duplex` mencatat
++         `Connected` pada level `info` dan `Closed` pada level `fine`. Setiap pinjaman menerima
++         `Socket.Event is Loggable`; `logging.silentLogging` membuangnya. Setiap peristiwa
++         membawa tampilan endpoint sebagai `Text`.
++     entry .communicable   menampilkan setiap peristiwa sebagai pesan
++         `Listening` sebagai _listening on `endpoint`_, `Connected` sebagai _connected to
++         `endpoint`_ dan `Closed` sebagai _closed the connection to `endpoint`_.
++     entry .Listening   sebuah server mulai mendengarkan pada sebuah socket
++       entry #endpoint   socket tersebut, ditampilkan
++     entry .Connected   sebuah klien terhubung ke sebuah endpoint
++       entry #endpoint   endpoint tersebut, ditampilkan
++     entry .Closed   sebuah koneksi atau server ditutup
++       entry #endpoint   endpoint tersebut, ditampilkan
++   entry .Option   opsi socket, diberi tipe menurut transport tempat ia valid, dikumpulkan dari cakupan per koneksi
+
+@ 0 6 0 15c9197dd88643651bcf9fb2e5e95fbe
++         Opsi socket diterapkan pada socket yang baru dibuat sebelum di-bind atau dihubungkan.
++         Setiap opsi konkret meng-extend trait penanda dari transport tempat ia berlaku —
++         `.Tcp`, `.Udp` dan `.Domain` (domain Unix) — dan situs bind atau connect mengumpulkan
++         `Every[Socket.Option.Tcp]` (atau `.Udp`, `.Domain`) dari given dalam cakupan, sehingga
++         hanya opsi yang valid untuk transport itu yang pernah dikumpulkan, dan opsi khusus TCP
++         seperti `NoDelay` tidak dapat mencapai socket UDP.
+
+@ 0 4 0 1584264cf4364ca51399796a51855113
++         Backend menerapkan setiap opsi dalam istilah platformnya dan diam-diam melewati opsi
++         yang tidak didukung oleh socket tertentu (socket server tidak memiliki `TCP_NODELAY`;
++         Scala Native tidak memiliki `ReusePort` yang portabel). `DatagramSize` dipakai oleh
++         penerimaan milik backend alih-alih diatur pada socket.
+
+@ 0 10 0 0af13d72b8fa3ee403f69a38346b30a7
++     entry .Tcp   penanda opsi yang valid untuk socket TCP; `Every[Socket.Option.Tcp]` mengumpulkannya
++     entry .Udp   penanda opsi yang valid untuk socket UDP (dan multicast)
++     entry .Domain   penanda opsi yang valid untuk socket domain Unix
++     entry .ReuseAddress   `SO_REUSEADDR`: mem-bind ulang port yang masih dalam `TIME_WAIT`; TCP, UDP dan domain
++         Untuk server yang harus dimulai ulang tanpa menunggu `TIME_WAIT` selesai, dan untuk
++         beberapa socket UDP yang berbagi port. `socketOptions.reuseAddressSocketOption` adalah
++         given-nya.
++     entry .ReusePort   `SO_REUSEPORT`: beberapa socket di-bind ke satu port; TCP dan UDP, bergantung pada OS
++         Dilewati jika platform tidak memilikinya (dan di mana pun pada Scala Native).
++         `socketOptions.reusePortSocketOption` adalah given-nya.
++     entry .ReceiveBuffer   `SO_RCVBUF`: ukuran buffer penerimaan dalam byte; TCP, UDP dan domain
+
+@ 0 3 0 0a1da52eeb556f4e19ca9640ec3091f3
++           Dibuat dengan `socketOptions.receiveBuffer(bytes)`.
++       entry #bytes   ukuran buffer
++     entry .SendBuffer   `SO_SNDBUF`: ukuran buffer pengiriman dalam byte; TCP, UDP dan domain
+
+@ 0 3 0 0de0e22bc25ca4b50981ea4b7a077a83
++           Dibuat dengan `socketOptions.sendBuffer(bytes)`.
++       entry #bytes   ukuran buffer
++     entry .Timeout   `SO_TIMEOUT`: berapa lama pembacaan atau penerimaan yang memblokir menunggu, dalam milidetik; setiap transport
+
+@ 0 9 0 0f17e4e2a408c88900cff9e340b1fc0c
++           Penerimaan pada socket datagram yang waktunya habis memunculkan
++           `Socket.Error(Timeout)`; `ask` dalam `coaxial.dns` menambahkan batas lima detik ketika
++           tidak ada dalam cakupan. Tidak bermakna untuk kanal yang dapat diseleksi, tempat ia
++           dilewati. Dibuat dengan `socketOptions.timeout(ms)`.
++       entry #milliseconds   waktu tunggu
++     entry .NoDelay   `TCP_NODELAY`: mengirim penulisan kecil segera alih-alih menunggu algoritma Nagle; TCP
++         `socketOptions.noDelaySocketOption` adalah given-nya.
++     entry .KeepAlive   `SO_KEEPALIVE`: memeriksa koneksi yang menganggur agar pihak lawan yang mati diketahui; TCP
++         `socketOptions.keepAliveSocketOption` adalah given-nya.
++     entry .Linger   `SO_LINGER`: berapa lama `close` memblokir untuk mengirim data yang belum terkirim, dalam detik, atau `Unset` untuk menonaktifkan; TCP dan domain
+
+@ 0 1 0 0b665fd6021c68b4039b25d8e6bcd482
++           Tidak diterapkan pada Scala Native (bawaan kernelnya satu hop). Dibuat dengan
+
+@ 0 2 0 113ae0089512fb3b1eb9311e6f67f4d3
++       entry #count   batas hop
++     entry .DatagramSize   buffer tempat datagram diterima, dan karenanya datagram terbesar yang tiba utuh; UDP
+
+@ 0 5 0 019b5ef6df04d7440adbd2abb203a324
++           1472 byte — satu frame Ethernet — kecuali diatur; mDNS mengizinkan 9000. Dipakai oleh
++           penerimaan milik backend alih-alih diatur pada socket. Dibuat dengan
++           `socketOptions.datagramSize(bytes)`.
++       entry #bytes   ukuran buffer
++   entry .Service   handle pada server yang sedang berjalan, dipinjamkan oleh `listen`; `stop()` mengakhirinya
+
+@ 0 4 0 0bf039ff06edd6ab1a0d4cc1f620b626
++         Server socket yang berjalan adalah kapabilitas eksklusif: ia memiliki loop penerimaan dan
++         tugas-tugas koneksi yang disupervisi hingga dihentikan, dan pemeriksaan capture
++         membatasinya pada blok tempat `listen` meminjamkannya, sehingga loop penerimaan tidak
++         pernah dapat lolos dari kode yang memulainya. `Multicast.Subscription` meng-extend-nya
++         dengan pengiriman ke grup.
+
+@ 0 6 0 1133a1d7d585a79d06be80829ecdc907
++   entry .showable   menampilkan grup sebagai `address:port`, dengan alamat IPv6 di dalam kurung siku
++   entry .Reply   keputusan handler atas sebuah datagram: ke grup, ke pengirim, atau tidak ada
++       `Group(data)` menjawab ke seluruh grup, yang merupakan norma multicast, sehingga setiap
++       anggota mengetahui jawabannya; `Unicast(data)` hanya menjawab pengirim, untuk respons
++       yang dimintanya melalui unicast; `Ignore` tidak mengirim apa pun.
++   entry .Subscription   handle pinjaman pada grup yang digabungi: `stop` milik `Socket.Service`, ditambah pengiriman tanpa diminta
+
+@ 0 16 0 16e15c85ccf14a4e00013adc48012292
++         Apa yang dipinjamkan `subscribe` kepada bloknya sebagai nilai kontekstual, dan apa yang
++         dapat dijangkau handler untuk mengirim di luar bentuk permintaan/respons: pengumuman saat
++         bergabung, salam perpisahan saat keluar, respons terhadap sesuatu yang terlihat alih-alih
++         diterima.
++     entry #send   `send(data)` ke seluruh grup; `send(data, destination, port)` ke satu anggota
++         Keduanya memunculkan `Socket.Error(Transmit)` jika gagal.
++   entry .subscribable   setiap `Multicast` (atau tipe yang diperhalus oleh port literalnya) `is Subscribable`, di atas `Socket.Backend` dan `Every[Socket.Option.Udp]` dalam cakupan
++       Bergabung melalui `Socket.Backend#joinMulticast` pada antarmuka yang dipilih `.interfaces`.
++   entry .bindable   `Multicast is Bindable`, diturunkan dari `Subscribable`: `listen` pada sebuah grup
++       Untuk anggota yang hanya merespons: handler-nya adalah `Packet => Multicast.Reply`, dan
++       pinjaman `listen` adalah `Socket.Service` tanpa pengiriman. `subscribe` adalah pinjaman
++       dengan pengiriman.
++   entry .interfaces   antarmuka tempat langganan bergabung: yang memiliki alamat MAC tertentu, atau setiap antarmuka yang sesuai
++       Dengan `Unset`, setiap antarmuka yang aktif dan mampu multicast selain loopback, yang tidak
++       dapat membawa multicast di Linux (datagram milik program sendiri kembali melalui
++       `Socket.Option.MulticastLoop` sebagai gantinya); dengan sebuah `MacAddress`, antarmuka
++       yang memilikinya.
++   entry #group   alamat IPv4 atau IPv6 grup
++   entry #port   port UDP grup
+
+@ 0 1 0 06f4eda5c7e34415116c47481d34fe08
++ entry .ask   kueri DNS ke nameserver melalui UDP: satu pesan keluar, jawabannya kembali; dalam `coaxial.dns`
+
+@ 0 7 0 12cfed7dad2c246c12e8ee4b45b48d12
++       Dua overload, keduanya ekstensi pada `Endpoint[Udp.Port]` yang menyebutkan nameserver.
++       `endpoint.ask(message: Dns.Message)` mengirim pesan sebagai satu datagram dari port
++       efemeral (`Socket.Backend#exchangeUdp`) dan mengembalikan balasannya, yang harus membawa
++       ID kueri dan pertanyaan pertamanya; jika tidak, balasan itu milik pertukaran lain dan
++       `Dns.Error(Mismatch(id))` dimunculkan. `endpoint.ask(name, rtype = Dns.Type.A)` mengajukan
++       pertanyaan yang umum — rekaman `rtype` untuk `name`, dengan rekursi diminta, di bawah ID
++       acak yang baru — dan mengembalikan `Dns.Record` yang menjawab.
+
+% 0 2 0 013a0522f0d72098022ec4d4325fd9b4
+
+@ 0 7 0 073ae4f5e3bde11507ecf4c53d268991
++       Waktu tunggu dibatasi oleh `Socket.Option.Timeout` dalam cakupan, atau lima detik;
++       datagram yang hilang adalah `Dns.Error(Timeout)`, dan pemanggil memutuskan apakah akan
++       bertanya lagi — tidak ada pengiriman ulang. Kegagalan socket lain diteruskan sebagai
++       `Socket.Error`. Metode ini membutuhkan `Socket.Backend` dan `Every[Socket.Option.Udp]`
++       dalam cakupan, serta memunculkan `Dns.Error` dan `Socket.Error`. Tipe pesan dan rekamannya
++       adalah `Dns` milik urticose. Namanya `ask` alih-alih `lookup`, `resolve` atau `query`,
++       nama-nama yang dicadangkan `soundness` untuk anamnesis, syndesis dan telekinesis.

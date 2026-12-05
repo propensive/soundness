@@ -1,0 +1,463 @@
+jiku 2 language
+
+@ 0 1 0 1a2ad7d31d8ddcf20045843fa0d64619
++ ## Tipe media
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Tentang
+
+@ 0 4 0 1530efebba479db1104f8b8e899f0c7e
++ Sebuah [tipe media](https://en.wikipedia.org/wiki/Media_type), seperti `application/json` atau
++ `text/html; charset=UTF-8`, menyatakan arti sebuah stream byte. Ia direpresentasikan secara
++ struktural: grup, subtipe, `+suffix`-nya, dan parameternya masing-masing merupakan bagian
++ bertipe, bukan substring.
+
+@ 0 4 0 0da7e94002840ec01a356f40efa080a7
++ [Interpolator][interpolator] `media"…"` memeriksa sebuah literal terhadap
++ [registri IANA](https://www.iana.org/assignments/media-types/media-types.xhtml) pada
++ [waktu kompilasi][compiletime]. Tipe media yang salah eja, dari jenis yang ditangani dengan keliru
++ secara diam-diam oleh peramban, menjadi galat kompilasi, disertai saran tentang apa yang
++ kemungkinan dimaksud.
+
+@ 0 3 0 02cd3c5e3626974d0808b2b873aad23e
++ [Typeclass][typeclass] `Media` memungkinkan tipe apa pun menyatakan tipe medianya sendiri.
++ Begitulah respons HTTP, berkas yang disajikan, dan lampiran email memberi label pada dirinya.
++ Body multipart, format unggahan berkas, diurai menjadi bagian-bagiannya yang bertipe.
+
+@ 0 1 0 05cb7fee4487a1db1af68f3c80009871
++ ### Tentang tipe media
+
+@ 0 3 0 144f54e9cc688342113084748f64b1bb
++ Tipe media tampak seperti teks bebas, padahal bukan. Tata bahasanya membedakan tipe terdaftar dari
++ pohon vendor. Sufiks membawa makna: `svg+xml` *adalah* XML. Parameter seperti `charset` mengubah
++ cara byte-byte ditafsirkan.
+
+@ 0 3 0 0aa37ef71e1d7d5a0517e59d1e26bd2f
++ Tipe media biasanya ditangani sebagai string, sehingga salah ketik menghasilkan tipe yang tampak
++ masuk akal, tetapi tidak dikenali oleh konsumen mana pun. Penerima cenderung beralih ke nilai
++ cadangan alih-alih gagal, sehingga kesalahan itu muncul sebagai perilaku yang keliru secara halus,
++ di tempat yang jauh.
+
+@ 0 4 0 1f6909325b1b26ae03ce08b885430369
++ Di sini tipe media diurai sepenuhnya, sebuah literal divalidasi terhadap registri itu sendiri, dan
++ nilainya bertipe. Memeriksa tipe media saat kode dikompilasi adalah
++ [keamanan melalui konstruksi](../../philosophy/safety-by-construction.md), yang diterapkan pada
++ string yang biasanya dipercaya begitu saja.
+
+@ 0 2 0 1c2fee29596c6422194462ee7c65dca2
++ Semuanya berasal dari paket `soundness`. Contoh-contohnya melempar galat apa pun sebagai eksepsi,
++ dan impor terakhir memungkinkan contoh-contoh itu mencetak hasilnya:
+
+% 2 1 0 0683c532939f05bd1bf8f090f2826090
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 0d72380027637f36161a75b41303b8f1
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 1 0 1c04e3b1ab1572cf0042a99dfcb6bcab
++ ### Menulis tipe media
+
+@ 0 1 0 0a7fda08c490ef7d016ae15824f2f339
++ Interpolator `media"…"` memeriksa literalnya pada waktu kompilasi. Tipe yang terdaftar lolos:
+
+% 2 1 0 15c3566bde6bb9060d9927265c49fe49
+
+% 0 1 0 1e51e920691e2cb602952889873ba491
+
+% 0 1 0 1061f158c688af9f0de776381b13f38c
+
+% 1 1 0 12a54b5f38edebf90ea5e35abd3215f7
+
+@ 0 2 0 0a55077677efe2b402cce1c7c2ba7110
++ Tipe yang tidak terdaftar dalam pohon standar gagal, dan nama terdaftar yang mirip dengannya
++ disarankan:
+
+% 2 1 0 151de73d1c84aa4501e1b134092e7b3a
+
+% 3 1 0 06a0b02166d3f8e61394894bb26be6ad
+
+% 4 1 0 0566b54df3c9c36b1a323a22aab32caf
+
+% 5 1 0 0b84b20b3d8dcd6f0b16cc9c3096ba77
+
+% 0 1 0 11b1cda2675e5f5108ad17e77d9326fd
+
+% 1 1 0 196c1ec6bf9b71710d974e9d3d729828
+
+@ 0 2 0 0262bf735f3ae9780d4e0eba34310427
++ Pohon-pohon lain diterima tanpa dicari di registri, sebagaimana ditetapkan standar:
+
+% 2 1 0 18cc13cea592395b1d17b063ccdf32cd
+
+@ 0 8 0 03e9a05e79ffbeb819ddd234d74984c3
++ column  Pohon
++ column  Subtipe yang ditulis
++ column  Sebagai `Media.Subtype`
++ column  Diperiksa terhadap registri
++ row  standar  `json`  `Standard`  ya
++ row  vendor  `vnd.…`  `Vendor`  tidak
++ row  pribadi  `prs.…`  `Personal`  tidak
++ row  eksperimental  `x-…`  `X`  tidak
+
+% 1 1 0 16591c18731351661dafdaaafdfb03c8
+
+@ 0 1 0 167b73c3564b8c9418eb3b132dcb9671
++ ### Struktur
+
+@ 0 1 0 0e20dd81dcf8fe2113774cdecbe964c9
++ Sebuah `MediaType` yang sudah diurai mengekspos bagian-bagiannya:
+
+% 2 1 0 1d21539546c0f7350366474ee555b9a4
+
+% 0 1 0 1bcf89a34eb236b11eea28ea15fa251d
+
+% 1 1 0 101362b6b7811c190b7df023a288db90
+
+% 3 1 0 12cae3c6901e48d61eb27767b39e2521
+
+% 4 1 0 165c1f0e31aa30e10eedabf7d0ca1944
+
+% 5 1 0 0781b3aab4d15df10e05acf82c756687
+
+% 0 1 0 18944ea44c864bcb1a589aa28706069b
+
+% 0 1 0 0a0ccd91cc00ad9109fefed189ac4a0d
+
+% 0 1 0 0ec765a2c5e54d9d0c069f826d99e413
+
+% 1 1 0 16c8253107205e4007a8a40d8dacdaba
+
+@ 0 1 0 175904fb22627da315b892679776e30b
++ `basic` adalah tipe media tanpa parameternya. Parameter ditambahkan sebagai argumen bernama:
+
+% 2 1 0 1d16e07c1d4fc06a07c29ef7e04a8e54
+
+% 3 1 0 0012892517bf5f5a0ec6da4109d672e6
+
+% 4 1 0 1984997313c247990d9c996268dc0e1b
+
+% 0 1 0 035dd7f057e295b21f1a4645939f265e
+
+% 1 1 0 0e29c96332dbdaad1a412b1ba8635776
+
+@ 0 1 0 1cb2d325aef232be10752720aa1aa044
++ Keempat bagian itu adalah yang didefinisikan oleh [RFC 2046](https://www.iana.org/go/rfc2046):
+
+% 2 1 0 17edf0396bf384891675ddef25804532
+
+@ 0 1 0 15e20c559b76828609863b2b4a550e31
++ column  Bagian
+
+% 0 1 0 11d90b4f76a0633609c5570e558002c1
+
+@ 0 5 0 0842d0c19853da80032f40f7629ff1d6
++ column  Berupa
++ row  grup  `group`  salah satu dari sebelas nilai `Media.Group`: `application`, `audio`, `image`, `message`, `multipart`, `text`, `video`, `font`, `example`, `model` dan `haptics`
++ row  subtipe  `subtype`  terdaftar, vendor, pribadi, atau eksperimental
++ row  sufiks  `suffixes`  nol atau lebih, seperti `+xml`, `+json` dan `+gzip`
++ row  parameter  `parameters`  pasangan kunci–nilai, dengan `charset` sebagai yang paling umum sejauh ini
+
+% 1 1 0 0363bc16f67a82041eb787c896265889
+
+@ 0 3 0 0b7dd81e82e77b761ef9b2dc335f36a8
++ Grup itu bernama `group`, bukan `type`, semata-mata karena `type` adalah kata kunci di Scala.
++ Pohon mana dari keempatnya yang memuat sebuah subtipe adalah bagian dari nilainya, dan bukan soal
++ membaca prefiksnya.
+
+@ 0 4 0 0f97bc77574c494802f06fcdfba1fc23
++ Keterdaftaran diperiksa terhadap salinan daftar yang diterbitkan IANA, yang dibawa di classpath,
++ sehingga pemeriksaan itu tidak membutuhkan jaringan maupun layanan. Daftar yang lebih baru, atau
++ daftar khusus untuk suatu situs, yang ditempatkan lebih awal di classpath, menggantikannya.
++ Berkasnya adalah daftar tipe media, satu per baris, dengan sufiks tetapi tanpa parameter.
+
+@ 0 2 0 1e15076ecb7ba71f0afd17be35a3fb20
++ Teks yang bukan tipe media memunculkan `MediaType.Error`, yang menyebut alasannya: garis miring
++ yang hilang, karakter yang tidak sah, atau sufiks yang tidak dikenal.
+
+% 2 1 0 06769a2b6c1682700e6451a35a935951
+
+% 3 1 0 10163f6c1c7b54d30c45ee2def7aebde
+
+% 1 1 0 175051f738f725751d0e1d27d9b0cfb2
+
+% 2 1 0 139c2fbdca539ada047e80c6f060b41c
+
+% 0 1 0 1d98dba9c7a2ef7a03353fa3ffa8605a
+
+% 1 1 0 036c20ee1d0221ec008230c6d9a409da
+
+@ 0 1 0 1a367ace48b6d82f1299a7d53a71e540
++ ### Tipe yang mengetahui tipe medianya
+
+@ 0 4 0 1d914dcd21358b9e131307a808adc960
++ Typeclass `Media` memberi sebuah tipe tipe medianya, sehingga sebuah nilai dapat disajikan, atau
++ dilampirkan, tanpa ada yang perlu menyatakan lagi apa nilai itu. Teks adalah `text/plain`, dan
++ apa pun yang memiliki nama berkas menebak dari ekstensinya. `ascribe` memasangkan sumber byte apa
++ pun dengan tipe media yang eksplisit, bila tidak ada yang intrinsik. Hasilnya adalah sebuah
++ `Content`: byte, bersama dengan tipenya.
+
+% 2 1 0 0fc990f8f264afaf0d258471827c2431
+
+% 0 1 0 1b5848d1882253df097aed6d0ebd3359
+
+% 0 1 0 02ae61b7a24daebc1a4266eb73e41d86
+
+% 1 1 0 00a2a21530065bab180d4304b42b2af9
+
+@ 0 4 0 0e0baba0bd8f8b690831aa917ec33421
++ Typeclass inilah yang memungkinkan [server HTTP](http-server.md#responses) mengembalikan sebuah
++ nilai, dan header `Content-Type` mengikutinya secara otomatis. [Klien HTTP](http-client.md#headers)
++ menerima tipe media sebagai nilai header `accept`-nya, dan lampiran [email](email.md#composing)
++ membawa tipe media.
+
+@ 0 1 0 028c057e9a6491550f305ad462e5aebc
++ ### Mendeteksi tipe media
+
+@ 0 2 0 184e3ac623385d8916571a170dffa154
++ Konten sering tiba tanpa label yang dapat dipercaya, dan harus dikenali dari byte-nya. Pola
++ `Media["…"]` melakukan itu untuk sebuah stream — sebuah `Cursor` Zephyrine — dan mengikat sebuah
++ `Detection`:
+
+% 2 1 0 12c220c8f51d35f702d2a1440f6dfe44
+
+% 0 1 0 14cfac37cf9dc6d112c4e3c0bf61180e
+
+% 0 1 0 06c5b2cea32df425016762b75b4b8d80
+
+% 2 1 0 1586377dd5406a281b47e2d48836b6fd
+
+% 0 1 0 159dc5ee293773051e32ead1d835996e
+
+% 0 1 0 100cf50bf40e7827057620a473ca5386
+
+% 0 1 0 009bff55b7bb00a21a3c5e4de9fb6f66
+
+% 1 1 0 1ebe1115ee1dde5c08197d1a2a5bd1cb
+
+@ 0 5 0 1806966a47d826f10646833bb5f42cfb
++ Setiap case membaca sebanyak yang dibutuhkannya dari stream lalu mengembalikan kursor ke tempat
++ semula, entah cocok atau tidak: case berikutnya, dan kode yang mengikuti pencocokan, melihat
++ seluruh stream. Sebuah detektor tidak dapat melanggar janji ini, karena ia tidak pernah memegang
++ kursor. Ia membaca melalui sebuah `Probe`, yang hanya dapat maju, dan pola itu memundurkan kursor
++ ketika detektor kembali atau melempar eksepsi.
+
+@ 0 4 0 0233dda484add8dc0935732409505193
++ Apa yang dapat dideteksi sebuah pola ditentukan oleh instans-instans `Detectable` yang ada dalam
++ cakupan, masing-masing diimpor menurut nama dari keluarga `detectables`, seperti dua di atas. Tipe
++ media itu diperiksa terhadap registri seperti tipe lainnya, dan pola yang detektornya belum
++ diimpor adalah galat kompilasi:
+
+% 2 1 0 04976cd56e71c8b80e17bc4a9a20d276
+
+% 3 1 0 16c5e0e2513c664c00a9637d8b604e78
+
+% 4 1 0 1bbbb3b7d35186e90db6bf6443049d2f
+
+% 5 1 0 0aded518cfd52f2403a7df8ef55d6d2b
+
+% 1 1 0 17e5d45e0861f8cd15e083eafc6649bc
+
+% 0 1 0 0997177e9ac0595519a2c7949b9868a7
+
+% 0 1 0 0f7bca5007925bdb11e662a94388f3c7
+
+% 1 1 0 041dd216b3acb68404e9b2ba1242820c
+
+@ 0 1 0 1933147a8923f0f60a9d65b1475f2daf
++ #### Seberapa pasti sebuah deteksi
+
+@ 0 4 0 07705cf3d6bed3af04c5f37d903b2856
++ Beberapa byte pembuka jarang membuktikan apa sebuah stream itu, dan sebuah `Detection` menyatakan
++ dalam tipenya seberapa banyak yang telah dipastikan. `png` di atas adalah
++ `Detection of "image/png" under Likely to (Raster in Png)`: konten yang terdeteksi sebagai
++ `image/png`, dengan kepastian `Likely`, yang dibaca sebagai `Raster in Png`. Kepastiannya adalah
++ salah satu dari tiga, ditentukan oleh apa yang diperiksa detektor:
+
+% 2 1 0 0a5da50bfec0d66e1757e0d103b1b0df
+
+@ 0 6 0 095ba882cb5a96ef1ad53cb24be4fc37
++ column  Kepastian
++ column  Apa yang diperiksa
++ column  Contoh
++ row  `Plausible`  sesuatu yang sekadar konsisten dengan format, yang tidak mencadangkan struktur pengenal atau menempatkannya di luar jangkauan  `{` di awal untuk JSON; `<` di awal untuk XML
++ row  `Likely`  struktur yang ditetapkan spesifikasi format sebagai pengenal, ditemukan di tempat yang ditetapkan spesifikasi  signature PNG delapan byte; indeks di akhir berkas ZIP
++ row  `Certain`  seluruh konten, tervalidasi  tidak ada yang disediakan: ini berarti membaca seluruh stream
+
+% 1 1 0 1c54e3cce05e43f6081e90c5dd33039e
+
+@ 0 4 0 09e64f7eda2cfbfd0295f48874ad56cf
++ Kecocokan `Likely` salah hanya karena kebetulan atau pemalsuan, dan tidak menyatakan apa pun
++ tentang apakah sisa konten well-formed. Kecocokan `Plausible` dapat salah memang secara
++ rancangan: format-format lain secara sah dimulai dengan cara yang sama, sehingga urutan case
++ `Plausible` penting, sedangkan urutan case `Likely` tidak.
+
+@ 0 3 0 15451e922f36452f0984ef2b7271467b
++ Setiap tingkat adalah subtipe dari tingkat sebelumnya — `Certain <: Likely <: Plausible` —
++ sehingga tuntutan akan kepastian minimal merupakan sebuah batas. Argumen tipe kedua pada pola
++ mengajukan tuntutan itu kepada detektor, dan sebuah metode mengajukannya kepada `Detection` yang
++ diberikan kepadanya:
+
+% 2 1 0 00b31b4b479b1cb10cb29e216268e908
+
+% 0 1 0 0dd0f4570e839de61db4d25bd40a8e74
+
+% 2 1 0 18a5e3b66f031e5a119645bd997c4418
+
+% 0 1 0 1cd4fa5d09e06b73170338ebfcfa83b5
+
+% 0 1 0 11d4f1e6b31123140bd190c2a3f7f728
+
+% 1 1 0 1ce564b1ab1737f418f0657edb9563ea
+
+@ 0 1 0 0eb1f1c1dbc2b43506ad5f4781d3ba78
++ Detektor JSON hanya `Plausible`, sehingga menuntut lebih darinya ditolak saat kode dikompilasi:
+
+% 2 1 0 1d43573bb456d50f1b538d8174ec6e5d
+
+% 3 1 0 12534414722f65dd006264fe0263844c
+
+% 4 1 0 19b9543ae7fab7a00fb4cdf973ec3eca
+
+% 5 1 0 17b1e49dc77ea6ab1d04d01294d3e2c8
+
+% 0 1 0 1e1ebd23bbe9c95412ce5805b7b49412
+
+% 2 1 0 1deceea204970a4c08ebb1ec6ce12721
+
+% 0 1 0 0dbe7b6a9603d25f09e5f5f81b55b7f4
+
+% 0 1 0 0ab6aef57537be5b0fe50eb40a43bd38
+
+% 1 1 0 1e72eac21422eb241eafbd70d1c508eb
+
+@ 0 2 0 199bce65010a917c12f4164dfebd350f
++ Sebuah deteksi adalah bukti, bukan handle kedua atas stream: kursor tetap berada pada kode yang
++ mencocokkannya, dan `png.read(cursor)` membacanya sebagai tipe yang disebut oleh deteksi itu.
+
+@ 0 1 0 0641ece95188c02c033c5e5c4e4aef9c
++ #### Format yang tidak dapat dikenali dari stream
+
+@ 0 5 0 1572ac05a62568281ed616e546383441
++ Sebagian format dikenali dari sesuatu yang tidak dapat dijangkau pembacaan maju — berkas ZIP dari
++ indeks di akhirnya. Pola-pola yang sama mencocokkan konten dengan akses acak, sebuah `Expanse` atau
++ `Data` di memori, dan di sana detektor boleh melihat ke mana saja. Sebuah detektor menyatakan
++ akses mana yang dibutuhkannya, dan satu tipe media dapat memiliki kedua jenis, yang memastikan
++ tingkat yang berbeda. ZIP memilikinya: `zipDetectable` membaca sebuah stream, dan hanya dapat
++ melihat apakah stream itu dibuka seperti kebanyakan arsip, sedangkan `zipIndexDetectable`
++ menemukan indeksnya:
+
+% 2 1 0 169de5973da8f3771df8a077666fa554
+
+% 0 1 0 13dd3a717c59e20a0c8bee9aa244a5e2
+
+% 0 1 0 0e3051bf8586fbb21c620b454594b5d7
+
+% 0 1 0 0acd64defbd541de1bdd40f4ccc0ee7e
+
+% 0 1 0 1cf30c9a098626441efffa8c2d12dd50
+
+% 1 1 0 0906bdd275010735040815b04cd18a54
+
+@ 0 5 0 1c85dd0a98ce552c13c6ffa6d3101815
++ Sebuah kursor hanya dapat memakai detektor pertama, sehingga deteksi `Media["application/zip"]`
++ miliknya adalah `Plausible`, dan `Media["application/zip", Likely]` tidak terkompilasi untuknya.
++ `Data` dan `Expanse` dapat memakai yang mana pun, dan pola itu mengambil yang memastikan lebih
++ banyak: di sana deteksi yang sama adalah `Likely`, dan arsip yang mengikuti sebuah program, seperti
++ arsip yang mengekstrak sendiri, tetap ditemukan.
+
+@ 0 1 0 1012c159c9118fa0020d880ce643d61c
++ #### Menulis detektor
+
+@ 0 1 0 14ffb1f53ed846721c6e09c4f798ff67
++ Format yang mencadangkan sebuah signature hanya membutuhkan byte-nya, dan offset-nya jika bukan di
++ awal:
+
+% 2 1 0 02cee659915321930b94310d09be1cad
+
+% 0 1 0 1336708743b5e4c607570a826ae95dbd
+
+% 0 1 0 1ae18ae2bc12b2891aa2619841bad4ee
+
+% 1 1 0 0c3c9b385c5faaa112f4fa2860124505
+
+@ 0 1 0 0c75ce3c598b518408b87d80796c302c
++ Selain itu, detektor adalah fungsi atas sebuah `Probe`, untuk stream, atau atas sebuah `Expanse`:
+
+% 2 1 0 10aa06fb0eb62b1c13fca3f9ff07efaa
+
+% 0 1 0 1d07b45d20df112a0d2c48d846a021b4
+
+% 0 1 0 174b7bf76fee2b990160ecf77117ab76
+
+% 0 1 0 1027d0f77429a7f00926365d95dee1b3
+
+% 0 1 0 0ad7cfea722fbee70d17cb17fd5a0703
+
+% 0 1 0 08da1c75c642baa21a176238909a6259
+
+% 0 1 0 1dd31cbe782fcc771c9d2a7c34e417c9
+
+% 0 1 0 0910595efb5abff60e28f86e2a96bae3
+
+% 1 1 0 022f5861dbf266490d6cbcd2dab5102c
+
+@ 0 4 0 01b1549c7a29a5f01e79eced651286c6
++ Tipenya menyatakan kepastian, dan detektor harus layak mendapatkannya: `Likely` hanya untuk
++ struktur yang ditetapkan spesifikasi format sebagai pengenal, dan `Certain` hanya untuk detektor
++ yang membaca dan memvalidasi semuanya — yang, pada sebuah stream, berarti menahan seluruhnya di
++ memori sampai detektor kembali.
+
+% 0 1 0 13fe44c10a5bca841db9384c1a4378b8
+
+@ 0 4 0 14754e421c23e42f1e17532093b55641
++ `multipart/form-data` adalah format unggahan berkas. Ia diurai menjadi sebuah `Multipart` berisi
++ `Part` bertipe. Setiap bagian memiliki disposisi, nama, nama berkas opsional, header, dan sebuah
++ stream untuk body-nya. Ia diurai secara inkremental, sehingga unggahan besar mengalir sebagai
++ stream, dan tidak menumpuk:
+
+% 2 1 0 16d408e13e77ed1d185f7bc80bb9b893
+
+% 0 1 0 0e6956689ca86bb907e71011b120d1f8
+
+% 0 1 0 013f756b8c0be6bc04aad87afbb7f5d0
+
+% 0 1 0 149eedf9604098e40fc1262ba5b345fd
+
+% 0 1 0 0e094f3c721d3a7a053c9c368fb8d81b
+
+% 0 1 0 1c947f0ea82a28150189a0750c4a528a
+
+% 0 1 0 0062953bbb1f3e801c0a847cc7dfe3b3
+
+% 0 1 0 168d0577a04c502c059b896748827a6e
+
+% 1 1 0 155f758363154deb00336ba8ae3ff8d2
+
+% 3 1 0 04fc446961c5476e1f7d5381e9b72205
+
+% 4 1 0 1c2704e72c1a2ab9012cb9c82081edfb
+
+% 5 1 0 1f13ed1a6973d8a012cc4a3ab8925b18
+
+% 0 1 0 09f648557232f1aa0a1e4d59e0b64e68
+
+% 1 1 0 06e217a3dbbef77310ee18a089a719aa
+
+@ 0 3 0 17f8390d4148c21a11a535a4ff9566fb
++ Body sebuah bagian dipinjamkan dari input, tanpa disalin. Ia harus dibaca, dengan
++ `part.read[Data]`, atau dengan `part.body()` untuk stream-nya, sebelum beralih ke bagian
++ berikutnya. Setelah itu, apa pun yang tersisa darinya telah dilewati, dan ia terbaca sebagai
++ kosong.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### Terkait
+
+@ 0 1 0 1768103b5d6459251ecc539cea7d8e59
++ - [Audio](audio.md), [citra](images.md), [interpolasi](interpolation.md) dan [OpenAPI](openapi.md)
++   menamai format-formatnya dengan tipe media.

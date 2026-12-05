@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 12b07e19a23cc3a90e9f3a30d1922b9f
++ Selesai bila: tidak ada koleksi di `lib/` yang mengekspos `apply` berindeks yang parsial, dan
++ setiap `while` yang tersisa adalah salah satu dari tiga bentuk yang direstui
++ [`doc/work/standards/loops.md`](../standards/loops.md), dengan komentar yang menyebutkan
++ invariannya. Nol secara harfiah bukanlah tujuannya: aritmetika indeks yang diturunkan dari data,
++ dan bagian internal kombinator itu sendiri, tetap berupa loop.

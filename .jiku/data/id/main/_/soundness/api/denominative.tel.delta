@@ -1,0 +1,78 @@
+jiku 2 language
+
+@ 0 8 0 19f1f2348237caeb0668b01373d739e2
++     Typeclass-typeclass yang membuat sebuah nilai dapat dihitung dan diindeks berada di sini:
++     `Countable` (`size`-nya, dan ordinal-ordinal yang diturunkan darinya: `gamut`, `extent`,
++     `limit`, `ult`, `pen`, `ant`), `Vacuiscible` (hanya kekosongan, `nil`, O(1) di mana saja),
++     `Applicable` (`contains` dan `access` berdasarkan indeks atau kunci, di balik `apply`, `at`,
++     `defines`, `confine` dan `pick` milik rudiments), `Definable` dan `Omissible` (`define` dan
++     `omit` yang copy-on-write), serta `Terminable` dan `Truncable` (`last` dan `lead`).
++     Instans-instansnya mencakup `Array[e]^{}` yang beku dan `Data`, `Sequence`, `Text`, `Set`,
++     `Map`, `Ledger`, `IndexedSeq` dari stdlib dan beberapa buffer mutabel — dan, di balik sebuah
++     pengakuan, `List` dan `Chain`.
+
+@ 0 10 0 17a761c86cd1faed02a6969a3b11394e
++     Pengakuan itu adalah gagasan ketiga. Sebuah operasi bersifat *disasimtotik* bila biayanya
++     tumbuh bersama data di luar subjeknya: `size` gratis pada `Sequence` tetapi berupa penelusuran
++     pada `List`, `last` pada `List` berjalan sampai ujungnya, `at` pada `List` berjalan dari
++     kepalanya, dan `size` pada `Chain` memaksa seluruh stream dan mungkin tidak pernah kembali.
++     Instans-instans semacam itu menerima tipe penanda polos pada posisi `using` —
++     `Dysasymptotic.LinearSize`, `LinearAccess`, `UnboundedSize`, `LinearScan` — dan sebuah berkas
++     memilih untuk ikut dengan mengimpor given yang sesuai dari paket `dysasymptotics` *dengan
++     namanya* (`import dysasymptotics.linearSize`; impor wildcard tidak membawa given ke dalam
++     cakupan), idealnya di dalam blok yang menerima biaya itu, dengan komentar yang menjelaskan
++     mengapa biaya itu dapat diterima. Setiap pengakuan dapat di-grep, dan `nil` tidak pernah
++     digerbangi. `.stdlib.length` yang menghindari gerbang menyembunyikan biayanya; bukalah
++     gerbangnya.
+
+@ 0 5 0 0fa05f6b249ab66306be13e7f9813c70
++ entry .nil   `xs.nil`: apakah sebuah nilai kosong, dalam O(1) untuk setiap bentuk
++     Atas `Vacuiscible`, yang di-extend oleh setiap `Countable`: `List`, `Chain`, `Set`, `Map`,
++     `Text`, array beku, `Option`, `StringBuilder`, … Tidak pernah digerbangi: kekosongan `List`
++     adalah satu uji pointer, sehingga `list.nil` tidak membutuhkan pengakuan sedangkan
++     `list.size` membutuhkannya, dan `!xs.nil` adalah idiom yang menggantikan `nonEmpty` dari
++     pustaka standar.
+
+@ 0 6 0 1b476f2ea0a6cb8204d0b9c330a18b55
++ entry .prefix   `xs.prefix(p)`: deretan awal terpanjang dari indeks yang memenuhi predikat, sebagai interval terkurung
++     `limit` dari hasilnya adalah indeks tempat berhenti, sehingga `xs.prefix(p)` menggantikan
++     loop `while i < size && p(i) do i += 1` yang pemanggilnya kemudian memotong atau melanjutkan
++     dari `i`. Bentuk dua argumen `xs.prefix(after)(p)` *memperpanjang* `after` dengan deretan
++     berikutnya — kumulatif, sehingga deretan kosong tidak dapat kehilangan jangkarnya (setiap
++     `Interval` kosong dinormalisasi ke posisi nol) dan limitnya selalu merupakan titik untuk
++     melanjutkan. Pemindaian bertahap terbaca sebagai tahap-tahap yang berurutan:
+
+@ 0 7 0 130a850a3ec6b8291a25b6a2fb1ac4c0
++ entry .Interval   rentang ordinal yang bersambung, dari ordinal awal sepanjang sejumlah posisi
++     `Interval` adalah tipe opaque `denominative.internal.Interval`, yang diekspor di sini:
++     `Ordinal` awal dan ukuran yang dikemas dalam satu `Long`, sehingga sebuah interval tidak
++     memerlukan alokasi. Ia ditulis `Ter thru Sen` (ujung inklusif), `Ter till Sen` (ujung
++     eksklusif) atau `Ter span 3` (awal dan ukuran), atau dibangun dari bilangan bulat dengan
++     `Interval.zerary(start, end)`, `Interval.sized(start, count)` dan `Interval.initial(size)`.
++     Interval kosong dinormalisasi ke posisi nol dengan ukuran nol, apa pun awal yang diminta.
+
+@ 0 5 0 12330ddf64c832621990640dbea2a90b
++       Maka instans typeclass dari operasi semacam itu menerima salah satu tipe penanda ini sebagai
++       parameter `using`, dan sebuah program memilih untuk ikut dengan mengimpor given yang sesuai
++       dari paket `dysasymptotics` dengan namanya. Semuanya penanda polos, bukan kapabilitas: tidak
++       membawa wewenang apa pun dan tidak membatasi apa pun selain resolusi, sehingga setiap
++       pengakuan atas biaya tersembunyi adalah impor yang dapat di-grep, idealnya bercakupan blok
++       dan diberi komentar.
+
+@ 0 1 0 075e5d2f370159a31381be5b20b7ff9e
++ entry .dysasymptotics   keempat pengakuan atas biaya tersembunyi, masing-masing sebuah given untuk diimpor dengan namanya
+
+@ 0 3 0 1724348b580e071c1aaf8e576bee20c2
++       Instans: `Sequence` (O(1) teramortisasi), `Text` dan `IndexedSeq` dari stdlib, tanpa
++       gerbang; `List` dan array beku di balik `dysasymptotics.linearSize`, karena masing-masing
++       menyalin seluruh strukturnya; dan `Chain` di balik `dysasymptotics.unboundedSize`.
+
+@ 0 8 0 1788e53e1da97d441776016e88b1c9a3
++   entry #lead   nilai tanpa elemen terakhirnya
++   entry .sequence   `Sequence` tanpa elemen terakhirnya, dalam O(1) teramortisasi
++   entry .text   `Text` tanpa `Char` terakhirnya
++   entry .indexedSeq   `IndexedSeq` stdlib tanpa elemen terakhirnya
++   entry .list   `List` tanpa elemen terakhirnya, menyalin tulang punggungnya; membutuhkan `dysasymptotics.linearSize`
++   entry .frozenArray   array beku baru yang satu slot lebih pendek; membutuhkan `dysasymptotics.linearSize` dan `ClassTag`
++       Array kosong dipotong menjadi array kosong.
++   entry .chain   `Chain` tanpa elemen terakhirnya; membutuhkan `dysasymptotics.unboundedSize`

@@ -1,0 +1,79 @@
+jiku 2 language
+
+@ 0 35 0 03261e84c62179100fb9660ef066d070
++   entry .int   mendekode `Int` dari teks desimal, membedakan yang tidak dapat diurai dari yang di luar jangkauan
++       Memerlukan `Tactic[Number.Error]`. Mengurai dengan `Numerals.int`, sehingga teksnya harus
++       berupa bilangan bulat dari digit desimal ASCII yang boleh bertanda, tanpa spasi di
++       sekitarnya. Teks yang bukan bilangan bulat memunculkan `Number.Error` dengan
++       `Reason.Unparseable`; bilangan bulat di luar jangkauan `Int` memunculkannya dengan
++       `Reason.OutOfRange`.
++   entry .byte   mendekode `Byte` dari teks desimal, membedakan yang tidak dapat diurai dari yang di luar jangkauan
++       Memerlukan `Tactic[Number.Error]`. Teks yang bukan bilangan bulat memunculkan
++       `Number.Error` dengan `Reason.Unparseable`; bilangan bulat di luar −128 hingga 127
++       memunculkannya dengan `Reason.OutOfRange`.
++   entry .short   mendekode `Short` dari teks desimal, membedakan yang tidak dapat diurai dari yang di luar jangkauan
++       Memerlukan `Tactic[Number.Error]`. Teks yang bukan bilangan bulat memunculkan
++       `Number.Error` dengan `Reason.Unparseable`; bilangan bulat di luar jangkauan `Short`
++       memunculkannya dengan `Reason.OutOfRange`.
++   entry .long   mendekode `Long` dari teks desimal, membedakan yang tidak dapat diurai dari yang di luar jangkauan
++       Memerlukan `Tactic[Number.Error]`; mengurai dengan `Numerals.long`. Teks yang bukan
++       bilangan bulat memunculkan `Number.Error` dengan `Reason.Unparseable`; bilangan bulat di
++       luar jangkauan `Long` memunculkannya dengan `Reason.OutOfRange`.
++   entry .memory   mendekode `Memory` dari angka desimal polos dalam byte, sebagaimana `Content-Length` HTTP ditulis
++       Memerlukan `Tactic[Number.Error]`, dan membaca angka seperti yang dilakukan `.long`,
++       sehingga `1024 bytes`, teks yang menjadi tampilan sebuah `Memory`, tidak dapat diurai.
++       Berada di sini alih-alih di objek pendamping `Memory`, yang ada di rudiments, di bawah
++       distillate.
++   entry .double   mendekode `Double` dari teks, memunculkan `Number.Error` jika tidak dapat diurai
++       Memerlukan `Tactic[Number.Error]`; mengurai dengan `Numerals.double`, sehingga eksponen,
++       `NaN`, dan `Infinity` diterima sebagaimana Java menerimanya.
++   entry .float   mendekode `Float` dari teks, memunculkan `Number.Error` jika tidak dapat diurai
++       Memerlukan `Tactic[Number.Error]`; mengurai dengan `Numerals.float`.
++   entry .char   mendekode `Char` dari teks yang tepat satu karakter, memunculkan `Character.Error`
++       Memerlukan `Tactic[Character.Error]`. Teks kosong, dan teks yang lebih dari satu
++       karakter, memunculkan `Character.Error`; karakter di luar Basic Multilingual Plane
++       terdiri dari dua `Char`, sehingga karakter itu juga ditolak.
++   entry .boolean   mendekode `Boolean` dari ejaan `Truth` mana pun dalam cakupan, dengan huruf besar atau kecil, memunculkan `Truth.Error`
++       Memerlukan `Tactic[Truth.Error]` dan mengumpulkan setiap `Truth` dalam cakupan
++       (`Every[Truth]`). Teks dipangkas dan diubah ke huruf kecil, lalu ditawarkan kepada setiap
++       ejaan secara bergiliran; teks yang tidak dikenali satu pun memunculkan `Truth.Error`.
++       `Truth.trueFalse`, dalam objek pendamping `Truth`, selalu berada dalam cakupan, dan setiap
++       given `truths` yang diimpor menambahkan sebuah ejaan di sampingnya alih-alih
++       menggantikannya.
+
+@ 0 1 0 03c90180411201a10743b73badbef784
++ entry .Character   rumah bagi `Character.Error`, yang dimunculkan ketika teks bukan satu karakter tunggal
+
+% 1 1 0 1af8a64f4a04c0cf14ad562b439b86b1
+
+@ 0 4 0 01d28ce6f514016f0fe05fcdc05bf1ae
++       Sebuah objek tanpa anggota selain tipe galatnya. Namanya diambil dari `java.lang.Character`,
++       dan menutupi objek itu di mana pun `distillate` atau `soundness` diimpor: anggota objek
++       tersebut yang menerima `Char` menjadi metode ekstensi pada `Char` di _Hieroglyph_, seperti
++       `char.letter`, `char.majuscule`, dan `char.highSurrogate`.
+
+% 0 1 0 1e66bd18ff8f4cd00d4f4620b0662892
+
+@ 0 1 0 0314aa9ea8cf3be003d3c1a61e009dbd
++   entry .Error   teks yang tidak dapat didekode sebagai `Char`
+
+% 1 1 0 019f76a401ace2e41e5f74354b3b8d05
+
+@ 0 2 0 008fb76b81dba337006b8e19a0d80dc4
++         Galat `↯/s.25.4`: _`text` is not a single character_. Dimunculkan oleh decoder `Char`
++         untuk teks kosong dan untuk teks yang lebih dari satu karakter.
+
+% 2 1 0 18bd6afd7f9aacd010d8d225e33599ea
+
+% 3 1 0 11a6dcb8ad29c32b106106b9b240c0eb
+
+% 4 1 0 1fb9b7fe1e9f72b21250b67ad8f0c1ea
+
+% 0 1 0 093dd729e9dc48ba1ee67a06b8370f09
+
+% 0 1 0 0ffe6f19cf9454fc1ff12505c53b25dd
+
+% 1 1 0 0a820dfab13051451a380b7cec7798f2
+
+@ 1 1 0 1f5a1d0965674a161ee6780b1157fc7a
++     entry #text   teks itu, sebagaimana diberikan

@@ -1,0 +1,74 @@
+jiku 2 language
+
+@ 0 4 0 03803174d42aa8e80044ffdd61f0c1d3
++     Tipe sel adalah `Textual` apa pun yang elemennya `Char`: `Text`, atau `Teletype` milik
++     escapade untuk warna dan gaya, dan dalam hal itu lebar sebuah sel adalah lebar yang
++     terlihat, bukan panjang kode escape-nya. Sebuah tabel bersifat `Printable`, sehingga
++     `Out.println(table)` menata letaknya pada lebar terminal itu sendiri.
+
+@ 0 12 0 0bc4ad6531ba57d71065344cda7f5809
++   entry .layout   butir-butir dalam kolom sebanyak yang muat dalam suatu lebar, satu baris teks per baris
++       `Columnation.layout(items, width, gap, uniform, downward, align)` memilih jumlah kolom
++       terbesar yang membuat konten setiap kolom muat berdampingan dengan yang lain, dengan
++       `gap` sel (dua secara bawaan) di antara kolom yang bertetangga. Kolom berlebar sama —
++       masing-masing selebar butir terlebar — diutamakan, tetapi tata letak dengan satu kolom
++       lebih banyak diterima bila butir-butir yang jatuh di suatu kolom kebetulan lebih
++       sempit; lebar sisa kemudian dibagikan kembali menuju kesetaraan, tanpa ada kolom yang
++       melebar melampaui butir terlebar. `uniform = true` hanya mempertimbangkan tata letak
++       berlebar sama; `downward = true` membaca butir-butir ke bawah setiap kolom, bukan
++       melintasi setiap baris; `align` memberi padding pada setiap sel dalam kolomnya, dan
++       baris yang rata kiri tidak membawa padding di belakang butir terakhirnya. Butir yang
++       lebih lebar daripada lebarnya tetap menempati satu kolom, dan tanpa butir tidak ada
++       baris teks. Memerlukan `Text is Measurable`.
+
+@ 0 8 0 119df01b853089d81e7dd29c2be2fd2f
++       `row is Tabulable[text]` adalah fungsi `#table()` yang mengembalikan
++       `Scaffold[row, text]` untuk tipe itu; `#tabulate` menerapkannya pada sebuah list. Objek
++       pendampingnya menurunkan instans untuk case class apa pun — satu kolom per field,
++       masing-masing berjudul nama field-nya yang dipisah dari camelCase dan dikapitalisasi
++       (`linesOfCode` menjadi `Lines Of Code`), kecuali `Table.Relabelling` untuk tipe itu
++       dalam cakupan menyatakan lain — dan menyediakan instans untuk `Int`, `Double` dan
++       `Text`, masing-masing satu kolom tanpa judul. Kolom sebuah field adalah scaffold
++       `Tabulable` milik tipe field itu sendiri, yang disesuaikan dengan rekaman melalui
++       `Column#contramap`, sehingga field bertipe case class pada gilirannya menyumbangkan
++       kolom-kolom tipe itu.
+
+@ 0 18 0 1391ec2024291f61066b81e5f2e7456f
++         Kelas yang dibangun oleh derivasi: `Tabulable[Text]` yang scaffold-nya adalah
++         kolom-kolom yang diberikan. Biasanya tidak disebut oleh pengguna; `conjunction`
++         membuatnya.
++     entry #table   scaffold dari kolom-kolom yang digabungkan
++   entry .conjunction   menurunkan instans untuk case class, satu kolom per field
++       `Tabulable` setiap field memberikan kolom-kolomnya, yang disesuaikan dengan rekaman dan
++       diberi judul ulang dari label field — melalui `Table.Relabelling[derivation]` bila ada
++       dalam cakupan, dan selain itu dipisah dari camelCase dan dikapitalisasi. Inilah yang
++       dipanggil oleh given `derived` yang diwarisi dari `ProductDerivation` milik wisteria,
++       sehingga case class tidak memerlukan anotasi untuk ditabulasi.
++   entry .int   `Int` sebagai satu kolom tanpa judul, rata kanan, dan dapat diruntuhkan
++       Kolom ini runtuh pada ambang `0.3`, sehingga sebuah angka tunggal adalah yang pertama
++       dibuang ketika rekaman dengan beberapa field dipersempit.
++   entry .double   `Double` sebagai satu kolom tanpa judul, rata kanan, dan dapat diruntuhkan
++       Memerlukan `Decimalizer` dalam cakupan, yang menentukan berapa banyak angka desimal yang
++       ditampilkan.
++   entry .text   `Text` sebagai satu kolom paragraf tanpa judul dan rata kiri
++   entry #table   scaffold untuk tipe itu
++   entry #tabulate   scaffold yang diterapkan pada list berisi tipe itu: sebuah `Tabulation`
++       Scaffold dibangun sekali, secara malas, dan dipakai ulang untuk setiap pemanggilan.
+
+@ 0 5 0 131f2d81332665ae1dcdeecc926de71c
++         `Relabelling[target]` adalah fungsi `#relabelling()` dari nama field ke judul yang
++         diinginkan sebagai gantinya, yang dirujuk oleh `Tabulable` turunan untuk `target`:
++         field yang disebut dalam map mengambil judul hasil pemetaan, dan field lain mengambil
++         namanya yang dipisah dari camelCase dan dikapitalisasi. Given dalam cakupan pada titik
++         derivasi sudah cukup; trait ini kovarian pada target-nya, sehingga relabelling untuk
++         sebuah supertipe berlaku bagi subtipe-subtipenya.
+
+@ 0 7 0 103b66d6b4da2aa31ad57c744aaa45dc
++       `Attenuation` dipanggil oleh `Layout.solve` dengan lebar minimum yang dibutuhkan tabel
++       dan lebar yang tersedia, bila yang pertama melampaui yang kedua bahkan setelah setiap
++       kolom yang dapat diruntuhkan dibuang. Ini adalah kebijakan, bukan perilaku yang
++       ditetapkan oleh pustaka: laporan yang ditulis ke berkas, tempat tak seorang pun akan
++       melihat bahwa kolom-kolomnya rusak, menginginkan kegagalan; tampilan interaktif, tempat
++       pengguna dapat melebarkan jendela, menginginkan renderingnya. Kedua kebijakan itu adalah
++       given dalam paket `columnAttenuation`, yang diimpor berdasarkan nama; setiap `grid`,
++       `layout`, `extend` dan `resize` memerlukan salah satunya dalam cakupan.

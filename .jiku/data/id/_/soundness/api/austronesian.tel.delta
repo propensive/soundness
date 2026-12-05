@@ -1,0 +1,297 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0b8b49a2a021ff5308fb7ad72870f54a
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0777a2b74520db161c5f6349cba9564f
++ info   nilai Scala apa pun sebagai `Pojo` yang netral terhadap classloader, berisi boks JDK, string, dan array objek, serta sebaliknya
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 141bf02df385acdb167edce4b922978f
++     _Austronesian_ membawa nilai terstruktur melintasi batas yang tidak dapat dilintasi oleh
++     kelasnya — ke classloader lain, proses lain, atau komputasi staging — dengan mengodekannya
++     sebagai `Pojo`: pohon yang dibangun hanya dari tipe-tipe yang dimiliki bersama oleh setiap
++     konteks JVM, yaitu `String`, primitif yang di-boxing, dan `Array[Object]`. Sebuah product
++     menjadi array dari field-field-nya, sebuah varian menjadi pasangan label dan payload-nya,
++     sebuah koleksi menjadi array dari elemen-elemennya, dan sebuah primitif menjadi dirinya
++     sendiri yang di-boxing. Sisi penerima mendekode terhadap tipe yang diharapkannya, dengan
++     menurunkan codec yang sama dari definisi yang sama, sehingga tidak ada skema yang ikut
++     berpindah bersama datanya.
+
+% 2 1 0 188018541f603ff71814814a19c1e096
+
+% 3 1 0 16775ca7822ece2d1b36e60ee9d0d64f
+
+% 5 1 0 1a0100dae1099ef11d5c5f7084e373ef
+
+% 6 1 0 15d8024e78fdc98d046e3d3f4c83f7ee
+
+% 0 1 0 0a9d721800c0303a1124f1a6a61fafe4
+
+% 0 1 0 19e511027bb6bcd114b5d3c96485b2e1
+
+% 0 1 0 1274fd6ab6d6f571092aa9021a5a8b01
+
+% 1 1 0 0fdd80e794b4ca2a0cc29985677f6929
+
+@ 0 1 0 1508dc7eb8394cc2130421bb041918ec
++     Konversinya tumbuh mengikuti struktur nilai, satu lapisan tipe pada satu waktu:
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 1 1 0 0a47f914ed53260906bd03717b3d64ff
+
+@ 0 1 0 06c421a1d9dd28ff0bc45a2dee320aec
++       label Primitif adalah bentuk boxed-nya sendiri
+
+% 1 1 0 095c9ddeec80fe7e0004ce16cefe8c23
+
+% 0 1 0 06bef61e13d27143083d080dcf34003d
+
+% 1 1 0 0cc745d0e45c385601c2b5c5e12144f6
+
+@ 0 1 0 0b554eff0938c97d0fed9157561912b9
++       label Produk adalah array dari field-field-nya
+
+% 1 1 0 14bebd8224a2492a1670ac01c454fcb5
+
+% 0 1 0 06abab8ecfa0276c147810ce479657ab
+
+% 1 1 0 078796ddd7f094361b54fa443008b2b5
+
+@ 0 1 0 042919cc89c1a4de053395f59e24ffd5
++       label Koleksi adalah array dari elemen-elemennya
+
+% 1 1 0 05895d6f448923311a6cbfc16045d829
+
+% 0 1 0 09ef87b5a43b6db4076ed5d3e8262699
+
+% 1 1 0 0ce951b38061b8d115241fce742965f9
+
+@ 0 1 0 0353167e8921610f141570c3f600638a
++       label Varian adalah pasangan label dan payload-nya
+
+% 1 1 0 12f869f9b87fd5911d6d2f63ea9b3d87
+
+% 0 1 0 03fd9757e0fb00b30a13f4333b10d00d
+
+% 0 1 0 093c7f35ae5bf57906d60a81463d334b
+
+% 0 1 0 1508fe5f66fc060200f1c3832efdfd5f
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 6 0 0a6f94ca3a7778ee0b0a36a910a4c50b
++     Pengodean dilakukan dengan `pojo`, yang tersedia untuk tipe apa pun yang `Encodable in Pojo`:
++     tipe-tipe primitif, `Text` dan `String`, koleksi berisi elemen yang dapat dikodekan, dan —
++     diderivasi melalui wisteria — produk atau sum apa pun yang bagian-bagiannya dapat dikodekan.
++     Dekode dilakukan dengan `as[T]` pada sebuah `Pojo`, dan memunculkan `Pojo.Error` bila
++     bentuknya tidak cocok, sehingga memerlukan `Tactic[Pojo.Error]` (misalnya di bawah `safely`
++     atau `unsafely`). Tipe yang rekursif melalui sebuah koleksi, seperti
++     `case class Tree(value: Text, children: List[Tree])`, juga dapat diderivasi.
+
+@ 0 3 0 11fb6c16f529f34506e9ec8fc5e190ee
++     Pustaka ini memiliki satu set sumber, `austronesian.core`, dan merupakan lapisan transport
++     di bawah eksekusi remote milik staging. `Pojo` dan `pojo` diekspor ke payung `soundness`;
++     setiap codec berada di objek pendamping `Pojo`, dalam cakupan implisit, sehingga tidak ada
++     hal lain yang perlu diimpor.
+
+% 0 1 0 1adca7ac254a1e4d197463810dfe6bfd
+
+% 0 1 0 18b010adecf2d36b00c9efaaef182475
+
+% 0 1 0 1004f83506a2be8513a8e6193b2524a3
+
+@ 0 7 0 17ad49125159ebeb1ab7de4faf2c0fd7
++ entry .Pojo   nilai sebagai pohon yang hanya terdiri dari tipe JDK: string, primitif boxed, dan array objek
++     `Pojo` adalah tipe opaque `austronesian.internal.Pojo`, yang diekspor di sini. Tipe ini
++     adalah subtipe dari `Object` yang tipe dasarnya merupakan union dari `Array[Object]`,
++     `String`, `java.lang.Boolean`, `java.lang.Byte`, `java.lang.Character`, `java.lang.Short`,
++     `java.lang.Integer`, `java.lang.Long`, `java.lang.Float`, dan `java.lang.Double`, sehingga
++     sebuah `Pojo` tidak dapat dikacaukan dengan objek sembarang dan bermakna bagi classloader
++     mana pun, karena semua kelas tersebut berasal dari JDK.
+
+% 2 1 0 0f9d54d275152d5b1f6cf3bd7bbe69a9
+
+% 3 1 0 02586693b75929261e6a5303a27390ee
+
+% 5 1 0 1db9f8795e532fa50a64853de3e79a8d
+
+% 0 1 0 198e3f863f2dc39113e463a46e16bca9
+
+% 0 1 0 1c59eed13d307024020a292d4dad51c7
+
+% 1 1 0 0e8bf5d7aa452d681bef27d4f83af1d3
+
+@ 0 2 0 1efaddaeb6b8770e1fe54ef7a9abbe09
++     Sebuah nilai menjadi `Pojo` dengan ekstensi `pojo`, dan dibaca kembali dengan `as[T]`, yang
++     memunculkan `Pojo.Error` bila bentuknya tidak cocok. Pengodean setiap jenis nilai:
+
+@ 0 8 0 1c925d699d3e72980eef76b20b9934f0
++     - `Text` dan `String` menjadi `String`, sedangkan `Int`, `Long`, `Float`, `Double`, `Char`,
++       `Boolean`, dan `Byte` menjadi bentuk boxed-nya.
++     - Koleksi (sembarang `Iterable`, atau `List`, `Set`, atau `Sequence`) menjadi
++       `Array[Object]` berisi pengodean elemen-elemennya.
++     - Produk (case class) menjadi `Array[Object]` berisi pengodean field-field-nya, sesuai
++       urutan deklarasi.
++     - Sum (sealed trait atau enum) menjadi array dua elemen berisi label varian dan pengodean
++       varian itu sendiri: `Array("Green", Array())` untuk case enum tanpa parameter.
+
+@ 0 3 0 067dc01b19b6f01007b3cbe1d8dbd4e2
++     Dua `Pojo` dibandingkan secara struktural dengan `===` milik probably, melalui instans
++     `Checkable` milik `Pojo`, yang membandingkan array elemen demi elemen, sedangkan `==` akan
++     membandingkan identitasnya. `Pojo(value)` membungkus nilai dari salah satu tipe JDK yang
++     diizinkan secara langsung.
+
+@ 0 4 0 11c6237fc5d1e16602911bb170191ce8
++ entry .pojo   mengodekan nilai sebagai `Pojo` yang netral terhadap classloader
++     Ekstensi inline pada nilai apa pun yang `Encodable in Pojo`: tipe-tipe primitif, `Text`,
++     `String`, koleksi berisi elemen yang dapat dikodekan, serta case class, enum, atau sealed
++     trait apa pun yang bagian-bagiannya dapat dikodekan, yang codec-nya diderivasi. Pengodean
++     tidak dapat gagal.
+
+% 2 1 0 0488f251d41cad9c190cbb03dbb61c7c
+
+% 3 1 0 1b327b9b259d79fe0ce40f5657984223
+
+% 5 1 0 0f1b74118896b3681416a627100cbc20
+
+% 6 1 0 0b30a8374550b0d7074d38b49cf9b5ee
+
+% 0 1 0 09158d9ff4ad2d600fc2032c3130fff5
+
+% 0 1 0 1b0b194ad7ed583e048bdab05e61f9c7
+
+% 1 1 0 138b640fa8be4b591b87ee6175bbca5f
+
+@ 0 1 0 1f826888a0b0848b050fc873b3cc43ea
++ entry .internal   tipe opaque `Pojo`, objek pendampingnya yang berisi codec, dan galatnya
+
+% 1 1 0 07f40d269969e960059ee8212f77502a
+
+% 2 1 0 14400b5444cccf540f0dec9bbc9b5799
+
+@ 0 4 0 0d356b7ed72d2eff0f666c27f6caa2f4
++       Bukan untuk penggunaan langsung: objek ini memuat definisi opaque `Pojo`, yang diekspor ke
++       paket `austronesian` dan ke payung `soundness`. Objek pendampingnya memuat setiap codec,
++       sehingga codec-codec itu berada dalam cakupan implisit di mana pun `Pojo` berada.
++   entry .Pojo   nilai sebagai pohon yang hanya terdiri dari tipe JDK; lihat `austronesian.Pojo`
+
+% 1 1 0 0df7ec30377845d812fcfbed36b0223c
+
+@ 0 49 0 0c740d05b3d5e95a08b4817cc9428ab5
++         Tipe opaque `Pojo <: Object`, beserta objek pendamping yang memuat konstruksinya, instans
++         `Encodable` dan `Decodable` untuk tipe primitif dan koleksi, ekstensi dekode `as`, serta
++         `Pojo.Error`. Instans terderivasi untuk produk dan sum, serta instans `Checkable`,
++         diwarisi dari `Pojo2`.
++     entry .apply   membungkus string, primitif boxed, atau array objek sebagai `Pojo`
++         Menerima nilai dari salah satu tipe JDK yang diizinkan oleh `Pojo`, dan
++         mengembalikannya tanpa perubahan sebagai `Pojo`. Metode ini tidak memeriksa elemen
++         array, yang semestinya juga berupa `Pojo`.
++     entry .text      mengodekan `Text` sebagai `String`-nya
++     entry .string    mengodekan `String` sebagai dirinya sendiri
++     entry .int       mengodekan `Int` sebagai `java.lang.Integer`
++     entry .long      mengodekan `Long` sebagai `java.lang.Long`
++     entry .float     mengodekan `Float` sebagai `java.lang.Float`
++     entry .double    mengodekan `Double` sebagai `java.lang.Double`
++     entry .char      mengodekan `Char` sebagai `java.lang.Character`
++     entry .boolean   mengodekan `Boolean` sebagai `java.lang.Boolean`
++     entry .byte      mengodekan `Byte` sebagai `java.lang.Byte`
++     entry .list   mengodekan koleksi `Iterable` apa pun berisi elemen yang dapat dikodekan sebagai array objek
++         Untuk `collection[element]` apa pun yang `collection`-nya merupakan subtipe dari
++         `Iterable` milik pustaka standar dan yang elemennya `Encodable in Pojo`.
++     entry .listEncodable     mengodekan `List` Soundness berisi elemen yang dapat dikodekan sebagai array objek
++     entry .setEncodable      mengodekan `Set` Soundness berisi elemen yang dapat dikodekan sebagai array objek
++     entry .seriesEncodable   mengodekan `Sequence` Soundness berisi elemen yang dapat dikodekan sebagai array objek
++         Koleksi milik Soundness sendiri bersifat opaque dan tidak sesuai dengan `Iterable`,
++         sehingga masing-masing memiliki instansnya sendiri, yang berbagi implementasi `.list`.
++     entry .text2      mendekode `Text` dari `Pojo` yang memuat `String`
++     entry .string2    mendekode `String` dari `Pojo`
++     entry .int2       mendekode `Int` dari `Pojo` yang memuat `java.lang.Integer`
++     entry .long2      mendekode `Long` dari `Pojo` yang memuat `java.lang.Long`
++     entry .float2     mendekode `Float` dari `Pojo` yang memuat `java.lang.Float`
++     entry .double2    mendekode `Double` dari `Pojo` yang memuat `java.lang.Double`
++     entry .char2      mendekode `Char` dari `Pojo` yang memuat `java.lang.Character`
++     entry .boolean2   mendekode `Boolean` dari `Pojo` yang memuat `java.lang.Boolean`
++         Dekoder ini, seperti dekoder primitif lainnya, melakukan cast tanpa pemeriksaan, sehingga
++         `Pojo` bertipe lain gagal dengan `ClassCastException`, bukan `Pojo.Error`; hanya bentuk
++         array yang diperiksa.
++     entry .collection   mendekode koleksi `Iterable` dari array objek, elemen demi elemen
++         Untuk `collection[element]` standar apa pun yang memiliki `Factory`, dan memerlukan
++         `Tactic[Pojo.Error]` saat instansnya di-resolve; `Pojo` yang bukan array memunculkan
++         `Pojo.Error`. Dekoder elemen diterima secara by-name, sehingga tipe yang rekursif
++         melalui sebuah koleksi, seperti `case class Tree(value: Text, children: List[Tree])`,
++         dapat diderivasi.
++     entry .listDecodable     mendekode `List` Soundness dari array objek, dan memunculkan `Pojo.Error` bila bukan
++     entry .setDecodable      mendekode `Set` Soundness dari array objek, dan memunculkan `Pojo.Error` bila bukan
++     entry .seriesDecodable   mendekode `Sequence` Soundness dari array objek, dan memunculkan `Pojo.Error` bila bukan
++         Memerlukan `Tactic[Pojo.Error]` dalam cakupan saat di-resolve, dan menerima dekoder
++         elemen secara by-name, seperti `.collection`, sehingga tipe rekursif dapat diderivasi.
++     entry .as   mendekode `Pojo` sebagai tipe pilihan pemanggil
++         Ekstensi inline pada `Pojo`, untuk tipe apa pun yang `Decodable in Pojo`. Dekoder
++         produk atau sum memunculkan `Pojo.Error` bila bentuknya tidak cocok, dan label varian
++         yang tidak dikenal memunculkan `Variant.Error` milik distillate; diperlukan
++         `Tactic[Pojo.Error]` dalam cakupan.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 1731d71fd50a08aa19421f43a32417dc
+
+% 0 1 0 1c788b8f2be2eb850fdb78d13387d9b9
+
+% 0 1 0 160554dd3e526e051ae3577c4a1522b4
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 1 0 14f76c861c5c3a5007c5ee4f911c310c
++     entry .Error   dimunculkan ketika sebuah `Pojo` tidak memiliki bentuk tipe yang menjadi target dekodenya
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 5 0 05e576a53bccfaa7127008e04b449840
++           Galat `↯/s.120.1`: _could not deserialize from Java POJO types_. Dimunculkan oleh `as`
++           ketika yang diharapkan adalah produk atau koleksi dan `Pojo`-nya bukan array, atau
++           yang diharapkan adalah sum dan nilai itu bukan array dua elemen berisi label dan
++           payload. Biasanya ini berarti kedua sisi sebuah batas tidak sepakat tentang definisi
++           tipe tersebut.
++   entry .Pojo2   instans berprioritas lebih rendah dari objek pendamping `Pojo`: codec terderivasi dan `Checkable`
+
+% 1 1 0 06dfbb37706613b414492d5ad3c6fe6b
+
+@ 0 10 0 1466c37f3f9f7890135c303b255b94e1
++         Trait yang di-extend oleh objek pendamping `Pojo`, sehingga given-given-nya berada dalam
++         cakupan implisit di mana pun `Pojo` berada, dengan prioritas lebih rendah daripada
++         given milik objek pendamping itu sendiri.
++     entry #checkable   membandingkan dua `Pojo` secara struktural, untuk `===` milik probably
++         Dua array setara bila panjangnya sama dan elemen-elemennya setara, dibandingkan secara
++         rekursif; selain itu dibandingkan dengan `==`.
++     entry #encodable   menderivasi `Encodable in Pojo` untuk produk atau sum apa pun, melalui wisteria
++         Produk dikodekan sebagai array field-field-nya, sum sebagai pasangan label variannya
++         dan pengodeannya.
++     entry #decodable   menderivasi `Decodable in Pojo` untuk produk atau sum apa pun, melalui wisteria
++         Kebalikan dari `#encodable`, yang memunculkan `Pojo.Error` bila bentuknya tidak cocok.
+
+@ 0 1 0 1cf67f7da9dc511813a5ccc48b8f664e
++ entry .protointernal   derivasi wisteria di balik codec terderivasi milik `Pojo`
+
+% 1 1 0 00871abd95ff6d7f1267f1e7c4080d65
+
+% 2 1 0 117961863f3af50d0cd5a1b1c23114f5
+
+@ 0 7 0 06590ea98e02722f04c9360a56eb91e8
++       Bukan untuk penggunaan langsung: derivasi-derivasi yang dipanggil oleh `Pojo2.encodable`
++       dan `Pojo2.decodable`.
++   entry .EncodableDerivation   menderivasi `Encodable in Pojo` untuk produk dan sum
++     entry .conjunction   produk sebagai array berisi pengodean field-field-nya
++     entry .disjunction   sum sebagai array dua elemen berisi label dan pengodean variannya
++   entry .DecodableDerivation   menderivasi `Decodable in Pojo` untuk produk dan sum
++     entry .conjunction   produk dari array field-field-nya, yang memunculkan `Pojo.Error` untuk bentuk lain
++     entry .disjunction   sum dari pasangan label dan payload, yang memunculkan `Pojo.Error` untuk bentuk lain

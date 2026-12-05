@@ -1,0 +1,302 @@
+jiku 2 language
+
+@ 0 1 0 044852d4c8c8b653044b520faf5e7181
++ ## Classpath
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Tentang
+
+@ 0 2 0 19fdab46411282e20bcb4f4f57d6454a
++ [Classpath](https://en.wikipedia.org/wiki/Classpath) JVM dan
++ [classloader](https://en.wikipedia.org/wiki/Java_Classloader)-nya direpresentasikan sebagai nilai.
+
+@ 0 3 0 0e0ad309a1aaf9cb0150d74ea0258eb2
++ Sumber daya yang dibundel di classpath dibaca melalui referensi yang diperiksa oleh kompiler.
++ Sebuah classpath adalah list [imutabel][immutable] dari entri-entrinya, yaitu direktori, berkas
++ JAR, dan runtime Java, dan list itu dapat diperiksa. Sebuah blok kode dapat dijalankan di bawah
++ classloader yang dipilih.
+
+@ 0 1 0 0733ffea3bf9da1f1a0dcf06843dbc3f
++ ### Tentang classpath
+
+@ 0 5 0 1416a91ae24919e3166acd1d42905a3a
++ Program yang meminta berkas data yang dibundel, seperti templat, tabel pencarian, atau ikon,
++ bertanya kepada classpath, yang mencari di direktori dan arsip yang digunakan saat program
++ diluncurkan. API Java untuk keperluan ini mengembalikan `null` ketika sebuah sumber daya tidak
++ ada, menyerahkan `InputStream` mentah, dan mengekspos hierarki classloader sebagai keadaan mutabel
++ yang dibagi antar-thread. Tidak satu pun darinya bertipe. Sumber daya yang hilang baru ketahuan
++ ketika `null` itu didereferensi.
+
+@ 0 5 0 1a7a76f9a4e123b218edfa603a8f5a87
++ Di sini sumber daya classpath adalah sebuah [path](paths.md) seperti path lainnya, dan dibaca
++ dengan `read` yang sama seperti sebuah berkas. Sebuah classpath adalah nilai imutabel yang
++ entri-entrinya dapat didaftar. Sebuah classloader dipilih secara eksplisit, sebagai
++ [nilai kontekstual][contextual value], dan tidak diraih secara implisit. Entri dan classloader
++ bertipe memberikan [signature jujur](../../philosophy/honest-signatures.md) kepada bagian JVM yang
++ biasanya tidak memilikinya.
+
+@ 0 3 0 060498e946852ecc0a90dcf7477e7e3b
++ Semuanya berasal dari paket `soundness`. Impor-impor lainnya memilih sebuah classloader, sebuah
++ [strategi](errors.md#choosing-a-strategy) untuk galat, dan akses ke properti sistem, serta
++ memungkinkan contoh-contoh mencetak hasilnya:
+
+% 2 1 0 12576e583010dd7005c3bee03121485f
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 1c6ebcc10acd18391d9e394993a97f61
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 049ee78ccae9490c10df891508d8f166
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 2 0 1a2701486634ce3b1d2fda2bbdd8d1de
++ Sebagian besar contoh di halaman ini bergantung pada mesin yang menjalankannya, sehingga contoh
++ tersebut dikompilasi tetapi tidak dijalankan.
+
+@ 0 1 0 1129ecc617dc946b192cd5424fc1fb30
++ ### Membaca sumber daya
+
+@ 0 4 0 02df45c0252928fc10fa3d3ac2d30547
++ [Interpolator][interpolator] `cp"…"` menamai sebuah sumber daya di classpath, dan memeriksa
++ referensinya saat kode dikompilasi. Hasilnya adalah sebuah `Resource`, yang dibaca seperti sumber
++ lainnya: sebagai byte mentah, sebagai teks, atau sebagai nilai hasil penguraian. Pustaka Scala ada
++ di setiap classpath, sehingga salah satu kelasnya menjadi sumber daya yang selalu ada:
+
+% 2 1 0 1eeda4de8ea6aa5f0bd15c77404f41dd
+
+% 0 1 0 17c9b532826d3b7a1a20472d2ac68a8f
+
+% 1 1 0 0158fc555cc1ccdf1d8542282f3370ba
+
+@ 0 2 0 184887244419d4b011c1d9eda446d850
++ Sumber daya di-resolve terhadap classloader yang ada dalam cakupan, sehingga pembacaannya tidak
++ memerlukan handle yang diteruskan secara manual. Path sumber daya juga dapat dibangun dari teks
++ pada [waktu eksekusi][runtime], dengan mendekodenya:
+
+% 2 1 0 111f155d4b43aa2e0e8cbcadde274b25
+
+% 0 1 0 06554551a7f4041d11fdbba2f0af049f
+
+% 1 1 0 1900a8f7662808ff148667493570b4ab
+
+@ 0 2 0 031b913a8bbc20661bd0e150a7d228c4
++ Pemeriksaan pada waktu kompilasi dilakukan terhadap classpath kompiler. Referensi ke sumber daya
++ yang tidak ada merupakan galat kompilasi:
+
+% 2 1 0 196e1bdce2e9038f0e39689b06e68f6f
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 0 1 0 036507956a3da5f908cf31ec98bf4ed3
+
+% 1 1 0 07f2b8311cc534e60b2b7413314b03b3
+
+% 0 1 0 10d5c94e6150ee1312ecdf946033bf47
+
+% 1 1 0 12d441b353a75f2c1d8ce0de67f7db3f
+
+@ 0 2 0 108c68ae0eeadd20168626f5b7e378d2
++ Path classpath juga bersifat *substantiable*. Keberadaannya dapat diuji pada waktu eksekusi
++ sebelum dibaca, sehingga program dapat memeriksa sumber daya opsional alih-alih menangani
++ kegagalan.
+
+@ 0 1 0 0ed4d01721f47d360fd852cd5b830b00
++ ### Memilih classloader
+
+@ 0 4 0 040a699060efc4f8047f82aa4c17f305
++ Referensi sumber daya menamai sebuah path, bukan sebuah benda. Dua classloader dapat me-resolve
++ path yang sama ke sumber daya yang berbeda, atau salah satunya dapat me-resolve-nya ke ketiadaan
++ sama sekali. Pilihan itu tidak dapat tersirat dalam referensinya, dan berasal dari konteks tempat
++ sumber daya itu dibaca. `given Classloader` dalam cakupan yang memutuskan, dan ia dipilih melalui
++ impor:
+
+% 2 1 0 197ba2d4b1e8585d09169a490887b09f
+
+% 0 1 0 1f8ced20858dc90d10be2e346d15aee1
+
+% 1 1 0 1ba4c7cb7544bfd613c33004095a9d73
+
+% 0 1 0 1dca8f5a278525620f22995291834708
+
+% 1 1 0 061dd84fb952cd760b92ce69cda8ca68
+
+@ 0 1 0 179718e7cc73b21f0c3a8863a7effea7
++ Paket `classloaders` memuat pilihan-pilihan standar:
+
+% 2 1 0 1cde4b6910e75510032000f693131bc1
+
+% 0 1 0 1ca77613e7a1c24100f8bf0c68a101b5
+
+@ 0 5 0 1986545eda1182d20907ae0eba332739
++ column  Me-resolve melalui
++ row  `threadContextClassloader`  classloader konteks milik thread saat ini, yang cocok untuk sebagian besar aplikasi
++ row  `systemClassloader`  classloader sistem JVM
++ row  `platformClassloader`  classloader platform JVM
++ row  `scalaClassloader`  classloader yang memuat pustaka Scala
+
+% 1 1 0 158fc6db6a75fe1f0921e4b5bc705e16
+
+@ 0 1 0 1fd91bd96ca640581e3c0b23ccf49178
++ ### Memeriksa classpath
+
+@ 0 3 0 11b82f10368f43261cdc8368bb43a69b
++ Sebuah `LocalClasspath` adalah classpath sebagai list entri. Classpath program yang sedang berjalan
++ adalah nilai properti `java.class.path`, yang didekode menjadi salah satunya. Membaca properti itu
++ memerlukan `System` dalam cakupan, yang telah diimpor di atas:
+
+% 2 1 0 026d85496417416a0d51592847c4b5f6
+
+% 0 1 0 0cd3b307b85d5d170406c423c30f24b4
+
+% 1 1 0 027ee494ff156fe814be540fbece62ef
+
+@ 0 1 0 082c3e4d744f391f03e036e24226ea80
++ `entries`-nya bertipe, sebagai salah satu dari empat jenis `Classpath.Entry`:
+
+% 2 1 0 1c18bb0de3f8dbc90d64daf281922c2b
+
+@ 0 8 0 082ac8d483bf0df91aa5091a1ce9e1f5
++ column  Entri
++ column  Merepresentasikan
++ column  `path`-nya
++ column  Dari `classify`
++ row  `Directory(path)`  direktori berisi kelas dan sumber daya  direktori itu  sebuah direktori, atau path yang belum ada
++ row  `Jar(path)`  sebuah arsip  berkas arsip itu  berkas yang diakhiri dengan trailer arsip ZIP
++ row  `Url(url)`  lokasi remote  `Unset`  tidak pernah
++ row  `JavaRuntime`  kelas-kelas milik JDK sendiri  `Unset`  tidak pernah
+
+% 1 1 0 0d347a2ad23e8f370ef04f3b47e6a345
+
+@ 0 2 0 1d585ae863c7d30c0ac8ab955dbdbbc5
++ Entri-entri classpath *lokal* diketahui bukan URL, sehingga pencocokan atasnya tidak perlu
++ menangani case tersebut:
+
+% 2 1 0 0521b6e831c478bd1768131fb1c1f531
+
+% 0 1 0 0c7d26c1528fd15d02a36297d1e14767
+
+% 0 1 0 1a16b09eba901cbf07d5c28fcc3f05d7
+
+% 0 1 0 1fc31d78fd6e31561075bd6fda1fe629
+
+% 0 1 0 1c2f031eff7dcbd41bdc26b57a257c39
+
+% 1 1 0 14faaeb8ab9bdede076e1dc48418d589
+
+@ 0 4 0 06efb10d41b76dbd0f67271eeea546a0
++ Sebuah entri diklasifikasikan berdasarkan apa yang ada di disk, bukan berdasarkan namanya.
++ `Classpath.Entry.classify(path)` menjadikan path yang tidak ada sebagai `Directory`, karena path
++ itu mungkin menjadi direktori. Ia menjadikan berkas yang diakhiri dengan trailer ZIP sebagai
++ `Jar`, dan itulah executable sebuah peluncur dengan prefiks shebang, meskipun namanya tidak
++ berakhiran `jar`. Ia memunculkan `Io.Error` untuk berkas lainnya.
+
+@ 0 3 0 1ae82214b8d8c4b41c2cac6174d18f78
++ `LocalClasspath.running` adalah classpath yang benar-benar digunakan untuk memuat proses yang
++ sedang berjalan: entri-entri sebuah `URLClassLoader`, lalu entri-entri induknya, lalu
++ `java.class.path`, secara berurutan dan masing-masing sekali. Tool yang mengompilasi atau memuat
++ kode terhadap dirinya sendiri memerlukan ini:
+
+% 2 1 0 1288708b859555401e2b05075c970c5f
+
+% 0 1 0 16dc30250898bc2409d813344f20c8e0
+
+% 0 1 0 016b9edbc485bb8c0a2a61070f5d76a0
+
+% 0 1 0 0b5d58a3fc847b18154564de0ffb4f9a
+
+% 1 1 0 1b9cf1ad15dd939d0a992588f4eb10a2
+
+@ 0 1 0 10e9dc441967f411156500b16118eb13
++ ### Memuat layanan
+
+@ 0 3 0 1365fb497a9ea68302883a50e3899d1f
++ Mekanisme [penyedia layanan](https://en.wikipedia.org/wiki/Service_provider_interface) JVM
++ menemukan implementasi sebuah antarmuka yang dideklarasikan di classpath. `services`
++ mengembalikannya, dengan tipe layanan tersebut:
+
+% 2 1 0 1b02c4a280dc0b3814d5c3c3805f8d15
+
+% 0 1 0 1adb0437e185ecbb0b55d65576eca721
+
+% 1 1 0 07d40b62512ee3ef0d096c6fecb2e349
+
+@ 0 1 0 148359fe13cec8bd13e93eac7a0210f4
++ ### Membangun classloader
+
+@ 0 6 0 1d66c056eb6ee87402ad2a94f0a8fbb3
++ Sebuah classpath membangun classloader di atas induk yang dipilih, yaitu loader platform kecuali
++ ada induk lain yang diberikan. *Delegasi* loader tersebut menentukan pihak mana yang menang ketika
++ loader itu dan induknya sama-sama menawarkan kelas dengan nama yang sama, dan delegasi ini selalu
++ dinyatakan secara eksplisit. `Deferential` adalah urutan JVM yang biasa, yang mengalah kepada
++ induk, sehingga berbagi kelas-kelas induk dengan kode yang dimuat. `Preferential` mengutamakan
++ entri-entri classpath itu sendiri, yang mengisolasi versi pustaka milik sebuah plugin dari versi
++ milik host-nya:
+
+% 2 1 0 133d11598ff2ce670029e59b0c2443db
+
+% 0 1 0 1d277d6a58b7e76e1cde4e092027ff08
+
+% 0 1 0 0e7f9bc9f96eb1ce0b48051dba44c98b
+
+% 0 1 0 17ddd2261b4e854b066cffb3d51c1f1a
+
+% 0 1 0 16267cd8d89ecef11f8b2c3fb7f795f0
+
+% 1 1 0 08e1415f1790c6c2113a110842275481
+
+@ 0 2 0 18be3087d7a432820831ae11b749fb50
++ Di sini plugin melihat kontrak yang menjadi acuan penulisannya melalui induknya, sementara semua
++ hal lain yang dibundelnya adalah miliknya sendiri.
+
+@ 0 2 0 025f5385eb7641081c4b0d107f4dbb7b
++ Sebuah sumber daya dibaca langsung dari sebuah loader, berdasarkan path-nya. Hasilnya adalah
++ nilai [opsional][optional] yang tidak menahan apa pun, sehingga pembacaannya dapat berada di dalam
++ blok `safely`:
+
+% 2 1 0 02dfd8afcfa49a37041e087bf52c0bb5
+
+% 0 1 0 1370ca8e4ba5623e1672956a4c37d6c5
+
+% 1 1 0 19b488934dc03135107cb6e310b39c57
+
+@ 0 1 0 129ec83e1120d5bf02156a20f5d46d00
++ ### Berjalan di bawah classloader
+
+@ 0 3 0 07f446333c2766ca1778035e19aaeca0
++ Sebuah nilai `Classloader` menjalankan sebuah blok dengan dirinya terpasang sebagai classloader
++ konteks thread, lalu memulihkan classloader sebelumnya sesudahnya. Ini membatasi perubahan
++ classloader tepat pada kode yang memerlukannya, seperti pemuatan sebuah plugin:
+
+% 2 1 0 1ec4466ccb692b93017ce8f07a58c3d9
+
+% 0 1 0 1fc6b850d344aee2077c7010734c134e
+
+% 0 1 0 1303c281e918d24010ef1526dc270136
+
+% 1 1 0 08f3772224f040f50f7d8a5527aa4034
+
+@ 0 2 0 16389d814d568d6f1ce43ed8eb78d23f
++ `Classloader[T]` menemukan classloader yang memuat sebuah tipe. Begitulah classloader sebuah
++ plugin dicapai dari salah satu kelasnya.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### Terkait
+
+@ 0 3 0 0676131f5d53467b14ceb83487b33d2f
++ - [Path](paths.md) menjelaskan tipe-tipe path yang juga dimiliki sumber daya classpath.
++ - [Stream](streams.md) menjelaskan `read`, dan bentuk-bentuk yang dapat digunakan untuk membaca
++   sebuah sumber daya.
++ - [Stack trace](stack-traces.md#resolving-frames-to-their-source) me-resolve frame melalui sebuah
+
+% 0 1 0 1be5ef2bbc7b1e0f115f98d64c8b208a
+
+@ 0 3 0 120207ccb5abc5710534062fe4fed37b
++ - [Kompiler](compiler.md) mengompilasi kode terhadap sebuah classpath.
++ - [Pengemasan](packaging.md) membangun berkas JAR yang menjadi entri classpath.
++ - [Lingkungan](environment.md) menjelaskan properti sistem yang menjadi sumber pembacaan
++   classpath.

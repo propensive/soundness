@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 07e1c79395d83a880f234f89a2f493fa
++   entry .embeddable   `Substitution` untuk setiap tipe `Embeddable`, berlabel `"x"`, dalam cakupan implisit
++       Untuk `value` yang `Embeddable`, ini memberikan `Substitution[value.Operand, value, "x"]`,
++       yang menyematkan melalui `Embeddable#embed`, sehingga interpolator yang meminta substitusi
++       menemukannya untuk setiap tipe yang dapat disematkan tanpa instans tersendiri.
++   entry #embed   mengonversi nilai yang disubstitusikan menjadi tipe input interpolator

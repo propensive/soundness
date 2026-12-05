@@ -1,0 +1,302 @@
+jiku 2 language
+
+@ 0 1 0 1c8f982420a54f811ad8df5c2ea7076d
++ # Toolchain
+
+@ 0 7 0 061c8595138ea8a8086af196e6aa1a7e
++ Kode Soundness seharusnya ditulis, dibangun, dites, dijelajahi, dan di-debug dengan tool yang
++ berbagi filosofinya — total, jujur, terasa asli — alih-alih melalui toolchain era Maven yang
++ lebih tua daripada setiap gagasan yang diwujudkan platform ini. Keadaan akhirnya adalah seorang
++ pengembang, manusia atau agen, yang tidak pernah meninggalkan ekosistem: flame untuk
++ penjelajahan, fury untuk build, fume untuk pengujian, fluence untuk menemukan API, server LSP
++ exegesis di dalam editor apa pun, debugger yang berbicara dalam bahasa Soundness alih-alih
++ Java, dan server MCP synesthesia yang memberi agen akses yang sama secara terprogram.
+
+@ 0 3 0 17b9aa15e0252c911310c74e071a4787
++ Bagian-bagiannya berada dalam keadaan yang berbeda-beda, dan roadmap ini jujur tentang mana
++ yang mana. Dari tool-tool yang tinggal di tempat lain, lintasan ini hanya mencatat apa yang
++ menjadi utang Soundness kepada masing-masing, tidak pernah kemajuan tool itu sendiri:
+
+% 2 1 0 0746e3e2f97349fd1a699b40d4c78c29
+
+% 0 1 0 1ec7eac6dc58409e04e1ec3becedae08
+
+@ 0 10 0 16fdd42289c5a6a91399414072d460be
++ column  Peran
++ column  Lokasi
++ column  Keadaan
++ row  flame  penjelajahan (REPL)  repositorinya sendiri  disematkan di `etc/tools` (0.8.0), dikonfigurasi di bawah `.pyrocosm/`
++ row  fury  build  repositorinya sendiri  belum dapat membangun repositori ini
++ row  fume  pengujian  repositorinya sendiri  disematkan di `etc/tools` (0.8.3), dikonfigurasi di bawah `.pyrocosm/`; menjalankan suite-suite repositori ini
++ row  fluence  menemukan API  repositorinya sendiri  belum dimulai
++ row  exegesis  server LSP  repositori ini  berfungsi
++ row  vivisection  debugger  repositori ini  berfungsi
++ row  synesthesia  server MCP  repositori ini  berfungsi
+
+% 1 1 0 18791bf40f9540a608c7be26fc5e709e
+
+@ 0 4 0 0afb7d31fa5c6ac41f1d77b37b699c6e
++ fume adalah front-end dan runner di atas framework probably, yang tetap menjadi pustakanya.
++ TEL — bahasa konfigurasi yang dijadikan standar oleh seluruh toolchain — telah dispesifikasikan
++ dan diimplementasikan, dengan stratiform sebagai implementasi rujukannya. Tes bootstrap untuk
++ seluruh lintasan ini adalah Soundness dapat dibangun oleh fury, setara atestasinya dengan build
++ Mill.
+
+@ 0 1 0 0c0d9dd5db7d32ca0190c6fa32c2b6a2
++ Butir-butir jalur ini, beserta horizon dan dependensi kerasnya; [`status.tel`](status.tel) mencatat posisi masing-masing:
+
+% 2 1 0 1a49486c3b4d2d2d15f5c2c51b85eebd
+
+@ 0 2 0 19713a418b5f653b07d58e9a0583f064
++ column  Butir
++ column  Judul
+
+% 0 1 0 1d660ee4e7a7cab803a3c88e3fac2fde
+
+@ 0 13 0 128a8d095f05a55712421b10ee4fcbf4
++ column  Membutuhkan
++ row  tool-1  flame mengikuti rilis terkini  dekat
++ row  tool-2  fume menjalankan suite-suite  dekat → menengah
++ row  tool-3  server LSP melayani sesi sungguhan  dekat → menengah
++ row  tool-4  Soundness dibangun dengan fury  menengah
++ row  tool-5  agen menjangkau segalanya melalui MCP  menengah
++ row  tool-6  pertanyaan pengujian properti diselesaikan  menengah
++ row  tool-7  fluence mencari API  jauh  doc-5
++ row  tool-8  fume melaporkan secara langsung ke web  jauh
++ row  tool-9  TEL di mana-mana  jauh
++ row  tool-10  debugger yang berbicara dalam bahasa Soundness  dekat → menengah
++ row  tool-11  cakupan tes dilacak  menengah  tool-2
++ row  tool-12  benchmark pada setiap commit  menengah  tool-2
+
+% 1 1 0 0699488e3fee36720c52ee3c880e0d32
+
+@ 0 1 0 057bb8e13af0dd60111d7ee90f27f993
++ ## tool-1: flame mengikuti rilis terkini
+
+@ 0 2 0 1aa390cb1eb0ef98059dd7d58723befc
++ Horizon: dekat
++ Titik awal: flame 0.8.0 disematkan di `etc/tools`; rilis Soundness saat ini adalah 0.72.0 (diukur 2026-10-21; 0.3.0 dan 0.68.0 pada 2026-09-25; pada 2026-08-01 flame dibangun terhadap 0.62.0 sementara rilisnya 0.64.0)
+
+@ 0 5 0 1f24488dfe61490217abec6ed0acd2a4
++ REPL yang tertinggal dari platform tidak dapat menjadi pintu depan platform itu. flame dibangun
++ terhadap setiap rilis saat rilis itu terjadi, dan tetap mutakhir menjadi properti yang
++ diperiksa, bukan sekadar niat. Sejak #2044, flame adalah tool yang disematkan dengan
++ `.pyrocosm/flame/config.tel` miliknya sendiri, dan `make
++ doccheck` menjalankan contoh-contoh setiap tutorial melaluinya; belum ada yang mengikat rilis
++ Soundness dengan build flame yang hijau.
+
+@ 0 2 0 0e178bbedbf04672130d13e259310097
++ Selesai jika: CI flame membangunnya terhadap setiap rilis Soundness yang baru, dan sebuah rilis
++ tidak diumumkan sampai build itu hijau.
+
+@ 0 1 0 0207c57463cebb281d4dbab2a074e752
++ ## tool-2: fume menjalankan suite-suite
+
+@ 0 2 0 0314ca07b1efaa200fe8aea551c41f81
++ Selesai: #2091 (2026-09-27), yang mengaktifkan kembali suite orthodoxy
++ Titik awalnya adalah fume 0.4.1 yang menjalankan suite dengan 1 suite tes (orthodoxy) dinonaktifkan (diukur 2026-09-25; fume belum ada dan 3 suite dinonaktifkan pada 2026-08-01); fume 0.8.3 menjalankan setiap suite pada 2026-10-21
+
+@ 0 5 0 0f9355ed7350590d0b54d14700d009d6
++ fume adalah tool pengujian di atas framework probably: beberapa format laporan, pembaruan
++ langsung di terminal, dan hasil yang dicatat sebagai git notes di samping catatan atestasi yang
++ sudah ada. Tonggak pertamanya — menjalankan suite-suite milik repositori ini sendiri di CI —
++ telah tercapai: `make ci` adalah `fume run` atas assembly payung yang disebut dalam
++ `.pyrocosm/fume/config.tel`, dan probably tidak lagi menyajikan laporannya sendiri. Tidak ada
++ suite yang dinonaktifkan.
+
+@ 0 1 0 13e8ed562ec5096a18ce26830fe9f457
++ Selesai jika: fume menjalankan suite Soundness lengkap di CI dan
+
+% 0 1 0 179096856be57f2015d8c8b03cbb5c20
+
+@ 0 1 0 04211f0b38c3caa213e7792da69efb3d
++ ## tool-3: server LSP melayani sesi sungguhan
+
+@ 0 1 0 1ab880ee5d02c1ea1d60c0cf49f6c644
++ Horizon: dekat → menengah
+
+@ 0 6 0 1a3e5712de4c97bc1fa070af186c7925
++ exegesis menyediakan framework LSP; kriterianya adalah pengalaman nyata yang dijadikan
++ mekanis: sesi editor yang diskrip — membuka, mendiagnosis, melengkapi, menavigasi — dijalankan
++ terhadap sebuah proyek Soundness di CI. Suite milik exegesis sendiri sudah menggerakkan server
++ dalam proses melalui JSON-RPC (initialize, open, diagnose, hover, perubahan inkremental,
++ completion, folding, rename, dan inlay hints), dengan framing pesan yang dites atas `Stdio` di
++ memori; navigasi (definition, references) dan sesi terhadap proyek sungguhan di CI adalah hal
++ yang memisahkannya dari kriteria itu (2026-10-21).
+
+@ 0 1 0 0fd4fc347ac863c118dfa0f663a08bac
++ Selesai jika: tes sesi editor yang diskrip lulus di CI.
+
+@ 0 1 0 0192ab7c13424d9204822090aa0c4bc5
++ ## tool-4: Soundness dibangun dengan fury
+
+@ 2 1 0 0f4140b3e757116103f81b7270bed095
++ Horizon: menengah
+
+@ 0 5 0 0ecaab5145d7a03508780c16724c605f
++ Bootstrap itulah kriterianya: `fury build` menghasilkan artefak yang sama dengan build Mill,
++ diverifikasi dengan disiplin digest input atestasi yang sama, pada repositori ini — build Scala
++ tersulit yang akan pernah dihadapinya. fury sendiri adalah
++ [gerbang eksternal](index.md#dependencies); yang dilacak butir ini adalah sisi Soundness dari
++ bootstrap itu — hal-hal yang dibutuhkan sebuah build tool dari pustaka-pustaka milik repositori
++ ini sendiri, masing-masing diajukan sebagai issue:
+
+% 2 1 0 1cdc986c7638c4c001ba6d0a4871ccdc
+
+@ 0 1 0 1da17ad0983abbd60068c2189fc66202
++ column  Kebutuhan
+
+% 0 1 0 14d2172591cac0f60a7c7f01625b3fb2
+
+@ 0 9 0 02c5ed15ab7d45131c1ceccb3e83929b
++ row  rekaman `source` dalam manifes  #2022
++ row  rekaman `Tool` dan `Setting` yang dicakup per bagian  #2023
++ row  `Lira.Hash.Domain` yang tertutup  #2024
++ row  cache `Materializer` terhadap tingkat turunan milik store  #2025
++ row  aksesor versi kompiler  #2026
++ row  diagnostik yang dibuang `ScalacEdges`  #2027
++ row  sesi kompiler yang dipertahankan untuk sebuah daemon  #2028
++ row  UUID TASTy terhadap determinisme LIRA §17  #2029
++ row  rekaman `Tel.Provider` atas validator kustom (compound bersarang dan berulang sudah selesai)  #2030
+
+% 1 1 0 0a74712f5870351e003df9eae86ba1a6
+
+@ 0 2 0 01efab7c2578843c0a853559109c44b4
++ Selesai jika: `fury build` membangun Soundness dari checkout bersih, setara atestasinya dengan
++ build Mill.
+
+@ 0 1 0 0cc1c69b36d34ade17a797edc5f4a97c
++ ## tool-5: agen menjangkau segalanya melalui MCP
+
+@ 2 1 0 0291f07ee01845ea0327e841224d8b0e
++ Horizon: menengah
+
+@ 0 4 0 1e2c4d1190cd523a00720a3458ea66a5
++ synesthesia membuka pengetahuan platform kepada agen: dokumentasi modul, halaman galat, status
++ roadmap dari `status.tel`, dan instruksi migrasi. Agen seharusnya tidak pernah perlu meng-clone
++ repositori untuk menjawab “apa arti ↯/s.42.1?” Saat ini synesthesia adalah pustaka MCP generik —
++ tool, sumber daya, dan prompt — dan tidak satu pun dari sumber daya itu yang ada.
+
+@ 0 2 0 145c4d0f97b2b3bf1cefe9296d16ca98
++ Selesai jika: sesi MCP yang diskrip menyelesaikan sebuah kode bolt ke halamannya, sebuah modul
++ ke panduan topiknya, dan sebuah butir roadmap ke statusnya, di CI.
+
+@ 0 1 0 028f842dacc1c3a5049a774024a09f31
++ ## tool-6: pertanyaan pengujian properti diselesaikan
+
+@ 2 1 0 1f32101c3825cf6618c6bbf5eb873104
++ Horizon: menengah
+
+@ 0 4 0 0070c1e6ea50579e0a9b830685d11f41
++ probably menguji atas axes dan spreads alih-alih `forAll` dan shrinking. Entah itulah
++ jawabannya — dan dalam hal itu sebuah halaman filosofi mengajukan argumennya — atau pengujian
++ generatif dengan shrinking disertakan dalam probably. Salah satu artefak itu menutup butir ini;
++ yang tidak dapat diterima adalah pertanyaan itu tetap terbuka secara default.
+
+@ 0 2 0 078e917d2e33c6a10d40e53329dbc669
++ Selesai jika: probably menyertakan pembangkitan bergaya `forAll` dengan shrinking, atau sebuah
++ halaman filosofi mendokumentasikan mengapa axes dan spreads adalah desainnya.
+
+@ 0 1 0 10b99e60d3ee9852140a381abd10b3d3
++ ## tool-7: fluence mencari API
+
+@ 0 2 0 10d14d1e91367e391c3a63aed3834664
++ Horizon: jauh
++ Membutuhkan: doc-5
+
+@ 0 2 0 19823062ac54ae4e15d9fb469a252e0a
++ fluence membuat permukaan API dapat dicari — berdasarkan nama, tipe, dan signature — di atas
++ pipeline ekstraksi yang dibangun oleh `doc-5`.
+
+@ 0 2 0 1d26029765e735ca1b4a3666132aa505
++ Selesai jika: fluence menjawab kueri nama, tipe, dan signature terhadap dokumentasi API yang
++ dipublikasikan untuk rilis saat ini.
+
+@ 0 1 0 0d833e0fe2af89b8171a316654706832
++ ## tool-8: fume melaporkan secara langsung ke web
+
+@ 2 1 0 19b22567d67abcf5066e082989281ce8
++ Horizon: jauh
+
+@ 0 2 0 15556929d246fe24109f4bf910db550f
++ Front-end kedua fume: pelaporan tes secara langsung melalui HTTP dan WebSocket, dengan data yang
++ sama yang menggerakkan penyaji terminal.
+
+@ 0 2 0 1a6a95857bf738b104f02a619f78f9d7
++ Selesai jika: sebuah eksekusi fume dapat diamati secara langsung di peramban, dan laporan
++ git-note yang tercatat sesuai dengan apa yang di-stream.
+
+@ 0 1 0 04b7babf9708ab540ea2c2fb6743166f
++ ## tool-9: TEL di mana-mana
+
+@ 2 1 0 139d45777b4ba12117649e48539c961f
++ Horizon: jauh
+
+@ 0 4 0 1077283f5b130ff6132311bd3c36cc03
++ Setiap tool ekosistem yang memerlukan konfigurasi membaca TEL, dengan stratiform sebagai
++ implementasi rujukannya. Tidak ada tool di ekosistem yang meminta konfigurasi YAML, JSON, atau
++ HOCON. Ketiga tool yang dijalankan repositori ini — flare, flame, dan fume — sudah membaca
++ konfigurasinya dari `.pyrocosm/<tool>/config.tel`.
+
+@ 0 1 0 1150a33981ea2f720e65a4e37da2053a
++ Selesai jika: permukaan konfigurasi milik tool ekosistem mana pun tidak menerima format selain
++ TEL.
+
+@ 0 1 0 0d4d40248ec5c9d41ee1af27e5cc4a97
++ ## tool-10: debugger yang berbicara dalam bahasa Soundness
+
+@ 0 2 0 187e1b4dc166ae9e16e788c443e4b817
++ Selesai: #2306 (2026-10-21)
++ Titik awalnya adalah inti JDWP, evaluator ekspresi, dan server DAP yang suite-nya menggerakkan sesi langsung dari ujung ke ujung, dengan objek yang diperiksa sebagai nama kelas JVM-nya dan tanpa topik (diukur 2026-09-25)
+
+@ 0 9 0 13b974a8b07085a3199826a41cfefef3
++ Melakukan debug atas aplikasi yang sedang berjalan seharusnya terasa asli, bukan
++ menumpang: breakpoint, stepping, dan inspeksi melalui server Debug Adapter Protocol, dengan
++ nilai yang diperiksa disajikan sebagai tipe Soundness-nya — disiplin tanpa-pengodean-Java yang
++ sama yang diterapkan `core-5` pada trace, diterapkan pada state yang hidup. vivisection adalah
++ server itu: `vivisection.DapServer` menangani himpunan permintaan (launch, attach, breakpoints,
++ threads, stack traces, scopes, variables, evaluate, stepping), dan `DapClient` milik suite-nya
++ menggerakkan debuggee yang hidup melalui sebuah breakpoint, satu langkah `next`, dan inspeksi
++ dalam eksekusi biasa, dengan setiap variabel lokal disajikan melalui instans `Inspectable`-nya
++ dan snapshot objek ditampilkan melalui nama sederhana dan identitasnya alih-alih nama kelas JVM.
++ Topiknya adalah `doc/en/modules/debugging.md`.
+
+@ 0 2 0 0410a4ae5fc4d63d08a62d02d2a2a05c
++ Selesai jika: sesi DAP yang diskrip — memasang breakpoint, melangkah, memeriksa nilai yang
++ disajikan dalam istilah Soundness — lulus terhadap aplikasi Soundness yang sedang berjalan di
++ CI.
+
+@ 0 1 0 0bd02c939481520e06b6a2b79fca9c9f
++ ## tool-11: cakupan tes dilacak
+
+@ 2 2 0 16edf826d66e2555172360daf227ae07
++ Horizon: menengah
++ Membutuhkan: tool-2
+
+@ 0 5 0 1c2966437a8535bb1e4e0d657c6f94c0
++ Pembaca scoverage milik probably ikut hilang bersama penyaji laporannya ketika fume mengambil
++ alih pelaporan; cakupan tes kembali sebagai urusan fume, sebagai properti yang dilacak, bukan
++ laporan sekali jalan: cakupan tes unit dicatat untuk setiap commit, disimpan dalam git notes di
++ samping laporan tes, sehingga trennya dapat dikueri dan regresi terlihat saat review. Sensus
++ ketidakamanan milik flare (`safety-7`) sudah menyimpan catatannya dengan cara ini, dan menjadi
++ pola yang diikuti.
+
+@ 0 2 0 002919cbf698e4821e890e61fc1ab10a
++ Selesai jika: setiap eksekusi CI mencatat cakupan tes dalam sebuah git note, dan satu perintah
++ melaporkan selisih cakupan di antara dua commit mana pun.
+
+@ 0 1 0 085206600ce406a70eb047faecb64985
++ ## tool-12: benchmark pada setiap commit
+
+@ 2 2 0 19d14190f6d57f5802a1225453f7abbf
++ Horizon: menengah
++ Membutuhkan: tool-2
+
+@ 0 3 0 0dd98c795b01b67818b9dead2aa16d26
++ Suite-suite benchmark dijalankan untuk setiap commit, dengan hasil disimpan dalam git notes
++ dengan disiplin yang sama seperti laporan tes dan atestasi, sehingga riwayat kinerja ikut
++ bersama repositori dan regresi tertangkap saat masuk, bukan saat pengguna menyadarinya.
+
+@ 0 2 0 184919d3c1cf0d9b197ed3b2f69b374f
++ Selesai jika: setiap commit di branch utama membawa git note benchmark, dan satu perintah
++ melaporkan selisih benchmark di antara dua commit mana pun.

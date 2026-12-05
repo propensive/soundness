@@ -1,0 +1,118 @@
+jiku 2 language
+
+% 0 1 0 14d4c2c921e3da6e1f0c7d7e7bd995a2
+
+@ 0 6 0 143ea76d1855e0ac17cbd8c8cfffb4bb
++ Modul-modul Soundness bersifat terpisah (decoupled): pustaka yang tidak berhubungan tidak saling
++ bergantung secara langsung, bahkan ketika keduanya perlu saling beroperasi. Abstraksi bersama yang
++ kecil — typeclass yang hanya mendeskripsikan apa yang dibutuhkan — memungkinkan dua modul bekerja
++ sama tanpa salah satunya mengetahui yang lain, sehingga masing-masing dapat diadopsi secara à la
++ carte dan dapat berkembang sendiri. Integrasi mulus yang dirasakan pengguna berasal dari antarmuka
++ bersama ini, bukan dari jaringan dependensi keras antara komponen-komponen yang seharusnya tetap
++ terpisah.
+
+@ 0 1 0 0f5eb0012c34d0d61204d22c48b542b3
++ ## Masalahnya, dinyatakan secara konkret
+
+@ 0 3 0 18f5e3c1cc9d9aa20898568ddfa25257
++ Pustaka waktu dan pustaka HTTP sama-sama perlu membicarakan instan: yang satu menghasilkannya, yang
++ lain menaruhnya di header `Date`. Ada tiga cara konvensional untuk mengaturnya, dan ketiganya buruk.
+
+@ 0 4 0 03b4f92376456fee0cff7269ea457b6b
++ Pustaka HTTP dapat bergantung pada pustaka waktu — memaksakannya kepada setiap pengguna yang hanya
++ menginginkan HTTP. Pustaka waktu dapat bergantung pada pustaka HTTP — absurd, tetapi itu terjadi.
++ Atau masing-masing dapat mendefinisikan tipe instannya sendiri, membiarkan pengguna melakukan
++ konversi di setiap batas, dan membiarkan kedua definisi itu bebas saling bertentangan.
+
+@ 0 1 0 127bb35d79a426760cd0c587e83ba2e6
++ ## Pengaturan yang digunakan Soundness
+
+@ 0 2 0 096fce701c29626e090f37610e134976
++ Modul ketiga mendefinisikan sebuah *penanda* dan sepasang typeclass yang menyatakan bagaimana tipe
++ apa pun dikonversi ke dan dari sebuah representasi bersama:
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1460ddc5c9f921c51716cc9f0e2f9d0b
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 0a8fd027f633887d0882c7e438546cf9
+
+% 0 1 0 0cad7b252d2a92491473765dc6a0d8a8
+
+% 0 1 0 15840b139a4f05950f0b5301c0ad4ced
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 3 0 039f1a94257dacaa048323a5a50c58ab
++ Pustaka waktu menyatakan bahwa tipe instan *miliknya* dapat diabstraksikan melintasi `Instants`.
++ Pustaka HTTP menyatakan bahwa ia menerima apa pun yang dapat diabstraksikan melintasi `Instants`.
++ Tidak satu pun menyebut yang lain, dan tidak satu pun dimuat kecuali program menggunakannya.
+
+@ 0 3 0 12175ba52cc8a1020395bf142976511d
++ Penanda-penanda ini kecil dan jumlahnya tidak banyak: `Instants`, `Durations`, `Dates`, `Paths`,
++ `Urls`, `HttpStreams`, `Text`, dan segelintir lainnya. Masing-masing menamai satu konsep yang
++ perlu disepakati beberapa pustaka, dan tidak mendefinisikan apa pun selain kesepakatan itu.
+
+@ 0 1 0 1856c817f4f0ebd80fe9aa1c325d6756
++ ## Apa yang diperolehnya
+
+@ 0 3 0 1e28ab4da8ef97b01d4a51c6d69431c8
++ **Adopsi à la carte.** Program yang hanya menginginkan penguraian JSON mendapatkan graf dependensi
++ yang berisi penguraian JSON. Integrasi yang tidak digunakannya tidak ada di dalam build, karena
++ modul-modul yang menyediakannya tidak dijadikan dependensi.
+
+@ 0 4 0 0e6a7a39e5b5e9c1091f27ad954539f0
++ **Tipe asing ikut serta.** Typeclass tersebut tidak memiliki implementasi istimewa, sehingga
++ `java.time.Instant`, atau tipe dari pustaka yang tidak berhubungan, menjadi dapat digunakan di
++ mana pun sebuah instan diharapkan cukup dengan menyediakan sebuah instans. Tidak ada yang perlu
++ dibungkus, dan integrasinya berada di dalam program alih-alih mengharuskan salah satu pustaka
++ berubah.
+
+@ 0 3 0 160d9ee4f5b57aa81caabdb1ca3cde66
++ **Evolusi yang independen.** Pustaka waktu dapat mengubah representasi internalnya tanpa pustaka
++ HTTP perlu dikompilasi ulang, karena yang mereka bagikan adalah penanda dan bentuk konversinya,
++ bukan sebuah tipe.
+
+@ 0 1 0 00fc4aca294fc5280d9897a1b684b37c
++ ## Prinsip yang sama di dalam sebuah modul
+
+@ 0 3 0 051a4655d945bcf109cafdac2e03a677
++ Decoupling juga bekerja di bawah batas modul, sebagai *sambungan backend*: operasi-operasi yang
++ dibutuhkan sebuah kapabilitas dikumpulkan ke dalam satu trait, dan implementasi khusus platform
++ disediakan secara terpisah.
+
+@ 0 7 0 1757a738b628648e0f1fc3d8d54f01ab
++ `FilesystemBackend` mengumpulkan stat, open, read, write, list, link, dan delete; semua yang ada
++ dalam API [sistem berkas](../en/modules/filesystem.md) didefinisikan dalam istilah operasi-operasi
++ itu. Implementasi `java.nio`, implementasi WASI di atas `wasi:filesystem`, dan implementasi apa pun
++ di masa depan dapat saling dipertukarkan, dan API yang dihadapi pengguna sama sekali tidak
++ menyebut platform. Bentuk yang sama memberi [socket](../en/modules/sockets.md) sebuah
++ `SocketBackend`, memberi [kompresi](../en/modules/compression.md) mesin DEFLATE per platform, dan
++ memberi [gambar](../en/modules/images.md) codec-codecnya.
+
+@ 0 3 0 133995449cc82c4f130a298c2204f2ad
++ Itulah yang membuat kode yang sama berjalan di JVM, di browser, dalam biner native, dan di dalam
++ komponen WebAssembly: bukan kompilasi bersyarat, melainkan sambungan yang cukup sempit sehingga
++ beberapa implementasi benar-benar dapat berada di baliknya.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Apa biayanya
+
+@ 0 4 0 0701500932dba1781c55e7085e68475f
++ Indireksi tidak gratis untuk dibaca. Menelusuri bagaimana sebuah nilai `Yaml` menjadi body HTTP
++ berarti menemukan instans `Abstractable across HttpStreams`, yang tidak berada di kode YAML maupun
++ di kode HTTP — dan pembaca yang tidak mengetahui konvensinya tidak akan menebak di mana harus
++ mencari.
+
+@ 0 4 0 07177ace6f66ec990c9bdbbc11326067
++ Mitigasinya adalah bahwa ada *satu* konvensi, bukan mekanisme berbeda untuk setiap integrasi,
++ sehingga biayanya dibayar sekali dalam pembelajaran dan bukan sekali untuk setiap batas. Tetapi itu
++ biaya yang nyata, dan itulah alasan himpunan penanda dijaga tetap kecil: masing-masing adalah
++ bagian kosakata yang pada akhirnya harus dikuasai setiap pembaca.
+
+@ 0 2 0 0f653ca96e30b4fa1b305615b38b529f
++ Lihat [signature jujur](honest-signatures.md) untuk alasan mengapa typeclass-typeclass tersebut
++ tetap minimal, dan [komposabilitas](composability.md) untuk apa yang dimungkinkan oleh antarmuka
++ bersama itu.

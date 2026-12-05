@@ -1,0 +1,53 @@
+jiku 2 language
+
+% 0 1 0 1a05de06b6fc0eec0405fc6f5de6d829
+
+@ 0 1 0 1d453e4c3bceda610ec9283c193f78bd
++ Dirilis pada 23 November 2026, dengan 8 pull request sejak 0.78.0. Perubahan yang mengharuskan kode diperbarui dicantumkan dalam [catatan migrasi](https://github.com/propensive/soundness/blob/main/etc/migration/0.79.0.md).
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## Umum
+
+@ 0 4 0 078ce3180f8ff0db1338b4b3ac22906a
++ - Soundness dibangun dengan Proscala 1.2.0, dan dokumentasi berbahasa Inggris pada `main` disimpan di `doc/`, sebagai berkas biasa, sebagai pohon hidup dari store Jiku. ([#2559](https://github.com/propensive/soundness/pull/2559))
++ - Makna setiap kode bolt Soundness dicatat sebagai `bolt.tel` di samping [halaman galat](../errors/modules.md), dan setiap modul, galat, dan varian memiliki nama yang dapat dipakai untuk menuliskan sebuah kode dalam bentuk panjang. ([#2558](https://github.com/propensive/soundness/pull/2558))
++ - Dokumentasi diterjemahkan ke dalam bahasa Polandia dan Tionghoa. ([#2552](https://github.com/propensive/soundness/pull/2552))
++ - Store Jiku beralih ke format 2-nya, yang 40% lebih kecil. ([#2549](https://github.com/propensive/soundness/pull/2549))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## Inti
+
+@ 0 5 0 0538b9ad1b1e75fa11f447945e0fa6cc
++ - `contingency.pacify` mengubah throwable asing menjadi [galat](../soundness/modules/errors.md) `Disturbance`. ([#2553](https://github.com/propensive/soundness/pull/2553))
++ - `Sorting` menjaga elemen dalam urutan yang diketahui dan mencarinya dalam waktu logaritmik, `intersect` dan `except` bekerja pada `List`, `Sequence`, dan `Chain` sebagai operasi multiset, dan `Map.build` mengambil kebijakan kuncinya dari typeclass baru `Hashable` dan `Equatable`. ([#2553](https://github.com/propensive/soundness/pull/2553))
++ - Parasite memulai thread dengan ukuran stack yang dipilih, dan `Lane` adalah thread khusus yang menjalankan blok-blok yang diserahkan kepadanya secara berurutan, untuk [konkurensi](../soundness/modules/concurrency.md). ([#2553](https://github.com/propensive/soundness/pull/2553))
++ - `Err.divert(Out)` mengirim stream galat ke stream output, dan pengalihan juga mencakup `Console` milik Scala. ([#2553](https://github.com/propensive/soundness/pull/2553))
++ - Nilai `Attempt` dapat diinspeksi, untuk [tampilan](../soundness/modules/display.md). ([#2551](https://github.com/propensive/soundness/pull/2551))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## CLI dan sistem
+
+@ 0 1 0 06649cd6549a51891c74988e8bf11946
++ - Ctrl-C menginterupsi pemanggilan sebuah [daemon](../soundness/modules/daemons.md) bahkan ketika daemon itu tidak sedang membaca keyboard-nya. ([#2559](https://github.com/propensive/soundness/pull/2559))
+
+% 0 1 0 05b414a1afc56e3b04af9457409734df
+
+@ 0 3 0 0aedc2fda3358655117423bd38363b2e
++ - Ketika sebuah codec tidak dapat [diturunkan](../soundness/modules/derivation.md) untuk JSON, CBOR, TEL, YAML, atau XML, galatnya menyebutkan field-nya, tipe yang memilikinya, dan tipe yang tidak memiliki instans, alih-alih pesan kompiler tentang `summonFrom`. ([#2551](https://github.com/propensive/soundness/pull/2551))
++ - `Bitset` adalah set ordinal yang imutabel dan dapat bertumbuh. ([#2553](https://github.com/propensive/soundness/pull/2553))
++ - Dokumen [TEL](../soundness/modules/tel.md) menyajikan pohonnya melalui `document`, `blocks`, dan `transform`, dan tiga kesalahan dalam menulis kembali dokumen setelah sebuah source atom telah diperbaiki. ([#2553](https://github.com/propensive/soundness/pull/2553))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## Sains
+
+@ 0 1 0 0af8e96eb561fbe71a3526d580ecbb38
++ - Rumus atas satuan abstrak dalam tutorial [kuantitas](../soundness/modules/quantities.md) kembali dijalankan, dan diuji. ([#2550](https://github.com/propensive/soundness/pull/2550))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## Alat
+
+@ 0 4 0 14234e69facdc181083ec61d8b006a57
++ - Backend [git](../soundness/modules/git.md) native membaca sebuah objek dari pack dalam waktu logaritmik, melalui satu pemetaan untuk setiap pack, sehingga menelusuri riwayat repositori ini memakan 2,4 detik, padahal sebelumnya 140. ([#2548](https://github.com/propensive/soundness/pull/2548))
++ - Pertanyaan tentang leluhur dan merge-base Git dijawab hanya dari riwayat yang tidak dimiliki bersama oleh dua commit. ([#2559](https://github.com/propensive/soundness/pull/2559))
++ - Penjelasan tentang given yang tidak ada berupa pohon dalam diagnostik semantik [kompiler](../soundness/modules/compiler.md), yang dibaca sebagai `Markup.Tree` dan `Markup.Node`. ([#2559](https://github.com/propensive/soundness/pull/2559))
++ - Hellenism mencantumkan modul, paket yang diekspor, dan kelas dari runtime Java, pada [classpath](../soundness/modules/classpath.md). ([#2553](https://github.com/propensive/soundness/pull/2553))

@@ -1,0 +1,595 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 06b23605c41af6441e37b1b6371b75e9
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1e801473b9d9e33416d5d017c95661fc
++ info   penempatan label: menemukan posisi untuk setiap potongan teks pada sebuah gambar, bebas dari yang lain
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 1f9a0f08a918a10d0b82fedd5f53b0ed
++     _Cartouche_ memutuskan ke mana setiap label pada sebuah gambar diletakkan. Teks dipasang di
++     samping hal yang dinamainya — catatan di dekat sebuah titik, nama di dekat sebuah kota,
++     persentase di dalam sebuah irisan — dan ketika dua hal berdekatan, label-labelnya
++     bertabrakan. Cartouche mengambil setiap label (sebuah `Caption`: ukurannya yang terukur,
++     titik yang digambarkannya, dan sisi-sisi tempat ia boleh berada), bersama segala sesuatu
++     pada halaman yang tidak boleh tertutup teks (masing-masing sebuah `Obstacle`), lalu
++     menemukan `Caption.Position` untuk masing-masing. Grafik menggunakannya untuk label-labelnya;
++     sebuah peta akan menggunakannya untuk nama-nama tempatnya. Mesinnya hanya melihat geometri,
++     dalam frame dengan sumbu y ke bawah seperti pada SVG: siapa pun yang menggambar teks itulah
++     yang mengukurnya.
+
+@ 0 5 0 0fa1352abb9f107f012317f530969cbe
++     Kode yang membangun gambar mengetahui isi setiap label tetapi tidak tahu di mana label-label
++     lain akan berakhir, sehingga `arrange` menjalankan kode itu dua kali. Putaran pertama
++     merekam setiap panggilan `position`, `avoid`, dan `canvas` dan menjawab setiap `position`
++     secara sementara; `Arranger` dalam cakupan lalu menyelesaikan seluruh penataan; dan
++     putaran kedua menjawab setiap `position` dengan tempat hasil penyelesaiannya. Nilai
++     `arrange` adalah nilai dari putaran kedua.
+
+% 2 1 0 02d2230cc0d0412d0c890f1ddc859355
+
+% 3 1 0 190299e209cc4a061b9cbaf577a652e8
+
+% 0 1 0 0f930d453d5b8fc61a2568d8b2394d74
+
+% 0 1 0 14f7862be4a7ce250e219f0b0ec52154
+
+% 0 1 0 1765cc09e6a1193e1031704c60cb278e
+
+% 0 1 0 0ce2f2da9a3490db14c275a3ad7bee9e
+
+% 1 1 0 1b8b83463b55c0f700785170329c0881
+
+@ 0 3 0 115066fca4d3f3c41017e166ba178f8d
++     Karena itu body harus **dapat diulang**: panggilan `position` yang sama dalam urutan yang
++     sama setiap kali, tanpa melakukan apa pun yang tidak boleh terjadi dua kali. Penghitung yang
++     menomori label-label berada di dalam body, tempat ia mulai lagi pada putaran kedua.
+
+@ 0 4 0 1f8ce5ecd81357ff1917d90ab203d6ea
++     Algoritme mana yang menata ditentukan oleh `Arranger` dalam cakupan: default greedy, dari
++     objek pendamping `Arranger`, atau yang diimpor berdasarkan nama dari paket `arrangers`
++     (`import soundness.*` tidak mengimpor given), atau `Arranger.Greedy` maupun
++     `Arranger.Annealing` yang telah dikonfigurasi dan diikat sebagai given lokal.
+
+@ 0 3 0 12433aabb0e07aff1190255056f25d9a
++     Pustaka ini memiliki satu set sumber, `cartouche.core`, yang dikompilasi untuk setiap
++     platform. Semuanya diekspor ke payung `soundness`, dan paket pilihan `arrangers` bergabung
++     dengan paket milik payung itu sendiri.
+
+% 0 1 0 0f49140743c8c46516706c51e3c4ebca
+
+% 0 1 0 011a27b591ad86660c6bd6fa70c7949d
+
+% 0 1 0 0e155f583a8e620408bc2f8c594677bd
+
+% 0 1 0 11c814630297185a10fc20263a04b722
+
+% 0 1 0 1ba23050185bff670a018354e444bdd2
+
+@ 0 1 0 088c9db08975d1e71060a165abb7d414
++ entry .arrange   menjalankan body pembangun gambar dua kali, menjawab panggilan `position`-nya dengan sebuah penataan
+
+% 1 1 0 064289f02572fb3f0e395be9ac9d889a
+
+@ 0 7 0 156389407f21c90100b827399daacc13
++       `arrange(body)` menjalankan `body` sekali dengan `Arranger.Pass` yang merekam, di mana
++       setiap `position` menjawab dengan `Caption.provisional` — label di tempat ia diminta, pada
++       sisi pilihan pertamanya — dan setiap `avoid` serta `canvas` dicatat; hasil putaran itu
++       dibuang. `Arranger` dalam cakupan lalu menempatkan semua caption yang direkam terhadap
++       rintangan dan kanvas yang direkam, dan body dijalankan lagi, dengan setiap panggilan
++       `position` dijawab oleh `Caption.Position` hasil penyelesaiannya, yang dicocokkan dengan
++       panggilan-panggilan putaran pertama berdasarkan urutannya. Hasil putaran kedua adalah
++       hasil `arrange`.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 04c916801aa89a3b15ec6c26b8e2c93a
++         label Tidak ada yang menghalangi: label terletak di timur
+
+% 1 1 0 15a92bc3bb87672e103b7f3cea7c086c
+
+% 2 1 0 1c5e477129e24c991631139742747a93
+
+% 4 1 0 0bfdd7cdbc3a50841d23838d72c21a25
+
+% 0 1 0 024ae26309597dc1132fa0e6025ea990
+
+% 1 1 0 19501732bd82408f01afd6a17c6edda0
+
+@ 0 1 0 1e4aeb3c6124c33f1ad8d363f6e9159d
++         label Sebuah kotak di timur: label berpindah ke barat
+
+% 1 1 0 1ae99e4baeea973d0585a67e739dcb58
+
+% 2 1 0 11f2a46fbf625f350be3a827cbfa04b5
+
+% 4 1 0 09c235a31aa8bf0408f2c78a77a9b5c8
+
+% 0 1 0 0a52c19896ca806e1b70520252c07d20
+
+% 0 1 0 17e6db6dec2e9b0c12f3a3c3b135eb37
+
+% 1 1 0 03df8e6176ebd856196354f0944d1ee5
+
+@ 0 1 0 06c991ef2dd2335a0dad8b2ca75d3c57
++         label Hanya selatan yang diizinkan, dan terhalang: label dipindahkan, dengan garis penunjuk
+
+% 1 1 0 05190a3be9a6716c0d8bfd76705d0e97
+
+% 2 1 0 1953ca498cc6f67e0922f6de3461a5c4
+
+% 4 1 0 037ca9d0a379d737057a30acbae642a2
+
+% 0 1 0 14bc0f114e3faa420883ec1a20784750
+
+% 0 1 0 1a35a1ca383882571429f831f7521c99
+
+% 0 1 0 1a2bcef174fddc5915b2815e805aa5b0
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 3 0 00f01867f14a56680b334509962f0ec9
++       Body harus membuat panggilan yang sama dalam urutan yang sama pada kedua putaran dan tidak
++       memiliki efek lain. Panggilan pada putaran kedua yang tidak dibuat oleh putaran pertama,
++       atau panggilan dengan caption yang berbeda, dijawab secara sementara dan direkam sebagai
++       `Arranger.Pass#diverged`.
+
+% 1 1 0 1ad9dc1e6300643205bf0417a6d8a61e
+
+% 1 1 0 01cefda173e9a12a1885a3a58888071b
+
+% 2 1 0 0b8171df598b7133022fff274f08136c
+
+% 0 1 0 025cfa407742f0280e2e3e0ecf4dd8a2
+
+@ 0 7 0 027ace35ce26078405f5247a563d155d
++ entry .position   meminta tempat untuk sebuah label, di dalam body `arrange`
++     Memerlukan `Arranger.Pass` yang disediakan `arrange`. Metode ini menerima sebuah `Caption`,
++     atau bagian-bagian caption secara langsung: `width` dan `height` (label yang terukur), `x`
++     dan `y` (titik target), dan secara opsional `attachments` (sisi-sisi tempat label boleh
++     berada, yang terbaik lebih dahulu; secara default `Caption.Attachment.compass`),
++     `standoff`, `reach`, `padding`, `priority`, dan `fallback`, masing-masing seperti yang
++     dijelaskan `Caption`. Pada putaran pertama body, jawabannya bersifat sementara; pada
++     putaran kedua, jawabannya adalah `Caption.Position` hasil penyelesaian.
+
+% 2 1 0 16868ee13f6968e11cf54c6b08310250
+
+% 3 1 0 0e55ebf15d4060ef06a39ec8e1ded4c7
+
+% 0 1 0 1c2ed1219e8a168714ed9825fcb15453
+
+% 0 1 0 1f17fcdbb3aa2b3618e2a5e774147ce4
+
+% 1 1 0 0831c7ff13fc88b200f0d3573b1b94b4
+
+@ 0 5 0 1c8bc2c01d655466003dad376aced00e
++ entry .avoid   mendeklarasikan rintangan yang tidak boleh ditimpa label, di dalam body `arrange`
++     Menerima sejumlah `Obstacle` — `Obstacle.Box` untuk sebuah batang atau legenda,
++     `Obstacle.Line` untuk setiap segmen garis yang diplot, `Obstacle.Disc` untuk sebuah penanda
++     — dan menambahkannya ke penataan. Memerlukan `Arranger.Pass` yang disediakan `arrange`;
++     hanya panggilan pada putaran pertama yang dihitung.
+
+% 2 1 0 0b130e656e607d3313434de6863a692f
+
+% 3 1 0 0a37784d9a6887e10075b3ba4fc9d8ca
+
+% 5 1 0 0de1e4035e71e3a10acb53e05456d759
+
+% 0 1 0 0be6ce594f44b4811a115ea865eb0770
+
+% 0 1 0 18b009d6512271f9080e9f25ccebe0e1
+
+% 1 1 0 029893d87378fcd10a35def2574c7038
+
+@ 0 3 0 162cc59949a9ecfc06d384032808ab4a
++ entry .canvas   mendeklarasikan area yang tidak boleh ditinggalkan label, di dalam body `arrange`
++     Menerima `Obstacle.Box`; bagian area label di luarnya dihitung sebagai tabrakan. Tanpa
++     kanvas, halaman tidak terbatas, dan jika body mendeklarasikan lebih dari satu, yang
++     terakhir yang berlaku.
+
+% 2 1 0 035598e209e56d3e0109c53ef10893cf
+
+% 3 1 0 0caa193bf7aafbc71d8be4a0052be7f3
+
+% 5 1 0 1d6ed4f7ec4362990ba974ef41c71159
+
+% 0 1 0 0f2e27567938ffac008351017fc1b295
+
+% 0 1 0 1c91111d9ec6993911393bdae4cc85ed
+
+% 1 1 0 06ac1c627bbe9cff166053df7e78313d
+
+@ 0 1 0 0c7c9923b6caadf91c20761053360ac0
++ entry .Caption   permintaan untuk menempatkan label: ukurannya, titik yang digambarkannya, dan cara ia boleh dipasang
+
+% 1 1 0 01b5ee5f13e661aa0e3f2fd0f93ca0c0
+
+@ 0 9 0 1b761a4ed72361b60a17a057fce485f9
++       Case class berisi geometri satu label. `width` dan `height` adalah ukurannya yang
++       terukur; `x` dan `y` adalah target yang digambarkannya. `attachments` mendaftar sisi-sisi
++       target tempat label boleh berada, yang terbaik lebih dahulu (secara default
++       `Caption.Attachment.compass`); caption tanpa sisi diperlakukan sebagai caption yang boleh
++       berada di timur. `standoff` adalah jarak antara target dan tepi dekat label, untuk label
++       di samping sebuah penanda alih-alih di tengahnya. `reach` adalah seberapa jauh
++       jangkar label boleh dipindahkan dari targetnya ketika setiap sisi terhalang; defaultnya, nol,
++       mematoknya. `padding` adalah ruang bebas yang dituntut di sekeliling label. Caption
++       dengan `priority` lebih tinggi ditempatkan lebih dahulu, sehingga tetap berada pada
++       targetnya. `fallback` menyatakan apa yang terjadi pada label yang bertabrakan di mana pun
++       ia diletakkan.
+
+% 2 1 0 0b42f840c2e96de20fac7258fcd5889e
+
+% 3 1 0 04a7881e544ac62e085886e369552e43
+
+% 0 1 0 1cc0d887a5117c5e05ea42fcf912440a
+
+% 0 1 0 0389a70a6e5ad4521b6bac84226b1054
+
+% 1 1 0 01f1689a4f0ca41905d4f4e96a80e7c4
+
+@ 0 3 0 17d93527bb64988711a431f93a7bff76
++       Caption dengan satu sisi dan tanpa reach ditempatkan tepat di tempat yang dimintanya,
++       apa pun yang ada di sana, dan segala sesuatu setelahnya menghindarinya: begitulah label
++       tick dan legenda sebuah grafik tetap diam sementara label-label titiknya bergerak.
+
+% 0 1 0 157a37a9e0382c7d1d52bc28a16ad187
+
+% 0 1 0 0899ba996f1a94010ce54b2bca43a7dc
+
+% 1 1 0 1491c192403d00b30fbf08d81707d09a
+
+@ 0 20 0 04b69f0ebfc760e21e8a8f310cba94bb
++   entry #width   lebar label yang terukur
++   entry #height   tinggi label yang terukur
++   entry #x   koordinat horizontal target yang digambarkan label
++   entry #y   koordinat vertikal target, yang bertambah ke bawah
++   entry #attachments   sisi-sisi target tempat label boleh berada, yang terbaik lebih dahulu
++   entry #standoff   jarak antara target dan tepi dekat label
++   entry #reach   seberapa jauh label boleh dipindahkan dari targetnya ketika setiap sisi terhalang
++   entry #padding   ruang bebas yang dituntut di sekeliling kotak label
++   entry #priority   urutan penempatan: prioritas lebih tinggi ditempatkan lebih awal dan tetap pada targetnya
++   entry #fallback   apakah label yang bertabrakan di mana-mana tetap digambar atau disembunyikan
++   entry #sides   sisi-sisi yang dicoba: `#attachments`, atau `East` saja jika kosong
++   entry #anchor   titik jangkar label pada satu sisi targetnya, digeser oleh sebuah offset
++       `caption.anchor(attachment, dx, dy)` adalah target yang digeser sebesar (`dx`, `dy`)
++       lalu sebesar `#standoff` ke arah attachment itu.
++   entry #footprint   kotak yang ditempati label ketika dijangkarkan pada sebuah titik di satu sisi
++       `Obstacle.Box.around` dengan ukuran caption.
++   entry .provisional   jawaban sebelum penataan: label pada targetnya, di sisi pertamanya
++       Apa yang diterima setiap panggilan `position` pada putaran pertama body `arrange`, dan
++       apa yang diterima pada putaran kedua oleh panggilan yang menyimpang dari putaran
++       pertama.
++   entry .Attachment   sisi target tempat label berada: delapan titik mata angin atau `Center`
+
+% 1 1 0 058a65202c21bd8d1f2125732a0c9422
+
+@ 0 6 0 05f64defba7d532f1ee37d0e6ba4c40f
++         Enum, dalam frame dengan sumbu y ke bawah, sehingga `North` berada di atas target.
++         Case-nya adalah `North`, `Northeast`, `East`, `Southeast`, `South`, `Southwest`, `West`,
++         `Northwest`, dan `Center`. Jangkar sebuah label adalah tepinya yang paling dekat dengan
++         target: untuk `East` titik tengah tepi kirinya, untuk `North` titik tengah tepi
++         bawahnya, untuk `Center` pusatnya, sehingga renderer menurunkan perataannya sendiri dari
++         attachment itu (`text-anchor` dan `dominant-baseline` milik elemen `text` SVG).
+
+% 2 1 0 1ca7bfd0f1c81358134daa2546da1e35
+
+% 3 1 0 1aa13a6f2566c2d61caefe3fcc9e844c
+
+% 0 1 0 13913f8510433f170f081eb52aa4a262
+
+% 0 1 0 1f06db615423af62034f35e6d690bb84
+
+% 1 1 0 1105b6cb7ffe45b70ae1a1a7726588e9
+
+@ 0 8 0 0a7bd5cd2e1e46bc0ca318aac1ac811c
++     entry .compass   preferensi kartografis: timur, barat, keempat diagonal, lalu utara dan selatan
++     entry .cardinal   timur, barat, utara, dan selatan, dalam urutan itu
++     entry #dx   offset satuan horizontal dari target ke tepi dekat label: -1, 0, atau 1
++     entry #dy   offset satuan vertikal dari target ke tepi dekat label: -1, 0, atau 1
++   entry .Fallback   apa yang terjadi pada label yang tumpang-tindih dengan sesuatu di mana pun ia diletakkan
++       Enum dengan dua case. `Overlap`, default, menggambar label pada posisi dengan
++       tumpang-tindih paling sedikit. `Hide` tidak menggambarnya: `Caption.Position#visible`-nya
++       adalah `false`, body tidak menggambar apa pun untuknya, dan label itu tidak menghalangi
++       apa pun bagi label-label yang ditempatkan setelahnya.
+
+% 2 1 0 03f85aae2c6fa9611442bfc243757931
+
+% 3 1 0 0b1cbd820d120e7d1c1c092640c857a1
+
+% 0 1 0 128ea21b9794b7e60caaf5345577b222
+
+% 0 1 0 0b23cf323a84886d192342cd62167be5
+
+% 0 1 0 1e30ae471fc597f405a06e2c92952e73
+
+% 0 1 0 0e0cc0589c0cbf6b17bd5eb9c3dbbbdd
+
+% 1 1 0 0770ead20c15800d1dfdaab1267fb5de
+
+@ 0 1 0 1c74bdf436404c930a5420ecb7693688
++   entry .Leader   garis dari tepi label yang dipindahkan kembali ke target yang digambarkannya
+
+% 1 1 0 035632d8f693394907a7fe3bcc7a6daf
+
+@ 0 9 0 1ea0d0521e995e4b040da8a8cb77b6b9
++         Digambar untuk label yang dipindahkan lebih jauh dari targetnya daripada ambang garis
++         penunjuk milik penata. Garis ini berjalan dari titik terdekat pada kotak label ke
++         target. Label-label berikutnya menghindari garis penunjuk sebagaimana mereka menghindari
++         sebuah label pemiliknya; garis penunjuk boleh melintasi rintangan tetap, karena menunjuk
++         melewati sebuah penanda ke target adalah gunanya, tetapi tidak boleh melintasi label
++         lain.
++     entry #x1   koordinat horizontal ujung pada tepi label
++     entry #y1   koordinat vertikal ujung pada tepi label
++     entry #x2   koordinat horizontal ujung pada target
++     entry #y2   koordinat vertikal ujung pada target
++   entry .Position   tempat hasil penataan sebuah label: titik jangkar, sisi, footprint, garis penunjuk, dan visibilitas
+
+% 1 1 0 1343b2d4d47668f70e0c6694864a8f39
+
+@ 0 4 0 076aba6b2dbe64f309c6e54fe751f3e2
++         Apa yang dijawab oleh `position`. Teks dipasang pada (`#x`, `#y`) dengan perataan yang
++         tersirat dari `#attachment`-nya, menempati `#box`; `#leader` adalah garis yang
++         digambar kembali ke target, jika label dipindahkan cukup jauh sehingga memerlukannya;
++         dan `#visible` bernilai `false` untuk label `Caption.Fallback.Hide` yang tidak dapat
++         ditempatkan dengan bebas.
+
+% 2 1 0 0ca1e88253fc6bd41922d08979447fd2
+
+% 3 1 0 0f3826d8103703df1f255e6f7aab7aec
+
+% 0 1 0 0f39e7722fc9b2ab041cd59644012251
+
+% 0 1 0 0ff0de59855274411f5b7436d1f4d934
+
+% 1 1 0 1af780c8ad57dc81151359b5c509f3df
+
+@ 0 6 0 078cd5131a370551095e903c6482ea9d
++     entry #x   koordinat horizontal titik jangkar label
++     entry #y   koordinat vertikal titik jangkar label
++     entry #attachment   sisi target tempat label berada, yang menentukan perataannya
++     entry #box   kotak yang ditempati label
++     entry #leader   garis penunjuk yang digambar kembali ke target, atau `Unset` jika tidak diperlukan
++     entry #visible   apakah label digambar sama sekali
+
+@ 0 1 0 18c6fa005845f6260aadefcadb06941c
++ entry .Obstacle   sesuatu yang tidak boleh ditimpa label: kotak, garis bergaris tepi, atau cakram
+
+% 1 1 0 02df2b3c0496ecbd0760cde5d0146b96
+
+@ 0 5 0 07d4aa8a832c50511d888dee9a7b6bd7
++       Trait sealed dengan tiga bentuk, masing-masing menjawab `#overlap` — seberapa banyak
++       sebuah kotak yang ditutupinya, dalam satuan luas. Jawabannya tepat nol ketika keduanya
++       terpisah, dan besarnya hanya memeringkat posisi kandidat satu terhadap yang lain,
++       sehingga jawaban untuk cakram adalah perkiraan. Rintangan dideklarasikan dalam body
++       `arrange` dengan `avoid`, dan kanvas dengan `canvas`; footprint dan garis penunjuk
++       setiap label yang ditempatkan menjadi rintangan bagi label-label setelahnya.
+
+% 1 1 0 1f23fc055b6a8c211cdd6e82a64c75c7
+
+% 2 1 0 1a490104b459cbb40a4b00f8eb80f336
+
+@ 0 2 0 0e370975db9e53a1102789034ad5343a
++   entry #overlap   seberapa banyak sebuah kotak yang ditutupi rintangan ini: tepat nol ketika keduanya terpisah
++   entry .Box   persegi panjang sejajar sumbu dalam frame dengan sumbu y ke bawah: batang, legenda, footprint label
+
+% 1 1 0 1d639e5f9966cb1d1579a6ab1b52d2a7
+
+@ 0 2 0 149c4750d09c18e0069edd0ff80db524
++         Ditentukan oleh tepi `#left` dan `#top`-nya serta `#width` dan `#height`-nya. Sebagai
++         rintangan, tumpang-tindihnya dengan kotak lain adalah luas yang mereka bagi.
+
+% 2 1 0 13a0ddbc5b4d61570e0f162e858367ca
+
+% 3 1 0 02782a06d6b951231e28b77f30ab2eae
+
+% 0 1 0 136c6df93614da980284b54106ea80f1
+
+% 0 1 0 15ccc1392729e2de0b2b48c6930574e4
+
+% 1 1 0 04eedf50127884ae0d1d84f979e538c3
+
+@ 0 17 0 121b44afa6f5b18d1ae2297eba056a3e
++     entry .around   footprint label yang dijangkarkan pada sebuah titik di satu sisi targetnya
++         `Obstacle.Box.around(x, y, width, height, attachment)`: untuk `East` jangkarnya adalah
++         tengah-kiri kotak, untuk `North` tengah-bawahnya, untuk `Center` pusatnya.
++     entry #left   tepi kiri kotak
++     entry #top   tepi atas kotak
++     entry #width   lebar kotak
++     entry #height   tinggi kotak
++     entry #right   tepi kanan kotak
++     entry #bottom   tepi bawah kotak
++     entry #area   luas kotak
++     entry #centerX   koordinat horizontal pusat kotak
++     entry #centerY   koordinat vertikal pusat kotak
++     entry #pad   kotak yang diperbesar sebesar suatu jumlah di setiap sisi
++     entry #excess   seberapa banyak luas kotak ini yang berada di luar kotak lain, seperti kanvas
++     entry #contains   apakah sebuah titik berada di dalam kotak, termasuk tepi-tepinya
++     entry #nearest   titik pada keliling kotak yang paling dekat dengan titik tertentu, tempat garis penunjuk bertemu dengannya
++   entry .Line   segmen bergaris tepi: satu sisi dari polyline yang diplot, atau garis penunjuk
+
+% 1 1 0 1f1d0f11642749c4044bf3111d587221
+
+@ 0 11 0 038115e0f767ab5b0f98b981e4289f12
++         Dari (`#x1`, `#y1`) ke (`#x2`, `#y2`), dengan `#width` garis yang default-nya 1.
++         Tumpang-tindihnya dengan sebuah kotak adalah panjang segmen di dalam kotak, yang
++         ditemukan dengan clipping Liang–Barsky, dikalikan lebarnya, sehingga label tidak boleh
++         menyentuhnya. Polyline dihindari sebagai segmen-segmennya.
++     entry #x1   koordinat horizontal awal segmen
++     entry #y1   koordinat vertikal awal segmen
++     entry #x2   koordinat horizontal akhir segmen
++     entry #y2   koordinat vertikal akhir segmen
++     entry #width   lebar garis, yang menjadi pengali panjang hasil clipping
++     entry #length   panjang segmen
++   entry .Disc   lingkaran terisi, seperti penanda pada scatter plot
+
+% 1 1 0 0d0db0eb1aa12962172c8dc9d423ed54
+
+@ 0 6 0 068f4d383f594da019542adfc65b2a01
++         Berpusat di (`#x`, `#y`). Sebuah kotak bebas darinya tepat ketika titik terdekat kotak
++         itu berjarak paling sedikit `#radius` dari pusat; selain itu, tumpang-tindihnya
++         diperkirakan sebagai tumpang-tindih kotak dengan persegi pembatas cakram, diskalakan
++         dengan π/4.
++     entry #x   koordinat horizontal pusat
++     entry #y   koordinat vertikal pusat
++     entry #radius   jari-jari cakram
+
+@ 0 1 0 13760589db0496f701311aadc5403328
++ entry .Arranger   algoritme yang menemukan posisi untuk setiap caption, berdasarkan segala sesuatu yang lain pada halaman
+
+% 1 1 0 1dd3063f2d57ec6f13fdfc6cc6734b28
+
+@ 0 4 0 1dc6a90f6d09b2a80397edadd25e4219
++       Trait bermetode tunggal: `#arrange` menerima caption-caption, rintangan-rintangan, dan
++       kanvas opsional, lalu menjawab dengan `Caption.Position` untuk setiap caption, dalam
++       urutan caption-caption itu. `arrange` menggunakan yang berada dalam cakupan: `.greedy`,
++       dari objek pendamping, kecuali ada yang lain yang diimpor dari paket `arrangers` atau
++       diikat sebagai given lokal.
+
+% 2 1 0 13f2daf1e43e3d2f1605a10c419eb759
+
+% 3 1 0 01b7c58fb39353f11a1e8cd7bfece576
+
+% 0 1 0 17c3c969b6faf1dc039d64e6e6e04cbc
+
+% 2 1 0 16209625213cd0b9144a0297bbb90010
+
+% 3 1 0 1e7ac317d65570ef139b21dcd6eefe9a
+
+% 1 1 0 082b20d2ddb0adc60711243386e1b1e2
+
+@ 0 6 0 1d901379b58d3d581b5efe014deb4509
++       Kedua penata bawaan mencoba daftar kandidat yang terbatas untuk setiap caption, yang
++       paling sedikit dipindahkan lebih dahulu: setiap sisi pada target, lalu setiap sisi pada
++       masing-masing dari delapan arah yang berjarak satu `step`, lalu dua step, dan seterusnya
++       hingga `reach` caption atau sejumlah `rings` step. Tabrakan sebuah kandidat adalah luas
++       footprint-nya yang telah diberi padding di bawah setiap rintangan tetap, setiap label yang
++       sudah ditempatkan, dan setiap garis penunjuk yang sudah ditempatkan, ditambah luasnya di
++       luar kanvas dan panjang garis penunjuknya sendiri yang melintasi label-label yang sudah
++       ditempatkan.
+
+% 0 1 0 14fdc156f5593bb30758bdc18ab590f4
+
+% 0 1 0 104aba3926f1e9ae13424a5c7c5ae017
+
+@ 0 5 0 19c51f01dc600ed00506f4d81fad62d0
++   entry #arrange   posisi untuk caption-caption, dalam urutannya, berdasarkan rintangan dan kanvas
++   entry .greedy   penata default: `Arranger.Greedy()` dengan parameter default-nya
++       Berada dalam cakupan implisit, sehingga `arrange` tidak memerlukan impor; given yang
++       diimpor dari `arrangers` atau dideklarasikan secara lokal lebih diutamakan.
++   entry .Pass   satu putaran body `arrange`: merekam permintaan pada putaran pertama, menjawab pada putaran kedua
+
+% 1 1 0 1e5a47432d3d6c8f0d0eb4345873ad91
+
+@ 0 9 0 09ae2163a3e35560134337a50a0d9a03
++         Nilai kontekstual yang disediakan `arrange` bagi body-nya, dan yang dibutuhkan oleh
++         `position`, `avoid`, dan `canvas`. Nilai ini mutabel dan dibuat oleh `arrange` untuk
++         satu putaran, tidak pernah dibagi, dan tidak dapat dikonstruksi di tempat lain.
++     entry #solved   apakah ini putaran kedua, yang jawabannya adalah posisi hasil penyelesaian
++     entry #diverged   apakah putaran kedua meminta sesuatu yang tidak diminta putaran pertama
++         Panggilan di luar yang telah direkam, atau panggilan yang caption-nya berbeda
++         dari caption putaran pertama pada posisi yang sama dalam urutan, dijawab secara sementara
++         dan menyalakan flag ini: body itu tidak dapat diulang.
++   entry .Greedy   menempatkan setiap caption menurut urutan prioritas di tempat terbaiknya, berdasarkan caption yang sudah ditempatkan
+
+% 1 1 0 0c921040432db6da1289f34dd52f0f11
+
+@ 0 6 0 10f69d08da54140e149469ce3f5153ca
++         Setiap caption, dengan `priority` tertinggi lebih dahulu dan selain itu menurut
++         urutan, mengambil kandidat yang paling sedikit dipindahkan yang bebas dari semua yang
++         telah ditempatkan sebelumnya, atau yang paling sedikit bertabrakan jika tidak ada yang
++         bebas. Deterministik, dan dibatasi oleh jumlah kandidat: paling banyak 1 + 8 × `rings`
++         per sisi. Caption yang ditempatkan lebih awal tidak pernah dipindahkan untuk memberi
++         ruang bagi caption yang ditempatkan kemudian, yang pada gambar yang padat dapat
++         menyisakan tabrakan yang dapat dihindari oleh urutan lain; `Arranger.Annealing`
++         menangani hal itu.
+
+@ 0 10 0 030792a73a231d881958801b1ed786de
++         Parameternya: `step` (default 4) adalah jarak antara cincin-cincin kandidat, `rings`
++         (default 8) berapa banyak cincin yang ditelusuri ke luar, `leaderThreshold` (default 6)
++         perpindahan yang di atasnya garis penunjuk digambar, dan `leaderWidth` (default 1) lebar
++         garis yang diberikan kepada garis penunjuk sebagai rintangan.
++     entry #step   jarak antara cincin-cincin berurutan dari posisi kandidat
++     entry #rings   berapa banyak cincin kandidat yang ditelusuri, sebelum reach caption
++     entry #leaderThreshold   perpindahan yang di atasnya sebuah label mendapat garis penunjuk
++     entry #leaderWidth   lebar garis penunjuk, sebagai rintangan bagi label-label lain
++     entry #arrange   menempatkan caption-caption secara greedy, menyembunyikan yang bertabrakan dan meminta disembunyikan
++   entry .Annealing   memperhalus penataan greedy dengan simulated annealing, dari seed yang tetap
+
+% 1 1 0 02bd1e25185bfd0e0b053f32088b414b
+
+@ 0 7 0 06417e7a803e1bdd1eed1726d8ccb413
++         Dimulai dari penataan greedy, lalu berulang kali memindahkan caption acak ke salah satu
++         kandidatnya secara acak, menerima perpindahan yang menurunkan total tabrakan dan
++         perpindahan berbobot, dan menerima perpindahan yang menaikkannya dengan probabilitas
++         yang turun seiring suhu mendingin. Tidak seperti sapuan greedy, caption yang
++         ditempatkan lebih awal dapat dipindahkan untuk memberi ruang bagi caption yang
++         ditempatkan kemudian. Perpindahan acak diambil dari `seed` melalui capricious,
++         sehingga input yang sama ditata dengan cara yang sama setiap kali, dan `iterations`
++         membatasi pekerjaannya secara tepat. Caption yang masih bertabrakan dan meminta
++         disembunyikan akan disembunyikan, yang paling tidak penting lebih dahulu.
+
+% 2 1 0 11534037e3ba0333139ad269514189c9
+
+% 3 1 0 1e1c36901849cd9c126ae4f35626f097
+
+% 0 1 0 071561058896c7330f34479307214b6a
+
+% 1 1 0 0d9c89185fc59c3e1be3936932313d20
+
+@ 0 14 0 128a545ce22c2dfc1034505cbc2605a2
++         Parameter, beserta default-nya: `seed` (`Seed(0L)`), `iterations` (4000),
++         `temperature` (1.0), `cooling` (0.995, faktor yang diterapkan setiap perpindahan),
++         `displacementWeight` (0.05, seberapa besar perpindahan diperhitungkan terhadap
++         tabrakan), serta `step`, `rings`, `leaderThreshold`, dan `leaderWidth` seperti pada
++         `Arranger.Greedy`.
++     entry #seed   seed asal pengambilan perpindahan acak
++     entry #iterations   jumlah pasti perpindahan yang dicoba
++     entry #temperature   suhu awal, yang menskalakan seberapa mudah perpindahan yang lebih buruk diterima
++     entry #cooling   faktor pengali suhu setelah setiap perpindahan
++     entry #step   jarak antara cincin-cincin berurutan dari posisi kandidat
++     entry #rings   berapa banyak cincin kandidat yang ditelusuri, sebelum reach caption
++     entry #leaderThreshold   perpindahan yang di atasnya sebuah label mendapat garis penunjuk
++     entry #leaderWidth   lebar garis penunjuk, sebagai rintangan bagi label-label lain
++     entry #displacementWeight   seberapa berat jarak label dari targetnya diperhitungkan sebagai kerugiannya
++     entry #arrange   melakukan annealing atas penataan dari awal greedy, lalu menyembunyikan apa yang harus disembunyikan
+
+@ 0 1 0 12ca3e491d5610661d943d241a8211d5
++ entry .arrangers   penata-penata bawaan, masing-masing given yang diimpor berdasarkan nama
+
+% 1 1 0 13bab8bc64ba3d201325ab36ca865455
+
+@ 0 4 0 1c7a808d87f374fb15a9c7e30bf0bbfd
++       `Arranger` dalam cakupan menentukan cara `arrange` menempatkan label. Objek pendamping
++       `Arranger` menyediakan penata greedy secara default; mengimpor salah satu dari berikut
++       ini berdasarkan nama, atau mengikat `Arranger.Greedy` maupun `Arranger.Annealing` yang
++       telah dikonfigurasi sebagai given lokal, menggantikannya. `import soundness.*` tidak
++       mengimpor given, sehingga masing-masing diimpor berdasarkan nama.
+
+% 2 1 0 12c6069bc5ff53cf022ad836493dc4c3
+
+% 3 1 0 1063f763926a5e0308a5631e6772b492
+
+% 0 1 0 075d39f9c7df0f841fd3f22930e552d6
+
+% 2 1 0 09016133b09127f61d92bf50526f314e
+
+% 3 1 0 0ec34f66b294d11a1a1b7a64939169d4
+
+% 0 1 0 09beca149977b55211cd35e8a8791f0f
+
+% 0 1 0 0295d51219211984050cfc53bbc4e962
+
+% 1 1 0 05de78e533337026038fd62566beb1c2
+
+@ 0 2 0 1ae875e88eb4cb3c0b18c7dddee5382f
++   entry .greedyArranger   `Arranger.Greedy()`: deterministik, berurutan menurut prioritas, tidak pernah meninjau ulang sebuah label
++   entry .annealingArranger   `Arranger.Annealing()`: simulated annealing dari awal greedy, seed 0

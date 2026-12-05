@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 6 0 0cdce99d3254dbbf1ac28dda57138c7e
++ entry .over   menandai sebuah nilai dengan format yang ditumpanginya, `value.over[Json]`, sehingga balasan diserialisasi melaluinya
++     `over` adalah anggota tipe phantom, sehingga `value.over[Json]` adalah cast tanpa operasi ke
++     `value over Json`, yang memilih `overTransmissible` untuk `Reply` atau `Conclude` dan cocok
++     dengan parameter handler bertipe `(ping: Ping over Json)`. Diekspor ke `soundness`, tempat ia
++     menjadi `over` bagi setiap nilai; nilai yang tipenya memiliki instans `Transferable`, seperti
++     `Instant`, ditransfer melaluinya dan tidak di-cast, sehingga `instant.over[Tai]` mengonversi
++     instan itu.

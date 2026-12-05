@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 1 0 071cd1358721f7621e31e6b1a5a93433
++ # `SN-949` — `CodlError` (dihentikan)
+
+@ 0 2 0 1a537637d484d5a0090a985cc99411f5
++ Galat ini sudah tidak ada. Halaman ini dipertahankan agar kodenya tidak dipakai ulang, dan agar
++ rujukan kepadanya dari rilis yang lebih lama tetap dapat diselesaikan.
+
+@ 0 1 0 1a08cb6777f7bfef175fcbc06499ad14
++ ## Apa yang terjadi padanya
+
+@ 0 3 0 07275821160c878617fe4b8e3a078454
++ Modul `cellulose`, yang mengimplementasikan CoDL, telah dihapus. Perannya diisi oleh
++ [TEL](../en/modules/tel.md), bahasa data sejenis yang bertipe skema dan berbasis indentasi.

@@ -1,0 +1,33 @@
+jiku 2 language
+
+% 0 1 0 1a260160731f23fe0070beef25a48b94
+
+@ 0 1 0 0275e74b4eeb25ef0fb61b1e51dc349f
++ Dimunculkan ketika sebuah nilai tidak dapat direpresentasikan sebagai desimal dengan presisi
++ sembarang.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Penyebab
+
+@ 0 3 0 0d00c1e73a0568ce11abdb823d00b2b5
++ `Decimal` dikonstruksi dari teks, dari bilangan bulat, atau dari `Double`. Dari teks, galat ini
++ berarti teks tersebut bukan bilangan desimal; dari `Double`, berarti double tersebut tidak
++ memiliki representasi desimal yang eksak.
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Penyelesaian
+
+@ 0 3 0 0507276eec7e26f6190c74e11cddd029
++ Untuk teks, periksa sintaksisnya — tanda opsional, digit, titik opsional, dan eksponen opsional.
++ Untuk `Double`, kegagalan ini memberi tahu Anda bahwa nilai binernya tidak tepat sama dengan
++ desimal yang Anda maksudkan; konstruksikan dari teks, atau dari bilangan bulat tanpa skala
++ beserta skalanya.
+
+@ 0 1 0 18661a39c50ebc2f040b88d7d57c4687
++ > Galat ini sebelumnya menggunakan kode `↯/s.62.2`, yang bertabrakan dengan `EnvironmentError`.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Lihat juga
+
+@ 0 1 0 1ab250dc8c64572218ef347c2694cda1
++ - Sumber: `lib/hypotenuse/src/core/hypotenuse.Decimal.scala`

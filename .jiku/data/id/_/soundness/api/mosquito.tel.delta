@@ -1,0 +1,657 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1215aba0f96e415a1fcddaa063eb1a68
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1b54bc16cb4f36f9141571ab3411c8fb
++ info   vektor dan matriks dengan dimensinya di dalam tipenya, generik atas elemen apa pun yang memiliki aritmetika
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 9 0 191dc8e953fab6d71c6370de25c11f0d
++     _Mosquito_ adalah aljabar linear yang bentuknya diperiksa saat kode dikompilasi. Sebuah
++     `Vector[element, size]` adalah sejumlah tetap komponen, sebuah `Matrix[element, rows,
++     columns]` adalah sebuah grid, dan keduanya membawa dimensinya sebagai argumen tipe: dua
++     vektor berukuran berbeda tidak dapat dijumlahkan, perkalian matriks hanya terdefinisi jika
++     dimensi dalamnya sesuai, dan `determinant`, `inverse`, serta `trace` hanya ada pada matriks
++     persegi — masing-masing menjadi galat kompilasi alih-alih pemeriksaan bentuk pada waktu
++     eksekusi. Tipe elemennya generik atas apa pun yang memiliki aritmetika yang dibutuhkan
++     sebuah operasi, yang di-resolve melalui typeclass milik symbolism, sehingga vektor berisi
++     `Int`, `Double`, bilangan rasional eksak, atau kuantitas bertipe semuanya berfungsi, dan
++     hasil kali titik dari panjang adalah luas karena satuannya ikut dikalikan.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 009e5eda30a6d17907732460496aec47
+
+% 0 1 0 144376e231de1cd509285f5eee297eb3
+
+% 0 1 0 090efb631fff0c141965602265691b93
+
+% 0 1 0 1418b23960e501a117609c038c8aacad
+
+% 0 1 0 19c53883930f326d1f1328a71f29f348
+
+% 0 1 0 1d53db87e28b4aa7030d21a5e1e00655
+
+% 0 1 0 0770af2cb597b87f16ad23ef8e237d36
+
+% 0 1 0 168239551f36d8bc1e239869a99fc0b9
+
+% 0 1 0 0f2a396a71fd035a006155b7c916eded
+
+% 0 1 0 00b6c8a2ea8c7ec502ddaba0ec33f117
+
+% 0 1 0 0ffd2706393d28c30b8676f5156f4da2
+
+% 0 1 0 1600c795e2349e0d1933c4db73278b7a
+
+% 0 1 0 15a7ef9394ccd37701e62d8d0b0cc7c4
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 8 0 0717971b4ba7da7c140455312310a480
++     Tidak satu pun dari semua itu melakukan boxing. `Vector[Double, n]` menyimpan `double[]`
++     (begitu pula vektor kuantitas, yang secara opaque adalah `Double`), instans aritmetika dan
++     accessor-nya `inline` dan me-resolve operasi milik elemen itu sendiri di lokasi ekspansi,
++     dan penjumlahan dua `Vector[Double, 3]` dikompilasi menjadi loop berisi `daload`, `dadd`,
++     dan `dastore`. Harganya adalah bahwa bentuk-bentuknya berupa tipe literal: `Vector[Int, 3]`
++     dibangun dari tuple berisi tiga elemen, `Matrix[2, 3]` dari dua baris berisi tiga, dan
++     ukuran yang baru diketahui pada waktu eksekusi menggunakan `Vector.take` dari sebuah list,
++     yang menghasilkan vektor `Optional` berukuran sesuai tipe singleton argumennya.
+
+@ 0 1 0 1e1e3f50c7e0b95b192252a13b76d1ec
++     Tiga tipe, semuanya di `mosquito.core` untuk JVM, Scala.js, dan Scala Native:
+
+@ 0 10 0 0c9392923775ff0d0ae7361744751880
++     - `Vector` — konstruksi, akses elemen, `map`, `norm`, `unitary`, `dot`, `cross` (dalam
++       tiga dan tujuh dimensi), serta aritmetika `+`, `-`, `-` unari, `*`, dan `/` dengan skalar
++       atau per elemen dengan vektor berukuran sama.
++     - `Matrix` — konstruksi baris demi baris, `identity`, `zero`, akses elemen, baris, dan
++       kolom, `transpose`, `submatrix`, aritmetika `+`, `-`, `-` unari, `*`, dan `/` dengan
++       skalar, perkalian matriks dan perkalian matriks-vektor, serta untuk matriks persegi
++       `determinant`, `trace`, `minor`, `cofactor`, `adjugate`, `inverse`, `solve`, `rank`,
++       `frobeniusNorm`, dan (untuk elemen `Double`) `eigenvalues`.
++     - `Affine` — transformasi afin 2D sebagai matriks 3×3, dalam urutan enam bilangan milik SVG
++       dan PDF, dengan `transform` dan `andThen`.
+
+@ 0 7 0 0cf5cbbbe94daf5f1ca2bf2b914f42b9
++     Semuanya diekspor ke payung `soundness`. Aritmetika antara bilangan biasa dan vektor atau
++     matriks bergantung pada konversi `into` milik kompiler, sehingga `import
++     scala.language.experimental.into` menyertai `import soundness.*`; menampilkan vektor atau
++     matriks sebagai grid berkurung memerlukan given `Text is Measurable` (`import
++     textMetrics.uniformMetric`); dan `transform` serta `andThen` milik `Affine` harus diimpor
++     berdasarkan nama, `import mosquito.Affine.{andThen, transform}`, karena di bawah
++     `import soundness.*` ekstensi generik bernama sama dari pustaka lain mengalahkannya.
+
+% 0 1 0 1c0c8cc43e28abb1053adafdbf621ff9
+
+% 0 1 0 0ef17cb65501016f0af8a3634ba205b6
+
+% 0 1 0 13e5aa826c9111650d2e8e26906d3e2e
+
+@ 0 1 0 1692a6c528ed6cc311fe90ea4a405d08
++ entry .Vector   sejumlah tetap komponen, dengan ukurannya di dalam tipe: `Vector[Int, 3]`
+
+% 1 1 0 1f838cf4b02ff36c1c6a1d11d7725311
+
+@ 0 7 0 1a10743817993e9c1d5466212b5d8ac1
++       `Vector` adalah kelas `mosquito.internal.Vector`, yang diekspor di sini: hibrida antara
++       `Tuple`, yang ukurannya diketahui secara statis, dan koleksi, yang elemen-elemennya
++       berbagi satu tipe. Ia dibangun dari sebuah tuple, yang panjangnya menjadi ukurannya dan
++       tipe elemen bersamanya menjadi elemennya — `Vector(1, 2, 3)` adalah `Vector[Int, 3]`,
++       `Vector(1.0*Metre, 2.0*Metre)` adalah `Vector[Quantity[Metres[1]], 2]`, dan vektor satu
++       komponen adalah `Vector(Mono(42))` — dan komponennya disimpan dalam
++       `Array[element]^{}`, `#data`, dari kelas elemen itu sendiri, sehingga vektor berisi
++       `Double` atau kuantitas adalah sebuah `double[]`.
+
+% 2 1 0 14f4359a817a18800ebc94b4b99c4f49
+
+% 3 1 0 18fa41311df8ddc31ef9fd4f5cd54b4a
+
+% 4 1 0 05acb37d318f56cb03aeeec9e8dba7a3
+
+% 5 1 0 1897662628631e8702498a10f157a60f
+
+% 0 1 0 022946d814015f3c09aada6565bab986
+
+% 0 1 0 015bfe0b0226126d1c6f82b13cd6cfb6
+
+% 0 1 0 1d1900a455fba56012a316194f5847f4
+
+% 0 1 0 017cbd42bff680f7144cf82977aa9b76
+
+% 0 1 0 0edde86379bfb22f1049d1af91cb6aaf
+
+% 0 1 0 1971e90724d527eb1fc02320f2c3555a
+
+% 0 1 0 102ebcee2a9eef6801c4b22a8ae89799
+
+% 0 1 0 1a03dc209c006193034228dbf7d863f6
+
+% 0 1 0 1136682c4c96b9940175109c3a212c79
+
+% 0 1 0 069d4a6b4966bc8517f10b201debd18e
+
+% 0 1 0 1e977043db95f7a815e8590f810e1a13
+
+% 0 1 0 0fcfd79278c579510518a5978b0d79c5
+
+% 0 1 0 0b9d53f058052275190ae54053856824
+
+% 1 1 0 01341e6250f846421abe894278cefde2
+
+@ 0 12 0 0f765946e308cbc6138ca359b7d43666
++       Aritmetikanya melalui instans typeclass, masing-masing `inline` dan dikunci pada ukuran,
++       sehingga ketidaksesuaian tidak dapat dikompilasi: `+` dan `-` antara dua vektor
++       berukuran sama (`.addable`, `.subtractable`), `-` unari (`.negatable`), `*` dan `/`
++       dengan skalar (`.scalarMultiplicable`, `.scalarDivisible`) atau per elemen dengan vektor
++       lain berukuran sama (`.vectorMultiplicable`, `.vectorDivisible`). Hasil kali skalar dua
++       vektor adalah `dot`, bukan `*`; skalar diletakkan di kanan (`v*2`, bukan `2*v`); dan
++       elemen-elemennya menentukan hasilnya, sehingga menjumlahkan vektor kaki dengan vektor
++       meter menghasilkan meter, dan hasil kali per elemen dua vektor meter adalah vektor meter
++       persegi. Operasi yang bukan instans — `element`, `apply`, `list`, `iarray`, `size`,
++       `norm`, `map`, `unitary`, `dot`, dan `cross` — adalah metode ekstensi yang dideklarasikan
++       di `mosquito.internal`, tersedia dengan `import soundness.*`, dan masing-masing memiliki
++       halamannya di sana.
+
+@ 0 2 0 01324a22a4c5a42f1f7a714984c8dea9
++       Dua vektor sama jika komponen-komponennya sama, apa pun tipe elemen yang dideklarasikan;
++       `hashCode` sesuai dengannya. `toString` adalah `Vector(1, 2, 3)`.
+
+@ 0 2 0 00f434c0cd868f101f6169473baeda1d
++       Konstruktor dan instans objek pendamping, serta `data` milik kelas itu, dideklarasikan
++       pada `mosquito.internal.Vector`, tempat masing-masing memiliki halamannya.
+
+% 1 1 0 038544fe5003b799140e8793cf091530
+
+% 0 1 0 0a98c7eac7e184f210978c1cc04892e2
+
+% 0 1 0 134d7649a363840e1501725ec369b335
+
+@ 0 1 0 1d593762e68ab1131f8459c45d5b9cee
++ entry .Matrix   sebuah grid dengan jumlah baris dan kolomnya di dalam tipenya: `Matrix[Int, 2, 3]`
+
+% 1 1 0 155d8b7734a99313092b64081ed062ac
+
+@ 0 6 0 1142aa69fcea63ac0a428c72794c955c
++       Sebuah `Matrix[element, rows, columns]` adalah `#rows` kali `#columns` elemen yang
++       disimpan secara row-major di `#elements`, sebuah `Array[element]^{}`. Ia ditulis dengan
++       bentuknya sebagai argumen tipe dan baris-barisnya sebagai tuple,
++       `Matrix[2, 3]((1, 2, 3), (4, 5, 6))`, dengan tipe elemen yang diinferensi dari tuple itu;
++       `Matrix.identity[Double, 3]` dan `Matrix.zero[Double, 2, 3]` adalah matriks konstanta.
++       Sebuah perkalian hanya terdefinisi jika bentuknya sesuai, dan bentuk hasilnya dihitung
++       di dalam tipe:
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 0f56b93f75e7c6ba0eace23a0c9e4689
++         label Matriks 2×3, baris demi baris
+
+% 1 1 0 1d4641a0c2803065162837e05c9a25da
+
+% 0 1 0 1386ffb620a70aab000a6ad84acab8e7
+
+% 1 1 0 0ea218c9bfb71c450e6e77a15f33a0b6
+
+@ 0 1 0 002dfd4b4f9c334d08ed24e0bdf91332
++         label Matriks 3×2
+
+% 1 1 0 06660a5b4ecec1ea1fa02299c77b540b
+
+% 2 1 0 00e70f05379df0a01d2415769148373e
+
+% 0 1 0 1f9d122d9141fd911232c1c7013dfc07
+
+% 1 1 0 10a487ca401c933210016444289303a0
+
+@ 0 1 0 191b068cc2c906b51de41d67117b86d5
++         label Hasil kalinya: dimensi dalamnya sesuai, sehingga hasilnya 2×2
+
+% 1 1 0 0cdb70a3a28f80fa1595de2d7c3d5725
+
+% 2 1 0 16f94e638aacaf9000bfa2af7063cde7
+
+% 3 1 0 0f0913edf661429210d11c641b7879f7
+
+% 0 1 0 0c30b73114ff2df31f9de43ce1f2a4e2
+
+% 1 1 0 132d1f35bccb5d2706e42e97160b8ef8
+
+@ 0 1 0 025c19c6d5813f7a1119c96486ce4c5a
++         label Dalam urutan sebaliknya, 3×3
+
+% 1 1 0 1d6b85e32e56e7fa11e9b093c53a1412
+
+% 2 1 0 1010f259ff9065920d06cc707f9eaee6
+
+% 3 1 0 0aad1d6bcd784c320f0540c8a6d29a60
+
+% 0 1 0 12c5be79da91bcf71c653f828065b5db
+
+% 1 1 0 05378bfcc18bfea30c2e1a68d48f0696
+
+@ 0 1 0 0df2fd59684bf2eb014ff4ba80ab3191
++         label Matriks dikalikan vektor dengan panjang yang tepat
+
+% 1 1 0 05baddee8cc83c3306911753c13aafe0
+
+% 2 1 0 0e1036e09bbcb6cf0965ff194b861800
+
+% 0 1 0 0a539ff246d6902d05e67fd29faef369
+
+% 1 1 0 16f63992782c10651218e192e341b250
+
+@ 0 1 0 02509338b2f06439137cd5094b1af2ce
++         label Dan ketidaksesuaian bentuk tidak dapat dikompilasi
+
+% 1 1 0 08fe87edf43bccc604834839f0cc4b92
+
+% 2 1 0 0c54bda7c1015f531095ce39da6a0383
+
+% 0 1 0 08dc6b39878556b71b262deac4c47b47
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 10 0 1f1ea67d77365bc516df76def10bb59c
++       Aritmetikanya melalui instans typeclass inline: `+` dan `-` antara matriks berbentuk sama
++       (`.addable`, `.subtractable`), `-` unari (`.negatable`), `*` dan `/` dengan skalar
++       (`.scalarMultiplicable`, `.scalarDivisible`), perkalian matriks (`.matrixMultiplicable`),
++       dan perkalian matriks-vektor (`.vectorMultiplicable`). `*` antara dua matriks selalu
++       merupakan perkalian matriks, tidak pernah per elemen. Matriks persegi juga memiliki
++       `determinant`, `trace`, `minor`, `cofactor`, `adjugate`, `inverse`, dan `solve` sebagai
++       ekstensi pada `Matrix[element, n, n]`, dan matriks persegi berisi `Double` memiliki
++       `eigensystem`, `eigenvalues`, dan `eigenvectors`. Setiap operasi me-resolve aritmetika
++       elemennya, sehingga matriks kuantitas dapat dijumlahkan, dan matriks bilangan rasional
++       `Q32` dikalikan secara eksak.
+
+% 2 1 0 02353ecd1d21984c1a4c2a13a8351b19
+
+% 3 1 0 1df33e4167bbde830ccd89fece6db9f9
+
+% 4 1 0 1cc921f5ea12f54208d131f109ceaa78
+
+% 5 1 0 009c3bd4562e08ff0ae3d745d742138a
+
+% 0 1 0 06b21ab1711cd7cb0fd1b6eafff6a708
+
+% 0 1 0 1b097172f6a6987406241e4fdd7fcd67
+
+% 0 1 0 02a4ca99c9dce70811acb1eb55b11344
+
+% 0 1 0 04e7ae1ad18c59ce146cc3b41def4616
+
+% 0 1 0 0c8715c658fcf962101ad4e614f85682
+
+% 0 1 0 06a4d228d9842f53098896943ee02bb8
+
+% 0 1 0 19ead65254a29f2e1c34bd703dc449a4
+
+% 0 1 0 1edf8d945d4f6a840809da822fb4f71f
+
+% 0 1 0 0af32bc81fc93e7313cc41aafb64b369
+
+% 0 1 0 059c03961e872a9d040d44605a583f82
+
+% 0 1 0 10296640812fa6f01be93934d350692d
+
+% 0 1 0 18f14c2699971b4112d5c6654e277be9
+
+% 0 1 0 1533d4359668d0e71ec6312469f7c992
+
+% 0 1 0 0b3895c3ac21d2c10094a678fdb0e329
+
+% 0 1 0 1dfc4d5056cc0f820791823dfce5c270
+
+% 1 1 0 0493b37faa19eb441705d41996785471
+
+@ 0 2 0 162375aab2f6f5411efd13c477d208ed
++       Dua matriks sama bila elemen-elemennya sama, apa pun tipe elemen yang dideklarasikannya.
++       `toString` adalah list elemen yang datar, `[1, 2, 3, 4, 5, 6]`.
+
+% 0 1 0 07fa0d29d2b788f00cff9ebbaf1ae246
+
+% 0 1 0 1fd32ae8011feea314f351e48026007b
+
+@ 0 65 0 15a72d62d09cc2a702bb666d4b98f421
++   entry .apply   `Matrix[2, 3]((1, 2, 3), (4, 5, 6))`: matriks dari baris-barisnya, dengan bentuknya sebagai argumen tipe
++       Transparent inline: jumlah baris dan kolom diberikan sebagai argumen tipe dan diperiksa
++       terhadap tuple berisi tuple-tuple baris — jumlah baris harus `Rows`, setiap baris harus
++       memiliki `Columns` elemen, dan setiap elemen harus bertipe sama, yang menjadi tipe
++       elemennya. Matriks satu baris ditulis dengan `Tuple1`, `Matrix[1, 2](Tuple1((4,
++       6)))`. Sebuah `ClassTag` untuk elemennya dicari di lokasi pemanggilan.
++   entry .identity   `Matrix.identity[Double, 3]`: matriks identitas berukuran tertentu
++       Angka satu pada diagonal dan nol di tempat lain, melalui instans `Unital` dan `Zeroic`
++       milik elemen; ukurannya adalah argumen tipe dengan sebuah `ValueOf`. Inline, sehingga
++       penyimpanannya berupa penulisan array bertipe.
++   entry .zero   `Matrix.zero[Double, 2, 3]`: matriks nol berbentuk tertentu
++       Setiap elemennya adalah nol `Zeroic`; bentuknya adalah dua argumen tipe dengan `ValueOf`.
++   entry .addable   `m + n` antara dua matriks berbentuk sama: elemen-elemennya dijumlahkan berpasangan
++       Instans inline yang memerlukan `a is Addable by b to result` untuk tipe-tipe elemennya
++       dan sebuah `ClassTag[result]`; dua `Matrix[Double, 2, 2]` dijumlahkan dalam loop berisi
++       `dadd`, dan dua matriks kuantitas dijumlahkan melalui penjumlahan yang satuannya
++       diperiksa. Bentuk yang berbeda tidak dapat dikompilasi.
++   entry .subtractable   `m - n` antara dua matriks berbentuk sama: elemen-elemennya dikurangkan berpasangan
++   entry .negatable   `-m`: setiap elemen dinegasikan
++       `-Matrix[2, 2]((1, -2), (3, 4))` adalah `Matrix[2, 2]((-1, 2), (-3, -4))`, dan sama
++       dengan `m*(-1)`.
++   entry .scalarMultiplicable   `m*scalar`: setiap elemen dikalikan dengan skalar
++       `Matrix[2, 3]((1, 2, 3), (4, 5, 6))*10` adalah `Matrix[2, 3]((10, 20, 30), (40, 50,
++       60))`. Skalarnya hanya di sebelah kanan. Operand `Matrix` mencapai `.matrixMultiplicable`
++       sebagai gantinya, dan operand `Vector` mencapai `.vectorMultiplicable`.
++   entry .scalarDivisible   `m/scalar`: setiap elemen dibagi dengan skalar
++       `Matrix[2, 3]((1, 2, 3), (4, 5, 6))/2` adalah `Matrix[2, 3]((0, 1, 1), (2, 2, 3))`:
++       elemen-elemennya dibagi sebagaimana tipenya membagi.
++   entry .matrixMultiplicable   `m*n`: hasil kali matriks, hanya terdefinisi bila dimensi dalamnya cocok
++       Sebuah `Matrix[a, rows, columns]` dikali sebuah `Matrix[b, columns, rightColumns]`
++       adalah sebuah `Matrix[result, rows, rightColumns]`, yang memerlukan
++       `a is Multiplicable by b to result` dan `result is Addable by result to result`; jumlah
++       kolomnya harus berupa `ValueOf`. Hasil kali yang dimensi dalamnya berbeda tidak dapat
++       dikompilasi. Tidak pernah per elemen.
++   entry .vectorMultiplicable   `m*v`: matriks dikali vektor kolom sepanjang `columns`, menghasilkan vektor sepanjang `rows`
++       `Matrix[2, 3]((1, 2, 3), (4, 5, 6))*Vector(7, 8, 9)` adalah `Vector(50, 122)`, dan
++       `Matrix.identity[Int, 3]*v` adalah `v`. Vektor dengan panjang yang salah tidak dapat
++       dikompilasi.
++   entry .inspectable   tampilan debug, dalam satu baris: `⌈1 ∣ 2 ⫽ 3 ∣ 4⌋`
++       Baris dipisahkan dengan `⫽` dan elemen di dalam satu baris dengan `∣`, di antara kurung
++       siku sudut yang menggantikan kurung tinggi yang dipakai `show`; tersedia untuk matriks
++       apa pun yang elemennya `Inspectable`.
++   entry .showable   menampilkan matriks sebagai kisi di antara kurung tinggi, dengan kolom rata kanan
++       Setiap baris adalah satu baris teks, `⎡ 1 2 ⎤` di atas, `⎣ 3 4 ⎦` di bawah, `⎪ … ⎪` di
++       antaranya; ia memerlukan elemen yang `Showable` dan sebuah `Text is Measurable` dalam
++       cakupan (`import textMetrics.uniformMetric`) untuk mengukur lebar kolom.
++   entry .determinant   determinan matriks persegi, melalui ekspansi Laplace
++       Sebuah ekstensi pada `Matrix[element, n, n]`, yang memerlukan `Multiplicable`,
++       `Addable` dan `Subtractable` milik elemen pada tipenya sendiri: `Matrix[3, 3]((2, -3,
++       1), (2, 0, -1), (1, 4, 5)).determinant` adalah 49. Memanggilnya pada matriks yang tidak
++       persegi tidak dapat dikompilasi. Ekspansinya eksponensial dalam `n`, cocok untuk
++       matriks kecil yang bentuknya ditulis dalam tipe.
++   entry .trace   jumlah diagonal matriks persegi
++       Inline, dengan penjumlahan di-resolve di lokasi pemanggilan:
++       `Matrix.identity[Int, 4].trace` adalah 4.
++   entry .minor   `m.minor(row, column)`: determinan matriks dengan baris dan kolom itu dihapus
++   entry .cofactor   `m.cofactor(row, column)`: minornya, dengan tanda dibalik bila jumlah indeks baris dan kolom ganjil
++       Memerlukan `Zeroic` milik elemen untuk negasinya.
++   entry .adjugate   transpos matriks kofaktor, terdefinisi atas ring apa pun
++       `Matrix[2, 2]((1, 2), (3, 4)).adjugate` adalah `Matrix[2, 2]((4, -2), (-3, 1))`, dan
++       `m*m.adjugate` adalah determinan dikali identitas. Ia tidak memerlukan pembagian,
++       sehingga matriks bilangan bulat memiliki adjugat meskipun tidak memiliki invers.
++   entry .inverse   invers matriks persegi, atau `Unset` bila matriks itu singular
++       Adjugat dibagi determinan, yang memerlukan `Divisible` milik elemen selain operasi
++       ring-nya: `Matrix[2, 2]((1.0, 2.0), (3.0, 4.0)).inverse` adalah `Matrix[2,
++       2]((-2.0, 1.0), (1.5, -0.5))`, dan matriks yang determinannya adalah nol elemen
++       menghasilkan `Unset`. Matriks tidak persegi tidak dapat dikompilasi.
+
+% 2 1 0 1a03c0b479efaa421ce440b0ec255f9b
+
+% 3 1 0 1d1c969e10c6566711dda4f6a7d30621
+
+% 0 1 0 08555ff1d50b527c0265026b6994bbed
+
+% 0 1 0 045e4ae917a4433806522a04c48bad53
+
+% 1 1 0 1cafef948d5be81f0fe2bcb14ad4f3d3
+
+@ 0 13 0 03398a20f6f0d0b20fa14e3b00d1cf2b
++   entry .solve   `m.solve(b)`: `x` dengan `m*x == b`, melalui eliminasi Gauss, atau `Unset` bila singular
++       Sebuah ekstensi pada `Matrix[element, n, n]` persegi yang menerima sebuah
++       `Vector[element, n]`, dengan pivoting parsial (pivot nol menukar baris), yang memerlukan
++       `Zeroic`, `Subtractable`, `Multiplicable` dan `Divisible` milik elemen:
++       `Matrix[2, 2]((2.0, 1.0), (1.0, 3.0)).solve(Vector(3.0, 4.0))` adalah
++       `Vector(1.0, 1.0)`.
++   entry .eigensystem   nilai eigen dan vektor eigen matriks `Double` simetris, atau `Unset`
++       Sebuah ekstensi pada `Matrix[Double, n, n]`, melalui rotasi Jacobi, yang hanya konvergen
++       untuk matriks simetris: hasilnya `Unset` untuk matriks yang tidak simetris (dengan
++       toleransi 10⁻¹²) atau yang gagal konvergen, dan selain itu sepasang nilai eigen sebagai
++       `Vector[Double, n]` dan vektor eigen sebagai kolom-kolom sebuah `Matrix[Double, n, n]`,
++       masing-masing vektor satuan.
++   entry .eigenvalues   nilai eigen matriks `Double` simetris, atau `Unset`
++       `Matrix[2, 2]((2.0, 1.0), (1.0, 2.0)).eigenvalues` memuat 1.0 dan 3.0; paruh pertama
+
+% 0 1 0 030b54d95e098e1b06b82b0afe2d96c4
+
+@ 0 25 0 171a41bfc80dda9e0a758d055765941d
++   entry .eigenvectors   vektor eigen matriks `Double` simetris sebagai kolom, atau `Unset`
++       Paruh kedua `eigensystem`.
++   entry #rows   jumlah baris, sebagai nilai
++   entry #columns   jumlah kolom, sebagai nilai
++   entry #elements   elemen-elemennya, urut baris, sebagai `Array[element]^{}` beku
++   entry #apply   `m(row, column)`: satu elemen, berbasis nol
++       Inline, sehingga pembacaan dari sebuah `Matrix[Double, m, n]` adalah sebuah `daload`.
++       Pada `Affine`, yang juga matriks, penerapan pada dua bilangan adalah accessor ini, itulah
++       sebabnya transformasi titiknya dinamai `transform`.
++   entry #row   `m.row(i)`: satu baris sebagai `Vector[element, columns]`
++       Inline; menyalin dengan akses array bertipe bila sebuah `ClassTag` untuk elemen tersedia
++       di lokasi pemanggilan, dan secara reflektif bila tidak, sehingga ia tidak pernah
++       memintanya dari pemanggil.
++   entry #column   `m.column(j)`: satu kolom sebagai `Vector[element, rows]`
++   entry #transpose   transposnya, sebuah `Matrix[element, columns, rows]`
++       Memerlukan sebuah `ClassTag` untuk elemen; `m.transpose.transpose == m`.
++   entry #submatrix   `m.submatrix(row, column)`: matriks dengan baris dan kolom itu dihapus, lebih kecil satu di setiap dimensi
++       Bertipe `Matrix[element, rows - 1, columns - 1]`; `Matrix[2, 3](…).submatrix(0, 1)`
++       adalah sebuah `Matrix[Int, 1, 2]`.
++   entry #frobeniusNorm   akar kuadrat dari jumlah kuadrat elemen-elemennya
++       Inline, memerlukan `Multiplicable`, `Addable` dan `Rootable[2]` milik elemen:
++       `Matrix[2, 2]((3.0, 0.0), (0.0, 4.0)).frobeniusNorm` adalah 5.0.
++   entry #rank   ranknya, melalui eliminasi Gauss
++       Jumlah baris yang bebas linear, memerlukan `Zeroic`, `Subtractable`, `Multiplicable`
++       dan `Divisible` milik elemen; terdefinisi untuk bentuk apa pun:
++       `Matrix[2, 2]((1.0, 2.0), (2.0, 4.0)).rank` adalah 1.
+
+@ 0 1 0 044d376f39c83a6901d7c0eae8715f66
++ entry .Affine   transformasi afin 2D: matriks 3×3 yang dibangun dari enam bilangan SVG dan PDF
+
+% 1 1 0 1db0d5be80fd5da30c163ac94d22e9da
+
+@ 0 3 0 1977e8589f4f181a17ffebd022b81e50
++       `Affine[element]` adalah subtipe opaque dari `Matrix[element, 3, 3]` yang memuat matriks
++       homogen sebuah transformasi afin dua dimensi, dibangun dari enam entri aktif dalam urutan
++       yang sama pada `matrix(a, b, c, d, e, f)` SVG dan `a b c d e f cm` PDF:
+
+% 0 1 0 0d2523ced4fb8ce31bd4b9e3b3275137
+
+% 0 1 0 10560dcb6382d41e0af4817d9bfc9334
+
+% 0 1 0 1fa6ddc7f7b9de800aa94e1d45a580f7
+
+@ 0 4 0 145251692c72567f103c9476efa9094d
++       yang bekerja pada vektor kolom. `transform` menerapkannya pada sebuah titik dan `andThen`
++       menggabungkan dua transformasi, masing-masing dalam enam dan dua belas perkalian alih-alih
++       dua puluh tujuh pada hasil kali matriks umum, dengan aritmetika elemen di-inline. Urutan
++       komposisi adalah satu-satunya tempat konvensi SVG dan PDF berbeda, sehingga ia menjadi
++       operasi bernama alih-alih `*`.
+
+% 2 1 0 1437b632e627b1d507e45bed1438736c
+
+% 3 1 0 02b46cb78d69e0f1008c75bf86c5d613
+
+% 0 1 0 1d8767710e1c95ab06e950ff91f6a026
+
+% 0 1 0 1dc100e003bf2f7b16777ab637bdf2d9
+
+% 0 1 0 124c89b507bd28dd05ba071f1d51e1d2
+
+% 0 1 0 1e840ebd672669f1040a86a9cf979e94
+
+% 0 1 0 1f78056ce8ead34f0dc73ffedef988da
+
+% 1 1 0 0dcc2ec929c6b2f41b28bce59c6bf31c
+
+@ 0 6 0 0f7b9bbbe15588531517972506a412ea
++       `transform` dan `andThen` harus diimpor menurut nama di bawah `import soundness.*`:
++       `transform` generik milik payung (milik savagery) dan `andThen` (pada fungsi) berada
++       dalam cakupan secara leksikal di sana, dan ekstensi leksikal mengungguli ekstensi milik
++       objek pendamping serta melaporkan kegagalannya sendiri alih-alih meneruskan pencarian.
++       Karena merupakan `Matrix`, sebuah `Affine` juga memiliki setiap operasi matriks, termasuk
++       `apply(row, column)`, itulah sebabnya transformasi titiknya bukan `apply`.
+
+% 1 1 0 068e4ecebed125c604d561af502913a2
+
+@ 0 19 0 19b0cb2f7aa2e4fb02065bf61cc3414e
++   entry .apply   `Affine[Double](a, b, c, d, e, f)`: transformasi dari keenam entrinya
++       Memerlukan `Zeroic` dan `Unital` milik elemen untuk baris bawah yang tetap, serta sebuah
++       `ClassTag`. Tidak inline, berbeda dengan konstruktor `Matrix`, agar hasilnya terlihat
++       sebagai `Affine` di lokasi pemanggilan.
++   entry .identity   `Affine.identity[Double]`: transformasi identitas
++   entry .a   entri pertama: skala x
++   entry .b   entri kedua: kemiringan y
++   entry .c   entri ketiga: kemiringan x
++   entry .d   entri keempat: skala y
++   entry .e   entri kelima: translasi x
++   entry .f   entri keenam: translasi y
++   entry .transform   `affine.transform(x, y)`: titik `(a·x + c·y + e, b·x + d·y + f)`
++       Inline, memerlukan `Multiplicable` dan `Addable` milik elemen pada tipenya sendiri;
++       sebuah `Affine[Double]` mentransformasi titik dalam enam `dmul` dan empat `dadd`.
++       Diimpor menurut nama: `import mosquito.Affine.transform`.
++   entry .andThen   `first.andThen(next)`: transformasi yang menerapkan `first` lalu `next`
++       Hasil kali vektor kolom `next*first`, yang setara dengan `first*next` vektor baris PDF,
++       dispesialisasi untuk keenam entri aktif. Memerlukan `Multiplicable`, `Addable`,
++       `Zeroic`, `Unital` milik elemen dan sebuah `ClassTag`. Diimpor menurut nama:
++       `import mosquito.Affine.andThen`.
+
+@ 0 5 0 118bca2c7278738e074b3c6f9d0c6725
++ entry .slide   `list.slide(n)`: jendela-jendela geser sebuah list sebagai `Chain` malas berisi `Vector` berukuran `n`
++     Sebuah ekstensi pada `List[element]` (memerlukan `ClassTag`): `List(1, 2, 3, 4).slide(2)`
++     adalah chain `Vector(1, 2)`, `Vector(2, 3)`, `Vector(3, 4)`, masing-masing sebuah
++     `Vector[element, n.type]` yang bertipe sesuai argumennya, dibangun dengan `Vector.take`
++     dan berhenti ketika elemen yang tersisa kurang dari `n`.
+
+@ 0 1 0 131caaa5fe0272d8026e53c2561d7d65
++ entry .internal   rumah kelas `Vector`, metode-metode ekstensinya, dan aritmetika elemen inline
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 6 0 14573d2909f8416c0327adca8604e582
++       Bukan untuk dipakai langsung: objek ini ada agar instans-instans inline `Vector` dapat
++       me-resolve operasi elemen itu sendiri di lokasi ekspansinya. `Vector` diekspor dari sini
++       ke paket `mosquito`, dan halamannya di sana memuat penjelasan lengkapnya; konstruktor dan
++       instansnya didokumentasikan pada entri `Vector` ini. Metode-metode ekstensi pada vektor
++       yang dideklarasikan di sini — `element`, `apply`, `list`, `iarray`, `size`, `norm`,
++       `map`, `unitary`, `dot` dan kedua hasil kali `cross` — tersedia dengan
+
+% 0 1 0 0017532bec52c2b000048a76cf89c20a
+
+@ 0 8 0 064c45c4be17e77514720eb23246d492
++   entry .Vector   kelas vektor dan objek pendampingnya; lihat `mosquito.Vector`
++     entry .apply   `Vector(1, 2, 3)`: vektor dari sebuah tuple, dengan ukuran dan tipe elemen yang disimpulkan
++         Konstruktor transparent inline atas tuple apa pun: ukurannya adalah ukuran tuple, dan
++         tipe elemennya adalah tipe komponen-komponennya, yang harus semuanya sama —
++         `Vector(1, 2.0)` adalah galat kompilasi, _Cannot prove that Int | Double =:= Int_,
++         alih-alih vektor `AnyVal`. Vektor satu komponen adalah `Vector(Mono(42))`, karena
++         `Vector(42)` akan menganggap 42 itu sendiri sebagai tuple. Penyimpanannya adalah array
++         dari kelas elemen, yang ditemukan melalui sebuah `ClassTag` di lokasi pemanggilan,
++         sehingga sebuah `Vector(2.0, 4.0)` membaca dan menghitung tanpa boxing.
+
+% 2 1 0 0c4609ce8d51b2ea02f8495b4dfabbc5
+
+% 3 1 0 0f13bab761920b900c2015056e8aa3a0
+
+% 0 1 0 1084ce22168fe358156691d11e979518
+
+% 0 1 0 1259869ebaf041ba07e511bbb577b9f9
+
+% 0 1 0 1a2f2f1fe7e0f3c612b9831bce67bf27
+
+% 1 1 0 1fd8e905092441e90267920889b591c7
+
+@ 0 5 0 0493f46ec9901dcf07dc3056ff155362
++     entry .take   `Vector.take(list, n)`: `n` elemen pertama sebuah list sebagai vektor, atau `Unset` bila elemennya lebih sedikit
++         Konstruktor untuk ukuran yang hanya diketahui pada waktu eksekusi: hasilnya adalah
++         sebuah `Vector[element, n.type]`, bertipe sesuai tipe singleton argumennya, dan `Unset`
++         bila list terlalu pendek. `Vector.take(Nil, 0)` adalah vektor kosong. Ia memerlukan
++         sebuah `ClassTag` untuk elemennya.
+
+% 2 1 0 1465d2f9b11e86d711bbfbbf862b0edd
+
+% 3 1 0 10dac79786bfa60a005fdf784327db74
+
+% 0 1 0 06d0acb42eac51a71a85fc969a4f1c06
+
+% 0 1 0 0c9e66012e2841c0015043e6a40b310c
+
+% 1 1 0 007db9d3fdfab0fa1621780808ada384
+
+@ 0 65 0 0cb21e6c903104ab09b5089d4e2ca758
++     entry .addable   `v + w` antara dua vektor berukuran sama: elemen-elemennya dijumlahkan berpasangan
++         Instans inline yang memerlukan `value is Addable by value2 to result` untuk kedua tipe
++         elemen dan sebuah `ClassTag[result]`; hasilnya adalah `Vector[result, size]`.
++         Penjumlahan elemen di-resolve di lokasi ekspansi, sehingga dua `Vector[Double, n]`
++         dijumlahkan dalam loop berisi `dadd`, dan dua vektor kuantitas dijumlahkan melalui
++         penjumlahan quantitative yang satuannya diperiksa:
++         `Vector(1.0*Foot, 1.0*Foot) + Vector(3.0*Metre, 4.0*Metre)` dinyatakan dalam meter.
++         Ukuran yang berbeda tidak dapat dikompilasi.
++     entry .subtractable   `v - w` antara dua vektor berukuran sama: elemen-elemennya dikurangkan berpasangan
++         Seperti `.addable`, memerlukan `value is Subtractable by value2 to result`.
++     entry .negatable   `-v`: setiap elemen dinegasikan
++         Memerlukan `value is Negatable to result`; `-Vector(1, -2, 3)` adalah
++         `Vector(-1, 2, -3)`.
++     entry .scalarMultiplicable   `v*scalar`: setiap elemen dikalikan dengan skalar
++         Memerlukan `value is Multiplicable by scalar to result`: `Vector(1, 2, 3)*2` adalah
++         `Vector(2, 4, 6)`, dan `Vector(1.0*Metre, 2.0*Metre)*2.0` adalah vektor dalam meter.
++         Skalarnya hanya di sebelah kanan; `2*v` tidak terdefinisi. Operand `Vector` mencapai
++         `.vectorMultiplicable` sebagai gantinya, karena tidak ada elemen yang dikalikan dengan
++         vektor.
++     entry .scalarDivisible   `v/scalar`: setiap elemen dibagi dengan skalar
++         Memerlukan `value is Divisible by scalar to result`: `Vector(2.0, 4.0)/2.0` adalah
++         `Vector(1.0, 2.0)`, dan `Vector(7, 8, 9)/2` adalah `Vector(3, 4, 4)`, pembagian
++         bilangan bulat sebagaimana elemen-elemennya membagi.
++     entry .vectorMultiplicable   `v*w` antara dua vektor berukuran sama: elemen-elemennya dikalikan berpasangan
++         Hasil kali Hadamard, yang memerlukan `value is Multiplicable by value2 to result`:
++         `Vector(1, 2, 3)*Vector(4, 5, 6)` adalah `Vector(4, 10, 18)`, dan dua vektor dalam meter
++         dikalikan menjadi vektor dalam meter persegi. Hasil kali skalarnya adalah `dot`. Ukuran
++         yang berbeda tidak dapat dikompilasi.
++     entry .vectorDivisible   `v/w` antara dua vektor berukuran sama: elemen-elemennya dibagi berpasangan
++         `Vector(8, 9)/Vector(2, 3)` adalah `Vector(4, 3)`.
++     entry .inspectable   tampilan debug, dalam satu baris: `⟨1 ∣ 2 ∣ 3⟩`
++         Tersedia untuk vektor apa pun yang elemennya `Inspectable`; pemisah `∣` adalah pemisah
++         yang dipakai `Matrix` di antara elemen-elemen satu baris.
++     entry .showable   menampilkan vektor sebagai kolom di antara kurung tinggi
++         `Vector(1, 3, 6).show` terdiri atas tiga baris, `⎛ 1 ⎞`, `⎜ 3 ⎟`, `⎝ 6 ⎠`, dengan
++         elemen-elemen rata kanan terhadap yang terlebar; vektor dua elemen tidak memiliki baris
++         tengah, dan vektor satu elemen adalah `( 42 )`. Ia memerlukan elemen yang `Showable`,
++         ukuran sebagai `ValueOf`, dan sebuah `Text is Measurable` dalam cakupan
++         (`import textMetrics.uniformMetric`) untuk mengukur lebar elemen-elemennya.
++     entry #data   komponen-komponennya, sebagai `Array[element]^{}` beku dari kelas elemen itu sendiri
++   entry .element   `v.element(i)`: satu komponen, berbasis nol
++       Inline, sehingga pembacaan dari sebuah `Vector[Double, n]` adalah sebuah `daload`; tidak
++       diperlukan bukti batas, dan indeks di luar jangkauan melempar eksepsi.
++   entry .apply   `v(i)`: satu komponen, berbasis nol; sama dengan `element`
++   entry .list   komponen-komponennya sebagai `List[element]`
++   entry .iarray   komponen-komponennya sebagai `Array[element]^{}` beku tempat mereka disimpan
++   entry .size   jumlah komponen, sebagai nilai, dari ukuran di dalam tipe
++   entry .norm   panjang Euklides: akar kuadrat dari jumlah kuadrat komponen-komponennya
++       Inline, memerlukan `Multiplicable`, `Addable` dan `Rootable[2]` milik elemen yang
++       kembali ke elemen: `Vector(3.0, 4.0).norm` adalah 5.0, dan vektor dalam meter memiliki
++       norma dalam meter.
++   entry .map   `v.map(f)`: vektor berukuran sama dengan `f` diterapkan pada setiap komponen
++       Fungsinya inline, diterapkan di badan loop alih-alih melalui `Function1`, sehingga
++       elemen primitif tidak di-box di sepanjang jalan; ia boleh mengubah tipe elemen
++       (`Vector(1, 2, 3).map(_.toString)`), asalkan ada sebuah `ClassTag` untuk hasilnya.
++       `Vector(1.0*Metre, 2.0*Metre).map(_*Metre)` adalah vektor dalam meter persegi.
++   entry .unitary   vektor satuan dengan arah yang sama, sebuah `Vector[Double, size]`
++       Setiap komponen dibagi dengan `norm`: `Vector(3.0, 4.0).unitary` adalah
++       `Vector(0.6, 0.8)`.
++   entry .dot   `v.dot(w)`: hasil kali skalar dua vektor berukuran sama
++       Jumlah hasil kali berpasangan, dalam tipe yang diberikan `Multiplicable` milik elemen:
++       `Vector(1, 2, 3).dot(Vector(4, 3, 7))` adalah 31, dan `Vector(5*Inch, 2*Inch,
++       Inch).dot(Vector(2*Inch, 3*Inch, 6*Inch))` adalah 22 inci persegi. Inline, dengan
++       aritmetika elemen di-resolve di lokasi pemanggilan. Ukuran yang berbeda tidak dapat
++       dikompilasi.
++   entry .cross   `v.cross(w)`: hasil kali vektor, dalam tiga atau tujuh dimensi
++       Dua overload, pada `Vector[left, 3]` dan `Vector[left, 7]` — satu-satunya dimensi tempat
++       hasil kali vektor ada — masing-masing memerlukan `Multiplicable`, `Addable` dan
++       `Subtractable` milik elemen: `Vector(1, 2, 3).cross(Vector(4, 3, 7))` adalah
++       `Vector(5, 5, -5)`, antikomutatif dan ortogonal terhadap kedua operand. Hasil kali tujuh
++       dimensi mengikuti triple indeks bidang Fano. Ukuran lain apa pun tidak dapat
++       dikompilasi.

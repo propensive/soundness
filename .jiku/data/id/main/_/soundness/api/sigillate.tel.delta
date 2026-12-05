@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 3 0 0ecea99cb7a8b7440de630b66a8d2a30
++     Tipe kunci menentukan algoritmanya. `alg` pada sebuah header dibandingkan dengan algoritma
++     yang diwakili cipher kunci itu, dan tidak pernah dipakai untuk memutuskan apa yang dilakukan
++     terhadap kunci, sehingga sebuah token tidak dapat dilabeli ulang agar diperiksa dengan cara
++     lain:

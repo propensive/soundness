@@ -1,0 +1,1582 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0d6479607fc959af0422e6a548bdf474
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0ef3d0cb7743909101b9b359cc1a1de9
++ info   klien untuk Agent Client Protocol, versi 1: mengendalikan agen pemrograman melalui sesi, prompt, dan pemanggilan tool
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 1f3125c9af6af85118b543f5268f9ba3
++     _Espionage_ adalah separuh klien dari [Agent Client
++     Protocol](https://agentclientprotocol.com/), versi 1: peran yang dimainkan editor
++     terhadap agen pemrograman seperti Claude Code atau Gemini CLI, di sini untuk penggunaan
++     terprogram. Program meluncurkan agen sebagai subproses (atau menjangkaunya di balik
++     sepasang stream), membuka sesi, mengirim prompt, dan mengamati pekerjaan agen yang
++     dialirkan kembali — chunk pesan, pikiran, pemanggilan tool, rencana — sambil menjawab
++     permintaan yang diajukan agen kepadanya: izin untuk bertindak, pembacaan dan penulisan
++     berkas, terminal.
+
+@ 0 9 0 12f38558eeb0f7aa0eca168f09d28c2d
++     Protokol ini adalah JSON-RPC ke dua arah sekaligus, dan sebuah prompt bukanlah
++     pemanggilan fungsi melainkan sebuah **giliran**: satu permintaan berumur panjang yang
++     responsnya baru tiba setelah semua yang dilakukan agen di dalamnya selesai. Pustaka ini
++     memodelkan giliran secara langsung. `Acp.connect` menerima dua blok: yang pertama
++     mendaftarkan handler pada `Acp.Registry` yang dipinjamkan, dengan kombinator
++     `Acp.updated`, `Acp.permission`, `Acp.readFile`, `Acp.writeFile` dan `Acp.terminals`; yang
++     kedua memegang `Acp.Connection` yang aktif, yang `prompt`-nya memblokir hingga agen
++     melaporkan sebuah `StopReason` sementara pembaruan giliran itu dialirkan secara konkuren
++     ke handler yang terdaftar. Kapabilitas yang diumumkan klien saat `initialize` diturunkan
++     dari apa yang didaftarkan, sehingga deklarasinya tidak pernah dapat bertentangan dengan
++     implementasinya.
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 0 1 0 1a8ec18672c39e03185024ae675e9c25
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 1fc8caa31dddf31c0d4ed3cae383aa63
+
+% 0 1 0 15d9e9539b91fada08baa01cab1bcfc5
+
+% 0 1 0 0a521d99b45fc7d610917706d09c2d5c
+
+% 0 1 0 1ba47d70455b82081d6c1d958e9c2376
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 1c1f3e45ded604af0bc729117e24f8f7
+
+% 0 1 0 1daff35678ce6b8600453c8e520497ad
+
+% 0 1 0 02c573240d33b38616e69334fc6d9971
+
+% 0 1 0 142fded3cc69fbdf07822f907ed0cb8c
+
+% 0 1 0 0680b90707ed32e51f7219baf03bfebe
+
+% 1 1 0 1924ce9cf648846d00bc445af948f2e2
+
+% 2 1 0 18306e7107175a741b79a254483ed1a3
+
+% 0 1 0 1a13f0e0fb1720000e8474b98e6626cf
+
+% 0 1 0 0058d2a49c2d77d10f71986b36c980af
+
+% 1 1 0 16886e7e61524cf90376ab9680fd06d0
+
+% 2 1 0 1aecd28a53bb95c11f44583724a30733
+
+% 0 1 0 0938ee4cf91e0ed10f4009943ec6de1d
+
+% 0 1 0 102e489e4894e35c1fd519fa1592772c
+
+% 0 1 0 07caccbb67a1d3ce16e9cd997b20dd43
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 4 0 0ab031b9e3207d4f1dfedff93c6d0d90
++     Sebuah koneksi memerlukan, sebagai nilai kontekstual, sebuah `Monitor` (koneksi
++     menjalankan tugas pembaca dan tugas penulis, sehingga ia berada di dalam `supervise`),
++     sebuah `Probate`, `Diagnostics`, sebuah `WorkingDirectory` dan sebuah `Environment` untuk
++     meluncurkan agen, serta sebuah `Tactic[Acp.Error]`. Setiap handler dipinjami id sesi yang
++     menjadi urusannya beserta payload-nya, yang dibaca dengan accessor kontekstual
+
+% 0 1 0 1bc7a28cb816c2350c95d0c91d0d3500
+
+@ 0 2 0 0da3135654513dbf130bf77a650a884b
++     `Acp.limit` dan `Acp.content`, serta sebuah `Emit[Acp.Error]`, sehingga kesalahan yang
++     dimunculkan dalam handler menjadi respons galat kepada agen, bukan giliran yang macet.
+
+@ 0 5 0 07340d4cb2b084991b6b18a13199c061
++     Setiap tipe pesan adalah case class atau enum yang bersarang di `Acp`, masing-masing
++     dengan codec JSON-nya di objek pendampingnya: `SessionUpdate` dan kedelapan case-nya,
++     `ToolCall` dan `ToolCallUpdate`, `PermissionOption`, `StopReason`, rekaman-rekaman
++     kapabilitas, dan blok-blok konten, yang diadopsi ACP dari Model Context Protocol dan
++     diekspor ulang di sini dari `synesthesia.Content`, sehingga konten berpindah di antara
++     kedua protokol tanpa penerjemahan.
+
+@ 0 4 0 0aaf1893f157641e09476049c3f93712
++     Beberapa anggota `Acp` — `update`, `path`, `content`, `options`, `line`, `connection`,
++     `Cancelled` — adalah nama yang juga dipakai pustaka lain, dan karena itulah payung
++     mengekspor `Acp`, bukan isinya. Tulislah sebagai `Acp.update`, atau `import Acp.*` di dalam
++     objek yang memakainya, seperti yang dilakukan demo.
+
+@ 0 5 0 1f01fce73b85da630b13ac3ef58112c7
++     Framing stdio adalah JSON yang dipisahkan baris baru, satu pesan UTF-8 ringkas per baris,
++     yang dipecah pada byte linefeed mentah sebelum dekode apa pun. Sebuah pesan diserahkan
++     begitu baris barunya tiba: framer mengintip terminatornya dan melangkah melewatinya tanpa
++     meminta input lebih lanjut, sehingga pada pipe yang aktif ia tidak pernah menunggu pesan
++     agen berikutnya untuk menyerahkan pesan ini. Baris kosong, dan sisa terminator `\r\n`,
++     dilewati.
+
+@ 0 1 0 077df09bc24708d50aa8247034b55636
++     Pustaka ini memiliki dua source set:
+
+@ 0 5 0 1c2436782b5f83fa0b69cfb816ee1f90
++     - `espionage.core` — `Acp` dan trait transmisi `@rpc` (`Acp.Agent`, `Acp.Client` dan
++       bagian-bagiannya). Modul ini dibangun hanya untuk JVM, karena bergantung pada dukungan
++       JSON-RPC milik obligatory, dan memerlukan pemeriksaan capture.
++     - `espionage.demo` — `DemoAcpClient`, klien baris perintah yang lengkap, tidak
++       dipublikasikan sebagai pustaka.
+
+@ 0 4 0 126e489a97add17914dfd49139fb09a2
++     `Acp` dan trait-trait transmisi diekspor ke payung `soundness`; demo tidak. Pustaka ini
++     tidak memiliki given paket pilihan sendiri, tetapi sebuah koneksi memerlukan impor
++     bernama di atas (`threads`, `probates`, `workingDirectories`, `environments`, dan sebuah
++     strategi galat), karena `import soundness.*` tidak mengimpor given.
+
+% 0 1 0 121da6c91a640e261d31c41f2646a9ad
+
+% 0 1 0 05b82b1396c1023d0c855879a15bfc24
+
+% 0 1 0 1b73aeff40c4ebb70b95ed1070809103
+
+% 0 1 0 0bdcc9e085b1ad6d10aa40974e781714
+
+% 0 1 0 0953bf4424f2f8ed10894334eb52693c
+
+% 0 1 0 07cee1c7c0a0f40c002ca38ef027536a
+
+@ 0 1 0 01febc2ed4ad46271d9b0f5486b73b3c
++ entry .Acp   Agent Client Protocol: tipe-tipe pesannya, registri handler, `connect`, dan koneksinya
+
+% 0 1 0 0d66ee75ebc1a706051aa7278dbe12c1
+
+@ 0 1 0 03f1f6e64b235ad11e1765d93ba53be4
++       `Acp` memuat seluruh klien. Anggota-anggotanya terbagi dalam empat kelompok:
+
+@ 0 16 0 14da46507c989f9a0f793d6431896c41
++       - **tipe-tipe protokol**, satu case class atau enum per struktur ACP, masing-masing
++         dengan codec JSON-nya di objek pendampingnya: rekaman kapabilitas
++         (`ClientCapabilities`, `AgentCapabilities`, …), sesi (`McpServer`, `SessionMode`,
++         `NewSessionResult`), giliran (`StopReason`, `PromptResult`), pembaruan
++         (`SessionUpdate` dan case-case-nya), pemanggilan tool (`ToolCall`, `ToolCallUpdate`,
++         `ToolCallContent`), rencana, izin, serta hasil sistem berkas dan terminal, bersama
++         blok-blok konten yang diekspor ulang dari `synesthesia.Content`;
++       - **sisi handler**: tipe-tipe handler (`UpdateHandler`, `PermissionHandler`,
++         `ReadFileHandler`, `WriteFileHandler`, dan bundel `Terminals`), accessor kontekstual
++         yang dibaca handler (`sessionId`, `update`, `toolCall`, `options`, `path`, `line`,
++         `limit`, `content`), kombinator pendaftaran (`updated`, `permission`, `readFile`,
++         `writeFile`, `terminals`, `capabilities`) dan `Registry` yang menjadi tujuan
++         penulisannya;
++       - **sisi koneksi**: `Endpoint`, yang menyatakan di mana agen berada, `connect`, yang
++         membuka pertukaran, `Connection`, handle yang dipinjamkannya, dijangkau sebagai
++         `connection`, dan `Observer`, yang melihat lalu lintas mentah;
++       - `Error`, yang dimunculkan koneksi dan dipancarkan handler.
+
+% 2 1 0 100ea36ba70c6d5b1d2cd2777d4c2ca7
+
+% 3 1 0 1486a351219133420b3a3e00f3f44a64
+
+% 4 1 0 16059b83662a300203b37f135af4d63e
+
+% 5 1 0 0420ea186997a0300d1f05fce3877450
+
+% 0 1 0 0af80dd4d55c79380f3e679906a2149b
+
+% 0 1 0 13e4cf1481986f5c1d36fe2dd191ba61
+
+% 2 1 0 19b31930fca2a02703632737d59842c1
+
+% 0 1 0 02977157b1f186c01231c7877911f6b0
+
+% 0 1 0 04b211983a19c67d0fc7e34cfd33ff20
+
+% 0 1 0 1fc9196e43a6f5d515b50073af46be4a
+
+% 0 1 0 13b2a3ca026be0400fa11d7e3066dc65
+
+% 0 1 0 175daeb1596d567c00a3a5be4039df23
+
+% 0 1 0 0c9340e9dfd68c720dd469eb44e57891
+
+% 0 1 0 1b6c254955f3fde206877b266c000c36
+
+% 1 1 0 1ccd9c54e82c7dd21fdf4e9dc02d536a
+
+@ 0 3 0 0f65b9bbcebe33060c71362c47db5cdf
++       Pendaftaran dapat dilakukan di mana pun sebuah `Acp.Registry^` ada dalam cakupan — blok
++       pertama `connect`, atau helper seperti `register` di atas yang menerimanya — sehingga
++       klien dapat membagi handler-nya ke beberapa metode.
+
+% 0 1 0 09b5237fa61f239e1414537229b96a3d
+
+% 0 1 0 1c9ac18ad7873fe11dd759324e2371c9
+
+% 0 1 0 1b18465b690c6a4a0ffc5bf15c6d4e5a
+
+% 0 1 0 14bf3cd678fcc6001e639efc2d02fb50
+
+@ 0 4 0 08590577e0e4c02506b239e1c611796c
++   entry .version   versi protokol yang diimplementasikan pustaka ini: `1`
++       Versi ACP adalah satu bilangan bulat, yang dinaikkan hanya untuk perubahan yang
++       merusak kompatibilitas. Klien mengirimkannya saat `initialize`, dan
++       `Connection#initialize` dibatalkan dengan `Acp.Error.Reason.Incompatible` bila agen
++       menjawab dengan versi lain.
+
+@ 0 34 0 121e124392ec394814dee6e10f42000f
++   entry .Icon   sumber, tipe MIME, ukuran, dan tema sebuah ikon; diekspor ulang dari `synesthesia.Content`
++       `Acp.Icon` adalah `synesthesia.Content.Icon`, yang dipakai bersama dengan MCP, dan
++       halamannya memuat penjelasan lengkapnya.
++   entry .Annotations   petunjuk audiens, prioritas, dan modifikasi pada konten; diekspor ulang dari `synesthesia.Content`
++       `Acp.Annotations` adalah `synesthesia.Content.Annotations`.
++   entry .Role   untuk siapa sepotong konten ditujukan, `User` atau `Assistant`; diekspor ulang dari `synesthesia.Content`
++       `Acp.Role` adalah `synesthesia.Content.Role`.
++   entry .ContentBlock   sebuah blok konten: teks, gambar, audio, tautan sumber daya, atau sumber daya tertanam; diekspor ulang dari `synesthesia.Content`
++       `Acp.ContentBlock` adalah `synesthesia.Content.ContentBlock`, yang halamannya memuat
++       penjelasan lengkapnya. Sebuah prompt adalah `List[ContentBlock]`, dan setiap chunk pesan
++       dan pikiran yang dialirkan agen membawa satu blok. Dalam transmisi, ia dibedakan
++       berdasarkan anggota `type`-nya.
++   entry .TextContent   sebuah blok teks, dengan anotasi opsional; diekspor ulang dari `synesthesia.Content`
++       `Acp.TextContent` adalah `synesthesia.Content.TextContent`. Pola yang lazim untuk teks
++       yang dialirkan adalah `case Acp.AgentMessageChunk(Acp.TextContent(text, _))`, dan
++       `Connection#prompt(sessionId, text)` membungkus teksnya dalam blok ini.
++   entry .ImageContent   gambar Base64 dengan tipe MIME-nya, dan URI opsional; diekspor ulang dari `synesthesia.Content`
++       `Acp.ImageContent` adalah `synesthesia.Content.ImageContent`. Anggota `uri`-nya adalah
++       tambahan ACP pada bentuk MCP, dan lenyap dari transmisi bila tidak ditetapkan. Agen
++       menerima gambar dalam prompt hanya bila `PromptCapabilities#image`-nya menyatakan
++       demikian.
++   entry .AudioContent   audio Base64 dengan tipe MIME-nya; diekspor ulang dari `synesthesia.Content`
++       `Acp.AudioContent` adalah `synesthesia.Content.AudioContent`. Agen menerima audio dalam
++       prompt hanya bila `PromptCapabilities#audio`-nya menyatakan demikian.
++   entry .ResourceLink   tautan ke sumber daya menurut URI, dengan nama dan metadata opsionalnya; diekspor ulang dari `synesthesia.Content`
++       `Acp.ResourceLink` adalah `synesthesia.Content.ResourceLink`.
++   entry .EmbeddedResource   isi sebuah sumber daya yang dibawa secara inline; diekspor ulang dari `synesthesia.Content`
++       `Acp.EmbeddedResource` adalah `synesthesia.Content.EmbeddedResource`. Agen menerima
++       konteks tertanam dalam prompt hanya bila `PromptCapabilities#embeddedContext`-nya
++       menyatakan demikian.
++   entry .Contents   isi sebuah sumber daya, sebagai teks atau blob; diekspor ulang dari `synesthesia.Content`
++       `Acp.Contents` adalah `synesthesia.Content.Contents`.
++   entry .ResourceContents   bentuk umum isi sebuah sumber daya: URI, tipe MIME, dan metadata; diekspor ulang dari `synesthesia.Content`
++       `Acp.ResourceContents` adalah `synesthesia.Content.ResourceContents`.
++   entry .TextResourceContents   isi sebuah sumber daya sebagai teks; diekspor ulang dari `synesthesia.Content`
++       `Acp.TextResourceContents` adalah `synesthesia.Content.TextResourceContents`.
++   entry .BlobResourceContents   isi sebuah sumber daya sebagai blob Base64; diekspor ulang dari `synesthesia.Content`
++       `Acp.BlobResourceContents` adalah `synesthesia.Content.BlobResourceContents`.
+
+@ 0 1 0 040066939c55062e0eaa631afd37e45e
++   entry .Envelope   dua anggota setiap pesan JSON-RPC yang menentukan cara pesan itu ditangani
+
+% 1 1 0 0927678a9e78632a063add3deb6267fb
+
+@ 0 8 0 1794903069c22d021ffb6aba33f4f663
++         Pesan yang dibaca hanya untuk `method`-nya, yang tidak dimiliki respons, dan `id`-nya,
++         yang tidak dimiliki notifikasi. Keduanya opsional, sehingga setiap pesan dapat
++         didekode: tanpa method berarti respons, dan tanpa id berarti notifikasi. Pembaca
++         pertukaran memakainya untuk merutekan setiap pesan tanpa mengetahui bentuknya.
++     entry .encodable   encoder JSON turunan
++     entry .decodable   decoder JSON turunan; amplop yang cacat melempar `Json.Error`
++     entry #method   method yang disebut pesan, atau `Unset` untuk respons
++     entry #id   id yang menjadi dasar korelasi pesan, sebagai JSON mentah, atau `Unset` untuk notifikasi
+
+@ 0 1 0 1051f75c60cc999c19f68c3352d0a8ea
++   entry .FsCapabilities   apakah klien melayani pembacaan dan penulisan berkas oleh agen
+
+% 1 1 0 04da0868073f65b11e571477465692fd
+
+@ 0 5 0 03b581b5223e9df7006c1e271d4642ac
++         Bagian dari `ClientCapabilities`. `Acp.connect` menetapkan `#readTextFile` tepat bila
++         handler `readFile` didaftarkan dan `#writeTextFile` tepat bila handler `writeFile`
++         didaftarkan, sehingga agen yang patuh tidak pernah meminta operasi yang tidak dapat
++         dilakukan klien.
++     entry #readTextFile   `true` bila klien menjawab `fs/read_text_file`
++     entry #writeTextFile   `true` bila klien menjawab `fs/write_text_file`
+
+@ 0 1 0 0938249c4332b02f07f9fec907725a8e
++   entry .ClientCapabilities   apa yang dinyatakan klien kepada agen tentang kemampuannya, saat `initialize`
+
+% 1 1 0 013cdf210598c65a0d02bdef96e31b59
+
+@ 0 4 0 19c3a3622142ae441e3d39da54a5f821
++         Diturunkan oleh `Acp.connect` dari pendaftaran: `#fs` ada bila salah satu handler
++         sistem berkas didaftarkan, dan `#terminal` bernilai `true` bila bundel `Terminals`
++         didaftarkan. Kombinator `capabilities` menyesuaikan nilai turunan itu, paling akhir,
++         untuk klien yang harus mendeklarasikan sesuatu yang tidak tersirat dari pendaftarannya.
+
+% 2 1 0 0e631c2eae60ff99058a9339470e4418
+
+% 3 1 0 04c9d381a97aa1d80faf3379a27ebb42
+
+% 4 1 0 14894a4089baa9df1e9bc4a0e1600eb8
+
+% 5 1 0 0ce4ab640fe1ec6f1f98b953395c456e
+
+% 2 1 0 1029943ab916a99905543aa80ef67e78
+
+% 0 1 0 04b1a6fcbeb2d07a03b79061f191f7af
+
+% 0 1 0 1ba7cfdb4ae3e6e50b74636b3761ee11
+
+% 1 1 0 13b6e9b54fc4854904902702cd7b1ad8
+
+@ 0 2 0 0b5791ceba2a6f3a1f56505392acd89a
++     entry #fs   kapabilitas sistem berkas, atau `Unset` bila klien tidak melayani operasi berkas apa pun
++     entry #terminal   `true` bila klien menawarkan terminal, atau `Unset`
+
+@ 0 1 0 0cc00e2d6e0a2407193e3069538ace21
++   entry .PromptCapabilities   jenis konten apa saja yang diterima agen dalam prompt
+
+% 1 1 0 19642ff310e8223504a539c00c19c3bf
+
+@ 0 6 0 17fd3e04dadb7f120d73867cef3d9b80
++         Dilaporkan oleh agen dalam `AgentCapabilities#promptCapabilities`. Teks dan tautan
++         sumber daya selalu diterima; gambar, audio, dan sumber daya tertanam hanya bila agen
++         menyatakan demikian.
++     entry #image   apakah `ImageContent` boleh muncul dalam prompt
++     entry #audio   apakah `AudioContent` boleh muncul dalam prompt
++     entry #embeddedContext   apakah konten `EmbeddedResource` boleh muncul dalam prompt
+
+@ 0 3 0 1df59e399000f3f00a6979b3971dcb2f
++   entry .McpCapabilities   transport MCP mana, selain stdio, yang dapat dihubungi agen
++     entry #http   apakah agen terhubung ke server MCP melalui HTTP
++     entry #sse   apakah agen terhubung ke server MCP melalui server-sent events
+
+@ 0 1 0 102712925ad986a511562874d7884730
++   entry .AgentCapabilities   apa yang dinyatakan agen kepada klien tentang kemampuannya, saat `initialize`
+
+% 1 1 0 1aa4e35a7cf93bae14b29fe23f428e37
+
+@ 0 7 0 11273d96083ffca0121e7032d9053fe9
++         Separuh milik agen dalam negosiasi kapabilitas, yang disimpan koneksi setelah
++         handshake dan dibaca sebagai `Connection#agentCapabilities`. Klien memeriksa
++         `#loadSession` sebelum memanggil `Connection#loadSession`, dan `#promptCapabilities`
++         sebelum memasukkan apa pun selain teks dan tautan sumber daya ke dalam prompt.
++     entry #loadSession   apakah agen dapat melanjutkan sesi dengan `session/load`
++     entry #promptCapabilities   jenis konten apa yang diterima agen dalam prompt
++     entry #mcpCapabilities   transport MCP mana yang dapat dihubungi agen
+
+@ 0 1 0 045350531dce216e1590bda5f5aa32d9
++   entry .AuthMethod   satu cara yang ditawarkan agen untuk mengautentikasi klien
+
+% 1 1 0 0a46de1c4b74aaa71175746fe985917b
+
+@ 0 2 0 03b3007bd9c36c041ab596e53e4f1d2c
++         Didaftar dalam `InitializeResult#authMethods`, dan karenanya dalam
++         `Connection#authMethods`. Bila sebuah permintaan gagal dengan
++         `Acp.Error.Reason.AuthRequired`, klien menjawab dengan
+
+% 0 1 0 1c4100158773da081a185e9d1a425ac8
+
+@ 0 3 0 14e6e408d46b8e710cd7d90cd8d6509b
++     entry #id   identifier yang diberikan kepada `Connection#authenticate`
++     entry #name   nama tampilan metode itu
++     entry #description   deskripsi yang lebih panjang, bila agen memberikannya
+
+@ 0 1 0 12195622abbed96d15a9833f1cbe28e9
++   entry .InitializeResult   jawaban agen atas `initialize`: versi protokol, kapabilitas, dan metode autentikasinya
+
+% 1 1 0 13d8f757a33c9d461fd02e124bee3105
+
+@ 0 8 0 00e1deffd31ab8010ba942b7381c4a49
++         Nilai yang dikembalikan `Connection#initialize`. `Acp.connect` melakukan handshake
++         sendiri, sehingga klien membaca jawaban agen sebagai `Connection#agentCapabilities`
++         dan `Connection#authMethods`, alih-alih menangani nilai ini secara langsung.
++     entry .decodable   decoder JSON turunan; hasil yang cacat melempar `Json.Error`
++     entry #protocolVersion   versi yang dipakai agen, yang harus `Acp.version`
++     entry #agentCapabilities   apa yang dapat dilakukan agen, bila ia menyatakannya
++     entry #authMethods   cara-cara yang ditawarkan agen untuk autentikasi, bila ada
++     entry #_meta   metadata agen yang ditentukan implementasinya, sebagai JSON mentah
+
+@ 0 1 0 0ce02eba3e2f636c054524450067442d
++   entry .EnvVariable   variabel lingkungan, menurut nama dan nilainya
+
+% 1 1 0 17e66539f9eaf71212c288e7ed36782f
+
+@ 0 4 0 018afab905182c5609efa88c839e3889
++         Dibawa oleh `McpServer#env` untuk server MCP yang diluncurkan agen, dan oleh terminal
++         yang diminta agen untuk dibuat oleh klien (`Terminals#create`).
++     entry #name   nama variabel
++     entry #value   nilai variabel
+
+@ 0 1 0 1b71c500bc9014e3023b3e0e43108124
++   entry .McpServer   server MCP yang ingin dihubungkan klien dengan agen, menurut perintah peluncurannya
+
+% 1 1 0 16a8f642da999acd0fbe0a93ccbacf67
+
+@ 0 2 0 1da93b5c8d09d728137baea37ffad8c1
++         Diberikan kepada `Connection#newSession` atau `Connection#loadSession`: agen
++         meluncurkan setiap server dengan transport stdio dan menyediakan tool-tool server itu
++         di dalam sesi.
+
+% 2 1 0 14e683a2335281ea0443bd7197932672
+
+% 3 1 0 0da591c143316fdc15c44ae7fd8dc3f6
+
+% 4 1 0 06370b897b35f44216ac9e63a87e3744
+
+% 5 1 0 195d886c2eb808a31a0542c960bdb2cb
+
+% 0 1 0 00bef855d019a9551d06286d908c590a
+
+% 0 1 0 1005e962ba281dbc0926596285871cae
+
+% 1 1 0 0a245600a1bfe1ca072d4e1af3d22323
+
+@ 0 4 0 1ccd155fa7dcb04a0de94dc34543ba52
++     entry #name   nama server, sebagaimana agen akan merujuknya
++     entry #command   perintah yang meluncurkan server
++     entry #args   argumen perintah itu
++     entry #env   variabel lingkungan yang ditetapkan untuk server
+
+@ 0 4 0 17bc90d3f68be9251a883eb0210d5d95
++   entry .SessionMode   satu mode kerja agen, seperti bertanya sebelum setiap penyuntingan
++     entry #id   identifier yang diberikan kepada `Connection#setMode`
++     entry #name   nama tampilan mode itu
++     entry #description   deskripsi yang lebih panjang, bila agen memberikannya
+
+@ 0 1 0 1a459b42c58d129819629a58a2bf4c52
++   entry .SessionModeState   mode-mode yang ditawarkan sebuah sesi, dan mode mana yang sedang berlaku
+
+% 1 1 0 1d8e37be1f5554e117ff7d9878cca4fe
+
+@ 0 2 0 1afad162460a2249124eae94ce41dca3
++         Dilaporkan dalam `NewSessionResult#modes`. Mode saat ini berubah dengan
++         `Connection#setMode`, atau atas inisiatif agen sendiri, yang dilaporkan sebagai
+
+% 0 1 0 19922e7f3c98d0ac1b2da010147800ed
+
+@ 0 2 0 11b0d67fc55f4f8e093f71bf7a8ad4d6
++     entry #currentModeId   id mode yang sedang berlaku di sesi
++     entry #availableModes   setiap mode yang dapat dipilih sesi
+
+@ 0 1 0 09e702248f610b1e06dda8493dc60060
++   entry .NewSessionResult   jawaban agen atas `session/new`: id sesi, dan mode-modenya
+
+% 1 1 0 041c1b9ea253f7d7048d067314e58518
+
+@ 0 7 0 00295fe4d992dec20191da0830395328
++         Dikembalikan oleh `Connection#newSession`. `#sessionId` adalah yang diterima setiap
++         pemanggilan berikutnya tentang sesi itu — `prompt`, `cancel`, `setMode`,
++         `loadSession` — dan yang dipinjamkan kepada setiap handler sebagai `Acp.sessionId`.
++     entry .decodable   decoder JSON turunan; hasil yang cacat melempar `Json.Error`
++     entry #sessionId   identifier sesi baru
++     entry #modes   mode-mode sesi, bila agen menawarkannya
++     entry #_meta   metadata agen yang ditentukan implementasinya, sebagai JSON mentah
+
+@ 0 1 0 1f797c8cb0b6b3f11fc1344d34813683
++   entry .StopReason   mengapa sebuah giliran prompt berakhir: `EndTurn`, `MaxTokens`, `MaxTurnRequests`, `Refusal` atau `Cancelled`
+
+% 1 1 0 1103053592a5e2ac10bc2366c67aee91
+
+@ 0 6 0 1338fbf76aba0e0308e333d451195098
++         Nilai yang dikembalikan `Connection#prompt`, setelah agen menyelesaikan semua yang
++         dilakukannya dalam giliran itu. `EndTurn` berarti agen selesai; `MaxTokens` dan
++         `MaxTurnRequests` berarti anggarannya habis, dalam token atau dalam permintaan model;
++         `Refusal` berarti agen menolak melanjutkan; dan `Cancelled` berarti klien membatalkan
++         giliran dengan `Connection#cancel`, yang wajib dijawab agen dengan cara ini. Dalam
++         transmisi, case-case-nya adalah `end_turn`, `max_tokens`, `max_turn_requests`,
++         `refusal` dan `cancelled`.
+
+% 2 1 0 0b3ce919e422fbb001ae46a89cf987fc
+
+% 3 1 0 02fda1298c6cf56f13967be4f9f088c9
+
+% 4 1 0 1a29602bfa9757cb02c9c868407a070f
+
+% 5 1 0 06d3572e922523ec1cb0d8dfc28ecb12
+
+% 0 1 0 0dfcc5320c58f2381c8100b3eb707f17
+
+% 0 1 0 193281debcabda010e943c8b16e5ba7f
+
+% 0 1 0 0af47deaf30096731000aa2bfdb75ab1
+
+% 0 1 0 063aced427f25c2d1b7394b439e2e69e
+
+% 1 1 0 0853da2d3fd2bd7f14348ab8813b2ff5
+
+@ 0 4 0 0b51c3e5e85ae20a07d4591ee8ecab9d
++     entry .encodable   mengodekan alasan berhenti sebagai string transmisinya
++     entry .decodable   mendekode alasan berhenti dari string transmisinya, dan memunculkan `Json.Error` untuk string lain
++         Memerlukan `Tactic[Json.Error]`, yang melaluinya string yang tidak dikenal
++         dimunculkan dengan alasan `OutOfRange`.
+
+@ 0 1 0 0c5f41f9cc8c2d3c10668864df5aadef
++   entry .PromptResult   jawaban agen atas `session/prompt`: mengapa giliran berakhir
+
+% 1 1 0 10d385f443d75f570a9fd30ff3c7601a
+
+@ 0 4 0 01610a0876e7f6800ce4c2523f34be4d
++         `Connection#prompt` hanya mengembalikan `#stopReason`-nya.
++     entry .decodable   decoder JSON turunan; hasil yang cacat melempar `Json.Error`
++     entry #stopReason   mengapa giliran berakhir
++     entry #_meta   metadata agen yang ditentukan implementasinya, sebagai JSON mentah
+
+@ 0 1 0 02ccb8e08746ff9a02e4849c66edccaa
++   entry .ToolKind   jenis sebuah pemanggilan tool: read, edit, delete, move, search, execute, think, fetch, atau lainnya
+
+% 1 1 0 11a99e3b1472e5d305dcb0897a4b45a9
+
+@ 0 8 0 06ebe8b5506b1b220780369614bac686
++         Dilaporkan dalam `ToolCall#kind`, sehingga klien dapat menampilkan pemanggilan tool
++         dengan ikon yang sesuai atau memutuskan seberapa berhati-hati dalam mengizinkannya.
++         Case-case-nya adalah `Read`, `Edit`, `Delete`, `Move`, `Search`, `Execute`, `Think`,
++         `Fetch` dan `Other`; dalam transmisi masing-masing adalah namanya dalam huruf kecil.
++     entry .encodable   mengodekan jenis sebagai string transmisinya
++     entry .decodable   mendekode jenis dari string transmisinya; jenis yang tidak dikenal menjadi `Other`
++         Berbeda dengan decoder enum lainnya, decoder ini tidak pernah gagal: protokol
++         mengizinkan agen menambahkan jenis, sehingga jenis yang tidak dikenal pustaka ini
++         dibaca sebagai `ToolKind.Other`.
+
+@ 0 1 0 19046f1333c8192f061fd8fb7d3817a5
++   entry .ToolCallStatus   sejauh mana sebuah pemanggilan tool telah berjalan: `Pending`, `InProgress`, `Completed`, `Failed` atau `Cancelled`
+
+% 1 1 0 13af86e87e8907f600fd734dff410326
+
+@ 0 4 0 08cf69caec804bf81a692dc1e087de1d
++         Dilaporkan dalam `ToolCall#status` dan diperbarui oleh `ToolCallUpdate#status`. Dalam
++         transmisi, case-case-nya adalah `pending`, `in_progress`, `completed`, `failed` dan
++         `cancelled`.
++     entry .encodable   mengodekan status sebagai string transmisinya
++     entry .decodable   mendekode status dari string transmisinya, dan memunculkan `Json.Error` untuk string lain
+
+@ 0 1 0 0e48de14c7c8a97309d4f7b9ba5a2009
++   entry .ToolCallLocation   sebuah berkas, dan opsional sebuah baris, yang sedang dikerjakan pemanggilan tool
+
+% 1 1 0 0fe3884d10cbf3a20f868576491b31b4
+
+@ 0 4 0 1c307adaa52ffd7b19d20f545854fe4e
++         Didaftar dalam `ToolCall#locations`, sehingga klien dapat mengikuti agen melalui
++         berkas-berkas yang dibaca dan disuntingnya.
++     entry #path   path absolut berkas itu
++     entry #line   baris di dalamnya, bila agen menyebutkannya
+
+@ 0 1 0 0142910cb11b08670d1a22e8220f6ed4
++   entry .ToolCallContent   apa yang dihasilkan pemanggilan tool: konten, diff berkas, atau terminal
+
+% 1 1 0 0903f2e9d9e4da5c116a114b1aea3177
+
+@ 0 4 0 0da9203bddd1c6741ef1a8279f707357
++         Hierarki tersegel dengan tiga case, yang dalam transmisi dibedakan oleh anggota
++         `type`: `ToolContent` (`content`) membungkus sebuah `ContentBlock` biasa; `ToolDiff`
++         (`diff`) adalah suntingan terstruktur pada satu berkas; `ToolTerminal` (`terminal`)
++         merujuk ke terminal yang dibuat klien untuk agen, yang output-nya dapat ditampilkan
++         klien.
+
+% 2 1 0 0af993c843f9de540e0d7f1008151983
+
+% 3 1 0 1c741baa44173c270a7f8f01aff9ac1a
+
+% 4 1 0 0effadbb414cd97c044a01a51105cc25
+
+% 5 1 0 026548867f6b26c80f084a1f101397ef
+
+% 0 1 0 0d0b3290fe152d0400727deeb1324c12
+
+% 0 1 0 1772bea7f36ea4f105ba7d1d9bba73f3
+
+% 0 1 0 12d55ba1d7c2cb1f0ff8e74c580278dd
+
+% 0 1 0 14661166fc26c9df03071761404a5699
+
+% 0 1 0 1f43564ca4fbbda40baffbf989ccc3f3
+
+% 1 1 0 05f4667e0b394dc21b215f7d1394b6e7
+
+@ 0 2 0 1c4cf303628456a416e304a3aad54fb4
++     entry .encodable   mengodekan salah satu dari ketiga case dengan diskriminator `type`-nya
++     entry .decodable   mendekode berdasarkan anggota `type`, dan memunculkan `Json.Error` untuk tipe yang tidak dikenal
+
+@ 0 1 0 16fa4229d2d80dd916f589c727f3eee5
++   entry .ToolContent   output tool sebagai blok konten biasa
+
+% 1 1 0 12b4895a2f19c6460aec9d352a1abf58
+
+@ 0 4 0 0473fc728570688111c0ee88ea175c2a
++         Sebuah case `ToolCallContent`, dengan `type` `content` dalam transmisi.
++     entry .encodable   encoder JSON turunan
++     entry .decodable   decoder JSON turunan; konten yang cacat melempar `Json.Error`
++     entry #content   blok kontennya
+
+@ 0 1 0 07c8ab2161fdc8c91223f99e36249f10
++   entry .ToolDiff   output tool sebagai suntingan terstruktur pada satu berkas: teks lama dan teks barunya
+
+% 1 1 0 089ce8a9b85c353b1a018707e903c26d
+
+@ 0 7 0 02755fc60a54eb810fb84b5ba03d3eb0
++         Sebuah case `ToolCallContent`, dengan `type` `diff` dalam transmisi. `#oldText` bernilai
++         `Unset` untuk berkas yang dibuat oleh tool itu.
++     entry .encodable   encoder JSON turunan
++     entry .decodable   decoder JSON turunan; diff yang cacat melempar `Json.Error`
++     entry #path   path absolut berkas itu
++     entry #oldText   teks berkas sebelum suntingan, atau `Unset` untuk berkas baru
++     entry #newText   teks berkas setelah suntingan
+
+@ 0 1 0 1989f8aa601b11ca1fa07d848afc452a
++   entry .ToolTerminal   output tool sebagai rujukan ke terminal yang dibuat klien
+
+% 1 1 0 0d6dd6d37634f61d040ce0ef483bd4c7
+
+@ 0 5 0 19da7678455baeb11d6aba2ebe28564a
++         Sebuah case `ToolCallContent`, dengan `type` `terminal` dalam transmisi. Id-nya adalah
++         id yang dikembalikan `Terminals#create`, sehingga klien dapat menampilkan output
++         terminal itu di samping pemanggilan tool.
++     entry .encodable   encoder JSON turunan
++     entry .decodable   decoder JSON turunan
++     entry #terminalId   id terminal itu
+
+@ 0 1 0 14d4358d8c169a261fc615e618a8f7e2
++   entry .ToolCall   pemanggilan tool sebagaimana pertama kali dilaporkan agen: pembaruan sesi `tool_call`
+
+% 1 1 0 1a6a8d552d831a8a12f45ed2e2e78056
+
+@ 0 3 0 01004fadcbbb54de11111fcbbfa46e5e
++         Sebuah case `SessionUpdate`. Hanya id dan judul yang wajib; semua yang lain dapat
++         diisi kemudian oleh `ToolCallUpdate` dengan `#toolCallId` yang sama, sehingga klien
++         yang menampilkan pemanggilan tool menyimpannya menurut id dan menggabungkan setiap
++         pembaruan ke dalamnya.
+
+% 2 1 0 058f482245cb7c721afdb4dac06a4059
+
+% 3 1 0 0a9a49cb0d7a2a8e1baf9f23d96a85de
+
+% 4 1 0 02202e6a36c0c6151bb5aaa540bceb28
+
+% 5 1 0 00519684c4cbb40b0687cdf011ec6d6e
+
+% 7 1 0 142f916913a2dd981e790c671850f011
+
+% 8 1 0 00e160afa3040d440400ee90d0c87cf7
+
+% 0 1 0 03f1d22ad267b5511dd60887f78c4ca2
+
+% 0 1 0 00c3734516694ffb0fc274fd8c2f0423
+
+% 0 1 0 1f7059c164f893c8181f43fdcbdbeac1
+
+% 0 1 0 055725c3a3f76edd06076580d8249cc3
+
+% 0 1 0 038d05ecd365626b0dccf667cfc042e5
+
+% 1 1 0 01f02505f8a4002e1ef1bfbb0fed1f31
+
+@ 0 9 0 08d1b66cb18784fb0e9bd1b045961ca6
++     entry .decodable   decoder JSON turunan; pemanggilan tool yang cacat melempar `Json.Error`
++     entry #toolCallId   id yang dipakai pembaruan dan permintaan izin berikutnya untuk merujuknya
++     entry #title   deskripsi yang dapat dibaca manusia tentang apa yang sedang dilakukan tool
++     entry #kind   jenis tool, bila agen menyebutkannya
++     entry #status   sejauh mana pemanggilan telah berjalan, bila agen menyebutkannya
++     entry #content   apa yang telah dihasilkan pemanggilan sejauh ini
++     entry #locations   berkas-berkas yang sedang dikerjakan pemanggilan
++     entry #rawInput   input tool, sebagai JSON mentah
++     entry #rawOutput   output tool, sebagai JSON mentah
+
+@ 0 1 0 0c8074b313b75c8e079b14e23a91d093
++   entry .ToolCallUpdate   laporan berikutnya tentang pemanggilan tool, atau pemanggilan tool yang menjadi pokok permintaan izin
+
+% 1 1 0 0bf7ba4f8a213d9317157686921bac37
+
+@ 0 14 0 0d83977d9c880e7c1ebcd4c2208fccc2
++         Sebuah case `SessionUpdate`, `tool_call_update` dalam transmisi. Setiap anggota kecuali
++         `#toolCallId` bersifat opsional, dan anggota yang ada menggantikan apa yang dilaporkan
++         sebelumnya, sehingga `#content` adalah seluruh konten, bukan tambahan padanya. Bentuk
++         yang sama membawa pemanggilan tool yang menjadi pokok permintaan izin, yang dipinjamkan
++         kepada handler izin sebagai `Acp.toolCall`.
++     entry .decodable   decoder JSON turunan; pembaruan yang cacat melempar `Json.Error`
++     entry #toolCallId   id pemanggilan tool yang diperbarui
++     entry #title   judul baru, atau `Unset` untuk mempertahankan yang lama
++     entry #kind   jenis baru, atau `Unset` untuk mempertahankan yang lama
++     entry #status   status baru, atau `Unset` untuk mempertahankan yang lama
++     entry #content   seluruh konten pemanggilan, menggantikan yang dilaporkan, atau `Unset` untuk mempertahankannya
++     entry #locations   seluruh daftar lokasi pemanggilan, atau `Unset` untuk mempertahankannya
++     entry #rawInput   input tool, sebagai JSON mentah, atau `Unset` untuk mempertahankannya
++     entry #rawOutput   output tool, sebagai JSON mentah, atau `Unset` untuk mempertahankannya
+
+@ 0 3 0 122615f85a8b9dcf1cd7b47029e2cb4c
++   entry .PlanPriority   seberapa penting sebuah langkah dalam rencana agen: `High`, `Medium` atau `Low`
++     entry .encodable   mengodekan prioritas sebagai string transmisinya
++     entry .decodable   mendekode prioritas dari string transmisinya, dan memunculkan `Json.Error` untuk string lain
+
+@ 0 3 0 143c0df242ad4d2c162eaffb08079de7
++   entry .PlanStatus   sejauh mana sebuah langkah dalam rencana agen telah berjalan: `Pending`, `InProgress` atau `Completed`
++     entry .encodable   mengodekan status sebagai string transmisinya
++     entry .decodable   mendekode status dari string transmisinya, dan memunculkan `Json.Error` untuk string lain
+
+@ 0 4 0 18127ca98c52863f002a550a76a42812
++   entry .PlanEntry   satu langkah dalam rencana agen: apa langkahnya, seberapa penting, dan sejauh mana kemajuannya
++     entry #content   deskripsi langkah yang dapat dibaca manusia
++     entry #priority   seberapa penting langkah itu
++     entry #status   sejauh mana langkah itu telah berjalan
+
+@ 0 1 0 05ecb40fc7bd9556118eccb46fb29214
++   entry .AvailableCommand   perintah garis miring yang ditawarkan agen dalam sesi, dengan deskripsinya
+
+% 1 1 0 02e7b0701e3097431f3a4fa11a496ac2
+
+@ 0 5 0 0ad7dad8ffd800190258c66efc337c69
++         Didaftar dalam `AvailableCommandsUpdate`, sehingga klien dapat menawarkan
++         perintah-perintah itu sebagai pelengkapan saat pengguna mengetik prompt.
++     entry #name   nama perintah, tanpa garis miringnya
++     entry #description   apa yang dilakukan perintah itu
++     entry #input   spesifikasi input perintah, sebagai JSON mentah, bila perintah menerima input
+
+@ 0 1 0 130201d6fa30b5850831bdcbf7ea160f
++   entry .SessionUpdate   satu notifikasi `session/update`: sesuatu yang dilaporkan agen tentang sebuah sesi selama ia bekerja
+
+% 1 1 0 0f88c581af2ceea80570697ab6646852
+
+@ 0 3 0 12209805df7d24bd0f1d639bdbbff5aa
++         Hierarki tersegel berisi delapan hal yang dialirkan agen selama sebuah giliran — dan,
++         selama `Connection#loadSession`, diputar ulang dari sesi yang dilanjutkan — yang dalam
++         transmisi dibedakan oleh anggota `sessionUpdate`:
+
+% 0 1 0 1682596b9e5a64c91ea7da6dc8713ea7
+
+% 0 1 0 0c1c263a0de533d10a1161cb385ec376
+
+% 0 1 0 0f5fa17c93b8f4411f1d753a6211d613
+
+@ 0 9 0 03f57f4d744f6ea9029d311fb63407ac
++         column  Pembaruan
++         row  `UserMessageChunk`  `user_message_chunk`  sepotong pesan milik pengguna sendiri, dalam sesi yang diputar ulang
++         row  `AgentMessageChunk`  `agent_message_chunk`  sepotong jawaban agen
++         row  `AgentThoughtChunk`  `agent_thought_chunk`  sepotong penalarannya
++         row  `ToolCall`  `tool_call`  pemanggilan tool yang dilaporkan
++         row  `ToolCallUpdate`  `tool_call_update`  perubahan berikutnya pada pemanggilan tool
++         row  `Plan`  `plan`  rencana agen, secara lengkap
++         row  `AvailableCommandsUpdate`  `available_commands_update`  perintah garis miring yang kini ditawarkan
++         row  `CurrentModeUpdate`  `current_mode_update`  mode sesi telah berubah
+
+% 1 1 0 17c57f91da50aace1ddd8760984b0844
+
+@ 0 4 0 17946f04e516c09d0b025cf4842bb56c
++         Pembaruan mencapai handler yang didaftarkan dengan `Acp.updated` dalam urutan yang
++         dikirim agen: semuanya dikirimkan pada tugas pembaca milik koneksi itu sendiri, bukan
++         pada tugas-tugas yang di-spawn, karena urutan chunk penting. Karena itu, handler harus
++         segera kembali, dan tidak boleh memblokir pada permintaan dari koneksi yang sama.
+
+% 2 1 0 10b04a5cd8c2fcd31df14ae5e849ca55
+
+% 3 1 0 1c88d4c3b3aed7a4190319a672166c62
+
+% 4 1 0 087d2388200794b00dd107e38dfcb789
+
+% 5 1 0 078d7f1226b63c94040ddc2905901ed6
+
+% 7 1 0 1cc514e9f39742f100b11f0845335956
+
+% 8 1 0 134838a77ca87d940a5f7acbdc4347fa
+
+% 2 1 0 08c08b59bfebf7730a0efa0137dd8ce7
+
+% 0 1 0 188aa1da1aad1f481ddacd1ed308556c
+
+% 0 1 0 0b02d46cf1bb9468182a08e6448afdff
+
+% 0 1 0 0b119f5c26c524f105a6239cfb1e4460
+
+% 0 1 0 1124aa5b615690af0ec6c694a49b654a
+
+% 1 1 0 1746954d0a14c4370270e0c1cc53be42
+
+% 0 1 0 174f9e0c99e7fe470a153effce60bd42
+
+% 0 1 0 1a86525b0575484412904c863fe29f4b
+
+@ 0 2 0 17583566d14a281b0d66f6dc6f13f677
++     entry .encodable   mengodekan pembaruan apa pun dengan diskriminator `sessionUpdate`-nya
++     entry .decodable   mendekode berdasarkan anggota `sessionUpdate`, dan memunculkan `Json.Error` untuk jenis yang tidak dikenal
+
+@ 0 1 0 1b2cde855cdd188604bae9306f26b5d4
++   entry .UserMessageChunk   sepotong pesan pengguna, saat agen memutar ulang sesi yang dilanjutkan
+
+% 1 1 0 15546d1b188c0fb91c37b02cf677b734
+
+@ 0 4 0 0811bf8663e4a03e1ce79fcb83df064b
++         Sebuah case `SessionUpdate`, `user_message_chunk` dalam transmisi.
++     entry .encodable   encoder JSON turunan
++     entry .decodable   decoder JSON turunan
++     entry #content   potongan kontennya
+
+@ 0 1 0 1a2fb378df0135ea09030391fee7c86f
++   entry .AgentMessageChunk   sepotong jawaban agen, dialirkan selagi ditulis
+
+% 1 1 0 1d1784f73fc44ea703ef7ad0fc42bdae
+
+@ 0 6 0 109dc0e625fb4f3605f3f67c83d67b73
++         Sebuah case `SessionUpdate`, `agent_message_chunk` dalam transmisi. Jawaban sebuah
++         giliran tiba sebagai banyak chunk, secara berurutan; mencetak setiap `TextContent`
++         begitu tiba menampilkan jawaban selagi agen menulisnya.
++     entry .encodable   encoder JSON turunan
++     entry .decodable   decoder JSON turunan
++     entry #content   potongan kontennya, biasanya sebuah `TextContent`
+
+@ 0 1 0 1d20d4bcd24d513f0ff9b07d161ca397
++   entry .AgentThoughtChunk   sepotong penalaran agen, dialirkan selagi ia berpikir
+
+% 1 1 0 13fe10d10d6490d2004a12aa1ffdc700
+
+@ 0 5 0 1bb18803b75265970b6855e26f1c77ff
++         Sebuah case `SessionUpdate`, `agent_thought_chunk` dalam transmisi: teks yang dapat
++         ditampilkan klien terpisah dari jawaban, atau tidak ditampilkan sama sekali.
++     entry .encodable   encoder JSON turunan
++     entry .decodable   decoder JSON turunan
++     entry #content   potongan kontennya
+
+@ 0 1 0 11b0e411e06c415b084fd6f8d3986ef2
++   entry .Plan   rencana agen untuk giliran itu, secara lengkap
+
+% 1 1 0 053d4162e695ab02117e9f7d49476b69
+
+@ 0 5 0 0175569c2407b17f1fbe6772555b43a0
++         Sebuah case `SessionUpdate`, `plan` dalam transmisi. Setiap laporan adalah seluruh
++         rencana, yang menggantikan laporan terakhir, bukan perubahan padanya.
++     entry .encodable   encoder JSON turunan
++     entry .decodable   decoder JSON turunan
++     entry #entries   langkah-langkah rencana, secara berurutan
+
+@ 0 1 0 02198ba93a83e384082738243e2c8a06
++   entry .AvailableCommandsUpdate   perintah garis miring yang kini ditawarkan agen dalam sesi
+
+% 1 1 0 0ede3abb7652052b022a2b4eec215cbc
+
+@ 0 5 0 034b4c7c72d4600c1838e581219259dd
++         Sebuah case `SessionUpdate`, `available_commands_update` dalam transmisi. Setiap
++         laporan adalah seluruh daftar.
++     entry .encodable   encoder JSON turunan
++     entry .decodable   decoder JSON turunan
++     entry #availableCommands   perintah-perintah yang kini ditawarkan
+
+@ 0 1 0 07afcb6f87d534e1007d173508e59d12
++   entry .CurrentModeUpdate   mode sesi telah berubah
+
+% 1 1 0 19459691e6acedbb18e9411373ac90eb
+
+@ 0 5 0 14ca5faf4152028113c9024928889251
++         Sebuah case `SessionUpdate`, `current_mode_update` dalam transmisi, dikirim bila mode
++         berubah atas inisiatif agen atau sebagai jawaban atas `Connection#setMode`.
++     entry .encodable   encoder JSON turunan
++     entry .decodable   decoder JSON turunan
++     entry #currentModeId   id mode yang kini berlaku di sesi
+
+@ 0 1 0 01f4be64834846711eaf150204461f19
++   entry .PermissionOptionKind   apa arti memilih sebuah opsi izin: izinkan atau tolak, sekali atau selalu
+
+% 1 1 0 14b048dcb2478e940230fb07b4123f80
+
+@ 0 3 0 1485cc35b19c881a03a220d6b73840fb
++         Case-case-nya adalah `AllowOnce`, `AllowAlways`, `RejectOnce` dan `RejectAlways`
++         (dalam transmisi `allow_once`, `allow_always`, `reject_once` dan `reject_always`).
++         Jenis-jenis ini memungkinkan klien memilih opsi berdasarkan kebijakan, bukan
++         berdasarkan kata-kata agen:
+
+% 2 1 0 082eafd4194f9b121deb3ed4824de7a1
+
+% 3 1 0 037ddb5efec2559f0c1216ce8a1eb015
+
+% 4 1 0 02200881a143ac3101e21d2ebc91a101
+
+% 5 1 0 1c400e05c5fcda5606f401535f691fb9
+
+% 0 1 0 1fa789ce8a626dee18a884697bdf74a5
+
+% 1 1 0 099499457eef07240a69dd91c5043f19
+
+% 2 1 0 0bd41ae8490f0d8705eb3053e1ab90ad
+
+% 1 1 0 12b2ef4ec23563981c1e8ff43d0f067c
+
+@ 0 2 0 00cd17d2c03c0acb0d8e0f3cd3f7f442
++     entry .encodable   mengodekan jenis sebagai string transmisinya
++     entry .decodable   mendekode jenis dari string transmisinya, dan memunculkan `Json.Error` untuk string lain
+
+@ 0 1 0 078f39355643de591e32778b1846113f
++   entry .PermissionOption   satu jawaban yang ditawarkan agen untuk sebuah permintaan izin
+
+% 1 1 0 13b539f2bf52e993166b9a4a3a1e56f6
+
+@ 0 7 0 077b1f04601672ba04db3f349216811b
++         Handler izin dipinjami opsi-opsi yang ditawarkan sebagai `Acp.options`, dan menjawab
++         dengan `Acp.Selected(option.optionId)` untuk opsi yang dipilihnya.
++     entry .encodable   encoder JSON turunan
++     entry .decodable   decoder JSON turunan
++     entry #optionId   id yang dipakai untuk menjawab, dalam `Selected`
++     entry #name   label opsi, untuk ditampilkan kepada pengguna
++     entry #kind   apa arti memilih opsi itu
+
+@ 0 1 0 07c0981f04ce2c5013e809f31343c3e3
++   entry .RequestPermissionOutcome   jawaban atas permintaan izin: `Selected(optionId)` atau `Cancelled`
+
+% 1 1 0 18363d80865feadb0357ae33ffb60047
+
+@ 0 9 0 038d91cbb00b2fa4131d3d478aa4348b
++         Hasil sebuah handler izin. `Selected` menyebut salah satu opsi yang ditawarkan;
++         `Cancelled` menolak untuk memilih. `Cancelled` juga merupakan jawaban yang diwajibkan
++         protokol untuk setiap permintaan izin yang masih tertunda ketika gilirannya
++         dibatalkan, dan koneksi menyediakannya sendiri: permintaan yang tiba setelah
++         `Connection#cancel` dijawab `Cancelled` tanpa memanggil handler, dan permintaan yang
++         sudah berada di dalam handler ketika pembatalan tiba dijawab `Cancelled` saat handler
++         kembali, dengan pilihannya dibuang. Dalam transmisi, hasil ini dibedakan oleh anggota
++         `outcome`.
++     entry .encodable   mengodekan hasil dengan diskriminator `outcome`-nya
++     entry .decodable   mendekode berdasarkan anggota `outcome`, dan memunculkan `Json.Error` untuk hasil yang tidak dikenal
+
+@ 0 2 0 090a8fc0cee629b50fd1c61df1930ad8
++   entry .Selected   jawaban izin yang memilih salah satu opsi yang ditawarkan
++     entry #optionId   id opsi yang dipilih, dari `PermissionOption#optionId`
+
+@ 0 4 0 00304d7cc4ff377417f2622fb867ab20
++   entry .Cancelled   jawaban izin yang tidak memilih apa pun, diwajibkan untuk giliran yang dibatalkan
++       Sebuah `RequestPermissionOutcome`. Handler mengembalikannya untuk menolak, dan ini
++       adalah jawaban atas permintaan yang tidak memiliki handler terdaftar. Ia berbeda dari
++       `StopReason.Cancelled`, yang merupakan cara giliran yang dibatalkan berakhir.
+
+@ 0 2 0 0927094bedfd17e709ab1974acee84e8
++   entry .RequestPermissionResult   respons klien atas `session/request_permission`, yang membungkus hasilnya
++     entry #outcome   jawaban handler, atau `Cancelled`
+
+@ 0 2 0 118a31ab6bafdadd062724196fbb158a
++   entry .ReadTextFileResult   respons klien atas `fs/read_text_file`: isi berkas
++     entry #content   teks yang dibaca
+
+@ 0 2 0 06413d7d760ddc0a07ec6209d8b111ea
++   entry .CreateTerminalResult   respons klien atas `terminal/create`: id terminal baru
++     entry #terminalId   id yang dikembalikan `Terminals#create`
+
+@ 0 3 0 13cf54bbbb4b3e9815d2bdb8a0ca21b5
++   entry .TerminalExitStatus   bagaimana perintah sebuah terminal berakhir: kode keluarnya, atau sinyal yang mematikannya
++     entry #exitCode   kode keluar perintah, bila perintah itu keluar
++     entry #signal   nama sinyal yang mematikannya, bila ada
+
+@ 0 4 0 14f6ba34ff02144218818432d11ad565
++   entry .TerminalOutputResult   output sebuah terminal sejauh ini, dan status keluarnya bila sudah selesai
++     entry #output   output yang ditangkap sejauh ini
++     entry #truncated   apakah output dibuang dari awal agar tetap dalam batas byte
++     entry #exitStatus   bagaimana perintah berakhir, atau `Unset` selama masih berjalan
+
+@ 0 1 0 0d0f86f27f4b20b60510a66305fe4fe6
++   entry .Terminals   lima operasi terminal yang ditawarkan klien kepada agen, disediakan bersama-sama
+
+% 1 1 0 0256056f7f8976ef1a2efb783c9a8f7e
+
+@ 0 4 0 16d872e854858842052b387734fb3bf3
++         Protokol mengumumkan dukungan terminal sebagai satu kapabilitas, sehingga operasinya
++         semua atau tidak sama sekali: klien mengimplementasikan trait ini dan mendaftarkannya
++         dengan `Acp.terminals`, dan `ClientCapabilities#terminal` kemudian bernilai `true`.
++         Setiap metode dipanggil pada tugasnya sendiri, dengan id sesi yang menjadi urusannya;
++         id-id terminal dibuat oleh klien.
+
+% 2 1 0 1db288a7bacb1417026b3853ff41057a
+
+% 3 1 0 182f73e3ef932a67174dd8290571229a
+
+% 4 1 0 1dac9645d9e5dcc1093fa6801aca744e
+
+% 5 1 0 183a6781d60739841966c3e9d26e2abe
+
+% 0 1 0 0652e938bbee179e078b0cff84080626
+
+% 0 1 0 08cb6ed30233f6760bc8eafb1143ecfa
+
+% 0 1 0 1ab8ecbf160b7a8f1cc727ecd05f65b5
+
+% 0 1 0 0fc7fa15328d1a0c0ffbc20df21b92f7
+
+% 0 1 0 1d4fb2b5cd536fae01bc5d3c4d25bac1
+
+% 0 1 0 04e79789dfb5a9bb04782075bc80c13b
+
+% 0 1 0 0d2adc6d070de00c13186a00fa2b827a
+
+% 0 1 0 059045c1b33f250f0abed23f2920cfa6
+
+% 0 1 0 1078cd6a6a48c15c0bea98111b158af1
+
+% 0 1 0 14d46425b01eb743039395d63ee2ca64
+
+% 0 1 0 0a935af44fac094e19598a203271459e
+
+% 0 1 0 0cbe405b1335109f1757b45c68884e52
+
+% 0 1 0 0dd8060dfbbff7ae144e29996b8a1218
+
+% 0 1 0 12b2b01876070659137c1bbbd927f20f
+
+% 0 1 0 1b5a5eed9f516c720f3401d48c31738d
+
+% 0 1 0 1a60aaee0e368eed0e7b83973cc7fb86
+
+% 0 1 0 1995d08f874309cf1fc25616051bc423
+
+% 1 1 0 1713b1dbc1bd59f0182b0d96a6b82638
+
+@ 0 10 0 085ab197387067f01713f638eaf7917a
++         Permintaan operasi terminal ketika tidak ada bundel yang didaftarkan dijawab dengan
++         galat `MethodNotFound`, sehingga agen yang berperilaku salah diberi tahu, bukan
++         dibiarkan menunggu.
++     entry #create   memulai perintah di terminal baru, dan mengembalikan id terminal itu
++         Dipanggil dengan perintah, argumen dan lingkungannya, direktori kerja opsional, dan
++         batas opsional dalam byte untuk output yang disimpan; output tertua yang melampauinya
++         dibuang, dan `TerminalOutputResult#truncated` melaporkannya.
++     entry #output   output terminal sejauh ini, dan status keluarnya bila sudah selesai
++     entry #waitForExit   memblokir hingga perintah terminal keluar, dan mengembalikan bagaimana perintah itu berakhir
++     entry #kill   mematikan perintah terminal, dengan mempertahankan terminal untuk output-nya
++     entry #release   mematikan perintah bila masih berjalan, dan membebaskan terminal
+
+@ 0 1 0 039949dfa8dc004b0d92426ef05c2526
++   entry .Turned1   konteks sebuah handler: id sesi, satu payload bertag, dan pemancar galat
+
+% 0 1 0 04e3c5eda384f84f1f543c0a4bdcb572
+
+@ 0 7 0 0ee53a8c1096b6580ea7581f1fdaaa6e
++       Setiap payload diberi tag dengan `aka`, sehingga accessor kontekstual (`Acp.update`, dan
++       seterusnya) menemukannya berdasarkan nama. Semua yang dipinjamkan adalah parameter
++       konteks dan hasilnya murni, sehingga tidak ada yang dipinjamkan kepada handler yang
++       dapat keluar darinya. `UpdateHandler` adalah salah satunya.
++   entry .Turned2   konteks sebuah handler: id sesi, dua payload bertag, dan pemancar galat
++       Seperti `Turned1`, dengan dua payload. `PermissionHandler` dan `WriteFileHandler`
++       termasuk di dalamnya.
++   entry .Turned3   konteks sebuah handler: id sesi, tiga payload bertag, dan pemancar galat
++       Seperti `Turned1`, dengan tiga payload. `ReadFileHandler` adalah salah satunya.
+
+@ 0 14 0 0d2d8bb9f7db404e119f7c11f0fd3b67
++   entry .UpdateHandler   handler yang diterima `Acp.updated`: melihat setiap `SessionUpdate`, tidak mengembalikan apa pun
++       Dipinjami `Acp.sessionId` dan `Acp.update`. Ia berjalan pada tugas pembaca milik
++       koneksi, dalam urutan pengiriman pembaruan oleh agen.
++   entry .PermissionHandler   handler yang diterima `Acp.permission`: memilih di antara opsi-opsi yang ditawarkan
++       Dipinjami `Acp.sessionId`, `Acp.toolCall` (`ToolCallUpdate` yang menjadi pokok
++       permintaan) dan `Acp.options`, dan mengembalikan `RequestPermissionOutcome`. Ia berjalan
++       pada tugasnya sendiri, sehingga boleh memblokir — menunggu pengguna, hingga beberapa
++       menit — tanpa menghambat pembaruan giliran.
++   entry .ReadFileHandler   handler yang diterima `Acp.readFile`: mengembalikan teks sebuah berkas
++       Dipinjami `Acp.sessionId`, `Acp.path`, serta `Acp.line` opsional (berbasis satu) sebagai
++       titik awal dan `Acp.limit` opsional atas jumlah baris, dan mengembalikan teksnya. Ia
++       boleh menyajikan tampilan berkas milik klien sendiri, seperti buffer editor yang belum
++       disimpan.
++   entry .WriteFileHandler   handler yang diterima `Acp.writeFile`: menulis teks sebuah berkas
++       Dipinjami `Acp.sessionId`, `Acp.path` dan `Acp.content`, dan tidak mengembalikan apa pun.
+
+@ 0 17 0 039d45914889f13d03552f3a3bc76a9d
++   entry .connection   koneksi aktif yang dipinjamkan `Acp.connect` kepada blok keduanya
++       `Acp.connection` membaca parameter konteks `Acp.Connection`, dengan tipe singleton-nya,
++       sehingga `Acp.connection.prompt(…)` adalah pemanggilan pada koneksi yang tepat berada
++       dalam cakupan. Ia hanya tersedia di dalam blok kedua `connect`, atau metode yang
++       menerima `using Acp.Connection`.
++   entry .sessionId   dalam handler, id sesi yang menjadi pokok permintaan atau pembaruan
++       Setiap handler dipinjaminya.
++   entry .update   dalam handler pembaruan, `SessionUpdate` yang sedang dilaporkan
++   entry .toolCall   dalam handler izin, pemanggilan tool yang izinnya diminta agen
++       Sebuah `ToolCallUpdate`: id-nya, dan apa pun yang dikatakan agen tentang pemanggilan
++       yang akan dilakukannya.
++   entry .options   dalam handler izin, jawaban-jawaban yang ditawarkan agen, sebagai `PermissionOption`
++   entry .path   dalam handler berkas, path absolut berkas yang akan dibaca atau ditulis
++   entry .line   dalam handler baca, baris berbasis satu tempat pembacaan dimulai, atau `Unset` untuk awal
++   entry .limit   dalam handler baca, jumlah baris maksimum yang dikembalikan, atau `Unset` untuk tanpa batas
++   entry .content   dalam handler tulis, teks yang akan ditulis
++       Jangan dikacaukan dengan anggota `#content` dari rekaman-rekaman pembawa konten: ini
++       adalah accessor, dan memerlukan konteks handler tulis.
+
+@ 0 3 0 0058e1064f90e877114c1ae2e1bd7a28
++   entry .updated   mendaftarkan handler untuk `session/update`: melihat setiap pembaruan dari setiap sesi
++       Sebuah `UpdateHandler`, yang dipinjami `Acp.sessionId` dan `Acp.update`. Bila tidak ada
++       yang didaftarkan, pembaruan dibuang. Memerlukan `Acp.Registry` dalam cakupan, seperti di
++       blok pertama `Acp.connect`.
+
+% 2 1 0 1175f5a773ac8b9704a2e02f1cd4cc63
+
+% 3 1 0 1a4b182156a033601ed3880b994aca96
+
+% 4 1 0 139d862117dbb37a0e2ec517cf813dd6
+
+% 5 1 0 0a1e864f9ef07e400bf478dd1c2fe07e
+
+% 0 1 0 00ed8647433cd4af10b628fade7a7d5e
+
+% 0 1 0 0b449bd156b1576b00a4e89900cacb23
+
+% 0 1 0 1e0c8ffbc046e2c50d4e3ce18cd1ef46
+
+% 0 1 0 1a5db3c3fb7247360a9213492a286c92
+
+% 1 1 0 1ea6dde389c9bbd20b402e1a2ead42f3
+
+@ 0 8 0 04c74c1eae595f070a0cbdbc34e6a9b1
++   entry .permission   mendaftarkan handler untuk `session/request_permission`
++       Sebuah `PermissionHandler`, yang dipinjami `Acp.sessionId`, `Acp.toolCall` dan
++       `Acp.options`, dan mengembalikan `Acp.Selected(optionId)` atau `Acp.Cancelled`. Tanpa
++       handler terdaftar, setiap permintaan dijawab `Cancelled`. Permintaan dalam giliran yang
++       dibatalkan dijawab `Cancelled` apa pun jawaban handler.
++   entry .readFile   mendaftarkan handler untuk `fs/read_text_file`, dan mengumumkan kapabilitasnya
++       Sebuah `ReadFileHandler`, yang dipinjami `Acp.path`, `Acp.line` dan `Acp.limit`, dan
++       mengembalikan teksnya. Mendaftarkannya menetapkan `FsCapabilities#readTextFile`.
+
+% 2 1 0 1c278dacce320c1d04f12508aafdba80
+
+% 3 1 0 0769e6d05b620dcf0938ebc386afb612
+
+% 4 1 0 19b8a8c045ce6d45020aa3a0ae7f74b9
+
+% 5 1 0 18cdc494f5ac0fe8040003a380533f58
+
+% 0 1 0 17ae010515f1d06d1ae4a0132df07de9
+
+% 0 1 0 1c4feda9015341a80f1b872d295c8d8c
+
+% 0 1 0 13035b428e7af2470e67ef586d8fb9d8
+
+% 0 1 0 17c2270d9c1c8b4d147d46e6ab42c99b
+
+% 1 1 0 15c8914346540011099047ae86299e4b
+
+@ 0 11 0 090b7ab36a0c19bc1afbc7d9e226d54e
++   entry .writeFile   mendaftarkan handler untuk `fs/write_text_file`, dan mengumumkan kapabilitasnya
++       Sebuah `WriteFileHandler`, yang dipinjami `Acp.path` dan `Acp.content`. Mendaftarkannya
++       menetapkan `FsCapabilities#writeTextFile`.
++   entry .terminals   mendaftarkan bundel `Terminals`, dan mengumumkan kapabilitas terminal
++       Kelima operasi terminal didaftarkan bersama-sama, karena protokol mengumumkannya
++       sebagai satu kapabilitas. Mendaftarkannya menetapkan `ClientCapabilities#terminal`.
++   entry .capabilities   menyesuaikan kapabilitas klien yang diturunkan dari pendaftaran, paling akhir, saat inisialisasi
++       Sebuah pintu darurat: `Acp.capabilities(adjust)` diterapkan pada `ClientCapabilities`
++       turunan tepat sebelum `initialize` dikirim, sehingga klien dapat menarik sebuah
++       kapabilitas, atau mendeklarasikan kapabilitas yang dilayaninya dengan cara lain.
++       Deklarasi turunan sudah tepat untuk hampir setiap klien.
+
+@ 0 1 0 15196bcfee70cd9b0d3480dd113ef1c3
++   entry .connect   terhubung ke agen selama sebuah blok berjalan: mendaftarkan handler, menginisialisasi, meminjamkan koneksi
+
+% 1 1 0 1567089f052016e415563d9027545a06
+
+@ 0 10 0 13e251b8877f0f6516c84a832dcc2c5e
++         `Acp.connect(agent, observer)(register)(lambda)`. Blok pertama mendaftarkan handler
++         klien pada `Acp.Registry` yang dipinjamkan; ketika blok itu kembali, registri
++         dikonsumsi dan kapabilitas klien diturunkan darinya, sehingga tidak ada yang dapat
++         didaftarkan setelah pertukaran dimulai. Kemudian pertukaran dibuka — tugas penulis
++         menguras pesan keluar ke input agen, dan tugas pembaca merutekan apa yang kembali —
++         dan `initialize` dipertukarkan, dengan memunculkan `Acp.Error` beralasan `Incompatible`
++         bila agen memakai versi protokol selain `Acp.version`. Blok kedua kemudian berjalan
++         dengan `Acp.Connection` yang aktif dan sudah diinisialisasi, dijangkau sebagai
++         `Acp.connection`, dan nilainya menjadi nilai `connect`. Ketika blok itu kembali,
++         pertukaran dibongkar dan agen subproses dimatikan, sehingga tidak ada yang hidup lebih
++         lama daripada agen yang diajaknya berkomunikasi.
+
+% 2 1 0 018b2a71e1693841112be9736605b94c
+
+% 3 1 0 0ebedee2977061c0115c3484c162c7bd
+
+% 4 1 0 0727fa8b0a74da8a149ee6b5b229e4b8
+
+% 5 1 0 0e28c9e838711ec810bd9c2241298637
+
+% 0 1 0 02c7dce2adb70ca00beda9028c3cc0d8
+
+% 1 1 0 11973c61dd3e6a11052339a84bd4b2d2
+
+% 0 1 0 031cb3caf20d802a1bfde3d303278fab
+
+% 0 1 0 1f98cbc7a3762ff907317e8e4d607571
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 0 1 0 1483d7674d516abb1cf447f9b7b6208e
+
+% 0 1 0 19f27299307b8f4b1459c8ef59ed0cba
+
+% 0 1 0 00c6a0319b1764db01ad0989618ae2b5
+
+% 0 1 0 1cab3bca185b21901ef9bf6be21640a0
+
+% 0 1 0 032f53eb5849eacd098ed729b9b51382
+
+% 0 1 0 1f6c36941cd67c420123dcf7d1bf41f7
+
+% 0 1 0 1a78f555893aecc11e90e0dc8fabee97
+
+% 0 1 0 1d4fd8dbb5d314f70226567772391cad
+
+% 0 1 0 044f5d759553c23316ac6c360cf6bec3
+
+% 0 1 0 1c6209a58167f2d91578e9c0031633f9
+
+% 0 1 0 035576dfa11e60fb043561af6930c189
+
+% 1 1 0 197517955b76075710d531fb75164e59
+
+@ 0 6 0 1e9e1810e31c77760da9e80efb7095f5
++         Ia memerlukan `Monitor` (sehingga ia berada di dalam `supervise`), `Probate`,
++         `Diagnostics`, `WorkingDirectory` dan `Environment` (untuk meluncurkan agen subproses),
++         serta `Tactic[Acp.Error]`. Subproses yang tidak dapat diluncurkan memunculkan
++         `Acp.Error` dengan alasan `Internal` dan pesan kegagalan peluncurannya. Blok koneksi
++         boleh menangkap monitor dengan bebas — misalnya blok yang mengirim prompt pada satu
++         tugas dan membatalkan dari tugas lain — karena monitor adalah kapabilitas bersama.
+
+@ 0 7 0 11946b0bc7a40b8e0da8e7ae8a3ec694
++         Pesan dari agen dirutekan menurut jenisnya. Respons dikorelasikan dengan permintaan
++         yang menunggunya, sehingga beberapa permintaan dapat berjalan bersamaan dan dijawab
++         dalam urutan apa pun. Notifikasi `session/update` dikirimkan pada tugas pembaca, secara
++         berurutan. Permintaan — izin, operasi berkas, terminal — masing-masing dikirimkan pada
++         tugas yang di-spawn, sehingga handler izin yang menunggu pengguna tidak menghambat
++         pembaruan maupun respons. Permintaan untuk method yang tidak dimodelkan pustaka ini
++         dijawab `Method not found`, dan notifikasi yang tidak dimodelkan diabaikan.
+
+@ 0 2 0 00fbcd34c5a2d9711444ff7705d5c37b
++         `observer`, bila diberikan, melihat setiap pesan di kedua arah saat melintasi
++         transport; bawaannya adalah `Acp.Observer.Silent`.
+
+% 0 1 0 141d6f63e23e6946109c0bf76b478596
+
+% 0 1 0 03bc24f81a00033401d806e1ab0ea059
+
+% 0 1 0 1c3f58e6ffcebe74023dc8133a102f21
+
+% 0 1 0 1eb801dd9650f2b4151a4ec56881b5de
+
+@ 0 1 0 1cbbf0c5cee607671091067883079af4
++   entry .Observer   kait pada lalu lintas mentah: setiap pesan saat melintasi transport
+
+% 1 1 0 07e8203d16a2a4a4008158af3c06ed92
+
+@ 0 5 0 1b34d089dd36192b11511208f52a4973
++         Output standar agen adalah jalur transmisinya, dan klien mungkin menginginkan log atau
++         jejak protokol dari apa yang dipertukarkannya: observer melihat setiap pesan sebagai
++         teks JSON-nya — yang masuk sebelum diurai, sehingga pesan yang gagal didekode pun
++         teramati, dan yang keluar sebelum di-frame, sehingga kedua arah terbaca serupa. Ia
++         diberikan kepada `Acp.connect` sebagai `observer`.
+
+% 2 1 0 17717cb8898c0c6616bc91839072dca1
+
+% 3 1 0 19899e79f865965a16b6d2e6fba5e521
+
+% 4 1 0 1ef53d2c39d6ed66087658901c107ff0
+
+% 5 1 0 1d460ee6f14867f512b36640759e5de0
+
+% 0 1 0 002909ac29b5aa25198527a5b6b0cacd
+
+% 0 1 0 001f52a59efe28331f3ef9e4c27bf08b
+
+% 0 1 0 0d49725af6c7bf6303903d3dba8b882a
+
+% 1 1 0 153502d468670e38121422462a8768c0
+
+@ 0 7 0 1f51a28ab3236df506310210a533c968
++         Tugas penulis memanggil `#sent` dan tugas pembaca memanggil `#received`, secara
++         bersamaan, sehingga implementasinya harus aman dipanggil dari dua thread. Ia adalah
++         kapabilitas bersama yang tahan lama.
++     entry .Silent   observer yang tidak melakukan apa pun, sebagai nilai murni; bawaan `connect`
++     entry .silent   given yang menyediakan `Silent` secara kontekstual; dalam cakupan implisit
++     entry #received   dipanggil dengan setiap pesan yang dibaca dari agen, sebelum diurai
++     entry #sent   dipanggil dengan setiap pesan yang dikirim ke agen, sebagai body terkodekannya, sebelum di-frame
+
+@ 0 1 0 03998bf05934723f16a58c934d8da9c6
++   entry .Endpoint   di mana menemukan agen yang dapat diajak berkomunikasi oleh proses ini: perintah untuk diluncurkan, atau sepasang stream
+
+% 1 1 0 1a71b3695c83b3921e49a44d273aa982
+
+@ 0 6 0 180c9ec72eab2a1118cf7c3b3de307a2
++         Nilai polos yang menyatakan di mana agen berada, tanpa memegang kanal sendiri: kanal
++         dibuka saat `Acp.connect` dimulai dan ditutup saat ia berakhir.
++         `Endpoint.Process(command)` adalah agen yang diluncurkan sebagai subproses, yang input
++         dan output standarnya membawa protokol, dan `Endpoint.Streams(input, output)` adalah
++         agen yang sudah berjalan di balik sepasang stream `java.io` — dalam proses ini, di balik
++         socket, atau fixture dalam tes. `Endpoint(command)` dan
++         `Endpoint.streams(input, output)` membangun masing-masing, diperlebar menjadi
++         `Endpoint`.
+
+% 2 1 0 168afa9bf72eb45d1846c3031db58668
+
+% 3 1 0 0412d84d8c0070d8152b91d2ebbeff7c
+
+% 4 1 0 1da7bf689ec62e44094fc98e3e3ec529
+
+% 5 1 0 06858ef6c47632570b3585e6b0b00196
+
+% 0 1 0 0287c2f73871229f0633ea83194f7af0
+
+% 0 1 0 165717cbb7dfdee60649376efddaadae
+
+% 1 1 0 11c2f63aa30aadf715b9b3e1cef2e0ae
+
+@ 0 2 0 112960bb2bba68ab1915f33832ad2d08
++         Agen subproses diluncurkan dengan log exec yang senyap, karena output standarnya adalah
++         jalur transmisi, dan dimatikan, bukan ditunggu, ketika koneksi berakhir.
+
+% 1 1 0 175b551b4c086b170cadbc8ba085c585
+
+@ 0 7 0 140ee90a526563561b02b4c67e7ece3e
++     entry .apply   agen yang diluncurkan sebagai subproses: `Acp.Endpoint(command)`
++         Menerima `Command` milik guillotine, yang ditulis dengan `sh"…"`.
++     entry .streams   agen yang sudah berjalan di balik stream input dan output
++         Stream mana yang mana dilihat dari sudut pandang proses ini: `input` adalah yang
++         ditulis agen, `output` adalah yang dibacanya. Setiap pesan yang ditulis agen
++         diserahkan begitu baris baru penutupnya tiba, sehingga fixture yang menulis ke pipe
++         cukup melakukan flush setelah setiap baris.
+
+@ 0 1 0 1e5748e5beb9c3d60edc3a41e505bd0d
++   entry .Error   kesalahan dalam pertukaran ACP, atau yang dilaporkan agen, menurut alasan JSON-RPC-nya
+
+% 1 1 0 12aee50ba20075d7028a1c317a35d85f
+
+@ 0 6 0 042c4a0253607754083388bf633d174e
++         Galat `↯/s.125.1`: _the ACP operation failed because `reason`_, bernomor menurut
++         alasannya (148.1 untuk `Parse` hingga 148.7 untuk `Incompatible`). Setiap `Reason`
++         membawa kode transmisi JSON-RPC yang ditetapkan protokol untuknya: `Parse` −32700,
++         `InvalidRequest` −32600, `MethodNotFound` −32601, `InvalidParams` −32602, `Internal`
++         −32603 dan `AuthRequired` −32000; `Incompatible` adalah milik pustaka ini sendiri, yang
++         dimunculkan oleh `Acp.connect` bila agen menjawab `initialize` dengan versi protokol
++         lain.
+
+@ 0 5 0 0e0737135545fe6c15756ee6400e29a5
++         Permintaan-permintaan koneksi memunculkannya, melalui `Tactic[Acp.Error]` dalam
++         cakupan, untuk respons galat dari agen, dengan alasan yang dipulihkan dari kode
++         transmisi oleh `.reason` (kode di luar set standar menjadi `Internal`) dan pesan agen
++         sebagai `#details`. Agen yang memerlukan autentikasi menjawab dengan `AuthRequired`;
++         klien kemudian memanggil `Connection#authenticate`.
+
+@ 0 3 0 0cf61d8ee598b0cf05400134b56c600a
++         Handler memunculkannya melalui `Emit[Acp.Error]` yang dipinjamkan kepadanya, dan klien
++         menjawab permintaan agen dengan respons galat yang membawa kode alasan itu dan
++         `#response` sebagai pesannya:
+
+% 2 1 0 0f65f36689a3d13317b68b0622423405
+
+% 3 1 0 035d6fdb029e8474189f79c434fa7da7
+
+% 4 1 0 0fceccc58104b9841c5cd02f5eab9e47
+
+% 5 1 0 0b011dbf39f3ed8f0fe1b48363bfb952
+
+% 1 1 0 108d7f683c90f3a204a6a908c9094992
+
+% 0 1 0 1c37cfe8ec0ca57100c54e101cdd5352
+
+% 0 1 0 0cd7677dd81ca91e04c7ee90234eeabc
+
+% 0 1 0 0615f693ecb4276f015850281cc816a3
+
+% 0 1 0 11f28b1c4a1f1e5d1467c0efec9d6464
+
+% 1 1 0 0083aa5de5aee63819d283471e4793d1
+
+@ 0 2 0 1864f32c0827fae007954bbd7f3b7d89
++         Mengonstruksinya memerlukan `Diagnostics` dalam cakupan, seperti setiap galat fulminate.
++     entry .Reason   mengapa operasi gagal, masing-masing dengan `code` transmisi JSON-RPC dan `number`-nya
+
+% 1 1 0 173d6c4f14a840010c5fd358258cac29
+
+@ 0 1 0 0a0cd70d9bd64b8f1f823a0ba9673178
++           Setiap case memiliki kode transmisi JSON-RPC di samping `number`-nya:
+
+% 0 1 0 01eaeca5798d1a3b02d48ba44beec41c
+
+% 0 1 0 01d268914a0d3e2d01fb4fa702406f38
+
+@ 0 10 0 1c8a7959f14c155f027ff1262ba1d4bc
++           column  Kode
++           column  Pesan
++           column  Catatan
++           row  `Parse`  1  _the message could not be parsed as JSON_  kode transmisi −32700
++           row  `InvalidRequest`  2  _the message was not a valid JSON-RPC request_  kode transmisi −32600
++           row  `MethodNotFound`  3  _the method name was not recognised_  kode transmisi −32601
++           row  `InvalidParams`  4  _the parameters were not valid for the requested method_  kode transmisi −32602
++           row  `Internal`  5  _an internal error occurred_  kode transmisi −32603
++           row  `AuthRequired`  6  _the agent requires authentication_  kode transmisi −32000
++           row  `Incompatible`  7  _the agent does not support the protocol version this client implements_  tanpa kode transmisi
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
+
+@ 0 9 0 068ffbfaeace9c9515877aa403bc876c
++       entry #number   sub-nomor galat `↯/s.125.1`
++       entry #code   kode transmisi JSON-RPC, atau `0` untuk `Incompatible`, yang tidak memilikinya
++     entry .reason   alasan yang disebut oleh sebuah kode transmisi, atau `Unset` untuk kode di luar set standar
++         Kebalikan dari `Reason#code`, untuk membaca respons galat. `0` tidak pernah menjadi kode
++         transmisi, sehingga tidak pernah menghasilkan `Incompatible`.
++     entry .communicable   merender alasan sebagai pesannya, _the agent requires authentication_ dan sejenisnya
++     entry #reason   mengapa operasi gagal
++     entry #details   pesan agen, atau pesan yang diberikan saat galat dimunculkan, bila ada
++     entry #response   pesan yang dikirim dalam respons galat: detailnya, atau deskripsi alasannya
+
+@ 0 1 0 174ce464927bcc5e15d58a2f0ef72532
++   entry .Registry   tempat handler-handler klien dicatat, dipinjamkan kepada blok pertama `connect`
+
+% 1 1 0 1e37a9bac9d00df01013cc51df2d183f
+
+@ 0 5 0 1d0e8bb20603abd117ee2726798ab27d
++         Sasaran kombinator pendaftaran: `Acp.connect` membuatnya, meminjamkannya kepada blok
++         pendaftaran sebagai parameter konteks, dan mengonsumsinya ketika blok itu kembali,
++         sehingga pendaftaran setelah pertukaran dimulai mustahil melalui konstruksi.
++         Konstruktornya privat, dan ia adalah kapabilitas yang tidak dapat keluar dari blok.
++         Metode buatan sendiri yang mendaftarkan handler menerimanya sebagai
++         `using Acp.Registry^`.
+
+@ 0 6 0 150cca190a5c63a50bf86ad8664b4fc3
++         Slot-slotnya — satu `var` publik per kombinator, dinamai menurut kombinator itu dengan
++         akhiran `0` — publik hanya karena kombinator inline menetapkannya, dan setiap slot
++         handler bertipe `AnyRef | Null`: union yang menyebut tipe fungsi kontekstual akan
++         memperbarui set capture-nya pada setiap adaptasi, sehingga batas bertipenya adalah
++         parameter kombinator, tempat handler yang menutup atas registri ditolak. Daftarkan
++         melalui kombinator, bukan melalui slot.
+
+% 1 1 0 03982f530c299eb40cade6ce267187b0
+
+% 0 1 0 17ae4b68a3c33b3618171bbfab9e24ed
+
+@ 0 1 0 08141d298360e799074715f67b9efc01
++     entry .Slot   kotak tempat handler terdaftar disimpan
+
+% 1 1 0 0ab9dab1c683023501c59a63f933ef5c
+
+@ 0 11 0 0dd617aa7644aaa908bcbeeffcb16da5
++           Nilai fungsi kontekstual beradaptasi dengan tipe harapan apa pun yang bukan fungsi
++           kontekstual dengan cara diterapkan, sehingga handler tidak dapat menempati slot
++           `Optional` atau `AnyRef` secara langsung: `Slot[handler](value)` menyimpannya
++           utuh, dan layanan membuka kotaknya saat mengirimkannya.
++       entry #value   handler-nya
++     entry #updated0   handler `updated`, dalam kotak, atau `null`
++     entry #permission0   handler `permission`, dalam kotak, atau `null`
++     entry #readFile0   handler `readFile`, dalam kotak, atau `null`
++     entry #writeFile0   handler `writeFile`, dalam kotak, atau `null`
++     entry #terminal0   bundel `terminals`, dalam kotak, atau `null`
++     entry #adjust0   penyesuaian `capabilities`, atau `Unset`
+
+@ 0 1 0 11ed36f36561dcac1eccef863286ebd4
++   entry .Connection   handle klien atas agen yang sedang berjalan, dipinjamkan oleh `connect` selama sebuah blok berjalan
+
+% 1 1 0 16f3a1fcb2aaa4e5194e533f837e75d6
+
+@ 0 3 0 035550490a9530fe1d1e88e8e7e886db
++         Apa yang dipinjamkan `Acp.connect` kepada blok keduanya, dijangkau sebagai
++         `Acp.connection`. Ia adalah kapabilitas, yang dibuang ketika blok kembali, sehingga
++         tidak dapat hidup lebih lama daripada agen yang diajaknya berkomunikasi.
++         Konstruktornya privat.
+
+@ 0 3 0 1210bff86426716a0ae53d94ec17ec71
++         Sebuah permintaan memblokir pemanggilnya hingga respons agen tiba, tetapi tidak pernah
++         memblokir pembaca, sehingga beberapa permintaan dapat berjalan bersamaan, pada tugas
++         yang berbeda, dan dijawab tidak berurutan: satu tugas dapat menahan giliran prompt
++         tetap terbuka sementara tugas lain membatalkannya.
+
+% 2 1 0 19f3e7dffd3a77671aafffdec6ace833
+
+% 3 1 0 04f778bff21f882c03558017bc61ea24
+
+% 4 1 0 12d4b907f678dd641716c6470fa0c9b5
+
+% 5 1 0 08a7b95b645c75b51df84970760e9bd1
+
+% 0 1 0 024a4188eaa25213131b0c2c817b1dc5
+
+% 0 1 0 174a5b398d58104910fdf374fe6cc791
+
+% 0 1 0 0850faa70107c091126a03db66dccfdb
+
+% 0 1 0 094510b2541c34900c3e4f8fd927a36f
+
+% 1 1 0 02169463e2db35300023a7969a5dc5f6
+
+@ 0 4 0 0eddd3639d2926d504c56428c1c81db1
++         Setiap permintaan memunculkan `Acp.Error`, melalui `Tactic[Acp.Error]` dalam cakupan,
++         untuk respons galat. Di baliknya, koneksi ini adalah `JsonRpc` milik obligatory, dengan
++         `#Origin` berupa antarmuka agen `Acp.Agent`, dan `#send` mengirim pesan untuk method
++         yang tidak dimodelkan pustaka ini.
+
+% 1 1 0 053e02cf64c7ec2c0e8622d3f4683224
+
+% 0 1 0 00bb40d224fe55ac192df09f745f71ba
+
+@ 0 40 0 1ff88ddd85b4394807557b41c2a50e2d
++     entry #Origin   ujung jauh koneksi: `Acp.Agent`
++     entry #lifecycle   klien yang dihasilkan untuk `Acp.Agent.Lifecycle`: `initialize` dan `authenticate`
++         Memanggilnya secara langsung melewati konversi galat dan pemeriksaan versi yang
++         dilakukan metode-metode koneksi itu sendiri.
++     entry #sessions   klien yang dihasilkan untuk `Acp.Agent.Session`: method-method `session/*`
++         Seperti `#lifecycle`, utamakan metode-metode milik koneksi itu sendiri.
++     entry #send   mengirim pesan persis seperti yang diberikan, tanpa membuat id dan tanpa menunggu jawaban
++         Sambungan mentah untuk method ekstensi atau notifikasi yang tidak dimodelkan pustaka
++         ini. Permintaan yang dikirim dengan cara ini tidak memiliki tujuan perutean untuk
++         responsnya, sehingga cara ini untuk notifikasi.
++     entry #initialize   handshake: mengirim versi protokol dan kapabilitas klien
++         `Acp.connect` memanggilnya sebelum meminjamkan koneksi, sehingga klien tidak perlu.
++         Ia memunculkan `Acp.Error` beralasan `Incompatible` bila agen menjawab dengan versi
++         protokol selain `Acp.version`, dan mencatat jawaban agen untuk `#agentCapabilities`
++         dan `#authMethods`.
++     entry #authenticate   mengautentikasi dengan salah satu metode yang ditawarkan agen, menurut id-nya
++         Untuk agen yang menjawab sebuah permintaan dengan `Acp.Error.Reason.AuthRequired`:
++         id-nya adalah `AuthMethod#id` dari `#authMethods`.
++     entry #newSession   membuka sesi di sebuah direktori kerja, dengan server MCP opsional
++         `newSession(cwd, mcpServers)` mengembalikan `NewSessionResult`, yang `sessionId`-nya
++         diterima setiap pemanggilan berikutnya tentang sesi itu. `cwd` sebaiknya berupa path
++         absolut: agen bekerja relatif terhadapnya.
++     entry #loadSession   melanjutkan sesi menurut id-nya, dengan memutar ulang riwayatnya melalui handler pembaruan
++         Agen memutar ulang seluruh percakapan sebagai notifikasi `session/update` — yang
++         dirutekan ke handler yang didaftarkan dengan `Acp.updated`, termasuk
++         `UserMessageChunk` — sebelum metode ini kembali. Hanya agen yang
++         `AgentCapabilities#loadSession`-nya `true` yang mendukungnya.
++     entry #prompt   satu giliran prompt: memblokir hingga agen melaporkan mengapa giliran berakhir
++         `prompt(sessionId, content)` menerima `List[ContentBlock]`, dan
++         `prompt(sessionId, text)` menerima satu `TextContent`. Metode ini mengembalikan
++         `StopReason` setelah agen menyelesaikan semua yang dilakukannya dalam giliran itu,
++         sementara pembaruan giliran dialirkan secara konkuren ke handler pembaruan. Membuka
++         giliran menghapus pembatalan sesi, sehingga klien dapat mengirim prompt lagi setelah
++         membatalkan.
++     entry #cancel   membatalkan giliran sesi yang sedang berjalan
++         Sebuah notifikasi, bukan permintaan: hasil giliran adalah `#prompt` yang sedang
++         berjalan, yang wajib diselesaikan agen dengan `StopReason.Cancelled`. Permintaan izin
++         yang tertunda saat ini dipanggil, dan permintaan apa pun yang tiba sebelum giliran
++         berikutnya dibuka, dijawab `Cancelled`, sebagaimana diwajibkan protokol.
++     entry #setMode   mengalihkan sesi ke salah satu modenya, menurut id
++         Id-id itu adalah `SessionMode#id` dalam `NewSessionResult#modes`.
++     entry #agentCapabilities   apa yang dilaporkan agen tentang kemampuannya, saat inisialisasi
++     entry #authMethods   cara-cara yang ditawarkan agen untuk autentikasi, saat inisialisasi
+
+@ 0 1 0 1a6609ce28e1f1b61acfdaffddaece80
++   entry .Agent   seluruh antarmuka agen, sebagaimana dipanggil klien: `Acp.Agent.Lifecycle` dan `Acp.Agent.Session`
+
+% 1 1 0 1ab24999dc5377ec07fe04a339a02330
+
+@ 0 4 0 188e66ea499d0c961ef4c832a431a1f2
++         Gabungan trait-trait transmisi klien→agen, dan `Origin` `JsonRpc` dari sebuah
++         `Acp.Connection`. Tidak ada yang mengimplementasikannya di sisi klien: ia adalah tipe
++         ujung jauh.
++     entry .Lifecycle   trait transmisi untuk `initialize` dan `authenticate`, handshake klien→agen
+
+% 1 1 0 0881f735effe6d77095054042f94a9b6
+
+@ 0 4 0 1ba7a2eb495fd8dd04e43e708d8e0aeb
++           Salah satu trait `@rpc` yang bersama-sama membentuk antarmuka agen `Acp.Agent`;
++           dipisahkan agar `JsonRpc.proxy` milik obligatory menghasilkan kelas berukuran wajar
++           per trait. `Acp.Connection#lifecycle` adalah klien yang dihasilkan untuknya. Program
++           memerlukannya hanya untuk membangun koneksi sendiri; `Acp.Connection` membungkusnya.
+
+% 0 1 0 039e6df5628f025404484515465863b6
+
+@ 0 8 0 17554182da42222f099060d560082652
++       entry #initialize   mengirim `initialize` dengan versi protokol dan kapabilitas klien
++       entry #authenticate   mengirim `authenticate` dengan id sebuah metode autentikasi
++     entry .Session   trait transmisi untuk method-method `session/*` yang dipanggil klien pada agen
++         `session/new`, `session/load`, `session/prompt`, `session/cancel` (sebuah notifikasi,
++         sehingga mengembalikan `Unit`) dan `session/set_mode`, masing-masing berupa metode
++         dengan nama itu, yang menerima nama dan tipe parameter milik protokol sendiri.
++         `Acp.Connection#sessions` adalah klien yang dihasilkan untuknya, dan `newSession`,
++         `loadSession`, `prompt`, `cancel` dan `setMode` milik `Acp.Connection` membungkusnya.
+
+@ 0 1 0 1a8bd3e1f056a45c1b71930be9338de9
++   entry .Client   seluruh antarmuka klien, sebagaimana dipanggil agen: metode sesi, sistem berkas, dan terminal
+
+% 1 1 0 06bda32264e98cec0d3e069e894d29f0
+
+@ 0 16 0 1e3938bbd6b8427814021066f7501891
++         Gabungan `Acp.Client.Session`, `Acp.Client.Fs` dan `Acp.Client.Terminal`. Layanan
++         yang dibangun `Acp.connect` mengimplementasikannya, dengan satu dispatcher JSON-RPC
++         yang dihasilkan per bagian, sehingga program mengimplementasikannya sendiri hanya untuk
++         melayani protokol dengan cara selain `Acp.connect`.
++     entry .Session   trait transmisi untuk apa yang dipanggil agen pada klien tentang sebuah sesi
++         `session/update`, satu-satunya notifikasi protokol ke arah ini, dan
++         `session/request_permission`, sebuah permintaan yang membuat agen memblokir. Diimplementasikan
++         oleh layanan yang dibangun `Acp.connect`, yang merutekannya ke handler yang didaftarkan
++         dengan `Acp.updated` dan `Acp.permission`.
++     entry .Fs   trait transmisi untuk permintaan sistem berkas dari agen: `fs/read_text_file` dan `fs/write_text_file`
++         Diimplementasikan oleh layanan yang dibangun `Acp.connect`, yang merutekannya ke
++         handler yang didaftarkan dengan `Acp.readFile` dan `Acp.writeFile`, dan menjawab
++         `MethodNotFound` untuk yang tidak didaftarkan.
++     entry .Terminal   trait transmisi untuk permintaan terminal dari agen: `terminal/create`, `output`, `wait_for_exit`, `kill`, `release`
++         Diimplementasikan oleh layanan yang dibangun `Acp.connect`, yang merutekannya ke bundel
++         `Acp.Terminals` yang didaftarkan dengan `Acp.terminals`, dan menjawab `MethodNotFound`
++         bila tidak ada.

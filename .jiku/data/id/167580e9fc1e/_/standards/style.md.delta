@@ -1,0 +1,42 @@
+jiku 2 language
+
+@ 0 4 0 1c1902d2afe7b9801eeac822185723d5
++ Dokumen-dokumen di `doc/work/soundness/modules/` adalah tutorial, masing-masing memperkenalkan satu
++ fitur Soundness — sebuah kapabilitas yang mungkin merentang beberapa modul internal — kepada pembaca
++ yang baru pertama kali menjumpainya. Panduan ini menjabarkan cara menulisnya: siapa yang dituju,
++ suara yang digunakan, dan konvensi yang diikuti.
+
+@ 0 10 0 1d1b8603f33b4c510a3852b70716f80f
++ - Sebuah contoh harus memperkenalkan setiap nama yang digunakannya, dalam fence di tutorial yang
++   sama, sehingga fence-fence membentuk satu sesi yang berkesinambungan. Jika sebuah tutorial
++   membutuhkan nilai yang tidak dapat dibangun secara wajar dalam prosa — path yang harus ada,
++   layanan yang sedang berjalan — letakkan binding-nya di `etc/fixtures/<tutorial>.scala`, yang
++   dikompilasi oleh kedua pemeriksa sebelum fence pertama.
++ - Baris yang dimaksudkan untuk tidak dapat dikompilasi membawa komentar `// does not compile` di
++   akhir baris (dengan penjelasan opsional setelah titik dua). Kedua pemeriksa mengompilasinya
++   secara terpisah dan melaporkannya jika ternyata dapat dikompilasi; fuel menampilkan galatnya
++   sebagai catatan pada baris tersebut. Contoh-contoh baru menggunakan fence `errors show` sebagai
++   gantinya, dengan alasan yang diberikan di bawah "Menunjukkan, bukan menceritakan".
++ - Fence yang menyatakan lebih dari kodenya melakukannya dalam preamble TEL: fence itu dibuka dengan
++   ` ```scala fuel `, dan preamble berakhir pada baris yang berisi `##`. Direktif-direktifnya ada di
++   bawah.
+
+@ 0 9 0 01c4ec9013f5cd181a943251159092c2
++ - konsep yang diajarkan tutorial lain, pada penggunaan pertamanya di setiap bagian, dengan anchor
++   bagian itu jika targetnya adalah satu bagian dari halaman yang panjang:
++   `[strategy](errors.md#choosing-a-strategy)`;
++ - kombinasi dua fitur, dari kedua halaman. Jika sebuah instans menghubungkan tipe satu modul dengan
++   typeclass modul lain — tanggal yang dikodekan dalam JSON, kuantitas yang ditampilkan dalam tabel,
++   path yang menjadi parameter baris perintah — setiap tutorial memberikan kombinasi itu sebuah
++   bagian pendek atau sebuah kalimat, dengan contoh, dan menautkan ke yang lain;
++ - gagasan desain, ke esainya di `doc/work/philosophy/`, sekali, di tempat desain itu sedang
++   dijelaskan;
++ - entitas API, dengan menyebutkannya dalam kode inline beserta sigilnya (`` `#Json` `` untuk tipe,
++   `` `.fetch` `` untuk term), yang di-resolve dan ditautkan oleh fuel.
+
+@ 0 4 0 1b87f88d1cf8a39e1b25121794ec7fd4
++ Kata dengan makna yang tepat di Soundness — *taktik*, *strategi*, *kapabilitas*, *paket pilihan* —
++ didefinisikan di `doc/work/soundness/glossary.tel`, dan ditulis dalam kurung siku di tempat pembaca
++ mungkin belum mengenalnya: `[tactic]`, atau `[strategies][strategy]` untuk bentuk berinfleksi. Fuel
++ menampilkan definisinya ketika istilah itu ditunjuk, dan menautkannya ke halaman yang disebutkan
++ dalam entrinya.

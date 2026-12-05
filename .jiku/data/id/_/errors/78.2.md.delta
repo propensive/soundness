@@ -1,0 +1,45 @@
+jiku 2 language
+
+% 0 1 0 1317cc25781f665903300f1b355c6c8d
+
+@ 0 1 0 0ff5a042f01bd6361201158f89b442ac
++ Dimunculkan ketika sebuah redraft tidak dapat diterapkan pada sumbernya.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Penyebab
+
+@ 0 3 0 04ba3af8da03779512b816339586d0af
++ Redraft hanya menyatakan baris yang harus dihapus dan ditambahkan, lalu menemukan tempat baris-baris
++ itu seharusnya berada. Galat ini mencakup redraft yang baris hapusannya tidak muncul di sumber,
++ dan redraft yang penempatannya ambigu karena baris itu muncul lebih dari sekali.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Varian
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 3 0 17c5dabcf166ec4616e8785a29a4a26d
++ column  Kode
++ column  Alasan
++ column  Pesan
+
+% 0 1 0 199ea8e4663350b61190a560392e7593
+
+% 0 1 0 020067c2ba92a48c16878c36a13adb7b
+
+% 0 1 0 057b27c55790638e02ea49fc96197e38
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Penyelesaian
+
+@ 0 2 0 14a58e79bca916320c66bb2d885d2a3c
++ Ambiguitas dilaporkan, bukan diselesaikan dengan menebak, sehingga suntingan tidak pernah
++ diterapkan di tempat yang salah. Tambahkan baris konteks di sekitarnya agar penempatannya unik.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Lihat juga
+
+@ 0 1 0 1c66aed5755f3cd207cd2c020bdda8c4
++ - Sumber: `lib/dissonance/src/core/dissonance.Redraft.scala`

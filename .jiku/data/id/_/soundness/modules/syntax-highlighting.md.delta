@@ -1,0 +1,201 @@
+jiku 2 language
+
+@ 0 1 0 02b5c4e68591d68a045bed8cc52a1334
++ ## Penyorotan sintaks
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Tentang
+
+@ 0 4 0 104804ad023954de09f99a905afeae02
++ Kode sumber Scala disorot oleh kompiler Scala itu sendiri. Bahasanya tidak dihampiri dengan
++ ekspresi reguler. Tokenizer yang sebenarnya, dan, bila diminta, seluruh front end kompiler,
++ dijalankan atas kode sumber, sehingga penyorotannya persis seperti cara kompiler membacanya.
+
+@ 0 3 0 0b3fcc52cd8e8b8f0e19d32c082bac7c
++ Hasilnya adalah `SourceCode` berisi token beraksen, yang ditampilkan sebagai output
++ [terminal](terminal.md#styled-text) bergaya, atau sebagai [HTML](html.md). Pada tingkat yang lebih
++ dalam, ia memiliki *tipe* ekspresi-ekspresinya, diagnostik kompiler, dan bahkan pelengkapan.
+
+@ 0 1 0 06b65ff84c0bb4f6083b5428de27fdcc
++ ### Tentang penyorotan
+
+@ 0 5 0 11ed38018675f7e61f1d251f240000d1
++ Scala sulit disorot secara asal-asalan. Kata kunci lunaknya hanya menjadi kata kunci pada posisi
++ tertentu. Sintaksis untuk given, dan spasi putihnya yang bermakna, mengalahkan tata bahasa berbasis
++ pola. Berkas penyorotan milik editor terus mengejar bahasa ini, rilis demi rilis. Satu-satunya
++ program yang selalu men-tokenisasi Scala dengan benar adalah kompiler, sehingga penyorot yang dapat
++ diandalkan adalah kompiler, yang dimintai tolong dengan sopan.
+
+@ 0 1 0 1132bb56f6eac2a70988983a27ce5bd4
++ Kompiler dijalankan pada tiga kedalaman, yang masing-masing dipilih oleh sebuah given di paket
+
+% 0 1 0 10bb0f8f881e2dac004f336cef9cb21a
+
+% 2 1 0 171a3ad92a0e6f5c0e912a0e23743fe9
+
+@ 0 1 0 08e226ae6e3c4913114e5dbdc8f6f98b
++ column  Kedalaman
+
+% 0 1 0 1ca77613e7a1c24100f8bf0c68a101b5
+
+@ 0 6 0 1e71b1a7447a0c7c158dea4b7117315e
++ column  Membutuhkan
++ column  Memberikan
++ row  tokenisasi  `tokenizedScala`, default  teks saja  token yang terklasifikasi
++ row  pemeriksaan tipe  `typecheckedScala`  kompiler dan classpath  tipe dan diagnostik, dari frontend
++ row  pemeriksaan tipe  `sessionScala`  sesi kompiler yang sudah hangat  hal yang sama, di dalam sesi
++ row  kompilasi  `compiledScala`  kompiler dan classpath  diagnostik yang hanya dihasilkan fase-fase selanjutnya
+
+% 1 1 0 1c5e3d1e4d3a93ab0b47e0a8f0ce9f1e
+
+@ 0 3 0 02bcc09e97520a5a1db04276f6e7cc5e
++ Token tersorot yang mengetahui tipenya adalah
++ [komposabilitas](../../philosophy/composability.md) antara kompiler dan apa pun yang menampilkan
++ kode.
+
+@ 0 1 0 19c6640c8bea873815109d890d75ca79
++ Semuanya berasal dari paket `soundness`:
+
+% 2 1 0 128d8a54c105d7d2054418bec79c5bc7
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 1 1 0 09a8f67b183dcdd50adab2731fead1e5
+
+@ 0 1 0 114e2dd9ed60151f1bd0af305ab50b7e
++ ### Penyorotan
+
+@ 0 2 0 012bd69f11a905690e8ca1cfd7c7524e
++ `Scala.highlight` men-tokenisasi kode sumber menjadi baris-baris token beraksen, seperti kata
++ kunci, identifier, angka, string, dan modifier, siap untuk ditampilkan:
+
+% 2 1 0 1ed338af11b10cc91f87a202c2e33649
+
+% 0 1 0 0ee9faaf14ddabb5116b898574ab190c
+
+% 1 1 0 1d21896b22ed8da602e4ee62999c61aa
+
+@ 0 1 0 19ff25aa2684c8091cb812827eca9a5c
++ Aksen adalah kategori yang diberi warna oleh sebuah palet:
+
+% 2 1 0 0479038c5e0ecce70e4e8601a52affbc
+
+@ 0 9 0 0b6f22caf04995e51131297fe8b27722
++ column  Aksen
++ column  Menandai
++ row  `Keyword`  kata kunci, selain modifier
++ row  `Modifier`  kata kunci modifier
++ row  `Term`, `Typal`  definisi
++ row  `Symbol`  operator
++ row  `Parens`  tanda kurung
++ row  `Number`, `String`  literal, termasuk yang diinterpolasi
++ row  `Error`, `Unparsed`  token yang tidak terurai dengan bersih
+
+% 1 1 0 011927ac33a7e05d0ab44dad23d328a2
+
+@ 0 2 0 1545d73b7037a8a30ad4ea6891b5f412
++ Kedalaman default adalah tokenisasi, yang tidak membutuhkan apa pun selain teks. `Java.highlight`
++ melakukan hal yang sama untuk kode sumber Java.
+
+@ 0 3 0 0674d25c297fcab114205f7aa16d6131
++ Sebuah palet, sebagai given, memetakan aksen ke [warna](colors.md), dan renderer ANSI, bernomor
++ atau polos, mengubah `SourceCode` menjadi output terminal. Blok kode berpagar `scala` dan `java`
++ dalam dokumen [Markdown](markdown.md) ditampilkan melalui mesin yang sama.
+
+@ 0 1 0 0911216a77e5b2e20bbf39af20c40a72
++ ### Tipe dan diagnostik
+
+@ 0 3 0 11fc70ae788b3a2e14a10210c316aba0
++ Dengan [kompiler](compiler.md) dan [classpath](classpath.md) dalam cakupan, `typecheckedScala`
++ menjalankan front end, dan setiap identifier memiliki tipe yang diberikan kompiler kepadanya.
++ Itulah perbedaan antara mewarnai `xs` sebagai identifier, dan mengetahui bahwa ia adalah
++ `List[Int]`:
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1f8ced20858dc90d10be2e346d15aee1
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 0749446bb3e8240819004b617c4e26b0
+
+% 0 1 0 1e804ef02d58fd58093e38ba542f1190
+
+% 0 1 0 044555dea3bc12de0e1d4878c46292e3
+
+% 0 1 0 1b9581162a71724f01d0cd507c8b5897
+
+% 1 1 0 0fc8b19d5946eea41efedf1cb1033119
+
+@ 0 2 0 102faf44a03408ba08799c135fa2b8f2
++ `typecheckedScala` berasal dari modul `harlequin.typed`, yang merupakan satu-satunya bagian
++ penyorot yang bergantung pada kompiler.
+
+@ 0 3 0 1e3028571ff7fe6b038d6ba70b5c75ee
++ Kode sumber yang tipenya salah tidak gagal disorot. Ia disorot *beserta galatnya*. Setiap
++ `Diagnostic` memiliki rentang dan pesannya, yang dibutuhkan oleh perkakas dokumentasi dan editor:
+
+% 2 1 0 0c6d8894d004321a000b1dc422a88993
+
+% 0 1 0 1ea951da86610c4d06bf32700bb2cf27
+
+% 1 1 0 1959c108744d9de7152c28cf1aff2e6d
+
+@ 0 1 0 12fb9d6403ad24ff1fc8a11ed4f80083
++ ### Pelengkapan
+
+@ 0 2 0 08843279c52d270b1bcd4a43159e0fb2
++ Posisi caret mengubah penyorotan menjadi pelengkapan. Mesin interaktif milik kompiler sendiri
++ mengusulkan apa yang dapat menyusul, beserta jenis dan signature-nya:
+
+% 2 1 0 089aec4ce3a538c610d827305ef2aa23
+
+% 0 1 0 1af12c2883e0ff1f061b68ae1c7dac73
+
+% 0 1 0 0c03c02c9aefe9bc08261aed1f60bc45
+
+% 1 1 0 0a2d5f1c72405fca18278c7a0e735ed6
+
+@ 0 3 0 19d72e24c4b6539b15b19d9ad85077c1
++ Pada kedalaman pemeriksaan tipe, usulan di sini adalah `map`, `max`, `mkString`, dan anggota
++ `List[Int]` lain yang diawali `m`. Usulan-usulan itu berasal dari kompiler yang sama yang pada
++ akhirnya akan mengompilasi kode tersebut, sehingga tidak pernah berupa tebakan.
+
+@ 0 6 0 05c8b4224fe6ae510840fbd2f5af3b3a
++ Anggota setelah `.` adalah kasus yang mudah. Identifier polos yang sedang diketik lebih sulit,
++ karena pernyataan yang memuatnya tidak lolos pemeriksaan tipe. Justru itulah keadaannya selama ia
++ sedang ditulis, dan kompilasi batch membuang kode tersebut. Karena itu, pelengkapan berasal dari
++ driver interaktif kompiler, yang mempertahankan kode yang mengandung galat. Term dan tipe yang
++ berada dalam cakupan dilengkapi di mana pun caret berada, dan pada posisi sebuah tipe, tawarannya
++ dipersempit menjadi tipe, modul, dan paket.
+
+@ 0 1 0 15b083b39f1b849a043c9c43ed99a7ec
++ ### Melengkapi kata kunci dan anggota dinamis
+
+@ 0 1 0 17c727c18c8c58bf0e77959ccfc6397e
++ Dua jenis usulan yang tidak dapat dibuat kompiler disediakan di samping usulannya sendiri.
+
+@ 0 5 0 09c2257f91b1ff80110139b1c233383c
++ *Kata kunci* bersifat gramatikal, bukan semantik. Apa yang boleh menyusul bergantung pada token
++ sebelum caret, bukan pada tabel simbol apa pun. Sebuah trie atas konteks token yang dibalik,
++ diturunkan dari korpus Scala nyata, dan hanya menengok ke belakang sejauh yang masih relevan,
++ menjawab kata kunci mana yang dapat muncul berikutnya, dan apa yang diharapkan tata bahasa di sana.
++ Karena itu, `case ` menawarkan apa saja yang dapat mengawali sebuah case, dan posisi yang harus
++ berupa tipe tidak menawarkan kata kunci sama sekali.
+
+@ 0 5 0 07595c7debf3a28f19287fba358381d4
++ Anggota *dinamis* sama sekali tidak memiliki simbol untuk ditawarkan. Ketika caret berada pada
++ sebuah seleksi yang qualifier-nya diturunkan dari `scala.Dynamic`, objek pendamping (companion)
++ tipe tersebut ditanya anggota mana yang diizinkan oleh penghalusannya, jika ia mengimplementasikan
++ antarmuka untuk menyatakannya. Dengan cara itulah nilai [asing](foreign-interop.md) dilengkapi
++ dengan anggota yang disebutkan oleh deklarasi asingnya, dan dengan cara itulah tipe `Dynamic` apa
++ pun dapat menawarkan pelengkapan yang jujur, alih-alih tidak menawarkan apa pun.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### Terkait
+
+@ 0 4 0 154962b908d4ff2709cb81e953c43f20
++ - [Kompiler](compiler.md) menjelaskan cara menjalankan kompiler Scala dari sebuah program.
++ - [LSP](lsp.md) menyajikan pelengkapan dan diagnostik ke sebuah editor.
++ - [Markdown](markdown.md) menampilkan blok kode yang disorot.
++ - [Terminal](terminal.md) dan [HTML](html.md) adalah dua bentuk output.

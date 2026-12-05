@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 10958a209821f8571ce41776e3eadba8
++ Yang pertama adalah ketika sebuah operasi memang berbeda. `read` dan `load` adalah dua kata kerja
++ untuk [XML](/doc/soundness/modules/xml.md), karena membaca menghasilkan kontennya, sedangkan memuat
++ menghasilkan dokumen beserta header-nya — perbedaan yang nyata, bukan varian. Menyatukan keduanya
++ akan memaksa adanya argumen flag, yang merupakan cara yang lebih buruk untuk menyatakan hal yang
++ sama.

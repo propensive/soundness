@@ -1,0 +1,192 @@
+jiku 2 language
+
+@ 0 5 0 026fa92e298c3a1b17e99e70ea9be0f6
++         Parser ini longgar terhadap versi, ketat terhadap header `Host` (permintaan tanpa
++         header itu, atau dengan header yang tidak sah, memunculkan `Http.Request.Error`), dan
++         terbatas: baris permintaan tidak boleh melebihi 8 KiB dan blok header tidak boleh
++         melebihi 64 KiB, sehingga klien yang bermusuhan tidak dapat membuat server membaca tanpa
++         akhir. Permintaan bersifat `Showable` sebagai ringkasan satu baris (metode, host, path,
++         header, cuplikan body) untuk logging.
+
+@ 0 7 0 1ebccc9d7cbca06f0ee42a94f7c8af14
++     entry .showable   ringkasan satu baris permintaan untuk log: tipe konten, metode, kueri, host, path, cuplikan body, header
++     entry .serialize   permintaan sebagai byte transmisi HTTP/1.1: baris permintaan, `Host`, framing, header, body
++         `Stream[Data] over Credit` baru berisi seluruh pesan, untuk transport yang menulis
++         langsung ke socket (klien domain-socket membungkusnya sebagai `requestTransmissible`).
++         Body diperiksa satu blok setiap kali: body yang berakhir di dalam blok pertama diberi
++         framing `Content-Length`; yang lebih panjang di-stream dengan
++         `Transfer-Encoding: chunked`. Membutuhkan `Buffering` (untuk ukuran blok) dan
+
+@ 0 21 0 0197ec9ce60aaebd0e032a6ae0f6a959
++           `Http.Request.Head(method, version, host, target, headers)`: yang dikembalikan
++           `.parseHead`, untuk server yang memberi framing pada body sendiri.
++       entry #method   metode permintaan
++       entry #version   versi protokol
++       entry #host   header `Host`, yang telah diurai
++       entry #target   target permintaan, path dan kueri sebagaimana ditulis
++       entry #headers   field-field header, berurutan
++     entry .parseHead   mengurai baris permintaan dan header dari sebuah kursor, meninggalkannya pada body
++         `Http.Request.parseHead(cursor, maxRequestLine = 8192, maxHeaders = 65536)` membaca
++         `METHOD SP target SP HTTP-version CRLF` dan blok header, lalu berhenti pada byte pertama
++         body tanpa membaca melewatinya, sehingga `GET` tanpa body tidak memblokir menunggu byte
++         yang tidak akan datang sampai server menjawab. Server yang menjalankan satu kursor
++         sepanjang koneksi keep-alive menggunakannya bersama `.fixedBody` atau `.chunkedBody`
++         untuk memberi framing pada body. Memunculkan `Http.Request.Error` dengan `UriTooLong`
++         atau `HeadersTooLarge` begitu batasnya terlampaui, `Host` untuk header `Host` yang tidak
++         ada atau tidak sah, dan `Expectation` untuk akhir baris yang cacat.
++     entry .parse   permintaan yang diurai dari stream byte
++         Dua bentuk. `parse(stream: Chain[Data])` membaca dari rantai blok yang malas;
++         `parse(input: Stream[Data] over Credit)` mengonsumsi endpoint pull secara langsung.
++         Masing-masing mengembalikan permintaan dengan body berupa body `Flowing` yang spring-nya
++         meminjamkan sisa input, sehingga `request.body().memoize` membaca body. Membutuhkan
+
+@ 0 9 0 15fa4585d377d8040835af929c15bbd1
++     entry .fixedBody   tepat `length` byte body, dipinjamkan dari kursor yang tetap terbuka sesudahnya
++         Untuk permintaan yang diberi framing oleh `Content-Length`: stream berakhir setelah
++         `length` byte dan tidak pernah membaca lebih jauh, meninggalkan kursor di awal
++         permintaan pipelined berikutnya pada koneksi keep-alive.
++     entry .chunkedBody   body `Transfer-Encoding: chunked` yang didekode dari sebuah kursor
++         Menghasilkan data setiap chunk, melewati ekstensi chunk dan trailer, dan meninggalkan
++         kursor setelah chunk `0` penutup beserta baris kosongnya. Longgar: panjang yang cacat
++         atau stream yang terpotong mengakhiri body.
++     entry .Error   dimunculkan ketika permintaan tidak dapat diurai
+
+@ 0 3 0 00b4b6bf8cbcd7b418462251d20a4810
++           Galat `↯/s.103.2`: _could not parse HTTP request because `reason`_, dimunculkan oleh
++           `.parse` dan `.parseHead`. Alasan-alasannya, bernomor `367.1` sampai `367.5`,
++           ditabulasikan di bawah `Reason`.
++       entry .Reason   mengapa permintaan tidak dapat diurai
+
+@ 0 33 0 0609521b7376318b01d45525685eae0a
++       entry .communicable   menampilkan setiap alasan sebagai pesan
++       entry #reason   `Http.Request.Error.Reason`
++     entry #method   metodenya
++     entry #version   versi protokol
++     entry #host   host tujuan permintaan, dari header `Host`-nya
++     entry #target   target permintaan sebagaimana ditulis: path, dan kueri jika ada
++     entry #textHeaders   setiap field header, berurutan, sebagai `Http.Header`
++     entry #body   body sebagai `Spring[Data]`: panggil untuk mendapatkan stream baru
++         `request.body()` mencetak sebuah stream (membutuhkan `Tactic[Truncation.Error]`); untuk
++         permintaan yang telah diurai, ia meminjamkan sisa input, sehingga bacalah sekali atau
++         `memoize` hasilnya.
++     entry #request   permintaan itu sendiri, untuk receiver fungsi konteks milik handler
++     entry #path   path target sebagai `Path on Www`, berakar pada `%`
++         `location` yang didekode sebagai `Path on Www under %.type`, tipe path URL, sehingga
++         segmen-segmennya dapat dicocokkan dengan pola `/`.
++     entry #on   URL lengkap permintaan, bila diberi origin: `request.on(origin)`
++         `Url[scheme](origin, target)` untuk `Origin["http"]` atau `Origin["https"]`; yang
++         dicatat klien dalam `Http.Event.Send`.
++     entry #query   parameter kueri, dari URL dan body berkode formulir sekaligus
++         `Query` dari bagian `?…` target, ditambah body yang didekode sebagai
++         `application/x-www-form-urlencoded` bila `Content-Type` menyatakannya demikian. Membaca
++         body membutuhkan `Tactic[Truncation.Error]`; sebuah `Parameter` membaca satu field
++         darinya.
++     entry #location   target tanpa kuerinya: `/path` dari `/path?q=1`
++     entry #headers   akses bertipe ke header berdasarkan nama: `request.headers.contentType`
++         Sebuah selektor dinamis: `request.headers.accept`, `request.headers.cookie`,
++         `request.headers.contentLength` masing-masing berupa `List` nilai-nilai field tersebut,
++         didekode menjadi tipe yang dideklarasikan `Directive` dengan nama itu (`MediaType`,
++         `List[Cookie.Value]`, `Memory`), melalui `Decodable in Text`-nya. Nama camelCase diubah
++         menjadi nama field kebab-case.
++     entry #contentType   header `Content-Type` sebagai `MediaType`, atau `Unset`
++     entry #textCookies   cookie permintaan sebagai `Map` dari nama ke nilai
++         Diurai dari header `Cookie`; `Cookie#apply()` membaca salah satunya, didekode menjadi
++         tipenya.
++   entry .Backend   transport yang mengirim satu permintaan dan mengembalikan responsnya
+
+@ 0 8 0 1577c68874fdba880f9b70aee1f8fb56
++         Lapisan transmisi yang dapat ditukar. `Http.Backend` menerima URL yang telah di-resolve
++         sepenuhnya sebagai teks (agar backend non-JVM dapat mengurainya sendiri), metode, header
++         dan spring body, lalu mengembalikan respons; ia tidak menangani pengalihan maupun
++         logging, yang dikerjakan `Http.Client` di atasnya. Backend bersifat khusus platform,
++         sehingga satu backend selalu dipilih dengan mengimpor given dari `httpBackends`
++         berdasarkan nama: `javaNetHttp` (`java.net.http`, di `telekinesis.jvm`), `soundnessHttp`
++         (codec transmisi milik Soundness sendiri di atas socket coaxial, di
++         `telekinesis.sockets`, JVM dan Native) atau `wasiHttp` (`wasi:http`, di
++         `telekinesis.wasi`).
+
+@ 0 8 0 12da8d5833b64c650c30c432207fa1b8
++       Objek pendampingnya mendeklarasikan sebuah direktif untuk setiap header standar: yang
++       bertipe adalah `accept` (sebuah `MediaType`, atau `List[MediaType]`), `authorization`
++       (`Auth`), `contentType` (`MediaType`), `contentLength` (`Memory`), `contentEncoding`
++       (sebuah `Encoding`), `cookie` (`List[Cookie.Value]`), `host` (`Host`), `maxForwards`
++       (`Int`), `origin` (tipe URL apa pun), `range` (sebuah `Interval`, ditampilkan sebagai
++       `bytes=start-end`) dan `transferEncoding` (`TransferEncoding`); setiap header standar
++       lainnya menerima `Text`. Header yang tidak disebutkan objek pendamping membutuhkan given
++       lokal, `given ("xRequestId" is Directive of Text) = identity(_)`, agar dapat diberikan
++       berdasarkan nama.
+
+@ 0 73 0 0941d85f02c0a1920e8c79ddc68dce7c
++   entry #Self   nama header, sebagai tipe literal: `"contentType"`
++   entry #encode   menampilkan nilai bertipe header tersebut sebagai teks field
++   entry #key   nama header sebagai teks, dari `Self`
++   entry .contentEncoding   `contentEncoding`: sebuah `Encoding`, ditampilkan sebagai namanya
++   entry .accept   `accept`: sebuah `MediaType`
++   entry .accept2   `accept`: sebuah `List[MediaType]`, digabung dengan koma
++   entry .authorization   `authorization`: sebuah `Auth`
++   entry .cacheControl   `cacheControl`: teks
++   entry .connection   `connection`: teks
++   entry .contentMd5   `contentMd5`: teks
++   entry .contentType   `contentType`: sebuah `MediaType`, ditampilkan tanpa parameternya
++   entry .contentLength   `contentLength`: kuantitas `Memory`, ditampilkan sebagai angka
++   entry .cookie   `cookie`: sebuah `List[Cookie.Value]`, digabung dengan `; `
++   entry .date   `date`: teks
++   entry .expect   `expect`: teks
++   entry .forwarded   `forwarded`: teks
++   entry .from   `from`: teks
++   entry .host   `host`: sebuah `Host`
++   entry .http2Settings   `http2Settings`: teks
++   entry .ifMatch   `ifMatch`: teks
++   entry .ifModifiedSince   `ifModifiedSince`: teks
++   entry .ifNoneMatch   `ifNoneMatch`: teks
++   entry .ifRange   `ifRange`: teks
++   entry .ifUnmodifiedSince   `ifUnmodifiedSince`: teks
++   entry .maxForwards   `maxForwards`: sebuah `Int`
++   entry .origin   `origin`: tipe URL apa pun yang `Abstractable across Urls to Text`
++   entry .pragma   `pragma`: teks
++   entry .prefer   `prefer`: teks
++   entry .proxyAuthorization   `proxyAuthorization`: teks
++   entry .range   `range`: sebuah `Interval` ordinal, ditampilkan sebagai `bytes=start-end`
++   entry .referer   `referer`: teks
++   entry .te   `te`: teks
++   entry .trailer   `trailer`: teks
++   entry .transferEncoding   `transferEncoding`: sebuah `TransferEncoding`
++   entry .userAgent   `userAgent`: teks
++   entry .upgrade   `upgrade`: teks
++   entry .via   `via`: teks
++   entry .warning   `warning`: teks
++   entry .acceptCharset   `acceptCharset`: teks
++   entry .accessControlAllowOrigin   `accessControlAllowOrigin`: teks
++   entry .accessControlAllowCredentials   `accessControlAllowCredentials`: teks
++   entry .accessControlExposeHeaders   `accessControlExposeHeaders`: teks
++   entry .accessControlMaxAge   `accessControlMaxAge`: teks
++   entry .accessControlAllowMethods   `accessControlAllowMethods`: teks
++   entry .accessControlAllowHeaders   `accessControlAllowHeaders`: teks
++   entry .acceptPatch   `acceptPatch`: teks
++   entry .acceptRanges   `acceptRanges`: teks
++   entry .age   `age`: teks
++   entry .allow   `allow`: teks
++   entry .altSvc   `altSvc`: teks
++   entry .contentDisposition   `contentDisposition`: teks
++   entry .contentLanguage   `contentLanguage`: teks
++   entry .contentLocation   `contentLocation`: teks
++   entry .contentRange   `contentRange`: teks
++   entry .deltaBase   `deltaBase`: teks
++   entry .eTag   `eTag`: teks
++   entry .expires   `expires`: teks
++   entry .im   `im`: teks
++   entry .lastModified   `lastModified`: teks
++   entry .link   `link`: teks
++   entry .location   `location`: teks
++   entry .p3p   `p3p`: teks
++   entry .preferenceApplied   `preferenceApplied`: teks
++   entry .proxyAuthenticate   `proxyAuthenticate`: teks
++   entry .publicKeyPins   `publicKeyPins`: teks
++   entry .retryAfter   `retryAfter`: teks
++   entry .server   `server`: teks
++   entry .setCookie   `setCookie`: teks
++   entry .strictTransportSecurity   `strictTransportSecurity`: teks
++   entry .tk   `tk`: teks
++   entry .vary   `vary`: teks
++   entry .wwwAuthenticate   `wwwAuthenticate`: teks
++   entry .xFrameOptions   `xFrameOptions`: teks

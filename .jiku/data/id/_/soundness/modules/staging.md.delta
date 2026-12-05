@@ -1,0 +1,315 @@
+jiku 2 language
+
+% 0 1 0 1edcb2d5c07e1ae6037ab4f8a299dfa9
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Tentang
+
+@ 0 3 0 1f8a7808387c6ad10b2f9ac6a6cb4771
++ Kode ber-quote Scala, `'{…}`, biasanya berjalan pada tahap berikutnya dari program yang *sama*. Di
++ sini gagasan itu digeneralisasi, sehingga kode ber-quote berjalan di *lingkungan* yang berbeda: JVM
++ baru, classloader yang terisolasi, atau pada prinsipnya mesin apa pun yang dapat menerima kode
++ hasil kompilasi.
+
+@ 0 4 0 1e7295b5bfe74b2410dc4a47051ff54c
++ Sebuah blok `dispatch` meng-quote Scala biasa, men-splice nilai dari cakupan yang melingkupinya, dan
++ mengembalikan hasilnya. Kode itu dikompilasi, dikirim, dan dieksekusi di tempat lain, lalu
++ jawabannya dibawa kembali. Nilai-nilai melintasi batas sebagai
++ [data yang netral terhadap classloader](generic-data.md) atau sebagai [JSON](json.md).
+
+@ 0 1 0 15ec42317f52d46d10b7510789f8a364
++ ### Tentang program multitahap
+
+@ 0 5 0 133ca4adf6cb4efe19a4590b535784b5
++ Kode yang dikompilasi bersama biasanya dijalankan bersama, dalam satu lingkungan: satu JVM, atau
++ peramban di bawah Scala.js. Aplikasi terdistribusi, menurut sifatnya, mematahkan asumsi itu. Kode
++ untuk setiap lingkungan dikompilasi secara terpisah, dan tetap terpisah sepanjang jalan dari kode
++ sumber hingga eksekusi, di JVM yang berbeda, di peramban, atau di mesin yang berbeda. Di antara dua
++ lingkungan mana pun terdapat sebuah kontrak.
+
+@ 0 3 0 0bb3a5bd3158b3ec1dd309a8034c34a2
++ Kompiler tidak menegakkan kontrak itu. Alat lain dapat memeriksanya, tetapi memeriksanya dari luar,
++ dan jarang dengan jaminan yang diberikan Scala di dalam satu kompilasi. Jadi kontrak itu dapat
++ dilanggar, dan pelanggarannya muncul pada [waktu eksekusi][runtime].
+
+@ 0 9 0 0b4f3f51e3dde9580aba3a00956fbbb7
++ Menjalankan kode di tempat lain biasanya berarti membangun sebuah artefak, mengatur eksekusinya,
++ dan menciptakan batas serialisasi: infrastruktur seukuran satu proyek untuk sesuatu yang, secara
++ konsep, hanyalah satu ekspresi. Mesin staging Scala sudah tahu cara mengompilasi ekspresi
++ ber-quote pada waktu eksekusi, dan cara men-splice nilai ke dalamnya. Yang ditetapkannya adalah
++ *di mana* hasilnya berjalan. Mengompilasi kedua sisi *bersama-sama*, dan membatasinya dengan quote
++ dan splice, mengembalikan kontrak itu ke dalam kendali kompiler. Kode remote ditulis di samping
++ kode lokal yang memanggilnya, diperiksa bersamanya, di-marshal untuknya, dan dipelihara selaras
++ dengannya. Inilah [keamanan melalui konstruksi](../../philosophy/safety-by-construction.md), yang
++ diperluas melintasi batas proses.
+
+@ 0 1 0 04ec28bd31c53c7d1d7ee85757fef6b7
++ ### Quote, splice, dan fase
+
+@ 0 1 0 0d12a98f5ffe9a2a1a02f5c87ca92691
++ Sintaksisnya adalah sintaksis Scala sendiri, dan maknanya layak dinyatakan ulang. Dalam sebuah
++ makro:
+
+% 2 1 0 0ac0018ad133dfa00dfbafff5f516fdf
+
+% 3 1 0 0c5cca4b37c27bef1b9cddbc6d7d8ed7
+
+% 4 1 0 03946c7073eaa232122b3943195908cb
+
+% 1 1 0 0772349862ed8139164b2b8fd1c6e1ac
+
+% 0 1 0 0f17e5e9fe72c960196cf0d7d9d154d1
+
+% 0 1 0 1ebebd54a285ba6912d9e202e7018d50
+
+% 0 1 0 18572c2f7276dbba03372aa0b0387049
+
+% 1 1 0 1041d490406608a31679808b48a9b53a
+
+@ 0 5 0 0e83d639abff968e07873da2cfd95454
++ `'{…}` dan `${…}` menandai *pergeseran fase*. Kode di dalam quote berjalan satu fase lebih lambat
++ daripada kode di sekitarnya, dan kode di dalam splice berjalan satu fase lebih awal. Di atas,
++ definisi dan penggunaan `name` berada pada fase yang sama, sebagaimana diwajibkan oleh *prinsip
++ konsistensi fase*. `Out.println` dan literal string termasuk fase berikutnya. Sebuah
++ `Expr[String]` adalah gagasan abstrak tentang ekspresi yang akan menjadi `String` pada fase
++ berikutnya itu.
+
+@ 0 5 0 08c5a91a5665b7351c82dd91671b3abf
++ Bagi makro, "fase berikutnya" adalah kompilasi yang lebih kemudian. Tidak ada hal pada quote yang
++ mengharuskan tafsiran itu. Fase berikutnya dapat berupa tempat mana pun di mana kode berjalan *di
++ tempat lain*: JVM lain, mesin cloud, peramban. Quote dan splice bersarang dan berselang-seling pada
++ granularitas sebuah ekspresi, dan kompiler memeriksa konsistensi *lintas* fase. Menaruh kode remote
++ di berkas lain tidak memberikan keduanya.
+
+@ 0 3 0 0bc4e2ac03bdac56138a59d74fc06d9b
++ Di sini "di mana" adalah sebuah nilai. Sebuah `Rig` menyatakan cara kode di-deploy dan diinvokasi,
++ dan `dispatch` melakukan sisanya: kompilasi, caching untuk setiap lokasi pemanggilan, serta
++ marshaling nilai yang ditangkap ke dalam dan hasil ke luar. Semuanya berasal dari paket
++ `soundness`:
+
+% 2 1 0 1ff422443eeea8a8028b5d03eb4e03d2
+
+% 1 1 0 0ecfd64ab286274f1bb736cc7209c2b7
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 18ae396b9904f6e1093e5037604e75ac
+
+% 0 1 0 1346275f0ca3e4a003aa4260910f7dac
+
+% 0 1 0 1c6ebcc10acd18391d9e394993a97f61
+
+% 0 1 0 1b084ed53cb66d2b0640671c5773c02d
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 049ee78ccae9490c10df891508d8f166
+
+% 0 1 0 03c9874b4d17338b1cba21d2250ea99e
+
+% 1 1 0 012f68f2e0aabca9159afbbdcd5eb282
+
+@ 0 2 0 1f91087725dabbff123c4be5fed03a5e
++ Contoh-contoh di halaman ini mengompilasi dan menjalankan kode di proses lain, sehingga contoh itu
++ dikompilasi tetapi tidak dijalankan.
+
+@ 0 1 0 03ce9ea26997f2b70448fab292f58d00
++ ### Mengirimkan kode
+
+@ 0 2 0 11e9c6037ca8b6d4088bc5928f40274e
++ `dispatch` pada sebuah rig menerima blok ber-quote. Nilai dari cakupan yang melingkupinya
++ di-splice dengan `${…}`, dan dibawa melintasi batas secara otomatis:
+
+% 2 1 0 093bc78e13f401be1b020ff1775c3b7a
+
+% 0 1 0 0c11aab6ad1eeeae1a3ed658d1057ea9
+
+% 0 1 0 102f6aaafc625364055ecca7d3b89ed7
+
+% 0 1 0 13085cec4432a5720715e8ee43890b08
+
+% 0 1 0 02399dc61fbc21f3109458acb81aaf33
+
+% 0 1 0 11cc7ecb80e5caac07c8d76bba729c2b
+
+% 0 1 0 154c73309cbd67ae016321ac2b75e42a
+
+% 1 1 0 1acf0bc33592c4670cf29777a0ad1637
+
+@ 0 3 0 0fd6a46c737bcac91a266796255a0337
++ Blok itu dikompilasi sekali untuk setiap lokasi pemanggilan, dan di-cache. Setiap pemanggilan
++ me-marshal nilai yang di-splice ke dalam dan hasilnya ke luar. Bagi pemanggil, `runElsewhere`
++ adalah fungsi biasa. Body-nya kebetulan dieksekusi di JVM lain.
+
+@ 0 6 0 0689170c3f357ab114d880a3fdc4e604
++ Nama yang dipakai di dalam quote di-resolve terhadap impor di luarnya, tetapi hanya *prefiks
++ statis* yang demikian: nama yang dapat di-resolve kompiler tanpa sebuah nilai. Pembatasan itu
++ bukan ketidaknyamanan yang perlu diakali. Itulah sifat keamanannya. Referensi ke objek di heap JVM
++ lokal tidak bermakna di JVM remote, dan konsistensi fase itulah yang mencegah referensi semacam itu
++ ditulis sama sekali. Segala sesuatu yang melintas melakukannya melalui splice, secara sengaja dan
++ kasatmata.
+
+@ 0 6 0 1a41cc4a7425de560743cd04d0a4b808
++ Tiga peran memakai mesin ini, dan biasanya ketiganya adalah tiga orang yang berbeda. Siapa pun yang
++ mengimplementasikan `Rig` tahu cara mengemas, men-deploy, dan menjalankan kode di suatu lingkungan,
++ seperti peramban, kontainer, atau VM cloud, dan tidak tahu apa pun tentang apa yang akan dijalankan.
++ Siapa pun yang menulis blok `dispatch` tahu apa yang harus berjalan secara remote, menuliskannya
++ dalam quote dan splice, dan menyajikannya kepada pemanggilnya sendiri sebagai metode biasa.
++ Pemanggil-pemanggil itu tidak pernah tahu bahwa semua ini terlibat. Hanya dua peran pertama yang
++ pernah melihat quote.
+
+@ 0 1 0 0dd6384493c95ad71996d3698f78c5e7
++ ### Rig
+
+@ 0 3 0 035932f1d22b9c8b1282294c0f9dcd58
++ Dua rig disediakan. `Jvm` mengompilasi blok dan menjalankannya di subproses JVM baru, dengan
++ isolasi penuh, dengan biaya memulai sebuah proses. `Isolation` menjalankannya di proses yang sama di
++ bawah classloader yang terisolasi, yang murah dan terkungkung:
+
+% 2 1 0 15b5121c703bcf820c8b21eda127146d
+
+% 3 1 0 0c6b41a18ef44ec1106c7c87f5478224
+
+% 4 1 0 12e3cef723a5946103f1bf8acb348afd
+
+% 0 1 0 109e7c5866754dc31d80db234ba076b9
+
+% 0 1 0 156b40a5f53e5ca71279e54d23698718
+
+% 1 1 0 17b3f400516532a60d31486b1f5d987a
+
+@ 0 3 0 0983e813722ced1003ef1178c787d158
++ Lingkungan baru dipasang dengan mengimplementasikan `Rig`, yang menyatakan cara kode hasil
++ kompilasi *di-stage* ke tujuannya dan cara kode itu *diinvokasi* di sana. Perkakas pustaka-pustaka
++ ini menyediakan lebih banyak contoh:
+
+% 2 1 0 1caa0c0a715f616e00abc07c86e85da3
+
+% 0 1 0 092815eba281283e0e28228bbef6bdfb
+
+@ 0 6 0 0260283263c1d1b61457a73dff79ed8f
++ column  Menjalankan blok
++ column  Hasil dispatch
++ row  `Jvm`  di subproses JVM baru  output
++ row  `Isolation`  di proses yang sama, di bawah classloader yang terisolasi  output
++ row  `Enclave`  dikemas sebagai executable mandiri, untuk tes  sebuah `Enclave.Launcher`
++ row  `Bench`, `Stress`, `Profile`  di JVM terkendali, diukur sebagai [benchmark](../../standards/benchmarking.md)  output
+
+% 1 1 0 0d4402299cc7e2e50ad20c40f032859f
+
+@ 0 1 0 07254426e278795417e3b50bfabd4279
++ ### Menulis rig
+
+@ 0 4 0 04a49b896fb4822516ecb4a892592c90
++ `dispatch` mengerjakan bagian-bagian sulit sebelum rig melihat apa pun. Ia mengekstrak classpath
++ dari classloader yang sedang berjalan, mengompilasi kode ber-quote jika belum dikompilasi,
++ menangkap input yang di-splice, dan mengodekannya menjadi satu nilai yang dapat diangkut. Satu tugas
++ sempit tersisa untuk rig: menjalankan suatu kode di suatu tempat, dengan nilai tersebut, dan
++ membawa kembali nilai yang dihasilkannya.
+
+@ 0 1 0 0cbb6b17a2c7ae9f0b94eec3f4e1d16c
++ Karena itu, sebuah rig mendeklarasikan segelintir anggota:
+
+% 2 1 0 010f3b67d25ab7510e15a6e018aa88aa
+
+@ 0 10 0 0f7aec8c89db32181c33f4f7435c93d4
++ column  Anggota
++ column  Mendeklarasikan
++ column  Dalam `Jvm`
++ row  `Result[output]`  apa yang dikembalikan dispatch: output polos, sebuah `Optional`, sebuah `Task`…  `output`
++ row  `Form`  bentuk terkode dari input dan output  `Text`
++ row  `Target`  apa yang dihasilkan staging  `LocalClasspath`
++ row  `Transport`  bentuk tempat nilai yang di-splice berpindah  `Json`
++ row  `scalac`  kompiler yang dipakai untuk staging  `Scalac[3.6]`
++ row  `stage`  cara output kompilasi *di-stage* ke tujuannya  classpath dari output
++ row  `invoke`  cara output itu *diinvokasi* di sana  sebuah subproses `java`
+
+% 1 1 0 01ccee9aa0474c8203830f3c145a54c4
+
+@ 0 1 0 1e54096a8f062286082541c755843a0b
++ Rig `Jvm` selengkapnya adalah:
+
+% 2 1 0 10fbe94192b393dd15873842c2455c83
+
+% 0 1 0 0cf73b34cada60b00abad23d96a1d321
+
+% 0 1 0 19ec4aac20ba8be31941eb1142c4e0a9
+
+% 0 1 0 0226bdbf213578a91ecae3291c0b7faf
+
+% 0 1 0 140f91b18572ace403fa102734ad3a6e
+
+% 0 1 0 048e99dc47fdf7b915bd72b8dc7a3f0a
+
+% 0 1 0 13afa3fc7054ff171b336e7a10d1d16b
+
+% 0 1 0 01fed1543f5d90f00b0829b119e5607f
+
+% 0 1 0 0be53963959ef25515a0211055ac4b77
+
+% 0 1 0 17613176063bc1650642144257889bf1
+
+% 0 1 0 1f87f60295f9961a0acd097649e05466
+
+% 0 1 0 1c92b56aa2b919bb1ce7466b6cd3aa69
+
+% 1 1 0 15515b6b834e2e680a55f8c227ece3de
+
+@ 0 5 0 0add9716b8eeafe718a3b49a15953be2
++ `stage.remote` adalah intinya. Ia diberi fungsi dari input terkode ke output terkode, dan ia
++ mengurus segala hal di kedua sisinya. Di sini fungsi itu memanggil sebuah [proses](processes.md)
++ untuk memulai JVM, dan menangkap output standarnya. Rig untuk peramban atau kontainer hanya berbeda
++ pada fungsi itu, dan pada `stage`, yang untuk lingkungan yang benar-benar remote harus membuat
++ kelas hasil kompilasi *tersedia* di sana, bukan sekadar menyebutkan path lokalnya.
+
+@ 0 1 0 00f746f0ca5df2040bf06c8f26293b88
++ ### Batas
+
+@ 0 4 0 1bc514ffe7c2b4c9139fd292feca319d
++ Apa yang melintasi batas harus dapat diserialisasi, dan transport-nya adalah `Stageable`. Instans
++ yang disediakan membawa nilai sebagai pohon [Pojo](generic-data.md) atau sebagai JSON. Nilai yang
++ ditangkap tanpa bentuk yang dapat diangkut ditolak ketika blok dikompilasi. Batasnya ada di dalam
++ tipe, dan tidak ditemukan dari kejauhan.
+
+@ 0 1 0 0852ae2a80b5b5710fd6590b3a4fa0f3
++ ### Apa yang di-cache, dan kapan tidak
+
+@ 0 2 0 1b35112ecc0b95f105a39520eef6e474
++ Mengompilasi sebuah blok itu mahal, sehingga hasilnya di-cache. Kunci cache itu penting. Kuncinya
++ adalah *sidik jari pohon yang di-stage* bersama dengan lokasi pemanggilan, bukan lokasi pemanggilan
++ saja.
+
+@ 0 5 0 0cd5be61b7b2d6bb089564fb9f830383
++ Perbedaan itu berbobot. Satu lokasi pemanggilan di dalam metode inline dapat terekspansi menjadi
++ pohon yang berbeda pada setiap penggunaan. Menggunakan lokasi pemanggilan saja sebagai kunci akan
++ diam-diam menjalankan ulang ekspansi pertama untuk setiap ekspansi berikutnya. Menggunakan pohon
++ sebagai kunci berarti beberapa ekspansi berbeda dari satu lokasi masing-masing dikompilasi sekali,
++ sementara pemanggilan yang hanya berbeda pada data yang diangkutnya berbagi satu kompilasi. Itulah
++ yang membuat dispatch dari konteks generik atau inline menjadi aman.
+
+@ 0 2 0 00bb67f349bca02a156e5cb9e572a97a
++ Nilai yang di-splice dievaluasi sekali untuk setiap dispatch, bukan sekali untuk setiap
++ kemunculannya. `${job.name}` yang dipakai dua kali dalam satu blok merujuk ke nilai ter-marshal
++ yang sama, dan `job.name` tidak dievaluasi dua kali.
+
+@ 0 1 0 0859c72de186e15b0673d53af260b405
++ ### Galat melintasi batas
+
+@ 0 5 0 0e31ec5086c776e11e2e6adab70c3c3b
++ Kode yang berjalan di tempat lain dapat gagal, dan kegagalan itu harus kembali. Galat yang
++ dimunculkan di blok yang di-stage dibawa melintas dan dimunculkan lagi di lokasi pemanggilan. Jadi
++ `dispatch` melaporkan kegagalan komputasi remote, bukan bahwa komputasi remote tidak dapat
++ dijangkau. Kegagalan rig itu sendiri, seperti subproses yang tidak mau mulai atau classloader yang
++ tidak dapat dibangun, adalah hal yang berbeda, karena keduanya menuntut respons yang berbeda.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### Terkait
+
+@ 0 6 0 05cb058f449e73bc0302f943e3f1dcbf
++ - [Metaprogramming](metaprogramming.md) menjelaskan perkakas waktu kompilasi yang menjadi landasan
++   quote.
++ - [Kompiler](compiler.md) menjelaskan `Scalac` yang dipakai rig untuk melakukan staging kode.
++ - [Proses](processes.md) menjelaskan perintah `sh"…"` yang diluncurkan oleh rig `Jvm`.
++ - [Data generik](generic-data.md) dan [JSON](json.md) menjelaskan bentuk-bentuk tempat nilai
++   melintasi batas.
++ - [Pengujian](testing.md) memakai rig `Enclave` untuk mengemas program yang sedang diuji.

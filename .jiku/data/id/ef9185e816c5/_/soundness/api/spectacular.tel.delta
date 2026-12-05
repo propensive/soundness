@@ -1,0 +1,91 @@
+jiku 2 language
+
+@ 0 82 0 063bdd0cce97eed51eab92383b1b71db
++         Sebuah `Derivable[Inspectable]` milik wisteria. Tipe produk ditampilkan sebagai
++         `Name(field:value ╱ …)`, dengan setiap field ditampilkan oleh instans untuk tipe
++         statisnya, dan case object tanpa field sebagai namanya saja; tuple menghilangkan nama dan
++         labelnya. Tipe sum menampilkan varian yang menjadi wujud nilai itu. `derived` mencapainya
++         untuk tipe apa pun yang memiliki `Reflection`, dan `Inspectable.enumeration` untuk setiap
++         `enum` Scala.
++     entry .conjunction   tampilan tipe produk: namanya dan field-fieldnya yang berlabel
++     entry .disjunction   tampilan tipe sum: tampilan variannya
++   entry .char   menampilkan `Char` sebagai literal yang dikutip dan di-escape, `'x'`
++   entry .int   menampilkan `Int` dalam desimal
++   entry .long   menampilkan `Long` dengan sufiks `L`-nya, `3L`
++   entry .byte   menampilkan `Byte` sebagai `3.toByte`
++   entry .short   menampilkan `Short` sebagai `3.toShort`
++   entry .string   menampilkan `String` sebagai literal string yang di-escape, `"…"`
++   entry .text   menampilkan `Text` sebagai literal `t"…"` yang di-escape
++       Setiap karakter kontrol dan tanda kutip di-escape sebagaimana Scala akan meng-escape-nya,
++       dan karakter escape sebagai `\e`, sehingga teks yang memuat baris baru dapat dibedakan dari
++       teks yang memuat `\` dan `n`, dan tampilannya dapat ditempelkan kembali ke dalam kode.
++   entry .float   menampilkan `Float` dengan sufiks `F`-nya, dan nilai tak hingga serta NaN-nya berdasarkan nama
++   entry .double   menampilkan `Double`, dan nilai tak hingga serta NaN-nya berdasarkan nama (`Double.NaN`)
++   entry .boolean   menampilkan `Boolean` sebagai `true` atau `false`, tanpa membutuhkan `Affirmation`
++   entry .unit   menampilkan `()`
++   entry .bigInt   menampilkan `BigInt` sebagai `BigInt(42)`
++   entry .bigDecimal   menampilkan `BigDecimal` sebagai `BigDecimal(1.5)`
++   entry .unset   menampilkan `Unset` sebagai `○`
++   entry .reflectEnum   menampilkan nilai yang secara statis bertipe `reflect.Enum` melalui `toString`-nya
++       Hanya untuk nilai yang bertipe `reflect.Enum` itu sendiri, yang untuknya tidak tersedia
++       refleksi; nilai dari tipe enum yang diketahui ditampilkan secara struktural oleh
++       `.enumeration`.
++   entry .enumeration   menurunkan tampilan `enum` Scala apa pun, dengan label field: `Circle(radius:5)`
++       Didahulukan di atas tampilan `Showable` pinjaman yang dimiliki setiap enum (yang akan
++       kehilangan labelnya), sambil mengalah kepada enum yang mendefinisikan instansnya sendiri.
++   entry .tuple   menampilkan tuple sebagai `(a ╱ b)`, setiap elemen melalui instans tipe statisnya
++       Inline, karena ia menelusuri tipe-tipe elemen yang diketahui di lokasi summon. Nilai yang
++       bertipe `Tuple` polos, yang elemen-elemennya tidak diketahui, ditampilkan sebagai
++       `toString`-nya, ditandai `“…”`.
++   entry .namedTuple   menampilkan named tuple sebagai `(name:a ╱ age:b)`
++       Named tuple adalah alias opaque, yang tidak dapat ditembus oleh `Derivation`, sehingga ia
++       memiliki instansnya sendiri ini. Elemen tanpa instans asli menurun dengan sendirinya.
++   entry .u8   menampilkan `U8` dengan sufiks `ᵘ⁸`: `200ᵘ⁸`
++   entry .u16   menampilkan `U16` dengan sufiks `ᵘ¹⁶`
++   entry .u32   menampilkan `U32` dengan sufiks `ᵘ³²`
++   entry .u64   menampilkan `U64` dengan sufiks `ᵘ⁶⁴`
++   entry .s8   menampilkan `S8` dengan sufiks `ˢ⁸`
++   entry .s16   menampilkan `S16` dengan sufiks `ˢ¹⁶`
++   entry .s32   menampilkan `S32` dengan sufiks `ˢ³²`: `-7ˢ³²`
++   entry .s64   menampilkan `S64` dengan sufiks `ˢ⁶⁴`
++   entry .b8   menampilkan `B8` sebagai dua digit heksadesimal huruf besar dengan sufiks `ᵇ⁸`: `2Fᵇ⁸`
++   entry .b16   menampilkan `B16` sebagai empat digit heksadesimal berpadding nol dengan sufiks `ᵇ¹⁶`
++   entry .b32   menampilkan `B32` sebagai delapan digit heksadesimal berpadding nol dengan sufiks `ᵇ³²`
++   entry .b64   menampilkan `B64` sebagai enam belas digit heksadesimal dengan sufiks `ᵇ⁶⁴`
++   entry .f32   menampilkan `F32` dengan sufiks `ᶠ³²`, dan nilai tak hingganya sebagai `∞` dan `-∞`
++   entry .f64   menampilkan `F64` dengan sufiks `ᶠ⁶⁴`: `3.5ᶠ⁶⁴`
++   entry .q32   menampilkan bilangan rasional `Q32` sebagai pecahan dengan sufiks `ʳ³²`: `3/4ʳ³²`
++   entry .q64   menampilkan bilangan rasional `Q64` sebagai pecahan dengan sufiks `ʳ⁶⁴`
++   entry .bcd   menampilkan desimal `Bcd` dengan sufiks `ᵇᶜᵈ`
++   entry .decimal   menampilkan `Decimal` dengan sufiks `ᵈ`: `3.14ᵈ`
++   entry .ordinal   menampilkan `Ordinal` berbasis satu, dengan sufiks bahasa Inggrisnya: `1ˢᵗ`, `3ʳᵈ`, `11ᵗʰ`
++       Bilangan berbasis satu adalah bilangan yang dipakai pemrogram untuk menghitung; bentuk
++       berbasis nol adalah detail implementasi, dan menampilkannya akan membuat setiap tampilan
++       meleset satu.
++   entry .interval   menampilkan `Interval` sebagai `1ˢᵗ‥5ᵗʰ`, atau `∅` bila kosong
++   entry .span   menampilkan `Span` menurut bentuknya: `⟪∅⟫`, `⟪@4+5⟫`, `⟪4:8+5⟫`, `⟪4‥8⟫`, atau `⟪4:8‥6:2⟫`
++       Sebuah `Span` memadatkan salah satu dari lima jenis rentang ke dalam sebuah `Long`: kosong,
++       offset dan panjang, baris, kolom dan panjang, rentang baris utuh, atau sebuah area.
++       Bilangan-bilangannya berbasis satu.
++   entry .memory   menampilkan hitungan `Memory` secara persis, sebagai `4194304B`, tidak pernah dibulatkan
++   entry .digit   menampilkan `Digit` dengan sufiks `ᵈᵍ`
++   entry .message   menampilkan `Message` sebagai `m"…"`
++   entry .set   menampilkan `Set` sebagai `{a, b}`
++   entry .map   menampilkan `Map` sebagai `{k → v, …}`, yang entri-entrinya tidak memiliki urutan yang bermakna
++   entry .ledger   menampilkan `Ledger` sebagai `⟦k → v, …⟧`, dalam urutan penyisipan
++       Diberi kurung yang berbeda dari `Map` karena urutan sebuah `Ledger` bermakna sedangkan
++       urutan sebuah `Map` tidak, dan tampilannya harus menyatakan yang mana sebuah nilai itu.
++   entry .sequence   menampilkan `Sequence` sebagai `⟨ 1 2 3 ⟩`
++   entry .list   menampilkan `List` sebagai `[a, b]`
++   entry .populatedList   menampilkan `List` yang diketahui berisi, sebagaimana sebuah literal, seperti yang dilakukan `.list`
++   entry .populatedSet   menampilkan `Set` yang diketahui berisi seperti yang dilakukan `.set`
++   entry .array   menampilkan array Scala sebagai `⦋…⦌`, dengan jenis elemennya dan indeks bersubskrip
++       Prefiksnya menyebut tipe elemen JVM (`🅸` untuk `Int`, `🅻` untuk objek, …) dan dimensinya,
++       dan setiap elemen didahului indeksnya dalam digit subskrip.
++   entry .arraySeq   menampilkan `ArraySeq` mutabel sebagai sebuah array, ditutup dengan `⦌ₛ`
++   entry .stream   menampilkan `Chain` secara malas: `1 ⋰ 2 ⋰ 3 ⋰ ..?`, tanpa pernah memaksanya
++       Memperlihatkan paling banyak tiga elemen yang sudah dipaksa; ekor yang belum dipaksa adalah
++       `∿∿∿` dan akhirnya adalah `⯁`.
++   entry .frozenArray   menampilkan `Array[element]^{}` beku sebagai `⁅…⁆`, dengan indeks bersubskrip
++   entry .option   menampilkan `Option` Scala sebagai `Some(3)` atau `None`
++   entry .none   menampilkan `None`

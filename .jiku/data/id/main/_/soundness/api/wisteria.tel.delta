@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 7 0 0679431a120a39331ecf6274ce202c38
++     Sebuah **produk** adalah case class, tuple, case enumerasi, atau singleton (case object,
++     atau case enumerasi tanpa parameter, yang merupakan produk tanpa field); nilai-nilainya
++     adalah **field**, dengan tipe yang tetap, urutan kanonis, dan label. Sebuah **sum** adalah
++     enumerasi atau sealed trait; alternatif-alternatifnya adalah **varian**. Mesin ini mengenali
++     masing-masing melalui `scala.deriving.Mirror`, yang di sini dialiaskan sebagai `Reflection`,
++     `ProductReflection` dan `SumReflection`, sehingga tipe tanpa mirror — trait biasa, kelas
++     yang bukan case class — gagal pada titik derivasi.
+
+@ 0 30 0 146f6bcf7e0484880d4113c0e1a86816
++         Karena aturan itu `inline`, operasi koleksi bergerbang di dalamnya — `.all`,
++         `.to[List]`, pengindeksan `List` dengan sebuah ordinal — di-resolve di tempat derivasi
++         diekspansi, terhadap semua yang diimpor di sana. Jika operasi semacam itu gagal
++         di-resolve dalam ekspansi padahal baris yang sama dapat dikompilasi dalam `def` biasa,
++         pindahkan operasi itu ke metode pembantu biasa yang dipanggil oleh aturan itu.
++     entry #conjunction   aturan produk: instans untuk sebuah produk dari instans-instans field-nya
++         Abstrak, diimplementasikan oleh objek yang melakukan derivasi. `conjunction[derivation <: Product:
++         ProductReflection]: typeclass[derivation]^` dipanggil sekali per tipe produk dalam graf
++         derivasi, dengan mirror dalam cakupan, dan mengembalikan instans, biasanya sebagai lambda
++         atas `fields`, `contexts`, `build` atau `construct`. Batas `<: Product` dan context bound
++         sama-sama wajib. Hasilnya baru (fresh) (`^`) di bawah pemeriksaan capture, sehingga
++         instans boleh meng-capture apa yang dibutuhkan pembangunannya; `Derivation#derivedOne`
++         meng-erase capture itu.
++     entry #typeName   nama tipe yang sedang diderivasi, sebagai `Text`
++         `typeName[derivation]` adalah label mirror: `Person` untuk `case class Person`, `Tuple2`
++         untuk sebuah pasangan. Tersedia di kedua aturan, dan di dalam lambda, untuk tampilan yang
++         menyebut nama tipe atau sebuah varian.
++     entry #tuple   apakah produk itu sebuah tuple, diputuskan saat kode dikompilasi
++         `inline if tuple[derivation] then … else …` memungkinkan sebuah tampilan menghilangkan nama
++         tipe untuk tuple, yang field-nya berlabel `_1`, `_2`, ….
++     entry #singleton   apakah produk itu sebuah singleton — case object atau case tanpa parameter
++         `inline if singleton[derivation] then typeName[derivation] else …`: singleton tidak punya
++         field, sehingga tampilannya hanya menunjukkan namanya, dan parser tidak punya apa pun
++         untuk diurai.
++   entry #derivedOne   instans untuk satu tipe produk, sedalam satu tingkat
++       `conjunction` yang diterapkan pada tipe itu, dengan mirror-nya di-summon, dan hasil yang
++       baru (fresh) dipersempit menjadi `typeclass[derivation]`. Tipe sum di sini adalah galat
++       kompilasi.
++   entry #derived   given yang menderivasi instans untuk tipe produk apa pun
++       Seperti `Derivation#derived`: membangun graf tipe-tipe yang terjangkau dan mengembalikan
++       instans akarnya, dengan setiap tipe diderivasi menggunakan `derivedOne`. Sebuah sum di
++       antara tipe-tipe yang terjangkau adalah galat kompilasi, karena derivasi ini tidak memiliki
++       `disjunction`.
+
+@ 0 4 0 1f2f5df220c354761948cbc73e9abcc0
++       Penimpaan untuk satu path field datang melalui vicarious: dengan `Duel is Specific over
++       Display` dalam cakupan, dibangun sebagai `specifically { case root.opponent.name() => shout }`,
++       instans hasil derivasi memakai `shout` tepat di path itu dan nilai bawaan di tempat lain,
++       baik given itu lokal maupun anggota sebuah objek atau paket.
+
+@ 0 7 0 0b4052e540668f6710a661d178c5dd74
++ entry .index   posisi field atau varian saat ini, di dalam lambda sebuah kombinator
++     Untuk field, sebuah `Int & FieldIndex[field]`; untuk varian, sebuah `Int & Variant.Index[variant]`.
++     Brand itu mengikat bilangan tersebut ke tipe elemennya, sehingga `complement(product)` dapat
++     membaca field yang sama dari nilai lain dan memberinya tipe yang benar. Nilai ini dapat
++     dibandingkan dan dihitung secara aritmetis sebagai `Int`, tetapi pengindeksan `List` native
++     dengannya ditulis `columns(Ordinal.zerary(index))`, yang menghasilkan `Optional`, di bawah
++     gerbang kompleksitas yang diimpor seperti `dysasymptotics.linearAccess`.

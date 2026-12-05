@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 1 0 10d576318d0c641116416f8facef3e7e
++ # `SN-891` — `Break` (dihentikan)
+
+@ 0 2 0 1a537637d484d5a0090a985cc99411f5
++ Galat ini sudah tidak ada. Halaman ini dipertahankan agar kodenya tidak dipakai ulang, dan agar
++ rujukan kepadanya dari rilis yang lebih lama tetap dapat diselesaikan.
+
+@ 0 1 0 1a08cb6777f7bfef175fcbc06499ad14
++ ## Apa yang terjadi padanya
+
+@ 0 2 0 0e7c0c1cc023612a0c1bf9b5ee16acaf
++ Contingency tidak lagi memakai eksepsi untuk keluar dari komputasi bersarang, sehingga galat ini
++ tidak ada lagi.

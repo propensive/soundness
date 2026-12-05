@@ -1,0 +1,1699 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 133cbee0bf1ef9f70c2b0a19af47fdb5
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 10a834c9e90162ec089ce9104ecdd0e9
++ info   Server Model Context Protocol yang tool, sumber daya, dan prompt-nya berupa metode Scala beranotasi
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 10 0 1bc2dc1b91c1e6bd042e0badf7f65d96
++     _Synesthesia_ mengimplementasikan [Model Context Protocol](https://modelcontextprotocol.io/),
++     protokol yang digunakan harness asisten AI untuk menjangkau sebuah server demi **tool** yang
++     dapat dipanggilnya, **sumber daya** yang dapat dibacanya, dan **prompt** yang dapat
++     digunakannya. Server adalah objek yang memperluas `Mcp.Server` dan kapabilitasnya berupa
++     metode biasa yang ditandai dengan anotasi: metode `@tool` adalah tool yang dapat dipanggil,
++     dengan skema input dan output yang diturunkan dari tipe parameter dan tipe hasilnya; metode
++     `@resource("uri")` menyajikan konten pada sebuah URI; metode `@prompt` mengembalikan
++     percakapan yang ditulis dengan interpolator `human"…"` dan `agent"…"`. Protokol itu sendiri —
++     JSON-RPC melalui transport HTTP yang dapat di-stream, sesi, dan daftar yang ditemukan klien —
++     dibangkitkan dari definisi-definisi tersebut oleh makro `Mcp.Specification`, sehingga
++     deskripsi yang dibaca model tidak pernah dapat berbeda dari kode yang dipanggilnya.
+
+% 2 1 0 0a9377bdcd3bd7ea199d5901eb8a5fa5
+
+% 3 1 0 0d2402be2c82fcbc001131b7c59a9312
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 1a9bdcbbbc188cc81380fdfcd489236a
+
+% 0 1 0 018ef09784aaa5ab109384de30d3546a
+
+% 1 1 0 17955793454babf402addde3ce56c3f9
+
+% 2 1 0 12e496c0bd51f38003db450acd40e678
+
+% 0 1 0 1369d4d7f969105201626bbb0aafffdb
+
+% 0 1 0 0893cd07603670261422c1c82a8693b5
+
+% 1 1 0 13a1ee3ea9beb97610c1c49d2bd3b797
+
+% 2 1 0 1a89ce06384390cf07d99c86acbcf23a
+
+% 4 1 0 059b8206373fee9718e301f9a4ae4071
+
+% 0 1 0 14147aa1fabe01e319e4ea33217f0b8d
+
+% 0 1 0 185853b07828eaea1b10efe98223a665
+
+% 1 1 0 1df454ec4a6650eb09caf3f7acab888b
+
+@ 0 5 0 1fb39faf7237009b1d7d22166145917a
++     Server dipasang dalam handler HTTP dengan memanggil `AssistantTools.serve`, yang menjawab
++     permintaan JSON-RPC yang dikirim dengan `POST`, men-stream server-sent events ke sebuah `GET`,
++     dan mengakhiri sesi pada `DELETE`. Tool yang menerima `using Mcp.Client` dapat berbicara balik
++     kepada klien selama berjalan: `log` men-stream kemajuan dan `elicit` meminta input terstruktur
++     dari pengguna, dengan formulirnya berupa skema yang diturunkan dari sebuah case class.
+
+@ 0 1 0 077df09bc24708d50aa8247034b55636
++     Pustaka ini memiliki dua source set:
+
+@ 0 7 0 1d281bb20461153b044c9c3f36ddabf0
++     - `synesthesia.content` — kosakata blok konten yang digunakan bersama dengan Agent Client
++       Protocol: `Content` (blok teks, gambar, audio, tautan sumber daya, dan sumber daya
++       tersemat, isi sumber daya, `Icon`, `Annotations`, `Role`) dan anotasi `@about`. Modul ini
++       hanya bergantung pada JSON, sehingga klien ACP dapat menggunakannya tanpa server HTTP.
++     - `synesthesia.core` — hanya JVM: `Mcp` beserta rekaman protokolnya, `Mcp.Server`,
++       `Mcp.Client`, `Mcp.Interface`, `Mcp.Specification`; anotasi `@tool`, `@resource`, `@prompt`,
++       `@title` dan `@ui`; `Discourse` serta interpolator `human`/`agent`.
+
+@ 0 6 0 0b61a1f73504b46709511cd960bc7ea2
++     Semuanya diekspor ke payung `soundness`, tempat `Content` dieja `McpContent` (`Content` di
++     payung adalah payload bertipe media milik gesticulate); anggota-anggotanya juga dapat dijangkau
++     sebagai `Mcp.TextContent` dan seterusnya, karena `Mcp` mengekspornya ulang. `Mcp.Server#serve`
++     memerlukan nilai kontekstual yang dimiliki handler HTTP — sebuah `Monitor`, sebuah `Probate`,
++     sebuah `Online`, dan `Http.Request` — dan menurunkan spesifikasi memerlukan sebuah
++     `Tactic[Json.Error]` dan sebuah `Tactic[Mcp.Error]`, yang disediakan oleh
++     `strategies.throwUnsafely`.
+
+% 0 1 0 1d8436a8941e75d80d3a5fde3aa97a72
+
+% 0 1 0 07cee1c7c0a0f40c002ca38ef027536a
+
+% 0 1 0 005f812ca19619611ea178a19e3d2326
+
+% 0 1 0 13b5955c648fb0441802965a97a7341e
+
+% 0 1 0 1fb20612115503f10776e8698e9b3658
+
+@ 0 1 0 1140ca31cf58b4dc05fdc3e8ec36f1f8
++ entry .Mcp   Model Context Protocol: rekamannya, antarmuka JSON-RPC-nya, server, klien, dan sesi
+
+% 1 1 0 0724f3a8d422f4f4184d7a3284d7f777
+
+@ 0 7 0 061064daef692f571c2e3386faf45b7b
++       `Mcp` adalah rumah bagi segala yang didefinisikan protokol. Rekamannya — `Tool`, `Resource`,
++       `Prompt`, `CallTool`, `Initialize`, `ServerCapabilities`, dan lainnya — adalah case class
++       yang mencerminkan objek JSON protokol field demi field, masing-masing dapat dikodekan ke dan
++       didekode dari `Json` melalui derivasi, dengan field `Optional` yang absen dari transmisi
++       ketika bernilai `Unset`. Enumerasinya (`LoggingLevel`, `TaskStatus`, `Role`, …) membawa
++       codec yang ditulis tangan ke ejaan huruf kecil protokol, dan tipe sum-nya (`ContentBlock`,
++       `Reference`) dikodekan dengan diskriminator `type`.
+
+@ 0 6 0 03172103078abaca0cf5f028ea6f70b8
++       Sisi server terdiri atas empat bagian. Server milik sebuah program memperluas `.Server` dan
++       menandai metodenya dengan `@tool`, `@resource`, atau `@prompt`; makro `.Specification`
++       membaca anotasi-anotasi itu menjadi daftar dan dispatch; `.Interface` adalah implementasi
++       JSON-RPC dari `.Api` untuk satu sesi, yang dibangun di atas spesifikasi itu; dan `.send`
++       memetakan satu permintaan HTTP ke atasnya. Tool yang menerima `using Mcp.Client` menjangkau
++       klien melalui `.Client`.
+
+% 2 1 0 16326e603109e27102041ff4768eb070
+
+% 3 1 0 1332f6d932c2995f1b2864bd8a0dcafa
+
+% 4 1 0 197dfac578cb4095088145593499705c
+
+% 0 1 0 0c57500ebbbac08c0a2a37b9c9941650
+
+% 0 1 0 03eb187255151006155c0c244b750574
+
+% 0 1 0 035232eb3f87c27e04954d49e7ece15e
+
+% 0 1 0 106d0d3ca95fe5d50aeda012c75418c2
+
+% 0 1 0 179935d56ee8d5771d46e731f601754d
+
+% 0 1 0 139b7fd883540a070a88921f78a46335
+
+% 0 1 0 13ba9ca3bea4d2da00179d9568c7dfb3
+
+% 0 1 0 09e15b9b84a2047812fec87184661053
+
+% 0 1 0 09556d69eb2ccec4056c4e90688aa046
+
+% 0 1 0 0f56b62a78095c7916cf6ad19e1da0b1
+
+% 0 1 0 1b29db89623cdd980dff4c7efd565a26
+
+% 1 1 0 128e69aae9f6297110ab1e07c6d111db
+
+@ 0 4 0 12e7dfe7b3c7204402e8952f2bd22442
++       Kosakata blok konten (`TextContent`, `ImageContent`, `AudioContent`, `ResourceLink`,
++       `EmbeddedResource`, isi sumber daya, `Icon`, `Annotations`, dan `Role`) didefinisikan dalam
++       `Content` dan diekspor ulang di sini, sehingga kode MCP menulis `Mcp.TextContent`. Versi
++       protokol yang digunakan adalah `.version`, `2025-11-25`.
+
+% 0 1 0 10cb076d34d1a8850e9e0648c891fbde
+
+% 0 1 0 1883ee7948b4403713cfe254f1a871e6
+
+% 0 1 0 1347bbaf6c7569b11945b3bf8b7660d6
+
+% 0 1 0 09f1535f4ab82f9d07ec8609cb6bf7a4
+
+@ 0 8 0 0b8d0424678d03881178a1cc49d0e5f2
++   entry .version   versi protokol yang digunakan implementasi ini: `2025-11-25`
++       Dikirim sebagai header `Mcp-Protocol-Version` pada setiap respons dan sebagai
++       `protocolVersion` dari hasil `Initialize`.
++   entry .Cursor   kursor paginasi, sebagai `Text`
++       Token opaque yang dikembalikan sebuah daftar (`ListTools`, `ListResources`, `ListPrompts`,
++       `ListTasks`) sebagai `nextCursor` dan dikirim balik oleh klien untuk melanjutkan. Daftar
++       milik server sendiri tidak pernah dipaginasi, sehingga nilainya selalu `Unset`.
++   entry .send   menjawab satu permintaan HTTP dari transport HTTP yang dapat di-stream terhadap sebuah antarmuka
+
+% 1 1 0 1635a19e2bef2db31818410ecf3c5523
+
+@ 0 8 0 00b8ea5f02e720370e87adbf98a5a4c4
++         `Mcp.send(sessionId, server, interface)(dispatch)` memetakan sebuah permintaan ke transport
++         protokol: `OPTIONS` dijawab dengan `204 No Content`; `GET` dijawab dengan `200 OK` beserta
++         stream peristiwa antarmuka sebagai server-sent events, dijaga tetap hidup dan tanpa cache;
++         `POST` membaca body sebagai JSON, meneruskannya ke `dispatch` (biasanya
++         `JsonRpc.serve(interface)`), dan menjawab hasilnya sebagai JSON, atau `202 Accepted` ketika
++         dispatch tidak menghasilkan apa pun (sebuah notifikasi). Metode lain apa pun, termasuk
++         `DELETE`, dijawab dengan `405 Method Not Allowed`; `Mcp.Server#serve` menangani `DELETE`
++         sendiri sebelum sampai ke sini. Setiap respons membawa header `Mcp-Protocol-Version` dan
++         `Mcp-Session-Id`.
+
+@ 0 5 0 12c7c5b3c7d53c401746e31993609209
++         Kegagalan adalah galat JSON-RPC dalam body `200 OK`, di bawah `id` permintaan agar klien
++         dapat mencocokkannya: body yang tidak dapat diurai adalah `-32700`, body yang bukan
++         permintaan valid `-32600`, sebuah `Mcp.Error` (tool yang tidak dikenal, parameter yang
++         hilang) `-32602`, metode yang tidak dikenal `-32601`, dan eksepsi lain apa pun `-32603`.
++         Eksepsi milik tool sendiri bukan kegagalan di sini: `Mcp.Interface` menjawabnya sebagai
++         hasil yang ditandai `isError`.
+
+@ 0 11 0 0417e68eb8bd00621d47c8831d0be18c
++         Fungsi ini memerlukan sebuah `Monitor`, sebuah `Probate`, sebuah `Online`, dan
++         `Http.Request` dalam cakupan, sebagaimana dimiliki body handler HTTP. `Mcp.Server#serve`
++         memanggilnya; sebuah program memanggilnya secara langsung hanya untuk menempatkan dispatch
++         miliknya sendiri di depan antarmuka.
++   entry .ParseError   kode galat JSON-RPC `-32700`: body permintaan tidak dapat diurai
++   entry .InvalidRequest   kode galat JSON-RPC `-32600`: body bukan permintaan yang valid
++   entry .MethodNotFound   kode galat JSON-RPC `-32601`: metode tersebut tidak ada
++   entry .InvalidParams   kode galat JSON-RPC `-32602`: tool yang tidak dikenal atau parameter yang hilang
++       Kode yang digunakan `Mcp.send` untuk menjawab sebuah `Mcp.Error`.
++   entry .InternalError   kode galat JSON-RPC `-32603`: eksepsi tak terduga di dalam server
++   entry .UrlElicitationRequired   kode galat JSON-RPC `-32042`: permintaan memerlukan elisitasi URL terlebih dahulu
++   entry .TextInt   identifier JSON-RPC yang dapat berupa string atau integer
+
+% 1 1 0 1537e66b9f08f69f1202f8e52df0655e
+
+@ 0 19 0 013eae3e9fed46b71bb210b1a3b50474
++         Id permintaan dan token kemajuan dalam protokol dapat berupa string atau angka.
++         `TextInt(id: Text | Int)` menampung salah satunya, dikodekan sesuai yang ditampungnya, dan
++         mendekode angka JSON sebagai `Int` dan apa pun selainnya sebagai `Text`. Inilah satu-satunya
++         tipe dalam `Mcp` yang memiliki `Inspectable` sendiri (`.inspectable`), karena derivasi tidak
++         dapat menampilkan field `Text | Int`; `Mcp.TextInt(42).inspect` adalah `TextInt(id:42)`.
++     entry .encodable   menulis id sebagai string atau angka JSON, sesuai yang ditampungnya
++     entry .decodable   membaca angka JSON sebagai `Int` dan nilai lain apa pun sebagai `Text`
++     entry .inspectable   menampilkan id dengan menunjukkan dari sisi union mana id itu berasal
++         `TextInt(id:42)` untuk integer dan `TextInt(id:t"abc")` untuk teks. Diperlukan karena
++         derivasi struktural tidak memiliki instans untuk field `Text | Int` dan akan jatuh kembali
++         ke `toString`.
++     entry #id   identifier, sebagai `Text` atau `Int`
++   entry .TaskAugmented   metadata `task` opsional milik sebuah permintaan, yang meminta agar permintaan itu dijalankan sebagai tugas
++     entry #task   `TaskMetadata`, jika permintaan akan menjadi tugas
++   entry .TaskMetadata   metadata yang dibawa sebuah permintaan agar dijalankan sebagai tugas: masa hidup
++     entry #ttl   berapa lama, dalam milidetik, hasil tugas disimpan, jika diberikan
++   entry .RelatedTaskMetadata   id tugas yang berkaitan dengan sebuah pesan
++     entry #taskId   id tugas terkait
++   entry .BaseMetadata   nama dan judul opsional yang dapat dibaca manusia, dasar dari setiap rekaman bernama
+
+% 1 1 0 1b910fa92a047f1708b471b147eb6fa1
+
+@ 0 6 0 19b66d95d97b12a40b93ddeac1236939
++         Dua field yang dimiliki bersama oleh setiap tool, prompt, sumber daya, dan implementasi.
++         Objek pendampingnya menampung codec JSON hasil derivasi (sebuah `Encodable`, dan sebuah
++         `Decodable` yang memerlukan `Tactic[Json.Error]`), yang ditambatkan sekali sehingga setiap
++         rekaman yang menyematkannya menggunakannya kembali.
++     entry #name   nama terprogram
++     entry #title   judul yang dapat dibaca manusia, jika diberikan
++   entry .Implementation   nama, versi, dan deskripsi program klien atau server
+
+% 1 1 0 1f7a56b68cdde5090a8461fc93a0c790
+
+@ 0 24 0 00cb949166a008b21742eb3e269f39fd
++         Apa yang dikirim masing-masing sisi tentang dirinya ketika sesi diinisialisasi: klien dalam
++         `initialize`, dan server dalam balasan `Initialize`-nya, tempat `Mcp.Interface`
++         membangunnya dari `name` dan `version` server. Objek pendampingnya menampung codec JSON hasil
++         derivasi yang ditambatkan; dekode memerlukan `Tactic[Json.Error]`.
++     entry #name   nama program
++     entry #title   judul yang dapat dibaca manusia, jika diberikan
++     entry #icons   ikon yang mewakili program, jika diberikan
++     entry #version   versi program, sebagai teks
++     entry #description   deskripsi program, jika diberikan
++     entry #websiteUrl   situs web program, jika diberikan
++   entry .ClientInfo   nama, judul, versi, deskripsi, dan ikon sebuah klien
++     entry #name   nama klien
++     entry #title   judul klien
++     entry #version   versi klien
++     entry #description   deskripsi klien
++     entry #icons   ikon yang mewakili klien, jika diberikan
++   entry .ServerInfo   nama, judul, versi, deskripsi, ikon, dan situs web sebuah server
++     entry #name   nama server
++     entry #title   judul server
++     entry #version   versi server
++     entry #description   deskripsi server
++     entry #icons   ikon yang mewakili server, jika diberikan
++     entry #websiteUrl   situs web server, sebagai `HttpUrl`
++   entry .Initialize   balasan server terhadap `initialize`: versi, kapabilitas, identitas, dan instruksi
+
+% 1 1 0 04fc1b6ec3caec2c06f7e2477884eea2
+
+@ 0 37 0 1d7bcd02a5469708031f2d9bd01fbbc5
++         `Mcp.Interface#initialize` menjawab dengan `Mcp.version`, `ServerCapabilities()` bawaan
++         (tool, prompt, dan sumber daya, masing-masing dengan notifikasi perubahan daftar), sebuah
++         `Implementation` berisi nama dan versi server, dan `description` server sebagai instruksi.
++     entry #protocolVersion   versi protokol yang digunakan server
++     entry #capabilities   apa yang dapat dilakukan server, sebagai `ServerCapabilities`
++     entry #serverInfo   identitas server, sebagai `Implementation`
++     entry #instructions   teks bagi model tentang cara menggunakan server, jika diberikan
++   entry .ListChanged   flag kapabilitas: apakah notifikasi perubahan daftar dikirim
++     entry #listChanged   apakah server memberi notifikasi ketika daftar berubah, jika dinyatakan
++   entry .Resources   kapabilitas sumber daya: dukungan langganan dan perubahan daftar
++     entry #subscribe   apakah klien boleh berlangganan sebuah sumber daya, `true` secara bawaan
++     entry #listChanged   apakah server memberi notifikasi ketika daftar sumber daya berubah, `true` secara bawaan
++   entry .Sampling   kapabilitas sampling sebuah klien: penyertaan konteks dan penggunaan tool
++     entry #context   dukungan klien untuk menyertakan konteks, jika dinyatakan
++     entry #tools   dukungan klien untuk tool selama sampling, jika dinyatakan
++   entry .Elicitation   kapabilitas elisitasi sebuah klien: mode formulir dan URL
++     entry #form   apakah klien dapat menampilkan formulir, jika dinyatakan
++     entry #url   apakah klien dapat membuka URL, jika dinyatakan
++   entry .RequestsElicitation   permintaan elisitasi yang boleh dibuat sebuah tugas
++     entry #create   apakah `elicitation/create` boleh berjalan sebagai tugas, jika dinyatakan
++   entry .Call   apakah `tools/call` boleh berjalan sebagai tugas
++     entry #call   nilai kapabilitas itu, jika dinyatakan
++   entry .RequestsSampling   permintaan sampling yang boleh dibuat sebuah tugas
++     entry #createMessage   apakah `sampling/createMessage` boleh berjalan sebagai tugas, jika dinyatakan
++   entry .Tasks   kapabilitas tugas: membuat daftar, membatalkan, dan permintaan mana yang boleh menjadi tugas
++     entry #list   apakah tugas boleh didaftar, jika dinyatakan
++     entry #cancel   apakah tugas boleh dibatalkan, jika dinyatakan
++     entry #requests   permintaan mana yang boleh berjalan sebagai tugas, sebagai `Requests`, jika dinyatakan
++   entry .ListTasks   balasan terhadap `tasks/list`: tugas dan kursor lanjutan
++     entry #nextCursor   kursor untuk halaman berikutnya, jika ada
++     entry #tasks   tugas-tugas, sebagai list `Task`
++   entry .Requests   permintaan mana yang boleh berjalan sebagai tugas: sampling, elisitasi, dan pemanggilan tool
++     entry #sampling   permintaan sampling, sebagai `RequestsSampling`, jika dinyatakan
++     entry #elicitation   permintaan elisitasi, sebagai `RequestsElicitation`, jika dinyatakan
++     entry #tools   pemanggilan tool, sebagai `Call`, jika dinyatakan
++   entry .ServerCapabilities   apa yang ditawarkan server: tool, prompt, sumber daya, logging, pelengkapan, tugas
+
+% 1 1 0 1dea0e6acf4bfe6e0eb2bc0e38ed0502
+
+@ 0 25 0 0309dcecb175bef10033d99af4ce43a9
++         Nilai bawaannya mendeskripsikan apa yang diimplementasikan `Mcp.Interface`: `prompts` dan
++         `tools` dengan notifikasi perubahan daftar dan `resources` dengan langganan, tanpa
++         kapabilitas eksperimental, logging, pelengkapan, atau tugas.
++     entry #experimental   kapabilitas eksperimental, menurut nama, jika ada
++     entry #logging   kapabilitas logging, jika ditawarkan
++     entry #completions   kapabilitas pelengkapan argumen, jika ditawarkan
++     entry #prompts   kapabilitas prompt, dengan notifikasi perubahan daftar secara bawaan
++     entry #resources   kapabilitas sumber daya, sebagai `Resources`, dengan nilai bawaannya
++     entry #tools   kapabilitas tool, dengan notifikasi perubahan daftar secara bawaan
++     entry #tasks   kapabilitas tugas, jika ditawarkan
++   entry .ClientCapabilities   apa yang ditawarkan klien: root, sampling, elisitasi, dan tugas
++     entry #experimental   kapabilitas eksperimental, menurut nama, jika ada
++     entry #roots   apakah klien mengekspos root sistem berkas, jika dinyatakan
++     entry #sampling   kapabilitas sampling klien, jika ditawarkan
++     entry #elicitation   kapabilitas elisitasi klien, jika ditawarkan
++     entry #tasks   kapabilitas tugas klien, jika ditawarkan
++   entry .Context   argumen yang sudah diberikan, untuk melengkapi argumen lain
++     entry #arguments   argumen-argumen menurut nama, jika ada
++   entry .ListResources   balasan terhadap `resources/list`: sumber daya dan kursor lanjutan
++     entry #nextCursor   kursor untuk halaman berikutnya, jika ada
++     entry #resources   sumber daya, sebagai list `Resource`
++   entry .ListResourceTemplates   balasan terhadap `resources/templates/list`
++     entry #nextCursor   kursor untuk halaman berikutnya, jika ada
++     entry #resourceTemplates   templat, sebagai list `ResourceTemplate`
++   entry .ReadResource   balasan terhadap `resources/read`: isi sumber daya
+
+% 1 1 0 1f517703aca98770106cfe724b5f8faf
+
+@ 0 4 0 1e002d24b5fd82510fb1b182f5f6cfb3
++         `Mcp.Interface#resources/read` menjawab dengan satu `Contents`, teks atau biner sesuai cara
++         tipe hasil metode `@resource` di-stream.
++     entry #contents   isi, masing-masing berupa teks atau blob Base64
++   entry .Resource   sumber daya sebagaimana didaftar: nama, URI, deskripsi, tipe MIME, dan metadatanya
+
+% 1 1 0 08a1fc1161669a5a0671fa9cc33105ef
+
+@ 0 15 0 078d0de60dc044d8139d64d198050f73
++         Makro `Mcp.Specification` membangun satu untuk setiap metode `@resource`: `name` adalah nama
++         metode, `uri` milik anotasi, `title` dan `description` dari `@title` dan `@about`, dan
++         `mimeType` milik anotasi, atau `text/html;profile=mcp-app` ketika `@ui` sebuah tool
++         menyebut URI itu, atau `text/plain` untuk hasil teks dan `application/octet-stream` untuk
++         hasil biner.
++     entry #name   nama sumber daya
++     entry #uri   tempat sumber daya dibaca
++     entry #title   judul yang dapat dibaca manusia, jika diberikan
++     entry #description   deskripsi, jika diberikan
++     entry #icons   ikon yang mewakili sumber daya, jika diberikan
++     entry #mimeType   tipe MIME sumber daya, jika diketahui
++     entry #annotations   petunjuk audiens dan prioritas, sebagai `Annotations`
++     entry #size   ukuran sumber daya dalam byte, jika diketahui
++     entry #_meta   metadata protokol, jika ada
++   entry .ResourceTemplate   sekelompok sumber daya, yang dideskripsikan oleh templat URI
+
+% 1 1 0 0fff6bb3cc59456300f1d8c65d5518f9
+
+@ 0 19 0 0334d3da9a885a991643b5b1c1d38acd
++         Didaftar oleh `resources/templates/list`, yang belum diimplementasikan oleh `Mcp.Interface`.
++     entry #name   nama templat
++     entry #title   judul yang dapat dibaca manusia, jika diberikan
++     entry #icons   ikon, jika diberikan
++     entry #uriTemplate   templat RFC 6570 yang dicocokkan oleh URI sumber dayanya
++     entry #description   deskripsi, jika diberikan
++     entry #mimeType   tipe MIME sumber dayanya, jika semuanya sama
++     entry #annotations   petunjuk audiens dan prioritas, sebagai `Annotations`
++     entry #_meta   metadata protokol, jika ada
++   entry .ListPrompts   balasan terhadap `prompts/list`: prompt dan kursor lanjutan
++     entry #nextCursor   kursor untuk halaman berikutnya, jika ada
++     entry #prompts   prompt, sebagai list `Prompt`
++   entry .Complete   balasan terhadap `completion/complete`
++     entry #completion   nilai pelengkapan, sebagai `Completion`
++   entry .Completion   nilai yang disarankan untuk sebuah argumen, dengan total dan apakah masih ada lagi
++     entry #values   nilai-nilai yang disarankan
++     entry #total   berapa banyak seluruhnya, jika diketahui
++     entry #hasMore   apakah ada lebih banyak daripada yang dikembalikan, jika diketahui
++   entry .TaskSupport   apakah sebuah tool boleh, harus, atau tidak boleh berjalan sebagai tugas
+
+% 1 1 0 096fefa74a9003f00f3e36a0ad14498f
+
+@ 0 5 0 125b5485a39419380c1573e56ecab279
++         `Forbidden`, `Optional`, dan `Required`, dikodekan sebagai `forbidden`, `optional`, dan
++         `required`; teks lain apa pun gagal didekode dengan sebuah `Json.Error`.
++     entry .encodable   menulis case sebagai namanya dalam huruf kecil
++     entry .decodable   membaca `forbidden`, `optional`, atau `required`, dan memunculkan `Json.Error` untuk yang lain
++   entry .LoggingLevel   tingkat keparahan syslog yang dapat dibawa sebuah pesan log
+
+% 1 1 0 0cfc175f0ea7f3d812710e38dee665c4
+
+@ 0 10 0 01b7858137d6468616578664884e4387
++         `Debug`, `Info`, `Notice`, `Warning`, `Error`, `Critical`, `Alert`, dan `Emergency`,
++         dikodekan sebagai namanya dalam huruf kecil. `Mcp.Client#log` mengirim pada `Info`, dan
++         `logging/setLevel` menetapkan tingkat yang ditampung sebuah `Mcp.Interface`.
++     entry .encodable   menulis case sebagai namanya dalam huruf kecil
++     entry .decodable   membaca nama tingkat dalam huruf kecil, dan memunculkan `Json.Error` untuk yang lain
++   entry .LoggingMessage   notifikasi log: tingkat, nama logger, dan data
++     entry #level   tingkat keparahan, sebagai `LoggingLevel`
++     entry #logger   nama logger, jika diberikan
++     entry #data   pesan, sebagai JSON
++   entry .TaskStatus   keadaan sebuah tugas: sedang bekerja, menunggu input, selesai, gagal, atau dibatalkan
+
+% 1 1 0 1ba4a75b48b4fca2141656836781cb28
+
+@ 0 5 0 10bbe7542b8707ca182e05e3fb4cdd08
++         `Working`, `InputRequired`, `Completed`, `Failed`, dan `Cancelled`, dikodekan sebagai
++         `working`, `input_required`, `completed`, `failed`, dan `cancelled`.
++     entry .encodable   menulis case sebagai ejaan transmisinya
++     entry .decodable   membaca ejaan transmisi, dan memunculkan `Json.Error` untuk yang lain
++   entry .PromptArgument   argumen yang diterima sebuah prompt: nama, judul, deskripsi, dan apakah wajib
+
+% 1 1 0 0794bf82295950b509291bb7f45e3bab
+
+@ 0 7 0 07e57fb029987cf705aeb33c2a34e223
++         Dibangun oleh makro `Mcp.Specification` dari setiap parameter metode `@prompt`, dengan
++         `title` dan `description`-nya dari `@title` dan `@about` milik parameter itu sendiri.
++     entry #name   nama argumen
++     entry #title   judul yang dapat dibaca manusia, jika diberikan
++     entry #description   deskripsi, jika diberikan
++     entry #required   apakah argumen wajib diberikan, jika dinyatakan
++   entry .Prompt   prompt sebagaimana didaftar: nama, judul, deskripsi, dan argumennya
+
+% 1 1 0 01aa4d47fcb2442a1cbe30af50cd4c35
+
+@ 0 14 0 1ec973e398744f1202d8b55c75c34cd6
++         Makro `Mcp.Specification` membangun satu untuk setiap metode `@prompt`, dinamai sesuai
++         metodenya, dengan `title` dan `description` dari `@title` dan `@about` serta satu argumen
++         untuk setiap parameter; metode tanpa parameter memiliki `arguments` bernilai `Unset`.
++         `Mcp.Server#prompts` yang abstrak adalah list dari prompt-prompt ini.
++     entry #name   nama prompt
++     entry #title   judul yang dapat dibaca manusia, jika diberikan
++     entry #icons   ikon, jika diberikan
++     entry #description   deskripsi, jika diberikan
++     entry #arguments   argumen yang diterima prompt, jika ada
++     entry #_meta   metadata protokol, jika ada
++   entry .Argument   nama dan nilai, sebagaimana diberikan kepada `completion/complete`
++     entry #name   nama argumen
++     entry #value   nilai yang diketik sejauh ini
++   entry .Reference   untuk apa sebuah pelengkapan: prompt atau templat sumber daya
+
+% 1 1 0 062e38878e889223168c889731bf9feb
+
+@ 0 10 0 061c2d9fc8894da0170165ced3d44453
++         Sum tersegel dari `PromptReference` dan `ResourceTemplateReference`, dikodekan dengan
++         diskriminator `type` bernilai `ref/prompt` atau `ref/resource`.
++     entry .encodable   menulis referensi beserta diskriminator `type`-nya
++     entry .decodable   membaca referensi menurut `type`-nya, dan memunculkan `Json.Error` untuk yang tidak dikenal
++   entry .PromptReference   referensi ke sebuah prompt menurut nama
++     entry #name   nama prompt
++     entry #title   judul prompt, jika diberikan
++   entry .ResourceTemplateReference   referensi ke sebuah templat sumber daya menurut URI
++     entry #uri   URI templat
++   entry .PromptMessage   satu pesan dari sebuah prompt: peran dan blok konten
+
+% 1 1 0 14a7e5931ea224961e401eca170763e8
+
+@ 0 8 0 072afa686d1b785f07f1618edaa70044
++         `Mcp.Interface#prompts/get` menjadikan pesan `Discourse.Human` sebagai `TextContent` `User`
++         dan pesan `Discourse.Agent` sebagai yang `Assistant`.
++     entry #role   siapa yang berbicara, sebagai `Role`
++     entry #content   apa yang dikatakan, sebagai `ContentBlock`
++   entry .GetPrompt   balasan terhadap `prompts/get`: deskripsi dan pesan-pesannya
++     entry #description   deskripsi prompt, jika diberikan
++     entry #messages   pesan-pesan, sebagai list `PromptMessage`
++   entry .CallTool   balasan terhadap `tools/call`: konten, konten terstruktur, dan apakah berupa galat
+
+% 1 1 0 1a5c475bd6d5e2211089100b9fd62410
+
+@ 0 4 0 0fafab4f5d81869c1ba46f4349cb3285
++         `Mcp.Interface#tools/call` menjawab hasil sebuah tool baik sebagai `structuredContent`,
++         objek JSON `{"result": …}` dari pengodean hasil itu, maupun sebagai `TextContent` berisi
++         JSON tersebut. Tool yang melempar eksepsi menjawab
++         `CallTool(List(TextContent(message)), isError = true)`, hasil yang dapat dibaca dan
++         ditindaklanjuti model, alih-alih kegagalan protokol.
+
+% 2 1 0 1da9d1d4daec03a81d6bc2eeaab8100a
+
+% 3 1 0 08cf2345c6910b13177a39e16119b215
+
+% 0 1 0 15a3366135fcf9e008bf77a2b0db945a
+
+% 1 1 0 19f9ff6e376bb27e0033596ea4ab6bce
+
+@ 0 13 0 1227a012db62fecb035a589302dad123
++     entry #content   hasil sebagai blok konten, untuk dibaca model
++     entry #structuredContent   hasil sebagai JSON yang sesuai dengan skema output tool, jika diberikan
++     entry #isError   apakah tool itu sendiri gagal, jika dinyatakan
++   entry .ListTools   balasan terhadap `tools/list`: tool dan kursor lanjutan
++     entry #nextCursor   kursor untuk halaman berikutnya, jika ada
++     entry #tools   tool-tool, sebagai list `Tool`
++   entry .ListRoots   balasan terhadap `roots/list`: root sistem berkas milik klien
++     entry #roots   root-root, sebagai list `Root`
++   entry .Root   root sistem berkas yang diekspos klien: sebuah URI dan sebuah nama
++     entry #uri   URI root
++     entry #name   nama root, jika diberikan
++     entry #_meta   metadata protokol, jika ada
++   entry .Tool   tool sebagaimana didaftar: nama, skema, judul, deskripsi, eksekusi, dan anotasi
+
+% 1 1 0 0e16943abd6553660b0cac2d74682a62
+
+@ 0 7 0 09ceebf8305c507d0f3444dd7dee0220
++         Makro `Mcp.Specification` membangun satu untuk setiap metode `@tool`. `name` adalah nama
++         metode; `inputSchema` adalah sebuah `JsonSchema.Object` dengan satu properti per parameter
++         (setiap skema diturunkan dari tipe parameter, `description`-nya dari `@about` milik
++         parameter) yang list `required`-nya menghilangkan setiap parameter bertipe `Optional` atau
++         yang membawa argumen bawaan; `outputSchema` adalah objek dengan satu properti wajib
++         `result`, yaitu skema tipe hasil; `title` dan `description` berasal dari `@title` dan
++         `@about`; dan `_meta` menyebut sumber daya yang ditunjuk anotasi `@ui`, sebagai
+
+% 0 1 0 0590573c302c45e21f63fbb3a961acf0
+
+@ 0 20 0 0e383aa49484d10116b4e73a70b05c3d
++     entry #name   nama tool
++     entry #inputSchema   skema JSON dari argumen tool
++     entry #outputSchema   skema JSON dari hasil terstruktur tool, jika diberikan
++     entry #title   judul yang dapat dibaca manusia, jika diberikan
++     entry #icons   ikon, jika diberikan
++     entry #description   deskripsi, agar model dapat memutuskan kapan memanggilnya, jika diberikan
++     entry #execution   apakah tool boleh berjalan sebagai tugas, jika dinyatakan
++     entry #annotations   petunjuk perilaku, sebagai `ToolAnnotations`, jika diberikan
++     entry #_meta   metadata protokol, jika ada; sumber daya antarmuka pengguna milik tool `@ui` disebut di sini
++   entry .ToolExecution   cara sebuah tool dieksekusi: dukungan tugasnya
++     entry #taskSupport   apakah tool boleh berjalan sebagai tugas, jika dinyatakan
++   entry .ToolAnnotations   petunjuk tentang perilaku sebuah tool: hanya-baca, destruktif, idempoten, dunia terbuka
++     entry #title   judul yang dapat dibaca manusia, jika diberikan
++     entry #readOnlyHint   apakah tool tidak mengubah apa pun, jika dinyatakan
++     entry #destructiveHint   apakah tool dapat membuat perubahan destruktif, jika dinyatakan
++     entry #idempotentHint   apakah mengulangi panggilan dengan argumen yang sama tidak menimbulkan efek tambahan, jika dinyatakan
++     entry #openWorldHint   apakah tool menjangkau keluar dari dunia tertutupnya sendiri, jika dinyatakan
++   entry .ToolChoice   cara permintaan sampling membiarkan model memilih tool
++     entry #mode   mode, sebagai `Mode`, jika dinyatakan
++   entry .Mode   apakah model sampling boleh, harus, atau tidak boleh menggunakan tool
+
+% 1 1 0 1b440ce31b41773003409e592404ff6f
+
+@ 0 8 0 1907ee42210e03b111327464116002ac
++         `Auto`, `Required`, dan `None`, dikodekan sebagai `auto`, `required`, dan `none`.
++     entry .encodable   menulis case sebagai namanya dalam huruf kecil
++     entry .decodable   membaca `auto`, `required`, atau `none`, dan memunculkan `Json.Error` untuk yang lain
++   entry .SamplingMessage   pesan dalam permintaan sampling: peran dan blok konten
++     entry #role   siapa yang berbicara, sebagai `Role`
++     entry #content   blok-blok pesan, masing-masing berupa `SamplingMessageContentBlock`
++     entry #_meta   metadata protokol, jika ada
++   entry .SamplingMessageContentBlock   blok yang dapat ditampung pesan sampling, sebagai tipe union
+
+% 1 1 0 1e663c8d4ec623c901922d0b90f844f1
+
+@ 0 7 0 13485ef0ccc1920b1424c5e1415c7949
++         `TextContent | ImageContent | AudioContent | ToolUseContent | ToolResultContent`. Ini adalah
++         alias tipe, bukan sealed trait, karena tiga anggotanya milik `Content`, dalam komponen
++         yang menjadi landasan komponen ini; codec JSON-nya berada di objek pendamping
++         `ToolUseContent`, anggota pertama yang didefinisikan di sini, yang berada dalam cakupan
++         implisit union tersebut. Codec itu mengodekan dengan diskriminator `type` bernilai `text`,
++         `image`, `audio`, `tool_use`, atau `tool_result`.
++   entry .ToolUseContent   permintaan model untuk memanggil sebuah tool, dalam pesan sampling
+
+% 1 1 0 1613a4de4030c2b6059d682cf9fd2ead
+
+@ 0 35 0 04189fdfa8ff527d193042bde01fc05e
++         Objek pendampingnya juga menambatkan codec JSON dari `SamplingMessageContentBlock`, union
++         yang beranggotakan tipe ini, karena alias tipe tidak memiliki objek pendamping sendiri.
++     entry .encodable   menulis `SamplingMessageContentBlock` apa pun beserta diskriminator `type`-nya
++     entry .decodable   membaca `SamplingMessageContentBlock` menurut `type`-nya, dan memunculkan `Json.Error` untuk yang tidak dikenal
++     entry #id   id yang akan digunakan untuk mencocokkan hasil
++     entry #name   tool yang akan dipanggil
++     entry #input   argumen, sebagai JSON
++   entry .ToolResultContent   hasil pemanggilan tool, dalam pesan sampling
++     entry #toolUseId   id dari `ToolUseContent` yang dijawab oleh hasil ini
++     entry #content   hasil sebagai blok konten
++     entry #structuredContent   hasil sebagai JSON, jika diberikan
++     entry #isError   apakah tool gagal, jika dinyatakan
++   entry .ModelPreferences   preferensi server tentang model mana yang melakukan sampling: petunjuk dan prioritas
++     entry #hints   nama model yang diutamakan, berurutan, jika diberikan
++     entry #costPriority   seberapa besar bobot biaya, dari 0 hingga 1, jika diberikan
++     entry #speedPriority   seberapa besar bobot kecepatan, dari 0 hingga 1, jika diberikan
++     entry #intelligencePriority   seberapa besar bobot kemampuan, dari 0 hingga 1, jika diberikan
++   entry .ModelHint   petunjuk yang menyebut model atau keluarga model yang diutamakan
++     entry #name   nama model atau substring darinya, jika diberikan
++   entry .CreateMessage   balasan terhadap `sampling/createMessage`: pesan model
++     entry #role   siapa yang berbicara, sebagai `Role`
++     entry #content   blok-blok pesan, masing-masing berupa `SamplingMessageContentBlock`
++     entry #model   nama model yang menjawab
++     entry #stopReason   mengapa pembangkitan berhenti, jika diberikan
++   entry .Task   permintaan yang berjalan lama: id, status, cap waktu, dan interval polling-nya
++     entry #taskId   id tugas
++     entry #status   keadaan tugas, sebagai `TaskStatus`
++     entry #statusMessage   keterangan keadaan yang dapat dibaca manusia, jika diberikan
++     entry #createdAt   kapan tugas dibuat, sebagai cap waktu ISO 8601
++     entry #lastUpdatedAt   kapan tugas terakhir berubah, sebagai cap waktu ISO 8601
++     entry #ttl   berapa lama hasil disimpan, dalam milidetik, jika diberikan
++     entry #pollInterval   seberapa sering melakukan polling, dalam milidetik, jika disarankan
++   entry .CreateTaskResult   balasan terhadap permintaan yang menjadi tugas
++     entry #task   tugas yang dibuat, sebagai `Task`
++   entry .ElicitAction   apa yang dilakukan pengguna terhadap sebuah elisitasi: diterima, ditolak, atau dibatalkan
+
+% 1 1 0 1f26c3c28a0bae7116179e199e846976
+
+@ 0 20 0 11dd2de2782d83cf0d48154d8ef652c0
++         `Accept`, `Decline`, dan `Cancel`, dikodekan sebagai `accept`, `decline`, dan `cancel`.
++     entry .encodable   menulis case sebagai namanya dalam huruf kecil
++     entry .decodable   membaca `accept`, `decline`, atau `cancel`, dan memunculkan `Json.Error` untuk yang lain
++   entry .ElicitResult   balasan klien terhadap `elicitation/create`: tindakan dan konten apa pun
++     entry #action   apa yang dilakukan pengguna, sebagai `ElicitAction`
++     entry #content   nilai yang dikirimkan, sebagai JSON, jika diterima
++   entry .ElicitRequest   permintaan input pengguna: formulir atau URL
++       Sum tersegel dari `ElicitRequestForm` dan `ElicitRequestUrl`.
++   entry .ElicitRequestForm   elisitasi yang meminta pengguna mengisi formulir yang dideskripsikan oleh skema
++     entry #message   apa yang ditanyakan kepada pengguna
++     entry #requestedSchema   skema JSON dari nilai yang diinginkan
++     entry #mode   mode elisitasi, jika diberikan
++   entry .ElicitRequestUrl   elisitasi yang meminta pengguna mengunjungi sebuah URL
++     entry #mode   mode elisitasi
++     entry #message   apa yang ditanyakan kepada pengguna
++     entry #elicitationId   id yang digunakan untuk melaporkan penyelesaian
++     entry #url   URL yang akan dibuka
++   entry .ElicitationComplete   notifikasi bahwa sebuah elisitasi URL telah selesai
++     entry #elicitationId   id elisitasi yang telah selesai
++   entry .Api   antarmuka JSON-RPC sebuah server MCP: setiap metode yang boleh dipanggil klien, sebagai metode `@rpc`
+
+% 1 1 0 11a6175792413fff160a4c94d17a03d0
+
+@ 0 2 0 12cbc79a0db11f7c0d155b5758d83586
++         Trait `JsonRpc` yang mendeklarasikan metode sisi server dari protokol, masing-masing
++         ditandai `@rpc` dan dinamai sebagaimana protokol mengejanya: `ping`, `initialize`,
+
+% 0 1 0 16df29bdd5118bcb096c6831878316d2
+
+% 0 1 0 04516ab88a1b90180c2c4e1aaca2e2bb
+
+% 0 1 0 02a54229c67c0faa0053cc410c88737b
+
+@ 0 1 0 08a276f6bf10d24a099c7f42a4c25a3e
++         `tasks/get`, `tasks/result`, `tasks/list`, `tasks/cancel`, serta notifikasi
+
+% 0 1 0 019912d76301bf9010eebb2debf5263e
+
+% 0 1 0 0b8f654c0a0f28c518e984233eef0e62
+
+% 0 1 0 07c08c4cfb459ee91ad1b71bd77ac7a8
+
+@ 0 5 0 0aeb54c0384bb23a0b970040dab4b18a
++         `notifications/prompts/list_changed`, `notifications/tools/list_changed`, dan
++         `notifications/message`. Masing-masing menerima parameter permintaan menurut nama, dengan
++         `_meta: Optional[Json]` di akhir, dan mengembalikan rekaman hasil protokol (`Initialize`,
++         `ListTools`, `CallTool`, `GetPrompt`, …) atau `Unit` untuk notifikasi. `Origin`-nya
++         adalah `Mcp.Client`.
+
+@ 0 7 0 043bc104ed958c1c0939be53f30e92cf
++         `Mcp.Interface` adalah implementasinya; `JsonRpc.serve(interface)` meneruskan permintaan
++         JSON ke metode yang bernama demikian, dan metode yang tidak dikenal adalah sebuah
++         `JsonRpc.Error`, yang dijawab `Mcp.send` sebagai `-32601`.
++     entry #Origin   sisi lain dari antarmuka: `Mcp.Client`
++     entry #ping   menjawab pemeriksaan keaktifan tanpa isi apa pun
++     entry #initialize   memulai sesi: menerima versi, kapabilitas, dan identitas klien, lalu menjawab `Initialize`
++   entry .Interface   implementasi `Mcp.Api` untuk satu sesi, di atas spesifikasi sebuah server
+
+% 1 1 0 1521ec78134b74ae142d66bac7c644fd
+
+@ 0 5 0 1eb5ed2a514f31e8025c3a850c1815b1
++         `Mcp.Interface(sessionId, server)` adalah objek yang menjawab panggilan JSON-RPC sebuah
++         sesi. Objek ini dibangun sekali per id sesi dan di-cache, sehingga panggilan kedua dengan
++         id yang sama mengembalikan antarmuka yang sama; `Mcp.Server#terminate` mengeluarkannya dari
++         cache, yang juga mengakhiri stream peristiwanya sehingga `GET` yang terbuka selesai. Objek
++         ini memerlukan sebuah `server.type is Mcp.Specification`, yang diturunkan oleh makro
++         `Mcp.Specification.mcpSpecification`.
+
+@ 0 13 0 0a5db9eb487f753e1af6e3cf138f9b88
++         Daftar-daftar dijawab dari spesifikasi: `tools/list` adalah `spec.tools()`,
++         `resources/list` adalah `spec.resources()`, `prompts/list` adalah `spec.prompts()`,
++         masing-masing tanpa paginasi. `tools/call` menjalankan `spec.invokeTool` di bawah
++         supervisinya sendiri dan menjawab `CallTool` dengan hasil sebagai `structuredContent` dan
++         sebagai teks; tool yang melempar eksepsi menjawab dengan hasil bertanda `isError` yang
++         membawa pesan eksepsi itu, sedangkan sebuah `Mcp.Error` (tool yang tidak dikenal,
++         parameter wajib yang hilang) dilempar ulang agar `Mcp.send` menjawabnya sebagai galat
++         JSON-RPC. `prompts/get` menjalankan `spec.invokePrompt` dan mengubah setiap
++         `Discourse.Human` menjadi pesan `User` dan setiap `Discourse.Agent` menjadi pesan
++         `Assistant`. `resources/read` menjawab `spec.invokeResource`. `initialize` menjawab nama,
++         versi, dan deskripsi server dengan `ServerCapabilities` bawaan, dan `logging/setLevel`
++         mencatat tingkatnya. `ping`, `notifications/initialized`, `notifications/cancelled`, dan
++         `notifications/progress` menerima dan tidak melakukan apa pun; `tasks/list` selalu kosong.
+
+@ 0 3 0 123749fe72cdc8420538b8266a827ee0
++         Pelengkapan, templat sumber daya, langganan, tugas, dan notifikasi lainnya belum
++         diimplementasikan, dan panggilan ke salah satunya melempar `NotImplementedError`, yang
++         dijawab `Mcp.send` sebagai `-32603`.
+
+% 2 1 0 06bb2a01c5bea25b13d91f712113edec
+
+% 3 1 0 0e5fc06467240cb5194841b9a95da04a
+
+% 4 1 0 12bc496276eb35991d5f75b3bf53f073
+
+% 6 1 0 1681b5f6cac7660a0203c8e4b02cafe0
+
+% 7 1 0 0b4265a93f3c946913b6e1376b726755
+
+% 8 1 0 00cc61320e96fc8b09da78e5cfa2f70c
+
+% 9 1 0 04af0560973378620fb3a103ff3e85c5
+
+% 10 1 0 1b7b997f53f5cf36132ab59e73b37181
+
+% 11 1 0 06a2989f5c1260081fb244b518153f97
+
+% 12 1 0 19b5e3b46ed84e6a173feb3dd374b990
+
+% 14 1 0 1c2f1cd29e9753420029b9bf84d123af
+
+% 0 1 0 1a665e4d3d5b8ae5076be13b00351e8d
+
+% 0 1 0 02de147fab5592da1375c94a673ca633
+
+% 0 1 0 1248d199a91018ef0ea2d9263210b154
+
+% 0 1 0 02c5e971220dac441f4c368e4b07d307
+
+% 1 1 0 02844bd2f6eafd3e004f212e155968d5
+
+@ 0 2 0 1ed863890759e4c11304bbb46cc1d760
++         Antarmuka ini `Streamable` sebagai server-sent events (`.streamable`), dan dengan cara
++         itulah `Mcp.send` menjawab sebuah `GET`.
+
+% 0 1 0 1d1d9e7dcab6d0f1168f76ccf539312f
+
+% 1 1 0 197bf473a11515041ab7e421f4e41f34
+
+% 0 1 0 1763e5d3ceb30eb40a3612572d6bec8c
+
+@ 0 12 0 08d79b25218b061b14dc05431b69269f
++     entry .apply   antarmuka untuk sebuah id sesi, dibangun di atas server atau ditemukan dalam cache
++         `Mcp.Interface(sessionId, server)` memerlukan sebuah `server.type is Mcp.Specification`
++         dalam cakupan, yang diturunkan oleh makro yang diberikan dalam `Mcp.Specification`;
++         antarmuka itu diingat menurut id sampai `Mcp.Server#terminate` melupakannya.
++     entry .streamable   men-stream pesan keluar antarmuka sebagai server-sent events
++         Given `Streamable by Array[Sse]` yang digunakan `Mcp.send` untuk menjawab sebuah `GET`
++         dengan stream peristiwa sesi, yang memerlukan sebuah `Credit` untuk penakaran.
++     entry #server   server yang menjadi tujuan dispatch antarmuka
++     entry #spec   `Mcp.Specification` hasil derivasi dari server itu
++     entry #ping   menjawab pemeriksaan keaktifan tanpa isi apa pun
++     entry #initialize   menjawab `Initialize` dengan versi protokol, kapabilitas bawaan, dan identitas server
++   entry .Client   klien sebagaimana dilihat dari sebuah tool: logging, elisitasi, dan sampling kembali kepadanya
+
+% 1 1 0 0287638f1f6ddbb808640858ccbca62b
+
+@ 0 5 0 1aee403b05e770ac0acd4ec1c79a5096
++         Metode tool atau prompt yang mendeklarasikan list parameter kedua `(using client:
++         Mcp.Client)` menerima klien dari sesi yang memanggilnya, dan dapat berbicara kepadanya
++         selama panggilan berjalan. `#log` mengirim `notifications/message` yang ditampilkan klien
++         sebagai kemajuan; `#elicit[Form](message)` meminta pengguna mengisi formulir yang
++         field-nya adalah field sebuah case class, dan mengembalikan apa yang dikirimkan pengguna
++         sebagai JSON.
+
+% 2 1 0 06cb46c9bc77b80c1252cc326f75effc
+
+% 3 1 0 003dec4377418d8c132085a94b61104e
+
+% 0 1 0 08aa2496b497b109012ff2113585e0b0
+
+% 1 1 0 1657468296f572b906007b4466ce50d0
+
+% 2 1 0 003b970b6135d6d81115b917cf2b7aca
+
+% 0 1 0 15ca0df54a67180600c49cd183091517
+
+% 0 1 0 0c6531753a471e2f05b806df24fa697d
+
+% 1 1 0 070e02f2245a284a0ce4671e868377d2
+
+% 2 1 0 0b8a97f5868c804f1dac001d956ccd62
+
+% 4 1 0 1d114b24f8ad35811df5a62af108842c
+
+% 0 1 0 14c15faaa22a234f100f758bcafa5cf8
+
+% 0 1 0 041f8bbfd2b626ca16c49d3d6e623f58
+
+% 0 1 0 0dd68ace3d3abc2e01ee805402d30685
+
+% 0 1 0 1814028b61b63b3b122f11acd303ee72
+
+% 0 1 0 190bcee33336f8ab06ffc6b4e4d28fb3
+
+% 1 1 0 0172a8c3a60f88450f12866b8c73b6b7
+
+@ 0 13 0 143b6ea289251cf810b6766cc98f7887
++         Metode `@rpc` sisi klien yang menjadi dasar implementasinya (`ping`,
++         `notifications/message`, `elicitation/create`) bersifat protected; sebuah tool
++         menggunakan ketiga metode publiknya.
++     entry #log   mengirim pesan ke klien pada tingkat `Info`, sebagai `notifications/message`
++         Pesan dikirim dengan nama logger `updates`, sebagai `{"message": …}`, sehingga klien
++         menampilkannya sebagai kemajuan selama tool berjalan.
++     entry #elicit   meminta input terstruktur dari pengguna, sebagai formulir yang dideskripsikan oleh skema sebuah tipe
++         `client.elicit[Form](message)` mengirim `elicitation/create` dalam mode `form`, dengan
++         skema JSON yang diturunkan dari `Form` (tipe apa pun yang `Schematic over JsonSchema`,
++         seperti case class), dan mengembalikan balasan klien sebagai `Json`.
++     entry #sample   meminta model klien untuk membangkitkan; belum diimplementasikan
++         Memanggilnya melempar `NotImplementedError`.
++   entry .Specification   apa yang diturunkan makro dari sebuah server: daftar dan dispatch-nya
+
+% 1 1 0 023fddfbb874ab211e379a37ad4e489f
+
+@ 0 9 0 095e3056f6545b8c03ae930ae4ffc554
++         Sebuah `server.type is Mcp.Specification` adalah bentuk terkompilasi dari anotasi sebuah
++         server. `#tools()`, `#resources()`, dan `#prompts()` adalah daftar yang ditemukan klien,
++         dan `#invokeTool`, `#invokeResource`, serta `#invokePrompt` meneruskan panggilan menurut
++         nama ke metode beranotasi, mendekode argumennya dari JSON dan mengodekan hasilnya. Ia
++         diturunkan oleh given inline `.mcpSpecification`, yang berada dalam cakupan implisit
++         untuk setiap subtipe `Mcp.Server` dan memerlukan sebuah `Tactic[Json.Error]` dan sebuah
++         `Tactic[Mcp.Error]` di titik ia di-summon — `Mcp.Server#serve` menerimanya sebagai
++         parameter `using`, sehingga handler yang memanggil `serve` memerlukan taktik-taktik itu,
++         yang disediakan oleh `strategies.throwUnsafely`.
+
+% 2 1 0 09504022b04d7ff005ecec35d43f20ff
+
+% 3 1 0 1ac2ff44cf3d693e0cbfa0ba875b999d
+
+% 4 1 0 067246e8f40c5e30193bf885a621acd3
+
+% 6 1 0 03dd964bba5ebb881b14eda344815e47
+
+% 7 1 0 0eda0021c09b6e7b15b66da6ce5ee3ab
+
+% 8 1 0 0f7e61584cb6fa5319ca66166d75f36a
+
+% 9 1 0 0cb01c46db02ac761229ae5cb7fdd68a
+
+% 10 1 0 064050774e956ec91fd16811a919616f
+
+% 11 1 0 023dc5403d45642f1d59bdc249b56631
+
+% 12 1 0 09d2329185f7c65e0491c2b128a1293b
+
+% 14 1 0 0f0c2f8cf525b40615627349b31892f6
+
+% 0 1 0 10e4c40964b649880f6d1b55c4f80a8f
+
+% 0 1 0 132190cde0193deb08b1d6696ca0190d
+
+% 0 1 0 1f1e21ce73f6ace70ba9a7fa75011ea2
+
+% 0 1 0 0ce8e7b630757972037a50e342f7e339
+
+% 0 1 0 1bca0a781d30cc6b12831f90aa1dd023
+
+% 0 1 0 0b827d74707f77b1038d5bf21665ab12
+
+% 1 1 0 153b161faa7f8d440e69496288062ae4
+
+@ 0 8 0 1b8b58d113782a7713f3ef0bcab211f8
++         Apa yang disyaratkan makro dari sebuah metode, masing-masing menjadi galat kompilasi bila
++         tidak terpenuhi: tipe parameter dan tipe hasil `@tool` masing-masing harus
++         `Schematic over JsonSchema` (_There was no JSON schema for `name`_) dan parameternya harus
++         dapat didekode dari JSON; metode `@resource` tidak menerima parameter (_MCP resource
++         methods cannot have any parameters_) dan hasilnya harus `Streamable by Text` atau
++         `Streamable by Data`; metode `@prompt` harus mengembalikan `List[Discourse]`. Sebuah
++         metode boleh memiliki satu list parameter, atau dua jika yang kedua adalah
++         `(using Mcp.Client)`. Anotasi pada metode yang di-override terlihat menembus override itu.
+
+@ 0 2 0 000b49a142f9cb7f1b1caf1b8e21a884
++         Derivasi ini bersih dari capture, sehingga objek server boleh berada dalam modul yang
++         dikompilasi dengan pemeriksaan capture.
+
+% 0 1 0 11f219f8cb93fcaf00df726aa634dca5
+
+% 0 1 0 0fb30c27609ac6761542ff2834dbe8eb
+
+@ 0 21 0 1524bbc559992bb814a66e2fd73fbca7
++     entry .mcpSpecification   given inline yang menurunkan spesifikasi untuk subtipe `Mcp.Server` apa pun
++         Berada dalam cakupan implisit melalui objek pendamping `Specification`, sehingga tidak
++         diperlukan impor. Ia adalah makro, diekspansi di tempat ia di-summon, dan memerlukan
++         sebuah `Tactic[Json.Error]` dan sebuah `Tactic[Mcp.Error]` di sana; ia berhenti dengan
++         _could not find a contextual `Tactic[Mcp.Error]` instance_ jika salah satunya absen.
++     entry #tools   tool-tool server, satu `Mcp.Tool` per metode `@tool`
++     entry #resources   sumber daya server, satu `Mcp.Resource` per metode `@resource`
++     entry #prompts   prompt-prompt server, satu `Mcp.Prompt` per metode `@prompt`
++     entry #invokeTool   memanggil tool menurut nama dengan argumen JSON, dan mengembalikan hasilnya sebagai `{"result": …}`
++         Memunculkan `Mcp.Error(UnknownMethod)` untuk nama yang tidak dimiliki metode `@tool` mana
++         pun dan `Mcp.Error(MissingParameter)` untuk argumen wajib yang tidak ada dalam JSON;
++         argumen bertipe `Optional` bernilai `Unset` bila absen, dan argumen yang memiliki nilai
++         bawaan menggunakan nilai itu. Eksepsi milik tool sendiri diteruskan.
++     entry #invokeResource   membaca sumber daya menurut URI, sebagai teks atau blob Base64
++         Memunculkan `Mcp.Error(UnknownResource)` untuk URI yang tidak dideklarasikan metode
++         `@resource` mana pun. Hasil yang di-stream sebagai teks menjadi `TextResourceContents`;
++         hasil yang di-stream sebagai byte menjadi `BlobResourceContents`, dalam pengodean Base64.
++     entry #invokePrompt   menjalankan prompt menurut nama dengan argumen teks, dan mengembalikan pesan `Discourse`-nya
++         Memunculkan `Mcp.Error(UnknownMethod)` untuk nama yang tidak dikenal dan
++         `Mcp.Error(MissingParameter)` untuk argumen wajib yang tidak diberikan.
++   entry .Server   dasar sebuah server MCP: identitas, sesi, dan metode beranotasi yang menjadi kapabilitasnya
+
+% 1 1 0 1288dc777274e6c5164b240671cffcde
+
+@ 0 5 0 1b89af65c6b8282c1802ff2effbd2352
++         Server adalah objek (atau kelas) yang memperluas `Mcp.Server()` dan memberikan `#name`,
++         `#description`, `#version`, dan `#prompts`-nya, mendefinisikan tipe `#Session`-nya dan
++         `#initialize()` untuk membuatnya, serta menandai metode dengan `@tool`, `@resource`, dan
++         `@prompt`. Makro `Mcp.Specification` mengubah semua itu menjadi protokol, dan `#serve`
++         menjawab permintaan HTTP dengannya. Perhatikan bagaimana sebuah server tumbuh:
+
+% 2 1 0 0e4a8b9e2fd0b3af1340804b78cceb93
+
+% 1 1 0 158e85274d8cd94c0c04d4c98d8066a7
+
+@ 0 1 0 0913c1b9a3825776164521add2f7e306
++           label Server yang tidak menawarkan apa pun
+
+% 1 1 0 1f4857a65ca791fb11c98c08ba06cbf2
+
+% 2 1 0 19ddcf27bb9c039304193c0361b809d5
+
+% 3 1 0 137e3b1fdcb392fc0805fb23bbf49943
+
+% 5 1 0 087f267ad31edaec0ef9dab24c164547
+
+% 6 1 0 0d8fd27b7a5bf849198477cb4fd20934
+
+% 7 1 0 0685fda503c582c90cb8cdb943043c2d
+
+% 8 1 0 0113770651a76b530192a09b1c0effc2
+
+% 9 1 0 128fcd09b89c5f14151f895e410bf7ce
+
+% 10 1 0 09931ffdba9b71e30b5cc41dbf739b1e
+
+% 11 1 0 0a20bd67c97a7d8405b3d3e0c7da8520
+
+% 1 1 0 17a79eaf7ad8b56411d66c15a602381d
+
+@ 0 1 0 11a6d64f78ab2af80888702093635980
++           label Sebuah tool: nama, skema parameter, dan skema hasilnya berasal dari signature
+
+% 1 1 0 1c440faa9e498a48152ac7cf3ee3fbb4
+
+% 2 1 0 01eb42462f84acea1b03711889bef8d3
+
+% 3 1 0 08ea2665d5d73385181c0afce6b5ca32
+
+% 5 1 0 02bb5758467eb05316fa3081396eb866
+
+% 6 1 0 1a24a7cc34b76681044dffbd3c044eae
+
+% 7 1 0 0913446054bcd41605928f347fe90c65
+
+% 8 1 0 175eb89f88fe8fe21ed8e99248e90d44
+
+% 9 1 0 10b2b89012fe0faa16af112ce3a6c46c
+
+% 10 1 0 0e971452b7e0189a19d9d467bebbfdf1
+
+% 11 1 0 1d1bf0082db22360187e8aedc610d0cd
+
+% 13 1 0 07b5e2987541e0d41fc735fc4d2b2f6d
+
+% 14 1 0 06ffbbfc21a332010d9c177827b94e19
+
+% 0 1 0 1a69ba6182d5180c18e3a78b8e2e5d30
+
+% 1 1 0 1b24fa5dc4cfc3b11580a92709993394
+
+@ 0 1 0 129c67ddf410970605a5eca9485406cf
++           label Parameter opsional dan parameter bernilai bawaan tidak wajib
+
+% 1 1 0 15a0de272974cd2d068c4a3d044e47c3
+
+% 2 1 0 1214e65ebb73a3bd1f016ad3e5a0ca65
+
+% 3 1 0 140028acb61f6d4b1e2a447de0a5e47f
+
+% 5 1 0 17dbb1d74fe9eaa811c9819e194f25eb
+
+% 6 1 0 1bd0fe84baed2311156ed09a617210fa
+
+% 7 1 0 017593efaca640b80115268cda2322bb
+
+% 8 1 0 0d15bf0b442531731e4985ab98b8c234
+
+% 9 1 0 1acb1347af613d230e18377e69e2d83f
+
+% 10 1 0 0179684a4043b737169f83fe61aef2e5
+
+% 11 1 0 007320875988013408f716cc1c00bc4f
+
+% 13 1 0 12e143defb8568640008ef62e5e28a44
+
+% 14 1 0 1e439eb76b5c06661b22e14f0d9019bc
+
+% 15 1 0 11ab391be46efc7b0914d4b9427af071
+
+% 16 1 0 12e119376ea09fad1c6ed07ccada2851
+
+% 17 1 0 1c0016a8fc5a25a21a004d666a26042f
+
+% 1 1 0 187ff218c7c8c10d17c5a71826042ee8
+
+@ 0 1 0 157a59eb65cb98091b7f225f0b6341fc
++           label Sebuah sumber daya, disajikan pada sebuah URI dengan tipe MIME
+
+% 1 1 0 1b610e42b196e6080827a57a5ae0be78
+
+% 2 1 0 07bc2831d18f726209f4f56befac0634
+
+% 3 1 0 1b88b1d05253c4441d70a3765c2e2266
+
+% 5 1 0 1c319ed51f006bb30fcd954505bce23a
+
+% 6 1 0 0ef2e3e095aec6e1157603d9c0fd1c34
+
+% 7 1 0 1e3a2e331a5bbf540fe4c04e6db86a80
+
+% 8 1 0 17b7009758ae62010731b1fe1bc4c1dc
+
+% 9 1 0 0bd39a10052b11b6080fbc023647c086
+
+% 10 1 0 14f403660cc52fbb02889b79e64c070c
+
+% 11 1 0 006e0b8bbd34559b1950cf0e197337fa
+
+% 13 1 0 163d208b6e6c493d1f7515fa0cb8981d
+
+% 14 1 0 0b8d0c5d56c715770bcbc499c24f3235
+
+% 15 1 0 10d2f0acd783ebc30beb9e0d252ae8dc
+
+% 16 1 0 1dca920970a6309917e1177da3c1c40e
+
+% 17 1 0 1cb1cc98f533a39604bb2f1532bb518d
+
+% 19 1 0 1f27a84772c4611b1d2d9113b24c3a21
+
+% 20 1 0 0d962b63fab1caca071a6284a1d94d88
+
+% 21 1 0 1154163ac815d49407d7d55ea961486c
+
+% 1 1 0 1b1ce1ba70863da80626770214312d31
+
+@ 0 1 0 1ee3b849e58f037e0a8a9d81dc869899
++           label Sebuah prompt, dan sebuah tool yang berbicara balik kepada klien
+
+% 1 1 0 1ef8378f2e7e6d970e1841aeb0d3d2d1
+
+% 2 1 0 04da39ba421e4d120c82c6cc8249af10
+
+% 3 1 0 05b950eea8e43c1b1ef2c088e08daba4
+
+% 5 1 0 1b5201888958af650a58e61cb2f69536
+
+% 6 1 0 0d4c56395da9c98a00766c4f1b8ab3d5
+
+% 7 1 0 169c83f060be213e0e1ed01694ce9a23
+
+% 8 1 0 019aa7ba625840eb0c78519305e343e2
+
+% 9 1 0 1fdb31cc7cdd827d08e5e0ed1b093973
+
+% 10 1 0 004885ff479049bd1ced86720fb0c234
+
+% 11 1 0 15ce07b59158225c04bce2cf028cc28a
+
+% 13 1 0 07f2a7df914e636d02302df93bd23628
+
+% 14 1 0 166e894de87222e211419dcd27ad3844
+
+% 15 1 0 1b7ae0bdd6c46f6b108fd2ed97d17341
+
+% 16 1 0 043f0b1ac4b52b111d8335e1b2b3f1e7
+
+% 17 1 0 1a80ce33ad9ebc33149368978e74ecb8
+
+% 19 1 0 05430db6634900581f55edc133aa062c
+
+% 20 1 0 0502e6812705471e1168373efbee3d49
+
+% 21 1 0 00dc9c43d87457110af174da5aa95335
+
+% 0 1 0 1d39f690df0bc6a51ebea959e6174d36
+
+% 0 1 0 06e6dea0ab66573a161dbd092354bbad
+
+% 0 1 0 0cb14f4fbbe058090bd9b26d204e32e3
+
+% 2 1 0 0f247dffc7fce34e09b9f1b4fedb99ed
+
+% 0 1 0 16af03e9f22f15a01bb1647bbfb97274
+
+% 0 1 0 0c07ee60955afdbd02a1e3fb811717eb
+
+% 0 1 0 1fc339ccb82b0c4f173a6599350c3d03
+
+% 0 1 0 101004312a12bc810145c0f7f16278b9
+
+% 0 1 0 17403ffdee596bba175d89079059a888
+
+% 1 1 0 0cc20c60b8007c1b09c1d31383a6f592
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+@ 0 4 0 1ab1bbcf6cb7c15f0554e63d25e5c66c
++         Sesi dibuat oleh `#initialize()` saat sebuah id sesi pertama kali terlihat, lalu disimpan
++         dalam `#session`; server menyimpan keadaan per klien di sana. `#terminate` melupakan sebuah
++         sesi beserta `Mcp.Interface`-nya, yang dilakukan `#serve` pada sebuah `DELETE`. Server
++         dipasang dalam handler HTTP:
+
+% 2 1 0 181ca9d7a10fc10a01364a17213f97b6
+
+% 0 1 0 1df5341098744f941cc2cd12aa621758
+
+% 1 1 0 1c42636a507cbf0f1903c90f073389c7
+
+% 0 1 0 006da0b214c0fa0b0773205ac9376eb8
+
+% 0 1 0 1feb701b5aff3c930b6d511d6d5de85e
+
+% 0 1 0 00be5946a13a08d60b704eeb33684012
+
+% 0 1 0 16f3e0d180aa28c40f1277916da247e8
+
+% 0 1 0 18c4596639b680e3003c3a7eebec1545
+
+% 1 1 0 09fd11a7e54e373909787b0251eff962
+
+@ 0 2 0 1fd0e4bc5c829ddb1a6c1b1c2810ef6e
++         Anggota milik subkelas sendiri yang bernama `terminate` dan menerima satu `Text` bertabrakan
++         dengan `#terminate` dan harus diganti namanya atau ditandai `override`.
+
+% 1 1 0 013c27d825f7b420197f1f76623e56d1
+
+% 0 1 0 146ece3b0337bddb0b871fe16919419d
+
+% 0 1 0 17c6a19fb175a9d504e9f4f038b1c0dc
+
+% 0 1 0 0e12a3aa14b1b7ad150102ee88dda6f8
+
+% 0 1 0 0122662ecbcde45c1454cfff7d929022
+
+% 0 1 0 1291631d04bf200316d19c7e9c8ea8a4
+
+@ 0 31 0 1689ad2b443951051c0b3b39ee9ef964
++     entry #Session   tipe keadaan per klien milik server ini, subtipe dari `Mcp.Session`
++         Setiap server mendeklarasikan miliknya sendiri, biasanya `class Session() extends Mcp.Session`
++         dengan field apa pun yang disimpan server untuk satu klien.
++     entry #Origin   sisi lain dari protokol: `Mcp.Client`
++     entry #session   sesi untuk sebuah id, dibuat dengan `initialize()` saat pertama kali diminta
++         Sesi disimpan dalam tabel yang dikunci dengan nilai header `Mcp-Session-Id` sampai
++         `#terminate` menghapusnya.
++     entry #terminate   mengakhiri sesi: melupakan keadaan dan `Mcp.Interface`-nya, dan menjawab apakah sesi itu dikenal
++         Mengeluarkan antarmuka dari cache mengakhiri stream peristiwanya, sehingga `GET` klien yang
++         terbuka selesai. `#serve` memanggilnya untuk permintaan `DELETE`.
++     entry #initialize   membuat `Session` baru untuk klien baru; abstrak
++     entry #serve   menjawab satu permintaan HTTP dari transport HTTP yang dapat di-stream
++         Memerlukan `this.type is Mcp.Specification` (diturunkan oleh makro, jika diberi
++         `Tactic[Json.Error]` dan `Tactic[Mcp.Error]`), sebuah `Monitor`, sebuah `Probate`, sebuah
++         `Online`, dan `Http.Request`, sebagaimana dimiliki body handler. Sebuah `DELETE` dengan
++         `Mcp-Session-Id` yang menyebut sesi yang dikenal mengakhiri sesi itu dan dijawab
++         `204 No Content`; id yang tidak dikenal dijawab `404 Not Found`, dan tanpa id
++         `400 Bad Request`. Setiap permintaan lain mengambil sesinya dari header (atau UUID baru),
++         menemukan atau membangun `Mcp.Interface` sesi itu, dan menyerahkannya kepada `Mcp.send`
++         dengan `JsonRpc.serve(interface)` sebagai dispatch. Sebuah `JsonRpc.Error` yang lolos dari
++         transport dijawab sebagai respons yang tidak terpenuhi dengan pesan galat itu.
++     entry #name   nama server, dikirim sebagai `Implementation`-nya pada `initialize`; abstrak
++     entry #description   untuk apa server itu, dikirim sebagai `instructions` pada `initialize`; abstrak
++     entry #version   versi server, sebagai `Semver`; abstrak
++     entry #prompts   daftar prompt server, sebagai `Mcp.Prompt`; abstrak
++         Spesifikasi hasil derivasi mendaftar metode `@prompt` dengan sendirinya, sehingga server
++         yang tidak memilikinya memberikan `Nil`.
++   entry .Session   trait penanda yang diperluas oleh keadaan per klien sebuah server
++       Tipe `Session` sebuah server adalah subtipe dari trait ini, dibuat oleh
++       `Mcp.Server#initialize()` untuk setiap id sesi baru dan disimpan oleh `Mcp.Server#session`
++       sampai sesi diakhiri.
++   entry .Error   dimunculkan ketika sebuah panggilan tidak menyebut tool, prompt, atau sumber daya yang ada, atau menghilangkan parameter wajib
+
+% 1 1 0 17b444360b2646880a14fdd21978c730
+
+@ 0 6 0 0a8a5b16b16cae601a6eebcee3a8c834
++         Galat `↯/s.124.1`: _the MCP operation failed because `reason`_. Dimunculkan oleh dispatch
++         sebuah `Mcp.Specification` hasil derivasi, dan dijawab oleh `Mcp.send` sebagai galat
++         JSON-RPC `-32602` di bawah id permintaan, sehingga kesalahan protokol terbedakan dari
++         kegagalan milik tool sendiri (yang berupa `CallTool` bertanda `isError`). Menurunkan
++         spesifikasi memerlukan `Tactic[Mcp.Error]` dalam cakupan, dan `Mcp.Interface` melempar
++         ulang galat itu tanpa cakupan.
++     entry .Reason   mengapa operasi gagal
+
+% 0 1 0 0be6257c8c47a3e7045e8f90ca78220a
+
+% 0 1 0 11313548e688b9160f9a668d49880700
+
+% 0 1 0 1f8b367ce2d7fa8217572695a729533e
+
+@ 0 28 0 0ef788f9284e17830a157d910e07b979
++     entry .communicable   menampilkan setiap alasan sebagai pesannya
++     entry #reason   kegagalan mana dari ketiganya yang terjadi
++   entry .Icon   sumber, tipe MIME, ukuran, dan tema sebuah ikon; diekspor ulang dari `Content`
++       `Mcp.Icon` adalah `synesthesia.Content.Icon`, yang halamannya memuat penjelasan lengkap.
++   entry .Contents   isi sebuah sumber daya, teks atau blob; diekspor ulang dari `Content`
++       `Mcp.Contents` adalah `synesthesia.Content.Contents`, yang halamannya memuat penjelasan lengkap.
++   entry .ResourceContents   dasar isi sebuah sumber daya: URI, tipe MIME, dan metadata; diekspor ulang dari `Content`
++       `Mcp.ResourceContents` adalah `synesthesia.Content.ResourceContents`.
++   entry .TextResourceContents   isi sebuah sumber daya sebagai teks; diekspor ulang dari `Content`
++       `Mcp.TextResourceContents` adalah `synesthesia.Content.TextResourceContents`.
++   entry .BlobResourceContents   isi sebuah sumber daya sebagai blob Base64; diekspor ulang dari `Content`
++       `Mcp.BlobResourceContents` adalah `synesthesia.Content.BlobResourceContents`.
++   entry .Annotations   petunjuk audiens, prioritas, dan modifikasi; diekspor ulang dari `Content`
++       `Mcp.Annotations` adalah `synesthesia.Content.Annotations`.
++   entry .Role   siapa yang berbicara, `User` atau `Assistant`; diekspor ulang dari `Content`
++       `Mcp.Role` adalah `synesthesia.Content.Role`, yang halamannya memuat penjelasan lengkap.
++   entry .ContentBlock   blok konten: teks, gambar, audio, tautan sumber daya, atau sumber daya tersemat; diekspor ulang dari `Content`
++       `Mcp.ContentBlock` adalah `synesthesia.Content.ContentBlock`, yang halamannya memuat penjelasan lengkap.
++   entry .TextContent   blok teks; diekspor ulang dari `Content`
++       `Mcp.TextContent` adalah `synesthesia.Content.TextContent`.
++   entry .ImageContent   gambar Base64 beserta tipe MIME-nya; diekspor ulang dari `Content`
++       `Mcp.ImageContent` adalah `synesthesia.Content.ImageContent`.
++   entry .AudioContent   audio Base64 beserta tipe MIME-nya; diekspor ulang dari `Content`
++       `Mcp.AudioContent` adalah `synesthesia.Content.AudioContent`.
++   entry .ResourceLink   tautan ke sebuah sumber daya menurut URI; diekspor ulang dari `Content`
++       `Mcp.ResourceLink` adalah `synesthesia.Content.ResourceLink`.
++   entry .EmbeddedResource   isi sebuah sumber daya yang dibawa secara inline; diekspor ulang dari `Content`
++       `Mcp.EmbeddedResource` adalah `synesthesia.Content.EmbeddedResource`.
+
+@ 0 1 0 095d162e32850b68107c452a04d3ad56
++ entry .Content   kosakata blok konten yang digunakan bersama oleh MCP dan Agent Client Protocol
+
+% 1 1 0 1f11145115d6ed6102aa2d0f1a53ab9b
+
+@ 0 7 0 10369866764f0d950afba340f0d3d333
++       Representasi JSON dari konten yang dipertukarkan kedua protokol: sebuah `ContentBlock`
++       adalah teks, gambar, audio, tautan ke sumber daya, atau sumber daya tersemat, masing-masing
++       berupa case class yang dikodekan dengan diskriminator `type`; isi sebuah sumber daya adalah
++       `TextResourceContents` atau `BlobResourceContents`, dibungkus sebagai `Contents`; dan
++       `Icon`, `Annotations`, serta `Role` adalah rekaman yang mereka gunakan bersama. Ia berada
++       dalam set sumber `synesthesia.content`, yang hanya bergantung pada JSON, sehingga klien ACP
++       — yang meluncurkan agen sebagai subproses dan tidak memerlukan server HTTP — dapat berbagi
++       tipe-tipe ini dengan server MCP.
+
+% 2 1 0 10e2080a45e77c330ed9e76165b56649
+
+% 3 1 0 1a7b19553dc0b0e41e32cce2b33a8267
+
+% 4 1 0 0efd9847291309050654deda4f5b29c5
+
+% 0 1 0 02b309a8834413030e24f8d330e947f4
+
+% 0 1 0 1726e6151597ebe21d213b5d5991bf67
+
+% 0 1 0 1191d0dc5d9511570e238e683b4e8cf7
+
+% 1 1 0 0f4fbdb5cc35d2db00a80643ccbc982f
+
+@ 0 4 0 09ac4b234689f48f18d05a96de6a6da4
++       Setiap anggota diekspor ulang dari `Mcp`, sehingga kode MCP menulis `Mcp.TextContent`; di
++       payung `soundness` objek itu sendiri dieja `McpContent`, karena `Content` di sana adalah
++       payload bertipe media milik gesticulate. Codec JSON rekaman-rekaman itu diturunkan sekali
++       di objek pendampingnya dan berada dalam cakupan implisit; dekode memerlukan
++       `Tactic[Json.Error]`.
+
+% 0 1 0 0971b70e28ad531714ff239c2a623cbf
+
+@ 0 1 0 1071a61551f65b45101c7869648d7a45
++   entry .Icon   sebuah ikon: sumber, tipe MIME, ukuran, dan temanya
+
+% 1 1 0 0f648d3225f4a3f80980f5dc5d5fa8f0
+
+@ 0 7 0 0352c232f6e6c21f18e158b888f0b3ce
++         Dibawa oleh implementasi, tool, sumber daya, dan prompt untuk ditampilkan bersamanya.
++         Objek pendampingnya menampung codec JSON hasil derivasi.
++     entry #src   URI ikon atau data URI
++     entry #mimeType   tipe MIME ikon, jika diberikan
++     entry #sizes   ukuran yang tersedia, sebagai teks `WxH`, jika diberikan
++     entry #theme   tema yang cocok bagi ikon, `light` atau `dark`, jika diberikan
++   entry .Contents   isi sebuah sumber daya, sebagai teks atau sebagai blob
+
+% 1 1 0 1cca5b4c141f07671531ff36d549a216
+
+@ 0 11 0 1535e9f29896886b099b63645a92ed61
++         Membungkus sebuah `TextResourceContents | BlobResourceContents`, sehingga sebuah
++         `ReadResource` dapat mendaftar salah satunya. Ia dikodekan sesuai yang ditampungnya
++         (`.encodable`) dan didekode dengan mencoba teks terlebih dahulu (`.decodable`).
++     entry .encodable   menulis isi teks atau blob yang ditampungnya
++     entry .decodable   membaca isi teks, atau isi blob jika JSON tidak memiliki `text`
++     entry #contents   isi, `TextResourceContents` atau `BlobResourceContents`
++   entry .ResourceContents   dasar isi sebuah sumber daya: URI, tipe MIME, dan metadata
++     entry #uri   URI sumber daya
++     entry #mimeType   tipe MIME sumber daya, jika diketahui
++     entry #_meta   metadata protokol, jika ada
++   entry .TextResourceContents   isi sebuah sumber daya sebagai teks
+
+% 1 1 0 017d50196324b616021107562a2a84db
+
+@ 0 8 0 004102300dcaf5a717c8ee53c500627d
++         Apa yang dijawab sebuah `Mcp.Specification` hasil derivasi untuk metode `@resource` yang
++         hasilnya di-stream sebagai `Text`; `mimeType`-nya milik anotasi, atau `text/plain`. Objek
++         pendampingnya menampung codec JSON hasil derivasi.
++     entry #uri   URI sumber daya
++     entry #mimeType   tipe MIME sumber daya, jika diketahui
++     entry #text   isinya
++     entry #_meta   metadata protokol, jika ada
++   entry .BlobResourceContents   isi sebuah sumber daya sebagai blob Base64
+
+% 1 1 0 19214c7595aec6e41981c6f21a57760f
+
+@ 0 8 0 1b9612662fc86dfe1192203e9a2b807f
++         Apa yang dijawab sebuah `Mcp.Specification` hasil derivasi untuk metode `@resource` yang
++         hasilnya di-stream sebagai `Data`; `mimeType`-nya milik anotasi, atau
++         `application/octet-stream`. Objek pendampingnya menampung codec JSON hasil derivasi.
++     entry #uri   URI sumber daya
++     entry #mimeType   tipe MIME sumber daya, jika diketahui
++     entry #blob   isinya, dalam pengodean Base64
++     entry #_meta   metadata protokol, jika ada
++   entry .Annotations   petunjuk tentang konten: audiens, prioritas, dan modifikasi terakhirnya
+
+% 1 1 0 1d28f5db9f8fada10763cf8350950e30
+
+@ 0 5 0 1bc6816185c2262209f3db8aa2331970
++         Objek pendampingnya menampung codec JSON hasil derivasi.
++     entry #audience   untuk siapa konten itu, sebagai `Role`, jika diberikan
++     entry #priority   seberapa penting konten itu, dari 0 hingga 1, jika diberikan
++     entry #lastModified   kapan konten terakhir berubah, sebagai cap waktu ISO 8601, jika diberikan
++   entry .Role   dari siapa sebuah pesan: pengguna atau asisten
+
+% 1 1 0 0f6367ce930211af1a2fb0c17676af86
+
+@ 0 5 0 1280a90f0b4cdcc409ae5ff52e79b1d0
++         `User` dan `Assistant`, dikodekan sebagai `user` dan `assistant`; `Mcp.Interface`
++         menjadikan pesan prompt `Discourse.Human` sebagai pesan `User` dan pesan `Discourse.Agent`
++         sebagai pesan `Assistant`.
++     entry .encodable   menulis `user` atau `assistant`
++     entry .decodable   membaca `user` atau `assistant`, dan memunculkan `Json.Error` untuk yang lain
++   entry .ContentBlock   blok konten: teks, gambar, audio, tautan sumber daya, atau sumber daya tersemat
+
+% 1 1 0 14656d3fbc071f061dcaa1f88e1787e3
+
+@ 0 4 0 112abd8d94a8df670d1464a8c95e0458
++         Sum tersegel dari `TextContent`, `ImageContent`, `AudioContent`, `ResourceLink`, dan
++         `EmbeddedResource`, dikodekan dengan diskriminator `type` bernilai `text`, `image`,
++         `audio`, `resource_link`, atau `resource`. Hasil sebuah tool dan pesan-pesan sebuah prompt
++         adalah list dari blok-blok ini.
+
+% 2 1 0 10d961810b4dea540e65a33f63dba6df
+
+% 3 1 0 0b8a12e31fdc674407f6852ac86e7937
+
+% 0 1 0 11d2f437201c476f108f6da93a7e745e
+
+% 0 1 0 077ceb38517fbc6d1a9e19aa1bb01fcb
+
+% 0 1 0 025adcdf45a9e60019a87eeeef4306f6
+
+% 0 1 0 14bc49114768f54b065df216caa6aa57
+
+% 0 1 0 0ae10b25ce227322164ec8a9d3ba1663
+
+% 0 1 0 14f13022d453f8bc1cde5ad469ffe4b9
+
+% 0 1 0 12875baaf769f1c7011fe00df7beb8f6
+
+% 0 1 0 01c4a8e2864400231f3ec7612f681aae
+
+% 1 1 0 04e4f6be586c088b1024236a6778de98
+
+@ 0 3 0 08a93a9550802e4017f7a69242c72532
++     entry .encodable   menulis blok beserta diskriminator `type`-nya
++     entry .decodable   membaca blok menurut `type`-nya, dan memunculkan `Json.Error` untuk yang tidak dikenal
++   entry .TextContent   blok teks, dengan anotasi opsional
+
+% 1 1 0 1466eb6bfe0dcd890097a82e0a2365a8
+
+@ 0 4 0 0d50aadf6814ac201ba0a6bd2c9f752c
++         Objek pendampingnya menampung codec JSON hasil derivasi.
++     entry #text   teksnya
++     entry #annotations   petunjuk audiens dan prioritas, jika diberikan
++   entry .ImageContent   gambar sebagai data Base64 beserta tipe MIME-nya
+
+% 1 1 0 0f26a8b36b59248c0135fb28d7675e7b
+
+@ 0 8 0 120ad8df7b888e501754549715b45a98
++         Field `uri` didefinisikan oleh Agent Client Protocol, bukan oleh MCP; karena bertipe
++         `Optional`, field itu absen dari transmisi MCP ketika bernilai `Unset`. Objek
++         pendampingnya menampung codec JSON hasil derivasi.
++     entry #data   gambar, dalam pengodean Base64
++     entry #mimeType   tipe MIME gambar
++     entry #uri   asal gambar, jika diberikan (field ACP)
++     entry #annotations   petunjuk audiens dan prioritas, jika diberikan
++   entry .AudioContent   audio sebagai data Base64 beserta tipe MIME-nya
+
+% 1 1 0 02feccdfe7bb7a1b1ecd63b761316136
+
+@ 0 5 0 0f6ab18815c6fc5a12682d8fb4f0faec
++         Objek pendampingnya menampung codec JSON hasil derivasi.
++     entry #data   audio, dalam pengodean Base64
++     entry #mimeType   tipe MIME audio
++     entry #annotations   petunjuk audiens dan prioritas, jika diberikan
++   entry .ResourceLink   tautan ke sumber daya yang dapat dibaca klien, menurut URI
+
+% 1 1 0 10828b55c3002dac08c47c5496a24d24
+
+@ 0 11 0 1ac82ac0275727370e9d9f5e9c6a0a02
++         Objek pendampingnya menampung codec JSON hasil derivasi.
++     entry #name   nama sumber daya
++     entry #uri   URI sumber daya
++     entry #title   judul yang dapat dibaca manusia, jika diberikan
++     entry #description   deskripsi, jika diberikan
++     entry #icons   ikon, jika diberikan
++     entry #mimeType   tipe MIME sumber daya, jika diketahui
++     entry #annotations   petunjuk audiens dan prioritas, jika diberikan
++     entry #size   ukuran sumber daya dalam byte, jika diketahui
++     entry #_meta   metadata protokol, jika ada
++   entry .EmbeddedResource   isi sebuah sumber daya yang dibawa secara inline dalam pesan
+
+% 1 1 0 1845da0f76d055440549a1dbaaa01e99
+
+@ 0 4 0 11e180c442ffcc101e7d20e519ebc3e3
++         Objek pendampingnya menampung codec JSON hasil derivasi.
++     entry #resource   isinya, sebagai `Contents`
++     entry #annotations   petunjuk audiens dan prioritas, jika diberikan
++     entry #_meta   metadata protokol, jika ada
+
+@ 0 6 0 1c8a72c2d26afa4411b88eb37aedbfe3
++ entry .about   anotasi `@about("…")`: deskripsi sebuah tool, sumber daya, prompt, atau parameter
++     Pada metode `@tool`, `@resource`, atau `@prompt`, `@about` menyediakan `description` yang
++     dibaca model ketika memutuskan apakah akan menggunakannya. Pada parameter sebuah tool, ia
++     menjadi `description` properti itu dalam skema input; pada parameter sebuah prompt, menjadi
++     deskripsi `PromptArgument`. Ia didefinisikan dalam set sumber `synesthesia.content`,
++     sehingga tipe-tipe Agent Client Protocol juga dapat menggunakannya.
+
+% 2 1 0 19caad7458abe6771c74d907f2e4d70f
+
+% 3 1 0 14ee34565222fa6e1c1f5aacb0fddfdf
+
+% 0 1 0 16b90cd924d3e966155d7f477780b5f8
+
+% 1 1 0 0528355dc120cf5c0298c79187a6122a
+
+% 2 1 0 13a7198ad48199721b2611fda18218dc
+
+% 0 1 0 122fbe1670aefe111cd9e7eec2f84949
+
+% 0 1 0 0af789cb1997c54518ef8229eaedb18b
+
+% 1 1 0 15fdbbcb6502e12e1cb094188e6aa072
+
+% 2 1 0 1960a7fe21d546dd1c11346ec5e55ba2
+
+% 4 1 0 0fe8c067720ae84a1fb6fa41034c1252
+
+% 0 1 0 089c4e108b7b320c192b01848a69fb39
+
+% 0 1 0 0519a68dc8b766bb1accc122da2fd1cc
+
+% 1 1 0 1f2da8372160b0310c4313e2400c2331
+
+@ 0 10 0 1111c4d487cf4b191d085bd05904761e
++ entry .tool   anotasi `@tool`: sebuah metode adalah tool yang dapat dipanggil klien
++     Metode `@tool` dari sebuah `Mcp.Server` didaftar oleh `tools/list` dan dipanggil oleh
++     `tools/call`. Namanya adalah nama metode; skema inputnya memiliki satu properti per parameter,
++     yang diturunkan dari tipe parameter (yang harus `Schematic over JsonSchema` dan dapat didekode
++     dari JSON), dan mewajibkan setiap parameter yang tidak bertipe `Optional` dan tidak bernilai
++     bawaan; skema outputnya adalah objek dengan satu properti `result`, yaitu skema tipe hasil.
++     Hasilnya dijawab sebagai `{"result": …}` dalam `structuredContent` milik `CallTool` dan
++     sebagai teks. Sebuah metode boleh menerima list parameter kedua
++     `(using client: Mcp.Client)` untuk mengirim log ke klien, atau meminta input darinya, selama
++     metode berjalan. Tool yang melempar eksepsi menjawab dengan `CallTool` bertanda `isError`
++     beserta pesan eksepsi itu.
+
+% 2 1 0 0e5a3307a8ef61bb193b6d72a4975d77
+
+% 3 1 0 00557b12d5a0db831c72ca19f2aae67e
+
+% 0 1 0 0f801bf4419bd8241f60d93c983819fd
+
+% 1 1 0 04c7a3c1660ada2b13362c531eb732fd
+
+% 2 1 0 054c4fa19706b34e1e85c3a37d55a172
+
+% 0 1 0 0e8ca15148cdb23e0f8ee68c48c6e1c0
+
+% 0 1 0 12eadee85fbbfb8916720e4d83582bcc
+
+% 1 1 0 027aa53dd3e339bd17ae3c6190999ff9
+
+% 2 1 0 1d1e10cacacc1939177cabf100162093
+
+% 4 1 0 1a6c9d8e66bc996803a0493487bf41b6
+
+% 0 1 0 1d1b4711890d02191dc2faab0c5e76bf
+
+% 0 1 0 1d944432550aa17816451265fca55db5
+
+% 0 1 0 191ebffa945fe693116e62c4fe2b18a0
+
+% 0 1 0 0f8e5678e87cac1e07830b83744da2b1
+
+% 1 1 0 1bf56444e2f782aa049effd119d1a72b
+
+@ 0 3 0 11c0392cb80075e20c04e804af3ce7fe
++     Di sini `workspace` dan `limit` tidak wajib: klien boleh menghilangkannya, dan metode akan
++     melihat `Unset` dan `20`. `@title` memberi tool sebuah judul dan `@ui` menyebut sumber daya
++     yang menjadi antarmuka penggunanya.
+
+@ 0 7 0 00684da6302e02b31b1a10f7942b852f
++ entry .resource   anotasi `@resource("uri")`: hasil sebuah metode disajikan pada sebuah URI
++     Metode `@resource(uri)` dari sebuah `Mcp.Server` tidak menerima parameter dan mengembalikan
++     apa pun yang `Streamable by Text` atau `Streamable by Data`: ia didaftar oleh
++     `resources/list` sebagai `Mcp.Resource` yang dinamai sesuai metodenya dan dibaca oleh
++     `resources/read` dengan URI itu, sebagai `TextResourceContents` atau, dalam pengodean
++     Base64, `BlobResourceContents`. Parameter kedua, `mimeType`, memberikan tipe yang
++     dilaporkan; tanpanya, sumber daya yang URI-nya disebut oleh `@ui` sebuah tool bertipe
++     `text/html;profile=mcp-app`, sumber daya teks `text/plain`, dan sumber daya biner
+
+% 0 1 0 07846301510a84cf064a0e156ba0a0aa
+
+% 2 1 0 1d27687ede3633ee1a0614dd46a48d44
+
+% 3 1 0 1deb28ea411e39350ef54db41e8b05fe
+
+% 0 1 0 16873c0e97b520431fcdbfd4f1fc68b0
+
+% 1 1 0 1cf890593eb40c9c11a18de55be6b325
+
+% 2 1 0 04dfc66b679c8a631c40c974602fefca
+
+% 0 1 0 01c977c062dd1e6b1b4a7b0f9c71c258
+
+% 0 1 0 01353848b929dbec138bbe89f0cf1487
+
+% 1 1 0 02157efd203f1b5e0ed6fafce413b3e8
+
+% 2 1 0 1fd32b80100dc3c0039e9ebf7929d4f7
+
+% 0 1 0 154cc31d607bc18f1513e41a0c727032
+
+% 0 1 0 0637c6b2044462a3054ce772bd0905a2
+
+% 0 1 0 1e89a5dbf4113f620343ea153e0ceec1
+
+% 1 1 0 16f100bd95d7355816ca347d95c21f8b
+
+@ 0 2 0 005910dd68b04ec80b6baa33d48a1be6
++     Metode yang memiliki parameter adalah galat kompilasi, _MCP resource methods cannot have any
++     parameters_, demikian pula tipe hasil yang tidak dapat di-stream.
+
+@ 0 6 0 1edc0f2c33431a75094600161a654ab6
++ entry .prompt   anotasi `@prompt`: sebuah metode mengembalikan templat percakapan
++     Metode `@prompt` dari sebuah `Mcp.Server` mengembalikan `List[Discourse]`, yang ditulis
++     dengan interpolator `human"…"` dan `agent"…"`, dan didaftar oleh `prompts/list` sebagai
++     `Mcp.Prompt` yang dinamai sesuai metodenya, dengan satu `PromptArgument` per parameter, serta
++     dijalankan oleh `prompts/get` dengan argumen sebagai teks. Setiap pesan `Discourse.Human`
++     menjadi `PromptMessage` `User` dan setiap `Discourse.Agent` menjadi yang `Assistant`.
+
+% 2 1 0 0c66a7a6169696521f9799e749c79a5d
+
+% 3 1 0 138273c51860a34a0d6bbd08da53dcda
+
+% 0 1 0 1ab0356293bfeb3005cdc045ad94112a
+
+% 1 1 0 11319a7edae89a6602f351d41cb604ad
+
+% 2 1 0 122668b4990f006b1f8f58333713eae4
+
+% 0 1 0 0d921e02ad3d2d9e0c8ab1a6ce739270
+
+% 0 1 0 18ccee1b5ace5f060a1e84b96b33c356
+
+% 1 1 0 1c472579afab2b501391f97a57835a3e
+
+% 2 1 0 0e0479b12f58aee20716467a00d79183
+
+% 0 1 0 18c478f3e78962d71c3a27ced84f95f7
+
+% 0 1 0 13deb9589975bc010703a2741001e6b6
+
+% 0 1 0 0c6924c9db5e1f710a63c216caac14f4
+
+% 1 1 0 171864dbff57289d14d9ec335b6173f5
+
+@ 0 3 0 071ee07bc58bc75e01ba9b537708f0f4
++ entry .title   anotasi `@title("…")`: judul yang dapat dibaca manusia untuk tool, sumber daya, prompt, atau argumen
++     Menjadi `title` dari `Mcp.Tool`, `Mcp.Resource`, atau `Mcp.Prompt` yang didaftar, atau dari
++     `PromptArgument` milik parameter prompt, tempat `@about` memberikan deskripsinya.
+
+@ 0 5 0 1bb307ff11fbb9630631d946b19a9de7
++ entry .ui   anotasi `@ui("uri")`: menyebut sumber daya yang menjadi antarmuka pengguna sebuah tool
++     Pada metode `@tool`, `@ui(uri)` menambahkan `{"ui": {"visibility": ["model", "app"],
++     "resourceUri": uri}}` ke `_meta` milik tool, yang memberi tahu klien MCP-apps sumber daya
++     mana yang ditampilkan untuknya, dan membuat `@resource` dengan URI itu secara bawaan bertipe
++     MIME `text/html;profile=mcp-app`.
+
+% 2 1 0 11daf6f6796beb5515959658596a4252
+
+% 3 1 0 1cabe3b53b47d9bf11c407d7770b40de
+
+% 0 1 0 05f5dc434f74ff2115756999dccc00b4
+
+% 0 1 0 191cbfb78d46a62217529dcb01c2bc42
+
+% 0 1 0 1c00cdeeccdd2583168c4fcb89ec260a
+
+% 1 1 0 17d6e5eb403fdf3e1c9c4d719a80656d
+
+% 2 1 0 098653aa1db65de01acc322b4370d229
+
+% 0 1 0 184811212ee5279b1903b75c9cfadcc0
+
+% 0 1 0 0f2ec27b5804f1060c54b988e37e850e
+
+% 1 1 0 1e8eee6635b0f53f1828d64fbe0327f9
+
+% 2 1 0 18cce5810445a2730010c1903124dc1b
+
+% 4 1 0 1f10292ec0f2b22415584ae47283336c
+
+% 0 1 0 1b396ae07115492d19ee1ce89f0529ca
+
+% 0 1 0 04b64b9b1aac1fdc0911663282f917c4
+
+% 0 1 0 1b24f7e632fa5d1200c89eca8fb498ff
+
+% 0 1 0 0ab1432c124e76151db11910f35b0c66
+
+% 0 1 0 15b837cf836e1372056cc0b4f6f518a8
+
+% 1 1 0 0b1e0fb0afa3994c1f24a7c506919d5c
+
+@ 0 1 0 0c62d1be4f6026bd16089c4f287363ad
++ entry .Discourse   satu pesan dalam percakapan sebuah prompt: dari manusia atau dari agen
+
+% 1 1 0 0d33e20b1548c59b15a30659c8eec9a6
+
+@ 0 4 0 1b24c4ca7a907e3c10a742ea5467e63d
++       Sum tersegel dari `Human` dan `Agent`, masing-masing membawa pesan `Text`. Metode `@prompt`
++       mengembalikan `List[Discourse]`, yang paling mudah ditulis dengan interpolator `human"…"`
++       dan `agent"…"`; `Mcp.Interface` mengubah masing-masing menjadi `PromptMessage` dengan peran
++       `User` atau `Assistant` dan sebuah `TextContent`.
+
+% 2 1 0 068f0e9e270eaea80ddcf0daaea32d89
+
+% 3 1 0 0d48d0ebdd956981000392afb1c1ef0e
+
+% 0 1 0 1201dc817b504e6e1c159024057d0de0
+
+% 0 1 0 1650d19fba143a690e6bb8676e30a45e
+
+% 1 1 0 10e7343ba386933b1555075ccb845d76
+
+@ 0 5 0 1f32b5a9069dde630490510796db7ad2
++   entry .Human   pesan prompt dari pengguna
++       `Human(message)`, sebagaimana dibuat oleh `human"…"`. Ia diinspeksi secara struktural,
++       sebagai `Human(message:t"hello")`.
++   entry .Agent   pesan prompt dari asisten
++       `Agent(message)`, sebagaimana dibuat oleh `agent"…"`.
+
+@ 0 4 0 05d829f18daa6a2a184ece644741f945
++ entry .human   interpolator `human"…"`: pesan `Human`, dengan substitusi ditampilkan sebagai teks
++     Setiap `$substitution` harus `Showable`, dan ditampilkan dengan `Showable`-nya; nilai tanpa
++     `Showable` adalah galat kompilasi, _could not find a contextual `T is Showable` instance_.
++     Hasilnya adalah sebuah `Discourse`.
+
+% 2 1 0 19406a8f8cbcd9f419b304625da66cc2
+
+% 3 1 0 1fdd5b562ba432ae193cdefb909669cc
+
+% 0 1 0 0e7fc1d4bb9f817d0ac93e2ef2abd8b6
+
+% 0 1 0 1c92b2e4b2a505640a2d919357407307
+
+% 1 1 0 198199cf843384b20040aab064776c38
+
+@ 0 2 0 071244b213781e66132c4faaca370778
++ entry .agent   interpolator `agent"…"`: pesan `Agent`, dengan substitusi ditampilkan sebagai teks
++     Seperti `human"…"`, tetapi membuat sebuah `Discourse.Agent`: sisi asisten dari percakapan
++     sebuah prompt.
+
+% 2 1 0 0438ed8fbc29715b14a30fc93eb61f0d
+
+% 3 1 0 1913525154bf23ed0ef319ef5c1dbe11
+
+% 0 1 0 0fc4895181bd3bf610672098da68ef01
+
+% 1 1 0 1575e06225077768079b18474d0c1140
+
+@ 0 1 0 07e539f2f78861991dfc18716642564d
++ entry .internal   implementasi makro di balik `human"…"`, `agent"…"`, dan `Mcp.Specification`
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 8 0 11541b2458ad193e015c1d4cf441c151
++       Tidak untuk digunakan langsung: objek ini ada agar makro-makro memiliki rumah yang stabil.
++   entry .prompt   makro di balik `human"…"` dan `agent"…"`
++       Menggabungkan bagian-bagian literal dengan tampilan `Showable` dari setiap substitusi dan
++       men-splice sebuah `Discourse.Human` atau sebuah `Discourse.Agent`.
++   entry .spec   makro di balik `Mcp.Specification.mcpSpecification`
++       Membaca metode `@tool`, `@resource`, dan `@prompt` dari sebuah tipe server (termasuk anotasi
++       pada metode yang di-override), menurunkan skemanya, dan men-splice sebuah
++       `Mcp.Specification` beserta daftar dan dispatch-nya.

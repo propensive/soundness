@@ -1,0 +1,265 @@
+jiku 2 language
+
+@ 0 1 0 19de227b7f07aa5d086c7bd906014f5a
++ ## Kompresi
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Tentang
+
+@ 0 2 0 19ac36b27db7f8b208acfd02360e1b5b
++ Segelintir format membawa sebagian besar byte terkompresi di dunia:
++ [DEFLATE](https://en.wikipedia.org/wiki/Deflate) beserta pembungkusnya `gzip` dan `zlib`,
+
+% 0 1 0 0e3ded34b74d6f02180aa258cf1f6805
+
+@ 0 4 0 151cfe7c681253f208574c62d7d5e0c9
++ dan LZMA2 mentah, serta [LZW](https://en.wikipedia.org/wiki/Lempel–Ziv–Welch). Semuanya
++ mengompresi dan mendekompresi data melalui satu pasang metode. Formatnya adalah sebuah tipe,
++ dan `compress` serta `decompress` melayani setiap format, atas nilai utuh atau sebagai tahap
++ dari sebuah [stream](streams.md).
+
+@ 0 3 0 18de4c758be2f83e006dba5a076111d2
++ Setiap format diimplementasikan dalam Scala murni, sehingga berfungsi di setiap platform. Di
++ JVM, DEFLATE dan pembungkusnya juga dilayani oleh zlib native milik platform. Pilihan itu dibuat
++ saat kode di-build, bukan pada setiap pemakaian, sehingga JVM tidak membayar apa pun untuk
++ portabilitas tersebut.
+
+@ 0 1 0 1563a753ee7b471f0568c2119cd2298c
++ ### Tentang kompresi
+
+@ 0 4 0 085981c466c6c1470d7dee3a9bfcb77c
++ Pustaka kompresi biasanya menyajikan codec yang harus dikonstruksi, diberi masukan, dan
++ diselesaikan: sebuah objek dengan buffer, `setInput`, `deflate`, dan `finish`, serta loop di
++ sekelilingnya yang mudah salah ditulis. Formatnya berupa string atau integer, framing-nya berupa
++ flag, dan apakah sebuah pemanggilan sudah menghasilkan semua yang akan dihasilkannya adalah
++ pertanyaan yang harus dijawab pemanggil.
+
+@ 0 5 0 1de48da3a49b95370a144710fd3a7355
++ Di sini formatnya adalah sebuah tipe, seperti `Gzip`, `Brotli`, atau `Xz`, dan operasinya adalah
++ metode pada data. Instans yang sama mendeskripsikan bentuk nilai utuh maupun bentuk streaming,
++ sehingga keduanya sepakat byte demi byte, dan nilai yang dikompresi dengan satu cara dapat
++ didekompresi dengan cara lainnya. Skema kompresi adalah tahap dari sebuah pipeline, bukan
++ pembungkus di sekeliling stream, dan inilah
++ [komposabilitas](../../philosophy/composability.md) dalam bentuknya yang paling harfiah.
+
+@ 0 2 0 08f142c6dc6fdbb31f394564d8004d95
++ Semuanya berasal dari paket `soundness`. Impor terakhir memungkinkan contoh-contoh mencetak
++ hasilnya:
+
+% 2 1 0 0f745224983699021dac04bbe844e68e
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 043dfcd8bd81c19b0632f778285bd52b
+
+% 0 1 0 1002601e5c5dc4540f182d5a2321f2b1
+
+% 0 1 0 0d72380027637f36161a75b41303b8f1
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 1 0 16890713b8323e3b0973e66d1f3222b2
++ ### Mengompresi sebuah nilai
+
+@ 0 1 0 0b672af546cc98291a704ba7e70ee19b
++ Sebuah blok byte dikompresi, dan didekompresi, dengan menyebut formatnya:
+
+% 2 1 0 1660b8ca48acbfd00bcbf091e4643bdf
+
+% 0 1 0 1a4504bd7f6df758079ba66a71070bbe
+
+% 0 1 0 1247b372d87d7d7700817404422a587b
+
+% 0 1 0 1a3098c6eb0a964506bc64b52108f06f
+
+% 1 1 0 12a27ec58f97cfba082c76e7f40b5ccc
+
+% 3 1 0 1352e3463f6f40590d9f96e95902150e
+
+% 4 1 0 0eb6b0cd3a539a6c1ef2dd81b4cfab1b
+
+% 5 1 0 1b89bd67302681b30c61571101b077cc
+
+% 0 1 0 0fe98423cb2f5794196311ad0660d50b
+
+% 0 1 0 0e8f9fd8a44497fc1869f8d5f7890e8a
+
+% 0 1 0 0d52d5bf7cd962770acdd59e29d31901
+
+% 1 1 0 0820ec1bd83bc9850b2c3e2a2a035848
+
+@ 0 1 0 19a03ea96cbef7b91c16287ec7c9454d
++ ### Mengompresi sebuah stream
+
+@ 0 2 0 1b56fcbaf0e7f26610e7b13f059b5e41
++ Nama-nama yang sama dapat dilekatkan pada stream, dan di sana menjadi tahap-tahap dari sebuah
++ pipeline. Data diubah sambil mengalir, dan tidak ada yang lebih besar daripada buffer pipeline
++ yang ditahan.
+
+@ 0 3 0 0540c12b3e4b78651b78ac4e19dc039a
++ Menulis [berkas](filesystem.md) terkompresi, lalu membacanya kembali, cukup dengan menempatkan
++ kompresor dan dekompresor di kedua sisi disk. `pump` mengantarkan stream terkompresi ke dalam
++ asupan berkas:
+
+% 2 1 0 02014a0c71a18574151fd444390d4959
+
+% 0 1 0 1f8ced20858dc90d10be2e346d15aee1
+
+% 1 1 0 1ba4c7cb7544bfd613c33004095a9d73
+
+% 0 1 0 1d8ee663c59c4fa2062bbef5eaf41704
+
+% 0 1 0 192f76a6c5156586131e417dd782493b
+
+% 0 1 0 0739bdcf01f910dc0d486b3e5f3b91e1
+
+% 0 1 0 145ca9036ac1a43609990c2bf5c3072f
+
+% 0 1 0 13a2f81b0658bac80352dd964173bef9
+
+% 0 1 0 01b5504ec94587e508889ab2a808484a
+
+% 0 1 0 145d57756963287c19f15dc5e3b82724
+
+% 1 1 0 0f0bd8aa513b0ead1412591f721568ea
+
+@ 0 2 0 029898b61fbf36fc139400d817c68cce
++ Bentuk nilai utuh dan bentuk streaming dapat saling beroperasi dengan bebas. Nilai yang
++ dikompresi secara utuh dapat didekompresi melalui stream, dan keluaran sebuah stream dapat
++ didekompresi sebagai nilai.
+
+@ 0 1 0 16111c0ac1876f6509202b458643a3bf
++ ### Format-format
+
+@ 0 1 0 1dff2d64fa35601a05f4f9bda04a58f6
++ Tujuh format disediakan, dalam empat keluarga:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+% 0 1 0 1f44cd52edfe79f606866f1b941ba69c
+
+@ 0 1 0 139f14232e4a474b1bac30e8eca740a0
++ column  Algoritme
+
+% 0 1 0 0cabe252a17e29051824037f03240926
+
+@ 0 8 0 1d5d2e45d3b4d35e0c5003864b221ce9
++ column  Dibawa oleh
++ row  `Deflate`  DEFLATE  tidak ada  entri ZIP
++ row  `Zlib`  DEFLATE  header dua byte dan checksum  chunk PNG, pengodean HTTP `deflate`
++ row  `Gzip`  DEFLATE  header, timestamp, dan CRC  berkas `*.gz`, pengodean konten HTTP
++ row  `Brotli`  Brotli  format stream Brotli  pengodean konten HTTP
++ row  `Xz`  LZMA2  kontainer `*.xz`, dengan pemeriksaan CRC-64  berkas `*.xz`
++ row  `Lzma2`  LZMA2  tidak ada
++ row  `Lzw`  LZW  tidak ada  stream TIFF dan PDF
+
+% 1 1 0 161d17b1aa5416500607ddf9d9f2bd05
+
+% 0 1 0 1e565ffb9f3c318500965a1da2d880f7
+
+@ 0 3 0 084a6b73c9e604111943a53a912d8c0f
++ `Deflate` adalah algoritme mentahnya. `Zlib` menambahkan header dua byte dan checksum. `Gzip`
++ menambahkan header, timestamp, dan CRC yang dibawa berkas `*.gz`. Inilah format-format pengodean
++ konten HTTP, entri ZIP, dan chunk PNG, dan ketiganya adalah yang tercepat di antara semuanya.
+
+% 0 1 0 16193c4295c427191b505a1574cc9e5e
+
+@ 0 5 0 1c697806f61cb3511308b91857a9cb0f
++ `Brotli` mengompresi ke ukuran yang lebih kecil daripada DEFLATE, dengan kecepatan yang
++ sebanding, dan merupakan pengodean konten web modern. Kedua arahnya membutuhkan nilai utuh
++ sebelum menghasilkan keluaran apa pun. Dekoder membutuhkannya karena rujukan mundur dapat
++ menjangkau seluruh jendela, dan enkoder karena ia memilih framing-nya berdasarkan panjang total.
++ Karena itu, tahap Brotli melakukan buffering, sedangkan tahap DEFLATE tidak.
+
+@ 0 5 0 03c1b8b5c048656c1b7237832e26d931
++ Brotli juga dapat mengodekan sebuah nilai *relatif terhadap* nilai lain yang sudah dimiliki
++ penerima. `continuation` adalah ekor stream Brotli yang jendelanya sudah diisi dengan sebuah
++ basis sebelumnya. Ia hanya membawa blok-blok nilai yang baru, tanpa header stream, dan rujukan
++ mundurnya menjangkau ke dalam basis. Karena itu, penerus yang berbeda dari pendahulunya hanya
++ dengan beberapa suntingan hanya memakan beberapa byte:
+
+% 2 1 0 0b3359bc4f28079e13480ee47c0270c0
+
+% 0 1 0 0a673c2e4fbcf08a1645d6c96583a61f
+
+% 0 1 0 04d5e069b01b429e1b8033570cba56b9
+
+% 0 1 0 109278265456b8c91a3001a5d6a35aa3
+
+% 1 1 0 0b1fc35f066c1be109b9fbec8aa61e82
+
+@ 0 3 0 175594fc752f5dcc0a43ddeeabc159f8
++ Penerima membangun kembali jendela dari salinan basisnya sendiri, dengan `prefix`, lalu
++ mendekode prefiks dan kelanjutannya sebagai satu stream. Yang keluar adalah basisnya, diikuti
++ oleh penerusnya:
+
+% 2 1 0 1836599219ca0e851489015fe7809a3a
+
+% 0 1 0 1de798bb9044bd68114a9a49df2b0b78
+
+% 1 1 0 1cb5052fa2b91480187326dc49d6b1f0
+
+% 3 1 0 0c58f57f64c327a91eacbebaa82fd617
+
+% 4 1 0 164806e88a7748a11035818f52a23350
+
+% 5 1 0 15917ef2de0d57151baab37f115c34da
+
+% 0 1 0 1970669b1b42641f0232eefcad6d4140
+
+% 0 1 0 191bfac8225dc5e807aa8463d712da90
+
+% 0 1 0 00373caad3e2c1d00fce5b7fc1f26aa4
+
+% 1 1 0 0f170e00e72e921500cb690bc491cf96
+
+@ 0 4 0 158d130cbf1a79de0027c074bf2087ef
++ Byte-byte sebuah `prefix` ditetapkan oleh RFC 7932, bersama dengan parameter jendela dan blok.
++ Kedua metode menerima ukuran jendela sebagai WBITS, dari 10 hingga 24, dan `prefix` menerima
++ panjang maksimum blok yang tidak terkompresi. Nilai bawaannya adalah `Brotli.Window` dan
++ `Brotli.Block`, yang terbesar yang diizinkan format. Kedua sisi harus memakai nilai yang sama.
+
+@ 0 1 0 097ec8db0789a6ea03e09e73e71f43d5
++ #### XZ dan LZMA2
+
+@ 0 3 0 0cdad6cdefacff6308884546a26c4d4d
++ `Xz` adalah codec dengan rasio tertinggi. Ia adalah LZMA2 di dalam kontainer `*.xz`, dengan
++ pemeriksaan CRC-64, dan sesuai dengan apa yang dihasilkan perkakas baris perintah `xz`. `Lzma2`
++ adalah codec yang sama tanpa framing kontainer, dan hubungannya dengan `Xz` sama seperti
++ hubungan `Deflate` dengan `Gzip`.
+
+@ 0 2 0 185198bcb7d2395b1a6ac31f8820d2b1
++ Keduanya secara bawaan memakai prasetel 6. Prasetel 0 hingga 3 mengutamakan kecepatan, dan 4
++ hingga 9 mengutamakan rasio. Prasetel eksplisit dipilih dengan `Xz.compress(stream, preset)`
++ atau `Xz.compressor(preset)`.
+
+% 0 1 0 1efd613d9971cf001db9e157f03766a4
+
+@ 0 5 0 0f1acac01931f94a01ea4543f5ec22a1
++ `Lzw` adalah kompresi stream TIFF dan PDF. JDK sama sekali tidak menawarkan implementasinya,
++ sehingga implementasi ini ditulis dari spesifikasi. Parameter `earlyChange`-nya membuat kedua
++ sisi memperlebar kodenya satu entri tabel lebih awal. Parameter ini aktif secara bawaan, sesuai
++ dengan apa yang dihasilkan TIFF, PDF, dan setiap enkoder yang dikenal. `Lzw.compressor` dan
++ `Lzw.decompressor` yang diparameterisasi melayani format yang menyatakannya secara eksplisit.
+
+@ 0 1 0 1f2c2bee72c28670092908578d50e503
++ ### Di mana kompresi muncul
+
+@ 0 1 0 18bc3c2a7bb001221b556541c48a321d
++ Kompresi jarang dipakai sendirian:
+
+@ 0 5 0 0d069861d0b43aaf1fbb6129729a5fad
++ - [Arsip](archives.md) menyimpan entrinya dalam keadaan terkompresi, dan arsip tar berpindah
++   dalam keadaan terkompresi.
++ - Body [HTTP](http-client.md) dikodekan dengannya dalam transmisi.
++ - Layer image [kontainer](docker.md) dikompresi, dan dialamatkan dengan
++   [digest](hashing.md#hashing-a-stream)-nya.
++ - Stream konten [PDF](pdf.md) disimpan dalam keadaan terkompresi.
+
+@ 0 2 0 183088f9737a68c514993cbe99e2b6a3
++ Dalam setiap kasus formatnya adalah salah satu tipe yang disebut di sini, sehingga sebuah layer,
++ entri, atau body didekompresi dengan operasi yang dijelaskan di atas.

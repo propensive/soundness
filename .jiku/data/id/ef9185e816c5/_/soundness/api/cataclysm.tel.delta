@@ -1,0 +1,136 @@
+jiku 2 language
+
+@ 0 1 0 103824356dd531aa090b1ccd3d5abc40
++     entry .Reason   alasan CSS tidak valid: sepuluh jenis kesalahan, masing-masing bernomor
+
+@ 0 1 0 00d2fb736573525c1462c169294409fb
++           Sebuah `Reason` adalah `Clarification` dengan `#number`, yang menjadi subkode galat:
+
+@ 0 1 0 1345781c2bcc687705f1866a368a7e9d
++           row  `EmptySelector`  5  _a selector was expected but none was found_  rule tanpa apa pun sebelum `{`-nya
+
+@ 0 3 0 0436cee7d69ba8a90b6237e8e9e2cf12
++           row  `UnsupportedValue(property, types)`  8  _the value of `property` uses an unsupported type_  tata bahasa properti menggunakan tipe nilai yang tidak diimplementasikan matcher, yang dicantumkan dalam `types`
++           row  `InvalidName(name)`  9  _`name` is not a valid CSS identifier_  sebuah class atau id
++           row  `UnknownDescriptor(rule, name)`  10  _`name` is not a recognized descriptor of the @`rule` rule_  deklarasi di dalam blok at-rule seperti `@font-face`
+
+@ 0 6 0 1cee0f3071fca5d014d2ac12d14ccdc7
++       entry .communicable   merender setiap alasan sebagai pesannya
++       entry #number   nomor alasan, 1 hingga 10, yang merupakan subkode galat
++     entry #reason   apa yang salah
++     entry #line   baris tempat kesalahan, sebagai `Ordinal`
++     entry #column   kolom tempat kesalahan, sebagai `Ordinal`
++   entry .Errors   setiap `Css.Error` yang ditemukan saat membaca stylesheet, dimunculkan sekali
+
+@ 0 5 0 1c95e5dd62a786c41f96d0ab96443b70
++         _the CSS contained `n` errors_. Dimunculkan oleh `read[Css]` (`Css.aggregable`) setelah
++         seluruh stylesheet diurai, dengan setiap kesalahan dimuat dalam `#errors` sesuai urutan
++         dokumen, sehingga stylesheet dengan beberapa deklarasi yang buruk melaporkan semuanya
++         sekaligus. Tipe ini jamak karena melaporkan satu kesalahan setiap kali dari dokumen yang
++         memiliki beberapa kesalahan adalah bentuk yang keliru untuk linter atau langkah build.
+
+@ 0 4 0 01fac1821cb5ab43154e46b80ef9df22
++         Topik instans buatan pengguna harus salah satu yang disebut tata bahasa properti:
++         `"length"`, `"color"`, `"percentage"`, `"number"`, `"integer"`, `"time"`, `"angle"`,
++         atau `"flex"` diuji terhadap tata bahasa; topik lain apa pun diterima tanpa pemeriksaan.
+
+@ 0 38 0 15177b5972e74eeb18897d1f690c0e42
++     entry .pixels   kuantitas `Pixels` sebagai `<length>`: `4px`
++     entry .ems   kuantitas `Ems` (milik quantitative) sebagai `<length>`: `2em`
++     entry .rems   kuantitas `Rems` sebagai `<length>`: `2rem`
++     entry .exs   kuantitas `Exs` sebagai `<length>`: `1ex`
++     entry .chs   kuantitas `Chs` sebagai `<length>`: `40ch`
++     entry .vws   kuantitas `ViewportWidths` sebagai `<length>`: `100vw`
++     entry .vhs   kuantitas `ViewportHeights` sebagai `<length>`: `100vh`
++     entry .vmins   kuantitas `ViewportMins` sebagai `<length>`: `50vmin`
++     entry .vmaxes   kuantitas `ViewportMaxes` sebagai `<length>`: `50vmax`
++     entry .metres   panjang fisik apa pun (kuantitas `Metres`) sebagai `<length>`, dalam `mm`
++         Kuantitas `Distance` — ditulis sebagai `3.0*Cm`, `10.0*Mm`, `1.0*Metre`, atau panjang
++         quantitative apa pun — dirender dalam milimeter, karena CSS membaca `cm`, `mm`, dan `m`
++         sama baiknya: `3.0*Cm` adalah `30mm`. Inci, poin, dan pica mempertahankan satuannya
++         sendiri.
++     entry .inches   kuantitas `Inches` sebagai `<length>`: `1in`
++     entry .points   kuantitas `Points` sebagai `<length>`: `12pt`
++     entry .picas   kuantitas `Picas` sebagai `<length>`: `1pc`
++     entry .percents   kuantitas `Percents` sebagai `<percentage>`: `50%`
++     entry .chromatic   warna apa pun yang memiliki instans `Chromatic` sebagai `<color>`, dirender sebagai hex
++         Mencakup `Chroma` milik anticipation dan setiap bentuk warna iridescence (`Srgb`, `Hsl`,
++         `Cielab`, …, dan literal `rgb"#3344ff"`) melalui instans `Color.chromatic`-nya,
++         masing-masing dirender sebagai triplet hex enam digit dari kanal merah, hijau, dan
++         birunya, yang dibatasi ke 0–255. Instans dicari untuk supertipe apa pun dari warna itu,
++         sehingga kelas warna yang memperoleh `Chromatic`-nya dari bentuknya tetap ditemukan
++         ketika `Css.Style(…)` meminta tipe persis nilai tersebut.
++     entry .seconds   waktu apa pun (kuantitas `Seconds`) sebagai `<time>`, dalam `ms`
++         `200.0*Ms` adalah `200ms`; `1.5*S` adalah `1500ms`.
++     entry .degrees   kuantitas `Degrees` sebagai `<angle>`: `90deg`
++     entry .radians   kuantitas `Radians` sebagai `<angle>`: `1rad`
++     entry .turns   kuantitas `Turns` sebagai `<angle>`: `0.5turn`
++     entry .flexes   kuantitas `Flexes` sebagai `<flex>`: `2fr`
++     entry .integer   sebuah `Int` sebagai `<integer>`
++     entry .decimal   sebuah `Double` sebagai `<number>`, tanpa `.0` yang berlebihan
++     entry .keyword   sebuah `Css.Keyword` sebagai ejaan CSS-nya, valid untuk setiap properti
++         Topiknya adalah `"*"`, yang diterima pemeriksaan properti untuk properti apa pun yang
++         dikenal.
++     entry .colorKeyword   sebuah `Css.ColorKeyword` sebagai `transparent` atau `currentcolor`
++     entry #value   merender nilai native sebagai teks CSS
++   entry #rules   node-node stylesheet, secara berurutan
++   entry .Syntax   tata bahasa nilai sebuah properti, dalam sintaks definisi nilai CSS, sebagai pohon
+
+@ 0 4 0 037f8d752d8e36460da8f47202fd71fc
++         Bentuk terurai dari string sintaks definisi nilai seperti `<line-width> ||
++         <line-style> || <color>` — notasi yang digunakan untuk mendeskripsikan nilai yang
++         diizinkan setiap properti dalam dataset MDN — yang menjadi acuan `Css.Syntax.Matcher`
++         untuk mencocokkan nilai konkret. `PropertyDef#grammar` adalah `Css.Syntax` sebuah
++         properti.
+
+@ 0 2 0 02aa6566c5711204046e89dcb59441fb
++         Tipe ini berada di bawah `Css`, bukan di tingkat atas, agar tidak bentrok dengan
++         `Syntax` milik stenography dalam payung.
+
+@ 0 1 0 10aaf54c52c3fe0b0d316f1cd65e1109
++     entry .Matcher   memeriksa nilai properti terhadap tata bahasanya: valid, tidak valid, atau tidak didukung
+
+@ 0 11 0 056f5650113d0cc31af4bbf5dd39411f
++           `Css.Syntax.Matcher.check(property, value)` men-tokenisasi nilai (`ValueToken`) dan
++           mencocokkannya, dengan backtracking, terhadap `Css.Syntax` milik properti, sambil
++           me-resolve `<type>` gabungan dari dataset MDN `syntaxes.json` dan mencocokkan
++           primitif daun — `<length>`, `<percentage>`, `<number>`, `<integer>`, `<angle>`,
++           `<time>`, `<resolution>`, `<frequency>`, `<flex>`, `<ratio>`, `<string>`, `<url>`,
++           `<hex-color>`, tipe-tipe identifier — pada tingkat token. Hasilnya adalah `Outcome`:
++           `Valid`, `Invalid`, atau `Unsupported(types)` ketika tata bahasa mencapai tipe yang
++           tidak diimplementasikan matcher, baik sebagai gabungan maupun sebagai primitif,
++           sehingga sudut tata bahasa yang belum diimplementasikan dilaporkan alih-alih diam-diam
++           diloloskan atau digagalkan. Inilah pemeriksaan yang diterapkan `read[Css]`, `css"…"`,
++           dan `Css.Style(…)` pada setiap deklarasi.
+
+@ 0 1 0 149d2567dd24c50e02387fde71dee163
++ entry .SyntaxMatching   trait yang memuat `Css.Syntax.Matcher.check`
+
+% 1 1 0 11404277c923a1900ed4fa47e53f37fb
+
+@ 0 1 0 15a0a0021e50426100f5c798f9730d18
++       `object Matcher extends SyntaxMatching`, sehingga `check` dijangkau melaluinya, sebagai
+
+% 0 1 0 0e5406930c31b54001c9d097474150af
+
+@ 0 5 0 1faf72e6fe088cd01a48ddf10a68931c
++   entry #check   sebuah nilai terhadap tata bahasa properti, atau langsung terhadap `Css.Syntax`
++       Dua overload: `check(property: PropertyDef, value)` menggunakan tata bahasa terurai
++       milik properti, dan `check(grammar: Css.Syntax, value)` tata bahasa apa pun. Keduanya
++       memerlukan `Tactic[Css.Error]`, yang hanya dimunculkan ketika teks nilai tidak dapat
++       ditokenisasi (string yang tidak ditutup).
+
+@ 0 2 0 13d4c41cee9c4f7a1cd571bf767e3a22
++       Properti kustom (`--name`) valid tanpa definisi dan menjadi tanggung jawab pemanggil:
++       `of` mengembalikan `Unset` untuk properti tersebut.
+
+@ 0 9 0 0f6b192ddb5b9646140987a0b248e2c4
++   entry .list   setiap properti yang dikenal, dalam urutan dataset
++   entry .all   setiap properti yang dikenal, berkunci nama dalam sebuah `Dictionary`
++   entry .descriptors   setiap descriptor at-rule yang dikenal, berkunci `rule/descriptor` dalam sebuah `Dictionary`
++   entry .descriptor   definisi descriptor sebuah at-rule, seperti `src` dalam `font-face`, atau `Unset`
++   entry .descriptive   apakah sebuah at-rule termasuk yang bloknya memuat descriptor yang didefinisikan dataset
++   entry .of   definisi properti bernama, atau `Unset` jika bukan properti yang dikenal
++   entry #name   nama properti, dalam kebab-case
++   entry #syntax   tata bahasa nilai sebagaimana ditulis dataset, `<length> | auto`
++   entry #grammar   tata bahasa nilai yang diurai menjadi `Css.Syntax`, dihitung pada penggunaan pertama

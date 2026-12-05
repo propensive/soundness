@@ -1,0 +1,119 @@
+jiku 2 language
+
+@ 0 9 0 15d52e1ac413693011e6ac12352d2d4a
++     Emulator ini mengimplementasikan kosakata yang dipakai program dan shell sungguhan:
++     pengalamatan dan perpindahan kursor, penghapusan, penyisipan dan penghapusan karakter dan
++     baris, region gulir, pemberian gaya `SGR` dengan palet enam belas warna, kubus 256 warna
++     dan warna 24-bit, layar alternatif, visibilitas kursor, mode fokus dan bracketed paste,
++     judul jendela dan hyperlink `OSC 8`, serta laporan perangkat yang mungkin diminta program.
++     Unicode ditangani per kluster grafem: karakter lebar menempati dua sel, dan tanda kombinasi
++     bergabung dengan sel di sebelah kirinya. Sequence yang tidak memengaruhi apa pun yang
++     ditampilkan layar — mode keypad, penetapan set karakter, negosiasi protokol papan ketik,
++     notifikasi shell — diterima dan diabaikan; sequence yang tidak dapat dipahami emulator
++     memunculkan `Pty.Error`.
+
+@ 0 8 0 1ae789e94d38974b0ba53cbe5158be3c
++         Galat `↯/s.132.1`: _an ANSI escape code could not be handled because `reason`_, dengan
++         alasan berupa `Pty.Error.Reason`. Dimunculkan oleh `Pty#consume` (dan `Pty.stream`)
++         untuk escape sequence yang tidak dikenalinya atau yang parameternya tidak valid,
++         sehingga tes mendapati bahwa sebuah program memancarkan sequence yang rusak, alih-alih
++         terminal sungguhan diam-diam mengacaukannya. Sebagian besar kesalahan dimunculkan dan
++         penelusuran berlanjut, sehingga di bawah strategi akumulatif sisa input tetap
++         ditafsirkan; parameter `SGR` yang tidak valid, parameter non-numerik, atau nomor warna
++         di luar rentang akan membatalkan.
++     entry .Reason   kesalahan dalam escape sequence yang tidak dapat ditafsirkan sebuah `Pty`
+
+@ 0 5 0 1861cc12b7fe74ee0e615852aba8724c
++           row  `BadColor(n)`  4  _`n` is not a valid color number_  indeks 256 warna di luar 0 hingga 255
++           row  `BadOscParameter(parameter)`  5  _`parameter` is not a recognized OSC parameter_  bukan judul, hyperlink, atau salah satu notifikasi shell yang diabaikan
++           row  `BadCsiCommand(param, char)`  6  _`char` (with parameter `param`) is not a valid CSI command_  karakter akhir yang tidak diimplementasikan emulator
++           row  `BadCsiEscape(char)`  7  _`char` is not valid in a CSI escape sequence_  byte yang tidak boleh muncul di dalam control sequence
++           row  `BadFeEscape(char)`  8  _`char` is not a valid Fe escape_  `ESC` yang diikuti karakter yang tidak mengawali sequence mana pun yang dikenal
+
+@ 0 1 0 06265d32a5d867800a8839c85962c0d2
++ entry .Style   tampilan sebuah sel: delapan flag atribut, dua warna, dan apakah setiap warna adalah bawaan
+
+@ 0 5 0 1f2c7dbc8a2a121a0c5b44da3296e275
++       `Style` adalah tipe opaque atas `Long`, dideklarasikan di `yossarian.internal` dan
++       diekspor di sini, dibaca dengan metode ekstensi: `bold`, `faint`, `italic`, `underline`,
++       `blink`, `reverse`, `conceal` dan `strike` adalah flag-nya, `foreground` dan `background`
++       adalah warnanya sebagai `Chroma`, dan `defaultForeground` serta `defaultBackground`
++       menyatakan apakah setiap warna adalah bawaan terminal itu sendiri alih-alih warna yang
++       dipilih output.
+
+@ 0 5 0 04a69190b0d364b51c7420eb1b7dcd1f
++       Perbedaan ini penting bagi perender. Sel yang baru, dan sel yang ditulis setelah `SGR 0`,
++       `SGR 39` atau `SGR 49`, memiliki warna bawaan: `Chroma` hanyalah apa yang ditampilkan
++       emulator ini untuknya (putih di atas hitam), dan perender yang menggambar layar dengan
++       temanya sendiri boleh memakai warnanya sendiri. Warna apa pun yang diatur output secara
++       eksplisit menghapus flag itu, bahkan warna yang sama dengan chroma bawaan.
+
+@ 0 5 0 1ba11c65ad3de138117c539ea56c9204
++       `SGR 30`–`37` dan `40`–`47` memilih dari palet enam belas warna, `90`–`97` dan
++       `100`–`107` dari separuh terangnya, `38;5;n` dan `48;5;n` dari palet 256 warna (enam belas
++       warna itu, kubus 6×6×6, dan gradasi abu-abu 24 langkah), dan `38;2;r;g;b` serta
++       `48;2;r;g;b` warna 24-bit apa pun. Perubahan gaya memengaruhi sel yang ditulis sesudahnya,
++       bukan sel yang sudah ada di layar, seperti pada terminal.
+
+@ 0 2 0 0ea02f650341561b19790d4b04469f20
++       Sebuah gaya diperiksa secara ringkas sebagai flag-nya (setiap nama diawali `!` bila
++       nonaktif) dan kedua warnanya, sebagai `[Bo !F !I … DF DB … …]`.
+
+@ 0 4 0 0c12c0bda19dcb0c0db3c4dd6123aee4
++         Tipe opaque `Style = Long`. Halamannya di bawah paket `yossarian` memuat penjelasan
++         lengkapnya; anggota-anggotanya, yang mengodekan dan mendekode bit-bitnya, ada di sini.
++     entry .apply   gaya bawaan: putih di atas hitam, dengan kedua warna ditandai sebagai bawaan
++     entry .Bits   membaca dan menulis satu field warna 24-bit dari sebuah gaya
+
+@ 0 9 0 1acf50b745e7b373125d7dd274e678c6
++           Sebuah warna menempati 24 bit dari `Long` pada sebuah offset; `Foreground` dan
++           `Background` adalah kedua instansnya.
++       entry #apply    warna yang tersimpan dalam field sebuah gaya, sebagai `Chroma`
++       entry #update   salinan gaya dengan field yang diatur ke sebuah warna: `Style.Foreground(style) = chroma`
++     entry .Foreground   field warna latar depan dari sebuah gaya
++     entry .Background   field warna latar belakang dari sebuah gaya
++     entry .chromaInspectable   menampilkan `Chroma` berdasarkan bilangan bulatnya yang di-pack, untuk pemeriksaan sebuah gaya
++     entry .inspectable   menampilkan gaya sebagai flag dan warnanya: `[Bo !F … DF DB fg bg]`
++     entry .Bit   satu flag sebuah gaya: sebuah atribut, atau apakah sebuah warna adalah bawaan terminal
+
+@ 0 9 0 11b84d3a46498c621ce1b2f74f1cf044
++           Flag atribut `Bold`, `Faint`, `Italic`, `Strike`, `Blink`, `Underline`, `Conceal` dan
++           `Reverse`, serta `DefaultForeground` dan `DefaultBackground`, yang diatur selama sebuah
++           warna adalah bawaan terminal (saat reset, dan setelah `SGR 39` atau `49`) dan dihapus
++           oleh warna apa pun yang diatur output. Sebuah flag membaca gaya dengan
++           `Bit.Bold(style)` dan menulisnya dengan `Bit.Bold(style) = true`.
++       entry #bit      posisi bit flag itu dalam `Long` milik gaya
++       entry #apply    apakah flag itu diatur dalam sebuah gaya
++       entry #update   salinan gaya dengan flag yang diatur atau dihapus
++   entry .Screen   kisi sel bergaya; lihat `yossarian.Screen`
+
+@ 0 28 0 10664a7d8251d90e1f932308b1d9c6d3
++     entry #styles    salinan beku dari gaya setiap sel, dibaca baris demi baris
++     entry #scroll    menggeser baris-baris layar, atau baris sebuah region, ke atas sejumlah baris, atau ke bawah bila negatif
++         `scroll(n)` menggulir seluruh layar dan `scroll(n, top, bottom)` menggulir baris dari
++         `top` hingga `bottom` secara inklusif; baris yang terbuka diisi dengan sel kosong.
++         Operasi ini mengubah layar di tempat. Baris yang tergulir keluar dibuang: tidak ada
++         scrollback.
++     entry #set       menulis grafem, gaya, dan hyperlink ke sebuah sel, di tempat
++         Dialamatkan dengan kolom dan baris, atau dengan indeks sel; layar diubah di tempat.
++     entry #copy      salinan layar yang independen, yang tidak terpengaruh oleh penulisan berikutnya pada salah satunya
++   entry .bold                apakah sebuah gaya tebal, diatur oleh `SGR 1` dan dihapus oleh `SGR 21` atau `22`
++   entry .italic              apakah sebuah gaya miring, diatur oleh `SGR 3` dan dihapus oleh `SGR 23`
++   entry .blink               apakah sebuah gaya berkedip, diatur oleh `SGR 5` dan dihapus oleh `SGR 25`
++   entry .faint               apakah sebuah gaya redup, diatur oleh `SGR 2` dan dihapus oleh `SGR 22`
++   entry .conceal             apakah sebuah gaya tersembunyi, diatur oleh `SGR 8` dan dihapus oleh `SGR 28`
++   entry .strike              apakah sebuah gaya dicoret, diatur oleh `SGR 9` dan dihapus oleh `SGR 29`
++   entry .underline           apakah sebuah gaya bergaris bawah, diatur oleh `SGR 4` dan dihapus oleh `SGR 24`
++   entry .reverse             apakah sebuah gaya menukar warnanya, diatur oleh `SGR 7` dan dihapus oleh `SGR 27`
++   entry .foreground          warna latar depan sebuah gaya, sebagai `Chroma`
++       Bila `defaultForeground` bernilai true, ini hanyalah warna yang ditampilkan emulator ini
++       untuk bawaan terminal (putih), dan perender boleh menggantinya dengan warnanya sendiri.
++   entry .background          warna latar belakang sebuah gaya, sebagai `Chroma`
++       Bila `defaultBackground` bernilai true, ini hanyalah warna yang ditampilkan emulator ini
++       untuk bawaan terminal (hitam), dan perender boleh menggantinya dengan warnanya sendiri.
++   entry .defaultForeground   apakah latar depan sebuah gaya adalah bawaan terminal alih-alih warna yang diatur output
++       True untuk sel baru dan setelah `SGR 0` atau `SGR 39`; false setelah warna latar depan apa
++       pun diatur, bahkan yang sama dengan chroma bawaan.
++   entry .defaultBackground   apakah latar belakang sebuah gaya adalah bawaan terminal alih-alih warna yang diatur output
++       True untuk sel baru dan setelah `SGR 0` atau `SGR 49`; false setelah warna latar belakang
++       apa pun diatur, bahkan yang sama dengan chroma bawaan.

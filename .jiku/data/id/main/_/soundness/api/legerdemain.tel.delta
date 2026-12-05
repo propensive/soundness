@@ -1,0 +1,79 @@
+jiku 2 language
+
+@ 0 1 0 09d5bcdaf6c5b0f100ed108c644f2b17
++ info   formulir HTML yang diturunkan dari tipe data, dan `Query` berpengodean formulir yang menjadi sumber dekode kirimannya
+
+@ 0 5 0 13046717bd2fac211ac0fb7f32d30cc5
++     _Legerdemain_ memperlakukan formulir HTML sebagai antarmuka pengguna bagi sebuah tipe data.
++     Sebuah case class menghasilkan formulir — satu widget berlabel per field, dipilih menurut
++     tipe field tersebut, dengan case class bersarang sebagai fieldset bersarang — dan sebuah
++     kiriman, yaitu `Query` berisi pasangan kunci–nilai, didekode kembali menjadi case class
++     tersebut, dengan setiap kegagalan menunjuk ke field penyebabnya. Tipe tersebut menjadi
++     satu-satunya sumber kebenaran bagi kedua bagian, sehingga formulir tidak dapat menyimpang
++     dari data yang dikumpulkannya.
+
+@ 0 4 0 0a1094270caa6c26106c1ffdf4dddf80
++     Setiap field diberi label dari namanya, dipecah pada huruf kapitalnya dan diawali huruf
++     kapital (`firstName` menjadi _First name_), dan case class bersarang menjadi sebuah
++     `<fieldset>` dengan label field tersebut sebagai legendanya. Widget sebuah field dinamai
++     menurut path bertitiknya, `speaker.name`, yang merupakan kunci tempat nilainya dikirimkan.
+
+@ 0 7 0 0e3b57223ad3bd4c1abf9aea3d752758
++   entry .postFormulation   formulir polos tanpa gaya yang mengirim (post) kembali ke URL-nya sendiri
++       Formulirnya adalah `<form action="." method="post">` yang memuat baris-baris dan sebuah
++       tombol kirim berlabel teks `submit`, atau _Submit_ jika teks itu `Unset`. Setiap baris
++       adalah sebuah `<div>` yang memuat `<p class="alert">` berisi pesan validasi field tersebut,
++       jika ada, sebuah `<label>` yang membungkus legenda dan widget, serta
++       `<span class="required">*</span>`, sehingga sebuah stylesheet dapat memberi gaya pada
++       peringatan dan penandanya. Penanda tersebut saat ini ditampilkan pada setiap baris, baik
++       field-nya wajib maupun tidak.
+
+@ 0 1 0 01ac58c56ed683560e861eaa5409b21b
++ entry .Formulation   cara sebuah formulir, dan setiap baris berlabelnya, dibingkai dalam HTML
+
+@ 0 2 0 19006d0bc39a579111b931bd736ba879
++   entry #form      membungkus baris-baris formulir dan tombol kirimnya, berlabel teks tersebut atau label bawaan
++   entry #element   membingkai satu widget beserta legendanya, pesan validasinya, dan apakah field-nya wajib
+
+@ 0 8 0 1560f075e78b02001747968495ac086f
++   entry .elicitable   baris sebuah field tunggal: widget `Elicitable`-nya, ditampilkan dan dibingkai beserta pesannya
++       Membuat widget untuk nilai tersebut dengan nama bertitik, legenda, dan nilai kiriman field
++       itu, menampilkannya, dan membingkainya dengan `element` milik formulation.
++   entry .conjunction   menurunkan baris-baris sebuah case class: sebuah fieldset berisi baris-baris setiap field
++       Derivasi yang digunakan `Formulaic` untuk produk. Legenda setiap field adalah namanya yang
++       dipecah pada huruf kapital dan diawali huruf kapital, dan pointer-nya memperpanjang
++       pointer induknya dengan nama field tersebut.
++   entry #fields   baris-baris formulir untuk sebuah nilai, berdasarkan pointer, legenda, kueri kiriman, validasi, dan formulation-nya
+
+@ 0 10 0 1c75bf19ab7b624b096cb39866c9adea
++   entry .boolean      menyunting `Boolean` dengan `Checkbox`, dimasukkan sebagai `on` ketika benar dan kosong ketika salah
++   entry .enumerable   menyunting tipe `Enumerable` dengan `Combobox` berisi nama-nama nilainya
++       Setiap nilai dimasukkan melalui namanya, sebagaimana `Enumerable` menamainya, dan daftar
++       combobox menawarkan semuanya.
++   entry .reference    menyunting `Reference` ke entitas tersimpan dengan `Dropdown` berisi semua entitas sejenis
++       Membutuhkan entitas tersebut bersifat `Listable`, `Showable` dan `Referenceable`, dan
++       operand referensinya bersifat `Encodable in Text`: setiap entitas tersimpan dienumerasi,
++       setiap opsi diberi kunci berupa referensinya yang dikodekan dan diberi label berupa `show`
++       entitas tersebut.
++   entry #input    teks yang digunakan untuk memasukkan atau mengirimkan nilai bertipe ini
++   entry #widget   widget untuk sebuah field, dari nama, legenda, dan teks terkininya
+
+@ 0 1 0 0e253dcacc73e3ab123560f8b984bd37
++ entry .Dropdown   pilihan dari daftar tetap berisi opsi berlabel, widget untuk referensi tersimpan
+
+@ 0 7 0 1c95cd8ed0eff248019db1bb79fd24eb
++       Ditampilkan sebagai satu `<label>` per opsi yang membungkus `<input type="radio">`. Tidak ada
++       `Elicitable` standar yang menghasilkannya; tipe yang seharusnya dipilih dengan tombol radio
++       membutuhkan given `Elicitable` yang `Operand`-nya adalah `RadioGroup`.
++   entry .renderable   menampilkan grup radio sebagai satu tombol radio berlabel per opsi
++   entry #name      nama tempat setiap tombol dalam grup dikirimkan
++   entry #options   opsi-opsinya, masing-masing dengan kunci, nilai yang dikirimkan, dan label
++   entry #value     nilai yang sedang dipilih
+
+@ 0 5 0 0c6d5cf29da165a30864a361a479b4f3
++       `"name" is Parametric to Result` menyatakan bahwa parameter kueri `name` memuat nilai
++       bertipe `Result`. Ini adalah bukti yang dibutuhkan accessor dinamis `Query` —
++       `query.name`, `query.name = value` dan `Query.make(name = value)` — sehingga sebuah
++       parameter dibaca dan ditulis pada tipe yang tetap, yang diperiksa saat kode dikompilasi.
++       Ia tidak membawa perilaku apa pun, sehingga given-nya ditulis sebagai placeholder yang
++       di-erase:

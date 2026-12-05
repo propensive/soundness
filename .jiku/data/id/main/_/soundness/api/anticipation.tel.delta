@@ -1,0 +1,154 @@
+jiku 2 language
+
+@ 0 3 0 0654de8e208a755813e6a6c6308fdd03
++     Dua typeclass memikul sebagian besar lalu lintas, masing-masing diparameterisasi oleh sebuah
++     **domain**, yaitu tipe penanda sealed yang menamai konsep yang dipertukarkan (`Paths`,
++     `Urls`, `Instants`, `Durations`, `Uuids`, `Hostnames`, `EmailAddresses`, `IpAddresses`,
++     `HttpStreams`, …):
+
+@ 0 7 0 055410c3bf6d37d91ed1863ff9c76450
++     Bagian lain modul ini adalah gagasan yang sama yang diterapkan pada konsep lain: `Text`
++     itu sendiri (string opaque yang dibagi oleh setiap pustaka), `Data` untuk byte, `Encodable`
++     untuk pengodean ke format bernama, `Loggable`/`LogSink`/`Transcribable` untuk logging tanpa
++     runtime logging, `Printable` dan `Termcap` untuk rendering terminal, `Chromatic`, `Chroma`,
++     dan `Channel` piksel untuk warna, `Graphical` untuk gambar, `Focusable` untuk locator
++     browser, `Nominable` untuk nama, `Textualizable` untuk konversi teks, dan `Durable` untuk
++     kapabilitas yang aman dibagi antar-thread.
+
+@ 0 1 0 1c4ffebfff136c17133bd68735edd5c3
++ entry .Timekeeper   apa pun yang memberitahukan waktu, dalam milidetik sejak epoch Unix
+
+% 1 1 0 03dcbeb792070e031f77bbd83bba803e
+
+@ 0 8 0 0479b2918ec5441c09585378685336cb
++       Hal minimal yang dibutuhkan pustaka yang membubuhkan cap waktu sekarang pada sesuatu,
++       sehingga ia mengambil waktu dari konteksnya dan tidak membaca jam sistem sendiri: waktu
++       modifikasi entri tar dan kedaluwarsa cache diberitahukan oleh `Timekeeper` dalam cakupan.
++       Instans objek pendampingnya, `system`, adalah jam sistem, sehingga tidak ada yang perlu
++       diimpor; given dalam cakupan menggantikannya. `Clock` milik Aviation adalah
++       `Timekeeper`, sehingga `given Clock = Clock.fixed(instant)` menetapkan waktu untuk
++       keduanya.
++   entry .system   jam sistem, `System.currentTimeMillis`; default
++   entry #milliseconds   waktu sekarang, sebagai milidetik sejak epoch Unix
+
+@ 0 2 0 1218b48741b1e98a060e0b9ae0eae121
++       Sink adalah kapabilitas `Durable`: ia dibagi dan disinkronkan, karena setiap tugas
++       menulis ke sana, dan bersifat ambien, biasanya berupa given paket yang diimpor.
+
+@ 0 4 0 0369b46e5118034f1f9b1374d22bd653
++       `value is Printable` merender sebuah nilai ke `Text` bila diberi `Termcap`, sehingga nilai
++       yang mungkin membawa warna atau gaya (`Teletype` milik escapade, `Message`) menurun
++       menjadi teks biasa pada terminal tanpa dukungan ANSI. `Out.println` dan `Err.println`
++       milik turbulence menerima nilai `Printable` apa pun, dengan `Termcap` dalam cakupan.
+
+@ 0 1 0 18afe3039c6998991d4b05bd9af70e93
++ entry .Termcap   kapabilitas sebuah terminal: dukungan ANSI, kedalaman warna, dan ukuran
+
+@ 0 6 0 0f2578c2e84c5ea51eaa6bd50d63ccab
++       `Termcap` dalam cakupan memberi tahu `Printable` cara merender: apakah escape ANSI
++       dipahami, berapa banyak warna yang tersedia, serta lebar dan tinggi terminal, yang secara
++       default tidak terbatas (`Int.MaxValue`), sehingga tidak ada yang terbungkus. Termcap yang
++       tetap diimpor berdasarkan nama dari `termcapDefinitions`; `termcaps.environmentTermcap`
++       milik ambience membaca kapabilitas terminal dari lingkungan, dan invokasi sebuah daemon
++       membawa kapabilitas milik kliennya.
+
+@ 0 4 0 0de926914739eb7e057055feb20dab4c
++   entry #ansi    apakah terminal memahami urutan escape ANSI
++   entry #color   berapa banyak warna yang dapat ditampilkan terminal
++   entry #width   lebar terminal dalam kolom; tidak terbatas kecuali diketahui
++   entry #height   tinggi terminal dalam baris; tidak terbatas kecuali diketahui
+
+@ 0 1 0 17b088f8b2667e070479cb8dd8072cdd
++ entry .ColorDepth   berapa banyak warna yang dapat ditampilkan terminal, dari tanpa warna hingga true color 24-bit
+
+@ 0 3 0 0ad71ba617ba510b13246cd83d1cea6b
++       Enum, dari yang paling tidak mampu hingga paling mampu: `NoColor`; `Indexed8` dan
++       `Indexed16`, palet ANSI dasar; `Cube4` dan `Cube6`, palet 88 dan 256 warna dengan kubus
++       warna; dan `TrueColor`, warna 24-bit.
+
+@ 0 3 0 05d1a2593e294f46073154f9483fe237
++   entry .apply   kedalaman warna untuk jumlah warna sebuah terminal, seperti yang dilaporkan `tput colors`
++       8 adalah `Indexed8`; 15 atau 16 adalah `Indexed16`; 52, 64, atau 88 adalah `Cube4`; 256
++       adalah `Cube6`; 65536 atau 16777216 adalah `TrueColor`; selain itu `NoColor`.
+
+@ 0 3 0 101cd8d3567877b80e5c048b5d575fda
++   entry .basicTermcap   terminal tanpa dukungan ANSI dan tanpa warna: teks biasa
++   entry .xterm256Termcap   terminal ANSI dengan palet 256 warna
++   entry .xtermTrueColorTermcap   terminal ANSI dengan true color 24-bit
+
+@ 0 1 0 062ef39079daf62c0966ce4406752636
++ entry .Chromatic   typeclass yang mereduksi warna dengan representasi apa pun menjadi `Chroma` RGB 24-bit yang dipadatkan
+
+@ 0 3 0 0519a64ecf2dc6b510bb5aa3a76ccaf0
++       `color is Chromatic` memungkinkan API yang menggambar atau memberi gaya menerima warna
++       dari pustaka mana pun: CSS milik cataclysm, SVG milik savagery, dan pemberian gaya
++       terminal milik escapade masing-masing menerima nilai `Chromatic`, dan ruang warna serta
++       piksel milik iridescence menyediakan instans.
+
+@ 0 6 0 1638ed9be05d09c406938298ba5eb97e
++   entry #convert   warna itu sebagai `Chroma`
++   entry #chroma   warna itu sebagai `Chroma`: `color.chroma`
++   entry #red     komponen merah warna itu, 0 hingga 255
++   entry #green   komponen hijau warna itu, 0 hingga 255
++   entry #blue    komponen biru warna itu, 0 hingga 255
++   entry #contramap   instans untuk tipe lain, dengan terlebih dahulu memetakannya ke warna bertipe ini
+
+@ 0 4 0 0e47236c48b79fdb1606b652b5a0d108
++ entry .Chroma   warna sebagai RGB 24-bit yang dipadatkan ke dalam `Int`, mata uang bersama `Chromatic`
++     `Chroma` adalah tipe opaque `anticipation.internal2.Chroma`, yang diekspor di sini: sebuah
++     `Int` yang 24 bit terendahnya memuat merah, hijau, dan biru, masing-masing delapan bit,
++     dengan yang paling signifikan lebih dahulu. Ia adalah tipe tujuan konversi setiap instans
++     `Chromatic`, dan ia sendiri `Chromatic`.
+
+@ 0 2 0 1441a8eeba283e191df83ecf087ccac5
++     Ekstensi `red`, `green`, dan `blue` menyamarkan (mask) komponennya, sehingga delapan bit
++     teratas `Int` tidak pernah menjadi bagian dari warna; `underlying` memberikan `Int` yang
++     dipadatkan.
+
+@ 0 3 0 1e9e81d6c35148751bdb8dae692edcaa
++       Tidak untuk digunakan langsung: `Chroma` diekspor dari sini ke paket `anticipation`, dan
++       halamannya di sana memuat penjelasan lengkapnya.
++   entry .Chroma   warna RGB 24-bit yang dipadatkan; lihat `anticipation.Chroma`
+
+@ 0 6 0 107c94afd52ca8610594e05b0183038b
++       Channel adalah komponen warna dengan kedalaman bit, yang tidak pernah diinstansiasi:
++       `Red[10]` adalah sepuluh bit merah. **Tata letak** piksel adalah tuple channel, dengan yang
++       paling signifikan lebih dahulu, seperti `(Red[10], Green[12], Blue[10])`, dan tipe-tipe
++       piksel iridescence diparameterisasi olehnya. Setiap keluarga channel membawa label
++       literal (`"red"`, `"cyan"`, …) yang digunakan match type di objek pendamping untuk
++       menemukannya di dalam tata letak; hierarkinya terbuka, sehingga sebuah pustaka dapat
++       menambahkan channel dengan labelnya sendiri.
+
+@ 0 10 0 0ba9ffc11aaa374405949b2726227248
++   entry .Label   label literal sebuah channel: `Label[Red[8]]` adalah `"red"`
++   entry .Bits   kedalaman bit sebuah channel: `Bits[Red[8]]` adalah `8`
++   entry .TotalBits   lebar bit total sebuah tata letak
++   entry .Has   apakah sebuah tata letak memiliki channel dengan label tertentu, sebagai `Boolean` literal
++   entry .Shift   offset bit sebuah channel berlabel di dalam tata letak
++       Lebar total channel-channel yang dipadatkan di bawahnya. Tipe ini tidak tereduksi untuk
++       tata letak tanpa channel itu, yang secara statis membatasi accessor seperti `.red` atau
++       `.cyan` hanya untuk tata letak yang memilikinya.
++   entry .Depth   kedalaman bit sebuah channel berlabel di dalam tata letak
++   entry .Storage   tipe primitif tersempit yang memuat satu piksel sebuah tata letak: `Byte`, `Short`, `Int`, atau `Long`
+
+@ 0 9 0 1b703914d27e1ef71c5c7ffd46b40d26
++   entry .Red   kanal piksel merah, dengan kedalaman bit tertentu, berlabel `"red"`
++   entry .Green   kanal piksel hijau, dengan kedalaman bit tertentu, berlabel `"green"`
++   entry .Blue   kanal piksel biru, dengan kedalaman bit tertentu, berlabel `"blue"`
++   entry .Alpha   kanal piksel opasitas, dengan kedalaman bit tertentu, berlabel `"alpha"`
++   entry .Cyan   kanal piksel sian, untuk tata letak CMYK, berlabel `"cyan"`
++   entry .Magenta   kanal piksel magenta, untuk tata letak CMYK, berlabel `"magenta"`
++   entry .Yellow   kanal piksel kuning, untuk tata letak CMYK, berlabel `"yellow"`
++   entry .Key   kanal piksel hitam (huruf K pada CMYK), berlabel `"key"`
++   entry .Grey   kanal piksel intensitas abu-abu, untuk tata letak monokrom, berlabel `"grey"`
+
+@ 0 3 0 143f7fbad767d09902cd40985c6156c6
++       `image is Graphical` menyingkap dimensi sebuah gambar dan pikselnya sebagai RGB terkemas,
++       sehingga konsumen dapat menggambar gambar bertipe dari pustaka mana pun: escapade
++       merender nilai `Graphical` apa pun di terminal, dan `Raster` milik hallucination
++       menyediakan sebuah instans.
+
+@ 0 3 0 154f2f920f7fd8430d1a41ac334e2b73
++   entry #width    lebar gambar dalam piksel
++   entry #height   tinggi gambar dalam piksel
++   entry #pixel    warna piksel pada suatu kolom dan baris

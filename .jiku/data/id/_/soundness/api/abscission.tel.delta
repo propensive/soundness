@@ -1,0 +1,252 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 16954a4860263f300e6e6559e2691004
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0bafb754252ef4e70ab371bc1f4033d4
++ info   Menyusutkan classpath menjadi dunia tertutup yang dicapai titik-titik masuknya, dengan mengompilasinya ulang dari TASTy-nya
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 8 0 115492e9a197291b073b277b65d3462b
++     _Abscission_ menerima sebuah classpath dan sekumpulan titik masuk lalu menulis dunia
++     tertutup yang dicapai titik-titik masuk itu: kelas-kelas yang dapat berjalan, dan tidak ada
++     yang lain. Ini adalah pekerjaan yang dilakukan oleh penyusut bytecode, tetapi dilakukan lebih
++     awal. Kelas-kelas yang dikompilasi oleh kompiler ini dikompilasi ulang dari TASTy yang
++     disimpan classpath untuknya, dan anggota-anggota yang tidak dicapai oleh apa pun dikeluarkan
++     setelah inlining dan sebelum fase-fase yang membangkitkan penerus sebuah trait, sebuah bridge,
++     atau field di balik nilai lazy, sehingga tidak satu pun dari itu dibangkitkan untuk anggota
++     yang tidak dipertahankan, dan tidak ada yang memerlukan aturan untuk mempertahankannya.
++     Unit-unit dibaca saat analisis mendapati bahwa ia membutuhkannya, sehingga unit yang tidak
++     dicapai oleh apa pun tidak pernah dibaca dan makro-makronya tidak pernah dijalankan.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 07aa8161624367551679f30020d6e318
+
+% 0 1 0 1868d81936ed3e540c9c483296e512f5
+
+% 0 1 0 110355b92c839bd20f4c65138c78d5de
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 5 0 0de571fb819b125a0271aadd5cd9b185
++     Tiga jenis kelas membentuk dunia tertutup. Kelas yang dikompilasi oleh kompiler ini, dan
++     yang dicapai, dikompilasi ulang hanya dengan anggota-anggota yang dicapai. Kelas yang
++     dikompilasi oleh kompiler ini yang hanya disebut sebagai tipe, dalam sebuah signature, cast,
++     atau tes, ditulis sebagai cangkang: namanya, flag-flag-nya, dan induk-induknya. Kelas lain
++     apa pun, dari Java, Kotlin, atau pustaka standar, disalin apa adanya jika bytecode yang
++     dipertahankan merujuknya.
+
+@ 0 6 0 19799460c4167aba102057a9101f11f1
++     Pustaka ini memiliki tiga source set. `abscission.engine` adalah `Shaker` dan `Shrinker`,
++     yang ditulis hanya terhadap kompiler dan JDK serta menerima tipe-tipe biasa, sebagaimana
++     `probably.Instrumenter`. `abscission.core` adalah `Shrink`, hal yang sama dengan tipe-tipe
++     Soundness. `abscission.linker` menjadikan penyusutan sebuah langkah dalam `Toolchain`
++     Anthology: `shrinkEdges`, `shrinkOptions`, serta node `Shrunk` dan `Shrunk.Jar`. Ketiganya
++     hanya untuk JVM, dan memerlukan kompiler pada classpath apa pun yang menjalankannya.
+
+@ 0 3 0 1d4942fab39ebfb90931ce9bdf440119
++     Apa yang hanya dicapai oleh refleksi harus dinyatakan, dengan `keep` dan `pin`. Dunia
++     tertutup diperiksa sebelum ditulis, pada pohon-pohon kompiler dan sekali lagi pada bytecode,
++     dan rujukan dari apa pun yang dipertahankan ke sesuatu yang dikeluarkan memunculkan
++     `Shrink.Error`.
+
+% 0 1 0 0bf4eed086bff865137b3e252ba58944
+
+% 0 1 0 045547d95553f1bc11c97d237fd1c6a5
+
+% 0 1 0 1c7418be2e529ea50c66ea378c4fe6f0
+
+% 0 1 0 075df1600ec4126a16ccc6da28352bb4
+
+@ 0 1 0 0fcfda2a88d51cf3108a538b72ab1bf2
++ entry .Shrink   cara sebuah classpath disusutkan: opsi-opsinya, dan pola-pola kelas yang dipertahankan dan disematkan
+
+% 1 1 0 1c8bfcf315a50492052ca80063d8b3db
+
+@ 0 3 0 079a3074bb324ac804e818fb41b1296d
++       Sebuah `Shrink` adalah konfigurasi, dan menerapkannya melakukan pekerjaannya:
++       `Shrink(…)(classpath, entryPoints, out)` menulis dunia tertutup `classpath` yang dicapai
++       `entryPoints` ke direktori `out`, dan menghasilkan sebuah `Shrink.Report`.
+
+% 2 1 0 1b56bd8e2dde6aec06bb8491582decb9
+
+% 3 1 0 09f738eed1546a531d48d10845d99ee9
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 1e3425bf937593811dbeaa98961aed7f
+
+% 0 1 0 15a3af31ebf4db211a505d510f76a415
+
+% 0 1 0 1773fd3274818d2116820a9e7d6f3d89
+
+% 1 1 0 1e08f30d3d22e4501154ff09a6bf268e
+
+@ 0 5 0 166f2315d996afad015a8f6ea8784600
++       Dalam sebuah pola, `*` mewakili sebagian nama dan `**` mewakili sejumlah paket berapa pun,
++       sehingga `com.example.plugins.**` cocok dengan setiap kelas di bawah paket itu dan
++       `com.example.*Codec` cocok dengan setiap kelas `com.example` yang namanya berakhiran
++       `Codec`. Sebuah pola dicocokkan terhadap nama biner sebuah kelas, yang ditulis dengan titik:
++       kelas bersarang adalah `com.example.Outer$Inner`, dan kelas sebuah objek berakhiran `$`.
+
+@ 0 2 0 0120dc9f5353396104be0f4f7266aa78
++       Titik-titik masuk adalah kelas dengan metode `main`. Setiap implementasi yang disebut oleh
++       berkas `META-INF/services` juga merupakan titik masuk, kecuali `services` bernilai `false`.
+
+% 0 1 0 098062f798db4dfb1e8ca9550379cfee
+
+% 0 1 0 059d8591280efa8202edbd6d42d2cb2d
+
+@ 0 27 0 1433c7470786eb42037a527f4d61cfb3
++   entry #options   opsi kompiler yang dipakai untuk mengompilasi kelas-kelas itu, di luar opsi milik Soundness sendiri
++       Kompilasi ulang berjalan dengan satu himpunan opsi untuk seluruh classpath: opsi yang
++       dipakai untuk mengompilasi Soundness sendiri, yang sudah terpasang, diikuti oleh opsi-opsi
++       ini. Apakah sebuah unit telah diperiksa capture-nya dibaca dari TASTy-nya, dan tidak perlu
++       dinyatakan.
++   entry #keep   pola-pola kelas yang dipertahankan utuh, yang dicapai oleh refleksi
++       Kelas yang cocok diperlakukan sebagai telah diinstansiasi, dan setiap anggotanya
++       dipertahankan, beserta semua yang dicapai anggota-anggota itu. Inilah yang dibutuhkan kelas
++       yang ditemukan berdasarkan nama saat waktu eksekusi: kelas yang dimuat dengan
++       `Class.forName` yang argumennya bukan literal, atau yang dibaca sebagai sumber daya.
++   entry #pin   pola-pola kelas tingkat teratas yang unit-unitnya disalin apa adanya
++       Unit yang cocok tidak dikompilasi ulang. Kelas-kelasnya disalin utuh, dan segala sesuatu
++       yang disebut bytecode-nya di dalam kelas-kelas yang dikompilasi ulang dipertahankan. Inilah
++       jalan memutar bagi unit yang dianalisis secara keliru, dan inilah yang dilakukan penyusut
++       atas inisiatifnya sendiri terhadap unit yang tidak dapat dikompilasi ulang.
++   entry #services   apakah setiap implementasi yang disebut oleh berkas `META-INF/services` merupakan titik masuk
++       `true` kecuali diubah. Berkas-berkas itu digabungkan di seluruh classpath dan ditulis
++       dengan implementasi-implementasi yang dipertahankan; dengan `false`, sebuah implementasi
++       hanya dipertahankan jika ada hal lain yang mencapainya.
++   entry #fine   apakah pustaka tanpa TASTy diambil satu kelas demi satu kelas
++       Pustaka Scala selalu diambil satu kelas demi satu kelas. Pustaka tanpa TASTy, dari Java
++       atau Kotlin, diambil utuh begitu satu kelasnya dicapai, karena pustaka semacam itu mungkin
++       memuat kelas-kelasnya sendiri berdasarkan nama; dengan `fine`, pustaka itu juga diambil
++       satu kelas demi satu kelas.
++   entry #apply   menulis dunia tertutup sebuah classpath ke sebuah direktori, dan melaporkan apa yang dilakukan
++       Memunculkan `Shrink.Error` dengan alasan `Unsound` jika apa pun yang dipertahankan merujuk
++       sesuatu yang dikeluarkan, atau jika sebuah unit tidak dapat dikompilasi ulang maupun
++       disematkan, dan dengan alasan `Failed` jika penyusut itu sendiri gagal. Titik masuk yang
++       bukan kelas dari classpath adalah sebuah masalah, bukan hasil yang kosong.
++   entry .Report   apa yang dilakukan penyusutan sebuah classpath, dalam angka
+
+% 0 1 0 0eb601d2d8703d0a0cbc3f0c257d69cf
+
+@ 0 14 0 09f14e3468cdb68b15d984a021d47bfd
++         `units` adalah unit-unit yang dapat dikompilasi ulang dari TASTy-nya dan `read` adalah
++         unit-unit yang memang dikompilasi ulang, karena ada sesuatu yang mencapainya. `classes`
++         dan `size` adalah milik classpath, sedangkan `kept` dan `written` milik dunia tertutup.
++         Dari kelas-kelas yang dipertahankan, `recompiled` berasal dari TASTy, `shells` hanya
++         berupa nama dan induk-induknya, dan `copied` tetap seperti semula. `members` dan
++         `removed` menghitung metode dan field dari kelas-kelas yang dikompilasi ulang. `pinned`
++         adalah unit-unit yang tidak dikompilasi ulang, baik karena diminta maupun karena tidak
++         dapat, dan `notes` menjelaskan alasan untuk yang terakhir. `packages` adalah paket-paket
++         classpath, dalam urutan namanya.
++     entry #why   rantai kelas yang menyebabkan sebuah kelas dipertahankan
++         Setiap kelas dalam rantai merujuk kelas sebelumnya; yang terakhir adalah kelas yang
++         dikompilasi ulang, atau yang merupakan titik masuk. Kelas yang tidak dipertahankan
++         adalah rantai yang hanya berisi dirinya sendiri.
++   entry .Package   sebuah paket classpath, beserta kelas-kelasnya di sana dan di dunia tertutup
++   entry .Error   dimunculkan ketika sebuah classpath tidak dapat disusutkan: galat `↯/s.146.1`, _the classpath could not be shrunk because `reason`_
++     entry .Reason   alasannya: dunia tertutup tidak akan sound, atau penyusut gagal
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+% 0 1 0 01eaeca5798d1a3b02d48ba44beec41c
+
+% 0 1 0 01d268914a0d3e2d01fb4fa702406f38
+
+@ 0 3 0 085f72175cd19a4115958f9dfd5d4ee4
++           column  Kode
++           column  Pesan
++           row  `Unsound(problems)`  1  _a problem was found: `problem`_, atau _`n` problems were found, of which the first was: `problem`_
+
+% 0 1 0 0ba0d4e3f4952521084c0fa46177e460
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
+
+@ 0 1 0 0a0a0db4eda0689e1ce5b118c20be442
++ entry .Shrunk   dunia tertutup berisi classfile: node toolchain yang dicapai dari `Classfile` melalui `shrinkEdges`
+
+% 1 1 0 0ca29577c28fcad11a62c942229c69cb
+
+@ 0 7 0 1084a99545384b160f05b7ddf7d8f520
++       Sebuah `Artifact.Ir` dengan id `shrunk`: direktori yang merupakan classpath tersendiri,
++       berisi kelas-kelas yang dicapai titik-titik masuk, sumber daya dari pustaka-pustaka yang
++       menyediakannya, dan tanpa TASTy.
++   entry .Jar   JAR yang dapat dieksekusi dari sebuah dunia tertutup: node aplikasi yang dicapai dari `Shrunk`
++       Sebuah `Artifact.Application` dengan id `shrunk-jar`. Ini adalah node tersendiri, dan
++       bukan `Artifact.Jar`, agar toolchain yang memiliki `jarEdges` sekaligus `shrinkEdges`
++       memiliki satu jalur ke masing-masing.
+
+@ 0 1 0 190239d0a9aa43451d96053f60dd26f0
++ entry .shrinkEdges   sisi-sisi yang menjadikan penyusutan sebuah langkah dalam toolchain
+
+% 1 1 0 1bf500e221ca5f100d3c055f9d0aab5a
+
+@ 0 6 0 0b890cf4a7949a1a0d4a05a4613b1e91
++       `shrinkEdges(scalac)` mendaftarkan dua sisi: dari `Toolchain.Universe.Classfile` ke
++       `Shrunk`, dan dari `Shrunk` ke `Shrunk.Jar`. Sisi pertama membawa opsi-opsi `Scalac` yang
++       mengompilasi kelas-kelas itu, karena sisi itu mengompilasinya lagi, dan menjadikan
++       titik-titik masuk toolchain sebagai akar dari apa yang dipertahankan. Sisi kedua mengemas
++       dunia tertutup itu sebagaimana `jarEdges` mengemas sebuah classpath, dengan paling banyak
++       satu titik masuk sebagai `Main-Class`-nya.
+
+% 2 1 0 182eb3f3f131cd320aa97ff7478d68e8
+
+% 3 1 0 1fb804d44ff3e6b918d936c5b4842222
+
+% 0 1 0 08237b858ecdc9e2021d1c63886da4bb
+
+% 1 1 0 18e5d99a85d96f7a1095701a38765585
+
+@ 0 3 0 176d348327c6eda11bf58e26c5b1d423
++       Di sini `steps` adalah `List(t"shrunk", t"shrunk-jar")`. Sebuah `Shrink.Error` dimunculkan
++       ke toolchain sebagai `Link.Error`, dengan alasan `Packaging` untuk dunia tertutup yang tidak
++       akan sound dan `Failed` untuk penyusut yang gagal.
+
+@ 0 7 0 1a4dee26f9667da918d7c56c06a32f3d
++ entry .shrinkOptions   pengaturan untuk sisi-sisi penyusutan
++   entry .keep   pola kelas yang dipertahankan utuh, untuk node `Shrunk`
++   entry .pin   pola kelas tingkat teratas yang unit-unitnya disalin apa adanya, untuk node `Shrunk`
++   entry .services   apakah setiap implementasi yang disebut oleh berkas `META-INF/services` merupakan titik masuk
++   entry .fine   apakah pustaka tanpa TASTy diambil satu kelas demi satu kelas
++   entry .name   nama berkas JAR di dalam direktori output, untuk node `Shrunk.Jar`
++       Default-nya adalah `main.jar`.
+
+@ 0 1 0 18ee3c7d4271e38f175944f9b7fbf546
++ entry .Shrinker   mesinnya: menyusutkan sebuah classpath, dengan menerima dan mengembalikan tipe-tipe biasa
+
+% 1 1 0 0610076c249b941a1a58d54526ab79be
+
+@ 0 8 0 06c5816676ec37c61f24a5bdaa78ea0c
++       Apa yang dipanggil oleh `Shrink`, untuk host yang memiliki path dan nama serta
++       menginginkan angka sebagai balasan, dan yang tidak akan memiliki tipe-tipe Soundness pada
++       classpath-nya sendiri. Sebuah `Shrinker.Request` adalah entri-entri classpath, direktori
++       output, opsi-opsi, titik-titik masuk, dan pola-pola; `Shrinker.shrink` menghasilkan sebuah
++       `Shrinker.Report`, yang `problems`-nya kosong jika dunia tertutup itu telah ditulis.
++   entry .shrink   menyusutkan sebuah classpath, sambil memberi tahu `progress` apa yang sedang dikerjakan saat pekerjaan itu dimulai
++   entry .classpath   entri-entri tempat sebuah classloader memuat, sebagai path absolut
++       URL milik `URLClassLoader` sendiri, atau `java.class.path` milik JVM untuk loader lain mana
++       pun.
+
+@ 0 1 0 12ce4ed98d2f75bf02464894c238ebb3
++ entry .Shaker   bagian milik kompiler: mengompilasi ulang unit dari TASTy tanpa apa yang tidak dicapai oleh apa pun
+
+% 1 1 0 06ff8dd0ecf7e6e51e6d9099d2420093
+
+@ 0 5 0 0ad77c7f6c2911c60b94beb10bd992d5
++       `Shaker.shake` mengompilasi ulang apa yang dicapai sekumpulan `Shaker.Root`, dari unit-unit
++       yang boleh dibacanya, ke dalam sebuah direktori; `Shaker.recompile` mengompilasi ulang
++       setiap unit yang diberikan kepadanya dan tidak mengeluarkan apa pun. Keduanya tidak
++       menyertakan TASTy dari apa yang ditulisnya. `Shrinker`-lah yang menentukan akar-akarnya
++       dan apa yang terjadi pada hasilnya.
++   entry .compiler   kompiler yang sedang dipakai, sebagaimana berkas TASTy mencatat kompiler yang menulisnya

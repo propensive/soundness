@@ -1,0 +1,41 @@
+jiku 2 language
+
+@ 0 11 0 0a1534eb6244a3580c54a640f26c9114
++         `#name` adalah nama berkualifikasi dari simbol kepala given — untuk instans turunan,
++         simbol metode derivasinya — dan `#tpe` adalah tipe argumen yang diperlebar, sebagai
++         `Syntax` stenography.
++     entry #name   nama berkualifikasi dari given yang disediakan, atau dari metode yang menurunkannya
++     entry #tpe   tipe argumen yang disintesis setelah diperlebar, sebagai `Syntax`
++   entry .scan   setiap lokasi pemanggilan yang dielaborasi dalam pohon bertipe, diurutkan menurut posisi
++       Menerima `Quotes` dan `Tree` bertipe, lalu mengembalikan `List[Elaboration]` yang
++       diurutkan menurut `#start`, dengan menggabungkan argumen tipe dan given dari beberapa
++       klausa satu panggilan. Pemindaian ini bekerja sama baiknya pada jalannya typer yang hidup
++       maupun pada pohon yang di-unpickle dari TASTy: argumen tipe yang disimpulkan dikenali
++       karena merentang seluruh pohon fungsi yang dibungkusnya, dan argumen `using` yang
++       disintesis karena berbentangan nol di akhir klausanya.
+
+@ 0 22 0 148b12f20bffac88145bc12f6cefaeb4
++         Elemen yang dicocokkan cabang `KeywordPattern` terhadap satu leksem dari konteks yang
++         dibalik. `Exact(lexeme)` mencocokkan satu leksem; elemen-elemen kelas adalah mekanisme
++         wildcard, yang memungkinkan pohon terkurasi menggeneralisasi tanpa mendaftar setiap
++         konteks literal: `AnyKeyword` mencocokkan `Lexeme.Keyword` apa pun; `AnySymbol`
++         `Lexeme.Symbol` apa pun, kelas terbuka operator seperti `+`, `::`, dan `++`; `ValueEnd`
++         token apa pun yang mengakhiri ekspresi (kurung penutup, identifier term, atau literal);
++         `TypeEnd` token apa pun yang mengakhiri tipe (identifier tipe atau `]` penutup);
++         `AnyOf(lexemes)` salah satu dari sebuah set; dan `Any` setiap leksem.
++     entry #matches   apakah elemen ini menerima sebuah leksem
++   entry .Expectation   konten bukan kata kunci apa yang diharapkan tata bahasa di caret
++       Enum: `TermBinding`, di tempat nama term baru sedang ditulis (setelah `val`, `def`, atau
++       di awal parameter), sehingga pelengkapan anggota sebaiknya ditekan; `TypeBinding`, di
++       tempat nama tipe baru sedang ditulis (setelah `class`, `trait`, `type`);
++       `TypeIdentifier`, di tempat hanya tipe yang boleh menyusul (setelah `new`, `extends`,
++       `:` sebuah anotasi tipe), sehingga tawaran dipersempit ke tipe; dan `Nothing`, di tempat
++       tidak ada kata kunci yang mungkin tetapi pelengkapan anggota tetap valid, seperti setelah
++       `.`.
++   entry #result   kata kunci yang ditentukan oleh konteks yang cocok sejauh ini, atau `Unset` untuk mewarisi milik node yang melingkupinya
++   entry #branches   penghalusan node ini, masing-masing berupa `Element` dan subpohon yang dituruni ketika cocok
++   entry #apply   mencari kata kunci untuk konteks leksem yang dibalik, dibaca ke luar dari caret
++       Mengembalikan `Keywords` terdalam yang ditemukan di sepanjang jalur pertama yang cocok,
++       atau `Keywords.empty` jika tidak ada node di jalur itu yang memiliki hasil. Konteks hanya
++       dikonsumsi sedalam pohon, sehingga meneruskan seluruh baris yang panjang tidak lebih
++       mahal daripada meneruskan token-token terakhirnya.

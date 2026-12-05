@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 4 0 08ceaae5c57e43db1316cf8896802202
++ Dokumen-dokumen di `doc/soundness/modules/` adalah tutorial, masing-masing memperkenalkan satu fitur
++ Soundness — sebuah kapabilitas yang mungkin merentang beberapa modul internal — kepada pembaca yang
++ baru pertama kali menjumpainya. Panduan ini menjabarkan cara menulisnya: siapa yang dituju, suara
++ yang digunakan, dan konvensi yang diikuti.
+
+@ 0 4 0 1315c709ae1d99bc05662163048cc767
++ Kata dengan makna yang tepat di Soundness — *taktik*, *strategi*, *kapabilitas*, *paket pilihan* —
++ didefinisikan di `doc/soundness/glossary.tel`, dan ditulis dalam kurung siku di tempat pembaca
++ mungkin belum mengenalnya: `[tactic]`, atau `[strategies][strategy]` untuk bentuk berinfleksi. Fuel
++ menampilkan definisinya ketika istilah itu ditunjuk, dan menautkannya ke halaman yang disebutkan
++ dalam entrinya.

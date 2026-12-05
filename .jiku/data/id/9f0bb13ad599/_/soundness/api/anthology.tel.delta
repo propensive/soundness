@@ -1,0 +1,100 @@
+jiku 2 language
+
+@ 0 1 0 098846f338813e320125925b2770c292
++   entry .Notice   satu diagnostik: tingkat kepentingan, berkas, pesan, rentang, markup semantik, dan kode bolt-nya
+
+@ 0 6 0 1261d6c225c0fa6009e39ef163c91f89
++         Apa yang dilaporkan kompiler tentang sumber, sebagai nilai: `#importance` adalah `Info`,
++         `Warning`, atau `Error`; `#file` adalah nama yang diberikan kepada sumber dalam `Map`
++         kompilasi (`hello.scala`), bukan path di disk; `#message` adalah teksnya; dan `#span`
++         adalah wilayah sumber yang dirujuknya, sebagai `Span` dari denominative, atau `Unset`
++         untuk diagnostik tanpa posisi. Sebuah alat dapat menggarisbawahi kode yang bermasalah
++         alih-alih menggemakan output kompiler.
+
+@ 0 15 0 0b65f9c3c06d5523049be85ac6e89686
++         `#markup` hanya diisi oleh `Scalac` di bawah `scalacOptions.semanticDiagnostics`: pesan
++         mentah dengan penanda semantik in-band milik kompiler (U+E000 dan kawan-kawannya) tetap
++         utuh, yang diurai oleh pustaka delicious menjadi `SemanticMessage` berisi rentang bergaya,
++         placeholder, dan tipe ter-pickle, sehingga pesan "found `A`, required `B`" tiba sebagai
++         dua tipe untuk dirender dan dibandingkan, bukan sebagai teks yang harus diurai ulang.
++
++         `#code` hanya diisi oleh `Scalac` di bawah `scalacOptions.boltCodes`, dan hanya untuk galat
++         atau peringatan: kode bolt yang diberikan Proscala kepada diagnostik itu, sebagai
++         `fulminate.Bolt`, seperti `↯/p.1.7` untuk ketidakcocokan tipe (`E007` di upstream).
++         Proscala menulis kode itu di judul laporannya sendiri, bukan di pesan, sehingga di sini
++         kode itu dibaca dari diagnostik itu sendiri.
++     entry #importance   apakah notice ini bersifat informasi, peringatan, atau galat
++     entry #file   nama yang diberikan kepada sumber saat dikompilasi
++     entry #message   teks diagnostik, dengan semua penanda semantik dibuang
++     entry #span   wilayah sumber yang dirujuk notice ini, atau `Unset`
++     entry #markup   pesan mentah dengan penanda semantik, di bawah `-Zsemantic-diagnostics`, selain itu `Unset`
+
+@ 0 1 0 19f81d9a56aafe8907b940c614df3aa6
++     entry #code   kode bolt diagnostik, di bawah `-Zbolt-codes`, selain itu `Unset`
+
+@ 0 1 0 02f7b4a8848ac2c90775a84663260c35
++       Opsi yang tidak dimiliki objek ini ditulis langsung sebagai `Scalac.Option[Scalac.Versions](flags*)`.
+
+@ 0 12 0 19a020521e8b60771553bf4728b8eafe
++   entry .newSyntax   `-new-syntax`, di setiap versi
++   entry .sourceFuture   `-source future`, di setiap versi
++   entry .experimental   `-experimental`, di 3.4 hingga 3.8
++   entry .semanticDiagnostics   `-Zsemantic-diagnostics`, di 3.9: mempertahankan markup semantik setiap notice
++       Di bawah opsi ini kompiler menandai setiap argumen interpolasi dari sebuah pesan secara
++       in-band, dengan TASTy ter-pickle untuk tipe-tipe di antaranya, dan `Compiler.Notice`
++       menyimpan bentuk bermarkup itu sebagai `markup`-nya di samping `message` polos, untuk
++       diurai oleh pustaka delicious menjadi `SemanticMessage`.
++   entry .boltCodes   `-Zbolt-codes`, di 3.9: memberi setiap notice galat dan peringatan kode bolt-nya
++       Di bawah opsi ini Proscala memberi setiap galat dan peringatan sebuah kode bolt, `↯/p.1.7`,
++       dan `Compiler.Notice` membawanya sebagai `code`-nya.
++   entry .warnings   opsi peringatan: `-feature`, `-deprecation`, flag `-W…`, dan `-Wunused`
+
+@ 0 14 0 1f29d5baa9189f7014f1ba412f2e145c
++         Masing-masing adalah `Scalac.Option` yang bertipe menurut versi tempat opsi itu ada;
++         `.unused` menerima pilihan `Unused`, dan `.lint` memuat flag `-Wshadow`.
++     entry .feature   `-feature`, di setiap versi
++     entry .deprecation   `-deprecation`, di setiap versi
++     entry .implausiblePatterns   `-Wimplausible-patterns`, di 3.3 hingga 3.6
++     entry .enumCommentDiscard   `-Wenum-comment-discard`, di 3.4 hingga 3.6
++     entry .unstableInlineAccessors   `-WunstableInlineAccessors`, di 3.4 hingga 3.6
++     entry .nonUnitStatement   `-Wnonunit-statement`, di 3.4 hingga 3.6
++     entry .valueDiscard   `-Wvalue-discard`, di 3.4 hingga 3.6
++     entry .unused   `-Wunused:…` dari pilihan `Unused`: semua, tidak ada, atau sebagian fitur
++         `warnings.unused(Unused.All)` adalah `-Wunused:all`, `Unused.None` adalah
++         `-Wunused:none`, dan `Unused.Subset(List(UnusedFeature.Privates, UnusedFeature.Locals))`
++         adalah `-Wunused:privates,locals`. Versi opsi ini adalah versi pilihannya.
++     entry .lint   flag lint `-Wshadow`
+
+@ 0 1 0 1cdc0887147d0a161f643c74fe9afcdf
++   entry .internal   flag `-Y`: nama target, inisialisasi aman, null eksplisit, pemeriksaan pola, pemeriksaan capture
+
+@ 0 3 0 1be80a3bd3c2432c1add120cf4a0a395
++         Sejauh ini hanya `maxInlines`; yang lain ditulis langsung sebagai `Scalac.Option`.
++     entry .maxInlines   `-Xmax-inlines n`, di setiap versi
++   entry .language   opsi `-language:`
+
+@ 0 24 0 1a81a70536ef4abe127e200abadd176d
++           Satu opsi per fitur bahasa eksperimental, dinamai seperti fiturnya:
++           `clauseInterleaving` (3.3 hingga 3.6), `givenLoopPrevention` (3.4 hingga 3.6),
++           `fewerBraces` (3.1 hingga 3.6), `into` (3.4 hingga 3.6), `relaxedExtensionImports`
++           (3.3), `erasedDefinitions` (semua), `saferExceptions` (3.2 hingga 3.6),
++           `namedTypeArguments` (semua), `pureFunctions` (3.3 hingga 3.6), `captureChecking` (3.3
++           hingga 3.6), `modularity` (3.5 dan 3.6), `namedTuples` (3.5 dan 3.6),
++           `genericNumberLiterals` (semua), `betterMatchTypeExtractors` (3.5 dan 3.6),
++           `quotedPatternsWithPolymorphicFunctions` (3.6), dan `betterFors` (3.6).
++       entry .clauseInterleaving   `-language:experimental.clauseInterleaving`, di 3.3 hingga 3.6
++       entry .givenLoopPrevention   `-language:experimental.givenLoopPrevention`, di 3.4 hingga 3.6
++       entry .fewerBraces   `-language:experimental.fewerBraces`, di 3.1 hingga 3.6
++       entry .into   `-language:experimental.into`, di 3.4 hingga 3.6
++       entry .relaxedExtensionImports   `-language:experimental.relaxedExtensionImports`, di 3.3
++       entry .erasedDefinitions   `-language:experimental.erasedDefinitions`, di setiap versi
++       entry .saferExceptions   `-language:experimental.saferExceptions`, di 3.2 hingga 3.6
++       entry .namedTypeArguments   `-language:experimental.namedTypeArguments`, di setiap versi
++       entry .pureFunctions   `-language:experimental.pureFunctions`, di 3.3 hingga 3.6
++       entry .captureChecking   `-language:experimental.captureChecking`, di 3.3 hingga 3.6
++       entry .modularity   `-language:experimental.modularity`, di 3.5 dan 3.6
++       entry .namedTuples   `-language:experimental.namedTuples`, di 3.5 dan 3.6
++       entry .genericNumberLiterals   `-language:experimental.genericNumberLiterals`, di setiap versi
++       entry .betterMatchTypeExtractors   `-language:experimental.betterMatchTypeExtractors`, di 3.5 dan 3.6
++       entry .quotedPatternsWithPolymorphicFunctions   `-language:experimental.quotedPatternsWithPolymorphicFunctions`, di 3.6
++       entry .betterFors   `-language:experimental.betterFors`, di 3.6

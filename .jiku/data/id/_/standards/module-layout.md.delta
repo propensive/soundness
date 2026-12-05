@@ -1,0 +1,32 @@
+jiku 2 language
+
+@ 0 1 0 08a75dd5f46ceef21888820fdb82c5ed
++ # Standar tata letak modul Soundness
+
+@ 0 1 0 168477d6c167de2a1bc6797dbe55c63f
++ _(Kerangka — cakupan untuk ditinjau; isi lengkap menyusul.)_
+
+@ 0 2 0 0c7e2be44269cbf71f98b7eb09b62714
++ Standar ini akan mendefinisikan bagaimana sebuah modul Soundness ditata di disk dan bagaimana
++ namespace-nya distrukturkan. Standar ini akan mencakup konvensi-konvensi berikut:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 8 0 1d59784e3f5cd4b806cdeba1eac75758
++ column  Tempat
++ column  Berisi
++ row  `src/core`  pustakanya
++ row  `src/test`  tes
++ row  `src/bench`  benchmark
++ row  `src/<variant>`  integrasi opsional
++ row  `<module>.<Type>.scala`  satu tipe tingkat teratas, dinamai menurut tipe itu
++ row  `<module>_core.scala`  given dan ekstensi tingkat paket, dengan objek pendamping lebih dulu
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 5 0 08afcf11b77ae23d083b2a4f0e8e5f49
++ Standar ini juga akan menjelaskan ekspor ulang `soundness_<module>_core.scala` yang mengangkat
++ permukaan publik sebuah modul ke dalam paket payung `soundness`, serta aturan tentang apa yang
++ diekspor dan apa yang tetap internal. Sebagian dari hal ini sudah disinggung dalam aturan
++ Locatability milik Consequent Style (`L1`–`L5`, lihat [`syntax.md`](syntax.md)); standar ini akan
++ mengumpulkan konvensi-konvensi struktural di satu tempat.

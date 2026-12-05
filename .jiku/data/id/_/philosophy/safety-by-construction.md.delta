@@ -1,0 +1,150 @@
+jiku 2 language
+
+@ 0 1 0 0764d003b2d73399122ce3a270fcbfa4
++ # Keamanan melalui konstruksi
+
+@ 0 5 0 12aadd03548ddd7a097194cf02e95c45
++ Soundness membuat nilai yang tidak valid mustahil dibuat sejak awal, dengan memeriksanya saat kode
++ dikompilasi. Salah satu keyakinan pemandunya adalah bahwa analisis statis apa pun yang dapat
++ dilakukan seorang pemrogram dapat dilakukan kompiler dengan lebih baik — dan analisis apa pun yang
++ dapat dilakukan kompiler, semestinya dilakukan olehnya. Karena itu, nilai yang ada sudah diketahui
++ berformat benar, dan kode yang menerimanya tidak perlu memeriksanya lagi.
+
+@ 0 5 0 050ba2c0784f05cf10341c2c3b696a0a
++ Interpolator mengungkapkan hal ini dengan paling jelas. Setiap bahasa kecil yang tertanam dalam
++ sebuah program — URL, path, ekspresi reguler, tanggal, tipe media, JSON — memiliki tata bahasa, dan
++ literalnya diurai terhadap tata bahasa itu pada waktu kompilasi, oleh parser yang sama yang akan
++ menangani input pada waktu eksekusi. Literal yang cacat menjadi galat kompilasi yang menunjuk ke
++ karakter yang bermasalah:
+
+% 2 1 0 0bbec91b09000cd81ea0f69c75b4df45
+
+% 3 1 0 0a0239a309474f48171c8acf80f08a8c
+
+% 4 1 0 101ca460ec05283f0fb456c616de83cc
+
+% 0 1 0 1bb57990592a2cd601d4fcc1c8376afc
+
+% 0 1 0 1d56685db19c0b940cc591a734567bf6
+
+% 0 1 0 03b60f1eb8e5e7de025c577b0cc1df4c
+
+% 0 1 0 1354ba3c0bd04d301ed774709e8718ea
+
+% 1 1 0 080f5bd43c4309a716cfd395297700d5
+
+@ 0 7 0 09f886996a0fa8860f134f33e11b3f97
++ Prinsip yang sama menjangkau lebih jauh daripada literal. Tanggal yang tidak mungkin ada — tanggal
++ 31 pada bulan yang terdiri atas 30 hari — ditolak di tempat ia ditulis; sebuah `Money in "EUR"`
++ tidak dapat dijumlahkan dengan `Money in "GBP"`; relasi basis data yang tidak dideklarasikan skema
++ gagal dikompilasi; dan `<br>` HTML yang diberi anak menjadi galat kompilasi karena spesifikasinya
++ menyatakan demikian. Dalam setiap kasus, pemeriksaannya bukanlah validasi waktu eksekusi yang
++ dipindahkan lebih awal, melainkan konstruksi yang hanya menerima nilai yang valid — sehingga keadaan
++ yang tidak valid sama sekali tidak memiliki representasi, dan kode hilir mewarisi jaminan itu dengan
++ cuma-cuma.
+
+@ 0 1 0 009da7f2e145b0bc178e41b0b27b76bb
++ ## Satu parser, dua saat
+
+@ 0 4 0 1361fb180d65287b1d92cd54283e7703
++ Sifat yang membuat hal ini dapat dipercaya adalah bahwa jalur waktu kompilasi dan jalur waktu
++ eksekusi merupakan *kode yang sama*. Logika penguraian sebuah interpolator adalah Scala biasa; logika
++ itu berjalan pada waktu kompilasi terhadap sebuah literal, menghasilkan galat kompilasi, dan pada
++ waktu eksekusi terhadap input dinamis, menghasilkan galat bertipe:
+
+% 2 1 0 0a7c7d676b83db220b0d4ae7caeabb93
+
+% 3 1 0 1df291f82e0f4d7604485e60a19c2fa7
+
+% 4 1 0 105e313eb329d0e71cefb0330164f720
+
+% 0 1 0 06d43944fce464700b9c4ed728e2836a
+
+% 0 1 0 16c6c267601bf76d03cd63a6600b55ad
+
+% 1 1 0 1b8df6aaa8def2c11618aea93d46bd96
+
+@ 0 3 0 0aeae3130e9fe6121b9133a0bcab7a23
++ Keduanya tidak dapat menyimpang, karena tidak ada yang perlu diselaraskan. Makro yang ditulis tangan
++ ditambah parser waktu eksekusi yang terpisah adalah susunan yang dihindari di sini: dua implementasi
++ dari satu tata bahasa, yang berbeda tepat pada kasus-kasus tepi yang tidak pernah diuji siapa pun.
+
+@ 0 3 0 024cd703bb1958460b438daae9d71864
++ Karena itu, konvensinya adalah bahwa setiap literal yang diperiksa memiliki padanan waktu eksekusi,
++ dan sebuah nilai dapat berpindah di antara keduanya — konfigurasi yang dibaca dari berkas dan nilai
++ bawaan yang ditulis dalam kode sumber menghasilkan tipe yang sama, dengan jaminan yang sama.
+
+@ 0 1 0 0db4f7a360e4e5a406d0815ddaface26
++ ## Presisi dalam tipe kembalian
+
+@ 0 3 0 1cc38bc23600d848161e5dcdc186f858
++ Metode prefiks sebuah interpolator bersifat `transparent inline`, sehingga dapat mengembalikan
++ sesuatu yang lebih spesifik daripada tipe yang dideklarasikannya. Inilah yang memungkinkan sebuah
++ literal membawa apa *dirinya* ke dalam sistem tipe, alih-alih sekadar memvalidasi dirinya sendiri:
+
+% 2 1 0 07a358831606ac57130169022ac844c9
+
+% 3 1 0 13972933396c919f1c4df3b806db7c8f
+
+% 4 1 0 1af7f9b5938a440a0b69921924fc901b
+
+% 0 1 0 0e0e33ffd0034f4819ba4ea80e3177a6
+
+% 0 1 0 0d703fc43ae9608f0b5e0a2fb0cf04ab
+
+% 0 1 0 1698b4f0fc04b3bb1e159d5af11d02c4
+
+% 1 1 0 07d1bc6ef5ec6dd3083a1c2c3992e164
+
+@ 0 4 0 050ad6494fcaf1041d27097ddb74da24
++ Yang terakhir adalah bentuk terkuatnya: nama-nama elemen path ada dalam tipenya, sehingga kode yang
++ menerimanya tahu persis ke mana path itu menunjuk. Presisi itu hanya tersedia untuk literal, dan
++ itulah batas jujur dari teknik ini — teks yang diperoleh pada waktu eksekusi menghasilkan tipe yang
++ umum, karena tidak ada lagi yang diketahui tentangnya.
+
+@ 0 1 0 078c4179ff580cd81fb18bf30fb78d54
++ ## Apa yang dapat dan tidak dapat diperiksa dengan cara ini
+
+@ 0 3 0 12ef372b18b956a0095042ab71e587ea
++ Teknik ini berlaku bila validitas merupakan sifat dari *nilai*, yang dapat diputuskan dari nilai itu
++ saja. Sintaksis URL, keberadaan sebuah tanggal, registrasi tipe media, keseimbangan ekspresi
++ reguler, bentuk sebuah skema: semuanya dapat diputuskan, semuanya diperiksa.
+
+@ 0 5 0 1e7304ed291048970a0af9879189cfa0
++ Teknik ini tidak berlaku bila validitas bergantung pada dunia luar. Apakah `example.com` dapat
++ di-resolve, apakah sebuah berkas ada, apakah sebuah port bebas, apakah sertifikat masih berlaku —
++ tidak satu pun dapat diketahui saat kode dikompilasi, dan tipe yang mengklaim sebaliknya akan
++ berbohong. Hal-hal itu menjadi galat bertipe di titik penggunaan, dan di situlah
++ [transisi total](total-transitions.md) yang mengerjakannya.
+
+@ 0 3 0 07e15608a1ea73aa16a0eb4b49fee918
++ Garis di antara keduanya patut ditarik dengan cermat, karena godaannya adalah mengklaim berlebihan.
++ Sebuah `Hostname` menjanjikan validitas sintaksis dan tidak lebih, dan dokumentasinya menyatakan hal
++ itu, alih-alih membiarkan pembaca menyimpulkan bahwa hostname yang bertipe benar adalah hostname yang
++ dapat dijangkau.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Apa biayanya
+
+@ 0 3 0 10c64cbaf3bea6db08a3bf43cf1cce5d
++ **Waktu kompilasi.** Setiap literal diurai oleh kompiler, dan berkas yang padat dengan literal
++ terkompilasi dengan lebih lambat secara terukur. Ekspansi makro adalah penyumbang tunggal terbesar
++ bagi waktu build Soundness sendiri.
+
+@ 0 5 0 14e4d8fa704a752b096eefc5f044ae31
++ **Pesan galat adalah tanggung jawab makro.** Galat kompilasi dari literal yang gagal hanya sebaik
++ pesan yang dihasilkan interpolatornya. Menempatkan tanda sisipan (caret) pada karakter yang
++ bermasalah — alih-alih menggarisbawahi seluruh ekspresi — membutuhkan kerja yang disengaja dengan
++ posisi sumber yang diberikan kepada interpolator, dan interpolator yang menghemat upaya ini
++ menghasilkan diagnostik yang lebih buruk daripada yang akan dihasilkan parser waktu eksekusi.
+
+@ 0 5 0 0ea35d68ceb20fa1065d2c9acf34fb34
++ **Literal harus berupa literal.** URL yang dirakit dari beberapa bagian pada waktu kompilasi tidak
++ dapat memakai pemeriksaan interpolator kecuali bagian-bagiannya sendiri merupakan literal. Jalur
++ waktu eksekusi selalu tersedia, tetapi jaminannya lebih lemah, dan bentuk kodenya berbeda — yang
++ sesekali mendorong sebuah desain untuk mempertahankan sesuatu sebagai literal yang semestinya
++ dihitung.
+
+@ 0 2 0 08deaea14db629dc0fffffd511663b39
++ Lihat [keadaan mustahil](impossible-states.md) untuk aturan yang dilayani oleh hal ini, dan
++ [interpolasi](../en/modules/interpolation.md) untuk cara literal semacam itu dibangun.

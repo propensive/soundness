@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 12b8ce3d3f765bac00ba36e1ea7464b5
++ Dokumen ini mendefinisikan cara benchmark ditulis dan diorganisasi dalam pustaka-pustaka Soundness.
++ Benchmark dibangun di atas [Probably](https://github.com/propensive/probably/) dan, untuk pekerjaan
++ waktu kompilasi yang bertahap, di atas [Sedentary](https://github.com/propensive/sedentary/).
++ Dokumen ini melengkapi `testing.md`. Contoh-contoh diambil dari `lib/*/src/bench/*.scala`.

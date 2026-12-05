@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 13e0f437e82a946314fb7b5ee55f846a
++ Pipeline [stream](/doc/soundness/modules/streams.md) adalah contoh yang paling jelas. Setiap tahap menerima
++ sebuah stream dan menghasilkan sebuah stream, sehingga tahap-tahap tersebut dapat dirangkai tanpa
++ adaptor dan dalam urutan apa pun yang masuk akal:

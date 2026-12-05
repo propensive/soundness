@@ -1,0 +1,65 @@
+jiku 2 language
+
+@ 0 4 0 0a95ebccd1d9a4f2182f6f8aa2f88034
++       Introspeksi `1 + x` untuk sebuah `val x = 5` menunjukkan `Apply` dari sebuah `Select` atas
++       sebuah `Literal` dan sebuah `Ident`; introspeksi yang sama untuk sebuah `val y: 5 = 5`
++       menunjukkan satu `Literal` saja, karena tipe singleton memungkinkan kompiler melipat
++       penjumlahan itu — dan dengan cara inilah makro-makro menjawab pertanyaan tentang bahasa itu
++       sendiri.
+
+@ 0 7 0 03530c16338daa500d81ca71f83e9b37
++   entry .syntax   pohon bertipe dari sebuah ekspresi, sebagai `Tasty.Tree`, dengan atau tanpa inlining-nya
++       `Introspect.syntax(inlining)(expression)` adalah makro transparent inline: ekspresinya
++       diberi tipe, dan pohonnya diserialisasi menjadi sebuah `Tasty.Tree` yang node-node-nya
++       membawa tag, jenis node (`Apply`, `Ident`, `Literal`, …), tipenya, sumber asalnya, dan
++       anak-anaknya. Dengan `inlining = true` (default-nya `false`), pohonnya adalah pohon
++       setelah ekspansi inline, sehingga body metode inline dan makro muncul di dalamnya; dengan
++       `false`, pohon ekspresi itu sendiri yang ditampilkan dan pemanggilan yang di-inline tetap
++       sebagai pemanggilan.
+
+@ 0 7 0 09090c25e5a8d8a319c662db2865c4b4
++ entry .TastyPalette   warna-warna yang digunakan untuk menampilkan pohon dan simbol TASTy
++     Sebuah `Palette` dalam sRGB yang, selain `background` dan `foreground` yang dimiliki setiap
++     palet, berisi: `typeDefinition` dan `termDefinition` untuk node yang mendefinisikan tipe
++     atau term, `typeReference` dan `termReference` untuk node yang merujuk pada salah satunya,
++     `flagOn`/`flagOff` dan `propertyOn`/`propertyOff` untuk flag dan properti sebuah simbol,
++     `outline` untuk tipe dan nilai detail, dan `accented` untuk nama parameter. Sebuah
++     `TastyPalette` harus berada dalam cakupan untuk menampilkan sebuah `Tasty.Tree` atau
++     `Tasty.Symbol` sebagai `Teletype`; pustaka ini tidak menyediakannya.
+
+@ 0 7 0 15b85cfac2133210133aa90f4eece198
++ entry .tastySymbolTeletypeable   menampilkan sebuah `Tasty.Symbol` sebagai tabel dua kolom berisi properti-propertinya
++     Given `Teletypeable` untuk `Tasty.Symbol`, yang membutuhkan sebuah `TastyPalette`. Tabelnya
++     memiliki satu baris untuk nama (prefiks diredupkan, nama ditebalkan), satu baris flag dengan
++     flag yang terpasang disorot pada warna `flagOn` palet, satu baris properti dengan properti
++     yang dimiliki pada `propertyOn`, dan satu baris per detail. Ini adalah given tingkat atas,
++     sehingga ia di-resolve tanpa impor di dalam `hyperbole` dan berdasarkan nama di tempat lain:
++     `import soundness.tastySymbolTeletypeable`.
+
+@ 0 7 0 0094f7e7ba4eecd90166d108c693cf42
++ entry .tastyTreeTeletypeable   menampilkan sebuah `Tasty.Tree` sebagai diagram berindentasi dengan kolom tipe dan sumber
++     Given `Teletypeable` untuk `Tasty.Tree`, yang membutuhkan sebuah `TastyPalette`. Setiap node
++     adalah satu baris: garis-garis pohon, tag node dalam kurung sudut (atau `▪` untuk node tanpa
++     tag), namanya yang diwarnai sebagai definisi atau referensi term atau tipe, dan nama parameter
++     dalam warna `accented`; lalu tipenya, yang di-demangle dengan `StackTrace.rewrite`; lalu kode
++     sumber asalnya, dengan indentasi bersamanya dipangkas. Given tingkat atas, yang diimpor
++     berdasarkan nama di luar `hyperbole`: `import soundness.tastyTreeTeletypeable`.
+
+@ 0 17 0 084d41a0ae4c90791e972255d377194c
++         Apa yang dibutuhkan dari sebuah definisi untuk me-resolve stack frame. `#name` adalah
++         nama sumber (`<init>` untuk konstruktor); `#owners` rantai definisi yang melingkupinya,
++         dari yang terdalam, termasuk paketnya; `#kind` sebuah `StackTrace.Frame.Kind` (`Method`,
++         `Lambda`, `Value`, `Class`, `Constructor`, …); `#start` dan `#end` offset karakter dari
++         bentangannya, dan `#firstLine` serta `#lastLine` baris-barisnya. Definisi yang
++         disintesis kompiler — konstruktor sebuah `object` — memiliki bentangan kosong pada posisi
++         apa pun yang kebetulan tersedia.
++     entry #name   nama sumber definisi; `<init>` untuk konstruktor
++     entry #owners   definisi-definisi yang melingkupinya, dari yang terdalam, diakhiri dengan paketnya
++     entry #kind   apa definisi itu, sebagai `StackTrace.Frame.Kind`
++     entry #start   offset karakter tempat definisi dimulai
++     entry #end   offset karakter tempat definisi berakhir
++     entry #firstLine   baris sumber pertama yang dicakupnya
++     entry #lastLine   baris sumber terakhir yang dicakupnya
++     entry #span   panjang bentangan, `end - start`: `0` untuk definisi yang disintesis
++     entry #covers   apakah sebuah baris berada dalam rentang `#firstLine` hingga `#lastLine`
++   entry .File   definisi-definisi satu kelas tingkat atas, dan path sumber tempat definisi itu dikompilasi

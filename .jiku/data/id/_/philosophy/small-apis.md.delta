@@ -1,0 +1,153 @@
+jiku 2 language
+
+@ 0 1 0 1cc5ff58e471b2fd09d11693e581e23a
++ # API kecil
+
+@ 0 6 0 01311b0182939be61727a44823f2b8ab
++ Soundness menjaga API-nya tetap kecil dengan memberi satu operasi satu nama. Satu metode polimorfik —
++ `read`, `as`, `show` — melayani setiap tipe yang mendukungnya, alih-alih sekumpulan metode yang
++ nyaris kembar dan hanya berbeda pada sasaran penerapannya. Ada satu cara yang jelas untuk melakukan
++ sesuatu, sehingga lebih sedikit yang harus dipelajari, lebih sedikit yang harus diingat, dan lebih
++ kecil kemungkinan meraih varian yang salah. Keluasan kemampuan sebuah API berasal dari rentang tipe
++ yang dijangkaunya, bukan dari jumlah metode yang ditawarkannya.
+
+@ 0 1 0 0d30399c06d6856204c8d7189762eab5
++ ## Satu kata kerja, banyak tipe
+
+@ 0 3 0 107b380f3c36090312f6bc3c016fdbaf
++ `read` mengurai sebuah sumber menjadi tipe yang diminta. Tidak ada `readJson`, tidak ada `parseXml`,
++ tidak ada `fromCsv` — argumen tipe menyatakan apa yang diinginkan, dan instans untuk tipe itu yang
++ mengerjakannya:
+
+% 2 1 0 0ab6c2fb4fe0c0471d6f602823cbbea6
+
+% 3 1 0 03d4ffa3067cef1b13ff4a405580ef37
+
+% 4 1 0 028851f4ec4b00340c1f25950fbba6a7
+
+% 0 1 0 0261343a2962e2231f24d866c7504c5d
+
+% 0 1 0 1808423e236c36a918c2826532301366
+
+% 0 1 0 0de5058c5d45be430527e7563a86f1f8
+
+% 0 1 0 1551c54be0c1836e0d7f5cd5fa90b7a2
+
+% 0 1 0 05ae9cd73b3dbbdd12585f9d98bda8ac
+
+% 1 1 0 118d025405b1b36b02d5e2cd7f05b8bc
+
+@ 0 2 0 053717c18e5707400ddaa47fa8f2d4b9
++ Menambahkan sebuah format berarti menambahkan instans, bukan metode. Kosakata yang harus dipelajari
++ pembaca tidak bertambah ketika pustakanya bertambah.
+
+@ 0 2 0 01a156f68551adf71d7f2e09373c2987
++ Hal yang sama berlaku di seluruh pustaka. Setiap kata kerja adalah satu metode, yang maknanya untuk
++ tipe tertentu berasal dari satu typeclass:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 2 0 19ffef043c33d50e1867fad9b974763e
++ column  Kata kerja
++ column  Fungsinya
+
+% 0 1 0 106b930e7af8f6c60e2eeb2d44c2c31f
+
+@ 0 8 0 0058d3744b6b64e20d952badca285d46
++ row  `read`  membaca sebuah sumber sebagai nilai  `Readable`
++ row  `as`  mendekode  `Decodable`
++ row  `show`  merender untuk manusia  `Showable`
++ row  `inspect`  merender untuk pemrogram  `Inspectable`
++ row  `in`  mengodekan ke dalam sebuah format  `Encodable`
++ row  `stream`  menyajikan nilai sebagai stream  `Streamable`
++ row  `digest`  menghitung hash  `Digestible`
++ row  `serialize`  merender byte dalam pengodean basis  `Serializable`
+
+% 1 1 0 19c07f33761a42a90e29bc43a1483b6a
+
+@ 0 1 0 179d16208dec4c761513e9b993eba171
++ Jadi mendekode, mengodekan, menghitung hash, dan menserialisasi terbaca serupa, apa pun tipenya:
+
+% 2 1 0 0f3685e6299c7da419b59efb88d49a90
+
+% 3 1 0 05e06199f001764214c239e2036faa8a
+
+% 4 1 0 1b14ee70bae375500aeecd48ea6583ed
+
+% 0 1 0 0e78beea83e2d85a0be34afd232fe0d8
+
+% 0 1 0 00406b51bea419fc10e4e04f56142936
+
+% 0 1 0 0d56ae6a2bd7b292037a7d215f0e220e
+
+% 0 1 0 13f6190cb82cdcde147ba8583d66b2d8
+
+% 0 1 0 1ef0595261088b231389c5da1a9da219
+
+% 1 1 0 1c80026de68621a81c05d0c9b1f274e4
+
+@ 0 1 0 090d9c4d4337b992189b18b3b6697412
++ ## Apa yang memungkinkannya
+
+@ 0 1 0 0268b1a5380386160c326bb81758f73d
++ Tiga hal, dan tidak satu pun yang semata-mata disiplin penamaan.
+
+@ 0 3 0 1adfa566dde23ab20e2af4e53e7454b9
++ **Typeclass menyediakan maknanya.** `read` adalah satu metode yang perilakunya berasal dari instans
++ `Readable`; `as` dari `Decodable`; `show` dari `Showable`. Metode itu adalah nama bagi sebuah
++ *hubungan*, bukan bagi sebuah implementasi.
+
+@ 0 3 0 1c68c9e74e50a81f08631e450caa188b
++ **Argumen tipe membawa maksud** yang semestinya dibawa oleh nama yang lebih panjang. `read[Json]`
++ menyatakan sebanyak `readJson` dengan jumlah karakter yang sama, dan dapat dikomposisikan:
++ `read[Person in Json]` sama sekali tidak memiliki nama yang masuk akal dalam skema yang lain.
+
+@ 0 5 0 14b37f7b9527a9bd0b139eb58d4fd6fd
++ **Keunikan nama membuat impor payung aman.** Karena hanya ada satu `Path` dan satu `Error` di seluruh
++ `soundness`, satu `import soundness.*` tidak pernah memaksa pilihan di antara dua hal yang bernama
++ sama — dan itulah yang memungkinkan satu kata kerja sungguh-sungguh menjadi satu kata kerja, bukan
++ beberapa yang saling membayangi. Lihat [penamaan](naming.md).
+
+@ 0 1 0 16e9ec46d2f5e3bd1a5e5960b4606347
++ ## Tekanan yang berlawanan
+
+@ 0 3 0 0790b3848c2af75e12be50a58502aa4c
++ API yang kecil bukanlah API dengan sedikit kemampuan, dan prinsipnya bukan "jangan tambahkan metode".
++ Prinsip ini adalah batasan tentang *cara* kemampuan ditambahkan: dengan memperluas rentang tipe yang
++ dicakup operasi yang sudah ada, sebelum menambahkan operasi baru.
+
+@ 0 1 0 03fea144dd230b3b00665c61eb5ffcfe
++ Dua kekuatan mendorong ke arah sebaliknya, dan keduanya sah di tempatnya masing-masing.
+
+@ 0 4 0 190657699331960a0f3d141a72fe52d8
++ Yang pertama adalah ketika sebuah operasi memang berbeda. `read` dan `load` adalah dua kata kerja
++ untuk [XML](../en/modules/xml.md), karena membaca menghasilkan kontennya, sedangkan memuat
++ menghasilkan dokumen beserta header-nya — perbedaan yang nyata, bukan varian. Menyatukan keduanya
++ akan memaksa adanya argumen flag, yang merupakan cara yang lebih buruk untuk menyatakan hal yang
++ sama.
+
+@ 0 4 0 086c1ae4cc94573908f0dd34f83edb12
++ Yang kedua adalah ketika sebuah domain memiliki kosakatanya sendiri yang akan dikaburkan oleh kata
++ kerja umum. Sebuah `Tarfile` memiliki `gzip`, bukan `in[Gzip]`, karena "tarball yang di-gzip" adalah
++ hal yang dinamai oleh domain tersebut. Memaksakan kata kerja umum di mana-mana membuat API seragam
++ tetapi tidak terbaca, yang menukar satu jenis biaya belajar dengan jenis yang lain.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Apa biayanya
+
+@ 0 4 0 07cf3277aa5a5ff211d422017883c037
++ Metode polimorfik membebani inferensi dan pesan galat. Ketika `source.read[Person in Json]` gagal
++ karena sebuah instans tidak ada, keluhan bawaan kompiler adalah tentang pencarian implisit, bukan
++ tentang codec yang tidak ada — yang lebih jauh dari masalahnya daripada "tidak ada metode
++ `readPerson`".
+
+@ 0 4 0 1bf192d8902421401593a60f3c451742
++ Biaya itu dilunasi, bukan disangkal: mengimpor `explainMissingContext` mengubah galat implisit yang
++ polos menjadi diagnosis yang menyebutkan impor yang akan memenuhinya. Pertukaran ini — mode kegagalan
++ yang sedikit lebih buruk demi kosakata yang jauh lebih kecil — hanya layak dilakukan jika mode
++ kegagalannya diperbaiki, maka itulah yang dilakukan.
+
+@ 0 2 0 00cdc4d4a773a9ea1f03cd64143c4bff
++ Lihat [prosa yang elegan](elegant-prose.md) untuk alasan mengapa kosakata yang dapat dipelajari
++ dengan analogi adalah hadiah yang sesungguhnya, dan [komposabilitas](composability.md) untuk apa
++ yang diperoleh dari keseragaman itu.

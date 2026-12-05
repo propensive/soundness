@@ -1,0 +1,172 @@
+jiku 2 language
+
+@ 0 1 0 140e4416644c115e14c1279b02c5c1fc
++ # Pengurasan pustaka standar
+
+@ 0 6 0 1e47e992fff4fcae03a08ae9a36b5319
++ Soundness menjanjikan bahwa kode tidak dapat gagal secara mengejutkan pada waktu eksekusi. Pustaka
++ standar Java dan Scala tidak memberikan janji seperti itu: koleksinya melempar eksepsi pada head
++ yang kosong dan kunci yang tidak ada, I/O-nya melempar eksepsi yang tidak diperiksa, dan tipenya
++ bersikap mendua terhadap null. Setiap tempat sebuah modul Soundness menjangkau melewati
++ abstraksinya sendiri ke dalam pustaka standar adalah tempat ketidaktotalan itu bocor kembali — dan
++ satu kebocoran saja melemahkan klaim itu di mana-mana, karena pengguna tidak dapat membedakan
++ permukaan yang tersegel dari permukaan yang berpori.
+
+@ 0 9 0 038bbf1a8a8942731de12d956a9b8b6f
++ Jawabannya sudah tersedia: proscenium adalah batas yang opaque. Koleksinya membungkus struktur
++ data pustaka standar di balik API yang total, `Array`-nya membuat mutasi diperiksa separasinya,
++ dan prelude `-Yimports:java.lang,proscenium` membuat permukaan yang terkurasi itu selalu tersedia
++ sambil dengan sengaja menjauhkan segala hal lain dari jangkauan. Yang tersisa adalah pengurasan:
++ shim migrasi di `proscenium.compat` ada justru agar tempat-tempat pemanggilan dapat dikompilasi
++ tanpa perubahan pada hari pertama, dan masing-masing adalah penerus yang dapat dihapus secara
++ mandiri. Siklus pengurasannya adalah deprecate → perbaiki tempat pemanggilan → hapus; berkas
++ compat itu kini sudah tidak ada. Jalur ini selesai ketika pustaka standar tidak terlihat — dalam
++ signature, dalam stack trace, dalam nilai yang ditampilkan — di mana pun kecuali di dalam
++ proscenium itu sendiri.
+
+@ 0 1 0 0c0d9dd5db7d32ca0190c6fa32c2b6a2
++ Butir-butir jalur ini, beserta horizon dan dependensi kerasnya; [`status.tel`](status.tel) mencatat posisi masing-masing:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 2 0 19713a418b5f653b07d58e9a0583f064
++ column  Butir
++ column  Judul
+
+% 0 1 0 1d660ee4e7a7cab803a3c88e3fac2fde
+
+@ 0 7 0 03d9bf5d2bb2030d0befcb56039a8a52
++ column  Membutuhkan
++ row  core-1  koleksi terurut dan berurutan memiliki padanan Soundness  dekat
++ row  core-2  `proscenium.compat` kosong  dekat → menengah  core-1
++ row  core-3  tidak ada impor `scala.collection` langsung  dekat → menengah  core-1
++ row  core-4  akses berindeks bersifat total sejak konstruksinya  menengah
++ row  core-5  tidak ada yang berbentuk Java pada saat debug  menengah → jauh
++ row  core-6  audit totalitas  jauh
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 0c4c19e16c10c64210f8ec0c02dca8d7
++ ## core-1: koleksi terurut dan berurutan memiliki padanan Soundness
+
+@ 0 2 0 1d5d786df4501e040c61da8843687597
++ Horizon: dekat
++ Garis dasar: 31 berkas (diukur 2026-10-21; 32 pada 2026-09-25; 16 pada 2026-08-01)
+
+@ 0 5 0 10a3c58f53428642106dc61821f34160
++ Berkas yang memakai `TreeMap`, `TreeSet`, `TrieMap`, `SortedMap`, atau `SortedSet` tidak memiliki
++ tipe opaque sebagai tujuan pengurasan; padanannya harus ada sebelum pengurasan dapat menjangkaunya.
++ Jumlahnya berlipat dua dalam tujuh minggu karena modul-modul baru — vivisection, praxinoscope,
++ mandible, sedentary — ditulis dengan tipe terurut stdlib karena tidak ada alternatif, dan itulah
++ alasan agar padanannya ada lebih dulu.
+
+@ 2 1 0 1db30e5434e1de2712146ed80b50842f
++ Selesai bila:
+
+% 0 1 0 0305f5e9bb7a10231ca736737990fb60
+
+@ 0 1 0 1b4d397e3e91c7f802f5a08eafd68da7
++ ## core-2: `proscenium.compat` kosong
+
+@ 0 7 0 0f804b35a13c0b621a4fb9e8a6a84bad
++ Selesai: #1848 (2026-08-24)
++ Garis dasarnya adalah 475 berkas yang mengimpor dan berkas compat sepanjang 551 baris (diukur
++ 2026-08-01). Berkas itu beserta ratchet-nya (`etc/check-compat-ratchet.py`,
++ `etc/compat-baseline.txt`) telah dihapus; kini kompilerlah penjaganya. Tempat-tempat terakhir
++ membawa buktinya melalui sistem tipe (literal ber-brand, `prim`/`unique`, pemindaian ber-brand)
++ atau, di dua tempat yang tidak dapat diikuti bukti — batas quote dan aritmetika indeks — melalui
++ `attested` dan `readUnchecked` dengan komentar konstruksi.
+
+@ 0 1 0 1df8de5c62c23f7213e387103ebb7ef0
++ ## core-3: tidak ada impor `scala.collection` langsung
+
+@ 0 3 0 10b2e6c50a105a3d0ed28194fb09e169
++ Horizon: dekat → menengah
++ Membutuhkan: core-1
++ Garis dasar: 239 berkas, 115 di antaranya mengimpor `scala.collection.mutable` (diukur 2026-10-21; 228 dan 106 pada 2026-09-25; 219 dan 170 pada 2026-08-01)
+
+@ 0 3 0 1370fc5d83a525f30be39808bae671f4
++ Mengimpor `scala.collection` sepenuhnya melewati kurasi prelude. Impor mutabel merupakan bagian
++ yang lebih besar, dan penggantinya bukanlah imutabilitas melainkan mutabilitas yang *aman*:
++ struktur yang diperiksa separasinya dengan gaya `proscenium.Array`.
+
+@ 0 5 0 17ef2ae784ad7c01147988bb6dcfb981
++ Pengukur: kolom `collectionImport` pada `etc/check-escape-count.py` (dijalankan oleh `make build`)
++ menerapkan ratchet pada baris impor per berkas, baik pada kode sumber inti maupun tes, sehingga
++ berkas yang telah dikuras tidak dapat menumbuhkannya kembali; `--totals` mencetak jumlahnya.
++ Jembatan `xs.stdlib`, cara lain untuk menjangkau API stdlib dari koleksi native, diberi ratchet dan
++ dibaca berdasarkan bentuknya (`--stdlib`) oleh skrip yang sama (`safety-7`).
+
+@ 2 1 0 0942fd38fe9a365a0eda6632cc1cda62
++ Selesai bila:
+
+% 0 1 0 0ee067afb466e7061f9713b96c868fdd
+
+@ 0 1 0 16c1b0f6ca199b8c1e465999944ee90f
++ ## core-4: akses berindeks bersifat total sejak konstruksinya
+
+@ 0 6 0 18f958a14ff8a1b01793df6154bf959e
++ Horizon: menengah
++ Garis dasar: 1669 loop `while`, 993 `readUnchecked`, dan 514 `.charAt(` di `lib/*/src/core`
++ (tanpa komentar dan string, diukur 2026-10-21; 1606, 476, dan 507 pada 2026-09-25). Jumlah
++ `readUnchecked` berlipat dua ketika #2274 menghapus `IArray` stdlib dan setiap pembacaan array
++ beku melewati satu pengakses itu; ini adalah populasi yang berbeda dari angka September, bukan
++ regresi dari populasi yang sama
+
+@ 0 8 0 04dfa62773204c3108277fe82583bf8d
++ Pola `var i = 0; while i < length` efisien secara maksimal dan tidak aman secara maksimal:
++ indeksnya hanyalah sebuah `Int`, tidak dibatasi oleh koleksi yang diindeksnya. Desain di
++ [#1666](https://github.com/propensive/soundness/issues/1666) membuat pengindeksan total sejak
++ konstruksinya: indeks bertipe `Ordinal in collection.type` hanya dapat ada di dalam rentang,
++ sehingga `apply` `inline` yang menerimanya bersifat total tanpa biaya, sedangkan `Ordinal` tanpa
++ kualifikasi hanya menjangkau `apply` cadangan yang mengembalikan `Optional`. Iterasi kemudian
++ mengalir melalui kombinator inline yang menyediakan ordinal bertipe dependen, dan dikompilasi
++ menjadi bytecode yang sama dengan loop yang digantikannya.
+
+@ 0 4 0 0a264f4f923151dd1f90f9971723cda7
++ Selesai bila: tidak ada koleksi di `lib/` yang mengekspos `apply` berindeks yang parsial, dan
++ setiap `while` yang tersisa adalah salah satu dari tiga bentuk yang direstui
++ [`doc/standards/loops.md`](../standards/loops.md), dengan komentar yang menyebutkan invariannya.
++ Nol secara harfiah bukanlah tujuannya: aritmetika indeks yang diturunkan dari data, dan bagian
++ internal kombinator itu sendiri, tetap berupa loop.
+
+@ 0 4 0 15ebe6da972bb5321dcdd3ddb7e31c40
++ Pengurasan ini dibatasi oleh receiver mana yang dapat membawa brand, bukan oleh berapa banyak
++ loop yang ada. Loop atas `scala.Array` yang mutabel, `Seq` varargs, atau `IndexedSeq` yang membawa
++ kapabilitas sama sekali tidak memiliki bentuk terkurung, sehingga korpus yang dapat dijangkau lebih
++ kecil daripada yang disiratkan jumlahnya. Pengukur sementara, diberi ratchet per berkas oleh
++ `make build`:
+
+% 0 1 0 19cc3aef7c45b8351be0e19f09ec7abf
+
+@ 0 1 0 13fea1ce9268fa841aedd5cd25dc727c
++ ## core-5: tidak ada yang berbentuk Java pada saat debug
+
+@ 0 1 0 0315e8ae4f26388c058da978ec42a29d
++ Horizon: menengah → jauh
+
+@ 0 6 0 093bb74a29104b320ed0f5b4580ca65d
++ Stack trace, nilai yang ditampilkan, atau nama tipe yang dilaporkan tidak pernah mengekspos
++ pengodean Java: digression menampilkan trace dalam istilah Soundness, dan nilai yang ditampilkan
++ adalah tipe opaque, bukan representasi dasarnya. Inilah yang membuat debugging terasa native,
++ bukan menumpang. digression sudah melakukan demangle pada nama dan, sejak #2063, menampilkan lokasi
++ setiap frame sebagai satu kolom yang bersambung dan rata pada titik dua; yang belum ada adalah
++ suite yang menegaskan ketiadaan pengodean, alih-alih keberadaan tampilan tertentu.
+
+@ 0 2 0 06c929fe2969e4170cf16c959d7a1b0f
++ Selesai bila: sebuah suite tes menegaskan bahwa tampilan stack trace, nilai, dan nama tipe yang
++ representatif tidak memuat pengodean Java, dan suite itu berjalan dalam suite biasa.
+
+@ 0 1 0 0185c5684f4d7e9211af2cd3046b0916
++ ## core-6: audit totalitas
+
+@ 0 1 0 1bb46aa264c11d1404ac4c98f85b6bf8
++ Horizon: jauh
+
+@ 0 3 0 1e17d1ad1ed4cabc122018cb45abeb75
++ Klaim "tidak ada API parsial" menjadi diperiksa, bukan sekadar ditegaskan: sebuah audit otomatis
++ — dengan gaya larceny, atau pada tingkat bytecode — memverifikasi bahwa tidak ada operasi yang
++ diekspor yang melempar eksepsi yang tidak dideklarasikan atau mengembalikan null.
+
+@ 0 1 0 1e7305e26b6e86281962aa9e9a771079
++ Selesai bila: audit itu berjalan di CI dan melaporkan nol pelanggaran.

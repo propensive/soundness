@@ -1,0 +1,40 @@
+jiku 2 language
+
+% 0 1 0 1b1d6a757d000fcc1dfa76818cb26777
+
+@ 0 2 0 1de5bcf5e64369040a0732f5ab5c333b
++ Dimunculkan ketika Austronesian tidak dapat mendeserialisasi sebuah nilai dari representasi "Pojo"
++ yang netral terhadap classloader.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Penyebab
+
+@ 0 7 0 1e4b23b2b6122f390c37a9e09ca24fe4
++ Austronesian mengodekan nilai Scala ke dalam representasi yang hanya dibangun dari tipe standar
++ JDK — primitif yang di-box, `String`, dan `Array[Object]` — sehingga nilai itu dapat melintasi batas
++ classloader atau proses. Galat ini dimunculkan selama dekode, ketika sebuah nilai Pojo tidak cocok
++ dengan bentuk yang diharapkan tipe sasarannya: skalar di tempat yang mengharapkan array field, array
++ dengan panjang yang salah, atau nilai sum yang bukan pasangan `(label, payload)`.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Contoh pesan
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 0c1cf7585d5b46f21825f7394302ce6d
+
+% 1 1 0 0619e4d2b8f18a5f1e4e204afcf3226c
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Penyelesaian
+
+@ 0 4 0 06e0bb50b55bf5530508721f2da71e2f
++ Pastikan bahwa nilai itu dikodekan dari tipe yang sama dengan tipe sasaran dekodenya, dan bahwa
++ kedua sisi sepakat tentang definisi tipe itu — urutan field dan nama varian adalah bagian dari
++ pengodean. Alasan yang lebih spesifik dapat ditambahkan seiring perkembangan modul ini.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Lihat juga
+
+@ 0 1 0 10391fc3129dbc2209245896adaec4bd
++ - Sumber: `lib/austronesian/src/core/austronesian.internal.scala`

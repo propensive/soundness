@@ -1,0 +1,736 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0706085bebe1c98807dce18244ccff80
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1d43a64c1a2f730d11073077cd535c3e
++ info   nilai yang tidak ada tanpa pembungkus: `Optional`, `Unset`, dan kombinator yang mengonsumsinya
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 127fada871b6951209725c9cd98dedfb
++     _Vacuous_ merepresentasikan nilai yang mungkin tidak ada sebagai `Optional[value]`, yang
++     persis merupakan tipe union `Unset | value`: nilai yang ada adalah nilai itu sendiri, tanpa
++     `Some` yang perlu dialokasikan atau dibuka, dan ketiadaan adalah sentinel tunggal `Unset`.
++     Tidak seperti `null`, ketiadaan terlihat dalam tipe dan tidak dapat di-dereference secara
++     tidak sengaja; tidak seperti `Option`, opsionalitas bersifat *datar* — sebuah union
++     menyerap anggota yang berulang, sehingga `Optional[Optional[Int]]` adalah tipe yang sama
++     dengan `Optional[Int]`, dan "ketiadaan yang ada" seperti `Some(None)` sama sekali tidak
++     dapat ditulis.
+
+% 2 1 0 1696b11c151b1d07095889b92fd3e36c
+
+% 3 1 0 0f1d73d8431aa6e70685a680754c6b93
+
+% 5 1 0 09e723e51317da1a12c313158255c4bb
+
+% 1 1 0 0fc73d1592aeb98a0816c106166da67f
+
+% 0 1 0 02ae34b08665da771eb933bb7e7d0cfc
+
+% 0 1 0 1d779d3648026b2804962c0f82507f95
+
+% 0 1 0 18047cf2012f34a9165b98bd44f2be2e
+
+% 0 1 0 0a57ed76b535b82405c90cfdbfea28d5
+
+% 0 1 0 17c665027c78dcf303f8e59f1604342d
+
+% 1 1 0 13234b1eff6504dd170db26a8b744bc7
+
+@ 0 9 0 062d7f3a38cac862146cedfe67b77943
++     Kombinator-kombinatornya terbaca seperti pertanyaan yang dijawabnya. `or` menyediakan
++     nilai cadangan; `let` mentransformasi nilai yang ada dan meneruskan `Unset`, sehingga
++     melayani tempat yang pada `Option` memerlukan `map` sekaligus `flatMap`; `lay` menerima
++     nilai cadangan dan transformasi bersama-sama sehingga mengembalikan nilai biasa; `present`
++     dan `absent` bertanya secara langsung; `mask` membuang nilai yang ada yang gagal memenuhi
++     predikat; `assume` dan `presume` mewajibkan adanya nilai, dengan melempar `Optional.Error`
++     atau dengan jatuh kembali ke `Default` milik tipe. Ke arah sebaliknya, `unless`,
++     `puncture`, dan `only` membuat nilai apa pun menjadi opsional berdasarkan suatu kondisi,
++     dan `optional`/`option`/`javaOptional` mengonversi di batas dengan kode yang berbicara
++     dalam `Option` atau `java.util.Optional`.
+
+@ 0 4 0 1b45ec2358d3616210f5bda93271c2f2
++     `Optional` sengaja tidak dibuat sebagai monad: tidak ada `flatMap` dan tidak ada
++     comprehension `for` atasnya. Ketiadaan ditangani di tempat ia muncul — dekat dengan tempat
++     nilai diperoleh — alih-alih dibawa melalui program dalam pembungkus yang harus diakomodasi
++     setiap langkah berikutnya.
+
+@ 0 9 0 1ded330ed6df580e068587d180fbbef2
++     Representasi datar ini memiliki satu biaya, yang ditegakkan oleh kompiler. Penyerapan
++     berfungsi karena kedua anggota union diketahui, dan untuk tipe *abstrak* keduanya tidak
++     diketahui: sebuah `value` yang kemudian diinstansiasi menjadi sesuatu yang sudah opsional
++     akan menggabungkan dua ketiadaan yang dimaksudkan berbeda. Karena itu kombinator-kombinator
++     mewajibkan bukti `Optionality` bahwa tipe receiver-nya benar-benar sebuah `Optional`
++     (memanggil `let` pada `Text` biasa adalah galat kompilasi, _the type Text is not an
++     `Optional`_), dan metode generik yang menerima `Optional[value]` untuk `value` yang
++     abstrak meminta `value: Concrete` dalam signature-nya. `Distinct` dan `Mandatable` adalah
++     dua fakta tingkat tipe lainnya: bahwa sebuah tipe bukan anggota sebuah union, dan tipe
++     non-opsional yang dimiliki nilai yang ada.
+
+@ 0 3 0 0685b4409bf0c80601f0d88d860b391b
++     Dengan `Option`, setiap langkah membungkus, dan hasilnya bisa berupa `Some(None)`; dengan
++     `Optional`, nilai yang ada adalah dirinya sendiri, `let` tidak pernah bersarang, dan nilai
++     cadangan menutup pertanyaan di tempat pertanyaan itu diajukan:
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 0 1 0 08fe819a6e2aebe30624e78931dfb6f9
+
+% 1 1 0 0f8f6f5776eb461a078e69d3290a8cc8
+
+% 0 1 0 0f8299b11ead136f154f73be68e00d99
+
+% 0 1 0 1a28dd72cee4dd9e1352a4892c7e0381
+
+% 0 1 0 0959ba81820bd8641e5ff330437e6d43
+
+% 0 1 0 0f9d9e3ac544c2a1116c8d1aae36a5de
+
+% 1 1 0 18c67fe897c5a8f20ca55e8b4b769272
+
+% 0 1 0 181741a316dd330109027e39c9be6112
+
+% 0 1 0 12babffaf6418d861ddb7d45170ed243
+
+% 0 1 0 07e4d399d6af781a040973cdfdd6e5e4
+
+% 0 1 0 00ccfc13e068262b0671209eaad560d8
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 3 0 09ce040e31379aa806bcfe8ff09b3e26
++     Setiap accessor koleksi yang mungkin tidak menemukan apa pun — `head` pada list yang tidak
++     terbukti `Populated`, `at` pada `Map`, indeks pada `Sequence` — mengembalikan `Optional`,
++     sehingga kombinator-kombinator di sini adalah cara lazim untuk mengonsumsi hasil koleksi.
+
+@ 0 6 0 0bbbe87ad454015307898ff8bd0d731b
++     Pustaka ini adalah satu set sumber, `vacuous.core`, yang dikompilasi untuk JVM, Scala.js,
++     dan Scala Native, dan semuanya diekspor ke payung `soundness`. Satu-satunya given-nya
++     berada di objek pendamping (instans-instans `Default` untuk tipe-tipe yang memiliki nol
++     yang jelas; bukti `Concrete`, `Distinct`, `Mandatable`, dan `Optionality` yang didukung
++     makro) sehingga di-resolve tanpa impor. Token kapabilitas `Unsafe` juga berada di sini, di
++     bawah `unsafely` milik contingency, yang menyediakannya.
+
+% 0 1 0 175aa1e37ddd2f8e0f205fbc28fe837e
+
+% 0 1 0 17b184332d68ddbd0ea0c7793d372402
+
+% 0 1 0 04b7fe4eeb61a72b0069899a791d11dd
+
+% 0 1 0 1bd9060f4226978912e72179cbe1526f
+
+% 0 1 0 0adb5bed2b9a74420680f8c1be1f8562
+
+% 0 1 0 0994a53cda02c88c1d64c8b550b69882
+
+@ 0 1 0 008824c8be783c4e0fd27a19676a176f
++ entry .Optional   nilai yang mungkin tidak ada, sebagai union datar `Unset | value`
+
+% 1 1 0 1a370a89e56ba4c91b322f33f41a1b4c
+
+@ 0 6 0 1a2dd6ccd9cf379e0f016bafd4a21c75
++       `Optional[value]` adalah alias tipe `Unset | value`. Nilai yang ada disimpan, diteruskan,
++       dan dibaca sebagai dirinya sendiri; ketiadaan adalah `Unset`. Karena union menyerap
++       anggota yang berulang, `Optional[Optional[Int]]` adalah `Optional[Int]`, sehingga
++       opsionalitas tidak pernah bersarang dan tidak ada "ketiadaan yang ada" yang ambigu.
++       Karena itu menyimpan sebuah `Optional[Text]` tidak memakan biaya lebih daripada sebuah
++       `Text`, dan itulah seluruh alasan rancangan ini: `Option` mengalokasikan `Some` untuk
++       setiap nilai yang ada.
+
+% 2 1 0 0aa9b5d506726a8a1da8e784d1b126d3
+
+% 3 1 0 019ccde94295e0f71576611a97d53df8
+
+% 0 1 0 0fd0c2aa4bf08bc112ea7bddb8a6cbfe
+
+% 0 1 0 0770ebee5149d3901254a32e3f09a2f5
+
+% 0 1 0 1a646051fd1ea16912c834c28bd2c5ea
+
+% 0 1 0 055a83a8a11c5c6d10d35412564d020e
+
+% 0 1 0 132d55f8ee76ac8913e4cc2c57b01fc5
+
+% 1 1 0 16f7ee77fab21e040cd481dbcd9904b6
+
+@ 0 6 0 01451626afe62e090f5ec27386799eb2
++       Kombinator-kombinatornya — `or`, `let`, `lay`, `present`, `absent`, `mask`, `assume`,
++       `presume`, `option`, `javaOptional`, `letGiven`, `layGiven` — adalah ekstensi tingkat
++       paket, masing-masing dijaga oleh bukti `Optionality` bahwa tipe receiver adalah sebuah
++       `Optional`; `Optional.check[value]` melakukan pemeriksaan yang sama secara eksplisit.
++       Objek ini memiliki `.apply`, yang mengubah hasil Java yang dapat bernilai null menjadi
++       `Optional`, serta dua given `CanEqual` yang memungkinkan nilai apa pun dibandingkan
++       dengan `Unset` di bawah kesetaraan ketat.
+
+@ 0 11 0 102ade784d06dce319ce660f07b60b87
++       Dua fakta pemeriksaan capture penting bagi pengguna. *Array beku* di dalam union — metode
++       yang mengembalikan `Optional[Data]`, misalnya — di-freshen menjadi capture baca-saja di
++       setiap lokasi pemanggilan begitu metode itu juga menerima parameter kapabilitas (sebuah
++       `Loggable`, atau gula sintaksis `logs Event`), dan hasil itu kemudian tidak dapat masuk
++       ke `safely` atau variabel tipe; bentuk yang berfungsi adalah metode bebas kapabilitas
++       yang mengembalikan `Optional[Data]`, dipanggil dari cangkang `inline` yang melakukan
++       logging, dan cangkang itu sebaiknya menguji `present` alih-alih `let` atas byte-nya,
++       karena lambda atas byte tersebut men-freshen-nya lagi. Dan sebuah `Optional` dari
++       *kapabilitas* (`Optional[Handle^]`) sebaiknya dicabangkan dengan `match` yang case
++       pertamanya `case Unset =>`, alih-alih melalui sentinel `| Null` dan flow typing, yang
++       menghilangkan pelacakan nilai yang telah dikonsumsi oleh pemeriksa separasi.
+
+% 0 1 0 0e987195d2e6f41b1acfb781d9d7a59c
+
+% 0 1 0 154dbda59e8f4ebc1dd25f29402e5a96
+
+% 0 1 0 049564bfa1ff3328011c14af770fd337
+
+% 0 1 0 1a13a359d9eb562a1d0546da0a4c4a93
+
+% 0 1 0 0915f937c35f32e3109f1e21fc8a7d86
+
+@ 0 16 0 0fa6169b25776ccd1647fc2f5f6b2ba5
++   entry .Unset   satu-satunya nilai yang tidak ada; tipenya adalah `Unset` yang opaque
++       `Unset` adalah tipe opaque `Unset <: Matchable & caps.Pure` sekaligus satu-satunya
++       nilainya. Representasi dasarnya adalah `null`, sehingga nilai yang ada tidak pernah
++       di-box dan ketiadaan tidak memakan biaya, tetapi tipenya opaque: `Unset` bukan subtipe
++       `Null`, sehingga `nn` tidak menghapusnya dan `Unset | value` dinormalisasi secara dapat
++       diprediksi dalam resolusi given. Tipe ini murni, sehingga `Optional[value]` murni
++       setiap kali `value` murni. Nama ini juga diekspor di tingkat paket, sehingga `Unset`
++       dapat dicapai hanya dengan `import soundness.*`.
++   entry .unsetEquality   `CanEqual[value, Unset]`: nilai apa pun boleh dibandingkan dengan `Unset`
++       Di bawah kesetaraan ketat, `optional == Unset` akan ditolak untuk `value` yang tidak
++       memiliki `CanEqual` sendiri; given ini dan `.equalityUnset` mengizinkan perbandingan
++       dalam kedua urutan, dan menjadi hasil kompilasi `absent` dan `present`.
++   entry .equalityUnset   `CanEqual[Unset, value]`: `Unset` boleh dibandingkan dengan nilai apa pun
++   entry .apply   mengubah nilai yang dapat bernilai null menjadi `Optional`: `Optional(javaResult)`
++       `Optional(value)` bernilai `Unset` ketika `value` adalah `null` dan `value` jika tidak.
++       Ini adalah titik masuk untuk hasil API Java yang dapat bernilai null:
+
+% 2 1 0 11035a1fed60cb4700fb59230d9db1ee
+
+% 3 1 0 08aa7682181e7c2b05c7babda83ffb9e
+
+% 0 1 0 08d2cf01bd8261fc1185d3d1d0f7df81
+
+% 1 1 0 0a32625e39e1c5451e78b7a4c87915c1
+
+@ 0 9 0 11e6f5e4079e99eb053a83d8d2f13a46
++   entry .check   pemeriksaan waktu kompilasi bahwa sebuah tipe adalah `Optional`
++       `Optional.check[value]` diekspansi menjadi tidak ada apa-apa jika `Unset` adalah subtipe
++       `value`, dan jika tidak, gagal dikompilasi dengan galat `↯/s.20.3`, _the type `value` is not an `Optional`_.
++       Inilah yang dilakukan given `Optionality`, diekspos untuk kode yang ingin menegaskan
++       sifat itu secara langsung.
++   entry .Error   dimunculkan oleh `assume` ketika nilainya tidak ada
++       Galat `↯/s.20.4`: _the value was not set_. Dilempar oleh `assume`, yang memerlukan
++       `CanThrow[Optional.Error]` dalam cakupan (`import unsafeExceptions.canThrowAny`, atau
++       `unsafely` yang melingkupi) justru karena ia merupakan penegasan keberadaan yang tidak
++       diperiksa.
+
+@ 0 6 0 03cf1029fb28ed7609c39196defdc2f1
++ entry .Unset   satu-satunya nilai yang tidak ada, diekspor dari `Optional.Unset`
++     Nilai yang dipegang setiap `Optional` ketika tidak ada, dan tipe dari nilai itu. Nilai ini
++     adalah `Optional.Unset`, diekspor di tingkat paket agar `Unset` terbaca seperti kata kunci.
++     Bandingkan dengan `== Unset` (given-given `CanEqual` di `Optional` mengizinkannya),
++     cocokkan dengan `case Unset =>`, dan konstruksi `Optional[Text]` yang tidak ada sebagai
++     `Unset` tanpa argumen tipe, karena `Unset` sesuai dengan setiap `Optional`.
+
+@ 0 7 0 1194b804a4d1c4631be3884c014a992f
++ entry .or   nilainya jika ada, atau nilai cadangan
++     `optional.or(fallback)` adalah nilainya jika ada dan `fallback` jika tidak; nilai cadangan
++     bersifat by-name dan hanya dievaluasi bila diperlukan. Hasilnya adalah `value` biasa,
++     sehingga `or` adalah langkah terakhir yang lazim dalam rangkaian `let`. Ini adalah makro:
++     receiver yang berupa blok `optimizable` ditulis ulang sehingga nilai cadangan diberikan
++     langsung kepada blok, tanpa `Optional` perantara, dan receiver yang tipenya bukan
++     `Optional` adalah galat kompilasi (465, _the type `T` is not an `Optional`_).
+
+% 2 1 0 154890cbcddceb5d196141977e50fdc3
+
+% 3 1 0 05eab28529bd897c1c9565b417580f5d
+
+% 5 1 0 06b28d25c8cbf90f002480cd4a39b3b8
+
+% 0 1 0 11b8ab6c837786d40ff8bb792f475633
+
+% 1 1 0 1d9140308c08930708285f5e46f104c9
+
+@ 0 4 0 1c2a4e61c4b6f5550fc7e05945355a70
++ entry .let   mentransformasi nilai yang ada; meneruskan `Unset`
++     `optional.let(lambda)` menerapkan `lambda` pada nilai yang ada dan menghasilkan `Unset`
++     untuk nilai yang tidak ada. Karena opsionalitas bersifat datar, `lambda` yang sendirinya
++     mengembalikan `Optional` tidak menambah lapisan — `let` melayani tempat yang pada `Option`
++     memerlukan `map` sekaligus `flatMap`:
+
+% 2 1 0 00063737a05f887d0acd5bb349cb7c59
+
+% 3 1 0 19b4aace648a99451a134943dfa2e5ad
+
+% 0 1 0 1f75af68868fa268023b184b82e9513e
+
+% 1 1 0 1db41a627153b12d0d9332747339e72d
+
+% 0 1 0 098208b9b5ab3c2f1c227c37cc2d87db
+
+% 0 1 0 1cc370ff7219bf7107782233fbb35873
+
+% 1 1 0 05747d045de6cddf1bb236cbfdc42888
+
+@ 0 2 0 0bbb0a396d3b5d2216822ad0f528619b
++     Memerlukan bukti `Optionality` untuk tipe receiver, yang berada dalam cakupan implisit
++     untuk setiap `Optional`.
+
+@ 0 4 0 04ddc1c208ff19a20479c1368cec815f
++ entry .lay   nilai cadangan untuk ketiadaan dan fungsi untuk keberadaan, menghasilkan nilai biasa
++     `optional.lay(alternative)(lambda)` adalah `lambda(value)` ketika nilainya ada dan
++     `alternative` (by-name) jika tidak, sehingga mengembalikan `value2` biasa alih-alih
++     `Optional`. Ini adalah `let` dan `or` dalam satu langkah, dan di-inline.
+
+% 2 1 0 0229422133a20cd500369026d490e3fa
+
+% 3 1 0 1e122defefc895530144e0560223dcd7
+
+% 5 1 0 077e6267c6fb42d00aaa28e83d8a72ee
+
+% 0 1 0 0a218052f5cc87070f9aebd566abe03e
+
+% 1 1 0 1b1a10b10a00522c19e76ee0753fb13d
+
+@ 0 4 0 00776338fed22a190d1b23873d82db51
++ entry .letGiven   `let` dengan nilai yang ada disediakan sebagai nilai kontekstual
++     `optional.letGiven(block)` mengevaluasi `block` dengan nilai yang ada sebagai `given`, dan
++     menghasilkan `Unset` untuk nilai yang tidak ada. Untuk blok yang body-nya men-summon
++     nilai itu (sebuah `Tactic`, sebuah `Classloader`, sebuah sesi) alih-alih menyebut namanya.
+
+@ 0 3 0 0a93b2cf6652a9741ceaed751fe44f93
++ entry .layGiven   `lay` dengan nilai yang ada disediakan sebagai nilai kontekstual
++     `optional.layGiven(alternative)(block)` mengevaluasi `block` dengan nilai yang ada sebagai
++     `given` dan `alternative` (by-name) ketika nilainya tidak ada, dan mengembalikan nilai
++     biasa.
+
+@ 0 3 0 148e42899a89f8a305e2c3b226436242
++ entry .present   apakah nilainya ada
++     `optional.present` adalah `optional != Unset`, di-inline. Memerlukan bukti `Optionality`,
++     sehingga hanya dapat ditanyakan pada tipe yang berupa `Optional`.
+
+@ 0 2 0 01600db13bc49ede0acb84589cc9eb5b
++ entry .absent   apakah nilainya `Unset`
++     `optional.absent` adalah `optional == Unset`, di-inline.
+
+@ 0 4 0 121c748e6bef61ce0be47d43371c9c1b
++ entry .mask   membuang nilai yang ada yang memenuhi sebuah predikat
++     `optional.mask(predicate)` bernilai `Unset` ketika nilainya ada dan `predicate` berlaku
++     padanya, dan jika tidak, receiver tanpa perubahan. Maknanya adalah "menyamarkan keluar":
++     predikat menyebutkan apa yang harus *dihapus*.
+
+% 2 1 0 1736acea32562a280f0dba98eb6630c3
+
+% 3 1 0 1ef33fa2fa2b91a107adc64658df0e5e
+
+% 5 1 0 02c2e904bba882e309fed38ef1bf2e05
+
+% 0 1 0 1b015851dd7a433d10f3eefc8049ed00
+
+% 1 1 0 0203b8ec6e26c7f30ae76202bb52ea19
+
+@ 0 6 0 157d717b1bb0d3e7158bfa3efb12b1ca
++ entry .assume   nilainya, atau `Optional.Error` yang dilempar jika nilainya tidak ada
++     `optional.assume` menegaskan keberadaan. Ini adalah penegasan yang tidak diperiksa,
++     sehingga memerlukan `CanThrow[Optional.Error]` dalam cakupan —
++     `import unsafeExceptions.canThrowAny`, atau `unsafely` yang melingkupi — dan melempar
++     galat `↯/s.20.4`, _the value was not set_, ketika penegasan itu salah. Utamakan `or`,
++     `lay`, atau match jika kode dapat menyatakan arti ketiadaan.
+
+% 2 1 0 0bc6ff54b90c1eaf11bec9b00b60b177
+
+% 3 1 0 18af29e89a27b9e114c7b25ce71b36a5
+
+% 0 1 0 0e561fef8d61f71209e71e56fc02c68d
+
+% 2 1 0 0cfdfa664d0e752a0795ff937076fea0
+
+% 0 1 0 182ede9beda3f112152c8e76a8c04214
+
+% 1 1 0 05fd47d94d23204e05061422fe667204
+
+@ 0 4 0 1073a1592680d8381125e9545c6b75b6
++ entry .presume   nilainya, atau `Default` milik tipe jika nilainya tidak ada
++     `optional.presume` adalah `optional.or(default)` untuk `value` yang memiliki instans
++     `Default`: teks kosong, nol, list kosong. Tipe tanpa `Default` tidak dapat di-presume, dan
++     itu adalah galat kompilasi alih-alih kejutan pada waktu eksekusi.
+
+% 2 1 0 01d6f47bb02c0f0f0d9215cff7e65386
+
+% 3 1 0 154c77a74fa292b301f9ba544823c30d
+
+% 5 1 0 1f190016da824a440c81166f24f599e6
+
+% 0 1 0 1699d8db09c995cc0b631868c525cee1
+
+% 1 1 0 0ae2ad924494b6a11e7b5f630e3a75de
+
+@ 0 4 0 0ba7ef6999aff7621b8d5130c0afa8c6
++ entry .option   nilainya sebagai `Option`, untuk batas dengan kode yang berbicara dalam `Option`
++     `optional.option` adalah `Some(value)` atau `None`. Konversi ini dimaksudkan untuk tepi
++     sebuah program — pustaka yang mengembalikan atau menerima `Option` — dan `optional`
++     mengonversi kembali; bagian dalam program Soundness hanya berbicara dalam `Optional`.
+
+@ 0 3 0 1f4545426cec296c1349dbbd76479d36
++ entry .javaOptional   nilainya sebagai `java.util.Optional`, untuk API Java
++     `optional.javaOptional` adalah `java.util.Optional.of(value)` atau
++     `java.util.Optional.empty`; `optional` pada `java.util.Optional` mengonversi kembali.
+
+@ 0 5 0 0bf0ed8a9b2534a21bbef101d3d4fa15
++ entry .optional   sebuah `Option` atau `java.util.Optional` sebagai `Optional`
++     Dua ekstensi berbagi nama ini: `option.optional` adalah nilai sebuah `Some` atau `Unset`
++     untuk `None`, dan `javaOptional.optional` sama halnya untuk `java.util.Optional`.
++     Keduanya adalah konversi batas ke arah dalam; `option` dan `javaOptional` adalah konversi
++     ke arah luar.
+
+% 2 1 0 05a1b8613ed372f712ae1ef7ebb1afe6
+
+% 3 1 0 1caf706b2470b8b304465848c900e576
+
+% 0 1 0 0918ac854f2391ed1e4a76fb228686dc
+
+% 0 1 0 0bf25de79db43ae50b418d3edcb99c5d
+
+% 1 1 0 049707706f6a5c821f762df5bcee71a9
+
+@ 0 4 0 1e7aba6988ce53ed1486824b526081f0
++ entry .unless   membuat nilai menjadi opsional: `Unset` ketika sebuah predikat berlaku
++     `value.unless(predicate)` bernilai `Unset` jika `predicate(value)` berlaku (atau, pada
++     overload yang menerima `Boolean`, jika kondisinya benar) dan `value` jika tidak. Kondisi
++     itu menyebutkan kasus yang harus *dibuang*.
+
+% 2 1 0 01d5c7ba1a66cdca05a842925f138f27
+
+% 3 1 0 03a786a26e45b308071163558961beef
+
+% 0 1 0 1c0cff94d43c0b190a4aaf040c3e9411
+
+% 0 1 0 1341a6fe1f5d5fc3045f14fa06d38179
+
+% 0 1 0 0592a38b0a91d56e189db32a1f2224d3
+
+% 1 1 0 1253b03de9931645109f3b27cfc94311
+
+@ 0 3 0 0c32b022741488c81ce4b20a7a4ea465
++ entry .puncture   membuat nilai menjadi opsional: `Unset` ketika nilainya sama dengan satu nilai tertentu
++     `value.puncture(point)` bernilai `Unset` ketika `value == point` dan `value` jika tidak,
++     untuk nilai-nilai sentinel yang digunakan sebuah API untuk ketiadaan — teks kosong, `-1`,
++     `0`:
+
+% 2 1 0 11c15f8f013817721c638f0403f299a6
+
+% 3 1 0 1a28160f4838bba8197b8b1d5732b16c
+
+% 0 1 0 0ba500c57ef7f1290b4a4e487c162a92
+
+% 1 1 0 1b01e82e5989ff581cc9db37b537e073
+
+@ 0 5 0 1e95a246740642da08b5a2d3ae60ac10
++ entry .only   mempertahankan nilai hanya jika sebuah fungsi parsial terdefinisi, sambil menerapkannya
++     `value.only { case pattern => result }` bernilai `result` ketika fungsi parsial
++     terdefinisi pada `value` dan `Unset` jika tidak: penyaringan dan transformasi dalam satu
++     match. Fungsi parsial itu dapat meng-capture kapabilitas (extractor yang memunculkan galat
++     meng-capture `Tactic`-nya), sehingga ia diterima sebagai nilai yang meng-capture.
+
+% 2 1 0 140a74f5448aba1d1aa1a61ef5aa7451
+
+% 3 1 0 06c9e65c5af499c00e7c2ee928902616
+
+% 0 1 0 1c52ea8c8e3416080e601a2b16a65de6
+
+% 1 1 0 1e21451aa471fcd70ca0144919301faa
+
+@ 0 4 0 0b0a05015b8447331c6c1b019ac197e0
++ entry .per   menerapkan fungsi pada sebuah nilai hanya jika argumen kedua yang opsional ada
++     `value.per(optional)(lambda)` adalah `lambda(value, present)` ketika `optional` ada dan
++     `value` tanpa perubahan ketika tidak ada: bentuk untuk menerapkan pengaturan opsional pada
++     sebuah builder, `element.per(start)(_.start = _)`.
+
+@ 0 7 0 07858f8200bad89d09a2dee715e48971
++ entry .compact   elemen-elemen yang ada dari sebuah koleksi atau iterator berisi `Optional`
++     `collection.compact` membuang setiap `Unset` dan menghasilkan nilai-nilai yang ada,
++     dibangun ulang dalam bentuk koleksi itu sendiri: `List[Optional[Text]]` dipadatkan menjadi
++     `List[Text]`, sebuah `Set` menjadi `Set`. Ekstensi ini berfungsi pada koleksi
++     `Traversable` apa pun; overload pada `Iterator[Optional[value]]^` milik `murmuration`
++     mengonsumsi iterator itu dan menghasilkan `Iterator[value]^` yang membuang elemen yang
++     tidak ada seiring kemajuannya. Hasilnya bertipe tipe elemen dengan opsionalitas
++     dihilangkan.
+
+% 2 1 0 185a04424ea9be0b070cae84281630b4
+
+% 3 1 0 16381a3ed6938788075798393d530006
+
+% 0 1 0 02e3dec0b60b162617c4b60051f091aa
+
+% 1 1 0 01d93752c2b9d65f0d10fc41cd7f6193
+
+@ 0 4 0 17c73ca90c208f651caa579a7d44a06c
++ entry .entire   seluruh koleksi jika setiap elemen ada, atau `Unset`
++     `collection.entire` bersifat semua-atau-tidak-sama-sekali: sebuah `Optional` dari koleksi,
++     dalam bentuknya sendiri, berisi setiap elemen ketika tidak ada yang `Unset`, dan `Unset`
++     jika ada satu saja yang tidak ada. Satu kali penyapuan keberadaan, dengan jawabannya tercatat dalam
++     tipe hasil, sedangkan `compact` akan membuang celah-celahnya secara diam-diam.
+
+@ 0 3 0 0cb8dbc1a27ef7751cc182c7a861d41f
++ entry .default   nilai `Default` sebuah tipe, di-summon: `default[Text]` bernilai `t""`
++     `default[value]` adalah `summon[Default[value]]()`, nilai yang menjadi cadangan sebuah
++     tipe. `presume` menggunakan instans yang sama untuk `Optional` yang tidak ada.
+
+@ 0 7 0 1209bf6be3af628f1fb4b9170b9954dd
++ entry .optimizable   menandai blok yang nilai cadangannya dapat diberikan langsung oleh `or`
++     `optimizable[value] { default => body }` membangun `Optional[value]` dari lambda yang
++     menerima nilai cadangan, dan pada awalnya diterapkan pada `Unset`. Ketika hasilnya
++     langsung dikonsumsi oleh `or(fallback)`, makro `or` menulis ulang aplikasi itu sehingga
++     `fallback` diteruskan ke lambda sebagai gantinya dan tidak ada `Optional` perantara yang
++     dibangun: `apply` berindeks milik concordance menggunakannya agar
++     `xs(index).or(fallback)` membaca slot dengan nilai cadangan sudah di tangan. Ini kode
++     pustaka; sebuah program jarang memerlukannya.
+
+@ 0 5 0 0a5273359fc9400013b4813c173aa269
++ entry .invite   instans sebuah tipe jika ada dalam cakupan, atau `Unset`
++     `invite[entity]` adalah summon `transparent inline` yang menghasilkan given bertipe
++     `entity` jika tersedia dan `Unset` jika tidak, sedangkan `summon` akan gagal dikompilasi.
++     Untuk kapabilitas opsional — logger, konteks diagnostik — yang digunakan sebuah metode
++     jika ada dan dilewatkan jika tidak.
+
+@ 0 1 0 0ebad75d57717f1b19a47e91868c68d7
++ entry .Default   nilai cadangan sebuah tipe, yang digunakan oleh `presume` dan `default`
+
+% 1 1 0 1518a7c7e5d1b73412d931cbeaf981a3
+
+@ 0 5 0 1c6052c6b9f801b80e595c54cbae0b0f
++       Sebuah `Default[value]` adalah thunk by-name, `() => value`, sehingga nilai default yang
++       mahal untuk dihitung hanya dihitung di tempat ia digunakan. Instans-instans tersedia di
++       objek pendamping untuk tipe-tipe yang memiliki nol yang jelas — `Int`, `Long`, `Text`,
++       `String`, `List`, `Set`, `Sequence` — dan untuk tipe singleton apa pun yang memiliki
++       `ValueOf`; sebuah tipe mendeklarasikan default-nya sendiri dengan mendefinisikannya:
+
+% 2 1 0 0f05661f94fee13c0a2cbc956b3f2ffd
+
+% 3 1 0 056ac322345efad8105cf09d74a45d04
+
+% 0 1 0 1bbc976b14be7b890cead1b7da3c29cd
+
+% 0 1 0 160a122ff13371911c494fcd5593b217
+
+% 0 1 0 1c52fbca1fc1cfc3181dfa9f787e8f20
+
+% 0 1 0 186a3210d268bb5b184ded45f18c051f
+
+% 0 1 0 1fbb9c2dbb616d711da7ef2d1c0ad58e
+
+% 1 1 0 10bbb8eb1b45fbc818455a6180b759af
+
+@ 0 3 0 0ad25d6b8193b2df14f07a69b2e34a7d
++       `Default` bersifat kovarian dan murni (langsung `scala.caps.Pure`, karena ia
++       diparameterisasi alih-alih dipilih melalui anggota `Self`), serta `Findable`, penanda
++       milik beneficence untuk tipe yang nilai-nilainya disediakan secara kontekstual.
+
+% 0 1 0 1ea1a6e4fb34bf8218bbad81936b4555
+
+% 0 1 0 14dbd22273c2a9b01e4e9abb10f7d318
+
+@ 0 2 0 0ce2e101ea4198021302bd4e7033282a
++   entry .apply   membuat `Default` dari nilai by-name: `Default(Volume(0))`
++       Argumennya adalah thunk by-name yang murni (`-> value`), yang dievaluasi pada setiap
++       penggunaan.
+
+% 0 1 0 0647daa2550cb75204ab3fbb34cde00c
+
+% 0 1 0 050309b61ae35b6c015849b5207337b3
+
+@ 0 4 0 1079248b113a25810e9f6279292c87f9
++       Given untuk `Long`, bernama `default` alih-alih `long`.
++   entry .singleton   `Default[value]` untuk tipe singleton apa pun yang memiliki `ValueOf`: nilainya
++   entry .text   `Default[Text]`: teks kosong
++   entry .string   `Default[String]`: string kosong
+
+% 0 1 0 102c1a09c4551c2d17849fc6f3e27fe8
+
+@ 0 3 0 1d2940aed3f1e2c0014fd0b5f27bac7f
++   entry .set   `Default[Set[element]]`: set kosong
++   entry .sequence   `Default[Sequence[element]]`: urutan kosong
++   entry #apply   nilai default, dihitung pada setiap pemanggilan
+
+@ 0 1 0 1eab32917668c48816287297f81c8081
++ entry .Optionality   bukti bahwa sebuah tipe adalah `Optional`, yang diwajibkan oleh setiap kombinator
+
+% 1 1 0 030b4530c4f5f87f1f62e1360a033bfb
+
+@ 0 7 0 073fa5a5291a854e054942429f33cb67
++       `Optionality[value]` adalah penanda sealed yang satu-satunya given-nya, `.default`,
++       adalah makro yang berhasil ketika `Unset` adalah subtipe `value` dan gagal dengan galat
++       `↯/s.20.3`, _the type `value` is not an `Optional`_, jika tidak. Ekstensi `or`, `let`,
++       `lay`, `present`, `absent`, `mask`, `assume`, `presume`, `option`, `javaOptional`,
++       `letGiven`, dan `layGiven` menerima `Optionality[optional.type]`, sehingga hanya
++       di-resolve pada receiver yang tipe statisnya menerima `Unset`; `Text` biasa tidak
++       memiliki `let`. Pemeriksaan ini tidak memakan biaya pada waktu eksekusi: given-nya adalah
++       `null` yang di-cast ke penanda itu.
+
+% 2 1 0 19ac4ceff8741bad115428bcb938fc6e
+
+% 3 1 0 083b2524432479001a0c89f381080d8e
+
+% 0 1 0 0384f0978648ccf918ed6f4f3607eb74
+
+% 0 1 0 1c6ab6eac2e6e08a1752d9639c41c0dc
+
+% 1 1 0 05185c5b4ae4262b0324b24234697f34
+
+@ 0 1 0 18459422c3530d770ca70bb54ffeac9c
++   entry .default   given makro: sebuah `Optionality[value]` ketika `Unset <: value`
+
+@ 0 1 0 14b5154eec352ac10c9fcde3b3f66beb
++ entry .Concrete   bukti bahwa sebuah tipe bersifat pasti, bukan abstrak
+
+% 1 1 0 11451237575b31a515ebf41608ddab0c
+
+@ 0 6 0 1bf9fd7f9dd3018f1034dc30c9b08bd7
++       `self is Concrete` dihasilkan oleh given inline `.concrete`, makro yang berhasil ketika
++       `self` bukan tipe abstrak dan jika tidak, gagal dengan galat `↯/s.20.5`, _type `self` is
++       abstract_. Metode generik yang menerima `Optional[value]` meminta `value: Concrete`
++       karena union datar hanya tidak ambigu ketika kedua anggotanya diketahui — `value` yang
++       abstrak mungkin kemudian diinstansiasi menjadi tipe yang sudah opsional, sehingga
++       menggabungkan dua ketiadaan yang dimaksudkan berbeda:
+
+% 2 1 0 066dab495e5b784703a90341fe220c85
+
+% 3 1 0 1f37dfaf14e979d00282b768d9aa205e
+
+% 0 1 0 08fd9ead4cf8754b167c88b6c1f8ac99
+
+% 0 1 0 14c5e020376d66d20570efe0e9b12620
+
+% 0 1 0 160dc59c15a49fd10c1b1065f6140182
+
+% 1 1 0 098380b7ddab547219f26657ef8e8f00
+
+@ 0 6 0 1a330372f6bd74df02527fb5a0dfafe4
++       Di dalam metode `inline`, pemeriksaan ditunda hingga lokasi ekspansi, tempat parameter
++       tipe bersifat konkret, sehingga `inline def f[value: Concrete]` dapat dikompilasi dan
++       setiap pemanggilannya diperiksa. `Concrete.apply[self]()` membuat instans secara manual,
++       untuk makro yang telah memastikan fakta itu sendiri.
++   entry .concrete   given makro: `typeRef is Concrete` ketika tipenya tidak abstrak
++   entry .apply   instans berdasarkan penegasan: `Concrete[self]()`
+
+@ 0 1 0 0818cde795ab805b026c92e517cb0b78
++ entry .Distinct   bukti bahwa sebuah tipe bukan anggota sebuah union: `self is Distinct from union`
+
+% 1 1 0 0fd95e598f3fffe30cdb0b4351510303
+
+@ 0 8 0 07587628a9e86c970ed74de238f24d2d
++       `typeRef is Distinct from otherType` dihasilkan oleh given inline `.distinct`, makro yang
++       pertama-tama mewajibkan `typeRef` bersifat `Concrete` (galat `↯/s.20.5` jika tidak) lalu
++       gagal dengan galat `↯/s.20.2`, _type `typeRef` cannot be proven distinct from `otherType`_,
++       ketika `typeRef` adalah subtipe `otherType`. Inilah pemeriksaan yang menjauhkan `Unset`
++       dari tipe nilai, dan yang memungkinkan sebuah API menerima "satu atau beberapa" tanpa
++       ambiguitas: `many[entity: Distinct from List[Any]](value: entity | List[entity])` milik
++       caduceus dapat membedakan satu elemen dari list elemen hanya karena `entity` terbukti
++       bukan list itu sendiri.
+
+% 2 1 0 1f5a0faad1e35dd01ada893c97157c65
+
+% 3 1 0 1dbfca172c73bcbe13ddc3aaf9147de4
+
+% 0 1 0 0d2c76436f2d93311fd8b53ae68b92d9
+
+% 0 1 0 17e1c637d7a9092511d3de023989900f
+
+% 0 1 0 0f68ebce9226a3d61613366643f92336
+
+% 1 1 0 16aa7662aefe7d9a0f884b697f5c3311
+
+@ 0 4 0 023b7678e77bd8680e7a6569c92e6af9
++       `Distinct` mewarisi `Original`, sehingga tipe lainnya adalah `Origin`-nya dan disebutkan
++       dengan `from`. `Distinct.apply[self, origin]()` membuat instans berdasarkan penegasan.
++   entry .distinct   given makro: `typeRef is Distinct from otherType` kecuali `typeRef <: otherType`
++   entry .apply   instans berdasarkan penegasan: `Distinct[self, origin]()`
+
+@ 0 1 0 144310bd7fcb6e97119074f91e4f6d53
++ entry .Mandatable   tipe non-opsional yang dimiliki nilai yang ada: `self is Mandatable to result`
+
+% 1 1 0 1455b280f42ceaf419eeabf90b124c27
+
+@ 0 6 0 1c43260ae2bcf534136cdce9130ad9ba
++       `typeRef is Mandatable` dihasilkan oleh given transparent inline `.mandatable`, makro yang
++       menghapus setiap `Unset` dari tipe union dan mencatat sisanya sebagai `#Result`-nya:
++       `Optional[Text] is Mandatable to Text`. Tipe yang tidak mengandung `Unset` gagal dengan
++       galat `↯/s.20.1`, _the value is not an `Optional`_. Kode derivasi menggunakannya untuk
++       menemukan tipe yang akan dikodekan atau ditampilkan bagi field opsional — encoder CBOR
++       milik breviloquence dan `Inspectable` hasil derivasi sama-sama menerima `[inner <: value, value >: Unset.type: Mandatable to
+
+% 0 1 0 174ee418ae32ef9b1fe592d09fac8b22
+
+@ 0 3 0 0694a5c273fd6629144490756bbc58b2
++   entry .mandatable   given makro: `typeRef is Mandatable to result`, dengan `Unset` dihapus
++   entry .apply   instans berdasarkan penegasan: `Mandatable[self, result]()`
++   entry #Result   tipe dengan opsionalitas dihilangkan; subtipe dari `Self`
+
+@ 0 1 0 0c19e489ea590a080b3feb85cbcb19c2
++ entry .Extractor   extractor pola yang menjawab dengan sebuah `Optional`
+
+% 1 1 0 1533a26ba143ecc507cab56923676c94
+
+@ 0 4 0 0bec58486b20617a1a510b66e5d17665
++       Trait untuk objek yang dimaksudkan untuk digunakan dalam pola `case Name(value) =>`:
++       implementasikan `#extract`, yang mengembalikan `Optional[extraction]`, dan `#unapply`
++       diturunkan darinya sebagai `Option` yang diwajibkan oleh pencocok pola. `Uuid` dan `Otf`
++       milik phoenicia adalah `Extractor[Text, …]`, sehingga `case Uuid(uuid) =>` cocok dengan
++       teks yang dapat diurai sebagai UUID.
+
+% 2 1 0 11539e8998e5fa4c1a3a74685ee00e37
+
+% 3 1 0 164498c934028bf80f2f6cffc123edd1
+
+% 0 1 0 017de0490f44109109293f73b9b3aed9
+
+% 0 1 0 16f618a05cc8c0ee0c43a8a089b5d211
+
+% 0 1 0 1debc5e66369178d1357370fc9604759
+
+% 0 1 0 0e64903546a6e847148126ef33687292
+
+% 0 1 0 0d8078fa6934c44f0d12cb4d1071bb21
+
+% 1 1 0 0e7c902307a4aecd01d431a42f4ff77c
+
+@ 0 2 0 0537c8408a5f56d505e55f566d7170c1
++   entry #extract   hasil ekstraksi, atau `Unset` jika scrutinee tidak cocok
++   entry #unapply   `extract(value).option`, untuk pencocok pola
+
+@ 0 10 0 02309896c3e7571c1331a4fd2bf89762
++ entry .Unsafe   token kapabilitas yang menggerbangi operasi-operasi yang melangkahi sebuah jaminan keamanan
++     Metode yang melakukan operasi yang tidak diperiksa — mengurai literal yang sudah divalidasi
++     kompiler, interpolasi yang bagian-bagiannya sudah diperiksa makro — menerima parameter
++     `(using Unsafe)` dan diberi nama `unsafe…`; pemanggil menyediakan token itu melalui blok
++     `unsafely` milik contingency, atau meneruskan `Unsafe` secara eksplisit. `Unsafe` adalah
++     trait sealed sekaligus satu-satunya nilai objeknya. Ia adalah nilai nyata alih-alih nilai
++     `erased`, karena backend Scala.js tidak dapat mengompilasi closure atas parameter yang
++     di-erase, tetapi parameter `using erased Unsafe` tetap meng-erase-nya di lokasi-lokasi
++     pemanggilannya. Token ini adalah klaim yang dapat di-grep, terbatas pada operasi-operasi
++     yang memerlukannya; sebuah metode sebaiknya menerimanya hanya jika body-nya sendiri
++     benar-benar bergantung pada sifat yang belum terbukti.
+
+@ 0 1 0 13b90761e2e31ff818eab13349c483a5
++ entry .internal   implementasi makro di balik bukti-bukti dan `or` yang dioptimalkan
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 9 0 19db3199a65be2b40583cbc14a2e1f3a
++       Bukan untuk penggunaan langsung. `check[value]` adalah makro `Optionality` dan
++       `Optional.check`; `concrete`, `distinct`, dan `mandatable` menghasilkan bukti
++       `Concrete`, `Distinct`, dan `Mandatable`; dan `optimizeOr` adalah makro di balik `or`,
++       yang menulis ulang receiver `optimizable` sehingga nilai cadangan diberikan langsung
++       kepadanya.
++   entry .check   makro `Optionality[value]`: berhasil ketika `Unset <: value`, jika tidak galat `↯/s.20.3`
++   entry .concrete   makro `typeRef is Concrete`: gagal dengan galat `↯/s.20.5` pada tipe abstrak
++   entry .distinct   makro `typeRef is Distinct from union`: gagal dengan galat `↯/s.20.2` pada subtipe
++   entry .mandatable   makro `typeRef is Mandatable`: menghapus `Unset`, atau galat `↯/s.20.1` jika tidak ada
++   entry .optimizeOr   makro di balik `or`: meng-inline nilai cadangan ke dalam receiver `optimizable`

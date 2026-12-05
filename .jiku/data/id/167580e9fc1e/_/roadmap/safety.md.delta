@@ -1,0 +1,31 @@
+jiku 2 language
+
+@ 0 11 0 0d8437f96b7f51390097d96c0bd1f4ef
++ Plugin flare (disematkan di `etc/tools`, dikonfigurasi oleh `.pyrocosm/flare/config.tel`,
++ diaktifkan pada setiap komponen yang diperiksa oleh opsi `-P:flare:` dalam `flareToolchain`)
++ menyediakan sensus: setiap aturan dalam konfigurasi dihitung atas kode sumber — celah yang
++ dideklarasikan (`unsafely`, keluarga `caps.unsafe`, setiap nama berawalan `unsafe`, setiap
++ metode yang digerbangi oleh token itu), jalan pintas atas kepercayaan kompiler (`asInstanceOf`,
++ `.nn`, `@unchecked`, `???`, klausa catch-all), pembacaan parsial, dan konstruksi imperatif yang
++ seharusnya dikurung oleh kernel streaming. `make unsafety` menjalankan
++ `flare metrics --dry-run` dan mencetaknya; `flare metrics` mencatatnya dalam git notes, commit
++ demi commit, sehingga trennya tinggal di git, bukan di paragraf roadmap. Satu aturan sudah
++ menjadi gerbang: `S1.1`, metode yang menerima `(using Unsafe)` harus bernama `unsafe…`, membuat
++ build gagal; kebalikannya, `S1.2`, bersifat anjuran, dengan delapan definisi yang melanggarnya
++ didaftar di `doc/work/standards/naming.md`.
+
+@ 0 7 0 0d173ddf177ff3580a0262c16790a340
++ Resep-resep yang membuat pemeriksaan capture dan pemeriksaan separasi dapat dijalankan — kapan
++ sebuah tipe bersifat Exclusive, Shared, Unscoped, Mutable, atau Pure dan jebakan lattice di
++ antaranya; pedoman given jujur (`(tactic: Tactic[E]) => ((X is TC)^{tactic})`, bukti capture
++ eksplisit alih-alih context bound); di mana hasil fresh boleh dan tidak boleh dicetak; sambungan
++ `consume` dan peminjaman; apa yang boleh dan tidak boleh dilakukan sebuah tes — hanya ada
++ sebagai entri di `rep/DECISIONS.md`, sebuah log sepanjang 2400 baris. Semuanya seharusnya
++ berada di `doc/work/standards/capabilities.md`, bersama kosakata tag yang diandalkan `safety-2`
++ dan satu bentuk celah resmi untuk setiap tag, serta penunjuk dari
++ `doc/work/philosophy/capture-checking.md`.
+
+@ 0 2 0 184abde0f441241915e910e4b48261e0
++ Selesai jika: `doc/work/standards/capabilities.md` ada, mendefinisikan setiap tag yang dikenali
++ sensus, dan bagian-bagian resep di `rep/DECISIONS.md` menautkannya alih-alih menyatakannya
++ ulang.

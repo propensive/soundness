@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 1 0 1828591975a8bf7c000a8c398e9a8a3d
++ # `↯/s.24.9` — Case hanya mencocokkan sebagian nilai
+
+@ 0 3 0 03a967b7a64caf261715ea6797a43b0f
++ Dimunculkan oleh makro analisis pola milik Contingency ketika case-case yang dimiliki sebuah
++ handler untuk suatu tipe galat, secara bersama-sama, tidak mencocokkan setiap nilai tipe tersebut.
+
+@ 0 5 0 190ca69cdf613abe13af7aa3862e924e
++ Handler `recover`, `mitigate` atau `accrue` menerima setiap galat dari setiap tipe yang disebutkan
++ case-casenya. Sebuah case boleh mencocokkan hanya sebagian nilai suatu tipe, dengan menyebutkan
++ literal atau identifier stabil dalam polanya, tetapi kemudian case lain harus mencocokkan sisanya.
++ Penghentian ini terjadi ketika tidak ada case yang melakukannya.
+
+% 0 1 0 0783921e002065b50fef1c03c2ca4389
+
+@ 0 2 0 10abaa6b174f370e1fafd2d47b673cb1
++ Tambahkan case yang mencocokkan setiap nilai tipe tersebut, setelah case-case yang mencocokkan
++ nilai-nilai tertentu.

@@ -1,0 +1,79 @@
+jiku 2 language
+
+% 0 1 0 1e03424cfee6a5cf08bc0919fa79db82
+
+@ 0 1 0 0f55c16ef5a9281103adce6e91156496
++ Dimunculkan ketika Aviation tidak dapat menentukan nilai tanggal-waktu sipil.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Penyebab
+
+@ 0 4 0 1045e9a1432f07ca16c9d30fc6b9dce8
++ `Moment` adalah gabungan tanggal, waktu jam, dan zona waktu, dan inilah galat yang dimunculkan
++ oleh setiap operasi yang membangunnya: mengurai teks terhadap sebuah format, membangun tanggal
++ dalam sebuah kalender, menamai bulan, dan menambatkan waktu jam dinding ke sebuah instan. Pesannya
++ adalah `the date was not valid
+
+% 0 1 0 0ec2149d5205921b19b89c2f0c0315c4
+
+@ 0 2 0 0c28884dd517f3511d3babbcff4b8dc5
++ Durasi bukan momen, sehingga durasi yang gagal diurai memunculkan `Timespan.Error` (`↯/s.73.4`),
++ bukan salah satu varian galat ini.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Varian
+
+% 0 1 0 143decb5d8cc66890779b58410619d72
+
+@ 0 1 0 0b74023595698ef507d92bb3715b1235
++ Input tidak cocok dengan format tanggal yang sedang diurai.
+
+@ 0 1 0 098ec7ddd50b42b90e3c4e045d72cab1
++ **Contoh.** `[↯/s.73.3.1] the date was not valid because 2026-13-01 does not conform to format ISO-8601 (... at ...)`
+
+@ 0 2 0 04af7532ec28053f1e3bc157b88a5aba
++ **Penyelesaian.** Berikan input yang cocok dengan format itu, atau pilih format yang cocok dengan
++ input.
+
+% 0 1 0 0b4e9a2038dc3da21a4524c6a7d9a879
+
+@ 0 2 0 1b6c61492ff8e2bb085d50387423eb84
++ Komponen-komponen numeriknya membentuk tanggal yang tidak ada dalam kalender yang dipilih
++ (misalnya 30 Februari dalam kalender Gregorian).
+
+@ 0 1 0 1415c8f0c512f5921492ade0795defb8
++ **Contoh.** `[↯/s.73.3.2] the date was not valid because 2026-2-30 does not exist in the calendar Gregorian`
+
+@ 0 1 0 0acd84d63fc4d9f308f8f3d1a00cfb8f
++ **Penyelesaian.** Sesuaikan hari, bulan, atau tahun menjadi kombinasi yang valid.
+
+% 0 1 0 0bca2e34a8a39f8008f1425a53345f8e
+
+@ 0 2 0 0e379201f30fe08e1d1c370907ced669
++ Sebuah nilai tekstual tidak menamai jenis tanggal yang dikenal (misalnya nama hari, nama bulan).
+
+@ 0 1 0 1a759dca434c61e1015f311f01c39e39
++ **Contoh.** `[↯/s.73.3.3] the date was not valid because Ides is not a recognized weekday`
+
+@ 0 1 0 1f607ab27ef2f8b80436f03c8ead87d6
++ **Penyelesaian.** Gunakan salah satu nama yang didokumentasikan untuk jenis itu.
+
+% 0 1 0 0f020800e09f0ad714b154d2f49a6dc4
+
+@ 0 1 0 1f9ed17356246401118f542cf66ecb80
++ Sebuah waktu jam dinding menamai instan yang tidak ada, karena jam telah dimajukan melewatinya.
+
+@ 0 1 0 0110e99a46dce5bb13b995609521d77f
++ **Contoh.** `[↯/s.73.3.4] the date was not valid because the wall-clock time does not exist in its timezone (a spring-forward DST gap)`
+
+@ 0 1 0 13fa12e77d33d62a1395dc3b180aec80
++ **Penyelesaian.** Pilih sebuah `GapPolicy`: bawaannya mendorong waktu maju melewati celah itu,
++ sementara kebijakan lain mendorongnya mundur atau memunculkan galat ini. Impor kebijakan yang
++ sesuai dengan aplikasi.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Lihat juga
+
+@ 0 2 0 12f3589d8cbf62051ed41b4b1420c332
++ - Sumber: `lib/aviation/src/core/aviation.Moment.scala`
++ - Terkait: `↯/s.73.4` (`Timespan.Error`)

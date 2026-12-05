@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 1 0 0af7e31e640fb47417858fb2622edbdb
++ # `↯/s.16.4` — Nilai di bawah batas bawahnya
+
+@ 0 1 0 047c9cca11d39cb61ad1ab7b52b19076
++ Dimunculkan pada waktu kompilasi ketika sebuah literal lebih kecil daripada nilai minimum yang
++ diizinkan tipe berbatasnya.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Penyebab
+
+@ 0 2 0 1607a4c68683baa80a5cfa48b680b24b
++ Tipe numerik berbatas membawa rentangnya di dalam tipenya, sehingga literal di luar rentang
++ tersebut ditolak di tempat ia ditulis.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Contoh pesan
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 023e81c8779d66bb0f8b795be075ab47
+
+% 1 1 0 113d4536c178a2fb0b1200599b7273e6
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Penyelesaian
+
+@ 0 1 0 08b6e696d832cfc91546add82b94adac
++ Gunakan nilai di dalam rentang tersebut, atau perlebar batas tipenya.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Lihat juga
+
+@ 0 1 0 182b99dddf81d5651ccd9f6afc52f756
++ - Sumber: `lib/cardinality/src/core/cardinality.internal.scala`

@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0644bf6da3f3e93e17bcabf3d6907485
++ Makro tersebut mencari pengodean melalui `Encoding.unapply`. Jika JVM tidak mengenali nama
++ tersebut, makro berhenti.

@@ -1,0 +1,42 @@
+jiku 2 language
+
+@ 0 39 0 136f115cd774eb38038f6c08e069f0ca
++       Setiap mata uang di sini memiliki modulus 100, termasuk mata uang yang, seperti yen dan
++       won, dalam praktiknya tidak memiliki satuan minor. Mata uang yang tidak ada di sini
++       dideklarasikan dengan `Currency()`.
++   entry .Usd   dolar AS, `USD`, ditampilkan dengan simbol `$`
++   entry .Eur   euro, `EUR`, ditampilkan dengan simbol `€`
++   entry .Jpy   yen Jepang, `JPY`, ditampilkan dengan simbol `¥`
++   entry .Gbp   pound sterling, `GBP`, ditampilkan dengan simbol `£`
++   entry .Cny   renminbi, `CNY`, ditampilkan dengan simbol `¥`
++   entry .Aud   dolar Australia, `AUD`, ditampilkan dengan simbol `A$`
++   entry .Cad   dolar Kanada, `CAD`, ditampilkan dengan simbol `C$`
++   entry .Chf   franc Swiss, `CHF`, ditampilkan dengan simbol `CHF`
++   entry .Hkd   dolar Hong Kong, `HKD`, ditampilkan dengan simbol `HK$`
++   entry .Sgd   dolar Singapura, `SGD`, ditampilkan dengan simbol `S$`
++   entry .Sek   krona Swedia, `SEK`, ditampilkan dengan simbol `kr`
++   entry .Krw   won Korea Selatan, `KRW`, ditampilkan dengan simbol `₩`
++   entry .Nok   krone Norwegia, `NOK`, ditampilkan dengan simbol `kr`
++   entry .Nzd   dolar Selandia Baru, `NZD`, ditampilkan dengan simbol `NZ$`
++   entry .Inr   rupee India, `INR`, ditampilkan dengan simbol `₹`
++   entry .Mxn   peso Meksiko, `MXN`, ditampilkan dengan simbol `$`
++   entry .Twd   dolar Taiwan Baru, `TWD`, ditampilkan dengan simbol `NT$`
++   entry .Zar   rand Afrika Selatan, `ZAR`, ditampilkan dengan simbol `R`
++   entry .Brl   real Brasil, `BRL`, ditampilkan dengan simbol `R$`
++   entry .Dkk   krone Denmark, `DKK`, ditampilkan dengan simbol `kr`
++   entry .Pln   złoty Polandia, `PLN`, ditampilkan dengan simbol `zł`
++   entry .Thb   baht Thailand, `THB`, ditampilkan dengan simbol `฿`
++   entry .Ils   shekel baru Israel, `ILS`, ditampilkan dengan simbol `₪`
++   entry .Idr   rupiah Indonesia, `IDR`, ditampilkan dengan simbol `Rp`
++   entry .Czk   koruna Ceko, `CZK`, ditampilkan dengan simbol `Kč`
++   entry .Aed   dirham Uni Emirat Arab, `AED`, ditampilkan dengan simbol `AED`
++   entry .Try   lira Turki, `TRY`, ditampilkan dengan simbol `₺`
++   entry .Huf   forint Hungaria, `HUF`, ditampilkan dengan simbol `Ft`
++   entry .Clp   peso Chili, `CLP`, ditampilkan dengan simbol `$`
++   entry .Sar   riyal Saudi, `SAR`, ditampilkan dengan simbol `SR`
++   entry .Php   peso Filipina, `PHP`, ditampilkan dengan simbol `₱`
++   entry .Myr   ringgit Malaysia, `MYR`, ditampilkan dengan simbol `RM`
++   entry .Cop   peso Kolombia, `COP`, ditampilkan dengan simbol `$`
++   entry .Rub   rubel Rusia, `RUB`, ditampilkan dengan simbol `₽`
++   entry .Ron   leu Rumania, `RON`, ditampilkan dengan simbol `lei`
++   entry .Pen   sol Peru, `PEN`, ditampilkan dengan simbol `S/`

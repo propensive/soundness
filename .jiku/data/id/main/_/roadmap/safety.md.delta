@@ -1,0 +1,37 @@
+jiku 2 language
+
+@ 0 8 0 118e71a9cb717e591a17b7ae9c830681
++ `contingency.Emit` — dan dengan demikian `Tactic`, kapabilitas di balik `raises` — adalah
++ sebuah `caps.ExclusiveCapability`, yang dipilih pada bulan Juli sebagai “klasifikasi yang
++ konservatif”. Inilah akar penyebab tunggal terbesar dalam residu. Codec yang di-summon untuk
++ `Json#as` menangkap taktik ambien, dan `as` menerima taktik yang sama sebagai parameter using:
++ dua pemakaian satu kapabilitas *eksklusif* dalam satu panggilan, yang ditolak oleh pemeriksaan
++ separasi (`rep/sepcheck-probes/p15`). Setiap `unsafeAssumeSeparate(json.as[…])` adalah galat
++ itu, dan jangkar derivasi dalam binding JSON-RPC meninggalkan bentuk jujur yang
++ diparameterisasi taktik karena alasan yang sama di dalam derivasi.
+
+@ 0 7 0 1d5f311e436650250b99fd539ab58488
++ Lebih dari separuh semua situs `unsafeAssumeSeparate` berada di suite tes, hampir tidak ada
++ yang diberi komentar, dalam segelintir bentuk: driver pelengkapan tmux
++ (`Bash.tmux()(Tmux.completions(…))`), `async(…).await()`, `recur()`, dan `gather.data`. Tes
++ diperiksa capture-nya seperti pustaka, sehingga ini adalah residu sungguhan, dan inilah
++ kelompok yang paling mekanis: satu helper berbentuk peminjaman per harness (sambungan coaxial —
++ sebuah trait mulai/berhenti dan peminjaman `transparent inline` — yang terbukti di syndesis),
++ sebuah `Task#await` yang tidak meng-alias-kan `Monitor` dengan handle, setelah satu probe per
++ bentuk menjelaskan apa yang dikeberatkan oleh pemeriksa.
+
+@ 0 8 0 063a22bcc101f3791b48b2520cbd4910
++ Parameter by-name (`inner: => (X is Codec)^`) bukanlah referensi yang stabil, sehingga given
++ yang instansnya mempertahankannya tidak dapat mendeklarasikan `^{inner}` dan sebagai gantinya
++ disegel menjadi thunk murni `() -> …` — bentuk Fase 6, dikomentari dengan jujur tetapi tetap
++ sebuah segel. Bentuk ini menanggung beban: resolusi given menyintesis thunk itu, dan derivasi
++ rekursif bergantung pada penundaannya, sehingga tidak ada bentuk di sisi kode sumber yang
++ mempertahankan keduanya. Ini adalah celah kompiler (“upstream candidate #5” di
++ `rep/DECISIONS.md`): parameter by-name seharusnya dapat dinamai sebagai himpunan capture dari
++ thunk yang disintesisnya. Pertama, sebuah kasus mandiri `rep/byname-capture`; kedua, perubahan
++ pada fork; lalu laporan ke upstream beserta kasus itu.
+
+@ 0 2 0 17fd9edc7ee62ebb1393e2935ab867db
++ Selesai jika: `doc/standards/capabilities.md` ada, mendefinisikan setiap tag yang dikenali
++ sensus, dan bagian-bagian resep di `rep/DECISIONS.md` menautkannya alih-alih menyatakannya
++ ulang.

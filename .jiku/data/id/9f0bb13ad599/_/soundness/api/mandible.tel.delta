@@ -1,0 +1,55 @@
+jiku 2 language
+
+@ 0 1 0 0059f7443a7ac1540a03af0e5c3c5f88
++ entry .Classfile   berkas kelas JVM yang telah diurai: metode-metodenya, bytecode-nya, dan atribut sumbernya
+
+@ 0 5 0 1bf97d2d5e7a1aa81304c4fbe202e179
++       Sebuah `Classfile` adalah satu berkas `.class`, diurai saat dibuat melalui API
++       `java.lang.classfile` milik JDK; byte yang ditolak JDK memunculkan `Classfile.Error`,
++       sehingga setiap cara membuatnya memerlukan `Tactic[Classfile.Error]` dalam cakupan. Ia
++       ditemukan di classpath menurut nama atau tipe, melalui given `Classloader` dalam cakupan,
++       atau dibaca dari sumber byte apa pun — berkas, sumber daya, stream — dengan
++       `read[Classfile]`, karena ia `Aggregable by Data`.
+
+% 5 1 0 184eec9e339a69a009ad9c121ae982a9
+
+@ 0 2 0 025e575fa3e422da0e0082a616e51e3c
++       Sebuah `Classfile` tidak memegang kapabilitas apa pun: ia diurai saat konstruksi, sehingga
++       nilainya boleh disimpan, dibagikan, dan diteruskan dengan bebas.
+
+@ 0 10 0 0c8f4b52251b603d193208e2f9ff02de
++   entry .Error   dimunculkan ketika sebuah berkas kelas tidak dapat dibaca
++       Galat `↯/s.88.2`: _there was an error reading the classfile_. Dimunculkan oleh
++       `Classfile(data)`, `Classfile(name)`, `Classfile[type]`, dan `read[Classfile]` ketika
++       header, constant pool, atribut, atau tabel metode tidak dapat diurai. Kelas yang tidak
++       dimiliki classloader tetap `Unset`, bukan galat. Kode sebuah metode hanya didekode oleh
++       `Method#bytecode`, yang memunculkan galat yang sama jika kode itu tidak dapat didekode.
++   entry .aggregable   membaca `Classfile` dari stream byte apa pun, sebagai `read[Classfile]`
++       Given `Aggregable by Data` yang memungkinkan berkas, sumber daya classpath, atau sumber
++       `Readable` lainnya dibaca sebagai berkas kelas: seluruh stream dikumpulkan menjadi satu
++       `Data` dan diurai, dengan memunculkan `Classfile.Error` jika itu bukan berkas kelas.
+
+@ 0 7 0 07bdfe6f7dc0a0a90d9a107495ae4c92
++   entry .apply   berkas kelas dari sejumlah byte, atau dari nama sumber daya atau tipe melalui `Classloader` dalam cakupan
++       `Classfile(data)` mengurai byte sebuah berkas kelas. `Classfile(name)` membaca sumber daya
++       classpath di `name` — nama internal JVM beserta ekstensinya, `scala/Option.class` —
++       melalui given `Classloader` dalam cakupan, dan `Classfile[T]` menemukan kelas `T`
++       melalui `ClassTag`-nya lalu membaca sumber daya yang ditunjuk oleh nama binernya,
++       sehingga kelas bersarang ter-resolve ke `Outer$Nested.class`. Keduanya memberikan `Unset`
++       ketika classloader tidak memiliki sumber daya tersebut. Ketiganya memunculkan
++       `Classfile.Error` untuk byte yang tidak dapat diurai.
+
+@ 0 13 0 04733c65a7566127086a69d8ca19ffd1
++     entry #name   nama metode sebagaimana dieja oleh berkas kelas
++         Nama hasil kompilasi, bukan nama di sumber: konstruktor adalah `<init>`, operator seperti
++         `+` adalah `$plus`, dan badan lambda adalah `$anonfun$…`. `StackTrace.rewrite` di
++         digression mengubah nama semacam itu kembali ke arah ejaan sumbernya.
++     entry #bytecode   atribut `Code` metode yang didekode menjadi `Bytecode`, atau `Unset` untuk metode abstrak
++         Memerlukan `Tactic[Classfile.Error]`, yang dimunculkan jika atribut kode cacat.
++         Mendekode setiap instruksi metode menjadi `Bytecode.Opcode`, me-resolve target
++         percabangan menjadi offset byte, dan menjalinkan simulasi stack operand melaluinya:
++         stack setelah setiap instruksi dihitung oleh `Bytecode.Opcode#transform`, dan diatur
++         ulang di setiap label dari frame `StackMapTable` metode itu, sehingga stack pada target
++         percabangan adalah apa yang dicatat verifier, bukan apa yang ditinggalkan jalur
++         fall-through. Nomor baris dari `LineNumberTable` dilekatkan pada instruksi pertama
++         setiap baris. Metode tanpa kode — abstrak atau native — memberikan `Unset`.

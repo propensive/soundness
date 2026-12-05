@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 16 0 059b923c79e45ab91838baacad07c9c9
++     entry #audible   format yang diharapkan, atau `Unset` jika formatnya perlu dideteksi
++   entry #channels   jumlah kanal: 1 untuk mono, 2 untuk stereo
++   entry #bitsPerSample   kedalaman bit setiap sampel: 8, 16, 24, atau 32
++   entry #frames   jumlah frame, masing-masing memuat satu sampel per kanal
++   entry #sampleRate   laju sampel sebagai frekuensi: `8000.0*Hertz`
++       Sebuah `Quantity[Seconds[-1]]`, sehingga ia ikut serta dalam aritmetika dengan kuantitas lain
++       alih-alih menjadi angka polos.
++   entry #duration   panjang audio dalam detik: jumlah frame dibagi laju sampel
++       Sebuah `Quantity[Seconds[1]]`.
++   entry #apply   sampel pada sebuah kanal dan frame, sebagai bilangan bulat bertanda
++       `audio(channel, frame)` mendekode satu sampel dari byte, dengan mematuhi urutan byte dan
++       ketandaan format, lalu memperluas tandanya, sehingga sampel 16-bit berada di −32768 hingga
++       32767. Indeks tidak diperiksa terhadap `#channels` dan `#frames`.
++   entry #to   audio yang sama yang diekspresikan ulang dalam format lain: `audio.to[Aiff]`
++       Sampelnya dibagikan, tidak disalin, dan tata letak kanal dipertahankan; hanya `Form` yang
++       berubah, dan bersamanya byte yang menjadi hasil pembacaan nilai itu serta tipe media yang
++       digunakan untuk menyajikannya.
+
+@ 0 3 0 05eca15e54a9e708152af602619e27a5
++         Merekam dari feed yang tidak tersedia atau tidak dapat memenuhi konfigurasi memunculkan
++         `Feed.Error`. Di macOS, JVM harus telah diberi izin mikrofon, atau `Feed.list` kosong.
+
+@ 0 4 0 0b1aa6ca1b9516d81143477a4f0f63f8
++ entry .Aiff   format AIFF, sebagai `Audio in Aiff`
++     Tipe sealed yang objek pendampingnya memuat instans `Audible`, `audibility`, dengan nama
++     `AIFF` dan tipe media `audio/x-aiff`; `Aiff()` mengembalikannya. Berkas AIFF bersifat
++     big-endian, yang dipatuhi `Audio#apply` saat mengindeks sebuah sampel.

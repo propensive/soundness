@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1fe142b3e5a4ac0c053bddbf76b40ad0
++ Butir batu kunci: `etc/migration.md` mendefinisikan format instruksi migrasi yang dapat dijalankan
++ agen — apa yang berubah, cara mendeteksi kode yang terdampak, penulisan ulang yang persis, dan cara
++ memverifikasinya — dan CI menegakkan bahwa pull request berlabel breaking membawa instruksi dalam
++ format itu. Beberapa jalur berakhir di sini: inilah yang dilalui `api-6` dan yang disajikan
++ `tool-5` kepada agen.

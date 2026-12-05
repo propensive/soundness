@@ -1,0 +1,336 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 010905da1477091f0db56699e618fd88
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0329b2c55c70e46b0a0b10c74d123fbc
++ info   typeclass `Identity`, `Functor`, dan `Monad` yang diderivasi untuk tipe apa pun yang memiliki `apply`, `map`, dan `flatMap`
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 5 0 0787ca7d4ad789d507f85a30c36d75ed
++     _Mercator_ mengabstraksikan kontainer — `Option`, `Try`, koleksi standar, `Either`, `Task`
++     milik `parasite` — yang `map` dan `flatMap`-nya berbagi nama tetapi tidak memiliki tipe
++     bersama, sehingga sebuah operasi dapat ditulis sekali untuk semuanya. Ketiga typeclass-nya
++     membentuk sebuah tangga: `Identity` mengangkat sebuah nilai ke dalam kontainer (`point`),
++     `Functor` menambahkan pemetaan, dan `Monad` menambahkan `bind`, yaitu `flatMap` dengan nama
++     yang belum dimiliki kontainer itu.
+
+@ 0 5 0 08377c7b58530562029d62df329caa37
++     Instans tidak perlu ditulis. Setiap objek pendamping memuat makro `inline given` yang
++     mengonstruksi instans dari metode-metode yang sudah dimiliki tipe itu: `Identity` dari
++     satu-satunya `apply` milik objek pendamping yang menerima satu elemen, `Functor` dari
++     satu-satunya `map` milik tipe itu, dan `Monad` dari satu-satunya `flatMap`-nya. Kontainer
++     yang ditulis tanpa memikirkan semua ini tetap ikut serta, dan kontainer yang metodenya
++     ambigu atau tidak ada menjadi galat kompilasi yang menyebutkan masalahnya.
+
+% 2 1 0 1cdffce75cf5874a0b0d0f8509d1f164
+
+% 3 1 0 0f574b73e25dc7de1521fe65f49b0de7
+
+% 0 1 0 0c3addb2e68ed914050f5a7b26961781
+
+% 0 1 0 101cd9d02075e4dd12ac6cb12b44b3e4
+
+% 0 1 0 039ca6d38ca819471ac2a41ae52e233d
+
+% 0 1 0 155a4e2337cbd55f121fb1cd91eb41e3
+
+% 1 1 0 071f04b996090774173dae4e27191ef0
+
+@ 0 5 0 0958b1db91530b9e12d300d7ad0b70b0
++     Dua operasi langsung menyusul, dan keduanya adalah alasan adanya typeclass ini: `sequence`
++     membalik koleksi kontainer dari dalam ke luar, dan `traverse` memetakan fungsi yang dapat
++     gagal atas sebuah koleksi dan mengumpulkan hasilnya ke dalam satu kontainer — "urai
++     semua ini, dan gagal jika salah satunya gagal". Keduanya bekerja atas koleksi `Iterable`
++     pustaka standar; `List`, `Set`, dan `Vector` opaque milik Soundness sendiri bukan
++     `Iterable` dan tidak ikut serta.
+
+@ 0 6 0 0c05ac3c51093bd70a02da7430053a01
++     Pustaka ini memiliki satu set sumber, `mercator.core`. `Cofunctor`, `Functor`, `Identity`,
++     `Monad`, `sequence`, dan `traverse` diekspor ke payung `soundness`. Metode ekstensi `map`
++     dan `bind` **tidak**: nama-nama itu milik metode koleksi `murmuration` dan `rudiments` di
++     bawah `import soundness.*`, sehingga milik mercator dijangkau dengan `import mercator.bind`
++     atau `import mercator.map` (atau `import mercator.*`), dan kode yang mengimpor
++     `mercator.*` sekaligus `rudiments.*` dapat mendapati `bind` pada `Text` ambigu.
+
+% 0 1 0 1333a5488dbeb95f0f9e021360aadb7e
+
+% 0 1 0 0a546e2b412981ae16dbbb9374cea0f0
+
+% 0 1 0 166e11564a4f840203565ec83faf3a46
+
+% 0 1 0 10bdd5bcc5ab17021210916d7bd357a5
+
+% 0 1 0 05ad3b82e73aa0951c88d6a925c5000a
+
+@ 0 1 0 16b17bd1d1f7e9300f0023f7ded5efc8
++ entry .Identity   typeclass yang mengangkat satu nilai ke dalam sebuah kontainer: `point`
+
+% 1 1 0 0bbd01075daa631e07435475f2cab70a
+
+@ 0 3 0 03914bd95cf7e54817a4e2fa0cc627c9
++       `Identity[F]` memiliki satu metode, `#point`, yang membuat `F[value]` yang hanya berisi
++       `value`: `Some(value)`, `List(value)`, `Success(value)`, `Right(value)`. Ia adalah dasar
++       dari `Functor` dan `Monad`, yang derivasinya mencarinya.
+
+% 2 1 0 1566c89a73b118fc030869f8b07433d2
+
+% 3 1 0 16ca9199ec991c3116c9494b8bd9c55c
+
+% 0 1 0 0a177b037469942b062ea48feac4acfb
+
+% 0 1 0 10d91935265140c009786b7fa94855fc
+
+% 1 1 0 07554c8398de676605309b4b40d1793a
+
+@ 0 2 0 00e50fe79020ecc81be4ff15eef256fe
++       Untuk konstruktor tipe apa pun selain `Either`, instansnya diderivasi oleh `.ident` dari
++       `apply` milik objek pendamping.
+
+% 1 1 0 145b135857b4435e1e0555d82534f9c1
+
+@ 0 11 0 02fd09a11378b5cf1e0b9e40178dc074
++   entry .either   `Identity` untuk `Either[?, value]`, yang `point`-nya adalah `Right(value)`
++       Dalam cakupan implisit. Objek pendamping `Either` tidak memiliki `apply`, sehingga
++       `.ident` yang diderivasi tidak dapat melayaninya; instans ini memberikan point yang
++       condong ke kanan.
++   entry .ident   menderivasi `Identity[F]` untuk konstruktor tipe apa pun yang objek pendampingnya memiliki satu `apply` yang sesuai
++       Makro `inline given`, dalam cakupan implisit. Ia mencari di objek pendamping `F` metode
++       `apply` dengan satu parameter tipe yang menerima satu nilai bertipe itu — secara
++       langsung, berdasarkan nama, atau sebagai parameter variadik, seperti yang dilakukan
++       `List.apply(elements*)` — dan membangun `#point` sebagai panggilan ke metode itu. Tidak
++       adanya kandidat adalah galat kompilasi, _the companion object `Play` has no candidate
++       apply methods_ (↯/s.17.4), dan lebih dari satu kandidat adalah galat lain, _the
++       companion object `Play` has more than one candidate apply method_ (↯/s.17.6).
++   entry #point   mengangkat satu nilai ke dalam kontainer
+
+@ 0 1 0 176ece65009c41920e080569489fcad9
++ entry .Functor   typeclass yang memetakan sebuah fungsi atas isi kontainer, dengan `point` dari `Identity`
+
+% 1 1 0 06f39ca708d42baa08425c6e80714bd2
+
+@ 0 3 0 09cf8fd51a6fa5790fae258c5b59141a
++       `Functor[F]` menyediakan `#apply`, yang memetakan sebuah fungsi atas `F[value]` untuk
++       menghasilkan `F[value2]`, ekstensi `#map` yang memanggilnya, dan `#point`, yang
++       mengangkat sebuah nilai. Ia diderivasi, oleh `.general`, untuk tipe apa pun yang memiliki
++       satu metode `map` dan sebuah `Identity`.
+
+% 2 1 0 044defb5776903b407c835a41c9747fd
+
+% 3 1 0 068bab6e0a19020010bbc647baf4b897
+
+% 0 1 0 0d37872680ccebb5073762dcc540eb6a
+
+% 0 1 0 1ee3e590ebd0c07108bd9bb26ba9b81e
+
+% 1 1 0 02b6103df5b2f08201c98294a00f1348
+
+@ 0 1 0 075291e509fe74bf16418512ca669fed
++       Sebuah `Functor` bersifat `Findable`.
+
+% 0 1 0 176fb7882d78a94b00283cd2d8452e93
+
+% 0 1 0 08e9e79fc9e6c3bb0787efef2a8c8740
+
+@ 0 12 0 112593fa9932a16506aabbd941fdd6c0
++   entry .general   menderivasi `Functor[F]` untuk tipe apa pun yang memiliki satu metode `map` dan sebuah `Identity[F]`
++       Makro `inline given`, dalam cakupan implisit. `#apply` memanggil `map` milik tipe itu
++       sendiri, dan `#point` memanggil `Identity` yang ditemukannya. `Identity` yang tidak ada
++       adalah galat kompilasi, _could not find Identity value for `Play`_ (↯/s.17.8); tipe
++       tanpa `map` adalah galat lain, _the type `Play` has no map methods_ (↯/s.17.7), dan tipe
++       dengan beberapa overload `map` adalah galat ketiga, _the type `Play` has more than one
++       possible map method_ (↯/s.17.2).
++   entry #point   mengangkat satu nilai ke dalam kontainer
++   entry #apply   memetakan sebuah fungsi atas isi kontainer: `functor(value)(lambda)`
++   entry #map   bentuk ekstensi dari `#apply`, pada nilai apa pun dari tipe kontainer
++       Dapat dipakai pada `F[value]` di mana pun `Functor[F]` ini berada dalam cakupan leksikal
++       sebagai nilai, seperti pada `functor.map(Some(1))(_ + 1)`; ekstensi `map` tingkat paket
++       justru menemukan `Functor` melalui pencarian kontekstual.
+
+@ 0 1 0 1961c52c529dc9011aa8d71b42dd3cb1
++ entry .Monad   typeclass yang merangkai komputasi dalam sebuah kontainer: `bind`, dengan `map` dan `point`
+
+% 1 1 0 0880a64770cab7f20767d4a9d4f4eaed
+
+@ 0 4 0 17b6b27e56ef4d880647bc9f39f49519
++       `Monad[F]` memperluas `Functor[F]` dengan `#bind`, yang menerapkan fungsi yang
++       mengembalikan kontainer pada isi sebuah kontainer dan meratakan hasilnya: `flatMap`,
++       dengan nama yang tidak bertabrakan dengan metode milik kontainer itu sendiri. Ia
++       diderivasi, oleh `.monad`, untuk tipe apa pun yang memiliki satu metode `flatMap` dan
++       sebuah `Functor`.
+
+% 2 1 0 1c64416317827d9e12fd95f04cee7700
+
+% 3 1 0 121be44fa44b1e390dc831b582993026
+
+% 0 1 0 0ac8bd034c6b3311187c8f6fd1b665bc
+
+% 0 1 0 12213dc5001d5daf1c1dd1f190c7b508
+
+% 1 1 0 142d0356c1acd2e50e6950dcef0b0910
+
+@ 0 4 0 05fa4df9010b08f304e62272dd309a7a
++       Instans yang tidak dapat diderivasi ditulis secara manual: `Task` milik `parasite`
++       memiliki `Monad[Task]` di objek pendampingnya, yang memerlukan `Monitor` dan sebuah
++       probate dalam cakupan. Sebuah `Monad` bersifat `Findable`. `sequence` dan `traverse`
++       adalah operasi yang disediakan setiap `Monad` atas sebuah koleksi.
+
+% 1 1 0 09481d65fd132de815e2d8227dc93e89
+
+% 0 1 0 11bf7beea8d43c4b0ee26f7814694bf2
+
+% 0 1 0 06aee1b4ca63c5de195ab4b3be5af457
+
+% 0 1 0 083a41283f6948fc08759b995d532a33
+
+@ 0 10 0 1082459dafd028a01a83673c3f619e13
++   entry .monad   menderivasi `Monad[F]` untuk tipe apa pun yang memiliki satu metode `flatMap` dan sebuah `Functor[F]`
++       Makro `inline given`, dalam cakupan implisit. `#bind` memanggil `flatMap` milik tipe itu
++       sendiri, sedangkan `point` dan pemetaan berasal dari `Functor` yang ditemukannya.
++       `Functor` yang tidak ada adalah galat kompilasi, _could not find Functor value for
++       `Play`_ (↯/s.17.5); tipe tanpa `flatMap` adalah galat lain, _the type `Play` has no
++       flatMap methods_ (↯/s.17.1), dan tipe dengan beberapa overload `flatMap` adalah galat
++       ketiga, _the type `Play` has more than one possible flatMap method_ (↯/s.17.3).
++   entry #bind   menerapkan fungsi yang mengembalikan kontainer pada isi sebuah kontainer, lalu meratakannya
++       `monad.bind(value)(lambda)`: `flatMap` dengan nama lain.
++   entry #flatMap   bentuk ekstensi dari `#bind`, agar `for`-comprehension bekerja melalui sebuah `Monad`
++       Dapat dipakai pada `F[value]` di mana pun `Monad[F]` ini berada dalam cakupan leksikal
++       sebagai nilai.
+
+@ 0 1 0 1ce3e5b226ca5faf02c5b2d2a057258c
++ entry .Cofunctor   typeclass yang memetakan sebuah fungsi secara terbalik ke dalam kontainer kontravarian: `contramap`
+
+% 1 1 0 1ffff66129d4a1e41e9be86a1c544094
+
+@ 0 4 0 05ed846778e056ba13bfb841ff71deb6
++       `Cofunctor[F]` adalah dual dari `Functor` untuk `F[-value]` yang kontravarian, seperti
++       konsumen, encoder, atau ordering: jika diberi fungsi `value2 => value`, ia mengubah
++       `F[value]` menjadi `F[value2]` dengan menyesuaikan inputnya. Tidak seperti tiga typeclass
++       lainnya, ia tidak memiliki derivasi: sebuah instans ditulis secara manual.
+
+% 2 1 0 129e782b2498b8270c6fdacd4b5c2d00
+
+% 3 1 0 019495cfae8e9fca1e11f2ad0dc10af8
+
+% 0 1 0 13ba4045ecdc2f9c1a0d292b08a1191e
+
+% 0 1 0 1eddedf25eb0de030e9754fba25d2ad0
+
+% 0 1 0 0b9d855f19becac0016e7de8fb5d6432
+
+% 0 1 0 16843c72f957b63c0dfc474ca7f912fa
+
+% 0 1 0 05416f1c4396d3bc11b08a2422037c1a
+
+% 1 1 0 079200dd9bd0b94f0b65baeaf77660f2
+
+% 1 1 0 0b72c0a5d09c428304ee7b830297b2e0
+
+@ 0 2 0 124ea8035cd546110ab265744dfb03ee
++   entry #apply   menyesuaikan kontainer kontravarian agar menerima tipe lain: `cofunctor(value)(lambda)`
++   entry #contramap   bentuk ekstensi dari `#apply`, pada nilai apa pun dari tipe kontravarian itu
+
+@ 0 5 0 03130f414d2c0c0c0d3cac61f17e95d9
++ entry .map   memetakan sebuah fungsi atas kontainer apa pun yang memiliki `Functor`, sebagai metode ekstensi
++     `value.map(lambda)` untuk `F[value]` apa pun dengan `Functor[F]` dalam cakupan. Ia tidak
++     diekspor ke payung `soundness`, tempat `map` adalah metode koleksi milik `murmuration`;
++     impor dengan `import mercator.map`. Karena sebagian besar kontainer memiliki metode `map`
++     sendiri, dan metode selalu mengalahkan ekstensi, hal ini hanya penting bagi kode generik
++     atas `F` yang abstrak:
+
+% 2 1 0 0bd4909af16ab63601f69eebb8a63105
+
+% 3 1 0 139e2ac4ad5f3eff03d80b73f00701bd
+
+% 0 1 0 184afd2639e61e6000d1be90dc055f42
+
+% 0 1 0 1cc275c18822f32f00b11c0046cf64c8
+
+% 1 1 0 18dcf97a79e8fd4b104b72790775c4c3
+
+@ 0 4 0 02962a52b0b6360d1cfb7123c6e7fa6c
++ entry .bind   bind monadik atas kontainer apa pun yang memiliki `Monad`, dan bind per karakter atas `Text`
++     Dua metode ekstensi berbagi nama ini. Untuk `F[value]` apa pun dengan `Monad[F]` dalam
++     cakupan, `value.bind(lambda)` adalah `flatMap`. Pada `Text`, `text.bind(lambda)` menerapkan
++     fungsi `Char => Text` pada setiap karakter dan menggabungkan hasilnya.
+
+@ 0 3 0 118a7803b1ed3c670de73dcd09d052e2
++     Keduanya tidak diekspor ke payung `soundness`, tempat `bind` adalah metode koleksi milik
++     `rudiments`; impor dengan `import mercator.bind`. Berkas yang mengimpor `mercator.*` sekaligus
++     `rudiments.*` akan mendapati `bind` ambigu pada `Text`.
+
+% 2 1 0 111ba48d7ea8358f0d26faeb89e45ad1
+
+% 3 1 0 09462907812825591b9ed05d6b3567e1
+
+% 0 1 0 107bdb06ed74138b06fba784b60f9b40
+
+% 0 1 0 00ffbab96d536a63195d7b5df14e21ba
+
+% 0 1 0 1cf826147fb8f1090a2e0248e0ba8b6f
+
+% 0 1 0 0b33f1ef93e84ea30baf24b4649c8470
+
+% 1 1 0 0f67406abb4b0fa905f8c64cbef9a581
+
+@ 0 4 0 04e33664d6bdd74b1a5db0b37191af5e
++ entry .sequence   membalik koleksi kontainer dari dalam ke luar: `List[Try[Int]]` menjadi `Try[List[Int]]`
++     Sebuah ekstensi pada koleksi `F[element]` apa pun, dengan `Monad[F]` dalam cakupan, yang
++     menggabungkan kontainer-kontainer secara berurutan dan membangun ulang koleksi berjenis
++     sama di dalam satu kontainer: `Success` berisi setiap nilai jika semuanya berhasil,
++     `Failure` pertama jika tidak; untuk `Option`, `None` jika salah satunya `None`; untuk
++     koleksi, setiap kombinasi.
+
+% 2 1 0 13fd94d8dc5decac15da97e625f503ae
+
+% 3 1 0 073bdde1461892f916ee37de45c90702
+
+% 0 1 0 032e6924f2bc0ecc1087bdd394507218
+
+% 0 1 0 1631d151f148e899139aaf01a3bff156
+
+% 1 1 0 000635253f5604a013d80d35d19083e5
+
+@ 0 2 0 1b240ac34eca10701b8d1aeef2f6fd9d
++     Koleksi itu dibangun ulang melalui instans `Reshapable`-nya, sehingga `List` di-sequence
++     menjadi `List` dan `Set` menjadi `Set`.
+
+@ 0 4 0 0f1a8c09acdb1e170a65be7c63f3b1b6
++ entry .traverse   memetakan fungsi yang mengembalikan kontainer atas sebuah koleksi dan mengumpulkan hasilnya dalam satu kontainer
++     `elements.traverse(lambda)` adalah `elements.map(lambda).sequence` dalam satu lintasan:
++     sebuah ekstensi pada koleksi apa pun, untuk fungsi `element => F[element2]` dengan
++     `Monad[F]` dalam cakupan. Inilah bentuk dari "urai semua ini, dan gagal jika salah satunya
++     gagal".
+
+% 2 1 0 1aa713afb75a9c3e1bfe63ba0ab00c13
+
+% 3 1 0 03aee40741366b300c7761f339bf54c7
+
+% 0 1 0 173789601aa630c81bdff4173885e6a8
+
+% 0 1 0 0b560fe3eadfa6fe063ed64dafac82d2
+
+% 0 1 0 17dd7eaffc1f9924018d0e9050245659
+
+% 1 1 0 1d11fa97caabffa50f6f73b445828adf
+
+@ 0 1 0 10e595172ca92af30e88c622e0e3723f
++     Seperti `sequence`, hasilnya memiliki bentuk koleksi itu sendiri.
+
+@ 0 1 0 001895162809ff311ea63f4f9edba40b
++ entry .internal   makro-makro yang menderivasi instans `Identity`, `Functor`, dan `Monad`
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 5 0 1848382e17be8abb07c2d2b0642adfc7
++       Bukan untuk penggunaan langsung: given `Identity.ident`, `Functor.general`, dan
++       `Monad.monad` men-splice makro-makro ini.
++   entry .point   menderivasi `Identity` dari `apply` milik sebuah objek pendamping
++   entry .functor   menderivasi `Functor` dari `map` milik sebuah tipe
++   entry .monad   menderivasi `Monad` dari `flatMap` milik sebuah tipe

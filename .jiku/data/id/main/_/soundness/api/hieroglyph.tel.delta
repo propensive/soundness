@@ -1,0 +1,359 @@
+jiku 2 language
+
+@ 0 1 0 1e50ca655d7cd50f1b7d8db1851d62f7
++ info   pengodean karakter, sanitizer, lebar tampilan, properti Unicode, batas grafem, dan kolasi
+
+@ 0 16 0 1b59ae60a12af17f02d3d4b6efebdde5
++     - **lebar tampilan** — `metrics` mengukur sebuah `Char` atau `Text` melalui given
++       `Measurable` dalam cakupan, yang dipilih dari `textMetrics`: `uniformMetric` menghitung
++       setiap karakter sebagai satu kolom, `eastAsianScriptsMetric` memberi ideograf lebar dua
++       kolom, dan `wideCharacterWidthMetric` juga memberi tanda kombinasi dan karakter kontrol
++       nol kolom;
++     - **properti Unicode** — ekstensi `letter`, `digit`, `whitespace`, `control`, `printable`,
++       `majuscular`, `minuscular`, `description`, `superscript`, dan `subscript` pada `Char`,
++       interpolator `ucs"…"` untuk karakter berdasarkan nama Unicode-nya, serta tabel nama dan
++       lebar Asia Timur milik `Unicode`;
++     - **kluster grafem** — `GraphemeBreak.boundaries` menemukan tempat satu karakter yang
++       dipersepsikan pengguna berakhir dan karakter berikutnya dimulai, menurut aturan UAX #29;
++     - **normalisasi dan kolasi** — `Normalization.decompose` memberikan dekomposisi kanonis
++       sebuah teks (NFD), dan `CollationTable` mengurutkan teks menurut Unicode Collation
++       Algorithm (UTS #10), dengan `tailor` untuk tailoring Eropa yang umum. Di atas inilah
++       `collations.unicodeCollation` dan `Writing` milik gossamer dibangun. Tipe-tipe kolasi
++       dijangkau sebagai `hieroglyph.CollationTable`, `hieroglyph.CollationRule`, dan
++       `hieroglyph.CollationLevel`, yang tidak diekspor oleh payung `soundness`.
+
+@ 0 6 0 1e1e5adfe1c982ad18c6d7c1e1d33319
++     Semuanya diekspor ke payung `soundness` kecuali tipe-tipe kolasi, dan kelima paket pilihan —
++     `charsets`, `codepages`, `textSanitizers`, `textMetrics`, dan `communication` — bergabung
++     dengan paket-paket payung yang bernama sama. Karena `import soundness.*` tidak mengimpor
++     given, sebuah program menamai pengodean, sanitizer, dan metrik yang diinginkannya:
++     `import codepages.utf8Codepage`, `import textSanitizers.strictSanitizer`,
++     `import textMetrics.uniformMetric`.
+
+@ 0 1 0 192a71819e517a9b0f54a4c7f6632f51
++ entry .Charset   mendekode byte sebagai teks dalam satu pengodean, memperlakukan input buruk sesuai kata sanitizer-nya
+
+@ 0 4 0 0f477b817138554f13d2b984572f0170
++       Dekode stream chunk (`decoded(stream: Chain[Data])`) bersifat inkremental: karakter
++       multi-byte yang terbelah di antara dua chunk dibawa melintasi batas dan didekode utuh, dan
++       urutan yang masih belum lengkap ketika input berakhir adalah kesalahan pada posisi
++       terakhir, sehingga `café` yang terpotong di bawah sanitizer ketat adalah
++       `Charset.Error(4, …)`.
+
+@ 0 11 0 14cebbd3fc014c9b12483c05130f2560
++   entry .system   charset bawaan platform, dengan sanitizer dalam cakupan
++       `Charset.defaultCharset` dibungkus sebagai `Charset`, yang bergantung pada locale dan
++       `file.encoding` milik JVM, sehingga ia bukan given dan tidak pernah di-resolve secara
++       implisit: program yang menginginkan bawaan platform memintanya dengan nama ini. Memerlukan
++       `TextSanitizer`.
++   entry .unapply   menemukan charset berdasarkan nama pengodean pada waktu eksekusi, sebagai `Option`
++       `Charset.unapply(t"ISO-8859-1")` adalah `Encoding.unapply(name)` yang dibungkus sebagai
++       `Charset` dengan `TextSanitizer` dalam cakupan: `Some` jika platform memiliki pengodean itu
++       (berdasarkan nama tampilan atau alias, tanpa membedakan huruf besar-kecil), dan `None` jika
++       tidak. Dapat dipakai sebagai extractor dalam pencocokan. Dengan cara inilah given
++       `charsets` dibangun, dan dengan cara ini pula charset yang dinamai dalam header
++       `Content-Type` di-resolve.
++   entry .Focus   posisi yang sedang didekode, untuk blok `validate` dari sanitizer akumulatif
+
+@ 0 2 0 0329fc9d173afc4109c48e60acccc391
++     entry #position   offset byte tempat kesalahan terjadi
++   entry .Error   dimunculkan ketika urutan byte tidak dapat didekode dan sanitizer-nya ketat
+
+@ 0 23 0 10bc97cb3486804703274a321c6d7eb4
++         `encoding`_. Dimunculkan melalui `Tactic[Charset.Error]` oleh
++         `textSanitizers.strictSanitizer` pada urutan pertama yang tidak dapat didekode, dan oleh
++         `textSanitizers.accrueSanitizer` pada setiap urutan semacam itu (yang terus mendekode).
++         Posisinya adalah offset byte ke dalam input, dihitung lintas chunk ketika sebuah stream
++         didekode, dan urutan yang tersisa belum lengkap di akhir input dilaporkan pada panjang
++         input. Sanitizer yang melewati dan yang mengganti tidak pernah memunculkannya.
++     entry #position   offset byte dari urutan yang tidak dapat didekode
++     entry #encoding   pengodean yang tidak dapat mendekodenya
++   entry #encoding   pengodean yang didekode oleh charset ini
++   entry #sanitizer   sanitizer yang dikonsultasikan pada setiap urutan byte yang tidak dapat didekode
++       `TextSanitizer` yang ada dalam cakupan saat charset dibuat. Given `charsets` mengambilnya
++       dari lokasi penggunaan, sehingga `charsets.utf8Charset` yang sama bersifat ketat di satu
++       blok dan toleran di blok lain sesuai dengan sanitizer yang diimpor di sana.
++   entry #Self   apa yang dihasilkan charset ini: `Text`
++   entry #Form   apa yang dikonsumsi charset ini: `Data`
++   entry #decoded   teks dari sejumlah byte, atau stream teks dari stream byte
++       `decoded(bytes)` mendekode seluruh `Data` sebagai satu `Text`. `decoded(stream)` menerima
++       `Chain[Data]` dan memberikan `Chain[Text]`, mendekode setiap muatan buffer saat tiba dan
++       membawa urutan multi-byte yang belum lengkap ke chunk berikutnya, sehingga pembagian
++       chunk pada input tidak pernah memengaruhi teks; chunk kosong dibuang dari output. Keduanya
++       berkonsultasi dengan `#sanitizer` pada setiap kesalahan, sehingga dapat memunculkan
++       `Charset.Error` melalui taktiknya di bawah `strictSanitizer` atau `accrueSanitizer`.
++       Overload dua parameter `decoded(bytes, omit)` sama dengan `decoded(bytes)`.
+
+@ 0 2 0 07c11dd6fc84b4041175e81593bc570a
++       Nama sebuah karakter juga dapat dicapai sebagai `char.description` atau `char.designation`,
++       dan sebuah karakter melalui namanya sebagai `ucs"…"`, yang diperiksa saat kode dikompilasi.
+
+@ 0 30 0 10b0c13f244d86e4056fa637dd45cc21
++   entry .smallCaps   teks yang huruf ASCII kecilnya diganti dengan kapital kecil
++       `a`–`z` menjadi `ᴀ`–`ᴢ` (dengan `ꜰ` untuk `f`, `ǫ` untuk `q`, sedangkan `s` dan `x`, yang
++       tidak memiliki bentuk kapital kecil, dibiarkan apa adanya); setiap karakter lain tidak
++       berubah. Digunakan oleh `communication.unicodeCharNamesCommunicable` untuk menata nama
++       sebuah karakter.
++   entry .Category   kategori umum Unicode dari sebuah karakter, beserta singkatan Unicode untuknya
++     detail
++         Tiga puluh kategori yang ditetapkan Unicode, dari `UppercaseLetter` (`Lu`) hingga
++         `PrivateUse` (`Co`), dengan `Unassigned` (`Cn`) untuk karakter yang belum ditetapkan
++         Unicode. Kategori sebuah karakter adalah `char.category`, yang dibaca dari tabel JVM.
++         Predikat `#letter`, `#mark`, `#number`, `#punctuation`, `#symbol`, `#separator` dan
++         `#other` masing-masing berlaku untuk satu kelas utama, yaitu kategori yang singkatannya
++         diawali `L`, `M`, `N`, `P`, `S`, `Z` atau `C`.
++
++         ```scala
++         import soundness.*
++
++         'A'.category                       // Unicode.Category.UppercaseLetter
++         '-'.category.abbreviation          // t"Pd"
++         '$'.category.symbol                // true
++         ```
++     entry .apply   kategori sebuah karakter
++     entry #abbreviation   singkatan dua huruf Unicode untuk kategori tersebut, seperti `Lu`
++     entry #letter   apakah kategori tersebut adalah huruf: `Lu`, `Ll`, `Lt`, `Lm` atau `Lo`
++     entry #mark   apakah kategori tersebut adalah tanda: `Mn`, `Mc` atau `Me`
++     entry #number   apakah kategori tersebut adalah angka: `Nd`, `Nl` atau `No`
++     entry #punctuation   apakah kategori tersebut adalah tanda baca: `Pc`, `Pd`, `Ps`, `Pe`, `Pi`, `Pf` atau `Po`
++     entry #symbol   apakah kategori tersebut adalah simbol: `Sm`, `Sc`, `Sk` atau `So`
++     entry #separator   apakah kategori tersebut adalah pemisah: `Zs`, `Zl` atau `Zp`
++     entry #other   apakah kategori tersebut adalah karakter kontrol, format, surrogate, penggunaan pribadi, atau yang belum ditetapkan
++   entry .EaWidth   kategori lebar Asia Timur dari sebuah code point, dari `EastAsianWidth.txt`
+
+@ 0 38 0 1f7520746c997b00104d0e26e6aadd93
++         Enam kategori yang ditetapkan Unicode: `Neutral` (`N`), `Narrow` (`Na`), `Wide` (`W`),
++         `Ambiguous` (`A`), `FullWidth` (`F`) dan `HalfWidth` (`H`). `#width` mereduksinya menjadi
++         kolom, dan `.unapply` membaca satu kategori dari kode dua huruf tabel. Karakter
++         `Ambiguous` — Yunani, Sirilik, sebagian simbol — lebar dalam konteks lama Asia Timur dan
++         sempit di tempat lain; `#width` menghitungnya sebagai satu.
++     entry .unapply   kategori untuk sebuah kode tabel: `N`, `Na`, `W`, `A`, `F` atau `H`
++         Extractor atas `Text`, menghasilkan `None` untuk teks lainnya.
++     entry #width   lebar kategori tersebut dalam kolom: dua untuk `Wide` dan `FullWidth`, satu untuk lainnya
++   entry .eastAsianWidth   `EaWidth` dari sebuah karakter atau code point, atau `Unset` jika tabel tidak memuatnya
++       Menerima `Char` atau code point `Int`. Pencarian ini adalah penelusuran atas rentang-rentang
++       tabel, sehingga biayanya logaritmik terhadap ukuran tabel untuk setiap karakter; code point
++       yang tidak tercakup oleh rentang mana pun menghasilkan `Unset`, yang diperlakukan
++       `textMetrics` sebagai satu kolom.
++   entry .visible   karakter kontrol sebagai glif Control Pictures-nya, untuk ditampilkan
++       `DEL` menjadi `␥`, spasi menjadi `␣`, dan setiap karakter lain yang sama dengan atau di
++       bawah spasi menjadi gambarnya dari blok `␀`–`␟` (`'\t'` menjadi `␉`, `'\n'` menjadi `␊`);
++       setiap karakter lain tetap dirinya sendiri. Untuk menampilkan teks yang karakter kontrolnya
++       jika tidak demikian akan tak terlihat atau memengaruhi terminal.
++   entry .apply   karakter dengan suatu nama Unicode, atau `Unset`
++       `Unicode(t"GREEK SMALL LETTER ALPHA")` adalah `'α'`. Nama ditulis sebagaimana dieja
++       `UnicodeData.txt`, dalam huruf kapital. Karakter di luar Basic Multilingual Plane adalah
++       `Text` dari pasangan surrogate-nya, bukan `Char`, sehingga hasilnya adalah
++       `Optional[Char | Text]`. Pencariannya adalah `.unicodeData`, sehingga pemanggilan pertama
++       memuat tabel tersebut.
++   entry .name   nama Unicode dari sebuah karakter, dalam title case, atau `Unset`
++       `Unicode.name('é')` adalah `t"Latin Small Letter E With Acute"`: nama dari tabel dengan
++       setiap katanya diawali huruf kapital. `Unset` untuk karakter yang tidak diberi nama oleh
++       tabel, seperti karakter kontrol atau code point yang belum ditetapkan. Juga dapat dicapai
++       sebagai `char.description` dan `char.designation`.
++   entry .unicodeData   setiap karakter bernama, menurut namanya sebagaimana dieja `UnicodeData.txt`
++       `Map[Text, Char | Text]` yang dibangun secara malas, dari nama berhuruf kapital ke
++       karakternya — sebuah `Char`, atau `Text` berisi dua surrogate untuk karakter di luar Basic
++       Multilingual Plane. Entri rentang seperti `<CJK Ideograph, First>` dihilangkan.
++   entry .unicodeNames   nama setiap karakter bernama, dalam title case, menurut karakternya
++       Kebalikan dari `.unicodeData`, sebagai `Map[Char | Text, Text]`, dengan setiap kata dari
++       nama diawali huruf kapital: `Unicode.name` membacanya.
++   entry .eastAsianWidths   tabel lebar Asia Timur, sebagai rentang code point ke `EaWidth`
++       `TreeMap` yang dimuat secara malas dari `hieroglyph.internal.CharRange` ke `EaWidth`,
++       dengan rentang bersebelahan yang berkategori sama digabungkan. `.eastAsianWidth`
++       menelusurinya; tabel ini publik agar sebuah tool dapat mengenumerasi isinya.
+
+@ 0 4 0 08213c07f730391909b1e59464a142a4
++ entry .minuscule   sebuah karakter dalam huruf kecil
++     Ekstensi pada `Char`: `java.lang.Character.toLowerCase`. Predikatnya adalah `minuscular`.
++     Pasangan ini dinamai menurut bentuk hurufnya, bukan `lower`/`upper`, yang merupakan konversi
++     huruf `Text` milik gossamer dan akan bertabrakan dengannya dalam payung `soundness`.
+
+@ 0 2 0 00b6a0bf34a940570c27f4aec675cbdd
++ entry .majuscule   sebuah karakter dalam huruf besar
++     Ekstensi pada `Char`: `java.lang.Character.toUpperCase`. Predikatnya adalah `majuscular`.
+
+@ 0 4 0 1c70bf17d33dc27b0b869c0d5e64170c
++ entry .titlecase   sebuah karakter dalam title case
++     Ekstensi pada `Char`: `java.lang.Character.toTitleCase`. Sebuah digraf memiliki bentuk title
++     case di antara bentuk huruf besar dan huruf kecilnya: `'ǆ'.titlecase` adalah `'ǅ'`, sedangkan
++     `'ǆ'.majuscule` adalah `'Ǆ'`. Title case huruf lain adalah huruf besarnya. Predikatnya adalah
++     `titular`.
+
+@ 0 3 0 096c521b590ee2b61432f650ed2b3a72
++ entry .whitespace   apakah sebuah karakter adalah spasi putih
++     Ekstensi pada `Char`: `java.lang.Character.isWhitespace`, yang mencakup spasi, tab, pemutus
++     baris, dan pemisah spasi Unicode, tetapi tidak mencakup spasi tak terputus (no-break space).
+
+@ 0 3 0 07004f73e34bdcda0efef18684e277c9
++ entry .control   apakah sebuah karakter adalah karakter kontrol ISO
++     Ekstensi pada `Char`: `java.lang.Character.isISOControl`, yaitu `0x00`–`0x1f` dan
++     `0x7f`–`0x9f`.
+
+@ 0 3 0 1ea60a1f1a3dc4ef01e5e3f6f4427e51
++ entry .letter   apakah sebuah karakter adalah huruf dalam aksara apa pun
++     Ekstensi pada `Char`: `java.lang.Character.isLetter`, sehingga `'é'.letter` dan `'身'.letter`
++     berlaku sebagaimana `'a'.letter`, sedangkan `'7'.letter` dan `'.'.letter` tidak.
+
+@ 0 3 0 179ec2b267da0b8c03102a47fc8458cd
++ entry .digit   apakah sebuah karakter adalah digit dalam aksara apa pun
++     Ekstensi pada `Char`: `java.lang.Character.isDigit`, yang mencakup digit aksara lain
++     (Arab-India, Dewanagari, …) selain `0`–`9`.
+
+@ 0 3 0 16f6b135bef082b7129a65a53b28882b
++ entry .alphanumeric   apakah sebuah karakter adalah huruf atau digit
++     Ekstensi pada `Char`: `java.lang.Character.isLetterOrDigit`. Tanda baca dan spasi putih
++     bukan keduanya.
+
+@ 0 3 0 0c72430b6398e06a087f6840fa527f00
++ entry .majuscular   apakah sebuah karakter berhuruf besar
++     Ekstensi pada `Char`: `java.lang.Character.isUpperCase`. `'A'.majuscular` berlaku; `'a'` dan
++     `'7'` yang tak berhuruf besar-kecil tidak. Konversinya adalah `majuscule`.
+
+@ 0 3 0 06bfc5a2fcde45e31f4bae44c5d3366f
++ entry .minuscular   apakah sebuah karakter berhuruf kecil
++     Ekstensi pada `Char`: `java.lang.Character.isLowerCase`. `'a'.minuscular` berlaku; `'A'` dan
++     `'7'` yang tak berhuruf besar-kecil tidak. Konversinya adalah `minuscule`.
+
+@ 0 3 0 06857620545b141a04f68168060a7ad6
++ entry .titular   apakah sebuah karakter berbentuk title case
++     Ekstensi pada `Char`: `java.lang.Character.isTitleCase`. Hanya beberapa digraf, seperti
++     `'ǅ'`, yang demikian. Konversinya adalah `titlecase`.
+
+@ 0 3 0 101ec18bf6b6f3cc03f30691641e2910
++ entry .alphabetic   apakah sebuah karakter bersifat alfabetis
++     Ekstensi pada `Char`: `java.lang.Character.isAlphabetic`. Lebih luas daripada `letter`:
++     predikat ini juga berlaku untuk angka huruf, seperti `'Ⅻ'`.
+
+@ 0 2 0 0b64d24b4f5819710aa1a18ef8043935
++ entry .ideographic   apakah sebuah karakter adalah ideograf CJK
++     Ekstensi pada `Char`: `java.lang.Character.isIdeographic`, sehingga `'身'.ideographic` berlaku.
+
+@ 0 2 0 149626844f0a8415078be690196c11ef
++ entry .category   kategori umum Unicode dari sebuah karakter
++     Ekstensi pada `Char`: sebuah `Unicode.Category`, yang dibaca dari
++     `java.lang.Character.getType`.
+
+@ 0 4 0 12bee6266082895809f264d8c43b127b
++ entry .separator   apakah sebuah karakter adalah pemisah spasi, baris, atau paragraf Unicode
++     Ekstensi pada `Char`: `java.lang.Character.isSpaceChar`, yaitu kategori `Zs`, `Zl` dan `Zp`.
++     Berbeda dengan `whitespace`, predikat ini mencakup spasi tak terputus dan tidak mencakup tab
++     maupun line feed.
+
+@ 0 2 0 0d5fb6edef4a444018f1abda119adc42
++ entry .defined   apakah Unicode menetapkan karakter tersebut
++     Ekstensi pada `Char`: `java.lang.Character.isDefined`. `'\uffff'.defined` tidak berlaku.
+
+@ 0 3 0 0b6b4703c89a155914ecaf3376529500
++ entry .mirrored   apakah sebuah karakter dicerminkan dalam teks kanan-ke-kiri
++     Ekstensi pada `Char`: `java.lang.Character.isMirrored`, sehingga `'('.mirrored` berlaku:
++     karakter tersebut ditampilkan sebagai `)` dalam teks kanan-ke-kiri.
+
+@ 0 3 0 1449b6192dcb3a2c15a68b8ef6d0cafd
++ entry .directionality   kelas dua arah (bidirectional) dari sebuah karakter
++     Ekstensi pada `Char`: `java.lang.Character.getDirectionality`, sebuah `Byte` yang merupakan
++     salah satu konstanta `DIRECTIONALITY_` milik `java.lang.Character`.
+
+@ 0 2 0 06b766c5d848f17d09d647399dfd670a
++ entry .javaIdentifierStart   apakah sebuah karakter boleh mengawali identifier Java
++     Ekstensi pada `Char`: `java.lang.Character.isJavaIdentifierStart`. Huruf, `$` dan `_`.
+
+@ 0 3 0 0355b29c4b09801b06404075a66174f5
++ entry .javaIdentifierPart   apakah sebuah karakter boleh melanjutkan identifier Java
++     Ekstensi pada `Char`: `java.lang.Character.isJavaIdentifierPart`. Digit, selain karakter
++     yang boleh mengawalinya, serta karakter yang dapat diabaikan.
+
+@ 0 3 0 123665a3c8efeb1e03cfd1d5b9744ac6
++ entry .unicodeIdentifierStart   apakah sebuah karakter boleh mengawali identifier Unicode
++     Ekstensi pada `Char`: `java.lang.Character.isUnicodeIdentifierStart`. Berbeda dengan aturan
++     Java, `$` dan `_` tidak boleh.
+
+@ 0 2 0 1a947ea1213bb29d1a36ba869cc2af2a
++ entry .unicodeIdentifierPart   apakah sebuah karakter boleh melanjutkan identifier Unicode
++     Ekstensi pada `Char`: `java.lang.Character.isUnicodeIdentifierPart`.
+
+@ 0 3 0 1a2318cc0639aac512851a295ebf906c
++ entry .ignorable   apakah sebuah karakter diabaikan di dalam identifier
++     Ekstensi pada `Char`: `java.lang.Character.isIdentifierIgnorable`. Karakter kontrol yang
++     bukan spasi putih, serta karakter format, seperti spasi berlebar nol.
+
+@ 0 4 0 042eb6209db06fac11f83783d8748071
++ entry .numeral   nilai sebuah karakter sebagai digit dalam suatu radix, atau `Unset`
++     Ekstensi pada `Char`: `java.lang.Character.digit`. `'f'.numeral(16)` adalah `15`,
++     `'g'.numeral(16)` adalah `Unset`, dan digit aksara lain ikut dihitung, sehingga
++     `'٣'.numeral(10)` adalah `3`.
+
+@ 0 4 0 0ff7792ded8c1d6109e63faacc301f7d
++ entry .numeric   nilai numerik Unicode dari sebuah karakter, atau `Unset`
++     Ekstensi pada `Char`: `java.lang.Character.getNumericValue`. `'Ⅻ'.numeric` adalah `12`.
++     Karakter tanpa nilai numerik, atau yang nilainya bukan bilangan bulat, seperti `'½'`,
++     menghasilkan `Unset`.
+
+@ 0 3 0 1ffe69a0b943915c1cd127c4a05c690a
++ entry .surrogate   apakah sebuah karakter adalah surrogate UTF-16
++     Ekstensi pada `Char`: `java.lang.Character.isSurrogate`. Code point di luar Basic
++     Multilingual Plane terdiri atas dua `Char`, sebuah surrogate tinggi diikuti surrogate rendah.
+
+@ 0 2 0 1002205d2f9cd0d9003f982740779b55
++ entry .highSurrogate   apakah sebuah karakter adalah surrogate UTF-16 tinggi (pendahulu)
++     Ekstensi pada `Char`: `java.lang.Character.isHighSurrogate`.
+
+@ 0 2 0 064127ab756157731a785a53c145a669
++ entry .lowSurrogate   apakah sebuah karakter adalah surrogate UTF-16 rendah (pengikut)
++     Ekstensi pada `Char`: `java.lang.Character.isLowSurrogate`.
+
+@ 0 2 0 122115d9ea5f12fc1fe55bc56d965c06
++ entry .surrogatePair   apakah sebuah karakter dan karakter yang diberikan adalah surrogate tinggi dan rendah
++     Ekstensi pada `Char`: `high.surrogatePair(low)`, `java.lang.Character.isSurrogatePair`.
+
+@ 0 3 0 064627963c7ac82a00afc52d81a137c2
++ entry .codepoint   code point yang dikodekan oleh sebuah surrogate tinggi dan surrogate rendah yang diberikan
++     Ekstensi pada `Char`: `high.codepoint(low)`, `java.lang.Character.toCodePoint`. Pasangan
++     tersebut tidak diperiksa: gunakan `surrogatePair` terlebih dahulu.
+
+@ 0 2 0 11fff30b0696043904bdcf3b3035439d
++ entry .reversedBytes   sebuah karakter dengan kedua byte-nya ditukar
++     Ekstensi pada `Char`: `java.lang.Character.reverseBytes`.
+
+@ 0 1 0 04c8c9b166a5c80f194e1c7732fd6308
++ entry .Normalization   dekomposisi kanonis (NFD) dan kelas penggabung, dari `UnicodeData.txt`
+
+@ 0 4 0 18ae7505c01722ab0a33e6c06ad0e6fd
++       Normalisasi yang dibutuhkan `CollationTable`: dekomposisi kanonis sebuah teks, dengan suku
++       kata Hangul didekomposisi secara aritmetis menjadi jamo-nya dan tanda penggabung diurutkan
++       ulang menurut kelas penggabungnya, sebagaimana ditetapkan Unicode Normalization Form D.
++       Komposisi (NFC) tidak disediakan.
+
+@ 0 3 0 0cd6b29e0e2b7b061cad9e46de72b30d
++       Inilah yang di-resolve oleh `read[Text]`, `utf8`, serta given `Readable` dan `Aggregable`
++       milik turbulence dari byte ke teks. Pengodean yang tidak tercantum di sini adalah
++       `enc"…".decoder`, yang diikat sebagai `given Charset` lokal.
+
+@ 0 9 0 06b47927f8158ac31db1fa3c4835820a
++   entry .utf8Charset   UTF-8, dengan sanitizer dalam cakupan
++   entry .utf16Charset   UTF-16, yang membaca byte-order mark dan secara bawaan big-endian, dengan sanitizer dalam cakupan
++   entry .utf16LeCharset   UTF-16 little-endian, dengan sanitizer dalam cakupan
++   entry .utf16BeCharset   UTF-16 big-endian, dengan sanitizer dalam cakupan
++   entry .asciiCharset   US-ASCII, dengan sanitizer dalam cakupan
++       Setiap byte di atas `0x7f` adalah kesalahan, yang ditangani sesuai ketentuan sanitizer.
++   entry .iso88591Charset   ISO-8859-1 (Latin-1), dengan sanitizer dalam cakupan
++       Setiap byte adalah karakter Latin-1 yang valid, sehingga sanitizer tidak pernah dirujuk,
++       tetapi sebuah sanitizer harus ada dalam cakupan, seperti pada charset lainnya.
+
+@ 0 16 0 1edc0ac9def240781510bae8a50aceea
++   entry .skipSanitizer   membuang urutan yang tidak dapat didekode dan melanjutkan
++       Menjawab `Unset` pada setiap kesalahan: teksnya adalah apa pun yang dapat didekode, tanpa
++       tanda apa yang hilang.
++   entry .substituteSanitizer   menulis `?` sebagai ganti urutan yang tidak dapat didekode dan melanjutkan
++   entry .strictSanitizer   berhenti dengan `Charset.Error` pada urutan pertama yang tidak dapat didekode
++       Membutuhkan `Tactic[Charset.Error]` dalam cakupan di tempat sanitizer ini di-resolve —
++       `strategies.throwUnsafely`, blok `safely`, `capture` atau `recover` — dan galatnya
++       menyebutkan offset byte kesalahan tersebut serta pengodeannya. Sanitizer ini menyimpan
++       taktiknya, sehingga masa hidupnya sepanjang cakupan yang me-resolve-nya.
++   entry .accrueSanitizer   mencatat setiap urutan yang tidak dapat didekode, menulis `?` dan melanjutkan
++       Memunculkan `Charset.Error` pada setiap kesalahan, dengan fokus `Charset.Focus(position)`,
++       lalu mensubstitusi `?` dan melanjutkan, sehingga dekode selesai dan setiap kesalahan
++       dilaporkan. Membutuhkan `Tactic[Charset.Error]` dan `Foci[Charset.Focus]`, yang disediakan
++       oleh blok `validate[Charset.Focus](accumulator)`: blok pertamanya menyatakan bagaimana setiap
++       galat bergabung ke akumulator (dengan `prior` sebagai fokusnya) dan blok `protect`-nya
++       melakukan dekode.

@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 12 0 1d7a655689437af2041a64cd9afd4d37
++       column  Objek PDF
++       column  Catatan
++       row  `Nil`  objek `null`  entri kamus yang nilainya `Nil` setara dengan kunci yang tidak ada, dan `apply` mematuhinya
++       row  `Truth(value)`  boolean
++       row  `Integral(value)`  bilangan bulat  sebagai `Long`
++       row  `Real(value)`  bilangan real  sebagai `Double`; `double` membaca kedua tipe numerik, dan pembedaannya dipertahankan untuk penulisan
++       row  `Name(text)`  nama, seperti `/Type`  tanpa garis miringnya
++       row  `Chars(bytes)`  string  sebagai byte mentahnya; penafsirannya (PDFDocEncoding, UTF-16, tanggal) ditunda ke `text` dan ke lapisan bertipe
++       row  `Sequence(elements)`  array
++       row  `Dictionary(entries)`  kamus
++       row  `Body(entries, start)`  stream  sebuah *locator*: kamusnya dan offset berkas dari payload mentahnya, yang hanya dibaca melalui `Pdf#payload` atau `Pdf#spring`; stream yang dibuat oleh `newStream` memiliki `start` negatif, yang menjadi kunci byte-nya dalam overlay penulisan
++       row  `Ref(number, generation)`  referensi tidak langsung  di-resolve oleh `Pdf#apply` atau `Pdf#resolved`

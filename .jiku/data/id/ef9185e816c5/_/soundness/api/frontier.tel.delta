@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 102b82c29a4c67a50e400f550ead1cac
++     Kompiler memperlakukan anotasi itu demikian hanya di bawah opsinya `-Zdiagnostic-givens`,
++     sehingga program yang memiliki catch-all dalam cakupan, seperti setiap program yang
++     mengimpor `soundness.*`, harus dikompilasi dengan opsi itu. Tanpa opsi itu, catch-all adalah
++     kandidat biasa. Di dalam body metode `inline`, tempat ia tidak diekspansi, ia lalu dipilih
++     sebagai pengganti given dari objek pendamping, dan hasil pencarian bertipe `Nothing`:
++     operator seperti `*` gagal di sana dengan `Nothing#Result is not defined in inferred type`.

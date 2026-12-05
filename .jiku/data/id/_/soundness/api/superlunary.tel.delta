@@ -1,0 +1,523 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 125ae7665200e2a914e74bc72a026102
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 19bd1eba853dc933140a1c8ccc0bfa14
++ info   Scala ber-quote yang dikompilasi pada waktu eksekusi dan dijalankan di tempat lain: dalam JVM baru, atau classloader terisolasi
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 0033f9887f745b8e007b1159d1f1ece8
++     _Superlunary_ menggeneralisasi staging Scala sehingga kode ber-quote — `'{…}` — berjalan
++     dalam *lingkungan* yang berbeda, bukan pada fase berikutnya dari program yang sama. Sebuah
++     `Rig` menyatakan cara kode terkompilasi di-deploy dan diinvokasi; metode `dispatch`-nya
++     menerima blok ber-quote, men-splice nilai-nilai dari cakupan di sekitarnya, mengompilasi
++     blok itu pada waktu eksekusi (sekali per lokasi pemanggilan dan pohon), mengirimkannya,
++     menjalankannya, dan membawa jawabannya kembali. Nilai-nilai yang melintasi batas dikodekan
++     oleh sebuah `Stageable`: sebagai JSON untuk rig `Jvm`, sebagai pohon `Pojo` untuk
++     `Isolation`.
+
+@ 0 4 0 1c9cd72aad2f58500197974053e8f717
++     Karena kedua sisi dikompilasi bersama dan dibatasi oleh quote dan splice, kontrak di antara
++     keduanya diperiksa oleh kompiler: referensi ke objek heap lokal tidak dapat ditulis di
++     dalam quote, dan nilai yang di-splice tanpa bentuk yang dapat diangkut ditolak saat blok
++     itu dikompilasi.
+
+% 2 1 0 1913e625ebd53a2f1d102a8246667744
+
+% 3 1 0 0ff65ad39b01043b1773b11b319e14f0
+
+% 4 1 0 1464cac3a345ee091a7e01358cccaae1
+
+% 5 1 0 194600c3334a259f1c9ba1b579bcc5b9
+
+% 6 1 0 023d84276c4c28670c95be47f7536faf
+
+% 7 1 0 18d3e8ee9f44fae70648771c6533c3b8
+
+% 8 1 0 11ea57d6e53cf5c21c27c0f70493a8f8
+
+% 9 1 0 0c6820158125e44c069dfeb9a4724fdf
+
+% 10 1 0 1dc3c4cb44c83a4e0661b50241fe15c6
+
+% 0 1 0 136d50fc521554bf050295dc2bf1207c
+
+% 0 1 0 19b4303499d6d81403007fa6014b71c3
+
+% 1 1 0 0cdf2688d6f8db8806a476ff16550453
+
+% 0 1 0 07d5757425de94a81d22699652c85a0e
+
+% 0 1 0 0aacfa1522acc28e10baaffb7a6614a4
+
+% 1 1 0 0ee6c6e9a406b648185051b09b5d1d56
+
+% 2 1 0 0357517b82309d5602c0b6692d2b14e9
+
+@ 0 1 0 02f7326984c26cff173274037ccb5bb3
++     Memindahkan komputasi ke tempat lain mengubah di mana ia berjalan, bukan cara ia dipanggil:
+
+% 2 1 0 06f87dd4b6c72fcd00af539ce073e543
+
+@ 0 1 0 1429c53f065a172715abc2fb1a8fe7cf
++     alternative Lokal
+
+% 1 1 0 08ca38ad23f20c410d3fb806e0b26784
+
+% 0 1 0 071bd5a78d7864ab1529cdac2455dbfa
+
+% 0 1 0 002ab7643f35c462052f5ca1ea68f2be
+
+% 0 1 0 1fa81f55d6c0988d1a44ce6c01e5e918
+
+@ 0 1 0 0ba4f458a1b963d306bdfe10934076d3
++     alternative Classloader terisolasi
+
+% 1 1 0 0814e81fb6bb2ea81021658399b884a3
+
+% 0 1 0 13e415a11a2dcf490b9c189a1faf3d15
+
+% 1 1 0 05a55bc5ab65f0c30c2a1c016789c1e2
+
+% 2 1 0 1c0459c96e34f0900dc7d8d03fa045da
+
+% 3 1 0 05590843598303260a951f4dd7c4a9a6
+
+% 4 1 0 1a8b0418ac4e523b0f4b472a3fbd8480
+
+@ 0 1 0 015178b95712df0b0fadac82b208a90e
++     alternative JVM baru
+
+% 1 1 0 1b34251ce332c39119f2500abd1a522d
+
+% 0 1 0 1b366cd3d3bfd07618de59c1bda7514b
+
+% 1 1 0 189df5411b454a6d1bef487e145c91be
+
+% 2 1 0 1c9c9288e488b30d0418f4fab82d9a2d
+
+% 3 1 0 00e5113240e30e1104a550c6b1447a72
+
+% 4 1 0 04502acb2621179a0b175c4db70eef0c
+
+% 1 1 0 0df187667d535dbf000c6f5ae5734546
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 5 0 1fd38d6064e36b85177151cd25d587db
++     Nilai yang di-splice dengan `${…}` dikonversi menjadi `Expr` oleh
++     `embeddings.automaticEmbedding`, yang diimpor berdasarkan nama: `import soundness.*` tidak
++     mengimpor given. Sebuah dispatch juga memerlukan `System` dan `TemporaryDirectory` dalam
++     cakupan, dan memunculkan `Compiler.Error` (kode yang di-stage tidak dapat dikompilasi) dan
++     `Rig.Error` (kode itu tidak dapat di-marshal, di-stage, atau diinvokasi).
+
+@ 0 1 0 077df09bc24708d50aa8247034b55636
++     Pustaka ini memiliki dua source set:
+
+@ 0 4 0 1d522d731028692b141ad0c926ccd325
++     - `superlunary.core` — `Rig`, `Stage`, `Stageable`, `References` dan paket `embeddings`:
++       perangkat yang menjadi bahan pembangun setiap rig.
++     - `superlunary.jvm` — dua rig yang disediakan, `Jvm` dan `Isolation`, serta `Executor`,
++       titik masuk yang dijalankan oleh subproses `Jvm`.
+
+@ 0 3 0 037ec3ef33f416d808852c7117881aca
++     Semuanya diekspor ke payung `soundness`, dan paket pilihan `embeddings` bergabung dengan
++     paket milik payung itu sendiri. `apoplexy.Executor` sengaja tidak diekspor, karena akan
++     bertabrakan dengan `superlunary.Executor` di sana; `Executor` di payung adalah yang ini.
+
+% 0 1 0 1a1be6ac033dcd7b0624cab3102429d4
+
+% 0 1 0 1baa33a70778d164032906fcfc68708e
+
+% 0 1 0 02128ec949f9b7be0f354d34e7651c11
+
+% 0 1 0 1a11f24e31e6bda30ff320361a2feaf7
+
+% 0 1 0 1833065ab0e64951054da38ca6bd7e02
+
+@ 0 1 0 1f249867105a2b921d174b47e27cd26c
++ entry .Rig   lingkungan tempat kode ber-quote dapat dikompilasi dan dijalankan, dengan `dispatch` untuk menjalankan sebuah blok di sana
+
+% 1 1 0 1f815aacf229fa271579486f49c74c1e
+
+@ 0 5 0 1f009051f0aadcd71f4ee2d8726da00d
++       Rig adalah *tempat* sebuah komputasi staging, sebagai sebuah nilai. `dispatch` mengerjakan
++       bagian-bagian yang sulit sebelum rig melihat apa pun — mengompilasi blok ber-quote jika
++       belum dikompilasi, menangkap input-input yang di-splice, dan mengodekannya menjadi satu
++       `Form` yang dapat diangkut — sehingga rig hanya memiliki tugas yang sempit: membuat
++       output terkompilasi tersedia bagi lingkungannya (`#stage`), dan menjalankannya di sana
++       dengan input yang telah dikodekan, membawa kembali output yang telah dikodekan
++       (`#invoke`).
+
+@ 0 7 0 043c16b3fad40bf91dbdcd6561889d92
++       Sebuah implementasi mendeklarasikan tipe `#Result`-nya (output apa adanya, atau sebuah
++       `Optional`, atau sebuah `Task`, sesuai lingkungannya), `#Transport` dan `Form`-nya,
++       `Target`-nya (apa pun yang dihasilkan `#stage`, seperti `LocalClasspath` atau
++       `Classloader`), `scalac` yang digunakan untuk mengompilasi, dan kedua metode itu. Rig
++       dikonstruksi dengan `Classloader` yang classpath-nya menjadi acuan kompilasi dan penautan
++       kode yang di-stage — biasanya milik rig itu sendiri, `Classloader[MyRig.type]`, karena di
++       bawah host yang menjalankan tes, loader konteks thread dapat berupa milik host.
+
+% 2 1 0 0f9236785be5a5111ec808a4bac4833e
+
+% 3 1 0 12ce2dcc1470f49604270588a8aa2e4a
+
+% 0 1 0 07b750cd940b39ca13b1331c684c2c28
+
+% 1 1 0 0c350a5776ffba69126c55b22df55c94
+
+% 1 1 0 05e58c57513ff4fb1664b4fb5914cddd
+
+% 0 1 0 1c10ae8ea0d413f20cfb67313bfbbbad
+
+% 0 1 0 13ddf368f52a986116efc3ff52f323bf
+
+% 0 1 0 0a3debdd4cc4e6020d1451ce690219e7
+
+% 0 1 0 0e013a6e59e2b96201a7e91544db7d84
+
+% 0 1 0 0bafaa11c49c79f401de2e36d8b245ab
+
+% 0 1 0 159c65501156777809a8452c9d07c5aa
+
+% 0 1 0 1651fbdfe04be88f0b8494344c0ae8b7
+
+% 0 1 0 13ff6a086bea7b8213651543f0eeddfd
+
+% 0 1 0 0986994199ee963f01c67683b01391a2
+
+% 0 1 0 0ea6833ee74b6bdf13f7c9b256042b06
+
+% 0 1 0 05f514d4043c49a714d5ba091b16d8bb
+
+% 0 1 0 14836629a989b53501b6ac6b0ab6a80f
+
+% 1 1 0 02dc927f3c4079d012837fe4e9986ff3
+
+@ 0 1 0 1d2ba59ee7af444a00bc4c01cc5cbd2c
++       `Jvm` dan `Isolation` adalah dua rig yang disediakan.
+
+% 0 1 0 0ac42fdbdcee73cc1df57ee22a5a4e4e
+
+% 0 1 0 1e0eeaba4144df0417821b2ea28d5910
+
+% 0 1 0 0797b40c9c07aea30aedcabaec2132db
+
+% 0 1 0 060f87355957d91f16c4482d6fc28a2a
+
+@ 0 7 0 153035ce633a3cb30cddf0e0756ec280
++   entry #dispatch   mengompilasi blok ber-quote, menjalankannya di lingkungan rig ini, dan mengembalikan hasilnya
++       `rig.dispatch('{ … })` menerima blok yang, dengan `References` yang menjadi tempat
++       alokasi splice dan sebuah `Quotes`, membangun `Expr[output]`. Metode ini memerlukan
++       `Codepoint` (disediakan secara otomatis untuk lokasi pemanggilan), `System`,
++       `TemporaryDirectory` (tempat kelas-kelas setiap kompilasi ditulis, dihapus saat
++       shutdown), dan `Stageable` yang cocok dengan `Transport` dan `Form` milik rig (ditemukan
++       di objek pendamping `Stageable`), serta memunculkan `Compiler.Error` dan `Rig.Error`.
+
+@ 0 6 0 0365a9214c5dfe890795ce5c9a7e26a9
++       Kompilasi di-cache berdasarkan lokasi pemanggilan *dan* sidik jari struktur pohon yang
++       di-stage: satu lokasi pemanggilan inline dapat berekspansi menjadi pohon yang berbeda pada
++       setiap penggunaan, dan setiap pohon yang berbeda dikompilasi sekali, sementara
++       pemanggilan yang hanya berbeda dalam data yang di-splice berbagi satu kompilasi. Nilai yang
++       di-splice dengan `${…}` dievaluasi sekali per dispatch dan dideserialisasi sekali per
++       slot, seberapa sering pun kode yang di-stage membacanya — bahkan di dalam loop yang panas
++       — sehingga instans yang diekstrak dibagi bersama antarevaluasi.
+
+% 2 1 0 1b2823796027b4f41baf2210edb8d70d
+
+% 3 1 0 0cfd0246ee1617c319cf2cd99f95848e
+
+% 1 1 0 10f090fe19e7ee750458b0e6da583f6b
+
+% 0 1 0 19cc96edc586318316b31ec0030d2a58
+
+% 1 1 0 18d2e44f5ae6e0a902f514d7402244b5
+
+% 2 1 0 11a49945cdcaa667008a1719ef796cf1
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 1cf4664307464f100bbb951c649b1048
+
+% 0 1 0 1f3918a79623b6a81645e18b9fd2c5e4
+
+% 0 1 0 120063d0c1700d1100425aa1b548a6d8
+
+% 0 1 0 00c0cd05c50528e917c7a3eb2930eb29
+
+% 1 1 0 1f16d72baf61f1521193ddef082f7594
+
+@ 0 18 0 17f59580061d1db611bb8d6c040013fb
++       Nama-nama yang digunakan di dalam quote di-resolve terhadap impor di luarnya, tetapi
++       hanya prefiks statis yang demikian: selebihnya harus melintas melalui splice.
++   entry #stage   membuat kelas-kelas terkompilasi dalam sebuah direktori tersedia bagi lingkungan, sebagai `Target`
++       Dipanggil sekali per kompilasi baru, dengan direktori tempat kelas-kelasnya ditulis. Rig
++       lokal cukup menyebutkan direktorinya (`#classpath`); rig yang benar-benar remote harus
++       men-deploy-nya. Kegagalan berupa `Rig.Error`.
++   entry #classpath   classpath dari direktori output terkompilasi dan entri-entri classloader milik rig itu sendiri
++       `classpath(out)` menempatkan direktori itu di urutan pertama, diikuti entri-entri
++       classloader yang memuat `Rig` itu sendiri, sehingga kode yang di-stage ditautkan dengan
++       pustaka yang sama dengan kode yang men-dispatch-nya.
++   entry #Result   apa yang dikembalikan `dispatch` untuk sebuah tipe output: output itu sendiri, atau pembungkusnya
++   entry #Transport   tipe yang menjadi bentuk pengodean setiap nilai yang di-splice dan hasilnya: `Json`, `Pojo`, …
++   entry #settings2   pengaturan kompiler staging, dari argumen baris perintah `scalac`
++       Digunakan untuk kompilasi penjajakan yang membuat sidik jari pohon yang di-stage; biasanya
++       tidak diperlukan oleh pemanggil.
++   entry #compiler2   kompiler staging yang digunakan untuk membuat sidik jari pohon yang di-stage, di atas classloader milik rig
++       Biasanya tidak diperlukan oleh pemanggil.
++   entry .Error   dimunculkan ketika sebuah nilai tidak dapat melintasi batas rig, atau kode yang di-stage tidak dapat dijalankan
+
+% 1 1 0 0d0b4eb54570f6a91209a004679e93bc
+
+@ 0 7 0 1909d3c7e5847cef0b5800d9b5833c0e
++         Galat `↯/s.121.1`: _failed to perform a remote operation because `reason`_. Ini adalah
++         kegagalan marshal dan deployment di sekitar kode yang di-stage, bukan kegagalan kode itu
++         sendiri; blok yang di-stage yang tidak dapat dikompilasi memunculkan `Compiler.Error`
++         sebagai gantinya. Alasannya adalah salah satu case dari `Rig.Error.Reason`.
++     entry #reason   mengapa operasi remote gagal
++     entry .Reason   mengapa sebuah operasi remote gagal: serialisasi, deserialisasi, staging, atau invokasi
++         Sebuah enum, masing-masing dengan nomor yang melengkapi kode galat:
+
+% 0 1 0 1682596b9e5a64c91ea7da6dc8713ea7
+
+% 0 1 0 0c1c263a0de533d10a1161cb385ec376
+
+@ 0 3 0 0eb3d7445acc8af719d14fda8bb910a7
++         column  Kode
++         column  Pesan
++         column  Catatan
+
+% 0 1 0 08a349de1f5a8dfc19573bdb9f4cdb42
+
+% 0 1 0 07949be926908a641545f1d60c1bbef1
+
+@ 0 1 0 087060fd9f944ecd1ffa63e519d8b646
++         row  `Unknown`  3  _of an unknown reason_  dimunculkan ketika sebuah hasil gagal didekode
+
+% 0 1 0 05efc6b0b89aad241637613bed735114
+
+@ 0 1 0 06acc338bcba120512fa891a0584e886
++         row  `Invocation`  5  _the staged code could not be invoked_  seperti ketika subproses rig `Jvm` gagal
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 7 0 1b3e06d5b8f02ffa09e95dc25abd7d99
++ entry .Jvm   rig yang menjalankan kode yang di-dispatch dalam subproses JVM baru
++     Sebuah `Rig` yang `Target`-nya adalah `LocalClasspath` dan yang nilai-nilainya melintas
++     sebagai teks JSON: kelas-kelas yang di-stage dikompilasi ke dalam direktori sementara, dan
++     setiap dispatch meluncurkan `java -classpath … superlunary.Executor` dengan input yang
++     telah dikodekan sebagai argumennya dan membaca hasil yang telah dikodekan dari output
++     standarnya. Rig ini memberikan isolasi penuh dengan biaya waktu start-up JVM pada setiap
++     pemanggilan. Subproses yang gagal memunculkan `Rig.Error` dengan alasan `Invocation`.
+
+% 2 1 0 10d9656e8d58a3241cf1dfebcbf5cca9
+
+% 3 1 0 13c1e2be20887dc713aab62b35b99fb9
+
+% 4 1 0 0dce0bf6bf41734805c600e7fc533183
+
+% 5 1 0 196f28c3d08492be005a77b5ede5eb50
+
+% 6 1 0 11a39c7c9dad62760843caefc49dbf4b
+
+% 7 1 0 04576b0c69ea6c0f12efddb3ef53f4be
+
+% 8 1 0 012d70567ca831790bd4be47a2c7d635
+
+% 9 1 0 15bc32c6d79170df0d69959819a79539
+
+% 10 1 0 0c03d29a6f39a86e1e140eb30f28ad2b
+
+% 0 1 0 18de35fb2c79ea020b03e2a41b8e5a43
+
+% 0 1 0 1b67abe90669cd140d01b93503a50586
+
+% 1 1 0 1227a1599bfb6e250c670d4fcb8f5874
+
+% 0 1 0 0a97428dfa31e4281abc2ed688b6b30a
+
+% 0 1 0 1793afec63ff31bb10d4ed032a08912b
+
+% 1 1 0 10caa98a5112035b14ba0323ac218158
+
+% 2 1 0 1ea6eac6d2ee4fbe1867dd7cc08b2cff
+
+@ 0 3 0 1830bd394d6ce56e04bf8f92570beb8f
++     Nilai-nilai yang di-splice dan hasilnya memerlukan instans `Encodable in Json` dan
++     `Decodable in Json` (diderivasi untuk case class). Rig ini melakukan staging dengan Scala 3.6
++     dan `-experimental`, terhadap classpath dari classloader yang memuatnya.
+
+@ 0 5 0 1aabe4c6599d3063165bff063cd1bf18
++ entry .Isolation   rig yang menjalankan kode yang di-dispatch dalam proses ini, di bawah classloader terisolasi
++     Sebuah `Rig` yang `Target`-nya adalah `Classloader` dan yang nilai-nilainya melintas
++     sebagai pohon `Pojo`: kelas-kelas yang di-stage dimuat oleh classloader child-first
++     (`Classloader.Delegation.Preferential`) di atas direktori output dan classpath milik rig
++     itu sendiri, lalu diinvokasi secara langsung. Murah dan terkendali, tanpa start-up proses,
++     tetapi kode yang di-stage berbagi JVM, heap, dan thread-nya.
+
+% 2 1 0 156343929089fa99094a2d6193c9ffd5
+
+% 3 1 0 038ae74f50b147370a8ceed58dff0890
+
+% 4 1 0 1644b347a2da04e41fea74ba7c1343b6
+
+% 5 1 0 19391cfb355247f3064b58eab87e6ae3
+
+% 6 1 0 10d10991bb46f2531b19241a1ad899cc
+
+% 7 1 0 1583f59b8a3618381771ac29f3cfdf49
+
+% 8 1 0 0245f0ccd8fda8c1173db157dc017d50
+
+% 9 1 0 0fa53c3ccfa841b41c01aa0cc18f5690
+
+% 10 1 0 149a88e2e974830e1a343a7c3be30b24
+
+% 0 1 0 1372ea20a082415f11748ee9d7f9baa1
+
+% 0 1 0 115c35964ad1b73705fe7fe17d7ebf55
+
+% 1 1 0 14c32fd694ced42f1f1dd16eacf2d127
+
+@ 0 1 0 017cde8f3f0c4c2e183677bfed526976
++     Nilai-nilai yang di-splice dan hasilnya memerlukan instans `Encodable in Pojo` dan
++     `Decodable in Pojo`.
+
+@ 0 1 0 0e36c1ce1f42426516f4e13a764bdb1e
++ entry .Stage   komputasi staging yang telah dikompilasi dan di-deploy, sebagaimana diterima oleh `invoke` milik rig
+
+% 1 1 0 07aebaadafbc813e0852245e7dd4d355
+
+@ 0 5 0 1ea832d3a7db40080e4719c6b19b2d34
++       Sebuah case class berisi `#target` yang dihasilkan `stage` dan `#remote`, yang dipanggil
++       rig dengan fungsi dari input yang telah dikodekan ke output yang telah dikodekan — bagian
++       yang benar-benar menjalankan kode di lingkungan itu — dan yang melakukan pengodean dan
++       dekode di kedua sisinya.
++   entry #target   tempat kode terkompilasi di-stage: sebuah classpath, sebuah classloader, sebuah deployment
++   entry #remote   menjalankan komputasi, dengan fungsi yang membawa input yang telah dikodekan menjadi output yang telah dikodekan
+
+@ 0 1 0 0f69250917c6126e0dce387e4a7a91bd
++ entry .Stageable   cara nilai-nilai melintasi batas rig: `Transport`-nya dan `Form` yang dikirim melintasinya
+
+% 1 1 0 0486583738a3c58e1206c6c19d6b3566
+
+@ 0 5 0 02f98b8050d647d01a6d8ec78e84a98a
++       Sebuah typeclass dengan empat operasi inline: `#embed` mengodekan nilai yang di-splice
++       sebagai nilai `Transport`, `#serialize` mengubah array dari nilai-nilai itu menjadi satu
++       `Form` yang dikirim melintasi batas, `#deserialize` membacanya kembali, dan `#extract`
++       mendekode nilai `Transport` menjadi tipenya. `dispatch` memerlukan instans yang
++       `Transport` dan `Form`-nya cocok dengan milik rig-nya; kedua instans yang disediakan ada
++       di objek pendamping, sehingga tidak memerlukan impor.
+
+% 0 1 0 0609671197ccaaba0de98e70ffdcec21
+
+% 0 1 0 197b441283a152171671e3d669be8289
+
+@ 0 12 0 0ae94cc3bd5d510d18b9e19757088edf
++   entry #Transport   bentuk terkode dari satu nilai: `Json` atau `Pojo`
++   entry #embed   mengodekan sebuah nilai sebagai `Transport`, melalui instans `Encodable`-nya
++   entry #serialize   menggabungkan array nilai-nilai yang diangkut menjadi satu `Form` yang dikirim melintasi batas
++   entry #deserialize   memecah `Form` yang diterima kembali menjadi array nilai-nilai yang diangkut
++   entry #extract   mendekode nilai yang diangkut menjadi tipenya, melalui instans `Decodable`-nya
++   entry .json   mengangkut nilai sebagai JSON, dikirim sebagai satu array JSON dalam `Text`: bentuk milik rig `Jvm`
++       Array yang cacat memunculkan `Rig.Error` dengan alasan `Deserialization`, dan nilai yang
++       tidak dapat didekode, dengan alasan `Unknown`. Setiap nilai memerlukan `Encodable in Json`
++       dan `Decodable in Json`.
++   entry .pojo   mengangkut nilai sebagai pohon `Pojo`, dikirim sebagai array darinya: bentuk milik rig `Isolation`
++       Setiap nilai memerlukan `Encodable in Pojo` dan `Decodable in Pojo`; array diteruskan apa
++       adanya, tanpa teks di antaranya.
+
+@ 0 1 0 114d33d8313527e7180b72578b9fbe37
++ entry .References   nilai-nilai yang di-splice dari satu blok staging, dialokasikan ke dalam array saat disematkan
+
+% 1 1 0 054cfa2a09452e6d157e64ede93722c0
+
+@ 0 5 0 16e54dc1c63909b3099fd0cdee6f1a69
++       Di dalam body `dispatch`, setiap nilai yang di-splice disematkan oleh
++       `embeddings.automaticEmbedding` ke dalam `References` dalam cakupan, yang memberinya
++       sebuah slot; kode yang di-stage membaca slot itu dari array yang diikat rig sebagai
++       `#array`. Bagian dari perangkat rig, biasanya tidak digunakan secara langsung.
++   entry .apply   himpunan referensi baru yang kosong untuk sebuah tipe transport
++   entry .Boxed   nilai yang diangkut yang telah diekstrak, dimemoisasi dalam slot array-nya
+
+% 1 1 0 07a9b34bf71928aa1a2a74479a05ed93
+
+@ 0 10 0 1d525118323d4b8d1ae81b79de1728dc
++         Pada penggunaan pertama, nilai mentah yang diangkut dalam sebuah slot digantikan oleh
++         `Boxed` dari nilai hasil dekodenya, sehingga splice yang dibaca dalam loop didekode
++         sekali per JVM, bukan per iterasi.
++     entry #value   nilai hasil dekode
++   entry #Transport   tipe transport dari nilai-nilai yang disimpan
++   entry #update   mengikat array ber-quote tempat kode yang di-stage membaca nilai-nilainya
++   entry #array   array ber-quote berisi nilai-nilai yang diangkut, diikat sebelum nilai apa pun di-splice
++       Gagal dengan panic jika dibaca sebelum rig mengikatnya; rig selalu mengikatnya lebih dulu.
++   entry #current   jumlah nilai yang telah dialokasikan sejauh ini
++   entry #allocate   menambahkan nilai yang diangkut, mengembalikan nomor slot-nya
++   entry #apply   nilai-nilai yang telah dialokasikan, sebagai array dalam urutan slot
+
+@ 0 1 0 11878462eece726310ffffdec8338dc1
++ entry .embeddings   konversi yang membawa nilai yang di-splice ke dalam kode yang di-stage, sebuah given untuk diimpor berdasarkan nama
+
+% 1 1 0 01aca7a7d604241c108eb1ea4cc28f93
+
+@ 0 3 0 00007546bddd808a0a85aecb03d21e2c
++       Splice `${value}` di dalam blok `dispatch` memerlukan `value` untuk menjadi `Expr`, dan
++       konversi itu adalah `automaticEmbedding`. `import soundness.*` tidak mengimpor given,
++       sehingga konversi ini diimpor berdasarkan nama.
+
+% 0 1 0 18315661a642cc4713beb70855b927f5
+
+% 1 1 0 06e1f9e27e2e381a09e64b718299b319
+
+% 2 1 0 1760ad5d3beaa6f203656ffc6c6791f0
+
+% 1 1 0 108291f25d73a97603917c9afdae70ca
+
+@ 0 5 0 0afbeb0aab46779e1d3ae4fce5b15f14
++   entry .automaticEmbedding   mengonversi nilai yang di-splice menjadi `Expr` yang membaca slot tempat nilai itu diangkut
++       Sebuah `Conversion[value, Expr[value]]` inline, yang memerlukan `References` dan
++       `Stageable` yang disediakan body `dispatch` serta sebuah `Quotes`. Konversi ini
++       menyematkan nilai melalui `Stageable`, mengalokasikan sebuah slot untuknya, dan
++       mengembalikan kode yang membaca slot itu dan mendekodenya pada penggunaan pertama,
++       memoisasi nilai hasil dekode sebagai `References.Boxed`.
+
+@ 0 4 0 086e4078846c15f705b3b125323fca41
++ entry .deleteOnShutdown   mengantrekan sebuah direktori untuk dihapus, beserta isinya, ketika JVM keluar
++     Rig menggunakannya untuk direktori output setiap kompilasi. Satu shutdown hook menguras
++     antrean secara berurutan, alih-alih satu hook per direktori, sehingga eksekusi dengan
++     banyak dispatch tidak dapat menghabiskan batas deskriptor berkas saat membersihkan.
++     Galat selama penghapusan diabaikan.
+
+@ 0 1 0 1ac364c161fc46d0090d20622783815c
++ entry .Executor   titik masuk yang dijalankan subproses rig `Jvm`: menginvokasi kode yang di-stage pada argumennya
+
+% 1 1 0 019faf128d64c14408eebf208eb2352b
+
+% 2 1 0 1213a7cdc0e436300eb6cb8db84f337f
+
+@ 0 7 0 1ca1b576ee0b17070e3cbdb702519d38
++       Ada di `superlunary.jvm`; tidak untuk digunakan secara langsung. `main` memuat kelas
++       terkompilasi `Generated$Code$From$Quoted`, menerapkannya pada argumen pertamanya, dan
++       mencetak hasilnya, dengan output standar lainnya ditekan sehingga hanya hasilnya yang
++       sampai ke induknya. Inilah `Executor` di payung `soundness`; `apoplexy.Executor` tidak
++       diekspor, untuk menghindari tabrakan.
++   entry .run   menerapkan kode yang di-stage pada input yang telah dikodekan, mengembalikan output yang telah dikodekan
++   entry .main   menjalankan kode yang di-stage pada argumen pertama, hanya mencetak hasilnya
+
+@ 0 1 0 1b2c27cd69f1f0b619546602fd424093
++ entry .Executor2   titik masuk subproses alternatif, yang membaca inputnya dari `INPUT_PARAMETERS`
+
+% 1 1 0 12c0d74587eb52421488cac3488f77e6
+
+% 2 1 0 002d201bc93f8a0a17180f37958661fa
+
+@ 0 3 0 03d47ef02d404eaf105caf3758cf6e85
++       Tidak untuk digunakan secara langsung. Seperti `Executor`, tetapi mengambil input yang
++       telah dikodekan dari variabel lingkungan `INPUT_PARAMETERS`, bukan dari argumen, dan
++       tidak mencetak apa pun.
++   entry .main   menjalankan kode yang di-stage pada input dalam `INPUT_PARAMETERS`

@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 129cbaf9dceac3b00bcac50656597358
++         Sebuah `Exception` yang pesannya adalah `#detail`. Makro `e"…"` menjalankan parser pada
++         waktu kompilasi dan melaporkan detail yang sama sebagai galat kompilasi, sehingga pada waktu
++         eksekusi eksepsi ini hanya muncul dari menjalankan `Runtime` secara langsung.
++     entry #detail   apa yang salah, sebagai `Message`
++   entry .Escapes   cara setiap atribut gaya dieja sebagai escape sequence: trait-nya, dan ejaan SGR `Standard`

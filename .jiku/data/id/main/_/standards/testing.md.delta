@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 4 0 1114ef713182a9fc0e5d1d8dee7c4528
++ Dokumen ini menetapkan cara tes ditulis dan diorganisasi dalam pustaka-pustaka Soundness. Tes
++ menggunakan [Probably](https://github.com/propensive/probably/). Dokumen ini melengkapi
++ `syntax.md` (spasi putih dan pemformatan) dan `benchmarking.md` (pengukuran kinerja). Contoh-contoh
++ diambil dari `lib/*/src/test/*.scala`.
+
+@ 0 4 0 04e272d9f4edb4871f9c3d06f10068c9
++ Uji perilaku yang diandalkan pengguna: hasil setiap operasi publik, kasus batas (kosong, tidak
++ ada, maksimal), dan kegagalan yang seharusnya dimunculkan. Uji bahwa konstruksi yang tidak valid
++ tidak dapat dikompilasi. Jangan menguji bagian internal privat secara langsung; jangkau bagian itu
++ melalui permukaan publik.

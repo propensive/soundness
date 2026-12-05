@@ -1,0 +1,226 @@
+jiku 2 language
+
+@ 0 6 0 12df1e7adb91d4d51cf36e0ab15a5757
++     _Embarcadero_ mencakup dua bagian dari menjalankan perangkat lunak di dalam kontainer. Yang
++     pertama adalah **image**: tumpukan lapisan sistem berkas dan sebuah konfigurasi, dengan
++     setiap bagiannya dialamatkan oleh digest byte-nya, dalam format yang distandardisasi oleh
++     Open Container Initiative (OCI) dan dipahami oleh Docker, containerd, podman, dan setiap
++     registri. Yang kedua adalah **daemon**: containerd, runtime di bawah Docker dan Kubernetes,
++     yang dikendalikan melalui gRPC pada socket lokal untuk mendaftarkan kontainer, menjalankan
++     tugas di dalamnya, serta mengelola image dan namespace.
+
+@ 0 12 0 128525bae6cf3c511489cbdaa82a060c
++     Klien `Containerd` terhubung ke daemon melalui `Http2.Endpoint` (biasanya socket Unix yang
++     membawa HTTP/2 cleartext) di dalam cakupan `supervise`, terikat pada satu namespace
++     containerd, dan setiap metodenya adalah satu panggilan gRPC yang mempertukarkan rekaman
++     bertipe: sebuah `Containerd.Container` didaftarkan dengan `createContainer`, diberi sistem
++     berkas root berupa `Containerd.Mount` dan sebuah tugas dengan `createTask`, dijalankan,
++     diberi sinyal, ditunggu, dan dihapus dengan metode-metode `…Task`, serta diperiksa sebagai
++     `Workload` yang `state`-nya adalah `Containerd.ProcessStatus`. Openable `Workload` mengikat
++     seluruh siklus hidup itu pada sebuah cakupan,
++     `container.open[Workload](Read & Launch & Signalling)`, sehingga sebuah tugas dibuat,
++     secara opsional dijalankan, dan selalu dimatikan, dituai, dan dihapus ketika blok berakhir.
++     Pesan-pesan pada transmisi — setiap `…Request` dan `…Response`, `Containerd.AnyMessage`,
++     `Containerd.Timestamp`, `Containerd.Empty` — adalah case class biasa dengan nomor field
++     protobuf, sehingga melewati round trip dengan daemon dan dapat dikodekan serta didekode
++     langsung melalui `Protobuf` milik locomotion.
+
+@ 0 8 0 19d6ee71e3f7db131950f62177b15f22
++         Penunjuk bertipe yang dialamatkan menurut digest, yang digunakan setiap dokumen OCI untuk
++         menamai sebuah blob: `config` dan `layers` sebuah manifes, `manifests` sebuah indeks.
++         `#digest` adalah `sha256:<lowercase hex>` dari blob sebagaimana tersimpan (untuk
++         lapisan, yang terkompresi) dan `#size` adalah panjangnya dalam byte, sehingga pembaca
++         dapat mengambil blob itu dan memeriksa keduanya. `Layer#descriptor` membuatnya untuk
++         sebuah lapisan, sedangkan `Image#configDescriptor` dan `Image#manifestDescriptor` untuk
++         dokumen-dokumennya. Anggota `platform` dari spesifikasi untuk indeks multi-arsitektur
++         belum dimodelkan. Ini adalah deskriptor JSON OCI; deskriptor protobuf milik containerd
++         adalah `Containerd.ContentDescriptor`.
+
+@ 0 4 0 0967634de00c919b01c4c068738e144d
++         Anggota `config` dari sebuah `Image.Config`: apa yang dilakukan runtime terhadap sistem
++         berkas image. Nama anggotanya diawali huruf kapital agar sesuai dengan format transmisi
++         yang diwarisi dari spesifikasi image Docker (`Cmd`, `Env`, `WorkingDir`), dan setiap
++         field bersifat opsional dan dihilangkan dari JSON ketika tidak diisi.
+
+@ 0 10 0 196bc80af71dcf961c42227431706c55
++         Blob konfigurasi sebuah Wasm OCI Artifact (tipe media
++         `application/vnd.wasm.config.v0+json`). Ia berdiri di tempat `Image.Config` seharusnya
++         berada, tetapi mendeskripsikan komponen alih-alih sistem berkas: tidak ada `rootfs`,
++         karena tidak ada lapisan untuk ditumpuk; `#layerDigests` menamai blob `application/wasm`
++         tunggal secara langsung, dan `#component` menyatakan antarmuka yang dibutuhkannya.
++         `#architecture` bernilai `wasm` dan `#os` menamai generasi WASI (`wasip1`, `wasip2`, atau
++         `wasip3`): runtime memilih berdasarkan kedua field itu untuk mengenali beban kerja Wasm
++         sama sekali. `Image.wasm` membangunnya, `Image#wasmConfig` dan
++         `Image.Handle#wasmConfig` mengembalikannya, dan ia adalah salah satu cabang `Oci.Config`.
++         JSON-nya menggunakan kunci camelCase `layerDigests` dari spesifikasi, dan menghilangkan
++         `created` serta `author` ketika tidak diisi.
+
+@ 0 4 0 1dcc5ae8720bc15812e7f40dc395b88e
++       Sebuah container adalah definisi; sebuah *task* adalah instans container yang sedang
++       berjalan, dibuat dari container dengan `Mount` milik sistem berkas root-nya, lalu
++       dijalankan, diberi sinyal, ditunggu, dan dihapus dalam urutan itu (containerd menolak
++       menghapus task yang belum di-reap-nya). Openable `Workload` menjalankan urutan itu untuk
++       sebuah cakupan, dengan pembongkaran pada setiap jalur keluar.
+
+@ 0 38 0 080dba5a004db38e14a3db82ced02a36
++   entry .apply   terhubung ke sebuah endpoint containerd, dengan mengikat setiap panggilan ke sebuah namespace
++       `Containerd(endpoint, namespace)` menerima sebuah `Http2.Endpoint` atas tipe endpoint
++       apa pun yang `Connectable` dan `Showable` serta nama namespace, membuka sebuah
++       `Grpc.Channel` yang metadata bawaannya membawa `containerd-namespace: <namespace>`, lalu
++       mengembalikan klien. Fungsi ini membutuhkan sebuah `Monitor` dan sebuah `Probate` (dari
++       `supervise`, dengan given `probates`) serta taktik untuk `Async.Error` dan
++       `Socket.Error`; yang terakhir dimunculkan jika socket tidak dapat dihubungkan. Hasilnya
++       meng-capture monitor tersebut.
++   entry #channel   `Grpc.Channel` tempat setiap panggilan dilakukan, yang membawa namespace dalam metadata bawaannya
++   entry #version   versi dan revisi build daemon, sebagai sebuah `VersionResponse`
++       Panggilan `containerd.services.version.v1.Version`, dengan permintaan `Empty`.
++   entry #containers   container-container dalam namespace yang terikat, secara opsional dipersempit oleh filter containerd
++       `client.containers()` atau `client.containers(filters)`, panggilan `List` dari layanan
++       containers. Filter-filternya adalah ekspresi filter containerd, seperti
++       `labels."tier"==db`; list kosong mengembalikan semuanya.
++   entry #createContainer   mendaftarkan sebuah container, lalu mengembalikannya sebagaimana disimpan oleh daemon
++       Panggilan `Create` dari layanan containers. `spec` milik `Container` membawa spesifikasi
++       runtime OCI sebagai sebuah `AnyMessage`, yang diteruskan apa adanya, dan `runtime`-nya
++       menamai plugin runtime (`io.containerd.runc.v2`). Mencatat
++       `Containerd.Event.ContainerCreated` ke log.
++   entry #container   satu container berdasarkan id, sebagai sebuah `Container`
++       Panggilan `Get` dari layanan containers; container yang tidak dimiliki daemon menjadi
++       sebuah `Grpc.Error`.
++   entry #deleteContainer   menghapus sebuah container berdasarkan id
++       Panggilan `Delete` dari layanan containers. Mencatat `Containerd.Event.ContainerDeleted`
++       ke log. Container yang memiliki task hidup tidak dapat dihapus: hapus task-nya lebih dulu.
++   entry #namespaces   namespace-namespace pada daemon, secara opsional difilter
++       `client.namespaces()` atau `client.namespaces(filter)`, panggilan `List` dari layanan
++       namespaces, yang tidak dibatasi oleh namespace yang terikat.
++   entry #createNamespace   membuat sebuah namespace, lalu mengembalikannya sebagaimana disimpan
++       Panggilan `Create` dari layanan namespaces, dengan sebuah `Namespace` berisi nama dan
++       label.
++   entry #deleteNamespace   menghapus sebuah namespace berdasarkan nama
++       Panggilan `Delete` dari layanan namespaces.
++   entry #images   image-image dalam namespace yang terikat, secara opsional difilter, sebagai `ImageRecord`
++       `client.images()` atau `client.images(filters)`, panggilan `List` dari layanan images.
++       Sebuah `ImageRecord` adalah metadata milik daemon — nama, label, dan sebuah
++       `ContentDescriptor` dari manifest — bukan konten image; sebuah image dimuat dari sebuah
++       `Oci.Image#archive` dengan `ctr images import`, karena penyimpanan konten bukan bagian dari
++       klien ini.
++   entry #image   satu image berdasarkan referensi, sebagai sebuah `ImageRecord`
++       Panggilan `Get` dari layanan images, berdasarkan referensi seperti
+
+@ 0 30 0 0c1182e6ba1a832012795212dcb15c8c
++   entry #deleteImage   menghapus sebuah image berdasarkan referensi, secara opsional menunggu kontennya dikumpulkan
++       `client.deleteImage(name)` atau `client.deleteImage(name, sync = true)`, panggilan
++       `Delete` dari layanan images; `sync` membuat panggilan itu baru kembali setelah garbage
++       collection selesai. Mencatat `Containerd.Event.ImageDeleted` ke log.
++   entry #createTask   membuat sebuah task untuk sebuah container, dengan mount sistem berkas root-nya, lalu mengembalikan pid task tersebut
++       `client.createTask(containerId, rootfs, options)`, panggilan `Create` dari layanan tasks.
++       `rootfs` adalah deretan `Mount` dari sistem berkas root (biasanya overlay dari sebuah
++       snapshot yang telah dibongkar) dan `options` sebuah `AnyMessage` berisi opsi runtime,
++       kosong secara default. Hasilnya adalah sebuah `CreateTaskResponse` berisi id container dan
++       pid host dari task baru yang belum dijalankan. Mencatat `Containerd.Event.TaskCreated` ke
++       log.
++   entry #startTask   menjalankan task yang telah dibuat, lalu mengembalikan pid host-nya
++       `client.startTask(containerId)` atau `client.startTask(containerId, execId)` untuk
++       sebuah proses exec, panggilan `Start` dari layanan tasks. Mencatat
++       `Containerd.Event.TaskStarted` ke log.
++   entry #killTask   mengirim sinyal ke sebuah task, atau ke setiap proses dalam container-nya
++       `client.killTask(containerId, signal, execId, all)`, panggilan `Kill` dari layanan tasks,
++       dengan sinyal sebagai angka (`15` untuk `SIGTERM`, `9` untuk `SIGKILL`); `all` menyasar
++       setiap proses dalam container. Mencatat `Containerd.Event.TaskKilled` ke log.
++   entry #waitTask   menunggu sebuah task berhenti, lalu mengembalikan status dan waktu keluarnya
++       `client.waitTask(containerId)` atau `client.waitTask(containerId, execId)`, panggilan
++       `Wait` dari layanan tasks, yang memblokir hingga proses telah keluar lalu mengembalikan
++       sebuah `WaitResponse`. Task yang telah dijalankan harus ditunggu sebelum dapat dihapus.
++   entry #deleteTask   menghapus sebuah task, lalu mengembalikan status keluar akhirnya
++       `client.deleteTask(containerId)` atau `client.deleteTask(containerId, execId)`, panggilan
++       `Delete` dari layanan tasks, yang mengembalikan sebuah `DeleteTaskResponse`. Mencatat
++       `Containerd.Event.TaskDeleted` ke log.
++   entry #task   keadaan satu task, sebagai sebuah `Workload`
++       `client.task(containerId)` atau `client.task(containerId, execId)`, panggilan `Get` dari
++       layanan tasks; `Workload#state` adalah `ProcessStatus`-nya.
++   entry #tasks   setiap task yang diketahui daemon, secara opsional difilter
++       `client.tasks()` atau `client.tasks(filter)`, panggilan `List` dari layanan tasks.
+
+@ 0 4 0 11c5909806559372023ffca823af598a
++         Pesan `containerd.types.Descriptor`, sebagaimana `ImageRecord#target` menunjuk ke
++         manifest-nya. Dinamai `ContentDescriptor` agar tidak tertukar dengan `Oci.Descriptor`
++         JSON milik OCI, yang memiliki makna yang sama di sisi lain pustaka. Anggota `platform`
++         tidak dimodelkan.
+
+@ 0 4 0 110129439c3b3a110bde1a424f27d493
++     entry #mediaType   tipe media blob, sebagai teks
++     entry #digest   digest `sha256:<hex>` dari blob
++     entry #size   panjang blob dalam byte
++     entry #annotations   anotasi `Map[Text, Text]` berbentuk bebas
+
+@ 0 5 0 150cc336fc5aba1e0e7a6e103fa6f48b
++       `Containerd^` harus menjadi given dalam cakupan, karena `.openable` di-resolve melaluinya,
++       dan `Monitor` berasal dari `supervise`. Pembongkaran dilakukan sebisanya dan tidak pernah
++       menutupi hasil atau galat milik blok itu sendiri: blok yang melempar eksepsi tetap
++       mendapati task-nya dihentikan dan dihapus, dan eksepsinya lolos keluar. `createContainer`
++       yang gagal tidak melakukan panggilan lebih lanjut.
+
+@ 0 5 0 129f734cb4a4932d158a72e07e03c236
++   entry .openable   given di balik `container.open[Workload](…)`: sebuah `Workload.Openable` atas `Containerd^` dalam cakupan
++       Sebuah given di objek pendamping, sehingga di-resolve tanpa impor. Given ini membutuhkan
++       given `Containerd^` dan sebuah `Monitor^`, serta taktik untuk `Grpc.Error`, `Http2.Error`,
++       `Async.Error`, dan `Protobuf.Error`, yang semuanya di-capture olehnya.
++   entry .Grant   hak akses khusus untuk workload: `Launch` (task dijalankan) dan `Signal` (task boleh diberi sinyal)
+
+@ 0 8 0 1cf98d992da8920711689c76b2413d58
++         Dua trait dalam hierarki `Grant` terbuka milik aperture, dipilih oleh mode `Launch` dan
++         `Signalling` dan memperhalus `Workload.Handle` yang diterima sebuah blok, sehingga
++         `await` hanya tersedia pada task yang telah dijalankan dan `kill` hanya ketika
++         pemberian sinyal diminta.
++     entry .Launch   hak akses bahwa task dijalankan saat dibuka, yang memberikan `await`
++     entry .Signal   hak akses yang memberikan `kill`
++         Hak akses ini tetap bernama `Signal`; mode-nya adalah `Signalling`, karena interrupt
++         milik profanity memegang nama `Signal` dalam payung `soundness`.
++   entry .Handle   handle tercakup ke sebuah task yang berjalan atau telah dibuat: pid, keadaan, keluaran, dan sinyalnya
+
+@ 0 9 0 0b82b168061206641b774ee4d0452650
++         Apa yang diterima blok `container.open[Workload](…)`: sebuah kapabilitas eksklusif yang
++         memegang `#containerId` dan `#pid` dari task yang dibuat untuk cakupan itu.
++         Operasi-operasinya adalah ekstensi di objek pendamping, digerbangi oleh hak akses yang
++         diberikan mode, alih-alih metode: `.state` pada handle mana pun, `.await` pada handle
++         yang di-`Launch`, `.kill` pada handle `Signalling`. Masing-masing adalah panggilan ke
++         daemon dan membutuhkan `Monitor` dan taktik yang sama dengan metode-metode `Containerd`.
++         Handle ini tidak dapat lolos keluar dari bloknya.
++     entry .state   `ProcessStatus` task saat ini, dengan bertanya kepada daemon
++         `workload.state()`, tersedia pada setiap handle: `Containerd#task` untuk container milik
++         handle, didekode menjadi `Created`, `Running`, `Stopped`, `Paused`, `Pausing`, atau
+
+@ 0 9 0 08746a30dff33b970d236105cdd9713f
++     entry .await   menunggu task yang telah diluncurkan berhenti, lalu mengembalikan `WaitResponse`-nya
++         `workload.await()`, tersedia ketika mode menyertakan `Launch`. Dinamai `await` alih-alih
++         `wait`, yang dipegang oleh `Object#wait`.
++     entry .kill   mengirim sinyal ke task, atau ke setiap proses dalam container-nya
++         `workload.kill(signal)` atau `workload.kill(signal, all = true)`, tersedia ketika mode
++         menyertakan `Signalling`.
++     entry #containerId   id container yang didaftarkan oleh cakupan
++     entry #pid   pid host task: dari proses yang dijalankan di bawah `Launch`, atau dari task yang dibuat jika tidak
++   entry .Openable   `Openable` yang membuka sebuah `Container` sebagai `Workload`, dengan `Mount` sebagai flag-nya
+
+@ 0 22 0 01eac96ca233969309545dc42cadb26d
++         Kelas yang disediakan `Workload.openable`, dinamai agar tipe hasilnya dinyatakan secara
++         eksak. Kelas ini membuka sebuah `Containerd.Container` (`Self`) sebagai sebuah `Workload`
++         (`Form`), dengan menerima deretan `Containerd.Mount` dari sistem berkas root
++         sebagai flag (`Operand`), dan memberikan sebuah `Workload.Handle` (`Result`). Kelas ini
++         dibangun atas sebuah `Containerd^` dan sebuah `Monitor^` serta empat taktik yang
++         dibutuhkan sebuah panggilan containerd.
++     entry #Self   `Container`: apa yang dibuka
++     entry #Form   `Workload`: bentuk yang dihasilkan saat dibuka
++     entry #Operand   `Mount`: flag-flagnya adalah mount sistem berkas root
++     entry #Result   `Workload.Handle`: apa yang diterima blok
++     entry #open   membuat container dan task-nya, menjalankannya di bawah `Launch`, menjalankan blok, lalu membongkar semuanya
++         Urutannya adalah `createContainer`, `createTask` dengan flag sebagai `rootfs`,
++         `startTask` jika mode menyertakan `Launch`, blok, lalu — dalam sebuah `finally` —
++         `killTask(9, all = true)` dan `waitTask` jika task telah dijalankan, `deleteTask`, dan
++         `deleteContainer`. Setiap langkah pembongkaran dibungkus dalam `safely`, sehingga
++         kegagalan di sana tidak dapat menutupi hasil blok.
++   entry #containerId   container tempat task ini berada
++   entry #id   id exec di dalam container; kosong untuk task utama container
++   entry #pid   pid host task
++   entry #status   kode status containerd mentah; `#state` mendekodenya
++   entry #exitStatus   status keluar, setelah task berhenti
++   entry #exitedAt   kapan task keluar, sebagai sebuah `Timestamp`
++   entry #state   kode `#status` sebagai `ProcessStatus`, `Unknown` untuk kode yang tidak dikenal oleh enum

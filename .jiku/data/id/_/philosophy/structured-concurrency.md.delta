@@ -1,0 +1,149 @@
+jiku 2 language
+
+@ 0 1 0 0bb7406c65f4195e0bb145cab3f9b16f
++ # Konkurensi terstruktur
+
+@ 0 6 0 13f37f2935a89dc50a1d863ca56b1266
++ Konkurensi dalam Soundness bersifat terstruktur: tugas-tugas dijalankan di dalam sebuah cakupan yang
++ memilikinya, dan cakupan itu tidak selesai sebelum tugas-tugasnya selesai. Kegagalan dalam satu tugas
++ merambat ke tugas-tugas saudaranya dan ke induknya, alih-alih lenyap tanpa disadari, dan membatalkan
++ sebuah cakupan membatalkan segala sesuatu di bawahnya. Masa hidup konkuren bersarang seperti
++ blok-blok kode biasa, sehingga pekerjaan paralel memiliki awal dan akhir yang sejelas pekerjaan
++ sekuensial, dan tidak ada tugas yang hidup lebih lama daripada cakupan yang meluncurkannya.
+
+@ 0 1 0 197386b47088f7c602111ce79f77f5c5
++ ## Cakupan memiliki tugasnya
+
+@ 0 2 0 122364f1850af72c1a094f00bc0b954f
++ `supervise` membuka sebuah cakupan; `async` menjalankan tugas di dalamnya. Cakupan itu tidak kembali
++ sebelum anak-anaknya tuntas, terlepas dari ada atau tidaknya yang menunggu mereka:
+
+% 2 1 0 131b45c65c2cbdbc1cd3332e5f3860b1
+
+% 3 1 0 13522da2bda70d891cb11e255874a32f
+
+% 1 1 0 163bee94799195f6042bd621847d7db1
+
+% 0 1 0 11d5de95cbbb427e19f1f566cf419196
+
+% 0 1 0 19151d611c6de0cf17c9d86d2b0e35ea
+
+% 0 1 0 198b0d13abd9393819d2f453eab75e2d
+
+% 0 1 0 01ec73c9ff3d190c083dae6e683c7f49
+
+% 1 1 0 02960e878ef535d4013a8c00daa8e194
+
+@ 0 2 0 18ed9a83de3ba1121fcfec723995cd6b
++ Padanan yang tidak terstruktur — memulai dua thread lalu berharap — berbeda dalam hal apa yang
++ terjadi ketika sesuatu berjalan salah, dan hanya kasus itulah yang layak dirancang.
+
+@ 0 1 0 0119fd13b3a0abf61f86d235074b75d3
++ ## Apa yang diperoleh dari struktur
+
+@ 0 5 0 1001e3ca96a6033218604767be661356
++ **Kegagalan memiliki tempat tujuan.** Thread yang melempar eksepsi tidak memiliki tempat untuk
++ melapor, sehingga eksepsinya dicetak, ditelan, atau diserahkan ke handler yang tidak tahu apa yang
++ sedang diupayakan. Kegagalan sebuah tugas merambat ke cakupan yang memilikinya, yang lalu membatalkan
++ anak-anak lain dari cakupan itu — karena pekerjaan yang dilakukan demi komputasi yang sudah gagal
++ adalah pekerjaan yang tidak ingin diselesaikan oleh siapa pun.
+
+@ 0 3 0 168f36c529a1ddb11c91d4ac1889696f
++ **Pembatalan menjangkau seluruh subpohon.** Membatalkan sebuah cakupan membatalkan anak-anaknya, yang
++ lalu membatalkan anak-anak mereka. Tidak ada kumpulan referensi thread yang harus dipelihara dan
++ tidak ada kemungkinan terlewat satu pun, karena pohon kepemilikannya sudah ada.
+
+@ 0 3 0 1734226298b0771d09a734b7d9dce9da
++ **Tidak ada yang hidup lebih lama daripada alasan keberadaannya.** Sebuah tugas tidak dapat hidup
++ lebih lama daripada cakupan yang meluncurkannya, sehingga pertanyaan "apakah pekerjaan latar
++ belakang itu masih berjalan?" memiliki jawaban struktural, bukan jawaban empiris.
+
+@ 0 1 0 15c104ca12628b581368636687d93c9f
++ ## Apa yang terjadi di perbatasan
+
+@ 0 2 0 1215a63081f0fec919832f41c30b1a60
++ Sebuah cakupan harus memutuskan apa yang dilakukan terhadap anak yang masih berjalan ketika body
++ induknya selesai, dan keputusan itu eksplisit, bukan diasumsikan. *Probate* yang menamainya:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 6 0 1665e3d5fbba20de07b4c87ee85a6eae
++ column  Impor
++ column  Anak yang masih berjalan ketika body selesai
++ row  `probates.awaitProbate`  ditunggu
++ row  `probates.cancelProbate`  dibatalkan
++ row  `probates.panicProbate`  menjadi panic
++ row  `probates.failProbate`  memunculkan `Async.Error`
+
+% 1 1 0 02b162bee2ac8c73182faf5b2d29cbe2
+
+@ 0 2 0 0106bf45d998429e1f90765a44b49f8b
++ Masing-masing dapat dipertahankan di suatu tempat dan tidak satu pun aman untuk ditebak, itulah
++ sebabnya tidak ada pilihan bawaan.
+
+@ 0 3 0 0f9a271a621e231714e13ca6cbea23f6
++ `daemon` adalah pengecualian yang disengaja: pekerjaan fire-and-forget yang tidak ditunggu oleh
++ cakupannya dan dibatalkan ketika cakupan itu berakhir. Daemon tetap tidak dapat hidup lebih lama
++ daripada cakupannya — ia tidak terstruktur hanya dalam arti bahwa tidak ada yang menunggu hasilnya.
+
+@ 0 1 0 093a2db087bdf0970effe2c86d222749
++ ## Penangguhan terlihat
+
+@ 0 3 0 0c9ada3a2b11f8c91865b55221b3ef06
++ Menunggu adalah sebuah efek, dan ia muncul dalam tipe seperti efek lainnya. Menunggu sebuah tugas
++ atau promise, tidur (sleep), dan yield semuanya menuntut kapabilitas `Monitor`, sehingga metode
++ yang dapat memblokir menyatakan hal itu dalam signature-nya:
+
+% 2 1 0 0a81a6945bdf8f41163183cbc92610d8
+
+% 3 1 0 1119f40b1c8cc0c3084094d7507216fd
+
+% 0 1 0 03e13cd376d520e502eba14b435cf3f4
+
+% 1 1 0 05fa8d9217c170b60ac90a2b81c4d78c
+
+% 0 1 0 103ac5c66c4d87620b1e7fa5e43ade81
+
+% 1 1 0 084ebc2b90c46ba60dd5d98eeb6ba0fd
+
+@ 0 3 0 142a85026146b6e618e1104948290a66
++ Ini adalah disiplin yang sama yang diterapkan [signature jujur](honest-signatures.md) pada
++ kegagalan. Pemanggil dapat melihat, dari tipenya saja, apakah sebuah metode mungkin memarkir thread
++ tempat ia dipanggil.
+
+@ 0 5 0 0592092f3d4016011f6d454c644a7c85
++ Di bawahnya, unit eksekusinya adalah `Strand`, bukan thread, dengan empat operasi yang dibutuhkan
++ penangguhan: interrupt, join, park, dan unpark. Karena supervisor menyediakan strand dan supervisor
++ adalah sebuah nilai, penjadwal yang tidak dibangun di atas thread — event loop di atas waitable set
++ milik WebAssembly — dapat dipasang tanpa mengubah kode apa pun yang menjalankan atau menunggu tugas.
+
+@ 0 1 0 1963ce40bed34c001fc6cbad16727a56
++ ## Galat sebuah daemon tidak berjalan mundur
+
+@ 0 5 0 0ebb9e2b9c61c748166f7639ca2a8937
++ Satu kehalusan muncul dari keseriusan dalam memperlakukan kepemilikan. Body sebuah daemon tidak dapat
++ menangkap handler galat dari kode yang menjalankannya, karena pada saat daemon gagal, kode itu sudah
++ berlanjut — menyerahkan galat ke sana berarti melanjutkan komputasi yang sudah selesai. Karena itu,
++ daemon yang gagal dieskalasi sebagai `Fault`, yang dicegat program di tempat ia menangani hal-hal
++ yang tak terduga.
+
+@ 0 3 0 1453cbc75f08509a147270d4cbcb5392
++ Inilah jenis kasus yang dibiarkan tidak terdefinisi oleh konkurensi tak terstruktur dan dipaksa
++ untuk terbuka oleh struktur: pertanyaan "ke mana galat ini pergi?" selalu memiliki jawaban, bahkan
++ ketika jawabannya adalah "bukan ke tempat yang mungkin Anda kira".
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Apa biayanya
+
+@ 0 6 0 01da9b750294f7371580b6c3a28977e0
++ Struktur membatasi apa yang dapat dinyatakan. Pekerjaan yang memang harus hidup lebih lama daripada
++ cakupan yang memulainya — misalnya layanan latar belakang yang dimulai selama sebuah permintaan —
++ tidak dapat begitu saja dijalankan lalu dilupakan; pekerjaan itu harus dimiliki oleh cakupan yang
++ hidup cukup lama, yang berarti cakupan semacam itu harus disiapkan. Hal itu lebih merepotkan daripada
++ memulai sebuah thread, dan memang lebih merepotkan karena suatu alasan: thread tanpa pemilik justru
++ adalah hal yang masa hidupnya tidak dapat lagi dinalar oleh siapa pun.
+
+@ 0 3 0 10fa488026cf4af813c5297b417ddcb8
++ Lihat [cakupan terbatas](delimited-scopes.md) untuk bentuk umum yang menjadi induk dari hal ini, dan
++ [pemeriksaan capture](capture-checking.md) untuk cara pelolosan dibuat mustahil, bukan sekadar
++ dicegah.

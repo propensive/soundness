@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 9 0 1bd7a6beb6e17d6e0b0e8c51346922a0
++ Melakukan debug atas aplikasi yang sedang berjalan seharusnya terasa asli, bukan
++ menumpang: breakpoint, stepping, dan inspeksi melalui server Debug Adapter Protocol, dengan
++ nilai yang diperiksa disajikan sebagai tipe Soundness-nya — disiplin tanpa-pengodean-Java yang
++ sama yang diterapkan `core-5` pada trace, diterapkan pada state yang hidup. vivisection adalah
++ server itu: `vivisection.DapServer` menangani himpunan permintaan (launch, attach, breakpoints,
++ threads, stack traces, scopes, variables, evaluate, stepping), dan `DapClient` milik suite-nya
++ menggerakkan debuggee yang hidup melalui sebuah breakpoint, satu langkah `next`, dan inspeksi
++ dalam eksekusi biasa, dengan setiap variabel lokal disajikan melalui instans `Inspectable`-nya
++ dan snapshot objek ditampilkan melalui nama sederhana dan identitasnya alih-alih nama kelas JVM.
++ Topiknya adalah `doc/soundness/modules/debugging.md`.

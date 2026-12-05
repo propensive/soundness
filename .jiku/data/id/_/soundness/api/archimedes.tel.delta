@@ -1,0 +1,1326 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 10dd84f1f8f5d1491aefaa9d9ba5db88
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0274ba51d352c2300f5c9d9635c75457
++ info   markup matematika sebagai nilai bertipe: pohon MathML, singkatan Ergo, serta rendering ke XML, HTML dan teks
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 1420dd02eec0454e07376eea1b2c9d7d
++     _Archimedes_ memodelkan notasi matematika sebagai pohon imutabel dari nilai-nilai bertipe:
++     elemen-elemen [MathML](https://www.w3.org/TR/MathML-Core/) — baris, pecahan, skrip, akar,
++     tabel — masing-masing berupa case class di dalam objek `Mathml`, dengan akar `Math` yang
++     di-render ke XML (`in[Xml]`), disematkan ke dalam HTML honeycomb (`html`) dan digambar sebagai
++     teks monospace untuk terminal (`draw`). Teks MathML dibaca kembali dengan `read[Math]`, dan
++     round trip-nya tanpa kehilangan: atribut yang tidak ditafsirkan oleh model tetap dipertahankan.
+
+@ 0 7 0 178761acd590b3a71e00cde5db0538a3
++     Karena MathML sangat menyiksa untuk ditulis dengan tangan, pustaka ini menyediakan **Ergo**,
++     singkatan satu baris dengan satu glif untuk setiap peran struktural (`↗` superskrip, `↘`
++     subskrip, `/` pecahan, `√` akar, `⋱` matriks, …) yang diurai menjadi pohon yang sama dengan
++     `Ergo.parse` dan diserialisasi kembali dengan `Ergo.serialize`. Interpolator `ergo"…"`
++     memeriksa literal saat kode dikompilasi dan menyisipkan (splice) nilai apa pun yang
++     `Encodable in Math`: bilangan, teks, bilangan rasional, bilangan kompleks, vektor, matriks dan
++     kuantitas berdimensi semuanya memiliki encoder, yang dicapai sebagai `value.math` (akar
++     `<math>`) atau `value.mathml` (satu node tunggal).
+
+% 2 1 0 04ab2a7e523686f3102a6fcc890aa664
+
+% 3 1 0 0ea25030dc5d784707460ad254620e36
+
+% 4 1 0 1d6545ac27fe0c9e04d274d7a330929d
+
+% 1 1 0 1a4a554aec0ac9ff064cedb706f3288a
+
+% 0 1 0 0a7dbbab05c7c6e110d82930e8e4606b
+
+% 0 1 0 194b5eab2d53211c1ff7e36f33411538
+
+% 0 1 0 18f615e26eaebd30077ccd28a03f3e87
+
+% 0 1 0 08197ae83355d8531cb86d3f5b55e6c9
+
+% 0 1 0 139ee0e534297c460199a563ed372cc7
+
+% 0 1 0 0ab548ed1a51104c0616a90cff6b42c4
+
+% 1 1 0 03496e0a4f8f01931732716c9fe9c0ef
+
+@ 0 6 0 0ea7597b192014e21708b6109de72d74
++     Tipe-tipe elemen berada di dalam objek `Mathml` (`Mathml.Mi`, `Mathml.Mrow`, …), bukan
++     langsung di dalam paket, agar nama-nama generik seperti `Token`, `Layout` dan `Ms` tidak
++     bertabrakan dengan modul lain di namespace `soundness`; `import Mathml.*` membawa masuk nama
++     polosnya di tempat MathML ditulis dengan tangan. Membaca MathML membutuhkan sebuah `XmlSchema`
++     (`xmlSchemas.freeformXmlSchema` menerima elemen apa pun), dan `Mathml.Error` serta `Ergo.Error`
++     yang dimunculkan oleh penguraian membutuhkan sebuah taktik, misalnya `strategies.throwUnsafely`.
+
+@ 0 5 0 1c5a98854fa5140407c92e741717b9e1
++     Pustaka ini memiliki satu source set, `archimedes.core`, yang dikompilasi untuk JVM, Scala.js
++     dan Scala Native. Semuanya diekspor ke payung `soundness`: `Math`, `Mathml`,
++     `Mathml.Display`, `Ergo`, `Mathml.Cell`, `mathmlNamespace` serta ekstensi `ergo`, `math`,
++     `mathml`, `cell` dan `draw`. Ekstensi `html` yang menyematkan sebuah `Math` atau node `Mathml`
++     ke dalam pohon HTML adalah milik honeycomb, dan di-resolve melalui `Math.renderable` dan
++     `Mathml.renderable`.
+
+% 0 1 0 076e0626e247ef600bd50879473cf7cd
+
+% 0 1 0 1958ddd510830cf11fb6e5f1f684b7b7
+
+% 0 1 0 02ca3e5da9d0baed0fac2a32ab320943
+
+% 0 1 0 0daeee4fd83c799014542ca91629ca0b
+
+@ 0 1 0 1563dab45565330509c18143ca0215bf
++ entry .Math   elemen akar `<math>`: list node MathML beserta mode tampilan dan atribut
+
+% 1 1 0 1f8ce7f5cbe509a21e5d089f633fd0ac
+
+@ 0 5 0 00426e1cfbc5f8ab18da8e886f0f85c8
++       Sebuah `Math` adalah akar dari dokumen MathML: `#contents`-nya adalah node-node tingkat
++       atas, `#display`-nya menentukan apakah peramban menampilkannya sebagai blok tersendiri atau
++       di dalam teks berjalan, dan `#attributes`-nya berisi atribut tambahan apa pun yang ditulis
++       pada elemen `<math>`. Nilai ini dibangun dari node dengan `Math(nodes*)`, dari literal Ergo
++       dengan `ergo"…"` atau `Ergo.parse`, atau dari nilai apa pun yang `Encodable in Math` dengan
++       `value.math`.
+
+% 2 1 0 1e283f9c1f95abfe164137795562af9a
+
+% 3 1 0 13049e488ddba8740174ddcdb60a4bfb
+
+% 4 1 0 14b16d72efd8c92e03d16e471076d756
+
+% 1 1 0 056eff5473b907ef09cd6b9f7f307cf9
+
+% 2 1 0 020b83a3637be7ea13968d9460c502a2
+
+% 0 1 0 152b8c9f59b951240bb0883f32272625
+
+% 0 1 0 1a4b9153e9aff1501ef04196ae5025c6
+
+% 0 1 0 0f41082d6be5be981a684ad945996a8d
+
+% 0 1 0 03eb72b1e7039b9a191f94db226e6105
+
+% 0 1 0 19d75340033a2ac70eb01ecf7d4716bf
+
+% 1 1 0 0aa3073a524f48890d47274f7c9e4b44
+
+@ 0 7 0 157dd3826edc8ed01e1899a42c274748
++       Sebuah `Math` di-render dengan empat cara: `in[Xml]` (`.encodableInXml`) membangun pohon
++       xylophone, dengan atribut `xmlns` yang selalu ditulis; `html` (`.renderable`, melalui
++       ekstensi honeycomb) menyematkannya sebagai `Html of "math"` di mana pun `<math>`
++       diperbolehkan; `draw` dan `cell` menata letaknya sebagai teks monospace; dan sebuah
++       `Document[Math]` bersifat `Showable` sebagai teks MathML dengan header XML (`.showable`).
++       Tulis `in[Xml]`, bukan `encode`, untuk XML-nya: sebuah `Math` juga `Encodable in Math`
++       (identitas, `.self`), sehingga `encode` akan ambigu.
+
+@ 0 3 0 02a4fe0160b47fe90ff7202b406b8986
++       Pembacaan adalah kebalikannya: `text.read[Math]` dan `data.load[Math]` mengurai XML dengan
++       xylophone lalu memetakan pohonnya dengan `Mathml.Parser`, dan memunculkan `Mathml.Error`
++       ketika akarnya bukan `<math>` atau ada elemen yang tidak dikenal. Keduanya membutuhkan sebuah
++       `XmlSchema` dalam cakupan.
+
+@ 0 2 0 0673db336b608f1e16673d8b99ba6d42
++       `Math` bersifat `Documentary`, dengan `Encoding` sebagai `#Metadata`-nya, sehingga sebuah
++       `Document[Math]` membawa pengodean yang dideklarasikan oleh berkasnya.
+
+% 0 1 0 1a5a8406f3ac323a1c88c3fc8f1aac04
+
+% 1 1 0 001888f035d515c00e06ac9a404d8c41
+
+% 0 1 0 1cf163a8f365d13e1dfcffc7ee78577b
+
+@ 0 5 0 04dbe3f12149e09e0d9983f2813240fc
++   entry .aggregable   membaca `Math` dari teks MathML, sebagai `text.read[Math]`
++       Mengurai teks sebagai XML melalui `Aggregable` milik xylophone sendiri, lalu mendekode akar
++       `<math>` dengan `Mathml.Parser.decodeMath`. Instans ini membutuhkan sebuah `XmlSchema` dalam
++       cakupan, serta taktik untuk `Parse.Error`, `Xml.Error` dan `Mathml.Error`: dua yang pertama
++       untuk XML yang cacat, yang terakhir ketika elemen akarnya bukan `<math>` atau ada elemen
++       yang bukan MathML.
+
+% 2 1 0 142bfb09852904f61174582f6aa8fcd2
+
+% 3 1 0 13a12f46861417a61cb1c028f2549c00
+
+% 3 1 0 0a6f11bf06d5bcbd0288a88a61a658ca
+
+% 2 1 0 0c21695d3d504c87018dc43f3b45e730
+
+% 0 1 0 08c7e8abc871688912d492dcf5b1e392
+
+% 1 1 0 03bf31ebdd62b3571f44f3d1b0583473
+
+@ 0 25 0 018837f5079acaaa18a0eb2cd6eb5341
++   entry .loadable   memuat sebuah `Document[Math]` dari teks MathML, beserta pengodean yang dideklarasikannya
++       Seperti `.aggregable`, tetapi melalui `Loadable` milik xylophone, dengan mempertahankan
++       header XML: hasilnya adalah sebuah `Document[Math]` yang metadatanya berupa `Encoding` yang
++       dideklarasikan (UTF-8 jika tidak ada yang dideklarasikan). Instans ini membutuhkan sebuah
++       `XmlSchema` dan tiga taktik yang sama.
++   entry .loadableData   memuat sebuah `Document[Math]` dari byte, sebagai `data.load[Math]`
++       Bentuk byte dari `.loadable`: XML diurai langsung dari `Data`, sehingga pengodean yang
++       dideklarasikan dipatuhi. Instans ini membutuhkan sebuah `Buffering` dalam cakupan, selain
++       sebuah `XmlSchema` dan taktik untuk `Parse.Error`, `Xml.Error` dan `Mathml.Error`. Inilah
++       instans yang dilalui oleh pembacaan berkas: `path.load[Math]` menghasilkan
++       `Document[Math]`, yang `root`-nya adalah `Math` tersebut.
++   entry .showable   menserialisasi sebuah `Document[Math]` sebagai teks MathML dengan header XML
++       Hanya `Document[Math]` yang bersifat `Showable`, bukan `Math` polos: hasil rendering-nya
++       adalah dokumen utuh, yaitu header `<?xml version="1.0" …?>` yang menyebutkan pengodean
++       dokumen, diikuti elemen `<math>`. Untuk elemennya saja, tulis `math.in[Xml].show`.
++   entry .encodableInXml   elemen `<math>` sebagai `Xml` xylophone, sebagai `math.in[Xml]`
++       Membangun `Xml.Element` bernama `math` dengan atribut `xmlns`, atribut `display` jika
++       `#display` ditetapkan, lalu `#attributes`, di atas `in[Xml]` masing-masing node konten.
++       Dinamai `encodableInXml` alih-alih `encodable` karena sebuah `Math` juga `Encodable in Math`
++       melalui `.self`; `in[Xml]` memilih instans ini tanpa ambiguitas.
++   entry .renderable   sebuah `Math` sebagai HTML honeycomb, sebagai `math.html`, di mana `<math>` diperbolehkan
++       Given `Renderable` dengan `Form = "math"`: ekstensi `html` milik honeycomb me-render `Math`
++       sebagai elemen WHATWG `<math>` dengan atribut yang sama seperti yang ditulis oleh
++       `.encodableInXml`, dan setiap node sebagai konten asing (foreign content) melalui
++       `Mathml.renderable`. Hasilnya adalah sebuah `Html of "math"`, yang diterima di mana pun
++       honeycomb menerima konten embedded, phrasing, atau flow. `Mathml.Reader.read` mengekstraknya
++       kembali dari halaman.
+
+% 2 1 0 07be18809a1d071b1719579fdc9a595d
+
+% 3 1 0 1fea12d31d7b633611295609690e69f7
+
+% 4 1 0 0c021020ae4e7923105d5ebdc83286a0
+
+% 0 1 0 132a8863e7b64cc7146411c7efb6800c
+
+% 1 1 0 1d61dc00c30d5cd00a8da55d48f4affa
+
+@ 0 4 0 0aeba8ee15478e011336c3e4fdd9b740
++   entry .inspectable   rendering debug dari pohon node dalam bentuk prefiks berkurung
++       `Math(○ ⟨mn t"2"⟩)`: mode tampilan (`○` jika tidak ditetapkan, `｢block｣` jika ditetapkan),
++       lalu setiap node sebagai nama elemennya, atributnya, dan teks atau anak-anaknya, dalam satu
++       baris. Inilah bentuk untuk membaca bug penguraian atau tata letak; `show` hanya untuk
+
+% 0 1 0 006e77af141d6d74157c53ccce778e38
+
+@ 0 64 0 1f308dbcdd190db615372012aa74d926
++   entry .int   sebuah `Int` sebagai bilangan `<mn>`
++       `42.math` adalah `<math><mn>42</mn></math>`, dan `42.mathml` adalah `<mn>` polos. `Long`,
++       `Short` dan `Byte` dikodekan dengan cara yang sama melalui `.long`, `.short` dan `.byte`.
++   entry .long   sebuah `Long` sebagai bilangan `<mn>`
++   entry .short   sebuah `Short` sebagai bilangan `<mn>`
++   entry .byte   sebuah `Byte` sebagai bilangan `<mn>`
++   entry .double   sebuah `Double` sebagai bilangan `<mn>`, dalam bentuk `toString`-nya
++       `3.14.mathml` adalah `<mn>3.14</mn>`; teksnya adalah rendering milik `Double` itu sendiri,
++       sehingga `5.0` tetap `5.0`.
++   entry .float   sebuah `Float` sebagai bilangan `<mn>`, dalam bentuk `toString`-nya
++   entry .bigInt   sebuah `BigInt` sebagai bilangan `<mn>`
++   entry .bigDecimal   sebuah `BigDecimal` sebagai bilangan `<mn>`
++   entry .text   sebuah `Text` sebagai `<mtext>`
++       `t"speed".mathml` adalah `<mtext>speed</mtext>`: teks literal yang ditempatkan di dalam
++       rumus, bukan identifier. Untuk identifier, bangun `Mathml.Mi` secara langsung.
++   entry .identical   node `Mathml` apa pun sebagai akar `<math>` di atas satu node tersebut
++       Memungkinkan node yang sudah tersedia dipakai di mana pun sebuah `Encodable in Math`
++       dibutuhkan, khususnya sebagai substitusi `ergo"…"`: `ergo"(x↗$node)"`.
++   entry .self   sebuah `Math` sebagai dirinya sendiri: encoder identitas
++       Memungkinkan sebuah `Math` disubstitusikan ke dalam literal `ergo"…"` lain, di mana
++       `Mathml.atom` meringkasnya menjadi satu node (satu-satunya node kontennya, atau sebuah
++       `<mrow>` dari beberapa node). Karena instans ini, `encode` pada `Math` bersifat ambigu;
++       gunakan `in[Xml]` untuk XML-nya.
++   entry .q64   bilangan rasional `Q64` sebagai `<mfrac>`, atau `<mn>` jika bulat, dengan tanda diangkat ke depan
++       `Q64(-3, 4).math` adalah `<mrow><mo>−</mo><mfrac><mn>3</mn><mn>4</mn></mfrac></mrow>`:
++       tanda ditulis sebagai operator minus sebelum pecahan tanpa tanda, nilai bulat diringkas
++       menjadi `<mn>` biasa, dan penyebut nol di-render sebagai teks `NaR`. `.q32` sama untuk
++       `Q32`.
++   entry .q32   bilangan rasional `Q32` sebagai `<mfrac>`, atau `<mn>` jika bulat, dengan tanda diangkat ke depan
++   entry .QuantityEncodable   kelas di balik `.quantity`: encoder untuk satu `Quantity[units]`
++       Kelas publik hanya karena given inline `.quantity` menyisipkan rujukan kepadanya secara
++       inline; kelas ini membungkus fungsi murni dari `Quantity[units]` ke `Math` sebagai sebuah
++       `Encodable in Math`. Tidak dimaksudkan untuk dikonstruksi secara langsung.
++   entry .quantity   sebuah `Quantity` berdimensi sebagai besarannya diikuti satuannya
++       `(5*Metre/Second).mathml` adalah bilangan `<mn>5.0</mn>` diikuti `<mi>m</mi>` dan
++       `<msup><mi>s</mi><mn>-1</mn></msup>`, yang digabungkan dengan operator perkalian tak
++       terlihat: setiap satuan adalah sebuah identifier, dipangkatkan dengan pangkatnya jika
++       pangkat itu bukan 1, dalam urutan alfabetis simbolnya. Ini given inline, sehingga di-resolve
++       untuk setiap tipe `units` yang konkret.
++   entry .complex   bilangan `Complex` sebagai `re + im i`
++       `Complex(3, 4).mathml` adalah `<mrow><mn>3</mn><mo>+</mo><mn>4</mn><mi>i</mi></mrow>`;
++       tipe komponennya membutuhkan `Encodable in Math` miliknya sendiri.
++   entry .vector   sebuah `Vector` mosquito sebagai kolom berkurung
++       Setiap elemen adalah satu baris dari sebuah `<mtable>` di dalam kurung yang dapat
++       merentang: `Vector(1, 2, 3).mathml` adalah `(` di atas satu kolom
++       `<mtr><mtd><mn>…</mn></mtd></mtr>`. Tipe elemennya membutuhkan `Encodable in Math` miliknya
++       sendiri.
++   entry .matrix   sebuah `Matrix` mosquito sebagai tabel berkurung
++       Setiap baris matriks adalah sebuah `<mtr>` berisi sel-sel `<mtd>` di dalam kurung siku yang
++       dapat merentang: `Matrix[2, 2]((1, 2), (3, 4)).mathml`. Tipe elemennya membutuhkan
++       `Encodable in Math` miliknya sendiri.
++   entry .interpolable   interpolator `ergo"…"`, yang diperiksa saat kode dikompilasi
++       Given `Interpolable` yang menjadikan `ergo"…"` sebuah `Math`. Given ini berada di objek
++       pendamping `Math`, sehingga tidak diperlukan impor selain `import soundness.*`; ekstensi
++       `ergo` pada `StringContext`-lah yang menamainya. Literal yang cacat menggagalkan kompilasi
++       pada karakter tempat penguraian berhenti, dan substitusi `$` harus `Encodable in Math`.
++   entry #contents   node-node tingkat atas dari rumus, secara berurutan
++   entry #display   `Display.Block`, `Display.Inline`, atau `Unset` untuk tidak menulis atributnya
++       Menentukan apakah peramban menampilkan rumus sebagai persamaan tersendiri atau di dalam
++       teks berjalan. Dibaca kembali dari atribut `display` oleh `Mathml.Parser.decodeMath`, di
++       mana nilai yang tidak dikenali menjadi `Inline`.
++   entry #attributes   atribut tambahan yang ditulis pada elemen `<math>`, sebagai pasangan nama–nilai
++       Atribut apa pun selain `xmlns` dan `display`, yang disimpan secara struktural. Parser
++       menaruh setiap atribut lain dari akar di sini, sehingga round trip mempertahankannya.
++   entry #attributePairs   setiap atribut yang ditulis pada elemen `<math>`
++       `xmlns` lebih dulu, lalu `display` jika ditetapkan, lalu `#attributes`: list yang ditulis
++       oleh `in[Xml]` maupun `html`.
+
+% 0 1 0 10a9e1547edcaafb06180e06ea313e6e
+
+@ 0 1 0 06be896f2fa2e7b300d249de383edc84
++   entry #Metadata   `Encoding`: yang dibawa oleh sebuah `Document[Math]`, yaitu pengodean karakter yang dideklarasikan
+
+@ 0 1 0 15cececa0986d66807553c6c975267b6
++ entry .Mathml   tipe dasar setiap node MathML, dan tempat semua tipe elemen
+
+% 1 1 0 153d7d9ae6f00a0e129542f1a31073cf
+
+@ 0 7 0 06de739e0cc1da4018b12c221bf5cce3
++       Setiap elemen Presentation MathML adalah case class imutabel yang bersarang di dalam objek
++       `Mathml` — `Mathml.Mi`, `Mathml.Mn`, `Mathml.Mrow`, `Mathml.Mfrac`, `Mathml.Msup` dan
++       seterusnya — dan `Mathml` adalah trait yang diperluas oleh semuanya. Sebuah node mengetahui
++       tag-nya (`#label`), kumpulan `#attributes`-nya yang berurutan, dan data karakternya
++       (`#text`, untuk elemen token seperti `<mi>`) atau `#contents` anak-anaknya (untuk elemen
++       tata letak seperti `<mrow>`). Atribut dipertahankan apa adanya, sehingga round trip
++       penguraian–serialisasi tetap tanpa kehilangan, bahkan untuk atribut yang tidak diberi
++       accessor bertipe oleh model.
+
+@ 0 5 0 1165370e877411120ab4667f7161b7cd
++       Elemen-elemen dikelompokkan menurut kelas MathML-nya sebagai sealed trait `Token`, `Layout`,
++       `Script`, `Tabular`, `Elementary` dan `Semantic`; tidak ada yang melakukan dispatch atas
++       trait-trait ini, dan kode mencocokkan pola pada elemen-elemen konkret. Tipe-tipe ini dibuat
++       bersarang alih-alih diekspor secara datar agar nama-nama seperti `Token`, `Layout` dan `Ms`
++       tidak bertabrakan dengan modul lain di namespace `soundness`: `import Mathml.*` membawa
++       masuk nama polosnya.
+
+% 2 1 0 074b117e05977d080e78924123ec557e
+
+% 3 1 0 030f3fb502648615075e216bc0b0ef07
+
+% 4 1 0 1e8f06eec79119291dfbad1123d8d246
+
+% 0 1 0 107fe0a0037ccefe1f324f108a128f5f
+
+% 0 1 0 1a2c9c98ae27b155182960a9d44c1184
+
+% 0 1 0 1b1444c503dbf24f16c7353532b2b2e1
+
+% 0 1 0 04064c22d5f6ca4303108d9eec65a29b
+
+% 0 1 0 03271d5cff09f4e51f0f1552762bb7f9
+
+% 1 1 0 037c504ae80cde2d13411378f6fe9be2
+
+@ 0 6 0 058d39426fdc1351083b04d181e4655b
++       Sebuah node di-render ke dua model dokumen: `in[Xml]` (`.encodable`) membangun pohon
++       xylophone, dan ekstensi `html` milik honeycomb (`.renderable`) membangun pohon elemen asing
++       untuk disematkan ke dalam halaman. Keduanya generik atas setiap subtipe, sehingga
++       `Msup(…).in[Xml]` berfungsi tanpa pelebaran tipe. `draw` dan `cell` menata letak sebuah
++       node sebagai teks monospace. Kontainer-kontainer seragam (`Mrow`, `Msqrt`, `Mtable`, …)
++       masing-masing memiliki `apply` varargs dari `Container`; skemata posisional (`Mfrac`,
++       `Msub`, `Mroot`, …) justru menamai anak-anaknya.
+
+@ 0 3 0 1819b0ac647e456011c729eeba68b77e
++       `Mathml.Parser` mendekode XML xylophone menjadi node, `Mathml.Reader` menemukan dan
++       mendekode subpohon `<math>` di dalam HTML honeycomb, dan keduanya memunculkan `Mathml.Error`
++       untuk elemen yang bukan MathML.
+
+% 1 1 0 0af2986071c0eb3f15d0cc79b13bcb4b
+
+% 1 1 0 0f64eb518a70b30915b6e62deeae7a55
+
+% 0 1 0 0ef72c07aaf7825605786cf2d92ace93
+
+@ 0 13 0 0fa3f5053f33ad4f020a2e25189ad3fe
++   entry .encodable   node apa pun sebagai elemen `Xml` xylophone, sebagai `node.in[Xml]`
++       Generik atas setiap `node <: Mathml`: sebuah `Xml.Element` dengan `label` milik node,
++       atribut-atributnya, dan satu anak teks tunggal atau `in[Xml]` milik anak-anaknya sendiri.
++       Akar `<math>` adalah `Math.encodableInXml`.
++   entry .renderable   node apa pun sebagai konten asing honeycomb, sebagai `node.html`
++       Given `Renderable` dengan `Form = "#foreign"`, generik atas setiap `node <: Mathml`:
++       ekstensi `html` milik honeycomb me-render node sebagai elemen asing dengan label dan
++       atributnya, dan dengan cara inilah `Math.renderable` me-render isi rumus di dalam `<math>`.
++   entry .atom   meringkas akar `<math>` menjadi satu node: satu-satunya kontennya, atau sebuah `<mrow>`
++       `Mathml.atom(math)` adalah `math.contents` jika isinya tepat satu node, dan selain itu
++       sebuah `Mrow` dari isinya. Inilah yang dipakai oleh ekstensi `mathml` dan interpolator
++       `ergo"…"` untuk menyematkan nilai yang telah dikodekan di tempat yang membutuhkan satu
++       operand tunggal.
++   entry .Container   konstruktor varargs yang dipakai bersama oleh setiap elemen yang anak-anaknya berupa list
+
+% 1 1 0 1abb1548eee742e80a90e30ff0e87508
+
+@ 0 7 0 154a2f17851e8110071fa13ea32651d6
++         Trait yang diperluas oleh objek pendamping sebagai
++         `object Mrow extends Container(new Mrow(_))`, yang memberinya
++         `apply(children: Mathml*)`. `Math` juga memperluasnya, sehingga `Math(nodes*)` membangun
++         sebuah akar.
++     entry #apply   membangun elemen di atas anak-anak yang diberikan, secara berurutan
++   entry .Token   elemen-elemen daun, yang isinya berupa data karakter: `Mi`, `Mn`, `Mo`, `Mtext`, `Ms`, `Mspace`, `Mglyph`
++       Sealed trait tanpa `#contents`. `Mspace` dan `Mglyph` juga tidak membawa teks, karena
++       sepenuhnya dikendalikan oleh atributnya.
++   entry .Mi   `<mi>`: sebuah identifier, seperti variabel atau nama fungsi
+
+% 1 1 0 1c88a78f124fd6d206c4d9ca29dc241a
+
+@ 0 6 0 1ccab13367e8182c1bb1b45ac01a531e
++         `Mi(t"x")`. Dalam Ergo, rangkaian huruf adalah satu identifier, sehingga `sin` adalah
++         `<mi>sin</mi>` dan `x y` adalah dua. Identifier satu huruf dicetak miring menurut aturan
++         MathML sendiri; atribut `mathvariant="normal"` (direktif `⦱` Ergo) membuatnya tegak.
++     entry #value   teks identifier
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Mn   `<mn>`: sebuah literal numerik
+
+% 1 1 0 18e17f14acb6e1c40daad811705ad04e
+
+@ 0 5 0 07932fc62586119003526d78c1087bd2
++         `Mn(t"2")`. Teksnya adalah bagaimana pun bilangan itu seharusnya terbaca; instans
++         `Encodable in Math` untuk bilangan menulis bentuk `show` atau `toString`-nya di sini.
++     entry #value   teks bilangan
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Mo   `<mo>`: sebuah operator, fence, atau pemisah
+
+% 1 1 0 174ba72887e2feea106131c9a5eca259
+
+@ 0 6 0 12726ca7266667d0171b09f82cf24ef7
++         `Mo(t"+")`. Kurung, integral, dan operator besar `∑` dan `∏` adalah operator yang
++         direntangkan oleh `Cell` setinggi operand-nya saat digambar; fence yang dapat merentang
++         dalam MathML adalah sebuah `Mo` dengan `stretchy="true"`.
++     entry #value   teks operator
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Mtext   `<mtext>`: teks literal yang ditempatkan di dalam rumus
+
+% 1 1 0 07df8578191f1d7e07b4e1dce633af62
+
+@ 0 8 0 1c3bb68d7e855ac5024764f868d6dfe8
++         `Mtext(t"speed")`: kata-kata, bukan matematika. `Text` dikodekan menjadi elemen ini melalui
++         `Math.text`. Elemen ini tidak memiliki bentuk Ergo, sehingga `Ergo.serialize` menolaknya.
++     entry #value   teksnya
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Ms   `<ms>`: sebuah literal string, ditampilkan di dalam tanda kutip
++     entry #value   teks string
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Mspace   `<mspace>`: ruang kosong dengan lebar, tinggi, atau kedalaman tertentu
+
+% 1 1 0 13f5d710709eab8f0910ca519f55f5f1
+
+@ 0 8 0 1adab729017b94121da9db68b3df0539
++         `Mspace(List(t"width" -> t"1em"))` di-render sebagai `<mspace width="1em"/>`. Elemen ini
++         tidak memiliki teks maupun anak; `Cell` menggambarnya sebagai satu kolom kosong.
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Mglyph   `<mglyph>`: glif dari sebuah gambar, berdasarkan atributnya
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Layout   skemata tata letak umum: `Mrow`, `Mfrac`, `Msqrt`, `Mroot`, `Mstyle`, `Merror`, `Mpadded`, `Mphantom`, `Menclose`, `Mfenced`
++       Sealed trait untuk elemen-elemen yang memiliki anak dan tidak memiliki teks.
++   entry .Mrow   `<mrow>`: baris horizontal node-node, dikelompokkan sebagai satu kesatuan
+
+% 1 1 0 039de98f4e0df17b0f282eec4f64cf89
+
+@ 0 6 0 029462fdb7fe28d10265a0b3bf238d71
++         `Mrow(Mi(t"x"), Mo(t"+"), Mn(t"1"))`. Elemen pengelompokan: kelompok berkurung Ergo adalah
++         sebuah `Mrow`, dan `Mathml.atom` membungkus beberapa node menjadi satu. `Cell`
++         menggambar sebuah baris dengan menyejajarkan garis dasar anak-anaknya dan memberi jarak
++         pada operator biner.
++     entry #contents   anak-anak baris, secara berurutan
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Mfrac   `<mfrac>`: sebuah pecahan, pembilang di atas penyebut
+
+% 1 1 0 0b9011ea91fe91530c6db268e008c76b
+
+@ 0 6 0 026d71d38f77ee1b0f5aaca27db74da3
++         `Mfrac(Mn(t"1"), Mn(t"2"))`; `a/b` dalam Ergo. `linethickness="0"` (`═(0)` dalam Ergo)
++         menghilangkan garisnya, untuk koefisien binomial.
++     entry #numerator   node di atas garis
++     entry #denominator   node di bawah garis
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Msqrt   `<msqrt>`: akar kuadrat atas anak-anaknya
+
+% 1 1 0 0dd7919aa2eebc800721d559110f2c86
+
+@ 0 4 0 1aaa6fbce09b782103e48b02f8552ce7
++         `Msqrt(Mi(t"x"))`; `√x` dalam Ergo. `Cell` menggambar vinculum di atas radikan.
++     entry #contents   radikan, sebagai list node
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Mroot   `<mroot>`: akar pangkat n, dengan indeks digambar di atas tanda akar
+
+% 1 1 0 0a214f398b4cc56c085107c36ea867a9
+
+@ 0 16 0 05a3c6c4d6fc17df1c921c30e97310af
++         `Mroot(Mi(t"x"), Mn(t"3"))` adalah akar pangkat tiga dari `x`: basis lebih dulu, lalu
++         indeks, sesuai urutan MathML. Dalam Ergo, atom indeks yang ditulis tepat sebelum `√`
++         menghasilkannya: `3√x`.
++     entry #base   radikan
++     entry #index   derajat akar
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Mstyle   `<mstyle>`: perubahan gaya yang diterapkan pada anak-anaknya
++     entry #contents   anak-anaknya
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Merror   `<merror>`: konten yang ditandai sebagai keliru
++     entry #contents   anak-anaknya
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Mpadded   `<mpadded>`: anak-anak dengan ukuran atau posisi yang disesuaikan
++     entry #contents   anak-anaknya
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Mphantom   `<mphantom>`: anak-anak yang memakan ruang tetapi tidak digambar
+
+% 1 1 0 02804ff215ae33a808632480613f355f
+
+@ 0 4 0 004a6948fc53e4b8050272788fbfe73f
++         `Cell` menggambarnya sebagai blok kosong seukuran anak-anaknya.
++     entry #contents   anak-anaknya
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Menclose   `<menclose>`: anak-anak yang dikelilingi notasi seperti kotak atau coretan
+
+% 1 1 0 11eab6da70824ce70bfbfe9741418706
+
+@ 0 4 0 0943f23dcc91b0200c36d091f59022fb
++         Hanya MathML 3: MathML Core menghapusnya, sehingga elemen ini tidak memiliki direktif Ergo.
++     entry #contents   anak-anaknya
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Mfenced   `<mfenced>`: anak-anak di antara sepasang fence
+
+% 1 1 0 179a54e503154c461e9fadcfd6af7821
+
+@ 0 11 0 152c2d881ff990ab116972194d28ccb4
++         `Cell` menggambarnya dengan tanda kurung yang direntangkan setinggi kontennya, dan dengan
++         cara inilah ekspresi yang tinggi diberi kurung dalam output teks; dalam MathML Core,
++         padanannya adalah sebuah `Mrow` berisi kurung `Mo` yang dapat merentang, dan itulah yang
++         ditulis oleh encoder `Math.vector` dan `Math.matrix`.
++     entry #contents   anak-anaknya
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Script   skemata skrip dan limit: `Msub`, `Msup`, `Msubsup`, `Munder`, `Mover`, `Munderover`, `Mmultiscripts`, `Mprescripts`, `Mnone`
++       Sealed trait. Skrip sudut dan limit yang diletakkan di tengah bersifat posisional;
++       `Mmultiscripts` adalah kontainer yang anak-anaknya menyelang-nyelingkan basis,
++       postskripnya, penanda `Mprescripts` dan preskripnya, dengan `Mnone` sebagai placeholder
++       kosong.
++   entry .Msub   `<msub>`: sebuah basis dengan subskrip
+
+% 1 1 0 0bf007927cab98681438d70793aa944d
+
+@ 0 7 0 00fbf0a281d5eb6613825375dd61ea8b
++         `Msub(Mi(t"x"), Mi(t"i"))`; `x↘i` dalam Ergo. `Cell` menempatkan subskrip pada baris basis
++         itu sendiri dengan glif subskrip Unicode (`xᵢ`) jika setiap karakternya memiliki glif
++         tersebut, dan menumpuknya di bawah jika tidak.
++     entry #base   node tempat skrip dilekatkan
++     entry #subscript   skripnya, ditempatkan di kanan bawah
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Msup   `<msup>`: sebuah basis dengan superskrip
+
+% 1 1 0 12e964bfc91e76d519a47d46f7258399
+
+@ 0 6 0 19c3b3aae3c4e0c01cba78ad20bc85f3
++         `Msup(Mi(t"x"), Mn(t"2"))`; `x↗2` dalam Ergo. `Cell` menggambarnya sebagai `x²` jika
++         skripnya dapat dieja dengan glif superskrip Unicode, dan menumpuknya secara diagonal di atas
++         jika tidak.
++     entry #base   node tempat skrip dilekatkan
++     entry #superscript   skripnya, ditempatkan di kanan atas
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Msubsup   `<msubsup>`: sebuah basis dengan subskrip sekaligus superskrip
+
+% 1 1 0 1cde90ee33829a121df2176b5f316bb1
+
+@ 0 6 0 1ed7bbf41d1cd10a0214bafd19ac172e
++         `x↘i↗2` dalam Ergo: basis yang menerima satu `↘` dan satu `↗` digabung menjadi elemen ini.
++     entry #base   node tempat skrip-skrip dilekatkan
++     entry #subscript   skrip bawah
++     entry #superscript   skrip atas
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Munder   `<munder>`: sebuah basis dengan underskrip atau limit bawah
+
+% 1 1 0 07d84c6a20b63bf81a44743e4654f91d
+
+@ 0 6 0 02de0e798a35f81e1b7f6fd5a795accb
++         `x↓n` dalam Ergo. Jika underskripnya berupa satu `Mo` tunggal, parser Ergo menandainya
++         `accentunder="true"`, sehingga garis atau panah diperlakukan sebagai aksen rapat, bukan
++         sebagai limit.
++     entry #base   node tempat skrip dilekatkan
++     entry #underscript   skripnya, ditempatkan di tengah bawah
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Mover   `<mover>`: sebuah basis dengan overskrip atau limit atas
+
+% 1 1 0 0ff7429ae50fc3b81f705b383f9bded6
+
+@ 0 6 0 09b01168364369ff1ab9f3e7633cfb03
++         `x↑n` dalam Ergo, atau `x↑^` untuk topi, yang ditandai parser dengan `accent="true"`
++         karena overskripnya adalah satu operator tunggal.
++     entry #base   node tempat skrip dilekatkan
++     entry #overscript   skripnya, ditempatkan di tengah atas
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Munderover   `<munderover>`: sebuah basis dengan limit di bawah sekaligus di atas
+
+% 1 1 0 1cacdb3fe3a713a60058e5d2cb429060
+
+@ 0 7 0 0886791511b1b2b1080385d842b48961
++         `∑↓(i = 1)↑n` dalam Ergo: bentuk alami untuk limit operator besar. `Cell` menggambar
++         limit-limitnya di tengah, di atas dan di bawah basis.
++     entry #base   node tempat skrip-skrip dilekatkan
++     entry #underscript   limit bawah
++     entry #overscript   limit atas
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Mmultiscripts   `<mmultiscripts>`: sebuah basis dengan sejumlah preskrip dan postskrip
+
+% 1 1 0 1c005134a5f428891171cf1712c47627
+
+@ 0 12 0 1633a7b36802d99112c92a0e3d14791c
++         Anak-anaknya adalah basis, lalu pasangan subskrip–superskrip sesudahnya, lalu penanda
++         `Mprescripts` dan pasangan-pasangan sebelumnya; `Mnone` mengisi posisi yang kosong.
++     entry #contents   basis, skrip, dan penanda, dalam urutan MathML
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Mprescripts   `<mprescripts/>`: penanda di dalam `Mmultiscripts` yang diikuti oleh preskrip
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Mnone   `<mnone/>`: posisi skrip kosong di dalam `Mmultiscripts`
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Tabular   skemata tabel: `Mtable`, `Mtr`, `Mlabeledtr`, `Mtd`, `Maligngroup`, `Malignmark`
++       Sealed trait. MathML Core mempertahankan elemen-elemen tabel tetapi tidak satu pun atribut
++       MathML 3-nya (`columnalign`, `rowspan`, `frame`, …), sehingga atribut-atribut itu tidak
++       memiliki direktif Ergo.
++   entry .Mtable   `<mtable>`: tabel atau matriks yang tersusun dari baris
+
+% 1 1 0 0e65580aa20621581aa2f3979ab19f94
+
+@ 0 46 0 1b6768d11926110c1b343520167b07d5
++         `Mtable(Mtr(Mtd(Mn(t"1")), Mtd(Mn(t"2"))))`. Pengantar `⋱`, `⋯` dan `⋮` dalam Ergo
++         membangun matriks, tabel satu baris, dan tabel satu kolom; encoder `Math.vector` dan
++         `Math.matrix` menulisnya di dalam kurung yang dapat merentang.
++     entry #contents   baris-barisnya, masing-masing berupa `Mtr` atau `Mlabeledtr`
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Mtr   `<mtr>`: baris tabel yang berisi sel
++     entry #contents   sel-selnya, masing-masing berupa `Mtd`
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Mlabeledtr   `<mlabeledtr>`: baris tabel yang anak pertamanya adalah labelnya
++     entry #contents   labelnya, lalu sel-selnya
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Mtd   `<mtd>`: satu sel dari baris tabel
++     entry #contents   isi sel
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Maligngroup   `<maligngroup/>`: penanda kelompok penyejajaran di dalam sel
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Malignmark   `<malignmark/>`: penanda titik penyejajaran di dalam sel
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Elementary   skemata matematika dasar: `Mstack`, `Mlongdiv`, `Msgroup`, `Msrow`, `Mscarries`, `Mscarry`, `Msline`
++       Sealed trait untuk elemen-elemen MathML 3 bagi aritmetika bersusun dan pembagian bersusun,
++       yang dihapus oleh MathML Core; elemen-elemen ini dapat diurai dan diserialisasi, tetapi
++       tidak memiliki bentuk Ergo.
++   entry .Mstack   `<mstack>`: tumpukan baris yang disejajarkan per kolom untuk aritmetika dasar
++     entry #contents   baris-barisnya
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Mlongdiv   `<mlongdiv>`: tata letak pembagian bersusun
++     entry #contents   pembagi, hasil, bilangan yang dibagi, dan baris-baris di bawahnya
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Msgroup   `<msgroup>`: sekelompok baris di dalam tumpukan, yang digeser bersama-sama
++     entry #contents   baris-barisnya
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Msrow   `<msrow>`: satu baris dari tumpukan
++     entry #contents   digit dan operator baris tersebut
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Mscarries   `<mscarries>`: baris simpanan (carry) di atas baris berikutnya
++     entry #contents   simpanan-simpanannya, masing-masing berupa `Mscarry` atau node biasa
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Mscarry   `<mscarry>`: satu simpanan di dalam `Mscarries`
++     entry #contents   isi simpanan
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Msline   `<msline/>`: garis horizontal di dalam tumpukan
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Semantic   `<maction>` dan jembatan semantik: `Maction`, `Semantics`, `Annotation`, `AnnotationXml`
++       Sealed trait. `Semantics` memasangkan subpohon presentasi dengan anotasi: sebuah
++       `Annotation` membawa data karakter seperti string TeX, dan sebuah `AnnotationXml` membawa
++       subpohon markup bersarang.
++   entry .Maction   `<maction>`: anak-anak yang terikat pada suatu aksi seperti toggle atau sorot
+
+% 1 1 0 1f45b8433a913dce00c7cf4649c26d42
+
+@ 0 14 0 0c2e33d54c0196ae02733710bb15a8e9
++         Atribut `actiontype` (`⚙(type)` dalam Ergo) menamai aksinya; atribut ini warisan lama, dan
++         tidak didefinisikan dalam MathML Core.
++     entry #contents   anak-anaknya
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Semantics   `<semantics>`: subpohon presentasi dengan satu atau lebih anotasi
++     entry #contents   node presentasi, lalu anotasi-anotasinya
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Annotation   `<annotation>`: data karakter yang menganotasi sebuah rumus, seperti sumber TeX-nya
++     entry #value   teks anotasi
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .AnnotationXml   `<annotation-xml>`: subpohon markup yang menganotasi sebuah rumus
++     entry #contents   node-node anotasi
++     entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai
++   entry .Error   dimunculkan ketika XML atau HTML tidak memuat pohon MathML
+
+% 1 1 0 025c67c71b69cc6307b86e49bb53f32f
+
+@ 0 5 0 01265477c429d7e0114a114121f1fb2f
++         Galat `↯/s.129.1`: _the MathML could not be parsed because reason_. Dimunculkan oleh
++         `Math.aggregable`, `Math.loadable`, `Math.loadableData`, `Mathml.Parser` dan
++         `Mathml.Reader` ketika elemen akarnya bukan `<math>` atau ada elemen yang labelnya bukan
++         elemen MathML. Kebenaran bentuk (well-formedness) XML itu sendiri menjadi urusan
++         `Xml.Error` dan `Parse.Error` milik xylophone, yang dimunculkan sebelum galat ini.
+
+% 2 1 0 14fb17b3e713c43100daaa1d002476ef
+
+% 3 1 0 1ed0b6e8466498b910e9f7131b314209
+
+% 1 1 0 01e216ffbf7534fe1439bb82c911f4ee
+
+% 0 1 0 1fd97adbaecfd4f0071902df79baad04
+
+% 1 1 0 0f5e35f8cdef81061b3bfff584cc7739
+
+@ 0 11 0 03ca4f0cdf5ceaef0825ef39a8466d57
++         Di bawah `strategies.throwUnsafely`, pembacaan yang sama melempar eksepsi, dan
++         `#reason` galatnya adalah `Mathml.Error.Reason.NotMathml(t"svg")`.
++     entry .Reason   alasan pohon tersebut bukan MathML: `NotMathml(label)` atau `UnknownElement(label)`
++         `NotMathml(label)` (alasan 1, _the root element was `<label>` instead of `<math>`_):
++         akar dokumen, atau halaman HTML, tidak memiliki elemen `<math>`; labelnya adalah
++         `<missing>` jika sebuah fragmen atau halaman sama sekali tidak memuatnya.
++         `UnknownElement(label)` (alasan 2, _the element `<label>` is not a known MathML element_):
++         elemen di dalam `<math>` yang tag-nya tidak dikenali oleh `Mathml.Parser.decodeNode`.
++     entry .communicable   me-render setiap alasan sebagai pesannya
++     entry #reason   kesalahan mana yang ditemukan
++   entry .Parser   mendekode pohon `Xml` xylophone menjadi node `Math` dan `Mathml`
+
+% 1 1 0 1939402f6f3600351972e5d46b495aad
+
+@ 0 5 0 1a1dfa0ab40a152b1f6eafae8c1720e8
++         Decoder di balik `read[Math]`: decoder ini melakukan dispatch berdasarkan label setiap
++         elemen ke case class yang sesuai, dengan menyimpan setiap atribut apa adanya di dalam
++         kumpulan `attributes` milik node, kecuali `xmlns` dan `display` pada akar, yang disimpan
++         `Math` secara struktural. Elemen posisional (`<mfrac>`, `<msup>`, …) yang kehilangan
++         salah satu anaknya mendapat `Mrow` kosong sebagai gantinya.
+
+% 2 1 0 05ec3a109599b4ac1d72ab25ce9338dd
+
+% 3 1 0 12a5de5aee471a0118e8c866aa50b3ce
+
+% 1 1 0 10c75085845bdbdf08b47c1db265ea53
+
+% 1 1 0 0eff06a39f326980140a29dab5c67489
+
+% 0 1 0 00542ffad24aace01c15e8dae5594e88
+
+% 0 1 0 09f4f5ebcaa730e6058c08637b4c62b4
+
+% 1 1 0 0b52384181664cf10bf4ad3b90319c5d
+
+@ 0 11 0 0c89e4119958a538155c0c5eaf7c2715
++         Setiap metode yang mendekode membutuhkan sebuah `Tactic[Mathml.Error]`.
++     entry .labelOf   label dari nilai `Xml`, atau `<unknown>` untuk yang bukan elemen
++     entry .findMath   elemen `<math>` pertama di antara list node XML
++         Memunculkan `Mathml.Error` dengan `NotMathml(<missing>)` jika tidak ada.
++     entry .rootElement   elemen `<math>` dari sebuah nilai XML: nilai itu sendiri, atau yang pertama di dalam fragmen
++         Memunculkan `Mathml.Error` dengan `NotMathml(label)` jika nilainya adalah elemen dengan
++         nama lain, atau fragmen tanpa elemen `<math>`.
++     entry .decodeMath   mendekode elemen `<math>` menjadi `Math`, dengan membaca `display` dan atribut lainnya
++         Atribut `display` menjadi `#display` (`Display.Block`, `Display.Inline`, atau `Inline`
++         untuk nilai lain apa pun; `Unset` jika tidak ada); `xmlns` dibuang, karena selalu ditulis
++         kembali; setiap atribut lainnya dipertahankan. Anak-anaknya didekode dengan
+
+% 0 1 0 1f39054d016b93c60acec4e8dddd251b
+
+@ 0 4 0 1033bb51f838c7ee1dc62e1f9f1ab1d1
++     entry .decodeNode   mendekode satu elemen menjadi case class `Mathml` untuk labelnya
++         Memunculkan `Mathml.Error` dengan `UnknownElement(label)` untuk label yang bukan salah
++         satu elemen MathML.
++   entry .Reader   mengekstrak MathML yang tersemat di dalam pohon HTML honeycomb
+
+% 1 1 0 0f5511797deba7ce049ca0acb942ff89
+
+@ 0 4 0 13b387c9b1f3f82f026c68f06c0c01f7
++         Honeycomb mengurai `<math>` sebagai elemen asing dengan tipe-tipe node-nya sendiri,
++         sehingga reader ini menelusuri pohon HTML secara depth-first untuk menemukan subpohon
++         `<math>` pertama, menyalinnya menjadi `Xml.Element` xylophone, lalu mendekodenya dengan
++         `Mathml.Parser`. Ini adalah kebalikan dari `math.html`.
+
+% 2 1 0 019936af2aef47720ec6ff31424e9bcd
+
+% 3 1 0 05da1d627f67019715ed43806eadc285
+
+% 4 1 0 00c9e477f70e9da10e704461685bf670
+
+% 1 1 0 19c269351317ddb30a1c428ad3226bd9
+
+% 0 1 0 09e529b03572332f134ea16a4fc8c756
+
+% 0 1 0 10fb2cf1186e2c40155af454e7eff04e
+
+% 1 1 0 111cfc31d3522581000c134e75820fdd
+
+@ 0 3 0 1e61c774dfd8962109e4f04c0fb8ce9c
++     entry .read   `<math>` pertama di dalam pohon HTML, didekode sebagai `Math`
++         Memunculkan `Mathml.Error` dengan `NotMathml(<missing>)` jika pohon tidak memiliki elemen
++         `<math>`, dan `UnknownElement` untuk elemen non-MathML di dalamnya; membutuhkan sebuah
+
+% 0 1 0 0e0fbbec0d5da58502e6f19c34a78390
+
+@ 0 7 0 078a93ab7c570b0a05a321964b5caddf
++     entry .findMath   elemen `<math>` pertama di dalam pohon HTML, sebagai tipe elemen milik honeycomb sendiri, atau `Unset`
++   entry #label   nama tag elemen, seperti `mi` atau `annotation-xml`
++   entry #attributes   atribut-atribut elemen, sebagai pasangan nama–nilai, secara berurutan
++       Dipertahankan apa adanya: atribut yang tidak memiliki accessor dalam model tetap selamat
++       melalui round trip.
++   entry #contents   node-node anak, secara berurutan; kosong untuk elemen token
++   entry #text   data karakter dari elemen token, atau `Unset` untuk elemen tata letak
++       `Mspace` dan `Mglyph` adalah token tanpa teks, sehingga milik keduanya juga `Unset`.
+
+@ 0 1 0 15a426221504e732017882612388a096
++   entry .Display   apakah akar `<math>` merupakan blok tampilan tersendiri atau ditempatkan sebaris di dalam teks berjalan
+
+% 1 1 0 1ca0c025d03b511904dbe61939726ded
+
+@ 0 4 0 076eeb7c80e6baf01d8d7b3b6f7dd888
++         Nilai atribut `display` pada elemen akar `<math>`: `Display.Block` untuk persamaan yang
++         ditampilkan pada barisnya sendiri, `Display.Inline` untuk persamaan yang ditempatkan di
++         dalam paragraf. Sebuah `Math` menyimpan salah satunya sebagai `display`-nya, atau `Unset`
++         untuk tidak menulis atributnya, dan direktif Ergo `◻` dan `▭` menetapkannya.
+
+% 2 1 0 1c6c7b09e2e3aee812827089f0f64b4f
+
+% 3 1 0 01051a5cd1907684025ba2bb4ca5473b
+
+% 4 1 0 0f935fc4bf18296b14814591351dff89
+
+% 0 1 0 155ea76cc6f91fb10bd35608da849111
+
+% 0 1 0 12e3a2d18340769219b5e72f0fc3ffa3
+
+% 1 1 0 195a27d8358fdcfb15a0f1a1415db3e9
+
+@ 0 5 0 1a18bbcb82dfb8f01e4c10c005a54cc4
++     entry .encodable   me-render mode tampilan sebagai teks atribut: `block` atau `inline`
++     entry .unapply   mencocokkan teks `block` atau `inline` sebagai `Display`, untuk sebuah pola
++         `case Display(display) =>` pada sebuah `Text`; teks lain apa pun tidak cocok, dan dengan
++         cara inilah `Mathml.Parser.decodeMath` kembali ke `Inline` untuk nilai yang tidak dikenal.
++   entry .Cell   blok teks monospace dengan garis dasar: rendering terminal dari sebuah rumus
+
+% 1 1 0 06b2e08fd67e993016a949865c536dc1
+
+@ 0 6 0 009fa720bb87dbe90c4fdd0a683f1902
++         Sebuah `Cell` adalah persegi panjang sel karakter, `#width` kolom kali `#height` baris,
++         dengan `#baseline` — baris, dihitung dari atas, tempat sumbu matematis yang menjadi acuan
++         penyejajaran dalam komposisi. `#lines`-nya berupa `Writing`, sehingga aksen penggabung atau
++         kluster multi-code point dihitung sebagai satu kolom, dan setiap baris memiliki tepat
++         `width` kolom. `Cell.of` menata letak node `Mathml` apa pun, dan `#render` meratakan blok
++         menjadi `Text` yang dipisahkan baris baru; ekstensi `cell` dan `draw` pada `Mathml` atau
++         `Math` adalah titik masuk yang lazim.
+
+% 2 1 0 01723d81673c811501a2a1e1acb48bdf
+
+% 3 1 0 124d1d36026a1db512c7e1572f6be289
+
+% 4 1 0 10bb5cfa3489acf407344885b2097609
+
+% 0 1 0 0643dad035b29da400539c802adb1885
+
+% 0 1 0 0e6780b36044b206080bd33988b82a9a
+
+% 0 1 0 1798b580a0c753130c08b5e06dc75990
+
+% 0 1 0 0d423a0c4759841a07a2984692df6c71
+
+% 1 1 0 176ad58bebd8e0d31ef74676449f566a
+
+@ 0 12 0 1b49fcdb4faba2a31084a8d8dd77d4fb
++         Aturan tata letaknya: superskrip atau subskrip yang dapat dieja dengan glif superskrip dan
++         subskrip Unicode (digit, tanda, kurung, dan sebagian besar alfabet Latin, meskipun tidak
++         ada superskrip `q`) ditempatkan pada baris basis itu sendiri, sebagai `x²` atau `xᵢ`;
++         selain itu — huruf Yunani, pecahan, skrip bersarang — ditumpuk secara diagonal. Pecahan
++         menempatkan bagian-bagiannya di tengah, di atas dan di bawah garis `─`; akar kuadrat
++         menggambar vinculum `┌─`, dengan batang `│` dan kaki `╲` jika radikannya lebih tinggi dari
++         satu baris; akar pangkat n menaruh indeksnya satu baris di atas tanda akar. Di dalam
++         sebuah baris, operator biner diberi jarak, dan kurung, integral, serta operator besar `∑`
++         dan `∏` direntangkan setinggi kontennya: kurung menjadi potongan-potongan karakter
++         box-drawing, integral menjadi goresan `╭`–`│`–`╯` (ganda atau rangkap tiga, dengan `○`
++         untuk integral kontur), dan `∑` serta `∏` menjadi gambar garis seukuran suku yang
++         dijumlahkan. Pembangun-pembangun pada objek pendamping (`beside`, `fraction`, `radical`,
++         `bracket`, …) adalah primitif yang disusun oleh `of`, dan dapat dipakai langsung untuk tata
++         letak buatan sendiri.
+
+@ 0 2 0 04e62c42a18fba2a00bf208e283c2f85
++         Di dalam payung `soundness`, nama `Cell` merujuk pada tipe ini; sel tabel milik probably
++         adalah `Tally`.
+
+% 0 1 0 1621b37bb921f7fe11c46eafb0eef6fd
+
+% 0 1 0 1c7cf59e7dc36dcb0448a6776a5f503f
+
+@ 0 64 0 054c1580c160d2bc0db2cad59baa7126
++     entry .inspectable   rendering debug: dimensi, garis dasar, dan setiap baris sebagai literal teks
++         `Cell(2×1@0 t"xy")`: lebar kali tinggi, `@` baris garis dasar, lalu setiap baris dalam
++         tanda kutip, agar padding di ujungnya terlihat. `#render` menampilkan blok sebagaimana
++         nanti akan tampak, yang tidak dapat dilakukan oleh inspeksi.
++     entry .empty   sel berisi satu baris kosong, dengan lebar nol kolom
++     entry .line   sel satu baris berisi teks yang diberikan, dengan garis dasar 0
++         Lebarnya adalah lebar grafem teks menurut metrik karakter lebar, sehingga karakter CJK
++         dihitung dua kolom.
++     entry .blank   sel berisi spasi, dengan lebar, tinggi, dan garis dasar yang diberikan
++     entry .beside   menggabungkan sel-sel dari kiri ke kanan dengan garis dasar yang disejajarkan
++         Pekerja utama `<mrow>`: setiap sel dibingkai dengan baris kosong di atas dan di bawah agar
++         setiap garis dasar jatuh pada baris yang sama, lalu baris-barisnya disambungkan. Garis
++         dasar hasilnya adalah yang terbesar di antara garis dasar masukan.
++     entry .fraction   menumpuk pembilang di atas garis `─` di atas penyebut
++         Kedua bagian ditempatkan di tengah dalam lebar bagian yang lebih lebar ditambah satu kolom
++         margin di setiap sisi; garis dasarnya adalah garis pecahan.
++     entry .superscript   menempatkan sel skrip secara diagonal di atas dan di kanan sel basis
++         Bentuk bertumpuk, dipakai ketika `Cell.of` tidak dapat mengeja skripnya dengan glif
++         Unicode. Garis dasar bergeser ke bawah sebesar tinggi skrip.
++     entry .subscript   menempatkan sel skrip secara diagonal di bawah dan di kanan sel basis
++     entry .subsup   menempatkan sel subskrip dan sel superskrip di kanan basis, yang satu di atas yang lain
++         Kedua skrip diberi padding hingga selebar yang lebih lebar; garis dasar basis
++         dipertahankan, digeser sebesar tinggi superskrip.
++     entry .overscript   menempatkan sebuah sel di tengah, di atas sel basis
++     entry .underscript   menempatkan sebuah sel di tengah, di bawah sel basis
++     entry .underover   menempatkan satu sel di tengah atas dan satu lagi di tengah bawah sel basis
++         Cara `Munderover` digambar: limit penjumlahan di atas dan di bawah `∑`.
++     entry .radical   menggambar tanda akar kuadrat dan vinculum di sekeliling sebuah sel
++         Radikan satu baris mendapat glif `√` dengan garis atas `┌─…`; radikan yang lebih tinggi
++         mendapat kaki `╲` dan batang `│` yang naik ke sudut.
++     entry .root   menggambar akar pangkat n: indeks satu baris di atas tanda akar, di sebelah kirinya
++         Selalu bentuk tinggi dari tanda akar, agar indeks memiliki baris untuk ditempati.
++     entry .fence   mengurung sebuah sel dengan karakter pembuka dan penutup, yang direntangkan setinggi sel itu
++         `fence('(', ')', inner)`: cara `Mfenced` digambar.
++     entry .bracket   karakter kurung yang direntangkan sampai ketinggian tertentu, sebagai sel satu kolom
++         Ketinggian satu baris menghasilkan karakter literalnya; jika lebih tinggi, `(`, `[` dan `{`
++         menjadi potongan atas, tengah, dan bawah dari karakter box-drawing (kurung kurawal menaruh
++         `⎨`-nya pada baris garis dasar), dan karakter lain apa pun menjadi garis `│`. `opening`
++         memilih potongan sisi kiri atau sisi kanan.
++     entry .integral   tanda integral yang direntangkan sampai ketinggian tertentu, dengan satu kolom padding sesudahnya
++         `∫`, `∬` dan `∭` adalah satu, dua, dan tiga goresan `╭`–`│`–`╯`; `∮`, `∯` dan `∰` menumpangkan
++         sebuah `○` pada baris sumbu goresan pertama. Ketinggian satu baris menghasilkan glif polos.
++     entry .bigOperator   `∑` atau `∏` sebagai gambar garis dengan ketinggian tertentu
++         Penjumlahan berupa batang `▁` dan `▔` yang dihubungkan oleh diagonal `╲` dan `╱` yang
++         melangkah masuk ke sebuah puncak, yang membutuhkan ketinggian genap paling sedikit empat;
++         perkalian berupa ambang `┬──┬` di atas dua kaki `│`, pada ketinggian berapa pun. Garis
++         dasarnya adalah tengah vertikal.
++     entry .row   menata letak list node berdampingan, dengan merentangkan kurung, integral, dan operator besar
++         Mengukur konten yang tidak dapat merentang lebih dulu, lalu menggambar setiap operator yang
++         dapat merentang sampai ketinggian itu, dan menggabungkan semuanya dengan `beside`. Baris
++         satu baris mempertahankan glif polos setiap operator.
++     entry .of   menata letak node `Mathml` apa pun sebagai sebuah sel
++         Tata letak rekursif: setiap jenis elemen dipetakan ke pembangun yang sesuai, token ke
++         `line` (dengan operator biner diberi jarak dan operator tak terlihat dibuang), dan elemen
++         tanpa tata letak khusus ke sebuah baris dari anak-anaknya.
++     entry #lines   baris-baris blok, dari atas ke bawah, masing-masing tepat `width` kolom
++     entry #width   jumlah kolom
++     entry #baseline   baris, dihitung dari atas, tempat sumbu yang menjadi acuan penyejajaran dalam komposisi
++     entry #height   jumlah baris
++     entry #render   blok sebagai teks, dengan baris-barisnya digabung oleh baris baru
++         Bentuk untuk dicetak: spasi di ujung baris dipertahankan, sehingga setiap baris sama lebar.
++     entry #hpad   memberi padding spasi di kiri dan kanan setiap baris, sehingga blok melebar
++     entry #hcenter   menempatkan blok di tengah dalam jumlah kolom yang lebih lebar; tidak pernah menyempitkan
++     entry #framed   menambahkan baris kosong di atas dan di bawah untuk mencapai ascent dan descent tertentu
++         Dipakai oleh `Cell.beside` untuk menyamakan tinggi sel-sel sebelum menggabungkannya per
++         baris.
+
+@ 0 1 0 0c9cf62d7df969e016bfaf1410d696e9
++ entry .Ergo   singkatan Ergo: notasi satu baris yang diurai menjadi MathML dan diserialisasi kembali
+
+% 1 1 0 0c3c2931b853302601a73a4ece94ca19
+
+@ 0 6 0 1def703c7d0cf5271fce73139f7b04a6
++       Ergo adalah notasi linear yang ringkas untuk Presentation MathML, satu glif untuk setiap
++       peran struktural, yang diubah oleh `.parse` menjadi `Math` dan ditulis kembali oleh
++       `.serialize`, dan keduanya tepat saling invers atas elemen-elemen yang memiliki sintaks
++       Ergo. Sebuah ekspresi dibatasi oleh sepasang kurung, dan **karakter pertamanya** menentukan
++       mana di antara `(`, `[`, `{` atau `⟨` yang berfungsi sebagai pengelompok di seluruh
++       ekspresi; setiap kurung lainnya kemudian menjadi operator literal. Satu rangkaian yang
++       dikelompokkan adalah satu `<mrow>`.
+
+@ 0 3 0 1a2d803e6f24e88c16663f9f0c9c9193
++       Token: rangkaian huruf adalah satu identifier (`sin` adalah `<mi>sin</mi>`; `x y` adalah
++       dua), rangkaian digit dengan `.` di tengahnya adalah satu bilangan, spasi memisahkan dan
++       di-render sebagai ketiadaan, dan karakter lain apa pun adalah operator. Glif-glif
++       strukturalnya, dari yang paling erat ikatannya:
+
+% 2 1 0 0c4f0d1d859218cf10d90762dfa7e797
+
+@ 0 17 0 062d5cdf377b81971b2001069b47a017
++       column  Glif
++       column  Peran
++       column  Elemen
++       column  Contoh
++       row  `√`  akar kuadrat  `<msqrt>`  `√x`
++       row  `√` setelah indeks  akar pangkat n  `<mroot>`  `3√x`, indeks tanpa spasi sebelumnya
++       row  `↗`  superskrip  `<msup>`  `x↗2`
++       row  `↘`  subskrip  `<msub>`  `x↘i`
++       row  `↘` dan `↗`  keduanya, pada satu basis  `<msubsup>`  `x↘i↗2`
++       row  `↑`  overskrip  `<mover>`
++       row  `↓`  underskrip  `<munder>`
++       row  `↓` dan `↑`  keduanya, pada satu basis  `<munderover>`  `∑↓(i = 1)↑n`
++       row  `/`  pecahan, lebih longgar daripada skrip  `<mfrac>`  `a/b`
++       row  penjajaran  baris  `<mrow>`  `x+1`
++       row  `⋱`  matriks, dari kelompok yang mengikutinya  `<mtable>`  `⋱(((1)(2))((3)(4)))` berukuran 2×2
++       row  `⋯`  vektor baris  `<mtable>` satu baris
++       row  `⋮`  vektor kolom  `<mtable>` satu kolom
+
+% 1 1 0 1ea6efb2f222fe7804f89339bcfb637a
+
+@ 0 5 0 06e1725ac9f061100041c94573f1304f
++       Glif operator yang kehilangan operand-nya turun derajat menjadi operator literal, sehingga
++       `(↗)` adalah `<mo>↗</mo>`, bukan galat. Setiap atribut presentasi MathML Core memiliki glif
++       **direktif postfiks** yang terikat pada atom atau kelompok di sebelah kirinya. Atribut
++       boolean atau enumerasi memiliki glif polos untuk setiap nilainya, dan atribut bernilai
++       terbuka (panjang, warna, atau bilangan bulat) mengambil nilainya di dalam kurung
++       pengelompok, yang dibaca apa adanya:
+
+% 2 1 0 1d1873bb7348dedd158108a1cb606f06
+
+@ 0 3 0 092c3f9b04cf8d2d11421d27c055557c
++       column  Glif
++       column  Atribut
++       column  Nilai
+
+% 0 1 0 133a6aa74a214bb80bbaae67d71a2210
+
+@ 0 1 0 01474e8e4014997801d13350b6a43464
++       row  `⌄(…)`  `scriptlevel`  nilai di dalam kurung
+
+% 0 1 0 1f5aff853083fe93071e09b81c784f34
+
+@ 0 3 0 1919a264a2b22a8f16dc6b89778435a0
++       row  `●(…)`  `mathcolor`  nilai di dalam kurung
++       row  `▨(…)`  `mathbackground`  nilai di dalam kurung
++       row  `⟑(…)`  `mathsize`  nilai di dalam kurung
+
+% 0 1 0 0765928fadbb4fa805e4149af7c645c3
+
+% 0 1 0 003d16defd413c35122c025e30b6d850
+
+% 0 1 0 03ab8a4992f4105102559e94cf0a2afd
+
+% 0 1 0 189e7021d2fd7a0a1df585e387f2d8fa
+
+% 0 1 0 08bd3785094bb9be19bb53927c3e0b69
+
+% 0 1 0 1d2cd91ba08156b7117657f30784d59f
+
+% 0 1 0 0399f7ea0ead54b102bb3880fde8837d
+
+% 0 1 0 12c5fb3b226c8f6c0042de5137240f47
+
+% 0 1 0 10ddb73d6ea9518e1ecebb7d3084e5f0
+
+@ 0 9 0 0f9e3f7c2778ebae05964827e8d37e92
++       row  `⧔(…)`  `lspace`  nilai di dalam kurung
++       row  `⧕(…)`  `rspace`  nilai di dalam kurung
++       row  `⟰(…)`  `maxsize`  nilai di dalam kurung
++       row  `⟱(…)`  `minsize`  nilai di dalam kurung
++       row  `↔(…)`  `width`  nilai di dalam kurung
++       row  `⍏(…)`  `height`  nilai di dalam kurung
++       row  `⍖(…)`  `depth`  nilai di dalam kurung
++       row  `↕(…)`  `voffset`  nilai di dalam kurung
++       row  `═(…)`  `linethickness`  nilai di dalam kurung
+
+% 0 1 0 050470488bb0560a155198cec4ec290c
+
+% 0 1 0 12743a88c60a51fc1e0f56b20c19a647
+
+@ 0 1 0 0e7720c34f956a0c0348e0f2bf134b91
++       row  `⚙(…)`  `actiontype`  nilai di dalam kurung
+
+% 1 1 0 148a5f2be5870fec13fa1c5c5a65095a
+
+@ 0 2 0 174206294247872a1a53c362ee38ebf8
++       Pengelompokan menentukan cakupannya: `(x↗2)●(red)` mewarnai seluruh pangkat, `x↗2●(red)`
++       hanya `2`-nya.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 1c3d264c19dcc62b0b6ebac1c97df630
++         label Sebuah identifier
+
+% 1 1 0 137e836ee3217f211a3f32d46619aa6d
+
+% 2 1 0 071bed0fb6f5e7861c97de6c01b810fa
+
+% 3 1 0 1ba254f9e8c7e1a20d27e97ae95c33db
+
+% 0 1 0 1a954feb1c1d2f430836dacdfe44d401
+
+% 1 1 0 1cb970d28232ceca0b7de156c116baea
+
+@ 0 1 0 0a2c6aaeec458436043c3db00e544da1
++         label Sebuah superskrip
+
+% 1 1 0 12a7cd1ab4ef91da0ca4702f6bc61395
+
+% 2 1 0 03efdbbb7021fb1604639c1491905352
+
+% 3 1 0 019edd7418f1c9e219fb716b4be6b61e
+
+% 0 1 0 1beee8ae3d8f261310a1e0126386a117
+
+% 1 1 0 09ebcd5db1921b9008a06eea77d209c2
+
+@ 0 1 0 0bddac9c333eafc915ba49746ea7a336
++         label Sebuah pecahan, dengan ikatan yang lebih longgar daripada skrip
+
+% 1 1 0 160a5bcce18b07fa14ff44c9e6119430
+
+% 2 1 0 012c7d416c7498c10ce81f15b83149d7
+
+% 3 1 0 118dd348912bf2990084148b27aded9c
+
+% 0 1 0 1762f5b588300ec40568a109cf106759
+
+% 1 1 0 1f1bb994cf59d34e15533caec399df9a
+
+@ 0 1 0 0dee9681172c61a40b99509c611e7fbe
++         label Akar kuadrat atas pecahan tersebut
+
+% 1 1 0 1fa714384e924b0009d90acba4af5105
+
+% 2 1 0 150a5870ce8154f110b9844850599091
+
+% 3 1 0 14f2de9e441218bd0f55a8ecdbf0a576
+
+% 0 1 0 012cb8f646beaee701cdb846a5fee6aa
+
+% 1 1 0 018bb3ba61d3d33e057a5df105eb2a52
+
+@ 0 1 0 0ab58c9a17ddff701b7160d8762ad0f5
++         label Penjumlahan dengan limit
+
+% 1 1 0 1eed386aa0c911181b980dd59f101f6a
+
+% 2 1 0 12bd56f9692f9fb61acede4c1709570b
+
+% 3 1 0 10db8bbabdba3beb1bbe21e49f222353
+
+% 0 1 0 122ed355e4eb193c04bdbe9b01f4f7a3
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 5 0 1a3a4e45bc99f1b509daf5e48417227a
++       Penguraian membutuhkan sebuah `Tactic[Ergo.Error]`; interpolator `ergo"…"` justru mengurai
++       literal saat kode dikompilasi, dan melaporkan literal yang cacat pada karakter tempat
++       penguraian berhenti. Serialisasi menolak elemen di luar subset Ergo (`<mtext>`,
++       `<mspace>`, `<mstyle>`, atribut-atribut tabel, elemen-elemen matematika dasar) dengan
++       sebuah `Ergo.Error` alih-alih memperkirakannya, dan membuang atribut milik akar itu sendiri.
+
+% 0 1 0 0c8b27c506084d491ec67a1a7c048407
+
+% 1 1 0 0386de205fa60abb0a784acbfc3ed4b8
+
+@ 0 1 0 052f8cf97f2f4f5312e9ce5bb97bebf4
++   entry .parse   mengurai teks Ergo menjadi `Math`
+
+% 1 1 0 015955a53079f291158c325245927364
+
+% 2 1 0 04beac83d30c46650d9b112b805219f8
+
+% 3 1 0 14722fffb714fc0b1d05aa5b853c93ba
+
+% 0 1 0 045d7bc9d1158b0b01dc62545b622390
+
+% 0 1 0 1fe0021ba33757b104aa7a20a0b0ba8d
+
+% 1 1 0 00a107b269ca7b631b4abc69641ca519
+
+@ 0 14 0 014f440b13eb4c6c0a54f62c875667ef
++       Memunculkan `Ergo.Error` untuk masukan kosong, masukan yang tidak diawali salah satu dari
++       empat kurung pengelompok, kelompok yang tidak ditutup, masukan yang berakhir di tengah
++       jalan, atau pengantar (`⋱`, `⋯`, `⋮`) yang tidak diikuti sebuah kelompok. `offset` galat
++       tersebut adalah karakter tempat penguraian berhenti.
++   entry .interpolate   mengurai bagian-bagian literal terinterpolasi, dengan sebuah node disisipkan di setiap lubang
++       Separuh waktu eksekusi dari interpolator `ergo"…"`: bagian-bagian teks digabung dengan
++       placeholder di setiap substitusi, dan setiap placeholder diurai sebagai atom `Mathml` yang
++       telah dikodekan dan bersesuaian, secara berurutan. Membutuhkan sebuah
++       `Tactic[Ergo.Error]`; interpolator itu sendiri memanggil `.unsafeInterpolate`, setelah
++       memeriksa literalnya pada waktu kompilasi.
++   entry .unsafeInterpolate   `.interpolate` tanpa taktik, untuk literal yang sudah diperiksa pada waktu kompilasi
++       Menerima `(using Unsafe)`: kode yang dihasilkan makro `ergo"…"` memanggilnya, karena
++       kebenaran bentuk literal telah dipastikan saat dikompilasi. Kode yang mengurai teks yang
++       belum diperiksanya sebaiknya memanggil `.parse` atau `.interpolate` dan menangani
++       `Ergo.Error`.
++   entry .serialize   menulis kembali sebuah `Math` sebagai teks Ergo, dengan `(` sebagai kurung pengelompok
+
+% 1 1 0 0d181b4636994dcd0cd033bd7bb8f251
+
+% 2 1 0 0f475d892d2128900958078f45f1f0c7
+
+% 3 1 0 043ae68b2c88e9d91875da9d0550e119
+
+% 0 1 0 1622b6732016785719f1e4d8d95298df
+
+% 0 1 0 16a3645ac0a5a48e0dc3ff5b12ed71ec
+
+% 1 1 0 162a31cf2753857403cbdc1694c035ca
+
+@ 0 8 0 16720d449b57935513b910f78c706c3b
++       Spasi yang tidak bermakna dibuang, dan spasi hanya dipertahankan di tempat dua token
++       akan menyatu jika tidak dipisahkan (dua huruf menjadi satu identifier, dua digit menjadi
++       satu bilangan). Atribut ditulis sebagai direktif, dengan glif polos diutamakan jika nilainya
++       memilikinya; atribut aksen yang tersirat oleh skrip berupa satu operator tunggal
++       dihilangkan, karena penguraian memulihkannya. Ekspresi hasil penguraian, bila diserialisasi
++       lalu diurai ulang, menghasilkan pohon yang setara. Memunculkan `Ergo.Error` dengan
++       `Unsupported(label)` untuk elemen tanpa bentuk Ergo, seperti `<mtext>`; membutuhkan sebuah
++       `Tactic[Ergo.Error]`.
++   entry .Error   dimunculkan ketika teks Ergo tidak dapat diurai, atau sebuah pohon tidak dapat ditulis sebagai Ergo
+
+% 1 1 0 00d9a09a5ba921da1da429a4bc8dd7a8
+
+@ 0 5 0 15b989f35c86915a16abc4d99c37b5c1
++         Galat `↯/s.129.2`: _the ergo expression could not be parsed because reason_. Dimunculkan
++         oleh `Ergo.parse` dan `Ergo.interpolate` untuk teks yang cacat, dan oleh `Ergo.serialize`
++         untuk elemen di luar subset Ergo. Di dalam interpolator `ergo"…"`, kesalahan-kesalahan yang
++         sama menjadi galat kompilasi, yang diposisikan pada karakter tempat penguraian berhenti
++         (karakter terakhir untuk kelompok yang tidak ditutup, karakter pertama untuk kurung pembuka
++         yang hilang).
+
+% 2 1 0 0899827b650da0ff0328f1ff1427898e
+
+% 3 1 0 04368a33918c091117a20691cd937d2e
+
+% 0 1 0 0979ffdf99edf3580a4d4a0d84fd4f27
+
+% 1 1 0 18d34c13118a8e981fa898f0e39a1233
+
+@ 0 2 0 0508efcbbf05aafa06406713d5d66f38
++     entry .Reason   kesalahan mana yang ditemukan
++         Case-case-nya, yang field `char`-nya berupa `Char`:
+
+% 0 1 0 1682596b9e5a64c91ea7da6dc8713ea7
+
+% 0 1 0 0c1c263a0de533d10a1161cb385ec376
+
+@ 0 3 0 0eb3d7445acc8af719d14fda8bb910a7
++         column  Kode
++         column  Pesan
++         column  Catatan
+
+% 0 1 0 1a07ec9fd04dcb9b178999df3a420698
+
+@ 0 1 0 1138282f6e981c43141e87f9fe0c2cf7
++         row  `BadOpener(char)`  2  _the expression must start with a bracket, not `char`_  karakter pertamanya bukan `(`, `[`, `{` atau `⟨`
+
+% 0 1 0 0699e79776cdb18d1675ab6675ca6c3e
+
+% 0 1 0 1c7f03cbb20e21d60ecb75a829085dcd
+
+@ 0 2 0 0a40cf17bdadd21212a9b50dda26fc0f
++         row  `MissingBody(char)`  5  _the `char` introducer must be followed by a group_  sebuah `⋱`, `⋯` atau `⋮` tanpa kelompok sesudahnya
++         row  `Unsupported(label)`  6  _the `<label>` element has no ergo representation_  dari `Ergo.serialize`
+
+% 1 1 0 09d3ef1672bf04e7134cab42536c06a4
+
+@ 0 3 0 13f90fce196e7aff08da3063f11a4303
++     entry .communicable   me-render setiap alasan sebagai pesannya
++     entry #reason   kesalahan mana yang ditemukan
++     entry #offset   posisi karakter tempat penguraian berhenti, atau `-1` dari serialisasi
+
+@ 0 2 0 022dc7661792e1f40c94aa0b73453f8f
++ entry .mathmlNamespace   URI namespace MathML, yang ditulis sebagai `xmlns` pada setiap akar `<math>`
++     `http://www.w3.org/1998/Math/MathML`: `Math.attributePairs` selalu menaruhnya paling depan.
+
+@ 0 5 0 1e1bee1ae749bd1f0ec75dd3db5c538a
++ entry .math   nilai `Encodable in Math` apa pun sebagai akar `<math>`, sebagai `value.math`
++     Ekstensi pada setiap tipe yang memiliki instans `Encodable in Math` — bilangan, `Text`,
++     `Q64`/`Q32`, `Complex`, `Vector` dan `Matrix` mosquito, `Quantity` berdimensi, dan node
++     `Mathml` atau `Math` apa pun — yang menghasilkan `Math` hasil pengodean. Instans-instansnya
++     berada di objek pendamping `Math`, sehingga tidak diperlukan impor.
+
+% 2 1 0 0d1e8840e7cd4a2c11b4585ca932540d
+
+% 3 1 0 01ed0b633eb3e96f15a7907a16eaee6f
+
+% 0 1 0 1a2b01cc7c521ceb00b83c4fbbfa9131
+
+% 0 1 0 04607a11b49e1719119857b324d15bed
+
+% 1 1 0 0d5bdba7b401e8490fe0cef3e6400178
+
+@ 0 3 0 1ca11595ab1ec5191b93c7e96df5e6ef
++ entry .mathml   nilai `Encodable in Math` apa pun sebagai satu node MathML tunggal, sebagai `value.mathml`
++     Seperti `math`, lalu diringkas dengan `Mathml.atom` menjadi satu node: satu-satunya node
++     konten, atau sebuah `<mrow>` dari beberapa node. Untuk membangun pohon yang lebih besar
++     dengan tangan dari potongan-potongan yang telah dikodekan.
+
+% 2 1 0 1d724de473f954b41e0a734939cac173
+
+% 3 1 0 01d75e1bf29a2f971d4a8d0ca25fc81b
+
+% 4 1 0 1819e7da0015abd60ccddf0e62e481b8
+
+% 0 1 0 1e13ef5168574d291d63dc7945feb5d0
+
+% 0 1 0 0d2a78ba0769595d02e6412c38778884
+
+% 0 1 0 1c51399fe31432e41dd627b53704cb9b
+
+% 1 1 0 1f4d927d59531434081e9e66b68149ba
+
+@ 0 7 0 1132bf8017c7a84b11c3219c724d935c
++ entry .ergo   interpolator `ergo"…"`: ekspresi Ergo yang diurai saat kode dikompilasi
++     `ergo"(x↗2)"` adalah sebuah `Math`, diurai pada waktu kompilasi, sehingga literal yang cacat
++     menjadi galat kompilasi yang diposisikan pada karakter tempat penguraian berhenti: _the ergo
++     expression could not be parsed because a group was not closed with )_. Substitusi `$` boleh
++     berupa nilai apa pun yang `Encodable in Math` — bilangan, teks, node `Mathml`, `Math` lain,
++     vektor — dan disisipkan sebagai satu atom tunggal, sehingga direktif atau skrip terikat pada
++     keseluruhannya; nilai yang tidak dapat dikodekan menjadi galat kompilasi yang menyebutkan
++     tipenya.
+
+% 2 1 0 1cc677d9c5c5b2971e76729101fa422a
+
+% 3 1 0 164c66f13acedaf11417fd13619166c9
+
+% 0 1 0 097504ab7fdaf3ef12a03ce43a0f5fbe
+
+% 0 1 0 006855c50bf792ac13704f4c2cf8f524
+
+% 0 1 0 0d67af57aec7ff331a667f189153a24a
+
+% 0 1 0 1d53c31ea5bd4f9d1eb76036ef5bf552
+
+% 0 1 0 1710031303e589e80ea72bb35ca66f05
+
+% 1 1 0 12f3f66c1572c2dd1281f4ac33e1bb47
+
+@ 0 2 0 1cfecfdc6caed9670b8794b1dcf5f8ee
++     Notasinya dijelaskan di bawah `Ergo`; given `Interpolable`-nya adalah `Math.interpolable`, di
++     dalam objek pendamping, sehingga `import soundness.*` sudah cukup.
+
+@ 0 3 0 035a035901e05f3110d72a644ebbca3f
++ entry .cell   node `Mathml` atau `Math` yang ditata letak sebagai `Cell`, untuk disusun bersama blok lain
++     `Mathml.Cell.of(node)`, atau untuk sebuah `Math`, tata letak isinya sebagai sebuah baris.
++     `draw` adalah blok yang sama dalam bentuk teks.
+
+@ 0 1 0 17be4b6edd9514a91940721470581b58
++ entry .draw   node `Mathml` atau `Math` sebagai teks monospace dengan karakter box-drawing untuk terminal
+
+% 1 1 0 053f202f5fc43286009de909ba28db7e
+
+% 2 1 0 0b9a89f8e005deb606a1836beaf90f16
+
+% 1 1 0 0e3bcc542e4df8490371466e2b036867
+
+% 0 1 0 1694ccca866148630e43879510e1fc89
+
+% 0 1 0 1b824c51f9b12f92168b841f8fc4385d
+
+% 1 1 0 101f8f511c080aa3113e1d3c6a9d3d4c
+
+@ 0 2 0 08ab3ab7d35b9ece0eeead6074c56f18
++     Beberapa baris yang digabung dengan baris baru, setiap baris sama lebar; `Mathml.Cell`
++     menjelaskan aturan tata letaknya.
+
+@ 0 1 0 1098e68bfad657b31a4a60b77b6c523c
++ entry .internal   implementasi makro di balik interpolator `ergo"…"`
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 6 0 040885e5e02f3a5f10433b8721f7990f
++       Tidak untuk dipakai langsung: objek ini ada agar makro memiliki tempat yang stabil.
++   entry .ergoInterpolator   makro di balik `ergo"…"`: memeriksa literal pada waktu kompilasi dan menyisipkan `Ergo.unsafeInterpolate`
++       Memulihkan bagian-bagian literal, mengubah setiap substitusi menjadi atom `Mathml` melalui
++       `Encodable in Math`-nya (galat kompilasi jika tidak ada), mengurai keseluruhannya dengan
++       atom placeholder agar kesalahan dilaporkan pada posisinya, lalu menghasilkan kode yang
++       mengurai ulang pada waktu eksekusi dengan atom-atom sebenarnya yang dijalin masuk.

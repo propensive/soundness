@@ -1,0 +1,222 @@
+jiku 2 language
+
+@ 0 1 0 1ebf47f094f5f701087954ccc4643d22
++ # Penanganan galat
+
+@ 0 8 0 09c47799c4ecc6f8198164f24185720f
++ Soundness menangani galat secara generik, memisahkan kode yang dapat gagal dari keputusan tentang
++ apa yang harus dilakukan ketika kode itu gagal. Sebuah operasi mendeklarasikan di dalam tipenya
++ galat-galat yang dapat dimunculkannya, dan pemanggil memilih sebuah strategi — melempar, memulihkan
++ dengan nilai bawaan, mengakumulasi beberapa kegagalan, atau memperlakukan kegagalan sebagai hasil
++ yang diperiksa — tanpa operasi itu perlu mengetahui yang mana. Ini membuat kegagalan terlihat di
++ dalam tipe, dengan disiplin checked exception tetapi tanpa kekakuannya, dan memungkinkan kode yang
++ sama yang dapat gagal digunakan secara tidak aman selama membuat prototipe lalu dijadikan aman
++ sepenuhnya kemudian, tanpa penulisan ulang. Galat-galat itu sendiri adalah
++ [nilai imutabel yang ekspresif](expressive-errors.md).
+
+@ 0 1 0 00cb526381e8a5970208492ff7fe95c0
++ ## Pemisahannya
+
+@ 0 2 0 1148fd05eaa8260a1ae1969b39e11fa4
++ Sebuah operasi menyatakan dengan apa ia dapat gagal, di dalam tipe kembaliannya, dan tidak
++ menyatakan apa pun tentang apa yang harus terjadi:
+
+% 2 1 0 12b07fb7d84138a502f616978476d183
+
+% 3 1 0 0242a66c505f41c01c0ae74ebe485269
+
+% 4 1 0 1a23d24b4fa9f07e15e073581e0140be
+
+% 0 1 0 0e3aa5c3f59330cb0eab1ef7d39c1c8a
+
+% 1 1 0 0c488c3dcdb90b9701ca3f5353dab83d
+
+@ 0 2 0 1bbeb3da33e8491101ece20ecbe60e8a
++ Pemanggil menyediakan responsnya, sebagai nilai kontekstual. Body yang sama melayani setiap
++ respons, karena body itu tidak pernah menyebutkan satu pun:
+
+% 2 1 0 0be5cf75ce2f94581603fb39bfb32697
+
+% 3 1 0 175cc363984aa9630857dc2712792028
+
+@ 0 1 0 119f8c4a73adaffb16bd4db551586ea2
++ alternative Melempar
+
+% 1 1 0 13cbea48abfa93bc126fc63d722bbf97
+
+% 0 1 0 121bae0c52ca87eb19284c14bd006e95
+
+@ 0 1 0 0aa3c664bce8306c115d256e17bd8d2e
++ alternative Kembali ke nilai cadangan
+
+% 1 1 0 0f5d4cc5cee9e1b619d4c38605ec877b
+
+% 0 1 0 0349945bb2a673f50e71d95f9aee16ac
+
+@ 0 1 0 0d3e99fe3af1e452123d36bb87212c0b
++ alternative Menangani
+
+% 1 1 0 193cbf8f11327fea018bea41bdb69975
+
+% 0 1 0 04c553896e89e9d31bead2236349d8fd
+
+% 0 1 0 085c67d823f2074b051d5bcd2d4029cd
+
+% 0 1 0 185f50e245cb7f5200e3a271b5a707c6
+
+% 0 1 0 1bb6afcda6024d98027d069a09f7a3ea
+
+@ 0 1 0 1c55fbbcf6318633118756417fe99410
++ alternative Mengakumulasi
+
+% 1 1 0 181226f75334611a06f7fcb33a4368f4
+
+% 0 1 0 1d26d3d14531d80317e7d8bb10909740
+
+% 0 1 0 0b1007d1922153cd1bd3947649ff8b76
+
+% 0 1 0 0a4e58e7078072961e062e5be5cf6531
+
+% 1 1 0 07fb759fa887a1fe0ec1c7c55a3b8f25
+
+% 1 1 0 136d267ff733a60e0f6246170d49df5f
+
+@ 0 2 0 0060a84573d4d9740b15c760bfc42979
++ Tidak ada yang berubah dalam `loadConfiguration` dari satu versi ke versi lainnya. Itulah sifat
++ yang menjadi alasan keberadaan seluruh desain ini.
+
+@ 0 1 0 1f98ed72fc4e7f121f456ff2497dfe5d
++ ## Mengapa bukan alternatifnya
+
+@ 0 3 0 0a2a44f5894369dc0a6e43b810a7a4d7
++ **Unchecked exception** tidak terlihat. Signature tidak mengatakan apa pun tentang apa yang mungkin
++ dilempar, sehingga pemanggil baru mengetahui sebuah kegagalan ketika kegagalan itu terjadi, di
++ produksi, tanpa menulis handler karena tidak ada yang mendorongnya untuk itu.
+
+@ 0 4 0 1fc92b33e4b6f78f0bfbbe9861ae7b34
++ **Checked exception milik Java** terlihat dan kaku. Tipe galat dilekatkan ke setiap signature di
++ sepanjang rantai pemanggilan, sehingga menambahkan mode kegagalan pada fungsi daun mengubah setiap
++ pemanggil di antara fungsi itu dan handler-nya — dan karena kompiler menuntut respons di setiap
++ langkah, tekanannya mengarah ke `catch (Exception e) {}`, yang lebih buruk daripada keduanya.
+
+@ 0 4 0 09d606af659369a71aa0441cea646173
++ **`Either` dan kerabatnya** terlihat dan jujur, tetapi mengubah *bentuk* kode: pemanggilan yang
++ dapat gagal tidak dapat berada di dalam daftar argumen atau string yang diinterpolasi, dan
++ menggabungkan kegagalan dengan asinkronitas berarti menumpuk transformer. Lihat
++ [gaya langsung](direct-style.md) untuk alasan mengapa hal itu lebih penting daripada kelihatannya.
+
+@ 0 3 0 0a6f3fe12601c10b085fbfe886ed8107
++ Pengaturan Soundness mengambil keterlihatan dari tradisi checked exception dan kemampuan memilih
++ respons dari tradisi fungsional, sedangkan bentuk kode biasa tidak diambil dari keduanya.
+
+@ 0 1 0 05e8ca3a7d43a36700a7440504a00302
++ ## Memunculkan, menggagalkan, dan perbedaannya
+
+@ 0 1 0 17327137ae2ea5ac1314cef9190e3686
++ Dua kata kerja, dan perbedaannya itulah yang memungkinkan akumulasi.
+
+@ 0 3 0 12d572857919aa37155d90f7c97d5bf9
++ `abort` menghentikan komputasi: tidak ada nilai untuk melanjutkan. `raise` mencatat galat dan
++ melanjutkan dengan nilai cadangan yang disediakan — itulah yang memungkinkan satu putaran validasi
++ memeriksa setiap field alih-alih berhenti pada yang pertama:
+
+% 2 1 0 15aed330842492b405bf458c4aead22f
+
+% 3 1 0 0127a234a743ac720c3274de67916c9d
+
+% 4 1 0 0985b43bcde9b04214e1c01b2aab79d2
+
+% 0 1 0 1e8c6e8b5643336c0ccfda48fd2cda45
+
+% 0 1 0 1eed1b761c43706a1847f0ab62eddbb1
+
+% 0 1 0 0a14e9f16667637a18acdcbc5b82f0fc
+
+% 0 1 0 08d9b682765e4d240672058e7c7714dd
+
+% 1 1 0 144db4955471f0ce1768ab47ff6729d7
+
+@ 0 3 0 1d6c8609ba894e8912ead6c9d8927482
++ Dengan strategi akumulatif, galat-galat yang dicatat dikumpulkan; dengan strategi yang melempar,
++ galat pertama tetap dilempar. Operasi menyatakan mana dari keduanya yang dimaksudnya, dan strategi
++ menentukan apa yang terjadi padanya.
+
+@ 0 1 0 0b667871655188a006e473e10ead7a8e
++ ## Venture dan guard
+
+@ 0 3 0 08b9cf0aa7c7bfac1d6185f04277b8f5
++ Nilai cadangan terus mengalir, dan kode hilir tidak dapat membedakannya dari nilai sungguhan —
++ pemeriksaan konsistensi yang diberi nilai pengganti memunculkan galat *beruntun* (cascade) yang
++ palsu. `venture` dan `guard` membuat struktur dependensinya eksplisit:
+
+% 2 1 0 04afedfe3bfee5f00097a93833e1d4a0
+
+% 3 1 0 08915d4a2baa22b20f39585d5d0bc46d
+
+% 4 1 0 19778742ef86d702191210d1b3d25fa5
+
+% 0 1 0 0a5a850ca3e5033916ad5e0a00715c5b
+
+% 0 1 0 1a8c71726a457a6d172ea47400ae705b
+
+% 0 1 0 009d5c500a4803f11ff81b6c0a218822
+
+% 0 1 0 14f0d8cb512285870a4d148cc3142eaa
+
+% 0 1 0 01e3b2391a94e06019150aa5233121b4
+
+% 0 1 0 069e893d58e51796066d294472d24a05
+
+% 1 1 0 18d2c2d9dd64d61f0dac11ed25bfbd15
+
+@ 0 8 0 1f122d58106fe8e90c2694f64d6dafe5
++ Sebuah `venture` dievaluasi seketika — galatnya terakumulasi seperti galat lainnya — tetapi
++ mengingat apakah ada sesuatu yang salah. Memaksa venture yang gagal dengan `name()` melompati blok
++ venture atau `guard` yang melingkupinya alih-alih menghasilkan nilai, sehingga pemeriksaan
++ konsistensi di atas tidak pernah berjalan dengan data sampah; dan karena `age` dievaluasi secara
++ eager pada deklarasinya, galatnya tetap dikumpulkan meskipun `name` gagal lebih dulu. `guard`
++ menjalankan bloknya hanya jika belum ada galat yang tercatat sejauh ini. Dengan strategi
++ fail-fast, kedua konstruksi itu lenyap: galat lolos tepat di venture itu sendiri, dan `guard`
++ adalah identitas — body yang sama melayani setiap strategi, dan itulah intinya.
+
+@ 0 1 0 0aeb6504ccf475fa1e2ea62598379d14
++ ## Menjadikan respons total
+
+@ 0 4 0 1f517356c1ad56ae1b0d3dc2154b0187
++ `safely` dan `unsafely` adalah dua pintu darurat, dan keduanya sengaja dibuat mencolok.
++ `unsafely` melepaskan kewajiban tanpa menanganinya — sah di batas sebuah program, atau dalam tes
++ yang telah memastikan nilainya baik-baik saja, dan merupakan penanda yang dapat dicari untuk
++ tempat-tempat di mana jaminannya berhenti.
+
+@ 0 3 0 1a1ba41144fa6ce10575029dcd7b6d58
++ Perkembangan yang dimaksudkan adalah bahwa sebuah prototipe menggunakan `throwUnsafely` di
++ seluruhnya, dan tempat-tempat yang penting dikonversi menjadi penanganan sungguhan seiring program
++ dimantapkan — tanpa perubahan pada kode yang dapat gagal itu sendiri, karena kode itu tidak pernah
++ bergantung pada strategi mana yang ada dalam cakupan.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Apa biayanya
+
+@ 0 5 0 1161acb6ba22c5f50c4069f97ba4c5a9
++ **Sebuah kapabilitas harus berada dalam cakupan.** Metode yang memanggil kode yang dapat gagal
++ harus menangani kegagalannya atau mendeklarasikan bahwa ia juga dapat gagal. Perambatan itu adalah
++ mekanisme yang bekerja dengan benar, tetapi artinya menambahkan mode kegagalan pada fungsi yang
++ banyak digunakan memang menyentuh fungsi-fungsi yang memanggilnya — biaya yang sama dengan checked
++ exception, tanpa kekakuan karena tidak dapat memilih responsnya.
+
+@ 0 4 0 197a43a6da1094ad04fc3e08c97fda91
++ **Inferensi memiliki lebih banyak pekerjaan.** Klausa `raises` dikomposisikan melalui mesin
++ tingkat tipe, dan ketika kompiler tidak dapat menentukan tipe galat mana yang dimaksud, pesannya
++ berbicara tentang pencarian implisit, bukan tentang galatnya. Mengimpor `explainMissingContext`
++ mengubahnya menjadi diagnosis yang menyebutkan impor strategi yang akan memenuhinya.
+
+@ 0 4 0 055ebc2b3f7bb9781cb363831a64f859
++ **Ada kosakata yang harus dipelajari.** `raise`, `abort`, `safely`, `unsafely`, `recover`,
++ `mitigate`, `accrue`, `capture`, `attempt`, `venture`, `guard` — sebelas kata, sedangkan
++ `try`/`catch` hanya dua. Masing-masing layak mendapat tempatnya, tetapi kurva belajarnya nyata dan
++ terkonsentrasi di awal.
+
+@ 0 3 0 1573b921d2e65c811b84e65ac5212c4e
++ Lihat [galat yang ekspresif](expressive-errors.md) untuk apa yang dibawa sebuah nilai galat, dan
++ [signature jujur](honest-signatures.md) untuk prinsip yang lebih luas bahwa sebuah signature
++ menyatakan persyaratannya yang sebenarnya.

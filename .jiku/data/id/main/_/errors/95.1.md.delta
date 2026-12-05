@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 3 0 0737fc2d0fa89b8a0de0bf00a67c58f7
++ Profanity melempar galat ini ketika pengguna menekan tombol pembatal interaksi (misalnya `Esc`)
++ pada prompt yang memerlukan pilihan.

@@ -1,0 +1,88 @@
+jiku 2 language
+
+% 8 1 0 0ec4c424115585bf0e021278f8888d98
+
+% 9 1 0 0a029f56a17c4bc811326f626ce4ede2
+
+% 11 1 0 13c23b6ffd1c8f5b0cd76703a9ff9b7c
+
+% 12 1 0 107207afa0c8bf34043e49ce37ca7a86
+
+% 14 1 0 09e99ceb466810141dc055d90dff4fcc
+
+% 0 1 0 0d3521f7ce74ec2d0812d9d92f42d70a
+
+@ 0 2 0 063de80885638ad60115bc802435e0d0
++     Hasil `send` adalah tipe `Result` milik kurir itu sendiri: kurir ini mengembalikan `Text`,
++     dan kurir lain dapat mengembalikan tanda terima dari layanan pengirimannya, atau `Unit`.
+
+@ 0 4 0 0d32317e41836fc6163c2c0de72d58b2
++     Pustaka ini memiliki satu source set, `caduceus.core`: `Email`, `Envelope`, `Sender`,
++     `Courier`, typeclass `Sendable` dan `Attachable`, serta ekstensi `send`, semuanya diekspor
++     ke payung `soundness`. Pustaka ini tidak menyediakan kurir: sebuah program memasoknya,
++     sebagai given, untuk layanan pengiriman yang dipakainya.
+
+% 8 1 0 1b3ffe6b745e9afc0a6248284affc56d
+
+% 9 1 0 1e0ec447156d0b19056e0c9a8b6f6365
+
+% 11 1 0 0bad61e08ada69a20a404015f440f173
+
+% 12 1 0 0ae8d555d6e52d480b6bb06ec5e7a5cc
+
+% 14 1 0 133b9e628ffe12db17fc4f8d99a98800
+
+@ 0 2 0 14fdd37241415eae06a96ccf896233db
++     Tipe hasilnya adalah `Result` milik kurir, dan melaporkan kegagalan adalah urusan kurir:
++     kurir yang tidak dapat mengirimkan email boleh memunculkan `Courier.Error`.
+
+@ 0 5 0 1e83626dddf89c8713716c5daa61d067
++     entry .apply   body teks, atau alternatif teks dan HTML: `Email.Body(text, html)`
++     entry #html   versi HTML, atau `Unset` untuk body yang hanya berisi teks
++     entry #text   versi teks, atau `Unset` untuk body yang hanya berisi HTML
++     entry #contentType   `text/plain`, `text/html` atau `multipart/alternative`, menurut versi yang dimiliki body
++   entry .Inline   konten yang dirujuk dari body HTML melalui content ID-nya, seperti gambar yang disematkan
+
+@ 0 6 0 1348ca02caf0ae2311be1d15d0d52a83
++         Bagian inline memiliki content ID, `cid`, yang dirujuk oleh HTML sebagai `cid:…`, tipe
++         media, dan body. Kehadirannya membuat konten menjadi `multipart/related`.
++     entry #cid   content ID yang dirujuk oleh HTML
++     entry #contentType   tipe media konten inline
++     entry #body   konten inline-nya
++   entry .Content   body beserta konten inline yang dirujuknya
+
+@ 0 18 0 12671497e1fec5a70ab71157ab852a85
++     entry #body   body teks atau HTML
++     entry #inlines   bagian-bagian inline yang dirujuk oleh body
++     entry #contentType   `multipart/related` jika ada bagian inline, dan selain itu tipe milik body
++   entry .Message   konten email beserta lampirannya
++     entry #content   body dan bagian-bagian inline-nya
++     entry #attachments   berkas-berkas yang dilampirkan, secara berurutan
++     entry #contentType   `multipart/mixed` jika ada lampiran, dan selain itu tipe milik konten
++   entry #headers   header tambahan, berdasarkan nama
++   entry #message   body, konten inline, dan lampiran
++   entry #Self   tipe dokumenter, yaitu `Email` itu sendiri
++   entry #Metadata   metadata dokumen email: sebuah `Envelope`
++   entry #html   versi HTML dari body, atau `Unset` jika tidak ada
++   entry #text   versi teks dari body, atau `Unset` jika tidak ada
++   entry #inlines   bagian-bagian inline dari konten
++   entry #attachments   berkas-berkas yang dilampirkan, dalam urutan saat dilampirkan
++   entry #attach   email dengan satu lampiran ditambahkan di akhir
++       Menerima nilai `Attachable` apa pun: sebuah `Asset`, atau apa pun yang memiliki nama, tipe
++       media, dan stream byte. Email bersifat imutabel, sehingga `attach` mengembalikan email
++       baru.
+
+@ 0 3 0 07b4baf79f3bddd21c4bc0fa40db7055
++       Sebuah `Courier` mengirimkan `Document[Email]` — email beserta `Envelope`-nya — dan
++       mengembalikan `Result` pilihannya sendiri. Tidak ada yang disediakan; sebuah layanan
++       pengiriman dipasang dengan mengimplementasikan satu metode ini:
+
+@ 0 7 0 14ec814b33b8694b0d3e507e91125d33
++         Galat `↯/s.107.1`: _unable to send email from `from` to `to` with subject `subject`_.
++         Memunculkannya adalah urusan kurir, untuk kegagalan koneksi ke layanannya atau respons
++         yang tidak dapat dibacanya. Galat ini menyebutkan satu penerima, misalnya yang pertama
++         dari `to` dalam amplop.
++     entry #from   alamat pengirim
++     entry #to   alamat penerima utama pertama
++     entry #subject   subjek email
++   entry #send   mengirimkan email beserta amplopnya, dan mengembalikan `Result` milik kurir

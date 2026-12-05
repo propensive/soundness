@@ -1,0 +1,32 @@
+jiku 2 language
+
+@ 0 17 0 00e5f700f5864e911ea5f726341922cd
++ column  Kriteria
++ column  Butir
++ row  `proscenium.compat` kosong  `core-2`
++ row  Tidak ada berkas di luar proscenium yang mengimpor `scala.collection`  `core-3`
++ row  Tidak ada lagi jalan keluar `caps.unsafe` di `lib/`  `safety-4`
++ row  Manifes platform ditegakkan di CI, pengecualiannya membawa alasan, dan sebuah APK Android dibangun dan ditandatangani di CI  `plat-1`, `plat-2`, `plat-3`
++ row  `etc/api-reduction-candidates.md` tidak ada lagi  `api-5`
++ row  Setiap tipe galat memiliki kode bolt dan halaman dokumentasi, yang diperiksa di CI  `doc-1`
++ row  Setiap modul yang dipublikasikan dicakup oleh sebuah topik `doc/work/soundness/modules/`  `doc-4`
++ row  Dokumentasi API dihasilkan dan dipublikasikan untuk setiap komponen  `doc-5`
++ row  `fury build` membangun Soundness itu sendiri, dengan atestasi yang sama dengan build Mill  `tool-4`
++ row  fume menjalankan seluruh suite tes, dan tidak ada suite yang dinonaktifkan  `tool-2`
++ row  Sesi editor LSP yang terskrip lolos di CI  `tool-3`
++ row  Setiap perubahan yang merusak dalam sepuluh rilis berturut-turut terakhir dikirim bersama instruksi migrasi yang dapat dijalankan agen  `dist-2`
++ row  Setiap rilis dipublikasikan sebagai berkas LIRA beratestasi  `dist-7`
++ row  JOSE, TOML, dan WebAuthn sudah dikirim  `brd-1`, `brd-2`, `brd-3`
++ row  Sebuah agen, hanya dengan mengikuti dokumentasi di `doc/`, membawa proyek baru dari nol menjadi aplikasi web JVM-dan-JavaScript yang sudah dites dan di-deploy hanya dengan perkakas ekosistem, dan panduan langkah demi langkah ini dijalankan dan dicatat di CI  `doc-8`
+
+@ 0 10 0 0dd4e95027ea72261a6dd2c1c524be09
++ - Identifier butir adalah jangkar yang stabil; kutiplah identifier itu (`core-3`, `dist-2`)
++   alih-alih menggambarkan pekerjaan dalam prosa.
++ - Verifikasi setiap klaim kemajuan dengan menjalankan perintah `Done when:` milik butir itu; jangan
++   pernah memercayai prosa atau ingatan di atas output perintah itu. Ukur ulang garis dasar sebelum
++   mengandalkannya dan laporkan pergeserannya.
++ - Baca [`status.tel`](status.tel) untuk status terkini; perbarui berkas itu dalam commit yang sama
++   dengan pekerjaan yang dijelaskannya.
++ - Ketika sebuah butir peta jalan mengubah API publik, ikuti konvensi instruksi migrasi yang
++   didefinisikan oleh `dist-2` di `doc/work/standards/migration.md` — konvensi itulah yang membuat "API berubah dengan
++   bebas" dan "kode tetap berfungsi" dapat berjalan bersama.

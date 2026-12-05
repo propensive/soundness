@@ -1,0 +1,160 @@
+jiku 2 language
+
+@ 0 1 0 1ec603b4c009ad6c0b820afa5985a451
++ # Pemeriksaan capture
+
+@ 0 5 0 1a4af1972ab96dd91d21a3beaed99770
++ Soundness menggunakan pemeriksaan capture milik Scala untuk memperkuat jaminan yang sudah
++ diungkapkan oleh [kapabilitas bercakupan](delimited-scopes.md)-nya. Pemeriksaan capture melacak
++ kapabilitas mana yang menjadi tumpuan sebuah nilai, sehingga kompiler dapat membuktikan bahwa
++ sebuah sumber daya, handler galat, atau konteks konkurensi tidak lolos keluar dari blok yang
++ membentuknya. Apa yang dinyatakan oleh cakupan melalui struktur, ditegakkan oleh pemeriksaan
++ capture melalui tipe.
+
+@ 0 2 0 191d93ac3c38cba11fa1bb14aaa56518
++ Yang menjadi mustahil adalah keluarga bug pelolosan yang tidak dapat dihentikan oleh cakupan
++ saja — masing-masing berupa nilai yang menyelundupkan kapabilitas yang sudah mati keluar dari
++ bloknya:
+
+% 2 1 0 0e949f74aefc607d01a582ebb86c1fcc
+
+% 3 1 0 0602cc2f4ebfcb0c0c0f11802bbaf3a0
+
+% 4 1 0 07563ccc2c56dbda0f27e98908ead537
+
+% 0 1 0 174f3aa2fbd61afa0d003d618cd1feb9
+
+% 0 1 0 02279e19d37c1c41190b1cd223689e5c
+
+% 0 1 0 1f39cfc5bf5a4f7119ff88659876dba4
+
+% 0 1 0 1dc9835d775f0cc30812caab2b940c85
+
+% 0 1 0 0d4959e40d67cc0c042a3dd4d3ac88a9
+
+% 0 1 0 1a852a3203de96031c01eac9eb135f6b
+
+% 0 1 0 1dd155deee7e04520e6abd1ad539bca1
+
+% 0 1 0 0b2800afe3b094ad104dcb7200a2d807
+
+% 0 1 0 0f627cd31a91080311e777504fda1d73
+
+% 1 1 0 1e0df54e6b038f82143fc957136782d9
+
+@ 0 2 0 07495102508fa60408d681abc8ae484a
++ Dengan pemeriksaan capture, masing-masing merupakan galat kompilasi, karena setiap nilai
++ menangkap kapabilitas yang tidak boleh hidup lebih lama daripada cakupannya. Perbaikan yang
++ dipaksakan kompiler adalah perbaikan yang benar:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 6 0 0dfce39898444daa01b904d5694147f5
++ column  Nilai yang lolos
++ column  Menangkap
++ column  Perbaikannya
++ row  stream lazy  handle yang terbuka  konsumsi stream tersebut di dalam blok
++ row  closure  `Tactic`  jalankan kode yang dapat gagal di tempat handler-nya berada
++ row  tugas  `Monitor`  tunggu tugas tersebut di bawah supervisor-nya
+
+% 1 1 0 01d1537675720ad011ec2d0e056c4b7e
+
+@ 0 5 0 191b65bd47c0580c07fbba5b2ee1b959
++ Jaminannya berjalan lebih dalam daripada yang dapat dicapai kedisiplinan: kemalasan evaluasi
++ (laziness), closure, dan konkurensi justru merupakan fitur yang mengalahkan penalaran kasatmata
++ tentang masa hidup, karena fitur-fitur itu memisahkan *kapan* kode berjalan dari *di mana* kode
++ itu ditulis. Pemeriksaan capture menyatukannya kembali — cakupan kapabilitas ikut berpindah di
++ dalam tipe, sehingga pelolosan mustahil ditulis, bukan sekadar tidak dianjurkan untuk dicoba.
+
+@ 0 1 0 0dc12f9e6600044719df5f8af9b17362
++ ## Pemeriksaan separasi
+
+@ 0 3 0 01184c8f50c5d9cf1ace3d0d488420f0
++ Pemeriksaan capture menjawab "bolehkah nilai ini hidup lebih lama daripada cakupan itu?".
++ Pendampingnya, pemeriksaan *separasi*, menjawab pertanyaan kedua: "bolehkah dua referensi ke
++ nilai ini ada pada saat yang sama?"
+
+@ 0 4 0 0ae04412547ba63b1fd8876408ff1bc5
++ Sebagian sumber daya aman untuk dibagi dan sebagian tidak. Sebuah `Stream` dalam kernel
++ streaming mengekspos jendela mutabel ke dalam sebuah buffer tanpa menyalinnya, dan itulah yang
++ membuat kernel tersebut cepat — dan hal itu hanya sound jika tepat satu konsumen yang membacanya.
++ Dua alias masing-masing akan mengonsumsi byte yang diharapkan oleh yang lain.
+
+@ 0 1 0 0d917dacbaf7005b0284eb6e3a0a1a34
++ Jadi `Stream` adalah kapabilitas *eksklusif*, dan membuat alias untuknya tidak dapat dikompilasi:
+
+% 2 1 0 03dbbd8d142b264208ad27062ec63eae
+
+% 3 1 0 17f56a3760c0f035139f76c515bd4ae4
+
+% 4 1 0 1797f361dd0c472213a40fcb922c11ce
+
+% 0 1 0 100c9b81efd376d50bcec948e06367ec
+
+% 0 1 0 17581f0eb62f6fab167ed01f3bace403
+
+% 1 1 0 0040b825e65d81ee1d42de0d2dde0f3a
+
+@ 0 4 0 01f34c38e9c594f41e5bdafa6a8be6ae
++ Modul-modul yang bergantung pada hal ini — kernel itu sendiri dan konsumen langsungnya —
++ dikompilasi dengan pemeriksaan separasi diaktifkan, sehingga jaminannya diperiksa, bukan sekadar
++ didokumentasikan. Inilah yang memungkinkan desain zero-copy ditawarkan sebagai API biasa, alih-alih
++ sebagai API tidak aman yang disertai peringatan.
+
+@ 0 1 0 0b1ebd96643c123e07f2f1d9b6637815
++ ## Apa yang diminta kompiler dari Anda
+
+@ 0 2 0 136322f37f253c370d1e16a417acb5aa
++ Inilah bagian jujur dari dokumen ini. Pemeriksaan capture tidak gratis, dan biayanya ditanggung
++ oleh orang yang menulis kode, bukan orang yang membacanya.
+
+@ 0 5 0 198da3a89387c2fc0477ea250fba8b05
++ **Anotasi muncul di dalam signature.** Metode yang mengembalikan nilai yang menangkap sesuatu
++ menyatakannya — `(Stream[Data] over Credit)^` — dan parameter yang akan dikonsumsi, bukan
++ dipinjam, ditandai `consume`. Ini adalah sintaksis sungguhan yang harus dipelajari pembaca, dan
++ semuanya merambat: signature yang mengembalikan nilai yang menangkap memaksa signature
++ pemanggilnya untuk mengakuinya.
+
+@ 0 4 0 0ad7131d9e4edb420a2eb2c0a72c002d
++ **Galatnya sulit.** Pelanggaran capture dilaporkan dalam istilah capture set dan terkadang
++ variabel skolem, yang jauh dari "stream ini akan hidup lebih lama daripada berkasnya". Membaca
++ galat semacam itu dengan lancar membutuhkan latihan, dan latihan itu tidak dapat dialihkan dari
++ Scala biasa.
+
+@ 0 5 0 12ccb5c51e98ae8c110d97f58dc24b82
++ **Fitur ini masih terus matang.** Pemeriksaan capture adalah fitur kompiler yang berkelas riset,
++ dan Soundness menggunakan fork dengan perbaikan yang belum masuk ke upstream. Beberapa idiom yang
++ seharusnya berfungsi belum berfungsi — port zlib yang banyak menggunakan alias di modul kompresi
++ dikompilasi dengan pemeriksaan capture tetapi tanpa pemeriksaan separasi, karena aturan yang lebih
++ ketat menolak port setia dari kode yang sebenarnya benar.
+
+@ 0 5 0 1be9382b0b8f0aec0f4a99e89a726b1f
++ **Beberapa pintu darurat masih ada.** `caps.unsafe.unsafeAssumePure` dan
++ `@caps.unsafe.untrackedCaptures` ada untuk tempat-tempat di mana pemeriksa belum dapat melihat
++ apa yang dapat dibuktikan penulisnya. Setiap penggunaannya adalah lubang kecil dalam jaminan, dan
++ masing-masing diberi komentar berisi argumen mengapa penggunaan itu sound — yang merupakan cara
++ yang benar untuk memperlakukan hal semacam itu, tetapi tidak sama dengan tidak membutuhkannya.
+
+@ 0 1 0 1d86f26103aa06bf0a7b45e944a43fc1
++ ## Mengapa biayanya sepadan
+
+@ 0 2 0 0901d0ef0b2fd2a614a9341c21cb878c
++ Karena alternatifnya bukanlah "tanpa biaya", melainkan "biaya yang sama, dibayar belakangan dan
++ oleh orang lain".
+
+@ 0 6 0 036252fc0d6e7f681f72b07f1287e367
++ Stream yang dibaca setelah berkasnya ditutup adalah bug yang muncul secara sporadis, di bawah
++ beban, dengan stack trace yang menunjuk ke pembacaan, bukan ke pelolosannya. Closure yang
++ memunculkan galat tanpa handler dalam cakupan akan gagal di tempat pemanggilan yang jauh dari
++ tempat closure itu dibuat. Ini termasuk golongan bug yang paling sulit didiagnosis, justru karena
++ penyebab dan gejalanya dipisahkan oleh mekanisme yang sama persis — laziness, closure, konkurensi
++ — yang memang hendak dilacak oleh pemeriksaan capture.
+
+@ 0 2 0 0d150909ae0bb39f0c92374a50a7744d
++ Keluhan kompiler datang lebih awal, bersifat lokal, dan menyangkut kesalahan yang sebenarnya. Itu
++ pertukaran yang lebih baik daripada kelihatannya.
+
+@ 0 3 0 1c65ab24f2b259c805bdaa9acb73d9a2
++ Lihat [cakupan terbatas](delimited-scopes.md) untuk struktur yang ditegakkan hal ini, dan
++ [galat yang ekspresif](expressive-errors.md) untuk alasan mengapa galat harus murni — `throw`
++ merupakan satu-satunya saluran yang tidak dapat dilihat oleh analisis ini.

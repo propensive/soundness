@@ -1,0 +1,2711 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 18dbedbffd0608e41131c56a64aade5b
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 09bb07969539992115f498a5ac10ee09
++ info   kernel streaming: kursor untuk parser, endpoint pull dan push, duct, produsen, dan kebijakan buffering
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 9 0 00df25393621e96d046476702bd5a409
++     _Zephyrine_ adalah lapisan tempat setiap parser dan serializer Soundness berpijak. Ia
++     menyediakan tiga hal: sebuah **`Cursor`**, tampilan satu-elemen-demi-satu yang dipakai
++     parser untuk membaca, di atas satu buffer bersambung yang diisi ulang dari sumbernya
++     bagaimanapun sumber itu dipecah menjadi chunk; **kernel streaming** — `Stream` adalah
++     endpoint pull, `Intake` endpoint push, `Duct` transformasi sinkron yang dapat dipasang
++     pada keduanya, dan `Conduit` satu-satunya tempat data berpindah antar-thread — dengan
++     permintaan (`Credit`) sebagai pesan backpressure; dan sebuah **`Producer`**, sink tempat
++     serializer menulis, yang digerakkan oleh kode penulisan yang sama baik secara sinkron
++     (`Producer.collect`) maupun sebagai stream blok (`Producer.apply`, `Producer.sink`,
++     `Producer.utf8`).
+
+@ 0 8 0 0e1f5334f58691850281c77e5c0beed8
++     Pustaka-pustaka format mengurai di atas sebuah `Cursor`: parser JSON jacinta, parser TEL
++     stratiform, parser Protobuf locomotion, parser CBOR breviloquence, xylophone, ypsiloid
++     dan honeycomb masing-masing memperluas `Cursor.Snapshot`, menyimpan buffer kursor, posisi
++     baca, dan ujung tulisnya di field mereka sendiri untuk loop panas yang tinggal di
++     register, lalu menyinkronkannya kembali ke kursor pada setiap pengisian ulang, mark, dan
++     galat. Parser protokol (parser kepala permintaan milik telekinesis) memakai kursor secara
++     langsung, melalui `peek`, `expect`, `seek`, `hold`, `mark` dan `grab`. Di sisi penulisan,
++     format-format yang sama itu menampilkan melalui `Producer[Text]` atau `Producer[Data]`,
++     sehingga `show`, `emit` dan `lend` berbagi satu penulis.
+
+% 2 1 0 0f80be650e46d8ac00e141a266e1d8b6
+
+% 3 1 0 1ed13503f06ab03d070bc2101881a854
+
+% 0 1 0 1a361e006e56d2a017a44f7643e1c822
+
+% 0 1 0 0bcca23d01aba20200e1ef0cfd962dec
+
+% 0 1 0 1b41216440506a06118b0d1053185fcc
+
+% 0 1 0 061d1a993b1606d905d93e750ea6ab13
+
+% 0 1 0 0d4c8c83be44b6c30388cb707ef5e5de
+
+% 0 1 0 0b6385aad408743f1681326d939b8235
+
+% 0 1 0 11c38e6a2dd6133112472d5948d2ddce
+
+% 0 1 0 0b3a2051513e306915f98cd2d62abe6b
+
+% 1 1 0 101712720c2fc0460c7a4de45607bbae
+
+@ 0 9 0 0268b620fec4c8bf0d260ec1f343a1a7
++     Sebuah `Cursor` dibangun di atas nilai utuh (`Cursor(data)`, tanpa salinan untuk `Data`),
++     sebuah `Iterator` berisi chunk, sebuah `Chain` berisi chunk, sebuah `Stream`, atau thunk
++     pemuat, dan medianya adalah apa pun yang `Addressable`: `Data` (kursor byte), `Text`
++     (kursor karakter) atau array rekaman yang beku. **Bahaya lookahead yang memblokir**
++     berlaku bagi setiap parser pada koneksi yang hidup: `more`, `finished`, `peek` dan
++     `next()` mengisi ulang dari sumber begitu buffer habis, dan pengisian ulang memblokir
++     sampai sumber menghasilkan sesuatu; parser yang berhenti pada batas pesan tanpa akhir
++     stream di antara pesan-pesan harus mengonsumsi pemisah terakhir dengan `peek` (atau
++     `expect`) lalu `advance()`, yang tidak pernah mengisi ulang, dan membatasi pembacaannya
++     dengan `available`, `take` atau panjang yang eksplisit.
+
+@ 0 6 0 0ad07e99bc0a85801099a9ea8d210990
++     Stream disusun pada thread konsumen tanpa antrean: `stream.via(stage)` memasang nilai apa
++     pun yang memiliki instans `Ductile` (sebuah `Charset`, `Codepage`, skema kompresi, atau
++     mode cipher), dan sebuah terminal — `memoize`, `drain`, `gather`, `chunks`, `records` —
++     menguras lalu menutupnya. `Stream` adalah kapabilitas eksklusif: ia dibaca sekali oleh
++     satu pemilik, dan modul-modul yang memakainya dikompilasi dengan pemeriksaan capture dan
++     pemeriksaan separasi, sehingga membuat alias stream atau membacanya setelah operasi yang
++     mengonsumsinya adalah galat kompilasi.
+
+% 2 1 0 1b7dbbd35afd48db00eca600ed9d7545
+
+% 3 1 0 029b5ab2fcd24a9e047bdfb400aab76e
+
+% 4 1 0 034690b84adb4c4c08c5427c009a93e7
+
+% 0 1 0 0b1e22680a708fa418dc46e682b2353f
+
+% 0 1 0 0fa7d1ff594903310b01de83c23aa37e
+
+% 0 1 0 1898f01a23411eee051dbf8517cf14ae
+
+% 0 1 0 11215e13a8ca98f71ec999d65bf577c9
+
+% 1 1 0 17c6de075f876b340a413706b1dce7b7
+
+@ 0 3 0 0f0a38f1033cc4971f105366098ff8e3
++     Setiap tahap menentukan ukuran buffer-nya melalui given `Buffering` dalam cakupan
++     (`Buffering.standard` kecuali ada yang lain disediakan): 4096 byte, 2048 karakter atau 256
++     rekaman per blok staging, enam belas blok staging per transfer asinkron, dan kedalaman
++     conduit enam belas.
+
+@ 0 8 0 1638e9e6f784cddb19d79650dadb4fb5
++     Pustaka ini adalah satu komponen, `zephyrine.core`, untuk JVM, Scala.js dan Scala Native,
++     dengan pembacaan word SWAR di balik `Words.load` yang disediakan per platform: `core-jvm`
++     membaca word melalui `VarHandle` array byte, `core-portable` melalui geser-dan-or. Semua
++     yang ada dalam daftar ekspor berada di payung `soundness`, dan paket pilihan `lineation`
++     dan `parsing` bergabung dengan paket milik payung sendiri. `Region` dan `Slate` sengaja
++     *tidak* diekspor (ekstensi inline bertipe dependen mereka tidak bertahan melalui penerus
++     ekspor), begitu pula bagian internal kernel `Utf8`, `Words`, `WordLoad`, `Blockpool`,
++     `Handoff` dan `Freelist`: semua ini dijangkau sebagai `zephyrine.Region`,
++     `zephyrine.Utf8` dan seterusnya.
+
+@ 0 5 0 18c457fa3a6c6b37150cf8216c3d56ab
++     Given yang diimpor berdasarkan nama, karena `import soundness.*` tidak mengimpor satu pun
++     darinya: `Lineation` yang melacak baris dan kolom (`import lineation.linefeedChar` atau
++     `linefeedByte`; bawaan objek pendamping `Lineation.untrackedChars`/`untrackedData` tidak
++     melacak apa pun), dan `import parsing.trackPositions`, yang membuat parser yang sadar
++     posisi mencatat posisi sumber untuk `locate`.
+
+@ 0 8 0 12c3395bc766b2771b73e158db46d06b
++     Disiplin pengindeksan: buffer sebuah `Cursor` dibaca melalui `lend`, yang meminjamkan
++     sebuah `Region` dengan `Interval in region.type` ber-brand sehingga setiap indeks yang dapat
++     dibentuk konsumen berada dalam jangkauan, atau — untuk loop panas tepercaya yang
++     menyalin keadaan buffer ke dalam field — melalui tiga serangkai
++     `unsafeBuffer`/`unsafePos`/`unsafeWriteEnd` di balik token `Unsafe`, yang referensinya
++     hanya valid sampai operasi berikutnya yang dapat mengisi ulang, memadatkan, atau
++     memperbesar buffer. Pembacaan `readUnchecked` dan `charAt` di dalam kernel masing-masing
++     dibenarkan oleh komentar yang menamai invarian yang menjaga indeks tetap dalam
++     jangkauan; kode konsumen sebaiknya mengutamakan kombinator ber-brand.
+
+% 0 1 0 153247f8b348ebd40e705f58039e9471
+
+% 0 1 0 1726f3cf462785a00f14ad44bc115d1e
+
+% 0 1 0 0a7dc94a9bd824db1aa26e7cc17841dd
+
+% 0 1 0 10fdcd9d80aa2ed3020efe4ad0a8404b
+
+% 0 1 0 0bc492e6ab3c47c20a2e976c24e82bee
+
+% 0 1 0 091e05a08d5d57fa1d1abf41a15c5c71
+
+% 0 1 0 002a6679fa9b5dbf08b628e42b43f3ce
+
+@ 0 1 0 127c1d5291f2714503c3467c2cfec076
++ entry .Cursor   posisi di atas urutan byte, karakter, atau rekaman yang di-buffer, yang diisi ulang dari sumbernya seiring maju
+
+% 1 1 0 0040035dcff8e09c03082b7e76fb8628
+
+@ 0 7 0 0673ff06876ab7dd1442e6451071d53e
++       Sebuah `Cursor[data, cap]` membaca satu elemen pada satu waktu dari satu buffer
++       bersambung, yang diisinya ulang dari sumbernya ketika posisi baca melewati ujungnya —
++       sehingga parser melihat satu deret elemen yang tak terputus bagaimanapun sumbernya
++       dipecah menjadi chunk. `data` adalah medianya (`Data`, `Text`, atau `Array[record]^{}`
++       yang beku) dan `cap^` adalah set capture dari pemuatnya: `{}` untuk kursor di atas
++       sebuah nilai, iterator, chain, atau stream, atau kapabilitas-kapabilitas yang diambil
++       pemuat streaming, sehingga kursor di atas pemuat yang membaca berkas tidak dapat keluar
++       dari cakupan berkas itu.
+
+@ 0 6 0 12e070a41e5913ba1a6407b649e0c430
++       Kursor adalah kapabilitas yang berkeadaan: referensi `Cursor` polos hanya boleh
++       menanyakan `position`, `line`, `column` dan `available`, sedangkan `Cursor[…]^` eksklusif
++       yang dikembalikan oleh factory dibutuhkan untuk setiap metode navigasi (`advance`,
++       `next`, `more`, `seek`, `hold`, `mark`, `cue`, `take`…). Ia `caps.Mutable`, sehingga
++       konsumen boleh memegangnya di dalam field (seperti yang dilakukan parser ber-pool);
++       kursor yang dibangun di atas iterator atau stream paling baik dipakai secara inline,
++       sebagai argumen `consume`, alih-alih diikat lalu dipakai ulang.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 02d60e86e434af1a01b6b31bd404094c
++         label Kursor di atas dua chunk teks
+
+% 1 1 0 1eee380d333c907b0b7c4ffb90d86de4
+
+% 2 1 0 1198519f745b1d141bb1c0ee3a8f04a4
+
+% 4 1 0 09f175e27742be040b22c99efbe0b6af
+
+% 0 1 0 1fb976375fbe706c019d3dc38286852b
+
+% 1 1 0 06629bbd6a2cd2ad03a36308ee7de194
+
+@ 0 1 0 136f0c51afbd1f881159704368e0fa57
++         label Maju sampai pemisah, sambil mewujudkan kuncinya
+
+% 1 1 0 0e0a680150b0671f0338c6b2f27b865f
+
+% 2 1 0 18fbe4006ea7e7db0640636e84505fc6
+
+% 4 1 0 02b1cefc679a12381caa27e2acf9dc14
+
+% 6 1 0 1e4353086b79a20010b7153a92d60aab
+
+% 7 1 0 0fad1fda4c6c9b3c1777c33b6f5ff936
+
+% 8 1 0 067d46182ced17ac1742c37e2c581ed0
+
+% 9 1 0 1714ca0bee3581d106705ebd6c0de8d2
+
+% 1 1 0 1cc5a40788a937511420f0706ce92370
+
+@ 0 1 0 0570a98e949f59aa1b7faddb6280c298
++         label Ambil snapshot, lihat ke depan, lalu pulihkan
+
+% 1 1 0 1c1e892fdb28e09518ce0c13abf0aadd
+
+% 2 1 0 114492c6be3eb70502318985b1a0e9c3
+
+% 4 1 0 1f0a7f5df0af92de0c4c4f4d898248e0
+
+% 6 1 0 18d5fc49a088138602149710a20220ff
+
+% 7 1 0 14028cd2c20d13a009d2ff5922eb0044
+
+% 8 1 0 049eeaf61424c9c30a79f9a460d6aa26
+
+% 9 1 0 15c1188fbcfae9540740de3045b164bd
+
+% 11 1 0 0c1084d4073b23fb09d8e101ce56b67d
+
+% 0 1 0 1c96db370f86f81a1eb2baba343f6440
+
+% 1 1 0 1b97c1e937eeb34618b0f25f891c7238
+
+@ 0 1 0 06d7a061eb6b7635176d849fd8982d27
++         label Konsumsi pemisah dan nilainya, melintasi batas chunk
+
+% 1 1 0 15999a96f54097f80708d5038c79b74f
+
+% 2 1 0 0abaf8246e1922e717f8591cb5bc2d69
+
+% 4 1 0 149e9d09d0470f3a0404848511607e4e
+
+% 6 1 0 014488ed3ecee3ee04806d37ec45a414
+
+% 7 1 0 18663d8f50cbd5b808cce5195ef80d95
+
+% 8 1 0 059c921162fc65ef161d55d881da2eea
+
+% 9 1 0 0ae3f49379269c371ad4aae001bcff13
+
+% 11 1 0 109902ddc68856c7115c8f46a43bfcf1
+
+% 0 1 0 06423604434873721d64050c09a528d9
+
+% 0 1 0 169ef4a47ca0be3a142009e8c89cc619
+
+% 0 1 0 0579a9332b05c64116fe5d893634e205
+
+% 0 1 0 1ea641e4b6b290f703fd17a9e062e8d4
+
+% 0 1 0 17a747f24527600119568592d51f9f76
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 5 0 04a898bd49965ba61855e86b20048e7b
++       Mark hanya boleh diambil di dalam `#hold`, yang menyematkan buffer sejak awal hold agar
++       pemadatan tidak dapat membuang wilayah yang ditandai; di luar hold, kursor bebas
++       membuang apa yang telah dilewatinya. `#grab` mewujudkan elemen-elemen di antara dua mark
++       sebagai satu nilai, `#clone` menyalinnya ke dalam builder, `#slice` meminjamkan
++       penyimpanannya, dan `#cue` kembali ke sebuah mark.
+
+@ 0 9 0 0563083b7d528e5a01edbb39dcec2fc1
++       **Bahaya lookahead yang memblokir.** Setiap operasi yang menanyakan apakah sebuah elemen
++       ada — `#more`, `#finished`, `.peek`, dan `#next` (yang `more` di ujungnya berjalan
++       setelah mengonsumsi) — mengisi ulang dari sumber begitu buffer habis, dan pengisian ulang
++       memblokir sampai sumber menghasilkan data atau berakhir. Pada masukan yang terbatas, hal
++       itu cepat dan tidak berbahaya; pada koneksi yang hidup tanpa akhir stream di antara
++       pesan-pesan (HTTP keep-alive, protokol permintaan/respons apa pun), parser tidak boleh
++       melihat melewati elemen terakhir sebuah pesan, karena pihak lawan tidak mengirim apa pun
++       lagi sampai pesan itu dijawab. Konsumsi pemisah terakhir dengan `.peek` lalu `#advance`
++       (seperti yang dilakukan `.expect` dan `#take`), dan batasi pembacaan dengan
++       `#available`, `#take` atau panjang yang eksplisit.
+
+@ 0 6 0 0efe04e20f0ea0a6150e4b74c2f9143d
++       Baris dan kolom hanya dilacak ketika `Lineation` dalam cakupan aktif:
++       `import lineation.linefeedChar` (atau `linefeedByte`) menghitung baris pada `\n`; bawaan
++       objek pendamping `Lineation.untrackedChars` dan `untrackedData` tidak melacak apa pun dan
++       tidak memakan biaya apa pun per langkah maju. Parser yang menjalankan pemindaian massal
++       lalu memajukan posisi dalam satu langkah (`#unsafeAdvanceBy`) bertanggung jawab atas
++       pembaruan baris dan kolomnya sendiri (`#unsafeBumpLine`, `#unsafeBumpColumn`,
++       `#unsafeSetColumn`).
+
+% 0 1 0 0e43ff4645197ca60e9485bf71ddb137
+
+% 0 1 0 0c0c39b9fc77a47c00fdc646841c8b22
+
+% 1 1 0 16d5cf3ed43b3ef9142f469d2e21f634
+
+% 0 1 0 0722f80cc97e2c5503d8f18ae5e70d87
+
+% 1 1 0 09a43d63ac6a493919002e859082e6d4
+
+@ 0 4 0 0bc823017c1495140dc17c3731a9d65a
++   entry .apply   kursor di atas sebuah nilai, iterator atau chain berisi chunk, stream, atau thunk pemuat
++       Lima factory, masing-masing membutuhkan `Addressable` milik medianya (dalam cakupan
++       implisit untuk `Data`, `Text` dan array rekaman) dan sebuah `Lineation` untuk tipe
++       elemennya (bawaan yang tidak melacak ter-resolve kecuali yang melacak diimpor
++       berdasarkan nama):
+
+@ 0 18 0 187ecf837a438faa18002625cc115e61
++       - `Cursor(value)` — kursor yang sudah terisi di atas nilai utuh. Media yang mengekspos
++         penyimpanan pendukungnya (`Data`) dipinjam di tempat tanpa salinan, dan kursornya
++         *statis*: ia tidak pernah menulis buffer-nya, tidak pernah menarik, dan dapat di-`#repoint`.
++         Media lain apa pun disalin satu kali.
++       - `Cursor(iterator)` — di atas `murmuration.Iterator` berisi chunk, yang ditarik satu per
++         pengisian ulang. Anggota `Operand` dan `Target` milik kursor bersifat abstrak pada bentuk
++         ini, sehingga `clone` atau `seek` langsung harus melakukan cast pada argumennya
++         (`' '.toByte.asInstanceOf[cursor.addressable.Operand]`); ekstensi per media `peek`,
++         `expect` dan buffer-buffer bertipe tidak terpengaruh.
++       - `Cursor(chain)` — di atas `Chain` malas berisi chunk, yang memaksa evaluasi paling banyak
++         satu sel per pengisian ulang.
++       - `Cursor(stream)` — di atas `Stream[data] over Credit` yang dikonsumsi (membutuhkan
++         `Buffering`). Ketika tidak ada miliknya sendiri yang masih hidup, kursor membaca wilayah
++         berikutnya dari stream di tempat, tanpa salinan, dengan kredit sebesar `window` milik
++         `Buffering`; selama sebuah hold melintasi pengisian ulang, kursor memindahkan wilayah itu
++         ke dalam buffer-nya sendiri dengan satu salinan. Kredit itu membatasi apa yang dihasilkan
++         tahap hulu mana pun per pengisian, sehingga memori tetap terbatas sepanjang penguraian
++         masukan yang besarnya sembarang.
++       - `Cursor(load)` — factory transparent inline di atas thunk `() ->{cap} Optional[data]`,
++         yang menghasilkan setiap chunk dan `Unset` di akhir; set capture thunk itu menjadi
++         `cap` milik kursor.
+
+% 2 1 0 0761b8f9f014e7ae1f97cb5ff6395263
+
+% 3 1 0 15e01bc1b240d8de18a47b72823cc84a
+
+% 4 1 0 0aa61e9371bbe1da154d1456e1351533
+
+% 0 1 0 1b4ac8db708a882610cac2dd8fe21569
+
+% 0 1 0 083cc20347ede2eb1415f4b7fb3c701e
+
+% 0 1 0 0615560c593bea2313725ffdd5427a40
+
+% 0 1 0 1e043af386b2abca11cc54bcc136b913
+
+% 1 1 0 17e1351176515b490dbdc0deee42a20f
+
+@ 0 3 0 167f425bf069fc7f03c4270350350f3c
++       Setiap kursor memuat terlebih dahulu chunk pertamanya yang tidak kosong, sehingga
++       `unsafeDatum` dan `peek` sudah sah sebelum `next()` apa pun.
++   entry .Mark   posisi absolut di dalam stream, diambil di dalam sebuah hold, untuk dikunjungi kembali atau disalin
+
+% 1 1 0 140a489c668316aa0c707f9468199172
+
+@ 0 10 0 13cc49125bcf5f1a177c63198e58f971
++         Sebuah `Long` opaque: offset stream absolut tempat `Cursor#mark` dipanggil. Mark
++         bertahan melewati pemadatan, karena mark adalah posisi stream, bukan indeks buffer,
++         tetapi sebuah mark hanya boleh diambil di dalam `Cursor#hold`, yang menjaga wilayahnya
++         tetap berada di buffer. Dua mark membatasi sebuah `grab`, `clone` atau `slice`, dan
++         `cue` kembali ke salah satunya. `Mark.Initial` adalah posisi nol; `Mark(absolute)`
++         membuat mark dari sebuah offset. Mark dibandingkan menurut offset-nya. `Mark` juga
++         diekspor di tingkat paket, sebagai `zephyrine.Mark`.
++     entry .Initial   mark di awal stream: offset nol
++     entry .apply   mark pada offset stream absolut
++     entry .comparable   mark dibandingkan dan diurutkan menurut offset absolutnya
++   entry .Offset   baris dan kolom yang dikemas menjadi satu `Long`, dicatat untuk setiap mark ketika lineasi aktif
+
+% 1 1 0 0d5a9315dfab9e8d1c2edd87b094d603
+
+@ 0 16 0 05499e1bb8987f520aa836b5813f12e6
++         `Offset(line, column)` mengemas dua ordinal ke dalam sebuah `Long`; `Cursor#offset(mark)`
++         mencari offset yang dicatat ketika sebuah mark diambil, sehingga `cue` memulihkan baris
++         dan kolom bersama posisinya. Offset dibandingkan menurut nilai kemasannya. `Offset` juga
++         diekspor di tingkat paket, sebagai `zephyrine.Offset`.
++     entry .apply   offset dari sebuah baris dan sebuah kolom, keduanya ordinal
++     entry .comparable   offset dibandingkan menurut nilai kemasannya
++   entry .absolute   offset stream absolut dari sebuah `Mark`, sebagai `Long`
++   entry .line   baris dari sebuah `Offset`, sebagai ordinal
++   entry .column   kolom dari sebuah `Offset`, sebagai ordinal
++   entry .Held   saksi bahwa sebuah hold sedang terbuka, yang dibutuhkan oleh `mark`
++       Token tanpa status: `Cursor#mark` menerima `using Cursor.Held`, yang hanya disediakan
++       oleh `Cursor#hold` (dan `.lookahead`), sehingga mark hanya dapat diambil di tempat
++       pemadatan tidak dapat membuang wilayah yang ditandai. Satu instans bersama, `.shared`,
++       melayani setiap hold.
++   entry .shared   satu-satunya instans `Cursor.Held` yang disediakan oleh setiap hold
++   entry .Loader   tipe thunk pemuat: `() => Optional[data]`, satu chunk per panggilan dan `Unset` di akhir
++   entry .Filler   strategi pengisian ulang yang menulis langsung ke buffer kursor, melewati protokol chunk
+
+% 1 1 0 1377ddaa311f9cde01d72750185b718f
+
+@ 0 9 0 1c36bcfe35c134f91caace4d51d41686
++         `fill(storage, offset, space)` menulis paling banyak `space` elemen ke buffer kursor
++         pada `offset` dan mengembalikan jumlah yang ditulis, `0` ketika tidak ada yang
++         diberikan (kursor mencoba ulang) atau `-1` di akhir stream, sehingga wilayah sebuah
++         endpoint pull dipindahkan ke kursor dalam satu kali salin, alih-alih diwujudkan sebagai
++         chunk lalu disalin lagi. `block` adalah petunjuk pertumbuhan: kursor menumbuhkan
++         buffernya ke arah `writeEnd + block` sebelum setiap pengisian. Factory stream
++         `Cursor(stream)` memasang satu filler.
++     entry #block   petunjuk pertumbuhan: seberapa banyak ruang yang disiapkan kursor sebelum setiap pengisian
++     entry #fill   menulis paling banyak `space` elemen pada `offset`, mengembalikan jumlahnya, `0` atau `-1`
++   entry .Lender   filler yang sumbernya juga dapat meminjamkan sebuah wilayah untuk dibaca di tempat, tanpa salinan
+
+% 1 1 0 1320dc7b0bf6b0a60eb1e18552ff4d15
+
+@ 0 9 0 017708ddadd01ab606065d2a197a6042
++         `borrow()` memperlihatkan wilayah berikutnya dari sumber — `lentStorage`, `lentStart`
++         dan jumlah yang dikembalikan (`0` jika tidak ada yang diberikan, `-1` di akhir) — yang
++         dibaca kursor di tempat setiap kali tidak ada isi buffernya sendiri yang masih hidup.
++         Wilayah itu tetap sah hingga `borrow` atau `fill` berikutnya, sehingga sumber yang
++         mendaur ulang bloknya tidak pernah menimpa blok yang masih dibaca kursor.
++     entry #borrow   meminjamkan wilayah berikutnya dari sumber, mengembalikan jumlahnya, `0` atau `-1`
++     entry #lentStorage   storage dari wilayah yang terakhir dipinjamkan
++     entry #lentStart   awal wilayah yang terakhir dipinjamkan, di dalam storage-nya
++   entry .Delimiter   urutan byte yang dicari secara massal, dengan tabel lompatan Horspool yang dihitung sekali
+
+% 1 1 0 02d3ebec915d1eec1b93b95286bcdf30
+
+@ 0 6 0 1e6dabe96957fdf518161e9c3f79daea
++         Pembatas multipart, signature arsip, terminator baris: `Cursor.Delimiter(bytes)`
++         membangun tabel geser sekali, dan `#find` memeriksa byte terakhir dari setiap jendela
++         kandidat, lalu bergeser menurut tabel, sehingga pada data yang tidak mirip dengan
++         pemisah itu ia mengunjungi kira-kira satu dari setiap `length` byte, bukan setiap
++         byte. Sebuah `Cursor[Data]` mencari pemisah di buffernya dengan `.distance`, dan
++         `streamOf(cursor, delimiter)` meminjamkan semua yang ada sebelum kemunculan berikutnya
++         sebagai stream.
+
+% 2 1 0 0527a54c79af99331e6f5d96f163155a
+
+% 3 1 0 1db9b791cecd8fa2156fd80a1babf94b
+
+% 0 1 0 1549dce1def0d2b3146a423ec9cc1b2e
+
+% 0 1 0 1146535748ba383f1db426cab6ec2def
+
+% 0 1 0 03ee34e908d10c3b07d8bad4b3e003d7
+
+% 0 1 0 02a4108514ac612e0f4a2d2c516e6d9c
+
+% 1 1 0 189aeb3a6c0540140fde980cdc7198e0
+
+@ 0 5 0 15dd5c2b8ac8ba3f0cd8232201ae0f36
++     entry .apply   pemisah atas sebuah urutan byte, beserta pembangunan tabel lompatannya
++     entry #bytes   byte-byte pemisah
++     entry #length   panjang pemisah dalam byte
++     entry #find   indeks tempat pemisah pertama kali dimulai seluruhnya di dalam rentang `from` hingga `end`, atau `-1`
++   entry .Snapshot   salinan lokal-parser dari buffer, posisi dan ujung tulis sebuah kursor, sebagai inline trait
+
+% 1 1 0 1fbbfd74aa5f127209f9f512e574bdb7
+
+@ 0 10 0 11fee544a326e29f18f1a2288e025550
++         Parser yang cepat tidak membaca setiap elemen melalui kursor: ia menyimpan salinannya
++         sendiri atas referensi buffer (`cells`, sebuah `byte[]` atau `char[]` sungguhan), posisi
++         baca (`pos`) dan ujung tulis (`bufEnd`) dalam field biasa yang dipertahankan JIT di
++         register, dan menyinkronkan diri dengan kursor hanya pada titik pengisian ulang, mark,
++         slice dan galat. `Snapshot[medium, operand]` adalah protokol itu dalam bentuk inline
++         trait: body-nya disalin ke setiap parser dengan `operand` disubstitusi, sehingga
++         `Snapshot[Data, Byte]` menghasilkan field `byte[]` dan `Snapshot[Text, Char]` field
++         `char[]` — spesialisasi yang tidak dapat diungkapkan oleh trait biasa. Parser adalah
++         receiver-nya (`this` adalah parser), ia tidak membutuhkan flag bahasa, dan kursor
++         disimpan sebagai `AnyRef` netral (`cursor0`) dengan accessor tampilan eksklusif,
++         sehingga parser yang di-pool dapat mengarahkannya ulang pada setiap reset.
+
+@ 0 12 0 1ad9b34f9fe279fc14c16be0733ffdb8
++         Protokol protected yang diikuti parser: isi `cursor0` dan panggil `syncFrom()` untuk
++         memulai; baca dengan `peek` dan `advance()` selama `more` berlaku; panggil `syncTo()`
++         sebelum operasi kursor apa pun yang memeriksa posisi dan `syncFrom()` setelah operasi
++         apa pun yang mungkin memadatkan, menumbuhkan atau mengadopsi buffer. Dua hook bersifat
++         abstrak dan **harus** diimplementasikan: `reconcile()` (dipanggil sebelum setiap
++         pengisian ulang, tempat parser yang melacak posisi menyusulkan lineasi kursor dengan
++         `reconcileLineation()`, `reconcileUtf8()` atau `reconcileUtf16()`; jika tidak, `()`)
++         dan `resynced()` (dipanggil setelah setiap `syncFrom()`, untuk parser yang menurunkan
++         sesuatu dari skala buffer; jika tidak, `()`). Keduanya sengaja dibuat abstrak:
++         panggilan dalam body yang disalin ke anggota yang *di-override* oleh receiver terikat
++         ke salinan milik trait itu sendiri, bukan ke override-nya, sehingga hook dengan body
++         default tidak akan pernah mencapai versi milik parser. Meng-override anggota konkret
++         mana pun dari trait itu diam-diam berperilaku salah karena alasan yang sama.
+
+% 2 1 0 17b8d1219efadb020ff9921e4b0e1741
+
+% 3 1 0 126edc8a61d27e5417aa0fe0be6ddae3
+
+% 0 1 0 16d0b8d93ebde3f70d610bfd5afa9856
+
+% 0 1 0 0af6916fbc1d22970789a0dcf4e6c574
+
+% 0 1 0 1295ee07e53232691913609221edf1d2
+
+% 0 1 0 1e78f0d3ab3f305110ddc04b3e5d5213
+
+% 0 1 0 182512513b894d7d0ecda81752a03302
+
+% 0 1 0 090d902d0c69365e101aeb65f7dab874
+
+% 0 1 0 0c46ffd0de5cd32605f4f2fb6f89bfef
+
+% 0 1 0 07d79b22a652cdd41a01ec534d7074bb
+
+% 0 1 0 10d438ce3180769004a593df6ad2c34a
+
+% 0 1 0 0ea79135712f96aa068c8eab109c3d90
+
+% 0 1 0 1b297eb480de8fab0c9b2082fa8bbf1e
+
+% 0 1 0 10a4a6aa7d401586113f0ee7cba440c3
+
+% 1 1 0 00bafd71a563e782109ae4ec1b6ee081
+
+@ 0 18 0 021f1c1bf3b16ccd00a716c44c32ce8c
++         Sebuah snapshot dapat berdiri di atas seluruh input tanpa kursor sama sekali (`cells`
++         adalah array milik input itu sendiri, `cursor0` bernilai null); maka input berakhir di
++         `bufEnd`. jacinta, xylophone, stratiform, ypsiloid, honeycomb, locomotion dan
++         breviloquence masing-masing meng-extend-nya.
++     entry #position   offset stream absolut dari elemen berikutnya: yang dilaporkan oleh setiap galat
++         `base + pos`, dengan `base` ditambatkan ulang oleh setiap `syncFrom()` sehingga posisi
++         bertahan melewati pemadatan. Publik, seperti `#more`: driver sebuah parser menanyakan
++         keduanya pada penguraian yang telah selesai.
++     entry #more   apakah elemen lain tersedia, dengan mengisi ulang dari sumber jika buffer sudah habis
++         `pos < bufEnd || moreSlow()`: jalur lambat menyinkronkan ke kursor, memanggil hook
++         `reconcile()`, meminta lebih banyak dari kursor lalu menyinkronkan kembali, sehingga JIT
++         mempertahankan jalur cepat sebagai satu perbandingan register. Tunduk pada bahaya
++         lookahead yang memblokir yang dijelaskan pada `Cursor`.
++   entry .peek   elemen saat ini sebagai `Datum`, atau `Datum.End` ketika kursor sudah selesai
++       Ekstensi pada `Cursor[data, cap]` untuk kursor byte dan char (medium lain mana pun adalah
++       galat kompilasi). Bebas alokasi: byte diangkat sebagai tak bertanda (`0..255`) dan char
++       menurut kodenya, sehingga hasilnya dapat dibandingkan langsung dengan literal `Char` atau
++       `Byte` dan perbandingannya dikompilasi menjadi satu `int == int`. Ia dapat memblokir untuk
++       mengambil elemen yang sedang diperiksa (elemen itu harus ada agar ada kecocokan) tetapi
++       tidak pernah membaca melewatinya.
+
+% 2 1 0 0a01207cec9dc98e064f41bcf9a09f15
+
+% 3 1 0 0bccbbd57d28df751dfc71d83f1e99fb
+
+% 0 1 0 0444ed26c5433cf81bb38909ee743192
+
+% 0 1 0 10497d7e8165cf701fce30f631816da2
+
+% 1 1 0 0e8cbb6aa406fe5b0d3edaebcb9c1f9d
+
+% 1 1 0 0f02dce95f3efa5500b7f5c800a29698
+
+% 0 1 0 005827d1cba5a0a71130d4585bfd1b61
+
+% 1 1 0 1d5bbf7d0f13ede9101a816ee3dbb7de
+
+@ 0 7 0 087f9213c7c9d14c0cfe0bd5e4822689
++   entry .expect   mencocokkan elemen saat ini dengan sebuah char, maju melewatinya atau memunculkan galat yang diberikan
++       Ekstensi pada kursor byte dan char. `cursor.expect('H')(Mismatch())` memunculkan
++       `failure` melalui `Tactic[error]` dalam cakupan saat tidak cocok atau di akhir stream,
++       dan selain itu mengonsumsi elemen dengan `advance()` — tidak pernah `next()` — sehingga
++       mengonsumsi pemisah terakhir sebuah pesan pada stream keep-alive tidak memaksa pengisian
++       ulang yang memblokir untuk byte sesudahnya. Targetnya adalah `Char` untuk kedua medium,
++       sehingga sebuah `Cursor[Data]` tidak membutuhkan `.toByte`.
+
+% 2 1 0 05cf6eb1911db1380fa9ae3428c81351
+
+% 3 1 0 018b8aa7defb93131d0774aab3a2e672
+
+% 4 1 0 1b1edd67ef1d62cb06757fd8f4701de8
+
+% 1 1 0 08a97ad9339449050a755c2ce70902c5
+
+% 0 1 0 07f2ea9c28761f2a111da12946df9139
+
+% 0 1 0 0245d0794ea30c5807e391d6064030a2
+
+% 0 1 0 02324d0db4831b830abd00ccdb319023
+
+% 0 1 0 16ccbfe5ef38be4e0c18f6b734f1d37a
+
+% 0 1 0 00913ac6438b1d0d0c690ed090f92ce8
+
+% 1 1 0 1cb431e2018b20aa17264f3debe70cd3
+
+@ 0 5 0 0bcd86867152240c029e8879c6999cd3
++   entry .lookahead   menjalankan sebuah aksi di dalam hold dan memulihkan kursor ke tempatnya semula saat masuk
++       Ekstensi pada kursor apa pun: lookahead yang tidak mengonsumsi. Mark yang diambil di dalam
++       aksi tersedia melalui `Cursor.Held` implisit, dan kursor dikembalikan (di-cue) saat
++       keluar apa pun hasilnya, sehingga penguraian selanjutnya melihat elemen-elemen yang sama.
++       Di dalam hold luar, mark-mark luar dipertahankan.
+
+% 2 1 0 1205aaa834a49dbf020d894eaa95b19d
+
+% 3 1 0 1768e321bafb04d0137d300de0b99564
+
+% 0 1 0 1a54513798c566c9110629848a01d1f7
+
+% 0 1 0 190a741a68588d331d851fe7534b522e
+
+% 0 1 0 099963c6acb35bdf0dcb79b8115f38bb
+
+% 1 1 0 0ee33f8e4e20a410133a179ddb921a25
+
+@ 0 73 0 057bcfc0d8010c981085315efd2d24a9
++   entry .unsafeDataBuffer   storage pendukung saat ini dari sebuah `Cursor[Data]`, sebagai `scala.Array[Byte]`
++       Bentuk bertipe dari `#unsafeBuffer`, di balik token `Unsafe`: referensinya hanya sah
++       hingga operasi kursor berikutnya yang mungkin memadatkan atau menumbuhkan buffer, dan
++       pemanggil bertanggung jawab mengindeksnya di dalam rentang `unsafePos` hingga
++       `unsafeWriteEnd`.
++   entry .distance   seberapa jauh di depan sebuah `Cursor[Data]` sebuah `Cursor.Delimiter` pertama kali dimulai di dalam buffer, atau `-1`
++       Mencari wilayah yang ada di buffer secara massal; kursor tidak dipindahkan dan tidak ada
++       yang diisi ulang, sehingga, tidak seperti `#seek`, operasi ini tidak dapat memblokir
++       pada stream live. Pemindaian yang tidak menemukan apa pun sebaiknya mengonsumsi semua
++       byte di buffer kecuali `delimiter.length - 1` byte terakhir (kemungkinan prefiks pemisah
++       yang terbelah oleh pengisian ulang) dan mencari lagi setelah data lain tiba — itulah yang
++       dilakukan `streamOf(cursor, delimiter)`.
++   entry .unsafeTextBuffer   storage pendukung saat ini dari sebuah `Cursor[Text]`, sebagai `scala.Array[Char]`
++       Seperti `.unsafeDataBuffer`, untuk kursor char.
++   entry #addressable   instans `Addressable` milik medium, sebuah nilai terlacak yang menamai `Storage`, `Operand` dan `Target`-nya
++   entry #lineation   `Lineation` yang digunakan untuk membangun kursor
++   entry #repoint   mengarahkan ulang kursor statis ke wilayah pinjaman lain, mengatur ulang setiap posisi
++       Hanya kursor yang dibangun dengan `Cursor(value)` atas medium dengan backing yang
++       terekspos (`Data`) yang dapat diarahkan ulang; yang lain memicu panic. Inilah idiom
++       satu-kursor-per-koneksi: server mengurai setiap kepala permintaan langsung dari
++       akumulatornya tanpa mengalokasikan kursor atau menyalin kepalanya keluar. Storage-nya
++       adalah pembawa netral yang sama yang diterima oleh factory (`storage: AnyRef`, sebuah
++       `scala.Array[Byte]` untuk `Data`), dan wilayah itu harus tetap tidak ditulisi hingga
++       penguraian yang membacanya selesai.
++   entry #advance   mengonsumsi elemen saat ini tanpa menyentuh sumber
++       Menaikkan posisi (serta baris atau kolom, ketika lineasi aktif). Operasi ini tidak
++       diperiksa: posisi boleh berada satu langkah melewati akhir buffer, karena `more`, `peek`
++       atau `next()` berikutnya memaksa pengisian ulang sebelum buffer dibaca. Karena itu ia
++       adalah primitif yang aman di batas pesan: satu-satunya cara mengonsumsi elemen *tanpa*
++       kemungkinan pengisian ulang, yang harus digunakan oleh parser yang berhenti di batas
++       pesan pada stream live untuk pemisah terakhir (seperti yang dilakukan `.expect` dan
++       `#take`).
++   entry #unsafeAdvanceWith   maju melewati elemen yang sudah dibaca, memakainya kembali untuk pelacakan lineasi
++       Untuk loop pemindaian yang baru saja membaca elemen saat ini dari `#unsafeBuffer`:
++       operand yang diberikan memasok pelacakan baris dan kolom alih-alih dimuat ulang.
++   entry #unsafeBumpPos   memajukan posisi sebanyak `by` elemen tanpa pembaruan lineasi
++       Primitif pemajuan massal untuk loop pemindaian yang berdiam di register: pemanggil
++       melacak sendiri baris baru dan merekonsiliasi lineasi dalam satu langkah dengan
++       `#unsafeBumpLine`, `#unsafeBumpColumn` dan `#unsafeSetColumn`.
++   entry #unsafeBumpLine   menaikkan penghitung baris sebanyak `by`, tanpa menyentuh kolom
++   entry #unsafeBumpColumn   menaikkan penghitung kolom sebanyak `by`; tidak boleh dipanggil melintasi baris baru
++   entry #unsafeSetColumn   menetapkan kolom secara langsung, setelah pemajuan massal atas rentang yang memuat baris baru
++   entry #next   maju dan melaporkan apakah masih ada sisa: `advance(); more`
++       Mengembalikan `true` selama elemen masih tersisa dan `false` begitu sumber habis. `more`
++       di ujungnya memblokir untuk pengisian ulang begitu buffer kosong, sehingga ia tidak boleh
++       dipakai untuk mengonsumsi elemen terakhir sebuah pesan pada stream live; gunakan `peek`
++       lalu `advance()` di sana.
++   entry #more   apakah sebuah elemen tersedia pada posisi saat ini, dengan mengisi ulang buffer jika sudah kosong
++       Jalur panasnya adalah satu perbandingan, `pos < writeEnd`; hanya ketika buffer sudah
++       kosong jalur lambat di luar baris itu mengisi ulang. Memblokir hingga sumber menghasilkan
++       data atau berakhir.
++   entry #finished   apakah sumber sudah habis: `!more`
++   entry #position   posisi stream absolut dari elemen berikutnya, sebagai ordinal
++   entry #available   berapa banyak elemen yang ada di buffer melewati posisi saat ini, tanpa mengisi ulang
++       Batas yang menjadi ruang baca parser stream live, karena membaca melewatinya akan
++       memicu pengisian ulang.
++   entry #line   baris saat ini, sebagai ordinal, ketika `Lineation` melacak baris; `Prim` jika tidak
++   entry #column   kolom saat ini, sebagai ordinal, ketika `Lineation` melacak baris; `Prim` jika tidak
++   entry #lineActive   apakah `Lineation` yang dikonfigurasi aktif, di-cache saat konstruksi
++       Pemanggil di loop panas menguji ini alih-alih `lineation.active`, yang akan berarti satu
++       dispatch antarmuka per elemen.
++   entry #remainder   `Chain` malas berisi semua yang belum dikonsumsi dari posisi saat ini dan seterusnya
++       Ekor yang ada di buffer lebih dahulu, sebagai satu chunk, lalu chunk-chunk dari pemuat
++       saat ditarik. Digerakkan oleh pemanggil: konstruksinya tidak menarik apa pun, sehingga
++       protokol yang menahan data hingga mendapat balasan (upgrade WebSocket) tidak mengalami
++       deadlock karena pembangunan chain itu. Posisi kursor berpindah ke akhir buffernya.
++   entry #unsafeBuffer   storage pendukung mentah, di balik `Unsafe`
++       `addressable.Storage` yang sedang dibaca kursor, yang dapat berupa buffernya sendiri atau
++       wilayah yang dipinjamkan oleh sumbernya. Hanya sah hingga operasi berikutnya yang mungkin
++       mengisi ulang, memadatkan atau menumbuhkan. Parser yang menyimpan snapshot-nya ke dalam
++       field melakukan cast sekali ke tipe array konkret (`Cursor.Snapshot` melakukannya),
++       sehingga JIT mempertahankan referensinya di register; membaca melalui
++       `addressable.storageAddress` sebagai gantinya memakan satu panggilan antarmuka dan satu
++       unbox per elemen. Bentuk bertipenya adalah `.unsafeDataBuffer` dan `.unsafeTextBuffer`.
++   entry #unsafePos   indeks baca ke dalam buffer, di balik `Unsafe`
++   entry #unsafeWriteEnd   jumlah elemen sah di dalam buffer, di balik `Unsafe`
++   entry #lend   meminjamkan wilayah yang dapat dibaca, beserta interval ber-brand, kepada sebuah lambda
++       Tampilan aman-batas atas elemen `pos until writeEnd`: lambda menerima sebuah
++       `Region[data]` dan sebuah `Interval in region.type`, sehingga setiap indeks yang dapat
++       dibentuknya berada di dalam jangkauan, tanpa `Unsafe`. Hanya sah selama panggilan
++       berlangsung. Batas yang diutamakan untuk loop pemindaian yang tidak menyimpan buffer
++       melintasi operasi-operasi kursor.
+
+% 2 1 0 0db25a50303fad74132cf466b82749f9
+
+% 3 1 0 18d0e2939156e99a0e774d1f0a451ebe
+
+% 0 1 0 05bebe825de5b534074fb77797c3da14
+
+% 0 1 0 1361aa329a62d9460225b89adcc0e3f9
+
+% 0 1 0 0da4a454f4783db61bc354934833a939
+
+% 1 1 0 07dea33af408330a10bd8db2c835ba4b
+
+@ 0 17 0 07366bf5b1bad56d100353ca61ead952
++   entry #unsafeAdvanceBy   memajukan posisi sebanyak `n` elemen tanpa pelacakan lineasi
++       Untuk parser yang memelihara salinan posisinya sendiri: kembalikan posisi itu ke kursor
++       pada titik pengisian ulang, mark atau slice. Pemanggil bertanggung jawab atas pembaruan
++       baris dan kolom ketika `#lineActive` berlaku.
++   entry #unsafeDatum   elemen saat ini, dibaca melalui instans `Addressable`, di balik `Unsafe`
++       Hanya sah ketika kursor belum `finished`; membaca di akhir melihat storage yang basi.
++       `peek` adalah bentuk amannya.
++   entry #lay   lambda yang diterapkan pada elemen saat ini, atau `otherwise` ketika kursor sudah selesai
++   entry #let   menjalankan lambda pada elemen saat ini, jika ada
++   entry #process   menjalankan lambda pada elemen saat ini, jika ada, dan membuang hasilnya
++   entry #seek   maju ke elemen berikutnya yang sama dengan target, melaporkan apakah elemen itu ditemukan
++       Berhenti *pada* kecocokan, tanpa mengonsumsinya, dan tidak melakukan pengisian ulang
++       setelah menemukannya. Targetnya adalah `Operand` milik medium (sehingga pemanggil yang
++       memegang kursor dari factory iterator menulis
++       `' '.toByte.asInstanceOf[cursor.addressable.Operand]`); target di-unbox sekali dan
++       dibandingkan pada tipe primitifnya, dan sebuah byte cocok dengan char ASCII yang bernilai
++       sama. Pada stream live, pencarian yang tidak menemukan targetnya terus mengisi ulang
++       hingga sumber berakhir.
+
+% 2 1 0 1fea7dac174b8e45001f96402a557322
+
+% 3 1 0 09ae73c7cbc802700634290e7e366bab
+
+% 4 1 0 18ab0c0fdc8497e90abc48ee2c22c556
+
+% 0 1 0 11989e62a2df63e21bf4005a4f832a30
+
+% 0 1 0 1858fa87a12934a90b17c1602d2a841a
+
+% 0 1 0 02243260e5db3f420e7b8169d7677fc0
+
+% 1 1 0 10bb93eccc678dd304bf3e9c99e0452e
+
+@ 0 19 0 12c785e8e91c44a118a618b0b288b398
++   entry #consume   mencocokkan string literal elemen demi elemen, menjalankan `otherwise` pada ketidakcocokan pertama
++       Sebuah makro: `cursor.consume(fail())("--")` berekspansi menjadi satu `next()` dan satu
++       perbandingan per karakter literal, yang harus berupa konstanta. Setiap karakter
++       dibandingkan *setelah* sebuah `next()`, sehingga kursor harus berdiri pada elemen sebelum
++       literal saat ia dipanggil, dan sesudahnya berdiri pada karakter terakhir literal. Setiap
++       langkah menggunakan `next()`, sehingga ia tidak aman untuk byte-byte terakhir sebuah
++       pesan pada stream live.
++   entry #mark   posisi saat ini sebagai `Cursor.Mark`, diambil di dalam sebuah hold
++       Membutuhkan `Cursor.Held`, yang hanya disediakan oleh `#hold` dan `.lookahead`. Ketika
++       lineasi aktif, baris dan kolom dicatat di samping mark, dalam array paralel tanpa boxing,
++       sehingga `#cue` dapat memulihkannya.
++   entry #offset   baris dan kolom yang dicatat ketika sebuah mark diambil
++   entry #cue   mengembalikan kursor ke sebuah mark, memulihkan baris dan kolomnya
++       Mark harus terletak di dalam hold saat ini, karena hanya wilayah yang di-hold yang
++       dijamin masih berada di buffer.
++   entry #hold   menjalankan sebuah aksi dengan buffer disematkan dari posisi saat ini, sehingga mark dapat diambil
++       Sejak awal hold terluar hingga hold itu berakhir, pemadatan tidak boleh membuang apa pun
++       setelah awal hold, sehingga setiap mark yang diambil di dalamnya masih berada di buffer;
++       hold bersarang berbagi sematan hold luar. Hold ditutup, dan mark dilepaskan, ketika hold
++       terluar kembali. Hold yang membentang atas wilayah yang sangat panjang menyimpan
++       seluruhnya di memori.
+
+% 2 1 0 0c48be4092731f6000debc11acfc3d0d
+
+% 3 1 0 0b0979899640366c0f5d9ddd97031bec
+
+% 0 1 0 126f32416c53c0a207baf119ae5a7e0c
+
+% 0 1 0 0998547a8d7401f100f30c508b01dc94
+
+% 0 1 0 0e46b2ce119920e7019b86e365947431
+
+% 0 1 0 0575ef83f2f765eb07228b018bccc031
+
+% 0 1 0 1ac897f5df117e691f4a214b4741d1e6
+
+% 1 1 0 0fafaad054550f6d0d8d78de629f5656
+
+@ 0 12 0 17ac0f7905e501b914d9bbb07a576bc0
++   entry #grab   elemen-elemen di antara dua mark, diwujudkan sebagai satu nilai medium
++       Nilai kosong ketika kedua mark berimpit atau terbalik. Kedua mark harus terletak di dalam
++       hold saat ini.
++   entry #slice   meminjamkan storage, offset dan panjang di antara dua mark kepada sebuah lambda, tanpa salinan
++       Lambda tidak boleh menyimpan referensi storage, yang dapat dibatalkan keabsahannya oleh
++       pemadatan setelah panggilan.
++   entry #clone   menyalin elemen-elemen di antara dua mark ke dalam builder bertipe `Target` milik medium
++       Untuk `Text` targetnya adalah `java.lang.StringBuilder`, untuk `Data` sebuah
++       `ByteArrayOutputStream`.
++   entry #take   `length` elemen berikutnya sebagai satu nilai, atau `otherwise` jika sumber berakhir lebih dulu
++       Memastikan setiap elemen hadir sebelum mengonsumsinya dan tidak pernah mengisi ulang
++       setelah elemen terakhir, sehingga aman untuk byte-byte terakhir sebuah pesan pada stream
++       live (mask lalu payload sebuah frame WebSocket, yang tiba satu byte per chunk). Jika
++       stream berakhir lebih awal, menghasilkan `otherwise`.
+
+% 2 1 0 1edd031546d76c22145e169c9b159303
+
+% 3 1 0 18f4bc235974bf5b06b95215af4cfadb
+
+% 0 1 0 0629f2130df3c5a70af5c335efbd9a06
+
+% 0 1 0 1d4429040fd7bcde03c86de4f6ce09cb
+
+% 1 1 0 16e45596e57b532c181210b06c0fd462
+
+@ 0 1 0 02496442c420a4e91780ca02dfe48155
++ entry .Datum   byte atau char yang dibaca oleh `peek`, atau `Datum.End`, yang dapat dibandingkan langsung dengan literal `Char` atau `Byte`
+
+% 1 1 0 0cfdeb10af4341fa02c95829211d8c57
+
+@ 0 5 0 0178302b588333bc1f818781b34d4a85
++       Sebuah `Int` opaque, diekspor dari `internal`: byte tak bertanda (`0..255`), kode sebuah
++       char, atau sentinel `Datum.End` (`-1`) untuk kursor yang sudah habis — satu-satunya
++       datum yang tidak dapat diturunkan dari sebuah byte atau char. Tipe ini berbeda dari `Int`
++       mentah agar aritmetika atau kekeliruan antara byte dan char tidak dapat terjadi diam-diam;
++       perbandingan dengan literal melalui given `CanEqual` khusus dan tetap dikompilasi menjadi
++       satu `int == int`.
+
+% 2 1 0 0f66a77e15ab97c91466361948c3384d
+
+% 3 1 0 0c20e5f8931a66f91646401882f6539a
+
+% 0 1 0 11463cbf7b94676b18aeb50c0c00fddf
+
+% 0 1 0 1829b243a84bb9150de5ff040607445b
+
+% 0 1 0 0f4cab95d5e3ff6a1510b6e8fb718688
+
+% 0 1 0 117f670a057f22bd0c4a3c41c275f8de
+
+% 1 1 0 05d0941fd10e7ae90f62f5eb397ee1bf
+
+% 0 1 0 044f074a4ef7b1151e0cdc621e822040
+
+@ 0 1 0 0c1a29f569b77d281011eee00c720fc3
++ entry .Credit   permintaan backpressure berbutir halus: berapa banyak elemen lagi yang dapat diterima konsumen
+
+% 1 1 0 17ba2c3f42d873211b7ad0b73217db65
+
+@ 0 6 0 179c24062fbcc4f40afd861859306b1f
++       Sebuah `Long` opaque (`<: Long`, sehingga pemeriksaan capture memperlakukannya sebagai
++       nilai tak terlacak), diekspor dari `internal`: jumlah elemen bertipe `Operand` milik
++       medium — byte, char atau rekaman — bukan jumlah byte, sehingga maknanya berubah melintasi
++       sebuah `Duct` yang mengganti medium, dan `Duct#translate` melakukan konversi itu.
++       `Credit(Long.MaxValue)` adalah permintaan tak terbatas. Ia adalah `Transport` dari setiap
++       endpoint yang dibangun oleh factory kernel (`Stream[Data] over Credit`), dan
++       `Regulation.credit` adalah aritmetikanya.
+
+% 2 1 0 0f7be773163bef4e067abb54809240b5
+
+% 3 1 0 12e59f97355384880b37a4b5469e65a6
+
+% 0 1 0 1b215ced3d9f2a3d05a03f694e467934
+
+% 0 1 0 1114ffe4ae11ff4c0a033b465101fd15
+
+% 1 1 0 0727000874e27ccf0252fc8cb163f4c3
+
+% 0 1 0 020d8ce913c36163144e3d42c2ac5aa6
+
+% 0 1 0 07ba1173fb1267f51c858c97add79fb6
+
+@ 0 3 0 044627c2f82382e708158afdda360843
++ entry .Mark   `Cursor.Mark`, diekspor di tingkat paket
++     Tipe mark opaque di-`export` dari objek pendamping `Cursor`, sehingga dapat dijangkau
++     sebagai `zephyrine.Mark` maupun `Cursor.Mark`; lihat `Cursor.Mark`.
+
+@ 0 3 0 1637184c88790eee1d2e2510071bf6e1
++ entry .Offset   `Cursor.Offset`, diekspor di tingkat paket
++     Tipe baris-dan-kolom terkemas di-`export` dari objek pendamping `Cursor`, sehingga dapat
++     dijangkau sebagai `zephyrine.Offset` maupun `Cursor.Offset`; lihat `Cursor.Offset`.
+
+@ 0 1 0 158e8bda3751b38e1f6d79b1292a5383
++ entry .Addressable   typeclass sebuah medium streaming: elemennya, storage-nya, builder-nya, dan salinan di antara semuanya
+
+% 1 1 0 0c38b618d939d781143819e7564e4b9e
+
+@ 0 11 0 1f62278d266f6be8181259d73855e64e
++       `medium is Addressable` adalah hal yang memungkinkan sebuah `Cursor`, `Stream`, `Intake`,
++       `Duct` atau `Producer` bersifat generik atas `Data`, `Text` dan chunk rekaman. Ia
++       menamai tiga tipe — `Operand`, elemennya (`Byte`, `Char` atau tipe rekaman); `Storage`,
++       buffer mutabel (`scala.Array[Byte]`, `scala.Array[Char]` atau `scala.Array[AnyRef]` yang
++       ter-erase); dan `Target`, builder-nya (`ByteArrayOutputStream`, `StringBuilder`,
++       `ArrayBuffer`) — serta primitif-primitif yang memindahkan elemen di antara sebuah nilai,
++       storage-nya dan sebuah builder. Instans-instansnya berada di objek pendamping, sehingga
++       ter-resolve tanpa impor: `.bytes` untuk `Data`, `.text` untuk `Text`, `.texts` untuk
++       `Array[Text]^{}`, `.frames` untuk `Array[Data]^{}` dan `.boxed` untuk `Array[record]^{}`
++       lain mana pun yang memiliki `ClassTag`. Instans `Data` dan `Text` adalah `inline given`,
++       sehingga lokasi pemanggilan di jalur panas yang me-resolve salah satunya pada waktu
++       kompilasi diturunkan menjadi akses array langsung.
+
+@ 0 2 0 1379f9e352e3afa90930f37cf63e3aca
++       Sebuah medium menamai tipenya secara persis: `Data & Sized[16]` yang ber-brand bukanlah
++       medium, sehingga nilai yang dimaksudkan untuk `Cursor(…)`, `Stream(…)` atau `stream`
++       diberi anotasi tipe `: Data`.
+
+@ 0 4 0 001bc50602f749f31e0d748f8dd94aeb
++       Protokol storage bertipe capture: `allocate` mencetak buffer eksklusif yang baru,
++       penulis menerimanya sebagai `Storage^`, dan pembaca sebagai tampilan hanya-baca. Konsumen
++       kernel jarang memanggil semua ini secara langsung — `Region`, `Slate` dan endpoint
++       membungkusnya — tetapi implementasi sebuah `Stream`, `Intake` atau `Duct` memanggilnya.
+
+% 1 1 0 1b99ee04296f319216bc36cd8645607c
+
+% 1 1 0 1b4985ac8c0c651c1fcf0ca36b71f3f1
+
+@ 0 41 0 1918b991a06b94080d1081b2350b0496
++   entry .bytes   `Data is Addressable`: byte dalam sebuah `scala.Array[Byte]`, dibangun oleh sebuah `ByteArrayOutputStream`
++       Memperlihatkan array pendukungnya (`#backing`), sehingga chunk `Data` dipinjamkan ke
++       kursor, stream atau conduit secara referensi, tidak pernah disalin, dan `assemble`
++       menggabungkan potongan-potongan dengan satu kali salin.
++   entry .text   `Text is Addressable`: char dalam sebuah `scala.Array[Char]`, dibangun oleh sebuah `java.lang.StringBuilder`
++       `String` bukanlah `char[]`, sehingga chunk teks tidak memiliki backing yang dapat
++       diperlihatkan dan disalin ke dalam buffer; `assemble` menggabungkan potongan-potongan
++       melalui `String.join`, dengan ukuran hasil yang tepat.
++   entry .boxed   `Array[element]^{} is Addressable` untuk tipe elemen referensi apa pun yang memiliki `ClassTag`
++       Medium rekaman: sebuah chunk adalah array beku berisi rekaman, storage kerjanya adalah
++       `scala.Array[AnyRef]` yang ter-erase, dan kredit menghitung rekaman (`Substrate.Boxes`).
++       Elemennya harus ter-erase menjadi tipe referensi, dan `ClassTag` membuat chunk-chunk
++       yang diwujudkan menjadi `element[]` sungguhan. Elemen `Text` dan `Data`, yang bukan
++       `<: AnyRef`, memiliki instans khusus `.texts` dan `.frames`.
++   entry .texts   `Array[Text]^{} is Addressable`: chunk rekaman teks (baris, token)
++   entry .frames   `Array[Data]^{} is Addressable`: chunk rekaman byte (frame, pesan)
++   entry #Storage   tipe buffer mutabel: `scala.Array[Byte]`, `scala.Array[Char]` atau `scala.Array[AnyRef]`
++   entry #empty   nilai kosong dari medium
++   entry #substrate   bagaimana storage direpresentasikan secara fisik, agar `Buffering` dapat menentukan ukuran buffer
++   entry #blank   builder baru, berukuran sesuai sebuah petunjuk
++   entry #build   nilai yang dipegang sebuah builder
++   entry #length   jumlah elemen dalam sebuah nilai
++   entry #address   elemen pada sebuah ordinal dari sebuah nilai
++   entry #clone   menyalin elemen-elemen sebuah nilai di antara dua ordinal, inklusif, ke dalam sebuah builder
++   entry #grab   elemen-elemen sebuah nilai di antara dua ordinal, sebagai nilai baru
++   entry #allocate   mencetak buffer eksklusif yang baru berisi `size` elemen
++   entry #storageSize   kapasitas sebuah buffer
++   entry #storageAddress   elemen pada sebuah indeks dari sebuah buffer
++       Ter-erase menjadi panggilan antarmuka yang mengembalikan `Object` ditambah sebuah unbox
++       ketika instansnya tidak di-resolve pada waktu kompilasi, itulah sebabnya loop panas
++       melakukan cast pada buffer sekali saja.
++   entry #storageUpdate   menulis satu elemen ke dalam buffer eksklusif pada sebuah indeks
++   entry #append   menambahkan satu elemen ke sebuah builder
++   entry #copyChunk   menyalin `len` elemen dari sebuah nilai, mulai dari sebuah offset, ke dalam buffer pada sebuah offset
++   entry #transfer   menyalin `len` elemen dari satu buffer ke buffer lain
++   entry #materialize   nilai baru berisi `len` elemen yang disalin dari sebuah buffer pada sebuah offset
++   entry #cloneStorage   menyalin `len` elemen dari sebuah buffer pada sebuah offset ke dalam sebuah builder
++   entry #assemble   menggabungkan potongan-potongan berukuran tepat, berurutan, menjadi satu nilai sepanjang total panjangnya
++       Ujung akhir `memoize`: implementasi default-nya menyalin melalui storage baru dan
++       `materialize`; `Data` dan `Text` meng-override-nya agar menyalin sekali saja.
++   entry #backing   storage milik nilai itu sendiri, ketika mediumnya imutabel dan representasinya adalah `Storage`-nya
++       `Data` mengembalikan array-nya; `Text` mengembalikan `Unset`, dan pemanggil menyalin.
++       Backing yang terekspos tidak boleh pernah ditulisi: kursor yang dibangun di atasnya
++       bersifat statis, dan stream yang meminjamkannya melaporkan `regionStable`.
+
+@ 0 5 0 15dffed321deef4a16355deb20c52dd4
++ entry .Substrate   bagaimana sebuah buffer direpresentasikan secara fisik: `Bytes`, `Chars` atau `Boxes`
++     `Bytes` dan `Chars` memiliki jejak memori yang deterministik; `Boxes` (buffer berisi
++     rekaman heap) dihitung dalam referensi, sehingga penggunaan memorinya tidak terbatas
++     secara deterministik, dan `Buffering.standard` memberinya ukuran lebih kecil (256 per blok
++     staging dibandingkan 4096 byte atau 2048 char). Sebuah instans `Addressable` menamai
++     substrate-nya.
+
+@ 0 1 0 1d6e1174e66ed72a1dee531fbbe086bd
++ entry .Buffering   kebijakan penentuan ukuran kontekstual yang dikonsultasikan setiap tahap ketika mengalokasikan buffer
+
+% 1 1 0 0ea95d31498abbc30016d9017a63e057
+
+@ 0 10 0 145592ba13cfebc10fc134fe0f882f9f
++       Sebuah `Buffering` murni kebijakan penentuan ukuran — ia tidak meng-capture apa pun —
++       yang dikonsultasikan sekali per tahap saat konstruksi, sehingga instans yang adaptif
++       melihat setiap tahap baru tetapi tidak pernah mengubah ukuran tahap yang sedang berjalan.
++       `.standard` berada dalam cakupan implisit; sebuah pipeline disetel ulang dengan mengikat
++       instans lain sebagai given lokal. Anggota-anggotanya: `#capacity(substrate)`, blok
++       staging (berdiam di cache: 4096 byte, 2048 char, 256 rekaman); `#transfer(substrate)`,
++       blok yang melintasi batas asinkron (enam belas blok staging, karena masing-masing
++       memakan satu serah terima yang tersinkronisasi); `#depth`, jumlah blok transfer sebagai
++       ruang sisa yang dijaga sebuah `Conduit` di antara penulis dan pembaca (16);
++       `#window(substrate)`, kredit yang diminta kursor dari stream yang dibacanya di tempat
++       (satu blok staging); dan `#recycle`, apakah blok-blok conduit yang telah dikuras kembali
++       ke penulisnya (aktif).
+
+% 2 1 0 04cb73c31d700277130320a15a88d677
+
+% 3 1 0 1c722302c25757e91604e0b4bcab9051
+
+% 0 1 0 024902c67eb3f2481356eb44773a021e
+
+% 0 1 0 025260768bd965100012c31f580fa4c0
+
+% 0 1 0 17b05650567989c80dc6102662e099b1
+
+% 0 1 0 137c39f2935db98705daa689782d0326
+
+% 1 1 0 02a99b69a5ac436303e344b863ff163d
+
+@ 0 4 0 12b2bce03a81b23318fb9f148083da3b
++       Data dalam perjalanan sebuah conduit dibatasi sekitar `2*depth + 1` blok transfer;
++       throughput serah terima runtuh pada kedalaman yang sangat dangkal dan mendatar di sekitar
++       nilai default untuk produsen dan konsumen yang berjalan seirama, sehingga pipeline yang
++       sarat ledakan data meng-override `depth` menjadi ukuran ledakannya dalam blok transfer.
+
+% 1 1 0 0b84a37af9d7e6d31d4ec3bc311c5c39
+
+% 1 1 0 122ffc7f0d2e90c5099d4ab71f9b9951
+
+@ 0 10 0 1a009d95629a1d3a13edf882d181d598
++   entry .standard   kebijakan default: 4096 byte, 2048 char atau 256 rekaman per blok, kedalaman 16
++   entry #capacity   ukuran blok staging untuk sebuah substrate: yang dialokasikan sebuah tahap untuk buffernya sendiri
++   entry #depth   jumlah blok transfer yang ditahan sebuah `Conduit` di antara penulis dan pembacanya
++   entry #transfer   ukuran blok yang melintasi batas asinkron; secara default enam belas blok staging
++   entry #window   kredit yang diminta kursor dari stream yang dibacanya di tempat; secara default satu blok staging
++       Wilayah pinjaman tidak memakan buffer, sehingga jendela yang lebih besar hanya berarti
++       lebih sedikit pengisian dan pemindaian massal yang lebih panjang di antaranya, dibatasi
++       oleh apa yang boleh diproduksi tahap hulu menurut kreditnya.
++   entry #recycle   apakah sebuah `Conduit` mendaur ulang blok transfer yang telah dikuras kembali ke penulisnya; aktif secara default
++       Menonaktifkannya memulihkan alokasi ketat per blok, atau mengisolasi efek pool dalam
++       sebuah pengukuran.
+
+@ 0 1 0 034a7382e59275a50242929229ac66ba
++ entry .Lineation   kebijakan yang memutuskan elemen mana yang mengakhiri baris, sehingga kursor dapat melacak baris dan kolom
+
+% 1 1 0 0d78daa0a0cb41dd1832faa97d89248b
+
+@ 0 5 0 064a545dadd521361d1caa109bc70490
++       `Lineation by Operand` memiliki `active`, apakah pelacakan aktif sama sekali, dan
++       `track(datum)`, apakah elemen itu mengakhiri baris. Sebuah `Cursor` membaca `active`
++       sekali saat konstruksi, sehingga lineasi yang tidak aktif tidak memakan biaya apa pun
++       per pemajuan. `.untrackedChars` dan `.untrackedData` milik objek pendamping adalah
++       default dalam cakupan implisit, yang tidak melacak apa pun; kebijakan-kebijakan pelacakan
++       berada di paket pilihan `lineation` dan diimpor menurut nama.
+
+% 2 1 0 00c15a6cc755fcc31b02d51e4b8f8feb
+
+% 3 1 0 106fd24e8bf0be4a0c41e07a9c70c16d
+
+% 0 1 0 01abe52853067b410f9ac12aec26ffcf
+
+% 0 1 0 1dad14e2d4dfa6cb18065a1f3095df63
+
+% 0 1 0 0a6ead42316ff2dc1ea9949c49847696
+
+% 0 1 0 05c049afdb015b5d0810b4ac3e76e507
+
+% 1 1 0 0def2ee77eb328f51f9ea1dfce784c24
+
+% 0 1 0 03c1b3395f867e3b142c7381a7e754c8
+
+@ 0 4 0 02ad7679fc052414103504bf9cbc9dbe
++   entry .untrackedChars   default untuk kursor char: tanpa pelacakan baris atau kolom
++   entry .untrackedData   default untuk kursor byte: tanpa pelacakan baris atau kolom
++   entry #active   apakah kebijakan ini melacak baris sama sekali
++   entry #track   apakah sebuah elemen mengakhiri baris
+
+@ 0 1 0 1f7155e55039b1760347c33a08427c8e
++ entry .lineation   kebijakan-kebijakan pelacakan baris, masing-masing sebuah given yang diimpor menurut nama
+
+% 1 1 0 1dcc49d3fe0b657b0fa1cdbe58ed1f7c
+
+@ 0 3 0 0cd56b2e4f0a342815c6c49e5db77674
++       `import soundness.*` tidak membawa satu pun dari ini: default tanpa pelacakan milik objek
++       pendamping ter-resolve kecuali salah satunya diimpor menurut nama, dan given yang diimpor
++       secara leksikal mengungguli given milik objek pendamping. Masing-masing adalah
++       `inline given`, sehingga pengujian per elemen di-inline ke dalam `advance` milik kursor.
+
+% 2 1 0 12d034253277223e0a9ef89c087b027e
+
+% 3 1 0 1113cea576f9ef82042b16146d71c921
+
+% 4 1 0 188fda242bb52ade0f6cb89d163c9e66
+
+% 0 1 0 167bad68329d48bc193ddf4de7681a1e
+
+% 0 1 0 10afb423d6c84f7e11e0b81f2642e0a9
+
+% 0 1 0 0f536cf9882d3acf00f4bd5e9233f451
+
+% 0 1 0 04d164c2a3fe74c200a2caad78cf9cfc
+
+% 1 1 0 0c797ae017ae344c19b0968d1983729d
+
+@ 0 4 0 1d8cbdb088f121b809070d3d0853556a
++   entry .linefeedChar   baris kursor char berakhir di `\n`
++   entry .carriageReturnChar   baris kursor char berakhir di `\r`
++   entry .linefeedByte   baris kursor byte berakhir di byte 10
++   entry .carriageReturnByte   baris kursor byte berakhir di byte 13
+
+@ 0 1 0 07f9adb6c75f89190d5d2e9d80d00fdd
++ entry .PositionTracking   sakelar, yang dipakai bersama oleh setiap parser yang sadar posisi, untuk mencatat posisi sumber
+
+% 1 1 0 14885fab8221db06128841481136ddd0
+
+@ 0 6 0 1682c7b203e46b790e549a6f81e463b5
++       `On` atau `Off`. `.default` milik objek pendamping adalah `Off`, sehingga titik masuk
++       generik `read`/`load` dari jacinta, stratiform, xylophone, ypsiloid dan honeycomb
++       mengurai tanpa pelacakan dan tidak memakan biaya; `import parsing.trackPositions`
++       meng-override-nya dengan `On`, dan `read` yang sama kemudian menghasilkan nilai yang
++       dapat di-resolve oleh `locate` menjadi posisi sumber. (Dinamai `PositionTracking` dan
++       bukan `Tracking` agar tidak berbenturan dengan `Tracking` milik contingency di bawah
++       `import soundness.*`.)
+
+% 0 1 0 0dddc834632989ef133b2b864e2c3216
+
+% 0 1 0 0fae750822f8307d1f2ef21f1f1d9cf1
+
+@ 0 1 0 168f07c171e3b50c193ba0ae5f518f43
++   entry .default   default objek pendamping: `Off`
+
+@ 0 1 0 19eb4e885bf1ab3b07c5da7c3fe6c912
++ entry .parsing   given yang mengaktifkan pelacakan posisi, diimpor menurut nama
+
+% 1 1 0 0bef2dac4588a34407890ee0fb438cc9
+
+% 1 1 0 129f526836097231016708ddcda3f573
+
+% 2 1 0 0bc97b6e16268c230d2159d6da92bed9
+
+% 0 1 0 1cdc57769a14db061e8c86d90120bb16
+
+% 0 1 0 0cbd6cb6c2cd1b8d020d1f35618e7660
+
+% 1 1 0 09653e6b0c1b8fcc052b68788d4d391d
+
+@ 0 1 0 0e0a79665822a85913e444d5c668ffb1
++   entry .trackPositions   `PositionTracking.On`: parser-parser yang sadar posisi mencatat posisi sumber
+
+@ 0 1 0 0d90c73d4a2193b10d10947cd3bfb63a
++ entry .Positionable   menautkan nilai hasil penguraian dengan tipe path yang menunjuk node-nodenya dan posisi yang dituju masing-masing
+
+% 1 1 0 00cf4de232e2825a166831655d8e33f9
+
+@ 0 8 0 065c9db5203022ca0ad3594c4425bcc4
++       `Json is Positionable by JsonPointer to Json.Ast.Position`, misalnya: `Operand` adalah
++       tipe path, `Result` adalah `Format.Position` yang konkret. Ekstensi seragam `locate` dan
++       `locateKey` melakukan dispatch melaluinya, sehingga setiap format yang mendukung
++       pelacakan menyediakan pencarian posisi dengan cara yang sama. Nilai yang diurai tanpa
++       `parsing.trackPositions` dalam cakupan tidak membawa posisi, dan setiap pencarian
++       menghasilkan `Unset`.
++   entry #Result   tipe posisi yang menjadi hasil resolusi format, sebuah `Format.Position`
++   entry #locate   posisi node yang ditunjuk sebuah path, atau `Unset`
++   entry #locateKey   posisi kunci yang cocok dengan segmen terakhir path, atau `Unset`
+
+@ 0 4 0 0f27f1fd55b15305156560c57b0e888c
++ entry .locate   posisi sumber dari node yang ditunjuk sebuah path di dalam nilai hasil penguraian, atau `Unset`
++     Ekstensi pada nilai apa pun yang memiliki instans `Positionable`; tipe path ditentukan oleh
++     instans itu (sebuah `Json` dicari posisinya dengan `JsonPointer`). `Unset` ketika path
++     tidak dapat di-resolve, atau ketika nilai diurai tanpa pelacakan posisi.
+
+% 2 1 0 00a024433d47710b0573b43dfbea91cb
+
+% 3 1 0 1a39726494b63d55076de6ebe6531c6d
+
+% 0 1 0 13f9e480a6c9c27310d328742295d6da
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 1 1 0 1ed7e4e174629fc20d371ebb8c7095ec
+
+% 0 1 0 0805a5b706e5d2bd03813f5b40795c70
+
+% 0 1 0 03c287662b1545331db4b9ac12e03a10
+
+% 1 1 0 14c268f9ce1517101cd971d43398b628
+
+@ 0 2 0 008194125c221b8509b9de847c66fc5c
++ entry .locateKey   posisi sumber dari kunci objek atau mapping yang dinamai segmen terakhir path, atau `Unset`
++     Seperti `locate`, tetapi untuk kuncinya, bukan nilainya.
+
+@ 0 1 0 1fd084e7b11911fd0b9d8716f8a7292d
++ entry .Format   nama sebuah format hasil penguraian serta tipe posisi dan tipe masalah yang dibawa galat penguraiannya
+
+% 1 1 0 12b33cba8485bede1a2454234ce2b1cb
+
+@ 0 3 0 057d004c2cece05c1a96ad7e71ca9e31
++       Setiap objek format (`Json` milik jacinta, `Tel` milik stratiform, …) adalah sebuah
++       `Format`, yang menamai tipe `Position` (di mana dalam sumber) dan `Issue` (apa yang
++       salah) miliknya sehingga `Parse.Error` dapat melaporkan
++       `the JSON was not valid at line 3, column 7 because …` secara seragam.
+
+% 0 1 0 042d0ae504c0c6270f1c89b10840ccad
+
+@ 0 1 0 1e41c8018a6ad29017292f11b0d8bd9a
++   entry .Position   di mana dalam sumber sebuah galat ditemukan
+
+% 1 1 0 1eb14a5775f72c7a097edabb7a6a87e9
+
+@ 0 12 0 1507aceb0a19adb402293324ae556163
++         `describe` menampilkan posisi; `offset` dan `length`, keduanya `Unset` secara default,
++         memberikan rentang karakter; dan `span` adalah `Span` seragam yang diperlihatkan API
++         galat publik, dibangun dari offset dan panjang kecuali implementor yang melacak baris
++         meng-override-nya.
++     entry #describe   posisi, ditampilkan sebagai teks
++     entry #offset   offset karakter, jika diketahui
++     entry #length   panjang rentang yang terdampak, jika diketahui
++     entry #span   posisi sebagai `Span`
++   entry .Issue   apa yang salah dengan input
++     entry #describe   masalahnya, sebagai pesan
++   entry #name   nama format, sebagaimana terbaca dalam pesan galat
++   entry #Position   tipe posisi milik format
++   entry #Issue   tipe masalah milik format
+
+@ 0 1 0 07cf99f6122476491b4d466f0b65d63d
++ entry .Parse   galat yang dimunculkan setiap parser format
+
+% 1 1 0 1b8e1c7c800172841523b8a2519e3643
+
+@ 0 9 0 0e711355b5a5a062017e3b92d0265999
++       `Parse.Error(format, position, issue)` adalah galat `↯/s.60.2`, _the `name` was not valid at
++       `position` because `issue`_, dengan tipe posisi dan tipe masalah milik format itu sendiri;
++       `#span` memperlihatkan posisi sebagai `Span`. Dimunculkan melalui `Tactic[Parse.Error]`
++       oleh setiap parser yang dibangun di atas kernel.
++   entry .Error   galat `↯/s.60.2`: _the `format` was not valid at `position` because `issue`_
++     entry #format   format yang menolak input
++     entry #position   di mana input ditolak
++     entry #issue   mengapa input ditolak
++     entry #span   posisi sebagai `Span` yang seragam
+
+@ 0 4 0 0d22a781d489f7e21cbb1eb8d17fceac
++ entry .Formatting   trait penanda untuk konfigurasi pemformatan output sebuah serializer
++     Indentasi, pembungkusan baris, baris baru di akhir dan sejenisnya. Setiap format
++     mendefinisikan subtipenya sendiri dengan parameter yang sesuai baginya (YAML melarang
++     indentasi tab; spasi putih HTML bersifat struktural) dan menyediakan instans yang dapat
++     diimpor di namespace `formatting` miliknya.
+
+@ 0 1 0 02b3e577fdd588e5026d6984c193e18f
++ entry .Truncation   stream yang berakhir sebelum mengirimkan semuanya
+
+% 1 1 0 1c5dbc85f96387071d77ed6f57d6954a
+
+@ 0 6 0 1c5ef2dde2ec18b81bd7f1b947f272f0
++       Dinamai menurut keadaan datanya, bukan menurut pemunculnya: pull milik sebuah `Spring`
++       dan `Streamable`, `Writable` serta `Sink` milik turbulence semuanya melaporkannya,
++       sehingga ia ditempatkan bersama `Stream` dan `Spring`. turbulence mengekspornya ulang,
++       sehingga `Truncation` ter-resolve melalui `import soundness.*` maupun
++       `import turbulence.*`.
++   entry .Error   galat `↯/s.60.1`: _the stream was cut prematurely after `total`_
++     entry #total   seberapa banyak yang telah dikirimkan ketika stream terpotong
+
+@ 0 1 0 0221e497196125c801fd2c36b5346b4b
++ entry .Expanse   tampilan akses acak atas sebuah bentangan byte, untuk format yang aksesnya posisional
+
+% 1 1 0 061285e266a03f2213d916db1f882985
+
+@ 0 8 0 133f06f3c368a04b0ec8123f770fdef0
++       Direktori pusat ZIP, tabel referensi silang PDF dan berkas yang dipetakan ke memori dibaca
++       menurut offset, bukan secara berurutan; sebuah `Expanse` adalah `size` dan
++       `read(offset, length)` atas medium apa pun yang dapat melayani pembacaan berjangkauan —
++       sebuah file channel, buffer di memori, sumber daya HTTP yang menerima permintaan `Range`.
++       Sebuah implementasi menyatakan disiplin masa hidupnya sendiri (menahan sumber daya tetap
++       terbuka selama sebuah cakupan, atau memperolehnya kembali pada setiap pembacaan).
++       Implementasi yang mewakili sumber daya terbuka dipinjamkan sebagai `Expanse^` yang
++       terlacak. `streamOf(expanse, offset, length)` membaca sebuah rentang darinya sebagai
++       stream, satu blok transfer setiap kali.
+
+% 0 1 0 118fa1efcd363acb0d47825882e44b5d
+
+% 1 1 0 0b1cd4f040a58a33093ee503f640f668
+
+@ 0 2 0 198ef93c5b508f0c0c47f2adb186f4b9
++   entry #size   panjang bentangan dalam byte
++   entry #read   `length` byte dari `offset`, sebagai `Data`
+
+@ 0 1 0 0f123abb5eef47bd018ff94920bf28d2
++ entry .Malleable   sebuah `Expanse` yang byte-bytenya juga dapat diganti di tempat, seperti milik berkas yang dipetakan ke memori
+
+% 1 1 0 150d4afb9c9b5c5b1c49b72fa5836e0a
+
+@ 0 2 0 054ba14542ea1c5c0856db4c15115364
++       Wilayahnya tetap: `write` tidak boleh melampaui `size`.
++   entry #write   mengganti byte-byte pada `offset` dengan `data`
+
+@ 0 1 0 1c77d82579912cf11ff143118ab1e7b4
++ entry .Spring   sumber stream yang dapat diwujudkan ulang: setiap tarikan mencetak endpoint eksklusif baru atas konten yang sama
+
+% 1 1 0 02115936965a0b930121c676ab4811ac
+
+@ 0 6 0 02071cebebe3086a02c2f77d9d00b932
++       Sebuah `Stream` dibaca sekali; sebuah `Spring[medium]` dapat ditarik berapa kali pun,
++       dengan setiap `apply()` memberikan stream baru atas konten yang sama. Ia berupa trait,
++       bukan tipe fungsi, karena sebuah lambda tidak boleh mencetak kapabilitas berlingkup yang
++       baru sebagai hasilnya, sedangkan hasil sebuah metode disetel ulang levelnya di setiap
++       lokasi pemanggilan; dan karena `apply` menerima `Tactic[Truncation.Error]` (tarikan
++       adalah tempat sumber yang terpotong dilaporkan), ia bukan metode abstrak tunggal,
++       sehingga sebuah spring ditulis sebagai kelas anonim.
+
+% 2 1 0 19b1263e7b7df9d71a6c27850597ffa1
+
+% 3 1 0 0be701dcc4b1b2f40dd64cf1b1681da6
+
+% 4 1 0 07468e4087cbab570c6f4930bd98e186
+
+% 0 1 0 181c89a3a3c9eff71379d302524ae8b3
+
+% 0 1 0 01695849077b5cc30440a2ef48c02fbe
+
+% 0 1 0 11f896df7461384f0b65ce24a38b5dad
+
+% 1 1 0 17b175ebad885ace0f6da2c3ce0ea8b5
+
+@ 0 1 0 15de867e149d64bb0eece21b2f630b82
++   entry #apply   stream baru atas konten, memunculkan `Truncation.Error` jika terpotong
+
+@ 0 1 0 013119bf19f8054f0ba3487acd7aab57
++ entry .Stream   endpoint pull sebuah pipeline: buffer yang wilayah bacanya dipinjamkan tanpa salinan kepada satu konsumen
+
+% 1 1 0 041abf34c52003ef1dac8a85d4dcec1d
+
+@ 0 6 0 1d8a70897e9e8c7a1c7db42e2f1e30cc
++       Sebuah `Stream[medium] over transport` dibaca dengan memanggil `#refill(demand)` dengan
++       jumlah yang siap diterima konsumen, membaca wilayah yang dilaporkannya (`#lend`, atau
++       `#unsafeStorage` dari `#start` hingga `#limit`), lalu melakukan `#skip` melewati yang
++       telah dibacanya. Tidak ada yang disalin dan tidak ada yang disimpan; konsumen yang tidak
++       mengisi ulang tidak meminta apa pun, dan itulah yang membuat backpressure berupa
++       ketiadaan sebuah panggilan. `transport` adalah tipe permintaan, `Credit` untuk semua
++       yang dibangun oleh factory kernel.
+
+@ 0 9 0 15092141a7af154c0649dcfc10c7f6cb
++       Sebuah stream adalah kapabilitas eksklusif: `Stream[…]^` yang dikembalikan sebuah factory
++       dibutuhkan untuk mengisi ulang, melewati atau menutup, ia diteruskan ke kombinator sebagai
++       argumen `consume`, dan memakainya setelah `via`, `pump`, `memoize` atau operasi
++       pengonsumsi lain mana pun adalah galat kompilasi. Stream dibangun dengan `.apply` atas
++       sebuah nilai, chain atau iterator chunk, dengan ekstensi `stream`, oleh `Conduit`, oleh
++       `streamOf` atas sebuah kursor atau bentangan, dan oleh instans `Streamable` milik
++       turbulence; stream ditransformasi dengan `via`/`viaDuct`, dibatasi dengan
++       `truncate`/`discard`, dihubungkan ke sebuah intake dengan `pump`, dan dikuras oleh
++       sebuah terminal — `memoize`, `drain`, `gather`, `chunks`, `chain`, `records` — yang
++       menutupnya.
+
+% 2 1 0 1b3a7c95bb3f5ccc09a865319ee87c5f
+
+% 3 1 0 028dc691747421761e7b180d2e9c1ca6
+
+% 0 1 0 0118432fc424a220047be4bef12e3f73
+
+% 0 1 0 0de9305be7d8f5be1ef586db4d80b999
+
+% 0 1 0 114d27d8ffad0a4d18276c55ed13cc4e
+
+% 0 1 0 1a65f575378e5dd90314af00771028ac
+
+% 0 1 0 0b222ef96d8a1f301fd292d18a3463db
+
+% 0 1 0 025e640c913cf9d0057353815a2ecccd
+
+% 1 1 0 0667119edf779d7811554fdff348f722
+
+@ 0 8 0 14184198831ca91e0101086b8f2a5a5c
++       Mengimplementasikannya: sediakan `storage0` (buffer, sebagai `AnyRef`), `start`, `limit`,
++       `skip` dan `refill`, lalu override `close` untuk melepaskan sumbernya; `Recorder` milik
++       suite tes, yang membungkus stream lain dan mencatat permintaan yang dilihatnya, adalah
++       bentuk terkecilnya. Sebuah `Stream` meng-extend `ExclusiveCapability, Stateful` alih-alih
++       `Mutable` agar sebuah implementasi dapat meng-capture sumbernya (iterator, antrean,
++       socket); harganya, stream yang dipegang dalam field eksklusif bersifat hanya-baca,
++       sehingga pembungkus memegang hulunya melalui pembawa `AnyRef` yang netral dan menegaskan
++       ulang kepemilikan dalam sebuah accessor.
+
+% 1 1 0 0f76380d67c0d9d80dd2a54d715f0f60
+
+% 1 1 0 16df8353429aa48b1a926d479b63dec2
+
+% 1 1 0 072e7ec5845e07b705c7f3c6324b3fe6
+
+% 0 1 0 171d7620a4c610b00930843ef35c4564
+
+% 1 1 0 1ed0753ff5c250f103c4b303be64b37b
+
+@ 0 30 0 14d0bd302ccc73b80cc05b727f595faa
++   entry .apply   stream atas satu nilai, chain chunk yang malas, atau iterator chunk
++       `Stream(value)` adalah stream di memori dengan satu wilayah: sebuah `Data` dibagikan
++       secara referensi (rentang wilayahnya stabil, sehingga fan-out dapat membagikannya), dan
++       medium lain mana pun disalin sekali pada pengisian ulang pertama. `Stream(chain)` memaksa
++       evaluasi paling banyak satu sel per pengisian ulang, sehingga permintaan menggerakkan
++       produksi persis sejauh yang dimungkinkan kemalasan chain itu. `Stream(iterator)`
++       mengadaptasi sebuah `murmuration.Iterator` berisi chunk, memperlihatkan setiap chunk per
++       pengisian ulang sejauh yang diizinkan permintaan; produksi iterator itu sendiri berada di
++       luar kendali stream, dan capture-nya dipertahankan bersama capture milik stream.
++   entry #addressable   instans `Addressable` milik medium
++   entry #Transport   tipe permintaan: `Credit` untuk semua yang dibangun kernel
++   entry #refill   memastikan setidaknya satu elemen dapat dibaca, tanpa memproduksi melebihi yang diizinkan `demand`, dan mengembalikan berapa banyak
++       Memblokir jika perlu. Mengembalikan `0` hanya ketika `demand` tidak mengizinkan apa pun,
++       `Unset` di akhir stream, dan selain itu `limit - start`. Elemen yang masih belum
++       dikonsumsi di wilayah itu dilaporkan tanpa memproduksi lebih banyak: wilayah yang belum
++       dilewati dilaporkan, bukan diperpanjang.
++   entry #lend   meminjamkan wilayah baca beserta interval ber-brand-nya kepada sebuah lambda, tanpa salinan
++       Lambda menerima sebuah `Region[medium]` dan sebuah `Interval in region.type` yang
++       mencakup `start until limit`, sehingga setiap indeks yang dapat dibentuknya berada di
++       dalam jangkauan. Hanya sah hingga `refill` atau `close` berikutnya.
++   entry #unsafeStorage   storage pendukung mentah, di balik `Unsafe`
++       Untuk perpipaan fan-out yang membagikan rentang wilayah secara referensi, dan untuk
++       kernel yang aritmetika indeksnya melampaui kombinator wilayah. Cast dari `storage0` yang
++       tak bertipe itu aman karena instans `Addressable` unik untuk setiap medium.
++   entry #start   indeks elemen pertama yang dapat dibaca di dalam storage
++   entry #limit   indeks satu langkah melewati elemen terakhir yang dapat dibaca
++   entry #skip   mengonsumsi `count` elemen dari wilayah tanpa mewujudkannya
++   entry #regionStable   apakah rentang-rentang wilayah sebelumnya tetap sah setelah pengisian ulang berikutnya; `false` kecuali di-override
++       Benar untuk satu buffer tetap yang hanya diperpanjang oleh `refill` dan hanya dimajukan
++       oleh `skip` (`Stream(value)`, `streamOf(expanse, …)`), sehingga fan-out dapat membagikan
++       rentang secara referensi alih-alih menyalinnya. Stream yang memakai ulang buffernya tidak
++       boleh pernah mengklaimnya.
++   entry #close   melepaskan sumber daya stream, merambat ke hulu melalui seluruh rantai
+
+@ 0 4 0 161d5b40e0219c3f1146a7da0bb7c877
++ entry .stream   `value.stream` atau `iterator.stream`: stream pull di memori, secara fluen
++     Dua ekstensi: pada nilai `Addressable` apa pun, `Stream(value)`; pada sebuah
++     `murmuration.Iterator` berisi chunk, `Stream(iterator)`. Tipe nilai harus menamai medium
++     secara persis (`: Data`, bukan `Data & Sized[n]` yang ber-brand).
+
+% 2 1 0 080df36b773f75c118ae971d896610c4
+
+% 3 1 0 1aab7df39d965c56192e16bae9bcee1a
+
+% 4 1 0 06716235d73e93f912bacb99ac4669e9
+
+% 0 1 0 1c5b97c24680db870d73755175ce873a
+
+% 0 1 0 1c0d3157fe8c901b15b930f050a3db64
+
+% 0 1 0 0841063399fbdbef1fd9c23daa375f84
+
+% 1 1 0 02efd1c148d839d807ded3b798308a84
+
+@ 0 1 0 0174011a768130b2019b52a6b20885b6
++ entry .Intake   endpoint push sebuah pipeline: buffer yang wilayah tulisnya dipinjamkan tanpa salinan kepada satu produsen
+
+% 1 1 0 1a8882a2dcee1ba401c29fea91a8cf1f
+
+@ 0 8 0 16eb301caa98f9d704b2e545122352d1
++       Sebuah `Intake[medium] over transport` melaporkan `#demand`-nya saat ini — berapa banyak
++       yang dapat diterimanya — dan ditulisi melalui protokol primitif
++       `#reserve`/`#unsafeBuffer`/`#mark`/`#commit`: penulis memesan ruang yang bersambung,
++       menulis langsung ke storage pada `mark`, lalu melakukan commit. `#put`, `#push` dan
++       `#absorb` adalah loop final atas protokol itu, dan karena `Intake` meng-extend
++       `Producer`, kode serialisasi yang ditulis dengan `put`/`push` menggerakkan sebuah
++       pipeline tanpa perubahan. `#finish` mengakhiri stream (tepat sekali), `#flush`
++       merambatkan data yang ada di buffer tanpa mengakhirinya, dan `#fail` membatalkan, dengan
++       merambatkan galat ke pembaca pada batas asinkron berikutnya.
+
+@ 0 4 0 0e800e99a1dadb2c0af67961c8e743e0
++       Sebuah intake ditransformasi menjadi intake bertipe lain dengan
++       `accepting`/`acceptingDuct`, diberi seluruh stream dengan `pump` (yang mengonsumsinya)
++       atau `ingest` (yang mengembalikannya), dan dibangun oleh `Conduit` untuk thread penulis
++       dalam pipeline lintas thread. Mengimplementasikannya berarti menyediakan `demand`,
++       `buffer0`, `mark`, `reserve`, `commit` dan `finish`.
+
+% 2 1 0 0f1485e9907a7a6e16049abface3ad23
+
+% 3 1 0 09356ea711311e0d09bd119221b15075
+
+% 4 1 0 019b4ecdd9039b8f0581e14212016243
+
+% 6 1 0 08343c66237c808d12a99eb9af295aee
+
+% 7 1 0 1730aa11dbabd5ea13600468a2304827
+
+% 0 1 0 14a1c9e9619c69440d1984add2658069
+
+% 0 1 0 160c77780c7d0f5d02f5d34110df5c7e
+
+% 0 1 0 00360ed7642d03d6057868baa5f3c03c
+
+% 1 1 0 1517187fe4c83cd00aeeba99b99c3299
+
+% 1 1 0 18454649d59a46751d276d3449da6f0d
+
+% 0 1 0 127f5cd70a2338820e5b52260ff146be
+
+% 1 1 0 09082623fdce1b9d027c95c91225f7bb
+
+% 1 1 0 13c9893028fd84d1173ec38bb351ad3e
+
+@ 0 21 0 07ea99d7b1703b5916b461f3728661ff
++   entry #addressable   instans `Addressable` milik medium
++   entry #Operand   tipe elemen: `addressable.Operand`
++   entry #Transport   tipe permintaan
++   entry #demand   permintaan yang saat ini dilaporkan intake ini: bersifat anjuran untuk membatasi produksi di hulu
++       Dihitung saat diminta dan tidak pernah di-cache; `reserve`-lah yang benar-benar memblokir.
++   entry #reserve   memastikan ruang tulis bersambung setidaknya satu elemen, memblokir jika perlu, dan mengembalikan berapa banyak
++       `min` adalah sebuah permintaan: implementasi boleh mengembalikan lebih sedikit (penulis
++       melakukan loop atas `reserve`/`commit`), tetapi juga boleh menganggap permintaan besar
++       sebagai petunjuk ukuran — sebuah `Conduit` mencetak blok transfer yang sepadan besarnya.
++   entry #unsafeBuffer   storage, yang dapat ditulisi dari `mark` hingga ruang yang dipesan, di balik `Unsafe`
++       Hanya sah hingga `commit`, `flush` atau `finish` berikutnya.
++   entry #mark   indeks tempat elemen berikutnya ditulis
++   entry #commit   menyatakan `count` elemen telah ditulis pada `mark`; dapat meneruskannya secara sinkron ke hilir
++   entry #flush   merambatkan data yang ada di buffer ke hilir sekarang, tanpa mengakhiri stream
++   entry #finish   mengakhiri stream: melakukan flush, memancarkan status tahap terminal apa pun, melepaskan hilir; dipanggil sekali
++   entry #fail   membatalkan: merambatkan galat ke hilir agar tahap-tahap melepaskan sumber daya; galat dilempar ulang kepada pembaca
++   entry #absorb   menyalin `count` elemen dari sebuah storage, mulai dari sebuah offset, melalui loop reserve/commit
++   entry #put   menulis seluruh nilai, atau `size` elemennya mulai dari sebuah ordinal, melalui loop reserve/commit
++       Dapat di-override: batas asinkron justru meneruskan chunk imutabel yang besar secara
++       referensi, seperti yang dilakukan intake milik `Conduit`.
++   entry #push   menulis satu elemen
+
+@ 0 1 0 03cb2a2c7baf72df17ae21fae04f9912
++ entry .Conduit   batas asinkron: sebuah intake untuk thread penulis dan sebuah stream untuk thread pembaca
+
+% 1 1 0 0bbb2854115f380b0ae329598c949189
+
+@ 0 10 0 1b4f123df29133830c6a743678ee3b59
++       `Conduit[medium]()` menghasilkan `(intake, stream)`, dengan tepat satu thread yang pernah
++       menyentuh masing-masing. Data menyeberang dalam blok melalui cincin bebas-lock yang
++       terbatas (`Handoff`), sehingga penulis yang lebih cepat daripada pembacanya diparkir di
++       `reserve` — backpressure lintas thread — dan kapasitas bebasnya adalah kredit yang
++       dilaporkan intake sebagai `demand`. Ia adalah satu-satunya komponen tersinkronisasi dalam
++       sebuah pipeline; setiap tahap lain adalah status berpemilik tunggal di salah satu sisi.
++       Chunk yang setidaknya sepanjang satu blok dan mediumnya memperlihatkan backing-nya
++       (`Data`) menyeberang secara referensi, tanpa salinan; penulisan yang lebih kecil
++       digabungkan menjadi blok transfer, yang dikembalikan pembaca ke penulis untuk dipakai
++       ulang (`Buffering#recycle`), lalu ke `Blockpool` bersama ketika conduit berakhir.
++       `fail(error)` dari produsen dilempar ulang kepada pembaca pada `refill` berikutnya.
+
+% 2 1 0 05ceec52fe58e8a90783362e47c574e7
+
+% 3 1 0 16e5dbf21b41b09217329db0b4cf93f4
+
+% 4 1 0 1ebeed6afb039ae6159cbbf0ef8675bf
+
+% 1 1 0 1b051369c5ecbac71bdde5a6a0bc2e5c
+
+% 2 1 0 1bdd9fb62bf462340ada7ef468fb9356
+
+% 3 1 0 1e7029d19d6382601cc98005572697f5
+
+% 4 1 0 1621fdb544ca12340c9a0205debabc5f
+
+% 0 1 0 0a35f0aba06068c009b25aa85100c0b5
+
+% 2 1 0 0097b737bcb26f45139a48f6bd537338
+
+% 0 1 0 1014eb47d89cb9701d8a7cc648fa5273
+
+% 0 1 0 088ca3711ac5f64312b2b56dc4d5f95e
+
+% 0 1 0 08e718551e4d10830720237ab3b03a41
+
+% 0 1 0 06e787397d846135173236ca01d345f1
+
+% 0 1 0 01f8e1c7f64be372050f199b48580669
+
+% 0 1 0 03645c946ce2c81613dc507925cabfcf
+
+% 1 1 0 081dbae6d269ab2f0364ac1e4365a248
+
+@ 0 6 0 1fc754e9fb5a923510c93315c18a5b84
++       Threading menentukan throughput di batas ini: segelintir pipeline pada core yang
++       menganggur berjalan paling cepat di platform thread, yang anggaran spin-nya menangkap
++       sebagian besar pertukaran tanpa transisi kernel, sedangkan di bawah beban berat — lebih
++       banyak pipeline daripada core — kedua endpoint sebaiknya berjalan di virtual thread,
++       sehingga setiap pemarkiran menangguhkan ala fiber di pool pembawa. Membutuhkan sebuah
++       `Buffering` (untuk ukuran blok, batas atas transfer, kedalaman dan kebijakan daur ulang).
+
+% 0 1 0 09f373a5d6d577ab1f4fabf973c3f2ee
+
+% 1 1 0 0ddc2d922006915314ae3b7df0cde4c8
+
+% 1 1 0 0f84c267b216b8e20ff4a243abc0951d
+
+@ 0 1 0 1375fc3156be0cf312c7e849211621af
++   entry .apply   intake penulis dan stream pembaca yang baru atas sebuah cincin bersama, sebagai pasangan
+
+@ 0 1 0 1c6d121ca1c27d1e1b11bda0f233690d
++ entry .Duct   tahap transformasi sinkron, yang dapat dipasang pada stream dengan `viaDuct` atau pada intake dengan `acceptingDuct`
+
+% 1 1 0 0504bf4efc305ea416497795a3151921
+
+@ 0 6 0 1cfec6a3ced28a75097d0d20ca03d3e0
++       Sebuah `Duct[operand, result]` adalah kernel buffer-ke-buffer: `#step` mentransformasi
++       rentang baca dari sebuah `Region` sumber ke dalam ruang tulis sebuah `Slate` target,
++       dengan mengembalikan berapa banyak yang dikonsumsi dan diproduksinya; `#flush`
++       memancarkan status terminal begitu hulu berakhir; `#translate` mengonversi permintaan
++       hilir (dalam elemen `result`) menjadi permintaan yang disajikan ke hulu (dalam elemen
++       `operand`). Instans yang sama melayani kedua arah pemasangan, karena permintaan
++       diterjemahkan ke arah mana pun ia dilaporkan.
+
+@ 0 11 0 0f3f77ccfa5f0d710d313fd9b99b019d
++       Kontrak yang harus dijaga `step`: jika diberi setidaknya satu elemen input dan setidaknya
++       `#quantum` elemen ruang output, ia mengonsumsi atau memproduksi setidaknya satu elemen;
++       input yang belum dapat ditransformasinya (atom parsial di akhir input yang ditawarkan)
++       dikonsumsi dan dibawa dalam status milik duct itu sendiri, tidak pernah dibiarkan tidak
++       terkonsumsi melintasi langkah-langkah. Duct yang statusnya dapat menahan output melebihi
++       ruang satu langkah (dekompresor) harus meng-override `flush`, yang dipanggil berulang kali
++       hingga mengembalikan `0`. `translate` tidak boleh membuat kelaparan — setiap kali
++       `demand` mengizinkan setidaknya `quantum`, terjemahannya mengizinkan setidaknya satu —
++       dan harus menangani kredit tak terbatas tanpa overflow (pembagian pembulatan ke atas
++       sebagai `n - n/2`). Konversi adalah batas yang konservatif, bukan aritmetika eksak:
++       surplus disimpan untuk transfer berikutnya, dan itulah yang memungkinkan duct dengan
++       rasio yang tak dapat diketahui (kompresi).
+
+% 2 1 0 053082ae6cfc105307d2e49cde396556
+
+% 3 1 0 1ab7d8d4ec8caedf117bdfd01c3a448c
+
+% 4 1 0 07efc7abb207dfef1945730625cc208f
+
+% 0 1 0 01f6a2c49c4b045e18ac643bf17811d9
+
+% 0 1 0 1c728c49341b2d1d0cbeb2b48394bf93
+
+% 0 1 0 0e2dad5c39a34f901f36c8983471e7a1
+
+% 0 1 0 14bc6bedb7885a681b37758bea8ea258
+
+% 0 1 0 14cafdbd19f0023401353183999d0db5
+
+% 0 1 0 07640f76279679a617989a8016a95069
+
+% 0 1 0 18e710159cc938ec17ec014be8c22df2
+
+% 0 1 0 1939a9b894808cd81fc093de087c60e4
+
+% 0 1 0 09dd9d277bc506f51231b7cd352025b6
+
+% 0 1 0 12da11f99b1b0b4d0ef7ef14c7b28411
+
+% 0 1 0 0d5d962fcf227a8e0f1a5ee9411b7163
+
+% 0 1 0 119ae55bd9f4790a17bca6e4f5c3c415
+
+% 0 1 0 1ce8d976c1db239c1d064033c11e3615
+
+% 0 1 0 0434a4af7b627d0d178628d5144cbbad
+
+% 0 1 0 0ab5a3f91c5a37b01a5ce611d10222aa
+
+% 0 1 0 017f60c1650511761007ab72aad18b10
+
+% 0 1 0 1b0fe2e377d583190829e49e3dbc3e91
+
+% 0 1 0 1b5ac14e7d368d3501cc97b68b527625
+
+% 0 1 0 0d4ecb7453aeec8d1241f2caba64fdae
+
+% 0 1 0 029581c67bfd27e70ec6b4a2d60cbb47
+
+% 1 1 0 0f627e00fc372399054a061ff5af5709
+
+@ 0 8 0 0aafc09aa709a8fd06f10d8f0f114e23
++       Sebuah duct adalah status mutabel berpemilik tunggal (kompresor, atom parsial), sehingga
++       ia adalah kapabilitas berstatus: `step`, `flush` dan `close` adalah metode `update` yang
++       membutuhkan referensi eksklusif, sedangkan `translate`, `quantum` dan `regulation`
++       adalah kueri murni. Kedua instans `Addressable`-nya adalah anggota biasa, `#input` dan
++       `#output`, bukan given, agar duct bermedium sama tidak melihat dua instans yang ambigu.
++       Kernel yang membungkus API JDK berbasis offset (coder charset, cipher, kompresor)
++       memperlebar kembali interval ber-brand menjadi offset di batasnya melalui
++       `Region.borrow`/`Slate.borrow`, atau `unsafeRaw` di balik `Unsafe`.
+
+% 1 1 0 1a548c2f47b23fda0a3ef9c1b855cac6
+
+% 1 1 0 128a045a0d0ac4b80ae6d7722faa3fb8
+
+% 1 1 0 0ce428425c81860b1efb459f82f67195
+
+% 1 1 0 09c492df64c71d91095003df81debc56
+
+@ 0 1 0 09fae5abf46a14551d413a0c1e4fb1f9
++   entry .Progress   pasangan (dikonsumsi, diproduksi) tanpa boxing yang dikembalikan `step`
+
+% 1 1 0 1740da87cab6165a121c37e39f7157cd
+
+@ 0 30 0 036d7c23be285ff5064243007eb419a9
++         Sebuah `Long` opaque yang mengemas dua `Int`, sehingga sebuah langkah tidak
++         mengalokasikan apa pun: `Duct.Progress(consumed, produced)` membangunnya, `consumed`
++         dan `produced` membacanya kembali.
++     entry .apply   kemajuan sebanyak `consumed` elemen input dan `produced` elemen output
++     entry .consumed   berapa banyak elemen input yang dikonsumsi langkah itu
++     entry .produced   berapa banyak elemen output yang diproduksi langkah itu
++   entry .feed   menggerakkan sebuah duct atas seluruh nilai, seolah-olah nilai itu adalah satu-satunya wilayah sebuah stream
++       `Duct.feed(value, duct)` menjalankan `step` atas storage nilai itu (langsung atas
++       backing-nya ketika medium memperlihatkannya, jika tidak dengan satu kali salin masuk)
++       hingga input terkonsumsi, mengakumulasi output ke builder milik medium, lalu melakukan
++       `flush` dan `close` — padanan seluruh-nilai dari `stream.viaDuct(duct)`, tanpa endpoint,
++       tanpa perhitungan kredit dan tanpa siklus pengisian ulang. Membutuhkan sebuah
++       `Buffering`, untuk jendela output. Dengan cara inilah `compress[Gzip]` dan
++       `encode[Base64]` menjalankan kernel streaming atas nilai yang sudah ada di tangan.
++   entry #input   instans `Addressable` milik medium operand
++   entry #output   instans `Addressable` milik medium hasil
++   entry #Transport   tipe permintaan hilir
++   entry #Upstream   tipe permintaan yang disajikan ke hulu
++   entry #regulation   `Regulation` dari tipe permintaan hilir
++   entry #translate   mengonversi permintaan hilir menjadi permintaan yang disajikan duct ini ke hulu
++   entry #quantum   ruang output minimum yang dibutuhkan `step` untuk menjamin kemajuan; `1` secara default
++       `2` untuk duct yang atom output terkecilnya dua elemen (enkoder hex, dekoder UTF-8 yang
++       memancarkan pasangan surrogate).
++   entry #sizing   jendela output yang dialokasikan driver streaming untuk duct ini; secara default blok staging
++       Duct yang kernelnya memakan biaya tetap yang besar per panggilan (penyeberangan JNI) dan
++       memperbesar inputnya (dekompresi) meng-override ini menjadi blok transfer, sehingga biaya
++       tetap itu teramortisasi atas output enam belas kali lebih banyak.
++   entry #step   mentransformasi rentang baca dari wilayah sumber ke dalam ruang tulis slate target
++   entry #flush   memancarkan status terminal setelah hulu berakhir; dipanggil berulang kali hingga mengembalikan `0`
++       Implementasi default-nya mengembalikan `0`. Duct yang dapat menahan output yang belum
++       dikirim melebihi satu langkah (dekompresor) harus meng-override-nya: `0` yang pertama
++       dianggap sebagai akhir stream.
++   entry #close   melepaskan sumber daya duct, begitu pipeline selesai memakainya
+
+@ 0 1 0 0b10b102f989d80a14910dbe10fa4bd0
++ entry .Ductile   membuat deskriptor tahap — sebuah charset, codepage, skema kompresi — dapat dipasang sebagai duct
+
+% 1 1 0 14f88a6a043e39bb075fb3b1dec1b7f3
+
+@ 0 9 0 1e39da691eccc94b055580f0ff97d69f
++       `stage is Ductile by in to out over transport` menyatakan bahwa nilai itu mendeskripsikan
++       sebuah tahap, dan `duct(stage)` membangun `Duct` untuknya, dengan `Upstream` (tipe
++       permintaan yang disajikan ke hulu, `Credit` di hampir setiap kasus) sebagai anggota
++       tambahan. `stream.via(stage)` dan `intake.accepting(stage)` men-summon-nya, sehingga
++       sebuah `Charset`, `Codepage`, `Gzip` atau mode cipher terpasang secara langsung, sedangkan
++       `Duct` itu sendiri — yang sudah merupakan tahap, bukan deskripsi tahap — dipasang dengan
++       `viaDuct`/`acceptingDuct` dan tidak memiliki instans. Objek pendamping memuat `.charset`
++       (byte ke teks) dan `.codepage` (teks ke byte); pustaka kompresi dan kriptografi
++       menyediakan instansnya sendiri. Sebuah instans bukan `Typeclass.Pure`: ia dapat
++       meng-capture apa yang menjadi saluran pemunculan galat duct-nya, sehingga ia diteruskan
++       sebagai bukti yang meng-capture.
+
+% 2 1 0 1df60f1a4c506e5b0a9ee458c7579de5
+
+% 3 1 0 180ce050582c4a57164a3b0f60cda93d
+
+% 1 1 0 0d1f8497cbba54791224f580b43e14fc
+
+% 1 1 0 1e8df8b21f74db690d88e65730c9e5bf
+
+% 0 1 0 08c3da08f4303f1b0452fc3d476e3bbe
+
+% 0 1 0 010aff897097917d0eea9c233a07b5c3
+
+% 0 1 0 10ef8daf6c4f66480a2c906decd99ed7
+
+% 1 1 0 08c81535a2f6536b1b009a782fd472f6
+
+% 1 1 0 00da09e238104c7815d8dc8328bb94fa
+
+% 1 1 0 00122de11fcabae40fe2cf4c45bbf4d1
+
+% 1 1 0 1aa717014bd9b944096917c69d60cdb7
+
+@ 0 15 0 1223f23c0f2a4b0e0580f1d4a3252d54
++   entry .Instance   tipe instans yang sepenuhnya tertentu, yang menamai kelima anggota: `Instance[stage, in, out, transport, upstream]`
++   entry .charset   dekode karakter sebagai sebuah tahap: `Charset is Ductile by Data to Text over Credit`
++       Byte di-staging secara internal sehingga karakter multi-byte yang terbelah melintasi
++       pengisian ulang tetap dibawa, dan input yang cacat disubstitusi melalui `TextSanitizer`
++       milik charset, persis seperti dekode seluruh-nilai. UTF-8 memakai kernel yang dibuat
++       tangan — deret ASCII diperlebar delapan byte sekaligus, urutan multi-byte didekode
++       secara inline dengan validitas yang ketat — dan baru beralih ke dekoder JDK untuk input
++       yang cacat. Karakter astral memancarkan pasangan surrogate, sehingga quantum duct itu
++       adalah `2`.
++   entry .codepage   pengodean karakter sebagai sebuah tahap: `Codepage is Ductile by Text to Data over Credit`
++       Pasangan surrogate yang terbelah di akhir stream dan karakter yang tidak dapat dipetakan
++       diganti, mencerminkan pengodean seluruh-nilai. Permintaan diterjemahkan menurut jumlah
++       byte per char terburuk dari enkoder, dengan batas bawah satu.
++   entry #Transport   tipe permintaan hilir dari duct yang dibangun
++   entry #Upstream   tipe permintaan yang disajikan duct ke hulu
++   entry #duct   membangun duct untuk sebuah tahap, dengan mengonsumsi tahap itu; membutuhkan sebuah `Buffering`
+
+@ 0 1 0 066c6e1dfe900c0c13de129c00243d33
++ entry .Regulation   aritmetika sebuah tipe permintaan: berapa banyak yang diizinkannya, bagaimana ia dipakai, bagaimana ia dikemas ke dalam `Long`
+
+% 1 1 0 07f9f3130f13b5ff07fcb3e837b93a7b
+
+@ 0 13 0 125c1cf2cf2155bd10d03f5bfb3ca7ce
++       Nilai permintaan tidak berpindah sebagai pesan: sebuah tahap menghitung permintaannya saat
++       diminta dengan mengonversi permintaan hilirnya (`Duct#translate`), yang berujung pada
++       status bersama di batas asinkron. `encode`/`decode` mengemas setiap tipe permintaan ke
++       dalam `Long`, sehingga status bersama itu adalah satu nilai atomik apa pun tipenya. Objek
++       pendamping memuat `.credit` dan `.pace`.
++   entry .credit   `Credit is Regulation`: tak terbatas pada awalnya, mengizinkan jumlah yang dijepit ke `0..Int.MaxValue`
++   entry .pace   `Pace is Regulation`: `Halted` tidak mengizinkan apa pun, yang lain mengizinkan semuanya; `Measured` meminta pompa mengatur lajunya sendiri
++   entry #initial   permintaan sebelum ada yang dilaporkan
++   entry #grant   berapa banyak elemen yang diizinkan sebuah permintaan, sebagai `Int`
++   entry #spend   permintaan setelah `count` elemen diproduksi atasnya
++   entry #measured   apakah permintaan meminta pompa mengatur lajunya sendiri di antara blok-blok
++   entry #encode   permintaan yang dikemas ke dalam `Long`
++   entry #decode   permintaan yang dibongkar dari `Long`
+
+@ 0 4 0 041fa0d67bddc4361d1770eec3d9a53f
++ entry .Pace   permintaan backpressure kasar: `Free`, `Measured` atau `Halted`
++     Untuk sink yang tidak dapat menghitung elemen secara berguna: `Free` meminta hulu mengirim
++     dengan bebas, `Measured` mengatur lajunya sendiri di antara blok-blok, dan `Halted`
++     berhenti memproduksi hingga permintaan diperiksa lagi. `Regulation.pace` adalah
++     aritmetikanya.
+
+@ 0 8 0 0897470f1deaad9b1ccd39c6d916fe01
++ entry .Records   stream rekaman hasil penguraian: `Stream[Array[record]^{}] over Credit`
++     Setiap wilayah adalah chunk array beku berisi rekaman, sehingga kredit menghitung rekaman
++     dan `Buffering` menentukan ukuran buffer menurut jumlah referensi. Rekaman adalah nilai
++     imutabel yang melintasi batas tahap dan thread secara referensi (sebuah rekaman tidak
++     boleh memegang endpoint yang hidup); tipe rekaman harus ter-erase menjadi tipe referensi,
++     dan given `Addressable` yang menerimanya (`Addressable.boxed`, `texts` atau `frames`)
++     berlaku saat konstruksi stream. `records` mengiterasi rekaman-rekaman stream semacam itu,
++     dan `memoize` mewujudkannya menjadi satu array beku.
+
+% 2 1 0 092affa8483ef9fb0efa93531f4c5154
+
+% 3 1 0 1de60199d07bcdf607ea501ce73c8443
+
+% 5 1 0 0ecc8c96325182ae0f984e9112941dac
+
+% 0 1 0 1dcb51ed6c17a2b60a742515079b522e
+
+% 0 1 0 0748e31aab97c69d1934a64fb55e865a
+
+% 1 1 0 19fb5f86cc60fb52156efe81e2eac2e5
+
+@ 0 1 0 0035b3c95f71826f15e639f5eee552e1
++ entry .via   `stream.via(stage)`: stream bertipe lain yang menarik melalui sebuah tahap yang memiliki instans `Ductile`
+
+% 1 1 0 1e57636bec6a2eef1c0e435beb595901
+
+@ 0 6 0 1d0fe19e3fd93447180bf67b8cac8d20
++       Komposisi pull: pengisian ulang pada hasilnya menerjemahkan permintaan melalui tahap itu
++       dan menarik dari hulu yang dikonsumsi, sepenuhnya di thread milik konsumen. Tahap itu
++       boleh berupa nilai apa pun yang memiliki instans `stage is Ductile by in` yang
++       `Upstream`-nya adalah transport milik stream: sebuah `Charset`, `Codepage`, skema
++       kompresi, mode cipher. Membutuhkan sebuah `Buffering`. Tahap yang menerjemahkan
++       permintaan produktif menjadi permintaan yang tidak mengizinkan apa pun melanggar kontrak
++       dan memicu panic alih-alih mengalami livelock.
+
+% 2 1 0 1a9a1e11a0bff7420ddfde2ea94fd10d
+
+% 3 1 0 14ceef6df6b8a52c084a47ba42d9a481
+
+% 4 1 0 056187e4436c19871c86decdacd5d005
+
+% 1 1 0 0db1633309bd6df21d41fe4371fccf12
+
+% 0 1 0 0c1d2768b51d4005161e6ff04bdafd6e
+
+% 0 1 0 1f162c84acc472110d23ef9d598b0166
+
+% 1 1 0 144f2ba1f196f6ee18378f237fcf6292
+
+@ 0 3 0 0fcbbb8b806ba9d8068b5edab64e112e
++       Penerus di payung `soundness` ditulis tangan, karena penerus ekspor hasil sintesis
++       kehilangan penghalusan dependen `ductile.Result` di bawah pemeriksaan capture; perilakunya
++       identik.
+
+% 1 1 0 1e9d80c0d9b3d91a1841dd221db54cc6
+
+% 1 1 0 181b7211140ee50815451ac1c7868a0a
+
+@ 0 1 0 0f05192ad32249eb1d605444270fce7a
++ entry .viaDuct   `stream.viaDuct(duct)`: stream bertipe lain yang menarik langsung melalui sebuah `Duct`
+
+% 1 1 0 0aa763f0f7274bca146feb4ba20a452e
+
+@ 0 6 0 1c825539a97d0c3a019d6c7d7e84ded9
++       Sebuah `Duct` adalah tahap, bukan deskripsi tahap, sehingga ia tidak membutuhkan instans
++       `Ductile`: tipe duct itu sudah menyatakan operand, hasil dan kedua transport-nya. Duct
++       dan stream sama-sama dikonsumsi; menutup hasilnya menutup keduanya. Melalui `Ductile`
++       justru berarti menginstansiasinya pada tipe duct itu sendiri, yang tidak dapat
++       diungkapkan oleh pemeriksaan capture. Dengan sebuah `Duct[Data, Data]` bernama
++       `Doubler`, `bytes.stream.viaDuct(Doubler()).memoize` adalah byte-byte yang digandakan.
+
+% 1 1 0 189b6babec88c20f09f4a721f8d1c4a0
+
+@ 0 1 0 189e8896ea5c042b1d2143a6351764eb
++ entry .pump   `stream.pump(intake)`: menguras rantai pull ke dalam rantai push di thread pemanggil
+
+% 1 1 0 1d5ef6506c4282e11a26360b1b42ee6e
+
+@ 0 6 0 11ba0722df02d5d20a108e6f196d2c68
++       Loop pompa memeriksa permintaan intake, mengisi ulang stream dengannya, dan memindahkan
++       wilayah itu ke dalam intake; inilah satu-satunya tempat data menyeberang dari sisi pull
++       ke sisi push sebuah pipeline. Kedua endpoint dikonsumsi, dan stream ditutup ketika pompa
++       berakhir, sehingga apa yang dikumpulkan intake harus dibaca dengan cara lain — atau
++       melalui `ingest`, yang mengembalikan intake itu. Pompa ke dalam `Conduit` yang penuh
++       diparkir hingga pembaca mengurasnya.
+
+% 2 1 0 012b7eb830824dc21853870ed2200c34
+
+% 3 1 0 14ed1730740411c81670165e43767cef
+
+% 4 1 0 00a150835584b1f0085692408bf07260
+
+% 6 1 0 161e50faf6efb6ad125fa5036a7d6ae9
+
+% 7 1 0 03a41cc157a1425e0224bf3dc3d2a51f
+
+% 0 1 0 0cdc50a213e5d7160e08ba61cc8e935c
+
+% 0 1 0 1cda2817fb1139d60b1c4761314aa7f9
+
+% 1 1 0 0a452dcca35dacbd1811203cae330de3
+
+% 0 1 0 0cd6b4122744d80e0ab4f3edf09ee5a9
+
+@ 0 1 0 1341722eb23b43d40faa5e63bab0036a
++ entry .ingest   `intake.ingest(stream)`: menerima seluruh stream dan mengembalikan intake, bertipe kelas milik pemanggil sendiri
+
+% 1 1 0 1691f1cd32608f65067b842df60f5518
+
+@ 0 4 0 16dc1801a7395a9d1c707c0b6ff67fd0
++       Seperti `stream.pump(intake)`, tetapi intake dikembalikan begitu stream habis dan intake
++       selesai, sehingga apa yang dikumpulkannya dapat dibaca melalui satu referensi yang
++       dikembalikan itu — `Gather().ingest(bytes.stream).data` — tanpa pernah ada referensi
++       kedua. Stream dikonsumsi dan ditutup.
+
+@ 0 1 0 16fc237c48d7c0f41190e46be9a19fe4
++ entry .accepting   `intake.accepting(stage)`: intake bertipe lain yang mendorong melalui sebuah tahap yang memiliki instans `Ductile`
+
+% 1 1 0 09417d5d9e7d2fa90dd6346fec30c745
+
+@ 0 4 0 17be4762823202c508344be7ddfd33c9
++       Komposisi push: hasilnya melaporkan permintaan yang telah diterjemahkan, dan commit-nya
++       melangkah secara sinkron melalui tahap itu ke dalam wilayah tulis intake yang dikonsumsi.
++       Nilai tahap yang sama melayani `via` dan `accepting`; hanya pemasangannya yang berbeda.
++       Membutuhkan sebuah `Buffering`. Penerus di payung ditulis tangan dengan alasan yang sama
++       seperti penerus `via`.
+
+% 2 1 0 055dab4120e2055518f71093f6318d2e
+
+% 3 1 0 0d5520df907d0d220f3884f95fb73d55
+
+% 4 1 0 0a97a5bdb93e87ea0e62dc17cbbceb6f
+
+% 6 1 0 1f019140dc4faccb0745a2109e89df86
+
+% 7 1 0 0d7dc2fdbc29778108a1d6b6eef152be
+
+% 0 1 0 1928a6cf2760935d14fc223ebc6396b1
+
+% 0 1 0 0d4c1a22efd3ed870d53d4b33f389bc6
+
+% 0 1 0 09030135f338f3160c7123c2ac5b4c39
+
+% 0 1 0 0ec798575009b76f14c460baa23e1976
+
+% 1 1 0 1ab2d96abb2c454f1766eb5edd1350d3
+
+% 1 1 0 17184e48c8a653c30b056ce0fe6b7a8c
+
+% 0 1 0 04abc9ad8ebd1d4d1378659c9d3f964d
+
+@ 0 1 0 0c160f2c913badfa06e3ca2414002865
++ entry .acceptingDuct   `intake.acceptingDuct(duct)`: intake bertipe lain yang mendorong langsung melalui sebuah `Duct`
+
+% 1 1 0 077795e7c938ac0e1b2af817de9bf426
+
+@ 0 2 0 095daeb31a0604a610307a17a5a04498
++       Seperti `accepting`, untuk `Duct` yang sudah ada di tangan, bukan sebuah deskriptor.
++       `flush` milik duct berjalan ketika hasilnya selesai, dan `close`-nya saat selesai atau
++       gagal.
+
+@ 0 1 0 0a3fc23996d9c5850ee1e58097d3c609
++ entry .drain   `stream.drain(operation)`: terminal yang menerapkan sebuah operasi pada setiap wilayah berturut-turut beserta interval ber-brand-nya
+
+% 1 1 0 036894de7e2110cf1884e81ac7114626
+
+@ 0 4 0 00ee2ac2684866f0086fb27fab6804cd
++       Menguras dan menutup stream, meminjamkan setiap wilayah kepada `operation` sebagai
++       `Region[medium]` dengan sebuah `Interval in region.type`; operasi itu tidak boleh
++       menyimpan wilayah melewati panggilan. Setiap pengisian ulang meminta kredit sebesar satu
++       blok transfer, sehingga wilayah yang lebih besar tidak dipotong menjadi banyak pengisian
++       ulang parsial. Membutuhkan sebuah `Buffering`.
+
+% 2 1 0 0309abd42e17d07d064b8fb8e0e76c3e
+
+% 3 1 0 07571f813da9f544049f18575492fb75
+
+% 0 1 0 0ad9be060c40f7b017c05c257f106424
+
+% 0 1 0 108f2fe17546d2751eafdcb27c12aa2e
+
+% 0 1 0 1ee3fea9fd48edb918046136d122d84f
+
+% 0 1 0 184559d96310fc730648529c3e0e054f
+
+% 1 1 0 0426730cfa55f24b047f5d2a93b32317
+
+% 0 1 0 15d6a6418ec1ae420c1cfd5a0f3cf4d8
+
+% 1 1 0 173a5d9d4487f16f034b3af58978b737
+
+@ 0 1 0 0e70c1ddbeb2c98e1fbc4ea9a0c35df6
++ entry .memoize   `stream.memoize`: menguras stream menjadi satu nilai imutabel dari mediumnya
+
+% 1 1 0 0a0a0d96fed9ec56020716d8b6487c34
+
+@ 0 6 0 14fa176b8cf7cbfc1dd5e90b3b2cf42b
++       Pengganti eksplisit dan terbatas bagi caching implisit sebuah lazy list: stream dikuras
++       sekali dan ditutup, dan hasilnya beku serta bebas dibagikan. Setiap wilayah disalin
++       sekali pada ukuran tepatnya, dan potongan-potongannya digabungkan sekali di akhir
++       (`Addressable#assemble`), sehingga nilai yang dikirimkan dalam satu wilayah disalin
++       sekali, dan yang lain dua kali. Stream kosong menghasilkan `empty` milik medium. Untuk
++       stream rekaman, hasilnya adalah satu array beku berisi setiap rekaman. Membutuhkan
++       sebuah `Buffering`.
+
+% 2 1 0 0e4de8826b860a361657b5a9e96ad287
+
+% 3 1 0 08a57ea6053431c40b8b6e372d86d242
+
+% 0 1 0 083fd92bea86153711677ae6375e552f
+
+% 1 1 0 05d771059d39452908536cfeb12d2f52
+
+@ 0 1 0 1d79e58a8c3f06421be40f52b470ab0d
++ entry .gather   `stream.gather(initial)(operation)`: terminal yang meneruskan sebuah akumulator melalui setiap wilayah
+
+% 1 1 0 04ab26780e33db740790ce5b751ddb79
+
+@ 0 4 0 01a79a39dbd1f60c01ab2e0b2d729843
++       Padanan akumulatif dari `drain`: operasi menerima status berjalan bersama setiap wilayah
++       dan interval ber-brand-nya, dan status akhirnya dikembalikan begitu stream dikuras dan
++       ditutup. Tidak seperti fold per elemen atas sebuah koleksi, ia memperlihatkan seluruh
++       wilayah, sehingga reduksi byte berjalan atas array tanpa boxing per elemen.
+
+% 2 1 0 1881bc5a0849a4cf1310d33bc1e1c089
+
+% 3 1 0 09c9ff5c7a0c31aa17a41d42141301de
+
+% 0 1 0 0b26c023580ed19d17b371cd8db71042
+
+% 0 1 0 0ed59ec2279dc7c612414dfd7a4757a1
+
+% 0 1 0 1d61665714eeb666089651b3ccc6bc8a
+
+% 0 1 0 08105365b7c6eee512da4e8b940360e9
+
+% 0 1 0 169c63e23b3fd31a145aca275b0e3e8f
+
+% 0 1 0 11d8c8d29b9310740fb17e44304efeb5
+
+% 1 1 0 07e5b38de320879f1990165002de4303
+
+@ 0 5 0 09c28a9c06b161fa0b54a6018be05212
++ entry .truncate   `stream.truncate(count)`: `count` elemen pertama, lalu akhir stream
++     Sisa hulu dilepaskan tanpa dibaca saat `close`. Menghitung elemen medium — byte, char
++     atau rekaman — bukan elemen koleksi, itulah sebabnya ia tidak meminjam nama `take`.
++     Berkomposisi dengan `discard` menjadi sebuah slice, dan dengan `via` menjadi pipeline yang
++     terbatas.
+
+% 2 1 0 1101933133fa517011859fb0d59a0626
+
+% 3 1 0 1063ca69bf7343100543951e9b3ef1b0
+
+% 0 1 0 19b0ccb0d7efe6220da1e50fc1fa4669
+
+% 0 1 0 02ca7f1429c144d00d7da298da2fef1d
+
+% 1 1 0 07a6af35deaefdeb0bd6cf97c818b851
+
+@ 0 3 0 047eea0183bdf8e20f684f1a7b388097
++ entry .discard   `stream.discard(count)`: melewati `count` elemen pertama, lalu meneruskan sisanya tanpa perubahan
++     Elemen yang dilewati ditarik dan dibuang pada `refill` pertama. Menghitung elemen medium,
++     bukan elemen koleksi, itulah sebabnya ia tidak dinamai `drop`.
+
+@ 0 6 0 0f0dcd526720771614d4bef3122079fa
++ entry .chunks   `stream.chunks`: iterator konsumen tunggal berisi chunk yang diwujudkan, satu per pengisian ulang
++     Jembatan yang memungkinkan konten stream berselang-seling dengan nilai-nilai lain (payload
++     arsip di antara header, bagian-bagian di antara pembatas) tanpa mewujudkan seluruh stream.
++     Iterator memiliki endpoint-nya: ia menutup stream ketika melaporkan habis, sehingga
++     konsumen harus mengurasnya, atau menutup stream dengan cara lain, untuk melepaskan hulu.
++     Membutuhkan sebuah `Buffering`.
+
+@ 0 6 0 0efe136dcda116641269f05d6173946e
++ entry .chain   `stream.chain`: `Chain` malas berisi satu chunk yang diwujudkan per pengisian ulang, sepenuhnya digerakkan permintaan
++     Konstruksinya tidak menarik apa pun dan setiap sel yang dipaksa evaluasinya menarik paling
++     banyak satu pengisian ulang. Inilah jembatan teraudit bagi konsumen yang belum dikonversi
++     ke kernel: sebuah `Chain` bersifat murni, sehingga ia tidak dapat membawa kapabilitas
++     endpoint yang di-capture sel-selnya, dan melewati titik ini disiplin kepemilikan
++     ditangguhkan dan setiap chunk yang dipaksa evaluasinya disimpan. Utamakan terminal kernel
++     (`memoize`, `drain`, `gather`, `chunks`).
+
+@ 0 4 0 1cdc423088e08cac100e16d1d43b62db
++ entry .records   `stream.records`: iterator atas rekaman-rekaman sebuah stream `Records[record]`, secara berurutan
++     Akses per elemen ke stream rekaman, melintasi wilayah-wilayahnya. Iterator memiliki
++     endpoint-nya dan menutup stream ketika melaporkan habis. Kombinator per rekaman berasal
++     dari antarmuka `Iterator`; akses tingkat wilayah untuk loop panas adalah `drain`/`gather`.
+
+% 2 1 0 02e98f23d1f6552c0196b99264dbc03c
+
+% 3 1 0 0735fae2e3bc9af402c0b02e08735d95
+
+% 5 1 0 0d098ca9ad0c6373054f672e3ad38faa
+
+% 0 1 0 0575bc7e3b034d3610a8165c7a58210d
+
+% 1 1 0 1bb5c81e222bff0016366e64047c0471
+
+@ 0 1 0 192fe115e953cca31b39d72a11817303
++ entry .streamOf   stream yang meminjamkan sebagian kursor — menurut panjang atau hingga sebuah pemisah — atau sebuah rentang dari `Expanse`
+
+% 1 1 0 102a6c2d771c5cb60d76dd73251166f3
+
+@ 0 1 0 1e9c696e8554c2ac058902f7377d979b
++       Tiga factory, masing-masing menghasilkan sebuah `Stream[…] over Credit`:
+
+@ 0 18 0 08b3bd2abbcfa4c7092d7b369774e93a
++       - `streamOf(cursor, length)` — `length` elemen berikutnya dari sebuah kursor (atau
++         seluruh sisanya, jika `Unset`), diperlihatkan tanpa salinan dari buffer milik kursor
++         itu sendiri; melewati stream memajukan kursor. Kursor itu **dipinjamkan**, tidak
++         dikonsumsi: menutup stream membiarkannya terbuka, berposisi di batas, agar pemanggil
++         dapat melanjutkan. Inilah bentuk payload berpembatas di dalam penguraian yang lebih
++         panjang — body HTTP sebelum permintaan ter-pipeline berikutnya, entri arsip sebelum
++         header berikutnya. Selama stream pinjaman itu hidup, pemanggil tidak boleh menyentuh
++         kursor, dan lompatan massal melewati lineasi, jadi pinjamkan hanya kursor yang
++         lineasinya tidak aktif.
++       - `streamOf(cursor, delimiter)` — byte-byte sebuah `Cursor[Data]` sebelum kemunculan
++         berikutnya dari sebuah `Cursor.Delimiter`, yang ditemukan secara massal dengan
++         `distance`. Byte yang mungkin memulai pemisah yang terbelah oleh pengisian berikutnya
++         dibawa dalam ruang sementara privat dan dicari dengan digabungkan ke wilayah
++         berikutnya. Di akhir stream, kursor berdiri setelah pemisah, atau habis jika input
++         berakhir lebih dulu; pemanggil membedakan keduanya dengan `finished`.
++       - `streamOf(expanse, offset, length)` — sebuah rentang dari `Expanse`, dibaca satu blok
++         transfer setiap kali sesuai permintaan konsumen, sehingga payload yang tidak dikonsumsi
++         tidak memakan biaya apa pun dan payload sepanjang apa pun mengalir dalam memori yang
++         terbatas. Wilayah-wilayahnya stabil (setiap pengisian ulang memasang chunk imutabel
++         yang baru). Membutuhkan sebuah `Buffering`.
+
+% 2 1 0 0e32f7033ebef72406c9948b813a0658
+
+% 3 1 0 1c1d5fb5b9e095d31266a5935c788e0a
+
+% 0 1 0 084c27bd53c3e7e30103a10d05f55364
+
+% 0 1 0 0e395b278a2aae19131520815ce68b77
+
+% 0 1 0 19dfaf4082522fc91307592b916c50eb
+
+% 1 1 0 1b0fd0da36faf9f21d2260276235c55f
+
+% 0 1 0 1c2aa085c77d996000a32eeb0335fd73
+
+% 0 1 0 06612eacd74232070366e417a603cace
+
+@ 0 1 0 09cfd3a4f74fa71212c296fec8fcf7c7
++ entry .Producer   sink yang ditulisi sebuah serializer, sepotong demi sepotong: digerakkan secara sinkron, sebagai kanal berisi blok, atau sebagai sink push
+
+% 1 1 0 1ad5c29212e602160c9508556b4599d1
+
+@ 0 12 0 08cf82727e4da472103b62286825ec1f
++       Sebuah `Producer[medium]` menerima `#put(value)`, `#put(value, offset, size)` dan
++       `#push(element)`, dengan `Operand` adalah `Char` untuk `Producer[Text]` dan `Byte` untuk
++       `Producer[Data]`. Kode produksi yang sama berjalan dengan tiga cara tanpa duplikasi:
++       `.collect` menjalankannya secara sinkron ke dalam sebuah builder dan mengembalikan
++       seluruh nilai (`show` dan `encode`); `.apply` membuat sebuah `Channel` yang menyiapkan
++       blok-blok ke dalam antrean terbatas yang dikuras melalui `Channel#iterator` oleh fiber
++       lain (body HTTP yang di-stream); dan `.sink` menyerahkan setiap blok kepada konsumen
++       secara inline di thread pemanggil (sebuah berkas, socket, `OutputStream`). `.utf8` dan
++       `.lendUtf8` adalah produsen teks yang blok-bloknya dikirimkan sebagai byte UTF-8, yang
++       dikodekan saat karakter-karakter tiba, dan `.Emission` memilih antara `sink` dan `utf8`
++       menurut medium yang diminta dari bentuk push sebuah format. Tidak satu pun dari mereka
++       melakukan alokasi per `put` sepanjang deret yang bersambung. Sebuah `Intake` adalah
++       `Producer`, sehingga kode yang ditulis untuk salah satunya menggerakkan pipeline tanpa
++       perubahan.
+
+% 2 1 0 02ebb0b6de9512ad1c1c0b4d1549fd1f
+
+% 3 1 0 13c3ab3787471e971eca795c39fb4090
+
+% 4 1 0 1ca01cf3b6f054d8020c6ea55dabfe42
+
+% 0 1 0 1be0ae514c3a41d905625d8a07c6d115
+
+% 0 1 0 03839f6bb68318350dc9cce65f20c976
+
+% 0 1 0 1608fcf438bec9970a964d82fd2aa277
+
+% 0 1 0 0095432741e90cfd128848fbe08f8456
+
+% 0 1 0 0243e68486416607057c6935c24c0938
+
+% 0 1 0 1e70307c74f8603400b061b84ec15963
+
+% 0 1 0 0852be1a59f30ce9051dfddd5147cedc
+
+% 1 1 0 12def620b083a10a0cd1ab11ce36602d
+
+@ 0 5 0 11c218bef339a1751431286a972f9399
++       Sebuah produsen adalah kapabilitas berstatus: menulis membutuhkan `Producer[…]^`
++       eksklusif yang diserahkan factory kepada body, dan metode-metode tulisnya adalah metode
++       `update`. `.Utf8Writer` tingkat byte adalah penulis tingkat lebih rendah yang dipakai
++       bentuk push sebuah format teks untuk mengodekan dan meng-escape langsung ke dalam blok
++       byte sewaan, sehingga sebuah dokumen tidak pernah dibangun sebagai `Text` lalu dikodekan
++       lagi.
+
+% 1 1 0 13f8298ac4e15bc700fb7aad8cf0f68e
+
+% 1 1 0 1452d2448fc1ea7c10dea4fdb47b549d
+
+% 1 1 0 1c78c1d3cfa17d271cec52fa1e94c5a5
+
+@ 0 8 0 0989da1096a90b190a5bb073854b5f45
++   entry .Bytes   `Producer[Data]` dengan elemennya disematkan ke `Byte`: bentuk yang ditulisi enkoder biner
++   entry .apply   produsen streaming: blok-blok diantrekan dengan backpressure dan dikuras melalui iteratornya
++       `Producer[medium](block, depth)` membuat sebuah `Channel`: `put`/`push` mengisi blok
++       staging berisi `block` elemen (secara default kapasitas `Buffering` untuk medium itu),
++       setiap blok penuh diantrekan, dan `Channel#iterator` menguras antrean. `put` memblokir
++       begitu antrean menampung `depth` blok (2 secara default), sehingga kode produksi harus
++       berjalan di fiber yang terpisah dari konsumen; `finish()` melakukan flush atas blok
++       terakhir yang parsial dan mengakhiri iterator.
+
+% 2 1 0 19dfd6303a2eeff50b7d3bfa57d5d59b
+
+% 3 1 0 089e2688d7c9e21e1ef357af44d5e478
+
+% 1 1 0 1a7334ce87e9a14e10c0dce3e2fd7446
+
+% 2 1 0 0713c7c819b4c67b1899770234e7e064
+
+% 3 1 0 03af42a65b6268e5186962f534ba1396
+
+% 4 1 0 154b9abf56e78dfc025d4cac26298b6a
+
+% 2 1 0 1a85a57fbeeb07860ed416a422b9f47d
+
+% 0 1 0 0029f9fa7fc7c0581f751f98d5c9c62e
+
+% 0 1 0 1fb917b526d33adc0483b00f51f927ed
+
+% 0 1 0 09b08c93142ae15b17d5c984a70fefd3
+
+% 0 1 0 18a9aa70c31566a1091d1240f1befc79
+
+% 0 1 0 05f18dc934b199ad063116d94fa384ce
+
+% 0 1 0 032f2740c0d8d1841218ae445525f448
+
+% 1 1 0 0dbc8aecd04775f01184ea3f6c9a6b3f
+
+@ 0 5 0 1ca6707347ad1df70be3c84075cca187
++   entry .collect   menjalankan sebuah body terhadap produsen secara sinkron dan mengembalikan seluruh nilai
++       `Producer.collect[Text](hint)(body)`: tanpa konkurensi, tanpa buffer chunk, tanpa risiko
++       deadlock thread tunggal yang ada pada jalur streaming. Petunjuk itu menentukan ukuran
++       builder awal, 256 secara default, karena builder menggandakan ukurannya saat terisi dan
++       ukuran awal yang besar dibayar penuh oleh setiap output kecil.
+
+% 2 1 0 03ff2b3762d16f7407dae4a0988bd40e
+
+% 3 1 0 1c7b3267c5d3b33a0ccfb0988f65dc41
+
+% 0 1 0 12709bb12042415215aa0ac9f4fde739
+
+% 0 1 0 08de0925e3f87d0401ed5d81d39a581e
+
+% 1 1 0 04f21a59b7b17c6e148028fc8222bd09
+
+@ 0 7 0 15f31910c8b4ee740066d22d607c4f92
++   entry .sink   menjalankan sebuah body terhadap produsen yang menyerahkan setiap blok yang terisi kepada konsumen, secara inline
++       `Producer.sink[medium](deliver, block)(body)`: bentuk streaming yang sinkron, model dari
++       generator yang menulis ke sebuah `OutputStream`. Setiap blok staging diserahkan kepada
++       `deliver` di thread pemanggil saat terisi, sehingga konsumen melihat output sepotong demi
++       sepotong sebelum selesai, tanpa fiber dan tanpa antrean; blok terakhir yang parsial
++       di-flush begitu `body` kembali. Konsumen pull (iterator, body HTTP) membutuhkan kanal
++       milik `.apply` sebagai gantinya. Membutuhkan sebuah `Buffering`.
+
+% 2 1 0 1bb35cc4aa750dac0a1ada70a588c014
+
+% 3 1 0 04e4d0c2c68641ba1c6c6ba3774ed428
+
+% 0 1 0 1c6acd8db6275ce10039d903d27d8670
+
+% 0 1 0 0f19fb1fb4ad1933129603b4d07fe4b8
+
+% 0 1 0 1294604e285400fd11ec24a0248dde08
+
+% 0 1 0 0c4a08acd7536ef5156b8018d4dded4f
+
+% 1 1 0 074d99231a530fa81461a62b61e10286
+
+@ 0 1 0 08deb1726435f67c1a4b1265534b54e4
++   entry .Staged   staging yang dipakai bersama oleh produsen-produsen streaming: sebuah blok elemen, diterbitkan ketika penuh
+
+% 1 1 0 044636c7eedb585b1ba7176b7b09ad34
+
+@ 0 10 0 184cc9b8ddb605850fcdca96ae78ed99
++         Kelas abstrak di atas `Channel` dan `Sink`: penulisan mengisi blok berisi `block`
++         elemen, dan setiap blok penuh (serta, pada `finish`, blok terakhir yang parsial)
++         diwujudkan dan diserahkan kepada `publishChunk` yang protected, yang diimplementasikan
++         sebuah subkelas sebagai penempatan ke antrean atau panggilan ke konsumen. Biasanya tidak
++         di-extend oleh pengguna; `.apply` dan `.sink` membangun kedua subkelas itu.
++     entry #addressable   instans `Addressable` milik medium
++     entry #put   menulis sebuah nilai, atau `size` elemennya mulai dari sebuah ordinal, melalui blok staging
++     entry #push   menulis satu elemen
++     entry #finish   menerbitkan blok terakhir yang parsial
++   entry .Channel   produsen streaming yang dibangun `Producer.apply`: blok-blok diantrekan untuk sebuah iterator di fiber lain
+
+% 1 1 0 0574e174285073ed030e96a23221b59e
+
+@ 0 23 0 160dce6361138d3d066fc5c271533ba7
++         `Channel[medium, operand]` mengantrekan setiap blok penuh dalam sebuah
++         `ArrayBlockingQueue` terbatas berisi `depth` blok, memarkir produsen ketika antrean
++         penuh; `#iterator` adalah tampilan milik pembaca, iterator baru per panggilan yang
++         hanya atas antrean, sehingga ia hidup lebih lama daripada perpindahan produsen ke
++         fiber-nya. `#finish` mengantrekan penanda akhir.
++     entry #iterator   tampilan sisi pembaca: iterator atas blok-blok yang diantrekan, berakhir setelah `finish`
++         Sebuah `def`, yang mencetak iterator baru atas antrean setiap kali dipanggil; iterator
++         itu dimiliki thread pengonsumsi dan mengambil blok-blok saat diterbitkan, diparkir
++         hingga satu blok tiba atau produsen selesai.
++     entry #finish   menerbitkan blok terakhir yang parsial dan mengakhiri iterator
++   entry .Sink   produsen push yang dibangun `Producer.sink`: setiap blok penuh diserahkan kepada konsumen secara inline
++   entry .Lending   tipe konsumen yang dipinjami sebuah blok yang terisi: `(region: Region[medium]) => (Interval in region.type) => Unit`
++       Storage blok itu dipinjamkan sebagai `Region` dengan bentangan ber-brand-nya, sah hanya
++       selama panggilan berlangsung (disiplin `Stream#lend`), sehingga tidak ada yang disalin;
++       konsumen yang harus menyimpan byte-byte itu mewujudkannya sendiri dengan
++       `region.materialize(range)`.
++   entry .lendUtf8   produsen teks yang blok-bloknya dipinjamkan sebagai wilayah byte UTF-8, dikodekan saat karakter-karakter tiba
++       `Producer.lendUtf8(lending, block)(body)`: karakter dikodekan langsung ke dalam blok byte
++       berisi `block` byte (secara default kapasitas byte milik `Buffering`), dan setiap blok
++       penuh dipinjamkan kepada `lending` secara inline, sehingga serializer teks menulis byte
++       ke socket tanpa mewujudkan `Text` per blok lalu mengodekannya lagi, dan tanpa menyalin
++       blok itu. Surrogate tunggal dikodekan sebagai U+FFFD, seperti yang akan dilakukan
++       `String.getBytes`. Blok byte dan ruang sementara char disewa dari `Blockpool` dan
++       dikembalikan ketika body selesai.
++   entry .utf8   produsen teks yang blok-bloknya dikirimkan sebagai `Data` UTF-8 baru yang boleh disimpan konsumen
++       Bentuk pemilik dari `.lendUtf8`: setiap blok diwujudkan dan diteruskan kepada `deliver`.
+
+% 2 1 0 02050f6632da72ea1a24a498a56c4d64
+
+% 3 1 0 0b30a5cbcd47d06d1a9e3e4fefd42cb2
+
+% 0 1 0 1c67461e74b010b90053b626c86e69cd
+
+% 0 1 0 064377d05ceb92a41b617865faf51022
+
+% 0 1 0 0d032be5b12c1a9b1497630ffc093c88
+
+% 0 1 0 0e6c0d81c348fad108a1653c9b8e3315
+
+% 1 1 0 081cb956b3fecea61810e45522c99c68
+
+@ 0 1 0 165c17e84866ba5a1068c8774856c23e
++   entry .Utf8Sink   produsen di balik `lendUtf8` dan `utf8`: sebuah `Producer[Text]` yang mengodekan ke dalam blok byte sewaan
+
+% 1 1 0 155eb420489f34e11cf408f5d3584b81
+
+@ 0 8 0 09e656f55175a2481831f3a7a9efdd26
++         Pengodean melalui `CharsetEncoder` UTF-8 milik JDK, yang jalur ASCII-nya tervektorisasi:
++         karakter-karakter dikembangkan ke dalam ruang sementara yang dipakai ulang lalu
++         dikodekan ke dalam blok byte, yang diterbitkan melalui `Lending` ketika penuh. High
++         surrogate di ujung disimpan di antara panggilan, dan pasangan yang cacat dikodekan
++         sebagai U+FFFD.
++     entry #put   menulis sebuah teks, atau `size` karakternya mulai dari sebuah ordinal
++     entry #push   menulis satu karakter
++     entry #finish   mengodekan ekor yang tertunda, menerbitkan blok terakhir, dan mengembalikan buffer ke pool
++   entry .Utf8Writer   penulis tingkat byte untuk bentuk push sebuah format teks: UTF-8 dan escaping dalam satu lintasan ke blok-blok sewaan
+
+% 1 1 0 0d1116325a817e1011110df205d0ccea
+
+@ 0 6 0 1dc3668120ca75110f120716e4361bf7
++         `Utf8Writer(lending, block)` mengodekan UTF-8 langsung ke dalam blok byte yang disewa
++         dari `Blockpool`, meng-escape setiap string melalui tabel milik format sambil berjalan,
++         dan meminjamkan setiap blok yang terisi kepada `lending` seperti yang dilakukan
++         `lendUtf8`. Serializer yang menulis melaluinya tidak pernah membangun `Text` untuk
++         output-nya, sehingga tidak ada yang dikodekan dua kali; ia adalah model di balik penulis
++         byte milik JSON, XML dan TEL, yang dipakai bersama sehingga setiap format hanya
++         menyediakan escape-nya. Ditulis dengan `.lend`, yang melakukan flush ketika body
++         kembali.
+
+@ 0 7 0 1efc56cd993bfdc303eaf7d8671f3ebe
++         Metode-metodenya, semuanya metode `update`: `#ascii` untuk teks yang diketahui ASCII
++         (markup); `#name` untuk nama-nama yang berulang dalam dokumen, melalui cache nama
++         terkode yang dicocokkan menurut identitas atau kesamaan; `#text` untuk teks tanpa ada
++         yang di-escape; `#escaped` untuk teks yang setiap karakter ASCII-nya yang dinamai dalam
++         tabel `Escapes` diganti dengan entitasnya; `#bytes` untuk byte yang sudah dikodekan;
++         `#byte` untuk satu byte; `#long` untuk bilangan bulat desimal; dan `#finish`. Surrogate
++         tunggal dikodekan sebagai U+FFFD, kecuali dalam `name`, tempat `String.getBytes`
++         menulis `?` (tidak ada nama yang well-formed yang memuatnya).
+
+% 2 1 0 1cd755b065789a2718ffc71456102bbd
+
+% 3 1 0 1087154c5e95b1270145882b53492464
+
+% 0 1 0 186a1163c1e4f0a306875f1bbfb28817
+
+% 0 1 0 0e1078e26fe505bb07bf75439e0e9d8d
+
+% 0 1 0 07cf68bfa1638ab3104712a3056f33f5
+
+% 0 1 0 163ea8536e2057bd1db29a18b46d3fd3
+
+% 0 1 0 0b9bc8bea61407290d73b61813d91ada
+
+% 0 1 0 0ff24f426449ea9f17c19a63e3b417d9
+
+% 0 1 0 12bd722714fd5b171e951408c887e519
+
+% 1 1 0 0f3a63c306baf55a077f1b8e3693b3f8
+
+@ 0 2 0 1189383ce67012a20cb244b0bdc5023e
++     entry .NameSlots   jumlah slot dalam cache nama milik penulis: 256
++     entry .Escapes   tabel escape: untuk setiap karakter ASCII, entitas yang menggantikannya, jika ada
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 19 0 0cb079722df70226059bf433367dd62f
++           Dibangun oleh `.escapes`: `codes` memuat, untuk setiap karakter ASCII, nol ketika
++           karakter itu ditulis apa adanya atau nomor entitasnya yang berbasis satu; `offsets`
++           dan `data` memuat byte-byte entitas. Murni dan datar, sehingga loop pengodean menguji
++           satu byte per karakter.
++       entry #codes   untuk setiap karakter ASCII, nol atau nomor entitas berbasis satu
++       entry #offsets   batas-batas entitas di dalam `data`
++       entry #data   byte-byte entitas, digabungkan
++     entry .escapes   tabel escape yang mengganti setiap karakter ASCII yang terdaftar dengan entitasnya
++     entry .lend   menulis dengan sebuah body melalui penulis yang meminjamkan setiap blok, lalu melakukan flush
++         `Producer.Utf8Writer.lend(lending, block)(body)`; ukuran blok secara default adalah
++         kapasitas byte milik `Buffering`.
++     entry #byte   menulis satu byte
++     entry #ascii   menulis teks yang diketahui ASCII, satu byte per karakter
++     entry #bytes   menulis `source(from until end)`, byte yang sudah dikodekan sebagai UTF-8
++     entry #text   menulis teks sebagai UTF-8 tanpa ada yang di-escape
++     entry #name   menulis sebuah nama sebagai UTF-8, melalui cache nama yang baru saja ditulis
++     entry #escaped   menulis teks sebagai UTF-8 dengan karakter-karakter yang dinamai tabel `Escapes` diganti entitasnya
++     entry #long   menulis bilangan bulat desimal
++     entry #finish   melakukan flush atas blok terakhir dan mengembalikan buffer ke pool; penulis itu habis terpakai
++   entry .Emission   media tempat bentuk push sebuah serializer teks dapat dikirimkan: blok `Text` atau blok `Data` UTF-8
+
+% 1 1 0 18e89a2bd3f7ab841e01058769e75b79
+
+@ 0 9 0 1b474fc0c756b437001ea9b92d060e2b
++         `emit[medium](value, deliver)` milik sebuah format men-summon `medium is Emission`,
++         sehingga serializer ditulis sekali saja dengan `Producer[Text]`: `.text` menjalankannya
++         melalui `.sink`, `.data` melalui `.utf8`.
++     entry .text   mengirimkan blok `Text`, melalui `Producer.sink`
++     entry .data   mengirimkan blok `Data` UTF-8, melalui `Producer.utf8`
++     entry #run   menjalankan sebuah body terhadap produsen teks, mengirimkan blok-blok medium; membutuhkan sebuah `Buffering`
++   entry #Operand   tipe elemen: `Char` untuk `Producer[Text]`, `Byte` untuk `Producer[Data]`
++   entry #put   menulis seluruh nilai, atau `size` elemennya mulai dari sebuah ordinal
++   entry #push   menulis satu elemen
+
+@ 0 1 0 009970c27e46b24619d179c96b3ee21f
++ entry .Region   fragmen aman-batas dari storage sebuah medium: referensi opaque yang bentangannya menyertai sebagai interval ber-brand
+
+% 1 1 0 1099deb72c6bff83162740f748b64735
+
+@ 0 8 0 1cb6350a147f51e7035af2066ca918ba
++       Sebuah `Region[medium]` tidak memberikan akses langsung — tanpa panjang, tanpa pembacaan
++       berindeks mentah. Bentangan sahnya dipinjamkan di sampingnya sebagai
++       `Interval in region.type`, dan satu-satunya penghasil ordinal ber-brand adalah kombinator
++       tepercaya di sini, sehingga `apply` bersifat total: tanpa pemeriksaan batas, tanpa
++       `Optional`. Sebuah wilayah beserta bentangannya adalah satu referensi dan satu `Long`,
++       bebas alokasi, menggantikan triplet `(storage, offset, length)` yang dahulu diteruskan
++       kernel melalui stream dan duct. Keabsahannya bersifat temporal — hingga pengisian ulang
++       atau pemakaian ulang berikutnya oleh peminjam — yang tidak dapat diungkapkan brand; hal
++       itu tetap menjadi disiplin pemilik tunggal dari `Stream#lend` dan `Cursor#lend`. `Slate`
++       adalah padanannya yang dapat ditulisi.
+
+@ 0 5 0 132055082efba6ab1afe939893c59a34
++       `Region` tidak diekspor ke payung `soundness` (metode ekstensi inline bertipe dependennya
++       tidak bertahan melewati penerus ekspor): tulis `import zephyrine.Region`, atau
++       `import zephyrine.*`, di tempat ia disebut. Accessor-nya adalah metode ekstensi di objek
++       pendamping, yang ditemukan melalui cakupan implisit, sehingga `region(index)`,
++       `region.visit(range)` dan `region.materialize(range)` terbaca seperti metode instans.
+
+% 2 1 0 0c33c39d8c3be3381d9a73506ac96211
+
+% 3 1 0 08db894386602548033d182f9db52281
+
+% 0 1 0 1df0f05853ba78f70161207f33f1ca57
+
+% 0 1 0 1b652508ccbaf18c09f30d88b07b9e9b
+
+% 0 1 0 0302243a9440da621c9a3d4b95d5a0c9
+
+% 0 1 0 0792e1beadfa35cc0cda6220c272630f
+
+% 0 1 0 1bab2ae3d0b34bd310b6392fa5ca4782
+
+% 0 1 0 1c2da7794ade2edc18f6044231ce0fe5
+
+% 1 1 0 10a8c9b33d9e3bf707c25d83a5fd9587
+
+@ 0 3 0 0c33b8a619fb3a361817d72a9340db0b
++       Di dalam sebuah kernel, brand dilebarkan hingga hilang (`val interval: Interval = range`)
++       sebelum operasi inline milik interval itu sendiri berlaku, karena inliner tidak dapat
++       melihat menembus penghalusan.
+
+% 1 1 0 0c680235f99088a30612c1f4d33752e9
+
+% 1 1 0 00d118ec3800dbe70005c47ac8a84c67
+
+@ 0 21 0 0b5dc797580f50b5153a86dc5c818905
++   entry .over   konstruktor tepercaya: meminjamkan wilayah atas sebuah storage, dengan bentangan yang dijepit ke bentangan sebenarnya dari storage itu
++       `Region.over[medium, result](storage, offset, limit)(lambda)`, yang membutuhkan
++       `Addressable` milik medium: wilayah itu diikat ke nama yang stabil dan lambda menerimanya
++       beserta interval ber-brand-nya, `offset until limit` yang dijepit ke dalam storage,
++       sehingga invarian totalitas ditegakkan melalui konstruksi.
++   entry .apply   elemen pada sebuah ordinal ber-brand: total, tanpa pemeriksaan batas
++   entry .visit   menjalankan lambda pada setiap ordinal ber-brand dalam sebuah rentang, secara berurutan
++   entry .visit8   menjalankan lambda pada delapan ordinal berurutan sekaligus, dengan lambda kedua untuk ekornya
++       Jawaban indeks-turunan untuk loop panas yang di-unroll: aritmetika `+1`..`+7` dibuktikan
++       sekali di sini, dan kode pengguna hanya pernah melihat ordinal ber-brand.
++   entry .materialize   nilai baru dari medium yang disalin dari sebuah rentang
++   entry .cloneTo   menyalin sebuah rentang ke dalam builder bertipe `Target` milik medium
++   entry .transfer   menyalin sebanyak mungkin dari sebuah rentang yang muat di ruang sebuah slate, mengembalikan jumlahnya
++   entry .unsafeRaw   storage mentah, di balik `Unsafe`, untuk kernel yang aritmetika indeksnya melampaui kombinator
++       Back-reference kompresor dan sejenisnya: pemanggil mengambil kembali tanggung jawab atas
++       batas.
++   entry .borrow   meminjamkan array mentah sebuah wilayah byte beserta offset dan panjang rentangnya, untuk API `(array, offset, length)`
++       Ekstensi pada `Region[Data]`: `OutputStream.write`, `ByteBuffer.wrap`,
++       `Deflater.setInput` dan `update` milik sebuah digest menerima triplet yang berada di dalam
++       jangkauan melalui konstruksi, sehingga `Unsafe` tidak diperlukan; array itu hanya
++       terlihat selama panggilan, yang tidak boleh menyimpannya ataupun mengindeks di luar
++       triplet.
+
+@ 0 1 0 08f4c2b5c7d7967e0a0eedc6ff4481c9
++ entry .Slate   padanan `Region` yang dapat ditulisi: storage output sebuah duct, ditulisi melalui ordinal ber-brand
+
+% 1 1 0 108f4d08958a59470d78a1e0281941df
+
+@ 0 6 0 1713e466eb23eff80cd8a5e176920963
++       `Slate[medium]` memiliki `update` sebagai ganti `apply`, dengan disiplin brand yang sama:
++       `slate(index) = element` menulis pada sebuah ordinal ber-brand, `visit` berjalan atas
++       sebuah rentang, dan `borrow` meminjamkan array byte mentah beserta offset dan panjang
++       sebuah rentang untuk API yang mengisi sebuah triplet (`Deflater.deflate`,
++       `InputStream.read`). `Slate.over` meminjamkan sebuah slate atas storage eksklusif. Seperti
++       `Region`, ia tidak diekspor ke payung: `import zephyrine.Slate`.
+
+% 2 1 0 0f2c870cec1e68c01f156dd8e92dbe3c
+
+% 3 1 0 045de9dae6f305630f8d6aa36d945d12
+
+% 0 1 0 02d1f364f37b02bc186d7c872472a6ec
+
+% 0 1 0 1cb5235d0a3db3b41c4465ae630b3aec
+
+% 0 1 0 031b59592320e74a0dcfd0a4f7c382e1
+
+% 0 1 0 0a149f0063d0750012c68e2c9a78e92f
+
+% 0 1 0 070876b5bd4168e302499e641950bdb8
+
+% 1 1 0 126c2be984a36c0803bc09d1faff1814
+
+% 1 1 0 1ba75285fb5c67cf1c1369496b3494aa
+
+% 1 1 0 107206c8b3d3c9c018684c604e973d0c
+
+@ 0 5 0 0f32f5333c45088f098f342e0426d43c
++   entry .over   meminjamkan slate atas storage eksklusif, dengan bentangan yang dijepit ke bentangan sebenarnya dari storage itu
++   entry .update   menulis sebuah elemen pada sebuah ordinal ber-brand
++   entry .visit   menjalankan lambda pada setiap ordinal ber-brand dalam sebuah rentang, secara berurutan
++   entry .unsafeRaw   storage eksklusif mentah, di balik `Unsafe`
++   entry .borrow   meminjamkan array mentah sebuah slate byte, secara eksklusif, beserta offset dan panjang ruangnya
+
+@ 0 1 0 138bd8aa65b773dc0bf5313bcef0d759
++ entry .Utf8   UTF-8 ketat atas buffer byte, untuk parser yang memindai byte dan mewujudkan teks hanya untuk potongan yang disimpannya
+
+% 1 1 0 1887c4cbb57141cb0d6ff0a0ffe9438e
+
+@ 0 5 0 0e7ca348e4e33a9f06676b4fe17ee76c
++       Dekodenya ketat, seperti kernel milik `Ductile.charset`: bentuk overlong, surrogate yang
++       dikodekan dan nilai di atas U+10FFFF dianggap cacat, tidak pernah disubstitusi, sehingga
++       parser dapat menolak input yang buruk alih-alih diam-diam membawa U+FFFD ke dalam
++       dokumen. Potongan yang seluruhnya ASCII memakan satu kali salin array, melalui konstruktor
++       `String` Latin-1 milik JDK. Tidak diekspor ke payung: dijangkau sebagai `zephyrine.Utf8`.
+
+% 2 1 0 03985dcb7bad7471182ec71e09f85a26
+
+% 3 1 0 0cc15b401b34de8803e96b95578470d1
+
+% 0 1 0 06fb58b5fa7e90950891f445924ba6da
+
+% 0 1 0 00cf5ea19209fe4b04b295a6e887a4f2
+
+% 0 1 0 0d3989befcc3a7531bf0a22f707f4c73
+
+% 0 1 0 06e192147399102a1100dc98e9ecdd84
+
+% 1 1 0 0dccaba506c76798049d9c4dc540a89a
+
+% 0 1 0 15083a8c8fb269db0652695c16f8deb3
+
+@ 0 12 0 1623612443cab11b06c86f8fe57626db
++   entry .Malformed   hasil `point` untuk urutan yang tidak sah: `-1`
++   entry .Incomplete   hasil `point` untuk prefiks sah yang terpotong oleh akhir: `-2`
++       Pemanggil yang masih akan menerima input lagi mengisi ulang dan mencoba ulang.
++   entry .width   jumlah byte dalam urutan yang diawali sebuah byte pemimpin: 1 hingga 4, atau 0 untuk byte yang tidak dapat memimpin
++       Byte lanjutan, byte pemimpin overlong C0 dan C1, serta F5 hingga FF tidak dapat memimpin
++       sebuah urutan.
++   entry .continuation   apakah sebuah byte adalah byte lanjutan, `10xxxxxx`
++       Menghitung byte yang *bukan* byte lanjutan menghitung code point dalam sebuah rentang.
++   entry .point   code point dari urutan yang dimulai pada sebuah offset dan seluruhnya terletak sebelum `end`, atau `Malformed` atau `Incomplete`
++   entry .asciiEnd   offset byte non-ASCII pertama dalam sebuah rentang, atau ujungnya jika tidak ada, memindai delapan byte per langkah
++   entry .ascii   teks dari sebuah rentang yang diketahui pemanggil sebagai ASCII: satu kali salin, tanpa validasi
++   entry .decode   teks dari sebuah rentang byte, atau `Unset` jika bukan UTF-8 yang sah
++   entry .append   menambahkan teks dari sebuah rentang byte ke sebuah `StringBuilder`, atau tidak menambahkan apa pun dan mengembalikan `false` jika tidak sah
+
+@ 0 1 0 039eb356eeeab7e104349eb218e22465
++ entry .Words   primitif SWAR atas buffer byte: delapan byte dibaca sebagai satu word dan diklasifikasikan lajur demi lajur
+
+% 1 1 0 1cb1c9571ae4ae43127457a24ff00840
+
+@ 0 8 0 0f48a5a1e9dfc58904a4137b0fae29a2
++       `load` membaca delapan byte sebagai `Long` little-endian (melalui `WordLoad` milik
++       platform), dan mask-mask mengklasifikasikan setiap lajur dengan aritmetika has-zero-byte
++       yang klasik, sehingga pemindaian untuk mencari byte penghenti maju delapan byte per
++       langkah. Setiap mask memiliki bit tinggi yang menyala di setiap lajur yang memenuhi uji;
++       pinjaman dari satu lajur yang ditandai dapat meluber ke lajur-lajur di atasnya, sehingga
++       hanya lajur bertanda yang *terendah* yang tepat — yang dilaporkan `first`, dan satu-satunya
++       yang dibutuhkan pemindaian. Uji-uji ini sahih untuk lajur ASCII: lajur yang bit tingginya
++       sendiri menyala ditandai oleh `nonAscii` dan harus ditangani tersendiri oleh pemindaian yang
++       memedulikannya. Tidak diekspor ke payung: dijangkau sebagai `zephyrine.Words`.
+
+% 2 1 0 04a78af3b455f7ae12c4516a63e0f503
+
+% 3 1 0 0226e654180d41b21e19ac5accacf155
+
+% 0 1 0 14b3fc831dad771d1e34007d6c826509
+
+% 0 1 0 1863f385c60c483313702480ae8b1753
+
+% 0 1 0 0945a251802226bc05468440365c0375
+
+% 0 1 0 02db0b51040520df0b89a42b46778271
+
+% 1 1 0 044f9c965e4729de087bb56277435cde
+
+% 0 1 0 076001865b6fef7e09b6e419d189177a
+
+% 0 1 0 19955bd8c72b65c91ec204255c62bd24
+
+@ 0 9 0 02aee1792d09b6d804496e454bb2b88b
++   entry .HighBits   bit tinggi setiap lajur: `0x8080808080808080L`
++   entry .EveryByte   satu di setiap lajur: `0x0101010101010101L`
++   entry .load   delapan byte dari sebuah indeks, sebagai `Long` little-endian
++   entry .replicate   nilai byte yang direplikasi ke kedelapan lajur, pembanding untuk `matches` dan `below`
++   entry .zeroes   lajur-lajur sebuah word yang bernilai nol
++   entry .matches   lajur-lajur sebuah word yang sama dengan byte yang direplikasi
++   entry .below   lajur-lajur sebuah word yang di bawah byte yang direplikasi, keduanya ASCII
++   entry .nonAscii   lajur-lajur sebuah word yang memuat byte non-ASCII
++   entry .first   offset di dalam word dari lajur bertanda terendah pada mask yang bukan nol
+
+@ 0 1 0 00c44fbc43ef66b4038a198f7269bb17
++ entry .WordLoad   pembacaan 64-bit little-endian milik platform atas buffer byte, di balik `Words.load`
+
+% 1 1 0 1daa0fffe1481b231a7e722904df0d2d
+
+@ 0 6 0 1314ce79b147738c1f97b2019d8e20bc
++       Little-endian apa pun platformnya, sehingga `Words.first(mask)` adalah
++       `numberOfTrailingZeros(mask) >> 3` di mana-mana. Varian JVM (`core-jvm`) membaca word
++       melalui `VarHandle` berupa view atas array byte; varian Scala.js dan Scala Native
++       (`core-portable`) merakitnya dengan geser-dan-or, karena keduanya tidak memiliki
++       `java.lang.invoke`. Tidak diekspor ke payung.
++   entry .get   delapan byte dari sebuah indeks, sebagai `Long` little-endian
+
+@ 0 1 0 17c490d06d11996214590a7158dd3a96
++ entry .Blockpool   pool blok transfer bekas yang berlaku untuk seluruh proses dan terbatas, dipakai bersama oleh conduit dan writer
+
+% 1 1 0 1515464603b99c5210577bbbca7e6d68
+
+@ 0 9 0 178e6f6f058c7f6d1acd36b020501137
++       Cache tingkat kedua di balik `Freelist` milik setiap `Conduit`: freelist mendaur ulang blok
++       antara satu writer dan reader sepanjang masa hidup sebuah conduit, dan pool ini membawanya
++       *melintasi* masa hidup, sehingga conduit, `Utf8Sink` atau `Utf8Writer` yang berumur
++       pendek mencetak blok-bloknya dari blok milik pendahulunya alih-alih mengalokasikan yang
++       baru. Blok dikumpulkan menurut kelas penyimpanannya dan ukuran fisiknya yang persis, setiap
++       kelas dibatasi menahan sekitar 16 MiB (paling sedikit empat blok, paling banyak 256).
++       Multi-produsen dan multi-konsumen, kedua operasinya non-blocking dan berupaya sebaik
++       mungkin: `poll` yang meleset berarti pemanggil mengalokasikan sendiri, dan `offer` yang
++       melampaui batas membuang bloknya. Isinya tidak pernah dibaca — blok yang dipakai ulang
++       ditimpa sebelum dipublikasikan. Tidak diekspor ke payung.
+
+% 1 1 0 064819271936cce91be5f2b161072e22
+
+% 0 1 0 18c754ef829de52511696a710495f40b
+
+@ 0 3 0 0adba4a814d2870d10ce8631fa09f8fe
++   entry .offer   menyimpan blok bekas dari suatu kelas dan ukuran fisik yang persis dalam cache, atau membuangnya jika kelas itu sudah mencapai batas
++       Blok harus sepenuhnya dilepaskan oleh pihak yang menawarkannya.
++   entry .poll   blok dalam pool dengan kelas dan ukuran fisik yang persis ini, atau `null`, yang berarti pemanggil mengalokasikan sendiri
+
+@ 0 1 0 021d3a7987e27fa3195cc6b6fbb28fbe
++ entry .Handoff   cincin serah-terima terbatas dengan satu produsen dan satu konsumen: mekanisme pertukaran di balik `Conduit`
+
+% 1 1 0 06963f381ac1dc7c1464d0a7f33b714b
+
+@ 0 7 0 1dce8018e5faecb912d2683c21089494
++       Tepat satu thread memanggil operasi produsen (`offer`, `finish`) dan tepat satu memanggil
++       operasi konsumen (`take`, `drain`, `close`). Kedua sisi berputar sebentar sebelum parkir,
++       sehingga produsen dan konsumen yang berjalan seirama bertukar item tanpa transisi ke
++       kernel; handshake unpark menggunakan pola Dekker, sehingga tidak ada bangun yang
++       terlewat. Interupsi adalah pembatalan: sisi yang sedang parkir memunculkan
++       `InterruptedException`, seperti yang dilakukan sebuah blocking queue. Jaminannya berasal
++       dari urutan publikasi volatile, bukan dari analisis aliasing. Tidak diekspor ke payung;
++       antrean-antrean parasite juga dibangun di atasnya.
+
+% 1 1 0 11ba1634f54d7d3a05e96398df5f631b
+
+@ 0 11 0 0dd3de458555885d0a28649aefc16776
++   entry #width   jumlah slot cincin: semburan terbesar yang dapat dipindahkan oleh `drain`
++   entry #size   perkiraan keterisian, untuk perhitungan permintaan yang bersifat anjuran; tidak pernah untuk sinkronisasi
++   entry #free   perkiraan jumlah slot yang kosong
++   entry #offer   sisi produsen: berputar lalu parkir sampai sebuah slot kosong, kecuali konsumen sudah menutup, dan dalam hal itu item dibuang
++   entry #finish   sisi produsen: tidak akan ada lagi item yang ditawarkan; idempoten
++   entry #drain   sisi konsumen: mengambil alih setiap item yang di-buffer ke dalam array milik pemanggil dalam satu langkah, memblokir sampai setidaknya satu item tiba
++       Mengembalikan jumlah yang dipindahkan: nol hanya setelah produsen selesai dan cincin sudah
++       terkuras. Satu publikasi `head` dan satu unpark produsen per semburan, sedangkan loop
++       `take` membayar masing-masing satu per item.
++   entry #take   sisi konsumen: item berikutnya, atau `null` setelah produsen selesai dan cincin terkuras
++   entry #close   sisi konsumen: berhenti menerima, menguras item yang di-buffer (melepaskan produsen yang sedang parkir) dan membuang tawaran berikutnya
+
+@ 0 1 0 12b9ca3d61f9a03319998c779c99cb17
++ entry .Freelist   pool blok bekas yang terbatas dengan satu produsen dan satu konsumen: jalur pengembalian sebuah conduit
+
+% 1 1 0 133be1f0a61ad5c818abcb4a159fde8f
+
+@ 0 6 0 012d53b7e16107e30add4cf0548a3534
++       Memungkinkan reader sebuah `Conduit` menyerahkan blok yang sudah terkuras kembali ke
++       writer-nya untuk dipakai ulang, alih-alih melepasnya ke garbage collector sementara writer
++       mencetak blok baru. Tepat satu thread menawarkan (reader) dan satu thread mengambil
++       (writer), dan keduanya tidak pernah memblokir: ini adalah cache yang berupaya sebaik
++       mungkin, bukan titik temu, sehingga writer tidak pernah tertahan pada pool yang kosong —
++       yang akan berujung deadlock dengan reader yang sedang parkir menunggu writer yang sama
++       itu. Tidak diekspor ke payung.
+
+% 1 1 0 00564f65e64a85a71d6a17b5d4b4989b
+
+@ 0 2 0 15a25002047bbd1e051158f3d45aba7b
++   entry #offer   menyimpan blok bekas dalam cache, dan mengembalikan apakah blok itu diterima; pool yang penuh menolak
++   entry #poll   blok dalam cache untuk dipakai ulang, atau `null` jika pool kosong
+
+@ 0 1 0 19e0016da50ee0a80d6e189b8a3cb7d6
++ entry .internal   rumah bagi tipe opaque `Credit` dan `Datum` serta makro `consume`
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 16 0 116ce23e42a07f260e3e1f35f4eac33b
++       Bukan untuk dipakai langsung: `Credit` dan `Datum` diekspor dari sini ke paket
++       `zephyrine`, dan `consume` adalah makro di balik `Cursor#consume`.
++   entry .Credit   tipe permintaan; lihat `zephyrine.Credit`
++     entry .apply   kredit sebanyak `count` elemen
++     entry .count   jumlah elemen yang diberikan oleh kredit, sebagai `Long`
++   entry .Datum   tipe elemen yang diintip; lihat `zephyrine.Datum`
++     entry .End   sentinel untuk kursor yang sudah habis
++     entry .apply   mengangkat byte tak bertanda, atau sebuah char, menjadi `Datum`
++     entry .datumByte   perbandingan `Datum == Byte`
++     entry .byteDatum   perbandingan `Byte == Datum`
++     entry .datumChar   perbandingan `Datum == Char`
++     entry .charDatum   perbandingan `Char == Datum`
++     entry .datumDatum   perbandingan `Datum == Datum`
++     entry .asInt   `Int` yang mendasarinya; di mana pun ia bocor, perbedaannya hilang
++     entry .isEnd   apakah kursor yang menghasilkan datum ini sudah habis
++   entry .consume   makro di balik `Cursor#consume`: satu `next()` dan satu perbandingan per karakter literal

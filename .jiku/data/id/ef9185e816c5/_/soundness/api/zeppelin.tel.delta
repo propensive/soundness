@@ -1,0 +1,54 @@
+jiku 2 language
+
+% 0 1 0 1e92807b82f5577604b5249266894e8b
+
+% 0 1 0 05ff040bfe78f5271415993bf75baad7
+
+% 0 1 0 0e00b934a7f8f816087014095372b2a0
+
+% 0 1 0 00c656c33ecd08c314e3dbe6ca7f6738
+
+% 1 1 0 0edf7f206965b66a0df978899bccba96
+
+% 1 1 0 0fae3c6f30382f331c525de462f5b9d9
+
+% 0 1 0 009db4f030f20b160b7756359007d789
+
+% 0 1 0 0cf790c1f4817c351bb949c138fae7e5
+
+% 0 1 0 0f2357912fa261db09485031d700763f
+
+% 0 1 0 06858b7f1f9aa30a08faf2fc5113007f
+
+@ 0 1 0 18b718c0089372c71509bcd98d0a1efb
++           row  `CorruptEntry(path)`  12  _the compressed data of `path` could not be read_  dimunculkan saat konten entri dibaca
+
+@ 0 18 0 194c8b5167bb4ae71264286729f2631e
++       entry .DuplicateEntry   dua entri dalam satu arsip berbagi satu path
++         entry #path   path yang terduplikasi
++       entry .NotFound   arsip tidak memiliki entri pada path yang diminta
++         entry #path   path yang diminta
++       entry .InvalidName   nama entri bukan path yang sah di dalam arsip
++         entry #name   nama itu, sebagaimana dieja oleh arsip
++       entry .UnsupportedMethod   sebuah entri memakai metode kompresi selain stored atau deflate
++         entry #method   nomor metode itu, dari header entri
++       entry .BadSignature   signature sebuah rekaman bukan yang diharapkan pada posisi itu
++         entry #expected   signature yang diharapkan
++       entry .CannotWrite   sebuah arsip tidak dapat ditulis
++         entry #detail   apa yang salah
++       entry .CorruptEntry   data terkompresi sebuah entri tidak dapat didekompresi
++         entry #path   path entri itu
++       entry #number   subkode alasan, dari 1 hingga 12
++     entry .communicable   menampilkan setiap `Zip.Error.Reason` sebagai kalimat, seperti _the ZIP archive ended unexpectedly_
++     entry #reason   apa yang salah, sebagai `Zip.Error.Reason`
++   entry .Event   apa yang dicatat dalam log saat membaca arsip ZIP
+
+% 0 1 0 0013d9a72fb63abb09136e501b0aa165
+
+% 0 1 0 016c6373fcfbc4fe10f50fda0eef66b8
+
+% 0 1 0 10e892f852badfe815d3e480e964fb09
+
+% 0 1 0 0e7bb95658f880460c4fb26fc7157d99
+
+% 0 1 0 0ea11ee8537b194e0b43ced5524f86a7

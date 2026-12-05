@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 11d3a506df59e74815430f822edcd165
++ Sel bersama adalah perangkat tingkat rendah, dan koleksi ini menggunakannya ketika konkurensi
++ adalah pokok persoalannya: mengawasi tugas, mengakumulasi galat di seluruh sebuah cakupan, dan
++ cincin serah-terima di bawah kernel streaming. Sel bersama bukanlah cara sebuah nilai dimodelkan.

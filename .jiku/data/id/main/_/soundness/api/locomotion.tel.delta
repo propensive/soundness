@@ -1,0 +1,470 @@
+jiku 2 language
+
+@ 0 10 0 084889c96f4521c80ddd88ba89f3a1d4
++     Tipe utamanya adalah `Protobuf`, satu nilai transmisi: `Wire(wireType, bytes)`, `Absent`, atau
++     `Repeated` dari setiap kemunculan sebuah nomor field. Seluruh pesan adalah satu `Wire` yang
++     dibatasi panjang, dan instans `Encodable in Protobuf` serta `Decodable in Protobuf` — yang
++     skalar berada di objek pendamping `Protobuf`, yang untuk pesan diturunkan melalui wisteria dari
++     bentuk case class — mengubah nilai menjadi nilai transmisi dan sebaliknya. Tipe numerik
++     berukuran dari hypotenuse memilih ragam integer proto3 hanya berdasarkan tipe: `U32` dan `U64`
++     adalah varint `uint`, `S32` dan `S64` adalah `sint` zig-zag, `B32` dan `B64` adalah `fixed32`
++     dan `fixed64`. `Optional` adalah kehadiran eksplisit, sebuah `List`, `Set`, atau `Sequence`
++     adalah field berulang (packed bila elemennya `Packable`), `Array[Long]^{}` yang beku adalah
++     field yang sama tanpa boxing, dan sebuah `Map` adalah pesan entri berulang yang standar.
+
+@ 0 8 0 0c4938ea9c5e3d72128154bb11fb373f
++       Objek pendamping memuat codec-codec. Instans skalar adalah given dari objek itu sendiri
++       (`intEncodable`, `textDecodable`, `u32Encodable`, …), begitu pula instans koleksi packed dan
++       array beku, `optionalEncodable`, `mapEncodable`, dan pemilih mode. Lapisan berprioritas lebih
++       rendah `Protobuf2` (codec turunan, instans koleksi tanpa packing, dan jalur `read` yang
++       mewujudkan pohon) dan `Protobuf1` (jalur langsung, yang dipilih setiap kali sebuah
++       `Protobuf.Parsable` atau `Protobuf.Printable` berada dalam cakupan) adalah trait yang
++       di-extend oleh objek itu, sehingga given-given mereka juga merupakan anggota `Protobuf` dan
++       di-resolve dari cakupan implisit tanpa impor.
+
+@ 0 79 0 140b432345a9e52e0553a454754149f4
++   entry .intEncodable   sebuah `Int` sebagai varint `int32`
++       Nilai negatif memakan sepuluh byte penuh, sebagaimana ditetapkan proto3; nilai yang
++       diperkirakan negatif lebih baik bertipe `S32`, yang pengodean zig-zag-nya membuatnya tetap
++       pendek.
++   entry .longEncodable   sebuah `Long` sebagai varint `int64`
++   entry .booleanEncodable   sebuah `Boolean` sebagai varint 1 atau 0
++   entry .doubleEncodable   sebuah `Double` sebagai nilai 64-bit little-endian (`I64`)
++   entry .floatEncodable   sebuah `Float` sebagai nilai 32-bit little-endian (`I32`)
++   entry .textEncodable   `Text` sebagai byte UTF-8-nya, dibatasi panjang
++   entry .dataEncodable   `Data` sebagai field `bytes` yang dibatasi panjang
++   entry .sizedDataEncodable   blok `Data & Sized[n]` dikodekan persis seperti `Data` biasa
++       Sehingga blok yang ukurannya dibuktikan di tingkat tipe dikodekan tanpa kehilangan bukti itu.
++   entry .intDecodable   varint `int32` sebagai `Int`; nol bila tidak ada
++       Menerima `Tactic[Protobuf.Error]`, yang dimunculkan untuk varint yang terpotong atau cacat.
++       Setiap dekoder skalar membaca field yang tidak ada sebagai nilai nol proto3.
++   entry .longDecodable   varint `int64` sebagai `Long`; nol bila tidak ada
++   entry .booleanDecodable   varint sebagai `Boolean`: nilai bukan nol apa pun adalah `true`
++   entry .doubleDecodable   nilai tetap 64-bit sebagai `Double`; `0.0` bila tidak ada
++   entry .floatDecodable   nilai tetap 32-bit sebagai `Float`; `0.0f` bila tidak ada
++   entry .textDecodable   payload yang dibatasi panjang sebagai `Text`, didekode sebagai UTF-8
++   entry .dataDecodable   payload yang dibatasi panjang sebagai `Data`, byte-byte apa adanya
++   entry .u32Encodable   `U32` dari hypotenuse sebagai varint `uint32`
++       Tipe integer berukuran memilih ragam integer proto3 berdasarkan tipe, tanpa anotasi:
++       `U32`/`U64` adalah varint `uint` biasa, `S32`/`S64` adalah varint `sint` zig-zag, dan
++       `B32`/`B64` adalah `fixed32`/`fixed64` little-endian.
++   entry .u64Encodable   sebuah `U64` sebagai varint `uint64`
++   entry .s32Encodable   sebuah `S32` sebagai varint `sint32` zig-zag
++       Zig-zag memetakan 0, -1, 1, -2, … ke 0, 1, 2, 3, …, sehingga bilangan negatif kecil tetap
++       menjadi varint pendek, sedangkan sebuah `Int` akan memakan sepuluh byte.
++   entry .s64Encodable   sebuah `S64` sebagai varint `sint64` zig-zag
++   entry .b32Encodable   sebuah `B32` sebagai `fixed32`, empat byte little-endian
++   entry .b64Encodable   sebuah `B64` sebagai `fixed64`, delapan byte little-endian
++   entry .u32Decodable   varint `uint32` sebagai `U32`; memerlukan `Tactic[Protobuf.Error]`
++   entry .u64Decodable   varint `uint64` sebagai `U64`
++   entry .s32Decodable   varint `sint32` zig-zag sebagai `S32`
++   entry .s64Decodable   varint `sint64` zig-zag sebagai `S64`
++   entry .b32Decodable   sebuah `fixed32` sebagai `B32`
++   entry .b64Decodable   sebuah `fixed64` sebagai `B64`
++   entry .optionalEncodable   field `Optional[T]`: dikodekan bila diatur, `Absent` bila `Unset`
++       Kehadiran eksplisit: field yang tidak diatur tidak menulis apa pun, sedangkan skalar yang ada
++       dan bernilai nol menulis tag dan nilainya. Berlaku untuk tipe apa pun yang `Mandatable` ke
++       tipe dalamnya, sehingga `Optional[Text]`, `Optional[Point]`, dan `Optional[List[Int]]` semuanya
++       berfungsi.
++   entry .optionalDecodable   field yang tidak ada dibaca sebagai `Unset`; field yang ada melalui dekoder dalam
++   entry .packedEncodable   koleksi skalar `Packable` sebagai satu field `Len` yang packed
++       Bawaan proto3 untuk bilangan berulang: pengodean setiap elemen disambung menjadi satu field
++       yang dibatasi panjang. Mengungguli `Protobuf2#listEncodable` yang tanpa packing karena
++       `Packable` membatasi elemennya; koleksi kosong adalah `Absent`.
++   entry .packedDecodable   field `Packable` berulang, dari kemunculan yang packed maupun tanpa packing
++       Menerima kedua bentuk transmisi, sebagaimana dituntut spesifikasi proto3 dari sebuah pembaca:
++       kemunculan `Len` dipecah dengan `ProtobufParser.packed` menurut tipe transmisi elemen, dan
++       kemunculan lain apa pun adalah satu elemen. Memerlukan `Factory` untuk koleksi itu dan
++       `Tactic[Protobuf.Error]`.
++   entry .packedListEncodable   pengode packed untuk `List` prelude berelemen `Packable`
++       Koleksi prelude yang opaque bukan `Iterable`, sehingga `List`, `Set`, dan `Sequence`
++       masing-masing memiliki pasangan packed sendiri, yang mendelegasikan ke `packedEncodable` pada
++       tipe dasarnya.
++   entry .packedListDecodable   dekoder packed untuk `List` prelude
++   entry .packedSetEncodable   pengode packed untuk `Set` prelude berelemen `Packable`
++   entry .packedSetDecodable   dekoder packed untuk `Set` prelude
++   entry .packedSeriesEncodable   pengode packed untuk `Sequence` prelude berelemen `Packable`
++   entry .packedSeriesDecodable   dekoder packed untuk `Sequence` prelude
++   entry .intArrayEncodable   `Array[Int]^{}` yang beku sebagai field packed, dengan byte yang sama seperti bentuk `List`
++       Array beku berisi skalar yang dapat di-pack adalah representasi tanpa boxing dari field
++       numerik berulang: parser yang dihasilkan mengisinya melalui builder tanpa boxing dan printer
++       yang dihasilkan menelusurinya berdasarkan indeks, sehingga tidak ada elemen yang di-box di
++       jalur mana pun. Byte-nya persis sama dengan byte bentuk `List`, sehingga keduanya dapat saling
++       menggantikan dalam transmisi. Satu pasang instans per skalar, masing-masing murni seperti
++       instans milik skalar itu sendiri; `Array[Byte]^{}` adalah `Data`, sebuah skalar.
++   entry .longArrayEncodable   `Array[Long]^{}` yang beku sebagai field packed
++   entry .booleanArrayEncodable   `Array[Boolean]^{}` yang beku sebagai field packed
++   entry .doubleArrayEncodable   `Array[Double]^{}` yang beku sebagai field packed
++   entry .floatArrayEncodable   `Array[Float]^{}` yang beku sebagai field packed
++   entry .intArrayDecodable   field berulang, packed atau tanpa packing, sebagai `Array[Int]^{}` yang beku
++   entry .longArrayDecodable   field berulang, packed atau tanpa packing, sebagai `Array[Long]^{}` yang beku
++   entry .booleanArrayDecodable   field berulang, packed atau tanpa packing, sebagai `Array[Boolean]^{}` yang beku
++   entry .doubleArrayDecodable   field berulang, packed atau tanpa packing, sebagai `Array[Double]^{}` yang beku
++   entry .floatArrayDecodable   field berulang, packed atau tanpa packing, sebagai `Array[Float]^{}` yang beku
++   entry .mapEncodable   sebuah `Map[K, V]` sebagai pesan entri berulang, `{ key = 1; value = 2 }`
++       Format transmisi map proto3: setiap entri adalah pesan yang dibatasi panjang, yang field 1-nya
++       adalah kunci dan field 2-nya adalah nilai, sehingga sebuah `Map[Text, Int]` dalam transmisi
++       persis sama dengan `map<string, int32>`. Map kosong adalah `Absent`.
+
+@ 0 4 0 0bfea1bb035732ff0091cb24bb9f99c1
++         Atas sebuah `Chain[Data]` atau `Stream[Data]`, pembacaan tidak pernah merakit input terlebih
++         dahulu: parser menarik setiap chunk saat membutuhkannya dan paling banyak menahan satu field
++         yang sedang dibaca — kecuali melintasi sebuah `oneof`, yang pesannya di-buffer selagi
++         variannya dipilih. Pembacaan atas seluruh `Data` dilakukan di tempat.
+
+@ 0 19 0 0df3191b1417a27608f81fca494b4237
++     entry #Transport   tipe transport, `Protobuf`
++     entry #Reader   tipe reader, `ProtobufReader`
++     entry .apply   sebuah `Parsable` dari fungsi atas reader
++         `Protobuf.Parsable[Point](reader => …)`: instans itu meng-capture fungsi tersebut. Di
++         dalamnya, `tag`, `enterField`, `varint`, `text`, dan `leaveField` milik reader menelusuri
++         jendela; lihat `ProtobufReader`.
++     entry .fromDecodable   sebuah `Parsable` yang mewujudkan jendela sebagai pesan dan mendekodenya
++         Jembatan dari dunia pohon: `reader.message()` menyalin sisa jendela keluar sebagai
++         `Wire(Len, bytes)` dan `Decodable` mendekodenya. Inilah jalur baca bagi tipe yang hanya
++         memiliki `Decodable in Protobuf` ketika parser yang dihasilkan menjumpainya sebagai nilai
++         utuh, dan cara membuat dekoder kustom mengungguli parser yang dihasilkan.
++     entry .declared   parser yang dihasilkan sebuah tipe ke dalam objek pendampingnya dengan `derives Protobuf.Direct`
++         Mengungguli `Parsable2#generated` (`import codecs.direct`), sehingga tipe yang men-derive
++         `Direct` memakai codec yang dihasilkannya satu kali.
++     entry .parseField   memanggil `Parsable` nominal di posisi field dari parser yang dihasilkan
++         `Protobuf.Parsable.parseField[T](parsable, reader)` menerima keduanya sebagai pembawa
++         `AnyRef` netral — capture pada kode yang dihasilkan di-erase — dan menegaskannya ulang di sini, titik
++         yang diaudit. Kode yang dihasilkan memanggilnya; kode yang ditulis tangan tidak punya alasan
++         untuk itu.
++     entry .Direct   kelas dasar parser yang dihasilkan, yang menerima reader sebagai pembawa netral
+
+@ 0 8 0 135872de1e5f00c2180ae41eb6c91a9c
++           `Protobuf.Parsable.Direct[T]` mengimplementasikan `parse(reader: ProtobufReader^)` dengan
++           meneruskan reader sebagai `AnyRef` ke `parseCarrier` yang protected, yang diimplementasikan
++           oleh kode yang dihasilkan, sambil menegaskan ulang kapabilitas itu dengan
++           `ProtobufReader.of` di setiap penggunaan. Override yang dihasilkan untuk `parse` itu
++           sendiri akan mempersempit parameter `Reader^` milik trait menjadi tipe murni, yang ditolak
++           oleh pemeriksaan capture, sehingga lompatan lewat pembawa itulah tepinya. Tidak diperlukan
++           oleh instans yang ditulis tangan, yang menggunakan `Protobuf.Parsable.apply`.
++       entry #parse   `parseCarrier(reader)`, dengan reader diteruskan sebagai `AnyRef`
++   entry .Parsable2   lapisan berprioritas lebih rendah yang memuat `Parsable.generated`
+
+@ 0 9 0 1767f10e113cb80919b978a6b2e106e8
++         Trait yang di-extend oleh objek `Protobuf.Parsable`, agar given `import codecs.direct`
++         berada di bawah `Parsable.declared`; `Protobuf.Parsable` mewarisi `generated` darinya.
++     entry #generated   di bawah `import codecs.direct`, parser yang dihasilkan untuk setiap pesan dan oneof
++         Given inline yang bersyarat pada mode `Codecs.Direct` dan pada `Inlinable.Generates[T]`,
++         yang hanya berlaku untuk pesan case class atau sum tersegel darinya; tipe lain apa pun —
++         case class generik, sebuah koleksi — menggagalkan pencarian dan tetap memakai jalur
++         turunan. Parser diekspansi di setiap lokasi penggunaan, yang memakan waktu kompilasi;
++         `derives Protobuf.Direct` membayarnya satu kali.
++   entry .Printable   typeclass pencetakan langsung: mengukur dan menulis field sebuah nilai langsung ke output
+
+@ 0 7 0 00aeeadfc6b7eb20060907de02c3c22b
++         Pasangan dari `Encodable in Protobuf` yang tidak pernah membangun pohon, dalam dua lintasan:
++         `#measure` menelusuri nilai itu satu kali, mencatat setiap ukuran berbatas panjang yang
++         dijumpainya dalam tabel `ProtobufSizes` dan mengembalikan panjang hasil pengodean nilai itu;
++         `#write` menelusurinya lagi, menulis melalui `ProtobufPrinter` dan membaca kembali
++         ukuran-ukuran itu dalam urutan yang sama. Tidak ada field yang dikodekan ke dalam
++         `Protobuf` perantara, dan tidak ada pesan bersarang yang dikodekan lalu disalin ke induknya.
++         (protobuf-java melakukan memoisasi ukuran pada setiap objek pesan; case class tidak punya
++         tempat untuk menyimpannya, karena itulah ada tabel.)
+
+@ 0 1 0 04da4f1f9bc02f751de9ff557d17ef2f
++ entry .Protobuf2   lapisan codec terendah: codec turunan, koleksi tanpa packing, dan jalur baca pohon
+
+@ 0 44 0 0c222161d319690502886dc394672dc5
++       Trait yang di-extend oleh objek `Protobuf`, sehingga setiap given-nya adalah anggota
++       `Protobuf` dan di-resolve dari cakupan implisit. Ini adalah lapisan terendah dari tiga
++       lapisan — di bawah `Protobuf1` (jalur langsung) dan objek itu sendiri (skalar, koleksi packed,
++       dan pemilih mode) — sehingga instans-instans umumnya hanya dipilih bila tidak ada yang lebih
++       spesifik yang berlaku: codec pesan turunan mengalah kepada codec yang ditulis tangan, instans
++       koleksi tanpa packing kepada instans packed untuk elemen `Packable`, dan pembacaan yang
++       mewujudkan pohon kepada parser langsung. Diekspor ke payung karena sebuah derivasi
++       menyebutnya.
++   entry #encodable   men-derive `Encodable in Protobuf` untuk tipe apa pun yang memiliki `Reflection` wisteria
++       Given inline yang mengekspansi `Protobuf.EncodableDerivation` untuk case class atau sum
++       tersegel; tipe yang tidak memiliki reflection maupun instans lain menggagalkan pencarian.
++   entry #decodable   men-derive `Decodable in Protobuf` untuk tipe apa pun yang memiliki `Reflection` wisteria
++   entry #listEncodable   `Iterable` apa pun sebagai field berulang tanpa packing, satu tag per elemen
++       Cadangan untuk elemen tanpa instans `Packable` — string, array byte, dan pesan bersarang —
++       yang masing-masing ditulis sebagai kemunculan terpisah dari field itu. Kemunculan `Repeated`
++       milik sebuah elemen diratakan ke dalamnya, kemunculan `Absent` dibuang, dan koleksi kosong
++       adalah `Absent`. Meng-capture codec elemen yang by-name.
++   entry #listDecodable   `Iterable` apa pun dari kemunculan-kemunculannya, melalui sebuah `Factory`
++       Mendekode setiap kemunculan dengan dekoder elemen. Field packed tetap dapat melakukan round
++       trip di sini bila tidak ada `Packable` dalam cakupan, karena dekoder elemen membaca satu
++       nilai.
++   entry #aliasListEncodable   pengode tanpa packing untuk `List` prelude
++       Koleksi prelude yang opaque tidak sesuai dengan `Iterable`, sehingga `List`, `Set`, dan
++       `Sequence` masing-masing memiliki pasangan alias yang dibangun pada tipe stdlib dasarnya.
++   entry #aliasListDecodable   dekoder tanpa packing untuk `List` prelude
++   entry #aliasSetEncodable   pengode tanpa packing untuk `Set` prelude
++   entry #aliasSetDecodable   dekoder tanpa packing untuk `Set` prelude
++   entry #aliasSeriesEncodable   pengode tanpa packing untuk `Sequence` prelude
++   entry #aliasSeriesDecodable   dekoder tanpa packing untuk `Sequence` prelude
++   entry #arrayEncodable   `Array[T]^{}` beku berisi pesan, teks, atau byte sebagai field berulang tanpa packing
++       Byte-nya sama dengan bentuk `List`, sehingga field pesan berulang dapat dideklarasikan sebagai
++       `Array[Message]^{}` dan dikumpulkan oleh parser yang dihasilkan tanpa satu sel per elemen.
++       Memerlukan `ClassTag`. Array beku berisi skalar `Packable` justru di-pack, melalui
++       `Protobuf.longArrayEncodable` dan saudara-saudaranya.
++   entry #arrayDecodable   field berulang sebagai `Array[T]^{}` yang beku, untuk elemen non-skalar
++   entry #aggregableIn   `read[T in Protobuf]` melalui pohon: agregasikan byte-nya, lalu `as[T]`
++       Given `(value in Protobuf) is Aggregable by Data` untuk `Decodable in Protobuf` apa pun, yang
++       meng-capture `Tactic[Protobuf.Error]`-nya. Satu blok di memori didekode di tempat, chain
++       berisi beberapa blok dikumpulkan terlebih dahulu menjadi satu blok, dan stream dikumpulkan
++       selagi tiba — dalam setiap kasus seluruh pesan ditahan, karena nilai `Protobuf` adalah
++       byte-byte-nya. `Protobuf1#aggregableParsed` mengunggulinya setiap kali sebuah `Parsable`
++       berada dalam cakupan.
++   entry #encodableOver   `value.in[Data over Protobuf]`: byte transmisi pesan itu
++       Cerminan sisi tulis dari `read[T in Protobuf]`: payload dari `Encodable in Protobuf` apa pun
++       yang ter-resolve, sehingga ia mencetak langsung bila sebuah `Printable` berada dalam cakupan
++       dan mengodekan melalui pohon bila tidak.
+
+@ 0 1 0 18c984cffbc18cad0c5845ef4967aab2
++       `Inlinable` tidak diekspor ke payung: tulis `import locomotion.Inlinable`.
+
+@ 0 16 0 1a9eecfffb61a9e21739250564c9a628
++   entry .parsable   `Inlinable.parsable[T]`: `Protobuf.Parsable` yang dihasilkan untuk sebuah pesan atau oneof
++       Sebuah makro. Tipenya harus berupa pesan case class, sum tersegel darinya, atau tipe yang
++       memiliki instans `Inlinable`; sebuah koleksi ditolak (_a Protobuf message is the unit of
++       direct parsing_), dan tipe tanpa instans dan tanpa bentuk pesan menjadi galat kompilasi yang
++       menyarankan `Decodable in Protobuf`. Parser yang dihasilkan diikat ke `self` yang malas,
++       sehingga kemunculan rekursif dari tipenya sendiri — `Tree` dengan `children: List[Tree]` —
++       membaca melaluinya di tempat.
++   entry .printable   `Inlinable.printable[T]`: `Protobuf.Printable` yang dihasilkan untuk sebuah pesan atau oneof
++       Sebuah makro, seperti `.parsable`. Tipe yang instansnya tidak mencetak (`prints` bernilai
++       `false`) menjadi galat kompilasi: _`T` has no generated printer; a Protobuf message is the
++       unit of direct printing_.
++   entry .derived   instans struktural untuk pesan case class: `product is Inlinable`
++       Merefleksikan product ketika `parse`, `measure`, atau `write`-nya dipanggil — tanpa makro
++       sendiri, karena `Type` datang bersama panggilan itu. Field dibaca berdasarkan nomor, lalu
++       dikumpulkan, didispatch, atau dilewatkan sambungan menurut tipenya.
++   entry .ForProtobuf   pembawa `derives Inlinable.ForProtobuf`: instans struktural sebuah pesan di objek pendampingnya
+
+@ 0 13 0 191fc3f053c23d21163e6fb34643464c
++         Typeclass bertipe `Self` tidak dapat muncul dalam klausa `derives`, sehingga `case class
++         Play(…) derives Inlinable.ForProtobuf` menyintesis subkelas berparameter ini — yang *adalah*
++         sebuah `Play is Inlinable` — ke dalam objek pendamping `Play`, tempat summon pada waktu
++         ekspansi oleh generator pesan lain menemukannya. Ia mendelegasikan setiap metode ke instans
++         struktural yang dibangun `Inlinable.derived`, dan tangga resolusi membuka bungkusnya sehingga
++         instans itu mempertahankan identitas generatornya.
++     entry .derived   membungkus `Inlinable.derived[T]` untuk klausa `derives`
++     entry #parse   mendelegasikan ke instans struktural
++     entry #absent   mendelegasikan ke instans struktural
++     entry #prints   mendelegasikan ke instans struktural
++     entry #measure   mendelegasikan ke instans struktural
++     entry #write   mendelegasikan ke instans struktural
++   entry .Generates   bukti bahwa codec sebuah tipe dapat dihasilkan secara struktural: sebuah pesan atau oneof
+
+@ 0 7 0 073bf6407b322b3c1a2b411af7a433b9
++         Syarat bagi instans-instans yang dihasilkan oleh `import codecs.direct`. Given transparent
++         miliknya, `.generates`, adalah makro yang berhasil untuk pesan case class atau sum tersegel
++         darinya, dan gagal — _`T` has no generated codec_ — untuk hal lain, sehingga pencarian
++         instans yang dihasilkan gagal dan jalur turunan yang ter-resolve. Uji bentuk yang murah,
++         sehingga pencarian di bawah mode itu tetap murah.
++     entry .generates   given makro: `Generates[T]` untuk sebuah pesan atau oneof, pencarian yang gagal untuk lainnya
++   entry .Stager   hook yang dipakai `locomotion.staged` untuk mengevaluasi instans yang ditulis tangan pada waktu ekspansi
+
+@ 0 41 0 0949830b91184e681218f23fd2ebeebb
++         `Inlinable.Stager` adalah trait dengan satu metode `#summon`, yang diimplementasikan
++         `locomotion.staged` sebagai `InlinableStager.Implementation`; objek pendampingnya memuat
++         implementasi itu berdasarkan nama kelas dari classloader makro itu sendiri saat pertama kali
++         diminta, dan `.summon` mengembalikan `None` bila implementasi itu tidak ada, sehingga inti
++         pustaka tidak membawa dependensi pada jar kompiler. Dicari berdasarkan nama alih-alih melalui
++         `ServiceLoader` agar inti itu dapat dikompilasi untuk Scala Native.
++     entry .summon   `Inlinable` ber-staging untuk sebuah tipe field, atau `None` bila `locomotion.staged` tidak ada
++     entry #summon   mengevaluasi given `Inlinable` untuk sebuah tipe di dalam kompiler staging
++   entry .int   `Int` dibaca sebagai varint dan dicetak sebagai varint; `0` bila tidak ada
++       Generator daun membaca jendela reader persis seperti aksesor pohon menafsirkan payload yang
++       tercatat milik sebuah field, untuk instans yang ditulis tangan yang dikomposisikan atas satu
++       nilai.
++   entry .long   `Long` dibaca dan dicetak sebagai varint; `0L` bila tidak ada
++   entry .boolean   `Boolean` dibaca dan dicetak sebagai varint; `false` bila tidak ada
++   entry .double   `Double` dibaca dan dicetak sebagai nilai tetap 64-bit; `0.0` bila tidak ada
++   entry .float   `Float` dibaca dan dicetak sebagai nilai tetap 32-bit; `0.0f` bila tidak ada
++   entry .text   `Text` dibaca dari jendela sebagai UTF-8 dan dicetak melalui area sementara tabel ukuran
++       Lintasan pengukuran mengodekan string satu kali ke dalam area sementara `ProtobufSizes`
++       (`stashText`), mencatat offset dan panjangnya, dan lintasan penulisan menyalinnya keluar
++       (`ProtobufPrinter#stashedText`), sehingga sebuah string dikodekan tepat satu kali.
++   entry .data   `Data` dibaca dari jendela sebagai byte dan dicetak mentah
++   entry .iterable   membawa instans elemen untuk field berulang; tidak pernah mem-parse sendirian
++       Kemunculan sebuah koleksi dapat tersebar di seluruh pesan, dan dalam bentuk packed, sehingga
++       koleksi tidak dapat di-parse dari satu jendela field: pengumpulan berada di generator pesan.
++       Instans ini hanya membawa `Inlinable` milik elemen ke sana, dan `parse`-nya menjadi galat
++       kompilasi jika dicapai secara langsung.
++   entry #parse   menghasilkan kode yang membaca `Self` dari jendela reader
++   entry #prints   apakah instans menghasilkan printer; `false` secara bawaan
++       Instans yang tidak mencetak — bawaannya, agar instans yang hanya mem-parse tetap jujur —
++       menempatkan field-nya pada sambungan `Encodable in Protobuf` dalam printer yang dihasilkan.
++   entry #measure   menghasilkan lintasan pengukuran: mencatat ukuran bersarang, mengembalikan panjang hasil pengodean
++       Bawaannya adalah galat kompilasi, _the Inlinable for `T` generates no printer_; instans yang
++       meng-override `prints` harus meng-override metode ini dan `#write`. Tabel itu berpindah
++       sebagai `Expr[AnyRef]`, yang ditegaskan ulang dengan `ProtobufSizes.of`.
++   entry #write   menghasilkan lintasan penulisan melalui printer, sambil membaca kembali ukuran-ukuran
++       Printer dan tabel berpindah sebagai `Expr[AnyRef]`, yang ditegaskan ulang dengan
++       `ProtobufPrinter.of` dan `ProtobufSizes.of`, karena capture pada kode yang dihasilkan di-erase.
++   entry #absent   menghasilkan apa yang diberikan field bertipe ini bila nomornya tidak ada
++       proto3 tidak memiliki field wajib: instans daun memberikan nilai nolnya, instans pesan
++       memberikan rekaman yang semua field-nya tidak ada, dan bawaannya membatalkan dengan
++       `Protobuf.Error.Reason.MissingField(0)` melalui taktik yang diberikan, sehingga instans
++       kustom yang tidak meng-override-nya akan gagal dengan jelas alih-alih diam-diam salah.
+
+@ 0 82 0 04de56da5f55384c19980abf3cb4e1df
++   entry .apply   parser atas seluruh `Data`, sebuah `Chain[Data]`, atau sebuah `Stream[Data] over Credit` yang dikonsumsi
++       Atas sebuah `Data`, array-nya adalah buffer, dipinjam dan tidak pernah ditulisi, dan
++       jendelanya adalah panjang array itu. Atas sebuah chain atau stream, jendelanya tak terbatas —
++       pesan berakhir di tempat input berakhir, yang hanya diungkapkan stream dengan berakhir — dan
++       sel-sel ditarik saat parser membutuhkannya. Overload stream menerima argumennya sebagai
++       `consume`: stream itu digunakan tepat satu kali, oleh parser.
++   entry .of   menegaskan ulang parser yang berpindah sebagai pembawa `AnyRef` netral, sebagai `ProtobufParser^`
++       Untuk parser yang dihasilkan, yang menerima parser milik reader sebagai pembawa dan
++       memerlukan kapabilitas eksklusif untuk setiap panggilan `update`; inline, sehingga ekspresi
++       cast itu sendiri berada di modul pengguna. Kode yang ditulis tangan tidak memiliki pembawa
++       untuk ditegaskan ulang.
++   entry .varintOf   varint dari awal sebuah payload di memori; memerlukan `Tactic[Protobuf.Error]`
++       Pembacaan skalar tanpa alokasi dari jalur pohon: `Protobuf.intDecodable` dan
++       saudara-saudaranya memanggilnya pada payload yang tercatat milik sebuah field. Varint satu
++       byte dibaca di tempat; lebih dari sepuluh byte adalah `MalformedVarint`, kehabisan byte adalah
++       `Truncated`, dan byte kesepuluh yang menyumbang lebih dari bit 63 adalah `Overflow`.
++   entry .fixed32Of   nilai 32-bit little-endian dari sebuah payload; `Truncated` jika lebih pendek dari empat byte
++   entry .fixed64Of   nilai 64-bit little-endian dari sebuah payload; `Truncated` jika lebih pendek dari delapan byte
++   entry .fields   payload sebuah pesan sebagai map dari nomor field ke setiap kemunculannya, dalam urutan kemunculan pertama
++       Menelusuri payload satu kali dan menyalin payload setiap field ke dalam `Protobuf.Wire`
++       miliknya sendiri, dengan mempertahankan pengulangan dan field yang tidak dikenal.
++       `fieldOptical` menggunakannya untuk menulis ulang satu field dan meneruskan sisanya. Kemunculan
++       sebuah field didaftar dalam urutan transmisi.
++   entry .packed   memecah deret packed menjadi satu nilai transmisi per elemen, menurut tipe transmisi elemen
++       `ProtobufParser.packed(payload, WireType.Varint)` memecah payload `Len` berisi varint yang
++       disambung; `I32` dan `I64` dipecah pada lebar tetap. Tipe transmisi berasal dari instans
++       `Packable` milik elemen. Elemen terakhir yang terpotong adalah `Truncated`.
++   entry #directAtLimit   apakah jendela tidak memiliki konten lagi; di tingkat teratas, apakah input telah berakhir
++       Uji dari loop rekaman: `while !parser.directAtLimit` membaca tag sampai jendela habis
++       dikonsumsi. Pada jendela tak terbatas, metode ini meminta kursor untuk data lebih banyak
++       sebelum menjawab, sehingga field lengkap dari stream yang hidup terbaca tanpa menunggu field
++       berikutnya.
++   entry #directMark   offset absolut saat ini, sebagai `Int`
++   entry #directBoundary   offset akhir jendela, sebagai `Int`; `Int.MaxValue` bila tak terbatas
++   entry #directTag   tag field berikutnya, `(number << 3) | wireCode`; panggil hanya di bawah batas
++   entry #directVarint   varint yang dibatasi jendela
++       `Truncated` di akhir jendela atau akhir input, `MalformedVarint` setelah melewati sepuluh
++       byte, `Overflow` untuk byte kesepuluh di atas bit 63; offset pada masing-masing adalah tempat
++       varint itu dimulai.
++   entry #directFixed32   empat byte little-endian sebagai `Int`, di dalam jendela
++   entry #directFixed64   delapan byte little-endian sebagai `Long`, di dalam jendela
++   entry #directEnterField   mempersempit jendela ke nilai satu field menurut kode transmisinya; mengembalikan batas yang melingkupinya
++       Kode 0 mencakup byte milik varint itu sendiri, 1 delapan byte berikutnya, 5 empat byte
++       berikutnya, dan 2 mengonsumsi prefiks panjang lalu mencakup sebanyak itu byte; kode 3, 4, 6,
++       atau 7 adalah `UnexpectedWireType` pada offset tag. Field yang akan melampaui jendela yang
++       melingkupinya adalah `Truncated`; jendela pelingkup yang tak terbatas tidak dapat membuktikan
++       bahwa byte-byte itu ada saat masuk, sehingga pembacaannya yang melaporkan pemotongan itu,
++       pada offset yang sama. Token yang dikembalikan ditujukan untuk `#directLeaveField`.
++   entry #directLeaveField   memulihkan jendela pelingkup, melewati apa pun yang tersisa dari field
++       Sebuah parse boleh saja membaca kurang dari payload field — aksesor pohon juga mengabaikan
++       byte sisa di akhir sebuah payload — sehingga sisanya dilewati, bukan di-buffer.
++   entry #directSkipField   melewati satu field secara utuh menurut kode transmisinya: masuk, lalu keluar
++       Cara parser yang dihasilkan melewati nomor field yang tidak dikenalnya.
++   entry #directLong   nilai sebuah field sebagai `Long`, menurut kode transmisinya
++       Dengan kode 0, varint dibaca di tempat; dengan kode lain, jendela field dimasuki dan
++       payload-nya ditafsirkan sebagaimana aksesor pohon menafsirkan payload yang tercatat —
++       payload `Len` berisi satu varint dibaca sebagai varint itu.
++   entry #directDouble   nilai sebuah field sebagai `Double`: di tempat untuk kode 1, melalui jendela untuk lainnya
++   entry #directFloat   nilai sebuah field sebagai `Float`: di tempat untuk kode 5, melalui jendela untuk lainnya
++   entry #directString   konten field yang dibatasi panjang sebagai `String`, digabung menjadi satu langkah untuk kode 2
++       Untuk kode 2, prefiks panjang, pemeriksaan batas, dan dekode UTF-8 adalah satu langkah; kode
++       lain menempuh jalur jendela.
++   entry #directData   konten field yang dibatasi panjang, disalin keluar sebagai `Data`
++   entry #directWire   nilai satu field yang diwujudkan sebagai `Protobuf.Wire`
++       Sambungan waktu eksekusi untuk tipe field tanpa `Inlinable`: setiap kemunculan dikumpulkan
++       dengan cara ini dan field itu didekode satu kali melalui `Decodable in Protobuf`-nya, persis
++       seperti jalur pohon mendekode `Repeated(values)`.
++   entry #directStringWindow   seluruh jendela saat ini sebagai `String`
++       Pembacaan tingkat jendela di balik `ProtobufReader#text`, untuk body `parse` yang sudah
++       memiliki jendela field itu.
++   entry #directDataWindow   seluruh jendela saat ini, disalin keluar sebagai `Data`
++   entry #directMessage   sisa jendela sebagai pesan `Protobuf.Wire` yang dibatasi panjang
++       Sambungan nilai-utuh di balik `Protobuf.Parsable.fromDecodable`.
++   entry #directBufferWindow   mem-buffer seluruh sisa konten jendela, sebelum pemindaian oneof
++       Jendela tak terbatas menjadi terbatas oleh akhir input, yang telah ditemukan oleh pengisian
++       itu; setelahnya, baik pemindaian maupun masuk ulang tidak dapat mengisi ulang — dan dengan
++       demikian memadatkan — buffer, sehingga offset yang dikembalikan oleh `#directMark` tetap sah
++       untuk `#directWindow` sampai jendela itu ditinggalkan. Harus mendahului `#directWindow` dan
++       `#directRestore`.
++   entry #directWindow   berpindah ke bentangan absolut di dalam jendela yang di-buffer; mengembalikan token untuk `#directRestore`
++       `directWindow(start, end)` mencari ke `start` dan membatasi jendela di `end` — bentangan
++       yang tercatat milik sebuah varian — dengan mengemas posisi dan batas sebelumnya ke dalam
++       `Long` yang dikembalikan. Hanya setelah `#directBufferWindow`.
++   entry #directEmptyWindow   jendela kosong pada posisi baca, tempat nilai bersarang yang tidak ada di-parse
++       Field pesan yang tidak ada di-parse sebagai pesan kosong, sehingga parser yang dihasilkan
++       memasuki jendela kosong dan menjalankan parser bersarang di atasnya. Dipulihkan oleh
++       `#directRestore`.
++   entry #directRestore   memulihkan posisi dan batas yang disimpan token `#directWindow` atau `#directEmptyWindow`
+
+@ 0 16 0 09508c362bfa766f095c98a76321e5e8
++   entry .of   menegaskan ulang reader yang berpindah sebagai pembawa `AnyRef` netral, sebagai `ProtobufReader^`
++       Titik masuk `parseCarrier(reader: AnyRef)` milik parser yang dihasilkan, di-splice ke dalam
++       modul pengguna; inline agar cast itu berada di sana, tempat hasil `^` dari sebuah metode akan
++       menjadi hanya-baca dalam modul yang diperiksa capture-nya tetapi tidak diperiksa separasinya.
++   entry #more   apakah jendela masih memiliki konten: uji dari loop rekaman
++   entry #tag   tag field berikutnya, `(number << 3) | wireCode`
++   entry #enterField   mempersempit jendela ke nilai field berikutnya menurut kode transmisinya; mengembalikan token untuk keluar
++   entry #leaveField   memulihkan jendela pelingkup, melewati sisa field
++   entry #skipField   melewati field berikutnya secara utuh, menurut kode transmisinya
++   entry #varint   varint dari jendela
++   entry #fixed32   empat byte little-endian sebagai `Int`
++   entry #fixed64   delapan byte little-endian sebagai `Long`
++   entry #text   seluruh jendela sebagai `Text` UTF-8
++   entry #data   seluruh jendela, disalin keluar sebagai `Data`
++   entry #wire   nilai satu field yang diwujudkan sebagai `Protobuf`, untuk didekode melalui `Decodable in Protobuf`
++   entry #message   sisa jendela sebagai pesan `Protobuf`, untuk `Protobuf.Parsable.fromDecodable`
+
+@ 0 38 0 13b937a69f1481c71d1fd6a399f20468
++   entry .exact   printer berukuran tepat `size` byte, yang `#data`-nya adalah array itu, tanpa disalin
++   entry .growing   printer atas buffer yang dapat tumbuh, dimulai dari `hint` byte (paling sedikit 16)
++   entry .blocks   printer yang menyerahkan setiap blok penuh berukuran `size` byte kepada sebuah konsumen
++       `deliver` diterima sebagai `consume`: ia dimiliki oleh printer. Blok berukuran paling sedikit
++       16 byte. `#flush` mengirimkan blok parsial terakhir; `Protobuf.Printable.emit` adalah
++       pemanggil yang lazim.
++   entry .of   menegaskan ulang printer yang berpindah sebagai pembawa `AnyRef` netral, sebagai `ProtobufPrinter^`
++       Untuk printer yang dihasilkan, yang `writeCarrier`-nya menerima printer sebagai `AnyRef`;
++       inline, seperti halnya `ProtobufParser.of`.
++   entry .varintSize   panjang LEB128 dari sebuah nilai yang dibaca sebagai 64-bit tak bertanda: 1 hingga 10 byte
++   entry .utf8Length   panjang pengodean UTF-8 sebuah string, tanpa mengodekannya
++   entry .tagSize   panjang tag sebuah field: satu byte hingga field 15, varint sesudahnya
++   entry .fieldSize   jumlah byte yang ditulis `#field` untuk sebuah nomor dan sebuah nilai transmisi
++       `Absent` bernilai 0, `Repeated` jumlah dari nilai-nilainya, dan `Wire` tag-nya ditambah —
++       untuk `Len` — prefiks panjang, ditambah payload-nya.
++   entry .varintData   byte LEB128 sebuah nilai sebagai `Data` yang panjangnya persis sebanyak byte itu
++   entry .fixedData   `width` byte terendah dari sebuah nilai, little-endian, sebagai `Data`
++   entry #data   byte yang telah ditulis, dalam mode berukuran tepat atau dapat tumbuh
++       Printer berukuran tepat yang ukurannya telah tercapai mengembalikan array-nya tanpa salinan;
++       selain itu, byte yang telah ditulis sejauh ini disalin keluar.
++   entry #flush   dalam mode blok, menyerahkan byte yang telah ditulis sejauh ini kepada konsumen sebagai satu blok
++   entry #byte   menulis satu byte
++   entry #raw   menulis byte apa adanya
++       Kasus umum — byte-byte itu muat — adalah satu perbandingan dan satu salinan; dalam mode blok,
++       payload yang lebih panjang dari satu blok di-flush di sekelilingnya dan dikirimkan utuh.
++   entry #chunk   menulis payload yang dibatasi panjang: panjangnya sebagai varint, lalu byte-byte-nya
++   entry #varint   menulis sebuah nilai sebagai varint LEB128, 1 hingga 10 byte
++   entry #utf8   menulis pengodean UTF-8 sebuah string langsung ke output
++       Panjangnya, yang diukur printer terlebih dahulu, adalah `ProtobufPrinter.utf8Length`.
++   entry #stashedText   menulis string yang disimpan oleh lintasan pengukuran: prefiks panjangnya, lalu byte-byte-nya dari tabel
++       Membaca offset dan panjang berikutnya dari `ProtobufSizes` dan menyalin byte-byte itu keluar
++       dari area sementara milik tabel; pasangan dari `ProtobufSizes#stashText`.
++   entry #fixed32   menulis sebuah `Int` sebagai empat byte little-endian
++   entry #fixed64   menulis sebuah `Long` sebagai delapan byte little-endian
++   entry #tag   menulis tag field, `(number << 3) | wireType.id`, sebagai varint
++   entry #field   menulis field bernomor dari sebuah nilai `Protobuf`: tag, prefiks panjang untuk `Len`, payload
++       `Absent` tidak menulis apa pun, `Repeated` menulis setiap nilai di bawah nomor yang sama, dan
++       `Wire` menulis tag dan byte-byte-nya. Tepat `ProtobufPrinter.fieldSize` byte.
+
+@ 0 13 0 081c44951f7785e5023a765df787c03a
++   entry .of   menegaskan ulang tabel yang berpindah sebagai pembawa `AnyRef` netral, sebagai `ProtobufSizes^`
++       Untuk printer yang dihasilkan; inline, seperti halnya `ProtobufParser.of`.
++   entry #reserve   slot untuk ukuran yang baru diketahui setelah anak-anaknya diukur; mengembalikan indeksnya
++   entry #set   mengisi slot yang dicadangkan
++   entry #record   mencatat sebuah ukuran di slot berikutnya: `set(reserve(), size)`
++   entry #rewind   memindahkan posisi baca ke awal, untuk lintasan penulisan
++   entry #next   ukuran tercatat berikutnya, dalam urutan pencatatannya
++   entry #stashText   mengodekan sebuah string ke dalam area sementara, mencatat offset dan panjangnya; mengembalikan panjang hasil pengodean
++       Separuh pengukuran dari menulis sebuah string satu kali; `ProtobufPrinter#stashedText` adalah
++       separuh penulisannya, yang membaca kembali kedua nilai tercatat itu melalui `#next`.
++   entry #stash   menyimpan sebuah referensi untuk lintasan penulisan, secara berurutan
++       `Protobuf.Printable.fromEncodable` menyimpan `Protobuf` yang dikodekannya saat mengukur.
++   entry #unstash   referensi tersimpan berikutnya, dalam urutan penyimpanannya

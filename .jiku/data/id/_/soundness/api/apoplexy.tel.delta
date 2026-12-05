@@ -1,0 +1,1475 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0cfdb3519356eea91b1c45598f44d38f
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 03bc31ea70f9b62311eb2862b4e634bf
++ info   klien HTTP bertipe yang diturunkan dari spesifikasi OpenAPI saat kode dikompilasi
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 9 0 07a064638f9600ef11042836d20e29e9
++     _Apoplexy_ mengubah dokumen [OpenAPI](https://www.openapis.org/) — path, parameter, skema
++     permintaan dan respons, serta skema keamanan sebuah REST API — menjadi **klien bertipe**
++     tanpa menghasilkan kode apa pun. `Api(cp"/spec.json")` membaca spesifikasi dari classpath
++     saat kode dikompilasi, dan nilai yang dikembalikannya dinavigasi berdasarkan path: setiap
++     segmen, setiap parameter path, setiap parameter query atau header, setiap body permintaan,
++     dan setiap tipe respons diperiksa terhadap dokumen, sehingga panggilan yang tidak
++     ditawarkan API, atau parameter dengan tipe yang salah, menjadi galat kompilasi tepat di
++     tempat panggilan itu ditulis. Klien itu *adalah* spesifikasinya, yang ditafsirkan oleh
++     kompiler, dan penyimpangan antara kode dan kontrak menggagalkan build, bukan permintaan.
+
+% 2 1 0 14d1f9abe89e11b1162b5ef7ea856557
+
+% 3 1 0 110adced9c7bca2f084eec061dae2492
+
+% 4 1 0 0c5d5995bfc9612f0324ee3f76731a04
+
+% 0 1 0 11638efeb008c55609d015e26792ca37
+
+% 0 1 0 03f91ab3dc19c4f9112c539014548423
+
+% 0 1 0 14f9c325451410601fe228db57704df4
+
+% 0 1 0 0ce8cde1ff9b0e2a18dad81c1fac9bf2
+
+% 0 1 0 14367c786e279a390474d703d55ee5c0
+
+% 0 1 0 1ce543c070756ca7033d2356903af397
+
+% 0 1 0 0b1e22680a708fa418dc46e682b2353f
+
+% 0 1 0 098392ca96d9bb94167323c7f9c2a04c
+
+% 0 1 0 1e13bb2d27b6fcca0581e75784422724
+
+% 0 1 0 153b22363fcd680c07868dd2050167ea
+
+% 0 1 0 13fd51fc254d98431a3500ba8aa90e10
+
+% 0 1 0 1d3ab3e0abafb2641a7c0ddba7d34126
+
+% 0 1 0 0bbb97ed6571082e120791fcb7c7541b
+
+% 0 1 0 143eebcb0657f2680e2270c9a5c4a4a4
+
+% 0 1 0 1e9af5d44ec24f5a1f3a1618b016c82b
+
+% 0 1 0 10d90a2642483a7911db2314f90c77c5
+
+% 0 1 0 0a7e182ad29e6cc811de67d604b59465
+
+% 1 1 0 16cceecc5a47ceb6097d65ce6ac23d64
+
+@ 0 11 0 12e881cb725c469605e2b655e7b43fd5
++     Pustaka ini terdiri atas tiga kelompok tipe. `Api` adalah klien yang dapat dinavigasi:
++     sebuah nilai yang diperhalus dengan posisinya dalam API (`Api at "/pets/{petId}"`) dan
++     format transmisi yang dideklarasikan spesifikasi (`Api over Json`), yang anggota
++     `Dynamic`-nya di-resolve kompiler terhadap dokumen; memanggil sebuah kata kerja padanya
++     menghasilkan `Api.Response`, yang `call`, `attempt`, `record`, dan `tuple`-nya menjalankan
++     permintaan. `Api.Error` adalah keluarga galat yang dimunculkan respons di luar rentang
++     sukses, satu kelas per status, dan `Api.Violation` adalah status yang tidak pernah
++     dideklarasikan spesifikasi. `OpenApi` adalah dokumen itu sendiri sebagai nilai — info,
++     server, path, operasi, parameter, body, respons, komponen, dan skema keamanan — yang
++     didekode dari JSON atau YAML dengan `read[OpenApi]`, untuk perkakas yang memeriksa sebuah
++     API alih-alih memanggilnya; `OpenApi.Error` menyebutkan apa yang salah pada dokumen yang
++     tidak dapat dimuat.
+
+@ 0 13 0 1da70653bf38f94613b78f4e81235a8e
++     Cara body respons menjadi sebuah nilai ditentukan oleh **tipe media**-nya. Spesifikasi
++     menyebutkan tipe media setiap body, dan sebuah given `gesticulate.Construable` —
++     `("application/json" is Construable to Json)`, `("image/png" is Construable to (Raster
++     in Png))` — menyebutkan tipe Soundness yang membawanya. Setiap pemetaan seperti itu adalah
++     given dalam keluarga `construables`, yang dideklarasikan oleh pustaka format itu sendiri
++     (`jacinta.http` untuk JSON, `xylophone.http` untuk XML, `hallucination` untuk format
++     raster, `gesticulate` untuk teks biasa dan stream oktet, …) dan **diimpor berdasarkan
++     nama**, karena `import soundness.*` tidak mengimpor given: tidak ada yang ditafsirkan tanpa
++     pilihan yang disengaja, dan respons yang tipe medianya tidak ditafsirkan oleh apa pun dalam
++     cakupan dibaca sebagai `Http.Response` mentah, dengan peringatan waktu kompilasi. Body
++     permintaan ditulis oleh `telekinesis.Postable` milik pembawanya, yang juga diimpor
++     berdasarkan nama dari `postables`. Typeclass `Conformant` menghubungkan keduanya:
++     `call[T]()` membaca pembawa dan mendekode `T` darinya, sehingga `T` apa pun yang memiliki
++     `Decodable in Json` dapat diminta dari respons JSON.
+
+@ 0 6 0 0d1ffb53832af57e105876f75b09c81c
++     Kredensial berasal dari `orthodoxy`: given `Credential` yang dinamai menurut skema
++     keamanannya (`("api_key" is Credential to Text)`, `("basicAuth" is Credential to Auth)`,
++     `("petstore_auth" is Credential to Authorization)`) di-summon di tempat panggilan ditulis
++     dan disajikan sebagaimana ditentukan skema — sebuah header, parameter query, cookie, atau
++     otorisasi `Bearer` — dan operasi yang persyaratannya tidak dipenuhi kredensial apa pun
++     dalam cakupan tidak terkompilasi, dengan galat yang menyebutkan given yang akan
++     memenuhinya.
+
+@ 0 6 0 0b63db0ba6be65370ca8e9d55447a0e5
++     Pustaka ini memiliki satu set sumber, `apoplexy.core`, hanya di JVM; makronya membaca
++     spesifikasi melalui classloader kompiler, sehingga dokumen harus berupa sumber daya
++     classpath yang disebut oleh interpolator `cp"…"` yang hanya menerima literal. `Api`,
++     `Conformant`, dan `OpenApi` diekspor ke payung `soundness`; given tingkat atas
++     `yamlEncodableInJson` tidak, dan diimpor sebagai `apoplexy.yamlEncodableInJson` jika
++     dokumen YAML hendak dibaca sebagai JSON secara manual.
+
+% 0 1 0 1ded61d524e211450c4dd671553c9282
+
+% 0 1 0 0c1d449a434652e307697961dac7f82c
+
+% 0 1 0 01d0b09fceaf81b11b9008c8cb92ec2e
+
+% 0 1 0 15c1b1c4b6e2ac240abc9557159c21b6
+
+% 0 1 0 195ed1605aa4dad0163115ae591e4c48
+
+@ 0 1 0 061a9b059d10a6420d6512f2c2ef98ba
++ entry .Api   klien yang dinavigasi berdasarkan path, setiap langkah diperiksa terhadap spesifikasi
+
+% 1 1 0 0b00c862eece9d43041dbc7889d2387e
+
+@ 0 8 0 09ebb654f63a7ebf0f8fec5baa771613
++       Sebuah `Api` adalah posisi dalam sebuah API: permintaan sejauh ini (`#request`, sebuah
++       `Api.Request` yang memuat metode, URL dasar, templat path, substitusi, query, header, body,
++       dan tipe media `accept`) bersama tipe hasil penghalusan yang mencatat posisi itu sebagai literal
++       `Locus` (`Api at "/pets/{petId}"`), sumber daya spesifikasi sebagai `Source`, dan format
++       transmisi yang sama-sama digunakan respons-respons dokumen sebagai `Transport`
++       (`Api over Json`, atau `over Xml`). Setiap akses anggota bersifat `Dynamic`:
++       `#selectDynamic`, `#applyDynamic`, dan `#applyDynamicNamed` adalah makro yang membaca
++       ulang spesifikasi dan menghentikan kompilasi jika path, parameter, atau kata kerjanya
++       tidak ada di sana.
+
+% 2 1 0 0ceeecdd17ab7b7d017815db83025c50
+
+% 3 1 0 1c449c85a857b43c0477e13771d91031
+
+% 0 1 0 0c82f0938af751140b554df1f10c14f3
+
+% 0 1 0 1954188ad5f14e5e1e9c96522a8da2d9
+
+% 0 1 0 16b234eb69c6171715611513af5ed9f0
+
+% 0 1 0 08a402c6ed0ceb9401fb94ac02e87bb8
+
+% 0 1 0 0f179ec955908fff057617933675be82
+
+% 0 1 0 0c62bb0574b802311903a0ff62f66bca
+
+% 1 1 0 10701fafd98eb40e1cfeeba64cf53815
+
+@ 0 15 0 04b7b33b6a8de108059afc58b569eee3
++       Navigasi mengikuti empat aturan. Sebuah **segmen** adalah akses anggota, `api.pets`;
++       segmen yang ditulis spesifikasi dengan karakter yang tidak diizinkan Scala dalam
++       identifier ditulis di dalam backtick, `` api.`museum-hours` `` atau `` api.users.`@me` ``.
++       Sebuah **parameter path** adalah argumen posisional pada segmen sebelumnya, `api.pets(42)`,
++       yang bertipe sesuai skema parameter: `type: integer` adalah `Int`, `format: int64` sebuah
++       `Long` (`Int` juga diterima), `number` sebuah `Double`, `boolean` sebuah `Boolean`, dan
++       selain itu `Text`. Sebuah **kata kerja** — `get`, `put`, `post`, `delete`, `patch`,
++       `head`, `options`, `trace` — pada path yang lengkap memanggil operasinya, dengan parameter
++       query dan header sebagai argumen bernama dan body permintaan sebagai satu-satunya argumen
++       posisional, dan menghasilkan `Api.Response`. Endpoint dengan tepat satu operasi selain
++       `DELETE` boleh dipanggil tanpa kata kerjanya, dengan menerapkan argumen langsung ke
++       segmen, `api.pets(42).photos(width = 10)` atau `api.login(credentials)`; endpoint dengan
++       beberapa operasi memerlukan kata kerja, dan `DELETE` selalu eksplisit. Parameter wajib
++       yang dilewatkan, parameter dengan tipe yang salah, item path tanpa kata kerja tersebut,
++       dan penerapan tanpa kata kerja pada endpoint multioperasi masing-masing merupakan galat
++       kompilasi.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 0dbda40102bd8bc21591dc12f30aa694
++         label Akar spesifikasi
+
+% 1 1 0 162b12b86101316b167caddc00596a22
+
+% 0 1 0 05cb51ced590344e15c26b2438d9deaf
+
+% 1 1 0 154001026953d89c1800c98cc18e10d2
+
+@ 0 1 0 039c4367cef149f40c95314374dfb0e0
++         label Sebuah segmen, diperiksa sebagai awal sebuah path
+
+% 1 1 0 16117c55ca414b911595a8d43c0e0c43
+
+% 0 1 0 0f43ebfab4b39cd402750df091a23849
+
+% 1 1 0 0c34ecb2e0d1d3221f95c7c68548957e
+
+@ 0 1 0 1870ef30e6618ad11a37a02e936c3418
++         label Sebuah parameter path, bertipe sesuai skemanya
+
+% 1 1 0 07e3a17edd4e77b9073a4692dc1607b4
+
+% 0 1 0 1b8c90dd368632e0031a096e919ca081
+
+% 1 1 0 0506c797b5bca20d1b071ee68da5d6e4
+
+@ 0 1 0 0fc45af9f0f7986a0dbf165224b86d90
++         label Sebuah kata kerja dengan parameternya: sebuah `Api.Response`
+
+% 1 1 0 100c7f484eb29c2a0f18e8f55272d41c
+
+% 0 1 0 03a1ae6d26f0ccae065dbfeaf6abb1eb
+
+% 1 1 0 07c5fb70b25457dc1c2684360bd9f0fc
+
+@ 0 1 0 00097a78f13bcb141b03eebd320dbd58
++         label Panggilan, didekode sebagai tipe yang diminta
+
+% 1 1 0 0c4b825b2d3ef088090bf92542affa49
+
+% 0 1 0 0641cb9fce68cae305a6cce06c25e46b
+
+% 0 1 0 03bdd43102ca49c504fb0a38882b3975
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 5 0 1f40225b8492f4a20b0e3d9512cbef14
++       Parameter yang dideklarasikan pada item path berlaku untuk setiap operasi padanya;
++       parameter, respons, atau body permintaan yang ditulis sebagai `$ref` ke komponen dokumen
++       diikuti; dan parameter query atau header dirender dengan `Showable` milik argumennya. Jika
++       sebuah operasi mendeklarasikan beberapa respons sukses, `200` diutamakan, lalu `201`, lalu
++       yang terendah.
+
+@ 0 7 0 12360fde90677287156662b29f2ce986
++       URL dasar berasal dari server pertama spesifikasi, dengan `{variables}`-nya pada nilai
++       bawaan, yang diurai sebagai URL saat kode dikompilasi; server relatif (`/api/v3`) atau
++       tanpa server sama sekali memerlukan `Api(resource, base)`. Spesifikasi dibaca dari
++       classpath melalui classloader konteks kompiler, sehingga sumber dayanya harus berupa
++       literal `cp"…"` pada classpath kompiler, dalam JSON atau YAML, OpenAPI 3.0 atau 3.1.
++       Parameter cookie, `callbacks`, `links`, `webhooks`, dan referensi ke dokumen lain tidak
++       ditindaklanjuti, dan body `multipart/form-data` tidak ditafsirkan.
+
+% 1 1 0 1e4e0d24b73b9cf61ada2c8a544e54b5
+
+% 0 1 0 1a4776226d3646ef1251a869afd4b5ad
+
+% 0 1 0 19b6567619ee68a10303f618d656ba4c
+
+% 0 1 0 13159d27577b006f199c48f4da5f612d
+
+% 1 1 0 0e78a905f03861fb1f5607c88d59a520
+
+@ 0 8 0 0951acb9537c2238086ae6ec8cdf0d9c
++   entry .apply   `Api(cp"/spec.json")`, atau `Api(resource, base)`: akar klien sebuah spesifikasi
++       Makro yang membaca `Locus` milik `Resource` — sehingga argumennya harus berupa literal
++       `cp"…"`, yang keberadaannya sudah diperiksa interpolator `cp` — memuat dan memvalidasi
++       dokumen saat kode dikompilasi, dan mengembalikan `Api at "/"` yang membawa path sumber
++       daya dalam tipe `Source`-nya, untuk dibaca ulang oleh makro navigasi. `Transport`-nya
++       adalah tipe pembawa yang sama-sama dimiliki respons sukses setiap operasi, melalui given
++       `Construable` dalam cakupan di tempat pemanggilan, atau `Json` jika dokumen mencampur
++       format; setiap operasi menghitung ulang miliknya sendiri.
+
+@ 0 6 0 17212cd848649d070623ba291a890a8a
++       Bentuk satu argumen mengambil URL dasar dari server pertama spesifikasi, dengan setiap
++       `{variable}` pada nilai bawaannya (`OpenApi.Server#resolved`), dan menghentikan kompilasi
++       jika hasilnya bukan URL `http` atau `https` absolut: _apoplexy: the server URL `/api/v3` is
++       relative; supply a base URL_. Bentuk dua argumen mengambil URL dasar dari pemanggil; URL
++       server relatif ditambahkan ke belakangnya dengan `Api.extend`, dan URL absolut digantikan
++       sepenuhnya olehnya.
+
+% 2 1 0 0e73088e66e6913b0ef0d4d1bc906ffe
+
+% 3 1 0 08321f710916ed3f1f0408d25b737908
+
+% 0 1 0 0b2bd616e6a5f10f04ce2b7c933f8a1a
+
+% 0 1 0 045b85fd37e70cf701c4a8fe4364d1fc
+
+% 0 1 0 0f31e28dda02ebe602ab5dc68f15802b
+
+% 1 1 0 080b990651892ce804d506087ba845d8
+
+@ 0 14 0 0eca3131b95c143f06b2f5727ae106d8
++       Dokumen yang tidak dapat diurai, mendeklarasikan versi selain 3.x, atau menyebut lokasi
++       parameter selain `path`, `query`, `header`, atau `cookie` adalah galat kompilasi yang
++       membawa pesan `OpenApi.Error`.
++   entry .extend   URL server relatif yang ditambahkan ke URL dasar pemanggil
++       `Api.extend(base, server)` adalah `HttpUrl` yang origin, query, dan fragmennya milik
++       `base` dan yang lokasinya adalah lokasi `base` diikuti `server`: itulah yang dilakukan
++       `Api(resource, base)` terhadap spesifikasi yang servernya `/api/v3`. Teks server
++       ditambahkan apa adanya, sehingga URL dasar yang berakhir dengan `/` dan server yang
++       diawali garis miring menghasilkan garis miring ganda.
++   entry .make   sebuah `Api` atas `Api.Request` yang diberikan
++       Konstruktor yang dihasilkan makro navigasi: `Api` biasa yang `#request`-nya adalah yang
++       diberikan, yang kemudian di-cast ke tipenya yang diperhalus. Konstruktor ini sendiri tidak
++       membawa penghalusan, sehingga `Api` yang dibuat secara manual tidak dapat dinavigasi —
++       makro berhenti dengan _apoplexy: the receiver has no spec `Source`_ — tetapi dapat dikirim
++       dengan `Api.send`.
++   entry .Records   primitif pembacaan JSON yang menjadi dasar nilai-nilai bentukan `record()` dan `tuple()`
+
+% 0 1 0 1d67946842fbefea114a1c07674d3027
+
+% 1 1 0 02a2f799681a6c9808fd96975d2255e2
+
+@ 0 29 0 1142c2fc2d0fa4f619bbc8ee7079a9ea
++         Sebuah `Json.Provider.Primitives` tanpa field miliknya sendiri: makro `record()` dan
++         `tuple()` menyediakan field-field skema setiap respons, dan membaca setiap anggota
++         melalui primitif-primitif ini dari JSON respons. Bukan untuk penggunaan langsung.
++     entry .fields   tidak ada field sendiri: makro menyediakan field setiap respons dari skemanya
++     entry .list   rekaman-rekaman respons array, satu per elemen
++         `Api.Records.list(json, transform)` memecah array JSON menjadi satu rekaman per elemen,
++         masing-masing dibangun di atas primitif yang sama; begitulah `record()` membaca respons
++         array-objek sebagai `List` rekaman. Memunculkan `Json.Provider.Error` untuk nilai yang
++         bukan array.
++   entry .apiKey   kunci API sebagai header yang disebut skema
++       `Api.apiKey(credential, name)` adalah `Http.Header(name, credential.value)`: cara makro
++       pemanggil menyajikan `Credential to Text` untuk skema `apiKey` yang `in`-nya `header`.
++       Untuk skema yang `in`-nya `query`, kunci itu menjadi parameter query, dan `.cookieKey`
++       menangani `cookie`.
++   entry .cookieKey   kunci API sebagai header `cookie`, `name=value`
++       `Api.cookieKey(credential, name)` adalah `Http.Header(t"cookie", t"$name=${credential.value}")`,
++       penyajian `Credential to Text` untuk skema `apiKey` yang `in`-nya `cookie`. `Api.send`
++       menggabungkan setiap header `cookie` menjadi satu dengan `; `, sebagaimana diminta
++       RFC 6265.
++   entry .httpAuth   autentikasi HTTP sebagai header `authorization`
++       `Api.httpAuth(credential)` merender `Credential to Auth` — `Auth.Basic(user, password)`,
++       `Auth.Bearer(token)` — sebagai header `authorization`, untuk skema `http`. Token yang
++       diperoleh di tempat lain juga dapat disajikan dengan cara ini untuk skema `oauth2` atau
++       `openIdConnect`, jika kredensialnya berupa `Auth` alih-alih `Authorization`.
++   entry .tokenAuth   `Authorization` OAuth 2 sebagai header `Bearer`, diperiksa terhadap scope yang disyaratkan
++       `Api.tokenAuth(credential, scopes)` menerima `Credential to Authorization` dan scope yang
++       disebut persyaratan keamanan, dan, sebelum permintaan dikirim, memunculkan `OAuth.Error`
++       dengan `Reason.InsufficientPrivileges(scope)` untuk scope pertama yang tidak diberikan
++       token; jika tidak, hasilnya adalah `Http.Header(t"authorization", …)` dengan rendering
++       `bearer` milik token. Fungsi ini memerlukan `Tactic[OAuth.Error]` dan `Diagnostics` dalam
++       cakupan, yang di-summon makro pemanggil di tempat panggilan ditulis.
+
+% 2 1 0 1f4fd8103feb3a5200fed53e7ff9a34a
+
+% 3 1 0 14450f21f8dad8650c9e5ef58d9801fe
+
+% 4 1 0 181ecfc4e7a104d51953064fc542cf47
+
+% 0 1 0 08f4de0df4c722d41424191245bca85a
+
+% 0 1 0 16a6c08b1bb39aae017c05a509d88cf0
+
+% 0 1 0 0b2f61399237056703a8b86383d33e46
+
+% 0 1 0 0e1e8e8edae435d617af39b87b472cfe
+
+% 0 1 0 1a517df994be55dd04c424d4ecbcf218
+
+% 1 1 0 0a72c04da62dfd4a1e94decbc4e85650
+
+@ 0 18 0 102c01cecb9e39d104a475cbd5920e97
++   entry .jsonOf   body respons yang dibaca sebagai `Json`
++       `Api.jsonOf(response)` me-memoize stream body dan mengagregasinya sebagai `Json`, dengan
++       memunculkan `Parse.Error` untuk JSON yang cacat dan `Truncation.Error` untuk body yang
++       terpotong. `record()` dan `tuple()` membaca responsnya melalui fungsi ini, demikian pula
++       payload galat yang berupa rekaman.
++   entry .dataOf   byte body respons, di-memoize
++       `Api.dataOf(response)` adalah seluruh body sebagai `Data`, yang memerlukan
++       `Tactic[Truncation.Error]`. Kode pemanggil menggunakannya untuk payload sebuah
++       `Api.Violation`, yang body-nya tidak dideskripsikan skema mana pun.
++   entry .send   menjalankan `Api.Request` melalui `Http.Client` dalam cakupan, menghasilkan respons mentah
++       Pengiriman pada waktu eksekusi yang dihasilkan oleh `Api.Response#call`, `#attempt`,
++       `#record`, dan `#tuple`. URL-nya adalah URL dasar permintaan dengan placeholder `{name}`
++       pada templat path diganti substitusinya — masing-masing di-percent-encode sebagai segmen
++       path, spasi sebagai `%20` — dan query dilampirkan, atau query milik URL dasar sendiri jika
++       permintaan tidak memilikinya. Header-nya adalah tipe media `accept` yang dideklarasikan
++       spesifikasi untuk respons, `content-type` body, header milik permintaan sendiri, dan setiap
++       header `cookie` yang digabungkan menjadi satu dengan `; `. Permintaan kemudian dikirim
++       sebagai HTTP/1.1 melalui `Http.Client onto Origin["http" | "https"]` dalam cakupan, yang
++       menggunakan `Http.Backend` apa pun yang ada dalam cakupan, sehingga sebuah tes dapat
++       mengganti jaringan dengan backend perekam.
+
+@ 0 4 0 1cfb5ee9ce67b31a0aa51141d1b9f092
++       Fungsi ini memerlukan `Online` (impor `internetAccess.online`), sebuah `Http.Event is
++       Loggable` (seperti `logging.silentLogging`), `Tactic[Connect.Error]` untuk koneksi yang
++       gagal, dan kliennya. Tidak ada yang diperiksa terhadap spesifikasi di sini: permintaan
++       yang dibangun secara manual dikirim apa adanya.
+
+% 2 1 0 0e36688e17b6d8830f00d33699008374
+
+% 3 1 0 1c31cee7faf7fdba099d1706799305c5
+
+% 4 1 0 1887efe275a8e43c05b5d1af03e176b4
+
+% 0 1 0 1884f26bf28188a80dd0c391c47df8c6
+
+% 0 1 0 0b1a7e211e92884b152d013f713fb2b2
+
+% 0 1 0 0d95e158a2e74a4308f5a7dadf486a7f
+
+% 0 1 0 0a9ee7c57fdf311716b4c39b2c6207f4
+
+% 0 1 0 177cfec3e554680516c2881a8a6a9105
+
+% 0 1 0 1f08e53d8dd54a4307bc4b2ef43d52a1
+
+% 1 1 0 0b081aeb16ee223c07c7832626a19455
+
+@ 0 1 0 08a41000af4b8dce00e54755654d7852
++   entry .Body   body permintaan: kosong, atau tipe media dengan byte yang dimunculkan baru untuk setiap pengiriman
+
+% 1 1 0 0bf6023ab89406061365e221b4c1802e
+
+@ 0 4 0 0ed215c7f03722790b9447b70bb87d86
++         `Api.Body` adalah enum dengan dua case. `Empty` adalah permintaan tanpa body, bawaan
++         `Api.Request`. `Content(mediaType, spring)` adalah body bertipe `MediaType` yang
++         dideklarasikan spesifikasi untuknya beserta sebuah `Spring[Data]`, yang menghasilkan
++         byte secara baru setiap kali permintaan dikirim, sehingga permintaan yang diulang tidak
++         dikirim dari stream yang telah terkuras.
+
+@ 0 8 0 11e7d830f6be0c0c0ea7b045a961efc6
++         Makro pemanggil membangun `Content` dari argumen posisional sebuah panggilan: argumen
++         dikodekan ke pembawa tipe media melalui `Encodable in Carrier`-nya (`NewPet` ke `Json`
++         oleh `jsonEncodable`), atau dikirim apa adanya jika ia sudah merupakan pembawanya —
++         `Query` untuk `application/x-www-form-urlencoded`, `Data` untuk
++         `application/octet-stream` — dan `Postable` milik pembawa, yang diimpor berdasarkan nama
++         dari `postables`, menulis byte-nya. Parameter media milik `Postable` sendiri disalin ke
++         tipe media spesifikasi, sehingga body JSON yang dikirim dengan `jsonPostable` membawa
++         charset yang diberikan `Codepage` dalam cakupan.
+
+% 2 1 0 17b2cb15c31096340ecce4dc74bec0a7
+
+% 3 1 0 07629c706287034d08626d0d0fd5f119
+
+% 0 1 0 1308235da0d482ac17f72c3f15b9b366
+
+% 0 1 0 1e4719757030870f193f738649285767
+
+% 0 1 0 1377a07c80d9ad57123e02d286c5430e
+
+% 0 1 0 057704536a8ea39d063bda377c94c7b5
+
+% 0 1 0 1913dcc316693d9b00be63e512e36554
+
+% 1 1 0 04499e5a2368af58037d109e18abe2e5
+
+@ 0 11 0 053a921fb6863d8413b70629bf07c751
++     entry .content   body dari sebuah nilai pembawa dan `Postable`-nya
++         `Api.Body.content[Carrier](mediaType, value)` membuat `Content` yang spring-nya
++         menjalankan `Carrier is Postable` dalam cakupan atas `value` setiap kali diambil. Inilah
++         helper yang dipanggil makro pemanggil, agar stream dibangun di luar pemeriksaan capture
++         di tempat pemanggilan.
++     entry .data   body berupa `Data` beku, seperti body `application/octet-stream`
++         `Api.Body.data(mediaType, value)` adalah `content[Data](mediaType, value)` melalui metode
++         yang signature-nya menyebut `Data` dalam kode biasa: makro tidak dapat menulis
++         `content[Data]` sendiri, karena tipe beku yang di-splice melalui quote dicetak ulang
++         dengan kapabilitas baca yang segar.
++   entry .Request   permintaan yang akan dikirim oleh `Api` yang dinavigasi atau oleh `Api.Response`, sebagai nilai
+
+% 1 1 0 0fc4ae28a15e282714aca943586add96
+
+@ 0 7 0 1f10ef49478d8fdf1803c02665bc41f2
++         Apa yang dimuat `request` pada `Api` atau `Api.Response` mana pun: metode HTTP,
++         `HttpUrl` dasar dari server spesifikasi (atau milik pemanggil), path yang masih berupa
++         templat, substitusi yang mengikat setiap `{name}` ke argumennya yang telah dirender,
++         `Query`, body, header (parameter yang dideklarasikan `in: header`, dan kredensial yang
++         disajikan sebagai header atau cookie), serta tipe media `accept` yang dideklarasikan
++         spesifikasi untuk respons. Navigasi menyalin dan memperhalusnya satu field demi satu
++         field, sehingga apa yang akan dikirim dapat diperiksa, atau dites, sebelum dikirim.
+
+% 2 1 0 1a9bfc5df0993a0001f7ba16ffcb9be7
+
+% 3 1 0 14ecffd80463f6ad0c400077292c057e
+
+% 2 1 0 0256659f6ead2ff50670b507f8854b22
+
+% 0 1 0 0f068c3f0e57f63c1a245bfa64fc8477
+
+% 0 1 0 014ebdffa0eef1310f4fb8fbae6f6479
+
+% 0 1 0 057ff7747cddcfe61dd7576bc467f2ff
+
+% 0 1 0 021707c6977389130d83e9d0d16291c1
+
+% 0 1 0 0e22debfda555c660c21ae05020b03fb
+
+% 0 1 0 1a9cc4b7450aa5ed112680189bcdaa2e
+
+% 1 1 0 1761fab6d4553f4816b9777055d2ad5f
+
+@ 0 12 0 16a826076fc35f930bcccdf88bc01aaf
++     entry #method   metode HTTP: `Http.Get` sampai sebuah kata kerja dipanggil
++     entry #base   URL dasar: server pertama spesifikasi dengan nilai bawaannya, atau milik pemanggil
++     entry #path   templat path sebagaimana ditulis spesifikasi, `/pets/{petId}`
++     entry #substitutions   nilai yang diikat ke templat `{name}` pada path, masing-masing dirender sebagai teks
++     entry #query   parameter query, dari argumen bernama dan skema `apiKey` yang dikirim dalam query
++     entry #body   body permintaan, `Api.Body.Empty` kecuali sebuah operasi menerimanya
++     entry #headers   parameter header dan kredensial yang disajikan sebagai header atau cookie
++     entry #accept   tipe media yang diharapkan untuk respons, atau `Unset` jika tidak ada yang dideklarasikan
++         Tipe media yang dideklarasikan spesifikasi untuk respons sukses, dipilih sebagai yang
++         pertama ditafsirkan given `Construable` dalam cakupan (`application/json` lebih dulu,
++         lalu berdasarkan nama), dan dikirim sebagai header `accept`.
++   entry .Response   operasi yang siap dikirim: `call`, `attempt`, `record`, atau `tuple` menjalankannya
+
+% 1 1 0 01f0882c9be7ba0c03379e2914b675c0
+
+@ 0 10 0 12bd78f8e812c30c1ff73b1a299a5707
++         Memanggil sebuah kata kerja pada `Api` menghasilkan `Api.Response`, yang memuat
++         `#request` dan tipe hasil penghalusan yang mencatat operasinya: `#Result`, pointer JSON ke
++         skema respons sukses di dalam dokumen; `#Form`, sumber daya spesifikasi; `#Locus` dan
++         `#Verb`, path dan metodenya; `Transport`, tipe pembawa yang ditafsirkan dari tipe media
++         respons sukses; dan `#Failure`, union tipe-tipe `Api.Error` yang dimunculkan respons
++         galat yang dideklarasikan operasi. Belum ada yang dikirim: `#call`, `#attempt`,
++         `#record`, dan `#tuple` menjalankan permintaan, dan masing-masing memerlukan `Online`
++         (`internetAccess.online`), sebuah `Http.Event is Loggable`, `Tactic[Connect.Error]`,
++         `Tactic[Api.Violation]` dan satu `Tactic` untuk setiap anggota `Failure`, serta
++         `Http.Client` dalam cakupan.
+
+% 2 1 0 0e0521c550ccabce0fd705445b924074
+
+% 3 1 0 0282dbf3b5d115b51c690acf616965d9
+
+% 4 1 0 1598da4d8979509f0772e67bcd94cad7
+
+% 5 1 0 1964fd0a05fc2dd1112bf2c5ec9fcd80
+
+% 6 1 0 10800d7c6bf80b6904efcc95cffca1a0
+
+% 7 1 0 126b2c55acff00441ccab917d530c16d
+
+% 8 1 0 0e8ca1418441c785196a57fc0ac670cc
+
+% 1 1 0 0fdd28033ca0dd77040f95d7bae36ce2
+
+% 1 1 0 090d8e8c23c3adbe1876f917f2e5d77a
+
+% 0 1 0 099ab4c6d7ada0c909d49b27c850f244
+
+% 0 1 0 17572f6560a33b500cbb1351ed52d0b4
+
+% 0 1 0 1427bcd5d0d78dde1842ff54613acc14
+
+% 0 1 0 0fe4fba37a20ab681d0029daa9dff586
+
+% 0 1 0 06987ac8794dc83a0522a7edb080b8c8
+
+% 1 1 0 1e67828d42aa6c8e0ea682ff72691452
+
+% 0 1 0 05dae990ae7193f30e31ef73f94111c8
+
+% 0 1 0 07f01aa36824dea30adee63c2f34fe82
+
+@ 0 33 0 1683882b6a651fb40a567f5f3e296255
++     entry .make   sebuah `Api.Response` atas `Api.Request` yang diberikan
++         Konstruktor yang dihasilkan makro pemanggil, yang kemudian di-cast ke
++         tipenya yang diperhalus. Respons yang dibuat secara manual tidak membawa penghalusan, sehingga
++         `call`, `record`, dan `tuple` padanya menghentikan kompilasi;
++         `Api.send(response.request)` mengirimnya tanpa pemeriksaan.
++     entry #Result   pointer JSON ke skema respons sukses di dalam spesifikasi
++         `#/paths/~1pets~1{petId}/get/responses/200/content/application~1json/schema`, atau
++         pointer ke dalam komponen jika responsnya berupa `$ref`; `call[T]()` memeriksa `T`
++         terhadap skema yang ditunjuknya, dan `record()` membangun field-fieldnya darinya.
++     entry #Form   path classpath sumber daya spesifikasi, sebagai tipe literal
++     entry #Locus   path operasi sebagaimana dijadikan kunci oleh spesifikasi, `/pets/{petId}`
++     entry #Verb   metode operasi, dalam huruf kecil: `get`, `post`, …
++     entry #Failure   union tipe-tipe `Api.Error` yang dimunculkan respons galat yang dideklarasikan operasi
++         Subtipe `Hazard`: misalnya `Api.NotFound[Unit] | Api.BadRequest[Problem]`, dengan setiap
++         payload bertipe yang dideklarasikan spesifikasi untuk respons tersebut. `#attempt`
++         menghasilkan `Attempt` atas tepat union ini, dan `#call` menuntut satu `Tactic` untuk
++         setiap anggotanya.
++     entry #request   permintaan yang akan dikirim respons ini, sebagai `Api.Request`
++     entry #ensure   memunculkan galat yang dideklarasikan untuk respons di luar rentang sukses
++         Makro yang memeriksa status `Http.Response`: status `2xx` lolos; status yang
++         dideklarasikan spesifikasi memunculkan `Api.Error` untuk status itu (status yang tepat
++         lebih dulu, lalu rentang bergaya `4XX`, lalu `default` sebagai `Api.OtherError`), dengan
++         body ditafsirkan sebagai tipe payload yang diberikan spesifikasi; dan status lainnya
++         memunculkan `Api.Violation` dengan byte body-nya. `Tactic` untuk setiap galat yang
++         dideklarasikan, dan untuk `Violation`, di-summon di tempat panggilan ditulis, dan itulah
++         yang membuat penanganannya menyeluruh: handler yang melewatkan salah satunya adalah galat
++         kompilasi yang menyebutkannya. `#call`, `#record`, dan `#tuple` menjalankan ini pada
++         setiap respons sebelum membacanya.
++     entry #call   menjalankan permintaan dan membaca respons sebagai tipe yang diminta
++         `call[T]()` pertama-tama memeriksa, saat kode dikompilasi, bahwa `T` sesuai dengan skema
++         respons — case class yang field-fieldnya cocok dengan properti skema, `List[T]` untuk
++         array, `Json` atau `Http.Response` mentah tanpa pemeriksaan apa pun — lalu mengirim
++         permintaan, menjalankan `#ensure` pada respons, dan membaca `T` melalui
++         `(T is Conformant) over Transport` dalam cakupan: `Aggregable` milik pembawa dan
++         `Decodable in` pembawa milik `T`, sehingga `List[Pet]` me-resolve dekodernya seperti
++         `Decodable` lainnya. `T` yang tidak didukung skema adalah galat kompilasi.
+
+@ 0 4 0 0802b207aa0e52391f3742d670fb4eef
++         `call()` tanpa argumen tipe menyerahkan tipenya kepada `Defaulting to Transport`, yang
++         menjadikannya pembawa milik respons itu sendiri — `Json`, `Raster in Png`, `Text` dari
++         respons `text/plain` — atau `Unit` untuk respons yang tidak mendeklarasikan body,
++         seperti `204`, atau `Http.Response` mentah jika tidak ada apa pun dalam cakupan yang
++         menafsirkan tipe medianya.
+
+% 2 1 0 15a03b8bb032b0300bc964e8acedf4f2
+
+% 3 1 0 14dcf5a7c1ec15cf0ad9bbcb7f1da0bf
+
+% 4 1 0 19534ae4c550490609fd266fa41b7fbc
+
+% 5 1 0 07ebe966632821db1ca1eb27e405da61
+
+% 6 1 0 01061ceb317ca7a1124e335f8fbee457
+
+% 0 1 0 1b29067dfd7f6b0904c0880b0c2c025a
+
+% 1 1 0 11eeb07156a7023503153b4a851111bb
+
+% 3 1 0 119b251c2e05338c17b53658e188385a
+
+% 4 1 0 18302b0276fa868c1190152358a95285
+
+% 5 1 0 05f2c7c230a607480e6cd2180d684251
+
+% 0 1 0 1e23f5816342329c134f65134d587993
+
+% 0 1 0 198db9708289360d1b9fc18b58d02d77
+
+% 0 1 0 10e42ae77a34026c19e06bd3c2aaf7bb
+
+% 1 1 0 0360113b10c5e37b17387628f7e4413c
+
+@ 0 13 0 1c3cf3d850ffb2bb1f0082daa5b0aa9d
++         Tanda kurung kosong menandai efek samping. Selain given untuk pengiriman `#request`
++         (`Online`, `Http.Event is Loggable`, `Tactic[Connect.Error]`, `Http.Client`), sebuah
++         `Tactic` untuk `Api.Violation` dan untuk setiap galat dalam `#Failure` harus berada
++         dalam cakupan, dan `Conformant` mungkin memerlukan `Charset` dan
++         `Tactic[Truncation.Error]`.
++     entry #attempt   panggilan sebagai `Attempt` atas galat-galat yang dideklarasikan, untuk `match` yang menyeluruh
++         `attempt[T]()` menjalankan `call[T]()` di dalam `contingency.attempt[Failure]`, sehingga
++         hasilnya adalah `Attempt[T, Failure]`: `Attempt.Success(value)` atau
++         `Attempt.Failure(error)` dengan `error` salah satu `Api.Error` yang dideklarasikan
++         operasi. `match` atasnya diperiksa kelengkapannya oleh kompiler, dan case untuk status
++         yang tidak dideklarasikan spesifikasi tidak terkompilasi; `recover` menerima fungsi
++         parsial dan tidak diperiksa. `Api.Violation` tidak termasuk dalam union: galat itu
++         dimunculkan melalui `Tactic`-nya sendiri, sebagai pelanggaran kontrak, bukan salah satu
++         case-nya. Argumen tipe diperlukan secara eksplisit jika transport-nya adalah respons
++         yang membawa rekaman.
+
+% 2 1 0 15a264398e56f5bc050b37ae24ab57d4
+
+% 3 1 0 0eec3468c4d1b2cc1471e18b515b2a1b
+
+% 4 1 0 090c2f5635ff34d7104296127fc9f039
+
+% 5 1 0 067cb24ef944731b128489e42f3c3fd4
+
+% 6 1 0 12381d0bb6888a250db3fe7d130afd30
+
+% 7 1 0 17a027c4f812a965052d9195a41caf63
+
+% 8 1 0 074bce3283dcc926095d6336a36f53b8
+
+% 10 1 0 01851f0abb7dd7350c6dd7461da8056e
+
+% 11 1 0 0fb067539d1f7e0a1fd4d1640348ae67
+
+% 12 1 0 1099f20599a7b32f0e3b21bce4822ec4
+
+% 0 1 0 13f579f838d4b3970e95e05123972fb8
+
+% 0 1 0 0e452f8318cb0423054e0a1ae5f13698
+
+% 0 1 0 1386b4d668996e3a020bc40709950424
+
+% 0 1 0 0f4e1eadb6a7d1b315f7e6eb13d0394f
+
+% 1 1 0 0af204e9861127621f61d77911b72fde
+
+@ 0 10 0 1fdf24e43563912e1c91d21e6cbcf1bf
++     entry #record   menjalankan permintaan dan membaca respons JSON sebagai rekaman bertipe sesuai skemanya
++         `record()` tidak memerlukan kelas cermin: hasilnya adalah rekaman polyvinyl dengan satu
++         anggota per properti skema respons, dengan tipe yang dideklarasikan skema — `Text`,
++         `Int`, `Long` untuk `int64`, `Double`, `Boolean`, objek bersarang dan `$ref` ke skema
++         komponen sebagai rekaman bersarang, array sebagai `List` — dan respons array-objek
++         adalah `List` berisi rekaman-rekaman seperti itu. Hanya untuk respons JSON yang skemanya
++         mendeskripsikan objek atau array objek: respons yang ditafsirkan sebagai hal lain, atau
++         skema dengan bentuk lain, adalah galat kompilasi yang menyarankan `call[T]()`. Metode ini
++         memerlukan `Tactic[Parse.Error]` dan `Tactic[Truncation.Error]` selain given untuk
++         pengiriman, dan memunculkan `Json.Provider.Error` jika anggota yang dibaca tidak sesuai
++         dengan skemanya.
+
+% 2 1 0 176a834fa2ef7e5e1cec4b421b69f7a3
+
+% 3 1 0 178d05b91fa784dc0d410d93f6a5ca62
+
+% 4 1 0 0d3b481c873735400877b1965ab4e750
+
+% 5 1 0 086c507665d442550b7c350a222d0139
+
+% 6 1 0 1ec456a03f9b31bd0a219da2811f42f6
+
+% 7 1 0 1cda24f3e5b302d61ab4b4835fb4ef82
+
+% 8 1 0 10921edc0fd5649b12e29f10a6cd0a06
+
+% 10 1 0 172c0accccdb71ab12317b2b4fa4b11e
+
+% 0 1 0 0039cc087d0fd6a5193ccab3c6ea5767
+
+% 0 1 0 1e3beeb01e9c458d0358df1d2bb50297
+
+% 0 1 0 0315182cf586ecaf1583b8f4afd9cd89
+
+% 1 1 0 1251ee66a9ccc8c60b569c64c1957eb9
+
+@ 0 6 0 1fce78b03f1c61d519252caf17a0c52c
++     entry #tuple   menjalankan permintaan dan membaca respons JSON sebagai tuple bernama, secara eager
++         Seperti `#record`, tetapi properti-properti skema menjadi field-field tuple bernama,
++         dalam urutan skema, dan semuanya dibaca saat respons tiba, bukan saat diakses:
++         `api.pets(42).get.tuple().name`. Batasan yang sama berlaku: respons JSON yang skemanya
++         berupa objek atau array objek.
++   entry .Error   respons di luar rentang sukses, dimunculkan sebagai kelas galat untuk statusnya
+
+% 1 1 0 015e8ddf2c948b87117e8dd37a98791e
+
+@ 0 10 0 1b26c33be2e7257100095df4736d88d5
++         Galat `↯/s.135.2.1`: _the server responded with an unsuccessful status, `status`_.
++         Induk tersegel dari satu case class per status yang dinamai telekinesis —
++         `Api.NotFound`, `Api.BadRequest`, `Api.TooManyRequests`, … — dengan `Api.Informational`,
++         `Api.Redirection`, `Api.ClientError`, dan `Api.ServerError` untuk kunci rentang
++         `1XX`–`5XX` (dan untuk status bernomor yang tidak dinamai telekinesis) serta
++         `Api.OtherError` untuk respons `default`. Masing-masing membawa `#status` dan
++         `#payload`: body galat yang ditafsirkan sebagai tipe yang dideklarasikan spesifikasi
++         untuk respons itu — rekaman bertipe sesuai skema galat untuk objek JSON, atau pembawa
++         tipe media, atau `Text`, atau `Unit` jika tidak ada body yang dideklarasikan — sehingga
++         `Api.NotFound(())` cocok dengan `404` tanpa body dan `Api.NotFound(problem)` cocok
++         dengan yang memiliki skema, yang `problem.message`-nya bertipe.
+
+@ 0 7 0 18baeef6a78acd570cf924ccda9ac3ea
++         Respons galat yang dideklarasikan sebuah operasi membentuk union kelas-kelas ini, yaitu
++         `Failure` dari `Api.Response`-nya; `attempt` menghasilkan `Attempt` atas tepat union
++         itu, dan `call` menuntut satu `Tactic` per anggota, sehingga setiap galat yang
++         dideklarasikan ditangani atau kode tidak terkompilasi. Contingency membedakan kelas-kelas
++         itu berdasarkan kelas, bukan berdasarkan tipe payload, sehingga setiap status memiliki
++         kelasnya sendiri. Payload-nya kovarian. Anggota terbatas dalam rekaman payload galat —
++         `string!`, `enum`, `pattern` — dilonggarkan menjadi tipe polosnya, karena anggota yang
++         dapat memunculkan galat akan menjadikan galat itu sebuah kapabilitas.
+
+% 2 1 0 0e95db2e5025ece90f069853c4deae24
+
+% 3 1 0 0ad04c752afd1bd700977c29ae909ff2
+
+% 4 1 0 14a73129a08ddfd8142b01f5cd8a63a6
+
+% 5 1 0 030253cad24da41f03ec18c8050dd940
+
+% 6 1 0 130761f8efe28af912e2fa54e542150c
+
+% 7 1 0 1f703a02e2d142eb17fc99444676ca2f
+
+% 8 1 0 107dc3b4e04136cc1f693443c50b6616
+
+% 10 1 0 1e38e55a808d6ff70f0a421f331def3f
+
+% 11 1 0 1cbf2879a6fb8ac7011cb0328224c825
+
+% 12 1 0 08112ad3bfdf28021ba9bdd13acfd669
+
+% 0 1 0 09e28b7d30dc3ae5043f2b24cfe59730
+
+% 0 1 0 1fe71464b30193680aa1b1a22de7fbf5
+
+% 0 1 0 0579e3cc8c66b5c11f8e4d9d81b59b68
+
+% 1 1 0 0e1d66880395b08308cf5b72a5f70c20
+
+@ 0 1 0 1ad80a1631ae2ad6177d15c03b00bae9
++         Status yang tidak dideklarasikan spesifikasi sama sekali bukan `Api.Error`, melainkan
+
+% 0 1 0 0aa8e89c1ec5f05504ecc472fee0ebb3
+
+% 0 1 0 0688eb8e97ab94e10bd292f7e69c24e6
+
+% 0 1 0 15a5912f0c3bb6930c782770b2b5fbbc
+
+@ 0 3 0 133a2c43157680e21999c04ee6e1fdc4
++     entry #status   status HTTP yang diberikan server sebagai respons
++     entry #payload   body galat, ditafsirkan sebagai tipe yang dideklarasikan spesifikasi untuk respons itu
++   entry .Violation   respons dengan status yang tidak dideklarasikan spesifikasi
+
+% 1 1 0 12fa91b968d139070078f5220aed3e1f
+
+@ 0 5 0 0b040fd0acd37a8d0097c76214b45df3
++         Galat `↯/s.135.2.2`: _the server responded with an undeclared status, `status`_. Server
++         telah melanggar kontraknya, yang dapat ditemui setiap panggilan dan harus ditangani
++         terpisah dari galat-galat yang dideklarasikan: galat ini dimunculkan melalui
++         `Tactic[Api.Violation]`-nya sendiri, tidak pernah menjadi anggota `Failure` sebuah
++         respons, dan membawa status serta byte mentah body-nya, karena tidak ada skema yang
++         mendeskripsikannya.
+
+% 2 1 0 1a4876477d19d9b51b3b80ab7b62a0d7
+
+% 3 1 0 114be42cf14f9196128c220e94735e84
+
+% 4 1 0 0c41c1fa1e7398d9154eada9f5ffa951
+
+% 5 1 0 18ec9293771743fb1b525fdfffaeb0b6
+
+% 6 1 0 07a063c2013c12701210dda35d585530
+
+% 7 1 0 1607240f89fb41820a28f4919af5a5d5
+
+% 8 1 0 03ede6168109992f1d3cb24e80593935
+
+% 10 1 0 09ae3d3d86b9728b0b5324f017b7222a
+
+% 1 1 0 00595ed0339064fc16204767daff7f9f
+
+% 0 1 0 131404d991b5371a05ec9cd6e98f75bd
+
+% 1 1 0 0b2c72c31d062c8b0f3709c08dac0298
+
+@ 0 89 0 0903caf1b7b3ca061bb4a7129453418c
++     entry #status   status yang tidak dideklarasikan
++     entry #body   byte body respons
++   entry .Continue   respons `100 Continue` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .SwitchingProtocols   respons `101 Switching Protocols` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .EarlyHints   respons `103 Early Hints` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .MultipleChoices   respons `300 Multiple Choices` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .MovedPermanently   respons `301 Moved Permanently` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .Found   respons `302 Found` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .SeeOther   respons `303 See Other` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .NotModified   respons `304 Not Modified` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .TemporaryRedirect   respons `307 Temporary Redirect` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .PermanentRedirect   respons `308 Permanent Redirect` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .BadRequest   respons `400 Bad Request` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .Unauthorized   respons `401 Unauthorized` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .PaymentRequired   respons `402 Payment Required` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .Forbidden   respons `403 Forbidden` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .NotFound   respons `404 Not Found` yang dideklarasikan, dengan payload-nya ditafsirkan
++       Anggota `Failure` sebuah operasi yang paling umum. `Api.NotFound(())` adalah `404` yang
++       dideklarasikan spesifikasi tanpa body; `Api.NotFound(problem)` adalah yang body-nya
++       bertipe sesuai skema yang dideklarasikan.
++   entry .MethodNotAllowed   respons `405 Method Not Allowed` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .NotAcceptable   respons `406 Not Acceptable` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .ProxyAuthenticationRequired   respons `407 Proxy Authentication Required` yang dideklarasikan
++   entry .RequestTimeout   respons `408 Request Timeout` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .Conflict   respons `409 Conflict` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .Gone   respons `410 Gone` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .LengthRequired   respons `411 Length Required` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .PreconditionFailed   respons `412 Precondition Failed` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .PayloadTooLarge   respons `413 Payload Too Large` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .UriTooLong   respons `414 URI Too Long` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .UnsupportedMediaType   respons `415 Unsupported Media Type` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .RangeNotSatisfiable   respons `416 Range Not Satisfiable` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .ExpectationFailed   respons `417 Expectation Failed` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .UnprocessableEntity   respons `422 Unprocessable Entity` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .TooEarly   respons `425 Too Early` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .UpgradeRequired   respons `426 Upgrade Required` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .PreconditionRequired   respons `428 Precondition Required` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .TooManyRequests   respons `429 Too Many Requests` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .RequestHeaderFieldsTooLarge   respons `431 Request Header Fields Too Large` yang dideklarasikan
++   entry .UnavailableForLegalReasons   respons `451 Unavailable For Legal Reasons` yang dideklarasikan
++   entry .InternalServerError   respons `500 Internal Server Error` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .NotImplemented   respons `501 Not Implemented` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .BadGateway   respons `502 Bad Gateway` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .ServiceUnavailable   respons `503 Service Unavailable` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .GatewayTimeout   respons `504 Gateway Timeout` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .HttpVersionNotSupported   respons `505 HTTP Version Not Supported` yang dideklarasikan
++   entry .VariantAlsoNegotiates   respons `506 Variant Also Negotiates` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .InsufficientStorage   respons `507 Insufficient Storage` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .LoopDetected   respons `508 Loop Detected` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .NotExtended   respons `510 Not Extended` yang dideklarasikan, dengan payload-nya ditafsirkan
++   entry .NetworkAuthenticationRequired   respons `511 Network Authentication Required` yang dideklarasikan
++   entry .Informational   respons rentang `1XX` yang dideklarasikan, atau status `1xx` yang tidak dinamai telekinesis
++       Tidak seperti kelas per status, kelas rentang menerima status sebenarnya sebagai field
++       pertamanya: `Api.Informational(status, payload)`.
++   entry .Redirection   respons rentang `3XX` yang dideklarasikan, atau status `3xx` yang tidak dinamai telekinesis
++       `Api.Redirection(status, payload)`; status sebenarnya adalah field pertamanya.
++   entry .ClientError   respons rentang `4XX` yang dideklarasikan, atau status `4xx` yang tidak dinamai telekinesis
++       `Api.ClientError(status, payload)`; status sebenarnya adalah field pertamanya. `404` yang
++       dideklarasikan secara tepat adalah `Api.NotFound`, bukan ini, bahkan jika `4XX` juga
++       dideklarasikan: status yang tepat dicocokkan sebelum rentangnya.
++   entry .ServerError   respons rentang `5XX` yang dideklarasikan, atau status `5xx` yang tidak dinamai telekinesis
++       `Api.ServerError(status, payload)`; status sebenarnya adalah field pertamanya.
++   entry .OtherError   respons `default` yang dideklarasikan: status apa pun yang tidak dicakup respons lain yang dideklarasikan
++       `Api.OtherError(status, payload)`, dengan status sebenarnya sebagai field pertamanya.
++       Spesifikasi Stripe, misalnya, mendeklarasikan setiap galat sebagai `default`, sehingga
++       setiap galat darinya adalah `OtherError` yang payload-nya berupa rekaman skema `error`.
++   entry #request   permintaan sejauh ini, sebagai `Api.Request`
++       Metode, URL dasar, templat path, substitusi, query, header, body, dan tipe media `accept`
++       yang telah dikumpulkan navigasi: dapat diperiksa sebelum apa pun dikirim.
++   entry #selectDynamic   `api.segment`: segmen path, diperiksa sebagai awal suatu path dalam spesifikasi
++       Sebuah makro: `api.pets` menggabungkan `pets` ke `Locus` saat ini dan menghentikan
++       kompilasi kecuali ada path dalam spesifikasi yang diawali hasilnya (_apoplexy: no path
++       begins with /unicorns_); hasilnya adalah `Api` yang diperhalus ke lokus baru. Nama kata
++       kerja (`get`, `put`, `post`, `delete`, `patch`, `head`, `options`, `trace`) yang
++       didefinisikan item path saat ini justru memanggil operasi itu tanpa argumen, sehingga
++       menghasilkan `Api.Response`.
++   entry #applyDynamic   `api.segment(x)`: parameter path, atau invokasi dengan argumen posisional
++       Sebuah makro. Jika `segment` adalah kata kerja yang didefinisikan item path, argumen
++       posisionalnya adalah body permintaan dan hasilnya `Api.Response`. Jika tidak, `segment`
++       dinavigasi seperti oleh `#selectDynamic`, dan jika segmen berikutnya dari suatu path yang
++       lebih dalam adalah `{template}`, argumen mengisinya — bertipe sesuai skema parameter,
++       dirender dengan `Showable`-nya — sehingga menghasilkan `Api at "/pets/{petId}"`; jika itu
++       pun tidak berlaku, argumen-argumen memanggil satu-satunya operasi non-`DELETE` milik
++       endpoint, seperti yang dilakukan `api.login(credentials)`.
++   entry #applyDynamicNamed   `api.segment(name = x)`: invokasi dengan parameter query dan header
++       Sebuah makro. Setiap argumen bernama mengisi parameter query atau header bernama sama yang
++       dideklarasikan pada operasi atau item path-nya, diperiksa tipenya terhadap skema parameter
++       dan dirender dengan `Showable`-nya; argumen posisional di antaranya adalah body
++       permintaan. Kata kerja memanggil operasi tersebut; segmen dengan satu-satunya operasi
++       non-`DELETE` memanggil operasi itu. Nama yang tidak dikenal, tipe yang salah, atau
++       parameter wajib yang hilang menghentikan kompilasi.
+
+@ 0 1 0 0b26d21d82dc67f81a298efad8230df2
++ entry .OpenApi   dokumen OpenAPI 3.x sebagai nilai: info, server, path, komponen, dan keamanan
+
+% 1 1 0 0696ffb659e10f5505f3922b4c5f93bb
+
+@ 0 6 0 17c9234bed5b95900bf81a0d869e2023
++       Spesifikasi itu sendiri, yang didekode dari JSON atau YAML dengan `read[OpenApi]` menjadi
++       bagian-bagian bertipe untuk perkakas yang memeriksa sebuah API alih-alih memanggilnya:
++       `#info`, `#servers` (beserta variabelnya), `#paths` berisi `OpenApi.PathItem` yang memuat
++       `OpenApi.Operation`, `#components` (skema, parameter, respons, body permintaan, dan skema
++       keamanan), serta persyaratan `#security` yang berlaku untuk seluruh dokumen. Makro `Api`
++       membaca model yang sama untuk memeriksa setiap panggilan.
+
+% 2 1 0 1a2c12a5fcc181a90e7d1953e75a6b26
+
+% 3 1 0 1e237a40c4323e26155b709491a778c7
+
+% 4 1 0 1eed692db3ae864305aaf24ee6c3b045
+
+% 5 1 0 01acd58361e8d946068d6571320b94c4
+
+% 6 1 0 1fe3c077466c2ba514b1ad2b98832450
+
+% 0 1 0 011187671dc999341046f5d27424a486
+
+% 0 1 0 13149c062a299ae8009c8a5bfe9d33b7
+
+% 0 1 0 0db457fc9b0cd59a0d84b6618099bbc8
+
+% 0 1 0 1aa4808b6bb4031f07cca53b42d26692
+
+% 1 1 0 0f48874812f37b0e1a05a44deb3bc826
+
+@ 0 10 0 0f94d04b5dc17424153506f26deccb4f
++       Dokumen YAML diterjemahkan ke JSON (`yamlEncodableInJson`) dan dibaca oleh satu-satunya
++       dekoder, sehingga kedua bentuk tidak dapat menyimpang; bentuk teksnya ditentukan oleh
++       karakter pertamanya, `{` untuk JSON. Parameter, respons, atau body permintaan yang
++       ditulis sebagai `$ref` disimpan sebagai `OpenApi.Ref` pada posisi `OpenApi.Referable` dan
++       di-resolve sesuai kebutuhan oleh `apply()`, dengan dokumen diberikan; `JsonSchema.Ref`
++       di-resolve dengan cara yang sama, satu lompatan setiap kali, sehingga skema siklik tetap
++       berhingga. Map `responses` sebuah operasi berkunci teks status (`200`, `4XX`, `default`),
++       yang ditafsirkan `response` untuk status konkret. Dokumen yang tidak dapat diurai,
++       mendeklarasikan versi selain 3.x, atau menggunakan lokasi parameter selain `path`,
++       `query`, `header`, atau `cookie` memunculkan `OpenApi.Error`.
+
+@ 0 5 0 1b3fe0aed7d3cd0b17c99698f1cb1bd6
++       Model ini diuji terhadap korpus deskripsi yang dipublikasikan — contoh-contoh dari OpenAPI
++       Initiative, Petstore milik Swagger, Museum milik Redocly, Twilio, Kubernetes, Discord, Box,
++       dan Stripe (1.538 skema) — dan dapat memuat milik GitHub, OpenAI, dan Cloudflare.
++       `callbacks`, `links`, `webhooks`, dan referensi ke dokumen lain tidak dimodelkan.
+
+% 0 1 0 0955f50f0014c6b7107a87a7d8ba17f6
+
+% 0 1 0 1cc7dd3d8c19d0901c068539a1f14cf8
+
+% 0 1 0 0099cccddc5d72c4036095e2719208d4
+
+@ 0 10 0 145d81b21edac7270495675413e8b874
++   entry .decodable   membaca `OpenApi` dari `Json`, dengan setiap bagian bersarang melalui dekoder tertambatnya sendiri
++       Given pendamping `OpenApi is Json.Decodable`, yang diturunkan sekali di sini agar
++       `as[OpenApi]` tidak meng-inline seluruh graf dokumen di setiap tempat pemanggilan. Given
++       ini memerlukan `Tactic[Json.Error]`, `Tactic[JsonPointer.Error]`, dan
+
+% 0 1 0 05db0b322b92a2550a0099a30380843a
+
+@ 1 0 0 05db0b322b92a2550a0099a30380843a
++   entry .aggregable   membaca `OpenApi` dari teks, JSON atau YAML, sambil memeriksa bahwa versinya 3.x
++       Given `OpenApi is Aggregable by Text` di balik `text.read[OpenApi]` dan
++       `url.fetch().receive[Text].read[OpenApi]`: teks yang diawali `{` diurai sebagai JSON,
++       selain itu sebagai YAML lalu diterjemahkan; kegagalan penguraian, JSON, YAML, atau pointer
++       menjadi `OpenApi.Error(Reason.Malformed)`, dan dokumen yang `openapi`-nya tidak diawali
++       `3.` memunculkan `OpenApi.Error(Reason.UnsupportedVersion(version))`. Given ini
++       memerlukan `Tactic[OpenApi.Error]`.
+
+% 2 1 0 031ec4d120ccc5c408a73454c2c2ab36
+
+% 3 1 0 176f55c971785df913a6d480544d2765
+
+% 4 1 0 1311ba15e3f68c9c024b3edc3cf25816
+
+% 0 1 0 093b92bb1a20e9820734fa95037e82a7
+
+% 0 1 0 0cdda8f257d2f18f1e2b23583a2fc44d
+
+% 1 1 0 02aa01556b42a97312f38696497bcd47
+
+@ 0 10 0 01748f881ac2e440119ab4c21e0ec60e
++   entry .Info   judul, versi, dan deskripsi dokumen
++     entry #title   judul API
++     entry #version   versi API yang dideskripsikan dokumen, bukan versi OpenAPI
++     entry #description   sebuah deskripsi, atau `Unset`
++   entry .ServerVariable   sebuah `{variable}` pada URL server: nilai bawaannya, nilai yang diizinkan, dan deskripsinya
++     entry .decodable   membaca variabel server dari JSON
++     entry #default   nilai yang disubstitusikan `OpenApi.Server#resolved`
++     entry #enum   nilai-nilai yang boleh diambil variabel, atau `Unset` jika tidak dibatasi
++     entry #description   sebuah deskripsi, atau `Unset`
++   entry .Server   server API: sebuah URL, mungkin bertemplat, beserta variabelnya
+
+% 1 1 0 09294f5c2d3b736805b42b80dc8e19c9
+
+@ 0 12 0 028489f8a270013110eb76cfea945815
++         URL server dapat berupa absolut (`https://api.example.com/v1`), relatif terhadap tempat
++         dokumen disajikan (`/api/v3`), atau bertemplat (`/v{version}`) dengan satu
++         `OpenApi.ServerVariable` per `{name}`. `Api` mengambil URL dasarnya dari bentuk
++         `#resolved` server pertama, dan memerlukan URL dasar dari pemanggil jika bentuk itu
++         tidak absolut.
++     entry .decodable   membaca server dari JSON
++     entry #url   URL sebagaimana ditulis, lengkap dengan templatnya
++     entry #description   sebuah deskripsi, atau `Unset`
++     entry #variables   variabel-variabel yang dirujuk templat URL, berdasarkan nama
++     entry #resolved   URL dengan setiap `{variable}` diganti nilai bawaannya
++         `/v{version}` dengan `version` bernilai bawaan `2` menjadi `/v2`. Templat tanpa
++         variabel bernama itu dibiarkan apa adanya.
++   entry .Ref   sebuah `$ref` ke komponen, melalui pointer JSON, yang dibiarkan tidak ter-resolve dalam model
+
+% 1 1 0 16bb0625c461546119d865f3d2b34d7e
+
+@ 0 12 0 14371486110c885f0c922c08e239329b
++         `OpenApi.Ref(pointer)` adalah isi posisi `Referable[value]` ketika dokumen menulis
++         `{"$ref": "#/components/parameters/limit"}` alih-alih komponennya sendiri. `apply()`
++         pada referable me-resolve-nya terhadap dokumen dalam cakupan; hanya pointer ke dalam
++         `components` milik dokumen sendiri yang dapat di-resolve.
++     entry #pointer   pointer JSON yang disebut referensi
++   entry .Referable   komponen yang ditulis di tempat, atau dirujuk oleh `$ref`: `value | OpenApi.Ref`
++       Tipe setiap posisi tempat OpenAPI mengizinkan `$ref`: parameter sebuah operasi, body
++       permintaannya, respons-responsnya, parameter item path, dan map-map komponen. Sebuah
++       match harus menangani keduanya: `case OpenApi.Ref(pointer) => …` dan `case parameter:
++       OpenApi.Parameter => …`; atau `referable()` me-resolve keduanya menjadi komponen, dengan
++       `OpenApi` diberikan.
++   entry .Componental   map mana dalam `OpenApi.Components` yang memuat suatu jenis komponen, dan dengan nama apa
+
+% 1 1 0 0b6e7ba86eb880530c39637db6030c3f
+
+@ 0 20 0 099cec54d02035860b95054bb322a86b
++         Typeclass di balik `referable()`: untuk `Parameter`, `Response`, dan `RequestBody`,
++         typeclass ini menyebut map komponennya (`parameters`, `responses`, `requestBodies`) dan
++         mencari komponen di dalamnya. Ketiga given-nya berada di objek pendamping, sehingga
++         me-resolve referensi tidak memerlukan impor.
++     entry .parameter   parameter berada di `components.parameters`
++     entry .response   respons berada di `components.responses`
++     entry .requestBody   body permintaan berada di `components.requestBodies`
++     entry .apply   membangun `Componental` dari nama sebuah map dan selektor atas `OpenApi.Components`
++     entry #kind   nama map komponen, sebagaimana muncul dalam pointer: `parameters`, `responses`, …
++     entry #lookup   komponen bernama itu dalam komponen-komponen, atau `Unset` jika tidak ada atau berupa `Ref`
++   entry .apply   me-resolve komponen `Referable`, atau `JsonSchema`, terhadap dokumen dalam cakupan
++       Dua ekstensi, masing-masing memerlukan `given OpenApi` dan memunculkan `OpenApi.Error`.
++       `referable()` pada `Referable[Parameter | Response | RequestBody]` adalah komponen itu
++       sendiri jika ditulis di tempat, atau komponen yang disebut pointernya di bawah
++       `#/components/parameters/`, `responses/`, atau `requestBodies/`. `schema()` pada
++       `JsonSchema` me-resolve `JsonSchema.Ref` satu lompatan terhadap
++       `#/components/schemas/`, dan mengembalikan skema lain apa pun tanpa perubahan;
++       me-resolve satu lompatan setiap kali, tanpa pernah meng-inline, menjaga graf skema siklik
++       tetap berhingga, dengan konsumen yang mengendalikan penelusurannya. Pointer ke tempat
++       lain memunculkan `Reason.UnsupportedRef(pointer)`, dan pointer yang menyebut komponen
++       yang tidak dimiliki dokumen memunculkan `Reason.UnresolvableRef(pointer)`.
+
+% 2 1 0 013d407f8c901b3518e617c18e3bff66
+
+% 3 1 0 15d5c2e07aa07d501502b71f6114209b
+
+% 4 1 0 06fc6baf81dfc03609df9d2d9bd09d88
+
+% 5 1 0 1fbb7f1ce2668a13181384d0760692a4
+
+% 6 1 0 048caf70026b0d8f08157f3934b55acc
+
+% 0 1 0 16e6c578e1bea3061ca8013a199e39d2
+
+% 0 1 0 0b207c7bb2020465002b7fcfa69e358e
+
+% 0 1 0 0fc5ae6b61a27d9d1b09b9d719c909c1
+
+% 0 1 0 025df99b30ab57261f957210acc06363
+
+% 1 1 0 1de7bc8270bd80241b684afdece5775e
+
+@ 0 1 0 1b2580b6c2f7e2980691235246f6bfa2
++   entry .Parameter   parameter sebuah operasi atau item path: nama, lokasi, keharusan, dan skemanya
+
+% 1 1 0 1ad0375470ccf379023bdcf0919b0fe1
+
+@ 0 8 0 024321ac575d42350220ac28b9efd454
++         `in` adalah salah satu dari `Path`, `Query`, `Header`, dan `Cookie` milik
++         `OpenApi.Parameter.In`, yang didekode dari teks dokumen; lokasi `body` gaya Swagger 2
++         memunculkan `OpenApi.Error(Reason.BadParameterLocation(t"body"))`. Parameter path selalu
++         wajib; `required` bernilai `Unset` jika dokumen menghilangkannya. Makro `Api` memberi
++         tipe pada argumen parameter path berdasarkan `#schema` (`integer` ke `Int`, `int64` ke
++         `Long`, `number` ke `Double`, `boolean` ke `Boolean`, selain itu `Text`) dan pada
++         argumen parameter query atau header dengan cara yang sama, dengan `Text` jika tidak ada
++         skema.
++     entry .In   tempat sebuah parameter dikirim: path, query, header, atau cookie
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 12 0 1d732ed84f019372176ef7d1bf809c0f
++           Enum `Path`, `Query`, `Header`, dan `Cookie`, yang didekode dari teks huruf kecil
++           dokumen oleh `.decodable` di objek pendampingnya. Klien `Api` mengirim parameter
++           path, query, dan header; parameter cookie dibaca ke dalam model tetapi tidak dikirim.
++       entry .decodable   membaca `path`, `query`, `header`, atau `cookie` dari teks, dan memunculkan `OpenApi.Error` untuk selain itu
++     entry .decodableJson   membaca parameter dari JSON, tertambat agar item path dan operasi berbagi dekoder ini
++     entry .referable   membaca posisi parameter-atau-`$ref`: kunci `$ref` menandai `OpenApi.Ref`
++     entry #name   nama parameter, sebagaimana diharapkan API
++     entry #in   tempat parameter dikirim, sebuah `OpenApi.Parameter.In`
++     entry #required   apakah parameter wajib diberikan, atau `Unset` jika dokumen tidak menyatakannya
++     entry #description   sebuah deskripsi, atau `Unset`
++     entry #schema   `JsonSchema` nilainya, atau `Unset`
++   entry .MediaTypeObject   nilai sebuah entri `content`: skema body dalam satu tipe media
+
+% 1 1 0 149f8c234f2f36c901cf6ce58d88fdc9
+
+@ 0 16 0 13391d094eaee9b20251fae284347696
++         Map `content` berkunci teks tipe media (`application/json`, `image/png`) dan setiap
++         nilainya adalah `MediaTypeObject` yang memuat skema body, jika ada yang dideklarasikan.
++         Dekodernya adalah given anonim di objek pendamping.
++     entry #schema   `JsonSchema` body, atau `Unset`
++   entry .RequestBody   body permintaan sebuah operasi: kontennya per tipe media, dan apakah wajib
++     entry .decodable   membaca body permintaan dari JSON
++     entry .referable   membaca posisi body-permintaan-atau-`$ref`: kunci `$ref` menandai `OpenApi.Ref`
++     entry #description   sebuah deskripsi, atau `Unset`
++     entry #required   apakah body wajib dikirim, atau `Unset` jika dokumen tidak menyatakannya
++     entry #content   skema body dalam setiap tipe media yang dapat digunakan untuk mengirimnya
++   entry .Response   respons yang dideklarasikan: deskripsi dan kontennya per tipe media
++     entry .decodable   membaca respons dari JSON
++     entry .referable   membaca posisi respons-atau-`$ref`: kunci `$ref` menandai `OpenApi.Ref`
++     entry #description   deskripsi respons, atau `Unset`
++     entry #content   skema body dalam setiap tipe media yang mungkin digunakannya; kosong untuk respons tanpa body
++   entry .Operation   satu metode HTTP pada sebuah path: parameter, body permintaan, respons, dan keamanannya
+
+% 1 1 0 1b3cf4cbe965eeed100f8e0ba8fe5d97
+
+@ 0 18 0 1ec21d74518834bd04ac33534b725589
++         Map `responses` berkunci teks status sebagaimana ditulis dokumen — `200`, `201`, `4XX`,
++         `default` — dan `response(status)` pada sebuah operasi menafsirkan `Http.Status` konkret
++         terhadap kunci-kunci itu. Klien `Api` mengutamakan `200`, lalu `201`, lalu kunci `2xx`
++         terendah sebagai respons sukses, dan memunculkan `Api.Error` tersendiri untuk setiap
++         kunci lainnya. `security`, jika ada, meng-override persyaratan milik dokumen; list
++         kosong berarti operasi tidak memerlukan kredensial.
++     entry .decodableJson   membaca operasi dari JSON, tertambat sekali agar delapan kata kerja sebuah item path berbagi dekoder ini
++     entry #operationId   identifier operasi, atau `Unset`
++     entry #summary   ringkasan singkat, atau `Unset`
++     entry #description   sebuah deskripsi, atau `Unset`
++     entry #parameters   parameter milik operasi itu sendiri, masing-masing di tempat atau sebagai `OpenApi.Ref`
++     entry #requestBody   body permintaan, di tempat atau sebagai `OpenApi.Ref`, atau `Unset`
++     entry #responses   respons-respons yang dideklarasikan berdasarkan teks status, masing-masing di tempat atau sebagai `OpenApi.Ref`
++     entry #security   persyaratan keamanan milik operasi itu sendiri, atau `Unset` untuk mewarisi milik dokumen
++   entry .response   respons yang dideklarasikan untuk status konkret: yang tepat, lalu rentang, lalu `default`
++       Ekstensi pada `OpenApi.Operation`: `operation.response(Http.NotFound)` adalah entri
++       berkunci `404`, atau `4XX`, atau `default`, atau `Unset`, sebagai `Referable[Response]`.
++   entry .PathItem   sebuah path API: operasi-operasinya per kata kerja, dan parameter yang mereka bagi bersama
+
+% 1 1 0 1c5156510b9dd8e7110a02a4859832d6
+
+@ 0 18 0 1b692d01c62931bc10517a969a43af0a
++         Item path mencampur kunci metode HTTP dengan `summary`, `description`, dan `parameters`,
++         sehingga setiap kata kerja adalah field `Optional[Operation]` tersendiri; `#operations`
++         membangun ulang map-nya berdasarkan `Http.Method`. Parameter yang dideklarasikan di sini
++         berlaku untuk setiap operasi pada path tersebut, dengan parameter milik operasi sendiri
++         yang bernama dan berlokasi sama meng-override-nya. Dekodernya adalah given anonim di
++         objek pendamping.
++     entry #summary   ringkasan singkat, atau `Unset`
++     entry #description   sebuah deskripsi, atau `Unset`
++     entry #get   operasi `GET`, atau `Unset`
++     entry #put   operasi `PUT`, atau `Unset`
++     entry #post   operasi `POST`, atau `Unset`
++     entry #delete   operasi `DELETE`, atau `Unset`
++     entry #options   operasi `OPTIONS`, atau `Unset`
++     entry #head   operasi `HEAD`, atau `Unset`
++     entry #patch   operasi `PATCH`, atau `Unset`
++     entry #trace   operasi `TRACE`, atau `Unset`
++     entry #parameters   parameter yang dibagi bersama setiap operasi pada path, masing-masing di tempat atau sebagai `OpenApi.Ref`
++     entry #operations   operasi-operasi yang ada, sebagai `Map[Http.Method, OpenApi.Operation]`
++   entry .Components   bagian-bagian dokumen yang dapat digunakan ulang: skema, parameter, respons, body permintaan, dan skema keamanan
+
+% 1 1 0 0f66ebe2bdf7492d179e9b7e25031443
+
+@ 0 11 0 06577e99a5b00d4e07bc989c0d5eb84e
++         Tujuan resolusi pointer `#/components/…`. `schemas` memuat `JsonSchema`, yang menjadi
++         acuan resolusi `JsonSchema.Ref` dengan `schema()`; `parameters`, `responses`, dan
++         `requestBodies` memuat komponen yang mungkin berupa referensi juga, yang di-resolve
++         dengan `referable()`; `securitySchemes` menyebut skema-skema yang dirujuk
++         `OpenApi.Requirement`. Dekodernya adalah given anonim di objek pendamping.
++     entry #schemas   skema komponen berdasarkan nama, target dari `#/components/schemas/…`
++     entry #parameters   parameter komponen berdasarkan nama, masing-masing di tempat atau sebagai `OpenApi.Ref`
++     entry #responses   respons komponen berdasarkan nama, masing-masing di tempat atau sebagai `OpenApi.Ref`
++     entry #requestBodies   body permintaan komponen berdasarkan nama, masing-masing di tempat atau sebagai `OpenApi.Ref`
++     entry #securitySchemes   skema keamanan berdasarkan nama yang digunakan persyaratan
++   entry .SecurityScheme   cara sebuah API mengautentikasi: kunci API, autentikasi HTTP, OAuth 2, OpenID Connect, atau TLS mutual
+
+% 1 1 0 1be12f7740e60119089351e217198f03
+
+@ 0 4 0 133a502cd2c2fe301e0b03c955877e0c
++         Field-fieldnya adalah yang didefinisikan OpenAPI 3 §4.8.27, dan hanya yang termasuk
++         `type` skema tersebut yang ada: `name` dan `in` untuk `apiKey`, `scheme` dan
++         `bearerFormat` untuk `http`, `flows` untuk `oauth2`, `openIdConnectUrl` untuk
++         `openIdConnect`. `#kind` membaca `type` sebagai `OpenApi.SecurityScheme.Kind`.
+
+@ 0 39 0 1ce55626281d6701066c63de62f9a2ee
++         Klien `Api` memenuhi sebuah skema dengan given `orthodoxy.Credential` yang dinamai
++         menurut skema itu: `("api_key" is Credential to Text)` untuk kunci API, dikirim dalam
++         header, parameter query, atau cookie yang disebut `in`; `("basicAuth" is Credential to
++         Auth)` untuk autentikasi HTTP, dikirim sebagai header `authorization`; `("petstore_auth"
++         is Credential to Authorization)` untuk OAuth 2 atau OpenID Connect, dikirim sebagai token
++         `Bearer` dan diperiksa terhadap scope persyaratan (sebuah `Auth` dapat dipakai untuk
++         token yang diperoleh di tempat lain). Kredensial dengan jenis yang salah untuk skema
++         tersebut adalah galat kompilasi. TLS mutual tidak didukung, dan tidak ada penemuan
++         OpenID Connect yang dilakukan.
++     entry .decodable   membaca skema keamanan dari JSON
++     entry .Kind   tipe skema sebagai enum: `ApiKey`, `Http`, `OAuth2`, `OpenIdConnect`, `MutualTls`, atau `Unknown`
++         `Unknown` adalah teks `type` apa pun yang tidak didefinisikan spesifikasi; klien `Api`
++         tidak dapat memenuhi skema seperti itu.
++     entry .Flow   satu alur OAuth 2: endpoint-endpointnya dan scope yang dapat diberikannya
++       entry .decodable   membaca alur dari JSON
++       entry #authorizationUrl   endpoint otorisasi, untuk alur implicit dan authorization-code
++       entry #tokenUrl   endpoint token, untuk setiap alur kecuali implicit
++       entry #refreshUrl   endpoint refresh, atau `Unset`
++       entry #scopes   scope-scope yang diberikan alur, masing-masing dengan deskripsinya
++     entry .Flows   alur-alur OAuth 2 yang ditawarkan sebuah skema: implicit, password, client-credentials, dan authorization-code
++       entry .decodable   membaca alur-alur dari JSON
++       entry #implicit   alur implicit, atau `Unset`
++       entry #password   alur password pemilik sumber daya, atau `Unset`
++       entry #clientCredentials   alur client-credentials, atau `Unset`
++       entry #authorizationCode   alur authorization-code, atau `Unset`
++     entry #type   tipe skema sebagaimana ditulis: `apiKey`, `http`, `oauth2`, `openIdConnect`, atau `mutualTLS`
++     entry #description   sebuah deskripsi, atau `Unset`
++     entry #name   untuk `apiKey`, nama header, parameter query, atau cookie
++     entry #in   untuk `apiKey`, tempat kunci itu dikirim: `header`, `query`, atau `cookie`
++     entry #scheme   untuk `http`, skema autentikasinya: `basic`, `bearer`, …
++     entry #bearerFormat   untuk skema bearer `http`, petunjuk tentang format token
++     entry #flows   untuk `oauth2`, alur-alur yang ditawarkan skema
++     entry #openIdConnectUrl   untuk `openIdConnect`, URL penemuan
++     entry #kind   teks `type` sebagai `OpenApi.SecurityScheme.Kind`, `Unknown` untuk apa pun yang tidak didefinisikan
++   entry .Requirement   persyaratan keamanan: skema-skema yang semuanya harus dipenuhi, masing-masing dengan scope-nya
++       `Map[Text, List[Text]]`: nama skema ke scope yang diperlukan. `security` sebuah operasi
++       (atau dokumen) adalah list persyaratan, yaitu *alternatif* yang cukup dipenuhi salah
++       satunya, dan persyaratan kosong berarti tidak ada kredensial yang diperlukan. Klien `Api`
++       menggunakan alternatif pertama yang setiap skemanya memiliki `Credential` dalam cakupan.
++   entry .Error   dimunculkan ketika dokumen bukan OpenAPI 3 yang valid, atau sebuah referensi tidak dapat diikuti
+
+% 1 1 0 1cfcf1d86bdbdde9186df140ef327920
+
+@ 0 2 0 034e7af6b3c8d1e9100c965e4f9c467a
++         Galat `↯/s.135.1`: _the OpenAPI document was not valid because `reason`_, dengan salah
++         satu dari lima alasan, bernomor `846.1` hingga `846.5`:
+
+% 0 1 0 1682596b9e5a64c91ea7da6dc8713ea7
+
+% 0 1 0 0c1c263a0de533d10a1161cb385ec376
+
+@ 0 7 0 0b335a89020b93a505a6b5808e31a175
++         column  Kode
++         column  Pesan
++         column  Catatan
++         row  `Malformed`  1  _the OpenAPI document could not be parsed_  teks bukan JSON atau YAML, atau tidak sesuai dengan model
++         row  `UnsupportedVersion(version)`  2  _the OpenAPI version `version` is not supported; only 3.x is supported_  misalnya dokumen Swagger 2
++         row  `UnresolvableRef(pointer)`  3  _the reference `pointer` could not be resolved_  `$ref` ke komponen yang tidak dimiliki dokumen
++         row  `UnsupportedRef(pointer)`  4  _the reference `pointer` is not supported; only #/components/schemas references work_  `$ref` di luar komponen dokumen, misalnya ke `#/paths` atau berkas lain
+
+% 0 1 0 00c24ec212d4a56e08d0d58719ce0750
+
+% 1 1 0 1df7c4db5113b89915e35fd2f8f8e293
+
+@ 0 12 0 11e875e69b96b7170dc0eff775e4cb18
++         `read[OpenApi]` memunculkan dua yang pertama dan yang terakhir; `referable()` dan
++         `schema()` memunculkan yang terkait referensi. Pada `Api(…)`, semuanya merupakan galat
++         kompilasi.
++     entry .Reason   alasan dokumen ditolak: `Malformed`, `UnsupportedVersion`, `UnresolvableRef`, `UnsupportedRef`, atau `BadParameterLocation`
++         Sebuah enum, yang setiap case-nya memberi nomor pada galatnya dan dirender oleh given
++         `Communicable` anonim di objek pendampingnya.
++     entry #reason   `OpenApi.Error.Reason`
++   entry #openapi   versi OpenAPI yang dideklarasikan dokumen, `3.0.3` atau `3.1.0`
++   entry #info   `OpenApi.Info` milik dokumen: judul, versi, dan deskripsi
++   entry #servers   server-server, dalam urutan dokumen; `Api` menggunakan yang pertama
++   entry #paths   item-item path berdasarkan templat path, `/pets/{petId}`
++   entry #components   komponen-komponen yang dapat digunakan ulang, atau `Unset` jika dokumen tidak mendeklarasikannya
++   entry #security   persyaratan keamanan untuk seluruh dokumen, yang di-override oleh milik operasi sendiri
+
+@ 0 1 0 0feaf46f48be49dc0eea0f71ffeeaacf
++ entry .Conformant   cara `Http.Response` dibaca sebagai nilai, melalui pembawa yang ditafsirkan dari tipe medianya
+
+% 1 1 0 0d07619860a3b3750112fd57a60b1d4e
+
+@ 0 13 0 1438ee40b144bff9113ebef3ca919260
++       `(T is Conformant) over Carrier` membaca `Http.Response` yang body-nya berupa `Carrier` —
++       tipe yang ditafsirkan dari tipe media respons, `Json` untuk `application/json`, `Xml`,
++       `Text`, `Raster in Png` — sebagai `T`. Typeclass ini hanya membaca: `Api.Response#call`
++       telah memeriksa status, dan `T` terhadap skema, sebelum `#read` berjalan. Given-givennya
++       disusun berlapis berdasarkan prioritas sehingga hasilnya tidak pernah ambigu:
++       `Http.Response` mentah dan `Unit` lebih dulu (`.response`, `.unit`, untuk pembawa apa
++       pun); lalu pembawa itu sendiri, yang dibaca dari byte (`.carrier`); lalu pembawa yang
++       dibaca dari teks, untuk pembawa seperti `Xml` yang `Aggregable by Text`
++       (`Conformant2#carrierText`); lalu nilai apa pun yang `Decodable in` pembawa, melalui byte
++       (`Conformant2#decodable`) dan melalui teks (`Conformant3#decodableText`). Urutan ini
++       mencegah pembawa yang sekaligus `Aggregable by Data` dan `by Text` (seperti `Text`)
++       menjadi ambigu, dan mencegah pembawa mendekode melalui `Decodable` identitasnya sendiri.
++       Objek pendamping mewarisi given-given berprioritas lebih rendah itu dari `Conformant2` dan
++       `Conformant3`, yang di-extend-nya.
+
+% 2 1 0 106785101361ca9f0eb867d5d418b7ef
+
+% 3 1 0 158496939687cd4e0833e0cb03d72823
+
+% 4 1 0 1d6008d75a8fea31096b7a9958b5c61c
+
+% 5 1 0 186dfe5f57bd60830078331fc7d46544
+
+% 0 1 0 0c0218cda5b1b1850bbb411d7f7460a2
+
+% 0 1 0 152a2833f798356c1aebd16c36204c17
+
+% 0 1 0 1f1b7a04c57a8be31f537d543a5fe73e
+
+% 0 1 0 146572b66e8cea1b05f6fb0d38e61347
+
+% 0 1 0 1a0f5b67fa326dfa1b963d8c8fbd2c1a
+
+% 1 1 0 0d979adcfcc39f0e0ca3dd797d6c0dbc
+
+@ 0 5 0 1833c9f52f28159715a50f03e0fff4c1
++       Karena `call[T]()` men-summon `Conformant` di tempat panggilan ditulis, dengan `T` yang
++       konkret, `List[Pet]` me-resolve `Decodable in Json`-nya seperti dekode lainnya, dan
++       satu-satunya given yang dituntut adalah `Aggregable` milik pembawa dan `Decodable` milik
++       `T`; jalur teks juga memerlukan `Charset` untuk byte-nya, dan setiap jalur memerlukan
++       `Tactic[Truncation.Error]` untuk body yang terpotong.
+
+% 1 1 0 19346da35c5486e11683bdd64d8e6629
+
+% 1 1 0 17ae992c3b733d8f0a79225f5a867ae8
+
+% 0 1 0 0513750615724a521c1bb2f74e2d8412
+
+@ 0 3 0 0baeeacd691189d80d2197ca16f82467
++   entry .response   `Http.Response` mentah, untuk pembawa apa pun: pintu darurat yang tidak membaca apa pun
++   entry .unit   `Unit`, untuk pembawa apa pun: body dibuang, seperti untuk `204` atau `call()` tanpa argumen tipe pada `DELETE`
++   entry .carrier   pembawa itu sendiri, dibaca dari byte body melalui `Aggregable by Data`-nya
+
+% 0 1 0 0832480e820dcd891dcc19ec95e32a7e
+
+@ 0 1 0 121ed97ccf928f6a0463c51364494432
++       body di-memoize dan diagregasi oleh pembaca milik pembawa sendiri. Memerlukan
+
+% 1 1 0 0e6fcd3ba036d251080351855b48a19d
+
+@ 0 1 0 1f2a1ac59d1b5e6d16bc8f34b2d578eb
++   entry #read   membaca respons sebagai `Self`
+
+@ 0 1 0 123404ffa1a0a44f0ff1454fb0474ae1
++ entry .Conformant2   prioritas tengah given `Conformant`: pembawa yang dibaca dari teks, dan nilai yang didekode dari pembawa yang dibaca dari byte
+
+% 1 1 0 07537572f022627a19c3917f21bb4dbf
+
+% 2 1 0 1edc52259666290e00057fd5530e5b2e
+
+@ 0 9 0 198ab72cc3de0b8b01df7ea9079221a0
++       Induk objek pendamping `Conformant`, yang ada semata-mata untuk menempatkan given-givennya
++       di bawah `Conformant.response`, `.unit`, dan `.carrier`; anggotanya ditemukan melalui
++       objek pendamping dan tidak memerlukan impor.
++   entry #decodable   `T` apa pun yang memiliki `Decodable in Carrier`, dari pembawa yang `Aggregable by Data`
++       Cara `call[Pet]()` membaca respons JSON: byte diagregasi sebagai `Json`, lalu didekode
++       sebagai `Pet`. Memerlukan `Tactic[Truncation.Error]`.
++   entry #carrierText   pembawa itu sendiri, dibaca dari body sebagai teks melalui `Aggregable by Text`-nya
++       Untuk pembawa seperti `Xml` yang pembacanya menerima teks: byte didekode dengan `Charset`
++       dalam cakupan sebelum dilihat parser. Memerlukan `Charset` dan
+
+% 1 1 0 0d88bb0b6531f5830425805355f3e369
+
+@ 0 1 0 0d2987bd1ce675250bff7b5badd9dc8f
++ entry .Conformant3   prioritas terendah given `Conformant`: nilai yang didekode dari pembawa yang dibaca dari teks
+
+% 1 1 0 0d197bc7288a68b00f221c3552e35cd3
+
+% 2 1 0 121c54c2d95ef6310c5903625064fd12
+
+@ 0 5 0 173454eda0be276e10a547f607b498f6
++       Akar rantai prioritas objek pendamping `Conformant`; satu-satunya given-nya ditemukan
++       melalui objek pendamping dan tidak memerlukan impor.
++   entry #decodableText   `T` apa pun yang memiliki `Decodable in Carrier`, dari pembawa yang `Aggregable by Text`
++       Cara `call[Note]()` membaca respons XML: byte didekode dengan `Charset` dalam cakupan,
++       diagregasi sebagai `Xml`, lalu didekode sebagai `Note`. Memerlukan `Charset` dan
+
+% 1 1 0 1daa7dc712d79f731d37352fdc3b357e
+
+@ 0 1 0 041836b7bca37ad0172c0270def12183
++ entry .Executor   sambungan transport: mengubah `Api.Request` menjadi `Http.Response` mentah
+
+% 1 1 0 0f48eb842c57cf7c05f6a517da0dca9a
+
+@ 0 7 0 1e960c093177acf306dc1c4d06890872
++       Trait dengan satu metode, `#execute`, untuk implementasi yang menjawab `Api.Request` tanpa
++       jaringan, seperti backend perekam sebuah tes. Trait ini tidak diekspor ke payung
++       `soundness`, tempat namanya akan bentrok dengan `Executor` milik superlunary, dan
++       dijangkau sebagai `apoplexy.Executor`. Klien itu sendiri mengirim melalui `Api.send` dan
++       `Http.Client` dalam cakupan, sehingga mengganti given `Http.Backend` adalah cara yang
++       lazim untuk mencegat permintaan.
++   entry #execute   respons terhadap sebuah permintaan
+
+@ 0 7 0 01f66c926d564a6b0faea49ed68b9075
++ entry .yamlEncodableInJson   dokumen YAML sebagai JSON, seperti `yaml.in[Json]`
++     Given tingkat atas `Yaml is Encodable in Json`, terjemahan yang dilalui dokumen OpenAPI yang
++     ditulis dalam YAML dalam perjalanannya menuju satu-satunya dekoder model. Kedua pohon
++     ditelusuri node demi node; kunci mapping yang ditulis YAML sebagai angka atau boolean
++     (`200:`) menjadi string yang disyaratkan JSON. Given ini berada di tingkat atas paket dengan
++     nama yang dikualifikasi pustaka karena baik `jacinta` maupun `ypsiloid` tidak bergantung
++     satu sama lain, sehingga baik `Yaml` maupun `Json` tidak dapat menambatkannya; given ini
++     tidak diekspor ke payung `soundness`, sehingga diimpor sebagai
+
+% 0 1 0 05f3a20792abc17d1db5fa0fdd723d42
+
+% 2 1 0 14ea6737f474c2b115c595aa678354cc
+
+% 3 1 0 0bfb00676c7404171810141b18f86956
+
+% 4 1 0 056269b7668cb6df16f8eaf219e1d595
+
+% 0 1 0 1f58f2001601d2ff1433745f3bada8b5
+
+% 0 1 0 1dfc155e0824c96c006ded0f7fa8dc6f
+
+% 0 1 0 09e7b0122c1b94d20ecdbba5a0f76243
+
+% 0 1 0 009fff120ccf112e0018ec00f6f9d543
+
+% 0 1 0 16c6dc36a08108881934264001614a83
+
+% 0 1 0 120c70449f5bfb34100cdc65e7d2e52f
+
+% 0 1 0 09518f93c7c9d3d118441ee4119eef5c
+
+% 1 1 0 076603ffd025469118bd637711342108
+
+@ 0 6 0 0b637fee940a50bc09474ee9557ab968
++ entry .unsafeHttpUrl   mengurai teks yang telah divalidasi makro `Api` sebagai URL, dijaga oleh `Unsafe`
++     `unsafeHttpUrl(text)(using Unsafe)` adalah `text.as[HttpUrl]` dengan `Url.Error`-nya
++     dilepaskan: kode yang dihasilkan `Api(resource)` memanggilnya pada URL server yang telah
++     diurai makro saat ekspansi, dijaga oleh `Unsafe` yang disediakan makro alih-alih `unsafely`
++     yang di-splice, yang fungsi konteksnya tidak dapat dicocokkan quote di bawah pemeriksaan
++     capture. Bukan untuk penggunaan langsung: uraikan URL yang belum diperiksa dengan
++     `text.as[HttpUrl]` dan tangani galatnya.
+
+@ 0 1 0 0c805f15fd2afed612644bc4cc25638a
++ entry .Apoplexy   implementasi makro di balik `Api`, navigasinya, dan panggilan-panggilan `Api.Response`
+
+% 1 1 0 015b673a4dd01f44045cb2d0f3b347e8
+
+% 2 1 0 0024780503ba8b5f05f2dc91ba88b98d
+
+@ 0 24 0 1cf02df1fbc4b8481013d448a8d20024
++       Bukan untuk penggunaan langsung: objek ini ada agar makro-makro memiliki tempat yang
++       stabil. Objek ini menyimpan dalam cache setiap spesifikasi yang dimuatnya, berkunci
++       sumber daya dan konten, selama kompilasi berlangsung.
++   entry .root   makro di balik `Api(resource)`: memuat dokumen dan memberi tipe pada akarnya
++   entry .rootAt   makro di balik `Api(resource, base)`: seperti `.root`, dengan URL dasar dari pemanggil
++   entry .select   makro di balik `Api#selectDynamic`: sebuah segmen, atau kata kerja tanpa argumen
++   entry .applied   makro di balik `Api#applyDynamic`: parameter path, body, atau invokasi tanpa kata kerja
++   entry .appliedNamed   makro di balik `Api#applyDynamicNamed`: parameter query dan header, beserta body
++   entry .ensure   titik masuk inline untuk `Api.Response#ensure`
++   entry .ensureMacro   memunculkan galat yang dideklarasikan untuk status di luar rentang sukses, atau `Api.Violation`
++       Men-summon `Tactic` untuk setiap anggota `Failure` milik respons, dan satu untuk
++       `Api.Violation`, di tempat panggilan ditulis; melakukan dispatch berdasarkan status yang
++       tepat, lalu rentang yang dideklarasikan, lalu `default`; dan menafsirkan setiap payload
++       sebagaimana dideklarasikan spesifikasi.
++   entry .record   titik masuk inline untuk `Api.Response#record`, dengan body yang sudah dibaca sebagai JSON
++   entry .tuple   titik masuk inline untuk `Api.Response#tuple`, dengan body yang sudah dibaca sebagai JSON
++   entry .recordMacro   membangun rekaman bertipe skema di atas `Api.Records` dari JSON respons
++   entry .tupleMacro   membangun tuple bernama bertipe skema di atas `Api.Records` dari JSON respons
++   entry .check   titik masuk inline yang memeriksa `T` milik `call[T]()` terhadap skema respons
++   entry .conform   menghentikan kompilasi kecuali `T` sesuai dengan skema respons
++       `Json` dan `Http.Response` lolos tanpa pemeriksaan; case class dicocokkan field demi field
++       terhadap properti skema objek, `List[T]` terhadap item sebuah array, dan primitif
++       terhadap tipenya, dengan `Int` diterima untuk `int64` dan tipe integral untuk `number`.

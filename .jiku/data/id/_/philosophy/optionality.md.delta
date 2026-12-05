@@ -1,0 +1,175 @@
+jiku 2 language
+
+@ 0 1 0 11706cc2fe1b2fef1c1b860a9bfb0b0a
++ # Opsionalitas
+
+@ 0 7 0 0dba26581e4635bf0ca4a33aba4ecfbe
++ Soundness merepresentasikan nilai yang tidak ada dengan `Optional` yang datar, bukan dengan `null`
++ dan bukan dengan `Option`. Berbeda dengan `null`, sebuah `Optional` terlihat dalam tipe dan tidak
++ dapat didereferensi secara tidak sengaja; berbeda dengan `Option`, ia tidak menambahkan pembungkus
++ di sekitar nilai, sehingga nilai yang ada hanyalah nilai itu sendiri, dan opsionalitas tidak
++ bertumpuk menjadi lapisan-lapisan bersarang. Ketiadaan ditangani di tempat ia muncul, alih-alih
++ diteruskan ke seluruh program, sehingga kasus yang umum — nilai yang ada — tetap langsung dan tidak
++ terbebani. Dalam Soundness, `null` diperlakukan sebagai sesuatu yang tidak dapat direpresentasikan
++ sekaligus tidak diperlukan.
+
+@ 0 1 0 1ae3d7af2c08106e0c6dbec8ef3553b8
++ ## Ketiadaan tanpa pembungkus
+
+@ 0 2 0 1737b5c13ef67a2707ba368fcd69d3c4
++ Sebuah `Optional[Text]` *adalah* `Text`, atau ia `Unset`. Tidak ada `Some` yang perlu dialokasikan
++ dan tidak ada `Some` yang perlu dibuka:
+
+% 2 1 0 1b18f51e00ffd5f40d8410d5d66dbc20
+
+% 3 1 0 1d25141ad39ea89718c65347efac25cf
+
+% 4 1 0 0561c02a0160476b02649f383aea4a44
+
+% 0 1 0 1a6bc6c1d6b615ba162688765b35db3c
+
+% 0 1 0 13fa776b77fed826051b81b2253f0da0
+
+% 0 1 0 0f822d80b70ee63109f76347c57b3358
+
+% 0 1 0 0f64806cc71797b018f0dfd19e32b48a
+
+% 1 1 0 15d72ec80c8820b50413a8484c201316
+
+@ 0 1 0 0b239f2b5c2f6d270188932a1a569b49
++ Operasi-operasinya terbaca sebagai pertanyaan yang dijawabnya:
+
+% 2 1 0 0cb05ca7d2968004001132a8d04fa06e
+
+@ 0 8 0 0364bd648dbbf230170dd2b4b8e65b59
++ column  Metode
++ column  Fungsinya
++ column  Tipe hasil
++ row  `or`  menyediakan nilai pengganti untuk nilai yang tidak ada  tipe nilai tersebut
++ row  `let`  mentransformasi nilai yang ada, dan membiarkan nilai yang tidak ada  sebuah `Optional`
++ row  `lay`  menyediakan nilai pengganti dan transformasi sekaligus  tipe transformasinya
++ row  `present`  menanyakan apakah ada nilai  `Boolean`
++ row  `absent`  menanyakan apakah tidak ada nilai  `Boolean`
+
+% 1 1 0 129db27d6a47da480b14c48fa1bac786
+
+@ 0 2 0 1b67f223d4a8979e0b9ae462520c2bfa
++ Lalu `assume` memaksakan keberadaan nilai di tempat kode di sekitarnya telah memastikannya, dan
++ melempar `Optional.Error` jika ternyata keliru:
+
+% 2 1 0 05e18f3e4e640d7b116072fa895569bf
+
+% 3 1 0 0c9e79b2c98bab5a03e58b0558e7ea72
+
+% 4 1 0 0915851a8058d7521bcd9b8e88af1ac5
+
+% 0 1 0 1d672bf6964d710c1181a5758ef99d93
+
+% 0 1 0 02b594b0c7073e3b0b6fa6cda5e4a9b8
+
+% 0 1 0 106abebcd78276e21935261bbb18925a
+
+% 0 1 0 113c727a8bf07d280a203d270ed68b79
+
+% 1 1 0 1e28bc45ea2024fc1a011de54707a59e
+
+@ 0 1 0 0efc2faea47436341617c58401eafab1
++ ## Mengapa pembungkus lebih mahal daripada kelihatannya
+
+@ 0 4 0 12403bfbe87a7ae117b78a145e472780
++ `Option` mengalokasikan satu objek untuk setiap nilai yang ada. Dalam satu ekspresi hal itu tidak
++ terlihat; dalam tabel berisi sejuta rekaman dengan tiga kolom opsional, itu berarti tiga juta objek
++ yang ada hanya untuk menyatakan "ya, ada satu" — dan setiap pembacaannya adalah pointer yang harus
++ dikejar.
+
+@ 0 4 0 1e0734753b5307e7024c0399968e1c4c
++ Harga yang lebih dalam adalah bahwa pembungkus *bertumpuk*. `Option[Option[T]]` adalah tipe yang
++ sah dengan tiga penghuni dan tanpa makna yang disepakati, dan tipe itu muncul setiap kali pencarian
++ yang mungkin gagal mengembalikan nilai yang mungkin juga tidak ada. Kode yang menjumpainya biasanya
++ meratakannya dan berharap kedua ketiadaan itu bermakna sama.
+
+@ 0 4 0 0dd8a4ed52c710071984974dfc0e93f0
++ `Optional` tidak dapat bertumpuk, dan bukan karena ada aturan yang melarangnya. `Optional[value]`
++ adalah union `Unset | value`, dan sebuah union menyerap anggota yang berulang, sehingga
++ `Optional[Optional[Int]]` *adalah* `Optional[Int]` — tipe yang sama, yang dicapai melalui kesamaan
++ tipe biasa, bukan melalui pemeriksaan yang menolaknya.
+
+@ 0 2 0 01e21b8c367caa8f0e2e779fb5bb2518
++ Karena itu, tipe yang ambigu tidak pernah muncul sehingga tidak perlu diratakan. Tidak ada
++ `Some(None)` yang perlu didisambiguasi, karena memang tidak ada apa pun yang dapat diwakilinya.
+
+@ 0 1 0 0bd14eaea0e3fa6b0a54ac5625ef72a2
++ Tiga representasi ketiadaan, berdampingan:
+
+% 2 1 0 0c5b102c9430dbab1cf611c27fca7356
+
+@ 0 7 0 045c2bcf095058a51ff1bd2f2855053c
++ column  Representasi
++ column  Terlihat dalam tipe
++ column  Nilai yang ada
++ column  Ketiadaan bersarang
++ row  `null`  tidak  nilai itu sendiri  tidak dapat dinyatakan
++ row  `Option`  ya  dibungkus dalam `Some`  `Option[Option[T]]`, tanpa makna yang disepakati
++ row  `Optional`  ya  nilai itu sendiri  terserap: `Optional[Optional[Int]]` adalah `Optional[Int]`
+
+% 1 1 0 0982ed44ce6aef65196e43fecce573f1
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Apa biayanya
+
+@ 0 1 0 1893d26e2232a9ad1b29008fe1b8a889
++ Ada dua hal, dan keduanya patut dinyatakan dengan terus terang.
+
+@ 0 5 0 07076a5fe4e1db8904705b010d777cb1
++ Yang pertama adalah harga dari penyerapan itu. Penyerapan berhasil karena kompiler dapat melihat
++ kedua anggota union — dan untuk tipe *abstrak* kompiler tidak dapat melihatnya: sebuah `value` yang
++ kemudian diinstansiasi menjadi sesuatu yang sudah opsional akan menggabungkan dua ketiadaan yang
++ dimaksudkan berbeda. Jadi metode generik yang menerima `Optional[value]` memerlukan bukti bahwa
++ `value` adalah tipe yang pasti, dan bukti itu muncul dalam signature:
+
+% 2 1 0 136034696737997a1294b02431558ad9
+
+% 3 1 0 1a4351151dfbf5ab1f9b06fe919a4eae
+
+% 4 1 0 1b93e4c7a32383801019fb19c45c6dc7
+
+% 0 1 0 01e464c011f04054191668e880db99ee
+
+% 0 1 0 143675795e3f849c026fbc4c56b78397
+
+% 1 1 0 1b65b22a8484afe6051c621b51f34b20
+
+@ 0 5 0 0bbb62c2b85eb97a04e54dd2eee93781
++ Yang kedua adalah bahwa `Optional` bukan monad dan tidak berpura-pura menjadi monad. Tidak ada
++ `flatMap` yang meneruskan ketiadaan melalui comprehension `for`. Ketiadaan ditangani di tempat ia
++ muncul — dengan `or`, `let`, atau `lay` — dan justru itulah intinya, bukan kelalaian: nilai yang
++ mungkin tidak ada dibuat pasti di dekat tempat ia diperoleh, alih-alih dibawa ke seluruh program
++ dalam pembungkus yang harus diakomodasi oleh setiap langkah berikutnya.
+
+@ 0 1 0 0a1bc8b3cd8cd65d1e6dadbb52181f19
++ ## Bertemu `Option` di perbatasan
+
+@ 0 2 0 144aefe08192ff3e015d7602ccff1b62
++ Pustaka lain mengembalikan `Option`, dan nilai Soundness terkadang harus diubah menjadi nilai semacam itu.
++ Konversinya eksplisit ke dua arah dan terbatas pada perbatasan:
+
+% 2 1 0 063fe6b9f3738fb104c17965f369e3f8
+
+% 3 1 0 07bc3a86f0d4338402947441518b46f2
+
+% 4 1 0 0781665634b79a521347cc0629befe8f
+
+% 0 1 0 16f2eb55c9ca47691663ea730256a3cf
+
+% 0 1 0 08105fbc02ab5d89190e77e85d43aa37
+
+% 1 1 0 1e97933f09d951740e3fe0e61ca41966
+
+@ 0 3 0 16b10fb9eba3da510116aaf65f3dcbc0
++ Mengonversi di tepi, alih-alih memakai `Option` di seluruh program, adalah disiplin yang sama yang
++ diterapkan pada `null`: representasi asing diterjemahkan sekali, saat tiba, dan bagian dalam program
++ berbicara dalam satu bahasa.
+
+@ 0 2 0 1df122a5d57143b01f9cb51f1935fcfa
++ Lihat [tanpa biaya](zero-cost.md) untuk prinsip umum yang menjadi induk dari hal ini, dan
++ [keadaan mustahil](impossible-states.md) untuk alasan mengapa ketiadaan penyarangan itu penting.

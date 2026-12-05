@@ -1,0 +1,1573 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 16042307d651ed5508cc5040a8d03817
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1e5bb8325dbb8463142e7e843ed26b14
++ info   otomatisasi peramban melalui protokol W3C WebDriver: sesi, elemen, aksi, dan tangkapan layar
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 039c4f088f1479cb06f47724678906e9
++     _Tarantula_ mengendalikan peramban web dari Scala melalui protokol
++     [WebDriver](https://www.w3.org/TR/webdriver2/). Peramban adalah sebuah nilai — `WebDriver.Chrome`,
++     `WebDriver.Firefox`, `WebDriver.Safari`, atau `WebDriver.Edge`, masing-masing program driver
++     standar untuk perambannya — dan membuka sesi padanya akan meluncurkan driver, menunggunya
++     mendengarkan, membuat sesi, dan, ketika blok berakhir, menghapus sesi dan menghentikan driver,
++     baik blok itu kembali secara normal maupun melempar eksepsi. Driver yang sudah berjalan, atau
++     grid Selenium remote, dikendalikan melalui antarmuka `WebDriver.Session` yang sama dengan
++     `WebDriver(url, capabilities)`.
+
+@ 0 5 0 168d2f70a86f98131b0380f6a71a82c3
++     Di dalam sesi, `browser` adalah handle yang berada dalam cakupan: ia bernavigasi, membaca judul
++     dan sumber halaman, menemukan elemen berdasarkan kriteria bertipe — tag HTML, id DOM yang
++     tervalidasi, daftar kelas, daftar selektor CSS, XPath atau teks tautan, apa pun yang memiliki
++     instans `Focusable` — berpindah jendela dan frame, menangani peringatan (alert), mengelola
++     cookie dan batas waktu, melakukan aksi papan ketik dan penunjuk, menjalankan JavaScript,
++     mencetak halaman, dan mengambil tangkapan layar.
+
+% 2 1 0 1c1bdf69fda8a01b059e5cbe24aaf84e
+
+% 3 1 0 0755df3a74dab3680060380ca025906d
+
+% 4 1 0 17d6c98b5abf7c0c1b0d4b69a5843e2f
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 1fc8caa31dddf31c0d4ed3cae383aa63
+
+% 0 1 0 15d9e9539b91fada08baa01cab1bcfc5
+
+% 0 1 0 1e13bb2d27b6fcca0581e75784422724
+
+% 0 1 0 11638efeb008c55609d015e26792ca37
+
+% 0 1 0 03f91ab3dc19c4f9112c539014548423
+
+% 0 1 0 0a521d99b45fc7d610917706d09c2d5c
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 1c1f3e45ded604af0bc729117e24f8f7
+
+% 0 1 0 1daff35678ce6b8600453c8e520497ad
+
+% 1 1 0 06ceab4636d2e5561f158dcde8bc05fa
+
+% 2 1 0 0a8cca522fa4b09d1175af1b76e9dbad
+
+% 3 1 0 180e80c27ca44f83061efdc97160b7ee
+
+% 2 1 0 09f66897003c39d800ab1f949f063544
+
+% 1 1 0 195693bda4cceac80613f9088269e653
+
+@ 0 4 0 1e8e1129596843e71a5359cbc683969e
++     Sebuah sesi memerlukan akses internet (`internetAccess.online`), klien HTTP untuk berbicara
++     dengan driver (`httpBackends.javaNetHttp`), sebuah `Tactic[WebDriver.Error]` dan `Diagnostics`,
++     serta logger untuk `Http.Event`; meluncurkan driver lokal juga memerlukan sebuah `Monitor`
++     (blok `supervise`), sebuah `WorkingDirectory`, sebuah `Environment` untuk proses driver, dan
++     logger untuk `Exec.Event`.
+
+@ 0 7 0 04de9c25f63469e006d2c3e9225d61ed
++     Handle `WebDriver.Session` adalah sebuah kapabilitas, yang dikurung oleh pemeriksaan capture
++     pada blok yang memilikinya: mengembalikannya, atau apa pun yang meng-capture-nya, adalah galat
++     kompilasi. Handle `WebDriver.Element` adalah nilai murni, tetapi setiap operasi padanya menerima
++     sesi sebagai parameter kontekstual, sehingga sebuah handle tidak berdaya di luar sesinya, dan
++     handle yang digunakan setelah halamannya berubah memunculkan `WebDriver.Error` dengan alasan
++     `StaleElement`. Setiap kegagalan — driver yang tidak dapat dijangkau, balasan dengan bentuk
++     yang salah, atau galat apa pun yang dilaporkan driver — tiba sebagai satu `WebDriver.Error`,
++     yang membawa kode galat W3C sebagai `WebDriver.Error.Reason`-nya.
+
+@ 0 4 0 0d71c40d7da9afe9173faa8c9a803971
++     Pemilihan elemen dieja `\`, bukan `/`: `browser \ Li`, `element \ cls"item"`, dan
++     `shadowRoot \ Button` masing-masing mengembalikan setiap kecocokan, dan `element(…)` tepat satu,
++     dengan memunculkan `NoSuchElement` jika tidak. Garis miring terbalik membiarkan `/` aritmetika
++     milik symbolism bebas untuk membagi kuantitas dalam cakupan yang sama.
+
+@ 0 1 0 077df09bc24708d50aa8247034b55636
++     Pustaka ini memiliki dua source set:
+
+@ 0 8 0 0277ff94e0466907131af169257bd96c
++     - `tarantula.core` — `WebDriver` beserta `Session`, `Element`, `ShadowRoot`, `Error`, dan
++       `Local` yang bersarang di dalamnya, accessor `browser`, dan ekstensi elemen (`click`, `value`,
++       `innerText`, `attribute`, …). Modul ini memerlukan biner driver (`chromedriver`,
++       `geckodriver`, `safaridriver`, atau `msedgedriver`) pada path untuk meluncurkan peramban;
++       lapisan protokolnya sendiri adalah HTTP biasa dan dapat diuji terhadap endpoint WebDriver
++       apa pun.
++     - `tarantula.image` — ekstensi `screenshot()`, yang mendekode tangkapan layar menjadi
++       `Raster in Png` melalui hallucination, dipisahkan agar otomatisasi peramban tidak bergantung
++       pada codec gambar.
+
+@ 0 2 0 1bae0a484bb0a74d190bf26698ca9455
++     Semuanya diekspor ke payung `soundness`, sehingga pengguna menulis `import soundness.*` dan
++     mengimpor given ambien di atas menurut nama.
+
+% 0 1 0 1de92eea923899891f87ee2d2549fc9f
+
+% 0 1 0 19b732b9b7efa4471d0079e891ac4989
+
+% 0 1 0 03d04ce52428b0dc1cbd321fc1fb3e50
+
+@ 0 1 0 161f825464c05ad41209a2099b285c7f
++ entry .WebDriver   peramban yang akan dikendalikan: program driver lokal, atau driver yang sudah mendengarkan pada sebuah URL
+
+% 0 1 0 0d66ee75ebc1a706051aa7278dbe12c1
+
+@ 0 7 0 079fb060952aee8f1305a47d8b25ed9e
++       `WebDriver` adalah dua hal yang berbagi satu nama. Sebagai **tipe**, ia adalah driver yang
++       sudah mendengarkan — yang dijalankan secara manual, atau grid Selenium — yang dialamatkan
++       melalui URL `#base`-nya dan `#capabilities` yang akan diminta darinya, dan dibuat dengan
++       `WebDriver(url"http://localhost:4444", capabilities)`. Sebagai **objek**, ia adalah rumah
++       bagi empat peramban lokal (`.Chrome`, `.Firefox`, `.Safari`, `.Edge`), masing-masing sebuah
++       `WebDriver.Local` yang meluncurkan program drivernya selama sesi berlangsung, dan bagi
++       tipe-tipe yang digunakan setiap sesi: `Session`, `Element`, `ShadowRoot`, dan `Error`.
+
+@ 0 2 0 011389b8975d84ce089a3a2cde4e1508
++       Keduanya `Sessional`, sehingga `driver.session: session ?=> …` membuka sesi pada salah
++       satunya, dan sesi itu ditutup — dan driver yang diluncurkan dihentikan — dalam sebuah
++       `finally` ketika blok berakhir.
+
+% 2 1 0 07268d3e3cd785431b5ec5e9ed2c7f71
+
+% 3 1 0 07bad6332436d64b008af29515d11852
+
+% 4 1 0 0e55d76e344ca0b116a9ae8cd8235fec
+
+% 0 1 0 1dfe7bdbf2cbdaea1da06ac1ccaab8bd
+
+% 0 1 0 00abfc3c0dc8d1e40c575642504c5ed2
+
+% 0 1 0 175d5074f3e6597c0675032ed74d163d
+
+% 0 1 0 014976018f1c004b00d0cf02658b8e6e
+
+% 0 1 0 163dd072280af31914aa9ef6d2b64ce6
+
+% 1 1 0 002e485b7c8088771f223420447f5d0b
+
+% 2 1 0 007b72edda9142a11583d6c606566b91
+
+@ 0 3 0 1ab55cb2b46fffdb1f4701b04052a9ec
++       `WebDriver` yang dibangun dengan `apply` mengirimkan JSON `capabilities`-nya apa adanya
++       sebagai payload `POST /session`, sehingga ekstensi milik grid Selenium sendiri, proksi,
++       timeout, dan emulasi seluler semuanya dapat diminta melaluinya.
+
+% 0 1 0 0d45e06297bd6b991d5e7567ce632101
+
+% 0 1 0 0761615d7984f09a0533cb47a4135584
+
+% 0 1 0 03be0b5f6c79342f1cf06afbca556f63
+
+% 0 1 0 1ab8d8eb9b18c99019d257f32a423dd6
+
+@ 0 1 0 02f683e312a26e5812ef0dbf25431f17
++   entry .Driver   keempat program driver W3C: chromedriver, geckodriver, safaridriver, dan msedgedriver
+
+% 1 1 0 1171ca25bef6605b0e3ef42db75724b9
+
+@ 0 17 0 16b0e459f2a4134d13266142d030096f
++         Enumerasi program driver yang dapat diluncurkan `WebDriver.Local`, sebagai data alih-alih
++         subkelas: `Chromedriver`, `Geckodriver`, `Safaridriver`, dan `Edgedriver`. Masing-masing
++         mengetahui perintah yang menjalankannya pada sebuah port, kapabilitas `browserName` yang
++         dijawab perambannya, dan argumen yang menempatkan peramban itu dalam mode headless.
++         Menambahkan peramban berarti menambahkan case baru, karena siklus hidup prosesnya sama
++         untuk semuanya.
++     entry #command   perintah shell yang menjalankan driver agar mendengarkan pada sebuah port
++         `chromedriver --port=N` dan `msedgedriver --port=N` menerima port dengan tanda sama
++         dengan; `geckodriver --port N` dan `safaridriver --port N` menerimanya sebagai argumen
++         terpisah. Biner driver harus berada di path.
++     entry #browserName   kapabilitas `browserName` yang dijawab peramban milik driver
++         `chrome`, `firefox`, `safari`, atau `MicrosoftEdge`, sebagaimana objek kapabilitas W3C
++         mengejanya.
++     entry #headless   argumen peramban yang memilih mode headless, jika peramban memilikinya
++         `--headless=new` untuk Chrome dan Edge (ejaan yang didukung sejak `--headless` lama
++         menjadi aliasnya), `-headless` dengan satu tanda hubung untuk Firefox, dan tidak ada
++         untuk Safari, yang tidak memiliki mode headless: memintanya tidak berefek alih-alih
++         menjadi galat.
++   entry .Local   peramban beserta program driver yang menggerakkannya, sebagai nilai murni
+
+% 1 1 0 0780e7b4c07d080c17e0c0044272d27e
+
+@ 0 6 0 02d7d3e084a0cba91ca6aac4c11c28a0
++         `WebDriver.Local` menamai peramban yang akan digerakkan melalui `WebDriver.Driver`-nya,
++         port tempat driver harus mendengarkan (`4444` kecuali `#on` menyatakan lain), argumen
++         yang dipakai untuk meluncurkan peramban, dan, secara opsional, objek kapabilitas yang
++         dikirim sebagai pengganti objek yang dibangkitkan. Ia tidak memegang proses, koneksi,
++         maupun id sesi, sehingga dapat menjadi `val` yang dibagi di antara tes-tes dan dipakai
++         untuk beberapa sesi secara bergantian; `.Chrome`, `.Firefox`, `.Safari`, dan `.Edge`
++         adalah keempat nilai standarnya.
+
+% 2 1 0 0a5258bffb3bfa74019029432b16aed9
+
+% 3 1 0 1e759c446bcd4895121d52ed7366967a
+
+% 4 1 0 0af4f944e97e3e42151cccec0676969e
+
+% 0 1 0 010665a457d299ee1483d2a88ce7bbe2
+
+% 2 1 0 12c2b394b112716a17ca302d2c8f3dc6
+
+% 0 1 0 149388f4119b4b04180e8c50f2af55ad
+
+% 1 1 0 03a7596355105d5b1b3198d3afa3e0ca
+
+% 0 1 0 1391a6377a4ce25615ed3bd0a1d0f043
+
+% 1 1 0 077bff8a964b5be91943398aed6236f6
+
+@ 0 6 0 14a001e83c449dd3113c27e85ee12462
++         Membuka sesi akan mem-fork perintah driver, menanyai endpoint `GET /status`-nya setiap 50
++         milidetik hingga lima detik sampai ia menjawab, membuka sesi dengan `#capabilities`, dan
++         menghentikan driver saat blok berakhir. Driver yang tidak dapat di-fork memunculkan
++         `WebDriver.Error` dengan alasan `SessionNotCreated`, dan driver yang tidak pernah mulai
++         mendengarkan memunculkannya dengan alasan `Timeout`. Dua sesi pada port yang sama secara
++         bersamaan akan bertabrakan, sehingga suite tes yang menjalankan sesi secara paralel
++         memberi masing-masing port sendiri dengan `#on`.
+
+% 0 1 0 1ad010f6f466c48109f2e4bb51cb9c01
+
+% 1 1 0 1028621768ccd3be06bf335f11646a13
+
+@ 0 1 0 146393cdcde9c2ec0f7f66bdb237d9fb
++     entry .Sessional   membuka sesi pada `WebDriver.Local`: mem-fork driver, menunggu, menggerakkan, menghentikan
+
+% 1 1 0 1a99ac5f26d3c98d15948533f4206b14
+
+@ 0 47 0 01cd3622234e90961f4f572efe03f5e9
++           Instans `aperture.Sessional` untuk `WebDriver.Local`, dengan `Self = Local` dan `Result =
++           Session^`. Ia membutuhkan `Online`, `Http.Backend`, `WorkingDirectory`, `Environment`
++           (yang diwarisi proses driver), `Monitor`, logger untuk `Http.Event` dan `Exec.Event`,
++           `Tactic[WebDriver.Error]`, dan `Diagnostics`. Given `.sessional` mengonstruksinya,
++           sehingga pemanggil tidak pernah menyebut nama kelasnya.
++       entry #session   mem-fork driver, menunggunya mendengarkan, menjalankan blok, lalu menghentikannya
++           Menjalankan `lambda` dengan `WebDriver.Session` baru dalam cakupan, lalu menggagalkan job
++           driver di dalam `finally`. Kegagalan fork dilaporkan sebagai `WebDriver.Error` dengan
++           alasan `SessionNotCreated`; driver yang tidak menjawab `GET /status` dalam lima detik
++           dilaporkan sebagai galat dengan alasan `Timeout`.
++     entry .sessional   given yang membuat `local.session: session ?=> …` dapat di-resolve
++         Berada di objek pendamping `WebDriver.Local`, sehingga ditemukan tanpa impor setiap kali
++         nilai-nilai kontekstual yang dibutuhkannya ada dalam cakupan: `Online`, `Http.Backend`,
++         `WorkingDirectory`, `Environment`, `Monitor`, `Http.Event is Loggable`,
++         `Exec.Event is Loggable`, `Tactic[WebDriver.Error]`, dan `Diagnostics`.
++     entry #driver   program driver yang menggerakkan peramban ini
++     entry #port   port tempat driver mendengarkan; `4444` secara default
++     entry #arguments   argumen yang dipakai untuk meluncurkan peramban, seperti `--headless=new`
++     entry #requested   objek kapabilitas yang dikirim sebagai pengganti objek yang dibangkitkan, atau `Unset`
++     entry #on   peramban yang sama dengan driver-nya pada port lain
++         Setiap sesi pada sebuah port membutuhkan port itu bebas, sehingga sesi-sesi yang berjalan
++         bersamaan masing-masing mengambil port sendiri: `WebDriver.Chrome.on(4451)`.
++     entry #headless   peramban yang sama, diluncurkan tanpa jendela
++         Menambahkan argumen headless milik driver (`WebDriver.Driver#headless`) ke `#arguments`;
++         pada Safari, yang tidak memiliki mode headless, ini tidak mengubah apa pun.
++     entry #arguing   peramban yang sama dengan lebih banyak argumen peluncuran
++         `WebDriver.Chrome.arguing(t"--window-size=1280,800", t"--lang=en")` menambahkan argumen
++         yang dipakai untuk menjalankan peramban, sebagaimana dinyatakan `goog:chromeOptions`,
++         `moz:firefoxOptions`, atau `ms:edgeOptions`.
++     entry #requesting   peramban yang sama, dengan objek kapabilitas diganti seluruhnya
++         Untuk hal-hal yang tidak dimodelkan `WebDriver.Local` — proksi, timeout, emulasi seluler,
++         ekstensi grid — seluruh payload `POST /session` dapat diberikan sebagai `Json`,
++         menggantikan objek `alwaysMatch` yang dibangkitkan.
++     entry #capabilities   payload `POST /session`: objek `alwaysMatch` yang menamai peramban dan argumennya
++         Bentuk W3C, `{"capabilities": {"alwaysMatch": {…}}}`, dengan nama peramban dan objek opsi
++         vendornya (`goog:chromeOptions`, `moz:firefoxOptions`, atau `ms:edgeOptions`, yang
++         membawa `#arguments`; Safari hanya menerima namanya). Hanya `alwaysMatch` yang
++         dibangkitkan, karena `firstMatch` ada agar satu permintaan cocok untuk beberapa driver,
++         sedangkan `Local` menamai tepat satu. Bila `#requested` diisi, objek itulah yang
++         dikembalikan.
++   entry .Chrome   Chrome, melalui `chromedriver` pada port 4444
++       `WebDriver.Local(WebDriver.Driver.Chromedriver)`: `WebDriver.Chrome.headless.session: …`
++       membuka sesi Chrome headless.
++   entry .Firefox   Firefox, melalui `geckodriver` pada port 4444
++   entry .Safari   Safari, melalui `safaridriver` pada port 4444
++       Safari tidak memiliki mode headless, sehingga `WebDriver.Safari.headless` sama dengan
++       `WebDriver.Safari`.
++   entry .Edge   Microsoft Edge, melalui `msedgedriver` pada port 4444
++   entry .Sessional   membuka sesi pada driver yang sudah mendengarkan
+
+% 1 1 0 0618dd3ccad4569d129733786409958a
+
+@ 0 19 0 17bf89f005ec377207cc84c612aacb0c
++         Instans `aperture.Sessional` untuk `WebDriver`, dengan `Self = WebDriver` dan `Result =
++         Session^`. Ia membuat sesi dengan `POST /session` dan `#capabilities` milik driver,
++         menjalankan blok dengan handle dalam cakupan, lalu menghapus sesi — yang menutup peramban
++         — di dalam `finally`, sambil menelan kegagalan penghapusan, karena driver yang sudah mati
++         tidak dapat merapikan diri dan melaporkannya akan menyembunyikan galat milik blok itu
++         sendiri. Meluncurkan driver lokal (`WebDriver.Local.Sessional`) adalah komposisi di atas
++         ini. Ia membutuhkan `Online`, `Http.Backend`, logger untuk `Http.Event`,
++         `Tactic[WebDriver.Error]`, dan `Diagnostics`.
++     entry #session   membuat sesi, menjalankan blok dengan sesi itu dalam cakupan, lalu menghapusnya
++         Tipe `Result` sesi adalah `Session^` yang baru (fresh): handle setiap panggilan adalah
++         kapabilitasnya sendiri, sehingga blok tidak dapat mengembalikannya atau apa pun yang
++         menangkapnya.
++   entry .sessional   given yang membuat `webDriver.session: session ?=> …` dapat di-resolve
++       Berada di objek pendamping `WebDriver`, sehingga ditemukan tanpa impor bila `Online`,
++       `Http.Backend`, `Http.Event is Loggable`, `Tactic[WebDriver.Error]`, dan `Diagnostics`
++       ada dalam cakupan.
++   entry .apply   driver yang sudah mendengarkan pada URL dasar, beserta kapabilitas yang akan diminta
++       `WebDriver(url"http://localhost:4444", capabilities)` menggerakkan driver yang dijalankan
++       secara manual, atau grid Selenium, melalui antarmuka `Session` yang sama dengan peramban
++       lokal. Kapabilitas dikirim apa adanya sebagai payload `POST /session`;
++       `WebDriver.Chrome.capabilities` adalah kapabilitas siap pakai, dan `t"{}".read[Json]`
++       sudah cukup untuk driver yang tidak membutuhkannya.
+
+% 2 1 0 07abcf4cbdc8cebb19509f6dd6f6038f
+
+% 3 1 0 0cb4d3e116e9d17817fc31c1688e46d8
+
+% 4 1 0 09d78a55c108f4731688026f4ccf0799
+
+% 0 1 0 1e0ee7bcadecb3de095db31a90514942
+
+% 1 1 0 16cb49d46afb4ab1033e8829e1f0d27e
+
+% 2 1 0 139b826e37699b6300554a99387c3fb5
+
+% 2 1 0 1daa274d18e44b8812a752b2c493c7a2
+
+@ 0 3 0 12b978690826955505d179d7a75a48b6
++   entry #base   URL tempat driver mendengarkan; perintah dialamatkan di bawah `base/session/id`
++   entry #capabilities   JSON yang dikirim sebagai payload `POST /session`
++   entry .Error   aksi WebDriver yang gagal: kode galat W3C, pesan driver, dan stack trace-nya
+
+% 1 1 0 1d447c6664cb49391089f2cf1ba51254
+
+@ 0 7 0 1b328567aaeec5660a787a4114eb1ae2
++         Galat `↯/s.127.1`: _the WebDriver action failed because `reason`: `detail`_, dengan nomor
++         `WebDriver.Error.Reason` sebagai subkodenya. Setiap kegagalan sesi tiba sebagai tipe
++         tunggal ini: objek galat yang dikembalikan driver dalam balasan 4xx atau 5xx, driver yang
++         tidak dapat dijangkau, balasan yang bukan JSON sebagaimana dijelaskan spesifikasi (alasan
++         `UnknownError`), balasan yang terpotong, driver yang tidak dapat dijalankan
++         (`SessionNotCreated`), atau driver yang tidak pernah mulai mendengarkan (`Timeout`). Galat
++         ini dimunculkan melalui `Tactic[WebDriver.Error]` yang ada dalam cakupan saat sesi dibuka.
+
+% 2 1 0 0729940f861326ea1292e5863c70589f
+
+% 3 1 0 1d616e4fd5863486176421bde07d67b0
+
+% 4 1 0 044b521d61bed8e3063c152d5c4fafa6
+
+% 5 1 0 01fd9d47d5c5f38c14999750551a7cd0
+
+% 6 1 0 1623210948a4e88b14867892ea0cbd64
+
+% 7 1 0 0f1a8d6cbb7756100be76d02e81fe289
+
+% 0 1 0 0321688c26f738d114ccbc688586487c
+
+% 0 1 0 1224ec73fb658d94072c5b3332649156
+
+% 1 1 0 079415180350de600b311015920aa797
+
+@ 0 4 0 14156377719f19810b7ae3eeb910383f
++         Pesan driver itu sendiri adalah `#detail`, dan stack trace-nya, satu baris per elemen,
++         adalah `#browserStacktrace`. `#data` menyimpan objek tambahan opsional dari spesifikasi,
++         yang membawa teks prompt pada `UnexpectedAlertOpen`: tepat apa yang dibutuhkan pemanggil
++         untuk memutuskan apakah akan menerima atau menolaknya.
+
+% 0 1 0 01f0919780723a0b17de51ef47c5c435
+
+@ 0 1 0 04f22c6faa79abce06c3bf23e2f9359b
++     entry .Reason   kode galat W3C yang dilaporkan driver, sebagai enumerasi dengan nomor yang stabil
+
+% 1 1 0 0e9572e3f55196c51d54f6cbdedd47c8
+
+@ 0 2 0 19edc9405a758630165f8e036d6f9030
++           Satu case untuk setiap kode galat yang didefinisikan spesifikasi WebDriver, dengan kode
++           sebagaimana driver mengejanya dalam field `error` objek galatnya:
+
+% 0 1 0 01eaeca5798d1a3b02d48ba44beec41c
+
+% 0 1 0 01d268914a0d3e2d01fb4fa702406f38
+
+@ 0 3 0 08c41e97f1f9007405ab4be15d54745a
++           column  Kode
++           column  Pesan
++           column  Kode W3C
+
+% 0 1 0 0458d02b69b4322211d1a01fcf6e6c0c
+
+% 0 1 0 11a2443379a011fb13c6e45d8d92464b
+
+% 0 1 0 18dc7397e65442e70917437d09a07944
+
+% 0 1 0 1bd3dedeba59b81d0a8cb05d334ccf90
+
+% 0 1 0 0ec2bf10d40815bc031aa5a7a32b5d80
+
+% 0 1 0 050dc488255d9468188c8334c8357c4e
+
+% 0 1 0 044d57a752ba89620fa7baf4d33605f7
+
+@ 0 1 0 1bdba1ac7e334e10156720422eff224b
++           row  `Other(code)`  8  _the WebDriver reported the error code `code`_  kode lain apa pun, disimpan sebagai `code`
+
+% 0 1 0 0355f74072fe37680ba8c9871f7579bf
+
+% 0 1 0 0b9bf1d7cda5c17b01462ef3138b3ae8
+
+% 0 1 0 089ed6f2f37ba712044d5f86ba7202b3
+
+% 0 1 0 0b0e92fcca0de24619d4f3e819f1a225
+
+% 0 1 0 111425ea7b8dc9320100fdb126f1ffe0
+
+% 0 1 0 0b52129fdb8130db024c3744016862d9
+
+% 0 1 0 09c0bd7d85e60fc00d456acfe9c24276
+
+% 0 1 0 14305d3f31083e250899460d27fcaa98
+
+% 0 1 0 1c71ceb239adf1860c498b2796ec9864
+
+% 0 1 0 1b300c265a2762f802ba21fcd122a31c
+
+% 0 1 0 0d17cc40666bfb130e43ede97af61bc9
+
+% 0 1 0 00c3a311475de32b0bb686a15b140026
+
+% 0 1 0 1709cafd8af991fa0ab378d61e31c354
+
+% 0 1 0 139d397e704860011e336bfa6dcb661d
+
+% 0 1 0 08db237dc73c30421bce8e6d65858a66
+
+% 0 1 0 068d5f4a78dbb8f20a293ca9f8964a89
+
+% 0 1 0 1c896b919d5d1e110354fe1a0dd2889b
+
+% 0 1 0 09964b440723e3f517861083b42d932a
+
+% 0 1 0 127f717b72e47a4b1ff7b88eb262db60
+
+% 0 1 0 0429902132d3990306cb5eb2a96475ab
+
+% 0 1 0 1da8cf6321c047fd1d36deb5e9c2df9c
+
+% 1 1 0 15e4db487d184958073649684a20edfc
+
+@ 0 4 0 1dfa9e0a1f17e07c1981b9a9f0a81f59
++           Nomor-nomor itu adalah subkode galat dan bersifat beku: 1 hingga 8 mempertahankan makna
++           saat pertama kali dipublikasikan, dan itulah sebabnya `Other` berada di 8 di luar urutan
++           abjad, dan setiap kode yang ditambahkan sejak itu menyambung mulai dari 9. Kode yang
++           tidak dikenal enumerasi menjadi `Other`, sehingga dekode bersifat total dan kode yang
++           dikirim driver tidak pernah hilang.
+
+% 2 1 0 0dc8cc4164f76df81c1284a7ea6ffdc7
+
+% 3 1 0 1c978e3a561382171d4c4f10e40e273f
+
+% 4 1 0 17af307283c9cf9b048951511cbe2e81
+
+% 5 1 0 1fc41dd8cbfee9b51a2d0c3ea7a2f33d
+
+% 6 1 0 0b7137f8a518e2af1cd5023b401feeff
+
+% 0 1 0 1ca5903ed5be0b6f0dc7bd6b55ee3e78
+
+% 0 1 0 02b830a610c3a7851f58e1a2c692a14f
+
+% 1 1 0 1896481952ccbd39099a07cb776ae7c0
+
+@ 0 2 0 13ac5d21c8c857ff0bda594f9c5cba4e
++       entry .apply   mendekode kode galat W3C, seperti `no such element`, menjadi `Reason`-nya
++           Total: kode yang tidak dikenali menjadi `Other(code)`.
+
+% 2 1 0 05fdc9ff6edd43040bf9756c5db86988
+
+% 3 1 0 12f73c9a9d8c136316e29b20857a9afa
+
+% 0 1 0 11199e623d377f5c069ad3137bb3e6d9
+
+% 1 1 0 0bb7a3ea578283480733dd1907ad17b1
+
+@ 0 13 0 045932373f0732250d1ff0ee3509543f
++       entry .Other   kode galat yang tidak dinamai enumerasi, disimpan sebagaimana dikirim driver
++         entry #code0   kode persis sebagaimana driver mengejanya
++       entry #number   subkode beku milik alasan, dari 1 hingga 29
++       entry #code   kode sebagaimana spesifikasi mengejanya, seperti `no such element`
++     entry .communicable   menampilkan setiap `Reason` sebagai kalimat, seperti _the requested element was not found_
++         Given `Communicable` untuk `WebDriver.Error.Reason`, dalam cakupan objek pendampingnya,
++         yang mengisi `reason` dalam pesan galat.
++     entry #reason   kode galat W3C yang dilaporkan driver, sebagai `WebDriver.Error.Reason`
++     entry #detail   pesan driver, atau balasan mentah bila balasan itu bukan objek galat W3C
++     entry #browserStacktrace   stack trace driver, satu baris per elemen; kosong bila driver tidak mengirimkannya
++     entry #data   member `data` opsional milik objek galat, yang membawa teks prompt yang terbuka
++         Pada `UnexpectedAlertOpen`, `data.text` adalah teks prompt, sehingga pemanggil dapat
++         membacanya dan memilih antara `WebDriver.Session#acceptAlert` dan
++         `WebDriver.Session#dismissAlert`.
+
+% 2 1 0 13b062223e8b45d31420759f5482c14e
+
+% 3 1 0 1802cafacd3a908a1bc7dd078b92ce48
+
+% 4 1 0 1f8aca460a1045a3181cf9b01a5a6d26
+
+% 5 1 0 108ed5b082a045871264d3d7e2c104f0
+
+% 6 1 0 0b3676ae449f1d5b1cb5601d179654c5
+
+% 0 1 0 058b42b48d82265a0f278871853365f6
+
+% 1 1 0 09549d82c47aa41302437a4880f67ba6
+
+@ 0 1 0 041c4e24ccca76bf163f9bb32784efc7
++   entry .Element   handle pada sebuah node halaman: nilai murni, yang hanya dapat dipakai dengan sesinya dalam cakupan
+
+% 1 1 0 046b6ffed56b53a9000402e4c1ac94de
+
+@ 0 6 0 0ccf01550a39d2f417d1a3f10e517d62
++         Referensi opaque yang dikembalikan driver untuk sebuah node DOM, yang hanya bermakna bagi
++         sesi yang menghasilkannya. Ia adalah nilai murni yang tidak memegang kapabilitas maupun
++         sesinya, sehingga `List` berisi elemen-elemen ini dapat dibangun dan diedarkan dengan
++         bebas; setiap operasi padanya — `click`, `innerText`, `value`, `attribute`, `element`,
++         dan ekstensi lain dalam paket `tarantula` — menerima `WebDriver.Session` sebagai
++         parameter kontekstual, sehingga sebuah elemen tidak berdaya di luar blok sesinya.
+
+% 2 1 0 138f873ceb273f4e041df021a7c5bd82
+
+% 3 1 0 013a2107b00a390819e4eb4f9fb86609
+
+% 4 1 0 044b98343a0491d41cefe5456f9b08ef
+
+% 5 1 0 1ea4be0269e9b0ff1298093d6142ee99
+
+% 6 1 0 07a5a128297af12707ecf2a8be94b71d
+
+% 7 1 0 12cfe3e182b776611a742300fca36bf5
+
+% 0 1 0 1e8aae6d9dd6b3451c8e57d4272f5d87
+
+% 0 1 0 16c9ac6d8f7ae40e0f54cb34fd7268a8
+
+% 0 1 0 09949608108bfe1809a15ad04c54afac
+
+% 1 1 0 1766cf770ca0179d15b23f9ec9bae3e8
+
+@ 0 2 0 1c65fd224ce995cc01f12caa9f2d642f
++         Elemen yang bocor adalah id yang menggantung, bukan handle yang hidup. Elemen yang dipakai
++         setelah halamannya berubah memunculkan `WebDriver.Error` dengan alasan `StaleElement`.
+
+% 1 1 0 175c4e3d15f5688b1f1032282ff4117f
+
+% 0 1 0 1a11913ce1b1629a127ecbc253effb25
+
+@ 0 12 0 1314a094a6f5579501c7aad3a83b4868
++     entry .encodable   mengodekan elemen dalam bentuk transmisi yang diterima argumen skrip atau titik asal pointer
++         Bentuk _web element identifier_ W3C, `{"element-6066-11e4-a52e-4f735466cecf": id}`,
++         sehingga elemen dapat diberikan dalam argumen `WebDriver.Session#execute` sebagai
++         `element.in[Json]`, tempat skrip melihat node DOM yang hidup.
++     entry .\   setiap kecocokan untuk sebuah locator di bawah suatu elemen, atau di bawah masing-masing elemen dalam sebuah list
++         `element \ Li` meminta driver memberikan setiap turunan yang cocok dengan locator
++         `Focusable` apa pun — tag HTML, list kelas `cls"…"`, `Name[DomId]`, `SelectorList`,
++         `XPath`, atau teks tautan — dan mengembalikannya menurut urutan dokumen, atau list kosong
++         bila tidak ada. Bentuk kedua, pada `List[WebDriver.Element]`, memilih dari setiap elemen
++         yang telah ditemukan sejauh ini, sehingga pemilihan dapat dirangkai:
++         `element \ Name[DomId](t"menu") \ Li \ cls"item"`. Protokolnya tidak memiliki pencarian
++         massal, sehingga bentuk berantai membuat satu permintaan per elemen, dan tidak ada yang
++         dideduplikasi. Ia membutuhkan `WebDriver.Session` dalam cakupan.
+
+@ 0 5 0 02ed0c50a57f09c10e6bd5d266651a9d
++         Ia dieja `\` alih-alih `/` karena `/` generik milik symbolism, yang diekspor
++         `soundness`, akan mengklaim nama itu untuk setiap receiver. Kedua bentuk berada di objek
++         pendamping `WebDriver.Element`, sehingga tidak memerlukan impor.
++     entry #elementId   id opaque driver untuk node itu
++   entry .ShadowRoot   shadow root terbuka yang ditampung sebuah elemen, sebagai handle untuk mencari elemen di dalamnya
+
+% 1 1 0 00fc0ac9fa18be3915dd8474d37640f7
+
+@ 0 6 0 062e7e56fadedeba0c61da1e7f9bc83f
++         Dicapai dengan `element.shadowRoot()`. Protokol mengalamatkan shadow root secara terpisah
++         dari elemen, dan hanya pencarian yang sah terhadapnya, sehingga ia adalah handle murni
++         tersendiri: cari di dalamnya dengan `\` untuk setiap kecocokan atau `element` untuk tepat
++         satu, dengan `WebDriver.Session` dalam cakupan. Hanya shadow root *terbuka* yang dapat
++         dijangkau; meminta shadow root tertutup memunculkan `WebDriver.Error` dengan alasan
++         `NoSuchShadowRoot`, dan memakai shadow root yang host-nya telah meninggalkan halaman
++         memunculkan `DetachedShadowRoot`.
+
+% 2 1 0 0ff176a595d0126d1e8cd4aa6f27d4df
+
+% 3 1 0 0533bca5b1f5d0ae0fa952cff13c026e
+
+% 4 1 0 1322003d3af3fcf91f5b27a5b695f0f7
+
+% 5 1 0 1ee9519ce8bed5b716640d884be9a896
+
+% 6 1 0 0dbad0de67cab3921a1e204d7c5d9491
+
+% 0 1 0 0314158a1abfe6de1df50dd39e1ae058
+
+% 0 1 0 08a46857efed93f402d6471cdbf30b39
+
+% 0 1 0 0944991f00cfc2a1085fdcffc41eecdf
+
+% 1 1 0 077fc631aae46e6c0c26ce723b370fc6
+
+@ 0 6 0 1edfa4c0c5d933da1acc2c6a091f7f4c
++     entry .\   setiap kecocokan untuk sebuah locator di dalam shadow root, menurut urutan dokumen
++         `root \ Button` mengembalikan setiap elemen di pohon shadow yang cocok dengan locator
++         `Focusable` apa pun, atau list kosong. Ia membutuhkan `WebDriver.Session` dalam cakupan,
++         dan berada di objek pendamping `WebDriver.ShadowRoot`, sehingga tidak memerlukan impor.
++     entry #shadowId   id opaque driver untuk shadow root itu
++   entry .Session   sesi WebDriver yang hidup: satu peramban, jendela-jendela dan cookie-nya, terkurung dalam bloknya
+
+% 1 1 0 112a8d6b356c202516c645971bc813ad
+
+@ 0 4 0 1eace512ca5831df0e5bb09993bb60c7
++         Ujung dekat dari percakapan dengan sebuah driver, yang dialamatkan di bawah
++         `base/session/id`. Sesi tidak pernah dikonstruksi secara langsung: `session` pada
++         `WebDriver` atau `WebDriver.Local` membukanya, meminjamkannya ke blok sebagai nilai
++         kontekstual, dan menghapusnya — sambil menutup peramban — saat blok berakhir. Di dalam
++         blok, `browser` menamainya.
+
+@ 0 4 0 0e57c7c672e2fbf8004ab6134e821d4a
++         Sesi adalah kapabilitas, sehingga pemeriksaan capture mengurungnya, beserta setiap
++         closure di atasnya, pada blok yang memilikinya: mengembalikan sesi, atau lambda yang
++         memakainya, adalah galat kompilasi. Apa yang dikembalikan perintah-perintahnya — `Text`,
++         `Data`, `Json`, `WebDriver.Element`, persegi panjang — adalah data murni, karena setiap
++         perintah adalah round trip yang lengkap.
+
+@ 0 2 0 0ae4b24605a8a86113cd344d30074f51
++         Sebuah skrip ditumbuhkan satu tahap demi satu tahap: buka sesi, navigasi, cari, bertindak,
++         lalu baca kembali hasilnya.
+
+% 2 1 0 1166e742314911670d07d6e794c40789
+
+% 3 1 0 1229cd80e79320430605e6d2e8b48dcf
+
+% 1 1 0 147cde430ef7ec391f9a15f41aff2bcd
+
+@ 0 1 0 11af3d58c187e2061b04261e551d7d75
++           label Buka sesi
+
+% 1 1 0 171a97b7e15aafce1c7185bf227433a4
+
+% 2 1 0 1e8d69c454f2d1561bf42e10570ef3a6
+
+% 3 1 0 0dbd271fc06c90d40660e0f766753e6b
+
+% 1 1 0 1fbc571c49f300e60df56a7a54624c0b
+
+% 2 1 0 156801387e7a22d1045d0f441e3bdfa2
+
+@ 0 1 0 12875ed68ffa23cd004f509225b4363d
++           label Navigasi ke sebuah halaman
+
+% 1 1 0 0dfceed57ce96ded123536439c1e56f9
+
+% 2 1 0 0eeb0960a86cd72d1ad954711fbeb166
+
+% 3 1 0 06e427409314871a05903c3e127ce7aa
+
+% 4 1 0 1be29960bfd5a54205a66c2f9ccfbfd9
+
+% 1 1 0 00784074d3baad0a0f3f34db45faa2d1
+
+% 2 1 0 154d5111807cb0eb1d9687cc728d40fe
+
+@ 0 1 0 0c1dbd8bada00ea1004e3b9d1e55774e
++           label Cari sebuah field dan ketik ke dalamnya
+
+% 1 1 0 00940c5cb726390709acfe6856133a77
+
+% 2 1 0 086481ce43f2be320706e3195506370e
+
+% 3 1 0 184b19ad07ca9b05049a6b6aaafbedf1
+
+% 4 1 0 19fae91be8e43d961a3c3ef21d2244b1
+
+% 0 1 0 0d533f7c8b7dcff01bd229feb59bf37d
+
+% 0 1 0 035b93ff22e97afd147c8f8d1523b869
+
+% 0 1 0 15f054d1e318983402d68eb4724e59c0
+
+% 1 1 0 151fe02c2b2202c70ea58ca121d6e04f
+
+@ 0 1 0 0f3f2b0234cbad6d0ff74f70e9ebdf06
++           label Kirim, lalu tunggu hasilnya
+
+% 1 1 0 0e0d68bba211e49813652bfa2c66c618
+
+% 0 1 0 18a2de4b811ff7d81641b23ff6513453
+
+% 1 1 0 09fc488cfe98061114cb5f1503e280d8
+
+% 2 1 0 01b83d79b7742b381b9db736daa513bf
+
+% 3 1 0 11c7e1cb5eb689a51f60a1ee229127dd
+
+% 0 1 0 03e189da4e1c43071f7de124362b014e
+
+% 0 1 0 02b5341640fefcf106596c631c9784a1
+
+% 0 1 0 167e44fba51333c01c6fae4fcec6bb29
+
+% 1 1 0 127e5273c7cdc2f314f01830af4c9a6d
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+@ 0 4 0 15cd5ee019f1896315cae7dd3c09dedc
++         Setiap perintah memunculkan `WebDriver.Error` melalui `Tactic` yang ada dalam cakupan saat
++         sesi dibuka, dan tidak membutuhkan apa pun lagi. Penantian (`#awaitElement`,
++         `#awaitElements`, `#awaitUntil`) juga menerima `Tenacity`, `Monitor`, dan
++         `Tactic[Tenacity.Error]` pada saat pemanggilan.
+
+% 0 1 0 1cdb4a832530052101923a6e0586e211
+
+% 0 1 0 1426e38a41ec875f1b64af6556bfa38e
+
+% 0 1 0 0ca07e555fc44cc20aa9c960a8e053a0
+
+@ 0 1 0 0c5b9387a76932d908079c38ea75df26
++     entry .Rect   kotak pembatas sebuah elemen atau jendela, dalam piksel CSS
+
+% 1 1 0 0a09ea2f5005ee6d0a1d95c08f749b54
+
+@ 0 3 0 0f9cd11b32ad276d0d52c4a09904973e
++           Dikembalikan oleh perintah `windowRect`, `maximize`, `minimize`, dan `fullscreen` milik
++           `WebDriver.Session` dan oleh ekstensi `rect` pada elemen, serta diterima oleh
++           `windowRect(rect)` untuk memindahkan dan mengubah ukuran jendela.
+
+% 2 1 0 08633a1f5c3fec4803bd0b01bbcd6c40
+
+% 3 1 0 15f3877c87823f8a0d7cafc413e57e2f
+
+% 4 1 0 1581b8763388f9ba0bc2a18c7ed4d294
+
+% 5 1 0 17b62b782085455b0525b3dbab0adb46
+
+% 0 1 0 0f0ff23650bd596b0dbcb0a2d6bb079e
+
+% 0 1 0 0948a3e93215c337130e82185a538e6a
+
+% 0 1 0 1a046e45dc61104e1b0a5fd8bfcd6134
+
+% 1 1 0 0c04bd29c322ff0f0f5d0f9135caca0b
+
+@ 0 8 0 0cea81a2bccccc3b04c9571cc842db5d
++       entry #x   tepi kiri, dari titik asal viewport atau layar
++       entry #y   tepi atas, dari titik asal viewport atau layar
++       entry #width   lebar, dalam piksel CSS
++       entry #height   tinggi, dalam piksel CSS
++     entry .cm   panjang dalam sentimeter, sebagai `Quantity[Metres[1]]` yang diterima halaman dan margin cetakan
++         `WebDriver.Session.cm(1.5)` adalah lima belas milimeter. Kuantitas panjang apa pun dapat
++         dipakai dalam `Page` atau `Margin` — `21.0*Centi(Metre)`, `8.5*Inch` — sehingga ini
++         hanyalah kemudahan.
++     entry .Page   ukuran kertas tempat cetakan ditata; US Letter secara default
+
+% 1 1 0 079a880c258fc248114d41fa732a7336
+
+@ 0 3 0 07d249bf8878c84c110f76da2624ce57
++           Panjang berupa `Quantity[Metres[1]]`, sehingga dapat ditulis dalam satuan apa pun, dan
++           dikirim ke driver dalam sentimeter sebagaimana diwajibkan protokol. Nilai default-nya
++           adalah milik spesifikasi itu sendiri: 21.59cm kali 27.94cm.
+
+% 2 1 0 17c1ec4a00e052ac1f75322ddabb2a63
+
+% 3 1 0 09910379a21c0397083cc9b5bfb71fd5
+
+% 0 1 0 1f5a241d45ad8a2f06701af1fb17f975
+
+% 1 1 0 1e85056f7252cbec0378ba6f4ca12f21
+
+@ 0 3 0 0b3d460c6ce7c04506cf3ee6c1a684c2
++       entry #width   lebar halaman, sebagai panjang
++       entry #height   tinggi halaman, sebagai panjang
++     entry .Margin   keempat margin halaman cetakan; masing-masing satu sentimeter secara default
+
+% 1 1 0 165fcbd8264546811816c8fccb019864
+
+@ 0 3 0 06aa9fcbeb9b615008487d1a7ef21a32
++           Panjang berupa `Quantity[Metres[1]]`, dikirim ke driver dalam sentimeter. `.uniform`
++           membuat empat margin yang sama.
++       entry .uniform   empat margin yang sama dengan panjang yang diberikan
+
+% 1 1 0 1ca9ddf99ae8d0f319ca6e1f5f440524
+
+% 2 1 0 04e1bb9d46b1445b0b05a6f557aea5ca
+
+% 0 1 0 18294c8f8712ffbf15cbebed68596caa
+
+% 1 1 0 1b5c8e75968a85f015eaed34525d565a
+
+@ 0 7 0 0f2237ba2ad65b671379820db56c18b1
++       entry #top   margin atas
++       entry #bottom   margin bawah
++       entry #left   margin kiri
++       entry #right   margin kanan
++     entry .Orientation   apakah halaman dicetak `Portrait` atau `Landscape`
++       entry #name   orientasi sebagaimana protokol mengejanya: `portrait` atau `landscape`
++     entry .Print   opsi yang diterima `WebDriver.Session#printPage`: orientasi, skala, kertas, margin, halaman
+
+% 1 1 0 1f62a6e433e2f6620e393ef1ab71209c
+
+@ 0 4 0 1dfad21399f731e80f11567bb2405719
++           Setiap field memiliki nilai default spesifikasi: `Portrait`, skala `1.0`, tanpa grafik
++           latar belakang, `Page` US Letter, `Margin` satu sentimeter, diperkecil agar muat, dan
++           semua halaman. `pageRanges` adalah bentuk tekstual milik protokol itu sendiri, seperti
++           `List(t"1-3", t"5")`, karena rentang di sana boleh terbuka ujungnya.
+
+% 2 1 0 139be46c39cf4e301999a565c040d351
+
+% 3 1 0 1ed840cd9afb53391a124a5b18af564b
+
+% 4 1 0 0cf357c0777f2767049b23fdc41eefef
+
+% 0 1 0 017360e941375dd80ff3d29b79883100
+
+% 2 1 0 1510c277d9fe6df01e981aab15dddeba
+
+% 3 1 0 0ed6fff562beb6971568841f6a57defd
+
+% 0 1 0 0cd4aa0a13026cca10a457077fe5f2cb
+
+% 0 1 0 071248c8298740a303333c875d521121
+
+% 0 1 0 1b0e8bb0a74248580de4c5f5ef66ac83
+
+% 1 1 0 0a575a4b8d09ed9b017d00d3a099b1db
+
+@ 0 8 0 032821cee9d6c9ce05898a866fdbacc8
++       entry #orientation   `Portrait` atau `Landscape`
++       entry #scale   faktor skala, dari 0.1 hingga 2.0; `1.0` secara default
++       entry #background   apakah warna dan gambar latar belakang ikut dicetak; `false` secara default
++       entry #page   ukuran kertas, sebagai `WebDriver.Session.Page`
++       entry #margin   margin, sebagai `WebDriver.Session.Margin`
++       entry #shrinkToFit   apakah konten diperkecil agar muat selebar halaman; `true` secara default
++       entry #pageRanges   halaman yang dicetak, sebagai teks seperti `1-3` atau `5`; semua halaman bila kosong
++     entry .Timeouts   tiga timeout yang disimpan sebuah sesi, dalam milidetik
+
+% 1 1 0 133a92f5975c224308b2d2201dd2d981
+
+@ 0 4 0 11894181b8c3750407708d5e638f5fd4
++           `implicit` adalah berapa lama perintah pencarian mencoba ulang sebelum melaporkan
++           `NoSuchElement`, dan merupakan cara skrip menunggu halaman stabil tanpa tidur;
++           `pageLoad` membatasi navigasi dan `script` membatasi `WebDriver.Session#execute` dan
++           `WebDriver.Session#executeAsync`. Field yang `Unset` dibiarkan sebagaimana diatur driver.
+
+% 2 1 0 1d5fda7d318793a106ccaa2f82156cf5
+
+% 3 1 0 083e0c960f70e03d0f7c8d3193a3afa2
+
+% 4 1 0 0891427e32cc3dd7089f25ad5ae2207b
+
+% 5 1 0 05d3c54a8d9d8e7b0873f2bfaa2f970b
+
+% 6 1 0 19ad628264a0f26a09a15b45940f90c0
+
+% 0 1 0 050105380e470147037b626914882c3e
+
+% 0 1 0 0c0af9414306a65d12912899c2631a54
+
+% 1 1 0 031a0ea4813ed7261da528d001e83f06
+
+@ 0 6 0 16cefc09e6579dd4006e3b7ddb695e62
++           Timeout implisit mencakup perintah pencarian dan tidak ada yang lain: tombol yang menjadi
++           aktif atau teks judul yang berubah ditunggu dengan `WebDriver.Session#awaitUntil`.
++       entry #implicit   berapa lama pencarian mencoba ulang sebelum menyerah, atau `Unset` untuk membiarkannya apa adanya
++       entry #pageLoad   berapa lama navigasi boleh berlangsung, atau `Unset` untuk membiarkannya apa adanya
++       entry #script   berapa lama skrip boleh berjalan, atau `Unset` untuk membiarkannya apa adanya
++     entry .Action   satu langkah dari urutan input keyboard atau pointer, untuk `WebDriver.Session#perform`
+
+% 1 1 0 1738a2c00e045cac15a88de00cfc0f53
+
+@ 0 4 0 0d3a0c903e53e33418ac7e5ad713e40a
++           Endpoint `/actions` W3C adalah satu-satunya cara untuk mengirim modifier, chord, hover,
++           atau drag, dan `Action` adalah satu langkah darinya: tombol ditekan atau dilepas, jeda,
++           tombol pointer ditekan atau dilepas, atau gerakan pointer. Sebuah list langkah dijalankan
++           terhadap satu sumber input, yaitu `WebDriver.Session.Action.Source`.
+
+% 2 1 0 10c116a4a74b3840068f3c42767e10a4
+
+% 3 1 0 061f1de970a6689b0eb007776000e9da
+
+% 4 1 0 0315712a1413343a047c30e1fbb2c5af
+
+% 0 1 0 110eef0dd2587103140bb2233ab3fa17
+
+% 2 1 0 1c2030c3232e80600b8806c2c053fc91
+
+% 3 1 0 1237175569cf8e7618ca587b5b9e25c7
+
+% 0 1 0 1add21a3c6b5671e0d998231e61694e9
+
+% 0 1 0 1bfdbf41bb76347415eaa19d418986d8
+
+% 0 1 0 0d2f95c18e96e17f04ccc536af114b33
+
+% 0 1 0 0e1ed13bb4437bf112ff1cede04e58b7
+
+% 1 1 0 0b835eab80d0aa05054638ecdbf3e875
+
+@ 0 4 0 13fc056888277f161db5d4066da95a53
++           Entri teks biasa ke dalam field lebih sederhana dan lebih cepat dengan ekstensi `value`
++           pada elemen, dan tekanan tombol paling sederhana dengan `WebDriver.Session#press`, yang
++           membangun langkah-langkahnya dengan `.steps`.
++       entry .Source   sumber input yang digerakkan sebuah urutan aksi: `Key` atau `Pointer`
+
+% 1 1 0 0e8098eda548a1c216700ccf992b8a2e
+
+@ 0 14 0 0e02a55f538edb3c196284e41b4a0768
++             Satu panggilan `perform` menggerakkan satu sumber. Sumber "none" juga ada dalam
++             spesifikasi, tetapi ia hanya dapat berjeda, yang juga dapat dilakukan kedua sumber
++             ini; dua sumber yang berjalan serempak membutuhkan JSON rakitan yang diberikan ke
++             `WebDriver.Session#actions`.
++         entry #id   id sumber dalam urutan: `keyboard` atau `pointer`
++         entry #kind   tipe sumber: `key` atau `pointer`
++       entry .LeftButton   tombol kiri mouse, `0`, sebagaimana spesifikasi menomori tombol
++       entry .MiddleButton   tombol tengah mouse, `1` dalam penomoran DOM
++       entry .RightButton   tombol kanan mouse, `2` dalam penomoran DOM, bukan `1` seperti yang mungkin diduga
++       entry .codepoint   karakter yang diketik sebuah `Keypress`, atau codepoint penggunaan-pribadi untuk tombol bernama
++           Tombol karakter adalah karakter itu sendiri; `Enter`, `Tab`, `Backspace`, `Escape`,
++           tombol panah, `Home`, `End`, `PageUp`, `PageDown`, `Insert`, `Delete`, dan `F1` hingga
++           `F12` adalah codepoint yang ditetapkan spesifikasi untuknya di area penggunaan pribadi
++           Unicode, mulai dari U+E000. Modifier yang berdiri sendiri, tombol fungsi di luar 1
++           hingga 12, atau escape sequence terminal adalah `Unset`.
++       entry .steps   sebuah `Keypress` sebagai aksi-aksi tombol yang menghasilkannya, dengan modifier ditahan di sekelilingnya
+
+% 1 1 0 0071a5ccab02a992088be0ddc7585a04
+
+@ 0 3 0 174d8aadf35fcf5e129db7b4cc318794
++             Tekanan tombol bermodifier menjadi modifier-nya ditekan, tekanan tombol di dalamnya
++             diketuk, lalu modifier dilepas, bersarang hingga kedalaman berapa pun, karena protokol
++             tidak memiliki perintah untuk "ketik ini sambil menahan control". Tekanan tombol yang
++             tidak memiliki padanan di peramban sama sekali tidak menjadi langkah.
+
+% 0 1 0 17e783c4bd3cb224175227ce43b79ad6
+
+% 1 1 0 1745a1123e19efec07fdf7ab02417a61
+
+@ 0 1 0 060260145c9b7b2a0eaed23c3971e5ca
++               label Tombol bernama
+
+% 1 1 0 10a3dab65d3c6b370e8986db380eaa8e
+
+% 0 1 0 0611c1647660a2a6167994d917dbdd22
+
+% 0 1 0 13d1d2bf743c1896182158bea15a292c
+
+% 1 1 0 019d0195ee44f0df1a406e0555e7819e
+
+@ 0 1 0 09a83cc658dfeba41c043960ad52ff9d
++               label Dengan Control ditahan
+
+% 1 1 0 110949f84ced48cc00e23ce4e400970a
+
+% 0 1 0 014db0ad76fadd5500ae892dbc8d8dca
+
+% 0 1 0 101050d2d43c5a42151f4f5d18614685
+
+% 1 1 0 1fe6e4f88c787faf08528046de95b213
+
+@ 0 1 0 1e21b51c6701571b15a55e7f1bd8b053
++               label Dengan Control dan Shift ditahan
+
+% 1 1 0 0f300c7d03cf79160df6738b875021bc
+
+% 0 1 0 1b5365f0423930540d25190b90b97a9a
+
+% 0 1 0 0ea4e9d50a4eaa8b13298ea10005b489
+
+% 0 1 0 04359be001a2f6db06dd6a2779db54e3
+
+% 0 1 0 1770f2a480f8390e043db7cf9df77021
+
+% 0 1 0 0886f09d22a849f8174ec96cea203f24
+
+@ 0 34 0 18db5dca9ba0b64f1c3b463d4defd8cc
++       entry .encodable   mengodekan aksi sebagai JSON spesifikasi, seperti `{"type":"keyDown","value":"a"}`
++           Ditulis secara manual, karena diskriminatornya adalah field `type` dengan nilai
++           camel-case dan setiap varian membawa kuncinya sendiri; `PointerMove` tanpa titik asal
++           relatif terhadap `viewport`.
++       entry .KeyDown   menekan tombol, menurut karakter atau codepoint yang diketiknya
++         entry #value   tombolnya, sebagai karakter atau codepoint penggunaan-pribadi dari `WebDriver.Session.Action.codepoint`
++       entry .KeyUp   melepas tombol, menurut karakter atau codepoint yang diketiknya
++         entry #value   tombolnya, sebagai karakter atau codepoint penggunaan-pribadi dari `WebDriver.Session.Action.codepoint`
++       entry .Pause   menunggu selama sejumlah milidetik sebelum langkah berikutnya
++         entry #duration   jeda, dalam milidetik
++       entry .PointerDown   menekan tombol pointer; tombol kiri secara default
++         entry #button   tombolnya, dinomori seperti DOM: `0` kiri, `1` tengah, `2` kanan
++       entry .PointerUp   melepas tombol pointer; tombol kiri secara default
++         entry #button   tombolnya, dinomori seperti DOM: `0` kiri, `1` tengah, `2` kanan
++       entry .PointerMove   menggerakkan pointer, relatif terhadap viewport atau terhadap pusat sebuah elemen
++         entry #x   offset horizontal, dalam piksel CSS
++         entry #y   offset vertikal, dalam piksel CSS
++         entry #duration   berapa lama gerakan berlangsung, dalam milidetik; `100` secara default
++         entry #origin   elemen yang pusatnya menjadi acuan offset, atau `Unset` untuk viewport
++     entry #sessionId   id yang diberikan driver kepada sesi ini saat dibuat
++     entry #capabilities   apa yang disetujui driver, yang dapat berbeda dari apa yang diminta
++         Objek kapabilitas hasil negosiasi dari balasan driver atas `POST /session`: ia menamai
++         peramban dan versi yang menjawab serta menyatakan apakah perilaku opsional, seperti
++         `setWindowRect` atau `acceptInsecureCerts`, tersedia. Kunci vendor (`moz:*`, `goog:*`)
++         dibiarkan sebagai `Json`; `#browserName`, `#browserVersion`, dan `#platformName` membaca
++         kunci-kunci yang umum.
++     entry #browserName   nama peramban yang menjawab, dari kapabilitas hasil negosiasi
++     entry #browserVersion   versi peramban yang menjawab, atau `Unset` bila driver tidak menyebutkannya
++     entry #platformName   sistem operasi tempat peramban berjalan, atau `Unset` bila driver tidak menyebutkannya
++     entry #navigateTo   memuat URL di jendela saat ini, dan menunggu hingga selesai dimuat
++         Menerima `HttpUrl`, seperti hasil `url"https://…"`, atau tipe URL apa pun yang
++         `Abstractable across Urls to Text`. Overload untuk `HttpUrl` ada karena hasil interpolator
++         memiliki tipe singleton `Url["https"]`, yang akan ditolak oleh bentuk generik yang
++         dideklarasikan untuk `Url["http" | "https"]`.
+
+% 2 1 0 04b7112f29987b59056b8f5949c03318
+
+% 3 1 0 12e68a88926921120cb475c882bea24e
+
+% 4 1 0 11d26e5e691b04191a209bd73128c41c
+
+% 5 1 0 150ab01fe746374e1bd5ff044ba90c59
+
+% 6 1 0 0e72c4acbbecb7ac01032c6c9783302a
+
+% 7 1 0 0e265cd0b05108c503bf968e26dc8ec8
+
+% 0 1 0 0990e01b944660ee0940d9052533a679
+
+% 1 1 0 16addebd2d85bbf91976c26ff69ca169
+
+@ 0 21 0 1b3bf92d024176a4157ad7498abb2f53
++     entry #url   URL jendela saat ini, sebagai tipe URL pilihan pemanggil
++         `browser.url[HttpUrl]()`, atau tipe apa pun yang `Instantiable across Urls from Text`.
++     entry #back   mundur satu halaman dalam riwayat jendela saat ini
++     entry #forward   maju satu halaman dalam riwayat jendela saat ini
++     entry #refresh   memuat ulang halaman saat ini
++     entry #title   judul halaman saat ini
++     entry #source   markup halaman saat ini, sebagaimana peramban menserialisasi DOM-nya
++         DOM sebagaimana keadaannya sekarang, diserialisasi, bukan byte yang dikirim server: apa
++         pun yang telah diubah oleh skrip halaman ikut disertakan.
++     entry #screenshotData   PNG dari viewport saat ini, atau dari satu elemen, sebagai byte mentah
++         `screenshotData()` menangkap viewport dan `screenshotData(element)` satu elemen. Byte-nya
++         adalah yang dikirim driver, didekode dari Base64. Ekstensi `screenshot` dalam komponen
++         `tarantula.image` mendekodenya lebih lanjut, menjadi `Raster in Png`.
++     entry #window   handle jendela atau tab saat ini
++     entry #windows   handle setiap jendela dan tab yang terbuka, tanpa urutan tertentu
++     entry #closeWindow   menutup jendela saat ini, dan mengembalikan handle jendela-jendela yang tersisa
++         Perintah tidak menuju jendela mana pun sampai `#switchTo` memilih jendela lain; menutup
++         jendela terakhir mengakhiri sesi peramban sejauh menyangkut driver.
++     entry #switchTo   menjadikan jendela atau tab lain, menurut handle-nya, sebagai target setiap perintah
++         Hanya jendela saat ini yang menanggapi perintah, sehingga handle dari `#newWindow` atau
++         `#windows` diberikan ke sini sebelum jendela itu dapat dipakai.
+
+% 2 1 0 08d0d3b17bffda000790a8d834d83546
+
+% 3 1 0 0305c37c4c493aee1be90d05fdfead3f
+
+% 4 1 0 19639491cbbf78bd0b5564eafb534ff8
+
+% 5 1 0 1613db3b7ec6ce8b0be822b68bdab811
+
+% 6 1 0 1dfca410de76f2260b719ed7504b499e
+
+% 0 1 0 0e617a0fb5cb0b6804db94b9fa9029d4
+
+% 0 1 0 0c8af247c46e5c86105a1add7d21b582
+
+% 0 1 0 0f06ab0406714996188947d611667009
+
+% 1 1 0 0f61f530d926c67907f925cd3156c5db
+
+% 0 1 0 061a8449fc12c1ce1b95ecd1fbb833fb
+
+% 0 1 0 1d5e18186d29465e13505c9bf14d1cdf
+
+% 1 1 0 1dac21afe45b5de8090603b22d16016c
+
+@ 0 15 0 118c3207dc873e6f15cf072b1b0262c6
++     entry #newWindow   membuka tab baru, atau jendela baru, dan mengembalikan handle-nya tanpa berpindah ke sana
++         `newWindow()` membuka tab dan `newWindow(tab = false)` membuka jendela. Sesuai
++         spesifikasi, jendela saat ini dibiarkan di tempatnya: berikan handle-nya ke `#switchTo`
++         untuk memakainya.
++     entry #windowRect   posisi dan ukuran jendela saat ini, atau memindahkan dan mengubah ukurannya
++         `windowRect()` membaca `WebDriver.Session.Rect` jendela; `windowRect(rect)` meminta yang
++         baru, yang mungkin tidak dikabulkan sepenuhnya oleh window manager, dan yang mungkin
++         diabaikan oleh peramban headless.
++     entry #maximize   memaksimalkan jendela saat ini, dan mengembalikan geometri yang sebenarnya diambil
++     entry #minimize   meminimalkan jendela saat ini, dan mengembalikan geometri yang sebenarnya diambil
++     entry #fullscreen   menjadikan jendela saat ini layar penuh, dan mengembalikan geometri yang sebenarnya diambil
++     entry #frame   memasuki sebuah frame, menurut elemennya atau indeksnya, sebagai target setiap perintah
++         Perintah mengalamatkan konteks penjelajahan saat ini, sehingga memasuki frame adalah
++         perubahan mode, bukan argumen untuk setiap perintah. `#parentFrame` keluar satu tingkat,
++         dan `#topFrame` kembali ke dokumen tingkat atas dari kedalaman berapa pun. Frame yang
++         tidak ada memunculkan `WebDriver.Error` dengan alasan `NoSuchFrame`.
+
+% 2 1 0 0f530068a53a4c1901db0174f22e4747
+
+% 3 1 0 1d21e3b513d5d3ed04c9808224de2b15
+
+% 4 1 0 10083954f5cad0d01bf5505bc304d602
+
+% 5 1 0 0a98c00371e53ebb159ef2d7d342b27e
+
+% 6 1 0 1ab360243dbd9d351069c0ef55999779
+
+% 0 1 0 1f8e5c9640e203b10f2bd41d77f8757c
+
+% 0 1 0 1247269ec5990d121c6760ffdc6d4a15
+
+% 0 1 0 09662b3bad2c8e501fa58852258030f2
+
+% 1 1 0 1d3475ea931c957b112e238402c7071e
+
+@ 0 28 0 16507dc4f479f72002223200727566e4
++     entry #parentFrame   meninggalkan frame saat ini menuju frame yang memuatnya
++     entry #topFrame   kembali ke dokumen tingkat atas dari frame pada kedalaman berapa pun
++         Mengirim id frame `null` yang eksplisit, yang dibedakan protokol dari id yang tidak ada.
++     entry #acceptAlert   menerima alert, confirm, atau prompt yang terbuka, seperti mengklik tombol OK-nya
++         Selama sebuah prompt terbuka, setiap perintah lain gagal dengan `WebDriver.Error`
++         beralasan `UnexpectedAlertOpen`, yang `WebDriver.Error#data`-nya membawa teks prompt;
++         bila tidak ada prompt yang terbuka, ini memunculkan `NoSuchAlert`.
++     entry #dismissAlert   menutup alert, confirm, atau prompt yang terbuka, seperti tombol Cancel-nya
++     entry #alertText   pesan prompt yang terbuka, atau mengetikkan jawaban ke dalamnya
++         `alertText()` membaca pesan alert, confirm, atau prompt yang terbuka; `alertText(text)`
++         mengetik ke dalam `prompt` sebelum `#acceptAlert` mengirimkannya.
++     entry #timeouts   timeout sesi, atau mengaturnya
++         `timeouts()` membaca `WebDriver.Session.Timeouts` yang berlaku; `timeouts(timeouts)`
++         mengatur yang bukan `Unset`, dan membiarkan sisanya seperti semula.
++     entry #cookies   setiap cookie yang terlihat oleh halaman saat ini
++         Masing-masing berupa `Cookie.Value` milik telekinesis, yang field-field-nya adalah nama
++         yang dipakai protokol. Ia tidak memiliki `sameSite`, sehingga atribut itu tidak dibaca
++         maupun diatur.
++     entry #cookie   cookie dengan nama yang diberikan yang terlihat oleh halaman saat ini
++         Memunculkan `WebDriver.Error` dengan alasan `NoSuchCookie` bila tidak ada.
++     entry #addCookie   memasang cookie pada domain halaman saat ini
++         Menerima `Cookie.Value`. Cookie untuk domain lain memunculkan `WebDriver.Error` dengan
++         alasan `InvalidCookieDomain`, sehingga navigasilah ke domain itu terlebih dahulu. Cookie
++         yang membutuhkan atribut `sameSite` dapat dipasang dengan `#execute` sebagai gantinya.
++     entry #deleteCookie   menghapus cookie dengan nama yang diberikan
++     entry #deleteCookies   menghapus setiap cookie yang terlihat oleh halaman saat ini
++     entry #perform   menjalankan urutan `WebDriver.Session.Action` pada satu sumber input
++         Mengirim langkah-langkah sebagai satu urutan ke endpoint `/actions`, pada sumber keyboard
++         atau pointer. Tombol dan tombol mouse yang dibiarkan tertahan tetap tertahan sampai
++         `#releaseActions`.
+
+% 2 1 0 10e203573dbef0c40f5aaa9f428ae8ae
+
+% 3 1 0 055a838ca19c78f10f06e9bdf8815e14
+
+% 4 1 0 03d73e22e990aad403b07d946ceefdf0
+
+% 0 1 0 1af20e7383fc818f0b91c08d2e608108
+
+% 2 1 0 0f9c560f8f4e83b11e9c5de26197df5a
+
+% 3 1 0 13ea9945dc42538603d469033847369b
+
+% 0 1 0 1800c6d5ac1813130e5ba6a4b92c18bf
+
+% 0 1 0 01d4cab10cc394350085fa0a23da544a
+
+% 0 1 0 173b62f8621adef111c2a56441199517
+
+% 1 1 0 05fcf96238f00be709f4a33f852d7c59
+
+@ 0 9 0 19c351136643020a13e8764207146ad1
++     entry #actions   mengirim payload `/actions` yang sudah dirakit, untuk sumber-sumber yang bergerak serempak
++         Pintu darurat di bawah `#perform`, untuk chord yang jarang terjadi lintas keyboard dan
++         pointer: `Json` dikirim sebagai body permintaan, `{"actions": […]}`, tanpa diubah.
++     entry #press   mengetik urutan tekanan tombol, dengan modifier ditahan di sekelilingnya
++         Setiap `Keypress` — karakter, tombol bernama seperti `Keypress.Enter` atau
++         `Keypress.FunctionKey(3)`, atau tekanan tombol yang dibungkus `Ctrl`, `Shift`, `Alt`,
++         atau `Meta` — menjadi aksi-aksi tombol dari `WebDriver.Session.Action.steps`, yang
++         semuanya dijalankan pada sumber keyboard dalam satu permintaan. Mengisi field dengan
++         teks biasa lebih baik dilakukan dengan ekstensi `value` pada elemen: satu permintaan
++         alih-alih beberapa aksi per karakter.
+
+% 2 1 0 03fe683268a8e43c02989dbfc490bdf9
+
+% 3 1 0 07a5f40e67bc88e1177d5fdac72cf3ee
+
+% 4 1 0 1e796425b205000015c4e822f36a9fb2
+
+% 5 1 0 1a16ca391b339acf187e3a319701d70e
+
+% 6 1 0 0fb6781ee1a4fbc41f9d074ab760004a
+
+% 0 1 0 1a567eaebd33c0e51b3ea30a5949c86f
+
+% 0 1 0 13414d853295eaa90cb81181be17d36e
+
+% 1 1 0 0b69177196ad3ba70b4c54b1ecdc5903
+
+@ 0 12 0 1c7489b6b6fb64b40f5a317e572f3490
++     entry #releaseActions   melepas setiap tombol dan tombol mouse yang dibiarkan tertahan, dan membersihkan keadaan input
++     entry #printPage   halaman saat ini dicetak sebagai PDF, dalam byte mentah
++         Menerima opsi `WebDriver.Session.Print`, atau nilai default spesifikasi bila tidak ada
++         yang diberikan. Inilah hasil cetakan halaman, bukan apa yang ditampilkan:
++         `#screenshotData` menangkap yang itu. Tidak setiap driver mengimplementasikannya —
++         Safari tidak — dan driver yang tidak mengimplementasikannya memunculkan `WebDriver.Error`
++         dengan alasan `UnknownCommand` atau `UnsupportedOperation`.
++     entry #execute   menjalankan body fungsi JavaScript di halaman dan mengembalikan hasilnya sebagai `Json`
++         Pintu darurat untuk apa pun yang tidak dimodelkan protokol. Skripnya adalah body fungsi,
++         sehingga memakai `return`, dan argumennya adalah `arguments[0]`, `arguments[1]`, dan
++         seterusnya: `WebDriver.Element` yang diberikan sebagai `element.in[Json]` tiba sebagai
++         node DOM-nya yang hidup, dan elemen yang dikembalikan kembali dalam bentuk transmisi.
++         Skrip yang melempar eksepsi memunculkan `WebDriver.Error` dengan alasan
++         `JavascriptError`.
+
+% 2 1 0 082e5c2ffd1d324110d38141793f8aa7
+
+% 3 1 0 1ecd383b4087730607a51ab885e87cd9
+
+% 4 1 0 196448b43e8a12ef0a7de9e8392f45e5
+
+% 5 1 0 034e0f1585fbdd360c041fafe1422474
+
+% 6 1 0 1eabb28706f913841eeabed91a68e831
+
+% 0 1 0 1a7c57efde7b30b80fec863fdb176cd9
+
+% 0 1 0 0f01ae1311bd2e171b44c2e3ffea5a66
+
+% 1 1 0 0b596cf1ed71f4ba0121b465f645ed8f
+
+@ 0 11 0 06204627e59565270f2d1bf3643dd5ea
++     entry #executeAsync   menjalankan JavaScript asinkron, dan mengembalikan nilai yang diberikannya ke callback-nya
++         Seperti `#execute`, tetapi skrip diberi callback sebagai argumen terakhirnya dan perintah
++         selesai ketika skrip memanggilnya; skrip yang tidak memanggilnya dalam timeout `script`
++         memunculkan `WebDriver.Error` dengan alasan `ScriptTimeout`.
++     entry #element   satu elemen yang cocok dengan sebuah locator, pada cakupan halaman atau di bawah sebuah elemen atau shadow root
++         `browser.element(H1)` meminta driver memberikan kecocokan pertama untuk locator
++         `Focusable` apa pun: tag HTML, list kelas `cls"…"`, `Name[DomId]`, `SelectorList`,
++         `XPath`, atau `Text` sebagai teks tautan. Bila tidak ada yang cocok, `WebDriver.Error`
++         dengan alasan `NoSuchElement` dimunculkan, setelah timeout implisit sesi. Bentuk yang
++         menerima `WebDriver.Element` atau `WebDriver.ShadowRoot` mencari di bawahnya, dan
++         biasanya ditulis melalui ekstensi `element`: `menu.element(Li)`.
+
+% 2 1 0 0e518c0f10ac91dc1f8dcb42b134ab25
+
+% 3 1 0 0c6ab1d144eb15361232c80f63b8c58b
+
+% 4 1 0 0a91e5e73444beec17bbd2c737fcefc7
+
+% 5 1 0 15e6ac16d50b62ed033d8ae48f446ba2
+
+% 6 1 0 01495440d730147103391db13461db64
+
+% 0 1 0 1a19e8296eed8f93182828a84905eb72
+
+% 0 1 0 13de9e9731e3a96e1825838968be0184
+
+% 1 1 0 16dfb264f382b6d31b2dc44c2abbd94e
+
+@ 0 15 0 1a3ee3abc726386b10aa3e950b3b2e26
++     entry #elements   setiap elemen yang cocok dengan sebuah locator, pada cakupan halaman atau di bawah sebuah elemen atau shadow root
++         Seperti `#element`, tetapi mengembalikan setiap kecocokan menurut urutan dokumen, dan list
++         kosong alih-alih galat bila tidak ada. `browser \ Li` sama dengan ini pada cakupan
++         halaman.
++     entry #\   setiap elemen yang cocok dengan sebuah locator pada cakupan halaman, sebagai `browser \ Li`
++         `#elements` dengan nama lain. Pemilihan memakai `\` alih-alih `/`, karena `/` generik
++         milik symbolism, yang diekspor `soundness`, mengklaim nama itu untuk setiap receiver. Pada
++         hasilnya, `\` kembali memilih di bawah setiap elemen yang ditemukan: `browser \ Ul \ Li`.
++     entry #activeElement   elemen yang memiliki fokus
++     entry #awaitElements   setiap kecocokan untuk sebuah locator, ditanyai berulang sampai ada setidaknya satu
++         Protokol tidak memiliki perintah tunggu selain timeout implisit untuk pencarian, sehingga
++         ini menanyai `POST /elements` berulang kali di bawah `Tenacity` yang ada dalam cakupan,
++         yang merupakan jadwal pilihan pemanggil, dan memunculkan `Tenacity.Error` ketika kebijakan
++         itu menyerah. Ia juga membutuhkan `Monitor`. Ia sengaja menanyai endpoint jamak: endpoint
++         itu melaporkan ketidakhadiran sebagai list kosong, sedangkan endpoint tunggal memunculkan
++         galat yang, karena diarahkan ke taktik milik sesi sendiri, tidak dapat ditangkap di sini
++         untuk menggerakkan percobaan ulang.
+
+% 2 1 0 13eef65e8b3407261ba11f550e25f18b
+
+% 3 1 0 0f9c2400c1a89a130e9dbe2416e421bb
+
+% 4 1 0 067aae7bbc686f1a05bfe75d2a609458
+
+% 5 1 0 08cd7aefe2a79bde1d1eabbf22b42418
+
+% 7 1 0 0fd75f3b4e0f996910c7c1ba6b1e5c4d
+
+% 8 1 0 1a4067525ecd0fc905c6e71d90f01102
+
+% 0 1 0 0b4c89af7bce30481890400fe4b38e9e
+
+% 1 1 0 1555b2c1ee6699f51773feb98dd543aa
+
+@ 0 7 0 01879198dd8a6faa1cfcc75d0c207ff6
++     entry #awaitElement   kecocokan pertama untuk sebuah locator, ditanyai berulang sampai ada
++         Seperti `#awaitElements`, dengan mengembalikan elemen pertama yang ditemukan; membutuhkan
++         `Tenacity`, `Monitor`, dan `Tactic[Tenacity.Error]`.
++     entry #awaitUntil   menanyai sebuah kondisi berulang kali di bawah `Tenacity` yang ada dalam cakupan sampai kondisi itu terpenuhi
++         Penantian umum, untuk apa pun yang dapat dievaluasi pemanggil tanpa memunculkan galat:
++         judul, jumlah elemen, atribut, cookie. Kondisi dievaluasi ulang pada setiap percobaan,
++         dan `Tenacity.Error` dimunculkan ketika kebijakan menyerah.
+
+% 2 1 0 1f6aa92520d79dfa189a16a999ef7de3
+
+% 3 1 0 1042b9311de5599c0e953a6910c0bbf7
+
+% 4 1 0 020e96ac6d91a11c1d59ff477491096d
+
+% 5 1 0 16f561229983049e1d5ec8e9e8d6afc5
+
+% 7 1 0 09303e875f6f9ee919d0950b857071f6
+
+% 8 1 0 14d87c35847b100914314435d835e958
+
+% 0 1 0 00323f5ee9446eac0f0fed255fd96b91
+
+% 0 1 0 1c3a641e6e3c560c094a7e9006f3495b
+
+% 1 1 0 1e0d1fb1745cf7180c5c4547d339246c
+
+@ 0 29 0 0dc5210e56f2ba7d1088e95a7389d90d
++     entry #shadowRoot   shadow root terbuka yang ditampung sebuah elemen
++         Biasanya ditulis melalui ekstensi `shadowRoot` pada elemen. Shadow root yang tertutup
++         atau tidak ada memunculkan `WebDriver.Error` dengan alasan `NoSuchShadowRoot`.
++     entry #click   mengklik elemen di pusatnya, setelah menggulirnya ke dalam tampilan terlebih dahulu
++         Biasanya ditulis melalui ekstensi `click`: `button.click()`. Elemen yang tertutup elemen
++         lain memunculkan `WebDriver.Error` dengan alasan `ElementClickIntercepted`, dan elemen
++         yang tidak dapat diklik memunculkan `ElementNotInteractable`.
++     entry #clear   mengosongkan elemen yang dapat disunting, seperti input atau area teks
++     entry #value   mengetikkan teks ke dalam elemen, seperti yang dilakukan keyboard
++         Biasanya ditulis melalui ekstensi `value`: `field.value(t"search terms")`. Teks
++         ditambahkan ke apa yang sudah ada; `#clear` terlebih dahulu untuk menggantinya.
++     entry #innerText   teks elemen sebagaimana ditampilkan, menurut algoritma `innerText`
++         Apa yang dilihat pembaca, dengan teks tersembunyi dihilangkan dan jeda baris di tempat
++         yang ditentukan tata letak, alih-alih `textContent` milik DOM. Dinamai `innerText`
++         alih-alih `text`, yang sudah menjadi ekstensi dalam payung `soundness`.
++     entry #tagName   nama tag elemen, seperti `h1`
++     entry #role   peran ARIA elemen hasil komputasi, seperti `button` atau `heading`
++     entry #label   nama aksesibel elemen hasil komputasi, sebagaimana akan diumumkan pembaca layar
++     entry #enabled   apakah kontrol formulir aktif
++     entry #selected   apakah kotak centang, tombol radio, atau opsi terpilih
++     entry #attribute   atribut sebagaimana tertulis dalam markup, atau `Unset` bila elemen tidak memilikinya
++         Berbeda dari `#property` begitu skrip menyentuh node itu: atribut `value` sebuah input
++         adalah nilai saat halaman disajikan, sedangkan properti-nya adalah isi field saat ini.
++     entry #property   properti DOM yang hidup dari sebuah elemen, atau `Unset` bila tidak ada
++     entry #css   nilai hasil komputasi dari properti CSS pada elemen, seperti `color`
++     entry #rect   kotak pembatas elemen, sebagai `WebDriver.Session.Rect` dalam piksel CSS
++     entry #displayed   apakah elemen ditampilkan, menurut pemeriksaan keterlihatan dari spesifikasi
++         Spesifikasi W3C menghapus perintah `displayed` dari JSON Wire Protocol, sehingga ini
++         menjalankan `getClientRects().length > 0` milik elemen sebagai skrip, seperti yang
++         dilakukan setiap klien yang sesuai.
+
+@ 0 5 0 120c0911513e0f2b065d7df19c066080
++ entry .browser   `WebDriver.Session` yang ada dalam cakupan, sehingga perintah terbaca sebagai `browser.title()`
++     Di dalam blok `session`, handle-nya adalah nilai kontekstual; `browser` menamainya, dengan
++     capture set-nya tetap milik sesi itu sendiri, sehingga apa pun yang dikembalikannya
++     terkurung dalam blok yang sama. Ia adalah metode yang menerima sesi sebagai parameter
++     kontekstual bernama, bukan `summon`, yang akan mencetak kapabilitas baru alih-alih merujuk
++     ke kapabilitas yang dimiliki blok.
+
+% 2 1 0 07c47f44650ee6ad1fef66883ac9b76c
+
+% 3 1 0 05bcaf69e4f0c19f04da76ecca256f2b
+
+% 4 1 0 116879f4fb62d55f08bf1fb7f4fd6b22
+
+% 5 1 0 02c196a54cbf10df09e5db5687849af2
+
+% 6 1 0 07bc9e430d2b8a74155db6cecd788b1b
+
+% 7 1 0 1c5420126eed9ac31fc801d91fd98e76
+
+% 0 1 0 1e7e289bc95ae2bb1beefd334f52538b
+
+% 1 1 0 1a92ef2e485fd73a19b972be6fa04c00
+
+@ 0 3 0 023af3b21e522e191110e54531791c0b
++ entry .click   mengklik elemen di pusatnya, melalui `WebDriver.Session` yang ada dalam cakupan
++     Ekstensi pada `WebDriver.Element`, yang mendelegasikan ke `WebDriver.Session#click`. Elemen
++     yang tertutup elemen lain memunculkan `WebDriver.Error` dengan alasan
++     `ElementClickIntercepted`.
+
+% 2 1 0 0879055c577bcf7304f6f549083680ff
+
+% 3 1 0 11363a435f62c3cb01339c5d1db1ce0e
+
+% 4 1 0 1208a3c3df48a27c195b5a02f7a10b68
+
+% 5 1 0 1a604b2a108ee4b21be14efdcaab67a8
+
+% 6 1 0 1464894699b2122d18d7f172bb01b96c
+
+% 0 1 0 1917ae27646b72700aff6991dca436da
+
+% 1 1 0 1fbb70079832f71d12c93c717d3ef2d1
+
+@ 0 2 0 004b9345f9ef9e580459938bd2372ba9
++ entry .clear   mengosongkan elemen yang dapat disunting, melalui `WebDriver.Session` yang ada dalam cakupan
++     Ekstensi pada `WebDriver.Element`, yang mendelegasikan ke `WebDriver.Session#clear`.
+
+@ 0 4 0 1974223faa9b7a500dc1ef8d6f771023
++ entry .innerText   teks elemen sebagaimana ditampilkan, melalui `WebDriver.Session` yang ada dalam cakupan
++     Ekstensi pada `WebDriver.Element`: apa yang dilihat pembaca, menurut algoritma `innerText`,
++     alih-alih `textContent` milik DOM. Ia tidak dinamai `text`, karena `text` sudah menjadi
++     ekstensi dalam payung `soundness`.
+
+@ 0 2 0 1ac6479be837997311b2eaa422149ee0
++ entry .tagName   nama tag elemen, seperti `h1`, melalui `WebDriver.Session` yang ada dalam cakupan
++     Ekstensi pada `WebDriver.Element`, yang mendelegasikan ke `WebDriver.Session#tagName`.
+
+@ 0 2 0 0daa16f15ef8a3d702de670903c12693
++ entry .enabled   apakah kontrol formulir aktif, melalui `WebDriver.Session` yang ada dalam cakupan
++     Ekstensi pada `WebDriver.Element`, yang mendelegasikan ke `WebDriver.Session#enabled`.
+
+@ 0 3 0 01fb7eef921da5bd1493d5b84c5aca59
++ entry .selected   apakah kotak centang, tombol radio, atau opsi terpilih
++     Ekstensi pada `WebDriver.Element`, yang mendelegasikan ke `WebDriver.Session#selected`; ia
++     membutuhkan sesi dalam cakupan.
+
+@ 0 3 0 1901638394b8e61804b11e973f1afff8
++ entry .displayed   apakah elemen ditampilkan, melalui `WebDriver.Session` yang ada dalam cakupan
++     Ekstensi pada `WebDriver.Element`. Protokol W3C tidak memiliki perintah keterlihatan,
++     sehingga `WebDriver.Session#displayed` mengevaluasinya sebagai skrip.
+
+@ 0 2 0 015e9b31001e0d0903da1c4ce90f0d18
++ entry .role   peran ARIA elemen hasil komputasi, melalui `WebDriver.Session` yang ada dalam cakupan
++     Ekstensi pada `WebDriver.Element`, yang mendelegasikan ke `WebDriver.Session#role`.
+
+@ 0 3 0 19d26a523c8b706506a88bb7f50031d3
++ entry .label   nama aksesibel elemen hasil komputasi, melalui `WebDriver.Session` yang ada dalam cakupan
++     Ekstensi pada `WebDriver.Element`, yang mendelegasikan ke `WebDriver.Session#label`: nama
++     yang akan diumumkan pembaca layar, dari teksnya, `aria-label`-nya, atau `<label>` yang
++     terkait dengannya.
+
+@ 0 4 0 1d08303bbde164df120db14af1581832
++     Payung `soundness` juga mengekspor `label` milik wisteria, nama sebuah field atau case di
++     dalam derivasi, sehingga di bawah `import soundness.*` kedua nama itu bertabrakan dan
++     `element.label()` mungkin tidak dapat di-resolve; `browser.label(element)` mencapai
++     perintah yang sama tanpa ekstensi.
+
+@ 0 3 0 11a1d8abba392c3408b36f7dd7f64cad
++ entry .cssValue   nilai hasil komputasi dari properti CSS pada elemen, seperti `color`
++     Ekstensi pada `WebDriver.Element`, yang mendelegasikan ke `WebDriver.Session#css`; ia
++     membutuhkan sesi dalam cakupan.
+
+% 2 1 0 1354af91a6e2d3b41aa3d133ad900cc2
+
+% 3 1 0 105ce92d3292792613a5abce90dfac2e
+
+% 4 1 0 0717e730048924851e479655f1298933
+
+% 5 1 0 18c43cc7657fd4b20eb1abf8f50c45f8
+
+% 6 1 0 167635ef992f2b6902cabb34096bd614
+
+% 0 1 0 1f69de3b552f5104021066310e4953e9
+
+% 1 1 0 025c417c3e41109d168bf6325b0382ac
+
+@ 0 4 0 01b73c252c0345080b337b9d2116c34e
++ entry .shadowRoot   shadow root terbuka yang ditampung sebuah elemen, melalui `WebDriver.Session` yang ada dalam cakupan
++     Ekstensi pada `WebDriver.Element`, yang mengembalikan `WebDriver.ShadowRoot` untuk dicari
++     dengan `\` atau `element`. Root yang tertutup atau tidak ada memunculkan `WebDriver.Error`
++     dengan alasan `NoSuchShadowRoot`.
+
+@ 0 2 0 1f2679f5f4c9621c1fdcdc6ad8804b5c
++ entry .rect   kotak pembatas elemen dalam piksel CSS, melalui `WebDriver.Session` yang ada dalam cakupan
++     Ekstensi pada `WebDriver.Element`, yang mengembalikan `WebDriver.Session.Rect`.
+
+@ 0 4 0 01a1aef68056265b09d9f448b52a1265
++ entry .value   mengetikkan teks ke dalam elemen, melalui `WebDriver.Session` yang ada dalam cakupan
++     Ekstensi pada `WebDriver.Element`, yang mendelegasikan ke `WebDriver.Session#value`. Teks
++     ditambahkan ke isi field yang sudah ada, dan merupakan satu permintaan berapa pun
++     panjangnya; tombol bernama dan chord membutuhkan `WebDriver.Session#press`.
+
+% 2 1 0 0b8420ac59e5039e01e24fcd0774ccb7
+
+% 3 1 0 08d2ae041fea9dfd0610e58ac7edcbdb
+
+% 4 1 0 1354f9f251a5a4f1010d4db95834523e
+
+% 5 1 0 0f39f803123d30731e62b7f880ad8716
+
+% 6 1 0 117cbf340e2fa9ab1eec6b3a962afd2c
+
+% 0 1 0 134843b65074c1af1ecad3d29b595c43
+
+% 0 1 0 0442255b8ff7f58b0b3c976cc7009cfe
+
+% 0 1 0 0fe2647209d6af5f0a33bd95992dc192
+
+% 0 1 0 134fe6486c7a1c660c81b416d4768a94
+
+% 1 1 0 0f017719092bf5d00860c1994c1a6c9f
+
+@ 0 3 0 0124dde36c3884040b9e6a2ff6a6d0e0
++ entry .screenshotData   PNG dari satu elemen, sebagai byte mentah, melalui `WebDriver.Session` yang ada dalam cakupan
++     Ekstensi pada `WebDriver.Element`. Ekstensi `screenshot`, dalam `tarantula.image`,
++     mendekode byte yang sama menjadi `Raster in Png`.
+
+@ 0 4 0 081ec4740481478e15d64361ce899fe5
++ entry .attribute   atribut elemen sebagaimana tertulis dalam markup, atau `Unset` bila tidak ada
++     Ekstensi pada `WebDriver.Element`, yang membutuhkan sesi dalam cakupan. Ia berbeda dari
++     `property` begitu skrip menyentuh node itu: atribut `value` sebuah input adalah nilai saat
++     halaman disajikan, sedangkan properti `value`-nya adalah isi field saat ini.
+
+@ 0 2 0 1be74d2a2e652810197fe5ef0cb3bb82
++ entry .property   properti DOM yang hidup dari sebuah elemen, atau `Unset` bila tidak ada
++     Ekstensi pada `WebDriver.Element`, yang membutuhkan sesi dalam cakupan.
+
+% 2 1 0 0b14321ab5ed961b12adceaba6b99c21
+
+% 3 1 0 15052e9de51b95141be5dec00f2f78bd
+
+% 4 1 0 1af7e357d97b82710d1a0c4af25431a9
+
+% 5 1 0 0866a33306e7fa451f767e71a2c2fe1b
+
+% 6 1 0 0ddeb0468b3e15550cb6fc24fc7fbcb8
+
+% 0 1 0 0cea0ffeede83aef0b02b4aa50832888
+
+% 0 1 0 0e0d1e1cc0097ccc09c04c9f5bb8968e
+
+% 0 1 0 1f928ea03d265c3a0c8c18e9c3c1cc35
+
+% 1 1 0 1b2ff60c362a8ef2030ed6ec9684dcd8
+
+@ 0 5 0 0f2d0a50c2d05f811b865cb2f460fbbf
++ entry .element   satu elemen yang cocok dengan sebuah locator di bawah sebuah elemen atau shadow root
++     Ekstensi pada `WebDriver.Element` dan pada `WebDriver.ShadowRoot`, yang menerima locator
++     `Focusable` apa pun dan membutuhkan sesi dalam cakupan: `menu.element(Li)`. Bila tidak ada
++     yang cocok, `WebDriver.Error` dengan alasan `NoSuchElement` dimunculkan; `\` justru
++     mengembalikan setiap kecocokan, dan list kosong bila tidak ada.
+
+% 2 1 0 0165219911708ad210660c67b1cc682a
+
+% 3 1 0 12e4a058107fa883067d96a49ec097f3
+
+% 4 1 0 0b0a15401ee7989612bd2da6c64ceaab
+
+% 5 1 0 1b9bcb36b4e6a8541760d28585a27ef3
+
+% 6 1 0 15b856436a12c3980511b02df5cbe88b
+
+% 0 1 0 00916b1ebe02deb012168d7752b17d56
+
+% 0 1 0 1fc704690165685e1cc3f4c92e43e2a3
+
+% 1 1 0 17cd2d7448331c151906a65187c0705d
+
+@ 0 5 0 1e0d61bfa80408c80c57fdc5bf09c5b0
++ entry .screenshot   tangkapan layar viewport atau satu elemen, didekode sebagai `Raster in Png`
++     Ekstensi pada `WebDriver.Session` dan pada `WebDriver.Element`, dalam komponen
++     `tarantula.image`, yang menjauhkan codec citra dari otomatisasi peramban:
++     `screenshotData`, didekode oleh codec PNG milik hallucination. Tangkapan layar yang tidak
++     dapat dibaca codec akan dilempar, karena itu berarti driver mengirim sesuatu yang bukan PNG.
+
+% 2 1 0 137b066b948da42b119c9db506fb4de8
+
+% 3 1 0 1d0bb6eb741758691abc8a207573a107
+
+% 4 1 0 179a459f2cd103f208be9234ee788562
+
+% 5 1 0 0e97572254e8917616324afc76ca2869
+
+% 6 1 0 0fa8e6c724d57a250a7bdbe9e81f5812
+
+% 7 1 0 1b3e9cc9442e7e5e1031a86a872f1cd9
+
+% 0 1 0 005266ddb4c8c0f51b2c34cf201a1958
+
+% 0 1 0 13b8951ae283025203374e920ed55633
+
+% 1 1 0 1bf7e46559a177c01f6b861765cf23ae

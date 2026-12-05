@@ -1,0 +1,1047 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 112a52ea087cdd310b80e7eaa4d3fa16
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1d131d08c08d348f1b8f4c1e1abe9db2
++ info   ekspresi reguler dan glob sebagai ekstraktor pola, yang diperiksa dan diberi tipe saat kode dikompilasi
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 8 0 0df642b341fc1a20064fe8d448f10d7f
++     _Kaleidoscope_ menulis ekspresi reguler sebagai `r"…"` dan glob sebagai `g"…"`, dan
++     menjadikan masing-masing sebuah **pola**: dalam `match`, `case r"hello $name(.*)"` menguji
++     teks dan mengikat `name` ke apa yang dicocokkan grup itu. Ekspresi diurai saat kode
++     dikompilasi, sehingga tanda kurung yang tidak seimbang, repetisi `{2,1}`, atau capture yang
++     tidak diikuti grup mana pun merupakan galat kompilasi pada karakter yang bermasalah, dan
++     setiap `$name` diberi tipe dari pola yang didahuluinya: grup biasa mengikat `Text`, satu
++     kelas karakter atau shorthand (`[aeiou]`, `\d`, `.`) mengikat `Char`, grup berulang (`+`,
++     `*`, `{n,m}`) mengikat `List`, dan grup opsional (`?`) mengikat `Optional`.
+
+% 2 1 0 0740b5cd6300e49e0c5366ef3057ab08
+
+% 3 1 0 0e4dc20d534d29ca00fe68aa9123cef2
+
+% 0 1 0 0ecc4953966f81501c2b0249deb801e2
+
+% 0 1 0 1624d49cc1e714ae0a2366aec686f4b6
+
+% 0 1 0 00994f60eedb7110164110a6a2acaa1c
+
+% 0 1 0 016f85ffa75a13c91da3b2049bcee144
+
+% 0 1 0 0ef1062c04c503fb1aa44ffd85cc76df
+
+% 0 1 0 0e50104f908996870c5ebc4b32c7fb32
+
+% 1 1 0 01b1dfe3195b12d210b8469325302ad2
+
+@ 0 7 0 030b1e3963158d2e1c185ba546707495
++     Di luar pola, interpolator yang sama adalah ekspresi yang nilainya berupa `Regex`:
++     `pattern` sumbernya, posisi dan sifat setiap `Regex.Group`, serta metode-metode pencocokan
++     `matches`, `seek`, dan `search`. `Regex` adalah tipe yang dipakai Soundness di mana pun
++     ekspresi reguler dimaksudkan, dan `Text` tidak pernah dipakai untuknya, sehingga signature
++     seperti `sub(from: Regex, to: Text)` milik gossamer menyatakan argumen mana yang merupakan
++     pola. `Glob` adalah sintaks wildcard path berkas — `*` di dalam satu segmen, `**` melintasi
++     segmen, `?` untuk satu karakter, `[a-z]` dan `[!a-z]` — yang diterjemahkan menjadi ekspresi
++     reguler.
+
+@ 0 10 0 1132d1eaaeecceed1a931ce35b0cbb18
++     Regex ditandai dengan **mesin**-nya sebagai `Form` dari `Regex in JavaBaseRegex` atau
++     `Regex in Re2`, dan typeclass `Regex.Engine` untuk bentuk itu yang melakukan pencocokan.
++     Bawaannya adalah `JavaBaseRegex`, yaitu `java.util.regex` milik platform, yang
++     backtracking-nya menerima setiap konstruksi sintaksnya tetapi dapat memakan waktu
++     eksponensial pada pola dan input patologis. `Re2` adalah mesin automaton milik
++     praxinoscope, yang mencocokkan dalam waktu linear terhadap input dan menolak, pada waktu
++     kompilasi untuk sebuah literal, konstruksi yang tidak dapat dinyatakan automaton
++     (backreference, lookaround, kuantifier posesif, grup atomik). Mesin sebuah literal dipilih
++     dengan mengimpor satu given `Regex.Backend` dari paket `regexBackends` berdasarkan nama,
++     karena `import soundness.*` tidak mengimpor given; `Regex` yang dibangun pada waktu
++     eksekusi ditandai ulang dengan `Regex#re2`.
+
+% 2 1 0 107657fa7ea419f70eea47d445488840
+
+% 3 1 0 0600603c594f8095077d640f15c12a59
+
+% 0 1 0 141f233fcd26b6930e8e815f40388dc8
+
+% 0 1 0 0a0cbbca0af04b0401bd4aa835fef718
+
+% 0 1 0 1d71470c2cb9668600fa91557473a800
+
+% 0 1 0 02a8c43d509152ba05146947c6ea97fa
+
+% 1 1 0 1324f687c62ca2c1082c91617b7cfdbe
+
+@ 0 7 0 1f27503bf5bf59540fc9196ca3d03301
++     Pustaka ini adalah satu set sumber, `kaleidoscope.core`, yang dikompilasi untuk JVM,
++     Scala.js, dan Scala Native, dengan memakai `java.util.regex` atau emulasinya di platform
++     itu. Pencocokan berkeadaan — `extract` milik gossamer, yang menelusuri kecocokan-kecocokan
++     berurutan dalam sebuah teks — menggerakkan ekstraktor melalui `Scanner`, kursor mutabel yang
++     dipegang secara eksklusif. Semuanya diekspor ke payung `soundness`, dan `regexBackends`
++     bergabung dengan paket payung yang sama namanya, sehingga program menulis
++     `import soundness.*` lalu, bila menginginkan mesin berwaktu linear,
++     `import regexBackends.re2`.
+
+% 0 1 0 06ff01176f41801e04d884f364d24005
+
+% 0 1 0 06b6530622ebb8fa156ad426515811ca
+
+% 0 1 0 18d696af2e36d6691597594330848341
+
+% 0 1 0 18d696af2e36d65e1597594330848336
+
+% 0 1 0 1d6f5ed891f1ceca1083ed4c7ae25a4e
+
+% 0 1 0 0943afc710b4907404c244469294b459
+
+@ 0 6 0 16d446ccced6db4814645da640a92789
++ entry .r   interpolator `r"…"`: ekspresi reguler sebagai pola, atau sebagai nilai `Regex`
++     `r"…"` adalah ekstensi transparent inline pada `StringContext` yang mengurai ekspresi
++     reguler saat kode dikompilasi. Dalam sebuah `case`, ia adalah ekstraktor: pola harus cocok
++     dengan seluruh teks (melalui given `Scanner` dalam cakupan; lihat `Scanner`), dan setiap
++     `$name` mengikat grup penangkap yang ditulis tepat setelahnya. Pada posisi ekspresi, ia
++     adalah `Regex in JavaBaseRegex`, atau `Regex in Re2` bila `regexBackends.re2` diimpor.
+
+@ 0 3 0 1d841400ec8ef4fd109a30170d7632ff
++     Sebuah `$name` harus berada tepat sebelum grup, kelas karakter, `.`, atau salah satu
++     shorthand `\d`, `\D`, `\w`, `\W`, `\s`, `\S`; tipe binding-nya mengikuti apa yang
++     didahuluinya dan kuantifier sesudahnya.
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 1 1 0 0a47f914ed53260906bd03717b3d64ff
+
+@ 0 1 0 16ec39b953935e6106bdbd3e4f23b815
++       label Pola literal, cocok atau tidak
+
+% 1 1 0 1ffba79aaa398f35044fe2440510b662
+
+% 2 1 0 097fafc6c642375f1d7f530aebd79bfd
+
+% 0 1 0 050ffdbbab250cb8071fb5a205f3fe4c
+
+% 0 1 0 136a45ae3c4991b813c41d691fc19574
+
+% 0 1 0 0e34962ae847be3d1664017d8985d145
+
+% 1 1 0 142046773d9b5aa21f6bf8c2c9159d08
+
+@ 0 1 0 0a04c0e6ef54785d0bb777360aa45bfa
++       label Shorthand yang diikat ke `digit`: sebuah `Char`
+
+% 1 1 0 1e9ece328abe8587039951a2b4a16884
+
+% 2 1 0 0bfc8264aa42dc710d4709179b6a6803
+
+% 0 1 0 0580bebc650468560e9c45eb3a3ec3f5
+
+% 0 1 0 047c2548818acf5816cb11108be8db15
+
+% 0 1 0 195aa2afc5ce1b270e98a0811a527669
+
+% 1 1 0 173d7b0dbfcac373007e45147140a380
+
+@ 0 1 0 110aaf0aeec0f1640018c3ae25121e92
++       label Diulang dengan `+`: sebuah `List[Char]`
+
+% 1 1 0 074c91c67aa0269c126e642122cebcf7
+
+% 2 1 0 1dbd4c6d470199501c0578b647703015
+
+% 0 1 0 0807d2282446121504a5d8cc05e02b78
+
+% 0 1 0 06c988300c7fee6e00df240b767fce6e
+
+% 0 1 0 1651e315c2ea707a0f6b4da4ac9d3173
+
+% 1 1 0 044d96eb6c794e260104188b1657ff1f
+
+@ 0 1 0 010d3546af8d11341e1477ef3c34b248
++       label Dijadikan opsional dengan `?`: sebuah `Optional[Char]`
+
+% 1 1 0 1465f12ad6736d841e7c9f2f00acfe84
+
+% 0 1 0 059bcec3dd475959122f01418f65edd2
+
+% 0 1 0 05c239538da8d2ae0dfb94be3d9028d2
+
+% 0 1 0 0ab325f580c9f8c0070c6a60734b9bf1
+
+% 0 1 0 10d1ab54ff070f640e1c45e3b8495342
+
+% 1 1 0 1d73fe6de3d3797d0a8053ef04b4e330
+
+@ 0 1 0 0d588d7fbf0edcfb128365854a6afbe0
++       label Grup kedua, dalam tanda kurung: sebuah `Text`, dan keduanya diikat sebagai pasangan
+
+% 1 1 0 07c984f6a3eef67d1d5c556473fb1872
+
+% 2 1 0 1c3ff8fcac4239ed170d92cf7f1c55d5
+
+% 0 1 0 0de791ab4e7689770abbdc5f98ee8dfb
+
+% 0 1 0 1a6c4f06bc058190181f3d3fdc7f8e7c
+
+% 0 1 0 160f47ea84541a5e03d601ce9c524edc
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 5 0 0ae814561c2cb89a182992435a03cf55
++     Grup tanpa `$name` dicocokkan tetapi tidak diikat, sehingga `r"(hello) $second(world)"`
++     mensyaratkan kata pertama dan hanya mengikat kata kedua. Grup dapat bersarang, seperti
++     dalam `r"(($first(hello)) world)"`. Capture di dalam grup berulang dilarang
++     (`Regex.Error.Reason.Uncapturable`), karena tidak dapat mengikat himpunan variabel yang
++     tetap. Di sisi kiri sebuah `val`, pola menegaskan bahwa ekstraksi berhasil dan mengikat
++     semua capture-nya sekaligus:
+
+% 2 1 0 04a07c8944511a1001dea66fad45aee8
+
+% 3 1 0 07f53a8561a46601004d9862d4a83f8c
+
+% 0 1 0 061e322c7076d2671379591def1ec4a5
+
+% 0 1 0 0a6fbc162859b47b1fcfac374795d8dd
+
+% 0 1 0 1d23e94eadf3bf341031491145c479ce
+
+% 1 1 0 017748f0c563fb9608357ea748de747d
+
+@ 0 8 0 1c0cf9c2ece3b753110c4fad03b71c17
++     Di dalam `r"…"`, garis miring terbalik adalah garis miring terbalik — hanya escape milik
++     ekspresi reguler itu sendiri yang berlaku, sehingga tanda kurung literal adalah `r"\("` —
++     dan `$` ditulis `$$` untuk menyatakan dirinya sendiri. Pola yang tidak dapat diurai
++     merupakan galat kompilasi yang menyebut alasannya dan menunjuk karakter yang bermasalah,
++     _[↯/s.34.1.1] the regular expression could not be parsed because a
++     capturing group was not closed at 11_; `$name` tanpa grup sesudahnya menghasilkan
++     _[↯/s.34.1.2] … a capturing group was expected immediately following an extractor_. Di
++     bawah `regexBackends.re2`, pola juga diperiksa terhadap subset RE2, sehingga backreference
++     atau lookaround ditolak pada waktu kompilasi alih-alih pada pemakaian pertamanya.
+
+% 2 1 0 1169456c3818781c048f9738c98f2a70
+
+% 3 1 0 14a22011d5e60e441b520096992e3452
+
+% 0 1 0 08d286c0775214da0e5e1d417d1a5521
+
+% 1 1 0 07efd3709c55d4b5050734a109f59376
+
+@ 0 3 0 0e1857cec76249cb1e343309d3a7041e
++     Nilai `Regex` yang dipakai dalam pola (`case ipAddress() =>`) dicocokkan secara utuh dan
++     tidak mengikat grup apa pun; capture hanya tersedia di tempat pola ditulis secara literal,
++     karena di sanalah kompiler dapat melihatnya.
+
+@ 0 7 0 0a20cdd19e45106e09f553d56cdb10ba
++ entry .g   interpolator `g"…"`: glob sebagai pola, atau sebagai nilai `Regex`
++     `g"…"` menulis glob — sintaks wildcard path berkas — dan selebihnya sama dengan `r"…"`:
++     pola dalam `case`, `Regex` pada posisi ekspresi, dan dikompilasi di bawah mesin yang dipilih
++     `regexBackends`. `*` cocok dengan deretan karakter apa pun selain `/` dan `\`, `**` cocok
++     melintasi segmen, `?` cocok dengan tepat satu karakter selain pemisah, `[a-z]` adalah
++     rentang dan `[!a-z]` negasinya, dan setiap karakter lain adalah dirinya sendiri. `$name`
++     mengikat satu segmen path (apa pun hingga pemisah berikutnya), sehingga tidak membutuhkan
++     grup sesudahnya.
+
+% 2 1 0 1c0e8a406da76afe07e4bca5b7477564
+
+% 3 1 0 0edf3f333b2ccb98195446258039f204
+
+% 2 1 0 069458a8f83d8cd605dd223d65c34067
+
+% 0 1 0 1f188349c6805bc40aad0243c62befbf
+
+% 0 1 0 043d096dccabcc270d9ff8c3dbff8eb9
+
+% 2 1 0 1807604aef535039079d800b5c209bdf
+
+% 0 1 0 03a358009e2c5e551054660721f06878
+
+% 0 1 0 1233c02affd258971818212af7c54ecb
+
+% 0 1 0 1cb78bc62e9e3ea9172de72c8c260414
+
+% 0 1 0 0f99bf88258441bd0bd9e16ef060f525
+
+% 0 1 0 064eeed5823e59b319f43f0db5a4ab59
+
+% 1 1 0 02827bcf279936230a56a0a777dcd61e
+
+@ 0 3 0 053dd26a6a7b4c971e76896db013ef7d
++     Glob dan ekspresi reguler yang diterjemahkan menjadi pola yang sama bernilai sama —
++     `g".local/*" == r"\.local/[^/\\]*"` — dan `Glob.parse(text).regex` menunjukkan
++     terjemahannya. Glob bersifat total: setiap teks adalah glob, sehingga `g"…"` tidak pernah
++     gagal dikompilasi.
+
+@ 0 1 0 05b7c05d5d17a4d91acb085a0452ab40
++ entry .regexBackends   dua mesin pencocokan, masing-masing given yang diimpor berdasarkan nama
+
+% 1 1 0 05f7aeccaa80ea16035de5faa9b78e5e
+
+@ 0 3 0 02d2051c12471f3805fb26369aada640
++       Mesin tujuan kompilasi sebuah pola literal ditentukan saat kode dikompilasi, oleh given
++       `Regex.Backend` dalam cakupan, dan `import soundness.*` tidak membawa satu pun dari
++       keduanya: bawaannya, tanpa impor, adalah `java.util.regex`, dan mesin berwaktu linear
++       dipilih berdasarkan nama.
+
+% 2 1 0 0f57bc01a075f85c04f58ef00b607dd2
+
+% 3 1 0 1906755da4a2ed1b1e8801764f48dbff
+
+% 4 1 0 12416cb3e62194c71bf73ece6a862cbe
+
+% 0 1 0 15871343f55672100057bd03c9c11cb3
+
+% 0 1 0 1f7ac37378826a661c1bcffecd22f498
+
+% 0 1 0 06d5017a3df7ac7d10ea2a9bb14f4236
+
+% 1 1 0 1737d735f59432b31ac0cc95dc778512
+
+@ 0 7 0 066ff33687cc240c0a3503401d993f4d
++       Kedua mesin sepakat tentang input mana yang cocok, di mana kecocokan dimulai dan
++       berakhir, dan apa yang diikat setiap grup capture, untuk setiap pola yang diterima
++       keduanya. Keduanya berbeda dalam apa yang diterima: `java.util.regex` menerima
++       backreference, lookaround, kuantifier posesif, dan grup atomik, dan dapat memakan waktu
++       eksponensial pada pola patologis; RE2 menolak konstruksi-konstruksi itu pada waktu
++       kompilasi dan linear terhadap input, serta menawarkan analisis `subsumes` dan
++       `intersects` pada `Regex in Re2`. Impor ini memiliki cakupan seperti impor lainnya,
++       sehingga satu blok dalam sebuah berkas dapat memakai RE2 sementara sisanya tetap memakai
++       bawaan.
+
+@ 0 1 0 1126d74a677c353f04a3728a5a16bc83
++       Literal yang sama memberikan jawaban yang sama di bawah mesin mana pun, dan memiliki tipe
++       yang berbeda:
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 0 1 0 11d29d4f917bacb710bba6d022b0e964
+
+% 1 1 0 012b8bff74c75256170debd6de725eb5
+
+% 0 1 0 056eb600675706c017f0c516973ecb26
+
+% 0 1 0 1526f217f1b7d00f0f28393db71508ea
+
+% 0 1 0 1862f90b75ae5600150162c4f07045e0
+
+% 0 1 0 1ad2707a5825ac3112104209d8e2c3eb
+
+% 1 1 0 00b81c9da980240417f7803c595d104e
+
+% 0 1 0 06f28554ec9c28420ade3c85047cd029
+
+% 0 1 0 11d33bc7084c29401d8548e523c8a06f
+
+% 0 1 0 1717e8c4628bfbc11f5c84336cdefee6
+
+% 0 1 0 07be10c945f7090607a463ada9266a5f
+
+% 0 1 0 0a0324a20e6a13d8033053cfd8a6bdd1
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 1 0 090581f7fb9635bd0a3324a77da85042
++       Konstruksi yang tidak dapat dinyatakan RE2 merupakan galat kompilasi, bukan kejutan pada
++       waktu eksekusi:
+
+% 2 1 0 094957d093841b14058fd04f7cbc52a1
+
+% 0 1 0 007382f27533bf6f1f4528acb2cf6a0e
+
+% 0 1 0 168e738336a4138311f42dcae0dc7316
+
+% 0 1 0 07f4e26568ec4f9319237b4963dc4220
+
+% 1 1 0 03313d8b24ad892108c581a610ca328f
+
+@ 0 13 0 12a9ec48d439e44f05952d95bc057654
++   entry .javaBaseRegex   mesin `java.util.regex` milik platform: bawaan, sehingga impornya jarang dibutuhkan
++       `Regex.Backend[JavaBaseRegex]`, mesin tujuan kompilasi literal bila tidak ada yang
++       diimpor. Given ini ada agar bawaan dapat disebut namanya — misalnya dalam cakupan yang
++       telah mengimpor `re2` dan menginginkan satu literal di bawah mesin backtracking — dan
++       sebagai bawaan `Glob#matches`.
++   entry .re2   mesin RE2 milik praxinoscope: pencocokan berwaktu linear, subset RE2, diperiksa saat kode dikompilasi
++       `Regex.Backend[Re2]`. Bila diimpor, setiap `r"…"` dan `g"…"` dalam cakupan diurai menjadi
++       `Motif` praxinoscope-nya saat kode dikompilasi, ditolak di sana bila memakai
++       backreference, lookaround, kuantifier posesif, atau grup atomik, dan di-stage ke dalam
++       ekstraktor sehingga tidak ada penguraian atau kompilasi pada waktu eksekusi. Literal tanpa
++       capture dikompilasi lebih lanjut menjadi automaton hingga statis (`Fsa`), sebuah uji
++       seluruh input yang bebas alokasi, bila jumlah keadaannya tetap dalam anggaran generator.
++       Literal pada posisi ekspresi adalah `Regex in Re2`, yang padanya `subsumes` dan
++       `intersects` tersedia.
+
+@ 0 1 0 159823f238cd66721dfa0491523606ef
++ entry .Regex   ekspresi reguler yang telah diurai: polanya, grup-grupnya, dan pencocokan melalui mesinnya
+
+% 1 1 0 14db756bf5eccc9b175b49a9327ca961
+
+@ 0 6 0 19992e5dd1326c650fd71b849cc9879c
++       `Regex` adalah `#pattern` sumber sebagai `Text` dan pohon `#groups`-nya, masing-masing
++       berupa `Regex.Group` yang mencatat offset grup bertanda kurung, kelas karakter, atau token
++       satu karakter, kuantifier dan sifat greed-nya, serta apakah ia ditangkap oleh sebuah
++       `$name`. Ia adalah nilai dari `r"…"` atau `g"…"` pada posisi ekspresi, dan dibangun pada
++       waktu eksekusi dari teks dengan `.apply` atau `.parse`, yang memunculkan `Regex.Error`
++       pada posisi dan dengan alasan pola tidak dapat diurai.
+
+@ 0 7 0 15db6285a7019284096f441f42392aa6
++       Regex bersifat `Formal`: anggota tipe `Form`-nya menyebut mesin yang mencocokkannya, dan
++       operasi `#matches`, `#seek`, dan `#search` menerima `Form is Regex.Engine` yang
++       di-resolve dari tag itu. `Regex in JavaBaseRegex` — tipe dari `.apply`, `.parse`, dan
++       setiap literal yang dikompilasi tanpa `regexBackends.re2` — di-dispatch ke
++       `java.util.regex`; `Regex in Re2` di-dispatch ke praxinoscope, dan dibuat dari literal di
++       bawah `import regexBackends.re2` atau dari regex apa pun dengan `#re2`, yang memeriksa
++       pola terhadap subset RE2 sambil menandai ulang. `Regex` polos tidak memiliki mesin dan
++       tidak dapat mencocokkan.
+
+% 2 1 0 0bfd149e9ca6e5381425f06d9a408b7c
+
+% 3 1 0 08d8426c946e913c0753c09944935285
+
+% 4 1 0 1ef6bdd7fa4c660916ea00cabf3d405f
+
+% 0 1 0 0d3ce2d6c7e1bdab08c9dc795faf0bc3
+
+% 0 1 0 10d43b460d00f31f09a2c17bf440b3be
+
+% 0 1 0 1ff7c0e76382896e1d222049d6e38276
+
+% 0 1 0 19e7d31883a0e0bc0f3c0976f58efe32
+
+% 0 1 0 0390418bf53f8be0169f36f57d40c5c3
+
+% 0 1 0 1e13efc3c8fbedc004326cbaaf156580
+
+% 1 1 0 0c076fd4254dd5170fdbd9e0c4cfe3c6
+
+@ 0 5 0 1ebc36fb58ccd26b0f2a9e79d8d3e24a
++       Operasi-operasi pencocokan adalah metode, bukan ekstensi, agar tidak pernah tertutupi oleh
++       ekstensi koleksi generik yang bernama sama, `seek` dan `search`, yang juga diekspor paket
++       `soundness`. Dua regex bernilai sama bila pola dan pohon grupnya sama, sehingga
++       `g".local/*" == r"\.local/[^/\\]*"` berlaku, tetapi `r"[xy]"` dan `r"[yx]"` tidak sama
++       meskipun mencocokkan input yang sama.
+
+@ 0 3 0 19090262b3748e5a09c1ffc3eb56c74d
++       `Regex` dipakai di seluruh Soundness di mana pun pola dimaksudkan: `sub`, `cut`, dan
++       `search` milik gossamer pada `Text` menerimanya, dan blueprint JSON milik jacinta memberi
++       tipe accessor `regex`-nya sebagai `Regex in JavaBaseRegex`.
+
+% 0 1 0 0e8cd9066a5ee0c50d81471efa662f03
+
+% 1 1 0 1d1853336d5a5778178e37d48bcbd0f0
+
+% 0 1 0 17b1880b547d8167005689e599bd9f52
+
+% 0 1 0 003a49549f542e691c9f230fac20cb04
+
+% 0 1 0 0ffe79b76f9b813408eeff007d9dcf29
+
+@ 0 5 0 0970ae2d9239ef4005a9f21dc75e0d68
++   entry .apply   mengurai satu teks sebagai ekspresi reguler untuk mesin `java.util.regex`
++       `Regex(text)` adalah `Regex.parse(List(text))`: `Regex in JavaBaseRegex` tanpa grup yang
++       ditangkap, atau `Regex.Error` yang dimunculkan melalui `Tactic[Regex.Error]` bila teks
++       tidak dapat diurai. Untuk pola yang sudah diketahui saat kode ditulis, `r"…"` memeriksanya
++       pada waktu kompilasi sebagai gantinya.
+
+% 2 1 0 0608bf27035d6742039af8e20c7555e2
+
+% 3 1 0 1b6b2692681b0ecf00629f20e3088276
+
+% 4 1 0 0743fe464c5ede660313f5db8c0dd8c9
+
+% 0 1 0 073574ef4456bde20c8514190794a035
+
+% 1 1 0 046accfa9a9c41ec1c8df8e43c31bbc5
+
+@ 0 6 0 16f1dc4d1f7c80d51ea020d48d95dbd2
++   entry .parse   mengurai bagian-bagian pola terinterpolasi, dengan setiap batas menandai grup yang ditangkap
++       `Regex.parse(parts)` adalah parser di balik `r"…"`, yang tersedia pada waktu eksekusi.
++       Bagian-bagiannya adalah potongan pola di antara substitusi `$name`, sehingga setiap
++       bagian setelah yang pertama harus diawali grup, kelas karakter, `.`, atau shorthand
++       bergaya `\d` (bila tidak, `Regex.Error.Reason.ExpectedGroup`), dan elemen itu ditandai
++       sebagai ditangkap. Hasilnya adalah `Regex in JavaBaseRegex` dan membutuhkan
++       `Tactic[Regex.Error]`.
+
+% 2 1 0 08e6a0a32e698c090f99de182208795d
+
+% 3 1 0 1de2c82db5fd129b020ad6666a68b98c
+
+% 4 1 0 08a9639eb8fb32d01ab37ef19759a6cc
+
+% 0 1 0 0a65b73118d532890b6c8b350dc5fc52
+
+% 0 1 0 1f868526aebb535703423ea43fe10269
+
+% 1 1 0 17135acc2ca19f6f0c48d3dd03126485
+
+@ 0 17 0 0bf9a5aec20fec54192a7208dc813d86
++       Parser menolak grup yang tidak ditutup, `)` yang tersesat, kelas karakter kosong `[]`,
++       repetisi `{n,m}` yang cacat, maksimum yang di bawah minimum atau sama dengan nol, dan grup
++       yang ditangkap di dalam grup berulang (`Uncapturable`), yang tidak dapat mengikat
++       himpunan variabel yang tetap. Kemudian parser memeriksa keseluruhannya dengan
++       `java.util.regex.Pattern`, dan melaporkan penolakan lebih lanjut apa pun sebagai
++       `InvalidPattern`.
++   entry .unsafeFrom   membangun regex dari bagian-bagian yang sudah diketahui dapat diurai, tanpa kanal galat
++       `Regex.unsafeFrom(parts)(using Unsafe)` adalah `parse` dengan `Regex.Error`-nya dibuang,
++       untuk bagian-bagian yang sudah divalidasi makro: ekstraktor `r"…"` memanggilnya pada
++       setiap pencocokan. Token `Unsafe` yang di-erase menandai bahwa pemanggil, bukan sistem
++       tipe, yang menegaskan bahwa bagian-bagian itu valid; bagian yang tidak dapat diurai
++       melempar eksepsi.
++   entry .makePattern   menampilkan kembali pohon grup menjadi teks pola, dengan memberi nama atau sekadar tanda kurung pada grup-grupnya
++       Penampil di balik `#capturePattern`: menelusuri `todo` (grup-grup `pattern` dari offset
++       `last` hingga `end`), membungkus masing-masing dalam tanda kurung — bernama `(?<gN>…)`
++       dengan `index` yang terus bertambah bila `named` bernilai true, `(…)` polos bila false —
++       dan grup berkuantifier dalam pasangan kurung dalam kedua. Mengembalikan indeks grup
++       berikutnya dan teks yang ditampilkan. Ia publik untuk dipakai mesin-mesin; program
++       membaca `#capturePattern` sebagai gantinya.
++   entry .Engine   typeclass yang mencocokkan `Regex` dari `Form` tertentu: `java.util.regex` atau RE2
+
+% 1 1 0 1976ab400e671c0d1ebffae40b6bbfa9
+
+@ 0 7 0 1936375cd4f467531b4ab0d9d5516ed2
++         `form is Regex.Engine` adalah cara `Regex in form` mencocokkan. Instans untuk
++         `JavaBaseRegex` adalah `JavaBaseRegex.engine`, di objek pendamping tipe itu; instans
++         untuk `Re2` adalah `.re2`, di objek pendamping ini, karena `Re2` milik praxinoscope
++         berada di bawah pustaka ini dan tidak dapat menyebut `Regex`. Keduanya berada dalam
++         cakupan implisit, sehingga `Regex in Re2` tidak pernah beralih ke `java.util.regex` dan
++         tidak satu pun membutuhkan impor. Setiap mesin mengimplementasikan `#matches` atas
++         seluruh input dan yang digerakkan scanner, `#seek` paling kiri dan `#search` berulang,
++         serta ekstraksi grup capture yang dipakai ekstraktor `r"…"`.
+
+@ 0 23 0 1f7ae8342d950757198eb6ae64df2acf
++         Mesin diakses melalui metode-metode `Regex` (`regex.matches(text)`), bukan dipanggil
++         secara langsung; trait ini publik agar `Regex.Engine.re2` dan `JavaBaseRegex.engine`
++         dapat disebut namanya.
++     entry .re2   instans mesin untuk `Regex in Re2`, yang menjembatani ke `Motif` milik praxinoscope
++         `Re2 is Regex.Engine`. Ia mencari `Motif` praxinoscope dari regex berdasarkan polanya,
++         yang ditampilkan ulang dengan tanda kurung polos di sekeliling setiap grup, di dalam
++         cache tempat setiap `Regex in Re2` didaftarkan saat dibuat — oleh ekspansi `r"…"` di
++         bawah `regexBackends.re2`, yang men-stage motif ke dalam ekstraktor, atau oleh
++         `Regex#re2`, yang mengurainya saat itu. `Regex in Re2` yang tidak pernah didaftarkan
++         adalah cacat dan menyebabkan panic alih-alih memunculkan galat. Grup capture dipetakan
++         ke nomor grup praxinoscope yang berurutan menurut tanda kurung; iterasi grup berulang
++         dipulihkan dengan memindai ulang rentangnya dengan body grup itu. `search` tanpa
++         tumpang tindih dimulai lagi satu posisi setelah akhir setiap kecocokan, seperti yang
++         dilakukan mesin `JavaBaseRegex`, sehingga kecocokan yang langsung bersebelahan sama-sama
++         dilewati.
++     entry #Self   bentuk yang dicocokkan mesin ini: `JavaBaseRegex` atau `Re2`
++     entry #matches   apakah regex cocok dengan seluruh teks, atau kecocokan berikutnya dari posisi sebuah `Scanner`
++         Bila `nextStart` milik given `Scanner` tidak disetel, pencocokan seluruh input. Bila
++         disetel ke sebuah posisi, kecocokan berikutnya yang ditemukan pada atau setelah posisi
++         itu, dengan mencatat awalnya ditambah satu di `nextStart` dan akhirnya di `matchEnd`,
++         dan begitulah `extract` milik gossamer menelusuri sebuah teks.
++     entry #seek   interval kecocokan paling kiri pada atau setelah `start`, atau `Unset`
++     entry #search   setiap kecocokan dari `start` sebagai `Chain` interval yang lazy, tumpang tindih atau tidak
++         Bila `overlap` bernilai false, setiap pencarian dilanjutkan satu posisi setelah akhir
++         kecocokan sebelumnya; bila true, satu posisi setelah awal kecocokan sebelumnya,
++         sehingga kecocokan-kecocokan dapat berbagi teks.
++   entry .Greed   cara grup berkuantifier memperebutkan input: greedy, reluctant, atau posesif
+
+% 1 1 0 0b8f263e3ea432ac0c5f6ea87c0eff5d
+
+@ 0 6 0 094719f88ef495b402b5d5d951756432
++         Sufiks setelah kuantifier: tidak ada untuk `Greedy` (sebanyak mungkin), `?` untuk
++         `Reluctant` (sesedikit mungkin), `+` untuk `Possessive` (sebanyak mungkin, tanpa pernah
++         mengembalikan sedikit pun). `Regex.Group#greed` mencatatnya, dan `#serialize`
++         menampilkannya. Mesin RE2 menolak kuantifier posesif, yang tidak dapat dinyatakan
++         automaton.
++     entry #serialize   sufiksnya: kosong, `?`, atau `+`
++   entry .Quantifier   berapa kali sebuah grup berulang: tepat, sedikitnya, atau di antara dua hitungan
+
+% 1 1 0 19427ccd2ecc62a703b6325dd2169bf0
+
+@ 0 1 0 0000e091ea1a07c411a68e2a2cffdfac
++         Cara setiap kuantifier ditulis, dan tipe capture yang dikuantifikasinya:
+
+% 2 1 0 12dc3366efe7a14311a42a3fb0ad1cd9
+
+@ 0 4 0 1742f2ca6a389d9102bc99f62941cc59
++         column  Kuantifier
++         column  Penulisan
++         column  Tipe capture
++         row  `Exactly(1)`  tidak ada: grup tanpa kuantifier  `Text` atau `Char`
+
+% 0 1 0 1c6b17fcf1c9b3d7095f4e2e2642345d
+
+% 0 1 0 13ebe7d84e055beb171e3f5795f9b1ff
+
+% 0 1 0 1f5b4a3efa53be231a892b60825f602b
+
+% 0 1 0 170465de6b90b1ae1cc2e3ef3704a6b6
+
+@ 0 1 0 14fad307a2b69b830208b779f67d9198
++         row  `Between(0, 1)`  `?`  `Optional` dari `Text` atau `Char`
+
+% 0 1 0 160943650f5fa17618e37a6cc94825a8
+
+% 1 1 0 18ad113afdcc57f0133ec618b27d98cc
+
+@ 0 3 0 1b25fdd08f54172b0c0ff64712593260
++     entry #serialize   kuantifier sebagaimana ditulis: kosong untuk `Exactly(1)`, `*`, `+`, `?`, atau bentuk `{…}`
++     entry #unitary   apakah ini `Exactly(1)`, kuantifier grup yang tidak berulang
++   entry .Group   satu grup dari sebuah pola: offset-offsetnya, kuantifiernya, dan apakah ia ditangkap
+
+% 1 1 0 03491d6652fac1650ffd4282c8de69a4
+
+@ 0 6 0 0205e227b210ad540f3f84b12e20481d
++         `Group` mencatat grup bertanda kurung, kelas karakter, atau — bila ditangkap oleh
++         sebuah `$name` — token satu karakter (`.`, `\d`, `\w`, …) melalui offset isinya di
++         dalam pola: `#start` dan `#end` membatasi isinya, `#outerEnd` adalah offset setelah
++         kurung penutup dan kuantifier apa pun, dan `#outerStart` offset kurung pembuka. Grup
++         bersarang adalah `#groups`. Makro `r"…"` membaca pohon ini untuk memberi tipe setiap
++         capture, dan mesin-mesin membacanya untuk membangun ulang pola dan mengekstrak grup.
+
+% 2 1 0 066f0523fc874e8919b09f29267f27fc
+
+% 3 1 0 045ed673f860e83b114a4aa55790fef6
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 0 1 0 079e25c818306727045494f4eb061df4
+
+% 0 1 0 17f266ba25fa86f008746bbae2f66217
+
+% 1 1 0 14a1c430ad2185ed094bb26aeb0e4690
+
+@ 0 21 0 1e5131b41d5c3577049e0d3a56a8b2d3
++     entry #start   offset karakter isi pertama grup
++     entry #end   offset setelah karakter isi terakhir grup
++     entry #outerEnd   offset setelah kurung penutup dan kuantifier grup
++     entry #outerStart   offset kurung pembuka grup, atau token itu sendiri untuk shorthand polos
++     entry #groups   grup-grup yang bersarang langsung di dalam grup ini
++     entry #quantifier   seberapa sering grup berulang, `Exactly(1)` bila tanpa kuantifier
++     entry #greed   apakah repetisi bersifat greedy, reluctant, atau posesif
++     entry #capture   apakah sebuah `$name` menangkap grup ini
++     entry #charClass   apakah grup ini kelas karakter `[…]` alih-alih grup bertanda kurung
++     entry #singleChar   apakah grup ini token satu karakter: `.` atau shorthand bergaya `\d`
++     entry #charMatcher   apakah grup mencocokkan satu karakter setiap kali: kelas atau token satu karakter
++         Grup pencocok karakter mengikat `Char` (atau `List[Char]`, atau `Optional[Char]`),
++         sedangkan grup bertanda kurung mengikat `Text`.
++     entry #allGroups   setiap grup yang bersarang pada kedalaman berapa pun, dalam urutan pola
++     entry #captureGroups   setiap grup yang ditangkap dan bersarang pada kedalaman berapa pun, dalam urutan pola
++     entry #serialize   menampilkan grup ini sebagai teks pola, dengan tanda kurung penangkap yang bernama atau polos
++         Dengan menerima seluruh pola, indeks capture berikutnya, dan apakah grup diberi nama
++         `(?<gN>…)`, mengembalikan indeks setelah grup ini dan teksnya; grup bertanda kurung yang
++         berkuantifier mendapat `(…)` dalam agar nama itu membungkus seluruh repetisi. Dipakai
++         oleh `Regex.makePattern`.
++   entry .Error   dimunculkan ketika pola tidak dapat diurai: posisi dan alasannya
+
+% 1 1 0 073ff64345c3927101d9118a3bdc0571
+
+@ 0 6 0 14d68d01cc6308800c4bf6c54ff8a679
++         Galat `↯/s.34.1`: _the regular expression could not be parsed because `reason` at
++         `index`_, dengan nomor alasan sebagai sub-nomor galat, sehingga grup yang tidak ditutup
++         adalah `↯/s.34.1.1`. Dimunculkan oleh `Regex.apply` dan `Regex.parse` melalui
++         `Tactic[Regex.Error]`, dan dilaporkan sebagai galat kompilasi, dengan menunjuk karakter
++         yang bermasalah, oleh `r"…"`. Indeks menghitung karakter dari bagian-bagian yang
++         digabungkan, tanpa apa pun yang menggantikan substitusi `$name`.
+
+% 2 1 0 105b4478ca0e9e9d15c7df63e5c0b671
+
+% 3 1 0 1e793ffc3d5c44c4171c12689906dbc5
+
+% 0 1 0 0e408515afba552216b90328af10e8a0
+
+% 1 1 0 12f1857bb8f9a68c06e575ecced2021d
+
+@ 0 1 0 0c94adc74f29465e1e1db4b8ad05f1c0
++     entry .Reason   alasan pola ditolak, sebagai salah satu dari sebelas case bernomor
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 1 0 0792c14fa31fe6b90908fc9dcde67bb9
++           `number` setiap case adalah sub-nomor galat:
+
+% 0 1 0 01eaeca5798d1a3b02d48ba44beec41c
+
+% 0 1 0 01d268914a0d3e2d01fb4fa702406f38
+
+@ 0 3 0 075c8938c15f40a10e73d11963c54606
++           column  Kode
++           column  Pesan
++           column  Catatan
+
+% 0 1 0 0a2bdd86c5c716eb0f0a27542c58cf7a
+
+@ 0 1 0 16b9d842f713542911461c89ea2d7c9a
++           row  `ExpectedGroup`  2  _a capturing group was expected immediately following an extractor_  `$name` tanpa grup sesudahnya
+
+% 0 1 0 13cc4c70a6b15c1a1bc211d8c584566c
+
+% 0 1 0 0c93d642139f98ca1a308e46c7393b7b
+
+% 0 1 0 0c588c7b5b2c635b1004875120b93b05
+
+% 0 1 0 106143f138bbd71e0f282c75676fb743
+
+% 0 1 0 05fb41f4bc4f2a5d164e0a7b5a8fd98e
+
+@ 0 1 0 078fc7a5c4ec82b01784ad3851112772
++           row  `InvalidPattern`  8  _the pattern was invalid_  apa pun yang ditolak `java.util.regex` tetapi tidak ditolak parser
+
+% 0 1 0 12713f9146e9f9741ec546a00faf7941
+
+% 0 1 0 07ad72cce40c0cd20723df593b80a53f
+
+% 0 1 0 1ced95513fc05a27078fa6ca52cfcf59
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
+
+@ 0 12 0 0c6ce58c24a1f2f4075bd36c6018ac89
++       entry .communicable   menampilkan setiap alasan sebagai pesan yang dikutip pada `Regex.Error.Reason`
++       entry #number   nomor alasan, 1 hingga 11, yang merupakan sub-nomor `Regex.Error`-nya
++     entry #index   offset dalam pola tempat galat ditemukan
++     entry #reason   `Regex.Error.Reason`
++   entry #pattern   pola sebagaimana ditulis, dengan `$name`-nya dihapus
++   entry #groups   grup-grup tingkat atas pola, masing-masing `Regex.Group` dengan grup bersarangnya sendiri
++   entry #re2   regex ini ditandai ulang untuk mesin RE2, diperiksa saat itu juga terhadap subset RE2
++       Mengurai pola menjadi `Motif` praxinoscope-nya (dengan memunculkan `Motif.Error` melalui
++       `Tactic[Motif.Error]` untuk backreference, lookaround, kuantifier posesif, grup atomik,
++       atau apa pun di luar sintaks RE2), mendaftarkannya ke cache mesin, dan mengembalikan
++       regex yang sama sebagai `Regex in Re2`. Karena itu, setiap `Regex in Re2` adalah pola
++       yang sudah diperiksa, dan pencocokan pertamanya tidak pernah gagal karena alasan sintaks.
+
+% 2 1 0 00b22a10fe5df7300e5d52384ce148d7
+
+% 3 1 0 0f4f9b621046caa919e1dbc48a985d8e
+
+% 4 1 0 0230cf009416fa330c4ae3ebc1548077
+
+% 0 1 0 10a7460156fc7bb4009eed525b4255bd
+
+% 0 1 0 0655b5bc656146091f0ce5db59f9d368
+
+% 0 1 0 074c25af511d5ea80e6f287bb6a96275
+
+% 1 1 0 1c88718216e49a8214e8298abea86266
+
+@ 0 8 0 0473e344feb9c7131c3487c4b8bcf9d6
++   entry #unapply   nilai `Regex` sebagai pola: `case regex() =>` mencocokkan seluruh teks
++       Mencocokkan tanpa scanner, sehingga seluruh teks harus cocok, dan tidak mengikat apa pun:
++       grup-grup sebuah nilai tidak terlihat oleh kompiler, sehingga hanya `r"…"` literal yang
++       dapat mengikat capture.
++   entry #matches   apakah teks cocok, seluruhnya atau dari posisi `Scanner`
++       Membutuhkan `Form is Regex.Engine` untuk mesin regex ini (dalam cakupan implisit untuk
++       kedua bentuk) dan sebuah `Scanner^`, yang given bawaannya adalah scanner baru tanpa
++       posisi, sehingga pemanggilan biasa adalah pencocokan seluruh input. Scanner dengan
++       `nextStart` yang disetel menemukan kecocokan berikutnya dari posisi itu dan mencatat
++       letaknya.
+
+% 2 1 0 132c08c86ad4699c134b9f58edfbaaeb
+
+% 3 1 0 032462efc9e96e6206b4e2fa87444cb6
+
+% 4 1 0 1c68b8ef110215250991ae01224fecc6
+
+% 0 1 0 19a5a71d8cbd81ac016e5674cd0a9981
+
+% 0 1 0 1452a714ed0873a30f3b29ead7b08199
+
+% 1 1 0 00f1c677622c5d651e4e420e8bb1ff1f
+
+@ 0 3 0 1cfd34f42e8e40d313eff80984c535ad
++   entry #seek   interval kecocokan paling kiri pada atau setelah `start`, atau `Unset` bila tidak ada
++       `start` adalah `Ordinal`, bawaannya `Prim`. `Interval` berbasis nol atas unit UTF-16
++       teks, sebagaimana diterima `segment` milik gossamer.
+
+% 2 1 0 098bc383758d35b41b8efe0dfc96086a
+
+% 3 1 0 175eb5fd9ff274c8153c37e540dcf7c3
+
+% 4 1 0 1d4d8396c22ff2521c2bdb626c7abb47
+
+% 0 1 0 1cfed3a637ae2f9806b012e90b5aac73
+
+% 0 1 0 1fb9b021500c1fd30b628261c04ca0c5
+
+% 1 1 0 1b391dd3beedcaaf07693aceda809341
+
+@ 0 5 0 1dbc0b213255fd420e31c5c633c7beff
++   entry #search   setiap kecocokan pada atau setelah `start`, sebagai `Chain` interval yang dibangun secara lazy
++       Bila `overlap` bernilai false (bawaannya), pencarian dilanjutkan satu posisi setelah
++       akhir setiap kecocokan; bila true, satu posisi setelah awalnya, sehingga sebuah
++       kecocokan dapat dimulai di dalam kecocokan sebelumnya. `Chain` dibangun seiring dibaca,
++       sehingga pencarian atas teks panjang hanya berbiaya sebesar yang dikonsumsi.
++       `text.search(regex)` milik gossamer memetakan interval-interval itu ke segmen yang cocok.
+
+% 2 1 0 0ad462eb5b664b231b12bb67ffe25e16
+
+% 3 1 0 0ed037024c1d856918daf5bb7af83d39
+
+% 4 1 0 06a2372c5e71328b073425f2e2a9feca
+
+% 0 1 0 10a2a41368dfe5130a9651bfb9976faa
+
+% 0 1 0 17890b4b30f5961a10b42fa945c9845a
+
+% 1 1 0 0c8615a002720044169bcd1b2aeb9414
+
+@ 0 10 0 042ef07b83a0b62202f80506f6446bd1
++   entry #capturePattern   pola yang ditampilkan dengan setiap grup bertanda kurung dan setiap capture bernama `g0`, `g1`, …
++       Teks yang diserahkan ke `java.util.regex`: grup yang ditangkap menjadi `(?<gN>…)`,
++       bernomor menurut urutan pola, dan grup tertangkap yang berkuantifier dibungkus agar nama
++       itu mencakup seluruh repetisi, seperti `a(?<g0>(bc)*)` untuk `a$xs(bc)*`.
++   entry #subsumes   apakah regex ini cocok dengan setiap input yang cocok dengan regex lain; hanya bentuk RE2
++       `L(that) ⊆ L(this)`, diputuskan oleh `Subsumption` milik praxinoscope atas kedua program
++       terkompilasi. Kedua regex harus `Regex in Re2` — pertanyaan ini hanya dapat diputuskan
++       tanpa backreference dan lookaround — dan analisis memunculkan `Motif.Error` untuk pola
++       yang tidak dapat diverifikasinya (pola dengan batas kata atau baris, `Unverifiable`)
++       atau pasangan yang menghabiskan anggaran keadaannya (`BudgetExceeded`).
+
+% 2 1 0 02f6633000c8d366073649c167e5598c
+
+% 3 1 0 0fdecf27a735bafe08869168a5750ced
+
+% 4 1 0 06778fa4aa09f62a045c51529a7c27a8
+
+% 5 1 0 0041381f0c77ede71722f9b044c10dc0
+
+% 0 1 0 1e63eaef3661c1851a3c72c00d5c6d65
+
+% 0 1 0 015d39caaeffa85917587a25c895b8a7
+
+% 0 1 0 1ca485e248cc72b30adb8a4cfcbd3651
+
+% 1 1 0 1cca800fed1e5d6407d2e8518ca16796
+
+@ 0 4 0 16543cd6f9e3cf420af3fb6bb2203097
++   entry #intersects   apakah ada input yang cocok dengan regex ini dan regex lain sekaligus; hanya bentuk RE2
++       Keterjangkauan, dalam produk kedua automaton, sebuah titik tempat keduanya menerima;
++       pertanyaan polinomial, sedangkan `#subsumes` eksponensial pada kasus terburuk. Kedua regex
++       harus `Regex in Re2`, dan batas kata atau baris pada salah satunya memunculkan
++       `Motif.Error`.
+
+% 2 1 0 1217a62abeef9d2a1c12ae28d0fd2d89
+
+% 3 1 0 01fdb9fbd29a5c31092e934573f89740
+
+% 4 1 0 1aee7821532cd94f04facd9ad8fe8172
+
+% 5 1 0 0b15a2250f48d42a1b8e48e421bfdd2e
+
+% 0 1 0 1bfaa06c542a1eb91050d5bf62ac3cdd
+
+% 0 1 0 12411910f69d35f5135dec6a78aaeb89
+
+% 1 1 0 0c755c2b1960a04d14921fb5b0676813
+
+@ 0 2 0 01636095f51b84330ae048fd4ef339f8
++   entry #allGroups   setiap grup pada kedalaman berapa pun, dalam urutan pola
++   entry #captureGroups   setiap grup yang ditangkap pada kedalaman berapa pun, dalam urutan pola: grup-grup yang diikat `r"…"`
+
+@ 0 7 0 038b799dbd19fba5114dffd0f765c26a
++   entry .Backend   penanda yang dibawa given `regexBackends`, yang dibaca `r"…"` dan `g"…"` saat diekspansi
++       `Backend[form]` adalah trait phantom sealed tanpa anggota. Makro `r"…"` dan `g"…"`
++       men-summon `Backend[Re2]` saat diekspansi: bila `regexBackends.re2` diimpor, literal
++       dikompilasi untuk mesin praxinoscope, diperiksa terhadap subset RE2, dan ditandai
++       `Regex in Re2`; bila tidak, ditandai `Regex in JavaBaseRegex`. `Glob#matches` menerima
++       given yang sama, dengan bawaan `regexBackends.javaBaseRegex`. Tidak ada hal lain yang
++       membacanya, dan program tidak pernah mengimplementasikannya.
+
+@ 0 1 0 0cc8dda843cdd7741cf0b0ee35994df8
++ entry .JavaBaseRegex   penanda mesin `java.util.regex`: `Form` bawaan setiap `Regex`
+
+% 1 1 0 0e8f188a5809a57d01aca1f1e2544048
+
+@ 0 5 0 14ce34ad5a18e9ca102e774ae5a35cc3
++       Trait phantom sealed tanpa anggota, yang menyebut `java.util.regex` milik platform
++       (atau, di Scala.js dan Scala Native, emulasinya di platform itu) sebagai mesin
++       `Regex in JavaBaseRegex`. Ia adalah bentuk dari `Regex.apply`, `Regex.parse`, dan setiap
++       `r"…"` dan `g"…"` yang dikompilasi tanpa `regexBackends.re2`. Instans mesinnya,
++       `.engine`, berada di sini, di objek pendamping subjeknya, sehingga tidak perlu impor.
+
+@ 0 5 0 196863f3a3055fb516c530da8cf5315d
++       Mesin ini mengompilasi setiap `Regex#capturePattern` yang berbeda satu kali menjadi
++       `java.util.regex.Pattern` yang di-cache, sehingga mencocokkan banyak teks terhadap satu
++       regex hanya berbiaya satu kompilasi. Backtracking-nya menerima setiap konstruksi sintaks
++       Java, termasuk backreference dan lookaround, dengan harga waktu eksponensial pada pola
++       dan input patologis; `regexBackends.re2` adalah alternatif berwaktu linear.
+
+% 1 1 0 174dd154543e2e5f13ee01fecfcd3be6
+
+% 1 1 0 00d87776994983b30923d7912187eb01
+
+@ 0 6 0 1be555726828fb891d3b53fdec3177f6
++   entry .engine   instans `Regex.Engine` yang mencocokkan `Regex in JavaBaseRegex`
++       `JavaBaseRegex is Regex.Engine`, dalam cakupan implisit. `matches` atas seluruh input
++       adalah `Matcher#matches`; pencocokan yang digerakkan scanner adalah
++       `Matcher#find(position)`; `seek` dan `search` adalah `find` dari posisi awal, yang
++       dilanjutkan satu posisi setelah akhir setiap kecocokan (atau awalnya, dengan overlap).
++       Iterasi grup tertangkap yang berulang dipulihkan dengan mencocokkan ulang body grup itu
++       atas rentangnya.
+
+@ 0 1 0 04054da1238ad81a0cc05d68df64bf17
++ entry .Scanner   kursor mutabel yang menelusuri sebuah teks, yang dimajukan oleh rangkaian pencocokan
+
+% 1 1 0 147a5ebc4e8ed5b11b2c8ec5508b4f19
+
+@ 0 6 0 12464b78b47092ac0c3b468960525544
++       `Scanner` membawa posisi tempat pencocokan berikutnya harus dimulai (`#nextStart`) dan
++       tempat pencocokan terakhir berakhir (`#matchEnd`). Ekstraktor `r"…"` dan `g"…"` serta
++       `Regex#matches` menerimanya sebagai `(using Scanner^)`: bila `nextStart` tidak disetel,
++       pencocokannya adalah pencocokan seluruh input, yang dilakukan `case r"…"` dalam kode
++       biasa; bila disetel, mesin menemukan kecocokan berikutnya pada atau setelah posisi itu
++       dan memajukan scanner ke satu posisi setelah awalnya, dan begitulah `extract` milik
++       gossamer melangkah melalui setiap kecocokan dalam sebuah teks.
+
+@ 0 5 0 17c54009232233261165920bc5300d03
++       Kelas ini adalah `caps.Mutable`, karena pencocokan mengubah keadaannya, sehingga hanya
++       referensi eksklusif yang dapat menggerakkannya: given yang ditulis manual dideklarasikan
++       `given (Scanner^) = Scanner(Unset)`, dan `given Scanner = …` polos bersifat baca-saja
++       dan ditolak di tempat pencocokan membutuhkannya. Given bawaan `.default` membuat scanner
++       baru tanpa posisi pada setiap pemakaian.
+
+% 1 1 0 1a5b6c60fab482941709931e1e95a852
+
+@ 0 7 0 155783b05f24f4df0736049f24cfcc51
++   entry .default   scanner baru tanpa posisi, sehingga pencocokan tanpa kualifikasi mencakup seluruh input
++       Bertipe `Scanner^` dan dibangun baru pada setiap summon (melalui `DummyImplicit` yang
++       di-erase), sehingga tidak ada dua pencocokan yang berbagi kursor kecuali program sengaja
++       mengikatnya.
++   entry #nextStart   posisi asal pencarian kecocokan berikutnya, atau `Unset` untuk pencocokan seluruh input
++       Setelah pencocokan yang digerakkan scanner, satu posisi setelah awal kecocokan, sehingga
++       pencocokan berulang menemukan kemunculan berikutnya; teks tanpa kecocokan lebih lanjut
++       membiarkannya tidak berubah.
++   entry #matchEnd   tempat pencocokan terakhir yang digerakkan scanner berakhir, atau `Unset` sebelum ada pencocokan
+
+@ 0 1 0 1cc25123045e06f81c4b97ab82fb4c9c
++ entry .Glob   glob — wildcard `*`, `**`, `?`, `[a-z]` — sebagai token, diterjemahkan menjadi ekspresi reguler
+
+% 1 1 0 059f147177c54aed19d7052e824e3366
+
+@ 0 7 0 1359e1f6c3f7b3c405b6bf4b362351a8
++       `Glob` adalah urutan `Glob.Token` yang diurai dari sintaks wildcard path berkas, dan
++       `#regex` adalah terjemahannya menjadi ekspresi reguler: `*` menjadi `[^/\\]*` (deretan
++       apa pun yang tidak melintasi pemisah), `**` menjadi `.*`, `?` menjadi `[^/\\]`, rentang
++       atau set dibawa serta dengan `!` sebagai negasi, dan setiap karakter lain adalah dirinya
++       sendiri, di-escape bila sintaks ekspresi reguler akan membacanya secara lain. Interpolator
++       `g"…"` adalah glob sebagai pola; `.parse` membacanya dari teks pada waktu eksekusi, dan
++       `.decodable` memungkinkan flag atau nilai konfigurasi bernilai glob dibaca dengan
++       `as[Glob]`.
+
+% 2 1 0 193734460bafbb010a86695909134a14
+
+% 3 1 0 1993d7a520b1fce90df96d0f101506dd
+
+% 0 1 0 024d3c6757a7d99404c178afffbffd14
+
+% 0 1 0 04f4e64f98c9037b0d264642efddbb56
+
+% 0 1 0 10e934628a0c58de0fca484a792e6d19
+
+% 0 1 0 19d536079cad70a01975bdfde05e1a58
+
+% 0 1 0 0d33936b7d2a91ba0f885c5f83089e16
+
+% 1 1 0 10cd71c2b29c5df41515a40d919985e8
+
+@ 0 2 0 103763f5e8584f2d14ebf32bf0858c62
++       Penguraian bersifat total: setiap teks adalah glob, karena karakter apa pun di luar
++       sintaks wildcard adalah token `Exact`.
+
+% 0 1 0 0e8cd9066a5ee0ba0d81471efa662ef8
+
+% 1 1 0 19dbf27d9d411248120a17f3dc7af902
+
+@ 0 8 0 1d8e6e2938ed528f0e49609c6bbedcb9
++   entry .parse   membaca glob dari teks; tidak pernah gagal
++       `*` adalah `Star`, dan `*` kedua tepat setelahnya menjadikan pasangan itu `Globstar`;
++       `?` adalah `OneChar`; `[…]` adalah `Range` untuk bentuk tiga karakter `a-z` atau set
++       `Specific` dalam hal lain, masing-masing `inverse` bila isinya diawali `!`; selain itu
++       adalah `Exact`.
++   entry .decodable   membaca glob dengan `as[Glob]`: given `Decodable in Text`, dalam cakupan implisit
++       `Glob.parse`, sebagai codec, sehingga glob tiba dari flag baris perintah atau berkas
++       konfigurasi seperti nilai lain yang dapat didekode, tanpa galat yang perlu ditangani.
++   entry .Token   satu elemen glob: wildcard, kelas karakter, atau karakter literal
+
+% 1 1 0 1c2799120e6dd57b1766352a81a93d8c
+
+@ 0 2 0 11e3fc0a8d002f550ddca07aa2dd07da
++         Setiap token, sintaks glob asalnya, dan terjemahannya ke ekspresi reguler, sebagaimana
++         diberikan `#regex`:
+
+% 2 1 0 0e401f5e21d24d8406e487506a1e768a
+
+% 0 1 0 038836df8ba252b107a7440045acf6da
+
+% 0 1 0 0ca2cfa75f3f3f8b14189da93f5c58a2
+
+@ 0 1 0 0ef4af45dc4c814203e6ec638764c01a
++         column  Mencocokkan
+
+% 0 1 0 105f65e0ef3f003413dd57e0ca968bd8
+
+@ 0 6 0 10245e07248d7f3c1d8fcd9de95fef71
++         row  `Star`  `*`  deretan karakter apa pun di dalam satu segmen  `[^/\\]*`
++         row  `Globstar`  `**`  deretan karakter apa pun yang melintasi segmen  `.*`
++         row  `OneChar`  `?`  satu karakter di dalam satu segmen  `[^/\\]`
++         row  `Exact(char)`  karakter lain apa pun  karakter itu  dirinya sendiri, didahului `\` bila merupakan metakarakter ekspresi reguler
++         row  `Range(start, end, inverse)`  `[a-z]` atau `[!a-z]`  karakter di dalam rentang, atau di luarnya  `[a-z]` atau `[^a-z]`
++         row  `Specific(chars, inverse)`  `[aeiou]` atau `[!aeiou]`  karakter di dalam set, atau di luarnya  `[aeiou]` atau `[^aeiou]`
+
+% 1 1 0 05930b07d1604e33108b18ffd97c0f0b
+
+@ 0 10 0 0024744f59d3837a0545a32062cfed9f
++     entry #regex   token sebagai teks ekspresi reguler, dengan literal di-escape bila perlu
++         Terjemahan-terjemahannya ditabelkan pada `Glob.Token`. Ujung-ujung rentang dan anggota
++         set di-escape sebagaimana karakter `Exact`.
++   entry #tokens   token-token glob, secara berurutan
++   entry #regex   glob yang diterjemahkan menjadi ekspresi reguler, sebagai `Text`
++   entry #matches   apakah seluruh teks cocok dengan glob, pada mesin yang dipilih `regexBackends`
++       Menerima `Regex.Backend[form]` (dengan bawaan `regexBackends.javaBaseRegex`, sehingga
++       `import regexBackends.re2` mengalihkannya, sebagaimana pada interpolator) dan
++       `Regex.Engine` untuk bentuk itu. Mesin-mesin meng-cache kompilasi berdasarkan pola yang
++       ditampilkan, sehingga mencocokkan banyak kandidat terhadap satu glob hanya
++       mengompilasinya sekali.
+
+@ 0 1 0 0d4397a75bd37e560e5ba07a7b94af2b
++ entry .internal   makro di balik `r"…"` dan `g"…"`, serta kelas-kelas ekstraktor hasil ekspansinya
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 19 0 1542a3bbdc7c401d1f091124a89f7b99
++       Bukan untuk dipakai langsung: objek ini menampung ekspansi interpolator dan dua kelas
++       hasil ekspansi sebuah pola. `expandRegexJvm`, `expandRegexRe2`, `expandGlobJvm`, dan
++       `expandGlobRe2` adalah titik masuk transparent inline tujuan dispatch `r` dan `g`,
++       berdasarkan ada tidaknya `Regex.Backend[Re2]` dalam cakupan; `regexJvm`, `regexRe2`,
++       `globJvm`, dan `globRe2` adalah implementasi makronya. Masing-masing mengurai
++       bagian-bagian dengan `Regex.parse`, melaporkan `Regex.Error` sebagai galat kompilasi yang
++       diposisikan pada karakter yang bermasalah, menghitung tipe capture dari kuantifier
++       grup-grupnya, dan men-splice `NoExtraction` atau `RExtractor`; di bawah RE2, ia juga
++       mengurai pola menjadi `Motif` praxinoscope, menolak apa pun di luar subset RE2, dan
++       men-stage motif itu — dan untuk pola tanpa capture, pencocok `Fsa` statis — ke dalam
++       ekstraktor.
++   entry .expandRegexJvm   mengekspansi `r"…"` untuk mesin `java.util.regex`
++   entry .expandRegexRe2   mengekspansi `r"…"` untuk mesin RE2
++   entry .expandGlobJvm   mengekspansi `g"…"` untuk mesin `java.util.regex`
++   entry .expandGlobRe2   mengekspansi `g"…"` untuk mesin RE2
++   entry .regexJvm   makro di balik `expandRegexJvm`
++   entry .regexRe2   makro di balik `expandRegexRe2`
++   entry .globJvm   makro di balik `expandGlobJvm`: menerjemahkan setiap bagian dengan `Glob.parse` terlebih dahulu
++   entry .globRe2   makro di balik `expandGlobRe2`
++   entry .NoExtraction   ekstraktor hasil ekspansi pola tanpa capture
+
+% 1 1 0 0cd1940cb0dac42f198c5a1cf5cf509b
+
+@ 0 6 0 0749630ce2d55353074460f5c36e6bbe
++         Memuat teks pola, `Motif` yang di-stage (dipasang ke cache mesin RE2 ketika ekstraktor
++         dikonstruksi) dan, bila dapat dibangkitkan, `Fsa` statis yang menjawab pencocokan
++         seluruh input tanpa mesin.
++     entry #apply   pola sebagai `Regex in form`, untuk literal pada posisi ekspresi
++     entry #unapply   apakah teks cocok: melalui `Fsa` bila ada dan tidak ada posisi scanner yang disetel
++   entry .RExtractor   ekstraktor hasil ekspansi pola dengan capture, bertipe menurut capture-nya
+
+% 1 1 0 0f48c3de9d4b6ca71a49abda57583cc7
+
+@ 0 4 0 1005fc41fd3a90c31026f3bd348af01d
++         `RExtractor[result, form]` memuat bagian-bagian pola dan `Motif` yang di-stage;
++         `result` adalah `Option[T]` untuk satu capture bertipe `T`, atau `Option[(T1, …, Tn)]`
++         untuk beberapa.
++     entry #unapply   capture dari sebuah kecocokan sebagai hasil bertipe, atau `None`

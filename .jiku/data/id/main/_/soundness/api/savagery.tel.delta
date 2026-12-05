@@ -1,0 +1,122 @@
+jiku 2 language
+
+@ 0 8 0 0d6b7c2c25c20f1809e27255fa79724d
++     _Savagery_ membangun SVG dari nilai, bukan dari string. Dokumen SVG adalah XML yang penuh
++     dengan bahasa-bahasa kecil — atribut `d` sebuah path adalah program koordinat, `transform`
++     sebuah pipeline fungsi, warna dan panjang memiliki sintaksisnya sendiri — dan program yang
++     merangkainya harus menuliskan semuanya dengan benar sekaligus. Di sini `Point` adalah
++     sebuah posisi dan `Delta` sebuah perpindahan, dua tipe yang berbeda dengan aritmetika vektor
++     di antara keduanya; path adalah `Svg.Outline` yang tumbuh melalui langkah-langkah bernama;
++     transformasi adalah nilai `Transform` yang dicatat pada figur, tidak diterapkan pada
++     koordinatnya; dan setiap bahasa kecil ditampilkan oleh tipe yang memahaminya, sebagai
++     `in[Xml]` atau `encode`.
+
+@ 0 7 0 1e25638d20165bda1bc4a8cd19fdb8ff
++     Penguraian berjalan ke arah sebaliknya: `text.read[Svg]` dan `text.load[Svg]` (atau
++     `data.load[Svg]`) membaca teks SVG kembali menjadi figur bertipe, dengan memunculkan
++     `Svg.Error` untuk root yang bukan `<svg>`, data path yang cacat, warna, panjang, atau
++     viewBox yang cacat, atau lebar dan tinggi dalam satuan yang berbeda. Tidak diperlukan
++     `XmlSchema`: XML di bawahnya diurai terhadap skema bentuk bebas, karena kosakata SVG
++     divalidasi oleh tipe-tipe figur. `svgConstruable` dari paket `construables` adalah given,
++     yang diimpor berdasarkan nama, yang memungkinkan sebuah `Svg` dibuat dari tipe media
++     `image/svg+xml`.
+
+@ 0 7 0 02519f41a89f9e7a17a97f29deca3d7d
++         column  Kode
++         column  Pesan
++         column  Catatan
++         row  `NotAnSvg(label)`  1  _the root element was `<label>` instead of `<svg>`_  juga bila tidak ada `<svg>` di antara node-node sebuah fragmen
++         row  `MalformedPathData(data)`  2  _the path data `data` could not be parsed_  atribut `d` dengan perintah yang tidak dikenal, atau bukan-bilangan di tempat yang seharusnya bilangan
++         row  `MalformedColor(color)`  3  _the color `color` could not be parsed_  `stop-color` yang bukan `#rgb`, `#rrggbb`, `rgb(r, g, b)` atau salah satu warna bernama red, green, blue, black, white, yellow, cyan dan magenta
++         row  `MalformedLength(length)`  4  _the length `length` is not a number with a unit_  `width` atau `height` pada root; satuannya opsional
+
+@ 0 18 0 18422450dceae443168b90fe82eeca40
++         Biasanya tidak dipanggil langsung; `read[Svg]` dan `load[Svg]` melewatinya. Metode
++         publiknya menerima nilai `Xml` yang sudah diurai, yang berguna bila SVG itu adalah satu
++         elemen dari dokumen yang lebih besar. Data path mendukung perintah `M`, `L`, `H`, `V`,
++         `C`, `Q` dan `Z` dalam kedua bentuk huruf, dengan garis implisit setelah perpindahan;
++         `H` dan `V` dalam bentuk huruf mana pun menjadi `Stroke.Draw` relatif, karena tidak ada
++         goresan absolut yang hanya horizontal atau hanya vertikal, yang membuatnya lossy untuk
++         bentuk absolut. List transformasi mengenali `translate`, `scale`, `rotate`, `skewX`,
++         `skewY` dan `matrix`, dengan melewati fungsi yang tidak dikenal; `style` inline dipecah
++         menjadi deklarasi `name: value`; atribut `points` menerima pasangan yang dipisahkan
++         spasi putih atau koma.
++     entry .labelOf   label sebuah elemen, atau `<unknown>` untuk node lain apa pun
++     entry .findSvg   elemen `<svg>` di antara list node, atau `Svg.Error(NotAnSvg)` jika tidak ada
++         Memerlukan `Tactic[Svg.Error]`.
++     entry .rootElement   elemen `<svg>` sebuah nilai `Xml`: nilai itu sendiri, atau elemen di antara node-node sebuah fragmen
++         Memunculkan `Svg.Error(NotAnSvg(label))` untuk elemen berlabel lain apa pun.
++     entry .decodeSvg   elemen `<svg>` sebagai `Svg`, dengan definisi dan figurnya didekode
++         Memunculkan `Svg.Error` untuk panjang yang cacat, satuan yang tidak cocok, viewBox yang
++         cacat, data path yang cacat, atau warna gradien yang cacat.
++   entry .Id   identifier elemen, sebagai tipe yang berbeda dari teks
+
+@ 0 2 0 0e85a796eff4118b0da08c3e1793579e
++         `Svg.LinearGradient(id, stops*)`, dengan setiap `Stop` berupa offset dalam `[0, 1]` dan
++         warna bertipe `Chromatic` apa pun. Gradien hasil urai memiliki stop `Color in Srgb`.
+
+@ 0 12 0 02873bfa371bfb9d17dcf4069cd79ad8
++     entry #id   identifier gradien, yang dirujuk `fill` sebuah figur
++     entry #stops   stop-stop warna, secara berurutan
++   entry #width   lebar viewport, dalam `#unit` atau satuan pengguna
++   entry #height   tinggi viewport
++   entry #defs   definisi-definisi, ditulis di dalam `<defs>` setelah gaya `@font-face` apa pun
++   entry #figures   figur-figur, dalam urutan penggambaran
++   entry #transforms   transformasi yang diterapkan pada seluruh gambar: figur-figurnya dibungkus dalam `<g>` yang membawanya
++       Ditambahkan dengan ekstensi `translate`, `rotate`, `scale`, `skew` dan `transform`,
++       seperti pada `Transformable` mana pun.
++   entry #unit   satuan yang dipakai `#width` dan `#height`, atau `Unset` untuk satuan pengguna
++   entry #viewBox   persegi panjang ruang pengguna yang ditampilkan, atau `Unset` untuk ukuran viewport dari titik asal
++   entry #Metadata   apa yang dibawa `Document[Svg]` selain gambarnya: `Encoding`-nya
+
+@ 0 5 0 1d2ddda6f36a2e90055fba6ab12e2b4a
++         Setiap figur ditampilkan menjadi elemen SVG-nya sebagai `figure.in[Xml]` melalui
++         `.encodable` milik objek pendamping, diinspeksi dengan nama case dan field berlabelnya,
++         dan dapat membawa sebuah `id`, `style` inline, dan list `transforms`, yang ditulis
++         sebagai atribut `id`, `style` dan `transform`, dalam urutan itu, hanya bila ada.
++         `Figure.fonts` mengumpulkan fon yang dipakai sebuah list figur untuk mengatur teks,
++         sehingga `Svg` dapat membawa aturan `@font-face`-nya.
+
+@ 0 9 0 0ad80893fe54c9d617c772e6b076da8f
++     entry .encodable   elemen SVG sebuah figur, sebagai `figure.in[Xml]`, untuk setiap subtipe
++         Dibatasi oleh `Figure`, sehingga berlaku untuk `Rectangle` atau `Outline` sama seperti
++         untuk `Figure`.
++     entry .inspectable   menampilkan figur sebagai nama case-nya dengan setiap field berlabel, goresan dan transformasi terbaca jelas
++         `Rectangle(position:Point(x:0.0F ╱ y:0.0F) ╱ width:10.0F ╱ …)`: tidak seperti XML-nya,
++         operasi path tidak dipadatkan menjadi satu atribut `d`.
++     entry .fonts   fon yang dipakai sebuah list figur untuk mengatur teks, termasuk grup
++     entry #fonts   fon yang dipakai figur ini untuk mengatur teks: fon sebuah `Lettering`, fon lettering-lettering sebuah `Group`, atau tidak ada
++   entry .Rectangle   sebuah `<rect>`: posisi, lebar, dan tinggi
+
+@ 0 9 0 12564c5556cc261a1a75af54c68bd4ad
++     entry #center   titik pusat
++     entry #xRadius   jari-jari horizontal
++     entry #yRadius   jari-jari vertikal
++     entry #angle   rotasi sumbu-sumbunya, sebuah `Angle`; tidak ditulis ke elemen
++     entry #transforms   transformasi, ditulis sebagai atribut `transform`
++     entry #style   CSS inline, atau `Unset`
++     entry #id   identifier, atau `Unset`
++     entry #circle   apakah kedua jari-jari sama, sehingga elemennya adalah `<circle>`
++   entry .Group   sebuah `<g>`: figur-figur yang berpindah, diberi gaya, dan diidentifikasi bersama
+
+@ 0 3 0 1619dc2d969ca1e80a3ac0545df6dfd1
++   entry .apply   `Delta(dx, dy)` dari dua `Float`
++   entry .showable   kedua komponen dipisahkan spasi, sebagaimana data path menulis langkah relatif
++   entry .inspectable   `Delta(dx:1.0F ╱ dy:-2.0F)`, berlabel agar dapat dibedakan dari `Point`
+
+@ 0 1 0 067c3f297fc288141218a9dd4d0948c8
++ entry .Stop   stop warna sebuah gradien: offset dalam `[0, 1]` dan warna bertipe `Chromatic` apa pun
+
+@ 0 4 0 13d0e7151ba90b9b15d4aa106442a8e3
++       `Stop(offset, color)`, dengan offset berupa cardinality `0.0 ~ 1.0` — bilangan terbatas,
++       sehingga offset di luar jangkauan itu tidak dapat dikompilasi — dan warna berupa tipe
++       apa pun yang memiliki instans `Chromatic`, seperti nilai `WebColors` atau `Srgb`. Saat
++       ditampilkan sebagai `stop.in[Xml]`, warnanya berupa enam digit heksadesimal.
+
+@ 0 6 0 1d62040803a4178d098bd21b0bfef745
++   entry .encodable   elemen `<stop>` dengan warnanya sebagai `#rrggbb`, sebagai `stop.in[Xml]`
++       Dibatasi sebagai `stop <: Stop[color]` alih-alih atas parameter telanjang, sehingga lebih
++       spesifik daripada encoder XML catch-all milik xylophone.
++   entry #offset   letak stop di sepanjang gradien, dari `0.0` sampai `1.0`
++   entry #color   warnanya
++   entry #chromatic   instans `Chromatic` milik tipe warna itu, ditangkap saat konstruksi

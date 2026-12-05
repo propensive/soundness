@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 27 0 16d758b272f1afe71385893844882181
++ column  Glif
++ column  Atribut
++ column  Arti
++ row  `⧆` / `⧄`  `displaystyle`  gaya tampilan, atau gaya inline/teks
++ row  `⌄[±n]`  `scriptlevel`  ukuran skrip relatif; `+n` mengecilkan
++ row  `◻` / `▭`  `display`  blok atau inline, pada akar
++ row  `●[colour]`  `mathcolor`  warna latar depan
++ row  `▨[colour]`  `mathbackground`  warna latar belakang
++ row  `⟑[length]`  `mathsize`  ukuran fon
++ row  `⦱`  `mathvariant`  tegak, membatalkan pemiringan otomatis
++ row  `⊩` / `⫣`  `dir`  kiri-ke-kanan atau kanan-ke-kiri
++ row  `⊰` / `⊹` / `⊱`  `form`  operator prefiks, infiks, atau postfiks
++ row  `∥` / `∤`  `fence`  menandai sebagai pagar
++ row  `▮` / `▯`  `separator`  menandai sebagai pemisah
++ row  `⇿` / `↮`  `stretchy`  mengizinkan merentang mengikuti konten di sekitarnya
++ row  `⋈` / `⋊`  `symmetric`  merentang secara simetris terhadap sumbu
++ row  `◆` / `◇`  `largeop`  diperlakukan sebagai operator besar dalam gaya tampilan
++ row  `⧳` / `⧯`  `movablelimits`  batas di atas/di bawah dalam tampilan, sebagai skrip saat inline
++ row  `⧔[length]` / `⧕[length]`  `lspace` / `rspace`  ruang di kedua sisi operator
++ row  `⟰[length]` / `⟱[length]`  `maxsize` / `minsize`  batas rentangan
++ row  `↔[length]`  `width`  lebar maju sebuah kotak
++ row  `⍏[length]` / `⍖[length]`  `height` / `depth`  bentangan di atas dan di bawah garis dasar
++ row  `↕[length]`  `voffset`  pergeseran vertikal konten yang diberi padding
++ row  `═[length]`  `linethickness`  ketebalan garis pecahan; `0` untuk tanpa garis
++ row  `◠` / `⌢`  `accent`  memperlakukan overscript sebagai aksen rapat
++ row  `◡` / `⌣`  `accentunder`  memperlakukan underscript sebagai aksen rapat
++ row  `⚙[type]`  `actiontype`  warisan lama; tidak terdefinisi dalam Core

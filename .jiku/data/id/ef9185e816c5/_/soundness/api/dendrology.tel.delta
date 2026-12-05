@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 6 0 09ddb6fad09838ff1f191f21007b7f55
++ entry .LaneDagStyles   trait yang memuat `LaneDagDiagram.Style` dan `LaneDagDiagram.TextualStyle`
++   detail
++       `object LaneDagDiagram extends LaneDagStyles`, sehingga kedua tipe yang dideklarasikan di sini
++       dijangkau melalui objek pendamping, sebagai `LaneDagDiagram.Style` dan
++       `LaneDagDiagram.TextualStyle`.
++
++   entry #Style   typeclass yang menampilkan satu baris `LaneDagDiagram` atau `LayeredDagDiagram`
+
+@ 0 4 0 1431e71108c5911a11f879f4a8ce3024
++     entry #serialize   petak sebuah baris, glif-glifnya per kolom, lebar kolom, dan label opsional sebagai satu baris
++     entry #width   lebar tampilan sebuah glif, untuk mengukur kolomnya
++
++   entry #TextualStyle   sebuah `LaneDagDiagram.Style` untuk tipe baris `Textual` apa pun, dari empat belas potongan teks

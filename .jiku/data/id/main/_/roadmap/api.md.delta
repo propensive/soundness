@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 1271446a3be1eef513f612eeffb0b5e2
++ Keterdugaan adalah sebuah sifat keamanan. Pengembang — atau agen — yang telah mempelajari satu sudut
++ Soundness semestinya dapat menebak sudut berikutnya dengan benar: operasi yang serupa berbagi satu
++ API, variasi dinyatakan dalam parameter, bukan dalam nama, dan nama-nama bersifat jujur. Jika dua
++ deklarasi berbagi nama, keduanya adalah hal yang sama; jika namanya berbeda, maknanya pun berbeda.
++ Permukaan ekspor yang melanggar aturan-aturan ini membebani setiap pengguna pada setiap pencarian,
++ dan paling berat membebani agen, karena agen menggeneralisasi pola secara agresif.

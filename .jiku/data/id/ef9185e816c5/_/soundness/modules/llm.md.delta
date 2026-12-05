@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 5 0 19c2106276534c8911e2e03ac0f35067
++ Sebuah `Reply` adalah data murni: pesannya, alasan berhentinya, pemakaiannya, serta model dan
++ identifier yang dilaporkan penyedia. Karena itu, ia boleh keluar dari blok, begitu pula snapshot
++ `llm.history` atau `llm.usage` yang telah diakumulasi. Sesi itu sendiri adalah sebuah
++ [kapabilitas][capability], yang dikurung oleh pemeriksaan capture di dalam blok pemiliknya.
++ Koneksi ditutup ketika blok berakhir, sehingga mengembalikan sesi, atau apa pun yang
++ meng-capture-nya, adalah galat kompilasi.
+
+@ 0 2 0 08b7a68791aea9571bb189e63612ef1c
++ Respons itu, seperti sesinya, terkurung di dalam blok: ia membaca dari koneksi, sehingga ia juga
++ tidak dapat menjadi hasil blok.

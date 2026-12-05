@@ -1,0 +1,81 @@
+jiku 2 language
+
+@ 0 6 0 0e2d0338413ecc681a6ecde38b6f0f24
++ entry .txt   interpolator `txt"…"`: `Text` dengan baris-baris sumber yang dibungkus dilipat menjadi satu
++     Seperti `t"…"`, dengan spasi putih pada literal yang ditulis melintasi beberapa baris sumber
++     dinormalkan: setiap deretan spasi putih (termasuk satu baris baru dan indentasi
++     sesudahnya) menjadi satu spasi, dan baris kosong — dua baris baru — menjadi satu `\n`,
++     sehingga paragraf yang dibungkus untuk pembaca kode sumber dibuka kembali untuk pembaca
++     output, dan baris kosong memisahkan paragraf.
+
+@ 0 2 0 1d4a75facd04359911baa100a2b5c9e2
++     Substitusi ditampilkan melalui `Showable`, seperti pada `t"…"`, dan dinormalkan bersama
++     bagian teks lainnya.
+
+@ 0 2 0 15c577c6a5fd7c4905bcf6be36a32d14
++ entry .utf16   mendekode `Data` sebagai teks UTF-16, dengan memperhatikan byte-order mark
++     `bytes.utf16`: tanpa penanda itu, byte dibaca sebagai big-endian.
+
+@ 0 4 0 1c1ffdcb7ef9ea1a0c349024f2a802ab
++ entry .pascal   kata-kata yang digabungkan dalam Pascal case: masing-masing dikapitalisasi, tanpa pemisah
++     Ekstensi pada `Traversable` apa pun dari tipe tekstual dengan elemen `Char`:
++     `List(t"one", t"two").pascal` menjadi `t"OneTwo"`. Setiap kata dijadikan huruf kecil lalu
++     dikapitalisasi, sehingga `List(t"ONE", t"two").pascal` juga menjadi `t"OneTwo"`.
+
+@ 0 2 0 1dbfa2c0f3f6c16018eda046c6c63d56
++ entry .punycode   nama domain internasional dalam bentuk ASCII-nya (Punycode)
++     `t"www.äpfel.com".punycode` menjadi `t"www.xn--pfel-koa.com"`, melalui `java.net.IDN`.
+
+@ 0 6 0 1e70b99a2d1ef4cf0fa7c48cdbd51675
++ entry .proximity   jarak antara dua `Text` di bawah ukuran `Proximity` dalam cakupan
++     `t"Hello world".proximity(t"Hello orld")` bernilai `1` di bawah
++     `proximities.levenshteinProximity` (dan `caseSensitivity.caseSensitive`): tipe hasilnya
++     adalah `Operand` milik ukuran itu — `Int` untuk Levenshtein dan ukuran awalan, `Double`
++     untuk Jaro, Jaro–Winkler dan Levenshtein ternormalisasi. Baik `Proximity` maupun
++     `CaseSensitivity` harus diimpor berdasarkan nama.
+
+@ 0 1 0 14f9cace7f3310491124ff447b4135fe
++ entry .Proximity   ukuran jarak antara dua `Text`: typeclass di balik `proximity`, `fuzzy` dan `Lexicon`
+
+@ 0 5 0 1cdce734ddd4e7bf172cdec9597dee3e
++       `Proximity by operand` memiliki satu metode, `#distance(left, right)`, yang tipe hasilnya
++       `#Operand`: `Int` untuk jumlah suntingan atau karakter yang cocok, `Double` untuk skor
++       ternormalisasi. Tidak ada bawaan: sebuah ukuran diimpor berdasarkan nama dari paket
++       `proximities`, dan setiap ukuran itu merujuk ke `CaseSensitivity` dalam cakupan untuk
++       memutuskan apakah dua karakter sama, sehingga itu pun diimpor.
+
+@ 0 23 0 0f658887098539e00508808fb6b39924
++       Jarak Levenshtein dan jarak awalan berupa `Int`, dan nol berarti identik; ukuran Jaro,
++       Jaro–Winkler dan Levenshtein ternormalisasi berupa `Double`. Jaro dan Jaro–Winkler adalah
++       *kemiripan* (satu berarti identik), sedangkan Levenshtein ternormalisasi adalah *jarak*
++       (nol berarti identik); `fuzzy`, yang memilih case dengan nilai terkecil, mengharapkan
++       jarak.
++   entry .levenshteinProximity   jarak suntingan Levenshtein: penyisipan, penghapusan dan substitusi satu karakter
++       `t"kitten".proximity(t"sitting")` bernilai `3`. Jarak antara sebuah teks dan teks kosong
++       adalah panjang teks itu. Sebuah metrik sejati (`Triangulable = true`), sehingga inilah yang
++       menjadi dasar pembangunan `Lexicon`. Dihitung dalam dua baris bilangan bulat, sehingga
++       memorinya linear terhadap teks yang lebih pendek.
++   entry .normalizedLevenshteinProximity   jarak Levenshtein dibagi panjang teks yang lebih panjang, dalam rentang `0.0` hingga `1.0`
++       `0.0` untuk teks yang identik, `1.0` untuk teks yang tidak memiliki kesamaan sama sekali,
++       dan `0.0` untuk dua teks kosong. Ukuran yang biasanya dipakai bersama `fuzzy`, karena
++       ambang padanya tidak bergantung pada panjang teks.
++   entry .jaroProximity   kemiripan Jaro: karakter yang cocok dalam sebuah jendela, dikurangi transposisi
++       `1.0` untuk teks yang identik, `0.0` untuk teks yang tidak berbagi karakter dalam jarak
++       separuh panjang yang lebih panjang satu sama lain. Sebuah kemiripan, bukan jarak.
++   entry .jaroWinklerProximity   kemiripan Jaro yang ditingkatkan untuk awalan bersama hingga empat karakter
++       Jaro, ditambah sepersepuluh panjang awalan bersama (dibatasi empat) dikali selisih Jaro
++       terhadap `1.0`; ukuran ini mengunggulkan teks yang berawal serupa, seperti yang sering
++       terjadi pada salah ketik.
++   entry .prefixProximity   panjang awalan bersama dua teks
++       `t"interview".proximity(t"internal")` bernilai `5`. Angka yang lebih besar berarti *lebih*
++       mirip; ini adalah komponen penyusun `jaroWinklerProximity`, bukan jarak untuk `fuzzy`.
+
+@ 0 3 0 1d65287266df1ebc05c70198068bbe05
++     Refinement itu harus diberi tanda kurung seperti ditunjukkan, atau kurung kurawalnya akan
++     diurai sebagai body given. Pembalikan membangun hasilnya elemen demi elemen melalui
++     `Builder` milik tipe itu, sehingga teks bergaya tetap bergaya.
+
+@ 0 3 0 121340b2cc18548c0c13880318cdb123
++       Dekode memperlakukan `_` sebagai batas kata, seperti given snake case, sebelum
++       mengapitalisasi ulang.
++   entry .pascalCaseIdentifiable   `VeryLoud` ↔ `VeryLoud`: nama case seperti yang dideklarasikan

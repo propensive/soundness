@@ -1,0 +1,39 @@
+jiku 2 language
+
+% 0 1 0 002ede7bd5f8998210efef2f7636d1b6
+
+@ 0 1 0 08b102ae8e91858712849761ea07e83f
++ Dimunculkan ketika sebuah dokumen XML tidak dapat dibaca sebagai XML Schema.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Penyebab
+
+@ 0 2 0 100005ac3ad5e5cb03e4621e7795b9e6
++ `Xsd.parse` membaca dokumen skema ke dalam model `Xsd`, dan melaporkan konstruksi pertama yang tidak
++ dapat diterimanya. Pesannya adalah `the XML Schema could not be read because $reason`.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Varian
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 12 0 0a02af38c5b2849215bf4cb1adb66dd8
++ column  Kode
++ column  Alasan
++ column  Makna
++ column  Pesan
++ column  Penyelesaian
++ row  `↯/s.128.3.1`  `NotSchema`  Elemen dokumen bukan `schema` dalam namespace XML Schema.  `[↯/s.128.3.1] the XML Schema could not be read because the document element is root, not an XML Schema`  Teruskan dokumen skema itu sendiri, dengan prefiks `xs:`, `xsd:`, atau prefiks default-nya terikat ke `http://www.w3.org/2001/XMLSchema`.
++ row  `↯/s.128.3.2`  `Unexpected`  Sebuah elemen muncul di tempat yang tidak diizinkan oleh tata bahasa skema.  `[↯/s.128.3.2] the XML Schema could not be read because {http://www.w3.org/2001/XMLSchema}oops may not appear in schema`  Perbaiki skemanya, atau laporkan konstruksi itu jika konstruksi tersebut belum dapat dibaca oleh model.
++ row  `↯/s.128.3.3`  `MissingAttribute`  Sebuah deklarasi tidak memiliki atribut yang wajib dimilikinya, seperti `name` milik elemen global.  `[↯/s.128.3.3] the XML Schema could not be read because the element has no name attribute`  Tambahkan atribut itu.
++ row  `↯/s.128.3.4`  `BadOccurs`  Sebuah `minOccurs` atau `maxOccurs` bukan angka dan bukan pula `unbounded`.  `[↯/s.128.3.4] the XML Schema could not be read because lots is not a valid number of occurrences`  Gunakan bilangan bulat non-negatif, atau `unbounded` untuk `maxOccurs`.
++ row  `↯/s.128.3.5`  `UnknownPrefix`  Sebuah `type`, `ref`, `base`, `itemType`, `memberTypes` atau `substitutionGroup` memakai prefiks yang tidak diikat oleh dokumen.  `[↯/s.128.3.5] the XML Schema could not be read because the prefix zz is not bound to a namespace`  Deklarasikan prefiks itu dengan `xmlns:zz="…"` pada elemen skema atau salah satu leluhurnya.
++ row  `↯/s.128.3.6`  `BadFacet`  Nilai sebuah facet bukan dari jenis yang diterima facet itu, seperti `length` yang bukan numerik.  `[↯/s.128.3.6] the XML Schema could not be read because many is not a valid value for the maxLength facet`  Berikan facet itu nilai dari jenis yang tepat.
++ row  `↯/s.128.3.7`  `Duplicate`  Sebuah elemen, tipe, atribut, atau grup global dideklarasikan dua kali dengan satu nama.  `[↯/s.128.3.7] the XML Schema could not be read because the element a is declared more than once`  Hapus atau ganti nama salah satu deklarasi itu.
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Lihat juga
+
+% 0 1 0 179ff6b5b3b621a911c0d3101a18c746

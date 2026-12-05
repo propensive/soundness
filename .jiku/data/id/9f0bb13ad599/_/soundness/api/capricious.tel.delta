@@ -1,0 +1,44 @@
+jiku 2 language
+
+@ 0 3 0 057cb6a0b5366b3706bfd474a63e20a4
++ entry .toss   lemparan koin yang adil: `true` atau `false`, dengan peluang sama
++     `toss()` mengambil dari `Random` dalam cakupan, dengan aturan yang sama seperti
++     `arbitrary[Boolean]()` (tanda dari sebuah `Long`), sehingga lemparan dapat direproduksi
++     dari sebuah `Seed`.
+
+@ 0 9 0 0c63b6d6a010510f0f4d8dc6bca26ab7
++   entry .global   sebuah `Random` di atas satu generator bersama tanpa seed, untuk dipakai tanpa cakupan
++       Setiap panggilan membungkus generator yang sama untuk seluruh proses, yang dibuat secara
++       lazy oleh `randomization.unseededRandomization`, sehingga pengambilan darinya tidak pernah
++       dapat direproduksi. `random` memakainya.
++   entry .apply   sebuah `Random` baru dari `Randomization` dalam cakupan, diberi seed dengan `Seed` yang diberikan
++       `Random(seed)` menginisialisasi generator dari `Randomization` kontekstual, yang di-resolve
++       dengan `seed` dalam cakupan: di bawah `seededRandomization` generator dimulai dari `seed`,
++       sebagaimana di dalam `Seed#stochastic`, dan randomization tanpa seed mengabaikannya.
++   entry .Size   berapa banyak elemen yang dimiliki koleksi acak, sebagai nilai kontekstual
+
+@ 0 24 0 04a55a33bab0309b039431791e6f182e
++   entry #randomize   mengambil sebuah nilai dari sebuah `Random`
++   entry #apply   mengambil sebuah nilai dari `Random` kontekstual: `summon[Int is Randomizable]()`
++   entry #map   instans untuk tipe lain, yang mentransformasi setiap nilai yang diambil
++       `randomizable.map(lambda)` mengambil melalui instans ini dan menerapkan lambda; hasilnya
++       meng-capture keduanya.
++   entry .long   mengambil `Long` acak secara seragam
++   entry .byte   mengambil `Byte`, delapan bit rendah dari `Long` acak
++   entry .short   mengambil `Short`, enam belas bit rendah dari `Long` acak
++   entry .int   mengambil `Int`, tiga puluh dua bit rendah dari `Long` acak
++   entry .char   mengambil `Char`, enam belas bit rendah dari `Long` acak
++       Unit kode UTF-16 apa pun, termasuk surrogate yang tidak berpasangan dan karakter kontrol.
++   entry .seed   mengambil `Seed` sebesar enam puluh empat bit, dari `Long` acak
++   entry .boolean   mengambil `Boolean`: `true` ketika `Long` acak bernilai negatif
++   entry .list   mengambil `List` yang ukurannya berasal dari `Random.Size` dalam cakupan
++   entry .set   mengambil `Set` berukuran hingga `Random.Size` dalam cakupan, dengan duplikat yang dilebur
++   entry .frozenArray   mengambil `Array[element]^{}` beku yang ukurannya ditentukan oleh `Random.Size` dalam cakupan
++       Membutuhkan `ClassTag` untuk tipe elemennya selain sebuah `Random.Size`.
++   entry .double   mengambil `Double` melalui `Distribution` dalam cakupan
++       Tidak ada distribusi bawaan: sebuah `Double` tidak dapat diambil sampai kodenya menyatakan
++       `Double` jenis apa yang dimaksud, yang mencegah pengambilan seragam diperlakukan seolah-olah
++       normal. Impor salah satu dari `randomDistributions` atau deklarasikan `Gaussian`,
++       `PolarGaussian`, `UniformDistribution` atau `Gamma` sebagai given.
++   entry .conjunction   instans hasil derivasi untuk product: setiap field diambil secara bergiliran dari `Random` yang sama
++   entry .disjunction   instans hasil derivasi untuk sum: sebuah varian dipilih secara seragam, lalu diambil dari `Random` yang sama

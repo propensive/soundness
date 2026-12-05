@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 1 0 188df1fa5d3a04e71c5124dc71ff8f93
++ # `SN-339` — `PositionalError` (dihentikan)
+
+@ 0 2 0 1a537637d484d5a0090a985cc99411f5
++ Galat ini sudah tidak ada. Halaman ini dipertahankan agar kodenya tidak dipakai ulang, dan agar
++ rujukan kepadanya dari rilis yang lebih lama tetap dapat diselesaikan.
+
+@ 0 1 0 1a08cb6777f7bfef175fcbc06499ad14
++ ## Apa yang terjadi padanya
+
+@ 0 4 0 1d0178c1d45a58d71c01d49023c59141
++ API `Interpolator` milik Contextual, yang dahulu memunculkan galat ini, telah digantikan oleh
++ typeclass `Interpolable` dan titik masuk `interpolation[…]`. Kini sebuah interpolator melaporkan
++ kegagalan penguraian melalui tipe galatnya sendiri, yang diposisikan oleh `origins` yang diberikan
++ kepada makro, sehingga tidak ada galat posisional bersama yang perlu didokumentasikan.

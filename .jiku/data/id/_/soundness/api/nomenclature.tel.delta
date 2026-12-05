@@ -1,0 +1,933 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0a81193df7d39ba70195f212044dabe8
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1aa35c85d608716d1e9e41e76f8b6361
++ info   nama yang aturan validitasnya merupakan bagian dari tipenya, diperiksa saat kode dikompilasi dan saat teks tiba
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 9 0 11c5ecbcabd3ef900252cc01cc95cf12
++     _Nomenclature_ merepresentasikan sebuah nama — nama berkas, id DOM, kelas CSS, branch Git,
++     id tes — sebagai `Name[plane]`: teks yang diketahui memenuhi aturan-aturan namespace, atau
++     **plane**, tempatnya berada. Sebuah plane adalah tipe penanda dengan given `Nominative` yang
++     menyatakan aturan-aturannya sebagai interseksi tipe-tipe batasan,
++     `MustNotContain["/"] & MustNotEqual[".."]`, dan sebuah `Name` untuk plane itu hanya ada jika
++     teksnya memenuhi setiap aturan tersebut: literal yang ditulis dengan interpolator `n"…"`
++     diperiksa saat kode dikompilasi, dan teks yang tiba pada waktu eksekusi menjadi `Name`
++     melalui `Name[plane](text)` atau `text.as[Name[plane]]`, yang memunculkan `Name.Error` yang
++     menamai satu aturan yang dilanggarnya. Karena itu, memegang sebuah `Name[plane]` adalah bukti
++     bahwa nama itu valid dalam plane tersebut.
+
+% 2 1 0 0a126953ff56d1a2186c0cd02ffb8ced
+
+% 3 1 0 0072a091f3033bce0c88bfb38497e8f2
+
+% 4 1 0 196342a37369401d14003bdc18411299
+
+% 5 1 0 197b757df8de8ec410eec4e04b4f02a6
+
+% 2 1 0 142f07214e09e92d0b8142c18e527621
+
+% 0 1 0 0ba4425c353af124141a12adddaebe4a
+
+% 2 1 0 0e94c575118146b61588b4e9b14dfeee
+
+% 0 1 0 0ee9344f94f99bef00ecb0da117630d3
+
+% 0 1 0 0aaa2c4ab9511f620904ea17afaec2f1
+
+% 0 1 0 16870bca5cae5c1e1635d0c096a4e078
+
+% 1 1 0 07eae694fa15ef760d6e851b424bca6f
+
+@ 0 12 0 14fd707f5dce1be61c2c88ab1591c1f4
++     Sebuah `Name` adalah subtipe dari `Text`, sehingga ia dapat diteruskan di mana pun teks
++     diterima dan dianggap sama dengan teks yang dibungkusnya; ia kovarian dalam plane-nya,
++     sehingga `Name[A & B]` dapat dipakai di tempat `Name[A]` atau `Name[B]` dibutuhkan, dan dengan
++     cara inilah satu literal `n"…"` mengambil tipe setiap plane dalam cakupan yang aturannya ia
++     penuhi. Aturan-aturannya adalah objek `Rule` yang dipasangkan dengan tipe `Check` —
++     `MustStart`, `MustNotStart`, `MustEnd`, `MustNotEnd`, `MustContain`, `MustNotContain`,
++     `MustNotEqual`, `MustMatch`, dan `MustNotMatch`, masing-masing diparameterisasi oleh sebuah
++     literal — dan tiga aturan predikat yang justru diparameterisasi oleh deskripsinya sendiri:
++     `JavaIdentifier`, `CssIdentifier`, dan `DomIdentifier`. Sebuah aturan tahu cara
++     mendeskripsikan dirinya, sehingga galat kompilasi untuk literal yang buruk dan galat waktu
++     eksekusi untuk input yang buruk mengatakan hal yang sama, dengan kata-kata yang sama.
++     Plane `DomId`, `CssClass`, dan `Required` sudah tersedia bawaan; plane sistem berkas milik
++     galilei (`Linux`, `Windows`, `MacOs`, …), plane `Classpath` milik hellenism, dan plane
++     `Probing` untuk id tes milik probably didefinisikan dengan cara yang sama.
+
+@ 0 1 0 077df09bc24708d50aa8247034b55636
++     Pustaka ini memiliki dua source set:
+
+@ 0 6 0 108cfc521037d7230819691a6e0e6464
++     - `nomenclature.core` — `Name`, `n"…"`, `Nominative`, `Rule`, `Check`, aturan-aturan
++       `Must…`, aturan-aturan identifier, dan tiga plane bawaan. Ia dikompilasi untuk JVM,
++       Scala.js, dan Scala Native.
++     - `nomenclature.lexicon` — `Moniker` dan `Vocabulary`: nama ramah manusia berbentuk
++       `brilliant-leopard` untuk integer kecil, yang dibangun dari daftar kata yang dibaca dari
++       sumber apa pun yang dapat di-stream.
+
+@ 0 6 0 16838e191ab5030218a0038979e52ee8
++     Given `Nominative` dideklarasikan sebagai `inline given … = !!`: makro-makro di balik `n"…"`
++     dan `Name[plane](…)` hanya membaca *tipe*-nya, sehingga tidak ada instans yang pernah
++     dikonstruksi, dan `!!` adalah placeholder yang di-erase. Karena `import pkg.*` tidak
++     mengimpor given, plane yang dideklarasikan dalam objek pendamping sebuah pustaka ditemukan
++     melalui cakupan implisit, sedangkan plane yang dideklarasikan di tingkat atas sebuah paket
++     harus diimpor berdasarkan nama. Semuanya diekspor ke payung `soundness`.
+
+% 0 1 0 01344a9f049a555d0c49ac610582934a
+
+% 0 1 0 0643e424fdc197da0bda9b45a647ed2f
+
+% 0 1 0 1ad89318248b78430a4e47d6df514888
+
+% 0 1 0 11eaff0bc7ac00be13ab93ec3c900aee
+
+@ 0 1 0 182f502880dd33a9078ebcee50e4b150
++ entry .Name   teks yang terbukti valid dalam sebuah plane penamaan: `Name[plane]`, subtipe dari `Text`
+
+% 1 1 0 00a6fce456d6d9fe06a1f50f85f2a68b
+
+@ 0 9 0 0a1b1f0d3a182c5f0ebb8c3682dd8c14
++       `Name[plane]` adalah tipe opaque `nomenclature.internal.Name[plane]`, yang diekspor di
++       sini. Ia adalah sebuah `Text` yang telah lolos setiap aturan `plane`, dengan `plane` berupa
++       tipe yang memiliki given `Nominative` dalam cakupan implisit. Sebuah nama dibuat dengan tiga
++       cara: `n"…"` menulis literal dan memeriksanya terhadap setiap plane dalam cakupan saat kode
++       dikompilasi; `Name[plane](text)` memeriksa teks waktu eksekusi terhadap aturan-aturan satu
++       plane dan memunculkan `Name.Error` jika sebuah aturan gagal; dan `text.as[Name[plane]]`
++       adalah pemeriksaan yang sama melalui typeclass `Decodable`. Nama yang ada adalah nama yang
++       valid, sehingga kode yang menerima `Name[Linux]` tidak pernah memvalidasinya ulang.
++       Anggota-anggota objek pendampingnya — `Name.apply`, `Name.verify`, given-givennya,
++       `Name.Error`, dan `Name.Extractor` — didokumentasikan di bawah
++       `nomenclature.internal.Name`.
+
+% 2 1 0 0649bf3083c5aa1a1b3b0b120c4b1a64
+
+% 3 1 0 02ccc6c005f31236056bf3e24cca8798
+
+% 4 1 0 0fce983bd1155ef106dcfa0f0f8c4203
+
+% 5 1 0 13cbc429b504a4b802940ed9bf793b62
+
+% 2 1 0 13d4d0e6cce0469c14ba325a5926d0f0
+
+% 0 1 0 0c7de9437090032f037adf6445ae39c2
+
+% 0 1 0 1768d62f1b49c9551637474d70038f83
+
+% 0 1 0 1ab6f8485d99ca471401b55f52cc49d4
+
+% 0 1 0 0b5c7266730a487e09df8ccdb6528de2
+
+% 0 1 0 1a419a2b5ee70d901fa6700a6b7faf1c
+
+% 0 1 0 1d2f7064bf5ee66b18c92ec1ac87da42
+
+% 1 1 0 0ade400695c06c37104610b1f4d1b2d4
+
+@ 0 4 0 0d787a3835d3ce3b1bc0cf8b8810aadd
++       `Name` kovarian dalam plane-nya, sehingga `Name[A & B]` adalah `Name[A]` sekaligus
++       `Name[B]`: nama yang valid dalam beberapa plane sekaligus memiliki interseksinya sebagai
++       plane. Dua plane dengan aturan yang identik tetaplah tipe yang berbeda, sehingga
++       `Name[Branch]` tidak diterima di tempat `Name[Tag]` dibutuhkan.
+
+@ 0 4 0 098ac5480406e44912137dbd39553947
++       Aturan-aturan diperiksa dalam urutan penulisannya dalam interseksi plane, dan aturan
++       pertama yang dilanggar adalah yang dilaporkan, sehingga sebuah galat menamai satu kesalahan
++       konkret. Pemeriksaan dijalankan pada waktu kompilasi untuk literal dan pada waktu eksekusi
++       untuk teks, oleh predikat `Rule.check` yang sama, sehingga keduanya tidak pernah berbeda
++       pendapat.
+
+% 0 1 0 09e6b35af477e3391b3c66352b9c7211
+
+% 1 1 0 077394122ca21de8081afd2a7a21f653
+
+% 0 1 0 1bda394a07b49d8c072025e177e73cd5
+
+@ 0 7 0 1365b6b6b34cad0d04e4cf3caf6f919e
++ entry .n   interpolator `n"…"`: literal nama, diperiksa terhadap plane-plane dalam cakupan saat kode dikompilasi
++     `n"main"` adalah sebuah `Name` yang plane-nya adalah interseksi setiap plane yang memiliki
++     given `Nominative` dalam cakupan dan aturannya dipenuhi literal itu, sehingga satu literal
++     dapat dipakai di mana pun salah satu plane itu dibutuhkan, dan menjadi galat kompilasi jika
++     tidak ada plane dalam cakupan yang menerimanya: _the name `.` is not a valid identifier in
++     any namespace in scope_. Dengan tipe yang diharapkan `Name[Tag]`, literal yang melanggar
++     salah satu aturan `Tag` gagal menyesuaikan diri, karena `Tag` tidak termasuk plane tempat
++     literal itu ditemukan valid.
+
+% 2 1 0 064bb4e989d4a34008554a0cb0f7b722
+
+% 3 1 0 0c2b4e383d1a18aa15e1514d18339501
+
+% 2 1 0 0374a95aed8876a3159cb7c8f2501535
+
+% 0 1 0 1b3ef768c8027e6100caf3a40bfe9d0c
+
+% 2 1 0 1944309d44ac0fa81feb08c31581b4c9
+
+% 0 1 0 0b22b168871babdd005557f30be306b7
+
+% 1 1 0 175a24bd0ff8647e1ac62bf8ae2a3469
+
+@ 0 5 0 1ede924ed7b5b7531c473bcec7693ad8
++     Interpolator ini tidak menerima substitusi `$`, karena teksnya harus diketahui saat kode
++     dikompilasi; teks yang baru diketahui pada waktu eksekusi diperiksa dengan
++     `Name[plane](text)`. Karakter-karakter literal diambil apa adanya, tanpa pemrosesan escape.
++     Sebagai pola, `case n"main" =>` mencocokkan `Name` yang sama dengan literal itu, dan
++     literalnya lebih dulu diperiksa terhadap plane scrutinee.
+
+@ 0 4 0 00ad224a54d3e1d50b93f1e428c77575
++     Plane mana yang berada dalam cakupan menentukan apa yang diinferensikan `n"…"`: plane yang
++     dideklarasikan dalam objek pendamping selalu terlihat melalui cakupan implisit, dan
++     plane-plane milik payung sendiri — plane sistem berkas, `Classpath`, `Probing` — termasuk
++     kandidat, sehingga `n"…"` tanpa anotasi tipe memiliki tipe interseksi yang luas.
++     Memperketat aturan sebuah plane mempersempit apa yang diterimanya:
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 1 1 0 0a47f914ed53260906bd03717b3d64ff
+
+@ 0 1 0 03a59cc2657c83550a806c22dfd6c78b
++       label Satu aturan: tag tidak boleh kosong
+
+% 1 1 0 0443393cb54732a807e5ab87f8f7f313
+
+% 2 1 0 04d52c503b2b09661ff207e587107fa7
+
+% 3 1 0 0274bf13f4b8d18603e381e4c812bf63
+
+% 0 1 0 13050599ca4490a60045e199c58a65a6
+
+% 0 1 0 1f2d618d49526bf20d2405d03db34126
+
+% 1 1 0 1bc3fda2041738f7179a8a46b4a1e2c2
+
+@ 0 1 0 0c34c3e1b27a18c0064085a33defd064
++       label Dua aturan: tag juga tidak boleh mengandung titik
+
+% 1 1 0 0f0a0b364f7ec55217ba2ccada971430
+
+% 2 1 0 0d16dc492f2d504305a735dc9aba1688
+
+% 3 1 0 0fd3a3206f667bd01063adcee7ac75f8
+
+% 0 1 0 016b6322202214a11fcea33534565c86
+
+% 1 1 0 0c0dac91dff89b611bddf5890def1235
+
+% 0 1 0 043e50fb48cb5a160375b25e441d19f6
+
+% 1 1 0 189c7b61611f2aef1ec56557f86e2bfd
+
+@ 0 1 0 11486c5272de72ee07b4bd819c7ce968
++       label Tiga aturan: dan tag harus cocok dengan sebuah pola
+
+% 1 1 0 0468020480e23a1218b4b7871869a797
+
+% 2 1 0 1fcea5dde2a9cee31a580262eb35b687
+
+% 3 1 0 1f0f7be042cf095b1d2ae185a8a8af67
+
+% 0 1 0 1f86c349a92a6c790cc917f9280d3f3d
+
+% 0 1 0 0a5db3e22d7e53bc1d6b1b5d0414e3d4
+
+% 1 1 0 14f2451839dd32fa0f9a1dd66b368635
+
+% 0 1 0 0fbeaf30998b66e70bb279820d04b049
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 1 0 04b75a197104e31b05d2dc8d2d55cae5
++ entry .Nominative   typeclass yang memberi sebuah plane aturan-aturannya: `plane is Nominative under rules`
+
+% 1 1 0 006554dc7bde605a028482d775f4d26c
+
+@ 0 7 0 11916b823d3807600e14daf9ce6cbe8c
++       Sebuah `Nominative` adalah `Typeclass` yang `Self`-nya adalah plane dan `Limit`-nya (dari
++       `Limited`, ditulis dengan alias `under`) adalah aturan-aturan plane itu: interseksi tipe-tipe
++       `Check`, masing-masing berupa aturan yang diterapkan pada sebuah literal, seperti
++       `MustNotContain["/"] & MustNotEqual["."] & MustNotEqual[".."] & MustNotEqual[""]`. Makro-makro
++       di balik `n"…"`, `Name[plane](text)`, dan `text.as[Name[plane]]` men-summon given untuk
++       sebuah plane dan membaca tipe `Limit`-nya untuk menemukan aturan mana yang dijalankan, dalam
++       urutan penulisannya.
+
+% 2 1 0 123f7c0a6e6d7c2a042747a370a575f6
+
+% 3 1 0 19d91c6bff362471039db4ac593f3c5f
+
+% 2 1 0 067f04405252bb4d1089cbfb87ae9afe
+
+% 0 1 0 0247abd22b057aec1166dc6929d21a15
+
+% 0 1 0 1806acb40e4d42d3072d7a6203d2e79b
+
+% 0 1 0 0b172320816daf081147f247b69aee55
+
+% 1 1 0 061d0aa6b92a393119270d9c14b91e5a
+
+@ 0 7 0 0db1e88bb3d33cde0da130f56f901566
++       Given ini dideklarasikan sebagai `inline given … = !!`: hanya tipenya yang pernah dibaca,
++       sehingga tidak ada instans yang dikonstruksi dan `!!` menggantikan nilainya. Tempatnya di
++       objek pendamping plane, tempat cakupan implisit menemukannya tanpa impor; plane yang
++       memiliki alias `Rules`, seperti plane-plane sistem berkas, memungkinkan aturan yang sama
++       dipakai ulang oleh tipe elemen sebuah `Path`. Aturan yang parameternya bukan tipe literal
++       string tidak dapat dievaluasi pada waktu kompilasi: `n"…"` melewati plane seperti itu, dan
++       `Name[plane](text)` serta `Name.verify` melaporkannya sebagai tipe yang buruk.
+
+% 0 1 0 0235f0d0e7c37aa6091b8a6b9e188797
+
+% 1 1 0 1775991a0074c67f03089b757197e37b
+
+@ 0 4 0 06aea983922f91df0ba1fa026682d4db
++   entry .apply   `Nominative[plane, rules]()`: instans waktu eksekusi, untuk kode yang membutuhkan nilai
++       Membuat instans `plane is Nominative under rules`. Makro-makro membaca tipe sebuah given dan
++       tidak pernah nilainya, sehingga given sebuah plane biasanya `!!`; konstruktor ini untuk
++       given yang harus berupa nilai sungguhan, seperti ketika ia diteruskan secara eksplisit.
+
+@ 0 1 0 05678f5acee592091d1f0f37e10d26a4
++ entry .Rule   apa itu objek batasan: predikat atas sebuah nama, dan frasa yang mendeskripsikannya
+
+% 1 1 0 11f3ec89c728b75c0c19ae832a1d0370
+
+@ 0 7 0 1a2503367291bdce0e8791044ea6a525
++       Setiap batasan, `MustStart`, `MustNotContain`, `CssIdentifier`, dan sisanya, adalah objek
++       yang memperluas `Rule` dengan dua hal: `#check`, predikat atas nama dan parameter aturan,
++       dan `#describe`, yang mengubah parameter menjadi frasa yang digunakan galat,
++       _must start with x-_. Di samping objek itu ada sealed trait bernama sama yang memperluas
++       `Check[parameter]`, yaitu tipe yang ditulis dalam aturan-aturan sebuah plane; makro-makro
++       menemukan objek itu sebagai objek pendamping trait tersebut dan memanggil `check` padanya,
++       pada waktu kompilasi untuk literal dan pada waktu eksekusi untuk teks.
+
+@ 0 1 0 1e2b8ae8da83a65a0eb6a60bad32e7cd
++       Aturan baru adalah pasangan berikut:
+
+% 2 1 0 1013915bfc3a6e8b0c43b8ecf9c88f82
+
+% 3 1 0 0efc3b5287da70b8167a66fa98832225
+
+% 0 1 0 0c5d5e7ea210cf94045cf08256727b8e
+
+% 0 1 0 0eb265db8283f3f718966ce3df0858fd
+
+% 0 1 0 1a9ab344a61b79000eefb9d0b2b362eb
+
+% 0 1 0 130e254d6ed06a8c08074e46274aacb5
+
+% 1 1 0 1aec9c31192efd5112ec03fba999ce6b
+
+@ 0 5 0 05e914f7e5db138f13ef270814359297
++       Deskripsinya merupakan bagian dari aturan alih-alih ditulis di setiap penggunaan, sehingga
++       galat kompilasi untuk literal yang buruk dan `Name.Error` waktu eksekusi mengatakan hal yang
++       sama. Parameter sebuah aturan selalu berupa tipe literal string, yang dibaca sebagai teks;
++       aturan yang tidak memiliki parameter alami, seperti `JavaIdentifier`, justru menerima
++       deskripsi yang akan digunakan dalam galat sebagai parameternya.
+
+% 1 1 0 1e77b294ef1339b612498ec9fc818bcb
+
+% 1 1 0 010702b9e894530e0583925a28b3690b
+
+@ 0 7 0 06ba788de8be83631488d3f8cf41b555
++   entry #describe   frasa yang dipakai untuk melaporkan pelanggaran, dari parameter aturan
++       Fungsi `Text => Message`: untuk `MustNotStart` dan parameter `0`, _must not start
++       with 0_. Pesan `Name.Error` adalah _the name … is not valid because it_ diikuti frasa ini.
++   entry #check   apakah sebuah nama memenuhi aturan: `(name, parameter) => Boolean`
++       Predikatnya, yang menerima teks kandidat dan parameter aturan. Ia dipanggil pada waktu
++       eksekusi oleh `Name[plane](text)` dan pada waktu kompilasi, oleh makro, untuk literal
++       `n"…"`.
+
+@ 0 6 0 0eb2f3b37e094ed81e8d918f99070c0c
++ entry .Check   tipe sebuah aturan yang diterapkan pada parameternya: `MustStart["x-"]` adalah `Check["x-"]`
++     Trait yang diperluas oleh sealed trait sebuah aturan, diparameterisasi oleh parameter literal
++     aturan itu. Aturan-aturan sebuah plane adalah interseksi `Check`, dan makro-makro memecah
++     interseksi itu menjadi anggota-anggota `Check`-nya, membaca parameter masing-masing sebagai
++     konstanta string, dan menemukan objek `Rule` yang bernama sama. Sebuah `Check` tidak pernah
++     diinstansiasi: ia hanyalah deskripsi pada tingkat tipe.
+
+@ 0 3 0 0d3a9f4f371d12fc0323b5e35a84d272
++ entry .MustStart   aturan bahwa sebuah nama diawali teks yang diberikan: `MustStart["x-"]`
++     _must start with x-_. Seluruh prefiks harus berada di awal: `x-ray` dan `x-` saja lolos
++     `MustStart["x-"]`, sedangkan `ray-x-` tidak.
+
+% 2 1 0 1e4043df10614e1f02b4a12018d1b92c
+
+% 3 1 0 14337f7cc6a81db61314457d75393d42
+
+% 4 1 0 0178bd1b18ef85cc12a4be1779455a84
+
+% 5 1 0 08688194ec5e0da0161859205cfb9862
+
+% 0 1 0 1035460a96b3c1e711bf3b21be85a0eb
+
+% 0 1 0 05d3d8f607196879036df640cc06fc4d
+
+% 0 1 0 17eb14cd24546e7a0ae79932e77480c2
+
+% 0 1 0 04e57081824689851f3319965e90b055
+
+% 0 1 0 1d1705e7257398c21f13232eadcceb29
+
+% 1 1 0 01dbbaa9b134f3c115d3971e6def14b0
+
+@ 0 4 0 1494423d6e22d1560fc44a103f5f9fee
++ entry .MustNotStart   aturan bahwa sebuah nama tidak diawali teks yang diberikan: `MustNotStart["0"]`
++     _must not start with 0_. Komplemen dari `MustStart`: nama yang karakter-karakter pertamanya
++     adalah parameter itu gagal, dan nama lain mana pun lolos, termasuk nama yang mengandung teks
++     itu di tempat lain.
+
+@ 0 3 0 0c46ca0571306a6e16300ac9d7c1b106
++ entry .MustEnd   aturan bahwa sebuah nama diakhiri teks yang diberikan: `MustEnd["!"]`
++     _must end with !_. Nama yang karakter-karakter terakhirnya adalah parameter itu lolos;
++     `hello!9` gagal `MustEnd["!"]`.
+
+@ 0 3 0 16fc6c73f76c6cee1712b13e07b4595f
++ entry .MustNotEnd   aturan bahwa sebuah nama tidak diakhiri teks yang diberikan: `MustNotEnd["z"]`
++     _must not end with z_. `quartz` gagal `MustNotEnd["z"]`; `zebra` dan `quartz-a` lolos, karena
++     teks itu hanya dilarang di akhir.
+
+@ 0 3 0 10154b770e4430cc0af10b5f77f95242
++ entry .MustContain   aturan bahwa sebuah nama mengandung teks yang diberikan di mana pun: `MustContain["-"]`
++     _must contain -_. Teks itu boleh berada di awal, di tengah, atau di akhir: `main-nav`, `-nav`,
++     dan `main-` semuanya lolos `MustContain["-"]`, sedangkan `mainnav` tidak.
+
+@ 0 3 0 028f646d3507cc6d007798652c4bed34
++ entry .MustNotContain   aturan bahwa sebuah nama tidak mengandung teks yang diberikan di mana pun: `MustNotContain["/"]`
++     _must not contain /_. Aturan yang dipakai plane-plane sistem berkas untuk melarang pemisah di
++     dalam elemen path, dan yang dipakai id DOM untuk melarang spasi.
+
+@ 0 6 0 0aa4c625adb15b7b0f8ddbb0e0d77a8d
++ entry .MustNotEqual   aturan bahwa sebuah nama tidak persis sama dengan teks yang diberikan: `MustNotEqual[".."]`
++     _must not equal .._, atau, untuk parameter kosong `MustNotEqual[""]`, _must not be empty_.
++     Bentuk umum aturan tidak-kosong, dan aturan untuk mengecualikan nama-nama khusus yang
++     dicadangkan sebuah namespace: plane-plane sistem berkas menulis `MustNotEqual["."] &
++     MustNotEqual[".."] & MustNotEqual[""]`. Tidak ada `MustEqual`, karena plane dengan satu nama
++     valid bukanlah namespace.
+
+@ 0 6 0 1a729d1d8279268c0e11d886096776f6
++ entry .MustMatch   aturan bahwa sebuah nama cocok sepenuhnya dengan ekspresi reguler: `MustMatch["[a-z]+"]`
++     _must match [a-z]+_. Parameternya adalah ekspresi reguler Java, dan pencocokannya dijangkar
++     di kedua ujung, seperti `String.matches`: `MustMatch["a+"]` menerima `aaa` dan menolak `baa`
++     dan `aab`, yang di dalamnya pola itu hanya ditemukan di bagian nama. Nama kosong gagal pada
++     pola satu-atau-lebih. Inilah aturan yang dipakai ketika alfabet sebuah namespace adalah kelas
++     karakter: tag tes milik probably adalah `MustMatch["[A-Za-z_][A-Za-z0-9_-]*"]`.
+
+@ 0 5 0 1c237dc2c577061905a24806fbc97f00
++ entry .MustNotMatch   aturan bahwa sebuah nama tidak cocok sepenuhnya dengan ekspresi reguler: `MustNotMatch["[0-9]+"]`
++     _must not match [0-9]+_. Komplemen dari `MustMatch`, dengan penjangkaran yang sama: `123`
++     gagal `MustNotMatch["[0-9]+"]`, dan `1a3` lolos, karena pola itu tidak cocok dengan seluruh
++     nama. Plane `Classpath` memakai `MustNotMatch["[0-9].*"]` untuk melarang digit di depan.
+
+@ 0 8 0 1d99228f7d54714106a46a9227af5e95
++ entry .JavaIdentifier   aturan bahwa sebuah nama adalah identifier Java, diparameterisasi oleh deskripsinya
++     _must be a valid Java identifier_, untuk `JavaIdentifier["a valid Java identifier"]`.
++     Pemeriksaannya adalah definisi milik `java.lang.Character`: tidak kosong, sebuah karakter
++     awal identifier diikuti karakter-karakter bagian identifier; kata kunci tidak dikecualikan.
++     Tidak seperti aturan-aturan `Must…`, parameternya bukan sesuatu untuk dibandingkan,
++     melainkan frasa yang harus dipakai galat, yaitu bentuk yang diambil sebuah aturan ketika
++     pemeriksaannya adalah predikatnya sendiri alih-alih perbandingan dengan literal. Ini adalah
++     aturan plane `Probing` milik probably, plane untuk id tes.
+
+@ 0 7 0 1e40ec84ae07d1dd11123c7938c2e6f5
++ entry .CssIdentifier   aturan bahwa sebuah nama adalah identifier CSS, diparameterisasi oleh deskripsinya
++     _must be a valid CSS identifier_, untuk `CssIdentifier["a valid CSS identifier"]`.
++     Pemeriksaannya adalah tata bahasa `<ident-token>` dari CSS Syntax Module Level 3 tanpa
++     escape: `-` atau `--` opsional di depan, sebuah karakter awal identifier (huruf, `_`, atau
++     karakter non-ASCII apa pun), lalu karakter-karakter identifier, yang juga mencakup digit dan
++     `-`. `-` saja, digit di depan, dan escape sequence semuanya ditolak. Ini adalah aturan plane
++     `CssClass`.
+
+@ 0 4 0 035dabdf7388252b16f25d96a11a81a6
++ entry .DomIdentifier   aturan bahwa sebuah nama adalah id elemen HTML, diparameterisasi oleh deskripsinya
++     _must be a valid DOM id_, untuk `DomIdentifier["a valid DOM id"]`. Pemeriksaannya adalah
++     milik HTML Living Standard: setidaknya satu karakter dan tanpa spasi putih ASCII (tab, baris
++     baru, form feed, carriage return, atau spasi). Ini adalah aturan plane `DomId`.
+
+@ 0 1 0 05d8aa9b763b5e2d12c98218247f7e4b
++ entry .CssClass   plane untuk nama kelas CSS: `Name[CssClass]` adalah identifier CSS yang valid
+
+% 1 1 0 17655ddaded8796416244c979a315de5
+
+@ 0 4 0 09938a0ea0316bbf10611eed3940f478
++       Tipe penanda dengan satu aturan `CssIdentifier["a valid CSS identifier"]`, sehingga
++       `Name[CssClass]` adalah teks yang dapat mengikuti `.` dalam sebuah selector. Elemen-elemen
++       HTML milik honeycomb menerima kelas-kelasnya sebagai `Name[CssClass]`, dan dengan cara itulah
++       literal kelas yang salah eja gagal dikompilasi.
+
+% 2 1 0 1b3290796740ca260cbf87dd79a4a2b4
+
+% 3 1 0 1125c907f85303a30fb5558ef8ad73f0
+
+% 4 1 0 12434a4d3bb44dc912645fb5f14d078d
+
+% 5 1 0 1ed8b8c2cb0d4fab1aff2f8205c74bed
+
+% 0 1 0 1b51963ea3ee3587030fd62dfd8b5701
+
+% 0 1 0 1d095fbfdb20f12519f11e7618603f7c
+
+% 0 1 0 14099df8c0be2e561cba32e9cb915082
+
+% 1 1 0 1a8051769b5d99d3067325855e1c4ecc
+
+% 0 1 0 1861cd670d733e4a12073f28351b3db6
+
+@ 0 2 0 083f8e1d8a2bb9ce044cd0445b0f7a8e
++   entry .nominative   given yang mengikat nama kelas CSS pada `CssIdentifier`
++       Berada di objek pendamping, sehingga dalam cakupan implisit di mana pun `CssClass` disebut.
+
+@ 0 1 0 180a9d457ad40cbb164dd93c765f4180
++ entry .DomId   plane untuk id elemen DOM: `Name[DomId]` adalah id HTML yang valid
+
+% 1 1 0 01821cd1524bbba2132f64bd3781210f
+
+@ 0 3 0 0363072fb4f2f5141578b6a48cb5ada7
++       Tipe penanda dengan satu aturan `DomIdentifier["a valid DOM id"]`: tidak kosong, tanpa
++       spasi putih ASCII. Atribut `id` milik honeycomb menerima `Name[DomId]`, dan id DOM bersifat
++       `Focusable`, sehingga ia dapat menjadi sasaran sebuah `focus` sebagai selector CSS `#id`.
+
+% 2 1 0 120ee4532fca0573104e1d94b5253ccc
+
+% 3 1 0 1558c1bcf544878002eb3d751c4aa928
+
+% 4 1 0 166c3a0886d0402a0121546a12fe537b
+
+% 5 1 0 1b04342628e60d1d09113f11e962f5b6
+
+% 0 1 0 0f5a54653dd2dc2f00e78ae70516d152
+
+% 0 1 0 1071e9fb9d6ab2ab07f436d43c631f01
+
+% 0 1 0 0727bcceb3e7140b1fcf2c879ea68a58
+
+% 1 1 0 151f0dcc08c2101216fc4992103c348b
+
+% 0 1 0 1f4c7f3e9eb63afd16405e3f61e635d2
+
+@ 0 6 0 16d33b5b3a84aad818495abd7c8206c5
++   entry .nominative   given yang mengikat id DOM pada `DomIdentifier`
++       Berada di objek pendamping, sehingga dalam cakupan implisit di mana pun `DomId` disebut.
++   entry .focusable   id DOM memfokuskan elemennya sebagai selector CSS `#id`
++       Given `Focusable` untuk `Name[DomId]`, dengan strategi `css selector` dan teks fokus `#`
++       diikuti id itu, untuk pustaka-pustaka yang menemukan elemen pada halaman melalui selector.
+
+@ 0 4 0 1865d9e919d5eaa80b616a20a8687dd3
++ entry .Required   plane yang satu-satunya aturannya adalah tidak kosong: `Name[Required]` adalah teks apa pun yang tidak kosong
++     Tipe penanda dengan satu aturan `MustNotEqual[""]`, untuk kasus umum ketika "tidak kosong"
++     adalah keseluruhan yang dibutuhkan sebuah field. Given `Nominative`-nya anonim, di objek
++     pendamping, sehingga berada dalam cakupan implisit di mana pun `Required` disebut.
+
+% 2 1 0 164f9f2007588a21072fa8619e5b195f
+
+% 3 1 0 0b1419c58816707310de627795983527
+
+% 4 1 0 1de79b91d635c1011b2349822231d26a
+
+% 5 1 0 17dc4c4b32d3fa6709d952e562c0542e
+
+% 0 1 0 04f99f6769ca7eee164c91ca62e9642f
+
+% 0 1 0 14c6a570a445ee5e04742bccb52763b6
+
+% 0 1 0 12df3a40cf0e33f5192c20e291fd9033
+
+% 1 1 0 1e62608f07aa0d140fbef6b047742366
+
+@ 0 6 0 117593de3124057318bdf440ab8128c8
++ entry .disintersect   `disintersect[A & B & C]`: tipe interseksi yang dipecah menjadi tipe tuple
++     Metode `transparent inline` yang hasilnya adalah nilai bertipe tuple `(A, B, C)` untuk
++     interseksi `A & B & C`, dan `EmptyTuple` untuk tipe yang bukan interseksi. Ini adalah
++     operasi tingkat tipe yang dipakai makro-makro untuk menelusuri aturan-aturan sebuah plane,
++     yang diekspos untuk kode yang perlu menghitung anggota-anggota tipe interseksi; nilainya
++     sendiri adalah `null` yang di-cast ke tipe tuple itu dan tidak boleh dipakai, hanya tipenya.
+
+@ 0 4 0 0c0cc6cc3f86b9450146d4c32ada9010
++ entry .staticCompanion   `staticCompanion[T]`: objek pendamping sebuah tipe, sebagai nilai
++     Metode `transparent inline` yang di-resolve menjadi objek pendamping `T`, bertipe
++     `Matchable`: `staticCompanion[MustStart[""]]` adalah objek `MustStart`. Dengan cara inilah
++     makro-makro mencapai sebuah `Rule` dari tipe `Check`, yang diekspos untuk kode yang
++     membutuhkan hal yang sama.
+
+@ 0 1 0 1feb6c398c63d8c115f8852d98b555f7
++ entry .internal   tipe opaque `Name` dan objek pendampingnya, yang diekspor paket `nomenclature`
+
+% 1 1 0 0dce44c4bf917fd312215bb755036889
+
+% 2 1 0 0a7ba4ad3f3c4d26033defbe9012414f
+
+@ 0 5 0 00950f79f66ee7380a5a7b676e9711ed
++       Bukan untuk digunakan langsung: `Name` berada di sini agar representasinya sebagai `Text`
++       tersembunyi dari bagian lain paket, dan diekspor sebagai `nomenclature.Name`, yang
++       halamannya memuat penjelasan lengkap. Anggota-anggotanya adalah `Name.apply`,
++       `Name.verify`, given `encodable`, `inspectable`, dan `decodable`, `Name.Error`, dan
++       `Name.Extractor`.
++   entry .Name   teks yang terbukti valid dalam sebuah plane; lihat `nomenclature.Name`
+
+% 1 1 0 1ea68e404aeb900b0242866ddd05ddef
+
+@ 0 9 0 047049cec43fb59d17554d4ab8817030
++         Tipe opaque `Name[+plane] <: Text`, beserta objek pendampingnya. Halamannya di bawah paket
++         `nomenclature` memuat penjelasan lengkap; anggota-anggota objek pendamping, yang tidak
++         dideklarasikan oleh ekspor, didokumentasikan di sini.
++     entry .apply   `Name[plane](text)`: memeriksa teks terhadap aturan-aturan plane, memunculkan `Name.Error`
++         Metode `transparent inline` yang diekspansi menjadi pemeriksaan-pemeriksaan aturan plane,
++         satu demi satu, diikuti teks yang di-cast menjadi `Name[plane]`. Ia membutuhkan given
++         `plane is Nominative` dalam cakupan — jika tidak ada, terjadi galat kompilasi,
++         _Couldn't find a `Nominative` instance on `plane`_ — dan sebuah `Tactic[Name.Error]`, yang
++         dimunculkan dengan aturan pertama yang gagal. Parameter setiap aturan harus berupa tipe
++         literal string, sebagaimana diterima aturan-aturan `Must…`.
+
+% 2 1 0 0356d0824c20d1da0f96a1319f478caf
+
+% 3 1 0 118664a2e22d659d1711c257ec07853a
+
+% 4 1 0 0f52e77b9628a8e207266c5237bf031c
+
+% 5 1 0 12f5dce5e61afa620e589fce36d305f1
+
+% 0 1 0 1743380767d7a0a300f7d60d8c3a71a9
+
+% 0 1 0 0c722910857aa4d41c4869debeaf63a8
+
+% 0 1 0 06bda54b067913300d9aeb5cfa92f4ce
+
+% 1 1 0 1c3f1b3bac6981181c56ed5264723b41
+
+@ 0 23 0 1325ccca400027531789b86c900647e4
++     entry .verify   `Name.verify[literal, plane]`: literal yang diperiksa terhadap satu plane saat kode dikompilasi
++         Metode `inline` yang menerima nama sebagai tipe literal string dan plane sebagai tipe, dan
++         diekspansi menjadi literal yang di-cast ke `Name[plane]` atau menggagalkan kompilasi dengan
++         kata-kata aturan itu sendiri, _the name is not valid because it must not start with 0_.
++         Interpolator `n"…"` adalah cara yang lazim untuk menulis literal terperiksa; `verify` adalah
++         bentuk untuk kode yang sudah memegang plane-nya dan tidak menginginkan inferensi atas setiap
++         plane dalam cakupan yang dilakukan `n"…"`.
++     entry .encodable   sebuah nama dikodekan sebagai teks dirinya
++         Given `Encodable in Text` untuk `Name[plane]` apa pun: identitas, sehingga sebuah nama
++         diserialisasi persis seperti teksnya.
++     entry .inspectable   sebuah nama diinspeksi sebagai `n"…"`, dapat dibedakan dari teks dirinya
++         Given `Inspectable` untuk subtipe apa pun dari `Name[Any]`. Sebuah `Name` adalah `Text`,
++         sehingga tanpa instansnya sendiri ia akan mencapai instans `Text` dan ditampilkan sebagai
++         `t"…"`, dan nama yang tervalidasi tidak dapat dibedakan dari teks yang tidak diperiksa;
++         instans ini menampilkan `n"puck"`, dengan karakter-karakter di-escape seperti pada literal
++         teks. Ia ditulis untuk setiap subtipe `Name[Any]` alih-alih untuk satu plane, karena
++         `Self` sebuah typeclass bersifat invarian dan instans untuk `Name[Linux]` tidak akan
++         mencakup `Name[Linux & Posix]`.
++     entry .decodable   `text.as[Name[plane]]`: dekode tervalidasi, melalui typeclass `Decodable`
++         Given `inline`, tersedia untuk `plane` apa pun yang memiliki given `Nominative` dalam
++         cakupan, yang mendekode teks dengan `Name[plane](text)`. Ia membutuhkan
++         `Tactic[Name.Error]` dalam cakupan, yang dimunculkan dengan aturan pertama yang gagal
++         dipenuhi teks, sehingga format apa pun yang mendekode field-field-nya melalui `Decodable` —
++         dokumen JSON, argumen baris perintah, elemen path — dapat membaca `Name[plane]` secara
++         langsung dan menolak yang tidak valid di batas.
+
+% 2 1 0 1ac15467a06f2f8b1090623286d48123
+
+% 3 1 0 0a5496cf153356110d65379a417f87d0
+
+% 4 1 0 02a4c868e66460bc068b846a958f8cc2
+
+% 5 1 0 1bff1f764c1d391f156fda0700869cb2
+
+% 0 1 0 072c67b39305446916a01b96ef308678
+
+% 1 1 0 1b56cbd170930b201c4904eb54822769
+
+@ 0 1 0 030ceaccdbe1171d08fe0a5c84272962
++     entry .Error   dimunculkan ketika teks bukan nama yang valid dalam plane-nya
+
+% 1 1 0 1c4a88f8296ce7c41fc7810998a4f8e3
+
+@ 0 6 0 160d107e4bd99987187d237af1371597
++           Galat `↯/s.68.1`: _the name `name` is not valid because it `must not start with 0`_.
++           Paruh kedua adalah deskripsi aturan yang dilanggar atas parameternya sendiri
++           (`Rule.describe`), sehingga pesannya menyatakan aturan persis yang dilanggar teks, bukan
++           sekadar bahwa teks itu tidak valid. Dimunculkan oleh `Name[plane](text)` dan oleh
++           `text.as[Name[plane]]` untuk aturan pertama dalam interseksi plane yang gagal dipenuhi
++           teks, dan membutuhkan `Diagnostics` dalam cakupan, seperti
++           `errorDiagnostics.stackTracesDiagnostics`.
+
+% 0 1 0 1347c58a42787fa91b2b19aa23e9089b
+
+% 0 1 0 16c0b404a7d26af80d6112a507e67420
+
+% 0 1 0 169a67029de3597111dd5ef561c10396
+
+% 0 1 0 1012e0401a4235931db671ec67f92f61
+
+% 0 1 0 1cce7224b7fe056907129e25d1266318
+
+% 0 1 0 044ab87093645a1716c7c1ff254ac4d5
+
+% 1 1 0 0111aa621ee0d5a31df6c5fd1674b6a8
+
+@ 0 6 0 16a9fdf09f96525c19fd9a0c667633c1
++       entry #name   teks yang ditolak
++       entry #rule   `Rule` yang menolaknya, seperti `MustNotStart` atau `CssIdentifier`
++       entry #parameter   parameter aturan: literal yang menjadi argumen tipe `Check`-nya
++           Untuk `MustNotStart["0"]` ini adalah `0`; untuk aturan yang diparameterisasi deskripsi
++           seperti `CssIdentifier["a valid CSS identifier"]`, ini adalah deskripsinya.
++     entry .Extractor   objek tujuan ekspansi literal `n"…"`: nama melalui inferensi, atau sebuah pola
+
+% 1 1 0 130a7308b9ca58e3075aba71906b5927
+
+@ 0 14 0 157bb99d26dce5f80944c760417c872c
++           `n"hello"` diekspansi menjadi `Name.Extractor["hello"]()`, sehingga kelas inilah tempat
++           kedua penggunaan interpolator itu berada: `#apply` membuat nama, dengan plane paling
++           presisi tempat literal itu valid, dan `#unapply` memungkinkan `n"hello"` ditulis sebagai
++           pola terhadap sebuah `Name[plane]`. Ia tidak dikonstruksi secara langsung.
++       entry #apply   literal sebagai `Name` dari setiap plane dalam cakupan yang aturannya ia penuhi
++           Metode `transparent inline` yang tipe hasilnya adalah interseksi tipe-tipe `Self` dari
++           setiap given `Nominative` dalam cakupan yang menerima literal itu, seperti
++           `Name[A & B]`. Literal yang tidak diterima plane mana pun dalam cakupan adalah galat
++           kompilasi, _the name `.` is not a valid identifier in any namespace in scope_. Plane yang
++           aturannya memiliki parameter non-literal dilewati alih-alih dilaporkan.
++       entry #unapply   `case n"main" =>`: mencocokkan `Name[plane]` yang sama dengan literal itu
++           Extractor `inline` yang memeriksa, saat kode dikompilasi, bahwa literal itu adalah nama
++           yang valid dalam plane scrutinee — pola yang tidak akan pernah cocok adalah galat dengan
++           kata-kata aturan itu — lalu membandingkan kedua teks pada waktu eksekusi.
+
+@ 0 1 0 1264224873e3f8180ae0819b55ad658d
++ entry .protointernal   implementasi makro di balik `n"…"`, `Name[plane](…)`, dan `Name.verify`
+
+% 1 1 0 1b49bb50a2179e69010972e2d124c35f
+
+% 2 1 0 02201a01450e59f2117f18e8b8347b6e
+
+@ 0 22 0 1244042948a98e100e460f8b27db7e2f
++       Bukan untuk digunakan langsung: objek ini ada agar makro-makro memiliki tempat yang stabil.
++       Anggota publiknya adalah body makro `extractor`, `inferName`, `makeName`, `parse`, `parse2`,
++       dan `disintersection`, serta helper yang mereka gunakan bersama: `build`, `decompose`,
++       `everyNominative`, `planeAccepts`, `constant`, dan `companion`.
++   entry .extractor   makro di balik `n"…"`: membungkus tipe literal dalam sebuah `Name.Extractor`
++   entry .inferName   makro di balik `Name.Extractor#apply`: interseksi setiap plane dalam cakupan yang menerima
++       Mengumpulkan setiap given `Nominative` dalam cakupan, mempertahankan `Self` dari setiap
++       given yang semua aturannya menerima literal itu, dan men-splice literal sebagai `Name` dari
++       interseksinya; tanpa plane yang menerima, ia berhenti dengan _the name … is not a valid
++       identifier in any namespace in scope_.
++   entry .makeName   makro di balik `Name[plane](text)`: pemeriksaan-pemeriksaan plane di-splice secara berurutan
++   entry .parse   makro di balik `Name.verify`: literal yang diperiksa terhadap satu plane, berhenti dengan kata-kata aturan
++   entry .parse2   makro di balik `Name.Extractor#unapply`: `parse`, lalu uji kesamaan
++   entry .disintersection   makro di balik `disintersect`
++   entry .build   list tipe yang dijadikan tipe tuple
++   entry .decompose   tipe interseksi yang dipecah menjadi set anggotanya
++   entry .everyNominative   setiap given `Nominative` dalam cakupan di titik ekspansi, bukan hanya yang terbaik
++       Menjalankan pencarian implisit berulang kali, mengabaikan given yang sudah ditemukan dan
++       menggabungkan kedua sisi sebuah ambiguitas, sehingga `n"…"` melihat setiap plane dalam
++       cakupan.
++   entry .planeAccepts   apakah setiap aturan dalam `Limit` sebuah plane menerima sebuah nama
++   entry .constant   string yang diwakili sebuah tipe literal, dengan anotasi pemeriksaan capture dibuang
++   entry .companion   objek pendamping sebuah simbol, dimuat secara reflektif dan diberi tipe sesuai permintaan pemanggil
+
+@ 0 1 0 07021d4c174a13f81347eaf6a2dff942
++ entry .anteprotointernal   makro di balik `staticCompanion`
+
+% 1 1 0 183863057e49b74914c2252aab94c73a
+
+% 2 1 0 065004a73d1ad6911e7bebbe5e29995e
+
+@ 0 3 0 1ca09fda0211eacf0fd25cb41f60411f
++       Bukan untuk digunakan langsung: memuat `staticCompanion`, makro yang me-resolve sebuah tipe
++       menjadi objek pendampingnya, yang dipakai `protointernal.makeName` untuk mencapai sebuah
++       `Rule` dari sebuah `Check`.
++   entry .staticCompanion   makro di balik `nomenclature.staticCompanion`
+
+@ 0 1 0 0aab8f03ee6007ce046da48f323d4c9c
++ entry .Moniker   integer kecil dengan nama dua kata yang mudah diingat, `brilliant-leopard`, dari sebuah `Vocabulary`
+
+% 1 1 0 0dd5ef61278f31ff0185b0568ded4616
+
+@ 0 6 0 0c35c51a615f57010f9dcbc0808a1589
++       Sebuah `Moniker` adalah ordinal `Int` yang dipasangkan, melalui plane-nya, dengan
++       `Vocabulary` yang menamainya: `Moniker over Session` adalah moniker yang kata-katanya
++       berasal dari `Vocabulary over Session` dalam cakupan. Ia dikodekan sebagai `adjective-animal`
++       dan didekode dari teks itu, sehingga sebuah sesi, build, atau job dapat diberi nama yang
++       dapat dibacakan kembali oleh seseorang lewat telepon, sementara program menyimpan angkanya.
++       Ia berada dalam set sumber `nomenclature.lexicon`.
+
+% 2 1 0 0fa5530ad0c95f08176d7e3fe63d62bc
+
+% 3 1 0 0f0b5a66eba6c2fe033e9daa50924d13
+
+% 4 1 0 157887d1a498648d03aa5fde63b3973a
+
+% 5 1 0 057c340da736968301d5df2c9db82a95
+
+% 6 1 0 17cc05979af9e1590b540c5cdd8cd098
+
+% 8 1 0 099f0a654ba6aa041d1d28d1c161450c
+
+% 9 1 0 0e11bd89211d9dfd1af30a54e5bb0af9
+
+% 0 1 0 03f45d838bc20c881d619ff33706c1c8
+
+% 0 1 0 154d57eadd71aaea1aa697e676a99b9e
+
+% 1 1 0 008b1044caa7fc54058c4cfd1ed05148
+
+@ 0 6 0 0cfd40dc3aa3213414b99ae6c6321dcf
++       Plane-nya adalah tipe yang dipilih program, sehingga dua kosakata dapat hidup berdampingan
++       sebagai `Vocabulary over Session` dan `Vocabulary over Job`, dan `Moniker(10351)` tanpa
++       plane yang ditulis menginferensikannya dari satu-satunya kosakata dalam cakupan. Pengodean
++       dan dekode sama-sama membutuhkan `Tactic[Moniker.Error]`, karena sebuah angka dapat berada di
++       luar rentang kosakata dan teks dapat menamai kata yang tidak dimilikinya; moniker
++       *diinspeksi* sebagai ordinalnya, `10351ᵐᵏ`, karena tampilan debug tidak dapat mengandalkan
++       kosakata maupun taktik.
+
+% 0 1 0 08dd20918dd78eaa154df952240e6ae1
+
+@ 0 25 0 1c128f380b174a3f02b8e9cf56e17492
++   entry .Moniker   tipe opaque itu sendiri, sebuah `Int`, yang diekspor `nomenclature` sebagai `Moniker`
++       `Moniker.Moniker` dideklarasikan di dalam objek pendamping agar representasinya sebagai
++       `Int` hanya terlihat di sana; paket mengekspornya sebagai `nomenclature.Moniker`, yaitu nama
++       yang ditulis. Plane-nya diberikan melalui refinement, `Moniker over Session`.
++   entry .apply   `Moniker[plane](ordinal)`: moniker pada plane `Vocabulary` dalam cakupan
++       Membutuhkan given `Vocabulary over plane`; plane-nya diinferensikan dari given itu ketika
++       hanya ada satu dalam cakupan. Ordinalnya tidak diperiksa rentangnya di sini, melainkan saat
++       moniker dikodekan, yang memunculkan `Moniker.Error` dengan `OutOfRange` untuk ordinal yang
++       sama dengan atau di atas `size` kosakata.
++   entry .ordinal   integer yang diwakili sebuah moniker
++       Ekstensi pada `Moniker`: ordinal asal pembuatannya, atau ordinal hasil dekode teksnya,
++       `adjectiveIndex × animalCount + animalIndex`.
++   entry .inspectable   moniker diinspeksi sebagai ordinalnya dengan sufiks superskrip: `10351ᵐᵏ`
++       Sufiks itu membedakannya dari `Int` yang menjadi hasil erasure-nya. Tampilan ini tidak
++       memakai kosakata maupun taktik, yang tidak dapat diasumsikan berada dalam cakupan oleh
++       tampilan debug.
++   entry .encodable   `moniker.encode`: nama dua kata, melalui `Vocabulary` dalam cakupan
++       Given `Encodable in Text` untuk `Moniker over plane`, yang membutuhkan
++       `Vocabulary over plane` dan `Tactic[Moniker.Error]`, yang dimunculkan dengan `OutOfRange`
++       ketika ordinalnya bukan ordinal yang dapat dinamai kosakata. Given ini menangkap taktiknya,
++       sehingga ia adalah kapabilitas dan di-resolve di tempat taktik itu berada dalam cakupan.
++   entry .decodable   `text.as[Moniker over plane]`: nama dua kata yang dibaca kembali sebagai moniker
++       Given `Decodable in Text` untuk `Moniker over plane`, yang membutuhkan
++       `Vocabulary over plane` dan `Tactic[Moniker.Error]`: `Malformed` dimunculkan untuk teks yang
++       bukan dua kata yang digabung dengan `-`, dan `UnknownWord` untuk kata yang tidak ada dalam
++       daftar kosakata untuk posisinya.
+
+% 2 1 0 186fdcd93c2c77720c91c7ec8fc97a12
+
+% 3 1 0 13b9add1aaf25de61a4ca96738f1b504
+
+% 4 1 0 0db01f69c7fdfe36004387a6d85b760e
+
+% 5 1 0 12e5d587fe96428913b3a892c4a5b9c5
+
+% 6 1 0 06bf74e897f510270f125a6aef243670
+
+% 8 1 0 068289910d067f30091c810194a2ffe4
+
+% 9 1 0 03e95f0711ce4cb40250b808c03df051
+
+% 0 1 0 1009b57fbe80ceab0eb6ad270728a295
+
+% 0 1 0 0f02a3454f3d1f760cd398c18ea26595
+
+% 1 1 0 074fd0880c323caa08a4eda4acb903af
+
+@ 0 1 0 0516bc71dc40025b1b7e00c987d78a1c
++   entry .Error   dimunculkan ketika sebuah moniker tidak dapat dinamai atau teksnya tidak dapat dibaca
+
+% 1 1 0 151a7c968a8671060f0afc71f5fa23e1
+
+@ 0 7 0 0f8fb00b7ac40c041015e415230a2a22
++         Galat `↯/s.68.2`, dengan subnomor untuk `#reason`-nya: _the moniker is not valid because the
++         number 100000 is outside the representable range_. Dimunculkan oleh `Moniker.encodable`
++         untuk ordinal yang tidak dapat dinamai kosakata, dan oleh `Moniker.decodable` untuk teks
++         yang bukan `adjective-animal` atau yang kata-katanya tidak dimiliki kosakata. Membutuhkan
++         `Diagnostics` dalam cakupan.
++     entry #reason   alasannya: `Unreadable`, `OutOfRange`, `Malformed`, atau `UnknownWord`
++     entry .Reason   empat alasan sebuah moniker tidak valid, masing-masing dengan subnomor galatnya sendiri
+
+% 1 1 0 114ef66a2807a5a400241d26c6172bec
+
+@ 0 1 0 1e263bfb4748cbbf130d98ab015af37a
++           Setiap case memiliki subnomor galatnya sendiri:
+
+% 0 1 0 01eaeca5798d1a3b02d48ba44beec41c
+
+% 0 1 0 01d268914a0d3e2d01fb4fa702406f38
+
+@ 0 3 0 075c8938c15f40a10e73d11963c54606
++           column  Kode
++           column  Pesan
++           column  Catatan
+
+% 0 1 0 112102a413cc94f61c17c8d712ad0966
+
+@ 0 3 0 067d60e0d45600a91780beb7630d636d
++           row  `OutOfRange(value)`  2  _the number `value` is outside the representable range_  ordinal di bawah nol, atau sama dengan atau di atas `size` kosakata
++           row  `Malformed(moniker)`  3  _`moniker` is not of the form `<adjective>-<animal>`_  teks yang tidak terbagi tepat menjadi dua kata pada `-`
++           row  `UnknownWord(word)`  4  _the word `word` does not appear in the vocabulary_  kata yang tidak ada dalam daftar kata sifat atau hewan
+
+% 1 1 0 0a172d00302f601007f2e91a9e506c10
+
+@ 0 2 0 01cb5285a59367fb1b817cfa1cfcb609
++       entry #number   subnomor alasan, yang dilaporkan `Moniker.Error` bersama galat `↯/s.68.2`
++     entry .communicable   menampilkan setiap alasan sebuah `Moniker.Error` sebagai pesannya
+
+@ 0 1 0 1079c9d5c5bb6ec30f6181a074fbecfe
++ entry .Vocabulary   dua daftar kata, kata sifat dan hewan, yang menamai moniker-moniker sebuah plane
+
+% 1 1 0 0e7c016eaf3d9192124c527287484e05
+
+@ 0 7 0 0f7eee5e3d09082100131b02d6d0bf4b
++       Sebuah `Vocabulary over plane` dibangun dari dua sumber kata, satu kata per baris, dan
++       menamai setiap ordinal dari `0` hingga `#size - 1` sebagai `adjective-animal`, dengan
++       mengambil kata sifat pada `ordinal / animals` dan hewan pada `ordinal % animals`.
++       Sumber-sumbernya adalah apa pun yang `Streamable by Data over Credit`: daftar kata yang
++       dibundel bersama komponen `nomenclature.lexicon` sebagai sumber daya classpath
++       `/nomenclature/adjectives.txt` (400 kata) dan `/nomenclature/animals.txt` (250 kata), yang
++       menamai 100.000 moniker, atau berkas-berkas milik program sendiri.
+
+% 2 1 0 00a2434e7112372204c5f84bbfcc4a67
+
+% 3 1 0 0d2f692c1f16873a064c3c0abd4dfb5f
+
+% 4 1 0 18f5486e3cdd7fff14788d69af2cae56
+
+% 5 1 0 07fd7f2bb0a70cef0132eac1502a6f24
+
+% 6 1 0 0c58ea1c77cffa8905265ecefb4c44fe
+
+% 8 1 0 1f7239483f2edfac144b174f0d645f6b
+
+% 0 1 0 0f9809de4083aa4809a336f2a9edadb4
+
+% 0 1 0 0b33bbe95b9157c105288323c7239f13
+
+% 0 1 0 1087637be6fd90121db54b6765012a84
+
+% 0 1 0 0626594b5bd4a48c0ebdc5c7c4964e7c
+
+% 1 1 0 05d55a7472adb91e17da29c94988c482
+
+@ 0 6 0 068779ce23944ef5069ae356e9663a05
++       Sebuah kosakata diikat sebagai given, `given (Vocabulary over Session) = …`, untuk ditemukan
++       oleh `Moniker[Session](…)`, `encode`, dan `as[Moniker over Session]`; plane-nya adalah tipe
++       penanda milik program sendiri, dan dua daftar yang sama yang diikat pada dua plane
++       menghasilkan dua namespace yang independen. Baris kosong dan spasi putih di sekelilingnya
++       dalam sumber dibuang; urutan baris adalah urutan ordinal, sehingga sebuah daftar tidak boleh
++       diurutkan ulang begitu moniker telah disimpan.
+
+% 0 1 0 1e0f92265c2f2c0f1ed98d475f7a626a
+
+@ 0 14 0 0b3dd3651194fc6b1b867d86c70cb71a
++   entry .apply   `Vocabulary(adjectives, animals)`: kosakata yang dibaca dari dua sumber yang dapat di-stream
++       Membaca setiap sumber sebagai teks, memecahnya pada baris baru, memangkas setiap baris, dan
++       membuang yang kosong. Plane-nya adalah parameter tipe `transport`, yang diinferensikan dari
++       tipe yang diharapkan `Vocabulary over Session`; pembacaannya membutuhkan nilai-nilai
++       kontekstual yang dibutuhkan given `Streamable` sumber-sumber itu, seperti `Classloader` untuk
++       sumber daya classpath.
++   entry #Transport   plane tempat kosakata menamai moniker, ditulis `Vocabulary over plane`
++   entry #size   berapa banyak moniker yang dapat dinamai kosakata: kata sifat × hewan
++   entry #name   nama dua kata sebuah ordinal, memunculkan `Moniker.Error` jika berada di luar rentang
++       `OutOfRange` dimunculkan untuk ordinal di bawah nol atau sama dengan atau di atas `#size`.
++       Membutuhkan `Tactic[Moniker.Error]`.
++   entry #number   ordinal sebuah nama dua kata, memunculkan `Moniker.Error` jika tidak dapat dibaca
++       Memecah pada `-` dan mencari setiap kata dalam daftarnya: `Malformed` untuk teks yang bukan
++       tepat dua kata, `UnknownWord` untuk kata yang tidak ada dalam daftar untuk posisinya.
++       Membutuhkan `Tactic[Moniker.Error]`.

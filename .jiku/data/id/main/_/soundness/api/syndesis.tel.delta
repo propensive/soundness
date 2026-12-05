@@ -1,0 +1,49 @@
+jiku 2 language
+
+@ 0 7 0 179c73aa4c75ee580953a5360c572b82
++         Sambungan di balik `advertise`, `browse`, dan `resolve`: setiap pinjaman memanggil
++         sebuah awal dan, dalam `finally`, penghentian yang bersesuaian. Setiap awal menerima
++         `Monitor^` tempat backend menjalankan tugas-tugas latarnya (sehingga membatalkan monitor
++         mengakhiri tugas-tugas itu), `Probate.Shared`, `Tactic[Discovery.Error]`, dan `Loggable`
++         yang menjadi tujuan `Activity` pinjaman. Backend tidak memegang kapabilitas sendiri,
++         dan itulah yang memungkinkan pinjaman bersarang — penjelajahan di dalam iklan.
++         `Mdns.Responder` adalah implementasi yang disediakan; given
++         `discoveryBackends.mdnsSockets` membangunnya di atas `Socket.Backend` dalam cakupan.
+
+@ 0 5 0 00ac9d045603938e06d755f343a294f7
++       Ekstensi pada `Discovery.Service`. Instans di-probe, diklaim — diganti namanya menjadi
++       `Elsinore (2)` jika host lain memegang nama itu, atau responder ini sudah mengiklankannya —
++       dan diumumkan; instans tetap diiklankan selama blok berlangsung, dan goodbye dikirim
++       ketika blok berakhir, secara normal atau karena eksepsi, atau ketika `Monitor`
++       dibatalkan. Blok menerima `Discovery.Advertisement`, yang darinya nama yang benar-benar
++       diklaim dibaca.
+
+@ 0 8 0 170c32c8b6629c5b057916e86f86611f
++       entry #join   menambahkan anggota dengan nama host dan alamat, sebagai `Transport & Transport.Inlet`
++     entry #host   nama host ini, sebagaimana dipublikasikan rekaman alamatnya
++     entry #addresses   alamat-alamat host ini, yang dibawa rekaman A dan AAAA-nya
++     entry #send   mengirim pesan secara multicast ke grup; memunculkan `Socket.Error`
++     entry #reply   mengirim balasan unicast ke sebuah alamat dan port; memunculkan `Socket.Error`
++     entry #inlets   inlet-inlet untuk menerima, satu per socket yang telah bergabung
++     entry #close   menutup transport, membuat penerimaan yang tertunda gagal
++   entry .Cache   rekaman-rekaman yang terdengar pada tautan, berdasarkan nama, tipe, dan data, dengan menghormati TTL-nya
+
+@ 0 6 0 07b84c8cf0feb98318a3f32333ea557d
++         `Mdns.Responder(open)` menerima fungsi yang membuka sebuah `Mdns.Transport`; transport
++         dibuka pada pinjaman pertama dan ditutup ketika pinjaman terakhir berakhir, dan loop
++         penerimaan serta penyapu cache-nya berjalan sebagai tugas di bawah `Monitor` yang
++         disediakan pinjaman, sehingga membatalkan monitor itu juga mengakhirinya. Responder ini
++         adalah `Discovery.Backend`, sehingga ialah yang dipanggil `advertise`, `browse`, dan
++         `resolve`; `discoveryBackends.mdnsSockets` adalah responder di atas socket, dan
++         responder di atas `Mdns.Transport.Bus` adalah cara sebuah program dites.
+
+@ 0 8 0 10271a009ad444f81163e15acd3ca9a4
++         Dari RFC 6762, responder ini melakukan: probing tiga kali dengan jeda 250 ms, dengan
++         penggantian nama saat konflik dan pemecahan seri antara probe yang bersamaan;
++         pengumuman dua kali, berjarak satu detik; mempertahankan nama yang sudah terbentuk, dan
++         mem-probe-nya ulang (mengganti nama jika probe dijawab) ketika respons berikutnya
++         berkonflik dengannya; menjawab kueri, dengan penekanan jawaban yang sudah diketahui,
++         penundaan acak 20–120 ms untuk rekaman bersama, jawaban yang jatuh tempo bersamaan
++         digabungkan ke dalam satu pesan, dan balasan unicast lama untuk pengueri yang tidak
++         berada di port 5353; goodbye; penjelajahan yang menghormati TTL dengan kueri ulang
++         eksponensial; dan resolusi. Gema dirinya sendiri dikenali berdasarkan ID pesan.
