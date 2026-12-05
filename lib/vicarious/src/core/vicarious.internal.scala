@@ -34,7 +34,7 @@ package vicarious
 
 import scala.collection.immutable.{List, Nil}
 import scala.compiletime.*
-import scala.quoted.{Expr, Quotes, Varargs, quotes}
+import scala.quoted.{Expr, Quotes}
 
 import anticipation.*
 import denominative.*
@@ -120,68 +120,55 @@ object internal:
   // instance (`transport { type Self = fieldType }`) against. The instances are paired with their
   // paths into the runtime `instances` map; the partial function itself is never run.
   //
-  // It stays on `quotes.reflect`: it walks the tree of a pattern-matching lambda — its `case`s
-  // and the `unapply` each pattern is made of — and Gigantism has no shapes for those. What it
-  // does with types, it does with Gigantism's.
+  // The lambda stays an `Expr`: its type is a context function's, which captures, and so
+  // cannot be the `Topic` of a `Term`.
   def specific[key: Lucid, transport: Lucid]
     ( lambda: Expr[(Proxy[key, Any, 0] aka "root") ?=> Specific.Cases[key]] )
-  :   Macro[key is Specific over transport] =
-
-    import quotes.reflect.*
+    ( using Quotes )
+  :   Term of (key is Specific over transport) =
 
     val all = paths[key]
     val types = fieldTypes[key]
 
     // Collect every `case` of the partial function, wherever the literal's desugaring placed it.
-    val caseDefs =
-      val accumulator = new TreeAccumulator[List[CaseDef]]:
-        def foldTree(state: List[CaseDef], tree: Tree)(owner: Symbol): List[CaseDef] = tree match
-          case caseDef: CaseDef => foldOverTree(caseDef :: state, tree)(owner)
-          case _                => foldOverTree(state, tree)(owner)
-
-      accumulator.foldTree(Nil, lambda.asTerm)(Symbol.spliceOwner).reverse
+    val clauses: proscenium.List[Term.Case] = lambda.term.sweep { case clause: Term.Case => clause }
 
     // The proxy whose `unapply` drives a pattern — drilling through the `unapply` selection to its
     // qualifier (`root.hero.name`), whose type carries the path index.
     def proxyOf(tree: Tree): Term = tree.absolve match
-      case Unapply(fun, _, _)   => proxyOf(fun)
-      case Select(qualifier, _) => qualifier
-      case Apply(fun, _)        => proxyOf(fun)
-      case TypeApply(fun, _)    => proxyOf(fun)
-      case Inlined(_, _, body)  => proxyOf(body)
+      case Pattern.Extractor(function, _*) => proxyOf(function)
+      case Term.Select(qualifier, _)       => qualifier
+      case Term.Apply(function, _*)        => proxyOf(function)
+      case Term.TypeApply(function, _*)    => proxyOf(function)
+      case Term.Inlined(_, body)           => proxyOf(body)
 
-    val keys = scala.collection.mutable.ListBuffer[Expr[String]]()
+    val indexed: proscenium.List[(Int, Term of Any)] = clauses.map: clause =>
+      val index = proxyOf(clause.pattern).tpe.widen.dealias.absolve match
+        case Type.Applied(_, _, _, Type.Constant(index: Int)) => index
 
-    val pairs: List[Expr[(String, Any)]] = caseDefs.map: caseDef =>
-      val proxy = gigantism.Type(proxyOf(caseDef.pattern).tpe)
+      val required = Type.Refinement(Type[transport], "Self".tt, types(index))
+      val body = clause.body
 
-      val index = proxy.widen.dealias.absolve match
-        case gigantism.Type.Applied(_, _, _, gigantism.Type.Constant(index: Int)) => index
+      if !(body.tpe.widen <:< required)
+      then halt(m"the instance for this path is not a ${required.show}", body.position)
 
-      val required =
-        gigantism.Type.Refinement(gigantism.Type[transport], "Self".tt, types(index))
+      (index, body.narrow[Any])
 
-      val body = caseDef.rhs
+    val pairs: proscenium.List[Term of (String, Any)] = indexed.map: (index, instance) =>
+      val pair: Term of (String, Any) = '{(${Term(all(index))}, $instance)}
+      pair
 
-      if !(gigantism.Type(body.tpe).widen <:< required)
-      then halt(m"the instance for this path is not a ${required.show}", body.pos)
+    val keys: proscenium.List[Term of String] = indexed.map { (index, _) => Term(all(index)) }
 
-      keys += Expr(all(index))
-      '{(${Expr(all(index))}, ${body.asExpr})}
+    ' {
+        new Specific:
+          type Self = key
+          type Transport = transport
+          def instances: Map[String, Any] = Map(${Term.varargs[(String, Any)](pairs)}*)
+          def paths: proscenium.List[String] = proscenium.List(${Term.varargs[String](keys)}*)
+      }
 
-    val instancesExpr = '{Map(${Varargs(pairs)}*)}
-    val pathsExpr = '{proscenium.List(${Varargs(keys.toList)}*)}
-
-    val result =
-      ' {
-          new Specific:
-            type Self = key
-            type Transport = transport
-            def instances: Map[String, Any] = $instancesExpr
-            def paths: proscenium.List[String] = $pathsExpr
-        }
-
-    result.asExprOf[key is Specific over transport]
+    . term.narrow[key is Specific over transport]
 
 
   def proxy[key: Lucid, value: Lucid](using Quotes): Term of Proxy[key, value, 0] =
