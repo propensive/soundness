@@ -35,7 +35,7 @@ package jacinta
 import scala.collection.immutable.IndexedSeq
 import scala.collection.immutable.Seq
 import scala.compiletime.*
-import scala.quoted.{Type, *}
+import scala.quoted.{Expr, Quotes}
 import scala.{annotation, caps}
 
 import anticipation.*
@@ -61,56 +61,39 @@ object internal:
   // decoded at macro-expansion time and, if it fails, the `JsonPointer.Error`'s
   // offset is mapped back to a source position so the error points exactly at
   // the offending character.
-  def jsonPointer[parts <: Tuple: Type, origins <: Tuple: Type](insertions: Expr[Seq[Any]])
-  :   Macro[JsonPointer] =
-
-    import quotes.reflect.*
-
-    def recur[tuple: Type](strings: List[String]): List[String] = Type.of[tuple] match
-      case '[head *: tail] =>
-        recur[tail]
-          ( TypeRepr.of[head]
-            . literal[String]
-            . or(halt(m"an interpolator's parts are string-literal types")) :: strings )
-
-      case _ => strings
-
-    def firstOrigin[tuple: Type]: Int = Type.of[tuple] match
-      case '[head *: tail] => TypeRepr.of[head].dealias match
-        case AppliedType(_, scala.List(ConstantType(IntConstant(start)), _*)) =>
-          start
-
-        case _ =>
-          0
-
-      case _ => 0
-
-    val parts = recur[parts](Nil)
+  def jsonPointer[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions: Term of Seq[Any])
+    ( using Quotes )
+  :   Term of JsonPointer =
 
     val raw: String =
-      parts.unique.or(halt(m"a JSON pointer literal cannot have substitutions"))
+      Interpolation.decodeParts[parts].unique.or:
+        halt(m"a JSON pointer literal cannot have substitutions")
 
-    val start: Int = firstOrigin[origins]
+    // Where the literal's one part starts in its source file.
+    val start: Int = Interpolation.decodeOrigins[origins] match
+      case (start, _) :: _ => start
+      case _               => 0
 
     recover:
       case error: JsonPointer.Error =>
-        val sourceFile = Position.ofMacroExpansion.sourceFile
+        val expansion = Position.expansion
 
-        val position = sourceFile.content match
-          case Some(content: String) if start > 0 && start < content.length =>
+        val position = expansion.content.lay(expansion): text =>
+          val content = text.s
+
+          if start > 0 && start < content.length then
             val upper = (start + raw.length*6 + 16).min(content.length)
             val mapping = Interpolation.buildMapping(content.substring(start, upper).nn, raw)
             val at = (start + mapping(error.offset.min(raw.length))).min(content.length - 1)
-            Position(sourceFile, at, (at + 1).min(content.length))
-
-          case _ =>
-            Position.ofMacroExpansion
+            expansion.span(at, (at + 1).min(content.length))
+          else
+            expansion
 
         halt(error.message, position)
 
     . protect(raw.tt.as[JsonPointer])
 
-    '{JsonPointer.unsafeParse(${Expr(raw)}.tt)(using Unsafe)}
+    '{JsonPointer.unsafeParse(${Term(raw)}.tt)(using Unsafe)}
 
   // Compile-time navigation for schema-typed `Json` values. A `Json of P from R`
   // carries a phantom *position* (`Topic = P`, a Scala model type) within a *root
@@ -120,74 +103,65 @@ object internal:
   // `Json of <field-type> from R`; otherwise it falls back to the plain
   // (`Dynamical`-gated) runtime access.
 
+  // Whether two types refer to the same definition.
+  private def alike(left: Type, right: Type)(using Quotes): Boolean =
+    left.symbol.lay(false)(symbol => right.symbol.lay(false)(_ == symbol))
+
   // Every `type X = …` member of a (possibly nested) refinement, by name.
-  private def armsFor(using Quotes)
-    ( arms: List[quotes.reflect.CaseDef], fallthrough: quotes.reflect.CaseDef )
-  :   scala.collection.immutable.List[quotes.reflect.CaseDef] =
+  private def refinements(tpe: Type)(using Quotes): scala.collection.immutable.Map[Text, Type] =
+    tpe.dealias match
+      case Type.Refinement(parent, name, member) => refinements(parent).updated(name, member)
+      case Type.Intersection(left, right)        => refinements(left) ++ refinements(right)
+      case _                                     => scala.collection.immutable.Map()
 
-    // `quotes.reflect`'s `Match` takes a stdlib list of `CaseDef`s.
-    arms.stdlib :+ fallthrough
+  // A selection from a `Json`, as the `Json of <position> from <root>` which it is.
+  private def located(selection: Term of Json, position: Type, root: Type)(using Quotes)
+  :   Term of (? <: Json) =
 
-  private def refinements(using quotes: Quotes)(repr: quotes.reflect.TypeRepr)
-  :   scala.collection.immutable.Map[Text, quotes.reflect.TypeRepr] =
+    Type.Refinement(Type.Refinement(Type[Json], t"Topic", position), t"Origin", root)
+    . absolve match
+      case '[type result <: Json; result] => '{$selection.asInstanceOf[result]}
 
-    import quotes.reflect.*
-
-    repr.dealias match
-      case Refinement(parent, name, TypeBounds(_, hi)) => refinements(parent).updated(name.tt, hi)
-      case Refinement(parent, name, info)              => refinements(parent).updated(name.tt, info)
-      case AndType(left, right)                        => refinements(left) ++ refinements(right)
-      case _                                           => scala.collection.immutable.Map()
-
-  // Builds the refined type `Json of <position> from <root>`.
-  private def jsonType(using quotes: Quotes)
-    ( position: quotes.reflect.TypeRepr, root: quotes.reflect.TypeRepr )
-  :   quotes.reflect.TypeRepr =
-
-    import quotes.reflect.*
-
-    Refinement
-      ( Refinement(TypeRepr.of[Json], "Topic", TypeBounds(position, position)),
-        "Origin",
-        TypeBounds(root, root) )
-
-  // The single ordered-collection element type of `repr`, if it is one (`List`,
+  // The single ordered-collection element type of `tpe`, if it is one (`List`,
   // `Vector`, `Seq`, `Chain`, `Array`); `Set` is excluded as it has
   // no positional index.
-  private def elementType(using quotes: Quotes)(repr: quotes.reflect.TypeRepr)
-  :   Optional[quotes.reflect.TypeRepr] =
-
-    import quotes.reflect.*
+  private def elementType(tpe: Type)(using Quotes): Optional[Type] =
+    def array(constructor: Type): Boolean =
+      Symbol.Class.named(t"scala.Array").lay(false): array =>
+        constructor.symbol.lay(false)(_ == array)
 
     // The opaque prelude `List`/`Sequence` don't conform to `Seq`, so match their
     // type constructors by symbol as well.
-    val listSym = TypeRepr.of[proscenium.List[Any]].typeSymbol
-    val seriesSym = TypeRepr.of[proscenium.Sequence[Any]].typeSymbol
-
-    repr.dealias match
-      case AppliedType(constructor, scala.collection.immutable.List(element))
-      if repr <:< TypeRepr.of[Seq[Any]] || constructor.typeSymbol == defn.ArrayClass ||
-        constructor.typeSymbol == listSym || constructor.typeSymbol == seriesSym =>
+    tpe.dealias match
+      case Type.Applied(constructor, element)
+      if tpe <:< Type[Seq[Any]] || array(constructor) ||
+        alike(constructor, Type[proscenium.List[Any]]) ||
+        alike(constructor, Type[proscenium.Sequence[Any]]) =>
         element
 
       case _ =>
         Unset
 
   // Reads `Topic` (position) and `Origin` (root) from a receiver, if present.
-  private def receiver(using quotes: Quotes)(self: Expr[Json])
-  :   Optional[(quotes.reflect.TypeRepr, quotes.reflect.TypeRepr)] =
-
-    import quotes.reflect.*
-    val members = refinements(self.asTerm.tpe.widen).to(Map)
+  private def receiver(self: Term of Json)(using Quotes): Optional[(Type, Type)] =
+    val members = refinements(self.tpe.widen).to(Map)
 
     members.at(t"Topic").let: position => (position, members.at(t"Origin").or(position))
 
-  def select(self: Expr[Json], field: Expr[String]): Macro[Json] =
+  // The type of a field of the record at a schema position.
+  private def fieldType(position: Type, name: String)(using Quotes): Type =
+    position.classSymbol.let: classSymbol =>
+      List.iterator(classSymbol.fields).find(_.name.s == name).getOrElse(Unset)
+
+    . let(position.memberType(_))
+    . or(halt(m"the schema position ${position.show} has no field $name"))
+
+  def select(self: Term of Json, field: Term of String)(using Quotes): Term of (? <: Json) =
 
     // Plain (unverified) access: gate on the enabler (resolved at the call site),
     // then read the field totally.
-    def plain: Expr[Json] =
-      if Expr.summon[(? >: Json) is Dynamical].nil then halt:
+    def plain: Term of Json =
+      if Term.summon[(? >: Json) is Dynamical].absent then halt:
         m"""
           dynamic field access on an unverified `Json` requires `import dynamicAccess.dynamicJson`
           or a `dynamically[Json]:` block (or verify the value against a schema first)
@@ -195,59 +169,34 @@ object internal:
 
       '{$self.selectField($field)}
 
-    receiver(self) match
-      case (position0, root0) =>
-        val position = position0.asInstanceOf[quotes.reflect.TypeRepr]
-        val root = root0.asInstanceOf[quotes.reflect.TypeRepr]
+    receiver(self).lay[Term of (? <: Json)](plain): (position, root) =>
+      field.value.lay[Term of (? <: Json)](plain): name =>
+        located('{$self.selectField(${Term(name)})}, fieldType(position, name), root)
 
-        field.value match
-          case Some(name) => position.typeSymbol.caseFields.find(_.name == name) match
-            case Some(member) =>
-              jsonType(position.memberType(member), root).asType.absolve match
-                case '[type result <: Json; result] =>
-                  '{$self.selectField(${Expr(name)}).asInstanceOf[result]}
+  def index(self: Term of Json, idx: Term of Int)(using Quotes): Term of (? <: Json) =
+    // A tactic is a capability, which is no `Term`'s topic.
+    def plain: Term of Json = Expr.summon[Tactic[Json.Error]] match
+      case Some(tactic) =>
+        '{$self.indexValue($idx)(using $tactic)}
 
-            case None =>
-              halt(m"the schema position ${position.show} has no field $name")
+      case None =>
+        halt:
+          m"""
+            indexing a `Json` array may raise `Json.Error`; a `Tactic[Json.Error]`
+            must be in scope (e.g. via `raises Json.Error`)
+          """
 
-          case None =>
-            plain
+    receiver(self).lay[Term of (? <: Json)](plain): (position, root) =>
+      val element = elementType(position).or:
+        halt(m"the schema position ${position.show} is not an indexable array type")
 
-      case _ =>
-        plain
+      located('{$self.selectIndex($idx)}, element, root)
 
-  def index(self: Expr[Json], idx: Expr[Int]): Macro[Json] =
-    import quotes.reflect.*
+  def applied(self: Term of Json, field: Term of String, idx: Term of Int)(using Quotes)
+  :   Term of (? <: Json) =
 
-    receiver(self) match
-      case (position0, root0) =>
-        val position = position0.asInstanceOf[TypeRepr]
-        val root = root0.asInstanceOf[TypeRepr]
-        val element = elementType(position)
-
-        val elementJson = element.or:
-          halt(m"the schema position ${position.show} is not an indexable array type")
-
-        jsonType(elementJson, root).asType.absolve match
-          case '[type result <: Json; result] =>
-            '{$self.selectIndex($idx).asInstanceOf[result]}
-
-      case _ => Expr.summon[Tactic[Json.Error]] match
-        case Some(tactic) =>
-          '{$self.indexValue($idx)(using $tactic)}
-
-        case None =>
-          halt:
-            m"""
-              indexing a `Json` array may raise `Json.Error`; a `Tactic[Json.Error]`
-              must be in scope (e.g. via `raises Json.Error`)
-            """
-
-  def applied(self: Expr[Json], field: Expr[String], idx: Expr[Int]): Macro[Json] =
-    import quotes.reflect.*
-
-    def plain: Expr[Json] =
-      if Expr.summon[(? >: Json) is Dynamical].nil then halt:
+    def plain: Term of Json =
+      if Term.summon[(? >: Json) is Dynamical].absent then halt:
         m"""
           dynamic field access on an unverified `Json` requires `import dynamicAccess.dynamicJson`
           or a `dynamically[Json]:` block (or verify the value against a schema first)
@@ -263,31 +212,12 @@ object internal:
               (e.g. via `raises Json.Error`)
             """
 
-    receiver(self) match
-      case (position0, root0) =>
-        val position = position0.asInstanceOf[TypeRepr]
-        val root = root0.asInstanceOf[TypeRepr]
+    receiver(self).lay[Term of (? <: Json)](plain): (position, root) =>
+      field.value.lay[Term of (? <: Json)](plain): name =>
+        val element = elementType(fieldType(position, name)).or:
+          halt(m"the field $name of ${position.show} is not an indexable array")
 
-        field.value match
-          case Some(name) => position.typeSymbol.caseFields.find(_.name == name) match
-            case Some(member) =>
-              val element = elementType(position.memberType(member))
-
-              val elementJson = element.or:
-                halt(m"the field $name of ${position.show} is not an indexable array")
-
-              jsonType(elementJson, root).asType.absolve match
-                case '[type result <: Json; result] =>
-                  '{$self.selectField(${Expr(name)}).selectIndex($idx).asInstanceOf[result]}
-
-            case None =>
-              halt(m"the schema position ${position.show} has no field $name")
-
-          case None =>
-            plain
-
-      case _ =>
-        plain
+        located('{$self.selectField(${Term(name)}).selectIndex($idx)}, element, root)
 
   private final val Marker: Char = '\u0000'
   private final val MarkerString: String = "\u0000"
@@ -321,46 +251,18 @@ object internal:
 
   import Bcd.*
 
-  def interpolator[parts <: Tuple: Type, origins <: Tuple: Type]
-    ( insertions0: Expr[Seq[Any]] )
-  :   Macro[Json] =
+  def interpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid]
+    ( insertions0: Term of Seq[Any] )
+    ( using Quotes )
+  :   Term of Json =
 
-    import quotes.reflect.*
+    val parts: List[String] = Interpolation.decodeParts[parts]
 
-    def recur[tuple: Type](strings: List[String]): List[String] = Type.of[tuple] match
-      case '[head *: tail] =>
-        recur[tail]
-          ( TypeRepr.of[head]
-            . literal[String]
-            . or(halt(m"an interpolator's parts are string-literal types")) :: strings )
+    // The (start, end) source offsets of each part.
+    val partOrigins: List[(Int, Int)] = Interpolation.decodeOrigins[origins]
 
-      case _ => strings
-
-    val parts = recur[parts](Nil)
-
-    // Decode Origins into a List[(Int, Int)] of (start, end) source offsets per part.
-    def recurOrigins[tuple: Type](acc: List[(Int, Int)]): List[(Int, Int)] =
-      Type.of[tuple] match
-        case '[head *: tail] =>
-          val pair = TypeRepr.of[head].dealias match
-            case AppliedType
-              ( _, scala.List(ConstantType(IntConstant(s)), ConstantType(IntConstant(e))) ) =>
-              (s, e)
-
-            case _ =>
-              (0, 0)
-
-          recurOrigins[tail](pair :: acc)
-
-        // The Origins tuple is built innermost-first, so it is already reversed;
-        // prepend-accumulation restores source order (matching `recur` for the parts).
-        case _ =>
-          acc
-
-    val partOrigins: List[(Int, Int)] = recurOrigins[origins](Nil)
-
-    val insertions: Seq[Expr[Any]] = insertions0.absolve match
-      case Varargs(insertions) => insertions
+    val insertions: IndexedSeq[Term of Any] = insertions0.absolve match
+      case Term.Varargs(insertions) => List.iterator(insertions).toIndexedSeq
 
     val (parts2, spreads) = preprocess(parts)
     // The parts are `String`s, so `join` (which is `Text`-only) does not apply.
@@ -375,12 +277,8 @@ object internal:
     // mapping handles Scala backslash escapes and `$$` in each part. We don't
     // trust the compiler-supplied lit.pos.end (it's unreliable for parts
     // containing $$); the walker discovers the true source-end itself.
-    val sourceFile = Position.ofMacroExpansion.sourceFile
-    val macroPos = Position.ofMacroExpansion
-
-    val sourceContent: Optional[String] = sourceFile.content match
-      case Some(s: String) => s
-      case _               => Unset
+    val macroPos = Position.expansion
+    val sourceContent: Optional[String] = macroPos.content.let(_.s)
 
     val perPart: IndexedSeq[((String, Int, Int), Int -> Int)] =
       parts.zip(parts2).zip(partOrigins).map: pair =>
@@ -413,7 +311,7 @@ object internal:
           val endIn = (inPart + len.max(1)).min(parserPart.length)
           val rawStart = (effectiveStart + mapping(inPart)).max(effectiveStart)
           val rawEnd = (effectiveStart + mapping(endIn)).max(rawStart + 1)
-          return Position(sourceFile, rawStart, rawEnd)
+          return macroPos.span(rawStart, rawEnd)
 
         acc += partLen + 1
         i += 1
@@ -469,90 +367,81 @@ object internal:
 
       var holeIndex: Int = 0
 
-      def consumeHole(): Expr[Any] =
+      def consumeHole(): Term of Any =
         val expr = insertions(holeIndex)
         holeIndex += 1
         expr
 
-      def encodeValue(expr: Expr[Any]): Expr[Json.Ast] = expr.absolve match
+      def encodeValue(expr: Term of Any): Term of Json.Ast = expr.absolve match
         case '{$value: tpe} =>
-          Expr.summon[(? >: tpe) is Encodable in Json] match
-            case Some('{$enc: Encodable}) =>
-              '{$enc.encode($value).root}
+          val encodable = Term.summon[(? >: tpe) is Encodable in Json].or:
+            halt
+              ( m"a value of ${Type[tpe].show} is not Encodable in Json",
+                expr.underlying.position )
 
-            case _ =>
-              halt
-                ( m"a value of ${TypeRepr.of[tpe].show} is not Encodable in Json",
-                  expr.asTerm.underlyingArgument.pos )
+          '{$encodable.encode($value).root}
 
-      def encodeText(expr: Expr[Any]): Expr[String] = expr.absolve match
+      def encodeText(expr: Term of Any): Term of String = expr.absolve match
         case '{$value: tpe} =>
-          Expr.summon[(? >: tpe) is Encodable in Text] match
-            case Some('{$enc: Encodable}) =>
-              '{$enc.encode($value).s}
+          val encodable = Term.summon[(? >: tpe) is Encodable in Text].or:
+            halt
+              ( m"a value of ${Type[tpe].show} is not Encodable in Text",
+                expr.underlying.position )
 
-            case _ =>
-              halt
-                ( m"a value of ${TypeRepr.of[tpe].show} is not Encodable in Text",
-                  expr.asTerm.underlyingArgument.pos )
+          '{$encodable.encode($value).s}
 
-      def spreadIterable[t: Type](value: Expr[Iterable[t]], tpe: TypeRepr, pos: Position)
-      :   Expr[Iterable[Json.Ast]] =
+      def spreadIterable[t: Lucid](value: Term of Iterable[t], tpe: Type, pos: Position)
+      :   Term of Iterable[Json.Ast] =
 
-        Expr.summon[(? >: t) is Encodable in Json] match
-          case Some('{$enc: Encodable}) =>
-            '{$value.iterator.map($enc.encode(_).root).to(Iterable)}
+        val encodable = Term.summon[(? >: t) is Encodable in Json].or:
+          halt(m"the elements of ${tpe.show} are not Encodable in Json", pos)
 
-          case _ =>
-            halt(m"the elements of ${tpe.show} are not Encodable in Json", pos)
+        '{$value.iterator.map($encodable.encode(_).root).to(Iterable)}
 
       // The opaque prelude collections are not `Iterable`, but each erases to a
       // stdlib collection that is, so a run-time cast to `Iterable` is sound.
       // Detect them by their type-constructor symbol (a quote pattern can't see
       // through the opaque alias).
-      val aliasCollectionSyms =
-        Set
-          ( TypeRepr.of[proscenium.List[Any]].typeSymbol,
-            TypeRepr.of[proscenium.Set[Any]].typeSymbol,
-            TypeRepr.of[proscenium.Sequence[Any]].typeSymbol )
+      def aliasCollection(constructor: Type): Boolean =
+        alike(constructor, Type[proscenium.List[Any]]) ||
+          alike(constructor, Type[proscenium.Set[Any]]) ||
+          alike(constructor, Type[proscenium.Sequence[Any]])
 
-      def encodeArraySpread(expr: Expr[Any]): Expr[Iterable[Json.Ast]] = expr.absolve match
+      def encodeArraySpread(expr: Term of Any): Term of Iterable[Json.Ast] = expr.absolve match
         case '{$value: tpe} =>
-          val pos = expr.asTerm.underlyingArgument.pos
+          val pos = expr.underlying.position
           // `tpe` is the spliced value's singleton type (`xs.type`); widen it to
           // the collection type before inspecting the constructor.
           // A brand (`List[t] & Populated`) is an intersection: spread the collection component.
-          def unbrand(repr: TypeRepr): TypeRepr = repr.dealias match
-            case AndType(left, right) =>
-              val l = unbrand(left)
+          def unbrand(tpe: Type): Type = tpe.dealias match
+            case Type.Intersection(left, right) =>
+              val collection = unbrand(left)
 
-              l match
-                case AppliedType(constructor, _)
-                  if aliasCollectionSyms.has(constructor.typeSymbol) =>
-                  l
-
-                case _ =>
-                  unbrand(right)
+              collection match
+                case Type.Applied(constructor, _*) if aliasCollection(constructor) => collection
+                case _                                                             => unbrand(right)
 
             case other => other
 
-          unbrand(TypeRepr.of[tpe].widen) match
-            case AppliedType(constructor, scala.collection.immutable.List(element))
-            if aliasCollectionSyms.has(constructor.typeSymbol) =>
-              element.asType.absolve match
+          unbrand(Type[tpe].widen) match
+            case Type.Applied(constructor, element) if aliasCollection(constructor) =>
+              element.absolve match
                 case '[t] =>
-                  spreadIterable[t]('{$value.asInstanceOf[Iterable[t]]}, TypeRepr.of[tpe], pos)
+                  spreadIterable[t]('{$value.asInstanceOf[Iterable[t]]}, Type[tpe], pos)
 
-            case _ => Type.of[tpe] match
+            case _ => Type[tpe] match
               case '[Iterable[t]] =>
-                spreadIterable[t]('{$value.asInstanceOf[Iterable[t]]}, TypeRepr.of[tpe], pos)
+                spreadIterable[t]('{$value.asInstanceOf[Iterable[t]]}, Type[tpe], pos)
 
               case _ =>
-                halt(m"a `*`-spread requires an Iterable, but got ${TypeRepr.of[tpe].show}", pos)
+                halt(m"a `*`-spread requires an Iterable, but got ${Type[tpe].show}", pos)
 
-      def encodeObjectRest(expr: Expr[Any]): Expr[Iterable[(String, Json.Ast)]] =
+      // The members a rest hole gives, or one member alone: a collection of some kind.
+      type Rest = Term of (? <: Iterable[(String, Json.Ast)])
+
+      def encodeObjectRest(expr: Term of Any): Rest =
         expr.absolve match
-          case '{$value: tpe} => Type.of[tpe] match
+          case '{$value: tpe} => Type[tpe] match
             case '[Map[Text, Json]] =>
               ' {
                   // Staged code: the spliced expression must produce a stdlib `Iterable`.
@@ -566,33 +455,33 @@ object internal:
               halt
                 ( m"""
                     an object rest hole requires a Map[Text, Json], but got
-                    ${TypeRepr.of[tpe].show}
+                    ${Type[tpe].show}
                   """,
-                  expr.asTerm.underlyingArgument.pos )
+                  expr.underlying.position )
 
-      def serializeString(s: String): Expr[Json.Ast] =
-        if !hasMarker(s.tt) then '{Json.Ast(${Expr(s)})}
+      def serializeString(s: String): Term of Json.Ast =
+        if !hasMarker(s.tt) then '{Json.Ast(${Term(s)})}
         else
           val parts: scala.Array[String | Null] = s.split(MarkerString, -1).nn
-          var resultExpr: Expr[String] = Expr(parts(0).nn)
+          var resultExpr: Term of String = Term(parts(0).nn)
           var i = 1
 
           while i < parts.length do
             val fragment = encodeText(consumeHole())
-            val partExpr = Expr(parts(i).nn)
+            val partExpr: Term of String = Term(parts(i).nn)
             resultExpr = '{$resultExpr + $fragment + $partExpr}
             i += 1
 
           '{Json.Ast($resultExpr)}
 
-      def serializeArray(elements: Array[Any]^{}): Expr[Json.Ast] =
+      def serializeArray(elements: Array[Any]^{}): Term of Json.Ast =
         val n = elements.length
 
         val indexed = elements.stdlib.zipWithIndex
 
         // Each element as its value (on the right), or, for a `*`-spread, as the values it
         // gives (on the left).
-        val pieces: scala.List[scala.Either[Expr[Iterable[Json.Ast]], Expr[Json.Ast]]] =
+        val pieces: scala.List[scala.Either[Term of Iterable[Json.Ast], Term of Json.Ast]] =
           indexed.toList.map: (elem, idx) =>
             elem.asMatchable match
               case Unset =>
@@ -608,27 +497,33 @@ object internal:
                 scala.Right(serialize(other))
 
         val spread = pieces.collectFirst { case scala.Left(values) => values }
-        val values: scala.List[Expr[Json.Ast]] = pieces.collect { case scala.Right(value) => value }
+        val values: List[Term of Json.Ast] =
+          pieces.collect { case scala.Right(value) => value }.to(List)
+
 
         // Without a spread, the number of elements is known, and the array is made as it is.
         spread match
           case None =>
-            '{Json.Ast.arr(Array[Json.Ast](${Varargs(values)}*).asInstanceOf[Array[Any]^{}])}
+            ' {
+                Json.Ast.arr
+                  ( Array[Json.Ast](${Term.varargs[Json.Ast](values)}*)
+                    . asInstanceOf[Array[Any]^{}] )
+              }
 
           case Some(rest) =>
             ' {
-                val all = scala.collection.immutable.List(${Varargs(values)}*) ++ $rest
+                val all =
+                  scala.collection.immutable.List(${Term.varargs[Json.Ast](values)}*) ++ $rest
+
                 Json.Ast.arr(Array.from(all).asInstanceOf[Array[Any]^{}])
               }
 
-      def serializeObject(node: Array[Any]^{}): Expr[Json.Ast] =
+      def serializeObject(node: Array[Any]^{}): Term of Json.Ast =
         val n = node.length/2
 
         // Each member as its key and value (on the right), or, for a rest hole, as the members
         // it gives (on the left).
-        type Rest = Expr[Iterable[(String, Json.Ast)]]
-
-        val pieces: scala.List[scala.Either[Rest, (String, Expr[Json.Ast])]] =
+        val pieces: scala.List[scala.Either[Rest, (String, Term of Json.Ast)]] =
           (0 until n).toList.map: i =>
             val k = node.readUnchecked(i*2).asInstanceOf[String]
             val v = node.readUnchecked(i*2 + 1)
@@ -644,25 +539,33 @@ object internal:
                 case Unset => scala.Right((k, encodeValue(consumeHole())))
                 case other => scala.Right((k, serialize(other)))
 
-        val members: scala.List[(String, Expr[Json.Ast])] =
-          pieces.collect { case scala.Right(member) => member }
+        val members: List[(String, Term of Json.Ast)] =
+          pieces.collect { case scala.Right(member) => member }.to(List)
 
         // Without a rest hole, the keys are known as the code compiles, and the two arrays are
         // made as they are. With one, the members are gathered in the order they are written.
-        if members.length == pieces.length then
+        if List.size(members) == pieces.length then
+          val keys: List[Term of String] = members.map { (key, _) => Term(key) }
+          val values: List[Term of Json.Ast] = members.map(_(1))
+
           ' {
               Json.Ast.obj
-                ( Array[String](${Varargs(members.map { (key, _) => Expr(key) })}*),
-                  Array[Json.Ast](${Varargs(members.map(_(1)))}*).asInstanceOf[Array[Any]^{}] )
+                ( Array[String](${Term.varargs[String](keys)}*),
+                  Array[Json.Ast](${Term.varargs[Json.Ast](values)}*).asInstanceOf[Array[Any]^{}] )
             }
         else
-          val groups: scala.List[Rest] = pieces.map:
-            case scala.Right((key, value)) => '{Iterable((${Expr(key)}, $value))}
-            case scala.Left(rest)          => rest
+          val groups: List[Rest] =
+            pieces.map[Rest]:
+              case scala.Right((key, value)) => '{Iterable((${Term(key)}, $value))}
+              case scala.Left(rest)          => rest
+
+            . to(List)
 
           ' {
               val all =
-                ${Expr.ofList(groups)}
+                scala.collection.immutable.List
+                  ( ${Term.varargs[Iterable[(String, Json.Ast)]](groups)}* )
+
                 . foldLeft(scala.collection.immutable.List.empty[(String, Json.Ast)])(_ ++ _)
 
               val keysArr: Array[String]^{} = Array.from(all.map(_(0)))
@@ -670,7 +573,7 @@ object internal:
               Json.Ast.obj(keysArr, valuesArr.asInstanceOf[Array[Any]^{}])
             }
 
-      def serialize(node: Any): Expr[Json.Ast] = node.asMatchable match
+      def serialize(node: Any): Term of Json.Ast = node.asMatchable match
         case Unset =>
           if spreads.has(holeIndex) then halt:
             m"a `*`-spread is only allowed as the last element of an array"
@@ -681,18 +584,18 @@ object internal:
           serializeString(s)
 
         case b: Boolean =>
-          '{Json.Ast(${Expr(b)})}
+          '{Json.Ast(${Term(b)})}
 
         case l: Long =>
-          '{Json.Ast(${Expr(l)})}
+          '{Json.Ast(${Term(l)})}
 
         case i: Int =>
           // Small-BCD value parsed at compile time. Surface it as the
           // packed `Int` directly — the runtime `JsonNumber` variant.
-          '{Json.Ast(${Expr(i)})}
+          '{Json.Ast(${Term(i)})}
 
         case d: Double =>
-          '{Json.Ast(${Expr(d)})}
+          '{Json.Ast(${Term(d)})}
 
         case bcd: scala.Array[Double] @unchecked =>
           // High-precision BCD value parsed at compile time. Reconstruct it
@@ -705,7 +608,7 @@ object internal:
           val unsigned: String =
             if negative then full.substring(1).nn else full
 
-          '{Json.Ast(Bcd.fromString(${Expr(unsigned)}, ${Expr(negative)}))}
+          '{Json.Ast(Bcd.fromString(${Term(unsigned)}, ${Term(negative)}))}
 
         // The parser gives `null` as the `JsonNull` object; a Java `null` is not expected, but
         // has meant the same.
@@ -714,12 +617,12 @@ object internal:
 
         case bcds: scala.Array[Long] @unchecked =>
           // Number-only array literal (BCD-Long packed).
-          val seq: Expr[Seq[Long]] = Expr(bcds.toSeq)
+          val seq: Term of Seq[Long] = Term(bcds.toSeq)
           '{Json.Ast.bcdArr($seq.toArray)}
 
         case smalls: scala.Array[Int] @unchecked =>
           // Number-only array literal (small-BCD packed).
-          val seq: Expr[Seq[Int]] = Expr(smalls.toSeq)
+          val seq: Term of Seq[Int] = Term(smalls.toSeq)
           '{Json.Ast.smallBcdArr($seq.toArray)}
 
         case arr: (Array[Any]^{}) @unchecked =>
@@ -729,27 +632,17 @@ object internal:
         case other =>
           halt(m"unexpected JSON AST node ${other.toString.tt}")
 
-      val ofAst: Expr[Json.Ast] = serialize(ast)
+      val ofAst: Term of Json.Ast = serialize(ast)
 
       '{Json.ast($ofAst)}
 
 
-  def extractor[parts <: Tuple: Type, origins <: Tuple: Type]
-    ( scrutinee: Expr[Json] )
-  :   Macro[Extrapolation[Json]] =
+  def extractor[parts <: Tuple: Lucid, origins <: Tuple: Lucid]
+    ( scrutinee: Term of Json )
+    ( using Quotes )
+  :   Term of (? <: Extrapolation[Json]) =
 
-    import quotes.reflect.*
-
-    def recur[tuple: Type](strings: List[String]): List[String] = Type.of[tuple] match
-      case '[head *: tail] =>
-        recur[tail]
-          ( TypeRepr.of[head]
-            . literal[String]
-            . or(halt(m"an interpolator's parts are string-literal types")) :: strings )
-
-      case _ => strings
-
-    val parts = recur[parts](Nil)
+    val parts: List[String] = Interpolation.decodeParts[parts]
 
     abortive:
       val (parts2, spreads) = preprocess(parts)
@@ -760,14 +653,14 @@ object internal:
       val ast: Json.Ast = Json.Ast.parse(data, true)
 
       var nextHole: Int = 0
-      var types: List[TypeRepr] = Nil
+      var types: List[Type] = Nil
 
       def descend
         ( array: Expr[scala.Array[Any]],
          pattern: Any,
-         scrutinee: Expr[Json.Ast],
-         accept: Expr[Boolean] )
-      :   Expr[Boolean] =
+         scrutinee: Term of Json.Ast,
+         accept: Term of Boolean )
+      :   Term of Boolean =
 
         pattern.asMatchable match
           case Unset =>
@@ -778,8 +671,8 @@ object internal:
               m"a `*`-spread is only allowed as the last element of an array"
 
             nextHole += 1
-            types ::= TypeRepr.of[Json]
-            '{$accept && {$array(${Expr(idx)}) = Json.ast($scrutinee); true}}
+            types ::= Type[Json]
+            '{$accept && {$array(${Term(idx)}) = Json.ast($scrutinee); true}}
 
           case s: String if hasMarker(s.tt) =>
             // String-interior holes are not supported in extractors
@@ -791,22 +684,22 @@ object internal:
 
           case s: String =>
             ' {
-                $accept && $scrutinee.isString && $scrutinee.asInstanceOf[String] == ${Expr(s)}
+                $accept && $scrutinee.isString && $scrutinee.asInstanceOf[String] == ${Term(s)}
               }
 
           case b: Boolean =>
             ' {
-                $accept && $scrutinee.isBoolean && $scrutinee.asInstanceOf[Boolean] == ${Expr(b)}
+                $accept && $scrutinee.isBoolean && $scrutinee.asInstanceOf[Boolean] == ${Term(b)}
               }
 
           case l: Long =>
             ' {
-                $accept && $scrutinee.isLong && $scrutinee.asInstanceOf[Long] == ${Expr(l)}
+                $accept && $scrutinee.isLong && $scrutinee.asInstanceOf[Long] == ${Term(l)}
               }
 
           case d: Double =>
             ' {
-                $accept && $scrutinee.isDouble && $scrutinee.asInstanceOf[Double] == ${Expr(d)}
+                $accept && $scrutinee.isDouble && $scrutinee.asInstanceOf[Double] == ${Term(d)}
               }
 
           case bcd: scala.Array[Long] @unchecked =>
@@ -818,7 +711,7 @@ object internal:
 
             ' {
                 $accept && $scrutinee.isBcd &&
-                  $scrutinee.asInstanceOf[Bcd].toBigDecimal == BigDecimal(${Expr(s)})
+                  $scrutinee.asInstanceOf[Bcd].toBigDecimal == BigDecimal(${Term(s)})
               }
 
           case null | Json.JsonNull =>
@@ -854,9 +747,9 @@ object internal:
       def descendArray
         ( array: Expr[scala.Array[Any]],
          elements: Array[Any]^{},
-         scrutinee: Expr[Json.Ast],
-         accept: Expr[Boolean] )
-      :   Expr[Boolean] =
+         scrutinee: Term of Json.Ast,
+         accept: Term of Boolean )
+      :   Term of Boolean =
 
         val n = elements.length
         // Determine whether the last element is a spread.
@@ -869,19 +762,19 @@ object internal:
         val prefixLen = if tailSpread then n - 1 else n
 
         // Length check uses `arrayLength`, which strips sentinel padding.
-        val lengthCheck: Expr[Boolean] =
+        val lengthCheck: Term of Boolean =
           if tailSpread then
-            '{$accept && $scrutinee.isArray && $scrutinee.arrayLength >= ${Expr(prefixLen)}}
+            '{$accept && $scrutinee.isArray && $scrutinee.arrayLength >= ${Term(prefixLen)}}
           else
-            '{$accept && $scrutinee.isArray && $scrutinee.arrayLength == ${Expr(prefixLen)}}
+            '{$accept && $scrutinee.isArray && $scrutinee.arrayLength == ${Term(prefixLen)}}
 
         // Recurse into prefix elements
-        var combined: Expr[Boolean] = lengthCheck
+        var combined: Term of Boolean = lengthCheck
         var i = 0
 
         while i < prefixLen do
           val el = elements.readUnchecked(i)
-          val itemExpr = '{$scrutinee.arrayElement(${Expr(i)})}
+          val itemExpr = '{$scrutinee.arrayElement(${Term(i)})}
           combined = descend(array, el, itemExpr, combined)
           i += 1
 
@@ -889,21 +782,21 @@ object internal:
         if tailSpread then
           val idx = nextHole
           nextHole += 1
-          types ::= TypeRepr.of[Json]
+          types ::= Type[Json]
 
           combined =
             ' {
                 $combined && {
                   val total = $scrutinee.arrayLength
-                  val tailLen = total - ${Expr(prefixLen)}
+                  val tailLen = total - ${Term(prefixLen)}
                   val tail = new scala.Array[Any](tailLen)
                   var k = 0
 
                   while k < tailLen do
-                    tail(k) = $scrutinee.arrayElement(${Expr(prefixLen)} + k)
+                    tail(k) = $scrutinee.arrayElement(${Term(prefixLen)} + k)
                     k += 1
 
-                  $array(${Expr(idx)}) =
+                  $array(${Term(idx)}) =
                     Json.ast(Json.Ast.arr(tail.asInstanceOf[Array[Any]^{}]))
 
                   true
@@ -972,9 +865,9 @@ object internal:
       def descendObject
         ( array: Expr[scala.Array[Any]],
          node: Array[Any]^{},
-         scrutinee: Expr[Json.Ast],
-         accept: Expr[Boolean] )
-      :   Expr[Boolean] =
+         scrutinee: Term of Json.Ast,
+         accept: Term of Boolean )
+      :   Term of Boolean =
 
         val pairs = node.length/2
 
@@ -987,7 +880,7 @@ object internal:
           (0 until pairs).exists: i => node.readUnchecked(i*2).asInstanceOf[String] == MarkerString
 
         // Initial: object-shape and key cardinality.
-        val cardinality: Expr[Boolean] =
+        val cardinality: Term of Boolean =
           if hasRest then
             ' {
                 $accept && $scrutinee.isObject &&
@@ -1000,7 +893,7 @@ object internal:
                       keysSet = keysSet :+ $scrutinee.objectKey(k)
                       k += 1
 
-                    ${Expr(literalKeys)}.all(keysSet.has(_))
+                    ${Term(literalKeys)}.all(keysSet.has(_))
                   }
               }
           else
@@ -1009,7 +902,7 @@ object internal:
                   {
                     val n = $scrutinee.objectSize
 
-                    n == ${Expr(literalKeys.length)} && {
+                    n == ${Term(literalKeys.length)} && {
                       var keysSet = Set.empty[String]
                       var k = 0
 
@@ -1017,12 +910,12 @@ object internal:
                         keysSet = keysSet :+ $scrutinee.objectKey(k)
                         k += 1
 
-                      ${Expr(literalKeys)}.all(keysSet.has(_))
+                      ${Term(literalKeys)}.all(keysSet.has(_))
                     }
                   }
               }
 
-        var combined: Expr[Boolean] = cardinality
+        var combined: Term of Boolean = cardinality
         var i = 0
 
         while i < pairs do
@@ -1032,8 +925,8 @@ object internal:
             // Rest hole — capture remaining keys/values as a Json object
             val idx = nextHole
             nextHole += 1
-            types ::= TypeRepr.of[Json]
-            val literalKeysExpr = Expr(literalKeys)
+            types ::= Type[Json]
+            val literalKeysExpr = Term(literalKeys)
 
             combined =
               ' {
@@ -1053,14 +946,14 @@ object internal:
 
                       j += 1
 
-                    $array(${Expr(idx)}) =
+                    $array(${Term(idx)}) =
                       Json.ast(Json.Ast.obj(Array.from(keysBuf), Array.from(valsBuf)))
 
                     true
                   }
                 }
           else
-            val keyLiteral = Expr(k)
+            val keyLiteral = Term(k)
 
             val valueExpr =
               ' {
@@ -1082,20 +975,22 @@ object internal:
 
         c
 
-      val result: Expr[Extrapolation[Json]] =
+      // The quote is given the type it is to have, which decides the type of the splice at
+      // its end; the cases below then say which of its alternatives it is.
+      val result: Term of Extrapolation[Json] =
         ' {
-            val extracts = new scala.Array[Any](${Expr(numberOfHoles)})
+            val extracts = new scala.Array[Any](${Term(numberOfHoles)})
 
             val matches: Boolean =
               ${descend('extracts, ast, '{$scrutinee.root}, '{true})}
 
-            $ {
-                if numberOfHoles == 0 then '{matches}
-                else if numberOfHoles == 1 then
-                  '{if !matches then None else Some(extracts(0).asInstanceOf[Json])}
-                else
-                  '{if !matches then None else Some(Tuple.fromArray(extracts))}
-              }
+            ( $ {
+                  if numberOfHoles == 0 then '{matches}
+                  else if numberOfHoles == 1 then
+                    '{if !matches then None else Some(extracts(0).asInstanceOf[Json])}
+                  else
+                    '{if !matches then None else Some(Tuple.fromArray(extracts))}
+                }: Extrapolation[Json] )
           }
 
       types match
@@ -1103,17 +998,12 @@ object internal:
           '{$result.asInstanceOf[Boolean]}
 
         case only :: Nil =>
-          only.asType.absolve match
+          only.absolve match
             case '[type result <: Json; result] =>
               '{$result.asInstanceOf[Option[result]]}
 
         case _ =>
-          // `AppliedType` and `TupleClass` are `quotes.reflect` APIs over stdlib lists.
-          AppliedType
-            ( defn.TupleClass(types.stdlib.length).info.typeSymbol.typeRef, types.stdlib.reverse )
-
-          . asType
-          . absolve match
+          Type.tuple(types.reverse*).absolve match
             case '[type result <: Tuple; result] =>
               '{$result.asInstanceOf[Option[result]]}
 
@@ -1134,42 +1024,43 @@ object internal:
   private enum StagedKind:
     case IntK, LongK, DoubleK, FloatK, BooleanK, TextK, StringK, InstanceK
 
-  def stagedParsable[value: Type](renames: Expr[Map[Text, Text]])(using Quotes)
-  :   Expr[value is Json.Parsable] =
+  def stagedParsable[value: Lucid](renames: Term of Map[Text, Text])(using Quotes)
+  :   Term of (value is Json.Parsable) =
 
-    import quotes.reflect.*
     import StagedKind.*
 
-    val tpe = TypeRepr.of[value].dealias
+    val tpe = Type[value].dealias
+    val classSymbol = tpe.classSymbol.or(halt(m"staged parsing requires a case class"))
 
-    val classSymbol = tpe.classSymbol.getOrElse:
-      report.errorAndAbort("staged parsing requires a case class")
+    if !classSymbol.caseClass then
+      halt:
+        m"""
+          staged parsing requires a case class; sums and other types use `Json.Parsable.derived`
+        """
 
-    if !classSymbol.flags.is(Flags.Case) then
-      report.errorAndAbort
-        ( "staged parsing requires a case class; sums and other types use " +
-          "`Json.Parsable.derived`" )
+    // A class which a method or a value owns is local to it.
+    classSymbol.owner match
+      case Symbol.Method(_) | Symbol.Field(_) =>
+        halt:
+          m"""
+            staged parsing requires a top-level or object-nested case class; method-local classes
+            use `Json.Parsable.derived`
+          """
 
-    if classSymbol.owner.isTerm then
-      report.errorAndAbort
-        ( "staged parsing requires a top-level or object-nested case class; " +
-          "method-local classes use `Json.Parsable.derived`" )
+      case _ =>
+        ()
 
-    val ctor = classSymbol.primaryConstructor
+    if List.size(classSymbol.constructor.parameters) != 1 then
+      halt(m"staged parsing requires a single parameter list; use `Json.Parsable.derived`")
 
-    if ctor.paramSymss.filterNot(_.exists(_.isTypeParam)).length != 1 then
-      report.errorAndAbort
-        ( "staged parsing requires a single parameter list; use " +
-          "`Json.Parsable.derived`" )
-
-    def kindOf(fieldType: TypeRepr): StagedKind =
-      if fieldType =:= TypeRepr.of[Int] then IntK
-      else if fieldType =:= TypeRepr.of[Long] then LongK
-      else if fieldType =:= TypeRepr.of[Double] then DoubleK
-      else if fieldType =:= TypeRepr.of[Float] then FloatK
-      else if fieldType =:= TypeRepr.of[Boolean] then BooleanK
-      else if fieldType =:= TypeRepr.of[Text] then TextK
-      else if fieldType =:= TypeRepr.of[String] then StringK
+    def kindOf(fieldType: Type): StagedKind =
+      if fieldType =:= Type[Int] then IntK
+      else if fieldType =:= Type[Long] then LongK
+      else if fieldType =:= Type[Double] then DoubleK
+      else if fieldType =:= Type[Float] then FloatK
+      else if fieldType =:= Type[Boolean] then BooleanK
+      else if fieldType =:= Type[Text] then TextK
+      else if fieldType =:= Type[String] then StringK
       else InstanceK
 
     // Keys compile to literal packed-word comparisons when no `@name`
@@ -1178,10 +1069,12 @@ object internal:
     // cannot pack still parses: an unpackable wire key always takes the
     // general `keyIndex` step, which matches all fields by string.
     val literalKeys: Boolean =
-      val annotated = ctor.paramSymss.flatten.filterNot(_.isTypeParam).flatMap(_.annotations) ++
-        classSymbol.caseFields.flatMap(_.annotations)
+      val parameters = List.iterator(classSymbol.constructor.parameters).flatMap(List.iterator(_))
 
-      !annotated.exists: annotation => annotation.tpe <:< TypeRepr.of[adversaria.name[?]]
+      val annotations = (parameters ++ List.iterator(classSymbol.fields)).flatMap: symbol =>
+        List.iterator(symbol.annotations)
+
+      !annotations.exists: annotation => annotation.tpe <:< Type[adversaria.name[?]]
 
     def packedName(name: String): Option[(Long, Long)] =
       val length = name.length
@@ -1206,39 +1099,37 @@ object internal:
     case class Field
       ( index:     Int,
         name:      String,
-        fieldType: TypeRepr,
+        fieldType: Type,
         kind:      StagedKind,
         packed:    Option[(Long, Long)] )
 
-    val fields: List[Field] =
-      // `caseFields` is a stdlib list, as `quotes.reflect` returns it.
-      List.from:
-        classSymbol.caseFields.zipWithIndex.map: (symbol, index) =>
-          val fieldType = tpe.memberType(symbol).dealias
-          Field(index, symbol.name, fieldType, kindOf(fieldType), packedName(symbol.name))
+    val fields: List[Field] = classSymbol.fields.indexed.map: (symbol, ordinal) =>
+      val fieldType = tpe.memberType(symbol).dealias
+      val name = symbol.name.s
+      Field(ordinal.n0, name, fieldType, kindOf(fieldType), packedName(name))
 
-    def summonField(field: Field): Expr[Json.Field | Null] =
+    def summonField(field: Field): Term of (? <: Json.Field | Null) =
       if field.kind != InstanceK then '{null}
-      else field.fieldType.asType.absolve match
+      else field.fieldType.absolve match
         case '[fieldType] =>
-          Expr.summon[fieldType is Json.Field].getOrElse:
-            report.errorAndAbort
-              ( s"no Json.Field instance for field ${field.name}: " +
-                field.fieldType.show )
+          Term.summon[fieldType is Json.Field].or:
+            halt(m"no Json.Field instance for field ${field.name}: ${field.fieldType.show}")
 
-    def declaredDefault(field: Field): Expr[Any] = field.fieldType.asType.absolve match
+    def declaredDefault(field: Field): Term of Any = field.fieldType.absolve match
       case '[fieldType] =>
-        '{wisteria.internal.default[value, fieldType](${Expr(field.index)}): Any}
+        '{wisteria.internal.default[value, fieldType](${Term(field.index)}): Any}
 
-    def zero(fieldType: TypeRepr): Term =
-      if fieldType =:= TypeRepr.of[Int] then Literal(IntConstant(0))
-      else if fieldType =:= TypeRepr.of[Long] then Literal(LongConstant(0L))
-      else if fieldType =:= TypeRepr.of[Double] then Literal(DoubleConstant(0.0))
-      else if fieldType =:= TypeRepr.of[Float] then Literal(FloatConstant(0.0f))
-      else if fieldType =:= TypeRepr.of[Boolean] then Literal(BooleanConstant(false))
-      else fieldType.asType.absolve match
-        case '[fieldType] => '{null.asInstanceOf[fieldType]}.asTerm
+    def zero(fieldType: Type): Term =
+      if fieldType =:= Type[Int] then Term(0)
+      else if fieldType =:= Type[Long] then Term(0L)
+      else if fieldType =:= Type[Double] then Term(0.0)
+      else if fieldType =:= Type[Float] then Term(0.0f)
+      else if fieldType =:= Type[Boolean] then Term(false)
+      else fieldType.absolve match
+        case '[fieldType] => '{null.asInstanceOf[fieldType]}
 
+    // The reader, the foci and the tactic are capabilities, and the arrays are frozen: none is
+    // a `Term`'s topic, so each stays an `Expr`.
     def body
       ( reader:    Expr[Json.Reader],
         foci:      Expr[Foci[Json.Focus]],
@@ -1248,68 +1139,58 @@ object internal:
         // bounds by construction; a branded read cannot cross the quote boundary (a spliced
         // frozen array would need a `val` whose reach capture the shared read cannot take).
         keys:      Expr[Array[String]^{}],
-        table:     Expr[Json.KeyTable],
+        table:     Term of Json.KeyTable,
         instances: Expr[Array[Json.Field | Null]^{}],
         fallbacks: Expr[Array[Any]^{}] )
-    :   Expr[value] =
-
-      val owner = Symbol.spliceOwner
+    :   Term of value =
 
       // A field's two mutable locals in the generated reader: its value, and whether its key
-      // arrived.
-      case class Local(field: Field, slot: Symbol, seen: Symbol)
+      // arrived. Each is its definition and, by `ref`, a reference to it.
+      case class Local(field: Field, slot: Definition.Val, seen: Definition.Val)
 
       val locals: List[Local] = fields.map: field =>
-        val slot =
-          Symbol.newVal
-            ( owner, "slot"+field.index, field.fieldType, Flags.Mutable, Symbol.noSymbol )
+        Local
+          ( field,
+            Definition.Var(("slot"+field.index).tt, field.fieldType, zero(field.fieldType)),
+            Definition.Var(("seen"+field.index).tt, Type[Boolean], Term(false)) )
 
-        val seen =
-          Symbol.newVal
-            ( owner, "seen"+field.index, TypeRepr.of[Boolean], Flags.Mutable, Symbol.noSymbol )
-
-        Local(field, slot, seen)
-
-      val cursor = Symbol.newVal(owner, "index", TypeRepr.of[Int], Flags.Mutable, Symbol.noSymbol)
-
-      val slotDefs = locals.map: local => ValDef(local.slot, Some(zero(local.field.fieldType)))
-
-      val seenDefs = locals.map: local => ValDef(local.seen, Some(Literal(BooleanConstant(false))))
+      val unit: Term = '{()}
 
       // One switch arm per field: read the value (with focus bookkeeping),
       // assign it and mark it seen.
-      val arms = locals.map: local =>
-        val index = local.field.index
+      val arms: List[Term.Case] = locals.map: local =>
+        val index: Term of Int = Term(local.field.index)
 
-        val read: Term = local.field.fieldType.asType.absolve match
+        val read: Term = local.field.fieldType.absolve match
           case '[fieldType] =>
-            val raw: Expr[fieldType] = local.field.kind match
-              case IntK     => '{$reader.long().toInt}.asExprOf[fieldType]
-              case LongK    => '{$reader.long()}.asExprOf[fieldType]
-              case DoubleK  => '{$reader.double()}.asExprOf[fieldType]
-              case FloatK   => '{$reader.double().toFloat}.asExprOf[fieldType]
-              case BooleanK => '{$reader.boolean()}.asExprOf[fieldType]
-              case TextK    => '{$reader.string()}.asExprOf[fieldType]
-              case StringK  => '{$reader.string().s}.asExprOf[fieldType]
+            val raw: Term = local.field.kind match
+              case IntK     => '{$reader.long().toInt}
+              case LongK    => '{$reader.long()}
+              case DoubleK  => '{$reader.double()}
+              case FloatK   => '{$reader.double().toFloat}
+              case BooleanK => '{$reader.boolean()}
+              case TextK    => '{$reader.string()}
+              case StringK  => '{$reader.string().s}
 
               case InstanceK =>
                 ' {
-                    $instances.readUnchecked(${Expr(index)}).asInstanceOf[fieldType is Json.Field]
+                    $instances.readUnchecked($index).asInstanceOf[fieldType is Json.Field]
                     . parse($reader)
                   }
 
-            '{Json.Parsable.focusing($foci, $keys.readUnchecked(${Expr(index)}).tt)($raw)}.asTerm
+            val typed = raw.narrow[fieldType]
+            '{Json.Parsable.focusing($foci, $keys.readUnchecked($index).tt)($typed)}
 
         val rhs =
-          Block
-            ( scala.collection.immutable.List
-                ( Assign(Ref(local.slot), read),
-                  Assign(Ref(local.seen), Literal(BooleanConstant(true))) ),
-              Literal(UnitConstant()) )
+          Term.Block
+            ( List[Statement]
+                ( Term.Assign(local.slot.ref, read), Term.Assign(local.seen.ref, Term(true)) ),
+              unit )
 
-        CaseDef(Literal(IntConstant(index)), None, rhs)
+        Term.Case(Pattern.Value(index), rhs)
 
-      val fallthrough = CaseDef(Wildcard(), None, '{$reader.skipValue()}.asTerm)
+      val fallthrough = Term.Case(Pattern.Wildcard(), '{$reader.skipValue()})
+      val cases: List[Term.Case] = (List.iterator(arms) ++ scala.Iterator(fallthrough)).to(List)
 
       // The key loop. With literal keys, each step scans the key in place
       // and compares its packed words against the field names as immediate
@@ -1317,98 +1198,94 @@ object internal:
       // general step resolves the key through the table.
       val loop: List[Statement] =
         if literalKeys then
-          val owner2 = owner
+          val run = Definition.Var(t"run", Type[Boolean], Term(true))
+          val word = Definition.Val(t"word", Type[Long], '{$reader.keyWord()})
+          val high = Definition.Val(t"high", Type[Long], '{$reader.keyWordHigh})
+          val wordRef = word.ref.narrow[Long]
+          val highRef = high.ref.narrow[Long]
 
-          val run = Symbol.newVal(owner2, "run", TypeRepr.of[Boolean], Flags.Mutable,
-            Symbol.noSymbol)
+          // `PerfectHash` takes and gives `Expr`s.
+          val unknown: Expr[Int] = '{Json.KeyTable.Unknown}
 
-          val word = Symbol.newVal(owner2, "word", TypeRepr.of[Long], Flags.EmptyFlags,
-            Symbol.noSymbol)
-
-          val high = Symbol.newVal(owner2, "high", TypeRepr.of[Long], Flags.EmptyFlags,
-            Symbol.noSymbol)
-
-          val found = Symbol.newVal(owner2, "found", TypeRepr.of[Int], Flags.EmptyFlags,
-            Symbol.noSymbol)
-
-          val wordRef = Ref(word).asExprOf[Long]
-          val highRef = Ref(high).asExprOf[Long]
-
-          def chain(remaining: List[Field]): Term = remaining.absolve match
-            case Nil => '{Json.KeyTable.Unknown}.asTerm
-
+          def chain(remaining: List[Field]): Term = remaining match
             case field :: rest => field.packed match
               case None => chain(rest)
 
-              case Some((low, highWord)) =>
-                If
-                  ( '{$wordRef == ${Expr(low)} && $highRef == ${Expr(highWord)}}.asTerm,
-                    Literal(IntConstant(field.index)),
-                    chain(rest) )
+              case Some((lowWord, highWord)) =>
+                val low: Term of Long = Term(lowWord)
+                val high: Term of Long = Term(highWord)
+
+                Term.If
+                  ( '{$wordRef == $low && $highRef == $high}, Term(field.index), chain(rest) )
+
+            case _ =>
+              unknown
 
           // With enough fields, the chain gives way to a perfect hash of their packed names,
           // found here and spliced as arithmetic on the key's two words: the slot it computes
           // selects one field, and one comparison confirms that the key is that field's name.
           def literals(remaining: List[Field]): scala.collection.immutable.List[(Int, Long, Long)] =
-            remaining.absolve match
-              case Nil => scala.collection.immutable.Nil
-
+            remaining match
               case field :: rest => field.packed match
                 case None                   => literals(rest)
                 case Some((low, highWord))  => (field.index, low, highWord) :: literals(rest)
 
-          val hashed: Expr[Int] | Null =
-            PerfectHash.dispatch(literals(fields), wordRef, highRef, '{Json.KeyTable.Unknown})
+              case _ =>
+                scala.collection.immutable.Nil
 
-          val dispatch: Term = if hashed == null then chain(fields) else hashed.asTerm
+          val hashed: Expr[Int] | Null =
+            PerfectHash.dispatch(literals(fields), wordRef.expr, highRef.expr, unknown)
+
+          val dispatch: Term = if hashed == null then chain(fields) else hashed.nn.term
 
           val resolve: Term =
-            If
-              ( '{$wordRef == Json.Reader.KeyOpaque}.asTerm,
-                '{$reader.keyIndex($table)}.asTerm,
-                Block
-                  ( scala.collection.immutable.List
-                      ( ValDef(high, Some('{$reader.keyWordHigh}.asTerm)) ),
-                    dispatch ) )
+            Term.If
+              ( '{$wordRef == Json.Reader.KeyOpaque},
+                '{$reader.keyIndex($table)},
+                Term.Block(List[Statement](high), dispatch) )
+
+          val found = Definition.Val(t"found", Type[Int], resolve)
+          val foundRef = found.ref.narrow[Int]
 
           val step: Term =
-            Block
-              ( scala.collection.immutable.List(ValDef(word, Some('{$reader.keyWord()}.asTerm))),
-                If
-                  ( '{$wordRef == Json.Reader.KeyEnd}.asTerm,
-                    Assign(Ref(run), Literal(BooleanConstant(false))),
-                    Block
-                      ( scala.collection.immutable.List(ValDef(found, Some(resolve))),
-                        If
-                          ( '{${Ref(found).asExprOf[Int]} == Json.KeyTable.End}.asTerm,
-                            Assign(Ref(run), Literal(BooleanConstant(false))),
-                            Match(Ref(found), armsFor(arms, fallthrough)) ) ) ) )
+            Term.Block
+              ( List[Statement](word),
+                Term.If
+                  ( '{$wordRef == Json.Reader.KeyEnd},
+                    Term.Assign(run.ref, Term(false)),
+                    Term.Block
+                      ( List[Statement](found),
+                        Term.If
+                          ( '{$foundRef == Json.KeyTable.End},
+                            Term.Assign(run.ref, Term(false)),
+                            Term.Match(found.ref, cases) ) ) ) )
 
-          List
-            ( ValDef(run, Some(Literal(BooleanConstant(true)))),
-              While(Ref(run), step) )
+          List[Statement](run, Term.While(run.ref, step))
         else
-          val next: Term = '{$reader.keyIndex($table)}.asTerm
-          val dispatch = Match(Ref(cursor), armsFor(arms, fallthrough))
+          val next: Term = '{$reader.keyIndex($table)}
+          val cursor = Definition.Var(t"index", Type[Int], next)
+          val cursorRef = cursor.ref.narrow[Int]
 
-          List
-            ( ValDef(cursor, Some(next)),
-              While
-                ( '{${Ref(cursor).asExprOf[Int]} != Json.KeyTable.End}.asTerm,
-                  Block(scala.collection.immutable.List(dispatch), Assign(Ref(cursor), next)) ) )
+          List[Statement]
+            ( cursor,
+              Term.While
+                ( '{$cursorRef != Json.KeyTable.End},
+                  Term.Block
+                    ( List[Statement](Term.Match(cursor.ref, cases)),
+                      Term.Assign(cursor.ref, next) ) ) )
 
       // Fields whose keys never arrived: the declared default, else the
       // field's absent value (`Unset`/`None` for optional shapes, an
       // `Absent` error otherwise).
-      val absents: List[Term] = locals.map: local =>
-        val index = local.field.index
+      val absents: List[Statement] = locals.map[Statement]: local =>
+        val index: Term of Int = Term(local.field.index)
 
-        local.field.fieldType.asType.absolve match
+        local.field.fieldType.absolve match
           case '[fieldType] =>
-            val onAbsent: Expr[fieldType] = local.field.kind match
+            val onAbsent: Term of fieldType = local.field.kind match
               case InstanceK =>
                 ' {
-                    $instances.readUnchecked(${Expr(index)}).asInstanceOf[fieldType is Json.Field]
+                    $instances.readUnchecked($index).asInstanceOf[fieldType is Json.Field]
                     . absent()(using $tactic)
                   }
 
@@ -1417,55 +1294,34 @@ object internal:
             val resolve: Term =
               ' {
                   val declared =
-                    $fallbacks.readUnchecked(${Expr(index)}).asInstanceOf[Optional[fieldType]]
+                    $fallbacks.readUnchecked($index).asInstanceOf[Optional[fieldType]]
 
                   if !declared.absent then declared.asInstanceOf[fieldType]
                   else
-                    Json.Parsable.focusing($foci, $keys.readUnchecked(${Expr(index)}).tt)
+                    Json.Parsable.focusing($foci, $keys.readUnchecked($index).tt)
                       ( $onAbsent )
                 }
 
-              . asTerm
+            val seen = local.seen.ref.narrow[Boolean]
+            Term.If('{!$seen}, Term.Assign(local.slot.ref, resolve), unit)
 
-            If
-              ( '{!${Ref(local.seen).asExprOf[Boolean]}}.asTerm,
-                Assign(Ref(local.slot), resolve),
-                Literal(UnitConstant()) )
+      val open: Term = '{$reader.openObject()}
 
-      val construct: Term =
-        val typeArguments = tpe match
-          case AppliedType(_, arguments) => arguments
-          // `AppliedType`'s arguments are a stdlib list.
-          case _                         => Nil.stdlib
+      val statements: scala.Iterator[Statement] =
+        scala.Iterator(open) ++ List.iterator(locals).map(_.slot) ++
+          List.iterator(locals).map(_.seen) ++ List.iterator(loop) ++ List.iterator(absents)
 
-        val newTerm = Select(New(Inferred(tpe)), ctor)
+      Term.Block(statements.to(List), Term.construct(tpe, locals.map[Term](_.slot.ref)*)).narrow[value]
 
-        val applied =
-          if typeArguments.isEmpty then newTerm
-          else TypeApply(newTerm, typeArguments.map { argument => Inferred(argument) })
-
-        // `Apply` takes a stdlib list of argument terms.
-        Apply(applied, locals.map { local => Ref(local.slot) }.stdlib)
-
-      Block
-        // The element types differ (`ValDef` and `Statement`), and `Concatenable` is invariant
-        // where `:::` widened, so the concatenation happens on the stdlib side.
-        ( ('{$reader.openObject()}.asTerm ::
-          (slotDefs.stdlib ::: seenDefs.stdlib ::: loop.stdlib ::: absents.stdlib).to(List))
-          . stdlib,
-          construct )
-
-      . asExprOf[value]
-
-    def summonOrAbort[required: Type](role: String): Expr[required] =
-      Expr.summon[required].getOrElse:
-        report.errorAndAbort(s"staged parsing needs a contextual $role")
+    // The foci and the tactic are capabilities, which are no `Term`'s topic.
+    def summonOrAbort[required: Lucid](role: String): Expr[required] =
+      Expr.summon[required].getOrElse(halt(m"staged parsing needs a contextual $role"))
 
     val fociExpr = summonOrAbort[Foci[Json.Focus]]("Foci[Json.Focus]")
     val tacticExpr = summonOrAbort[Tactic[Json.Error]]("Tactic[Json.Error]")
-    val nameExprs = fields.map: field => Expr(field.name)
-    val instanceExprs = fields.map(summonField)
-    val fallbackExprs = fields.map(declaredDefault)
+    val names: List[Term of String] = fields.map[Term of String](field => Term(field.name))
+    val fieldInstances: List[Term of (? <: Json.Field | Null)] = fields.map(summonField)
+    val defaults: List[Term of Any] = fields.map(declaredDefault)
 
     ' {
         // Sealed per the codec-thunk pattern, like the derived instances: the
@@ -1478,14 +1334,13 @@ object internal:
           val tactic: Tactic[Json.Error] = $tacticExpr
 
           val keys: Array[String]^{} =
-            Json.Parsable.wireKeys(Array[String](${Varargs[String](nameExprs.stdlib)}*), $renames)
+            Json.Parsable.wireKeys(Array[String](${Term.varargs[String](names)}*), $renames)
 
           val table: Json.KeyTable = Json.KeyTable(keys)
           lazy val instances: Array[Json.Field | Null]^{} =
-            // `Varargs` takes a stdlib `Seq`.
-            Array[Json.Field | Null](${Varargs[Json.Field | Null](instanceExprs.stdlib)}*)
+            Array[Json.Field | Null](${Term.varargs[Json.Field | Null](fieldInstances)}*)
 
-          lazy val fallbacks: Array[Any]^{} = Array[Any](${Varargs[Any](fallbackExprs.stdlib)}*)
+          lazy val fallbacks: Array[Any]^{} = Array[Any](${Term.varargs[Any](defaults)}*)
 
           new Json.Parsable:
             type Self = value
@@ -1510,81 +1365,95 @@ object internal:
   // tag and an unknown tag raise exactly as `ParsableDerivation.disjunction`
   // does: `Json.Error(Absent)` and wisteria's `Variant.Error`, each through
   // the same deferred `provide` summons the derived engine uses.
-  def stagedSum[value: Type](renames: Expr[Map[Text, Text]])(using Quotes)
-  :   Expr[value is Json.Parsable] =
+  def stagedSum[value: Lucid](renames: Term of Map[Text, Text])(using Quotes)
+  :   Term of (value is Json.Parsable) =
 
-    import quotes.reflect.*
+    val tpe = Type[value].dealias
 
-    val tpe = TypeRepr.of[value].dealias
-
-    val classSymbol = tpe.classSymbol.getOrElse:
-      report.errorAndAbort("staged sum parsing requires a sealed trait or enum")
+    val classSymbol =
+      tpe.classSymbol.or(halt(m"staged sum parsing requires a sealed trait or enum"))
 
     tpe match
-      case AppliedType(_, _) =>
-        report.errorAndAbort
-          ( "staged parsing does not support generic sums; use `Json.Parsable.derived`" )
+      case Type.Applied(_, _*) =>
+        halt(m"staged parsing does not support generic sums; use `Json.Parsable.derived`")
 
       case _ =>
         ()
 
     val children = classSymbol.children
 
-    if children.isEmpty then
-      report.errorAndAbort("staged sum parsing requires at least one variant")
+    if List.size(children) == 0 then halt(m"staged sum parsing requires at least one variant")
 
-    if !children.forall { child => child.isClassDef && child.flags.is(Flags.Case) } then
-      report.errorAndAbort
-        ( "staged sum parsing requires every variant to be a case class; singleton " +
-          "variants use `Json.Parsable.derived`" )
+    // A variant of the sum: its position among the variants, which the generated code carries
+    // as a literal, its name and its type.
+    case class Alternative(index: Int, name: String, tpe: Type)
 
-    val variantTypes: scala.collection.immutable.List[TypeRepr] = children.map(_.typeRef)
-    val variantNames: scala.collection.immutable.List[String] = children.map(_.name)
-    val arity = children.length
+    val alternatives: List[Alternative] = children.indexed.map: (child, ordinal) =>
+      child match
+        case Symbol.Class(variant) if variant.caseClass =>
+          Alternative(ordinal.n0, variant.name.s, variant.tpe)
 
-    def summonVariant(index: Int): Expr[Json.Field] =
-      variantTypes(index).asType.absolve match
+        case _ =>
+          halt:
+            m"""
+              staged sum parsing requires every variant to be a case class; singleton variants
+              use `Json.Parsable.derived`
+            """
+
+    def summonVariant(alternative: Alternative): Term of (? <: Json.Field) =
+      alternative.tpe.absolve match
         case '[variantType] =>
-          Expr.summon[variantType is Json.Field].getOrElse:
-            report.errorAndAbort
-              ( s"no Json.Field instance for variant ${variantNames(index)}: " +
-                variantTypes(index).show )
+          Term.summon[variantType is Json.Field].or:
+            halt:
+              m"""
+                no Json.Field instance for variant ${alternative.name}:
+                ${alternative.tpe.show}
+              """
 
-    val discriminableExpr: Expr[value is Discriminable in Json] =
-      Expr.summon[value is Discriminable in Json].getOrElse:
-        report.errorAndAbort
-          ( "staged sum parsing needs a contextual `Discriminable in Json`, like " +
-            "`jacinta.discriminables.jsonByKindDiscriminable`" )
+    val discriminator: Term of (value is Discriminable in Json) =
+      Term.summon[value is Discriminable in Json].or:
+        halt:
+          m"""
+            staged sum parsing needs a contextual `Discriminable in Json`, like
+            `jacinta.discriminables.jsonByKindDiscriminable`
+          """
 
-    val nameExprs = variantNames.map: name => Expr(name)
-    val variantExprs = List.range(0, arity).map(summonVariant)
+    val names: List[Term of String] =
+      alternatives.map[Term of String](alternative => Term(alternative.name))
+
+    val variantInstances: List[Term of (? <: Json.Field)] = alternatives.map(summonVariant)
 
     // The dispatch chain: one monomorphic comparison per variant, ending in
-    // the derived engine's unknown-variant raise.
+    // the derived engine's unknown-variant raise. The reader is a capability and the arrays
+    // are frozen, so each stays an `Expr`; the chain is one too, since it ends in an abort,
+    // which is a term of no value's type.
     def dispatch
-      ( index:        Int,
+      ( remaining:    List[Alternative],
         reader:       Expr[Json.Reader],
-        wire:         Expr[Text],
-        wireString:   Expr[String],
+        wire:         Term of Text,
+        wireString:   Term of String,
         variants:     Expr[Array[Json.Field]^{}],
         wireVariants: Expr[Array[String]^{}] )
     :   Expr[value] =
 
-      if index == arity then
-        ' {
-            provide[Tactic[Variant.Error]]:
-              abort(Variant.Error[value]($wire))
-          }
-      else
-        variantTypes(index).asType.absolve match
+      remaining match
+        case alternative :: rest => alternative.tpe.absolve match
           case '[type variantType <: value; variantType] =>
+            val index: Term of Int = Term(alternative.index)
+
             ' {
-                if $wireVariants.readUnchecked(${Expr(index)}) == $wireString then
-                  $variants.readUnchecked(${Expr(index)}).asInstanceOf[variantType is Json.Field]
+                if $wireVariants.readUnchecked($index) == $wireString then
+                  $variants.readUnchecked($index).asInstanceOf[variantType is Json.Field]
                   . parse($reader)
                 else
-                  ${dispatch(index + 1, reader, wire, wireString, variants, wireVariants)}
+                  ${dispatch(rest, reader, wire, wireString, variants, wireVariants)}
               }
+
+        case _ =>
+          ' {
+              provide[Tactic[Variant.Error]]:
+                abort(Variant.Error[value]($wire))
+            }
 
     ' {
         // Sealed per the codec-thunk pattern, like the derived instances: the
@@ -1592,15 +1461,14 @@ object internal:
         // array is a single lazy val, so recursive references stay deferred.
         // [quote-wall] generated sum parser in quote captures tactics
         caps.unsafe.unsafeAssumePure[value is Json.Parsable]:
-          val discriminable: value is Discriminable in Json = $discriminableExpr
+          val discriminable: value is Discriminable in Json = $discriminator
           val tagField: Text = Json.Parsable.discriminantField(discriminable)
 
           val wireVariants: Array[String]^{} =
-            Json.Parsable.wireKeys(Array[String](${Varargs[String](nameExprs)}*), $renames)
+            Json.Parsable.wireKeys(Array[String](${Term.varargs[String](names)}*), $renames)
 
           lazy val variants: Array[Json.Field]^{} =
-            // `Varargs` takes a stdlib `Seq`.
-            Array[Json.Field](${Varargs[Json.Field](variantExprs.stdlib)}*)
+            Array[Json.Field](${Term.varargs[Json.Field](variantInstances)}*)
 
           new Json.Parsable:
             type Self = value
@@ -1615,6 +1483,7 @@ object internal:
 
                 $ {
                     dispatch
-                      ( 0, '{reader}, '{wire}, '{wireString}, '{variants}, '{wireVariants} )
+                      ( alternatives, '{reader}, '{wire}, '{wireString}, '{variants},
+                        '{wireVariants} )
                   }
       }
