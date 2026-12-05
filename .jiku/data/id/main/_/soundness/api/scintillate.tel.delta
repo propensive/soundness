@@ -1,18 +1,28 @@
 jiku 2 language
 
+@ 0 7 0 10411a257ce36e320b17ffdf7e4bde1e
++       `SocketServer(port, local, tls)` adalah server HTTP di atas `java.net.ServerSocket`,
++       tidak bergantung pada `httpserver` milik JDK. `port` adalah port yang akan di-bind, atau
++       `0` untuk port bebas yang dipilih sistem; `local` (bawaan `true`) hanya mem-bind
++       `localhost`, dan `false` mem-bind setiap antarmuka; `tls` adalah
++       `Optional[Tls]` yang, bila ada, melayani TLS dan menawarkan `h2`
++       lalu `http/1.1` melalui ALPN, sehingga klien yang berbicara HTTP/2 menegosiasikannya
++       selama handshake. Server ini memerlukan given `WebserverErrorPage`, yang mengubah
++       handler yang melempar eksepsi menjadi respons.
+
 @ 0 4 0 09ee26e28c4b1a660ffc6ecac11f3665
 +       Socket yang mendengarkan memiliki backlog 1024 (kernel membatasinya: 128 pada macOS
 +       bawaan, 4096 pada Linux). Kegagalan di dalam satu koneksi dicatat sebagai
 +       `Httpd.Event.ConnectionFailed` dan terkurung pada koneksi itu; server tetap menerima
 +       koneksi.
 
-@ 0 20 0 0c61c84743e813b21de449739184d56b
+@ 0 20 0 1fc1f85943bb51061febae927e41cf54
 +   entry #port   port yang diberikan saat konstruksi: port yang akan di-bind, atau `0` untuk port bebas mana pun
 +       `Service` yang dikembalikan oleh `#handle` melaporkan port yang benar-benar di-bind,
 +       demikian pula setiap `Http.Connection` yang dilayani, sehingga server yang dibangun
 +       dengan `0` tetap dapat dialamati.
 +   entry #local   apakah hanya `localhost` yang di-bind (`true`, bawaannya) atau setiap antarmuka jaringan
-+   entry #ssl   `SSLContext` untuk melayani TLS, atau `Unset` untuk koneksi tanpa enkripsi
++   entry #tls   `Tls` untuk melayani TLS, atau `Unset` untuk koneksi tanpa enkripsi
 +       Server TLS menawarkan `h2` dan `http/1.1` melalui ALPN; koneksi yang menegosiasikan `h2`
 +       dijalankan oleh mesin HTTP/2, dengan handler yang sama. Jalur TLS selalu menggunakan satu
 +       virtual thread per koneksi, apa pun `Frontend` yang ada dalam cakupan, karena sebuah

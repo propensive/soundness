@@ -80,6 +80,35 @@ jiku 2 language
 @ 0 1 0 0654696a2bacc7d60899b72f5f7097a5
 +         `UnknownMethod` (1), _the method name was not recognised by the dispatcher_; `Failed`
 
+@ 0 27 0 06abfb524adcb3931940ea4fff6a095b
++   entry .servable   bir `Chain[Sse]`'yi akışlı bir `text/event-stream` HTTP yanıtı olarak sunar
++       Örtük kapsamdaki `Chain[Sse] is Servable` given'ı: bir
++       `Chain[Sse]` döndüren bir HTTP işleyicisi, her olayın UTF-8 ile kodlanmış `.encodable` metninden oluşan akan bir gövdeyi
++       `text/event-stream` medya türü altında gönderir ve her olayı zincir onu verdikçe teslim eder.
++   entry .framable   `Text is Framable by Sse` given'ı: olay başına bir çerçeve, boş satırlardan bölünmüş
++       Örtük kapsamdadır; `text.frames[Sse]` her olayın satırlarını, onu sonlandıran boş satır olmadan
++       tek bir `Text` olarak verir; sonlandırıcı boş satırı olmayan son bir olayı da olduğu gibi
++       verir. Başarısız olamaz. Çerçevelerin kodu ardından `.decodable` ile çözülür: `frame.as[Sse]`.
++   entry .decodable   bir olayın `field: value` satırlarını bir `Sse`'ye ayrıştırır; bir `Tactic[Sse.Error]` gerektirir
++       Örtük kapsamdaki `Sse is Decodable in Text` given'ı; bu yüzden `text.as[Sse]` çerçevelenmiş
++       bir olayı okur. Her satır, iki noktadan sonra isteğe bağlı tek bir boşlukla `field: value` biçimindedir;
++       `event` adı ayarlar, her `data` satırı sırayla eklenir, `id` metin olarak tutulur ve
++       `retry` bir `Long` olarak ayrıştırılır. İki nokta içermeyen bir satır `Sse.Error(MalformedField)`,
++       bilinmeyen bir alan adı `Sse.Error(UnknownField)`, sayısal olmayan bir `retry` ise
++       `Sse.Error(BadRetryValue)` bildirir; bir çerçevedeki her hata bildirilir ve herhangi bir hata içeren çerçeve
++       asla yarı doldurulmuş bir olay olarak teslim edilmez.
++   entry .encodable   bir `Sse`'yi aktarım metni olarak görüntüler: `event:`, `data:`, `id:` ve `retry:` satırları, ardından boş bir satır
++       Örtük kapsamdaki `Sse is Encodable in Text` given'ı: `sse.encode` şunlardan oluşur: `event: name`,
++       her veri satırı için bir `data: line`, ayarlandıklarında `id: …` ve `retry: …`; her biri `\n` ile biter ve
++       olayı bitirmek için son bir `\n` gelir. `.servable` sunduğu her olay için bunu yazar.
++   entry .jsonEncodable   bir `Json` belgesinden bir `Sse` oluşturur: verisi boşluksuz JSON olan bir `message` olayı
++       Örtük kapsamdaki `Json is Encodable in Sse` given'ı: bir `Sse` olarak `json.encode`'un
++       olay adı `message`'dır ve belgenin boşluksuz gösteriminden oluşan tek bir veri satırı vardır;
++       `Sse.Source#put(json)`'un sakladığı ve `JsonRpc#stream`'in ürettiği budur.
++   entry .textEncodable   bir `Text`'ten bir `Sse` oluşturur: tek veri satırı metin olan bir `message` olayı
++       Örtük kapsamdaki `Text is Encodable in Sse` given'ı; bu yüzden `Sse.Source#put(t"…")` çalışır.
++   entry .Error   sunucudan gönderilen bir olay geçersizse ya da bir yeniden oynatma kaynağın arabelleğini aşarsa bildirilir: `↯/s.112.5` hatası
+
 @ 0 5 0 097aa670524adbe5116bbd43d79818fe
 +         `Sse.Source(capacity)` son `capacity` olayı bir halkada tutar ve bunların canlı bir
 +         akışını besler. `#put` her olayı sıra numarasıyla `id`'si olarak damgalar;

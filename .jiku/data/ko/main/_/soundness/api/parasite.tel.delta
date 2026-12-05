@@ -76,12 +76,13 @@ jiku 2 language
 +     `Vm.intercept[Fault]`, `Vm.intercept[GarbageCollection]`(`parasite.jvm`에 있음), 그리고 모든
 +     참조에 대한 `value.intercept[Destruction]`입니다.
 
-@ 0 9 0 162d1d79380239811239be9ebf9752e8
+@ 0 10 0 0aefede55c82723f10714028a60cb96e
 + entry .Cancellable   작업을 취소할 수 있는 핸들: `task.cancel()`
-+     `Task`는 본문이 `Relenting`이었을 때만 이것이므로, `async(relent(6*7))`은
-+     `Task[Int] & Cancellable`이고 `async(6*7)`은 `cancel`이 컴파일되지 않는 `Task[Int]`입니다.
-+     `map`, `bind`, `sequence`, `Promise#task`, `Task.sleep`은 각각 취소 지점에서 기다리므로
-+     취소 가능한 작업을 줍니다.
++   detail
++       `Task`는 본문이 `Relenting`이었을 때만 이것이므로, `async(relent(6*7))`은
++       `Task[Int] & Cancellable`이고 `async(6*7)`은 `cancel`이 컴파일되지 않는 `Task[Int]`입니다.
++       `map`, `bind`, `sequence`, `Promise#task`, `Task.sleep`은 각각 취소 지점에서 기다리므로
++       취소 가능한 작업을 줍니다.
 +   entry #cancel   작업을 취소함: 일시 정지하는 곳에서 인터럽트하고, 양보하는 곳에서 멈춤
 +       이미 끝난 작업에는 영향이 없습니다. 호출은 작업의 스트랜드가 끝나기를 기다리므로, 반환될 때
 +       본문의 어떤 부분도 여전히 실행 중이지 않습니다. 이후 그 `await`는 `Async.Error(Cancelled)`를
@@ -92,7 +93,7 @@ jiku 2 language
 +       스코프를 취소합니다. `Findable`이자 `Resultant`이며, 그 `Result` 타입은 스코프가 내놓는
 +       것입니다(루트에서는 `Unit`).
 
-@ 0 27 0 146d5afb3931c90d01c0f2b18b314378
+@ 0 31 0 0142e3b278ac1644073e033ba03889ca
 +   entry #promise   스코프가 완료될 때 그 결과로 확정되는 프로미스
 +   entry #name   스코프의 이름이 있으면 그 이름: `task`의 이름, 루트라면 수퍼바이저의 이름
 +   entry #chain   이 스코프와 각 조상이 생성된 코드 지점들. 가장 안쪽이 먼저
@@ -110,6 +111,10 @@ jiku 2 language
 +       실패하든, 취소되든 반환합니다. 그 사이에 호출한 작업이 취소되면 `InterruptedException`을
 +       던집니다.
 +   entry #ready   스코프가 완료, 실패, 또는 취소되었는지 여부
++   entry #delegate   데몬이 아닌 살아 있는 각 자식에 정책을 적용하고, 데몬 자식은 취소함
++       `monitor.delegate(child => …)`는 `Probate#cleanup`이 완료된 부모가 실행 중인 채로 남긴
++       자식들에 도달하는 방법입니다. 모든 데몬 자식은 취소되고, 람다가 나머지 각 자식의 운명을
++       결정합니다(`probates.awaitProbate`는 기다리고, `probates.cancelProbate`는 취소함).
 +   entry #cancel   스코프와 그 아래의 모든 것을 취소함
 +       `Worker`에서는 스트랜드가 일시 정지하는 곳에서 인터럽트하고, 다음 `relent()`가 멈추도록
 +       취소됨으로 표시한 뒤, 스트랜드가 끝나기를 기다립니다. `Root`에서는 아무것도 하지 않습니다.
@@ -124,7 +129,7 @@ jiku 2 language
 +       사용자는 워커를 직접 생성하지 않고 `async`, `task`, `daemon`으로 생성합니다. 아래 멤버들은
 +       본문이 자신의 워커로 할 수 있는 일과 부모가 자식에게서 관찰할 수 있는 것입니다.
 
-@ 0 45 0 0085f97e03c0f71313dfc97dbb13963a
+@ 0 41 0 10d2181b3200c3f01658a12d49ac19b0
 +   entry #promise   워커가 끝날 때 본문의 결과로 확정되는 프로미스
 +   entry #chain   이 워커의 생성 지점 다음에 조상들의 코드 지점이 이어진 것
 +   entry #evaluate   본문. 워커의 스트랜드에서 워커를 인자로 하여 한 번 실행됨
@@ -134,10 +139,6 @@ jiku 2 language
 +   entry #relentlessness   워커가 시작된 뒤 경과한 밀리초를 `relent()` 호출 횟수로 나눈 값
 +       본문이 얼마나 자주 취소 지점을 내놓는지에 대한 대략적인 지표입니다. relentlessness가 높은
 +       오래 실행되는 본문은 신속하게 취소할 수 없는 본문입니다.
-+   entry #delegate   데몬이 아닌 살아 있는 각 자식에 정책을 적용하고, 데몬 자식은 취소함
-+       `worker.delegate(child => …)`는 `Probate#cleanup`이 완료된 부모가 실행 중인 채로 남긴
-+       자식들에 도달하는 방법입니다. 모든 데몬 자식은 취소되고, 람다가 나머지 각 자식의 운명을
-+       결정합니다(`probates.awaitProbate`는 기다리고, `probates.cancelProbate`는 취소함).
 +   entry #stack   부모들을 거치는 워커의 경로. `supervisor://name@site//name@site` 형태
 +   entry #relent   취소 지점: 즉시 반환하거나, 워커가 취소되었으면 `InterruptedException`을 던짐
 +       `#relentlessness`에 집계됩니다. 워커가 완료되거나 실패한 뒤에 호출되면 패닉합니다. 그때는

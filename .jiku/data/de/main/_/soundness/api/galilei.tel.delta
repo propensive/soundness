@@ -21,10 +21,6 @@ jiku 2 language
 +     eines Clients liefert (die Maske, die seine Anlegevorgänge beachten, und die
 +     Deskriptortabelle, über die seine `/dev/fd/N`-Pfade geöffnet werden).
 
-% 0 1 0 113f6629ea75225a0c3f59d5485dc6ac
-
-% 0 1 0 06621efca3ab375417b6e0a65ed85e3f
-
 @ 0 3 0 05bf334d50fa8d1a0dc7ddc29448f356
 +       - `create[…]`: keine ist erforderlich. `CreateFlag.Parents` und `CreateFlag.Replace`
 +         geben die Absicht an der Aufrufstelle an; eine `CreateParents`-Richtlinie wird ebenfalls
@@ -92,6 +88,29 @@ jiku 2 language
 +       Geltungsbereich ist, wo sie aufgerufen werden: Unter `createParents` legen sie fehlende
 +       Vorfahren ohne `CreateFlag.Parents` an.
 +   entry #apply   führt eine Operation an `path` aus, nachdem ihre fehlenden Vorfahren angelegt wurden oder nicht
+
+@ 0 20 0 0aae37d98c52a8db097535c2b0018c1a
++   entry .whole   ein Handle allein über Endpunkte für ganze Chunks, für eine Quelle, die keine Datei dieses Prozesses ist
++       `Handle.whole(reader, writer)` baut ein Handle aus einer Funktion, die den ganzen Inhalt
++       liefert, und einer, die ihn annimmt, wobei die Streaming-Formen abgeleitet werden. Das
++       ist es, was ein `Fdtable.Descriptor` für den Deskriptor eines Clients liefert, der an
++       einen Daemon übertragen wurde.
++   entry .streamable   ein Handle, das `Read` gewährt, ist `Streamable by Data`, daher funktionieren `read[T]` und `stream` darauf
++       Behält die `Tactic[Truncation.Error]`, unter der es herbeigerufen wird.
++   entry .writable   ein Handle, das `Write` gewährt, ist `Writable by Data`, daher kann ein Stream hineingeschrieben werden
++       Behält das `Emit[Truncation.Error]`, unter dem es herbeigerufen wird.
++   entry .sink   ein Handle, das `Write` gewährt, ist eine `Sink by Data over Credit`
++   entry .stream   `handle.stream`: der ganze Inhalt als `Chain[Data]`, auf einem Handle, das `Read` gewährt
++   entry #read   `handle.read[T]`: der Inhalt als `T` dekodiert, auf einem Handle, das `Read` gewährt
++       Über jedes `Chain[Data] is Readable to T` — `Data`, `Text` oder den Reader eines Formats —
++       unter einer `Tactic[Truncation.Error]`.
++   entry .write   `handle.write(source)`: schreibt alles, was `Streamable by Data` ist, auf einem Handle, das `Write` gewährt
++       Eine `Chain[Data]`, einen `Text`, ein `Data` oder einen Stream; in die Intake des
++       Handles gepumpt unter einem `Emit[Truncation.Error]`.
++   entry #reader   der ganze Inhalt als `Chain[Data]`
++   entry #writer   schreibt eine `Chain[Data]` als Inhalt
++   entry #source   der Inhalt als `Stream[Data] over Credit`, bedient aus den Puffern des Backends
++   entry #intake   eine `Intake[Data] over Credit`, die in die Datei schreibt
 
 @ 0 8 0 13276af35555abb513735c287fb8d8c8
 +         Die Instanz für `create[Directory]`. Ihre Berechtigungen sind `Read & Write` und ihr

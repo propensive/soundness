@@ -1,5 +1,13 @@
 jiku 2 language
 
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 0 1 0 05379442125b483c0fa7601737add2cc
+
+% 0 1 0 1a82204ed41198b91341c73d04ab4cab
+
+% 0 1 0 0c307d37df29fda2054567fcf40c982e
+
 @ 0 2 0 06c1651eddc4acc1030c4a2f9bb2f0dd
 + Nonce yang tidak dikenali otoritas bukanlah galat. Permintaan itu ditandatangani ulang dengan
 + nonce yang baru.

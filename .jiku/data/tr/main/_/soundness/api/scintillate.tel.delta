@@ -1,11 +1,20 @@
 jiku 2 language
 
-@ 0 20 0 0c61c84743e813b21de449739184d56b
+@ 0 7 0 10411a257ce36e320b17ffdf7e4bde1e
++       `SocketServer(port, local, tls)`, JDK'nın `httpserver`'ından bağımsız, bir
++       `java.net.ServerSocket` üzerinden bir HTTP sunucusudur. `port` bağlanacak bağlantı noktası ya da sistemin seçtiği
++       boş bir bağlantı noktası için `0`'dır; `local` (varsayılan `true`) yalnızca `localhost`'u bağlar, `false` ise
++       her arayüzü bağlar; `tls` bir `Optional[Tls]`'tir; mevcut olduğunda
++       TLS sunar ve ALPN ile önce `h2` sonra `http/1.1` önerir, böylece HTTP/2 konuşan bir istemci
++       el sıkışma sırasında onu müzakere eder. İstisna fırlatan bir işleyiciyi bir yanıta dönüştüren
++       bir `WebserverErrorPage` given'ı gerektirir.
+
+@ 0 20 0 1fc1f85943bb51061febae927e41cf54
 +   entry #port   oluşturma sırasında verilen bağlantı noktası: bağlanacak olan ya da herhangi bir boş bağlantı noktası için `0`
 +       `#handle`'ın döndürdüğü `Service`, sunulan her `Http.Connection` gibi gerçekte bağlanan
 +       bağlantı noktasını bildirir, böylece `0` ile kurulan bir sunucu yine de adreslenebilir.
 +   entry #local   yalnızca `localhost`'un mu (`true`, varsayılan) yoksa her arayüzün mü bağlandığı
-+   entry #ssl   TLS sunmak için kullanılan `SSLContext` ya da şifresiz metin için `Unset`
++   entry #tls   TLS sunmak için kullanılan `Tls` ya da şifresiz metin için `Unset`
 +       Bir TLS sunucusu ALPN ile `h2` ve `http/1.1` önerir; `h2` müzakere eden bir bağlantı
 +       aynı işleyiciyle HTTP/2 motoru tarafından yürütülür. TLS yolu, kapsamda hangi `Frontend`
 +       olursa olsun her zaman bağlantı başına bir sanal iş parçacığı kullanır, çünkü bir `SSLSocket`

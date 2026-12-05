@@ -1,5 +1,8 @@
 jiku 2 language
 
+@ 0 1 0 116504c699c7cdf81e6527e42ac1203d
++ info   bir ağın tanımlayıcıları — ana bilgisayar adı, IP adresi, URL, e-posta adresi, port, MAC adresi ve DNS adı — türlü değerler olarak
+
 @ 0 11 0 0a70428ef42763e516e6a417d0cbf6a6
 +       `MacAddress`, `EmailAddress`, `Tcp`, `Udp` ve `Quic` ile `Port`, `Endpoint` ve
 +       `on` genişletmesi, `NetworkInterface`, `Internet`/`Online` ve `internetAccess` paketi
@@ -121,3 +124,21 @@ jiku 2 language
 +       kaynak eksikse IANA'dan getirilerek) istenen taşıma için arar.
 +   entry .ip   `ip"…"`'nin ardındaki makro
 +   entry .mac   `mac"…"`'nin ardındaki makro
+
+@ 0 8 0 18259b673d1e8d1f1f970e4988c459cb
++       Doğrudan kullanım için değildir. `refined` makrodur: sabit değeri derleme zamanında
++       yer tutucu yerine koymalarla denetler ve gerçek değerlerle bir çalışma zamanı ayrıştırmasını, sabit değerin adlandırdığı
++       şemaya göre türlendirilmiş olarak ekler. `Runtime`, eklenen kodun çağırdığı metotları
++       içerir; `UrlInterpolatorError` ise yerine konan bir değer URL'yi geçersiz kıldığında
++       bunların fırlattığı şeydir.
++   entry .UrlInterpolatorError   bir çalışma zamanı yerine koyması URL'yi geçersiz kıldığında fırlatılır
++     entry #detail   ileti
++   entry .Runtime   bir `url"…"` sabit değerinin kodunun, yerine konan her değer için çağırdıkları
+
+@ 0 6 0 05047707952014c6013c109e306404ff
++         Doğrudan kullanım için değildir: `url"…"`'nin eklenen kodunun çağırdığı metotlar.
++     entry .text   yerine konan bir `Url.Fragment`'in metni
++     entry .host   yerine konan metni bir `Host` olarak okur
++     entry .ipv6   yerine konan metni bir IPv6 `Host`'u olarak okur
++     entry .port   yerine konan bir `Url.Fragment`'i ya da metnini bir port olarak okur
++   entry .refined   `url"…"`'nin ardındaki makro

@@ -15,6 +15,9 @@ jiku 2 release
 @ 0 1 0 1f2695a08e061eae08586f895c97dbc3
 +       operations do not need one, but honor one which is in scope where they are called:
 
+@ 0 1 0 161e29451b1e4eb117fae2de81c70027
++   entry #read   `handle.read[T]`: the content decoded as `T`, on a handle granting `Read`
+
 @ 0 1 0 014f8a073b58f99c11a165918eb45856
 +     entry #make   creates the directory, honoring `Parents` and `Replace` and the `Umask`
 

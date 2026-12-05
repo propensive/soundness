@@ -8,5 +8,17 @@ jiku 2 language
 +     dolayısıyla yükseltmeden sonraki ilk başlatma her gereksinimi yeniden indirir ve eski dizin
 +     silinebilir.
 
+@ 0 10 0 017d15d877dafc3a18c4c9f8ed5464e9
++         `Repackager.repackage` ve `Repackager.partition` tarafından bildirilir: manifest yok,
++         `Main-Class` yok, META-INF/burdock.deps kaynağı yok, bir bağımlılık ne yayımlanmış ne de
++         önbellekte, ya da bir dosya sistemi, akış, arşiv veya eşzamanlılık hatası.
++     entry #detail   neyin ters gittiği
++   entry .BurdockMain   `Burdock-Main` manifest özniteliği: uygulamanın kendi giriş noktası
++   entry .BurdockRequire   `Burdock-Require` manifest özniteliği: dışsallaştırılmış bağımlılıklar
++   entry .BurdockVerbosity   `Burdock-Verbosity` manifest özniteliği: önyükleyicinin ne kadar çıktı verdiği
++       `silent`, `error` (varsayılan), `info` ya da `debug` değerlerinden biri; yeniden paketleyici
++       `silent` yazar. Başka herhangi bir değer başlatmayı 2 durum koduyla durdurur.
++   entry .burdockRequire   `Burdock-Require`'ı boşlukla ayrılmış `<sha256>:<url>` öğeleri olarak yazar
+
 @ 0 1 0 05851bcbf31da1f210a6d48df75abe0d
 + entry .ProgressBar   yeniden paketleyicinin ilerleme çubuğu: kor renklerinde kırk hücrelik bir gösterge

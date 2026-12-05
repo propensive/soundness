@@ -8,19 +8,6 @@ jiku 2 language
 +     anuluje wszystko, co znajduje się pod nim. Struktura programu współbieżnego jest więc
 +     widoczna w jego zagnieżdżeniu.
 
-@ 0 11 0 0531e22a1a8f62b40ecb8fbbcabd992b
-+     Dwa wybory dokonuje się przez import givena po nazwie, a `import soundness.*` nie dokonuje
-+     żadnego z nich za użytkownika, ponieważ `import pkg.*` nigdy nie importuje givenów.
-+     **Model wątkowy** to `Threading` z obiektu `threads`: `virtualThreads` uruchamia każde
-+     zadanie na wirtualnym wątku JVM, `platformThreads` na wątku platformowym,
-+     `adaptiveThreads` na tym, który ma JVM, `pooledThreads` na wielokrotnie używanych wątkach
-+     nośnych dla drobnoziarnistego fan-outu, a `javascriptThreads` zachłannie na jednym paśmie
-+     dla pętli zdarzeń. **Postępowanie spadkowe**, z pakietu `probates`, rozstrzyga los
-+     dziecka, które nadal działa, gdy ciało jego rodzica się kończy: `awaitProbate` czeka na
-+     nie, `cancelProbate` je anuluje, a `panicProbate` wywołuje panikę. Każde zawieszenie
-+     wymaga też w zasięgu `Tactic[Async.Error]`, którą dostarcza `strategies.throwUnsafely` lub
-+     blok `safely`.
-
 @ 0 8 0 0d3e0010cfb10ff4010b474fc68553aa
 +     **Anulowanie** jest kooperacyjne. `task.cancel()` przerywa zadanie tam, gdzie *pauzuje* –
 +     w `snooze`, `await`, `attend` – i zatrzymuje je tam, gdzie *ustępuje*: w wywołaniu
@@ -36,18 +23,6 @@ jiku 2 language
 +       rozstrzyga los każdego zadania uruchomionego bezpośrednio pod nim, które nadal działa, a
 +       każdy taki demon zostaje anulowany: żadne zadanie nie przeżywa bloku.
 
-@ 0 4 0 13a304f11e77a44317e11dcdbd933d05
-+       Wymaga `Threading` (importowanego po nazwie z `threads`), `Probate` (z `probates`) i
-+       `Codepoint`, a jego wynikiem jest `Tactic[Async.Error] ?=> result`, więc tam, gdzie jest
-+       wywoływany, w zasięgu musi być `Tactic[Async.Error]`, którą dostarcza
-+       `strategies.throwUnsafely` lub blok `safely`.
-
-@ 2 4 0 0b49344b271fdfcd0b3c97c6e5b533ee
-+       Typ uchwytu podąża za typem ciała. Ciało, które jest `Relenting[result]` – jego ostatnim
-+       wyrażeniem jest `relent(value)`, `relent()` lub `snooze` – daje
-+       `Task[result] & Cancellable`. Każde inne ciało daje `Task` o własnym typie ciała, bez
-+       `cancel`. Wyboru dokonuje instancja `Spawnable` dla typu ciała.
-
 @ 0 8 0 1c7ea6d7088fc59d1f489a6dfcb6cf95
 + entry .relent   punkt anulowania w ciele, które w inny sposób nie pauzuje
 +     `relent()` nic nie robi, dopóki zadanie działa normalnie; jeśli zadanie zostało
@@ -57,17 +32,6 @@ jiku 2 language
 +     go, zwykle raz na iterację; ciało, które ani nie ustępuje, ani nie pauzuje, nie może
 +     zostać anulowane i działa do końca. Wymaga w zasięgu `Worker`, więc można go wywołać
 +     tylko wewnątrz ciała zadania, i jest też wliczane do `Worker#relentlessness`.
-
-@ 2 3 0 1085ec1abcd2c7f71f70dc14491de5bf
-+     Jego wynikiem jest `Relenting[Unit]`, które jest też `Unit`. `relent(value)` robi to
-+     samo, a potem zwraca `value` jako `Relenting`. Zadanie, którego ciało kończy się jednym
-+     z nich, jest `Cancellable`.
-
-% 1 1 0 155e4c7382e7219c139d8c3b431876fc
-
-% 0 1 0 10a6454bce7daecd0360304f519f5116
-
-% 0 3 0 0ae91147ad5b55b41971697b3c4733fd
 
 @ 0 10 0 080ad268f9f729a71c4c06dff3a456ba
 + entry .snooze   pauzuje na określony czas lub do danej chwili, budząc się natychmiast po anulowaniu
@@ -88,10 +52,6 @@ jiku 2 language
 +     tak by nie skróciło ono następnego parkowania. Stan anulowania zadania się utrzymuje,
 +     więc nadal zatrzymuje się ono przy następnym `snooze` lub `relent()`. Argumentem jest
 +     dowolne `Schedulable`, jak w `snooze`, i wymaga w zasięgu `Monitor`.
-
-% 1 1 0 039c9989a016fb8415faf7cac209c85f
-
-% 2 1 0 12d843992f6abd4b1afd843863a49eee
 
 @ 0 6 0 0b9a7f58ec5be3b50c2b13193b06cc16
 + entry .concurrent   wymusza każdą komórkę `Chain` w osobnym zadaniu, aby blokujące źródło nie blokowało konsumenta
@@ -121,41 +81,18 @@ jiku 2 language
 +     `Vm.intercept[GarbageCollection]` (w `parasite.jvm`) i `value.intercept[Destruction]`
 +     dla dowolnego odwołania.
 
-@ 0 8 0 0539667c4e3c77fa00fd11ecf6262bb4
+@ 0 9 0 0d7fcc572655f59a0485a5c16032b82d
 + entry .Cancellable   uchwyt, przez który można anulować pracę: `task.cancel()`
-+     `Task` jest nim tylko wtedy, gdy jego ciało było `Relenting`, więc `async(relent(6*7))` to
-+     `Task[Int] & Cancellable`, a `async(6*7)` to `Task[Int]`, na którym `cancel` się nie
-+     kompiluje. `map`, `bind`, `sequence`, `Promise#task` i `Task.sleep` dają zadania, które
-+     można anulować, ponieważ każde z nich czeka w punkcie anulowania.
++   detail
++       `Task` jest nim tylko wtedy, gdy jego ciało było `Relenting`, więc `async(relent(6*7))` to
++       `Task[Int] & Cancellable`, a `async(6*7)` to `Task[Int]`, na którym `cancel` się nie
++       kompiluje. `map`, `bind`, `sequence`, `Promise#task` i `Task.sleep` dają zadania, które
++       można anulować, ponieważ każde z nich czeka w punkcie anulowania.
 +   entry #cancel   anuluje zadanie: przerywa je tam, gdzie pauzuje, zatrzymuje tam, gdzie ustępuje
 +       Zadanie, które się zakończyło, pozostaje nienaruszone. Wywołanie czeka na zakończenie
 +       pasma zadania, więc po powrocie nic z ciała już nie działa; jego `await` zgłasza wtedy
 
-% 0 1 0 0c76796821c45ebd162c8c28d24964c3
-
-@ 0 6 0 1acd458adefabc931fa52b0759f4eadd
-+ entry .Relenting   wartość, która przeszła przez punkt anulowania
-+     Typ nieprzezroczysty, `Relenting[+result] <: result`. Nic poza `parasite` nie może
-+     utworzyć go ze zwykłej wartości: jego źródłami są `relent()` i `snooze`, które dają
-+     `Relenting[Unit]`, oraz `relent(value)`, które daje `Relenting` swojego argumentu.
-+     Ciało zadania tego typu tworzy zadanie `Cancellable`, więc ten, kto chce anulować zadanie,
-+     musi zdecydować, gdzie jego ciało miałoby się zatrzymać.
-
-@ 0 4 0 168c0e02ade969250f3d0c52ebd4223f
-+     Dowodzi niewiele: ciało, które przez godzinę wykonuje pętlę, a potem raz ustępuje, jest
-+     `Relenting`. Długo działające ciało nadal potrzebuje `relent()` wewnątrz swojej pętli.
-+     `Relenting[result]` jest `result`, więc `snooze` i `relent()` pozostają użyteczne
-+     wszędzie tam, gdzie wymagany jest `Unit`.
-
-@ 0 4 0 1001253e12c478ba1bb6a5be3ca9e584
-+ entry .Spawnable   rozstrzyga typ uchwytu zadania na podstawie typu jego ciała: `body is Spawnable`
-+     `async`, `task` i `transfer` przyjmują jedną dla typu swojego ciała. Dla
-+     `Relenting[result]` ma ona `Result = result` i `Mark = Cancellable`; dla każdego innego
-+     typu ma `Result` równe temu typowi i `Mark = Any`. Uchwyt to
-
-% 0 1 0 1d627bc247e069ea059891663c606ba6
-
-@ 0 27 0 146d5afb3931c90d01c0f2b18b314378
+@ 0 31 0 0142e3b278ac1644073e033ba03889ca
 +   entry #promise   obietnica rozstrzygana wynikiem zasięgu po jego zakończeniu
 +   entry #name   nazwa zasięgu, jeśli ją ma: nazwa `task` albo, dla korzenia, nazwa nadzorcy
 +   entry #chain   punkty kodu, w których uruchomiono ten zasięg i każdego z jego przodków, od najbardziej wewnętrznego
@@ -175,6 +112,11 @@ jiku 2 language
 +       się zakończy, zakończy porażką lub zostanie anulowany. Rzuca `InterruptedException`,
 +       jeśli wywołujące zadanie zostanie w międzyczasie anulowane.
 +   entry #ready   czy zasięg się zakończył, zakończył porażką lub został anulowany
++   entry #delegate   stosuje politykę do każdego żywego dziecka niebędącego demonem, anulując dzieci-demony
++       `monitor.delegate(child => …)` to sposób, w jaki `Probate#cleanup` sięga do dzieci, które
++       zakończony rodzic pozostawił działające: każde dziecko-demon jest anulowane, a lambda
++       rozstrzyga los każdego innego (`probates.awaitProbate` czeka na nie,
++       `probates.cancelProbate` je anuluje).
 +   entry #cancel   anuluje zasięg i wszystko pod nim
 +       Dla `Worker` przerywa jego pasmo tam, gdzie pauzuje, oznacza je jako anulowane, tak by
 +       następne `relent()` je zatrzymało, i czeka na koniec pasma; dla `Root` nic nie robi.
@@ -186,7 +128,7 @@ jiku 2 language
 +       Metoda stojąca za `snooze` z poziomu pakietu; `Worker` nadpisuje ją, by natychmiast
 +       rzucić `InterruptedException`, jeśli zadanie jest anulowane, przed pauzą lub po niej.
 
-@ 0 33 0 0264e6504e9064ec0cb98547d3aabfd1
+@ 0 29 0 0a6243a22c19abda09151169592accc3
 +   entry #promise   obietnica rozstrzygana wynikiem ciała, gdy worker się kończy
 +   entry #chain   miejsce uruchomienia tego workera, a po nim punkty kodu jego przodków
 +   entry #evaluate   ciało, uruchamiane raz na paśmie workera z workerem jako argumentem
@@ -196,11 +138,6 @@ jiku 2 language
 +   entry #relentlessness   milisekundy, które upłynęły od startu workera, podzielone przez liczbę wywołań `relent()`
 +       Przybliżony wskaźnik tego, jak często ciało udostępnia punkt anulowania: długo działające
 +       ciało o wysokiej wartości to takie, którego nie da się szybko anulować.
-+   entry #delegate   stosuje politykę do każdego żywego dziecka niebędącego demonem, anulując dzieci-demony
-+       `worker.delegate(child => …)` to sposób, w jaki `Probate#cleanup` sięga do dzieci, które
-+       zakończony rodzic pozostawił działające: każde dziecko-demon jest anulowane, a lambda
-+       rozstrzyga los każdego innego (`probates.awaitProbate` czeka na nie,
-+       `probates.cancelProbate` je anuluje).
 +   entry #stack   ścieżka workera przez jego rodziców, jako `supervisor://name@site//name@site`
 +   entry #relent   punkt anulowania: wraca natychmiast albo rzuca `InterruptedException`, jeśli worker jest anulowany
 +       Wliczane do `#relentlessness`; wywołuje panikę, jeśli zostanie wywołane po zakończeniu
@@ -246,18 +183,6 @@ jiku 2 language
 +   entry #fork   przekazuje blok bezczynnemu nośnikowi albo uruchamia nowy
 +   entry #strand   pasmo wywołującego nośnika, jeśli wywołujący jest nośnikiem, w przeciwnym razie pasmo bieżącego wątku
 +   entry #park   przez chwilę aktywnie czeka, a potem parkuje wywołujący nośnik, respektując zezwolenie pozostawione przez wcześniejsze odparkowanie
-
-@ 0 1 0 1afea9cf6587ce0e1b569a83035afb87
-+ entry .Task   uchwyt uruchomionego obliczenia, na którego wynik się oczekuje
-
-@ 0 7 0 1007a0aa9615455b161b23c0a1b8e161
-+       `Task[result]` to to, co zwracają `async` i `task`: `Worker` pod monitorem w zasięgu,
-+       wykonujący swoje ciało na paśmie nadzorcy. Jego składowa typowa `Error` przenosi unię
-+       błędów, które ciało może zgłosić, doprecyzowaną aliasem `emits`, więc
-+       `async(abort(CueError(1)))` to `Task[Nothing] emits (CueError | Async.Error)`, a `await`
-+       dostarcza zgłoszony błąd przez `Tactic[Error | Async.Error]` wywołującego, nadal
-+       otypowany. `Async.Error` jest zawsze możliwy – anulowanie, przekroczenie limitu czasu –
-+       więc jest dodawany w miejscu `await`.
 
 @ 0 5 0 048bb74cc9f034ba014b6f0b492fc1d1
 +       Zadania dają się składać: `map` i `bind` wyprowadzają jedno zadanie z drugiego,
@@ -360,12 +285,6 @@ jiku 2 language
 +         `Worker#result` przed zakończeniem ciała; `AlreadyComplete` przy dwukrotnym spełnieniu
 +         obietnicy; a `Timeout` przy `await(duration)`, gdy upłynął termin.
 
-@ 0 4 0 078af0652588943d0a082e1ab7ed9c9d
-+       Wybór wynika z tego, co robią dzieci: praca mutująca stan wymaga `awaitProbate`, aby każde
-+       dziecko doszło do końca; praca czysta może przyjąć `cancelProbate`; a kod, którego
-+       założeniem jest czekanie na każde uruchomione zadanie, wymaga `panicProbate`, aby
-+       zapomniane `await` było błędem, a nie cichym czekaniem.
-
 @ 0 9 0 102e2ee3ea51184f117b676c012b4e95
 +   entry #cleanup   los niezakończonego dziecka, gdy jego rodzic się kończy
 +       Wywoływane na własnym paśmie kończącego się workera, przed rozstrzygnięciem jego
@@ -376,15 +295,6 @@ jiku 2 language
 +       pozwala oryginałowi propagować się na zewnątrz, a `Escalate(other)` propaguje zamiennik;
 +       na końcu łańcucha nieprzyjęty błąd jest ponownie rzucany na paśmie workera i trafia do
 +       handlera nieprzechwyconych wyjątków.
-
-@ 0 5 0 0b0f0a32465ca74502bedab20c42dbbb
-+   entry .Shared   `Probate`, które przechwytuje tylko zdolności `Durable`
-+       `Probate^{caps.any.only[anticipation.Durable]}`: to, co zachowuje `Worker`, musi być
-+       współdzielone, ponieważ worker jest współdzielonym `Monitor`, więc każda sygnatura
-+       `(using Monitor^, Shared)` przyjmuje postępowanie spadkowe tego typu. Czyste
-+       postępowania spadkowe z `probates` są z nim trywialnie zgodne; postępowania
-+       spadkowego domykającego się nad zasobem na wyłączność lub nad `Tactic` nie można
-+       przekazać zadaniu.
 
 @ 0 6 0 17d61049fa55a2cd0222452f14fc2f32
 + entry .Fulfillment   cykl życia workera: inicjalizowany, aktywny, zakończony, dostarczony, nieudany lub anulowany
@@ -403,18 +313,3 @@ jiku 2 language
 +       ciało rodzica się kończy, i jedno musi być w zasięgu dla każdego `async`, `task` i
 +       `daemon`; `import soundness.*` nie wnosi żadnego. Dziecko będące demonem jest anulowane
 +       przy każdej polityce; polityki różnią się wobec zwykłych dzieci.
-
-@ 0 4 0 1e2e48f44c22ce630f74713d287fe8c9
-+       Praca mutująca stan wymaga `awaitProbate`, aby każde dziecko doszło do końca; praca czysta
-+       może przyjąć `cancelProbate` i zatrzymać się tam, gdzie akurat jest; a kod, którego
-+       założeniem jest czekanie na każde uruchomione zadanie, wymaga `panicProbate`, aby
-+       zapomniane `await` było błędem, a nie cichym czekaniem.
-
-@ 0 7 0 0737c0aa15cd427a062a997935b06cfc
-+   entry .awaitProbate   rodzic czeka na każde niezakończone dziecko przed zakończeniem
-+       Na dziecko czeka się na własnym paśmie kończącego się workera; `await` rodzica wraca
-+       dopiero wtedy, gdy każde dziecko się rozstrzygnie.
-+   entry .cancelProbate   rodzic anuluje każde niezakończone dziecko
-+       Dziecko jest przerywane tam, gdzie pauzuje, i zatrzymuje się tam, gdzie ustępuje; nie
-+       wpływa to na wynik rodzica.
-+   entry .panicProbate   niezakończone dziecko oznacza panikę: _asynchronous child task did not complete_

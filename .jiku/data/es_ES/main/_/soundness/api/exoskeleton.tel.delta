@@ -20,3 +20,17 @@ jiku 2 language
 +     entry #invocation   reconoce las peticiones `{completions}` y `{admin}`, y en otro caso construye una `Invocation`
 +     entry #process   imprime las sugerencias de una `Completion`, o ejecuta una `Invocation` y toma su estado de salida
 +     entry #help   el árbol `Help` de un cuerpo, construido con `helpTree`
+
+@ 0 11 0 137742b11bb9eda10a2b242f3aaeb05c
++         Lo lanzan `Flag#require` y `Flag#validate` solo cuando `Effectful` está en el ámbito
++         —dentro de un bloque `execute`, o en cualquier parte con `executives.directExecutive`—,
++         donde la protección de requisitos ya se ha ejecutado; se propaga al `Backstop` del
++         ejecutivo. En el preludio ninguna de las dos llamadas falla: cada una registra el fallo en
++         el `Cli`, y `execute` notifica juntas todas las opciones ausentes o no válidas con el
++         estado de salida 2.
++     entry #flag   la opción que faltaba o que no era válida
++     entry #reason   `Missing`, o `Invalid(detail)` con lo que notificó el decodificador
++     entry .Reason   por qué falló la opción
++       detail
++           `Missing`: la opción era obligatoria pero estaba ausente: _the required flag `--name` was not specified_
++       entry .Invalid   el operando de la opción no pudo decodificarse: _the value of `--name` is not valid: `detail`_

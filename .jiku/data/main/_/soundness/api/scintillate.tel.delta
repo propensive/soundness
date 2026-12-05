@@ -1,4 +1,13 @@
 jiku 2 release
 
+@ 0 1 0 17d5ad4334e655930bdc7aabd87c7275
++       `SocketServer(port, local, tls)` is an HTTP server over a `java.net.ServerSocket`,
+
+@ 0 1 0 0be5354a271b63a919039da23d7491c7
++       binds every interface; `tls` is an `Optional[Tls]` which, when
+
+@ 0 1 0 1f08f79ee3a0e56717e0829f5d593c2e
++   entry #tls   the `Tls` to serve TLS with, or `Unset` for cleartext
+
 @ 0 1 0 0855fe97ff504a4f0fa8cb3d8260d2fe
 +       Binds the port and returns a `Service^` which stops the server when canceled. The

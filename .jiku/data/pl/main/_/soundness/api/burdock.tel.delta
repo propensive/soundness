@@ -9,5 +9,18 @@ jiku 2 language
 +     uruchomienie po aktualizacji pobiera ponownie każde wymaganie, a stary katalog można
 +     usunąć.
 
+@ 0 10 0 017d15d877dafc3a18c4c9f8ed5464e9
++         Zgłaszany przez `Repackager.repackage` i `Repackager.partition`: brak manifestu, brak
++         `Main-Class`, brak zasobu META-INF/burdock.deps, zależność ani opublikowana, ani
++         w pamięci podręcznej, albo awaria systemu plików, strumienia, archiwum lub
++         współbieżności.
++     entry #detail   co poszło nie tak
++   entry .BurdockMain   atrybut manifestu `Burdock-Main`: własny punkt wejścia aplikacji
++   entry .BurdockRequire   atrybut manifestu `Burdock-Require`: zależności wyprowadzone na zewnątrz
++   entry .BurdockVerbosity   atrybut manifestu `Burdock-Verbosity`: ile wypisuje program ładujący
++       Jedna z wartości `silent`, `error` (domyślna), `info` lub `debug`; repackager zapisuje
++       `silent`. Każda inna wartość przerywa uruchomienie ze statusem 2.
++   entry .burdockRequire   zapisuje `Burdock-Require` jako rozdzielone spacjami elementy `<sha256>:<url>`
+
 @ 0 1 0 05851bcbf31da1f210a6d48df75abe0d
 + entry .ProgressBar   pasek postępu repackagera: czterdziestokomórkowy wskaźnik w kolorach żaru

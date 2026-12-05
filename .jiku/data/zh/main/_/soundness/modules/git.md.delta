@@ -18,6 +18,6 @@ jiku 2 language
 + 远程仓库需要传输层，由 `http` 和 `ssh` 组件作为 `gitTransports` 中的 given 提供。
 + 后端会采用与它一同导入的那些传输层，并通过它们使用 Git 的线上协议通信：这里是通过作用域中的任何 `Http.Backend`，以及通过启动的 `ssh`。
 
-% 0 1 0 0cd9132ba64d3d380592875927fec596
+% 0 4 0 0c9f30d1b80594ae03a856d553cdaee3
 
-% 0 1 0 1f476a035d62a352130e150fb51ebe16
+% 0 1 0 1c7ca8c2173f98bb08a45babc35cf2af

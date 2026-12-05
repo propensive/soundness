@@ -9,3 +9,7 @@ jiku 2 language
 +     entry #invocation
 +       info
 +           reconnaît les requêtes `{completions}` et `{admin}`, et construit une `Invocation` sinon
+
+@ 0 2 0 12960d634a17ffc61290d6c3fbc6996f
++       detail
++           `Missing` : l'option était obligatoire mais absente : _the required flag `--name` was not specified_

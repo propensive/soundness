@@ -20,10 +20,6 @@ jiku 2 language
 +     klienta (maska, której przestrzegają tworzone przez niego wpisy, i tablica deskryptorów,
 +     przez którą otwierają się jego ścieżki `/dev/fd/N`).
 
-% 0 1 0 113f6629ea75225a0c3f59d5485dc6ac
-
-% 0 1 0 06621efca3ab375417b6e0a65ed85e3f
-
 @ 0 3 0 05bf334d50fa8d1a0dc7ddc29448f356
 +       - `create[…]`: żadna nie jest wymagana. `CreateFlag.Parents` i `CreateFlag.Replace`
 +         wyrażają zamiar w miejscu wywołania; polityka `CreateParents`, jeśli jest w zasięgu
@@ -89,6 +85,28 @@ jiku 2 language
 +       zasięgu w miejscu ich wywołania: przy `createParents` tworzą brakujących przodków bez
 +       `CreateFlag.Parents`.
 +   entry #apply   wykonuje operację w `path`, utworzywszy uprzednio jej brakujących przodków lub nie
+
+@ 0 20 0 0aae37d98c52a8db097535c2b0018c1a
++   entry .whole   uchwyt nad samymi endpointami całych porcji, dla źródła, które nie jest plikiem tego procesu
++       `Handle.whole(reader, writer)` buduje uchwyt z funkcji zwracającej całą zawartość i
++       funkcji ją przyjmującej, z wyprowadzonymi postaciami strumieniowymi. To właśnie
++       dostarcza `Fdtable.Descriptor` dla deskryptora klienta przeniesionego do demona.
++   entry .streamable   uchwyt przyznający `Read` jest `Streamable by Data`, więc działają na nim `read[T]` i `stream`
++       Zachowuje `Tactic[Truncation.Error]`, w ramach którego został przywołany.
++   entry .writable   uchwyt przyznający `Write` jest `Writable by Data`, więc można do niego zapisać strumień
++       Zachowuje `Emit[Truncation.Error]`, w ramach którego został przywołany.
++   entry .sink   uchwyt przyznający `Write` jest `Sink by Data over Credit`
++   entry .stream   `handle.stream`: cała zawartość jako `Chain[Data]`, na uchwycie przyznającym `Read`
++   entry #read   `handle.read[T]`: zawartość zdekodowana jako `T`, na uchwycie przyznającym `Read`
++       Przez dowolny `Chain[Data] is Readable to T` – `Data`, `Text` lub czytnik formatu –
++       w ramach `Tactic[Truncation.Error]`.
++   entry .write   `handle.write(source)`: zapisuje cokolwiek `Streamable by Data`, na uchwycie przyznającym `Write`
++       `Chain[Data]`, `Text`, `Data` lub strumień; wpompowywane do wlotu uchwytu w ramach
++       `Emit[Truncation.Error]`.
++   entry #reader   cała zawartość jako `Chain[Data]`
++   entry #writer   zapisuje `Chain[Data]` jako zawartość
++   entry #source   zawartość jako `Stream[Data] over Credit`, obsługiwana z buforów backendu
++   entry #intake   `Intake[Data] over Credit`, który zapisuje do pliku
 
 @ 0 8 0 13276af35555abb513735c287fb8d8c8
 +         Instancja dla `create[Directory]`. Jej uprawnienia to `Read & Write`, a wynik to

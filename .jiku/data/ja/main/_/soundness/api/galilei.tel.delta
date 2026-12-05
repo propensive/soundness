@@ -13,10 +13,6 @@ jiku 2 language
 +     `Searchpaths.Stems` は XDG のサーチパスのプレーン（`Xdg.Data`、`Xdg.Config`）を実際のディレクトリへ解決し、`discover`、`locations`、`listing`、`destination` を提供する。
 +     `Umask` と `Fdtable` は、デーモンがクライアントの代わりに与えるコンテキスト値である（作成時に従うマスクと、`/dev/fd/N` のパスを開くときに通る記述子テーブル）。
 
-% 0 1 0 113f6629ea75225a0c3f59d5485dc6ac
-
-% 0 1 0 06621efca3ab375417b6e0a65ed85e3f
-
 @ 0 10 0 1591af53f53dac4708c28ab6cc507829
 +       - `copyTo`、`moveTo`、`hardLinkTo`、`symlinkTo`：`OverwritePreexisting` と `CreateParents`（コピーと移動ではさらに `DereferenceSymlinks`、移動では `MoveAtomically`）。
 +       - `copyInto`、`moveInto`、`symlinkInto`：`OverwritePreexisting` と `DereferenceSymlinks`（と `MoveAtomically`）。行き先のディレクトリが指定されているので、親は作成される。
@@ -70,6 +66,25 @@ jiku 2 language
 +       `create[…]` の操作はこれを必要としないが、呼び出される場所のスコープにあればそれに従う。
 +       `createParents` のもとでは、`CreateFlag.Parents` なしでも存在しない祖先を作る。
 +   entry #apply   `path` で操作を実行する。その前に存在しない祖先を作るかどうかはポリシーによる
+
+@ 0 20 0 0aae37d98c52a8db097535c2b0018c1a
++   entry .whole   チャンク全体のエンドポイントだけを持つハンドル。このプロセスのファイルではないソースのために
++       `Handle.whole(reader, writer)` は、内容全体を与える関数とそれを受け取る関数からハンドルを構築し、ストリーミングの形はそこから導かれる。
++       クライアントの記述子がデーモンに運ばれたときに、`Fdtable.Descriptor` が提供するのはこれである。
++   entry .streamable   `Read` を与えるハンドルは `Streamable by Data` なので、`read[T]` と `stream` が使える
++       召喚されたときの `Tactic[Truncation.Error]` を保持する。
++   entry .writable   `Write` を与えるハンドルは `Writable by Data` なので、ストリームを書き込める
++       召喚されたときの `Emit[Truncation.Error]` を保持する。
++   entry .sink   `Write` を与えるハンドルは `Sink by Data over Credit` である
++   entry .stream   `handle.stream`：`Read` を与えるハンドルに対する、`Chain[Data]` としての内容全体
++   entry #read   `handle.read[T]`：`Read` を与えるハンドルに対する、`T` としてデコードされた内容
++       任意の `Chain[Data] is Readable to T`（`Data`、`Text`、または形式のリーダー）を通して、`Tactic[Truncation.Error]` のもとで行う。
++   entry .write   `handle.write(source)`：`Write` を与えるハンドルに対して、`Streamable by Data` なものを何でも書き込む
++       `Chain[Data]`、`Text`、`Data`、またはストリームであり、`Emit[Truncation.Error]` のもとでハンドルの受け口へ送り込まれる。
++   entry #reader   `Chain[Data]` としての内容全体
++   entry #writer   `Chain[Data]` を内容として書き込む
++   entry #source   `Stream[Data] over Credit` としての内容。バックエンドのバッファーから提供される
++   entry #intake   ファイルに書き込む `Intake[Data] over Credit`
 
 @ 0 8 0 13276af35555abb513735c287fb8d8c8
 +         `create[Directory]` のためのインスタンスである。

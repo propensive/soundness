@@ -1,0 +1,81 @@
+jiku 2 language
+
+@ 1 1 0 11a77683ba361c8703328aa40dd8afaf
++   term  캡처 검사
+
+@ 0 2 0 0bf50468f76203b70eedfa5e61af4161
++   term  선택 패키지
++   keyword  정책 임포트
+
+@ 1 0 0 10c9d5f376498e2500a2c31400d2ec4c
++   term  클록 틱
+
+@ 0 1 0 13a942f2c18f42ba1ef87100354cd8a8
++   term  명령줄 플래그
+
+@ 1 0 0 1a39645a09ef3b8c1213ac81de705026
++   term  컴파일 타임
+
+@ 0 2 0 03d43ad1e0e1be6d0c9e0e3e972e7b21
++   term  컨텍스트 값
++   keyword 암시적
+
+@ 0 1 0 100c49900235943713aa6d893cc69197
++   term  쿡드 모드
+
+@ 0 1 0 128b0ca918ae8e6a169b8e9036e81cd4
++   term  직접 스타일
+
+@ 1 0 0 0025a34f00e2aa9215e7bf184b91c42d
++   term  파이어 앤드 포겟
+
+@ 0 1 0 12342b3e5daf05d41b440dfe44dc4861
++   term  접근 권한
+
+@ 0 1 0 14f0e7fb003d4bfd15cd065da12fe28d
++   term  자소 클러스터
+
+@ 0 1 0 116c3a43a83f31640567d6333c20a029
++   term  정직한 시그니처
+
+@ 0 1 0 14747dcf078f96671ce84ee760202f16
++   term  불가능한 상태
+
+@ 0 1 0 05fe0c5252cda01109b213b6c59371e4
++   term  키 입력
+
+@ 0 1 0 149432bfa61bebfa1b8d25798bcc7891
++   term  미디어 타입
+
+@ 1 0 0 0839065bf9eff6701a3451fa7835d742
++   term  불투명 타입
+
+@ 1 0 0 178aeff303eca08410dfec7f7c36c6d6
++   term  패턴 매칭
+
+@ 0 1 0 12ba6e8452dbb1d9096a40b34b9c9b3c
++   term  유산 처리
+
+@ 1 0 0 0f86ce5a3e9f7cec0506a84bab9edd30
++   term  검사 대상
+
+@ 1 0 0 00a132abe47f70fd08fa0286eb56b59e
++   term  싱글턴 타입
+
+@ 0 1 0 06c490549e5587de0b823f36846dedc4
++   term  스택 프레임
+
+@ 0 1 0 09e3178afac08c2b06df6edf9419d81f
++   term  스택 트레이스
+
+@ 1 0 0 1ba279a1cbdaa05b17cec896673721ff
++   term  색상 견본
+
+@ 1 0 0 0db05990284da8a2064a9df272b4e9ad
++   term  태그된 유니언
+
+@ 1 0 0 107fa201e29d69c7063c442c0ec4c2be
++   term  줄 바꿈
+
+@ 1 0 0 13edf8a3c098fb1d0811fc4eed6ab569
++   term  전송 형식

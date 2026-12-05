@@ -33,3 +33,17 @@ jiku 2 language
 +     entry #invocation   `{completions}`와 `{admin}` 요청을 알아보고, 그 밖에는 `Invocation`을 만듦
 +     entry #process   `Completion`의 제안을 출력하거나, `Invocation`을 실행하고 그 종료 상태를 취함
 +     entry #help   `helpTree`로 만든, 본문의 `Help` 트리
+
+@ 0 11 0 137742b11bb9eda10a2b242f3aaeb05c
++         `Effectful`이 스코프에 있을 때만, 즉 `execute` 블록 안이나
++         `executives.directExecutive` 아래 어디서나 `Flag#require`와 `Flag#validate`가
++         던집니다. 그곳에서는 필수 항목 검사가 이미 실행되었으며, 오류는 실행부의
++         `Backstop`으로 전파됩니다. 프렐류드에서는 두 호출 모두 실패하지 않습니다. 각각이
++         `Cli`에 결함을 기록하고, `execute`가 누락되거나 잘못된 모든 플래그를 종료 상태 2와
++         함께 한꺼번에 보고합니다.
++     entry #flag   누락되었거나 잘못된 플래그
++     entry #reason   `Missing`, 또는 디코더가 보고한 내용을 담은 `Invalid(detail)`
++     entry .Reason   플래그가 실패한 사유
++       detail
++           `Missing`: 플래그가 필수였지만 없었음: _the required flag `--name` was not specified_
++       entry .Invalid   플래그의 피연산자를 디코딩할 수 없었음: _the value of `--name` is not valid: `detail`_

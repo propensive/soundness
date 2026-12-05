@@ -123,3 +123,21 @@ jiku 2 language
 +       IANA, jeśli zasobu brakuje), dla żądanego transportu.
 +   entry .ip   makro stojące za `ip"…"`
 +   entry .mac   makro stojące za `mac"…"`
+
+@ 0 8 0 18259b673d1e8d1f1f970e4988c459cb
++       Nie do bezpośredniego użytku. `refined` to makro: sprawdza literał w czasie kompilacji z
++       podstawieniami zastępczymi i wstawia parsowanie w czasie wykonania z rzeczywistymi,
++       typowane do schematu, który nazywa literał. `Runtime` zawiera metody,
++       które wywołuje wstawiony kod, a `UrlInterpolatorError` to to, co rzucają, gdy podstawiona
++       wartość czyni URL niepoprawnym.
++   entry .UrlInterpolatorError   rzucany, gdy podstawienie w czasie wykonania czyni URL niepoprawnym
++     entry #detail   komunikat
++   entry .Runtime   to, co kod literału `url"…"` wywołuje dla każdej podstawionej wartości
+
+@ 0 6 0 05047707952014c6013c109e306404ff
++         Nie do bezpośredniego użytku: metody, które wywołuje wstawiony kod `url"…"`.
++     entry .text   tekst podstawionego `Url.Fragment`
++     entry .host   odczytuje podstawiony tekst jako `Host`
++     entry .ipv6   odczytuje podstawiony tekst jako `Host` IPv6
++     entry .port   odczytuje podstawiony `Url.Fragment` lub jego tekst jako port
++   entry .refined   makro stojące za `url"…"`

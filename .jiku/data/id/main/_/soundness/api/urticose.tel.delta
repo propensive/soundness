@@ -337,3 +337,21 @@ jiku 2 language
 +       diambil dari IANA jika sumber daya itu tidak ada), untuk transport yang diminta.
 +   entry .ip   makro di balik `ip"…"`
 +   entry .mac   makro di balik `mac"…"`
+
+@ 0 8 0 18259b673d1e8d1f1f970e4988c459cb
++       Tidak untuk dipakai langsung. `refined` adalah makronya: ia memeriksa literal saat
++       kompilasi dengan substitusi placeholder, dan men-splice penguraian waktu eksekusi dengan
++       nilai sebenarnya, bertipe sesuai skema yang disebut literal itu. `Runtime` memuat metode-metode
++       yang dipanggil kode yang di-splice, dan `UrlInterpolatorError` adalah
++       yang dilemparnya ketika nilai yang disubstitusikan membuat URL tidak valid.
++   entry .UrlInterpolatorError   dilempar ketika substitusi pada waktu eksekusi membuat URL tidak valid
++     entry #detail   pesannya
++   entry .Runtime   yang dipanggil kode literal `url"…"` untuk setiap nilai yang disubstitusikan
+
+@ 0 6 0 05047707952014c6013c109e306404ff
++         Tidak untuk dipakai langsung: metode-metode yang dipanggil kode `url"…"` yang di-splice.
++     entry .text   teks dari `Url.Fragment` yang disubstitusikan
++     entry .host   membaca teks yang disubstitusikan sebagai `Host`
++     entry .ipv6   membaca teks yang disubstitusikan sebagai `Host` IPv6
++     entry .port   membaca `Url.Fragment` yang disubstitusikan, atau teksnya, sebagai port
++   entry .refined   makro di balik `url"…"`

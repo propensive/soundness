@@ -21,10 +21,6 @@ jiku 2 language
 +     le compte d'un client (le masque que respectent ses créations, et la table de descripteurs par
 +     laquelle s'ouvrent ses chemins `/dev/fd/N`).
 
-% 0 1 0 113f6629ea75225a0c3f59d5485dc6ac
-
-% 0 1 0 06621efca3ab375417b6e0a65ed85e3f
-
 @ 0 10 0 1591af53f53dac4708c28ab6cc507829
 +       - `copyTo`, `moveTo`, `hardLinkTo`, `symlinkTo` : `OverwritePreexisting` et
 +         `CreateParents` (et `DereferenceSymlinks` pour la copie et le déplacement,
@@ -100,6 +96,29 @@ jiku 2 language
 +       `copyTo`, `moveTo`, `hardLinkTo`, `symlinkTo` et `Device.create`. Les opérations `create[…]`
 +       n'en ont pas besoin, mais respectent celle qui est dans la portée là où elles sont
 +       appelées : sous `createParents`, elles créent les ancêtres manquants sans
+
+@ 0 20 0 0aae37d98c52a8db097535c2b0018c1a
++   entry .whole   une poignée sur des extrémités à morceaux entiers seulement, pour une source qui n'est pas un fichier de ce processus
++       `Handle.whole(reader, writer)` construit une poignée à partir d'une fonction qui fournit
++       le contenu entier et d'une autre qui l'accepte, les formes en flux étant dérivées. C'est
++       ce que fournit un `Fdtable.Descriptor` pour le descripteur d'un client transmis à un
++       démon.
++   entry .streamable   une poignée accordant `Read` est `Streamable by Data`, si bien que `read[T]` et `stream` fonctionnent dessus
++       Conserve la `Tactic[Truncation.Error]` sous laquelle elle est invoquée.
++   entry .writable   une poignée accordant `Write` est `Writable by Data`, si bien qu'on peut y écrire un flux
++       Conserve l'`Emit[Truncation.Error]` sous lequel elle est invoquée.
++   entry .sink   une poignée accordant `Write` est un `Sink by Data over Credit`
++   entry .stream   `handle.stream` : le contenu entier sous forme de `Chain[Data]`, sur une poignée accordant `Read`
++   entry #read   `handle.read[T]` : le contenu décodé en `T`, sur une poignée accordant `Read`
++       Au moyen de tout `Chain[Data] is Readable to T` — `Data`, `Text`, ou le lecteur d'un
++       format — sous une `Tactic[Truncation.Error]`.
++   entry .write   `handle.write(source)` : écrit tout ce qui est `Streamable by Data`, sur une poignée accordant `Write`
++       Une `Chain[Data]`, un `Text`, une `Data` ou un flux ; injecté dans l'entrée de la poignée
++       sous un `Emit[Truncation.Error]`.
++   entry #reader   le contenu entier sous forme de `Chain[Data]`
++   entry #writer   écrit une `Chain[Data]` comme contenu
++   entry #source   le contenu sous forme de `Stream[Data] over Credit`, servi à partir des tampons du backend
++   entry #intake   un `Intake[Data] over Credit` qui écrit dans le fichier
 
 @ 0 3 0 167802cffaf514f2087917bac5a6fa0c
 +     entry #make   crée le répertoire, en respectant `Parents`, `Replace` et le `Umask`

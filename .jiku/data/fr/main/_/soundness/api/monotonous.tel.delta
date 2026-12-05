@@ -8,11 +8,15 @@ jiku 2 language
 +     *tolérant* accepte aussi des équivalents reconnus (l'autre casse de l'hexadécimal, par
 +     exemple), si bien que la rigueur d'un décodage est choisie par l'import.
 
-@ 0 3 0 19a01f0f87d132eb19d8122159706222
-+     detail
-+         `case Hex(n)` correspond à un texte que lit `Numerals.int(text, 16)` — des chiffres
-+         hexadécimaux ASCII de l'une ou l'autre casse, avec un signe optionnel — et lie sa valeur ;
-+         tout autre texte, ou un nombre trop grand pour un `Int`, ne correspond pas.
+@ 2 2 0 1f16ca05f79725531d4bf4f165374f0d
++         ```scala
++         import soundness.*
+
+@ 0 4 0 13477bf864b134c00db7b64f5c92595b
++         t"ff" match
++           case Hex(value) => value   // 255
++           case _          => -1
++         ```
 
 @ 0 7 0 03e5af2d737445b91343449652411eeb
 +   detail

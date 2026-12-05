@@ -15,6 +15,46 @@ jiku 2 language
 +         caractère, lèvent `Character.Error` ; un caractère au-delà du plan multilingue de base
 +         fait deux `Char`, il est donc refusé aussi.
 
+@ 0 6 0 0237e7951b2b891d0fb205bc87854343
++         ```scala fuel
++         frame
++           label Seulement true et false
++           code
++               import soundness.*
++               import strategies.throwUnsafely
+
+@ 0 8 0 16b52b071c4bc1ea18d3d81bbb718a24
++               t" FALSE ".as[Boolean]           // false
++               safely(t"yes".as[Boolean])       // Unset: a Truth.Error was raised
++         frame
++           label Ajout de yes et no
++           code
++               import soundness.*
++               import strategies.throwUnsafely
++               import truths.yesNoTruth
+
+@ 0 8 0 1b18a80ce479f4c4010c11091c5484a2
++               t"yes".as[Boolean]               // true
++               t"true".as[Boolean]              // true, still
++         frame
++           label Ajout de on/off et de 1/0 en plus
++           code
++               import soundness.*
++               import strategies.throwUnsafely
++               import truths.{yesNoTruth, onOffTruth, oneZeroTruth}
+
+@ 0 4 0 0b133fac6fb1ba560c6e9d676f6b99da
++               List(t"on", t"OFF", t"1", t"no").map(_.as[Boolean])   // List(true, false, true, false)
++         ##
++         ```
++   entry .enumeration   décode un cas d'`enum` à partir de son nom, en levant `Enumerable.Error` s'il n'en nomme aucun
++       Pour toute `enum` dotée d'un `Enumerable` (dérivé automatiquement) et d'un `Identifiable`
++       dans la portée, et d'une `Tactic[Enumerable.Error]`. Le texte passe d'abord par le
++       `#decode` de l'`Identifiable`, de sorte qu'une convention de nommage (snake case en
++       entrée, camel case en sortie) peut s'intercaler entre le texte et les noms des cas ;
++       l'erreur énumère les noms valides, réencodés au moyen du même `Identifiable`.
++   entry .Absence   la politique pour une clé que le document omet : la politique tolérante produit `Unset`, la stricte lève une erreur
+
 @ 0 1 0 03c90180411201a10743b73badbef784
 + entry .Character   le foyer de `Character.Error`, levée lorsqu'un texte n'est pas un caractère unique
 

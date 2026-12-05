@@ -8,5 +8,17 @@ jiku 2 language
 +     이를 옮겨 주는 것은 없으므로 업그레이드 후 첫 실행은 모든 요구 사항을 다시 내려받으며,
 +     예전 디렉터리는 지워도 됩니다.
 
+@ 0 10 0 017d15d877dafc3a18c4c9f8ed5464e9
++         `Repackager.repackage`와 `Repackager.partition`이 발생시킵니다. 매니페스트가 없음,
++         `Main-Class`가 없음, META-INF/burdock.deps 리소스가 없음, 공개되지도 캐시되지도
++         않은 의존성, 또는 파일 시스템, 스트림, 아카이브, 동시성의 실패입니다.
++     entry #detail   무엇이 잘못되었는지
++   entry .BurdockMain   `Burdock-Main` 매니페스트 속성: 애플리케이션 자체의 진입점
++   entry .BurdockRequire   `Burdock-Require` 매니페스트 속성: 외부화된 의존성
++   entry .BurdockVerbosity   `Burdock-Verbosity` 매니페스트 속성: 부트스트랩이 출력하는 양
++       `silent`, `error`(기본값), `info`, `debug` 중 하나이며, 리패키저는 `silent`를 씁니다.
++       그 밖의 값은 상태 2로 실행을 멈춥니다.
++   entry .burdockRequire   `Burdock-Require`를 공백으로 구분한 `<sha256>:<url>` 항목들로 씀
+
 @ 0 1 0 05851bcbf31da1f210a6d48df75abe0d
 + entry .ProgressBar   리패키저의 진행 막대: 엠버 색상으로 된 40칸 게이지

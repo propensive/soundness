@@ -27,7 +27,7 @@ jiku 2 language
 +         identifier was negative_, wie in `Semver(-1, 0, 0)`). Ausgelöst von `Semver.decodable`
 +         und von `Semver(…)`; ein `v"…"`-Literal meldet dieselben Probleme stattdessen als
 +         Kompilierfehler.
-+     entry .Reason   warum Text keine semantische Version ist: falsches Format, ein leerer Bezeichner, eine führende Null, ein ungültiges Zeichen oder eine negative Zahl
++     entry .Reason   warum Text keine semantische Version ist: falsches Format, leerer Bezeichner, führende Null, ungültiges Zeichen oder negative Zahl
 
 % 0 1 0 1a90dce8b2e40cc31d979260e43072cf
 

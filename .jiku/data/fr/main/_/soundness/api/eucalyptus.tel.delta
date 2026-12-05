@@ -6,24 +6,6 @@ jiku 2 language
 +     `warning` pour `Warn`, `informative` pour `Info`, et `subdued` pour `Fine` et pour la date.
 +     Aucune palette n'est fournie ; un logger de terminal en définit donc une comme given.
 
-% 0 1 0 16e2695959042a4b1f25c082389b1b13
-
-@ 0 4 0 16eb5c29a07f2fb50f11ebe25805be24
-+       `timestampedLogFormat` et `untimestampedLogFormat` formatent toute valeur `Communicable`,
-+       `ansiTimestampedLogFormat` et `googleCloudPlatformLogFormat` seulement un `Message`, dans
-+       lequel un `Logger[…, Message]` transcrit chaque événement. `textLevelLogFormat` et
-+       `teletypeableLogFormat`, qui rendent un `Log.Level`, sont utilisés par les autres.
-
-@ 0 2 0 0029684d9ee02ad50b12b54013458956
-+     detail
-+         `2026-11-04 09:30:00.250 [INFO] server listening on 8080`, terminée par un saut de ligne,
-+         pour tout événement `Communicable`, avec la date et l'heure dans le fuseau horaire du
-+         système.
-
-@ 0 1 0 04e5c473ba6deb220e5fee63b9167fa9
-+     detail
-+         Le `Showable` pour `Log.Level` qu'interpolent les formats textuels.
-
 @ 0 1 0 0fb15814218de24706c9b495a5c99ee9
 +   entry .ansiTimestampedLogFormat
 +     info
@@ -38,8 +20,36 @@ jiku 2 language
 +         s'aligner sous le message de la première ligne. Avec `Out` comme destination, il requiert
 +         aussi `writables.outTeletypeWritable` et un `Stdio`.
 
+@ 0 10 0 02022efcc6dc261f11216e82344323a5
++         ```scala fuel
++         typecheck
++         ##
++         import soundness.*
++         import logFormats.ansiTimestampedLogFormat
++         import probates.awaitProbate
++         import stdios.javaLangSystemStdio
++         import termcapDefinitions.xterm256Termcap
++         import threads.virtualThreads
++         import writables.outTeletypeWritable
+
+@ 0 8 0 1fb8ba2dad095390086b4eb89b9d9ab7
++         given LogPalette = new Palette:
++           type Form = Srgb
++           def background: Color in Srgb  = WebColors.Black
++           def foreground: Color in Srgb  = WebColors.White
++           def error: Color in Srgb       = WebColors.Red
++           def warning: Color in Srgb     = WebColors.Orange
++           def informative: Color in Srgb = WebColors.SteelBlue
++           def subdued: Color in Srgb     = WebColors.DimGray
+
+@ 0 4 0 1326e01087e8461b15b0ef35a2d3136d
++         supervise:
++           given Logger[Any, Message] = Logger(Out)
++           Log.warn(m"retrying after timeout")
++         ```
+
 @ 0 10 0 0a2f33b3346b59f3003fc6f3df1e121e
-+       Chaque enregistrement se termine par un saut de ligne.
++         Chaque enregistrement se termine par un saut de ligne.
 +   entry .teletypeableLogFormat   rend un `Log.Level` sous la forme d'une étiquette en gras sur la couleur de la `LogPalette` de son niveau
 +       Le `Teletypeable` pour `Log.Level` qu'utilise `ansiTimestampedLogFormat`, dans
 +       `eucalyptus.ansi`. Il requiert une `LogPalette`.

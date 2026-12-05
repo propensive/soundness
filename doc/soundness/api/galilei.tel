@@ -1778,7 +1778,7 @@ entry .Handle   an open file's endpoints, held for the scope of an `open[File]` 
       Retains the `Emit[Truncation.Error]` it is summoned under.
   entry .sink   a handle granting `Write` is a `Sink by Data over Credit`
   entry .stream   `handle.stream`: the whole content as a `Chain[Data]`, on a handle granting `Read`
-  entry .read   `handle.read[T]`: the content decoded as `T`, on a handle granting `Read`
+  entry #read   `handle.read[T]`: the content decoded as `T`, on a handle granting `Read`
       Through any `Chain[Data] is Readable to T` — `Data`, `Text`, or a format's reader —
       under a `Tactic[Truncation.Error]`.
   entry .write   `handle.write(source)`: writes anything `Streamable by Data`, on a handle granting `Write`

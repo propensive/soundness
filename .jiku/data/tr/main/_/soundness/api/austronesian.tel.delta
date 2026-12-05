@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 0777a2b74520db161c5f6349cba9564f
++ info   herhangi bir Scala değerini JDK kutuları, dizeler ve nesne dizilerinden oluşan, sınıf yükleyiciden bağımsız bir `Pojo`'ya ve geri çevirir

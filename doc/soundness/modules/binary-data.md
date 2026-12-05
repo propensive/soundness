@@ -165,6 +165,7 @@ do not offer, such as three bytes of color:
 
 ```scala fuel
 feature experimental.captureChecking
+substitute Array[Byte]  Array[Byte]^
 ##
 case class Rgb(red: Byte, green: Byte, blue: Byte)
 
@@ -176,7 +177,7 @@ object Rgb:
     def load(data: Data, offset: Int): Rgb =
       Rgb(data.u8(offset).toByte, data.u8(offset + 1).toByte, data.u8(offset + 2).toByte)
 
-    def store(value: Rgb, target: Array[Byte]^, offset: Int): Unit =
+    def store(value: Rgb, target: Array[Byte], offset: Int): Unit =
       target(offset) = value.red
       target(offset + 1) = value.green
       target(offset + 2) = value.blue

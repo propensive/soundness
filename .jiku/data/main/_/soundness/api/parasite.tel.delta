@@ -78,10 +78,11 @@ jiku 2 release
 
 @ 2 0 0 0a30b2eb21278dfa1ea49e03225f6083
 + entry .Cancellable   a handle through which work may be canceled: `task.cancel()`
-+     A `Task` is one only if its body was a `Relenting`, so `async(relent(6*7))` is a
-+     `Task[Int] & Cancellable` and `async(6*7)` is a `Task[Int]` on which `cancel` does not
-+     compile. `map`, `bind`, `sequence`, `Promise#task` and `Task.sleep` give cancellable tasks,
-+     since each waits at a cancellation point.
++   detail
++       A `Task` is one only if its body was a `Relenting`, so `async(relent(6*7))` is a
++       `Task[Int] & Cancellable` and `async(6*7)` is a `Task[Int]` on which `cancel` does not
++       compile. `map`, `bind`, `sequence`, `Promise#task` and `Task.sleep` give cancellable tasks,
++       since each waits at a cancellation point.
 +   entry #cancel   cancels the task: interrupts it where it pauses, stops it where it relents
 +       A task which has finished is unaffected. The call waits for the task's strand to end, so
 +       on return nothing of the body is still running; its `await` then raises
@@ -116,18 +117,20 @@ jiku 2 release
 +       the calling task is canceled meanwhile.
 +   entry #ready   whether the scope has completed, failed or been canceled
 
+@ 1 0 0 0e5d54eaf05528170ed10a02a42fea08
++   entry #delegate   applies a policy to each live non-daemon child, canceling the daemon children
++       `monitor.delegate(child => …)` is how a `Probate#cleanup` reaches the children a completed
++       parent left running: every daemon child is canceled, and the lambda decides the fate of
++       each other one (`probates.awaitProbate` attends it, `probates.cancelProbate` cancels it).
+
 @ 0 1 0 12c5878124c6acef079b24febf6b2325
 +       For a `Worker` this interrupts its strand where it pauses, marks it canceled so that its
 
 @ 0 1 0 0c20bbd4eea37a150cf845921d26780c
 +       `InterruptedException` at once if the task is canceled, before or after the pause.
 
-@ 0 2 0 0ccd97851462a6041f3c3dc33683af80
+@ 0 5 0 06871d3894c33a1d17cff85c967078e1
 +       with a high relentlessness is one which cannot be canceled promptly.
-+   entry #delegate   applies a policy to each live non-daemon child, canceling the daemon children
-
-@ 0 1 0 0df8b71c22c3c8641d4830330dc8732d
-+       parent left running: every daemon child is canceled, and the lambda decides the fate of
 
 @ 0 1 0 0712fa2f8335fd1a161867e7eff46c82
 +   entry #relent   a cancellation point: returns at once, or throws `InterruptedException` if the worker is canceled
@@ -145,6 +148,8 @@ jiku 2 release
 
 @ 0 1 0 1303a9c2034c9b8908c7df06630aedea
 +       it was canceled, and rethrows the original exception if it failed. Needs a
+
+@ 0 1 0 0793af0b85bfef16011d544b96751c45
 
 @ 0 1 0 0d23014845bc9b0a077f78357d69fabd
 +     `threads.virtualThreads` is source-compatible: the request is for cheap concurrency, honored

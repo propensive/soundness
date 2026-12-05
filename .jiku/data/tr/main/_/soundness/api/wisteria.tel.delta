@@ -55,3 +55,6 @@ jiku 2 language
 +     ancak yerel bir `List` değerini onunla indekslemek `columns(Ordinal.zerary(index))` olarak yazılır;
 +     bu, içe aktarılmış bir karmaşıklık kapısı (örneğin
 +     `dysasymptotics.linearAccess`) altında bir `Optional` verir.
+
+@ 0 1 0 06d9387b528b1ffd1a291452557159e2
++   entry .Error   etiket toplamın hiçbir varyantını adlandırmazsa: _the specified variant (`x`) is not one of the valid variants (…) of sum type `S`_

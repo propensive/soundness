@@ -19,6 +19,6 @@ jiku 2 language
 + taşımalar hangileriyse onları alır ve Git'in aktarım protokolünü bunlar üzerinden konuşur: burada, kapsamdaki
 + `Http.Backend` hangisiyse onun üzerinden ve başlatılan bir `ssh` üzerinden.
 
-% 0 1 0 0cd9132ba64d3d380592875927fec596
+% 0 4 0 0c9f30d1b80594ae03a856d553cdaee3
 
-% 0 1 0 1f476a035d62a352130e150fb51ebe16
+% 0 1 0 1c7ca8c2173f98bb08a45babc35cf2af

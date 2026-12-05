@@ -20,3 +20,17 @@ jiku 2 language
 +     entry #invocation   erkennt `{completions}`- und `{admin}`-Anfragen und baut sonst ein `Invocation`
 +     entry #process   gibt die Vorschläge eines `Completion` aus oder führt ein `Invocation` aus und übernimmt dessen Exit-Status
 +     entry #help   der `Help`-Baum eines Rumpfs, mit `helpTree` gebaut
+
+@ 0 11 0 137742b11bb9eda10a2b242f3aaeb05c
++         Wird von `Flag#require` und `Flag#validate` nur geworfen, wenn `Effectful` im
++         Geltungsbereich ist — innerhalb eines `execute`-Blocks oder überall unter
++         `executives.directExecutive` —, wo der Requisiten-Schutz bereits gelaufen ist; er
++         pflanzt sich zum `Backstop` des Executives fort. Im Vorspann schlägt keiner der beiden
++         Aufrufe fehl: Jeder hält den Fehler auf dem `Cli` fest, und `execute` meldet alle
++         fehlenden oder ungültigen Flags gemeinsam mit Exit-Status 2.
++     entry #flag   das Flag, das fehlte oder ungültig war
++     entry #reason   `Missing`, oder `Invalid(detail)` mit dem, was der Dekodierer gemeldet hat
++     entry .Reason   warum das Flag gescheitert ist
++       detail
++           `Missing`: das Flag war erforderlich, fehlte aber: _the required flag `--name` was not specified_
++       entry .Invalid   der Operand des Flags konnte nicht dekodiert werden: _the value of `--name` is not valid: `detail`_

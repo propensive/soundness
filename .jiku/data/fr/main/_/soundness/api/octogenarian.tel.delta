@@ -237,10 +237,24 @@ jiku 2 language
 +           autres métadonnées hors bande voyagent avec un dépôt sans qu'un écrivain écrase un
 +           autre.
 
+@ 0 9 0 1da4291ac9ae8e6503c894f6c6681c87
++         ```scala
++         import soundness.*
++         import gitBackends.commandlineGit
++         import gitCommands.searchpathGitCommand
++         import environments.javaBaseEnvironment
++         import workingDirectories.javaBaseWorkingDirectory
++         import internetAccess.online
++         import logging.silentLogging
++         import strategies.throwUnsafely
+
+@ 4 1 0 0c70bd06e989db6e0f4d4d078ef92e14
++         val directory: Path on Linux = p"/tmp/repo"
+
 @ 0 8 0 01dfddbf2dd4df040573f9c8c169e0bd
-+       target.open[Git.Worktree](): cloned ?=>
-+         cloned.remotes().value.map(_.name)   // List(t"origin")
-+       ```
++         target.open[Git.Worktree](): cloned ?=>
++           cloned.remotes().value.map(_.name)   // List(t"origin")
++         ```
 +   entry .cloneCommit   clone exactement un commit : un fetch superficiel de celui-ci dans un dépôt neuf, puis extrait
 +       `Git.cloneCommit(source, target, commit, activity)` initialise un dépôt à `target`,
 +       récupère l'unique commit à la profondeur 1 et l'extrait, en mode détaché. Le serveur doit
@@ -326,6 +340,15 @@ jiku 2 language
 +         `gitTransports.smartHttp`, `sshCommand` ou `soundnessSsh`. Importé par son nom, puisque
 +         `import soundness.*` n'importe pas les givens ; `gitBackends.commandlineGit` est
 +         l'alternative qui lance la commande `git`.
+
+@ 2 7 0 1966dc12c9dc69c31054596ad7bf2612
++         ```scala
++         import soundness.*
++         import gitBackends.soundnessGit
++         import strategies.throwUnsafely
++         import temporaryDirectories.javaBaseTemporaryDirectory
++         import filesystemOptions.createParents
++         import filesystemBackends.javaBaseFilesystem
 
 @ 10 1 0 0fd6e307eb9be4030b5fcb944212f975
 +         val directory = temporaryDirectory[Path on Linux] / "git" / Uuid()(using Random.global).show

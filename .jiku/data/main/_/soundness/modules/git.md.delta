@@ -11,8 +11,11 @@ jiku 2 release
 + are imported beside it, and speaks Git's wire protocol over them: here, over whichever
 + `Http.Backend` is in scope, and over a spawned `ssh`.
 
-@ 2 0 0 1ba4c7cb7544bfd613c33004095a9d73
-+ import gitBackends.soundnessGit
+@ 0 2 0 105ac348a1f9c3f1170e10b2efc442c5
++ locally:
++   import gitBackends.soundnessGit
++   import gitTransports.{smartHttp, sshCommand}
++   import httpBackends.javaNetHttp
 
 @ 0 1 0 187d136a3399ca8c01aedfe5adca6d8b
-+ val backend: Git.Backend = summon[Git.Backend]
++   val backend: Git.Backend = summon[Git.Backend]

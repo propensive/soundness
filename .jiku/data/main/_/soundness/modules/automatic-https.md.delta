@@ -1,4 +1,14 @@
 jiku 2 release
 
+@ 1 0 0 10f3a48df498661a02c4d4f728eadb5c
++ import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
+
+@ 4 0 0 147e11da0921889108733c3d431d5ec8
++ feature experimental.captureChecking
++ substitute Acme.Account  Acme.Account^
+
+@ 0 1 0 007bd0e239e5a50b15a19f059c5a0c93
++ def wildcard(account: Acme.Account): Unit =
+
 @ 0 1 0 132ad6cba3aca39c1a2dec1c0d9b7144
 + A nonce which the authority does not recognize is not an error. The request is signed again

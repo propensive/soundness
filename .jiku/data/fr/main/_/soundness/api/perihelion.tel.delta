@@ -1,5 +1,10 @@
 jiku 2 language
 
+@ 0 3 0 0aca68f72ad8780301275b74365a3673
++       Une requête sans `Sec-WebSocket-Key` ne peut pas être promue ; `webSocket` a donc besoin d'un
++       `Tactic[Websocket.Error]`, et lève pour elle la raison `Handshake` avant qu'aucune réponse ne
++       soit produite. Un gestionnaire qui la rattrape peut répondre `400 Bad Request`.
+
 @ 0 5 0 1746a96da5156ecf19712542d618fc47
 +   detail
 +       `over` est un membre de type fantôme ; `value.over[Json]` est donc un cast sans effet vers

@@ -212,9 +212,7 @@ entry .Repackager   rewrites a JAR: published dependencies become references, ot
   entry .BurdockVerbosity   the `Burdock-Verbosity` manifest attribute: how much the bootstrap prints
       One of `silent`, `error` (the default), `info` or `debug`; the repackager writes
       `silent`. Any other value stops the launch with status 2.
-  entry .burdockMain   writes `Burdock-Main` as a fully-qualified class name
   entry .burdockRequire   writes `Burdock-Require` as space-separated `<sha256>:<url>` items
-  entry .burdockVerbosity   writes `Burdock-Verbosity` as text
 
 entry .Bootstrap   the runtime entry point of a repackaged JAR: fetches, verifies and loads its dependencies
   detail

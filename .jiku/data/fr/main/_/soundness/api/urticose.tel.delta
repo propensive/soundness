@@ -56,3 +56,22 @@ jiku 2 language
 
 @ 0 1 0 0d73af5375cb87fc04b0c71c34b522d9
 +     entry #has   si une adresse fait partie du sous-réseau, comme `subnet"2001:db8::/32".has(ip"2001:db8::1")`
+
+@ 0 6 0 142d7b4e71e58df306660771ce06d54f
++   detail
++       Pas destiné à un usage direct. `refined` est la macro : elle vérifie le littéral à la
++       compilation avec des substitutions fictives, et insère une analyse à l'exécution avec les
++       vraies valeurs, typée selon le schéma que nomme le littéral. `Runtime` contient les
++       méthodes qu'appelle le code inséré, et `UrlInterpolatorError` est ce
++       qu'il lève lorsqu'une valeur substituée rend l'URL invalide.
+
+@ 0 1 0 0203c40a0bf40f1a0fd30c4304c88f74
++   entry .Runtime
++     info
++         ce qu'appelle le code d'un littéral `url"…"` pour chaque valeur substituée
+
+@ 0 4 0 0da4ed13b8f93662178a279fbb8a4d4c
++     entry .text   le texte d'un `Url.Fragment` substitué
++     entry .host   lit un texte substitué comme un `Host`
++     entry .ipv6   lit un texte substitué comme un `Host` IPv6
++     entry .port   lit un `Url.Fragment` substitué, ou son texte, comme un port

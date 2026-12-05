@@ -48,3 +48,16 @@ jiku 2 language
 +       Varsayılan `0` döndürür. Tek bir adımın ötesinde teslim edilmemiş çıktı tutabilen bir kanal
 +       (bir sıkıştırma açıcı) onu geçersiz kılmalıdır: ilk `0` akışın sonu olarak kabul edilir.
 +   entry #close   işlem hattı onunla işini bitirdiğinde kanalın kaynaklarını serbest bırakır
+
+@ 0 11 0 0dd3de458555885d0a28649aefc16776
++   entry #width   halkanın yuva sayısı: bir `drain`'in taşıyabileceği en büyük patlama
++   entry #size   yaklaşık doluluk; danışma amaçlı talep hesapları için, asla eşzamanlama için değil
++   entry #free   yaklaşık boş yuva sayısı
++   entry #offer   üretici tarafı: bir yuva boşalana dek döner, sonra park eder; tüketici kapatmışsa öğe atılır
++   entry #finish   üretici tarafı: başka öğe sunulmayacak; eşgüçlü
++   entry #drain   tüketici tarafı: arabellekteki her öğeyi tek adımda çağıranın sahip olduğu bir diziye alır, en az biri gelene dek engeller
++       Taşınan sayıyı döndürür: yalnızca üretici bitirip halka boşaldığında sıfırdır.
++       Patlama başına bir `head` yayımlaması ve bir üretici unpark'ı yapılır; bir `take` döngüsü ise
++       her öğe için bunların birer tanesini öder.
++   entry #take   tüketici tarafı: sonraki öğe ya da üretici bitirip halka boşaldığında `null`
++   entry #close   tüketici tarafı: kabulü durdurur, arabellekteki öğeleri boşaltır (park etmiş bir üreticiyi serbest bırakarak) ve sonraki sunumları atar

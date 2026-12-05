@@ -77,18 +77,19 @@ jiku 2 language
 +     `Vm.intercept[Fault]`, `Vm.intercept[GarbageCollection]` (`parasite.jvm` içinde) ve
 +     herhangi bir başvuru için `value.intercept[Destruction]`'dır.
 
-@ 0 9 0 162d1d79380239811239be9ebf9752e8
+@ 0 10 0 0aefede55c82723f10714028a60cb96e
 + entry .Cancellable   işin iptal edilebileceği bir tanıtıcı: `task.cancel()`
-+     Bir `Task` ancak gövdesi bir `Relenting` ise böyledir; bu yüzden `async(relent(6*7))` bir
-+     `Task[Int] & Cancellable`, `async(6*7)` ise üzerinde `cancel`'ın derlenmediği bir `Task[Int]`'tir.
-+     `map`, `bind`, `sequence`, `Promise#task` ve `Task.sleep` iptal edilebilir görevler verir,
-+     çünkü her biri bir iptal noktasında bekler.
++   detail
++       Bir `Task` ancak gövdesi bir `Relenting` ise böyledir; bu yüzden `async(relent(6*7))` bir
++       `Task[Int] & Cancellable`, `async(6*7)` ise üzerinde `cancel`'ın derlenmediği bir `Task[Int]`'tir.
++       `map`, `bind`, `sequence`, `Promise#task` ve `Task.sleep` iptal edilebilir görevler verir,
++       çünkü her biri bir iptal noktasında bekler.
 +   entry #cancel   görevi iptal eder: duraksadığı yerde keser, yol verdiği yerde durdurur
 +       Bitmiş bir görev etkilenmez. Çağrı görevin lifinin bitmesini bekler; böylece
 +       dönüşte gövdeden hiçbir şey çalışmaya devam etmez; görevin `await`'i ardından
 +       `Async.Error(Cancelled)` bildirir.
 
-@ 0 27 0 146d5afb3931c90d01c0f2b18b314378
+@ 0 31 0 0142e3b278ac1644073e033ba03889ca
 +   entry #promise   kapsam tamamlandığında kapsamın sonucuyla sonuçlanan söz
 +   entry #name   varsa kapsamın adı: bir `task`'ın adı ya da bir kök için denetleyicinin adı
 +   entry #chain   bu kapsamın ve atalarının her birinin başlatıldığı kod noktaları, en içteki önce
@@ -106,6 +107,10 @@ jiku 2 language
 +       kapsam tamamlandığında, başarısız olduğunda ya da iptal edildiğinde döner. Bu arada çağıran
 +       görev iptal edilirse `InterruptedException` fırlatır.
 +   entry #ready   kapsamın tamamlanıp tamamlanmadığı, başarısız olup olmadığı ya da iptal edilip edilmediği
++   entry #delegate   canlı her daemon olmayan çocuğa bir politika uygular, daemon çocukları iptal eder
++       `monitor.delegate(child => …)`, bir `Probate#cleanup`'ın tamamlanmış bir ebeveynin çalışır halde
++       bıraktığı çocuklara nasıl ulaştığıdır: her daemon çocuk iptal edilir ve lambda diğer her birinin
++       akıbetine karar verir (`probates.awaitProbate` onu bekler, `probates.cancelProbate` onu iptal eder).
 +   entry #cancel   kapsamı ve altındaki her şeyi iptal eder
 +       Bir `Worker` için bu, lifini duraksadığı yerde keser, onu iptal edilmiş olarak işaretler; böylece
 +       bir sonraki `relent()` onu durdurur; ardından lifin bitmesini bekler; bir `Root` için hiçbir şey yapmaz.
@@ -117,7 +122,7 @@ jiku 2 language
 +       Paket düzeyindeki `snooze`'un arkasındaki metot; bir `Worker` onu, görev iptal edilmişse duraksamadan
 +       önce ya da sonra hemen `InterruptedException` fırlatacak biçimde geçersiz kılar.
 
-@ 0 33 0 0264e6504e9064ec0cb98547d3aabfd1
+@ 0 29 0 0a6243a22c19abda09151169592accc3
 +   entry #promise   işçi sona erdiğinde gövdenin sonucuyla sonuçlanan söz
 +   entry #chain   bu işçinin başlatıldığı yer, ardından atalarının kod noktaları
 +   entry #evaluate   işçinin lifinde, işçiyi argüman olarak alarak bir kez çalıştırılan gövde
@@ -127,10 +132,6 @@ jiku 2 language
 +   entry #relentlessness   işçi başladığından beri geçen milisaniyenin `relent()` çağrısı sayısına bölümü
 +       Bir gövdenin ne sıklıkla gönüllü olarak bir iptal noktası sunduğunun kaba bir ölçüsü: yüksek
 +       relentlessness değerine sahip, uzun süre çalışan bir gövde, hızla iptal edilemeyen bir gövdedir.
-+   entry #delegate   canlı her daemon olmayan çocuğa bir politika uygular, daemon çocukları iptal eder
-+       `worker.delegate(child => …)`, bir `Probate#cleanup`'ın tamamlanmış bir ebeveynin çalışır halde
-+       bıraktığı çocuklara nasıl ulaştığıdır: her daemon çocuk iptal edilir ve lambda diğer her birinin
-+       akıbetine karar verir (`probates.awaitProbate` onu bekler, `probates.cancelProbate` onu iptal eder).
 +   entry #stack   işçinin ebeveynleri boyunca yolu, `supervisor://name@site//name@site` biçiminde
 +   entry #relent   bir iptal noktası: hemen döner ya da işçi iptal edilmişse `InterruptedException` fırlatır
 +       `#relentlessness`'a sayılır; işçi tamamlandıktan ya da başarısız olduktan sonra çağrılırsa panikler,

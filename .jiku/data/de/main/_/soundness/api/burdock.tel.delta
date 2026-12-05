@@ -9,5 +9,18 @@ jiku 2 language
 +     nach einem Upgrade jede Anforderung erneut herunter, und das alte Verzeichnis kann gelöscht
 +     werden.
 
+@ 0 10 0 017d15d877dafc3a18c4c9f8ed5464e9
++         Ausgelöst von `Repackager.repackage` und `Repackager.partition`: kein Manifest, keine
++         `Main-Class`, keine Ressource META-INF/burdock.deps, eine Abhängigkeit, die weder
++         veröffentlicht noch zwischengespeichert ist, oder ein Dateisystem-, Stream-, Archiv- oder
++         Nebenläufigkeitsfehler.
++     entry #detail   was schiefging
++   entry .BurdockMain   das Manifest-Attribut `Burdock-Main`: der eigene Einstiegspunkt der Anwendung
++   entry .BurdockRequire   das Manifest-Attribut `Burdock-Require`: die externalisierten Abhängigkeiten
++   entry .BurdockVerbosity   das Manifest-Attribut `Burdock-Verbosity`: wie viel der Bootstrap ausgibt
++       Einer der Werte `silent`, `error` (die Vorgabe), `info` oder `debug`; der Repackager schreibt
++       `silent`. Jeder andere Wert bricht den Start mit Status 2 ab.
++   entry .burdockRequire   schreibt `Burdock-Require` als leerzeichengetrennte `<sha256>:<url>`-Elemente
+
 @ 0 1 0 05851bcbf31da1f210a6d48df75abe0d
 + entry .ProgressBar   der Fortschrittsbalken des Repackagers: eine vierzig Zellen breite Anzeige in Glutfarben

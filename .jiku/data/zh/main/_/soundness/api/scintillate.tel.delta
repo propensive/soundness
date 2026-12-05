@@ -1,10 +1,15 @@
 jiku 2 language
 
-@ 0 20 0 0c61c84743e813b21de449739184d56b
+@ 0 7 0 10411a257ce36e320b17ffdf7e4bde1e
++       `SocketServer(port, local, tls)` 是基于 `java.net.ServerSocket` 的 HTTP 服务器，独立于 JDK 的 `httpserver`。
++       `port` 是要绑定的端口，或表示由系统选择空闲端口的 `0`；`local`（默认为 `true`）只绑定 `localhost`，`false` 则绑定所有网络接口；`tls` 是一个 `Optional[Tls]`，存在时提供 TLS 服务，并通过 ALPN 依次提供 `h2` 和 `http/1.1`，因此支持 HTTP/2 的客户端会在握手期间协商出 HTTP/2。
++       它需要一个 `WebserverErrorPage` given，把抛出异常的处理函数转换为响应。
+
+@ 0 20 0 1fc1f85943bb51061febae927e41cf54
 +   entry #port   构造时给出的端口：要绑定的端口，或表示任意空闲端口的 `0`
 +       `#handle` 返回的 `Service` 报告实际绑定的端口，每个被服务的 `Http.Connection` 也是如此，因此以 `0` 构建的服务器仍然可以被寻址。
 +   entry #local   是只绑定 `localhost`（`true`，默认值）还是绑定所有网络接口
-+   entry #ssl   用于提供 TLS 服务的 `SSLContext`，明文时为 `Unset`
++   entry #tls   用于提供 TLS 服务的 `Tls`，明文时为 `Unset`
 +       TLS 服务器通过 ALPN 提供 `h2` 和 `http/1.1`；协商出 `h2` 的连接由 HTTP/2 引擎驱动，使用同一个处理函数。
 +       无论作用域中是哪个 `Frontend`，TLS 路径总是每个连接使用一个虚拟线程，因为 `SSLSocket` 无法挂在选择器上。
 +   entry #handle   在选定的 `Frontend` 上用处理函数服务每个请求
@@ -12,5 +17,3 @@ jiku 2 language
 +       处理函数是从 `Http.Connection` 到 `Http.Response^{connection}` 的上下文函数：它可以在流式正文中保留连接，此外不能保留任何东西。
 +       它需要一个 `Monitor` 和 `Probate`（服务器的接受循环和每个连接都作为守护进程在它们之下运行）、一个 `Httpd.Event is Loggable`、一个 `Tactic[Httpd.Error]`（端口无法绑定时抛出）以及一个 `Frontend`；伴生对象将 `Frontend` 默认为 `Frontend.ThreadPerConnection`，而对明文服务器，`import frontends.reactiveFrontend` 会覆盖它：此时由选择器循环 `Reactor` 提供服务，处理函数在循环上内联运行。
 +       TLS 服务器忽略前端，走每连接一个守护进程的路径。
-
-% 0 2 0 12a057ec165d82cc1ae32769efa4a20a

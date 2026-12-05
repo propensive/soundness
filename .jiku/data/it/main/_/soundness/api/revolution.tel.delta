@@ -24,7 +24,7 @@ jiku 2 language
 +         negative_, come in `Semver(-1, 0, 0)`). Sollevato da `Semver.decodable` e da
 +         `Semver(…)`; un letterale `v"…"` segnala invece gli stessi problemi come errore di
 +         compilazione.
-+     entry .Reason   perché il testo non è una versione semantica: formato errato, un identificatore vuoto, uno zero iniziale, un carattere non valido o un numero negativo
++     entry .Reason   perché il testo non è una versione semantica: formato errato, identificatore vuoto, zero iniziale, carattere non valido o numero negativo
 
 % 0 1 0 1a90dce8b2e40cc31d979260e43072cf
 

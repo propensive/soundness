@@ -44,18 +44,20 @@ jiku 2 language
 +       the calling task is cancelled meanwhile.
 +   entry #ready   whether the scope has completed, failed or been cancelled
 
+@ 0 1 0 0d52fece394f0af21e626c5b21b62208
++   entry #delegate   applies a policy to each live non-daemon child, cancelling the daemon children
+
+@ 0 1 0 1dd9ed107cd7dc930315af9db29ee4ab
++       parent left running: every daemon child is cancelled, and the lambda decides the fate of
+
 @ 0 1 0 1aeea778022f9bcf16551034c36c9d03
 +       For a `Worker` this interrupts its strand where it pauses, marks it cancelled so that its
 
 @ 0 1 0 1151482ecbc0a46c1f9c08fc20113da0
 +       `InterruptedException` at once if the task is cancelled, before or after the pause.
 
-@ 0 2 0 172b6c3a95a50daf1e95760a9ce51863
+@ 0 1 0 1b92ab28f208515f0ad32235934c8c35
 +       with a high relentlessness is one which cannot be cancelled promptly.
-+   entry #delegate   applies a policy to each live non-daemon child, cancelling the daemon children
-
-@ 0 1 0 1dd9ed107cd7dc930315af9db29ee4ab
-+       parent left running: every daemon child is cancelled, and the lambda decides the fate of
 
 @ 0 1 0 01328ef7382f09d81c9c39a08470ccda
 +   entry #relent   a cancellation point: returns at once, or throws `InterruptedException` if the worker is cancelled

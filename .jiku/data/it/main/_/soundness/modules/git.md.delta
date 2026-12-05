@@ -20,6 +20,6 @@ jiku 2 language
 + protocollo di trasmissione di Git sopra di essi: qui, sopra qualunque `Http.Backend` sia
 + nell'ambito, e sopra un processo `ssh` avviato.
 
-% 0 1 0 0cd9132ba64d3d380592875927fec596
+% 0 4 0 0c9f30d1b80594ae03a856d553cdaee3
 
-% 0 1 0 1f476a035d62a352130e150fb51ebe16
+% 0 1 0 1c7ca8c2173f98bb08a45babc35cf2af

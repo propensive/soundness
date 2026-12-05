@@ -77,10 +77,10 @@ refer telekinesis.Http
 
 entry .SocketServer   the raw-TCP backend: HTTP/1.1 keep-alive, TLS and ALPN-negotiated HTTP/2
   detail
-      `SocketServer(port, local, ssl)` is an HTTP server over a `java.net.ServerSocket`,
+      `SocketServer(port, local, tls)` is an HTTP server over a `java.net.ServerSocket`,
       independent of the JDK's `httpserver`. `port` is the port to bind, or `0` for a free
       port chosen by the system; `local` (default `true`) binds `localhost` only, and `false`
-      binds every interface; `ssl` is an `Optional[javax.net.ssl.SSLContext]` which, when
+      binds every interface; `tls` is an `Optional[Tls]` which, when
       present, serves TLS and offers `h2` then `http/1.1` by ALPN, so a client which speaks
       HTTP/2 negotiates it during the handshake. It needs a `WebserverErrorPage` given, which
       turns a throwing handler into a response.
@@ -134,7 +134,7 @@ entry .SocketServer   the raw-TCP backend: HTTP/1.1 keep-alive, TLS and ALPN-neg
       The `Service` returned by `#handle` reports the port actually bound, as does every
       `Http.Connection` served, so a server built with `0` is still addressable.
   entry #local   whether only `localhost` is bound (`true`, the default) or every interface
-  entry #ssl   the `SSLContext` to serve TLS with, or `Unset` for cleartext
+  entry #tls   the `Tls` to serve TLS with, or `Unset` for cleartext
       A TLS server offers `h2` and `http/1.1` by ALPN; a connection which negotiates `h2`
       is driven by the HTTP/2 engine, with the same handler. The TLS path always uses a
       virtual thread per connection, whatever `Frontend` is in scope, since an `SSLSocket`

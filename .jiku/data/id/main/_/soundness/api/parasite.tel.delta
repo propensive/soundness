@@ -86,13 +86,14 @@ jiku 2 language
 +     `Vm.intercept[Shutdown]`, `Vm.intercept[Fault]`, `Vm.intercept[GarbageCollection]` (di
 +     `parasite.jvm`), dan `value.intercept[Destruction]` untuk referensi apa pun.
 
-@ 0 9 0 162d1d79380239811239be9ebf9752e8
+@ 0 10 0 0aefede55c82723f10714028a60cb96e
 + entry .Cancellable   handle yang melaluinya pekerjaan dapat dibatalkan: `task.cancel()`
-+     Sebuah `Task` hanya menjadi handle semacam ini jika body-nya adalah `Relenting`, sehingga
-+     `async(relent(6*7))` adalah `Task[Int] & Cancellable` dan `async(6*7)` adalah `Task[Int]` yang
-+     padanya `cancel` tidak dapat dikompilasi. `map`, `bind`, `sequence`, `Promise#task`, dan
-+     `Task.sleep` memberikan tugas yang dapat dibatalkan, karena masing-masing menunggu pada titik
-+     pembatalan.
++   detail
++       Sebuah `Task` hanya menjadi handle semacam ini jika body-nya adalah `Relenting`, sehingga
++       `async(relent(6*7))` adalah `Task[Int] & Cancellable` dan `async(6*7)` adalah `Task[Int]` yang
++       padanya `cancel` tidak dapat dikompilasi. `map`, `bind`, `sequence`, `Promise#task`, dan
++       `Task.sleep` memberikan tugas yang dapat dibatalkan, karena masing-masing menunggu pada titik
++       pembatalan.
 +   entry #cancel   membatalkan tugas: menginterupsinya di tempat ia berhenti sejenak, menghentikannya di tempat ia mengalah
 +       Tugas yang sudah selesai tidak terpengaruh. Panggilan ini menunggu strand tugas berakhir,
 +       sehingga saat kembali tidak ada bagian body yang masih berjalan; `await`-nya kemudian
@@ -103,7 +104,7 @@ jiku 2 language
 +       membatalkannya. Ia bersifat `Findable` dan `Resultant`: tipe `Result`-nya adalah apa yang
 +       dihasilkan cakupan (`Unit` untuk akar).
 
-@ 0 27 0 146d5afb3931c90d01c0f2b18b314378
+@ 0 31 0 0142e3b278ac1644073e033ba03889ca
 +   entry #promise   promise yang dituntaskan dengan hasil cakupan saat cakupan selesai
 +   entry #name   nama cakupan, jika ada: nama sebuah `task`, atau nama supervisor untuk akar
 +   entry #chain   codepoint tempat cakupan ini dan setiap leluhurnya diluncurkan, yang terdalam lebih dulu
@@ -123,6 +124,11 @@ jiku 2 language
 +       cakupan itu selesai, gagal, maupun dibatalkan. Ia melempar `InterruptedException` jika tugas
 +       pemanggil dibatalkan sementara itu.
 +   entry #ready   apakah cakupan sudah selesai, gagal, atau dibatalkan
++   entry #delegate   menerapkan kebijakan pada setiap anak non-daemon yang masih hidup, sambil membatalkan anak-anak daemon
++       `monitor.delegate(child => …)` adalah cara sebuah `Probate#cleanup` menjangkau anak-anak yang
++       dibiarkan berjalan oleh induk yang sudah selesai: setiap anak daemon dibatalkan, dan lambda
++       memutuskan nasib setiap anak lainnya (`probates.awaitProbate` menunggunya,
++       `probates.cancelProbate` membatalkannya).
 +   entry #cancel   membatalkan cakupan dan semua yang ada di bawahnya
 +       Untuk sebuah `Worker`, ini menginterupsi strand-nya di tempat ia berhenti sejenak, menandainya
 +       dibatalkan sehingga `relent()` berikutnya menghentikannya, dan menunggu strand itu berakhir;
@@ -140,7 +146,7 @@ jiku 2 language
 +       anggota di bawah ini adalah apa yang dapat dilakukan body dengan worker-nya sendiri dan apa
 +       yang dapat diamati induk dari seorang anak.
 
-@ 0 45 0 0085f97e03c0f71313dfc97dbb13963a
+@ 0 41 0 10d2181b3200c3f01658a12d49ac19b0
 +   entry #promise   promise yang dituntaskan dengan hasil body saat worker berakhir
 +   entry #chain   lokasi peluncuran worker ini diikuti codepoint milik leluhurnya
 +   entry #evaluate   body, dijalankan sekali pada strand milik worker dengan worker itu sebagai argumennya
@@ -150,11 +156,6 @@ jiku 2 language
 +   entry #relentlessness   milidetik yang berlalu sejak worker dimulai, dibagi jumlah panggilan `relent()`
 +       Ukuran kasar seberapa sering sebuah body menawarkan titik pembatalan: body yang berjalan lama
 +       dengan relentlessness tinggi adalah body yang tidak dapat dibatalkan dengan cepat.
-+   entry #delegate   menerapkan kebijakan pada setiap anak non-daemon yang masih hidup, sambil membatalkan anak-anak daemon
-+       `worker.delegate(child => …)` adalah cara sebuah `Probate#cleanup` menjangkau anak-anak yang
-+       dibiarkan berjalan oleh induk yang sudah selesai: setiap anak daemon dibatalkan, dan lambda
-+       memutuskan nasib setiap anak lainnya (`probates.awaitProbate` menunggunya,
-+       `probates.cancelProbate` membatalkannya).
 +   entry #stack   path worker melalui induk-induknya, sebagai `supervisor://name@site//name@site`
 +   entry #relent   titik pembatalan: langsung kembali, atau melempar `InterruptedException` jika worker dibatalkan
 +       Dihitung dalam `#relentlessness`; memicu panic jika dipanggil setelah worker selesai atau

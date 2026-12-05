@@ -428,16 +428,6 @@ jiku 2 language
 +       avec `img.alt` et `width` avec `img.width` (un `Optional[Int]`), grâce à
 +       `Unattributive`.
 
-@ 0 4 0 1335ce17a9dc4d6916310168123c071b
-+   entry #Noscript
-+     info
-+         `<noscript>` : un repli pour quand les scripts sont désactivés ; transparent, plus des
-+         enfants `<link>`, `<style>` et `<meta>`
-+     detail
-+         Dans un `<body>`, il accepte ce qu'accepte son parent. La spécification n'autorise que
-+         `<link>`, `<style>` et `<meta>` dans un `<head>`, qui n'admet de toute façon rien d'autre ;
-+         les trois sont admis où que se trouve l'élément.
-
 @ 0 4 0 12257c989de90a8b045eca6dc52cad05
 +     detail
 +         `Html.Mode.Raw` : le contenu est lu jusqu'au premier `</script>` sans décoder les entités
@@ -449,6 +439,46 @@ jiku 2 language
 +     info
 +         `<selectedcontent>` : le contenu reflété de l'option choisie d'un `<select>`
 +         personnalisable ; vide
+
+@ 2 5 0 009c6f888da3561b0d853fb8d558aad7
++         ```scala
++         import soundness.*
++         import htmlDoms.whatwg
++         import htmlDoms.whatwg.*
++         import strategies.throwUnsafely
+
+@ 0 4 0 1adc05f4664031a50a9620fefdd67e7b
++         t"""<svg><circle r="1"/></svg>""".read[Html of Flow]
++         // Svg(Html.Element.foreign("circle", Map(t"r" -> t"1")))
++         ```
++   entry #Table   `<table>` : un tableau, sur `<caption>`, `<colgroup>`, `<thead>`, `<tbody>` et `<tfoot>`
++       Seulement des espaces entre les enfants, et une frontière pour les éléments de mise en
++       forme. Un `<tr>` donné directement à un `Table(…)` ne compile pas ; l'analyseur, en
++       revanche, infère le `<tbody>` (`#infer`), de sorte que `<table><tr>…` se lit
++       `Table(Tbody(Tr(…)))`.
++   entry #Tbody   `<tbody>` : les lignes du corps d'un tableau, sur `<tr>` ; à fermeture automatique, insérable, espaces entre eux
++   entry #Td   `<td>` : une cellule de données, sur du contenu de flux ; à fermeture automatique, et une frontière
++       Prend `colspan`, `rowspan` et `headers`.
++   entry #Template   `<template>` : un fragment inerte, sur du contenu de flux et de métadonnées et tout enfant in situ
++       Comme son contenu n'est jamais rendu sur place, il admet ce qui n'est par ailleurs valide
++       qu'à l'intérieur d'une liste, d'un tableau, d'une ligne, d'un ruby ou d'un `<select>` :
++       `<li>`, `<tr>`, `<td>`, `<option>`, `<source>`, etc. Sérialisé en `<template></template>`
++       lorsqu'il est vide ; analysé jusqu'à un `</template>` obligatoire. Prend `shadowrootmode`
++       et ses semblables `shadowroot…`.
++   entry #Textarea   `<textarea>` : un contrôle de texte multiligne, sur du texte
++       `Html.Mode.Rcdata` : les entités de son contenu sont décodées mais aucune balise n'est
++       reconnue, de sorte que `<textarea><div>x</div></textarea>` se lit comme le texte
++       `<div>x</div>`. Prend `name`, `rows`, `cols`, `wrap`, `placeholder`, `maxlength`,
++       `minlength`, `required`, `readonly`, `disabled`, `dirname`, `form` et `autocomplete`.
++   entry #Tfoot   `<tfoot>` : les lignes de pied d'un tableau, sur `<tr>` ; à fermeture automatique, espaces entre eux
++   entry #Th   `<th>` : une cellule d'en-tête, sur du contenu de flux ; à fermeture automatique, et une frontière
++       Prend `colspan`, `rowspan`, `headers`, `scope` et `abbr`.
++   entry #Thead   `<thead>` : les lignes d'en-tête d'un tableau, sur `<tr>` ; à fermeture automatique, espaces entre eux
++   entry #Time   `<time>` : une date ou une heure, sur du contenu phrastique ; `datetime` en donne la forme lisible par une machine
++   entry #Title   `<title>` : le titre du document, sur du texte ; dans `<head>`
++       `Html.Mode.Rcdata` : `<title>a &amp; <b></title>` se lit comme le texte `a & <b>`.
++   entry #Tr   `<tr>` : une ligne de tableau, sur `<td>` et `<th>` ; à fermeture automatique, insérable, espaces entre eux
++   entry #Track   `<track>` : une piste de texte synchronisée pour `<audio>` ou `<video>` ; une balise vide avec un préréglage pour chaque `kind`
 
 @ 0 28 0 058ee08e1b32b7ba1bf5fe0570cc274c
 +     detail

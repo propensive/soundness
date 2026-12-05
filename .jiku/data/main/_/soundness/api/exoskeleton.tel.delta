@@ -5,3 +5,7 @@ jiku 2 release
 
 @ 0 1 0 076ce6628a375e4107d861becf1cdf12
 +     entry #invocation   recognizes `{completions}` and `{admin}` requests, and builds an `Invocation` otherwise
+
+@ 0 1 0 0adaa9730eeae54207e43b98d13fb9a1
++       detail
++           `Missing`: the flag was required but absent: _the required flag `--name` was not specified_

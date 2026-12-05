@@ -8,5 +8,17 @@ jiku 2 language
 +     usavano `~/.cache/burdock`; nulla la migra, quindi il primo avvio dopo l'aggiornamento
 +     scarica di nuovo ogni requisito, e la vecchia directory può essere eliminata.
 
+@ 0 10 0 017d15d877dafc3a18c4c9f8ed5464e9
++         Sollevato da `Repackager.repackage` e `Repackager.partition`: nessun manifest, nessun
++         `Main-Class`, nessuna risorsa META-INF/burdock.deps, una dipendenza né pubblicata né in
++         cache, o un fallimento di filesystem, di stream, di archivio o di concorrenza.
++     entry #detail   che cosa è andato storto
++   entry .BurdockMain   l'attributo di manifest `Burdock-Main`: il punto di ingresso proprio dell'applicazione
++   entry .BurdockRequire   l'attributo di manifest `Burdock-Require`: le dipendenze esternalizzate
++   entry .BurdockVerbosity   l'attributo di manifest `Burdock-Verbosity`: quanto stampa il bootstrap
++       Uno tra `silent`, `error` (il predefinito), `info` o `debug`; il riconfezionatore scrive
++       `silent`. Qualsiasi altro valore ferma l'avvio con stato 2.
++   entry .burdockRequire   scrive `Burdock-Require` come elementi `<sha256>:<url>` separati da spazi
+
 @ 0 1 0 05851bcbf31da1f210a6d48df75abe0d
 + entry .ProgressBar   la barra di avanzamento del riconfezionatore: un indicatore di quaranta celle nei colori della brace

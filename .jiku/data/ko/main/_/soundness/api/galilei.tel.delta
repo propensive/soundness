@@ -82,6 +82,28 @@ jiku 2 language
 +       `createParents` 아래에서는 `CreateFlag.Parents` 없이도 빠진 조상을 만듭니다.
 +   entry #apply   빠진 조상을 만든 뒤에, 또는 만들지 않고 `path`에서 연산을 실행함
 
+@ 0 20 0 0aae37d98c52a8db097535c2b0018c1a
++   entry .whole   통째 청크 끝점만으로 된 핸들. 이 프로세스의 파일이 아닌 소스를 위한 것
++       `Handle.whole(reader, writer)`는 내용 전체를 내놓는 함수와 그것을 받는 함수로 핸들을
++       만들며, 스트리밍 형식은 이로부터 유도됩니다. 데몬으로 전달된 클라이언트의 디스크립터에
++       대해 `Fdtable.Descriptor`가 제공하는 것이 이것입니다.
++   entry .streamable   `Read`를 허용하는 핸들은 `Streamable by Data`이므로 `read[T]`와 `stream`이 동작함
++       소환될 때의 `Tactic[Truncation.Error]`를 유지합니다.
++   entry .writable   `Write`를 허용하는 핸들은 `Writable by Data`이므로 스트림을 기록할 수 있음
++       소환될 때의 `Emit[Truncation.Error]`를 유지합니다.
++   entry .sink   `Write`를 허용하는 핸들은 `Sink by Data over Credit`임
++   entry .stream   `handle.stream`: `Read`를 허용하는 핸들에서, 내용 전체를 `Chain[Data]`로
++   entry #read   `handle.read[T]`: `Read`를 허용하는 핸들에서, `T`로 디코딩한 내용
++       `Tactic[Truncation.Error]` 아래에서 임의의 `Chain[Data] is Readable to T`(`Data`,
++       `Text`, 또는 형식의 리더)를 통해 디코딩합니다.
++   entry .write   `handle.write(source)`: `Write`를 허용하는 핸들에서, `Streamable by Data`인 모든 것을 기록함
++       `Chain[Data]`, `Text`, `Data` 또는 스트림이며, `Emit[Truncation.Error]` 아래에서 핸들의
++       인테이크로 흘려 넣습니다.
++   entry #reader   `Chain[Data]`로서의 내용 전체
++   entry #writer   `Chain[Data]`를 내용으로 기록함
++   entry #source   백엔드의 버퍼에서 제공되는, `Stream[Data] over Credit`로서의 내용
++   entry #intake   파일에 기록하는 `Intake[Data] over Credit`
+
 @ 0 3 0 0a52b8ee30150a1d10cd9b4208fe0501
 +       인스턴스는 `Platform.fileCreatable`, `directoryCreatable`,
 +       `fifoCreatable`이 인스턴스화하므로 임포트가 필요 없습니다. 이 객체에 직접 접근하는

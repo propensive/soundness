@@ -514,6 +514,17 @@ jiku 2 language
 +     entry #move   move o registro de uma posição para outra
 +   entry .Cell   aquilo sobre o que um registro de um `Ratel.Provider` é feito, e de onde os seus membros são lidos
 
+@ 0 9 0 1a4b10f4138cdcb80e95f36dc6a6ca34
++         A linha de uma struct, o texto de um escalar, o número de vezes que uma flag ocorre, ou
++         nada. É a `Origin` do provedor, e o que uma instância `Intensional` para um dos seus
++         escalares lê.
++
++         `Absent`: um membro que não está presente
++     entry .Struct   uma struct, como a sua linha
++     entry .Value   um escalar, como o texto que o seu codec dá
++     entry .Flag   uma flag, como o número de vezes que ela ocorre
++   entry .Table   os registros de uma struct repetível, tal como um `Ratel.Provider` os tipa
+
 @ 0 19 0 12ca2faa71ef1d261ad3c5143634046d
 +         Erro `↯/s.118.11`: _the RaTEL image cannot be used because `reason`_. `Ratel.Error.Reason`
 +         numera os seus casos de 1 a 30 pelo código `↯/t.5` da especificação RaTEL, que o código

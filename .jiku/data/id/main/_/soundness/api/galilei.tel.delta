@@ -88,6 +88,28 @@ jiku 2 language
 +       leluhur yang belum ada tanpa `CreateFlag.Parents`.
 +   entry #apply   menjalankan operasi pada `path`, setelah membuat atau tidak membuat leluhurnya yang belum ada
 
+@ 0 20 0 0aae37d98c52a8db097535c2b0018c1a
++   entry .whole   handle yang hanya atas endpoint seluruh-chunk, untuk sumber yang bukan berkas milik proses ini
++       `Handle.whole(reader, writer)` membangun handle dari fungsi yang menghasilkan seluruh isi
++       dan fungsi yang menerimanya, dengan bentuk-bentuk streaming diturunkan. Inilah yang
++       disediakan `Fdtable.Descriptor` untuk deskriptor klien yang dibawa ke sebuah daemon.
++   entry .streamable   handle yang memberikan `Read` bersifat `Streamable by Data`, sehingga `read[T]` dan `stream` bekerja padanya
++       Mempertahankan `Tactic[Truncation.Error]` tempat ia di-summon.
++   entry .writable   handle yang memberikan `Write` bersifat `Writable by Data`, sehingga sebuah stream dapat ditulis ke sana
++       Mempertahankan `Emit[Truncation.Error]` tempat ia di-summon.
++   entry .sink   handle yang memberikan `Write` adalah sebuah `Sink by Data over Credit`
++   entry .stream   `handle.stream`: seluruh isi sebagai `Chain[Data]`, pada handle yang memberikan `Read`
++   entry #read   `handle.read[T]`: isi yang didekode sebagai `T`, pada handle yang memberikan `Read`
++       Melalui `Chain[Data] is Readable to T` apa pun — `Data`, `Text`, atau pembaca sebuah format —
++       di bawah sebuah `Tactic[Truncation.Error]`.
++   entry .write   `handle.write(source)`: menulis apa saja yang `Streamable by Data`, pada handle yang memberikan `Write`
++       Sebuah `Chain[Data]`, `Text`, `Data`, atau stream; dipompa ke intake milik handle di bawah
++       sebuah `Emit[Truncation.Error]`.
++   entry #reader   seluruh isi sebagai `Chain[Data]`
++   entry #writer   menulis sebuah `Chain[Data]` sebagai isinya
++   entry #source   isi sebagai `Stream[Data] over Credit`, dilayani dari buffer backend
++   entry #intake   sebuah `Intake[Data] over Credit` yang menulis ke berkas
+
 @ 0 3 0 0a52b8ee30150a1d10cd9b4208fe0501
 +       Instans-instansnya diinstansiasi oleh `Platform.fileCreatable`, `directoryCreatable`, dan
 +       `fifoCreatable`, sehingga tidak diperlukan impor; objek ini dicapai secara langsung hanya

@@ -1608,19 +1608,17 @@ entry .protointernal   the macro and runtime behind the `url"…"` interpolator
   detail
       Not for direct use. `refined` is the macro: it checks the literal at compile time with
       placeholder substitutions, and splices a runtime parse with the real ones, typed to the
-      scheme the literal names. `Runtime` is the interpolator state machine the spliced code
+      scheme the literal names. `Runtime` holds the methods the spliced code
       calls, and `UrlInterpolatorError` is what it throws when a substituted value makes the
       URL invalid.
   entry .UrlInterpolatorError   thrown when a runtime substitution makes the URL invalid
     entry #detail   the message
-  entry .Runtime   the interpolator's state machine: parse, substitute, insert and complete
+  entry .Runtime   what the code of a `url"…"` literal calls for each substituted value
     hidden
     detail
         Not for direct use: the methods the spliced code of `url"…"` calls.
-    entry .initial   the empty state
-    entry .parse   appends a literal part
-    entry .skip   stands in for a substitution with no known placeholder
-    entry .substitute   stands in for a substitution with its placeholder, at compile time
-    entry .insert   splices a `Url.Fragment`: a port after a colon, or text encoded or raw
-    entry .complete   parses the accumulated text as a `Url[Label]`
+    entry .text   the text of a substituted `Url.Fragment`
+    entry .host   reads substituted text as a `Host`
+    entry .ipv6   reads substituted text as an IPv6 `Host`
+    entry .port   reads a substituted `Url.Fragment`, or its text, as a port
   entry .refined   the macro behind `url"…"`

@@ -29,3 +29,15 @@ jiku 2 release
 
 @ 1 0 0 02593bf645f966be0d01b063cef4b9c5
 +     entry #has   whether an address falls within the subnet, as `subnet"2001:db8::/32".has(ip"2001:db8::1")`
+
+@ 0 1 0 170e555f803f703006e4ff5d6f999f20
++       scheme the literal names. `Runtime` holds the methods the spliced code
+
+@ 0 1 0 131bab3dc23ad46b18f3243c63b2cbdf
++   entry .Runtime   what the code of a `url"…"` literal calls for each substituted value
+
+@ 0 6 0 03902e2344e0f83a148462ea86dcff42
++     entry .text   the text of a substituted `Url.Fragment`
++     entry .host   reads substituted text as a `Host`
++     entry .ipv6   reads substituted text as an IPv6 `Host`
++     entry .port   reads a substituted `Url.Fragment`, or its text, as a port
