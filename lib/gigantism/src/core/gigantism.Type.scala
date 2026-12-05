@@ -150,6 +150,13 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
       given Contexts.Context = context
       wrapType(tpe.rawType.memberInfo(member.raw))
 
+    // The type which a type member of a given name is in a value of this type, if it has one:
+    // `specification.Series`, for the type of `specification`.
+    def typeMember(name: Text)(using Quotes): Optional[Type] =
+      given Contexts.Context = context
+      val member = Names.typeName(name.s)
+      if tpe.rawType.member(member).exists then wrapType(tpe.rawType.select(member)) else Unset
+
     // The term a singleton type is the type of, where it can be referred to: a stable path, or
     // an object. A literal's type has a value instead, as a `Type.Constant`.
     def term(using Quotes): Optional[Term] =
