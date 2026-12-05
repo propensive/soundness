@@ -119,10 +119,22 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
     def repr(using quotes: Quotes): quotes.reflect.TypeRepr =
       tpe.rawType.asInstanceOf[quotes.reflect.TypeRepr]
 
+    // The types a type constructor is applied to in this type, in order; a type which is not
+    // an application has none.
+    def arguments: List[Type] = tpe.rawType match
+      case applied: Types.AppliedType => List.from(applied.args).map(wrapType(_))
+      case _                          => Nil
+
     // The definition a type refers to, if it refers to one: its class, or the alias it names.
     def symbol(using Quotes): Optional[Symbol] =
       given Contexts.Context = context
       optional(tpe.rawType.typeSymbol)
+
+    // The definition whose value a singleton type is the type of, if it is one's: an object,
+    // or a case of an enumeration which takes no parameters.
+    def termSymbol(using Quotes): Optional[Symbol] =
+      given Contexts.Context = context
+      optional(tpe.rawType.termSymbol)
 
     // The class of a type's values, seen through its aliases, if it has one.
     def classSymbol(using Quotes): Optional[Symbol.Class] =
@@ -236,6 +248,11 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
       // The annotation, as the term which constructs it.
       def annotation(using Quotes): Term =
         wrapTerm(tpe.rawType.asInstanceOf[Types.AnnotatedType].annot.tree(using context))
+
+      // Another type, carrying the same annotation as this one.
+      def annotating(other: Type)(using Quotes): Annotated =
+        val annotation = tpe.rawType.asInstanceOf[Types.AnnotatedType].annot
+        wrapType(Types.AnnotatedType(other.rawType, annotation)(using context))
 
   // The shape of a type constructor which is written as a function of types, over its body.
   opaque type Lambda <: Type = Type

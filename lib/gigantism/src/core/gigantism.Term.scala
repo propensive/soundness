@@ -38,7 +38,8 @@ import scala.reflect.TypeTest
 
 import dotty.tools.dotc.ast.tpd
 import dotty.tools.dotc.ast.tpd.TreeOps
-import dotty.tools.dotc.core.{Contexts, Names, Types}
+import dotty.tools.dotc.core.{Contexts, Flags, Names, Scopes, Symbols, Types}
+import dotty.tools.dotc.typer.{Implicits, Typer}
 
 import anticipation.*
 import murmuration.*
@@ -163,6 +164,32 @@ object Term extends scala.caps.Pure, TermShapes:
       case failure: stock.ImplicitSearchFailure => failure.explanation.tt
       case _                                    => Unset
 
+  // The given instance of a type, if there is one, from a search in which a given instance of
+  // each of some other types is taken to be in scope, though none is: what would be found if
+  // they were. The term which is found may refer to them, and can then only be examined, not
+  // spliced. There is no such search in the stock API.
+  def assuming(givens: Type*)(tpe: Type)(using Quotes): Optional[Term] =
+    val outer: Contexts.Context = context
+    given Contexts.Context = outer
+
+    val assumed = List.iterator(givens).zipWithIndex.map: (assumption, index) =>
+      Symbols.newSymbol
+        ( outer.owner, Names.termName("assumed$"+index), Flags.Given, assumption.rawType )
+
+    val scope = outer.fresh.setScope(Scopes.newScopeWith(assumed.toList*))
+
+    val result =
+      new Typer(0).inferImplicit(tpe.rawType, tpd.EmptyTree, outer.owner.span)(using scope)
+
+    result match
+      case success: Implicits.SearchSuccess => wrapTerm(success.tree)
+      case _                                => Unset
+
+  // The term for a tuple of terms, in order, whatever the type of each.
+  def tuple(terms: List[Term])(using Quotes): Term of Tuple =
+    val scope = SpliceScope.getCurrent(using context)
+    Expr.ofTupleFromSeq(List.iterator(terms).map(term => ExprImpl(term.tree, scope)).toList).term
+
   // The term for a function of one parameter, or of two, each given as its name and its type,
   // whose body is made from the terms which refer to them; `Term.Lambda` makes one of any
   // number of parameters.
@@ -247,8 +274,12 @@ object Term extends scala.caps.Pure, TermShapes:
 
   // The same term, with a function literal which is applied where it is written replaced by
   // its body, and its parameters by their arguments.
-  extension [topic](term: Term of topic)
-    def betaReduce(using Quotes): Term of topic = Expr.betaReduce(term.expr).term
+  // A term whose static type is not known is reduced in the same way, and its type is still
+  // not known.
+  extension (term: Term)
+    def betaReduce(using Quotes): Term of term.Topic =
+      val expr = ExprImpl(term.tree, SpliceScope.getCurrent(using context))
+      Expr.betaReduce(expr).term.asInstanceOf[Term of term.Topic]
 
   // The term beneath the `Inlined` wrappers which the argument of an inline method arrives in,
   // and the term itself where there are none; a macro applies it to any term whose shape it is
