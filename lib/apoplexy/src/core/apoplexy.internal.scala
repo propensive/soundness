@@ -33,7 +33,7 @@
 package apoplexy
 
 import scala.collection.immutable.Seq
-import scala.quoted.{Type, *}
+import scala.quoted.{Expr, Quotes}
 
 import anticipation.*
 import contingency.*
@@ -91,54 +91,30 @@ object Apoplexy:
 
   // --- refinement-type helpers (mirroring xenophile) ----------------------
 
-  private def refinements(using quotes: Quotes)(repr: quotes.reflect.TypeRepr)
-  :   scala.collection.immutable.Map[Text, quotes.reflect.TypeRepr] =
+  private def refinements(using Quotes)(tpe: Type)
+  :   scala.collection.immutable.Map[Text, Type] =
 
-    import quotes.reflect.*
+    tpe.dealias match
+      case Type.Refinement(parent, name, member) => refinements(parent).updated(name, member)
+      case Type.Intersection(left, right)        => refinements(left) ++ refinements(right)
+      case _                                     => scala.collection.immutable.Map()
 
-    repr.dealias match
-      case Refinement(parent, name, TypeBounds(_, hi)) => refinements(parent).updated(name.tt, hi)
-      case Refinement(parent, name, info)              => refinements(parent).updated(name.tt, info)
-      case AndType(left, right)                        => refinements(left) ++ refinements(right)
-      case _                                           => scala.collection.immutable.Map()
+  private def stringOf(using Quotes)(tpe: Type): Text = tpe match
+    case Type.Constant(value: String) => value.tt
+    case _                            => halt(m"expected a string literal type")
 
-  private def stringOf(using quotes: Quotes)(repr: quotes.reflect.TypeRepr): Text =
-    import quotes.reflect.*
+  private def literalType(using Quotes)(value: Text): Type = Type.Constant(value.s)
 
-    repr.absolve match
-      case ConstantType(StringConstant(value)) => value.tt
-      case _                                   => halt(m"expected a string literal type")
+  private def apiType(using Quotes)(locus: Text, source: Text, transport: Type): Type =
+    val withLocus = Type.Refinement(Type[Api], t"Locus", literalType(locus))
+    val withSource = Type.Refinement(withLocus, t"Source", literalType(source))
+    Type.Refinement(withSource, t"Transport", transport)
 
-  private def literalType(using quotes: Quotes)(value: Text): quotes.reflect.TypeRepr =
-    import quotes.reflect.*
-
-    ConstantType(StringConstant(value.s))
-
-  private def bounds(using quotes: Quotes)(repr: quotes.reflect.TypeRepr)
-  :   quotes.reflect.TypeBounds =
-
-    import quotes.reflect.*
-    TypeBounds(repr, repr)
-
-  private def apiType(using quotes: Quotes)
-    ( locus: Text, source: Text, transport: quotes.reflect.TypeRepr )
-  :   quotes.reflect.TypeRepr =
-
-    import quotes.reflect.*
-
-    val withLocus = Refinement(TypeRepr.of[Api], "Locus", bounds(literalType(locus)))
-    val withSource = Refinement(withLocus, "Source", bounds(literalType(source)))
-    Refinement(withSource, "Transport", bounds(transport))
-
-  private def receiver(using quotes: Quotes)(self: Expr[Api])
-  :   (Text, Text, quotes.reflect.TypeRepr) =
-
-    import quotes.reflect.*
-
-    val members = refinements(self.asTerm.tpe.widen).to(Map)
+  private def receiver(using Quotes)(self: Term of Api): (Text, Text, Type) =
+    val members = refinements(self.tpe.widen).to(Map)
     val locus = members(t"Locus").lay(t"/")(stringOf(_))
     val source = members(t"Source").or(halt(m"the receiver has no spec `Source`"))
-    val transport = members(t"Transport").or(TypeRepr.of[Json])
+    val transport = members(t"Transport").or(Type[Json])
 
     (locus, stringOf(source), transport)
 
@@ -182,7 +158,8 @@ object Apoplexy:
     case Http.Trace   => t"trace"
     case _            => t"get"
 
-  private def methodExpr(using Quotes)(method: Http.Method): Expr[Http.Method] = method match
+  private def methodExpr(using Quotes)(method: Http.Method): Term of (? <: Http.Method) =
+    method match
     case Http.Post    => '{Http.Post}
     case Http.Put     => '{Http.Put}
     case Http.Patch   => '{Http.Patch}
@@ -234,27 +211,17 @@ object Apoplexy:
 
   // The credential in scope for a security scheme, by the scheme's name, and the type of its
   // value
-  private def credentialFor(using quotes: Quotes)(scheme: Text)
-  :   Optional[(Expr[Any], quotes.reflect.TypeRepr)] =
+  private def credentialFor(using Quotes)(scheme: Text): Optional[(Term, Type)] =
+    val target = Type.Refinement(Type[Credential], t"Self", literalType(scheme))
 
-    import quotes.reflect.*
-
-    val target = Refinement(TypeRepr.of[Credential], "Self", bounds(literalType(scheme)))
-
-    Implicits.search(target) match
-      case success: ImplicitSearchSuccess =>
-        refinements(success.tree.tpe.widen).get(t"Result").map((success.tree.asExpr, _)).optional
-
-      case _ =>
-        Unset
+    Term.summon(target).let: credential =>
+      refinements(credential.tpe.widen).get(t"Result").map((credential, _)).optional
 
   // The header, or query parameter, presenting one credential, for one scheme of a requirement;
   // `Unset` when no credential of a fitting type is in scope
-  private def presentation(using quotes: Quotes)
+  private def presentation(using Quotes)
     ( doc: OpenApi, verb: Text, key: Text, scheme: Text, scopes: List[Text] )
-  :   Optional[Either[Expr[Http.Header], Expr[(Text, Text)]]] =
-
-    import quotes.reflect.*
+  :   Optional[Presentation] =
 
     val definition = doc.components.let(_.securitySchemes(scheme)).or:
       halt:
@@ -266,33 +233,31 @@ object Apoplexy:
     credentialFor(scheme).absolve match
       case Unset => Unset
 
-      case (credential: Expr[Any] @unchecked, result: TypeRepr @unchecked) =>
-        def text: Boolean = result <:< TypeRepr.of[Text]
-        def auth: Boolean = result <:< TypeRepr.of[Auth]
-        def token: Boolean = result <:< TypeRepr.of[Authorization]
+      case (credential: Term @unchecked, result: Type @unchecked) =>
+        def text: Boolean = result <:< Type[Text]
+        def auth: Boolean = result <:< Type[Auth]
+        def token: Boolean = result <:< Type[Authorization]
 
         definition.kind match
           case OpenApi.SecurityScheme.Kind.ApiKey if text =>
-            val name = Expr(definition.name.or(scheme).s)
+            val name: Term of String = Term(definition.name.or(scheme).s)
             val typed = '{$credential.asInstanceOf[Credential { type Result = Text }]}
 
             definition.`in`.or(t"header") match
-              case t"query"  => Right('{($name.tt, $typed.value)})
-              case t"cookie" => Left('{Api.cookieKey($typed, $name.tt)})
-              case _         => Left('{Api.apiKey($typed, $name.tt)})
+              case t"query"  => Presentation.Parameter('{($name.tt, $typed.value)})
+              case t"cookie" => Presentation.Header('{Api.cookieKey($typed, $name.tt)})
+              case _         => Presentation.Header('{Api.apiKey($typed, $name.tt)})
 
           case OpenApi.SecurityScheme.Kind.Http | OpenApi.SecurityScheme.Kind.OAuth2
             | OpenApi.SecurityScheme.Kind.OpenIdConnect if auth =>
-            Left('{Api.httpAuth($credential.asInstanceOf[Credential { type Result <: Auth }])})
+            Presentation.Header:
+              '{Api.httpAuth($credential.asInstanceOf[Credential { type Result <: Auth }])}
 
           case OpenApi.SecurityScheme.Kind.Http | OpenApi.SecurityScheme.Kind.OAuth2
             | OpenApi.SecurityScheme.Kind.OpenIdConnect if token =>
             val typed = '{$credential.asInstanceOf[Credential { type Result = Authorization }]}
-
-            val strings: Expr[scala.collection.immutable.List[String]] =
-              Expr(scopes.map(_.s).stdlib)
-
-            val scopesExpr: Expr[List[Text]] = '{List.from($strings).map(_.tt)}
+            val strings = Term.list[String](scopes.map[Term of String](scope => Term(scope.s)))
+            val scopesExpr: Term of List[Text] = '{$strings.map(_.tt)}
 
             val tactic = Expr.summon[Tactic[OAuth.Error]].getOrElse:
               val advice = t"a `Tactic[OAuth.Error]` is needed, for a token lacking a scope"
@@ -306,7 +271,7 @@ object Apoplexy:
             val diagnostics = Expr.summon[Diagnostics].getOrElse:
               halt(m"a `Diagnostics` is needed where an API is called")
 
-            Left('{Api.tokenAuth($typed, $scopesExpr)(using $tactic, $diagnostics)})
+            Presentation.Header('{Api.tokenAuth($typed, $scopesExpr)(using $tactic, $diagnostics)})
 
           case OpenApi.SecurityScheme.Kind.MutualTls =>
             halt:
@@ -316,7 +281,7 @@ object Apoplexy:
 
           case kind =>
             val shown = result.show
-            val kindName = kind.show
+            val kindName: Text = kind.show
 
             halt:
               m"""
@@ -325,7 +290,11 @@ object Apoplexy:
                 token a `Credential to Authorization`
               """
 
-  private type Presentation = Either[Expr[Http.Header], Expr[(Text, Text)]]
+  // How one credential is presented: as a header of the request, or as a parameter of its query
+  private enum Presentation:
+    case Header(term: Term of Http.Header)
+    case Parameter(term: Term of (Text, Text))
+
   private type Presentations = scala.collection.immutable.List[Presentation]
 
   // The presentations of every scheme of one requirement, when each has a credential in scope;
@@ -431,11 +400,7 @@ object Apoplexy:
 
   // --- schema → Scala type -------------------------------------------------
 
-  private def schemaType(using quotes: Quotes)(doc: OpenApi, schema: JsonSchema)
-  :   quotes.reflect.TypeRepr =
-
-    import quotes.reflect.*
-
+  private def schemaType(using Quotes)(doc: OpenApi, schema: JsonSchema): Type =
     schema match
       // A reference to a component schema is followed, so a `$ref` to a string type reads as
       // `Text`; a chain deeper than a few hops (or a cycle) reads as `Json`
@@ -451,47 +416,37 @@ object Apoplexy:
             other
 
         follow(ref, 0) match
-          case _: JsonSchema.Ref => TypeRepr.of[Json]
+          case _: JsonSchema.Ref => Type[Json]
           case other             => schemaType(doc, other)
 
       case integer: JsonSchema.Integer =>
-        if integer.format == JsonSchema.Format.Int64 then TypeRepr.of[Long] else TypeRepr.of[Int]
+        if integer.format == JsonSchema.Format.Int64 then Type[Long] else Type[Int]
 
-      case _: JsonSchema.Number  => TypeRepr.of[Double]
-      case _: JsonSchema.String  => TypeRepr.of[Text]
-      case _: JsonSchema.Boolean => TypeRepr.of[Boolean]
+      case _: JsonSchema.Number  => Type[Double]
+      case _: JsonSchema.String  => Type[Text]
+      case _: JsonSchema.Boolean => Type[Boolean]
 
       case array: JsonSchema.Array =>
-        array.items.lay(TypeRepr.of[Json])(schemaType(doc, _)).asType.absolve match
-          case '[element] => TypeRepr.of[List[element]]
+        Type.Applied(Type[List], array.items.lay[Type](Type[Json])(schemaType(doc, _)))
 
       case _ =>
-        TypeRepr.of[Json]
+        Type[Json]
 
   // Whether an argument's type may fill a parameter of the schema's type: exactly, or by the
   // widenings a caller would expect, an `Int` where the schema says int64, or an integer where
   // it says number.
-  private def conforms(using quotes: Quotes)
-    ( actual: quotes.reflect.TypeRepr, expected: quotes.reflect.TypeRepr )
-  :   Boolean =
-
-    import quotes.reflect.*
-
-    val integral = actual <:< TypeRepr.of[Int] || actual <:< TypeRepr.of[Long]
-    val widensToLong = expected =:= TypeRepr.of[Long] && actual <:< TypeRepr.of[Int]
-    val fractional = integral || actual <:< TypeRepr.of[Float]
-    val widensToDouble = expected =:= TypeRepr.of[Double] && fractional
+  private def conforms(using Quotes)(actual: Type, expected: Type): Boolean =
+    val integral = actual <:< Type[Int] || actual <:< Type[Long]
+    val widensToLong = expected =:= Type[Long] && actual <:< Type[Int]
+    val fractional = integral || actual <:< Type[Float]
+    val widensToDouble = expected =:= Type[Double] && fractional
 
     // A parameter whose schema names no one type (`oneOf`, an object) takes any argument
-    val untyped = expected =:= TypeRepr.of[Json]
+    val untyped = expected =:= Type[Json]
 
     actual <:< expected || widensToLong || widensToDouble || untyped
 
-  private def pathParamType(using quotes: Quotes)(doc: OpenApi, path: Text, parameter: Text)
-  :   quotes.reflect.TypeRepr =
-
-    import quotes.reflect.*
-
+  private def pathParamType(using Quotes)(doc: OpenApi, path: Text, parameter: Text): Type =
     val params =
       pathItem(doc, path).lay(List[OpenApi.Parameter]()): (_, item) =>
         item.operations.keys.to[List].bind(parameters(doc, path, _))
@@ -499,8 +454,8 @@ object Apoplexy:
     def matches(param: OpenApi.Parameter): Boolean =
       param.name == parameter && param.`in` == OpenApi.Parameter.In.Path
 
-    params.seek(matches).lay(TypeRepr.of[Text]): param =>
-      param.schema.lay(TypeRepr.of[Text])(schemaType(doc, _))
+    params.seek(matches).lay[Type](Type[Text]): param =>
+      param.schema.lay[Type](Type[Text])(schemaType(doc, _))
 
   // --- media types and their carriers ---------------------------------------
 
@@ -511,18 +466,12 @@ object Apoplexy:
   // The type which carries a media type, if a `Construable` for it is in scope at the expansion.
   // A structured-syntax suffix (`application/problem+json`) falls back to the type it names
   // (`application/json`).
-  private def construable(using quotes: Quotes)(media: Text): Optional[quotes.reflect.TypeRepr] =
-    import quotes.reflect.*
+  private def construable(using Quotes)(media: Text): Optional[Type] =
+    def search(name: Text): Optional[Type] =
+      val target = Type.Refinement(Type[Construable], t"Self", literalType(name))
 
-    def search(name: Text): Optional[TypeRepr] =
-      val target = Refinement(TypeRepr.of[Construable], "Self", bounds(literalType(name)))
-
-      Implicits.search(target) match
-        case success: ImplicitSearchSuccess =>
-          refinements(success.tree.tpe.widen).get(t"Result").optional
-
-        case _ =>
-          Unset
+      Term.summon(target).let: construable =>
+        refinements(construable.tpe.widen).get(t"Result").optional
 
     search(media).or:
       val group = media.cut(t"/").head
@@ -546,10 +495,13 @@ object Apoplexy:
     names.seek(construable(_).present).or(names.head)
 
   // A media type the spec names, as a `MediaType` value in the generated code, if it parses
-  private def mediaTypeExpr(using Quotes)(media: Text): Optional[Expr[MediaType]] =
+  private def mediaTypeExpr(using Quotes)(media: Text): Optional[Term of MediaType] =
+    val name: Term of String = Term(media.s)
+
     // Parsed here first, so the generated parse cannot fail; a gated helper rather than a
     // spliced `unsafely`, whose context function a quote cannot match under capture checking.
-    safely(Media.parse(media)).let: _ => '{Media.unsafeParse(${Expr(media.s)}.tt)(using Unsafe)}
+    safely(Media.parse(media)).let[Term of MediaType]: _ =>
+      '{Media.unsafeParse($name.tt)(using Unsafe)}
 
   // How a declared error response is raised: by the class of its status, a range class for
   // `4XX`-style keys (and for a numbered status telekinesis does not name), or `OtherError` for
@@ -614,8 +566,8 @@ object Apoplexy:
         case media: Text => construable(media).absolve match
           case Unset => Payload.Carrier(t"text/plain")
 
-          case repr: quotes.reflect.TypeRepr @unchecked =>
-            if repr =:= quotes.reflect.TypeRepr.of[Json]
+          case carrier: Type @unchecked =>
+            if carrier =:= Type[Json]
             then recordPayload(status, referable, media)
             else Payload.Carrier(media)
 
@@ -652,46 +604,37 @@ object Apoplexy:
     fields.map: (name, member) => (name, relax(member))
 
   // The error class a declared response raises, applied to its payload type
-  private def failureType(using quotes: Quotes)(failure: Failure): quotes.reflect.TypeRepr =
-    import quotes.reflect.*
-
-    val payload: TypeRepr = failure.payload match
-      case Payload.Empty          => TypeRepr.of[Unit]
-      case Payload.Carrier(media) => construable(media).or(TypeRepr.of[Text])
+  private def failureType(using Quotes)(failure: Failure): Type =
+    val payload: Type = failure.payload match
+      case Payload.Empty          => Type[Unit]
+      case Payload.Carrier(media) => construable(media).or(Type[Text])
 
       case Payload.Record(fields, many) =>
         val (refined, _) =
           Specification.recordExpansion[Json, Json.Provider, Json.Provider.Error]
             ( '{Api.Records}, fields )
 
-        refined.absolve match
-          case '[refined] =>
-            if many then TypeRepr.of[List[refined]] else TypeRepr.of[refined]
+        if many then Type.Applied(Type[List], refined) else refined
 
-    val errorClass: TypeRepr = failure.status match
-      case status: Http.Status =>
-        val name = status.toString
-        Symbol.requiredClass(s"apoplexy.Api.$name").typeRef
+    val name: Text = failure.status match
+      case status: Http.Status => status.toString.tt
 
       case _ =>
-        val name =
-          if failure.key == t"default" then "OtherError"
-          else if failure.key.starts(t"1") then "Informational"
-          else if failure.key.starts(t"3") then "Redirection"
-          else if failure.key.starts(t"4") then "ClientError"
-          else "ServerError"
+        if failure.key == t"default" then t"OtherError"
+        else if failure.key.starts(t"1") then t"Informational"
+        else if failure.key.starts(t"3") then t"Redirection"
+        else if failure.key.starts(t"4") then t"ClientError"
+        else t"ServerError"
 
-        Symbol.requiredClass(s"apoplexy.Api.$name").typeRef
+    val errorClass: Symbol.Class =
+      Symbol.Class.named(t"apoplexy.Api.$name").or(halt(m"there is no error class Api.$name"))
 
-    errorClass.appliedTo(payload)
+    Type.Applied(errorClass.tpe, payload)
 
   // The union of an operation's declared error types, `Nothing` where it declares none
-  private def failureTransport(using quotes: Quotes)(failures: List[Failure])
-  :   quotes.reflect.TypeRepr =
-
-    import quotes.reflect.*
-    val types: List[TypeRepr] = failures.map(failureType(_))
-    types.fold[TypeRepr](TypeRepr.of[Nothing]): (left, right) => OrType(left, right)
+  private def failureTransport(using Quotes)(failures: List[Failure]): Type =
+    val types: List[Type] = failures.map(failureType(_))
+    types.fold[Type](Type[Nothing]): (left, right) => Type.Union(left, right)
 
   // The status of the response an operation's success returns: `200` or `201` where the
   // operation declares one, else its lowest-numbered 2xx.
@@ -712,34 +655,32 @@ object Apoplexy:
   // The type an `Api.Response` construes its body as: the carrier of the response's media type;
   // the raw `Http.Response`, with a warning, when nothing in scope construes it; `Unit` when the
   // response has no body.
-  private def responseTransport(using quotes: Quotes)
+  private def responseTransport(using Quotes)
     ( doc: OpenApi, locus: Text, verb: Text, operation: OpenApi.Operation )
-  :   quotes.reflect.TypeRepr =
+  :   Type =
 
-    import quotes.reflect.*
-
-    responseContent(doc, operation).let(chosenMedia(_)).lay(TypeRepr.of[Unit]): media =>
+    responseContent(doc, operation).let(chosenMedia(_)).lay[Type](Type[Unit]): media =>
       construable(media).or:
-        report.warning
-          ( s"nothing in scope construes the $media response of $verb $locus, so " +
-            "`call()` yields the raw `Http.Response`; import its entry from `construables` " +
-            "(for example `construables.pngConstruable`) to read it as a value" )
+        warn:
+          m"""
+            nothing in scope construes the $media response of $verb $locus, so `call()` yields
+            the raw `Http.Response`; import its entry from `construables` (for example
+            `construables.pngConstruable`) to read it as a value
+          """
 
-        TypeRepr.of[Http.Response]
+        Type[Http.Response]
 
   // The transport of the navigation types: the carrier every operation's success response has,
   // else `Json` as a neutral placeholder. The authoritative type is recomputed per operation by
   // `invoke`.
-  private def uniformTransport(using quotes: Quotes)(doc: OpenApi): quotes.reflect.TypeRepr =
-    import quotes.reflect.*
-
+  private def uniformTransport(using Quotes)(doc: OpenApi): Type =
     val names =
       doc.paths.values.flatMap(_.operations.values).to[List].bind: operation =>
         responseContent(doc, operation).let(medias(_).head).lay(List[Text]())(List(_))
 
     names.to[Set].to[List] match
-      case List(name) => construable(name).or(TypeRepr.of[Json])
-      case _          => TypeRepr.of[Json]
+      case List(name) => construable(name).or(Type[Json])
+      case _          => Type[Json]
 
   // --- invocation ----------------------------------------------------------
 
@@ -747,17 +688,15 @@ object Apoplexy:
   // `locus`: typechecks named args against the query and header parameters, the
   // single optional positional against the request body, and records the success
   // response schema's pointer in the result type.
-  private def invoke(using quotes: Quotes)
-    ( self:       Expr[Api],
+  private def invoke(using Quotes)
+    ( self:       Term of Api,
       doc:        OpenApi,
       source:     Text,
       locus:      Text,
       method:     Http.Method,
-      named:      List[(Text, Expr[Any])],
-      positional: List[Expr[Any]] )
-  :   Expr[Any] =
-
-    import quotes.reflect.*
+      named:      List[(Text, Term)],
+      positional: List[Term] )
+  :   Term =
 
     val verb = methodName(method)
 
@@ -771,30 +710,31 @@ object Apoplexy:
     val headerParams = params.filter(_.`in` == OpenApi.Parameter.In.Header)
 
     // A named argument fills the query parameter of that name, else the header parameter
-    def entry(name: Text, argExpr: Expr[Any], param: OpenApi.Parameter): Expr[(Text, Text)] =
-      val expected = param.schema.lay(TypeRepr.of[Text])(schemaType(doc, _))
-      val actual = argExpr.asTerm.tpe.widen
+    def entry(name: Text, argument: Term, param: OpenApi.Parameter): Term of (Text, Text) =
+      val expected = param.schema.lay[Type](Type[Text])(schemaType(doc, _))
+      val actual = argument.tpe.widen
       val where = if param.`in` == OpenApi.Parameter.In.Query then t"query" else t"header"
 
       if !conforms(actual, expected)
       then halt(m"the $where parameter $name expects ${expected.show}")
 
-      actual.asType.absolve match
+      actual.absolve match
         case '[argType] =>
-          val value = argExpr.asExprOf[argType]
+          val value = argument.narrow[argType]
+          val label: Term of String = Term(name.s)
 
-          val showable = Expr.summon[argType is Showable].getOrElse:
+          val showable = Term.summon[argType is Showable].or:
             halt(m"the $where parameter $name cannot be rendered as text")
 
-          '{(${Expr(name.s)}.tt, $showable.text($value))}
+          '{($label.tt, $showable.text($value))}
 
-    val queryEntries: List[Expr[(Text, Text)]] = named.bind: (name, argExpr) =>
-      queryParams.seek(_.name == name).lay(List[Expr[(Text, Text)]]()): param =>
-        List(entry(name, argExpr, param))
+    val queryEntries: List[Term of (Text, Text)] = named.bind: (name, argument) =>
+      queryParams.seek(_.name == name).lay(List[Term of (Text, Text)]()): param =>
+        List(entry(name, argument, param))
 
-    val headerEntries: List[Expr[(Text, Text)]] = named.bind: (name, argExpr) =>
-      headerParams.seek(_.name == name).lay(List[Expr[(Text, Text)]]()): param =>
-        List(entry(name, argExpr, param))
+    val headerEntries: List[Term of (Text, Text)] = named.bind: (name, argument) =>
+      headerParams.seek(_.name == name).lay(List[Term of (Text, Text)]()): param =>
+        List(entry(name, argument, param))
 
     named.each: (name, _) =>
       if !queryParams.exists(_.name == name) && !headerParams.exists(_.name == name)
@@ -806,20 +746,20 @@ object Apoplexy:
 
     val presented: Presentations = credentials(doc, verb, key, operation)
 
-    val credentialHeaders: List[Expr[Http.Header]] =
-      List.from(presented.collect { case Left(header) => header })
+    val credentialHeaders: List[Term of Http.Header] =
+      List.from(presented.collect { case Presentation.Header(header) => header })
 
-    val credentialQueries: List[Expr[(Text, Text)]] =
-      List.from(presented.collect { case Right(entry) => entry })
+    val credentialQueries: List[Term of (Text, Text)] =
+      List.from(presented.collect { case Presentation.Parameter(entry) => entry })
 
-    val queryExpr: Expr[Query] =
-      '{Query(${Lifts.list(List.concat(queryEntries, credentialQueries))})}
+    val queryExpr: Term of Query =
+      '{Query(${Term.list[(Text, Text)](List.concat(queryEntries, credentialQueries))})}
 
-    val paramHeaders: List[Expr[Http.Header]] =
-      headerEntries.map: entry => '{Http.Header($entry(0), $entry(1))}
+    val paramHeaders: List[Term of Http.Header] =
+      headerEntries.map[Term of Http.Header]: entry => '{Http.Header($entry(0), $entry(1))}
 
-    val headersExpr: Expr[List[Http.Header]] =
-      Lifts.list(List.concat(paramHeaders, credentialHeaders))
+    val headersExpr: Term of List[Http.Header] =
+      Term.list[Http.Header](List.concat(paramHeaders, credentialHeaders))
 
     val status = successStatus(operation).or(t"200")
 
@@ -830,64 +770,69 @@ object Apoplexy:
     // The `accept` header names the response media type the client construes
     val accept: Optional[Text] = responseContent(doc, operation).let(chosenMedia(_))
 
-    val acceptExpr: Expr[Optional[MediaType]] = accept.let(mediaTypeExpr(_)).absolve match
-      case Unset                             => '{Unset}
-      case media: Expr[MediaType] @unchecked => '{Optional($media)}
+    val acceptExpr: Term of Optional[MediaType] = accept.let(mediaTypeExpr(_)).absolve match
+      case Unset                                  => '{Unset: Optional[MediaType]}
+      case media: (Term of MediaType) @unchecked => '{Optional($media)}
 
-    val bodyExpr: Expr[Api.Body] = positional match
+    val bodyExpr: Term of Api.Body = positional match
       case Nil =>
         if requestBody.let(_.required.or(false)).or(false)
         then halt(m"$verb $locus requires a request body")
 
         '{Api.Body.Empty}
 
-      case List(argExpr) =>
+      case List(argument) =>
         val media = requestBody.let { body => chosenMedia(body.content) }.or:
           halt(m"$verb $locus takes no request body")
 
-        val carrierRepr = construable(media).or:
+        val carrierType = construable(media).or:
           val advice = t"import its entry from `construables`"
           val body = t"the $media request body of $verb $locus"
           halt(m"nothing in scope construes $body; $advice")
 
-        val mediaExpr: Expr[MediaType] = mediaTypeExpr(media).or:
+        val mediaExpr: Term of MediaType = mediaTypeExpr(media).or:
           halt(m"the request media type $media of $verb $locus is not a media type")
 
-        val actual = argExpr.asTerm.tpe.widen
+        val actual = argument.tpe.widen
 
-        carrierRepr.asType.absolve match
+        carrierType.absolve match
           case '[carrier] =>
             // [quote-wall] a frozen `Data` carrier is re-minted as `Array[Byte]^{any.rd}` wherever
             // it crosses a quote, so the body is built by `Api.Body.data`, whose signature names
             // the frozen type in ordinary code.
-            def bare(tpe: TypeRepr): TypeRepr = tpe match
-              case AnnotatedType(parent, _) => bare(parent)
-              case other                    => other.dealias
+            def bare(tpe: Type): Type = tpe match
+              case Type.Annotated(parent) => bare(parent)
+              case other                  => other.dealias
+
+            val bytes: Boolean = bare(carrierType).arguments match
+              case element :: _ => element =:= Type[Byte]
+              case _            => false
 
             val frozenData =
-              bare(carrierRepr).typeSymbol == bare(TypeRepr.of[Data]).typeSymbol &&
-                bare(carrierRepr).typeArgs.headOption.exists(_ =:= TypeRepr.of[Byte])
+              bytes && bare(carrierType).symbol.lay(false): symbol =>
+                bare(Type.untyped[Data]).symbol.lay(false)(_ == symbol)
 
-            val postable: Expr[carrier is Postable] =
+            val postable: Term of (carrier is Postable) =
               if frozenData then '{Postable.data}.asInstanceOf[Expr[carrier is Postable]]
-              else Expr.summon[carrier is Postable].getOrElse:
+              else Term.summon[carrier is Postable].or:
                 val advice = t"import its entry from `postables`"
-                val body = t"the $carrierRepr request body of $verb $locus"
+                val body = t"the ${carrierType.show} request body of $verb $locus"
                 halt(m"no `Postable` for $body is in scope; $advice")
 
-            if frozenData && actual <:< carrierRepr then
-              val value = argExpr.asExprOf[Data]
+            if frozenData && actual <:< carrierType then
+              // A frozen array's type has a capture set, so the argument is an `Expr`.
+              val value: Expr[Data] = argument.narrow[Data].expr
               '{Api.Body.data($mediaExpr, $value)}
-            else if actual <:< carrierRepr then
-              val value = argExpr.asExprOf[carrier]
+            else if actual <:< carrierType then
+              val value = argument.narrow[carrier]
               '{Api.Body.content[carrier]($mediaExpr, $value)(using $postable)}
             else
-              actual.asType.absolve match
+              actual.absolve match
                 case '[bodyType] =>
-                  val value = argExpr.asExprOf[bodyType]
+                  val value = argument.narrow[bodyType]
 
-                  val encodable = Expr.summon[bodyType is Encodable in carrier].getOrElse:
-                    halt(m"the request body cannot be encoded as ${carrierRepr.show}")
+                  val encodable = Term.summon[bodyType is Encodable in carrier].or:
+                    halt(m"the request body cannot be encoded as ${carrierType.show}")
 
                   val encoded = '{$encodable.encoded($value)}
                   '{Api.Body.content[carrier]($mediaExpr, $encoded)(using $postable)}
@@ -907,23 +852,23 @@ object Apoplexy:
         t"#/paths/${escape(key)}/$verb/responses/$status/content/$mediaContent/schema"
 
     val mExpr = methodExpr(method)
-    val locusExpr = Expr(key.s)
+    val locusExpr: Term of String = Term(key.s)
 
     val failure = failureTransport(failures(doc, source, key, verb, operation))
 
     val responseType =
-      List
-        ( ("Result", bounds(literalType(pointer))),
-          ("Form", bounds(literalType(source))),
-          ("Locus", bounds(literalType(key))),
-          ("Verb", bounds(literalType(verb))),
-          ("Transport", bounds(transport)),
-          ("Failure", bounds(failure)) )
+      List[(Text, Type)]
+        ( (t"Result", literalType(pointer)),
+          (t"Form", literalType(source)),
+          (t"Locus", literalType(key)),
+          (t"Verb", literalType(verb)),
+          (t"Transport", transport),
+          (t"Failure", failure) )
 
-      . fold[TypeRepr](TypeRepr.of[Api.Response]): (parent, member) =>
-          Refinement(parent, member(0), member(1))
+      . fold[Type](Type[Api.Response]): (parent, member) =>
+          Type.Refinement(parent, member(0), member(1))
 
-    responseType.asType.absolve match
+    responseType.absolve match
       case '[type result <: Api.Response; result] =>
         ' {
             val request =
@@ -941,10 +886,10 @@ object Apoplexy:
   // Invokes the sole non-DELETE method of a complete endpoint (the `apply`
   // shortcut). DELETE never participates: a sole-DELETE endpoint still requires
   // an explicit `.delete()`.
-  private def shortcut(using quotes: Quotes)
-    ( self: Expr[Api], doc: OpenApi, source: Text, locus: Text,
-      named: List[(Text, Expr[Any])], positional: List[Expr[Any]] )
-  :   Expr[Any] =
+  private def shortcut(using Quotes)
+    ( self: Term of Api, doc: OpenApi, source: Text, locus: Text,
+      named: List[(Text, Term)], positional: List[Term] )
+  :   Term =
 
     val methods =
       pathItem(doc, locus).lay(List[Http.Method]()): (_, item) =>
@@ -962,17 +907,18 @@ object Apoplexy:
 
   // Extracts the (name, value) pairs from `applyDynamicNamed` arguments; a
   // positional argument arrives with an empty name.
-  private def pairs(using quotes: Quotes)(args: Expr[Seq[(String, Any)]])
-  :   List[(Text, Expr[Any])] =
-
+  private def pairs(using Quotes)(args: Term of Seq[(String, Any)]): List[(Text, Term)] =
     // Hoisted from the `map` below: quote patterns inside a combinator lambda in a macro risk
     // the `wildApprox` crash.
-    def pair(expr: Expr[(String, Any)]): (Text, Expr[Any]) = expr match
-      case '{($key: String, $value)} => (key.valueOrAbort.tt, value)
-      case _                         => halt(m"arguments must be passed directly")
+    def pair(term: Term of (String, Any)): (Text, Term) = term match
+      case '{($key: String, $value)} =>
+        (key.term.value.or(halt(m"the name of an argument must be a literal")).tt, value.term)
+
+      case _ =>
+        halt(m"arguments must be passed directly")
 
     args match
-      case Lifts.Varargs(exprs) => exprs.map(pair)
+      case Term.Varargs(terms) => terms.map(pair)
 
       case _ =>
         halt(m"arguments must be passed directly")
@@ -982,31 +928,33 @@ object Apoplexy:
 
   // --- macros --------------------------------------------------------------
 
-  def root(resource: Expr[Resource]): Macro[Api] = rootWith(resource, Unset)
+  def root(resource: Term of Resource)(using Quotes): Term of (? <: Api) =
+    rootWith(resource, Unset)
 
-  def rootAt(resource: Expr[Resource], base: Expr[HttpUrl]): Macro[Api] = rootWith(resource, base)
+  def rootAt(resource: Term of Resource, base: Term of HttpUrl)(using Quotes)
+  :   Term of (? <: Api) =
+
+    rootWith(resource, base)
 
   // The base URL comes from the spec's first server, with its variables at their defaults,
   // checked as a URL when the code compiles. A server URL which is relative (`/api/v3`), or
   // absent, needs a base from the caller, which it then extends; a caller's base replaces an
   // absolute server URL outright.
-  private def rootWith(using Quotes)(resource: Expr[Resource], base: Optional[Expr[HttpUrl]])
-  :   Expr[Api] =
+  private def rootWith(using Quotes)
+    ( resource: Term of Resource, base: Optional[Term of HttpUrl] )
+  :   Term of (? <: Api) =
 
-    import quotes.reflect.*
-
-    val members =
-      (refinements(resource.asTerm.tpe) ++ refinements(resource.asTerm.tpe.widen)).to(Map)
+    val members = (refinements(resource.tpe) ++ refinements(resource.tpe.widen)).to(Map)
 
     val source =
       members(t"Locus").lay(halt(m"the resource has no `Locus` path"))(stringOf(_))
 
     val doc = spec(source)
     val server = doc.servers.head.lay(t"")(_.resolved)
-    val serverExpr = Expr(server.s)
+    val serverExpr: Term of String = Term(server.s)
 
     // A plain match: a quote inside an inline argument (`lay`'s lambda) crashes the pickler
-    val baseExpr: Expr[HttpUrl] = base.absolve match
+    val baseExpr: Term of HttpUrl = base.absolve match
       case Unset =>
         if server == t"" then halt(m"the spec declares no server; pass a `base` URL")
 
@@ -1019,17 +967,21 @@ object Apoplexy:
         // Validated above, so the generated decoding cannot fail (see `mediaTypeExpr`).
         '{unsafeHttpUrl($serverExpr.tt)(using Unsafe)}
 
-      case supplied: Expr[HttpUrl] @unchecked =>
+      case supplied: (Term of HttpUrl) @unchecked =>
         if server.starts(t"/") then '{Api.extend($supplied, $serverExpr.tt)} else supplied
 
     val transport = uniformTransport(doc)
 
-    apiType(t"/", source, transport).asType.absolve match
+    apiType(t"/", source, transport).absolve match
       case '[type result <: Api; result] =>
         '{Api.make(Api.Request(Http.Get, $baseExpr, t"/")).asInstanceOf[result]}
 
-  def select(self: Expr[Api], field: Expr[String]): Macro[Any] =
-    val name = field.valueOrAbort.tt
+  // The name of the member a dynamic selection or application names
+  private def member(using Quotes)(field: Term of String): Text =
+    field.value.or(halt(m"the name of a member must be a literal")).tt
+
+  def select(self: Term of Api, field: Term of String)(using Quotes): Term =
+    val name = member(field)
     val (locus, source, wire) = receiver(self)
     val doc = spec(source)
 
@@ -1040,14 +992,9 @@ object Apoplexy:
       case _ =>
         navigate(self, source, doc, locus, name, wire)
 
-  private def navigate(using quotes: Quotes)
-    ( self:   Expr[Api],
-      source: Text,
-      doc:    OpenApi,
-      locus:  Text,
-      name:   Text,
-      wire:   quotes.reflect.TypeRepr )
-  :   Expr[Any] =
+  private def navigate(using Quotes)
+    ( self: Term of Api, source: Text, doc: OpenApi, locus: Text, name: Text, wire: Type )
+  :   Term =
 
     val newLocus = join(locus, name)
     val newSegs = segments(newLocus)
@@ -1055,20 +1002,22 @@ object Apoplexy:
 
     if !keys.exists(isPrefix(newSegs, _)) then halt(m"no path begins with $newLocus")
 
-    val locusExpr = Expr(newLocus.s)
+    val locusExpr: Term of String = Term(newLocus.s)
 
-    apiType(newLocus, source, wire).asType.absolve match
+    apiType(newLocus, source, wire).absolve match
       case '[type result <: Api; result] =>
         '{Api.make($self.request.copy(path = $locusExpr.tt)).asInstanceOf[result]}
 
-  def applied(self: Expr[Api], field: Expr[String], args: Expr[Seq[Any]]): Macro[Any] =
-    val name = field.valueOrAbort.tt
+  def applied(self: Term of Api, field: Term of String, args: Term of Seq[Any])(using Quotes)
+  :   Term =
+
+    val name = member(field)
     val (locus, source, wire) = receiver(self)
     val doc = spec(source)
 
-    val positional = args match
-      case Lifts.Varargs(exprs) => exprs
-      case _                    => halt(m"arguments must be passed directly")
+    val positional: List[Term] = args match
+      case Term.Varargs(terms) => terms
+      case _                   => halt(m"arguments must be passed directly")
 
     verbs(name) match
       case method: Http.Method if defines(doc, locus, method) =>
@@ -1089,17 +1038,15 @@ object Apoplexy:
 
         . apply: template => fillTemplate(self, source, doc, newLocus, template, positional, wire)
 
-  private def fillTemplate(using quotes: Quotes)
-    ( self:       Expr[Api],
+  private def fillTemplate(using Quotes)
+    ( self:       Term of Api,
       source:     Text,
       doc:        OpenApi,
       newLocus:   Text,
       template:   Text,
-      positional: List[Expr[Any]],
-      wire:       quotes.reflect.TypeRepr )
-  :   Expr[Any] =
-
-    import quotes.reflect.*
+      positional: List[Term],
+      wire:       Type )
+  :   Term =
 
     val parameter = templateName(template)
     val templatedLocus = join(newLocus, template)
@@ -1109,20 +1056,20 @@ object Apoplexy:
       case _          => halt(m"path parameter $parameter needs one argument")
 
     val expected = pathParamType(doc, templatedLocus, parameter)
-    val actual = arg.asTerm.tpe.widen
+    val actual = arg.tpe.widen
 
     if !conforms(actual, expected)
     then halt(m"path parameter $parameter expects ${expected.show}")
 
-    val locusExpr = Expr(templatedLocus.s)
-    val paramExpr = Expr(parameter.s)
+    val locusExpr: Term of String = Term(templatedLocus.s)
+    val paramExpr: Term of String = Term(parameter.s)
 
-    apiType(templatedLocus, source, wire).asType.absolve match
-      case '[type result <: Api; result] => actual.asType.absolve match
+    apiType(templatedLocus, source, wire).absolve match
+      case '[type result <: Api; result] => actual.absolve match
         case '[argType] =>
-          val value = arg.asExprOf[argType]
+          val value = arg.narrow[argType]
 
-          val showable = Expr.summon[argType is Showable].getOrElse:
+          val showable = Term.summon[argType is Showable].or:
             halt(m"the path parameter $parameter cannot be rendered as text")
 
           ' {
@@ -1133,10 +1080,12 @@ object Apoplexy:
               . asInstanceOf[result]
             }
 
-  def appliedNamed(self: Expr[Api], field: Expr[String], args: Expr[Seq[(String, Any)]])
-  :   Macro[Any] =
+  def appliedNamed
+    ( self: Term of Api, field: Term of String, args: Term of Seq[(String, Any)] )
+    ( using Quotes )
+  :   Term =
 
-    val name = field.valueOrAbort.tt
+    val name = member(field)
     val (locus, source, wire) = receiver(self)
     val doc = spec(source)
     val entries = pairs(args)
@@ -1191,15 +1140,13 @@ object Apoplexy:
 
   // The response's schema pointer and spec source, from its refinements, once the response is
   // known to be JSON
-  private def jsonResponse(using Quotes)(self: Expr[Api.Response], what: Text): (Text, Text) =
-    import quotes.reflect.*
-
-    val members = (refinements(self.asTerm.tpe) ++ refinements(self.asTerm.tpe.widen)).to(Map)
+  private def jsonResponse(using Quotes)(self: Term of Api.Response, what: Text): (Text, Text) =
+    val members = (refinements(self.tpe) ++ refinements(self.tpe.widen)).to(Map)
 
     val transport = members(t"Transport").or:
       halt(m"$what needs a response whose transport is known")
 
-    if !(transport =:= TypeRepr.of[Json]) then
+    if !(transport =:= Type[Json]) then
       val shown = transport.show
       halt(m"$what reads a JSON response, but this response is construed as $shown")
 
@@ -1232,9 +1179,9 @@ object Apoplexy:
   // `map`'s live type variables trips the compiler's `wildApprox` assertion.
   private def statusCases(using Quotes)
     ( failures: scala.collection.immutable.List[Failure],
-      code0:    Expr[Int],
-      raise:    Failure => Expr[Nothing] )
-  :   scala.collection.immutable.List[(Expr[Boolean], Expr[Nothing])] =
+      code0:    Term of Int,
+      raise:    Failure => Term of Nothing )
+  :   scala.collection.immutable.List[(Term of Boolean, Term of Nothing)] =
 
     failures match
       case scala.collection.immutable.Nil => scala.collection.immutable.Nil
@@ -1244,38 +1191,38 @@ object Apoplexy:
           case status: Http.Status => status.code
           case _                   => 0
 
-        val expected: Expr[Int] = Expr(code)
-        val test: Expr[Boolean] = '{$code0 == $expected}
-        val body: Expr[Nothing] = raise(failure)
+        val expected: Term of Int = Term(code)
+        val test: Term of Boolean = '{$code0 == $expected}
+        val body: Term of Nothing = raise(failure)
         scala.collection.immutable.::((test, body), statusCases(rest, code0, raise))
 
   private def rangeCasesOf(using Quotes)
     ( failures: scala.collection.immutable.List[Failure],
-      code0:    Expr[Int],
-      raise:    Failure => Expr[Nothing] )
-  :   scala.collection.immutable.List[(Expr[Boolean], Expr[Nothing])] =
+      code0:    Term of Int,
+      raise:    Failure => Term of Nothing )
+  :   scala.collection.immutable.List[(Term of Boolean, Term of Nothing)] =
 
     failures match
       case scala.collection.immutable.Nil => scala.collection.immutable.Nil
 
       case scala.collection.immutable.::(failure, rest) =>
         val digit: Int = failure.key.s.charAt(0).toInt - '0'.toInt
-        val range: Expr[Int] = Expr(digit)
-        val test: Expr[Boolean] = '{$code0 / 100 == $range}
-        val body: Expr[Nothing] = raise(failure)
+        val range: Term of Int = Term(digit)
+        val test: Term of Boolean = '{$code0 / 100 == $range}
+        val body: Term of Nothing = raise(failure)
         scala.collection.immutable.::((test, body), rangeCasesOf(rest, code0, raise))
 
   // A chain of `if`s over the cases, ending in `otherwise`
   private def cascade(using Quotes)
-    ( cases:     scala.collection.immutable.List[(Expr[Boolean], Expr[Nothing])],
-      otherwise: Expr[Nothing] )
-  :   Expr[Nothing] =
+    ( cases:     scala.collection.immutable.List[(Term of Boolean, Term of Nothing)],
+      otherwise: Term of Nothing )
+  :   Term of Nothing =
 
     cases match
       case scala.collection.immutable.Nil => otherwise
 
       case scala.collection.immutable.::((test, body), rest) =>
-        val tail: Expr[Nothing] = cascade(rest, otherwise)
+        val tail: Term of Nothing = cascade(rest, otherwise)
         '{if $test then $body else $tail}
 
   // The inline entry point called from `Api.Response.ensure`
@@ -1286,10 +1233,10 @@ object Apoplexy:
   // type needs a `Tactic` where the call is written — as does `Api.Violation`, for a status the
   // specification does not declare — which is what makes handling exhaustive: a handler missing
   // one is a compile error naming it.
-  def ensureMacro(self: Expr[Api.Response], response: Expr[Http.Response]): Macro[Unit] =
-    import quotes.reflect.*
+  def ensureMacro(self: Term of Api.Response, response: Term of Http.Response)(using Quotes)
+  :   Term of Unit =
 
-    val members = (refinements(self.asTerm.tpe) ++ refinements(self.asTerm.tpe.widen)).to(Map)
+    val members = (refinements(self.tpe) ++ refinements(self.tpe.widen)).to(Map)
 
     def member(name: Text): Text =
       members(name).lay(halt(m"the response has no `$name` member"))(stringOf(_))
@@ -1307,27 +1254,25 @@ object Apoplexy:
 
     // A `Tactic` for an error type, summoned where the call is written. `Tactic` is
     // contravariant, so one for the whole `Failure` union (an `attempt`'s) serves each member.
-    def tacticFor(repr: TypeRepr): Expr[Tactic[Nothing]] =
-      Implicits.search(TypeRepr.of[Tactic].appliedTo(repr)) match
-        case success: ImplicitSearchSuccess => success.tree.asExprOf[Tactic[Nothing]]
-
-        case _ =>
-          val shown = repr.show
-          val advice = t"a `Tactic[$shown]` is needed"
-          halt(m"$verb $key may respond with $shown, which nothing handles here; $advice")
+    // A tactic is a capability, which is no `Term`'s topic: it is a term of no stated type.
+    def tacticFor(error: Type): Term =
+      Term.summon(Type.Applied(Type.untyped[Tactic], error)).or:
+        val shown = error.show
+        val advice = t"a `Tactic[$shown]` is needed"
+        halt(m"$verb $key may respond with $shown, which nothing handles here; $advice")
 
     val diagnostics = Expr.summon[Diagnostics].getOrElse:
       halt(m"a `Diagnostics` is needed where an API is called")
 
     // The payload of a failure, read from the response
-    def payloadExpr(failure: Failure): Expr[Any] = failure.payload match
+    def payloadExpr(failure: Failure): Term = failure.payload match
       case Payload.Empty => '{()}
 
       case Payload.Carrier(media) =>
-        construable(media).or(TypeRepr.of[Text]).asType.absolve match
+        construable(media).or(Type[Text]).absolve match
           case '[carrier] =>
-            val conformant = Expr.summon[(carrier is Conformant) over carrier].getOrElse:
-              val shown = Type.show[carrier]
+            val conformant = Term.summon[(carrier is Conformant) over carrier].or:
+              val shown = Type[carrier].show
               halt(m"the ${failure.key} response of $verb $key cannot be read as $shown")
 
             '{$conformant.read($response)}
@@ -1357,27 +1302,24 @@ object Apoplexy:
 
     // The raise of one declared failure: the error constructed by class, with its payload and
     // (for a range or `default` class) the status, through its own tactic
-    def raise(failure: Failure): Expr[Nothing] =
+    def raise(failure: Failure): Term of Nothing =
       val errorType = failureType(failure)
       val tactic = tacticFor(errorType)
-      val payloadType = errorType.typeArgs.head
-      val constructor = errorType.typeSymbol.primaryConstructor
 
       val arguments: List[Term] = failure.status match
-        case status: Http.Status => List(payloadExpr(failure).asTerm)
-        case _                   => List('{$response.status}.asTerm, payloadExpr(failure).asTerm)
+        case status: Http.Status => List(payloadExpr(failure))
+        case _                   => List[Term]('{$response.status}, payloadExpr(failure))
 
       val construction =
-        New(Inferred(errorType)).select(constructor).appliedToType(payloadType)
-        . appliedToArgs(arguments.stdlib).appliedTo(diagnostics.asTerm)
+        Term.Apply(Term.construct(errorType, arguments*), diagnostics.untyped)
 
-      errorType.asType.absolve match
+      errorType.absolve match
         case '[error] =>
-          val errorExpr = '{${construction.asExpr}.asInstanceOf[error & Hazard]}
+          val errorExpr = '{$construction.asInstanceOf[error & Hazard]}
           '{$tactic.asInstanceOf[Tactic[error & Hazard]].abort($errorExpr)}
 
-    val status0: Expr[Http.Status] = '{$response.status}
-    val code0: Expr[Int] = '{$response.status.code}
+    val status0: Term of Http.Status = '{$response.status}
+    val code0: Term of Int = '{$response.status.code}
 
     val violationTactic = Expr.summon[Tactic[Api.Violation]].getOrElse:
       halt:
@@ -1388,14 +1330,14 @@ object Apoplexy:
     val truncation = Expr.summon[Tactic[Truncation.Error]].getOrElse:
       halt(m"a `Tactic[Truncation.Error]` is needed, for a response body cut short")
 
-    val violation: Expr[Nothing] =
+    val violation: Term of Nothing =
       ' {
           $violationTactic.abort
             ( Api.Violation($status0, Api.dataOf($response)(using $truncation))
                 ( using $diagnostics ) )
         }
 
-    val undeclared: Expr[Nothing] = declared.seek(_.key == t"default").absolve match
+    val undeclared: Term of Nothing = declared.seek(_.key == t"default").absolve match
       case Unset            => violation
       case failure: Failure => raise(failure)
 
@@ -1405,7 +1347,7 @@ object Apoplexy:
     // a quote inside a fold's lambda, trips the compiler's `wildApprox` assertion.
     val exactCases = statusCases(declared.filter(_.status.present).stdlib, code0, raise)
     val rangeCases = rangeCasesOf(declared.filter(_.range).stdlib, code0, raise)
-    val dispatch: Expr[Nothing] = cascade(exactCases ++ rangeCases, undeclared)
+    val dispatch: Term of Nothing = cascade(exactCases ++ rangeCases, undeclared)
 
     ' {
         if $status0.category != Http.Status.Category.Successful then $dispatch
@@ -1422,7 +1364,7 @@ object Apoplexy:
   // `Api.Response.record()`: the response, read as JSON by `call`, becomes a `Record` refined
   // with the schema's properties, built over `Api.Records` with the expansion polyvinyl makes
   // of the schema's fields
-  def recordMacro(self: Expr[Api.Response], json: Expr[Json]): Macro[Any] =
+  def recordMacro(self: Term of Api.Response, json: Term of Json)(using Quotes): Term =
 
     val (pointer, source) = jsonResponse(self, t"record()")
     val (fields, many) = responseMember(source, pointer, t"record()")
@@ -1440,7 +1382,7 @@ object Apoplexy:
           '{Api.Records.build($json, $transform).asInstanceOf[refined]}
 
   // `Api.Response.tuple()`: as `record()`, as a named tuple read eagerly
-  def tupleMacro(self: Expr[Api.Response], json: Expr[Json]): Macro[Any] =
+  def tupleMacro(self: Term of Api.Response, json: Term of Json)(using Quotes): Term =
 
     val (pointer, source) = jsonResponse(self, t"tuple()")
     val (fields, many) = responseMember(source, pointer, t"tuple()")
@@ -1464,30 +1406,26 @@ object Apoplexy:
       halt(m"$reading; a `Tactic[Json.Provider.Error]` is needed")
 
   // Compile-time check that `value` structurally matches the response schema.
-  private def conformsTo(using quotes: Quotes)(value: quotes.reflect.TypeRepr, schema: JsonSchema)
-  :   Unit =
+  private def conformsTo(using Quotes)(value: Type, schema: JsonSchema): Unit =
+    def simpleName(tpe: Type): Text = tpe.dealias.symbol.lay(t"")(_.name)
 
-    import quotes.reflect.*
-
-    def simpleName(repr: TypeRepr): Text = repr.dealias.typeSymbol.name.tt
-
-    def listElement(repr: TypeRepr): Optional[TypeRepr] = repr match
-      case AppliedType(_, scala.collection.immutable.List(element))
-        if repr <:< TypeRepr.of[List[Any]] =>
-        element
-
-      case _ =>
-        Unset
+    def listElement(tpe: Type): Optional[Type] = tpe match
+      case Type.Applied(_, element) if tpe <:< Type[List[Any]] => element
+      case _                                                   => Unset
 
     def componentName(pointer: JsonPointer): Text = pointer.encode.cut(t"/").last
 
-    def ok(value: TypeRepr, schema: JsonSchema): Boolean = schema match
+    def caseClass(tpe: Type): Boolean = tpe.symbol match
+      case Symbol.Class(symbol) => symbol.caseClass
+      case _                    => false
+
+    def ok(value: Type, schema: JsonSchema): Boolean = schema match
       case ref: JsonSchema.Ref   => simpleName(value) == componentName(ref.pointer)
-      case _: JsonSchema.String  => value =:= TypeRepr.of[Text]
-      case _: JsonSchema.Integer => value =:= TypeRepr.of[Int] || value =:= TypeRepr.of[Long]
-      case _: JsonSchema.Number  => value =:= TypeRepr.of[Double] || value =:= TypeRepr.of[Float]
-      case _: JsonSchema.Boolean => value =:= TypeRepr.of[Boolean]
-      case _: JsonSchema.Object  => value.typeSymbol.flags.is(Flags.Case)
+      case _: JsonSchema.String  => value =:= Type[Text]
+      case _: JsonSchema.Integer => value =:= Type[Int] || value =:= Type[Long]
+      case _: JsonSchema.Number  => value =:= Type[Double] || value =:= Type[Float]
+      case _: JsonSchema.Boolean => value =:= Type[Boolean]
+      case _: JsonSchema.Object  => caseClass(value)
 
       case array: JsonSchema.Array =>
         listElement(value).lay(false): element => array.items.lay(true)(ok(element, _))
@@ -1506,19 +1444,17 @@ object Apoplexy:
   // schema. The actual send and decode happen in inline code in `Api.Response.call`
   // (where `value` is concrete), so this returns `Unit`. The raw `Http.Response`
   // and `Json` targets bypass the schema check.
-  def conform[value: Type](self: Expr[Api.Response]): Macro[Unit] =
-    import quotes.reflect.*
+  def conform[value: Lucid](self: Term of Api.Response)(using Quotes): Term of Unit =
+    val valueType = Type[value]
 
-    val valueRepr = TypeRepr.of[value]
-
-    val members = (refinements(self.asTerm.tpe) ++ refinements(self.asTerm.tpe.widen)).to(Map)
+    val members = (refinements(self.tpe) ++ refinements(self.tpe.widen)).to(Map)
     val transport = members(t"Transport")
 
     // The raw response, the carrier itself and `Unit` bypass the schema check
     val raw =
-      valueRepr =:= TypeRepr.of[Http.Response] ||
-        valueRepr =:= TypeRepr.of[Unit] ||
-        transport.let(valueRepr =:= _).or(false)
+      valueType =:= Type[Http.Response] ||
+        valueType =:= Type[Unit] ||
+        transport.let(valueType =:= _).or(false)
 
     if !raw then
 
@@ -1528,7 +1464,7 @@ object Apoplexy:
       val source =
         members(t"Form").lay(halt(m"missing spec source"))(stringOf(_))
 
-      conformsTo(valueRepr, resolveSchema(source, pointer))
+      conformsTo(valueType, resolveSchema(source, pointer))
 
     '{()}
 
