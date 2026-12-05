@@ -1,5 +1,7 @@
 jiku 2 language
 
+% 0 1 0 1cf288542cf3debe0b0697b408b85040
+
 @ 0 4 0 10eb560020e368651da600907a82f2e9
 + Bir öğe bir [mercek](optics.md) aracılığıyla güncellenir. Bir mercek birkaç düzeye uzanabilir ve
 + eşleşen her öğeyi bir kerede değiştirmek için `Each` gibi optikler taşıyabilir. Bir güncelleme

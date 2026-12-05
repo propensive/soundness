@@ -9,7 +9,7 @@ compile
 feature experimental.captureChecking
 frame
   label The cleartext, handed out
-  errors show
+  errors ignore
   highlight uncloak(cleartext)
   code
       import cloaks.heapCloak

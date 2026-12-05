@@ -71,7 +71,7 @@ encoding and standalone declarations where they are given. A document is therefo
 with its declaration intact:
 
 ```scala
-import threads.platformThreads
+import threads.platformThreads, probates.awaitProbate
 
 val loaded = supervise:
   t"""<?xml version="1.0"?><root>content</root>""".load[Xml]

@@ -25,7 +25,7 @@ frame
   label Called from a supervised scope
   highlight supervise
   code
-      import strategies.throwUnsafely, threads.virtualThreads
+      import strategies.throwUnsafely, threads.virtualThreads, probates.awaitProbate
 
       def names(client: Containerd)(using Monitor): List[Text] =
         client.containers().map(_.id)

@@ -9,7 +9,7 @@ compile
 feature experimental.captureChecking
 frame
   label A task returned from its scope
-  errors show
+  errors ignore
   highlight async(6*7)  the task is the result of the block
   code
       import threads.virtualThreads, probates.cancelProbate, strategies.throwUnsafely

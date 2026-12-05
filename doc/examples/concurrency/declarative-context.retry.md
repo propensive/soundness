@@ -10,7 +10,7 @@ alternative Ten times, backing off
   highlight exponentialTenTimesTenacity
   code
       import retryTenacities.exponentialTenTimesTenacity
-      import threads.virtualThreads, strategies.throwUnsafely
+      import threads.virtualThreads, strategies.throwUnsafely, probates.awaitProbate
 
       def knock(): Optional[Text] = Unset
 
@@ -21,7 +21,7 @@ alternative Five times, at once
   highlight fixedNoDelayFiveTimesTenacity
   code
       import retryTenacities.fixedNoDelayFiveTimesTenacity
-      import threads.virtualThreads, strategies.throwUnsafely
+      import threads.virtualThreads, strategies.throwUnsafely, probates.awaitProbate
 
       def knock(): Optional[Text] = Unset
 

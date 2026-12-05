@@ -1,5 +1,7 @@
 jiku 2 language
 
+% 0 1 0 1cf288542cf3debe0b0697b408b85040
+
 @ 0 4 0 10eb560020e368651da600907a82f2e9
 + Sebuah elemen diperbarui melalui [lensa](optics.md). Lensa menjangkau melalui beberapa tingkat, dan
 + dapat membawa optik seperti `Each`, untuk mengubah setiap elemen yang cocok sekaligus. Pembaruan

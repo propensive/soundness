@@ -25,7 +25,7 @@ frame
   label And back again
   highlight decompress[Gzip].utf8  the same steps, reversed
   code
-      import codepages.utf8Codepage
+      import codepages.utf8Codepage, strategies.throwUnsafely
 
       val line = t"To be, or not to be, that is the question"
       val bytes = line.in[Data].compress[Gzip]
