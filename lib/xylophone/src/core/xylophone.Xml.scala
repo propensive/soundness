@@ -42,7 +42,6 @@ import scala.collection.immutable.Vector
 import scala.collection.mutable as scm
 import scala.compiletime.*
 import scala.language.dynamics
-import scala.quoted.*
 
 import adversaria.*
 import anticipation.*
