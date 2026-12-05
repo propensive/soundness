@@ -70,7 +70,7 @@ trait TypeShapes:
 
     def apply(parameters: List[(Text, Type)], result: Type)(using Quotes): Method =
       given Contexts.Context = context
-      val names = List.iterator(parameters).map(parameter => Names.termName(parameter(0).s)).toList
+      val names = List.iterator(parameters).map { (name, _) => Names.termName(name.s) }.toList
       val types = List.iterator(parameters).map(_(1).rawType).toList
       wrapType(Types.MethodType(names)(_ => types, _ => result.rawType)).asInstanceOf[Method]
 

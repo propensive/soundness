@@ -131,10 +131,11 @@ object internal:
     val types = fieldTypes[key]
 
     // Collect every `case` of the partial function, wherever the literal's desugaring placed it.
-    val clauses: proscenium.List[Term.Case] = lambda.term.sweep { case clause: Term.Case => clause }
+    val clauses: proscenium.List[Term.Case] =
+      lambda.term.sweep { case clause: Term.Case => clause }
 
-    // The proxy whose `unapply` drives a pattern — drilling through the `unapply` selection to its
-    // qualifier (`root.hero.name`), whose type carries the path index.
+    // The proxy whose `unapply` drives a pattern — drilling through the `unapply` selection to
+    // its qualifier (`root.hero.name`), whose type carries the path index.
     def proxyOf(tree: Tree): Term = tree.absolve match
       case Pattern.Extractor(function, _*) => proxyOf(function)
       case Term.Select(qualifier, _)       => qualifier
