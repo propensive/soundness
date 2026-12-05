@@ -49,3 +49,5 @@ val Symbol: gigantism.Symbol.type = gigantism.Symbol
 // `expr.term` would not unify with a `Term of topic` in the other branch of a conditional.
 extension [topic](expr: scala.quoted.Expr[topic])
   def term: gigantism.Term { type Topic = topic } = gigantism.term(expr)
+
+extension (expr: scala.quoted.Expr[Any]) def untyped: gigantism.Term = gigantism.untyped(expr)

@@ -56,15 +56,12 @@ object Pattern extends scala.caps.Pure:
     case ident: tpd.Ident => ident.name == StdNames.nme.WILDCARD
     case _                => false
 
-  // The rest of a sequence is written `_*`, and is typed as a wildcard ascribed that name.
+  // The rest of a sequence is written `_*`, and is typed as that name, ascribed the type of
+  // the sequence.
   private def sequence(tree: tpd.Tree): Boolean = tree match
     case ident: tpd.Ident => ident.name == StdNames.nme.WILDCARD_STAR
-    case typed: tpd.Typed =>
-      typed.tpt match
-        case ident: tpd.Ident => ident.name == StdNames.tpnme.WILDCARD_STAR
-        case _                => false
-
-    case _ => false
+    case typed: tpd.Typed => sequence(typed.expr)
+    case _                => false
 
   // The pattern which matches anything, `_`.
   opaque type Wildcard <: Pattern = Pattern
