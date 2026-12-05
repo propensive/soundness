@@ -36,10 +36,13 @@ import scala.caps
 import scala.collection.immutable.Vector
 import scala.collection.immutable.{List, Nil}
 import scala.collection.mutable as scm
-import scala.quoted.*
+import scala.quoted.{Expr, Quotes, quotes}
 
 import anticipation.*
 import contingency.*
+import fulminate.*
+import gigantism.*
+import prepositional.*
 import vacuous.*
 
 // The machinery behind `stratiform.Inlinable`: expansion-time instance
@@ -192,7 +195,7 @@ object stagedInternal:
   // embedded in the compiled snippet (`summonInline`), so it resolves during
   // the inner compiler's inlining phase, composing conditional instances —
   // the whole instance graph arrives live in one run.
-  private def summonViaStaging[field: Type](using Quotes): Option[Inlinable] =
+  private def summonViaStaging[field: Lucid](using Quotes): Option[Inlinable] =
     import quotes.reflect.*
     import scala.quoted.staging
 
@@ -251,13 +254,11 @@ object stagedInternal:
     val instances: scm.HashMap[String, Option[Inlinable]] = scm.HashMap()
     val active: scm.Set[String] = scm.Set()
 
-  private def resolve[field: Type](cache: Cache)(using Quotes): Option[Inlinable] =
-    import quotes.reflect.*
-
-    val tpe = TypeRepr.of[field].dealias
+  private def resolve[field: Lucid](cache: Cache)(using Quotes): Option[Inlinable] =
+    val tpe = Type[field].dealias
 
     builtinFor(tpe).orElse:
-      cache.instances.getOrElseUpdate(tpe.show, summonViaStaging[field].map(unwrap))
+      cache.instances.getOrElseUpdate(tpe.show.s, summonViaStaging[field].map(unwrap))
       . orElse(structuralFor[field](cache))
       . orElse(runtimeFor[field])
 
@@ -276,21 +277,16 @@ object stagedInternal:
   // its own definition — then the `Tel.Field` fallback chain. Neither
   // `summonInline` nor a `using` parameter works for these from inside the
   // generated parser's inline context.
-  private def runtimeFor[field: Type](using Quotes): Option[Inlinable] =
-    import quotes.reflect.*
+  private def runtimeFor[field: Lucid](using Quotes): Option[Inlinable] =
+    def searched(target: Type): Option[Term] = Term.summon(target).option
 
-    def searched(target: TypeRepr): Option[Expr[Any]] =
-      Implicits.search(target) match
-        case success: ImplicitSearchSuccess => Some(success.tree.asExpr)
-        case _                              => None
+    searched(Type[field is Tel.Parsable]).map(RuntimeInlinable[field](_)).orElse:
+      searched(Type[field is Tel.Field]).map(RuntimeInlinable[field](_))
 
-    searched(TypeRepr.of[field is Tel.Parsable]).map(RuntimeInlinable[field](_)).orElse:
-      searched(TypeRepr.of[field is Tel.Field]).map(RuntimeInlinable[field](_))
-
-  private[stratiform] final class RuntimeInlinable[value](parsing: Expr[Any]) extends Inlinable:
+  private[stratiform] final class RuntimeInlinable[value](parsing: Term) extends Inlinable:
     type Self = value
 
-    def parse(reader: Expr[TelReader], indent: Expr[Int])(using Quotes, Type[value])
+    def parse(reader: Expr[TelReader], indent: Expr[Int])(using Quotes, Lucid[value])
     :   Expr[value] =
 
       ' {
@@ -298,60 +294,75 @@ object stagedInternal:
             ( $parsing.asInstanceOf[AnyRef], $reader.asInstanceOf[AnyRef], $indent )
         }
 
-    override def absent(tactic: Expr[Tactic[Tel.Error]])(using Quotes, Type[value])
+    override def absent(tactic: Expr[Tactic[Tel.Error]])(using Quotes, Lucid[value])
     :   Expr[value] =
 
       '{Tel.Parsable.absentField[value]($parsing.asInstanceOf[AnyRef])(using $tactic)}
 
-  private def builtinFor(using Quotes)(tpe: quotes.reflect.TypeRepr): Option[Inlinable] =
-    import quotes.reflect.*
-
-    if tpe =:= TypeRepr.of[Int] then Some(Inlinable.int)
-    else if tpe =:= TypeRepr.of[Long] then Some(Inlinable.long)
-    else if tpe =:= TypeRepr.of[Boolean] then Some(Inlinable.boolean)
-    else if tpe =:= TypeRepr.of[Double] then Some(Inlinable.double)
-    else if tpe =:= TypeRepr.of[Text] then Some(Inlinable.text)
-    else if tpe =:= TypeRepr.of[String] then Some(Inlinable.string)
+  private def builtinFor(tpe: Type)(using Quotes): Option[Inlinable] =
+    if tpe =:= Type[Int] then Some(Inlinable.int)
+    else if tpe =:= Type[Long] then Some(Inlinable.long)
+    else if tpe =:= Type[Boolean] then Some(Inlinable.boolean)
+    else if tpe =:= Type[Double] then Some(Inlinable.double)
+    else if tpe =:= Type[Text] then Some(Inlinable.text)
+    else if tpe =:= Type[String] then Some(Inlinable.string)
     else None
+
+  // Whether two types refer to the same definition.
+  private def alike(left: Type, right: Type)(using Quotes): Boolean =
+    left.symbol.lay(false): symbol => right.symbol.lay(false)(_ == symbol)
 
   // The opaque prelude `List`/`Set`/`Sequence` map to their underlying stdlib
   // collection (used to summon a `Factory`, since the opaque companion exposes
   // only a `Conversion`, not a direct instance).
-  private[stratiform] def aliasCollectionUnderlying(using Quotes)
-    ( tpe: quotes.reflect.TypeRepr )
-  :   Option[quotes.reflect.TypeRepr] =
-
-    import quotes.reflect.*
-    val listSym   = TypeRepr.of[proscenium.List[Any]].typeSymbol
-    val setSym    = TypeRepr.of[proscenium.Set[Any]].typeSymbol
-    val seriesSym = TypeRepr.of[proscenium.Sequence[Any]].typeSymbol
-
+  private[stratiform] def aliasCollectionUnderlying(tpe: Type)(using Quotes): Option[Type] =
     tpe.dealias match
-      case AppliedType(constructor, args) if constructor.typeSymbol == listSym =>
-        Some(TypeRepr.of[scala.collection.immutable.List].appliedTo(args.last))
-
-      case AppliedType(constructor, args) if constructor.typeSymbol == setSym =>
-        Some(TypeRepr.of[scala.collection.immutable.Set].appliedTo(args.last))
-
-      case AppliedType(constructor, args) if constructor.typeSymbol == seriesSym =>
-        Some(TypeRepr.of[Vector].appliedTo(args.last))
+      case Type.Applied(constructor, element) =>
+        if alike(constructor, Type[proscenium.List[Any]])
+        then Some(Type.Applied(Type[scala.collection.immutable.List], element))
+        else if alike(constructor, Type[proscenium.Set[Any]])
+        then Some(Type.Applied(Type[scala.collection.immutable.Set], element))
+        else if alike(constructor, Type[proscenium.Sequence[Any]])
+        then Some(Type.Applied(Type[Vector], element))
+        else None
 
       case _ =>
         None
 
-  private def structuralFor[field: Type](cache: Cache)(using Quotes): Option[Inlinable] =
-    import quotes.reflect.*
+  // Whether a type is an application of a type constructor to arguments.
+  private def applied(tpe: Type): Boolean = tpe match
+    case Type.Applied(_, _*) => true
+    case _                   => false
 
-    val tpe = TypeRepr.of[field].dealias
+  // The fields of a case class, in the order of its parameters.
+  private def caseFields(classSymbol: Symbol.Class)(using Quotes): List[Symbol.Field] =
+    proscenium.List.iterator(classSymbol.fields).toList
+
+  // A record's class, which a type that is an inlinable product has.
+  private def recordClass(tpe: Type)(using Quotes): Symbol.Class =
+    tpe.classSymbol.or(halt(m"${tpe.show} is not a class"))
+
+  // The element type of an applied collection type, and the type at which its `Factory` is
+  // summoned: the opaque prelude collections have none, so they are built at the underlying
+  // stdlib type and the result cast (a no-op at erasure).
+  private def collectionOf(tpe: Type)(using Quotes): (Type, Type) = tpe.dealias match
+    case Type.Applied(_, arguments*) =>
+      (arguments.last, aliasCollectionUnderlying(tpe).getOrElse(tpe))
+
+    case _ =>
+      halt(m"an inlinable collection requires an applied collection type")
+
+  private def structuralFor[field: Lucid](cache: Cache)(using Quotes): Option[Inlinable] =
+    val tpe = Type[field].dealias
 
     // A `Map` is an `Iterable` of pairs, but its wire form is not a
     // repeated field of tuples — it stays on the runtime seam.
-    val isMap = tpe.derivesFrom(Symbol.requiredClass("scala.collection.Map"))
+    val isMap = tpe <:< Type[scala.collection.Map[?, ?]]
 
-    if !isMap && (tpe <:< TypeRepr.of[Iterable[Any]] || aliasCollectionUnderlying(tpe).isDefined)
+    if !isMap && (tpe <:< Type[Iterable[Any]] || aliasCollectionUnderlying(tpe).isDefined)
     then tpe match
-      case AppliedType(_, arguments) =>
-        arguments.last.asType.absolve match
+      case Type.Applied(_, arguments*) =>
+        arguments.last.absolve match
           case '[element] =>
             resolve[element](cache).map: instance =>
               Inlinable.IterableInlinable[element]
@@ -361,7 +372,7 @@ object stagedInternal:
         None
     // A recursive occurrence degrades to the runtime seam, whose
     // derivation is lazy.
-    else if cache.active.contains(tpe.show) then None
+    else if cache.active.contains(tpe.show.s) then None
     else if productSupported(tpe) then Some(Inlinable.ProductInlinable[field]())
     else sumFor[field](cache)
 
@@ -370,48 +381,39 @@ object stagedInternal:
   // compose); anything else — singleton variants, `@name` renames, an
   // unresolvable variant — degrades to the runtime seam, preserving the
   // derived semantics exactly.
-  private def sumFor[field: Type](cache: Cache)(using Quotes): Option[Inlinable] =
-    sumVariants(quotes.reflect.TypeRepr.of[field].dealias).flatMap: variants =>
+  private def sumFor[field: Lucid](cache: Cache)(using Quotes): Option[Inlinable] =
+    sumVariants(Type[field].dealias).flatMap: variants =>
       val resolvable = variants.forall: (_, variantType) =>
-        variantType.asType.absolve match
+        variantType.absolve match
           case '[variantType] => resolve[variantType](cache).isDefined
 
       if resolvable then Some(Inlinable.SumInlinable[field]()) else None
 
   // The variants of a stageable sealed sum: `(label, type)` per variant, or
   // `None` when the shape is unsupported.
-  private def sumVariants(using Quotes)(tpe: quotes.reflect.TypeRepr)
-  :   Option[List[(String, quotes.reflect.TypeRepr)]] =
+  private def sumVariants(tpe: Type)(using Quotes): Option[List[(String, Type)]] =
+    tpe.classSymbol.option.flatMap: classSymbol =>
+      val children = proscenium.List.iterator(classSymbol.children).toList
 
-    import quotes.reflect.*
-
-    tpe.classSymbol.flatMap: classSymbol =>
-      val applied = tpe match
-        case AppliedType(_, _) => true
-        case _                 => false
-
-      val children = classSymbol.children
+      val variants = children.collect:
+        case Symbol.Class(child) if child.caseClass && !hasRenames(child) =>
+          (child.name.s, child.tpe)
 
       val supported =
-        !applied &&
-          classSymbol.flags.is(Flags.Sealed) &&
-          children.nonEmpty &&
-          children.forall: child =>
-            child.isClassDef && child.flags.is(Flags.Case) && !hasRenames(child)
+        !applied(tpe) && classSymbol.sealedClass && children.nonEmpty &&
+          variants.length == children.length
 
-      if supported then Some(children.map { child => (child.name, child.typeRef) }) else None
+      if supported then Some(variants) else None
 
-  private[stratiform] def productSupported(using Quotes)(tpe: quotes.reflect.TypeRepr)
-  :   Boolean =
+  private[stratiform] def productSupported(tpe: Type)(using Quotes): Boolean =
+    tpe.classSymbol.lay(false): classSymbol =>
+      // A class which a method or a value owns is local to it.
+      val local = classSymbol.owner match
+        case Symbol.Method(_) | Symbol.Field(_) => true
+        case _                                  => false
 
-    import quotes.reflect.*
-
-    tpe.classSymbol.exists: classSymbol =>
-      classSymbol.flags.is(Flags.Case) &&
-        !classSymbol.owner.isTerm &&
-        (tpe match { case AppliedType(_, _) => false case _ => true }) &&
-        classSymbol.primaryConstructor.paramSymss
-          . filterNot(_.exists(_.isTypeParam)).length == 1 &&
+      classSymbol.caseClass && !local && !applied(tpe) &&
+        proscenium.List.iterator(classSymbol.constructor.parameters).length == 1 &&
         !hasRenames(classSymbol)
 
   // A wire keyword's packed form (at most eight printable-ASCII bytes,
@@ -434,15 +436,15 @@ object stagedInternal:
 
   // `@name` renames resolve through inline machinery the structural
   // generator does not replicate; annotated records stay on `staged`.
-  private def hasRenames(using Quotes)(classSymbol: quotes.reflect.Symbol): Boolean =
-    import quotes.reflect.*
+  private def hasRenames(classSymbol: Symbol.Class)(using Quotes): Boolean =
+    val parameters: List[Symbol] =
+      proscenium.List.iterator(classSymbol.constructor.parameters)
+      . flatMap(proscenium.List.iterator(_)).toList
 
-    val annotated =
-      classSymbol.primaryConstructor.paramSymss.flatten.filterNot(_.isTypeParam)
-        . flatMap(_.annotations) ++
-        classSymbol.caseFields.flatMap(_.annotations)
+    val annotated = (parameters ++ caseFields(classSymbol)).flatMap: symbol =>
+      proscenium.List.iterator(symbol.annotations)
 
-    annotated.exists: annotation => annotation.tpe <:< TypeRepr.of[adversaria.name[?]]
+    annotated.exists: annotation => annotation.tpe <:< Type[adversaria.name[?]]
 
   // ── The collection generator ───────────────────────────────────────────
   // A single entry read as a collection: one element — the runtime
@@ -450,35 +452,25 @@ object stagedInternal:
   // product generator never calls this: it gathers each occurrence of the
   // keyword directly (see `fieldLoop`), exactly as the derived engine
   // routes repeatable fields through `parseElement`.
-  private[stratiform] def iterableBody[collection: Type]
+  private[stratiform] def iterableBody[collection: Lucid]
     ( reader: Expr[TelReader], indent: Expr[Int], element0: Inlinable )
     ( using Quotes )
   :   Expr[collection] =
 
-    import quotes.reflect.*
+    val (elementType, factoryType) = collectionOf(Type[collection])
 
-    // The opaque prelude collections have no direct `Factory`, so build at the
-    // underlying stdlib type and cast the result (a no-op at erasure).
-    val factoryType =
-      aliasCollectionUnderlying(TypeRepr.of[collection]).getOrElse(TypeRepr.of[collection])
+    elementType.absolve match
+      case '[element] => factoryType.absolve match
+        case '[stdlib] =>
+          val instance = element0.asInstanceOf[Inlinable { type Self = element }]
 
-    TypeRepr.of[collection].dealias match
-      case AppliedType(_, arguments) =>
-        (arguments.last.asType, factoryType.asType).absolve match
-          case ('[element], '[stdlib]) =>
-            val instance = element0.asInstanceOf[Inlinable { type Self = element }]
-
-            ' {
-                def parseElement(): element = ${instance.parse(reader, indent)}
-                val factory = infer[scala.collection.Factory[element, stdlib]]
-                val builder = factory.newBuilder
-                builder += parseElement()
-                builder.result().asInstanceOf[collection]
-              }
-
-      case _ =>
-        report.errorAndAbort
-          ( "an inlinable collection requires an applied collection type" )
+          ' {
+              def parseElement(): element = ${instance.parse(reader, indent)}
+              val factory = infer[scala.collection.Factory[element, stdlib]]
+              val builder = factory.newBuilder
+              builder += parseElement()
+              builder.result().asInstanceOf[collection]
+            }
 
   // ── The product generator ──────────────────────────────────────────────
   // Self-contained monomorphic entry parsing, mirroring the staged parser's
@@ -492,26 +484,24 @@ object stagedInternal:
   // code inlined at the occurrence site. A field with no `Inlinable` binds
   // its runtime `Tel.Parsing` instance once per record and keeps the
   // engine's dynamic repeatability dispatch.
-  private[stratiform] def productFields[product: Type]
+  private[stratiform] def productFields[product: Lucid]
     ( reader: Expr[TelReader], indent: Expr[Int] )
     ( using Quotes )
   :   Expr[product] =
 
     productFields[product](reader, indent, Cache())
 
-  private[stratiform] def productFields[product: Type]
+  private[stratiform] def productFields[product: Lucid]
     ( reader: Expr[TelReader], indent: Expr[Int], cache: Cache )
     ( using Quotes )
   :   Expr[product] =
 
-    import quotes.reflect.TypeRepr
+    val name = Type[product].dealias.show.s
+    cache.active += name
 
-    cache.active += TypeRepr.of[product].dealias.show
+    try productFields0[product](reader, indent, cache) finally cache.active -= name
 
-    try productFields0[product](reader, indent, cache)
-    finally cache.active -= TypeRepr.of[product].dealias.show
-
-  private def productFields0[product: Type]
+  private def productFields0[product: Lucid]
     ( reader: Expr[TelReader], indent: Expr[Int], cache: Cache )
     ( using Quotes )
   :   Expr[product] =
@@ -520,7 +510,7 @@ object stagedInternal:
         val foci = infer[Foci[Tel.Focus]]
         val focused = foci.active
         val tactic = infer[Tactic[Tel.Error]]
-        ${fieldLoop[product](reader, indent, 'foci, 'focused, 'tactic, cache)}
+        ${fieldLoop[product](reader, indent, 'foci, 'tactic, cache)}
       }
 
   // How one field reads, established at expansion: a builtin leaf, a
@@ -532,32 +522,29 @@ object stagedInternal:
     case Nested(instance: Inlinable)
     case Seam
 
-  private def fieldLoop[product: Type]
+  private def fieldLoop[product: Lucid]
     ( reader:  Expr[TelReader],
       indent:  Expr[Int],
       foci:    Expr[Foci[Tel.Focus]],
-      focused: Expr[Boolean],
       tactic:  Expr[Tactic[Tel.Error]],
       cache:   Cache )
     ( using Quotes )
   :   Expr[product] =
 
-    import quotes.reflect.*
-
-    val tpe = TypeRepr.of[product].dealias
+    val tpe = Type[product].dealias
 
     if !productSupported(tpe) then
-      report.errorAndAbort
-        ( s"${tpe.show} is not an inlinable product (a non-generic, top-level or " +
-          "object-nested case class with a single parameter list and no `@name` renames); " +
-          "use `Tel.Parsable.staged` or `derived`" )
+      halt:
+        m"""
+          ${tpe.show} is not an inlinable product (a non-generic, top-level or object-nested
+          case class with a single parameter list and no `@name` renames); use
+          `Tel.Parsable.staged` or `derived`
+        """
 
-    val classSymbol = tpe.classSymbol.get
-    val ctor = classSymbol.primaryConstructor
-    val fields = classSymbol.caseFields
+    val fields = caseFields(recordClass(tpe))
     val arity = fields.length
-    val fieldNames: List[String] = fields.map(_.name)
-    val fieldTypes: List[TypeRepr] = fields.map: field => tpe.memberType(field).dealias
+    val fieldNames: List[String] = fields.map(_.name.s)
+    val fieldTypes: List[Type] = fields.map: field => tpe.memberType(field).dealias
     val wireNames: List[String] = fieldNames.map: name => Tel.camelToKebab(name).s
 
     val plans: List[Plan] = fieldTypes.map: fieldType =>
@@ -566,7 +553,7 @@ object stagedInternal:
           Plan.Leaf(leaf)
 
         case None =>
-          fieldType.asType.absolve match
+          fieldType.absolve match
             case '[fieldType] =>
               resolve[fieldType](cache) match
                 case Some(iterable: Inlinable.IterableInlinable[?]) =>
@@ -583,89 +570,76 @@ object stagedInternal:
     val packedKeywords: List[Option[Long]] =
       List.range(0, arity).map: index => packedTelKeyword(wireNames(index))
 
-    val owner = Symbol.spliceOwner
-    val unit = Literal(UnitConstant())
+    val unit: Term = '{()}
+    val miss: Term of Int = Term(-1)
 
-    val slots = List.range(0, arity).map: index =>
-      Symbol.newVal(owner, "slot"+index, fieldTypes(index), Flags.Mutable, Symbol.noSymbol)
+    def zero(fieldType: Type): Term =
+      if fieldType =:= Type[Int] then Term(0)
+      else if fieldType =:= Type[Long] then Term(0L)
+      else if fieldType =:= Type[Double] then Term(0.0)
+      else if fieldType =:= Type[Boolean] then Term(false)
+      else fieldType.absolve match
+        case '[fieldType] => '{null.asInstanceOf[fieldType]}
 
-    val seens = List.range(0, arity).map: index =>
-      Symbol.newVal(owner, "seen"+index, TypeRepr.of[Boolean], Flags.Mutable, Symbol.noSymbol)
+    // A slot, its definition and its reference are one value.
+    val slots: List[Definition.Val] = List.range(0, arity).map: index =>
+      Definition.Var(("slot"+index).tt, fieldTypes(index), zero(fieldTypes(index)))
 
-    def zero(fieldType: TypeRepr): Term =
-      if fieldType =:= TypeRepr.of[Int] then Literal(IntConstant(0))
-      else if fieldType =:= TypeRepr.of[Long] then Literal(LongConstant(0L))
-      else if fieldType =:= TypeRepr.of[Double] then Literal(DoubleConstant(0.0))
-      else if fieldType =:= TypeRepr.of[Boolean] then Literal(BooleanConstant(false))
-      else fieldType.asType.absolve match
-        case '[fieldType] => '{null.asInstanceOf[fieldType]}.asTerm
+    val seens: List[Definition.Val] = List.range(0, arity).map: index =>
+      Definition.Var(("seen"+index).tt, Type[Boolean], Term(false))
 
-    val slotDefs = List.range(0, arity).map: index =>
-      ValDef(slots(index), Some(zero(fieldTypes(index))))
+    def keyText(index: Int): Term of Text =
+      val key: Term of String = Term(wireNames(index))
+      '{$key.tt}
 
-    val seenDefs = List.range(0, arity).map: index =>
-      ValDef(seens(index), Some(Literal(BooleanConstant(false))))
+    def block(statements: Statement*)(result: Term): Term =
+      Term.Block(statements, result)
 
-    def keyText(index: Int): Expr[Text] = '{${Expr(wireNames(index))}.tt}
+    def method(name: String, result: Type)(body: Term): Definition.Method =
+      Definition.Method(name.tt, Nil.to(proscenium.List), result)(_ => body)
+
+    // The element type of a gathered field.
+    def elementOf(index: Int): Type = fieldTypes(index) match
+      case Type.Applied(_, arguments*) => arguments.last
+      case _                           => halt(m"unreachable gather shape")
 
     // ── Gathered collection fields: a typed builder per field, an element
     // def emitted once (composition points become local defs — a fully
     // flattened parser exceeds HotSpot's huge-method limit and runs
     // interpreted), each occurrence appended with focus bookkeeping. ──
 
-    case class GatherState(builder: Symbol, element: Symbol, defs: List[Statement])
+    case class GatherState(builder: Definition.Val, element: Definition.Method)
 
     val gathers: List[Option[GatherState]] = List.range(0, arity).map: index =>
       plans(index) match
-        case Plan.Gather(element0) =>
-          fieldTypes(index).asType.absolve match
-            case '[fieldType] =>
-              fieldTypes(index) match
-                case AppliedType(_, arguments) =>
-                  arguments.last.asType.absolve match
-                    case '[element] =>
-                      val instance = element0.asInstanceOf[Inlinable { type Self = element }]
+        case Plan.Gather(element0) if applied(fieldTypes(index)) =>
+          fieldTypes(index).absolve match
+            case '[fieldType] => elementOf(index).absolve match
+              case '[element] =>
+                val instance = element0.asInstanceOf[Inlinable { type Self = element }]
 
-                      val builderSymbol =
-                        Symbol.newVal
-                          ( owner, "gather"+index,
-                            TypeRepr.of[scm.Builder[element, fieldType]],
-                            Flags.EmptyFlags, Symbol.noSymbol )
+                // Opaque alias fields have no direct `Factory`: summon at the
+                // underlying stdlib type and cast (a no-op at erasure).
+                val made: Term =
+                  aliasCollectionUnderlying(fieldTypes(index)) match
+                    case Some(underlying) => underlying.absolve match
+                      case '[stdlib] =>
+                        ' {
+                            infer[scala.collection.Factory[element, stdlib]].newBuilder
+                            . asInstanceOf[scm.Builder[element, fieldType]]
+                          }
 
-                      // Opaque alias fields have no direct `Factory`: summon at the
-                      // underlying stdlib type and cast (a no-op at erasure).
-                      val builderRhs: Expr[Any] =
-                        aliasCollectionUnderlying(fieldTypes(index)) match
-                          case Some(underlying) => underlying.asType match
-                            case '[stdlib] =>
-                              ' {
-                                  infer[scala.collection.Factory[element, stdlib]].newBuilder
-                                  . asInstanceOf[scm.Builder[element, fieldType]]
-                                }
+                    case None =>
+                      '{infer[scala.collection.Factory[element, fieldType]].newBuilder}
 
-                            case _ => report.errorAndAbort("unreachable")
+                val builder =
+                  Definition.Val
+                    ( ("gather"+index).tt, Type[scm.Builder[element, fieldType]], made )
 
-                          case None =>
-                            ' {
-                                infer[scala.collection.Factory[element, fieldType]].newBuilder
-                              }
+                val parseElement =
+                  method("parseElement"+index, Type[element])(instance.parse(reader, indent))
 
-                      val builderDef = ValDef(builderSymbol, Some(builderRhs.asTerm))
-
-                      val elementSymbol =
-                        Symbol.newMethod
-                          ( owner, "parseElement"+index,
-                            MethodType(Nil)(_ => Nil, _ => TypeRepr.of[element]) )
-
-                      val elementRhs =
-                        instance.parse(reader, indent).asTerm.changeOwner(elementSymbol)
-
-                      val elementDef = DefDef(elementSymbol, _ => Some(elementRhs))
-
-                      Some(GatherState(builderSymbol, elementSymbol, List(builderDef, elementDef)))
-
-                case _ =>
-                  None
+                Some(GatherState(builder, parseElement))
 
         case _ =>
           None
@@ -673,44 +647,29 @@ object stagedInternal:
     // ── Seam fields: the runtime instance, bound once per record, with the
     // engine's dynamic repeatability dispatch and occurrence buffer. ──
 
-    case class SeamState(instance: Symbol, repeats: Symbol, buffer: Symbol, defs: List[Statement])
-
-    val bufferType = TypeRepr.of[scm.ListBuffer[Any] | Null]
+    case class SeamState(instance: Definition.Val, repeats: Definition.Val, buffer: Definition.Val)
 
     val seams: List[Option[SeamState]] = List.range(0, arity).map: index =>
       plans(index) match
         case Plan.Seam =>
-          fieldTypes(index).asType.absolve match
+          fieldTypes(index).absolve match
             case '[fieldType] =>
-              val instanceSymbol =
-                Symbol.newVal
-                  ( owner, "instance"+index, TypeRepr.of[fieldType is Tel.Parsing],
-                    Flags.EmptyFlags, Symbol.noSymbol )
+              val instance =
+                Definition.Val
+                  ( ("instance"+index).tt,
+                    Type[fieldType is Tel.Parsing],
+                    '{stagedInternal.fieldInstance[fieldType]} )
 
-              val instanceDef =
-                ValDef
-                  ( instanceSymbol,
-                    Some('{stagedInternal.fieldInstance[fieldType]}.asTerm) )
+              val instanceRef = instance.ref.narrow[fieldType is Tel.Parsing]
 
-              val instanceRef = Ref(instanceSymbol).asExprOf[fieldType is Tel.Parsing]
+              val repeats =
+                Definition.Val
+                  ( ("repeats"+index).tt, Type[Boolean], '{Tel.Parsable.repeats($instanceRef)} )
 
-              val repeatsSymbol =
-                Symbol.newVal
-                  ( owner, "repeats"+index, TypeRepr.of[Boolean],
-                    Flags.EmptyFlags, Symbol.noSymbol )
+              val buffer =
+                Definition.Var(("buffer"+index).tt, Type[scm.ListBuffer[Any] | Null], '{null})
 
-              val repeatsDef =
-                ValDef(repeatsSymbol, Some('{Tel.Parsable.repeats($instanceRef)}.asTerm))
-
-              val bufferSymbol =
-                Symbol.newVal(owner, "buffer"+index, bufferType, Flags.Mutable, Symbol.noSymbol)
-
-              val bufferDef = ValDef(bufferSymbol, Some('{null}.asTerm))
-
-              Some:
-                SeamState
-                  ( instanceSymbol, repeatsSymbol, bufferSymbol,
-                    List(instanceDef, repeatsDef, bufferDef) )
+              Some(SeamState(instance, repeats, buffer))
 
         case _ =>
           None
@@ -718,20 +677,15 @@ object stagedInternal:
     // Nested records (and custom non-leaf instances): the body is emitted
     // once as a local def and called from the dispatch arm, keeping each
     // generated method JIT-compilable.
-    val nesteds: List[Option[(Symbol, Statement)]] = List.range(0, arity).map: index =>
+    val nesteds: List[Option[Definition.Method]] = List.range(0, arity).map: index =>
       plans(index) match
         case Plan.Nested(instance0) =>
-          fieldTypes(index).asType.absolve match
+          fieldTypes(index).absolve match
             case '[fieldType] =>
               val instance = instance0.asInstanceOf[Inlinable { type Self = fieldType }]
 
-              val symbol =
-                Symbol.newMethod
-                  ( owner, "parseNested"+index,
-                    MethodType(Nil)(_ => Nil, _ => fieldTypes(index)) )
-
-              val rhs = instance.parse(reader, indent).asTerm.changeOwner(symbol)
-              Some((symbol, DefDef(symbol, _ => Some(rhs))))
+              Some:
+                method("parseNested"+index, fieldTypes(index))(instance.parse(reader, indent))
 
         case _ =>
           None
@@ -739,17 +693,15 @@ object stagedInternal:
     // ── Dispatch arms ──────────────────────────────────────────────────────
 
     def firstWins(index: Int, read: Term): Term =
-      If
-        ( Ref(seens(index)),
-          '{$reader.skipEntry($indent)}.asTerm,
-          Block
-            ( List
-                ( Assign(Ref(slots(index)), read),
-                  Assign(Ref(seens(index)), Literal(BooleanConstant(true))) ),
-              unit ) )
+      Term.If
+        ( seens(index).ref,
+          '{$reader.skipEntry($indent)},
+          block
+            ( Term.Assign(slots(index).ref, read), Term.Assign(seens(index).ref, Term(true)) )
+            ( unit ) )
 
-    val arms: List[CaseDef] = List.range(0, arity).map: index =>
-      val rhs: Term = fieldTypes(index).asType.absolve match
+    val arms: List[Term.Case] = List.range(0, arity).map: index =>
+      val rhs: Term = fieldTypes(index).absolve match
         case '[fieldType] =>
           plans(index) match
             case Plan.Leaf(instance0) =>
@@ -760,49 +712,36 @@ object stagedInternal:
                   ' {
                       Tel.Parsable.focusing($foci, $reader, ${keyText(index)})
                         ( ${instance.parse(reader, indent)} )
-                    }
-
-                  . asTerm )
+                    } )
 
             case Plan.Nested(_) =>
-              val (symbol, _) = nesteds(index).get
-              val call = Apply(Ref(symbol), Nil).asExprOf[fieldType]
+              val call = Term.Apply(nesteds(index).get.ref).narrow[fieldType]
 
               firstWins
-                ( index,
-                  '{Tel.Parsable.focusing($foci, $reader, ${keyText(index)})($call)}.asTerm )
+                ( index, '{Tel.Parsable.focusing($foci, $reader, ${keyText(index)})($call)} )
 
             case Plan.Gather(_) =>
               val gather = gathers(index).get
 
-              fieldTypes(index) match
-                case AppliedType(_, arguments) =>
-                  arguments.last.asType.absolve match
-                    case '[element] =>
-                      val builderRef =
-                        Ref(gather.builder).asExprOf[scm.Builder[element, fieldType]]
+              elementOf(index).absolve match
+                case '[element] =>
+                  val builderRef = gather.builder.ref.narrow[scm.Builder[element, fieldType]]
+                  val call = Term.Apply(gather.element.ref).narrow[element]
 
-                      val call = Apply(Ref(gather.element), Nil).asExprOf[element]
-
-                      ' {
-                          $builderRef.addOne
-                            ( Tel.Parsable.focusing($foci, $reader, ${keyText(index)})($call) )
-                        }
-
-                      . asTerm
-
-                case _ =>
-                  report.errorAndAbort("unreachable gather shape")
+                  ' {
+                      $builderRef.addOne
+                        ( Tel.Parsable.focusing($foci, $reader, ${keyText(index)})($call) )
+                    }
 
             case Plan.Seam =>
               val seam = seams(index).get
-              val instanceRef = Ref(seam.instance).asExprOf[fieldType is Tel.Parsing]
-              val bufferRef = Ref(seam.buffer).asExprOf[scm.ListBuffer[Any] | Null]
+              val instanceRef = seam.instance.ref.narrow[fieldType is Tel.Parsing]
+              val bufferRef = seam.buffer.ref.narrow[scm.ListBuffer[Any] | Null]
 
               val ensure: Term =
-                If
-                  ( '{$bufferRef == null}.asTerm,
-                    Assign(Ref(seam.buffer), '{scm.ListBuffer.empty[Any]}.asTerm),
+                Term.If
+                  ( '{$bufferRef == null},
+                    Term.Assign(seam.buffer.ref, '{scm.ListBuffer.empty[Any]}),
                     unit )
 
               val append: Term =
@@ -812,85 +751,67 @@ object stagedInternal:
                           Tel.Parsable.parseElement($instanceRef, $reader, $indent) )
                   }
 
-                . asTerm
-
               val read: Term =
                 ' {
                     Tel.Parsable.focusing($foci, $reader, ${keyText(index)})
                       ( $instanceRef.parse($reader, $indent) )
                   }
 
-                . asTerm
+              Term.If(seam.repeats.ref, block(ensure, append)(unit), firstWins(index, read))
 
-              If
-                ( Ref(seam.repeats),
-                  Block(List(ensure, append), unit),
-                  firstWins(index, read) )
+      Term.Case(Pattern.Value(Term(index)), rhs)
 
-      CaseDef(Literal(IntConstant(index)), None, rhs)
-
-    val fallthrough = CaseDef(Wildcard(), None, '{$reader.skipEntry($indent)}.asTerm)
+    val fallthrough = Term.Case(Pattern.Wildcard(), '{$reader.skipEntry($indent)})
 
     // ── The keyword loop: packed-word dispatch with a literal text step for
     // opaque keywords, mirroring the staged parser's single-step protocol. ──
 
-    val run = Symbol.newVal(owner, "run", TypeRepr.of[Boolean], Flags.Mutable, Symbol.noSymbol)
-    val word = Symbol.newVal(owner, "word", TypeRepr.of[Long], Flags.EmptyFlags, Symbol.noSymbol)
-    val found = Symbol.newVal(owner, "found", TypeRepr.of[Int], Flags.EmptyFlags, Symbol.noSymbol)
-    val wordRef = Ref(word).asExprOf[Long]
+    val run = Definition.Var("run".tt, Type[Boolean], Term(true))
+    val word = Definition.Val("word".tt, Type[Long], '{$reader.keywordWord($indent)})
+    val wordRef = word.ref.narrow[Long]
 
     def packedChain(index: Int): Term =
-      if index == arity then Literal(IntConstant(-1))
+      if index == arity then miss
       else packedKeywords(index) match
         case None => packedChain(index + 1)
 
         case Some(packed) =>
-          If
-            ( '{$wordRef == ${Expr(packed)}}.asTerm,
-              Literal(IntConstant(index)),
-              packedChain(index + 1) )
+          Term.If('{$wordRef == ${Term(packed)}}, Term(index), packedChain(index + 1))
 
     val textStep: Term =
-      val name =
-        Symbol.newVal(owner, "name", TypeRepr.of[String], Flags.EmptyFlags, Symbol.noSymbol)
-
-      val nameRef = Ref(name).asExprOf[String]
+      val name = Definition.Val("name".tt, Type[String], '{$reader.keywordText.s})
+      val nameRef = name.ref.narrow[String]
 
       def stringChain(index: Int): Term =
-        if index == arity then Literal(IntConstant(-1))
+        if index == arity then miss
         else
-          If
-            ( '{$nameRef == ${Expr(wireNames(index))}}.asTerm,
-              Literal(IntConstant(index)),
-              stringChain(index + 1) )
+          Term.If
+            ( '{$nameRef == ${Term(wireNames(index))}}, Term(index), stringChain(index + 1) )
 
-      Block
-        ( List(ValDef(name, Some('{$reader.keywordText.s}.asTerm))),
-          stringChain(0) )
+      block(name)(stringChain(0))
 
     // With enough fields, a perfect hash of their packed keywords in place of the chain.
+    // `PerfectHash` takes and gives `Expr`s.
     val packedDispatch: Term =
       val entries = scala.collection.Iterator.range(0, arity).flatMap: index =>
         packedKeywords(index).iterator.map: packed => (index, packed)
 
-      val hashed = PerfectHash.dispatch(entries, wordRef, Expr(-1))
-      if hashed == null then packedChain(0) else hashed.asTerm
+      val hashed = PerfectHash.dispatch(entries, wordRef.expr, miss.expr)
+      if hashed == null then packedChain(0) else hashed.nn.term
 
     val resolveStep: Term =
-      If('{$wordRef == TelReader.KeywordOpaque}.asTerm, textStep, packedDispatch)
+      Term.If('{$wordRef == TelReader.KeywordOpaque}, textStep, packedDispatch)
+
+    val found = Definition.Val("found".tt, Type[Int], resolveStep)
 
     val step: Term =
-      Block
-        ( List(ValDef(word, Some('{$reader.keywordWord($indent)}.asTerm))),
-          If
-            ( '{$wordRef == TelReader.KeywordEnd}.asTerm,
-              Assign(Ref(run), Literal(BooleanConstant(false))),
-              Block
-                ( List(ValDef(found, Some(resolveStep))),
-                  Match(Ref(found), arms :+ fallthrough) ) ) )
+      block(word):
+        Term.If
+          ( '{$wordRef == TelReader.KeywordEnd},
+            Term.Assign(run.ref, Term(false)),
+            block(found)(Term.Match(found.ref, (arms :+ fallthrough).to(proscenium.List))) )
 
-    val loop: List[Statement] =
-      List(ValDef(run, Some(Literal(BooleanConstant(true)))), While(Ref(run), step))
+    val loop: List[Statement] = List(run, Term.While(run.ref, step))
 
     // ── Fields whose keywords never arrived — and gathered fields, whose
     // collection is always built from the occurrences (zero occurrences
@@ -898,24 +819,23 @@ object stagedInternal:
     // declared default), exactly as the derived engine does. ──
 
     val absents: List[Term] = List.range(0, arity).map: index =>
-      fieldTypes(index).asType.absolve match
+      fieldTypes(index).absolve match
         case '[fieldType] =>
+          val position: Term of Int = Term(index)
+
           def resolveAbsent(onAbsent: Expr[fieldType]): Term =
-            Assign
-              ( Ref(slots(index)),
+            Term.Assign
+              ( slots(index).ref,
                 ' {
-                    val declared = wisteria.internal.default[product, fieldType](${Expr(index)})
+                    val declared = wisteria.internal.default[product, fieldType]($position)
 
                     if !declared.absent then declared.asInstanceOf[fieldType]
                     else Tel.Parsable.focusingUnlocated($foci, ${keyText(index)})($onAbsent)
-                  }
-
-                . asTerm )
+                  } )
 
           def whenUnseen(onAbsent: Expr[fieldType]): Term =
-            If
-              ( '{!${Ref(seens(index)).asExprOf[Boolean]}}.asTerm,
-                resolveAbsent(onAbsent), unit )
+            val seen = seens(index).ref.narrow[Boolean]
+            Term.If('{!$seen}, resolveAbsent(onAbsent), unit)
 
           plans(index) match
             case Plan.Leaf(instance0) =>
@@ -929,26 +849,19 @@ object stagedInternal:
             case Plan.Gather(_) =>
               val gather = gathers(index).get
 
-              fieldTypes(index) match
-                case AppliedType(_, arguments) =>
-                  arguments.last.asType.absolve match
-                    case '[element] =>
-                      val builderRef =
-                        Ref(gather.builder).asExprOf[scm.Builder[element, fieldType]]
-
-                      Assign(Ref(slots(index)), '{$builderRef.result()}.asTerm)
-
-                case _ =>
-                  report.errorAndAbort("unreachable gather shape")
+              elementOf(index).absolve match
+                case '[element] =>
+                  val builderRef = gather.builder.ref.narrow[scm.Builder[element, fieldType]]
+                  Term.Assign(slots(index).ref, '{$builderRef.result()})
 
             case Plan.Seam =>
               val seam = seams(index).get
-              val instanceRef = Ref(seam.instance).asExprOf[fieldType is Tel.Parsing]
-              val bufferRef = Ref(seam.buffer).asExprOf[scm.ListBuffer[Any] | Null]
+              val instanceRef = seam.instance.ref.narrow[fieldType is Tel.Parsing]
+              val bufferRef = seam.buffer.ref.narrow[scm.ListBuffer[Any] | Null]
 
               val gatherFinish: Term =
-                Assign
-                  ( Ref(slots(index)),
+                Term.Assign
+                  ( slots(index).ref,
                     ' {
                         Tel.Parsable.focusingUnlocated($foci, ${keyText(index)}):
                           Tel.Parsable.gathered[fieldType]
@@ -956,27 +869,29 @@ object stagedInternal:
                               $bufferRef match
                                 case null   => proscenium.Nil
                                 case buffer => buffer.toList.to(proscenium.List) )
-                      }
+                      } )
 
-                    . asTerm )
-
-              If
-                ( Ref(seam.repeats),
+              Term.If
+                ( seam.repeats.ref,
                   gatherFinish,
                   whenUnseen('{$instanceRef.absent()(using $tactic)}) )
 
-    val construct: Term =
-      Apply(Select(New(Inferred(tpe)), ctor), slots.map { slot => Ref(slot) })
+    val construct: Term = Term.construct(tpe, slots.map(_.ref).to(proscenium.List)*)
 
-    val gatherDefs: List[Statement] = gathers.flatMap(_.toList).flatMap(_.defs)
-    val seamDefs: List[Statement] = seams.flatMap(_.toList).flatMap(_.defs)
-    val nestedDefs: List[Statement] = nesteds.flatMap(_.toList).map(_(1))
+    val gatherDefs: List[Statement] =
+      gathers.flatMap(_.toList).flatMap: gather => List(gather.builder, gather.element)
 
-    Block
-      ( slotDefs ::: seenDefs ::: gatherDefs ::: seamDefs ::: nestedDefs ::: loop ::: absents,
+    val seamDefs: List[Statement] =
+      seams.flatMap(_.toList).flatMap: seam => List(seam.instance, seam.repeats, seam.buffer)
+
+    val nestedDefs: List[Statement] = nesteds.flatMap(_.toList)
+
+    Term.Block
+      ( (slots ::: seens ::: gatherDefs ::: seamDefs ::: nestedDefs ::: loop ::: absents)
+        . to(proscenium.List),
         construct )
 
-    . asExprOf[product]
+    . narrow[product]
 
   // ── The sum generator ──────────────────────────────────────────────────
   // A sum's wire form is a single child compound keyed by the variant's
@@ -986,67 +901,62 @@ object stagedInternal:
   // entries after the variant are skipped (the AST path reads only the
   // first child compound); an unknown keyword aborts through the splice
   // site's `Tactic[Variant.Error]`, exactly as `delegate` does.
-  private[stratiform] def sumBody[sum: Type](reader: Expr[TelReader], indent: Expr[Int])
+  private[stratiform] def sumBody[sum: Lucid](reader: Expr[TelReader], indent: Expr[Int])
     ( using Quotes )
   :   Expr[sum] =
 
     sumBody[sum](reader, indent, Cache())
 
-  private def sumBody[sum: Type](reader: Expr[TelReader], indent: Expr[Int], cache: Cache)
+  private def sumBody[sum: Lucid](reader: Expr[TelReader], indent: Expr[Int], cache: Cache)
     ( using Quotes )
   :   Expr[sum] =
 
-    import quotes.reflect.*
+    val name = Type[sum].dealias.show.s
+    cache.active += name
 
-    cache.active += TypeRepr.of[sum].dealias.show
+    try sumBody0[sum](reader, indent, cache) finally cache.active -= name
 
-    try sumBody0[sum](reader, indent, cache) finally cache.active -= TypeRepr.of[sum].dealias.show
-
-  private def sumBody0[sum: Type](reader: Expr[TelReader], indent: Expr[Int], cache: Cache)
+  private def sumBody0[sum: Lucid](reader: Expr[TelReader], indent: Expr[Int], cache: Cache)
     ( using Quotes )
   :   Expr[sum] =
 
-    import quotes.reflect.*
-
-    val variants = sumVariants(TypeRepr.of[sum].dealias).getOrElse:
-      report.errorAndAbort
-        ( s"${TypeRepr.of[sum].show} is not an inlinable sum (a non-generic sealed " +
-          "type whose variants are all case classes without `@name` renames)" )
+    val variants = sumVariants(Type[sum].dealias).getOrElse:
+      halt:
+        m"""
+          ${Type[sum].show} is not an inlinable sum (a non-generic sealed type whose variants
+          are all case classes without `@name` renames)
+        """
 
     val arity = variants.length
     val wireNames: List[String] = variants.map: (name, _) => Tel.camelToKebab(name).s
 
-    def dispatch
-      ( index:   Int,
-        word:    Expr[Long],
-        indent1: Expr[Int] )
-    :   Expr[sum] =
-
+    // An unknown keyword aborts — a quote of `Nothing` — so the dispatch stays in `Expr`s.
+    def dispatch(index: Int, word: Term of Long, indent1: Expr[Int]): Expr[sum] =
       if index == arity then
         ' {
             provide[Tactic[wisteria.Variant.Error]]:
               abort(wisteria.Variant.Error[sum]($reader.keywordText))
           }
       else
-        variants(index)(1).asType.absolve match
+        variants(index)(1).absolve match
           case '[type variantType <: sum; variantType] =>
-            val instance = resolve[variantType](cache).getOrElse:
-              report.errorAndAbort
-                ( s"no Inlinable for variant ${variants(index)(0)}" )
+            val label = variants(index)(0)
 
-            . asInstanceOf[Inlinable { type Self = variantType }]
+            val instance =
+              resolve[variantType](cache).getOrElse(halt(m"no Inlinable for variant $label"))
+              . asInstanceOf[Inlinable { type Self = variantType }]
 
             val name = wireNames(index)
 
-            val condition: Expr[Boolean] = packedTelKeyword(name) match
+            val condition: Term of Boolean = packedTelKeyword(name) match
               case Some(packed) =>
                 ' {
-                    $word == ${Expr(packed)} ||
-                      ($word == TelReader.KeywordOpaque && $reader.keywordText.s == ${Expr(name)})
+                    $word == ${Term(packed)} ||
+                      ($word == TelReader.KeywordOpaque && $reader.keywordText.s == ${Term(name)})
                   }
 
               case None =>
-                '{$word == TelReader.KeywordOpaque && $reader.keywordText.s == ${Expr(name)}}
+                '{$word == TelReader.KeywordOpaque && $reader.keywordText.s == ${Term(name)}}
 
             ' {
                 if $condition then
@@ -1076,22 +986,22 @@ object stagedInternal:
       }
 
   // ── The entry macro ────────────────────────────────────────────────────
-  def inlinableParsable[value: Type](using Quotes): Expr[value is Tel.Parsable] =
-    import quotes.reflect.*
-
+  def inlinableParsable[value: Lucid](using Quotes): Term of (value is Tel.Parsable) =
     val cache: Cache = Cache()
 
-    if !productSupported(TypeRepr.of[value].dealias) then
-      report.errorAndAbort
-        ( s"${TypeRepr.of[value].show} is not an inlinable product (a non-generic, " +
-          "top-level or object-nested case class with a single parameter list and no `@name` " +
-          "renames); use `Tel.Parsable.staged` or `derived`" )
+    if !productSupported(Type[value].dealias) then
+      halt:
+        m"""
+          ${Type[value].show} is not an inlinable product (a non-generic, top-level or
+          object-nested case class with a single parameter list and no `@name` renames); use
+          `Tel.Parsable.staged` or `derived`
+        """
 
     ' {
         // Sealed per the codec-thunk pattern, like the staged instances: the
         // generated body resolves its capabilities where it is spliced.
         // [quote-wall] codec seal inside quoted staged parser
-        caps.unsafe.unsafeAssumePure:
+        caps.unsafe.unsafeAssumePure[value is Tel.Parsable]:
           new Tel.Parsable.Direct[value]:
             protected def parseEntry(reader0: AnyRef, indent: Int): value =
               // A capability class cannot be quoted into a pure hole, so
