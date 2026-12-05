@@ -223,8 +223,8 @@ object Tests extends Suite("streams", m"Turbulence tests"):
 
       test(m"a surrogate pair split across chunks encodes correctly"):
         val gothic = t"𐍈"
-        val high = gothic.s.charAt(0).toString.tt
-        val low = gothic.s.charAt(1).toString.tt
+        val high = gothic.s.charAt(0).show
+        val low = gothic.s.charAt(1).show
 
         val chunks: List[Data] = summon[Codepage].encoded(Chain(t"a", high, low, t"b")).to[List]
         chunks.bind(_.to[List])
@@ -234,7 +234,7 @@ object Tests extends Suite("streams", m"Turbulence tests"):
         val string = "aë€𐍈z"
 
         val chunks =
-          Chain.from((0 until string.length).map { index => string.charAt(index).toString.tt })
+          Chain.from((0 until string.length).map { index => string.charAt(index).show })
 
         summon[Charset].decoded(summon[Codepage].encoded(chunks))
         . to[List].join.s

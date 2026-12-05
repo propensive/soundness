@@ -418,6 +418,7 @@ object Websocket:
     // Cast whole: a tuple binding of the two exclusive endpoints would place
     // both in one inferred type, which separation checking rejects.
     private val endpoints: (AnyRef, AnyRef) = Conduit[Data]().asInstanceOf[(AnyRef, AnyRef)]
+    private val mutex: Mutex = Mutex()
 
     private def intake: (Intake[Data] over Credit)^ =
       endpoints(0).asInstanceOf[(Intake[Data] over Credit)^]
@@ -430,7 +431,7 @@ object Websocket:
     // Mask each frame once, here, on its way out: every frame reaching the conduit
     // is already complete and unmasked (a Reader auto-reply, a handler `Reply`, a
     // `send`, or a `close`), so a client masks it and a server passes it through.
-    private[perihelion] def enqueue(frame: Data): Unit = synchronized:
+    private[perihelion] def enqueue(frame: Data): Unit = mutex:
       intake.put(masking.outbound(frame))
       // Flushed per frame: the conduit otherwise buffers a full block before
       // publishing, but an interactive protocol must deliver each frame promptly.
@@ -441,7 +442,7 @@ object Websocket:
       // One message serializes to one complete frame; see `Transmissible`.
       enqueue(Message.transmissible.serialize(message).memoize)
 
-    def stop(): Unit = synchronized(intake.finish())
+    def stop(): Unit = mutex(intake.finish())
 
     def close(code: Int = 1000): Unit logs Websocket.Event =
       Log.info(Websocket.Event.Closed(code))

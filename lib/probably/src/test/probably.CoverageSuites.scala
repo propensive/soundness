@@ -46,7 +46,7 @@ object Probed:
 // suite's. The class is loaded from `cache`, so a `Probed` is used only while `cache` exists.
 class Probed(cache: String):
   import Probed.name
-  private val parent: ClassLoader = getClass.getClassLoader.nn
+  private val parent: ClassLoader = runtimeClass(this).getClassLoader.nn
 
   private val classpath: scala.List[String] = Instrumenter.classpath(parent)
 

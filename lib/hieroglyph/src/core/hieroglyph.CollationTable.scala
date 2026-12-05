@@ -51,7 +51,7 @@ import vacuous.*
 object CollationTable:
   lazy val root: CollationTable =
     val in: ji.InputStream =
-      Optional(getClass.getResourceAsStream("/hieroglyph/allkeys.txt")).or:
+      Optional(runtimeClass(this).getResourceAsStream("/hieroglyph/allkeys.txt")).or:
         safely:
           val uri = new java.net.URI("https://www.unicode.org/Public/UCA/16.0.0/allkeys.txt")
           uri.toURL().nn.openStream().nn: ji.InputStream

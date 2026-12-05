@@ -107,7 +107,7 @@ object ClassSurface:
     attributes.reap:
       case attribute: jlca.ConstantValueAttribute =>
         val value = attribute.constant.nn.constantValue.nn
-        t"${value.getClass.nn.getName.nn.tt}:${value.toString.nn.tt}"
+        t"${runtimeClass(value).nn.getName.nn.tt}:${value.toString.nn.tt}"
 
   // A nested class's own `access_flags` record the *outer* view — a `protected` member class has
   // neither `ACC_PUBLIC` nor `ACC_PROTECTED` there — while its real accessibility lives in the

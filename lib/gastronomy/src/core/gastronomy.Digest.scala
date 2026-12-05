@@ -40,6 +40,7 @@ import anticipation.*
 import contingency.*
 import corpuscular.*
 import distillate.*
+import gossamer.*
 import monotonous.*
 import prepositional.*
 import spectacular.*
@@ -66,7 +67,7 @@ object Digest:
   // hexadecimal rendering; the algorithm is a phantom type, so it cannot be shown at runtime.
   given inspectable: [digest <: Digest] => digest is Inspectable = digest =>
     val bytes = digest.data
-    val builder: StringBuilder = new StringBuilder()
+    val builder: TextBuilder = TextBuilder()
     var index = 0
 
     while index < bytes.length do
@@ -75,7 +76,7 @@ object Digest:
       builder.append(hexadecimal.charAt(byte & 0x0f))
       index += 1
 
-    (builder.toString+"ᴰ").tt
+    builder.append('ᴰ')()
 
   private val hexadecimal: String = "0123456789abcdef"
 

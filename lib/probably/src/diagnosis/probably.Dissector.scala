@@ -130,6 +130,8 @@ object Dissector extends Diagnostician:
   private val cache: juc.ConcurrentHashMap[(Text, Int, Int, Boolean, Boolean), Optional[Compiled]] =
     juc.ConcurrentHashMap()
 
+  private val mutex: Mutex = Mutex()
+
   // `-Yretain-trees` is what makes the compiler keep the trees of the classes it loads from
   // TASTy: without it a class's `rootTree` is empty.
   // The rest are the options this build compiles with (see `diagnosis` in `build.mill`):
@@ -139,7 +141,7 @@ object Dissector extends Diagnostician:
   // to are instances of that loader's classes.
   // A compiler which has failed to compile a diagnosis is not used again.
   private def makeCompiler(): staging.Compiler =
-    staging.Compiler.make(getClass.getClassLoader.nn)
+    staging.Compiler.make(runtimeClass(this).getClassLoader.nn)
       ( using staging.Compiler.Settings.make
                 ( None, "-Yretain-trees" :: DissectorOptions.options ) )
 
@@ -164,7 +166,7 @@ object Dissector extends Diagnostician:
 
         val compiled: Optional[Compiled] = cache.get(key) match
           case null =>
-            val made: Optional[Compiled] = synchronized(compile(site, shown, contrasted))
+            val made: Optional[Compiled] = mutex(compile(site, shown, contrasted))
             cache.put(key, made)
             made
 

@@ -71,7 +71,7 @@ object Streamer:
   // prints itself.
   private def equip(): Unit =
     safely:
-      val module = Class.forName("probably.Dissector$", true, getClass.getClassLoader).nn
+      val module = Class.forName("probably.Dissector$", true, runtimeClass(this).getClassLoader).nn
 
       module.getField("MODULE$").nn.get(null).nn.absolve match
         case diagnostician: Diagnostician => Diagnostician.install(diagnostician)
@@ -158,7 +158,7 @@ object Streamer:
         send(fingerprint)
         equip()
 
-        val moduleClass = Class.forName(suite.s + "$", true, getClass.getClassLoader).nn
+        val moduleClass = Class.forName(suite.s + "$", true, runtimeClass(this).getClassLoader).nn
         val instance = moduleClass.getField("MODULE$").nn.get(null).nn
 
         instance.absolve match

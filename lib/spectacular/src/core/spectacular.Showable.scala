@@ -62,11 +62,11 @@ object Showable:
   given showable: [value: Textualizable] => value is Showable = value.textual(_)
   given text: [text <: Text] => text is Showable = identity(_)
   given string: String is Showable = _.tt
-  given char: Char is Showable = char => char.toString.tt
-  given long: Long is Showable = long => long.toString.tt
-  given int: Int is Showable = int => int.toString.tt
-  given short: Short is Showable = short => short.toString.tt
-  given byte: Byte is Showable = byte => byte.toString.tt
+  given char: Char is Showable = char => String.valueOf(char).nn.tt
+  given long: Long is Showable = long => String.valueOf(long).nn.tt
+  given int: Int is Showable = int => String.valueOf(int).nn.tt
+  given short: Short is Showable = short => String.valueOf(short).nn.tt
+  given byte: Byte is Showable = byte => String.valueOf(byte).nn.tt
   given message: Message is Showable = _.text
   given double: (decimalizer: DecimalConverter) => Double is Showable = decimalizer.decimalize(_)
   given boolean: (affirmation: Affirmation) => Boolean is Showable = affirmation(_)
@@ -87,7 +87,7 @@ object Showable:
   given none: None.type is Showable = none => "none".tt
 
   given specializable: Specializable is Showable = value =>
-    value.getClass.nn.getName.nn.split("\\.").nn.last.nn.dropRight(1).toLowerCase.nn.tt
+    runtimeClass(value).nn.getName.nn.split("\\.").nn.last.nn.dropRight(1).toLowerCase.nn.tt
 
   given zerary: Ordinal is Showable = ordinal => s"${ordinal.n0}.₀".tt
 

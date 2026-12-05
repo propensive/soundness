@@ -154,7 +154,7 @@ object Specification:
     // exist yet: the `ClassNotFoundException` is left to propagate, since the compiler answers
     // one naming a class of the current run by suspending this unit and compiling it again once
     // the others are emitted — the ordering the "compilation order" note describes.
-    val classloader = Specification.getClass.getClassLoader
+    val classloader = runtimeClass(Specification).getClassLoader
 
     val instance =
       Class.forName(name, true, classloader).nn.getField("MODULE$").nn.get(null)

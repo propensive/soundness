@@ -2492,10 +2492,10 @@ object Tel extends Tel2, TelMutation, TelRevision:
       object Reason:
         given communicable: Reason is Communicable =
           case MalformedSignature(length) =>
-            m"a ${length.toString}-byte value is not structurally a schema signature"
+            m"a $length-byte value is not structurally a schema signature"
 
           case ComponentLength(length) =>
-            m"a component must be four to thirty-two bytes long, not ${length.toString}"
+            m"a component must be four to thirty-two bytes long, not $length"
 
           case WrongSchema(identifier) =>
             m"the document identifies its schema as $identifier, not the acceptance schema"
@@ -3675,21 +3675,21 @@ object Tel extends Tel2, TelMutation, TelRevision:
         pragma.reference.let: reference => parts += reference.text.s
         pragma.layers.each: layer => parts += s"+$layer"
         pragma.signature.let: signature => parts += signature.s
-        pragma.sigil.let: sigil => parts += sigil.toString
+        pragma.sigil.let: sigil => parts += String.valueOf(sigil).nn
         line()
         out.ascii(margin)
         out.text(parts.mkString(" "))
 
         // The pragma's children (§8.4), under the sigil they were read with (§8.3).
         val body = pragma.children
-        val bodySigil = document.bodySigil.toString
+        val bodySigil = String.valueOf(document.bodySigil).nn
         body.iterate: index => block(body(index), 1, bodySigil)
 
         // A line apart from what follows, unless the pragma's children end in one.
         if !spaced(body) then line()
 
       val children = document.children
-      val sigil = document.sigil.toString
+      val sigil = String.valueOf(document.sigil).nn
       children.iterate: index => block(children(index), 0, sigil)
 
       // The final line ending which a source atom took as its own separator (§14).
@@ -3722,23 +3722,23 @@ object Tel extends Tel2, TelMutation, TelRevision:
           out.text(text)
 
       block.tabulation.let: tabulation =>
-        val builder = java.lang.StringBuilder()
+        val builder = TextBuilder()
         val offsets = tabulation.markerOffsets
         val headings = tabulation.headings
 
         offsets.iterate: index =>
           val column = offsets(index)
           while builder.length < column do builder.append(' ')
-          builder.append(sigil)
+          builder.append(sigil.tt)
           // The parser records a heading for every marker, so the two arrays have one length.
           val heading = headings(index).or(t"").s
 
           if heading.nonEmpty then
             builder.append(' ')
-            builder.append(heading)
+            builder.append(heading.tt)
 
         line()
-        out.text(builder.toString)
+        out.text(builder().s)
 
       val compounds = block.compounds
       compounds.iterate: index => compound(compounds(index), indent, sigil)
@@ -3869,10 +3869,10 @@ object Tel extends Tel2, TelMutation, TelRevision:
   // the same document; this follows the `yaml"…"` precedent in ypsiloid. Delegation is to
   // `showable` by name, since it needs no context of its own.
   given inspectable: [tel <: Tel] => tel is Inspectable = tel =>
-    val builder: StringBuilder = new StringBuilder()
-    showable.text(tel: Tel).each: char => builder.append(Inspectable.escape(char).s)
+    val builder: TextBuilder = TextBuilder()
+    showable.text(tel: Tel).each: char => builder.append(Inspectable.escape(char))
 
-    ("tel\""+builder.toString+"\"").tt
+    ("tel\""+builder().s+"\"").tt
 
   // Macro-friendly factory: bypasses the private constructor so generated
   // code from the `tel"…"` interpolator can produce Tel values without
@@ -3883,7 +3883,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
   // letter and lowercase it. `firstName` → `first-name`. Used by the
   // dynamic accessor to map Scala identifier names to TEL keywords.
   private[stratiform] def camelToKebab(s: String): Text =
-    val sb = StringBuilder()
+    val sb = TextBuilder()
     var i = 0
 
     while i < s.length do
@@ -3897,7 +3897,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
       i += 1
 
-    sb.toString.tt
+    sb()
 
   // Replace the first compound with the given keyword across all
   // blocks; if no compound matches, append the new compound to the
@@ -3978,7 +3978,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       reveal(parser).directEntrySubstance()
 
     // Per-thread cached parser. The parser's mutable state (scratch buffers,
-    // keyword cache, StringBuilder, ArrayBuffer of ancestors, etc.) is
+    // keyword cache, TextBuilder, ArrayBuffer of ancestors, etc.) is
     // expensive to allocate fresh on every call; reusing the same parser
     // across calls on a thread amortises those allocations to ~one per
     // thread-lifetime. `reset()` re-initialises all per-parse state at the
@@ -4152,7 +4152,6 @@ object Tel extends Tel2, TelMutation, TelRevision:
   // (fresh per instance; one per thread via the pool).
   private[stratiform] final class Parser()
   extends caps.ExclusiveCapability, caps.Mutable, Cursor.Snapshot[Data, Byte]:
-    import java.lang as jl
     import java.nio.charset.StandardCharsets
     import scala.language.unsafeNulls
     import denominative.*
@@ -4286,7 +4285,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       scala.collection.mutable.ArrayBuffer.empty[Optional[Tels.Struct]]
 
     // Reusable string builder for source-atom / literal-atom payloads.
-    val sb: jl.StringBuilder = new jl.StringBuilder(256)
+    val sb: TextBuilder = TextBuilder(256)
 
     // Atom-bytes arena: one growing byte buffer per parser instance into which
     // every inline atom's UTF-8 bytes are written. Each `Tel.Atom.Inline`
@@ -4810,7 +4809,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       documentEndsWithLf = false
       sourceTerminated = false
       ancestors.clear()
-      sb.setLength(0)
+      sb.clear()
       // Fresh arena: previous parse's Inlines hold the old array via their
       // (arena, off, len) backing reference, so it stays alive as long as
       // those Inlines are referenced.
@@ -4853,7 +4852,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       documentEndsWithLf = false
       sourceTerminated = false
       ancestors.clear()
-      sb.setLength(0)
+      sb.clear()
       atomArena0    = (new scala.Array[Byte](256)).asInstanceOf[AnyRef]
       arenaPos      = 0
       inFlightStart = -1
@@ -6478,7 +6477,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     private update def parseSourceAtom(sourceIndent: Int)
     :   (Tactic[Tel.Error]^) ?->{this} Tel.Atom.Source =
 
-      sb.setLength(0)
+      sb.clear()
 
       // §14 "Convention A": the captured lines are joined with LF as a
       // separator with NO trailing LF, and trailing blank lines (those
@@ -6570,7 +6569,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
             // Strip trailing spaces.
             var endIdx = payload.length
             while endIdx > 0 && payload.charAt(endIdx - 1) == ' ' do endIdx -= 1
-            sb.append(payload, 0, endIdx)
+            sb.append(payload.tt, 0, endIdx)
 
             consumeLineEnding()
 
@@ -6578,7 +6577,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         else
           done = true
 
-      Tel.Atom.Source(sb.toString.tt)
+      Tel.Atom.Source(sb())
 
     // ── Literal atom ─────────────────────────────────────────────────────────
 
@@ -6610,7 +6609,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         raw.substring(0, end)
 
       val closingLine = (" "*literalIndent)+delimiter
-      sb.setLength(0)
+      sb.clear()
       var done = false
 
       while !done do
@@ -6650,7 +6649,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
             // delimiter's leading separator, not part of the payload. Strip the
             // trailing '\n' we appended for the previous payload line (if any),
             // then consume the optional EOL after the delimiter.
-            if sb.length > 0 && sb.charAt(sb.length - 1) == '\n' then sb.setLength(sb.length - 1)
+            if sb.length > 0 && sb.last == '\n' then sb.truncate(sb.length - 1)
 
             if more then
               advance()  // consume LF (may be absent at EOF)
@@ -6662,7 +6661,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
             // Payload line — must have an LF terminator; EOF here is E115. §19.5
             // PayloadToEof: an unterminated final line ends the payload at EOF.
             if !more then
-              sb.append(raw)
+              sb.append(raw.tt)
 
               recoverAt(Reason.UnclosedLiteral, openingLine, literalIndent + 1, delimiter.length)
                 ( true )
@@ -6670,14 +6669,14 @@ object Tel extends Tel2, TelMutation, TelRevision:
               advance()  // consume LF
               lineNo += 1
               if !more then documentEndsWithLf = true
-              sb.append(raw)
+              sb.append(raw.tt)
               sb.append('\n')
               false
 
       fillHead()
       // §15: the payload is the verbatim bytes between structural LFs — CR is
       // preserved (only the LF before the closing delimiter is dropped, above).
-      Tel.Atom.Literal(delimiter.tt, sb.toString.tt)
+      Tel.Atom.Literal(delimiter.tt, sb())
 
     // The length, in the UTF-16 units a `Text` counts, of an arena byte range.
     // Every lead byte contributes one unit, except a four-byte sequence, which

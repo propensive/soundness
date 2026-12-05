@@ -390,8 +390,8 @@ object Llm:
     // The in-progress form of one content block: the block as it was opened, the text it has
     // accumulated, and any auxiliary text (a thinking signature, or partial JSON arguments).
     private[sibylline] class Block(val content: Content):
-      val text: StringBuilder = StringBuilder()
-      val extra: StringBuilder = StringBuilder()
+      val text: TextBuilder = TextBuilder()
+      val extra: TextBuilder = TextBuilder()
 
   // The fold from a stream of events to a completed `Reply`. Every event the `Response` yields
   // passes through `absorb` exactly once, so partial consumption never loses the final message.
@@ -417,10 +417,10 @@ object Llm:
         val block = blocks.getOrElseUpdate(index, Accumulator.Block(Content.Textual(t"")))
 
         increment match
-          case Event.Increment.Textual(text)   => block.text.append(text.s)
-          case Event.Increment.Thinking(text)  => block.text.append(text.s)
-          case Event.Increment.Signature(text) => block.extra.append(text.s)
-          case Event.Increment.Arguments(json) => block.extra.append(json.s)
+          case Event.Increment.Textual(text)   => block.text.append(text)
+          case Event.Increment.Thinking(text)  => block.text.append(text)
+          case Event.Increment.Signature(text) => block.extra.append(text)
+          case Event.Increment.Arguments(json) => block.extra.append(json)
 
       case Event.Closed(index) =>
         closed += index
@@ -444,8 +444,8 @@ object Llm:
           if !closed.contains(index)
           then abort(Error(Error.Reason.Interrupted, t"a content block was never closed"))
 
-          val accumulated: Text = block.text.toString.tt
-          val auxiliary: Text = block.extra.toString.tt
+          val accumulated: Text = block.text()
+          val auxiliary: Text = block.extra()
 
           block.content match
             case Content.Textual(text) =>

@@ -76,15 +76,15 @@ private[xylophone] object Xml4:
     case Xml.Fragment(node: Xml.Node) => content(node)
 
     case element: Xml.Element =>
-      val builder = StringBuilder()
+      val builder = TextBuilder()
 
       element.children.extent.each: index =>
         element.children(index) match
-          case Xml.Text(text)  => builder.append(text.s)
-          case Xml.Cdata(text) => builder.append(text.s)
+          case Xml.Text(text)  => builder.append(text)
+          case Xml.Cdata(text) => builder.append(text)
           case _               => ()
 
-      builder.toString.tt
+      builder()
 
     case _ =>
       Unset
@@ -874,15 +874,15 @@ trait Xml4:
         namespace => parent.attribute(Xml.Name(namespace, name))
 
     private def ownText(element: Xml.Element): Xml =
-      val builder = StringBuilder()
+      val builder = TextBuilder()
 
       element.children.extent.each: index =>
         element.children(index) match
-          case Xml.Text(text)  => builder.append(text.s)
-          case Xml.Cdata(text) => builder.append(text.s)
+          case Xml.Text(text)  => builder.append(text)
+          case Xml.Cdata(text) => builder.append(text)
           case _               => ()
 
-      Xml.Text(builder.toString.tt)
+      Xml.Text(builder())
 
     def access(name: Text, xml: Xml)(using Tactic[Xml.Provider.Error]): Xml =
       elementOf(xml).lay(Xml.Absent): parent =>

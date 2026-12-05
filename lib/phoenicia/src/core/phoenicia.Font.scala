@@ -81,7 +81,7 @@ object Font:
         m"$typeface has no variation axis ${axis.show}"
 
       case Reason.AxisOutOfRange(typeface, axis, value) =>
-        m"$typeface does not admit ${value.toString} on its ${axis.show} axis"
+        m"$typeface does not admit ${String.valueOf(value).nn} on its ${axis.show} axis"
 
       case Reason.MissingFeature(typeface, feature) =>
         m"$typeface does not implement the layout feature ${feature.show}"

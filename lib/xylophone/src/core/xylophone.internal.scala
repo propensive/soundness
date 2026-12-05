@@ -1046,24 +1046,24 @@ object internal:
     // the opaque type is unavailable through a subtype of it.
     given inspectable: [attributes <: Attributes] => attributes is Inspectable = attributes =>
       val array = storage(attributes)
-      val builder: StringBuilder = new StringBuilder("xml{")
+      val builder: TextBuilder = TextBuilder().append(t"xml{")
       var index = 0
 
       while index < array.length do
-        if index > 0 then builder.append(", ")
-        builder.append(array(index))
-        builder.append("=\"")
+        if index > 0 then builder.append(t", ")
+        builder.append(array(index).tt)
+        builder.append(t"=\"")
         val value = array(index + 1)
         var offset = 0
 
         while offset < value.length do
-          builder.append(Inspectable.escape(value.charAt(offset)).s)
+          builder.append(Inspectable.escape(value.charAt(offset)))
           offset += 1
 
         builder.append('"')
         index += 2
 
-      builder.append('}').toString.tt
+      builder.append('}')()
 
     // `Attributes` is a `Text`-keyed map, so it indexes through the shared `at` (giving
     // `Optional`).
@@ -1457,17 +1457,17 @@ object internal:
 
     given inspectable: [scope <: Scope] => scope is Inspectable = scope =>
       val array = storage(scope)
-      val builder: StringBuilder = new StringBuilder("xmlns{")
+      val builder: TextBuilder = TextBuilder().append(t"xmlns{")
 
       array.indices.by(2).foreach: index =>
-        if index > 0 then builder.append(", ")
+        if index > 0 then builder.append(t", ")
         val prefix = array(index)
-        builder.append(if prefix.isEmpty then "\"\"" else prefix)
-        builder.append("=\"")
-        builder.append(array(index + 1))
+        builder.append(if prefix.isEmpty then t"\"\"" else prefix.tt)
+        builder.append(t"=\"")
+        builder.append(array(index + 1).tt)
         builder.append('"')
 
-      builder.append('}').toString.tt
+      builder.append('}')()
 
     def apply(bindings: (Text, Text)*): Scope =
       if proscenium.List.nil(bindings) then empty else

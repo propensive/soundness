@@ -73,7 +73,7 @@ object Pdf:
     val xrefOffset = body.length
 
     def pad(value: Int): Text =
-      val digits = value.toString
+      val digits = String.valueOf(value).nn
       ("0".repeat(10 - digits.length).nn + digits).tt
 
     val table =
@@ -464,7 +464,7 @@ object Pdf:
         string.to[List].map(_.toInt & 0xff)
 
     def decode(string: Data): Text =
-      val builder = StringBuilder()
+      val builder = TextBuilder()
 
       codes(string).each: code =>
         val mapped: Optional[Text] = common.toUnicode.let(_(code)).or:
@@ -475,9 +475,9 @@ object Pdf:
         val fallback: Text =
           if !common.twoByte && code >= 32 && code <= 126 then code.toChar.show else t"�"
 
-        builder.append(mapped.or(fallback).s)
+        builder.append(mapped.or(fallback))
 
-      builder.toString.tt
+      builder()
 
   // PdfInfo → Pdf.Info
   object Info:
@@ -505,7 +505,7 @@ object Pdf:
       val ts = timing.timestamp
 
       def pad(n: Int, width: Int): Text =
-        val digits = n.toString
+        val digits = String.valueOf(n).nn
         ("0".repeat(width - digits.length).nn + digits).tt
 
       val year: Int = ts.year.apply()
@@ -1323,7 +1323,7 @@ extends caps.ExclusiveCapability:
   // A, B, ..., Z, AA, BB, ..., ZZ, AAA, ... — the same letter repeated, per the spec.
   private def alphabetic(number: Long): Text =
     if number <= 0 then t"" else
-      val letter = ('A' + ((number - 1)%26)).toChar.toString
+      val letter = String.valueOf(('A' + ((number - 1)%26)).toChar).nn
       letter.repeat((((number - 1)/26) + 1).toInt).nn.tt
 
   // The document-level XMP packet, undecoded: XML parsing belongs downstream.

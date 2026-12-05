@@ -225,7 +225,7 @@ object Teletype:
 
   // TeletypeBuilder → Teletype.Builder
   class Builder(size: Optional[Int] = Unset) extends gossamer.Builder[Teletype]:
-    private val builder: StringBuilder = StringBuilder()
+    private val builder: TextBuilder = TextBuilder()
     private val styles: Scroll[Long] = Scroll[Long]()
     private val hyperlinks: scm.HashMap[Int, Text] = scm.HashMap()
     private val insertions: scm.TreeMap[Int, Text] = scm.TreeMap()
@@ -244,7 +244,7 @@ object Teletype:
       insertions.clear()
 
     protected def put(text: Teletype): Unit =
-      builder.append(text.plain.s)
+      builder.append(text.plain)
       var i = 0
 
       while i < text.plain.length do
@@ -264,7 +264,7 @@ object Teletype:
     protected def result(): Teletype =
       styles.append(0L)
 
-      val plainText = builder.toString.tt
+      val plainText = builder()
       val denseStyles = styles.freeze
       val (newStyles, newBoundaries) = Teletype.compressIfBeneficial(plainText, denseStyles)
 
@@ -358,7 +358,7 @@ case class Teletype
 
   def explicit: Text = Text:
     render(termcapDefinitions.xtermTrueColorTermcap).s.flatMap: char =>
-      if char.toInt == 27 then "\\e" else char.toString
+      if char.toInt == 27 then "\\e" else String.valueOf(char).nn
 
   @targetName("add")
   def append(text: Text): Teletype =
@@ -552,7 +552,7 @@ case class Teletype
 
   def render(termcap: Termcap): Text =
     if !termcap.ansi then plain else
-      val buffer = StringBuilder()
+      val buffer = TextBuilder()
       val depth = termcap.color
       val n = plain.length
       var prev: Long = 0L
@@ -562,7 +562,7 @@ case class Teletype
         if from < to then
           val ins = insertions.range(from, to)
 
-          if ins.isEmpty then buffer.add(plain.s.substring(from, to).nn.tt)
+          if ins.isEmpty then buffer.append(plain, from, to)
           else
             var p = from
             // An explicit iterator loop rather than `.each`: under capture checking the
@@ -572,19 +572,19 @@ case class Teletype
 
             while iterator.hasNext do
               val (k, v) = iterator.next()
-              if p < k then buffer.add(plain.s.substring(p, k).nn.tt)
-              buffer.add(v)
+              if p < k then buffer.append(plain, p, k)
+              buffer.append(v)
               p = k
 
-            if p < to then buffer.add(plain.s.substring(p, to).nn.tt)
+            if p < to then buffer.append(plain, p, to)
 
       inline def emitRunStyle(s: Long, from: Int): Unit =
         if s != prev then StyleWord.emitDiff(buffer, prev, s, depth)
 
         if (s & StyleWord.HyperlinkChange) != 0 then
           hyperlinks.at(from).option match
-            case Some(url) => buffer.add(t"\e]8;;$url\e\\")
-            case None      => buffer.add(t"\e]8;;\e\\")
+            case Some(url) => buffer.append(t"\e]8;;$url\e\\")
+            case None      => buffer.append(t"\e]8;;\e\\")
 
         prev = s
 
@@ -619,9 +619,9 @@ case class Teletype
 
       if (tail & StyleWord.HyperlinkChange) != 0 then
         hyperlinks.at(n).option match
-          case Some(url) => buffer.add(t"\e]8;;$url\e\\")
-          case None      => buffer.add(t"\e]8;;\e\\")
+          case Some(url) => buffer.append(t"\e]8;;$url\e\\")
+          case None      => buffer.append(t"\e]8;;\e\\")
 
-      insertions.rangeFrom(n).values.each(buffer.add(_))
+      insertions.rangeFrom(n).values.each(buffer.append(_))
 
-      buffer.text
+      buffer()

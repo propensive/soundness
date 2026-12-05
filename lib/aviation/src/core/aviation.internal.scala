@@ -214,7 +214,7 @@ object internal:
         safely(calendar.jdn(Year(year), Month.fromOrdinal(month - 1), Day(day)).jdn)
 
       val written: Text =
-        if named then Month.fromOrdinal(month - 1).toString.tt else month.toString.tt
+        if named then Month.fromOrdinal(month - 1).toString.tt else month.show
 
       val invalid = m"$year-$written-$day is not a valid date in the ${calendar.name} calendar"
 

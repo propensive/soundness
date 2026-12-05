@@ -126,7 +126,7 @@ private[octogenarian] object Gitconfig:
   // Removes the outer quotes of a quoted value and resolves its escapes; an unquoted value is
   // trimmed and loses any trailing comment.
   private def unquoteValue(text: Text): Text =
-    val builder = StringBuilder()
+    val builder = TextBuilder()
     val string = text.s
 
     def recur(index: Int, quoted: Boolean): Unit = if index < string.length then
@@ -149,7 +149,7 @@ private[octogenarian] object Gitconfig:
           recur(index + 1, quoted)
 
     recur(0, false)
-    builder.toString.tt.trim
+    builder().trim
 
   private def unquote(text: Text): Text = unquoteValue(text)
 

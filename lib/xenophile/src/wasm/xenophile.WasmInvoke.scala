@@ -741,11 +741,11 @@ object WasmInvoke extends Materializer:
     val namespace = base.split(":").nn.head.toString
     val path = base.split(":").nn.last.toString.replace("/", ".").nn.replace("-", "_").nn
     val parts = name.s.split("-").nn
-    val className = new java.lang.StringBuilder()
+    val className = TextBuilder()
     var index = 0
 
     while index < parts.length do
-      className.append(camel(parts(index).nn.toString))
+      className.append(camel(parts(index).nn.toString).tt)
       index += 1
 
     required(s"scala.scalajs.$namespace.$path.$className".tt)

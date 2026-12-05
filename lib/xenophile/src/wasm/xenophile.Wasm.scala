@@ -111,7 +111,7 @@ object Wasm:
     // The failing case's lower-kebab-case name (as a `Wasm.Case` would spell it), recovered from
     // the error value's class.
     private def nameOf(value: Any): Text =
-      val simple = value.getClass.getSimpleName.nn.tt
+      val simple = runtimeClass(value).getSimpleName.nn.tt
       val stripped = if simple.ends(t"$$") then simple.skip(1, Rtl) else simple
       stripped.uncamel.kebab
 
@@ -139,7 +139,7 @@ object Wasm:
     // The case's lower-kebab-case name, recovered from a facade case object's class (the same
     // spelling `apply` accepts, and the same derivation as `Wasm.Error.name`).
     def caseName(value: Any): Text =
-      val simple = value.getClass.getSimpleName.nn.tt
+      val simple = runtimeClass(value).getSimpleName.nn.tt
       val stripped = if simple.ends(t"$$") then simple.skip(1, Rtl) else simple
       stripped.uncamel.kebab
 

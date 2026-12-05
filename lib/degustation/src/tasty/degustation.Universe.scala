@@ -277,7 +277,7 @@ object Universe:
   // their `NameTransformer` names (`*:` is `$times$colon`), and any other character that cannot
   // appear in a JVM name — a dot in a carrier's name, say — as `$uXXXX`.
   def encode(name: Text): Text =
-    val builder = java.lang.StringBuilder()
+    val builder = TextBuilder()
 
     name.s.foreach: char =>
       val encoded = char match
@@ -300,11 +300,11 @@ object Universe:
         case '?'   => "$qmark"
         case '@'   => "$at"
         case '.'   => "$u002E"
-        case other => other.toString
+        case other => String.valueOf(other).nn
 
-      builder.append(encoded)
+      builder.append(encoded.tt)
 
-    builder.toString.nn.tt
+    builder()
 
   // Types leaving the file they were read in — arguments substituted into another file's alias
   // or value class — pinned to it, so their local references still resolve.
@@ -1215,7 +1215,7 @@ class Universe(source: Universe.Source):
       val unknown = Resolution.Unknown(constant.className)
       classOf(constant.className).lay(unknown)(Resolution.Class(_, List(), Unset))
 
-    case other => Resolution.Unknown(t"unresolvable ${other.getClass.getSimpleName.nn}")
+    case other => Resolution.Unknown(t"unresolvable ${runtimeClass(other).getSimpleName.nn}")
 
   private def bound(bounds: List[Type], number: Int, scope: Optional[Scope]): Resolution =
     Universe.nth(bounds, number).lay(Resolution.Unknown(t"no bound $number")): bound =>
@@ -1244,7 +1244,7 @@ class Universe(source: Universe.Source):
         case Tree.Bind(_, _, tpe, _, _) => Resolution.Term(tpe, scope)
 
         case other =>
-          Resolution.Unknown(t"local ${other.getClass.getSimpleName.nn}")
+          Resolution.Unknown(t"local ${runtimeClass(other).getSimpleName.nn}")
 
       . or(Resolution.Unknown(t"no definition at $address"))
 

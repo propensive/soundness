@@ -399,7 +399,7 @@ object StackTrace:
         )
 
     val cause = Option(exception.getCause)
-    val fullClassName: Text = rewrite(exception.getClass.nn.getName.nn)
+    val fullClassName: Text = rewrite(runtimeClass(exception).nn.getName.nn)
 
     val fullClass: List[Text] =
       (fullClassName.s.split("\\.").nn.iterator.map { part => Text(part.nn) }).to(List)

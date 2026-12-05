@@ -59,6 +59,10 @@ export Predef
 inline def classOf[T](using tag: scala.reflect.ClassTag[T]): Class[T] =
   tag.runtimeClass.asInstanceOf[Class[T]]
 
+// The class a value is an instance of. Under `-Zpure-any` a value has no `getClass` member, so
+// that the name is not on every type; this is the one way to ask, and inlines to that call.
+inline def runtimeClass[value](value: value): Class[? <: value] = scala.Universal.getClass(value)
+
 export scala.util.control.NonFatal
 
 export scala.util.boundary, boundary.break

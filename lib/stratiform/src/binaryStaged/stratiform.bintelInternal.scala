@@ -73,7 +73,7 @@ object bintelInternal:
 
   private def macroClassloader: ClassLoader =
     val contextual = Thread.currentThread.nn.getContextClassLoader
-    if contextual != null then contextual else getClass.getClassLoader.nn
+    if contextual != null then contextual else runtimeClass(this).getClassLoader.nn
 
   private def currentOutputDirectory(using Quotes): Option[String] =
     try
@@ -110,7 +110,7 @@ object bintelInternal:
 
       case Some(excluded) =>
         val entries = full.split(separator).nn
-        val joined = StringBuilder()
+        val joined = TextBuilder()
         var index = 0
 
         while index < entries.length do
@@ -121,12 +121,12 @@ object bintelInternal:
             catch case _: java.io.IOException => true
 
           if retain then
-            if joined.nonEmpty then joined.append(separator)
-            joined.append(entry)
+            if !joined.nil then joined.append(separator.tt)
+            joined.append(entry.tt)
 
           index += 1
 
-        joined.toString
+        joined().s
 
   // ── Type transport into the staging context ────────────────────────────
 

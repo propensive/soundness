@@ -600,17 +600,17 @@ object Cbor extends Cbor1, Dynamic:
     // Renders a CBOR node in the RFC 8949 §8 diagnostic notation. The whole rendering lives in this
     // instance so `.show` is the single route to diagnostic text.
     given showable: Ast is Showable = cbor =>
-      val builder = new java.lang.StringBuilder
+      val builder = TextBuilder()
 
-      def append(builder: java.lang.StringBuilder, cbor: Cbor.Ast): Unit =
-        if cbor.isInteger then builder.append(cbor.asInstanceOf[Long].toString)
+      def append(builder: TextBuilder, cbor: Cbor.Ast): Unit =
+        if cbor.isInteger then builder.append(cbor.asInstanceOf[Long])
         else if cbor.isFloat then
           val double = cbor.asInstanceOf[Double]
 
-          if double.isNaN then builder.append("NaN")
-          else if double == Double.PositiveInfinity then builder.append("Infinity")
-          else if double == Double.NegativeInfinity then builder.append("-Infinity")
-          else builder.append(double.toString)
+          if double.isNaN then builder.append(t"NaN")
+          else if double == Double.PositiveInfinity then builder.append(t"Infinity")
+          else if double == Double.NegativeInfinity then builder.append(t"-Infinity")
+          else builder.append(String.valueOf(double).nn.tt)
 
         else if cbor.isTextString then
           builder.append('"')
@@ -627,34 +627,34 @@ object Cbor extends Cbor1, Dynamic:
               case '\r'                => "\\r"
               case '\t'                => "\\t"
               case char if char < 0x20 => f"\\u${char.toInt}%04x"
-              case char                => char.toString
+              case char                => String.valueOf(char).nn
 
-            builder.append(escaped)
+            builder.append(escaped.tt)
             index += 1
 
           builder.append('"')
 
         else if cbor.isByteString then
           val bytes = cbor.asInstanceOf[scala.Array[Byte]]
-          builder.append("h'")
+          builder.append(t"h'")
           var index = 0
 
           while index < bytes.length do
-            builder.append(f"${bytes(index) & 0xFF}%02x")
+            builder.append(f"${bytes(index) & 0xFF}%02x".tt)
             index += 1
 
           builder.append('\'')
 
         else if cbor.isBoolean then
-          builder.append(cbor.asInstanceOf[Boolean].toString)
+          builder.append(String.valueOf(cbor.asInstanceOf[Boolean]).nn.tt)
         else if cbor.nullary then
-          builder.append("null")
+          builder.append(t"null")
         else if cbor.unset then
-          builder.append("undefined")
+          builder.append(t"undefined")
 
         else if cbor.isTag then
           val tag = cbor.asInstanceOf[Cbor.Tag]
-          builder.append(tag.tag.toString)
+          builder.append(tag.tag)
           builder.append('(')
           append(builder, tag.value.asInstanceOf[Cbor.Ast])
           builder.append(')')
@@ -665,7 +665,7 @@ object Cbor extends Cbor1, Dynamic:
           var index = 0
 
           while index < count do
-            if index > 0 then builder.append(", ")
+            if index > 0 then builder.append(t", ")
             append(builder, cbor.element(index))
             index += 1
 
@@ -677,16 +677,16 @@ object Cbor extends Cbor1, Dynamic:
           var index = 0
 
           while index < count do
-            if index > 0 then builder.append(", ")
+            if index > 0 then builder.append(t", ")
             append(builder, cbor.key(index))
-            builder.append(": ")
+            builder.append(t": ")
             append(builder, cbor.value(index))
             index += 1
 
           builder.append('}')
 
       append(builder, cbor)
-      builder.toString.tt
+      builder()
 
     // Accessors over the opaque AST representation, in the companion so that they are in
     // implicit scope wherever a `Cbor.Ast` is used, including through `soundness`, without
@@ -1360,10 +1360,10 @@ object Cbor extends Cbor1, Dynamic:
         case Absent                   => m"the CBOR value was not present"
 
         case Reserved(offset, byte) =>
-          m"a reserved CBOR head byte ${byte.toString} was found at byte $offset"
+          m"a reserved CBOR head byte $byte was found at byte $offset"
 
         case BadSimpleValue(offset, value) =>
-          m"an invalid simple value ${value.toString} was found at byte $offset"
+          m"an invalid simple value $value was found at byte $offset"
 
     enum Reason(val number: Int) extends Clarification:
       case Truncated(offset: Long) extends Reason(1)

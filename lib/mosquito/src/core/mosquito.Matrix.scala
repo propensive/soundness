@@ -56,21 +56,21 @@ object Matrix:
   given inspectable: [element: Inspectable, matrix <: Matrix[element, ?, ?]]
   =>  matrix is Inspectable = matrix =>
 
-    val builder: StringBuilder = new StringBuilder("⌈")
+    val builder: TextBuilder = TextBuilder().append(t"⌈")
     var row = 0
 
     while row < matrix.rows do
-      if row > 0 then builder.append(" ⫽ ")
+      if row > 0 then builder.append(t" ⫽ ")
       var column = 0
 
       while column < matrix.columns do
-        if column > 0 then builder.append(" ∣ ")
-        builder.append(element.text(matrix.elements.readUnchecked(matrix.columns*row + column)).s)
+        if column > 0 then builder.append(t" ∣ ")
+        builder.append(element.text(matrix.elements.readUnchecked(matrix.columns*row + column)))
         column += 1
 
       row += 1
 
-    builder.append("⌋").toString.tt
+    builder.append(t"⌋")()
 
   given showable: [element: Showable] => Text is Measurable => Matrix[element, ?, ?] is Showable =
     matrix =>
@@ -836,7 +836,7 @@ class Matrix[element, rows <: Int, columns <: Int]
     val source = Array.unsafeJvm(elements)
 
     val target: scala.Array[element]^ =
-      java.lang.reflect.Array.newInstance(source.getClass.getComponentType.nn, count)
+      java.lang.reflect.Array.newInstance(runtimeClass(source).getComponentType.nn, count)
       . asInstanceOf[scala.Array[element]^]
 
     var i = 0
@@ -1011,12 +1011,12 @@ class Matrix[element, rows <: Int, columns <: Int]
   // generated `text` override, so `toString` (debug output only) builds the string from the
   // elements' own `toString`.
   override def toString(): String =
-    val builder = StringBuilder("[")
+    val builder = TextBuilder().append(t"[")
     var index = 0
 
     while index < elements.length do
-      if index > 0 then builder.append(", ")
-      builder.append(elements.readUnchecked(index).toString)
+      if index > 0 then builder.append(t", ")
+      builder.append(String.valueOf(elements.readUnchecked(index)).nn.tt)
       index += 1
 
-    builder.append("]").toString
+    builder.append(t"]")().s

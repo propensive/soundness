@@ -235,11 +235,13 @@ object Producer:
 
   // The block classes keying the shared `Blockpool`: the cast erases the allocation's fresh
   // capture before `getClass`, which needs no capability (as `Conduit` does).
-  private val bytesClass: Class[?] = (new scala.Array[Byte](0)).asInstanceOf[AnyRef].getClass.nn
-  private val charsClass: Class[?] = (new scala.Array[Char](0)).asInstanceOf[AnyRef].getClass.nn
+  private val bytesClass: Class[?] =
+    runtimeClass((new scala.Array[Byte](0)).asInstanceOf[AnyRef]).nn
+  private val charsClass: Class[?] =
+    runtimeClass((new scala.Array[Char](0)).asInstanceOf[AnyRef]).nn
 
   private val namesClass: Class[?] =
-    (new scala.Array[AnyRef | Null](0)).asInstanceOf[AnyRef].getClass.nn
+    runtimeClass((new scala.Array[AnyRef | Null](0)).asInstanceOf[AnyRef]).nn
 
   final class Utf8Sink(lending: Lending[Data], block: Int) extends Producer[Text]:
     type Operand = Char

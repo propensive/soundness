@@ -80,7 +80,7 @@ object Tzdb:
     Log.fine(Tzdb.Event.ParseTzdb(name))
 
     val lines: Chain[Text] =
-      val stream = safely(getClass.getResourceAsStream(s"/aviation/tzdb/$name").nn)
+      val stream = safely(runtimeClass(this).getResourceAsStream(s"/aviation/tzdb/$name").nn)
 
       val stream2 = stream.or:
         abort(Tzdb.Error(Tzdb.Error.Reason.NoTzdbFile(name), 0))

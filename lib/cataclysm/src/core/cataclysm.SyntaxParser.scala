@@ -201,14 +201,14 @@ private[cataclysm] object SyntaxParser:
       (min, max)
 
     private def number(): Int =
-      val buf = java.lang.StringBuilder()
+      val buf = TextBuilder()
 
       while digit(cursor.peek) do
         buf.append(cursor.peek.asInt.toChar)
         cursor.advance()
 
       if buf.length == 0 then unexpected()
-      buf.toString.nn.toInt
+      buf().s.toInt
 
     // ── primaries ────────────────────────────────────────────────────────────
 
@@ -224,7 +224,7 @@ private[cataclysm] object SyntaxParser:
 
     private def literal(char: Char): Css.Syntax =
       cursor.advance()
-      Css.Syntax.Literal(char.toString.nn.tt)
+      Css.Syntax.Literal(String.valueOf(char).nn.tt)
 
     private def group(): Css.Syntax =
       cursor.advance()
@@ -236,14 +236,14 @@ private[cataclysm] object SyntaxParser:
 
     private def quoted(): Css.Syntax =
       cursor.advance()
-      val buf = java.lang.StringBuilder()
+      val buf = TextBuilder()
 
       while !cursor.peek.isEnd && cursor.peek != '\'' do
         buf.append(cursor.peek.asInt.toChar)
         cursor.advance()
 
       eat('\'')
-      Css.Syntax.Literal(buf.toString.nn.tt)
+      Css.Syntax.Literal(buf())
 
     private def identOrFunction(): Css.Syntax =
       val name = readName()
@@ -259,14 +259,14 @@ private[cataclysm] object SyntaxParser:
         Css.Syntax.Keyword(name)
 
     private def readName(): Text =
-      val buf = java.lang.StringBuilder()
+      val buf = TextBuilder()
 
       while !cursor.peek.isEnd && nameChar(cursor.peek.asInt.toChar) do
         buf.append(cursor.peek.asInt.toChar)
         cursor.advance()
 
       if buf.length == 0 then unexpected()
-      buf.toString.nn.tt
+      buf()
 
     // ── `<type>`, `<type [bounds]>` and `<'property'>` ────────────────────────
 
@@ -295,7 +295,7 @@ private[cataclysm] object SyntaxParser:
       datum.isEnd || whitespaceChar(datum) || datum == '[' || datum == '>'
 
     private def typeName(): Text =
-      val buf = java.lang.StringBuilder()
+      val buf = TextBuilder()
       var continue = true
 
       while continue do
@@ -307,7 +307,7 @@ private[cataclysm] object SyntaxParser:
           cursor.advance()
 
       if buf.length == 0 then unexpected()
-      buf.toString.nn.tt
+      buf()
 
     private def bracketBounds(): Text =
       cursor.advance()
@@ -316,10 +316,10 @@ private[cataclysm] object SyntaxParser:
       text.trim
 
     private def readUntil(stop: Char): Text =
-      val buf = java.lang.StringBuilder()
+      val buf = TextBuilder()
 
       while !cursor.peek.isEnd && cursor.peek != stop do
         buf.append(cursor.peek.asInt.toChar)
         cursor.advance()
 
-      buf.toString.nn.tt
+      buf()

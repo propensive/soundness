@@ -318,11 +318,11 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
       def parseRaw(text: Text): Any = Json.Ast.parse(Array.unsafeFrozen(text.s.getBytes("UTF-8").nn))
 
       test(m"Pure integer array uses the unboxed small-BCD scala.Array[Int] form"):
-        parseRaw(t"[1, 2, 3]").getClass.getName
+        runtimeClass(parseRaw(t"[1, 2, 3]")).getName
       . assert(_ == "[I")
 
       test(m"Array with an 8-nibble number widens to the scala.Array[Long] form"):
-        parseRaw(t"[12345678, 2]").getClass.getName
+        runtimeClass(parseRaw(t"[12345678, 2]")).getName
       . assert(_ == "[J")
 
       test(m"Pure integer array decodes back to the original numbers"):
@@ -332,13 +332,13 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
       test(m"Decimal-only array uses the unboxed form and round-trips"):
         given Json.Formatting = Json.Formatting(Unset, false)
         val raw = parseRaw(t"[1.5, 2.25, 3.125]")
-        raw.getClass.getName == "[I"
+        runtimeClass(raw).getName == "[I"
         && raw.asInstanceOf[Json.Ast].show == t"[1.5,2.25,3.125]"
       . assert(identity)
 
       test(m"Exponent-bearing numbers stay in the unboxed form"):
         val raw = parseRaw(t"[1e2, 2.5e-3]")
-        raw.getClass.getName
+        runtimeClass(raw).getName
       . assert(_ == "[I")
 
       test(m"Negative numbers stay in the unboxed form and round-trip"):
@@ -351,7 +351,7 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
       . assert(identity)
 
       test(m"Single-element number array uses the unboxed form"):
-        parseRaw(t"[42]").getClass.getName
+        runtimeClass(parseRaw(t"[42]")).getName
       . assert(_ == "[I")
 
       test(m"Non-number after numbers triggers fallback to the boxed form"):
@@ -387,7 +387,7 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
 
       test(m"14-nibble integer stays in the unboxed scala.Array[Long] form"):
         val raw = parseRaw(t"[1, 12345678901234]")
-        raw.getClass.getName
+        runtimeClass(raw).getName
       . assert(_ == "[J")
 
       test(m"Non-number first element keeps the boxed buffer"):

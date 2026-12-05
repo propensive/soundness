@@ -874,7 +874,7 @@ object Tests extends Suite("json", m"Jacinta Tests"):
 
       test(m"Json equals returns false against a non-Json value"):
         val json = t"1".read[Json]
-        json.equals("string")
+        scala.Universal.equals(json, "string")
       . assert(!_)
 
     suite(m"Json.Ast type predicates"):

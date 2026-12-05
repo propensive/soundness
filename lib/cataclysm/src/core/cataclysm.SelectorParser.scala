@@ -91,14 +91,14 @@ private[cataclysm] object SelectorParser:
     private def identChar(char: Char): Boolean = identStart(char) || char.isDigit
 
     private def readIdent(): Text =
-      val buf = java.lang.StringBuilder()
+      val buf = TextBuilder()
 
       while !cursor.peek.isEnd && identChar(cursor.peek.asInt.toChar) do
         buf.append(cursor.peek.asInt.toChar)
         cursor.advance()
 
       if buf.length == 0 then unexpected()
-      buf.toString.nn.tt
+      buf()
 
     // ── selector list / complex / compound ──────────────────────────────────
 
@@ -329,11 +329,11 @@ private[cataclysm] object SelectorParser:
 
       if datum == '"' || datum == '\'' then
         val quote = datum.asInt.toChar
-        val buf = java.lang.StringBuilder()
+        val buf = TextBuilder()
         buf.append(quote)
         cursor.advance()
         readString(quote, buf)
-        buf.toString.nn.tt
+        buf()
       else
         readIdent()
 
@@ -434,13 +434,13 @@ private[cataclysm] object SelectorParser:
       value
 
     private def digitsOpt(): Optional[Int] =
-      val buf = java.lang.StringBuilder()
+      val buf = TextBuilder()
 
       while !cursor.peek.isEnd && cursor.peek.asInt.toChar.isDigit do
         buf.append(cursor.peek.asInt.toChar)
         cursor.advance()
 
-      if buf.length == 0 then Unset else buf.toString.nn.toInt
+      if buf.length == 0 then Unset else buf().s.toInt
 
     private def digitsRequired(): Int = digitsOpt().lay(unexpected())(identity)
 
@@ -486,7 +486,7 @@ private[cataclysm] object SelectorParser:
     // ── raw functional argument and strings ──────────────────────────────────
 
     private def rawArgument(): Text =
-      val buf = java.lang.StringBuilder()
+      val buf = TextBuilder()
       var depth = 0
       var continue = true
 
@@ -511,9 +511,9 @@ private[cataclysm] object SelectorParser:
             buf.append(char)
             cursor.advance()
 
-      buf.toString.nn.tt.trim
+      buf().trim
 
-    private def readString(quote: Char, buf: java.lang.StringBuilder): Unit =
+    private def readString(quote: Char, buf: TextBuilder): Unit =
       var continue = true
 
       while continue do
@@ -534,7 +534,7 @@ private[cataclysm] object SelectorParser:
             buf.append(char)
             cursor.advance()
 
-    private def escapeChar(buf: java.lang.StringBuilder): Unit =
+    private def escapeChar(buf: TextBuilder): Unit =
       buf.append('\\')
       cursor.advance()
       val datum = cursor.peek

@@ -469,7 +469,7 @@ object ProviderTests extends Suite("json-provider", m"JSON Provider tests"):
 
       test(m"a property named after a JVM Object method is not selectable by name"):
         demilitarize(CodecovSchema.record(codecov).coverage.let(_.notify.let(_.email)))
-      . assert(_.exists(_.message.contains("notify in class Object")))
+      . assert(_.exists(_.message.contains("notify is a universal member of AnyRef")))
 
       val build = json(t"""{"steps": [{"name": "gcr.io/cloud-builders/docker", "args": ["build", "."], "timeout": "120s", "allowExitCodes": [0, 1]}, {"name": "x", "timeout": "2m"}], "tags": ["ci"]}""")
 

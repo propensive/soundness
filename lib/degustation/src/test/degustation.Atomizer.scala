@@ -140,7 +140,7 @@ object Atomizer:
 
         case ConstantType(constant) =>
           tag(out, 'C')
-          utf8(out, constant.getClass.getName.nn + ":" + constant.show)
+          utf8(out, runtimeClass(constant).getName.nn + ":" + constant.show)
 
         case tpe: TypeLambda =>
           tag(out, 'L')
@@ -216,12 +216,12 @@ object Atomizer:
           // and encode the underlying type, which is what consumers observe. The immediate
           // underlying is always a proper type (typically a named reference), so this
           // cannot recurse unboundedly.
-          if tpe.getClass.getName.nn.endsWith("LazyRef") then
+          if runtimeClass(tpe).getName.nn.endsWith("LazyRef") then
             val context = quotes.asInstanceOf[scala.quoted.runtime.impl.QuotesImpl].ctx
             val lazyRef = tpe.asInstanceOf[dotty.tools.dotc.core.Types.LazyRef]
             encodeType(out, lazyRef.ref(using context).asInstanceOf[TypeRepr], binders)
           else
-            throw Unencodable(s"type ${tpe.getClass.getName}")
+            throw Unencodable(s"type ${runtimeClass(tpe).getName}")
 
     def denylisted(fullName: String): Boolean =
       val diagnostic = scala.collection.immutable.Set(
@@ -370,7 +370,7 @@ object Atomizer:
 
           case Literal(constant) =>
             tag(out, 'k')
-            utf8(out, constant.getClass.getName.nn + ":" + constant.show)
+            utf8(out, runtimeClass(constant).getName.nn + ":" + constant.show)
 
           case This(_) =>
             tag(out, 'z')
@@ -532,7 +532,7 @@ object Atomizer:
             encodeType(out, tpt.tpe, scala.Nil)
 
           case _ =>
-            throw Unencodable(s"term ${tree.getClass.getName}")
+            throw Unencodable(s"term ${runtimeClass(tree).getName}")
 
         symbol.tree match
           case defDef: DefDef =>

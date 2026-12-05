@@ -94,10 +94,10 @@ trait LaneDagStyles:
           val base = text(t)
 
           val cell =
-            if base.s.length >= 1 then base.s.charAt(0).toString else " "
+            if base.s.length >= 1 then String.valueOf(base.s.charAt(0)).nn else " "
 
           val filler =
-            if base.s.length >= 2 then base.s.charAt(1).toString else " "
+            if base.s.length >= 2 then String.valueOf(base.s.charAt(1)).nn else " "
 
           val padding = if w > 1 then filler.repeat(w - 1).nn else ""
           line(Text(cell + padding))

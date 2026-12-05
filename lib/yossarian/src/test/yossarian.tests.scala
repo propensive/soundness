@@ -40,8 +40,8 @@ object Tests extends Suite("pty", m"Yossarian Tests"):
   def run(): Unit =
     // ESC and BEL bytes assembled at run time so the source file stays free of stray
     // control characters that would otherwise terminate OSC sequences silently.
-    val Esc: Text = Text(0x1b.toChar.toString)
-    val Bel: Text = Text(0x07.toChar.toString)
+    val Esc: Text = Text(String.valueOf(0x1b.toChar).nn)
+    val Bel: Text = Text(String.valueOf(0x07.toChar).nn)
 
     def fresh: Pty = Pty(10, 4)
 
@@ -58,7 +58,7 @@ object Tests extends Suite("pty", m"Yossarian Tests"):
     // script was typed at it, captured over a guillotine pseudo-terminal, or the screen tmux showed
     // after replaying that transcript, as an independent judgement of how it should render.
     def fixture(name: Text): Text =
-      val stream = getClass.getResourceAsStream(s"/yossarian/shells/$name").nn
+      val stream = runtimeClass(this).getResourceAsStream(s"/yossarian/shells/$name").nn
       Text(String(stream.readAllBytes().nn, "UTF-8"))
 
     // The screen as tmux's `capture-pane` shows it: trailing spaces and blank lines removed.

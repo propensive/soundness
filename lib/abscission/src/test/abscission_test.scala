@@ -52,7 +52,7 @@ import anthology.Toolchain.Universe
 // whose parent is the JDK's alone: whatever the world needs, it must hold. Each world is made in
 // a directory of its own beneath `scratch`, which the suite lends for as long as its tests run.
 object Worlds:
-  private val parent: ClassLoader = getClass.getClassLoader.nn
+  private val parent: ClassLoader = runtimeClass(this).getClassLoader.nn
   private val classpath: scala.List[String] = Shrinker.classpath(parent)
   private val entry: String = "abscission.Globe"
   private def running: LocalClasspath =

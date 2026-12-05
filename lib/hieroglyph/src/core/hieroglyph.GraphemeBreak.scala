@@ -57,7 +57,7 @@ object GraphemeBreak:
   private case class Entry(start: Int, end: Int, prop: Int)
 
   private def loadResource(path: String, fallbackUrl: String): ji.InputStream =
-    Optional(getClass.getResourceAsStream(path)).or:
+    Optional(runtimeClass(this).getResourceAsStream(path)).or:
       safely:
         val uri = new java.net.URI(fallbackUrl)
         uri.toURL().nn.openStream().nn: ji.InputStream

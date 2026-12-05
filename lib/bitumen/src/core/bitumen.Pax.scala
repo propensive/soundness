@@ -46,7 +46,7 @@ object Pax:
     val payload: Data = (key.s+"="+value.s+"\n").tt.in[Data]
     val payloadLen: Int = payload.length
     val total: Int = computeLength(payloadLen)
-    (total.toString+" "+key.s+"="+value.s+"\n").tt.in[Data]
+    (String.valueOf(total).nn+" "+key.s+"="+value.s+"\n").tt.in[Data]
 
   def records(pairs: List[(Text, Text)]): Data =
     // Accumulated on the stdlib side: a `Concatenable` result is fresh, and a fresh capture
@@ -101,8 +101,8 @@ object Pax:
     var n = 1
     var total = payloadLen+1+n
 
-    while total.toString.length != n do
-      n = total.toString.length
+    while String.valueOf(total).nn.length != n do
+      n = String.valueOf(total).nn.length
       total = payloadLen+1+n
 
     total

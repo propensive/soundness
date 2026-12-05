@@ -819,7 +819,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
 
     suite(m"BinTEL §8.1 schema signature from document"):
       test(m"single-component signature for a no-layer schema is 33 bytes"):
-        val stream = getClass.getResourceAsStream("/stratiform/corpus/tels.tel").nn
+        val stream = runtimeClass(this).getResourceAsStream("/stratiform/corpus/tels.tel").nn
         val source =
           val arr = stream.readAllBytes().nn
           stream.close()
@@ -830,7 +830,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
       . assert(_ == 33)
 
       test(m"no-layer schema signature begins with the 32-byte BLAKE3 value hash"):
-        val stream = getClass.getResourceAsStream("/stratiform/corpus/tels.tel").nn
+        val stream = runtimeClass(this).getResourceAsStream("/stratiform/corpus/tels.tel").nn
         val source =
           val arr = stream.readAllBytes().nn
           stream.close()
@@ -900,7 +900,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
       . assert(_ == 32)
 
       test(m"§3 canonical tels.tel value hash is deterministic"):
-        val stream = getClass.getResourceAsStream("/stratiform/corpus/tels.tel").nn
+        val stream = runtimeClass(this).getResourceAsStream("/stratiform/corpus/tels.tel").nn
         val source =
           val arr = stream.readAllBytes().nn
           stream.close()
@@ -912,13 +912,14 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
       . assert(_ == (32, true))
 
       test(m"§3 — canonical tels.tel encodes byte-for-byte against reference"):
-        val telStream = getClass.getResourceAsStream("/stratiform/corpus/tels.tel").nn
+        val telStream = runtimeClass(this).getResourceAsStream("/stratiform/corpus/tels.tel").nn
         val telBytes  =
           val arr = telStream.readAllBytes().nn
           telStream.close()
           Array.unsafeFrozen(arr)
 
-        val refStream = getClass.getResourceAsStream("/stratiform/corpus/tels.bintel.hex").nn
+        val refStream =
+          runtimeClass(this).getResourceAsStream("/stratiform/corpus/tels.bintel.hex").nn
         val refHex    =
           val arr = refStream.readAllBytes().nn
           refStream.close()
@@ -932,7 +933,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
       test(m"§3 — tels.tel matches the normative BLAKE3-256 value hash"):
         // The single vector to which §3 of BinTEL and §20.5 of the TEL
         // Specification are both pinned.
-        val telStream = getClass.getResourceAsStream("/stratiform/corpus/tels.tel").nn
+        val telStream = runtimeClass(this).getResourceAsStream("/stratiform/corpus/tels.tel").nn
         val telBytes  =
           val arr = telStream.readAllBytes().nn
           telStream.close()

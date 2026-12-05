@@ -100,9 +100,9 @@ object Upgrades:
   def outcome: Text = Upgrade.outcome.lay(t"none"): outcome =>
     t"${outcome.result.toString.tt} ${outcome.candidate} ${outcome.previous}"
 
-  def pending: Text = Upgrade.pending.toString.tt
-  def enabled: Text = Upgrade.enabled.toString.tt
-  def build(using resident: Resident): Text = resident.buildId.toString.tt
+  def pending: Text = String.valueOf(Upgrade.pending).nn.tt
+  def enabled: Text = String.valueOf(Upgrade.enabled).nn.tt
+  def build(using resident: Resident): Text = resident.buildId.show
   def acknowledge(): Unit = Upgrade.acknowledge()
 
 object Tests extends Suite("daemon", m"Ethereal Tests"):

@@ -60,7 +60,7 @@ object TextEscapes:
         throw TextEscapes.Error
           ( Message
               ( List("the character ".tt, " should not be escaped".tt),
-                List(Message(ch.toString.tt)) ) )
+                List(Message(String.valueOf(ch).nn.tt)) ) )
 
       case ch =>
         (ch, cur + 1, false)

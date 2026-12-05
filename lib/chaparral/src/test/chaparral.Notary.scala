@@ -98,6 +98,8 @@ class Notary()(using Clock):
   import Notary.*
   import Acme.Wire
 
+  private val mutex: Mutex = Mutex()
+
   // What the tests turn.
   val calls: juc.ConcurrentLinkedQueue[Call] = juc.ConcurrentLinkedQueue()
   val faults: juc.ConcurrentLinkedQueue[Fault] = juc.ConcurrentLinkedQueue()
@@ -218,7 +220,7 @@ class Notary()(using Clock):
         issued.incrementAndGet()
         reply(Http.Ok, t"")
       else if method != Http.Post then problem(Http.MethodNotAllowed, t"malformed", t"not a POST")
-      else synchronized(post(path, body))
+      else mutex(post(path, body))
     catch case error: Throwable =>
       problem(Http.InternalServerError, t"serverInternal", error.toString.tt)
 

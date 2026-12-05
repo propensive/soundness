@@ -168,7 +168,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
       . assert(_ == List("1234", "5678", "9012", "3456", "78"))
 
       for i <- 0 to 30 do
-        val string = (0 to i).map(_.toString).foldLeft("")(_ + _)
+        val string = (0 to i).map(String.valueOf(_).nn).foldLeft("")(_ + _)
         test(m"String length $i, sent whole, async puts"):
           supervise:
             val producer = Producer[Text](5, 2)
@@ -987,7 +987,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
       . assert(_ == t"refused")
 
       test(m"a section longer than the data is an error"):
-        try Data(0, 1, 0, 2).unpack[Extent](0, 3).length.toString.tt
+        try Data(0, 1, 0, 2).unpack[Extent](0, 3).length.show
         catch case error: Structural.Error => t"refused"
       . assert(_ == t"refused")
 

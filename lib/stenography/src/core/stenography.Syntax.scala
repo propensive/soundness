@@ -106,7 +106,7 @@ object Syntax:
 
     val raw = base(rt.underlying)
 
-    if raw.isEmpty then "self".tt else (raw.head.toLower.toString + raw.drop(1)).tt
+    if raw.isEmpty then "self".tt else (String.valueOf(raw.head.toLower).nn + raw.drop(1)).tt
 
   // The elements of a `@retains[…]` capture set. Several capabilities are joined into a single
   // type argument with `|`, and `Nothing` stands for the empty set.
@@ -637,14 +637,14 @@ object Syntax:
           constant.absolve match
             case ByteConstant(byte)        => Primitive(s"$byte.toByte")
             case ShortConstant(short)      => Primitive(s"$short.toShort")
-            case IntConstant(int)          => Primitive(int.toString.tt)
+            case IntConstant(int)          => Primitive(String.valueOf(int).nn.tt)
             case LongConstant(long)        => Primitive(s"${long}L")
             case BooleanConstant(true)     => Primitive("true")
             case BooleanConstant(false)    => Primitive("false")
             case StringConstant(string)    => Primitive(s"\"$string\"")
             case CharConstant(char)        => Primitive(s"'$char'")
-            case DoubleConstant(double)    => Primitive(s"${double.toString}")
-            case FloatConstant(float)      => Primitive(s"${float.toString}F")
+            case DoubleConstant(double)    => Primitive(s"${String.valueOf(double).nn}")
+            case FloatConstant(float)      => Primitive(s"${String.valueOf(float).nn}F")
             case UnitConstant()            => Primitive("()")
             case NullConstant()            => Primitive("null")
 

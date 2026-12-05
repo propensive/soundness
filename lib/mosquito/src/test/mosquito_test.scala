@@ -136,7 +136,7 @@ object Tests extends Suite("matrix", m"Mosquito tests"):
       . assert(_ == Vector(2, 3, 4))
 
       test(m"Map type-changing (Int to String)"):
-        Vector(1, 2, 3).map(_.toString)
+        Vector(1, 2, 3).map(String.valueOf(_).nn)
       . assert(_ == Vector("1", "2", "3"))
 
     suite(m"Vector magnitude operations"):

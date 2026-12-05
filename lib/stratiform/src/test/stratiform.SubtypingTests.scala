@@ -44,7 +44,7 @@ import denominative.dysasymptotics.linearSize
 object SubtypingTests extends Suite("tel-subtyping", m"Stratiform subtyping tests"):
 
   private def resource(name: String): Data =
-    val stream = getClass.getResourceAsStream(s"/stratiform/corpus/$name").nn
+    val stream = runtimeClass(this).getResourceAsStream(s"/stratiform/corpus/$name").nn
     try Array.unsafeFrozen(stream.readAllBytes().nn) finally stream.close()
 
   private def schema(source: Text): Tels = source.read[Tel].as[Tels]

@@ -43,9 +43,9 @@ object Communicable:
       else text
 
   given string: String is Communicable = text.contramap(_.tt)
-  given char: Char is Communicable = char => Message(char.toString.tt)
-  given int: Int is Communicable = int => Message(int.toString.tt)
-  given long: Long is Communicable = long => Message(long.toString.tt)
+  given char: Char is Communicable = char => Message(String.valueOf(char).nn.tt)
+  given int: Int is Communicable = int => Message(String.valueOf(int).nn.tt)
+  given long: Long is Communicable = long => Message(String.valueOf(long).nn.tt)
 
   given textualizable: [text: Textualizable] => text is Communicable =
     value => Message(value.textual)
@@ -54,7 +54,7 @@ object Communicable:
   given expr: [expr] => Quotes => Expr[expr] is Communicable = tpe => Message(tpe.show)
 
   given specializable: Specializable is Communicable = value =>
-    Message(value.getClass.getName.nn.split("\\.").nn.last.nn.dropRight(1).toLowerCase.nn.tt)
+    Message(runtimeClass(value).getName.nn.split("\\.").nn.last.nn.dropRight(1).toLowerCase.nn.tt)
 
   given listMessage: List[Message] is Communicable =
     messages =>

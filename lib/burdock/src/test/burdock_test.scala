@@ -60,7 +60,7 @@ object Tests extends Suite("bootstrap", m"Burdock Tests"):
       externalize(())
 
       val hashes: List[Text] =
-        val stream = getClass.nn.getResourceAsStream("/META-INF/burdock.deps").nn
+        val stream = runtimeClass(this).nn.getResourceAsStream("/META-INF/burdock.deps").nn
         val content: Text = _root_.java.lang.String(stream.readAllBytes().nn, "UTF-8").tt
         content.cut(t"\n").filter(_ != t"")
 
@@ -495,7 +495,7 @@ object Tests extends Suite("bootstrap", m"Burdock Tests"):
       def data(bytes: scala.Array[Byte]): Data = Data.fill(bytes.length)(bytes(_))
 
       def resource(name: String): scala.Array[Byte] =
-        getClass.nn.getResourceAsStream(name).nn.readAllBytes().nn
+        runtimeClass(this).nn.getResourceAsStream(name).nn.readAllBytes().nn
 
       def sha256(bytes: scala.Array[Byte]): Text =
         ju.HexFormat.of().nn.formatHex(js.MessageDigest.getInstance("SHA-256").nn.digest(bytes).nn).nn.tt

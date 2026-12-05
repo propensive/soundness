@@ -85,7 +85,9 @@ object internal:
 
     java.util.WeakHashMap()
 
-  private def runCache(using context: core.Contexts.Context): RunCache = runCaches.synchronized:
+  private val mutex: Mutex = Mutex()
+
+  private def runCache(using context: core.Contexts.Context): RunCache = mutex:
     val id = context.runId
     val cached = runCaches.get(context.base)
     val current = if cached == null then null else cached.get()

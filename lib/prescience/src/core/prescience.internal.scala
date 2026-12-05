@@ -66,7 +66,7 @@ object internal:
 
     def invokeMember(target: AnyRef, name: String): Optional[AnyRef] =
       try
-        val method = target.getClass.nn.getMethods.nn.find: method =>
+        val method = runtimeClass(target).nn.getMethods.nn.find: method =>
           method.nn.getName == name && method.nn.getParameterCount == 0
 
         method match
@@ -112,7 +112,7 @@ object internal:
     // The Splicer installs the macro classloader as the thread context
     // classloader for the duration of the expansion.
     val contextual = Thread.currentThread.nn.getContextClassLoader
-    if contextual != null then contextual else getClass.getClassLoader.nn
+    if contextual != null then contextual else runtimeClass(this).getClassLoader.nn
 
   // The current compilation's output directory, through the compiler's own
   // context (reachable because `scala3-compiler` is on this module's

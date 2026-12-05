@@ -96,7 +96,7 @@ object Benchmarks extends Suite("tel-bench", m"Stratiform parser benchmarks"):
 
   // Load a benchmark resource as raw UTF-8 bytes.
   private def loadBytes(name: String): Data =
-    val stream = getClass.getResourceAsStream("/stratiform/" + name)
+    val stream = runtimeClass(this).getResourceAsStream("/stratiform/" + name)
     if stream == null then sys.error("missing benchmark resource: " + name)
     val out = new _root_.java.io.ByteArrayOutputStream
     val buf = new scala.Array[Byte](8192)

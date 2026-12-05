@@ -120,7 +120,8 @@ object Contrastable:
         val leftMsg = Option(left.getMessage).fold(t"null")(_.nn.tt)
         val rightMsg = Option(right.getMessage).fold(t"null")(_.nn.tt)
 
-        if left.getClass == right.getClass && leftMsg == rightMsg then Juxtaposition.Same(leftMsg)
+        if runtimeClass(left) == runtimeClass(right) && leftMsg == rightMsg
+        then Juxtaposition.Same(leftMsg)
         else Juxtaposition.Different(leftMsg, rightMsg)
 
     given double: Double is Contrastable.Foundation = (left, right) =>

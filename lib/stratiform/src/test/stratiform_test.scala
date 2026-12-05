@@ -978,7 +978,7 @@ object Tests extends Suite("tel", m"Stratiform Tests"):
       // `Body` record indirection and the `Member` / `SelectChild`
       // top-level Selects.
       test(m"canonical tels.tel parses without error"):
-        val stream = getClass.getResourceAsStream("/stratiform/corpus/tels.tel").nn
+        val stream = runtimeClass(this).getResourceAsStream("/stratiform/corpus/tels.tel").nn
         val bytes  =
           val arr = stream.readAllBytes().nn
           stream.close()
@@ -990,7 +990,7 @@ object Tests extends Suite("tel", m"Stratiform Tests"):
       test(m"canonical tels.tel type-assigns against the axiom"):
         // §20.5 self-consistency: the canonical document must type-assign
         // cleanly under the hand-encoded axiom.
-        val stream = getClass.getResourceAsStream("/stratiform/corpus/tels.tel").nn
+        val stream = runtimeClass(this).getResourceAsStream("/stratiform/corpus/tels.tel").nn
         val bytes  =
           val arr = stream.readAllBytes().nn
           stream.close()
@@ -1007,7 +1007,7 @@ object Tests extends Suite("tel", m"Stratiform Tests"):
         // The strongest §20.5 property: reconstruct a Tels from the
         // canonical document and assert it is structurally identical to
         // the hand-encoded axiom.
-        val stream = getClass.getResourceAsStream("/stratiform/corpus/tels.tel").nn
+        val stream = runtimeClass(this).getResourceAsStream("/stratiform/corpus/tels.tel").nn
         val bytes  =
           val arr = stream.readAllBytes().nn
           stream.close()

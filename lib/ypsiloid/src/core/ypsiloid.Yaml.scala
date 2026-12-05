@@ -499,7 +499,7 @@ object Yaml extends Yaml1, Dynamic:
   // scalar may overrun a block. The text is that `show` renders.
   def emit(yaml: Yaml)(using formatting: Formatting, buffering: Buffering): Iterator[Text]^ =
     val block = buffering.capacity(Substrate.Chars)
-    val builder = java.lang.StringBuilder()
+    val builder = TextBuilder()
     val first = YamlEmitter.start(builder, unseal(yaml))
 
     new Iterator[Text]:
@@ -510,8 +510,8 @@ object Yaml extends Yaml1, Dynamic:
       // that fits on one line.
       update def advance(): Boolean = (builder.length > 0 || !pending.nil) && {
         pending = YamlEmitter.fill(builder, pending, block)
-        block0 = builder.toString.tt
-        builder.setLength(0)
+        block0 = builder()
+        builder.clear()
         true }
 
       def current: Text = block0
@@ -530,10 +530,10 @@ object Yaml extends Yaml1, Dynamic:
   // visible on one line and is distinguishable from the `Text` holding the same document.
   given inspectable: [yaml <: Yaml] => yaml is Inspectable = yaml =>
     given formatting: Formatting = new Formatting {}
-    val builder: StringBuilder = new StringBuilder()
-    unseal(yaml: Yaml).show.each: char => builder.append(Inspectable.escape(char).s)
+    val builder: TextBuilder = TextBuilder()
+    unseal(yaml: Yaml).show.each: char => builder.append(Inspectable.escape(char))
 
-    ("yaml\""+builder.toString+"\"").tt
+    ("yaml\""+builder().s+"\"").tt
 
   // Controls how a `Yaml` value is serialized. YAML's block style is fixed and round-trip-
   // constrained, so this currently carries no options; importing `formatting.blockYamlFormatting`
@@ -612,10 +612,10 @@ object Yaml extends Yaml1, Dynamic:
     // `ᵃˢᵗ`, so that a bare node is distinguishable from the `Yaml` which wraps it.
     given inspectable: [ast <: Ast] => ast is Inspectable = ast =>
       given formatting: Formatting = new Formatting {}
-      val builder: StringBuilder = new StringBuilder()
-      renderAst(ast: Ast).each: char => builder.append(Inspectable.escape(char).s)
+      val builder: TextBuilder = TextBuilder()
+      renderAst(ast: Ast).each: char => builder.append(Inspectable.escape(char))
 
-      ("yaml\""+builder.toString+"\"ᵃˢᵗ").tt
+      ("yaml\""+builder().s+"\"ᵃˢᵗ").tt
 
     def name: Text = "YAML"
 
@@ -6444,7 +6444,7 @@ object Yaml extends Yaml1, Dynamic:
   // Each completed line is handed on once the text reaches `limit`, so a value can be emitted
   // a block at a time.
   final class Out private[ypsiloid]
-    ( private[ypsiloid] val builder: java.lang.StringBuilder,
+    ( private[ypsiloid] val builder: TextBuilder,
       limit:   Int,
       deliver: Text => Unit )
   extends caps.ExclusiveCapability, caps.Stateful:
@@ -6458,8 +6458,8 @@ object Yaml extends Yaml1, Dynamic:
 
     private[ypsiloid] update def flush(): Unit =
       if builder.length > 0 then
-        deliver(builder.toString.tt)
-        builder.setLength(0)
+        deliver(builder())
+        builder.clear()
 
     private inline def lead(): Unit = if marked then builder.append(' ')
 
@@ -6471,16 +6471,16 @@ object Yaml extends Yaml1, Dynamic:
     update def double(value: Double): Unit =
       lead()
 
-      if value.isNaN then builder.append(".nan")
-      else if value == Double.PositiveInfinity then builder.append(".inf")
-      else if value == Double.NegativeInfinity then builder.append("-.inf")
-      else builder.append(value.toString)
+      if value.isNaN then builder.append(t".nan")
+      else if value == Double.PositiveInfinity then builder.append(t".inf")
+      else if value == Double.NegativeInfinity then builder.append(t"-.inf")
+      else builder.append(String.valueOf(value).nn.tt)
 
       line()
 
     update def boolean(value: Boolean): Unit =
       lead()
-      builder.append(if value then "true" else "false")
+      builder.append(if value then t"true" else t"false")
       line()
 
     update def string(value: String): Unit =
@@ -6490,13 +6490,13 @@ object Yaml extends Yaml1, Dynamic:
 
     update def nullValue(): Unit =
       lead()
-      builder.append("null")
+      builder.append(t"null")
       line()
 
     // An empty mapping or sequence, on one line.
     update def empty(mapping: Boolean): Unit =
       lead()
-      builder.append(if mapping then "{}" else "[]")
+      builder.append(if mapping then t"{}" else t"[]")
       line()
 
     // The `key:` marker of a mapping entry.
@@ -6664,9 +6664,9 @@ object Yaml extends Yaml1, Dynamic:
     // A value's block-style YAML text through its `Printable`, whole: the text `show` renders
     // for its tree.
     def print[value](value: value)(using printable: (value is Yaml.Printable)^): Text =
-      val builder = java.lang.StringBuilder()
+      val builder = TextBuilder()
       printable.write(value, Yaml.Out(builder, Int.MaxValue, _ => ()))
-      builder.toString.tt
+      builder()
 
     // The same text in blocks of the `Buffering` capacity, each handed to `deliver` as it
     // fills, so no text of the whole value is built.
@@ -6674,7 +6674,7 @@ object Yaml extends Yaml1, Dynamic:
       ( using printable: (value is Yaml.Printable)^, buffering: Buffering )
     :   Unit =
 
-      val out = Yaml.Out(java.lang.StringBuilder(), buffering.capacity(Substrate.Chars), deliver)
+      val out = Yaml.Out(TextBuilder(), buffering.capacity(Substrate.Chars), deliver)
       printable.write(value, out)
       out.flush()
 

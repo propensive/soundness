@@ -76,13 +76,15 @@ private case class UdpCourier(address: jn.InetAddress, port: Int, socket: jn.Dat
 private case class UdpBinding(socket: jn.DatagramSocket, datagramSize: Int)
 
 // A datagram socket joined to a multicast group on each of `interfaces`. Sends to the group select
-// the outgoing interface on the socket, so they are serialised through the binding's monitor.
+// the outgoing interface on the socket, so they are serialised through the binding's mutex.
 private case class MulticastBinding
   ( socket:       jn.DatagramSocket,
     group:        jn.InetAddress,
     port:         Int,
     interfaces:   List[jn.NetworkInterface],
-    datagramSize: Int )
+    datagramSize: Int ):
+
+  val mutex: Mutex = Mutex()
 
 // The local interfaces behind urticose's descriptions, by index; one no longer present is
 // skipped.
@@ -342,7 +344,7 @@ package socketBackends:
         case nic :: _ => destination(nic)
         case _        => jn.InetSocketAddress(binding.group, binding.port)
 
-      try binding.synchronized:
+      try binding.mutex:
         val packet = jn.DatagramPacket(bytes, bytes.length, target.getAddress, target.getPort)
         binding.socket.send(packet)
       catch case _: ji.IOException => abort(Socket.Error(Socket.Error.Reason.Transmit))
@@ -353,7 +355,7 @@ package socketBackends:
       val address = jn.InetAddress.getByAddress(Array.unsafeJvm(destination.bytes)).nn
       val bytes = Array.unsafeJvm(data)
 
-      try binding.synchronized:
+      try binding.mutex:
         binding.socket.send(jn.DatagramPacket(bytes, bytes.length, address, port.number))
       catch case _: ji.IOException => abort(Socket.Error(Socket.Error.Reason.Transmit))
 

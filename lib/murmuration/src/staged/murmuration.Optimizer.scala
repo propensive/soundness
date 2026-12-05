@@ -63,7 +63,7 @@ object Optimizer:
   private lazy val compiler: staging.Compiler =
     val options = scala.collection.immutable.List("-experimental")
     val settings = staging.Compiler.Settings.make(None, options)
-    staging.Compiler.make(getClass.getClassLoader.nn)(using settings)
+    staging.Compiler.make(runtimeClass(this).getClassLoader.nn)(using settings)
 
   // The same map, read through a perfect hash of its keys; or the map as it was, if it has
   // too few entries to gain, its keys are not all texts, all `Int`s, all `Long`s or all

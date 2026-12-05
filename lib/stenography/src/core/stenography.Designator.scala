@@ -48,7 +48,9 @@ object Designator:
   private val interned: java.util.WeakHashMap[Designator, java.lang.ref.WeakReference[Designator]] =
     java.util.WeakHashMap()
 
-  private def intern(designator: Designator): Designator = interned.synchronized:
+  private val mutex: Mutex = Mutex()
+
+  private def intern(designator: Designator): Designator = mutex:
     val existing = interned.get(designator)
     val instance = if existing == null then null else existing.get()
 

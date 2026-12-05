@@ -63,7 +63,8 @@ object internal:
 
   private lazy val serviceNames: Map[(Boolean, Text), Int] =
     val stream =
-      Optional(getClass.getResourceAsStream("/urticose/service-names-port-numbers.csv")).or:
+      Optional(runtimeClass(this).getResourceAsStream("/urticose/service-names-port-numbers.csv"))
+      . or:
         safely:
           val uri =
             new java.net.URI
@@ -112,7 +113,7 @@ object internal:
       inline given underlying: Underlying[Ipv4, Int] = !!
 
       given showable: Ipv4 is Showable = ip =>
-        t"${ip.byte0.toString}.${ip.byte1.toString}.${ip.byte2.toString}.${ip.byte3.toString}"
+        t"${ip.byte0}.${ip.byte1}.${ip.byte2}.${ip.byte3}"
 
       // Dotted-quad notation identifies an IPv4 address on sight, so inspection needs no
       // decoration to distinguish it; without an instance it would render as the `Int` it

@@ -325,25 +325,25 @@ package ordinalTextualizables:
 
   given englishOrdinal: Ordinal is Textualizable = ordinal =>
     ordinal.n1%100 match
-      case 11 | 12 | 13 => ordinal.n1.toString+"th"
+      case 11 | 12 | 13 => String.valueOf(ordinal.n1).nn+"th"
 
       case _ =>
         (ordinal.n1%10) match
-          case 1 => ordinal.n1.toString+"st"
-          case 2 => ordinal.n1.toString+"nd"
-          case 3 => ordinal.n1.toString+"rd"
-          case _ => ordinal.n1.toString+"th"
+          case 1 => String.valueOf(ordinal.n1).nn+"st"
+          case 2 => String.valueOf(ordinal.n1).nn+"nd"
+          case 3 => String.valueOf(ordinal.n1).nn+"rd"
+          case _ => String.valueOf(ordinal.n1).nn+"th"
 
   given englishSuperscriptOrdinal: Ordinal is Textualizable = ordinal =>
     ordinal.n1%100 match
-      case 11 | 12 | 13 => ordinal.n1.toString+"ᵗʰ"
+      case 11 | 12 | 13 => String.valueOf(ordinal.n1).nn+"ᵗʰ"
 
       case _ =>
         (ordinal.n1%10) match
-          case 1 => ordinal.n1.toString+"ˢᵗ"
-          case 2 => ordinal.n1.toString+"ⁿᵈ"
-          case 3 => ordinal.n1.toString+"ʳᵈ"
-          case _ => ordinal.n1.toString+"ᵗʰ"
+          case 1 => String.valueOf(ordinal.n1).nn+"ˢᵗ"
+          case 2 => String.valueOf(ordinal.n1).nn+"ⁿᵈ"
+          case 3 => String.valueOf(ordinal.n1).nn+"ʳᵈ"
+          case _ => String.valueOf(ordinal.n1).nn+"ᵗʰ"
 
   given frenchOrdinal: Ordinal is Textualizable = ordinal =>
     if ordinal.n1 == 1 then "1ᵉʳ" else s"${ordinal.n1}ᵉ"

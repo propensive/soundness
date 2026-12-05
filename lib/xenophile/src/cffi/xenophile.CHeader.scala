@@ -300,7 +300,7 @@ object CHeader:
           else if char.isWhitespace then
             recur(index + 1, "", flushed, line)
           else
-            recur(index + 1, "", char.toString :: flushed, false)
+            recur(index + 1, "", String.valueOf(char).nn :: flushed, false)
 
       recur(0, "", SList(), true)
 

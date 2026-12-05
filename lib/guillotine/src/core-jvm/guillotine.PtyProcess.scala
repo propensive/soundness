@@ -582,13 +582,14 @@ extends java.lang.Process:
     private val chunk: Atomic.Ref[Array[Byte]^{}] = Atomic.Ref(Array.empty[Byte])
     private val position: Atomic[Int] = Atomic(0)
     private val ended: Atomic[Boolean] = Atomic(false)
+    private val mutex: Mutex = Mutex()
 
     override def read(): Int =
       val bytes = scala.Array[Byte](0)
       if read(bytes, 0, 1) < 0 then -1 else bytes(0) & 0xff
 
     override def read(bytes: scala.Array[Byte] | Null, offset: Int, length: Int): Int =
-      synchronized:
+      mutex:
         if !ended() && length > 0 && position() == chunk().length then
           val next = chunks.take().asInstanceOf[Array[Byte]^{}]
           chunk() = next
@@ -602,16 +603,17 @@ extends java.lang.Process:
           position() = position() + count
           count
 
-    override def available(): Int = synchronized(chunk().length - position())
+    override def available(): Int = mutex(chunk().length - position())
 
   private lazy val output: ji.OutputStream = new ji.OutputStream:
     private val buffer = jlf.Arena.ofAuto().nn.allocate(PtyProcess.BufferSize.toLong).nn
     private val state = jlf.Arena.ofAuto().nn.allocate(PtyProcess.stateLayout).nn
+    private val mutex: Mutex = Mutex()
 
     override def write(byte: Int): Unit = write(scala.Array[Byte](byte.toByte), 0, 1)
 
     override def write(bytes: scala.Array[Byte] | Null, offset: Int, length: Int): Unit =
-      synchronized:
+      mutex:
         if length > 0 then
           val chunk = Math.min(length, PtyProcess.BufferSize)
           jlf.MemorySegment.copy(bytes.nn, offset, buffer, jlf.ValueLayout.JAVA_BYTE, 0L, chunk)

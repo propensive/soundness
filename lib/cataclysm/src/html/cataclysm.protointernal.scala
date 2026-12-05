@@ -74,7 +74,7 @@ private[cataclysm] object protointernal:
     cache.getOrElseUpdate(path, parseResource(path))
 
   private def parseResource(path: Text)(using Quotes): (Set[Text], Set[Text]) =
-    val stream = Optional(getClass.getResourceAsStream(path.s)).or:
+    val stream = Optional(runtimeClass(this).getResourceAsStream(path.s)).or:
       halt(m"could not read the stylesheet at $path on the classpath")
 
     val content = scala.io.Source.fromInputStream(stream).mkString.tt

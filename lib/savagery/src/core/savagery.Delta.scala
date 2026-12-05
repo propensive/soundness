@@ -48,7 +48,8 @@ object Delta:
   val Left:  Delta = Delta(-1.0f, 0.0f)
   val Right: Delta = Delta(1.0f, 0.0f)
 
-  given showable: Delta is Showable = delta => t"${delta.dx.toString} ${delta.dy.toString}"
+  given showable: Delta is Showable =
+    delta => t"${String.valueOf(delta.dx).nn} ${String.valueOf(delta.dy).nn}"
 
   // Labelled like `Point`'s, but with the `dx`/`dy` names which distinguish a displacement from
   // the absolute position it would otherwise render identically to.

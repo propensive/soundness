@@ -32,6 +32,8 @@
                                                                                                   */
 package galilei
 
+import scala.Universal
+
 import anticipation.*
 import aperture.*
 import gossamer.*
@@ -96,7 +98,7 @@ object AccessRegister:
   :   Unit =
 
     synchronized:
-      while !acquire(real, atoms, range) do wait()
+      while !acquire(real, atoms, range) do Universal.wait(this)
 
   def release(real: Text, atoms: Set[Mode], range: Optional[(Long, Long)] = Unset): Unit =
     synchronized:
@@ -108,4 +110,4 @@ object AccessRegister:
         case head :: tail                                              => head :: remove(tail)
 
       registrations = remove(registrations)
-      notifyAll()
+      Universal.notifyAll(this)

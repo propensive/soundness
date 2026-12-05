@@ -1038,7 +1038,7 @@ object Json extends Json1, Dynamic:
     def writeAscii(out: AnyRef, value: String): Unit = of(out).ascii(value)
     def writeString(out: AnyRef, value: String): Unit = of(out).string(value)
     def writeLong(out: AnyRef, value: Long): Unit = of(out).long(value)
-    def writeDouble(out: AnyRef, value: Double): Unit = of(out).ascii(value.toString)
+    def writeDouble(out: AnyRef, value: Double): Unit = of(out).ascii(String.valueOf(value).nn)
     def writeAst(out: AnyRef, value: Json.Ast): Unit = Json.Ast.write(of(out), compact, value)
 
     def writeBoolean(out: AnyRef, value: Boolean): Unit =
@@ -2005,8 +2005,10 @@ object Json extends Json1, Dynamic:
 
     // The block classes keying the shared `Blockpool`: the cast erases the allocation's fresh
     // capture before `getClass`, which needs no capability (as `Conduit` does).
-    private val bytesClass: Class[?] = (new scala.Array[Byte](0)).asInstanceOf[AnyRef].getClass.nn
-    private val charsClass: Class[?] = (new scala.Array[Char](0)).asInstanceOf[AnyRef].getClass.nn
+    private val bytesClass: Class[?] =
+      runtimeClass((new scala.Array[Byte](0)).asInstanceOf[AnyRef]).nn
+    private val charsClass: Class[?] =
+      runtimeClass((new scala.Array[Char](0)).asInstanceOf[AnyRef]).nn
 
     private[jacinta] final class Bytes(lending: Producer.Lending[Data], block: Int) extends Out:
       // The byte block and the char scratch are leased from the shared `Blockpool` and offered

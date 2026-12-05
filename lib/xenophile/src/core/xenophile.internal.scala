@@ -201,7 +201,7 @@ object Xenophile:
   def definitions(origin: Type, path: Text)(using Quotes): Map[Text, Map[Text, Prototype]] =
     parsed.synchronized:
       parsed.at(path).or:
-        val stream = Optional(getClass.getResourceAsStream(path.s)).or:
+        val stream = Optional(runtimeClass(this).getResourceAsStream(path.s)).or:
           halt(m"could not read foreign definitions at $path on the classpath")
 
         val content = scala.io.Source.fromInputStream(stream).mkString.tt

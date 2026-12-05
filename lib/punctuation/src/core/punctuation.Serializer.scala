@@ -116,29 +116,29 @@ private[punctuation] object Serializer:
     while first < s.length && !inlineSpecial(s.charAt(first)) do first += 1
 
     if first == s.length then text else
-      val buf = StringBuilder()
+      val buf = TextBuilder()
       var i = 0
 
       while i < s.length do
         val c = s.charAt(i)
-        if inlineSpecial(c) then buf.add('\\')
-        buf.add(c)
+        if inlineSpecial(c) then buf.append('\\')
+        buf.append(c)
         i += 1
 
-      buf.text
+      buf()
 
   private def escapeLinkLabel(text: Text): Text =
     val s = text.s
-    val buf = StringBuilder()
+    val buf = TextBuilder()
     var i = 0
 
     while i < s.length do
       val c = s.charAt(i)
-      if c == '\\' || c == '[' || c == ']' then buf.add('\\')
-      buf.add(c)
+      if c == '\\' || c == '[' || c == ']' then buf.append('\\')
+      buf.append(c)
       i += 1
 
-    buf.text
+    buf()
 
   // Choose the angle-bracket form `<…>` when the destination contains
   // characters that would break the bare form, otherwise emit it directly.
@@ -158,19 +158,19 @@ private[punctuation] object Serializer:
       i += 1
 
     if !needsAngles then dest else
-      val buf = StringBuilder()
-      buf.add('<')
+      val buf = TextBuilder()
+      buf.append('<')
 
       var j = 0
 
       while j < s.length do
         val c = s.charAt(j)
-        if c == '<' || c == '>' || c == '\\' then buf.add('\\')
-        if c != '\n' then buf.add(c)
+        if c == '<' || c == '>' || c == '\\' then buf.append('\\')
+        if c != '\n' then buf.append(c)
         j += 1
 
-      buf.add('>')
-      buf.text
+      buf.append('>')
+      buf()
 
   // Pick the smallest backtick-fence width that does not appear as a run
   // inside `code`. CommonMark §6.1: at least one more backtick than the
@@ -229,78 +229,78 @@ private[punctuation] object Serializer:
 
     t"`"*(longestRun + 1)
 
-  private def prose(builder: StringBuilder, node: Prose): Unit = node match
+  private def prose(builder: TextBuilder, node: Prose): Unit = node match
     case Prose.Textual(text) =>
-      builder.add(escapeTextual(text))
+      builder.append(escapeTextual(text))
 
     case Prose.Softbreak =>
-      builder.add('\n')
+      builder.append('\n')
 
     case Prose.Linebreak =>
-      builder.add(t"\\\n")
+      builder.append(t"\\\n")
 
     case Prose.Code(code) =>
       val fence = codeSpanDelimiter(code)
-      builder.add(fence)
-      if codeSpanNeedsPadding(code) then builder.add(' ')
-      builder.add(code)
-      if codeSpanNeedsPadding(code) then builder.add(' ')
-      builder.add(fence)
+      builder.append(fence)
+      if codeSpanNeedsPadding(code) then builder.append(' ')
+      builder.append(code)
+      if codeSpanNeedsPadding(code) then builder.append(' ')
+      builder.append(fence)
 
     case Prose.Emphasis(children*) =>
-      builder.add('*')
+      builder.append('*')
       children.each(prose(builder, _))
-      builder.add('*')
+      builder.append('*')
 
     case Prose.Strong(children*) =>
-      builder.add(t"**")
+      builder.append(t"**")
       children.each(prose(builder, _))
-      builder.add(t"**")
+      builder.append(t"**")
 
     case Prose.Link(destination, title, children*) =>
-      builder.add('[')
+      builder.append('[')
       children.each(prose(builder, _))
-      builder.add(t"](")
-      builder.add(linkDestination(destination))
+      builder.append(t"](")
+      builder.append(linkDestination(destination))
 
       title.let: t =>
-        builder.add(t" \"")
-        builder.add(t.sub(t"\"", t"\\\""))
-        builder.add(t"\"")
+        builder.append(t" \"")
+        builder.append(t.sub(t"\"", t"\\\""))
+        builder.append(t"\"")
 
-      builder.add(')')
+      builder.append(')')
 
     case Prose.Image(destination, title, children*) =>
-      builder.add(t"![")
+      builder.append(t"![")
       children.each(prose(builder, _))
-      builder.add(t"](")
-      builder.add(linkDestination(destination))
+      builder.append(t"](")
+      builder.append(linkDestination(destination))
 
       title.let: t =>
-        builder.add(t" \"")
-        builder.add(t.sub(t"\"", t"\\\""))
-        builder.add(t"\"")
+        builder.append(t" \"")
+        builder.append(t.sub(t"\"", t"\\\""))
+        builder.append(t"\"")
 
-      builder.add(')')
+      builder.append(')')
 
     case Prose.HtmlInline(html) =>
-      builder.add(html)
+      builder.append(html)
 
   // Render the inline content of a heading to a fresh `Text`, applying first-character block-start
   // protection so a leading `#` etc. does not re-parse as a new block.
   private def inlineLine(children: List[Prose]): Text =
-    val buf = StringBuilder()
+    val buf = TextBuilder()
     children.each(prose(buf, _))
-    val out = buf.text
+    val out = buf()
 
     if out.length == 0 then out else if blockStart(out.s.charAt(0)) then t"\\$out" else out
 
   // Render one inline construct (code span, emphasis, link, …) to a `Text`, emitted as a single
   // unbreakable unit by the paragraph word-wrapper.
   private def inlineUnit(node: Prose): Text =
-    val buf = StringBuilder()
+    val buf = TextBuilder()
     prose(buf, node)
-    buf.text
+    buf()
 
   // Render a sequence of blocks to a `Text` — the indented body of a block quote or list item,
   // which is then re-emitted with a line prefix.
@@ -407,7 +407,7 @@ private[punctuation] object Serializer:
     private var trailing = 0          // consecutive trailing newlines just emitted
     private var col = 0               // current column, for wrapping
     private var pendingSpaces = 0     // spaces buffered before the current word
-    private val seg = StringBuilder() // the current unbreakable run (word + adjacent atoms)
+    private val seg = TextBuilder() // the current unbreakable run (word + adjacent atoms)
     private var protect = false       // escape the next word's leading block-start char
     var written: Boolean = false
 
@@ -461,11 +461,11 @@ private[punctuation] object Serializer:
           flushSeg()
           pendingSpaces += 1
         else
-          seg.add(s.charAt(i))
+          seg.append(s.charAt(i))
 
         i += 1
 
-    update def atom(content: Text): Unit = seg.add(content)
+    update def atom(content: Text): Unit = seg.append(content)
 
     update def soft(): Unit =
       flushSeg()
@@ -482,7 +482,7 @@ private[punctuation] object Serializer:
 
     private update def flushSeg(): Unit =
       if seg.length > 0 then
-        val word = seg.text
+        val word = seg()
         seg.clear()
 
         if pendingSpaces > 0 then

@@ -96,8 +96,9 @@ object decimalInternal:
     // expansion that `java.math.BigDecimal`'s `Double` constructor produces.
     def apply(value: Double): Decimal raises Decimal.Error =
       if value == 0.0 then Zero
-      else if !java.lang.Double.isFinite(value) then abort(Decimal.Error(value.toString.tt))
-      else parse(value.toString.tt)
+      else if !java.lang.Double.isFinite(value)
+      then abort(Decimal.Error(String.valueOf(value).nn.tt))
+      else parse(String.valueOf(value).nn.tt)
 
     def parse(text: Text): Decimal raises Decimal.Error =
       parsed(text).or(abort(Decimal.Error(text)))
@@ -692,11 +693,11 @@ object decimalInternal:
           if left.readUnchecked(0) < 0 then digits.append('-')
           val start = digits.length
           var i = left.length - 1
-          digits.append(left.readUnchecked(i).toString)
+          digits.append(String.valueOf(left.readUnchecked(i)).nn)
           i -= 1
 
           while i >= 2 do
-            val group = left.readUnchecked(i).toString
+            val group = String.valueOf(left.readUnchecked(i)).nn
             var pad = 9 - group.length
 
             while pad > 0 do

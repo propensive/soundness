@@ -58,9 +58,9 @@ import wisteria.*
 // The `Showable` instances themselves live in the `Yaml` and `Yaml.Ast` companions, in
 // implicit scope; this is only the emitter.
 private[ypsiloid] def renderAst(yaml: Yaml.Ast)(using formatting: Yaml.Formatting): Text =
-  val builder = java.lang.StringBuilder()
+  val builder = TextBuilder()
   YamlEmitter.fill(builder, YamlEmitter.start(builder, yaml), Int.MaxValue)
-  builder.toString.tt
+  builder()
 
 // The block-style emitter, as a walk over an explicit stack of the collections still being
 // written, so that it can stop between any two entries: `renderAst` runs it to the end, and
@@ -74,7 +74,7 @@ private[ypsiloid] object YamlEmitter:
     t"                                                                "
 
   // Writes a value that fits on one line, and returns the frame for one that does not.
-  def start(builder: java.lang.StringBuilder, yaml: Yaml.Ast): List[Frame] =
+  def start(builder: TextBuilder, yaml: Yaml.Ast): List[Frame] =
     yaml.asMatchable match
       case xs: (Array[Any]^{}) @unchecked if !inlineable(yaml) =>
         List(Frame(xs, 0, 0))
@@ -86,14 +86,14 @@ private[ypsiloid] object YamlEmitter:
 
   // Writes entries until the stack is empty or the builder holds at least `limit` chars, and
   // returns what remains to be written.
-  def fill(builder: java.lang.StringBuilder, stack0: List[Frame], limit: Int): List[Frame] =
+  def fill(builder: TextBuilder, stack0: List[Frame], limit: Int): List[Frame] =
     var stack = stack0
 
     while !stack.nil && builder.length < limit do stack = step(builder, stack)
 
     stack
 
-  private def step(builder: java.lang.StringBuilder, stack: List[Frame]): List[Frame] =
+  private def step(builder: TextBuilder, stack: List[Frame]): List[Frame] =
     stack match
       case Frame(collection, level, index) :: rest =>
         val mapping = (collection.length & 1) == 0
@@ -135,44 +135,44 @@ private[ypsiloid] object YamlEmitter:
 
     case _ => true
 
-  private[ypsiloid] def indent(builder: java.lang.StringBuilder, count: Int): Unit =
+  private[ypsiloid] def indent(builder: TextBuilder, count: Int): Unit =
     var remaining = count
 
     while remaining > 0 do
       val chunk = remaining.min(64)
-      builder.append(spaces.s, 0, chunk)
+      builder.append(spaces, 0, chunk)
       remaining -= chunk
 
   // A scalar (or an empty collection), with no surrounding newlines.
-  private[ypsiloid] def scalar(builder: java.lang.StringBuilder, ast: Yaml.Ast): Unit =
+  private[ypsiloid] def scalar(builder: TextBuilder, ast: Yaml.Ast): Unit =
     (ast: Any).asMatchable match
-      case bcd: scala.Array[Double] @unchecked => builder.append(Bcd.adopt(bcd).text)
+      case bcd: scala.Array[Double] @unchecked => builder.append(Bcd.adopt(bcd).text.tt)
       case n: Long                             => builder.append(n)
 
       case d: Double =>
-        if d.isNaN then builder.append(".nan")
-        else if d == Double.PositiveInfinity then builder.append(".inf")
-        else if d == Double.NegativeInfinity then builder.append("-.inf")
-        else builder.append(d.toString)
+        if d.isNaN then builder.append(t".nan")
+        else if d == Double.PositiveInfinity then builder.append(t".inf")
+        else if d == Double.NegativeInfinity then builder.append(t"-.inf")
+        else builder.append(String.valueOf(d).nn.tt)
 
-      case b: Boolean => builder.append(if b then "true" else "false")
+      case b: Boolean => builder.append(if b then t"true" else t"false")
       case s: String  => string(builder, s)
 
       case xs: (Array[Any]^{}) @unchecked =>
-        if (xs.length & 1) == 0 then builder.append("{}") else builder.append("[]")
+        if (xs.length & 1) == 0 then builder.append(t"{}") else builder.append(t"[]")
 
-      case _ => builder.append("null")
+      case _ => builder.append(t"null")
 
-  private[ypsiloid] def string(builder: java.lang.StringBuilder, string: String): Unit =
-    if plainSafe(string) then builder.append(string) else
+  private[ypsiloid] def string(builder: TextBuilder, string: String): Unit =
+    if plainSafe(string) then builder.append(string.tt) else
       builder.append('"')
       val length = string.length
       var start = 0
       var index = 0
 
       inline def escape(entity: String): Unit =
-        if index > start then builder.append(string, start, index)
-        builder.append(entity)
+        if index > start then builder.append(string.tt, start, index)
+        builder.append(entity.tt)
         start = index + 1
 
       while index < length do
@@ -187,7 +187,7 @@ private[ypsiloid] object YamlEmitter:
 
         index += 1
 
-      if length > start then builder.append(string, start, length)
+      if length > start then builder.append(string.tt, start, length)
       builder.append('"')
 
   // A string is safe to emit as a plain scalar when it is a leading-letter run of `[A-Za-z0-9_-]`

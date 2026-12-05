@@ -163,7 +163,7 @@ object Tests extends Suite("prelude", m"Proscenium Tests"):
       . assert(_ == List(2, 4, 6))
 
       test(m"mapping may change the element type"):
-        Array(1, 2, 3).map(_.toString).to[List]
+        Array(1, 2, 3).map(String.valueOf(_).nn).to[List]
       . assert(_ == List("1", "2", "3"))
 
       test(m"place transfers a window"):

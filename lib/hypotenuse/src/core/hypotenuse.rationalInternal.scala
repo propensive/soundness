@@ -701,11 +701,11 @@ object rationalInternal:
   private def render(negative: Boolean, numerator: Long, denominator: Long): Text =
     val builder = StringBuilder()
     if negative then builder.append('-')
-    builder.append(numerator.toString)
+    builder.append(String.valueOf(numerator).nn)
 
     if denominator != 1L then
       builder.append('/')
-      builder.append(denominator.toString)
+      builder.append(String.valueOf(denominator).nn)
 
     builder.toString.tt
 

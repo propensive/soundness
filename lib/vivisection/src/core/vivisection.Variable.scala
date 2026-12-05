@@ -80,7 +80,8 @@ object Variable:
       case Arr(id, component, length, prefix) =>
         // `indexed` numbers from `Prim`, so the subscript reads the zero-based `n0`.
         val items: List[Text] = prefix.indexed.map: (element, index) =>
-          val subscript = index.n0.toString.map { digit => (digit + 8272).toChar }.mkString
+          val subscript =
+            String.valueOf(index.n0).nn.map { digit => (digit + 8272).toChar }.mkString
           (subscript+render(element).s).tt
 
         // The prefix is bounded by `Halt.prefixLength`, so counting it is a handful of cells.

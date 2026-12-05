@@ -54,7 +54,7 @@ object Textual:
     val classTag: ClassTag[Text] = summon[ClassTag[Text]]
 
     def show[value](value: value)(using show: Show[value]): Text = show.text(value)
-    def single(operand: Char): Text = operand.toString.tt
+    def single(operand: Char): Text = String.valueOf(operand).nn.tt
     def fromChar(char: Char): Char = char
     def text(text: Text): Text = text
     def length(text: Text): Int = text.s.length

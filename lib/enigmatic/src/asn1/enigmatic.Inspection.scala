@@ -33,6 +33,7 @@
 package enigmatic
 
 import anticipation.*
+import gossamer.*
 
 // Shared rendering internals, kept in the lowest component so every other one can reach them.
 private[enigmatic] object Inspection:
@@ -44,7 +45,7 @@ private[enigmatic] object Inspection:
   // since an inspection which dropped bytes would hide exactly what is being looked for.
   def hex(data: Data): Text =
     val bytes = data
-    val builder: StringBuilder = new StringBuilder()
+    val builder: TextBuilder = TextBuilder()
     var index = 0
 
     while index < bytes.length do
@@ -53,4 +54,4 @@ private[enigmatic] object Inspection:
       builder.append(digits.charAt(byte & 0x0f))
       index += 1
 
-    builder.toString.tt
+    builder()

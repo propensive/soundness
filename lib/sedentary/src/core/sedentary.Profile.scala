@@ -204,7 +204,8 @@ extends Rig:
             . take(${Expr(frames2)})
 
           List.from:
-            total.toString.tt :: sorted.map: (key, count) => (count.toString + "\t" + key).tt
+            String.valueOf(total).nn.tt :: sorted.map: (key, count) =>
+              (String.valueOf(count).nn + "\t" + key).tt
         }
 
     // A profile records for its (scaled) target duration, so the declared time is the estimate.

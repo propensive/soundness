@@ -354,7 +354,8 @@ object Instrumenter:
 
     List("Instrumenter$.class", "Instrumenter$Insertion.class", "Instrumenter$Probes.class")
     . foreach: name =>
-        val stream: java.io.InputStream | Null = getClass.getResourceAsStream(name)
+        val stream: java.io.InputStream | Null =
+          scala.Universal.getClass(this).getResourceAsStream(name)
 
         if stream != null then
           try sha.update(stream.readAllBytes()) finally stream.close()

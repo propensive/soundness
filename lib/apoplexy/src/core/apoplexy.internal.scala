@@ -67,8 +67,10 @@ object Apoplexy:
   private val specs: scala.collection.mutable.HashMap[Text, OpenApi] =
     scala.collection.mutable.HashMap()
 
+  private val specsMutex: Mutex = Mutex()
+
   private def resource(using Quotes)(source: Text): Text =
-    val stream = Optional(getClass.getResourceAsStream(source.s)).or:
+    val stream = Optional(runtimeClass(this).getResourceAsStream(source.s)).or:
       halt(m"could not read the OpenAPI spec at $source on the classpath")
 
     scala.io.Source.fromInputStream(stream).mkString.tt
@@ -80,7 +82,7 @@ object Apoplexy:
   private def spec(using Quotes)(source: Text): OpenApi =
     val content = resource(source)
 
-    specs.synchronized:
+    specsMutex:
       specs.at(key(source, content)).or:
         val doc =
           safely(content.read[OpenApi]).or:
@@ -516,7 +518,7 @@ object Apoplexy:
 
   private def statusOf(key: Text): Optional[Http.Status] =
     scala.collection.immutable.ArraySeq.unsafeWrapArray(Http.Status.values)
-    . find(_.code.toString == key.s)
+    . find { status => String.valueOf(status.code).nn == key.s }
     . optional
 
   // The declared error responses of an operation, each with the payload its body construes: a
@@ -1108,10 +1110,12 @@ object Apoplexy:
   private val specJsons: scala.collection.mutable.HashMap[Text, Json] =
     scala.collection.mutable.HashMap()
 
+  private val specJsonsMutex: Mutex = Mutex()
+
   private def specJson(using Quotes)(source: Text): Json =
     val content = resource(source)
 
-    specJsons.synchronized:
+    specJsonsMutex:
       specJsons.at(key(source, content)).or:
         val json =
           safely(OpenApi.sourceJson(content)).or:

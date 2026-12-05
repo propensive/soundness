@@ -721,16 +721,20 @@ trait Tel2 extends Tel3:
     Tel.Encodable(() => Morphology.Str, Tel.Nature.Scalar): s => Tel.scalar(s.tt)
 
   given intEncodable: Int is Tel.Encodable =
-    Tel.Encodable(() => Morphology.Whole, Tel.Nature.Scalar): i => Tel.scalar(i.toString.tt)
+    Tel.Encodable(() => Morphology.Whole, Tel.Nature.Scalar): i =>
+      Tel.scalar(String.valueOf(i).nn.tt)
 
   given longEncodable: Long is Tel.Encodable =
-    Tel.Encodable(() => Morphology.Whole, Tel.Nature.Scalar): l => Tel.scalar(l.toString.tt)
+    Tel.Encodable(() => Morphology.Whole, Tel.Nature.Scalar): l =>
+      Tel.scalar(String.valueOf(l).nn.tt)
 
   given doubleEncodable: Double is Tel.Encodable =
-    Tel.Encodable(() => Morphology.Real, Tel.Nature.Scalar): d => Tel.scalar(d.toString.tt)
+    Tel.Encodable(() => Morphology.Real, Tel.Nature.Scalar): d =>
+      Tel.scalar(String.valueOf(d).nn.tt)
 
   given booleanEncodable: Boolean is Tel.Encodable =
-    Tel.Encodable(() => Morphology.Bool, Tel.Nature.Scalar): b => Tel.scalar(b.toString.tt)
+    Tel.Encodable(() => Morphology.Bool, Tel.Nature.Scalar): b =>
+      Tel.scalar(String.valueOf(b).nn.tt)
 
   given telEncodable: Tel is Tel.Encodable = Tel.Encodable{ () => Morphology.Any }(identity(_))
 

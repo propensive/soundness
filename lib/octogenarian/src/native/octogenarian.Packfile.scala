@@ -42,6 +42,7 @@ import galilei.*
 import gossamer.*
 import pneumatic.*
 import prepositional.*
+import rudiments.*
 import serpentine.*
 import vacuous.*
 import zephyrine.*
@@ -264,9 +265,11 @@ private[octogenarian] class Packfile(val pack: Path on Local, val index: Packfil
   private val retired: java.util.concurrent.atomic.AtomicBoolean =
     java.util.concurrent.atomic.AtomicBoolean(false)
 
+  private val mutex: Mutex = Mutex()
+
   def contains(hash: Git.Hash): Boolean = index.offsetOf(hash).present
 
-  private def acquire()(using Tactic[Io.Error]): Optional[FilesystemBackend.Mapping] = synchronized:
+  private def acquire()(using Tactic[Io.Error]): Optional[FilesystemBackend.Mapping] = mutex:
     if retired.get then Unset else
       if mapping == null then
         // [synchronized] kept in the field above, and unmapped by `unmap`
@@ -282,12 +285,12 @@ private[octogenarian] class Packfile(val pack: Path on Local, val index: Packfil
       mapping = null
       held.unmap()
 
-  private def release(): Unit = synchronized:
+  private def release(): Unit = mutex:
     if readers.decrementAndGet() == 0 && retired.get then unmap()
 
   // Called when the pack is no longer among its directory's: nothing more is read from it, and
   // it is unmapped as soon as whatever is reading from it has finished.
-  def retire(): Unit = synchronized:
+  def retire(): Unit = mutex:
     retired.set(true)
     if readers.get == 0 then unmap()
 

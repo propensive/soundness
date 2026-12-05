@@ -37,6 +37,7 @@ import java.lang as jl
 import java.nio.file as jnf
 import java.util as ju
 
+import scala.Universal
 import scala.caps
 import scala.collection.concurrent as scc
 import scala.unsafeExceptions.canThrowAny
@@ -107,11 +108,11 @@ extends ji.InputStream:
 
   def push(bytes: Data): Unit = synchronized:
     if !ended then chunks.addLast(bytes)
-    notifyAll()
+    Universal.notifyAll(this)
 
   def end(): Unit = synchronized:
     ended = true
-    notifyAll()
+    Universal.notifyAll(this)
 
   def isEnded: Boolean = synchronized(ended)
 
@@ -125,7 +126,7 @@ extends ji.InputStream:
 
   private def take(buffer: scala.Array[Byte] | Null, start: Int, length: Int): Int = synchronized:
     if length == 0 then 0 else
-      while chunks.isEmpty && !ended do wait()
+      while chunks.isEmpty && !ended do Universal.wait(this)
 
       if chunks.isEmpty then -1 else
         val head: Data = chunks.peekFirst().nn
@@ -159,12 +160,13 @@ class SessionOutput(stream: Text, allowance: Int -> Int, emit: Data -> Unit)
 extends ji.OutputStream:
   private val buffer: ji.ByteArrayOutputStream = ji.ByteArrayOutputStream(Session.chunk)
   val severed: Atomic.Bool = Atomic(false)
+  private val mutex: Mutex = Mutex()
 
-  override def write(byte: Int): Unit = synchronized:
+  override def write(byte: Int): Unit = mutex:
     buffer.write(byte)
     if buffer.size >= Session.chunk then flush()
 
-  override def write(bytes: scala.Array[Byte] | Null, start: Int, length: Int): Unit = synchronized:
+  override def write(bytes: scala.Array[Byte] | Null, start: Int, length: Int): Unit = mutex:
     var position = start
     val end = start + length
 
@@ -175,7 +177,7 @@ extends ji.OutputStream:
       position += count
       if buffer.size >= Session.chunk then flush()
 
-  override def flush(): Unit = synchronized:
+  override def flush(): Unit = mutex:
     if buffer.size > 0 then
       val bytes: scala.Array[Byte] = buffer.toByteArray.nn
       buffer.reset()
@@ -229,7 +231,7 @@ class Session
   // interrupted from it. The keys become the application's, bytes on its stdin, when it first
   // reads stdin in raw mode: a read under `cooked` or `concealed` leaves them be, since the
   // terminal's own line editing has them then. Once taken they are not given back.
-  private val keyboard: Object = Object()
+  private val keyboard: Mutex = Mutex()
   // [synchronized] the terminal's mode, in non-Stateful Session
   @caps.unsafe.untrackedCaptures private var tty: Tty = Tty.Raw
   // [synchronized] whether the keys are still the terminal's, in non-Stateful Session
@@ -237,12 +239,12 @@ class Session
 
   // Asks the launcher for a terminal mode. Raw mode is guarded for as long as the keys have
   // not been taken, which a launcher that never guarded them is not told.
-  def mode(mode: Tty): Unit = keyboard.synchronized:
+  def mode(mode: Tty): Unit = keyboard:
     tty = mode
     send(Message.Mode(mode.canonical, mode.echo, mode == Tty.Raw && keysLeft))
 
   // The application is reading its stdin: in raw mode, the keys are now its own.
-  private def reading(): Unit = if guarded then keyboard.synchronized:
+  private def reading(): Unit = if guarded then keyboard:
     if keysLeft && tty == Tty.Raw then
       keysLeft = false
       send(Message.Mode(false, false, false))
@@ -264,7 +266,7 @@ class Session
   private def enqueue(frame: Data, priority: Boolean): Unit = outbox.synchronized:
     if !dead && !closing then
       (if priority then control else data).addLast(frame)
-      outbox.notifyAll()
+      Universal.notifyAll(outbox)
 
   // Ends the session from this side: `exit-status` behind everything queued before it, then
   // the connection closes once it has been written.
@@ -272,14 +274,14 @@ class Session
     if !dead && !closing then
       data.addLast(encode(Message.ExitStatus(code)))
       closing = true
-      outbox.notifyAll()
+      Universal.notifyAll(outbox)
 
   private lazy val writer: jl.Thread = Session.thread(t"session-writer"):
     var running = true
 
     while running do
       val frame: Optional[Data] = outbox.synchronized:
-        while control.isEmpty && data.isEmpty && !closing && !dead do outbox.wait()
+        while control.isEmpty && data.isEmpty && !closing && !dead do Universal.wait(outbox)
 
         if dead then Unset
         else if !control.isEmpty then control.pollFirst().nn
@@ -312,7 +314,7 @@ class Session
 
   private def grant(stream: Text, bytes: Long): Unit = credits.synchronized:
     if credits.containsKey(stream) then credits.put(stream, credits.get(stream).nn + bytes)
-    credits.notifyAll()
+    Universal.notifyAll(credits)
 
   // Waits until the stream has credit, then takes up to `want` of it; zero once the launcher
   // is gone, or the stream is not one this side sends.
@@ -330,7 +332,7 @@ class Session
           credits.put(stream, credit - allowed)
           waiting = false
         else
-          credits.wait()
+          Universal.wait(credits)
 
     allowed
 
@@ -377,21 +379,21 @@ class Session
 
   // One at a time: `run`, then the launcher's `exited`, which the reader delivers here. A
   // launcher that is gone, or that never answers because it has gone, yields 127.
-  private val terminalLock: Object = Object()
+  private val terminalLock: Mutex = Mutex()
   private val exited: ju.ArrayDeque[Int] = ju.ArrayDeque()
 
   def terminal(command: Text, arguments: List[Text], pwd: Optional[Text]): Int =
-    terminalLock.synchronized:
+    terminalLock:
       exited.synchronized(exited.clear())
       send(Message.Run(command, arguments, pwd))
 
       exited.synchronized:
-        while exited.isEmpty && !launcherGone do exited.wait(250L)
+        while exited.isEmpty && !launcherGone do Universal.wait(exited, 250L)
         if exited.isEmpty then 127 else exited.pollFirst().nn
 
   private def exitedWith(code: Int): Unit = exited.synchronized:
     exited.addLast(code)
-    exited.notifyAll()
+    Universal.notifyAll(exited)
 
   // ── The reader ───────────────────────────────────────────────────────────────────────────
 
@@ -400,15 +402,15 @@ class Session
   private def gone(): Unit =
     credits.synchronized:
       launcherGone = true
-      credits.notifyAll()
+      Universal.notifyAll(credits)
 
     outbox.synchronized:
       dead = true
-      outbox.notifyAll()
+      Universal.notifyAll(outbox)
 
     inputs.values.foreach(_.end())
     outputs.values.foreach(_.severed() = true)
-    exited.synchronized(exited.notifyAll())
+    exited.synchronized(Universal.notifyAll(exited))
 
   def start(): Unit =
     writer

@@ -310,7 +310,7 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
       . assert(_ == 5L)
 
       test(m"an in-scope Conversion fits an argument to a parameter"):
-        given Conversion[Int, Text] = _.toString.tt
+        given Conversion[Int, Text] = _.show
         // `ArrayList.add(E)` expects a `Text`; pass an `Int`, fitted by the conversion.
         val list = make[java.util.ArrayList[Text]](List().stdlib)
         val _ = list.add(42)

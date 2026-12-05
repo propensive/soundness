@@ -131,8 +131,8 @@ object internal:
 
     def nsin: Text =
       val data = t"$countryCode$payload".s.flatMap:
-        case char if char.isDigit => char.toString
-        case letter               => (letter - 55).toString
+        case char if char.isDigit => String.valueOf(char).nn
+        case letter               => String.valueOf((letter - 55)).nn
 
       t"$payload${Luhn.digit(data)}"
 
@@ -191,8 +191,8 @@ object internal:
     =>  Money in currency is Showable =
 
       money =>
-        val units = (money.value/currency.modulus).toString.show
-        val subunit = (money.value%currency.modulus).toString.show.pad(2, Rtl, '0')
+        val units = (money.value/currency.modulus).show
+        val subunit = (money.value%currency.modulus).show.pad(2, Rtl, '0')
 
         currencyStyle.format(currency.code, currency.symbol, units, subunit)
 
@@ -205,7 +205,7 @@ object internal:
     // called: they are extensions on an opaque type, whose expansion is unavailable through a
     // subtype.
     given inspectable: [money <: Money] => money is Inspectable = money =>
-      ("¤"+(money: Money).currency.s+(money: Money).value.toString+"ₘ").tt
+      ("¤"+(money: Money).currency.s+String.valueOf((money: Money).value).nn+"ₘ").tt
 
     given addable: [currency <: Label]
     =>  (Money in currency) is Addable by (Money in currency) to (Money in currency) =

@@ -336,10 +336,10 @@ object Html extends Tag.Container
     val markup: BaseText = Producer.collect[BaseText](): producer =>
       writeHtml(producer, htmlDoms.whatwg, node, 0, false, Mode.Whitespace)
 
-    val builder: StringBuilder = new StringBuilder()
-    markup.each: char => builder.append(Inspectable.escape(char).s)
+    val builder: TextBuilder = TextBuilder()
+    markup.each: char => builder.append(Inspectable.escape(char))
 
-    ("html\""+builder.toString+"\"").tt
+    ("html\""+builder().s+"\"").tt
 
   // HTML5 text-content escaping: `&`, `<` and `>`. Raw-text elements such as `script` and `style`
   // use `Mode.Raw` and are written verbatim by `writeHtml`.

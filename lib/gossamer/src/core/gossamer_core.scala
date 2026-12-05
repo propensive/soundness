@@ -303,7 +303,7 @@ extension [textual: Textual { type Result = Char } as instance](text: textual)
   inline def upper: textual = textual.map(text)(_.toUpper)
 
   def broken(predicate: (Char, Char) => Boolean, break: Char = '\u200b'): textual =
-    val breakText = instance.apply(break.toString.tt)
+    val breakText = instance.apply(break.show)
     val builder = textual.builder()
 
     @tailrec
@@ -644,7 +644,7 @@ extension (builder: StringBuilder)
 
 package decimalConverters:
   given javaDecimalConverter: DecimalConverter:
-    def decimalize(double: Double): Text = double.toString.tt
+    def decimalize(double: Double): Text = String.valueOf(double).nn.tt
 
 package caseSensitivity:
   given caseSensitive: CaseSensitivity = _ == _

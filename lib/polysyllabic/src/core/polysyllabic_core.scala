@@ -36,6 +36,7 @@ import scala.collection.mutable.ArrayBuffer
 
 import anticipation.*
 import fulminate.*
+import gossamer.*
 import hieroglyph.*
 import vacuous.*
 
@@ -61,7 +62,7 @@ extension (text: Text)
     val length = source.length
     val effectiveLeft = leftMin.or(hyphenation.leftMin)
     val effectiveRight = rightMin.or(hyphenation.rightMin)
-    val out = new java.lang.StringBuilder(length + (length >> 3))
+    val out = TextBuilder(length + (length >> 3))
 
     // Reusable scratch buffers, grown lazily by doubling. Many words share
     // the same allocation across the entire `text.hyphenate` call. A `var`
@@ -99,12 +100,12 @@ extension (text: Text)
             var k = 0
 
             while k < nBreaks do
-              out.append(source, wordOffset + prev, wordOffset + breaks(k))
+              out.append(text, wordOffset + prev, wordOffset + breaks(k))
               out.append(hyphen)
               prev = breaks(k)
               k += 1
 
-            out.append(source, wordOffset + prev, end)
+            out.append(text, wordOffset + prev, end)
             i = end
         else
           out.append(c)
@@ -121,7 +122,7 @@ extension (text: Text)
             Array.grow(breaks, newSize) )
 
     walk(0, Array.allocate[Char](32), Array.allocate[Byte](33), Array.allocate[Int](32))
-    out.toString.tt
+    out()
 
   // Split a single word at every admissible break point. For multi-word
   // input, non-letter regions and letter regions are treated as opaque
@@ -172,7 +173,7 @@ package hyphenations:
   // comment header.
   given englishHyphenation: Hyphenation =
     val resource = "/polysyllabic/hyph-en-us.tex"
-    val stream = Hyphenation.getClass.getResourceAsStream(resource)
+    val stream = runtimeClass(Hyphenation).getResourceAsStream(resource)
 
     if stream == null then panic(m"could not find $resource on the classpath")
     else

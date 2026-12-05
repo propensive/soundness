@@ -45,6 +45,7 @@ import fulminate.*
 import galilei.*
 import gossamer.*
 import guillotine.*
+import inimitable.*
 import kaleidoscope.*
 import prepositional.*
 import rudiments.*
@@ -632,7 +633,7 @@ extends Git.Backend:
   private def unquote(text: Text): Text =
     if !text.starts(t"\"") then text else
       val inner = text.skip(1).skip(1, Rtl).s
-      val builder = StringBuilder()
+      val builder = TextBuilder()
 
       def recur(index: Int): Unit = if index < inner.length then
         inner.charAt(index) match
@@ -650,7 +651,7 @@ extends Git.Backend:
             recur(index + 1)
 
       recur(0)
-      builder.toString.tt
+      builder()
 
   private def statusLine(line: Text): Optional[Git.Backend.StatusLine] =
     if line.length < 4 then Unset else
@@ -1050,7 +1051,7 @@ extends Git.Backend:
     ( using Tactic[Git.Error] )
   :   Git.Hash =
 
-    val scratch = t"refs/notes/octogenarian-${java.util.UUID.randomUUID.nn.toString.tt}"
+    val scratch = t"refs/notes/octogenarian-${Uuid()(using capricious.Random.secure).text}"
     base.lay(()): base => expect(run(dirArgs(gitDir) + List(t"update-ref", scratch, base.text)))
 
     val arguments = edit match

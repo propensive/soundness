@@ -32,8 +32,6 @@
                                                                                                   */
 package enigmatic
 
-import java.lang as jl
-
 import anticipation.*
 import contingency.*
 import denominative.*
@@ -161,7 +159,7 @@ object Pem extends Pem2:
     ( using Diagnostics, Tactic[Pem.Error]^ )
   :   Pem =
 
-    val body = jl.StringBuilder()
+    val body = TextBuilder()
 
     def recur(): Data =
       nextLine(cursor).lay(abort(Pem.Error(Pem.Error.Reason.EndMissing))): line =>
@@ -175,10 +173,10 @@ object Pem extends Pem2:
             // Inferred, the two sides of the check were spelled differently — `Data` against
             // its own dealiasing, `scala.Array[Byte]` — and did not match.
 
-            . protect[Data](body.toString.tt.deserialize[Base64])
+            . protect[Data](body().deserialize[Base64])
 
           case _ =>
-            body.append(line.s)
+            body.append(line)
             recur()
 
     Pem(label, recur())

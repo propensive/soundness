@@ -67,7 +67,7 @@ private[facsimile] object CosWriter:
     cos match
       case Cos.Nil          => bytes(builder, "null")
       case Cos.Truth(value) => bytes(builder, if value then "true" else "false")
-      case Cos.Integral(n)  => bytes(builder, n.toString)
+      case Cos.Integral(n)  => bytes(builder, String.valueOf(n).nn)
       case Cos.Real(n)      => bytes(builder, real(n))
       case Cos.Ref(n, g)    => bytes(builder, s"$n $g R")
       case Cos.Name(text)   => name(builder, text)
@@ -106,7 +106,7 @@ private[facsimile] object CosWriter:
   // shortest round-tripping representation; a non-finite value (which PDF cannot express)
   // degrades to zero.
   private def real(value: Double): String =
-    if value == value.toLong.toDouble then value.toLong.toString
+    if value == value.toLong.toDouble then String.valueOf(value.toLong).nn
     else safely(Decimal(value).text.s).or("0")
 
   private def name(builder: DataBuilder^, text: Text): Unit =

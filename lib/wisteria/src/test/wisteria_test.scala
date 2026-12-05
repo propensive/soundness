@@ -48,9 +48,9 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
 
   object Presentation extends Derivation[Presentation]:
     given Presentation[Text] = identity(_)
-    given Presentation[Double] = _.toString.tt
+    given Presentation[Double] = String.valueOf(_).nn.tt
     given Presentation[Boolean] = boolean => if boolean then t"yes" else t"no"
-    given Presentation[Int] = _.toString.tt
+    given Presentation[Int] = _.show
 
     inline def conjunction[derivation <: Product: ProductReflection]: Presentation[derivation] = value =>
       inline if singleton[derivation] then typeName[derivation] else
@@ -272,7 +272,7 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
 
   object MemberSpines:
     val shout: Text is Display = _.upper
-    val doubled: Int is Display = number => (number*2).toString.tt
+    val doubled: Int is Display = number => (number*2).show
 
     given (Duel is Specific over Display) =
       specifically:
@@ -308,7 +308,7 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
 
   object Display extends Derivable[Display]:
     given (Text is Display) = identity(_)
-    given (Int is Display) = _.toString.tt
+    given (Int is Display) = _.show
 
     inline def conjunction[derivation <: Product: ProductReflection]: derivation is Display = value =>
       fields(value):
@@ -683,7 +683,7 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
     suite(m"Specific override in derivation"):
       val duel = Duel(Fencer(t"laertes", 25), Fencer(t"hamlet", 30))
       val shout: Text is Display = _.upper
-      val doubled: Int is Display = n => (n*2).toString.tt
+      val doubled: Int is Display = n => (n*2).show
 
       test(m"Without a Specific, all fields use default instances"):
         Display.derived[Duel].display(duel)

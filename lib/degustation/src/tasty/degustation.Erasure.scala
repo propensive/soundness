@@ -103,7 +103,7 @@ class Erasure(universe: Universe):
         // An erased parameter — by modifier, or by having an `erased class` as its type — has no
         // place in the signature.
         val parts = clauses.stdlib.flatMap: clause =>
-          if typeClause(clause) then scala.List(clause.size.toString.tt)
+          if typeClause(clause) then scala.List(String.valueOf(clause.size).nn.tt)
           else clause.stdlib.collect:
             case Tree.Param(_, _, tpt, modifiers)
               if !modifiers.has(Flag.Erased) && !erasedParam(Universe.typeOf(tpt), scope) =>
@@ -142,7 +142,7 @@ class Erasure(universe: Universe):
     def parts(tpe: Type): (scala.List[Text], Type) = tpe match
       case Type.Poly(_, names, _, result) =>
         val (rest, last) = parts(result)
-        (names.size.toString.tt :: rest, last)
+        (String.valueOf(names.size).nn.tt :: rest, last)
 
       case Type.Method(_, _, params, result, _) =>
         val (rest, last) = parts(result)

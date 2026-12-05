@@ -186,7 +186,7 @@ object Scribe:
       while capacity < required do capacity *= 2
 
       val bigger: scala.Array[element]^ =
-        java.lang.reflect.Array.newInstance(target.getClass.getComponentType.nn, capacity)
+        java.lang.reflect.Array.newInstance(runtimeClass(target).getComponentType.nn, capacity)
         . asInstanceOf[scala.Array[element]^]
 
       System.arraycopy(target, 0, bigger, 0, core.mark)

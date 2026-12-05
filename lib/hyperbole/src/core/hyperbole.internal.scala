@@ -511,7 +511,7 @@ object internal:
             . children(rhs)
 
           case _ =>
-            TreeBuilder(tag, typeName, t"?${tree.toString}: ${tree.getClass.toString}", tree)
+            TreeBuilder(tag, typeName, t"?${tree.toString}: ${runtimeClass(tree).toString}", tree)
 
     TreeBuilder.expand(' ', expr.asTerm)
 

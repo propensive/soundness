@@ -120,6 +120,7 @@ object TrafficFixture:
   // Every message the observer saw, as (direction, body) pairs in the order they were observed.
   lazy val observed: List[(Text, Text)] =
     val log: scm.ArrayBuffer[(Text, Text)] = scm.ArrayBuffer()
+    val mutex: Mutex = Mutex()
 
     // Released once the response has been observed. The reader loop cancels the writer when
     // standard input runs dry, so an input that ended with the request could interrupt the
@@ -127,10 +128,10 @@ object TrafficFixture:
     val answered: juc.CountDownLatch = juc.CountDownLatch(1)
 
     val observer = new Observer:
-      def received(message: Text): Unit = log.synchronized(log.append((t"recv", message)))
+      def received(message: Text): Unit = mutex(log.append((t"recv", message)))
 
       def sent(message: Text): Unit =
-        log.synchronized(log.append((t"send", message)))
+        mutex(log.append((t"send", message)))
         answered.countDown()
 
     val framed: Text = t"Content-Length: ${request.in[Data].length}\r\n\r\n"+request
@@ -148,7 +149,7 @@ object TrafficFixture:
       Lsp.listen(t"Test", t"1.0", observer):
         hover(Hover(MarkupContent(value = document.text)))
 
-    List.from(log.synchronized(log.toList))
+    List.from(mutex(log.toList))
 
 // Runs a real `Lsp.listen` server on its own task, joined to a client by a pair of pipes: an
 // exchange that crosses the framing and the codecs in both directions, exactly as it would between
@@ -160,14 +161,15 @@ object LoopbackFixture:
   // A listener that records what the server said unbidden.
   class Record() extends Lsp.Listener:
     private val log: scm.ArrayBuffer[Text] = scm.ArrayBuffer()
-    def notes: List[Text] = log.synchronized(List.from(log.toList))
+    private val mutex: Mutex = Mutex()
+    def notes: List[Text] = mutex(List.from(log.toList))
 
     override def diagnostics(uri: Text, version: Optional[Int], reports: List[Diagnostic]): Unit =
       val messages = reports.map(_.message).join(t",")
-      log.synchronized(log.append(t"diagnostics:$uri:$messages"))
+      mutex(log.append(t"diagnostics:$uri:$messages"))
 
     override def message(kind: MessageType, text: Text): Unit =
-      log.synchronized(log.append(t"message:$text"))
+      mutex(log.append(t"message:$text"))
 
   def connect[result](using listener: Lsp.Listener^)(lambda: (session: Lsp.Connection^) ?=> result)
   :   result =

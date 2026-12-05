@@ -230,20 +230,20 @@ object XPath extends Format:
       case Xml.ProcessingInstruction(_, data) => data
 
       case element: Xml.Element =>
-        val builder = StringBuilder()
+        val builder = TextBuilder()
         accumulate(element, builder)
-        builder.toString.nn.tt
+        builder()
 
       case _ =>
         t""
 
-    private def accumulate(element: Xml.Element, builder: StringBuilder): Unit =
+    private def accumulate(element: Xml.Element, builder: TextBuilder): Unit =
       val children = element.children
 
       children.extent.each: i =>
         children(i) match
-          case Xml.Text(text)     => builder.append(text.s)
-          case Xml.Cdata(text)    => builder.append(text.s)
+          case Xml.Text(text)     => builder.append(text)
+          case Xml.Cdata(text)    => builder.append(text)
           case child: Xml.Element => accumulate(child, builder)
           case _                  => ()
 
@@ -285,9 +285,9 @@ object XPath extends Format:
 
         case _ => document match
           case Xml.Fragment(nodes*) =>
-            val builder = StringBuilder()
-            nodes.foreach: node => builder.append(Locus.textOf(node).s)
-            builder.toString.nn.tt
+            val builder = TextBuilder()
+            nodes.foreach: node => builder.append(Locus.textOf(node))
+            builder()
 
           case node: Xml.Node =>
             Locus.textOf(node)
@@ -412,8 +412,9 @@ object XPath extends Format:
     if value != value then t"NaN"
     else if java.lang.Double.isInfinite(value)
     then (if value > 0 then t"Infinity" else t"-Infinity")
-    else if value == Math.floor(value) && Math.abs(value) < 1e15 then value.toLong.toString.tt
-    else value.toString.tt
+    else if value == Math.floor(value) && Math.abs(value) < 1e15
+    then String.valueOf(value.toLong).nn.tt
+    else String.valueOf(value).nn.tt
 
   // XPath 1.0 literals have no escape mechanism: a literal containing one
   // quote kind is rendered with the other, and a literal containing both is

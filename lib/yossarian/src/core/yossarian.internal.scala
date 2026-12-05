@@ -107,7 +107,7 @@ object internal:
       new Screen(graphemeBuffer.length, blank, styleBuffer, graphemeBuffer, linkBuffer)
 
     def render: Text =
-      val sb = StringBuilder()
+      val sb = TextBuilder()
       var y = 0
 
       while y < height do
@@ -115,13 +115,13 @@ object internal:
 
         while x < width do
           val s = graphemeBuffer(y*width + x).text.s
-          if s.nonEmpty then sb.append(s)
+          if s.nonEmpty then sb.append(s.tt)
           x += 1
 
         if y < height - 1 then sb.append('\n')
         y += 1
 
-      sb.text
+      sb()
 
     def find(text: Text): Optional[Screen[styling]] = line.render.offsetOf(text).let: ordinal =>
       val index = ordinal.n0

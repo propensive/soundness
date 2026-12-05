@@ -108,7 +108,7 @@ object Ansi extends Ansi2:
     case Escape(override val bracket: Char, off: Text)  extends Frame(bracket)
 
   class State:
-    val plain: StringBuilder = StringBuilder()
+    val plain: TextBuilder = TextBuilder()
     val styles: Scroll[Long] = Scroll[Long]()
     val hyperlinks: scm.HashMap[Int, Text] = scm.HashMap.empty
     val insertions: scm.TreeMap[Int, Text] = scm.TreeMap.empty
@@ -323,7 +323,7 @@ object Ansi extends Ansi2:
       val tail = if state.linkArmed then StyleWord.HyperlinkChange else 0L
       state.styles.append(tail)
 
-      val plainText = state.plain.toString.tt
+      val plainText = state.plain()
       val denseStyles = state.styles.freeze
       val (newStyles, newBoundaries) = Teletype.compressIfBeneficial(plainText, denseStyles)
 

@@ -34,6 +34,7 @@ package facsimile
 
 import anticipation.*
 import denominative.*
+import gossamer.*
 import mosquito.*
 import quantitative.*
 import rudiments.*
@@ -49,7 +50,7 @@ private[facsimile] object TextExtractor:
   :   (List[TextRun], Text) =
 
     val runs = scala.collection.immutable.List.newBuilder[TextRun]
-    val text = StringBuilder()
+    val text = TextBuilder()
 
     var ctm = Pdf.Matrix.Identity
     var stack: List[Pdf.Matrix] = List()
@@ -90,10 +91,10 @@ private[facsimile] object TextExtractor:
         lastY.let: previous =>
           if (y - previous).abs > effective*0.3 then text.append('\n')
           else lastX.let: end =>
-            if x - end > effective*0.15 && !text.isEmpty && text.charAt(text.length - 1) != ' '
+            if x - end > effective*0.15 && !text.nil && text.last != ' '
             then text.append(' ')
 
-        text.append(decoded.s)
+        text.append(decoded)
         lastX = x + width
         lastY = y
 
@@ -112,7 +113,7 @@ private[facsimile] object TextExtractor:
       tm = Pdf.Matrix(1, 0, 0, 1, gap, 0).andThen(tm)
 
       // A large positive gap reads as a space the file never encoded.
-      if gap > size*0.15 && !text.isEmpty && text.charAt(text.length - 1) != ' ' then
+      if gap > size*0.15 && !text.nil && text.last != ' ' then
         text.append(' ')
         lastX.let: end => lastX = end + gap
 
@@ -177,4 +178,4 @@ private[facsimile] object TextExtractor:
       case _ =>
         ()
 
-    (runs.result().to(List), text.toString.tt)
+    (runs.result().to(List), text())

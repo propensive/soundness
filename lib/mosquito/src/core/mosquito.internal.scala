@@ -357,15 +357,15 @@ object internal:
     given inspectable: [element: Inspectable, vector <: Vector[element, ?]]
     =>  vector is Inspectable = vector =>
 
-      val builder: StringBuilder = new StringBuilder("⟨")
+      val builder: TextBuilder = TextBuilder().append(t"⟨")
       var index = 0
 
       while index < vector.data.length do
-        if index > 0 then builder.append(" ∣ ")
-        builder.append(element.text(vector.data.readUnchecked(index)).s)
+        if index > 0 then builder.append(t" ∣ ")
+        builder.append(element.text(vector.data.readUnchecked(index)))
         index += 1
 
-      builder.append("⟩").toString.tt
+      builder.append(t"⟩")()
 
     given showable: [size <: Int: ValueOf, element: Showable] => Text is Measurable
     =>  Vector[element, size] is Showable =

@@ -93,39 +93,41 @@ private[octogenarian] object Ignore:
   // Translates a gitignore glob to a regular expression over a slash-separated path.
   def regex(glob: Text): java.util.regex.Pattern =
     val string = glob.s
-    val builder = StringBuilder()
+    val builder = TextBuilder()
 
     def recur(index: Int): Unit = if index < string.length then
       val char = string.charAt(index)
 
       if string.startsWith("**/", index) then
-        builder.append("(?:.*/)?")
+        builder.append(t"(?:.*/)?")
         recur(index + 3)
       else if string.startsWith("/**", index) && index + 3 == string.length then
-        builder.append("/.*")
+        builder.append(t"/.*")
         recur(index + 3)
       else if string.startsWith("**", index) then
-        builder.append(".*")
+        builder.append(t".*")
         recur(index + 2)
       else
         char match
-          case '*' => builder.append("[^/]*")
-          case '?' => builder.append("[^/]")
+          case '*' => builder.append(t"[^/]*")
+          case '?' => builder.append(t"[^/]")
 
           case '[' =>
             val close = string.indexOf(']', index + 1)
 
-            if close < 0 then builder.append("\\[") else
+            if close < 0 then builder.append(t"\\[") else
               val body = string.substring(index + 1, close).nn
               val negated = body.startsWith("!")
               builder.append('[')
               if negated then builder.append('^')
-              builder.append((if negated then body.substring(1).nn else body).replace("\\", "\\\\"))
+              val members = if negated then body.substring(1).nn else body
+              builder.append(members.replace("\\", "\\\\").nn.tt)
               builder.append(']')
               return recur(close + 1)
 
           case '\\' if index + 1 < string.length =>
-            builder.append(java.util.regex.Pattern.quote(string.charAt(index + 1).toString))
+            val literal = String.valueOf(string.charAt(index + 1)).nn
+            builder.append(java.util.regex.Pattern.quote(literal).nn.tt)
             return recur(index + 2)
 
           case other if "\\.^$+{}()|".indexOf(other) >= 0 => builder.append('\\').append(other)
@@ -135,7 +137,7 @@ private[octogenarian] object Ignore:
         recur(index + 1)
 
     recur(0)
-    java.util.regex.Pattern.compile(builder.toString).nn
+    java.util.regex.Pattern.compile(builder().s).nn
 
   def parse(text: Text, base: Text): List[Rule] =
     text.cut(t"\n").bind: line =>

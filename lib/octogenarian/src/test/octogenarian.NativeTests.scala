@@ -1225,7 +1225,9 @@ object NativeTests extends Suite("git-native", m"Octogenarian native backend"):
           val port = summon[Tcp is Allocatable].unused()
 
           val process =
-            ProcessBuilder("/usr/sbin/sshd", "-D", "-p", port.toString, "-f", sshFile(t"sshd_config").s)
+            ProcessBuilder
+              ( "/usr/sbin/sshd", "-D", "-p", String.valueOf(port).nn, "-f",
+                sshFile(t"sshd_config").s )
             . start().nn
 
           def ready(attempts: Int): Boolean =

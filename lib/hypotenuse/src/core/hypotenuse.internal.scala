@@ -618,7 +618,8 @@ object internal:
     given fromDigits: FromDigits[U16]:
       inline def fromDigits(digits: String): U16 = ${hypotenuse.protointernal.parseU16('digits)}
 
-    given textualizable: U16 is Textualizable = u16 => JShort.toUnsignedInt(u16).toString.tt
+    given textualizable: U16 is Textualizable =
+      u16 => String.valueOf(JShort.toUnsignedInt(u16)).nn.tt
 
     inline def apply(inline bits: B16): U16 = bits
 
@@ -710,7 +711,7 @@ object internal:
     given fromDigits: FromDigits[U8]:
       inline def fromDigits(digits: String): U8 = ${hypotenuse.protointernal.parseU8('digits)}
 
-    given textualizable: U8 is Textualizable = u8 => JByte.toUnsignedInt(u8).toString.tt
+    given textualizable: U8 is Textualizable = u8 => String.valueOf(JByte.toUnsignedInt(u8)).nn.tt
 
     inline def apply(inline bits: B8): U8 = bits
 

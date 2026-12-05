@@ -2831,10 +2831,10 @@ object Xml extends Tag.Container
     val markup: BaseText = Producer.collect[BaseText](): producer =>
       writeXml(new Textual(producer), formatting, node, 0)
 
-    val builder: StringBuilder = new StringBuilder()
-    markup.each: char => builder.append(Inspectable.escape(char).s)
+    val builder: TextBuilder = TextBuilder()
+    markup.each: char => builder.append(Inspectable.escape(char))
 
-    ("xml\""+builder.toString+"\"").tt
+    ("xml\""+builder().s+"\"").tt
 
   private enum Token:
     case Close, Comment, Empty, Open, Header, Cdata, Pi, Doctype
@@ -5597,7 +5597,7 @@ object Xml extends Tag.Container
       ((version.## * 31 + encoding.##)*31 + standalone.##)*31 + 0x48646572
 
     override def equals(that: Any): Boolean = that match
-      case Fragment(header: Header) => equals(header)
+      case Fragment(header: Header) => this == header
 
       case Header(version0, encoding0, standalone0, _) =>
         version0 == version && encoding0 == encoding && standalone0 == standalone

@@ -80,7 +80,7 @@ object Timespan:
     val secondsText =
       if seconds == 0.0 then t""
       else if seconds == seconds.toLong.toDouble then t"${seconds.toLong}S"
-      else t"${seconds.toString.tt}S"
+      else t"${String.valueOf(seconds).nn.tt}S"
 
     val date =
       List(part(span.years, t"Y"), part(span.months, t"M"), part(span.weeks, t"W"),

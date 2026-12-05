@@ -300,13 +300,13 @@ object internal:
 
       combinedFlags | fgBits | bgBits
 
-    def emitDiff(buffer: StringBuilder, prev: Long, next: Long, depth: ColorDepth): Unit =
+    def emitDiff(buffer: TextBuilder, prev: Long, next: Long, depth: ColorDepth): Unit =
       val diff = prev^next
       var open = false
 
       def sep(): Unit =
         if !open then
-          buffer.add(t"\e[")
+          buffer.append(t"\e[")
           open = true
         else
           buffer.append(';')

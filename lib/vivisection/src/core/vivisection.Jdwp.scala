@@ -252,7 +252,7 @@ object Jdwp:
       case Void               => t"()"
 
       case Reference(tag, id) =>
-        if id.empty then t"null" else (tag.id.toString+"＠"+id.long).tt
+        if id.empty then t"null" else (String.valueOf(tag.id).nn+"＠"+id.long).tt
 
   // A tagged value read from or written to a frame slot, field, or array. Primitives are decoded
   // eagerly; references stay as identifiers for the semantics layer to interpret.
@@ -312,7 +312,7 @@ object Jdwp:
   // the basic multilingual plane arrive as two three-byte sequences (a surrogate pair), which we
   // pass through as the two chars they encode. A strict UTF-8 decoder would reject both forms.
   private[vivisection] def decodeModifiedUtf8(bytes: Data, offset: Int, length: Int): Text =
-    val builder = jl.StringBuilder()
+    val builder = TextBuilder()
     var index = offset
     val end = offset + length
 
@@ -332,7 +332,7 @@ object Jdwp:
         builder.append((((first & 0x0f) << 12) | ((second & 0x3f) << 6) | (third & 0x3f)).toChar)
         index += 3
 
-    builder.toString.nn.tt
+    builder()
 
   private[vivisection] def encodeModifiedUtf8(text: Text): scala.Array[Byte] =
     val string = text.s

@@ -32,7 +32,6 @@
                                                                                                   */
 package caesura
 
-import java.lang as jl
 import java.util as ju
 
 import scala.caps
@@ -200,7 +199,7 @@ object Sheet:
     private var pos: Int = 0
     private var consumed: Int = 0
     private var rowOrdinal: Ordinal = Prim
-    private val builder: jl.StringBuilder = new jl.StringBuilder(64)
+    private val builder: TextBuilder = TextBuilder(64)
     private val cellsBuf: scm.ArrayBuffer[Text] = new scm.ArrayBuffer[Text](16)
     private var state: State = State.Fresh
     private var headings: Optional[Map[Text, Int]] = Unset
@@ -230,8 +229,8 @@ object Sheet:
         result
 
     private def closeCell(): Unit =
-      cellsBuf += builder.toString.nn.tt
-      builder.setLength(0)
+      cellsBuf += builder()
+      builder.clear()
 
     // The completed row's cells remain in `cellsBuf` (reused across rows):
     // the direct parser reads them in place; `materialize()` copies them out
@@ -269,7 +268,7 @@ object Sheet:
         val ch = str.charAt(p)
 
         if ch == d || ch == q || ch == '\n' || ch == '\r' then
-          if p > s then builder.append(str, s, p)
+          if p > s then builder.append(str.tt, s, p)
           pos = p + 1
 
           if ch == d then
@@ -297,7 +296,7 @@ object Sheet:
 
         p += 1
 
-      if p > s then builder.append(str, s, p)
+      if p > s then builder.append(str.tt, s, p)
       pos = p
       false
 
@@ -310,7 +309,7 @@ object Sheet:
       val s = pos
       var p = s
       while p < len && str.charAt(p) != q do p += 1
-      if p > s then builder.append(str, s, p)
+      if p > s then builder.append(str.tt, s, p)
 
       if p < len then
         pos = p + 1

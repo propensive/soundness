@@ -208,7 +208,8 @@ private[stratiform] object StandardCodecs:
       val low = Integer.parseInt(digits.substring(0, 1))
 
       def candidate(digit: Int): Optional[(java.math.BigDecimal, (String, Int))] =
-        val single: (String, Int) = if digit == 10 then ("1", n + 1) else (digit.toString, n)
+        val single: (String, Int) =
+          if digit == 10 then ("1", n + 1) else (String.valueOf(digit).nn, n)
         val text = single(0)+"e"+(single(1) - 1)
 
         if java.lang.Double.parseDouble(text) != value then Unset
@@ -245,14 +246,14 @@ private[stratiform] object StandardCodecs:
       if bytes.length != count
       then Decoded.Failure(t"$name is $count bytes, not ${bytes.length}")
       else
-        val builder = StringBuilder()
+        val builder = TextBuilder()
 
         (0 until count).foreach: index =>
           if hyphens(2*index) then builder.append('-')
           val byte = bytes.u8(index)
-          builder.append(Integer.toHexString(byte | 0x100).substring(1))
+          builder.append(Integer.toHexString(byte | 0x100).substring(1).tt)
 
-        Decoded.Value(builder.toString.tt)
+        Decoded.Value(builder())
 
   // §7: the RFC 9562 hyphenated form, in lowercase, as its sixteen bytes.
   val uuid: Tel.Codec =

@@ -40,8 +40,8 @@ object Executor:
     val instance = cls.getDeclaredConstructor().nn.newInstance().nn
     val method = cls.getMethod("apply").nn
     val function = method.invoke(instance).nn
-    val cls2 = function.getClass
-    val method2 = function.getClass.getMethod("apply", classOf[Object]).nn
+    val cls2 = runtimeClass(function)
+    val method2 = runtimeClass(function).getMethod("apply", classOf[Object]).nn
     method2.setAccessible(true)
     method2.invoke(function, input).asInstanceOf[String]
 

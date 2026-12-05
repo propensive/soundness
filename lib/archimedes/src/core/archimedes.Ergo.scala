@@ -141,7 +141,8 @@ object Ergo:
   // sentinel, and each hole yields the corresponding already-encoded `atoms` node
   // as a single atom, in left-to-right order.
   def interpolate(parts: Seq[Text], atoms: Seq[Mathml])(using Tactic[Ergo.Error]): Math =
-    Parser(parts.map(_.s).mkString(Hole.toString), Iterator.from(atoms.iterator)).parseTop()
+    Parser(parts.map(_.s).mkString(String.valueOf(Hole).nn), Iterator.from(atoms.iterator))
+    . parseTop()
 
   // Parse-or-throw, gated by `Unsafe`, for the `ergo""` interpolator's generated code, which
   // has already established at expansion that the literal is well-formed.

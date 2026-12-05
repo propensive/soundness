@@ -225,7 +225,7 @@ object CheckFormat:
 
     cursor.expect('\'')
 
-    Text(ch.toString)
+    Text(String.valueOf(ch).nn)
 
   private def parseInt(cursor: Cursor): Int =
     val start = cursor.position

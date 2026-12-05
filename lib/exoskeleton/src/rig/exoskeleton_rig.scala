@@ -213,7 +213,7 @@ object rig:
     // The marker is short, so that neither it nor the command echoing it wraps in a narrow pane,
     // where no single line would match it; it need only be unlikely to appear by chance.
     if pane.shell != Shell.Powershell then
-      val marker = t"RDY${(jl.System.nanoTime % 100000).toString.tt}"
+      val marker = t"RDY${(jl.System.nanoTime % 100000).show}"
       Pane.enter(t"echo $marker", '\r')
 
       if !Pane.waitFor(_.trim == marker) then abort(Pane.Error(Pane.Error.Reason.NotReady(shell)))

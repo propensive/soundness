@@ -297,13 +297,13 @@ object Map extends scala.caps.Pure:
 
   // The checked read in one probe: the value for `index`, or `absent`, with no `Option` made
   // and the key hashed once, where `defines` followed by `at` hashes it twice. The by-name
-  // default is a constant object, so no closure is allocated; `equals` on it is identity.
+  // default is a constant object, so no closure is allocated; `==` on it is identity.
   @scala.annotation.internal.distinct
   def probe[key, value, absent](map: Map[key, value], index: key, absent: absent)
   :   value | absent =
 
     val found = map.getOrElse[Any](index, Missing)
-    if Missing.equals(found) then absent else found.asInstanceOf[value]
+    if Missing == found then absent else found.asInstanceOf[value]
 
   private object Missing
 

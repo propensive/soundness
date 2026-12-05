@@ -37,6 +37,7 @@ import contingency.*
 import galilei.*
 import gastronomy.*
 import gossamer.*
+import inimitable.*
 import monotonous.*
 import pneumatic.*
 import prepositional.*
@@ -75,6 +76,8 @@ private[octogenarian] object Store:
   private val loaded: java.util.concurrent.ConcurrentHashMap[Text, List[Packfile]] =
     java.util.concurrent.ConcurrentHashMap()
 
+  private val mutex: Mutex = Mutex()
+
   private def packs(objects: Path on Local, relist: Boolean = false)
     ( using Tactic[Git.Error], Tactic[Io.Error] )
   :   List[Packfile] =
@@ -82,7 +85,7 @@ private[octogenarian] object Store:
     val key = objects.encode
     val cached = loaded.get(key)
 
-    if cached != null && !relist then cached else loaded.synchronized:
+    if cached != null && !relist then cached else mutex:
       val current = loaded.get(key)
       val known: List[Packfile] = if current == null then Nil else current
       val directory = objects / "pack"
@@ -189,7 +192,7 @@ private[octogenarian] object Store:
       val header = Objects.bytes(t"${kind.text} ${data.length}\u0000")
       val compressed = concatenate(header, data).compress[Zlib]
       val directory = Refstore.descend(objects, List(hash.text.keep(2)))
-      val suffix = java.util.UUID.randomUUID.nn.toString.tt
+      val suffix = Uuid()(using capricious.Random.secure).text
       val temporary = Refstore.descend(directory, List(t"tmp_obj_$suffix"))
       Refstore.ensureDirectory(directory)
       temporary.write(compressed)

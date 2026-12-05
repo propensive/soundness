@@ -142,7 +142,7 @@ final class Bitset private[vexillology] (private val bits: ju.BitSet):
     if bits.isEmpty then vacuous.Unset else (bits.length - 1).z
 
   override def equals(that: Any): Boolean = that.asInstanceOf[Matchable] match
-    case that: Bitset => bits.equals(that.bits)
+    case that: Bitset => bits == that.bits
     case _            => false
 
   override def hashCode: Int = bits.hashCode

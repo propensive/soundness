@@ -170,7 +170,7 @@ object Tests extends Suite("contrast", m"Chiaroscuro tests"):
 
     suite(m"Juxtaposition rendering tests"):
       // `Text is Measurable` is derived generically from `Char is Measurable`, as escritoire does.
-      given charMeasurable: Char is Measurable = _.toString.tt.metrics
+      given charMeasurable: Char is Measurable = _.show.metrics
 
       given palette: JuxtapositionPalette = new JuxtapositionPalette:
         def background: Color in Srgb  = WebColors.Black

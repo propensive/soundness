@@ -94,7 +94,7 @@ object Dictionary:
     val empty: Alphabet = new Alphabet:
       def size = 0
       def slot(char: Char): Int = -1
-      def char(slot: Int): Char = throw IndexOutOfBoundsException(slot.toString)
+      def char(slot: Int): Char = throw IndexOutOfBoundsException(String.valueOf(slot).nn)
 
   // A small alphabet for `Dictionary`: a fixed mapping from char to a
   // dense slot index in `[0, size)`. Chars not in the alphabet return
@@ -391,16 +391,16 @@ final class Dictionary[+meaning]
     buffer
 
   // Iterate over `(key, value)` pairs by walking the trie in alphabet
-  // order. Allocates an `ArrayBuffer` and a `StringBuilder` shared
+  // order. Allocates an `ArrayBuffer` and a `TextBuilder` shared
   // across recursive descents.
   def entries: Iterable[(Text, meaning)] =
     val buffer = ArrayBuffer[(Text, meaning)]()
-    val key = new java.lang.StringBuilder
+    val key = TextBuilder()
     val alpha = alphabet.size
 
     def walk(node: Int): Unit =
       val v = values.readUnchecked(node)
-      if v != null then buffer += ((key.toString.nn.tt, v.asInstanceOf[meaning]))
+      if v != null then buffer += ((key(), v.asInstanceOf[meaning]))
       var sl = 0
 
       while sl < alpha do
@@ -409,7 +409,7 @@ final class Dictionary[+meaning]
         if child >= 0 then
           key.append(alphabet.char(sl))
           walk(child)
-          key.setLength(key.length - 1)
+          key.truncate(key.length - 1)
 
         sl += 1
 

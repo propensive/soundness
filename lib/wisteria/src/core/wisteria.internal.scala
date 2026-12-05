@@ -456,6 +456,8 @@ object internal:
   private val wrapperCache =
     new java.util.WeakHashMap[AnyRef, scala.collection.mutable.HashMap[Type, List[Symbol]]]()
 
+  private val wrapperCacheMutex: Mutex = Mutex()
+
   // The typeclass's wrapper givens (its `derived` etc.), to be ignored during resolution/probing.
   // A wrapper takes a type parameter, so it is a method, and never a value.
   private def wrappersOf(typeclassConstructor: Type)(using Quotes): List[Symbol] =
@@ -470,7 +472,7 @@ object internal:
 
     if run == null then compute()
     else
-      val perRun = wrapperCache.synchronized:
+      val perRun = wrapperCacheMutex:
         var cached = wrapperCache.get(run)
 
         if cached == null then

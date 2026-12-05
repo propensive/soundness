@@ -83,13 +83,13 @@ object Markdown:
 
   // FIXME: This implementation needs to be cleaned up
   private def url(text: Text): Text =
-    val builder = StringBuilder()
+    val builder = TextBuilder()
 
     text.urlDecode.chars.each:
       case char if char >= 128          => builder.append(char.toString.urlEncode)
       case char if char.isLetterOrDigit => builder.append(char)
-      case ' '                          => builder.append("%20")
-      case '\\'                         => builder.append("%5C")
+      case ' '                          => builder.append(t"%20")
+      case '\\'                         => builder.append(t"%5C")
 
       case char
         @ ( '-' | '.' | '+' | ',' | '&' | '@' | '#' | '~' | '/' | '*' | '_' | '(' | ')' | '=' | ':'
@@ -99,7 +99,7 @@ object Markdown:
       case char =>
         builder.append(char.toString.urlEncode)
 
-    builder.toString.tt
+    builder()
 
   private def text(node: Prose): Text = node match
     case Prose.Textual(text)                       => text

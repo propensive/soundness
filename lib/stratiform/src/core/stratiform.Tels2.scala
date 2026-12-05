@@ -102,7 +102,7 @@ object TelSchematic:
   private def scalarName(scalar: Tels.Scalar, taken: List[Text]): Text =
     // Each run of letters and digits, capitalised: `blake3-256` is `Blake3256`.
     def typeName(text: Text): Text =
-      val name: java.lang.StringBuilder = java.lang.StringBuilder()
+      val name: TextBuilder = TextBuilder()
 
       @scala.annotation.tailrec
       def recur(index: Int, initial: Boolean): Unit = if index < text.s.length then
@@ -110,11 +110,11 @@ object TelSchematic:
 
         // Only ASCII is kept, so the codepoint is a `Char`
         if char >= 128 || !char.toChar.alphanumeric then recur(index + 1, true) else
-          name.appendCodePoint(if initial then char.toChar.majuscule else char)
+          name.appendCodepoint(if initial then char.toChar.majuscule else char)
           recur(index + 1, false)
 
       recur(0, true)
-      name.toString.tt
+      name()
 
     val stored: Text = scalar.encoding.lay(t"Text")(typeName(_))
     val sized: Text = scalar.width.lay(stored): width => t"${stored}Of$width"

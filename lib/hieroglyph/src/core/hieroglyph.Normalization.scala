@@ -64,7 +64,7 @@ object Normalization:
 
   private lazy val tables: Tables =
     val in: ji.InputStream =
-      Optional(getClass.getResourceAsStream("/hieroglyph/UnicodeData.txt"))
+      Optional(runtimeClass(this).getResourceAsStream("/hieroglyph/UnicodeData.txt"))
       . or(remoteUnicodeData("UnicodeData.txt".tt))
       . or(panic(m"could not find hieroglyph/UnicodeData.txt on the classpath"))
 

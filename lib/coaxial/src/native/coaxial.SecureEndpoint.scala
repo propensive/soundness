@@ -109,13 +109,14 @@ object SecureEndpoint:
               if tls.verify && libssl.SSL_set1_host(ssl, host) != 1
               then throw ji.IOException("TLS: SSL_set1_host failed: "+opensslError())
 
-              val target = toCString(endpoint.host.s+":"+endpoint.port.toString)(using zone)
+              val target =
+                toCString(endpoint.host.s+":"+String.valueOf(endpoint.port).nn)(using zone)
               libcrypto.BIO_ctrl(bio, BIO_C_SET_CONNECT, 0L, target.asInstanceOf[Ptr[Byte]])
 
             // Resolve, connect and handshake in one step; with `SSL_VERIFY_PEER` set, an
             // untrusted or mismatched certificate fails here.
             if libcrypto.BIO_ctrl(bio, BIO_C_DO_STATE_MACHINE, 0L, nullPtr) <= 0 then
-              val where = endpoint.host.s+":"+endpoint.port.toString
+              val where = endpoint.host.s+":"+String.valueOf(endpoint.port).nn
               throw ji.IOException("TLS: connection to "+where+" failed: "+opensslError())
 
             bioDuplex(bio, context)

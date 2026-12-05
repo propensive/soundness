@@ -1640,7 +1640,7 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
         List
          ( parsed.getSubjectX500Principal.nn.getName.nn.tt,
            parsed.getSerialNumber.nn.toString.nn.tt,
-           parsed.getNotBefore.nn.getTime.toString.tt )
+           parsed.getNotBefore.nn.getTime.show )
       . assert(_ == List(t"CN=asn1.example.com,O=Propensive,C=GB", t"1", t"1600000000000"))
 
       test(m"The JDK reads back the subject alternative names"):

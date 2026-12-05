@@ -79,13 +79,15 @@ private case class UdpCourier(address: jn.InetAddress, port: Int, socket: jn.Dat
 private case class UdpBinding(socket: jn.DatagramSocket, datagramSize: Int)
 
 // A channel joined to a multicast group on each of `interfaces`. Sends to the group select the
-// outgoing interface on the channel, so they are serialised through the binding's monitor.
+// outgoing interface on the channel, so they are serialised through the binding's mutex.
 private case class MulticastBinding
   ( channel:      jnc.DatagramChannel,
     group:        jn.InetAddress,
     port:         Int,
     interfaces:   List[jn.NetworkInterface],
-    datagramSize: Int )
+    datagramSize: Int ):
+
+  val mutex: Mutex = Mutex()
 
 // The local interfaces behind urticose's descriptions, by index; one no longer present is
 // skipped.
@@ -332,7 +334,7 @@ package socketBackends:
 
         jn.InetSocketAddress(address, binding.port)
 
-      try binding.synchronized:
+      try binding.mutex:
         binding.interfaces.each: nic =>
           binding.channel.setOption(jn.StandardSocketOptions.IP_MULTICAST_IF, nic)
           binding.channel.send(ByteBuffer.wrap(bytes), destination(nic))
@@ -343,7 +345,7 @@ package socketBackends:
 
       val target = jn.InetSocketAddress(inetAddress(destination), port.number)
 
-      try binding.synchronized(binding.channel.send(ByteBuffer.wrap(Array.unsafeJvm(data)), target))
+      try binding.mutex(binding.channel.send(ByteBuffer.wrap(Array.unsafeJvm(data)), target))
       catch case _: ji.IOException => abort(Socket.Error(Socket.Error.Reason.Transmit))
 
     // Closing the channel drops its memberships and unblocks a pending receive.

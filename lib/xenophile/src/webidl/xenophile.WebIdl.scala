@@ -281,7 +281,7 @@ object WebIdl:
           else if char.isWhitespace then
             recur(index + 1, "", flushed)
           else
-            recur(index + 1, "", char.toString :: flushed)
+            recur(index + 1, "", String.valueOf(char).nn :: flushed)
 
       recur(0, "", SList())
 

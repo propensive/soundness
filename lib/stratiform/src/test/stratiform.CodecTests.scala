@@ -75,7 +75,7 @@ object CodecTests extends Suite("tel-codec", m"Stratiform codec tests"):
 
       if !done then Tel.Codec.Decoded.Failure(t"malformed varint")
       else if i != bytes.length then Tel.Codec.Decoded.Failure(t"trailing bytes after varint")
-      else Tel.Codec.Decoded.Value(value.toString.tt)
+      else Tel.Codec.Decoded.Value(value.show)
 
   val bindings: Tel.Codec.Bindings = name =>
     if name == t"decimal-varint" then DecimalVarint else Unset

@@ -27,7 +27,7 @@ object DerivationTutorial:
 
   object Presentation extends Derivation[Presentation]:
     given Presentation[Text] = identity(_)
-    given Presentation[Int] = _.toString.tt
+    given Presentation[Int] = _.show
 
     inline def conjunction[derivation <: Product: ProductReflection]: Presentation[derivation] =
       value =>

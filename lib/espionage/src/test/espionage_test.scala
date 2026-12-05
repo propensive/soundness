@@ -57,6 +57,7 @@ object TestClient:
 
   // What the handlers saw, for the assertions.
   val updates: scm.ArrayBuffer[Text] = scm.ArrayBuffer()
+  val mutex: Mutex = Mutex()
 
   val state: Acp.State = Acp.State()
 
@@ -67,10 +68,10 @@ object TestClient:
     updated:
       update match
         case AgentMessageChunk(TextContent(text, _)) =>
-          updates.synchronized(updates.append(t"${sessionId}:${text}"))
+          mutex(updates.append(t"${sessionId}:${text}"))
 
         case other =>
-          updates.synchronized(updates.append(t"${sessionId}:other"))
+          mutex(updates.append(t"${sessionId}:other"))
 
     permission:
       options.filter(_.kind == PermissionOptionKind.AllowOnce).head
@@ -128,8 +129,9 @@ object AgentFixture:
 
   // What the fake agent observed, for the assertions.
   val received: scm.ArrayBuffer[Text] = scm.ArrayBuffer()
+  val mutex: Mutex = Mutex()
 
-  private def record(note: Text): Unit = received.synchronized(received.append(note))
+  private def record(note: Text): Unit = mutex(received.append(note))
 
   private def result(id: Json, result: Json): Json =
     Map(t"jsonrpc" -> t"2.0".in[Json], t"id" -> id, t"result" -> result).in[Json]
@@ -170,8 +172,9 @@ object AgentFixture:
   // Runs the scripted agent over the given streams until its input is exhausted.
   def serve(input: ji.InputStream, output: ji.OutputStream): Unit =
     val print: ji.PrintStream = ji.PrintStream(output, true)
+    val printMutex: Mutex = Mutex()
 
-    def send(json: Json): Unit = print.synchronized:
+    def send(json: Json): Unit = printMutex:
       print.print(json.encode.s + "\n")
       print.flush()
 
@@ -405,14 +408,14 @@ object Tests extends Suite("acp", m"Espionage Tests"):
 
     suite(m"Dispatch"):
       test(m"session/update reaches the registered handler"):
-        TestClient.updates.synchronized(TestClient.updates.clear())
+        TestClient.mutex(TestClient.updates.clear())
 
         val message =
           t"""{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"s1",
               "update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"hi"}}}}"""
 
         TestClient.roundtrip(message.as[Json])
-        TestClient.updates.synchronized(List.from(TestClient.updates))
+        TestClient.mutex(List.from(TestClient.updates))
       . assert(_ == List(t"s1:hi"))
 
       test(m"session/request_permission answers the handler's selection"):
@@ -467,8 +470,8 @@ object Tests extends Suite("acp", m"Espionage Tests"):
 
     suite(m"Agent exchange"):
       test(m"a full prompt turn crosses the exchange"):
-        AgentFixture.received.synchronized(AgentFixture.received.clear())
-        TestClient.updates.synchronized(TestClient.updates.clear())
+        AgentFixture.mutex(AgentFixture.received.clear())
+        TestClient.mutex(TestClient.updates.clear())
 
         val toAgent: ji.PipedOutputStream = ji.PipedOutputStream()
         val agentIn: ji.PipedInputStream = ji.PipedInputStream(toAgent, 65536)
@@ -476,6 +479,7 @@ object Tests extends Suite("acp", m"Espionage Tests"):
         val clientIn: ji.PipedInputStream = ji.PipedInputStream(toClient, 65536)
 
         val log: scm.ArrayBuffer[Text] = scm.ArrayBuffer()
+        val mutex: Mutex = Mutex()
 
         supervise:
           async(AgentFixture.serve(agentIn, toClient))
@@ -484,13 +488,13 @@ object Tests extends Suite("acp", m"Espionage Tests"):
             updated:
               update match
                 case AgentMessageChunk(TextContent(text, _)) =>
-                  log.synchronized(log.append(t"chunk:$text"))
+                  mutex(log.append(t"chunk:$text"))
 
                 case update: ToolCall =>
-                  log.synchronized(log.append(t"tool:${update.title}"))
+                  mutex(log.append(t"tool:${update.title}"))
 
                 case other =>
-                  log.synchronized(log.append(t"other"))
+                  mutex(log.append(t"other"))
 
             permission:
               options.filter(_.kind == PermissionOptionKind.AllowOnce).head
@@ -498,11 +502,11 @@ object Tests extends Suite("acp", m"Espionage Tests"):
 
           . apply:
               val session = connection.newSession(t"/workspace")
-              log.synchronized(log.append(t"session:${session.sessionId}"))
+              mutex(log.append(t"session:${session.sessionId}"))
               val stop = connection.prompt(session.sessionId, t"hello agent")
-              log.synchronized(log.append(t"stop:$stop"))
+              mutex(log.append(t"stop:$stop"))
 
-        log.synchronized(List.from(log))
+        mutex(List.from(log))
       . assert:
           _ == List
                 ( t"session:sess1",
@@ -512,7 +516,7 @@ object Tests extends Suite("acp", m"Espionage Tests"):
                   t"stop:EndTurn" )
 
       test(m"the agent saw the turn as scripted"):
-        AgentFixture.received.synchronized(List.from(AgentFixture.received))
+        AgentFixture.mutex(List.from(AgentFixture.received))
       . assert:
           _ == List
                 ( t"initialize",
@@ -521,7 +525,7 @@ object Tests extends Suite("acp", m"Espionage Tests"):
                   t"answer:perm1:selected" )
 
       test(m"a cancelled turn ends with the cancelled stop reason"):
-        AgentFixture.received.synchronized(AgentFixture.received.clear())
+        AgentFixture.mutex(AgentFixture.received.clear())
 
         val toAgent: ji.PipedOutputStream = ji.PipedOutputStream()
         val agentIn: ji.PipedInputStream = ji.PipedInputStream(toAgent, 65536)
@@ -546,7 +550,7 @@ object Tests extends Suite("acp", m"Espionage Tests"):
 
               // Cancel once the agent has the prompt: the fixture answers the prompt only after
               // its post-cancellation permission request is answered `cancelled`.
-              while AgentFixture.received.synchronized(AgentFixture.received.length) < 3
+              while AgentFixture.mutex(AgentFixture.received.length) < 3
               do Thread.sleep(10)
 
               connection.cancel(session.sessionId)
@@ -556,5 +560,5 @@ object Tests extends Suite("acp", m"Espionage Tests"):
       . assert(_ == StopReason.Cancelled)
 
       test(m"the cancelled turn's permission request was answered cancelled"):
-        AgentFixture.received.synchronized(List.from(AgentFixture.received))
+        AgentFixture.mutex(List.from(AgentFixture.received))
       . assert(_.has(t"answer:perm2:cancelled"))

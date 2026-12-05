@@ -48,7 +48,7 @@ import denominative.dysasymptotics.linearSize
 object LineageTests extends Suite("tel-lineage", m"Stratiform lineage tests"):
 
   private def resource(name: String): Data =
-    val stream = getClass.getResourceAsStream(s"/stratiform/corpus/$name").nn
+    val stream = runtimeClass(this).getResourceAsStream(s"/stratiform/corpus/$name").nn
     try Array.unsafeFrozen(stream.readAllBytes().nn) finally stream.close()
 
   private def resourceText(name: String): Text =

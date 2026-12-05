@@ -32,8 +32,6 @@
                                                                                                   */
 package honeycomb
 
-import java.lang as jl
-
 import scala.collection.immutable.IndexedSeq
 import scala.collection.immutable.Seq
 import scala.collection.immutable.VectorMap
@@ -801,27 +799,27 @@ object internal:
     // unavailable through a subtype of it.
     given inspectable: [attributes <: Attributes] => attributes is Inspectable = attributes =>
       val array = storage(attributes)
-      val builder: StringBuilder = new StringBuilder("html{")
+      val builder: TextBuilder = TextBuilder().append(t"html{")
       var index = 0
 
       while index < array.length do
-        if index > 0 then builder.append(", ")
-        builder.append(array(index))
+        if index > 0 then builder.append(t", ")
+        builder.append(array(index).asInstanceOf[String].tt)
         val value = array(index + 1)
 
         if value != null then
-          builder.append("=\"")
+          builder.append(t"=\"")
           var offset = 0
 
           while offset < value.length do
-            builder.append(Inspectable.escape(value.charAt(offset)).s)
+            builder.append(Inspectable.escape(value.charAt(offset)))
             offset += 1
 
           builder.append('"')
 
         index += 2
 
-      builder.append('}').toString.tt
+      builder.append('}')()
 
     def apply(pairs: (Text, Optional[Text])*): Attributes =
       if proscenium.List.nil(pairs) then empty else
@@ -1116,15 +1114,15 @@ object internal:
 
       def showAttributes: String =
         val a = storage(attrs)
-        val sb = new jl.StringBuilder("Attributes(")
+        val sb = TextBuilder().append(t"Attributes(")
         var i = 0
 
         while i < a.length do
-          if i > 0 then sb.append(", ")
-          sb.append(a(i).asInstanceOf[String])
-          sb.append(" -> ")
+          if i > 0 then sb.append(t", ")
+          sb.append(a(i).asInstanceOf[String].tt)
+          sb.append(t" -> ")
           val v = a(i + 1)
-          sb.append(if v == null then Unset.toString else v.toString)
+          sb.append(if v == null then String.valueOf(Unset).nn.tt else v.tt)
           i += 2
 
-        sb.append(")").toString
+        sb.append(t")")().s

@@ -342,14 +342,14 @@ object Conformance:
 
   private def renderAny(value: Any): String = value match
     case null              => "null"
-    case b: Boolean        => b.toString
-    case n: Long           => n.toString
+    case b: Boolean        => String.valueOf(b).nn
+    case n: Long           => String.valueOf(n).nn
     case d: Double         =>
       // Doubles whose value is a whole integer (e.g. 450.0 from a YAML
       // float literal `450.00`) render in integer form to match the
       // canonical JSON the test fixtures produce.
-      if !d.isNaN && !d.isInfinity && d == d.toLong.toDouble then d.toLong.toString
-      else d.toString
+      if !d.isNaN && !d.isInfinity && d == d.toLong.toDouble then String.valueOf(d.toLong).nn
+      else String.valueOf(d).nn
     case s: String         => "\"" + s + "\""
 
     case nums: scala.Array[Double] @unchecked =>

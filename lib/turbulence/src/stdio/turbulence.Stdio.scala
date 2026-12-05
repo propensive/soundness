@@ -38,6 +38,7 @@ import scala.language.experimental.pureFunctions
 
 import anticipation.*
 import beneficence.*
+import rudiments.*
 import vacuous.*
 
 object Stdio:
@@ -128,6 +129,8 @@ object Stdio:
   private val original: java.util.concurrent.atomic.AtomicReference[Stdio | Null] =
     java.util.concurrent.atomic.AtomicReference(null)
 
+  private val mutex: Mutex = Mutex()
+
   private class Dispatcher(select: Stdio -> ji.PrintStream, original: ji.PrintStream)
   extends ji.OutputStream:
     private def target: ji.PrintStream = diversions.get match
@@ -147,7 +150,7 @@ object Stdio:
   // Installed afresh whenever the stream in place is not a dispatcher: anything else that sets
   // `System.out` — a host's own capture, say, which restores what it found when it is done —
   // would otherwise leave every later diversion writing to a dispatcher no longer attached.
-  private def install(): Unit = synchronized:
+  private def install(): Unit = mutex:
     val out0: ji.PrintStream = System.out.nn
     val err0: ji.PrintStream = System.err.nn
 

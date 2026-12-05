@@ -73,13 +73,13 @@ object Wardrobe:
   def costume(name: String): String = name.concat(" in ").nn.concat(stock).nn
 
 object Prompter:
-  def cue(act: Int): String = "Act ".concat(act.toString).nn
-  def interval(minutes: Int): String = minutes.toString.concat(" minutes").nn
+  def cue(act: Int): String = "Act ".concat(String.valueOf(act).nn).nn
+  def interval(minutes: Int): String = String.valueOf(minutes).nn.concat(" minutes").nn
 
 final class Ducats(val amount: Int) extends scala.AnyVal:
   def plus(that: Ducats): Ducats = Ducats(amount + that.amount)
   def minus(that: Ducats): Ducats = Ducats(amount - that.amount)
-  override def toString: String = amount.toString.concat(" ducats").nn
+  override def toString: String = String.valueOf(amount).nn.concat(" ducats").nn
 
 enum Humour:
   case Sanguine, Choleric, Melancholic, Phlegmatic
@@ -238,15 +238,16 @@ object Globe extends Runnable:
     players.foreach { player => say(player.speak) }
     say(Prompter.cue(3))
     say(Ducats(30).plus(Ducats(12)).toString)
-    say(Humour.values.length.toString)
-    say(Humour.Choleric.warm.toString)
+    say(String.valueOf(Humour.values.length).nn)
+    say(String.valueOf(Humour.Choleric.warm).nn)
     say(Humour.valueOf("Melancholic").toString)
     say(Cue(3, 1).next.toString)
-    say((Cue(3, 1) == Cue(3, 1)).toString)
-    say(words(Dialogue(Speech("to be"), Dialogue(Speech("or not"), Speech("to be")))).toString)
+    say(String.valueOf((Cue(3, 1) == Cue(3, 1))).nn)
+    val dialogue = Dialogue(Speech("to be"), Dialogue(Speech("or not"), Speech("to be")))
+    say(String.valueOf(words(dialogue)).nn)
 
     8 match
-      case Even(half) => say("half ".concat(half.toString).nn)
+      case Even(half) => say("half ".concat(String.valueOf(half).nn).nn)
       case _          => say("odd")
 
     val critic: Critic = play => play.concat(" is a hit").nn
@@ -254,13 +255,13 @@ object Globe extends Runnable:
     val fool: { def jest(times: Int): String } = Fool()
     say(fool.jest(2))
     say(Stage.Curtain("red").draw)
-    say(Playhouse.Box(4).price.toString)
-    say(Stage.Trapdoor.depth.toString)
+    say(String.valueOf(Playhouse.Box(4).price).nn)
+    say(String.valueOf(Stage.Trapdoor.depth).nn)
     say(Troupe().patron)
-    say(twice(21).toString)
-    say(seats(500)().toString)
+    say(String.valueOf(twice(21)).nn)
+    say(String.valueOf(seats(500)()).nn)
     import Chorus.*
-    say(lines.toString)
+    say(String.valueOf(lines).nn)
     say(announce)
     val rhymed: Rhymed = syllable => syllable%2
     say(rhymed.scan)
@@ -272,12 +273,12 @@ object Globe extends Runnable:
     say(classOf[Mask].getDeclaredConstructor().nn.newInstance().nn.toString)
     say(java.util.EnumSet.of(Season.Winter, Season.Summer).nn.toString)
     val tally: { def +(more: Int): Int } = Tally(1)
-    say((tally + 1).toString)
+    say(String.valueOf((tally + 1)).nn)
     say(call(null))
-    say(Tiring().fits("doublet").toString)
-    say(Bell.toll(11).toString)
+    say(String.valueOf(Tiring().fits("doublet")).nn)
+    say(String.valueOf(Bell.toll(11)).nn)
     say(Door.greet(Guest()))
-    say(Steward.reckon.toString)
+    say(String.valueOf(Steward.reckon).nn)
     val bytes: java.io.ByteArrayOutputStream = java.io.ByteArrayOutputStream()
     val output: java.io.ObjectOutputStream = java.io.ObjectOutputStream(bytes)
     output.writeObject(Humour.Phlegmatic)
@@ -290,7 +291,7 @@ object Globe extends Runnable:
     val input: java.io.ObjectInputStream =
       java.io.ObjectInputStream(java.io.ByteArrayInputStream(bytes.toByteArray))
 
-    say((input.readObject().nn eq Humour.Phlegmatic).toString)
+    say(String.valueOf((input.readObject().nn eq Humour.Phlegmatic)).nn)
     say(input.readObject().nn.toString)
     say(input.readObject().nn.asInstanceOf[Letter].opened)
     transcript.toString

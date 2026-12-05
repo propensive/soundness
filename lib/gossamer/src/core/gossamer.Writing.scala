@@ -58,13 +58,13 @@ object Writing:
   // distinguishes one `Writing` from another and the reason for looking at one.
   given inspectable: [writing <: Writing] => writing is Inspectable = writing =>
     val string = writing.text.s
-    val builder: StringBuilder = new StringBuilder("w\"")
+    val builder: TextBuilder = TextBuilder().append("w\"".tt)
 
     writing.boundaries.adjacent: (start, limit) =>
       if start > 0 then builder.append('·')
-      builder.append(string.substring(start, limit).nn)
+      builder.append(string.tt, start, limit)
 
-    builder.append('"').toString.tt
+    builder.append('"')()
 
   given concatenable: Writing is Concatenable:
     type Result = Writing
@@ -94,19 +94,19 @@ object Writing:
     def show[value](value: value)(using show: Show[value]): Writing = Writing(show.text(value))
     def apply(text: Text): Writing = Writing(text)
     def single(operand: Grapheme): Writing = Writing(operand.text)
-    def fromChar(char: Char): Grapheme = Grapheme(char.toString)
+    def fromChar(char: Char): Grapheme = Grapheme(String.valueOf(char).nn)
     def length(writing: Writing): Int = writing.boundaries.length - 1
     def size(writing: Writing): Int = writing.boundaries.length - 1
     def text(writing: Writing): Text = writing.text
 
     def map(writing: Writing)(lambda: Grapheme => Grapheme): Writing =
-      val builder = jl.StringBuilder()
+      val builder = TextBuilder()
 
       writing.boundaries.adjacent: (start, limit) =>
         val piece = writing.text.s.substring(start, limit).nn
-        builder.append(lambda(Grapheme(piece)).text.s)
+        builder.append(lambda(Grapheme(piece)).text)
 
-      Writing(builder.toString.nn.tt)
+      Writing(builder())
 
     def empty: Writing = Writing.empty
     def concat(left: Writing, right: Writing): Writing = Writing(Text(left.text.s+right.text.s))

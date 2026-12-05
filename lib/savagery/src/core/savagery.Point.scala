@@ -44,7 +44,8 @@ import symbolism.*
 object Point:
   def apply(x: Float, y: Float): Point = Point(Vector((x, y)))
 
-  given showable: Point is Showable = point => t"${point.x.toString} ${point.y.toString}"
+  given showable: Point is Showable =
+    point => t"${String.valueOf(point.x).nn} ${String.valueOf(point.y).nn}"
 
   // The `Showable` is the SVG path-data form, where a point is a bare pair of numbers; inspection
   // names the type and labels the coordinates, so a `Point` cannot be mistaken for a `Delta`.

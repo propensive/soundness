@@ -242,7 +242,9 @@ object TestsIndex:
       else ""
 
     def line(tree: tpd.Tree): String =
-      if tree.span.exists then (unit.source.offsetToLine(tree.span.start) + 1).toString else "0"
+      if tree.span.exists
+      then String.valueOf((unit.source.offsetToLine(tree.span.start) + 1)).nn
+      else "0"
 
     def emit(fields: String*): Unit = lines += fields.mkString("\t")
 
@@ -361,9 +363,9 @@ object TestsIndex:
       pairs.collectFirst:
         case (parameter, argument) if message.exists && parameter.info.derivesFrom(message) =>
           literal("m", source(written(argument))).map { text => unwrap(decode(text)) }
-          . getOrElse(hole.toString)
+          . getOrElse(String.valueOf(hole).nn)
 
-      . getOrElse(hole.toString)
+      . getOrElse(String.valueOf(hole).nn)
 
     def monikerOf(pairs: List[(Symbol, tpd.Tree)]): String =
       pairs.collectFirst:
@@ -425,10 +427,10 @@ object TestsIndex:
               template.parents.collectFirst:
                 case parent: tpd.Apply if parent.symbol.maybeOwner == suite => nameOf(pairs(parent))
 
-              . getOrElse(hole.toString)
+              . getOrElse(String.valueOf(hole).nn)
 
             case _ =>
-              hole.toString
+              String.valueOf(hole).nn
 
           stated.foreach: id =>
             if !Admissible.matches(id) then

@@ -362,13 +362,13 @@ object Cose:
         case DetachedPayloadRequired         => m"the COSE message has a detached payload"
 
         case UnknownTag(tag) =>
-          m"the CBOR tag ${tag.toString} is not a COSE message tag"
+          m"the CBOR tag $tag is not a COSE message tag"
 
         case UnsupportedAlgorithm(id) =>
-          m"the COSE algorithm identifier ${id.toString} is not supported"
+          m"the COSE algorithm identifier $id is not supported"
 
         case AlgorithmMismatch(want, got) =>
-          m"expected COSE algorithm ${want.toString} but found ${got.toString}"
+          m"expected COSE algorithm $want but found $got"
 
     enum Reason(val number: Int) extends Clarification:
       case MalformedStructure                              extends Reason(1)

@@ -178,10 +178,10 @@ object internal:
       // bytes are shown as the characters they encode, escaped as a text literal's characters
       // are escaped, and marked `ascii"…"`, which is close to the source form.
       given inspectable: [ascii <: Ascii] => ascii is Inspectable = ascii =>
-        val builder: StringBuilder = new StringBuilder("ascii\"")
-        showable.text(ascii).each: char => builder.append(Inspectable.escape(char, true).s)
+        val builder: TextBuilder = TextBuilder().append("ascii\"".tt)
+        showable.text(ascii).each: char => builder.append(Inspectable.escape(char, true))
 
-        builder.append('"').toString.tt
+        builder.append('"')()
 
       given concatenable: Ascii is Concatenable:
         type Result = Ascii
