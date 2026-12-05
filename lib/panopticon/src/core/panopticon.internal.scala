@@ -34,7 +34,7 @@ package panopticon
 
 import scala.collection.immutable.Seq
 import scala.collection.immutable.{List, Nil, ::}
-import scala.quoted.{Type, *}
+import scala.quoted.{Expr, Quotes}
 
 import anticipation.*
 import denominative.*
@@ -44,144 +44,143 @@ import prepositional.*
 import rudiments.*
 import vacuous.*
 
+// The lists of this file's own model — steps, branches and what they resolve to — are the
+// stdlib's, taken apart by position and by `::`; a list which Gigantism gives or takes is
+// native, and is converted where the two meet.
 object internal:
-  def lens[self: Type, origin <: Product: Type]: Macro[self is Lens from origin] =
-    import quotes.reflect.*
+  def lens[self: Lucid, origin <: Product: Lucid](using Quotes)
+  :   Term of (? <: (self is Lens from origin)) =
 
-    val name: String = TypeRepr.of[self].literal[String].or:
-      halt(m"cannot derive non-String field names")
+    val name: String = Type[self] match
+      case Type.Constant(name: String) => name
+      case _                           => halt(m"cannot derive non-String field names")
 
-    val symbol = TypeRepr.of[origin].typeSymbol
+    val symbol = Type[origin].classSymbol.or(halt(m"${Type[origin].short} is not a class"))
 
-    val field = symbol.caseFields.find(_.name == name).getOrElse(missing(symbol, name.tt))
+    val field =
+      proscenium.List.iterator(symbol.fields).find(_.name.s == name)
+      . getOrElse(missing(symbol, name.tt))
 
-    val make = symbol.companionModule.methodMember("apply").head
+    val companion = symbol.companion.or(halt(m"${symbol.name} has no companion object"))
+    val make = companion.method("apply".tt).or(halt(m"${symbol.name} has no apply method"))
 
-    field.info.asType.absolve match
+    field.info.absolve match
       case '[target] =>
         ' {
             Lens[self, origin, target]
-              ( value => ${'value.asTerm.select(field).asExprOf[target]},
+              ( value => ${'value.term.select(field).narrow[target]},
                 (origin, value) =>
                   $ {
-                      val params = symbol.caseFields.map: field =>
-                        if field.name == name then 'value.asTerm else 'origin.asTerm.select(field)
+                      val arguments = symbol.fields.map[Term]: field =>
+                        if field.name.s == name then 'value.term else 'origin.term.select(field)
 
-                      Ref(symbol.companionModule).select(make).appliedToArgs(params)
-                      . asExprOf[origin]
+                      Term.Apply(companion.ref.select(make), arguments*).narrow[origin]
                     } )
           }
 
 
-  private def missing(using Quotes)(symbol: quotes.reflect.Symbol, field: Text): Nothing =
-    val fields: Text = symbol.caseFields.map(_.name).mkString(", ").tt
-    halt(m"${symbol.name.tt} has no field $field; its fields are $fields")
+  private def missing(symbol: Symbol.Class, field: Text)(using Quotes): Nothing =
+    val fields: Text = proscenium.List.iterator(symbol.fields).map(_.name.s).mkString(", ").tt
+    halt(m"${symbol.name} has no field $field; its fields are $fields")
 
   // A type written `optic.Target`, the type an earlier step of a lens reaches, as the type which
   // that optic says it is.
-  private def reached(using Quotes)(repr: quotes.reflect.TypeRepr): quotes.reflect.TypeRepr =
-    import quotes.reflect.*
+  private def reached(tpe: Type)(using Quotes): Type =
+    def member(tpe: Type): Optional[Type] = tpe.dealias match
+      case Type.Refinement(parent, name, target) =>
+        if name.s == "Target" then target else member(parent)
 
-    def member(repr: TypeRepr): Option[TypeRepr] = repr.dealias match
-      case Refinement(_, "Target", TypeBounds(_, upper)) => Some(upper)
-      case Refinement(_, "Target", info)                 => Some(info)
-      case Refinement(parent, _, _)                      => member(parent)
-      case AndType(left, right)                          => member(left).orElse(member(right))
-      case _                                             => None
+      case Type.Intersection(left, right) =>
+        val found = member(left)
+        if found.absent then member(right) else found
 
-    repr.dealias match
-      case reference@TypeRef(prefix, "Target") if reference.typeSymbol.isAbstractType =>
-        member(prefix.widen).getOrElse(repr)
+      case _ =>
+        Unset
+
+    tpe.dealias match
+      case reference @ Type.Ref(name) if name.s == "Target" => reference.symbol match
+        case Symbol.Abstract(_) => reference.prefix.let { prefix => member(prefix.widen) }.or(tpe)
+        case _                  => reference
 
       case other =>
         other
 
-  private def named(using Quotes)(repr: quotes.reflect.TypeRepr): Text =
-    import quotes.reflect.*
-    repr.widen.uninferred.show(using Printer.TypeReprShortCode).tt
+  private def named(tpe: Type)(using Quotes): Text = tpe.widen.short
 
   // Why there is no lens onto the field `name` of an `origin`. It always aborts: `Optic.absent`
   // is never the lens which is found, only the account of there being none.
-  def absent[name: Type, origin: Type]: Macro[name is Optic from origin] =
-    import quotes.reflect.*
+  def absent[name: Lucid, origin: Lucid](using Quotes): Term of (name is Optic from origin) =
+    val field: Text = Type[name] match
+      case Type.Constant(field: String) => field.tt
+      case _                            => "?".tt
 
-    val field: Text = TypeRepr.of[name].literal[String].let(_.tt).or("?".tt)
-    val origin = reached(TypeRepr.of[origin]).widen.dealias
-    val symbol = origin.typeSymbol
-    val owner: Text = symbol.name.tt
+    val origin = reached(Type[origin]).widen.dealias
+    val symbol = origin.symbol
+    val owner: Text = symbol.lay("?".tt)(_.name)
 
     // The type by itself, without whatever a literal's type says more of it.
-    val plain = symbol.typeRef
+    val plain: Type = symbol.let(_.reference).or(origin)
 
-    def lens(origin: TypeRepr): Boolean =
-      val nameType = TypeRepr.of[name]
+    def lens(origin: Type): Boolean =
+      val self = Type.Refinement(Type[Lens], "Self".tt, Type[name])
+      Term.summon(Type.Refinement(self, "Origin".tt, origin)).present
 
-      val sought =
-        Refinement
-          ( Refinement(TypeRepr.of[Lens], "Self", TypeBounds(nameType, nameType)),
-            "Origin", TypeBounds(origin, origin) )
+    symbol match
+      case Symbol.Class(symbol) if symbol.caseClass && !proscenium.List.nil(symbol.fields) =>
+        missing(symbol, field)
 
-      Implicits.search(sought) match
-        case _: ImplicitSearchSuccess => true
-        case _                        => false
-
-    if symbol.flags.is(Flags.Case) && !symbol.caseFields.isEmpty then missing(symbol, field)
-    else
-      val permitted =
-        plain.asType.absolve match
+      case _ =>
+        val permitted = plain.absolve match
           case '[type plain; plain] =>
-            Expr.summon[plain is Dynamical].isDefined || Expr.summon[Any is Dynamical].isDefined
+            Term.summon[plain is Dynamical].present || Term.summon[Any is Dynamical].present
 
-      if !permitted then
-        halt:
-          m"""
-            the field $field of a value of type $owner can be reached only where dynamic access to
-            $owner is permitted: import dynamicAccess.dynamic$owner, or write the expression in a
-            dynamically[$owner] block
-          """
-      else if !(origin =:= plain) && lens(plain) then
-        halt:
-          m"""
-            a value of type $owner has a lens onto a field $field, but this value has a narrower
-            type, as a literal has; give it the type $owner, as `val value: $owner = …`
-          """
-      else
-        halt(m"there is no lens onto a field $field of a value of type $owner")
+        if !permitted then
+          halt:
+            m"""
+              the field $field of a value of type $owner can be reached only where dynamic access to
+              $owner is permitted: import dynamicAccess.dynamic$owner, or write the expression in a
+              dynamically[$owner] block
+            """
+        else if !(origin =:= plain) && lens(plain) then
+          halt:
+            m"""
+              a value of type $owner has a lens onto a field $field, but this value has a narrower
+              type, as a literal has; give it the type $owner, as `val value: $owner = …`
+            """
+        else
+          halt(m"there is no lens onto a field $field of a value of type $owner")
 
 
   // Why a value of type `origin` cannot be reached into with a `self`. It always aborts.
-  def untraversable[self: Type, origin: Type]: Macro[self is Optical from origin] =
-    import quotes.reflect.*
+  def untraversable[self: Lucid, origin: Lucid](using Quotes)
+  :   Term of (self is Optical from origin) =
 
-    val traversal: Text = named(TypeRepr.of[self]).s.stripSuffix(".type").nn.tt
-    val origin = named(reached(TypeRepr.of[origin]))
+    val traversal: Text = named(Type[self]).s.stripSuffix(".type").nn.tt
+    val origin = named(reached(Type[origin]))
     halt(m"a value of type $origin cannot be reached into with $traversal")
 
 
   // Why a value of type `value` cannot be assigned where a `target` is wanted. It always aborts.
-  def mismatch[value: Type, target: Type]: Macro[value is Coercible to target] =
-    refuse(quotes.reflect.TypeRepr.of[value], reached(quotes.reflect.TypeRepr.of[target]))
+  def mismatch[value: Lucid, target: Lucid](using Quotes): Term of (value is Coercible to target) =
+    refuse(Type[value], reached(Type[target]))
 
-  private def refuse(using Quotes)(source: quotes.reflect.TypeRepr, target: quotes.reflect.TypeRepr)
-  :   Nothing =
-
+  private def refuse(source: Type, target: Type)(using Quotes): Nothing =
     halt:
       m"a value of type ${named(source)} was assigned where a value of type ${named(target)} is wanted"
 
 
-  def fuse[value: Type]
-    ( valueExpr:   Expr[value],
+  // The lambdas are functions, whose types capture, so they arrive as an `Expr`.
+  def fuse[value: Lucid]
+    ( valueExpr:   Term of value,
       lambdasExpr: Expr[Seq[(Optic from value onto value) => value => value]] )
     ( using Quotes )
-  :   Expr[value] =
-
-    import quotes.reflect.*
+  :   Term of value =
 
     // Fold the optic-application lambdas inline (rather than calling a capture-polymorphic helper):
     // a `[C^]` helper would put a `CapSet` type into this quoted tree, which `pickleQuotes` cannot
     // pickle. Inlined at the concrete expansion site the lambdas' captures are concrete, so no
     // reach capability leaks.
-    def fallback: Expr[value] =
+    def fallback: Term of value =
       ' {
           $lambdasExpr.foldLeft($valueExpr): (accumulator, lambda) =>
             lambda(panopticon.Optic.identity[value])(accumulator)
@@ -189,135 +188,139 @@ object internal:
 
     sealed trait Step
     case class FieldStep(name: String) extends Step
-    case class TraversalStep(operand: Term, operandTpe: TypeRepr) extends Step
+    case class TraversalStep(operand: Term, operandTpe: Type) extends Step
 
-    def strip(t: Term): Term = t match
-      case Inlined(_, Nil, inner) => strip(inner)
-      case Block(Nil, expr)       => strip(expr)
-      case Typed(expr, _)         => strip(expr)
-      case other                  => other
+    def strip(term: Term): Term = term match
+      case Term.Inlined(bindings, inner) if proscenium.List.nil(bindings)  => strip(inner)
+      case Term.Block(statements, inner) if proscenium.List.nil(statements) => strip(inner)
+      case Term.Typed(inner, _)                                            => strip(inner)
+      case other                                                           => other
 
-    def isSingleton(tpe: TypeRepr): Boolean = tpe.widen != tpe
+    // The application of a function which is held as a term to its arguments.
+    def applied(function: Term, arguments: Term*): Term =
+      Term.Apply(function.select("apply".tt), arguments*)
 
-    def matchSelectDynamic(t: Term): Option[(Term, String)] = t match
-      case Apply(Apply(Select(recv, "selectDynamic"), List(Literal(StringConstant(name)))), _) =>
-        Some((recv, name))
+    def matchSelectDynamic(term: Term): Option[(Term, String)] = term match
+      case Term.Apply
+            ( Term.Apply(Term.Select(receiver, method), Term.Literal(name: String)), _* )
+      if method.s == "selectDynamic" =>
+        Some((receiver, name))
 
-      case Apply(Select(receiver, "selectDynamic"), List(Literal(StringConstant(name)))) =>
+      case Term.Apply(Term.Select(receiver, method), Term.Literal(name: String))
+      if method.s == "selectDynamic" =>
         Some((receiver, name))
 
       case _ => None
 
-    def matchUpdateDynamic(t: Term): Option[(Term, String, Term)] = t match
-      case Apply(
-              Apply(Apply(Select(receiver, "updateDynamic"),
-                          List(Literal(StringConstant(name)))), _),
-              List(value)) =>
+    def matchUpdateDynamic(term: Term): Option[(Term, String, Term)] = term match
+      case Term.Apply
+            ( Term.Apply
+               ( Term.Apply(Term.Select(receiver, method), Term.Literal(name: String)), _* ),
+              value )
+      if method.s == "updateDynamic" =>
         Some((receiver, name, value))
 
-      case Apply(
-              Apply(Select(receiver, "updateDynamic"), List(Literal(StringConstant(name)))),
-              List(value)) =>
+      case Term.Apply
+            ( Term.Apply(Term.Select(receiver, method), Term.Literal(name: String)), value )
+      if method.s == "updateDynamic" =>
         Some((receiver, name, value))
 
       case _ => None
 
-    def stripApplyLayers(t: Term): (Term, List[List[Term]]) =
-      var cur: Term = t
-      val termArgss = scala.collection.mutable.ListBuffer.empty[List[Term]]
+    def stripApplyLayers(term: Term): (Term, List[List[Term]]) =
+      var current: Term = term
+      val clauses = scala.collection.mutable.ListBuffer.empty[List[Term]]
       var done = false
 
       while !done do
-        cur match
-          case Apply(inner, args)  => termArgss.prepend(args); cur = inner
-          case TypeApply(inner, _) => cur = inner
-          case _                   => done = true
+        current match
+          case Term.Apply(inner, arguments*) => clauses.prepend(arguments.toList); current = inner
+          case Term.TypeApply(inner, _*)     => current = inner
+          case _                             => done = true
 
-      (cur, termArgss.toList)
+      (current, clauses.toList)
 
-    def matchApplyDynamic(t: Term): Option[(Term, String, Term)] =
-      val (core, termArgss) = stripApplyLayers(t)
+    def matchApplyDynamic(term: Term): Option[(Term, String, Term)] =
+      val (core, clauses) = stripApplyLayers(term)
 
       core match
-        case Select(receiver, "applyDynamic") if termArgss.length >= 3 =>
-          (termArgss(0), termArgss(2)) match
-            case (List(Literal(StringConstant(name))), List(traversalArg)) =>
-              Some((receiver, name, traversalArg))
+        case Term.Select(receiver, method) if method.s == "applyDynamic" && clauses.length >= 3 =>
+          (clauses(0), clauses(2)) match
+            case (List(Term.Literal(name: String)), List(traversal)) =>
+              Some((receiver, name, traversal))
 
             case _ => None
 
         case _ => None
 
-    def matchUpdate(t: Term): Option[(Term, Term, Term)] =
-      val (core, termArgss) = stripApplyLayers(t)
+    def matchUpdate(term: Term): Option[(Term, Term, Term)] =
+      val (core, clauses) = stripApplyLayers(term)
 
       core match
-        case Select(receiver, "update") if termArgss.nonEmpty =>
-          termArgss.head match
-            case List(traversalArg, valueArg) => Some((receiver, traversalArg, valueArg))
-            case _                            => None
+        case Term.Select(receiver, method) if method.s == "update" && clauses.nonEmpty =>
+          clauses.head match
+            case List(traversal, value) => Some((receiver, traversal, value))
+            case _                      => None
 
         case _ => None
 
-    def matchOpticApply(t: Term): Option[(Term, Term)] =
-      val (core, termArgss) = stripApplyLayers(t)
+    def matchOpticApply(term: Term): Option[(Term, Term)] =
+      val (core, clauses) = stripApplyLayers(term)
 
       core match
-        case Select(receiver, "apply") if termArgss.nonEmpty =>
-          termArgss.head match
-            case List(traversalArg) => Some((receiver, traversalArg))
-            case _                  => None
+        case Term.Select(receiver, method) if method.s == "apply" && clauses.nonEmpty =>
+          clauses.head match
+            case List(traversal) => Some((receiver, traversal))
+            case _               => None
 
         case _ => None
 
-    def gatherSteps(body: Term, paramSym: Symbol): Option[List[Step]] =
-      val s = strip(body)
+    def gatherSteps(body: Term, parameter: Symbol): Option[List[Step]] =
+      val stripped = strip(body)
 
-      s match
-        case Ident(_) if s.symbol == paramSym => Some(Nil)
+      stripped match
+        case Term.Ident(_) if stripped.symbol.lay(false)(_ == parameter) => Some(Nil)
 
-        case _ => matchSelectDynamic(s) match
+        case _ => matchSelectDynamic(stripped) match
           case Some((receiver, name)) =>
-            gatherSteps(receiver, paramSym).map(_ :+ FieldStep(name))
+            gatherSteps(receiver, parameter).map(_ :+ FieldStep(name))
 
-          case None => matchApplyDynamic(s) match
-            case Some((receiver, name, opTerm)) if isSingleton(opTerm.tpe) =>
-              gatherSteps(receiver, paramSym).map: steps =>
-                steps :+ FieldStep(name) :+ TraversalStep(opTerm, opTerm.tpe)
+          case None => matchApplyDynamic(stripped) match
+            case Some((receiver, name, operand)) if operand.tpe.singleton =>
+              gatherSteps(receiver, parameter).map: steps =>
+                steps :+ FieldStep(name) :+ TraversalStep(operand, operand.tpe)
 
             case Some(_) =>
               None
 
             case None =>
-              matchOpticApply(s) match
-                case Some((receiver, opTerm)) if isSingleton(opTerm.tpe) =>
-                  gatherSteps(receiver, paramSym).map: steps =>
-                    steps :+ TraversalStep(opTerm, opTerm.tpe)
+              matchOpticApply(stripped) match
+                case Some((receiver, operand)) if operand.tpe.singleton =>
+                  gatherSteps(receiver, parameter).map: steps =>
+                    steps :+ TraversalStep(operand, operand.tpe)
 
                 case Some(_) => None
                 case None    => None
 
-    def parseChain(body: Term, paramSym: Symbol): Option[(List[Step], Term, Boolean)] =
+    def parseChain(body: Term, parameter: Symbol): Option[(List[Step], Term, Boolean)] =
       matchUpdateDynamic(body) match
         case Some((receiver, name, leaf)) =>
-          gatherSteps(receiver, paramSym).map: prefix => (prefix :+ FieldStep(name), leaf, true)
+          gatherSteps(receiver, parameter).map: prefix => (prefix :+ FieldStep(name), leaf, true)
 
         case None => matchUpdate(body) match
-          case Some((receiver, opTerm, leaf)) if isSingleton(opTerm.tpe) =>
-            gatherSteps(receiver, paramSym).map: prefix =>
-              (prefix :+ TraversalStep(opTerm, opTerm.tpe), leaf, false)
+          case Some((receiver, operand, leaf)) if operand.tpe.singleton =>
+            gatherSteps(receiver, parameter).map: prefix =>
+              (prefix :+ TraversalStep(operand, operand.tpe), leaf, false)
 
           case Some(_) => None
           case None    => None
 
-    def parseLambda(lam: Expr[Any]): Option[(List[Step], Term, Boolean)] =
-      strip(lam.asTerm) match
-        case Block(List(DefDef(_, paramss, _, Some(body))), _) =>
-          paramss.head match
-            case TermParamClause(List(p)) => parseChain(strip(body), p.symbol)
-            case _                        => None
+    def parseLambda(lambda: Term): Option[(List[Step], Term, Boolean)] = strip(lambda) match
+      case Term.Lambda(parameters, body) => proscenium.List.iterator(parameters).toList match
+        case List(parameter) => parseChain(strip(body), parameter)
+        case _               => None
 
-        case _ => None
+      case _ => None
 
     sealed trait Branch
     case class StepB(step: Step, children: List[Branch]) extends Branch
@@ -325,10 +328,10 @@ object internal:
 
     sealed trait Resolved
 
-    case class FieldR(name: String, lens: Term, target: TypeRepr, children: List[Resolved])
+    case class FieldR(name: String, lens: Term, target: Type, children: List[Resolved])
       extends Resolved
 
-    case class TravR(operand: Term, optical: Term, target: TypeRepr, children: List[Resolved])
+    case class TravR(operand: Term, optical: Term, target: Type, children: List[Resolved])
       extends Resolved
 
     case class LeafR(leaf: Term, isCtxFn: Boolean) extends Resolved
@@ -351,255 +354,190 @@ object internal:
         case (b, rest) =>
           b :: rest
 
-    def summonLens(name: String, originTpe: TypeRepr): Option[Term] =
-      val nameTpe = ConstantType(StringConstant(name))
+    def summonLens(name: String, origin: Type): Option[Term] =
+      val self = Type.Refinement(Type[Lens], "Self".tt, Type.Constant(name))
+      Term.summon(Type.Refinement(self, "Origin".tt, origin)).option
 
-      val refined =
-        Refinement
-          ( Refinement(TypeRepr.of[Lens], "Self", TypeBounds(nameTpe, nameTpe)),
-            "Origin", TypeBounds(originTpe, originTpe) )
+    def extractTarget(lens: Term): Option[Type] =
+      def walk(tpe: Type): Option[Type] = tpe.dealias match
+        case Type.Refinement(parent, name, target) =>
+          if name.s == "Target" then Some(target) else walk(parent)
 
-      refined.asType.absolve match
-        case '[lens] => Expr.summon[lens].map(_.asTerm)
+        case _ =>
+          None
 
-    def extractTarget(lensTerm: Term): Option[TypeRepr] =
-      def unbounds(info: TypeRepr): TypeRepr = info match
-        case TypeBounds(_, hi) => hi
-        case other             => other
+      walk(lens.tpe)
 
-      def walk(t: TypeRepr): Option[TypeRepr] = t.dealias match
-        case Refinement(_, "Target", info) => Some(unbounds(info))
-        case Refinement(parent, _, _)      => walk(parent)
-        case _                             => None
+    def summonOptical(operand: Type, origin: Type): Option[Term] =
+      val self = Type.Refinement(Type[Optical], "Self".tt, Type.Bounds(operand, Type[Any]))
+      Term.summon(Type.Refinement(self, "Origin".tt, origin)).option
 
-      walk(lensTerm.tpe)
-
-    def summonOptical(operandTpe: TypeRepr, originTpe: TypeRepr): Option[Term] =
-      val refined =
-        Refinement
-          ( Refinement
-             ( TypeRepr.of[Optical], "Self",
-               TypeBounds(operandTpe, TypeRepr.of[Any]) ),
-            "Origin", TypeBounds(originTpe, originTpe) )
-
-      refined.asType.absolve match
-        case '[opT] => Expr.summon[opT].map(_.asTerm)
-
-    def resolveAll(branches: List[Branch], originTpe: TypeRepr): Option[List[Resolved]] =
+    def resolveAll(branches: List[Branch], origin: Type): Option[List[Resolved]] =
       val opts: List[Option[Resolved]] = branches.map:
         case LeafB(leaf, isCtxFn) => Some(LeafR(leaf, isCtxFn))
 
         case StepB(FieldStep(name), children) =>
-          summonLens(name, originTpe).flatMap: lensTerm =>
-            extractTarget(lensTerm).flatMap: targetType =>
-              resolveAll(children, targetType).map: resolvedChildren =>
-                FieldR(name, lensTerm, targetType, resolvedChildren)
+          summonLens(name, origin).flatMap: lens =>
+            extractTarget(lens).flatMap: target =>
+              resolveAll(children, target).map: resolved =>
+                FieldR(name, lens, target, resolved)
 
         case StepB(TraversalStep(operand, _), children) =>
-          summonOptical(operand.tpe, originTpe).flatMap: opticalTerm =>
-            extractTarget(opticalTerm).flatMap: targetType =>
-              resolveAll(children, targetType).map: resolvedChildren =>
-                TravR(operand, opticalTerm, targetType, resolvedChildren)
+          summonOptical(operand.tpe, origin).flatMap: optical =>
+            extractTarget(optical).flatMap: target =>
+              resolveAll(children, target).map: resolved =>
+                TravR(operand, optical, target, resolved)
 
       if opts.forall(_.isDefined) then Some(opts.flatten) else None
 
-    def coerce[T: Type](sourceTerm: Term): Expr[T] =
-      val sourceTpe = sourceTerm.tpe.widen
+    def coerce[subject: Lucid](term: Term): Term of subject =
+      val sourceType = term.tpe.widen
 
-      if sourceTpe <:< TypeRepr.of[T] then sourceTerm.asExprOf[T]
-      else sourceTpe.asType.absolve match
+      if sourceType <:< Type[subject] then term.narrow[subject]
+      else sourceType.absolve match
         case '[source] =>
-          val sourceExpr = sourceTerm.asExprOf[source]
+          val source = term.narrow[source]
 
-          Expr.summon[source is Coercible to T] match
-            case Some(coercible) => '{$coercible.coerce($sourceExpr)}
-            case None            => refuse(sourceTpe, TypeRepr.of[T])
+          val coercible =
+            Term.summon[source is Coercible to subject].or(refuse(sourceType, Type[subject]))
 
-    def applyLeaf[T: Type](acc: Expr[T], leafTerm: Term, isCtxFn: Boolean): Expr[T] =
+          '{$coercible.coerce($source)}
+
+    def applyLeaf[subject: Lucid](accumulated: Term of subject, leaf: Term, isCtxFn: Boolean)
+    :   Term of subject =
+
       if isCtxFn then
-        val sourceTpe = leafTerm.tpe match
-          case AppliedType(_, List(_, result)) => result
-          case other                           => other
-
-        sourceTpe.asType.absolve match
-          case '[source] =>
-            val fn = leafTerm.asExprOf[(T `aka` "prior") ?=> source]
-            coerce[T]('{$fn(using $acc.aka["prior"])}.asTerm)
+        val prior: Term = '{$accumulated.aka["prior"]}
+        coerce[subject](applied(leaf, prior))
       else
-        coerce[T](leafTerm)
+        coerce[subject](leaf)
 
-    def emit[T: Type](origin: Expr[T], branches: List[Resolved]): Expr[T] =
+    def emit[subject: Lucid](origin: Term of subject, branches: List[Resolved])
+    :   Term of subject =
+
       if branches.isEmpty then origin else
-        var acc: Term = origin.asTerm
-        val defs = scala.collection.mutable.ListBuffer.empty[Statement]
+        var accumulated: Term of subject = origin
+        val definitions = scala.collection.mutable.ListBuffer.empty[Statement]
         val last = branches.length - 1
 
-        branches.zipWithIndex.foreach: (branch, idx) =>
-          val nextExpr: Expr[T] = branch match
+        branches.zipWithIndex.foreach: (branch, index) =>
+          val next: Term of subject = branch match
             case LeafR(leaf, isCtxFn) =>
-              applyLeaf[T](acc.asExprOf[T], leaf, isCtxFn)
+              applyLeaf[subject](accumulated, leaf, isCtxFn)
 
             case FieldR(name, lens, target, children) =>
-              emitFieldUpdate[T](acc.asExprOf[T], name, lens, target, children)
+              emitFieldUpdate[subject](accumulated, name, lens, target, children)
 
             case TravR(operand, optical, target, children) =>
-              emitTraversalUpdate[T](acc.asExprOf[T], operand, optical, target, children)
+              emitTraversalUpdate[subject](accumulated, operand, optical, target, children)
 
-          if idx < last then
-            val symbol =
-              Symbol.newVal
-                ( Symbol.spliceOwner, s"v$$$idx", TypeRepr.of[T], Flags.EmptyFlags,
-                  Symbol.noSymbol )
-
-            defs += ValDef(symbol, Some(nextExpr.asTerm.changeOwner(symbol)))
-            acc = Ref(symbol)
+          if index < last then
+            val definition = Definition.Val(s"v$$$index".tt, Type[subject], next)
+            definitions += definition
+            accumulated = definition.ref.narrow[subject]
           else
-            acc = nextExpr.asTerm
+            accumulated = next
 
-        if defs.isEmpty then acc.asExprOf[T] else Block(defs.toList, acc).asExprOf[T]
+        if definitions.isEmpty then accumulated
+        else Term.Block(definitions.toList.to(proscenium.List), accumulated).narrow[subject]
 
-    def lensConstructorLambdas(lensTerm: Term): Option[(Term, Term)] =
-      def stripWrappers(t: Term): Term = t match
-        case Inlined(_, Nil, inner) => stripWrappers(inner)
-        case Block(Nil, expr)       => stripWrappers(expr)
-        case Typed(expr, _)         => stripWrappers(expr)
-        case _                      => t
+    def lensConstructorLambdas(lens: Term): Option[(Term, Term)] =
+      val lensObject: Optional[Symbol] = Symbol.Module.named("panopticon.Lens".tt)
 
-      stripWrappers(lensTerm) match
-        case Apply(applyFn, List(getLambda, setLambda))
-          if
-            applyFn.symbol.exists && applyFn.symbol.owner == TypeRepr.of[Lens.type].typeSymbol &&
-              applyFn.symbol.name == "apply"
-        =>
-          Some((getLambda, setLambda))
+      def constructor(symbol: Symbol): Boolean =
+        symbol.name.s == "apply" && symbol.owner.present && symbol.owner == lensObject
 
-        case _ => None
+      strip(lens) match
+        case Term.Apply(function, get, set) if function.symbol.lay(false)(constructor(_)) =>
+          Some((get, set))
 
-    def emitFieldUpdate[source: Type]
-      ( origin:     Expr[source],
-        name:       String,
-        lensTerm:   Term,
-        targetType: TypeRepr,
-        children:   List[Resolved] )
-    :   Expr[source] =
+        case _ =>
+          None
 
-      targetType.asType.absolve match
+    def emitFieldUpdate[source: Lucid]
+      ( origin:   Term of source,
+        name:     String,
+        lens:     Term,
+        target:   Type,
+        children: List[Resolved] )
+    :   Term of source =
+
+      target.absolve match
         case '[target] =>
-          val (lensPrelude, getTerm, doSet) = lensConstructorLambdas(lensTerm) match
+          val (prelude, get, set) = lensConstructorLambdas(lens) match
             case Some((getLambda, setLambda)) =>
-              val getFn = getLambda.asExprOf[source => target]
-              val setFn = setLambda.asExprOf[(source, target) => source]
-              val rawGet = '{$getFn($origin)}.asTerm
-              val get = Term.betaReduce(rawGet).getOrElse(rawGet)
+              val get: Term = applied(getLambda, origin).narrow[target].betaReduce
 
-              val set: Term => Term = (newValue: Term) =>
-                val rawSet = '{$setFn($origin, ${newValue.asExprOf[target]})}.asTerm
-                Term.betaReduce(rawSet).getOrElse(rawSet)
+              val set: Term => Term = value =>
+                applied(setLambda, origin, value).narrow[source].betaReduce
 
               (Nil, get, set)
 
             case None =>
-              val lensSym =
-                Symbol.newVal
-                  ( Symbol.spliceOwner, s"l$$$name", lensTerm.tpe, Flags.EmptyFlags,
-                    Symbol.noSymbol )
+              val definition = Definition.Val(s"l$$$name".tt, lens.tpe, lens)
+              val held = definition.ref.narrow[Lens from source onto target]
+              val get: Term = '{$held($origin)}
+              val set: Term => Term = value => '{$held.update($origin, ${value.narrow[target]})}
 
-              val lensDef = ValDef(lensSym, Some(lensTerm.changeOwner(lensSym)))
-              val lensExpr = Ref(lensSym).asExprOf[Lens from source onto target]
-              val getRaw = '{$lensExpr($origin)}.asTerm
+              (List(definition), get, set)
 
-              val set: Term => Term = (newValue: Term) =>
-                val newValueExpr = newValue.asExprOf[target]
-                '{$lensExpr.update($origin, $newValueExpr)}.asTerm
+          val incoming = Definition.Val(s"v$$$name".tt, target, get)
+          val updated = emit[target](incoming.ref.narrow[target], children)
+          val outgoing = Definition.Val(s"v$$$name'".tt, target, updated)
+          val statements: List[Statement] = prelude ++ List(incoming, outgoing)
 
-              (List(lensDef), getRaw, set)
+          Term.Block(statements.to(proscenium.List), set(outgoing.ref)).narrow[source]
 
-          val inSym =
-            Symbol.newVal
-              ( Symbol.spliceOwner, s"v$$$name", targetType, Flags.EmptyFlags,
-                Symbol.noSymbol )
-
-          val inDef   = ValDef(inSym, Some(getTerm.changeOwner(inSym)))
-          val inRef   = Ref(inSym).asExprOf[target]
-
-          val updated = emit[target](inRef, children)
-
-          val outSym =
-            Symbol.newVal
-              ( Symbol.spliceOwner, s"v$$$name'", targetType, Flags.EmptyFlags,
-                Symbol.noSymbol )
-
-          val outDef  = ValDef(outSym, Some(updated.asTerm.changeOwner(outSym)))
-          val outRef  = Ref(outSym)
-
-          val rebuilt = doSet(outRef)
-
-          Block(lensPrelude ++ List(inDef, outDef), rebuilt).asExprOf[source]
-
-    def emitTraversalUpdate[T: Type]
-      ( origin: Expr[T], operand: Term, opticalTerm: Term, targetType: TypeRepr,
+    def emitTraversalUpdate[subject: Lucid]
+      ( origin:   Term of subject,
+        operand:  Term,
+        optical:  Term,
+        target:   Type,
         children: List[Resolved] )
-    :   Expr[T] =
+    :   Term of subject =
 
-      targetType.asType.absolve match
+      target.absolve match
         case '[target] =>
-          val opticTerm = Apply(Select.unique(opticalTerm, "optic"), List(operand))
-          val opticTpe = opticTerm.tpe
+          val made = Term.Apply(optical.select("optic".tt), operand)
+          val definition = Definition.Val("o$trav".tt, made.tpe, made)
+          val optic = definition.ref.narrow[Optic from subject onto target]
 
-          val opticSym =
-            Symbol.newVal(Symbol.spliceOwner, "o$trav", opticTpe, Flags.EmptyFlags, Symbol.noSymbol)
+          val inner =
+            Term.Lambda(proscenium.List("inner".tt -> target), target): arguments =>
+              emit[target](proscenium.List.head(arguments).narrow[target], children)
 
-          val opticDef = ValDef(opticSym, Some(opticTerm.changeOwner(opticSym)))
-          val opticExpr = Ref(opticSym)
-            . asExprOf[Optic from T onto target]
+          val modified: Term = '{$optic.modify($origin)(${inner.narrow[target => target]})}
 
-          val innerLambda =
-            Lambda
-              ( Symbol.spliceOwner,
-                MethodType(List("inner"))
-                 ( _ => List(targetType), _ => targetType ),
-                (lambdaSym, args) =>
-                  val innerRef = args.head.asInstanceOf[Term]
-                                  . asExprOf[target]
-                  emit[target](innerRef, children).asTerm.changeOwner(lambdaSym) )
+          Term.Block(proscenium.List(definition), modified).narrow[subject]
 
-          val innerLambdaExpr = innerLambda.asExprOf[target => target]
-          val modifyCall = '{$opticExpr.modify($origin)($innerLambdaExpr)}.asTerm
+    def emitTop(branches: List[Resolved]): Term of value =
+      val root = Definition.Val("v$root".tt, Type[value], valueExpr)
+      val result = emit[value](root.ref.narrow[value], branches)
+      Term.Block(proscenium.List(root), result).narrow[value]
 
-          Block(List(opticDef), modifyCall).asExprOf[T]
-
-    def emitTop(branches: List[Resolved]): Expr[value] =
-      val rootSym  =
-        Symbol.newVal
-          ( Symbol.spliceOwner, "v$root", TypeRepr.of[value], Flags.EmptyFlags,
-            Symbol.noSymbol )
-
-      val rootDef  = ValDef(rootSym, Some(valueExpr.asTerm.changeOwner(rootSym)))
-      val rootRef  = Ref(rootSym).asExprOf[value]
-      val resultEx = emit[value](rootRef, branches)
-      Block(List(rootDef), resultEx.asTerm).asExprOf[value]
-
-    // Extract through a `Seq[Any]` view: under capture checking, matching `Varargs` at the
+    // Extract through a `Seq[Any]` view: under capture checking, matching the varargs at the
     // capturing element type `(Optic …) => value => value` hits a boxed/unboxed mismatch.
-    // `parseLambda` already takes `Expr[Any]`, and the single-lambda branch re-ascribes the precise
-    // type, so the pure view loses nothing.
-    Varargs.unapply(lambdasExpr.asExprOf[Seq[Any]]) match
-      case None => fallback
+    // `parseLambda` takes any term, and the single-lambda branch applies the lambda as it is,
+    // so the pure view loses nothing.
+    lambdasExpr.untyped.narrow[Seq[Any]] match
+      case Term.Varargs(terms) =>
+        val lambdas: List[Term] = proscenium.List.iterator(terms).toList
 
-      case Some(exprs) =>
-        if exprs.isEmpty then valueExpr else
-          val parsed = exprs.toList.map(parseLambda)
+        if lambdas.isEmpty then valueExpr else
+          val parsed = lambdas.map(parseLambda)
 
           if parsed.exists(_.nil) then
-            if exprs.length == 1 then
-              val lambda = exprs.head.asExprOf[(Optic from value onto value) => value => value]
-
-              '{$lambda(Optic.identity[value])($valueExpr)}
+            if lambdas.length == 1 then
+              val identity: Term = '{Optic.identity[value]}
+              applied(applied(lambdas.head, identity), valueExpr).narrow[value]
             else
               fallback
           else
             val merged = mergeAdjacent(parsed.flatten.map(toBranches))
 
-            resolveAll(merged, TypeRepr.of[value]) match
+            resolveAll(merged, Type[value]) match
               case Some(resolved) => emitTop(resolved)
               case None           => fallback
+
+      case _ =>
+        fallback

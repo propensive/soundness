@@ -99,6 +99,14 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
     def show(using quotes: Quotes): Text =
       import quotes.reflect.*
       tpe.rawType.asInstanceOf[TypeRepr].show.tt
+
+    // The type as it would be written where every name in it is in scope: with no name in
+    // full, so two types which are shown alike in short need not be the same type.
+    def short(using quotes: Quotes): Text =
+      import quotes.reflect.*
+      val repr = unmarked(tpe.rawType)(using context).asInstanceOf[TypeRepr]
+      repr.show(using Printer.TypeReprShortCode).tt
+
     def dealias(using Quotes): Type = wrapType(tpe.rawType.dealias(using context))
     def widen(using Quotes): Type = wrapType(tpe.rawType.widen(using context))
 
@@ -333,15 +341,16 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
   object Refinement:
     given test: TypeTest[Type, Refinement] = typeShapeTest(_.isInstanceOf[Types.RefinedType])
 
-    // A type which is its parent's, with a type member of the given name fixed as an alias.
+    // A type which is its parent's, with a type member of the given name fixed as an alias; or
+    // only bounded, where it is given as a `Type.Bounds`.
     def apply(parent: Type, name: Text, alias: Type)(using Quotes): Refinement =
       given Contexts.Context = context
 
-      wrapType:
-        Types.RefinedType
-          ( parent.rawType,
-            Names.typeName(name.s),
-            Types.TypeAlias(alias.rawType) )
+      val info = alias.rawType match
+        case bounds: Types.TypeBounds => bounds
+        case alias                    => Types.TypeAlias(alias)
+
+      wrapType(Types.RefinedType(parent.rawType, Names.typeName(name.s), info))
 
     // A type which is its parent's, with a value member of the given name and type.
     def value(parent: Type, name: Text, member: Type)(using Quotes): Refinement =
