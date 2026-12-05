@@ -36,8 +36,13 @@ import anticipation.*
 import contingency.*
 
 private[urticose] object dnsMacros:
-  import scala.quoted.*
-  import gigantism.*
+  import scala.quoted.Quotes
 
-  def name(context: Expr[StringContext]): Macro[Dns.Name] = abortive:
-    Expr(Dns.Name.parse(context.valueOrAbort.parts.head.tt))
+  import fulminate.*
+  import gigantism.*
+  import prepositional.*
+  import vacuous.*
+
+  def name(context: Term of StringContext)(using Quotes): Term of Dns.Name = abortive:
+    val text = context.value.or(halt(m"the interpolated string is not a literal")).parts.head.tt
+    Term(Dns.Name.parse(text))
