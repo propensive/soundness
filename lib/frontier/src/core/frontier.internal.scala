@@ -52,14 +52,14 @@ object internal:
   // makes the search itself; those are known already from the instance found, and are answered
   // from here without a search (#2629). Keyed weakly by the run, so that it is dropped with it.
   private val resolved
-  :   java.util.WeakHashMap[AnyRef, scala.collection.mutable.HashSet[(AnyRef, AnyRef)]] =
+  :   java.util.WeakHashMap[AnyRef, scala.collection.mutable.HashSet[(AnyRef, Any)]] =
 
     java.util.WeakHashMap()
 
-  private def resolutions(run: AnyRef): scala.collection.mutable.HashSet[(AnyRef, AnyRef)] =
+  private def resolutions(run: AnyRef): scala.collection.mutable.HashSet[(AnyRef, Any)] =
     resolved.synchronized:
       Optional(resolved.get(run)).or:
-        val fresh = scala.collection.mutable.HashSet[(AnyRef, AnyRef)]()
+        val fresh = scala.collection.mutable.HashSet[(AnyRef, Any)]()
         resolved.put(run, fresh)
         fresh
 
@@ -123,7 +123,8 @@ object internal:
     // chain (#2629). An expansion in a search the compiler makes for itself is not one of
     // these, at any depth: its account may be the one reported.
     val trials: Int = context.searchHistory.openSearchPairs.count: (candidate, _) =>
-      self.exists(_.asInstanceOf[AnyRef] eq candidate.ref.symbol)
+      val symbol: Any = candidate.ref.symbol
+      self.exists { catchAll => (catchAll: Any) == symbol }
 
     if trials > 1 then report.errorAndAbort("contextual value not found")
 
@@ -132,9 +133,9 @@ object internal:
 
     // The type the macro is given may be wrapped in an annotation which the type the compiler
     // searches for, as a method's parameter, does not have.
-    def bare(repr: TypeRepr): AnyRef = repr match
+    def bare(repr: TypeRepr): TypeRepr = repr match
       case AnnotatedType(underlying, _) => bare(underlying)
-      case _                            => repr.asInstanceOf[AnyRef]
+      case _                            => repr
 
     def remember(repr: TypeRepr): Unit = known.synchronized(known += ((scope, bare(repr))))
 
