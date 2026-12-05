@@ -51,8 +51,12 @@ import prepositional.*
 // Like `WasmInvoke`, this v1 materializes nullary method calls (`receiver.method()`); argument
 // marshalling through `Encodable in Js` is a follow-up, tracked alongside the `Wasm` form's.
 object JsInvoke extends Materializer:
-  def materialize[result: Type](self: Expr[Foreign])(using quotes: Quotes): Expr[result] =
+  def materialize[result: Type](navigated: gigantism.Term of Foreign)(using quotes: Quotes)
+  :   gigantism.Term of result =
+
     import quotes.reflect.*
+
+    val self: Expr[Foreign] = navigated.expr
 
     // The `js.Dynamic` interop entry points, resolved from the downstream Scala.js library. Named
     // rather than referenced, so this module compiles without depending on `scalajs-library`.

@@ -38,6 +38,7 @@ import scala.quoted.*
 import anticipation.*
 import fulminate.*
 import gossamer.*
+import prepositional.*
 import rudiments.*
 import vacuous.*
 
@@ -62,8 +63,15 @@ import denominative.size
 // to a `CFuncPtr` of the matching arity, with `Text` arguments marshalled to a `CString` in a
 // `Zone` and a `Text` result read back with `fromCString`. General pointers/structs are next.
 object NativeInvoke extends Materializer:
-  def materialize[result: Type](self: Expr[Foreign])(using quotes: Quotes): Expr[result] =
+  def materialize[result: Type](navigated: gigantism.Term of Foreign)(using quotes: Quotes)
+  :   gigantism.Term of result =
+
     import quotes.reflect.*
+
+    // The interface is Gigantism's, and this backend is still written against the stock API
+    // (see the report): the navigation's terms are given back as the stock API has them.
+    val self: Expr[Foreign] = navigated.expr
+    def stock(term: gigantism.Term): Term = term.narrow[Any].expr.asTerm
 
     // The native runtime entry points, resolved from the downstream `nativelib`/`posixlib` so this
     // module needs no dependency on them (the macro runs on the JVM; the call links downstream).
@@ -82,7 +90,9 @@ object NativeInvoke extends Materializer:
     // was reached through is recovered from the `Foreign.Expression` the navigation built.
     val (_, origin) = Xenophile.receiver(self)
 
-    val (owner, function, _, argumentTerms) = Xenophile.navigation(self)
+    val (owner, function, argumentTerms) =
+      val (owner, function, _, arguments) = Xenophile.navigation(self)
+      (owner, function, arguments.map(stock))
 
     // Validate the call against the parsed C header and read its parameter and result types.
     val allDefinitions = Xenophile.definitions(origin, Xenophile.locusOf(origin))
@@ -201,7 +211,7 @@ object NativeInvoke extends Materializer:
     def invocation(zone: Optional[Term]): Term =
       val callArgs = argumentTerms.to(List).zip(paramInfo).map: (term, info) =>
         val (tpe, kind) = info
-        val value = Xenophile.convertedValue(term)
+        val value = stock(Xenophile.convertedValue(gigantism.untyped(term.asExpr)))
 
         kind match
           case Kind.Str =>

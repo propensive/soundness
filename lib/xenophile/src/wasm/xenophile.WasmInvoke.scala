@@ -52,14 +52,23 @@ import vacuous.*
 // time, so it is a macro that deconstructs the inline navigation (the `invoke` extension in the
 // module's package object must be applied directly to an inline chain — not to a `val`).
 object WasmInvoke extends Materializer:
-  def materialize[result: Type](self: Expr[Foreign])(using quotes: Quotes): Expr[result] =
+  def materialize[result: Type](navigated: gigantism.Term of Foreign)(using quotes: Quotes)
+  :   gigantism.Term of result =
+
     import quotes.reflect.*
+
+    // The interface is Gigantism's, and this backend is still written against the stock API
+    // (see the report): the navigation's terms are given back as the stock API has them.
+    val self: Expr[Foreign] = navigated.expr
+    def stock(term: gigantism.Term): Term = term.narrow[Any].expr.asTerm
 
     // The receiver carries the source language (`Origin`) in its refined type; the WIT function it
     // was reached through is recovered from the `Foreign.Expression` the navigation built.
     val (_, origin) = Xenophile.receiver(self)
 
-    val (owner, function, receiverNode, argumentTerms) = Xenophile.navigation(self)
+    val (owner, function, receiverNode, argumentTerms) =
+      val (owner, function, receiver, arguments) = Xenophile.navigation(self)
+      (owner, function, stock(receiver), arguments.map(stock))
 
     // Look up the function's module id (e.g. `wasi:random/random@0.2.0`) from the definitions.
     val allDefinitions = Xenophile.definitions(origin, Xenophile.locusOf(origin))
@@ -699,7 +708,8 @@ object WasmInvoke extends Materializer:
     val argumentPairs: List[Term] =
       argumentTerms.to(sci.List).zip(parameterTypes).flatMap: (argument, parameter) =>
         val (carrierRepr, encoded) =
-          encodedArgument(Xenophile.convertedValue(argument), parameter)
+          val converted = Xenophile.convertedValue(gigantism.untyped(argument.asExpr))
+          encodedArgument(stock(converted), parameter)
 
         val slot =
           Apply
@@ -733,7 +743,7 @@ object WasmInvoke extends Materializer:
       case _ =>
         halt(m"the handle does not have a known WIT resource type")
 
-    val origin = TypeRepr.of[Wit]
+    val origin = gigantism.Type[Wit]
     val definitions = Xenophile.definitions(origin, Xenophile.locusOf(origin))
 
     val module = definitions(topic).let(_.values.head.let(_.module).or(Unset)).or:
