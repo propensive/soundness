@@ -32,37 +32,38 @@
                                                                                                   */
 package stratiform
 
-import scala.quoted.*
+import scala.quoted.{Expr, Quotes}
 
 import anticipation.*
 import contingency.*
 import fulminate.*
+import gigantism.*
 import polyvinyl.*
 import prepositional.*
+import vacuous.*
 
 // The macro behind `Ratel.Provider#apply`.
 object ratelInternal:
   // The root of an open image as a record of the provider `self`. The record is polyvinyl's;
   // what is decided here is the context its members are read in, which is a reader with the
-  // brand of the one given, so that a record is read through the reader it came from.
-  def record[self: Type]
-    ( provider: Expr[Ratel.Provider],
+  // brand of the one given, so that a record is read through the reader it came from. The
+  // reader and the tactic are capabilities, which are no `Term`'s topic.
+  def record[self: Lucid]
+    ( provider: Term of Ratel.Provider,
       reader:   Expr[Ratel.Reader],
       tactic:   Expr[Tactic[Ratel.Error]] )
     ( using Quotes )
-  :   Expr[Record] =
-
-    import quotes.reflect.*
+  :   Term of (? <: Record) =
 
     // The brand is the `Topic` of the reader the call is given, which must be a stable path
     // for a type to be selected from it: the reader of an `open[Ratel]` block is.
-    val topic = TypeRepr.of[Ratel.Reader].typeSymbol.typeMember("Topic")
+    val path = reader.untyped.underlying.tpe
 
-    val brand: TypeRepr = reader.asTerm.underlyingArgument.tpe match
-      case path: TermRef => path.select(topic)
-      case _             => halt(m"the reader of the image must be a stable value")
+    val brand: Type =
+      if !path.singleton then halt(m"the reader of the image must be a stable value")
+      else path.typeMember("Topic".tt).or(halt(m"the reader of the image has no brand"))
 
-    brand.asType.absolve match
+    brand.absolve match
       case '[brand] =>
         Specification.recordWith
           [ self, Ratel.Cell, Ratel.Reader of brand, Ratel.Provider, Ratel.Error ]
@@ -70,80 +71,75 @@ object ratelInternal:
 
   // The type a member of a record is read as, without the context it is read in, and without
   // what makes it optional or repeated: the type of one value of it.
-  private def member[record: Type](name: String)(using Quotes): quotes.reflect.TypeRepr =
-    import quotes.reflect.*
+  private def member[record: Lucid](name: String)(using Quotes): Type =
+    def find(tpe: Type): Optional[Type] = tpe.dealias match
+      case Type.Refinement(parent, label, info) => if label.s == name then info else find(parent)
+      case _                                    => Unset
 
-    def find(tpe: TypeRepr): Option[TypeRepr] = tpe.dealias match
-      case Refinement(parent, `name`, info) => Some(info)
-      case Refinement(parent, _, _)         => find(parent)
-      case _                                => None
+    def table(tpe: Type): Boolean =
+      tpe.symbol.lay(false): symbol =>
+        Type[Ratel.Table[?, ?]].symbol.lay(false)(_ == symbol)
 
-    def single(tpe: TypeRepr): TypeRepr = tpe.dealias match
-      case contextual if contextual.isContextFunctionType =>
-        single(contextual.typeArgs.last)
+    def single(tpe: Type): Type = tpe.dealias match
+      case Type.Contextual(_, result) =>
+        single(result)
 
-      case OrType(left, right) =>
-        if left =:= TypeRepr.of[vacuous.Unset] then single(right)
-        else if right =:= TypeRepr.of[vacuous.Unset] then single(left)
+      case Type.Union(left, right) =>
+        if left =:= Type[vacuous.Unset] then single(right)
+        else if right =:= Type[vacuous.Unset] then single(left)
         else tpe
 
-      case AppliedType(_, scala.List(_, element))
-        if tpe.dealias.typeSymbol == TypeRepr.of[Ratel.Table[?, ?]].typeSymbol =>
-          single(element)
+      case Type.Applied(_, _, element) if table(tpe.dealias) =>
+        single(element)
 
-      case AppliedType(_, scala.List(element))
-        if tpe <:< TypeRepr.of[proscenium.List[Any]] =>
-          single(element)
+      case Type.Applied(_, element) if tpe <:< Type[proscenium.List[Any]] =>
+        single(element)
 
       case other =>
         other
 
-    find(TypeRepr.of[record]) match
-      case Some(info) => single(info)
-      case None       => halt(m"the record has no member ${name.tt}")
+    single(find(Type[record]).or(halt(m"the record has no member ${name.tt}")))
 
   // A step of a path, to a member which is itself a record.
-  def descend[record: Type](path: Expr[Ratel.Path[record]], name: Expr[String])(using Quotes)
-  :   Expr[Ratel.Path[Any]] =
+  def descend[record: Lucid](path: Term of Ratel.Path[record], name: Term of String)
+    ( using Quotes )
+  :   Term of (? <: Ratel.Path[Any]) =
 
-    val keyword = name.valueOrAbort
+    val keyword = name.value.or(halt(m"the name of a member must be a literal"))
 
-    member[record](keyword).asType.absolve match
+    member[record](keyword) match
       case '[type inner <: Record; inner] =>
-        '{new Ratel.Path[inner](${Expr(keyword)}.tt :: $path.keywords)}
+        '{new Ratel.Path[inner](${Term(keyword)}.tt :: $path.keywords)}
 
       case _ =>
         halt(m"the member ${keyword.tt} is not a record, so a path cannot go through it")
 
   // The end of a path, at a scalar, and the value sought there, which must have the type the
   // scalar is read as.
-  def query[record: Type, value: Type]
-    ( path: Expr[Ratel.Path[record]], name: Expr[String], value: Expr[value] )
+  def query[record: Lucid, value: Lucid]
+    ( path: Term of Ratel.Path[record], name: Term of String, value: Term of value )
     ( using Quotes )
-  :   Expr[Ratel.Query] =
+  :   Term of Ratel.Query =
 
-    import quotes.reflect.*
-    val keyword = name.valueOrAbort
+    val keyword = name.value.or(halt(m"the name of a member must be a literal"))
     val scalar = member[record](keyword)
 
-    if !(TypeRepr.of[value] <:< scalar) then
-      val expected = scalar.show.tt
-      val found = TypeRepr.of[value].widen.show.tt
+    if !(Type[value] <:< scalar) then
+      val expected = scalar.show
+      val found = Type[value].widen.show
       halt(m"the member ${keyword.tt} is read as $expected, but the value sought is a $found")
 
-    val text: Expr[Text] = value match
+    val text: Term of Text = value match
       case '{$text: Text}     => text
       case '{$number: Int}    => '{$number.toString.tt}
       case '{$number: Long}   => '{$number.toString.tt}
       case '{$number: Double} => '{$number.toString.tt}
 
       case _ =>
-        Expr.summon[value is Encodable in Text] match
-          case Some(encodable) => '{$encodable.encoded($value)}
+        val encodable = Term.summon[value is Encodable in Text].or:
+          val shown = Type[value].widen.show
+          halt(m"a $shown cannot be sought, since it is not Encodable in Text")
 
-          case None =>
-            val shown = TypeRepr.of[value].widen.show.tt
-            halt(m"a $shown cannot be sought, since it is not Encodable in Text")
+        '{$encodable.encoded($value)}
 
-    '{Ratel.Query(${Expr(keyword)}.tt :: $path.keywords, $text)}
-
+    '{Ratel.Query(${Term(keyword)}.tt :: $path.keywords, $text)}

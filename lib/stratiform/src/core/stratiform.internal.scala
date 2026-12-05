@@ -34,7 +34,7 @@ package stratiform
 
 import scala.collection.immutable.Seq
 import scala.collection.immutable.{List, Nil, ::}
-import scala.quoted.{Type, *}
+import scala.quoted.{Expr, Quotes}
 import scala.{annotation, caps}
 
 import anticipation.*
@@ -60,260 +60,281 @@ import vacuous.*
 // this commit (and tracked in doc/spec-notes.md).
 
 object internal:
+  // A native list, from Gigantism, as the stdlib list this file's macros work with.
+  private def listed[element](elements: proscenium.List[element]): List[element] =
+    proscenium.List.iterator(elements).toList
+
+  // A list of (name, value) pairs, each already lifted, as the stdlib list the schema reads.
+  private def paired[value: Lucid](pairs: List[Term of (Text, value)])(using Quotes)
+  :   Term of scala.List[(Text, value)] =
+
+    '{scala.List(${Term.varargs[(Text, value)](pairs.to(proscenium.List))}*)}
+
   // The layer an `@assign` or `@retract` annotation names, read from the annotation's tree: its
   // argument must be a reference to a singleton object extending `Tel.Layer` with a literal name.
   // Anything else is a compile error at the argument, since only an object's type carries the
   // name statically, and only an object is one stable definition of the layer.
-  private def layerName(using Quotes)(annotation: quotes.reflect.Term): String =
-    import quotes.reflect.*
-
+  private def layerName(annotation: Term)(using Quotes): String =
     def unwrap(term: Term): Term = term match
-      case Inlined(_, Nil, inner) => unwrap(inner)
-      case Typed(inner, _)        => unwrap(inner)
-      case other                  => other
+      case Term.Inlined(bindings, inner) if proscenium.List.nil(bindings) => unwrap(inner)
+      case Term.Typed(inner, _)                                           => unwrap(inner)
+      case other                                                          => other
 
     annotation match
-      case Apply(_, scala.List(argument0)) =>
+      case Term.Apply(_, argument0) =>
         val argument = unwrap(argument0)
 
-        if !argument.symbol.exists || !argument.symbol.flags.is(Flags.Module)
-        then halt
-          ( m"""
-              a layer must be named by its singleton object, declared as
-              `object <name> extends Tel.Layer("<name>")`
-            """,
-            argument0.pos )
-
-        argument.tpe.widen.baseType(TypeRepr.of[Tel.Layer[?]].typeSymbol) match
-          case AppliedType(_, scala.List(ConstantType(StringConstant(name)))) => name
+        argument.symbol match
+          case Symbol.Module(_) =>
+            ()
 
           case _ =>
-            halt(m"the layer's name must be a string literal, as in `Tel.Layer(\"<name>\")`",
-                argument0.pos)
+            halt
+              ( m"""
+                  a layer must be named by its singleton object, declared as
+                  `object <name> extends Tel.Layer("<name>")`
+                """,
+                argument0.position )
+
+        def unnamed: Nothing =
+          halt
+            ( m"the layer's name must be a string literal, as in `Tel.Layer(\"<name>\")`",
+              argument0.position )
+
+        argument.tpe.widen match
+          case '[type name <: String & Singleton; Tel.Layer[name]] => Type[name] match
+            case Type.Constant(name: String) => name
+            case _                           => unnamed
+
+          case _ =>
+            unnamed
 
       case _ =>
-        halt(m"a layer annotation takes exactly one layer", annotation.pos)
+        halt(m"a layer annotation takes exactly one layer", annotation.position)
 
-  private def annotated(using Quotes)
-    ( symbols: scala.List[quotes.reflect.Symbol], annotation: quotes.reflect.TypeRepr )
-  :   scala.List[quotes.reflect.Term] =
+  private def annotated(symbols: List[Symbol], annotation: Type)(using Quotes): List[Term] =
+    symbols.flatMap(symbol => listed(symbol.annotations)).filter(_.tpe <:< annotation)
 
-    symbols.flatMap(_.annotations).filter(_.tpe <:< annotation)
+  // The class a product is derived for. A product may be derived at an intersection or
+  // refinement of its class (a sum's variant is derived as `variant & sum`), which is not the
+  // class itself.
+  private def productClass(tpe: Type)(using Quotes): Optional[Symbol.Class] =
+    tpe.dealias.simplified match
+      case Type.Intersection(left, right) => productClass(left).or(productClass(right))
+      case Type.Refinement(parent, _, _)  => productClass(parent)
+      case other                          => other.classSymbol
+
+  // The parameters of a class's constructor, and the field of the class which each one is. A
+  // field's annotation may sit on the constructor parameter or on the field, so both are read.
+  private def parameters(classSymbol: Optional[Symbol.Class])(using Quotes)
+  :   List[(Symbol.Field, List[Symbol])] =
+
+    classSymbol.lay(Nil): classSymbol =>
+      val fields = listed(classSymbol.fields)
+
+      listed(classSymbol.constructor.parameters).flatMap(listed(_)).map: parameter =>
+        (parameter, parameter :: fields.filter(_.name.s == parameter.name.s).take(1))
 
   // The identity of the definition `derivation` derives to: its simple name, as wisteria names the
   // definition, and the names of the packages, objects and classes enclosing it, innermost first.
   // Two types of one simple name are told apart by it, and a type reached twice is recognised.
-  def identityOf[derivation: Type](using Quotes): Expr[TelSchematic.Identity] =
-    import quotes.reflect.*
+  def identityOf[derivation: Lucid](using Quotes): Term of TelSchematic.Identity =
+    def sum(tpe: Type): Boolean = tpe.symbol match
+      case Symbol.Class(symbol) => !proscenium.List.nil(symbol.children)
+      case _                    => false
 
     // The type is derived at an intersection or refinement of its class (a sum's variant is
     // derived as `variant & sum`), resolved as wisteria resolves the name.
-    def resolve(repr: TypeRepr): TypeRepr = repr.dealias match
-      case AndType(left, right) =>
-        val parent = left.termSymbol.isNoSymbol && left.typeSymbol.children.nonEmpty
-        if parent then resolve(right) else resolve(left)
+    def resolve(tpe: Type): Type = tpe.dealias match
+      case Type.Intersection(left, right) =>
+        if left.termSymbol.absent && sum(left) then resolve(right) else resolve(left)
 
-      case Refinement(base, _, _)  => resolve(base)
-      case AnnotatedType(under, _) => resolve(under)
-      case other                   => other
+      case Type.Refinement(base, _, _) => resolve(base)
+      case Type.Annotated(under)       => resolve(under)
+      case other                       => other
 
-    val resolved = resolve(TypeRepr.of[derivation])
-
-    val symbol =
-      if resolved.termSymbol.isNoSymbol then resolved.typeSymbol else resolved.termSymbol
-
-    def root(symbol: Symbol): Boolean =
-      symbol.isNoSymbol || symbol == defn.RootClass || symbol == defn.RootPackage ||
-        symbol == defn.EmptyPackageClass
+    val resolved = resolve(Type[derivation])
+    val symbol: Optional[Symbol] = resolved.termSymbol.or(resolved.symbol)
 
     // An object's class is named with a trailing `$`, which is not part of the name a user wrote.
-    def enclosing(symbol: Symbol): scala.List[String] =
-      if root(symbol) then Nil else symbol.name.stripSuffix("$") :: enclosing(symbol.owner)
+    def enclosing(scope: Optional[Symbol]): List[String] = scope.lay(Nil): scope =>
+      scope match
+        case Symbol.Package(root) if root.root =>
+          Nil
 
-    val name = Expr(symbol.name.stripSuffix("$"))
-    val segments = Varargs(enclosing(symbol.owner).map { segment => '{${Expr(segment)}.tt} })
+        case _ =>
+          scope.name.s.stripSuffix("$") :: enclosing(scope.owner)
 
-    '{TelSchematic.Identity($name.tt, proscenium.List($segments*))}
+    val name: Term of String = Term(symbol.lay("<none>")(_.name.s.stripSuffix("$")))
 
-  // The `@assign` layer of each field of `product` that has one, as (field, layer) pairs. A
-  // field's annotation may sit on the constructor parameter or on the field, so both are read.
-  def assignments[product: Type](using Quotes): Expr[scala.List[(Text, Text)]] =
-    import quotes.reflect.*
+    val segments = enclosing(symbol.let(_.owner)).map[Term of Text]: segment =>
+      '{${Term(segment)}.tt}
 
-    // A product may be derived at an intersection or refinement of its class (a sum's variant is
-    // derived as `variant & sum`), whose own `typeSymbol` is not the class.
-    def classOf(tpe: TypeRepr): Symbol = tpe.dealias.simplified match
-      case AndType(left, right) =>
-        val symbol = classOf(left)
-        if symbol.isClassDef then symbol else classOf(right)
+    ' {
+        TelSchematic.Identity
+          ( $name.tt, proscenium.List(${Term.varargs[Text](segments.to(proscenium.List))}*) )
+      }
 
-      case Refinement(parent, _, _) => classOf(parent)
-      case other                    => other.classSymbol.getOrElse(other.typeSymbol)
+  // The `@assign` layer of each field of `product` that has one, as (field, layer) pairs.
+  def assignments[product: Lucid](using Quotes): Term of scala.List[(Text, Text)] =
+    val pairs = parameters(productClass(Type[product])).flatMap: (parameter, symbols) =>
+      annotated(symbols, Type[assign]).map(layerName(_)).distinct.map: layer =>
+        (parameter.name.s, layer)
 
-    val symbol = classOf(TypeRepr.of[product])
-    val parameters = symbol.primaryConstructor.paramSymss.flatten.filter(_.isTerm)
-
-    val pairs = parameters.flatMap: parameter =>
-      val field = symbol.caseFields.find(_.name == parameter.name).toList
-
-      annotated(parameter :: field, TypeRepr.of[assign]).map(layerName(_)).distinct.map: layer =>
-        (parameter.name, layer)
-
-    Expr.ofList(pairs.map { (field, layer) => '{(${Expr(field)}.tt, ${Expr(layer)}.tt)} })
+    paired[Text]:
+      pairs.map[Term of (Text, Text)]: (field, layer) =>
+        '{(${Term(field)}.tt, ${Term(layer)}.tt)}
 
   // The layout annotations of each field of `product` which carries any -- `@key`, `@index`,
   // `@encoding`, `@width` and `@intern` -- as (field, storage) pairs. Their arguments are read
   // from the annotations' trees, so each must be a literal; and what can be seen to be a mistake
   // where the type is declared is a compile error there, in the words the schema's own
   // validation would use of it.
-  def storage[product: Type](using Quotes): Expr[scala.List[(Text, TelSchematic.Storage)]] =
-    import quotes.reflect.*
-
-    def classOf(tpe: TypeRepr): Symbol = tpe.dealias.simplified match
-      case AndType(left, right) =>
-        val symbol = classOf(left)
-        if symbol.isClassDef then symbol else classOf(right)
-
-      case Refinement(parent, _, _) => classOf(parent)
-      case other                    => other.classSymbol.getOrElse(other.typeSymbol)
-
+  def storage[product: Lucid](using Quotes): Term of scala.List[(Text, TelSchematic.Storage)] =
     // The literals among an annotation's arguments, in the order they are written.
-    def literals(annotation: Term): scala.List[Constant] =
-      val found = scala.collection.mutable.ListBuffer[Constant]()
+    def literals(annotation: Term): List[Any] =
+      listed(annotation.sweep { case Term.Literal(constant) => constant })
 
-      val traverser = new TreeTraverser:
-        override def traverseTree(tree: Tree)(owner: Symbol): Unit = tree match
-          case Literal(constant) => found += constant
-          case other             => super.traverseTree(other)(owner)
-
-      traverser.traverseTree(annotation)(Symbol.spliceOwner)
-      found.toList
-
-    def texts(annotation: Term): scala.List[String] =
-      literals(annotation).collect { case StringConstant(string) => string }
+    def texts(annotation: Term): List[String] =
+      literals(annotation).collect { case string: String => string }
 
     // Whether a field's type derives to a record or a select, which no scalar's storage
     // describes: a case class or a sum, or an optional one, or a collection of them.
-    def structural(tpe: TypeRepr): Boolean = tpe.dealias match
-      case OrType(left, right) => structural(left) || structural(right)
+    def structural(tpe: Type): Boolean = tpe.dealias match
+      case Type.Union(left, right)  => structural(left) || structural(right)
+      case Type.Applied(_, element) => structural(element)
 
-      case AppliedType(_, scala.List(element)) =>
-        structural(element)
+      case other => other.symbol match
+        case Symbol.Class(symbol) => symbol.caseClass || symbol.sealedClass || symbol.enumeration
+        case _                    => false
 
-      case other =>
-        val symbol = other.typeSymbol
-        val product = symbol.flags.is(Flags.Case) && !symbol.flags.is(Flags.Module)
-        symbol.isClassDef &&
-          (product || symbol.flags.is(Flags.Sealed) || symbol.flags.is(Flags.Enum))
+    val pairs: List[(String, Term of TelSchematic.Storage)] =
+      parameters(productClass(Type[product])).flatMap: (parameter, symbols) =>
+        // An annotation may sit on the constructor parameter and on the field alike; a symbol
+        // gives its annotations last first, and they are wanted in the order they are written.
+        def all(annotation: Type): List[Term] =
+          annotated(symbols, annotation).distinctBy(_.show.s).reverse
 
-    val symbol = classOf(TypeRepr.of[product])
-    val parameters = symbol.primaryConstructor.paramSymss.flatten.filter(_.isTerm)
+        val keys = all(Type[key])
+        val interns = all(Type[intern])
 
-    val pairs: scala.List[(String, Expr[TelSchematic.Storage])] = parameters.flatMap: parameter =>
-      val field = symbol.caseFields.find(_.name == parameter.name).toList
+        val indexes: List[List[String]] = all(Type[index]).map: annotation =>
+          texts(annotation) match
+            case Nil =>
+              halt
+                ( m"an index is declared by its paths, each written as a literal",
+                  annotation.position )
 
-      // An annotation may sit on the constructor parameter and on the field alike; a symbol
-      // gives its annotations last first, and they are wanted in the order they are written.
-      def all(annotation: TypeRepr): scala.List[Term] =
-        annotated(parameter :: field, annotation).distinctBy(_.show).reverse
+            case paths =>
+              paths
 
-      val keys = all(TypeRepr.of[key])
-      val interns = all(TypeRepr.of[intern])
+        val encodings: List[String] = all(Type[encoding]).map: annotation =>
+          texts(annotation) match
+            case name :: Nil => name
+            case _           => halt(m"an encoding is named by a literal", annotation.position)
 
-      val indexes: scala.List[scala.List[String]] = all(TypeRepr.of[index]).map: annotation =>
-        texts(annotation) match
-          case Nil =>
-            halt(m"an index is declared by its paths, each written as a literal", annotation.pos)
+        val widths: List[Int] = all(Type[width]).map: annotation =>
+          literals(annotation).collect { case bytes: Int => bytes } match
+            case bytes :: Nil => bytes
+            case _            => halt(m"a width is a literal number of bytes", annotation.position)
 
-          case paths =>
-            paths
+        val scalars = all(Type[encoding]) ::: all(Type[width]) ::: interns
+        val label = parameter.name.s
 
-      val encodings: scala.List[String] = all(TypeRepr.of[encoding]).map: annotation =>
-        texts(annotation) match
-          case scala.List(name) => name
-          case _                => halt(m"an encoding is named by a literal", annotation.pos)
+        scalars.headOption.foreach: annotation =>
+          if structural(parameter.info)
+          then halt
+            ( m"""
+                the field $label is not a scalar, so it has no encoding, width or interning to
+                declare
+              """,
+              annotation.position )
 
-      val widths: scala.List[Int] = all(TypeRepr.of[width]).map: annotation =>
-        literals(annotation).collect { case IntConstant(bytes) => bytes } match
-          case scala.List(bytes) => bytes
-          case _                 => halt(m"a width is a literal number of bytes", annotation.pos)
+        if widths.nonEmpty && interns.nonEmpty then
+          halt(m"a scalar declares both a `width` and `intern` (↯/t.2.31)", interns.head.position)
 
-      val scalars = all(TypeRepr.of[encoding]) ::: all(TypeRepr.of[width]) ::: interns
+        if widths.nonEmpty && encodings.isEmpty then
+          val encoded = parameter.info.absolve match
+            case '[fieldType] => Term.summon[fieldType is Tel.Encoded[?]].present
 
-      scalars.headOption.foreach: annotation =>
-        if structural(parameter.info)
-        then halt
-          ( m"""
-              the field ${parameter.name} is not a scalar, so it has no encoding, width or
-              interning to declare
-            """,
-            annotation.pos )
+          if !encoded
+          then halt
+            ( m"a scalar declares a `width` but no `encoding` (↯/t.2.27)",
+              all(Type[width]).head.position )
 
-      if widths.nonEmpty && interns.nonEmpty
-      then halt(m"a scalar declares both a `width` and `intern` (↯/t.2.31)", interns.head.pos)
+        if encodings.distinct.length > 1 || widths.distinct.length > 1
+        then halt(m"the field $label declares its storage twice", scalars.last.position)
 
-      if widths.nonEmpty && encodings.isEmpty then
-        val encoded = parameter.info.asType.absolve match
-          case '[fieldType] => Expr.summon[fieldType is Tel.Encoded[?]].isDefined
+        if keys.isEmpty && indexes.isEmpty && scalars.isEmpty then Nil else
+          val paths = indexes.map[Term of proscenium.List[Text]]: index =>
+            val texts = index.map[Term of Text](path => '{${Term(path)}.tt})
+            '{proscenium.List(${Term.varargs[Text](texts.to(proscenium.List))}*)}
 
-        if !encoded
-        then halt
-          ( m"a scalar declares a `width` but no `encoding` (↯/t.2.27)",
-            all(TypeRepr.of[width]).head.pos )
+          val encoding: Term of (? <: Optional[Text]) = encodings.headOption match
+            case Some(name) => '{${Term(name)}.tt}
+            case None       => '{Unset}
 
-      if encodings.distinct.length > 1 || widths.distinct.length > 1
-      then halt(m"the field ${parameter.name} declares its storage twice", scalars.last.pos)
+          val width: Term of (? <: Optional[Int]) = widths.headOption match
+            case Some(bytes) => Term(bytes)
+            case None        => '{Unset}
 
-      if keys.isEmpty && indexes.isEmpty && scalars.isEmpty then Nil else
-        val paths = indexes.map: index =>
-          '{proscenium.List(${Varargs(index.map { path => '{${Expr(path)}.tt} })}*)}
+          val key: Term of Boolean = Term(keys.nonEmpty)
+          val intern: Term of Boolean = Term(interns.nonEmpty)
 
-        val encoding: Expr[Optional[Text]] =
-          encodings.headOption.fold('{Unset}): name => '{${Expr(name)}.tt}
+          val storage: Term of TelSchematic.Storage =
+            ' {
+                TelSchematic.Storage
+                  ( $key,
+                    proscenium.List
+                      ( ${Term.varargs[proscenium.List[Text]](paths.to(proscenium.List))}* ),
+                    $encoding,
+                    $width,
+                    $intern )
+              }
 
-        val width: Expr[Optional[Int]] = widths.headOption.fold('{Unset})(Expr(_))
+          List(label -> storage)
 
-        val key = Expr(keys.nonEmpty)
-        val intern = Expr(interns.nonEmpty)
-        val all = '{proscenium.List(${Varargs(paths)}*)}
-        val storage = '{TelSchematic.Storage($key, $all, $encoding, $width, $intern)}
-        scala.List(parameter.name -> storage)
-
-    Expr.ofList(pairs.map { (field, storage) => '{(${Expr(field)}.tt, $storage)} })
+    paired[TelSchematic.Storage]:
+      pairs.map[Term of (Text, TelSchematic.Storage)]: (field, storage) =>
+        '{(${Term(field)}.tt, $storage)}
 
   // The `@retract` layers of each case of the sum `sum`, as (case, layer) pairs. Retracting every
   // case of a sum from one layer would leave its `select` empty under that layer, so that a
   // required member of the type could never be written (E212); that is a compile error at the
   // last such annotation.
-  def retractions[sum: Type](using Quotes): Expr[scala.List[(Text, Text)]] =
-    import quotes.reflect.*
+  def retractions[sum: Lucid](using Quotes): Term of scala.List[(Text, Text)] =
+    val sum: Optional[Symbol] = Type[sum].symbol
+    val name: String = sum.lay("<none>")(_.name.s)
 
-    val sum = TypeRepr.of[sum].typeSymbol
-    val cases = sum.children
+    val cases: List[Symbol] = sum match
+      case Symbol.Class(sum) => listed(sum.children)
+      case _                 => Nil
 
-    // An enum's singleton case and a case object are each a term and a module class, and the
-    // annotation may sit on either.
-    def symbols(symbol: Symbol): scala.List[Symbol] =
-      if symbol.isTerm then scala.List(symbol, symbol.moduleClass).filter(_.exists)
-      else scala.List(symbol, symbol.companionModule).filter(_.exists)
+    // A case class's annotation may sit on the class or on its companion; an enum's singleton
+    // case and a case object are each a value, whose annotations are its own.
+    def symbols(symbol: Symbol): List[Symbol] = symbol match
+      case Symbol.Class(variant) => variant :: variant.companion.option.toList
+      case other                 => List(other)
 
-    val annotations: scala.List[(String, Term)] = cases.flatMap: child =>
-      annotated(symbols(child), TypeRepr.of[retract]).map(child.name.stripSuffix("$") -> _)
+    val annotations: List[(String, Term)] = cases.flatMap: child =>
+      annotated(symbols(child), Type[retract]).map(child.name.s.stripSuffix("$") -> _)
 
-    val pairs = annotations.map{ (label, annotation) => (label, layerName(annotation)) }.distinct
+    val pairs = annotations.map { (label, annotation) => (label, layerName(annotation)) }.distinct
 
     pairs.groupBy(_(1)).foreach: (layer, retracted) =>
       if cases.nonEmpty && retracted.map(_(0)).distinct.length == cases.length then
-        val last = annotations.filter{ (label, _) => retracted.exists(_(0) == label) }.last(1)
+        val last = annotations.filter { (label, _) => retracted.exists(_(0) == label) }.last(1)
 
         halt
           ( m"""
-              the layer $layer retracts every case of ${sum.name}, which would leave nothing a
-              member of type ${sum.name} could hold under that layer (E212)
+              the layer $layer retracts every case of $name, which would leave nothing a member
+              of type $name could hold under that layer (E212)
             """,
-            last.pos )
+            last.position )
 
-    Expr.ofList(pairs.map { (label, layer) => '{(${Expr(label)}.tt, ${Expr(layer)}.tt)} })
+    paired[Text]:
+      pairs.map[Term of (Text, Text)]: (label, layer) =>
+        '{(${Term(label)}.tt, ${Term(layer)}.tt)}
 
   // The marker character interleaved between the static parts. Chosen so
   // it never appears in legitimate TEL source (U+0001 SOH is not a valid
@@ -328,9 +349,10 @@ object internal:
   // the marker-joined `source` — to a source-file position, so the compiler's caret lands on
   // the offending TEL inside the literal. The markers are one character wide, matching
   // `sourcePosition`'s substitution gaps.
-  private def errorPosition[origins <: Tuple: Type](using Quotes)
+  private def errorPosition[origins <: Tuple: Lucid]
     ( error: Tel.Error, source: String, parts: List[String] )
-  :   gigantism.Position =
+    ( using Quotes )
+  :   Position =
 
     val utf8 = java.nio.charset.StandardCharsets.UTF_8
     val bytes = source.getBytes(utf8).nn
@@ -358,21 +380,11 @@ object internal:
   // that component within the literal, and thence to a source position, so
   // the compiler's caret lands on the offending component. Mirrors
   // `jacinta.internal.jsonPointer`, including the rejection of substitutions.
-  def telp[parts <: Tuple: Type, origins <: Tuple: Type](insertions: Expr[Seq[Any]])
-  :   Macro[Telp] =
+  def telp[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions: Term of Seq[Any])
+    ( using Quotes )
+  :   Term of Telp =
 
-    import quotes.reflect.*
-
-    def collectParts[tuple: Type](acc: List[String]): List[String] = Type.of[tuple] match
-      case '[head *: tail] =>
-        collectParts[tail]
-          ( TypeRepr.of[head]
-            . literal[String]
-            . or(halt(m"an interpolator's parts are string-literal types")) :: acc )
-
-      case _ => acc
-
-    val parts = collectParts[parts](Nil)
+    val parts: List[String] = listed(contextual.Interpolation.decodeParts[parts])
 
     val raw: String = parts match
       case List(raw) => raw
@@ -420,32 +432,19 @@ object internal:
 
     . protect(Telp.parse(raw.tt))
 
-    '{Telp.unsafeParse(${Expr(raw)}.tt)(using Unsafe)}
+    '{Telp.unsafeParse(${Term(raw)}.tt)(using Unsafe)}
 
-  def interpolator[parts <: Tuple: Type, origins <: Tuple: Type]
-    ( insertions0: Expr[Seq[Any]] )
-  :   Macro[Tel] =
+  def interpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid]
+    ( insertions0: Term of Seq[Any] )
+    ( using Quotes )
+  :   Term of Tel =
 
-    import quotes.reflect.*
-
-    // Tuple-type iteration: the contextual framework presents parts in
-    // reverse-source order, so accumulating with cons gives source order
-    // directly — no final reverse needed (mirrors jacinta.internal).
-    def collectParts[tuple: Type](acc: List[String]): List[String] = Type.of[tuple] match
-      case '[head *: tail] =>
-        collectParts[tail]
-          ( TypeRepr.of[head]
-            . literal[String]
-            . or(halt(m"an interpolator's parts are string-literal types")) :: acc )
-
-      case _ => acc
-
-    val parts = collectParts[parts](Nil)
+    val parts: List[String] = listed(contextual.Interpolation.decodeParts[parts])
     val source: String = parts.mkString(MarkerString)
     val data: Data = Array.from(source.getBytes("UTF-8").nn.iterator)
 
-    val insertions: Seq[Expr[Any]] = insertions0.absolve match
-      case Varargs(insertions) => insertions
+    val insertions: Seq[Term of Any] = insertions0.absolve match
+      case Term.Varargs(insertions) => proscenium.List.iterator(insertions).toVector
 
     // Parse the assembled source at compile-time to validate syntax. If
     // parsing fails, halt the macro with the error code as the message.
@@ -468,45 +467,45 @@ object internal:
     abortive:
       var holeIndex: Int = 0
 
-      def consumeHole(): Expr[Any] =
+      def consumeHole(): Term of Any =
         val expr = insertions(holeIndex)
         holeIndex += 1
         expr
 
-      def encodeAtomText(expr: Expr[Any]): Expr[Text] = expr.absolve match
+      def encodeAtomText(term: Term of Any): Term of Text = term.absolve match
         case '{$value: tpe} =>
-          Expr.summon[(? >: tpe) is Encodable in Tel] match
-            case Some('{$enc: Encodable}) =>
-              '{$enc.encode($value).primaryAtom}
+          val encodable = Term.summon[(? >: tpe) is Encodable in Tel].or:
+            halt
+              ( m"a value of ${Type[tpe].show} is not Encodable in Tel",
+                term.underlying.position )
 
-            case _ =>
-              halt
-                ( m"a value of ${TypeRepr.of[tpe].show} is not Encodable in Tel",
-                  expr.asTerm.underlyingArgument.pos )
+          '{$encodable.encode($value).primaryAtom}
 
       // Replace marker occurrences in an atom's Text with the runtime
       // encoded value of the corresponding hole. The hole's encoded form
       // is the first inline atom's text of the produced Tel.
-      def substituteMarker(text: Text): Expr[Text] =
-        if !hasMarker(text) then '{${Expr(text.s)}.tt}
+      def substituteMarker(text: Text): Term of Text =
+        if !hasMarker(text) then '{${Term(text.s)}.tt}
         else
           val s = text.s
           val pieces = s.split(MarkerString, -1).nn
-          var result: Expr[String] = Expr(pieces(0).nn)
+          var result: Term of String = Term(pieces(0).nn)
           var i = 1
 
           while i < pieces.length do
             val fragment = encodeAtomText(consumeHole())
-            val partExpr = Expr(pieces(i).nn)
+            val partExpr: Term of String = Term(pieces(i).nn)
             result = '{$result + $fragment.s + $partExpr}
             i += 1
 
           '{$result.tt}
 
+      // The functions whose results are lifted into a frozen array give `Expr`s, which is what
+      // `Array.quoted` and `Expr.ofList` take.
       def emitAtom(atom: Tel.Atom): Expr[Tel.Atom] = atom match
         case Tel.Atom.Inline(text, precedingSpaces) =>
           val textExpr = substituteMarker(text)
-          val psExpr = Expr(precedingSpaces)
+          val psExpr: Term of Int = Term(precedingSpaces)
           '{Tel.Atom.Inline($textExpr, $psExpr)}
 
         case Tel.Atom.Source(text) =>
@@ -514,7 +513,7 @@ object internal:
           '{Tel.Atom.Source($textExpr)}
 
         case Tel.Atom.Literal(delimiter, text) =>
-          val delimExpr = Expr(delimiter.s)
+          val delimExpr: Term of String = Term(delimiter.s)
           val textExpr = substituteMarker(text)
           '{Tel.Atom.Literal($delimExpr.tt, $textExpr)}
 
@@ -526,19 +525,19 @@ object internal:
         '{Array.from(${Expr.ofList(list)})}.asInstanceOf[Expr[Array[Tel.Atom]^{}]]
 
       def emitComment(c: Tel.Comment): Expr[Tel.Comment] =
-        '{Tel.Comment(${Expr(c.text.s)}.tt)}
+        '{Tel.Comment(${Term(c.text.s)}.tt)}
 
-      def emitTabulation(t: Tel.Tabulation): Expr[Tel.Tabulation] =
-        val markers = Expr(t.markerOffsets.stdlib.toList)
-        val headings = Expr(t.headings.stdlib.toList.map(_.s))
+      def emitTabulation(t: Tel.Tabulation): Term of Tel.Tabulation =
+        val markers: Term of List[Int] = Term(t.markerOffsets.stdlib.toList)
+        val headings: Term of List[String] = Term(t.headings.stdlib.toList.map(_.s))
         '{Tel.Tabulation(Array.from(${markers}), Array.from(${headings}.map(_.tt)))}
 
       def emitCompound(c: Tel.Compound): Expr[Tel.Compound] =
-        val keywordExpr = Expr(c.keyword.s)
+        val keywordExpr: Term of String = Term(c.keyword.s)
         val atomsExpr = emitAtomsArray(c.atoms)
 
-        val remarkExpr: Expr[Optional[Text]] = c.remark match
-          case text: Text => '{${Expr(text.s)}.tt: Optional[Text]}
+        val remarkExpr: Term of (? <: Optional[Text]) = c.remark match
+          case text: Text => '{${Term(text.s)}.tt: Optional[Text]}
           case _          => '{Unset}
 
         val childrenExpr = emitBlocks(c.children)
@@ -547,50 +546,50 @@ object internal:
       def emitBlock(b: Tel.Block): Expr[Tel.Block] =
         val comments = Array.quoted(b.comments.map(emitComment))
 
-        val tab: Expr[Optional[Tel.Tabulation]] = b.tabulation match
+        val tab: Term of (? <: Optional[Tel.Tabulation]) = b.tabulation match
           case t: Tel.Tabulation => '{${emitTabulation(t)}: Optional[Tel.Tabulation]}
           case _                 => '{Unset}
 
         val compounds = Array.quoted(b.compounds.map(emitCompound))
 
-        val tbl = Expr(b.trailingBlankLines)
+        val tbl: Term of Int = Term(b.trailingBlankLines)
         '{Tel.Block($comments, $tab, $compounds, $tbl)}
 
       def emitBlocks(blocks: Array[Tel.Block]^{}): Expr[Array[Tel.Block]^{}] =
         Array.quoted(blocks.map(emitBlock))
 
-      val directiveExpr: Expr[Optional[Text]] = document.interpreterDirective match
-        case text: Text => '{${Expr(text.s)}.tt: Optional[Text]}
+      val directiveExpr: Term of (? <: Optional[Text]) = document.interpreterDirective match
+        case text: Text => '{${Term(text.s)}.tt: Optional[Text]}
         case _          => '{Unset}
 
-      val pragmaExpr: Expr[Optional[Tel.Pragma]] = document.pragma match
+      val pragmaExpr: Term of (? <: Optional[Tel.Pragma]) = document.pragma match
         case p: Tel.Pragma =>
-          val versionExpr = '{(${Expr(p.version._1)}, ${Expr(p.version._2)})}
+          val versionExpr = '{(${Term(p.version._1)}, ${Term(p.version._2)})}
 
-          val referenceExpr: Expr[Optional[Tel.Pragma.Reference]] = p.reference match
+          val referenceExpr: Term of (? <: Optional[Tel.Pragma.Reference]) = p.reference match
             case r: Tel.Pragma.Reference =>
-              val selectorExpr: Expr[Optional[Tel.Pragma.Reference.Selector]] =
+              val selectorExpr: Term of (? <: Optional[Tel.Pragma.Reference.Selector]) =
                 r.selector match
                   case Tel.Pragma.Reference.Selector.Version(major, minor, patch) =>
-                    val version: Expr[Tel.Pragma.Reference.Selector] =
+                    val version: Term of Tel.Pragma.Reference.Selector =
                       ' {
                           Tel.Pragma.Reference.Selector.Version
-                            ( ${Expr(major)}, ${Expr(minor)}, ${Expr(patch)} )
+                            ( ${Term(major)}, ${Term(minor)}, ${Term(patch)} )
                         }
 
                     '{$version: Optional[Tel.Pragma.Reference.Selector]}
 
                   case Tel.Pragma.Reference.Selector.Tag(name) =>
-                    val tag: Expr[Tel.Pragma.Reference.Selector] =
-                      '{Tel.Pragma.Reference.Selector.Tag(${Expr(name.s)}.tt)}
+                    val tag: Term of Tel.Pragma.Reference.Selector =
+                      '{Tel.Pragma.Reference.Selector.Tag(${Term(name.s)}.tt)}
 
                     '{$tag: Optional[Tel.Pragma.Reference.Selector]}
 
                   case _ =>
                     '{Unset}
 
-              val ref: Expr[Tel.Pragma.Reference] =
-                '{Tel.Pragma.Reference(${Expr(r.domain.s)}.tt, ${Expr(r.name.s)}.tt, $selectorExpr)}
+              val ref: Term of Tel.Pragma.Reference =
+                '{Tel.Pragma.Reference(${Term(r.domain.s)}.tt, ${Term(r.name.s)}.tt, $selectorExpr)}
 
               '{$ref: Optional[Tel.Pragma.Reference]}
 
@@ -599,22 +598,22 @@ object internal:
 
           // Hoisted from the `map` below: a quote inside a combinator lambda in a macro
           // risks the `wildApprox` crash.
-          def liftText(s: String): Expr[Text] = '{${Expr(s)}.tt}
+          def liftText(s: String): Term of Text = '{${Term(s)}.tt}
 
-          val layersExpr: Expr[proscenium.List[Text]] =
-            Lifts.list(p.layers.map { layer => liftText(layer.s) })
+          val layersExpr: Term of proscenium.List[Text] =
+            Term.list[Text](p.layers.map { layer => liftText(layer.s) })
 
-          val signatureExpr: Expr[Optional[Text]] = p.signature match
-            case text: Text => '{${Expr(text.s)}.tt: Optional[Text]}
+          val signatureExpr: Term of (? <: Optional[Text]) = p.signature match
+            case text: Text => '{${Term(text.s)}.tt: Optional[Text]}
             case _          => '{Unset}
 
-          val sigilExpr: Expr[Optional[Char]] = p.sigil match
-            case c: Char => '{${Expr(c)}: Optional[Char]}
+          val sigilExpr: Term of (? <: Optional[Char]) = p.sigil match
+            case c: Char => '{${Term(c)}: Optional[Char]}
             case _       => '{Unset}
 
           val bodyExpr = emitBlocks(p.children)
 
-          val pragma: Expr[Tel.Pragma] =
+          val pragma: Term of Tel.Pragma =
             ' {
                 Tel.Pragma
                   ( $versionExpr,
@@ -630,7 +629,7 @@ object internal:
         case _ =>
           '{Unset}
 
-      val lineEndingsExpr: Expr[Tel.LineEndings] = document.lineEndings match
+      val lineEndingsExpr: Term of (? <: Tel.LineEndings) = document.lineEndings match
         case Tel.LineEndings.Lf   => '{Tel.LineEndings.Lf}
         case Tel.LineEndings.Crlf => '{Tel.LineEndings.Crlf}
 
@@ -647,22 +646,12 @@ object internal:
   //   - Boolean        for 0 holes
   //   - Option[Tel]    for 1 hole (the captured atom-as-scalar Tel)
   //   - Option[Tuple]  for 2+ holes (tuple of captured scalar Tels)
-  def extractor[parts <: Tuple: Type, origins <: Tuple: Type]
-    ( scrutinee: Expr[Tel] )
-  :   Macro[Boolean | Option[Tuple | Tel]] =
+  def extractor[parts <: Tuple: Lucid, origins <: Tuple: Lucid]
+    ( scrutinee: Term of Tel )
+    ( using Quotes )
+  :   Term of (? <: Boolean | Option[Tuple | Tel]) =
 
-    import quotes.reflect.*
-
-    def collectParts[tuple: Type](acc: List[String]): List[String] = Type.of[tuple] match
-      case '[head *: tail] =>
-        collectParts[tail]
-          ( TypeRepr.of[head]
-            . literal[String]
-            . or(halt(m"an interpolator's parts are string-literal types")) :: acc )
-
-      case _ => acc
-
-    val parts = collectParts[parts](Nil)
+    val parts: List[String] = listed(contextual.Interpolation.decodeParts[parts])
     val source: String = parts.mkString(MarkerString)
     val holeCount = parts.length - 1
 
@@ -689,12 +678,12 @@ object internal:
     val patternBytesExpr: Expr[Data] =
       // In-quote cast so the expanded tree is `Data`-typed; the outer `Expr` cast erases
       // the fresh `any.rd` the checker puts on any frozen-array-typed quote.
-      '{${Expr(source.getBytes("UTF-8").nn.toSeq)}.toArray.asInstanceOf[Data]}
+      '{${Term(source.getBytes("UTF-8").nn.toSeq)}.toArray.asInstanceOf[Data]}
       . asInstanceOf[Expr[Data]]
 
-    val markerExpr: Expr[Char] = Expr(Marker)
+    val markerExpr: Term of Char = Term(Marker)
 
-    val matchResult: Expr[Option[List[Tel]]] =
+    val matchResult: Term of Option[List[Tel]] =
       ' {
           val pattern: Tel.Document =
             contingency.unsafely(Tel.Parser.parse($patternBytesExpr))
@@ -705,13 +694,7 @@ object internal:
     if holeCount == 0 then '{$matchResult.isDefined: Boolean}
     else if holeCount == 1 then '{$matchResult.map(_.head): Option[Tel]}
     else
-      val telType = TypeRepr.of[Tel]
-
-      val tupleType =
-        AppliedType
-          ( defn.TupleClass(holeCount).info.typeSymbol.typeRef, List.fill(holeCount)(telType) )
-
-      tupleType.asType.absolve match
+      Type.tuple(List.fill(holeCount)(Type[Tel]).to(proscenium.List)*).absolve match
         case '[type result <: Tuple; result] =>
           ' {
               $matchResult.map: captures =>
@@ -894,40 +877,43 @@ object internal:
   private enum StagedKind:
     case IntK, LongK, BooleanK, TextK, StringK, InstanceK
 
-  def stagedParsable[value: Type](renames: Expr[Map[Text, Text]])(using Quotes)
-  :   Expr[value is Tel.Parsable] =
+  def stagedParsable[value: Lucid](renames: Term of Map[Text, Text])(using Quotes)
+  :   Term of (value is Tel.Parsable) =
 
-    import quotes.reflect.*
     import StagedKind.*
 
-    val tpe = TypeRepr.of[value].dealias
+    val tpe = Type[value].dealias
+    val classSymbol = tpe.classSymbol.or(halt(m"staged parsing requires a case class"))
 
-    val classSymbol = tpe.classSymbol.getOrElse:
-      report.errorAndAbort("staged parsing requires a case class")
+    if !classSymbol.caseClass then
+      halt:
+        m"""
+          staged parsing requires a case class; sums and other types use `Tel.Parsable.derived`
+        """
 
-    if !classSymbol.flags.is(Flags.Case) then
-      report.errorAndAbort
-        ( "staged parsing requires a case class; sums and other types use " +
-          "`Tel.Parsable.derived`" )
+    // A class which a method or a value owns is local to it.
+    classSymbol.owner match
+      case Symbol.Method(_) | Symbol.Field(_) =>
+        halt:
+          m"""
+            staged parsing requires a top-level or object-nested case class; method-local classes
+            use `Tel.Parsable.derived`
+          """
 
-    if classSymbol.owner.isTerm then
-      report.errorAndAbort
-        ( "staged parsing requires a top-level or object-nested case class; " +
-          "method-local classes use `Tel.Parsable.derived`" )
+      case _ =>
+        ()
 
-    val ctor = classSymbol.primaryConstructor
+    if proscenium.List.size(classSymbol.constructor.parameters) != 1 then
+      halt(m"staged parsing requires a single parameter list; use `Tel.Parsable.derived`")
 
-    if ctor.paramSymss.filterNot(_.exists(_.isTypeParam)).length != 1 then
-      report.errorAndAbort
-        ( "staged parsing requires a single parameter list; use " +
-          "`Tel.Parsable.derived`" )
+    def block(statements: Statement*)(result: Term): Term = Term.Block(statements, result)
 
-    def kindOf(fieldType: TypeRepr): StagedKind =
-      if fieldType =:= TypeRepr.of[Int] then IntK
-      else if fieldType =:= TypeRepr.of[Long] then LongK
-      else if fieldType =:= TypeRepr.of[Boolean] then BooleanK
-      else if fieldType =:= TypeRepr.of[Text] then TextK
-      else if fieldType =:= TypeRepr.of[String] then StringK
+    def kindOf(fieldType: Type): StagedKind =
+      if fieldType =:= Type[Int] then IntK
+      else if fieldType =:= Type[Long] then LongK
+      else if fieldType =:= Type[Boolean] then BooleanK
+      else if fieldType =:= Type[Text] then TextK
+      else if fieldType =:= Type[String] then StringK
       else InstanceK
 
     // Keywords compile to literal packed-word comparisons when no `@name`
@@ -938,10 +924,10 @@ object internal:
     // still parses: it always arrives as `KeywordOpaque` and takes the
     // general text step, which matches all fields by string.
     val literalKeys: Boolean =
-      val annotated = ctor.paramSymss.flatten.filterNot(_.isTypeParam).flatMap(_.annotations) ++
-        classSymbol.caseFields.flatMap(_.annotations)
+      val symbols: List[Symbol] =
+        listed(classSymbol.constructor.parameters).flatMap(listed(_)) ::: listed(classSymbol.fields)
 
-      !annotated.exists: annotation => annotation.tpe <:< TypeRepr.of[adversaria.name[?]]
+      annotated(symbols, Type[adversaria.name[?]]).isEmpty
 
     def packedKeyword(name: String): Option[Long] =
       val length = name.length
@@ -965,116 +951,101 @@ object internal:
     case class Field
       ( index:     Int,
         name:      String,
-        fieldType: TypeRepr,
+        fieldType: Type,
         kind:      StagedKind,
         packed:    Option[Long] )
 
-    val fields: List[Field] = classSymbol.caseFields.zipWithIndex.map: (symbol, index) =>
+    val fields: List[Field] = listed(classSymbol.fields).zipWithIndex.map: (symbol, index) =>
       val fieldType = tpe.memberType(symbol).dealias
-      val packed = packedKeyword(Tel.camelToKebab(symbol.name).s)
-      Field(index, symbol.name, fieldType, kindOf(fieldType), packed)
+      val name = symbol.name.s
+      Field(index, name, fieldType, kindOf(fieldType), packedKeyword(Tel.camelToKebab(name).s))
 
-    def summonField(field: Field): Expr[Tel.Field | Null] =
+    def summonField(field: Field): Term of (? <: Tel.Field | Null) =
       if field.kind != InstanceK then '{null}
-      else field.fieldType.asType.absolve match
+      else field.fieldType.absolve match
         case '[fieldType] =>
-          Expr.summon[fieldType is Tel.Field].getOrElse:
-            report.errorAndAbort
-              ( s"no Tel.Field instance for field ${field.name}: " +
-                field.fieldType.show )
+          Term.summon[fieldType is Tel.Field].or:
+            halt(m"no Tel.Field instance for field ${field.name}: ${field.fieldType.show}")
 
-    def declaredDefault(field: Field): Expr[Any] = field.fieldType.asType.absolve match
+    def declaredDefault(field: Field): Term of Any = field.fieldType.absolve match
       case '[fieldType] =>
-        '{wisteria.internal.default[value, fieldType](${Expr(field.index)}): Any}
+        '{wisteria.internal.default[value, fieldType](${Term(field.index)}): Any}
 
-    def zero(fieldType: TypeRepr): Term =
-      if fieldType =:= TypeRepr.of[Int] then Literal(IntConstant(0))
-      else if fieldType =:= TypeRepr.of[Long] then Literal(LongConstant(0L))
-      else if fieldType =:= TypeRepr.of[Boolean] then Literal(BooleanConstant(false))
-      else fieldType.asType.absolve match
-        case '[fieldType] => '{null.asInstanceOf[fieldType]}.asTerm
+    def zero(fieldType: Type): Term =
+      if fieldType =:= Type[Int] then Term(0)
+      else if fieldType =:= Type[Long] then Term(0L)
+      else if fieldType =:= Type[Boolean] then Term(false)
+      else fieldType.absolve match
+        case '[fieldType] => '{null.asInstanceOf[fieldType]}
 
+    // The reader, the foci and the tactic are capabilities, and the arrays are frozen: none is
+    // a `Term`'s topic, so each stays an `Expr`.
     def body
       ( reader:      Expr[TelReader],
-        indent:      Expr[Int],
+        indent:      Term of Int,
         foci:        Expr[Foci[Tel.Focus]],
         tactic:      Expr[Tactic[Tel.Error]],
         keys:        Expr[Array[String]^{}],
         instances:   Expr[Array[Tel.Field | Null]^{}],
         repeatables: Expr[Array[Boolean]^{}],
         fallbacks:   Expr[Array[Any]^{}],
-        table:       Expr[AnyRef],
+        table:       Term of AnyRef,
         lineAtoms:   Option[Expr[Array[Tel.Atom]^{}]] )
-    :   Expr[value] =
+    :   Term of value =
 
-      val owner = Symbol.spliceOwner
-      val bufferType = TypeRepr.of[scala.collection.mutable.ListBuffer[Any] | Null]
+      val bufferType = Type[scala.collection.mutable.ListBuffer[Any] | Null]
 
       // A field's mutable locals in the generated reader: its value; whether it has been
       // filled; whether a positionally-assigned atom filled it rather than a keyword child — a
       // later same-keyword child then fills a non-repeatable member twice (§20.2 step 5c); and,
       // for a field that may gather (a repeatable instance), its occurrence buffer, allocated
-      // lazily on the first occurrence.
+      // lazily on the first occurrence. Each is its definition and, by `ref`, a reference to it.
       case class Local
         ( field:      Field,
-          slot:       Symbol,
-          seen:       Symbol,
-          atomFilled: Symbol,
-          buffer:     Option[Symbol] )
+          slot:       Definition.Val,
+          seen:       Definition.Val,
+          atomFilled: Definition.Val,
+          buffer:     Option[Definition.Val] )
 
       val locals: List[Local] = fields.map: field =>
-        def local(prefix: String, typeRepr: TypeRepr): Symbol =
-          Symbol.newVal
-            ( owner, prefix+field.index, typeRepr, Flags.Mutable, Symbol.noSymbol )
+        def local(prefix: String, tpe: Type, initial: Term): Definition.Val =
+          Definition.Var((prefix+field.index).tt, tpe, initial)
 
         val buffer =
-          if field.kind != InstanceK then None else Some(local("gather", bufferType))
+          if field.kind != InstanceK then None else Some(local("gather", bufferType, '{null}))
 
         Local
           ( field,
-            local("slot", field.fieldType),
-            local("seen", TypeRepr.of[Boolean]),
-            local("atom", TypeRepr.of[Boolean]),
+            local("slot", field.fieldType, zero(field.fieldType)),
+            local("seen", Type[Boolean], Term(false)),
+            local("atom", Type[Boolean], Term(false)),
             buffer )
 
-      val slotDefs = locals.map: local => ValDef(local.slot, Some(zero(local.field.fieldType)))
-
-      val seenDefs = locals.map: local => ValDef(local.seen, Some(Literal(BooleanConstant(false))))
-
-      val atomFilledDefs = locals.map: local =>
-        ValDef(local.atomFilled, Some(Literal(BooleanConstant(false))))
-
-      val bufferDefs = locals.flatMap: local =>
-        local.buffer.map: symbol => ValDef(symbol, Some('{null}.asTerm))
-
-      val unit = Literal(UnitConstant())
+      val unit: Term = '{()}
 
       // One dispatch arm per field: read the value (with focus bookkeeping),
       // honoring the derived engine's semantics — a repeatable field gathers
       // every occurrence, a non-repeatable one keeps its first and skips the
       // rest.
-      val arms = locals.map: local =>
+      val arms: List[Term.Case] = locals.map: local =>
         val index = local.field.index
 
-        val keyText: Expr[Text] = '{$keys.readUnchecked(${Expr(index)}).tt}
+        val keyText: Term of Text = '{$keys.readUnchecked(${Term(index)}).tt}
 
         def firstWins(read: Term): Term =
-          If
-            ( Ref(local.seen),
-              Block
-                ( List
-                    ( If
-                        ( Ref(local.atomFilled),
-                          '{Tel.Parsable.duplicateFill()(using $tactic)}.asTerm,
-                          unit ) ),
-                  '{$reader.skipEntry($indent)}.asTerm ),
-              Block
-                ( List
-                    ( Assign(Ref(local.slot), read),
-                      Assign(Ref(local.seen), Literal(BooleanConstant(true))) ),
-                  unit ) )
+          Term.If
+            ( local.seen.ref,
+              block
+                ( Term.If
+                    ( local.atomFilled.ref,
+                      '{Tel.Parsable.duplicateFill()(using $tactic)},
+                      unit ) )
+                ( '{$reader.skipEntry($indent)} ),
+              block
+                ( Term.Assign(local.slot.ref, read), Term.Assign(local.seen.ref, Term(true)) )
+                ( unit ) )
 
-        val rhs: Term = local.field.fieldType.asType.absolve match
+        val rhs: Term = local.field.fieldType.absolve match
           case '[fieldType] =>
             local.field.kind match
               case IntK =>
@@ -1084,16 +1055,12 @@ object internal:
                         $reader.int().lay(Tel.Parsable.scalarFault($reader, t"Int", 0))(identity)
                     }
 
-                  . asTerm
-
               case LongK =>
                 firstWins:
                   ' {
                       Tel.Parsable.focusing($foci, $reader, $keyText):
                         $reader.long().lay(Tel.Parsable.scalarFault($reader, t"Long", 0L))(identity)
                     }
-
-                  . asTerm
 
               case BooleanK =>
                 firstWins:
@@ -1103,8 +1070,6 @@ object internal:
                         . lay(Tel.Parsable.scalarFault($reader, t"Boolean", false))(identity)
                     }
 
-                  . asTerm
-
               case TextK =>
                 firstWins:
                   ' {
@@ -1112,8 +1077,6 @@ object internal:
                         $reader.atom()
                         . lay { $reader.fault(Tel.Error.Reason.Absent); t"" } (identity)
                     }
-
-                  . asTerm
 
               case StringK =>
                 firstWins:
@@ -1123,20 +1086,16 @@ object internal:
                         . lay { $reader.fault(Tel.Error.Reason.Absent); "" } (_.s)
                     }
 
-                  . asTerm
-
               case InstanceK =>
-                val bufferRef = Ref(local.buffer.get)
+                val bufferRef = local.buffer.get.ref
 
                 val bufferExpr =
-                  bufferRef.asExprOf[scala.collection.mutable.ListBuffer[Any] | Null]
+                  bufferRef.narrow[scala.collection.mutable.ListBuffer[Any] | Null]
 
                 val ensure: Term =
-                  If
-                    ( '{$bufferExpr == null}.asTerm,
-                      Assign
-                        ( bufferRef,
-                          '{scala.collection.mutable.ListBuffer.empty[Any]}.asTerm ),
+                  Term.If
+                    ( '{$bufferExpr == null},
+                      Term.Assign(bufferRef, '{scala.collection.mutable.ListBuffer.empty[Any]}),
                       unit )
 
                 val append: Term =
@@ -1144,64 +1103,64 @@ object internal:
                       $bufferExpr.asInstanceOf[scala.collection.mutable.ListBuffer[Any]].addOne
                         ( Tel.Parsable.focusing($foci, $reader, $keyText):
                             Tel.Parsable.parseElement
-                              ( $instances.readUnchecked(${Expr(index)}).asInstanceOf[Tel.Parsing],
+                              ( $instances.readUnchecked(${Term(index)}).asInstanceOf[Tel.Parsing],
                                 $reader,
                                 $indent ) )
                     }
 
-                  . asTerm
-
                 val read: Term =
                   ' {
                       Tel.Parsable.focusing($foci, $reader, $keyText):
-                        $instances.readUnchecked(${Expr(index)})
+                        $instances.readUnchecked(${Term(index)})
                         . asInstanceOf[fieldType is Tel.Field]
                         . parse($reader, $indent)
                     }
 
-                  . asTerm
-
-                If
-                  ( '{$repeatables.readUnchecked(${Expr(index)})}.asTerm,
-                    Block(List(ensure, append), unit),
+                Term.If
+                  ( '{$repeatables.readUnchecked(${Term(index)})},
+                    block(ensure, append)(unit),
                     firstWins(read) )
 
-        CaseDef(Literal(IntConstant(index)), None, rhs)
+        Term.Case(Pattern.Value(Term(index)), rhs)
 
-      val fallthrough = CaseDef(Wildcard(), None, '{$reader.skipEntry($indent)}.asTerm)
+      val fallthrough = Term.Case(Pattern.Wildcard(), '{$reader.skipEntry($indent)})
 
       // The §19.2 atom phase over the entry line's own atoms, run before the
       // keyword loop so a repeatable field's atoms precede its same-keyword
       // children (§18.3 step 4). Generated only for the entry form — the
       // document root carries no atoms (§20.2) — and guarded at runtime, so
       // the dominant atomless shape pays a single length test.
-      val prepass: List[Statement] = lineAtoms.toList.map: atoms =>
+      val prepass: List[Statement] = lineAtoms.toList.map[Statement]: atoms =>
         val assignment =
-          Symbol.newVal(owner, "positional", TypeRepr.of[AnyRef], Flags.EmptyFlags, Symbol.noSymbol)
+          Definition.Val
+            ( t"positional",
+              Type[AnyRef],
+              '{Tel.Parsable.positionalAssign($table, $atoms)(using $tactic)} )
 
-        val assignmentExpr = Ref(assignment).asExprOf[AnyRef]
+        val assignmentExpr = assignment.ref.narrow[AnyRef]
 
-        val deliveries: List[Statement] = locals.map: local =>
+        val deliveries: List[Statement] = locals.map[Statement]: local =>
           val index = local.field.index
 
-          val keyText: Expr[Text] = '{$keys.readUnchecked(${Expr(index)}).tt}
-          val count: Expr[Int] = '{Tel.Parsable.positionalCount($assignmentExpr, ${Expr(index)})}
+          val keyText: Term of Text = '{$keys.readUnchecked(${Term(index)}).tt}
 
-          val first: Expr[Text] =
-            '{Tel.Parsable.positionalText($assignmentExpr, ${Expr(index)}, 0)}
+          val count: Term of Int =
+            '{Tel.Parsable.positionalCount($assignmentExpr, ${Term(index)})}
+
+          val first: Term of Text =
+            '{Tel.Parsable.positionalText($assignmentExpr, ${Term(index)}, 0)}
 
           // A slot filled from an atom is `seen`, so the keyword loop's
           // first-wins step skips a later same-keyword child (and reports
           // the duplicate fill).
           def fill(value: Term): Term =
-            Block
-              ( List
-                  ( Assign(Ref(local.slot), value),
-                    Assign(Ref(local.seen), Literal(BooleanConstant(true))),
-                    Assign(Ref(local.atomFilled), Literal(BooleanConstant(true))) ),
-                unit )
+            block
+              ( Term.Assign(local.slot.ref, value),
+                Term.Assign(local.seen.ref, Term(true)),
+                Term.Assign(local.atomFilled.ref, Term(true)) )
+              ( unit )
 
-          val deliver: Term = local.field.fieldType.asType.absolve match
+          val deliver: Term = local.field.fieldType.absolve match
             case '[fieldType] =>
               local.field.kind match
                 case IntK =>
@@ -1211,16 +1170,12 @@ object internal:
                           Tel.Parsable.atomInt($first)(using $tactic)
                       }
 
-                    . asTerm
-
                 case LongK =>
                   fill:
                     ' {
                         Tel.Parsable.focusing($foci, $reader, $keyText):
                           Tel.Parsable.atomLong($first)(using $tactic)
                       }
-
-                    . asTerm
 
                 case BooleanK =>
                   fill:
@@ -1229,24 +1184,20 @@ object internal:
                           Tel.Parsable.atomBoolean($first)(using $tactic)
                       }
 
-                    . asTerm
+                case TextK => fill(first)
 
-                case TextK => fill(first.asTerm)
-
-                case StringK => fill('{$first.s}.asTerm)
+                case StringK => fill('{$first.s})
 
                 case InstanceK =>
-                  val bufferRef = Ref(local.buffer.get)
+                  val bufferRef = local.buffer.get.ref
 
                   val bufferExpr =
-                    bufferRef.asExprOf[scala.collection.mutable.ListBuffer[Any] | Null]
+                    bufferRef.narrow[scala.collection.mutable.ListBuffer[Any] | Null]
 
                   val ensure: Term =
-                    If
-                      ( '{$bufferExpr == null}.asTerm,
-                        Assign
-                          ( bufferRef,
-                            '{scala.collection.mutable.ListBuffer.empty[Any]}.asTerm ),
+                    Term.If
+                      ( '{$bufferExpr == null},
+                        Term.Assign(bufferRef, '{scala.collection.mutable.ListBuffer.empty[Any]}),
                         unit )
 
                   // §19.2: a repeatable member takes every atom assigned to
@@ -1259,22 +1210,20 @@ object internal:
                           $bufferExpr.asInstanceOf[scala.collection.mutable.ListBuffer[Any]].addOne
                             ( Tel.Parsable.focusing($foci, $reader, $keyText):
                                 Tel.Parsable.parseAtomElement
-                                  ( $instances.readUnchecked(${Expr(index)})
+                                  ( $instances.readUnchecked(${Term(index)})
                                     . asInstanceOf[Tel.Parsing],
                                     Tel.Parsable.positionalText
-                                      ( $assignmentExpr, ${Expr(index)}, occurrence ) )
+                                      ( $assignmentExpr, ${Term(index)}, occurrence ) )
                                   ( using $tactic ) )
 
                           occurrence += 1
                       }
 
-                    . asTerm
-
                   val single: Term =
                     fill:
                       ' {
                           val instance =
-                            $instances.readUnchecked(${Expr(index)})
+                            $instances.readUnchecked(${Term(index)})
                             . asInstanceOf[fieldType is Tel.Field]
 
                           Tel.Parsable.focusing($foci, $reader, $keyText):
@@ -1283,47 +1232,34 @@ object internal:
                             else instance.parseAtom($first)(using $tactic)
                         }
 
-                      . asTerm
-
-                  If
-                    ( '{$repeatables.readUnchecked(${Expr(index)})}.asTerm,
-                      Block(List(ensure), gather),
+                  Term.If
+                    ( '{$repeatables.readUnchecked(${Term(index)})},
+                      block(ensure)(gather),
                       single )
 
-          If('{$count > 0}.asTerm, deliver, unit)
+          Term.If('{$count > 0}, deliver, unit)
 
-        If
-          ( '{$atoms.length > 0}.asTerm,
-            Block
-              ( ValDef
-                  ( assignment,
-                    Some
-                      ( '{Tel.Parsable.positionalAssign($table, $atoms)(using $tactic)}
-                        . asTerm ) ) ::
-                deliveries,
-                unit ),
+        Term.If
+          ( '{$atoms.length > 0},
+            Term.Block((assignment :: deliveries).to(proscenium.List), unit),
             unit )
 
       // The keyword loop. With literal keywords, each step compares the
       // packed word against the wire keywords as immediate constants,
       // resolving an opaque keyword through the linear text step; otherwise
       // (runtime renames) every keyword resolves through the text step.
-      val run = Symbol.newVal(owner, "run", TypeRepr.of[Boolean], Flags.Mutable, Symbol.noSymbol)
-      val word = Symbol.newVal(owner, "word", TypeRepr.of[Long], Flags.EmptyFlags, Symbol.noSymbol)
-      val found = Symbol.newVal(owner, "found", TypeRepr.of[Int], Flags.EmptyFlags, Symbol.noSymbol)
-      val wordRef = Ref(word).asExprOf[Long]
+      val run = Definition.Var(t"run", Type[Boolean], Term(true))
+      val word = Definition.Val(t"word", Type[Long], '{$reader.keywordWord($indent)})
+      val wordRef = word.ref.narrow[Long]
 
       def chain(remaining: List[Field]): Term = remaining match
-        case Nil => Literal(IntConstant(-1))
+        case Nil => Term(-1)
 
         case field :: rest => field.packed match
           case None => chain(rest)
 
           case Some(packed) =>
-            If
-              ( '{$wordRef == ${Expr(packed)}}.asTerm,
-                Literal(IntConstant(field.index)),
-                chain(rest) )
+            Term.If('{$wordRef == ${Term(packed)}}, Term(field.index), chain(rest))
 
       // With enough fields, a perfect hash of their packed keywords in place of the chain.
       def literals(remaining: List[Field]): scala.collection.immutable.List[(Int, Long)] =
@@ -1334,138 +1270,132 @@ object internal:
             case None         => literals(rest)
             case Some(packed) => (field.index, packed) :: literals(rest)
 
+      // `PerfectHash` takes and gives `Expr`s.
       def dispatch: Term =
-        val hashed = PerfectHash.dispatch(literals(fields), wordRef, Expr(-1))
-        if hashed == null then chain(fields) else hashed.asTerm
+        val hashed: Expr[Int] | Null =
+          PerfectHash.dispatch(literals(fields), wordRef.expr, '{-1})
 
-      val textStep: Term = '{Tel.Parsable.keywordIndex($keys, $reader.keywordText)}.asTerm
+        if hashed == null then chain(fields) else hashed.nn.term
+
+      val textStep: Term = '{Tel.Parsable.keywordIndex($keys, $reader.keywordText)}
 
       val resolve: Term =
         if literalKeys then
-          If('{$wordRef == TelReader.KeywordOpaque}.asTerm, textStep, dispatch)
+          Term.If('{$wordRef == TelReader.KeywordOpaque}, textStep, dispatch)
         else
           textStep
 
-      val step: Term =
-        Block
-          ( List(ValDef(word, Some('{$reader.keywordWord($indent)}.asTerm))),
-            If
-              ( '{$wordRef == TelReader.KeywordEnd}.asTerm,
-                Assign(Ref(run), Literal(BooleanConstant(false))),
-                Block
-                  ( List(ValDef(found, Some(resolve))),
-                    Match(Ref(found), arms :+ fallthrough) ) ) )
+      val found = Definition.Val(t"found", Type[Int], resolve)
 
-      val loop: List[Statement] =
-        List(ValDef(run, Some(Literal(BooleanConstant(true)))), While(Ref(run), step))
+      val step: Term =
+        block(word):
+          Term.If
+            ( '{$wordRef == TelReader.KeywordEnd},
+              Term.Assign(run.ref, Term(false)),
+              block(found)(Term.Match(found.ref, (arms :+ fallthrough).to(proscenium.List))) )
+
+      val loop: List[Statement] = List(run, Term.While(run.ref, step))
 
       // Fields whose keywords never arrived — and repeatable fields, whose
       // collection is always built from the gathered occurrences (zero
       // occurrences build the empty collection; a repeatable field never
       // consults the declared default), exactly as the derived engine does.
-      val absents: List[Term] = locals.map: local =>
+      val absents: List[Statement] = locals.map[Statement]: local =>
         val index = local.field.index
 
-        local.field.fieldType.asType.absolve match
+        local.field.fieldType.absolve match
           case '[fieldType] =>
-            val keyText: Expr[Text] = '{$keys.readUnchecked(${Expr(index)}).tt}
+            val keyText: Term of Text = '{$keys.readUnchecked(${Term(index)}).tt}
 
-            val onAbsent: Expr[fieldType] = local.field.kind match
+            val onAbsent: Term of fieldType = local.field.kind match
               case InstanceK =>
                 ' {
-                    $instances.readUnchecked(${Expr(index)}).asInstanceOf[fieldType is Tel.Field]
+                    $instances.readUnchecked(${Term(index)}).asInstanceOf[fieldType is Tel.Field]
                     . absent()(using $tactic)
                   }
 
-              case IntK     => '{Tel.Parsable.missing[Int](0)(using $tactic)}.asExprOf[fieldType]
-              case LongK    => '{Tel.Parsable.missing[Long](0L)(using $tactic)}.asExprOf[fieldType]
-              case TextK    => '{Tel.Parsable.missing[Text](t"")(using $tactic)}.asExprOf[fieldType]
+              case IntK =>
+                '{Tel.Parsable.missing[Int](0)(using $tactic)}.term.narrow[fieldType]
+
+              case LongK =>
+                '{Tel.Parsable.missing[Long](0L)(using $tactic)}.term.narrow[fieldType]
+
+              case TextK =>
+                '{Tel.Parsable.missing[Text](t"")(using $tactic)}.term.narrow[fieldType]
 
               case StringK =>
-                '{Tel.Parsable.missing[String]("")(using $tactic)}.asExprOf[fieldType]
+                '{Tel.Parsable.missing[String]("")(using $tactic)}.term.narrow[fieldType]
 
               case BooleanK =>
-                '{Tel.Parsable.missing[Boolean](false)(using $tactic)}.asExprOf[fieldType]
+                '{Tel.Parsable.missing[Boolean](false)(using $tactic)}.term.narrow[fieldType]
 
             val resolveAbsent: Term =
-              Assign
-                ( Ref(local.slot),
+              Term.Assign
+                ( local.slot.ref,
                   ' {
                       val declared =
-                        $fallbacks.readUnchecked(${Expr(index)}).asInstanceOf[Optional[fieldType]]
+                        $fallbacks.readUnchecked(${Term(index)}).asInstanceOf[Optional[fieldType]]
 
                       if !declared.absent then declared.asInstanceOf[fieldType]
                       else Tel.Parsable.focusingUnlocated($foci, $keyText)($onAbsent)
-                    }
+                    } )
 
-                  . asTerm )
-
-            val whenUnseen: Term =
-              If('{!${Ref(local.seen).asExprOf[Boolean]}}.asTerm, resolveAbsent, unit)
+            val seen = local.seen.ref.narrow[Boolean]
+            val whenUnseen: Term = Term.If('{!$seen}, resolveAbsent, unit)
 
             local.field.kind match
               case InstanceK =>
                 val bufferExpr =
-                  Ref(local.buffer.get)
-                  . asExprOf[scala.collection.mutable.ListBuffer[Any] | Null]
+                  local.buffer.get.ref.narrow[scala.collection.mutable.ListBuffer[Any] | Null]
 
                 val gatherFinish: Term =
-                  Assign
-                    ( Ref(local.slot),
+                  Term.Assign
+                    ( local.slot.ref,
                       ' {
                           Tel.Parsable.focusingUnlocated($foci, $keyText):
                             Tel.Parsable.gathered[fieldType]
-                              ( $instances.readUnchecked(${Expr(index)}).asInstanceOf[Tel.Parsing],
+                              ( $instances.readUnchecked(${Term(index)}).asInstanceOf[Tel.Parsing],
                                 ( $bufferExpr match
                                     case null   => Nil
                                     case buffer => buffer.toList )
 
                                 . to(proscenium.List) )
-                        }
+                        } )
 
-                      . asTerm )
-
-                If('{$repeatables.readUnchecked(${Expr(index)})}.asTerm, gatherFinish, whenUnseen)
+                Term.If
+                  ( '{$repeatables.readUnchecked(${Term(index)})}, gatherFinish, whenUnseen )
 
               case _ =>
                 whenUnseen
 
       val construct: Term =
-        val typeArguments = tpe match
-          case AppliedType(_, arguments) => arguments
-          case _                         => Nil
+        Term.construct(tpe, locals.map[Term](_.slot.ref).to(proscenium.List)*)
 
-        val newTerm = Select(New(Inferred(tpe)), ctor)
+      val statements: List[Statement] =
+        locals.map[Statement](_.slot) ::: locals.map[Statement](_.seen) :::
+          locals.map[Statement](_.atomFilled) ::: locals.flatMap[Statement](_.buffer.toList) :::
+          prepass ::: loop ::: absents
 
-        val applied =
-          if typeArguments.isEmpty then newTerm
-          else TypeApply(newTerm, typeArguments.map { argument => Inferred(argument) })
+      Term.Block(statements.to(proscenium.List), construct).narrow[value]
 
-        Apply(applied, locals.map { local => Ref(local.slot) })
-
-      Block
-        ( slotDefs ::: seenDefs ::: atomFilledDefs ::: bufferDefs ::: prepass ::: loop ::: absents,
-          construct )
-
-      . asExprOf[value]
-
-    def summonOrAbort[required: Type](role: String): Expr[required] =
-      Expr.summon[required].getOrElse:
-        report.errorAndAbort(s"staged parsing needs a contextual $role")
+    // The foci and the tactic are capabilities, which are no `Term`'s topic.
+    def summonOrAbort[required: Lucid](role: String): Expr[required] =
+      Expr.summon[required].getOrElse(halt(m"staged parsing needs a contextual $role"))
 
     val fociExpr = summonOrAbort[Foci[Tel.Focus]]("Foci[Tel.Focus]")
     val tacticExpr = summonOrAbort[Tactic[Tel.Error]]("Tactic[Tel.Error]")
-    val nameExprs = fields.map: field => Expr(field.name)
-    val instanceExprs = fields.map(summonField)
-    val fallbackExprs = fields.map(declaredDefault)
+    val names: List[Term of String] = fields.map[Term of String](field => Term(field.name))
+    val fieldInstances: List[Term of (? <: Tel.Field | Null)] = fields.map(summonField)
+    val defaults: List[Term of Any] = fields.map(declaredDefault)
 
     // A primitive field's §20.2 nature is fixed by its type here; an
     // instance-backed field's is read from the instance when the positional
     // table is built, so its entry is only a placeholder.
-    val natureExprs: List[Expr[Tel.Nature]] = fields.map(_.kind).map:
-      case BooleanK  => '{Tel.Nature.Flag}
-      case InstanceK => '{Tel.Nature.Struct}
-      case _         => '{Tel.Nature.Scalar}
+    val kinds: List[Term of (? <: Tel.Nature)] =
+      fields.map(_.kind).map[Term of (? <: Tel.Nature)]:
+        case BooleanK  => '{Tel.Nature.Flag}
+        case InstanceK => '{Tel.Nature.Struct}
+        case _         => '{Tel.Nature.Scalar}
 
     ' {
         // Sealed per the codec-thunk pattern, like the derived instances: the
@@ -1473,21 +1403,26 @@ object internal:
         // The instance and default arrays are single lazy vals, so recursive
         // self-references stay deferred until the first parse.
         // [quote-wall] codec seal inside quoted generated parser
-        caps.unsafe.unsafeAssumePure:
+        caps.unsafe.unsafeAssumePure[value is Tel.Parsable]:
           val foci: Foci[Tel.Focus] = $fociExpr
           val tactic: Tactic[Tel.Error] = $tacticExpr
 
           val keys: Array[String]^{} =
-            Tel.Parsable.wireKeywords(Array[String](${Varargs(nameExprs)}*), $renames)
+            Tel.Parsable.wireKeywords
+              ( Array[String](${Term.varargs[String](names.to(proscenium.List))}*), $renames )
 
-          lazy val instances: Array[Tel.Field | Null]^{} = Array(${Varargs(instanceExprs)}*)
+          lazy val instances: Array[Tel.Field | Null]^{} =
+            Array[Tel.Field | Null]
+              ( ${Term.varargs[Tel.Field | Null](fieldInstances.to(proscenium.List))}* )
 
           lazy val repeatables: Array[Boolean]^{} =
             instances.remap: instance => instance != null && Tel.Parsable.repeats(instance)
 
-          lazy val fallbacks: Array[Any]^{} = Array[Any](${Varargs(fallbackExprs)}*)
+          lazy val fallbacks: Array[Any]^{} =
+            Array[Any](${Term.varargs[Any](defaults.to(proscenium.List))}*)
 
-          lazy val natures: Array[Tel.Nature]^{} = Array[Tel.Nature](${Varargs(natureExprs)}*)
+          lazy val natures: Array[Tel.Nature]^{} =
+            Array[Tel.Nature](${Term.varargs[Tel.Nature](kinds.to(proscenium.List))}*)
 
           // The §19.2 profile table: one per generated instance, built on
           // first use so recursive self-references stay deferred, like the
