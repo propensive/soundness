@@ -1310,7 +1310,8 @@ object internal:
         scala.Iterator(open) ++ List.iterator(locals).map(_.slot) ++
           List.iterator(locals).map(_.seen) ++ List.iterator(loop) ++ List.iterator(absents)
 
-      Term.Block(statements.to(List), Term.construct(tpe, locals.map[Term](_.slot.ref)*)).narrow[value]
+      Term.Block(statements.to(List), Term.construct(tpe, locals.map[Term](_.slot.ref)*))
+      . narrow[value]
 
     // The foci and the tactic are capabilities, which are no `Term`'s topic.
     def summonOrAbort[required: Lucid](role: String): Expr[required] =
