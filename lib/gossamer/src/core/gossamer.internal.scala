@@ -390,7 +390,7 @@ object internal:
 
     val clauses: List[Term.Case] = unwrap(cases) match
       case Term.Lambda(_, Term.Match(_, clauses)) => proscenium.List.iterator(clauses).toList
-      case _                                      => halt(m"fuzzy requires a partial-function literal")
+      case _ => halt(m"fuzzy requires a partial-function literal")
 
     def wildcard(pattern: Pattern): Boolean = pattern match
       case Pattern.Wildcard()                  => true
@@ -415,8 +415,11 @@ object internal:
 
     val patternExprs: List[Expr[Text]] = specific.map: clause =>
       literal(clause.pattern) match
-        case Some(text) => '{Text(${Term(text)})}
-        case None       => halt(m"fuzzy case patterns must be a string literal or `t\"…\"` literal")
+        case Some(text) =>
+          '{Text(${Term(text)})}
+
+        case None =>
+          halt(m"fuzzy case patterns must be a string literal or `t\"…\"` literal")
 
     // The thunks stay `Expr`s: a function type captures, so it cannot be a `Topic`.
     val nonWildcardThunks: List[Expr[() => result]] = specific.map: clause =>

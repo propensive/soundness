@@ -167,9 +167,9 @@ object Macros:
     val condition: Term of Boolean = '{$next <= $limit}
     val unit: Term of Unit = '{()}
 
-    val step =
-      Term.Block
-        ( List(Term.Assign(total.ref, '{$sum + $next}), Term.Assign(index.ref, '{$next + 1})), unit )
+    val add = Term.Assign(total.ref, '{$sum + $next})
+    val advance = Term.Assign(index.ref, '{$next + 1})
+    val step = Term.Block(List(add, advance), unit)
 
     Term.Block(List(total, index, Term.While(condition, step)), total.ref).narrow[Int]
 
@@ -191,7 +191,7 @@ object Macros:
   def summed(first: Term of Int, second: Term of Int, third: Term of Int)(using Quotes)
   :   Term of Int =
 
-    val parameters = List("first".tt -> Type[Int], "second".tt -> Type[Int], "third".tt -> Type[Int])
+    val parameters = List("first".tt, "second".tt, "third".tt).map(_ -> Type[Int])
 
     val function = Term.Lambda(parameters, Type[Int]): arguments =>
       arguments.fold[Term of Int]('{0}): (sum, next) =>

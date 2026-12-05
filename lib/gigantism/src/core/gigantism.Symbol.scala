@@ -37,7 +37,7 @@ import scala.reflect.TypeTest
 
 import dotty.tools.dotc.ast.tpd
 import dotty.tools.dotc.core.Symbols.toDenot
-import dotty.tools.dotc.core.{Annotations, Contexts, Flags, Names, Symbols, Types}
+import dotty.tools.dotc.core.{Annotations, Contexts, Flags, Names, Symbols}
 
 import anticipation.*
 import murmuration.*
@@ -196,6 +196,7 @@ object Symbol extends scala.caps.Pure:
     def named(name: Text)(using Quotes): Optional[Module] =
       given Contexts.Context = context
       val found = Symbols.getModuleIfDefined(name.s)
+
       if !found.exists || found.isAbsent() || !found.is(Flags.Module) then Unset
       else optional(found).asInstanceOf[Optional[Module]]
 
@@ -258,9 +259,7 @@ object Symbol extends scala.caps.Pure:
     // both for a method which stands alone.
     def local(name: Text, parameters: List[(Text, Type)], result: Type)(using Quotes): Method =
       given Contexts.Context = context
-      val names = List.iterator(parameters).map(parameter => Names.termName(parameter(0).s)).toList
-      val types = List.iterator(parameters).map(_(1).rawType).toList
-      val signature = Types.MethodType(names)(_ => types, _ => result.rawType)
+      val signature = Type.Method(parameters, result).rawType
 
       Symbols.newSymbol(context.owner, Names.termName(name.s), Flags.Method, signature)
       . asInstanceOf[Method]

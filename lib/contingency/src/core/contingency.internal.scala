@@ -58,8 +58,8 @@ object internal:
     case _ =>
       Unset
 
-  // A typed `recover[…]`/`mitigate[…]`/… expands to the same constructor call as the transparent
-  // form, under a `Typed` ascription from its declared result type.
+  // A typed `recover[…]`/`mitigate[…]`/… expands to the same constructor call as the
+  // transparent form, under a `Typed` ascription from its declared result type.
   def unwrap(term: Term)(using Quotes): Term = term match
     case Term.Inlined(_, inner) => unwrap(inner)
     case Term.Typed(inner, _)   => unwrap(inner)

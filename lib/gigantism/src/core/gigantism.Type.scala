@@ -223,7 +223,7 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
     // types which refer to them: `Type.Lambda("element".tt)(_ => …)` is `[element] =>> …`.
     def apply(names: Text*)(body: List[Type] => Type)(using Quotes): Lambda =
       given Contexts.Context = context
-      val parameters = List.iterator(names).map(name => Names.typeName(name.s)).toList
+      val parameters = List.iterator(names).map { name => Names.typeName(name.s) }.toList
 
       wrapType:
         Types.HKTypeLambda(parameters)

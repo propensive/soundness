@@ -113,8 +113,8 @@ object Pattern extends scala.caps.Pure:
   opaque type Typed <: Pattern = Pattern
 
   object Typed:
-    given test: TypeTest[Optional[Tree], Typed] =
-      shapeTest(tree => tree.isInstanceOf[tpd.Typed] && !sequence(tree))
+    given test: TypeTest[Optional[Tree], Typed] = shapeTest: tree =>
+      tree.isInstanceOf[tpd.Typed] && !sequence(tree)
 
     def apply(pattern: Pattern, tpe: Type)(using Quotes): Typed =
       given Contexts.Context = context
@@ -172,9 +172,9 @@ object Pattern extends scala.caps.Pure:
 
   object Value:
     given test: TypeTest[Optional[Tree], Value] = shapeTest:
-      case _: tpd.Literal   => true
+      case _: tpd.Literal    => true
       case tree: tpd.RefTree => tree.name.isTermName && !wildcard(tree) && !sequence(tree)
-      case _                => false
+      case _                 => false
 
     // The term is a literal or a stable name; `Pattern.Value(Term(1))` is `case 1`.
     def apply(term: Term): Value = wrap(term.tree)

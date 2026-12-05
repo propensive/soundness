@@ -36,7 +36,7 @@ import scala.quoted.Quotes
 import scala.reflect.TypeTest
 
 import dotty.tools.dotc.ast.tpd
-import dotty.tools.dotc.core.{Contexts, Names, Symbols, Types}
+import dotty.tools.dotc.core.{Contexts, Types}
 
 import anticipation.*
 import vacuous.*
@@ -170,7 +170,9 @@ trait TermShapes:
 
   object Closure:
     given test: TypeTest[Optional[Tree], Closure] = shapeTest(_.isInstanceOf[tpd.Closure])
-    def unapply(term: Closure): Some[Term] = Some(wrapTerm(term.tree.asInstanceOf[tpd.Closure].meth))
+
+    def unapply(term: Closure): Some[Term] =
+      Some(wrapTerm(term.tree.asInstanceOf[tpd.Closure].meth))
 
   // The shape of a term which is a function literal: its parameters, and its body. A partial
   // function written as cases is one, whose body is a `Term.Match`, and so is a context
@@ -198,9 +200,7 @@ trait TermShapes:
     :   Lambda =
 
       given Contexts.Context = context
-      val names = List.iterator(parameters).map(parameter => Names.termName(parameter(0).s)).toList
-      val types = List.iterator(parameters).map(_(1).rawType).toList
-      val signature = Types.MethodType(names)(_ => types, _ => result.rawType)
+      val signature = Type.Method(parameters, result).rawType.asInstanceOf[Types.MethodType]
 
       // The compiler makes the function's method the owner of whatever its body defines.
       positioned:
