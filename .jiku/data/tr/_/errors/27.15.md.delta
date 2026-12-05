@@ -1,0 +1,56 @@
+jiku 2 language
+
+% 0 1 0 1ac284462187383109a09dd0276414ce
+
+@ 0 1 0 045c312c1dcfaa560812fe72fae69766
++ Bir aritmetik işlem temsil edilebilir bir sonuç üretemediğinde bildirilir.
+
+@ 0 2 0 1e445dbeaa96a90810b92ee08e274393
++ Bu, temsil edilemeyen bir *değerden* farklıdır; o durum türe bağlı olarak
++ `Decimal.Error` ya da `Rational.Error` hatasıdır.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Neden
+
+@ 0 3 0 000e68e93e3e64bf00e6ce2b65809593
++ Hypotenuse'un denetimli bölmesi, tamsayının sıfıra bölünmesi ya da
++ `MinValue / -1` (pozitif aralığı taşırır) gibi durumlarda bu hatayı
++ bildirir.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Örnek ileti
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 139202f658cf802305415a82c62875d3
+
+% 1 1 0 1a6d749e730282fb187a0e8de0844cad
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Varyantlar
+
+% 0 1 0 16cecf001828935f0cf594fda17190aa
+
+@ 0 2 0 0f68f9e8dcfa842b193e86bfcdc666d0
++ Bölen sıfırdı. Yalnızca `import arithmeticOptions.checkedDivision` altında bildirilir;
++ denetimsiz varsayılan, platformun kendi bölme anlamının geçerli olmasına izin verir.
+
+% 0 1 0 011ca2852200d3010e938667025ca930
+
+@ 0 3 0 1d4fa29541cdd4880f2eca5d28f25dc4
++ Sonuç, türünün aralığını aştı. Yalnızca
++ `import arithmeticOptions.checkedOverflow` altında bildirilir. İkisi birleştirilene kadar bu hata
++ `SN-331` (`OverflowError`) idi.
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Çözüm
+
+@ 0 2 0 1962d90b53da4c6912aece05fefdbfc0
++ Sıfır bölenlere karşı önlem alın; `MinValue / -1` durumu için bölmeden önce
++ bölüneni genişletin.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Ayrıca bakınız
+
+@ 0 1 0 058561df40e5f36c17b6a42792798270
++ - Kaynak: `lib/hypotenuse/src/core/hypotenuse.Arithmetic.scala`

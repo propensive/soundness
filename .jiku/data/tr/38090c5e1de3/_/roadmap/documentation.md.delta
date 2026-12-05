@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 9 0 15839a99031f9243069c375a4424b29d
++ Düzyazı bugün üç paralel sistemde bulunuyor: `doc/soundness/modules/` içindeki konu kılavuzları — gidilen
++ yön ve asıl yazımın yapıldığı yer — her modülün kendi deposu olduğu dönemden kalma, `lib/*/doc/` altındaki
++ eski modül başına şablonlar ve felsefe malzemesinin `web/res/content/` altındaki
++ ayrı bir kopyası. Üç sistem ayrışma demektir ve ayrışma, birinin yalan söylediği anlamına gelir.
++ Bu izlek onları teke indirir,
++ kapsamı tamamlar ve düzyazının sağlayamadığı katmanı ekler: üretilen, aranabilir API
++ belgeleri — fluence'ın ve LIRA'nın API'den türetilen sürümlemesinin de bağlı olduğu altyapı.
++ İzlek, var olan en güçlü öğrenilebilirlik sınavıyla sona erer: yalnızca belgeler verilen bir ajan,
++ çalışan bir uygulamayı derler ve konuşlandırır.
+
+@ 0 5 0 185fd7a7a41b5e581955d9a60cdb9168
++ Tamamlandı: #1791 (2026-08-14)
++ Başlangıç ölçümü, modül başına 92 dosyalık hazır readme metni ve 98 `lib/*/doc/` diziniydi
++ (ölçüm 2026-08-01). Hazır metin tek depo düzeninden önceye aitti; `lib/*/doc/` içinde
++ korunmaya değer olan `doc/soundness/modules/` konularına taşındı, geri kalanı ise yanıltmak üzere bırakılmak yerine
++ silindi. Hiçbir `lib/*/doc/` dizini kalmadı ve hazır metin ifadesi hiçbir şeyle eşleşmiyor.
+
+@ 0 2 0 1a857c20717058da1437188bb4029799
++ Tamamlandı: #2306 (2026-10-21)
++ Başlangıç ölçümü: `doc/soundness/modules/` içinde 99 konu ve 144 kütüphaneden kapsanmayan 1 kütüphane (2026-09-25'te ölçüldü; 2026-08-01'de 91 konu ve kapsanmayan 35 kütüphane); 2026-10-21'de 101 konu 145 kütüphanenin 145'ini kapsıyor
+
+@ 0 5 0 0f601dfc26f27e1b08d1cb0e14f34fa1
++ Yayımlanan her modül en az bir `doc/soundness/modules/` konusu tarafından kapsanır ve bir kapsam betiği
++ yetimlerin görünür olması için modülleri konulara eşler: `make
++ build` tarafından çalıştırılan `etc/check-doc-coverage.py`, bir yetim bulduğunda sıfır olmayan kodla çıkar. Sonuncusu olan burdock, `packaging.md` ile kapsanır; o
++ konuyu ziggurat (#1973 ile kaldırılan bir kütüphane) için adlandıran `COVERED_BY` kaydı artık
++ burdock'u adlandırır.

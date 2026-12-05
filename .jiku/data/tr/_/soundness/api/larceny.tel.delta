@@ -1,0 +1,291 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 112f433dd235acf61601691ede4cb2e4
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 166fcb9214aa69d3101d6173570fb605
++ info   bir bloğun derleme hatalarını ve uyarılarını test amacıyla değer olarak yakalayan bir derleyici eklentisi
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 0a59d7955d7939bd17b1c96def7de828
++     _Larceny_, derlenememeyi test edilebilir kılar. `demilitarize` içine sarılan kod ayrıca
++     derlenir ve içine düşen hatalar ile uyarılar, derlemeyi başarısız kılmak yerine programa
++     bir `List[CompileError]` olarak teslim edilir. Böylece bir test, geçersiz bir literalin,
++     yanlış para birimli bir toplamanın ya da bildirilmemiş bir ilişkinin gerçekten derlenmediğini
++     doğrulayabilir: değişmezler türlerde yaşadığında imkânsızlığın kendisi özelliktir ve bu da
++     onun test edilme biçimidir.
+
+% 2 1 0 0762838422b359a8070ecb6b2a1ffbd3
+
+% 3 1 0 0dab47b159ebbac61b2a2b5f3331cf57
+
+% 4 1 0 03bc766bd43f0367101b203a926b0167
+
+% 5 1 0 1edf626254384227184b9e55b7f83ba7
+
+% 0 1 0 0b37b4b2167c832e1f237ad128b46fc6
+
+% 1 1 0 1dff888dd1ed2bd40322bc80b1175855
+
+% 1 1 0 0672f655d214027710b3cd43bfcce752
+
+% 0 1 0 0e1ee0cd344335e80570133032f659bd
+
+% 1 1 0 0ce7505fab0b7967074f8384d4beda3a
+
+% 2 1 0 16abe7e07f43009e1705249ffef35adc
+
+@ 0 7 0 001352af2d0345cc0b9386bffafa369a
++     Kütüphane bir derleyici eklentisidir ve `demilitarize` onsuz hiçbir şey yapmaz: eklenti,
++     kaynakları onu kullanan her derlemede etkinleştirilmelidir; bunun için jar dosyası derleyiciye
++     `-Xplugin:<path to the larceny plugin jar>` olarak verilir (jar'ın `plugin.properties` dosyası
++     `larceny.LarcenyPlugin` adını taşır). Eklenti, bir Soundness paketi içinde değil, bağımsız bir
++     yapıt olarak yayımlanır, çünkü bir `-Xplugin` jar'ı tam olarak bir eklenti bildirmelidir;
++     ayrıca derleme sınıf yolunda da bulunmalıdır, çünkü `demilitarize` ve `CompileError` sıradan
++     sembollerdir. Soundness'ın kendi test modülleri ikisini de ekler.
+
+@ 0 10 0 0a05d6b364dfce8b0058acfc3ac68b7a
++     Eklenti ayrıştırmadan sonra ve tür denetiminden önce çalışır. Bir `demilitarize` bloğu
++     içeren her derleme birimi için aynı kaynağı bir alt derlemede yeniden derler; aynı sınıf
++     yolu ve aynı dil ayarları, başlangıç içe aktarımları (`-Yimports`, `-Yno-predef`),
++     `-Ycc-new`, `-Z` özellikleri, `-preview`, uyarı bayrakları (`-deprecation`, `-feature`,
++     `-unchecked`, `-Wall`, `-Wunused`, `-Wconf`) ve diğer eklentilerle, ama kendisi olmadan. Noktası
++     her bloğun içine düşen tanılamalar yakalanır ve ana derlemede, karşılık gelen `CompileError`
++     değerlerini oluşturan kodla değiştirilir; tür denetimi bundan sonra yalnızca bu oluşturmaları
++     görür, dolayısıyla bir `demilitarize` bloğunun dışında hiçbir şey hatalı olmadığı sürece
++     derleme başarılı olur. `-Werror` bilerek aktarılmaz; böylece uyarılar
++     uyarı olarak yakalanır.
+
+@ 0 6 0 16163ce3920087b01c8c1c03857b8728
++     Erken bir aşamadaki hata, sonraki aşamaların çalışmasını durdurur. Başarısız bir bloğun
++     bir başkasının tanılamalarını gizlememesi için eklenti, hata içeren her bloğu `{}` ile
++     değiştirip gerektiği kadar yeniden derler; bu yüzden çok sayıda `demilitarize` bloğu
++     içeren bir dosya, boyutunun düşündürdüğünden daha yavaş derlenir. Tek bir blok içinde bir
++     hata, o bloğun geç aşama uyarılarını (kullanımdan kaldırma uyarıları dahil) bastırır; bu
++     aşamalara hiç ulaşılmaz.
+
+@ 0 3 0 0eeaafe8c814ba891bfe4baa4ed0db02
++     Bir `demilitarize` bloğu içinde, inline genişletme sözdizimi üzerinden yapılan çağrılar vekil
++     türlerdeki opak koleksiyonların takma adlarını açabilir ve `scala.collection` ile `proscenium`
++     türleri arasında sahte bir uyuşmazlık bildirebilir; böyle bir blokta alttaki metot doğrudan çağrılmalıdır.
+
+@ 0 3 0 16c38e08aebeee300ef53e49f6c0b6af
++     Kütüphane, Scala derleyicisine bağımlı olan ve Soundness'tan hiçbir şeye bağımlı olmayan,
++     yalnızca JVM'e özgü tek kaynak kümesi `larceny.plugin`'den oluşur. `CompileError` ve `demilitarize`,
++     `soundness` çatı modülüne dışa aktarılır.
+
+% 0 1 0 0141e3d9b45e3e9f16f8308ab00f6534
+
+% 0 1 0 057d0d63d42ebd960ee33c0f28dabf6e
+
+% 0 1 0 1975e75192374a421896f0d007cb7e83
+
+@ 0 5 0 0a86b32d189385f80d716caff9833cc8
++ entry .demilitarize   bir bloğu ayrıca derler ve derleme hatalarını ve uyarılarını değer olarak döndürür
++     `demilitarize(code)`, tür denetiminden önce larceny eklentisi tarafından, noktası `code` içinde
++     bulunan her tanılamanın `List[CompileError]` listesine, derleyicinin bildirdiği sırayla
++     yeniden yazılır. Temiz derlenen kod boş bir liste verir. Bloğun kendisi ana derlemede hiçbir
++     zaman tür denetiminden geçmez, bu yüzden ayrıştırılabilen her şeyi içerebilir.
+
+% 2 1 0 12e3489b19580966122dd2747da65f3c
+
+% 3 1 0 123ab041c859a5b60029dafcaccf56a7
+
+% 4 1 0 17aa33153e4ceb061e43910c6b10546e
+
+% 5 1 0 03f83296092f1ece0b4ff8506577a4c4
+
+% 0 1 0 0f6232e2bc37417c131a7e210f9c5dd3
+
+% 0 1 0 08c27ac2f465d9650437ca40636bc27c
+
+% 0 1 0 0b03c8b2e82a750317d246c33feb6b08
+
+% 1 1 0 0c3231f370da4c2e15e25d6009020925
+
+% 0 1 0 08ad9ad34e1bbf9216fc481fdcf023b0
+
+% 1 1 0 1ba40fe08d30b73802114476190154d8
+
+% 0 1 0 0cdaaca70851d5a616a0d33e2affec03
+
+% 1 1 0 092a92ed42e834ba0bd737ac49eda9b2
+
+% 2 1 0 06101ec9e7e37a681ad10189f69b12ee
+
+@ 0 4 0 0bca7b7f5c95ef331472490b143b2ec0
++     Eklenti etkin değilken çağrı sıradan bir metottur ve boş bir liste döndürür: böylece
++     bir başarısızlığı doğrulayan her iddia sessizce geçmek yerine başarısız olur. Hata içeren
++     bir blok kendi geç aşama uyarılarının hiçbirini bildirmez, çünkü bloğun derlenmesi
++     hatada durur.
+
+@ 0 4 0 05cfe83393c02186006984dde9201f78
++ entry .procrastinate   bir kaynak bloğunun derlenmesini `Subcompiler` aracılığıyla çalışma zamanına erteler
++     Eklenti `procrastinate(code)` ifadesini, bloğun kaynak metnini ve sınıf yolunu taşıyan bir
++     `Subcompiler` çağrısına yeniden yazar; böylece kod, program derlenirken değil çalışırken
++     derlenir. Eklenti olmadan argümanını döndürür.
+
+@ 0 1 0 05f7cfc4e556e41501cbb1bc9888cb1c
++ entry .CompileError   `demilitarize` tarafından yakalanan tek bir tanılama: nedeni, iletisi, konumu ve önem derecesi
+
+% 1 1 0 1a765ec200c1df63153c6a492dc85910
+
+@ 0 5 0 1409897ad47acf090761175e816d3349
++       Bir `demilitarize` bloğu içinden gelen tek bir derleyici hatasını, uyarısını ya da bilgi
++       iletisini tanımlayan bir case class. `#reason`, derleyicinin kendi ileti tanımlayıcısıdır,
++       bir `CompileError.Reason` olarak; iddialar için en sağlam dayanak budur; `#message` tam
++       metnidir; `#focus`, tanılamanın kapsadığı kaynak metindir; `#importance` ise bunun
++       bir hata, bir uyarı ya da bilgi olup olmadığını belirtir.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 0 1 0 0ff09fd85a6fbb540f3b2a2530c17d7e
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 0 1 0 03e156f9b4684ee71e065e8ff9f301d3
+
+% 0 1 0 1eaa6f959b7ee02b03f3be3758d531a0
+
+% 0 1 0 0a0ab87ac720e22b155c0a8a266cc703
+
+% 0 1 0 00b0c9e4ee824acd15243a0528555649
+
+% 0 1 0 1e93f88dfaae2911026fa84afad97845
+
+% 0 1 0 14162e0d294e75031b28f956606da924
+
+% 0 1 0 163ab2c8a5ce58550a7b2c35bbc2d6f8
+
+% 0 1 0 1b250c3ec7801aeb08bbf38791b0b178
+
+% 0 1 0 18233de54dc657b118d1cd7c26747087
+
+@ 0 4 0 1ef3665fa189b00609c119d3a60994b4
++       Konumlar, bir inline ya da makro açılımı içinde bildirilen bir tanılama için bile kullanıcının
++       kaynağından alınır: eklenti, derleme biriminde çağrı yerinin içinde kalan en dar konumu
++       seçer; böylece `#focus`, örneğin tüm literal yerine bir interpolatördeki hatalı
++       ekleme olur.
+
+% 0 1 0 0d6676f448e169f0022629e5d2f9bcb1
+
+% 0 1 0 11aafa57d56bb34613eda9497c7c1810
+
+@ 0 5 0 0864b110969fa7460532c0412d5ff14c
++   entry .apply   bir neden sıra numarası, ileti, odak, başlangıç, uzaklık ve önem düzeyinden bir `CompileError`
++       Eklentinin ürettiği biçim. `CompileError.Reason`'ın bildiğinden daha yeni bir sıra numarası
++       `NoExplanation` olur, bilinen aralığın dışındaki bir düzey ise `Error`; böylece daha yeni
++       bir derleyiciden gelen bir tanılama sessizce düşürülmek yerine yine de yakalanır.
++   entry .Importance   yakalanan bir tanılamanın önem derecesi: `Info`, `Warning` ya da `Error`
+
+% 1 1 0 04dc0f09fc96b3771ef219ef0008bc82
+
+@ 0 5 0 00011cf0ab793d511cc1e7480b0efa1c
++         Durumları Scala derleyicisinin tanılama düzeylerini yansıtan ve `anthology.Importance`'ınkiler
++         gibi adlandırılan bir enum. Burada yeniden tanımlanmıştır, çünkü eklenti Soundness'tan
++         hiçbir şeye bağımlı değildir.
++     entry .apply   bir derleyici tanılama düzeyinin önemi; bilinmeyen bir düzey `Error` sayılır
++   entry .Reason   bir tanılamanın türü için derleyicinin tanımlayıcısı, örneğin `TypeMismatch`
+
+% 1 1 0 1c67d14758992a8903aa15c2066f559d
+
+@ 0 7 0 144c3e904649d92b17798f7cca54f986
++         Scala 3 derleyicisinin her `ErrorMessageID` değeri için, aynı sırayla, birer durum içeren
++         bir enum; böylece yakalanan bir tanılama, iletisinin ifadesine göre değil türüne göre
++         eşleştirilebilir: `TypeMismatch`, `NotAMember`, `MissingImplicitArgument`,
++         `AmbiguousOverload`, `PatternMatchExhaustivity`, `MatchCaseUnreachable` ve benzerleri.
++         `NoExplanation`, belirli bir tanımlayıcısı olmayan bir tanılamanın nedenidir; buna
++         bir makronun `halt` ile bildirdiği her hata ve her `compiletime.error` dahildir. Kaynakta
++         _old_ olarak işaretlenen durumlar, konumları için tutulan emekliye ayrılmış tanımlayıcılardır.
+
+% 0 1 0 0af85d2d4584af9d12bb8605bb68e43c
+
+% 0 1 0 1df5341098744f941cc2cd12aa621758
+
+% 0 1 0 06815e163f7fc80707491a0170cb6846
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 02660c3ffe200bb508b57acfa1152426
+
+% 0 1 0 0a8178f38f3d06500a346c08ea923a92
+
+% 0 1 0 19d6d7d1a6324d7009047ed4d978ac10
+
+% 0 1 0 1b0e0764abfb386f0a06b4f8bb451057
+
+% 0 1 0 09128362491f487919752aeab2a16e17
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 12 0 0d02f053f8a2430004c74f34c96958f7
++   entry .Id   bir `CompileError`'ı `CompileError.Reason` değerine göre eşleyen bir ayıklayıcı
++       `case CompileError.Id(reason) =>` hatanın nedenini bağlar; her zaman eşleşir. Eskiden
++       ayrı bir `CompileErrorId` türüydü.
++   entry #reason   tanılamanın türü için derleyicinin tanımlayıcısı, bir `CompileError.Reason` olarak
++   entry #message   tanılamanın derleyicinin yazdığı biçimdeki tam metni
++   entry #focus   tanılamanın konumunun kapsadığı kaynak metin
++   entry #start   tanılamanın aralığının başladığı, kaynak dosyadaki uzaklık
++   entry #offset   tanılamanın noktasının aralığının başlangıcından uzaklığı
++   entry #importance   tanılamanın bir hata, bir uyarı ya da bilgi olup olmadığı
++   entry #point   tanılamanın noktasının kaynak dosyadaki uzaklığı: `#start` artı `#offset`
++   entry #warning   tanılamanın bir uyarı olup olmadığı
++   entry #error   tanılamanın bir hata olup olmadığı
+
+@ 0 1 0 10938b283332ee761e2a82603962c315
++ entry .LarcenyPlugin   larceny'nin `plugin.properties` dosyasında adı geçen derleyici eklentisi sınıfı
+
+% 1 1 0 0e40596355a0768c09b6cd327634fc94
+
+@ 0 2 0 0e2e0b32ea3dea4811aea6053a5d84a5
++       larceny'nin jar'ı `-Xplugin:` ile verildiğinde derleyicinin örneklediği `StandardPlugin`.
++       Tek bir aşama, `LarcenyTransformer`, kurar ve doğrudan kullanılmaz.
+
+% 0 1 0 157715bb850a8b9f1ce2ea77dc08ea74
+
+@ 0 1 0 01b2c434f4daf7b10df1850d1a5193d7
++   entry #name   eklentinin adı, `larceny`
+
+@ 0 1 0 14cc39b91734552d1849084d2a80bf91
++ entry .LarcenyTransformer   `demilitarize` bloklarını bulan ve yerlerine hatalarını koyan eklenti aşaması
+
+% 1 1 0 148a4d2149169b2c14b96886c2193edd
+
+% 2 1 0 00ff6cccdd4a1dc807cec6f873b0c0a2
+
+@ 0 8 0 13736ac6ef4f1d42156f723d7f90a9ec
++       Doğrudan kullanım için değildir. `parser`'dan sonra ve `typer`'dan önce çalışan, `errorcap`
++       adlı bir aşama; bir birimdeki her `demilitarize` bloğunun bölgelerini toplar, birimin
++       kaynağı üzerinde `Subcompiler`'ı çalıştırır ve her bloğu, yakalanan `CompileError`'larının
++       oluşturulmasına yeniden yazar.
++   entry .isLarceny   bir `-Xplugin` yolunun (jar ya da dizin) larceny eklentisinin kendisi olup olmadığı
++       Yolun `plugin.properties` dosyasından okunur; eklenti kendini, aksi halde özyinelemeye
++       girecek olan kendi alt derlemelerinin dışında bu şekilde tutar.
++   entry #phaseName   aşamanın adı, `errorcap`
+
+@ 0 1 0 039de50815d375b5064d80f3e67205b3
++ entry .Subcompiler   bir kaynağı derleyip tanılamalarını toplayan alt derleme
+
+% 1 1 0 106491663e55fe8d0b559129f3dd376c
+
+% 2 1 0 0d8f1295e1188fd20281ae28a6ec4577
+
+@ 0 6 0 12fd3c11f7b4c0280d6237cb45ae80ff
++       Doğrudan kullanım için değildir. `.compile`, bir kaynağı yeni bir derleyiciyle derler ve
++       her tanılamayı bir `CompileError` olarak toplar; bölgeler verildiğinde, hata içeren her
++       birini boşaltır ve yeni hata çıkmayana dek yeniden derler; böylece bir bloğun hatası
++       bir başkasının tanılamalarını gizleyemez.
++   entry .compile   bir kaynağı derler ve tanılamalarını `CompileError` olarak döndürür
++   entry .CustomReporter   tanılamaları `CompileError` olarak kaydeden derleyici raporlayıcısı
+
+% 1 1 0 1ac60320c74122f61c7f53034d36731b
+
+@ 0 4 0 190b83d903c8415503b70d9f0a2cbe36
++         Her tanılamayı, derleme biriminin kendi kaynağında kullanıcının çağrı yerinin içinde
++         kalan en dar konuma yerleştirir.
++     entry #errors   şimdiye kadar kaydedilen tanılamalar
++     entry #doReport   bir tanılamayı `CompileError` olarak kaydeder

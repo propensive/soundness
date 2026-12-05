@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 129cbaf9dceac3b00bcac50656597358
++         İletisi `#detail` olan bir `Exception`. `e"…"` makrosu
++         ayrıştırıcıyı derleme zamanında çalıştırır ve aynı ayrıntıyı bir derleme hatası olarak bildirir; bu yüzden
++         çalışma zamanında yalnızca `Runtime` doğrudan yürütüldüğünde ortaya çıkar.
++     entry #detail   neyin yanlış olduğu, bir `Message` olarak
++   entry .Escapes   her stil özniteliğinin bir kaçış dizisi olarak nasıl yazıldığı: trait ve `Standard` SGR yazımı

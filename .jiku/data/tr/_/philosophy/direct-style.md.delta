@@ -1,0 +1,148 @@
+jiku 2 language
+
+@ 0 1 0 08af2de9a4ac2516115537e8ecb54c57
++ # Doğrudan Stil
+
+@ 0 7 0 0219a4d0f3c72da50e632f8b8ff960ba
++ Soundness doğrudan stilde yazılmıştır: kod, bir değeri bir monad içinden geçiren bir birleştirici
++ zinciri olarak değil, adımların yalın bir dizisi olarak okunur. Başarısızlık, eşzamansızlık
++ ve bağlam gibi etkiler, birbirleriyle map ve flatMap edilmesi gereken sarmalayıcı türlerle değil,
++ yetenekler ve türler tarafından taşınır. Sonuç, sıradan kodun birleştiği gibi
++ birleşir — çağrılarla, bloklarla ve yerel değerlerle — böylece bir programın biçimi,
++ üzerine serilmiş bir soyutlamanın biçimini değil, sorunun biçimini
++ izler.
+
+@ 0 3 0 1995a4a1bacae122105feda8102239e7
++ Fark birleştirmede kendini gösterir. Doğrudan stildeki ifadeler iç içe geçer: hata verebilen bir çağrı
++ bir argüman listesinin içinde, interpolasyonlu bir dizenin içinde, bir koşulun içinde —
++ bir ifadenin girebileceği her yerde — durabilir,
+
+% 2 1 0 1082cc8907151aa40163ce8a3b515b08
+
+% 3 1 0 138593ef92e3a3f1146e9312130acb47
+
+% 4 1 0 1f1e89ec49e50a691ac72fbe0dd25f36
+
+% 0 1 0 07db6a88bb90f76e0a9c62f2f64e68b7
+
+% 1 1 0 1493ffbb3423bfcc08640caacff3374f
+
+@ 0 2 0 090f340a1195f1dd079514920e930676
++ oysa monadik değerler yalnızca birleştiricileri aracılığıyla birleşir. Başarısızlığın bir sarmalayıcı
++ tür olduğu aynı satır, adlandırılmış ara adımlara açılmak zorundadır:
+
+% 2 1 0 04677b75877140b30c2bd0b11671f073
+
+% 3 1 0 0dd1e2ed93448f431577f5fe26384e30
+
+% 4 1 0 03922e7adafefdbe0723a767b49ea72f
+
+% 0 1 0 11c36e366b28ddad0f59dfebc797db82
+
+% 1 1 0 05cbd6236364aa460eab1b9acbf318c9
+
+@ 0 6 0 048c2da7b64eebe31d405ba1efa84418
++ ve her ek etki bu açılımı derinleştirir. For kavrayışları sözdizimini yumuşatır, ama
++ kısıtı değil: bir `for` yalnızca *tek* bir monadın değerlerini birleştirir; bu yüzden başarısızlığı
++ eşzamansızlık ve yinelemeyle karıştırmak dönüştürücü yığınları ya da elle tesisat gerektirir ve sıradan
++ denetim akışının — bir `while`, erken bir dönüş, bir `try`/`finally` — onun içinde doğrudan
++ bir yeri yoktur. Farklı sarmalayıcı türlere sahip iki monadik kütüphane, bağdaştırıcılar olmadan
++ hiç birleşmez.
+
+@ 0 6 0 0a9165603c35497c190441e1af2fd7d6
++ Doğrudan stil sorunu yönetmek yerine ortadan kaldırır. Etkiler bağlamsal
++ yeteneklerdir; bu yüzden onları birleştirmek, türlerini iç içe koymak değil, ikisini de kapsamda bulundurmaktır; dilin her
++ denetim yapısı değişmeden çalışır; ve hata verebilen, eşzamansız
++ ve saf çağrıların hepsi çağrı gibi görünür. Monadik değerlerin *sıralanması* gereken yerde,
++ doğrudan stildeki ifadeler yalnızca *ortaya çıkar* — birleştirmenin hiçbir zaman sıradan olmaktan
++ çıkmamasının nedeni budur.
+
+@ 0 1 0 1d422644ea2b58c3156169020c169acd
++ ## Sıradan denetim akışı çalışmaya devam eder
+
+@ 0 2 0 1e01ab0c8ac5af5005f9864272b457a4
++ İddiayı denetlemenin en kolay yolu, monadik bir kodlamanın yerine koymak zorunda olduğu yapılardır. Bunların
++ her biri, hata verebilen, eşzamansız ya da kaynak tutan kodun çevresinde değişmeden çalışır:
+
+% 2 1 0 0fc313d262e0bf520cfd70e5317d142e
+
+% 3 1 0 0abfebc0311ec551015ca0738841043b
+
+% 4 1 0 1baac387c8a8ec860258c6733211aedf
+
+% 0 1 0 11d5de95cbbb427e19f1f566cf419196
+
+% 0 1 0 12a3bb48f477fdf40e7b043dfa98b3d5
+
+% 0 1 0 03b705012a111fc61c16df5225ca2f12
+
+% 0 1 0 0a59478acccec6aa0f5e0144839a371e
+
+% 0 1 0 157980801989006f1ab5011392cf5882
+
+% 1 1 0 1d94616d117336990fcf61fddf23469e
+
+@ 0 3 0 0acbafa0c0300ce419b11e5ae53c6723
++ `traverse` yok, `whenA` yok, köşeli parantez birleştiricisi yok — ve `for`'un hangi monad
++ üzerinde olduğu sorusu yok, çünkü herhangi birinin üzerinde değil. Bir `while` döngüsü, erken bir dönüş, bir `match`,
++ iç içe bir fonksiyon tanımı: hepsi Scala'da ne anlama geliyorsa o anlama gelir.
+
+@ 0 1 0 1ae78d5fd17ed985177b9d1074866960
++ ## Etkiler yine de türlerde görünür
+
+@ 0 3 0 14b23249c7a8e1b00710a0a4c886b3f8
++ Doğrudan stil, etkileri silmek değildir. Bir işlemin ihtiyaç duyduğu şey, tıpkı monadik
++ kodlamada olacağı gibi imzasındadır — fark, sonucun etrafında bir sarmalayıcı olarak değil, bir
++ *gereksinim* olarak görünmesidir:
+
+% 2 1 0 0d0dcd288952cb5f1de2bed94f0a6908
+
+% 3 1 0 1b802507986911ce18db06b510632ad6
+
+% 4 1 0 04cf60ebc38fc4bf156e7c3940db6b4d
+
+% 0 1 0 088724f7f3390ae00ffa5549b78cc59d
+
+% 1 1 0 19736e2c820f1ce100eed77c87c43b84
+
+@ 0 4 0 0d47fa452a2848280165187e69145a8f
++ Ağ erişimi, askıya alma ve başarısızlığın hepsi görünürdür. Dayatılmayan şey ise
++ değerin biçiminde bir değişikliktir: metot `Text` döndürür; bu yüzden sonucu `Text` kabul eden
++ her şeyle birleşir ve gereksinimleri yerine getirmiş bir çağıranın elinde sıradan
++ bir değer vardır.
+
+@ 0 2 0 08d7f431ac86cc7419cc9b42c49ff1d5
++ Monadik kodlamanın feda ettiği özellik budur. `IO[Either[HttpError, Text]]`
++ aynı bilgiyi taşır ve `Text` bekleyen hiçbir şeye verilemez.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Maliyeti
+
+@ 0 4 0 1d338e6efa658f0204ac5be0e57a0fe6
++ **Yetenekler kapsamda olmalıdır ve bu yayılır.** `Online` gerektiren bir şeyi çağıran bir metot
++ ya onu sağlamalı ya da bildirmelidir. Bu, monadik bir kodlamanın da sahip olduğu yayılımla aynıdır
++ — orada dönüş türündedir — yani doğrudan stilin değil dürüstlüğün bir maliyetidir,
++ ama sıfır değildir.
+
+@ 0 5 0 112fa5284c343fce13eb7429279f710d
++ **Mekanizma bağlamsaldır ve bağlamsal kod şaşırtabilir.** Kapsamda hangi stratejinin olduğu,
++ bir başarısızlığın ne yapacağını belirler ve bir dosyanın başında içe aktarılan bir given
++ çok aşağıdaki kodu etkiler. Amaçlanan güç budur — bkz.
++ [bildirimsel bağlam](declarative-context.md) — ama içe aktarmaları denetlemeyen bir okuyucu,
++ hata verebilen bir çağrının ne yapacağını yanlış okuyabilir.
+
+@ 0 5 0 014f3bc97f52a8381c7e84c5423eefb2
++ **Bazı akıl yürütmeler açık bir değerle gerçekten daha kolaydır.** Monadik bir değer
++ saklanabilir, yeniden denenebilir ya da onu üç kez çalıştıran bir birleştiriciye verilebilir. Doğrudan stildeki
++ hata verebilen bir ifade aynı anlamda bir değer değildir — `defer`'in var olmasının nedeni budur:
++ uygulanmamış, hata verebilen bir hesaplamayı gerçekten istendiği yerde tutmak. Bunun için bir
++ mekanizmaya ihtiyaç duyulması bile, sarmalayıcının bir işe yaradığının itirafıdır.
+
+@ 0 3 0 1ee093689fa61bb5002adaea87c68e71
++ **Daha yeni dil özelliklerine dayanır.** Bağlam fonksiyonları, yakalama denetimi ve
++ `transparent inline` işi yapar ve bunlardan ikincisi hâlâ olgunlaşmaktadır.
++ Monadik kodlama bunların hiçbirine ihtiyaç duymaz ve her Scala sürümünde çalışır.
+
+@ 0 2 0 171ed60b3f90fe701ad9f68ad9668c0f
++ Bir yeteneğin nasıl tanıtıldığı için [sınırlandırılmış kapsamlara](delimited-scopes.md),
++ bunun en çok önem taşıdığı etki için [hata işlemeye](error-handling.md) bakın.

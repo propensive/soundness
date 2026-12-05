@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 0261839636738ae708c3e86902a1ebf7
++ Tür argümanları yerine konur; dolayısıyla `pair.first` bir `Any` değil, bir `Text` olur ve bir `Text`,
++ bir `CharSequence` beklenen her yere geçer. Kotlin'in null olabilirliğine uyulur. Null olabilecek
++ bir sonuç bir [`Optional`](optional-values.md) olur; Kotlin'in null döndüreceği yerde yoktur.

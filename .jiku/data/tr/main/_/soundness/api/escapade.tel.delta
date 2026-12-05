@@ -1,0 +1,526 @@
+jiku 2 language
+
+@ 0 6 0 1a2b3635ca8b8b0b0d7b465634796fb5
++     _Escapade_, stillendirilmiş terminal çıktısını bir kaçış kodları akışı olmaktan çıkarıp bir **değer** yapar.
++     Bir `Teletype`, her karakteri için bir stil — renk, kalınlık, alt çizgi, köprü — taşıyan
++     metindir; `e"…"` interpolatörüyle oluşturulur ve yalnızca çıktı anında, alıcı terminalin
++     gösterebildiği biçimde işlenir: yetenekli bir terminalde 24 bit renk,
++     daha eski birinde 256 rengin en yakını, çıktı hiç terminal değilse de düz metin;
++     böylece bir günlük dosyası asla kaçış dizileriyle dolmaz.
+
+@ 0 9 0 0f7f67f2b32bd5fd01572b9944220657
++     `e"…"` içinde, yerine konan bir `Bold`, `Italic`, `Underline`, `Strike`, `Reverse`, `Conceal`,
++     `Faint`, `DoubleUnderline`, `BlinkSlow`, `BlinkFast` ya da `Overline` işaretçisi, bir `Fg` ya da `Bg`
++     rengi, herhangi bir `Chromatic` renk, bir `Escape` çifti ya da bir `Hyperlink`, ardından parantezli bir
++     aralık — `(…)`, `[…]`, `{…}`, `<…>` ya da `«…»` — geldiğinde o aralığı stillendirir ve aralıklar iç içe geçer: her
++     yerine koyma, geçerli `TextStyle`'ın bir *dönüşümüdür* (bir `Stylize` örneği);
++     bir yığına itilir ve kapanış parantezinde yığından çıkarılır, böylece içteki bir renk bittiği yerde
++     yeniden dıştakine yer bırakır; ham ANSI bunu ifade edemez. Diğer her değer, kendi
++     `Teletypeable` ya da `Showable` örneği aracılığıyla metin olarak yerine konur ve zaten bir
++     `Teletype` ise kendi stilini korur. Kapatılmamış bir parantez bir derleme hatasıdır.
+
+@ 0 4 0 13df59b2129502e908dabae606c044fb
++       `#render` bir `Termcap` ile çağrılana kadar hiçbir şey işlenmez: ANSI desteği olmayan
++       bir terminal düz metni alır, 256 renkli bir terminal küpün en yakın rengini,
++       gerçek renkli (true-colour) bir terminal ise 24 bit rengi alır. `Printable` given'ı bunu
++       `Out.println` için, kapsamdaki `Stdio`'nun bildirdiği `Termcap` aracılığıyla yapar.
+
+@ 0 55 0 10cb3483fb1d579010c7efc8370328e7
++     entry #length   şimdiye kadar kaç karakter eklendiği
++   entry #plain   herhangi bir stil olmadan metin: tam olarak terminalin gösterdiği karakterler
++   entry #styles   stil sözcükleri: karakter başına bir tane artı sondaki bir tane, ya da blok başına bir tane
++       Yoğun biçimde `styles`, `plain.length + 1` girdiye sahiptir; sonuncusu
++       sondaki stildir (son karakterden sonra geçerli olan stil); seyrek biçimde ise
++       `#boundaries` içindeki her blok için bir girdi artı sondaki stil vardır. İndeksle değil,
++       `#styleAt` aracılığıyla okunmalıdır.
++   entry #hyperlinks   OSC 8 köprüleri, her birinin açıldığı karakter konumuna göre
++       `e"hi ${Hyperlink(t"https://x.test")}[click]".hyperlinks(3)`, `t"https://x.test"`'tir.
++       O konumun stil sözcüğündeki `HyperlinkChange` bayrağı bağlantının nerede açıldığını,
++       kapanıştaki ise nerede bittiğini işaretler.
++   entry #insertions   her konumdaki karakterden önce üretilecek ham kaçış dizileri
++       Bir `Escape(on, off)` yerine koymasının geride bıraktığı: aralığın başında `on` dizisi
++       ve sonunda `off` dizisi; her biri konuma göre anahtarlanır ve ANSI destekli bir terminalde
++       `#render` tarafından olduğu gibi üretilir.
++   entry #boundaries   her stil bloğunun başlangıç konumu; yoğun biçimde boş
++       Varsa `boundaries(0)` her zaman `0`'dır; `i` bloğu `boundaries(i)`'den
++       bir sonraki sınıra ya da metnin sonuna kadar uzanır. `#isDense` bunun boş olup olmadığıdır.
++   entry #isDense   stillerin bloklar halinde değil karakter başına bir tane olarak saklanıp saklanmadığı
++   entry #styleAt   bir konumdaki karakterin stil sözcüğü, ya da uzunluk konumunda sondaki stil
++       `0 ≤ p ≤ plain.length` için `styleAt(p)`: paketlenmiş `StyleWord` (bir `Long` olarak);
++       `p`'deki karakterinki, seyrek biçimde blokların ikili aramasıyla bulunur, ya da
++       `p` metnin uzunluğu olduğunda sondaki stil. `(teletype.styleAt(0) & StyleWord.Bold) != 0`
++       ilk karakterin kalın olup olmadığını sınar.
++   entry #trailingStyle   son karakterden sonra geçerli olan stil
++       `#append`'in devam ettiği stil ve bir birleştirmenin bir sınır boyunca taşıdığı stil.
++       `e"$Bold(abc)def"` için bu, varsayılan olan `0L`'dir, çünkü kalın aralık kapanmıştır.
++   entry #asSparseArrays   bloklar halinde stiller: seyrek biçimin `(styles, boundaries)` çifti
++       Zaten seyrek olan bir teletype için sabit zaman, yoğun olan için karakterlerin
++       taranması. `#append` bunu farklı biçimlerdeki iki teletype'ı birleştirmek için kullanır.
++   entry #explicit   her kaçış karakteri `\e` olarak yazılmış gerçek renkli gösterim; incelemek için
++       `e"$Bold(x)".explicit`, görünür metin olarak `t"\e[1mx\e[22m"`'dir: gerçek renkli
++       bir xterm için gösterim; denetim karakteri `\` ve
++       `e` karakterleriyle değiştirilmiştir; testler ve hata ayıklama çıktısı için.
++   entry #append   bu teletype'ın ardından bir başkası ya da stilsiz metin
++       `append(that: Teletype)` ikisini birleştirir; ikincinin köprülerini ve
++       eklemelerini birincinin uzunluğu kadar kaydırır ve eşit stildeki bitişik blokları birleştirir; `append(text:
++       Text)` metni `#trailingStyle` içinde ekler. Boş bir işlenen eklemek alıcıyı
++       değiştirmeden döndürür. `+` aynıdır, `.add` aracılığıyla.
++   entry #dropChars   ilk `n` karakteri olmadan teletype, ya da `Rtl` ile son karakterleri olmadan
++       `e"abcdef".dropChars(2)`, `e"cdef"`'tir ve `dropChars(2, Rtl)`, `e"abcd"`'dir; her birinde
++       tutulan karakterlerin stilleri, köprüleri ve eklemeleri yeni
++       konumlarına taşınır. Uzunluktan fazlasını atmak `Teletype.empty` verir;
++       pozitif olmayan bir sayıyı atmak alıcıyı verir.
++   entry #takeChars   teletype'ın ilk `n` karakteri, ya da `Rtl` ile son karakterleri
++       `e"abcdef".takeChars(3)`, `e"abc"`'dir ve `takeChars(3, Rtl)`, `e"def"`'tir. Sonucun
++       sondaki stili varsayılandır. En az uzunluk kadar almak alıcıyı verir.
++   entry #render   bir `Termcap`'in tanımladığı biçimde, bir terminal için ANSI kaçış dizileriyle metin
++       `termcap.ansi` false olduğunda sonuç `#plain`'dir. Aksi halde stil sözcükleri
++       blok blok dolaşılır ve yalnızca ardışık stiller arasındaki *farklar* üretilir;
++       her biri tek bir SGR dizisi olarak (`\e[1;38;2;255;0;0m`); renkler 24 bit `38;2;r;g;b` olarak
++       `termcap.color` `ColorDepth.TrueColor` olduğunda, aksi halde 256 renkli küpün en yakını
++       (`38;5;n`) olarak; köprüler OSC 8 dizilerine dönüşür ve eklemeler
++       konumlarında olduğu gibi üretilir. Sondaki stil en sonda üretilir; böylece
++       bir aralığın içinde biten bir teletype da sıfırlanır.
+
+@ 0 7 0 1951af8ea0473bce169144aa1eade9bc
++     - bir **işaretleme** değeri — `Stylize` örneği olan herhangi bir şey (`Bold`, `Italic`, `Fg(…)`,
++       `Bg(…)`, `WebColors.Red` gibi bir `Chromatic` renk, bir `Escape`) ya da bir `Hyperlink` —
++       hemen ardından `(`, `[`, `{`, `<` ya da `«` geldiğinde, eşleşen kapanış parantezine kadar
++       aralığı stillendirir; aksi halde çevreleyen aralığın geri kalanına uygulanır;
++     - bir **metin** değeri — kendi stilini koruyan bir `Teletype` ya da metin olarak gösterilen herhangi bir `Teletypeable` veya
++       `Showable` değer. Bir metin değerinden sonraki parantez sıradan metindir:
++       `e"${42}(text)"`, `42(text)`'tir.
+
+@ 0 1 0 18befd1dd557c4211bc33d2fdddd26ff
++ entry .Italic   bir aralığı italik yapan işaretçi: `e"$Italic(text)"` (SGR 3)
+
+@ 0 3 0 06b83a4c5f50980312a73ab240531ba5
++ entry .Conceal   bir aralığın karakterlerini gizleyen işaretçi: `e"$Conceal(text)"` (SGR 8)
++     Karakterler hâlâ `Teletype#plain` içindedir ve hâlâ hücrelerini kaplar; SGR 8'i
++     destekleyen bir terminal onları görünmez biçimde çizer.
+
+@ 0 1 0 09106161f78f3cc609597591487024eb
++ entry .Fg   `e"${Fg(color)}(text)"` ve `Colorable` için bir ön plan rengi
+
+@ 0 6 0 09936771fb1021ee0e6cee7fa89dbf2f
++       `Fg(color)`, bir `Chroma`'yı — 24 bitlik bir rengi — ön plan olarak sarar. `Fg.apply` herhangi bir
++       `Chromatic` değeri alır (bir iridescence `Color in Srgb`, bir `WebColors` girdisi, bir `rgb"…"`
++       sabiti, bir `Chroma`); bu yüzden `Fg(WebColors.Red)` ile `Fg(Chroma(255, 0, 0))` aynıdır.
++       `Stylize` örneği (`Ansi.fg`) bir aralık için geçerli stilin ön planını
++       ayarlar; `e"…"` içine yerleştirilen yalın bir `Chromatic` değer de
++       `Ansi.chromatic` aracılığıyla aynısını yapar; bu yüzden `e"${WebColors.Red}(text)"` hiç `Fg` gerektirmez.
+
+@ 0 7 0 0b4237cc93b5ea261bd0d59f2c97cfb8
++   entry .apply   herhangi bir `Chromatic` renk için `Fg(color)`
++   entry #color   renk, bir `Chroma` olarak
++   entry #bg   aynı renk arka plan olarak
++   entry #ansi   bir renk derinliği için bu ön planı ayarlayan SGR dizisi
++       `ColorDepth.TrueColor` için `\e[38;2;r;g;bm`, diğer her derinlik için ise `\e[38;5;nm` ve
++       256 renkli küpün en yakın girdisi (24 adımlı rampadaki griler, saf siyah `16` ve beyaz `231`).
++       `Teletype#render` aynı kodları üretir.
+
+@ 0 1 0 079adf49037678e719469b6e3fd3ef17
++ entry .Bg   `e"${Bg(color)}(text)"` için bir arka plan rengi
+
+@ 0 4 0 17f1f7a428a3853d17dfd4eebf40f0ba
++       `Bg(color)` bir `Chroma`'yı arka plan olarak sarar; `Bg.apply` herhangi bir `Chromatic` değer alır.
++       `Stylize` örneği (`Ansi.bg`) bir aralık için geçerli stilin arka planını ayarlar
++       ve `#highContrast`, üzerinde en iyi okunan ön planı — siyah ya da beyaz — seçer;
++       `Ribbon` etiketlerini bu şekilde renklendirir.
+
+@ 0 10 0 031fe984f76e5bb2193c237b6d5c61c5
++   entry .apply   herhangi bir `Chromatic` renk için `Bg(color)`
++   entry #color   renk, bir `Chroma` olarak
++   entry #fg   aynı renk ön plan olarak
++   entry #highContrast   bu arka planla daha çok karşıtlık oluşturan siyah ya da beyaz ön plan
++       Beyaz (`Chroma(0xffffff)`): arka planın luma değeri — `0.21·red + 0.72·green +
++       0.07·blue` — en fazla 128 olduğunda; aksi halde siyah. `Bg(Chroma(0, 0, 0)).highContrast`
++       beyazdır; `Bg(Chroma(255, 255, 255)).highContrast` siyahtır.
++   entry #ansi   bir renk derinliği için bu arka planı ayarlayan SGR dizisi
++       Gerçek renkte `\e[48;2;r;g;bm`, aksi halde en yakın 256 renkli küp girdisiyle `\e[48;5;nm`
++       kullanılır.
+
+@ 0 1 0 155d7931f138682e1f44d0b077c79900
++ entry .TextStyle   bir karakterin stili: renkleri ve on bir öznitelik bayrağı, bir kayıt olarak
+
+@ 0 5 0 131edd32261efd7c1773c26e8cd4b55d
++       Bir `Stylize` dönüşümünün düzenlediği kayıt. Her alanın bir varsayılanı vardır — `Unset`
++       renkler ve `false` bayraklar — bu yüzden bir dönüşüm `copy` ile yazılır:
++       `Stylize(_.copy(bold = true, fg = Chroma(0xff0000)))`. `e"…"` interpolatörü ayrıştırırken bunların
++       bir yığınını tutar, açılan her aralık için bir tane iter ve her birini kapsadığı karakterler için
++       bir `StyleWord`'e (`#styleWord`) paketler.
+
+@ 0 22 0 0738a40f16152a1f087aee222abc6e82
++   entry .esc   kaçış karakteri, `'\u001b'`
++   entry #fg   ön plan rengi, ya da terminalin varsayılanı için `Unset`
++   entry #bg   arka plan rengi, ya da terminalin varsayılanı için `Unset`
++   entry #italic   metnin italik olup olmadığı
++   entry #bold   metnin kalın olup olmadığı
++   entry #reverse   ön plan ile arka planın yer değiştirip değiştirmediği
++   entry #underline   metnin altının çizili olup olmadığı
++   entry #conceal   metnin gizli olup olmadığı
++   entry #strike   metnin üstünün çizili olup olmadığı
++   entry #faint   metnin soluk olup olmadığı
++   entry #doubleUnderline   metnin altının çift çizgiyle çizili olup olmadığı
++   entry #blinkSlow   metnin yavaşça yanıp sönüp sönmediği
++   entry #blinkFast   metnin hızla yanıp sönüp sönmediği
++   entry #overline   metnin üstünde çizgi olup olmadığı
++   entry #styleWord   `Teletype#styles`'ın tuttuğu biçimde, bir `Long` içine paketlenmiş stil
++       Ön planın 24 biti `FgSet` bayrağıyla düşük baytlarda, arka planın 24
++       biti `BgSet` ile onların üstünde ve öznitelik başına bir bit: `StyleWord`'ün
++       belgelediği yerleşim. `TextStyle().styleWord` varsayılan olan `0L`'dir.
++   entry #addChanges   bu stili bir başkasına dönüştüren SGR dizisini bir arabelleğe ekler
++       `addChanges(buffer, next, colorDepth)` yalnızca bu stil ile
++       `next` arasındaki farkları, `StyleWord.emitDiff`'in yaptığı gibi üretir; `Teletype#render` da aynı şekilde, blok
++       blok çalışır.
+
+@ 0 5 0 0f6ea27d4a9b81b61a223ba268d0fc4f
++       Given, değerden işaretlemeye bir fonksiyon olarak yazılır (`_ => Stylize(…)`); böylece
++       bir değerin alanları stili belirleyebilir, tıpkı `Ansi.fg`'nin rengi bir `Fg`'den okuması gibi. On bir
++       işaretçinin, `Fg`'nin, `Bg`'nin, her `Chromatic` rengin ve `Escape`'in örnekleri
++       `Ansi`'nin companion nesnesinde yer alır; bir `Hyperlink` ise aynı etiketle, bir stil yerine
++       bir OSC 8 bağlantısı açan bir yerine koymadır.
+
+@ 0 6 0 1e15edce1973d8500b3132829dc3315e
++       `Ansi`, `e"…"` interpolatörünün kurulduğu her şeyi barındırır. Companion nesnesi,
++       işaretçiler ve renkler için `Stylize` given'larını (içe aktarma olmadan çözümlenirler),
++       bir yerine koymanın dönüştüğü `Input`'u, ayrıştırıcının biriktirdiği `State`'i, onu yürüten `Runtime`'ı
++       ve hatalı bir interpolasyonun bildirdiği istisna olan `Ansi.Error`'ı taşır.
++       `e"…"` aracılığıyla metin stillendiren bir programın bunların hiçbirine dokunması gerekmez; teletype'ları
++       interpolatör olmadan üreten kod `Runtime`'ı doğrudan yürütebilir.
+
+@ 0 36 0 0aa5c516790a39b00c5d43e8915d3668
++   entry .Transform   bir `TextStyle -> TextStyle` fonksiyonu: bir `Stylize` örneğinin ürettiği şey
++   entry .strip   her ANSI kaçış dizisi kaldırılmış metin
++       `\e[` ve ardından parametreler ile `@`–`~` aralığında bir son bayt ile eşleşir ve her
++       eşleşmeyi silerek yazdırılacak olan karakterleri bırakır. `unstyled` genişletmesi
++       genellikle tercih edilir: yalnızca tam CSI dizileriyle eşleşir (`csi.pattern`).
++   entry .escape   `Escape` için `Stylize` örneği: ham çift aralığın etrafına eklenir
++   entry .chromatic   herhangi bir `Chromatic` renk için `Stylize` örneği: aralığın ön planı
++       `e"${WebColors.Red}(text)"` metni `Fg` sarmalayıcısı olmadan kırmızıya boyar; bir `rgb"…"` sabiti
++       ya da bir `Chroma` da aynı şekilde çalışır.
++   entry .bg   `Bg` için `Stylize` örneği: aralığın arka planı
++   entry .fg   `Fg` için `Stylize` örneği: aralığın ön planı
++   entry .bold   `Bold` için `Stylize` örneği
++   entry .italic   `Italic` için `Stylize` örneği
++   entry .underline   `Underline` için `Stylize` örneği
++   entry .strike   `Strike` için `Stylize` örneği
++   entry .conceal   `Conceal` için `Stylize` örneği
++   entry .reverse   `Reverse` için `Stylize` örneği
++   entry .faint   `Faint` için `Stylize` örneği
++   entry .doubleUnderline   `DoubleUnderline` için `Stylize` örneği
++   entry .blinkSlow   `BlinkSlow` için `Stylize` örneği
++   entry .blinkFast   `BlinkFast` için `Stylize` örneği
++   entry .overline   `Overline` için `Stylize` örneği
++   entry .hyperlink   `Hyperlink` için yerine koyma: aralık bir OSC 8 bağlantısı olur
++       Bir `Stylize` gibi `esc` etiketini taşır, bu yüzden ardından gelen parantez bir aralık açar; ancak aralık
++       bir stil çerçevesi değil bir bağlantı çerçevesidir.
++   entry .Input   `e"…"` içine yapılan bir yerine koymanın dönüştüğü şey: metin, işaretleme, ham bir kaçış çifti ya da bir köprü
++       Dört durumlu bir enum. `TextInput(text: Teletype)` metin olarak gösterilen bir değerdir; stili
++       geçerli stilin altında birleştirilerek eklenir; `Markup(transform: Transform)`,
++       bir sonraki karakter bir aralık açıp açmadığına karar verene kadar bekleyen bir `Stylize` değeridir;
++       `Escape(on: Text, off: Text)` — `Escape` paket takma adının adlandırdığı tür — ham bir
++       çifttir; `Hyperlink(url: Text)` bir bağlantı açar. `Runtime.insert` bunlardan birini bir `State`'e verir.
++   entry .Pending   ardından bir parantez gelip gelmediğini görmeyi bekleyen bir işaretleme, bağlantı ya da kaçış yerine koyması
++       Ayrıştırıcının tek belirteçlik ileri bakışı, bir enum olarak: `Style(transform)`, `Link(url)` ya da
++       `Escape(on, off)`. Bir sonraki karakter onu çözer — açılış parantezi bir çerçeve iter,
++       ters eğik çizgi onu iptal eder, diğer her şey onu çevreleyen aralığın geri kalanına uygular.
++   entry .Frame   ayrıştırıcının yığınındaki açık bir aralık, onu kapatacak parantezle birlikte
+
+@ 0 26 0 11353d9194bd6428024dd3f10bde88bc
++         Her interpolasyon için `Runtime.initial` ile bir `State` oluşturulur, `Runtime.parse`
++         ve `Runtime.insert` ile beslenir ve `Runtime.complete` ile bir `Teletype`'a dönüştürülür.
++         Değişebilir ve tek kullanımlıktır: teletype'ları elle oluşturan bir program
++         `Teletype.Builder`'ı tercih etmelidir; bu, parantez ayrıştırması olmayan aynı biriktiricidir.
++     entry #plain   şimdiye kadarki karakterler
++     entry #styles   şimdiye kadarki her karakterin stil sözcüğü
++     entry #hyperlinks   şimdiye kadar açılan köprüler, konuma göre
++     entry #insertions   şimdiye kadarki ham kaçış dizileri, konuma göre
++     entry #last   varsa, parantezini bekleyen yerine koyma
++     entry #stack   açık aralıklar, en içteki önce
++     entry #styleStack   her açık stil aralığının dışında geçerli olan stiller, en içteki önce
++     entry #currentStyle   bir sonraki karakterin alacağı stil
++     entry #linkArmed   bir sonraki karakterin bir köprü açıp açmadığı ya da kapatıp kapatmadığı
++     entry #appendChar   geçerli stilde bir karakter ekler
++     entry #appendChars   her karakteri geçerli stilde olmak üzere metin ekler
++     entry #appendTeletype   bir teletype ekler; her karakterin kendi stili geçerli stilin altında birleştirilir
++         Bir renk ayarladığı yerde iç stil kazanır ve her ikisinin öznitelik bayrakları korunur;
++         `StyleWord.combine`'ın tanımladığı gibi; teletype'ın köprüleri ve eklemeleri
++         yeni konumlarına kaydırılır.
++     entry #addInsertion   bir konumdaki karakterden önce üretilecek ham bir kaçış dizisini kaydeder
++     entry #pushStyleFrame   stillendirilmiş bir aralık açar: geçerli stili saklar ve bir dönüşüm uygular
++     entry #pushLinkFrame   geçerli konumda bir köprü aralığı açar
++     entry #pushEscapeFrame   ham bir kaçış aralığı açar ve `on` dizisini ekler
++     entry #popFrame   en içteki aralığı kapatır; stili geri yükler ya da `off` dizisini ekler
++     entry #applyOnce   geçerli stile, onu kapatacak bir aralık olmadan bir dönüşüm uygular
++   entry .Runtime   ayrıştırıcı: sabit parçaları ve yerine koymaları bir `State`'e verir ve onu tamamlar
+
+@ 0 18 0 040069e32ba950dc0f163fe7c95a369c
++     entry .initial   yeni, boş bir `State`
++     entry .parse   interpolasyonun sabit bir parçasını duruma verir
++         Bekleyen bir yerine koymayı parçanın ilk karakterine göre çözer (açılış
++         parantezi bir çerçeve iter; ters eğik çizgi iptal eder; diğer her şey bir kez uygular), ardından
++         en içteki çerçevenin kapanış parantezini arar, ona kadar metni ekler ve
++         çerçeveyi yığından çıkarır; bunu tekrar tekrar, metin kaçışları (`\n`, `\t`, `\u…`) çözülmüş olarak yapar. Hatalı bir kaçış
++         `Ansi.Error` hatasını bildirir.
++     entry .insert   duruma bir yerine koyma verir
++         Bir `TextInput` hemen eklenir; `Markup`, `Escape` ve `Hyperlink` ise bir sonraki
++         `parse`'ın çözeceği bekleyen yerine koyma olur.
++     entry .skip   hiçbir şeyi çözmeyen ve hiçbir şey eklemeyen boş bir metin girdisi verir
++         Makronun, işaretlemesi kendisinden önce gelen bir
++         `\\` ile iptal edilmiş bir yerine koyma için ürettiği şey.
++     entry .complete   bitmiş `Teletype`, ya da bir aralık hâlâ açıksa `Ansi.Error`
++         `Ansi.Error` hatasını bildirir: çerçeve yığını boş değilse _the closing brace does not match an opening brace_;
++         aksi halde sondaki stili ekler, yararlı olduğu yerde stilleri bloklara
++         sıkıştırır ve teletype'ı döndürür.
++   entry .Error   hatalı bir interpolasyon için istisna: kapatılmamış bir aralık ya da hatalı bir metin kaçışı
+
+@ 0 14 0 136d4b73e508d2c4066130d2a35311bb
++         `Findable` bir trait; her öznitelik için onu açan ya da kapatan diziyi döndüren bir metodu
++         ve 24 bitlik ön plan ile arka plan için birer metodu vardır. `Escapes.Standard`
++         sıradan SGR yazımıdır (kalın için `\e[1m` ve `\e[22m`, bir ön plan için `\e[38;2;r;g;bm`).
++         `Teletype2#render` bunu bağlamsal değer olarak alır; `Teletype#render` ise
++         dizileri `Termcap`'ten kendisi yazar.
++     entry .Standard   standart SGR dizileri: `\e[1m`/`\e[22m`, `\e[3m`/`\e[23m` vb.
++     entry #bold   kalınlığı açan ya da kapatan dizi
++     entry #italic   italiği açan ya da kapatan dizi
++     entry #underline   alt çizgiyi açan ya da kapatan dizi
++     entry #reverse   ters videoyu açan ya da kapatan dizi
++     entry #conceal   gizlemeyi açan ya da kapatan dizi
++     entry #strike   üstü çizili yazımı açan ya da kapatan dizi
++     entry #foreground   24 bitlik bir ön plan rengini ayarlayan dizi
++     entry #background   24 bitlik bir arka plan rengini ayarlayan dizi
+
+@ 0 6 0 0282744434a793db0023937ac2d88a6e
++       `value.teletype` bir değeri stillendirilmiş metin olarak işler, tıpkı `value.show`'un onu düz
++       metin olarak işlemesi gibi. Companion nesnesindeki örnekler `Teletype`'ın kendisini, `Text`'i, bir `Message`'ı (iç içe
++       alıntıları sarı italik), bir `Option`'ı, bir `Double`'ı (sarı renkte, kapsamdaki
++       `Decimalizer` aracılığıyla), bir `Error`'ı (iletisi) ve bir `Throwable`'ı (kırmızı renkte basit sınıf
++       adı) kapsar ve her `Showable` değer düz gösterimine geri döner; bir
++       `Colorable` örneği olan tür o renkte işlenir.
+
+@ 0 20 0 141dfea5d9624adf03ff19a5654a6d0a
++   entry .teletype   bir `Teletype` kendi gösterimidir
++   entry .text   bir `Text` stilsiz işlenir
++   entry .message   bir `Message`, alıntılanan kısımları italik sarı, iç içe alıntılar ayrıca kalın olarak işlenir
++       İleti düzey düzey katlanır: düzey 0'da düz metin, düzey 1 alıntılar
++       (`m"the file $path"` içindeki `$path`) italik `Chroma(0xefe68b)` ile ve daha derin iç içelik
++       kalın italik `Chroma(0xffd600)` ile.
++   entry .option   bir `Option` değerini ya da `empty` metnini işler
++   entry .colorable   hem `Showable` hem `Colorable` örneği olan bir değer kendi renginde işlenir
++       İki eşdeğer yerine tek bir öncelikli given: iki tane olsaydı, her iki üst akış
++       örneğine sahip bir tür ikisiyle de belirsiz biçimde eşleşirdi. Bu, `Colorable`'ı tercih eder
++       ve `Teletypeable2#showable` (daha düşük öncelikli bir sahip) düz geri dönüş seçeneğidir.
++   entry .error   bir `Error`, `Message`'ı olarak işlenir
++   entry .double   bir `Double`, kapsamdaki `Decimalizer` ile biçimlendirilerek sarı renkte işlenir
++   entry .throwable   bir `Throwable`, kırmızı renkte basit sınıf adı olarak işlenir
++       Sınıfın ikili adının son `.` karakterinden sonraki karakterler,
++       `Chroma(0xdc133b)` renginde; tam yığın izi gösterimi digression'ın `teletypeables` paketindedir.
++   entry #teletype   bir değerin gösterimi
++   entry #contramap   başka bir tür için, o türden bu türe bir fonksiyonla elde edilen örnek
++       `summon[Text is Teletypeable].contramap[Int](_.show)` bir `Int`'i metin
++       örneği aracılığıyla işler.
+
+@ 0 4 0 1d615bf9ace188300a3614bd206443d0
++ entry .teletype   `value.teletype`: `Teletypeable` örneği aracılığıyla bir `Teletype` olarak işlenen bir değer
++     `Teletypeable` örneği olan her değer üzerinde bir genişletme. `42.teletype`
++     `Showable` geri dönüşü aracılığıyla, `m"…".teletype` ileti stilinde ve
++     `Colorable` örneği olan bir değer kendi renginde işlenir.
+
+@ 0 1 0 19aa3de75f04213d00d4d89a0b63882d
++ entry .Colorable   bir değere ön plan rengi atayarak onun o renkte işlenmesini sağlayan tür sınıfı
+
+@ 0 3 0 0d4ba6ab0f170186033939c5507dea31
++       `Colorable` örneği olan bir tür, `Teletypeable.colorable` aracılığıyla
++       `show` metni olarak, `#color`'ın verdiği renkte, kendine ait bir `Teletypeable` olmadan işlenir.
++       Renk tür için sabit olabilir ya da değer başına seçilebilir:
+
+@ 0 5 0 173b08fded61cd230313b78ea5cb7cde
++   entry .apply   sabit bir `Chromatic` renkten ya da değer başına bir renk seçen bir fonksiyondan bir örnek
++       `Colorable[T](color)` her `T`'yi aynı renge boyar; `Colorable[T](chooseColor)` herhangi bir
++       `Chromatic` renk türü için bir `T -> color` alır. İkinci biçimde tür parametresi açıkça
++       verilir, çünkü fonksiyonun parametre türü sonuçtan çıkarsanmaz.
++   entry #color   değerin rengi, bir `Fg` olarak
+
+@ 0 6 0 1c8ed1a40d061abc1e2bc99ec8527ed1
++       Bir terminal yüzeyi içeriği hücre hücre yerleştirir ve bir hücre bir *grafem* tutar — geniş bir
++       CJK glifi ya da bir ZWJ emojisi tek hücredir, birleştirici bir işaret hiç hücre eklemez — `Char` değil.
++       `cells(content)(lambda)`, `lambda`'yı her grafem için, onu stillendiren stil sözcüğüyle
++       bir kez çağırır: `Text`, `Ascii` ve `Writing` için varsayılan stil, bir `Teletype` için ise
++       grafemin ilk karakterinin stili; böylece renk ayrıştırmadan sağ çıkar.
++       Örnekler companion nesnesindedir; bu yüzden bu türlerin her biri içe aktarma olmadan basılabilir.
+
+@ 0 1 0 1403b3c4daad25f1022a52d64938d0a7
++ entry .Ribbon   ok biçimli birleşimlere sahip, durum satırı ya da gezinti izi olarak kullanılan renkli etiketler satırı
+
+@ 0 5 0 05987fbba16741190cffcf6bd09f1ba0
++       `Ribbon(colors*)` arka plan renkleri alır ve `#fill(parts*)` her parçayı
++       karşılık gelen arka plana — `Bg#highContrast` siyah ya da beyazla — yerleştirir, ardından powerline ok glifini (U+E0B0)
++       o arka planın renginde ekler; böylece her bölüm bir sonrakini gösteriyormuş gibi görünür,
++       tıpkı bir powerline isteminde olduğu gibi. Glif, powerline sembollerini içeren bir yazı tipi gerektirir. Hiç
++       renk yoksa parçalar bir boşlukla birleştirilir.
+
+@ 0 5 0 05a188c4cf10bc4e102566dda6699c4a
++   entry .apply   herhangi bir `Chromatic` renkten `Ribbon(colors*)`, her biri bir `Bg` olarak sarılır
++   entry #colors   arka planlar, bölüm başına bir tane
++   entry #fill   arka planlara sırayla yerleştirilen ve ok glifleriyle birleştirilen parçalar
++       Renklerden fazla olan parçalar atılır (çiftler zip ile eşleştirilir) ve son bölümün
++       oku terminalin varsayılan arka planına doğru bakar.
+
+@ 0 1 0 1d5f2ba005115c260d91824c84c7f1a6
++ entry .escapes   on altı renkli terminalin ham SGR dizileri, `Escape` çiftleri olarak
+
+@ 0 5 0 194cd0d539e112100a31ebf5a55df905
++       Klasik terminalin renkleri ve öznitelikleri; her biri bir `Escape(on, off)` çifti olarak,
++       `e"…"` içinde bir aralık için; terminalin *kendi* paletini (`escapes.foreground.Red`,
++       kullanıcının temasının kırmızı yaptığı renktir) isteyen, kendi seçtiği bir `Chroma`'yı istemeyen programlar içindir.
++       24 bitlik bir renkle `Fg` ya da `Bg` olağan seçimdir; bunlar çevreleyen kabuğun
++       paletine uymak içindir.
+
+@ 0 1 0 0b12faac9b11a48e077024ad693825e5
++   entry .foreground   on altı ön plan rengi, SGR 30–37 ve 90–97; her biri SGR 39 ile sıfırlanır
+
+@ 0 2 0 09e2c5e46fad5ca6004d592da48ccec9
++     entry .BrightWhite   SGR 97
++   entry .background   on altı arka plan rengi, SGR 40–47 ve 100–107; her biri SGR 49 ile sıfırlanır
+
+@ 0 22 0 1de8fc8cdd6f3c8c0a80a8383e21106e
++         `[6m`/`[25m`, `Reverse` `[7m`/`[27m`, `Conceal` `[8m`/`[28m` ve `Strike` `[9m`/`[29m`.
++         `Bold`, `Italic` ve diğer işaretçiler aynısını stil yığını aracılığıyla yapar ve
++         olağan seçim onlardır.
++     entry .Bold   SGR 1, 22 ile sıfırlanır
++     entry .Light   SGR 2 (soluk), 22 ile sıfırlanır
++     entry .Italic   SGR 3, 23 ile sıfırlanır
++     entry .Underline   SGR 4, 24 ile sıfırlanır
++     entry .SlowBlink   SGR 5, 25 ile sıfırlanır
++     entry .FastBlink   SGR 6, 25 ile sıfırlanır
++     entry .Reverse   SGR 7, 27 ile sıfırlanır
++     entry .Conceal   SGR 8, 28 ile sıfırlanır
++     entry .Strike   SGR 9, 29 ile sıfırlanır
++   entry .Reset   SGR 0: her öznitelik ve renk varsayılana döner
++   entry .EraseLine   `[0K`: imleçten satır sonuna kadar temizler
++       `off` dizisi `[0m`'dir; bu yüzden bir aralık olarak kullanıldığında kapandığı yerde stili de sıfırlar.
++   entry .title   terminal penceresinin başlığını ayarlayan OSC 0 dizisi
++       `escapes.title(t"build")` sıfırlaması olmayan bir `Escape`'tir; bu yüzden parantez olmadan
++       yerine konur: `e"${escapes.title(t"build")}"`.
++   entry .link   bir OSC 8 köprüsüyle sarılmış metin, ham `Text` olarak
++       `escapes.link(url, text)`, `Abstractable across Urls to Text` olan herhangi bir URL türünü alır ve
++       metni, etrafında bağlantı dizileriyle, zaten işlenmiş olarak döndürür. Bir
++       `Teletype` içindeki bir bağlantı için, işlenene kadar değer olarak kalan `Hyperlink` kullanılmalıdır.
+
+@ 0 8 0 00bc9d66c61033e50c87d6c87a2cf96e
++ entry .unstyled   `text.unstyled`: her ANSI denetim dizisi kaldırılmış metin
++     `escapade.csi` içinde, `Text` üzerinde `csi.pattern`'in her eşleşmesini silen bir genişletme;
++     kaçışlar dikkate alınsaydı yazdırılacak olan karakterleri bırakır — yalnızca SGR olanlar değil,
++     tüm CSI dizileri; böylece yakalanan bir akışa yazılan bir imleç hareketi ya da satır silme
++     stille birlikte kaybolur. `Teletype`'ın ters yönüdür:
++     `Teletype#plain` yapısal olarak oluşturulmuş bir teletype'ın içeriğini okurken, `unstyled`
++     kaçışların zaten karakter olduğu metinden yola çıkar; örneğin bir alt sürecin
++     çıktısı.
+
+@ 0 4 0 149cbe03f194cf9706beb435ed2af79e
++ entry .StyleWord   bir `Long` içine paketlenmiş tek bir karakterin stili: iki 24 bitlik renk ve on iki bayrak biti
++     `StyleWord`, burada dışa aktarılan `escapade.internal.StyleWord` opak türüdür. Düşük 24
++     bit ön planın RGB'sini, 24 ile 47 arası bitler arka planınkini tutar; bit 48 (`FgSet`) ve
++     bit 49 (`BgSet`) her birinin ayarlı olup olmadığını belirtir; 50 ile 61 arası bitler ise `Bold`, `Faint`,
+
+@ 0 6 0 0648a485caaece901b32f9d000298da9
++     `isOverline` ve `hasHyperlinkChange`; ve düzenler: `withFg(rgb)`, `withBg(rgb)`,
++     `clearFg`, `clearBg`, `withBit(bit)`, `withoutBit(bit)` ve `applyTransform(mask, bits)`.
++     `StyleWord.combine(outer, inner)`, iç içe bir teletype'ın stilinin çevreleyenin altında nasıl
++     birleştiğini belirler — iç renk ayarlıysa kazanır ve ikisinin de bayrakları korunur — ve
++     `StyleWord.emitDiff(buffer, prev, next, depth)` bir stili diğerine dönüştüren SGR dizisini yazar;
++     `Teletype#render`'ın bloklar arasında ürettiği budur.
+
+@ 0 14 0 135f9753f3c8bfc31d4d5d36c24affcf
++     entry .comparable   aralıklar paketlenmiş `Long`'larına göre sıralanır: önce başlangıca göre, ardından sonu daha geç olan önce gelir
++     entry .Nowhere   `Int.MaxValue` konumundaki boş aralık
++   entry .start   bir `CharSpan`'in ilk konumu
++   entry .end   bir `CharSpan`'in son konumundan sonraki konum
++   entry .nil   bir `CharSpan`'in boş olup olmadığı
++   entry .trimLeft   çerçevesinin önünden `n` konum çıkarılmış bir `CharSpan`
++   entry .takeLeft   çerçevesinin ilk `n` konumuna kesilmiş bir `CharSpan`
++   entry .shift   `n` konum sağa taşınmış bir `CharSpan`
++   entry .AnsiStyle   64 bitlik bir küme olarak bir stil: her öznitelik için bir *ayar* biti ve bir *değer* biti, artı iki 24 bitlik renk
++       `Teletype2`'nin kullandığı gösterim, bir hypotenuse `B64` olarak. Kalın, italik,
++       alt çizgi, üstü çizili ve gizlemenin her biri için, bu stilin onu ayarlayıp ayarlamadığını söyleyen bir bit ve
++       neye ayarladığını söyleyen bir bit vardır; böylece `update(changes)` yalnızca bir değişikliğin
++       andığı öznitelikleri uygulayabilir; `indexes` bit konumlarını adlandırır.
++   entry .indexes   bir `AnsiStyle`'ın bayrak ve renk alanlarının bit konumları, `Interval`'lar ve maskeler olarak
+
+@ 0 39 0 04abbe9c76643d5b02b662cecef54940
++         Her özniteliğin, bir stilin ondan söz edip etmediğini söyleyen bir `Set…` konumu ve
++         değeri için ondan sonraki konum vardır; renkler 24 bitlik `Interval`'lardır ve her birinden önce
++         kendi `Set…` biti gelir. Maskeler `update` için bit gruplarını seçer.
++     entry .SetBold   bir stilin kalınlığı ayarladığını söyleyen bit
++     entry .Bold   kalınlık değerini tutan bit
++     entry .SetItalic   bir stilin italiği ayarladığını söyleyen bit
++     entry .Italic   italik değerini tutan bit
++     entry .SetUnderline   bir stilin alt çizgiyi ayarladığını söyleyen bit
++     entry .Underline   alt çizgi değerini tutan bit
++     entry .SetStrike   bir stilin üstü çiziliyi ayarladığını söyleyen bit
++     entry .Strike   üstü çizili değerini tutan bit
++     entry .SetConcealed   bir stilin gizlemeyi ayarladığını söyleyen bit
++     entry .Concealed   gizleme değerini tutan bit
++     entry .SetForeground   bir stilin ön planı ayarladığını söyleyen bit
++     entry .Foreground   ön plan renginin 24 biti
++     entry .SetBackground   bir stilin arka planı ayarladığını söyleyen bit
++     entry .Background   arka plan renginin 24 biti
++     entry .Changes   bir stilin bir şeyi ayarladığını söyleyen tüm bitler
++     entry .FlagChanges   beş öznitelik bayrağının `Set…` bitleri
++     entry .Mask   beş öznitelik bayrağının değer bitleri
++     entry .FgMask   ön plan renginin bitleri
++     entry .BgMask   arka plan renginin bitleri
++   entry .setBold   bir `AnsiStyle`'ın kalınlığı ayarlayıp ayarlamadığı
++   entry .bold   bir `AnsiStyle`'ın ayarladığı kalınlık değeri
++   entry .setItalic   bir `AnsiStyle`'ın italiği ayarlayıp ayarlamadığı
++   entry .italic   bir `AnsiStyle`'ın ayarladığı italik değeri
++   entry .setUnderline   bir `AnsiStyle`'ın alt çizgiyi ayarlayıp ayarlamadığı
++   entry .underline   bir `AnsiStyle`'ın ayarladığı alt çizgi değeri
++   entry .setStrike   bir `AnsiStyle`'ın üstü çiziliyi ayarlayıp ayarlamadığı
++   entry .strike   bir `AnsiStyle`'ın ayarladığı üstü çizili değeri
++   entry .setConcealed   bir `AnsiStyle`'ın gizlemeyi ayarlayıp ayarlamadığı
++   entry .concealed   bir `AnsiStyle`'ın ayarladığı gizleme değeri
++   entry .setForeground   bir `AnsiStyle`'ın ön planı ayarlayıp ayarlamadığı
++   entry .foreground   bir `AnsiStyle`'ın ayarladığı ön plan, bir `Chroma` olarak
++   entry .setBackground   bir `AnsiStyle`'ın arka planı ayarlayıp ayarlamadığı
++   entry .background   bir `AnsiStyle`'ın ayarladığı arka plan, bir `Chroma` olarak
++   entry .changed   bir `AnsiStyle`'ın herhangi bir şeyi ayarlayıp ayarlamadığı
++   entry .update   başka birinin değişiklikleri üzerine uygulanmış bir `AnsiStyle`
++   entry .StyleWord   bir `Long` içine paketlenmiş bir karakter stili; bkz. `escapade.StyleWord`
+
+@ 0 34 0 1ff2ef2e6600a0d612e965abd4ff5dca
++     entry .HyperlinkChange   bit 61: bu karakterde bir köprü açılır ya da kapanır
++     entry .FlagsMask   `FgSet`'ten `HyperlinkChange`'e kadar tüm bayrak bitleri
++     entry .Default   `0L`: renk yok, öznitelik yok
++     entry .classTag   bir `Array[StyleWord]`'ün kutusuz olarak, bir `long[]` biçiminde ayrılmasını sağlayan `ClassTag`
++     entry .apply   `StyleWord(raw)`: stil sözcüğü olarak bir `Long`
++     entry .combine   dıştakinin altında birleştirilmiş bir iç stil: ayarlıysa iç renk, değilse dış renk; her ikisinin bayrakları
++     entry .emitDiff   bir renk derinliğinde, bir stili diğerine dönüştüren tek SGR dizisini bir arabelleğe ekler
++         Temizlenen bir renk için `39`/`49`, değişen bir renk için `38;2;r;g;b` ya da `38;5;n` (ve `48…`)
++         ve değişen her bayrağın açma/kapama kodunu `;` ile birleştirilmiş olarak
++         tek bir `\e[…m` içinde üretir. İkisi eşit olduğunda hiçbir şey yazılmaz.
++     entry .raw   sözcüğün `Long` hali
++     entry .fgRgb   ön planın 24 bitlik RGB'si
++     entry .bgRgb   arka planın 24 bitlik RGB'si
++     entry .hasFg   bir ön planın ayarlı olup olmadığı
++     entry .hasBg   bir arka planın ayarlı olup olmadığı
++     entry .isBold   kalın bayrağının ayarlı olup olmadığı
++     entry .isFaint   soluk bayrağının ayarlı olup olmadığı
++     entry .isItalic   italik bayrağının ayarlı olup olmadığı
++     entry .isUnderline   alt çizgi bayrağının ayarlı olup olmadığı
++     entry .isDoubleUnderline   çift alt çizgi bayrağının ayarlı olup olmadığı
++     entry .isBlinkSlow   yavaş yanıp sönme bayrağının ayarlı olup olmadığı
++     entry .isBlinkFast   hızlı yanıp sönme bayrağının ayarlı olup olmadığı
++     entry .isReverse   ters bayrağının ayarlı olup olmadığı
++     entry .isConceal   gizleme bayrağının ayarlı olup olmadığı
++     entry .isStrike   üstü çizili bayrağının ayarlı olup olmadığı
++     entry .isOverline   üst çizgi bayrağının ayarlı olup olmadığı
++     entry .hasHyperlinkChange   burada bir köprünün açılıp açılmadığı ya da kapanıp kapanmadığı
++     entry .withFg   ön planı bir RGB değerine ayarlanmış sözcük
++     entry .withBg   arka planı bir RGB değerine ayarlanmış sözcük
++     entry .clearFg   ön planı olmayan sözcük
++     entry .clearBg   arka planı olmayan sözcük
++     entry .withBit   bir bayrak biti ayarlanmış sözcük
++     entry .withoutBit   bir bayrak biti temizlenmiş sözcük
++     entry .applyTransform   bir maske altındaki bitleri değiştirilmiş sözcük

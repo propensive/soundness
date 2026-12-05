@@ -1,0 +1,886 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 05d9ebbe7b16e06314c693f4ff3c954b
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 09bbff7899a68e751ea73e3155021b38
++ info   çarpımlar ve toplamlar için tür sınıfı örneklerinin, bir kez yazılan iki kuraldan genel türetilmesi
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 10 0 04c88950aca70f1503c6922ecced67b5
++     _Wisteria_, Soundness'taki her türetilmiş kodeğin ardındaki türetme motorudur: case class'lardan
++     kurulan JSON kodlayıcıları, alanlardan kurulan CSV satırları, yapılardan kurulan özetler.
++     Bir tür sınıfı yazarı `Derivation` sınıfını genişleterek iki kural yazar: `conjunction` (bir
++     **çarpımın** alanlarına ait örneklerin çarpım için tek bir örnekte nasıl birleştiği) ve `disjunction` (bir
++     **toplam** için bir örneğin varyantları arasından nasıl seçim yaptığı). Bundan sonra her
++     case class, demet, numaralandırma ve sealed trait bir örneğe sahip olur; bu örnek, kalıtılan
++     `derived` given'ı aracılığıyla çözülür ya da bir `derives` yan tümcesiyle istenir. Yazılacak bir makro yoktur:
++     iki kural sıradan inline metotlardır ve alan alan ya da varyant varyant yapılan
++     iş, kalıtılan `fields`, `contexts`, `build`, `construct`, `variant`, `delegate`, `choices` ve
++     `singleton` birleştiricileri tarafından yapılır.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 1a79673f0c5fcfdd17ceee814d61943b
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 13147acc52e6cb8103f5ad4510211791
+
+% 0 1 0 13aa9dc6133e6a780636a2b34b76d33f
+
+% 0 1 0 144e1ca9fdf4f4931696760eeab20fb1
+
+% 0 1 0 1d2d3a970d4e705602448891021206a2
+
+% 0 1 0 17c6fd8df148d1511889a248e3654655
+
+% 0 1 0 1b7598531004cacc053a379c93161428
+
+% 1 1 0 06bff56d802acef7080a8e6e573d8128
+
+% 0 1 0 12966690a03c891315a16f87fc9a135f
+
+% 0 1 0 091e5b55970372c10eda8a5a65ed55a9
+
+% 0 1 0 10884fb74a62cc2d069c4fae82279dd8
+
+% 0 1 0 06e8b40b575b59f6094574421acdaee2
+
+% 1 1 0 0e2897de01d03d7003c2b645b75cd43e
+
+% 0 1 0 010530e45e4d14360587e77e503a8f89
+
+% 0 1 0 1a02c00a5ffb01fb0af00159237bb8e0
+
+% 0 1 0 0e85b81ce7d354c317f0db2a797b1549
+
+% 0 1 0 0a754f90293d122716f0a2fa6ccb01e6
+
+% 0 1 0 1c5e4b96e0f6458f01ac4f235999cd22
+
+% 0 1 0 15bcfcc2e868b68507a69dad802884b0
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 7 0 11804960e7a7af23155e8abe3c957920
++     Her birleştiricinin aldığı polimorfik lambda içinde alan ya da varyant, paketin erişimcileriyle
++     okunan birkaç bağlamsal değerle betimlenir: `contextual`, alanın kendi türü için
++     tür sınıfı örneğidir; `label` yazıldığı biçimiyle adı, `index` konumu, `default` (vacuous'tan)
++     alanın bildirilmiş varsayılan değeri ya da `Unset`, `dereference` ise çarpımdan alana bir
++     fonksiyondur. `[field] => field => …` sözdizimi polimorfik bir lambdadır: her alanın
++     türü farklıdır ve gövde yalnızca `contextual` öğesinin tam olarak o tür için bir örnek olduğunu
++     bilir; ihtiyaç duyduğu da yalnızca budur.
+
+@ 0 7 0 06408db19ed902a0115359ef8f63b748
++     Bir **çarpım**, bir case class, bir demet, bir numaralandırma durumu ya da bir tekildir (bir case object
++     ya da parametresiz bir numaralandırma durumu; bu, alanı olmayan bir çarpımdır); değerleri
++     sabit türlere, kanonik bir sıraya ve etiketlere sahip **alanlardır**. Bir **toplam**, bir numaralandırma
++     ya da bir sealed trait'tir; seçenekleri **varyantlardır**. Motor her birini, burada `Reflection`,
++     `ProductReflection` ve `SumReflection` olarak takma adlandırılan `scala.deriving.Mirror`
++     aracılığıyla tanır; bu yüzden aynası olmayan bir tür (düz bir trait, case class olmayan bir
++     sınıf) türetme noktasında başarısız olur.
+
+@ 0 7 0 0330e015d757e2a516941fd7d11afd60
++     `Derivation` hem çarpımlar hem toplamlar için türetir; `ProductDerivation` yalnızca çarpımlar için
++     türetir, böylece tür sınıfını bir toplama uygulamak derleme hatası olur; `SumDerivation` ise yalnızca
++     toplamlar için türetir. `Self` stilinde yazılmış bir tür sınıfı (`value is Display`) için
++     `Derivable` ve `ProductDerivable` takma adları biçimi uyarlar. Türetilmiş bir örnek, companion nesnesinin
++     kendi gövdesinde yazılan her given'dan daha düşük önceliklidir; bu yüzden tek bir tür için elle yazılmış
++     bir örnek her zaman kazanır. Türetme, tür sınıfının kullanıcısına görünmezdir; onun için
++     bir case class tanımlamak yeterlidir.
+
+@ 0 7 0 1979e7b4646fa66a159a1fbe4ed690e1
++     Motor bütün bir **çizgeyi** tek seferde türetir: `derived[T]`, `T` türünün alanlarından ve
++     varyantlarından erişilebilen her türü ziyaret eder, her ayrı tür için bir örnek üretir ve her alanı
++     tür sınıfının kendi türetme given'larını yok sayarak gerçek örtük arama ile çözer; böylece
++     bir alanın örneği elle yazılmış bir örnek, bir koleksiyon için bir kodek ya da aynı çizgedeki
++     bir kardeş olur; özyinelemeli bir tür ise türetmeye yeniden girmek yerine kendisine
++     çözülür. Yine de özyinelemeli bir türün örneğini, companion nesnesinde bir `derives`
++     yan tümcesiyle vermek en iyisidir.
+
+@ 0 5 0 036443b40882673715d41ff0ebe382be
++     Kodeklerin ötesinde `arithmetic` nesnesi, her çarpım için `Addable`, `Subtractable`, `Multiplicable`
++     ve `Divisible` örneklerini alan alan türetir; her biri adıyla içe aktarılan bir given'dır:
++     `import arithmetic.addable`. Alan başına geçersiz kılmalar vicarious'tan gelir: kapsamdaki, `specifically` ile
++     kurulmuş bir `derivation is Specific over typeclass`, adı verilmiş bir alan yolunda farklı bir örnek
++     sağlar ve her birleştirici ona başvurur.
+
+@ 0 4 0 17f3716236e5909a13ae598a2020a7ba
++     Kütüphane tek bir kaynak kümesidir, `wisteria.core`; JVM, Scala.js ve Scala Native için
++     derlenir. Her şey `soundness` şemsiye modülüne dışa aktarılır, tek bir uyarıyla:
++     `label` erişimcisi adını tarantula'nın `Element#label()` metoduyla paylaşır; bu yüzden ikisini de içe aktaran
++     ve `label` adının belirsiz bildirildiğini gören bir dosya `wisteria.label` yazmalıdır.
+
+% 0 1 0 1b16f507f74ef78910d9ae05b9b17bcb
+
+% 0 1 0 1469cdb0563490d407c8700030dd2d3a
+
+% 0 1 0 02520eac0fbae18b1ef1a6378a43a69d
+
+% 0 1 0 16a304ec1cd7ff4000fa6e8070f71c3e
+
+% 0 1 0 1ed6710e6599bce30402f78dacf05b60
+
+@ 0 1 0 0aa0cca7d2547f671c239b055ca2ac7b
++ entry .Derivation   hem çarpımlar hem toplamlar için türeten bir tür sınıfı companion nesnesinin tabanı
+
+% 1 1 0 17321e16e514a18500e9ce0185ede43c
+
+@ 0 5 0 06cf81340d3c3da100c6eaeaa0f5cdee
++       `object Typeclass extends Derivation[Typeclass]` tür sınıfına bir türetme kazandırır:
++       nesne `conjunction` (çarpım kuralı, `ProductDerivation.Methods`'tan) ve `disjunction` (toplam
++       kuralı, `SumDerivation.Methods`'tan) metotlarını gerçekler ve `derived` metodunu kalıtır;
++       bu, her çarpım ya da toplam türünün bir örneği çözdüğü given'dır. Tür parametresi,
++       tür sınıfının tür kurucusudur; `Self` stilindeki bir tür sınıfı bunun yerine `Derivable` kullanır.
+
+% 2 1 0 0d0337fa0da76bb5080994e64e520e32
+
+% 3 1 0 138106c240cf290f05f72c91cfdfb2ac
+
+% 4 1 0 1c77c82091b6efab11f641938afedb77
+
+% 0 1 0 067ff7c5e830be870106b98cc0352688
+
+% 0 1 0 0454a91fd21e0b71158bca0b3c6fe5d1
+
+% 0 1 0 05f33a590db72e541882d93454661130
+
+% 0 1 0 07a949f21a3498a30a9a2d75c851539a
+
+% 0 1 0 021eace761ebc7aa06ae5f95006f9c32
+
+% 0 1 0 0625be81730b847003845275b84fe0e3
+
+% 1 1 0 17c3e3b458cf6fce127bbeb3e765beee
+
+% 0 1 0 07bac2604ad319bf05da505554c55a13
+
+% 0 1 0 0f1da7bceb1a62161cfa67fb08e8ee7d
+
+% 0 1 0 1d4e753f9fc49f901cda04ec12c9277f
+
+% 0 1 0 01b5c590dfa035dc143e85c627233416
+
+% 0 1 0 1ca937a34616c150014bc9fc24d86738
+
+% 0 1 0 15350d969a6406161d89fbf9cb3ca286
+
+% 1 1 0 02a196d01ec141f20654fa187771175a
+
+% 0 1 0 032eabbbec06e4df1f7bed37c94f0df3
+
+% 0 1 0 0f4aef81f061039f0c872cef162c552b
+
+% 0 1 0 03526477d1343a2d0b94ac6508df9251
+
+% 2 1 0 02ef9817fd85db8310ce071fe6f0fc39
+
+% 0 1 0 05657e63441db3c016c9822ac7beb72c
+
+% 1 1 0 0b0d1c220e07e5d20e98be66de00532f
+
+@ 0 8 0 1dee106818cc4ef80d42c1440cbbb863
++       Her iki kural da `inline` olarak tanımlanır: kullanım yerinde, türetilmiş çizgedeki her tür için
++       bir kez açılırlar; lambdanın `contextual` değerinin doğru alan türü için örnek olmasını ve
++       `inline if choice[derivation]` ifadesinin bir biçimi derleme zamanında
++       `scala.compiletime.error` ile (tam nitelenmiş yazılarak) reddedebilmesini sağlayan budur. İki hata, ad vermeye
++       değecek kadar yaygındır: _given instance derived in trait Derivation does not match
++       type…_ ile biten uzun bir hata neredeyse her zaman polimorfik bir lambdanın tür değişkeninde üst sınırın
++       eksik olduğu anlamına gelir (`[variant]` değil, `[variant <: derivation]`); `Product` ile bir uyuşmazlık ise
++       `conjunction` tür parametresinde `<: Product` sınırının eksik olduğu anlamına gelir.
+
+@ 0 4 0 09f69c8bc4a697e10e7a26a7cebb2097
++       Nesnenin tür sınıfının companion nesnesi olması gerekmez. Sıradan bir nesnede tanımlanan
++       kurallar, türetmeyi örtük aramaya açmadan sağlar ve bir örnek gereken her yerde
++       `Rules.derived[T]` çağrılır; tek bir tür sınıfının iki türetmesini, örneğin katı ve
++       hoşgörülü birer ayrıştırıcıyı sunmanın yolu budur.
+
+@ 0 8 0 1f7d4339d29dc5701838eed5a9b5bc6c
++       Yakalama denetimi altında bir kuralın sonuç türü `typeclass[derivation]^` olur:
++       türetilmiş bir örnek, çözümlemesinin gerektirdiği yetenekleri, örneğin bir kod çözücünün
++       taktiğini dürüstçe yakalayabilir ve yakalama bir kez, `derivedOne` içinde silinir. Bir türetme, onu kullanan
++       modülde açılır; bu yüzden bir türetmedeki yakalama hatası, tür sınıfının kendi modülünde değil
++       o modülde bildirilir. `delegate` ya da `singleton` çağıran bir toplam kuralı, açıldığı yerde bir
++       `Tactic[Variant.Error]` gerektirir; olağan biçim bunu
++       `provide[Tactic[Variant.Error]]` ile örneğin içine mühürler, böylece türetilmiş örneğin kendisi bir
++       yetenek olmaz.
+
+% 0 1 0 0ee2070c762f0c5a02120dbde3000d4f
+
+% 1 1 0 0dc8e3c3d962d2520a2d79b2f9e5d2c2
+
+% 0 1 0 0790dba7c556641e1a5f3a1b3e9c5d3a
+
+@ 0 16 0 19c013751dd1808916865c7a51841b2a
++   entry #derivedOne   tek bir tür (çarpım ya da toplam) için bir örnek, bir düzey derinliğinde
++       Türün sembolünü inceleyerek bir toplam için `disjunction`, bir çarpım için `conjunction` seçer ve
++       taze sonucu `typeclass[derivation]` türüne daraltır. Alanları ve varyantları
++       kardeş örneklere çözülür; `derived` onu çizgedeki her ayrı tür için bir kez çağırır;
++       tam olarak bir düzey isteyen bir türetme ise ona doğrudan ulaşır.
++   entry #derived   `Reflection` sahibi her tür için bir örnek türeten given
++       Bir `Reflection[derivation]` (bir `scala.deriving.Mirror`) alan `derived[derivation]`,
++       örtük aramanın her çarpım ve toplam türü için bulduğu given ve bir
++       `derives Typeclass` yan tümcesinin adlandırdığı metottur. `derivation` türünden erişilebilen türlerin
++       bütün çizgesini (her alan türü ve varyant türü, özyinelemeli olarak) kurar, her ayrı tür için
++       tembel bağlanmış bir örnek üretir ve kökün örneğini döndürür. Türü için elle yazılmış bir given
++       ya da `List[T]` için olan gibi bir kodek bulunan alan onu kullanır; türü çizgedeki
++       başka bir çarpım ya da toplam olan alan kardeşini kullanır; kendisine ulaşan bir tür
++       kendi bağlamasına çözülür. Hiç örneği olmayan bir alan türü, türetme noktasında bir derleme
++       hatasıdır; hangi alanın örneği eksik olduğunu öğrenmenin en hızlı yolu çağrı yerinde açık bir
++       `Typeclass.derived[T]` derlemektir.
+
+@ 0 1 0 1c94e7b403abe6171266e748d590d08b
++ entry .ProductDerivation   yalnızca çarpımlar için türeten bir tür sınıfı companion nesnesinin tabanı
+
+% 1 1 0 11b4e51329b4b4be142407fd2c4126db
+
+@ 0 7 0 00214da99cfd57b5128591b7afce71e2
++       `object Typeclass extends ProductDerivation[Typeclass]` tür sınıfına case class'lar, demetler
++       ve tekiller için bir türetme kazandırır, toplamlar için ise hiçbir türetme vermez: onu bir
++       numaralandırmaya ya da sealed trait'e uygulamak, çalışma zamanında bir sürpriz yerine uyuşmazlığı adlandıran
++       bir derleme hatasıdır. Nesne yalnızca `conjunction` metodunu gerçekler ve `derived` metodunu kalıtır.
++       Bir çarpım kuralının yazıldığı birleştiriciler (`fields`, `contexts`, `build`, `construct`,
++       `complement`, `typeName`, `tuple` ve `singleton`)
++       `ProductDerivation.Methods` üyeleridir.
+
+% 2 1 0 0e27187a328433e113a9c8d9b8fa964d
+
+% 3 1 0 1eeb3d1cfef69c4407e9d40206f7d3f9
+
+% 4 1 0 06ba31ef59d885911d9eb992209ac110
+
+% 0 1 0 19a21b97cca651720e895f942ed49233
+
+% 0 1 0 1cb5510700c904bd14478ee8cea3586f
+
+% 0 1 0 10ea6dd3436fda07173d66c8f47f6e7a
+
+% 0 1 0 18a0839b0cc040a71ec9779fa29526e6
+
+% 0 1 0 0d9121c2bb83e4e6036725c5cf74c42e
+
+% 0 1 0 03fad97a20a5fa100ef15bb83295af60
+
+% 0 1 0 095f662d33f43b9e093a571bf641a967
+
+% 0 1 0 136e1115c40308080525bf8d83358e7d
+
+% 0 1 0 1f1363ce5a99e3a2156eb29b107000b8
+
+% 0 1 0 1cc4f93273b759961610bef56f39dc95
+
+% 2 1 0 04533cfb6eee4ddb07d0cbe4d6428d26
+
+% 0 1 0 15f1a6562d1bc5f2006ae18c0508a3bd
+
+% 1 1 0 1b541ae3d6caf959179232a2d821b7cb
+
+% 2 1 0 14b1bea166369d871612d279ec9cf5dc
+
+% 2 1 0 1671d92c922f15ad00af0b0c49093d4a
+
+@ 0 1 0 1d94bd7648cef7f616afab6a61cf3442
++   entry .Methods   çarpım birleştiricileri: bir `conjunction` kuralının yazıldığı sözcük dağarcığı
+
+% 1 1 0 130fd033f84a2d0f1f5d61c6820d1ed4
+
+@ 0 9 0 07a27ae720f5800b04aee4458bc51f88
++         Her `Derivation` ve `ProductDerivation` tarafından karıştırılan trait. Soyut çarpım
++         kuralını, `conjunction`, bildirir ve kuralın yazıldığı inline birleştiricileri
++         sağlar. Her biri polimorfik bir lambda alır, `[field] => … => result`, ve onu
++         her alan için bir kez, alanın bağlamsal değerleri kapsamdayken açar: `contextual`,
++         `typeclass[field]` örneği; `label`, alanın `Text` olarak adı; `index`,
++         `Int & FieldIndex[field]` olarak konumu; `default`, bildirilmiş varsayılanı ya da `Unset`
++         değerini tutan bir `Default[Optional[field]]`; ve `contexts` içinde `dereference`, bir
++         `derivation -> field` fonksiyonu. Birleştiriciler `protected` olarak tanımlıdır; bu yüzden
++         türeten nesnenin içinden erişilirler:
+
+@ 0 18 0 0b5bcd2ad2db588d107f3f544ec81531
++         - `fields(value)(lambda)` bir değerin alanları üzerinde katlama yapar, lambdaya her
++           alanın değerini verir ve sonuçları dondurulmuş bir `Array[result]` olarak döndürür. Bu,
++           **tüketicinin** birleştiricisidir: bir görüntüleyici, bir kodlayıcı, bir karma. Lambdanın parametresi
++           alanın değeridir.
++         - `contexts[derivation]()(lambda)` değersiz aynı katlamadır: lambdanın
++           parametresi alanın örneğidir ve bir değerin içine ulaşmak için `dereference` kullanılabilir;
++           ya da iki değerin içine: bir denklik, karşılık gelen alanları onları türlendiren lambdadan
++           ayırmadan böyle karşılaştırır. Bir şema ya da bir çarpımın etiketlerinin listesi için
++           hiç değer gerekmez.
++         - `build[derivation](lambda)` çarpımın yeni bir değerini kurar: lambdanın
++           parametresi alanın örneğidir ve alanın değerini döndürür. Bu,
++           **üreticinin** birleştiricisidir: bir ayrıştırıcı, bir kod çözücü, bir üreteç. Kurulum
++           aynanın `fromProduct` metodundan geçer; nesnelerin içine yerleştirilmiş ve metotlar içinde bildirilmiş
++           case class'lar için çalışmasını sağlayan budur.
++         - `construct[constructor, derivation](bind, pure, lambda)`, sonucu bir tür kurucusuna
++           (bir `Optional`, bir `Attempt`, bir `List`) sarılmış bir lambda için `build` işlevi görür;
++           alanları kendisine verilen polimorfik `bind` ve `pure` üzerinden geçirir,
++           böylece başarısız olan bir alan çarpımı da başarısız kılar:
+
+% 0 1 0 13315afc77200bb10a6eae432453b8b3
+
+@ 0 3 0 1351cfc65fe897131e62d302f583a76c
++         - `complement(product)` lambdaların herhangi birinin içinde, aynı çarpımın başka bir değerinden
++           geçerli alanı alanın türüyle türlendirilmiş olarak okur; `dereference`
++           aynı erişimin fonksiyon biçimidir.
+
+@ 0 7 0 19a2cd4f57ef5fed170aa8f30de6b0f0
++         Bir katlama tür sınıfını **her** alan için celbeder; bu yüzden yaprak örnekleri önemsiz olan
++         bir tür sınıfı bile (örneğin bir `Text` değerinin etiketleri) onları sağlamalıdır. `index`
++         damgalı bir `Int` olduğundan yerel bir `List`, `Ordinal.zerary(index)` ile indekslenir ve
++         bir `Optional` verir; indeksleme için karmaşıklık kapısı (`dysasymptotics.linearAccess`)
++         türetmenin açıldığı yerde içe aktarılmalıdır. Yakalama denetimi altında, bir lambdanın dizi türündeki bir
++         alandan okuduğu değer alanın yakalama ek açıklamasını korur; bu yüzden dondurulmuş
++         `Array[Long]^{}` alanı olan bir çarpım sorunsuz türetilir.
+
+@ 0 30 0 167c430cc6e1b76f0f45586460d46274
++         Kural `inline` olduğundan, içindeki kapılı bir koleksiyon işlemi (`.all`,
++         `.to[List]`, bir `List` değerini bir sıra sayısıyla indekslemek) türetmenin açıldığı
++         yerde, orada içe aktarılan her şeye karşı çözülür. Böyle bir işlem açılımda çözülemiyor ama
++         aynı satır düz bir `def` içinde derleniyorsa, onu kuralın çağırdığı sıradan bir
++         yardımcı metoda taşıyın.
++     entry #conjunction   çarpım kuralı: alanların örneklerinden bir çarpım için bir örnek
++         Soyuttur, türeten nesne tarafından gerçeklenir. `conjunction[derivation <: Product:
++         ProductReflection]: typeclass[derivation]^` türetilmiş bir çizgedeki her çarpım türü için bir kez,
++         ayna kapsamdayken çağrılır ve örneği döndürür; genellikle `fields`, `contexts`, `build` ya da
++         `construct` üzerinde bir lambda olarak. `<: Product` sınırı ve
++         bağlam sınırı ikisi de gereklidir. Sonuç yakalama denetimi altında tazedir (`^`); bu yüzden
++         örnek, kurulumunun gerektirdiğini yakalayabilir; `Derivation#derivedOne` yakalamayı
++         siler.
++     entry #typeName   türetilen türün adı, `Text` olarak
++         `typeName[derivation]` aynanın etiketidir: `case class Person` için `Person`, bir çift için
++         `Tuple2`. Her iki kuralda ve lambdalarda, türü ya da bir varyantı adlandıran bir
++         görüntüleme için kullanılabilir.
++     entry #tuple   çarpımın bir demet olup olmadığı, kod derlenirken belirlenir
++         `inline if tuple[derivation] then … else …` bir görüntülemenin, alanları `_1`, `_2`, … olarak
++         etiketlenen bir demet için tür adını atlamasını sağlar.
++     entry #singleton   çarpımın bir tekil (bir case object ya da parametresiz bir durum) olup olmadığı
++         `inline if singleton[derivation] then typeName[derivation] else …`: bir tekilin
++         alanı yoktur; bu yüzden bir görüntüleme yalnızca adını gösterir, bir ayrıştırıcının da ayrıştıracak bir şeyi yoktur.
++   entry #derivedOne   tek bir çarpım türü için bir örnek, bir düzey derinliğinde
++       Türe, aynası celbedilmiş olarak uygulanan `conjunction`; taze sonuç
++       `typeclass[derivation]` türüne daraltılır. Bir toplam türü burada derleme hatasıdır.
++   entry #derived   her çarpım türü için bir örnek türeten given
++       `Derivation#derived` gibi: erişilebilen türlerin çizgesini kurar ve kökün
++       örneğini döndürür; her tür `derivedOne` ile türetilir. Erişilebilen türler arasındaki bir toplam
++       derleme hatasıdır, çünkü bu türetmenin `disjunction` kuralı yoktur.
+
+@ 0 1 0 1caf6de83cb84814068e68711a617ad0
++ entry .SumDerivation   yalnızca toplamlar için türeten bir tür sınıfı companion nesnesinin tabanı
+
+% 1 1 0 01810cd410a6d24301056f654514e1da
+
+@ 0 6 0 07ba64f508aec8951ab9c469aaaf400e
++       `object Typeclass extends SumDerivation[Typeclass]` tür sınıfına numaralandırmalar ve
++       sealed trait'ler için bir türetme kazandırır, çarpımlar için ise hiçbir türetme vermez: varyantların
++       örnekleri başka bir yerden, kural olarak elle yazılmış given'lardan gelmelidir. Nesne yalnızca
++       `disjunction` metodunu gerçekler ve `derived` metodunu kalıtır. Bir toplam kuralının yazıldığı birleştiriciler (`variant`,
++       `delegate`, `choices`, `singleton`, `complement`, `variantLabels` ve `choice`)
++       `SumDerivation.Methods` üyeleridir.
+
+% 2 1 0 0a8e8b92642f3698188154e76a6ba0b4
+
+% 3 1 0 1144e867abc178e6111f9629a60cf035
+
+% 0 1 0 0117438b690aaebc0e0c6bc11cb64147
+
+% 0 1 0 10437ce778870f5203bf37312a79f45b
+
+% 0 1 0 04d009cc9431decb0f72b165fa824997
+
+% 0 1 0 0252d8b3f04aa0b31833ba1dd7c78649
+
+% 0 1 0 0f57a7e08ba1bd1e02215ec4d5951d24
+
+% 0 1 0 04c04b7a2bb4cf7f16ded1b9b6371169
+
+% 0 1 0 114f7a268b59e0e90f18e752b62315c5
+
+% 0 1 0 18bc41b444129aa905caf1ca99a5a2f5
+
+% 0 1 0 1ce79f2a3076093a0842088338f34c87
+
+% 0 1 0 1900295e8914dde01e8ba505a8fd5a7b
+
+% 0 1 0 08e309bef604dd2b1245d60636a495fb
+
+% 0 1 0 125c3c341cb854791f5a9e509cf821bb
+
+% 1 1 0 0918ff7e3958ef0c1c426ff50661fec2
+
+% 2 1 0 1bb121329c0a9bf018fbf20516bc439b
+
+% 0 1 0 1d9b5d79310caccc132d3e13708e853f
+
+@ 0 1 0 1f5868421afbf1af0e73ce49cf4a5dda
++   entry .Methods   toplam birleştiricileri: bir `disjunction` kuralının yazıldığı sözcük dağarcığı
+
+% 1 1 0 1b4ff102e436da670dff47d5cea82c90
+
+@ 0 7 0 1aa6cc5971f5fbce0f89608a961cb93c
++         Her `Derivation` ve `SumDerivation` tarafından karıştırılan trait. Soyut
++         toplam kuralını, `disjunction`, bildirir ve kuralın yazıldığı inline birleştiricileri sağlar.
++         Her biri varyant üzerinde polimorfik bir lambda alır, `[variant <: derivation] => … =>
++         result` (üst sınır gereklidir), ve onu varyantın bağlamsal
++         değerleri kapsamdayken açar: `contextual`, `typeclass[variant]` örneği; `label`,
++         varyantın `Text` olarak adı; ve `index`, `Int & Variant.Index[variant]` olarak konumu.
++         Birleştiriciler `protected` olarak tanımlıdır; bu yüzden türeten nesnenin içinden erişilirler:
+
+@ 0 16 0 1785478c839190020bd2a5991924f353
++         - `variant(sum)(lambda)` bir değerin gerçek durumuna göre dağıtım yapar: lambdanın
++           parametresi, varyantına daraltılmış değerdir; bu yüzden gövde toplamda değil
++           durumda türlendirilir. Bu, **tüketicinin** birleştiricisidir.
++         - `delegate(label)(lambda)` hangi varyantı üreteceğini etiketiyle öğrenir ve
++           lambdaya o varyantın örneğini verir; bu, girdisi bir ayırıcı taşıyan bir kod çözücü için
++           **üreticinin** birleştiricisidir. Hiçbir varyantı adlandırmayan bir etiket
++           `Variant.Error` bildirir; bu yüzden kuralın açıldığı yerde bir `Tactic[Variant.Error]` kapsamda
++           olmalıdır; kural olarak `provide[Tactic[Variant.Error]]` ile örneğin içine mühürlenir.
++         - `singleton(label)` bir etiketi, adlandırdığı değere geri dönüştürür; tüm varyantları
++           tekil olan bir toplam içindir; bilinmeyen bir etiket de aynı şekilde `Variant.Error` bildirir.
++         - `choices(lambda)` dağıtım yapılacak bir değer olmadan her varyant üzerinde katlama yapar,
++           lambdaya her varyantın örneğini, etiketini ve indeksini verir ve dondurulmuş bir
++           `Array[result]` döndürür: örnek yerine şema üreten bir türetmenin ihtiyaç duyduğu budur.
++         - `complement(sum)` iki değerli bir tür sınıfının diğer değerini geçerli varyanta daraltılmış
++           olarak, bir `Optional` biçiminde okur, çünkü ikisinin aynı varyant olması gerekmez.
++         - `variantLabels` varyantların etiketlerini bildirim sırasıyla listeler.
+
+@ 0 22 0 081c891849bff7021938dae6208313b0
++         `choice[derivation]`, kod derlenirken her varyantın bir tekil olup olmadığını
++         (veri taşımayan, adlardan oluşan bir numaralandırma) bildirir ve `inline if
++         choice[derivation] then … else scala.compiletime.error("…")` biçiminde yazılır; böylece yalnızca
++         bu tür numaralandırmalar için anlamlı olan bir türetme geri kalanını kendi iletisiyle reddeder.
++     entry #disjunction   toplam kuralı: varyantların örneklerinden bir toplam için bir örnek
++         Soyuttur, türeten nesne tarafından gerçeklenir. `disjunction[derivation:
++         SumReflection]: typeclass[derivation]^` türetilmiş bir çizgedeki her toplam türü için bir kez,
++         ayna kapsamdayken çağrılır ve örneği döndürür; genellikle `variant` ya da `delegate` üzerinde
++         bir lambda olarak. `conjunction` gibi, yakalama denetimi altında tazedir (`^`).
++     entry #choice   toplamın her varyantının bir tekil olup olmadığı, kod derlenirken belirlenir
++         `transparent inline` olduğundan `inline if choice[derivation]` derleme zamanında çözülür
++         ve alınmayan dal elenir; aksi halde derlemeyi başarısız kılacak bir
++         `scala.compiletime.error` da buna dahildir. Yalın adlardan oluşan bir numaralandırma ve case object'lerden oluşan bir sealed
++         trait için doğrudur; bir varyant veri taşır taşımaz yanlıştır. Türün sembolü incelenerek
++         belirlenir; bu yüzden çizgenin inline açılımının derinliklerinde de güvenilirdir.
++   entry #derivedOne   tek bir toplam türü için bir örnek, bir düzey derinliğinde
++       Türe, aynası celbedilmiş olarak uygulanan `disjunction`; taze sonuç
++       `typeclass[derivation]` türüne daraltılır. Bir çarpım türü burada derleme hatasıdır.
++   entry #derived   her toplam türü için bir örnek türeten given
++       `Derivation#derived` gibi: erişilebilen türlerin çizgesini kurar ve kökün
++       örneğini döndürür. Erişilebilen türler arasındaki bir çarpım (örneğin alanları olan bir varyant)
++       kendi örneğine sahip olmalıdır, çünkü bu türetmenin `conjunction` kuralı yoktur.
+
+@ 0 1 0 08d5a3959a151b7a1795105256801bc3
++ entry .Derivable   `Self` stilinde yazılmış bir tür sınıfı için `Derivation`: `value is Display`
+
+% 1 1 0 041b253fc40796fb19d661276b1f7fcb
+
+@ 0 5 0 09e18473a445b54e1dfeeb7c31312ffb
++       `Derivation` bir tür kurucusu alır, `Typeclass[_]`. Konusu bir `Self` tür üyesi olan
++       bir tür sınıfının (`trait Display { type Self; def display(value: Self): Text }`,
++       `Text is Display` olarak kullanılır) ona verilecek bir tür kurucusu yoktur; bu yüzden `Derivable[Display]`
++       bir tane yazar: `Derivation[[self] =>> Display { type Self = self }]` türüdür. Kurallar
++       bu durumda sonuç türlerinde `is` sözdizimiyle yazılır ve aynı birleştiriciler geçerlidir.
+
+@ 0 2 0 127bdc10747350561c556081bba6ed11
++       Bir tür sınıfı büyürken izlenir: önce `ProductDerivable` ile yalnızca çarpımlar için yazılan bir `Display`,
++       ardından `Derivable` ile bir toplam kuralı da kazanır.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 176406b3a306ff89139e3c602bb149fb
++         label Yalnızca bir çarpım kuralı: case class'lar görüntülenir, toplamlar görüntülenmez
+
+% 1 1 0 1928423003c643bc1e03823b75be9fce
+
+% 2 1 0 1dc5692799ac665707efb4c8bcc16100
+
+% 3 1 0 02f87f04dcf5dc0810e62f70cc7f6e20
+
+% 5 1 0 020c357d9b691a0c04bddf468f31a480
+
+% 6 1 0 10597ec20a8e7ead165ca1b77557308f
+
+% 7 1 0 19524aaf3101d02d0c00210e18e318d7
+
+% 0 1 0 01ba80d649231d3b12707e7f3cad11ea
+
+% 1 1 0 19e9566c61abe304139af4ae5adcc057
+
+% 2 1 0 029e18582c092a57057ac0f85d7e249d
+
+% 4 1 0 040b5fcdc834adb30018094a94d3d64e
+
+% 5 1 0 0376d0b2af7744e30298eb75269c7a2c
+
+% 6 1 0 10c9957a2e6097be1da0cf78fcffcc2b
+
+% 7 1 0 1919183200d8c524110b0aac51e64373
+
+% 8 1 0 1de78eec1e9fdd030e1f4f5ae5bd1ec7
+
+% 2 1 0 062feab503460d6d11c9ff71037b3ac5
+
+% 3 1 0 1414dc5277109a3e0afa848a73962d32
+
+% 5 1 0 1cbb61f6f41191b30f79fb2bc679f6f4
+
+% 7 1 0 156d6135e47c89e9095d40979984f584
+
+% 8 1 0 08a01df668387d2c0eccac9fc0323525
+
+% 9 1 0 196b87afe98757bf149c40f2ea1f83fd
+
+% 11 1 0 1a6ebcca001d84ec1d080203a7bcb37e
+
+% 0 1 0 150b77db62817c2c10352cece49c5793
+
+% 1 1 0 058405961cbbfb0b0fb9bc687a8969b8
+
+@ 0 1 0 1e334de49ecf1c540915f636ae5e4ba7
++         label Bir toplam kuralı da: varyantın kendi örneği onu görüntüler
+
+% 1 1 0 04d1022e6fe227f211e1319f3f3ff076
+
+% 2 1 0 12ec126390744ce8065cd53293a049e9
+
+% 3 1 0 0e41d0503a68a7811a92f25aacdcc299
+
+% 5 1 0 05bfc6513f2f9e0105f9082296d8f52e
+
+% 6 1 0 0ef4d221ae5236141e115242f073fd03
+
+% 7 1 0 0aab4d02da9919781dbeabfd7a9d605d
+
+% 0 1 0 18d1f373c69f5df81461fd9a12fad695
+
+% 1 1 0 1908f87934e8cada16a94720d02bdb2c
+
+% 2 1 0 0d59793153e14f0e182bd626ad9eb67f
+
+% 4 1 0 091ba7af6b85222503b42921a22a1335
+
+% 5 1 0 118d9f7ead7afb1c0f825367af4eda4b
+
+% 6 1 0 176a97e133407c5c1cf47fec8162f884
+
+% 7 1 0 0d479cb383223a771886256eb307d2bf
+
+% 8 1 0 1f36d77071f722e40a7e3a0b530ecf72
+
+% 0 1 0 07921cac7d4701461947e15dc6ddc700
+
+% 1 1 0 0fbd694947311d6215b7bd7c1b26b199
+
+% 0 1 0 1697a6a840d45e9901f972943113dc82
+
+% 0 1 0 13372a1edcd9fcb00b1ced6ad3d9d915
+
+% 2 1 0 1eec1aff6acaf3240b04a56d945f9f49
+
+% 3 1 0 1f791b949d2bafac11abe73c3d129514
+
+% 5 1 0 1466a2563bf4329c1daa3e9bed8794b0
+
+% 7 1 0 1ea2c49e5b4340431d511a9525d5c6d8
+
+% 8 1 0 058ab5bee55ec4ce0379214457972deb
+
+% 9 1 0 0bb479d85adae46e0b66e0eeddaf140e
+
+% 11 1 0 03ddb52fb78a24aa139ef608696874bc
+
+% 0 1 0 0b10a05a0a4bb9cd19aba4b695fc882b
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 3 0 042fc9db001732800d7057fe4a99f87e
++       Tek bir alan yolu için geçersiz kılmalar vicarious üzerinden gelir: kapsamda
++       `specifically { case root.opponent.name() => shout }` olarak kurulmuş bir `Duel is Specific over
++       Display` varken türetilmiş örnek tam o yolda `shout`, başka yerlerde varsayılanları kullanır.
+
+% 1 1 0 17907ba806159e28012ce28565b6810f
+
+% 2 1 0 050a021a2512e9dd0d224f25a89efaae
+
+@ 0 5 0 07d2c9ce493e4a9e1cc6c6381b71c382
++ entry .ProductDerivable   `Self` stilinde yazılmış bir tür sınıfı için `ProductDerivation`
++     `ProductDerivable[Typeclass]`, `ProductDerivation[[self] =>> Typeclass { type Self =
++     self }]` türüdür: konusu `Self` tür üyesi olan bir tür sınıfı için yalnızca çarpımlara yönelik türetme;
++     `conjunction` burada `derivation is Typeclass` döndürür. İki kurallı biçim için
++     `Derivable` girdisine bakınız.
+
+@ 0 8 0 184690156361813f1a83743d8a630d89
++ entry .Reflection   bir türün çarpım ya da toplam olduğunun kanıtı: `scala.deriving.Mirror.Of`
++     `Reflection[derivation]`, derleyicinin `Mirror.Of[derivation]` türüdür; her
++     `derived` given'ının aldığı kanıttır: her case class, demet, numaralandırma, sealed trait
++     ve tekil için vardır, başka hiçbir şey için yoktur; düz bir trait ya da case olmayan bir sınıf için
++     türetme yapılamamasının nedeni budur. Bir `ProductReflection`, bir `Reflection` gereksinimini karşılar, çünkü
++     `Mirror.ProductOf` bir `Mirror.Of` türüdür. Bir ayna, iç içe bir bağlam sınırı
++     araması içinde de çözülür; türetilmiş bir örneğin, başka bir tür sınıfının kendi türetmesinin
++     içinden, örneğin bir biçimin `read[T]` metodundan celbedilebilmesini sağlayan budur.
+
+@ 0 4 0 1989230590b0c72a0158d9ea753a4761
++ entry .ProductReflection   bir türün çarpım olduğunun kanıtı: `scala.deriving.Mirror.ProductOf`
++     `ProductReflection[derivation <: Product]`, `conjunction` kuralının gerektirdiği bağlam sınırıdır.
++     Çarpımın alan etiketlerini ve türlerini taşır; `fromProduct` metodu da `build` birleştiricisinin
++     bir değeri nasıl kurduğudur.
+
+@ 0 4 0 0043c123258aaeb01b42f9c76146c021
++ entry .SumReflection   bir türün toplam olduğunun kanıtı: `scala.deriving.Mirror.SumOf`
++     `SumReflection[derivation]`, `disjunction` kuralının gerektirdiği bağlam sınırıdır. Varyantların
++     etiketlerini ve türlerini taşır; `ordinal` metodu da `variant` birleştiricisinin bir değerin gerçek
++     durumunu nasıl bulduğudur.
+
+@ 0 8 0 0312b9f4fb5acd5715f0142872537256
++ entry .contextual   bir birleştiricinin lambdası içinde, geçerli alan ya da varyant için tür sınıfı örneği
++     `fields`, `contexts`, `build`, `construct`, `variant`, `delegate` ya da `choices` birleştiricisine
++     verilen polimorfik lambda içinde `contextual`, geçerli öğenin türü için `typeclass[field]` (ya da
++     `typeclass[variant]`) örneğidir (elle yazılmış bir given,
++     bir kodek ya da aynı türetilmiş çizgeden bir kardeş örnek) ve gövdenin, türünü göremediği bir değerle
++     herhangi bir şey yapabilmesinin tek yoludur. Çoğu birleştirici aynı örneği lambdanın
++     parametresi olarak da geçirir; bu yüzden `[field] => parsing => parsing.parse(…)`
++     ve `contextual.parse(…)` aynı örnektir.
+
+@ 0 6 0 020145a928c20f3214517d79ffefd331
++ entry .label   bir birleştiricinin lambdası içinde, geçerli alanın ya da varyantın `Text` olarak adı
++     Bir alan için case class içinde yazıldığı biçimiyle ad (bir demet için `_1`, `_2`, …); bir
++     varyant için durumun adı. Bir görüntüleyici onu anahtar olarak kullanır, bir ayrıştırıcı onu bir
++     ayırıcıyla eşleştirir. `soundness` şemsiye modülünde bu ad tarantula'nın
++     `Element#label()` metoduyla paylaşılır: ikisini de içe aktaran ve `label` adını belirsiz bulan bir dosya
++     `wisteria.label` yazar.
+
+@ 0 7 0 1fc525026d3d1ae5125a9d4575aa070b
++ entry .index   bir birleştiricinin lambdası içinde, geçerli alanın ya da varyantın konumu
++     Bir alan için bir `Int & FieldIndex[field]`; bir varyant için bir `Int & Variant.Index[variant]`.
++     Damga, sayıyı öğenin türüne bağlar; böylece `complement(product)` başka bir değerden aynı
++     alanı okuyup onu doğru türlendirebilir. Bir `Int` gibi karşılaştırılır ve aritmetikte kullanılır,
++     ancak yerel bir `List` değerini onunla indekslemek `columns(Ordinal.zerary(index))` olarak yazılır;
++     bu, içe aktarılmış bir karmaşıklık kapısı (örneğin
++     `dysasymptotics.linearAccess`) altında bir `Optional` verir.
+
+@ 0 6 0 196e69726addc3f613220fa57e2d9b6f
++ entry .dereference   bir `contexts` lambdası içinde, çarpımdan geçerli alana bir fonksiyon
++     `dereference` bir `derivation -> field` fonksiyonudur: üzerinde katlama yapılacak bir değer olmadığında `contexts`
++     her alana, çarpımın herhangi bir değerinden alanın türüyle türlendirilmiş olarak okunabilmenin bir yolunu verir.
++     Onu bir kez bağlayın (`val extract: derivation => field = dereference`) ve iki değerli bir tür sınıfının
++     karşılaştırdığı değerlerin her birine uygulayın; böylece iki alan da türünü hiç yitirmeden tek
++     `contextual` örneğine ulaşır.
+
+@ 0 6 0 1ae4f4db720d6e2a145e52db83d6adf2
++ entry .variant   `wisteria.variant` bağlamdan `"variant"` etiketli değeri okur; birleştirici ise `SumDerivation.Methods#variant` metodudur
++     Paket düzeyindeki `variant[value]` erişimcisi, `"variant"` ile etiketlenmiş bağlamsal bir değeri
++     `index` ve `label` tarzında okur. Bir `disjunction` kuralının
++     `variant(value) { [variant <: derivation] => variant => … }` olarak çağırdığı birleştirici,
++     `SumDerivation.Methods` üzerinden kalıtılan, bir toplam değerinin gerçek durumuna göre dağıtım yapan metottur;
++     türeten nesnenin içinde bu metot, erişimciyi gölgeler.
+
+@ 0 1 0 08d4e6986e675e4e07abefb6e59368cf
++ entry .arithmetic   her çarpım için alan alan `+`, `-`, `*` ve `/`; adıyla içe aktarılan given'lar olarak
+
+% 1 1 0 0d17564d6325a77901a5907d9757b6f7
+
+@ 0 5 0 035807e28a7cb21515182f906eeb5e74
++       symbolism'in aritmetik tür sınıflarının dört türetmesi; her biri bir çarpımın iki değerini
++       alanların kendi örnekleri aracılığıyla alan alan toplar, çıkarır, çarpar ya da böler;
++       böylece çarpım için hiçbir örnek yazılmadan `Text` birleştirilir, `Int` ise toplanır. Her biri adıyla içe aktarılacak
++       bir given'dır (`import soundness.*` onları getirmez),
++       çünkü her case class üzerinde bir aritmetik bir varsayılan değil, bir tercihtir.
+
+% 2 1 0 14fbe5ab3bac2e62054a38324aac920b
+
+% 3 1 0 1c857d45de85dfa7130746e3dade75df
+
+% 0 1 0 107ee72a262313ce044d407112366029
+
+% 0 1 0 1fdd89478da912871630955ea3d1933c
+
+% 0 1 0 0e59580ad2d89ed70c06a7c8b7ff1e62
+
+% 1 1 0 1bf4ece2f3c845b50bc69524ae6cf69c
+
+@ 0 21 0 00f06bd2925337930328a3d2772a1101
++       Türetme nesneleri (`AddableDerivation` ve kardeşleri), ilgili tür sınıfının
++       `ProductDerivation` nesneleridir, açık bir `derived[T]` için kullanılabilir ve her given,
++       `ProductReflection` sahibi her `value <: Product` için `Derivation.derived[value]` olur.
++   entry .AddableDerivation   `value is Addable by value to value` için `ProductDerivation`
++       `conjunction` kuralı iki çarpımın toplamını `build` ile kurar; karşılık gelen her alan çiftini
++       (`complement` ile okunur) alanın `Addable` örneği aracılığıyla toplar.
++   entry .addable   given: her çarpım alan alan kendisi `Addable by` kendisi `to` kendisidir
++       `ProductReflection` sahibi her `value <: Product` için `AddableDerivation.derived[value]`;
++       her alan türünün kendi `Addable` örneği olmalıdır. Adıyla içe aktarılır.
++   entry .SubtractableDerivation   `value is Subtractable by value to value` için `ProductDerivation`
++       `AddableDerivation` gibi, her alan çifti çıkarılarak.
++   entry .subtractable   given: her çarpım alan alan kendisi `Subtractable by` kendisi `to` kendisidir
++       `SubtractableDerivation.derived[value]`; adıyla içe aktarılır.
++   entry .MultiplicableDerivation   `value is Multiplicable by value to value` için `ProductDerivation`
++       `AddableDerivation` gibi, her alan çifti çarpılarak.
++   entry .multiplicable   given: her çarpım alan alan kendisi `Multiplicable by` kendisi `to` kendisidir
++       `MultiplicableDerivation.derived[value]`; adıyla içe aktarılır.
++   entry .DivisibleDerivation   `value is Divisible by value to value` için `ProductDerivation`
++       `AddableDerivation` gibi, her alan çifti bölünerek.
++   entry .divisible   given: her çarpım alan alan kendisi `Divisible by` kendisi `to` kendisidir
++       `DivisibleDerivation.derived[value]`; adıyla içe aktarılır.
+
+@ 0 1 0 1245df162608a47810e235b1c72574a5
++ entry .Discriminable   bir biçimin kod çözücüsü için, bir toplamın varyantının aktarımda nasıl ayırt edildiği
+
+% 1 1 0 1c5e86f9242e3f0d10af530a28465afb
+
+@ 0 12 0 0f4f32516f1f27aa0f781b214fb1d2c2
++       Bir toplamı kodlayan bir biçim, bir değerin hangi varyant olduğunu belirtmelidir; bir `value is
++       Discriminable in Form` bunun nasıl yapıldığını söyler: `discriminate` biçimin `Form` türündeki
++       bir değerden (örneğin bir JSON düğümünden) varyantın etiketini okur, `variant` ayırıcıyı çıkararak
++       varyantın kendi yükünü bırakır, `rewrite` ise kodlama için bir yüke bir etiket ekler. Tür
++       sınıfı burada, ona başvuran türetmenin yanında tanımlanır ve her biçim tarafından
++       gerçeklenir: jacinta'nın `discriminables` paketi bir `type` alanı, bir `kind` alanı,
++       varyantın adıyla anahtarlanmış bir sarmalayıcı nesne ve bir `type`/`value` zarfı sunar; her biri
++       adıyla içe aktarılan bir given'dır. Bir biçimin türetilmiş kod çözücüsü `discriminate` çağırır, ardından
++       adlandırdığı varyanta `delegate` ile devreder; bilinmeyen bir etiket için `Variant.Error` bildirir.
++   entry #rewrite   varyantın `kind` etiketi içine yazılmış, biçimdeki bir yük
++   entry #discriminate   biçimdeki bir değerin taşıdığı varyant etiketi, yoksa `Unset`
++   entry #variant   ayırıcısı çıkarılmış, varyantın kendi yükü
+
+@ 0 5 0 1b47a4c69a5d2c461afcc0933496e710
++ entry .FieldIndex   bir alanın `index` değeri üzerindeki damga: `Int & FieldIndex[field]`
++     Bir alanın konumunu türüne bağlamak için `Int` ile kesişime sokulan, mühürlü ve sakinsiz bir trait;
++     böylece `complement(product)`, indeks verildiğinde alanı başka bir değerden okuyup
++     `field` olarak döndürebilir. `index` erişimcisi onu bir çarpım birleştiricisinin lambdası içinde
++     verir; hiçbir zaman elle kurulmaz.
+
+@ 0 1 0 03e9c3d25db31db71ba9d372b0f078cb
++ entry .Variant   toplam türetmesinin sözcük dağarcığı: bir varyantın `Index` değeri ve bilinmeyen bir etiket için `Error`
+
+% 1 1 0 12b282b7bcaabecc188bd2f53b3d7d98
+
+@ 0 3 0 1c52cf9705051b2f0cd66a17f58bac10
++       `Variant` diye bir tür yoktur: varyant, türetilen toplamın bir durumudur ve
++       konumuyla (`Variant.Index`) ve etiketiyle tanımlanır. Nesne, bir etiket hiçbir varyantı adlandırmadığında
++       bir üreticinin bildirdiği hatayı ve bir varyantın indeksi üzerindeki damgayı tutar.
+
+% 1 1 0 0edd82c51b4122a91b750e8c360bcc4b
+
+@ 0 1 0 06d9387b528b1ffd1a291452557159e2
++   entry .Error   bir etiket toplamın hiçbir varyantını adlandırmadığında bildirilir: _the specified variant (`x`) is not one of the valid variants (…) of sum type `S`_
+
+% 1 1 0 020fc51fad49788e038621bd2ab7da82
+
+@ 0 6 0 190c84ac47523651070ecc45e70f69e9
++         Kendilerine verilen etiket (genellikle bir kod çözücünün girdisinden okunan bir ayırıcı)
++         toplamın hiçbir varyantıyla eşleşmediğinde `delegate` ve `singleton` tarafından bir `Tactic[Variant.Error]` aracılığıyla
++         bildirilir. İleti geçerli varyantları listeler; böylece hata, girdinin ne taşıması gerektiğini
++         söyler. Bu birleştiricilerden birini çağıran bir türetme, açıldığı yerde
++         taktiğin kapsamda olmasını gerektirir: örneğin içindeki `provide[Tactic[Variant.Error]]`,
++         türetilmiş örneğin çağıranın kendi taktiğini yakalamasını önler.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 0 1 0 1d9f1403dc0472d316185a8cb732004c
+
+% 0 1 0 1f2f831994c36226146c3d36df042379
+
+% 0 1 0 169cd914d43f876e1b467e4a3f411100
+
+% 0 1 0 18ebecd33d57323007adf0f25aabbb17
+
+% 0 1 0 15819c18359b2fb117eb0b8c1d354798
+
+% 0 1 0 02516cfa6f3e56370c61b0067030d02a
+
+% 0 1 0 178b6816c7da10101e2d8c01d218c5ae
+
+% 0 1 0 0c9899ac40be17131e72818c61cb1c87
+
+% 0 1 0 079a0377cbb8fa3f13587c7c34aca18b
+
+% 0 1 0 13234ab85d3cdd4518a01d48f85af207
+
+% 0 1 0 0f88dba06ef7f4da1fdb97a8db1bef46
+
+% 0 1 0 0730cfa4cee3dffd05312a6dd97fc05b
+
+% 0 1 0 04a484f83a3985e00f98eedc6e1f4eeb
+
+% 0 1 0 0624ee964a601b940e0291d147eba6eb
+
+% 0 1 0 145d42098345cf7b1b88e3ec996acd95
+
+% 0 1 0 101137a01f722ec51d804325068f3083
+
+% 0 1 0 164e8be16805f5260d1cf9706c442156
+
+% 0 1 0 0cb4ad237d49f54a1573995dbc80ac2a
+
+% 0 1 0 1568f18160d953a40febdfdf123cc735
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 9 0 06de42572afbd5520ed0e7ac9fa42d57
++         `Variant.Error[derivation](label)` bir toplam türü için hatayı kurar; toplamın
++         adını ve varyant etiketlerini derleme zamanında doldurur.
++     entry .apply   bir toplam türü için hatayı kurar: `Variant.Error[Sum](label)`
++         `sum` ve `validVariants` alanlarını türün sembolünden dolduran bir inline metot; böylece
++         çağıran yalnızca sorunlu etiketi sağlar.
++     entry #inputLabel   hiçbir varyantı adlandırmayan etiket
++     entry #sum   toplam türünün adı
++     entry #validVariants   toplamın varyantlarının etiketleri, bildirim sırasıyla
++   entry .Index   bir varyantın `index` değeri üzerindeki damga: `Int & Variant.Index[variant]`
+
+% 1 1 0 07f4a4fb1d2aa2890eabf37b178db54c
+
+@ 0 4 0 01ce2f27954a57ea0890162951be5778
++         Bir varyantın konumunu türüne bağlamak için `Int` ile kesişime sokulan, mühürlü ve sakinsiz bir
++         trait. `index` erişimcisi onu bir toplam birleştiricisinin lambdası içinde verir;
++         `complement(sum)` ise başka bir değeri aynı varyanta daraltmak için onu kullanır.
++     entry .apply   bir `Int` değerini bir varyantın indeksi olarak damgalar: `Variant.Index[variant](int)`
+
+@ 0 1 0 0e60cfadf3b8945d1c62ad07e0d2a86e
++ entry .internal   türetme motorunun ve birleştiricilerin ardındaki makrolar
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 31 0 1e9a7b2fc5ca4086014b94c0e8804702
++       Doğrudan kullanım için değildir: nesne, inline birleştiricilerin yerleştirdiği makro gerçeklemelerini
++       ve testlerle araçların kullandığı erişimcileri barındırır. `derived`, `deriveGraph` makrosudur; `fields`,
++       `contexts`, `build` ve `construct` sırasıyla `fieldsProduct`, `contextsProduct`,
++       `buildProduct` ve `constructMonadic` makrolarıdır; `choice` ise `isChoice` makrosudur. `fieldInstance`,
++       bir alanın örneğini tür sınıfının kendi türetme given'larını yok sayarak çözen örtük
++       aramadır; böylece bir alan elle yazılmış bir given'a, bir kodeğe ya da çizgenin bir kardeşine
++       ulaşır ve türetmeye hiçbir zaman yeniden girmez.
++   entry .default   bir alanın indeksine göre bildirilmiş varsayılan değeri ya da `Unset`
++   entry .sumName   bir türün sembolünden `Text` olarak adı
++   entry .variantLabelList   bir toplamın varyantlarının etiketleri, bildirim sırasıyla
++   entry .fieldLabelList   bir çarpımın alanlarının etiketleri, bildirim sırasıyla
++   entry .field   bir öğe için türetmeye yeniden girmeden çözülen tür sınıfı örneği
++   entry .overridePaths   kapsamdaki bir `Specific over typeclass` örneğinin geçersiz kıldığı noktalı alan yolları ya da `Nil`
++   entry .overridePathsMacro   `overridePaths` ardındaki makro
++   entry .Reentrant   yeniden giriş yoklaması sırasında verilen bir işaretçi given; böylece kendisine ulaşan bir tür kardeşine çözülür
++   entry .reentrySentinel   bir yeniden giriş yoklamasının döndürdüğü şey; hiçbir zaman değerlendirilmez
++   entry .isSum   bir türün toplam olup olmadığı, kod derlenirken belirlenir
++   entry .isSumMacro   `isSum` ardındaki makro
++   entry .fieldLabels   `fieldLabelList` ardındaki makro
++   entry .isSumType   bir tür temsilinin çocukları olan bir sealed trait ya da numaralandırma olup olmadığı
++   entry .isProductType   bir tür temsilinin motorun kurabileceği bir çarpım olup olmadığı
++   entry .isChoice   `choice` ardındaki makro: her varyantın bir tekil olup olmadığı
++   entry .fieldInstance   `field` ardındaki makro
++   entry .deriveGraph   `derived` ardındaki makro: erişilebilen her tür için tembel bağlanmış bir örnek
++   entry .buildProduct   `build` ardındaki makro
++   entry .contextsProduct   `contexts` ardındaki makro
++   entry .fieldsProduct   `fields` ardındaki makro
++   entry .constructMonadic   `construct` ardındaki makro
++   entry .typeName   `sumName` ardındaki makro
++   entry .variantLabels   `variantLabelList` ardındaki makro
++   entry .getDefault   `default` ardındaki makro: sentetik varsayılan argüman metodunu okur

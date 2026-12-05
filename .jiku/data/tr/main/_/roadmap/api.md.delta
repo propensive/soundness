@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 1271446a3be1eef513f612eeffb0b5e2
++ Öngörülebilirlik bir güvenlik özelliğidir. Soundness'ın bir köşesini öğrenmiş bir geliştirici (ya da bir ajan),
++ bir sonraki köşeyi doğru tahmin edebilmelidir: benzer işlemler tek bir API'yi paylaşır,
++ farklılık adlarla değil parametrelerle ifade edilir ve adlar dürüsttür. İki
++ bildirim bir adı paylaşıyorsa aynı şeydir; adları farklıysa anlamları da
++ farklıdır. Bu kuralları çiğneyen dışa aktarılmış bir yüzey, her kullanıcıdan her aramada vergi alır ve
++ en ağır vergiyi ajanlardan alır, çünkü ajanlar örüntülerden saldırgan biçimde genelleme yapar.

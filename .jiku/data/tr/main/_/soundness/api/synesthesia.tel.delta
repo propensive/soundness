@@ -1,0 +1,145 @@
+jiku 2 language
+
+@ 0 24 0 03a2093270791fc60ebbb170b9e4e0f0
++         Oturum başlatılırken her tarafın kendisi hakkında gönderdiği bilgi: istemci
++         `initialize` içinde, sunucu ise `Initialize` yanıtında gönderir; `Mcp.Interface` bunu
++         sunucunun `name` ve `version` değerlerinden kurar. Companion nesnesi sabitlenmiş, türetilmiş JSON
++         kodeklerini tutar; çözme bir `Tactic[Json.Error]` gerektirir.
++     entry #name   programın adı
++     entry #title   verilmişse, insan tarafından okunabilir bir başlık
++     entry #icons   verilmişse, programı temsil eden simgeler
++     entry #version   metin olarak programın sürümü
++     entry #description   verilmişse, programın bir açıklaması
++     entry #websiteUrl   verilmişse, programın web sitesi
++   entry .ClientInfo   bir istemcinin adı, başlığı, sürümü, açıklaması ve simgeleri
++     entry #name   istemcinin adı
++     entry #title   istemcinin başlığı
++     entry #version   istemcinin sürümü
++     entry #description   istemcinin bir açıklaması
++     entry #icons   verilmişse, istemciyi temsil eden simgeler
++   entry .ServerInfo   bir sunucunun adı, başlığı, sürümü, açıklaması, simgeleri ve web sitesi
++     entry #name   sunucunun adı
++     entry #title   sunucunun başlığı
++     entry #version   sunucunun sürümü
++     entry #description   sunucunun bir açıklaması
++     entry #icons   verilmişse, sunucuyu temsil eden simgeler
++     entry #websiteUrl   `HttpUrl` olarak sunucunun web sitesi
++   entry .Initialize   sunucunun `initialize`'a yanıtı: sürüm, yetenekler, kimlik ve yönergeler
+
+@ 0 37 0 0f8cb5e57b1cda960ca38a988b401eb7
++         `Mcp.Interface#initialize`; `Mcp.version`, varsayılan bir `ServerCapabilities()`
++         (her biri liste değişikliği bildirimli araçlar, istemler ve kaynaklar), sunucunun adı ve
++         sürümünden oluşan bir `Implementation` ve yönergeler olarak sunucunun `description`'ı
++         ile yanıt verir.
++     entry #protocolVersion   sunucunun konuştuğu protokol sürümü
++     entry #capabilities   `ServerCapabilities` olarak sunucunun yapabildikleri
++     entry #serverInfo   `Implementation` olarak sunucunun kimliği
++     entry #instructions   verilmişse, modele sunucunun nasıl kullanılacağını anlatan metin
++   entry .ListChanged   bir yetenek bayrağı: liste değişikliği bildiriminin gönderilip gönderilmediği
++     entry #listChanged   belirtilmişse, liste değiştiğinde sunucunun bildirim yapıp yapmadığı
++   entry .Resources   kaynak yeteneği: abonelik ve liste değişikliği desteği
++     entry #subscribe   istemcinin bir kaynağa abone olup olamayacağı; varsayılan olarak `true`
++     entry #listChanged   kaynak listesi değiştiğinde sunucunun bildirim yapıp yapmadığı; varsayılan olarak `true`
++   entry .Sampling   bir istemcinin örnekleme yeteneği: bağlam ekleme ve araç kullanımı
++     entry #context   belirtilmişse, istemcinin bağlam ekleme desteği
++     entry #tools   belirtilmişse, istemcinin örnekleme sırasında araç desteği
++   entry .Elicitation   bir istemcinin girdi talebi yeteneği: form ve URL kipleri
++     entry #form   belirtilmişse, istemcinin bir form gösterip gösteremeyeceği
++     entry #url   belirtilmişse, istemcinin bir URL açıp açamayacağı
++   entry .RequestsElicitation   bir görevin yapabileceği girdi talebi istekleri
++     entry #create   belirtilmişse, `elicitation/create`'in bir görev olarak çalışıp çalışamayacağı
++   entry .Call   `tools/call`'un bir görev olarak çalışıp çalışamayacağı
++     entry #call   belirtilmişse, yeteneğin değeri
++   entry .RequestsSampling   bir görevin yapabileceği örnekleme istekleri
++     entry #createMessage   belirtilmişse, `sampling/createMessage`'ın bir görev olarak çalışıp çalışamayacağı
++   entry .Tasks   görev yeteneği: listeleme, iptal etme ve hangi isteklerin görev olabileceği
++     entry #list   belirtilmişse, görevlerin listelenip listelenemeyeceği
++     entry #cancel   belirtilmişse, görevlerin iptal edilip edilemeyeceği
++     entry #requests   belirtilmişse, `Requests` olarak hangi isteklerin görev olarak çalışabileceği
++   entry .ListTasks   `tasks/list`'e yanıt: görevler ve bir devam imleci
++     entry #nextCursor   varsa, sonraki sayfanın imleci
++     entry #tasks   `Task` listesi olarak görevler
++   entry .Requests   hangi isteklerin görev olarak çalışabileceği: örnekleme, girdi talebi ve araç çağrıları
++     entry #sampling   belirtilmişse, `RequestsSampling` olarak örnekleme istekleri
++     entry #elicitation   belirtilmişse, `RequestsElicitation` olarak girdi talebi istekleri
++     entry #tools   belirtilmişse, `Call` olarak araç çağrıları
++   entry .ServerCapabilities   bir sunucunun sundukları: araçlar, istemler, kaynaklar, günlükleme, tamamlamalar, görevler
+
+@ 0 10 0 108fde49490038a404e1b0a3fde2a97f
++         `Debug`, `Info`, `Notice`, `Warning`, `Error`, `Critical`, `Alert` ve `Emergency`;
++         küçük harfli adları olarak kodlanır. `Mcp.Client#log`, `Info` düzeyinde gönderir;
++         `logging/setLevel` ise bir `Mcp.Interface`'in tuttuğu düzeyi ayarlar.
++     entry .encodable   durumu küçük harfli adı olarak yazar
++     entry .decodable   küçük harfli bir düzey adı okur; diğer her şey için `Json.Error` bildirir
++   entry .LoggingMessage   bir günlük bildirimi: düzey, günlükçü adı ve veri
++     entry #level   `LoggingLevel` olarak önem düzeyi
++     entry #logger   verilmişse, günlükçünün adı
++     entry #data   JSON olarak ileti
++   entry .TaskStatus   bir görevin durumu: çalışıyor, girdi bekliyor, tamamlandı, başarısız oldu ya da iptal edildi
+
+@ 0 28 0 05b09084782f224e05935e971cfc13aa
++         `Mcp.Specification` makrosu her `@tool` metodu için bir tane kurar. `name` metodun
++         adıdır; `inputSchema`, her parametre için bir özelliği olan bir `JsonSchema.Object`'tir
++         (her şema parametrenin türünden, `description`'ı ise parametrenin `@about`'undan türetilir);
++         bunun `required` listesi, `Optional` türlü ya da varsayılan argümanı olan her parametreyi
++         dışarıda bırakır; `outputSchema`, tek zorunlu özelliği `result` olan bir nesnedir,
++         yani sonuç türünün şeması; `title` ve `description` `@title` ve
++         `@about`'tan gelir; `_meta` ise bir `@ui` ek açıklamasının işaret ettiği kaynağı
++         `{"ui": {"visibility": ["model", "app"], "resourceUri": "…"}}` olarak adlandırır.
++     entry #name   aracın adı
++     entry #inputSchema   aracın argümanlarının JSON şeması
++     entry #outputSchema   verilmişse, aracın yapılandırılmış sonucunun JSON şeması
++     entry #title   verilmişse, insan tarafından okunabilir bir başlık
++     entry #icons   verilmişse, simgeler
++     entry #description   verilmişse, modelin onu ne zaman çağıracağına karar vermesi için bir açıklama
++     entry #execution   belirtilmişse, aracın bir görev olarak çalışıp çalışamayacağı
++     entry #annotations   verilmişse, `ToolAnnotations` olarak davranış ipuçları
++     entry #_meta   varsa, protokol üst verisi; bir `@ui` aracının kullanıcı arayüzü kaynağı burada adlandırılır
++   entry .ToolExecution   bir aracın nasıl yürütüldüğü: görev desteği
++     entry #taskSupport   belirtilmişse, aracın bir görev olarak çalışıp çalışamayacağı
++   entry .ToolAnnotations   bir aracın davranışı hakkında ipuçları: salt okunur, yıkıcı, eş güçlü, açık dünya
++     entry #title   verilmişse, insan tarafından okunabilir bir başlık
++     entry #readOnlyHint   belirtilmişse, aracın hiçbir şeyi değiştirmeyip değiştirmediği
++     entry #destructiveHint   belirtilmişse, aracın yıkıcı değişiklikler yapıp yapamayacağı
++     entry #idempotentHint   belirtilmişse, aynı argümanlarla bir çağrıyı yinelemenin başka bir etkisinin olmayıp olmadığı
++     entry #openWorldHint   belirtilmişse, aracın kendi kapalı dünyasının dışına ulaşıp ulaşmadığı
++   entry .ToolChoice   bir örnekleme isteğinin modelin araç seçmesine nasıl izin verdiği
++     entry #mode   belirtilmişse, `Mode` olarak kip
++   entry .Mode   bir örnekleme modelinin araç kullanabileceği, kullanması gerektiği ya da kullanmaması gerektiği
+
+@ 0 35 0 0a518273709bd8b91fbcfd0f212947d2
++         Bir tür takma adının kendine ait companion nesnesi olmadığından, companion nesnesi aynı zamanda
++         bunun üyesi olduğu birleşim olan `SamplingMessageContentBlock`'un JSON kodeklerini de sabitler.
++     entry .encodable   herhangi bir `SamplingMessageContentBlock`'u `type` ayırt edicisiyle yazar
++     entry .decodable   bir `SamplingMessageContentBlock`'u `type`'ına göre okur; bilinmeyen biri için `Json.Error` bildirir
++     entry #id   sonucun eşleştirileceği kimlik
++     entry #name   çağrılacak araç
++     entry #input   JSON olarak argümanlar
++   entry .ToolResultContent   bir örnekleme iletisinde, bir araç çağrısının sonucu
++     entry #toolUseId   bunun yanıtladığı `ToolUseContent`'in kimliği
++     entry #content   içerik blokları olarak sonuç
++     entry #structuredContent   verilmişse, JSON olarak sonuç
++     entry #isError   belirtilmişse, aracın başarısız olup olmadığı
++   entry .ModelPreferences   bir sunucunun hangi modelin örnekleme yapacağına ilişkin tercihleri: ipuçları ve öncelikler
++     entry #hints   verilmişse, sırayla tercih edilecek model adları
++     entry #costPriority   verilmişse, maliyete 0 ile 1 arasında ne kadar ağırlık verileceği
++     entry #speedPriority   verilmişse, hıza 0 ile 1 arasında ne kadar ağırlık verileceği
++     entry #intelligencePriority   verilmişse, yetkinliğe 0 ile 1 arasında ne kadar ağırlık verileceği
++   entry .ModelHint   tercih edilecek bir modeli ya da model ailesini adlandıran bir ipucu
++     entry #name   verilmişse, modelin adı ya da adının bir alt dizesi
++   entry .CreateMessage   `sampling/createMessage`'a yanıt: modelin iletisi
++     entry #role   `Role` olarak konuşan
++     entry #content   her biri bir `SamplingMessageContentBlock` olan, iletinin blokları
++     entry #model   yanıt veren modelin adı
++     entry #stopReason   verilmişse, üretimin neden durduğu
++   entry .Task   uzun süren bir istek: kimliği, durumu, zaman damgaları ve yoklama aralığı
++     entry #taskId   görevin kimliği
++     entry #status   `TaskStatus` olarak görevin durumu
++     entry #statusMessage   verilmişse, durumun insan tarafından okunabilir bir anlatımı
++     entry #createdAt   ISO 8601 zaman damgası olarak görevin oluşturulduğu an
++     entry #lastUpdatedAt   ISO 8601 zaman damgası olarak görevin en son değiştiği an
++     entry #ttl   verilmişse, sonucun milisaniye cinsinden ne kadar süre tutulacağı
++     entry #pollInterval   öneriliyorsa, milisaniye cinsinden ne sıklıkla yoklanacağı
++   entry .CreateTaskResult   bir göreve dönüşen bir isteğe yanıt
++     entry #task   `Task` olarak oluşturulan görev
++   entry .ElicitAction   kullanıcının bir girdi talebiyle ne yaptığı: kabul etti, reddetti ya da iptal etti

@@ -1,0 +1,161 @@
+jiku 2 language
+
+@ 0 1 0 106a4523943e569304e25e3ed1a03c55
++ # Infix Türler
+
+@ 0 12 0 1b187bd43a1fdc9307a82dd2c06605f0
++ Soundness her yerde infix türler kullanır; böylece bir tür, köşeli parantez yumağı yerine
++ bir söz öbeği gibi okunur. İlgeçler ve fiiller olarak yazılırlar (`Path on Linux`, `Html of
++ "br"`, `Text is Decodable in Json`, `Quantity is Multiplicable by Duration`, `raises HttpError`
++ ya da `logs ExecEvent` olan bir metot) ve bir imzanın bir değerin ne olduğunu ve bir işlemin neye ihtiyaç duyduğunu
++ düz sözcüklerle söylemesini sağlarlar; bu da kodu [zarif düzyazı](elegant-prose.md) gibi okutmanın
++ bir parçasıdır. Asıl güçleri
++ [birleşebilmeleridir](composability.md): her biri iç içe geçmeden bir türe bir ifade daha ekler; böylece
++ `Html.Element of "ul" over "li" in Whatwg` tıpkı İngilizce bir betimlemenin yapacağı gibi
++ kurulur ve aynı `of`, `in`, `by` ya da `over` göründüğü her yerde aynı anlamı
++ taşır. Böyle bir türü anlamış bir okuyucu bir sonrakini benzetme yoluyla okuyabilir; bir
++ yazar da kesin bir türü, derinlemesine parametreleştirilmiş bir tür kurmak yerine parçalarını
++ sırayla adlandırarak betimleyebilir.
+
+@ 0 1 0 1c7bd5f570572279183fcbc50c97ddec
++ ## Nasıl çalışırlar
+
+@ 0 2 0 1e1bf1adafa25b550e5e5d27378ffac2
++ Her ilgeç, bir tür üyesini incelten bir tür takma adıdır. `in`, `Form` üyesini; `on`,
++ `Plane` üyesini; `by`, `Operand` üyesini; `to` ise `Result` üyesini belirler:
+
+% 2 1 0 0a3df684de560fff0d4b8eb2b00c0562
+
+% 3 1 0 0f3a125fff11041918dd93bbf3878ae9
+
+% 4 1 0 030c16e6e39be4991a9fdaab5e4afb5d
+
+% 0 1 0 1d5d9e707fe0ada50cf575c783e452c4
+
+% 0 1 0 05efabe8b7e73b2503618d9a2ca651aa
+
+% 0 1 0 080bd845c627aa000c78c57eceee71a0
+
+% 0 1 0 14a7a79b32edc6600882c9bb36df5e8a
+
+% 1 1 0 0d83cb08ce19efe112195f97b969972f
+
+@ 0 2 0 1e0987335cab534b05380b1fbf31d327
++ Mekanizmanın tamamı budur. Her biri *farklı* bir üyeyi incelttiği için, iç içe geçmeden
++ art arda uygulanabilirler ve sıra önemli değildir:
+
+% 2 1 0 030a110766d416d610571db6d2994c25
+
+% 3 1 0 0ff3ee90f6f72488084d6dccd7b000de
+
+% 4 1 0 0af939135b405f2801f67018b84da68c
+
+% 0 1 0 0fb6a82d35c6d65e08ba5ec18939021e
+
+% 0 1 0 15554d82c81fd691118c9a77e608b965
+
+% 0 1 0 0a2a2f80e83aef561494cc52ab2ef156
+
+% 1 1 0 11d2afd3e28e6048128c0d794dce417b
+
+@ 0 2 0 012a8ed522fb026a13adfb3e4c9eb2f1
++ Küme küçük ve sabittir ve her ilgeç anlamını her yerde korur: `over`
++ her zaman taşımadır, `by` her zaman işlenendir, `on` her zaman düzlemdir.
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 16 0 0b7c4fed747e3de7077648114648e0b8
++ column  İlgeç
++ column  İncelttiği
++ column  Adlandırdığı
++ column  Örnek
++ row  `in`  `Form`  biçim ya da format  `Text is Decodable in Json`
++ row  `on`  `Plane`  düzlem  `Path on Linux`
++ row  `of`  `Topic`  konu  `Html of "br"`
++ row  `by`  `Operand`  işlenen  `Quantity is Multiplicable by Duration`
++ row  `to`  `Result`  sonuç  `Text is Extractable to Int`
++ row  `from`  `Origin`  köken  `Ordinal is Optical from Yaml`
++ row  `over`  `Transport`  taşıma  `value is Streamable by Data over Credit`
++ row  `across`  `Domain`  alan  `Xml is Instantiable across HttpRequests`
++ row  `onto`  `Target`  hedef  `Http.Client onto Origin["http"]`
++ row  `against`  `Contrast`  karşıtlık  `Aes[256] over BlockCipher.Cbc against BlockCipher.Pkcs7`
++ row  `under`  `Limit`  sınır  `Tar is Nominative under Rules`
++ row  `at`  `Locus`  konum  `value is Decodable in Json at Json.Focus`
+
+% 1 1 0 13386474ce3c48a51bf7497908e7fef5
+
+@ 0 1 0 0167c0eab2af1f2f086d3e4a8aa69241
++ ## Alternatifin bedeli
+
+@ 0 1 0 1130aa6323a3cd741e708c998c351e09
++ Aynı türler, geleneksel biçimde yazıldığında:
+
+% 2 1 0 12447cf3f3ecad87049cea40e2a465e8
+
+% 3 1 0 18f7e451aba2759d009736ff874b1898
+
+% 4 1 0 0737e30e6ccac50a145dd3d85123f82c
+
+% 0 1 0 0898652a95445ba01ad78444cd9d30c6
+
+% 0 1 0 1a47321b8fd4c1a012a8a33f07bd7861
+
+% 0 1 0 10432b0bcb872a860db1c35c8ee27e5e
+
+% 1 1 0 1a76458bf0c8c55f1e3402c338afbf2b
+
+@ 0 1 0 0b18e533ee96d8ee0a3bb95bcf8ee0ec
++ Infix biçimin kaçındığı üç sorun vardır.
+
+@ 0 3 0 003e2395844199371045b7eb102bed34
++ **Anlamı konum taşır.** `Element["ul", "li", Whatwg]` içinde okuyucu, ilk parametrenin
++ etiket, ikincisinin izin verilen alt öğeler, üçüncüsünün ise belirtim olduğunu bilmek
++ zorundadır. `Html.Element of "ul" over "li" in Whatwg` içinde bunu ilgeçler söyler.
+
+@ 0 4 0 086393719a25e98504d3774758b0d3bd
++ **Her parametre sağlanmak zorundadır.** Geleneksel bir tür kurucusu argümanlarının ya hepsini ya da
++ hiçbirini alır; bu yüzden kısmen belirtilmiş bir tür, anılmayan her konum için bir joker
++ gerektirir. Infix biçim yalnızca kısıtladığı şeyi anar: `Text is Decodable`
++ son derece geçerli bir türdür ve `in Json` onu daraltır.
+
+@ 0 3 0 18d9ba4ea4717eeb181835e936c861cf
++ **Genişletmek uyumu bozan bir değişikliktir.** `Element[…]` türüne dördüncü bir tür parametresi eklemek
++ her kullanımı geçersiz kılar. Dördüncü bir inceltme eklemek ise mevcut kodun anmak zorunda olmadığı
++ bir ilgeç ekler.
+
+@ 0 1 0 0adc6f59495157dc008d9185c67e66b0
++ ## Kötü okundukları yerler
+
+@ 0 1 0 0e8c224a0b726c420d0a3f7e71ac6c1c
++ Bu geleneğin de başarısızlık biçimleri vardır ve ikisi bilinmeye değerdir.
+
+@ 0 4 0 17b184d0f01ac7da02100a58fd1cc6a9
++ Çok sayıda ifadesi olan bir tür uzayabilir ve uzun bir infix tür satırlar arasında
++ biçimsizce kayar: `(value is Streamable by Data over Credit) { type Transport = Credit }` hiç kimsenin
++ ölçütüne göre düzyazı değildir. Böyle olduğunda yanıt genellikle daha uzun bir söz öbeği değil,
++ adlandırılmış bir takma addır.
+
+@ 0 5 0 101a2de97981623e0ecbaae479028550
++ Ayrıca bir ilgeç ancak davet ettiği benzetme kadar iyidir. "Taşıma" anlamındaki `over`,
++ `Stream[Data] over Credit` içinde doğal, `Instant over Unix` içinde ise daha az doğal okunur;
++ orada zaman çizelgesi hiçbir şey taşımaz. Sözcük dağarcığı, bu tür zorlamaların görünür olacağı
++ kadar küçüktür ve bunlar gizlenmek yerine kabul edilir; alternatif, her sözcüğün daha seyrek
++ kullanıldığı ve daha az iyi hatırlandığı daha büyük bir sözcük dağarcığıdır.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Maliyeti
+
+@ 0 3 0 11d65db4c15472f90399495df585913a
++ Infix türler alışılmadıktır. Sıradan Scala'dan gelen bir okuyucu infix konumda `A => B` ve
++ `A & B` dışında pek bir şeyle karşılaşmamıştır; bu yüzden `Text is Decodable in Json`, bir tür gibi
++ görünmeden önce birkaç başka şey gibi görünür. Bu bedel başlangıçta yoğunlaşır ve bir kez ödenir.
+
+@ 0 4 0 12066019a77a9fcb1a29e4ccc64d4ddf
++ Hata iletileri daha kalıcı bir bedeldir: derleyici *şekerinden arındırılmış*
++ inceltmeyi bildirir; bu yüzden bir uyuşmazlık `in Json` yerine `{ type Form = Json }`
++ cinsinden betimlenir ve okuyucu, sözdiziminin onları kurtarması amaçlanan çeviriyi kendisi
++ yapmak zorunda kalır.
+
+@ 0 2 0 1156763ef15ece801ae39e250cccb9e9
++ Bunun hizmet ettiği özellik için [birleşebilirlik](composability.md) belgesine, amaçladığı
++ okuma deneyimi için [zarif düzyazı](elegant-prose.md) belgesine bakınız.

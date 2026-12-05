@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 0737fc2d0fa89b8a0de0bf00a67c58f7
++ Profanity, seçim gerektiren bir istemde kullanıcı etkileşimi iptal eden
++ bir tuşa (örn. `Esc`) bastığında bu hatayı
++ fırlatır.

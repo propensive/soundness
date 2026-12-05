@@ -1,0 +1,280 @@
+jiku 2 language
+
+@ 0 1 0 0a4f483ea62cd8d10a65ca4e98ac46dd
++ ## Yabancı dillerle birlikte çalışabilirlik
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Hakkında
+
+@ 0 4 0 15f516eae90c212a03b9cdb3af1f1177
++ Diğer dillerin de tür sistemleri vardır. Onların tanımları, örneğin bir TypeScript bildirim dosyası,
++ bir C başlık dosyası, bir [WebIDL](https://en.wikipedia.org/wiki/Web_IDL) arayüzü ya da bir WebAssembly
++ [WIT](https://component-model.bytecodealliance.org/design/wit.html) açıklaması, hangi üyelerin var olduğunu
++ ve neyi kabul ettiklerini tam olarak söyler.
+
+@ 0 3 0 0874b9139ae77229037a3fbbf26173aa
++ Bu tanımlar kod derlenirken okunur ve *yabancı* ifadeler onlara karşı denetlenir. Yabancı bir
++ türde gezinmek, bir üye seçmek ve bir fonksiyon uygulamak, her biri yabancı dilin kendi
++ bildirimlerine karşı doğrulanır.
+
+@ 0 5 0 1ccdbf808c9ec1981037f72dc9a0cdb4
++ Bir `Ecosystem`, yabancı bir dünyayı ve tanımlarının yazıldığı dilbilgisini adlandırır. Bir
++ `Interface`, onun için bir tanım dosyası yükler. Bir `Foreign` değeri bildirilen türlerde gezinir ve
++ o dünyada yürütülen şeye verilecek bir ifade üretir. Bu, tarayıcının [türlü DOM betiklemesinin](web-automation.md)
++ altındaki mekanizmadır ve okunabilir bir arayüz diline sahip her ekosisteme
++ açıktır.
+
+@ 0 1 0 1db2a51914aba05b1e0c7a5fcc923fb8
++ ### Yabancı türler üzerine
+
+@ 0 4 0 1eb6fe842210528513a41f064aa55ffb
++ Birlikte çalışma genellikle yabancı tür sistemini sınırda atar. Scala'dan bir JavaScript çağrısı
++ bir dizedir. Bir C fonksiyonu elle bildirilmiş bir bağlamadır. Yetkili bildirimler,
++ `*.d.ts`, başlık dosyası ya da IDL, programcı onları elle aktarırken okunmadan durur ve
++ hatalar tam da yabancı derleyicinin yakalayacağı hatalardır.
+
+@ 0 5 0 0b5eb6e47eef01bf19e590a6868a0a03
++ Burada ise bildirimler okunur. Tanım dosyası [derleme zamanında][compiletime] ayrıştırılır, bir gezinmenin her
++ adımı ona karşı çözümlenir ve var olmayan bir üye ya da yanlış yabancı türde bir argüman
++ bir Scala derleme hatası olur. Yabancı bir çağrıyı yabancı dünyanın kendi tanımlarına karşı
++ denetlemek, bir dil sınırı boyunca uygulanan
++ [yapı gereği güvenliktir](../../philosophy/safety-by-construction.md).
+
+@ 0 1 0 19c6640c8bea873815109d890d75ca79
++ Her şey `soundness` paketinden gelir:
+
+% 2 1 0 128d8a54c105d7d2054418bec79c5bc7
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 1 1 0 09a8f67b183dcdd50adab2731fead1e5
+
+@ 0 1 0 02950028bc55726e10c6bd79633befc4
++ ### Bir arayüz yüklemek
+
+@ 0 3 0 16475cb0a13eab311c19bcb3daafda5c
++ Bir `Interface`, bir ekosistemi [sınıf yolundaki](classpath.md) bir tanım dosyasına bağlar.
++ Dosya kod derlenirken okunur; dolayısıyla derleyicinin sınıf yolunda olmalıdır. Desteklenen her
++ dilbilgisi, ekosistemin adlandırdığı bir `Dialect` türüdür:
+
+% 2 1 0 1c1712af55265b4c0ce3b3cb1805b78f
+
+@ 0 5 0 09cdfaaf0077e37e04bf6e3cd8b4de3f
++ column  Tanımlar
++ column  Ekosistem
++ column  Lehçe
++ row  TypeScript bildirimleri  `Typescript`  `TypescriptDialect`
++ row  C başlık dosyaları  `Native`  `CHeader.Dialect`
+
+% 0 1 0 1d1884dfc6698f8e1c8afb6e11398e33
+
+% 0 1 0 187bc859d5d36af8135f2ccd421503ca
+
+@ 0 1 0 0320087de8b38f4405223414cbfc10ea
++ row  Sınıf dosyalarındaki Kotlin `@Metadata`  `Kotlin`  `KotlinDialect`
+
+% 1 1 0 1bce088b2cff5bd31ca785ec0b77824f
+
+@ 0 1 0 1ed02d4e2b0ef9771beb3a1fe8bb5c09
++ Örneğin bir TypeScript arayüzü:
+
+% 2 1 0 134dca16c9c82399184e6f8c70a33657
+
+% 3 1 0 18165897d10e0fed043a6c58b7704303
+
+% 4 1 0 0686ceefe78a5e88146bc147c2a812d8
+
+% 0 1 0 1956a1471c62b3b9112a90e1992d8036
+
+% 0 1 0 12146a8f0cdb735a04505ee23c0ade11
+
+% 1 1 0 166cccd7bbcbc01f063f1e935ec94d73
+
+@ 0 1 0 1ba4a720ba6ba66601b43af104ec9dae
++ ### Yabancı türlerde gezinmek
+
+@ 0 4 0 00dae521d99128471de8936c066bf803
++ Bir `Foreign` değeri, yabancı bir türün bir değerini temsil eder. Üyeleri, yabancı bildirimler
++ Scala'ymış gibi gezinilir. Her adımın türü bildirimlerden gelir; dolayısıyla
++ inceltme, yabancı tür sisteminin söylediğini tam olarak izler. Burada `Play`, `Scene` türünde
++ bir `scene` üyesi ve bir dize alan bir `greet` metodu bildirir:
+
+% 2 1 0 0b7f91b1bb45f3390753c27269446d17
+
+% 3 1 0 156ade9bfa34357011ab974f939956bd
+
+% 4 1 0 1c9198223240f35802cc38183a011441
+
+% 0 1 0 19e5605409360863054e0dad196deb83
+
+% 0 1 0 03ba52d39d1e33cf1e600a96f2f38c86
+
+% 0 1 0 08a7bb1a93891cf009ae4a674a68cef6
+
+% 1 1 0 0d0271e595d0727808334b6d6b11ff9d
+
+@ 0 2 0 03e6253b5f79ee1e10c083692f3472b2
++ `Play`, `missing` adlı bir üye bildirmez ve `greet` bir sayı almaz; dolayısıyla bunların hiçbiri
++ derlenmez:
+
+% 2 1 0 19077b4994bdc3350721b0ef9a56da85
+
+% 3 1 0 12b750ab12f0fb150d887fa32cac407e
+
+% 4 1 0 1417ec5a17e8317214f613f351bb2e04
+
+% 5 1 0 199394c4ae59627a1755bcde0f57b2d7
+
+% 0 1 0 13d28bbdfc9485d202da2b176ed295c6
+
+% 1 1 0 1edc3f6268bff34d1d4b91d50a9a2cb3
+
+% 2 1 0 1525a46c87e9e0571e7d21b8e7c42b7a
+
+% 3 1 0 16af7c0135b043f705b99ffeb5ac97fb
+
+% 4 1 0 11e21ea8e3e4d91a0b31e7458e39bf4a
+
+% 5 1 0 1ff55a334cb9215f1a6cddcbac0719fd
+
+% 0 1 0 1de2300d865aaa2d0141b2a9bdeb000c
+
+% 1 1 0 0d38ddf0b30f4a0815d673b13e0f0182
+
+@ 0 3 0 0ff11043eb2745a808e56039541b6814
++ Scala değerleri, bir `Interoperable` örneğinin onları yabancı türe eşlediği yerlerde argüman olarak
++ geçer: metin bir dizeye, boyutlu sayılar yabancı genişliklerine. Sınır her iki yönde de
++ türlüdür.
+
+@ 0 1 0 116ede136c6400ab0333ed2b7ed3b497
++ ### Kotlin ve Java cepheleri
+
+@ 0 5 0 16f644c656f5776616db48a2f7b5a7d3
++ Kotlin ile yazılmış bir JVM kütüphanesi aynı sınıf yolundadır; dolayısıyla bildirimleri ayrı bir
++ dosya gerektirmez. Bunlar sınıf dosyalarında, bir Kotlin derleyicisinin yazdığı `@Metadata` içindedir. Bu
++ bildirimler derleme zamanında okunur ve bir *cephe*, canlı bir değeri, üyelerine Scala'nınkilermiş gibi
++ ulaşılacak şekilde sarar. Her erişim, yansıma ve sarmalayıcı nesne olmadan, doğrudan, statik olarak türlü bir JVM çağrısına dönüşür.
++ Sınıf yolunda Kotlin standart kütüphanesi varken:
+
+% 2 1 0 18964c2c8b5f92880438dd26bc732a65
+
+% 3 1 0 04dd4bcf1ba5caa50b02adabe7327b42
+
+% 4 1 0 0e0e035af2b9b18f03d258b113afa6f6
+
+% 0 1 0 0931057d568a2d2806efb45a77b014e9
+
+% 0 1 0 107135aa7e6d2d9514a1ebfc6121acc8
+
+% 0 1 0 05929ff42d0628961506778e66592923
+
+% 0 1 0 06fc7ecdea01c0b31f87975def3dde66
+
+% 1 1 0 1e105396e3e84d7e145b1d51d6495760
+
+@ 0 1 0 07cb3692d14184180326df9beab4f623
++ Üç metot bir Kotlin türüne girer:
+
+% 2 1 0 16ae707fc547824e1b6227156bf590c8
+
+@ 0 5 0 0c117d710abdf29f09d42f7da0862a80
++ column  Metot
++ column  Ulaştığı
++ row  `make[T](…)`  kurucusu aracılığıyla yeni bir `T` örneği
++ row  `companion[T]`  `T` türünün companion nesnesinin üyeleri
++ row  `singleton[T]`  `T` object'inin üyeleri
+
+% 1 1 0 198d5e951a420b111e562cf0e03f427d
+
+@ 0 3 0 0261839636738ae708c3e86902a1ebf7
++ Türler içeri aktarılır; dolayısıyla `pair.first` bir `Any` değil, bir `Text` olur ve bir `Text`,
++ bir `CharSequence` beklenen her yere geçer. Kotlin'in null olabilirliğine uyulur. Null olabilecek
++ bir sonuç bir [`Optional`](optional-values.md) olur; Kotlin'in null döndüreceği yerde yoktur.
+
+@ 0 4 0 07c45623de54ee3b067189b2c7c3fadf
++ Özellikler üye olarak okunur ve `var` özellikleri, Kotlin'in ürettiği getter ve setter'lar
++ aracılığıyla atama kabul eder. Bir `val` değerine atama derlenmez. Fonksiyon türündeki bir Kotlin parametresi
++ sıradan bir Scala lambdası alır. Lambdanın parametresi de Kotlin türü üzerinde bir cephedir;
++ dolayısıyla içindeki değerde de gezinilebilir:
+
+% 2 1 0 1b5c90c3291f3e0e1bf438df78d555eb
+
+% 3 1 0 12ef33e501d06a4c09dcfab61b5a80d6
+
+% 4 1 0 10b89527640b4a7c0dd966734c96de6a
+
+% 0 1 0 0989acba7b22e7f6073706075ed64c61
+
+% 1 1 0 14679f478b565aca1137eb5f917e3340
+
+@ 0 3 0 1a50b23b833c0b7e1819f82e31c5cd31
++ Burada `replaced`, `t"a<1>b<2>"` değeridir. Sınıfın bildirmediği bir üye ya da yanlış türde bir argüman
++ bir derleme hatasıdır. Ad gerçek bir ada yakınsa, hata onu Kotlin'in yazdığı biçimde
++ önerir.
+
+@ 0 1 0 0ec83308f9f8dfdf0bb27d5b6dd1efc6
++ ### Etkiler değil, ifadeler
+
+@ 0 5 0 01e759a3b2f6ad8b1f6251c5f410f2cc
++ Gezinme bir *ifade* oluşturur, yani başvurulardan, seçimlerden ve uygulamalardan oluşan türlü bir ağaç, ve
++ kendisi hiçbir şey gerçekleştirmez. İfadeyi çalıştırmak ekosistemin işidir. Tarayıcı
++ ekosistemi onu bir olay işleyicisi için JavaScript'e dönüştürür, bir WebAssembly ekosistemi ise WIT
++ çağrılarını içe aktarımlara indirger. Asıl mesele denetimdir. Bir ifade Scala'dan çıktığında, her adımı
++ yabancı dünyanın kendi tanımlarına karşı doğrulanmıştır.
+
+@ 0 1 0 03dc9a06030fd5a50b5d4721a13b66b5
++ ### Java'nın kendi türleri
+
+@ 0 6 0 1042de90672b47ae1ad7eee5f7258d7d
++ JVM'nin standart kütüphanesi, bu kütüphanelerin kendi türlerine sahip olduğu şeyler için türlere sahiptir:
++ yollar, URL'ler, anlar, süreler. Her iki dünyayla karşılaşan kodun, değerleri elle kopyalamadan
++ aralarında geçiş yapması gerekir. Dönüştürmek yerine, her Java türü kavramın bir
++ *temsili* yapılır. Sonucunu "bir yol olarak" ya da "bir an olarak" isteyen herhangi bir işlem
++ bu durumda Java türünü doğrudan üretebilir. Hangi temsilin kastedildiği, içe aktarmayla yapılan
++ bir seçimdir:
+
+% 2 1 0 1178ce7b9e2d691602ce61d6f1f9fcdf
+
+@ 0 2 0 04c118806059bc66117947983525734d
++ column  Java türü
++ column  Temsil ettiği
+
+% 0 1 0 045ed05bf2334f7915bbdf3e5346fef9
+
+@ 0 7 0 0f77284119cc893d11c576512970ae0c
++ row  `java.nio.file.Path`  bir yol  `pathInterfaces.javaNioPath`
++ row  `java.io.File`  bir yol  `pathInterfaces.javaIoFile`
++ row  `java.net.URL`  bir URL  `urlInterfaces.javaNetUrl`
++ row  `java.time.Instant`  bir an  `instantInterfaces.javaTimeInstant`
++ row  `java.util.Date`  bir an  `instantInterfaces.javaUtilDate`
++ row  `Long`, epoch'tan bu yana milisaniye  bir an  `instantInterfaces.javaLongInstant`
++ row  `Long`, nanosaniye  bir süre  `durationInterfaces.javaLongDuration`
+
+% 1 1 0 060aa7da670c23f3158144b75fec3ce1
+
+@ 0 1 0 0e938398b57a84e81bd4931330169119
++ Örneğin:
+
+% 2 1 0 1972af97ca8da61417baefc7e7375b71
+
+% 0 1 0 11b749a29b0fa45b0f03b7b68e79b6e4
+
+% 0 1 0 0fed01cae4da52fe159bae22d7269b65
+
+% 1 1 0 0c6122bfee5ca9301a8947f44855effb
+
+@ 0 3 0 07645d3514c382db055c5b7b7607000f
++ Bunlar kapsamdayken, bir dosyadan ya da bir saatten okunan bir [zaman](time.md) bir
++ `java.time.Instant` olarak, bir süre ise nanosaniye cinsinden bir `Long` olarak gelir ve onları bekleyen bir Java API'sine
++ verilmeye hazırdır. Programın geri kalanı kendi türlerini korur.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### İlgili konular
+
+@ 0 6 0 084c15b112fb12471e630e320371b0ed
++ - [Web otomasyonu](web-automation.md), tarayıcının DOM'unu yabancı ifadeler aracılığıyla betikler.
++ - [Sınıf yolu](classpath.md), bir arayüz dosyasının okunduğu sınıf yolunu açıklar.
++ - [Derleyici](compiler.md), Kotlin kaynaklarını bir cephenin okuduğu sınıf dosyalarına derler.
++ - [Zaman](time.md) ve [yollar](paths.md), Java temsillerinin temsil ettiği türleri
++   açıklar.
++ - [Tarayıcı DOM'u](dom.md) ve [sözdizimi vurgulama](syntax-highlighting.md), yabancı arayüz tanımları üzerine kurulur.

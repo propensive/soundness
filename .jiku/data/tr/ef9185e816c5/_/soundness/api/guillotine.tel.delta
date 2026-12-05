@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 8 0 089cde83f6a8282d194ab7b207f9f99a
++       Doğrudan kullanım için değildir: nesne, `sh` makrosunun kararlı bir yuvası olsun diye vardır.
++   entry .sh   makro: literal parçaları derleme zamanında ayrıştırır, hataları konumlandırır ve çalışma zamanı ayrıştırmasını yerleştirir
++       Literali `Sh.Runtime` ile denetler (bir `Sh.Error`'ı ona yol açan karakterde bildirir;
++       konum `$$` ve unicode kaçışları üzerinden kaynağa geri eşlenir), yerleştirilen her tür için bir
++       `Insertion[Sh.Parameters, T]` celbeder (bulunamazsa _a `T` cannot be
++       substituted into a command: its type needs an instance of `Parameterizable`_ ile başarısız olur) ve
++       ilk sözcüğü `Exec` türü olarak inceltilmiş bir `Command` oluşturur: kod çalışırken literal
++       yeniden belirteçlere ayrılmaz.

@@ -1,0 +1,302 @@
+jiku 2 language
+
+% 0 1 0 16f943528d924ef314569aed5c605b37
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Hakkında
+
+@ 0 7 0 11ec73c3c858f67018265a6aa746c64e
++ [CSS](https://en.wikipedia.org/wiki/CSS) türlendirilmiş değerler olarak ayrıştırılır, doğrulanır ve üretilir.
++ Bir stil sayfası, kurallar ve bildirimlerden oluşan bir `Css` ağacına ayrıştırılır. Her özellik, altı yüzü aşkın özellik için
++ gerçek dilbilgisine, yani
++ [MDN verilerinin](https://github.com/mdn/data) değer tanımı sözdizimine göre denetlenir. Yanlış yazılmış bir
++ özellik ya da hatalı biçimlendirilmiş bir değer bu nedenle tarayıcıda sessizce başarısız olan bir stil değil,
++ yapılandırılmış bir hatadır. `css"…"` [interpolatörü][interpolator], içine türlendirilmiş değerler yerleştirilmiş
++ bir stil sayfasını kaynak kodda yazar.
+
+@ 0 4 0 06c9da7b67696391181b59e5f5d0ad5a
++ Seçiciler, [Selectors Level 4](https://www.w3.org/TR/selectors-4/) belirtiminin tam
++ dilbilgisine göre ayrıştırılır. Uzunluklar ve açılar türlendirilmiş
++ [niceliklerdir](quantities.md); [renkler](colors.md) ise doğrudan, onaltılık olarak
++ yerleştirilir.
+
+@ 0 1 0 02a28abf09dbc299028e63b111621b52
++ ### CSS üzerine
+
+@ 0 5 0 06b0785b37e48a8f06d5f94e1a7e4897
++ CSS, tüketicilerinin onu asla reddetmemesi bakımından diller arasında sıra dışıdır. Bir tarayıcı
++ anlamadığını yok sayar. Bir özelliğin adındaki bir yazım hatası ya da geçersiz bir değer
++ *hiçbir şey yapmayarak* başarısız olur ve gözle fark edilir ya da hiç fark edilmez. CSS metnini sonradan
++ denetlemek için araçlar ortaya çıkmıştır. Bir tür sistemi, stilleri yazıldıkları yerde denetleyerek
++ daha iyisini yapabilir.
+
+@ 0 3 0 0c43e967116a52e1118f5b9c28f1ee50
++ Burada CSS, ayrıştırılırken her özelliğin gerçek dilbilgisine göre denetlenir. Bu,
++ genellikle bir tarayıcıda doğrulanan bir dile uygulanmış
++ [yapı gereği güvenliktir](../../philosophy/safety-by-construction.md).
+
+@ 0 2 0 13f4c200763762940291fd7acaec96c3
++ Her şey `soundness` paketinden gelir. CSS yazmak için bir biçimlendirme seçimi kapsamdadır
++ ve son içe aktarım örneklerin sonuçlarını yazdırmasını sağlar:
+
+% 2 1 0 19d9c5f87ce18d2e1db07492f5cc4b3c
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 03e6b9f4cd3f5ee81c0a71c3bb23f25d
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 1 0 012954dbea176622088c64c0e7b6aae1
++ ### CSS yazmak
+
+@ 0 2 0 0769f94b7233ad8019c42b4d25ad5e01
++ `css"…"` interpolatörü bir stil sayfası yazar. İçine türlendirilmiş değerler yerleştirilir: bir
++ renk onaltılık olarak, bir uzunluk ise birimiyle yazılır.
+
+% 2 1 0 0f2dd0375a3e5104092e3dccd54ba34b
+
+% 0 1 0 0e4ba037b1e16c911ac542449d04786c
+
+% 0 1 0 0b80bdb6c3430405004c7010637917ba
+
+% 0 1 0 1d0d097966829ad70f5db268c7445248
+
+% 1 1 0 04600e30e773f48c0d453c32dbfd6f45
+
+% 2 1 0 1525a46c87e9e0571e7d21b8e7c42b7a
+
+% 3 1 0 04c049ea837a3e4c17c50ffc346d11a6
+
+% 4 1 0 1025778e8f9b9a8b0fdea80a22512f3a
+
+% 0 1 0 1db668a981b055c1090be1418122b30a
+
+% 1 1 0 03b62e97330b982110668b5898a0a520
+
+@ 0 2 0 02686e8cdfc2bea500651e750e2da7be
++ Seçicisi olmayan çıplak bildirimler, satır içi bir `style` özniteliği olarak kullanılmak üzere bir
++ `Css.Style` oluşturur. Bir tanesi aynı şekilde adlandırılmış argümanlardan da oluşturulabilir:
+
+% 2 1 0 061be5e625318247129150d0b5a170a8
+
+% 3 1 0 129161328a450a3411a08e82927b0c19
+
+% 4 1 0 1ebfd0c1e87b5c3d015476199adfe1d4
+
+% 0 1 0 10aa49091cf104a111d2e37b355cafd7
+
+% 1 1 0 0c2085ab1f4b926211f46210d84592c5
+
+@ 0 1 0 1faed04e1972e91019dd145ebc0b220e
++ ### Birimler
+
+@ 0 2 0 0d830905985d455c1e42ef6558e4fe0c
++ CSS'in birimleri türlendirilmiş niceliklerdir; bu yüzden bir uzunluk bir uzunluktur ve bir sayıyla
++ ya da bir açıyla karıştırılamaz:
+
+% 2 1 0 030e500dcb50805e1109c7055ab805ef
+
+% 0 1 0 1a9d18808d381e1a175ea80b1104dc8a
+
+% 0 1 0 193ff9cb339c13c00db1617911dac2f2
+
+% 0 1 0 156ffc0e527622e406e5665c8178e39a
+
+% 1 1 0 01164bebae900b5b186c6896df3d8dad
+
+@ 0 1 0 1439994ff8e797d1150cfda4130c5224
++ Her birim bir boyuta aittir ve yalnızca aynı boyuttaki birimler toplanabilir ya da birbirine dönüştürülebilir:
+
+% 2 1 0 08cf4841df2430c90ee0eafe676ff145
+
+@ 0 11 0 15fb086be28eaced0d7144b868bcc623
++ column  Birimler
++ column  Ölçtüğü
++ column  Dönüştüğü
++ row  `Px`  pikseller  başka hiçbir şey
++ row  `Rem`, `Ex`, `Ch`  kök yazı boyutu, x yüksekliği, karakter genişliği  başka hiçbir şey
++ row  `Vw`, `Vh`, `Vmin`, `Vmax`  görüntü alanının kesirleri  başka hiçbir şey
++ row  `Pct`  bir yüzde  başka hiçbir şey
++ row  `Cm`, `Mm`, `Pt`, `Pc`  fiziksel uzunluk  birbirleri ve Soundness'taki diğer her uzunluk
++ row  `S`, `Ms`  zaman  Soundness'taki diğer her zaman
++ row  `Deg`, `Rad`, `Turn`  açı  başka hiçbir şey, birbirleri bile değil
++ row  `Fr`  bir ızgaranın boş alanından bir pay  başka hiçbir şey
+
+% 1 1 0 1204c4f8b61c847b193ac1ccd9192b2c
+
+@ 0 2 0 0faea893916b2aeb0a484d5724ffd83f
++ CSS'in gerçek dünyayla paylaştığı fiziksel birimler, başka her yerde kullanılan
++ [niceliklerin](quantities.md#mixing-units) aynısıdır.
+
+@ 0 1 0 0be7689b9275055a16fd7074497e2d45
++ ### Ayrıştırma
+
+@ 0 1 0 11d32cc422cea3f31f4f3b5bd295e39e
++ CSS metni `read` ile ayrıştırılır:
+
+% 2 1 0 08d978cb379e1a9d051b264db00abc68
+
+% 0 1 0 126ea9b3e0450b920c7880db223bf337
+
+% 0 1 0 16e53b6a9c1d543d1ebd0449f06e2e3e
+
+% 1 1 0 1ee8100586a516d40e2b68877d123887
+
+@ 0 4 0 19dc9d46199390c70b92dcc1f4407563
++ Her bildirim doğrulanır ve ilkinde durmak yerine *tüm* sorunlar toplanır; bir linter'ın
++ ya da bir derleme adımının ihtiyaç duyduğu da budur. Hata türü çoğuldur:
++ `Css.Errors`, çünkü birkaç hata içeren bir belgeden hataları teker teker bildirmek
++ bu iş için yanlış biçimdir:
+
+% 2 1 0 0d8dde37871dc2041ca6f501eb4f46d6
+
+% 3 1 0 14d492429645650c0e2d1a58e50f6123
+
+% 4 1 0 1a6ba08c8c857d7d1cfff221a0801806
+
+% 0 1 0 0ac3b979283942670348d7a527fa504e
+
+% 0 1 0 1db2e7095e6a236019dea03ff304b253
+
+% 0 1 0 12c3289ec387144e01ae2aa24249f96a
+
+% 1 1 0 0d76f774ff02c7f61128fb66ceb088e6
+
+@ 0 3 0 0d1bd1bf29e4e3040b2daaa8609b67be
++ Her `Css.Error`'ın satırı, sütunu ve bilinmeyen bir özellik, kötü bir
++ değer ya da hatalı biçimlendirilmiş bir seçici gibi bir nedeni vardır; böylece bir stil sayfasının hataları tam olarak bildirilir.
++ [Hatalar](errors.md#accumulating-failures), hataları biriktirmeyi genel olarak anlatır.
+
+@ 0 1 0 0644d0e91014059201012368fc0e7313
++ ### İşleme
+
+@ 0 3 0 19c1327940ebf0271a1a83e8bd30ad1f
++ Bir `Css`, kapsamdaki biçimlendirme aracılığıyla yeniden metne yazılır. Standart biçimlendirme
++ okumak için girintiler. Sıkıştırılmış biçimlendirme, sunmak için gerekli olmayan
++ her karakteri çıkarır:
+
+% 2 1 0 0c85539392d2a2ff11468ad3d295cae3
+
+% 3 1 0 115434741d80d395003299f3dd8231ae
+
+% 4 1 0 1808fe83d2c91a27034292fb08f74fca
+
+% 0 1 0 06695e8260fc2f230137ec83bd2afb87
+
+% 0 1 0 0e34db07470cb8631aaef2f9ede40b25
+
+% 0 1 0 12fd668f5a66874304b346a14eba9344
+
+% 0 1 0 0d242872bfe31fe30564a73da8341657
+
+% 1 1 0 079c8535e92c4d380279cad3cdf9e63b
+
+@ 0 3 0 160244b547de78c90f26d831b04ab9c8
++ Stil sayfaları `+` ile birleştirilir. Bir stil sayfası tanımladığı sınıfları ve kimlikleri
++ bildirir; [HTML](html.md#attributes) sınıf öznitelikleri de var olan stillere göre
++ böyle denetlenir.
+
+@ 0 1 0 106a600478ce87b41d12cbd69473180e
++ ### Seçiciler
+
+@ 0 4 0 1391f55d313860de10e15e1924502f31
++ Seçiciler, tam modern dilbilgisini kapsayan yapısal değerlerdir: sütun birleştiricisi `||`
++ dahil birleştiriciler, öznitelik sınamaları, `:is`, `:not`, `:has`, `An+B`
++ ifadeleri ve iç içe geçme seçicisi `&`. Bu yüzden bir seçici oluşturulabilir, incelenebilir ve
++ yazılabilir; metin olarak birbirine eklenmesi gerekmez.
+
+@ 0 4 0 1a0ae70e712ddf770be8a82b53fbf76a
++ Ayrıştırılmış bir seçici bir dize değil, bir ağaçtır. Bileşik bir seçici basit parçalarını,
++ karmaşık bir seçici birleştiricilerle birleştirilmiş bileşikleri, bir seçici listesi ise
++ alternatifleri tutar. Her parça türlendirilmiş bir durumdur; bu yüzden bir program bir seçicinin gerçekte neyle
++ eşleştiğini sorabilir:
+
+% 2 1 0 01fce5878e08c17316141c00ee23d991
+
+% 0 1 0 153201007e4a74a618b9ac07fcc00df5
+
+% 0 1 0 1bf404a14df5a909143a704afc909c01
+
+% 0 1 0 0f7933b9416623de1b1784619d848f5d
+
+% 1 1 0 0bca560d306c4fb30e30868a6371982f
+
+@ 0 2 0 1ab8b6c3748057810dd92a8da369f706
++ Bu üçü sırasıyla iki tür seçicisi arasında bir çocuk birleştiricisi, sözde sınıflı bir
++ tür seçicisi ve bir sözde öğedir.
+
+@ 0 2 0 0981122a0eeda36b0e799010193e490d
++ Öznitelik seçicilerinin eşleştiricisi ve verildiği yerde büyük/küçük harf duyarlılığı
++ değiştiricisi vardır; bu yüzden `[href^="https" i]` yalnızca korunmakla kalmaz, anlaşılır:
+
+% 2 1 0 05be9d9fd5c65b541d6ba95bde6181f6
+
+% 0 1 0 11066b3ff01827d60d7634aa8b6bec56
+
+% 0 1 0 1fe10ffacc763ac3184d704f42ffea32
+
+@ 0 8 0 0e2ae4337229e34e1ea6777bd5d21db6
++ column  Değeri şu olan bir öznitelikle eşleşir
++ row  `[a]`  yok: varlık  herhangi bir şey
++ row  `[a=v]`  `AttributeMatcher.Exact`  tam olarak `v`
++ row  `[a~=v]`  `AttributeMatcher.Includes`  boşlukla ayrılmış sözcükleri arasında `v` bulunan
++ row  `[a|=v]`  `AttributeMatcher.DashMatch`  `v` olan ya da `v-` ile başlayan
++ row  `[a^=v]`  `AttributeMatcher.Prefix`  `v` ile başlayan
++ row  `[a$=v]`  `AttributeMatcher.Suffix`  `v` ile biten
++ row  `[a*=v]`  `AttributeMatcher.Substring`  `v` içeren
+
+% 1 1 0 0cf1301ab7f9ecff03cb293e81abe6cf
+
+@ 0 4 0 089337e014f921911ebccccc375eca7e
++ `:nth-child` ve kardeşlerine verilen `An+B` argümanları katsayılarına ayrıştırılır. `odd`
++ ve `even`, `2n+1` ve `2n` olarak normalleştirilir ve bir `of` yan tümcesi onların yanında tutulur. `:is`,
++ `:not` ve `:has` argüman olarak seçici listeleri alır; bu yüzden içerikleri de
++ incelenebilir.
+
+@ 0 2 0 16acbad9262586500d2c3336d4a99d80
++ Ad alanlı tür seçicileri, yani `svg|rect`, `*|a` ve varsayılan ad alanı için `|a`,
++ öneklerini ayrı olarak tutar, çünkü üçü farklı anlamlara gelir.
+
+@ 0 1 0 1f2842dcfb2502870f9f05896d15847c
++ ### Sınıf adlarını bir stil sayfasına göre denetlemek
+
+@ 0 5 0 180858b492945c7909613b442cc71349
++ Bir stil sayfasının hangi sınıfları ve kimlikleri tanımladığını bilmenin amacı, onları kullanan biçimlendirmeyi
++ denetlemektir. Bir stil sayfası kaynağını bağlamak, adlarını derleme zamanında kullanılabilir kılar. Bir ada
++ başvuran bir HTML özniteliği, stil sayfasının hangisini bildirdiğine göre `class` ya da `id`
++ olarak çözümlenir. Bu nedenle bir şablondaki yanlış yazılmış bir sınıf adı bir derleme hatasıdır ve
++ hangisinin kullanılacağı söylenmeden doğru öznitelik kullanılır:
+
+% 2 1 0 13d738af909bff421966b44a3cdb5b5e
+
+% 0 1 0 1f8ced20858dc90d10be2e346d15aee1
+
+% 1 1 0 1ba4c7cb7544bfd613c33004095a9d73
+
+% 0 1 0 1c6ebcc10acd18391d9e394993a97f61
+
+% 0 1 0 0e7497da964f21ea1d7213e5cfc2cb47
+
+% 0 1 0 0fcc5938a5c3b70c05608b619780104f
+
+% 1 1 0 1c009b35bff48c7719da8cda76d85851
+
+@ 0 3 0 00fec8a3157e57091c67ccaa4c95e780
++ Kaynak kod derlenirken okunur; bu yüzden stil sayfası derleyicinin
++ [sınıf yolunda](classpath.md) bulunmalıdır ve bağlamanın türü, okunduğu kaynağı
++ adlandırır.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### İlgili konular
+
+@ 0 5 0 116555e834c2f1f10415484ec593c20b
++ - [HTML](html.md), bir stil sayfasının biçemlendirdiği öğeleri oluşturur.
++ - [Renkler](colors.md) ve [Nicelikler](quantities.md), özelliklerin türlendirilmiş değerlerini sağlar.
++ - [Sayfalar](pages.md), bir sayfanın parçalarının stillerini tek bir stil sayfasında toplar.
++ - [Adlar](names.md#built-in-planes), bir sınıf adına ilişkin kuralları anlatır.
++ - [Yazı tipleri](fonts.md), [formlar](forms.md), [SVG](svg.md) ve [web otomasyonu](web-automation.md) stil sayfalarını ve seçicileri kullanır.

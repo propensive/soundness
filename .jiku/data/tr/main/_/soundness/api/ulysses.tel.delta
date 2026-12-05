@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 0450822459eee1f20f7aeabc1cecdbfb
++       Bir palimpsest, her biri `H` bayt olan `n` karmayı, `H·n` yerine `H + k_i + k_r·(n − 2) + 1` baytta
++       (tek karma için `H + 1`) kodlar; bunu her karmayı, `Cadence` değerinin verdiği konumda ortak bir gövdeye
++       XOR'layarak yapar, böylece her biri komşularının bir kısmının üzerine yazar. Sondaki bir
++       bayt, palimpsestin tüm baytları XOR ile kadans baytını verecek biçimde seçilir; bu da
++       kodlamayı kendini tanımlayan hâle getirir (alıcının hiçbir parametreye ihtiyacı olmaz) ve bir baytlık
++       bütünlük denetimi sağlar.

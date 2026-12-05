@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 4 0 1c1902d2afe7b9801eeac822185723d5
++ `doc/work/soundness/modules/` içindeki belgeler eğitimlerdir; her biri Soundness'ın bir özelliğini —
++ birkaç iç modüle yayılabilen bir yeteneği — onunla ilk kez karşılaşan bir okura
++ tanıtır. Bu kılavuz, bunların nasıl yazılacağını ortaya koyar: kime hitap ettiklerini,
++ kullandıkları üslubu ve izledikleri kuralları.
+
+@ 0 10 0 1d1b8603f33b4c510a3852b70716f80f
++ - Bir örnek, kullandığı her adı aynı eğitimin bir çitinde tanıtmalıdır; böylece çitler
++   kesintisiz tek bir oturum oluşturur. Bir eğitimin düzyazı içinde makul biçimde oluşturamayacağı
++   bir değere ihtiyaç duyduğu yerde — var olması gereken bir yol, çalışan bir servis — bağlama,
++   her iki denetleyicinin ilk çitten önce derlediği `etc/fixtures/<tutorial>.scala` dosyasına konur.
++ - Derlenmemesi amaçlanan bir satır sonunda bir `// does not compile` yorumu taşır (iki noktadan
++   sonra isteğe bağlı bir açıklamayla). Her iki denetleyici onu tek başına derler ve
++   yine de derlenirse bunu bildirir; fuel hatasını satırın üzerinde bir not olarak gösterir. Yeni örnekler
++   bunun yerine, "Anlatmak değil, göstermek" başlığı altında verilen nedenle bir `errors show` çiti kullanır.
++ - Kodundan fazlasını söyleyen bir çit bunu bir TEL girişiyle yapar: çit
++   ` ```scala fuel ` ile açılır ve giriş, `##` içeren bir satırda sona erer. Yönergeleri aşağıdadır.
+
+@ 0 9 0 01c4ec9013f5cd181a943251159092c2
++ - başka bir eğitimin öğrettiği bir kavrama, her bölümdeki ilk kullanımında; hedef uzun bir sayfanın tek bir
++   bölümüyse bölümün çapasıyla birlikte: `[strategy](errors.md#choosing-a-strategy)`;
++ - iki özelliğin bir birleşimine, her iki sayfadan. Bir örneğin bir modülün türünü
++   başka bir modülün tür sınıfına bağladığı yerde — JSON olarak kodlanan bir tarih, bir tabloda gösterilen bir
++   nicelik, komut satırı parametresi olan bir yol — her eğitim bu birleşime kısa bir bölüm ya da
++   bir örnekle birlikte bir cümle ayırır ve diğerine bağlantı verir;
++ - bir tasarım fikrine, `doc/work/philosophy/` içindeki denemesine, bir kez, tasarımın açıklandığı yerde;
++ - bir API varlığına, onu işaretiyle birlikte satır içi kodda adlandırarak (tür için `` `#Json` ``,
++   terim için `` `.fetch` ``); fuel bunu çözümler ve bağlantı verir.
+
+@ 0 4 0 1b87f88d1cf8a39e1b25121794ec7fd4
++ Soundness'ta kesin bir anlamı olan bir sözcük — *taktik*, *strateji*, *yetenek*, *seçim
++ paketi* — `doc/work/soundness/glossary.tel` içinde tanımlanır ve okurun henüz bilmeyebileceği yerlerde
++ köşeli ayraç içinde yazılır: `[tactic]` ya da çekimli bir biçim için `[strategies][strategy]`. Fuel, terimin üzerine
++ gelindiğinde tanımı gösterir ve onu, girdisinde adı geçen sayfaya bağlar.

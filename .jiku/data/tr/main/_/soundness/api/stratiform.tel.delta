@@ -1,0 +1,664 @@
+jiku 2 language
+
+@ 0 6 0 1fe7a4b6f7258d1b009c3ab4cdefc689
++   entry #schemaBody   belgenin satır içi şemasının şema gövdesi, varsa bir şema belgesi olarak
++       Pragmanın çocukları (TEL §8.4), tek başlarına yazılsalar olacakları şema belgesi olarak:
++       `Tel.Pragma#body`; bu belge `parsing.trackPositions` altında ayrıştırıldıysa bileşiklerinin konumlarıyla
++       birlikte, böylece şema gövdesindeki bir kusurun yeri
++       bu belgenin kaynağında belirlenir. Pragmanın çocuk bileşiği yoksa `Unset`.
++       `SchemaResolver.inlineSchema`, gövdenin tanımladığı belge şemasını verir.
+
+@ 0 8 0 160118a2bae111ab177ae8785b553e75
++         Bir `value is Tel.Parsable`, değerini bir `TelReader` aracılığıyla doğrudan ayrıştırıcının baytlarından
++         okur; bu yüzden `source.read[T in Tel]` hiçbir zaman bir `Tel` somutlaştırmaz. Bilerek isteğe bağlıdır: genel bir given yoktur, dolayısıyla
++         bir tür bir tane bildirene dek hiçbir okumanın davranışı değişmez; bildirim `.apply` ile elle, `.derived` ile
++         türetilerek, `.staged` ile monomorfik bir ayrıştırıcı olarak üretilerek ya da mevcut bir çözücüden
++         `.fromDecodable` ile köprülenerek yapılır. İlkel türler, `Tel`'in kendisi ve
++         ayrıştırılabilir öğelerin koleksiyonları örneklerini companion nesnesinde bulur. Bir türün
++         örneği varsa `.aggregableParsed` ve `.readableParsed` ağaç kuran yola üstün gelir;
++         yoksa `Tel.aggregableIn` ağacı ayrıştırır ve çözer, tıpkı eskisi gibi.
+
+@ 0 40 0 06905bb42d72065917c9dfaf918a2f53
++         Türetilmiş bir ayrıştırıcının bir alanı `Tel.Field` aracılığıyla çözümlenir: varsa kendi `Parsable`
++         örneği, bir metin kodeği, yapısal türetme ya da herhangi bir `Tel.Decodable` üzerindeki köprü. Hem
++         bir `Reflection` hem de elle yazılmış bir `Tel.Decodable` örneği olan bir case class bu yolda
++         yapısal olarak türetilir ve bu yüzden çözücüsünden ayrışır; çözüm tek satırdır:
++         `given MyType is Tel.Parsable = Tel.Parsable.fromDecodable(myDecodable)`. Üç
++         çözme yolu — ağaç, türetilmiş doğrudan ayrıştırıcı ve aşamalı olanı —
++         anahtar sözcüklerde, konumsal atomlarda, varsayılanlarda ve hata odaklarında uzlaşır. Companion nesnesinin kalan
++         üyeleri (`wireKeywords`, `positionalTable`, `focusing`, `atomInt`, …) aşamalı bir ayrıştırıcının
++         üretilmiş kodunun çağırdığı destek noktalarıdır; yalnızca o kod kullanıcı modüllerine
++         açıldığı için herkese açıktır ve doğrudan kullanım için değildir.
++     entry .apply   bir biçimden ve okuyucu üzerinde bir fonksiyondan bir ayrıştırıcı
++         `Tel.Parsable(Morphology.Str)(reader => …)`; fonksiyon, girdinin anahtar sözcüğünün hemen ardına
++         konumlanmış `TelReader`'ı alır ve girdiyi tüketmelidir.
++     entry .derived   tek satırlık katılım: `given MyType is Tel.Parsable = Tel.Parsable.derived`
++         Bir çarpım ya da toplam için Wisteria ile türetilmiş doğrudan bir ayrıştırıcı (toplam, varyant anahtar sözcüğü
++         girdi okunmadan bilinemeyeceği için her zaman ağaç köprüsünden geçer);
++         okuma tetikleyicisi bulabilsin diye nominal bir `Parsable` olarak sarılmıştır. Bir given değil,
++         bir metottur; böylece bir tür ancak bunu söyledikten sonra doğrudan ayrıştırılır.
++     entry .staged   bir case class için makroyla üretilmiş, alan başına kutulama yapmayan monomorfik bir ayrıştırıcı
++         `given MyType is Tel.Parsable = Tel.Parsable.staged`, alan değerleri türlendirilmiş
++         yerel değişkenlerde yaşayan, anahtar sözcükleri paketlenmiş `Long` karşılaştırmasıyla dağıtan ve
++         kaydı doğrudan bir kurucu çağrısıyla kuran bir ayrıştırıcı üretir. Anlamı `.derived` ile
++         tam olarak örtüşür; `shape()` değeri `Morphology.Any`'dir. Üst düzeyde ya da bir nesne içinde iç içe tanımlanmış,
++         tek parametre listeli bir case class gerektirir; toplamlar ve metot yerel sınıflar
++         `.derived` kullanır. Üreteç `stratiform.staged` içinde yaşar.
++     entry .fromDecodable   her girdiyi bir `Tel` olarak somutlaştırarak bir `Tel.Decodable`'ı doğrudan ayrıştırmaya köprüler
++         Evrensel köprü: tek bir girdi (ya da üst düzeyde bütün belge)
++         bir `Tel` olarak kurulur ve çözülür. Tekrarlanabilir bir çözücünün toplamasını korur, her
++         geçişi sentetik bir belge olarak birlikte çözer ve özel bir
++         çözücünün türetilmiş doğrudan bir ayrıştırıcıya üstün gelmesi gerektiğinde kaçış kapısıdır.
++     entry .fromField   herhangi bir `Tel.Parsing` örneğine devreden nominal bir `Parsable`
++     entry .iterable   `Factory` sahibi her `Iterable` için paylaşılan koleksiyon ayrıştırıcısı
++         Tekrarlanabilir: türetilmiş çarpım ayrıştırıcısı aynı anahtar sözcüklü her geçişi toplar ve
++         üst öğenin satırındaki konumsal bir atom da bir öğe olur (§19.2). Koleksiyon olarak çözülen
++         tek bir girdi tek bir öğedir; bütün bir belge her üst düzey girdidir.
++     entry .optionality   paylaşılan `Optional` ayrıştırıcısı: eksik anahtar sözcük ya da boş girdi için `Unset`
++         `optionalityOptions`'a uyar: katı yokluk `Tel.Error(Absent)` bildirir. Doğrudan yolda yalnızca yokluk
++         denetlenir; bir hata, girdinin kısmen tüketildiği akışın ortasında
++         ortaya çıkar, bu yüzden iç ayrıştırıcının yaptığı gibi bildirilir.
++     entry .Direct   üretilmiş bir ayrıştırıcının temel sınıfı: okuyucu nötr bir taşıyıcı olarak gelir
+
+@ 0 20 0 17c9a1579fb613be042271161f3f5626
++           `Unset`, adın tanınmadığı anlamına gelir; bu, doğrulamada E313, BinTEL
++           çözmede B13'tür. Bu, hiç bağlama yapılandırmamaktan farklıdır; o durumda
++           kodlama denetimleri tamamen atlanır. Bir `Bindings` tek metotlu bir trait'tir, bu yüzden bir lambda da böyle bir değerdir.
++       entry .none   hiçbir adın çözümlenmediği bağlamalar; bu yüzden bildirilen her kodlama bir hatadır
++       entry .builtins   `base-256` ve `schema-signature`: BinTEL'in kabullerinin gerektirdiği iki kodek
++       entry .orElse   `first.orElse(second)`: önce birincisi, sonra ikincisi üzerinden çözümleyen bağlamalar
++       entry #apply   bir ada bağlı kodek ya da `Unset`
++     entry .Resolver   bir `Bindings` üzerinde bir kez çözümleyen önbellek: her ada çalıştırma başına en çok bir kez bakılır
++       entry #apply   bir adın kodeği, önbelleğe alınmış; önbellekteki bir `Unset` kesin bir bilinmezliği kaydeder
++     entry .base256   `base-256` kodeği: bir BASE-256 sözcüğünün baytları; her bayt dizisi tam olarak bir metnin kodlamasıdır
++         Bir ret, alfabe dışındaki her karakteri `Base256.decodeStrict`'in bildirdiği gibi
++         adlandırır.
++     entry .schemaSignature   `schema-signature` kodeği: `base-256` gibi, ancak yapısal olarak imza olmayan baytları reddeder
++         Bir imza 33 bayttır ya da `n ≥ 2` bileşen için `37 + 2·(n − 2)` bayttır ve XOR'u
++         `0x79` ritim baytını verir; bozuk bir imza, herhangi bir palimpsest araması çalışmadan önce
++         doğrulamada E312'dir.
++     entry .signatureComponents   bir bayt dizisi yapısal olarak bir imzaysa kaç bileşen kodladığı, değilse `Unset`
++     entry #encode   kabul edilen bir metnin baytları ya da metnin neden reddedildiği
++     entry #decode   kodlayıcının görüntüsündeki bir bayt dizisinin metni ya da neden başarısız olduğu
++   entry .Encoded   bir given olarak, bir türün skaler metninin adlandırılmış bir §21.7 kodlaması taşıdığını bildirir
+
+@ 0 24 0 1d96fbf489be9be7153e95b50ec7dce8
++         Bir yazar `.serve` ile (ya da türetilmiş şemalı bir değerden `fulfil` ile) yanıt verir;
++         karşılayabildiği ilk alternatifi ve alternatifin izin verdiği en zengin bileşimi
++         seçer; bir okuyucu yanıtı `.receive` ile çözer ve gelen belgenin bileşik şemasının, çağrı şemasının
++         alt türü olduğu ilk alternatifi alır. Biçimler Scala türleri olduğunda,
++         `Tel.Acceptance[(A, B)]()` tüm alışverişi türetir ve `#read` geleni `A | B` olarak
++         çözer.
++     entry .apply   alternatiflerden bir kabul kurar; baytlardan, BASE-256 metinden, bir `Tel`'den ya da bir `Tel.Element`'ten bir tane okur
++         `Acceptance(first, rest*)` alternatifleri tercih sırasıyla listeler.
++         `Acceptance(data)` çerçeveli bir belgeyi okur — sihirli sayısıyla tanınır ve
++         kabul şemasının imzasını taşıması gerekir, aksi hâlde
++         `Acceptance.Error(WrongSchema)` — ya da yalın belge kökünü. `Acceptance(text)`
++         BASE-256 sözcüğünü katı biçimde okur ve alfabe dışındaki bir karakter için `Base256.Error` bildirir.
++         `Acceptance(tel)` ayrıştırılmış bir belgeyi okur; pragması bir
++         şema tanımlıyorsa bunu koordinatla ya da imzayla tanımlamalıdır. `Acceptance(element)`
++         anlamsal modeli okur ve başka herhangi bir biçim için `Acceptance.Error(Malformed)` bildirir.
++         Inline `Acceptance[(A, B)](selfContained, anyPublished)`, bir tür demetinden
++         `Typed` bir kabul kurar.
++     entry .reference   yerleşik şemanın sabitlenmiş koordinatı: `specification.tel/acceptance:1.0.0`
++     entry .signature   yerleşik şemanın 33 baytlık imzası, bir BASE-256 sözcüğü olarak
++     entry .signatureData   yerleşik şemanın imzası, bayt olarak
++     entry .decodable   TEL metninden bir kabul okur: `text.as[Tel.Acceptance]`
++         Bir `Tactic[Tel.Error]` ve bir `Tactic[Tel.Acceptance.Error]` gerektirir.
++     entry .encodable   bir kabulü TEL metni olarak yazar: `acceptance.encode`
++     entry .Served   bir yazarın bir alternatif için ürettiği: alternatif, bileşim, imza, şema ve çerçeveli belge
+
+@ 0 8 0 00b422189872ee79134b2de48e3320ba
++     entry .Step   tek bir adım: bir anahtar sözcük ve onu paylaşan kardeşler arasında isteğe bağlı bir geçiş indeksi
++     entry .Empty   belge köküne işaretçi
++     entry .of   her biri ilk geçişi seçen anahtar sözcüklerden bir işaretçi
++     entry #steps   adımlar, kök önce
++     entry #/   `pointer / keyword` ya da `pointer / (keyword, index)`: bir adım uzatılmış işaretçi
++     entry #isEmpty   bunun kök işaretçisi olup olmadığı
++   entry .LineEndings   bir belgenin satır sonları: `Lf` ya da `Crlf`; gidiş-dönüş boyunca korunur
++   entry .Pragma   `tel 1.0 …` satırı: sürüm, şema başvurusu, katman seçimleri, imza ve sigil ile çocukları
+
+@ 0 12 0 082ae6b65ffc7aa40f1f87c59c134930
++         Pragmanın konumsal parametreleri (TEL §8), her biri biçimine göre sınıflandırılır: sürüm
++         çifti, şemaya isteğe bağlı bir `Reference`, şemanın bildirim sırasıyla seçilen
++         katmanlar, isteğe bağlı bir BASE-256 şema imzası ve `#` yerine geçen isteğe bağlı bir yorum
++         sigili. `Tel.Metadata` yüklenen bir belgenin pragmasını taşır ve
++         `Tel.Document#pragma` onu ağaçta tutar.
++
++         Pragma satırı 0 girintisindeki sıradan bir satırdır: baştaki boşlukları belgenin
++         kenar boşluğudur ve altında girintili satırlar onun `#children`'ıdır; bunlar hiçbir zaman
++         belgenin çocukları arasında değildir. Bunlardan birinin bir bileşiği olduğunda bir *satır içi şema* (§8.4) oluştururlar:
++         belge şemasını taşır; şema, kendi başına bir şema belgesinde nasıl yazılacaksa tam öyle yazılır
++         ve `#body` o şema belgesidir.
++     entry .Reference   bir şema koordinatı, `domain/name[:selector]`: sürüme ya da etikete göre yayımlanmış bir sürüm ya da yerel bir tanıtıcı
+
+@ 0 27 0 1d2ff2ee74c525fa06f353cbfaee1e8f
++           Bir LIRA şema başvurusu (§8.1). Alan adı bir DNS adıdır, modül adı `/` ya da `.` ile
++           birleştirilmiş kebab-case parçalardır ve rakamla başlayan bir seçici
++           tam olarak `x.y.z` biçimindeyken harfle başlayan bir seçici bir etikettir. Seçicisi olmayan bir başvuru
++           yalnızca yerel bir geliştirme tanıtıcısıdır. `.tels` ve `.acceptance`, `SchemaResolver`'ın
++           ağ erişimi olmadan tanıdığı iki yerleşik şemanın
++           sabitlenmiş koordinatlarıdır.
++       entry .Selector   `Version(major, minor, patch)` ya da `Tag(name)`; her biri `#text` olarak görüntülenir
++       entry .tels   `specification.tel/tels:2.1.0`, yerleşik üst şemanın koordinatı
++       entry .telsEarlier   `specification.tel/tels:2.0.0`, yerleşik olanın hâlâ yanıt verdiği önceki sabitleme
++       entry .acceptance   `specification.tel/acceptance:1.0.0`, yerleşik kabul şemasının koordinatı
++       entry .parse   metninden bir başvuru ya da herhangi bir dilbilgisi ihlali için `Unset`
++       entry #domain   DNS alan adı
++       entry #name   modül adı
++       entry #selector   sürüm ya da etiket veya yerel bir tanıtıcı için `Unset`
++       entry #text   yazıldığı biçimiyle başvuru: `domain/name:selector`
++       entry #isTels   bunun, sabitlemesiyle ya da sabitlemesi olmadan, yerleşik üst şemanın koordinatı olup olmadığı
++       entry #is   seçicileri yok sayarak bunun başka biriyle aynı modülü adlandırıp adlandırmadığı
++     entry #version   TEL sürümü, bir `(major, minor)` çifti olarak
++     entry #reference   pragma bir şema başvurusu adlandırıyorsa o başvuru
++     entry #layers   katman seçimleri, her biri `+name`, bildirim sırasıyla
++     entry #signature   verilmişse bir BASE-256 sözcüğü olarak şema imzası
++     entry #sigil   `#` dışında bir tane bildirilmişse yorum sigili
++     entry #children   pragma satırının altındaki bloklar: herhangi birinin bir bileşiği varsa bir satır içi şemanın şema gövdesi
++     entry #body   çocukların oluşturduğu şema belgesi ya da çocuk bileşiği olmayan bir pragma için `Unset`
++         Çocukları yalnızca yorumlardan oluşan bir pragma satır içi şema taşımaz.
++         `SchemaResolver.inlineSchema`, gövdenin tanımladığı şemayı verir.
++   entry .Metadata   yüklenen bir belgenin girişi: yorumlayıcı yönergesi, pragma, satır sonları ve devam
+
+@ 0 16 0 016909278eb244851a7b1e1fca2f95de
++         TEL §17. `#margin` belge kenar boşluğudur (§7); belge serileştirildiğinde her satırda
++         yeniden yazılır. Bir `Document`, `show` ile görüntülenir (`.documentShowable`).
++         `Tel.compound` ve `show`'un yaptığı gibi kodlanmış bir değer için elle kurulan bir belgenin
++         yönergesi ve pragması yoktur, satır sonları `Lf`'dir ve kenar boşluğu sıfırdır.
++     entry #interpreterDirective   varsa `#!` satırının yükü
++     entry #pragma   varsa pragma
++     entry #lineEndings   kaynağın kullandığı satır sonları
++     entry #margin   boşluk cinsinden belge kenar boşluğu
++         Boş olmayan ilk satırın baştaki boşlukları; pragma satırı varsa bu satır odur;
++         bir yorumlayıcı yönergesinden sonra sıfırdır.
++     entry #children   üst düzey bloklar
++         Pragmanın çocukları bunlar arasında değildir.
++     entry #sigil   içeriğin çözümlenmiş sigili: pragmanınki, geçerli bir satır içi şemanın bildirdiği ya da `#`
++     entry #bodySigil   pragmanın çocuklarının altında yazıldığı sigil: pragmanınki ya da `#`
++     entry #continuation   `##` ayırıcısından sonraki kaynak satırı ya da girdi sonunda `Unset`
++   entry .Block   bir dizi yorum, isteğe bağlı bir tablolama başlığı, bileşikler ve sondaki boş satırlar
+
+@ 0 20 0 10bf3a834b87650800b33f2bb3a3c253
++         Boş satırlar ve yorumlar bloklar sayesinde korunur: bir belgenin çocukları bloklardır;
++         her biri, yorumlarının öncelediği ve ardından
++         `#trailingBlankLines` boş satırın geldiği bir bileşik grubudur. Belgenin son satır sonu, son bloğun
++         tek sondaki boş satırıdır — çocukları olan bir bileşik için en içteki son çocuk
++         bloğunki — ve her değişiklik bu sayıları korur; böylece bir belge bir düzenlemeyle son satır sonunu
++         ne kazanır ne de kaybeder.
++
++         Bir bileşik satırı ya da pragma satırı ile onun ilk çocuğu arasındaki boş satırlar
++         kendi başına bir blok, o çocukların ilkidir; yorumu, tablolaması ya da
++         bileşiği yoktur, yalnızca sayıdan ibarettir (TEL §17). Başka hiçbir blok bu biçimde boş değildir.
++     entry #comments   bileşiklerden önce gelen yorum satırları
++     entry #tabulation   bloğun bileşikleri tablolanmış satırlarsa tablolama başlığı
++     entry #compounds   bileşikler, sırasıyla
++     entry #trailingBlankLines   bloğu kaç boş satırın izlediği
++   entry .Comment   bir yorum satırının sigili olmadan metni
++     entry #text   yorumun metni
++   entry .Tabulation   bir tablolama başlığı: sütun işaretçisi konumları ve her sütunun başlığı
++     entry #markerOffsets   her sigil işaretçisinin bulunduğu sütun
++     entry #headings   her işaretçiden sonraki başlık metni
++   entry .Compound   bir anahtar sözcük satırı: anahtar sözcük, atomları, isteğe bağlı bir açıklama ve çocuk blokları
+
+@ 0 23 0 1d6aac5d783ccce21b6625d336058a08
++   entry .loadableData   `bytes.load[Tel]`: `.loadable` gibi, UTF-8 baytlardan, dönüştürme olmadan
++   entry .documentShowable   bir `Tel.Document`'ı ayrıştırıcının tersini yaparak yeniden metne dönüştürür
++       Tek TEL serileştiricisi: her satır, satırlar arasında belgenin satır sonuyla ve sonuncudan sonra
++       hiçbir zaman olmadan yazılır; sondaki boş satır sayıları o kadar boş satır olarak
++       gerçekleştirilir, yorumlar ve tablolama başlıkları kendi sütunlarında yeniden yazılır ve kaynak ve
++       literal yükler yeniden girintilenir. Ayrıştırılmış bir belge, okunduğu hâliyle bayt bayt aynı
++       işlenir.
++   entry .showable   `tel.show`: herhangi bir `Tel`'i metne dönüştürür; bileşik köklü bir değeri önce bir belgeye sarar
++       Ayrıştırmadan gelen bir `Tel` belge köklüdür ve sunumu koruyarak işlenir;
++       `in[Tel]`'den gelen ise bileşik köklüdür, bu yüzden çocukları bir belgeye sarılır; aksi hâlde
++       kodlanmış bir değer boş metin olarak işlenirdi. Boş bir satır içi atom hiç atom olmadan
++       serileştirilir: bir anahtar sözcük altındaki `Tel.scalar(t"")` yalın anahtar sözcük olarak işlenir.
++   entry .streamable   bir fiber üzerinde işlenen, metin blokları akışı olarak bir `Tel`: `tel.stream[Text]`
++       `.emit` üzerine kuruludur; bu yüzden kapsamda bir `Monitor` ve bir `Probate` gerektirir.
++   entry .emit   bir belgeyi bloklar hâlinde serileştirir: bir fiber'dan bir yineleyiciyle çekilerek ya da bir fonksiyona itilerek
++       İki biçim vardır. `Tel.emit(tel)` bir fiber üzerinde serileştirir ve metni üretildikçe bir
++       `Iterator[Text]` aracılığıyla verir; böylece büyük bir belge tamamen işlenmeden bir sokete
++       yazılabilir; `supervise` altında olduğu gibi bir `Monitor` ve bir `Probate` gerektirir.
++       `Tel.emit[Text](tel, deliver)` ve `Tel.emit[Data](tel, deliver)` itme
++       biçimidir: çağıranın iş parçacığında serileştirilir, her blok dolduğunda `deliver`'a
++       verilir — metin olarak ya da ara metin olmadan doğrudan serileştiriciden yazılan UTF-8 baytlar
++       olarak — bu da iş parçacığı devri olmadan bir dosya, bir soket ya da bir `OutputStream` için
++       uygun biçimdir. İkisi de bir `Buffering` gerektirir.
+
+@ 0 12 0 0852bded7522b5841b4ab6aa903b9abc
++         `IgnoreMisplacedPhrase`, `ReorderLayerSelections`, `CollapseHardSpace`,
++         `DiscardAtom`, `UseInlineSchema` ve her şema ve
++         doğrulama hatası için `IgnoreErroneousNode`. `Reason.recoveryOf` bir nedenin
++         stratejisini verir.
++
++         `SkipOverIndented`, fazla girintili satırı belgeden çıkarır ve ondan sonraki her satır,
++         çıkarılmamış son bileşik satırına göre yerleştirilir.
++         `PragmaNotFirst`'ün kurtarma yolu olan `RestartFromPragma` adını korur ama hiçbir şeyi
++         yeniden başlatmaz: pragma satırı dışında, anahtar sözcüğü `tel` olan 0 girintisindeki bir bileşik satırı
++         her geçtiğinde bildirilir ve sıradan bir bileşik olarak kalır. `IgnoreVersion`, hatalı biçimli
++         bir pragma sürümünü 1.0 olarak okur.
++     entry .Reason   E101'den E501'e hata kodları; her biri numarası ve iletisiyle
+
+% 0 1 0 0777f6442f3620fb1c23540613673fec
+
+% 0 1 0 1c5ab7c3af5f5f760017f67eab982702
+
+% 0 1 0 05a109d8cb5c61200a6f857bbca969d2
+
+% 0 1 0 001c9e4d2404a03a00915867fd00d8bd
+
+@ 0 1 0 071c5d6907da0ea01204d19073f8d20d
++           row  `UnknownKeyword`  306  _the compound keyword is not recognised for the parent_
+
+@ 0 32 0 180c72a16eccf92b0a2b5ccba8a5d96e
++   entry #decodable   kapsayıcı `Tel.Decodable`: bir metin kodeğinin skaleri ya da türetilmiş bir çarpım veya toplam
++       Her tür için örtük kapsamdadır. `Decodable in Text` örneği olan bir tür, birincil
++       atomunu onun aracılığıyla bir `Scalar` olarak çözer; aksi takdirde bir çarpım alan alan türetilir, bir toplam ise
++       varyantın kebab-case adıyla anahtarlanan tek bir alt bileşik olarak (tümü tekil olan bir
++       enum metin kodeği aracılığıyla çözülür). Alan anahtar sözcükleri, `@name[Tel](…)` ya da yalın
++       `@name(…)` ile yeniden adlandırılmadıkça kebab-case alan adlarıdır. Özyinelemeli türler çözümlenir:
++       `Tree(value: Text, children: List[Tree])` türetilebilir.
++   entry #encodable   kapsayıcı `Tel.Encodable`: bir metin kodeğinin skaleri ya da türetilmiş bir çarpım veya toplam
++       `#decodable`'ın aynası. Bir çarpım, alan başına bir alt bileşik olarak kodlanır; bir toplam
++       ise varyantın alanlarını tutan ve varyantın adıyla anahtarlanan bir bileşik olarak. `Tel`'in
++       örtük kapsamında bu given'ın `encode` genişletmesi, her ikisine de sahip bir tür için başka bir kütüphanenin
++       `Encodable in Text` örneğini gölgeleyebilir; `Tel.Acceptance#encode`'un bir üye olmasının
++       nedeni budur.
++   entry #fieldCollection   bir koleksiyon için alan ayrıştırıcısı: öğeler `Tel.Field` zinciri aracılığıyla toplanır
++       `Tel.field` yedeğinden önce çözümlenir; böylece bir `List` kendi `Mirror`'ından asla yanlışlıkla
++       toplam olarak türetilmez. Ağaç çözücünün yaptığı gibi, aynı anahtar sözcüklü her geçiş
++       biriktirilir.
++   entry #fieldList   bir `List` için alan ayrıştırıcısı
++   entry #fieldSet   bir `Set` için alan ayrıştırıcısı
++   entry #fieldSeries   bir `Sequence` için alan ayrıştırıcısı
++   entry #fieldOptional   bir `Optional` için alan ayrıştırıcısı: eksik bir anahtar sözcük ya da boş bir girdi için `Unset`
++       `optionalityOptions`'a uyar. İç ayrıştırıcı alan zincirinden adıyla gelir; böylece
++       `Optional` üzerinden özyinelemeli bir tür çözümlenir.
++   entry #encodableOver   `value.in[Text over Tel]`: bir ağaca kodlanıp metin olarak işlenen değer
++       `read[T in Tel]`'in yazma tarafındaki aynası: `show`'un `value.in[Tel]` için
++       işleyeceği metin.
++   entry #encodableOverData   `value.in[Data over Tel]`: aynı metin, kapsamdaki `Codepage` ile bayt olarak
++       `codepages.utf8Codepage` gibi bir `Codepage` gerektirir.
++   entry #aggregableIn   `Tel.Parsable` örneği olmayan bir tür için `source.read[T in Tel]`: ağacı ayrıştırır, sonra çözer
++       Aynı konum izleme ve odaklarla `source.read[Tel].as[T]`'nin kısaltması. Tür doğrudan
++       ayrıştırılabildiğinde kazanan `.aggregableParsed`'dan daha düşük önceliklidir.
++   entry #ParsableDerivation   `Tel.Parsable.derived`'ın ardındaki, doğrudan alan ayrıştırıcılarının Wisteria türetmesi
+
+@ 0 11 0 14ca61e02a62083006ac677fa0fc9765
++         `enclosing`, türü çevreleyen paketleri, nesneleri ve sınıfları, en içteki önce olmak üzere,
++         derleyicinin ürettiği `$` sonekleri ayıklanmış olarak listeler. Ad yerine türe göre anahtarlama,
++         birkaç yoldan ulaşılan tek bir türü yine tanırken `Phrase.Code`'u `Element.Code`'dan
++         ayırt eden şeydir.
++     entry #name   türün basit adı
++     entry #enclosing   kapsayan kapsamların adları, en içteki önce
++     entry #qualified   en içteki `depth - 1` kapsayan adla nitelenmiş ad
++         Her kapsayan ad, ASCII harf ve rakamlarını büyük harfle başlatılmış olarak bir
++         `TypeName`'in parçası olarak katar: derinlik 2'de `Phrase.Code` için `PhraseCode`, derinlik 3'te `PkgPhraseCode`.
++         Anonim bir kapsam hiçbir şey katmaz.
++   entry .Naming   ulaştığı her kimlik verildiğinde bir şemanın tanımlarının nasıl adlandırıldığı
+
+@ 0 45 0 0d8757c1fa42bbec031edf9e233abd09
++   entry .KeywordEnd   `-1`: girdi bölgesinin sonu için `keywordWord` nöbetçi değeri
++   entry .KeywordOpaque   `-2`: sekiz bayta paketlenemeyen bir anahtar sözcük için `keywordWord` nöbetçi değeri
++   entry .reveal   üretilmiş ayrıştırıcıların inline yönlendiricileri için sarmalanan ayrıştırıcı
++       Elle kullanım için değildir: aşamalı bir ayrıştırıcıya eklenen, yakalamaları silinmiş bir
++       okuyucunun ayrıştırıcının türünü kenarda yeniden öne sürebilmesi için vardır.
++   entry #keyword   sonraki girdinin tam olarak `indent` girintisindeki anahtar sözcüğü ya da bölge bittiğinde `Unset`
++       Okuyucu, anahtar sözcüğün hemen ardında konumlanmış olarak bırakılır. Bölge daha sığ bir
++       satırda, bir belge ayırıcısında ya da girdinin sonunda biter.
++   entry #keywordWord   değişmez sabitlerle karşılaştırma için bir `Long` içine paketlenmiş sonraki anahtar sözcük
++       Anahtar sözcüğün baytları en anlamsız bayt önce olacak şekilde paketlenir (en fazla sekiz
++       yazdırılabilir ASCII baytı); bölge bittiğinde `KeywordEnd`, paketlenemeyen bir anahtar sözcük
++       için ise `KeywordOpaque` döner; bu anahtar sözcük yine de tüketilir ve `#keywordText` ile belirlenir.
++   entry #keywordText   en son adım atılan anahtar sözcük, metin olarak
++   entry #hasSubstance   geçerli girdinin satır içi bir atomu ya da bir çocuğu olup olmadığı, onu tüketmeden
++       İsteğe bağlı bir sarmalayıcının çıplak bir anahtar sözcüğü yok bir değere eşlemek için kullandığı sınamadır.
++   entry #atom   girdiyi tüketir ve birincil atomunun metnini verir ya da satır hiç atom taşımıyorsa `Unset`
++       `Tel#primaryAtom` ile aynı işi görür; ilkel ayrıştırıcılar bunun üzerine kuruludur.
++   entry #int   girdiyi tüketir ve birincil atomunu bir `Int` olarak ayrıştırır ya da `Unset`
++       Metni oluşturmadan doğrudan arena baytlarından ayrıştırılır. Bir `Unset` sonrasında
++       `#primaryPresent` orada bir atom olup olmadığını söyler, `#primaryText` de hata için onun
++       metnini verir; böylece doğrudan yoldaki bir başarısızlık, ağaç yolunun bildireceğinin aynısını bildirir.
++   entry #long   girdiyi tüketir ve birincil atomunu bir `Long` olarak ayrıştırır ya da `Unset`
++   entry #boolean   girdiyi tüketir ve birincil atomunu bir `Boolean` olarak ayrıştırır ya da `Unset`
++   entry #primaryPresent   son sayısal ya da mantıksal okumanın bir atom bulup bulmadığı
++   entry #primaryText   son sayısal ya da mantıksal okumanın ayrıştıramadığı atomun metni
++   entry #finishLine   girdinin kendi satırını tüketir, çocuklarını çağırana bırakır
++       Her türlü kaynak ya da değişmez devam satırı dahil: iç içe bir kaydın bir düzey daha derindeki
++       alan döngüsünden önceki adımdır.
++   entry #lineAtoms   `#finishLine` gibi, ama satırın atomlarını her sunum biçiminde döndürür
++       Türetilmiş bir kayıt ayrıştırıcısının konumsal ön geçişi için (§19.2).
++   entry #skipEntry   girdiyi tamamen atlar: bilinmeyen bir anahtar sözcük ya da yinelenemeyen bir alanın tekrarı
++   entry #value   yalnızca bir `Tel.Decodable` örneği olan bir alan türü için `indent` girintisindeki bir girdiyi `Tel` olarak oluşturur
++   entry #entryOrdinal   aralıkları birbirinden ayırmak için geçerli girdinin sıra numarası
++       Doğrudan ayrıştırma hiç ağaç kurmaz; bu yüzden bir odak, ayrıştırıcı hâlâ girdinin üzerindeyken
++       aralığını okuyucudan alır; sıra numarası, kayıttaki kapsamın hâlâ ilgilenilen girdiye
++       ait olup olmadığını söyler.
++   entry #keywordSpan   geçerli girdinin anahtar sözcüğünün aralığı
++   entry #valueSpan   verilen sıra numarasına sahip girdinin satır içi atom dizisi ya da boş
++   entry #fault   geçerli girdinin içeriği için, değerinde konumlanan bir `Tel.Error` bildirir
++       İyi biçimlendirilmiş bir girdiyi reddeden bir yaprak örneği için: biriktiren bir sınır altında,
++       tıpkı ağaç ilkelleri gibi bir nöbetçi değerle devam eder; girdinin değerinde, değeri yoksa
++       anahtar sözcüğünde konumlanır.
++   entry #absentFault   anahtar sözcüğü hiç gelmeyen bir alan için bir `Tel.Error` bildirir
++       Gösterilecek bir girdi yoktur; bu yüzden hata, ağaç yolundaki çözümlenemeyen bir işaretçi gibi
++       hiçbir aralık taşımaz.
+
+@ 0 34 0 19a3c82af4113fcc1b0e3fd38b549db6
++         Yol yinelenemeyen bir üyede, seçilmiş bir oluşumda ya da kökte bittiğinde `One(element)`;
++         seçicisi olmayan yinelenebilir bir anahtar sözcükte bittiğinde — muhtemelen boş olan —
++         `Occurrences(elements)`.
++     entry .One   tek bir öğe
++       entry #element   öğe
++     entry .Occurrences   bir anahtar sözcüğün sıralı oluşum dizisi
++       entry #elements   belge sırasındaki oluşumlar
++   entry .parse   bir yolun metnini ayrıştırır, başarısız bileşende `Syntax` ile `Telp.Error` bildirir
++       İlk karakter ayırıcıyı seçer; geri kalanı ayırıcının sonraki her oluşumunda bölünür.
++       Tek başına ayırıcı `.Root` değeridir. Metinden yola kod çözme, `text.as[Telp]`,
++       `.decodable` üzerinden, derleme zamanı `telp"…"` değişmezi ise `.interpolable` üzerinden geçer.
++   entry .unsafeParse   `telp"…"` makrosunun zaten denetlediği bir değişmezi ayrıştırır
++       Bir `Unsafe` belirteci alır: kapı, metnin genişletme sırasında ayrıştırıldığını öne sürer; bu yüzden
++       çalışma zamanındaki yeniden ayrıştırma başarısız olamaz. Kaynağı bilinmeyen metinler için değildir.
++   entry .decodable   bir `Tactic[Telp.Error]` gerektiren `text.as[Telp]`
++   entry .interpolable   kod derlenirken ayrıştırılan `telp"…"` değişmezi
++       Sözdizimi hatası sorunlu bileşende bildirilir ve yerine koymalar, `jp"…"` ile `yp"…"`
++       değişmezlerinin reddettiği gibi reddedilir.
++   entry .encodable   bir yolu, hiçbir bileşenin içermediği ilk ayırıcı altında işler
++       Önce `/`, sonra `.`, ardından sırasıyla `.delimiters` kümesinin geri kalanı tercih edilir; bileşenleri
++       yirmi ikisini de tüketen bir yol adreslenemez ve işleme başarısız olmak yerine `/` karakterine
++       geri düşer. `Telp(List(t"contact", t"a.b/c")).encode`, `!contact!a.b/c` değeridir.
++   entry #components   yolun bileşenleri, kökten başlayarak; yolun tüm kimliği
++   entry #prepend   kök ucuna bir bileşen eklenmiş bir yol
++       Kod çözme bir odağı içten dışa doğru kurar — dıştaki bir `focus` bloğu içtekilerden sonra
++       çalışır — bu yüzden her düzey kendi anahtar sözcüğünü başa ekler ve `/person/name` elde edilir.
++   entry #/   `path / component`: yaprak ucunda bir bileşenle uzatılmış yol
++   entry #resolve   kapsamdaki `Tels` altında, türlü bir öğede yolun seçtiği öğe ya da oluşumlar
++       `resolve(element)`, `Tel.Type.assign` tarafından üretilmiş bir öğeyi dolaşır ve başarısız olan
++       ilk bileşende `Telp.Error` bildirir. `resolve(tel)`, önce belgeyi şema altında atayan kolaylık
++       metodudur; bu yüzden ayrıca bir `Tactic[Tel.Error]` ve `Foci[Tel.Focus]` gerektirir.
++       Varsayılanlar atanmış öğede oluşturulur; bu yüzden bir varsayılanın sağladığı anahtar
++       yine de seçim yapar; indeks ve anahtar seçimi yalnızca aynı anahtar sözcüklü oluşumları
++       sayar; bu yüzden iki `cat` arasındaki bir `dog`, cat dizisini bozmaz.
+
+@ 0 1 0 08a4c215181f2d7e122c96131f00b535
++ entry .Patterns   desen metnine göre önbelleğe alınan, derlenmiş RE2 desen kısıtları
+
+@ 0 72 0 02f71b0fd18b95e911cfff56604a7296
++       Bir görüntü her zaman birleştirilmiş şemasını imzasıyla birlikte taşır; mühürlü bir görüntü
++       ayrıca belgenin değer karma değerini taşır ve gövdesinin ve başlığının özetlerini taşıyabilir. Bir
++       çalışma görüntüsü bayt düzeyinde belirlenimci değildir, ama mühürlü bir görüntü öyledir: baytları
++       yalnızca belgenin bir fonksiyonudur.
++   entry #Topic   biliniyorsa görüntünün değerine ait olduğu tür: `Ratel of Cast`
++   entry .encode   tür atanmış bir `Tel.Element` kökünü, belirtimin kanonik yazıcısıyla bir RaTEL görüntüsü olarak
++       `Ratel.encode(element, schema, codecs, digests)`, belgeyi `schema` altında yerleştirir;
++       şema bildirildiği gibi — katmanlarıyla — verilir ve imzasının yanına BinTEL olarak
++       gömülür. `codecs` varsayılan olarak `Tel.Codec.Bindings.all`'dır; `digests` (varsayılan olarak
++       `true`) özetler bölümünü ekler. Yazdığı şey mühürlüdür. `Ratel.Error` bildirir:
++       `SchemaUnlayoutable` (`↯/t.5.11`), `CodecUnresolved` (`↯/t.5.19`), baytları skalerinin
++       bildirdiği genişlikte olmayan bir değer için `WidthMismatch`
++       (`↯/t.5.22`), şemanın tanımlamadığı bir model için `Unencodable` ve
++       2 GiB ya da daha büyük bir görüntü için `Oversized`; kodeğinin reddettiği bir değer için ise
++       `Tel.Error(EncodingRejected)`. `tel.ratel(schema)`, `element.ratel(schema)` ve
++       `value.ratel` genişletmeleri bunu çağırır.
++   entry .openable   `Viewable` olan her şeyi — bir yol, bir görüntü, eldeki bir `Terrain` — yerinde okumak için `Ratel` olarak açar
++       `source.open[Ratel]()`, kaynağın `zephyrine.Viewable` örneği aracılığıyla bir `Terrain` görünümü ödünç verir,
++       başlığı kopyalar ve denetler, gömülü şemayı çözer, imzasını yeniden
++       hesaplar, yerleşimi türetir ve tablo ve indeks dizinlerini ona karşı denetler
++       (`↯/t.5.1`–`↯/t.5.13`, `↯/t.5.19`, `↯/t.5.28`, `↯/t.5.29`) ve bloğa, `ratel` erişimcisinin adlandırdığı
++       bir `Ratel.Reader` verir. Kendisinden istenene kadar başka hiçbir şey
++       okumaz. Okuyucu görünümü yakalar ve bloktan uzun yaşayamaz. Bayraklar
++       `Ratel.Flag`'lerdir.
++
++       `Write` içeren bir kiple kaynak, baytlarını değiştirilmek üzere
++       `Viewable#hold` aracılığıyla ödünç verir -- bir dosya dışlayıcı bir kilit altında eşlenir, bir `Holding` olduğu gibi
++       alınır -- ve görüntü sahibi tarafından açılır: mühürlü bir görüntünün mührü açılır, blok boyunca
++       kirli olarak işaretlenir ve okuyucu `Ratel.Row` ve
++       `Ratel.Rows` değişikliklerini kabul eder. Bir `Ratel` değeri gibi değiştirilemeyen bir kaynak
++       `Unwritable` ile reddedilir.
++   entry .typedOpenable   `Viewable` olan her şeyi `Ratel of topic` olarak açar: `topic` türünden bir değerin görüntüsü, başka hiçbir şeyin değil
++       `openable` gibidir, ama şema imzası `topic`'ten türetilen şemanınki olmayan bir görüntü,
++       blok çalışmadan önce `Mismatched` ile reddedilir.
++   entry .surveyable   bir görüntüyü başka bir şeyin ödünç verdiği bir görünümden yerinde okur: yayımlanmış bir adın `Observer`'ının onu açtığı yol
++   entry .typedSurveyable   `surveyable` gibi, `topic` türünden bir değerin görüntüsü için; başka herhangi birini `Mismatched` ile reddeder
++   entry .State   bir görüntünün okunduğu durum: `Sealed` ya da `Unsealed`
++       Mühürlü bir görüntü sıkı ve değişmezdir ve paylaşılabilir; mührü açık bir görüntü ise
++       sahibinin kapattığı bir çalışma görüntüsüdür. Değiştirilmekte olan bir görüntü kirlidir ve
++       hiç okunmaz.
++   entry .Flag   `open[Ratel]`'den istenebilecek şeyler: `Verify`, `Canonical`, `Salvage`, `Codecs(bindings)` ve `Validators(registry)`
++       `Verify`, okuyucunun `verify`'ını bloktan önce çalıştırır ve onu belirtimin anlamında doğrulayan bir
++       okuyucu yapar. `Canonical`, kodlanmış bir skalerin her değerinin okunurken yeniden kodlanmasını
++       ve baytları metninin kodlandığı baytlar değilse `CodecNoncanonical` olarak reddedilmesini sağlar.
++       `Salvage`, bir sahibin kirli bırakılmış bir görüntüyü, tamamı doğrulandıktan sonra
++       açmasına izin verir. `Codecs(bindings)`, bu modülün tanımlamadığı kodlamalar için kodekleri
++       `Tel.Codec.Bindings.all`'dan önce bağlar; `Validators(registry)` ise bir şemanın adlandırdığı doğrulayıcıları
++       yerleşik olanlardan önce bağlar.
++   entry .viewable   bir görüntüyü, bir dosya gibi açılsın diye baytlarının yığında durduğu yerde bir görünüm olarak
++   entry .Reader   açık bir görüntü: şeması, kök satırı ve tüm belge işlemleri
++     entry #Topic   bu okuyucunun damgası: verdiği her satırın taşıdığı kendine ait bir tür
++     entry #root   belgenin kökü, bir `Ratel.Row of reader.Topic` olarak
++     entry #schema   görüntünün taşıdığı birleştirilmiş şema
++     entry #signature   görüntünün taşıdığı, güvenilir bir şema gerektiren bir okuyucunun karşılaştırdığı şema imzası
++     entry #valueHash   başlık taşıyorsa belgenin değer karma değeri
++     entry #materialise   görüntünün kodladığı anlamsal model, `Bintel.decode`'un vereceği biçimde
++     entry #verify   özetleri, tüm belgeyi, her satırın başlığını, her indeksi bir ağaç olarak ve satırlarına karşı, ve değer karma değerini denetler
++     entry #state   görüntünün mühürlü olarak mı yoksa bir çalışma görüntüsü olarak mı açıldığı
++     entry #seal   bu görüntünün belgesi, mühürlü bir görüntü olarak yeniden yazılmış: geçmişi ne olursa olsun aynı baytlar
++     entry #sealAs   `seal` gibi, bir türden bir değerin görüntüsü için: bir `Ratel of topic` ya da `Mismatched`
++     entry #repack   bu görüntünün belgesi, büyümeye yer bırakan ve çöp içermeyen bir çalışma görüntüsü olarak yeniden yazılmış
++         `seal(to)` ve `repack(to, slack)`, yeni görüntüyü bu görüntünün satırlarından `to`'ya, yani tutulabilen
++         `Viewable` herhangi bir şeye -- bir yol ya da bir `Holding` -- yazar;
++         bunu, belgeyi ya da yeni görüntüyü yığında oluşturmadan yapar. Baytlar
++         `seal()` ve `repack(slack)`'in verdikleriyle aynıdır. Bu arada tutulması gerekenler, bir dosyanın yanında,
++         sonradan silinen dosyalarda tutulur. Değiştirilemeyen bir hedef
++         `Unwritable` ile reddedilir.
++     entry #renumber   `repack(to, slack)` gibi; bir bloğa bu görüntünün satırlarından yenisininkilere eşlemi verir
++     entry #committed   görüntünün ayırdığı alanın sonu; mühürlü bir görüntünün uzunluğu budur
++     entry #garbage   işlenmiş uzunluğun altında hiçbir şeyin kullanmadığı ve bir yeniden paketlemenin geri kazandığı bayt sayısı
++     entry #reserve   yazmak için açılmış bir görüntüyü o kadar baytlık yedeği olacak biçimde genişletir
++   entry .Row   yerinde okunan tek bir kayıt: `text`, `data`, `texts`, `flag`, `count`, `record`, `/`, `has`, `holds`, `as`
+
+@ 0 42 0 0c6851504bc0e79d09b25eea2067b868
++         Bir kaydın nerede durduğunu söyleyen düz bir değer — bir tablo ve bir kayıt indeksi —. Her
++         erişimci `Ratel.Reader` değerini, `open[Ratel]` bloğunun verdiği gibi bağlamsal olarak alır;
++         böylece bir satır tutulabilir, toplanabilir ya da döndürülebilir, ama yalnızca bir okuyucunun verildiği yerde okunur.
++         Türü `Ratel.Row of brand`'dir; damga, geldiği okuyucunun `Topic`'idir
++         ve her erişimci bir `Ratel.Reader of brand` ister: birkaç görüntü açıkken
++         bir satır kendi okuyucusu aracılığıyla okunur; başka bir görüntünün okuyucusu aracılığıyla
++         da, bloğu bittikten sonra da okunamaz.
++
++         Yazmak için açılmış bir görüntüde `set`, `unset`, `delete` ve `replace`
++         kaydı değiştirir. Her biri bir şey yazılmadan önce denetlenir -- bir değer skalerine,
++         bir anahtar kaydın kardeşlerininkilere karşı, yok olamayacak bir üye --
++         ve bir `Tel.Error` ile reddedilen bir değişiklik görüntüyü olduğu gibi bırakır. Yazmak için
++         açılmamış bir okuyucu aracılığıyla her biri, nedeni `Unwritable` olan bir
++         `Ratel.Error` bildirir.
++     entry #Topic   bu satırın geldiği okuyucunun damgası
++     entry #set   bir skaler üyeye bir değer, tekrarlanabilir bir skalere değerlerini verir ya da bir bayrağı var eder
++     entry #updateDynamic   üyenin adına bir atama biçiminde `set`: `row.firstLine = value`, `first-line`'ı ayarlar
++     entry #unset   yok olabilen bir skaler üyeyi değersiz bırakır ya da bir bayrağı yok eder
++     entry #delete   bir koleksiyona ait olması gereken kaydı, içindeki her kayıtla birlikte oradan çıkarır
++     entry #replace   koleksiyonundaki kaydın yerine bir değer koyar ve şimdi orada olan kaydı yanıt olarak verir
++     entry #fill   tekrarlanabilir olmayan bir yapı üyesine bir kayıt verir ya da bir select'in kayıt tutan bir varyantını seçer
++     entry #values   tekrarlanabilir bir skaler üyenin değerleri, bir `Ratel.Values` olarak
++     entry #selections   tekrarlanabilir bir select'in dolguları, tanımının adlandırdığı gibi, bir `Ratel.Selections` olarak
++   entry .Values   tekrarlanabilir bir skaler üyenin değerleri: `count`, `apply`, `each` ve `insert`, `update`, `delete` ve `move`
++       Her değer durduğu yerde okunur. Yazmak için açılmış bir görüntüde bir değer, diğerleri
++       yeniden yazılmadan eklenir, başka bir değer verilir, çıkarılır ya da taşınır; değerler üzerindeki
++       bir indeks bununla uyumlu tutulur.
++   entry .Selections   tekrarlanabilir bir select'in dolguları: `count`, `keyword`, `text`, `record` ve `insert`, `fill`, `replace`, `refill`, `delete` ve `move`
++       Bir dolgu, select'in anahtar sözcüğüyle adlandırılan varyantlarından birine aittir. `insert`, varyantı bir bayrak olan
++       ya da bir değer tutan bir dolgu ekler; `fill` ise varyantı bir kayıt tutan bir dolgu;
++       `replace` ve `refill` birini bir başkasının yerine koyar.
++   entry .Renumbering   bir görüntünün satırlarının, yeniden paketlendiği görüntüde nerede durduğu
++       Yeni görüntüyü açık tutan bir blok içinde eski görüntünün bir satırına uygulandığında,
++       aynı kaydın orada sahip olduğu satırı ya da belgenin ulaşmadığı bir kayıt için `Unset` verir.
++   entry .Rows   tekrarlanabilir bir üyenin kayıtları: `size`, `apply`, `each`, `find`, `where`, `sorted` ve `insert` ve `move`
++     entry #count   şu anda kaç kayıt olduğu; değiştirilmekte olan bir görüntü için bu `size` olmayabilir
++     entry #insert   koleksiyona bir değeri, diğerlerinden sonra ya da bir konumdan önce yeni bir kayıt olarak koyar ve kaydı yanıt olarak verir
++         Görüntünün yazmak için açılmış olması gerekir. Değer, kaydın türünden bir belge gibi
++         denetlenir ve anahtarı diğer kayıtlarınkilere karşı denetlenir; bunlar bir şey
++         yazılmadan önce yapılır.
++     entry #move   bir konumdaki kaydı başka bir konuma taşır
++   entry .Cell   bir `Ratel.Provider` kaydının üzerine kurulduğu ve üyelerinin okunduğu şey
+
+@ 0 19 0 12ca2faa71ef1d261ad3c5143634046d
++         `↯/s.118.11` hatası: _the RaTEL image cannot be used because `reason`_. `Ratel.Error.Reason`,
++         durumlarını, hatanın bolt kodunun taşıdığı RaTEL belirtiminin `↯/t.5` koduna göre 1'den 30'a kadar
++         numaralandırır — `BadMagic`, `UnsupportedVersion`, `ReservedSet`,
++         `BadLength`, `BadDirectory`, `ExtentsOverlap`, `DigestMismatch`, `BadSignature`,
++         `SchemaUndecodable`, `SignatureMismatch`, `SchemaUnlayoutable`, `BadTableDirectory`,
++         `BadRootTable`, `BadRef`, `BadRecordIndex`, `RowRevisited`, `BadTag`, `BadUtf8`,
++         `CodecUnresolved`, `CodecDecodeFailed`, `CodecNoncanonical`, `WidthMismatch`,
++         `BadIndex`, `BadTree`, `IndexDisagrees`, `NonzeroPadding`, `ValueHashMismatch`,
++         `InvalidState`, `Dirty`, `BadRowHeader` — ve o sınıflandırmanın dışındakilerle
++         devam eder: `NestingLimitExceeded` (31), `Unencodable` (32), `Oversized` (33),
++         hiçbir indeksin yanıtlamadığı bir arama için `Unindexed` (34), bir satırın sahip olmadığı, başka bir türde sahip olduğu
++         ya da değeri olmayan bir üye için `Unknown` (35), `Inapplicable` (36)
++         ve `Absent` (37), değiştirilemeyen bir görüntü ya da yazmak için açılmamış bir okuyucu aracılığıyla
++         yapılan bir değişiklik için `Unwritable` (38) ve okunduğu şemadan başka bir şemayla yazılmış bir
++         görüntü için `Mismatched` (39). `↯/t.5.1` ile
++         `↯/t.5.13` arası, `↯/t.5.19`, `↯/t.5.28` ve `↯/t.5.29` bir görüntü açılırken bildirilir;
++         diğerleri onlarla karşılaşan erişim ya da `verify` tarafından. `CodecNoncanonical` yalnızca
++         `Ratel.Flag.Canonical` ile açılmış bir okuyucu tarafından, `NonzeroPadding` ise
++         yalnızca `verify` tarafından bildirilir.
+
+@ 0 13 0 0c3250c93bbc8a280a78ad83df6b128b
++   entry #count   bir yapı gövdesini açan çocuk sayısı
++       `Int` ile sınırlı bir varint; bozuksa `VarintError` (B02).
++   entry #index   sonraki çocuğun düz anahtar sözcük indeksi
++       `Int` ile sınırlı bir varint; hangi üyeyi adlandırdığı ayrıştırıcının işidir, çünkü
++       okuyucu hiçbir şema bilmez.
++   entry #scalar   metin olarak tek bir skaler yük: bayt uzunluğu, ardından o kadar UTF-8 baytı
++       Uzunluk girdinin ötesine geçerse `ValueTruncated` (B06). Bir BinTEL skaleri, TEL atomunun
++       UTF-8 baytlarıdır; bu yüzden bir yaprağın değer semantiği metin biçimininkidir: bir `Int` alanı
++       metni, metin biçiminin yapacağı gibi ayrıştırır.
++   entry #skipScalar   tek bir skaler yükü oluşturmadan atlar
++       Ayrıştırıcının indeksini tanımadığı bir çocuk için; uzunluk girdinin ötesine geçerse
++       `ValueTruncated` (B06). Çerçeveleme kodekten bağımsızdır; bu yüzden kodlanmış bir skaler de
++       doğru biçimde atlanır.
+
+@ 0 14 0 17d740ef3de26de313fe5a9b86e1ad1c
++       0. belgenin taşıdığı şema: pragmasının altındaki satır içi şema (§8.4) ya da,
++           verildiğinde, kendi kendine yeten bir BinTEL kabının gömülü şeması;
++       1. yerleşikler — `tels` üst şeması ve `acceptance` şeması — sabitlenmiş
++           koordinatlarıyla (`specification.tel/tels:2.1.0` ya da önceki `tels:2.0.0`, sürüm sabitlemesiyle ya da
++           sabitlemesi olmadan) ya da
++           imzalarıyla, ağ erişimi olmadan;
++       2. içerik adresli her `Tels.Resolution.Store` (bir şema önbelleği, bir LIRA deposu),
++           imzaya göre;
++       3. elde zaten bulunan şema belgelerinin *kütüphanesi*, imzaya göre, katman
++           seçimlerini ayrıştırma ipuçları olarak kullanarak;
++       4. bir `Tels.Resolution.Delegate` (LIRA çözümlemesi), imzaya ya da seçiciye göre; döndürdüğünü
++           ilk depoda önbelleğe alarak;
++       5. başarısızlık; denenen en derin adımı adlandıran
++           `Tels.Resolution.Error(Unresolved(step, identifier))` olarak.
+
+@ 0 6 0 0fcea05f719f031b130e29abbd261d34
++       `resolve`, `Tel.Error` (bir aday geçerli bir şema değildir; bozuk bir kütüphane
++       belgesi atlanmak yerine çözümlemeyi durdurur), `Bintel.Error` (bir imza yapısal olarak
++       imza değildir) ve `Tels.Resolution.Error` (`Unresolved`, `UnknownLayer`,
++       `ComponentCount`, `BaseMismatch`, `LayerMismatch`, `Unverified`) bildirir. Kütüphane belgelerinin
++       parmak izi her biri için bir kez alınır — temel ve katman karmaları, kimliğe göre zayıf biçimde önbelleğe alınır —
++       bu yüzden birçok pragmayı aynı kütüphaneye göre çözümlemek onun karmasını yeniden almaz.
+
+@ 0 22 0 1a74cab0c16dbdde059e5ff3ede2093c
++   entry .telsSignature   yerleşik `tels` üst şemasının sabitlenmiş BASE-256 imzası
++       `ÔŀưḞ2żbτȚÆAĄſЬMẍỳϋῩJλḤӛ3ñẉḢkŻẋzǓĥ`: test takımı tarafından kanonik `tels.tel`'den yeniden hesaplanan
++       altın bir değer. Onu iddia eden bir pragma yerleşik adımda çözümlenir.
++   entry .acceptanceSignature   yerleşik `acceptance` şemasının sabitlenmiş imzası, `Tel.Acceptance.signature`
++       Yerleşik adımda `tels`'in yanında tanınır; böylece bir eş, herhangi bir şema alınıp verilmeden önce
++       bir kabulü ayrıştırabilir.
++   entry .builtins   yerleşik tablo: her şemanın sabitlenmiş başvurusu, imzası ve onun için yanıt veren `Tels`
++       İki satır, `tels` ve `acceptance`; her biri koordinatla (sürüm sabitlemesiyle ya da
++       sabitlemesi olmadan) ya da imzayla eşleşir.
++   entry .Resolved   bir çözümleme sonucu: birleştirilmiş şema, kaynak belgesi, imza kimliği ve adım
++     entry #schema   pragmanın katman seçimiyle birleştirilmiş şema
++     entry #document   geldiği şema belgesi ya da yerleşik bir şema için `Unset`
++     entry #signature   altında eşleştiği imza kimliği: taban artı seçilen katmanlar
++         Bir temsilcinin yanıtı saklandığında altında önbelleğe alındığı anahtar da budur.
++     entry #step   hangi `Tels.Resolution.Step` adımının yanıt verdiği: `Embedded`, `Builtin`, `Cache`, `Library` ya da `Lira`
++   entry .inlineSchema   bir satır içi şemanın gövdesinin tanımladığı, bildirdiği her katmanla birleştirilmiş şema
++       `Tel.Pragma#body`'nin ya da `Tel#schemaBody`'nin verdiği şema belgesi için
++       `SchemaResolver.inlineSchema(body)`. Gövde, yerleşik `tels` altında tam olarak bir şema belgesi gibi
++       yorumlanır; bu yüzden `.Resolved` imzası, kendi dosyasında yazılmış aynı şemanınkidir
++       ve adımı `Embedded`'dır. Geçerli bir şema olmayan bir gövde, tetiklediği
++       `Tel.Error`'ı bildirir ve belgenin bu durumda belge şeması olmaz.
++   entry .resolve   bir pragma için çözümleme adımlarını, verilen depolar, kütüphane, temsilci ve gömülü şema üzerinde çalıştırır
+
+@ 0 7 0 1cd32119b58bbb921e3801357dfd937a
++       embedded = Unset, axiom = Tels.Axiom.tels)`: `stores` sırayla danışılır ve
++       ilki bir temsilcinin yanıtının önbelleğe alındığı yerdir; `library`, şema `Tel`
++       belgelerinin bir listesidir; `embedded` ise kendi kendine yeten bir BinTEL
++       kabının taşıdığı imza ve şema gövdesi çiftidir; iddia edilen bir pragma imzası onunla eşleşmelidir. Sonuç bir
++       `.Resolved` değeridir. Satır içi şeması olan bir pragma, gövdesinin `.inlineSchema`'sına çözümlenir
++       ve hiçbir şey aranmaz: başvurusu ve katman seçimleri yok sayılır ve
++       iddia ettiği bir imza hesaplanan imza olmalıdır.
+
+@ 0 19 0 13122a720a20971803e43417ddb31b68
++       Doğrudan kullanım için değildir: object, makroların kararlı bir yuvası olsun diye vardır. (`Tel` türünün
++       companion nesnesi olan `object
++       Tel` aynı kaynak dosyada bildirilir ve `Tel` altında belgelenir.)
++   entry .identityOf   `TelSchematic.Identity` ardındaki makro: bir türün basit adı ve onu çevreleyen kapsamlar, en içteki önce
++       Türetilmiş bir şemada aynı basit ada sahip iki türün nasıl ayırt edildiği ve iki kez ulaşılan
++       bir türün nasıl tanındığı.
++   entry .assignments   bir çarpım türünün `@assign(layer)` ek açıklamalarını `(field, layer)` çiftleri olarak okur
++       Katman, `object name extends
++       Tel.Layer("name")` olarak bildirilmiş tekil object'iyle adlandırılmalıdır; başka her şey argümanda bir derleme hatasıdır.
++   entry .retractions   bir toplam türünün `@retract(layer)` ek açıklamalarını `(case, layer)` çiftleri olarak okur
++   entry .telp   `telp"…"` ardındaki makro: değişmezi `Telp.parse` ile ayrıştırır ve imleci hatalı bileşene yöneltir
++   entry .interpolator   `tel"…"` ardındaki makro: statik parçaları derleme zamanında ayrıştırır ve boşlukları ekler
++       Yerine koyma, bir bileşiğin atom konumunda desteklenir (`tel"name $percy"`); bir
++       ayrıştırma başarısızlığının aralığı değişmezin içine geri eşlenir.
++   entry .extractor   `tel"…"` örüntüsünün ardındaki makro: boşlukları yakalama yerleri olan, derleme zamanında işlenen bir örüntü
++   entry .matchDocument   çıkarıcının eklediği çalışma zamanı eşleyicisi: girdi eşleşirse, belge sırasıyla yakalananlar
++   entry .stagedParsable   `Tel.Parsable.staged` ardındaki makro: bir case class için monomorfik bir ayrıştırıcı
++       Tek parametre listeli, üst düzey ya da bir object içinde yer alan bir case class gerektirir; hiçbir `@name`
++       ek açıklaması anahtar sözcükleri yeniden adlandıramıyorsa bunlar paketlenmiş sözcük karşılaştırmalarına derlenir.
+
+@ 0 22 0 1260573e5bd6fc610be5eddbeffa02d1
++         `Self` türlü bir tür sınıfı bir `derives` yan tümcesinde yer alamaz; bu yüzden yan tümcenin
++         `Play` türünün companion nesnesine, üretecin celbetmesinin onu bulduğu yere sentezlediği şey bu parametreli
++         alt trait'tir — ki kendisi bir `Play is BintelInlinable` *olur*. Çözümleme merdiveni
++         temsilciyi açar; böylece yapısal bir örnek üreteç kimliğini korur.
++     entry .derived   `BintelInlinable.derived[value]` üzerindeki taşıyıcı
++     entry #parse   sarmalanan örneğin üretecine devreder
++     entry #absent   sarmalanan örneğin yokluk işlemesine devreder
++   entry .int   `Int` için yaprak üreteci: skalerin metni bir tamsayı olarak ayrıştırılır, aksi hâlde `NotScalar`
++   entry .long   `Long` için yaprak üreteci
++   entry .boolean   `Boolean` için yaprak üreteci: `true` ya da `false`, aksi hâlde `NotScalar`
++   entry .double   `Double` için yaprak üreteci
++   entry .text   `Text` için yaprak üreteci: skalerin metni olduğu gibi
++   entry .string   `String` için yaprak üreteci
++   entry .iterable   satır içine alınabilir bir öğe türünün yinelenebilir bir alanı için bir işaretçi örnek
++       Yinelenebilir bir alanın oluşumları, *yapısının* üretilmiş ayrıştırıcısı tarafından toplanır; bu yüzden
++       bu örnek yalnızca öğenin örneğini merdivende erişilebilir kılmak için vardır;
++       bir koleksiyonun bağımsız bir BinTEL biçimi yoktur ve üretecini doğrudan çağırmak bunu söyleyen
++       bir derleme hatasıdır.
++   entry #parse   kod üreteci: değerin yükündeki okuyucunun bir `Expr` ifadesinden değerin bir `Expr` ifadesine
++   entry #absent   bu türdeki bir alanın, indeksi yapı gövdesine hiç gelmediğinde verdiği kod
++       Geçersiz kılınmadıkça `Tel.Error(Absent)` ile işlemin kesilmesi; ilkel örnekler, çalışma zamanı örnekleri gibi,
++       hata bildirip bir nöbetçi değerle (`0`, `false`, `t""`) devam eder.
+
+@ 0 21 0 1d06effa8116628808116c8b37f70a9f
++         `Self` türlü bir tür sınıfı bir `derives` yan tümcesinde yer alamaz; bu yüzden yan tümcenin
++         `Play` türünün companion nesnesine, üretecin celbetmesinin onu bulduğu yere sentezlediği şey bu parametreli
++         alt trait'tir — ki kendisi bir `Play is Inlinable` *olur*; çözümleme merdiveni
++         temsilciyi açar; böylece yapısal örnekler üreteç kimliklerini korur.
++     entry .derived   `Inlinable.derived[value]` üzerindeki taşıyıcı
++     entry #parse   sarmalanan örneğin üretecine devreder
++     entry #absent   sarmalanan örneğin yokluk işlemesine devreder
++   entry .int   `Int` için yaprak üreteci; `Tel.Parsable` örneğini, `Absent`/`NotScalar` ayrımıyla birlikte yansıtır
++   entry .long   `Long` için yaprak üreteci
++   entry .boolean   `Boolean` için yaprak üreteci
++   entry .double   atomun metnini ayrıştıran, `Double` için yaprak üreteci
++   entry .text   `Text` için yaprak üreteci: atom, yoksa `Absent`
++   entry .string   `String` için yaprak üreteci
++   entry .iterable   alan konumunda oluşum oluşum toplanan, satır içine alınabilir bir öğenin koleksiyonu
++       Alan konumunda türeten üreteç bu örneğin üretecini hiçbir zaman çağırmaz: anahtar sözcüğün
++       her oluşumunu öğenin kendi üreteci üzerinden toplar. Koleksiyon olarak okunan tek bir girdi,
++       çalışma zamanındaki `Tel.Parsable.iterable` gibi tek bir öğedir.
++   entry #parse   kod üreteci: okuyucunun ve geçerli girintinin `Expr` ifadelerinden değerin bir `Expr` ifadesine
++   entry #absent   bu türdeki bir alanın, anahtar sözcüğü hiç gelmediğinde verdiği kod
++       Geçersiz kılınmadıkça `Tel.Error(Absent)` ile işlemin kesilmesi; ilkel örnekler hata bildirip
++       bir nöbetçi değerle devam eder.

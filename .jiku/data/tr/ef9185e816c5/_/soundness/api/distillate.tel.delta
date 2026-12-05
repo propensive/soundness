@@ -1,0 +1,78 @@
+jiku 2 language
+
+@ 0 30 0 1d656877d513d8041fb518737b4deec2
++   entry .int   ondalık metinden bir `Int` çözer; ayrıştırılamayanı aralık dışındakinden ayırır
++       Bir `Tactic[Number.Error]` gerektirir. `Numerals.int` ile ayrıştırır; bu yüzden metin, çevresinde
++       boşluk olmadan, isteğe bağlı işaretli ve ASCII ondalık rakamlardan oluşan bir tamsayı olmalıdır.
++       Tamsayı olmayan metin `Reason.Unparseable` ile `Number.Error` bildirir; bir `Int`
++       aralığının dışındaki tamsayı ise onu `Reason.OutOfRange` ile bildirir.
++   entry .byte   ondalık metinden bir `Byte`'ın kodunu çözer; ayrıştırılamayanı aralık dışında olandan ayırt eder
++       Bir `Tactic[Number.Error]` gerektirir. Tamsayı olmayan metinde `Number.Error`,
++       `Reason.Unparseable` ile bildirilir; −128 ile 127 aralığı dışındaki bir tamsayıda ise `Reason.OutOfRange` ile.
++   entry .short   ondalık metinden bir `Short`'un kodunu çözer; ayrıştırılamayanı aralık dışında olandan ayırt eder
++       Bir `Tactic[Number.Error]` gerektirir. Tamsayı olmayan metinde `Number.Error`,
++       `Reason.Unparseable` ile bildirilir; bir `Short`'un aralığı dışındaki bir tamsayıda ise
++       `Reason.OutOfRange` ile.
++   entry .long   ondalık metinden bir `Long` çözer; ayrıştırılamayanı aralık dışındakinden ayırır
++       Bir `Tactic[Number.Error]` gerektirir; `Numerals.long` ile ayrıştırır. Tamsayı
++       olmayan metin `Reason.Unparseable` ile `Number.Error` bildirir; bir `Long` aralığının
++       dışındaki tamsayı ise `Reason.OutOfRange` ile bildirir.
++   entry .double   metinden bir `Double`'ın kodunu çözer, ayrıştırılamıyorsa `Number.Error` bildirir
++       Bir `Tactic[Number.Error]` gerektirir; `Numerals.double` ile ayrıştırır; böylece üsler,
++       `NaN` ve `Infinity`, Java'nın kabul ettiği biçimde kabul edilir.
++   entry .float   metinden bir `Float`'un kodunu çözer, ayrıştırılamıyorsa `Number.Error` bildirir
++       Bir `Tactic[Number.Error]` gerektirir; `Numerals.float` ile ayrıştırır.
++   entry .char   metnin ilk karakteri olarak bir `Char`'ın kodunu çözer
++       Taktik gerektirmez. İlk karakterden sonraki her metin yok sayılır ve boş metin
++       denetlenmez: yalnızca tam olarak bir karakterlik metinle eşleşen `As[Char]` tercih edilmelidir.
++   entry .boolean   kapsamdaki herhangi bir `Truth` yazımından, büyük/küçük harf fark etmeksizin bir `Boolean`'ın kodunu çözer, `Truth.Error` bildirir
++       Bir `Tactic[Truth.Error]` gerektirir ve kapsamdaki her `Truth`'u toplar (`Every[Truth]`). Metnin
++       kenarlarındaki boşluklar kırpılır ve metin küçük harfe çevrilir, ardından sırayla her yazıma sunulur; hiçbirinin
++       tanımadığı metinde `Truth.Error` bildirilir. `Truth` companion nesnesindeki `Truth.trueFalse` her zaman
++       kapsamdadır ve içe aktarılan her `truths` given'ı onun yerine geçmek yerine yanına bir yazım
++       ekler.
+
+@ 0 1 0 17f8d135d053e59c0a9099d676a5d6b5
++ entry .Numerals   sayıları metinden istisnasız okuyan, her biri bir geri dönüş değeri alan ayrıştırıcılar
+
+% 1 1 0 0146abd76d9aa980077a63f83ae6e62d
+
+@ 0 5 0 060629c8f20bdb8105a24b204e2012fa
++       Her ayrıştırıcı metni ve, adıyla (by-name), metin kendi türünde bir sayı değilse verilecek değeri
++       alır. Böylece `Numerals.int(text)(Unset)` bir `Optional[Int]`'tir, `Numerals.int(text)
++       (abort(…))` hata bildirir ve `Numerals.int(text)(0)` kutulanmamış, düz bir `Int`'tir. Ayrıştırıcılar
++       inline'dır ve `try Integer.parseInt(…) catch case _: NumberFormatException => …` yerine geçer;
++       sayısal `Decodable` ve `Extractable` örnekleri bunların üzerine kuruludur.
+
+% 2 1 0 159167428bdb263d13c151308a9a6584
+
+% 3 1 0 1bd9bfc9a51e8bae10e05fe9727bdf30
+
+% 0 1 0 1cb72493952a1d5412eb2a276ccbab84
+
+% 0 1 0 14ca14ef91aee5471c81d476282a5430
+
+% 0 1 0 17aaed7af25c2e451d8fbd47db99a185
+
+% 0 1 0 135a9fb898a5196d1f49ececd5d8080c
+
+% 1 1 0 0d33b8976d74933016eabb561934c4c5
+
+@ 0 17 0 1ced3d097d07c7950950bb2cc88fd467
++   entry .int   2 ile 36 arasındaki bir tabanda bir `Int` okur ya da geri dönüş değerini verir
++       İsteğe bağlı bir `+` ya da `-`, ardından tabanın bir ya da daha fazla rakamı; bunlar ASCII rakamları
++       ve, ondan büyük tabanlarda, büyük ya da küçük ASCII harfleridir. `Integer.parseInt`'ten farklı olarak
++       başka bir yazı sisteminin rakamı okunmaz. Bir `Int` aralığının dışındaki sayı geri dönüş değerini verir.
++   entry .long   2 ile 36 arasındaki bir tabanda bir `Long` okur ya da geri dönüş değerini verir
++       `int` gibi, bir `Long` aralığı üzerinde.
++   entry .short   2 ile 36 arasındaki bir tabanda bir `Short` okur ya da geri dönüş değerini verir
++       `int` gibi, bir `Short` aralığı üzerinde.
++   entry .byte   2 ile 36 arasındaki bir tabanda bir `Byte` okur ya da geri dönüş değerini verir
++       `int` gibi, bir `Byte` aralığı üzerinde.
++   entry .double   bir `Double`'ı `Double.parseDouble`'ın okuduğu gibi okur ya da geri dönüş değerini verir
++       Metin önce `Double.parseDouble`'ın kabul ettiği dilbilgisine göre denetlenir — çevredeki
++       boşluk, bir işaret, ardından `NaN`, `Infinity`, isteğe bağlı üslü ondalık bir anlamlı kısım
++       ya da ikili üslü onaltılık bir anlamlı kısım ve isteğe bağlı bir `f`, `F`, `d` ya da
++       `D` — ve ardından onunla dönüştürülür; böylece sonuç doğru biçimde yuvarlanır.
++   entry .float   bir `Float`'u `Float.parseFloat`'ın okuduğu gibi okur ya da geri dönüş değerini verir
++       `double` gibi, `Float.parseFloat` ile dönüştürülerek.

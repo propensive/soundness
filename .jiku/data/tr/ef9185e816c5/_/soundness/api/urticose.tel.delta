@@ -1,0 +1,31 @@
+jiku 2 language
+
+@ 0 5 0 1f7007c9cfe38c851d0abf55df0d5c5b
++ entry .host   `host"…"` interpolatörü: kod derlenirken denetlenen bir ana makine adı
++     `host"www.example.com"` bir `Hostname`'dir; geçerli bir ana makine adı olmayan metin ise bir
++     derleme hatasıdır; hata `Hostname.Error` iletisini taşır (`↯/s.100.10.4 the hostname is not
++     valid because a DNS label cannot be empty`; `host"www..com"` için). İnterpolatör hiçbir
++     yerine koyma almaz. `urticose.url` içinde bildirilmiştir.
+
+@ 0 6 0 112ad36edf313e961ceb9b8f79f7bb47
++ entry .subnet   `subnet"…"` interpolatörü: kod derlenirken denetlenen bir IPv4 ya da IPv6 alt ağı
++     `subnet"192.168.0.0/24"` bir `Ipv4Subnet`, `subnet"2001:db8::/32"` ise bir `Ipv6Subnet`'tir:
++     interpolatör transparent'tır ve ailesini adresin nokta içerip içermemesinden alır.
++     Önek, ailenin aralığına (0–32 ya da 0–128) göre denetlenir; bu yüzden olanaksız
++     bir maske derleme hatasıdır (`↯/s.100.2.9 … the prefix length 40 is not in the range 0-32`),
++     ve önekin altındaki ana makine bitleri maskelenerek atılır. Hiçbir yerine koyma almaz.
+
+% 0 1 0 03377704ce849fb71a6343b787d1e502
+
+@ 0 6 0 13b00aef9b3bc5611a7d312501dff0ab
++ entry .tcp   `tcp"…"` interpolatörü: kod derlenirken denetlenen, numarasıyla ya da IANA hizmet adıyla bir TCP portu
++     `tcp"443"` bir `Port over Tcp of 443`, `tcp"smtp"` ise bir `Port over Tcp of 25`'tir: bir ad,
++     kütüphaneyle birlikte gelen IANA hizmet adları kayıt defterinde, özellikle TCP
++     taşıması için aranır; bu yüzden yalnızca UDP üzerinden kayıtlı bir hizmet ya da bilinmeyen bir ad bir
++     derleme hatasıdır (`↯/s.100.11 abcdef is not a valid TCP port`); 1–65535 aralığı dışındaki
++     bir sayı da öyledir (`↯/s.100.5`). Hiçbir yerine koyma kabul etmez.
+
+@ 0 3 0 073ad090b319d65916d515f6f03841f9
++ entry .udp   `udp"…"` interpolatörü: kod derlenirken denetlenen, numarasıyla ya da IANA hizmet adıyla bir UDP portu
++     `tcp"…"` gibi, UDP taşıması için: `udp"53"` ve `udp"domain"` her biri bir `Port over Udp
++     of 53`, and a name registered only over TCP does not compile (`↯/s.100.11 docker is not a

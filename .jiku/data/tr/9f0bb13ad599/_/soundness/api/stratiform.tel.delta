@@ -1,0 +1,159 @@
+jiku 2 language
+
+@ 0 9 0 0d52bfbd3f8c06af1604bc618e01e9e1
++       RaTEL, TEL'in rastgele erişimli kodlamasıdır. BinTEL baştan sona okunurken bir RaTEL imgesi
++       yerinde okunur: her yapı türünün, şemanın belirlediği bir konumda her üye için bir *yuva*
++       içeren sabit genişlikli bir *satırı* vardır; bir kayıt türünün örnekleri bir *tablo* oluşturur;
++       değişken genişlikli değerler konumla adreslenen bölgelerde bulunur ve anahtarlı ve
++       `index` ile bildirilmiş üyeler üzerindeki *dizinler*, her biri bir B+ağacı olarak, bir aramayı birkaç sayfa boyunca bir inişe dönüştürür. Bir
++       `Ratel`, değer olarak görüntüdür — baytları, `data` — ve `Encodable in Data` olur; bu nedenle
++       galilei'nin `claim` işlemi onu yayımlar. `Ratel` nesnesi bir tane yazar (`encode`); bir görüntü,
++       onu tutan şey aperture'ın `open` metoduyla `Ratel` olarak açılarak okunur ve yazmak için açılarak
++       yerinde değiştirilir.
+
+@ 0 5 0 198128dbfdf7e814075d0cf618c1553c
++       Bir görüntü belirtimin durumlarından birindedir. Yazılan ve yayımlanan
++       şey *mühürlüdür*: sıkıdır, asla değiştirilmez ve istenen sayıda okuyucu tarafından paylaşılır. Bir
++       belgeye sahip olan tek süreç *mühürsüz* bir çalışma görüntüsü tutar; onu
++       bulunduğu yerde değiştirir ve yayımlamak için mühürler. Değiştirilmekte olan bir görüntü *kirlidir* ve hiçbir
++       okuyucu onu açmaz.
+
+@ 0 4 0 187696732fd02be50d880edc17213d9b
++       `Ratel of T`, `T` türünden bir değerin, `T` türünden türetilen şema altında yazılmış
++       görüntüsüdür: `value.ratel` ifadesinin verdiği şey. Onun için talep edilen bir ad altında yayımlanır ve
++       onun olarak açılır; böylece bir case class, yayımcının ve okuyucularının paylaştığı tek
++       bildirim olur.
+
+@ 0 58 0 041d8a79c0f609020f6021c492d1c381
++       Bir görüntü her zaman imzasıyla birlikte oluşturulmuş şemasını taşır; mühürlü bir görüntü ise
++       belgenin değer karmasını taşır ve gövdesinin ve başlığının özetlerini taşıyabilir. Bir
++       çalışma görüntüsü bayt düzeyinde belirlenimci değildir, ama mühürlü bir görüntü öyledir: baytları
++       yalnızca belgenin bir fonksiyonudur.
++   entry #Topic   biliniyorsa, görüntünün değerinin türü: `Ratel of Cast`
++   entry .encode   türü atanmış bir `Tel.Element` kökü, belirtimin kanonik yazıcısıyla bir RaTEL imgesi olarak
++       `Ratel.encode(element, schema, codecs, digests)`, belgeyi `schema` altında yerleştirir;
++       şema bildirildiği gibi — katmanlarıyla — verilir ve imzasının yanına BinTEL olarak
++       gömülür. `codecs` varsayılan olarak `Tel.Codec.Bindings.all` değeridir; `digests` (varsayılan olarak
++       `true`) özetler bölümünü ekler. Yazdığı şey mühürlüdür. `Ratel.Error` bildirir:
++       `SchemaUnlayoutable` (`↯/t.5.11`), `CodecUnresolved` (`↯/t.5.19`), baytları genişlikte olmayan
++       bir değer için `WidthMismatch` (`↯/t.5.22`)
++       (skalerinin bildirdiği genişlik), şemanın tanımlamadığı bir model için `Unencodable` ve
++       2 GiB ya da daha büyük bir imge için `Oversized`; ayrıca `Tel.Error(EncodingRejected)`, kodeğinin
++       reddettiği bir değer için. `tel.ratel(schema)`, `element.ratel(schema)` ve
++       `value.ratel` genişletmeleri bunu çağırır.
++   entry .openable   `Viewable` olan her şeyi — bir yol, bir imge, eldeki bir `Terrain` — yerinde okumak için `Ratel` olarak açar
++       `source.open[Ratel]()`, kaynağın bir `Terrain` görünümünü `zephyrine.Viewable` örneği üzerinden
++       ödünç verir, başlığı kopyalayıp denetler, gömülü şemanın kodunu çözer, imzasını yeniden
++       hesaplar, yerleşimi türetir ve tablo ile indeks dizinlerini buna göre denetler
++       (`↯/t.5.1`–`↯/t.5.13`, `↯/t.5.19`, `↯/t.5.28`, `↯/t.5.29`) ve bloğa, `ratel` erişimcisinin
++       adlandırdığı bir `Ratel.Reader` verir. İstenmedikçe başka hiçbir şey
++       okumaz. Okuyucu görünümü yakalar ve bloktan uzun yaşayamaz. Bayraklar
++       `Ratel.Flag` değerleridir.
++
++       `Write` içeren bir kiple kaynak, baytlarını değiştirmek üzere
++       `Viewable#hold` aracılığıyla ödünç verir -- bir dosya özel bir kilit altında eşlenir, bir `Holding` olduğu gibi
++       alınır -- ve görüntü sahibi tarafından açılır: mühürlü olanın mührü açılır, blok süresince kirli
++       olarak işaretlenir ve okuyucu `Ratel.Row` ve
++       `Ratel.Rows` değişikliklerini kabul eder. Değiştirilemeyen bir kaynak, örneğin bir `Ratel` değeri,
++       `Unwritable` ile reddedilir.
++   entry .typedOpenable   `Viewable` olan her şeyi `Ratel of topic` olarak açar: `topic` türünden bir değerin görüntüsü, başka hiçbir şeyin değil
++       `openable` gibidir, ancak şema imzası `topic` türünden türetilen şemanınki olmayan bir görüntü,
++       blok çalışmadan önce `Mismatched` ile reddedilir.
++   entry .surveyable   başka bir şeyin ödünç verdiği bir görünümden bir görüntüyü yerinde okur: yayımlanmış bir adın `Observer` değerinin onu açtığı yol
++   entry .typedSurveyable   `surveyable` gibi, `topic` türünden bir değerin görüntüsü için; diğerlerini `Mismatched` ile reddeder
++   entry .State   bir görüntünün okunduğu durum: `Sealed` ya da `Unsealed`
++       Mühürlü bir görüntü sıkı ve değişmezdir ve paylaşılabilir; mühürsüz olan ise
++       sahibinin kapattığı bir çalışma görüntüsüdür. Değiştirilmekte olan bir görüntü kirlidir ve
++       hiç okunmaz.
++   entry .Flag   `open[Ratel]` çağrısından istenebilecekler: `Verify` ve `Codecs(bindings)`
++       `Verify`, okuyucunun `verify` metodunu bloktan önce çalıştırır ve onu belirtimin anlamında
++       doğrulayan bir okuyucu yapar. `Codecs(bindings)`, bu modülün tanımlamadığı kodlamalar için
++       kodekleri `Tel.Codec.Bindings.all` değerinden önce bağlar.
++   entry .viewable   bir imgeyi, bir dosya gibi açılabilsin diye, baytlarının yığında durduğu yerde bir görünüm olarak sunar
++   entry .Reader   açık bir imge: şeması, kök satırı ve belgenin tamamına yönelik işlemler
++     entry #Topic   bu okuyucunun damgası: verdiği her satırın taşıdığı, kendine ait bir tür
++     entry #root   belgenin kökü, bir `Ratel.Row of reader.Topic` olarak
++     entry #schema   imgenin taşıdığı birleştirilmiş şema
++     entry #signature   imgenin taşıdığı şema imzası; güvenilir bir şema gerektiren bir okuyucu bunu karşılaştırır
++     entry #valueHash   başlık taşıyorsa belgenin değer karması
++     entry #materialise   imgenin kodladığı anlamsal model, `Bintel.decode` metodunun vereceği biçimde
++     entry #verify   özetleri, bütün belgeyi, her satırın başlığını, her dizini bir ağaç olarak ve satırlarına karşı, ve değer karmasını denetler
++     entry #state   görüntünün mühürlü olarak mı yoksa çalışma görüntüsü olarak mı açıldığı
++     entry #seal   bu görüntünün belgesi, mühürlü bir görüntü olarak yeniden yazılmış: geçmişi ne olursa olsun aynı baytlar
++     entry #sealAs   `seal` gibi, bir türden bir değerin görüntüsü için: bir `Ratel of topic` ya da `Mismatched`
++     entry #repack   bu görüntünün belgesi, büyümeye yer bırakan ve çöp içermeyen bir çalışma görüntüsü olarak yeniden yazılmış
++   entry .Row   yerinde okunan tek bir kayıt: `text`, `data`, `texts`, `flag`, `count`, `record`, `/`, `has`, `holds`, `as`
+
+@ 0 28 0 1dd4ed84314c571a05bb804f43e08b14
++         Bir kaydın nerede durduğunu söyleyen düz bir değer — bir tablo ve bir kayıt indeksi —. Her
++         erişimci `Ratel.Reader` değerini, `open[Ratel]` bloğunun verdiği gibi bağlamsal olarak alır;
++         bu yüzden bir satır saklanabilir, toplanabilir ya da döndürülebilir, ama yalnızca bir okuyucunun verildiği yerde okunur.
++         Türü `Ratel.Row of brand` olur; burada damga, geldiği okuyucunun `Topic` değeridir
++         ve her erişimci bir `Ratel.Reader of brand` ister: birkaç imge açıkken
++         bir satır kendi okuyucusu üzerinden okunur; başka bir imgenin okuyucusu üzerinden ya da
++         bloğu bittikten sonra okunamaz.
++
++         Yazmak için açılmış bir görüntüde `set`, `unset`, `delete` ve `replace`
++         kaydı değiştirir. Her biri herhangi bir şey yazılmadan önce denetlenir -- bir değer kendi
++         skalerine, bir anahtar kaydın kardeşlerininkine karşı, yokluğuna izin verilmeyen bir üye
++         -- ve reddedilen bir işlem, bir `Tel.Error` ile, görüntüyü olduğu gibi bırakır.
++         Yazmak için açılmamış bir okuyucu üzerinden her biri `Unwritable` gerekçesiyle
++         `Ratel.Error` bildirir.
++     entry #Topic   bu satırın geldiği okuyucunun damgası
++     entry #set   skaler bir üyeye bir değer, yinelenebilir bir skalere değerlerini verir ya da bir bayrağı var kılar
++     entry #updateDynamic   üyenin adına atama olarak `set`: `row.firstLine = value`, `first-line` değerini ayarlar
++     entry #unset   yokluğuna izin verilen skaler bir üyeyi değersiz bırakır ya da bir bayrağı yok kılar
++     entry #delete   bir koleksiyona ait olması gereken kaydı, içindeki her kayıtla birlikte koleksiyondan çıkarır
++     entry #replace   koleksiyondaki kaydın yerine bir değer koyar ve artık orada olan kaydı döndürür
++   entry .Rows   yinelenebilir bir üyenin kayıtları: `size`, `apply`, `each`, `find`, `where`, `sorted` ile `insert` ve `move`
++     entry #count   şu anda kaç kayıt olduğu; değiştirilmekte olan bir görüntü için bu `size` olmayabilir
++     entry #insert   bir değeri koleksiyona, diğerlerinden sonra ya da bir konumdan önce yeni bir kayıt olarak koyar ve kaydı döndürür
++         Görüntü yazmak için açılmış olmalıdır. Değer, kaydın türünden bir belge gibi
++         denetlenir ve anahtarı diğer kayıtlarınkine karşı denetlenir; bunlar herhangi bir şey
++         yazılmadan önce yapılır.
++     entry #move   bir konumdaki kaydı başka bir konuma taşır
++   entry .Cell   bir `Ratel.Provider` kaydının üzerine kurulduğu ve üyelerinin okunduğu şey
+
+@ 0 18 0 1fd517c11046daf4088b0b1360dbad9c
++         Hata `↯/s.118.11`: _the RaTEL image cannot be used because `reason`_. `Ratel.Error.Reason`,
++         durumlarını, hatanın bolt kodunun taşıdığı RaTEL belirtiminin `↯/t.5` koduna göre 1'den 30'a kadar
++         numaralandırır — `BadMagic`, `UnsupportedVersion`, `ReservedSet`,
++         `BadLength`, `BadDirectory`, `ExtentsOverlap`, `DigestMismatch`, `BadSignature`,
++         `SchemaUndecodable`, `SignatureMismatch`, `SchemaUnlayoutable`, `BadTableDirectory`,
++         `BadRootTable`, `BadRef`, `BadRecordIndex`, `RowRevisited`, `BadTag`, `BadUtf8`,
++         `CodecUnresolved`, `CodecDecodeFailed`, `CodecNoncanonical`, `WidthMismatch`,
++         `BadIndex`, `BadTree`, `IndexDisagrees`, `NonzeroPadding`, `ValueHashMismatch`,
++         `InvalidState`, `Dirty`, `BadRowHeader` — ve bu sınıflandırmanın dışındakilerle
++         devam eder: `NestingLimitExceeded` (31), `Unencodable` (32), `Oversized` (33),
++         hiçbir dizinin yanıtlamadığı bir arama için `Unindexed` (34); bir satırın sahip olmadığı, başka türde sahip olduğu
++         ya da değeri olmayan bir üye için `Unknown` (35), `Inapplicable` (36)
++         ve `Absent` (37); değiştirilemeyen bir görüntü ya da yazmak için açılmamış bir okuyucu üzerinden
++         yapılan bir değişiklik için `Unwritable` (38); okunduğu şemadan başka bir şemayla yazılmış bir
++         görüntü için `Mismatched` (39). `↯/t.5.1` ile
++         `↯/t.5.13` arası, `↯/t.5.19`, `↯/t.5.28` ve `↯/t.5.29` bir görüntü açılırken bildirilir;
++         diğerleri onlarla karşılaşan erişim ya da `verify` tarafından. `CodecNoncanonical` ve
++         belirtimin isteğe bağlı denetimleri olan `NonzeroPadding` henüz bildirilmez.
+
+@ 0 3 0 12c36a225e7c93c80260ddc224eb75de
++ entry .key   `@key`: bir case class alanını, ondan türetilen şemada kaydının anahtarı olarak işaretler
++     Alan `key` olarak bildirilir; bu nedenle bir koleksiyonun hiçbir iki kaydı onun değerini paylaşamaz ve
++     türün bir RaTEL görüntüsü, `find` metodunun bir kaydı aradığı birincil bir dizine sahip olur.
+
+@ 0 4 0 152d378fa25368d40facdfb2dffe24fa
++ entry .index   `@index(paths)`: koleksiyon olan bir case class alanı üzerinde ikincil bir dizin bildirir
++     Her yol bir TELP'dir; örneğin `/play` ya da `/stage/city`; koleksiyonun bir öğesinden
++     onun skaler bir üyesine gider; kök yol `/`, skalerlerden oluşan bir koleksiyonun
++     değerlerinin kendisini dizinler. Bir alan birkaç tane taşıyabilir; her biri bir dizindir.
+
+@ 0 3 0 1367738ce54d3f221416bb95346fc53e
++ entry .encoding   `@encoding(name)`: skaler olan bir case class alanının ikili kodlamasını adlandırır
++     BinTEL ve RaTEL onun değerlerini metin olarak değil, ada bağlı kodekin baytları olarak saklar --
++     `u32`, `uuid` ve diğer standart kodekler ya da uygulamanın bağladığı bir kodek.
+
+@ 0 3 0 11934fe7d1436cd111b3ee05fe22b1da
++ entry .width   `@width(bytes)`: kodlanmış skaler bir alanın her değerinin o kadar bayt olduğunu taahhüt eder; böylece RaTEL onu kaydının içinde saklar
++     Başka uzunluktaki bir değer yazılırken reddedilir. Kodlaması olmayan ya da
++     `@intern` içeren bir genişlik derlenmez.
+
+@ 0 1 0 1252a394c260c43a081e065f0c23ea7d
++ entry .intern   `@intern`: RaTEL'in skaler bir alanın her farklı değerini görüntünün dize tablosunda bir kez saklamasını sağlar

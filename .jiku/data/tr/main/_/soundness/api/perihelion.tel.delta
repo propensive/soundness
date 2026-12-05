@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 0cdce99d3254dbbf1ac28dda57138c7e
++ entry .over   bir değeri bindiği formatla etiketler, `value.over[Json]`; böylece bir yanıt onun üzerinden serileştirilir
++     `over` hayali bir tür üyesidir; bu yüzden `value.over[Json]`, `value over
++     Json` türüne etkisiz bir dönüştürmedir; bu da bir `Reply` ya da `Conclude` için `overTransmissible` örneğini seçer ve
++     `(ping: Ping over Json)` olarak türlendirilmiş bir işleyici parametresiyle eşleşir. `soundness` modülüne dışa aktarılır;
++     orada her değerin `over`'ıdır: türünün bir `Transferable` örneği olan bir değer, bir `Instant`'ın olduğu gibi,
++     dönüştürülmez, onun üzerinden aktarılır; böylece `instant.over[Tai]` anı dönüştürür.

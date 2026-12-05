@@ -1,0 +1,67 @@
+jiku 2 language
+
+@ 0 4 0 03803174d42aa8e80044ffdd61f0c1d3
++     Hücre türü, öğeleri `Char` olan herhangi bir `Textual` türdür: `Text` ya da renk ve stil için escapade'in
++     `Teletype` türü; bu durumda bir hücrenin genişliği kaçış kodlarının uzunluğu değil,
++     görünür genişliğidir. Bir tablo `Printable` olduğundan `Out.println(table)` onu
++     terminalin kendi genişliğinde yerleştirir.
+
+@ 0 12 0 0bc4ad6531ba57d71065344cda7f5809
++   entry .layout   öğeler, bir genişliğe sığdığı kadar sütunda, satır başına bir satır
++       `Columnation.layout(items, width, gap, uniform, downward, align)`, her sütunun içeriğinin
++       diğerlerinin yanına sığdığı en büyük sütun sayısını seçer; komşular arasında `gap`
++       hücre (varsayılan olarak iki) bulunur. Eşit genişlikli sütunlar — her biri en geniş öğe kadar
++       geniş — tercih edilir, ancak bazı sütunlara düşen öğeler daha dar olduğunda bir
++       fazla sütunlu bir yerleşim de kabul edilir; boş genişlik ardından eşitliğe doğru geri
++       paylaştırılır ve hiçbir sütun en geniş öğenin ötesine büyümez. `uniform = true`
++       yalnızca eşit genişlikli yerleşimleri dikkate alır; `downward = true` öğeleri her satır boyunca değil
++       her sütun boyunca aşağı doğru okur; `align` her hücreyi sütunu içinde doldurur ve
++       sola hizalı bir satır, son öğesinden sonra sonda dolgu taşımaz. Genişlikten geniş bir öğe
++       yine de tek bir sütun kaplar ve hiç öğe yoksa hiç satır olmaz. Bir `Text is
++       Measurable` gerektirir.
+
+@ 0 8 0 119df01b853089d81e7dd29c2be2fd2f
++       `row is Tabulable[text]`, tür için `Scaffold[row, text]` döndüren bir `#table()`
++       fonksiyonudur; `#tabulate` onu bir listeye uygular. Companion nesnesi her case class için bir örnek türetir
++       — her alan için bir sütun, her biri alan adının sözcüklerine ayrılıp büyük harfle başlatılmış hâliyle başlıklandırılır
++       (`linesOfCode`, `Lines Of Code` olur); ancak kapsamdaki, tür için bir `Table.Relabelling`
++       aksini söyleyebilir — ve `Int`, `Double` ve `Text` için örnekler sağlar;
++       her biri başlıksız tek bir sütundur. Bir alanın sütunu, alan türünün kendi `Tabulable`
++       iskeletidir ve kayda `Column#contramap` ile uyarlanır; böylece case class türündeki bir alan
++       da sırası gelince o türün sütunlarını katar.
+
+@ 0 18 0 1391ec2024291f61066b81e5f2e7456f
++         Türetmenin kurduğu sınıf: iskeleti verilen sütunlardan oluşan bir `Tabulable[Text]`.
++         Normalde kullanıcı tarafından adlandırılmaz; `conjunction` bir tane oluşturur.
++     entry #table   birleştirilmiş sütunların iskeleti
++   entry .conjunction   bir case class için örneği türetir, her alan için bir sütun
++       Her alanın `Tabulable` örneği sütunlarını verir; bunlar kayda uyarlanır ve
++       alanın etiketinden yeniden başlıklandırılır — kapsamda bir `Table.Relabelling[derivation]` varsa onun
++       aracılığıyla, yoksa sözcüklerine ayrılıp büyük harfle başlatılarak. `derived` given'ı
++       wisteria'nın `ProductDerivation` sınıfından miras alınır ve bunu çağırır; bu yüzden bir case class'ın
++       tablolanması için hiçbir ek açıklama gerekmez.
++   entry .int   başlıksız, sağa hizalı, katlanabilir tek bir sütun olarak `Int`
++       Sütun `0.3` eşiğinde katlanır; bu yüzden birkaç alanlı bir kayıt sıkıştırıldığında
++       tek başına duran bir sayı ilk giden şeydir.
++   entry .double   başlıksız, sağa hizalı, katlanabilir tek bir sütun olarak `Double`
++       Kapsamda, kaç ondalık basamak gösterileceğine karar veren bir `Decimalizer` gerektirir.
++   entry .text   başlıksız, sola hizalı tek bir paragraf sütunu olarak `Text`
++   entry #table   tür için iskelet
++   entry #tabulate   türden bir listeye uygulanmış iskelet: bir `Tabulation`
++       İskelet tembel olarak bir kez kurulur ve her çağrıda yeniden kullanılır.
+
+@ 0 5 0 131f2d81332665ae1dcdeecc926de71c
++         Bir `Relabelling[target]`, alan adlarından onların yerine istenen başlıklara giden bir `#relabelling()`
++         fonksiyonudur ve `target` için türetilen `Tabulable` ona başvurur: haritada adı geçen
++         bir alan eşlenen başlığı, diğer her alan ise sözcüklerine ayrılmış, büyük harfle başlatılmış adını alır. Türetme
++         noktasında kapsamda bir given bulunması yeterlidir; trait hedefinde kovaryanttır;
++         bu yüzden bir üst tür için bir yeniden etiketleme onun alt türlerine de uygulanır.
+
+@ 0 7 0 103b66d6b4da2aa31ad57c744aaa45dc
++       Bir `Attenuation`, tablonun ihtiyaç duyduğu en küçük genişlik ve sahip olduğu genişlikle `Layout.solve` tarafından
++       çağrılır; bu, her katlanabilir sütun düşürüldükten sonra bile ilki ikincisini aştığında
++       olur. Kütüphanenin sabitlediği bir davranış değil, bir politikadır: kimsenin sütunların
++       bozulduğunu görmeyeceği bir dosyaya yazılan rapor bir başarısızlık ister; kullanıcının
++       pencereyi genişletebileceği etkileşimli bir görüntü ise işlenmiş çıktıyı ister. İki
++       politika, adıyla içe aktarılan `columnAttenuation` paketinin given'larıdır; her
++       `grid`, `layout`, `extend` ve `resize` kapsamda bir tane gerektirir.

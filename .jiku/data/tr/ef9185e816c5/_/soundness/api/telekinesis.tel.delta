@@ -1,0 +1,116 @@
+jiku 2 language
+
+@ 0 33 0 0609521b7376318b01d45525685eae0a
++       entry .communicable   her nedeni bir ileti olarak gösterir
++       entry #reason   `Http.Request.Error.Reason` değeri
++     entry #method   metot
++     entry #version   protokol sürümü
++     entry #host   isteğin `Host` başlığından alınan, isteğin yöneltildiği ana makine
++     entry #target   yazıldığı haliyle istek hedefi: yol ve varsa sorgu
++     entry #textHeaders   her başlık alanı, sırasıyla, `Http.Header` olarak
++     entry #body   bir `Spring[Data]` olarak gövde: yeni bir akış için çağrılır
++         `request.body()` bir akış üretir (bir `Tactic[Truncation.Error]` gerektirerek); ayrıştırılmış bir
++         istek için girdinin kalanını ödünç verir, bu yüzden bir kez okunmalı ya da `memoize` edilmelidir.
++     entry #request   bir işleyicinin bağlam fonksiyonu alıcısı için isteğin kendisi
++     entry #path   hedefin yolu, `%` köklü bir `Path on Www` olarak
++         URL yol türü olan `Path on Www under %.type` olarak çözülmüş `location`; böylece kesimler
++         `/` örüntüleriyle eşlenebilir.
++     entry #on   bir köken verildiğinde isteğin tam URL'si: `request.on(origin)`
++         Bir `Origin["http"]` ya da `Origin["https"]` için `Url[scheme](origin, target)`; istemcinin
++         `Http.Event.Send` içinde günlüğe yazdığı değer.
++     entry #query   URL'den ve form kodlu bir gövdeden birlikte alınan sorgu parametreleri
++         Hedefin `?…` kısmından bir `Query`; artı, `Content-Type` öyle olduğunu söylüyorsa
++         `application/x-www-form-urlencoded` olarak çözülmüş gövde. Gövdeyi okumak
++         bir `Tactic[Truncation.Error]` gerektirir; bir `Parameter` bunun tek bir alanını okur.
++     entry #location   sorgusu olmadan hedef: `/path?q=1`'den `/path`
++     entry #headers   başlıklara adlarıyla türlendirilmiş erişim: `request.headers.contentType`
++         Dinamik bir seçici: `request.headers.accept`, `request.headers.cookie`,
++         `request.headers.contentLength` her biri o alanın değerlerinin `List`'idir; değerler
++         o addaki `Directive`'in bildirdiği türe çözülür (bir `MediaType`, bir
++         `List[Cookie.Value]`, bir `Memory`), `Decodable in Text` örneği aracılığıyla. camelCase ad
++         kebab-case alan adına dönüştürülür.
++     entry #contentType   bir `MediaType` olarak `Content-Type` başlığı ya da `Unset`
++     entry #textCookies   isteğin çerezleri, addan değere bir `Map` olarak
++         `Cookie` başlığından ayrıştırılır; `Cookie#apply()` bunlardan birini kendi türüne çözülmüş olarak
++         okur.
++   entry .Backend   tek bir isteği gönderen ve yanıtını döndüren aktarım
+
+@ 0 3 0 1e400bdf625c2dd00a2861bd04a11c3a
++       Companion nesnesi her standart başlık için bir direktif bildirir: türlendirilmiş olanlar
++       `accept` (bir `MediaType` ya da bir `List[MediaType]`), `authorization` (`Auth`),
++       `contentType` (`MediaType`), `contentLength` (`Memory`), `contentEncoding` (bir
+
+@ 0 73 0 0941d85f02c0a1920e8c79ddc68dce7c
++   entry #Self   literal bir tür olarak başlığın adı: `"contentType"`
++   entry #encode   başlığın türündeki bir değeri alanın metni olarak gösterir
++   entry #key   `Self`'ten alınan, metin olarak başlığın adı
++   entry .contentEncoding   `contentEncoding`: adıyla gösterilen bir `Encoding`
++   entry .accept   `accept`: bir `MediaType`
++   entry .accept2   `accept`: virgüllerle birleştirilen bir `List[MediaType]`
++   entry .authorization   `authorization`: bir `Auth`
++   entry .cacheControl   `cacheControl`: metin
++   entry .connection   `connection`: metin
++   entry .contentMd5   `contentMd5`: metin
++   entry .contentType   `contentType`: parametreleri olmadan gösterilen bir `MediaType`
++   entry .contentLength   `contentLength`: sayı olarak görüntülenen bir `Memory` miktarı
++   entry .cookie   `cookie`: `; ` ile birleştirilen bir `List[Cookie.Value]`
++   entry .date   `date`: metin
++   entry .expect   `expect`: metin
++   entry .forwarded   `forwarded`: metin
++   entry .from   `from`: metin
++   entry .host   `host`: bir `Host`
++   entry .http2Settings   `http2Settings`: metin
++   entry .ifMatch   `ifMatch`: metin
++   entry .ifModifiedSince   `ifModifiedSince`: metin
++   entry .ifNoneMatch   `ifNoneMatch`: metin
++   entry .ifRange   `ifRange`: metin
++   entry .ifUnmodifiedSince   `ifUnmodifiedSince`: metin
++   entry .maxForwards   `maxForwards`: bir `Int`
++   entry .origin   `origin`: `Abstractable across Urls to Text` olan herhangi bir URL türü
++   entry .pragma   `pragma`: metin
++   entry .prefer   `prefer`: metin
++   entry .proxyAuthorization   `proxyAuthorization`: metin
++   entry .range   `range`: `bytes=start-end` olarak gösterilen, sıra sayılarından oluşan bir `Interval`
++   entry .referer   `referer`: metin
++   entry .te   `te`: metin
++   entry .trailer   `trailer`: metin
++   entry .transferEncoding   `transferEncoding`: bir `TransferEncoding`
++   entry .userAgent   `userAgent`: metin
++   entry .upgrade   `upgrade`: metin
++   entry .via   `via`: metin
++   entry .warning   `warning`: metin
++   entry .acceptCharset   `acceptCharset`: metin
++   entry .accessControlAllowOrigin   `accessControlAllowOrigin`: metin
++   entry .accessControlAllowCredentials   `accessControlAllowCredentials`: metin
++   entry .accessControlExposeHeaders   `accessControlExposeHeaders`: metin
++   entry .accessControlMaxAge   `accessControlMaxAge`: metin
++   entry .accessControlAllowMethods   `accessControlAllowMethods`: metin
++   entry .accessControlAllowHeaders   `accessControlAllowHeaders`: metin
++   entry .acceptPatch   `acceptPatch`: metin
++   entry .acceptRanges   `acceptRanges`: metin
++   entry .age   `age`: metin
++   entry .allow   `allow`: metin
++   entry .altSvc   `altSvc`: metin
++   entry .contentDisposition   `contentDisposition`: metin
++   entry .contentLanguage   `contentLanguage`: metin
++   entry .contentLocation   `contentLocation`: metin
++   entry .contentRange   `contentRange`: metin
++   entry .deltaBase   `deltaBase`: metin
++   entry .eTag   `eTag`: metin
++   entry .expires   `expires`: metin
++   entry .im   `im`: metin
++   entry .lastModified   `lastModified`: metin
++   entry .link   `link`: metin
++   entry .location   `location`: metin
++   entry .p3p   `p3p`: metin
++   entry .preferenceApplied   `preferenceApplied`: metin
++   entry .proxyAuthenticate   `proxyAuthenticate`: metin
++   entry .publicKeyPins   `publicKeyPins`: metin
++   entry .retryAfter   `retryAfter`: metin
++   entry .server   `server`: metin
++   entry .setCookie   `setCookie`: metin
++   entry .strictTransportSecurity   `strictTransportSecurity`: metin
++   entry .tk   `tk`: metin
++   entry .vary   `vary`: metin
++   entry .wwwAuthenticate   `wwwAuthenticate`: metin
++   entry .xFrameOptions   `xFrameOptions`: metin

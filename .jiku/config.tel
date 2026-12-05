@@ -48,6 +48,10 @@ axis
   value
     name pt/PT
     parent pt/BR
+  value
+    name tr
+    parent en
+    translation true
 axis
   name release
   kind git

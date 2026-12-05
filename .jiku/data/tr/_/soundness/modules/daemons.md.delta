@@ -1,0 +1,538 @@
+jiku 2 language
+
+% 0 1 0 00d5ebf732ccc10a1086b863b99df40b
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Hakkında
+
+@ 0 3 0 1424aa269bfd3d2409dd083b6a9c8ddc
++ JVM üzerindeki bir komut satırı aracı, her çağrıda JVM'in başlatma maliyetini öder ve
++ anında derleyicinin biriktirdiği iyileştirmeyi kaybeder. Bu da hızlı bir programı bile
++ kabukta yavaş hissettirir.
+
+@ 0 4 0 13fc7d4db1ca6df30e0cdbb8fe0329c0
++ Uygulamayı yerleşik hale getirmek bu maliyeti ortadan kaldırır. İlk çağrı bir daemon başlatır.
++ Sonraki her çağrı, küçük bir yerel başlatıcı tarafından çalışan sürece gönderilir; argümanları, ortamı,
++ çalışma dizini, standart akışları ve sinyallerinin hepsi aslına uygun biçimde
++ iletilir.
+
+@ 0 5 0 160bedbe27605f9f003ef0bc70cbeb2c
++ Değişiklik tek bir sözcüğe mal olur. `application` yerine `cli` içine sarılan bir
++ [komut satırı uygulamasının](cli.md) gövdesi
++ bir daemon olur. Paketleme, içinde uygulama bulunan yerel başlatıcıdan oluşan tek, kendi kendine yeten bir
++ çalıştırılabilir dosya üretir ve başlatıcı kendisinin imzalı yükseltmelerini doğrulayıp
++ uygulayabilir.
+
+@ 0 1 0 07cc650b5e4d48be04178ee94e1511f4
++ ### Daemon haline getirilmiş uygulamalar üzerine
+
+@ 0 5 0 120979d5002c115719d40b6deed0bb95
++ Fikir eskidir. Nailgun tam da bu nedenle bir JVM'i sıcak tutuyordu. Ancak ona güvenilip güvenilemeyeceğine
++ ayrıntılar karar verir. Her çağrı, yeni bir sürecin davranacağı gibi *tam olarak* davranmalıdır:
++ kendi ortamı ve çalışma diziniyle, kendi standart girdisi ve çıkış koduyla ve
++ Ctrl-C'nin daemon'a değil doğru çağrıya ulaşmasıyla. Ayrıca daemon kendini yönetmelidir:
++ istek üzerine başlamak, boşta kaldığında kapanmak ve yükseltmelerden sağ çıkmak.
+
+@ 0 6 0 020835083f5bfa531835a3e2888f529d
++ Burada bu ayrıntılar her platform için yerel bir başlatıcıda ve bir Unix etki alanı
++ [soketi](sockets.md) üzerinden işleyen bir protokolde ele alınır. Scala uygulaması yalnızca çalışır; aynı anda birçok
++ çağrı, her biri kendi aslına uygun bağlamıyla. Her çağrıya o çağrının kendi ortamına göre
++ hizmet eden bir daemon, ciddiye alınmış
++ [bildirimsel bağlamdır](../../philosophy/declarative-context.md): çağıranla ilgili hiçbir şey
++ küresel değildir.
+
+@ 0 6 0 103055221a929ab21b7a4f80e1a77b03
++ Protokol, metni `Launcher.schemaText` olan bir [TEL](tel.md#bintel) şeması, yani
++ `ethereal-launcher`'dır. Başlatıcının açtığı her bağlantı, bu şemaya ait bir BinTEL
++ belgesiyle başlar: argümanları ve ortamıyla bir çağrı, bir sinyal ya da bir
++ çıkış durumu isteği. Daemon da aynı biçimde yanıt verir. Her iki taraf da bir alanı okumadan önce şemanın
++ imzasını denetler; böylece farklı sözleşmelere göre derlenmiş bir başlatıcı ile bir daemon
++ birbirini yanlış okumak yerine birbirini reddeder.
+
+@ 0 2 0 1141991f69b3e9030b2ddac84ef2886f
++ Her şey, bir komut satırı uygulamasının ihtiyaç duyduğu içe aktarımların yanı sıra, `soundness`
++ paketinden gelir:
+
+% 2 1 0 1c2dad6c98610b3e07dbdad6b48078aa
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 15108db9c092389807062bc8690bee00
+
+% 0 1 0 197f1109e7f809191be0a5e6413d8524
+
+% 0 1 0 17bef8dc1edab8da1623ee0b5deff790
+
+% 0 1 0 0cac328595c4173e1ea47b6f00edbe51
+
+% 1 1 0 1226ce93b56a9ac519a2410ef2e24599
+
+@ 0 1 0 064417b8467a34330ea4796a3be668c9
++ Bu sayfadaki örnekler bütün programları tanımladığından derlenir ama çalıştırılmaz.
+
+@ 0 1 0 0d4d638dfa035798171d50cd654a2bd8
++ ### Bir daemon uygulaması
+
+@ 0 2 0 1714a9605dc326620630835a74dd617f
++ `cli`, `application`'ın daemon haline getirilmiş karşılığıdır. Aynı gövdeye ve
++ [tamamlamalar](cli.md#tab-completions) için aynı yapıya sahiptir ve yerleşik olarak çalışır:
+
+% 2 1 0 12bf5e50d0e9a2a01cbb28d7353b0904
+
+% 0 1 0 16e3cb87267665ba0c4fcb222abd3350
+
+% 0 1 0 177455db41ec14d00d74d6ef4179e8b2
+
+% 1 1 0 1e5bea3024eb985715dc05d3303f01ca
+
+% 0 1 0 1bc2f1f9e9b0230219be99110aaa0962
+
+% 1 1 0 05d6926efcb633f403b1b2cb816abbbe
+
+% 2 1 0 105d13fbaf28a3450a16efff5146e443
+
+@ 0 3 0 1600648669beffb202b74e607609cb19
++ `cli` hiç argüman almaz. Başlatıcı argümanları, onu çağıran kabuğun ortamı, çalışma
++ dizini ve standart akışlarıyla birlikte iletir ve gövde bunları sıradan bir uygulamadaki
++ aynı `arguments`, `Out` ve `Exit` üzerinden görür.
+
+@ 0 3 0 02d1d04ccd11eaed0943e0622ee6b405
++ İlk çalıştırma daemon'ı başlatır. Sonraki çalıştırmalar ona bağlanır ve yerel bir aracın
++ hızında döner. En çok kazanan sekme tamamlamalarıdır: her tamamlama isteği bir çağrıdır
++ ve yerleşik bir süreç milisaniyeler içinde yanıt verir.
+
+@ 0 1 0 1429385f03aa262e1533cc9289f06fef
++ #### Çıktı
+
+@ 0 4 0 1927eac06d1d76e70a4985d411d6c1cd
++ Çıktı `Out` ve `Err` üzerinden gitmelidir. Scala'nın kendi `println`'ı JVM'in küresel
++ `System.out`'una yazar; bu da herhangi bir istemciye değil *daemon* sürecine aittir, bu yüzden
++ yazdığı her şey hiçbir kullanıcıya ulaşmaz ve genellikle kaybolur. `Out` ve `Err`, geçerli çağrının
++ [`Stdio`](streams.md#standard-streams)'sunu, yani istemcininkini çözümler.
+
+@ 0 4 0 0d41bdf3f7a12c46009048fc979c181a
++ O akışın okuyucusu ortadan kalktığında, örneğin `head` çıktıktan sonra `mytool | head -1` içinde,
++ başlatıcı bunu bildirir. Çağrının akışa bir sonraki yazması, çağrıyı 141 durumuyla sonlandıran
++ bir `Egress.Error` hatası bildirir; tıpkı `SIGPIPE`'ın bir boruya yazan bir süreci sonlandıracağı
++ gibi.
+
+@ 0 5 0 192c6b38ebe43f7c1198d30cfd0cee65
++ `System.out`'a yazan bir kütüphane gibi değiştirilemeyen kod, `Stdio.divert` ile
++ yönlendirilir. Yönlendirme JVM'e değil, bir *iş parçacığına* aittir. Yapıldığı iş parçacığını,
++ onun altında başlatılan iş parçacıklarını ve onun içinde başlatılan her görevi
++ izler; bu yüzden bir daemon, çıktıları birbirine karışmadan aynı anda birkaç istemci için
++ yönlendirme yapabilir.
+
+@ 0 4 0 179fa80b7171a82d161358302c345c1a
++ Argümanlar ve ortam değişkenlerinin değerleri metin olarak gelir. Bunlardan birinde geçerli UTF-8 olmayan
++ bir bayt dizisi, yerine U+FFFD konarak iletilir. Bu, JVM'in kendi argümanları için yaptığı
++ değiştirmenin aynısıdır; böylece bir uygulama, doğrudan çalıştırılsaydı göreceğini
++ görür.
+
+@ 0 1 0 051ba9aa00d326cf1a43ca0d2d19c8a7
++ ### Çağrının istemcisi hakkında bildikleri
+
+@ 0 3 0 020395c80771926b07069434138bebe9
++ Daemon istemcinin sürecini değil bir soketi tutar; bu yüzden çağrı hakkında bildiği her şey
++ başlatıcının ona söylediklerinden ibarettir. Çağrının `resident`'ı, yani bir `Resident`, onun
++ daemon üzerindeki tanıtıcısıdır ve bu bilgi oradan okunur:
+
+% 2 1 0 1163e7a1d9266f800381a6d9f019ef95
+
+% 0 1 0 189521acd4350fc312ab47aa5d907636
+
+@ 0 6 0 1e4904a86c2e068f17d84ebdb0159e78
++ column  Anlamı
++ row  `resident.cliInput`, `cliOutput`, `cliError`  her standart akışın bir `Terminus.Terminal` mı yoksa bir `Terminus.Pipe` mı olduğu
++ row  `resident.invokedAs`  çalıştırılabilir dosyanın çağrıldığı ad: çağıranın verdiği haliyle `argv[0]`
++ row  `resident.umask`  çağrının dosya oluşturma maskesi
++ row  `resident.windowSize`  istemci terminalinin boyutu; çağrı başladığında ve her yeniden boyutlandırmada ölçülür
++ row  `resident.buildId`  çalışan derlemenin tanımlayıcısı
+
+% 1 1 0 04d4f60b46e3af231a13c045af4cb5a8
+
+@ 0 2 0 0f3a3a5e0d5834bc022c1eae2711092f
++ Bu nedenle sembolik bağlantılarla birkaç ad altında kurulan tek bir çalıştırılabilir dosya,
++ `invokedAs`'e göre dallanabilirken her takma ad tek bir sıcak daemon'ı paylaşır:
+
+% 2 1 0 1592cca5f895a50800f56996af41a96b
+
+% 0 1 0 10b3b1ef2cf3b8da12c8bbd0493dd4c8
+
+% 0 1 0 09891fe778e9239819654084fbcc0878
+
+% 1 1 0 086f666d58746d9315de06eb3ebf7cc6
+
+% 0 1 0 16d76a08224e23f00710293ff7648662
+
+% 0 1 0 09d3262899755b8205703953d588e195
+
+% 0 1 0 110bc44b9c158b8503f8e7481dd9480e
+
+% 1 1 0 0f28b00d993e789814f3fb8607bda9f7
+
+% 2 1 0 1b637d5fa8417a5a1270f1d4d1ba1369
+
+@ 0 3 0 17a40d490a4e6cb11406eb6d51cc8fa0
++ [Dosya sistemi](filesystem.md#creation-masks), çağrının oluşturduğu her şeye `umask` uygular.
++ Çağrının `Termcap`'i `windowSize` ile aynı ölçümü okur; böylece
++ [tablolar](tables.md) ve kaydırılmış metin terminale o anki haliyle sığar.
+
+@ 0 1 0 1a9aaebefdb82b150d52b981ae0ba644
++ ### Sinyaller ve kapanış
+
+@ 0 5 0 071aaa4546bc5ff9161ce28c97de55ec
++ Bir çağrı ilgilendiği sinyalleri yakalar ve yanıt, paylaşılan sürece değil, o çağrının
++ koduna ulaşır. Bir yakalayıcı bir `Signal` görür: kesmenin kendisi ve
++ başlatıcının ona eklediği her şey. Bu, `WINCH` ve `CONT` ile terminalin yeni boyutudur.
++ Windows'ta ise sistemin bir kapatma, oturumu kapatma ya da sistemi kapatma olayından sonra,
++ istemciyi her halükârda sonlandırmadan önce tanıdığı süredir:
+
+% 2 1 0 0cd7ac797d1f4909050ad519d6c6f6f5
+
+% 0 1 0 09c819007bf9c03a0f973fd7483a4333
+
+% 0 1 0 1a52bfa7829b28661278f2ec7ea8ef5f
+
+% 1 1 0 1db63a21f8ce6341193d218be87e3ff9
+
+% 0 1 0 0b84238fd1f8ec1a0099250c74469b3c
+
+% 0 1 0 108d3493474efe4f0a6ac6465f7bca65
+
+% 0 1 0 1c061aa14c1d5fd0132a4f32aa04a294
+
+% 1 1 0 0266af18b09fa2e41561a8621949455c
+
+% 0 1 0 1888ce4d20d9af9314cc5c093a44b968
+
+% 1 1 0 19a76d285daed8501fbb9374a466afff
+
+% 0 1 0 1345a6681eaa2c0f1d33564dc7ffea1f
+
+% 1 1 0 047bf575af39cb2113b7e4ee9245e555
+
+% 0 1 0 1b87eb0f8d915ff414f9eefdc58295dc
+
+% 1 1 0 02d1275a2baad30610355401f580d883
+
+@ 0 2 0 1f350e29348228981c3db7576780aa22
++ Daemon altı saat boşta kaldıktan sonra, durum dosyaları silindiğinde ya da istek üzerine,
++ yerleşik `'{admin}'` alt komutuyla kendini emekliye ayırır:
+
+% 2 1 0 1e93a13447fea62b0e3299b65e37695d
+
+@ 0 5 0 13843f045c81746f13df52935b641bde
++ column  Alt komut
++ column  Etki
++ row  `pid`  daemon'ın pid'ini bildirir
++ row  `kill`  daemon'ı hemen sonlandırır
++ row  `shutdown`  başka çağrıya hizmet etmez, süregelenlerin bitmesine izin verir, sonra çıkar
+
+% 1 1 0 0c259aea7fecf0d00d6fe56be45ab5a8
+
+@ 0 3 0 102cc096e72a7f661991870a4edb6acd
++ Bu nedenle nadiren çalıştırılan bir komut için tutulan sıcak bir JVM, pid'i bulunmadan
++ geri alınabilir. Yeniden derlenmiş bir çalıştırılabilir dosya, daemon'ını `shutdown` ile
++ aynı biçimde yerinden eder.
+
+@ 0 1 0 0fd22315f46694590b710113f15e805a
++ ### İşlenmiş bir terminal istemek
+
+@ 0 5 0 01f7f3e8033c5e121f53001530a86ba2
++ Başlatıcı bağlanmadan önce terminali ham kipe sokar; böylece tuş basımları etkileşimli bir
++ [terminal oturumuna](terminal.md#keyboard-input) iletilebilir. Bu, yalnızca bir satır girdi isteyen
++ bir komut için yanlıştır. Terminal sürücüsünün yardımı olmadan yankı olmaz
++ ve Backspace satırın içinde harfi harfine bir bayt olarak gelir. `cooked`, başlatıcıdan bir bloğun süresi boyunca
++ kanonik kip ister ve ardından ham kip geri yüklenir:
+
+% 2 1 0 1f2082da833754c21851d25ff3029a98
+
+% 0 1 0 12b0f684179125e00e19f87dfe926dd6
+
+% 1 1 0 0210de6ac9ce62d70d69db6393455e17
+
+% 0 1 0 100b18fc2341beb610cd538f0a57ba1f
+
+% 0 1 0 077c01e6d1c45f7c10cacc754e6adf93
+
+% 0 1 0 06355b4bd8ee407517fc9e4bf6eea3a3
+
+% 0 1 0 14bde17e88dddbe4132b864cc4e016d0
+
+% 1 1 0 060216e1ae7553d01c3964e1fc2c37f3
+
+% 2 1 0 02e27f50a1e78ede1bd3f06c4f61f6f9
+
+@ 0 2 0 1f43f32033b6c16b09e8ef2ed6fc7d10
++ Yankı ve satır düzenleme bu durumda terminal sürücüsünün kendisinden gelir. Bir boru ya da daha eski bir başlatıcı gibi
++ böyle bir kanalı olmayan bir başlatıcı, isteğin zararsızca zaman aşımına uğramasına izin verir.
+
+@ 0 1 0 1d6423ce57fc1c25045ba3303961c849
++ ### İleti veri yolu
+
+@ 0 4 0 1a3b7c22ac020d41136cc03c51756755
++ Bir daemon'ın eşzamanlı çağrıları türlendirilmiş bir *veri yolunu* paylaşır. Bir çağrı bir
++ ileti yayınlar, diğerleri akışı gözlemler. "Çalışan izleme komutu, başka bir çağrının
++ yapılandırmayı az önce değiştirdiğini fark eder" böyle ifade edilir. İletinin türü
++ `cli`'ye verilen tür argümanıdır; böylece daemon'ın her çağrısı neyin gönderilebileceği konusunda anlaşır:
+
+% 2 1 0 0904e4049803bf7b0f0f45a2b9f8c11b
+
+% 0 1 0 1a7b46b8dbf8deaf1b5464092ffd571d
+
+% 0 1 0 1d67a6ae22ffb73017ff431124bc44f7
+
+% 0 1 0 1c6e213df81464421f86ff9c27f0ebe4
+
+% 1 1 0 1118cc907504e1640b447643b8280ebf
+
+% 0 1 0 0cc631478eb28fd81a42d94da78079c3
+
+% 0 1 0 004f9bdfca7b30c01b6d28223fcca7b1
+
+% 0 1 0 0568bca44fa769b91eb25f9c8687b302
+
+% 1 1 0 1a6c7e5cf73c062915e10f73ee7644ee
+
+% 2 1 0 087a88e1563b65c40e774e46cf79023e
+
+% 0 1 0 1f484fdbfb10ecc90199bfab6a825d4a
+
+@ 0 4 0 103faa5979e94c2e0db9ed2ca61ea662
++ Dağıtılabilir dosya, `xek` derleyicisi tarafından birleştirilir. Başlatıcılarla birlikte
++ [propensive/xek](https://github.com/propensive/xek) üzerinden yayımlanır ve
++ `curl -fsSL https://propensive.dev/xek | sh` ile kurulur. Platformun yerel başlatıcısını,
++ küçük bir yapılandırma kaydını ve uygulamanın JAR'ını tek bir çalıştırılabilir dosyada birleştirir:
+
+% 2 1 0 0d4aa2192a74d0891af19c09ee284db6
+
+% 0 1 0 1e8c8ac910712b97155a9481f20159e2
+
+% 1 1 0 0eb4b6f3599b8d5010eb0cac55f26ff0
+
+@ 0 5 0 1fe3e98fafda8e1d116e5cfe47a2d21a
++ Bu, `xek`'in çalıştığı platform için `mytool` dosyasını yazar.
++ `xek build -p linux-x64 -p windows-x64 mytool.jar` diğer platformlar için derler.
++ `xek build --polyglot mytool.jar` hepsi için tek bir dosya derler; bu dosya `sh` içinde,
++ yeniden adlandırıldıktan sonra da PowerShell ve `cmd.exe` içinde çalışır ve çalıştığı yerde doğru başlatıcıyı
++ açar. Bu sayfanın kullandığı bayraklar şunlardır:
+
+% 2 1 0 04b5ca65b5fcea270555657256405d02
+
+@ 0 1 0 1ac339ac65b65f410da295c54b18b83c
++ column  Komut
+
+% 0 1 0 1c23cee35c2f4c40160c0560d2218823
+
+@ 0 12 0 00f47ae4cec5c0c21a118215a959960c
++ column  Etki
++ row  `xek build`  `-p` *platform*  o platform için derler; yinelenebilir
++ row  `xek build`  `--polyglot`  her platform için tek bir dosya derler
++ row  `xek build`  `--build-id` *n*  sürümden sürüme artması gereken derleme tanımlayıcısını gömer
++ row  `xek build`  `--public-key` *dosya*  sürüm anahtarını gömer
++ row  `xek build`  `--recovery-key` *dosya*  kurtarma anahtarını gömer
++ row  `xek build`  `--app-id` *kimlik*  uygulama tanımlayıcısını gömer
++ row  `xek keygen`  `--out` *önek*  `<prefix>.seed` ve `<prefix>.pub` dosyalarını yazar
++ row  `xek sign`  `--key` *tohum*  o anahtarla imzalar
++ row  `xek sign`  `--in` *dosya*, `--out` *dosya*  imzalanacak ikili dosyayı ve imzalanmış sonucu adlandırır
++ row  `xek sign`  `--allow-downgrade`  adayın daha yeni bir derlemenin yerini almasına izin verir
++ row  `xek sign`  `--foreign-key`  ikili dosyanın taşımadığı bir anahtarla imzalamaya izin verir
+
+% 1 1 0 1b25b4d814fde1c50164e98e5c2397cd
+
+@ 0 1 0 1d0b84be89601ddd15e93db913cc4e43
++ `xek --help` geri kalanları listeler.
+
+@ 0 4 0 12693035dd53f7b70ec743694d27358d
++ Başlatıcı uygun bir JVM bulur ya da indirir ve hiçbiri çalışmıyorsa daemon'ı başlatır.
++ İçine bir açık anahtar gömülmüşse, uygulama kendini yerinde
++ [yükselttiğinde](https://en.wikipedia.org/wiki/Digital_signature) yalnızca imzalı ikili dosyaları kabul eder.
++ [Paketleme](packaging.md), dağıtılabilir dosyanın diğer biçimlerini ele alır.
+
+@ 0 1 0 1525a84a63be13ca172a5beacb9690f1
++ ### Bir sürümü imzalamak
+
+@ 0 4 0 054c5455d70cb253008ddde5fd7c5e77
++ Bir uygulama, içine gömülmüş bir açık anahtar ve bir uygulama tanımlayıcısıyla dağıtılabilir.
++ Başlatıcı bunları, herhangi bir aday yükseltmeyi yerine koymadan önce doğrulamak için kullanır.
++ Doğrulama JVM başlamadan önce başlatıcıda gerçekleşir; böylece çalışan uygulamadaki hiçbir Scala kodu
++ güven sınırında yer almaz.
+
+@ 0 2 0 16c9b93c2805579b16ab644e4fd11ec4
++ `xek` sürümleri de imzalar. İmzalama alt komutları Java 24 ya da sonrasını gerektirir. Bir
++ anahtar çifti üretir:
+
+% 2 1 0 1296a2ae9d314cc40d5e3098ca5d80bc
+
+% 0 1 0 18d0e6ad5e23f7f50c33002f7139d099
+
+% 0 1 0 145856911563db8f01664f856770055c
+
+% 1 1 0 0d79ab27e641a0110963fca7916d1831
+
+@ 0 6 0 0bfadc9e40e9fce00c97078f59a73864
++ Her biri, imzalama anahtarı için 32 baytlık bir tohumu `<prefix>.seed` olarak ve 1312 baytlık bir ML-DSA-44
++ açık anahtarını `<prefix>.pub` olarak yazar. **Tohumların yeri çevrimdışıdır**, kurtarma
++ tohumunun ise her şeyden önce. Sürüm tohumunu tutan herkes, kullanıcıların başlatıcılarının
++ kabul edeceği bir ikili dosya dağıtabilir. Kurtarma anahtarı, sürüm tohumunu kaybetmenin ya da sızdırmanın
++ her kurulumu ortada bırakmaması için vardır. [Kriptografi](cryptography.md#signing), ML-DSA
++ imzalarını anlatır.
+
+@ 0 2 0 1ef21b79b630921f1ee162111c9b8209
++ Her sürüm daha sonra iki adımda derlenir ve imzalanır. Derleme içine bir derleme tanımlayıcısı,
++ iki açık anahtarı da ve uygulamanın tanımlayıcısını gömer:
+
+% 2 1 0 112635e9b8ea8c970a219494fd84f04a
+
+% 0 1 0 19c05dfd23bc776418d9e16d61939324
+
+% 0 1 0 168b0d9ee202cb9102262d7e674b94ea
+
+% 0 1 0 10283c7f3785962f04b5592ab902da6e
+
+% 1 1 0 1c2c3c2068d244b30baad0542ba310bc
+
+@ 0 5 0 03ac6f801004055e075bfd888909c9c9
++ `--build-id`, sürümden sürüme artması gereken 64 bitlik bir sayıdır. Başlatıcı
++ kendisinden daha yeni olmayan bir adayı reddeder. Başka bir uygulama tanımlayıcısı için derlenmiş
++ bir aday, aynı anahtarla imzalanmış olsa bile reddedilir. `--public-key` ve `--app-id`'yi
++ atlamak, başlatıcısı *her* yükseltmeyi reddeden bir ikili dosya üretir;
++ yükseltme yolunun hiç kullanılmadığı yerel bir derleme için doğru varsayılan da budur.
+
+@ 0 1 0 08e4693a3647c4ce12bf13d8113df9dd
++ Ardından imzalama, dağıtılacak dosyayı üretir:
+
+% 2 1 0 17fe5832a96c533f166350b73fda4cf5
+
+% 0 1 0 0772bfecb4c1ca0a0892604265c06727
+
+% 1 1 0 00defff2b7f8759f169a1df45bd9518d
+
+@ 0 1 0 077e714f478e77180ca91dbf98e96e8d
++ Bu çıktı aynı anda hem geçerli bir çalıştırılabilir dosya hem de geçerli bir yükseltme adayıdır.
+
+@ 0 1 0 121ead2e26eb6d9d14db13398ecd1a95
++ #### Bir yükseltmeyi hazırlamak
+
+@ 0 5 0 199eada87845f8210aab72ab2f428d17
++ Uygulama, `Upgrade.stage`'e herhangi bir bayt kaynağı vererek bir adayı hazırlar: bir dosya,
++ bir [HTTP yanıtı](http-client.md), bir [akış](streams.md). Adayı uygulamanın veri dizininde
++ `<name>/.pending` olarak yazar ve döner. Başlatıcı onu bir sonraki çağrının başında
++ doğrular, yerine koyar ve eskisinin yerine yeni bir daemon başlatır;
++ böylece hiçbir şey kesintiye uğramaz:
+
+% 2 1 0 0196e90a99f48e3208c8869ce90b0ca7
+
+% 3 1 0 0faf882b7a735ba409295d61e0481f68
+
+% 4 1 0 1007e65334c6b1bd1a82a04f94d5cd4a
+
+% 0 1 0 126ea9b3e0450b920c7880db223bf337
+
+% 0 1 0 0ef43ebb468b6866066a6976c6eee4e9
+
+% 0 1 0 08a1699a28eaa36e15c02fc5fa78fa3d
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 16ad754e62114ed9009b72f25c43cc63
+
+% 0 1 0 070272e2a8f2243b08d36ae331c5156a
+
+% 0 1 0 10d8484cf76983e11a5ca703b33a2332
+
+% 0 1 0 07636102ae11429a055d4f94241d6cd3
+
+% 0 1 0 11872135f816a230160443d2c5ceec47
+
+% 0 1 0 16588fc9a68eeeb01b715e83f58bbc79
+
+% 1 1 0 164f69d3f371ba1207594ae5e1c8d98f
+
+@ 0 3 0 0b6ebd4232f8a3820e02ddf9f20fe775
++ Anahtarı ya da uygulama tanımlayıcısı olmayan ve başlatıcısı her adayı reddedecek bir derlemede
++ `Upgrade.enabled` false olur. `resident.buildId`, sunulan bir sürümünkiyle karşılaştırmak için
++ çalışan derlemenin tanımlayıcısıdır.
+
+@ 0 3 0 13e7f30284322acf0ab20e4c246a29d7
++ Başlatıcı bir adayla ne yaptığını kaydeder ve `Upgrade.outcome` bu kaydı geri
++ okur: `result`, `candidate` ve `previous` derleme tanımlayıcıları ve bunun `when`, yani ne zaman
++ gerçekleştiği. Sonuç şunlardan biridir:
+
+% 2 1 0 15009abff53e603d0ec25bef84047131
+
+@ 0 9 0 173efff5783f50f710016581ddd99150
++ column  Sonuç
++ column  Anlam
++ row  `Applied`  yükseltme uygulandı
++ row  `Disabled`  çalışan çalıştırılabilir dosya yükseltme kabul etmiyor
++ row  `NoRecord`  aday bir XEK çalıştırılabilir dosyası değil
++ row  `WrongApplication`  aday başka bir uygulama için derlenmiş
++ row  `BadSignature`  adayın imzası doğrulanmıyor
++ row  `NotNewer`  aday, çalışan çalıştırılabilir dosyadan daha yeni değil
++ row  `SwapFailed`  aday yerine konamadı
+
+% 1 1 0 124e63446d835c6111fe8717a67fba1a
+
+@ 0 1 0 128807ab0bdedc7d1ab461b5dfceffee
++ `Upgrade.acknowledge()` kaydı temizler; böylece her sonuç bir kez bildirilir:
+
+% 2 1 0 1971aced541562b70444d4ce1855ad52
+
+% 3 1 0 01167bf606b4ce3a050a00ec859e3dce
+
+% 4 1 0 12cc097c5994e82d197a2b9abab8e739
+
+% 0 1 0 07b8413604e17c9d11718112cd2ffb53
+
+% 0 1 0 02e243825bd43c9e0665d0e4f2d2e23c
+
+% 0 1 0 1e2f81c51831fa9c033ca6ae08c8e5a0
+
+% 0 1 0 1252b81c58c7682c03acfefe80d57dff
+
+% 1 1 0 181d1c7909426a031f7c15639d29c334
+
+@ 0 1 0 1c64121c353a8dd118b7b5c6a08dd382
++ #### İmzanın kapsadıkları
+
+@ 0 1 0 0647a0e73e45efb8090d3351c6a3df7e
++ İmzanın kapsadığı şeyler, her parçası belirli bir saldırıyı boşa çıkaracak biçimde seçilmiştir:
+
+% 2 1 0 0e34f32b37ebd58b137103bb48a63c88
+
+@ 0 8 0 083be6f8b9c380791c52e10b31e5bde6
++ column  İmzalanan parça
++ column  Önlediği
++ row  başlatıcının kendi kodu  başlatıcıyla oynanması
++ row  paketlenmiş JAR  uygulamayla oynanması
++ row  derleme tanımlayıcısı  daha eski, meşru biçimde imzalanmış bir sürümün yeniden oynatılması
++ row  uygulama tanımlayıcısı  yerine başka bir uygulamanın sürümünün kurulması
++ row  sürüm düşürmeye izin veren bayrak baytı  sonradan açılması
++ row  anahtarların kendileri  aksi halde meşru bir ikili dosyaya farklı bir sürüm anahtarının yerleştirilmesi
+
+% 1 1 0 0d012ddb7386cd290f7928533e30d9b9
+
+@ 0 2 0 1c192c2c9b8c494b183345dc82e3c3a1
++ Bozuk bir 43'ün üzerine 42'yi dağıtmak gibi kasıtlı bir geri alma,
++ `--allow-downgrade` ile imzalanır; bu da imzalanmış yükün içindeki o bayrağı ayarlar.
+
+@ 0 6 0 15d6875064138f01090d461a2faa4ac5
++ Bir adayın denetlendiği anahtarlar her zaman *çalışan* ikili dosyanınkilerdir; bu yüzden
++ anahtar değişimi bir zincir olarak işler. Eski anahtarla imzalanmış bir sürüm `--public-key` olarak
++ yeni bir anahtar taşıyabilir; bundan sonra sürümler yenisiyle imzalanır. `xek sign`,
++ ikili dosyanın taşımadığı bir anahtarla imzalamak için `--foreign-key` ister, çünkü bu
++ aksi halde neredeyse her zaman bir hatadır. Kurtarma anahtarıyla imzalanmış bir sürüm de
++ kabul edilir ve iki anahtardan birinin yerini alabilir.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### İlgili konular
+
+@ 0 6 0 0fa2a2d1a81ca1a402377b31497d51b9
++ - [Komut satırı uygulamaları](cli.md), `cli`'nin çalıştırdığı gövdeyi anlatır.
++ - [Ortam](environment.md#overriding-for-a-block), her çağrının kendi ortamını nasıl gördüğünü
++   açıklar.
++ - [Eşzamanlılık](concurrency.md), çağrıları yan yana çalıştırır.
++ - [Paketleme](packaging.md), diğer türden dağıtılabilir dosyalar derler.
++ - [HTTP sunucusu](http-server.md), [LSP](lsp.md), [süreçler](processes.md) ve [hizmet keşfi](service-discovery.md), bir daemon'ın neye hizmet ettiğini, neyi başlattığını ve neyi duyurduğunu anlatır.

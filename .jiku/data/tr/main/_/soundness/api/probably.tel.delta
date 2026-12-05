@@ -1,0 +1,123 @@
+jiku 2 language
+
+@ 0 26 0 008c00f5c78383b81a872eeda83fd3e6
++   entry #runner0   geçerli çağrının çalıştırıcısı; her `invoke` ile değiştirilir
++       Çalıştırma başına durum. Yalnızca `#runner` onu okuyan bir `inline given` olabilsin diye
++       public bir `var`'dır; takımın gövdesi çalıştırıcıya `#runner` üzerinden, ana makine ise
++       `#invoke` üzerinden ulaşır.
++   entry #runner   takımın gövdesinin doğrulamalarını yaptığı `Runner[Report]` given'ı
++       Inline'dır, böylece her celbetme *geçerli* çalıştırıcıyı okur: bellekte tutulan bir takma ad, takımın gördüğü
++       ilk çalıştırıcıyı saklardı; bu da tek bir sınıf yükleyicide birden çok kez çağrılan bir takım için yanlıştır:
++       birkaç takımı tek bir yükleyiciyle çalıştıran bir ana makine ya da onu iç içe bir takım olarak çağıran
++       başka bir takım tarafından.
++   entry #testable   takımın gövdesinin testlerini bildirdiği `Testable of Topic` given'ı
++       Takımın kendisi yerine onun saf bir `Testable` görünümüdür; takımın kendisi çalıştırıcısını
++       yakalar ve bu yüzden bir yetenektir. `Testable` eşitliği yapısaldır (ad ve üst), bu yüzden
++       görünüm, testlerin gruplandığı ya da raporlandığı her yerde takımla birbirinin yerine kullanılabilir.
++   entry #run   takımın gövdesi: testlerinin bildirildiği yer
++       Soyuttur; içindeki her deyim, bir `--list` çağrısı da dahil her çağrıda çalışır, bu yüzden
++       yalnızca test gövdelerinde kullanılan bir değerin `lazy` bildirilmesi en iyisidir.
++   entry #apply   takımın gövdesini kapsamdaki çalıştırıcının iç içe bir takımı olarak çalıştırır
++       Başka bir takımın gövdesindeki `Tests()`, bu takıma o takımın bir grubu olarak, çağıranın
++       çalıştırıcısı üzerinde girer; bu çalıştırıcı süre boyunca bu takımın `#runner`'ı olur.
++   entry #invoke   takımı bir olay hedefiyle çalıştırır ve çıkış durumunu döndürür
++       `invoke(arguments, sink)` argümanları bir `Selection` olarak ayrıştırır (tek bir `Text` içinde
++       satır sonlarıyla ayrılmış terimler; boş metin hiçbiri demektir), raporu her veriyi `sink` üzerinden bir `TestEvent`
++       olarak yayan taze bir çalıştırıcı kurar, `#run`'ı çalıştırır, kuyruktaki
++       doğrulamaları boşaltır ve 0 (geçti), 1 (başarısızlıklar) ya da 2 (takım istisna fırlattı; önce bir `RunTerminated` olayı
++       yayılır) döndürür. Akış `RunCompleted` ile biter; hiçbir şeyi kabul etmeyen bir seçim
++       önce `NothingMatched` yayar.
+
+@ 0 5 0 093bfb1e2ac70bd703936f8547e0d34f
++       Aynı hücrenin yinelenen yürütmeleri burada toplanır; bu, yinelenen karar birikimini
++       her test türüne genelleştirir. Kuyruklu bir çalıştırıcının işçileri eşzamanlı kayıt yaptığından
++       mutex korumalıdır.
++   entry #record   bir çalıştırma ekler
++   entry #runs   şimdiye kadarki çalıştırmalar
+
+@ 0 1 0 12e790fccb8f1c331e0d06ee8943bb64
++ entry .Axis   bir testin bir girdi değişkeni: her biri testin hücrelerinin bir koordinatı olan değerlerin etiketli bir tanım kümesi
+
+@ 0 25 0 17a59dba5ad25316040947b7e2f24c18
++         Belirtim, seçimin kabul ettiği hücrelerin farklı değerleri, ilk görünme
++         sırasıyla (ortaya çıkan bir eksen için hiçbiri) ve, üreticisinin bildirdiği ortaya çıkan bir eksen için,
++         değerlerinin içinde kalacağı sınırlar. Bir ana makine eksen kısıtlarını bunlardan
++         tamamlar.
++     entry #spec   eksen
++     entry #values   kabul edilen hücrelerin değerleri; ortaya çıkan bir eksen için boş
++     entry #least   bildirildiyse, ortaya çıkan bir eksenin üreteceği en küçük değer
++     entry #most   bildirildiyse, ortaya çıkan bir eksenin üreteceği en büyük değer
++   entry .apply   bir etiket ve değerlerden, bir etiket ve bir `Range`'den ya da bir enum'un companion nesnesinden bir eksen
++       `Axis(label)(values*)` değerlerin türü için bir `Axable` gerektirir; `Axis(label)(range)` bir
++       `Axis[Int]`'tir; `Axis(companion)` bir enum'un companion nesnesini (`valueOf`'u olan her şeyi)
++       bir `Enumerable` ile alır ve enum'un küçük harfli basit adıyla etiketlenir.
++   entry .emergent   çalıştırmanın doldurduğu, bildirilmiş değeri olmayan bir eksen
++       `Axis.emergent[Int](t"N")`: belirtim ortaya çıkan olarak işaretlenir ve `Entry#cell`
++       koordinatlar geldikçe eksenin değerlerini genişletir.
++   entry .companion   bir enum'un companion nesnesinin bir eksen yerine geçmesini sağlayan `Conversion`
++       `over` gibi genel konumlar bu dönüşümü tetikleyemez, bu yüzden bunun yerine açık
++       companion aşırı yüklemeleri alırlar.
++   entry #label   eksenin etiketi
++   entry #values   bildirilen değerler, bildirim sırasıyla
++   entry #emergent   değerlerin çalıştırmadan gelip gelmediği
++   entry #axable   değerlerin türü için `Axable`
++   entry #spec   silinmiş `Axis.Spec`
++   entry #point   bir `Value` olarak bir değer
++   entry #coordinate   bir hücrenin adreslendiği `(Axis.Spec, Value)` çifti olarak bir değer
+
+@ 0 4 0 10588e1a89b327c4155f39fa4e26285a
++       `Axis`'in arkasındaki tür sınıfı. Companion nesnesi `Int` ve `Long`'u (tam sayılı),
++       `Double`'ı (ondalık, kapsamdaki `Decimalizer` ile etiketlenir), `Text`'i (ayrık) ve
++       bir `Enumerable`'ı olan her `reflect.Enum`'u (ayrık, case adıyla etiketlenir) kapsar. Çağıranın
++       kendi türü `label`'ı ve, sayısalsa, `domain`/`numeric`'i sağlar.
+
+@ 0 8 0 0ec4022b280cb34f017993aa31a867f4
++   entry .int   tam sayılı bir eksende `Int`
++   entry .long   tam sayılı bir eksende `Long`
++   entry .double   ondalık bir eksende `Double`
++   entry .text   ayrık bir eksende, kendisiyle etiketlenen `Text`
++   entry .enumerable   bir `Enumerable`'ı olan her enum, case adıyla etiketlenen ayrık bir eksende
++   entry #domain   türün eksen tanım kümesi; varsayılan olarak `Discrete`
++   entry #label   bir değerin raporlarda kullanılan ve `axis=value` seçimlerinin eşlediği kararlı metni
++   entry #numeric   sayısal tanım kümeleri için değerin sayı karşılığı; varsayılan olarak `Unset`
+
+@ 0 9 0 046a80707beb756b1c913607368a5c90
++       `Baseline(compare, metric, mode)` varsayılan olarak `Geometric` kipinde `Cadential`
++       metriğinin `Mean`'idir. Üç enum'un case'leri paket düzeyinde dışa aktarılır, böylece
++       `Baseline(Min, Temporal, Arithmetic)` niteleme olmadan okunur.
++   entry .Compare   bir hücrenin hangi istatistiğinin karşılaştırıldığı: `Min`, `Mean` ya da `Max`
++   entry .Metric   hangi rakamın karşılaştırıldığı: `Cadential` (verim) ya da `Temporal` (zaman)
++   entry .Mode   bir karşılaştırmayı hangi ortalamanın özetlediği: `Geometric` ya da `Arithmetic`
++   entry #compare   istatistik
++   entry #metric   rakam
++   entry #mode   ortalama
+
+@ 0 4 0 1012886bfa00bea71252d5f5db4492fb
++       sedentary'nin `Profile`'ı tarafından JFR yürütme örneklerinden üretilir: profil penceresi boyunca
++       `#total` örnek alındı ve `#frames`, örnek sayısına göre azalan sırada, öz süreye göre
++       en sıcak metotlardır. Bir ana makine bunları pakete göre renklendirilmiş bir histogram olarak
++       görüntüler.
+
+@ 0 9 0 19acf2a016fc86dd1e97f77ddb8c893d
++       `Selection.parse(terms)` bir ana makinenin `Suite#invoke`'a geçirdiği terimleri okur. Kimlik
++       terimleri — altı onaltılık basamaklı karma değerleri, takma adlar ve ad glob'ları — birbirleriyle birleşir;
++       `kind:test|bench|stress|profile` terimleri, `tag:a,b` terimleri (listelenen etiketlerin herhangi biri; ikinci bir
++       `tag:` terimi kesişir) ve eksen kısıtları (`parser=jacinta`, `N<32`, `N>=4`,
++       `N=4..64`, `N=4..`, `N=..64`) bu birleşimle kesişir; `not:<term>` terimleri ise
++       en son çıkarılır ve her biri teriminin kabul edeceği her şeyi kaldırır. Tanınmayan bir terim bir
++       ad glob'udur. Glob'lar kaleidoscope'un kurallarını izler: `*`, bir yolun `/` ile birleştirilmiş
++       tek bir halkası içinde eşleşir, bu yüzden bir takımı kapsamak `jacinta/**` ya da `**/parseJson`'daki gibi `**` gerektirir;
++       bir takımın kimliği de (`-` içerebilir) eşleşir. Boş bir seçim her şeyi kabul eder.
+
+@ 0 11 0 03128c0b999cc3a01f93c5300069f470
++       `Report` biriktiricisinin alt düzey karşılığı: bir çalıştırmanın kaydettiği her veri, ayrıca
++       `Suite#invoke`'un kurduğu hedef aracılığıyla bu olaylardan biri olarak çıkar ve bir ana makine
++       (fume ya da `Suite.run`) bunları bir terminal görüntüsü, HTML ya da başka herhangi bir şey olarak görüntüler.
++       Olaylar zengindir ama **aktarıma uygundur**: her yük; skaler değerlerden,
++       `Optional`'lardan, `List`'lerden ve `Map[Text, Text]`'ten oluşan düz bir case class'tır, bu yüzden enum'un tamamı bir BinTEL şeması
++       ve kodeki elle yazılmış örnekler olmadan türetir ve `Streamer` onu bir
++       sınıf yükleyici sınırının ötesine taşır. Özyinelemeli yapılar yapısal olarak düzleştirilir: bir yığın izi
++       sırasıyla neden zinciri olur (`Trace`), bir `Juxtaposition` derinlik dizinli
++       satırlar olur (`CompareRow`) ve bir görüntüleyici ağacı bunlardan yeniden kurar; bir metrik defteri ise
++       etiketli değerlerin bir listesi olur (`MetricValue`). Bir `Message` bu sınırda `Text` olarak
++       görüntülenir.

@@ -1,0 +1,126 @@
+jiku 2 language
+
+@ 0 4 0 0c92507de9aed5d90ee106cb82566dec
++       Bir fontun tablolarına `#tables` üzerinden ulaşılır; bu, `Sfnt.Table.Tag`'den tablonun
++       `TableOffset`'ine bir `Map`'tir; kütüphanenin adlandırmadığı etiketler bundan çıkarılır. `Sfnt.assemble` bunun
++       tersidir: bir tablo kümesini bir font dosyası olarak serileştirir; `Truetype#subset` sonucunu
++       bu şekilde yazar.
+
+@ 0 13 0 1650c32a890ec4af15fb6873adb25c62
++           `Stat`, `Svg`, `Vdmx`, `Vorg` ve `Vvar`. Companion nesnesi bir durumu metninden çıkarır
++           (`Sfnt.Table.Otf(t"OS/2")`); `OS/2` ve `CFF ` dosyada yazıldıkları gibi yazılır.
++       entry .extract   dört karakterlik bir metnin `Otf` etiketi ya da `Unset`
++   entry .assemble   etiketli tabloları sağlama toplamlarıyla eksiksiz bir sfnt dosyası olarak serileştirir
++       `Sfnt.assemble(version, tables)` dört baytlık sürümü (bir fontun ilk dört baytı:
++       TrueType için `0x00010000`) ve `(tag, bytes)` çiftlerinden oluşan bir liste alır; başlığı,
++       biçimin gerektirdiği arama alanlarıyla etikete göre sıralanmış bir dizini ve
++       dört bayta hizalanmış, sıfırla doldurulmuş tabloları yazar. Her dizin girdisi tablosunun
++       sağlama toplamını taşır; aralarında bir `head` tablosu varsa, onun sağlama toplamı düzeltmesi
++       tüm dosyanın toplamı biçimin sabitine eşit olacak şekilde ayarlanır. `head` tablosu
++       düzeltmesi sıfırlanmış olarak verilmelidir. `Truetype#subset` sonucunu bu şekilde oluşturur.
++   entry #data   font dosyasının baytları
++   entry #TableOffset   bir dizin girdisi: bir tablonun etiketi, sağlama toplamı, ofseti ve uzunluğu
+
+@ 0 35 0 0d7121c47a1ae3971e23617ee33a90eb
++   entry #leftSideBearing   bir karakterin fontun tasarım birimleriyle sol yan boşluğu
++       Karakterin glifinin `hmtx`'teki yan boşluğu; ölçü sayısının ötesindeki glifler için
++       kendi dizisinde devam eder. Gerekli bir tablo eksikse `Font.Error` bildirir.
++   entry #head   `head` tablosu: em başına birim, sınırlayıcı kutu, oluşturma tarihleri ve `loca` biçimi
++       Bir `HeadTable` olarak açılır; `Font.Error` bildirir: tablo yoksa `MissingTable` ile,
++       tablonun denetim sabiti biçimin `0x5f0f3cf5` değeri değilse `MagicNumber` ile.
++   entry #cmap   `cmap` tablosu: karakterden glife eşlemeler
++       Bir `CmapTable` olarak; `best` alt tablosu Unicode tercihine göre seçilir, `glyph`'i ise
++       bir karakteri çözümler. Yoksa `MissingTable` ile `Font.Error` bildirir.
++   entry #hhea   `hhea` tablosu: yükseliş, iniş, satır aralığı ve ölçü sayısı
++       Bir `HheaTable` olarak açılır; yoksa `MissingTable` ile `Font.Error` bildirir.
++   entry #hmtx   `hmtx` tablosu: gliflere göre ilerleme genişlikleri ve sol yan boşluklar
++       `hhea.numberOfHMetrics` ile boyutlandırılmış bir `HmtxTable` olarak; tablolardan biri yoksa `Font.Error`
++       bildirir.
++   entry #maxp   `maxp` tablosu: glif sayısı
++       Bir `MaxpTable` olarak; yoksa `MissingTable` ile `Font.Error` bildirir.
++   entry #post   `post` tablosu: italik açısı, alt çizgi ölçüleri ve fontun tek aralıklı olup olmadığı
++       Bir `PostTable` olarak; yoksa `MissingTable` ile `Font.Error` bildirir.
++   entry #os2   `OS/2` tablosu: ağırlık ve genişlik sınıfları, tipografik ölçüler, gömme hakları
++       Bir `Os2Table` olarak; yoksa `MissingTable` ile `Font.Error` bildirir.
++   entry #name   `name` tablosu: fontun `Sfnt.NameId`'ye göre yerelleştirilmiş adları
++       Bir `NameTable` olarak; yoksa `MissingTable` ile `Font.Error` bildirir.
++   entry #fontName   fontun PostScript adı ya da `Unset`
++       `name(Sfnt.NameId.PostScriptName)`; her `Font.Error` yutulur: PDF ve PostScript belgelerinin
++       bir fonta başvurduğu ad. Bunu kaydetmeyen bir font için `Unset`'tir; hiç
++       `name` tablosu olmayan bir font için de.
++   entry #familyName   fontun aile adı ya da `Unset`
++       `name(Sfnt.NameId.Family)`; her `Font.Error` yutulur.
++   entry #fvar   değişken bir fontun `fvar` tablosu ya da statik bir font için `Unset`
++       Değişken bir yazı tipinin ana hatlarının hareket ettiği eksenler, her biri aralığıyla. `Font.Coverage.of`
++       tablo mevcutsa ağırlık ve genişlik aralıklarını buradan okur.
++   entry #features   fontun uyguladığı yerleşim özellikleri, etikete göre, `GSUB` ve `GPOS`'tan
++       İki yerleşim tablosunun özellik listeleri, yinelenenleri ayıklanmış `Face.Feature`'lar olarak. İki
++       iki tabloya da sahip olmayan bir yazı tipi hiçbirini uygulamaz. `Font.Coverage.of` bunları kaydeder; bu nedenle
++       bu yüzden fontta bulunmayan bir özelliği etkinleştiren bir yüz reddedilir.
+
+@ 0 20 0 0e944d5ec2eec0541e55ab3a7ccba2d1
++     entry #offset   tablonun dosya içindeki ofseti
++     entry #version   tablonun sürümü; daha sonraki hangi alanların bulunduğunu belirler
++     entry #weightClass   1–1000 ölçeğinde ağırlık; `Weight(weightClass)` karşılık gelen `Weight`'tir
++     entry #widthClass   genişlik sınıfı, 1 ile 9 arası; `Stretch.widthClass` onu adlandırır
++     entry #fsType   gömme hakları bitleri
++     entry #familyClass   IBM font sınıfı ve alt sınıfı
++     entry #selection   `fsSelection` bitleri: italik, alt çizgi, negatif, anahatlı, üstü çizili, kalın, …
++     entry #typoAscender   tipografik yükseliş
++     entry #typoDescender   tipografik iniş
++     entry #typoLineGap   tipografik satır aralığı
++     entry #winAscent   Windows yükselişi: kırpma bölgesinin üstü
++     entry #winDescent   Windows inişi: kırpma bölgesinin altı
++     entry #xHeight   x yüksekliği, tablonun 2. sürümünden itibaren; öncesinde `Unset`
++     entry #capHeight   büyük harf yüksekliği, tablonun 2. sürümünden itibaren; öncesinde `Unset`
++     entry #embeddable   fontun bir belgeye gömülüp gömülemeyeceği
++         Kurulabilir gömme 0'dır ve kısıtlama bitlerinden yalnızca `0x0002` gömmeyi tamamen
++         yasaklar; bu yüzden önizleme-ve-yazdırma ve düzenlenebilir fontlar gömülebilir sayılır.
++     entry #italic   seçim bitlerinin yüzü italik ya da eğik olarak işaretleyip işaretlemediği
++         `fsSelection`'ın 0. biti italik bir yüzü, 9. biti eğik bir yüzü işaretler; ikisi de yaslanır.
++   entry #NameTable   adlandırma tablosu: aile ve PostScript adları gibi yerelleştirilmiş, platforma özgü dizeler
+
+@ 0 30 0 10bd53b315d267e21e0736dd7b8aa133
++           Alt tablonun `format`'ı ilk kullanımda bir kez, aramayı `glyph`'i yapan bir `Format`'a
++           ayrıştırılır; ayrıştırma bir muteks altında belleklenir, böylece eşzamanlı okumalar onu paylaşır.
++       entry #platformId   alt tablonun platformu
++       entry #encodingId   alt tablonun kodlaması
++       entry #offset   alt tablonun dosya içindeki ofseti
++       entry #formatId   alt tablonun hemen okunan biçim numarası
++       entry #format   ayrıştırılmış alt tablo; okunmayan bir biçim için `UnknownFormat` ile `Font.Error` bildirir
++       entry #Segment   bir biçim-4 bölümü: deltası ve aralık ofsetiyle bir karakter aralığı
++         entry #start   bölümün ilk karakteri
++         entry #end   bölümün son karakteri
++         entry #delta   aralık ofseti sıfır olduğunda glifini vermek için karaktere eklenir
++         entry #rangeOffset   bölüm glif kimliği dizisi üzerinden dolaylı erişim yaptığında sıfırdan farklıdır
++       entry #Format   ayrıştırılmış her alt tablonun yapabildiği: bir karakteri bu fontun bir glifine eşlemek
++         entry #glyph   bir karakterin glifi ya da eşlenmemişse 0 numaralı glif
++       entry #Format0   yalnızca ilk 256 karakter kodu için bayt dizinli bir glif kimliği dizisi
++         entry #start   dizinin ofseti
++         entry #glyph   256'nın altındaki bir karakterin glifi, aksi hâlde 0 numaralı glif
++       entry #Format4   Temel Çok Dilli Düzlem üzerinde, delta ya da dolaylı erişimle bölümlenmiş aralıklar
++         entry #idRangeOffsetsStart   dolaylı erişimlerin göreli olduğu aralık ofseti dizisinin ofseti
++         entry #segments   son karakterlerine göre sıralanmış bölümler
++         entry #glyph   bir karakterin glifi: önce bölüm bulunur, sonra delta ile ya da glif kimliği dizisi üzerinden
++       entry #Format6   bitişik bir karakter kodu aralığı için yoğun bir glif kimliği dizisi
++         entry #first   dizinin ilk karakter kodu
++         entry #count   dizideki kod sayısı
++         entry #start   glif kimliği dizisinin ofseti
++         entry #glyph   dizi içindeki bir karakterin glifi, aksi hâlde 0 numaralı glif
++       entry #Format12   tüm Unicode'u kapsayan, ikili aramayla taranan ardışık eşleme grupları
++         entry #groupCount   grup sayısı
++         entry #start   grup dizisinin ofseti
++         entry #glyph   gruplar üzerinde ikili aramayla bir karakterin glifi
+
+@ 0 4 0 02b6fede37f4de701e90c2f28720ff75
++       Her işleyici kendi ortamını companion nesnesi olan bir trait olarak bildirir ve companion nesnesi,
++       o ortamın her zaman karşılayabildiği tedariklerin örtük kapsamda bulunduğu yerdir: cataclysm'in
++       `object Web`'i CSS genel ailelerini, facsimile'in `object Print`'i ise PDF'in
++       standart on dört fontunu barındırır. Bir test ya da kendine ait bir işleyici bir ortamı tek satırda bildirir:
+
+@ 0 5 0 0a50e9ef2b02585b1fd58229342d76d9
++       Bir tedarik `Locative`'dir: bir sınıf yolu kaynağından (`Typesettable.embedded
++       (cp"/fonts/Inter.ttf")`) oluşturulduğunda yolu `Locus`'u olarak tutar ve ondan oluşturulan bir `Font`,
++       kod derlenirken dosyaya karşı denetlenir. Bu durumda türün tamamı adlandırılmış bir
++       given'da parantez içine alınır, çünkü değişmez bir tür içeren bir infix zinciri given'ın
++       türünde başka türlü kabul edilmez:

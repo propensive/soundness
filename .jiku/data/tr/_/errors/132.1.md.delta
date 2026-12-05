@@ -1,0 +1,47 @@
+jiku 2 language
+
+% 0 1 0 153de41bd09c25380541ca71f38329fb
+
+@ 0 3 0 0c8b9690abaf8f6f1b9ee08f139b6ecd
++ Yossarian bir PTY akışında işleyemediği bir ANSI kaçış koduyla
++ karşılaştığında bildirilir. Her varyant, hatalı biçimlendirilmiş kaçışın
++ belirli türünü tanımlar.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Neden
+
+@ 0 3 0 058914b76fd4fad60012d9c9f198bd94
++ Yossarian bir PTY akışını işlerken terminal kaçış dizilerini çözer.
++ Bir dizi hatalı biçimlendirilmişse ya da desteklenen aralığın dışındaki bir
++ parametreye başvuruyorsa, ayrıştırma bu hatayla durur. İleti şudur:
+
+% 0 1 0 13d9f3c468a4875a01f899a4ad42da3f
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Varyantlar
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+% 0 1 0 133607202c453f4d07e389cb8783100f
+
+@ 0 12 0 0840eaf98237526e19ebc2bce8e2150a
++ column  Gerekçe
++ column  Anlam
++ column  İleti
++ column  Çözüm
++ row  `↯/s.132.1.1`  `BadSgrParameters`  Bir SGR (Select Graphic Rendition) parametre dizisi geçerli değil.  `[↯/s.132.1.1] an ANSI escape code could not be handled because [38;9 is not a valid SGR parameter sequence`  Kaçış dizisini üreten kaynağı denetleyin: SGR parametreleri, belgelenmiş aralıklardaki noktalı virgülle ayrılmış tamsayılardır.
++ row  `↯/s.132.1.2`  `BadCsiParameter`  Bir CSI komutu kabul ettiği değerlerin dışında bir parametre aldı.  `[↯/s.132.1.2] an ANSI escape code could not be handled because 99 is not a valid CSI parameter for the H command`  Parametreyi o komut için izin verilen aralıkla sınırlayın.
++ row  `↯/s.132.1.3`  `NonintegerSgrParameter`  Sayı olması gereken bir SGR parametresi sayısal değildi.  `[↯/s.132.1.3] an ANSI escape code could not be handled because abc is not a numerical SGR parameter`  SGR dizilerinde `;` ayırıcıları arasına yalnızca rakamlardan oluşan parametreler yazın.
++ row  `↯/s.132.1.4`  `BadColor`  256 renkli ya da palet parametresi geçerli aralığın dışında bir renk dizinine başvurdu.  `[↯/s.132.1.4] an ANSI escape code could not be handled because 300 is not a valid color number`  0 ile 255 arasında (temel palet için 0 ile 15 arasında) bir renk dizini kullanın.
++ row  `↯/s.132.1.5`  `BadOscParameter`  Bir OSC (Operating System Command) tanınmayan bir parametre kullandı.  `[↯/s.132.1.5] an ANSI escape code could not be handled because 999 is not a recognized OSC parameter`  Belgelenmiş kümeden bir OSC parametresi kullanın.
++ row  `↯/s.132.1.6`  `BadCsiCommand`  Bir CSI dizisinin sonlandırıcı karakteri, verilen parametreler için tanınan bir CSI komutu değil.  `[↯/s.132.1.6] an ANSI escape code could not be handled because Z (with parameter 1) is not a valid CSI command`  İlgili parametre kümesi için belgelenmiş bir CSI son baytı kullanın.
++ row  `↯/s.132.1.7`  `BadCsiEscape`  Bir CSI dizisinin içinde, orada izin verilmeyen bir karakter göründü.  `[↯/s.132.1.7] an ANSI escape code could not be handled because @ is not valid in a CSI escape sequence`  CSI dizileri yalnızca belgelenmiş ara ve parametre baytlarına izin verir; üreten kaynağı gözden geçirin.
++ row  `↯/s.132.1.8`  `BadFeEscape`  `ESC` karakterinden sonra gelen karakter geçerli bir Fe (C1) kaçışı değil.  `[↯/s.132.1.8] an ANSI escape code could not be handled because Q is not a valid Fe escape`  `ESC` karakterinden sonra belgelenmiş bir C1 başlatıcısı (`[`, `]`, `P` vb.) kullanın.
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Ayrıca bakınız
+
+@ 0 1 0 0e13a7f6aae749ab160e79bdf2b666bc
++ - Kaynak: `lib/yossarian/src/core/yossarian.Pty.scala`

@@ -1,0 +1,66 @@
+jiku 2 language
+
+% 0 1 0 0292e2dfdcb7403215d50f7937088a37
+
+@ 0 1 0 18ea679750e0b63e1ac591e5ad022f4d
++ Bir MCP (Model Context Protocol) işlemi başarısız olduğunda bildirilir.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Neden
+
+@ 0 4 0 16d7149e7752d62a008e0b27beb0a762
++ Synesthesia'nın MCP çalışma zamanı gelen istekleri kullanıcı tanımlı
++ araçlara, istemlere ve kaynaklara dağıtır. Dağıtım ya da parametre
++ bağlama başarısız olduğunda bu hata bildirilir. Yapıcı
++ bir `reason: Reason` alır; oluşturulan ileti şudur: `the MCP
+
+% 0 1 0 0a337e3286fa960d1c4fa365be454124
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Varyantlar
+
+% 0 1 0 0d261b202fafd66c1819ac48206e009b
+
+@ 0 2 0 003f897fd98523f313caf2ca9eacbe13
++ İstekteki metot adı kayıtlı hiçbir araç ya da istemle
++ eşleşmedi; bu, üretilen dağıtıcıdaki joker geri dönüş durumudur.
+
+@ 0 1 0 15f7d839cef425ef1c8e7003f24eaf0d
++ **Örnek.** `[↯/s.124.1.1] the MCP operation failed because the method name does not match any registered tool or prompt`
+
+@ 0 2 0 018dac47dae614dc033a43f70abc6059
++ **Çözüm.** Metot adının sunucu arabiriminde bildirilen bir adla eşleştiğini
++ doğrulayın; yazım hatalarını ya da büyük/küçük harf uyuşmazlığını denetleyin.
+
+% 0 1 0 151173fdde9da43e049d114e7aabc530
+
+@ 0 2 0 14ec6ac1062967510b093ca9194d005e
++ Bir kaynak isteğindeki URI, sunucu arabiriminin bildirdiği URI
++ örüntülerinin hiçbiriyle eşleşmedi.
+
+@ 0 1 0 166c122f7dc9293513cddfa9e59ca3f7
++ **Örnek.** `[↯/s.124.1.2] the MCP operation failed because the URI does not match any registered resource`
+
+@ 0 2 0 0cd6bb8ca21cccda17d3400908bf2c95
++ **Çözüm.** URI'nin arabirimde `@resource(...)` ile bildirilen
++ örüntülerden biriyle eşleştiğini doğrulayın.
+
+% 0 1 0 1bd74ee9c69bbb43112ca4b13c8f1102
+
+@ 0 2 0 15d16cc4c9e48dd1183fb6b5561887d8
++ Bir araç metodu için gerekli bir parametre, isteğin girdi
++ eşlemesinde yoktu.
+
+@ 0 1 0 17fb25ff8d0cc2130e2550f8ca2c32cc
++ **Örnek.** `[↯/s.124.1.3] the MCP operation failed because a required parameter was not present in the input`
+
+@ 0 3 0 17cfd0b3841963e91476d5137830770b
++ **Çözüm.** Gerekli tüm parametreleri JSON-RPC argüman nesnesinde
++ gönderin ya da parametreyi sunucu arabiriminde isteğe bağlı olarak
++ işaretleyin.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Ayrıca bakınız
+
+@ 0 1 0 19d4132abcd44a2619fb7809055aa7ca
++ - Kaynak: `lib/synesthesia/src/core/synesthesia.Mcp.scala`

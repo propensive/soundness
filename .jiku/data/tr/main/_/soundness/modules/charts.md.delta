@@ -1,0 +1,31 @@
+jiku 2 language
+
+@ 0 19 0 1893272b162883e005ff84384125cd1e
++ column  Çizdiği
++ column  Tanımlandığı yer
++ row  `fontStyle`, `lettering`  metnin boyutu ve rengi; her metin parçası  `Chart.Style`
++ row  `backdrop`  grafiğin arkasındaki tuval  `Chart.Style`
++ row  `swatch`, `legendLabel`  bir gösterge girdisi  `Chart.Style`
++ row  `leader`  taşınmış bir etiketten noktasına geri uzanan çizgi  `Chart.Style`
++ row  `axisLine`  her eksenin çizgisi  `Chart.Cartesian`
++ row  `axisBreak`  doğrusal bir eksen sıfırdan uzakta başladığında bir kırılma işareti  `Chart.Cartesian`
++ row  `arrowhead`  bir eksenin ucu  `Chart.Cartesian`
++ row  `tick`, `gridLine`  bir derece ve ızgara çizgisi  `Chart.Cartesian`
++ row  `tickLabel`  bir çentiğin etiketi, nerede durduğu ve döndürülüp döndürülmediği  `Chart.Cartesian`
++ row  `axisTitle`  bir eksenin başlığı  `Chart.Cartesian`
++ row  `marker`, `errorBar`  bir nokta ve aralığı  `Chart.Cartesian`
++ row  `pointLabel`  bir `Noted` noktanın notu  `Chart.Cartesian`
++ row  `bar`  bir çubuk  `Bars.Style`
++ row  `line`, `band`  bir seri çizgisi ve bir tahminin bandı  `Lines.Style`
++ row  `box`, `whisker`, `median`  bir kutu grafiğinin parçaları  `Boxes.Style`
++ row  `wedge`, `wedgeLabel`  bir dilim ve yüzdesi  `Pie.Style`
++ row  `shade`, `sector`, `remainder`  bir sektörün rengi ve iki parçası  `Annulus.Style`
+
+@ 0 7 0 1362cab9570e671902ecd53fca95c90f
++ row  `backdrop`  paletin arka plan rengindeki tuval  her grafik
++ row  `grid`  ızgara çizgileri  kartezyen grafikler
++ row  `abscissa`, `ordinate`  her eksen, dereceleri ve başlığı  kartezyen grafikler
++ row  `legend`  gösterge  göstergesi olan grafikler
++ row  `series-0`, `series-1`, …  her seri  kartezyen grafikler
++ row  `wedges`  her dilim ve etiketi  `Pie`
++ row  `rank-0`, `rank-1`, …  her bant  `Annulus`

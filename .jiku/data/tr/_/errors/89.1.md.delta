@@ -1,0 +1,49 @@
+jiku 2 language
+
+% 0 1 0 00d86367a96ef12003dfc89c82494938
+
+@ 0 2 0 17d1045161d1c26a031bb1df94400dae
++ Phoenicia bir yazı tipi dosyasını okuyamadığında ya da bir yüz, onu ayarlayamayan bir tedarikten
++ istendiğinde bildirilir.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Neden
+
+@ 0 6 0 037e9c87e496846000947f2a0b2c506c
++ Phoenicia yazı tipi dosyalarını (genellikle TrueType/OpenType) ayrıştırır ve dosyada
++ gerekli tablolar eksik olduğunda, bilinmeyen bir biçim kullanıldığında ya da sihirli sayı
++ denetimi başarısız olduğunda bu hatayı bildirir. Ayrıca bir `Font`, yazı tipinin `Typesettable`
++ tedarikinin kapsamadığı bir `Face`'ten — bir ağırlık, eğim, genişlik, varyasyon ya da özellikten — oluşturulduğunda da
++ bildirir; böylece belge, sentezlenmiş ya da yerine başkası konmuş bir
++ işlemeyle devam etmez. İleti `the font could not be used because $reason` biçimindedir.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Varyantlar
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+% 0 1 0 133607202c453f4d07e389cb8783100f
+
+@ 0 14 0 1274cf3835a77a58019fb59e94281168
++ column  Gerekçe
++ column  Anlam
++ column  İleti
++ column  Çözüm
++ row  `↯/s.89.1.1`  `MissingTable`  `tag` ile tanımlanan gerekli bir tablo yazı tipi dosyasında bulunamadı.  `[↯/s.89.1.1] the font could not be used because the table cmap was not found`  Gerekli tabloları içeren bir yazı tipi kullanın; birçok yazı tipi alt kümeleme aracı zorunlu tabloları silebilir.
++ row  `↯/s.89.1.2`  `UnknownFormat`  Bir tablo bulundu, ancak içeriği Phoenicia'nın okumayı bildiği biçimin hiçbir sürümüyle eşleşmiyor.  `[↯/s.89.1.2] the font could not be used because the table contains data in an unknown format`  OpenType/TrueType belirtiminin desteklenen bir sürümüne uyan bir yazı tipi kullanın.
++ row  `↯/s.89.1.3`  `MagicNumber`  Yazı tipinin baştaki baytları beklenen sihirli sayıyla eşleşmedi; bu, dosyanın Phoenicia'nın tanıdığı bir yazı tipi olmadığını gösterir.  `[↯/s.89.1.3] the font could not be used because the font did not contain expected check data`  Dosyanın bozuk olmayan bir TrueType ya da OpenType yazı tipi olduğunu doğrulayın; dosyanın ikili kipte açıldığını denetleyin.
++ row  `↯/s.89.1.4`  `MissingEncoding`  Yazı tipi, bu okuyucunun kullanabileceği hiçbir karakter-glif eşlemesi bildirmiyor.  `[↯/s.89.1.4] the font contains no usable character encoding`  Unicode `cmap` alt tablosu olan bir yazı tipi kullanın. Yalnızca eski bir Macintosh ya da sembol kodlaması taşıyan bir yazı tipi karakterleri gliflere eşleyemez.
++ row  `↯/s.89.1.5`  `UncoveredWeight`  Tedarik, istenen ağırlıkta hiçbir yüz sunmuyor.  `[↯/s.89.1.5] the font could not be used because Inter is not provided at weight 700`  O ağırlıkta bir dosya (ya da `wght` ekseni o ağırlığı kapsayan değişken bir yazı tipi) gömün, ağırlığı bağlantılı bir tedarikin kapsamında bildirin ya da tedarikin sahip olduğu bir ağırlık isteyin.
++ row  `↯/s.89.1.6`  `UncoveredSlant`  Tedarikin italik (ya da dik) bir yüzü yok.  `[↯/s.89.1.6] the font could not be used because Inter is not provided in an italic face`  İtalik dosyayı tedarike ekleyin ya da yüzü dik ayarlayın.
++ row  `↯/s.89.1.7`  `UncoveredStretch`  Tedarik, istenen genişlikte hiçbir yüz sunmuyor.  `[↯/s.89.1.7] the font could not be used because Inter is not provided at a stretch of 75.0%`  Daraltılmış ya da genişletilmiş bir dosya ekleyin ya da normal genişliği kullanın.
++ row  `↯/s.89.1.8`  `UnknownAxis`  Yüz, yazı tipinde olmayan bir ekseni değiştiriyor.  `[↯/s.89.1.8] the font could not be used because Inter has no variation axis opsz`  Tanımladığı eksenler için yazı tipinin `fvar` tablosuna bakın; `Sfnt.fvar` bunları listeler.
++ row  `↯/s.89.1.9`  `AxisOutOfRange`  Yüz, bir ekseni yazı tipinin kabul ettiği aralığın dışında bir değere ayarlıyor.  `[↯/s.89.1.9] the font could not be used because Inter does not admit 950.0 on its wght axis`  Değeri eksenin en küçük ve en büyük değerleri arasında tutun.
++ row  `↯/s.89.1.10`  `MissingFeature`  Yüz, yazı tipinin `GSUB` ve `GPOS` tablolarının gerçeklemediği bir yerleşim özelliğini etkinleştiriyor.  `[↯/s.89.1.10] the font could not be used because Inter does not implement the layout feature onum`  Özelliği gerçekleyen bir yazı tipi kullanın ya da ayarı kaldırın; `Sfnt.features` bir dosyanın neleri gerçeklediğini listeler.
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Ayrıca bakınız
+
+@ 0 1 0 0e86a3df8efdcb251ec31daa5feda606
++ - Kaynak: `lib/phoenicia/src/core/phoenicia.Font.scala`

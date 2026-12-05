@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 11 0 0c83256864d6007608930cde3dbce802
++ column  Gerekçe
++ column  Anlam
++ column  İleti
++ column  Çözüm
++ row  `↯/s.128.3.1`  `NotSchema`  Belge öğesi, XML Schema ad alanındaki `schema` değil.  `↯/s.128.3.1 the XML Schema could not be read because the document element is root, not an XML Schema`  Şema belgesinin kendisini, `xs:`, `xsd:` ya da varsayılan öneki `http://www.w3.org/2001/XMLSchema` adresine bağlanmış olarak verin.
++ row  `↯/s.128.3.2`  `Unexpected`  Bir öğe, şema dilbilgisinin izin vermediği bir yerde görünüyor.  `↯/s.128.3.2 the XML Schema could not be read because {http://www.w3.org/2001/XMLSchema}oops may not appear in schema`  Şemayı düzeltin ya da yapı modelin henüz okumadığı bir yapıysa bildirin.
++ row  `↯/s.128.3.3`  `MissingAttribute`  Bir bildirimde, sahip olması gereken bir öznitelik eksik; örneğin genel bir öğenin `name` özniteliği.  `↯/s.128.3.3 the XML Schema could not be read because the element has no name attribute`  Özniteliği ekleyin.
++ row  `↯/s.128.3.4`  `BadOccurs`  Bir `minOccurs` ya da `maxOccurs` ne bir sayı ne de `unbounded`.  `↯/s.128.3.4 the XML Schema could not be read because lots is not a valid number of occurrences`  Negatif olmayan bir tamsayı ya da `maxOccurs` için `unbounded` kullanın.
++ row  `↯/s.128.3.5`  `UnknownPrefix`  Bir `type`, `ref`, `base`, `itemType`, `memberTypes` ya da `substitutionGroup`, belgenin bağlamadığı bir önek kullanıyor.  `↯/s.128.3.5 the XML Schema could not be read because the prefix zz is not bound to a namespace`  Öneki şema öğesinde ya da bir atasında `xmlns:zz="…"` ile bildirin.
++ row  `↯/s.128.3.6`  `BadFacet`  Bir kısıtlamanın (facet) değeri, o kısıtlamanın aldığı türden değil; örneğin sayısal olmayan bir `length`.  `↯/s.128.3.6 the XML Schema could not be read because many is not a valid value for the maxLength facet`  Kısıtlamaya doğru türden bir değer verin.
++ row  `↯/s.128.3.7`  `Duplicate`  Genel bir öğe, tür, öznitelik ya da grup aynı adla iki kez bildirilmiş.  `↯/s.128.3.7 the XML Schema could not be read because the element a is declared more than once`  Bildirimlerden birini kaldırın ya da yeniden adlandırın.

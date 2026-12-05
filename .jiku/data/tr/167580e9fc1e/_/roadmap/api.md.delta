@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 2 0 066aaeb51b24ab230523fd39492a5681
++ Yüzey zaten ölçülmüştür: `etc/api-reduction-candidates.md`, paketin dışa aktardığı her
++ tanımlayıcının envanterini çıkarır (paket `soundness`'tır) ve azaltma adaylarını sınıflandırır:
+
+@ 0 3 0 17e26bb135f0896e0d3cd0368f332847
++ Tamamlanma koşulu: `etc/api-nesting-proposal.md` içindeki yeniden adlandırma tablosu (C1
++ bölümünün yerini almıştır) tamamen uygulanmıştır ve envanterin "Remaining names by prefix family" bölümü
++ "Reviewed items which should not be moved" dışında hiçbir ad listelemez.
+
+@ 0 2 0 13bb210f1e21a6561a82bf562dce0f6a
++ Tamamlanma koşulu: envanterin C2 bölümü boştur. (C3 ve C3b'nin yerini
++ `etc/api-nesting-proposal.md` aldı ve onunla birlikte kapatıldılar.)
+
+@ 0 4 0 07f55ed7fa1d73e7092eee115a72ffa6
++ `doc/work/standards/naming.md` ve `doc/work/standards/given-naming.md` içindeki adlandırma standartları
++ bir uygunluk taramasına kavuşur; böylece tutarsızlığa geri kayma, gözden geçirmede değil, mekanik olarak
++ yakalanır. `make build` tarafından çalıştırılan `etc/check-given-uniqueness.py` given adlandırma yarısını kapsar;
++ `naming.md` dosyasını hiçbir şey denetlemez, ancak flare'in `S1.1` kuralı onun tek `unsafe…` maddesini zorunlu kılar.
+
+% 0 1 0 1d3fa0088fed0fe510c1edd92a8d31f0
+
+@ 0 5 0 132121a5579d6de90996f0565b4058f9
++ api-1, öneki bağlamını yineleyen bir adı iç içe yerleştirir. Bu madde ise çıkarılacak bir önekin
++ olmadığı durumu kapsar: çıplak yazımı, tek bir kütüphanenin kavramını adlandırırken genel bir kavramı
++ iddia eden tek bir sözcük. ultimatum'un yerleşim ağacı *asıl* `Frame` değildir. Her aday,
++ `etc/api-nesting-proposal.md` içindeki R8 kuralına göre tek tek değerlendirilir. Kolaylık, bir adı
++ yalnızca kütüphanenin ana türü ya da gerçekten genel bir kavram olduğunda üst düzeyde tutar.
+
+@ 0 4 0 153039203ba264620a4145959946ed5e
++ Tamamlanma koşulu: hiçbir ad birden fazla kütüphane tarafından `package soundness` içine dışa aktarılmıyor, hiçbir
++ `@unexported` yalnızca bir çakışmadan kaçmak için var olmuyor ve
++ `etc/api-nesting-proposal.md` içindeki R8 tablolarının her satırı ya uygulanmış ya da "Reviewed and kept
++ listesine taşınmıştır.

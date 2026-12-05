@@ -1,0 +1,79 @@
+jiku 2 language
+
+@ 0 37 0 04e9a53b2135f254002f4eff76432d69
++     - **Adlar.** `bind` monadik bind işlemidir; `flatMap` aynı işlemdir ve yalnızca
++       `for` kavramalarının ona dönüştürülmesi nedeniyle vardır. `each` (rudiments'ta) döngüdür, `foreach`
++       aynı dönüştürme nedeniyle vardır. `fold` standart kütüphanenin `foldLeft`'i, `trace` onun
++       `scanLeft`'i, `sweep` onun `collect`'i, `group` onun `groupBy`'ı, `batched` onun `grouped`'ı,
++       `excerpt` onun `slice`'ı, `deduplicate` onun `distinctBy`'ı, `has` onun `contains`'i, `flat` onun
++       `flatten`'ı, `keep`/`skip` (rudiments) onun `take`/`drop`'u, `order` onun `sortBy`'ı ve
++       `except` onun `diff`'idir. `filterNot` yoktur: `filter(!predicate(_))` olarak yazılır.
++     - **Değere ve yükleme göre aşırı yüklemeler.** Bir metot karşılaştırılacak bir değer ya da
++       uygulanacak bir yüklem alabiliyorsa, eleman türü izin verdiği her yerde ikisi de tek bir ad
++       altında sunulur. `count` ve `where` istisnadır: yola bağımlı bir eleman
++       türüyle değer alan bir aşırı yükleme her lambda ile belirsiz olurdu; bu yüzden tek bir elemanı saymanın
++       deyimi `count(_ == value)`'dur.
++     - **Maliyet gizlenmez, kabul edilir.** Maliyeti adının düşündürdüğünden kötü olan
++       işlemler — bir `List` üzerinde `size` ve `last`, bir `Chain` üzerinde `size`, bir `List` üzerinde
++       konuma göre `at` — denominative'in `dysasymptotics` paketinden adlandırılmış bir given'ın ardına
++       kapatılmıştır (`import dysasymptotics.linearSize`, `linearAccess`, `unboundedSize`); bu given, maliyeti kabul eden
++       dosyada ya da blokta *adıyla* içe aktarılır. `nil` (boşluk) her yerde O(1)'dir
++       ve asla kapatılmaz. Bir kapıdan `.stdlib` ile kaçmayın: maliyetin doğru olduğu yerde onu açın.
++     - **Dönüşüm** `xs.to[List]`, `xs.to[Set]`, `pairs.to[Map]`, `chars.to[Text]`,
++       `xs.to[Array]` biçimindedir (rudiments'ın `Convertible` üzerindeki `to`'su): şekli bir tür olarak
++       adlandıran *köşeli parantez* biçimi. Standart kütüphanenin parantezli `xs.to(List)` biçimi yalnızca
++       kendilerine ait bir `to` üyesi olan stdlib alıcılarında yaşar. (Daha önceki `transmute[T]`
++       geçici bir ad altında bu işlemdi; artık `to[T]`'dir.)
++     - **Sıralama algoritmasını adlandırır.** `sort` ve `order` (rudiments), kapsamda
++       `sortingAlgorithms`'den biri adıyla içe aktarılarak seçilen bir `SortAlgorithm` given'ı gerektirir — varsayılan
++       yoktur ve iki içe aktarma bir belirsizliktir — ayrıca eleman ya da anahtar için bir `Comparable` gerekir.
++     - **Standart kütüphane bir sınırdır.** Her opak koleksiyon üzerinde `xs.stdlib`, alttaki yapıyı
++       kopyalamadan açığa çıkarır; `List.from(…)`, `Set.from(…)`, … ise geri döndürür.
++       Bu tür her geçiş grep ile bulunabilir; programın geri kalanının toplam söz dağarcığının
++       içinde kalmasını sağlayan da budur. `java.lang.Iterable`,
++       `java.util.Iterator`, `java.util.Map` ve `java.util.Enumeration` için de bir `Traversable` örneği vardır; bu yüzden
++       `javaList.to[List]` hiçbir dönüşüm gerektirmez.
++     - **Diziler koleksiyon değildir.** Dondurulmuş `Array[e]^{}`, `Traversable`, `Reshapable`
++       ve `Convertible`'dır; bu yüzden okunabilir, eşlenebilir ve dönüştürülebilir, ancak `List` benzeri bir yüzey
++       üzerinden değil, kopyalanarak düzenlenir (`define`, `omit`, `Array.concat`, `Array.thaw`/`Array.freeze`, proscenium ve
++       denominative'te); değişebilir `Array[e]^` ise
++       `sort()` ile yerinde sıralanır.
+
+@ 0 7 0 0fe2573c827e03f907ef8e264e04c2b1
++       Yazım: `xs.to[List]` (köşeli parantez) normal biçimdir. Parantezli `xs.to(List)`
++       yalnızca bir stdlib alıcısının kendi `to` üyesinin kazandığı yerde yaşar; bir `Set`, `Array` ya da
++       `Data` alıcısında parantezli biçim belirsiz bile olabilir ve köşeli parantez biçimi
++       çözümdür. Bir `Iterator` `Traversable` değildir, dolayısıyla `Convertible` da değildir: kendi
++       `iterator.to[List]` üyesiyle boşaltılır. `to` genişletmesi `transparent inline`'dır; bu yüzden hiçbir şeyin
++       beklenen türü sabitlemediği yerde (bir doğrulamada `xs.to[List] == List(1, 2)`) karşılaştırma,
++       alıcının önce türlendirilmiş bir `val`'e bağlanmasını gerektirebilir.
+
+@ 0 7 0 1be4d0ce44b605bd0480cb905dfb4170
++       Bir algoritma, bir eleman dizisini bir `java.util.Comparator`'a göre sıralamanın bir yolundan
++       başka bir şey değildir ve trait'in tamamı da budur. Sıralayan her işlem —
++       rudiments'ın bir koleksiyon üzerindeki `sort` ve `order`'ı ve değişebilir bir dizi üzerindeki `sort()` —
++       bunun yanı sıra elemanları bir diziye sokup geri çıkarmaya yönelik düzenlemelerden ibarettir; bu yüzden
++       algoritma hizmet ettiği koleksiyona göre parametrelenmez. (Eskiden öyleydi; her
++       gerçekleştirim alıcısını zaten bir diziye boşaltıyordu ve bunu yapmayan tek gerçekleştirim
++       beş ila yedi kat daha yavaştı.)
+
+@ 0 7 0 023085c4194f64cd14ed48b033af9685
++       Bir gerçekleştirim iki üyeyle `new Iterator[e]:` yazar ve gerisini devralır:
++       bir sonraki elemana geçip onu bir `var` içine somutlaştıran `update def advance(): Boolean`
++       ve düz, kutulanmamış bir okuma olan `def current: e`. İkisi de bu paket ve
++       gerçekleştirenlerle sınırlıdır; bu yüzden çağıran, ilerlemeden `current`'ı okuyamaz. Bir sınıf
++       taze bir yineleyiciyi bir `val` içinde tutamaz ("hides enclosing instance"): onu bir
++       fabrikada üretip yereli yakalayın, paylaşılan durum üzerinde her erişimde yeniden oluşturun ya da
++       bir oluşturucu parametresi olarak alın.
+
+@ 0 10 0 1ac7d40417a77c4100b6a18f934f0a97
++   entry .Exhausted   "başka eleman yok" için gözcü değer; hem bir tür hem de değer olarak
++       Saf bir `case object` ve onun tekil türü; böylece onun için bir durumu ve eleman türü için bir durumu
++       olan bir eşleme kapsayıcı görülür ve `@unchecked` gerektirmez. Bir
++       `element | Iterator.Exhausted` birleşimi, `element` saf olduğunda saftır ve `.nn` onu
++       ayıklamaz, çünkü `null` değildir. İlk olarak eşleştirilir — `case Iterator.Exhausted =>` —
++       bir `#next` döngüsünde ya da bir `#pull` eşlemesinde; `CanEqual` örnekleri onun `==` ile
++       her değerle karşılaştırılmasına izin verir.
++   entry .exhaustedEquality   `CanEqual[value, Exhausted]`; böylece `next() == Iterator.Exhausted` tür denetiminden geçer
++   entry .equalityExhausted   `CanEqual[Exhausted, value]`, aynı karşılaştırmanın öteki yönü
++   entry .Cursor   mevcut bir eleman üzerindeki doğrusal belirteç; geldiği yineleyicinin sahibidir

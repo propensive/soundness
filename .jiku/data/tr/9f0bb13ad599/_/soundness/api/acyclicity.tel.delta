@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 4 0 00c2b0b4755587fb158510c7379f9947
++       layering.rank.at(2)       // 0: bağımlılığı yok, dolayısıyla ilk katman
++       layering.rank.at(8)       // 2: en uzun yola göre iki katman aşağıda
++       layering.layers.at(Sec)   // ikinci katmanın düğümleri, çizim sırasıyla
++       layering.links.at(Prim)   // 0. ve 1. katmanlar arasında birleştirilen (üst, alt) konumlar
+
+@ 0 4 0 00e8b1f2d88a57b91a87591af6b117e0
++       Katmanlar ve bağlantılar `Ordinal` ile okunan `Sequence` değerleridir; `rank` ve `position` ise
++       `Map` değerleridir; bu nedenle her okuma bir `Optional` döndürür: olmayan bir katman ya da
++       çizgede bulunmayan bir düğüm için `Unset`. `dendrology` kütüphanesinin `LayeredDagDiagram` türü bir
++       katmanlamaya sütunlar atar ve onu çizer; farklı bir çizim `layers` ve `links` değerlerini doğrudan alır.
+
+@ 0 11 0 13b2ff4a59f011121d17e855e3ec1fcf
++   entry .Vertex   bir katmandaki yuva: çizgenin bir düğümü ya da daha uzun bir kenarın içinden geçtiği nokta
++       Bir enum: `Real(value)` çizgenin bir düğümüdür; `Virtual(source, target)` ise
++       `source`'tan `target`'a giden, birkaç katmana yayılan kenarın bu katmandan geçtiği yerdir. Bir
++       çizim sanal bir köşeye bir sütun verir ve kenarı onun içinden çizer.
++   entry #layers   katmanlar, yukarıdan aşağıya, her biri çizim sırasıyla `Layering.Vertex` öğelerinden oluşan bir `Sequence`
++   entry #links   `links(i)`, `i` katmanını `i + 1` katmanına, her birinin içindeki konum çiftleri olarak bağlar
++       Sonuncusu dışındaki her katman için bir bağlantı `List` değeri içeren bir `Sequence`. Her bağlantı
++       bitişik katmanları birleştirir: daha fazlasını aşan bir kenar, sanal düğümlerinde bölünür.
++   entry #rank   bir `Map` olarak her düğümün katmanı
++   entry #position   bir `Map` olarak her düğümün katmanı içindeki konumu
++   entry #crossings   tüm katmanlama boyunca kaç bağlantı çiftinin kesiştiği

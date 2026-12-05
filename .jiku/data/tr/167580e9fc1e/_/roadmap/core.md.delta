@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 12b07e19a23cc3a90e9f3a30d1922b9f
++ Tamamlanma koşulu: `lib/` içindeki hiçbir koleksiyon kısmi bir dizinli `apply` sunmaz ve kalan her `while`,
++ [`doc/work/standards/loops.md`](../standards/loops.md) belgesinin onayladığı üç biçimden biridir
++ ve değişmezini adlandıran yorumu taşır. Amaç kelimenin tam anlamıyla sıfır değildir: veriden türetilen
++ dizin aritmetiği ve birleştiricilerin kendi iç yapıları döngü olarak kalır.

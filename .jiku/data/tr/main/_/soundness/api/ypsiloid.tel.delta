@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 27 0 0cbcdb6f03000e1e0789fb6e4b47d642
++   entry .streamable   çekildikçe işlenen, `Stream[Text] over Credit` olarak bir belge
++       `.emit` üzerine kuruludur, dolayısıyla akışın öbekleri yayıcının bloklarıdır; bir
++       `Yaml.Formatting` ve bir `Buffering` gerektirir. Bir `Yaml`'ın, akış alan herhangi bir
++       metin hedefine yazılabilmesini sağlayan budur.
++   entry .Formatting   bir belgenin işlendiği seçenekler: şu an yalnızca blok stili
++       Kapsamda bir `Yaml.Formatting` (bir `zephyrine.Formatting`) bulunması `show`, `in[Text
++       over Yaml]`, `.emit`, `.streamable`, `.abstractable` ve HTTP given'ları için gereklidir. YAML'ın blok
++       stili sabittir ve gidiş-dönüş tutarlılığıyla kısıtlanmıştır, bu yüzden trait henüz seçenek taşımaz;
++       `formatting.blockYamlFormatting` adıyla içe aktarılan tek örnektir.
++   entry .decodable   `Yaml is Decodable in Text`: `text.as[Yaml]` metnin tamamını bir belge olarak ayrıştırır
++       `Yaml is Decodable in Text` olarak bu, `text.as[Yaml]`'dır: metnin tamamını kapsamdaki
++       `PositionTracking` altında `Yaml.Parser` ile ayrıştırır (konumlar yalnızca
++       `parsing.trackPositions` içe aktarılmışken kaydedilir) ve bozuk girdi için `Parse.Error` bildirir.
++   entry .aggregable   bir metin akışını geldikçe tek bir belge olarak ayrıştırır
++       `text.read[Yaml]` ve `stream.read[Yaml]`'ın arkasındaki `Yaml is Aggregable by Text`: bir
++       `Chain[Text]` birleştirilip bütün olarak ayrıştırılır, ama bir `Stream[Text] over Credit`
++       UTF-8'e dönüştürülür ve çekildikçe ayrıştırıcının imlecine beslenir; böylece büyük bir belge
++       hiçbir zaman bütün olarak tutulmaz ve iki öbeğe bölünmüş bir `---` işareti yine bir sınırdır.
++       Bir `Tactic[Parse.Error]` gerektirir ve kapsamdaki `PositionTracking`'e uyar.
++   entry .aggregableData   bir bayt akışını kod dönüştürmeden tek bir belge olarak ayrıştırır
++       `data.read[Yaml]`'ın ve bir dosyayı ya da bir HTTP gövdesini okumanın arkasındaki `Yaml is Aggregable by Data`:
++       ayrıştırıcı UTF-8 baytlarına dayanır, dolayısıyla baytlar teslim edildikleri gibi okunur ve
++       baştaki bir bayt sırası işareti yutulur. Bir `Tactic[Parse.Error]` gerektirir.
++   entry .aggregableAll   `---` ile ayrılmış bir akışı her belge için bir tane olmak üzere `List[Yaml]` olarak okur
++       `text.read[List[Yaml]]`: bir YAML akışının her belgesi, sırayla. Yönergeler (`%YAML`,
++       `%TAG`) belirtimin dediği gibi yalnızca kendilerini izleyen belgeye uygulanır ve
++       boş bir metin boş bir liste verir. `.aggregable` gibi `PositionTracking`'e uyar.
+
+@ 0 7 0 1fb10af00148cf3c16a152a7e7432c56
++         `case class Config(…) derives Yaml.Direct`, `Config`'in `Yaml.Parsable` ve
++         `Yaml.Printable` örneklerini bir kez, companion nesnesine türetir; orada her `read[Config in
++         Yaml]` ve `in[Text over Yaml]` için hizmet ederler — aksi halde onları her kullanımda
++         yeniden türetecek olan `import codecs.direct` olsa da olmasa da ve ondan önce, çünkü companion örneği
++         içe aktarmayı geçer. `Self` türlü bir tür sınıfı bir `derives` deyiminde
++         kendisi yer alamaz; bu parametreli taşıyıcının var olma nedeni budur; `Parsable` ve
++         `Printable` içindeki `.declared` onu açar.
+
+@ 0 10 0 133feb59f548887202a66d992b465427
++         Doğrudan okumanın isteğe bağlı yüzeyi: `Yaml.Parsable` sahibi bir tür,
++         `read[T in Yaml]` ile bir `Decodable in
++         Yaml` yerine `.aggregableParsed` üzerinden okunur. Bir örnek `derives Yaml.Direct`'ten, bir given olarak bağlanmış
++         `Parsable.derived[T]`'den, `import codecs.direct`'ten (her çarpım türü, kullanım yerinde türetilir) ya da
++         `fromField` ve `fromDecodable` köprülerinden gelir. Bir `Parsable` bir `Yaml.Field`'dır, böylece
++         bir kaydın ayrıştırıcısı başka bir kaydın içinde alan ayrıştırıcısı olarak da hizmet eder. Doğrudan
++         bir ayrıştırıcı ağaç yoluyla aynı sonuçları ve aynı odaklı hataları verir ve
++         `@name`'e, varsayılanlara ve `optionalityOptions` politikalarına uyar.
++         `generated` given'ı `Parsable2` öncelik katmanından miras alınır ve
++         orada belgelenmiştir.
+
+@ 0 7 0 1119325f46ff118a120c946cf785d45f
++       Doğrudan kullanım için değildir: nesne, makroların sabit bir evi olsun diye vardır. `y"…"`,
++       sabitin parçalarını bir nöbetçi işaretle birleştirir, sonucu gerçek ayrıştırıcıyla
++       ayrıştırır ve ağaçtaki nöbetçiyi bir delik olarak tanır; bir ayrıştırma hatasının ofseti
++       parçalar üzerinden şablonun kaynak aralığına geri eşlenir.
++   entry .interpolator   bir ifade olarak `y"…"`'nin arkasındaki makro
++   entry .extractor   bir örüntü olarak `y"…"`'nin arkasındaki makro
++   entry .yamlPath   `yp"…"`'nin arkasındaki makro: sabiti derleme sırasında çözer ve kusurun karakterini raporlar

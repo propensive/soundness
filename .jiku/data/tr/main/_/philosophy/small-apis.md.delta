@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 3 0 0e984adb3e9ef6d901bd4d4c2f5a5a74
++ **Anlamı tür sınıfları sağlar.** `read`, davranışı bir `Readable` örneğinden gelen
++ tek bir metottur; `as` bir `Decodable` örneğinden, `show` bir `Showable` örneğinden. Metot
++ bir gerçekleştirimin değil, bir *ilişkinin* adıdır.
+
+@ 0 4 0 07cf3277aa5a5ff211d422017883c037
++ Çok biçimli metotlar çıkarıma ve hata iletilerine yük bindirir.
++ `source.read[Person in Json]` bir örnek eksik olduğu için başarısız olduğunda, derleyicinin
++ varsayılan yakınması eksik bir kodek hakkında değil, bir örtük arama hakkındadır; bu da
++ sorundan, "`readPerson` diye bir metot yok" iletisinin olacağından daha uzaktır.

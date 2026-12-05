@@ -1,0 +1,202 @@
+jiku 2 language
+
+@ 0 13 0 05247a5bdac48f9f162570cee0d7048f
++   entry .abstractable   bir HTTP gövdesi olarak bir `Cbor`: `application/cbor` ve kodlanmış baytlar
++       telekinesis'in bir istek ya da yanıt gövdesi türettiği `Abstractable across HttpStreams`
++       given'ı: `cbor.generic`, medya türü ile baytların ikilisidir.
++       `breviloquence.http` bileşenindeki `postables.cborPostable` ve `servables.cborServable`,
++       bir istemcinin `post`'u ve bir sunucunun yanıtı için adlandırılmış biçimlerdir; bir gövde
++       `.aggregable` aracılığıyla geri ayrıştırılır.
++   entry .discriminatedUnion   sealed bir hiyerarşi için, adlandırılmış bir map anahtarıyla bir `Discriminable in Cbor`
++       `given (Status is Discriminable in Cbor) = Cbor.discriminatedUnion(t"kind")`, bir kez
++       bildirir ki bir `Status`, varyantının map'i ve buna ek olarak varyantın adını tutan bir `kind` girdisi olarak kodlanır
++       (ad, case üzerindeki `@name[Cbor]` ile değiştirilebilir) ve kodu aynı girdi geri okunarak
++       çözülür. Sonuç bir `.DiscriminantKey`'dir; doğrudan kodek üretecinin tanıyabildiği
++       tek biçim budur, bu yüzden bu örneğe sahip bir toplam, `breviloquence.staged` derleme sınıf yolundayken
++       `Inlinable.parsable` tarafından da üretilebilir.
+
+@ 0 1 0 105bdfd5c5c6b97b06bff210efe3d9a6
++   entry .DiscriminantKey   map anahtarıyla ayrıştırılan `Discriminable in Cbor`; üretecin tanıyabileceği bir sınıf olarak
+
+@ 0 54 0 04b38332761c3bf002a5f61eca1c7d02
++     entry .KeyOpaque   `#keyWord`'ün paketleyemediği bir anahtar için döndürdüğü değer: `-2L`
++         Paketlenmiş bir anahtar olarak imkânsızdır; çünkü onun baytlarının hepsi 7 bitlik ASCII'dir. Bunu gören bir çağıran
++         bunun yerine `#keyName` adımını izler.
++     entry .of   bir `AnyRef` taşıyıcısı olarak taşınmış bir okuyucuyu üretilmiş ayrıştırıcılar için yeniden onaylar
++         `Cbor.Reader.of(carrier)`, nötr bir referansı geri bir `Cbor.Reader^`'a dönüştürür.
++         `Inlinable.parsable`'ın kullanıcı modüllerine eklediği ayrıştırıcıların giriş noktasıdır; orada
++         üretilmiş gövde okuyucuyu yakalaması silinmiş olarak alır; elle yazılmış kodun ona
++         ihtiyacı yoktur.
++     entry #long   bir tamsayı öğesini ya da kesilmiş bir kayan noktalı sayıyı `Long` olarak tüketir
++     entry #int   bir tamsayı öğesini `Int` olarak tüketir
++     entry #double   kayan noktalı bir sayı öğesini ya da genişletilmiş bir tamsayıyı `Double` olarak tüketir
++     entry #boolean   bir `true` ya da `false` öğesini tüketir
++     entry #text   bir metin dizesi öğesini `Text` olarak tüketir
++     entry #string   bir metin dizesi öğesini bir `String` olarak tüketir
++     entry #byteString   bir bayt dizesi öğesini dondurulmuş bir `Array[Byte]` olarak tüketir
++     entry #hasUndefined   sonraki öğenin `undefined` olup olmadığı, onu tüketmeden
++         İsteğe bağlı bir sarmalayıcının, aktarımdaki bir `undefined`'ı (0xF7) eksik bir değere eşlemek için yaptığı
++         ön bakış; tıpkı ağaç yolunun `Cbor.optional`'ının yaptığı gibi.
++     entry #undefined   bir `undefined` öğesini tüketir
++     entry #openMap   bir map açar: girdi sayısı ya da belirsiz uzunluklu bir map için `-1`
++         Belirsiz uzunluklu bir map, `#breakEnd` ile tüketilen bir break durdurma koduyla biter. Başka
++         herhangi bir öğe bütünüyle tüketilir ve boş bir map olarak okunur — her alan eksik olur — ki
++         ağaç yolunun kayıt kod çözücüsü de map olmayan bir değerle bunu yapar.
++     entry #openArray   bir dizi açar: öğe sayısı ya da belirsiz uzunluklu bir dizi için `-1`
++         Dizi olmayan bir öğe, ağaç erişimcisi `array` gibi
++         `Cbor.Error(NotType(found, Array))` ile başarısız olur.
++     entry #breakEnd   sıradaki bir break durdurma koduysa onu tüketir: belirsiz uzunluklu bir öğenin sonu
++         Break oradaysa ve tüketildiyse `true`, sonraki öğe başka bir öğe ya da girdiyse
++         `false` (hiçbir şey tüketmeden).
++     entry #keyWord   sonraki map anahtarı, sabitlerle karşılaştırılmak üzere bir `Long`'a paketlenmiş olarak
++         Üretilmiş ayrıştırıcılar alan adlarını anlık değerlere derler: belirli uzunluklu, bir ile on altı
++         bayt arası, 7 bit temiz bir metin anahtarı iki sözcüğe paketlenir; alt sözcük döndürülür, üst
++         sözcük `#keyHigh`'da bırakılır ve anahtar tüketilir. Paketlenemeyen bir anahtar
++         `.KeyOpaque` verir ve hiçbir şey tüketmez, bu yüzden çağıran bunun yerine `#keyName`'i izler. Bir öbek sınırında
++         bölünmüş bir anahtar önce bütünüyle arabelleğe alınır, böylece tek parça hâlinde gelmiş gibi
++         paketlenir.
++     entry #keyHigh   `#keyWord`'ün en son paketlediği anahtarın üst sözcüğü
++     entry #keyName   sonraki map anahtarını tüketir: bir metin anahtarının içeriği ya da metin olmayan bir anahtar için `null`
++         Metin olmayan bir anahtarın girdisi kayıt kod çözücüleri tarafından yok sayılır, bu yüzden
++         `null` gören bir çağıran girdinin değerini `#skipValue` ile atlar ve devam eder.
++     entry #value   bütün bir öğeyi bir `Cbor` belgesi olarak tüketir
++         Ağaç dünyasına geri dönen dikiş yeri: türünün yalnızca bir `Decodable in Cbor`'u olan bir alan
++         bunun aracılığıyla okunur ve kodu çözülür; yalnızca o alanın alt ağacı oluşturulur.
++     entry #skipValue   bütün bir öğeyi hiçbir şey kurmadan tüketir
++         Bilinmeyen bir anahtar için: bir dizenin içeriği arabelleğe alınmadan atlanır, bu yüzden atlama
++         öğenin boyutu ne olursa olsun sınırlı bellekle yapılır ve bozuk bir öğe, ayrıştırıldığında olacağı gibi
++         aynen başarısız olur.
++     entry #discriminant   gelmekte olan map'teki bir anahtarın altındaki metin değeri; okuyucu olduğu yerde kalır
++         Sealed bir hiyerarşi için dallanma temel işlemi: ayırt edici girdi map'in herhangi bir yerinde
++         bulunabilir, bu yüzden seçilen varyant map'i ayrıştırmadan önce map ileriye doğru taranır ve okuyucu
++         başına geri sarılır. Öğe bir map değilse, böyle bir anahtarı yoksa ya da anahtarın değeri metin değilse
++         `Unset` olur. Map, tarama süresince arabellekte tutulur; doğrudan bir okumanın
++         tek bir öğeden fazlasını tuttuğu tek yer burasıdır.
++   entry .Parsable   doğrudan ayrıştırma tür sınıfı: CBOR öğelerini bir `Cbor.Reader`'dan tüketen bir tür
+
+@ 0 10 0 1fc716c5e5f29ec117b109b6cf6e5be5
++         `Cbor.Parsable`, `Decodable in Cbor`'un doğrudan ayrıştırma karşılığıdır: bir
++         kod çözücü somutlaştırılmış bir ağacı dolaşırken, bir örneğin `parse(reader)`'ı veri öğelerini
++         bir `Cbor.Reader` aracılığıyla doğrudan girdiden tüketir; böylece `read[T in Cbor]`
++         değeri hiçbir ağaç kurmadan oluşturur ve yalnızca okunmakta olan öğeyi tutar. Doğrudan yolun
++         isteğe bağlı yüzeyidir: açık bir örnek (`Cbor.Parsable(reader => …)`),
++         `Inlinable.parsable[T]` ile derleme zamanında üretilen bir örnek,
++         `derives Cbor.Direct` ile companion'a üretilen bir örnek ya da kapsamdaki her kayıt için `import codecs.direct`.
++         Bunlardan biri olmadan hiçbir okumanın davranışı değişmez. Örneği olmayan bir alan türü
++         `.fromDecodable` aracılığıyla köprülenir; bu, alanın alt ağacını ayrıştırır ve
++         kodunu çözer.
+
+@ 0 12 0 1deb196240b67bbc1c9dcc181b2ff2db
++     entry .conjunction   bir çarpımın kodunu çözer: her alan, (yeniden adlandırılmış) adının map girdisinden
++         Alan adları, `@name[Cbor]` (ya da yalın bir `@name`) yeniden etiketlemesiyle anahtarlara eşlenir;
++         eksik bir anahtar, varsa alanın varsayılan değerini alır, yoksa `undefined`'ın kodunu çözer
++         (bir `Optional` `Unset` okur, zorunlu bir tür `Cbor.Error(Absent)` bildirir). Biriktiren bir
++         `Validate` kapsamında hatalı her alan bir `Pointer` ile kendi hatasını kaydeder
++         ve yapıcı yalnızca her alan temiz olduğunda çalışır. Map olmayan bir değer girdisiz bir map olarak
++         çözülür.
++     entry .disjunction   bir toplamın kodunu çözer: ayırt edici varyantı seçer, varyant da aynı map'in kodunu çözer
++         Tür için `Cbor.discriminatedUnion(t"kind")` gibi bir `Discriminable in Cbor` gerektirir;
++         eksik bir ayırt edici `Cbor.Error(Absent)` bildirir. Bir case üzerindeki `@name[Cbor]`
++         onun ayırt edici değerini yeniden adlandırır.
++   entry #EncodableDerivation   `Cbor.encodable`'ın arkasındaki wisteria türetmesi
+
+@ 0 8 0 0d3e5f8a5ae022c41f634ea6e3105581
++         Bir `Derivable[Encodable in Cbor]`: `.conjunction` bir case class'ı bir map olarak,
++         `.disjunction` ise sealed bir hiyerarşiyi ayırt edici girdisiyle birlikte varyantın map'i olarak kodlar.
++     entry .conjunction   bir çarpımı alanlarının bir map'i olarak kodlar; `undefined` olarak kodlananları dışarıda bırakır
++         Anahtarlar, `@name[Cbor]` ile yeniden etiketlenmiş alan adlarıdır; kodlaması
++         `undefined` olan bir alan — atanmamış bir `Optional`, bir `None` — map'in dışında bırakılır.
++     entry .disjunction   bir toplamı, ayırt edici girdi eklenmiş varyant map'i olarak kodlar
++         Türün `Discriminable in Cbor`'u aracılığıyla; varyant adı case üzerindeki
++         `@name[Cbor]` ile yeniden etiketlenir.
+
+@ 0 48 0 03066df40f4dde320f41f76713b7a2ba
++   entry .of   bir `AnyRef` taşıyıcısı olarak taşınmış bir ayrıştırıcıyı üretilmiş ayrıştırıcılar için yeniden onaylar
++       `CborParser.of(carrier)`, nötr bir referansı geri bir `CborParser^`'a dönüştürür:
++       `Inlinable.parsable`'ın kullanıcı modüllerine eklediği ayrıştırıcıların yeniden onaylama noktasıdır.
++       Elle yazılmış kodun ona ihtiyacı yoktur.
++   entry #directKeyHigh   `#directKeyWord`'ün en son paketlediği anahtarın üst sözcüğü
++   entry #value   bütün bir veri öğesini bir `Cbor.Ast`'a ayrıştırır
++       Ağaç yolu: başlık içindeki küçük tamsayılar, kısa metin dizeleri ve bayt
++       dizeleri için hızlı yollar, ardından ana türe göre genel kod çözme. Bir kapsayıcının öğeleri
++       özyinelemeli olarak ayrıştırılır; bir etiket ayrıştırılmış içeriğini bir `Cbor.Tag` içine sarar. Bir
++       `Tactic[Cbor.Error]` gerektirir ve hatanın konumuyla `Truncated`, `Reserved`, `BadSimpleValue`,
++       `InvalidUtf8`, `Overflow` ya da `UnexpectedBreak` bildirir.
++   entry #directLong   bir tamsayı öğesini ya da kesilmiş bir kayan noktalı sayıyı `Long` olarak tüketir
++   entry #directDouble   kayan noktalı bir sayı öğesini ya da genişletilmiş bir tamsayıyı `Double` olarak tüketir
++   entry #directBoolean   bir `true` ya da `false` öğesini tüketir
++   entry #directString   bir metin dizesi öğesini yerinde okuyarak bir `String` olarak tüketir
++       Belirli uzunluklu bir dize doğrudan arabellekten çözülür; belirsiz uzunluklu bir
++       dizenin öbekleri birleştirilir. Geçersiz UTF-8 `InvalidUtf8(offset)` bildirir.
++   entry #directBytes   bir bayt dizesi öğesini dondurulmuş bir `Array[Byte]` olarak tüketir
++   entry #directIsUndefined   sonraki öğenin `undefined` (0xF7) olup olmadığı, onu tüketmeden
++   entry #directUndefined   bir `undefined` öğesini tüketir
++   entry #directOpenMap   bir map açar: girdi sayısı ya da belirsiz uzunluk için `-1`
++       Başka herhangi bir öğe bütünüyle tüketilir ve ağaç yolunun kayıt kod çözücüsünün map olmayan bir değeri
++       ele aldığı gibi boş bir map olarak okunur.
++   entry #directOpenArray   bir dizi açar: öğe sayısı ya da belirsiz uzunluk için `-1`
++       Başka herhangi bir öğe, ağaç erişimcisi `array` gibi `Cbor.Error(NotType(found, Array))`
++       ile başarısız olur.
++   entry #directBreak   sıradaki bir break durdurma koduysa (0xFF) onu tüketir
++       Tüketildiyse `true`: belirsiz uzunluklu bir map ya da dizinin bitiş adımı.
++   entry #directKeyWord   sonraki map anahtarı, bir `Long`'a paketlenmiş olarak, ya da `Cbor.Reader.KeyOpaque`
++       Belirli uzunluklu, bir ile on altı bayt arası, 7 bit temiz bir metin anahtarı iki sözcüğe paketlenir —
++       alt sözcük döndürülür, üst sözcük `#directKeyHigh`'da bırakılır — ve tüketilir;
++       başka her şey `KeyOpaque` verir ve hiçbir şey tüketmez, bu yüzden çağıran
++       `#directKeyName`'i izler. Bir öbek sınırında bölünmüş bir anahtar önce bütünüyle arabelleğe alınır; burada yalnızca
++       kesilmiş bir anahtar opaktır ve genel adım bu durumda kesilmeyi bildirir.
++   entry #directKeyName   sonraki map anahtarını tüketir: bir metin anahtarının içeriği ya da metin olmayan bir anahtar için `null`
++       Kayıt kod çözücüleri metin olmayan bir anahtarın altındaki girdiyi yok sayar, bu yüzden çağıran
++       değerini `#directSkipValue` ile atlar ve devam eder.
++   entry #directSkipValue   bütün bir öğeyi hiçbir şey kurmadan tüketir
++       Bilinmeyen anahtarlar ve map biçiminde olmayan kayıtlar için: tam olarak `#value`'nun reddettiği başlık biçimlerini
++       reddeder, böylece atlanan bozuk bir öğe ağaç yolunda olacağı gibi başarısız olur; bir dizenin
++       içeriği arabelleğe alınmadan atlanır, böylece atlama öğenin boyutu ne olursa olsun sınırlı bellekle
++       yapılır.
++   entry #directDiscriminant   gelmekte olan map'teki bir anahtarın altındaki metin; ayrıştırıcı başladığı yerde kalır
++       Map'in herhangi bir yerinde bulunabilen, sealed bir hiyerarşinin ayırt edici girdisi için dallanma
++       temel işlemi: map taranır, konum geri sarılır ve sonuç
++       anahtarın metin değeridir; öğe bir map değilse, böyle bir anahtarı yoksa ya da değer metin değilse
++       `null`'dır. Map, tarama süresince arabellekte tutulur — arabelleğin
++       tek bir öğenin ötesine büyüdüğü tek yer — ve varyantın kendi ayrıştırması başlamadan önce serbest bırakılır.
+
+@ 0 39 0 00b65a2cbea3d3a80d1804df114e9c5d
++         `Self` türlü bir tür sınıfı bir `derives` ifadesinde yer alamaz, bu yüzden `case class Play(…)
++         derives Inlinable.ForCbor`, bu parametreli alt trait'i — ki o *bir*
++         `Play is Inlinable`'dır — `Play`'in companion'ına sentezler; `Play` daha sonraki bir derleme çalıştırmasında
++         üretilen bir türün alanı olduğunda aşamalı celbetme onu orada bulur. Her işlemi
++         sardığı yapısal örneğe devreder.
++     entry .derived   `derives` kancası: `Inlinable.derived[T]`'yi sarar
++     entry #parse   sarılmış örneğin üretecine devreder
++     entry #absent   sarılmış örneğin eksik alan üretecine devreder
++     entry #prints   sarılmış örneğin bir yazıcı üretip üretmediği
++     entry #write   sarılmış örneğin yazıcı üretecine devreder
++   entry #parse   bir okuyucu ifadesinden `Self` türünde bir öğeyi ayrıştıran kodu üretir
++       Bir `Expr[Cbor.Reader]`, `Quotes` ve `Type[Self]` alır ve üreten makronun eklediği
++       `Expr[Self]`'i döndürür. Elle yazılmış bir örneğin gövdesi, okuyucunun metotları üzerinde sıradan
++       alıntılanmış koddur (`'{$reader.int()}`) ve ona genişletme zamanında yalnızca
++       `breviloquence.staged` derleme sınıf yolundayken başvurulur.
++   entry #prints   bu örneğin bir yazıcı da üretip üretmediği: geçersiz kılınmadıkça `false`
++       Yalnızca ayrıştıran bir örnek dürüst kalır: onun türündeki bir alan başarısız olmak yerine
++       `Encodable in Cbor` dikiş yeri aracılığıyla yazılır.
++   entry #write   `Self` türünde bir değeri bir üretici ifadesine yazan kodu üretir
++       Üretilmiş kodun yakalaması silindiğinden üretici bir `Expr[AnyRef]` olarak taşınır;
++       `Cbor.Printable`'ın `write…` metotları onu yeniden onaylar. Varsayılan, bir derleme hatası bildirir:
++       _breviloquence: `T` için Inlinable hiçbir yazıcı üretmiyor_; bunu
++       geçersiz kılan bir örnek `#prints`'i de geçersiz kılar.
++   entry #absent   `Self` türünde bir alanın, anahtarı map'te yokken ne vereceğini üretir
++       Geçersiz kılınmadıkça `Cbor.Parsable.missing` aracılığıyla `Cbor.Error(Absent)` ile bir iptal;
++       çalışma zamanı örneklerinin aynası.
++   entry .int   `Int` için yaprak üreteci: `reader.int()`
++   entry .long   `Long` için yaprak üreteci: `reader.long()`
++   entry .double   `Double` için yaprak üreteci: `reader.double()`
++   entry .float   `Float` için yaprak üreteci: `reader.double().toFloat`
++   entry .boolean   `Boolean` için yaprak üreteci: `reader.boolean()`
++   entry .text   `Text` için yaprak üreteci: `reader.text()`
++   entry .string   `String` için yaprak üreteci: `reader.string()`
++   entry .byteString   `Data` için yaprak üreteci: `reader.byteString()`
++   entry .cbor   bir `Cbor` alanı için yaprak üreteci: bir belge olarak tutulan bütün bir öğe
++   entry .iterable   inline edilebilir öğelerden oluşan herhangi bir `Iterable` koleksiyon için üreteç
++       Öğenin örneği ve koleksiyonun `Factory`'si aracılığıyla belirli ya da belirsiz uzunluklu bir dizi üzerinde
++       bir döngü oluşturur; Soundness'ın kendi `List`, `Set` ve `Sequence` türleri
++       sembolleriyle tanınır ve alttaki türleriyle kurulur.

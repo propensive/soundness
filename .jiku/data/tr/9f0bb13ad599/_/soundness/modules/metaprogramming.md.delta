@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 4 0 14931b02eca34bd916f67997ce15cdca
++ Bazen soru, derleyicinin neyi *türlediği* değil, neyi *ürettiğidir*: bir birleştiricinin
++ satır içine alınarak yok olup olmadığı ya da sıcak bir yolun neye derlendiği. Bir sınıf dosyası türlü metotlara ve
++ ve komutlardan oluşur; her komut, yeniden oluşturulmuş işlenen yığınının durumunu taşır.
++ Sınıf dosyası olmayan baytlar bir `Classfile.Error` bildirir:
+
+% 0 1 0 02841fa017604ac603dfae8ad7043c4f

@@ -1,0 +1,782 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 135f99229467d8821f05735b5e5994a2
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 05772917a1ce118015eec2e617a18b5c
++ info   diziler arasındaki en küçük düzenleme betikleri; uygulanabilen, tersine çevrilebilen, hizalanabilen, serileştirilebilen ve yeniden taslaklanabilen değerler olarak
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 4 0 0481dc3f9421873606e2a603c7c67c07
++     _Dissonance_, iki dizi arasındaki farkı değişmez bir değer olarak hesaplar. `diff`,
++     Myers algoritmasını herhangi iki `Sequence` üzerinde, eşitlikle ya da çağıranın seçtiği bir
++     karşılaştırmayla çalıştırır ve bir `Diff` döndürür: eklemelerden (`Diff.Ins`), silmelerden
++     (`Diff.Del`) ve değişmeyen öğelerden (`Diff.Par`) oluşan, her biri iki dizideki konumlarını taşıyan bir düzenleme betiği.
+
+@ 0 6 0 0e15268e4561d8fc068e763f88b13d5b
++     Bir `Diff`, özgün diziye bir yama olarak uygulanabilir, `flip` ile tersine çevrilebilir, değişen
++     ve değişmeyen ardışık gruplara ayrılabilir, `rdiff` ile bir `RDiff`'e inceltilebilir — bu, silmeleri
++     yerlerini alan eklemelerle ikameler (`Diff.Sub`) olarak eşler —, unix `diff` biçiminde serileştirilebilir
++     ve o biçimden geri okunabilir. Bir `Redraft`, bir yamanın hoşgörülü biçimidir; yalnızca
++     kaldırılacak ve eklenecek satırları adlandırır ve nereye ait olduklarını kendisi bulur; bir `Evolution` ise her
++     öğeyi iki değil birçok sürüm boyunca izler.
+
+% 2 1 0 1859e7f790d94e9102a00caf8d46e178
+
+% 3 1 0 0489071a72bc29770b0fb909dd603e7a
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 1223ae28266dd8440738ca5b9e458b59
+
+% 0 1 0 1053e055a687c8e21576ea606c53ac16
+
+% 0 1 0 080da6aab21a4f8f0bba6bcffa750f5a
+
+% 0 1 0 0533c12dadfb997b096ac099f7618e80
+
+% 1 1 0 1f6f3ed8ffd7bccc178197cb96972248
+
+@ 0 4 0 080d2c676c520acb060ac71435344e9b
++     `diff` ile hesaplanan ya da bir yeniden taslaktan çözümlenen bir fark, düzenlemelerinde her öğeyi taşır
++     ve bunu türünde belirtir: bir `Diff[element] & Retained`'dir; bunun üzerinde `kept`, bir düzenlemenin
++     değerini yokluğu ele almadan okur. Unix biçiminden okunan bir farkın değişmeyen satırları için değeri
++     yoktur; bu yüzden düz bir `Diff`'tir ve bir yeniden taslak olarak görüntülenemez.
+
+@ 0 2 0 040d03a1d2ec7b831f32fcdc6a9a6565
++     Kütüphane tek kaynak kümesi `dissonance.core`'dan oluşur; JVM, Scala.js
++     ve Scala Native için derlenir. Her şey `soundness` şemsiye modülüne dışa aktarılır.
+
+% 0 1 0 1c05bf4ee47dd1e500b737adf58b91cc
+
+% 0 1 0 1e32564d1cd51cc71961ab841471d954
+
+% 0 1 0 04d03e334547df2214a04d51c9d81383
+
+% 0 1 0 0d4474326c2fc7bf1a3daa864ff9a18b
+
+@ 0 6 0 1726112647e0258b112b71948c6c6827
++ entry .diff   bir diziyi diğerine dönüştüren, Myers algoritmasıyla bulunan en küçük düzenleme betiği
++     `diff(left, right)` iki `Sequence`'ı karşılaştırır ve en az sayıda ekleme ve
++     silmeyle `left`'i `right`'a dönüştüren düzenlemeleri, değişmeyen öğelerle iç içe olarak bir
++     `Diff` biçiminde döndürür. Üçüncü bir argüman `==` yerine herhangi bir karşılaştırma koyar, örneğin büyük/küçük harfe duyarsız bir karşılaştırma;
++     `right`'ın, `left`'teki eşit bir öğeyle eşleşen bir öğesi bir `Diff.Par` olarak bildirilir ve bu
++     `left`'teki öğeyi tutar.
+
+% 2 1 0 12ef142ef7282ac011bed5e237b4f34c
+
+% 3 1 0 109a57299457cbad08b1addd099559eb
+
+% 0 1 0 1880788b16cd7de21203ffe4e6f10b81
+
+% 0 1 0 0c815ea58c5674420a79d538ece9a53e
+
+% 0 1 0 1cd07cbc74e1280a00fc828ccb176a7d
+
+% 1 1 0 0de3df4512f1fdf81f9abc7bd21d0992
+
+@ 0 3 0 1ce03669ed2fff69108d06aa849a8a9d
++     Algoritmanın yaptığı her düzenleme öğesini tuttuğundan, sonuç bir `Diff[element] &
++     Retained`'dir: bir `Redraft` olarak görüntülenebilir ve `kept`, düzenlemelerinin değerlerini doğrudan okur.
++     Öğeler herhangi bir türden olabilir.
+
+@ 0 1 0 167be5d967b7133711914750c9984af9
++ entry .Diff   bir düzenleme betiği: iki dizi arasındaki eklemeler, silmeler ve değişmeyen öğeler
+
+% 1 1 0 1afd950f9e931e351b458209bb397e06
+
+@ 0 4 0 12d9588af899b4ac0e1c61c8ceb156ad
++       Bir `Diff`, her biri bir `Ins`, bir `Del` ya da bir `Par` olan `#edits`'ten oluşan bir dizidir; bunlar
++       uygulandıkları sırayla yer alır. Her biri sol dizideki, sağ dizideki ya da her ikisindeki konumunu ve
++       isteğe bağlı olarak öğesini taşır. Genellikle `diff` ile oluşturulur, ancak elle de kurulabilir ya da
++       unix biçiminden okunabilir.
+
+% 2 1 0 18daf4a0ba7db46211a82b86e5a9c574
+
+% 3 1 0 1308c0009e852b9e09318a2c1b075c22
+
+% 0 1 0 153130800463f6e50c69e69ccb42888c
+
+% 0 1 0 1a75875f9c803a90166b020aaecca6cc
+
+% 0 1 0 15e90832dd50cd650de92af09720d277
+
+% 0 1 0 02d7899b3ccb9b6d1a86f889b60254ed
+
+% 0 1 0 1a07454f2cfd4cd41b2cda67b1616e35
+
+% 1 1 0 05e034fce9b8a91707069873c7a90911
+
+@ 0 3 0 0a865e56399142590c10d0675d2f0907
++       `Text` satırlarından oluşan bir fark, `.serialize` ile unix `diff` biçimine serileştirilir ve bu
++       biçim `.aggregable` aracılığıyla `read[Diff[Text]]` ile geri okunur. Korunmuş bir
++       `Text` farkı, `.redraft` ile bir `Redraft` olarak görüntülenir.
+
+% 0 1 0 07f33fb4790caf24087bfb6be5445419
+
+% 0 1 0 0bc896c0597c8cae06d31ce4c96f7c85
+
+% 0 1 0 13ff3e22cb16b87f1e6a65403b02bc5b
+
+@ 0 5 0 0d1a57cc1a67d9b102769ab49b524886
++   entry .aggregable   unix biçimli bir farkın satırlarından `read[Diff[Text]]` olarak bir `Diff[Text]` okur
++       `Diff[Text]`'i, varsayılan biçimdeki bir `Text` satırları akışından okunabilir kılan given;
++       biçim (seçeneksiz `diff`) şöyledir: `2c2,3`, `3d2` ve `0a1` gibi komut satırları, silinen
++       satırlar `< ` önekiyle, eklenen satırlar `> ` önekiyle ve aralarında `---`. Bir
++       `Tactic[Diff.Error]` gerektirir; okuyamadığı bir satır için bu hata bildirilir.
+
+% 2 1 0 02ce28f225f691a31ae04d1693c8fd72
+
+% 3 1 0 1d639a1fdd0eb2cb15e6cebd6bb81059
+
+% 4 1 0 042d246d3d6524bf0fb185c85af398ce
+
+% 0 1 0 1633ab8ab31e00a5089b6a52a1eeba09
+
+% 0 1 0 05e7af60d4356f970e082066cf210c13
+
+% 1 1 0 14a324be9fda49af17867208f4f35a1f
+
+@ 0 9 0 04cbe879ecd43c661851a101d72a1631
++       Biçim değişmeyen satırları tekrarlamaz, bu yüzden ayrıştırılmış bir farkın `Par`'ları hiçbir
++       değer taşımaz: özgün diziye gayet iyi yama yapar, ama düz bir `Diff`'tir, `Retained` bir
++       fark değildir ve bu yüzden `.redraft` ile görüntülenemez.
++   entry .serialize   unix biçimli bir farkın satırları olarak bir metin farkı
++       `Diff[Text]` üzerinde, bir `Chain[Text]` döndüren bir genişletme: değişen her bölge için bir
++       komut satırı (`<left>a<right>`, `<left>d<right>` ya da `<left>c<right>`; aralıklar
++       `start,end` biçiminde yazılır), ardından `< ` önekli her silinen satır, bir `---` satırı (bölge
++       hem silip hem ekliyorsa) ve `> ` önekli her eklenen satır. Değişmeyen satırlar
++       yazılmaz. Satırlar `read[Diff[Text]]` ile geri okunur.
+
+% 2 1 0 10972ea5debea5a40ff52a37acc717be
+
+% 3 1 0 06c06b8d7435d54c01e5fe8e09d3b3fd
+
+% 0 1 0 1157a3f882021e8c11ddb0107f9b95df
+
+% 0 1 0 19597f3633580e4d07f7213b62bc6fe9
+
+% 1 1 0 0fd133825339f0630848e6c7c3dd9304
+
+@ 0 6 0 135a8cff43ca197707a98b280d94d41c
++   entry .redraft   korunmuş bir metin farkını, istenen kadar bağlamla bir `Redraft` olarak görüntüler
++       `diff`'in sonucu gibi bir `Diff[Text] & Retained` üzerinde bir genişletme. Bağlam bir
++       `Redraft.Context`'tir: `Minimal` (varsayılan) her değişikliği belirsizlik olmadan yerleştirmek için
++       gereken değişmeyen satırları tutar, `Full` hepsini tutar, `Fixed(n)` ise bir değişikliğe en fazla `n`
++       satır uzaklıktakileri tutar. Bir farktan görüntülenen bir yeniden taslak, özgün diziye her zaman uygulanır ve
++       farkın hedefini verir.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 0 1 0 0dac36ff7bea52e6153f98fe1f80f62d
+
+% 1 1 0 135ec5837037683c18323f3429d93d17
+
+% 2 1 0 016ce39a1bb73ec4039d98b9d00c86ed
+
+% 3 1 0 16971d1a36d8cea81c7ab0b771a25c0b
+
+% 0 1 0 18241eb46aa6a3d114544c9db11d03f2
+
+% 0 1 0 0da7f9964ef259901510193a0f963478
+
+% 0 1 0 1356bed9bedcf11e08812d64996f01f6
+
+% 1 1 0 0eba94037a76d104003b77cb1d050b37
+
+% 2 1 0 1b7f80d078af7bb00783cc3355ed37e2
+
+% 3 1 0 0d574ef8528062cd0613089c1cbc3b83
+
+% 0 1 0 09027bc403eb958d180d2dd0364814cc
+
+% 0 1 0 07c83c46cd00c6ec133a6e9150aac30b
+
+% 0 1 0 1e828c75e032975d1d8ad6a90aea92c1
+
+% 1 1 0 19597f0e39f86ac50fe7ede9ad7cbc9d
+
+% 2 1 0 11eccba92d3c670815c75442ebb1f260
+
+% 3 1 0 160fb7ce6fdf019b19a6039a7902b6e4
+
+% 0 1 0 002c6629684c0d1b0a4a573c1400d262
+
+% 0 1 0 0d4a518880fd56ca09ecd25251a82940
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 3 0 0c485717e066e47014d89fe4a442ecfa
++       Değişmeyen satırlarının değeri olmayan ayrıştırılmış bir fark `Retained` değildir ve bu yüzden
++       `redraft`'ı yoktur: tür, özgün diziyi yeniden üretemeyecek bir görüntülemeyi dışlar.
++   entry .Error   unix biçimli bir farkın bir satırı okunamadığında bildirilir
+
+% 1 1 0 1938449aaa6b1005073a5fdf583315b3
+
+@ 0 19 0 111f25c69251e0ab14c77a182dff06f7
++         Hata `↯/s.78.1`: _could not read the diff at line `lineNo`: `line`_. Bildirildiği yer:
++         `Diff.aggregable` (`read[Diff[Text]]`); aralıkları sayı olmayan ya da hiç komut olmayan
++         bir komut satırı için. Bozuk bir aralık okumayı durdurur; tanınmayan bir
++         komut satırı bildirilir ve ardından atlanır, böylece kurtaran bir taktik altında farkın
++         geri kalanı yine okunur.
++     entry #lineNo   okunamayan satırın 1'den başlayarak sayılan satır numarası
++     entry #line     okunamayan satırın metni
++   entry #edits     uygulandıkları sırayla düzenlemeler
++   entry #size      değişmeyen öğeler sayılmadan, eklemelerin ve silmelerin sayısı
++       Yalnızca ve yalnızca iki dizi eşit olduğunda sıfırdır.
++   entry #flip      sağ diziyi yeniden sola dönüştüren ters fark
++       Her `Ins` bir `Del`, her `Del` bir `Ins` olur ve her `Par`'ın konumları
++       yer değiştirir. Öğe türü `Optional[element]` olur, çünkü tersine çevrilmiş bir ekleme,
++       değeri mevcut olan ama isteğe bağlı olarak türlendirilmiş bir silmedir.
++   entry #map       her düzenlemenin öğesine bir fonksiyon uygular
++       Konumlar korunur; değeri olmayan bir düzenleme değersiz kalır. Sonuç düz bir
++       `Diff`'tir, `Retained` bir fark değildir: her düzenleme hâlâ değerini taşıyorsa `retained` ile
++       yeniden işaretlenmelidir.
++   entry #patch     farkı özgün diziye uygulayarak hedefi verir
+
+% 1 1 0 0ae45443f90e7f6e07140d84b1e93eb6
+
+@ 0 5 0 1d695b7fccd747cb06a462fa2f60bb95
++         `diff.patch(original)`, düzenlemeleri özgün öğelerin bir `List`'i üzerinde yürütür:
++         eklemeler farktan alınır, silmeler bir öğeyi atlar ve değişmeyen öğeler
++         korunur. Bir `Chain` döndürür. Değeri olan bir `Par` için, isteğe bağlı ikinci argüman
++         `update(fromDiff, fromOriginal)` neyin üretileceğini seçer; varsayılan olarak bu, farkın
++         kendi değeridir; ayrıştırılmış bir farktaki gibi değeri olmayan bir `Par` için ise özgün dizideki değerdir.
+
+% 2 1 0 0ccf2e34139ec9a316cb5de00e1cf915
+
+% 3 1 0 1fd1470f7ee70b2f03f693619d4bd4ab
+
+% 0 1 0 0669755daec78d2b002efab7cc78043d
+
+% 0 1 0 1d822d19dad5342d0d0fc152e28ad96a
+
+% 0 1 0 1454096cde6592e6123d6528364b1d3b
+
+% 1 1 0 0caa6a38ee414bfa133daead38d7a252
+
+@ 0 3 0 190b11afbaa50eff080d8968de8f0279
++         Uygulandığı dizinin sonunun ötesinde silen ya da tutan bir fark panik üretir:
++         başka bir özgün diziye göre hesaplanmıştır.
++   entry #rdiff     her silmeyi benzer bir eklemeyle bir ikame olarak eşleyerek bir `RDiff` verir
+
+% 1 1 0 0de5d415e45dfb26028a4355f4d497c3
+
+@ 0 5 0 151880463e43e53c01b1c50e726f83c9
++         `diff.rdiff(similar)`, farkın değişen her bölgesine (her `Tract.Changed`) bakar
++         ve bölge hem silip hem eklediğinde, silmeleri eklemelerle `Sub` olarak eşler.
++         Bir bölge içinde eşlemenin kendisi de silinen öğelerin eklenenlere karşı farkıdır;
++         karşılaştırma olarak `similar` kullanılır, böylece olabildiğince çok benzer çift
++         sırayla bulunur; artakalanlar düz `Del` ve `Ins` olarak kalır.
+
+% 2 1 0 14d9d16977951cd91858986a5182d53a
+
+% 3 1 0 0bb3268ff8655ee30e02198f52323677
+
+% 0 1 0 04ba46e26096c45a0a90f16d843bce57
+
+% 0 1 0 0911a8846dc1a8a607c50cfae3b62f43
+
+% 0 1 0 08e77f8c287716e10b0d0694875e2dbb
+
+% 0 1 0 14d712934fa769a610dcf35446d302ba
+
+% 0 1 0 0f0c337d33695c310b66336cc0070075
+
+% 0 1 0 072be6f4abfad85011f9c70a616bc2b3
+
+% 0 1 0 19cce9433e426b310961547c2b5ec1f1
+
+% 1 1 0 0f310b179036088008e677ff0e44cd2e
+
+@ 0 13 0 15d9e7cacd35b262197c24346e7b2db7
++         İkinci parametre `subSize` (varsayılan `1`), bir bölgeyi doğrudan,
++         `similar`'a danışmadan eşler; bunun için bölgede eşit sayıda silme ve ekleme bulunmalı ve
++         her birinden en fazla `subSize` olmalıdır: bu boyutta, değerlerin hiçbir ortak yanı olmasa
++         bile karşılık açıktır. Ayrıştırılmış bir farktaki gibi değeri olmayan bir düzenleme hiçbir
++         şeye benzer sayılmaz.
++   entry #collate   değişmeyen ve değişen öğelerin dönüşümlü dizilerine gruplanmış düzenlemeler
++       `Tract`'lerden oluşan bir `List`: her en uzun `Par` dizisi bir `Tract.Unchanged`, aralarındaki her
++       silme ve ekleme dizisi ise silmelerini ve eklemelerini ayrı ayrı tutan bir `Tract.Changed`
++       olur.
++   entry #chunks    her biri konumları, silmeleri ve eklemeleriyle değişen bölgeler
++       Unix biçiminin yazdığı gibi, değişen her bölge için bir tane olmak üzere `Chunk`'lardan oluşan bir `Chain`;
++       aralarındaki değişmeyen öğeler temsil edilmez. `Diff.serialize` bunun üzerine
++       yazılmıştır.
+
+@ 0 1 0 019c93a94fac73411b6ac42033c5d138
++   entry .Change   bir `RDiff`'in tek adımı: bir düzenleme ya da bir öğenin başka bir öğeyle ikamesi
+
+% 1 1 0 09b70e29016e1ac61ffec7bbcabfa68a
+
+@ 0 3 0 0fc7fdb4a786ba3b163f6eaacb08274f
++         `Edit`'in (dolayısıyla `Ins`, `Del` ve `Par`'ın) ve `Sub`'ın mühürlü üst türü; sonuncusu,
++         `Diff#rdiff`'in benzer bir silme ve eklemeden oluşturduğu ikamedir. Bir
++         `RDiff`'in `#changes`'i üzerindeki bir eşlemenin dört durumu vardır.
+
+% 2 1 0 1e5a24c6c24bd3741bb64eb089ab6b2f
+
+% 3 1 0 08b05827b53dc7211ea5758bd4d076cd
+
+% 0 1 0 17051ab99b5a6f820fbb734c2a7b9bfa
+
+% 0 1 0 0fe17d39ee4c6408024830ff17515742
+
+% 0 1 0 18ae0a5805f5a99907a4f90d34e1d84c
+
+% 0 1 0 1d4b8c212081ce5012338461a2e1e8d2
+
+% 0 1 0 056e4e0a175918f61af4d4d0005513b9
+
+% 1 1 0 0f43ed8ba8a9542e016405a702420b46
+
+% 0 1 0 12348145daba71b511f9ff9ac57c2011
+
+% 0 1 0 128360b0b8637d6e0affd79eb4789755
+
+@ 0 2 0 1eb4d03c544356b3007aec5bb181d02e
++     entry #map   değişikliğin öğesine ya da öğelerine bir fonksiyon uygular, konumlarını korur
++   entry .Chunk   bir farkın değişen tek bir bölgesi: nerede olduğu, neyi sildiği ve neyi eklediği
+
+% 1 1 0 15ac7c2662c48f06055c0a72054765d1
+
+@ 0 7 0 03e22e424c2404ae04c8b152ac3db7ff
++         Unix `diff` biçiminin birimi; `Diff#chunks` tarafından verilir: bölgenin sol ve sağ dizilerdeki
++         başlangıç konumları, ardından silmeleri ve eklemeleri.
++     entry #position        bölgenin sol dizideki başlangıç konumu
++     entry #rightPosition   bölgenin sağ dizideki başlangıç konumu
++     entry #dels            bölgenin silmeleri, sırasıyla
++     entry #inss            bölgenin eklemeleri, sırasıyla
++   entry .Edit   bir `Diff`'in tek adımı: bir ekleme, bir silme ya da değişmeyen bir öğe
+
+% 1 1 0 18705ee6a4031dcc0803c35b98cb908b
+
+@ 0 2 0 106cdcd355fb32410281fa99a20f9b3d
++         Bir `Diff`'i oluşturan üç düzenleme olan `Ins`, `Del` ve `Par`'ın mühürlü üst türü. Bir
++         `Edit` aynı zamanda bir `Change`'dir; bu, bir `RDiff`'in adımlarının daha geniş türüdür ve `Sub`'ı ekler.
+
+@ 0 3 0 1453d6695b7ac6ad09bc26104ab7b298
++         Her düzenlemenin `Optional` olan bir `#value`'su vardır: bir `Ins`'in her zaman vardır, ama bir `Del`'in ya da bir
++         `Par`'ın, unix biçiminden okunan bir farktaki gibi, olmayabilir. Türü
++         `Retained` olan bir düzenlemede `kept`, değeri yalın bir öğe olarak okur.
+
+% 0 1 0 1fec29d8fa8be0651fc27f2097791143
+
+% 0 1 0 03c87158145bb8ed189b8d3a6d7b627d
+
+@ 0 5 0 17a2b4cd7a319ecb107a8ce9136d8a47
++     entry #value   taşınıyorsa, düzenlemenin ilgili olduğu öğe
++     entry #map     düzenlemenin öğesine bir fonksiyon uygular, konumlarını korur
++         Sonuç aynı çeşitten bir `Edit`'tir; `Retained` işareti korunmaz ve
++         `retained` ile yeniden kurulabilir.
++   entry .Del   bir silme: sol dizide olup sağda olmayan bir öğe
+
+% 1 1 0 04301b65aff75468087ef97827de9dad
+
+@ 0 6 0 160955f4fcf33a6f129c7f08dbe550f6
++         `Del(left, value)`: sol dizinin `left` konumundaki öğe kaldırılır. Değer
++         `Optional`'dır ve varsayılanı `Unset`'tir, çünkü bir yama yalnızca konuma ihtiyaç duyar;
++         `diff`'ten gelen bir fark onu her zaman kaydeder, unix biçiminden okunan da öyle.
++     entry #left    silinen öğenin sol dizideki konumu, sıfırdan başlayarak
++     entry #value   taşınıyorsa silinen öğe
++   entry .Ins   bir ekleme: sağ dizide olup solda olmayan bir öğe
+
+% 1 1 0 06a21cd56bc4faef01dcf3cba3db280f
+
+@ 0 5 0 0ef98a4584b3a1140ff17e452c47f672
++         `Ins(right, value)`: `value`, sağ dizinin `right` konumuna eklenir. Bir
++         ekleme her zaman değerini taşır, çünkü yama onu başka türlü üretemezdi.
++     entry #right   eklenen öğenin sağ dizideki konumu, sıfırdan başlayarak
++     entry #value   eklenen öğe
++   entry .Par   her iki dizide de birer konumda bulunan, değişmemiş bir öğe
+
+% 1 1 0 14d0268197a20af50ed4422b92f94a16
+
+@ 0 7 0 0c8164645a4e52d9075da221ecb3f6e6
++         `Par(left, right, value)`: sol dizinin `left` konumundaki öğe, sağ dizinin
++         `right` konumundakiyle aynıdır. Değerin varsayılanı `Unset`'tir: değişmeyen satırları tekrarlamayan
++         unix biçiminden okunan bir farkta değer yoktur.
++     entry #left    öğenin sol dizideki konumu, sıfırdan başlayarak
++     entry #right   öğenin sağ dizideki konumu, sıfırdan başlayarak
++     entry #value   taşınıyorsa öğe
++   entry .Sub   bir ikame: sol dizideki bir öğenin yerini sağda benzer bir öğenin alması
+
+% 1 1 0 1100e2a9a8b2eb621499c3174aefe256
+
+@ 0 8 0 032a5ee7223a92d016a98a5f3b409a7b
++         Yalnızca `Diff#rdiff` tarafından, birbirine karşılık geldiğine karar verdiği bir silme ve eklemeden oluşturulur.
++         `Sub(left, right, leftValue, rightValue)`, `left` konumundaki `leftValue` öğesinin
++         `right` konumundaki `rightValue` öğesine dönüştüğünü söyler. Her iki değer de `Optional`'dır, çünkü ayrıştırılmış
++         bir farkın silmelerinin değeri olmayabilir. `RDiff#flip` iki tarafın yerini değiştirir.
++     entry #left         yerine başkası konan öğenin sol dizideki konumu
++     entry #right        yerine geçen öğenin sağ dizideki konumu
++     entry #leftValue    taşınıyorsa, yerine başkası konan öğe
++     entry #rightValue   taşınıyorsa, onun yerine geçen öğe
+
+@ 0 1 0 092e813e2074b6b30eb355362a0da949
++ entry .RDiff   benzer bir silme ve eklemenin bir `Sub` olarak eşlendiği hizalanmış bir fark
+
+% 1 1 0 13a0900412ca60e31699baaa0530da05
+
+@ 0 4 0 0360aa1d68a9c1d70cc0a1a1d31d5ca5
++       `Diff#rdiff`'in sonucu: bir `Diff` ile aynı adımlar; tek fark, bir silme
++       ve bir ekleme birbirine karşılık geldiğinde tek bir `Diff.Sub` olmalarıdır. Görüntülemeye uygundur — değişen bir satır,
++       bir kaldırma ve ilgisiz bir ekleme olarak değil, eskisinin bir değişikliği olarak gösterilir —
++       ve değiştirilmiş bir kaydın aynı kayıt sayıldığı yapılandırılmış kayıtların karşılaştırılmasına da uygundur.
+
+% 2 1 0 1c45aace9e7522991bf8da2b3d680585
+
+% 3 1 0 09f4c355d4dae355003a68ae46084c7d
+
+% 0 1 0 1789e65888ca03ad1329a9d152760838
+
+% 0 1 0 162ad885e2395f9e0d6992f615faef7f
+
+% 1 1 0 0aaa7de91007991e12af9aa37f609b62
+
+% 1 1 0 0445d0a02ca20d4f1d065f9e925c448f
+
+% 0 1 0 1ec5174d63c98c3b0d8112feb9d6307d
+
+@ 0 5 0 0fe050d5592ecf3d0f31dabafbf2befa
++   entry #changes   sırasıyla adımlar: `Par`, `Del`, `Ins` ve `Sub`
++   entry #flip      sağ diziden yeniden sola giden ters hizalanmış fark
++       Eklemeler ve silmeler yer değiştirir ve her `Diff.Par` ile `Diff.Sub`'ın iki konumu
++       (ve bir `Diff.Sub` için iki değeri) yer değiştirir.
++   entry #map       her adımın öğesine ya da öğelerine bir fonksiyon uygular
+
+@ 0 1 0 150a022fd3691ced17c6c1e9bc1bf6a7
++ entry .Tract   bir farkın bir kesiti: ya değişen bir bölge ya da değişmeyen öğelerden oluşan bir uzantı
+
+% 1 1 0 01ca002c4d999fd51678420bb94a2b0d
+
+@ 0 3 0 0937287770bd8dc50dbf6f3c5f04a72d
++       `Diff#collate` bir farkı dönüşümlü `Tract`'lere böler. `Changed` bir kesit,
++       bir bölgenin silmelerini ve eklemelerini ayrı ayrı tutar; `Diff#rdiff`'in eşlediği de budur;
++       `Unchanged` bir kesit ise bölgeler arasındaki `Diff.Par`'ları tutar.
+
+% 2 1 0 177df52756b815101374a1d1d0e0de21
+
+% 3 1 0 100c35a56a4074630b8a4352f5c5f474
+
+% 0 1 0 0aa08982e6043d3600fbec3d80733683
+
+% 0 1 0 052bbd09f733caa30df3b2c155cc702e
+
+% 0 1 0 1fcd19a9c4be0d2e031a60a70bcb5a37
+
+% 1 1 0 1865d56d66d14c5219ff7c050b7b0014
+
+@ 0 5 0 09daf727ab98f56c04e113aeb6184938
++   entry .Changed   değişen bir bölge: silmeleri ve eklemeleri
++     entry #deletions    bölgenin silmeleri, sırasıyla
++     entry #insertions   bölgenin eklemeleri, sırasıyla
++   entry .Unchanged   değişmeyen öğelerden oluşan bir dizi
++     entry #retentions   dizinin `Par`'ları, sırasıyla
+
+@ 0 6 0 0a6b67309365b4cd1d1721328fe628e0
++ entry .Retained   bir farkın her düzenlemesinin öğesini taşıdığının tür düzeyindeki kanıtı
++     `Retained` bir inceltmedir, `Any { type Retain = true }`; değerlerinin mevcut olduğu bilinen bir `Diff.Edit`'i ya da bir
++     `Diff`'i işaretler. `diff` ve `Redraft#resolve` bir
++     `Diff[element] & Retained` döndürür; unix biçiminden okunan ya da elle kurulan bir fark ise
++     bu türde değildir. Bir trait değil bir inceltme olduğundan, işaretin çalışma zamanında hiçbir maliyeti yoktur: bir
++     `Diff.Edit[Text] & Retained`, diğerleri gibi bir `Diff.Edit`'tir.
+
+@ 0 3 0 1cb8a1d91522cb6d03a1eeff454d4e58
++     İki işlem bu kanıta ihtiyaç duyar. `kept`, bir düzenlemenin değerini
++     bir `Optional` yerine yalın bir öğe olarak okur ve `Diff.redraft` bir farkı bir `Redraft` olarak görüntüler;
++     bu da korunan ve silinen her satırı yeniden üretmelidir.
+
+% 2 1 0 1ca7027e5cd54a3a066acc277b18636f
+
+% 3 1 0 09a6b3789ef41e1701c903dd21563814
+
+% 0 1 0 1c30bbd6fa7a25d20e904a805505e003
+
+% 0 1 0 15cb6620c8ab183e1248f76642a3719a
+
+% 1 1 0 1577b50d1ae2071705019453182e30e4
+
+@ 0 2 0 17f3ff53566adb99108b9b216ccedee9
++     `retained`, yapısı gereği değerlerini taşıdığı bilinen bir fark ya da düzenleme için bir değeri korunmuş olarak işaretler;
++     `retentions` ise korunmuş bir farkın düzenlemelerini işaretle birlikte verir.
+
+@ 0 5 0 16ffb69c5e3adbcc14ef1d54dbcf6764
++ entry .retained   her değerin mevcut olduğu bilinen bir düzenlemeyi ya da farkı `Retained` olarak işaretler
++     `Diff.Edit` ve `Diff` üzerinde, alıcıyı `& Retained` türüyle döndüren bir genişletme. Hiçbir şeyi
++     denetlemez: her değeri yeni sağlamış olan kodun bu durumu kaydettiği yerdir;
++     `diff` ve `Redraft#resolve` de böyle yapar. Düzenlemelerinde değer eksik olan bir farkı işaretlemek, `kept`'in
++     yok olan değerleri öğeymiş gibi döndürmesine ve görüntülenen bir yeniden taslağın yanlış olmasına yol açar.
+
+% 2 1 0 10b9a1927d164a770ba0bdf4625ac9b6
+
+% 3 1 0 053883b54c0cf29200aebb8eaccbe98a
+
+% 0 1 0 11b123dbddfc274d14daaf929028113a
+
+% 0 1 0 0b6e7fd04a0d389c14e65e6a44501669
+
+% 1 1 0 11bd81eeb17cd13014c8421d2821296f
+
+@ 0 2 0 1cbeb1293df5b4990d61e5f210c90e62
++     `Diff.Edit#map` ve `Diff#map` işareti düşürür; eşlenen değerler hâlâ mevcutsa işaret `retained` ile
++     yeniden uygulanmalıdır.
+
+@ 0 4 0 123467ea6ea1d1581af664b5fed8f4f4
++ entry .kept   bir düzenlemenin değeri: `Retained` bir düzenlemede yalın bir öğe, aksi halde `Optional`
++     Herhangi bir `Diff.Edit` üzerinde bir genişletme. Statik türü `Retained` olan bir düzenlemede, öğenin
++     kendisini döndüren bir `transparent inline` erişimcidir, bu yüzden hiçbir yokluğun ele alınması
++     gerekmez; diğer her düzenlemede ya da tür bilinmediğinde `#value`'dur, yani bir
+
+% 0 1 0 15df7cd9ff98db700f73d14414c466ff
+
+% 2 1 0 1cc1d9c65040905103473c07037dab3c
+
+% 3 1 0 1cbd7b12c5dfe67f0d157110939f4b6e
+
+% 0 1 0 176ed9826aaf0da001ff6fb5ffc151cf
+
+% 0 1 0 03b00ce7ad32f5be05f4e483a09c78e7
+
+% 1 1 0 0d03c3a570ece5da174c7ae31ac46488
+
+@ 0 3 0 011e14053c4cf27c1dac9bc2ed8a474c
++ entry .retentions   korunmuş bir farkın düzenlemeleri, her biri `Retained` olarak türlendirilmiş
++     `Diff[element] & Retained` üzerinde bir genişletme; `#edits`'ini bir `List[Edit[element] &
++     Retained]` olarak verir, böylece yalın bir öğe okumak için her birine `kept` uygulanabilir.
+
+@ 0 1 0 008a82923608c8cb0d63f17082435f44
++ entry .Redraft   metin satırları için hoşgörülü bir yama: yalnızca değişiklikler, yerleri özgün metinde aranarak bulunur
+
+% 1 1 0 18b18466b2a7b4cc067dbcef64dc8c8d
+
+@ 0 5 0 163f5cbd47d07e710bc41643d417882f
++       Unix `diff` biçimi her değişikliğin konumunu tam olarak belirtir ve yer değiştirmiş bir
++       metne uygulanmaz. Bir `Redraft` yalnızca kaldırılacak ve eklenecek satırları belirtir;
++       onları yerleştirmek için gereken en az sayıda değişmeyen satırı da ekler ve nereye ait olduklarını
++       özgün metinde arayarak bulur. Bir kişinin ya da bir dil modelinin, yalnızca okuduğu bir metne
++       bir düzenleme önerebileceği biçim budur.
+
+@ 0 2 0 107815e0c500f10f144da6c0f65aa251
++       Bir yeniden taslak, genellikle metin satırlarından ayrıştırılan bir `Redraft.Directive` dizisidir;
++       ayrıştırma `Redraft.parse` ile yapılır:
+
+@ 0 5 0 1022eb7a55063e37040624acdf6aa8ea
++       - `- line`, `line`'ı kaldırır; `+ line` ise `line`'ı ekler;
++       - `< line` ve `> line` koşulsuz olarak kaldırır ve ekler;
++       - diğer her satır bağlamdır ve özgün metnin bir satırıyla eşleşmelidir;
++       - `\` ile başlayan bir satır, `\` kaldırılmış bir bağlamdır; kendisi bir işaretçiyle başlayan
++         bir bağlam satırı için kullanılır.
+
+% 2 1 0 12624fc76c3391ec1383277f3c32dc4c
+
+% 3 1 0 1c9a6254f46917f41c1dddf84edaee83
+
+% 4 1 0 0932fae0e310f5e511b6ae1d7efb20c5
+
+% 0 1 0 06bf6c1fc80760bf04c6639ac8036e72
+
+% 0 1 0 0ab5dd85835952a80c47350d189e4ead
+
+% 0 1 0 0108b2fcb07c6d0312453abac90b8b1c
+
+% 1 1 0 064818c1f48b593f134cffec183327a0
+
+@ 0 7 0 009c7622a9672e7815ac07404626778a
++       Bağlam satırları ve kaldırılan satırlar sırayla eşleştirilir, her biri bir öncekinden sonra gelen ilk eşleşen satırla;
++       bu yüzden aralarındaki değişmeyen satırların yazılması gerekmez; bir ekleme
++       eşleşen son satırdan sonra gelir. Bir `- x` ya da `+ x` satırı, özgün metinde de
++       değişmez `- x` ya da `+ x` satırı varsa belirsizdir, çünkü onun bağlamı olabilir: belirsizlik
++       bildirilir ve koşulsuz `<`/`>` yazımları onu çözer. Daha aşağıda da eşleşecek bir
++       değişiklik — `a`, `b`, `a`'ya karşı `- a` — yetersiz sabitlenmiştir ve tahminle uygulanmak yerine
++       bildirilir; bir bağlam satırı daha onu sabitler.
+
+@ 0 3 0 005120896ab87af00be47dbb8d0390b8
++       `#patch` bir yeniden taslağı uygular, `#resolve` onu tarif ettiği `Diff`'e dönüştürür ve
++       `#verify` sorunlarını hata bildirmeden listeler. `Diff.redraft` bir farkı yeniden taslak olarak görüntüler
++       ve `#serialize` bir yeniden taslağı yeniden satırlar olarak yazar.
+
+% 1 1 0 05596dd78d926b0b1d0bb216a6c89219
+
+% 0 1 0 09e1d38840383d7001529b3722f7813d
+
+@ 0 6 0 012d884e3cd2967708c5a8ed6551df31
++   entry .parse   metin satırlarından bir yeniden taslak okur
++       Her satır bir `Redraft.Directive` olur: `+ ` ve `- ` (ya da yalın bir `+` veya `-`) bir `Mark`,
++       yani satırın geri kalanını ekleyen ya da kaldıran bir yönerge; `> ` ve `< ` koşulsuz bir `Add` ya da
++       `Cut`; `\` ile başlayan bir satır, geri kalanının bir `Keep`'i; diğer her satır ise kendisinin bir `Keep`'i olur.
++       Ayrıştırma asla başarısız olmaz; yeniden taslağın uygulanıp uygulanmadığı, özgün bir metne karşı
++       `Redraft#resolve`, `Redraft#patch` ya da `Redraft#verify` ile denetlenir.
+
+% 2 1 0 0d64da100682189419fc6aaa2595877c
+
+% 3 1 0 161a90c0fc3e4894139d5292d2156be2
+
+% 0 1 0 1288798be4d5098f02e2e125c204520c
+
+% 0 1 0 0a9ff90c83d16cd00bfffd5d23c5eb62
+
+% 1 1 0 0ef0692e4a9227ac171e1e349d561e74
+
+@ 0 7 0 180d898bf9907886155a26ea15262b4c
++   entry .render   korunmuş bir metin farkını verilen bağlamla bir yeniden taslak olarak görüntüler
++       `Diff.redraft`'ın gerçekleştirimi; onu çağırmanın olağan yolu odur. `Minimal`
++       bağlam açgözlü biçimde bulunur: bağlam satırları, bir değişiklikten en uzak olandan başlayarak,
++       yeniden taslak özgün metne belirsizlik olmadan uygulanmaya ve aynı sonucu vermeye devam ettiği
++       sürece atılır. `+` ya da `-` olarak belirsiz olacak bir ekleme ya da kaldırma
++       `>` ya da `<` olarak yazılır.
++   entry .Directive   bir yeniden taslağın tek bir satırı: bağlam, ekleme, kaldırma ya da belirsiz bir işaret
+
+% 1 1 0 0f11b9c3b2c637691172de24a5a6a42a
+
+@ 0 17 0 14b98061910bc23f07a02bff7421aadb
++         `Redraft.parse`'ın her satırdan oluşturduğu ve `Redraft#serialize`'ın geri yazdığı şey.
++         `Mark`, olağan `+`/`-` biçimidir; özgün metin işaretli değişmez satırı bağlam olarak içermedikçe
++         bir ekleme ya da kaldırma olarak okunur; `Add` ve `Cut` ise
++         koşulsuz `>`/`<` biçimleridir.
++     entry .Keep   özgün metnin bir satırıyla eşleşmesi gereken bir bağlam satırı
++       entry #line   satırın metni
++     entry .Add    `> line` olarak yazılan koşulsuz bir ekleme
++       entry #line   eklenecek satır
++     entry .Cut    özgün metinde bulunması gereken bir satırın, `< line` olarak yazılan koşulsuz kaldırılması
++       entry #line   kaldırılacak satır
++     entry .Mark   `+ line` ya da `- line` olarak yazılan bir ekleme ya da kaldırma
++       entry #line     işaretçisi olmadan, eklenecek ya da kaldırılacak satır
++       entry #insert   ekleme (`+`) için `true`, kaldırma (`-`) için `false`
++   entry .Anomaly   bir yeniden taslağı uygularken bulunan bir sorun: nerede, ne ve neden
++       `Redraft#verify` tarafından döndürülür ve bir `Redraft.Error`'ın özüdür. `line`,
++       hatalı yönergenin sıfırdan başlayan indeksi, `text` adlandırdığı satır ve `reason` bir
++       `Redraft.Error.Reason`'dır.
+
+% 2 1 0 0d140fa7d914641810b510043b1e14f9
+
+% 3 1 0 074a1953731af6f904d2e13ab72d31a6
+
+% 0 1 0 1d4866d6e9b23c391577f37fb3750f4a
+
+% 0 1 0 012f2d32eb2aec390d0daa63488d523d
+
+% 1 1 0 01efba5656bf286a12ab3cc7c8ae937c
+
+@ 0 1 0 11788a8fb6d59ce4004853bedd329079
++   entry .Context   görüntülenen bir yeniden taslağın ne kadar değişmeyen bağlam tuttuğu
+
+% 1 1 0 1f9fad89c7318e4d03c4090fecef68f5
+
+@ 0 6 0 0007e60e020028000c10e7fb07300b22
++         `Diff.redraft`'a geçirilir. `Minimal` yalnızca, olmadıklarında yeniden taslağın belirsiz olacağı ya da
++         başka bir yere uygulanacağı bağlam satırlarını tutar; `Full` her değişmeyen
++         satırı tutar; `Fixed(lines)` ise, birleşik (unified) bir farkın yaptığı gibi, bir değişikliğe en fazla `lines` uzaklıktakileri tutar.
++     entry .Fixed   bir değişikliğe sabit bir uzaklık içindeki değişmeyen satırlar
++       entry #lines   her değişikliğin iki yanında kaç bağlam satırı tutulacağı
++   entry .Error   bir yeniden taslak özgün metne uygulanamadığında bildirilir
+
+% 1 1 0 1c5321af5aed8ad5101e4a8c31f96af5
+
+@ 0 3 0 0d9f7d7efc88bc4013a9d30360a7ed32
++         Hata `↯/s.78.2`: _the redraft could not be applied at line `line` (`text`) because `reason`_.
++         `Redraft#resolve` ve `Redraft#patch` tarafından, bulunan ilk anomali için bildirilir; hepsini listelemek için
++         `Redraft#verify` kullanılır.
+
+% 2 1 0 11e5dab5b088f875197688d9ee7230c0
+
+% 3 1 0 1f42ab1c5b3b29721f01a8417845be54
+
+% 0 1 0 199d7e5ac508520317122dd2f84a380b
+
+% 0 1 0 0a37570b5a960a8a12e3d1e2ca4d241b
+
+% 0 1 0 1b2fb71bc79ff8fe1c9a54ea50495033
+
+% 1 1 0 062f775054c5f364092508e54b8c8625
+
+@ 0 1 0 0d86d72f6ff3352c1d7062c04c1780d8
++     entry .Reason   bir yeniden taslağın bir yönergesinin neden uygulanamadığı
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 24 0 019d3fabddd7f9ac06f76cb03ba1d7a7
++           `NoMatch` (_no matching line could be found in the original_): bir bağlam ya da kaldırılan
++           satır, özgün metinde kendisinden önce eşleşen satırlardan sonra bulunmuyor. `Ambiguous` (_the
++           change could be interpreted in more than one way_): bir `+`/`-` satırı ya bir
++           değişiklik ya da işaretli değişmez satır için bir bağlam satırı olabilir; `>`/`<` ile yazılmalı ya da
++           bağlam `\` ile kaçışlanmalıdır. `Unanchored` (_there is not enough context to locate the
++           change unambiguously_): satır daha ileride de eşleşir; bir bağlam satırı eklenmelidir.
++       entry .communicable   her nedeni bir ileti olarak betimler
++       entry #number   nedenin numarası, hata kodunun ikinci kısmı
++     entry #line     uygulanamayan yönergenin sıfırdan başlayan indeksi
++     entry #text     yönergenin adlandırdığı metin satırı
++     entry #reason   bir `Redraft.Error.Reason` olarak, neden uygulanamadığı
++   entry #directives   yeniden taslağın yönergeleri, sırasıyla
++   entry #serialize    `Redraft.parse`'ın geri okuduğu metin satırları olarak yeniden taslak
++       `Mark`'lar `+ ` ve `- `, `Add` ve `Cut` ise `> ` ve `< ` olarak yazılır; bir işaretçiyle
++       ya da `\` ile başlayan bir bağlam satırı bir `\` ile kaçışlanır.
++   entry #resolve      yeniden taslağın özgün bir metne karşı tarif ettiği `Diff`, ya da bir `Redraft.Error`
++       Yeniden taslağın yönergelerini, `==` ya da verilen karşılaştırmayla, `original`'a karşı eşleştirir
++       ve özgün metnin her satırı üzerinde bir `Diff[Text] & Retained` döndürür. İlk anomali için bir
++       `Redraft.Error` bildirir, bu yüzden bir `Tactic[Redraft.Error]` gerektirir.
++   entry #verify       yeniden taslağın özgün bir metne karşı sahip olduğu her anomali, hata bildirmeden
++       Boş bir `List`, yeniden taslağın sorunsuz uygulandığı anlamına gelir.
++   entry #patch        yeniden taslağı özgün bir metne uygular ve düzenlenmiş satırları verir
++       `#resolve`, ardından `Diff#patch`: bir `Chain[Text]`, ya da kapsamdaki
++       `Tactic[Redraft.Error]` aracılığıyla bildirilen bir `Redraft.Error`.
+
+% 2 1 0 149c7015a4d86f3905d9fd77c4c00580
+
+% 3 1 0 15f6551646d0f175105ddcca44447744
+
+% 4 1 0 0bb5b8bfbabf8b47178f1c828c1dc3f8
+
+% 0 1 0 069df5c5321100b81ec997af24be4295
+
+% 1 1 0 14bc7d916b43e14210911858a0aa51e0
+
+@ 0 7 0 0598dfe5c90d2a3f0889aedfcf413871
++ entry .evolve   öğeleri bir dizi sürüm boyunca izler ve her birini hepsinde tanır
++     `evolve(versions)` her sürümü bir sonrakiyle karşılaştırır ve sonuçları tek bir
++     `Evolution`'da birleştirir: her biri, içinde bulunduğu sürümler kümesiyle birlikte bir öğe olan atomlardan oluşan tek bir dizi.
++     Kaybolup sonra geri dönen bir öğe, farkların izin verdiği yerde aynı atom olarak
++     tanınır. İsteğe bağlı `similar` karşılaştırması her adımı hizalanmış bir
++     fark (`Diff#rdiff`) yapar; böylece değiştirilmiş bir öğe yeni bir atom başlatmak yerine kendi atomunu
++     sürdürür. Öğe türü bir `ClassTag` gerektirir.
+
+% 2 1 0 1bfe916e08595b33004e4aad30ebf326
+
+% 3 1 0 1466de2f5c5184a31f8c82869387fb97
+
+% 0 1 0 1c48a4b0b0a44b2609396fa6f0a2024d
+
+% 0 1 0 0f5507654fabb6dc08ce627f0ace4470
+
+% 0 1 0 11d6e4e68912594408d6dca05181a7bd
+
+% 1 1 0 1f5bd808cf89d75615b90e5f00dc96e5
+
+@ 0 1 0 12dcdd5d77af3cfc138a9506e82016ec
++ entry .Evolution   sürümleriyle etiketlenmiş öğelerden oluşan tek bir dizi olarak, birçok sürümün geçmişi
+
+% 1 1 0 0e4c5943892a97d904130a4fdf4b6058
+
+@ 0 5 0 1ff184e988dd000e01022817b0694592
++       `evolve` ile oluşturulur. `#sequence`'ı her sürümün her öğesini, her biriyle tutarlı bir
++       sırada iç içe yerleştirir ve her `Evolution.Atom`, içinde göründüğü sürümleri
++       `Ordinal` ile kaydeder. Bir sıra sayısına uygulandığında o sürümü tam olarak
++       yeniden kurar; bir belge geçmişinin, bir geri alma yığınının ya da bir taslak dizisinin
++       istediği yapı budur.
+
+% 0 1 0 15b660f675beea740331433608e2096c
+
+@ 0 7 0 044f18260b2844341a50f06a4265e621
++   entry .Atom   içinde bulunduğu sürümlerle birlikte bir evrimin tek bir öğesi
++     entry #value      öğe
++     entry #presence   öğenin göründüğü sürümlerin sıra sayıları
++     entry #add        başka bir sürümde de bulunan aynı atom
++     entry #has        öğenin bir sürümde bulunup bulunmadığı
++   entry #sequence   her sürümün her öğesi, sırasıyla, her biri sürümleriyle birlikte
++   entry #apply      bir sürümü sıra sayısıyla yeniden kurar (ilki için `Prim`)

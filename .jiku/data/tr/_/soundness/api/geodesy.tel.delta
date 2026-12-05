@@ -1,0 +1,829 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 13682742deb4a48416b253e3be12b424
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 083f92d1a261a4760f587b7a57c5070f
++ info   açılar, Dünya üzerindeki konumlar, pusula kerterizleri, geohash'ler ve `geo:` URI'leri türlü değerler olarak
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 10 0 0f0dab6d6cbd93f61d5b85c16cd21f44
++     _Geodesy_, aksi halde çıplak double'larda tuttuğu şeyler için coğrafi kod türleri sağlar.
++     Bir `Angle` gerçek bir açısal niceliktir — derece, radyan ya da tur cinsinden oluşturulur,
++     modüler olarak toplanır ve ölçeklenir, esas ya da kanonik bir değere normalleştirilir — böylece
++     hiçbir `Double`, birimi hafızaya kalmış bir açıyı temsil etmez. Bir `Location`, tek bir makine
++     sözcüğüne paketlenmiş bir enlem ve boylamdır; buradan başka bir konuma olan ilk kerteriz,
++     ikisi arasındaki büyük çember uzaklığı ve konumun geohash'i hesaplanır. Bir kerteriz, bir
++     tür argümanıyla seçilen 4, 8 ya da 16 kerterizli bir pusula gülünün bir noktasına çözümlenir
++     ya da kuzeyden veya doğudan ölçülen bir `Angle` olarak kalır; bir `Geolocation` ise yükseklik,
++     belirsizlik ve parametreler içeren bir konumdur ve bir RFC 5870 `geo:` URI'sinden okunur,
++     bu biçimde yazılır.
+
+% 2 1 0 07a2f3a97693cb2218b47021b797dc4e
+
+% 3 1 0 1d69b555e63e3b3f1edc150aad3e98ff
+
+% 4 1 0 0b5650d138970e9a10acc960a9a819f7
+
+% 0 1 0 0ec0cbc75df83b33073d505d275d0234
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 0de1f5a1ddf7d741136f8635834234dc
+
+% 0 1 0 13a11911d49a7ed51ffeec7a0152d060
+
+% 0 1 0 09441b34ed9451330fc6714567f287ab
+
+% 0 1 0 0db450ec1a2f4eca03479621396433aa
+
+% 0 1 0 1817b20c714129c70e98899035b79c62
+
+% 0 1 0 0a310acf281f74c41e6190ab2e87f2c6
+
+% 0 1 0 0049fa0a5d85a506062f1c9458935e5c
+
+% 0 1 0 1b526a560ec8e9990e86a166662501da
+
+% 1 1 0 0ef1d41668752ec018d5eb89e738f6cf
+
+@ 0 8 0 02b15288b8cf50020c8a5a597fdcdd28
++     `import soundness.*` hiçbir given getirmediği için iki given adıyla içe aktarılır. Bir
++     açının metin biçimi, bir ondalık basamağa kadar derece ve bir `°`, `angleShowable`'dır;
++     bu bir üst düzey given'dır, çünkü `Angle` metin yığınının altındaki bir bileşende yer alır ve
++     companion nesnesi onu taşıyamaz. Bir kerterizin hangi pusulaya göre çözümleneceği,
++     `compassBearings` seçim paketinden bir given'dır: `fourPointCompassBearing`, `eightPointCompassBearing`,
++     `sixteenPointCompassBearing` ya da kerterizi bir açı olarak vermek için `fromNorthBearing` ve
++     `fromEastBearing`. Geri kalan her şey — açılar üzerindeki aritmetik, incelemeleri,
++     `Location` ve `Geolocation` kodekleri — companion nesnelerindedir ve içe aktarma gerektirmez.
+
+@ 0 1 0 1a27b2eabeb00d7d136b91b85df2e1f0
++     Kütüphane iki kaynak kümesinden oluşur:
+
+@ 0 6 0 1f9a8f93cc542e041bad768744ce8823
++     - `geodesy.angle` — `Angle`, aritmetiği, `Degree`, `ArcMinute`, `ArcSecond` ve
++       `deg` ile `rad` genişletmeleri. Hypotenuse ve symbolism dışında hiçbir şeye bağımlı değildir;
++       böylece metin yığınının altındaki kütüphaneler (bir rengin tonu, bir döndürme) geri kalanı
++       olmadan bir açı kullanabilir.
++     - `geodesy.core` — `Location`, `Compass` ve rüzgârlar, `Directional`, `Locatable`,
++       `Geolocation`, `angleShowable` ve `compassBearings` paketi.
+
+@ 0 2 0 112870a50a8d28720fc11ba8376218a0
++     Her ikisi de JVM, Scala.js ve Scala Native için derlenir ve her şey `soundness` şemsiye
++     modülüne aktarılır; orada `compassBearings` paketi şemsiyenin kendi paketiyle birleşir.
+
+% 0 1 0 12485a04c3b429d81f432f10e0012dab
+
+% 0 1 0 1278ebb6db3985e0029a1a82ab68a179
+
+% 0 1 0 1e42c142ba85aeb41c7059085d10131a
+
+% 0 1 0 11217f2b5e7cd8d614801e20b5d6bd2d
+
+% 0 1 0 0fc7cb957f0daaa30ad9e38d436fa050
+
+@ 0 1 0 0f18e5675870b2f1149717be76280673
++ entry .Angle   bir nicelik olarak açı: derece, radyan ya da tur cinsinden kurulur, sarmalanan aritmetikle
+
+% 1 1 0 1461072e35ecbb9a1cedbeba357d6e78
+
+@ 0 4 0 1178ece755dc7b6b045e7393adc98d27
++       `Angle`, radyan cinsinden bir `Double` üzerinde opak bir türdür; bu yüzden bir açı çıplak
++       bir sayıyla ya da bir uzunlukla karıştırılamaz ve birimi hiçbir zaman bir gelenek meselesi
++       değildir. Birimi aracılığıyla oluşturulur — `Angle.degrees(45)`, `45.deg`, `Angle.turns(0.25)`,
++       `Angle(math.Pi/4)` ya da `0.785.rad` — ve herhangi bir birimde geri okunur: `degrees`, `radians`,
+
+% 0 1 0 02b931eac5964643044a64d3452c1c35
+
+% 2 1 0 0427135d5d00dba616299d00d8500175
+
+% 3 1 0 14bd69165ff07edc07d17916b63bad45
+
+% 0 1 0 13066e3833ea86f51e3015dee6381087
+
+% 0 1 0 05856861695a6d22063175267d6531e8
+
+% 0 1 0 09dd4ef1122203b60fcbc298b2c3fb19
+
+% 0 1 0 15cb204a5874b0a8068eeea7d30e91cb
+
+% 0 1 0 0f33fe87519cb37310110fc4b8539138
+
+% 0 1 0 1eca6605ab206ee61bd80871393eda73
+
+% 0 1 0 1621b4b1dc6f2b541c9e816b05e1ad05
+
+% 0 1 0 0b27620cf65e1f7d07fdd8ecc75ca2c6
+
+% 0 1 0 143d60889c21e643040e5ac542dcbc9a
+
+% 1 1 0 0d1df770a36a5dfc0c7d60e8d0a1b4ef
+
+@ 0 5 0 1c4dcd3fa87a100c00297055f413c34a
++       Aritmetik, açıların yaptığı gibi sarmalanır: açılar arasında `+` ve `-`, her iki yanda bir
++       `Double` ile `*` ve `/` tam tur moduluna indirgenir; böylece 370° ile 10° her işlemden sonra
++       aynı açıdır. İki normal biçim mevcuttur: `[0°, 360°)` aralığında `principal`
++       ve `[−180°, 180°)` aralığında `canonical`. `45.deg` literali bir tamsayı literali için de çalışır,
++       çünkü genişletmenin aldığı `Double` türüne genişler.
+
+@ 0 5 0 03c1037bdde2f06219c8675424098f69
++       Gösterim iki yerdedir. `inspect` companion nesnesindedir, tam hassasiyetle
++       (`7.25°`); böylece bir hata ayıklama gösterimi hiçbir zaman bir içe aktarmayı hatırlamaya bağlı olmaz;
++       görüntüleme için bir ondalık basamağa yuvarlayan `show` ise üst düzey `angleShowable` given'ıdır
++       ve adıyla içe aktarılmalıdır, çünkü `geodesy.angle` bileşeni metin yığınının altında yer alır
++       ve onu buraya koyamaz.
+
+@ 0 2 0 1e6c93b15fb800e80f03a201a191ea83
++       `Compass[n](angle)` bir açıyı bir pusula noktasına çözümler; `Location#bearing` ise
++       kuzeyden saat yönünde ölçülen bir kerteriz üretir.
+
+% 0 1 0 02737bb414ca7d2f14498738c280c888
+
+% 0 1 0 02514f35f86603d70c1de3112f486994
+
+% 1 1 0 00f4ef6b447dbff4089c84cddc18c7b0
+
+@ 0 3 0 17e1f300d5e4ab3605e16a463a3e2d7f
++ entry .Degree   bir `Angle` olarak bir derece: π/180 radyan
++     Çarpılacak bir sabit: `45.0*Degree` 45°'dir ve `Degree/60.0` `ArcMinute`'tir.
++     `deg` genişletmesi, alıcısıyla çarpılmış aynı açıdır.
+
+@ 0 1 0 1f02357804745b31179c4a65aff6c459
++ entry .ArcMinute   bir `Angle` olarak bir yay dakikası, bir derecenin altmışta biri
+
+@ 0 1 0 0ed471e0fcabed1e1d3d9b12a5614e75
++ entry .ArcSecond   bir `Angle` olarak bir yay saniyesi, bir yay dakikasının altmışta biri
+
+@ 0 4 0 0cef1f88fcabdbe113208f0a585ab6c1
++ entry .deg   bu kadar derecelik bir açı, `45.0.deg` biçiminde
++     `Double` üzerinde bir genişletme: `51.5074.deg`. Bir tamsayı literali genişler, bu yüzden `45.deg`
++     de çalışır. Negatif bir değer en açık biçimde parantez içinde, `(-0.1278).deg`, ya da
++     `Angle.degrees(-0.1278)` olarak yazılır; `Angle`'ın kendine ait tekli olumsuzlaması yoktur.
+
+@ 0 2 0 106c73f815fb7e210bd0dbcd269e7e3a
++ entry .rad   bu kadar radyanlık bir açı, `math.Pi.rad` biçiminde
++     `Double` üzerinde bir genişletme; `Angle(value)` ile aynıdır.
+
+@ 0 6 0 035dbe758c45dc610cc4495811e3d19a
++ entry .angleShowable   bir açıyı bir ondalık basamağa kadar derece ve bir `°` ile gösterir: `45.0°`
++     `Angle` için `Showable` given'ı. Üst düzey bir given'dır, bu yüzden adıyla içe aktarılmalıdır
++     — `import soundness.angleShowable` — çünkü `Angle`, metin yığınının altındaki
++     `geodesy.angle` bileşeninde bildirilir ve companion nesnesi bir `Showable` tutamaz.
++     Yuvarlama görüntüleme içindir: `Angle.degrees(7.25).show` `7.3°` verirken
++     `inspect` `7.25°` verir.
+
+% 2 1 0 18488e9b62ee4c0a058deda3ebf804eb
+
+% 3 1 0 0c3590f3e0e42744163979d2fa2257dc
+
+% 4 1 0 1df13546ebff6dd715336b6519c31f17
+
+% 0 1 0 057894a7d67fce681b07becfa79a7fac
+
+% 0 1 0 0fe4c0739d04c007046a236f54d75674
+
+% 1 1 0 1bbdeb5106d9cdb906ce0f26ddad753c
+
+@ 0 1 0 0bb21496fce29eb719a5fa33ec6f3ae8
++ entry .angleInternal   opak `Angle` türünü ve genişletmelerini bildiren object
+
+% 1 1 0 05bb3bc6dc003d9000a2959d00defc77
+
+% 2 1 0 15fff976769a0fe7025c79f943924085
+
+@ 0 37 0 19b426233c36e31302dd8c3cd689c9cd
++       Doğrudan kullanım için değildir: `Angle` buradan `geodesy` paketine aktarılır ve
++       aşağıdaki genişletmeler opak türün örtük kapsamı aracılığıyla bulunur. `geodesy` paketi
++       altındaki sayfası tam açıklamayı içerir.
++   entry .Angle   opak açı türü; bkz. `geodesy.Angle`
++     entry .apply   verilen radyan cinsinden bir açı
++         `Angle(math.Pi)` yarım turdur; bir `Double` üzerinde `.rad` aynıdır.
++     entry .degrees   verilen derece cinsinden bir açı, `Angle.degrees(45)` biçiminde
++         Companion nesnesinin kurucusu; bir açı üzerindeki `degrees` genişletmesi onu geri okur.
++         `45.deg` ve `45.0*Degree` aynı açıdır.
++     entry .turns   tam turun verilen kesri kadar bir açı, `Angle.turns(0.5)` biçiminde
++     entry .addable   `angle + angle`, tam tur moduluna indirgenmiş
++         `350.deg + 20.deg` 10°'dir. Companion nesnesindeki `Addable` given'ı.
++     entry .subtractable   `angle - angle`, tam tur moduluna negatif olmayan bir sonuca indirgenmiş
++         `10.deg - 20.deg` 350°'dir: sonuç esas değerdir.
++     entry .multiplicable   `angle * double`, tam tur moduluna indirgenmiş
++         `Angle.degrees(100)*4.0` 40°'dir. `ArcMinute*60.0` bir derecedir.
++     entry .divisible   `angle / double`, tam tur moduluna indirgenmiş
++         `Angle.degrees(90)/2.0` 45°'dir; `Degree/60.0` `ArcMinute`'tir.
++     entry .multiplicable2   `double * angle`: bir açıyı soldan çarpan bir skaler
++         `2.0*Angle.degrees(90)`, `Angle.degrees(90)*2.0` gibi 180°'dir.
++     entry .inspectable   tam hassasiyetle derece cinsinden bir hata ayıklama gösterimi: `7.25°`
++         Görüntüleme için bir ondalık basamağa yuvarlayan `angleShowable`'ın aksine, inceleme
++         derecelerin `Double`'ın kendi gösterimini yazar, çünkü yuvarlayan bir gösterim, göstermek için
++         var olduğu durumu gizlerdi. Companion nesnesindedir, bu yüzden içe aktarma gerektirmez.
++   entry .degrees   derece cinsinden açı, bir `Double` olarak
++       `45.deg.degrees` `45.0`'dır. İndirgenmez: `Angle.degrees(375)` olarak kurulan bir açı,
++       `principal` ya da `canonical` alınana kadar 375 olarak geri okunur.
++   entry .radians   radyan cinsinden açı, bir `Double` olarak
++       Temsilin kendisi: `90.deg.radians` π/2'dir. `Location#surfaceDistance`'tan gelen bir
++       büyük çember uzaklığı, radyanları bir kürenin yarıçapıyla çarpıldığında yüzeyi boyunca
++       bir uzunluk veren bir açıdır.
++   entry .turns   tam turun bir kesri olarak açı
++       `Angle.degrees(90).turns` `0.25`'tir.
++   entry .principal   `[0, 2π)` aralığındaki eşdeğer açı: 375° 15° olur, −30° 330° olur
++       Bir pusula kerterizinin bir `Directional`'a ulaşmadan önce normalleştirildiği biçim.
++   entry .canonical   `[−π, π)` aralığındaki eşdeğer açı: 355° −5° olur, 190° −170° olur
++       Bir boylamın saklandığı biçim; böylece batı boylamı işaretini korur.
+
+@ 0 1 0 0351aa31d826c471050505e4551570b8
++ entry .Location   tek bir makine sözcüğüne paketlenmiş bir enlem ve boylam; kerterizler, uzaklıklar ve geohash'lerle
+
+% 1 1 0 0e6b2ff1a000bb8514700ff0e249de3d
+
+@ 0 4 0 1102c1d5262946e713e62e173f177852
++       `Location`, bir `Long` üzerinde opak bir türdür: enlem ve boylamın her biri yarım turun
++       32 bitlik sabit noktalı bir kesri olarak saklanır; böylece bir konum bir makine sözcüğüne mal olur,
++       bunların bir koleksiyonu kutusuzdur ve eşit iki konum eşit değerlerdir. Önce enlem olmak üzere
++       iki açıdan kurulur ve açılar olarak geri okunur:
+
+% 2 1 0 0d9e8a77d5202fb700481e00aa5e73b4
+
+% 3 1 0 029f6adbe22dc84302069c7c3ebba609
+
+% 0 1 0 12e094f9142410a215282952a9c2cc90
+
+% 0 1 0 01281b6e728d279d1e5dd81c7f858acc
+
+% 0 1 0 17141e7c44aec6cf14761148aa4835b5
+
+% 0 1 0 0223d0f368a3763619022b912d147ebf
+
+% 0 1 0 08b6c9895d9d274d1e3948e9b32bde68
+
+% 0 1 0 151ffbc0724683a205c0bbb7c335c686
+
+% 0 1 0 02e0a8d4b86a8bab0140e08209c47ba3
+
+% 1 1 0 1eb89a9ef80f8ade08e391064930683d
+
+@ 0 4 0 103dc7d46f13308705e69a39e1f6e541
++       Sabit noktalı biçim bir koordinatı Dünya yüzeyinde yaklaşık bir santimetreye kadar tutar;
++       bu yüzden bir koordinat, verilen değerin tam olarak değil, bir derecenin yaklaşık on milyonda biri
++       içinde geri okunur: geri okunan açıları bir toleransla karşılaştırın. Boylam
++       kanonik aralığında, `[−180°, 180°)`, saklanır; bu yüzden batı boylamı negatif okunur.
+
+@ 0 2 0 1d6aae481159c46715645414e3fd8198
++       Coğrafi sorular, opak türün örtük kapsamı aracılığıyla bulunan, `Location` üzerindeki
++       genişletme metotlarıdır:
+
+@ 0 9 0 1d399035f6a6d18f1470439257b65045
++       - `latitude` ve `longitude`, her biri bir `Angle`, ve ikisini bir demet olarak veren `pair`;
++       - `surfaceDistance(other)`, bir `Angle` olarak büyük çember ayrımı (haversine
++         formülüyle); radyanları bir kürenin yarıçapıyla çarpıldığında yüzeyi boyunca uzaklığı verir,
++         bu yüzden aynı kod Dünya'ya da Mars'a da hizmet eder;
++       - `bearing[Compass[8]](other)`, başka bir konuma doğru ilk kerteriz; `compassBearings`'ten
++         gelen bir `Directional` given'ının sağladığı pusula gülüne ya da açısal geleneğe
++         göre çözümlenir;
++       - `geohash(n)`, konumun `n` karakterlik 32 tabanlı geohash'i; daha kısa bir karma
++         her zaman daha uzun olanın bir önekidir.
+
+@ 0 4 0 1fb88470eec54fc31547d80a557c9cd3
++       Bir `Location`, derece cinsinden altı ondalık basamağa kadar `latitude,longitude` olarak kodlanır
++       (`.encodable`), bu bir `geo:` URI'sinin kullandığı biçimdir; tam hassasiyetle
++       `⌖51.4999999718275°,0.12599995365645733°` olarak incelenir. Bir yükseklik, bir belirsizlik ya da bir
++       koordinat referans sistemiyle bir `Geolocation` olur.
+
+% 0 1 0 092f4767693240360b721f197ca1af46
+
+% 0 1 0 1343f0c2e89414671c40009b911b6167
+
+% 1 1 0 19705984c247585312bd8528b4d01705
+
+% 0 1 0 10862db0219cfb7a1296fddf61871ba7
+
+@ 0 1 0 1e179cecab394a1a07b123a233d67ae7
++ entry .Compass   bir tür olarak 4, 8 ya da 16 noktalı bir pusula gülü ve bir açının noktalarından birine çözümlenmesi
+
+% 1 1 0 109167795c7303db0bfcce6a9c7b2786
+
+@ 0 5 0 0692685ef60291ca1d08700e06e8aa5c
++       `Compass[4]`, `Compass[8]` ve `Compass[16]`, her gülün rüzgârlarını adlandıran eşleme
++       türleridir: dört nokta için `CardinalWind`, sekiz için `CardinalWind | IntercardinalWind`,
++       on altı için bunlara ek olarak `HalfWind`. Nokta sayısı bir tür argümanı olduğundan,
++       çözümlenmiş bir kerterizin türü onun hangi gülden geldiğini söyler ve dört noktalı bir
++       kerteriz üzerindeki bir eşleme on altı değil dört durum üzerinde kapsamlıdır.
+
+@ 0 4 0 02736dd7dd54cdab1f37db82a0ed8681
++       `Compass[n](angle)`, kuzeyden saat yönünde ölçülen bir açıyı gülün en yakın
++       noktasına çözümler; her nokta kendisini merkez alan dilimi kapsar, bu yüzden sekiz noktalı
++       bir gülde `Northeast` 22,5° ile 67,5° arasını kapsar. Açı önce normalleştirilir; bu yüzden negatif
++       bir açı saat yönünün tersine ölçülür ve tam turu aşan bir açı başa sarar.
+
+% 2 1 0 0b1287b1ce0417620cc049caaa8960de
+
+% 3 1 0 0dd648c5bb63ad36065711a74bf8357a
+
+% 0 1 0 080442b0a8f3536a09be2dd0946a08e4
+
+% 0 1 0 005057d857e86fd50815ccb2d2176092
+
+% 0 1 0 17fda4ee9cb9b6c4169f768fa2415baa
+
+% 0 1 0 0d6711fe356bffc6161228b184b3efa5
+
+% 0 1 0 1933dad4c8b3028b0e7999a9ebed06d2
+
+% 1 1 0 13da946545cd88dd16d1e4b79f65c668
+
+@ 0 3 0 026776674c15d8f602fbc2d63dbc590c
++       Bir `Location#bearing`, `compassBearings`'ten adıyla içe aktarılan bir `Directional`
++       given'ı aracılığıyla bir güle göre çözümlenir; oradaki dört, sekiz ve on altı noktalı given'lar
++       `Compass[n]`'i çağırır.
+
+@ 0 2 0 0a7fa3d9447712d514f88f9c864d516a
++       `CardinalWind` ve `IntercardinalWind` oklar (`↑`, `↗`) olarak gösterilir; `HalfWind`'in
++       `Showable`'ı yoktur, bu yüzden on altı noktalı bir kerteriz üzerinde eşleme yapılarak gösterilir.
+
+% 0 1 0 079219ecd1abb199056f60e033d9ecfa
+
+% 0 1 0 03bf164ac3d2a0f51431a588941e46cf
+
+% 0 1 0 180a7439330635040c871787fbc5c132
+
+% 1 1 0 06b32f7abf86e34315fbe63a4d6e90d6
+
+@ 0 12 0 04c18b14c12465be1dd271aaea1594ca
++   entry .apply   kuzeyden saat yönünde ölçülen bir açıya en yakın 4, 8 ya da 16 noktalı gül noktası
++       `Compass[8](Angle.degrees(315))` `Northwest`'tir. Bir inline metot: nokta sayısı
++       literal bir tür argümanıdır, `4`, `8` ya da `16`, ve sonucun türü `Compass[n]`'dir.
++   entry .points4   kuzeyden saat yönünde dört ana rüzgâr
++       `North`, `East`, `South`, `West`'ten oluşan değişmez bir dizi: *i* noktası *i* × 90° üzerinde merkezlenir.
++   entry .points8   kuzeyden saat yönünde sekiz rüzgâr
++       Her çiftin arasında bir ara rüzgâr bulunan ana rüzgârlar: `North`, `Northeast`,
++       `East`, … `Northwest`. *i* noktası *i* × 45° üzerinde merkezlenir.
++   entry .points16   kuzeyden saat yönünde on altı rüzgâr
++       Her çiftin arasında bir yarım rüzgâr bulunan sekiz rüzgâr: `North`, `NorthNortheast`,
++       `Northeast`, … `NorthNorthwest`. Her dördüncü nokta bir ana rüzgârdır ve *i* noktası
++       *i* × 22,5° üzerinde merkezlenir.
+
+@ 0 1 0 14ebefe68ed313ec00435ca37f63853a
++ entry .CardinalWind   dört ana yön: `North`, `East`, `South` ve `West`
+
+% 1 1 0 0d6b48ce0e114fcb1b2bbc065667a34b
+
+@ 0 3 0 055ee7293df0a623129bdb3926d488b4
++       Bir `Compass[4]` gülünün noktaları ve daha büyük her gülün ana yönleri.
++       Durumlar `geodesy` paketine (ve şemsiye modüle) aktarılır, bu yüzden yalın yazılır:
++       `CardinalWind.North` değil, `North`.
+
+% 2 1 0 18cc731ea34d91f51b0aacccbdd0a935
+
+% 3 1 0 152f449c9882ab510c94018e36504908
+
+% 0 1 0 0c5cae2bbc6c87e000189f877d9eebc4
+
+% 0 1 0 03f47f7ccc777070140615ffb8e03ab7
+
+% 0 1 0 142546fd7ad7a1011aebb32ebe986178
+
+% 0 1 0 091cea1d04d9a5d01dcb6cfcd8fb6f72
+
+% 0 1 0 0b54b17b702062251bce7e795077b8f6
+
+% 1 1 0 060be14724e7395d1bda0d9e1c475dcd
+
+% 1 1 0 04563b95ca529f3c00150d22dafa7e56
+
+@ 0 2 0 0402ba764199db2f1aafdad11f33ba0c
++   entry .showable   bir ana rüzgârı bir ok olarak gösterir: `↑`, `→`, `↓` ya da `←`
++       Companion nesnesindedir, bu yüzden içe aktarma gerektirmez: `North.show` `t"↑"`'dir.
+
+@ 0 1 0 1a4b24ee998af6af030e992a29a359e0
++ entry .IntercardinalWind   dört ara yön: `Northeast`, `Southeast`, `Southwest` ve `Northwest`
+
+% 1 1 0 09323da54c8b01f71f8def2001dc7206
+
+@ 0 3 0 1820d278e5f47aec1abea7ae6336c78c
++       Ana rüzgârların arasındaki noktalar; bir `Compass[8]` gülü bunları `CardinalWind`'e
++       ekler. Durumlar `geodesy` paketine ve şemsiye modüle aktarılır, bu yüzden
++       yalın yazılır: `Northeast`.
+
+% 1 1 0 17f6c4cebb7b9c66192475b520e8f6f2
+
+@ 0 2 0 03565992e2c70cf01312882c487827a1
++   entry .showable   bir ara rüzgârı çapraz bir ok olarak gösterir: `↗`, `↘`, `↙` ya da `↖`
++       Companion nesnesindedir, bu yüzden içe aktarma gerektirmez: `Northeast.show` `t"↗"`'dir.
+
+@ 0 6 0 0e431b44259dad5d047a6e3b9d58a8fc
++ entry .HalfWind   16 noktalı bir gülün sekiz yarım rüzgârı, `NorthNortheast`'ten `NorthNorthwest`'e
++     Her ana ve ara rüzgâr arasındaki noktalar; bir `Compass[16]` gülü bunları sekiz rüzgâra
++     ekler: `NorthNortheast`, `EastNortheast`, `EastSoutheast`, `SouthSoutheast`,
++     `SouthSouthwest`, `WestSouthwest`, `WestNorthwest` ve `NorthNorthwest`. Durumlar
++     `geodesy` paketine ve şemsiye modüle aktarılır, bu yüzden yalın yazılır.
++     `CardinalWind` ve `IntercardinalWind`'in aksine, bir yarım rüzgârın `Showable` oku yoktur.
+
+@ 0 16 0 1f5a2d5cec590a791cef72fa76b66d93
++ entry .North   kuzey ana rüzgârı, 0°: `CardinalWind.North`, dışa aktarılmış
++ entry .East   doğu ana rüzgârı, 90°: `CardinalWind.East`, dışa aktarılmış
++ entry .South   güney ana rüzgârı, 180°: `CardinalWind.South`, dışa aktarılmış
++ entry .West   batı ana rüzgârı, 270°: `CardinalWind.West`, dışa aktarılmış
++ entry .Northeast   kuzeydoğu ara rüzgârı, 45°: `IntercardinalWind.Northeast`, dışa aktarılmış
++ entry .Southeast   güneydoğu ara rüzgârı, 135°: `IntercardinalWind.Southeast`, dışa aktarılmış
++ entry .Southwest   güneybatı ara rüzgârı, 225°: `IntercardinalWind.Southwest`, dışa aktarılmış
++ entry .Northwest   kuzeybatı ara rüzgârı, 315°: `IntercardinalWind.Northwest`, dışa aktarılmış
++ entry .NorthNortheast   kuzey-kuzeydoğu yarım rüzgârı, 22,5°: `HalfWind.NorthNortheast`, dışa aktarılmış
++ entry .EastNortheast   doğu-kuzeydoğu yarım rüzgârı, 67,5°: `HalfWind.EastNortheast`, dışa aktarılmış
++ entry .EastSoutheast   doğu-güneydoğu yarım rüzgârı, 112,5°: `HalfWind.EastSoutheast`, dışa aktarılmış
++ entry .SouthSoutheast   güney-güneydoğu yarım rüzgârı, 157,5°: `HalfWind.SouthSoutheast`, dışa aktarılmış
++ entry .SouthSouthwest   güney-güneybatı yarım rüzgârı, 202,5°: `HalfWind.SouthSouthwest`, dışa aktarılmış
++ entry .WestSouthwest   batı-güneybatı yarım rüzgârı, 247,5°: `HalfWind.WestSouthwest`, dışa aktarılmış
++ entry .WestNorthwest   batı-kuzeybatı yarım rüzgârı, 292,5°: `HalfWind.WestNorthwest`, dışa aktarılmış
++ entry .NorthNorthwest   kuzey-kuzeybatı yarım rüzgârı, 337,5°: `HalfWind.NorthNorthwest`, dışa aktarılmış
+
+@ 0 1 0 044df08b9d5e95f70fd28069a2843d20
++ entry .Directional   bir kerterizi, yani kuzeyden saat yönünde bir açıyı, bir yön değerine dönüştüren bir tür sınıfı
+
+% 1 1 0 1447eb20af0609f50ef0c27e98796b7c
+
+@ 0 5 0 0a6a64baa3ff97380ade11f7839524ce
++       `Directional`, `Location#bearing[T]`'nin sonuç türü `T`'den beklediği şeydir: kerterizin
++       esas açısından (`[0°, 360°)` aralığında, kuzeyden saat yönünde) bir `T`'ye giden tek bir metot,
++       `direction`. `compassBearings` paketi, her biri adıyla içe aktarılan standart örnekleri
++       sağlar: 4, 8 ve 16 noktalı güller ile kuzeyden ya da doğudan bir `Angle` olarak
++       kerteriz.
+
+@ 0 1 0 1727e9dcac7da0f3007b260d98c5bb8e
++       Kendine ait dilimleri olan bir alan, kendi örneğini gerçekleştirir:
+
+% 2 1 0 14728406025973571701ae0d148a3083
+
+% 3 1 0 100d19786b7dc0a5151e9cee59de030f
+
+% 0 1 0 11056cb5d7c0a33a016c9940724da134
+
+% 0 1 0 1ea293228a2aa5730fdfdf91285c4d2e
+
+% 0 1 0 01838468c44aa1321285b6c33eb0a176
+
+% 0 1 0 14af5ae2c0fd98e8086519edb55233c1
+
+% 1 1 0 18a5e7d8a259ed3b0d9ecb1939e935bc
+
+% 1 1 0 0cd0f2a637dc6a9411d4285fa39a3b39
+
+% 1 1 0 0fc5f61145c226f21040b3b4bfdabf2c
+
+@ 0 1 0 16c8c17edd4661191bb0f2fea2384c9e
++   entry #direction   kuzeyden saat yönünde `[0°, 360°)` aralığında bir açı olarak verilen bir kerterizin yönü
+
+@ 0 1 0 011fbfbc04fef1870fe7e46977834c80
++ entry .Locatable   Dünya üzerinde bir konumu olan bir değer için bir tür sınıfı
+
+% 1 1 0 060e8a0199360748009b958d972ebd82
+
+@ 0 3 0 1d8eb277a897b5180732a466498b7e47
++       Bir `Locatable` türü, değerlerinin herhangi biri için bir `Location` verebilir: bir şehir, bir istasyon,
++       bir fotoğraf. Tek metodu `location` onu çıkarır; böylece konumlu şeyler üzerinde genel olan
++       kod `T is Locatable` isteyebilir ve her birinden bir konum okuyabilir.
+
+% 2 1 0 136f77199cf068ba0ef000fd7a3e672e
+
+% 3 1 0 1f1d1df294440f481ab4b975c5e296f7
+
+% 0 1 0 1c2e7dd40d2d210e0b0b510ef759846e
+
+% 0 1 0 09087ddea37d4f2e0cfc5a4e3e4cfca9
+
+% 0 1 0 1c641e02684d52400f2c0f48a50e6c7a
+
+% 0 1 0 00b4744854e1cf901a0b9a24125a7d8f
+
+% 1 1 0 1b14470dc3827e4218aadbefef8857a9
+
+@ 0 3 0 1c63bf4cb97117a0186089d184f396d9
++       Geodesy'nin kendisi hiçbir örnek ve bir örnek alan hiçbir işlem tanımlamaz; bu yüzden
++       `Location` genişletmeleri yine bir `Location` gerektirir; `Locatable`, üzerine kurulan bir kütüphane
++       için dikiş yeridir.
+
+% 1 1 0 0c5574e8fb256001063bbed1a016dcf9
+
+@ 0 1 0 015bf80004b3eeef0430f7fd82d786b9
++   entry #location   bir değerin konumu, bir `Location` olarak
+
+@ 0 1 0 1dae529f02d5c8a71fe241384cad3dd6
++ entry .Geolocation   isteğe bağlı yükseklik, belirsizlik, referans sistemi ve parametreler içeren bir konum: bir RFC 5870 `geo:` URI'si
+
+% 1 1 0 02f804b761123b0f186572b79b8861dd
+
+@ 0 4 0 0639c702a790a8800fc0e4fb936c3c39
++       Bir `Geolocation`, bir RFC 5870 `geo:` URI'sinin içeriğinin bir case class olarak ifadesidir: bir `Location`,
++       metre cinsinden isteğe bağlı bir yükseklik, isteğe bağlı bir koordinat referans sistemi (`crs`),
++       metre cinsinden isteğe bağlı bir belirsizlik (`u`) ve diğer parametreler. `geo:` metninden
++       çözülür ve yeniden ona kodlanır:
+
+% 2 1 0 142a37add1e69850033e357673a0d900
+
+% 3 1 0 15b6f6d39840fc4d0fcd9ef9ccdfa735
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 0e589a84e1d8e7cd1c0162f025842027
+
+% 0 1 0 0b21de40911578a6191209f637f1b72f
+
+% 0 1 0 11a0b7fd77cc583801e5cb943a8d5405
+
+% 0 1 0 0bfc5330b8f204f70e538a048b25c948
+
+% 0 1 0 08e4032c600a6769009f4c97a4b7c97e
+
+% 0 1 0 0f70e667ce1835e50d31bbb9bbc97b69
+
+% 0 1 0 007b314eb43698e009377a4efa3332ac
+
+% 1 1 0 0c0ae222cefd4b310cf8763eacd54b2f
+
+@ 0 6 0 0954fd126766d8371d19f0da2a27045c
++       Çözme bir `Tactic[Geolocation.Error]` gerektirir ve `Reason`'ı kusuru adlandıran bir hata
++       bildirir; kurtaran bir taktik altında, ayrıştırılabilen parçalarla kısmi bir `Geolocation`
++       döndürülür. Koordinatlar ve yükseklik `-?[0-9]+(.[0-9]+)?` biçiminde sayılardır
++       (üs yok, başta `+` yok). RFC'nin sıraladığı gibi, `crs` yalnızca ilk parametre olarak,
++       `u` ise yalnızca ondan sonraki ilk parametre olarak tanınır; yerinde olmayan bir `crs` ya da `u`
++       dahil diğer her parametre `#parameters` içinde tutulur.
+
+@ 0 2 0 121a369ea88c14090c6cb74fed0af043
++       Kodlama her sayıyı altı ondalık basamağa kadar yazar; bu yüzden çözülüp yeniden kodlanmış bir URI
++       değer olarak eşittir ama metin olarak her zaman değil.
+
+% 1 1 0 15051c11848586951c6dbb4aa5d97431
+
+% 0 1 0 1dbaec3479e296710564c3cec93236f2
+
+@ 0 10 0 1290252e185d2c4f0bd7452e2b07a0f7
++   entry .decoder   bir `geo:` URI'sini bir `Geolocation` olarak okur, bozuksa `Geolocation.Error` hatasını bildirir
++       Companion nesnesindeki `Decodable in Text` given'ı; bu yüzden `text.as[Geolocation]` kapsamda yalnızca
++       bir `Tactic[Geolocation.Error]` gerektirir. Başka bir şemaya sahip bir metin `BadScheme` hatasını bildirir,
++       iki koordinatı olmayan bir `geo:` metni ise `ExpectedCoordinates` hatasını bildirir; her iki durumda da
++       kurtarılan değer 0°, 0° konumunda bir `Geolocation`'dır.
++   entry .encodable   bir `Geolocation`'ı bir `geo:` URI'si olarak yazar, sayılar altı ondalık basamağa kadar
++       `geo:`'yu, konumun `latitude,longitude` değerini, ardından `,altitude`, `;crs=…`, `;u=…`
++       ve kalan parametreleri, her birini yalnızca mevcutsa yazar. Companion nesnesindedir, bu yüzden
++       içe aktarma gerektirmez.
++   entry .Error   metin iyi biçimlendirilmiş bir `geo:` URI'si olmadığında bildirilir
+
+% 1 1 0 13b47fb03cff9de0014429237a0235fd
+
+@ 0 3 0 109e6346b986c56314351e64b3af813c
++         Hata `↯/s.46.1`: _the geo URI is not in the correct format because …_, ardından
++         `Reason`'ın iletisi. Kapsamdaki `Tactic[Geolocation.Error]` aracılığıyla
++         `Geolocation.decoder` tarafından bildirilir.
+
+% 2 1 0 1259794ee1a19daf1837d5df396d0624
+
+% 3 1 0 09148195721b613c0aa70b9de0105caa
+
+% 0 1 0 1931ca3a183060d60c58d942d49fbc0e
+
+% 0 1 0 1df9d3f652c477490e9a7fb7793c6420
+
+% 1 1 0 196840b5ede78ea31457d26c8934d965
+
+@ 0 3 0 1165979f66f1bc94047fde52acc38546
++         Her `Reason`, 420'nin bir alt kodu olarak numaralandırılır; durumlar ve iletileri
++         `Geolocation.Error.Reason` altında tablo halinde verilmiştir.
++     entry .Reason   bir `geo:` URI'sinin neden çözülemediği, `↯/s.46.1` hatasının bir alt kodu olarak numaralandırılmış
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 1 0 1d64f31da311da7e0540cb63ee4d1c88
++           `↯/s.46.1` hatasının alt kodları olarak numaralandırılmış bir `Clarification` numaralandırması:
+
+% 0 1 0 01eaeca5798d1a3b02d48ba44beec41c
+
+@ 0 1 0 01d268914a0d3e2d01fb4fa702406f38
++           column  Durum
+
+% 0 1 0 0004db7c0e557bc41b39d50a3f7070d0
+
+@ 0 2 0 059f634aa32c64bb0f1e9ca1c0718973
++           column  İleti
++           column  Not
+
+% 0 1 0 08a9034792677fa00fa9a68effdfd579
+
+% 0 1 0 0e0fdd7a4a93756007b841bca5fa9ccc
+
+% 0 1 0 02a7b878e680a6a71b1524366b8be929
+
+% 0 1 0 0980095373267c3700589c6e1b91de3c
+
+@ 0 1 0 18ac533af8d5981b1c75ec9c665ff21d
++           row  `UnexpectedSuffix`  5  _a `,` or `;` was expected_  boylamdan sonra fazlalık ya da sayısal olmayan bir yükseklik
+
+% 0 1 0 11a7c0f84bee2742178bb541c9b2f556
+
+% 0 1 0 1760b2decbc04b851b26402063ed52c7
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
+
+@ 0 8 0 19d607e0b0e98feb1abaac2184bc5194
++       entry #number   nedenin alt kodu, 1'den 7'ye
++     entry .communicable   her `Geolocation.Error.Reason`'ı iletisi olarak gösterir
++     entry #reason   URI'nin neden çözülemediği, bir `Geolocation.Error.Reason`
++   entry #location   enlem ve boylam, bir `Location` olarak
++   entry #altitude   metre cinsinden yükseklik ya da `Unset`
++   entry #crs   `crs` parametresinin adlandırdığı koordinat referans sistemi ya da `Unset` (WGS-84 anlamına gelir)
++   entry #uncertainty   `u` parametresinden metre cinsinden belirsizlik ya da `Unset`
++   entry #parameters   `crs` ve `u`'dan sonraki her parametre, adıyla, `Map[Text, Text]` olarak
+
+@ 0 1 0 0cc85fc40bc87cc612f4b8b99ffc7b0f
++ entry .compassBearings   bir kerterizin çözümlenebileceği gelenekler; her biri adıyla içe aktarılacak bir `Directional` given'ı
+
+% 1 1 0 13ae4e8dd13c750217ac0bae6ec0463f
+
+@ 0 5 0 13ad300584b81d890bfff10ddf2f17d3
++       `Location#bearing[T]` bir `T is Directional` gerektirir ve hangisinin olacağı bir seçimdir —
++       güldeki nokta sayısı ya da bir açı ve sıfırı — bu yüzden hiçbiri örtük kapsamda değildir
++       ve `import soundness.*` hiçbirini getirmez: biri adıyla içe aktarılır, çünkü joker
++       içe aktarma given'ları içe aktarmaz. Paket, şemsiye modülün kendi
++       `compassBearings` paketiyle birleşir.
+
+@ 0 1 0 1f5b81396a2670b91f45166d4fc40aa9
++       Londra'dan Paris'e aynı kerteriz, her biri altında:
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 0 1 0 07ed05f754f4f3f30b6948203e2fb068
+
+% 1 1 0 10b68e92662b345400c3f6065c335605
+
+% 2 1 0 0b3024186dfee8cc03b2285676eb61d8
+
+% 0 1 0 128cd2382e1dd91e1fdffd39725218ec
+
+% 2 1 0 1b7f9cdc72a177f40a2ef287b6e71a0d
+
+% 3 1 0 0150909cda548287059c71aeb7edc6c4
+
+% 0 1 0 17afe9c7ab3e56ef187f15fd8007f6a7
+
+% 0 1 0 0857b52f3f2fc0cf04f14f587482671f
+
+% 1 1 0 17954f05d953c5c505960d02f075e4d0
+
+% 2 1 0 15337c31e63e43761c222c0115e2e3db
+
+% 0 1 0 0ff5b778b8302a040d6275b8a2cf0c7f
+
+% 2 1 0 05d5ac6473f7d721064173a66ab79fce
+
+% 3 1 0 0a09e161a388a0ea15364486ac7b6aeb
+
+% 0 1 0 0175adad82ad62bb195a849cd0302fa7
+
+% 0 1 0 1798df88921672e00cbc96626b53143f
+
+% 1 1 0 138128e815158d811a9f26a845108f99
+
+% 2 1 0 0123ed2ca65ddd54134ddb4fc3af7f69
+
+% 0 1 0 120021db0fec257f02c18ec8ff178b75
+
+% 2 1 0 10509dc09c30c5171dc982efdca49754
+
+% 3 1 0 0364873b26b5dd480f64fc875116ef42
+
+% 0 1 0 0289e6b538b7d7e51e9f8e114396fa51
+
+% 0 1 0 1dccb270d38b864801b8ffaeeb517069
+
+% 1 1 0 16f2f9990c3d100f0f2feee8b2198c8f
+
+% 2 1 0 1349d0b685eff4f2170f8c6e32c7e80f
+
+% 3 1 0 14fda9975ad9ffb21ff517e1755622c1
+
+% 0 1 0 0ff801a7e673185a106f20254b8d5612
+
+% 2 1 0 08058eb2eb7b3af41fb9e67899377aaa
+
+% 3 1 0 071e13384636289617b4b74751495596
+
+% 0 1 0 0a600f2e392e2dca0853f09e4a098da4
+
+% 0 1 0 111a39a3a038f3860b91f90d97b4b445
+
+% 1 1 0 04a88cecd0e4a5b41e8732169f9ec2ce
+
+% 2 1 0 1f06edc7e352297d055f1e96372c52cc
+
+% 3 1 0 0fdabcdbbfa8cede03bcf8c2257ec531
+
+% 0 1 0 1ba0ed0ce37ed6d600d7d0a0b31c1f7f
+
+% 2 1 0 1f2f6702a1c1ad2d04189d1ffc18bc7d
+
+% 3 1 0 027d1eeeb00d1eca0e7b1e9b28112393
+
+% 0 1 0 1e6bcdbd9f9632a40db753409584d74b
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 3 0 1ff178f7eb83fda51f9ec83c94ab0750
++       Her gül, farklı türde daha kaba ya da daha ince bir yanıt verir; açısal given'lar
++       kerterizi tam tutar. Kapsamda aynı anda yalnızca bir `Angle is Directional` olmalıdır, çünkü
++       `fromNorthBearing` ve `fromEastBearing` aynı türü verir.
+
+% 0 1 0 1e4eac66239a8ab60c33a936798e45b7
+
+% 1 1 0 0d568bac681ee86e1c74c69a1741e5f2
+
+@ 0 4 0 16e6933c9961eda916d93874cf40fd64
++   entry .fourPointCompassBearing   bir kerterizi en yakın ana rüzgâra çözümler, `Compass[4]` olarak
++       `Compass[4](angle)` ile `Compass[4] is Directional`: `North`, `East`, `South` ya da `West`.
++   entry .eightPointCompassBearing   bir kerterizi sekiz rüzgârın en yakınına çözümler, `Compass[8]` olarak
++       `Compass[8](angle)` ile `Compass[8] is Directional`: bir `CardinalWind` ya da bir
+
+% 0 1 0 0848dbfeb69061ea1e77dad6c5f249d7
+
+@ 0 10 0 0c79792e5e2ae0ba183be98e55f63b81
++   entry .sixteenPointCompassBearing   bir kerterizi on altı rüzgârın en yakınına çözümler, `Compass[16]` olarak
++       `Compass[16](angle)` ile `Compass[16] is Directional`: bir `CardinalWind`, bir
++       `IntercardinalWind` ya da bir `HalfWind`.
++   entry .fromNorthBearing   bir kerterizi kuzeyden saat yönünde, `[0°, 360°)` aralığında bir `Angle` olarak verir
++       Özdeşlik olarak `Angle is Directional`: 90°'nin doğu olduğu denizci geleneği.
++   entry .fromEastBearing   bir kerterizi doğudan bir `Angle` olarak verir: pusula kerterizi eksi 90°
++       Kerterizden çeyrek tur çıkaran `Angle is Directional`; böylece tam doğu 0°,
++       tam kuzey 270°'dir. Açı çıkarma negatif olmayan bir sonuca sarıldığından, açı
++       `[0°, 360°)` aralığındadır ve yine saat yönünde artar; matematiksel gelenekteki saat yönünün
++       tersine artan açı değildir.
+
+@ 0 1 0 0cf146d3c7aa92100141eb3afe88ecba
++ entry .internal   opak `Location` türünü ve genişletmelerini bildiren object
+
+% 1 1 0 1000b434f071f54d060497e447f29931
+
+% 2 1 0 0a60319565fe31a019829a9c4f2e5b3e
+
+@ 0 4 0 0ec54826b3bd7bcb106e208c067b91d4
++       Doğrudan kullanım için değildir: `Location` buradan `geodesy` paketine aktarılır ve
++       aşağıdaki genişletmeler opak türün örtük kapsamı aracılığıyla bulunur. `geodesy` paketi
++       altındaki sayfası tam açıklamayı içerir.
++   entry .Location   opak konum türü; bkz. `geodesy.Location`
+
+% 1 1 0 10757121382a052715d98a6bf5d8d019
+
+@ 0 6 0 100a6760281724430df6f98e6acc27d1
++         Kurucuları ve kodekleriyle opak `Location = Long` türü. `geodesy` paketi altındaki
++         sayfası tam açıklamayı içerir.
++     entry .apply   bir enlem ve boylamdan, iki açı ya da iki mikroderece tamsayısı olarak bir konum
++         `Location(51.5.deg, Angle.degrees(-0.13))` önce enlemi alır. Her açı kabul edilir:
++         boylam `[−180°, 180°)` aralığına indirgenir, enlemin aralığı ise denetlenmez; bu yüzden
++         ±90°'nin ötesindeki bir enlem bir hata değil anlamsız bir konum verir.
+
+@ 0 2 0 0d0a2afabb2fd7c204bb94e443b04082
++         İki `Int` ile `Location(north, east)` derecenin milyonda birlerini alır; koordinat tabloları için
++         derli toplu bir biçim: `Location(51500000, -130000)` 51,5° K, 0,13° B'dir.
+
+% 2 1 0 18023eebbf200361054701c01fdf36ca
+
+% 3 1 0 18f012f5da220afd018aded88a2d2aca
+
+% 0 1 0 0af49f4aa37c49171f16f90f7aa1722f
+
+% 0 1 0 07235120a241ad290b315560710970d7
+
+% 1 1 0 147e3bb38853c99d014cf0c5b46653a5
+
+@ 0 30 0 024e10d87555848e1452ab2fc685e238
++     entry .encodable   bir konumu derece cinsinden altı ondalık basamağa kadar `latitude,longitude` olarak yazar
++         `Location(51.5.deg, 0.25.deg).encode` `t"51.500000,0.250000"`'dır: `Geolocation`'ın kodlayıcısının
++         yeniden kullandığı bir `geo:` URI'sinin koordinat çifti. Companion nesnesindedir, bu yüzden
++         içe aktarma gerektirmez.
++     entry .inspectable   konum olarak işaretlenmiş, tam hassasiyetle bir hata ayıklama gösterimi: `⌖51.5°,0.126°`
++         Her koordinat, saklanan değerin tam hassasiyetiyle `Angle`'ın kendi incelemesiyle gösterilir;
++         önünde çifti iki gevşek açı değil bir konum olarak işaretleyen bir `⌖`
++         bulunur. Companion nesnesindedir, bu yüzden içe aktarma gerektirmez.
++   entry .latitude   enlem, `[−90°, 90°]` aralığında bir `Angle` olarak
++       Sabit noktalı biçimden geri okunur; bu yüzden konumun kurulduğu açının bir derecenin
++       yaklaşık on milyonda biri yakınındadır.
++   entry .longitude   boylam, `[−180°, 180°)` aralığında bir `Angle` olarak
++       Batı boylamı negatiftir:
++       `Location(0.deg, Angle.degrees(-74.006)).longitude.degrees` yaklaşık `-74.006`'dır.
++   entry .pair   enlem ve boylam, bir açı demeti olarak
++   entry .geohash   konumun verilen karakter sayısında 32 tabanlı geohash'i
++       `Location(57.64911.deg, 10.40744.deg).geohash(11)` `t"u4pruydqqvj"`'dir, kanonik
++       örnek. Daha kısa bir karma daha uzun olanın önekidir ve yakın konumlar genellikle bir
++       öneki paylaşır; ancak bir hücre sınırının iki yanındaki iki konum hiç paylaşmayabilir, bu yüzden önek eşleşmesi
++       yakınlık için bir yanıt değil, ilk bir süzgeçtir.
++   entry .surfaceDistance   iki konumun büyük çember ayrımı, bir `Angle` olarak
++       Haversine formülüyle. Açının radyanları bir kürenin yarıçapıyla çarpıldığında yüzeyi
++       boyunca uzaklığı verir: `london.surfaceDistance(paris).radians*6371` Dünya üzerinde yaklaşık
++       344 km'dir. Simetriktir ve bir konumdan kendisine sıfırdır; kutuplar arası yarım turdur.
++   entry .bearing   başka bir konuma doğru ilk kerteriz, bir `Directional` given'ıyla çözümlenir
++       `here.bearing[Compass[8]](there)`, `here` noktasındaki büyük çember kerterizini kuzeyden
++       saat yönünde ve `[0°, 360°)` aralığına normalleştirilmiş olarak alır ve kapsamdaki
++       `T is Directional`'a iletir: `compassBearings`'ten adıyla içe aktarılan bir pusula gülü
++       ya da açısal gelenek. Büyük çember boyunca kerteriz yolculuk sırasında değişir, bu yüzden bu
++       kalkıştaki kerterizdir.

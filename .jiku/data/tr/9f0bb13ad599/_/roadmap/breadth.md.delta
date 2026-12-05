@@ -1,0 +1,43 @@
+jiku 2 language
+
+@ 0 2 0 1ce2591c7910df8715cb6ee0ece79b7c
++ Tamamlanma koşulu: modül testler, hata sayfaları ve bir `doc/en/modules/` konusuyla birlikte gelir ve
++ RFC 7515/7516 örnek vektörlerini gidiş-dönüş olarak işler.
+
+@ 0 5 0 185e0933a78085f60dda1fb01867e9b3
++ Tamamlandı: #2530 (2026-11-20). sigillate: `Jws`, `Jwe`, `Jwk` ve `Jwt`; `zip` sıkıştırması dışında RFC 7518'in
++ her algoritması ile RFC 8037'den EdDSA ve X25519; scintillate için bir bearer belirteci
++ işleyicisi ve HTTP üzerinden alınan anahtar kümeleri. RFC 7515 ek A'nın ve RFC 7516
++ ek A'nın örnekleri, RFC'lerin metninden okunarak testleri oluşturur. enigmatic eksik temel öğelerini kazandı:
++ anahtar türetme, AES anahtar sarmalama, HMAC ile AES-CBC, RSA-OAEP ve RSA-PSS.
+
+@ 0 2 0 19e4d46c5d18ca6c0a3eac1338b276cc
++ Tamamlanma koşulu: modül testler, hata sayfaları ve bir `doc/en/modules/` konusuyla birlikte gelir ve
++ standart TOML uyumluluk takımını geçer.
+
+@ 0 4 0 1119703a804af95f1fb4bb604086cc3a
++ Web yığını için parolasız kimlik doğrulama; OAuth 2 ve JOSE'nin başlattığı hikâyeyi tamamlar.
++ Dayandığı COSE desteği — COSE anahtarları ve asimetrik imza algoritmaları — `brd-1` ile
++ geldi; bir tasdikin taşıdığı X.509 sertifikalarının okunması ve zincir doğrulaması da
++ öyle.
+
+@ 0 2 0 1c27de11db8327eb199b7672a17cf0fc
++ Tamamlanma koşulu: modül testler, hata sayfaları ve bir `doc/en/modules/` konusuyla birlikte gelir ve bir
++ betiklenmiş bir kayıt ve doğrulama töreni, bir başvuru doğrulayıcısına karşı başarılı olur.
+
+@ 0 7 0 0f072c1e402a18d91bb22643f0148107
++ Tamamlandı: #2530 (2026-11-20). chatelaine: Güvenen tarafın iki töreni, WebAuthn Level 2 §7.1 ve
++ §7.2'nin her denetimiyle, `none` ve `packed` tasdik biçimleriyle birlikte. Başvuru
++ kimlik doğrulayıcısı belirtimin kendisininkidir: ES256, ES384, ES512, RS256 ve Ed25519 kimlik bilgileri için
++ test vektörlerinin kayıt ve kimlik doğrulama çıktıları kabul edilir; packed tasdikler
++ vektörlerin güven köküne göre doğrulanır. Test kaynaklarındaki bir yazılım kimlik
++ doğrulayıcısı tam törenleri ve bunların reddedilme yollarını betikler.
++ Bir tarayıcının sanal kimlik doğrulayıcısı henüz sürülmedi.
+
+@ 0 2 0 17114dda9db220b1111dfa3e427832ac
++ Tamamlanma koşulu: modül testler, hata sayfaları ve bir `doc/en/modules/` konusuyla birlikte gelir ve
++ bir başvuru HTTP/3 sunucusu ve istemcisiyle birlikte çalışır.
+
+@ 0 2 0 0c7008ff6c9ff7ce1e83f47b9ad6f3b1
++ Tamamlanma koşulu: modül testler, hata sayfaları ve bir `doc/en/modules/` konusuyla birlikte gelir ve bir
++ betiklenmiş bir oturum, bir başvuru IMAP sunucusuna karşı başarılı olur.

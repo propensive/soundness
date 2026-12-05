@@ -1,0 +1,1420 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0f3d23bc3a26a1d40d64c83ab97e4fea
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1100799f5b35796d062bdee50e0e4861
++ info   karma hesaplama: herhangi bir değerin ya da akışın özetleri; algoritma bir tür, zayıf seçenekler izinlerin arkasında
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 8 0 1de776c63c6e09a90d801d9fec09fb6b
++     _Gastronomy_ özetler hesaplar. Algoritma bir **türdür** — `Sha2[256]`, `Sha1`, `Md5`,
++     `Blake3`, `Murmur3` ya da corpuscular'ın sağlama toplamları `Crc32`, `Crc64` ve `Adler32` —, böylece bir
++     `Digest in Sha2[256]` hiçbir zaman bir `Digest in Md5` ile karıştırılamaz ve bir algoritmanın
++     adındaki yazım hatası bir `NoSuchAlgorithmException` değil, derleme hatası olur. `Digestible` örneği
++     olan her değerin karması doğrudan `digest` ile hesaplanır: ilkel türler, `Text`, `Data`,
++     koleksiyonlar ve örnekleri alanlarından türetilen her case class ve enum. Bir akışın, bir
++     dosyanın ya da bir dizinin karması ise akarken `checksum` ile, `Checksummable` üzerinden,
++     sınırlı bellekte hesaplanır.
+
+% 2 1 0 048bb6badde73d1a0dafa7ecd7a4c3b0
+
+% 3 1 0 1491a9b2665b5b6e18b0027a156eba86
+
+% 0 1 0 09583daf6313cc2613f1f3df627c02f3
+
+% 0 1 0 1a94ea18d9ba3afe12b51cc7d574e969
+
+% 0 1 0 14be6cbd3a3feeb513077878dd31b0ce
+
+% 0 1 0 1d9905fd838e79f3131fb9996f7bc636
+
+% 0 1 0 18ee8e1ba585b2ee198a70721d374a1a
+
+% 0 1 0 10e19cb57185554a1aac0c32c267213a
+
+% 1 1 0 0c7a6d8677fbdbf3117ceb8035b6fb99
+
+@ 0 2 0 01febbd81f600f7009d3789851599500
++     Üç karar her zaman açıktır ve her biri ada göre bir içe aktarmadır (`import soundness.*` bunların
++     hiçbirini getirmez, çünkü joker içe aktarma given'ları içe aktarmaz):
+
+@ 0 18 0 07e8e28c850081740a5a8b004eb4d49e
++     - **Sağlayıcı.** Bir `Hashing` sağlayıcısı her algoritmanın gerçeklemesini sağlar ve
++       `providers` paketinden seçilir: `providers.javaBaseProvider`, JDK'nin `MessageDigest` ve
++       `java.util.zip` sınıflarıdır (JVM dışında ise Soundness sağlayıcısının kullandığı aynı saf Scala
++       kodu; böylece içe aktarma her platformda aynı okunur);
++       `providers.soundnessProvider` saf Scala `SoundnessHashing`'dir ve `Blake3`, `Murmur3` ve
++       `Crc64`'ün tek kaynağıdır. Her algoritmanın `Hash` given'ı yapısal olarak o algoritmanın metoduna
++       sahip bir sağlayıcı ister, bu yüzden yalnızca JDK sağlayıcısı altında `digest[Blake3]`, çalışma
++       zamanı hatası değil, eksik `Hash in Blake3`'ü adlandıran bir derleme hatasıdır. İki sağlayıcıyı
++       birden içe aktarmak sorun değildir; bu durumda sözcüksel olarak içe aktarılan `SoundnessHashing` her algoritmaya hizmet eder.
++     - **İzin.** MD5 ve SHA-1 kırılmıştır; sağlama toplamları ve `Murmur3` ise hiç kriptografik
++       değildir; bu yüzden `digest[Md5]`, `cryptoPermits.permitDisallowedCrypto` (ya da yalnızca
++       SHA-1 için `permitDeprecatedCrypto`), `digest[Crc32]` ise
++       `cryptoPermits.permitNonCryptographicHashes` gerektirir. İzinler, `HashWeakness` tarafından
++       çözülen, silinmiş `Permit` kanıtlarıdır; SHA-2 ve BLAKE3 `Concession.Acceptable`'dır ve izin gerektirmez.
++     - **Alfabe.** Bir `Digest` baytlardır; bir `alphabets` içe aktarması altında monotonous'un
++       `serialize[Hex]` ya da `serialize[Base64]` metoduyla görüntülenir; `show` onu kapsamdaki
++       `Alphabet[Base64]` altında Base64 olarak görüntüler, `inspect` ise her zaman `ᴰ` sonekli
++       küçük harfli onaltılık biçimdir.
+
+@ 0 2 0 07f41b4fc1b47f7013918948f97a57d6
++     Algoritmayı belirtmek için çoğu zaman `Digest in algorithm` türü yeterlidir: `Digest in Sha2[256]`
++     olarak bildirilmiş bir alan, `payload.digest` ifadesinin ne hesapladığını tür argümanı olmadan belirler.
+
+@ 0 8 0 03c3abadeb68629b1cb0552fc78a985a
++     Özetlerin ötesinde kütüphane, enigmatic'in (şifreler, HMAC, imzalar) ve telekinesis'in (TLS)
++     de denetim için kullandığı ortak **kripto izin sözcük dağarcığını** — `Concession`, `Permit`,
++     `ProcessingPermit` ve `cryptoPermits` paketi — barındırır; böylece
++     `cryptoPermits.permitDisallowedCrypto` gibi tek bir içe aktarma zayıf karmaları da zayıf şifreleri de kapsar; ayrıca
++     enigmatic'in imzalama şifrelerinin gerçeklediği `Signing` arayüzünü; enigmatic'in `hmac[Sha2[256]](key)`
++     metodunun kullandığı JCE adı `Hash#hmacName`'i; 64 bitlik değerler üzerinde bir Feistel ağı olan `Feistel`'i;
++     ve `multihash` bileşeninde, multiformats belirtiminin kendini tanımlayan `Multihash` zarfını,
++     her algoritmayı kayıtlı koduna eşleyen `Multicodec` ile birlikte barındırır.
+
+@ 0 1 0 1f1beb75a79fadfc050c016179f3bca2
++     Bileşenler:
+
+@ 0 6 0 060ee34620ff8345071a0d3bba6cde53
++     - `gastronomy.core` — multihash dışında yukarıdaki her şey. JVM, Scala.js ve Scala Native
++       için derlenir: BLAKE3, MurmurHash3, MD5, SHA-1 ve SHA-2 saf Scala'dır, sağlama toplamları ise
++       corpuscular'ın biriktiricileridir. JVM'de `JavaBaseHashing`, `MessageDigest` ve
++       `java.util.zip` ile desteklenir; diğer platformlarda aynı nesne `SoundnessHashing`'e
++       yönlendirir, bu yüzden sağlayıcı seçimi her yerde aynı kaynak koddur.
++     - `gastronomy.multihash` — içerik adresleme yapan çağıranlar için `Multihash` ve `Multicodec`.
+
+@ 0 3 0 1bed0f6db3886bfa051336d655320582
++     Her şey `soundness` şemsiye modülüne dışa aktarılır ve `providers` ile `cryptoPermits` seçim
++     paketleri şemsiye modülün kendi paketleriyle birleşir; böylece kullanıcı
++     `import soundness.*` yazar, ardından bir sağlayıcıyı ve gereken izinleri ada göre içe aktarır.
+
+% 0 1 0 1c6c9050beb10c0e049a8d11818fd40d
+
+% 0 1 0 18be7dab9dfafae60f304bb88a4a8a6a
+
+% 0 1 0 1800103d6e0e645e0678f732d821d7eb
+
+% 0 1 0 0e3c4b276c2978580f1782149071fdb6
+
+% 0 1 0 09fc521befbfb88712b00211704e1b65
+
+% 0 1 0 0a862621e96b74fa088e671ee11b9c8c
+
+% 0 1 0 1565a220b779649719d0d91fe2f6a950
+
+% 0 1 0 066a5dfac6ef62110cc5cc654f53465f
+
+@ 0 1 0 1222386a5372efba1d67e1132bbaa122
++ entry .digest   herhangi bir `Digestible` değerin, tür olarak adlandırılan algoritmadaki özeti
+
+% 1 1 0 18f062cace8eeffd189994558c6b3813
+
+@ 0 7 0 1f7e4ae32540d25806f7731d50229cb5
++       `value.digest[Sha2[256]]`, değerin `Digestible` örneğinin tanımladığı baytlarını algoritmanın
++       taze bir `Digestion`'ına besler ve sonucu bir `Digest in
++       Sha2[256]` olarak döndürür. Bir `Hash in algorithm` gerektirir — her algoritmanın companion nesnesi bunu
++       kapsamdaki `Hashing` sağlayıcısından türetir, bu yüzden `import providers.javaBaseProvider` ya da
++       `providers.soundnessProvider` gereklidir — ve silinmiş bir `Permit[HashWeakness[algorithm]]` gerektirir;
++       bu SHA-2 ve BLAKE3 için her zaman mevcuttur, MD5, SHA-1, sağlama toplamları ve MurmurHash3 için
++       ise `cryptoPermits`'ten içe aktarılmalıdır.
+
+@ 0 2 0 0662c9694dc664601274f0666afe173c
++       Beklenen tür algoritmayı adlandırdığında tür argümanı çıkarıma bırakılabilir; bu, bir veri
++       modelindeki olağan biçimdir:
+
+% 2 1 0 039422bc6c1611580e6ffb2873b30c30
+
+% 3 1 0 127f6535fea7a640076c7522644e2234
+
+% 4 1 0 1c9a9637db29b90d17ae4684dca1f6f8
+
+% 0 1 0 017595c65d7b1f3e03d6a341debdaf7d
+
+% 0 1 0 12e51cd9c719d4760cf522efab9a099a
+
+% 0 1 0 1e8d12137ea7e09d0631d0794c4c3ecd
+
+% 1 1 0 0d69d29901408d9219be1bab0cb7b9b5
+
+@ 0 3 0 02d33e4ee126d64402cdcdcda889942f
++       Aynı baytların her algoritma altındaki özeti, gerektirdiği içe aktarmalarla: SHA-256 yalnızca
++       bir sağlayıcı gerektirir; SHA-1 kullanımdan kaldırılmıştır, bu yüzden bir izin gerektirir; MD5'e izin verilmez,
++       bu yüzden daha geniş izni gerektirir; BLAKE3 ise JDK'de bulunmayan Soundness sağlayıcısını gerektirir:
+
+% 2 1 0 0fb561c485b8ed9a00ae42d62f383bb3
+
+% 0 1 0 0682180745758ffa02c5398259339c13
+
+% 1 1 0 02fcbc0ce2931023149697c071545525
+
+% 2 1 0 19f5ec89c68cd4ea1a99069bc5d935f9
+
+% 3 1 0 102aef6f796634970f68e7305ff82488
+
+% 0 1 0 15f3586e9477dd86192c9dd458a3bb19
+
+% 0 1 0 06bbd88dad10c484171770afc19467b0
+
+% 0 1 0 1d4ef2d9dd260e4716deab642b0ac558
+
+% 1 1 0 0b0f1c3a656b14110017d925b1fa08c8
+
+% 2 1 0 1174d950811fe9f71caa419775342927
+
+% 3 1 0 1a72d870d9605298002192c449cd192a
+
+% 0 1 0 1a71d33236587ff616d14ca261ea120b
+
+% 0 1 0 10993d5d46bc51bf0b168bd30494e798
+
+% 0 1 0 14abc023303b2a6a176ffa83b7cd9263
+
+% 0 1 0 0508b479775ade1c01e9dad42d2b544d
+
+% 1 1 0 19c6a2a98f32f3ab18c851fd6ae29f21
+
+% 2 1 0 1fc3e145d5da878615813c97b5317119
+
+% 3 1 0 1235fd71a813180f046f45ca980423b7
+
+% 0 1 0 116b9db17840920a1715d3d9ff31a35a
+
+% 0 1 0 1ae4a173b47a330c1e3b500b3efb78c6
+
+% 0 1 0 0a18327f5a6b1bb70c4acea9af41ead0
+
+% 0 1 0 1bc537a9038cb2b00f8f6cbba22f68bd
+
+% 1 1 0 113a1a14bfa2e4831a55662891e5dd8e
+
+% 0 1 0 19a2adf273afd6130d5ecbf89a9a9be9
+
+% 1 1 0 1698e130973478c71f0cb912ebdbfd50
+
+% 0 1 0 046d7243f9cd88f71fbe36d37e66f54f
+
+% 1 1 0 1cb863ff25cb531c158c74c3ed957597
+
+% 2 1 0 1068d97d65062845192f2603809ef5f5
+
+@ 0 3 0 060877febbe2aa3b15795d62a7e79065
++       Bir değerin özeti bütün olarak hesaplanır; `checksum` bir değerin *arkasındakinin* (bir akışın
++       öbeklerinin, bir dosyanın içeriğinin) özetini onu tutmadan hesaplar; `Digester` ise birkaç değeri
++       tek bir biriktiricide özetler. İzin olmadan derleme hatası _this operation uses a
+
+% 0 1 0 05d6e0539c68a4451f34f0d123ccd128
+
+@ 0 1 0 18e87b4e4d15b1e11237da60b5244a26
++       matching permit …_ şeklindedir; sağlayıcı olmadan ise eksik `Hash in algorithm`'i adlandırır.
+
+% 0 1 0 1bfd08a97d6c85bf0e07f22b607f4604
+
+% 1 1 0 0545231e274d711e1cd9db3a95875c32
+
+% 1 1 0 1c2351c4df4557091c3ca56d49f847b5
+
+% 1 1 0 1b6428ef5f8c76d608658343eef23aa5
+
+% 1 1 0 0ab1c74377b2f3060c372ed3fc894dbe
+
+@ 0 1 0 1d489b9219ac2ddd0c17e6570a5c6876
++ entry .checksum   bir değerin arkasındaki içeriğin özeti: bir akışın baytları, bir dosya, bir dizin
+
+% 1 1 0 0b63c3f3f579a3951c50f9451349c545
+
+@ 0 8 0 120477d95399690f1a042a13d2bda078
++       `source.checksum[Sha2[256]]`, kaynağın `Checksummable` örneğinin beslediği her şeyin özetini
++       hesaplar — herhangi bir `Streamable by Data over Credit` kaynağı için akışının her öbeğini sırayla,
++       pencere pencere boşaltarak, böylece özet sınırlı bellekte hesaplanır; bir galilei
++       `Path`'i için bir dosyanın baytlarını ya da bir dizinin normal dosyalarını — ve bir `Digest in
++       Sha2[256]` döndürür. Tıpkı `digest` gibi, kapsamdaki sağlayıcının sağladığı `Hash in algorithm`'i ve
++       silinmiş `Permit[HashWeakness[algorithm]]`'i gerektirir. Sonuç, öbekler hangi boyutlarda
++       gelirse gelsin, bir seferde tek bayt olsa bile aynıdır, çünkü
++       `Digestion` kısmi blokları pencere sınırları boyunca taşır.
+
+% 2 1 0 1766a9175c911e6f041392b409103364
+
+% 3 1 0 0bc6d47b7ca5f2b10a6a9327cc077bed
+
+% 4 1 0 1fe724334ac59c4f0748f46f8c70bed5
+
+% 5 1 0 0744cecd42c543c00e7d53e4f7304bb6
+
+% 0 1 0 0f556ea5641fbdef00cfebd6e16b99ad
+
+% 0 1 0 0c4b4fa434f617691edb7732565c0853
+
+% 1 1 0 05065f892194121211b244b133178ceb
+
+% 1 1 0 19e446626bc2190d065aa4e6f06245c7
+
+@ 0 4 0 05e0be2bb0ae4e960bd366a44586b7a5
++       Tek bir `Data` değerinin sağlama toplamı, akışı kendisi olduğu için `digest`'ine eşittir. Hata
++       bildiren bir `Checksummable`, örneğin galilei'nin yol örneği (`Io.Error`; ayrıca kapsamdaki
++       `DereferenceSymlinks` ilkesini alır), `Tactic`'ini yakalama kümesinde taşır; bu yüzden
++       `path.checksum[Blake3]`, `safely`, `unsafely` ya da bir işleyici içinde yer almalıdır.
+
+% 0 1 0 148fade1d3be9eb10765d90293800289
+
+% 1 1 0 0978700d97b7b6cc023b34fdbed726b1
+
+@ 0 1 0 18719ebd538b6a730f6f9c4637b6a043
++ entry .Checksummable   `checksum` için, bir değerin altta yatan içeriğinin bir özete nasıl beslendiği
+
+% 1 1 0 17ffe6de42d53d530b7163caee65aeec
+
+@ 0 6 0 06abfe55e7fd3bf51600360a9bfa9aac
++       Tek metodu `#checksum` olan bir tür sınıfı; bir değerin *arkasındaki* baytları — değerin
++       kendi kodlamasını değil, o `Digestible`'ın işidir — özel bir `Digestion`'a ekler.
++       Companion nesnesinin `.streamable` örneği her bayt kaynağını kapsar, galilei de yollar için bir
++       örnek ekler; böylece `checksum[algorithm]` bir `Chain[Data]` üzerinde, bir akışta, bir dosyada ya da bir
++       dizinde çalışır. Bir `Checksummable` bir `Tactic` yakalayabilir (galilei'ninki yakalar); tür
++       sınıfının `Pure` olmamasının ve `checksum`'ın onu yakalayan bir parametre olarak almasının nedeni budur.
+
+% 1 1 0 155e484bd36691cb0c9274f85cf80a69
+
+@ 0 5 0 06ef329f50badfdd090d50a64b82dfff
++   entry .streamable   akışı boşaltılarak sağlama toplamı hesaplanan herhangi bir `Streamable by Data over Credit` kaynağı
++       Kaynağın akışını bölge bölge boşaltır ve her pencereyi pencereli `append` ile `Digestion`'a
++       ekler; böylece yeniden kullanılabilir bir arabelleğin karması yerinde hesaplanır ve hiç kopyalanmaz.
++       Örnek, üzerine kurulduğu `Streamable`'ı yakalar.
++   entry #checksum   bir değerin arkasındaki içeriği özel bir `Digestion`'a ekler
+
+@ 0 2 0 1002da69257e74f3190e3df684d8cc7c
++ entry .HashWeakness   bir algoritmanın taşıdığı `Concession`: `digest[algorithm]`'in hangi izni gerektirdiği
++     Bir `Algorithm`'den, çağıranın `Permit`'ini tutması gereken ödüne giden bir eşleme türü:
+
+% 0 1 0 1b6bea430224b167173b77cbfa415e01
+
+@ 0 2 0 03d451dee53b5e140fd2a094b7849e12
++     column  Algoritma
++     column  Ödün
+
+% 0 1 0 0f1f8ee1f3c41b211ce8849f1051ec9a
+
+% 0 1 0 0a272c67f0e948ef0c1b70b4842e6972
+
+% 0 1 0 0c86a8101c51be0f070a8bb2d8b81ceb
+
+@ 0 1 0 1de4410911a76e481432bb7bfc71a256
++     row  diğer her şey: SHA-2 ailesi, BLAKE3  `Concession.Acceptable`; izni `Permit.acceptable` her zaman kapsamdadır
+
+% 1 1 0 093ad4247d11220c000727c16b7a134e
+
+@ 0 3 0 08f5bc9e9177e2d314b14427ace003f8
++     `digest`, `checksum` ve enigmatic'in `hmac`'i silinmiş bir
++     `Permit[HashWeakness[algorithm]]` gerektirir; zayıf bir karma, bir `cryptoPermits` given'ı
++     ada göre içe aktarılana dek bu sayede derlenmez.
+
+@ 0 1 0 05695b8f2f575a0a1ab9671ff8c20bed
++ entry .Digest   bir karmanın ürettiği baytlar; algoritmasına göre `Digest in Sha2[256]` olarak türlendirilir
+
+% 1 1 0 025fff6e6e92b92f152d1ea010a700e7
+
+@ 0 5 0 09b543c1588436721644b7eca8537e51
++       Bir `Digest` bir karmanın ham `#data`'sını tutar; `#Form` tür üyesi onu üreten
++       `Algorithm`'dir ve prepositional'ın `in`'iyle yazılır: `Digest in Sha2[256]`.
++       İki özet, baytları eşit olduğunda eşittir; böylece bir özet `Map` anahtarı olarak kullanılabilir ve
++       algoritma bir hayalettir — değerde saklanmaz; bir sınırın ötesine geçerken kendini tanımlaması gereken
++       bir özet için `Multihash`'in var olmasının nedeni budur.
+
+@ 0 2 0 105fdbd9d5d61f621dfc5538e786304d
++       Bir özet, `Encodable in Data` olduğu için bir `alphabets` içe aktarması altında temel
++       kodlamalar aracılığıyla görüntülenir; `show`'un görüntülediği de Base64'tür:
+
+% 2 1 0 1396ae8329b95e3c16c4b1847bc7177e
+
+% 0 1 0 10cfa796fc7efdee094df760d8310a0a
+
+% 1 1 0 173db88ed92b6d261aa4abd89b50e6d8
+
+% 2 1 0 0c8c7da128ab206a0aa3537c0dd3181c
+
+% 3 1 0 16e0c6d7908b8d8602ab2bde79857fc5
+
+% 0 1 0 07eb822edccd5bc3093e2ea644ac1ea3
+
+% 1 1 0 0f54cdf18860d3c51fd1c2219fcffc0a
+
+% 0 1 0 0413ff6776b9aed617917ee26675038e
+
+% 0 1 0 16b17a459d0e0fb317f7cc0cc21c2115
+
+% 1 1 0 1dc75635d3a2a85719166a10b3479ba9
+
+% 2 1 0 0eb0de291d3081d6092822715e50f84d
+
+% 3 1 0 099b30f3a9cf93181c19fa4873ebba15
+
+% 0 1 0 16d9fa7fc338aca40621bb2274f86ac8
+
+% 1 1 0 17016a91c5b40f5c04bd0c3cd20eebf5
+
+% 0 1 0 04d6332429842d3211314e042b89c515
+
+% 0 1 0 0ba2f7b7ffcf3be11cadea537f3caf16
+
+% 1 1 0 1a675c6b3add2558069dd5645b45293e
+
+% 2 1 0 045277a6d7aee6f0091f1a2c9fb849ae
+
+% 3 1 0 02c05e65f48085d3055d75da73de012c
+
+% 0 1 0 046758c796f39f601916211f28146558
+
+% 0 1 0 03946dcb2e454e510b2edfb3ad032fda
+
+% 0 1 0 0929d256b172ebe9032512491254918b
+
+% 1 1 0 03ea925c4d121c58197eb5e905d8ecbc
+
+% 2 1 0 0e9b0f41789f37ec110c7ae4c0729d9c
+
+@ 0 5 0 18eabc26d86102030d0edf4f5028d00a
++       Bir özet onaltılık metinden `.as[Digest in Sha2[256]]` ile, bir `Hex` alfabesi ve bir
++       `Tactic[Serialization.Error]` altında geri okunur; algoritma bir hayalet olduğundan metnin uzunluğu
++       algoritmaya göre denetlenmez. `Digest(data)` hâlihazırda eldeki baytlardan bir özet oluşturur;
++       bir özet kendisi de `Digestible`'dır, dolayısıyla daha büyük bir değere katılıp karması
++       yeniden hesaplanabilir.
+
+% 1 1 0 0dffc2e74cf11f9609305afda5e22205
+
+% 1 1 0 11238b9d27f43beb1f73ca3f35a23b37
+
+@ 0 17 0 121366e66a42346a0c5ba7c510961924
++   entry .apply   `Digest[Sha2[256]](data)`: önceden hesaplanmış baytlardan bir özet
++       `data`'yı, uzunluğunun algoritmaya uyup uymadığını denetlemeden bir `Digest in algorithm` olarak sarar,
++       çünkü algoritma bir hayalet türdür. `digest` ve `checksum` sonuçlarını bununla
++       oluşturur; çağıran, depolamadan okunan ya da başka bir yerden alınan bir özet için kullanır.
++   entry .showable   bir özeti kapsamdaki `Alphabet[Base64]` altında Base64 metni olarak görüntüler
++       `digest.show`, `digest.data.serialize[Base64]`'tür; bu yüzden ada göre içe aktarılmış bir Base64
++       alfabesi — `alphabets.base64Standard` ya da `alphabets.base64Url` — gerektirir ve alfabe
++       olmadan derlenmez. Hata ayıklama gösterimi `.inspectable` hiçbir şey gerektirmez.
++   entry .encodable   baytları olarak bir özet, `Encodable in Data`
++       `digest.serialize[Hex]`, `serialize[Base64]` ve `Data`'nın diğer her tüketicisinin arkasındaki
++       örnek: `#data`'yı verir. Bir özetin `Digestible.encodable` üzerinden `Digestible` olmasının
++       nedeni de budur.
++   entry .decodable   bir özeti onaltılık metinden `text.as[Digest in Sha2[256]]` olarak okur
++       Metni kapsamdaki onaltılık alfabe altında `Hex` olarak serileştirmeden çıkarır (hangi harf büyüklüğünün
++       kabul edileceğine alfabe karar verir) ve baytları `.apply` ile sarar. Bir `Deserializable in
++       Hex` ve onaltılık olmayan metin için bildirilen bir `Tactic[Serialization.Error]` gerektirir;
++       uzunluk algoritmaya göre denetlenmez.
+
+% 2 1 0 0a20f0506b708d8c0b1f0260cb49f2a6
+
+% 3 1 0 1ee8341ef9ac0ecc130fd92bf36e0e6f
+
+% 4 1 0 003617befc34311f0067b19297776293
+
+% 5 1 0 1fc457759ea0706108cd29ada0ad99f1
+
+% 0 1 0 144b15b3f77f8c2102cfba0e88521a34
+
+% 0 1 0 1f18d64d76616e931bb3a4d4677d4fcd
+
+% 1 1 0 1ba0398ff9da933715ded4a99773d636
+
+@ 0 11 0 1906daa2c5f828d9150c8346ca48db05
++   entry .inspectable   hata ayıklama gösterimi: her bayt küçük harfli onaltılık olarak, `ᴰ` sonekiyle
++       Kapsamda alfabe olmadan her zaman kullanılabilir; böylece bir özet `show`'un kullanılamadığı yerde
++       incelenebilir: `64ec88ca…7f3cᴰ`. Sonek, rakamları bir özet olarak işaretler, çünkü algoritma
++       çalışma zamanında gösterilemez.
++   entry #data   özetin baytları
++       Karmanın ham çıktısı, algoritmanın tanımladığı sırayla: `Sha2[256]` için 32 bayt,
++       `Sha1` için 20, `Md5` ve `Murmur3` için 16, `Crc32` ve `Adler32` için 4,
++       `Crc64` için 8.
++   entry #Form   özeti üreten algoritma; bir `Algorithm` alt türü
++       prepositional'ın `in`'inin adlandırdığı tür üyesi: `Digest in Sha2[256]`, `Digest { type Form
++       = Sha2[256] }` demektir. Bir hayalettir, yalnızca tür tarafından taşınır.
+
+@ 0 1 0 04c5c0357ac96efd0ecbdbbd41437469
++ entry .Digestible   bir değerin baytlarının bir karmaya nasıl beslendiği; case class'lar ve enum'lar için türetilir
+
+% 1 1 0 144609ea98dfe415131d8108be9e6183
+
+@ 0 7 0 0308f083a805b39711b1b5b6917a3a13
++       `Digestible` bir değer, bir `Digestion`'a eklenebilen bir değerdir: `#digest` değerin
++       baytlarını biriktiriciye yazar ve böyle herhangi bir değer üzerinde `digest[algorithm]`
++       `Digest`'i oluşturur. Companion nesnesi ilkel türler (`Int` ve `Long` big-endian,
++       `Double` ve `Float` ham bitleriyle, `Boolean` tek bayt, `Char` ve `Short` iki bayt olarak),
++       `Text` (UTF-8 olarak), `Data`, `Digest`, `Encodable in Data` olan her şey, `Optional`, `List`,
++       `Set`, `Sequence`, dondurulmuş diziler, `Map` ve `Chain` için örnekler sağlar ve her çarpım ve
++       toplam türü için bir örnek türetir; böylece bir case class, serileştirme adımı olmadan alanları sırayla karma olarak hesaplanır:
+
+% 2 1 0 128c69c10d0461901787e2a92462f5d1
+
+% 3 1 0 10855b0a2d62bb461ed4e98fee89a8bb
+
+% 4 1 0 062d33dba265cbe70377fa570f020955
+
+% 0 1 0 0a4d74c49ca30e9a09fa549eddb9e89f
+
+% 0 1 0 038481e8483316b510f11c01e67fb2d5
+
+% 0 1 0 16cb76c7068fad5a1a36161f492a167e
+
+% 0 1 0 0e7aa43b738bc6240282a300c2dd591a
+
+% 0 1 0 0240835e68a2b0f60b1bf05f82e9bfbf
+
+% 0 1 0 114592ed98428fc8057ca7b57c7aa09a
+
+% 1 1 0 193ed83f4df68e9e1e0e0f10f19e353b
+
+@ 0 6 0 0a5062ca15e18d950cbbf6becd4bdf10
++       Türetilmiş kodlama bir birleştirmedir: alanlar baytlarını bildirim sırasıyla, ayırıcı ya da
++       uzunluk olmadan katar; bir toplam türü ise durumunun alanlarından önce durumun indeksini bir
++       `Int` olarak katar. Belirlenimcidir ve platformlar arasında taşınabilirdir, ancak
++       birebir değildir — `(t"ab", t"c")` ile `(t"a", t"bc")` aynı özeti verir — bu yüzden bir değerin parmak izidir,
++       serileştirmesi değildir. Çerçevelemeli bir kodlama için bunun yerine değerin
++       `serialize` edilmiş biçiminin özetini alın.
+
+@ 0 3 0 0a609264d1e56f8b0bae25b2890b6cb5
++       Tür sınıfı `Pure`'dur: bir örneğe herhangi bir özel `Digestion^` verilebilir ve örnek
++       kendine ait hiçbir yetenek tutmaz. `#contramap`, `Digestible.double`'ın `Digestible.long` üzerine
++       kurulması gibi, başka bir türden bu türe giden bir fonksiyondan o tür için bir örnek oluşturur.
+
+% 1 1 0 0ca96b8649bc9d260f48451d29e299c4
+
+% 0 1 0 007afa5b20c3121f0a64ebd95acdee51
+
+@ 0 40 0 0c6c54d5df8193040f9049f1ba50f42a
++   entry .conjunction   bir çarpımın örneğini türetir: her alan sırayla, kendi örneği aracılığıyla
++       `ProductReflection`'ı olan her case class ya da demet için türetme tarafından kullanılır; her alan
++       türünün kendi `Digestible`'ı olmalıdır; bu örnekler tembel çözülür, böylece özyinelemeli türler türetilebilir.
++   entry .disjunction   bir toplamın örneğini türetir: önce durumun indeksi bir `Int` olarak, sonra durum
++       `SumReflection`'ı olan enum'lar ve sealed trait'ler için türetme tarafından kullanılır; sıra numarası
++       alanları tesadüfen aynı kodlanan durumları ayırt eder.
++   entry .optional   bir `Optional[value]`: ayarlıysa değerin baytları, `Unset` ise hiçbir şey
++       `Unset` hiç bayt katmaz, bu yüzden `Unset` olan bir `Optional[Text]` ile `t""` aynı özeti
++       verir. Türün zaten `Unset.type` içerdiği yerde uygulanamaz.
++   entry .list   bir `List[value]`: her öğe sırayla
++   entry .set   bir `Set[value]`: her öğe, kümenin dolaşma sırasıyla
++       Aynı öğelerden farklı biçimde oluşturulmuş bir `Set` farklı sırada dolaşılabilir; bu yüzden bu yalnızca
++       belirli bir küme değeri için kararlıdır.
++   entry .sequence   herhangi bir `Sequence[value]`: her öğe sırayla
++   entry .frozenArray   dondurulmuş bir `Array[value]^{}`: her öğe sırayla
++   entry .map   bir `Map[key, value]`: her anahtar ve ardından değeri, dolaşma sırasıyla
++   entry .stream   bir `Chain[value]`: her öğe sırayla, özeti alınırken zorlanarak
++   entry .int   bir `Int`, dört big-endian bayt olarak
++   entry .long   bir `Long`, sekiz big-endian bayt olarak
++   entry .double   bir `Double`, IEEE 754 ham bit deseninin sekiz baytı olarak
++   entry .float   bir `Float`, IEEE 754 ham bit deseninin dört baytı olarak
++   entry .boolean   bir `Boolean`, tek bayt 1 ya da 0 olarak
++   entry .byte   bir `Byte`, kendisi olarak
++   entry .short   bir `Short`, iki big-endian bayt olarak
++   entry .char   bir `Char`, UTF-16 kod biriminin iki big-endian baytı olarak
++   entry .text   herhangi bir `Text`, UTF-8 baytları olarak
++       Kapsamdaki herhangi bir `codepages` içe aktarmasından bağımsız olarak her zaman UTF-8'dir; böylece bir metnin özeti
++       her yerde aynıdır.
++   entry .bytes   `Data`, olduğu gibi eklenir
++   entry .digest   bir `Digest`, baytları olarak; böylece bir karmanın karması yeniden hesaplanabilir
++   entry .encodable   `Encodable in Data` olan herhangi bir değer, kodlaması olarak
++       `Encodable` tür sınıfı üzerinde her şeyi kapsayan bir örnek: `Encodable in Data` örneği olan bir tür —
++       bir `Hmac`, bir anahtar, kullanıcının kendi `Multihash` biçimli bir değeri — başka bir şey
++       bildirmeden özetlenebilir.
++   entry #digest   bir değerin baytlarını özel bir `Digestion`'a yazar
++       `digest(digestion, value)` değerin baytlarını `Digestion#append` ile ekler;
++       biriktirici `Digestion^`'dir, çağırana özeldir ve örneğin kendisi saftır.
++   entry #contramap   saf bir fonksiyon aracılığıyla başka bir tür için bir `Digestible`
++       `textDigestible.contramap[Person](_.name)` bir kişinin özetini yalnızca adından alır.
++       Fonksiyon saf (`->`) olmalıdır, böylece oluşturulan örnek saf kalır ve türetmelerde kullanılabilir.
+
+@ 0 1 0 1acc44d631eabfc8127a51a8ba1b1910
++ entry .Digester   tek bir biriktirici üzerinde, bir algoritma seçildiğinde çalıştırılan özet adımları dizisi
+
+% 1 1 0 181def30c54127540c276ec67430fc00
+
+@ 0 5 0 064ca7e0eb4489530ff05e465be42ad3
++       Bir `Digester`, taze bir `Digestion^`'den `Unit`'e giden saf bir fonksiyondur; `#digest` ile
++       her seferinde bir değer eklenerek kurulur ve `#apply[algorithm]` ile çalıştırılır; bu metot
++       kapsamdaki algoritmanın `Hash`'i için biriktiriciyi oluşturur, her adımı uygular ve
++       `Digest`'i döndürür. Birkaç değerin, baytları önce birleştirilmeden tek bir karmada özetlenmesinin
++       yolu budur; algoritma en son seçilir, böylece tek bir özetleyici birkaç özet üretebilir:
+
+% 2 1 0 100ebde95cfb78520525fe769fc3b4ac
+
+% 3 1 0 16aab8c7c5d649871cfefc4e87421ebb
+
+% 4 1 0 0b50109839a62c0f18a738d17dec6bf4
+
+% 5 1 0 0322cd7819a0de521fc0f67cf248db30
+
+% 0 1 0 1f850b82824a22cb1948ddf5b3c33e46
+
+% 0 1 0 10a3058cf1d5eb5f0f1b5e7e72f6e1c5
+
+% 1 1 0 10330e72dd0c06d90fc7ea28ad3bd10d
+
+% 0 1 0 114c51c8f0dfcd431436cfb8d40f79b9
+
+% 1 1 0 14580b1236da0bb00a1022a76b9dc1fb
+
+@ 0 1 0 018b7b47479b047a13a7b5f84054da1b
++       Bir değer üzerindeki `digest[algorithm]` tek adımlı bir özetleyicidir. Boş özetleyici şudur:
+
+% 0 1 0 009216df9c13251c0a6b06d0924395e5
+
+% 1 1 0 181a14914a4aa0e808489c518a437267
+
+@ 0 8 0 11696fbf4dc8afa3187ec036e61caf39
++   entry #run   adımlar, taze bir `Digestion^`'den `Unit`'e giden saf bir fonksiyon olarak
++   entry #apply   adımları `algorithm` için taze bir biriktiricide çalıştırır ve `Digest`'i döndürür
++       `digester.apply[Sha2[256]]`, kapsamdaki sağlayıcıdan bir `Hash in Sha2[256]`
++       gerektirir. Bir değer üzerindeki `digest`'in aksine izin almaz: denetim burada değil,
++       değerin `digest` ve `checksum` metotlarındadır.
++   entry #digest   bu adımları çalıştırıp ardından başka bir değerin özetini alan yeni bir özetleyici
++       `digester.digest(value)` herhangi bir `Digestible` değer için bir adım ekler; özgün özetleyici
++       değişmez.
+
+@ 0 1 0 0d3330efef98c99d07bde1645b9c1965
++ entry .Hash   bir algoritmanın değer olarak gerçeklemesi; kapsamdaki `Hashing` sağlayıcısından türetilir
+
+% 1 1 0 105638f9a2a123970572f960cee8fc4e
+
+@ 0 10 0 03ce92257f1ae773068b25972af92cef
++       Bir `Hash in algorithm`, `digest`, `checksum` ve `Digester#apply`'ın çözdüğü şeydir:
++       algoritmanın JCE tarzı `#name`'ini (`SHA-256`), HMAC adı `#hmacName`'i (`HmacSHA256`; enigmatic'in
++       `hmac`'i bunu kullanır) ve sağlayıcının `Hashing.Function`'ından taze, özel bir `Digestion` olan
++       `#initialize`'ı bilir. Her algoritmanın companion nesnesi örneğini
++       kapsamdaki `Hashing`'den *yapısal olarak* türetir: `Sha2.hash` bir `Hashing { def
++       sha2(bits: Int): Hashing.Function }`, `Blake3.hash` bir `Hashing { def blake3:
++       Hashing.Function }` gerektirir; böylece seçilen sağlayıcının gerçeklemediği bir algoritmanın
++       `Hash`'i olmaz ve çağrıda derlenmez. corpuscular sağlama toplamlarının örnekleri burada,
++       `Hash`'in kendi companion nesnesinde (`.crc32`, `.crc64`, `.adler32`) bulunur, çünkü corpuscular
++       `Hashing`'i göremez; çözümleme aynıdır.
+
+% 2 1 0 064c372c82e337f31324f01f47316ecf
+
+% 3 1 0 18ba4cee6442fdc602e89c8194c39c01
+
+% 4 1 0 0ce43c3eec1ed79115c97da83846e969
+
+% 0 1 0 0350a3ed80b9fa5b0af9839b9577504c
+
+% 0 1 0 01f697d2bcb1a7bb1e5a67a5c26bbddf
+
+% 0 1 0 12c36d9f0c3a67531759a9c624a9bbb2
+
+% 1 1 0 044a69e3a0b3768e05a0dc9e53650726
+
+@ 0 1 0 04d807024f88896c1b4e6843705236f6
++       `Hash(name, hmacName, function)` kişinin kendi sağlayıcısı için bir örnek oluşturur.
+
+% 0 1 0 1e233913a41da643039e4c7ba320f1ad
+
+% 1 1 0 1a285c74d40179fb115ade062ffe894c
+
+% 1 1 0 10974b89d1cb35fc1d270319b1612ed3
+
+@ 0 2 0 16d524708dedde950eed2609dd5240db
++   entry .crc32   `Hash in Crc32`, `crc32`'si olan bir sağlayıcıdan: iki sağlayıcıda da vardır
++       Adı `CRC32`, HMAC adı `HMAC-CRC32`'dir. Onunla özet almak şunu gerektirir:
+
+% 1 1 0 01a7801a397eb56c07f395762ab7fcfa
+
+@ 0 19 0 1366103a71cfb6e81a14568b720e879d
++   entry .crc64   `Hash in Crc64`, `crc64`'ü olan bir sağlayıcıdan: yalnızca Soundness sağlayıcısı
++       Adı `CRC64`'tür (CRC-64/ECMA). JDK'de CRC-64 yoktur, bu yüzden `JavaBaseHashing` onu sunmaz
++       ve `digest[Crc64]` yalnızca `providers.soundnessProvider` altında çözülür.
++       `cryptoPermits.permitNonCryptographicHashes` gerektirir.
++   entry .adler32   `Hash in Adler32`, `adler32`'si olan bir sağlayıcıdan: iki sağlayıcıda da vardır
++       Adı `ADLER32`'dir. `cryptoPermits.permitNonCryptographicHashes` gerektirir.
++   entry .apply   `Hash[algorithm](name, hmacName, function)`: bir sağlayıcının fonksiyonu üzerinde bir örnek
++       `initialize`'ı `function.digestion()`'ı çağıran bir `Hash in algorithm` oluşturur. Companion
++       nesneleri bunu kullanır; kullanıcının buna yalnızca bir algoritma ya da sağlayıcı eklemek için ihtiyacı olur.
++   entry #Form   bu karmanın hesapladığı algoritma
++   entry #name   algoritmanın JCE tarzı adı: `SHA-256`, `SHA1`, `MD5`, `BLAKE3`, `CRC32`
++   entry #hmacName   algoritmanın JCE HMAC adı: `HmacSHA256`, `HmacSHA1`, `HmacMD5`
++       enigmatic'in `hmac[algorithm](key)` metodunun kripto sağlayıcısına geçirdiği ad; böylece kripto
++       sağlayıcısının MAC'inin desteklediği her algoritma için bir gastronomy karması üzerinde HMAC kullanılabilir.
++       BLAKE3, MurmurHash3 ve sağlama toplamları için ad `HMAC-…`'dır ve hiçbir JCE sağlayıcısı
++       bunu gerçeklemez.
++   entry #initialize   tek bir hesaplama için taze, özel bir `Digestion`
++       Her çağrı yeni bir biriktirici başlatır: ona baytları `append` edin ve bir kez `digest()` edin.
++       `Digestion^`'dir, bu yüzden paylaşılamaz ya da saklanamaz.
+
+@ 0 1 0 1d7df5f7d120808c1723846fb5033a4c
++ entry .Hashing   bir karma sağlayıcısı: gerçeklediği her algoritma için bir `Hashing.Function`
+
+% 1 1 0 10503f1d6432e62f184f7684f849c72e
+
+@ 0 6 0 1c009dd631f900c30aefffb7ff4bec2b
++       Bir `Hashing` sağlayıcısı her karmanın gerçeklemesini, taze `Digestion`'lar için bir fabrika olan
++       bir `Hashing.Function` olarak sağlar. Trait'in kendisinin üyesi yoktur: her algoritmanın `Hash`
++       given'ı onu yapısal olarak inceltir (`Hashing { def sha2(bits: Int): Hashing.Function }`), böylece
++       sağlayıcılar sıralı değil *ayrıktır* — `JavaBaseHashing`'de `md5`, `sha1`,
++       `sha2`, `crc32` ve `adler32` vardır; `SoundnessHashing`'de bunların hepsi artı `blake3`,
++       `murmur3` ve `crc64` vardır — ve eksik bir algoritma, özet noktasında bir derleme hatasıdır.
+
+@ 0 5 0 1e9c32ef99a340060477717a1dcec9f0
++       Sağlayıcı `providers` paketinden ada göre seçilir. `providers.soundnessProvider`,
++       `SoundnessHashing` nesnesinin kendisidir; `providers.javaBaseProvider` ise
++       `Provider.JavaBase` işaretleyicisidir; `.javaBaseHashing` ondan `JavaBaseHashing`'i türetir (ve
++       enigmatic de JDK kriptografisini), böylece tek bir içe aktarma ikisini de etkinleştirir. Kişinin kendi sağlayıcısı,
++       yukarıda adı geçen metotlarla `Hashing`'i genişleten ve given olarak bağlanan bir nesnedir.
+
+% 1 1 0 1ed1f85e514a225f004419c4cc4fa0ed
+
+% 0 1 0 042a58813b84eb3316475d0a6b66608b
+
+% 1 1 0 0020829eb9a34f2818e89d1b2bfd72dd
+
+@ 0 1 0 171dc8176b82898d078b39e18aaaded7
++   entry .Function   tek bir algoritmanın gerçeklemesi: taze `Digestion`'lar için bir fabrika
+
+% 1 1 0 13453d33324c47dd18d94c14e28faeb0
+
+@ 0 8 0 1a6ea9e0fc8bb9c31efafb454b61a7cb
++         `function.digestion()` yeni, özel bir biriktirici döndürür; bir sağlayıcının algoritma başına
++         metodu (`sha2(bits)`, `blake3`, `crc32`) bunlardan birini döndürür ve `Hash` onu sarar.
++     entry #digestion   tek bir hesaplama için taze, özel bir `Digestion`
++   entry .javaBaseHashing   `providers.javaBaseProvider` içe aktarıldığında `JavaBaseHashing`
++       `Hashing`'in örtük kapsamında, `Provider.JavaBase.type` işaretleyicisinden türetilen bir given;
++       böylece JDK sağlayıcısını ada göre içe aktarmak, ikinci bir içe aktarma olmadan karma hesaplamayı etkinleştirir. JVM'de
++       `MessageDigest` ve `java.util.zip`'tir; başka yerlerde aynı ad
++       saf Scala `SoundnessHashing`'e yönlendirir.
+
+@ 0 1 0 0c768c991e1a61331992483c7ab5dd8f
++ entry .Provider   çok yetenekli sağlayıcıların işaretleyicileri; `Provider.JavaBase` JDK'ninkidir
+
+% 1 1 0 14afdf226a8362fb12ff2e7345bef317
+
+@ 0 6 0 0fe1a86b6ebd2e7311649965465510e7
++       Birden fazla yetenek sağlayan bir sağlayıcı — JDK hem karma hesaplamayı hem
++       kriptografiyi sağlar — bir işaretleyici aracılığıyla seçilir: `providers.javaBaseProvider`,
++       `Provider.JavaBase`'dir ve `Hashing.javaBaseHashing` (burada) ile enigmatic'in kripto given'ı
++       gerçeklemelerini ondan türetir. `SoundnessHashing` gibi tek yetenekli sağlayıcıların
++       işaretleyicisi yoktur; onların `providers` given'ı yetenek nesnesinin
++       kendisidir.
+
+% 1 1 0 09e60e34a0ab5b661ad1489f178775c2
+
+@ 0 2 0 08084299190a4ef21493f9278f061cc1
++   entry .JavaBase   JDK sağlayıcısı: `MessageDigest` ve `java.util.zip` ile karma hesaplama, JCE kriptografisi
++       `providers.javaBaseProvider`'ın sağladığı işaretleyici. Kendine ait üyesi yoktur.
+
+@ 0 1 0 01ffbd64fd51721108131bc6ffabeeff
++ entry .JavaBaseHashing   JDK destekli karma sağlayıcısı: MD5, SHA-1, SHA-2, CRC-32 ve Adler-32
+
+% 1 1 0 0b5aef387827961712be6e465ca8659f
+
+@ 0 8 0 063fd395549142c911754fdd28f135b1
++       `import providers.javaBaseProvider` ile ulaşılan varsayılan sağlayıcı. İki bileşen tarafından
++       bildirilen tek nesnedir. JVM'de (`core-jvm` kaynaklarıyla `gastronomy.core`)
++       `.md5`, `.sha1` ve `.sha2` için `java.security.MessageDigest`, `.crc32` ve `.adler32` için
++       `java.util.zip.CRC32` ve `Adler32` ile desteklenir; hepsi pencereleri yerinde ekler;
++       kütüphanede `java.security`'nin tek yuvasıdır. Scala.js ve Scala
++       Native'de (`core-native`) aynı beş metot `SoundnessHashing`'in saf Scala
++       gerçeklemelerine yönlendirir; bunlar JDK'ninkilere karşı bayt bayt doğrulanmıştır, böylece JDK
++       sağlayıcısını seçen kod, kaynak değişikliği olmadan her platformda aynı karmayı üretir.
+
+@ 0 2 0 1d41bc05304e7dcf1df8773a2d846676
++       Hiçbir platform `blake3`, `murmur3` ya da `crc64` sunmaz: JDK'de bunların hiçbirinin
++       gerçeklemesi yoktur, bu yüzden bu algoritmalar için bir `Hash` yalnızca `providers.soundnessProvider` altında çözülür.
+
+% 1 1 0 132e29b1bc030a5906a234d0acbe776d
+
+% 1 1 0 1eb8cdfa43cef0d203454e2c32264f69
+
+@ 0 4 0 0a42c9390a352f0916fb933d9b2acc2d
++   entry .md5   MD5; JVM'de `MessageDigest("MD5")`, başka yerlerde saf aktarım olarak
++   entry .sha1   SHA-1; JVM'de `MessageDigest("SHA1")`, başka yerlerde saf aktarım olarak
++   entry .sha2   bit sayısına göre SHA-224, SHA-256, SHA-384 ya da SHA-512; `MessageDigest("SHA-<bits>")` olarak
++       `sha2(bits)` 224, 256, 384 ya da 512 alır; `Sha2.hash` sayıyı şu türden sağlar:
+
+% 0 1 0 17cb60eff62311e40626ac191cd7b567
+
+@ 0 4 0 113c219e903fb0cf13aee07265fcb4db
++   entry .crc32   CRC-32; JVM'de `java.util.zip.CRC32`, başka yerlerde corpuscular'ın biriktiricisi olarak
++       32 bitlik değer big-endian olarak, dört bayt halinde yazılır.
++   entry .adler32   Adler-32; JVM'de `java.util.zip.Adler32`, başka yerlerde corpuscular'ınki olarak
++       32 bitlik değer big-endian olarak, dört bayt halinde yazılır.
+
+@ 0 1 0 080e1265f04ce29d1034e7f03a2916cb
++ entry .SoundnessHashing   saf Scala sağlayıcısı: BLAKE3, MurmurHash3 ve CRC-64 dahil her algoritma
+
+% 1 1 0 13797990ea721067015a844458112c16
+
+@ 0 9 0 0f2e8f37a7cd55a310eed2f928d2a720
++       `import providers.soundnessProvider` ile seçilir. MD5, SHA-1 ve SHA-2 ailesini
++       Scala'da gerçekler (RFC 1321 ve FIPS 180-4'ü izleyerek, her blok dolgusu sınırında JDK'ye
++       karşı çapraz denetlenmiş olarak), BLAKE3'ü (her girdi uzunluğunda resmî test vektörlerine karşı
++       denetlenmiş olarak), MurmurHash3'ü (Guava'nın `murmur3_128()`'iyle bayt bayt aynı) gerçekler ve corpuscular'ın
++       CRC-32, CRC-64 ve Adler-32 biriktiricilerine doğrudan ulaşır. `.blake3`,
++       `.murmur3` ve `.crc64`'e sahip tek sağlayıcıdır, bu yüzden bunlarla özet alan bir program onu tek başına ya da
++       JDK sağlayıcısıyla birlikte içe aktarır. İkisi de içe aktarıldığında, sözcüksel olarak kapsamda olduğu için bu sağlayıcı
++       her algoritmaya hizmet eder; JVM'de SHA-2 için JDK'nin yerel `MessageDigest`'i daha hızlıdır, bu yüzden
++       orada onu ve aynı zamanda BLAKE3'ü isteyen bir program içe aktarmaları kapsamlara ayırmalıdır.
+
+% 1 1 0 15d8bd2ea6140bcb0a6f00f6d12b5b57
+
+% 0 1 0 1637ebd09fbc883e0124b55d202e9b9f
+
+% 0 1 0 0efb0b0cc8f40dfd17780c194d96f619
+
+@ 0 9 0 1552a16471ee58780ce7fd04be6ce4b0
++   entry .blake3   BLAKE3, 256 bitlik çıktı, `Blake3.digestion()`'dan
++   entry .murmur3   MurmurHash3 x64 128 bit, tohum 0, `Murmur3.digestion()`'dan
++   entry .md5   saf Scala MD5
++   entry .sha1   saf Scala SHA-1
++   entry .sha2   bit sayısına göre saf Scala SHA-224, SHA-256, SHA-384 ya da SHA-512
++       `sha2(bits)` 224, 256, 384 ya da 512 alır; başka herhangi bir sayı 512 olarak ele alınır.
++   entry .crc32   CRC-32 (RFC 1952), corpuscular'ın biriktiricisi
++   entry .crc64   CRC-64/ECMA, corpuscular'ın biriktiricisi; başka hiçbir sağlayıcıda yoktur
++   entry .adler32   Adler-32, corpuscular'ın biriktiricisi
+
+@ 0 1 0 1f5edc203cc99c601bb06d9b9e4e0117
++ entry .Sha2   tek bir tür olarak SHA-2 ailesi: `Sha2[224]`, `Sha2[256]`, `Sha2[384]` ya da `Sha2[512]`
+
+% 1 1 0 04aea986d599481c1cb4f880d90cd8b9
+
+@ 0 3 0 1463ee031494be721b18a6bcb7798b2c
++       `Sha2[bits]`, 224, 256, 384 ya da 512 bit sayısında SHA-2 için algoritma türüdür; her biri
++       ayrı bir türdür, bu yüzden `Digest in Sha2[256]` ile `Digest in Sha2[512]` karışmaz.
++       `Concession.Acceptable` olduğundan izin gerektirmez ve iki sağlayıcı da onu gerçekler.
+
+% 2 1 0 0a0eee345558fa8d0f4d8772b9fb94e9
+
+% 3 1 0 10a10a91ae6cd6d016a4a6d806453325
+
+% 4 1 0 1b53db967d90c8bb10d06b6eb7af26a5
+
+% 0 1 0 1e16732a0b3e88fb034a49fc31ebb932
+
+% 0 1 0 1023e3b4c0d51d3a085379c804a32213
+
+% 0 1 0 07bcac96915192cd09957fe2db454c69
+
+% 1 1 0 1063c3a8cc8c057b081efe391fb2fa22
+
+@ 0 3 0 1aaeb40374c882b91b7f5668fa19343d
++       SHA-256 olağan seçimdir; SHA-512 uzun girdiler için 64 bitlik donanımda daha hızlıdır;
++       SHA-224 ve SHA-384 ise farklı başlangıç durumlarıyla onun kısaltmalarıdır. Multihash kodları
++       `0x12` (256), `0x13` (512), `0x20` (384) ve `0x1013`'tür (224).
+
+% 1 1 0 15aebbfadfa3bb62074492dcf6b3be47
+
+% 1 1 0 18be6614cd3a041f1e5c4a51438f5d5f
+
+@ 0 4 0 0f1f86d201c1c7d318fbef6f83a71c8b
++   entry .hash   `sha2(bits: Int)`'i olan herhangi bir sağlayıcıdan `Hash in Sha2[bits]`
++       Örtük kapsamda, kapsamdaki `Hashing`'den türetilir; bit sayısı türden alınır;
++       adı `SHA-<bits>`, HMAC adı `HmacSHA<bits>`'tir.
++   entry #Bits   bit cinsinden çıktı uzunluğu: türün kendi parametresi
+
+@ 0 1 0 1514509b2395288405615906b909751a
++ entry .Sha1   SHA-1, 160 bit: kullanımdan kaldırılmıştır ve yalnızca bir izin altında özetlenir
+
+% 1 1 0 145cf9bfcdd4856c0068626a1cb3962d
+
+@ 0 5 0 0eeccd45d3253439184c75a9d1de261a
++       SHA-1 çakışma saldırılarına karşı kırılmıştır ve hâlâ ona ihtiyaç duyan biçimler için, örneğin Git
++       nesne adları için, varlığını sürdürür. `digest[Sha1]`, `HashWeakness[Sha1]`
++       `Concession.Sha1` olduğu için kapsamda `cryptoPermits.permitDeprecatedCrypto` (ya da onu içeren herhangi bir izin:
++       `permitDisallowedCrypto`, `permitCryptoThrough2030`)
++       gerektirir. İki sağlayıcı da onu gerçekler; multihash kodu `0x11`'dir.
+
+% 2 1 0 097388d5131ca7ba1b63f1e8a0ae33c6
+
+% 3 1 0 0891e34c132374fb0425d0db60d5770a
+
+% 4 1 0 0bbe9f7787a0a1f00b8cfd48c7f15df6
+
+% 0 1 0 0f8044e61a9fbc7b028f71aad35cd1af
+
+% 0 1 0 08f8b8dc07cf8439133657af70f81bd2
+
+% 0 1 0 1ff29bca3d16468a162c3ca751b81775
+
+% 1 1 0 06bd201de18f417b0b4d4114222fb830
+
+% 2 1 0 0491bdf34b121201153d241eb0cc4bbb
+
+@ 0 2 0 129418beba5b0bed0807e7df13fc7e60
++   entry .hash   `sha1`'i olan herhangi bir sağlayıcıdan `Hash in Sha1`
++       Adı `SHA1`, HMAC adı `HmacSHA1`'dir.
+
+% 0 1 0 021c8cea78d2f2a70d279b6d4ef9767f
+
+@ 0 1 0 093af52c627d9356041f903f0e0cc39e
++ entry .Md5   MD5, 128 bit: izin verilmez ve yalnızca bir izin altında özetlenir
+
+% 1 1 0 0cab52cecbe5d9980511e29620b17993
+
+@ 0 4 0 1481b9c094c96cff1d55a6beb859ee96
++       MD5 tamamen kırılmıştır ve eski sağlama toplamları ve uyumluluk için varlığını sürdürür. `digest[Md5]`,
++       `HashWeakness[Md5]` `Concession.Md5` olduğu için kapsamda `cryptoPermits.permitDisallowedCrypto`
++       (ya da `permitCryptoThrough2014` veya sonrası) gerektirir. İki sağlayıcı da onu gerçekler;
++       multihash kodu `0xd5`'tir.
+
+% 2 1 0 1db98123ecefad47134629c081826019
+
+% 3 1 0 1f8ffc0442e2eaec00e8e29d03c6b528
+
+% 4 1 0 1c930cf5035c7c9a151b6ab9c6dea28b
+
+% 5 1 0 07b53c10f696213818c263cc615fcdae
+
+% 1 1 0 0e6d5529b0d8e0b10a58091c94f47209
+
+% 0 1 0 04539d2ab2a93ab10e15983fa7b613da
+
+% 1 1 0 055f648d244aad0618e0d6eb8525e6bd
+
+% 2 1 0 1a6eaf021b4ac6e907ba75b5cf6ca9ce
+
+@ 0 2 0 08cc5338f8c1095b04794d112e36dd7b
++   entry .hash   `md5`'i olan herhangi bir sağlayıcıdan `Hash in Md5`
++       Adı `MD5`, HMAC adı `HmacMD5`'tir.
+
+% 1 1 0 1181f5f48364377a0062130c1a595540
+
+@ 0 1 0 146e6495cb16ce1f1906392d84a9fb10
++ entry .Blake3   BLAKE3, 256 bit: anahtarlı ve anahtar türetme kipleri olan saf Scala bir karma
+
+% 1 1 0 12b1f5cb4b661f25131a906e4927cfcf
+
+@ 0 7 0 04e389eacfe2198d1ab34e557742038b
++       BLAKE3, yazılımda SHA-2'den daha hızlı olan ve herhangi bir çıktı uzunluğuna genişletilebilen
++       modern bir ağaç karmasıdır. JDK'de gerçeklemesi yoktur, bu yüzden `digest[Blake3]`
++       `providers.soundnessProvider` gerektirir; izin gerektirmez. Algoritmanın üç kipinin hepsi
++       buradadır: düz karma (`digest` ile ya da seçilen bir çıktı uzunluğu için `.hashOf` ile), 32 baytlık
++       bir anahtarla ileti doğrulaması için anahtarlı karma `.keyedHash` ve bir bağlam dizesinden ve
++       anahtar malzemesinden anahtar türetmek için `.deriveKey`. Üçü de kapsadıkları her girdi
++       uzunluğunda resmî test vektörlerine karşı denetlenmiştir.
+
+% 2 1 0 062a3fb8686b84711b3032f0869aef71
+
+% 3 1 0 08a9d973f8a2925710c36e0a5766375c
+
+% 4 1 0 1b8cddab5f923f331f270475be061280
+
+% 5 1 0 139c25f98f30913305e2826b230986ff
+
+% 0 1 0 0a347b577b1d4e3e0ac26503c18995b3
+
+% 0 1 0 0dacce37480955b2145bade393e7c0f6
+
+% 1 1 0 1fda78214523c095186231ec0a46fd04
+
+@ 0 1 0 01ac846678ba79900880d6531a5ffaed
++       Multihash kodu `0x1e`'dir.
+
+% 1 1 0 0baf73bc2a2be2691d561c71319662c9
+
+% 1 1 0 07f99e679131c6c7005ac9a0ac8ba31f
+
+@ 0 18 0 03c6f6e6894c9f260893808fc577f2ce
++   entry .hash   `blake3`'ü olan bir sağlayıcıdan `Hash in Blake3`: Soundness sağlayıcısı
++       Adı `BLAKE3`, HMAC adı ise hiçbir JCE sağlayıcısının gerçeklemediği `HMAC-BLAKE3`'tür;
++       anahtarlı bir BLAKE3, bir HMAC değil `.keyedHash`'tir.
++   entry .digestion   taze, özel bir BLAKE3 `Digestion`'ı, 32 baytlık çıktı
++       `SoundnessHashing.blake3`'ün sağladığı şey: baytları istenen pencerelerle ekleyin ve bir kez `digest()` edin.
++   entry .hashOf   dondurulmuş bir bayt dizisinin herhangi bir çıktı uzunluğundaki BLAKE3 karması
++       `Blake3.hashOf(input, length)`: düz karma; `length` aksini söylemedikçe 32 bayt.
++       BLAKE3'ün çıktısı genişletilebilir bir akıştır, bu yüzden daha uzun bir uzunluk aynı akışın daha
++       uzun bir önekidir, farklı bir karma değil.
++   entry .keyedHash   girdinin 32 baytlık bir anahtar altındaki, herhangi bir çıktı uzunluğundaki anahtarlı BLAKE3 karması
++       `Blake3.keyedHash(key, input, length)`: anahtarın algoritmanın başlangıç durumunun yerini aldığı
++       ileti doğrulaması. Anahtar tam olarak 32 bayt olmalıdır; başka herhangi bir uzunluk
++       bir paniktir: _BLAKE3 key must be 32 bytes_.
++   entry .deriveKey   bir bağlam dizesinden ve girdiden, herhangi bir çıktı uzunluğunda anahtar malzemesi türetir
++       `Blake3.deriveKey(context, material, length)`: bağlam — `t"myapp 2026-01-01 session key"` gibi
++       benzersiz, uygulamaya özgü bir metin — anahtar türetme bağlamı kipinde karma olarak hesaplanıp bir
++       anahtara dönüştürülür ve malzemenin karması bu anahtar altında hesaplanır; böylece aynı malzemeden farklı
++       amaçlar için türetilen anahtarlar birbiriyle ilişkisizdir.
+
+% 0 1 0 149265e06bd177b419770a40d39735b9
+
+@ 0 1 0 1a31fed46c5699ac1f99edf7b421a1f2
++ entry .Murmur3   MurmurHash3, x64 128 bit: bir izin altında, hızlı ve kriptografik olmayan bir karma
+
+% 1 1 0 028da0e631ca99531816c02d2c8d635c
+
+@ 0 7 0 1ec4ce6e9bbb09aa114165f60a99135b
++       MurmurHash3, Guava'nın Bloom filtrelerinin ve karma anahtarlı yapılarının arkasındaki karmadır:
++       düşmanca olmayan girdiler için 16 baytlık blok başına birkaç işlem; burada kriptografik
++       bir özetin turları hiçbir yarar sağlamadan birkaç kat daha fazla iş olurdu. Bir saldırgana karşı
++       çakışma direnci sunmaz, bu yüzden `digest[Murmur3]`
++       `cryptoPermits.permitNonCryptographicHashes` gerektirir — sağlama toplamlarıyla aynı izin — ve
++       yalnızca Soundness sağlayıcısı tarafından gerçeklenir. Çıktı, her biri little-endian olan iki
++       64 bitlik sözcük `h₁` ve ardından `h₂`'dir; Guava'nın `murmur3_128()`'inin ürettiğiyle bayt bayt aynıdır.
+
+% 2 1 0 12c9e05f6d44330900e6dc18dd978b85
+
+% 3 1 0 0f8716ef0d42452e04a3a1101f53bb06
+
+% 4 1 0 00942df461dfcbc514c713ad2dcb4ddf
+
+% 1 1 0 0f8eebae756eaee41510bb0673591edf
+
+% 1 1 0 16e7898532c269b1062b0d6d681be60b
+
+% 0 1 0 1b7b6bd17c23add61671457c7667ea91
+
+% 1 1 0 12cd00af12f2ed530a6482fdae592112
+
+@ 0 2 0 18d71c6c4ba956c608b8b3bc82607281
++       Tohumlu bir özetleme `.digestion(seed)`'dir; sağlayıcınınki tohum 0'dır. ulysses'in
++       `BloomFilter`'ı bu tür aracılığıyla özetler.
+
+% 1 1 0 18050e552c2fa30302bcf334c6871f41
+
+% 1 1 0 15fd7ef364df6796015c7b792603bfbc
+
+@ 0 6 0 022536edf163fa6b1306d5b2cf141075
++   entry .hash   `murmur3`'ü olan bir sağlayıcıdan `Hash in Murmur3`: Soundness sağlayıcısı
++       Adı `Murmur3-128`, HMAC adı ise hiçbir şeyin gerçeklemediği `HMAC-Murmur3-128`'dir.
++   entry .digestion   isteğe bağlı bir tohumla taze, özel bir MurmurHash3 `Digestion`'ı
++       `Murmur3.digestion(seed)` iki durum sözcüğünü de `seed` değerinden (varsayılan 0) başlatır; örnek başına
++       bir tuz isteyen bir karma tablosu için; sonuç 16 bayttır. `digest()`'e kadar hiçbir şey
++       ayrılmaz.
+
+% 1 1 0 188efd7ab4a9dfbd06a9695b36b72a09
+
+@ 0 5 0 1f294d772fa258e513dce9578a93e675
++ entry .Sha384   kendi algoritma türü olarak SHA-384; multihash kodu var ama kendine ait `Hash`'i yok
++     Aynı fonksiyon oldukları için `Multicodec` örneği `Sha2[384]`'ün kodunu, `0x20`'yi, paylaşan
++     384 bitlik bir `Algorithm`. Özetleme `Sha2[384]` üzerinden yapılır: hiçbir `Hash in
++     Sha384` türetilmez, bu yüzden `digest[Sha384]` derlenmez; tür, algoritmayı bit sayısı parametresi
++     olmadan adlandıran bir değer için vardır.
+
+@ 0 4 0 0cb26e53643b2e030eb33768e87fc5bd
++ entry .Sha512   kendi algoritma türü olarak SHA-512; multihash kodu var ama kendine ait `Hash`'i yok
++     `Multicodec` örneği `Sha2[512]`'nin kodunu, `0x13`'ü, paylaşan 512 bitlik bir `Algorithm`.
++     Özetleme `Sha2[512]` üzerinden yapılır: hiçbir `Hash in Sha512` türetilmez, bu yüzden `digest[Sha512]`
++     derlenmez.
+
+@ 0 9 0 109a581e2a68f91904e6e1df78571d21
++ entry .Feistel   bir alt anahtar listesinden ve bir tur fonksiyonundan, 64 bitlik bir değer üzerinde bir Feistel ağı
++     `Feistel(subkeys, round)(input)` her alt anahtar için bir tur çalıştırır: her tur değerin düşük 32 bitlik
++     sözcüğünü yüksek sözcüğe taşır ve düşük sözcüğü eski yüksek sözcük XOR
++     `round(low, subkey)` yapar. Tur fonksiyonu negatifler dahil herhangi bir `Int` döndürebilir; XOR
++     işaret genişletmesiyle değil, 32 bite maskelenerek yapılır. Alt anahtar yoksa girdi değişmeden döndürülür;
++     turlar, alt anahtarlar ters çevrilerek geriye doğru çalıştırılarak tersine çevrilebilir; bir Feistel
++     ağını 64 bitlik değerler üzerinde bir eşleşme yapan da budur — tanımlayıcıları gizlemek ya da
++     anahtarları parçalamak için biçimi koruyan bir permütasyon. Tur fonksiyonu kriptografik
++     olmadıkça şifreleme değildir.
+
+% 2 1 0 064488eb45e1e24816091cafbe99a322
+
+% 3 1 0 11f10771423f59a80a5673ab82291c04
+
+% 0 1 0 024fa29e51e505d11f75e9022f953a89
+
+% 0 1 0 09f4d5568eff5b9010dd690620f0acb3
+
+% 0 1 0 089944efa9e3de6b0c34e53715a6b48f
+
+% 1 1 0 07c168d4f7b7ff310c8a5149de78ac3c
+
+@ 0 1 0 0f28feb0e24575c20f2519ffe8f77440
++ entry .Permit   zayıf bir algoritmanın, anahtar uzunluğunun ya da kipin *uygulanabileceğinin* silinmiş kanıtı
+
+% 1 1 0 0846f436f03de26f1f7daa63a00492f4
+
+@ 0 6 0 1182f76beb3e1c3500b28f1b3b98c92f
++       Bir `Permit[concession]`, `digest`, `checksum`, enigmatic'in `hmac`,
++       `encrypt` ve `sign` metotları ile telekinesis'in TLS yapılandırmasının, NIST SP 800-131A'nın kullanımdan
++       kaldırılmış ya da izin verilmeyen olarak listelediği bir şeyi kullanmadan önce gerektirdiği yetenektir: `digest[Md5]` bir
++       `Permit[Concession.Md5]`, `digest[Crc32]` bir `Permit[Concession.NonCryptographic]` gerektirir.
++       Silinmiştir, bu yüzden çalışma zamanında hiçbir maliyeti yoktur; bir derleme zamanı denetimidir. Bir `Permit`
++       aynı zamanda bir `ProcessingPermit`'tir, dolayısıyla doğrulamayı ve şifre çözmeyi de kapsar.
+
+@ 0 3 0 161d8c1ab71e87371b71658ab8650136
++       `Concession.Acceptable` için olan `Permit.acceptable` her zaman kapsamdadır; SHA-2 ve
++       BLAKE3'ün içe aktarma gerektirmemesinin nedeni budur. Diğer her izin `cryptoPermits` paketinden
++       ada göre içe aktarılır; her biri verdiği ince taneli izinlerin bir kesişimidir:
+
+% 2 1 0 0e7653b187a0b5cf1a36b77b91e45cf6
+
+% 3 1 0 013daeb6fa3b09ac1a234263e4600f31
+
+% 4 1 0 06a07f69e51d20ca147241666787d1de
+
+% 5 1 0 16b65526d37a7d7902eae9bdb03b8fee
+
+% 0 1 0 04311b9196855fe3113adf9c913e7571
+
+% 1 1 0 0d0b17f3681e8c9401bf73670e151ea4
+
+@ 0 1 0 069f7fc0b4a502dd07ea60d795017ac5
++       İzin olmadan derleme hatası şöyledir: _this operation uses a sub-optimal algorithm, key
+
+% 0 1 0 08d17c5e2bda3b231a504c26dd0df3c9
+
+% 0 1 0 0f33b2455ab7fe3d1fc9a523f7cf8bd4
+
+% 0 1 0 194e66d31ad154e605b764771d08c432
+
+% 0 1 0 0d5a62aeacb138c30cbee8f0cab9c58f
+
+% 1 1 0 01844ce40b03a74300f2edc2148b4e1f
+
+% 1 1 0 019d3d38df5c082502a37d581713c439
+
+% 0 1 0 0ed11a9a5dc880a204dde93e8e746cba
+
+@ 0 1 0 061cfbb0ed6673ad0ef1e56e67312dd8
++   entry .acceptable   `Permit[Concession.Acceptable]`, her zaman kapsamda: güçlü algoritmalar içe aktarma gerektirmez
+
+@ 0 1 0 1d0aa24f0246f65107539e455e6caf5c
++ entry .ProcessingPermit   önceden korunmuş verinin zayıf bir algoritmayla *işlenebileceğinin* silinmiş kanıtı
+
+% 1 1 0 095cd698737c9e851bfe34a85106022c
+
+@ 0 6 0 1b8f9539970fed861ba847879280067a
++       NIST SP 800-131A, koruma *uygulamayı* (şifreleme, imzalama, karma) önceden korunmuş veriyi
++       *işlemekten* (şifre çözme, doğrulama) ayırır ve ikincisine daha uzun süre izin verir:
++       "legacy use". Bir `ProcessingPermit[concession]` yalnızca işlemeye izin verir; `Permit` onu genişletir
++       ve ikisine de izin verir. `cryptoPermits.permitLegacyCrypto`, Triple-DES ve DSA için, enigmatic'in `decrypt` ve
++       `verify` metotlarının kullandığı tek salt işleme iznidir; gastronomy'nin
++       kendi işlemlerinin hepsi koruma uygular ve tam bir `Permit` gerektirir.
+
+@ 0 1 0 18896c7eaf67286901303b3a5bc9ef36
++       İzin olmadan derleme hatası şöyledir: _this operation uses an algorithm whose status is
+
+% 0 1 0 0975fe007d79f51d070827c290a1fc63
+
+% 0 1 0 12c464a03a3328f310c50ecd5e9d81f3
+
+% 1 1 0 1fe2f6d4bb9f90731201244a7184d0d4
+
+% 1 1 0 1eadcc304db81ccd08161016bcb38a0f
+
+@ 0 1 0 1bf2b87e0d7b7e9f1c9c3965a4d8207b
++   entry .acceptable   `ProcessingPermit[Concession.Acceptable]`, her zaman kapsamda
+
+@ 0 1 0 0ecfd2ed30e17f9d18e0ff6823ed3c52
++ entry .Concession   bir çağıranın kabul edebileceği zayıflıklar: algoritma, kip, anahtar boyutu ya da TLS gevşetmesi başına bir işaretleyici
+
+% 1 1 0 0007b8adadee7a7302f995bcb4a40287
+
+@ 0 6 0 1398c9635b307f5818ad4421540740cf
++       Bir ödün, bir programın bir izni içe aktararak kabul ettiği belirli bir şeyi adlandırır: kırık bir
++       karma, zayıf bir şifre, kısa bir anahtar, kimlik doğrulamasız bir kip ya da hoşgörülü bir TLS ayarı.
++       İşaretleyiciler üyesi olmayan sealed trait'lerdir ve yalnızca `Permit` ile
++       `ProcessingPermit`'in tür argümanı olarak kullanılır; hepsi burada, en alttaki kripto kütüphanesinde yaşar; böylece gastronomy'nin
++       karmaları, enigmatic'in şifreleri ve telekinesis'in TLS'i tek bir sözcük dağarcığını ve tek bir
++       `cryptoPermits` içe aktarma kümesini paylaşır. `HashWeakness` her karma algoritmasını ödününe eşler.
+
+@ 0 8 0 1813d1f82cd9bae416b0b8ffd8a558e4
++       Karma ödünleri `Md5`, `Sha1` ve `NonCryptographic`'tir (kusurlu olmayan ama düşmanca
++       çakışmalara direnç sunmayan sağlama toplamları ve MurmurHash3 için); `Acceptable` ise hiçbir
++       zayıflığın olmamasıdır. enigmatic'in kullandığı şifre ödünleri
++       `Des`, `TripleDes`, `Rc2`, `Blowfish`, `SmallRsa` (2048 bitten kısa bir RSA anahtarı),
++       `Dsa`, `Ecb` ve `Unauthenticated`'dir (AEAD olmayan herhangi bir blok şifre kipi). telekinesis'in kullandığı
++       TLS ödünleri `Tls10`, `Tls11`, `SmallDh` (2048 bitten kısa geçici DH),
++       `CbcCipher`, `ExpiredCertificate`, `SelfSignedCertificate`, `UnverifiedHostname` ve
++       `UncheckedRevocation`'dır.
+
+% 1 1 0 037dfa2cf4f30d1702a36b0d2f90f582
+
+% 1 1 0 1ffc6b2a90c931da05f2f96505160c9f
+
+% 0 1 0 0dd16d54dadc80a0145782e2b6b5bb10
+
+@ 0 23 0 0152d5972fa66e7e1b8a754defd8af9a
++   entry .Acceptable   hiçbir zayıflık yok: SHA-2, BLAKE3, AES-GCM; izni her zaman kapsamdadır
++   entry .Md5   MD5 ile özet alma; `permitDisallowedCrypto` ve `permitCryptoThrough2014` ve sonrası tarafından verilir
++   entry .Sha1   SHA-1 ile özet alma; `permitDeprecatedCrypto`, `permitDisallowedCrypto`, `permitCryptoThrough2030` tarafından verilir
++   entry .NonCryptographic   CRC-32, CRC-64, Adler-32 ya da MurmurHash3 ile özet alma; `permitNonCryptographicHashes` tarafından verilir
++       Algoritmada bir kusur değil — bir sağlama toplamı tam olarak iddia ettiği şeyi yapar —, tehdit
++       modelinde hiçbir saldırgan olmadığına dair bir ödündür, çünkü bunların hiçbiri kasıtlı bir
++       çakışmaya direnmez.
++   entry .Tls10   TLS 1.0'ı kabul etme; `permitLegacyTls` tarafından verilir
++   entry .Tls11   TLS 1.1'i kabul etme; `permitLegacyTls` tarafından verilir
++   entry .SmallDh   2048 bitten kısa geçici Diffie-Hellman'ı kabul etme; `permitLegacyTls` tarafından verilir
++   entry .CbcCipher   CBC kipli TLS şifre takımlarını kabul etme; `permitLegacyTls` tarafından verilir
++   entry .ExpiredCertificate   süresi dolmuş bir eş sertifikasını kabul etme; `permitUntrustedCertificates` tarafından verilir
++   entry .SelfSignedCertificate   kendinden imzalı bir eş sertifikasını kabul etme; `permitUntrustedCertificates` tarafından verilir
++   entry .UnverifiedHostname   adı ana bilgisayarla eşleşmeyen bir sertifikayı kabul etme; `permitUntrustedCertificates` tarafından verilir
++   entry .UncheckedRevocation   sertifika iptalini denetlemeden bağlanma; `permitUncheckedRevocation` tarafından verilir
++   entry .Des   DES; `permitDisallowedCrypto` ve `permitCryptoThrough2014` ve sonrası tarafından verilir
++   entry .TripleDes   Triple-DES; `permitDeprecatedCrypto` altında uygulanır, `permitLegacyCrypto` altında işlenir
++   entry .Rc2   RC2; `permitDisallowedCrypto` ve `permitCryptoThrough2014` ve sonrası tarafından verilir
++   entry .Blowfish   Blowfish; `permitDisallowedCrypto` ve `permitCryptoThrough2014` ve sonrası tarafından verilir
++   entry .SmallRsa   2048 bitten kısa anahtarlı RSA; `permitDisallowedCrypto`, `permitCryptoThrough2014` ve sonrası tarafından verilir
++   entry .Dsa   DSA imzaları; `permitDisallowedCrypto` altında uygulanır, `permitLegacyCrypto` altında işlenir
++   entry .Ecb   ECB kipi; yalnızca `permitDisallowedCrypto` tarafından verilir
++   entry .Unauthenticated   kimlik doğrulamasız (AEAD olmayan) herhangi bir şifre kipi; `permitUnauthenticatedCrypto` tarafından verilir
+
+@ 0 1 0 1f619cfcb94cc097005e21dc9bdbb829
++ entry .Signing   bir imzalama algoritmasının yaptığı: baytları özel bir anahtarla imzalamak, açık bir anahtarla doğrulamak
+
+% 1 1 0 01fe16f60943fe2c1a6d57b08efd608a
+
+@ 0 6 0 006755e94d0e9e8f0b2f06e7fefef66b
++       enigmatic'in asimetrik şifrelerinin (`Rsa`, `Ecdsa`) ve HMAC bağdaştırıcısının gerçeklediği arayüz;
++       enigmatic'in altındaki bir kütüphane "imzalayan bir şeyi" bir değer olarak alabilsin diye
++       burada bildirilir. Anahtarlar ve imzalar ham `Data`'dır; enigmatic'in `PrivateKey#sign` ve
++       `PublicKey#verify` metotları buna türlendirilmiş, izinle denetlenen ön yüzdür.
++   entry #sign   `data`'nın `privateKey` altındaki imzası, baytlar olarak
++   entry #verify   `signature`'ın, `data`'nın `publicKey` altındaki imzası olup olmadığı
+
+@ 0 1 0 0bd4628af07e4889072e009a04e3c7d1
++ entry .providers   karma sağlayıcıları; her biri ada göre içe aktarılacak bir given
+
+% 1 1 0 0895be6ddef80c5e1a2e35d8e47925b3
+
+@ 0 5 0 19d2cc4fc914d2ed1a299584b47803fb
++       Bir özeti hangi gerçeklemenin hesaplayacağına kapsamdaki `Hashing` given'ı karar verir ve
++       seçim hiçbir zaman örtük değildir: `import soundness.*` bunların hiçbirini getirmez; biri ya da ikisi
++       ada göre içe aktarılır. Şemsiye modülde birleştirilen aynı paket enigmatic'in
++       `opensslProvider`'ını barındırır; `javaBaseProvider` da buradaki karma hesaplamanın yanı sıra enigmatic'in
++       JDK kriptografisini de etkinleştirir.
+
+% 2 1 0 0af86422ea0451561ca76fea1ae1b7ce
+
+% 3 1 0 1dcd3ee2e264885a02d087c7ef8df630
+
+% 0 1 0 017022d7152b48d30afc99c6aa88cf83
+
+% 1 1 0 132c0eb0450e81080ad8691bc9b47938
+
+@ 0 12 0 1127acfcfa4c916413226ec57a84ed81
++       Her algoritmanın `Hash`'i o algoritmanın metoduna sahip bir sağlayıcıdan türetilir, bu yüzden
++       ikisi sıralı değil tamamlayıcıdır: JDK sağlayıcısında `Blake3`, `Murmur3`
++       ve `Crc64` yoktur ve ikisini birden içe aktarmakla hiçbir şey kaybedilmez. İkisi de kapsamdayken
++       Soundness sağlayıcısı, JDK'ninki örtük kapsamda türetilirken kendisi sözcüksel olarak içe aktarıldığı için,
++       her algoritmaya hizmet eder; JDK'nin yerel SHA-2'sini ve BLAKE3'ü yan yana kullanmak için
++       içe aktarmaları `locally` ile kapsamlara ayırın.
++   entry .javaBaseProvider   JDK: JVM'de `MessageDigest` ve `java.util.zip`, başka yerlerde saf aktarım
++       `Hashing.javaBaseHashing`'in `JavaBaseHashing`'i (ve enigmatic'in `JavaBaseCrypto`'yu) türettiği
++       `Provider.JavaBase` işaretleyicisini sağlar. MD5, SHA-1, SHA-2, CRC-32 ve
++       Adler-32; BLAKE3, MurmurHash3 ya da CRC-64 değil.
++   entry .soundnessProvider   saf Scala `SoundnessHashing`: her platformda her algoritma
++       `SoundnessHashing`'i doğrudan sağlar. `Blake3`, `Murmur3` ve şunun tek sağlayıcısıdır:
+
+% 0 1 0 0105439d2f621e16162ff7ef2f574635
+
+@ 0 1 0 1c6824325243d89719ecf06656b8a667
++ entry .cryptoPermits   her biri ada göre içe aktarılacak bir given olan kripto izinleri: bir programın hangi zayıflığı kabul ettiği
+
+% 1 1 0 1ca7ee9e7f806c5806b9cf0da7f7c8f3
+
+@ 0 7 0 0e3cd5452367464d07fbf88db6a30d68
++       Her given, ince taneli `Permit`'lerin (ya da `ProcessingPermit`'lerin) silinmiş bir kesişimidir;
++       NIST SP 800-131A'nın algoritma durumlarına — *deprecated*, *legacy use*,
++       *disallowed* — ya da bir yıla göre adlandırılır ve burada karmaları, enigmatic ve telekinesis'te ise
++       şifreleri ve TLS ayarlarını aynı şekilde kapsar. Düzeyler kapsama yoluyla iç içedir: `permitDisallowedCrypto`
++       her algoritma iznini içerir ve her `permitCryptoThrough<year>` önceki yıllarınkini
++       içerir. Programın ihtiyaç duyduğunu kabul eden en dar izni içe aktarın, böylece
++       ödün görünür kalır:
+
+% 2 1 0 17a598f895fa69e81d99e2e7411df47e
+
+% 3 1 0 0dafcb23904c9d450459f4decb750589
+
+% 4 1 0 02d451b7ea25164518bf3f07983c2784
+
+% 1 1 0 034856616298a3c50819c15f1c22cb62
+
+% 0 1 0 11f0efd23d05601c10b5896f7bfaf0f1
+
+% 1 1 0 0423460e9cb44e7d0a14d24a7d7b955e
+
+@ 0 2 0 09f5d9f325f51e7c1c9f456a85f24ebb
++       Hiçbiri varsayılan olarak kapsamda değildir; `import soundness.*` given'ları içe aktarmaz ve
++       `locally` ile bir bloğa içe aktarılan izin o blokla sınırlıdır.
+
+% 1 1 0 14057fabd98a7f5d106fecc003c5c510
+
+% 1 1 0 1f508ebc8dd6f0c804d582e28814ed64
+
+@ 0 24 0 07b457b809395c0608468b6692c5196d
++   entry .permitNonCryptographicHashes   CRC-32, CRC-64, Adler-32 ya da MurmurHash3 ile özet alma
++       `Permit[Concession.NonCryptographic]`: tehdit modelinde hiçbir saldırgan olmadığını belirtir —
++       bozulma algılama, karma tabloları, Bloom filtreleri —; bu, kırık bir karmadan farklı bir
++       ödündür, bu yüzden `permitDisallowedCrypto` tarafından içerilmez.
++   entry .permitDeprecatedCrypto   SHA-1 ve Triple-DES: kullanılabilir ama geçici
++       `Permit[Concession.TripleDes] & Permit[Concession.Sha1]`: NIST'in "deprecated" durumu.
++       Git nesne adlarında olduğu gibi hâlâ SHA-1 hesaplaması gereken bir program için içe aktarma.
++   entry .permitDisallowedCrypto   MD5 ve SHA-1 dahil, kırık ya da onaylanmamış her algoritma, anahtar uzunluğu ve kip
++       `Des`, `Rc2`, `Blowfish`, `TripleDes`, `Dsa`, `SmallRsa`, `Ecb`,
++       `Unauthenticated`, `Md5` ve `Sha1` için `Permit`: NIST'in "disallowed" durumu; daha zayıf her
++       algoritma iznini kapsar. `NonCryptographic`'i ya da TLS izinlerini içermez.
++   entry .permitLegacyCrypto   Triple-DES ya da DSA ile önceden korunmuş veriyi işleme: yalnızca şifre çözme ve doğrulama
++       `ProcessingPermit[Concession.TripleDes] & ProcessingPermit[Concession.Dsa]`: NIST'in
++       "legacy use" durumu. Bir `Permit` değildir, bu yüzden yeni şifrelemeye ya da imzalamaya ve
++       gastronomy özetine izin vermez.
++   entry .permitUnauthenticatedCrypto   enigmatic için, kimlik doğrulamasız (AEAD olmayan) herhangi bir blok şifre kipi
++       `Permit[Concession.Unauthenticated]`: enigmatic'in denetlediği, AEAD olanlar dışındaki her blok
++       şifre kipi.
++   entry .permitLegacyTls   telekinesis için TLS 1.0 ve 1.1, küçük geçici DH ve CBC takımları
++       `Tls10`, `Tls11`, `SmallDh` ve `CbcCipher` için `Permit`. Bunları JDK'de yeniden etkinleştirmek
++       süreç geneline etki eder.
++   entry .permitUntrustedCertificates   telekinesis için süresi dolmuş ya da kendinden imzalı eş sertifikaları ve ana bilgisayar adı uyuşmazlıkları
++       `ExpiredCertificate`, `SelfSignedCertificate` ve `UnverifiedHostname` için `Permit`.
++   entry .permitUncheckedRevocation   telekinesis için, sertifika iptalini denetlemeden bağlanma
+
+% 0 1 0 1a98e7492ac0b3bc03320a51c89599ae
+
+@ 0 9 0 1296305cd1cc210e033d3ec68c13638a
++   entry .permitCryptoThrough2014   NIST'in 2014'e kadar izin vermediği her algoritma: DES, MD5, RC2, Blowfish, küçük RSA
++       `Des`, `Md5`, `Rc2`, `Blowfish` ve `SmallRsa` için `Permit`: adlandırılmış düzeylere yıl
++       tabanlı alternatif. MD5'i kabul eder ama SHA-1'i ya da Triple-DES'i etmez.
++   entry .permitCryptoThrough2024   2014 gibi, artı Triple-DES ve DSA
++       2023'ten sonra izin verilmeyen ve FIPS 186-5'ten kaldırılan `Permit[Concession.TripleDes]` ve
++       `Permit[Concession.Dsa]`'yı ekler.
++   entry .permitCryptoThrough2030   2024 gibi, artı SHA-1: NIST'in planlanan aşamalı kaldırması
++       `Permit[Concession.Sha1]`'i ekler; böylece kriptografik olmayanlar dışında her karma
++       algoritmasını kabul eder.
+
+@ 0 1 0 0e01d3874a366e8115817d6d708af554
++ entry .Multicodec   bir karma algoritmasının, özetini bir `Multihash` olarak zarflamak için multiformats kodu
+
+% 1 1 0 1ffda9c07bea55790416fa7daa71ca79
+
+@ 0 2 0 034368327f6bd5f31b72b39059208714
++       Bir `Algorithm`'den multiformats tablosundaki kayıtlı kodu ve adına giden eşlemenin
++       *kendisi* olan bir tür sınıfı:
+
+% 0 1 0 16a4f2fae7bcd8cc1df54f58ca7e7d4d
+
+@ 0 1 0 14ae1f36001bf98819be0a0fb76b7cac
++       column  Algoritma
+
+% 0 1 0 1ee605eaf6fabbf61f2335f7f2113f9a
+
+% 0 1 0 1077bfe5ad8247af12d0dbaf059f61cf
+
+% 0 1 0 16e466bc2176019d1ac647512494d89d
+
+% 0 1 0 13c872a4a115562d079d3f93f06712f2
+
+% 0 1 0 167220d316d8779617523ae896c3aeb5
+
+% 0 1 0 040e094eecb2873c1ecd90f1e16907e8
+
+% 0 1 0 067c23cb8a99b6ad08b232d983bb2fa7
+
+% 0 1 0 06f980d42373e3d912538e240aabe414
+
+% 0 1 0 187e3ee681da449d0cb96bf28aac4d05
+
+% 1 1 0 03525ec6ede4c46118ffa26e5a0e75d5
+
+@ 0 7 0 0a979249c6401c97109548c2c2a07ec1
++       `Blake3` ve `Md5` tablodaki taslak girdilerdir, ancak belirsizlik içermezler ve yaygın olarak
++       gerçeklenmişlerdir. Tür sınıfı bilerek kısmidir: örneği olmayan bir algoritma
++       zarflanamaz ve onun için `Multihash(digest)` derlenmez. Sağlama toplamlarının örneği yoktur
++       — Adler-32 kayıtlı değildir; CRC-32 ve CRC-64 ise `multihash` olarak değil `hash` olarak
++       kayıtlıdır, çünkü belirtim multihash'i içerik adreslemeye uygun kriptografik fonksiyonlara
++       ayırır; bir sağlama toplamını yine de zarflamak isteyen bir çağıran
++       `Multihash(code, bytes)`'ı kodundan doğrudan oluşturabilir.
+
+@ 0 3 0 1143e71dac8a149c145a26e6b1d06a26
++       `gastronomy.multihash` içinde yaşar. `.name(code)`, bu kütüphanenin bildiği bir kodun kayıtlı
++       adını verir; algoritması tür olarak geri kazanılamayan, çözülmüş bir zarfı tanımlamak
++       için.
+
+% 1 1 0 08eb6dd55029eb4e19857a673a9c403d
+
+% 0 1 0 179767fd8f1186730b3e0123f37985c4
+
+% 0 1 0 0e53f80d4c6938960e143a8c1f8fb188
+
+% 0 1 0 1866f9c4c58e2cad0cdaf7f20ae9c106
+
+% 0 1 0 05995b6b8a73964418b67ad077a7687c
+
+@ 0 11 0 02f74a7da16236671034e397ad767346
++   entry .sha2_224   `0x1013`, `sha2-224`: zarfta iki baytlık bir varint
++   entry .sha384   `0x20`, `sha2-384`, `Sha384` türü için
++   entry .sha512   `0x13`, `sha2-512`, `Sha512` türü için
++   entry .blake3   `0x1e`, `blake3`: tablodaki taslak bir girdi, ancak belirsizlik içermez ve yaygın olarak gerçeklenmiştir
++   entry .md5   `0xd5`, `md5`: tablodaki taslak bir girdi
++   entry .name   bu kütüphanenin bildiği bir kodun kayıtlı adı ya da `Unset`
++       `Multicodec.name(0x12)`, `t"sha2-256"`'dır; `0x00`, `identity`'dir. Yukarıdaki kümenin dışındaki bir kod
++       geçerlidir ve bir `Multihash` içinde temsil edilebilir, ancak burada adı yoktur.
++   entry .apply   `Multicodec[algorithm](code, name)`: kişinin kendi algoritması için bir örnek
++   entry #code   algoritmanın multiformats tablosunda kayıtlı multicodec kodu
++   entry #name   algoritmanın `sha2-256` gibi kayıtlı multicodec adı
+
+@ 0 1 0 0e430fec18785ba81edbff3a018af75c
++ entry .Multihash   kendini tanımlayan bir özet zarfı: varint kod, varint uzunluk, ardından özetin baytları
+
+% 1 1 0 1c3bf2963f902a52101a4e90c617d361
+
+@ 0 6 0 13e75a94a52afb791a27912caad5d0f2
++       Bir `Multihash`, multiformats zarfı `<varint code><varint length><digest bytes>`'dır;
++       bir özet bu zarfta, tarafların algoritması üzerinde bant dışında anlaşmasına gerek kalmadan bir sınırı geçer
++       — içerik adresli depoların, IPFS'in, IPLD'nin, libp2p'nin ve `did:key`'in değiş tokuş ettiği şey budur. Zarf,
++       `Multicodec`'i kodu sağlayan türlendirilmiş bir özetten `.apply` ile oluşturulur; böylece bir
++       zarf hiçbir zaman özetini hesaplayandan başka bir algoritma iddia edemez; ve
++       baytlardan `.parse` ile geri okunur.
+
+% 2 1 0 1068647e293210c907edba6e35557941
+
+% 3 1 0 1c58b78c9ce43287048338e421a7943c
+
+% 4 1 0 078b35135240dde50631db12d1de1b37
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 0922a227fdd14a120160048e7d9057eb
+
+% 0 1 0 0012f465320673dd11788c6d28d9afc3
+
+% 0 1 0 0b697319f6a2b04e13ed46ad2d3958c9
+
+% 0 1 0 149505c7475cfc6a1ac922fe7ab88942
+
+% 1 1 0 1469907721a99e0a0035f509a64fa72c
+
+@ 0 6 0 1482f0e94bc275f01acd31f062e99a5e
++       `#code` bir gastronomy `Algorithm`'i değil, düz bir `Int`'tir: alınan bir zarf, bu kütüphanenin
++       hesaplayamadığı bir fonksiyonu adlandırabilir ve böyle bir değer bir hata değil, temsil edilebilir
++       — karşılaştırılabilir, iletilebilir — bir değerdir; kod biliniyorsa `#algorithm` onu adlandırır. Bir
++       özetin uzunluğu açıktır, bu yüzden kesilmiş bir özet geçerli bir zarftır. İki multihash,
++       kodları ve baytları eşit olduğunda eşittir. Varint'ler belirtimin işaretsiz LEB128'idir
++       ve dokuz grupla sınırlıdır. `gastronomy.multihash` içinde yaşar.
+
+% 0 1 0 125b14230ef75a221afc63a7bfa8e086
+
+% 1 1 0 1fdb34207719c1011f6d3a71d58a5126
+
+@ 0 10 0 1f2bdc45cb042d501eb5b9f0621b3f9e
++   entry .apply   `Multihash(digest)`: türlendirilmiş bir özeti algoritmasının kodu altında zarflar; `Multihash(code, bytes)` ham biçimdir
++       `Multihash(digest)`, özetin algoritmasının `Digest in algorithm` türünden çözülen bir `Multicodec`
++       olmasını gerektirir; bu yüzden kayıtlı kodu olmayan bir algoritma — bir sağlama toplamı —
++       derlenmez. Case class kurucusu `Multihash(code, digest)` herhangi bir kodu ve herhangi bir
++       baytı alır; bu kütüphanenin bilmediği bir algoritma ya da kesilmiş bir özet için.
++   entry .parse   bir zarfı baytlardan okur; bozuk biçimli olan için `Multihash.Error` bildirir
++       Kod ve uzunluk varint'lerini çözer ve ardından tam olarak `length` bayt alır. Bildirilen
++       uzunluk ardından gelen baytlarla eşleşmelidir: daha az olması `Reason.Truncated`, daha fazla olması
++       `Reason.Trailing`'dir, çünkü her ikisi de iyi biçimli görünürken hiçbir şeye eşit
++       çıkmazdı; dokuz grubu aşan bir varint `Reason.Oversize`'dır. Şunu gerektirir:
+
+% 0 1 0 1082af6ba984eb5b005ea10c529076ac
+
+@ 0 6 0 11897988dfacd98c0c079ee6b54379b0
++   entry .Reason   bir zarfın neden okunamadığı: `Truncated`, `Trailing` ya da `Oversize`
++       `Truncated`: _the data end before the declared digest length_ (ya da bir varint
++       tamamlanmadan önce); `Trailing`: _bytes remain after the declared digest length_; `Oversize`: _the
++       varint exceeds the nine groups the specification permits_. Enum, `Multihash.Error`'ın içerdiği
++       bu iletilerle `Communicable`'dır.
++   entry .Error   okunamayan bir zarf için `Multihash.parse` tarafından bildirilir
+
+% 1 1 0 026740c0cb3130af14992bcb1eec7ed2
+
+@ 0 12 0 1bc52eb5281e95c211f0945c716c3d60
++         Hata `↯/s.66.1`, ayrıntı numarası olarak `Reason`'ın sıra numarasıyla: _the multihash could not be
++         read because `reason`_; burada reason, `Multihash.Reason`'ın iletilerinden biridir.
++     entry #reason   `Multihash.Reason`'dan hangisinin geçerli olduğu
++   entry #code   algoritmanın multicodec kodu, bir `Int` olarak
++       Varint'in tutabildiği herhangi bir kod, bu kütüphanenin bildiği ya da bilmediği; bilinenleri
++       `#algorithm` adlandırır.
++   entry #digest   özetin baytları, zarfın bildirdiği uzunlukta
++   entry #algorithm   kodun `sha2-256` gibi kayıtlı adı ya da bilinmiyorsa `Unset`
++       `Multicodec.name(code)`: bu kütüphanenin bilmediği bir fonksiyonu adlandıran çözülmüş bir zarf
++       kodunu ve baytlarını korur, yalnızca adı yoktur.
++   entry #serialize   baytlar olarak zarf: varint kod, varint uzunluk, özet
++       Saklanan ya da gönderilen şey; `Multihash.parse` onu geri okur ve ikisi gidiş-dönüş tutarlıdır.

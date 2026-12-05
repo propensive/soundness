@@ -1,0 +1,196 @@
+jiku 2 language
+
+@ 0 25 0 1ea78b1594876fe9086b539bc4412c2d
++   entry .loadable   MathML metninden, bildirilen kodlamasıyla birlikte bir `Document[Math]` yükler
++       `.aggregable` gibidir, ancak xylophone'un `Loadable`'ı üzerinden çalışır ve XML başlığını korur:
++       sonuç, üst verisi bildirilen `Encoding` olan bir `Document[Math]`'tir (hiçbiri bildirilmemişse
++       UTF-8). Bir `XmlSchema` ile aynı üç taktiği gerektirir.
++   entry .loadableData   baytlardan bir `Document[Math]` yükler: `data.load[Math]`
++       `.loadable`'ın bayt biçimi: XML doğrudan `Data`'dan ayrıştırılır, böylece
++       bildirilen kodlamaya uyulur. Bir `XmlSchema`'nın yanı sıra kapsamda bir `Buffering` ile
++       `Parse.Error`, `Xml.Error` ve `Mathml.Error` için taktikler gerektirir. Dosya okumanın
++       geçtiği örnek budur: `path.load[Math]`, `root`'u
++       `Math` olan `Document[Math]`'i verir.
++   entry .showable   bir `Document[Math]`'i XML başlığıyla birlikte MathML metni olarak serileştirir
++       Yalnızca bir `Document[Math]` `Showable`'dır, yalın bir `Math` değil: çıktı eksiksiz bir
++       belgedir; belgenin kodlamasını belirten bir `<?xml version="1.0" …?>` başlığının ardından
++       `<math>` öğesi gelir. Yalnızca öğe için `math.in[Xml].show` yazılır.
++   entry .encodableInXml   `<math>` öğesini bir xylophone `Xml`'i olarak verir: `math.in[Xml]`
++       `math` adlı `Xml.Element`'i `xmlns` özniteliğiyle, `#display` ayarlıysa `display`
++       özniteliğiyle, ardından `#attributes` ile kurar ve her içerik düğümünün kendi
++       `in[Xml]`'ini içine koyar. Adı `encodable` değil `encodableInXml`'dir, çünkü bir `Math` aynı zamanda
++       `.self` aracılığıyla `Encodable in Math`'tir; `in[Xml]` bunu belirsizlik olmadan seçer.
++   entry .renderable   bir `Math`'i honeycomb HTML'i olarak verir: `math.html`, `<math>`'in kabul edildiği yerlerde
++       `Form = "math"` olan `Renderable` given'ı: honeycomb'un `html` genişletmesi
++       `Math`'i, `.encodableInXml`'in yazdığı özniteliklerle WHATWG `<math>` öğesi olarak,
++       her düğümü de `Mathml.renderable` aracılığıyla yabancı içerik olarak işler. Sonuç bir
++       `Html of "math"`'tir ve honeycomb'un gömülü, ifade ya da akış içeriğini kabul ettiği her yerde kabul edilir.
++       `Mathml.Reader.read` onu sayfadan yeniden çıkarır.
+
+@ 0 16 0 0994733bdb807cb7011ca8ca5480958e
++   entry .interpolable   kod derlenirken denetlenen `ergo"…"` interpolatörü
++       `ergo"…"`'yu bir `Math` yapan `Interpolable` given'ı. `Math` companion'ında bulunur,
++       bu nedenle `import soundness.*` dışında bir içe aktarma gerekmez; onu adlandıran,
++       `StringContext` üzerindeki `ergo` genişletmesidir. Bozuk bir sabit, ayrıştırmanın durduğu
++       karakterde derlemeyi başarısız kılar ve bir `$` yerleştirmesi `Encodable in Math` olmalıdır.
++   entry #contents   formülün üst düzey düğümleri, sırasıyla
++   entry #display   `Display.Block`, `Display.Inline` ya da özniteliği yazmamak için `Unset`
++       Tarayıcının formülü ayrı bir denklem olarak mı yoksa akan metin içinde mi dizeceğini
++       belirler. `Mathml.Parser.decodeMath` tarafından `display` özniteliğinden geri okunur;
++       tanınmayan bir değer `Inline` olur.
++   entry #attributes   `<math>` öğesine yazılan diğer öznitelikler, ad–değer çiftleri olarak
++       Yapısal olarak tutulan `xmlns` ve `display` dışındaki her öznitelik. Ayrıştırıcı
++       kökün diğer tüm özniteliklerini buraya koyar, böylece gidiş-dönüşte korunurlar.
++   entry #attributePairs   `<math>` öğesinin yazıldığı tüm öznitelikler
++       Önce `xmlns`, ayarlıysa ardından `display`, sonra `#attributes`: hem `in[Xml]`'in hem de
++       `html`'in yazdığı liste.
+
+@ 0 6 0 049e34f18b1fd83b0604867d4d31e567
++         `Mi(t"x")`. Ergo'da ardışık harfler tek bir tanımlayıcıdır, bu yüzden `sin`, `<mi>sin</mi>`'dir ve
++         `x y` iki tanımlayıcıdır. Tek harfli bir tanımlayıcı MathML'in kendi kurallarıyla italik yazılır;
++         `mathvariant="normal"` özniteliği (Ergo'nun `⦱` yönergesi) onu dik yapar.
++     entry #value   tanımlayıcının metni
++     entry #attributes   öğenin öznitelikleri, ad–değer çiftleri olarak
++   entry .Mn   `<mn>`: sayısal bir sabit
+
+@ 0 11 0 03aec0c25654891e04cd9a728cbad089
++         `Cell` onu içeriğin yüksekliğine esnetilmiş parantezlerle çizer; metin çıktısında
++         uzun bir ifade bu şekilde parantez içine alınır; MathML Core'daki karşılığı, esneyen
++         `Mo` parantezlerinden oluşan bir `Mrow`'dur ve `Math.vector` ile `Math.matrix`
++         kodlayıcılarının yazdığı da budur.
++     entry #contents   alt öğeler
++     entry #attributes   öğenin öznitelikleri, ad–değer çiftleri olarak
++   entry .Script   betik ve limit şemaları: `Msub`, `Msup`, `Msubsup`, `Munder`, `Mover`, `Munderover`, `Mmultiscripts`, `Mprescripts`, `Mnone`
++       Bir sealed trait. Köşe betikleri ve ortalanmış limitler konumsaldır; `Mmultiscripts`
++       ise alt öğeleri tabanı, son betiklerini, bir `Mprescripts`
++       işaretçisini ve ön betiklerini sırayla dizen bir kapsayıcıdır; `Mnone` boş yer tutucudur.
++   entry .Msub   `<msub>`: alt simgeli bir taban
+
+@ 0 6 0 1f5511c92c4cbb621f7d46fdd4cc89a3
++         Ergo'da `x↓n`. Alt betik tek bir `Mo` olduğunda Ergo ayrıştırıcısı onu
++         `accentunder="true"` olarak işaretler; bir çizgi ya da oku limit değil sıkı bir aksan olarak ele alır.
++     entry #base   betiğin bağlandığı düğüm
++     entry #underscript   altta ortalanan betik
++     entry #attributes   öğenin öznitelikleri, ad–değer çiftleri olarak
++   entry .Mover   `<mover>`: üst betiği ya da üst limiti olan bir taban
+
+@ 0 6 0 1b6a2ad42cde39230232f25ab6778721
++         Ergo'da `x↑n` ya da şapka için `x↑^`; üst betik tek başına bir işleç olduğundan
++         ayrıştırıcı onu `accent="true"` olarak işaretler.
++     entry #base   betiğin bağlandığı düğüm
++     entry #overscript   üstte ortalanan betik
++     entry #attributes   öğenin öznitelikleri, ad–değer çiftleri olarak
++   entry .Munderover   `<munderover>`: hem altta hem üstte limitleri olan bir taban
+
+@ 0 7 0 19399e730123817611f71a56c9658c12
++         Ergo'da `∑↓(i = 1)↑n`: büyük bir işlecin limitleri için doğal biçim. `Cell`
++         limitleri tabanın üstünde ve altında ortalayarak çizer.
++     entry #base   betiklerin bağlandığı düğüm
++     entry #underscript   alt limit
++     entry #overscript   üst limit
++     entry #attributes   öğenin öznitelikleri, ad–değer çiftleri olarak
++   entry .Mmultiscripts   `<mmultiscripts>`: istenen sayıda ön ve son betiği olan bir taban
+
+@ 0 11 0 1a7ae8201c2342111a859982d2abe84a
++         `strategies.throwUnsafely` altında aynı okuma istisna fırlatır ve hatanın `#reason`'ı
++         `Mathml.Error.Reason.NotMathml(t"svg")` olur.
++     entry .Reason   ağacın neden MathML olmadığı: `NotMathml(label)` ya da `UnknownElement(label)`
++         `NotMathml(label)` (neden 1, _kök öğe `<math>` yerine `<label>` idi_):
++         belgenin kökü ya da HTML sayfası bir `<math>` öğesi içermiyordu; bir parça ya da sayfa hiç
++         içermediğinde etiket `<missing>` olur. `UnknownElement(label)`
++         (neden 2, _`<label>` öğesi bilinen bir MathML öğesi değil_): `<math>` içinde,
++         etiketini `Mathml.Parser.decodeNode`'un tanımadığı bir öğe.
++     entry .communicable   her nedeni iletisi olarak işler
++     entry #reason   bulunan kusur
++   entry .Parser   bir xylophone `Xml` ağacını `Math` ve `Mathml` düğümlerine çözer
+
+@ 0 12 0 13b124ebee391baa193fc83874895a99
++         Yerleşim kuralları: Unicode'un üst ve alt simge glifleriyle yazılabilen bir üst ya da
++         alt simge (rakamlar, işaretler, parantezler ve Latin alfabesinin büyük bölümü,
++         ancak üst simge `q` yoktur) tabanın kendi satırına `x²` ya da `xᵢ` biçiminde dizilir;
++         diğer her şey — bir Yunan harfi, bir kesir, iç içe bir betik — çapraz olarak yığılır. Bir
++         kesir parçalarını bir `─` çizgisi üzerinde ortalar; karekök bir `┌─` kök çizgisi çizer,
++         kök içi bir satırdan yüksekse `│` gövde ve `╲` ayak ekler; n'inci dereceden kök
++         dereceyi işaretin bir satır üstüne koyar. Bir satırda ikili işleçlerin çevresine boşluk konur; parantezler,
++         integraller ve büyük işleçler `∑` ile `∏` içeriğin yüksekliğine esner: bir
++         parantez kutu çizim parçalarına, bir integral `╭`–`│`–`╯` vuruşuna dönüşür (iki ya da
++         üç kat, kapalı eğri integrali için bir `○` ile), `∑` ve `∏` ise toplanan ifadeye göre
++         boyutlanmış çizgi sanatına. Companion'ın kurucuları (`beside`, `fraction`, `radical`, `bracket`, …)
++         `of`'un birleştirdiği temel yapı taşlarıdır ve kendi yerleşiminizi kurmak için doğrudan kullanılabilir.
+
+@ 0 64 0 105366ce18946f8d0d799e792194892d
++     entry .inspectable   bir hata ayıklama gösterimi: boyutlar, taban çizgisi ve her satır bir metin sabiti olarak
++         `Cell(2×1@0 t"xy")`: genişlik çarpı yükseklik, `@` taban çizgisi satırı, ardından tırnak içinde her satır;
++         böylece sondaki dolgu görünür olur. `#render` bloğu görüneceği gibi gösterir; inceleme bunu
++         yapamaz.
++     entry .empty   sıfır sütun genişliğinde, tek boş satırlık hücre
++     entry .line   verilen metinden tek satırlık bir hücre, taban çizgisi 0
++         Genişlik, metnin geniş karakter ölçütüne göre grafem genişliğidir, bu yüzden bir CJK
++         karakteri iki sütun sayılır.
++     entry .blank   verilen genişlik, yükseklik ve taban çizgisinde boşluklardan oluşan bir hücre
++     entry .beside   hücreleri taban çizgileri hizalı olarak soldan sağa birleştirir
++         `<mrow>`'un temel aracı: her hücre üstten ve alttan boş satırlarla çerçevelenir, böylece
++         tüm taban çizgileri aynı satıra düşer, ardından satırlar birleştirilir. Sonucun
++         taban çizgisi girdilerinkinin en büyüğüdür.
++     entry .fraction   bir payı bir `─` çizgisinin üstüne, onu da bir paydanın üstüne yığar
++         Her iki parça, daha geniş olanın genişliğine her iki yanda birer sütun pay eklenmiş alan içinde ortalanır;
++         taban çizgisi kesir çizgisidir.
++     entry .superscript   bir betik hücresini bir taban hücresinin çapraz olarak sağ üstüne yerleştirir
++         `Cell.of`'un betiği Unicode glifleriyle yazamadığında kullanılan yığılmış biçim.
++         Taban çizgisi betiğin yüksekliği kadar aşağı kayar.
++     entry .subscript   bir betik hücresini bir taban hücresinin çapraz olarak sağ altına yerleştirir
++     entry .subsup   bir tabanın sağına, biri diğerinin üstünde olmak üzere bir alt simge ve bir üst simge hücresi yerleştirir
++         Her iki betik daha geniş olanın genişliğine doldurulur; tabanın taban çizgisi korunur ve
++         üst simgenin yüksekliği kadar kaydırılır.
++     entry .overscript   bir hücreyi bir taban hücresinin üstünde ortalar
++     entry .underscript   bir hücreyi bir taban hücresinin altında ortalar
++     entry .underover   bir hücreyi bir taban hücresinin üstünde, diğerini altında ortalar
++         `Munderover` bu şekilde çizilir: bir toplamın limitleri `∑`'nin üstünde ve altında.
++     entry .radical   bir hücrenin çevresine karekök işareti ve kök çizgisi çizer
++         Tek satırlık bir kök içi `┌─…` üst çizgisiyle `√` glifini alır; daha yüksek olan ise bir
++         `╲` ayak ve köşeye yükselen bir `│` gövde alır.
++     entry .root   n'inci dereceden kök çizer: derece işaretin bir satır üstünde, solunda
++         Derecenin oturacağı bir satır olsun diye her zaman işaretin yüksek biçimi kullanılır.
++     entry .fence   bir hücreyi, yüksekliğine esnetilmiş bir açılış ve bir kapanış karakteriyle parantez içine alır
++         `fence('(', ')', inner)`: `Mfenced` bu şekilde çizilir.
++     entry .bracket   bir yüksekliğe esnetilmiş parantez karakteri, tek sütunlu bir hücre olarak
++         Tek satırlık yükseklik karakterin kendisini verir; daha yüksekse `(`, `[` ve `{`
++         kutu çizim üst, orta ve alt parçalarına dönüşür (süslü parantez `⎨`'ini taban çizgisi
++         satırına koyar), diğer her karakter ise bir `│` çizgisine. `opening` sol ya da sağ
++         parçaları seçer.
++     entry .integral   bir yüksekliğe esnetilmiş, ardından bir sütun dolgu gelen integral işareti
++         `∫`, `∬` ve `∭` bir, iki ve üç `╭`–`│`–`╯` vuruşudur; `∮`, `∯` ve `∰` ilk vuruşun
++         eksen satırına bir `○` bindirir. Tek satırlık yükseklik düz glifi verir.
++     entry .bigOperator   belirli bir yükseklikte çizgi sanatı olarak `∑` ya da `∏`
++         Toplam, bir tepe noktasına doğru içe basamaklanan `╲` ve `╱` çaprazlarıyla birleştirilmiş `▁` ve `▔` çubuklarıdır;
++         bu en az dört olan çift bir yükseklik gerektirir; çarpım ise iki `│` bacak üzerinde bir `┬──┬` lentodur
++         ve her yükseklikte olabilir. Taban çizgisi dikey ortadır.
++     entry .row   bir düğüm listesini yan yana yerleştirir; parantezleri, integralleri ve büyük işleçleri esnetir
++         Önce esnemeyen içeriği ölçer, ardından her esneyen işleci o yükseklikte çizer
++         ve her şeyi `beside` ile birleştirir. Tek satırlık bir satırda her işleç düz
++         glifini korur.
++     entry .of   herhangi bir `Mathml` düğümünü bir hücre olarak yerleştirir
++         Özyinelemeli yerleşim: her öğe türü karşılık gelen kurucuya, bir belirteç
++         `line`'a (ikili işleç boşluklu, görünmez işleç atılmış olarak), özel bir yerleşimi
++         olmayan öğe ise alt öğelerinden oluşan bir satıra eşlenir.
++     entry #lines   bloğun yukarıdan aşağıya satırları, her biri tam olarak `width` sütun
++     entry #width   sütun sayısı
++     entry #baseline   dizgenin hizalandığı eksenin, üstten sayılan satırı
++     entry #height   satır sayısı
++     entry #render   bloğun metin hâli, satırları satır sonlarıyla birleştirilmiş
++         Yazdırılacak biçim: sondaki boşluklar korunur, böylece her satır aynı genişliktedir.
++     entry #hpad   her satırı solda ve sağda boşluklarla doldurarak bloğu genişletir
++     entry #hcenter   bloğu daha fazla sayıda sütun içinde ortalar; asla daraltmaz
++     entry #framed   belirli bir üst ve alt yüksekliğe ulaşmak için üste ve alta boş satırlar ekler
++         `Cell.beside` tarafından, hücreleri satır satır birleştirmeden önce ortak bir yüksekliğe getirmek için kullanılır.
+
+@ 0 5 0 1a0ebabc7fd0acf6074176a91d5d798a
++       İşleneni eksik bir işleç glifi düz bir işlece dönüşür, bu yüzden `(↗)` bir hata değil,
++       `<mo>↗</mo>`'dur. Her MathML Core sunum özniteliğinin, solundaki atoma ya da gruba
++       bağlanan bir **son ek yönergesi** glifi vardır. Mantıksal ya da
++       numaralandırılmış bir özniteliğin her değer için yalın bir glifi vardır; açık değerli bir öznitelik (bir uzunluk,
++       renk ya da tamsayı) ise değerini gruplama parantezi içinde alır ve bu değer olduğu gibi okunur:
+
+@ 0 2 0 0d4558b1a6b1677005e238a45b5c5a93
++       Kapsamı gruplama belirler: `(x↗2)●(red)` kuvvetin tamamını renklendirir, `x↗2●(red)` ise yalnızca
++       `2`'yi.

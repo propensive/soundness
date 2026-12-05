@@ -1,0 +1,151 @@
+jiku 2 language
+
+@ 0 1 0 0bb7406c65f4195e0bb145cab3f9b16f
++ # Yapılandırılmış Eşzamanlılık
+
+@ 0 6 0 13f37f2935a89dc50a1d863ca56b1266
++ Soundness'ta eşzamanlılık yapılandırılmıştır: görevler, onların sahibi olan bir kapsam içinde
++ başlatılır ve bu kapsam, görevleri tamamlanmadan tamamlanmaz. Bir görevdeki hata
++ fark edilmeden kaybolmak yerine kardeşlerine ve üst öğesine yayılır ve
++ bir kapsamı iptal etmek altındaki her şeyi iptal eder. Eşzamanlı yaşam süreleri sıradan kodun
++ blokları gibi iç içe geçer; böylece paralel iş de sıralı iş kadar net bir başlangıca ve sona
++ sahiptir ve hiçbir görev onu başlatan kapsamdan uzun yaşamaz.
+
+@ 0 1 0 197386b47088f7c602111ce79f77f5c5
++ ## Görevin sahibi kapsamdır
+
+@ 0 2 0 122364f1850af72c1a094f00bc0b954f
++ `supervise` bir kapsam açar; `async` onun içinde başlatır. Kapsam, alt öğeleri sonuçlanana kadar,
++ onları bekleyen bir şey olsun ya da olmasın, geri dönmez:
+
+% 2 1 0 131b45c65c2cbdbc1cd3332e5f3860b1
+
+% 3 1 0 13522da2bda70d891cb11e255874a32f
+
+% 1 1 0 163bee94799195f6042bd621847d7db1
+
+% 0 1 0 11d5de95cbbb427e19f1f566cf419196
+
+% 0 1 0 19151d611c6de0cf17c9d86d2b0e35ea
+
+% 0 1 0 198b0d13abd9393819d2f453eab75e2d
+
+% 0 1 0 01ec73c9ff3d190c083dae6e683c7f49
+
+% 1 1 0 02960e878ef535d4013a8c00daa8e194
+
+@ 0 2 0 18ed9a83de3ba1121fcfec723995cd6b
++ Yapılandırılmamış karşılığı (iki iş parçacığı başlatıp ummak), bir şeyler ters gittiğinde
++ ne olduğu bakımından farklıdır; tasarlanmaya değer tek durum da budur.
+
+@ 0 1 0 0119fd13b3a0abf61f86d235074b75d3
++ ## Yapının kazandırdıkları
+
+@ 0 5 0 1001e3ca96a6033218604767be661356
++ **Bir hatanın gidecek bir yeri vardır.** Fırlatan bir iş parçacığının bildirecek bir yeri yoktur; bu yüzden
++ istisnası yazdırılır, yutulur ya da ne yapılmaya çalışıldığından haberi olmayan bir işleyiciye
++ teslim edilir. Bir görevin hatası, onun sahibi olan kapsama yayılır; kapsam da
++ diğer alt öğelerini iptal eder; çünkü zaten başarısız olmuş bir hesaplama adına
++ yürütülen işin bitmesini kimse istemez.
+
+@ 0 3 0 168f36c529a1ddb11c91d4ac1889696f
++ **İptal tüm alt ağaca ulaşır.** Bir kapsamı iptal etmek alt öğelerini iptal eder,
++ onlar da kendi alt öğelerini. Sürdürülecek bir iş parçacığı başvuruları kümesi ve birini kaçırma
++ olasılığı yoktur, çünkü sahiplik ağacı zaten vardır.
+
+@ 0 3 0 1734226298b0771d09a734b7d9dce9da
++ **Hiçbir şey var olma nedeninden uzun yaşamaz.** Bir görev onu başlatan kapsamdan
++ uzun yaşayamaz; bu yüzden "o arka plan işi hâlâ çalışıyor mu?" sorusunun deneysel değil,
++ yapısal bir yanıtı vardır.
+
+@ 0 1 0 15c104ca12628b581368636687d93c9f
++ ## Sınırda ne olur
+
+@ 0 2 0 1215a63081f0fec919832f41c30b1a60
++ Bir kapsam, üst öğenin gövdesi bittiğinde hâlâ çalışan bir alt öğe hakkında ne yapacağına karar vermelidir
++ ve bu karar varsayılmaz, açıktır. Onu *veraset* adlandırır:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+% 0 1 0 045ed05bf2334f7915bbdf3e5346fef9
+
+@ 0 5 0 02f9eabe5d2a5bd5031f992d73fe91f9
++ column  Gövde bittiğinde hâlâ çalışan bir alt öğe
++ row  `probates.awaitProbate`  beklenir
++ row  `probates.cancelProbate`  iptal edilir
++ row  `probates.panicProbate`  bir paniğe yol açar
++ row  `probates.failProbate`  bir `Async.Error` bildirir
+
+% 1 1 0 02b162bee2ac8c73182faf5b2d29cbe2
+
+@ 0 2 0 0106bf45d998429e1f90765a44b49f8b
++ Her biri bir yerde savunulabilir ve hiçbirini tahmin etmek güvenli değildir; bu yüzden
++ varsayılan yoktur.
+
+@ 0 3 0 0f9a271a621e231714e13ca6cbea23f6
++ Bir `daemon` bilinçli istisnadır: kapsamın beklemediği ve sona erdiğinde iptal ettiği
++ ateşle ve unut türünden bir iş. Yine de kapsamından uzun yaşayamaz; yalnızca sonucunu
++ hiçbir şeyin beklememesi anlamında yapılandırılmamıştır.
+
+@ 0 1 0 093a2db087bdf0970effe2c86d222749
++ ## Askıya alma görünürdür
+
+@ 0 3 0 0c9ada3a2b11f8c91865b55221b3ef06
++ Beklemek bir etkidir ve diğerleri gibi türlerde görünür. Bir görevi ya da bir
++ sözü beklemek, uyumak ve yol vermek, hepsi bir `Monitor` yeteneği ister; bu yüzden
++ bloklayabilen bir metot bunu imzasında söyler:
+
+% 2 1 0 0a81a6945bdf8f41163183cbc92610d8
+
+% 3 1 0 1119f40b1c8cc0c3084094d7507216fd
+
+% 0 1 0 03e13cd376d520e502eba14b435cf3f4
+
+% 1 1 0 05fa8d9217c170b60ac90a2b81c4d78c
+
+% 0 1 0 103ac5c66c4d87620b1e7fa5e43ade81
+
+% 1 1 0 084ebc2b90c46ba60dd5d98eeb6ba0fd
+
+@ 0 3 0 142a85026146b6e618e1104948290a66
++ Bu, [dürüst imzaların](honest-signatures.md) hataya uyguladığı disiplinin
++ aynısıdır. Çağıran taraf, yalnızca türden, bir metodun çağrıldığı iş parçacığını
++ park edip etmeyebileceğini görebilir.
+
+@ 0 5 0 0592092f3d4016011f6d454c644a7c85
++ Altta, yürütme birimi bir iş parçacığı değil, askıya almanın ihtiyaç duyduğu dört işleme
++ sahip bir `Strand` değeridir: kesme, birleştirme, park etme ve parktan çıkarma. Lifleri bir
++ denetleyici sağladığından ve denetleyici bir değer olduğundan, iş parçacıkları üzerine kurulmamış bir
++ zamanlayıcı (WebAssembly'nin beklenebilir kümeleri üzerinde bir olay döngüsü), başlatan ya da bekleyen
++ hiçbir kodu değiştirmeden takılabilir.
+
+@ 0 1 0 1963ce40bed34c001fc6cbad16727a56
++ ## Bir daemon'ın hataları geriye doğru yol almaz
+
+@ 0 5 0 0ebb9e2b9c61c748166f7639ca2a8937
++ Sahipliği ciddiye almaktan ince bir nokta çıkar. Bir daemon'ın gövdesi, onu başlatan
++ koddan bir hata işleyicisi yakalayamaz, çünkü daemon başarısız olduğunda o
++ kod çoktan ilerlemiştir; hatayı oraya teslim etmek, zaten bitmiş bir hesaplamayı
++ sürdürmek anlamına gelirdi. Bu yüzden başarısız olan bir daemon bir `Fault` olarak yükselir; program
++ bunu beklenmedik olanı ele aldığı yerde yakalar.
+
+@ 0 3 0 1453cbc75f08509a147270d4cbcb5392
++ Bu, yapılandırılmamış eşzamanlılığın tanımsız bıraktığı ve yapının açığa çıkmaya zorladığı
++ türden bir durumdur: "bu hata nereye gider?" sorusunun her zaman bir
++ yanıtı vardır; yanıt "varsaymış olabileceğiniz yere değil" olsa bile.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Maliyeti
+
+@ 0 6 0 01da9b750294f7371580b6c3a28977e0
++ Yapı, ifade edilebilecek şeyi kısıtlar. Gerçekten başlatıldığı kapsamdan uzun yaşaması gereken
++ bir iş (örneğin bir istek sırasında başlatılan bir arka plan hizmeti) öylece başlatılıp
++ unutulamaz; yeterince uzun yaşayan bir kapsama ait olmalıdır, bu da
++ böyle bir kapsam düzenlemek demektir. Bu, bir iş parçacığı başlatmaktan daha fazla iştir ve
++ bunun bir nedeni vardır: sahipsiz bir iş parçacığı, tam da yaşam süresi üzerine sonradan kimsenin
++ akıl yürütemeyeceği şeydir.
+
+@ 0 3 0 10fa488026cf4af813c5297b417ddcb8
++ Bunun bir örneği olduğu genel biçim için [sınırlandırılmış kapsamlar](delimited-scopes.md) belgesine,
++ kaçışın yalnızca caydırılmayıp nasıl imkânsız kılındığı için [yakalama denetimi](capture-checking.md)
++ belgesine bakınız.

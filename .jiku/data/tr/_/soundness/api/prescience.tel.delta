@@ -1,0 +1,294 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0974b95d2450cfe20d1272f99940498e
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0f4f0c4707ac858807a73212a5ad6c39
++ info   bir kavram kanıtı: makro genişletmesinde kod üreten ve türeten makro tarafından canlı olarak değerlendirilen tür sınıfı örnekleri
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 0fb427f410ef764401d67e37e0431de3
++     _Prescience_ tek bir tekniği gösterir: birincil metodu bir kod üreteci olan bir tür sınıfı, `Inlinable`
++     — girdisinin bir `Expr`'ini alır ve çözülmüş değerin bir `Expr`'ini döndürür —, böylece
++     türeten bir makro, elle yazılmış bir örneğin kodunu, çalışma zamanında örneğe yapılan bir çağrı
++     yerine doğrudan ürettiği koda ekleyebilir. Format kütüphanelerinin aşamalı okuyucu ve yazıcılarındaki
++     `Inlinable` tür sınıflarının (`jacinta`,
++     `breviloquence`, `locomotion`, `stratiform`'un BinTEL'i) ardındaki mekanizmadır; burada oyuncak bir
++     aktarım biçimi üzerinde yalıtılmış olarak kanıtlanır.
+
+@ 0 3 0 0840d1651b162d6f0023bc9a8e169ab3
++     Zorluk şudur: bir makro, celbettiği bir örneğin yalnızca bir `Expr`'ini tutar, oysa `read` metodunu
++     çağırmak için canlı örneğe ihtiyaç duyar. Türeten makro, `Prescience.read`, bunu her alan için
++     en fazla üç katmanda elde eder:
+
+@ 0 9 0 17c37cf21a2cabf810d6a16e843326de
++     - **A katmanı**: önceden derlenmiş statik bir nesneye ya da onun parametresiz bir üyesine yapılan
++       bir başvuru olan bir örnek, makro sınıf yükleyicisi aracılığıyla yüklenir ve doğrudan kullanılır;
++       tıpkı derleyicinin kendi splice yorumlayıcısının bir makro gerçekleştirimini yüklemesi gibi.
++     - **B katmanı** (yalnızca `Prescience.readStaging`): örtük aramanın global kapsamdan bulabildiği
++       bir örnek (sınıf yolundaki companion nesneleri ve paket düzeyindeki given'lar), koşullu bir given
++       dahil, makro içinde yeni bir `staging.Compiler` içinde celbedilir ve çalıştırılır; bunun bedeli
++       örnek başına tam bir derleyici çalıştırmasıdır ve bir bilgi tanılaması olarak bildirilir.
++     - **Çalışma zamanı**: geri kalan her şey — sözcüksel kapsamlı bir given ya da kullanım yeriyle aynı
++       çalıştırmada derlenmiş bir given — bunun yerine kendi `Inlinable#readRuntime` metoduna eklenmiş bir çağrı alır.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 04c2e69897d904dd1e83ea747e99b812
+
+% 0 1 0 173b371c6ae83ec10827dc674c30b6dd
+
+% 0 1 0 19493503eabc5b741ddccd1715fc9fa2
+
+% 0 1 0 0e83a5c1e90a1cd00119a8ec3b21cd7c
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 4 0 15eb71e4790c5b350c94fe3b296017aa
++     Makroyu genişleten derleme çalıştırmasında tanımlanmış bir örnek, iki katmanın hiçbirinde
++     değerlendirilmez: sınıf dosyası ya henüz yoktur ya da önceki bir artımlı derlemeden kalma
++     bayat bir dosyadır, bu yüzden her zaman çalışma zamanı katmanından geçer ve temiz ve artımlı
++     derlemeler aynı sonucu verir. Çıktı her katmanda aynıdır; yalnızca kodun nerede üretildiği farklıdır.
+
+@ 0 6 0 0929e69c0aae64211391a169d440ee42
++     Kütüphanenin iki kaynak kümesi vardır, ikisi de yalnızca JVM içindir, çünkü teknik makro
++     sınıf yükleyicisine ve `scala3-compiler` ile `scala3-staging` yapıtlarına ihtiyaç duyar: `prescience.core`
++     (`Inlinable`, `Prescience` ve makro) ve `prescience.leaves` (A katmanının yükleyebilmesi için
++     her kullanım yerinden bir aşama önce derlenen gösterim amaçlı örnekler). Hiçbir şey
++     `soundness` şemsiye modülüne dışa aktarılmaz: `prescience.*` içe aktarılır, gösterim amaçlı given'lar ise
++     `prescience.inlinables` içinden adlarıyla, çünkü `import pkg.*` given'ları içe aktarmaz.
+
+% 0 1 0 1a67559e9e07e67f0dce9c0c6a32e912
+
+% 0 1 0 1fd7359c9fa719e70b2b9f02d1be5899
+
+% 0 1 0 0196848d0eed20fb08b086fca09c82dc
+
+@ 0 1 0 1b1071fafecc5d561cac547c9bada258
++ entry .Inlinable   örnekleri kendi türlerini okuyan kodu üreten, türeten bir makronun satır içine alması için bir tür sınıfı
+
+% 1 1 0 1d46a0cfe8aa3680013b71b8a95e4a8e
+
+@ 0 4 0 1f2ce2afa473adc606ddc0ed61ba4c51
++       `T is Inlinable`'ın uyuşması gereken iki metodu vardır: makro genişletmesinde çalıştırılan ve
++       bir `String` ifadesinden bir `T` okuyan *kodu* döndüren `#read` ile aynı okumayı çalışma
++       zamanında yapan `#readRuntime`; türeten makro, genişletme zamanında canlı örneği elde
++       edemediğinde ikincisini çağırır.
+
+% 2 1 0 095203c8dbba59d4082c63972749e0b8
+
+% 3 1 0 1a366b674b86ef980489b8aa0fb62dff
+
+% 4 1 0 18c688412a460c48074f83210d8c92bf
+
+% 0 1 0 19cc96edc586318316b31ec0030d2a58
+
+% 0 1 0 08d384165f98242111e3f7eab610dd74
+
+% 0 1 0 109ccb9784661b880a56804c15cea582
+
+% 0 1 0 088eb31ef854748302ff33db79a2bbcd
+
+% 0 1 0 112fe295da9c383a104581ff7c6d97d0
+
+% 0 1 0 1054f55a7d8350bc18d85b66a33a2ede
+
+% 0 1 0 071fd481869f08ab18f9fa835cc4666c
+
+% 0 1 0 0f84a150133923bc0cfecd719b1ae86c
+
+% 0 1 0 190e6f83abb95de411dfd519a16995e3
+
+% 1 1 0 0bd3c325f98acad7048b0c6fdb98e0df
+
+@ 0 4 0 14dda2abd6bb683c169a2c18a5beecc6
++       `#read`'in kullanılıp kullanılmadığı örneğin nerede olduğuna bağlıdır: kullanım yerinden önce
++       derlenmiş statik bir nesne ya da onun bir üyesi `Prescience.read` tarafından değerlendirilir; bir
++       companion nesnesindeki koşullu bir given yalnızca `Prescience.readStaging` tarafından; aynı
++       çalıştırmada derlenen ya da sözcüksel kapsamlı her şey ise her zaman yalnızca `#readRuntime` aracılığıyla kullanılır.
+
+% 0 1 0 03d42e08af053b4912ba99fb5a1bc6b2
+
+@ 0 6 0 14709989c86454200c59e4cdd44bc744
++   entry #read   bu türden bir değeri bir `String` ifadesinden okuyan, makro genişletmesinde üretilen kod
++       Türeten makro tarafından, alanın metninin bir `Expr[String]`'i ve bir `Quotes` ile çağrılır;
++       döndürülen `Expr[Self]`, üretilen okuyucuya herhangi bir çağrının yerine eklenir.
++   entry #readRuntime   örnek genişletme sırasında değerlendirilemediğinde bu türden bir değeri çalışma zamanında metinden okur
++       `#read`'in ürettiği kodla aynı sonucu vermelidir, çünkü ikisinden hangisinin kullanılacağı
++       örneğin nerede tanımlandığına ve programın nasıl derlendiğine bağlıdır.
+
+@ 0 1 0 19a15888f844ee301facf0396a9c154b
++ entry .Prescience   türeten makrolar: alanlarının `Inlinable` örneklerinden birleştirilen bir case class okuyucusu
+
+% 1 1 0 1f740202326cce341ad16d49366a0fd3
+
+@ 0 4 0 064adca98bd5345205b72e572e8555eb
++       Her metot, generic olmayan bir case class için virgülle ayrılmış alanlardan oluşan bir satırı
++       okuyan bir okuyucu türetir (oyuncak bir format: asıl mesele mekanizmadır): girdi bir kez bölünür ve
++       her alanın kodu, türünün `Inlinable` örneğinden gelir; örnek genişletme zamanında değerlendirilebiliyorsa
++       satır içine alınır, aksi halde `Inlinable#readRuntime`'a bir çağrı olur.
+
+% 2 1 0 00f9092c8379ecfb14a280a8da0046f4
+
+% 3 1 0 0fa94a383f99adcc0e42769ea304acac
+
+% 4 1 0 00381d6811bca08b0f8435c30a740e9a
+
+% 0 1 0 01bb0085309bc0240b6190f59a428dc9
+
+% 0 1 0 1ce8fc6aa42b16f91fa2d5b2f0cdba65
+
+% 0 1 0 14e1a5006e7d33bb06cc0c4040ef0c24
+
+% 1 1 0 1d2c0ffec023f335189efa46ea33e9bb
+
+@ 0 2 0 16e1c8af2c191bc71f00126424353192
++       Case class olmayan bir tür, generic bir case class ya da kapsamda `Inlinable` örneği olmayan
++       bir alan türü derleme hatasına yol açar.
+
+% 0 1 0 068be8b9328b11d118fc95678d1d408e
+
+@ 0 12 0 06a698862589c95c15ac7a85cfbfde5c
++   entry .read   virgülle ayrılmış metinden bir case class okur; statik olarak değerlendirilebilen her alan örneğini satır içine alır
++       Yalnızca A katmanı: önceden derlenmiş statik bir nesneye ya da onun parametresiz bir
++       üyesine çözümlenen bir örnek kendi `Inlinable#read` kodunu katar; diğer her örnek
++       çalışma zamanında `Inlinable#readRuntime` aracılığıyla çağrılır.
++   entry .readStaging   `Prescience.read` gibi, ayrıca koşullu ve türetilmiş given'ları makro içi bir derleyiciyle değerlendirir
++       Örneğini A katmanının değerlendiremediği her alan için örtük aramayı, makro sınıf yolu (geçerli
++       çıktı dizini hariç) üzerinde yeni bir `scala.quoted.staging.Compiler` içinde çalıştırır ve
++       verdiği örneği kullanır. Bu yalnızca global kapsamdan erişilebilen given'ları görür (sınıf
++       yolundaki companion nesneleri ve paket düzeyindeki given'lar), sözcüksel kapsamlı olanları görmez;
++       yalnızca generic olmayan sınıf türleri için çalışır ve örnek başına tam bir bellek içi derleyici
++       çalıştırmasına mal olur; her biri süresiyle birlikte bir bilgi tanılaması olarak bildirilir.
++       Hizmet veremediği bir alan çalışma zamanı katmanından geçer.
+
+@ 0 1 0 1db33178c1de050d1ab135d485d02139
++ entry .internal   `Prescience.read` ve `Prescience.readStaging` ardındaki makro gerçekleştirimi
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 4 0 1e83d31bcaaeb99b1e5b79f73fe7d67f
++       Doğrudan kullanım için değildir. Public `readStaged` metodu, `Prescience.read` ve
++       `Prescience.readStaging`'in eklediği makrodur; B katmanının çalışıp çalışmayacağını bir bayrak seçer.
++   entry .readStaged   türeten makro: aşamalama katmanıyla ya da onsuz bir case class okuyucusu
++       Doğrudan kullanım için değildir; `Prescience.read` ve `Prescience.readStaging` splice'larından çağrılır.
+
+@ 0 1 0 1984419fa3436385010e3783f3a46b4b
++ entry .inlinables   statik bir nesnenin üyeleri olarak `Int`, `String` ve `Boolean` için gösterim amaçlı `Inlinable` given'ları
+
+% 1 1 0 10553208af05cbc11e17e3ad0a7a7af3
+
+@ 0 4 0 14fad333ce2813af10f6402d8856423d
++       `prescience.leaves` içinde tanımlanmış given takma adları; böylece her kullanım yerinden önce
++       derlenirler ve A katmanı onları üye erişim yoluyla (nesneyi yükle, parametresiz erişimciyi
++       çağır) değerlendirebilir. Adlarıyla içe aktarılmalıdırlar, çünkü `import prescience.inlinables.*`
++       given'ları içe aktarmaz:
+
+% 2 1 0 04b06c9f3d7f9a4d0cbd40c58130c01c
+
+% 3 1 0 05c472be778e1d890ebf1558ede12891
+
+% 4 1 0 1aab5c5520c365cf0e1ee109a49955d8
+
+% 0 1 0 03413ea95b05279f1482dad625d5d201
+
+% 0 1 0 18b340a875490bb917eb6b6e3ac05d4a
+
+% 0 1 0 1ff745f3fd6952b21e59823b60b34687
+
+% 1 1 0 11ee144e41c131030e3cecc0d988f535
+
+@ 0 3 0 147cdde9185d09fc19638f3fadff793c
++       Örneklerin `Inlinable#readRuntime` metotları tasarım gereği bir `AssertionError` fırlatır; böylece
++       sessizce çalışma zamanı katmanına düşen bir okuyucu gürültülü biçimde başarısız olur: bunlar genel
++       amaçlı örnekler değil, A katmanının gösterimleridir.
+
+% 0 1 0 1b8b991cf49716ff1f5b1930d8dcce3f
+
+@ 0 3 0 16a680dbfd8873c100152631e8bd7600
++   entry .int   `IntInlinable` olarak `Int is Inlinable`
++   entry .string   `StringInlinable` olarak `String is Inlinable`
++   entry .boolean   `BooleanInlinable` olarak `Boolean is Inlinable`
+
+@ 0 1 0 0436df64d9fba49f11371fd1508549c1
++ entry .IntInlinable   kırpılmış alan metnini bir tamsayı olarak ayrıştıran statik bir `Int is Inlinable`
+
+% 1 1 0 06d926a6ded0b89f0b47b759438e2bcd
+
+@ 0 2 0 03bf066ac27bf3fa111dc2eaff54cf3c
++       Üretilen kod, kırpılmış metne uygulanan `Integer.parseInt`'tir. `#readRuntime` metodu bir
++       `AssertionError` fırlatır, çünkü A katmanının onu genişletme zamanında değerlendirdiğini kanıtlamak için vardır.
+
+% 0 1 0 056396b5d54db03e09df2c666f917b86
+
+@ 0 2 0 00f581e7d6816a0a006e97a9bf714003
++   entry .read   kırpılmış bir `String` ifadesini `Int` olarak ayrıştıran kod
++   entry .readRuntime   her zaman fırlatır: bu örnek yalnızca satır içine alınmak içindir
+
+@ 0 1 0 085a69a1aeba5bc713f9869e4c866c79
++ entry .StringInlinable   üretilen kodu alan metninin kendisi olan statik bir `String is Inlinable`
+
+% 1 1 0 155c806e7d6f52bd0dcdfdb9c7742269
+
+@ 0 2 0 1e2ce5d8c1df3ad80e3bde8c372197b9
++       `#readRuntime` metodu bir `AssertionError` fırlatır, çünkü A katmanının onu genişletme zamanında
++       değerlendirdiğini kanıtlamak için vardır.
+
+% 0 1 0 0980e4945ae84d3a02904437166c3952
+
+@ 0 2 0 09b87004474815041b716e7409999fc7
++   entry .read   alanın `String` ifadesi, değiştirilmeden
++   entry .readRuntime   her zaman fırlatır: bu örnek yalnızca satır içine alınmak içindir
+
+@ 0 1 0 03dfb86fb32a8262134fcd8106c906b8
++ entry .BooleanInlinable   kırpılmış alan metnini bir Boolean olarak ayrıştıran statik bir `Boolean is Inlinable`
+
+% 1 1 0 0ca61694c96f671306ff6e1614905760
+
+@ 0 2 0 16b68372d3b61753195471c2d0259d6b
++       Üretilen kod, kırpılmış metne uygulanan `java.lang.Boolean.parseBoolean`'dır, bu yüzden
++       (büyük/küçük harf fark etmeksizin) `true` dışındaki her şey `false` olur. `#readRuntime` metodu bir `AssertionError` fırlatır.
+
+% 0 1 0 1f42a50a957a27551b469bbf09a9c776
+
+@ 0 2 0 102635ead65d96c212d263aba7c234ba
++   entry .read   kırpılmış bir `String` ifadesini `Boolean` olarak ayrıştıran kod
++   entry .readRuntime   her zaman fırlatır: bu örnek yalnızca satır içine alınmak içindir
+
+@ 0 1 0 0090d3e87faf2de8151ec30ce47c1a63
++ entry .Celsius   koşullu companion given'ını yalnızca aşamalama katmanının değerlendirebildiği gösterim amaçlı bir tür
+
+% 1 1 0 1a0614fc93c69102140f8abe5b05461e
+
+@ 0 5 0 1aa73955d00fc62901e4244301d8fc33
++       `Celsius(degrees)`, `DummyImplicit` parametreli bir companion `Inlinable` given'ına sahiptir; bu yüzden
++       celbedilen bir örnek statik bir yol değil bir uygulamadır ve A katmanı onu yükleyemez;
++       `Prescience.readStaging` onu makro içi derleyici altında çözümleyip çalıştırır ve kodunu
++       satır içine alır. `Inlinable#readRuntime` metodu fırlatır, bu yüzden başarılı bir okuma, işi
++       aşamalama katmanının yaptığını kanıtlar.
+
+% 2 1 0 0b6c8a7b25d710f90b81de52b92a6366
+
+% 3 1 0 1e97f48484f0d46915baba71209a4bf4
+
+% 4 1 0 04a1b66b4097f02210a16be5a8ea7aaa
+
+% 0 1 0 1f685b1abac5b42908124fb30dedce35
+
+% 0 1 0 102c382bc17710831630c57a5fe79c16
+
+% 0 1 0 0b0cdafbd9a04d5d18948d997894d858
+
+% 1 1 0 06a69edb1de1191905b9e5f778574c78
+
+@ 0 2 0 00d3766b0f1c713018184e07bfa1c6f3
++   entry .inlinable   yalnızca `Prescience.readStaging` tarafından değerlendirilebilen koşullu `Celsius is Inlinable` given'ı
++   entry #degrees   tam Celsius derecesi olarak sıcaklık

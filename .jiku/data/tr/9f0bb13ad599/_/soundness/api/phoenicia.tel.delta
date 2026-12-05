@@ -1,0 +1,207 @@
+jiku 2 language
+
+@ 0 9 0 008acd1957c03e4c17f124619041addf
++     Üst katman **tipografik istektir**. Bir `Typeface`, adıyla belirtilen bir ailedir ve bu ad
++     aynı zamanda türüdür (`Typeface["Inter"]` bir `Typeface of "Inter"`'dır); bir `Face` onun nasıl
++     dizileceğini söyler — bir `Weight`, bir `Slant`, bir `Stretch`, diğer `Variation` eksenlerindeki konumlar
++     ve etkinleştirilecek ya da devre dışı bırakılacak `Face.Feature`'lar — ve fontun nereden geldiği hakkında hiçbir şey söylemez.
++     Bir `Typesettable` tedariki, bir `Medium`'un (web, baskı ya da bir işleyicinin tanımladığı herhangi bir ortam)
++     yazı tipini nasıl edindiğini ve ardından hangi yüzleri ayarlayabileceğini bir `Font.Coverage` olarak söyler. Bir `Font`, bir
++     bir yüzü, bir ortamda o yüzün yazı tipi için kapsamda bulunan tedarikle eşleştirir ve bir işleyicinin
++     fontu kabul ettiği tek biçimdir; böylece bir belge taşımadığı bir yazı tipini adlandıramaz,
++     bir tedarikten dizemeyeceği bir yüzü de isteyemez.
+
+@ 0 3 0 106f71e07ee1dc50021075046a65f996
++     Her şey `soundness` şemsiye modülüne aktarılır: `Face`, `Font` (`Font.Coverage` ile birlikte),
++     `Glyph`, `Medium`, `Opentype`, `Sfnt`, `Slant`, `Stretch`, `Truetype`, `Typeface`,
++     `Typesettable`, `Variation` ve `Weight`.
+
+% 0 1 0 1f5b57c39275a8b706212d467a0bcaa9
+
+@ 0 35 0 1055a95d4dc34c8210182563bae6681f
++   entry #leftSideBearing   bir karakterin fontun tasarım birimleriyle sol yan boşluğu
++       Karakterin glifinin `hmtx`'teki yan boşluğu; ölçü sayısının ötesindeki glifler için
++       kendi dizisinde devam eder. Gerekli bir tablo eksikse `Font.Error` bildirir.
++   entry #head   `head` tablosu: em başına birim, sınırlayıcı kutu, oluşturma tarihleri ve `loca` biçimi
++       Bir `HeadTable` olarak açılır; `Font.Error` bildirir: tablo yoksa `MissingTable` ile,
++       tablonun denetim sabiti biçimin `0x5f0f3cf5` değeri değilse `MagicNumber` ile.
++   entry #cmap   `cmap` tablosu: karakterden glife eşlemeler
++       Bir `CmapTable` olarak; `best` alt tablosu Unicode tercihine göre seçilir, `glyph`'i ise
++       bir karakteri çözümler. Yoksa `MissingTable` ile `Font.Error` bildirir.
++   entry #hhea   `hhea` tablosu: yükseliş, iniş, satır aralığı ve ölçü sayısı
++       Bir `HheaTable` olarak açılır; yoksa `MissingTable` ile `Font.Error` bildirir.
++   entry #hmtx   `hmtx` tablosu: gliflere göre ilerleme genişlikleri ve sol yan boşluklar
++       `hhea.numberOfHMetrics` ile boyutlandırılmış bir `HmtxTable` olarak; tablolardan biri yoksa `Font.Error`
++       bildirir.
++   entry #maxp   `maxp` tablosu: glif sayısı
++       Bir `MaxpTable` olarak; yoksa `MissingTable` ile `Font.Error` bildirir.
++   entry #post   `post` tablosu: italik açısı, alt çizgi ölçüleri ve fontun tek aralıklı olup olmadığı
++       Bir `PostTable` olarak; yoksa `MissingTable` ile `Font.Error` bildirir.
++   entry #os2   `OS/2` tablosu: ağırlık ve genişlik sınıfları, tipografik ölçüler, gömme hakları
++       Bir `Os2Table` olarak; yoksa `MissingTable` ile `Font.Error` bildirir.
++   entry #name   `name` tablosu: fontun `Sfnt.NameId`'ye göre yerelleştirilmiş adları
++       Bir `NameTable` olarak; yoksa `MissingTable` ile `Font.Error` bildirir.
++   entry #fontName   fontun PostScript adı ya da `Unset`
++       `name(Sfnt.NameId.PostScriptName)`; her `Font.Error` yutulur: PDF ve PostScript belgelerinin
++       bir fonta başvurduğu ad. Bunu kaydetmeyen bir font için `Unset`'tir; hiç
++       `name` tablosu olmayan bir font için de.
++   entry #familyName   fontun aile adı ya da `Unset`
++       `name(Sfnt.NameId.Family)`; her `Font.Error` yutulur.
++   entry #fvar   değişken bir fontun `fvar` tablosu ya da statik bir font için `Unset`
++       Değişken bir yazı tipinin ana hatlarının hareket ettiği eksenler, her biri aralığıyla. `Font.Coverage.of`
++       tablo mevcutsa ağırlık ve genişlik aralıklarını buradan okur.
++   entry #features   fontun uyguladığı yerleşim özellikleri, etikete göre, `GSUB` ve `GPOS`'tan
++       İki yerleşim tablosunun özellik listeleri, yinelenenleri ayıklanmış `Face.Feature`'lar olarak. İki
++       iki tabloya da sahip olmayan bir yazı tipi hiçbirini uygulamaz. `Font.Coverage.of` bunları kaydeder; bu nedenle
++       bu yüzden fontta bulunmayan bir özelliği etkinleştiren bir yüz reddedilir.
+
+@ 0 3 0 1f7f25c466bd475a0abd4fbc998db4a2
++         `post` tablosu. İtalik açısı derece cinsinden sabit noktalı bir sayıdır; sağa eğim için negatiftir
++         sağa eğim için negatiftir ve `Font.Coverage.of` metodunun bir dosyanın italik olduğuna karar vermek için okuduğu
++         işaretlerden biridir.
+
+@ 0 6 0 138abd00d5ec0ca8165957791bd517a3
++         `OS/2` tablosu, sürümünün tanımladığı ofsetlerden alan alan okunur. Ağırlık
++         sınıfı (1–1000, `Weight`'in kullandığı ölçek) ve genişlik sınıfı (1–9;
++         `Stretch.widthClass` adlandırır), `Font.Coverage.of` metodunun statik bir yazı tipi için kaydettikleridir;
++         seçim bitleri yüzün italik olup olmadığını söyler; tipografik yükseliş, iniş ve
++         satır aralığı, Windows yükselişi ve inişi, x yüksekliği ve büyük harf yüksekliği ise bir
++         PDF font tanımlayıcısının ihtiyaç duyduğu şeylerdir. Tablonun sürümünden daha yeni alanlar `Unset`'tir.
+
+% 2 1 0 1f73c1a5f8923e2b1c025d7bca71e9ef
+
+% 2 1 0 1a756beb42af85831b2aee23afb61f8d
+
+% 1 1 0 150c2fc23330bbfb08b251d0243382d0
+
+@ 0 15 0 001c18f27659e34107e6103281905812
++         Adlandırılmış bir sınıftır; böylece tedarikin kararlı bir türü olur. `in Medium`'dur, kaynakları
++         dosya başına bir `Source.Embedded` olur ve kapsamı, dosyaların `Font.Coverage.of` değerleri üzerinden
++         `Font.Coverage.combine` sonucudur.
++     entry #Self   tedarik edilen yazı tipi
++     entry #Form   `Medium`: gömülü bir dosya her ortama hizmet eder
++     entry #sources   font dosyası başına bir `Typesettable.Source.Embedded`
++     entry #coverage   tablolarından okunan, dosyaların kapsamalarının birleşimi
++   entry .embedded   font dosyalarından, kapsaması dosyalardan okunan, `in Medium` bir tedarik
++       İki aşırı yükleme vardır. `Typesettable.embedded[family](sfnts*)` elde bulunan herhangi sayıda `Sfnt`
++       alır ve bir `Typeface of family is Typesettable in Medium` oluşturur; aile
++       açıkça verilir ya da given'ın bildirilen türünden çıkarsanır. `Typesettable.embedded
++       (source)` tek bir `Locative` akışlanabilir kaynak — bir `cp"…"` kaynağı — alır, onu okur ve
++       yolunu tedarikin `Locus`'u olarak tutar; böylece tedarikten oluşturulan bir `Font`, kod derlenirken
++       derleyicinin sınıf yolunda o yoldaki dosyaya karşı denetlenir. Dosya derleyicinin
++       sınıf yolunda değilse denetim çalışma zamanına bırakılır.
+
+@ 0 4 0 1f117e921219aa87022930cd335d0960
++         `↯/s.89.1` hatası, _the font could not be used because …_; numarası hatanın alt kodu olan bir `Reason` ile.
++         Tablo okuma nedenleri `Sfnt`'in erişimcileri tarafından bildirilir;
++         kapsama nedenleri ise `Font(…)`, `Font.of[…](…)` ve `Font.paired` tarafından, tedarikin
++         `Font.Coverage` yüzü reddettiğinde bildirir.
+
+@ 0 88 0 1f4c85e5263b77dc049383139277fd5e
++       entry #number   nedenin 1'den 10'a numarası; hatanın alt kodudur
++     entry .communicable   her nedeni iletisi olarak işler
++     entry #reason   neden
++   entry .Coverage   bir tedarikin hangi yüzleri ayarlayabildiği: ağırlıklar, eğimler, genişlikler, eksenler ve özellikler
++     detail
++         Bir `Font.Coverage` ya `Unknown` olur — bir kaynağın sunduğu yüzler hakkında hiçbir şey bilinmez, bu nedenle
++         her yüz kabul edilir — ya da `Entries(entries)`, yani `Font.Coverage.Entry` öğelerinden oluşan bir liste; her biri
++         bir tedarikin sunduğu bir yüz ya da değişken bir yazı tipinin sunduğu yüz aralığıdır. Bir `Font` yalnızca
++         kapsamın kabul ettiği bir yüz için oluşturulur; `#complaint` neden kabul edilmediğinin `Font.Error.Reason` değerini,
++         kabul ediliyorsa `Unset` verir.
++
++         Kapsam, bir tarayıcının bir `@font-face` bildirimini eşleştirdiği gibi eşleştirilir: önce ağırlığı
++         kapsayan girdiler bulunur, sonra bunlardan eğime sahip olanlar, sonra
++         genişliğe sahip olanlar; yüzün varyasyonları ve özellikleri kalanlara karşı denetlenir. Başarısız olan
++         ilk adım reddi adlandırır: `UncoveredWeight`, `UncoveredSlant`,
++         `UncoveredStretch`, `UnknownAxis`, `AxisOutOfRange` ya da `MissingFeature`.
++
++         `.of(sfnt)` bir yazı tipi dosyasının kapsamını tablolarından okur — değişken bir yazı tipinin `fvar`
++         eksenleri, değilse `OS/2` tablosunun kaydettiği tek ağırlık ve genişlik, `OS/2` ve `post` tablolarının italik
++         bitleri ve `GSUB` ile `GPOS` tablolarının özellikleri — `.combine` ise birkaç dosyanınkini
++         birleştirir. `Font.Coverage(weights = …, italic = …)`, dosyası elde olmayan bir kaynağın kapsamını
++         bildirir: bir URL ya da kurulu bir yazı tipi; yalnızca bildirilen kabul edilir; bu nedenle
++         tek bir ağırlıkta bildirilen bağlantılı bir yazı tipi, başka bir ağırlık isteğini tarayıcının onu sentezlemesine
++         izin vermek yerine reddeder.
++
++         ```scala
++         import soundness.*
++         import strategies.throwUnsafely
++
++         val file: Sfnt = Sfnt(cp"/fonts/Inter-BoldItalic.ttf")
++         Font.Coverage.of(file).complaint(Typeface["Inter"].bold.italic)    // Unset
++         Font.Coverage.of(file).complaint(Typeface["Inter"].light)          // UncoveredWeight("Inter", 300)
++
++         val declared: Font.Coverage = Font.Coverage(weights = Weight.Light to Weight.Bold, italic = true)
++         ```
++     refer phoenicia.Typesettable
++     refer phoenicia.Face
++     entry .Entry   bir tedarikin sunduğu bir yüz ya da değişken bir yazı tipinin sunduğu aralık
++       detail
++           Kapsanan ağırlıklar ve genişlikler, girdinin dik, italik ya da ikisi birden olup olmadığı,
++           aralıklarıyla birlikte diğer eksenler ve uygulanan yerleşim özellikleri — ya da dosyasız bildirilmiş
++           bir yüzün özellikleri için `Unset`; bu durumda her özellik kabul edilir.
++
++           ```scala
++           import soundness.*
++
++           val boldItalic = Font.Coverage.Entry(Weight.Bold.range, false, true, Stretch.Normal.range, Nil, Nil)
++           ```
++       entry #weights   ağırlıkların aralığı
++       entry #upright   dik bir yüz sunulup sunulmadığı
++       entry #italic   italik bir yüz sunulup sunulmadığı
++       entry #stretches   genişliklerin aralığı
++       entry #axes   diğer varyasyon eksenleri, her biri aralığıyla
++       entry #features   uygulanan özellikler ya da bilinmiyorsa `Unset`
++       entry #sets   girdinin ağırlığının, eğiminin ve genişliğinin bir yüzü kabul edip etmediği
++       entry #complaint   girdinin veremediği ilk varyasyon ya da özellik ayarı veya `Unset`
++           `complaint(name, variations, settings)` her varyasyonun eksenini ve değerini
++           `axes` değerine karşı (`UnknownAxis`, `AxisOutOfRange`), her ayarın özelliğini ise `features` değerine karşı
++           (`MissingFeature`) denetler ve gerekçede yazı tipini adlandırır. Bilinmeyen özellikler her şeyi kabul eder.
++     entry .apply   dosyası elde olmayan bir kaynak için bildirilmiş bir kapsam
++         `Font.Coverage(weights, upright, italic, stretches, axes)`, her birinin bir varsayılanı vardır — normal ağırlık,
++         yalnızca dik, normal genişlik, eksen yok — ve özellikleri bilinmeyen tek bir `Entry` oluşturur. Yüzleri
++         bildirimin söylediğinden ibaret olan bir URL ya da kurulu bir yazı tipi için.
++     entry .of   bir yazı tipi dosyasının kapsamı, tablolarından okunur
++         Değişken bir yazı tipinin `fvar` tablosundan: ağırlık aralığı olarak `wght` ekseni, genişlik
++         aralığı olarak `wdth`, her iki duruşu da sunan olarak bir `ital` ya da `slnt` ekseni ve her eksen bir
++         `Variation.Range` olarak. Statik bir yazı tipinden: tekil ağırlıklar ve genişlikler olarak `OS/2` ağırlık ve genişlik
++         sınıfları. `OS/2` italik bitleri ve sıfır olmayan bir `post` italik açısı girdiyi italik
++         yapar. Özellikler `Sfnt#features` değeridir. Tabloları okunamayan bir dosyanın kapsamı
++         `Unknown` olur; bu, sahip olabileceği yüzleri reddetmek yerine her şeyi kabul
++         eder.
++     entry .combine   birkaç kapsamın birleşimi; herhangi bir `Unknown` bütünü `Unknown` yapar
++     entry #complaint   bir yüzün bu kapsamdan neden ayarlanamadığı ya da ayarlanabiliyorsa `Unset`
++         İki aşırı yükleme vardır. `complaint(face)` bütün bir yüzü denetler. `complaint(name, weight, slant,
++         stretch, variations, features)` yalnızca verileni denetler: `Unset` olarak geçirilen bir parça
++         denetlenmez; bir yüzün ağırlığı ya da eğimi çalışma zamanında belirlendiğinde derleme zamanı denetiminin
++         kullandığı biçim budur. `Unknown` kapsam hiçbir zaman itiraz etmez.
++   entry .apply   `Font(face)`: bir yüzü, beklenen türün adlandırdığı ortamda kapsamdaki tedarikle eşleştirir
++       Ortamı beklenen türden çıkarsanan inline bir metot: `Font in Web` ya da
++       `Optional[Font in Web]`; çünkü `Form` bir tür üyesidir ve beklenen tür onu sabitler.
++       Bir `Typeface of family is Typesettable in (? >: medium)` ve bir `Tactic[Font.Error]` gerektirir.
++       Tedarik bir `Locus` taşıyorsa yüzün kaydedilmiş isteği derleme zamanında
++       denetlenir; çalışma zamanı denetimi ardından her durumda çalışır. Beklenen tür yoksa `.of` kullanılır.
++   entry .of   `Font.of[Web](face)`: ortamı adlandırılmış aynı eşleştirme
++       `apply`'ı yüzü alan bir `.Of[medium]` döndürür; böylece yalnızca ortamın yazılması
++       gerekir ve aile yüzden çıkarsanır. Cataclysm'in `Web.font(face)`'i
++       `Font.of[Web](face)`'tir.
++   entry .Of   `.of`'un döndürdüğü, `apply`'ı yüzü alan yardımcı
+
+@ 0 17 0 109cccf83e089ae60844da884dc4852d
++     entry .widthClass   1'den 9'a bir OS/2 genişlik sınıfının adlandırdığı genişlik; 5 ya da bilinmeyen bir değer için `Normal`
++     entry .Range   kapalı bir genişlik aralığı
++       entry #lower   aralıktaki en dar genişlik
++       entry #upper   aralıktaki en geniş genişlik
++       entry #contains   bir genişliğin aralık içinde olup olmadığı
++     entry .showable   bir genişliği yüzde olarak gösterir: `100.0%`
++     entry .inspectable   bir genişliği `Stretch(100.0)` olarak inceler
++     entry .percentage   normal genişliğin yüzdesi olarak genişlik
++     entry .to   `lower to upper`: iki genişlik arasındaki kapalı aralık
++     entry .range   yalnızca bu genişlikten oluşan aralık
++   entry .id   glifin fontu içindeki kimliği; 0 eksik gliftir
++   entry .font   `Font(face)` ve `Font.of[medium](face)`'in ardındaki makro
++       Tedarikin `Locus`'unu türünden okur; bu, bir kaynağı adlandıran bir dize değişmeziyse
++       derleyicinin sınıf yolundaysa yazı tipini okur (her yol için bir kez), `Font.Coverage` değerini türetir ve
++       yüzün `Weights`, `Slanting` ve `Enabled` tür üyelerini ona karşı denetler; ret durumunda
++       _phoenicia: the font at `path` cannot set this face: …_ ile durur. Ardından
++       `Font.paired`'a açılır.

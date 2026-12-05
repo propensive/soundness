@@ -1,0 +1,266 @@
+jiku 2 language
+
+@ 0 7 0 19d8dab19c1fc0bd16439680aeaacc9a
++     Alttaki protokol değerler olarak modellenmiştir. VM'nin verdiği her tanımlayıcı, türüyle
++     etiketlenmiş bir `Jdwp.Ref`'tir — `ThreadId`, `FrameId`, `MethodId`, `ObjectId` ve diğerleri —
++     böylece biri, diğerinin beklendiği yere asla geçirilemez; yine de hiçbirinin çalışma zamanında maliyeti yoktur. Bir duruş
++     bir `Halt`'tır: bir kesme noktası ya da adım işleyicisine, iş parçacığı askıda kaldığı süre boyunca
++     ödünç verilen bir yetenek; verdiği tanımlayıcılar da yalnızca bu süre içinde geçerlidir.
++     Oturumun kendisi, `Debug`, yakalama denetimi ile bloğuna hapsedilir; bu yüzden hata ayıklanan program
++     gittikten sonra kullanılamaz.
+
+@ 0 7 0 16fd11ff872f4f691b7c9f599ddb20cb
++       `port`, ajanın dinlediği TCP portudur; varsayılanı `5005`'tir. `0` değerinde bir `port`,
++       ajanın kendi seçtiği boş bir portu bağlamasına izin verir; oturum bu portu, bağlanmadan önce
++       hata ayıklanan programın standart çıktısındaki ajanın `Listening for transport dt_socket at address: N`
++       satırından okur; böylece arada başka hiçbir süreç portu kapamaz; DAP bağdaştırıcısının
++       `launch`'ı bunu kullanır. `suspended` (varsayılan olarak `true`), VM'nin `main`'i çalıştırmadan önce
++       beklemesini sağlar; başlatma sırasındaki bir kesme noktasının — ya da program çalışmadan önce
++       yerleştirilen herhangi bir kesme noktasının — ihtiyacı budur: kesme noktaları kurulur, ardından `debug.resume()` çağrılır.
+
+@ 0 3 0 060a08e57ff5a9911e67d9ca1fa7e689
++       entry #number   JDWP hata kodu ya da `Disconnected` için −1
++       entry .apply   `Reason(code)`: bir JDWP hata kodunun nedeni; tanınmayan biri için `Other(code)`
++     entry .communicable   her nedeni bir ileti olarak gösterir: _the thread was not suspended_ ve benzerleri
+
+@ 0 11 0 136fc4bab86af9c313e5d39aab8d7ea9
++         Mantıksal bir adım, sınıfın SMAP'i aracılığıyla okunan *kaynak konumu* değiştiğinde tamamlanır:
++         inline bir çağrı içeren bir satırın üzerinden adımlamak, bayt kodunun inline edilmiş gövdeye
++         ineceği yerde, gövdesiyle birlikte bütün satırı geçer; içine adımlamak ise bir çağrıymış gibi
++         inline edilmiş gövdenin ilk satırında durur; ve altyapıya bir iniş —
++         bir köprü, bir mixin ya da statik yönlendirici, bir alan ya da lazy val erişimcisi, lambda gövdesi dışındaki
++         sentetik bir metot ya da `java.*`, `javax.*`, `jdk.*`, `sun.*`, `com.sun.*` veya
++         `scala.runtime.*` altındaki herhangi bir sınıf — asla gösterilmez: adım, programcının yazdığı koda
++         yerleşene dek `Into` için içeriye, aksi halde dışarıya devam eder.
++         Erişimciler ve yönlendiriciler hiçbir bayrak taşımaz; bu yüzden bayt kodu biçimleriyle tanınırlar;
++         bu da VM'nin `canGetBytecodes` ve `canGetConstantPool` yeteneklerini gerektirir. SMAP'in
++         okuyamadığı bir iniş ya da 64 yinelemelik güvenlik sınırı, duruşu olduğu gibi bildirir.
+
+@ 0 11 0 0be8f2d19153ea95166f75d3692cac98
++         `Primitive(value)` çözülmüş bir `Jdwp.Value` tutar; `Str(id, text)` hemen alınan
++         bir dizeyi; `Arr(id, component, length, prefix)` bir dizinin kimliğini, öğe `Jdwp.Tag`'ini,
++         uzunluğunu ve hemen alınan ilk on öğesini; `Obj(id, cls)` başka herhangi bir nesneyi
++         `Halt#children`'ın açması için bir özet olarak — kimliği ve ad çözümlenmiş sınıfı —; ve
++         `Null` null referansı.
++     entry .inspectable   bir anlık görüntüyü gösterir: değişmez değerleri kendileri olarak, dizileri `⦋🅸₀1∣₁2∣…⦌＠id`, nesneleri `Cls＠id` olarak
++         Uzak bir kimlik, sınıf adı (ya da dizinin öğe harfi), ardından tam genişlikli bir `＠`
++         ve JDWP nesne tanımlayıcısı olarak gösterilir — Java'nın `Play@1a2b`'sine bir kimlik olarak
++         okunacak kadar yakın ve herhangi bir değişmez değer gösteriminden farklı. Given,
++         numaralandırmanın durum türleri üzerinde parametrelenmiştir, çünkü `Inspectable` değişmezdir.
++   entry .Provenance   bir değişkenin depolamasının bulunduğu yer; bir yazmanın ihtiyaç duyduğu kimliği taşır
+
+@ 0 15 0 07a52b862e14ff3f0c3a45196955828a
++         `VirtualMachine.IDSizes`: `field`, `method`, `objectId` (dizeleri, iş parçacıklarını,
++         iş parçacığı gruplarını, sınıf yükleyicileri, sınıf nesnelerini ve dizileri de boyutlandırır), `referenceType` ve
++         `frame`. Bir `Reader` ya da `Writer`, bağlantının müzakere ettiği boyutlarla oluşturulur
++         (`Connection#sizes`); `IdSizes.bootstrap` tamamen sekizlerden oluşur ve yalnızca sabit düzenli
++         IDSizes yanıtının kendisini çözmek ve tanımlayıcı taşımayan paketleri çerçevelemek için kullanılır.
++     entry #field   bir alan tanımlayıcısının genişliği
++     entry #method   bir metot tanımlayıcısının genişliği
++     entry #objectId   bir nesne tanımlayıcısının ve ona genişleyen her türün genişliği
++     entry #referenceType   bir referans türü tanımlayıcısının genişliği
++     entry #frame   bir çerçeve tanımlayıcısının genişliği
++     entry .bootstrap   tamamen sekizler: müzakereden önce, IDSizes yanıtı ve paket başlıkları için kullanılan boyutlar
++   entry .TypeTag   bir referans türünün sınıf (1), arayüz (2) ya da dizi (3) olup olmadığı
++     entry .apply   `TypeTag(byte)`: bir aktarım baytına karşılık gelen etiket; tanınmayan biri için `Class`
++     entry #id   aktarım baytı
++   entry .SuspendPolicy   bir olay tetiklendiğinde VM'nin ne kadarının askıya alınacağı: `None`, `EventThread` ya da `All`
+
+@ 0 7 0 0a64db754c16c940108d8bfd7eefa2b2
++         `None` (0) hiçbir şeyi askıya almaz, `EventThread` (1) yalnızca olayı tetikleyen iş parçacığını,
++         `All` (2) ise her iş parçacığını. JDWP bileşik başına bir kez askıya alır ve dağıtıcı
++         bileşiğin politikasına göre sürdürür; işleyici taşıyan bir kesme noktası `All`, bir adım ya da sınıf hazırlama
++         isteği `EventThread` kullanır.
++     entry .apply   `SuspendPolicy(byte)`: bir aktarım baytına karşılık gelen politika; tanınmayan biri için `None`
++     entry #id   aktarım baytı
++   entry .EventKind   bir isteğin isteyebileceği ve bir bileşiğin bildirebileceği olay türleri, JDWP numaralarıyla
+
+@ 0 9 0 062f39ba17c34632134ffb125d3fa76f
++         `MethodExit` (41), `VmStart` (90), `VmDeath` (99) ve burada adlandırılmamış her numara için
++         `Other(id)`. `Debug#clear`, iptal edilecek isteğin türünü alır.
++     entry .apply   `EventKind(int)`: bir aktarım numarasına karşılık gelen tür; tanınmayan biri için `Other(id)`
++     entry #id   aktarım numarası
++   entry .StepDepth   bir adımın yönü: `Into` (0), `Over` (1) ya da `Out` (2)
++     entry #id   aktarım numarası
++   entry .StepSize   bir adımın tanesi: tek bir bayt kodu komutu olan `Min` (0) ya da tek bir kaynak satırı olan `Line` (1)
++     entry #id   aktarım numarası
++   entry .Tag   aktarımdaki bir değerin çalışma zamanı türünü belirleyen etiket baytı
+
+@ 0 12 0 14c50cee66f6443118b77be2221f7032
++         `LoaderTag` (`l`) ve `ClassTag0` (`c`; `scala.reflect.ClassTag`'i gölgelememesi için böyle adlandırılmıştır).
++         Bir değer, bildirilmiş türünün etiketiyle — bir JVM imzasının ilk karakteri — istenir
++         ve yanıt kesin etiketi taşır.
++     entry .apply   `Tag(char)`: bir imza ya da aktarım karakterine karşılık gelen etiket; tanınmayan biri için `ObjectTag`
++     entry .isObject   bir etiketin aktarım yükünün inline bir ilkel değil, bir nesne tanımlayıcısı olup olmadığı
++     entry #id   aktarım karakteri
++   entry .Location   yürütülebilir bir konum: bir referans türü, metotlarından biri ve onun içindeki bir bayt kodu indeksi
++     entry #tag   türün sınıf, arayüz ya da dizi olup olmadığı
++     entry #cls   referans türü
++     entry #method   metot
++     entry #index   metot içindeki bayt kodu indeksi; bir satır tablosu onu bir kaynak satırına eşler
++   entry .Value   bir yuvadan, alandan ya da dizi öğesinden okunan veya ona yazılan etiketli bir değer
+
+@ 0 34 0 059917bf3f3248b117d80bb747469e37
++         `Count(count)` (1) isteği o kadar kez tetikler, sonra süresini doldurur; `ThreadOnly`
++         (3), `ClassOnly` (4), `ClassMatch(pattern)` (5) ve `ClassExclude(pattern)` (6)
++         iş parçacığına ya da sınıfa göre kısıtlar; kalıplar tam bir ad ya da tek bir `*` ile
++         sınırlanmış bir addır; `LocationOnly(location)` (7) bir kesme noktası yerleştirir; `ExceptionOnly(cls,
++         caught, uncaught)` (8) istisnaları seçer, boş referans herhangi bir sınıf anlamına gelir;
++         `FieldOnly(cls, field)` (9) izlenen bir alanı adlandırır; `Step(thread, size, depth)` (10)
++         bir adımı tanımlar; `SourceNameMatch(pattern)` (12) ise VM destekliyorsa sınıf hazırlama
++         olaylarını kaynak dosyasına göre kısıtlar. JDWP bir `Count`'u yalnızca kendisinden önceki
++         değiştiricileri geçen olaylara uygular; bu yüzden en sona konur.
++   entry .Version   VM'nin sürüm yanıtı: bir açıklama, JDWP ana ve alt sürümü ile VM'nin sürümü ve adı
++     entry #description   VM'nin kendi açıklama metni
++     entry #major   JDWP ana sürümü
++     entry #minor   JDWP alt sürümü
++     entry #vmVersion   VM'nin sürüm dizesi
++     entry #vmName   VM'nin adı
++   entry .ClassInfo   yüklü bir referans türü: etiketi, tanımlayıcısı, JNI imzası ve durumu
++     entry #tag   sınıf, arayüz ya da dizi
++     entry #cls   referans türü
++     entry #signature   JNI imzası, `Lcom/example/Main;`
++     entry #status   sınıfın durum bitleri: doğrulanmış, hazırlanmış, ilklendirilmiş, hata
++   entry .MethodInfo   bir referans türünün bir metodu: tanımlayıcısı, adı, JNI imzası ve değiştiricileri
++     entry #method   metot
++     entry #name   metodun adı; bir yapıcı için `<init>`
++     entry #signature   JNI imzası, `(I)Ljava/lang/String;`
++     entry #modifiers   erişim bayrakları; 0x40 biti bir köprüyü, 0x1000 sentetik bir metodu işaretler
++   entry .FieldInfo   bir referans türünün bir alanı: tanımlayıcısı, adı, JNI imzası ve değiştiricileri
++     entry #field   alan
++     entry #name   alanın adı
++     entry #signature   JNI imzası
++     entry #modifiers   erişim bayrakları; 0x8 biti statik bir alanı işaretler
++   entry .LineEntry   bir satır tablosu satırı: bir bayt kodu indeksi ve orada başlayan kaynak satırı
++     entry #index   bayt kodu indeksi
++     entry #line   kaynak satırı
++   entry .LineTable   bir metodun satır tablosu: ilk ve son bayt kodu indeksleri ve satırları
+
+@ 0 9 0 0ff5ec7cf5c9e3e813a7f9baf91040d2
++     entry #canWatchFieldModification   bir yazma üzerinde `Debug#watch`'un mümkün olup olmadığı
++     entry #canWatchFieldAccess   bir okuma üzerinde `Debug#watch`'un mümkün olup olmadığı
++     entry #canGetBytecodes   bir metodun bayt kodunun okunup okunamayacağı; adım süzgeci yönlendiricileri tanımak için bunu kullanır
++     entry #canGetSyntheticAttribute   VM'nin sentetik üyeleri bildirip bildirmediği
++     entry #canPopFrames   `Halt#pop`'un mümkün olup olmadığı
++     entry #canGetSourceDebugExtension   SMAP'lerin okunup okunamayacağı; inline farkındalıklı konumlar ve adımlar buna ihtiyaç duyar
++     entry #canUseSourceNameFilters   bir sınıf hazırlama isteğinin kaynak dosyasına göre daraltılıp daraltılamayacağı
++     entry #canGetConstantPool   bir sınıfın sabit havuzunun okunup okunamayacağı; adım süzgeci buna ihtiyaç duyar
++   entry .Reader   bir paket yükünü çözer: big-endian, tanımlayıcı okumaları müzakere edilen genişliklerde
+
+@ 0 4 0 16f175bf89fd015901135406d0c560df
++         Bir `Reader(data, sizes)`, somutlaştırılmış bir `Data` yükünü baştan dolaşır; her okuma
++         konumunu ilerletir; bu yüzden `Reader^` olarak tutulan ve aynı anda tek bir kod çözücü tarafından sırayla
++         kullanılan bir `caps.Mutable` sınıfıdır. `Connection#request` bir yanıtın yükü üzerinde bir tane
++         döndürür ve `Event.composite` bir bileşiği ondan çözer.
+
+@ 0 6 0 087371173748ecd709433b8b7a4b7e2b
++         status)` ve `Unknown(kind, request)`. Yalnızca bu hata ayıklayıcının istediği türler
++         tam olarak modellenmiştir: tanınmayan bir tür `Unknown` olarak çözülür ve bileşiği sonlandırır,
++         çünkü yük uzunluğu bilinmez ve akış paket içinde yeniden eşitlenemez
++         (sonraki paket, uzunlukla çerçevelendiği için etkilenmez). `request`, olaya neden olan
++         olay isteğinin kimliğidir; `VmStart` gibi otomatik bir olay için `0`.
++     entry .Composite   tek bir Composite komutu: bir askıya alma politikası ve taşıdığı olaylar
+
+@ 0 8 0 09875a7d934736441c110917d3792987
++         Bir `Connection`, bir oturumun ihtiyaç duyduğu pompalara sahiptir: tek bir yazıcı görevi giden
++         paketleri boşaltır, böylece yazmalar asla iç içe geçmez; bir okuyucu görevi uzunlukla çerçevelenmiş paketleri yeniden birleştirir
++         ve her yanıtın sonuçlandırdığı promise'i yerine getirir ya da her bileşiği kuyruğa alır; bir dağıtıcı görevi de
++         kayıtlı işleyicileri çalıştırır — asla okuyucu değil; böylece bir işleyicinin kendi komutu, yanıtını iletmesi
++         gereken görevi beklemez. Komut gönderen bir işleyici, beklerken bileşik kuyruğunu
++         yeniden girişli olarak pompalar, çünkü çağrılan bir metot, çağrıyı yürüten iş parçacığının ta kendisini
++         askıya alan bir olay (bağlama sırasında bir sınıf hazırlama) tetikleyebilir ve onu
++         yalnızca dağıtıcı halledebilir.
+
+@ 0 6 0 0ddd119c48ea39040506d16b1825d55f
++         Bir `SharedCapability`'dir; üç görevi ve oturumun iş parçacığı tarafından aynı anda sürülür
++         ve durumunun her parçası eşzamanlanmıştır. `Debug` bir tanesini sarar; oturumun sunmadığı
++         komutlar için ona doğrudan ulaşılır; `Evaluator`'ın hata ayıklanan programda bir dizi ayırmak,
++         bir dize tekilleştirmek ve `defineClass` çağırmak için yaptığı gibi. Komut metotları
++         belirtimdekilere göre adlandırılmış, komut kümesine göre gruplanmıştır ve her biri, bir yanıtın hata kodunun
++         bildirildiği bir `Tactic[Debugger.Error]` alır.
+
+@ 0 78 0 1dbf90eb5aa0c7ed0665faa33dcf432d
++     entry #sizes   oturumun başında müzakere edilen tanımlayıcı genişlikleri
++     entry #request   bir komutu çerçeveler ve gönderir; yanıtın yükü üzerinde bir okuyucu döndürür
++         `request(set, command)(write)`, `write`'a bir `Writer` ödünç verir, paketi gönderir,
++         yanıtı bekler ve yükünün başına konumlanmış bir `Reader^` döndürür. Başarısız bir yanıt,
++         VM'nin nedeni ve `command (set, command)` ayrıntısıyla bir `Debugger.Error` bildirir ve
++         kod çözme çökmek yerine gerilesin diye boş bir okuyucu döndürülür.
++     entry #version   `VirtualMachine.Version` (1, 1): VM'nin sürümü
++     entry #allClasses   `VirtualMachine.AllClasses` (1, 3): her yüklü referans türü
++         Bütün VM'yi numaralandırır; bu yüzden bir iş parçacığı bir sınıf yükleme kilidini tutarak askıdayken
++         (bir `ClassPrepare` olayında) çağrılmamalıdır: `Connection#classesBySignature` kullanılmalıdır.
++     entry #classesBySignature   `VirtualMachine.ClassesBySignature` (1, 2): tam olarak tek bir JNI imzasına sahip yüklü sınıflar
++         Tanımlayan yükleyici başına bir tane. `Connection#allClasses`'ın aksine bir `ClassPrepare` olayında güvenlidir.
++     entry #allThreads   `VirtualMachine.AllThreads` (1, 4): her iş parçacığı
++     entry #suspendAll   `VirtualMachine.Suspend` (1, 8): her iş parçacığını askıya alır
++     entry #resumeAll   `VirtualMachine.Resume` (1, 9): her iş parçacığını sürdürür
++     entry #dispose   `VirtualMachine.Dispose` (1, 6): her isteği temizleyerek hata ayıklama oturumunu sonlandırır
++     entry #createString   `VirtualMachine.CreateString` (1, 11): bir çağrı için hata ayıklanan programda bir dize tekilleştirir
++     entry #capabilitiesNew   `VirtualMachine.CapabilitiesNew` (1, 17): `Capabilities`'te adlandırılan bayraklar
++     entry #signature   `ReferenceType.Signature` (2, 1): bir türün JNI imzası
++     entry #sourceFile   `ReferenceType.SourceFile` (2, 7): bir türün derlendiği kaynak dosyası, temel adıyla
++     entry #classLoader   `ReferenceType.ClassLoader` (2, 2): bir türü tanımlayan yükleyici ya da bir bootstrap sınıfı için null referans
++     entry #smap   bir sınıfın ayrıştırılmış SMAP'i, oturum boyunca önbelleğe alınır; yoksa `Unset`
++         `Connection#sourceDebugExtension`'dan digression ile ayrıştırılır; yokluk da önbelleğe alınır; böylece
++         hata ayıklama uzantısı olmayan bir sınıf (ya da `canGetSourceDebugExtension` olmayan bir VM) toplamda
++         yalnızca bir gidiş dönüşe mal olur. Konumları ve adımları inline farkındalıklı yapan budur.
++     entry #sourceDebugExtension   `ReferenceType.SourceDebugExtension` (2, 12): ham SMAP metni
++     entry #methods   `ReferenceType.Methods` (2, 5): bir türün metotları
++     entry #fields   `ReferenceType.Fields` (2, 4): bir türün kendi alanları, kalıtılanlar hariç
++     entry #constantPool   `ReferenceType.ConstantPool` (2, 18): bir sınıfın metot referanslarının taşıdığı adlar, önbelleğe alınmış
++         Kütüphanenin kendi ayrıştırılmış havuzunu döndürür; adım süzgeci, bir yönlendiriciyi çağrılanın
++         adıyla tanımak için ona başvurur; havuz paket içi özeldir, bu yüzden kütüphane dışındaki bir çağıran
++         onu yalnızca aktarabilir. `canGetConstantPool` gerektirir; o olmadan havuz boştur.
++     entry #bytecodes   `Method.Bytecodes` (6, 3): bir metodun bayt kodu, ilk işlem kodunda konumlanmış bir okuyucu olarak
++         `canGetBytecodes` gerektirir.
++     entry #superclass   `ClassType.Superclass` (3, 1): doğrudan üst sınıf ya da `Object` için boş referans
++         Onu izlemek, `Connection#fields`'ın atladığı kalıtılan alanlara ulaştırır; `Halt#exceptionInfo`
++         `Throwable`'ın `detailMessage`'ını bulmak için onu izler.
++     entry #invokeStatic   `ClassType.InvokeMethod` (3, 3): askıdaki bir iş parçacığında statik bir metot çağırır
++         Tek iş parçacıklı: diğer her iş parçacığı süre boyunca askıda kalır; bu yüzden başka bir iş parçacığına
++         ihtiyaç duyan bir metot kilitlenir. Sonucu ve varsa istisnasıyla birlikte `Invocation`'ı
++         döndürür.
++     entry #newInstance   `ClassType.NewInstance` (3, 4): askıdaki bir iş parçacığında bir nesne oluşturur
++     entry #newArray   `ArrayType.NewInstance` (4, 1): hata ayıklanan programda verilen uzunlukta bir dizi ayırır
++     entry #lineTable   `Method.LineTable` (6, 1): bir metodun bayt kodundan satıra eşlemesi
++     entry #variableTable   `Method.VariableTable` (6, 2): bir metodun yerel değişken tablosu ya da hata ayıklama bilgisi yoksa `Unset`
++         Yerel değişken hata ayıklama bilgisi olmadan derlenmiş bir sınıf, VM'nin
++         `AbsentInformation` (101) yanıtı vermesine yol açar; bu bildirilmez, `Unset` olarak çözülür, çünkü çağıranlar
++         yakalanan durum ve alan durumuna geriler.
++     entry #referenceType   `ObjectReference.ReferenceType` (9, 1): bir nesnenin çalışma zamanı türü, etiketiyle birlikte
++     entry #fieldValues   `ObjectReference.GetValues` (9, 2): bir nesnenin alanlarının değerleri
++     entry #setFieldValues   `ObjectReference.SetValues` (9, 3): bir nesnenin alanlarını etiketsiz yazar
++     entry #invokeMethod   `ObjectReference.InvokeMethod` (9, 6): askıdaki bir iş parçacığında bir örnek metodu çağırır
++         `Connection#invokeStatic` gibi tek iş parçacıklıdır. JDWP çağrısı erişim denetimini yok sayar;
++         `Evaluator` bir sınıf yükleyicinin protected `defineClass`'ını bu şekilde çağırır.
++     entry #reflectedType   `ClassObjectReference.ReflectedType` (17, 1): bir `java.lang.Class` nesnesinin temsil ettiği referans türü
++     entry #stringValue   `StringReference.Value` (10, 1): bir dize nesnesinin metni
++     entry #threadName   `ThreadReference.Name` (11, 1): bir iş parçacığının adı
++     entry #suspendThread   `ThreadReference.Suspend` (11, 2): tek bir iş parçacığını askıya alır
++     entry #resumeThread   `ThreadReference.Resume` (11, 3): tek bir iş parçacığını sürdürür
++     entry #threadStatus   `ThreadReference.Status` (11, 4): bir iş parçacığının çalışma ve askı durumu
++     entry #frameCount   `ThreadReference.FrameCount` (11, 7): askıdaki bir iş parçacığının yığın derinliği
++     entry #frames   `ThreadReference.Frames` (11, 6): askıdaki bir iş parçacığının çerçevelerinden bir aralık, konumlarıyla birlikte
++     entry #arrayLength   `ArrayReference.Length` (13, 1): bir dizinin uzunluğu
++     entry #arrayValues   `ArrayReference.GetValues` (13, 2): bir dizinin öğelerinden bir aralık
++     entry #setArrayValues   `ArrayReference.SetValues` (13, 3): bir dizinin öğelerinden bir aralığı etiketsiz yazar
++     entry #eventRequestSet   `EventRequest.Set` (15, 1): bir olay isteği kurar ve kimliğini döndürür
++         `EventKind`'ı, `SuspendPolicy`'yi ve `Modifier`'ları alır; kimlik,
++         `Connection#eventRequestClear` ile `Debug#clear`'ın aldığı şeydir.
++     entry #eventRequestClear   `EventRequest.Clear` (15, 2): bir olay isteğini türü ve kimliğiyle iptal eder
++     entry #slotValues   `StackFrame.GetValues` (16, 1): bir çerçevenin yuvalarının değerleri; her biri kendi türünün etiketiyle istenir
++     entry #setSlotValues   `StackFrame.SetValues` (16, 2): bir çerçevenin yuvalarını yazar
++     entry #thisObject   `StackFrame.ThisObject` (16, 3): bir çerçevenin `this`'i; statik ya da native bir çerçevede null nesne
++     entry #popFrames   `StackFrame.PopFrames` (16, 4): belirli bir çerçeve dahil ona kadar olan çerçeveleri atar; böylece sürdürme çağrıyı yeniden yürütür
++         `canPopFrames` ve bir olay tarafından askıya alınmış bir iş parçacığı gerektirir.
++     entry .Reply   bir komutun sonucu: yükle birlikte `Ok(data)` ya da VM'nin hata koduyla `Failed(code)`
++         Bir `Either` yerine özel bir tür; böylece yanıt kanalı `Nothing` türünde bir yük
++         taşımaz. `Failed(-1)` kopmuş bir bağlantıdır.
++     entry .Slot   bağlantının kayıt defterinde bir kesme noktası işleyicisini `Halt => Unit` olarak tutar
+
+@ 0 4 0 1e00dca47e08b9180476ef309c64cd04
++       Her metot herhangi bir başarısızlıkta boş bir sonuca geriler — sınıf yolunda olmayan bir sınıf,
++       derleyicinin okuyamadığı TASTy — çünkü bir hata ayıklayıcı türleri fırsat buldukça okur ve
++       çerçeveyi asla başarısız kılmamalıdır. `proscenium.Int` olarak yazdırılan türler, sentetik
++       değerlendirme sınıfının altında derlendiği düz adlara normalleştirilir.

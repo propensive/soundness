@@ -1,0 +1,138 @@
+jiku 2 language
+
+@ 0 9 0 190c58db49b8546101908211b33031ca
++       `Long`, `S64` ve `U64` için genişletme yoktur, çünkü dönüşüm kesin olmazdı; bunlardan
++       birinin değeri açıkça dönüştürülür. Bir `F64` üzerindeki genişletme metotları şunlardır:
++       `double`, `**` (kuvvet, genişleyen her işlenenle), `mantissa` (bir `B64` olarak
++       düşük 52 bit), `exponent` (bir `B16` olarak), `abs`, `sqrt`, `cbrt`, `ceiling`, `floor`,
++       `increment` ve `successor` (bir üstteki gösterilebilir değer), `decrement` ve
++       `predecessor`, `round` (bir `Long`'a), `scalb`, `signum`, `ulp`, `bits` ve `rawBits`
++       (IEEE örüntüsü, `NaN` kanonikleştirilmiş ve kanonikleştirilmemiş hâliyle) ve `finite`,
++       `infinite` ve `nan` sınamaları. `sin`, `cos`, `exp`,
++       `ln` gibi trigonometrik ve logaritmik fonksiyonlar `F64` üzerinde sıradan fonksiyonlardır.
+
+@ 0 45 0 1b7088b3c28470470453eb47664702ed
++         `Decimal` opak türünün companion nesnesi; onunla birlikte `hypotenuse`
++         paketine dışa aktarılır.
++     entry .Zero   sıfırın tek gösterimi
++     entry .Rounding   bir bölümün ölçeğine nasıl yuvarlandığı: `Up`, `Down`, `Ceiling`, `Floor`, `HalfUp`, `HalfDown` ya da `HalfEven`
++         `Up` sıfırdan uzağa, `Down` ise sıfıra doğru yuvarlar; `Ceiling` artı sonsuza,
++         `Floor` eksi sonsuza doğru; üç `Half` kipi en yakına yuvarlar ve tam ortadaki
++         durumu sırasıyla sıfırdan uzağa, sıfıra doğru ya da çift komşuya çözer. Her biri aynı adlı
++         `java.math.RoundingMode` ile uyuşur.
++     entry .apply   bir `Int`'ten, bir `Long`'dan, ölçeklenmemiş bir `Long` ve bir ölçekten ya da bir `Double`'dan bir `Decimal`
++         `Decimal(unscaled, scale)`, `unscaled × 10⁻ˢᶜᵃˡᵉ` değeridir; bu yüzden `Decimal(-1234567, 4)`
++         `-123.4567`, `Decimal(42, -3)` ise `42000`'dir. `Decimal(double)`, sonlu bir
++         `Double`'ı en kısa gidiş-dönüş ondalık gösterimi aracılığıyla dönüştürür; bu yüzden `Decimal(0.1)`,
++         `java.math.BigDecimal`'ın `Double` kurucusunun verdiği 55 basamaklı ikili açılım değil,
++         tam olarak `0.1`'dir; `NaN` ya da bir sonsuz için `Decimal.Error` hatasını bildirir.
++     entry .parse   `-12.34e+2` gibi bir metinden bir `Decimal` ya da `Decimal.Error`
++         Dilbilgisi şöyledir: isteğe bağlı bir işaret, isteğe bağlı bir noktayla basamaklar (noktanın en az bir
++         yanında basamak olmalı) ve kendi işaretiyle isteğe bağlı bir üs. Bunun dışındaki her şey — `1.2.3`,
++         boş bir dize, tek başına bir üs — `Decimal.Error` hatasını bildirir.
++     entry .comparison   işaretli üç yönlü karşılaştırma: `-1`, `0` ya da `1`
++         Önce işarete, ardından noktadan önceki basamak sayısına göre karar verir ve
++         büyüklükleri yalnızca bunlar uyuştuğunda hizalar; böylece aşırı ölçek farkları asla
++         açılmaz.
++     entry .orderable   ondalıklar üzerinde `Decimal.comparison` ile `<`, `<=`, `>`, `>=`, `min` ve `max`
++     entry .fromDigits   `genericNumberLiterals` altında sayısal bir sabitten bir `Decimal`
++         `val price: Decimal = 12.99`. Sabit basamakları derleyici tarafından doğrulanır; bu yüzden ayrıştırma
++         onlar için başarısız olamaz.
++     entry .negation   işareti çevrilmiş değer; sıfır değişmez
++     entry .sum   iki ondalığın büyük ölçeğe hizalanmış kesin toplamı
++     entry .product   iki ondalığın, ölçekleri toplanmış kesin çarpımı
++     entry .addable   `Decimal + Decimal`, kesin olarak
++     entry .subtractable   `Decimal - Decimal`, kesin olarak
++     entry .multiplicable   `Decimal * Decimal`, kesin olarak
++     entry .negatable   bir `Decimal` üzerinde önek `-`
++     entry .textualizable   bir ondalığı, `.text`'in yaptığı gibi düz gösterimle gösterir
++     entry .signum   `Decimal` üzerinde bir genişletme: `-1`, `0` ya da `1`
++     entry .scale   `Decimal` üzerinde bir genişletme: büyüklüğün bölündüğü on kuvveti
++         Sonunda sıfırlar olan bir değer için negatiftir, çünkü kanonik biçim onları katar:
++         `Decimal(42000).scale`, `-3`'tür.
++     entry .abs   `Decimal` üzerinde bir genişletme: mutlak değer
++     entry .divide   `Decimal` üzerinde bir genişletme: belirtilen ölçek ve yuvarlamayla bölüm
++         `left.divide(right, scale, rounding)`, bölümü `scale` ondalık basamağa kadar hesaplar
++         ve kalanı `Rounding`'in söylediği gibi yuvarlar; 10⁹ tabanında Knuth'un D algoritmasını kullanır.
++         Bölen sıfır olduğunda bir `Tactic[Arithmetic.Error]` aracılığıyla `Arithmetic.Error` (nedeni `DivisionByZero`)
++         hatasını bildirir. Sonuç kanoniktir; bu yüzden
++         `scale`'den daha az basamak gerektiren bir bölümün daha az basamağı olur.
+
+@ 0 7 0 06c1b80698c11ba5042b63ad8bde4bdf
++       Bir `Q64`, tek bir makine sözcüğüne paketlenmiş rasyonel bir sayıdır; bu yüzden onlardan oluşan
++       bir koleksiyon ilkel bir `long[]`'dur ve aritmetikleri hiçbir şey ayırmaz. Büyüklük,
++       değerin Elias-gamma ile kodlanmış sürekli kesridir; bu da her rasyonele tam olarak
++       tek bir kodlama verir, üstelik zaten en sade hâliyle: bit eşitliği değer eşitliğidir ve hiçbir yerde gcd
++       normalleştirmesi yoktur. İşaret en üst bittir ve işaret biti kurulu, büyüklüğü tamamen sıfır olan değer
++       `NaR`'dır, "rasyonel değil"; sıfıra bölmenin sonucudur, aritmetik boyunca
++       yayılır ve `Double.NaN` gibi sırasız olarak karşılaştırılır.
+
+@ 0 21 0 07bbbfa527d9e8ee0028a0640c49efa4
++     entry .underlying   bir `Q64`'ün altında bir `Long` olduğunun kanıtı
++     entry .canEqual   bir `Q64`, `==` ile yalnızca başka bir `Q64` ile karşılaştırılabilir
++     entry .classTag   bir `Array[Q64]`'ü ilkel bir `long[]` yapan bir `ClassTag`
++     entry .apply   bir `Int`'ten ya da `Long`'dan, bir pay ve paydadan ya da bir `Double`'dan bir `Q64`
++         `Q64(numerator, denominator)` en sade hâline indirger ve negatif bir işareti
++         paya taşır; sıfır bir payda `Nar` verir ve bütçeyi aşan bir değer en iyi
++         yaklaşımına yuvarlanır. `Q64(double)`, sonlu bir `Double`'ın gösterilebilir en iyi yaklaşımıdır
++         (`Q64(0.375)` tam olarak `3/8`'dir); `NaN` ya da bir sonsuz için ise `Nar`'dır.
++     entry .parse   `7`, `-5/3` ya da `NaR`'dan bir `Q64` ya da `Rational.Error`
++     entry .comparison   işaretli üç yönlü karşılaştırma; `NaR` her şeyin altında
++         İlişkisel operatörlerin kendileri `NaR`'ı sırasız kabul eder; bu ise bir sıralamanın
++         gerektirdiği tam sıralamadır.
++     entry .orderable   rasyoneller üzerinde `<`, `<=`, `>`, `>=`, `min` ve `max`; `NaR` ile her karşılaştırma yanlıştır
++     entry .fromDigits   `genericNumberLiterals` altında bir tamsayı ya da ondalık sabitten bir `Q64`
++         `val ratio: Q64 = 0.35` tam olarak `7/20`'dir; ondalık bir sabit, kesir yüke sığdığı
++         her durumda kesin olarak dönüştürülür.
++     entry .textualizable   bir rasyoneli `7`, `-5/3` ya da `NaR` olarak gösterir
++     entry .addable   `Q64 + Q64`, kesin olarak ya da sığan en iyi yaklaşıma
++         Inline'dır ve inline bir `add`'e sahiptir; böylece türün kendisinde bir kullanım `Long`
++         aritmetiğini örnek çağrısı ve kutulama olmadan yapar; `[self <: Q64]` olarak türlendirilmiştir; böylece
++         istatistiksel indirgemelerin oluşturduğu gibi skolemleştirilmiş bir eleman türü de onu bulur.
+
+@ 0 27 0 0d5987e8ba5528371cb5581e99a5fbde
++   entry .adopt   yeni oluşturulmuş bir `Array[Double]`'ı bir `Bcd` olarak sarar ve dizinin yeteneğini bir kez boşaltır
++   entry .NibblesPerDouble   on altı: bir veri sözcüğünün tuttuğu yarım bayt sayısı
++   entry .MaxBcdLongNibbles   on dört: tek-`Long` paketlemesinin tutabildiği en çok yarım bayt sayısı
++   entry .packBcdLong   biriktirilmiş bir `content`'i, yarım bayt sayısını ve bir işareti tek-`Long` biçimine paketler
++       63. bit işaret, 56–62. bitler sayı, 0–55. bitler ise yarım baytlardır; en yenisi en düşük
++       dört bittedir. Çağıran, sayının en çok `MaxBcdLongNibbles` olduğunu denetler; `0L`,
++       başlatılmamış bir yuva için ayrılmıştır, çünkü geçerli bir değerin en az bir yarım baytı vardır.
++   entry .bcdLongNibbleCount   tek-`Long` bir değerin yarım bayt sayısı
++   entry .bcdLongNegative   tek-`Long` bir değerin işareti
++   entry .bcdLongText   tek-`Long` bir değerin kanonik JSON sayı metni
++   entry .bcdLongToDouble   tek-`Long` bir değer, metni yoluyla bir `Double` olarak
++   entry .MaxBcdIntNibbles   yedi: tek-`Int` paketlemesinin tutabildiği en çok yarım bayt sayısı
++   entry .packBcdInt   biriktirilmiş bir `content`'i, yarım bayt sayısını ve bir işareti tek-`Int` biçimine paketler
++       31. bit işaret, 28–30. bitler sayı, 0–27. bitler ise yarım baytlardır.
++   entry .bcdIntNibbleCount   tek-`Int` bir değerin yarım bayt sayısı
++   entry .bcdIntNegative   tek-`Int` bir değerin işareti
++   entry .bcdIntText   tek-`Int` bir değerin kanonik JSON sayı metni
++   entry .bcdIntToDouble   tek-`Int` bir değer, metni yoluyla bir `Double` olarak
++   entry .repackBcdIntAsLong   tek-`Int` biçiminin tek-`Long` biçimi olarak yeniden kodlanmışı
++   entry .packBcdIntFromLong   tek-`Long` biçiminin, en çok yedi yarım baytlık bir değer için tek-`Int` biçimi olarak yeniden kodlanmışı
++   entry .fromContent15   doğrudan bir ayrıştırıcının `Long` biriktiricisinden, tam on beş yarım baytlık bir `Bcd`
++   entry .apply   `Bcd(bigDecimal)`: bir `BigDecimal`'ın düz dizesinin basamakları
++   entry .fromString   pozitif büyüklüklü bir sayı dizesinden ve bir işaret bayrağından bir `Bcd`
++       Metin basamaklar, bir `.` ve isteğe bağlı işaretli bir `e`/`E` üssü içerebilir;
++       çağıran baştaki `-`'yi çıkarır ve onu `negative` olarak geçirir. Baştaki bir `0.`,
++       ayrıştırıcının yaptığı gibi sıfırsız saklanır.
++   entry .Builder   ayrıştırıcının okuduğu gibi bir `Bcd`'yi her seferinde bir yarım bayt olmak üzere kurar
+
+@ 0 6 0 072c6567faa34d14032052ec1842fc6a
++ entry .bits   bir ilkel değerin bit örüntüsü, genişliğine uygun `B8`, `B16`, `B32` ya da `B64` olarak
++     `(0xf0: Byte).bits` bir `B8`, `0xf0.bits` bir `B32`, `0xf0L.bits` bir `B64`'tür ve bedelsizdir;
++     tersi `Short(bits)`, `Int(bits)` ve `Long(bits)`'tir. Bir `Float` ve bir `Double` için
++     IEEE örüntüsüdür (`floatToIntBits`, `doubleToLongBits`; `NaN` kanonikleştirilmiş olarak);
++     `Double`'ınki bir `B64` olarak. `U*` ve `S*` türlerinin her birinin örüntülerini veren bir `bits`'i vardır;
++     `F64` ve `F32`'ninkiler ise IEEE örüntüsünü verir.
+
+@ 0 3 0 1a861bf50d3b14db0b476e463aa7121e
++ entry .rawBits   bir `Float` ya da `Double`'ın IEEE örüntüsü; `NaN` yükleri korunmuş olarak
++     Genişletmeler olarak `floatToRawIntBits` ve `doubleToRawLongBits`; `bits` ise her `NaN`'ı
++     tek bir örüntüye kanonikleştirir. `F32` ve `F64` üzerinde de bulunur.
+
+@ 0 3 0 02525b8080706e560d72c4aad7028423
++   entry #base   aralığın merkezi
++   entry #tolerance   aralığın yarı genişliği
++   entry #covers   bir değerin, sınırlar dahil, aralığın içinde olup olmadığı

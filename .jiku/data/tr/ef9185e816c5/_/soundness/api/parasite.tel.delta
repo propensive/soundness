@@ -1,0 +1,159 @@
+jiku 2 language
+
+@ 0 11 0 0531e22a1a8f62b40ecb8fbbcabd992b
++     İki seçim, bir given'ı adıyla içe aktararak yapılır ve `import soundness.*` ikisini de
++     sizin yerinize yapmaz, çünkü `import pkg.*` hiçbir zaman given'ları içe aktarmaz. **İş parçacığı modeli**,
++     `threads` nesnesinden bir `Threading`'dir: `virtualThreads` her görevi bir JVM sanal iş
++     parçacığında, `platformThreads` bir platform iş parçacığında, `adaptiveThreads` JVM'de hangisi
++     varsa onda, `pooledThreads` ince taneli yayılım için yeniden kullanılabilir taşıyıcı iş parçacıklarında ve
++     `javascriptThreads` olay döngüsü için tek bir lif üzerinde hevesle çalıştırır. `probates` paketinden
++     gelen **veraset**, ebeveyninin gövdesi tamamlandığında hâlâ çalışan bir çocuğun akıbetine
++     karar verir: `awaitProbate` onu bekler, `cancelProbate` onu iptal eder ve `panicProbate`
++     panikler. Her askıya alma ayrıca kapsamda
++     bir `Tactic[Async.Error]` gerektirir; bunu `strategies.throwUnsafely` ya da bir `safely` bloğu
++     sağlar.
+
+@ 0 8 0 0f41ee03345c69c70040603dcff55199
++     **İptal** iş birliğine dayalıdır. `task.cancel()` bir görevi *duraksadığı* yerde —
++     bir `snooze`, bir `await`, bir `attend` — keser ve *yol verdiği* yerde durdurur: başka türlü
++     duraksamayan bir gövdedeki bir `relent()` çağrısı. `sleep` kesilemeyen duraksamadır; ne olursa
++     olsun tüm süre sınırını bekler; iptal edilen görev ardından bir sonraki
++     `snooze` ya da `relent()` noktasında durur. Yalnızca gövdesinin böyle bir noktaya ulaştığı bilinen bir
++     görevin `cancel`'ı vardır: `async`, gövdesi bir `Relenting[result]` olduğunda — `relent()`, `relent(value)`
++     ya da bir `snooze` ile biten bir gövde — bir `Task[result] & Cancellable`, aksi hâlde
++     düz bir `Task[result]` verir.
+
+@ 0 3 0 1bd9cdea74bffc6104f2916fa1f6b99d
++       Blok bittiğinde, ister dönerek ister fırlatarak, kapsamdaki `Probate` doğrudan onun altında
++       başlatılmış ve hâlâ çalışan her görevi sonuçlandırır ve bu türden her daemon
++       iptal edilir: hiçbir görev bloktan uzun yaşamaz.
+
+@ 0 4 0 13a304f11e77a44317e11dcdbd933d05
++       Bir `Threading` (`threads`'ten adıyla içe aktarılır), bir `Probate` (`probates`'ten)
++       ve bir `Codepoint` gerektirir; sonucu bir `Tactic[Async.Error] ?=> result` olduğundan,
++       çağrıldığı yerde kapsamda bir `Tactic[Async.Error]` bulunmalıdır; bunu
++       `strategies.throwUnsafely` ya da bir `safely` bloğu sağlar.
+
+@ 0 4 0 161802d8d46b836a04c0056fd43db0e3
++       Tanıtıcının türü gövdeninkini izler. Bir `Relenting[result]` olan bir gövde — son
++       ifadesi `relent(value)`, `relent()` ya da bir `snooze` olan — bir
++       `Task[result] & Cancellable` verir. Başka her gövde, gövdenin kendi türünde, `cancel`'ı
++       olmayan bir `Task` verir. Seçimi gövdenin türünün `Spawnable` örneği yapar.
+
+@ 0 3 0 1d20b9432b3987de01ed50ec1aaa13db
++     Sonucu bir `Relenting[Unit]`'tir; bu aynı zamanda bir `Unit`'tir. `relent(value)` aynı şeyi
++     yapar ve ardından `value`'yu bir `Relenting` olarak verir. Gövdesi bunlardan biriyle biten bir görev
++     `Cancellable`'dır.
+
+% 0 1 0 0274b1109e1e706f1ab22509bdb243e3
+
+% 0 1 0 10a6454bce7daecd0360304f519f5116
+
+@ 0 3 0 0ae91147ad5b55b41971697b3c4733fd
++         relent(total)
++
++       task.cancel()   // derlenir, çünkü gövde `relent(total)` ile biter
+
+% 1 1 0 039c9989a016fb8415faf7cac209c85f
+
+% 1 1 0 17d99950e1ff6c89124976139c2413a0
+
+@ 0 9 0 12f0174ff6c9efc50b19e172615bb126
++ entry .Cancellable   işin iptal edilebileceği bir tanıtıcı: `task.cancel()`
++     Bir `Task` ancak gövdesi bir `Relenting` ise böyledir; bu yüzden `async(relent(6*7))` bir
++     `Task[Int] & Cancellable`, `async(6*7)` ise üzerinde `cancel`'ın derlenmediği bir `Task[Int]`'tir.
++     `map`, `bind`, `sequence`, `Promise#task` ve `Task.sleep` iptal edilebilir görevler verir,
++     çünkü her biri bir iptal noktasında bekler.
++   entry #cancel   görevi iptal eder: duraksadığı yerde keser, yol verdiği yerde durdurur
++       Bitmiş bir görev etkilenmez. Çağrı görevin lifinin bitmesini bekler; böylece
++       dönüşte gövdeden hiçbir şey çalışmaya devam etmez; görevin `await`'i ardından
++       `Async.Error(Cancelled)` bildirir.
+
+@ 0 6 0 1acd458adefabc931fa52b0759f4eadd
++ entry .Relenting   bir iptal noktasından geçmiş bir değer
++     Bir opak tür, `Relenting[+result] <: result`. `parasite` dışındaki hiçbir şey düz bir değerden
++     onu oluşturamaz: kaynakları, bir `Relenting[Unit]` veren `relent()` ve `snooze` ile
++     argümanının bir `Relenting`'ini veren `relent(value)`'dur.
++     Bu türde bir görev gövdesi `Cancellable` bir görev oluşturur; böylece bir görevi iptal etmek isteyen,
++     onun gövdesinin nerede duracağına karar vermek zorundadır.
+
+@ 0 4 0 168c0e02ade969250f3d0c52ebd4223f
++     Kanıtladığı şey azdır: bir saat boyunca dönen ve ardından bir kez yol veren bir gövde de bir
++     `Relenting`'dir. Uzun süre çalışan bir gövdenin döngüsü içinde yine de bir `relent()` gerekir. Bir
++     `Relenting[result]` bir `result`'tır; bu yüzden `snooze` ve `relent()`, bir `Unit` istenen
++     her yerde kullanılabilir kalır.
+
+@ 0 4 0 1001253e12c478ba1bb6a5be3ca9e584
++ entry .Spawnable   bir görev tanıtıcısının türünü gövdesininkinden belirler: `body is Spawnable`
++     `async`, `task` ve `transfer`, gövdelerinin türü için bir tane alır. Bir
++     `Relenting[result]` için `Result = result` ve `Mark = Cancellable`'dır; başka herhangi bir
++     türde `Result` o türdür ve `Mark = Any`'dir. Tanıtıcı, bir
+
+% 0 1 0 1d627bc247e069ea059891663c606ba6
+
+@ 0 1 0 1afea9cf6587ce0e1b569a83035afb87
++ entry .Task   başlatılmış bir hesaplamanın tanıtıcısı: sonucu için beklenir
+
+@ 0 7 0 1007a0aa9615455b161b23c0a1b8e161
++       Bir `Task[result]`, `async` ve `task`'ın döndürdüğü şeydir: kapsamdaki monitör altında,
++       gövdesini denetleyicinin bir lifinde çalıştıran bir `Worker`. `Error` tür üyesi,
++       gövdenin bildirebileceği hataların `emits` takma adıyla inceltilmiş birleşimini taşır; böylece
++       `async(abort(CueError(1)))` bir `Task[Nothing] emits (CueError | Async.Error)`'dır ve
++       `await`, bildirilen bir hatayı çağıranın `Tactic[Error | Async.Error]`'ı aracılığıyla, türü
++       korunmuş olarak iletir. `Async.Error` her zaman olasıdır — iptal, zaman aşımı — bu yüzden
++       `await` noktasında eklenir.
+
+@ 0 6 0 0f36ff3783916bae1f5e6cbaa9384dca
++   entry .race   bir görev koleksiyonunun ilk sonucu; diğerleri iptal edilir
++       Görevlerden oluşan bir `List`, `Sequence`, `Chain` ya da `Set` üzerinde ve bir
++       `Iterable[Task[result]]` üzerinde bir genişletme: `tasks.race()`, her görevin sonucunu sunduğu
++       bir sözü bekler, ilk sunulanı döndürür ve diğer sonuçlar istenmediği için bir `finally` içinde
++       her görevi iptal eder. Zaten tamamlanmış bir görev hemen kazanır. Bir
++       `Monitor`, bir `Probate.Shared` ve bir `Tactic[Async.Error]` gerektirir.
+
+@ 0 10 0 125e735c6f3ca51907cbc083bb1565a4
++   entry #Error   gövdenin bildirebileceği, `await` noktasında iletilen hatalar; en geniş hâliyle `Hazard`
++   entry #ready   görevin tamamlanıp tamamlanmadığı, başarısız olup olmadığı ya da iptal edilip edilmediği
++   entry #attend   görevin sonuçlanmasını bekler; sonuç da hata da vermez
++   entry #await   sonucu bekler; bildirilen bir hatayı çağıranın taktiği aracılığıyla iletir
++       `task.await()` sınırsız bekler; `task.await(duration)`, süre sınırı dolduğunda görev sonuçlanmamışsa
++       `Async.Error(Timeout)` bildirir ve o noktada görevi iptal etmeden
++       bırakır. İkisi de bir `Monitor` ve bir
++       `Tactic[Error | Async.Error]` gerektirir: gövdenin bildirdiği bir hata, gövdenin
++       `Error` türüyle gelir; iptal ise `Async.Error(Cancelled)` olarak. Bir görev istendiği kadar
++       beklenebilir; sonraki birleştirmeler iletilen değeri doğrudan döndürür.
+
+@ 0 5 0 0e74d1a1146ac5b10b5db91346e010ff
++         Her `await`, `fulfill` ve `supervise`'ın gerektirdiği `Tactic[Async.Error]` aracılığıyla bildirilir.
++         `#reason`'ı hangisi olduğunu söyler: iptal edilmiş bir görevi ya da sözü beklemekten veya
++         iptal edilmiş bir sözü yerine getirmekten `Cancelled`; gövde bitmeden `Worker#result`'tan
++         `Incomplete`; bir sözü iki kez yerine getirmekten `AlreadyComplete`; ve süre sınırı dolduğunda
++         `await(duration)`'dan `Timeout`.
+
+@ 0 4 0 078af0652588943d0a082e1ab7ed9c9d
++       Hangisinin seçileceği çocukların ne yaptığından çıkar: durumu değiştiren iş, her çocuğun
++       sonuna kadar çalışması için `awaitProbate` ister; saf iş `cancelProbate` alabilir; ve
++       tasarımı başlattığı her görevi beklemek olan kod `panicProbate` ister; böylece unutulmuş
++       bir `await` sessiz bir bekleyiş değil, bir hata olur.
+
+@ 0 5 0 0b0f0a32465ca74502bedab20c42dbbb
++   entry .Shared   yalnızca `Durable` yetenekleri yakalayan bir `Probate`
++       `Probate^{caps.any.only[anticipation.Durable]}`: bir `Worker`'ın elinde tuttuğu şey paylaşılan olmalıdır,
++       çünkü işçi paylaşılan bir `Monitor`'dür; bu yüzden her `(using Monitor^, Shared)` imzası
++       bu türde bir veraset alır. `probates`'in saf verasetleri buna doğal olarak uyar; dışlayıcı
++       bir kaynak ya da bir `Tactic` üzerinde kapanış yapan bir veraset bir göreve verilemez.
+
+@ 0 4 0 1e2e48f44c22ce630f74713d287fe8c9
++       Durumu değiştiren iş, her çocuğun sonuna kadar çalışması için `awaitProbate` ister; saf iş
++       `cancelProbate` alabilir ve nerede olursa orada durabilir; tasarımı başlattığı her görevi
++       beklemek olan kod ise `panicProbate` ister; böylece unutulmuş bir `await`
++       sessiz bir bekleyiş değil, bir hata olur.
+
+@ 0 7 0 0737c0aa15cd427a062a997935b06cfc
++   entry .awaitProbate   ebeveyn tamamlanmadan önce bitmemiş her çocuğu bekler
++       Çocuk, tamamlanan işçinin kendi lifinde beklenir; ebeveynin `await`'i ancak her çocuk
++       sonuçlandıktan sonra döner.
++   entry .cancelProbate   ebeveyn bitmemiş her çocuğu iptal eder
++       Çocuk duraksadığı yerde kesilir ve yol verdiği yerde durur; ebeveynin sonucu
++       etkilenmez.
++   entry .panicProbate   bitmemiş bir çocuk bir paniktir: _asynchronous child task did not complete_

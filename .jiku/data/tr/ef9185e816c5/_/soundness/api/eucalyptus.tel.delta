@@ -1,0 +1,23 @@
+jiku 2 language
+
+% 0 1 0 16e2695959042a4b1f25c082389b1b13
+
+@ 0 18 0 0e290fbe4925fbc71711e1f7087f7bd7
++       `timestampedLogFormat` ve `untimestampedLogFormat` herhangi bir `Communicable` değeri biçimlendirir;
++       `ansiTimestampedLogFormat` ve `googleCloudPlatformLogFormat` ise yalnızca bir `Message`'ı; bir
++       `Logger[…, Message]` her olayı buna dönüştürür. Bir `Log.Level` işleyen `textLevelLogFormat` ve
++       `teletypeableLogFormat`, diğerleri tarafından kullanılır.
++   entry .timestampedLogFormat   bir metin satırı: tarih ve saat, köşeli parantez içinde düzey ve ileti
++       `2026-11-04 09:30:00.250 [INFO] server listening on 8080`, sonunda bir satır sonuyla,
++       herhangi bir `Communicable` olay için; tarih ve saat sistemin saat dilimindedir.
++   entry .untimestampedLogFormat   bir metin satırı: köşeli parantez içinde düzey ve ileti
++       `[INFO] server listening on 8080`, sonunda bir satır sonuyla, herhangi bir `Communicable`
++       olay için. `Syslog` gibi kendi zaman damgasını ekleyen bir hedefe uygundur.
++   entry .textLevelLogFormat   bir `Log.Level`'ı `FINE`, `INFO`, `WARN` ya da `FAIL` olarak işler
++       Metin biçimlerinin yerleştirdiği, `Log.Level` için `Showable`.
++   entry .ansiTimestampedLogFormat   bir teletype: soluk tarih ve saat, renkli bir zemin üzerinde düzey, `>` ve ileti
++       Terminaller için `eucalyptus.ansi` içinde bir `Message is Inscribable in Teletype`. Renkleri için
++       kapsamda bir `LogPalette` gerektirir. İletiler en fazla 76 karakterlik satırlara
++       bölünür ve her devam satırı ilk satırın iletisinin altına hizalanacak biçimde
++       girintilenir. Hedef olarak `Out` ile ayrıca `writables.outTeletypeWritable`
++       ve bir `Stdio` gerektirir.

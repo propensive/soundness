@@ -1,0 +1,43 @@
+jiku 2 language
+
+% 0 1 0 03436614c831c1f70dfe1f0f885feb1b
+
+@ 0 2 0 1dfe712c90d7e34b0ad23b490143cafe
++ DNS-SD hizmet keşfi (`syndesis`) duyuru yapamadığında, göz atamadığında ya da çözümleyemediğinde veya
++ bir hizmet, örnek ya da TXT değeri geçerli olmadığında bildirilir.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Neden
+
+@ 0 4 0 13488b490aeb2a1806fa0aa6bd0efbbd
++ `Discovery.Service`, `Discovery.Instance` ve `Discovery.Txt` bölümlerini oluşturulurken
++ doğrular; bir duyuru kendi adını yoklar ve çok fazla çakışmadan sonra vazgeçer; bir
++ çözümleme, örneğin kayıtlarını bir zaman aşımı içinde bekler; ve bir arka uç
++ başlatılabilmelidir. İleti şudur: `service discovery failed because $reason`.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Varyantlar
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+% 0 1 0 133607202c453f4d07e389cb8783100f
+
+@ 0 10 0 0185bd473174c5e51c81adc1f9d5c381
++ column  Gerekçe
++ column  Anlam
++ column  İleti
++ column  Çözüm
++ row  `↯/s.102.1.1`  `Conflict`  Başka bir ana makine, yeniden adlandırma sınırına kadar bir duyuru için denenen her adı sahiplenmeyi sürdürdü.  `[↯/s.102.1.1] service discovery failed because the name Hamlet._fury._tcp.local could not be claimed after repeated conflicts`  Farklı bir örnek adı seçin ya da diğer duyurucuyu durdurun.
++ row  `↯/s.102.1.2`  `Timeout`  Bir örneğin SRV, TXT ya da adres kayıtları çözümlemenin zaman aşımı içinde gelmedi.  `[↯/s.102.1.2] service discovery failed because the instance Hamlet._fury._tcp.local did not resolve before the timeout`  Örnek ağdan ayrılmış olabilir; yeniden göz atın ya da zaman aşımını uzatın.
++ row  `↯/s.102.1.3`  `InvalidName`  Bir örnek etiketi boş ya da bir etiket veya ad DNS sınırlarını aşıyor (bir etiket için 63, bir ad için 255 sekizli).  `[↯/s.102.1.3] service discovery failed because the name is not a valid DNS-SD name`  Etiketi kısaltın; etiket, noktalar ve boşluklar da dahil olmak üzere her türlü UTF-8 içerebilir.
++ row  `↯/s.102.1.4`  `InvalidTxt`  Bir TXT anahtarı boş, yazdırılabilir ASCII değil ya da `=` içeriyor; veya bir `key=value` çifti 255 sekizliyi aşıyor.  `[↯/s.102.1.4] service discovery failed because the TXT entry a=b is not valid`  Anahtarlar kısa, yazdırılabilir ASCII adlardır; `=` işaretini değere koyun ve uzun değerleri birden çok anahtara bölün.
++ row  `↯/s.102.1.5`  `InvalidService`  Bir hizmet adı boş, on beş karakterden uzun ya da DNS biçiminin eklediği alt çizgiyle başlıyor.  `[↯/s.102.1.5] service discovery failed because the service name _fury is not valid`  Kayıtlı hizmet adını alt çizgisi olmadan verin: `_fury` değil, `fury`.
++ row  `↯/s.102.1.6`  `Unavailable`  Arka uç başlatılamadı: soket yanıtlayıcısı çok noktaya yayın yapabilen bir arabirim bulamadı ya da mDNS grubuna katılamadı.  `[↯/s.102.1.6] service discovery failed because no service discovery backend could be started`  Ana makinenin ağ arabirimlerini ve 5353 portunun yeniden kullanımla bağlanabildiğini denetleyin.
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Ayrıca bakınız
+
+@ 0 1 0 0aac7d226d20ddd91529b8334ee1c1cf
++ - Kaynak: `lib/syndesis/src/core/syndesis.Discovery.scala`

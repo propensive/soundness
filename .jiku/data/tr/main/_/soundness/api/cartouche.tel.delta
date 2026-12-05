@@ -1,0 +1,47 @@
+jiku 2 language
+
+@ 0 9 0 026dc3d82427fbe0118fd2828c45070b
++       Tek bir etiketin geometrisini tutan bir case class. `width` ve `height` ölçülmüş boyutudur;
++       `x` ve `y` betimlediği hedeftir. `attachments`, hedefin etiketin durabileceği kenarlarını
++       en iyisi önce olmak üzere listeler (varsayılan olarak `Caption.Attachment.compass`); hiçbiri olmayan bir başlık
++       doğuda durabilen bir başlık olarak ele alınır. `standoff`, hedef ile etiketin yakın kenarı arasındaki
++       boşluktur; işaretçinin merkezinde değil yanında duran bir etiket içindir. `reach`, her kenar
++       kapalı olduğunda etiketin çapasının hedefinden ne kadar uzağa taşınabileceğidir;
++       varsayılan olan sıfır onu sabitler. `padding`, etiketin çevresinde istenen açıklıktır. Daha
++       yüksek `priority`'ye sahip başlıklar önce yerleştirilir ve böylece hedeflerini korur. `fallback`, nereye
++       konursa konsun çakışan bir etikete ne olacağını söyler.
+
+@ 0 6 0 0e867ab94a02246b03be5c20f0eededd
++         Y ekseni aşağı doğru olan bir çerçevede bir enum; bu yüzden `North` hedefin üstündedir. Durumları `North`,
++         `Northeast`, `East`, `Southeast`, `South`, `Southwest`, `West`, `Northwest` ve
++         `Center`'dır. Bir etiketin çapası, hedefe en yakın kenarıdır: `East` için sol kenarının
++         ortası, `North` için alt kenarının ortası, `Center` için merkezi; böylece
++         bir işleyici kendi hizalamasını eklenme yönünden türetir (bir SVG `text` öğesinin
++         `text-anchor` ve `dominant-baseline`'ı).
+
+@ 0 17 0 1428e296755ec95a1d2367ae37bec332
++     entry .around   hedefinin bir kenarındaki bir noktaya çapalanmış bir etiketin kapladığı alan
++         `Obstacle.Box.around(x, y, width, height, attachment)`: `East` için çapa kutunun
++         sol ortası, `North` için alt ortası, `Center` için merkezidir.
++     entry #left   kutunun sol kenarı
++     entry #top   kutunun üst kenarı
++     entry #width   kutunun genişliği
++     entry #height   kutunun yüksekliği
++     entry #right   kutunun sağ kenarı
++     entry #bottom   kutunun alt kenarı
++     entry #area   kutunun alanı
++     entry #centerX   kutunun merkezinin yatay koordinatı
++     entry #centerY   kutunun merkezinin dikey koordinatı
++     entry #pad   her kenarda belirli bir miktar büyütülmüş kutu
++     entry #excess   bu kutunun alanının, tuval gibi başka bir kutunun dışında kalan miktarı
++     entry #contains   bir noktanın, kenarlar dahil, kutunun içinde olup olmadığı
++     entry #nearest   kutunun çevresinde verilen bir noktaya en yakın nokta; bir kılavuz çizginin kutuya değdiği yer
++   entry .Line   çizilmiş bir doğru parçası: çizilen bir çoklu çizginin bir kenarı ya da bir kılavuz çizgi
+
+@ 0 6 0 00db31453c2d182a1e5c2a3907413741
++         Merkezi (`#x`, `#y`)'dir. Bir kutu, ancak ve ancak kutunun en yakın noktası merkezden en az
++         `#radius` uzaklıktaysa ondan uzaktır; aksi hâlde örtüşme, kutunun diskin sınırlayıcı
++         karesiyle örtüşmesinin π/4 ile ölçeklenmesiyle tahmin edilir.
++     entry #x   merkezin yatay koordinatı
++     entry #y   merkezin dikey koordinatı
++     entry #radius   diskin yarıçapı

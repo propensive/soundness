@@ -1,0 +1,46 @@
+jiku 2 language
+
+% 0 1 0 1097a49644ebfac503974006102a5376
+
+@ 0 1 0 13d9f5d1201526010c6c5973f997ea05
++ Bir değer geçerli bir Git başvuru adı olmadığında bildirilir.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Neden
+
+@ 0 3 0 03b22ba921137ddc175afe7226acc9c7
++ Octogenarian başvuru adlarını `git
++ check-ref-format` kurallarına göre doğrular. Yapıcı sorunlu
++ `value` değerini ve bir `reason: Reason` kaydeder; oluşturulan ileti şudur: `$value
+
+% 0 1 0 16b2c817393226b8094072fca4d978f2
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Varyantlar
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+% 0 1 0 133607202c453f4d07e389cb8783100f
+
+@ 0 12 0 09aa15d8a439d5d519cdc79544d556df
++ column  Gerekçe
++ column  Anlam
++ column  İleti
++ column  Çözüm
++ row  `↯/s.123.2.1`  `LeadingOrTrailingDot`  Başvurunun bir yol parçası `.` ile başlıyor ya da bitiyor.  `[↯/s.123.2.1] .verona is not a valid Git reference because a path segment starts or ends with .`  Parçanın başındaki ya da sonundaki noktayı kırpın.
++ row  `↯/s.123.2.2`  `ReservedSuffix`  Bir yol parçası, Git'in kilit dosyaları için ayırdığı `*.lock` örüntüsüyle eşleşiyor.  `[↯/s.123.2.2] feature.lock is not a valid Git reference because a path segment ends with the reserved suffix .lock`  `*.lock` ile eşleşmeyen bir ad seçin.
++ row  `↯/s.123.2.3`  `ReservedSequence`  Ad, Git'in reflog seçicileri için ayırdığı `@{` dizisini içeriyor (örn. `HEAD@{1}`).  `[↯/s.123.2.3] verona@{capulet} is not a valid Git reference because the name contains the reserved sequence @{`  `@{` dizisini kaldırın ya da değiştirin.
++ row  `↯/s.123.2.4`  `DoubleDot`  Ad, Git'in aralık seçicileri için ayırdığı `..` dizisini içeriyor.  `[↯/s.123.2.4] verona..capulet is not a valid Git reference because the name contains ..`  `..` dizisini tek bir `.` ya da başka bir ayırıcıyla değiştirin.
++ row  `↯/s.123.2.5`  `EmptySegment`  Ad boş bir yol parçası içeriyor; bu genellikle baştaki, sondaki ya da çiftlenmiş bir `/` işaretinden kaynaklanır.  `[↯/s.123.2.5] verona//capulet is not a valid Git reference because the name contains an empty path segment`  Boş parçayı kaldırın.
++ row  `↯/s.123.2.6`  `InvalidCharacter`  Ad, Git'in başvurularda yasakladığı bir karakter içeriyor: `*`, `[`, `\`, ` `, `^`, `~`, `:` ya da `?` karakterlerinden herhangi biri.  `[↯/s.123.2.6] verona capulet is not a valid Git reference because the name contains a character forbidden by Git`  Yasak karakteri `-` ya da `_` ile değiştirin.
++ row  `↯/s.123.2.7`  `BadHash`  `Git.Hash` türüne verilen değer, 40 karakterlik küçük harfli onaltılık bir dize değildi.  `[↯/s.123.2.7] abc is not a valid Git reference because the value is not a 40-character hexadecimal hash`  40 karakterlik SHA-1 commit karmasının tamamını verin.
++ row  `↯/s.123.2.8`  `BadRefspec`  `Git.Refspec.parse` metoduna verilen değer bir refspec değildi: kaynak ile hedefi ayıran birden fazla `:` içeriyordu.  `[↯/s.123.2.8] a:b:c is not a valid Git reference because the value is not a valid refspec`  Refspec'i, isteğe bağlı bir baştaki `+` ile birlikte `source`, `source:destination` ya da `:destination` biçiminde yazın.
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Ayrıca bakınız
+
+@ 0 2 0 023fbd10cb04d6eb059b3853ad9a959e
++ - Kaynak: `lib/octogenarian/src/core/octogenarian.Git.scala`
++ - `↯/s.123.1` — Git işlemi başarısızlık varyantları

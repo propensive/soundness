@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 1889c953ce024d7f0440aab3316da853
++       Bir *düzlem*, bir değerin üzerinde yaşadığı uzaydır: bir yol için bir dosya sistemi (`Path on Linux`,
++       `Path on Classpath`), bir sınıf yükleyicinin arama uzayı ya da bir çizgenin üzerine çizildiği
++       düğümler. Bir tür sınıfı ya da değer türü, `on` düzlemi adlandırabilsin diye `Planar`'ı genişletir;
++       ve galilei'nin dosya sistemi politikaları (`CreateParents`, `DeleteRecursively`)
++       da her dosya sistemi için tek bir politika seçilebilsin diye `Planar`'dır.
++   entry #Plane   bir değerin üzerinde bulunduğu, dosya sistemi ya da sınıf yolu gibi uzay

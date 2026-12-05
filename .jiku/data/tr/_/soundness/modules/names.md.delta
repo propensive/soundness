@@ -1,0 +1,268 @@
+jiku 2 language
+
+@ 0 1 0 13f63b56ad605d9d0429a1811b26d58b
++ ## Adlar
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Hakkında
+
+@ 0 3 0 1f8647345b89bb1505848f7e4a06d020
++ Bir dosya adı, bir DOM kimliği, bir CSS sınıfı, bir Git dalı: her biri metindir, ama herhangi bir metin değildir. Her biri
++ geçerli bir adın neye benzediğine dair kendi kuralları olan bir ad alanında yaşar. Böyle bir ad
++ bir `Name` olarak temsil edilir ve kuralları türünün bir parçasıdır.
+
+@ 0 5 0 0f1eccd7f06021950ad577b3e51de7ab
++ Bir `Name[DomId]` değerinin DOM kimliği kurallarını sağladığı bilinir. Bu kuralları çiğneyen bir sabit değer
++ derlenmez. [Çalışma zamanında][runtime] gelen metin ancak aynı doğrulamadan geçerek bir `Name` olur
++ ve bir başarısızlık, çiğnenen kuralı tam olarak adlandıran türlü bir hatadır. Bir `Name` sahibi olmak
++ bu nedenle onun geçerli olduğunun kanıtına sahip olmaktır; bu da
++ [yapı gereği güvenliktir](../../philosophy/safety-by-construction.md).
+
+@ 0 3 0 1ef27a98fb78dd36186aa07b96fa6d9e
++ Kuralların kendileri `MustNotContain["/"]`, `MustNotEqual[".."]` ve
++ `MustMatch[…]` gibi türlerdir ve kesişimle birleştirilir. Bir ad alanının kısıtları bir kez yazılır,
++ doğrudan koddan okunabilir ve o ad alanından bir adın gerektiği her yerde uygulanır.
+
+@ 0 1 0 1366133bda056ad80b774809b90de853
++ ### Adlar üzerine
+
+@ 0 5 0 1cb7f21a2ee17bf20ee213866020e40d
++ Ad alanları geçerlilik konusunda anlaşamaz. Bir POSIX dosya adı eğik çizgi içeremez. Bir DOM kimliği
++ boşluk içeremez. Bir DNS etiketinin uzunluğu sınırlı, alfabesi kısıtlıdır. Bunların hepsini
++ düz dizeler olarak taşıyan kod hiçbirini uygulamaz. Kendi ad alanında geçersiz olan bir ad,
++ bir dosya sistemi, bir tarayıcı ya da bir sunucu gibi dışsal bir şey onu reddedene kadar
++ yol alır; hatanın yapıldığı yerden uzakta.
+
+@ 0 5 0 052140d690cba8d5021db6240219e0d8
++ Burada ad alanı ada iliştirilir. *Düzlem* adı verilen her ad alanı, kurallarını
++ bir tür olarak bildirir. O düzlem için bir `Name` ancak metni bu kuralları sağlıyorsa var olur; bu,
++ bir sabit değer için [derleme zamanında][compiletime], çalışma zamanında ise doğrulamayla denetlenir. Bu,
++ [yolların](paths.md) öğe adlarının altında yatan mekanizmadır ve bir programın tanımladığı
++ her ad alanına açıktır.
+
+@ 0 2 0 0c17d3ff00e9ad521a168794996ea02d
++ Her şey `soundness` paketinden gelir. Örnekler her hatayı bir istisna olarak fırlatır ve
++ son içe aktarma sonuçlarını yazdırmalarını sağlar:
+
+% 2 1 0 0a014aa077766c0e19cc2515b4eb1aa8
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 126ea9b3e0450b920c7880db223bf337
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 1 0 03e4a4be35a484b91c080541b92b1ed4
++ ### Bir düzlem tanımlamak
+
+@ 0 1 0 0710963b89169c0a1521812c9f8e2bd2
++ Düzlem, kurallarını bir kesişim olarak belirten bir `Nominative` given'ı olan bir işaretçi türdür:
+
+% 2 1 0 1111d3c27f0b356b0844f2ee761b5620
+
+% 0 1 0 1aab3335eeb8e5ab129d1f5815b0ef88
+
+% 0 1 0 102c2e32ac46b16b1c424572620f4194
+
+% 0 1 0 00a41b2e13d2b2801fc8e1610b85a96e
+
+% 1 1 0 07a74e026b0b80b20ff0e50ff490f62e
+
+@ 0 2 0 11da42b27a9ad1f91c0cee24ee1390ca
++ Artık bir `Name[Tag]`, `0` ile başlamayan, `.` içermeyen ve boş olmayan metin anlamına gelir.
++ Bu olgular tür tarafından taşınır ve her tüketici tarafından yeniden denetlenmeleri gerekmez.
+
+@ 0 1 0 0cf7c6c1e696f2211e360d059894f2e7
++ ### Bir ad yazmak
+
+@ 0 3 0 1fcee695ef60a43e00fcde108dd9dea8
++ `n"…"` [interpolatörü][interpolator] bir ad yazar ve onu derleme zamanında kapsamdaki düzlemlere göre
++ denetler. Ad, kurallarını sağladığı her düzlemin türünü alır; böylece tek bir sabit değer,
++ bunlardan herhangi birinin gerektiği her yerde kullanılabilir:
+
+% 2 1 0 05c6c154585e9d310ed9b5817430c338
+
+% 0 1 0 1a0019435148066f0b3f371c10fa9215
+
+% 1 1 0 1a9c023464e88d990fd1c4685f91b3cc
+
+@ 0 1 0 1838a2e0916b69420ef648d452fa9e08
++ Gerektiği düzlemin bir kuralını çiğneyen bir sabit değer derlenmez:
+
+% 2 1 0 077ad9899564c5ce12eeb2c6bc25256d
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 0e92ecaeedeffbe11f2998ef28aa46b9
+
+% 2 1 0 0e12389ea3123ad90f1b569ab59b25ed
+
+% 0 1 0 1e1a946d5e92e19d1eb4419b698d0cdb
+
+% 1 1 0 0df809a9a3c0552319c2368accec7e94
+
+@ 0 1 0 0e0a958c2e56d84102206982bcf886d7
++ ### Çalışma zamanında doğrulamak
+
+@ 0 2 0 024e20dfc18f6b3c0e68e1ce7326592d
++ Dışarıdan gelen metin aynı kurallarla bir ada dönüşür. Bir başarısızlık, çiğnenen kuralı
++ adlandıran bir `Name.Error` bildirir:
+
+% 2 1 0 1d38c88fd423670204f204284a9970f1
+
+% 3 1 0 157af9422dbce21f0a37218f608c07b9
+
+% 4 1 0 165233cb070f7197107b6a32be1d5ade
+
+% 0 1 0 08cb510588404d7416941860bd5f751d
+
+% 1 1 0 0f575cb5b5f19a5011134abe025be892
+
+% 3 1 0 0ec4ac5cd5bec2541208b2cc373599a4
+
+% 4 1 0 1dff919b24b7c6ef1913a74013640cfa
+
+% 1 1 0 175051f738f725751d0e1d27d9b0cfb2
+
+% 2 1 0 139c2fbdca539ada047e80c6f060b41c
+
+% 0 1 0 149257c0596e27c20f0af5420a41fd08
+
+% 1 1 0 08f12dd0a3ae244c0eeda6ac38326cf3
+
+@ 0 4 0 0f9729af290ffc690d332751f34bc48c
++ Hatanın kesinliği önemlidir. Girdisinin *hangi* kuralı çiğnediği söylenen bir kullanıcı onu düzeltebilir;
++ "geçersiz ad" ise tahmin yürütmeye davet eder. Hata diğerleri gibi ele alınır; böylece
++ [`safely`](errors.md#choosing-a-strategy) geçersiz bir adı `Unset` yapar, `capture` ise
++ hatanın kendisini verir:
+
+% 2 1 0 149ce49b15e4f04b1f02b7aa398ddb1f
+
+% 3 1 0 00ecfc6fe73c05031e808b93b0e3ad3b
+
+% 4 1 0 1b9cf2b073a8b6bc0a179bc6f5859a9a
+
+% 0 1 0 08960fa7ee4060011b2f5cc1e6f20e84
+
+% 1 1 0 06c24a69334ed694137aefe26bba2279
+
+@ 0 1 0 0635f8371358481c17242c89efa2da4e
++ ### Yerleşik düzlemler
+
+@ 0 1 0 02ba9f995c8a9b4513867c66277e6d58
++ Bazı ad alanları zaten tanımlıdır:
+
+% 2 1 0 01780133011308ea05ae04804cb9904f
+
+@ 0 5 0 02d4b3e550ddf22c1fba4bf465e39cc9
++ column  Düzlem
++ column  Bir ad şöyle olmalıdır
++ row  `DomId`  geçerli bir [HTML](html.md) kimliği
++ row  `CssClass`  geçerli bir [CSS](css.md) tanımlayıcısı
++ row  `Required`  boş olmayan; kuralın tamamının bu olduğu yaygın durum için
+
+% 1 1 0 1df8ea8bab839d340bf0019a67a63286
+
+% 3 1 0 1fa9583e42957e8a0e9b41303bef5519
+
+% 4 1 0 1dda9eb6f37ca17113e5e11237bc2830
+
+% 4 1 0 1025778e8f9b9a8b0fdea80a22512f3a
+
+% 0 1 0 1fb68ef40df20f0e14f4fcd9c91dcbf8
+
+% 0 1 0 183ea03728bd1b5e1fad14a890e3d8e6
+
+% 1 1 0 168245c12051075207403c510a7b4c60
+
+@ 0 2 0 0c27c112163d82c21eb13300d7b71028
++ Her platformun dosya sistemi [yolları](paths.md), öğelerinin kurallarını aynı şekilde
++ tanımlar; eğik çizgi içeren bir yol öğesinin yazıldığı yerde başarısız olması bu sayededir.
+
+@ 0 1 0 0bdfd48c06fea0b617ed2a4cc9d85ca0
++ ### Kurallar
+
+@ 0 2 0 14f383440fd7089e1512b408091dc779
++ Bu kurallar çoğu ad alanını karşılar. Her biri kendini nasıl tanımlayacağını bilir; hata
++ iletileri ve derleme hataları da sözcüklerini buradan alır:
+
+% 2 1 0 03a772420658c545096f6c613213044e
+
+@ 0 1 0 1e6c099402bdedec1995caf874dfe781
++ column  Kural
+
+% 0 1 0 0e135d4b9e9b8a7407f82db8f076a4f9
+
+@ 0 11 0 1a4aaa9f83ee493809ce11ae300b19f7
++ column  Açıklama
++ row  `MustContain`  metin  onu içermelidir
++ row  `MustNotContain`  metin  onu içermemelidir
++ row  `MustStart`  metin  onunla başlamalıdır
++ row  `MustNotStart`  metin  onunla başlamamalıdır
++ row  `MustEnd`  metin  onunla bitmelidir
++ row  `MustNotEnd`  metin  onunla bitmemelidir
++ row  `MustNotEqual`  metin  ona eşit olmamalıdır; `MustNotEqual[""]` "must not be empty" olarak okunur
++ row  `MustMatch`  bir düzenli ifade  onunla eşleşmelidir
++ row  `MustNotMatch`  bir düzenli ifade  onunla eşleşmemelidir
++ row  `JavaIdentifier`  bir açıklama  *açıklamanın kendisi* olmalıdır; bir Java tanımlayıcısını denetler
+
+% 1 1 0 0f896f2c1f89ce4010e148854829f281
+
+@ 0 2 0 0c6717861135bc11027a017b9d8c5867
++ Bir kural iki şeydir: bir denetim ve ne talep ettiğini tanımlayan bir ifade. Bir kural yazmak
++ ikisini birden sağlamak demektir:
+
+% 2 1 0 156589b5f1d9bad710f13a73bf2c1f1d
+
+% 0 1 0 0d37aa75683bd3d105125345c5b6888f
+
+% 1 1 0 0e79d8fba8a3a5160fa4fa0da7a44654
+
+@ 0 3 0 060ad20ab4a4c28b1f53f2be0ab8a2ae
++ Açıklama kuralın bir parçasıdır ve her kullanımda yazılmaz. Bu nedenle kötü bir sabit değer için
++ derleme hatası ile kötü girdi için çalışma zamanı hatası aynı şeyi, aynı
++ sözcüklerle söyler.
+
+@ 0 4 0 07cf68c35d13a9990002b0e5abe2db19
++ `JavaIdentifier`, bir kuralın alabileceği diğer biçimi gösterir. Karşılaştırılacak metin
++ almaz. Parametresi *açıklamadır* ve kendine ait bir yükleme göre denetler. Diğerlerinin
++ hiçbirinin ifade edemediği bir kurala sahip bir ad alanı, `DomId` gibi, bir kuralı
++ bu şekilde tanımlar.
+
+@ 0 1 0 0fb8eb58380a0ff607d3236ac1f99beb
++ ### Kuralları birleştirmek
+
+@ 0 4 0 087c31b0d4c677f704a10e364e0cea1a
++ Bir düzlemin kurallarının hepsi zorunludur: bir ad bunların her birini sağlamalıdır. Çiğnenen ilk kural
++ raporlanan kuraldır; böylece bir hata, yanlış olan her şeyin bir listesini değil, tek ve somut bir
++ kusuru adlandırır. Bu nedenle bir düzlem yazmak, kurallarını raporlanmaları gereken
++ sırayla belirtmektir.
+
+@ 0 3 0 12fcb418ac26b41c1ca2bf256cc5c344
++ Düzlem bir türdür; dolayısıyla bir düzlemin adları bir başkasınınki değildir. Bir `Name[Tag]`,
++ bir `Name[Branch]` beklenen yere, ikisinin kuralları tesadüfen aynı olsa bile geçirilemez. Asıl
++ amaç da budur: kurallar ileride ayrışabilir ve iki ad alanı hiçbir zaman aynı şey değildi.
+
+@ 0 1 0 167bcebef2063d9f1fe590499ee5ff3b
++ ### Uzunluk sınırları
+
+@ 0 4 0 0275ee3e02672a42183b4ef20f291ac7
++ Bir `Nominative`, `Self` türünün yanında bir `Limit` taşır; bir düzlem en büyük uzunluğu
++ bununla belirtir: adları 255 baytı aşamayan bir dosya sistemi, sabit genişlikte bir protokol alanı, bir
++ veritabanı sütunu. Sınır düzlemin türünün bir parçasıdır; bu yüzden bir adın sonunda yazıldığı yerde değil,
++ oluşturulduğu yerde denetlenir.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### İlgili konular
+
+@ 0 6 0 133657859f37e712083e0704c3c1d6c7
++ - [Yollar](paths.md), belirli bir platformda geçerli olan adlardan dosya sistemi yolları
++   oluşturur.
++ - [HTML](html.md) ve [CSS](css.md), kimlikler ve sınıflar için `Name[DomId]` ve `Name[CssClass]` kullanır.
++ - [Enterpolasyon](interpolation.md#returning-a-precise-type), `n"…"` ifadesinin bir sabit değere
++   sağladığı düzlemlerin türünü nasıl verdiğini açıklar.
++ - [Formlar](forms.md) alanlarını, [eşzamanlılık](concurrency.md) ise görevlerini doğrulanmış adlarla adlandırır.

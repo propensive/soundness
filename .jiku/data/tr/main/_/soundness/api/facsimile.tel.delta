@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 13 0 02794bb9e4c741ec0985fe12a32d162b
++       column  Durum
++       column  PDF nesnesi
++       column  Notlar
++       row  `Nil`  `null` nesnesi  değeri `Nil` olan bir sözlük girdisi yok olan bir anahtara eşdeğerdir; `apply` buna uyar
++       row  `Truth(value)`  bir boolean
++       row  `Integral(value)`  bir tamsayı  `Long` olarak
++       row  `Real(value)`  bir gerçel sayı  `Double` olarak; `double` her iki sayısal türü de okur ve ayrım yazma için korunur
++       row  `Name(text)`  `/Type` gibi bir ad  eğik çizgisi olmadan
++       row  `Chars(bytes)`  bir dize  ham baytları olarak; onları yorumlamak (PDFDocEncoding, UTF-16, tarihler) `text`'e ve türlendirilmiş katmana bırakılır
++       row  `Sequence(elements)`  bir dizi
++       row  `Dictionary(entries)`  bir sözlük
++       row  `Body(entries, start)`  bir akış  bir *konumlayıcı*: sözlüğü ve ham yükünün dosyadaki konumu; yük yalnızca `Pdf#payload` ya da `Pdf#spring` üzerinden okunur; `newStream` ile yapılan bir akışın `start`'ı negatiftir ve baytlarını yazma katmanında anahtarlar
++       row  `Ref(number, generation)`  dolaylı bir başvuru  `Pdf#apply` ya da `Pdf#resolved` ile çözümlenir

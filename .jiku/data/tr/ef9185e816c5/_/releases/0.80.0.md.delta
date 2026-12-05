@@ -1,0 +1,71 @@
+jiku 2 language
+
+% 0 1 0 0b9519dc878b57e5008fe7c2e46fdfac
+
+@ 0 1 0 1c284e1f771309751588e15f65047ea9
++ 1 Aralık 2026'da, 0.79.0'dan bu yana 19 pull request ile yayımlandı. Kodun güncellenmesini gerektiren değişiklikler [geçiş notlarında](https://github.com/propensive/soundness/blob/main/etc/migration/0.80.0.md) listelenmiştir.
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## Genel
+
+@ 0 15 0 0bfdb714d46afe81139f78a67e5aa593
++ - Soundness, Scala'nın `main` hattında Proscala 1.2.1 ile derlenir ve ona karşı derlenen bir proje aynı derleyiciyi kullanır. ([#2568](https://github.com/propensive/soundness/pull/2568))
++ - Soundness Proscala 1.3.0'a geçer ve `-Zdistinct-unions` ile derlenir. ([#2598](https://github.com/propensive/soundness/pull/2598))
++ - Yakalama denetimi, güvencelerinde bulunan açıkları kapatır: bir dosyanın içeriği `open` dışına çıkamaz, ödünç verilen bir bölge ya da bir imlecin işareti ödüncünden uzun yaşayamaz ve daha önce reddettiği birkaç sıradan örnek artık derlenir. ([#2568](https://github.com/propensive/soundness/pull/2568))
++ - Her paket ve Soundness'ın tamamı tek bir bağımlılık olarak, derlenmiş belgeler ise `soundness-docs` jar'ı olarak yayımlanır. ([#2568](https://github.com/propensive/soundness/pull/2568))
++ - Hiçbir hata iletisi kütüphanesinin adıyla başlamaz ve bir bolt kodu köşeli parantezsiz yazılır. ([#2598](https://github.com/propensive/soundness/pull/2598))
++ - Sürüm, belge jar'ı olmadan yapılır; yayımlanmış hiçbir Fuel henüz yeni derleyiciyle oluşturulmuş jar'lara karşı derleme yapamaz. ([#2600](https://github.com/propensive/soundness/pull/2600))
++ - 853 kısa örnekten oluşan bir depo, her [eğitimin](../soundness/modules/overview.md) konusunu denetlenen değişmezler, türlendirilmiş hatalar ve yakalama denetimi gibi Soundness'ın 25 fikrinden birinin ışığında gösterir. ([#2566](https://github.com/propensive/soundness/pull/2566))
++ - Bir sunum, Soundness'ın kod derlenirken denetlediği değişmezleri kesin ele alma ilkesi altında açıklar ve üzerine okunacak bir metin içerir. ([#2579](https://github.com/propensive/soundness/pull/2579))
++ - Denetlenen değişmezler sunumu Soundness videosuyla açılır. ([#2586](https://github.com/propensive/soundness/pull/2586))
++ - Denetlenen değişmezler sunumunda örneklerin sayısı yarıya iner ve ilk örnek yazıldıkça adım adım ilerlenir. ([#2592](https://github.com/propensive/soundness/pull/2592))
++ - Belgeler yeniden API ile uyumlu hâle getirilir ve `fuel compile` onlarda yaklaşık 310 yerine 27 kusur bildirir. ([#2562](https://github.com/propensive/soundness/pull/2562))
++ - [Türetme](../soundness/modules/derivation.md) eğitiminin örnekleri tamamen denetlenir ve Soundness XEK 1.10.0 ile paketlenir. ([#2564](https://github.com/propensive/soundness/pull/2564))
++ - Tam bir derleme 1.703 yerine 289 uyarı bildirir. ([#2563](https://github.com/propensive/soundness/pull/2563))
++ - İki görev XEK'i aynı anda soğuk bir önbelleğe getirdiğinde sürüm derlemesini başarısız kılan bir yarış durumu düzeltildi. ([#2587](https://github.com/propensive/soundness/pull/2587))
++ - Henüz yayımlanmamış geçiş kayıtları 0.80.0 altında kaydedilir. ([#2595](https://github.com/propensive/soundness/pull/2595))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## Çekirdek
+
+@ 0 9 0 0cab3af5e994fa9a115a31cb16659220
++ - Frontier'in eksik bir bağlamsal değer açıklaması, en yakın adayın neyden yoksun olduğunu adlandırır, her bağlam yan tümcesinin gereksinimlerini listeler ve türleri kodun yazacağı gibi yazar. ([#2598](https://github.com/propensive/soundness/pull/2598))
++ - `soundness.*` içe aktaran bir program `-Zdiagnostic-givens` ile derlenmelidir; [nicelikler](../soundness/modules/quantities.md) eğitiminin genel formülü bunu göstermişti ve artık belgelenmiştir. ([#2583](https://github.com/propensive/soundness/pull/2583))
++ - Bir görevin `cancel` metodu yalnızca gövdesi `Relenting[result]` olarak bir iptal noktasında bittiğinde bulunur ve [eşzamanlılık](../soundness/modules/concurrency.md) eğitiminin iptal anlatımı düzeltildi. ([#2587](https://github.com/propensive/soundness/pull/2587))
++ - Bir `supervise` bloğu, bittiğinde altında hâlâ çalışan her görevi kapsamdaki verasetle sonuçlandırır; her görev tanıtıcısı yakalama denetimiyle izlenir; havuzlu denetçideki bir kilitlenme düzeltildi. ([#2593](https://github.com/propensive/soundness/pull/2593))
++ - Contingency, her şeyi yakalamadan bir başarısızlığı atlatmak için `harmlessly`, `rescind` ve `insulate` kazanır ve değiştirilebilen her `catch Throwable` bunları kullanır. ([#2587](https://github.com/propensive/soundness/pull/2587))
++ - `url"…"`, `sh"…"` ve `v"…"` değişmezleri, kod çalışırken yeniden ayrıştırılmak yerine doğrudan oluşturulur ve her denetlenen değişmezin hatası kusurlu karakterin altında işaretlenir. ([#2580](https://github.com/propensive/soundness/pull/2580))
++ - Metinden çözülen bir yolun adları denetlenir ve bu yol, değişmez olarak yazılmış aynı [yola](../soundness/modules/paths.md) eşittir. ([#2589](https://github.com/propensive/soundness/pull/2589))
++ - [Günlüklerdeki](../soundness/modules/logging.md) zaman damgaları Aviation ile yazılır ve bir liste değişmezi bir liste olarak incelenir. ([#2589](https://github.com/propensive/soundness/pull/2589))
++ - Açılamayan sıkıştırılmış veri, eskiden bir istisna fırlatırken artık bir nedenle birlikte `Compression.Error` bildirir. ([#2589](https://github.com/propensive/soundness/pull/2589))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## Veri
+
+@ 0 2 0 0661f0227749192d17601932f7a94382
++ - Ayrıştırılmış bir [JSON](../soundness/modules/json.md) değerini türetilmiş bir case class'a çözmek alan tablosunu bir kez kurar ve altmış kata kadar daha hızlıdır. ([#2587](https://github.com/propensive/soundness/pull/2587))
++ - `distillate.Numerals` sayıları istisnasız ayrıştırır ve sayısal çözücüler onun üzerine kurulur; yalnızca ASCII rakamları okur. ([#2587](https://github.com/propensive/soundness/pull/2587))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## Bilim
+
+@ 0 2 0 1994ea5a0f860b790d1b6c4f5eae5505
++ - [Nicelikler](../soundness/modules/quantities.md) düzeltildi: bir birimin ve iki boyutun boyutları yanlıştı, emperyal ve CGS çarpanlarının basamakları çok azdı, üç sabit 2019 öncesi değerlerini taşıyordu ve negatif bir `Quanta` yanlış yöne yuvarlanıyordu. ([#2582](https://github.com/propensive/soundness/pull/2582))
++ - Bir `UnitsNames` given'ının `prefix` değeri, adlandırdığı bileşenlerden önce yazılır. ([#2582](https://github.com/propensive/soundness/pull/2582))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## Araçlar
+
+@ 0 1 0 096200145ae9afd319ea3f18d14e0d0f
++ - Bellekte tutulan sınıflar üzerine, [sınıf yolunda](../soundness/modules/classpath.md), bir sınıf yükleyici kurulabilir. ([#2589](https://github.com/propensive/soundness/pull/2589))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 7 0 00c31918e95aec711e86659c4cf77294
++ - Yeni bir kütüphane olan Chaparral, Let's Encrypt'ten ya da başka herhangi bir ACME otoritesinden sertifika edinir ve yeniler; bir TLS sunucusu da [otomatik HTTPS](../soundness/modules/automatic-https.md) için sertifikasını her istemcinin istediği ada göre seçer. ([#2594](https://github.com/propensive/soundness/pull/2594))
++ - [CSS](../soundness/modules/css.md) içinde bir `css"…"` değişmezi kod derlenirken denetlenir ve `@font-face` gibi bir at-kuralı kendi tanımlayıcılarına göre denetlenir. ([#2568](https://github.com/propensive/soundness/pull/2568))
++ - Bir [HTML](../soundness/modules/html.md) etiketi kendisine ait olmayan bir özniteliği reddeder ve bir `h"…"` değişmezi işlenebilir bir değeri işler. ([#2581](https://github.com/propensive/soundness/pull/2581))
++ - `Noscript` saydamdır; böylece bağlamının alt öğelerini içerebilir. ([#2589](https://github.com/propensive/soundness/pull/2589))
++ - Çözümlenmeyen bir ana makine ve reddedilen bir bağlantı, eskiden bilinmezken artık kendi [HTTP istemcisi](../soundness/modules/http-client.md) hatalarını bildirir. ([#2589](https://github.com/propensive/soundness/pull/2589))
++ - Anahtarı olmayan bir WebSocket yükseltmesi, eskiden panik yaratırken artık `Websocket.Error` bildirir. ([#2589](https://github.com/propensive/soundness/pull/2589))
++ - Resend kuryesi Caduceus'tan kaldırıldı ve [e-posta](../soundness/modules/email.md) için `Courier`'ı bir tüketici uygular. ([#2589](https://github.com/propensive/soundness/pull/2589))

@@ -1,0 +1,1088 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1eb977bd9176e51c01b1d4c1ae38a604
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 11a1f33127b56fc40a4e716c248db2b6
++ info   Türlendirilmiş değerler olarak SVG çizimleri: şekiller, yollar, dönüşümler, gradyanlar ve metin; XML'e işlenir ve XML'den ayrıştırılır
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 8 0 139cda82622f6c3106cecf60a08c7537
++     _Savagery_, SVG'yi dizelerden değil değerlerden kurar. Bir SVG belgesi küçük dillerle dolu
++     bir XML'dir — bir yolun `d` özniteliği bir koordinat programıdır, `transform` bir
++     fonksiyon hattı, renklerin ve uzunlukların kendi sözdizimleri vardır — ve bunları birleştiren
++     bir program hepsini aynı anda doğru yapmak zorundadır. Burada bir `Point` bir konum, bir
++     `Delta` ise bir yer değiştirmedir; aralarında vektör aritmetiği bulunan ayrı türlerdir; bir yol,
++     adlandırılmış adımlarla büyütülen bir `Svg.Outline`'dır; bir dönüşüm, koordinatlarına uygulanmayıp
++     şekil üzerinde kaydedilen bir `Transform` değeridir; ve her küçük dil, onu anlayan tür tarafından
++     `in[Xml]` ya da `encode` olarak işlenir.
+
+% 2 1 0 16bc3be5b4c2e7841da63d2575d5e190
+
+% 3 1 0 15f8d0a1f9731c2d1a5acccc7072b1fa
+
+% 0 1 0 1c686a28dfb100921079df0c99d85f8d
+
+% 0 1 0 08107ec6440ecda9007dbc44947efd2b
+
+% 0 1 0 059802db1f735e3b051a6f2af34c4d19
+
+% 0 1 0 080a590087f11f1000f3e7c4749ad2dd
+
+% 0 1 0 190676681080aeda1bcff66d68a3b1e1
+
+% 0 1 0 008f28746f575087165d84a9d02e1d3c
+
+% 1 1 0 0f7081b128bb2c090ec3e0a9ff06d942
+
+@ 0 7 0 0a49b890227a0b311c9adfd820fce48a
++     Şekiller `Svg.Rectangle`, `Svg.Ellipse` (ve bir tane oluşturan `Circle`), `Svg.Outline`,
++     `Svg.Polyline`, `Svg.Lettering` ve `Svg.Group`'tur; hepsi birer `Svg.Figure`'dır; her biri bir `id`
++     (bir `Svg.Id`), türlendirilmiş bir CSS `style` ve bir `transforms` listesi taşıyabilir. Bir `Svg.Lettering`'in `font`'u bir
++     `Font in Web`'dir; bu yalnızca kapsamda tedariki bulunan bir yazı tipi için vardır; böylece metni
++     taşıyan `Svg`, yazı tipini kullanılabilir kılan `@font-face`'i de taşır.
++     Tanımlar `Svg.Def`'lerdir — `Stop`'lardan oluşan bir `Svg.LinearGradient` — ve bir `Svg`, tanımları
++     ve şekilleri bir boyut, bir `unit` ve bir `viewBox` ile bir araya getirir.
+
+@ 0 7 0 09ea7095befaab251a665a5e41649487
++     Ayrıştırma ters yönde çalışır: `text.read[Svg]` ve `text.load[Svg]` (ya da `data.load[Svg]`)
++     SVG metnini türlendirilmiş şekillere geri okur; kökü `<svg>` olmayan bir belge, bozuk yol
++     verisi, bozuk bir renk, uzunluk ya da viewBox veya farklı birimlerde bir genişlik ve yükseklik
++     için `Svg.Error` bildirir. `XmlSchema` gerekmez: alttaki XML serbest biçimli şemaya göre
++     ayrıştırılır, çünkü SVG'nin sözcük dağarcığını şekil türleri doğrular. `construables`
++     paketindeki `svgConstruable`, bir `Svg`'nin bir `image/svg+xml` medya türünden
++     oluşturulmasını sağlayan, adıyla içe aktarılan given'dır.
+
+@ 0 6 0 10b9cd54309cf07f1c23deb66d28d43a
++     Koordinatlar, SVG özniteliklerinin yazdığı gibi `Float`'tur ve beklenen yerde bir sayı çifti
++     bir `Point`'e dönüşür. Açılar geodesy'nin `Angle`'ıdır. Kütüphane tek bir kaynak kümesidir,
++     `savagery.core`; xylophone'a (XML), cataclysm'e (CSS ve `Web` yazı tipleri),
++     phoenicia'ya, mosquito'ya (`Affine`'ını yeniden dışa aktarır), geodesy'nin açılarına, iridescence'a ve
++     cardinality'ye bağlıdır. `Segment` dışındaki her şey `soundness` şemsiye modülüne dışa aktarılır ve
++     `construables` paketi şemsiye modülün kendi paketiyle birleşir.
+
+% 0 1 0 12d688908203c235122f0674a400804e
+
+% 0 1 0 0defe88869fdcb2d1e0b3c32fe34ca7c
+
+% 0 1 0 18c475b5829eed8d1b35d12a1577cfd3
+
+% 0 1 0 016bbca3f65e579a1b3cd7a1a652c505
+
+% 0 1 0 05abc848eede2e6210a27a23a1a67945
+
+% 0 1 0 06f438cba935a186007c8c82e03e2a03
+
+@ 0 1 0 17f160d9938e2e3c08308554244361be
++ entry .Svg   `<svg>` belge öğesi: bir boyut, tanımlar ve şekiller; XML'e yazılır ve XML'den okunur
+
+% 1 1 0 1af40528c22003a5081467253987170e
+
+% 0 1 0 015d964c3979e2dc004628f8259c7d41
+
+@ 0 7 0 1e14276758fd1b471b14f9c2ab805105
++       Unset)`. `#width` ve `#height`, görüntü alanının `#unit` cinsinden boyutudur, birim ayarlanmamışsa
++       kullanıcı birimleri cinsinden; `#viewBox`, görüntü alanının gösterdiği kullanıcı uzayı dikdörtgenidir ve varsayılan olarak
++       başlangıç noktasından itibaren görüntü alanının kendi boyutudur. `svg.in[Xml]` olarak işlendiğinde öğe,
++       `xmlns`, `viewBox`, `width` ve `height` özniteliklerini, yazıları adını verdiği her yazı tipi için
++       `@font-face` kurallarından oluşan bir `<style>` ve ardından her tanımı tutan bir `<defs>`'i,
++       ve şekilleri taşır — `Svg`'nin kendisinin dönüşümleri varsa şekiller tek bir `<g transform="…">`
++       içine sarılır.
+
+% 2 1 0 13a3ff6b81a3f3d41fceab047471e982
+
+% 3 1 0 129823ae0d2e4d8819a43928e32cf24c
+
+% 0 1 0 0f476bb1bed2e90903b60d2aac27f35e
+
+% 0 1 0 1b264a13c5dada11151154fe838e67de
+
+% 0 1 0 068379e10db15bf91c3d5426ff8ffe9d
+
+% 0 1 0 16710377d55bddf1085ab4a381cb0758
+
+% 1 1 0 1147034b5f4a1fb304b56798bb4ab09f
+
+@ 0 5 0 11905a252a159c480ba5280266e1fbc9
++       Bir `Svg` `Documentary`'dir, bu yüzden `Document(svg, enc"UTF-8").show`, XML bildirimiyle
++       bağımsız bir `.svg` dosyasıdır; altında XML olduğundan doğrudan bir HTML
++       sayfasına da gömülebilir. Ayrıştırma `text.read[Svg]` (öğeden önceki bir XML bildirimini ve
++       herhangi bir yorumu kabul edip atan `.aggregable` given'ı), `text.load[Svg]` (bildirilen kodlamayı
++       koruyan bir `Document[Svg]`) ya da baytlardan `data.load[Svg]` ile yapılır:
+
+% 2 1 0 06a2c4172fb5c1cf0d258bb70c4cb3aa
+
+% 3 1 0 165a1f4bc1f603e00013328021be8f0e
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 07b35e60826b05000eccca9b33f254a6
+
+% 0 1 0 0071ca290fc5137400722aab45d47eb0
+
+% 0 1 0 030f7b512294885c10d1fb5eff914848
+
+% 0 1 0 1805779925b8ab4809d6380947af3492
+
+% 1 1 0 082fd5dd347592110b20da35811aa891
+
+@ 0 5 0 1303f05152900786154322460f9bb0a5
++       Bir `<g>` `Group` olarak, `<polyline>` ve `<polygon>` `Polyline` olarak, `<text>`
++       `Lettering` olarak, `<circle>` ve `<ellipse>` `Ellipse` olarak, `<path>` `Outline` olarak ve
++       `<defs>` içindeki `<linearGradient>` `LinearGradient` olarak ayrıştırılır; `id`, `transform` ve `style`
++       her şekilde okunur, bilinmeyen bir öğe (örneğin `<image>`) ya da öznitelik ise
++       atlanır. Yazılıp geri okunan bir şekil aynı biçimde işlenir.
+
+% 0 1 0 10125a1ff41506be05cb1eadd9796eb7
+
+% 0 1 0 06ae4d247472223e1d344d92b570d5a1
+
+% 0 1 0 11cfb34fc283d1f2117693bdbd374fb8
+
+% 0 1 0 119c813ed6e203f71e51c3357fd9821a
+
+@ 0 11 0 0ac15e7c634ac5311c7ae4e5dc13e74c
++   entry .encodable   tanımları ve şekilleriyle `<svg>` öğesi, `svg.in[Xml]` olarak
++   entry .aggregable   `text.read[Svg]`: SVG metnini ayrıştırır, öğeden önceki her XML bildirimini atar
++       Kapsamda `Tactic[Parse.Error]`, `Tactic[Xml.Error]` ve `Tactic[Svg.Error]` gerektirir.
++       XML, `XmlSchema.Freeform`'a göre ayrıştırılır, bu yüzden çağıran bir şema vermez.
++   entry .loadable   `text.load[Svg]`: üst verisi bildirilen kodlama olan bir `Document[Svg]`
++       Aynı üç taktiği gerektirir. Hiçbiri bildirilmemişse kodlama varsayılan olarak UTF-8'dir.
++   entry .loadableData   `data.load[Svg]`: baytlardan ayrıştırılmış bir `Document[Svg]`
++       Üç taktiği ve kapsamda bir `Buffering` gerektirir.
++   entry .showable   bağımsız bir dosya olarak bir `Document[Svg]`: XML bildirimi, ardından öğe
++       `Document(Svg(10, 10), enc"UTF-8").show`, `<?xml version="1.0" encoding="UTF-8"?>` ile başlar.
++   entry .Error   SVG metni bir `Svg` olarak okunamadığında bildirilir
+
+% 1 1 0 0ec5f00454840b261e6ca1f2a2c3abe2
+
+@ 0 4 0 14f0872777a2592a187a78253afb4094
++         Hata `↯/s.130.1`: _the SVG could not be parsed because `reason`_; alt numara olarak
++         nedenin kendi numarası kullanılır. `read[Svg]` ve `load[Svg]` tarafından bir
++         `Tactic[Svg.Error]` aracılığıyla bildirilir; iyi biçimlendirilmemiş XML önce alttaki
++         ayrıştırıcıdan `Xml.Error` bildirir.
+
+% 2 1 0 06c8803f0ecd8b3408cecf0884d6959d
+
+% 3 1 0 1208642a4d2069210140916f5b0fc6a2
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 0 1 0 125026af6512d63601ea36ca5f253e8e
+
+% 1 1 0 064ab119bb9a57891307e525cc56e6f8
+
+@ 0 1 0 08a50e0991d78cc60fcc899291700517
++     entry .Reason   SVG'nin neden okunamadığı, her biri bir numarayla
+
+% 0 1 0 1682596b9e5a64c91ea7da6dc8713ea7
+
+@ 0 1 0 0c1c263a0de533d10a1161cb385ec376
++         column  Durum
+
+% 0 1 0 0a4e9924d22d7168034fe72e758ec50f
+
+@ 0 6 0 09a4b9ca0d9ecac10380d0076f08ec8f
++         column  İleti
++         column  Not
++         row  `NotAnSvg(label)`  1  _the root element was `<label>` instead of `<svg>`_  bir parçanın düğümleri arasında hiç `<svg>` olmadığında da
++         row  `MalformedPathData(data)`  2  _the path data `data` could not be parsed_  bilinmeyen bir komut içeren ya da sayı beklenen yerde sayı olmayan bir `d` özniteliği
++         row  `MalformedColor(color)`  3  _the color `color` could not be parsed_  `#rgb`, `#rrggbb`, `rgb(r, g, b)` ya da red, green, blue, black, white, yellow, cyan ve magenta adlı renklerden biri olmayan bir `stop-color`
++         row  `MalformedLength(length)`  4  _the length `length` is not a number with a unit_  kökteki bir `width` ya da `height`; birim isteğe bağlıdır
+
+% 0 1 0 11ed89446bd4a9aa0f1195b6febde579
+
+% 0 1 0 0b9cee0e9ec04403171762af71ee9d1f
+
+% 1 1 0 03a199cd019c36391d388508c20a3433
+
+@ 0 7 0 02b5b4143c47aeae124b23c4ca0081f3
++     entry .communicable   her nedeni bir ileti olarak işler
++     entry #reason   `Svg.Error.Reason`
++   entry .Units   bir `<svg>` öğesinin `width` ve `height` değerlerinin taşıdığı birim: `Em`, `Ex`, `Px`, `In`, `Cm`, `Mm`, `Pt`, `Pc` ya da `Percent`
++       Her durumun `suffix`'i sayıdan sonra yazılan metindir: `mm`, `%`. `unit = Unset` olan bir
++       `Svg` çıplak sayılar yazar; SVG bunları kullanıcı birimleri olarak okur. `scala.Unit`'i
++       gölgeleyeceği için `Unit` yerine `Units` olarak adlandırılmıştır.
++   entry .ViewBox   `viewBox` özniteliği: görüntü alanının gösterdiği kullanıcı uzayı dikdörtgeni
+
+% 1 1 0 14423505540e9e220a02330aaf3cb303
+
+@ 0 9 0 1d21e2fd3b97f0740b79aaaed44c3e6f
++         `ViewBox(x, y, width, height)`. viewBox'ı olmayan bir `Svg`, başlangıç noktasından kendi
++         boyutunda bir tane yazar; metinden okunan ise korunur ve olduğu gibi geri yazılır, böylece bir çizim
++         aracının `width="48.5mm" height="20mm" viewBox="0 0 48.5 20"` değeri gidiş-dönüşte bozulmaz.
++     entry .showable   öznitelikte yazıldığı gibi, boşluklarla ayrılmış dört sayı
++     entry #x   sol kenar, kullanıcı birimleri cinsinden
++     entry #y   üst kenar
++     entry #width   gösterilen genişlik
++     entry #height   gösterilen yükseklik
++   entry .Parser   `read[Svg]`'nin altındaki SVG okuyucusu: `<svg>` öğesini bulur ve kodunu çözer
+
+% 1 1 0 0fae4aa6a61b536d0486f234181092ac
+
+@ 0 18 0 1560d61aa6cf6ecd185f0bb05fc63d6e
++         Genellikle doğrudan çağrılmaz; `read[Svg]` ve `load[Svg]` onun üzerinden geçer. Genel
++         metotları önceden ayrıştırılmış bir `Xml` değeri alır; bu, SVG daha büyük bir belgenin bir
++         öğesi olduğunda işe yarar. Yol verisi `M`, `L`, `H`, `V`, `C`, `Q` ve
++         `Z` komutlarını her iki harf büyüklüğünde destekler, bir hareketten sonra örtük bir çizgiyle; `H` ve `V` her iki
++         büyüklükte de göreli `Stroke.Draw`'lara dönüşür, çünkü yalnızca yatay ya da yalnızca dikey
++         mutlak bir çizgi yoktur; bu, mutlak biçimler için kayıplıdır. Dönüşüm listeleri
++         `translate`, `scale`, `rotate`, `skewX`, `skewY` ve `matrix`'i tanır, bilinmeyen
++         fonksiyonları atlar; satır içi bir `style`, `name: value` bildirimlerine bölünür; bir `points`
++         özniteliği boşluk ya da virgülle ayrılmış çiftler alır.
++     entry .labelOf   bir öğenin etiketi, başka her düğüm için `<unknown>`
++     entry .findSvg   bir düğüm listesi içindeki `<svg>` öğesi, hiç yoksa `Svg.Error(NotAnSvg)`
++         Bir `Tactic[Svg.Error]` gerektirir.
++     entry .rootElement   bir `Xml` değerinin `<svg>` öğesi: kendisi ya da bir parçanın düğümleri arasındaki
++         Başka herhangi bir etiketteki öğe için `Svg.Error(NotAnSvg(label))` bildirir.
++     entry .decodeSvg   tanımlarının ve şekillerinin kodu çözülmüş olarak bir `<svg>` öğesi, bir `Svg` olarak
++         Bozuk bir uzunluk, uyumsuz birimler, bozuk bir viewBox, bozuk yol verisi ya da
++         bozuk bir gradyan rengi için `Svg.Error` bildirir.
++   entry .Id   metinden ayrı bir tür olarak bir öğe tanımlayıcısı
+
+% 1 1 0 13d39f2de2bb8e751f60f52a3c5d08b8
+
+@ 0 4 0 19aeeca7c61bf6ca1c04b12cb2a85e42
++         Bir gradyan başvurusunun, bir animasyon hedefinin, bir `<use>` öğesinin ya da bir grafik revizyonunun
++         bir şekli ya da tanımı adlandırmak için ihtiyaç duyduğu şey. Bir `Svg.Id` altında `Text`'tir, ama ayrı
++         bir opak türdür, bu yüzden bir tanımlayıcı etiketlediği metinle asla karıştırılmaz.
++         `Svg.Id(t"logo")` olarak incelenir.
+
+% 2 1 0 1b34be3dde99a09a08535b4094753241
+
+% 3 1 0 0b55d9b857185983024fd3f258fd4572
+
+% 0 1 0 046f9451295a592e17c561bd1e6b2e08
+
+% 0 1 0 14dba756a1b5722c00356965252503ff
+
+% 1 1 0 0f86a20352a7486414db43eec1ddbe3b
+
+@ 0 4 0 00c5b934a0f3f68f1753fae49069f584
++     entry .apply   `Svg.Id(text)`: metninden bir tanımlayıcı
++     entry .text   bir tanımlayıcının metni, `id.text` olarak
++     entry .inspectable   bir tanımlayıcıyı türünü adlandırarak `Svg.Id(t"…")` olarak işler
++   entry .Def   `<defs>` öğesinin bir girdisi; tek türü `LinearGradient`'tır
+
+% 1 1 0 04430ea67453d0ad177d4297f2dfdb28
+
+@ 0 4 0 1d60a408f839db3b00f9d860148932ec
++         Bir sealed trait: alt türleri savagery'nin kendi kaynağına sabitlenmiştir. Bir tanıma,
++         bir şeklin stilinden `Svg.Id`'si ile başvurulur.
++     entry .encodable   bir tanımın öğesi, `definition.in[Xml]` olarak
++   entry .LinearGradient   bir tanımlayıcısı ve türlendirilmiş duraklarıyla bir `<linearGradient>`
+
+% 1 1 0 087561e8bfb610fd1c4dbfc6fa303988
+
+@ 0 2 0 08186c19f9c54caf0ab1946715f6a510
++         `Svg.LinearGradient(id, stops*)`; burada her `Stop`, `[0, 1]` aralığında bir konum ve
++         herhangi bir `Chromatic` türünde bir renktir. Ayrıştırılan gradyanların durakları `Color in Srgb`'dir.
+
+% 2 1 0 0ae80f1a524a98df19ad5ac5a4e3b7a3
+
+% 3 1 0 0723bac5298d4d4704e3790c5b86ca38
+
+% 0 1 0 15f8a4db02ca848e16e52aed552d0fc0
+
+% 0 1 0 096f1522cce5f8331222955e3e431a5f
+
+% 1 1 0 0e9efcd945d4bf6c19eeebf1447fdf1b
+
+@ 0 12 0 0772ac678e6dbc361bcaa80ad731a45b
++     entry #id   bir şeklin `fill`'inin başvurduğu gradyan tanımlayıcısı
++     entry #stops   renk durakları, sırasıyla
++   entry #width   görüntü alanının genişliği, `#unit` ya da kullanıcı birimleri cinsinden
++   entry #height   görüntü alanının yüksekliği
++   entry #defs   tanımlar; `<defs>` içinde, varsa `@font-face` stilinden sonra yazılır
++   entry #figures   şekiller, çizim sırasıyla
++   entry #transforms   tüm çizime uygulanan dönüşümler: şekiller bunları taşıyan bir `<g>` içine sarılır
++       Her `Transformable`'da olduğu gibi `translate`, `rotate`, `scale`, `skew` ve `transform`
++       genişletmeleriyle eklenir.
++   entry #unit   `#width` ve `#height`'in birimi ya da kullanıcı birimleri için `Unset`
++   entry #viewBox   gösterilen kullanıcı uzayı dikdörtgeni ya da başlangıç noktasından görüntü alanının boyutu için `Unset`
++   entry #Metadata   bir `Document[Svg]`'nin çizim dışında taşıdığı şey: `Encoding`'i
+
+@ 0 1 0 0b94e382eee646aa02cfb801079e623b
++   entry .Figure   çizilebilir her öğenin sealed kökü: dikdörtgen, ana hat, elips, grup, çoklu çizgi, yazı
+
+% 1 1 0 1d4ab37b6abd694504267b455d024ce9
+
+@ 0 5 0 0876925f265729dc0cc81f840104acb7
++         Her şekil, companion nesnesinin `.encodable`'ı aracılığıyla `figure.in[Xml]` olarak kendi SVG öğesine
++         işlenir, durum adı ve etiketli alanlarıyla incelenir ve bir `id`, satır içi bir
++         `style` ve bir `transforms` listesi taşıyabilir; bunlar yalnızca mevcut olduklarında, bu sırayla `id`, `style` ve
++         `transform` öznitelikleri olarak yazılır. `Figure.fonts`, bir şekil listesinin metin dizdiği
++         yazı tiplerini toplar, böylece bir `Svg` onların `@font-face` kurallarını taşıyabilir.
+
+% 2 1 0 09ce2c815455a8ef0d6378c12d52cd6a
+
+% 3 1 0 117274e3264c3bc206405d595f07cede
+
+% 0 1 0 0ef5d9b241f3d2dc08402604c884c9c1
+
+% 0 1 0 09f52cc11c8467c10f3d885a12ab3805
+
+% 0 1 0 1c615494544990270908b9a3f3286f99
+
+% 0 1 0 0e7380bb61c5dac21fdc464961bfba74
+
+% 0 1 0 1879adaf78d9a69d1ebc137d5b0d88c6
+
+% 0 1 0 073a3effe2b438640f6f8a948f00c144
+
+% 1 1 0 1863e60bc649e70012988078d9c651a9
+
+@ 0 3 0 1cce422a46d8335f0dfdab8febfe6a12
++         Dönüşümler, her `Transformable` şekil üzerindeki `translate`, `rotate`, `scale`, `skew` ve
++         `transform` genişletmeleriyle akıcı biçimde eklenir; her biri dönüşüm eklenmiş yeni bir şekil
++         döndürür; bir şeklin tanımlandığı geometri, koruduğu geometridir.
+
+% 0 1 0 1465dcb7c81c8ae608d7d4d35bdfc449
+
+% 0 1 0 06314687e9dd21a517880acefb632bd7
+
+% 0 1 0 07bb9dd8870b4db005e7df934f11e3dc
+
+% 0 1 0 1531472aec5b3b720a9be5499958e0cf
+
+% 0 1 0 1169c313788515680f37e547c9eea2ed
+
+% 0 1 0 1e56ead9fb2c0ea312ca2c881a73e864
+
+% 0 1 0 037937d755b665c51498128e49be195c
+
+@ 0 9 0 10931fa66134379d19a8702fd5d9acfb
++     entry .encodable   bir şeklin SVG öğesi, `figure.in[Xml]` olarak, her alt tür için
++         `Figure` ile sınırlandırılmıştır, bu yüzden bir `Figure`'a olduğu kadar bir `Rectangle`'a ya da bir `Outline`'a da
++         uygulanır.
++     entry .inspectable   bir şekli durum adı ve etiketli her alanıyla işler; çizgiler ve dönüşümler okunaklıdır
++         `Rectangle(position:Point(x:0.0F ╱ y:0.0F) ╱ width:10.0F ╱ …)`: XML'den farklı olarak
++         yol işlemleri tek bir `d` özniteliğine sıkıştırılmaz.
++     entry .fonts   bir şekil listesinin, gruplar dahil, metin dizdiği yazı tipleri
++     entry #fonts   bu şeklin metin dizdiği yazı tipleri: bir `Lettering`'in yazı tipi, bir `Group`'un yazılarının yazı tipleri, aksi hâlde hiçbiri
++   entry .Rectangle   bir `<rect>`: bir konum, bir genişlik ve bir yükseklik
+
+% 1 1 0 1660e1fc5bc37172044d2dbc24b8877f
+
+@ 0 2 0 0bca65c379fcf7c81a5f3ff672412c38
++         `Rectangle(position, width, height, transforms = Nil, style = Unset, id = Unset)`.
++         Konum sol üst köşedir; bir sayı çifti `Point`'e dönüşür.
+
+% 2 1 0 16850180d3a2ab250d3f27fcbbe1604c
+
+% 3 1 0 090e718cb724baf400f9c3e44cddcb72
+
+% 0 1 0 10db5ada497e5b760b43b2e7b968e40e
+
+% 0 1 0 0ce1c4316cccdc001f5d3c1d722dc7ec
+
+% 0 1 0 08484d37cd95b3db027b8585dceb7cc6
+
+% 0 1 0 0b3c242d28f8bd4a0f463ef526666205
+
+% 1 1 0 04eebde1120d541f1f8ef641b25645e6
+
+@ 0 1 0 05d0e62ac8d7e841198948e3dd2f120f
++         Bir çıkarıcı örüntüsü altı alanın tümünü adlandırır: `case Rectangle(position, width, height,
+
+% 0 1 0 0ae798080ef43f1402405b00f7c186c5
+
+@ 0 7 0 081ca2445d4bb0130f7fd372d91f9a86
++     entry #position   sol üst köşe
++     entry #width   genişlik, kullanıcı birimleri cinsinden
++     entry #height   yükseklik
++     entry #transforms   sırayla `transform` özniteliği olarak yazılan dönüşümler
++     entry #style   satır içi CSS ya da `Unset`
++     entry #id   tanımlayıcı ya da `Unset`
++   entry .Outline   adım adım kurulan bir `<path>`: mutlak adımlar `To` sonekli, göreli olanlar soneksiz
+
+% 1 1 0 17a30151a4d40789058bf5233c946921
+
+@ 0 6 0 193dfd91ac4f722f0053be6bf1701dbf
++         `Outline(ops = Nil, style = Unset, id = Unset, transforms = Nil)`. `#ops` **sondan
++         başa** tutulur — her adım listenin başına eklenir — ve sırayla `d` özniteliği olarak
++         işlenir. Adımlar `Stroke`'un durumlarıdır: bir hareket, bir çizgi, kübik ya da ikinci dereceden bir eğri
++         (düzgün bir devam için ilk kontrol noktasıyla ya da onsuz), bir yay ve bir
++         kapatma. Akıcı metotların her biri bir tane ekler; `Stroke` değerleri, bir pasta grafiğinin
++         yayları için yaptığı gibi, doğrudan da verilebilir.
+
+% 0 1 0 0af85d2d4584af9d12bb8605bb68e43c
+
+% 1 1 0 158e85274d8cd94c0c04d4c98d8066a7
+
+@ 0 1 0 105003a32f7278cb035d2dd64bbfa908
++           label Boş bir yol
+
+% 1 1 0 1e689bd73ee43be609f7decaef0d1fb0
+
+% 0 1 0 1da4e266630b5b2600e44cafef459048
+
+% 0 1 0 01a845dee6ab13ae1bea424918cceeb5
+
+% 1 1 0 1d9122ad018fabd915ca3a5ff21e06ef
+
+@ 0 1 0 1c0c42635e0f230a0b626af5a3257794
++           label Başlangıca bir hareket
+
+% 1 1 0 1ff0b9388fdcdf341e09b99c9adc4902
+
+% 0 1 0 091b24e04bc9acfa07b0c025ea083b90
+
+% 0 1 0 0f8084b0ba1099130e9e8fe4ee2dce75
+
+% 1 1 0 0f6db969547369881455bb0ac7c8f5dd
+
+@ 0 1 0 0049a8d68dc3c7d60664db9a7112211c
++           label Başka bir noktaya bir çizgi
+
+% 1 1 0 1854c300f3a8cf5d1127346a049fecc0
+
+% 0 1 0 03e0a327e9da7ab213ff5de6450eff86
+
+% 0 1 0 1858603df920a6d80578e0c8ca677d25
+
+% 1 1 0 1fd95640572910df15de2b6c91fcbd2c
+
+@ 0 1 0 1cc3c2cbbede206c1cf01f6ab74ae88a
++           label İki kontrol noktasıyla kübik bir eğri
+
+% 1 1 0 00668ba1f67b60731c7bd8a70363c80d
+
+% 0 1 0 11784179cc8f41451a87739d20a72f93
+
+% 0 1 0 1bf812d1fc1c39e61c26321408923659
+
+% 1 1 0 12b881568f4fe9cf08861c99505b9bb8
+
+@ 0 1 0 1d459c4f1cf7dc061b04ed8c9a192509
++           label Delta olarak göreli bir adım
+
+% 1 1 0 0821f775e6eddb2f0fda02e61073ecea
+
+% 0 1 0 0ab1fbf50eaeee1e029b1dd323b6b275
+
+% 0 1 0 11ff6739a524b1671927c3d77b907252
+
+% 1 1 0 09d4669147ff2bee0ae9c08d47692bdf
+
+@ 0 1 0 0ed66323eac7e724082346d6d4cd94d8
++           label Başlangıca geri kapatılmış
+
+% 1 1 0 09405ffd204edf61002fbd6e46f02db1
+
+% 0 1 0 11382bdc3b7112c611ba9110d884b696
+
+% 0 1 0 1a863cb2af09c9c40ff9fc4c0c10fe07
+
+% 0 1 0 06815e163f7fc80707491a0170cb6846
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+@ 0 4 0 12ce468c0b9736171742e8ae1c969da8
++         Tek eksen boyunca göreli bir çizgi `h` ya da `v` olarak yazılır. Yönlü adımlar
++         `#lineUp`, `#lineDown`, `#lineLeft`, `#lineRight` ve `move…` ikizleri, SVG'nin eksenlerinde
++         birer uzunluk alır; bu eksenlerde `y` aşağı doğru büyür: `lineUp(v)`, `Delta(0, -v)` çizer
++         (bir `v` adımı) ve `lineLeft(v)`, `Delta(-v, 0)` çizer (bir `h` adımı).
+
+% 0 1 0 1dfb5831bdb66a1f1b3c108952c9493e
+
+% 0 1 0 1e1a578846bb0f81055995106fcbd9c9
+
+% 0 1 0 025a632d3f3ae64a1abf37926b1f8e08
+
+@ 0 24 0 05bd8f5ab2e50a031474f6bd73b92d0b
++     entry #ops   yol işlemleri, en yenisi önce
++     entry #style   satır içi CSS ya da `Unset`
++     entry #id   tanımlayıcı ya da `Unset`
++     entry #transforms   `transform` özniteliği olarak yazılan dönüşümler
++     entry #moveTo   `M`: mutlak bir noktaya hareket
++     entry #lineTo   `L`: mutlak bir noktaya çizgi
++     entry #move   `m`: bir `Delta` kadar hareket
++     entry #line   `l`, `h` ya da `v`: bir `Delta` kadar çizgi; tek eksen boyuncaysa `h` ya da `v` olarak yazılır
++     entry #curve   `c` ya da `s`: her iki kontrol noktasıyla ya da yalnızca ikincisiyle göreli kübik eğri
++         `curve(ctrl1, ctrl2, point)` tam bir kübik eğridir; `curve(ctrl2, point)`, ilk kontrol noktası
++         yansıtılarak önceki eğriden düzgünce devam eder.
++     entry #curveTo   `C` ya da `S`: her iki kontrol noktasıyla ya da yalnızca ikincisiyle mutlak kübik eğri
++     entry #quadCurve   `q` ya da `t`: kontrol noktasıyla ya da düzgünce devam eden göreli ikinci dereceden eğri
++     entry #quadCurveTo   `Q` ya da `T`: kontrol noktasıyla ya da düzgünce devam eden mutlak ikinci dereceden eğri
++     entry #moveUp   `Move(Delta(0, -value))` olarak yazılan göreli bir hareket
++     entry #moveDown   `Move(Delta(0, value))` olarak yazılan göreli bir hareket
++     entry #moveLeft   `Move(Delta(-value, 0))` olarak yazılan göreli bir hareket
++     entry #moveRight   `Move(Delta(value, 0))` olarak yazılan göreli bir hareket
++     entry #lineUp   `Draw(Delta(0, -value))` olarak yazılan, `v -value` olarak işlenen göreli bir çizgi
++     entry #lineDown   `Draw(Delta(0, value))` olarak yazılan, `v value` olarak işlenen göreli bir çizgi
++     entry #lineLeft   `Draw(Delta(-value, 0))` olarak yazılan, `h -value` olarak işlenen göreli bir çizgi
++     entry #lineRight   `Draw(Delta(value, 0))` olarak yazılan, `h value` olarak işlenen göreli bir çizgi
++     entry #closed   `Z`: geçerli alt yolu başlangıcına geri kapatır
++   entry .Ellipse   bir `<ellipse>` ya da yarıçapları eşit olduğunda bir `<circle>`
+
+% 1 1 0 10c808a32f58064b10342d2c73399624
+
+% 0 1 0 07ed1b52243c562605c5c4aa422c491b
+
+@ 0 3 0 1c874e85682b28af181bf0c3be3fda86
++         `angle` değer üzerinde tutulur ama henüz öğeye yazılmaz: bir elips
++         `cx`, `cy`, `rx` ve `ry` ile (ya da `#circle` doğru olduğunda bir `<circle>` olarak `r` ile) işlenir. `Circle`
++         eşit yarıçaplı ve sıfır açılı bir tane oluşturur; ayrıştırılan bir `<circle>` da bir `Ellipse`'tir.
+
+% 2 1 0 175672264599232809270886375b4313
+
+% 3 1 0 10fde6e842bc4e30190ddb4e7746c4d1
+
+% 0 1 0 1f283c166c9003a9011a47c33978fe80
+
+% 0 1 0 05d4da257891c8a4010a8099214df18f
+
+% 1 1 0 001acbe931eef65b0b5d58be333c44cd
+
+% 0 1 0 085b3b5b1c55a6511e7eaa55010df8b8
+
+@ 0 9 0 060d67a6c045665d0fbacb85f185753d
++     entry #center   merkez
++     entry #xRadius   yatay yarıçap
++     entry #yRadius   dikey yarıçap
++     entry #angle   eksenlerin dönüşü, bir `Angle`; öğeye yazılmaz
++     entry #transforms   `transform` özniteliği olarak yazılan dönüşümler
++     entry #style   satır içi CSS ya da `Unset`
++     entry #id   tanımlayıcı ya da `Unset`
++     entry #circle   iki yarıçapın eşit olup olmadığı, yani öğenin bir `<circle>` olup olmadığı
++   entry .Group   bir `<g>`: birlikte hareket eden, stillenen ve tanımlanan şekiller
+
+% 1 1 0 0378bbfa81493dc111c2d69960918e20
+
+@ 0 4 0 16fe0f4d1968c17012bd8c1ca52dfe31
++         `Group(figures, id = Unset, style = Unset, transforms = Nil)`. Bir grafiğin eksenleri ya da
++         serilerinden biri bir gruptur, böylece bölümün tamamı değiştiğinde tanımlayıcısıyla bulunup
++         değiştirilebilir. `fonts`'u içindeki yazıların yazı tipleridir, böylece metin ne kadar derine
++         yerleştirilmiş olursa olsun bir `Svg` yazı tipi başına bir `@font-face` taşır.
+
+% 2 1 0 124adfa1ee2c3827181d338326f2d362
+
+% 3 1 0 16cd73cedf39c5ae09cea1a523750a1f
+
+% 0 1 0 14904f22ac23f3e01faa62295a70b870
+
+% 0 1 0 0916a8923a79a2d311a9a2c821ab484e
+
+% 0 1 0 0ce0da82d03b821714ddb2607b9141eb
+
+% 1 1 0 09fae7b3cd85b15d1c621b034acbb423
+
+@ 0 6 0 0b0480e805b844131d2ed483eec5f13c
++     entry #figures   şekiller, çizim sırasıyla
++     entry #id   tanımlayıcı ya da `Unset`
++     entry #style   satır içi CSS ya da `Unset`
++     entry #transforms   içindeki her şekle uygulanan dönüşümler
++     entry #fonts   içindeki her yazının yazı tipleri, özyinelemeli olarak
++   entry .Polyline   mutlak noktalardan geçen bir `<polyline>` ya da kapalıysa bir `<polygon>`
+
+% 1 1 0 0c4f4bca5ff6c10411bffda11c0ab927
+
+@ 0 4 0 0eb7ef05fe56f7180145354a4900ec7f
++         `Polyline(points, closed = false, id = Unset, style = Unset, transforms = Nil)`.
++         Her köşe için bir yol işlemi olmadan, çizilen bir çizginin, altındaki alanın ya da bir çubuğun ana hattının
++         şekli: çizilen bir çizgi ve altındaki dolu alan, tek bir bayrağı farklı olan aynı
++         şekildir.
+
+% 2 1 0 0fcf2b45370085e110ba3be98d81992e
+
+% 3 1 0 06463abc4bd9cf9005d544abc749fe47
+
+% 0 1 0 1b940cdabc50ac571a1d9401c0ad780e
+
+% 0 1 0 1dcab334f7cdb6ab15a4ec0272b0b753
+
+% 0 1 0 091fabe6c0d27d3f122df07364d544d3
+
+% 0 1 0 0532ac1a8376d4ff07718b9d20094d57
+
+% 1 1 0 1fb3d4f0537c12de11a73acf5b60f24c
+
+@ 0 6 0 071ff754b36f7cd51d156f01a6bc6204
++     entry #points   köşeler, sırasıyla
++     entry #closed   son noktanın ilkine birleşip birleşmediği: `<polyline>` yerine bir `<polygon>`
++     entry #id   tanımlayıcı ya da `Unset`
++     entry #style   satır içi CSS ya da `Unset`
++     entry #transforms   `transform` özniteliği olarak yazılan dönüşümler
++   entry .Lettering   bir `<text>`: bir konuma dizilmiş, başından, ortasından ya da sonundan sabitlenmiş bir karakter dizisi
+
+% 1 1 0 1d8ebb267b934356068b5fa77bfbcd3a
+
+% 0 1 0 1412017480ff481e100b5e3ef298ab7d
+
+@ 0 5 0 05cefa34e130fc8f1a4c8bf99aeb6019
++         Unset, font = Unset, transforms = Nil)`. Çizimdeki karşılığına göre adlandırılmıştır, çünkü `Text`
++         dize türüdür. `#anchor`, konumun dizinin başı mı, ortası mı yoksa sonu mu
++         olduğunu söyler (`text-anchor`, `Start` için atlanır), `#baseline` ise glif'lerin hangi
++         çizgisinin konuma oturduğunu (`dominant-baseline`, ayarlanmamışsa görüntüleyiciye bırakılır).
++         Metin kaçışlanır: `a < b`, `a &lt; b` olarak işlenir.
+
+% 2 1 0 116e80c534a7c84a0014565676f547ad
+
+% 3 1 0 11dab317146828dd1840d8b758ee9161
+
+% 0 1 0 1fc0abf00997532503e7239263ecf14a
+
+% 0 1 0 01d7220d7f0fda1d1e4a0e18f8b1b3be
+
+% 1 1 0 152fc778c9ff6a720c5f9e1eb0ced78d
+
+@ 0 6 0 0eb0b47d435b79cf18707f518fe57fb9
++         `#font` bir `Font in Web`'dir: yazı tipi için bir tedarikle eşleştirilmiş bir yüz; yalnızca
++         böyle bir tedarikin kapsamda olduğu yerde vardır, bu yüzden tedariki olmayan bir yazı tipi bir SVG'ye
++         yazı yazamaz. Yazı tipinin bildirimleri (`font-family`, `font-weight`, …) satır içi
++         stile katılır ve `Svg`, yazılarının adını verdiği her yazı tipi için `@font-face` kurallarından oluşan
++         bir `<style>`'ı tanımlarına yazar; `Web.sansSerifFont` gibi genel bir aile hiçbir
++         şey eklemez.
+
+% 2 1 0 0aac0b06dd2a5cbe16f1d4cdd9b63a91
+
+% 3 1 0 172102b55709b7721821ab6c1f65e836
+
+% 0 1 0 020998cd3ec9f4781ef2dbe8f889db11
+
+% 0 1 0 1eae9e655630c3df1fc8c5c6173f2efd
+
+% 0 1 0 1b0408c6001ad5aa17177fb893424a4b
+
+% 0 1 0 0a7c319645667e1110c5172d112a4098
+
+% 1 1 0 0106ea91fb634b7b1f91f97935ade059
+
+@ 0 3 0 15fa461afe7622ca0be217e8e7d1ef16
++         `Font(face)`, ortamı atandığı `Optional[Font in Web]` alanından çıkarır;
++         başka yerlerde `Web.font(face)` yazılır.
++     entry .Anchor   metnin konumuna göre durduğu yer: `Start`, `Middle` ya da `End`
+
+% 1 1 0 0a8fee495b21d3231cfa278ee7cf3b5b
+
+@ 0 3 0 0c6154ee654f8e3e1db832c96d010ea6
++           `text-anchor` özniteliği; yalnızca `Start` olmadığında yazılır.
++       entry #text   öznitelik değeri: `start`, `middle` ya da `end`
++     entry .Baseline   metnin hangi çizgisinin konuma oturduğu: `Alphabetic`, `Middle` ya da `Hanging`
+
+% 1 1 0 0e02dd7a110a0dc4120aca8455a6847e
+
+@ 0 13 0 0beb301bae4755be10aa64af2e213c1e
++           `dominant-baseline` özniteliği. Ayarlanmamış bir taban çizgisi bunu görüntüleyiciye bırakır; o da
++           alfabetik taban çizgisidir; `Hanging`, metni konumun altına asar; bir eksenin altındaki
++           bir etiketin istediği budur.
++       entry #text   öznitelik değeri: `alphabetic`, `middle` ya da `hanging`
++     entry #position   sabitleme noktası
++     entry #text   karakterler, yazılırken kaçışlanır
++     entry #anchor   `Lettering.Anchor`
++     entry #baseline   `Lettering.Baseline` ya da `Unset`
++     entry #id   tanımlayıcı ya da `Unset`
++     entry #style   satır içi CSS ya da `Unset`; yazı tipinin bildirimleri buna eklenir
++     entry #font   `Font in Web` ya da görüntüleyicinin varsayılanı için `Unset`
++     entry #transforms   `transform` özniteliği olarak yazılan dönüşümler
++     entry #fonts   tek öğeli bir liste olarak yazı tipi ya da hiçbiri
+
+@ 0 1 0 12c3d44a6d22bb8b1c385a50bfcc29ae
++ entry .Circle   yarıçapları eşit bir `Ellipse` oluşturur: bir `<circle>`
+
+% 1 1 0 0bbe356bbac3bc79112fe3ce904925e7
+
+@ 0 3 0 184ed30fead6d0ae1290a8548299a4b5
++       `Circle(center, radius, transforms = Nil, style = Unset, id = Unset)`, her iki yarıçapı da
++       verilen yarıçap olan ve açısı sıfır olan bir `Svg.Ellipse`'tir. `Circle` türü yoktur: şekiller üzerindeki
++       bir eşleme, `circle` değeri doğru olan bir `Svg.Ellipse` görür.
+
+% 2 1 0 07e38f1b433aead3179d765fd75172d2
+
+% 3 1 0 1a7815f28dd35433153120ec4bb22056
+
+% 0 1 0 11494f920618b6b1134cb685c1a6d429
+
+% 0 1 0 155ecfccc7805a841833c4b32b44a400
+
+% 1 1 0 0b44a5571a163fab1515f6d8e116c038
+
+@ 0 1 0 048a99dafddb48470a44e60ce0cf3748
++   entry .apply   `Circle(center, radius, transforms, style, id)`: o yarıçaptaki elips
+
+@ 0 1 0 1f5795d2ab5dfadd0cd2a16508e6fa40
++ entry .Stroke   bir yol verisinin tek bir işlemi: bir hareket, bir çizgi, bir eğri, bir yay ya da bir kapatma
+
+% 1 1 0 0e9d1cab8e14b90b0335dc9a19f85240
+
+@ 0 9 0 046d430be927464d00cbb6b2002987ab
++       Durumlar, `To` sonekli ve `Point` alan mutlak bir biçimi, `Delta` alan göreli bir biçimle
++       eşleştirir: `MoveTo(point)` / `Move(shift)`, `DrawTo(point)` / `Draw(shift)`,
++       `CubicTo(ctrl1, ctrl2, point)` / `Cubic(ctrl1, ctrl2, shift)` (ilk kontrol noktası
++       `Optional`'dır: `Unset`, `S` / `s` gibi, önceki eğriden düzgünce devam eder),
++       `QuadraticTo(ctrl1, point)` / `Quadratic(ctrl1, shift)` (kontrol noktası ayarlanmamışsa
++       aynı biçimde `T` / `t`), `ArcTo(rx, ry, angle, largeArc, sweep, point)` / `Arc(…, shift)`
++       ve `Close`. Bir `Svg.Outline` bunların en yenisi önce gelen bir listesini tutar ve akıcı
++       metotları bunları oluşturur; bir pasta grafiğinin dilimleri doğrudan `MoveTo`, `DrawTo`, `ArcTo` ve
++       `Close` ile kurulur.
+
+% 2 1 0 0c51cf027029a6741a4ccf08ab6b3bd3
+
+% 3 1 0 130697da9d12d37109df4bc139b0528a
+
+% 0 1 0 16311d6ac92c76a01aace77b4e26e11f
+
+% 0 1 0 195b9d1eee049e791f6a3ecf764ce91f
+
+% 0 1 0 1c9a230863b1995d1e3c095b4ced85b7
+
+% 0 1 0 13dde68271081c2a03a0c080d3ce31b8
+
+% 0 1 0 0ee23ccf614bd01700a9a29310405222
+
+% 0 1 0 03c6a5bb7f218e2412f057a53b18e5dd
+
+% 0 1 0 11a2c465dccb49790b5ff0baa4f3aa22
+
+% 0 1 0 155cf17ec7a35f6a0b4f03be2702ca18
+
+% 1 1 0 0f9583bf3e618a3f01cd45302aaf4876
+
+% 0 1 0 04e908d0172218df0663ca8538622750
+
+% 0 1 0 190997c350639c25183b5b5610166ad7
+
+@ 0 8 0 1f7494430326bd8619e097e9ddf6ef87
++   entry .inspectable   bir çizgiyi durum adı ve alanlarıyla işler, `MoveTo(Point(x:0.0F ╱ y:0.0F))`
++       Türetilmek yerine açıkça yazılmıştır, çünkü yol verisi biçimi (`A 3.0 4.0 0.0 1 0 …`), okuyucunun
++       kaynakla eşleştirdiği durum adlarını düşürür.
++   entry .encodable   bir çizgi, yol verisi metni olarak, `stroke.encode` biçiminde
++       `M x y`, `m dx dy`, `L x y`, `l dx dy` (ya da kayma tek eksen boyuncaysa `h dx` / `v dy`),
++       `C c1, c2, p` / `S c2, p`, `Q c1, p` / `T p`, bunların küçük harfli göreli biçimleri,
++       bayrakları `1` ya da `0` olarak `A rx ry angle large sweep p` ve `Z`. Göreli yay,
++       kaynakta olduğu gibi `A` ve kaymasının bileşenleriyle yazılır.
+
+@ 0 2 0 087dabc951cce6cb1e3d680f127905d9
++ entry .Sweep   bir yayın yönü: `Clockwise` ya da `Counterclockwise`
++     `Stroke.ArcTo` ve `Stroke.Arc`'ın tarama bayrağı: `Clockwise`, SVG'nin tarama bayrağı `1`'dir.
+
+@ 0 2 0 149a74f1d33c258517f525af8d498638
++ entry .Orientation   bir eğmenin etki ettiği eksen: `Horizontal` (`skewX`) ya da `Vertical` (`skewY`)
++     `Transform.Skew`'in ve `skew` genişletmesinin ikinci argümanı; varsayılanı
+
+% 0 1 0 1d7f61404f7da27f14acaab4a86a0955
+
+@ 0 1 0 03fef6c6438371580bf7a950074a1f3d
++ entry .Transform   bir `transform` özniteliğinin tek bir girdisi: öteleme, ölçekleme, döndürme, eğme ya da matris
+
+% 1 1 0 1498b184110eb7b703b62db7ea8ed2ca
+
+@ 0 5 0 1294352859177c6a0ce2001752b82f75
++       `Translate(vector: Delta)`, `Scale(x, y: Optional[Float])` (`y` ayarlanmamışsa tekdüze),
++       `Rotate(angle: Angle)`, `Skew(angle, orientation = Horizontal)` ve `Matrix(affine:
++       Affine[Float])`. Bir şeklin `transforms` listesi sırayla, boşluklarla ayrılmış olarak
++       `transform` özniteliği şeklinde yazılır ve SVG bunları o sırayla uygular; akıcı genişletmeler
++       `translate`, `scale`, `rotate`, `skew` ve `transform`'un her biri bir tane ekler.
+
+% 2 1 0 023a89b81086db7b1df79e6b32976db9
+
+% 3 1 0 014c58868652367a07a418a42b84f4ed
+
+% 0 1 0 117eada43ff48ad012a87b516e059f3c
+
+% 0 1 0 0d3f4e8a90633c321b42d30086fb3ad2
+
+% 0 1 0 04212f15c81033400c9bc7d8f22d062c
+
+% 0 1 0 14ee284f379d77a40655e80fa6558ef9
+
+% 0 1 0 1dc97e4e03b663a5090850a8de17402b
+
+% 0 1 0 146104f30392e35b1b27bd0b8a77b242
+
+% 1 1 0 1f6e9f696a3412f21bf5781bc53b663f
+
+% 0 1 0 0252254bbef4119b0256a66c6c1b3896
+
+% 0 1 0 0d2b4b57da1cad0d13760b97f507bcc0
+
+@ 0 6 0 125d2d4a5c230ca30015e6cf0c858d5e
++   entry .inspectable   bir dönüşümü durum adı ve alanlarıyla işler
++       Durum durum açıkça yazılmıştır, çünkü `Angle`'ın örneği bir companion given'ı değil,
++       geodesy'de üst düzey bir given'dır.
++   entry .encodable   bir dönüşüm, öznitelik metni olarak, `transform.encode` biçiminde
++       `translate(dx,dy)`, `scale(x)` ya da `scale(x,y)`, `rotate(degrees)`, `skewX(degrees)` ya da
++       `skewY(degrees)` ve `matrix(a,b,c,d,e,f)`.
+
+@ 0 1 0 0b538ad661ca262909adfacb7e960111
++ entry .Transformable   dönüşüm listesi okunabilen ve değiştirilebilen bir şekil; böylece akıcı dönüşümler ona uygulanır
+
+% 1 1 0 01bba03178c0587e1d5982d671092ed1
+
+@ 0 5 0 1ed6229a4f0850bd1fdbbfcfc854164f
++       `value is Transformable`, `transforms(value)` ve `withTransforms(value, list)` sağlar.
++       Companion nesnesinde `Svg.Rectangle`, `Svg.Outline`, `Svg.Ellipse`, `Svg.Group`, `Svg.Polyline`,
++       `Svg.Lettering` ve `Svg`'nin kendisi için örnekler vardır; `translate`, `scale`, `rotate`, `skew`
++       ve `transform` genişletmelerinin gerektirdiği budur. `Transformable(get, put)`, bir çift saf
++       fonksiyondan kendi türünüz için bir örnek oluşturur.
+
+% 0 1 0 0a4dbde89e24e42c14fcc9338d478c14
+
+@ 0 12 0 184e348ced1390bd012fb142f5915720
++   entry .apply   `Transformable(get, put)`: bir getter'dan ve dönüşüm listesinin bir değiştiricisinden bir örnek
++       Her iki fonksiyon da saftır (`->`): örnek bunları tutar ve yakalama yapan bir fonksiyon,
++       tür sınıfı örneğinin kendisini bir yetenek yapardı.
++   entry .rectangle   bir `Rectangle`'ın dönüşümleri
++   entry .outline   bir `Outline`'ın dönüşümleri
++   entry .ellipse   bir `Ellipse`'in dönüşümleri
++   entry .svg   bir `Svg`'nin şekillerini bir `<g>` içine saran dönüşümleri
++   entry .group   bir `Group`'un dönüşümleri
++   entry .polyline   bir `Polyline`'ın dönüşümleri
++   entry .lettering   bir `Lettering`'in dönüşümleri
++   entry #transforms   değerin dönüşüm listesi
++   entry #withTransforms   dönüşüm listesi değiştirilmiş değer
+
+@ 0 6 0 074700bdc53f646d0b080bf09b578d48
++ entry .transform   bir şekle herhangi bir `Transform` ekler: `figure.transform(Transform.Rotate(angle))`
++     Her `Transformable` değer üzerinde bir genişletme; dönüşümün, değerin zaten sahip olduklarından
++     sonra eklendiği yeni bir değer döndürür. Diğer dört genişletmenin her biri bunun bir durumudur.
++     `import soundness.*` altında bu sözcüksel `transform`, oluşturulmuş bir `Affine` üzerinde mosquito'nun
++     `Affine#transform` genişletmesinin önüne geçer; ikisi birden istendiğinde o genişletme adıyla
++     içe aktarılır (`import mosquito.Affine.transform`).
+
+@ 0 1 0 1f42360db2ee811200694438beced87d
++ entry .translate   bir `Delta` kadar öteleme ekler: `figure.translate(Delta(3, 4))`
+
+% 1 1 0 03630288b440356d17053ac4e8c628c3
+
+% 2 1 0 1a16bf03b15040d00b646ac9e83c5256
+
+% 0 1 0 1f24307ede0980ec171023d61ebe95a8
+
+% 0 1 0 124cf80a6e10055914dd3d17f9ee8441
+
+% 0 1 0 14c7b1cf8fb52fa70d2d09c5c78efff4
+
+% 1 1 0 076636c1ae00de2c00314a64a1685382
+
+@ 0 1 0 173aa46c39abb8fc112d0a9be30fee12
++ entry .scale   tekdüze ya da iki çarpanla ölçekleme ekler: `figure.scale(2.0f)` ya da `figure.scale(2.0f, 3.0f)`
+
+@ 0 1 0 16e5dcc357fc11e607367a0e8a8fc9f3
++ entry .rotate   başlangıç noktası etrafında bir `Angle` kadar döndürme ekler: `figure.rotate(Angle.degrees(90))`
+
+% 1 1 0 176592b05e21ab2807d5134d3eae624b
+
+% 2 1 0 1066b6524b9711e51f53b4815173531a
+
+% 0 1 0 12c068f1a94da7521b73dcc4b2d6ccdd
+
+% 0 1 0 04f383fc59b4ec671f048724d59c747b
+
+% 1 1 0 0a68f5353bcad92911ed42b38bd94be8
+
+@ 0 2 0 182a338764615c091b576888f034c7aa
++     Dönüşümler uygulandıkları sırayla birleşir: burada dikdörtgen ötelenir, ardından
++     sonuç başlangıç noktası etrafında döndürülür.
+
+@ 0 1 0 157ed0ff2a08852f0f6ca72e596c2fc7
++ entry .skew   bir `Angle` kadar, varsayılan olarak yatay bir eğme ekler: `figure.skew(angle, Orientation.Vertical)`
+
+@ 0 1 0 1c574e5613cb8d661ba8c6779908ee3e
++ entry .Point   bir konum: `Float` olarak bir `x` ve bir `y`
+
+% 1 1 0 17171eddf4f4cb351bd8fbb7e58f86e7
+
+@ 0 5 0 1f9233b00f1e94ed0f23a7de654e533a
++       `Point(x, y)`, bir mosquito `Vector[Float, 2]` olarak tutulur. Bir `Point` ve bir `Delta`,
++       farklı şeyler için farklı türlerdir: bir nokta artı bir delta bir noktadır, bir nokta eksi bir
++       nokta bir deltadır ve iki nokta toplanmaz. Herhangi bir sayısal türde bir sayı çifti, beklenen
++       yerde bir `Point`'e dönüşür, bu yüzden `Svg.Rectangle((0, 0), 10, 5)` ve
++       `Svg.Outline().moveTo((3, 4))` bir kurucuya ihtiyaç duymaz.
+
+% 2 1 0 1f993c201a76b2fa18ab181fd147745b
+
+% 3 1 0 12c27fc1f1d973d01f1a481ba764cf15
+
+% 0 1 0 168d4c4918f943d00739e139d42c9f0d
+
+% 0 1 0 000290bb8819496f02a59cfeea367290
+
+% 0 1 0 153a50d09b82a0f105e98a6c20afffc5
+
+% 0 1 0 1a876e694a8cbe1600d318c85d59524d
+
+% 0 1 0 0293730ce90e9e990f84f1ea29b4ddc5
+
+% 1 1 0 0da4fd2a3a276e911a2593090aea654f
+
+% 0 1 0 1b620aa02b0638bd088c67ff6b882507
+
+@ 0 10 0 0285acca1e5a3032116b519deafed4f1
++   entry .apply   iki `Float`'tan `Point(x, y)`
++   entry .showable   SVG yol verisi biçimi: bir boşlukla ayrılmış iki sayı
++   entry .inspectable   `Point(x:3.0F ╱ y:4.0F)`, böylece bir nokta asla bir `Delta` ile karıştırılmaz
++   entry .fromTuple   bir `Point` beklenen her yerde, herhangi iki sayısal türden bir çift, bir `Point` olarak
++   entry .addable   `point + delta`: yeri değiştirilmiş nokta
++   entry .subtractableByDelta   `point - delta`: geri kaydırılmış nokta
++   entry .subtractableByPoint   `point - point`: ikinciden birinciye `Delta`
++   entry #vector   alttaki `Vector[Float, 2]`
++   entry #x   yatay koordinat
++   entry #y   SVG'deki gibi aşağı doğru artan dikey koordinat
+
+@ 0 1 0 19675754fbbbde480801a03f16c9cca1
++ entry .Delta   bir yer değiştirme: `Float` olarak bir `dx` ve bir `dy`
+
+% 1 1 0 0e7e1a1527b49de4026fe359be4760cd
+
+@ 0 4 0 0b8d38ad27cd16121fe19a24bec7c3b8
++       `Delta(dx, dy)`, bir mosquito `Vector[Float, 2]` olarak tutulur. Deltalar toplanır, çıkarılır, eksi
++       işaretlenir ve her iki taraftan bir `Int`, `Float` ya da `Double` ile ölçeklenir ve bir `Point`'in yerini değiştirir.
++       Adlandırılmış yönler `Up`, `Down`, `Left` ve `Right` birim deltalardır, böylece yer değiştirme aritmetiği
++       sade okunur; bir demet, tekli bir `+` ya da `-` ile bir deltaya dönüşür.
+
+% 2 1 0 105468fd32782f6509f53fcf6e3b05d9
+
+% 3 1 0 11d75884a8096662024e57c5e0d8a9e8
+
+% 0 1 0 0b37e673495fe2ef18f306a5b47b878a
+
+% 0 1 0 040ee1e9a5f34c411d9d2a940169fe8f
+
+% 0 1 0 09dc78f5d436f22a1000321436c24964
+
+% 0 1 0 1baecd2843c60883055286cb2795261c
+
+% 1 1 0 188e0fb5bb3945c51f679e1d6830ecfa
+
+% 0 1 0 1721fefb328661f51326c57d703470c7
+
+% 0 1 0 0accbaf07b1697841e45e9a4d4dddbae
+
+@ 0 3 0 0ec82b1603ad32f006c4c00228967cb4
++   entry .apply   iki `Float`'tan `Delta(dx, dy)`
++   entry .showable   yol verisinin göreli bir adımı yazdığı gibi, bir boşlukla ayrılmış iki bileşen
++   entry .inspectable   `Delta(dx:1.0F ╱ dy:-2.0F)`; bir `Point`'ten ayırt etmek için etiketlenmiştir
+
+% 0 1 0 1571a1eeb7a23ddc1cf197f06e18c061
+
+% 0 1 0 041cc920e950d6b709437c0b9b389856
+
+% 0 1 0 02e5c78c518207ea12ea35bf795e1d8a
+
+% 0 1 0 159e8d64ca57acd1031606f8116d4213
+
+@ 0 1 0 09d537106a9102aa1ac8c2610d4c4477
++   entry .multiplicableDouble   `double * delta`, `Float`'a yuvarlanır
+
+% 0 1 0 0df0932a882e99b5159aa9bc8ec78118
+
+% 0 1 0 1197e0b1064e12250e110e29aa215ba2
+
+@ 0 1 0 0c9866c79635bcff1408e5a039950e1b
++   entry .multiplicableByDouble   `delta * double`, `Float`'a yuvarlanır
+
+% 0 1 0 06d461a08ce4b3611c90fa7596aac16b
+
+@ 0 3 0 186cd98253a2cb940b073879a98373ad
++   entry #vector   alttaki `Vector[Float, 2]`
++   entry #dx   yatay bileşen
++   entry #dy   aşağı doğru pozitif olan dikey bileşen
+
+@ 0 5 0 1a1b9b04c7ea836f16c43928fc537815
++   entry .Up   yukarı doğru birim delta: `Delta(0, -1)`, çünkü SVG'nin y ekseni aşağıyı gösterir
++       `7*Up`, `Delta(0, -7)`'dir.
++   entry .Down   aşağı doğru birim delta: `Delta(0, 1)`
++   entry .Left   sola doğru birim delta: `Delta(-1, 0)`
++   entry .Right   sağa doğru birim delta: `Delta(1, 0)`
+
+@ 0 3 0 102a7baec3dc4b2503afbf1648671dfe
++ entry .unary_+   bir `Delta` olarak iki sayıdan oluşan bir demet: `+(3, 4)`, `Delta(3, 4)`'tür
++     Herhangi iki sayısal türden bir çift üzerinde bir genişletme, böylece bir yer değiştirme
++     kurucu olmadan yazılabilir: `rectangle.translate(+(3, 4))`.
+
+@ 0 2 0 02835127fdfb531e0cc2352fecf74e0b
++ entry .negatableTuple   bir `Delta` olarak eksi işaretlenmiş iki sayılık bir demet: `-(3, 4)`, `Delta(-3, -4)`'tür
++     Bir çift üzerindeki tekli `-`'yi ters yer değiştirme yapan `Negatable` given'ı.
+
+@ 0 1 0 1b16167e55d302a51d598e7c6d0d6c99
++ entry .Stop   bir gradyanın renk durağı: `[0, 1]` aralığında bir konum ve herhangi bir `Chromatic` türünde bir renk
+
+% 1 1 0 1baf7f77cc82eeeb0f9b5eff8fc926c0
+
+@ 0 4 0 1bb153710f68713918b55dee48dff138
++       `Stop(offset, color)`; burada konum bir cardinality `0.0 ~ 1.0`'dır — sınırlı bir sayı,
++       bu yüzden aralık dışındaki bir konum derlenmez — ve renk, `WebColors` değeri ya da bir `Srgb` gibi
++       `Chromatic` örneği olan herhangi bir türdür. `stop.in[Xml]` olarak işlendiğinde
++       renk altı onaltılık basamaktır.
+
+% 2 1 0 1591796444acb78d0b6a46ee980b6674
+
+% 3 1 0 085b18e86d4978a215454316c2dfe5f7
+
+% 0 1 0 0fdf8ff4656033091c3b955b61e7b2e9
+
+% 1 1 0 089f9eb470ce1e7f1330d2a6901e2277
+
+% 0 1 0 175f1a93cada7442102b7a5cff901474
+
+@ 0 6 0 13bbd24357e1462607589bd894f52c55
++   entry .encodable   rengi `#rrggbb` olan bir `<stop>` öğesi, `stop.in[Xml]` olarak
++       Çıplak bir parametre üzerinden değil `stop <: Stop[color]` olarak sınırlandırılmıştır, bu yüzden
++       xylophone'un her şeyi yakalayan XML kodlayıcısından daha özgüldür.
++   entry #offset   durağın gradyan boyunca bulunduğu yer, `0.0`'dan `1.0`'a
++   entry #color   renk
++   entry #chromatic   oluşturma sırasında yakalanan, renk türünün `Chromatic` örneği
+
+@ 0 1 0 1d3b82048428acb80a8d68ab646a2051
++ entry .Segment   ham bir yol verisi komutu: bir simge ve sayısal ya da mantıksal parametreleri, metin olarak
+
+% 1 1 0 14f3150e4eb72d66138d898a13ad59c0
+
+@ 0 6 0 0e6ad8fe794695af1ac4962ab0af76ed
++       `Segment(symbol, parameters*)`, simge, bir boşluk ve boşluklarla ayrılmış parametreler
++       olarak işlenir; mantıksal değer `1` ya da `0` olarak yazılır. `soundness` şemsiye modülüne
++       dışa aktarılmayan alt düzey bir yardımcı; türlendirilmiş biçim `Stroke`'tur.
++   entry #symbol   komut harfi
++   entry #parameters   sayılar ve bayraklar
++   entry #text   yol verisi metni olarak komut
+
+@ 0 7 0 1ac1d8eff09e40e51ab76610e38dc3b9
++ entry .Affine   mosquito'nun iki boyutlu afin matrisi, `Transform.Matrix` için yeniden dışa aktarılır
++     `Affine(a, b, c, d, e, f)`, iki boyutlu bir afin dönüşümün altı canlı girdisini SVG'nin
++     `matrix(a, b, c, d, e, f)`'inin aldığı sırayla tutar; savagery bunu `Float` ile kullanır.
++     `Affine.identity[Float]` nötr matristir; mosquito'nun `transform(x, y)` ve
++     `andThen(next)` genişletmeleri matrisleri uygular ve birleştirir. `import soundness.*` altında bu
++     iki adın, oluşturulmuş bir `Affine` üzerinde savagery'nin `transform`'u ve functions'ın `andThen`'i
++     önüne geçer, bu yüzden adlarıyla içe aktarılırlar: `import mosquito.Affine.{andThen,
+
+% 0 1 0 097f813f803eea321be7ec4df408e54c
+
+% 2 1 0 18d00d9e19c666f71a52131a869eb373
+
+% 3 1 0 1091f7143a5ec4a30edc4debbf491e4b
+
+% 0 1 0 13369e175144f8f30193a7762017dfda
+
+% 0 1 0 11d2d3356f39d1bb0fec138ada000dd7
+
+% 0 1 0 1dbfe704cecffbd1015c70abc4549c7c
+
+% 0 1 0 09b184e9ee68a8921a229b220a8fe85f
+
+% 1 1 0 1e7bd80ebda10a7a0add29eec6b27872
+
+@ 0 1 0 18fe6221f62aaad4193d8c75cdef0332
++ entry .construables   bir `Svg`'nin medya türünden oluşturulmasını sağlayan, adıyla içe aktarılan given
+
+% 1 1 0 0c07f3d7d9a3901c1c82c5c97e26f8d8
+
+% 1 1 0 129f526836097231016708ddcda3f573
+
+% 2 1 0 0bc97b6e16268c230d2159d6da92bed9
+
+% 0 1 0 1162d8fa985e498f135221164936da81
+
+% 1 1 0 1adca76ca22857b6101665ad11eb14a0
+
+% 0 1 0 147329cc30a7830c15ab8ed1c1431ac8
+
+@ 0 3 0 1aa7763bf33dc8ab064a7f8c1d0e707e
++       Medya türüne göre bir tür seçen kod yolları — bir HTTP yanıtı, medya türüne göre bir dosya — için
++       bir `image/svg+xml` gövdesinin oluşturduğu tür olarak `Svg`'yi belirler. `import
++       savagery.*` onu kapsama getirmez.

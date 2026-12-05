@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 8 0 0b9204f4827a51480c8ce4f88f0f56b5
++ entry .n   `n"…"` interpolatörü: kod derlenirken kapsamdaki düzlemlere karşı denetlenen bir ad literali
++     `n"main"`, düzlemi kapsamda `Nominative` given'ı bulunan ve literalin kurallarını karşıladığı
++     her düzlemin kesişimi olan bir `Name`'dir; bu yüzden tek bir literal, bu düzlemlerden herhangi birinin
++     gerektiği her yerde iş görür ve kapsamdaki hiçbir düzlem onu kabul etmiyorsa bu bir derleme hatasıdır: _the
++     name `.` is not a valid identifier in any namespace in scope_; ardından adın bu düzlemlerin her birinde
++     çiğnediği kural gelir. Beklenen tür
++     `Name[Tag]` iken, `Tag`'in kurallarından birini çiğneyen bir literal uyum sağlamaz, çünkü `Tag`
++     literalin geçerli bulunduğu düzlemler arasında değildir.
+
+@ 0 23 0 1d3d4d19160870a61fc9a3bdede26579
++     entry .verify   `Name.verify[literal, plane]`: kod derlenirken tek bir düzleme karşı denetlenen bir literal
++         Adı bir literal dize türü, düzlemi bir tür olarak alan bir `inline` metot; ya
++         `Name[plane]`'e dönüştürülmüş literale açılır ya da derlemeyi kuralın kendi sözcükleriyle
++         başarısız kılar: _the name 0day is not valid because it must not start with 0_.
++         `n"…"` interpolatörü denetlenmiş bir literal yazmanın olağan yoludur; `verify` ise düzlemi
++         elinde bulunduran ve `n"…"`'in yaptığı, kapsamdaki her düzlem üzerinden çıkarımı
++         istemeyen kod için olan biçimdir.
++     entry .encodable   bir ad, kendisi olan metin olarak kodlanır
++         Herhangi bir `Name[plane]` için `Encodable in Text` given'ı: özdeşlik; bu yüzden bir ad
++         tam olarak metni gibi serileştirilir.
++     entry .inspectable   bir ad, `n"…"` olarak incelenir; kendisi olan metinden ayırt edilebilir
++         `Name[Any]`'nin herhangi bir alt türü için `Inspectable` given'ı. Bir `Name` bir `Text`'tir; bu yüzden
++         kendine ait bir örnek olmasa `Text` örneğine ulaşır ve `t"…"` olarak görüntülenirdi; doğrulanmış
++         bir ad da denetlenmemiş metinden ayırt edilemezdi; bu örnek ise
++         `n"puck"` görüntüler; karakterler bir metin literalinde olduğu gibi kaçışlanır.
++         Tek bir düzlem için değil, `Name[Any]`'nin her alt türü için yazılmıştır, çünkü bir tür sınıfının `Self`'i
++         değişmeyendir (invariant) ve `Name[Linux]` için bir örnek `Name[Linux & Posix]`'i kapsamazdı.
++     entry .decodable   `text.as[Name[plane]]`: `Decodable` tür sınıfı aracılığıyla doğrulamalı kod çözme
++         Kapsamda `Nominative` given'ı bulunan herhangi bir `plane` için kullanılabilen, metnin kodunu
++         `Name[plane](text)` ile çözen bir `inline` given. Kapsamda, metnin başarısız olduğu ilk kuralla
++         bildirilen bir `Tactic[Name.Error]` gerektirir; böylece alanlarının kodunu
++         `Decodable` aracılığıyla çözen her biçim — bir JSON belgesi, bir komut satırı argümanı, bir yol öğesi —
++         bir `Name[plane]`'i doğrudan okuyabilir ve geçersiz olanı sınırda reddedebilir.

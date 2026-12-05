@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 104d47488194876904455c1027da83db
++ row  Soundness'ın kendi saf Scala kodu  `soundness`  `soundnessHttp`, `soundnessHttpd`, `soundnessProvider`
++ row  Üçüncü bir taraf  kendi adı  `opensslProvider`, `re2`

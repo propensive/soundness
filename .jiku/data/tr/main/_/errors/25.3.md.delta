@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 099de66aea54d9f618fbc03a5cc74ef9
++ `distillate.Decodable.enumeration`, bir `reflect.Enum` değerini (yeniden etiketlenmiş olabilecek) adından çözer.
++ Oluşturulan ileti şudur: `the specified variant ($inputLabel) is not one of the valid variants

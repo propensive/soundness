@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 8 0 0e1d7bd5116b163c0167d6a37913e98f
++ Tasarımın tek bir gereksinimi vardır. Bir pencere tek bir tüketiciye aittir; bu yüzden bir akış iki kez
++ okunmamalı ya da paylaşılmamalıdır. Bu yalnızca belgelenmekle kalmaz, denetlenir. Bir akış dışlayıcı bir
++ [yetenektir][capability] ve akış kütüphaneleri
++ [yakalama ve ayrılık denetimi](../../philosophy/capture-checking.md) etkin olarak derlenir. Bir
++ akışı tüketildikten sonra yeniden kullanmak ya da kaynağına sahip olan kapsamdan kaçmasına izin vermek,
++ iki denetimi de etkinleştiren kodda bir derleme hatasıdır. Yeniden oynatma gerçekten isteniyorsa `memoize`
++ akışı bir kez [değişmez][immutable] bir değere boşaltır; bu değer daha sonra serbestçe paylaşılabilir. Bu,
++ tembel bir listenin örtük önbelleğe almasının açık ve sınırlı karşılığıdır.
+
+% 0 1 0 1b7dba00ff2a64b704cf6d2b462d8cc4
+
+@ 0 5 0 12ca85145116b4c61780eb29f34a75ef
++ Bir `mark`, dönülecek ya da kopyalanacak bir noktayı kaydeder. `grab`, iki işaret arasındaki her şeyi,
++ kaynağın sağlandığı bloklara yayılsa bile, tek bir değer olarak verir. Ancak
++ bir işaret yalnızca `hold` içinde alınabilir, ondan kopyalanabilir ve ona dönülebilir; bu blok,
++ işaretli bölgeyi blok bitene kadar arabellekte tutar. `hold` dışında imleç,
++ zaten geçtiği şeyi atmakta serbesttir:

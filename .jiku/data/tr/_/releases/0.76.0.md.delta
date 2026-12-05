@@ -1,0 +1,83 @@
+jiku 2 language
+
+% 0 1 0 15e6138b4d17655c05cb116ac5bc40be
+
+@ 0 1 0 0c317f1bccbd5c540db4dc02e817c466
++ 0.75.0'dan bu yana 32 çekme isteğiyle 15 Kasım 2026'da yayımlandı. Kodun güncellenmesini gerektiren değişiklikler [geçiş notlarında](https://github.com/propensive/soundness/blob/main/etc/migration/0.76.0.md) listelenmiştir.
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## Genel
+
+@ 0 14 0 1e952956f9127589088cf132bee1df78
++ - Hatalar, Soundness'ın Proscala, TEL ve XEK ile paylaştığı şema olan bolt kodlarıyla tanımlanır: `↯/s.100.2.3`, 100 numaralı kütüphanenin ikinci hatasının üçüncü varyantıdır. `fulminate.Bolt` bunları okur ve yazar; [hata sayfaları](../errors/modules.md) da bunlara göre numaralandırılmıştır. ([#2493](https://github.com/propensive/soundness/pull/2493))
++ - Anlamlarından fazlasını iddia eden adlar sahiplerinin içine yerleştirildi: `TableCell`, `CompileEvent` ve `AcpAgent` kendi kavramlarının nesnelerine taşındı, `Frame`, `Pane` ve `Image` gibi tek sözcüklü adlar belirli bir sahibin altına taşındı ve artık hiçbir ad iki kütüphane tarafından dışa aktarılmıyor. ([#2484](https://github.com/propensive/soundness/pull/2484))
++ - Soundness, 1.1.1 sürümünün inline edici gerilemelerini düzelten Proscala 1.1.3 ile derleniyor; bu yüzden onlar için yapılan geçici çözümler kaldırıldı. ([#2494](https://github.com/propensive/soundness/pull/2494))
++ - Soundness, TASTy'den yeniden derlemedeki üç kusuru düzelten Proscala 1.1.4 ile derleniyor; bu yüzden onlar için yapılan geçici çözümler kaldırıldı. ([#2505](https://github.com/propensive/soundness/pull/2505))
++ - Belgelerdeki, testlerdeki ve kıyaslamalardaki her örnek, yeni bir [örnekler standardı](../standards/examples.md) uyarınca Shakespeare'den alınmıştır. ([#2483](https://github.com/propensive/soundness/pull/2483))
++ - Her [eğitim](../soundness/modules/overview.md) açıklık için yeniden yazıldı: her örneğin çıktısı altında gösteriliyor, başarısız olan örnekler için derleyicinin kendi iletileri veriliyor ve bir terimler sözlüğü ekleniyor. ([#2467](https://github.com/propensive/soundness/pull/2467))
++ - Belgeler Fransızcaya çevrildi. ([#2496](https://github.com/propensive/soundness/pull/2496))
++ - Belgelerdeki tablolar, her biri kaynağa karşı denetlenen yaklaşık 600 Fuel tablosu olarak yazılıyor. ([#2439](https://github.com/propensive/soundness/pull/2439))
++ - Bir takvim, bir karma ya da bir arka uç gibi birkaç seçenek altında gösterilen kod, her seçenek için bir sekmesi olan tek bir bloktur. ([#2441](https://github.com/propensive/soundness/pull/2441))
++ - API katmanları Fuel altında derleniyor; Fuel, WASI, OAuth sunucusu ve form bileşenleri dahil, belgeledikleri her bileşeni denetliyor. ([#2430](https://github.com/propensive/soundness/pull/2430))
++ - Eğitimler, standartlar, yol haritası, hata sayfaları ve geçiş notları Fuel altında derleniyor; Fuel bunlarda önce 433, sonra 8 hata bildirdi. ([#2431](https://github.com/propensive/soundness/pull/2431))
++ - [Türetme](../soundness/modules/derivation.md) eğitimi, kurallarının koleksiyon işlemlerini yeniden doğrudan inline gövdelerinde yazıyor. ([#2433](https://github.com/propensive/soundness/pull/2433))
++ - Yedi hata düzeltildi: metin ölçmede, CBOR tanı gösteriminde, `Catalog#apply` içinde, bir dil sunucusunu başlatmada, `Introspect.syntax` içinde, OpenAPI temel URL'lerinde ve APK'lar hakkındaki bir derleyici iletisinde. ([#2486](https://github.com/propensive/soundness/pull/2486))
++ - `make test` ve `make bench`, Mill'in paralelliğini sınırlıyor; böylece 16 GB'lık bir makinenin belleği en büyük test modüllerini derlerken artık tükenmiyor. ([#2470](https://github.com/propensive/soundness/pull/2470))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## Çekirdek
+
+@ 0 9 0 1b7c73854f61347f0593941402fb498a
++ - `deferRecover`, `deferMitigate`, `deferHandle` ve `deferAccrue`, `recover` ve kardeşlerinin hiç derlenmediği bir `inline def` gövdesinin içinde [hataları](../soundness/modules/errors.md) ele alır. ([#2440](https://github.com/propensive/soundness/pull/2440))
++ - `join`, `cut` ve `to[List]` gibi bağlamsal bir örneğe ihtiyaç duyan işlemler, `inline def` gövdelerinin içinde de sıradan bir `def` içinde olduğu gibi çalışır; böylece bir [türetme](../soundness/modules/derivation.md) kuralı onları doğrudan kullanabilir. ([#2432](https://github.com/propensive/soundness/pull/2432))
++ - Bir metodun yinelenen parametresi, bir `Gatherable` örneği aracılığıyla `Seq` yerine bir `List` olarak alınır. ([#2443](https://github.com/propensive/soundness/pull/2443))
++ - `sequence`, `traverse`, `compact` ve `entire`, her Soundness [koleksiyonunda](../soundness/modules/collections.md) çalışır ve aynı türden bir koleksiyon geri verir. ([#2442](https://github.com/propensive/soundness/pull/2442))
++ - [Yığın izleri](../soundness/modules/stack-traces.md), derleyicinin ürettiği her adı tek bir işaretçi tablosundan yola çıkarak ad çözümler. ([#2442](https://github.com/propensive/soundness/pull/2442))
++ - Adversaria [ek açıklamaları](../soundness/modules/annotations.md) yazıldıkları gibi ekler; böylece argümanları yeniden oluşturulamayan ek açıklamalar artık düşürülmez. ([#2487](https://github.com/propensive/soundness/pull/2487))
++ - Bir [UUID](../soundness/modules/uuid.md), bir `uuid"…"` sabit değerinde de `Uuid.parse` içinde de kanonik 8-4-4-4-12 biçimine sahip olmalıdır. ([#2486](https://github.com/propensive/soundness/pull/2486))
++ - `strictLinefeedsLineSeparation` bir satırı satır besleme karakterinde bitirir ve satır başı karakterini metin olarak tutar. ([#2486](https://github.com/propensive/soundness/pull/2486))
++ - `entire`, `border`, `dotted`, ISO 8859-1 karakter kümesi ve kod sayfası ile üstel kalibrasyon `import soundness.*` aracılığıyla dışa aktarılır. ([#2486](https://github.com/propensive/soundness/pull/2486))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## CLI ve sistem
+
+@ 0 2 0 14ab3b494146357314c9ab694c701abc
++ - `path.mapped`, bütün bir dosyayı salt okunur olarak eşler ve onun sıfır kopyalı bir görünümünü ödünç verir; bu görünüm JVM'de ve Scala Native'de yakalama denetimiyle kendi bloğuna sınırlandırılır. ([#2474](https://github.com/propensive/soundness/pull/2474))
++ - `path.own`, bir [dosyanın](../soundness/modules/filesystem.md) adının özel sahipliğini alır ve onun değişmez sürümlerini atomik olarak yayımlar; `path.published` ise hiçbir zaman kilit almadan güncel sürümü okur. ([#2476](https://github.com/propensive/soundness/pull/2476))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## Veri
+
+@ 0 10 0 1fe0a693aae1d05c0ba60fa05d1e6958
++ - [TEL](../soundness/modules/tel.md) biçiminin rastgele erişimli kodlaması olan RaTEL tek bir görüntü olarak yazılır ve bellek eşlemeli bir dosyadan yerinde okunur; böylece bir süreç bir belge yayımlayabilir, diğerleri de geri kalanını çözmeden onun kayıtlarını arayabilir. ([#2489](https://github.com/propensive/soundness/pull/2489))
++ - `Ratel.Provider`, bir RaTEL görüntüsünün kayıtlarını, her kayıt için bir case class gerektirmeden, şemasına göre türlendirir. ([#2490](https://github.com/propensive/soundness/pull/2490))
++ - Bir RaTEL tablosu, bir merceğin güncellediği şeyi adlandırması gibi, bir atamayla biten bir yola sahip ikincil bir dizinle aranır. ([#2494](https://github.com/propensive/soundness/pull/2494))
++ - `tels` şemalar şeması 2.1.0 sürümüne ilerliyor; böylece bir şema RaTEL'in ihtiyaç duyduğu depolama yerleşimini bildirebilir: bir skalerin `width` ve `intern` değerleri ve bir alanın `index` yolları. ([#2477](https://github.com/propensive/soundness/pull/2477))
++ - Bir [kayıtlar](../soundness/modules/records.md) belirtimi, kayıtlarının her üyesinin istediği bir bağlam içinde okunabilir ve `Ratel.Provider` bunun üzerine yeniden kuruldu. ([#2491](https://github.com/propensive/soundness/pull/2491))
++ - Girintisinden sonra `!` ile başlayan bir TEL satırı `!` karakterini korur. ([#2497](https://github.com/propensive/soundness/pull/2497))
++ - Bir kodek [türetmesi](../soundness/modules/derivation.md) ek açıklamalarını genişletildiği sırada çözümler ve sabitlerini bir kez hesaplar; böylece derleme üçte bir daha hızlıdır ve her alan için üretilen kod çok daha küçüktür. ([#2475](https://github.com/propensive/soundness/pull/2475))
++ - [Taban kodlamaları](../soundness/modules/base-encoding.md) düzeltildi: uuencoding 64 karakterin tamamına sahip, sekizlik taban artık `=` karakterinin kodunu çözmüyor ve Crockford'un Base32'si `l` karakterini 1 olarak okuyor. ([#2486](https://github.com/propensive/soundness/pull/2486))
++ - Doğrudan başka bir öbeğin ardından gelen bir [diff](../soundness/modules/diffing.md) öbeği, serileştirildiğinde doğru satır numarasını alıyor. ([#2486](https://github.com/propensive/soundness/pull/2486))
++ - `lowerDottedRedesignation` ve `lowerSlashedRedesignation`, [CSV](../soundness/modules/csv.md) sütun başlıklarına adlarının vaat ettiği adları veriyor. ([#2439](https://github.com/propensive/soundness/pull/2439))
+
+@ 0 1 0 054b0dfa99aa4b250eea7e68995a6f6d
++ ## Test
+
+@ 0 2 0 027422e90da61ec60fe286523f4bfdc8
++ - Başarısız bir doğrulama, olaydan sonra takımın kendi TASTy'sinden yola çıkılarak teşhis edilir ve başarısız olan değer üzerinde değerlendirilen ara değerlerinin ağacı olarak gösterilir. ([#2485](https://github.com/propensive/soundness/pull/2485))
++ - Probably, sınıf yolunda zaten bulunan TASTy'den sınıfları her metot ve dalda bir sondayla yeniden derleyerek hangi [testlerin](../soundness/modules/testing.md) hangi koda ulaştığını kaydeder. ([#2488](https://github.com/propensive/soundness/pull/2488))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## Araçlar
+
+@ 0 3 0 077dc85a0de212e012ea8e827b5b5c71
++ - Yeni bir kütüphane olan Abscission, bir sınıf yolunu TASTy'den yeniden derleyerek giriş noktalarının ulaştığı kısma indirger ve daha küçük, çalıştırılabilir bir JAR üretir. ([#2495](https://github.com/propensive/soundness/pull/2495))
++ - [Derleyicinin](../soundness/modules/compiler.md) sunduğu her tamamlama, sahibiyle nitelenmiş adını taşır; böylece bir REPL onu belgelerde arayabilir. ([#2469](https://github.com/propensive/soundness/pull/2469))
++ - Octogenarian'ın bir [git](../soundness/modules/git.md) deposu üzerinde `restore --staged` komutunun ara sıra başarısız olması düzeltildi. ([#2494](https://github.com/propensive/soundness/pull/2494))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 3 0 16324c5c04d2dbe71ea5a50cafdc9cc6
++ - Bir akışın [medya türü](../soundness/modules/media-types.md), `case Media["image/png"](png)` biçiminde örüntü eşleme ile algılanır ve her algılamanın kesinliği türünde yer alır. ([#2468](https://github.com/propensive/soundness/pull/2468))
++ - FastInfoset soneki, IANA'nın kaydettiği gibi `fastinfoset` olarak yazılır. ([#2486](https://github.com/propensive/soundness/pull/2486))
++ - Savagery'nin `lineUp`, `lineDown`, `lineLeft` ve `lineRight` işlemleri, [SVG](../soundness/modules/svg.md) yollarında adlarının belirttiği yönlerde ilerler. ([#2486](https://github.com/propensive/soundness/pull/2486))

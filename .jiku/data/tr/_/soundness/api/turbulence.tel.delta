@@ -1,0 +1,1864 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 00df1c40f11f7767053c950b05d23d19
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1b5511e5022573b81aeeced09d8818b1
++ info   bayt ve metin akışları: her kaynak ve hedef üzerinde tek bir `read`, `writeTo` ve `source`; satırlar, stdio ve asenkron pompalarla
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 1bc061c7b55ca1d4186a87f13dc74740
++     _Turbulence_, baytları ve metni onları üreten şeylerle tüketen şeyler arasında taşımanın
++     sözcük dağarcığıdır. Üç fiil her kaynağı ve her hedefi kapsar:
++     `read[T]` bir kaynağı bütünüyle adı verilen tür olarak çeker, `writeTo` bir değeri bir
++     hedefe boşaltır ve `source[element]` bir değeri bir çekme uç noktası olarak açar — `Credit` üzerinde bir zephyrine
++     `Stream[Data]` ya da `Stream[Text]`; sonraki aşamalar buna `via` ile bağlanır,
++     sonlandırıcı işlemler ise onu boşaltır. Hangi türlerin katılacağına tür sınıfları karar verir; böylece yeni bir
++     dosya türü, soket ya da süreç, diğer her şeyle aynı üç fiile katılır:
+
+@ 0 6 0 014c3a6131106f780283302c8003ff46
++     - `Streamable`, bir değerin `Data` ya da `Text` öbeklerinden oluşan bir akış olarak nasıl açıldığını söyler;
++     - `Aggregable`, bir `Data` ya da `Text` akışının tek bir değere nasıl indirgendiğini söyler;
++     - `Readable` ikisini `read` içinde birleştirir; kaynak ile sonuç uyuşmadığında baytlar ve metin arasında kapsamdaki `Charset`
++       ya da `Codepage` aracılığıyla köprü kurar;
++     - `Writable`, bir hedefin bütün bir akışı nasıl boşalttığını, `Sink` ise artımlı yazan çağıranlar için
++       bir itme uç noktası (bir `Intake`) olarak nasıl açıldığını söyler.
+
+% 2 1 0 03ba8fd6ca84fc76197b172465c2cb61
+
+% 3 1 0 0c5ecb66186137e417948b1ac85cdb9e
+
+% 0 1 0 0b1e22680a708fa418dc46e682b2353f
+
+% 1 1 0 12cb91423b8613730b3d23af41198fea
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 14a256c2392a99fb1bf831bf369fe3cf
+
+% 0 1 0 1fc0bb8b20c423741a83bcb04e50ed69
+
+% 0 1 0 1a1dce279057ee041bac7231cf4f52aa
+
+% 0 1 0 1038fff6cba041550bc921099f5b77f8
+
+% 0 1 0 13183034c05be0ae0186f12f7474b3b0
+
+% 1 1 0 0887cf9472bcafcc023ad60eeb821544
+
+@ 0 6 0 0d9595b28a9640f10a2905e414a86a4c
++     Bir `Stream`, bir arabellek üzerindeki bir çekme uç noktasıdır, tembel bir öbek listesi değildir: bir tüketici
++     almaya hazır olduğu `Credit` ile `refill` çağırır, kendisine verilen pencereyi okur ve
++     onu atlar. Hiçbir şey kopyalanmaz ya da tutulmaz, geri basınç bir çağrının yokluğudur ve
++     her akış, yakalama denetleyicisinin iki kez okunmasına ya da paylaşılmasına izin vermeyeceği
++     dışlayıcı bir yetenektir. `Buffering` (zephyrine'in), her arabelleğin başvurduğu tek politikadır;
++     kesilen bir akışın bildirdiği `Truncation.Error` da zephyrine'indir ve burada yeniden dışa aktarılır.
+
+@ 0 8 0 17c5e7684f7457101c5f386926318adc
++     Satırlar bir sabit değil, bir politikadır: `delineate`, bir metin ya da bayt akışını, kapsamdaki
++     `LineSeparation` given'ına göre satırlarından oluşan bir kayıt akışına böler; bu given
++     `lineSeparation` paketinden adıyla seçilir. Standart akışlar bir yetenektir: `Out`, `Err` ve `In`,
++     `stdios` paketinden seçilen, kapsamdaki `Stdio` aracılığıyla yazar ve okur;
++     `Stdio.divert` ve `Stdio.capture` ise bir iş parçacığının `System.out` ve `System.err` akışlarını yönlendirir.
++     Öğelerin zaman içinde başka iş parçacıklarınca üretildiği yerde, bir `Relay` istenen sayıda
++     üreticiyi tek bir okuyucuya toplar; `Confluence` akışları birleştirir, `Divergence` bir akışı çoğaltır ve
++     `convey` bir akışı kendi görevi üzerinde bir intake'e pompalar.
+
+@ 0 1 0 023bbc681e3a961c01643d67e0d3bd59
++     Kütüphanenin dört kaynak kümesi vardır:
+
+@ 0 9 0 0d25357f8ab3dcb21aa8b28cf0941ae9
++     - `turbulence.core` — tür sınıfları, `read`/`writeTo`/`source`/`load` fiilleri, satır
++       ayırma, `Relay`, `StreamOutputStream` ve JDK bağdaştırıcıları (`inputStream`,
++       `InputStream`/`OutputStream`/kanal/`Reader` given'ları).
++     - `turbulence.stdio` — `Stdio`, `Out`, `Err`, `In` ve `stdios` paketinin
++       `muteStdio`, `javaLangSystemStdio` ve `fileDescriptorStdio` given'ları.
++     - `turbulence.async` — bir parasite `Monitor` ve `Probate` gerektiren, bu yüzden `supervise`
++       içinde çalışan `Confluence`, `Divergence` ve `convey`.
++     - `turbulence.wasi` — WASI CLI akış kaynakları üzerinde bir `Stdio` olan `stdios.wasiStdio`
++       ve onun karşısında tür denetiminden geçtiği WIT arayüzü `wasiApis.wasiCliApi`.
+
+@ 0 5 0 1d06222f75da0b631195aa8729d34e4c
++     Her şey `soundness` şemsiye modülüne dışa aktarılır; `lineSeparation`, `stdios`
++     ve `wasiApis` seçim paketleri şemsiye modülün kendi paketleriyle birleşir. Bunların given'ları
++     adıyla içe aktarılır, çünkü `import soundness.*` given'ları içe aktarmaz; companion given'ları
++     (`Streamable.bytes`, `Readable.dataText`, `Writable.outputStreamData`, …) içe aktarma olmaksızın
++     örtük kapsam üzerinden çözümlenir.
+
+% 0 1 0 03be5b2b53c6228511bc2d1eb0104765
+
+% 0 1 0 0c30b6b2b23dc22c02a241ea5e3aa48e
+
+% 0 1 0 1599721b2b14c19e190b19b869b27ffb
+
+% 0 1 0 15cf6f707699c5721e94f26493b42060
+
+% 0 1 0 009f8d583a1dbeb6018b9bd77799a6f1
+
+% 0 1 0 02c1359e1ae0cba21b735f9c8dd967f1
+
+% 0 1 0 065c5aa89fa2a3eb03f0694caa0489d1
+
+% 0 1 0 128f30054c43860a030e200f0b2ba945
+
+% 0 1 0 1726f3cf462785a00f14ad44bc115d1e
+
+% 0 1 0 091e05a08d5d57fa1d1abf41a15c5c71
+
+% 0 1 0 0e990d0524ffdc28094c1941de31db3f
+
+@ 0 1 0 104c8eb82289fe391a05b933dcbbb22b
++ entry .Streamable   bir çekme uç noktası olarak açılan bir değer: `Credit` üzerinde `Data` ya da `Text` türünden bir `Stream`
+
+% 1 1 0 10d12fa2f45821a3176858500e6fa906
+
+@ 0 7 0 10e147bae51a8c731b41a54e31a16bf4
++       `value is Streamable by medium over Credit`, `value` değerinin bir `(Stream[medium] over Credit)^`
++       olarak açılabileceğinin kanıtıdır; burada `medium`, `Data` ya da `Text` türüdür. Bu,
++       `read`'in kaynak yarısı, `writeTo`'nun kaynak yarısı ve `source`'un tamamıdır.
++       Trait'in tek bir soyut metodu vardır: `#stream`; bir arabellek politikasına ya da bir
++       hata bağlamına ihtiyaç duyan bir örnek, bunu given'ın bağlamsal parametresi olarak alır ve yakalar; buradaki
++       given'ların çoğunun `(tactic: Tactic[Truncation.Error], buffering:
++       Buffering) => (… is Streamable …)^{tactic}` biçiminde yazılmasının nedeni budur.
+
+% 2 1 0 1429138d2f15d545159e2eab3b79ae91
+
+% 3 1 0 00bf59f1347f89b40eac69bc00838510
+
+% 0 1 0 16849b239edfd49818aefdf16ec2dcb3
+
+% 0 1 0 1dc82cd5786193a013fac0a411011d88
+
+% 0 1 0 0ee69b8fd1fd869c0d736f614f58db8e
+
+% 0 1 0 0ca5dabd752a3e4a1c9001c3ac3fe8fa
+
+% 0 1 0 02c58d6949cb2e36161bb345b8a7a844
+
+% 0 1 0 10624b2bade9c25701b877ba153c6b18
+
+% 1 1 0 160dfb521841c863188836fdc360a642
+
+@ 0 7 0 0c16d24f83b0c5cc15ba08d0830bce18
++       Kendilerine ait bir örnek olmadan akış olarak açılabilen değerler: `Data` ve `Text`
++       (`.bytes`, `.text` ve metni kapsamdaki `Codepage` aracılığıyla bayt olarak akıtmak için `.textData`),
++       öbeklerden oluşan bir `Chain[Data]` ya da `Chain[Text]`, bir `HttpStreams.Body`, bir
++       zephyrine `Spring[Data]` ve JDK'nin `InputStream`, `ReadableByteChannel` ve
++       `Reader` türleri. Bir JDK kaynağından açılan akış, kaynak okuma ortasında başarısız olursa `Truncation.Error` hatasını
++       given'ın yakaladığı `Tactic` aracılığıyla bildirir ve sona erdiğinde
++       kaynağı kapatır.
+
+@ 0 4 0 0ba9241593186871111637fc1d577277
++       `Data` olarak akan her tür `Text` olarak da okunur ve bunun tersi de geçerlidir: `Readable`,
++       kapsamdaki `Charset` ya da `Codepage` aracılığıyla köprü kurar, böylece bir kaynak için tek bir `Streamable` örneği
++       yeterlidir. `#contramap`, zaten örneği olan bir türe dönüştürülebilen bir tür için
++       bir örnek türetir.
+
+% 1 1 0 16fdb3e3b2817c540e7952021f07d6a2
+
+% 0 1 0 155f6c7dbac6988f19723911ea703a20
+
+% 0 1 0 1e1f4c5c5a5c332c01477cd7bba8c620
+
+@ 0 43 0 001ac26514e119b01274cfddae9e24d1
++   entry #Transport   akışın çekildiği talep türü: buradaki her örnek için `Credit`
++   entry #stream   değeri yeni bir çekme uç noktası olarak açar
++       Her çağrı yeni bir `(Stream[Operand] over Transport)^` üretir; akış, tek bir tüketici tarafından
++       boşaltılan dışlayıcı bir yetenektir. `value.source[element]` akıcı biçimidir.
++   entry #contramap   `self2` için, onu önce bir `Self`'e dönüştürerek bir örnek
++       `streamable.contramap(lambda)`, `lambda(value)` değerini akıtan
++       `self2 is Streamable by Operand over Transport` örneğidir. Sonuç hem özgün örneği hem de
++       lambda'yı yakalar.
++   entry .bytes   bir `Data`, tek bir pencerede kendisi olarak akar
++       `Data is Streamable by Data over Credit`: `Stream(data)`, tek penceresi dizinin kendisi olan,
++       referansla paylaşılan ve asla kopyalanmayan, bölgece kararlı bir akış.
++   entry .sizedBytes   bir `Data & Sized[length]`, baytları olarak akar
++       Boyutlu bir blok, tam `Self` eşleşmesi arayan `.bytes` örneğinin eşleşmediği bir `Data`
++       inceltmesidir; bu yüzden aynı davranışa sahip kendi örneği vardır.
++   entry .transported   bir biçimle etiketlenmiş baytlar, `Data over transport`, düz baytlar olarak akar
++       `value.in[Data over Protobuf]` ifadesinin yazdığı, olağan bayt işlem hattından geri okunur:
++       etiket bir hayalettir ve akış `Stream(data)` olur.
++   entry .text   bir `Text` (ya da herhangi bir alt türü), tek bir pencerede kendisi olarak akar
++       Her `textual <: Text` için `textual is Streamable by Text over Credit`; böylece inceltilmiş
++       ya da damgalanmış bir metnin kendine ait bir örneğe ihtiyacı yoktur.
++   entry .textData   bir `Text`, kapsamdaki `Codepage` aracılığıyla kodlanarak bayt olarak akar
++       Bir `Codepage` ve bir `Buffering` gerektirir. Metin, kodlayıcı kanalı aracılığıyla artımlı olarak kodlanır;
++       böylece `text.source[Data]` ve `text.read[Data]` hiçbir zaman kodlamanın tamamını
++       aynı anda tutmaz. Kapsamda bir `Codepage` varken `load`, bir `Text` kaynağı için,
++       `read` gibi, bu bayt yolunu tercih eder.
++   entry .chainData   öbeklerden oluşan tembel bir `Chain[Data]` bir bayt kaynağıdır
++       Her öbek bir pencere olur. Zincirin üretimi akışın talep denetiminin dışındadır
++       — bir `Chain`, onu kim kurduysa onun tarafından üretilir — bu yüzden kredi yalnızca
++       her öbeğin bir seferde ne kadarının gösterileceğini sınırlar.
++   entry .chainText   öbeklerden oluşan tembel bir `Chain[Text]` bir metin kaynağıdır
++   entry .httpBody   bir `HttpStreams.Body` (HTTP gövdesi değiş tokuş protokolü) bir bayt kaynağıdır
++       Bir `Buffering` gerektirir. Her yeniden doldurma gövdeden blok boyutunda bir öbek ister; böylece bir istek
++       ya da yanıt gövdesi önce somutlaştırılmadan doğrudan `read` ile okunur.
++   entry .spring   bir zephyrine `Spring[Data]` bir bayt kaynağıdır ve her çekişte yeni bir uç nokta üretir
++       Örneğin yakaladığı bir `Tactic[Truncation.Error]` gerektirir: bir spring'in `apply()` metodu
++       kaynak kesildiğinde bu hatayı bildirir; böylece bir istek gövdesi ya da çok parçalı bir parça olduğu gibi `read`
++       ile okunabilir ya da bir ayrıştırıcıya verilebilir.
++   entry .inputStream   her `java.io.InputStream` bir bayt kaynağıdır
++       Bir `Tactic[Truncation.Error]` ve bir `Buffering` gerektirir. Okumalar, akış üzerindeki bir kanal
++       aracılığıyla doğrudan akışın kendi depolamasına, bir seferde en fazla bir verilmiş blok
++       (`buffering.capacity(Substrate.Bytes)`) olarak yapılır. Girdinin sonu
++       `InputStream`'i kapatır; okuma ortasındaki bir `IOException` onu kapatır ve o ana dek iletilen
++       baytları taşıyan `Truncation.Error` ile işlemi durdurur.
+
+% 2 1 0 130157bc659c545c12949246fafc1f5b
+
+% 3 1 0 1be5ce012e15c2d219ab65d5a05299b9
+
+% 4 1 0 03516260853d01b713a314892cdbc1e7
+
+% 0 1 0 009d59b1bfc1c0f90d3f666efa5821c8
+
+% 0 1 0 00c62422e38fc66e1adef233d884b0b0
+
+% 1 1 0 0ca00d16acebc3a109898dda63eb4043
+
+@ 0 8 0 18dd5d327f5e27ff1bd3ad8bfd67ffc7
++   entry .channel   her `java.nio.channels.ReadableByteChannel` bir bayt kaynağıdır
++       `.inputStream` gibidir, her bloğu `channel.read(buffer)` ile okur; bir
++       `Tactic[Truncation.Error]` ve bir `Buffering` gerektirir.
++   entry .reader   her `java.io.Reader` bir metin kaynağıdır
++       Bir `Tactic[Truncation.Error]` ve bir `Buffering` gerektirir. Karakterler
++       `buffering.capacity(Substrate.Chars)` boyutundaki bloklar halinde bir karakter penceresine okunur; okuyucu girdinin sonunda
++       kapatılır ve bir `IOException`, o ana dek iletilen karakterleri taşıyan `Truncation.Error`
++       ile işlemi durdurur.
+
+@ 0 1 0 0beedebfcca78d0d0b745aaf76104af1
++ entry .Readable   bir sonuç türü olarak bütünüyle okunabilen bir kaynak: `read[T]` ardındaki bileşim
+
+% 1 1 0 091771cf589efc220405f3a398ff5ef7
+
+@ 0 7 0 1822120b24ee3b46189d4149508e7d96
++       `source is Readable to result`, `value.read[result]` için gereken şeydir. Neredeyse hiçbir zaman
++       elle yazılmaz: `Readable`'ın companion nesnesi onu, kaynak için bir `Streamable` örneğinden
++       ve sonuç için bir `Aggregable` örneğinden oluşturur; ikisi uyuşmadığında baytlar ve metin arasında
++       kapsamdaki `Charset` ya da `Codepage` aracılığıyla köprü kurar. Dört işlem hattı
++       sıradan, öncelik sıralı given'lardır: en yüksek öncelikli olan `Readable`'ın kendisindeki `dataToData`'dır, ardından
++       `Readable1` içindeki `textToText`, `Readable2` içindeki `dataToText` ve `Readable3` içindeki `textToData` gelir.
++       Kaynağa ve sonuca göre:
+
+% 0 1 0 16a4f2fae7bcd8cc1df54f58ca7e7d4d
+
+@ 0 5 0 1afbbab2ef77a44b00bb37c3e46c9743
++       column  Kaynak
++       column  Bayt olarak toplanan bir sonuca
++       column  Metin olarak toplanan bir sonuca
++       row  baytlar  `dataToData`  `dataToText`, bir `Charset` aracılığıyla çözülür; bir `Buffering` gerektirir
++       row  metin  `textToData`, bir `Codepage` aracılığıyla kodlanır; bir `Buffering` gerektirir  `textToText`
+
+% 1 1 0 112ac3ce50b375d600ab7bc846ee1761
+
+@ 0 4 0 148c56167fe06ed117ac158d2130b547
++       Böylece yalnızca bir `Streamable by Data` örneği olan bir tür `Text` olarak, yalnızca
++       `Streamable by Text` örneği olan ise bir kodlama verildiğinde `Data` olarak okunur; her ikisine de sahip bir tür
++       doğrudan yolu tercih eder. Bunlar bir makro değil given oldukları için, eksik bir örnek
++       sıradan bir başarısız örtük aramadır: ileti şudur: _turbulence: the source cannot be read
+
+% 0 1 0 182185ea329535a30d5900febf4b95a1
+
+% 0 1 0 0b6a05b13ae9aafb10bc7a75d465ef2b
+
+% 0 1 0 1fcc3aba4ea887001816291df10d9353
+
+% 2 1 0 0d7061d1f66d719d0650fb07e2f9f813
+
+% 3 1 0 1363f12b5b83df6e189f004eacba4639
+
+% 4 1 0 0b550754eb4442cf1f0895d61c5e1038
+
+% 5 1 0 0d140709d4c5d76e1ad866f9287046f0
+
+% 0 1 0 189643c591d307520ab919de4aab99a8
+
+% 0 1 0 03d9c2f9eae2957c160044594b21bc4e
+
+% 0 1 0 0d00337aba2def7c15a376b5cce71f4a
+
+% 0 1 0 198733f6b13c8f1f1c14f36f234ff3e4
+
+% 0 1 0 18e078f8c3925a520179d2eff34f300a
+
+% 1 1 0 14b83698f3dff4661f84f64ea2698df4
+
+@ 0 4 0 0cb1a5d7637ade6a10453ac56f51c6f1
++       Eldeki bütün bir `Data` için, tek pencereli bir akış yerine tek adımda çözen doğrudan örnekler
++       (`.dataData`, `.dataText`) vardır; bir dosyanın `path.read[Text]` çağrısını gerçekten doğrudan bir okuma
++       yapan da budur. Köprülenen işlem hatları, okuyan iş parçacığında, sınırlı arabelleklerle
++       artımlı olarak kod dönüştürür.
+
+% 1 1 0 0deef6a9f528fd3b1b0b6ca66b9029be
+
+% 1 1 0 1437bceff0622b65091374f9161de3e3
+
+% 0 1 0 19cc67dc85f7e6d30623ed5d1c118e7a
+
+@ 0 10 0 0ae6254ab1a906ac1168990cd8fa917c
++   entry #read   değeri bütünüyle sonuç türü olarak okur
++   entry .dataData   bir `Data`, kopyalanmadan kendisi olarak okunur
++   entry .dataText   bir `Data`, kapsamdaki `Charset` aracılığıyla bütünüyle çözülerek `Text` olarak okunur
++   entry .sizedDataData   bir `Data & Sized[length]`, `Data` olarak okunur
++       Boyutlu bir blok, tam `Self` eşleşmesi arayan `.dataData`'nın eşleşmediği bir inceltmedir; bu yüzden
++       kendi örneği vardır.
++   entry .sizedDataText   bir `Data & Sized[length]`, kapsamdaki `Charset` aracılığıyla `Text` olarak okunur
++   entry .dataToData   bayt olarak akıtılabilen bir kaynak, bayt olarak toplanabilen herhangi bir sonuç olarak okunur
++       En yüksek öncelikli bileşik işlem hattı: `source is Streamable by Data over Credit` ile
++       `result is Aggregable by Data`; kodlama gerekmez. Sonuç her iki örneği de yakalar.
+
+@ 0 1 0 1d7b67fbf7db4299109435017269dde5
++ entry .Readable1   ikinci öncelikli `read` işlem hattı: bir metin kaynağından bir metin sonucuna
+
+% 1 1 0 003e82ccbb8312f80830b91812cbe170
+
+% 2 1 0 1cb98070e5923800135af9dd7159a1ef
+
+@ 0 5 0 07ee04efb867cff41db6bf84903cf665
++       `Readable`'ın companion nesnesinin bir öncelik katmanıdır, doğrudan kullanım için değildir: `Readable.dataToData`'nın
++       geride bıraktığı ve köprülenen iki işlem hattını geride bırakan işlem hattını tutar.
++   entry #textToText   metin olarak akıtılabilen bir kaynak, metin olarak toplanabilen herhangi bir sonuç olarak okunur
++       `source is Streamable by Text over Credit` ile `result is Aggregable by Text`;
++       kodlama gerekmez.
+
+@ 0 1 0 135065ce7e51719f05079376c8092fce
++ entry .Readable2   üçüncü öncelikli `read` işlem hattı: bir metin sonucuna çözülen bir bayt kaynağı
+
+% 1 1 0 1315bb1d5a8c6fa201f6cb6b1b59d190
+
+% 2 1 0 18c7ca3d59c8592c0433781257e1ad31
+
+@ 0 4 0 17b135105edb87fc13e04b8aaf5cf2b5
++       `Readable`'ın companion nesnesinin bir öncelik katmanıdır, doğrudan kullanım için değildir.
++   entry #dataToText   bayt olarak akıtılabilen bir kaynak, bir `Charset` aracılığıyla metin olarak toplanabilen bir sonuç olarak okunur
++       Bir `Charset` ve bir `Buffering` gerektirir: baytlar karakter kümesi kanalı aracılığıyla artımlı olarak çözülür;
++       böylece bir akış üzerindeki `bytes.read[Text]` hiçbir zaman çözümün tamamını aynı anda tutmaz.
+
+@ 0 1 0 02b40bcde80142b80e6613857dc3c372
++ entry .Readable3   en düşük öncelikli `read` işlem hattı: bir bayt sonucuna kodlanan bir metin kaynağı
+
+% 1 1 0 0342338303c332d11c6619840f8afd9d
+
+% 2 1 0 19d3248991ee70e206be024b93b4a110
+
+@ 0 4 0 0a591d684b35fa4b07461f1fdc29d325
++       `Readable`'ın companion nesnesinin bir öncelik katmanıdır, doğrudan kullanım için değildir.
++   entry #textToData   metin olarak akıtılabilen bir kaynak, bir `Codepage` aracılığıyla bayt olarak toplanabilen bir sonuç olarak okunur
++       Bir `Codepage` ve bir `Buffering` gerektirir: metin kod sayfası kanalı aracılığıyla artımlı
++       olarak kodlanır.
+
+@ 0 1 0 0b0642af029c44f018184c1d48cf9813
++ entry .Aggregable   `Data` ya da `Text` öbeklerinden oluşan bir akıştan kurulabilen bir sonuç türü
+
+% 1 1 0 1d07df909037dad0019b98eaa7119b96
+
+@ 0 5 0 16ed545fe4c0afe20ff816d7daa57586
++       `result is Aggregable by medium`, `read[result]`'ın sonuç yarısıdır: bütün bir
++       `Data` ya da `Text` akışının tek bir değere nasıl indirgendiği. `Data` ve `Text`
++       kendi ortamlarıyla toplanabilir (`.bytesData`, `.textText`), `Text` ayrıca kapsamdaki
++       `Charset` aracılığıyla `Data` ile de (`.bytesText`) ve toplanabilir herhangi bir şeyin `Chain[element]`'i de
++       toplanabilirdir (`.stream`); `read[Chain[Text]]` bu sayede çalışır.
+
+@ 0 7 0 02af313e565e866106cfd5297731c08b
++       Trait'in iki metodu vardır. `#aggregate` eski biçimi, öbeklerden oluşan tembel bir `Chain`'i
++       alır; `#accept` bir çekme uç noktası alır ve varsayılan olarak her yeniden doldurmada bir öbek somutlaştırıp
++       `aggregate`'e devreder. `Data` ve `Text` örnekleri `accept`'i geçersiz kılarak
++       her pencereyi ara öbekler olmadan doğrudan bir oluşturucuya kopyalar; `accept`'i akışla çalışan
++       bir biçim de aynısını yapmalıdır. `#map`, toplanan bir türden ulaşılabilen bir tür için bir örnek
++       türetir; `aggregate`'in yanı sıra `accept`'i de iletir, böylece akışla çalışan bir
++       `accept` eşleme altında kaybolmaz.
+
+% 2 1 0 11dd69550e2dc69f1f2ae341ed49e7f4
+
+% 3 1 0 136852ee9ce226e10ee6b6b7ec1ddce1
+
+% 0 1 0 137980bde2334d471e6f3d56bea56ebe
+
+% 0 1 0 1ff1aff2cca2aa470b8dade0f86c4143
+
+% 0 1 0 03585b233cf30f520b60f322c7e6035b
+
+% 0 1 0 0076e3406352a5180a739d1b5b87e052
+
+% 0 1 0 1fad60b83664edae017ad1e4040e48be
+
+% 0 1 0 07dfcee996343e3000ae679055069fd2
+
+% 1 1 0 11f1bad71e8b619d021eb3917bafde70
+
+% 1 1 0 08792237b7931106064214c1c7b0f1b6
+
+% 1 1 0 0eaefc807136d6fe0872af8dac4a6c9c
+
+@ 0 17 0 110139d4f1e4835e04b43f188984ae56
++   entry #aggregate   sonucu öbeklerden oluşan tembel bir `Chain`'den kurar
++   entry #accept   sonucu bir çekme uç noktasını boşaltarak kurar
++       Varsayılan sürüm sınırsız krediyle yeniden doldurur, her pencereyi bir öbek olarak somutlaştırır ve
++       bunların tembel zincirini `#aggregate`'e verir. Pencereleri doğrudan okumak için geçersiz kılınabilir.
++   entry #map   `self2` için, toplanan `Self`'i dönüştürerek bir örnek
++       Eşlenen örnek hem `accept`'i hem de `aggregate`'i iletir; özgün
++       örneği ve lambda'yı yakalar.
++   entry .bytesData   bir `Data` akışı tek bir `Data` olarak toplanır
++       Her pencereyi büyüyen bir bayt oluşturucusuna, bölge başına bir kopya olacak şekilde kopyalar ve
++       sonucu bir kez kurar. `aggregate` biçimi öbek uzunluklarını toplar ve her öbeği yerleştirir.
++   entry .bytesText   bir `Data` akışı, kapsamdaki `Charset` aracılığıyla çözülerek `Text` olarak toplanır
++       `Charset#decoded` üzerinden eşlenmiş `.bytesData`: baytlar bütünüyle toplanır ve tek adımda
++       çözülür.
++   entry .textText   bir `Text` akışı tek bir `Text` olarak toplanır
++   entry .stream   `element2` nerede toplanabiliyorsa, bir `Chain[element2]` de `element` ile toplanabilir
++       Her öbek kendi başına toplanır; böylece `read[Chain[Text]]`, birleştirilmiş tek bir değer yerine
++       kaynağın her öbeği için bir öğe verir.
+
+@ 0 1 0 0d000cfcd54deafc19d4a19a586c2173
++ entry .Writable   `Data` ya da `Text` öbeklerinden oluşan bütün bir akışı boşaltan bir hedef
+
+% 1 1 0 035feca7ad058a1c0cc01e76360186c2
+
+@ 0 6 0 1327d6c702b5471601729ccb448db013
++       `target is Writable by medium`, `value.writeTo(target)` için hedef tarafında gereken şeydir:
++       tek bir metot, `#write`; hedefi ve bir çekme uç noktasını alır ve onu sonuna dek
++       boşaltır. JDK'nin `OutputStream` ve `WritableByteChannel` türleri `Data` ile yazılabilirdir
++       (`OutputStream`, kapsamdaki `Codepage` aracılığıyla `Text` ile de) ve bir bağdaştırıcı
++       çifti her `Writable by Text`'i `Writable by Data` da yapar, tersi de geçerlidir; böylece bir
++       hedefin, kendisi için doğal olan ortam hangisiyse onun için tek bir örneğe ihtiyacı vardır.
+
+% 2 1 0 12b70b89c01979c61250f2d8bfc5da3b
+
+% 3 1 0 147a3b0ac72a501e0880ea782d659496
+
+% 4 1 0 14c49b5d97dabc5e07e194b70590810f
+
+% 2 1 0 1aeacafaf05785d61de339f7097bcbe5
+
+% 0 1 0 1d9745f20fa72d4005d1d1447b83ea2d
+
+% 0 1 0 1fe8ea15615b2bef0b50119dc4bd3156
+
+% 0 1 0 0a24d4b09302cb6701f773f3c7cc75e2
+
+% 0 1 0 05d256c108328b260a81bf13b1ad4a29
+
+% 0 1 0 1cc333525dcc0be30afd2e62258b6802
+
+% 0 1 0 0792512e9b3f77261c9dab67f3b53351
+
+% 0 1 0 12d1a8cbe45f1ee403a6c9981fc1b722
+
+% 0 1 0 148335e78386f41b01c26539798e1289
+
+% 0 1 0 10f70eb2f6dbd9a319c5cc2250f02cc2
+
+% 1 1 0 0b0d4db033c70721069fe8d1bf324728
+
+@ 0 4 0 0890b7f003254dea163bae6bde94282d
++       Bir yazma hatası fırlatılmaz, bildirilir: JDK given'ları bir `Emit[Truncation.Error]` alır
++       ve hatayı kesintiden önce yazılan bayt sayısıyla `raise` eder, ardından yazmayı
++       bırakır. Hedef, yazma başarısız olsa da olmasa da kapatılır. Bir yazıcı hiçbir zaman işlemi durdurmaz;
++       bu yüzden bir `Writable` given'ı bir `Tactic` altında değil, her zaman bir `Emit` altında celbedilir.
+
+@ 0 4 0 1ed2b9ea8631ee290327d1e172e3ad67
++       `Sink`, bütün bir akışı teslim etmek yerine bir `Intake` aracılığıyla artımlı yazan
++       çağıranlar için itme tarafındaki karşılıktır. `write` metodunun akış parametresi
++       `consume` olarak bildirilmemiştir; bu yüzden onu tüketen bir işleme veren bir örnek,
++       örnekte olduğu gibi, onu nötr bir referans olarak geçirir.
+
+% 0 1 0 1ce097c348bcbb8008de4b440a8cef39
+
+% 1 1 0 163e705ff232ea98044aca9432e11dc6
+
+% 1 1 0 1e2a76e5759d131e02d0827877669efd
+
+@ 0 6 0 078af9a8d3e657d90b5fa9654dce26a5
++   entry #write   akışı hedefe, sonuna dek boşaltır
++   entry #contramap   `self2` için, onu önce bir `Self`'e dönüştürerek bir örnek
++   entry .outputStreamData   her `java.io.OutputStream`, `Data` ile yazılabilirdir
++       Bir `Emit[Truncation.Error]` ve bir `Buffering` gerektirir. Her pencere doğrudan akışın
++       kendi depolamasından yazılır; akış sonda boşaltılır (flush) ve kapatılır; herhangi bir noktadaki bir
++       `IOException`, o ana dek yazılan baytlarla `Truncation.Error` bildirir.
+
+% 2 1 0 0047e9bb4363a164046bd18d10eaea13
+
+% 3 1 0 063c47f8134092781951b8d5ed1ec7ad
+
+% 4 1 0 112f634dd718fc2e1f69e2a479631c3e
+
+% 6 1 0 04d24492f6dd902f06584f5066bc5670
+
+% 0 1 0 125da97b319f5a5c03c2694811aa9d00
+
+% 1 1 0 0a9d5f9d46d3694f174f8e882620bb6c
+
+% 2 1 0 028fe0bca932a38900fd2bdae4c1d7f9
+
+@ 0 18 0 175fa5953f8d016101ebcffe5fb9d6b8
++   entry .outputStreamText   bir `java.io.OutputStream`, kapsamdaki `Codepage` aracılığıyla kodlanarak `Text` ile yazılabilirdir
++       `.outputStreamData` gibidir; metin kod sayfası kanalı aracılığıyla artımlı olarak kodlanır;
++       ayrıca bir `Codepage` gerektirir.
++   entry .decodingAdapter   `Text` ile yazılabilen bir hedef, kapsamdaki `Charset` aracılığıyla `Data` ile de yazılabilirdir
++       Baytlar, metin yazıcısına ulaşmadan önce karakter kümesi kanalı aracılığıyla artımlı olarak
++       çözülür; bir `Charset` ve bir `Buffering` gerektirir.
++   entry .encodingAdapter   `Data` ile yazılabilen bir hedef, kapsamdaki `Codepage` aracılığıyla `Text` ile de yazılabilirdir
++       Metin, bayt yazıcısına ulaşmadan önce kod sayfası kanalı aracılığıyla artımlı olarak
++       kodlanır; bir `Codepage` ve bir `Buffering` gerektirir.
++   entry .chunked   bir ortamla yazılabilen bir hedef, o ortamın öbeklerinden oluşan bir kayıt akışıyla da yazılabilirdir
++       `writable is Writable by (Array[medium]^{})`: akışın her kaydı bir öbektir ve
++       sırayla yazılır. Bu, biçimlendirilmiş her olayın bir `Text` ya da `Data` öbeği olduğu bir olay günlüğünün
++       biçimidir ve bir `Logger`'ın hedefinin ihtiyaç duyduğu şeydir. Ortamın
++       `Addressable` örneğini ve bir `Buffering` gerektirir.
++   entry .channel   bir `java.nio.channels.WritableByteChannel`, `Data` ile yazılabilirdir
++       Bir `Emit[Truncation.Error]` ve bir `Buffering` gerektirir. Her pencere bir
++       `ByteBuffer` olarak sarılır ve boşalana dek yazılır; kanaldan gelen bir `-1` ya da bir istisna,
++       o ana dek yazılan baytlarla `Truncation.Error` bildirir. Kanal kapatılmaz.
+
+@ 0 1 0 05c084f5ef9c509b152a1cb69d49d413
++ entry .Sink   bir itme uç noktası olarak açılan bir hedef: `Credit` üzerinde `Data` ya da `Text` türünden bir `Intake`
+
+% 1 1 0 11f73995994bae840b291dfa13fca67f
+
+@ 0 5 0 180b3fd173e8f96916aa858db3e9a046
++       `target is Sink by medium over Credit`, `Writable`'ın itme tarafındaki karşılığıdır:
++       bütün bir akışı boşaltmak yerine `#intake`, hedefi bir zephyrine
++       `(Intake[medium] over Credit)^` olarak açar; çağıran buna `put` ile artımlı olarak yazar ve
++       bir akış buna `pump` ile ya da kendi görevi üzerinde `convey` ile pompalanır. `finish`,
++       `Writable`'ın bir akışın sonunda yaptığı gibi, alttaki kaynağı kapatır.
+
+% 2 1 0 11397aea3ce5c9720fc3c585f377e7b6
+
+% 3 1 0 181c81d15e8a80af0e97b46c7739ee47
+
+% 4 1 0 07936e4ad62c6d2317ef334256ca0504
+
+% 6 1 0 085a5f52b9e4201907626bdf4f352e5f
+
+% 0 1 0 10ac6a5dc143a2f5121dbf6e36dff6ef
+
+% 0 1 0 0c9c6c0762ede4fd1b4578ab8aba0f8c
+
+% 1 1 0 07814c332f6b5fed0d0de5a3ac04662a
+
+% 2 1 0 14af82250863f09309d986b8e37529f0
+
+@ 0 4 0 088d9094d78d14791ca9df9420369da9
++       Bir yazma hatası, given'ın yakaladığı `Emit[Truncation.Error]` aracılığıyla bildirilir —
++       bir hedef yalnızca bir kesintiyi bildirir, işlemi asla durdurmaz — ve intake'in talebi sıfıra düşer;
++       böylece bir pompa durur. `.buffered`, bütün bir zinciri yazan bir fonksiyonu, yalnızca buna sahip bir hedef için
++       intake protokolüne uyarlar.
+
+% 1 1 0 08ad05b7d7704234000cea0fa67943dc
+
+% 1 1 0 04760a2ba0d193e71834f0725ff12e71
+
+% 0 1 0 117621d7b00cd2670cd53e0fc10faadf
+
+@ 0 18 0 131fa58b78cdbba50c6c38cb4f14b7f9
++   entry #Transport   intake'in talep türü: buradaki her örnek için `Credit`
++   entry #intake   hedefi yeni bir itme uç noktası olarak açar
++   entry #contramap   `self2` için, onu önce bir `Self`'e dönüştürerek bir örnek
++   entry .outputStream   her `java.io.OutputStream` bir bayt intake'i olarak açılır
++       Bir `Emit[Truncation.Error]` ve bir `Buffering` gerektirir. Yazmalar
++       `buffering.capacity(Substrate.Bytes)` baytlık bir blokta biriktirilir ve blok
++       dolduğunda, `flush` çağrıldığında ve ardından akışı kapatan `finish` çağrıldığında yazılır (ve boşaltılır). Bir `IOException`
++       intake'i bozuk olarak işaretler — talebi sıfır olur — ve o ana dek yazılan baytlarla
++       `Truncation.Error` bildirir.
++   entry .channel   bir `java.nio.channels.WritableByteChannel` bir bayt intake'i olarak açılır
++       `.outputStream` gibidir, biriktirilen her bloğu bir `ByteBuffer` aracılığıyla yazar; `finish`
++       kanalı kapatır.
++   entry .buffered   öbekleri biriktiren ve `finish` çağrıldığında hepsini bütün zinciri yazan bir yazıcıya veren bir intake
++       `Sink.buffered(target, write)` bir `(target, Chain[medium]) => Unit` alır ve bir
++       `(Intake[medium] over Credit)^` döndürür: yazmalar `Buffering` blok boyutuna göre biriktirilir, her
++       dolu blok bir öbek olur ve `finish`, `write`'ı her öbekle, sırasıyla, bir kez
++       çağırır. Talebi dürüstçe sınırsızdır, çünkü `finish`'e dek her şeyi tutar.
++       Ortamın `Addressable` örneğini ve bir `Buffering` gerektirir.
+
+% 2 1 0 0b6b2ffc39e3634303f8558f20f0c630
+
+% 3 1 0 1aca81306fa901d614230014ac5aa829
+
+% 0 1 0 16fb33a176e2d8800f95be0b9e7cff2e
+
+% 0 1 0 1c00859deeb9481713098a7321cdbce5
+
+% 0 1 0 170a2af1c2c5e9ef18127a8c756b0871
+
+% 0 1 0 091d50e094c50cd61e5f31788890a5e3
+
+% 1 1 0 1966b50cfe8c0f0819b1a570275c97c1
+
+@ 0 1 0 1e55a6220adc31c20836772b42411d7b
++ entry .Loadable   meta verisini koruyarak bir `Data` ya da `Text` akışından ayrıştırılan bir belge türü
+
+% 1 1 0 0272eec31dcd879f08702fb4bb9e1521
+
+@ 0 7 0 128993a1699d23ef1e8c6d05f40972d5
++       `result is Loadable by medium`, `value.load[result]` için sonuç tarafında gereken şeydir:
++       `#load` bir çekme uç noktası alır ve bir `Document[result]` döndürür; bu, ayrıştırılan kök ile
++       ayrıştırmanın keşfettiği meta veridir (bir XML girişinin kodlaması, bir HTML
++       belgesinin kaynak konumları). `Self` bir `Documentary` olmalıdır; bu, meta verisinin
++       ne olduğunu bildirir. `Xml`, `Html`, `Tel` ve `Math` gibi biçimler örnekler sağlar;
++       genellikle biri `Text` ile, biri `Data` ile, her biri kendi ayrıştırma hatası için `Tactic`'i
++       yakalar.
+
+% 2 1 0 11e18fd96bce6c7e1befc521ba39be65
+
+% 3 1 0 05d22b5ed46dfb781bf7b3fca249489d
+
+% 4 1 0 0533a2a45dceb8c903f45139fbac630a
+
+% 5 1 0 1c79722f095221d302779c85de94f06e
+
+% 0 1 0 1da9f8897316952c0e0a6d6aadec2862
+
+% 0 1 0 15a484c4bb518d620ee00c2c5b5c4bd8
+
+% 0 1 0 0f72973644b2dac91cd85a8eecdda77c
+
+% 1 1 0 06859a2fc5208eb3018a0affc85c58dd
+
+@ 0 3 0 00befd72c78f760a16e60da66ecbf886
++       Bir kaynak ile bir yükleyici ortam konusunda uyuşmadığında, `load` kapsamdaki `Charset`
++       ya da `Codepage` aracılığıyla köprü kurar; `.fromData` ve `.fromText`, zaten bir akış tutan kod için
++       bu yönlendirmenin iki yarısıdır.
+
+% 1 1 0 0e151b6018e1805908727b20877b4610
+
+% 1 1 0 0b8fe6d8949be28606cabe76279377f3
+
+% 0 1 0 06c53c982a07e9820935ed58e92e63ec
+
+@ 0 15 0 09ec2aff6fa0ca0513e70e542b49eda4
++   entry #Self   belge türü, bir `Documentary`
++   entry #Operand   yükleyicinin okuduğu ortam: `Data` ya da `Text`
++   entry #load   akışı bir `Document[Self]` olarak ayrıştırır
++   entry .fromData   bir bayt akışından belge yükler; yükleyici metin istiyorsa bir `Charset` aracılığıyla çözer
++       `Loadable.fromData[result](stream)` akışı tüketir. Bir `result is
++       Loadable by Data` tercih eder; bu yoksa kapsamdaki `Charset` ve `Buffering` aracılığıyla bir
++       `Loadable by Text` kullanır; ikisi de yoksa _turbulence: the result
++       type has no `Loadable` instance_ iletisiyle derlenemez.
++   entry .fromText   bir metin akışından belge yükler; yükleyici bayt istiyorsa bir `Codepage` aracılığıyla kodlar
++       `.fromData`'nın metin ikizi: önce bir `Loadable by Text`, o yoksa kapsamdaki `Codepage` ve
++       `Buffering` aracılığıyla `Loadable by Data`.
++   entry .whole   bütün değerli bir kaynağın baytları, tek pencereli bir akış olarak
++       `Loadable.whole(source)` kaynağı `Readable to Data` örneğiyle okur ve
++       sonucu bir `Stream[Data]` olarak sarar: bir dosya sistemi yolu gibi akıtılamayan ama
++       bütünüyle okunabilen bir kaynak için `load`'un izlediği yol.
+
+@ 0 1 0 16990a25deea2f5f027b31280e4d4fa0
++ entry .Document   ayrıştırılmış bir belge: kök değeri ve ayrıştırmanın keşfettiği meta veri
+
+% 1 1 0 11911881085fd9ee063474648e221fa5
+
+@ 0 3 0 0cd47ce73902ee1f11bfdf6d32a42ba7
++       `Document[content]`, `load[content]`'in döndürdüğü şeydir. `#root` (ayrıca `#apply`)
++       ayrıştırılan değerdir; `#metadata` ise içeriğin kendi `Documentary` bildirimiyle türlenir:
++       `root.Metadata`; böylece bir `Xml` belgesinin meta verisi, `Xml` ne diyorsa odur.
+
+% 1 1 0 06b95a630bfb5c250750de6042353f5f
+
+% 1 1 0 0f2e6a8921d9c8a60aa3a8db99d8f132
+
+@ 0 3 0 1297a6d712b70dda0c0e1ac0a6b2b504
++   entry #root   ayrıştırılan belge
++   entry #metadata   ayrıştırmanın içeriğin yanında keşfettiği şey, `root.Metadata` olarak türlenmiş
++   entry #apply   ayrıştırılan belge, `document()` olarak
+
+@ 0 1 0 1c0425ba3c7b16951981e7e098366e16
++ entry .Documentary   meta veri türünü bildiren, bir `Document`'in içeriği olabilen bir tür
+
+% 1 1 0 1668b13c91709acd127fd2280de14f88
+
+@ 0 4 0 0f5aa03ff515c28f193a8d9419042792
++       Bir biçimin kök türü için bir işaretleyici trait: `type Metadata`, onun bir ayrıştırmasının içeriğin
++       yanında keşfettiği şeydir ve `Document[content]` bunu `root.Metadata` olarak sunar. `Xml`,
++       `Html`, `Tel`, `Email` ve `Math` birer documentary'dir; yeni bir biçim bunu genişletir ve bir
++       `Loadable` örneği verir.
+
+% 1 1 0 1255a625551646291e1bacd7c06b0997
+
+% 1 1 0 1f2024894421cf6f09f6cf411f735e2a
+
+@ 0 2 0 1a3524239c17ff7f184b5372b3a8daac
++   entry #Self   documentary türünün kendisi
++   entry #Metadata   bu türün bir ayrıştırmasının içeriğinin yanında keşfettiği şey
+
+@ 0 1 0 1e569a20751df13b1417a837c7d311c4
++ entry .Eof   ekleme için adlandırılmış bir dosya: `Eof(file)` dosyanın sonudur
+
+% 1 1 0 19d46b286ede12fb08f809c73bffd101
+
+@ 0 5 0 06fd7c59552a3ebc16a9a0cb54609f24
++       `Eof(path)` bir yolu, onu açmak dosyayı ekleme için açmak anlamına gelecek biçimde sarar.
++       Dosya sistemi kütüphanesi, `file` nerede açılabiliyorsa `Eof[file]`'ı da `Append` bayrağını
++       başa ekleyerek açılabilir kılar; böylece `path.open(...)` üzerine yazacakken `Eof(path).open(...)` ekleme yapar.
++       Sarmalayıcının kendisi yalnızca tek alanlı bir case class'tır.
++   entry #file   sarılan dosya
+
+@ 0 1 0 0bc1d07df254631e01922db0c11aacf2
++ entry .Line   kapsamdaki `LineSeparation`'ın kullandığı yeni satırla görüntülenen tek bir metin satırı
+
+% 1 1 0 183ecda470b85fdd1e18f75154fad0a8
+
+@ 0 3 0 15e7dae4bae80979198fa6e665e7a960
++       `Line(content)` bir satırı sonlandırıcısı olmadan tutar; `line()` kapsamdaki `LineSeparation`
++       given'ının yeni satır dizisini ekler; böylece tek bir değer, seçilen politikaya göre `\n`, `\r\n`
++       ya da `\r` olarak görüntülenir.
+
+% 1 1 0 19c934b05ec613f91d495c0811023da8
+
+@ 0 2 0 1b617db275a7f888009d93c4cd45d384
++   entry #content   satırın metni, sonlandırıcı olmadan
++   entry #apply   `LineSeparation`'ın yeni satırı eklenmiş satır
+
+@ 0 1 0 17c4413eaad43d64165cc4674cf5bb65
++ entry .LineSeparation   bir satır sonu politikası: CR, LF, CRLF ve LFCR'den hangilerinin bir satırı bitirdiği ve bir satırın nasıl yazıldığı
+
+% 1 1 0 15c2700d7da6ece816cd3e1360fef243
+
+@ 0 6 0 0e56bcbbce54bdb500d3f060cc5663cc
++       Bir `LineSeparation`, `delineate`'in metni satırlara nasıl böldüğünü ve
++       `Line#apply` ile `#newlineData`'nın hangi diziyi yazdığını söyler. Beş alanlı bir değerdir: `#newline`,
++       yazılan `NewlineSeq`, ve tek başına bir CR'nin, tek başına bir LF'nin, bir CRLF
++       çiftinin ve bir LFCR çiftinin okunduğunda ne yaptığını söyleyen dört `Action` — bir satırı bitirmek (`Nl`), metinde bir
++       karakter olarak kalmak (`Cr`, `Lf`), atılmak (`Skip`), ya da bir satırı bitirip kendisinin bir kısmını korumak
++       (`NlCr`, `NlLf`, `CrNl`, `LfNl`) ya da iki satır bitirmek (`NlNl`).
+
+@ 0 2 0 0bc7acc151a7422a1a479d3d3aa79905
++       Politika asla örtük değildir: `lineSeparation` paketi standart politikaları içerir;
++       bunlar adıyla içe aktarılır ve aynı metin her birinin altında farklı bölünür.
+
+% 2 1 0 1951aaaf803b4ef215194fde7a6ddbc9
+
+% 0 1 0 089ad75bba0a38320e34393be575bf0a
+
+% 1 1 0 1a9ddc3f6c830d971f6def4a920c5392
+
+% 2 1 0 002e3be157a8adc8023670821e472a75
+
+% 0 1 0 155d8d482885fa000645126f6055555a
+
+% 0 1 0 0dc863e331bfcd741e3cb939f6ab004a
+
+% 0 1 0 0b827e445a4acafd15d9659895538edd
+
+% 1 1 0 181e919e2f9d030a166dcfeffe878c3b
+
+% 2 1 0 1271316a2019425308e3886c88890368
+
+% 0 1 0 08e5b1e758b66ebb035c7de38741c2f7
+
+% 0 1 0 044aeb9de90f97650f079eed562d0129
+
+% 0 1 0 0d962c243a6cc752066c89dfbfdd32b0
+
+% 1 1 0 0c4b8223ad30a818010d900006f67738
+
+% 2 1 0 12bb00de86debc8119660d76aab8ae62
+
+% 0 1 0 0df34cf5c7267e8b0b5a40b707ca2d35
+
+% 0 1 0 10c620b11916209e1167402dc85ad792
+
+% 0 1 0 02012f42830346f2094f808f15d0da33
+
+% 1 1 0 135803f8ebf5014305c6b9130317571d
+
+% 2 1 0 15399532f5a9d4b1148df6cdb826515e
+
+% 0 1 0 11e343f7b8db45db090c77bae0353616
+
+% 0 1 0 097f16b87f51425f19039e32ef0c91ed
+
+% 1 1 0 1aa25ff4c17f5b8c0e2ccbeef95c457c
+
+% 2 1 0 16a9628959d7ae95101127c09e7c3e6f
+
+@ 0 8 0 081294dbdad0599a09edbe91e4a84e0d
++       Bölme işleminin kendisi, bir aşama olarak uygulanan bir zephyrine `Duct`'ıdır: `.lines`, bir politika
++       değerinin bir metin akışına `via` ile bağlanmasını sağlayan `Ductile` örneğidir ve
++       sonlandırıcısı olmadan satır başına bir `Text` içeren bir kayıt akışı verir. Sonlandırıcısı olmayan son
++       bir satır yine de iletilir; boş bir girdi hiç satır vermez; ve iki pencereye bölünmüş
++       iki karakterlik bir dizi, sınırın ötesinde çözümlenir. ASCII açısından şeffaf bir kodlamadaki (UTF-8, ASCII, Latin-1)
++       bir bayt akışı, ham baytlarda `.byteLines` ile bölünür ve her satır tek adımda
++       bütünüyle çözülür; `delineate` bunu `Charset`'i denetleyerek seçer;
++       diğer her kodlama önce çözer.
+
+@ 0 2 0 0d74bd64906f9d741c0aa670a5c4118b
++       Hiç ayırıcı içermeyen bir satır, her satır okuyucusunda olması gerektiği gibi, taşınan kısmi satırı
++       sınırsız büyütür; girdi düşmanca ise yukarı akışta sınırlandırılmalıdır.
+
+% 1 1 0 05666cc1653f3e7b03f1dfee4f2efae4
+
+% 1 1 0 0d904b9694e7f3721d9a50a25f5bdf5e
+
+% 0 1 0 1b06cec56affb44f06b5a8ec3e14c8de
+
+@ 0 1 0 02b626bab2ef17840f79898b39fe0e45
++   entry .NewlineSeq   bir politikanın satır sonu olarak yazdığı dizi: `Cr`, `Lf`, `CrLf` ya da `LfCr`
+
+% 1 1 0 099e2f63a0e690e201d26cd54e445705
+
+@ 0 32 0 1ff6071d41ba4d3804726a700e2fedba
++         Dört yeni satır dizisinin bir enum'u; `#text` diziyi `Text` olarak verir
++         (`"\r"`, `"\n"`, `"\r\n"`, `"\n\r"`), `LineSeparation#newlineData` ise aynısını
++         bayt olarak verir.
++     entry #text   metin olarak dizi
++   entry .Action   bir politikanın okuduğu bir CR, LF, CRLF ya da LFCR ile ne yaptığı
++       Dokuz eylemli bir enum: `Nl` satırı bitirir; `Cr` ve `Lf` karakteri satırın
++       metninde tutar; `Skip` onu atar; `NlCr` ve `NlLf` satırı bitirir ve sonrakini
++       bu karakterle başlatır; `CrNl` ve `LfNl` karakteri ekler ve ardından satırı bitirir; ve
++       `NlNl` iki satır bitirir. Bir `LineSeparation`, `cr`, `lf`, `crlf`
++       ve `lfcr` alanlarının her biri için birini belirtir.
++   entry .lines   bir politikayı bir metin akışına aşama olarak uygulayan `Ductile` örneği
++       `stream.via(lineSeparation)` satır bölen kanalı bağlar; bir
++       `Stream[Array[Text]^{}]` — satır başına bir `Text` içeren bir kayıt akışı — üretir ve
++       satır kredisini bire bir karakter kredisine çevirir. `delineate` aynısıdır, yalnızca politika
++       kapsamdan alınır. Bir `Buffering` gerektirir.
++   entry .asciiTransparent   bir karakter kümesindeki `0x0A` ya da `0x0D` baytının yalnızca bir satır sonlandırıcısı olup olamayacağı
++       UTF-8, US-ASCII ve ISO-8859-1 için doğrudur; bunlarda hiçbir çok baytlı dizi bu baytları
++       içermez, bu yüzden satırlar çözmeden önce bulunabilir. UTF-16 ve diğerleri için yanlıştır.
++   entry .byteLines   ASCII açısından şeffaf bir kodlama için bayt düzeyindeki satır kanalı
++       `LineSeparation.byteLines(policy, charset)`, sonlandırıcıları ham baytlarda bulan ve tamamlanan her satırı
++       ayrı bir çözme aşaması olmadan tek bir birleşik çağrıda çözen bir `Duct[Data, Array[Text]^{}]` kurar;
++       bir pencere sınırınca kesilen çok baytlı bir karakter basitçe
++       satırla birlikte birikir. Bir given değil bir metottur; `delineate` tarafından
++       kodlamayı `.asciiTransparent` ile denetledikten sonra uygulanır ve bu denetimi geçemeyen bir
++       kodlamayla kullanılmamalıdır. Bir `Buffering` gerektirir.
++   entry #newline   satır sonu olarak yazılan dizi
++   entry #cr   tek başına bir satır başı karakterinin okunduğunda ne yaptığı
++   entry #lf   tek başına bir satır besleme karakterinin okunduğunda ne yaptığı
++   entry #crlf   ardından satır besleme gelen bir satır başı karakterinin okunduğunda ne yaptığı
++   entry #lfcr   ardından satır başı gelen bir satır besleme karakterinin okunduğunda ne yaptığı
++   entry #newlineData   bayt olarak yeni satır dizisi
++       `Data(13)`, `Data(10)`, `Data(13, 10)` ya da `Data(10, 13)`; sırasıyla şunlar için: `Cr`, `Lf`, `CrLf` ve
+
+% 0 1 0 0e811bceb18a83260f827c36d344f884
+
+@ 0 1 0 02245e919d06a71f17db4ae75b35a1e3
++ entry .lineSeparation   her biri adıyla içe aktarılacak bir given olan standart satır sonu politikaları
+
+% 1 1 0 1b715fa645e8ecb1047638975347022d
+
+@ 0 4 0 0bfd45481656c1c3023f6ef0bbbac2ea
++       Hangi karakterlerin bir satırı bitirdiğine kapsamdaki `LineSeparation` given'ı karar verir ve
++       seçim asla örtük değildir: `import soundness.*` bunlardan hiçbirini getirmez; biri
++       adıyla içe aktarılır. Her biri, eylem tablosunu test paketinin girdisinin her bölünüşü üzerinden
++       çalıştırdığı bir `LineSeparation` değeridir.
+
+% 2 1 0 199bc33596f5607e158904bc3237a743
+
+% 3 1 0 0f9e7d21f5de1d6317ea843048a7f2b3
+
+% 0 1 0 0115ab0fde5209ee17abe67e42a01341
+
+% 0 1 0 1aa3ad1e7b7e854a086165608bc088e1
+
+% 1 1 0 07e4b975de91df1c128582881d0a47d1
+
+@ 0 3 0 13a95c81abb5a16e0da00fd22f804ef4
++       `adaptiveLinefeedLineSeparation`, kökeni bilinmeyen girdiye uygundur; katı
++       politikalar, diğer türden tek başına bir karakterin veri olduğu biçimler içindir;
++       `javaBaseLineSeparation` ise çalışan platformu izler.
+
+% 1 1 0 109dcdac9ad73fcf1b1409c3a5844341
+
+% 1 1 0 1492ec42b7a894cc060f51d464d662ec
+
+@ 0 19 0 1a7b5d45e9fe115b0a83e4f53aa26bb9
++   entry .adaptiveLinefeedLineSeparation   CR, LF, CRLF ya da LFCR'den herhangi biri bir satırı bitirir; LF yazar
++       Her dizi tek bir satır sonudur; böylece `a\n\nb` üç satırdır (`a`, boş bir satır, `b`)
++       ve `a\r\nb` iki satırdır.
++   entry .linefeedLineSeparation   LF bir satırı bitirir; tek başına CR atılır; CRLF ve LFCR tek bir satır sonudur; LF yazar
++       `a\rb` tek satırlık `ab`'dir.
++   entry .strictLinefeedsLineSeparation   tek başına LF bir satırı bitirir ve CR metinde kalır; LF yazar
++       Eylem tablosu şu anki haliyle `cr = Nl, lf = Lf, crlf = NlLf, lfcr = LfNl` biçimindedir —
++       `strictCarriageReturnLineSeparation` ile aynı — bu yüzden `a\nb` tek satırlık `a\nb`'dir ve
++       `a\rb` iki satırdır; yalnızca yazılan yeni satır (LF) farklıdır.
++   entry .carriageReturnLineSeparation   CR bir satırı bitirir; tek başına LF atılır; CRLF ve LFCR tek bir satır sonudur; CR yazar
++       `a\nb` tek satırlık `ab`'dir.
++   entry .strictCarriageReturnLineSeparation   yalnızca CR bir satırı bitirir; LF metinde kalır; CR yazar
++       `a\r\nb`, `a` ve `\nb` olmak üzere iki satırdır.
++   entry .carriageReturnLinefeedLineSeparation   yalnızca CRLF bir satırı bitirir; tek başına CR atılır, tek başına LF korunur; CRLF yazar
++       `a\nb` tek satırlık `a\nb`'dir, `a\rb` `ab`'dir ve `a\n\rb`, `a\n` ve `b`'dir.
++   entry .javaBaseLineSeparation   JVM'nin `System.lineSeparator` değerine uyan politika
++       Windows'ta `carriageReturnLinefeedLineSeparation`, ayırıcının LF olduğu yerde
++       `linefeedLineSeparation`, CR için `carriageReturnLineSeparation`, aksi halde uyarlanabilir
++       politika.
+
+@ 0 1 0 016f58e5878d8f8a02d3fcb398ca8f7f
++ entry .source   bir değeri öğe türünü belirterek bir çekme uç noktası olarak açar: `value.source[Data]`
+
+% 1 1 0 0d638a157d33716310ae513065cc7d86
+
+@ 0 6 0 1ee522ab1e44b1d5096840dff78a57f4
++       `Streamable by element over Credit` örneği olan her değer üzerinde bir genişletme:
++       `value.source[Text]` ya da `value.source[Data]`, yeni bir `(Stream[element] over Credit)^` olan
++       `streamable.stream(value)` ifadesidir. `Streamable#stream`'in akıcı biçimidir; adı
++       `source`'tur, çünkü şemsiye modülde bu ada zephyrine'in `.stream` kurucusu sahiptir.
++       Öğe türü, bir değerin iki yönde de akıtılabildiği yerde açıkça verilir; kapsamda bir `Codepage` varken
++       `Text` için olduğu gibi.
+
+% 2 1 0 0d3beb0dc1874fc315336376023e2d4e
+
+% 3 1 0 1709605b6e023523031b6d7261fe4208
+
+% 4 1 0 0b4cb4ad55789b7f11af057faf565d90
+
+% 0 1 0 16bbc8a866f2b26e058e7a632e9cf3b6
+
+% 0 1 0 1489a0585171fc660d681e342cdb4693
+
+% 1 1 0 161338c94d9d85c90e7cf5b1a21c5656
+
+% 1 1 0 01e14d84de62572f152b1873c69f5e6c
+
+@ 0 1 0 136dc4e72937b7431c77736d0b3a5fbc
++ entry .read   bir değeri bütünüyle adı verilen tür olarak okur: `value.read[Text]`, `value.read[Data]`
+
+% 1 1 0 13beff96bd5cf8b81e82c0681a943edd
+
+@ 0 5 0 12d643d434175bdb128ffde2b4555b6f
++       `Readable to result` örneği olan her değer üzerinde inline bir genişletme. Herhangi bir ortamla
++       `Streamable` örneği olan bir kaynak; baytlar ile metin arasında kapsamdaki `Charset` ya da `Codepage` köprü kurarak
++       `Data` olarak, `Text` olarak, bir `Chain[Data]` ya da `Chain[Text]` olarak ya da
++       `Aggregable` örneği olan herhangi bir tür olarak okunur. Bir dosya, bir URL, bir sürecin
++       çıktısı ve bir sınıf yolu kaynağı hep bu tek fiille okunur.
+
+% 2 1 0 1b66d2cf22db666918deccfc62530237
+
+% 3 1 0 11b25fe5d1e8607600f843623cdc0753
+
+% 4 1 0 0faa8492abbd83f41f2c67b6ef58caee
+
+% 5 1 0 11e44002fccf5f2a1b7fbeeeed9ed144
+
+% 2 1 0 0c552ab18bc65a091d1810521f71ee2a
+
+% 0 1 0 0d146845a9deb0380f8987a1b4a28be5
+
+% 1 1 0 05e470b31337c48000ae60f83978263d
+
+@ 0 2 0 169a65da577b20dd1d7649029d680cdf
++       Bir JDK kaynağı okuma ortasında kesilirse, `Streamable` given'ının yakaladığı `Tactic` aracılığıyla
++       `Truncation.Error` bildirir; eldeki bir `Data` ya da `Text` ise hiç akış olmadan okunur.
+
+% 1 1 0 05df9417ccbd4f231291aaa40b5ee894
+
+@ 0 1 0 0c7d2f209c107d5f0db6e189430c5bf7
++ entry .writeTo   bir değeri bir hedefe boşaltır: `value.writeTo(target)`
+
+% 1 1 0 02e9b6c5b28f511d07cabfc63172fa1f
+
+@ 0 6 0 0a3612a0b03d792c17a7a162f89d5d43
++       `Streamable by element over Credit` örneği olan her değer üzerinde, `Writable by element` örneği olan
++       her hedef için bir genişletme: `value.writeTo(target)` değeri akıtır
++       ve akışı hedefin yazıcısına verir; yazıcı onu sonuna dek boşaltır ve
++       hedefi kapatır. Öğe türü iki örnekten çıkarsanır ve `Writable`
++       bağdaştırıcıları, metnin bir bayt hedefine, baytların da bir metin hedefine kapsamdaki kodlama aracılığıyla
++       gitmesini sağlar. Bir JDK hedefi bir kesintiyi `Emit`'i aracılığıyla `Truncation.Error` ile bildirir.
+
+% 2 1 0 0aa5bb5979c2915e1b5aa8acd961ecd3
+
+% 3 1 0 05c2204c7de2ee6a1e178eeaf8c5f7ca
+
+% 4 1 0 1ef949db8927fdbc03715c9f0ba4b067
+
+% 6 1 0 145b19bea1070c570366b51c537e8feb
+
+% 0 1 0 0ea2967142f2e75f1c0e48b7c123c19a
+
+% 1 1 0 1629b07abbb4e2030a522688b0c1afc0
+
+% 1 1 0 11e1dda0306a10781caaec8fd328cd23
+
+% 1 1 0 06db56854f6ae64b0186be6b2bb53e7a
+
+@ 0 1 0 0596c8a232bd4d6d026e5052cff4c89f
++ entry .load   bir değeri meta veriyi koruyarak bir belge türü olarak ayrıştırır: `value.load[Xml]`
+
+% 1 1 0 1ecc68b377a15f9a176b22d56d52ad69
+
+@ 0 8 0 17c2629dd83408eb05b7e20066c5f671
++       Her değer üzerinde inline bir genişletme: `value.load[result]`, `Loadable` örneği olan
++       her `result <: Documentary` için bir `Document[result]` döndürür. Örneklerini çağrı yerinde
++       şu sırayla çözümler: bayt yükleyicisi olan bayt olarak akıtılabilen bir kaynak, o yoksa kapsamdaki `Charset`
++       aracılığıyla bir metin yükleyicisi; metin yükleyicisi olan metin olarak akıtılabilen bir kaynak, o yoksa kapsamdaki
++       `Codepage` aracılığıyla bir bayt yükleyicisi; ve son olarak akıtılamayan ama
++       `Readable to Data` olan (bir dosya sistemi yolu), bütünüyle okunan bir kaynak. Kapsamda bir `Codepage` varken
++       bir `Text` bu nedenle, `read` gibi, bayt yolunu izler. Her yükleyici kendi ayrıştırma hatası için
++       kapsamda bulunması gereken `Tactic`'i yakalar.
+
+% 2 1 0 0fe48239e68d53660858df2008df36c1
+
+% 3 1 0 03f59740ef02a1ee18793a6e728549a1
+
+% 4 1 0 1f63b2474ea90b5a1713ce04aae36b87
+
+% 5 1 0 12c02229d9fe9e95009013f01d942a20
+
+% 0 1 0 15bf2bbd2e012b230315aacd05019a46
+
+% 1 1 0 02444c13049fd62301879b96d6c580c0
+
+% 1 1 0 0dd47fad890c320b1154a6e13cbf28ce
+
+% 1 1 0 0da73409eb34ad931dcec0b1542107af
+
+@ 0 1 0 131d0619e69a8fdc0bd1a02221012e4b
++ entry .delineate   metni ya da baytları kapsamdaki `LineSeparation`'a göre satırlara böler
+
+% 1 1 0 0450315a9affe816151360d5dd1b7227
+
+@ 0 10 0 05f775766d53aba60059a504bc6d6ef9
++       Dört aşırı yükleme, tek bir gerçekleştirim. Bir `(Stream[Text] over Credit)^` üzerinde
++       `LineSeparation.lines` kanalını bağlar ve bir `(Stream[Array[Text]^{}] over Credit)^` verir —
++       satır başına, sonlandırıcısı olmadan bir `Text` içeren bir kayıt akışı — bu akış
++       `records`, `memoize` ile boşaltılabilir ya da sonraki aşamalara bağlanabilir. Bir `(Stream[Data] over Credit)^` üzerinde
++       ayrıca bir `Charset` gerektirir: ASCII açısından şeffaf bir kodlamada (UTF-8, ASCII, Latin-1)
++       ayırıcılar ham baytlarda bulunur ve her satır tek bir birleşik çağrıda bütünüyle çözülür;
++       diğer her kodlamada akış önce çözülür, sonra karakterler bölünür. Bütün bir
++       `Text` ya da `Data` üzerinde aynı kanalı değer üzerinde tek bir pencere olarak çalıştırır ve
++       doğrudan bir `Array[Text]^{}` döndürür. Her biçim bir `LineSeparation` (`lineSeparation` paketinden
++       adıyla içe aktarılır) ve bir `Buffering` gerektirir.
+
+% 2 1 0 13ae4b7096adfa7b0ab6c3483d8d402c
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 01a925c47bab7fd317cfdb0af0c0b165
++         label Bir bayt akışı
+
+% 1 1 0 14323b17a94f1a9c03752f8f1de8d790
+
+% 2 1 0 0854116bbcad763c16fee7baa44182e8
+
+% 3 1 0 06bf829c808872ef1c22256083470d9a
+
+% 4 1 0 0d80484eaf9754c91e42775a41d4ca8b
+
+% 5 1 0 0567286a7108c01e1606a4674bdc327d
+
+% 7 1 0 05cb60ecce8190ce02cfa579b1966d0b
+
+% 0 1 0 03c8922c8ba2817d0595fbe7890507c3
+
+% 1 1 0 0a69dcb72c61e87817e8f0724f57af5a
+
+@ 0 1 0 0e015571a9285d94192a7a38c87f9919
++         label Satırlara bölünmüş, bir kayıt akışı olarak
+
+% 1 1 0 02409d9fb8a8bd5805476f6b618a89f0
+
+% 2 1 0 1db06c7f48fb25bf04d4924e0adf5193
+
+% 3 1 0 1cd77fefd7f0df4b028dcf381ff4d4ac
+
+% 4 1 0 1dd5f459f63a462007f065e698cf2338
+
+% 5 1 0 1acf91c3030148ef044e1bd02271ceca
+
+% 7 1 0 0088f2583d2e07b700978057db7ca2f0
+
+% 0 1 0 04cee58403cfc7aa1ea8863ffbd1e7b7
+
+% 1 1 0 0427761dd012d2970694d58cffb10af7
+
+@ 0 1 0 08430b1305324e5413369756d344b05c
++         label Kayıtlar olarak boşaltılmış
+
+% 1 1 0 0e605dafcc27350305623264b42ec4d8
+
+% 2 1 0 0bdeaceb936b981f064f0eb88e7c27fa
+
+% 3 1 0 1703a6e1d549bd2900c2b11877778028
+
+% 4 1 0 01715ebc6afed5e9056e8bd878d6e13e
+
+% 5 1 0 10582b1de5bb33c917a6650e496b189a
+
+% 7 1 0 07e8eee45004bed0182dd9124484733c
+
+% 0 1 0 1cbdb777bb20c14601336e7d40cc7df2
+
+% 1 1 0 03f88b9b4548cbf615b74a5e651e2fae
+
+@ 0 1 0 0e6279914b40a86005e6e3511d40864e
++         label Ya da kayıt başına bir satır olarak yazılmış
+
+% 1 1 0 12826603b77f461802c90a6050eb82a2
+
+% 2 1 0 1b9f163c6c6a904e13a8646388ab2e40
+
+% 3 1 0 0344235de13c8e3a1a7b43303f210650
+
+% 0 1 0 193e2b393d0b80a41e2fa33788906d28
+
+% 1 1 0 0c52ed82d9763e021fe09156ec74e577
+
+% 2 1 0 01c18303777ba4741f0d14c3569ed35b
+
+% 4 1 0 0963ee2cd78b6a8c05afcd45cab9786f
+
+% 0 1 0 185b37a264d914b40715d910a7aa385e
+
+% 0 1 0 15c2d82ce68199d81e83b686225a25e5
+
+% 1 1 0 15e4c2242ecbbb44172a34b0a965f401
+
+% 2 1 0 1b4e3fd258b0bf74018c8b576cbded3a
+
+@ 0 4 0 07d956a13800b8610179354a7147d08a
++       Birçok pencereye yayılan bir satır yeniden birleştirilir, sonlandırıcısı olmayan son satır
++       iletilir ve boş bir girdi hiç satır vermez. Adın `lines` yerine `delineate`
++       olmasının nedeni, gossamer'ın değer düzeyindeki `lines`'ının şemsiye modülde aynı adlı bir genişletmeyi
++       gölgeleyecek olmasıdır.
+
+% 1 1 0 0af66ff5383915b40ea989366ac62c1d
+
+% 1 1 0 03c7eed74cd21ceb09a926f3fad71be4
+
+@ 0 6 0 01baa2d654e329900b79a050f282e4d5
++ entry .inputStream   JDK API'lerine vermek için bir `java.io.InputStream` olarak bir bayt akışı
++     İki biçim. Bir `(Stream[Data] over Credit)^` üzerinde (bir `Buffering` gerektirerek), sonuç
++     pencereden bir seferde bir blokluk kredi çeker ve hiçbir zaman bir öbek somutlaştırmaz;
++     `close` uç noktayı kapatır, sonuna ulaşmak da öyle. Bir `Chain[Data]` üzerinde ise
++     sonuç zincirin öbeklerini dolaşır; `close` hiçbir şey yapmaz. İkisi de
++     bir `InputStream`'de ısrar eden bir Java kütüphanesine köprüdür.
+
+% 2 1 0 1d74074c0d1714190d87fd43585a5a8c
+
+% 3 1 0 1cf76ece37b65718031b103202f3ed98
+
+% 1 1 0 07fd1d94da2b06e9020a2c4b7347edbd
+
+% 0 1 0 149c7436bdaf7d790162cce5475d9e59
+
+% 0 1 0 0f12841e3679d5ee14eee2a666ac139a
+
+% 1 1 0 0c458a1949c89ab40dd006e27beb865d
+
+@ 0 5 0 126be63890c39dde04fa3a3d4b0957f8
++ entry .httpBody   HTTP gövdesi değiş tokuş protokolü olan bir `HttpStreams.Body` olarak bir bayt akışı
++     Bir `(Stream[Data] over Credit)^` (tüketilen) üzerinde bir genişletme: gövdenin her `next(limit)` çağrısı
++     akışı `limit` krediyle yeniden doldurur ve iletilen bölgeyi somutlaştırır;
++     akış sona erdiğinde `null` döndürür. Bir gövde üzerindeki `stream` genişletmesinin tersidir.
++     Şemsiye modüle dışa aktarılmaz: `turbulence.httpBody` olarak erişilir.
+
+@ 0 6 0 11c108bca79ca00210ef00ed29c25c11
++ entry .stream   blok boyutundaki istek başına bir öbekle, bir çekme uç noktası olarak bir `HttpStreams.Body`
++     `HttpStreams.Body` üzerinde, bir `Buffering` gerektiren bir genişletme: her yeniden doldurma gövdeden
++     en fazla `buffering.capacity(Substrate.Bytes)` bayt (ya da daha küçükse verilen kredi kadar) ister
++     ve öbeği pencere olarak sunar; gövdeden gelen bir `null` akışı sonlandırır. Bu,
++     `Streamable.httpBody`'nin kullandığı şeydir ve şemsiye modüle dışa aktarılmaz; orada bu ada zephyrine'in
++     `stream` kurucusu sahiptir: `turbulence.stream` olarak erişilir.
+
+@ 0 1 0 15b509295b13337a0ee2d911b28be366
++ entry .more   bir `flow` bloğu içinde bir zincirin geri kalanı
+
+% 1 1 0 0d5b5701d69de45b1354d6b44900418d
+
+@ 0 3 0 13ee02761216d6ce1a3175cb5a00f1d0
++       `more`, `flow`'un `next` ile birlikte bağladığı, `"more"` etiketli bağlamsal `Chain`'dir:
++       henüz tüketilmemiş kuyruk. Etiketli değeri çözümleyen inline bir erişimcidir;
++       böylece `stream.flow(end)(... more ...)` içinde düz bir ad gibi okunur.
+
+% 0 1 0 0da1c91accc079ed13ffa000e094b980
+
+@ 0 1 0 097509716ff4f8a40ce97a295afcc899
++ entry .flow   bir zincir üzerinde tek adımlık bir durum ayrımı: bir sonlanma değeri ya da `next` ve `more` üzerinde bir blok
+
+% 1 1 0 0f92567f3752b90d1ed913bdbf36db45
+
+@ 0 5 0 167be176ac33908515d124d2830df624
++       `chain.flow(termination)(proceed)`, zincir boş değilse `next` (baş) ve `more`
++       (kuyruk) bağlamsal değerler olarak bağlanmış halde `proceed`'i, aksi halde `termination`'ı
++       değerlendirir. Bir birleştirici olarak `case next #:: more => … case _ => …` örüntüsüdür;
++       `condense`, `drop` ve `take` bununla yazılmıştır. Yakalama denetimi altında
++       etiketli bağlamalar bazı konumlarda `next.asInstanceOf[element]` gerektirebilir.
+
+% 2 1 0 0d5476b036e370550f50e50a04cd4dce
+
+% 3 1 0 06e8ee2baab3bac11d3bf907b3bb1f0a
+
+% 0 1 0 1222b5a0381fe28001c12d711da42b0b
+
+% 1 1 0 172c172c65ecb2d30818628cb66650ff
+
+% 0 1 0 100612282b3b25830e21e038ac4e4b01
+
+@ 0 4 0 173bd630a5d567191f62459e40c1bfa1
++ entry .condense   bir zincirin ardışık eşit öğelerinden oluşan her diziyi tembel olarak tek bir öğeye indirger
++     `Chain(1, 1, 2, 2, 2, 1).condense`, `Chain(1, 2, 1)` olur: yalnızca bitişik yinelenenler
++     birleştirilir; bu, koleksiyonun tamamında anahtara göre ayıklama yapan `deduplicate`'ten farklıdır.
++     Zincir tembel kalır.
+
+@ 0 3 0 06f2bcec624883bd066ef4fe2362d434
++ entry .strict   tembel bir zinciri sonuna dek zorlar ve onu döndürür
++     Zincirin her öğesini (boyutunu alarak) değerlendirir ve artık tamamen memoize edilmiş aynı zinciri
++     döndürür; böylece üretiminin yan etkileri ne idiyse gerçekleşmiş olur.
+
+@ 0 4 0 0cb416346b5921d71b3895462083dcf2
++ entry .drop   bir `Chain[Data]`'nın başından belirli sayıda bayt atar
++     `chain.drop(bytes)` bir öbek sayısı yerine bir `Bytes` sayısı alır: sayının içinde kalan
++     bütün öbekler atlanır ve sınırın üzerine denk gelen öbek kesilir; böylece sonuç,
++     sınırda yeniden öbeklenmiş aynı baytlardır. Tembeldir.
+
+@ 0 4 0 19b867a95644ec44162f9323a54223a0
++ entry .take   bir `Chain[Data]`'nın başından belirli sayıda bayt tutar
++     `chain.take(bytes)` bir `Bytes` sayısı alır: sayının içindeki öbekler bütün olarak tutulur ve
++     sınırın üzerine denk gelen öbek kesilir; böylece sonuç tam olarak `bytes` bayt
++     (zincir daha kısaysa daha azını) içerir. Tembeldir.
+
+@ 0 4 0 1bf5695790f5ca7e0053ced705cbae11
++ entry .shred   bir `Chain[Data]`'yı, boyutları her biri için yeniden çekilen arabelleklere yeniden öbekler
++     `chain.shred(chunkSize)`, ada göre geçirilen `chunkSize`'ı her çıktı öbeği için bir kez değerlendirir (en
++     az 1); böylece çağıran, bir akışı düzenli olarak yeniden bloklamak için bir sabit verebilir ya da bir ayrıştırıcının
++     dayanması gereken her bölünüşü üretmek için bir dağılımdan örnek alabilir:
+
+% 2 1 0 0cf15bcd2e74703c0bce5844047de82d
+
+% 3 1 0 1c384959a300293305f3a58b19312415
+
+% 0 1 0 19246b7300d6d8c11978752363ffb329
+
+% 0 1 0 0f89d94dc37ab05d02c8a66d28202c08
+
+% 0 1 0 004a255013a30eb807f699c49ea4150e
+
+% 0 1 0 0c1f066db95845c3104de8e162cc44d4
+
+% 0 1 0 1ea88ec678a6dba91d40d5828a22b6e8
+
+% 0 1 0 03edf4f21db6af5318fd95b386b278cf
+
+% 1 1 0 1f9752d45c2da56d0fee84cde9af10db
+
+@ 0 1 0 0b9d8d40e053a1f917ac5d7c1160b2c3
++     Baytlar yeni arabelleklere kopyalanır; böylece çıktı hiçbir zaman girdinin öbekleriyle aynı belleği paylaşmaz.
+
+@ 0 1 0 1320e3dac50de1661c8cc750c1a01511
++ entry .Relay   istenen sayıda üretici iş parçacığından tek bir kayıt okuyucusuna giden bir veri yolu
+
+% 1 1 0 0e526b7b6c42b667019c2d1fc5a6be76
+
+@ 0 8 0 14bcdca291c0d15217cfbf3cd5f92477
++       Bir `Relay[record]`, kayıt düzeyindeki trafik — olaylar, bildirimler, iletiler — için itme tarafındaki
++       köprüdür: üreticiler kayıtları ortaya çıktıkça `#put` eder, içlerinden biri
++       sonunda `#stop` çağırır ve tek bir okuyucu onları `#stream`, `#chain`
++       ya da `#batches` aracılığıyla boşaltır. Üreticiler asla engellenmez; bu bir gözden kaçma değil, sözleşmenin gereğidir: bir relay,
++       birçok yazıcıyı tek bir boşaltmaya toplayan veri yoludur (HTTP/2'nin giden çerçeve çoklayıcısı
++       buna dayanır, günlük biriktiricisi de öyle); burada engelleyen bir `put` akışlar arasında
++       kilitlenme riski doğurur, bu yüzden kuyruğu sınırsızdır ve disiplini tek tüketicisidir. İki iş parçacığı arasındaki
++       bayt ya da karakter trafiği için sınırlı bir aktarım ise zephyrine'in `Conduit`'idir.
+
+% 2 1 0 0ce5e340ca3b8b0414c3f2c13b8da2fe
+
+% 3 1 0 1be050ca7c1ae4850b4bd04dc42e2198
+
+% 2 1 0 10634800aff5b616088021456ce6c52a
+
+% 0 1 0 18f65bb446c682f80545bc84f054b310
+
+% 0 1 0 09f2b1afe9ea76ba1313c4beb37fe271
+
+% 1 1 0 117082b30ba6af300c109784409e351f
+
+% 0 1 0 019a90d34fb9db980eec4a9a6345efec
+
+% 1 1 0 1db8d706bc60330111597bc8a02d5407
+
+@ 0 4 0 19f51489636f86d80ff4381770237f06
++       Okuyucu ilk kayıt için engellenir, ardından o ana dek gelmiş olan her şeyi
++       aynı pencereye alır; böylece kayıtlar, her biri ayrı bir aktarım maliyeti doğurmak yerine
++       iş parçacığı sınırı boyunca toplu halde geçer. `stop`'tan sonra eklenen kayıtlar asla iletilmez. Sıra
++       her üretici için korunur.
+
+% 0 1 0 12a76d6a7907e4380e82d2e86203790c
+
+% 1 1 0 0799e61422fbee891b2e096c7cb52431
+
+@ 0 21 0 15f596ac2746ebfb13f219e3a5b6549d
++   entry #put   bir kayıt ekler; asla engellenmez
++   entry #stop   relay'i sonlandırır: okuyucu, kendisinden önce eklenen her kayıt boşaltıldığında sonu görür
++   entry #stream   kayıtlar üzerindeki, bir kayıt akışı olarak çekme uç noktası: tek sahipli, bir kez oluşturulur
++       `(Stream[Array[record]^{}] over Credit)^`; kayıt dizisinin `Addressable` örneğini (genel
++       kutulanmış örnek her referans türüne hizmet eder) ve bir `Buffering` gerektirir. Bir yeniden doldurma
++       ilk kayıt için engellenir, ardından kuyruktaki her kaydı kapasitesine dek aynı pencereye
++       boşaltır; boşaltma ortasında bulunan bir durdurma yine de toplu grubu iletir ve sonraki
++       yeniden doldurma akışı sonlandırır. `records` ile boşaltılır.
++   entry #chain   kayıtlar, kayıt başına bir cons hücresiyle tembel bir `Chain` olarak
++       `Addressable` gerektirmez; bu yüzden soyut olanlar da dahil her kayıt türü için çalışır;
++       bedeli kayıt başına bir hücredir: günlükleme ya da bir ileti veri yolu gibi düşük hızlı
++       iletim için uygun biçimdir. `#stream` gibi tembel ve tek sahiplidir.
++   entry #batches   bir sessiz süreyle toplu gruplara birleştirilmiş kayıtlar
++       `relay.batches(quiet)`, milisaniyeye soyutlanabilen herhangi bir süreyi
++       (`abstractables.millisecondsAbstractable` ile bir `Long` ya da bir aviation süresi) alır ve tembel bir
++       `Chain[List[record]]` döndürür. Okuyucu ilk kayıt için engellenir; sonraki her geliş
++       `quiet` süreli bir zamanlayıcıyı yeniden başlatır; zamanlayıcı yeni bir şey gelmeden dolduğunda, o ana dek
++       toplanan kayıtlar en eskisi önde olmak üzere bir grup olur ve okuyucu yeniden engellenir. Bu, bir yeniden derlemenin
++       ya da yeniden karma hesaplamanın istediği "değişti, sonra bir süre hiçbir şey olmadı" biçimidir. Bir patlamanın ortasında bulunan
++       bir durdurma yine de kısmi grubu iletir; sıfır bir `quiet` ise o ana dek gelmiş olanı boşaltmaya
++       indirgenir.
+
+% 2 1 0 0ec771c94c6284191dde6802c2536c3c
+
+% 3 1 0 18b0be0ea4af73c51d8f9e75f2aa7eb1
+
+% 0 1 0 0b78a915063968591f7338f44c86803a
+
+% 2 1 0 0a5fb6c0d3d5ee171231f5eb0c5ce94f
+
+% 0 1 0 137f24922aa5a4e20e7b91eaf8c8934b
+
+% 0 1 0 0a346810a34732bd0de48aec80d6c5c4
+
+% 1 1 0 0e15199a4f8941f109d33f082e25f4eb
+
+% 0 1 0 089d83e071c3458f1c722eceb72d74dc
+
+% 1 1 0 1b3ef958364235151f705032bb2c95cd
+
+@ 0 1 0 12b6cfe0206592ee1292847790f6e97d
++ entry .StreamOutputStream   yazmaları tembel bir `Chain[Data]` olan bir `java.io.OutputStream`
+
+% 1 1 0 0b79f03870accffb0f4c602c68974981
+
+@ 0 6 0 071825eee268b4ee1a7fdd38fb430c00
++       Yalnızca bir `OutputStream`'e yazabilen bir Java API'si için: ona bir
++       `StreamOutputStream` verilir ve yazdıkları, bir `Relay` üzerinden beslenen bir `Chain[Data]` olan
++       `#stream`'den okunur. Tek baytlık yazmalar arabelleğe alınır ve `flush` çağrıldığında bir öbek olarak bırakılır; bir dizi
++       yazması kopyalanır — JDK, `write` döndükten sonra çağıranın dizisini yeniden kullanmasına izin verir, öbek ise
++       daha sonra okunur — ve tek bir öbek olarak aktarılır; `close` boşaltır ve zinciri sonlandırır.
++       Başka bir iş parçacığındaki `stream` okuyucusu, sonraki öbeğe ya da kapanışa dek engellenir.
+
+% 2 1 0 0ff49bcf92b9f8971243d12678f0b092
+
+% 3 1 0 1744cd58f6ea49271c0372c802440f6b
+
+% 4 1 0 0c14667582fa1509093fdd7db692393d
+
+% 0 1 0 1f1d03ae718edf9b056933833c0a6566
+
+% 0 1 0 18d75c13aa955f80139d6f32f695f4a8
+
+% 0 1 0 099d0abc78de373d1e4cd3deba9e63a2
+
+% 0 1 0 07fe9d06e56e27ab08fa7facbdb03af3
+
+% 1 1 0 186c1727f56a812506675f98a20aa9bf
+
+% 1 1 0 13ad827fdbb646df1120dffe98f4bb34
+
+@ 0 2 0 05e64894dea5e3710754aa4508c20ab2
++   entry #stream   şimdiye dek yazılan ve henüz gelecek baytlar, tembel bir `Chain[Data]` olarak
++   entry #write   bir bayt yazar (`flush`'a dek arabelleğe alınır) ya da kopyalanıp bir öbek olarak aktarılan bir dizi yazar
+
+@ 0 1 0 023cb40c604f05f60d726080cff7a553
++ entry .Truncation   yeniden dışa aktarılan `zephyrine.Truncation`: bir akışın erken kesildiğinde bildirdiği hata
+
+% 1 1 0 0e06e62933e7695901d5dad0f7fca636
+
+@ 0 6 0 0fa46341a1f099c7120013fe4bd0f9f1
++       `Truncation.Error(total)`, `↯/s.60.1` hatasıdır, _the stream was cut prematurely after `total`_;
++       burada `total`, kesintiden önce iletilen `Bytes` miktarıdır. Bir `Spring`'in çekişi ve JDK kaynakları için
++       `Streamable` given'ları bir `Tactic` aracılığıyla bununla işlemi durdurur; JDK hedefleri için `Writable` ve
++       `Sink` given'ları ise onu bir `Emit` aracılığıyla `raise` eder, çünkü bir yazıcı yalnızca bir
++       kesintiyi bildirir ve asla işlemi durdurmaz. Tür, `Stream` ve `Spring` ile birlikte zephyrine'de yaşar; bu
++       dışa aktarma, onu adlandıran modüller için `import turbulence.*`'ın yeterli olmasını sağlar.
+
+% 1 1 0 104339e33f9ed72b07b56eba6c0c0e20
+
+@ 0 1 0 0f8e96e9eeba7cba01aeff690736ed93
++ entry .Stdio   bir değer olarak standart akışlar: `out`, `err`, `in` ve terminalin yetenekleri
+
+% 1 1 0 1b3905fcaa24dc95199f51081cffcbf0
+
+@ 0 10 0 0a7b23ee3790852a1a86395e47b610b3
++       Bir `Stdio`, üç standart akışı JDK `PrintStream`'leri ve bir `InputStream` olarak, diğer uçtaki
++       terminalin neyi görüntüleyebildiğini tanımlayan `Termcap` ile birlikte tutar.
++       Global değil, bağlamsal bir değerdir: `Out`, `Err` ve `In`, kapsamdaki `Stdio`
++       aracılığıyla yazar ve okur; böylece birçok istemciye hizmet eden bir daemon, çıktıyı yakalayan bir test
++       ya da bir boruyla başlatılan bir süreç, her biri kendisine ait akışları alır.
++       Biri `stdios` paketinden adıyla seçilir (JVM'nin kendi akışları için `javaLangSystemStdio`,
++       sürecin tanımlayıcıları için `fileDescriptorStdio`, hiçbiri için `muteStdio`,
++       WASI'de `wasiStdio`), `.apply` ile kurulur ya da bir CLI çağrısı gibi bir `Stdio.Provider`
++       tarafından sağlanır; `.provided`, çağrının ortamda bulunduğu her yerde bunu bir `Stdio`'ya
++       dönüştürür.
+
+% 2 1 0 0b6160f77ab3ddf119d4a0764e4aeecf
+
+% 3 1 0 06537125b0a4adf41b70e66d1ea5c899
+
+% 4 1 0 1ba64169cc090ee910a00e840aa760f9
+
+% 5 1 0 02039c62e1adc00810ee8ddd2737cbf1
+
+% 6 1 0 1087308b5126d95703b117f3ed919191
+
+% 7 1 0 07551fa382ab772408ce36a3cf8fb83a
+
+% 0 1 0 0f844e860392ee0a10480eddf6aa511e
+
+% 1 1 0 03d8f653d9ecbf5315f1c4010a7dea1b
+
+% 0 1 0 0ad076b58d606fe5103900c84edb2aff
+
+% 1 1 0 1a56d3233dcfa4e809786af30de8f410
+
+@ 0 4 0 1f421a3f7d75a6c20c1a77e1fc9bb070
++       Bir `Stdio` bir yetenek trait'i değil, düz bir değerdir: bir `Invocation` gibi dışlayıcı türlere
++       bir arayüz olarak karıştırılır ve JVM'nin iş parçacığı açısından güvenli akışlarından kurulan biri
++       hiçbir şey yakalamaz. Bir terminali ya da bir akışı tutan biri bunu
++       `Stdio^{…}` olarak belirtir.
+
+@ 0 4 0 0c5007b4686e08d4112cbe510ce0e732
++       Değiştirilemeyen kod — `System.out`'a yazdıran bir Java kütüphanesi — `.divert` ile
++       yönlendirilir; bu, JVM'nin değil, çağıran *iş parçacığının* ve onun altında başlatılan görevlerin bir
++       yönlendirmesidir; böylece bir ana makine, çıktıları birbirine karışmadan birkaç konuğun etrafında aynı anda
++       yönlendirme yapabilir; `.capture` aynısıdır, yalnızca çıktı metin olarak toplanır.
+
+% 1 1 0 19dae7eeb3ad01071b9870ee26e4c656
+
+% 1 1 0 11e6ca5da7c27cce1287a78021f6a97e
+
+% 0 1 0 13837adc062361b41942533592a686b8
+
+% 0 1 0 1fa4f92b3b585be01bb2be74b6ee2beb
+
+@ 0 1 0 1d864244f77693bd18df7cf434be1497
++   entry .Provider   kanonik bir `Stdio` taşıyan bir şey: bir CLI çağrısı
+
+% 1 1 0 0a61fe785dccdfb91a8a83d393960baf
+
+@ 0 15 0 0c62d9a9b2b8a7e207c3d597436336e6
++         Tek üyeli bir trait: `#stdio`. `Stdio.provided` given'ı, kapsamda bir `Provider^` bulunan her yerde
++         saf bir `Stdio`'yu celbedilebilir kılar; bir CLI'ın `execute` bloğu içindeki `Out.println`,
++         çağrının akışlarını adlarını vermeden bu sayede bulur.
++     entry #stdio   sağlayıcının standart akışları
++   entry .provided   kapsamdaki `Stdio.Provider` hangisiyse onun `Stdio`'su
++       Aranan türün companion nesnesindeki koşullu bir given; bu yüzden içe aktarma gerektirmez: kapsamdaki bir
++       `Provider^` (bir çağrı gibi izlenen bir yetenek), saf bir değer olan `stdio`'sunu
++       verir.
++   entry .apply   JDK akışlarından ve bir `Termcap`'ten, `null` olanları susturarak bir `Stdio` kurar
++       `Stdio(out, err, in, termcap)`: `null` bir çıktı `.MutePrintStream`'e,
++       `null` bir girdi ise girdinin sonunu bildiren `.MuteInputStream`'e gider.
++   entry .MuteOutputStream   her yazmayı yok sayan bir `OutputStream`
++   entry .MutePrintStream   `.MuteOutputStream` üzerinde bir `PrintStream`: `null` bir `out` ya da `err`'in dönüştüğü şey
++   entry .MuteInputStream   girdinin sonundaki bir `InputStream`: `read()` `-1`'dir ve hiçbir şey kullanılabilir değildir
++   entry .Capture   bir bloğun, JVM'nin akışları yakalanmışken bu akışlar aracılığıyla yazdırdığı şey, sonucunun yanında
+
+% 1 1 0 149a8efc6aa771a31a602ee4d47cecb1
+
+@ 0 21 0 182a566f6cfa914c093c52ccf2a5a993
++         `Stdio.capture`, `Capture(result, out, err)` döndürür: bloğun değeri ve bu arada
++         `System.out` ile `System.err`'e ulaşan şey; yakalayan akışların yazdığı kodlama olan UTF-8 olarak
++         çözülmüş halde.
++     entry #result   bloğun değeri
++     entry #out   standart çıktıya yazılan şey, metin olarak
++     entry #err   standart hataya yazılan şey, metin olarak
++   entry .diverted   bu iş parçacığının `System` yazmalarının yönlendirildiği `Stdio` ya da `Unset`
++       Bir görevin üzerinde çalıştığı iş parçacığına taşıdığı şey. Yürürlükte yönlendirme olmayan bir iş parçacığında
++       `Unset`'tir.
++   entry .divert   bir bloğu, bu iş parçacığının `System.out` ve `System.err` akışları bir `Stdio`'ya yönlendirilmiş halde çalıştırır
++       `Stdio.divert(stdio)(block)`, JVM'nin değil, çağıran iş parçacığının bir yönlendirmesidir.
++       İlk çağrı, `System.out` ve `System.err` akışlarının her birine, JVM'nin ömrü boyunca tutulan
++       bir dağıtıcı yerleştirir (böylece bundan sonra `System.out` farklı bir nesnedir); bu dağıtıcı aracılığıyla
++       her yazma, yazan iş parçacığının yönlendirildiği akışa ya da yönlendirilmediği yerde özgün akışa
++       ulaşır. Bir yönlendirme altında başlatılan bir iş parçacığı onu devralır ve bir parasite görevi
++       kendisini başlatan iş parçacığının yönlendirmesi altında çalışır; böylece bir yönlendirme,
++       bir görevin hangi iş parçacığına düştüğü rastlantısını değil, eşzamanlılığın yapısını izler.
++       Çıkışta konuğun akışları boşaltılır ve önceki yönlendirme bir
++       `finally` içinde geri yüklenir. Scala'nın kendi `println`'ı zaten iş parçacığına yereldir; bu, Java yazdırmalarını
++       ve `System` akışlarına yazan diğer her şeyi kapsar. Sürecin tanımlayıcılarını doğrudan adlandıran
++       `stdios.fileDescriptorStdio` aracılığıyla hiçbir şey bir yönlendirmeye ulaşmaz.
+
+% 2 1 0 0b7ee0344941104e0684322b90782374
+
+% 3 1 0 067cd4bc31d0afef0cdb5097a54a3266
+
+% 1 1 0 0f4558e8a1d63db71d43843129bec38d
+
+% 0 1 0 1e2caf2c684e159c0794e7390d09691d
+
+% 0 1 0 0700570219e9d54f0544e1cd21b28685
+
+% 0 1 0 01c4b3b9a8b04e5a02d5df112bff14ad
+
+% 0 1 0 0d771ad32e50793502581e19fc866dae
+
+% 0 1 0 16c0c3970bd4cf2d080d2cbcf4709b2d
+
+% 1 1 0 04f082cb0cef88031033f0fc302d9cdd
+
+@ 0 5 0 1cb2649e214a0f990b49ede59a6484be
++   entry .capture   bir bloğu, `System.out` ve `System.err` çıktısı metin olarak toplanarak çalıştırır
++       `Stdio.capture(block)`, bellek içi bir UTF-8 akış çiftine yapılan bir `.divert`'tir ve
++       bloğun sonucunu ve iki metni içeren bir `Capture` döndürür. `stdios.javaLangSystemStdio`
++       altında `Out` aracılığıyla yapılan çıktı da yakalanır, çünkü o `Stdio` JVM'nin
++       akışlarını sarar; farklı görevlerdeki iki eşzamanlı yakalama çıktılarını ayrı tutar.
+
+% 2 1 0 1e56a48c1525b1351bcde2673725c936
+
+% 3 1 0 029fb7d37463021f00c0346e1eb78355
+
+% 0 1 0 190a4aa30004480810838d01403216c8
+
+% 0 1 0 0c6036ab66d92fdd1fc498951d79872b
+
+% 0 1 0 1af7bc25bca0ac121831019946cb00f9
+
+% 0 1 0 143a335e0bda2536119a3ffee6832fc0
+
+% 1 1 0 1721227818a6deb9070f03b751fe461c
+
+@ 0 16 0 17c6f8780359369d1c0e34f8a32f229e
++   entry #termcap   diğer uçtaki terminalin neyi görüntüleyebildiği
++   entry #out   bir `PrintStream` olarak standart çıktı
++   entry #err   bir `PrintStream` olarak standart hata
++   entry #in   bir `InputStream` olarak standart girdi
++   entry #ready   `in`'den engellenmeden bir karakter okunup okunamayacağı
++       `in` üzerindeki paylaşılan karakter okuyucusuna başvurur; böylece kod çözücüsünün içinde zaten arabelleğe alınmış
++       karakterler de sayılır; ham akış üzerindeki bir `available()` denetimi bunları kaçırırdı.
++   entry #readChar   paylaşılan okuyucudan bir karakter okur ya da girdinin sonunda `-1` döndürür
++       Bir terminal gibi karakter karakter tüketenler için `#ready`'nin tamamlayıcısıdır.
++       Okuyucu, `read(array: Array[Char])` aşırı yüklemesiyle paylaşılır.
++   entry #write   standart çıktıya bayt yazar
++   entry #print   standart çıktıya, `out.print` gibi metin yazar
++   entry #writeErr   standart hataya bayt yazar
++   entry #printErr   standart hataya metin yazar
++   entry #read   `in`'den bir bayt dizisini ya da paylaşılan okuyucudan bir karakter dizisini doldurur ve sayıyı döndürür
++   entry #platform   bunların JVM'nin kendi `System.out`, `System.in` ve `System.err` akışları olup olmadığı
+
+@ 0 1 0 08129e01c5db59c00555e11e3d7c3a9e
++ entry .Out   kapsamdaki `Stdio` aracılığıyla standart çıktı
+
+% 1 1 0 04183e08046e63961fb08b7dfaff8a35
+
+@ 0 6 0 0add9d535514cfcb197ba28a07fe23d2
++       `Out.print` ve `Out.println`, herhangi bir `Printable` değeri — `Text`, biçemlendirilmiş bir
++       `Teletype`, `Printable` örneği olan her şey — `Stdio`'nun `Termcap`'i altında görüntüler; böylece
++       renk ve biçem yalnızca terminalin gösterebildiği yerde üretilir; sonucu
++       `Stdio`'nun `out` akışına yazar. Argüman bir `Termcap ?=> textual`'dır; böylece görüntülenmek için
++       termcap'e ihtiyaç duyan bir ifade doğrudan geçirilebilir. `println` istenen sayıda
++       satır alır ve onları bir kilit altında yazar; böylece eşzamanlı yazıcılardan gelen satırlar birbirine karışmaz.
+
+% 2 1 0 11b50006d7de61ad15964470fe56ca0a
+
+% 3 1 0 0b0c306f3390b7a10e91f2b87360201b
+
+% 4 1 0 1423727b675871b01db94afeb05a8a9d
+
+% 5 1 0 1c2229248e2aaf1d0eefbbbaa474edbe
+
+% 6 1 0 0f2174996040d0db043e395c00e48177
+
+% 7 1 0 03e846b1fe27f18700f07c0586199b16
+
+% 0 1 0 0852d096f53163cc1bc6f23db5e8520c
+
+% 0 1 0 0e198154127edf730c5c0b4afd14f8ac
+
+% 0 1 0 1eb36fb45b7495fb0d48cb3c250e4009
+
+% 0 1 0 04b1d4d9f6725a501ed0921217ca53a1
+
+% 1 1 0 1a8f5c21a94f6ea2101da3315b76cf6c
+
+@ 0 2 0 1d8dd288a308fd1b0504001b90865460
++       Bir daemon ya da bir CLI içinde `Stdio` istemcinindir; bu yüzden kullanıcıya ulaşan tek çıktı
++       budur; Scala'nın `println`'ı ise daemon sürecinin kendi `System.out`'una yazar.
+
+% 1 1 0 07821f32f1a572bb1535f7ac10ea7803
+
+% 1 1 0 1e19837f4b631b5712debcedb513f2cf
+
+@ 0 5 0 0a1695936c3577f115bddcf7ae71f4a5
++   entry .write   standart çıktıya bayt yazar
++   entry .print   bir `Printable` değeri terminalin `Termcap`'i altında görüntüler ve yeni satır olmadan yazar
++   entry .println   her satırı görüntülenmiş halde, her birinin ardından bir yeni satırla yazar; argümansız olarak yalnızca bir yeni satır
++       Çok satırlı biçim düz bir `Stdio` (yakalayan değil) gerektirir ve çağrının tamamı boyunca
++       bir mutex tutar.
+
+@ 0 1 0 141246c7e80897650dd6e3556214b3c1
++ entry .Err   kapsamdaki `Stdio` aracılığıyla standart hata
+
+% 1 1 0 1176767d9b10a2a11b7e8bf38dad76e0
+
+@ 0 3 0 1955f9926cdd8bbf1a041a6affb3ab60
++       `Stdio`'nun `err` akışı üzerinde `Out`'un ikizi: `Err.print` ve `Err.println`
++       bir `Printable` değeri terminalin `Termcap`'i altında görüntüler ve yazar;
++       `Err.write` bayt yazar. Birkaç satırlı `println` onları bir kilit altında yazar.
+
+% 2 1 0 11ae5313305a17511db21a953609dde2
+
+% 3 1 0 1048f4910b7233890cc877c21576feeb
+
+% 4 1 0 0e83c9cc6778f4390f79730ac3772492
+
+% 5 1 0 0a6e9f6b2c4e0cfd0aac3d036ae21786
+
+% 6 1 0 1cf4e13bd0e904370a3a3173b60b333e
+
+% 7 1 0 15f7e672f74a5af8178aca0f14135ea8
+
+% 1 1 0 17a72aef9a1495200a5f9a771ce51292
+
+% 1 1 0 162792f6f5ed1ba3088b85364b83cd63
+
+% 2 1 0 0472c0a44845073b17f6fbd96d6cf8fa
+
+% 1 1 0 0dec6609929bc05e064515870ff34559
+
+@ 0 3 0 027d6bb5feb67ec311f2ba5ecfcda0d6
++   entry .write   standart hataya bayt yazar
++   entry .print   bir `Printable` değeri terminalin `Termcap`'i altında görüntüler ve standart hataya yazar
++   entry .println   her satırı standart hataya, her birinin ardından bir yeni satırla yazar; argümansız olarak yalnızca bir yeni satır
+
+@ 0 1 0 1c5582740d50c8ff1c4a9fd71b0f2a62
++ entry .In   kapsamdaki `Stdio` aracılığıyla standart girdi
+
+% 1 1 0 0e4bac97f78cd3ca1a32395a70b73b6c
+
+@ 0 4 0 183b5e9293b3b28b1f49d4b4352681b8
++       `In.read(array)`, bir bayt dizisini `Stdio`'nun `in` akışından doldurur ve okunan sayıyı
++       (ya da girdinin sonunda `-1`) döndürür; `In.close()` onu kapatır. Karakter düzeyinde okuma
++       `Stdio#readChar` ve `Stdio#ready` aracılığıyla yapılır; bütün bir satır ise
++       `summon[Stdio].in` üzerindeki bir okuyucu aracılığıyla.
+
+% 2 1 0 124aa533bb9a225005c9bd6a8478a28c
+
+% 3 1 0 137b9d5e7e21a64519ae34723b9a09ab
+
+% 4 1 0 0e5e35f2c3420c9e11f3ea67f69ed456
+
+% 5 1 0 08b3a510dc8050aa092fa144464da9fb
+
+% 6 1 0 1096a0b293bebc42106a1c48b87e83fd
+
+% 7 1 0 1278f0a3cb957ae916a3e81b76c8a76f
+
+% 0 1 0 01c30195cea143130e31760c48084200
+
+% 0 1 0 1df71477105dd183011ccba58ef7909b
+
+% 1 1 0 030dd99aaf4fb9661dba792f76e376b1
+
+% 2 1 0 12804fa7ec5e9776147d9a688b557392
+
+@ 0 2 0 1b72b2f2117ec2b71370169ad2e5354c
++   entry .read   standart girdiden bir bayt dizisini doldurur; sayıyı ya da sonda `-1` döndürür
++   entry .close   standart girdiyi kapatır
+
+@ 0 1 0 1bd10323dae338501bc2495e4a566b45
++ entry .stdios   her biri adıyla içe aktarılacak bir given olan standart akış yapılandırmaları
+
+% 1 1 0 1ef7ce3ae108f1f81bda692da56f172e
+
+@ 0 4 0 1274ae3dd74cd28c0ee00ca65b76e946
++       `Out`, `Err` ve `In`'in hangi akışları kullandığına kapsamdaki `Stdio` given'ı karar verir ve
++       seçim asla örtük değildir: `import soundness.*` bunlardan hiçbirini getirmez; biri
++       adıyla içe aktarılır. `muteStdio` dışındakilerin hepsi ayrıca kapsamda,
++       `termcapDefinitions` içinden seçilen bir `Termcap` gerektirir.
+
+% 2 1 0 1c763eb1b190d2e2075afc950f5e3816
+
+% 3 1 0 04a8321907599f5218684bd4a7a74cae
+
+% 2 1 0 1bfe715d1b5db6d210f42806eab46148
+
+% 3 1 0 19d2db6ff55e87680d69529f1d3875f2
+
+% 2 1 0 0afc704d8ec3a6d815cbaa56930cb4b8
+
+@ 0 2 0 187b9d7ead8a880003dafb71c65c68dc
++       Bir CLI ya da daemon çağrısı kendi `Stdio`'sunu `Stdio.Provider` aracılığıyla sağlar; bu yüzden bir
++       `execute` bloğu bunlardan hiçbirini içe aktarmaz.
+
+% 1 1 0 0653f6e308da80fb116d08bb07ddb64d
+
+@ 0 19 0 1347f1b159f629641c0e688d74b5666e
++   entry .muteStdio   tüm çıktıyı yok sayan ve girdinin sonunda olan, temel `Termcap`'li bir `Stdio`
++       Bir test ya da yazdırmaması gereken bir program için: `out` ve `err`, `Stdio.MutePrintStream`'dir
++       ve `in`, `Stdio.MuteInputStream`'dir. `Termcap` gerektirmez.
++   entry .javaLangSystemStdio   kapsamdaki `Termcap` ile JVM'nin `System.out`, `System.err` ve `System.in` akışları
++       Bu yolla yazılan çıktı `Stdio.divert` ve `Stdio.capture` etkisine tabidir, çünkü
++       bunlar JVM'nin akışlarını yönlendirir.
++   entry .fileDescriptorStdio   kapsamdaki `Termcap` ile sürecin kendi 0, 1 ve 2 numaralı dosya tanımlayıcıları
++       `FileDescriptor.out`, `err` ve `in` üzerinde yeni `PrintStream`'ler ve bir `FileInputStream`:
++       akışlar, işletim sisteminin onları sürece verdiği haliyle; bir JVM'nin ya da bir ana makinenin
++       `System.out` içine yerleştirdiği her şeyi atlar. Bu yolla yazılan hiçbir şey bir
++       `Stdio.divert`'e ulaşmaz.
++   entry .wasiStdio   bir Wasm bileşeni için, WASI CLI akış kaynakları üzerinde bir `Stdio`
++       `turbulence.wasi` içindedir, kapsamdaki `Termcap` ile. Her yazma `stdout` ya da
++       `stderr` akış tanıtıcısını edinir, onun `blocking-write-and-flush` çağrısını yapar ve
++       tanıtıcıyı serbest bırakır; bir okuma `stdin`'i edinir ve `blocking-read` çağırır; bir bayt
++       kullanılabilir olana dek engellenir, kapalı bir akış girdinin sonu olarak okunur. `print` ve `printErr`,
++       metnin UTF-8 baytlarını `PrintStream`'ler aracılığıyla değil, doğrudan gönderir. Given
++       `inline`'dır; böylece WASI içe aktarmaları onu celbeden yerde somutlaşır; bu yer
++       `wasiApis.wasiCliApi`'yi de görmelidir; bileşenin giriş noktasında bir kez celbedilmelidir.
+
+@ 0 1 0 1e6d71d137b7670a0a6ed39fc1cf941e
++ entry .Confluence   birkaç çekme uç noktasını varış sırasıyla tek bir uç noktada birleştirir
+
+% 1 1 0 1c10c03d118d8a6716fdfaf07857b97a
+
+@ 0 9 0 0de74ea3b0b258c30290e1eefce2d493
++       `Confluence(sources*)` bir toplamadır (fan-in). Bir çekme mimarisinde engellenmiş yeniden doldurmalar üzerinde `select`
++       yoktur; bu yüzden birleştirme, çoklamanın dürüst bedelidir: girdi başına bir pompa görevi;
++       her biri aktarım boyutundaki kredileri paylaşılan sınırlı bir kuyruğa çeker — dolu bir kuyruk
++       pompaları park eder, böylece yavaş tüketim her girdiye eşit biçimde geri basınç uygular — ve kuyruk boşken
++       park eden bir okuyucu uç noktası. Birleştirilmiş akış, her girdi sona erdiğinde
++       sona erer; bir girdinin hatası okuyucunun sonraki yeniden doldurmasında yeniden fırlatılır.
++       `turbulence.async` içindedir: ortamın `Addressable` örneğini, bir `Buffering`'i ve bir parasite
++       `Monitor` ile `Probate` gerektirir; bu yüzden `supervise` içinde çalışır. Pompalar
++       kuşatan kapsamın çocuklarıdır; kapsamı iptal etmek, kimsenin okumadığı bir birleştirmede park etmiş pompaları serbest bırakır.
+
+% 2 1 0 0e2d7cd099ac047701306d542a2254cb
+
+% 3 1 0 1bb211803d02ea1815854fcc34681657
+
+% 4 1 0 0524f6cf757689001b5425975333ea44
+
+% 5 1 0 0dc06248ebe7108813a95ebd0aa1f4c1
+
+% 7 1 0 0da924f9252e04e81eabb8e31d9b0937
+
+% 0 1 0 038ead6baeaa1a870f0b385c7e30bb99
+
+% 1 1 0 13b365b197bc544617970ce22382e59a
+
+@ 0 3 0 0c0c5f74a33440071a2efb8a0038aa3d
++       Bölgece kararlı bir kaynak (sabit bir bellek içi arabellek) referansla paylaşılır; geçici
++       bir kaynağın ise penceresi yeniden kullanılmadan önce blok blok anlık görüntüsü alınır;
++       bloklar `buffering.transfer(substrate)` boyutundadır.
+
+% 0 1 0 1b550c17d8e0025819e49af419d8fc09
+
+% 1 1 0 1d1a0fb2bc8c35ca1216c3965fde3672
+
+% 1 1 0 0d946af77a44e70714c1c41c82a4e3b3
+
+@ 0 1 0 0c53ef06dc1633850aa75c857515c97e
++   entry .apply   istenen sayıda `(Stream[medium] over Credit)^` kaynağının birleştirilmiş akışı
+
+@ 0 1 0 16b8f925ff78d9ec1c964f94bcb61254
++ entry .Divergence   tek bir çekme uç noktasını, her öbeği paylaşarak birkaç aboneye iletir
+
+% 1 1 0 19c7e6908df5192104cfcb72e04cbb14
+
+@ 0 10 0 009dad804b229d7917c64e20639fd9f3
++       `Divergence(source, count)` bir yayılımdır (fan-out): tek bir pompa görevi kaynağı çeker ve
++       her öbeği, abone başına sınırlı bir halka aracılığıyla `count` abone uç noktasının her birine
++       iletir. Öbekler bir kez somutlaştırılır ve aboneler arasında salt okunur olarak paylaşılır;
++       dolu bir halka pompayı park eder; böylece en yavaş abone kaynağı denetler; bu, çoğaltma için
++       doğru geri basınçtır. Akışını kapatan bir abone halkasını kapatır,
++       pompayı serbest bırakır ve sonraki iletimleri atar; böylece terk edilmiş yavaş bir
++       abone diğerlerini kilitleyemez. Bir kaynak hatası her abonenin sonraki yeniden doldurmasında
++       yeniden fırlatılır. `turbulence.async` içindedir: ortamın `Addressable` örneğini, bir `Buffering`'i
++       ve bir parasite `Monitor` ile `Probate` gerektirir; bu yüzden `supervise` içinde çalışır; kaynak
++       tüketilir.
+
+% 2 1 0 1c30c0f75c5284ed0785b39124539a0a
+
+% 3 1 0 0bc5bdeda25d920a05d487f8bdf120cf
+
+% 4 1 0 0e969597d3f2c99b08ec69265c35ac4f
+
+% 5 1 0 1c50bda50b883d6c0a573bab58cb086d
+
+% 7 1 0 1b63d485e6bd91c017ee94ac4ec58f42
+
+% 0 1 0 1ceb4fae5463ee310f076a7a28c95a96
+
+% 0 1 0 1ef7e0e7081eef6418b60e40d7379629
+
+% 1 1 0 1a46c52681100f4219c097796ca7dbfc
+
+@ 0 2 0 1f3b8452fa04081810fa4d1e21bc65d7
++       Sonuç, `count` akıştan oluşan bir `IndexedSeq`'dir; her biri tek bir tüketicinin boşalttığı
++       dışlayıcı bir uç noktadır; ayrı görevlerde ya da art arda okunmalıdır.
+
+% 1 1 0 08475d179b343d1207632c05219e36e7
+
+@ 0 1 0 1195bf27b92fc7701616def58a788545
++   entry .apply   tüketilen tek bir kaynak üzerinde `count` abone akışı
+
+@ 0 1 0 03803e4d64bb128500642ebd6c7efbff
++ entry .convey   bir akışı kendi görevi üzerinde bir intake'e pompalar
+
+% 1 1 0 10bd7b70bc1a3c020993f7772309e960
+
+@ 0 6 0 077804cf2c63006b155bdf92682a0e3c
++       `turbulence.async` içinde, tüketilen bir `(Stream[medium] over transport)^` üzerinde bir genişletme:
++       `stream.convey(intake)`, bir parasite görevi üzerinde çalıştırılan `stream.pump(intake)`'tir ve
++       `Task[Unit]` döndürür; ateşle ve unut türü aktarımlar ve asenkron bir
++       sınırı olan işlem hatları içindir; burada tek pompalayan iş parçacığı budur. Her iki uç nokta da göreve taşınır;
++       çağıran hiçbirini tutmaz. Bir `Monitor` ve bir `Probate` gerektirir; bu yüzden `supervise` içinde çalışır
++       ve kapsamı iptal etmek, boş bir conduit üzerinde engellenmiş bir pompayı serbest bırakır.
+
+% 2 1 0 1d832bdb2a3d35ca0d2c6eedd057c370
+
+% 3 1 0 007530bc495239a31c964fe74c68182a
+
+% 4 1 0 114fb26afb6fe9a9015bb6fbc0f94709
+
+% 5 1 0 102c62ea9604946717612a440c443a55
+
+% 1 1 0 1edb3d85dcd743a4093f72f55998078e
+
+% 2 1 0 1a85a57fbeeb07860ed416a422b9f47d
+
+% 0 1 0 095efa93c0f40189093dce1638e64b8a
+
+% 0 1 0 1d0c89b844b43d7f03646645ad7c7288
+
+% 0 1 0 0f55794fa149e31d1361d214eba44fe1
+
+% 1 1 0 0a8aaaaf37e710490f5b644f67aa2df6
+
+% 1 1 0 06b307ab49eaaf3d05304ff1f584122c
+
+% 1 1 0 1f3e28cc5080e7de1d3ae75f679344ad
+
+@ 0 1 0 097138d3fa44932a067cc5ee5422c2af
++ entry .WasiCliApi   WASI CLI dünyasının WIT arayüzü, bir tür olarak: `Interface in Wit at "/turbulence/cli.wit"`
+
+% 1 1 0 16fab4d837a89a1b016c02cfca57f04c
+
+@ 0 4 0 1d206b4f57aadfbc127174d628888c76
++       `turbulence.wasi` içindedir. `stdios.wasiStdio` gezinmesinin karşısında tür denetiminden geçtiği
++       ve `call` somutlaştırıcısının `get-stdout`, `get-stderr`
++       ve `get-stdin` içe aktarmaları ile akış kaynaklarının metotları için başvurduğu tür. Değeri
++       `wasiApis.wasiCliApi`'dir.
+
+% 0 1 0 06b7871e4947037d0a8b3296e33387b8
+
+@ 0 1 0 05a561f3d9f59bbe0e9c47c15922a713
++ entry .wasiApis   turbulence'ın bağlandığı WASI arayüz tanımları; her biri adıyla içe aktarılacak bir given
+
+% 1 1 0 0ef772b1a9705c8004fa00198a9809f6
+
+@ 0 2 0 0fec977afc2428a112fc77a9c5ef59af
++       `turbulence.wasi` içindedir. `stdios.wasiStdio`'yu celbeden bir Wasm bileşeni, o yerde
++       `wasiCliApi`'yi görebilmelidir, çünkü akış çağrıları orada genişler.
+
+% 2 1 0 10a7a6b4c68d78f2005fa205735a1ac7
+
+% 3 1 0 1cf01f71a2ff9082110f4757849406e6
+
+% 0 1 0 0f0a2f3291a173dc0a6e362ba05a360c
+
+% 0 1 0 1bfc2bbbcd130cac0993a73354bdbf1a
+
+% 1 1 0 0573a05c8f1a6f5a1abbe374b8d44d48
+
+% 2 1 0 10e7ddd30bf6396a0e9437ea557e711d
+
+@ 0 4 0 101bcd7176c249290019f085b8866881
++   entry .wasiCliApi   `/turbulence/cli.wit` sınıf yolu kaynağından yüklenen `WasiCliApi` arayüzü
++       `Interface[Wit](cp"/turbulence/cli.wit")`: kaynak derleme zamanında denetlenir ve
++       içerdiği WIT, `stdout`, `stderr` ve `stdin` içe aktarmalarını
++       `output-stream` ve `input-stream` kaynaklarıyla birlikte tanımlar.

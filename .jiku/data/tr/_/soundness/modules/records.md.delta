@@ -1,0 +1,386 @@
+jiku 2 language
+
+% 0 1 0 1d840f45fbb16f031609c87d13146ca1
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Hakkında
+
+@ 0 2 0 0b47deaceb5f5375094501120b62cb30
++ Bazı verilerin biçimi programın dışında tanımlanır: bir veritabanı tablosu, bir JSON Schema ya da bir
++ yapılandırma biçimi tarafından. Program yine de alanlarını statik türlerle okumalıdır.
+
+@ 0 3 0 111b4b168ef19fe70fe4b225e7b74bec
++ Bir `Record`, alanları kod derlenirken okunan böyle harici bir *belirtimden* gelen
++ bir değerdir. Böylece `record.name`, `Text` olarak tür denetiminden geçer, `record.nope` derlenmez
++ ve şemayı yansıtmak için elle hiçbir sınıf yazılmaz.
+
+@ 0 4 0 0eec04775ed0dca908ae485e6a0f0d21
++ [JSON](json.md#typed-records-from-a-schema), [XML](xml.md) ve [TEL](tel.md) *sağlayıcıları*
++ bunun üzerine kuruludur. Bir JSON Schema, bir XML Schema ya da bir TEL şema belgesi türlendirilmiş kayıtlar üretir.
++ [OpenAPI](openapi.md) istemcisindeki `record()` aracılığıyla bir işlemin yanıt şeması da öyle.
++ Bir programın [derleme zamanında][compiletime] okuyabildiği her şema kaynağı aynısını yapabilir.
+
+@ 0 1 0 16916f4af379805c10863649483879a9
++ ### Harici şemalar üzerine
+
+@ 0 4 0 001b90fa898e50e41d1a04dcf678293b
++ Verinin yetkili biçimi başka bir yerde yaşadığında, elle yazılmış bir case class bir
++ kopyadır ve kopyalar zamanla ayrışır. Şema bir alan kazanır, sınıf kazanmaz ve uyumsuzluk
++ [çalışma zamanında][runtime] ortaya çıkar. Olağan alternatif, alanları dinamik olarak, dizeyle okumaktır. Bu,
++ denetimden tümüyle vazgeçmek demektir.
+
+@ 0 6 0 0af74a7015d4a5cb14fa18d6bc912bb1
++ Bir `Record` ikisinden de kaçınır. Şema, program derlenirken bir kez okunur. Ardından Scala'nın
++ [yapısal türleri](https://docs.scala-lang.org/scala3/book/types-structural.html) ondan kaydın
++ tam arayüzünü kurar; her alan şemanın bildirdiği türdedir. Şema koddan
++ ayrışamaz, çünkü koddaki türler şemanın türlerinin *ta kendisidir*. Bu,
++ [yapı gereği güvenliktir](../../philosophy/safety-by-construction.md) ve bakımı yapılacak hiçbir
++ sınıf gerektirmez.
+
+@ 0 2 0 0cffae2607360ad60bcda2026686055f
++ Her şey `soundness` paketinden gelir. Diğer içe aktarmalar bir kodlama ve hatalar için bir
++ [strateji](errors.md#choosing-a-strategy) seçer:
+
+% 0 1 0 05f2ae76781bc53c0f28815590cdc90c
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 0d72380027637f36161a75b41303b8f1
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 1 1 0 136db627b754cbf6014cc8648b37c4d8
+
+@ 0 1 0 1de3c5e81966ed9a0a9a478f1ff2f2b8
++ ### Kayıtları kullanmak
+
+@ 0 4 0 045e17f26ec883ab1ceef8a3bbefc591
++ Bir sağlayıcı nesnesi bir şema tutar. Bu, bir JSON Schema belgesinden kurulan bir `Json.Provider`
++ değeridir. Gerçek bir programda, [derleme sırası](#compilation-order) bölümünün açıkladığı nedenle
++ kendi dosyasında bildirilir. Aynı nedenle bu sayfadaki örnekler
++ denetlenir ama çalıştırılmaz:
+
+% 2 1 0 1495e086766d02ac0e49c4cc565a1d96
+
+% 3 1 0 037cbf5a08061e54161d8eea8837b1fa
+
+% 4 1 0 1bf1a6d1e02507bb143060564250fc6d
+
+% 0 1 0 0a87af4d0ec5fbda119ab390fdcbe436
+
+% 0 1 0 10ba014d2254dcd3076d9a543f8c2249
+
+% 0 1 0 168ff146ffda150b0e476e586aafc1e1
+
+% 0 1 0 09f81909fffbe8de1292b168fb564187
+
+% 0 1 0 1362070d19456a6d1ff95300d33f9885
+
+% 0 1 0 1801801a4ba865a909d63b9099a9992b
+
+% 0 1 0 1bc5bcc4ed89e3c3023374c5cfcb26fa
+
+% 0 1 0 0fc9cff73f111a0c12cc06307ef02288
+
+% 0 1 0 0c77b11fd8ee05fc0bb832a353adbbc7
+
+% 0 1 0 149015473f8af5b818332c25647b5a7d
+
+% 0 1 0 1a255adce984755704338ad3cff63d03
+
+% 0 1 0 15b0a682f57e42d110c3ee2a34fe3242
+
+% 0 1 0 1d086cabb9160ecc000956b4641e580d
+
+% 0 1 0 0be86f8d69ffc11606058c9696122812
+
+% 0 1 0 198a6ee6c6d76ce702d2e920fb535def
+
+% 0 1 0 0fc0f10454a7b6240d1b534d7132a368
+
+% 0 1 0 13b304132bf680561a0826cc1dc574d1
+
+% 1 1 0 16359d219418402c0d5966083d89828b
+
+@ 0 3 0 1a431015de2f42aa1b3db70718ab4057
++ Sağlayıcının `record` metodu ham veriyi türlendirilmiş bir kayda dönüştürür. Her alan, şemanın ona verdiği
++ türe sahiptir. `name` şemada bir dizedir, bu yüzden bir `Text` olur. `weight` bir
++ sayıdır, bu yüzden bir `Double` olur. Şema `age` alanını zorunlu kılmaz, bu yüzden türü bir
+
+% 0 1 0 0381810d063407f51fccad7c65227580
+
+% 2 1 0 112fa67ece34020f1a1a758111efd135
+
+% 3 1 0 00f8569c1c4f2f8d1b3af9136f4c5a1e
+
+% 4 1 0 0bc2fa5a9112f36e1f72bf4421b4c700
+
+% 0 1 0 108651c2c97f7f1d0ee01c648046e110
+
+% 0 1 0 1624c445b5cfbd1714b78624b2dece95
+
+% 0 1 0 05099aaa0b26d7820d459bffbf69c43d
+
+% 0 1 0 1654877f489d45260b574b5c5821e7f7
+
+% 1 1 0 092d2da64375bcb01a4984954e2e4d54
+
+@ 0 1 0 1cb8ac1eeedacbd51defa056f0cdf47e
++ Şemada `nope` adlı bir alan yoktur, bu yüzden `record.nope` derlenmez.
+
+@ 0 3 0 0d7805b9e8231baf023e636ac2a1d6cd
++ İç içe bir nesne iç içe bir kayda, bir dizi ise bir listeye dönüşür. Her erişim belirtime karşı
++ denetlenir. Elle yazılmış bir sınıf da aynı güvenceyi verirdi, ama burada
++ hiçbir sınıf yoktur.
+
+@ 0 1 0 1297ee29ce312e180c580059c8012a89
++ ### Kayıtlar yerine demetler
+
+@ 0 3 0 17b87d2b6620cc77109a5c013c523088
++ Aynı sağlayıcı, bir kayıt yerine `record` metodunun ikizi olan `tuple` aracılığıyla bir
++ [adlandırılmış demet](https://docs.scala-lang.org/scala3/reference/other-new-features/named-tuples.html)
++ üretebilir.
+
+@ 0 4 0 0efd3f1eba8e9d4c1280cd02c96a30a0
++ Yukarıdaki şema için `Catalogue.tuple(input)` ifadesinin türü
++ `(name: Text, age: Optional[Int], children: List[(weight: Double)])` olur. Her alan için, şemanın verdiği adla
++ ve şemanın sırasıyla bir öğesi vardır. İç içe nesneler
++ iç içe adlandırılmış demetlere, diziler ise bunların listelerine dönüşür.
+
+@ 0 2 0 0a42c18029eebbb50ca44ce744c50d3b
++ Adlandırılmış bir demet, bir kayıt gibi adla okunur. Aynı zamanda sıradan bir demettir; bu yüzden konuma göre
++ parçalarına ayrılabilir ve adsız biçimine dönüşür:
+
+% 2 1 0 014cf7d06a18e04407802a815ae4df97
+
+% 3 1 0 0fdfb4137ff3146a1ac374e488d30375
+
+% 4 1 0 1439dc20721d88771fce1539b5d99b5c
+
+% 0 1 0 1f6e4dc25c4c376c0626f81f48ac2e29
+
+% 0 1 0 19f05445560f6b0d13dab74dc7bc04e6
+
+% 0 1 0 0ca1c0cc2f3da06409d6932376f118f5
+
+% 0 1 0 02722cb3b490be451ca0580240fb25f8
+
+% 1 1 0 032553bf6fb3351f110fed15570d48d1
+
+@ 0 1 0 0ac4dc1592e56b6f111ca590978a820e
++ #### İstekli ve tembel
+
+@ 0 1 0 1e696f22220149510810c11e5983c33e
++ İki biçim, verinin *ne zaman* okunduğu konusunda ayrılır.
+
+@ 0 3 0 1352b3a18fa6a8f4062beddb32a145b5
++ Bir kayıt tembeldir. Ham veriyi tutar ve her erişim alanını yeniden okuyup dönüştürür.
++ Hatalı biçimlendirilmiş bir alan ancak o alan okunduğunda fark edilir ve iki kez okunan bir alan
++ iki kez dönüştürülür.
+
+@ 0 3 0 17830e587ee7be7d08b53c8597d57aa8
++ Bir demet isteklidir. Her alan, demet kurulurken bir kez okunur ve demet
++ dönüştürülmüş değerleri tutar. Hatalı biçimlendirilmiş bir alan, program onu hiç okusun ya da okumasın,
++ demetin kurulmasını başarısız kılar.
+
+@ 0 4 0 0274cc60b41412d70aea30266f495bc4
++ Bu, alanların türlerini değiştirir. Herhangi bir alanı okumak başarısız olabilir: zorunlu bir değer
++ eksik olabilir, bir değer yanlış çeşitte olabilir ya da şemanın bir kısıtını çiğneyebilir. Başarısızlık,
++ belirtimin kendi hatasıyla, örneğin `Json.Provider.Error` ile, onu okuyan kodun [taktiği][tactic]
++ üzerinden gerçekleşir.
+
+@ 0 4 0 12647dc8cc3fc6ff101ea0a1dadcd658
++ Bir kayıtta bir alanın türü `Record.Field[Int, Json.Provider.Error]` olur. Bu, taktik üzerinde bir bağlam
++ fonksiyonudur ve alanın seçildiği her yerde uygulanır; bu yüzden her erişim kapsamda bir işleyici
++ gerektirir. Bir demette başarısızlık yalnızca kurulum sırasında olabilir. Öğenin türü
++ düpedüz `Int` olur ve işleyicinin demetin kurulduğu yerde kapsamda olması gerekir.
+
+@ 0 4 0 0ccdeb81c82052fb08c985a0b3632b6e
++ Her başarısızlık çağıranın taktiğinden geçtiğinden, okuyucu onu nasıl karşılayacağını seçer. Tek bir alan
++ `attempt` ya da `recover` ile sarılabilir. Bütün bir kayıt, her alan için bir `venture` ile birlikte
++ `validate` ve `track` kullanılarak okunabilir; bu, bir belgedeki her sorunu toplar ve hepsini
++ birlikte bildirir. [Hatalar](errors.md) bunları açıklar.
+
+@ 0 1 0 154878b7202306cc0991d8a35db4942f
++ Özetle:
+
+% 2 1 0 0a2574fa96d0527e1c294b140e771c53
+
+@ 0 1 0 07ac815ea191e3cc115a610b5ee1b959
++ column  Yön
+
+% 0 1 0 14431a20fc68709e0859cf7d4349aaa5
+
+@ 0 6 0 1ea6b7734af2cd191032589bc8d0766b
++ column  Demet
++ row  Veri okunur  her alan erişiminde  bir kez, demet kurulurken
++ row  Hatalı biçimlendirilmiş bir alan başarısız kılar  erişildiğinde  kurulumu
++ row  Şema türü tamsayı olan bir alanın türü  `Record.Field[Int, Json.Provider.Error]`  `Int`
++ row  `Tactic` kapsamda olmalıdır  bir alanın seçildiği her yerde  demetin kurulduğu yerde
++ row  Konuma göre parçalanır  hayır  evet
+
+% 1 1 0 0890aedd503880fc1ecf1e4ed13528da
+
+@ 0 1 0 1d1044c1c644821f051efb9aa4f52670
++ ### Bir belirtim tanımlamak
+
+@ 0 3 0 0bd933504291edf3031de0abec2320cb
++ Yeni bir şema kaynağı `Specification` gerçeklenerek eklenir. Böyle bir gerçekleme bir
++ *sağlayıcıdır*. Kaynak bir veritabanının tablo tanımları, bir XML Schema ya da
++ özel bir biçim olabilir.
+
+@ 0 3 0 05be6f171d94ee541d3e3e583564c7d0
++ Bir sağlayıcı, alanların adlarını ve türlerini sıralı bir `Member` değerleri listesi olarak sağlar.
++ Bir demetin öğeleri bu sırayı izler. Ayrıca altta yatan veri üzerinde ilkel işlemler
++ sağlar:
+
+% 2 1 0 067ef579623e5b5f1da8b1743822c627
+
+% 0 1 0 1798a3663178fcb20e21d7ac388408da
+
+@ 0 11 0 02a1f577d7754fa913d0b76b97c07b47
++ column  Varsayılan
++ column  Sağladığı
++ row  `access`  yok: gerçeklenmelidir  bir değerden alınan, adlandırılmış bir alanın değeri
++ row  `absent`  yok: gerçeklenmelidir  alınan bir değerin eksik bir alanı temsil edip etmediği
++ row  `repeated`  yok: gerçeklenmelidir  birçok kez geçen bir alanın her değeri
++ row  `required`  değeri olduğu gibi döndürür  `One` altında okunan bir alanın değeri; yoksa başarısız olacak biçimde geçersiz kılınır
++ row  `entries`  başarısız olur  anahtarlı bir alanın adla değerleri
++ row  `kind`  başarısız olur  bir birleşimin alternatifini seçtiği, bir değerin çeşidi
++ row  `elements`  başarısız olur  kendisi bir dizi olan bir değerin öğeleri
++ row  `pairs`  başarısız olur  kendisi bir sözlük olan bir değerin adlandırılmış değerleri
++ row  `unoffered`  başarısız olur  bir birleşimin hiçbir alternatifinin sunmadığı çeşitteki bir değer için başarısızlık
+
+% 1 1 0 0c4d4bac0c82dae001c2031378c6ef0d
+
+@ 0 4 0 097693ffac2e622f03d09fbdb911c4c8
++ Tekrarlı bir alanın değerleri, örneğin bir JSON dizisinin öğeleridir. Bir alanı tekrarlayan bir biçimde
++ ise alanın anahtar sözcüğüne sahip her kardeştir. Birleşimleri ya da sözlükleri olan bir biçim
++ `entries`, `kind`, `elements` ve `pairs` sağlar. Olmayan bir biçim bunların varsayılanlarını
++ bırakır.
+
+@ 0 3 0 10ec7fb16861e7240547d552e5a4c016
++ Bir `Member` üç şeyden biridir. Bir `Value`, şemanın bildirdiği skaler türü adlandırır. Bir
++ `Record` başka üyeler tutar. Bir `Union` alternatifler tutar; her biri onu seçen değerin *çeşidiyle*
++ anahtarlanır. Her üye bir `Multiplicity` taşır:
+
+% 2 1 0 12d3d2591838a7c8060e99930ecb4fb6
+
+@ 0 8 0 0b8f7f45e8642f4808b29825da684b87
++ column  Çokluk
++ column  Okunduğu biçim
++ column  Aracılığıyla
++ row  `One`  değerin kendisi  `access`, ardından `required`
++ row  `Optional`  bir `Optional`, `absent` olduğunda `Unset`  `access` ve `absent`
++ row  `Many`  bir `List`  `repeated`
++ row  `Keyed`  bir `Map[Text, _]`  `entries`
++ row  `Series`  sağlayıcının kendi koleksiyonu  `series`
+
+% 1 1 0 11ee20ecc155cca907ecce0332878653
+
+@ 0 3 0 1cd768d1dbd54a87179eed47e14380c2
++ Sağlayıcı isteğe bağlılık ya da tekrar hakkında başka bir şey söylemez. Çokluğu
++ makronun kendisi uygular. Bir birleşimin bir alternatifi kendi çokluğunu taşıyabilir; bu yüzden tek
++ alternatifli bir birleşim bir çokluğu diğerinin içine yerleştirir.
+
+@ 0 3 0 1d41592a2a0146d01a70b98397cbac41
++ Bir sağlayıcı, alanlarının başarısız olduğu hatayı `Failure` türü olarak adlandırır. Başarısız olabilen
++ ilkeller `access`, `repeated`, `required`, `entries`, `elements`, `pairs` ve
++ `unoffered` olup her biri o hatanın taktiğini alır.
+
+@ 0 3 0 14c86b782bee841d103ff66d13abd57a
++ Tabloyu tek bir [tür sınıfı][typeclass] tamamlar. Şemanın bildirebileceği her skaler tür adı için
++ bir `Intensional` örneği vardır. Bu örnek, adın hangi Scala türüne dönüştüğünü ve onun tek bir değerinin
++ nasıl okunacağını söyler. Bir örnek oluşturmanın üç yolu vardır:
+
+% 2 1 0 19e67c7afbdc077a1725b97f4a038f86
+
+@ 0 5 0 1fb663572e8024b4120bf6991064f336
++ column  Kurucu
++ column  Kaynağı
++ row  `Intensional(accessor)`  değerin bir fonksiyonu
++ row  `Intensional.parametric`  değerin ve üyenin parametrelerinin bir fonksiyonu; sınırlı bir tamsayı gibi bir tür için
++ row  `Intensional.Reading`  değerin, parametrelerinin ve bir `Tactic` değerinin bir fonksiyonu; başarısız olabilen bir okuma için
+
+% 1 1 0 1dcbc75308d55a5c03efac495ee4ac66
+
+@ 0 4 0 14be4780ec4863b10789750828d9b1d4
++ Bir okuma başarısız olabilir: değer yanlış çeşitte, sınırlarının dışında ya da örüntüsüyle eşleşmeyen
++ bir dize olabilir. Böyle bir okuma, `transform` metodu kendi `Error` türünün taktiğini alan bir
++ `Intensional.Fallible` değeridir. Bu `Error`, sağlayıcının `Failure` türü ya da onun bir alt türü olmalıdır;
++ böylece her alan tek bir biçimde başarısız olur. Başka bir şey bildiren bir örnek bir derleme hatasıdır.
+
+@ 0 3 0 194f71fa8cc7dd2d1467232435ceae45
++ Örnekler sağlayıcının companion nesnesinde yaşar; bu yüzden içe aktarma olmadan bulunurlar. Örneğin
++ XML üzerindeki bir sağlayıcı, bir alt öğeyi etiketiyle alır, böyle bir alt öğe olmadığında
++ alanı yok sayar ve o etikete sahip her alt öğe üzerinde tekrarlar.
+
+@ 0 8 0 1c99d68021f7e6be0f4e30746f1b30dd
++ Bazı kaynaklar onlardan okunan değerlerin içinde değildir. Belleğe eşlenmiş bir dosya üzerindeki
++ bir kayıt yalnızca nereye bakılacağını tutar; dosyanın kendisi bir süre açık kalır ve
++ kapatılır. Böyle bir kaynağın sağlayıcısı bir `Context` adlandırır ve kayıtlarını, her birinin
++ hangi bağlam türünde okunacağını vererek `Specification.recordWith` ile oluşturur. Böyle bir kaydın
++ bir üyesi yalnızca, taktiğinin yanında o türden bir değerin [given][given] olarak verildiği yerde okunur; bu yüzden
++ bir kayıt kaynağı ortadan kalktıktan sonra okunamaz ve tür, bir kaydın birkaç kaynaktan hangisinden
++ geldiğini söyleyebilir. Sağlayıcının `accessWith`, `repeatedWith` ve `entriesWith` metotlarına
++ bağlam verilir ve bunlar `access`, `repeated` ve `entries` yerine geçer.
+
+@ 0 4 0 13ba4505815484a517b75d57c5da1b7c
++ Bir `Series` de böyle bir sağlayıcı içindir. Sağlayıcının `Series` türü olarak, `series` metodunun
++ tek bir öğeyi okuyan bir fonksiyondan oluşturduğu kendine ait bir koleksiyon olarak okunur. Koleksiyon
++ bir öğeyi, istendiğinde ve o anda verilen bağlamda okur; bu yüzden yüz bin kaydın
++ bir alanı, biri aranana kadar hiçbir maliyet getirmez.
+
+@ 0 4 0 0358996d140f37351c43a6458cba92dd
++ Her belirtim nesnesi `record` ve `tuple` metotlarını `Specification` türünün kendisinden alır. Nesnede şemasının ötesinde
++ hiçbir şey bildirilmesi gerekmez. İki metot da `transparent inline` biçimindedir.
++ Belirtim nesnesi bilinir halde çağrıldıkları yerde genişletilirler; böylece makro o nesneyi
++ türüyle bulabilir ve `fields` değerini hesaplayabilir.
+
+@ 0 2 0 04b58d986e6bd4ab006ddd86147446fe
++ `record` metodunun bildirilen dönüş türü `Record` olur. Bir çağrının gerçekte sahip olduğu ise onun *yapısal
++ bir inceltmesidir*. Üç alanlı bir şema için şuna benzer bir türdür:
+
+% 2 1 0 1c2568f587c9170719fc9b1ad125d6c9
+
+% 3 1 0 1ed21e237cc24fd90e523a12648f71a6
+
+% 4 1 0 0c3816223885b26d1a0c50a562b38883
+
+% 0 1 0 17f2029924debc9c1c0d0353f75c9da4
+
+% 1 1 0 153542cc04765f8d1b04d96f03859948
+
+@ 0 1 0 04a28d1a5cd6e69701578fcf5297c03e
++ Bu daha kesin türün çağrıldığı yere ulaşmasına yalnızca transparent bir metot izin verir.
+
+@ 0 1 0 0b1a118ce0e154e600cde691e54a3410
++ ### Derleme sırası
+
+@ 0 1 0 1d5f63fe9441d1ca0b48a50e4f874434
++ Şema nesnesi, `record` metodunu çağıran koddan *farklı bir dosyada* olmalıdır.
+
+@ 0 5 0 1a53a2db9e2eca910df7607bfd39fb3c
++ Makro, çağıran kod derlenirken çalışır. Şema nesnesini, JSON Schema belgesini okuyarak ya da
++ veritabanını sorgulayarak bir çalışma zamanı değeri olarak hesaplar. Bu yüzden o nesnenin önceden
++ derlenmiş olması gerekir. Scala, aralarında döngü olmayan ayrı dosyalarda bulunmaları koşuluyla, bir makro ve
++ kullanımı için bu sırayı güvence altına alır. Aynı dosyadalarsa, makro şemaya ihtiyaç duyduğunda
++ şema henüz kullanılabilir değildir.
+
+@ 0 2 0 19d654797f5c3ab313b3010bf3ac380f
++ Örüntüyü F# anlamında bir tür sağlayıcısı yapan da budur. Derleyici yetkili şemaya
++ başvurur ve programın denetlendiği türler ondan kurulur.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### İlgili konular
+
+@ 0 9 0 006b2353a026cc6d0aca7d6df2737831
++ - [JSON](json.md#typed-records-from-a-schema), [XML](xml.md) ve [TEL](tel.md), her biri
++   kendi şema dilinin sağlayıcısını açıklar.
++ - [OpenAPI](openapi.md), bir API'nin yanıt şemalarından kayıtlar kurar.
++ - [Hatalar](errors.md), bir alanın başarısızlığını karşılayan `attempt`, `recover`, `validate` ve
++   `track` metotlarını açıklar.
++ - [İsteğe bağlı değerler](optional-values.md), şemanın zorunlu kılmadığı bir alanın türünü
++   açıklar.
++ - [Metaprogramlama](metaprogramming.md), bir sağlayıcının dayandığı makroları açıklar.
++ - [Kataloglar](catalogs.md), [veritabanları](database.md) ve [tablolar](tables.md), bir kaydın alanlarıyla adları üzerinden çalışır.

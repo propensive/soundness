@@ -1,0 +1,662 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1816f82651a7183f14e7dc026cc98f4e
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 09d5bcdaf6c5b0f100ed108c644f2b17
++ info   veri türlerinden türetilen HTML formları ve gönderimlerinin çözüldüğü form kodlamalı `Query`
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 5 0 18173414ba64218813da28adb904e3fe
++     _Legerdemain_, bir HTML formunu bir veri türünün kullanıcı arayüzü olarak ele alır. Bir case class
++     bir form verir — her alan için, alanın türüne göre seçilen etiketli bir bileşen, iç içe case class'lar
++     için iç içe fieldset'ler — ve bir gönderim, yani anahtar–değer çiftlerinden oluşan bir `Query`, case class'a
++     geri çözülür; her başarısızlık, ona yol açan alanı gösterir. Tür, her iki yarı için tek
++     doğruluk kaynağıdır; bu yüzden form, topladığı veriden kopamaz.
+
+% 2 1 0 05b97a4d2cfe536903470dafd9efe6e9
+
+% 3 1 0 0598b18039e5119003c2d993600ea147
+
+% 4 1 0 14c481c12c396a1f04bafc8515d89bee
+
+% 5 1 0 0f3f6e9b438a253d06ca8feff9e1a7f7
+
+% 0 1 0 099357e06907479a1fc8c3c025a7630c
+
+% 0 1 0 1be073e19c57569a0da176bcb0474da3
+
+% 0 1 0 1f193ff683528bd5130d83fb33cdd69e
+
+% 0 1 0 16b627110ecefc2b1ceb0fbb68afc42c
+
+% 0 1 0 1ba668cb1ff8be4f10f36656f6c1a547
+
+% 1 1 0 02adf972541e2302098b7ef83e527069
+
+@ 0 7 0 0649e728f52f17800aea6c4ec87ab40d
++     Parçalar üç tür sınıfı aracılığıyla birleşir. `Elicitable`, bir alanın türünün hangi `Widget` ile
++     düzenlendiğini söyler — metin olarak kodlanabilen her şey için bir `Field`, bir `Boolean` için
++     bir `Checkbox`, bir numaralandırma için bir `Combobox`, saklanan bir `Reference` için bir `Dropdown`.
++     `Formulaic`, bir çarpım türü için alanlarının `Elicitable`'larından türetilir ve formun
++     satırlarını üretir. `Formulation`, formun ve her satırın HTML'de nasıl çerçeveleneceğine karar verir;
++     tek standart seçenek, adıyla içe aktarılan `formulations.postFormulation`'dır, çünkü `import
++     soundness.*` given'ları içe aktarmaz.
+
+@ 0 6 0 0bc30018822ad9ee1442fe1bec1c5eeb
++     Kütüphanenin iki kaynak kümesi vardır. `legerdemain.query`, `Query` ve `Parametric`'i barındırır:
++     HTTP istemcisi ve sunucusunun URL sorgu dizeleri ve form gönderimleri için kullandığı, içinde
++     HTML bulunmayan form kodlamalı anahtar–değer yapısı. `legerdemain.core` bileşenleri, tür
++     sınıflarını, `elicit`, `edit` ve `formulations` paketini ekler ve honeycomb'un HTML'ine
++     bağımlıdır. Her şey `soundness` çatı modülüne dışa aktarılır. Telekinesis, form döngüsünü
++     — oluşturma, gönderme, hatalarla yeniden oluşturma — bunların üzerine `orchestrate` olarak kurar.
+
+% 0 1 0 070e6e8be6a8f9610ec1f5ab60ce86d1
+
+% 0 1 0 1dc3224e54923d0a1218577fb61cf5e6
+
+% 0 1 0 169399e3e1ecc60f01686c3e992b7b35
+
+% 0 1 0 03350034340ac5a2108cf9d4c98d2f7d
+
+% 0 1 0 16a78fc871728de60b1963a5fc0890ea
+
+@ 0 6 0 05edf16bf9127f321c1805a562b0c922
++ entry .elicit   bir tür için formu, isteğe bağlı olarak gönderilmiş bir `Query` ile doldurulmuş ve doğrulama iletileriyle oluşturur
++     `elicit[Value](query, validation, submit)`, `Formulaic` olması gereken `Value` için tüm formu,
++     kapsamdaki `Formulation` given'ı aracılığıyla oluşturur. `query`, kullanıcının girdilerini yeniden
++     göstermek için gönderilmiş olandır (boş bir form için `Unset`); `validation`, alanlara eklenecek
++     iletileri her alanın `Pointer`'ına göre anahtarlanmış olarak tutar (hiçbiri için `Validation()`);
++     `submit` ise gönder düğmesinin etiketidir ya da formülasyonun varsayılanı için `Unset`.
+
+% 2 1 0 0d13ad250e4390271e55e2b8f7b09475
+
+% 3 1 0 15dd599ba608c15c1abc964d3930585e
+
+% 4 1 0 097f7701f318ac1d1d9df6661eea5b1c
+
+% 5 1 0 0bc5d2bd7794a32418780fcb9ce5cd2e
+
+% 2 1 0 15369c286d01570f1ab9509943fb7583
+
+% 0 1 0 07a95ab6c9d9b4430b2fa306fa272985
+
+% 0 1 0 0a2cbbf91e2154de0f70ab1858e945d3
+
+% 0 1 0 0ae20a52d6fbf87e1d51697ad280eb65
+
+% 1 1 0 055802dc285765ff05482d5f9b4e0850
+
+@ 0 4 0 0f679f9f7bd890e715ff6f8f87ea5afe
++     Her alan adından etiketlenir: ad büyük harflerinden bölünür ve büyük harfle başlatılır (`firstName`
++     _First name_ olur); iç içe bir case class ise başlığı (legend) alanın etiketi olan
++     bir `<fieldset>` olur. Bir alanın bileşeni noktalı yoluyla, `speaker.name`, adlandırılır; bu da onun gönderildiği
++     anahtardır.
+
+@ 0 5 0 0bb9c6010d743f4915b273e6bda72fc9
++ entry .edit   bir değer için formu, o değerin alanlarıyla doldurulmuş olarak oluşturur
++     Hem `Formulaic` hem de `Encodable in Query` olan her değer üzerinde bir genişletme:
++     `value.edit(validation, submit)`, `elicit`'in oluşturduğu formdur; değerin kendi alanları bir
++     `Query` olarak kodlanıp form doldurulur; mevcut bir kaydı değiştirmek için kullanılır. Kapsamda
++     bir `Formulation` gerektirir.
+
+% 2 1 0 0bc5fde39d0172a705e5b04f2e8c621f
+
+% 3 1 0 08847ded56ac6ac6076a871273c5adaa
+
+% 4 1 0 111e442fab2d0b9a030e84d984b2956d
+
+% 2 1 0 150f0eee9d896de31dea105f150d413d
+
+% 0 1 0 1c27a48ee6ceffbf017c4b15fbfcf9a8
+
+% 1 1 0 15554eb473c2a5e9076f21b85b3e7326
+
+@ 0 1 0 12ca44f0eafb14781e19a3058ab74c8e
++ entry .formulations   bir formu HTML'de çerçevelemenin standart yolları; her biri adıyla içe aktarılacak bir given
+
+% 1 1 0 0c9ee1cf5e56377f0ff933b435b3aa49
+
+@ 0 3 0 02bcf320134ec454173c8a6b76a81916
++       Bir formun ve satırlarının nasıl oluşturulacağı kapsamdaki bir `Formulation`'dır ve `import
++       soundness.*` hiçbirini getirmez: biri adıyla içe aktarılır ya da bir uygulama kendi tasarımına
++       uygun kendi formülasyonunu tanımlar.
+
+% 2 1 0 165647207bcadcb101799250713e4873
+
+% 3 1 0 08daf9406e36c21a1b7d685235444e3a
+
+% 0 1 0 11e571ee7c39219108c83c7a1daefdd7
+
+% 1 1 0 15abc6b9bab8db7000bbae132f1cf76f
+
+@ 0 7 0 1c6b3d318950b06d0110d7b355ef1863
++   entry .postFormulation   kendi URL'ine geri gönderim yapan sade, stilsiz bir form
++       Form, satırları ve `submit` metniyle, `Unset` ise _Submit_ ile etiketlenmiş bir gönder düğmesini
++       tutan bir `<form action="." method="post">`'tur. Her satır, varsa alanın doğrulama iletisini
++       içeren bir `<p class="alert">`, başlığı ve bileşeni saran bir `<label>` ve bir
++       `<span class="required">*</span>` tutan bir `<div>`'dir; böylece bir stil sayfası uyarıyı ve
++       işareti biçimlendirebilir. İşaret şu anda, alan zorunlu olsun ya da olmasın,
++       her satırda gösterilir.
+
+@ 0 1 0 05c503e6c3a368e40b17779b2132147d
++ entry .Formulation   bir formun ve onun her etiketli satırının HTML'de nasıl çerçevelendiği
+
+% 1 1 0 10460bfeb23b13cc0607c609fb5e57e2
+
+@ 0 5 0 01b2d9f02de036d7160d219e2d89dbea
++       Bir `Formulation`, bir formun alanlarının nasıl türetildiğinden ayrı olarak sunumudur:
++       `#form` satırları ve gönder düğmesini sarar, `#element` ise bir bileşeni başlığı ve doğrulama
++       iletisiyle çerçeveler. `elicit` ve `edit` birini bağlamsal değer olarak alır;
++       `formulations.postFormulation` standart olandır ve bir uygulama kendi işaretlemesi için
++       kendisininkini tanımlar:
+
+% 2 1 0 0ad6a71e0796600e0f568897f53e5695
+
+% 3 1 0 03fb70bd85af054f019ad547f16c16ea
+
+% 0 1 0 1da6d46e0f216dc51283ca7212c8124f
+
+% 0 1 0 0d8e888e819df8f814afe8969b6f167d
+
+% 0 1 0 0b0a8ef604f9f4a40a0ed28dd987a3a7
+
+% 0 1 0 10f2f08127a2b95a06de001a69d8dd56
+
+% 0 1 0 1e81af7ffeb068ce0cb4d44bf5ebc5f8
+
+% 0 1 0 0b6b75ba305165e70c42b455889c228c
+
+% 0 1 0 1fa500fbe95b054100263919a5314f59
+
+% 0 1 0 0e34cc68eb25a2981e153e8dbc7a33d0
+
+% 1 1 0 10b0051310137f7117bd851c31b64056
+
+@ 0 1 0 122d221d1cd604c003120e241aa0dd7b
++       Bir `Formulation` yakalama takibine tabidir (`Findable`), bu yüzden bir yeteneği kapsayabilir.
+
+% 0 1 0 15c23bf2061bb1600928dd660875b8de
+
+@ 0 2 0 12569fce9f2b15bb1988e883c44e09f1
++   entry #form      bir formun satırlarını ve gönder düğmesini, metinle ya da bir varsayılanla etiketleyerek sarar
++   entry #element   bir bileşeni başlığı, doğrulama iletisi ve zorunlu olup olmadığıyla çerçeveler
+
+@ 0 1 0 1f1ac04e489e9e31112bb344858906db
++ entry .Formulaic   form satırları olarak sunulabilen bir tür: case class'lar için alan alan türetilir
+
+% 1 1 0 1b83b47346db263600e5935d187a9039
+
+@ 0 5 0 06b6751aa2dca019006ccd94d89caa3e
++       `Formulaic`, `elicit` ve `edit`'in gerektirdiği tür sınıfıdır. Bir çarpım türü için
++       alanlarından türetilir — her alanın kendisi `Formulaic` olmalıdır — ve `Elicitable` olan ve
++       bileşeni phrasing HTML olarak `Renderable` olan her tekil değer için verilir. Türetilmiş
++       bir çarpım, `<legend>` içeren bir `<fieldset>` olarak oluşturulur; böylece verideki iç içelik
++       formdaki iç içeliktir.
+
+@ 0 3 0 152ed909f6ff51eb041e5f6869530ee2
++       `#fields`, değerin tüm form içindeki `Pointer`'ını, başlığını, gönderilen `Query`'nin
++       o işaretçinin altındaki kısmını, `Validation`'ı ve `Formulation`'ı alır;
++       tek bir alan kendi iletisini doğrulamada kendi işaretçisiyle arar.
+
+% 0 1 0 17efcd80442d96ac1c3da3efbf099571
+
+% 1 1 0 115498ebfd5488df1ebbf0a6bb3d3fa9
+
+@ 0 8 0 1fbaf0d4a48e4b5c018d12e089482a13
++   entry .elicitable   tek bir alanın satırı: `Elicitable` bileşeni, oluşturulmuş ve iletisiyle çerçevelenmiş
++       Alanın noktalı adı, başlığı ve gönderilen değeriyle değer için bileşeni oluşturur,
++       onu işler ve formülasyonun `element`'iyle çerçeveler.
++   entry .conjunction   bir case class'ın satırlarını türetir: her alanın satırlarından bir fieldset
++       `Formulaic`'in çarpımlar için kullandığı türetme. Her alanın başlığı, büyük harflerinden
++       bölünmüş ve büyük harfle başlatılmış adıdır; işaretçisi ise üst öğeninkini alanın
++       adıyla genişletir.
++   entry #fields   bir değer için form satırları; işaretçisi, başlığı, gönderilen sorgusu, doğrulaması ve formülasyonu verildiğinde
+
+@ 0 1 0 18f839fa05ebcad70a3f9527a36f7502
++ entry .Elicitable   bir türü hangi bileşenin düzenlediği ve bir değerinin metin olarak nasıl girildiği
+
+% 1 1 0 05d08716e46f26ec0c391c46912b892d
+
+@ 0 3 0 03d36f91579674910a06fb32853b7aec
++       `value is Elicitable`, `value` türündeki bir form alanının neye benzediğini söyler: `Operand`'ı
++       bir `Widget` türüdür, `#widget` bir alanın adı, başlığı ve geçerli değeriyle bir bileşen yapar,
++       `#input` ise bir değerin gönderildiği metni verir. Companion nesnesindeki given'lar seçer:
+
+@ 0 6 0 049737dcc05651f41bb7d86fc5c734b1
++       - `Encodable in Text` olan her değer — `Text`, sayılar, `EmailAddress` gibi doğrulanmış
++         türler — bir metin `Field`'ıdır (`decodable`, `Elicitable2` içinde, daha düşük öncelikle);
++       - bir `Boolean` bir `Checkbox`'tır, işaretlendiğinde `on` olarak gönderilir (`boolean`);
++       - bir `Enumerable` türü, her değerin adını sunan bir `Combobox`'tır (`enumerable`);
++       - saklanan bir varlığa ait bir `Reference[Entity]`, saklanan her varlığın, `Showable`
++         gösterimiyle sunulduğu bir `Dropdown`'dır (`reference`).
+
+@ 0 1 0 01dbf0b07d7acde516b1aa85eb1ca2ef
++       Kendi tanımlanan bir tür, kendi given'ıyla farklı bir bileşen alır.
+
+% 0 1 0 138d9437b8bcaa5719360097d57a553a
+
+% 0 1 0 1a90924ff14ae77008f767372188e94e
+
+@ 0 10 0 0f5348b04ba32a8d03f489a857380a3c
++   entry .boolean      bir `Boolean`'ı bir `Checkbox` ile düzenler; doğruyken `on`, yanlışken boş olarak girilir
++   entry .enumerable   bir `Enumerable` türü, değerlerinin adlarını içeren bir `Combobox` ile düzenler
++       Her değer, `Enumerable`'ın verdiği adıyla girilir ve combobox'ın listesi
++       hepsini sunar.
++   entry .reference    saklanan bir varlığa ait bir `Reference`'ı, tüm bu varlıkların bir `Dropdown`'ı ile düzenler
++       Varlığın `Listable`, `Showable` ve `Referenceable` olmasını, referansının işleneninin de
++       `Encodable in Text` olmasını gerektirir: saklanan her varlık sıralanır; her seçenek kodlanmış
++       referansıyla anahtarlanır ve varlığın `show` çıktısıyla etiketlenir.
++   entry #input    bu türdeki bir değerin girildiği ya da gönderildiği metin
++   entry #widget   bir alanın bileşeni; adından, başlığından ve geçerli metninden
+
+@ 0 1 0 1a0e0576f25699e71928579331e08e0a
++ entry .Elicitable2   metin olarak kodlanabilen her tür için daha düşük öncelikli `Elicitable` given'ı
+
+% 1 1 0 031ac0efbd25710205bcf22a8f8742c8
+
+@ 0 4 0 1f13fc7dd808d50803e168aae9d16288
++       Oradaki daha özgül given'ların kazanması için `Elicitable` companion nesnesine karıştırılır.
++   entry #decodable   `Encodable in Text` olan her değeri bir metin `Field`'ı ile düzenler, kodlamasıyla girilir
++       Adına rağmen yalnızca türün `Encodable in Text` olmasını gerektirir: alan değerin
++       kodlamasını gösterir; gönderim ise ayrıca, `Query` aracılığıyla çözülür.
+
+@ 0 1 0 02f61cb5f53f7a33047b5a6fddd9d3bf
++ entry .Widget   gönderildiği ad ve geçerli değeriyle bir form denetimi
+
+% 1 1 0 177b940413d19b5e1b75509edaac9574
+
+@ 0 5 0 0a85aa46a5d8d26514cbab90f3ea160c
++       `Field`, `Checkbox`, `Combobox`, `Dropdown` ve `RadioGroup`'un ortak biçimi: her biri,
++       alanın formdaki noktalı yolu olan bir `#name` ve tuttuğu metin olan bir `#value` içeren
++       bir case class'tır ve her companion nesnesinde onu phrasing HTML olarak oluşturan bir `Renderable` given'ı vardır.
++   entry #name    denetimin gönderildiği ad: alanın form içindeki noktalı yolu
++   entry #value   denetimin tuttuğu metin; gönderilen sorgudan ya da düzenlenen değerden
+
+@ 0 1 0 0e7c195511e6b9631aad2f1dcb1f023c
++ entry .Field   bir metin girdisi; metin olarak kodlanabilen her değerin bileşeni
+
+% 1 1 0 1a49d4a00561f3dc1e304a8ffde27e7f
+
+@ 0 6 0 1d68747965062124112443416ed2689a
++       Bileşenin adı ve değeriyle `<input type="text">` olarak oluşturulur; etiket, onu saran
++       `Formulation` tarafından oluşturulur.
++   entry .renderable   bir alanı `<input type="text">` olarak oluşturur
++   entry #label   alanın başlığı
++   entry #name    alanın gönderildiği ad: form içindeki noktalı yolu
++   entry #value   alandaki metin
+
+@ 0 1 0 1a35a8e65b9cc31c07449c79fd1325bd
++ entry .Checkbox   bir onay kutusu; bir `Boolean`'ın bileşeni
+
+% 1 1 0 0edd8eac35c79f2705596ab5fd2bb45b
+
+@ 0 6 0 0f99e2b4f5d770570b866cc3e04274f2
++       `<input type="checkbox">` olarak oluşturulur; değeri boş değilse işaretlidir. İşaretli bir kutu
++       `on` olarak gönderilir, işaretsiz biri ise hiç gönderilmez; bu yüzden bir `Boolean`, bir
++       `Query`'den anahtarının bulunup bulunmamasına göre çözülür.
++   entry .renderable   bir onay kutusunu oluşturur; değeri boş değilse işaretli olarak
++   entry #name    kutunun gönderildiği ad: form içindeki noktalı yolu
++   entry #value   işaretliyken `on`, aksi halde boş
+
+@ 0 1 0 1bf23067b5c39c551fe5af29d7b0ca58
++ entry .Combobox   öneri listesi olan bir metin girdisi; bir numaralandırmanın bileşeni
+
+% 1 1 0 0ea90385ffadc4d2090c11f2709cc047
+
+@ 0 9 0 1a3f909613d2e7ba156b8faafc1116a5
++       `list` özniteliğiyle seçeneklerin bir `<datalist>`'ine bağlanmış bir `<input>` olarak oluşturulur;
++       böylece tarayıcı değerleri önerirken yazılan metni de kabul eder, bu metin de çözülebilmelidir.
++       Datalist'in kimliği bileşenin adıdır, bu yüzden ad geçerli bir DOM kimliği olmalıdır: adı
++       boşluk içeren bir alan ya da bir formun kökündeki tek başına bir numaralandırma (adı
++       boştur) oluşturulamaz.
++   entry .renderable   bir combobox'ı bir `<input>` ve onun `<datalist>`'i olarak oluşturur
++   entry #name      girdinin gönderildiği ad ve datalist'inin kimliği
++   entry #options   önerilen değerler
++   entry #value     girdideki metin
+
+@ 0 1 0 064a473e89d5fabc117448668aacebaf
++ entry .Dropdown   etiketli seçeneklerden oluşan sabit bir listeden bir seçim; saklanan bir referansın bileşeni
+
+% 1 1 0 03fa308343f8791a0cb3da576ff7f9f8
+
+@ 0 5 0 1ef8e03dc7bda702002e2c0cecc5b9cd
++       Her biri kendi `key`'ini gönderen ve `value`'sunu gösteren `<option>`'lardan oluşan bir `<select>` olarak oluşturulur.
++   entry .renderable   bir açılır listeyi seçeneklerinin bir `<select>`'i olarak oluşturur
++   entry #name      seçimin gönderildiği ad
++   entry #options   seçenekler; her biri gönderilen bir anahtar ve gösterilen bir etiket
++   entry #value     şu anda seçili olan anahtar
+
+@ 0 1 0 10bbf692c1710aac101133d3b4ede78c
++ entry .RadioGroup   tek bir adı paylaşan ve biri seçilen bir radyo düğmeleri kümesi
+
+% 1 1 0 03f3f88765e8aa44161d3c5bf637fe51
+
+@ 0 7 0 139b2c6549d06e400fc510eeb9cb2d7f
++       Her seçenek için bir `<input type="radio">`'yu saran bir `<label>` olarak oluşturulur. Hiçbir standart
++       `Elicitable` bunu üretmez; radyo düğmeleriyle seçilmesi gereken bir tür, `Operand`'ı
++       `RadioGroup` olan bir `Elicitable` given'ına ihtiyaç duyar.
++   entry .renderable   bir radyo grubunu her seçenek için etiketli bir radyo düğmesi olarak oluşturur
++   entry #name      gruptaki her düğmenin gönderildiği ad
++   entry #options   seçenekler; her biri bir anahtar, gönderilen bir değer ve bir etiketle
++   entry #value     şu anda seçili olan değer
+
+@ 0 1 0 0c22e949889dde441aa8281e2a2f1259
++ entry .Query   form kodlamalı anahtar–değer çiftleri: bir URL sorgu dizesi ya da bir form gönderimi ve kodekleri
+
+% 1 1 0 137af14deeb112ec00c613b3f2b68da5
+
+@ 0 5 0 0f51853c59e73535067d2117d14dfb23
++       Bir `Query`, `Text` türünde `(key, value)` çiftlerinden oluşan sıralı bir listedir; tıpkı bir sorgu
++       dizesinin `a=1&b=2` ya da bir `application/x-www-form-urlencoded` gövdesinin tuttuğu gibi. İç içe veri
++       noktalı anahtarlara — `speaker.name` — düzleştirilir; böylece bir case class alan alan bir `Query`'ye
++       kodlanır ve ondan çözülür; form gönderimleri ve sorgu parametreleri de bu şekilde türlü
++       değerlere dönüşür.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 1b09dd2943dee7711572a7bfadc804cc
++         label Boş bir sorgu
+
+% 1 1 0 16c9d472591ea8dd02f8aafdc192b6df
+
+% 2 1 0 12a2456f9b36a6011006ff90bbaa3d83
+
+% 3 1 0 08dcf1ae0320a69e16e79e656dc6d046
+
+% 0 1 0 0f6604aca456157c076ffbd6576104a6
+
+% 0 1 0 06905ce725fd03b80b21ad458f2bd17d
+
+% 1 1 0 0419a33130f082510faea32938bf8826
+
+@ 0 1 0 1528526bb45882680d954d07c66c22b9
++         label Tek parametre
+
+% 1 1 0 143fe1041fa84df80b2aaad07bc9bdcb
+
+% 2 1 0 165199b7c45c17540e84612d7c0c3ec4
+
+% 3 1 0 0e00f8ecc5cdab511d014cdddcfd3933
+
+% 0 1 0 17ce139a6ee8b48a1716c7e365bbfe1a
+
+% 0 1 0 1835039ffdbda110081cb4a34823baf3
+
+% 1 1 0 1978244a25d24cce0dd2323876784140
+
+@ 0 1 0 12c5315c9eb94bed047d8758b71b5ec3
++         label Eklenen ikinci bir parametre
+
+% 1 1 0 0ddbfb79563f1af508bd058b9dfea02a
+
+% 2 1 0 1fb7d47f45e5b99601954302a67039fd
+
+% 3 1 0 0540e3a41eb11a7f19f93b2ad3dd83be
+
+% 0 1 0 16e6c69df601f7f208549ccc75d9df9f
+
+% 0 1 0 03ca07f99a6c8fef0d1db700890b7b36
+
+% 1 1 0 08e169406b5acbae1948685ed2832135
+
+@ 0 1 0 019f83119e5d231c1dff88b42fd02f91
++         label İkisi bir önek altına yerleştirilmiş, sonra çözülmüş
+
+% 1 1 0 1a903d77f0414b921fd6e74b67c65d73
+
+% 2 1 0 10a72e118fe3b0dc0e97a905edc3763e
+
+% 3 1 0 10f60762e5b3dd350f509f57c39d445c
+
+% 0 1 0 1b053025a27ea06517187934ed192b18
+
+% 0 1 0 028cbf1bc02f01461e50fd4b7924dcb1
+
+% 0 1 0 0284c59024acf3610df830e8efe4ff56
+
+% 0 1 0 0928d04a94c6473509a82e8d8f61b8a6
+
+% 0 1 0 0af8ff365f39d1e7101a708b64c80cf3
+
+% 0 1 0 181c7dd74e919bda06473d8ad93d2483
+
+% 0 1 0 0b4df2833d5769ca08c6dad0b50d4848
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 6 0 0cdf9675725c8adc164a3ed13d28823a
++       Metin `as[Query]` ile bir `Query`'ye çözülür, bir `Query` ise URL kodlamalı dize olarak
++       kodlanır ya da `show` ile gösterilir. `Encodable in Text` olan her tür, adsız tek bir değerden
++       oluşan bir `Query`'ye kodlanır ve alanları kodlanabilen her case class alan alan kodlanır; çözme
++       her ikisini yansıtır ve eksik bir parametre için `Query.Error` bildirir. Biriktiren bir strateji
++       altında (`validate`), bir case class'ın her eksik ya da geçersiz alanı, her biri noktalı
++       `Pointer`'ıyla bildirilir ve case class'ın kurucusu yalnızca her alan çözüldüyse çalışır.
+
+@ 0 2 0 0bcbe581d6c3478f1289be879fddac1d
++       Adlandırılmış parametreler dinamik olarak okunur ve yazılır — `query.name`, `query.name = value`,
++       `Query.make(name = value)` — bir `Parametric` given'ı adın türünü belirlediğinde.
+
+% 0 1 0 0d44f2f2eef4167a1888e88c0fedc130
+
+% 1 1 0 01776fce97be213013ba7803b719b32c
+
+@ 0 9 0 1522f651ee9bfaa11a104873b45328e0
++   entry .apply   boş bir sorgu, adsız tek bir değerden oluşan bir sorgu ya da verilen çiftlerden, sırasıyla oluşan bir sorgu
++       `Query()` boştur, `Query(text)` boş bir anahtarla tek değer `text`'i tutar — `Encodable in Text`
++       olan bir değerin kodlandığı biçim — ve `Query(pairs)` bir `(key,
++       value)` çiftleri listesini olduğu gibi tutar.
++   entry .encodable   bir `Query`'yi URL kodlamalı metin olarak; her kodlanabilir değeri ya da case class'ı ise bir `Query` olarak kodlar
++       İki given aynı adı paylaşır. Biri, bir `Query`'yi `&` ile birleştirilmiş `key=value` çiftleri
++       olarak oluşturur; her anahtar ve değer URL kodlanır. Diğeri, bir inline given, her türü `Encodable in
++       Query` yapar: `Encodable in Text` olan bir tür adsız tek bir değerden oluşan bir sorgu olur, bir case
++       class ise her alanı kendi adı altında, iç içe alanları noktalı anahtarlar altında kodlar.
+
+% 2 1 0 05a97a552f8f10420569d682a98ae57b
+
+% 3 1 0 051ce768152bc62e1e53c5145e59b13c
+
+% 0 1 0 0a4d74c49ca30e9a09fa549eddb9e89f
+
+% 0 1 0 08659b3d3fcf27d70c388bc3af27a2a8
+
+% 1 1 0 0583592f11ffca320ad3c6ce0a4eb204
+
+@ 0 6 0 094a3ae0062884f005612a030911b750
++   entry .decodable   URL kodlamalı metni bir `Query` olarak; bir `Query`'yi ise her çözülebilir değer ya da case class olarak çözer
++       İki given aynı adı paylaşır. Biri metni `&` üzerinden, her parçayı da ilk `=` işaretinden böler
++       ve her iki tarafın URL kodunu çözer; `=` içermeyen bir parça, değeri boş bir anahtardır. Diğeri, bir
++       inline given, her türü `Decodable in Query` yapar: `Decodable in Text` olan bir tür sorgunun
++       adsız değerinden çözülür, bir case class ise alan alan, alanlarının adları altındaki
++       parametrelerden.
+
+@ 0 5 0 02f19e1f145824811722ae4d1388e55e
++       Eksik bir değer, tür bir `Default`'a sahip değilse `Missing` nedeniyle `Query.Error` bildirir;
++       varsa bu varsayılan, hata bildirildikten sonra kullanılır. Biriktiren bir strateji altında bir case
++       class'ın her eksik alanı, her biri noktalı `Pointer`'ına odaklanmış olarak bildirilir ve
++       kurucu yedek değerler üzerinde çalıştırılmaz — böylece inceltilmiş bir türün kurucusu, kullanıcının
++       doldurmadığı alanlar için hiçbir zaman hayalî hatalar bildirmez.
+
+% 2 1 0 1244ea5d9101d6f21fb0973f792b728c
+
+% 3 1 0 1b25642fd9ea393b094c76707529bf5b
+
+% 4 1 0 0cf38464b4c02c1218a4411950e73613
+
+% 0 1 0 0a65634d34e41fa013d1a661b1826922
+
+% 0 1 0 01b2b051011e6cec09418ebf69486153
+
+% 1 1 0 1af07ce2b7769e0c11cd91cda6fa9a01
+
+@ 0 1 0 0fd106d2d9e88a0707bd22a6179b3c89
++   entry .EncodableDerivation   `Encodable in Query`'nin çarpım türetmesi: her alan kendi adı altında kodlanır
+
+% 1 1 0 14070ab33649d1b70fd2897cf1bd5d93
+
+@ 0 3 0 107d3c6632e80c4d1eca8d3eb92737ba
++         Case class'lar için inline `encodable` given'ı tarafından kullanılır; normalde doğrudan adı anılmaz.
++     entry .conjunction   bir çarpımı, her biri alanın adıyla öneklenmiş alan sorgularının birleşimi olarak kodlar
++   entry .DecodableDerivation   `Decodable in Query`'nin çarpım türetmesi: her alan kendi parametrelerinden çözülür
+
+% 1 1 0 03f8eb496f34821a1e62aeae1b67816f
+
+@ 0 17 0 19ce6a1c6fc478de102d535c563e4ab8
++         Case class'lar için inline `decodable` given'ı tarafından kullanılır; normalde doğrudan adı anılmaz.
++         Alanları tek bir geçişte çözer, her alanın hatalarını o alanın `Pointer`'ına odaklar
++         (iç içe bir kaydın hatası `outer.inner`'a düşer) ve çarpımı yalnızca her alan temiz
++         biçimde çözüldüğünde oluşturur.
++     entry .conjunction   bir çarpımı alan alan çözer; yalnızca her alan çözüldüyse oluşturur
++   entry .booleanEncodable   bir `Boolean`'ı bir onay kutusunun yaptığı gibi kodlar: doğruyken `on`, yanlışken hiçbir şey
++   entry .booleanDecodable   bir `Boolean`'ı bir onay kutusunun gönderimi olarak çözer: değer herhangi bir biçimde varsa doğru
++       İşaretsiz bir onay kutusu gönderilmez, bu yüzden bir `Boolean` alanı hiçbir zaman eksik değildir:
++       yokluğu `false` demektir.
++   entry .showable   bir `Query`'yi, `#queryString`'in verdiği biçimde URL kodlamalı sorgu dizesi olarak gösterir
++   entry .inspectable   bir `Query`'nin hata ayıklama gösterimi: virgülle ayrılmış, URL kodlanmamış `key = "value"` çiftleri
++   entry .applyDynamicNamed   `Query.make(name = value, …)`: adlandırılmış, türlü parametrelerden bir sorgu
++       Her parametre adının, değerinin hangi türü aldığını söyleyen bir `Parametric` given'ı kapsamda
++       bulunmalı ve her değer `Encodable in Query` olmalıdır; ikisi de kod derlenirken
++       denetlenir. Yanlış türde bir değer bir derleme hatasıdır, _the parameter `name` takes
++       values of `T` but the provided value had type `U`_; `Parametric`'i olmayan bir ad
++       bir başkasıdır (hata `↯/s.87.4`), kodlaması olmayan bir değer ise üçüncüsü (hata `↯/s.87.3`).
+
+% 2 1 0 0826fa908f9a8284081e876f583ab2e4
+
+% 3 1 0 0708f5e69e07063a1d5b3ddf7b78ade8
+
+% 0 1 0 07ed1395cacb9602103c25c3f2b48e17
+
+% 0 1 0 0f58a88339cd075f1d52467860846253
+
+% 0 1 0 1990392abd9337a20f2b72c048e42865
+
+% 1 1 0 13cf69521ce6c47e0a359fcdc9e5631e
+
+@ 0 4 0 1ab0ebbbe60e3ba310a59ad5d358e9b8
++       Telekinesis'in adıyla içe aktarılan `queryParameters.arbitraryQueryParameter`'ı, her adı
++       her değerle kabul eder.
++   entry .addable   `query + query`: her ikisinin çiftleri, önce soldakininkiler
++   entry .Error   bir değerin ihtiyaç duyduğu bir parametre sorguda eksik olduğunda bildirilir
+
+% 1 1 0 0b1419ee9c644788159abf8beb09406c
+
+@ 0 4 0 0adf787ba22ec3951e3f155e297ec3c8
++         Hata `↯/s.87.2`: _the query parameter could not be read because the parameter was not
++         present in the query string_. Zorunlu bir değerin parametresi olmadığında `Decodable in Query`
++         given'ları tarafından bildirilir ve bir case class çözülürken o alanın `Pointer`'ına odaklanır;
++         böylece biriktiren bir strateji bir formun her eksik alanını bildirir.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 0 1 0 109b642e3654197f1a7d7f072c241117
+
+% 0 1 0 189f17deb544cc2610dffbeffc3157b9
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 1 0 1f4fe7028e1915fc06bec5182b9af9ce
++     entry .Reason   bir sorgu parametresinin neden okunamadığı: tek neden olan `Missing`
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 26 0 09bdf08dd217babb135e62d253816837
++           `Missing` (1): parametre sorgu dizesinde bulunmuyordu.
++       entry #number   nedenin numarası, hata kodunun ikinci kısmı
++     entry .communicable   bir nedeni ileti olarak oluşturur: _the parameter was not present in the query string_
++     entry #reason   `Query.Error.Reason`
++   entry #values   sorgunun `(key, value)` çiftleri, sırasıyla; iç içe alanlar için anahtarlar noktalı
++   entry #append   bu sorgunun çiftlerinden sonra bir başkasının çiftlerini içeren bir sorgu
++   entry #nil      sorgunun hiç çift içermeyip içermediği
++   entry #++       bu sorgunun çiftlerinden sonra bir başkasının çiftlerini içeren bir sorgu, `#append` gibi
++   entry #selectDynamic   `query.name`: `Parametric`'inin belirttiği türe çözülmüş `name` parametresi
++       `"name" is Parametric to Result` ve `Result is Decodable in Query` gerektirir; sorgunun
++       `name` altındaki kısmı (kendi değeri ve noktalı alt öğeleri) çözülür, eksikse
++       `Query.Error` bildirilir.
++   entry #updateDynamic   `query.name = value`: türlü bir değerden kodlanmış `name` parametresinin eklendiği bir sorgu
++       `"name" is Parametric to Result` ve değerin `Encodable in Query` olmasını gerektirir. Adsız tek
++       bir değere kodlanan bir değer `name` altına eklenir; yapılandırılmış bir değer ise
++       `name.` ve kendi anahtarlarının her biri altına eklenir. Alıcı değişmeden kalır.
++   entry #at      bir anahtarın altındaki değer, metinden çözülmüş; yoksa `Unset`
++       `query.at[Int](t"page")`, `page` parametresinin `Int` olarak değeridir; hiçbir `page`
++       parametresinin kendi değeri yoksa `Unset`'tir. Çözme için bir `Tactic` gerektirir.
++   entry #as      sorgunun tamamı bir değer olarak çözülmüş; hatalar `Pointer`'larına odaklanmış
++       `query.as[Person]`, `Person is Decodable in Query` aracılığıyla çözer; böylece eksik bir alan,
++       o alanın noktalı işaretçisine odaklanmış bir `Query.Error` bildirir.
++   entry #apply   sorgunun adsız değeri ya da `Unset`; ya da sorgunun bir anahtar altındaki kısmı
++       `query()`, boş anahtarlı tam olarak bir çift tutan bir sorgunun değeridir, aksi halde
++       `Unset`'tir. `query(t"speaker")`, `speaker` altındaki alt sorgudur: `speaker` anahtarlı
++       çift adsız değer olur ve `speaker.` ile başlayan her anahtar bu öneki kaybeder.
+
+% 2 1 0 0543e539d56086811457cf05068a8073
+
+% 3 1 0 1f74ba6ae2c54ec71774573220d0575a
+
+% 4 1 0 0c471cd2b6595fc00ad723d08c0df6c5
+
+% 0 1 0 1a27cfe8169c39d60dbe764489b9c0c4
+
+% 0 1 0 1c27f2f20d8314d01b25b94ed8a06ff4
+
+% 0 1 0 0987d6ed079bf941164d877fb0a0e14b
+
+% 1 1 0 13cefe27880b8eda11ec728e4fb4679e
+
+@ 0 6 0 1e8426939dd1d7791ccc29a5deca0794
++   entry #prefix   her anahtarı bir önek altına yerleştirilmiş sorgu: `name`, `prefix.name` olur
++       Adsız bir değerin anahtarı önekin kendisi olur; böylece tek başına kodlanıp sonra
++       öneklenen bir değer, adlandırılmış bir parametre olur.
++   entry #queryString   URL kodlamalı metin olarak sorgu; adsız bir değer `=` olmadan tek başına yazılır
++       Her çift `key=value` biçimindedir, URL kodlanır ve `&` ile birleştirilir; boş anahtarlı bir çift
++       yalnızca değeriyle yazılır.
+
+@ 0 1 0 1accb5ab4afe0dea06f3fbc6a1169948
++ entry .Parametric   adlandırılmış bir sorgu parametresinin aldığı tür; `query.name` ve `Query.make(name = …)` için
+
+% 1 1 0 184aef61f501fd3502bca1794e81d639
+
+@ 0 5 0 1edbb27fd21efa20031667f4ac36bb05
++       `"name" is Parametric to Result`, `name` sorgu parametresinin `Result` türünde değerler
++       tuttuğunu bildirir. `Query`'nin dinamik erişimcilerinin — `query.name`,
++       `query.name = value` ve `Query.make(name = value)` — ihtiyaç duyduğu kanıttır; böylece bir parametre,
++       kod derlenirken denetlenen sabit bir türde okunur ve yazılır. Hiçbir davranış taşımaz, bu yüzden bir given
++       silinmiş bir yer tutucu olarak yazılır:
+
+% 2 1 0 0c7793b1a9d1f74319b636dd65e852f6
+
+% 3 1 0 12c07bb37ddf1b0a12d3265e38fce1f5
+
+% 0 1 0 1b7378daaa5d8a721f6f4802d08e4df0
+
+% 1 1 0 155dc05194c3d7bb1ca3e0d29e1a8dac
+
+@ 0 2 0 0466e96d12a2535b00317b1422b8ddca
++       Telekinesis'in `queryParameters.arbitraryQueryParameter`'ı, her parametreyi tek tek bildirmeden
++       dinamik erişim isteyen kod için her ada her türü verir.
+
+% 0 1 0 081014bdc9d21eaa0b93d3b5f9647b1e
+
+@ 0 1 0 0695963a36d8411219de4a069f83369a
++   entry #Self   parametrenin adı, literal bir `Label` türü olarak
+
+@ 0 1 0 0a9a8278e381b2ae17a0188c9c9e0b1e
++ entry .internal   `Query.make`'in arkasındaki makro
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 2 0 1ea659d4152ea6c313b6977fa3317271
++       Doğrudan kullanım için değildir: nesne, makronun sabit bir yuvası olsun diye vardır.
++   entry .query   `Query.make(name = value, …)`'in arkasındaki makro: her adın `Parametric`'ini denetler ve her değeri kodlar

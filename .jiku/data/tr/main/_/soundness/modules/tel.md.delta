@@ -1,0 +1,122 @@
+jiku 2 language
+
+@ 0 12 0 06c3b48d74737d8c1e10f7e01add72b7
++ column  Metot
++ column  Okuduğu
++ row  `text`  bir skaleri metni olarak ya da yoksa `Unset`
++ row  `data`  bir skaleri saklanan baytlar olarak
++ row  `texts`  tekrarlanabilir bir skalerin değerleri
++ row  `values`  tekrarlanabilir bir skalerin değerleri, bir `Ratel.Values` olarak; her biri bulunduğu yerde okunur
++ row  `selections`  tekrarlanabilir bir seçimin doldurmaları, bir `Ratel.Selections` olarak
++ row  `flag`, `count`  bir bayrağın mevcut olup olmadığı ve kaç kez bulunduğu
++ row  `record`  tekrarlanamayan bir struct'ı başka bir satır olarak
++ row  `/`  tekrarlanabilir bir struct'ın kayıtlarını bir `Ratel.Rows` olarak
++ row  `has`  isteğe bağlı bir üyenin mevcut olup olmadığı
++ row  `as`  kaydın tamamını, bir değer olarak çözülmüş halde
+
+@ 0 11 0 08482e54641dbfe31026443ffa1a69ad
++ Bir `Ratel.Rows`'un bir `size`'ı vardır, konumla ya da `each` ile okunur ve `find`, `where` ve
++ `sorted` vardır; bu sonuncusu kayıtlarını anahtarlarının sırasıyla verir. Bir `Ratel.Values`'ın bir `count`'u vardır
++ ve konumla ya da `each` ile okunur. Seçimin tanımının adıyla istenen bir `Ratel.Selections`'ın
++ bir `count`'u vardır ve bir konumdaki doldurma için varyantının
++ `keyword`'ünü ve `text`'ini ya da `record`'unu verir. Satır, düz bir değerdir;
++ bir kaydın nerede bulunduğunu söyler ve bloğuna verilen okuyucu aracılığıyla okunur; bu yüzden
++ yalnızca görüntüsü açıkken okunur. Türü olan `Ratel.Row of brand`, o okuyucunun damgasını
++ taşır. Her erişimci o damgaya sahip okuyucuyu ister; böylece birkaç görüntü açıkken bir
++ satır kendi okuyucusu aracılığıyla okunur ve okuyucusunun kapsamda olmadığı bir yere götürülen bir satır
++ orada derlenmez. `as` bir kaydı ve içerdiği her şeyi bir TEL belgesiyle aynı
++ tür sınıfları aracılığıyla çözer:
+
+@ 0 11 0 0295699ed6fd49780cb2ce36b5802d28
++ Yazmadığı bir dosyayı açan bir okuyucu içindeki hiçbir şeye güvenmez: her ofset izlenmeden önce
++ denetlenir ve bir kusur, onunla karşılaşan erişim tarafından bir `Ratel.Error` olarak bildirilir;
++ diğer kayıtlar okunabilir kalır. Okuyucunun `verify` metodu tüm görüntüyü bir kerede denetler: özetlerini,
++ indekslerini satırlarına göre ve değer karmasını; `Ratel.Flag.Verify` ile açmak ise
++ bunu blok çalışmadan önce yapar: ayrıca hiçbir şey tutmayan her baytın, yani dolgunun
++ ve bulunmayan üyelerin yuvalarının sıfır olduğunu denetler. `Ratel.Flag.Canonical`, kodlanmış bir skalerin
++ her değerini okunurken yeniden kodlar ve metninin kodlandığı baytlardan farklı baytları
++ reddeder. `materialise`, belgenin tamamını yazıldığı model olarak geri verir; böylece
++ üç kodlama birbirine kayıpsız dönüşür. Uygulamanın kendine ait olan bir kodlama,
++ `Ratel.Flag.Codecs` ile kodeğine bağlanır; bir şemanın adlandırdığı bir doğrulayıcı ise
++ `Ratel.Flag.Validators` ile bağlanır.
+
+@ 0 4 0 15077e11e8c377131fb40cf89b5ff76b
++ Bir yol, dosyası üzerinde blok süresince tutulan paylaşımlı bir kilit altında okunur:
++ istenen sayıda program bir çalışma dosyasını aynı anda okur ve sahibi onu yazmak için açık tuttuğu sürece
++ hiçbiri onu okumaz; bu sırada açma girişimi `Busy` türünde bir `Io.Error` bildirir. Yerine yenisi konarak yayımlanan bir dosya
++ kilitsiz, `observe` ile okunur.
+
+@ 0 1 0 09ca03bca65d92ba0c11b1108d863265
++ row  `fill`  tekrarlanamayan bir struct üyesi; kaydı olacak bir değerle, varsa mevcut kaydının yerine
+
+@ 0 4 0 04a8bc1a8efdb5f21839613849682cbf
++ Bir seçim, varyantları aracılığıyla değiştirilir. Bir varyantın anahtar sözcüğü üzerinde `set` o
++ varyantı, bir değer tutuyorsa o değerle birlikte seçer; `fill` ise kayıt tutan bir varyantı seçer;
++ her ikisi de hangi varyant seçilmişse onun yerine geçer. Seçili varyant üzerinde `unset`, bulunmayabilen bir
++ seçimi seçimsiz bırakır; tıpkı bir struct üyesini kaydı olmadan bıraktığı gibi.
+
+@ 0 2 0 15ddef9b30146de30f7f399e81f302c5
++ Tekrarlanabilir bir skalerin değerleri ve tekrarlanabilir bir seçimin doldurmaları teker teker
++ `row.values(keyword)` ve `row.selections(name)` aracılığıyla değiştirilir:
+
+% 2 1 0 1e5faa9fdec9fc6f106aefab668bcf2c
+
+@ 0 9 0 1b4ccc2a42f4aded012fad201984ab95
++ column  Metot
++ column  Değiştirdiği
++ row  `insert`  bir `Ratel.Values`; bir değerle, diğerlerinden sonra ya da bir konumdan önce
++ row  `values(n) = …`  bir konumdaki değer
++ row  `insert`  bir `Ratel.Selections`; bayrak olan bir varyantın anahtar sözcüğüyle ya da değer tutan bir varyantınkiyle ve o değerle
++ row  `fill`  bir `Ratel.Selections`; kayıt tutan bir varyantın anahtar sözcüğüyle ve o kayıt olacak bir değerle
++ row  `replace`, `refill`  bir konumdaki doldurma; başka bir varyanttan olabilecek bir başkasıyla
++ row  `delete`  bir konumdaki değer ya da doldurma
++ row  `move`  bir konumdaki değer ya da doldurma; başka bir konuma
+
+% 1 1 0 0126f93416464272031ffe43caa33d52
+
+@ 0 11 0 099dacea57dbaa63182480564395f88d
++ Bir değişiklik, herhangi bir kısmı yazılmadan önce denetlenir. Skalerinin kabul etmediği bir değer,
++ başka bir kaydın sahip olduğu bir anahtar, bulunmaması mümkün olmayan bir üye, tekrarlanabilir bir üyenin
++ en az birine sahip olması gereken değerlerin sonuncusu ve kendi struct'ının ya da içinde
++ bulunduğu bir struct'ın doğrulayıcısının reddettiği bir kayıt, her biri bir `Tel.Error` ile reddedilir ve imajı
++ olduğu gibi bırakır; dizinler kabul edilenle uyumlu tutulur. Blok çalışırken dosya
++ değiştirilmekte olarak işaretlenir ve bir okuyucu onu açmaz. `seal` belgeyi, baytları ona
++ nasıl ulaşılmış olursa olsun belgenin baytları olan mühürlü bir imaj olarak verir; `sealAs`
++ ise onu bir türün imajı olarak verir; `repack`, büyümeye yer bırakan yeni bir çalışma imajı verir.
++ Mühürlüyken yazmak için açılan bir imajın mührü önce kaldırılır; bu nedenle imaj
++ sahibinin kendi kopyası olmalı, asla başka programların eşlediği bir dosya olmamalıdır. `ratel.state` bir
++ imajın hangisi olduğunu söyler: `Sealed` ya da `Unsealed`.
+
+@ 0 7 0 17f2721031c8d1040dffa32fe726800d
++ Bir çalışma dosyası değiştirildikçe büyür: dolan kısım, dosyanın sonunda iki katı yere taşınır
++ ve geride bıraktığı şey *çöp* olur; `ratel.garbage` bunu, dosyanın ayırdığı alanın
++ `ratel.committed` uzunluğuna karşı sayar. `ratel.reserve(bytes)`, bir ekleme patlamasından önce
++ dosyayı genişletir; böylece dosya daha seyrek yeniden eşlenir. Yeniden paketleme
++ çöpü geri kazanır. Bir dosyayı yazmak için açık tutarken durdurulan bir program, onu
++ değiştirilmekte olarak işaretli bırakır; dosya bundan sonra, tüm imajın önce doğrulandığı
++ `Ratel.Flag.Salvage` isteyen bir sahip dışında hiçbir şey tarafından açılmaz.
+
+@ 0 6 0 13068a465134c314024005f8b5e5121b
++ Bellekte tutulamayacak kadar büyük bir belge, bir dosyadan diğerine mühürlenir ya da yeniden
++ paketlenir. `seal` ve `repack`, yeni imajın yazılacağı yeri, bir yol ya da bir
++ `Holding` alır ve onu oraya açık olan imajdan satır satır yazar; ne belgeyi
++ ne de yeni imajı heap üzerinde oluşturur; baytlar `seal()` ve `repack()`
++ çağrılarının verdiği baytlardır. Bu arada saklanması gerekenler yeni dosyanın yanındaki dosyalarda tutulur ve bunlar
++ sonradan silinir:
+
+% 2 1 0 09c74e244aced1e31a4ef88fc6b647e1
+
+% 3 1 0 11f4f7764a19303012db893110dd32b2
+
+% 0 1 0 0e3f840364dbe90b18625841040bf24d
+
+% 0 1 0 0102dc85a5548b1e0b51410cb5dd7f64
+
+% 0 1 0 08c4be98c80a82f20170f1ace2eb9c1d
+
+% 1 1 0 19a16b4157dcf6071aa5af40e23dcf05
+
+@ 0 3 0 0f0f3e1cb2ffbe18023dd0a008e8c830
++ Yeniden paketleme satırları yeniden numaralandırır. `renumber`, `repack` gibi yeniden paketler ve bloğuna bir
++ `Ratel.Renumbering` verir; bu, yeni imajın açık olduğu bir blok içinde eski imajın bir
++ satırına uygulanır ve aynı kaydın orada sahip olduğu satırı verir.

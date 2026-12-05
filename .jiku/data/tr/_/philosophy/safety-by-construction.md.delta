@@ -1,0 +1,148 @@
+jiku 2 language
+
+@ 0 1 0 0764d003b2d73399122ce3a270fcbfa4
++ # Oluşturma Yoluyla Güvenlik
+
+@ 0 5 0 12aadd03548ddd7a097194cf02e95c45
++ Soundness geçersiz değerlerin daha en baştan oluşturulmasını imkânsız kılar ve onları
++ kod derlenirken denetler. Yol gösterici bir kanı şudur: bir programcının yapabileceği her
++ statik çözümlemeyi derleyici daha iyi yapabilir ve derleyicinin yapabileceği her çözümlemeyi
++ o yapmalıdır. Dolayısıyla var olan bir değerin iyi biçimli olduğu bilinir ve onu
++ alan kodun yeniden denetlemesine gerek yoktur.
+
+@ 0 5 0 050ba2c0784f05cf10341c2c3b696a0a
++ Bunu en açık biçimde interpolatörler ifade eder. Bir programa gömülü her küçük dilin
++ (URL'ler, yollar, düzenli ifadeler, tarihler, medya türleri, JSON) bir dilbilgisi vardır ve
++ sabit değerleri, çalışma zamanı girdisini işleyecek olan aynı ayrıştırıcı tarafından, derleme zamanında
++ bu dilbilgisine göre ayrıştırılır. Bozuk biçimli bir sabit değer, sorunlu karakteri gösteren
++ bir derleme hatasıdır:
+
+% 2 1 0 0bbec91b09000cd81ea0f69c75b4df45
+
+% 3 1 0 0a0239a309474f48171c8acf80f08a8c
+
+% 4 1 0 101ca460ec05283f0fb456c616de83cc
+
+% 0 1 0 1bb57990592a2cd601d4fcc1c8376afc
+
+% 0 1 0 1d56685db19c0b940cc591a734567bf6
+
+% 0 1 0 03b60f1eb8e5e7de025c577b0cc1df4c
+
+% 0 1 0 1354ba3c0bd04d301ed774709e8718ea
+
+% 1 1 0 080f5bd43c4309a716cfd395297700d5
+
+@ 0 7 0 09f886996a0fa8860f134f33e11b3f97
++ Aynı ilke sabit değerlerin ötesine de uzanır. Var olamayacak bir tarih (30 günlük bir ayın
++ 31'i) yazıldığı yerde reddedilir; bir `Money in "EUR"` bir
++ `Money in "GBP"` değerine eklenemez; şemanın bildirmediği bir veritabanı ilişkisi derlenmez;
++ alt öğeler verilmiş bir HTML `<br>` ise belirtim öyle dediği için bir derleme hatasıdır.
++ Her durumda denetim, öne alınmış bir çalışma zamanı doğrulaması değil, yalnızca geçerli değerleri
++ kabul eden bir oluşturmadır; böylece geçersiz durumun hiçbir temsili yoktur ve
++ aşağı akıştaki kod güvenceyi bedavaya devralır.
+
+@ 0 1 0 009da7f2e145b0bc178e41b0b27b76bb
++ ## Tek ayrıştırıcı, iki an
+
+@ 0 4 0 1361fb180d65287b1d92cd54283e7703
++ Bunu güvenilir kılan özellik, derleme zamanı ve çalışma zamanı yollarının *aynı kod*
++ olmasıdır. Bir interpolatörün ayrıştırma mantığı sıradan Scala'dır; derleme zamanında bir sabit değere
++ karşı çalışıp bir derleme hatası, çalışma zamanında ise dinamik girdiye karşı çalışıp
++ türlü bir hata verir:
+
+% 2 1 0 0a7c7d676b83db220b0d4ae7caeabb93
+
+% 3 1 0 1df291f82e0f4d7604485e60a19c2fa7
+
+% 4 1 0 105e313eb329d0e71cefb0330164f720
+
+% 0 1 0 06d43944fce464700b9c4ed728e2836a
+
+% 0 1 0 16c6c267601bf76d03cd63a6600b55ad
+
+% 1 1 0 1b8df6aaa8def2c11618aea93d46bd96
+
+@ 0 3 0 0aeae3130e9fe6121b9133a0bcab7a23
++ İkisi birbirinden uzaklaşamaz, çünkü uyum içinde tutulacak hiçbir şey yoktur. Elle yazılmış bir makro artı
++ ayrı bir çalışma zamanı ayrıştırıcısı, bunun kaçındığı düzenlemedir: tek bir dilbilgisinin
++ tam da kimsenin sınamadığı uç durumlarda farklılaşan iki gerçekleştirimi.
+
+@ 0 3 0 024cd703bb1958460b438daae9d71864
++ Dolayısıyla gelenek, denetlenen her sabit değerin bir çalışma zamanı karşılığının olması ve bir
++ değerin ikisi arasında geçebilmesidir: bir dosyadan okunan bir yapılandırma ile kaynakta yazılmış
++ bir varsayılan değer, aynı güvencelerle aynı türü üretir.
+
+@ 0 1 0 0db4f7a360e4e5a406d0815ddaface26
++ ## Dönüş türünde kesinlik
+
+@ 0 3 0 1cc38bc23600d848161e5dcdc186f858
++ Bir interpolatörün önek metodu `transparent inline` olduğundan, bildirilen türünden daha
++ özgül bir şey döndürebilir. Bir sabit değerin yalnızca kendini doğrulamakla kalmayıp ne *olduğunu*
++ tür sistemine taşıyabilmesini sağlayan budur:
+
+% 2 1 0 07a358831606ac57130169022ac844c9
+
+% 3 1 0 13972933396c919f1c4df3b806db7c8f
+
+% 4 1 0 1af7f9b5938a440a0b69921924fc901b
+
+% 0 1 0 0e0e33ffd0034f4819ba4ea80e3177a6
+
+% 0 1 0 0d703fc43ae9608f0b5e0a2fb0cf04ab
+
+% 0 1 0 1698b4f0fc04b3bb1e159d5af11d02c4
+
+% 1 1 0 07d1bc6ef5ec6dd3083a1c2c3992e164
+
+@ 0 4 0 050ad6494fcaf1041d27097ddb74da24
++ Sonuncusu en güçlü biçimdir: yolun öğe adları türündedir; bu yüzden onu
++ alan kod tam olarak nereyi gösterdiğini bilir. Bu kesinlik yalnızca sabit değerler için mümkündür;
++ tekniğin dürüst sınırı da budur: çalışma zamanında elde edilen metin genel
++ türü verir, çünkü onun hakkında daha fazlası bilinmez.
+
+@ 0 1 0 078c4179ff580cd81fb18bf30fb78d54
++ ## Bu yolla neyin denetlenebileceği ve neyin denetlenemeyeceği
+
+@ 0 3 0 12ef372b18b956a0095042ab71e587ea
++ Teknik, geçerliliğin *değerin* bir özelliği olduğu, yalnızca değerden karar verilebildiği yerlerde
++ uygulanır. Bir URL'nin sözdizimi, bir tarihin var olması, bir medya türünün kayıtlı olması, bir düzenli
++ ifadenin dengeli olması, bir şemanın biçimi: hepsi karar verilebilir, hepsi denetlenir.
+
+@ 0 5 0 1e7304ed291048970a0af9879189cfa0
++ Geçerliliğin dünyaya bağlı olduğu yerlerde uygulanmaz. `example.com` adresinin çözümlenip çözümlenmediği,
++ bir dosyanın var olup olmadığı, bir bağlantı noktasının boş olup olmadığı, bir sertifikanın hâlâ geçerli olup olmadığı:
++ hiçbiri kod derlenirken bilinemez ve aksini iddia eden bir tür yalan söylüyor olurdu.
++ Bunlar kullanım noktasında türlü hatalar olur; işi bu kez [eksiksiz
++ geçişler](total-transitions.md) yapar.
+
+@ 0 3 0 07e15608a1ea73aa16a0eb4b49fee918
++ İkisi arasındaki çizgiyi özenle çizmeye değer, çünkü fazla iddiada bulunma eğilimi vardır.
++ Bir `Hostname` sözdizimsel geçerliliği vaat eder, fazlasını değil; belgeler de okuyucunun
++ iyi türlenmiş bir ana bilgisayar adının erişilebilir olduğu sonucunu çıkarmasına izin vermek yerine bunu açıkça söyler.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Maliyeti
+
+@ 0 3 0 10c64cbaf3bea6db08a3bf43cf1cce5d
++ **Derleme zamanı.** Her sabit değer derleyici tarafından ayrıştırılır ve bunlarla dolu bir dosya
++ ölçülebilir biçimde daha yavaş derlenir. Makro genişletme, Soundness'ın kendi derleme
++ sürelerine en büyük katkıyı yapan tek etkendir.
+
+@ 0 5 0 14e4d8fa704a752b096eefc5f044ae31
++ **Hata iletileri makronun sorumluluğundadır.** Başarısız bir sabit değerden kaynaklanan bir derleme hatası,
++ ancak interpolatörün ürettiği ileti kadar iyidir. Tüm ifadenin altını çizmek yerine sorunlu
++ karaktere bir şapka işareti koymak, interpolatöre verilen kaynak konumlarıyla bilinçli
++ bir çalışma gerektirir ve bunu esirgeyen bir interpolatör, bir çalışma zamanı ayrıştırıcısının
++ vereceğinden daha kötü tanılar üretir.
+
+@ 0 5 0 0ea35d68ceb20fa1065d2c9acf34fb34
++ **Sabit değerler sabit değer olmak zorundadır.** Derleme zamanında parçalardan birleştirilen bir URL,
++ parçaların kendileri sabit değer olmadıkça interpolatörün denetiminden yararlanamaz. Çalışma zamanı yolu
++ her zaman vardır, ama güvence daha zayıftır ve kodun biçimi farklıdır; bu da
++ zaman zaman bir tasarımı, aksi hâlde hesaplanacak bir şeyi sabit değer olarak tutmaya
++ iter.
+
+@ 0 2 0 08deaea14db629dc0fffffd511663b39
++ Bunun hizmet ettiği kural için [imkânsız durumlar](impossible-states.md) belgesine,
++ böyle bir sabit değerin nasıl oluşturulduğu için [interpolasyon](../en/modules/interpolation.md) belgesine bakınız.

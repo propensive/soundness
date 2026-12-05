@@ -1,0 +1,1744 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1866150ecbc5dda91e755367aeb0d04c
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1cd8dc1c0400040d07ec64e45739db0b
++ info   değer olarak TrueType ve OpenType fontları; metin dizmek için türlendirilmiş yazı tipleri, yüzler ve tedarikler
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 2 0 14bfe67a88d84b3400f8977d0802f9c7
++     _Phoenicia_ font dosyalarını okur ve bir belgenin bir fontu adlandırma ve kullanma biçimini türlerle ifade eder.
++     Ortada buluşan iki katmanı vardır.
+
+@ 0 9 0 1742c8e63e946a03011664ee56254400
++     Alt katman **font dosyasıdır**. Bir `Sfnt`, TrueType ve OpenType'ın paylaştığı tablo kabıdır ve
++     herhangi bir bayt kaynağından okunur; `Truetype` anahatları ikinci dereceden (`glyf` ve `loca`)
++     olan, `Opentype` ise anahatları PostScript (`CFF `) olan bir fonttur;
++     `Sfnt(data)` bunları mevcut tablolara bakarak ayırt eder. Tablolar tembel olarak, her biri
++     bir değer olarak ayrıştırılır: `cmap` bir karakteri `Glyph`'ine eşler, `hmtx` ilerleme genişliğini ve yan
++     boşluğu verir, `head` em başına birim sayısını ve sınırlayıcı kutuyu, `name` aile ve PostScript
++     adlarını, `OS/2` ağırlığı, genişliği ve gömme haklarını, `fvar` değişken bir fontun eksenlerini,
++     `GSUB`/`GPOS` ise uyguladığı yerleşim özelliklerini verir. `Sfnt#width` bir metni em cinsinden ölçer;
++     `Truetype#subset` ise yalnızca bir metnin ihtiyaç duyduğu gliflerden oluşan yeni bir font oluşturur.
+
+@ 0 9 0 1970f43a040cecbd022bec103d031176
++     Üst katman **tipografik istektir**. Bir `Typeface`, adıyla belirtilen bir ailedir ve bu ad
++     aynı zamanda türüdür (`Typeface["Inter"]` bir `Typeface of "Inter"`'dır); bir `Face` onun nasıl
++     dizileceğini söyler — bir `Weight`, bir `Slant`, bir `Stretch`, diğer `Variation` eksenlerindeki konumlar
++     ve etkinleştirilecek ya da devre dışı bırakılacak `Face.Feature`'lar — ve fontun nereden geldiği hakkında hiçbir şey söylemez.
++     Bir `Typesettable` tedariki, bir `Medium`'un (web, baskı ya da bir işleyicinin tanımladığı herhangi bir ortam)
++     yazı tipini nasıl edindiğini ve ardından hangi yüzleri dizebileceğini bir `Coverage` olarak belirtir. Bir `Font`,
++     bir yüzü, bir ortamda o yüzün yazı tipi için kapsamda bulunan tedarikle eşleştirir ve bir işleyicinin
++     fontu kabul ettiği tek biçimdir; böylece bir belge taşımadığı bir yazı tipini adlandıramaz,
++     bir tedarikten dizemeyeceği bir yüzü de isteyemez.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 14aa36c394dcafe60d01e835074ba4f2
+
+% 0 1 0 10891421cbed82481ae8fac7a21e8b9e
+
+% 1 1 0 1e2995190281206e1fe9d76dbddc58fd
+
+% 2 1 0 04c585ec192223b016fd40b1dd3724e2
+
+% 0 1 0 0d350c7e5e66a51f113866595e1f5456
+
+% 0 1 0 16f500912f13cb8f08eeb14977aa4460
+
+% 0 1 0 0c402fde44414bad06248bef18d0d589
+
+% 0 1 0 13ab6dde57221b8e0ddfd7a0c7b91d14
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 8 0 12ae2323372107d50640764eeefc1216
++     İstek iki kez denetlenir. Her zaman çalışma zamanında, font oluşturulurken: tedarikte
++     bulunmayan bir ağırlık, sahip olmadığı bir italik, tablolarının uygulamadığı bir özellik ya da
++     fontun aralığı dışındaki bir eksen değeri, yazı tipini ve sorunu adlandıran bir `Font.Error` bildirir.
++     Ayrıca tedarik bir sınıf yolu dosyasından oluşturulmuşsa (`Typesettable.embedded
++     (cp"/fonts/Inter.ttf")`; yolu tedarikin `Locus`'u olur) ve yüzün isteği
++     türünde kayıtlıysa (`inter.bold.italic`'in `Weights = 700` ve `Slanting =
++     "italic"` üyeleri vardır), derleyici dosyayı okur ve kod derlenirken eşleştirmeyi
++     aynı iletiyle reddeder.
+
+@ 0 7 0 03b29709a6290b771a7b1635b1608754
++     Kütüphane tek bir kaynak kümesinden, `phoenicia.core`'dan oluşur; JVM, Scala.js ve
++     Scala Native için derlenir ve platforma özgü hiçbir şeye bağımlı değildir; `Sfnt(source)`
++     `Streamable by Data` olan her şeyden okur. Ortamlar ve tedarikleri işleyicilerle birlikte bulunur: cataclysm'in
++     `Web`'i CSS genel ailelerini ve `Web.linked`, `Web.imported` ve `Web.local`
++     fabrikalarını, facsimile'in `Print`'i ise PDF'in standart on dört fontunu barındırır. Bu given'lar
++     ortamın companion nesnesinde durduğundan içe aktarma gerektirmez. Bir projenin kendi tedarikleri,
++     projenin bildirdiği ve adıyla içe aktardığı given'lardır, çünkü `import pkg.*` given'ları içe aktarmaz.
+
+@ 0 1 0 0c179482d8194a6c09efd6d124e0684e
++     Her şey `soundness` şemsiye modülüne dışa aktarılır: `Coverage`, `Face`, `Font`, `Glyph`,
+
+% 0 1 0 0f0656b700a2d25a0f4370e5e9b02a5f
+
+@ 0 1 0 12c18a300624311518eec14cb5b2e39f
++     `Variation` ve `Weight`.
+
+% 0 1 0 109fa47ff5f3bd6d0571fce426a43e07
+
+% 0 1 0 0f0b1d6064528d4c10db460412c24385
+
+% 0 1 0 15104d77b892450111a9fd20a13773cc
+
+% 0 1 0 0b3ddc8123ae0d7208516ef15515dab8
+
+% 0 1 0 17e121497a8530891227fd00ebb19157
+
+% 0 1 0 0e23135c50c6b3041b84a24f166220ba
+
+% 0 1 0 028d54a33b69a0541369b63c2b9a0532
+
+@ 0 1 0 0001bfb9f303302f0c82f773be6bf1c9
++ entry .Sfnt   değer olarak bir font dosyası: TrueType ve OpenType'ın paylaştığı sfnt tablo kabı
+
+% 1 1 0 078ca577aad2f05307ec65aa94722b04
+
+@ 0 6 0 11e925aa775bb68a14d1d7b26a7e6ee5
++       Bir `Sfnt`, `#data`'sı olarak tutulan ve tablo tablo tembel olarak okunan bir font dosyasıdır. Ad
++       biçimin kendisinden gelir: _sfnt_, kaptır — bir başlık, etiketli tabloların dizini
++       ve tablolar — TrueType ve OpenType ikisi de bunu kullanır; yalnızca anahatları saklama
++       biçimleri farklıdır. İkisinin paylaştığı her şey burada tanımlanır: karakter eşlemi, yatay
++       ölçüler, başlık, adlandırma tablosu, OS/2 ölçüleri, PostScript üst verisi,
++       değişken bir fontun eksenleri ve yerleşim özellikleri.
+
+@ 0 4 0 116690128ed80f251b3d5f1099aaf80f
++       `Sfnt(source)`, `Streamable by Data` olan her şeyden — bir galilei yolu, bir
++       sınıf yolu kaynağı, bir URL — font okur; `Sfnt(data)` ise elde bulunan baytları sarar. Her ikisi de
++       dizinde bir `CFF ` tablosu varsa bir `Opentype`, yoksa bir `Truetype` döndürür; böylece bir eşleme
++       yalnızca TrueType'a özgü işlemleri uygulanabildikleri yerde kullanabilir:
+
+% 2 1 0 0458cfbdd150f22b1eeaa197f93ea748
+
+% 3 1 0 0b015a9bc7599c141f3e57e33903e4de
+
+% 4 1 0 01e824b796eff2cb0d05fce3b09fc212
+
+% 0 1 0 01d582a488c5c4e40e69712408c1d2b1
+
+% 0 1 0 02c7ff65c19d25490413248f952c3c41
+
+% 0 1 0 0c02291d1d8f9ce9044d9909f8d08ccf
+
+% 0 1 0 0b1f30df551bfc2414ad1a957135dfc5
+
+% 1 1 0 14b781944cb7957905c51c4b02739cc6
+
+@ 0 9 0 18fb08e1af16ad3516a3336e3df6fa73
++       Oluşturma totaldir: baytları sarmak asla başarısız olmaz ve okunamayan bir dizin bir
++       `Truetype` oluşturur. Her tablo ilk istendiğinde ayrıştırılır; bu yüzden font olmayan ya da
++       bir işlemin ihtiyaç duyduğu tabloyu içermeyen bir dosya, o okumada `Font.Error` bildirir:
++       tabloyu adlandıran `Font.Error.Reason.MissingTable`, denetim sabiti yanlış olan bir `head` tablosu için
++       `MagicNumber`, kütüphanenin okumadığı bir `cmap` alt tablo biçimi için `UnknownFormat`
++       ve kullanılabilir karakter eşlemi olmayan bir font için `MissingEncoding`. `#head`,
++       `#cmap`, `#hhea`, `#hmtx`, `#maxp`, `#post`, `#os2` ve `#name` erişimcilerinin hepsi bir
++       `Tactic[Font.Error]` alır; `#fontName`, `#familyName`, `#fvar` ve `#features` ise hatayı
++       yutar ve `Unset` ya da `Nil` döndürür.
+
+@ 0 4 0 013338be52c1b7bb1e6138e37bd4648d
++       Tipografi kodunun en sık sorduğu sorular doğrudan yanıtlanır: `#glyph` bir karakteri
++       tercih edilen karakter eşlemi üzerinden çözümler, `#advanceWidth` ve `#leftSideBearing`
++       bir karakterin ölçülerini tasarım birimleriyle verir, `#width` ise bir metni em cinsinden ölçer; bu,
++       bir punto boyutuyla çarpıldığında fiziksel bir genişlik veren türlendirilmiş bir niceliktir.
+
+% 2 1 0 13e7f947d5185997005d214326523a8d
+
+% 3 1 0 11778af9a091cadf1f1d4173eaa3cc04
+
+% 4 1 0 08eb928478cb23820b277272794d517f
+
+% 0 1 0 1a335216f558fc410addc81ce8e31847
+
+% 0 1 0 0f591fdb6abba76918920f53298cd19b
+
+% 1 1 0 0f313be179f64f2b0b87f8e4e15ad751
+
+@ 0 4 0 139f3bbe5d90c86a18835bce616f7318
++       Bir fontun tablolarına `#tables` üzerinden ulaşılır; bu, `Sfnt.Table.Tag`'den tablonun
++       `TableOffset`'ine bir `Map`'tir; kütüphanenin adlandırmadığı etiketler bundan çıkarılır. `Sfnt.assemble` bunun
++       tersidir: bir tablo kümesini bir font dosyası olarak serileştirir; `Truetype#subset` sonucunu
++       bu şekilde yazar.
+
+% 1 1 0 184de4136bd9bd84034cea2723fbfe38
+
+% 1 1 0 1eadeb55b32c6dbf0417cfc30bec68ab
+
+% 1 1 0 0f766614488e070f0f031dc9a8c8fbd2
+
+% 0 1 0 08f5437fa29f893b030c74eca9fc87ff
+
+@ 0 12 0 10abf26dbd0083821c5419bfd0fd53e8
++   entry .apply   baytlardan ya da herhangi bir akışlanabilir kaynaktan bir fontu `Truetype` veya `Opentype` olarak okur
++       `Sfnt(data)` bir `Data` değerini sarar; `Sfnt(source)` herhangi bir `Streamable by Data over
++       Credit` kaynağını tümüyle okur ve sonucu sarar. Her ikisi de tablo dizininde bir `CFF `
++       tablosu — PostScript anahatları — arar; varsa bir `Opentype`, yoksa bir
++       `Truetype` döndürür. Bu yoklama `safely` ile sarılmıştır; bu yüzden dizini okunamayan baytlar
++       başarısız olmak yerine bir `Truetype` olur: oluşturma her zaman totaldir ve hata,
++       bir tablo ilk okunduğunda bir `Font.Error` olarak ortaya çıkar.
++   entry .PlatformId   bir `cmap` ya da `name` kaydının platformu: Unicode, Macintosh, Windows veya özel
++       Sıra numaraları 0'dan 3'e OpenType platform tanımlayıcıları olan bir enum. Kütüphane
++       platform tanımlayıcılarını `CmapTable.GlyphEncoding` ve `NameTable.Record` içinde düz `Int`'ler olarak okur
++       ve Windows ile Unicode kayıtlarını Macintosh kayıtlarının üstünde sıralar; enum bu değerleri adlandırır.
++   entry .EncodingId   bir `cmap` kaydının Unicode kodlama tanımlayıcıları
+
+% 0 1 0 0424093687eb03b9018d7357c7550f4e
+
+@ 0 4 0 1dad303b077e6fd1112ca4c4bd7c5559
++       `UnicodeVariation` ve `UnicodeFull`; sıra numaraları Unicode platformunun 0'dan 6'ya kodlama
++       tanımlayıcılarıdır. `CmapTable#best` tam Unicode kodlamalarını (4 ve 6)
++       yalnızca BMP'yi kapsayanlara tercih eder.
++   entry .NameId   adlandırma tablosundaki dizelerin tanımlayıcıları; her durumun sıra numarası ad kimliğidir
+
+% 0 1 0 0dc32adae6b460cb08307d7c898f1e03
+
+% 0 1 0 1cf697a6ba7e482c0c7406a608e22745
+
+% 0 1 0 0192013f590df4d60a7bb3122becb9b4
+
+% 0 1 0 1737ea417bf499681eeb6b6802b70a11
+
+@ 0 3 0 1bd1296a9fa0004407ab53638fd7100f
++       `WwsFamily`, `WwsSubfamily`, `LightBackgroundPalette`, `DarkBackgroundPalette` ve
++       `VariationsPostScriptNamePrefix`; OpenType `name` tablosundaki 0'dan 25'e kimliklerin
++       sırasıyla. `NameTable#apply` bunlardan birini alır ve onun için en iyi kaydı verir.
+
+% 2 1 0 0de3995b31de4a100ca7cd2d234cfafc
+
+% 3 1 0 13d2c235fd4698d50e0194aec7f96766
+
+% 4 1 0 14f4c9f3f21e2804123d1ae31deb93f7
+
+% 0 1 0 157aa9d18c6cf6e60b0a1a0e831174ee
+
+% 1 1 0 14389f33fc5b3ef7099c7a757357e55c
+
+@ 0 1 0 0646bfdbf9cdc8c11f65cf95da95f936
++   entry .Table   bir fontun taşıyabileceği tabloların etiketleri, `Ttf` (TrueType) ve `Otf` (OpenType) enum'ları olarak
+
+% 1 1 0 1c5fa3dac41df3d4111caa166a9ed6b4
+
+@ 0 12 0 1328713b5ea681db15f3c00cda3bcd5a
++         Bir tablonun dört karakterlik etiketi onu dizinde tanımlar. Etiketler
++         TrueType kümesine (`Sfnt.Table.Ttf`: `cmap`, `head`, `hhea`, `hmtx`, `maxp`, `name`,
++         `post`, `glyf`, `loca`, `fvar`, …) ve OpenType kümesine (`Sfnt.Table.Otf`: `CFF `,
++         `OS/2`, `GSUB`, `GPOS`, `GDEF`, `STAT`, …) ayrılır; ikisi de `Sfnt.Table.Tag`'dir ve
++         `Sfnt#tables`'ın anahtarlarıdır. Her companion nesnesi etiketin metninden bir çıkarıcıdır; böylece bir
++         dizin girdisi `Sfnt.Table.Otf(tag)` ve `Sfnt.Table.Ttf
++         (tag)` ile eşlenerek sınıflandırılır; ikisinin de adlandırmadığı bir etiket tablo eşleminden çıkarılır.
++     entry .Tag   `Ttf` ve `Otf` etiketlerinin ortak türü
++       entry #text   etiketin dosyada yazıldığı biçim: `cmap`, `OS/2`, `CFF `, `cvt `
++           `CFF ` ve `cvt `'deki sondaki boşluk dahil dört karakter. Bir TrueType etiketi
++           küçük harfli, bir OpenType etiketi büyük harflidir; `OS/2` ve `CFF ` istisnadır.
++     entry .Ttf   TrueType tabloları: `avar`, `cmap`, `cvar`, `cvt `, `fpgm`, `fvar`, `gasp`, `glyf`, …
+
+% 1 1 0 01fcbbf4cd79c79702882760a3ed10fb
+
+% 0 1 0 04084330bd08b5d40f42d2128de3368d
+
+% 0 1 0 1fbe3118b9e8caf21a285c2dfac26705
+
+@ 0 4 0 03d800ebc3d2610c0daf51eee66b8520
++           ve `Vmtx`. Companion nesnesi bir durumu metninden çıkarır (`Sfnt.Table.Ttf(t"cmap")`);
++           `cvt ` sondaki boşluğuyla yazılır.
++       entry .extract   dört karakterlik bir metnin `Ttf` etiketi ya da `Unset`
++     entry .Otf   OpenType tabloları: `BASE`, `CFF `, `CFF2`, `COLR`, `GDEF`, `GPOS`, `GSUB`, `OS/2`, …
+
+% 1 1 0 1cafae1a72627da906a3b22aad2f218d
+
+% 0 1 0 195bd23271ac3356126d6c8e790c19ca
+
+% 0 1 0 17239c2bce2f2a1113cf2b06ad35568d
+
+@ 0 13 0 094de8236bd3ab9b07f6cf83111a74c2
++           `Stat`, `Svg`, `Vdmx`, `Vorg` ve `Vvar`. Companion nesnesi bir durumu metninden çıkarır
++           (`Sfnt.Table.Otf(t"OS/2")`); `OS/2` ve `CFF ` dosyada yazıldıkları gibi yazılır.
++       entry .extract   dört karakterlik bir metnin `Otf` etiketi ya da `Unset`
++   entry .assemble   etiketli tabloları sağlama toplamlarıyla eksiksiz bir sfnt dosyası olarak serileştirir
++       `Sfnt.assemble(version, tables)` dört baytlık sürümü (bir fontun ilk dört baytı:
++       TrueType için `0x00010000`) ve `(tag, bytes)` çiftlerinden oluşan bir liste alır; başlığı,
++       biçimin gerektirdiği arama alanlarıyla etikete göre sıralanmış bir dizini ve
++       dört bayta hizalanmış, sıfırla doldurulmuş tabloları yazar. Her dizin girdisi tablosunun
++       sağlama toplamını taşır; aralarında bir `head` tablosu varsa, onun sağlama toplamı düzeltmesi
++       tüm dosyanın toplamı biçimin sabitine eşit olacak şekilde ayarlanır. `head` tablosu
++       düzeltmesi sıfırlanmış olarak verilmelidir. `Truetype#subset` sonucunu bu şekilde oluşturur.
++   entry #data   font dosyasının baytları
++   entry #TableOffset   bir dizin girdisi: bir tablonun etiketi, sağlama toplamı, ofseti ve uzunluğu
+
+% 1 1 0 107201dc06eb1e6f1edcf48d2e5a7e6d
+
+@ 0 20 0 1a4b769cdd4b1bf016f8c4a94b36a283
++         `#tables`'ın değerleri. Ofset ve uzunluk tabloyu `#data` içinde konumlandırır;
++         sağlama toplamı dosyanınkidir; kütüphane bunu kaydeder ama doğrulamaz.
++     entry #id   tablonun `Sfnt.Table.Tag`'i
++     entry #checksum   dizinin kaydettiği sağlama toplamı, bir `B32` olarak
++     entry #offset   tablonun dosya başından itibaren ofseti
++     entry #length   tablonun bayt cinsinden uzunluğu
++   entry #numTables   dizinin bildirdiği tablo sayısı
++   entry #searchRange   dizinin `searchRange` alanı: sayıyı aşmayan en büyük ikinin kuvveti çarpı 16
++   entry #entrySelector   dizinin `entrySelector` alanı: `searchRange` bölü 16'nın logaritması
++   entry #rangeShift   dizinin `rangeShift` alanı: sayı çarpı 16, eksi `searchRange`
++   entry #tables   kütüphanenin adlandırdığı her tablo, etiketine göre, ofseti ve uzunluğuyla
++       Dizinden okunan bir `Map[Sfnt.Table.Tag, TableOffset]`. Ne bir `Ttf` ne de bir `Otf` durumu
++       olan etiketler çıkarılır; bu yüzden bir fontun özel tabloları temsil edilmez.
++       Eşlemi okumak totaldir; bozuk bir dizin onu boş bırakır ve her tablo erişimcisi
++       bu durumda `MissingTable` ile `Font.Error` bildirir.
++   entry #glyph   fontun tercih edilen karakter eşlemi üzerinden bir karakterin glifi
++       `cmap.glyph(char)`: glif `Glyph[this.type]`'dır, yani bu fonta türlendirilmiştir; bu yüzden bir fontun
++       glifi başka bir fontla kullanılamaz. Fontun eşlemediği bir karakter hata yerine 0 numaralı glifi,
++       yani eksik glifi verir. Fontun kullanılabilir bir `cmap` alt tablosu yoksa `MissingEncoding` ile,
++       hiç `cmap`'i yoksa `MissingTable` ile `Font.Error` bildirir.
+
+% 2 1 0 01589e61a9a43eec1b77923bdba4c157
+
+% 3 1 0 1111d550203a46b20ab7a8e3b96581f0
+
+% 4 1 0 1a8292b8723b295f14f4af7248ee7121
+
+% 0 1 0 12322af46b5987e801e328e66d6e8761
+
+% 1 1 0 0f31409e14edba8d1979ce961e592b60
+
+@ 0 9 0 105b0c978c0885e118f08a40d070d393
++   entry #advanceWidth   bir karakterin fontun tasarım birimleriyle ilerleme genişliği
++       Karakterin glifinin `hmtx`'teki yatay ilerlemesi; em başına `head.unitsPerEm` birim
++       cinsinden. Tablonun ölçü sayısının ötesindeki bir glif, biçimin tek aralıklı kuyruk için
++       öngördüğü gibi son ilerlemeyi yineler. `cmap`, `hhea` ya da `hmtx` eksikse `Font.Error`
++       bildirir.
++   entry #width   bir metnin bu fonttaki genişliği, em cinsinden bir nicelik olarak
++       Karakterlerin ilerleme genişliklerinin toplamının em başına birim sayısına bölümü;
++       bir `Quantity[Ems[1]]` olarak. Em genişliği türlendirilmiş bir niceliktir; bu yüzden piksel
++       ya da punto ölçüsüyle karıştırılamaz; onu bir font boyutuyla ölçeklemek açık bir aritmetik işlemdir.
+
+% 2 1 0 1b8562d593ca5ac817abd5e390e20023
+
+% 3 1 0 18bb21b93b6fcb741ac84c181afdbede
+
+% 4 1 0 0c43af336724a6f71b688c0b2a045484
+
+% 0 1 0 080d990923bb95ff1e2cdabed7295ca8
+
+% 1 1 0 0b954aa3d20c99cf128da7a0a2d4456d
+
+@ 0 35 0 13de57935fd2f2e20c85dd3a665fe9f0
++   entry #leftSideBearing   bir karakterin fontun tasarım birimleriyle sol yan boşluğu
++       Karakterin glifinin `hmtx`'teki yan boşluğu; ölçü sayısının ötesindeki glifler için
++       kendi dizisinde devam eder. Gerekli bir tablo eksikse `Font.Error` bildirir.
++   entry #head   `head` tablosu: em başına birim, sınırlayıcı kutu, oluşturma tarihleri ve `loca` biçimi
++       Bir `HeadTable` olarak açılır; yoksa `MissingTable` ile, tablonun denetim sabiti biçimin
++       `0x5f0f3cf5` değeri değilse `MagicNumber` ile `Font.Error` bildirir.
++   entry #cmap   `cmap` tablosu: karakterden glife eşlemeler
++       Bir `CmapTable` olarak; `best` alt tablosu Unicode tercihine göre seçilir, `glyph`'i ise
++       bir karakteri çözümler. Yoksa `MissingTable` ile `Font.Error` bildirir.
++   entry #hhea   `hhea` tablosu: yükseliş, iniş, satır aralığı ve ölçü sayısı
++       Bir `HheaTable` olarak açılır; yoksa `MissingTable` ile `Font.Error` bildirir.
++   entry #hmtx   `hmtx` tablosu: gliflere göre ilerleme genişlikleri ve sol yan boşluklar
++       `hhea.numberOfHMetrics` ile boyutlandırılmış bir `HmtxTable` olarak; tablolardan biri yoksa
++       `Font.Error` bildirir.
++   entry #maxp   `maxp` tablosu: glif sayısı
++       Bir `MaxpTable` olarak; yoksa `MissingTable` ile `Font.Error` bildirir.
++   entry #post   `post` tablosu: italik açısı, alt çizgi ölçüleri ve fontun tek aralıklı olup olmadığı
++       Bir `PostTable` olarak; yoksa `MissingTable` ile `Font.Error` bildirir.
++   entry #os2   `OS/2` tablosu: ağırlık ve genişlik sınıfları, tipografik ölçüler, gömme hakları
++       Bir `Os2Table` olarak; yoksa `MissingTable` ile `Font.Error` bildirir.
++   entry #name   `name` tablosu: fontun `Sfnt.NameId`'ye göre yerelleştirilmiş adları
++       Bir `NameTable` olarak; yoksa `MissingTable` ile `Font.Error` bildirir.
++   entry #fontName   fontun PostScript adı ya da `Unset`
++       `name(Sfnt.NameId.PostScriptName)`; her `Font.Error` yutulur: PDF ve PostScript belgelerinin
++       bir fonta başvurduğu ad. Bunu kaydetmeyen ya da `name` tablosu olmayan bir font için
++       `Unset`.
++   entry #familyName   fontun aile adı ya da `Unset`
++       `name(Sfnt.NameId.Family)`; her `Font.Error` yutulur.
++   entry #fvar   değişken bir fontun `fvar` tablosu ya da statik bir font için `Unset`
++       Değişken bir fontun anahatlarının boyunca hareket ettiği eksenler, her biri aralığıyla. Tablo mevcutsa
++       `Coverage.of` ağırlık ve genişlik aralıklarını buradan okur.
++   entry #features   fontun uyguladığı yerleşim özellikleri, etikete göre, `GSUB` ve `GPOS`'tan
++       İki yerleşim tablosunun özellik listeleri, yinelenenleri ayıklanmış `Face.Feature`'lar olarak. İki
++       tablodan hiçbiri olmayan bir font hiçbir özellik uygulamaz. `Coverage.of` bunları kaydeder; bu yüzden fontta
++       bulunmayan bir özelliği etkinleştiren bir yüz reddedilir.
+
+% 2 1 0 193d7615390939c91c14cf3b7557fde9
+
+% 3 1 0 0dd9d82342add75d0a21f3be962c06f7
+
+% 0 1 0 023e88caee675ae30c25145143d93c9a
+
+% 1 1 0 1d390aee43c25ddb1d7c5e94c8854bdc
+
+@ 0 1 0 195baa6fd3d260a41f10e2833dcc78e7
++   entry #FvarTable   değişken bir fontun font varyasyonları tablosu
+
+% 1 1 0 193c9eb7e84c685a06375c7310a770d7
+
+@ 0 13 0 1cec7e728098abc10359e7f5cc9beff4
++         Değişken bir fontun eksenleri — `wght`, `wdth`, `ital`, `slnt`, `opsz` ya da fontun kendine ait
++         olanlar — her biri kabul ettiği en küçük, varsayılan ve en büyük değerlerle, `Axis` kayıtları olarak.
++         `Sfnt#fvar` üzerinden erişilir.
++     entry #axisCount   eksen sayısı
++     entry #axisSize   her eksen kaydının bayt cinsinden boyutu
++     entry #axes   eksenler, her biri etiketi, aralığı ve ad kimliğiyle
++     entry #Axis   tek bir eksen: dört karakterlik etiketi, en küçük, varsayılan ve en büyük değeri ve `name` kimliği
++       entry #tag   `wght` gibi eksen etiketi
++       entry #minimum   eksenin kabul ettiği en küçük değer
++       entry #default   eksenin varsayılan değeri
++       entry #maximum   eksenin kabul ettiği en büyük değer
++       entry #nameId   eksenin görünen adının `name` tablosundaki kimliği
++   entry #HeadTable   font başlığı: sürümler, denetim sabitleri, em başına birim, sınırlayıcı kutu, bayraklar
+
+% 1 1 0 058934154e9eb90e16d06afbd0c00de6
+
+@ 0 5 0 0f9bc475c4f5e1900f083d2b341898a6
++         `head` tablosu, biçimin kendi sabit genişlikli türleriyle (`U16`,
++         `S16`, `B16`, `B32`, `S64`) alan alan açılır; böylece her alan biçimin tanımladığı tamsayı ya da
++         bit örüntüsü olarak okunur. `unitsPerEm` tasarım birimlerini em'lere bağlayan ölçektir; `xMin`,
++         `yMin`, `xMax` ve `yMax` tüm gliflerin sınırlayıcı kutusudur; `indexToLocFormat`
++         `loca`'nın kısa mı uzun mu ofsetler kullandığını söyler.
+
+% 2 1 0 19ef62565b2fbbd91c8080ba024d0dda
+
+% 3 1 0 0680a632c9ae5d021dcf479880fd454e
+
+% 4 1 0 00113718cebb877a0e98c5151b7e892a
+
+% 0 1 0 128237ade6865a061c6406d0ecfac66b
+
+% 0 1 0 0d4ac6149dae80b7144afc32d0ad1439
+
+% 1 1 0 143d68e7cb1492be1b527236566bed52
+
+@ 0 20 0 067b8f3359954acc1fbc2d2cdfac26e8
++     entry #majorVersion   tablonun ana sürümü, 1
++     entry #minorVersion   tablonun alt sürümü, 0
++     entry #fontRevisionHigh   fontun revizyon numarasının tamsayı kısmı
++     entry #fontRevisionLow   fontun revizyon numarasının kesirli kısmı
++     entry #checksumAdjustment   tüm dosyanın toplamını biçimin sabitine eşitleyen değer
++     entry #magicNumber   denetim sabiti `0x5f0f3cf5`; farklıysa `Sfnt#head` `MagicNumber` bildirir
++     entry #flags   başlığın bayrak bitleri
++     entry #unitsPerEm   bir em'deki tasarım birimi sayısı; em genişliklerini vermek için ilerlemeler buna bölünür
++     entry #created   oluşturma tarihi, 1904'ten bu yana saniye cinsinden
++     entry #modified   değiştirilme tarihi, 1904'ten bu yana saniye cinsinden
++     entry #xMin   tüm gliflerin sınırlayıcı kutusunun sol kenarı
++     entry #yMin   tüm gliflerin sınırlayıcı kutusunun alt kenarı
++     entry #xMax   tüm gliflerin sınırlayıcı kutusunun sağ kenarı
++     entry #yMax   tüm gliflerin sınırlayıcı kutusunun üst kenarı
++     entry #macStyle   Macintosh stil bitleri: kalın, italik, altı çizili, …
++     entry #lowestRecPpem   em başına piksel cinsinden okunabilir en küçük boyut
++     entry #fontDirectionHint   kullanımdan kaldırılmış yön ipucu
++     entry #indexToLocFormat   kısa `loca` ofsetleri (yarıya bölünmüş, 16 bit) için 0, uzun olanlar (32 bit) için 1
++     entry #glyphDataFormat   glif verisi biçimi, 0
++   entry #HheaTable   yatay başlık: yükseliş, iniş, satır aralığı, imleç eğimi ve ölçü sayısı
+
+% 1 1 0 0812011019a2943e0fc02883d7f1f15f
+
+@ 0 22 0 15978ae2ea5331de124a4f86fe5cb256
++         `hhea` tablosu, alan alan açılmış hâlde. `ascender`, `descender` ve `lineGap`
++         bir satır yerleşiminin ihtiyaç duyduğu dikey ölçülerdir, tasarım birimleriyle; `numberOfHMetrics`, `hmtx`'in
++         tek aralıklı kuyruğundan önce kaç tam (ilerleme, yan boşluk) çifti tuttuğudur.
++     entry #majorVersion   tablonun ana sürümü
++     entry #minorVersion   tablonun alt sürümü
++     entry #ascender   tipografik yükseliş, tasarım birimleriyle
++     entry #descender   tipografik iniş, tasarım birimleriyle; taban çizgisinin altında negatif
++     entry #lineGap   tipografik satır aralığı
++     entry #advanceWidthMax   `hmtx`'teki en büyük ilerleme genişliği
++     entry #minLeftSideBearing   en küçük sol yan boşluk
++     entry #minRightSideBearing   en küçük sağ yan boşluk
++     entry #xMaxExtent   herhangi bir glifin en büyük yatay uzanımı
++     entry #caretSlopeRise   imleç eğiminin dikey bileşeni; dik bir imleç için 1
++     entry #caretSlopeRun   imleç eğiminin yatay bileşeni; dik bir imleç için 0
++     entry #caretOffset   imlecin yatay ofseti
++     entry #reserved0   ayrılmış bir alan
++     entry #reserved1   ayrılmış bir alan
++     entry #reserved2   ayrılmış bir alan
++     entry #reserved4   ayrılmış bir alan
++     entry #metricDataFormat   ölçü verisi biçimi, 0
++     entry #numberOfHMetrics   `hmtx`'teki tam ölçü çiftlerinin sayısı
++   entry #HmtxTable   yatay ölçüler: glif başına bir ilerleme genişliği ve sol yan boşluk
+
+% 1 1 0 169e15ebf15bef1011b21e0c483050f3
+
+@ 0 12 0 010a1181545e1c16093a9184b8a4e237
++         `hhea`'nın bildirdiği sayıya kadar glif başına bir `HMetrics` çifti; bundan sonra son
++         ilerleme yinelenir — tek aralıklı bir kuyruk — ve yan boşluklar kendi dizilerinde
++         devam eder. `Sfnt#advanceWidth` ve `Sfnt#leftSideBearing` bir karakterin glifini burada arar.
++     entry #offset   tablonun dosya içindeki ofseti
++     entry #count   `hhea`'dan alınan tam ölçü çiftlerinin sayısı
++     entry #metrics   bir kez okunan tam ölçü çiftleri
++     entry #advanceWidth   kimliğe göre bir glifin ilerleme genişliği; kuyruk için sonuncuyu yineler
++     entry #leftSideBearing   kimliğe göre bir glifin sol yan boşluğu; çiftlerden ya da yan boşluk kuyruğundan
++     entry #HMetrics   bir glifin ilerleme genişliği ve sol yan boşluğu
++       entry #advanceWidth   yatay ilerleme, tasarım birimleriyle
++       entry #leftSideBearing   sol yan boşluk, tasarım birimleriyle
++   entry #MaxpTable   en büyük değerler profili; yalnızca glif sayısı okunur
+
+% 1 1 0 1de1a7a9f010e8211f95070062b6bf56
+
+@ 0 4 0 177eae10948580a4178b06534de28ea8
++         `maxp` tablosu. `glyphCount` `loca` tablosunu boyutlandırır ve her glif kimliğini sınırlar.
++     entry #offset   tablonun dosya içindeki ofseti
++     entry #glyphCount   fonttaki glif sayısı
++   entry #PostTable   PostScript üst verisi: italik açısı, alt çizgi konumu ve kalınlığı, sabit aralık
+
+% 1 1 0 0819608ec2d75535020ea0466c14e933
+
+@ 0 3 0 1655c1ee0592f93209aa21d44bcc7f3f
++         `post` tablosu. İtalik açısı derece cinsinden sabit noktalı bir sayıdır; sağa
++         eğim için negatiftir ve `Coverage.of`'un bir dosyanın italik olduğuna karar vermek için okuduğu
++         işaretlerden biridir.
+
+% 2 1 0 0d8007feb17c29d80633110110991d13
+
+% 3 1 0 1bb832052ec26fed1ca18ace09d9b8d0
+
+% 4 1 0 12910f6aa4bb4a0612b49f226e185336
+
+% 0 1 0 182cc677406fb3f9005bca4610f62a92
+
+% 1 1 0 0ed542def9e6811d027eeeea8067746e
+
+@ 0 6 0 02506cc09eb384340182fef0f64db8a6
++     entry #offset   tablonun dosya içindeki ofseti
++     entry #italicAngle   derece cinsinden italik açısı, dik için 0; 16.16 sabit noktalı biçimden çözülür
++     entry #underlinePosition   alt çizginin taban çizgisine göre konumu
++     entry #underlineThickness   alt çizginin kalınlığı
++     entry #monospaced   fontun sabit aralıklı olup olmadığı
++   entry #Os2Table   OS/2 ve Windows ölçüleri: ağırlık ve genişlik sınıfları, gömme hakları, tipografik ölçüler
+
+% 1 1 0 0a9dfe56abbc4d430b4744ccb143107f
+
+@ 0 6 0 0af574572a7fa3f51b6d8c1be46edc09
++         `OS/2` tablosu, sürümünün tanımladığı ofsetlerden alan alan okunur. Ağırlık
++         sınıfı (1–1000, `Weight`'in kullandığı ölçek) ve genişlik sınıfı (1–9;
++         `Stretch.widthClass` bunları adlandırır), `Coverage.of`'un statik bir font için kaydettiği şeylerdir;
++         seçim bitleri yüzün italik olup olmadığını söyler; tipografik yükseliş, iniş ve
++         satır aralığı, Windows yükselişi ve inişi, x yüksekliği ve büyük harf yüksekliği ise bir
++         PDF font tanımlayıcısının ihtiyaç duyduğu şeylerdir. Tablonun sürümünden daha yeni alanlar `Unset`'tir.
+
+% 2 1 0 1f3c26e404c5056811b71529abc83609
+
+% 3 1 0 0b41dfb5ba5754301cf4906be14f8b2d
+
+% 4 1 0 1faaf41055f072b810686fd5f69f36dc
+
+% 0 1 0 0d9556c6db19f57c0f556392467fc482
+
+% 1 1 0 19d674a81db981d4004d720453dc7c2b
+
+@ 0 20 0 1407cbc0b9127c3113b64c62ab6e40bd
++     entry #offset   tablonun dosya içindeki ofseti
++     entry #version   tablonun sürümü; daha sonraki hangi alanların bulunduğunu belirler
++     entry #weightClass   1–1000 ölçeğinde ağırlık; `Weight(weightClass)` karşılık gelen `Weight`'tir
++     entry #widthClass   genişlik sınıfı, 1 ile 9 arası; `Stretch.widthClass` onu adlandırır
++     entry #fsType   gömme hakları bitleri
++     entry #familyClass   IBM font sınıfı ve alt sınıfı
++     entry #selection   `fsSelection` bitleri: italik, alt çizgi, negatif, anahatlı, üstü çizili, kalın, …
++     entry #typoAscender   tipografik yükseliş
++     entry #typoDescender   tipografik iniş
++     entry #typoLineGap   tipografik satır aralığı
++     entry #winAscent   Windows yükselişi: kırpma bölgesinin üstü
++     entry #winDescent   Windows inişi: kırpma bölgesinin altı
++     entry #xHeight   x yüksekliği, tablonun 2. sürümünden itibaren; öncesinde `Unset`
++     entry #capHeight   büyük harf yüksekliği, tablonun 2. sürümünden itibaren; öncesinde `Unset`
++     entry #embeddable   fontun bir belgeye gömülüp gömülemeyeceği
++         Kurulabilir gömme 0'dır ve kısıtlama bitlerinden yalnızca `0x0002` gömmeyi tamamen
++         yasaklar; bu yüzden önizleme-ve-yazdırma ve düzenlenebilir fontlar gömülebilir sayılır.
++     entry #italic   seçim bitlerinin yüzü italik ya da eğik olarak işaretleyip işaretlemediği
++         `fsSelection`'ın 0. biti italik bir yüzü, 9. biti eğik bir yüzü işaretler; ikisi de yaslanır.
++   entry #NameTable   adlandırma tablosu: aile ve PostScript adları gibi yerelleştirilmiş, platforma özgü dizeler
+
+% 1 1 0 13e7def6a423940d08436c3fb8de6172
+
+@ 0 9 0 1e995057357f21b71e5c520cfc59d7a3
++         `name` tablosunun kayıtları; her biri bir platform, kodlama ve dildeki bir ad kimliği için bir
++         dizedir. `apply` bir `Sfnt.NameId` için en iyi kaydı seçer: önce Windows ABD İngilizcesi,
++         sonra diğer Windows ve Unicode kayıtları, sonra eski Macintosh kayıtları. Windows ve Unicode
++         dizeleri UTF-16BE'den, Macintosh dizeleri ise MacRoman'dan çözülür; yedek olarak
++         ISO-8859-1 kullanılır.
++     entry #offset   tablonun dosya içindeki ofseti
++     entry #count   ad kayıtlarının sayısı
++     entry #records   platformu, kodlaması, dili, ad kimliği ve kapsamıyla her kayıt
++     entry #apply   bir ad kimliği için en iyi dize ya da font hiçbirini kaydetmiyorsa `Unset`
+
+% 1 1 0 09199ca52fc79c1f06aff5a8509d8145
+
+% 2 1 0 128d011e463d04bf0778473a555495e8
+
+% 3 1 0 118501d041d753f11774bc8293c2de4c
+
+% 0 1 0 17fe423f4b6b726e1936f006fdbeb132
+
+% 1 1 0 19ec48fa56284abc0067fe5fb53d3124
+
+@ 0 9 0 038cb873360cfb9b1701bcf053a6c547
++     entry #Record   tek bir ad kaydı: platform, kodlama, dil, ad kimliği ve dizesinin bulunduğu yer
++       entry #platformId   platform: 0 Unicode, 1 Macintosh, 3 Windows
++       entry #encodingId   platform içindeki kodlama
++       entry #languageId   dil; `0x409` Windows ABD İngilizcesidir
++       entry #nameId   `Sfnt.NameId#ordinal` ile eşlenen ad kimliği
++       entry #length   dizenin bayt cinsinden uzunluğu
++       entry #start   dizenin dosya içindeki ofseti
++       entry #decode   platformunun kodlamasıyla çözülmüş dize
++   entry #CmapTable   karakterden glife eşlemeler, çeşitli biçimlerdeki kodlama alt tabloları olarak
+
+% 1 1 0 01b72f255071c2a511efcddc775cace6
+
+@ 0 20 0 117d6773ea55655908939344d0b24f49
++         `cmap` tablosu bir ya da daha fazla `GlyphEncoding` alt tablosu tutar; her biri bir platform ve
++         kodlama içindir ve kütüphanenin okuduğu biçimlerden birindedir: 0 (bayt dizinli bir dizi),
++         4 (Temel Çok Dilli Düzlem üzerinde bölümlenmiş aralıklar), 6 (yoğun bir dizi) ve 12 (tüm
++         Unicode'u kapsayan gruplar). `best` tercih edilen alt tabloyu seçer — BMP'den önce tam Unicode,
++         Windows simge ve Macintosh'tan önce Unicode — ve `glyph` bir karakteri onun
++         üzerinden çözümler. Başka bir biçimdeki alt tablo, `format`'ı ilk okunduğunda
++         `UnknownFormat` ile `Font.Error` bildirir.
++     entry #offset   tablonun dosya içindeki ofseti
++     entry #version   tablonun sürümü
++     entry #numTables   kodlama alt tablolarının sayısı
++     entry #glyphEncodings   platformu, kodlaması ve ofsetiyle her kodlama alt tablosu
++     entry #best   tercih edilen alt tablo ya da hiç yoksa `Unset`
++         (platform, kodlama) çiftine göre sıralanır: önce Windows tam Unicode (3, 10), sonra Unicode tam
++         (0, 4) ve (0, 6), Windows BMP (3, 1), Unicode BMP (0, 3), diğer Unicode, Windows simge
++         (3, 0) ve en son Macintosh Roman (1, 0).
++     entry #glyph   en iyi alt tablo üzerinden bir karakterin glifi
++         Hiç alt tablo yoksa `MissingEncoding` ile, en iyisi kütüphanenin okumadığı bir biçimdeyse
++         `UnknownFormat` ile `Font.Error` bildirir. Eşlenmemiş bir karakter
++         0 numaralı gliftir.
++     entry #GlyphEncoding   tek bir kodlama alt tablosu: platformu, kodlaması, ofseti ve ayrıştırılmış biçimi
+
+% 1 1 0 0d8f14ce80a70db50682924a774aff90
+
+@ 0 30 0 1ab351025f728ec2004e474f1fc98f35
++           Alt tablonun `format`'ı ilk kullanımda bir kez, aramayı `glyph`'i yapan bir `Format`'a
++           ayrıştırılır; ayrıştırma bir muteks altında belleklenir, böylece eşzamanlı okumalar onu paylaşır.
++       entry #platformId   alt tablonun platformu
++       entry #encodingId   alt tablonun kodlaması
++       entry #offset   alt tablonun dosya içindeki ofseti
++       entry #formatId   alt tablonun hemen okunan biçim numarası
++       entry #format   ayrıştırılmış alt tablo; okunmayan bir biçim için `UnknownFormat` ile `Font.Error` bildirir
++       entry #Segment   bir biçim-4 bölümü: deltası ve aralık ofsetiyle bir karakter aralığı
++         entry #start   bölümün ilk karakteri
++         entry #end   bölümün son karakteri
++         entry #delta   aralık ofseti sıfır olduğunda glifini vermek için karaktere eklenir
++         entry #rangeOffset   bölüm glif kimliği dizisi üzerinden dolaylı erişim yaptığında sıfırdan farklıdır
++       entry #Format   ayrıştırılmış her alt tablonun yapabildiği: bir karakteri bu fontun bir glifine eşlemek
++         entry #glyph   bir karakterin glifi ya da eşlenmemişse 0 numaralı glif
++       entry #Format0   yalnızca ilk 256 karakter kodu için bayt dizinli bir glif kimliği dizisi
++         entry #start   dizinin ofseti
++         entry #glyph   256'nın altındaki bir karakterin glifi, aksi hâlde 0 numaralı glif
++       entry #Format4   Temel Çok Dilli Düzlem üzerinde, delta ya da dolaylı erişimle bölümlenmiş aralıklar
++         entry #idRangeOffsetsStart   dolaylı erişimlerin göreli olduğu aralık ofseti dizisinin ofseti
++         entry #segments   son karakterlerine göre sıralanmış bölümler
++         entry #glyph   bir karakterin glifi: önce bölüm bulunur, sonra delta ile ya da glif kimliği dizisi üzerinden
++       entry #Format6   bitişik bir karakter kodu aralığı için yoğun bir glif kimliği dizisi
++         entry #first   dizinin ilk karakter kodu
++         entry #count   dizideki kod sayısı
++         entry #start   glif kimliği dizisinin ofseti
++         entry #glyph   dizi içindeki bir karakterin glifi, aksi hâlde 0 numaralı glif
++       entry #Format12   tüm Unicode'u kapsayan, ikili aramayla taranan ardışık eşleme grupları
++         entry #groupCount   grup sayısı
++         entry #start   grup dizisinin ofseti
++         entry #glyph   gruplar üzerinde ikili aramayla bir karakterin glifi
+
+@ 0 1 0 0cdf83def44c05a011e576661ed7a75c
++ entry .Truetype   bir TrueType fontu: anahatları ikinci dereceden olan, `glyf` ve `loca` içinde tutan ve alt kümesi alınabilen bir sfnt
+
+% 1 1 0 0f6d0daaef38c31b1efd2708c5640e10
+
+@ 0 5 0 1f7bfbe93ca6fbe41c407a88cb99acaf
++       Bir `Truetype`, iki anahat tablosuna — her glifin verisinin nerede olduğunu gösteren dizin `loca`
++       ve verinin kendisi `glyf` — ve bunlara ihtiyaç duyan işlemlere sahip bir `Sfnt`'dir.
++       `Truetype(source)` biçimi yoklamadan herhangi bir akışlanabilir kaynaktan bir font okur;
++       olağan giriş yolu `Sfnt(source)`'tur, çünkü `CFF ` tablosu olmayan bir font için
++       bir `Truetype` döndürür.
+
+@ 0 2 0 0b3dbde7ac8f3f2f191501b4e258ddf1
++       Önemli olan işlem `#subset`'tir: bir belgeye gömülmek üzere, yalnızca bazı
++       karakterlerin ihtiyaç duyduğu anahatları içeren yeni bir font.
+
+% 2 1 0 01e34357d1b1ace312bda73e1eccb3bd
+
+% 3 1 0 082f214d778838a10b376348fbbcb81e
+
+% 4 1 0 04bf0752aa0731c81b0a8592033ab19f
+
+% 0 1 0 085ef5989bf2586711352803bcfe1585
+
+% 1 1 0 1f43393010905c2c00b0d29c9ed4bca2
+
+@ 0 7 0 13e15d547801325a1014f3b5778f991d
++       Alt küme alma özgün glif numaralandırmasını korur — kullanılmayan glifler numaralarını
++       boş anahatlarla korur — böylece karakter eşlemi, ölçüler ve glifler arasındaki her başvuru
++       yeniden yazılmadan geçerli kalır ve diğer her tablo değiştirilmeden aktarılır.
++       Bileşik glifler izlenir: korunan küme bileşim altındaki geçişli kapanıştır
++       (`#glyphClosure`); böylece aksanlı bir karakter çizildiği bileşenleri
++       korur. Sonuç, sağlama toplamları dahil eksiksiz bir dosyadır ve `head` uzun
++       `loca` ofsetlerine geçirilmiştir.
+
+% 1 1 0 0d0668d2963a5cac1d77311fe281e317
+
+% 1 1 0 03b9109a5c4a70e80bd1193965612465
+
+@ 0 17 0 13d55e93ad58c91418e67185942eebf9
++   entry .apply   herhangi bir akışlanabilir kaynaktan bir TrueType fontu okur
++       `Truetype(source)` bir `Streamable by Data over Credit` kaynağını tümüyle okur; `Truetype(data)`
++       ise baytlar üzerindeki case class yapıcısıdır. İkisi de anahat biçimini denetlemez: `Sfnt(…)`
++       denetler ve dosya OpenType olabilecekse kullanılması gereken odur.
++   entry #data   font dosyasının baytları
++   entry #loca   `loca` tablosu: her glifin `glyf` içindeki ofseti
++       `maxp.glyphCount` ile boyutlandırılır ve `head.indexToLocFormat`'ın belirttiği biçimde okunur. `loca`,
++       `maxp` ya da `head` yoksa `MissingTable` ile `Font.Error` bildirir.
++   entry #glyf   `glyf` tablosu: `loca` üzerinden dizinlenen glif anahatları
++       `glyf` ya da `loca` yoksa `MissingTable` ile `Font.Error` bildirir.
++   entry #subset   numaralandırması korunarak yalnızca bazı karakterlerin ihtiyaç duyduğu gliflerden oluşan yeni bir font
++       `subset(chars: Set[Char])` ya da `subset(text: Text)`. Korunan glifler, karakterlerin
++       eşlendiği glifler, 0 numaralı glif ve bileşik bileşenler altındaki geçişli kapanıştır. Diğer
++       her glif numarasını korur ve anahattını kaybeder; `glyf` ve `loca` yeniden oluşturulur (ikincisi
++       her zaman uzun biçimde ve `head` buna göre ayarlanarak), diğer her tablo
++       bayt bayt kopyalanır. Tüm dosya `Sfnt.assemble` ile yeniden birleştirilir, böylece
++       sağlama toplamları geçerlidir. Yeniden oluşturmanın ihtiyaç duyduğu bir tablo eksikse `Font.Error` bildirir.
+
+% 2 1 0 1491c2eb7077bb6f113ebac8c10128e5
+
+% 3 1 0 1c43205d7c84a62d0aabcf5c7ffebea0
+
+% 4 1 0 128150f0a8e57f601696e138a75cc2b1
+
+% 0 1 0 1e54c0e3d5f664e215a06352159ec437
+
+% 1 1 0 094218539787af3605ca9832dcd856d7
+
+@ 0 5 0 1e05bac3a07e98391176986ca47d9db8
++   entry #glyphClosure   bir glif kümesini çizmek için gereken glifler, bileşik bileşenler izlenerek
++       Bir glif kimliği kümesinin `GlyphRecord#components` altındaki geçişli kapanışı: bileşik bir
++       glif başka gliflerden çizilir ve bunlar da bileşik olabilir. `#subset` neyin korunacağına karar vermek
++       için bunu kullanır. `glyf` ya da `loca` eksikse `Font.Error` bildirir.
++   entry #LocaTable   glif konum dizini: her glif için verisinin `glyf` içinde nerede başladığı
+
+% 1 1 0 0be39871a176076307e815a4cf7c3890
+
+@ 0 8 0 1dad3bbcb148a6791533d1c867acfae6
++         Glif başına bir ofset ve bir fazlası; böylece bir glifin kapsamı kendi ofseti ile bir
++         sonrakinin farkıdır. Kısa biçimde ofsetler yarıya bölünmüş olarak on altı bitte saklanır;
++         uzun biçimde olduğu gibi saklanır.
++     entry #offset   tablonun dosya içindeki ofseti
++     entry #glyphCount   `maxp`'tan alınan glif sayısı
++     entry #longFormat   ofsetlerin 32 bit mi (`true`) yoksa yarıya bölünmüş 16 bit mi (`false`) olduğu
++     entry #offsets   bir kez okunan, yarıya bölünmemiş ofsetler
++   entry #GlyfTable   her birine kimliğiyle bir `GlyphRecord` olarak erişilen glif anahatları
+
+% 1 1 0 16647e7ae6ed233e183495ec885cdeda
+
+@ 0 7 0 1ae66e92beb693900dc31769f9409964
++         `glyf(id)` bir glifin verisini `loca` üzerinden bulur. Kayıt ham baytları, kontur
++         sayısını, glifin bileşik olup olmadığını ve bileşikse çizildiği bileşenleri
++         sunar; anahatların kendisi bunun ötesinde çözülmez.
++     entry #offset   tablonun dosya içindeki ofseti
++     entry #loca   anahatların üzerinden dizinlendiği `loca` tablosu
++     entry #apply   bir glif kimliği için kayıt
++     entry #GlyphRecord   bir glifin ham verisi: kapsamı, kontur sayısı ve bileşik bileşenleri
+
+% 1 1 0 0e216b8083a71b041f7fc195c58820d0
+
+@ 0 12 0 0a069cfa24b5049c0797d2d3d93fbc72
++           Anahattı olmayan bir glifin — bir boşluk ya da `#subset`'in attığı bir glif — kapsamı
++           sıfırdır; bileşik bir glifin kontur sayısı negatiftir ve birleştirildiği glifleri
++           listeler.
++       entry #start   glif verisinin dosya içindeki ofseti
++       entry #length   glif verisinin uzunluğu; anahattı olmayan bir glif için 0
++       entry #empty   glifin anahattı olmayıp olmadığı
++       entry #bytes   glifin ham verisi
++       entry #contourCount   kontur sayısı ya da bileşik bir glif için negatif bir değer
++       entry #composite   glifin başka gliflerden birleştirilip birleştirilmediği
++       entry #components   bileşik bir glifin çizildiği gliflerin kimlikleri; basit bir glif için `Nil`
++           Bileşen kayıtları bayraklarına göre dolaşılarak bir kez okunur: sözcük ya da bayt argümanları ve
++           tek bir ölçek, ayrı x ve y ölçekleri ya da 2×2'lik bir dönüşüm.
+
+@ 0 1 0 182d0e6aa3d51277062e20b4752d43d4
++ entry .Opentype   bir OpenType fontu: anahatları PostScript olan, bir `CFF ` tablosunda tutan bir sfnt
+
+% 1 1 0 1dd00472635714ef1561a03d7f211472
+
+@ 0 5 0 121ca1c72fd327a202a59853e1987736
++       Glif anahatları `CFF ` içinde saklanan bir `Sfnt`. Paylaşılan her tablo çalışır —
++       karakter eşleme, ölçüler, adlar, `OS/2`, `fvar`, yerleşim özellikleri — ancak anahat
++       verisi henüz ayrıştırılmaz; bu yüzden `Truetype#glyf`'in bir karşılığı ve alt küme alma yoktur.
++       `Sfnt(source)` `CFF ` tablosunu bulduğunda bir `Opentype` döndürür; `Opentype(source)`
++       denetlemeden bir tane okur.
+
+% 1 1 0 0c4c215b71ade75b0b6d56ebb8f467cc
+
+% 1 1 0 09b149d3fc254bef09ba8abba6758304
+
+@ 0 2 0 0c91981056ea5ecc1f041c6f3a788ea9
++   entry .apply   herhangi bir akışlanabilir kaynaktan bir OpenType fontu okur
++   entry #data   font dosyasının baytları
+
+@ 0 1 0 0c5db2110664c2570b4ab363baa721e7
++ entry .Glyph   belirli bir fontun, kimliğiyle belirtilen bir glifi
+
+% 1 1 0 11b918146ab2279108f4a4429996976c
+
+@ 0 5 0 18e1d59210ffb7b8181885211bffd32d
++       `Glyph[font.type]`, çözümlendiği fonta türlendirilmiş, bir glif kimliği üzerinde opak bir
++       sarmalayıcıdır; böylece bir fontun glifi başka birini dizinlemek için kullanılamaz. `Sfnt#glyph(char)`
++       bir glif edinmenin yoludur; `internal` içinde bildirilen bir genişletme olan `glyph.id` kimliği
++       geri okur (0 eksik gliftir). `Glyph(font, id)` zaten bilinen bir kimliği sarar. Tür
++       `phoenicia.internal.Glyph`'tir ve buradan dışa aktarılır.
+
+% 2 1 0 052a7e1e06e94e0f056f2e0594b80f82
+
+% 3 1 0 0b8aa9def61b663a1feb47bce5956c14
+
+% 4 1 0 0437f580ddb9394b0e7e2814ea5147d5
+
+% 0 1 0 1ea461913e74a44f1c6eba2654932309
+
+% 1 1 0 06a9444b0df9015216b804848f2c4e9c
+
+@ 0 2 0 07dd1ebec1967310045a30e568b0ac77
++       Companion nesnesinin üyeleri, türün dışa aktarıldığı `internal.Glyph` içinde bildirilir
++       ve orada belgelenir.
+
+% 1 1 0 12674fa921ae801c1856518f6b62ffa3
+
+@ 0 1 0 0d00cde479db274807a554a0b3bcdf7a
++ entry .Typeface   adıyla belirtilen, adı aynı zamanda türü olan bir font ailesi: `Typeface["Inter"]` bir `Typeface of "Inter"`'dır
+
+% 1 1 0 00c18c298fa0541d0f3401adfe263f02
+
+@ 0 5 0 1857563d580f4d3d1b4c12f772e2d551
++       Bir `Typeface` bir aileyi adlandırır — bir belgenin yazı tipine başvurduğu yerde yazdığı ad,
++       bir CSS `font-family` ya da bir PDF `/BaseFont` — ve bu adı `Topic`'i olarak taşır;
++       böylece `Typeface["Inter"]`'ın türü `Typeface of "Inter"`'dır ve bir yazı tipi için bir tedarik,
++       başka bir yazı tipi için bir tedarikten kod derlenirken ayırt edilebilir. Fontun nereden
++       geldiği hakkında hiçbir şey söylemez: bu bir `Typesettable` tedarikidir.
+
+@ 0 3 0 02b07e962b0b2fe902a1e75a96489591
++       Bir yazı tipinin yüzlerine akıcı biçimde ulaşılır. `#face` (ya da `#regular`) onun normal dik
++       yüzüdür ve `#bold`, `#light`, `#italic` ile diğerleri oradan seçer; her biri, derleme zamanı
++       denetimi için isteğini türünde taşıyan bir `Face of "Inter"`'dır.
+
+% 2 1 0 0e3de47e2ccd08a110fee7d5c02ccfdc
+
+% 3 1 0 0f0502210be118600c016a683d7b3c63
+
+% 0 1 0 1fd77387225ee42216a80fae5635289c
+
+% 0 1 0 0569c5651bd2d5710d79c49a6d57b445
+
+% 0 1 0 0591e0ad8475396a07feb7f5d602e53f
+
+% 0 1 0 042ea1d71f2fedc109f39a620eaa62dc
+
+% 1 1 0 044bc9cfdfb4316c007f6287f5b8305e
+
+@ 0 4 0 07a8f6deb7d9484b0ff0751aa6c41618
++       CSS genel aileleri — `.SansSerif`, `.Serif`, `.Monospace`, `.Cursive`,
++       `.Fantasy` ve `.SystemUi` — de yazı tipleridir; bir tarayıcı her birini elinde ne varsa onunla dizer;
++       bu yüzden cataclysm'in `Web` companion nesnesi bunları hiçbir şey bildirilmeden sağlar.
++       İki yazı tipi adları eşit olduğunda eşittir ve bir yazı tipi adı olarak gösterilir.
+
+% 1 1 0 029191e12616d51d011f5bcee30664ad
+
+% 2 1 0 0c8cd626203e4d7f1cfb92633fa45ddf
+
+% 2 1 0 16b416dfa30cbdec108782ef3340319b
+
+@ 0 25 0 0af5d7232768e72d03175cc37e6dcdc8
++   entry .apply   `Typeface["Inter"]`: bir ailenin yazı tipi, değişmez bir tür olarak verilen adından
++       Tür argümanı bir `Label` olarak aile adı olan inline bir metot: ad türden
++       `constValue` ile okunur, bu yüzden değişmez bir değer olmalıdır. Sonuç `Typeface of
++       family`'dir; ad hem değer hem tür olarak bulunur.
++   entry .SansSerif   CSS genel `sans-serif` ailesi, bir `Typeface of "sans-serif"`
++   entry .Serif   CSS genel `serif` ailesi, bir `Typeface of "serif"`
++   entry .Monospace   CSS genel `monospace` ailesi, bir `Typeface of "monospace"`
++   entry .Cursive   CSS genel `cursive` ailesi, bir `Typeface of "cursive"`
++   entry .Fantasy   CSS genel `fantasy` ailesi, bir `Typeface of "fantasy"`
++   entry .SystemUi   CSS genel `system-ui` ailesi, bir `Typeface of "system-ui"`
++   entry .showable   bir yazı tipini aile adı olarak gösterir
++   entry .inspectable   bir yazı tipini `Typeface["Inter"]` olarak inceler
++   entry #name   metin olarak aile adı
++   entry #Topic   değişmez bir tür olarak aile adı: `Typeface["Inter"]` için `"Inter"`
++   entry #face   yazı tipinin, diğerlerinin seçildiği normal, dik yüzü
++       `Weight.Regular`, `Slant.Upright` ve `Stretch.Normal` değerlerinde, varyasyonsuz ve
++       özelliksiz bir `Face of Topic`; türü `Weights = 400`, `Slanting = "upright"`
++       ve `Enabled = Nothing` kaydeder. `#regular` aynı yüzdür.
++   entry #regular   normal dik yüz; `#face` ile aynı
++   entry #light   ince (300) dik yüz
++   entry #medium   orta (500) dik yüz
++   entry #semibold   yarı kalın (600) dik yüz
++   entry #bold   kalın (700) dik yüz
++   entry #black   siyah (900) dik yüz
++   entry #italic   normal italik yüz
+
+@ 0 1 0 0772c9b9f4dc08981eb17598a0b450d6
++ entry .Face   bir yazı tipinin nasıl dizileceği: ağırlık, eğim, genişlik, varyasyon eksenleri ve yerleşim özellikleri
+
+% 1 1 0 1b60a2357a29fbf918a49303d16ead1b
+
+@ 0 5 0 017d643ec3b2880b0eaf3c19bd9c3756
++       Bir `Face` bir isteği tanımlar: bir `#weight`, bir `#slant` ve bir
++       `#stretch` değerinde bir `#typeface`; değişken bir fontun diğer eksenlerinde `#variations` ve
++       etkinleştirilecek ya da devre dışı bırakılacak `#features` ile. Fontun nereden geldiği hakkında hiçbir şey söylemez;
++       onu bir `Typesettable` tedarikiyle eşleştirmek bir `Font` oluşturur. Yazı tipinin ailesi
++       yüzün `Topic`'idir; böylece `Typeface["Inter"].bold` bir `Face of "Inter"`'dır.
+
+@ 0 2 0 07ba8bacd63b51dd049fe305f1f7e347
++       Yüzler bir yazı tipinin `face`'inden akıcı biçimde oluşturulur; her metot bir parçası değiştirilmiş
++       ve türü buna uygun güncellenmiş yeni bir yüz döndürür:
+
+% 2 1 0 150083330a06980c148330eaf92b6044
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 04554ff5aa7fbff011575f4fe320ecd7
++         label Normal yüz
+
+% 1 1 0 04c62758f4f83ac1153f9fb7ce33b9af
+
+% 0 1 0 0184f8be8bf7a3db003c5c0054d7f08e
+
+% 0 1 0 02de0783f879a54910f30064330e8f62
+
+% 1 1 0 1f7fca2031e3261912e5430dd89e41fb
+
+@ 0 1 0 121c3c927674ac221315e5bd29a3a62c
++         label Kalın
+
+% 1 1 0 1d6e75103b2ce451138ae63de30a7210
+
+% 0 1 0 0d71b14ffd26e3501840c43492c7d6de
+
+% 0 1 0 1be8535929107ef8169e964b530d3074
+
+% 1 1 0 08893dbd810f73c5080ae887ef94bdb8
+
+@ 0 1 0 1effa55a791cc2561b59e3931df954f0
++         label Kalın italik
+
+% 1 1 0 128ae89ae0a17a080c53be56ca133ec4
+
+% 0 1 0 1d1d0436b816aece0cf422f0fd200839
+
+% 0 1 0 030cb1b67323f5581aeefb5daa8d3223
+
+% 1 1 0 17abffee9f19b9b51227bb572eb61f84
+
+@ 0 1 0 19c61af23a6d01220888c182f086757a
++         label Eski stil rakamlarla
+
+% 1 1 0 066baf3fbf40be5e0ec41ef05a4d2ae9
+
+% 0 1 0 0338895b0ad0be5110a2fb002bedd872
+
+% 0 1 0 18a5affb21db0d8306e71d1bbc44b9da
+
+% 1 1 0 03208a2d69f8707a1db07b7af8ea612d
+
+@ 0 1 0 0cf795cd3ff681c00ca1e60da84e84aa
++         label Çalışma zamanında belirlenen bir ağırlık
+
+% 1 1 0 0565070e99edbd38189dd18933ec865d
+
+% 0 1 0 0b2fdbff1fe44bc207c1115b13aa6ce6
+
+% 0 1 0 0c0aa6b929b0c0130b682ec920d3f242
+
+% 0 1 0 054a0417a0857ac20b9419f2045bb890
+
+% 1 1 0 0d91bb94e3a6bdc806259c1d088a6784
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 9 0 07345358dec714fe1c5b999b31194c92
++       Üç tür üyesi, kodun istediği şeyi, kod derlenirken bilindiği yerde kaydeder:
++       `#Weights` değişmez olarak ağırlıktır (`700`), `#Slanting` `"upright"` ya da
++       `"italic"`'tir, `#Enabled` ise etkinleştirilen özelliklerin etiketlerinin birleşimidir (`"onum" | "tnum"`,
++       ya da hiçbiri yoksa `Nothing`). Çalışma zamanında belirlenen bir parça — hesaplanmış bir ağırlıkla `#weighing`,
++       `#slanted`, etiketiyle bir özellikle `#featuring` — `Face.Runtime` olarak kaydedilir.
++       Dosyası sınıf yolunda bulunan bir tedarikten bir `Font` oluşturulduğunda, kaydedilen istek
++       kod derlenirken dosyaya karşı denetlenir; geri kalanı font oluşturulurken
++       denetlenir. Düz `Face of "Inter"` olarak belirtilen bir yüz kaydı kaybeder ve yalnızca
++       çalışma zamanında denetlenir.
+
+@ 0 2 0 135a63b7af107b8a18c5ad4a75c104f0
++       `Face(typeface, weight, slant, …)` çalışma zamanı değerlerinden bir yüz oluşturur; her tür
++       üyesi `Runtime`'dır. Bir yüz `Inter 700 italic` olarak gösterilir.
+
+% 1 1 0 15b5badb1ec0839e10188b1b40403207
+
+% 2 1 0 0daf18bbbf36f6ac13c4eb7e509d7b5c
+
+% 0 1 0 011566bfdd640c841186f1c1dc58fad3
+
+% 0 1 0 0d8247cc4d067a2e1e25d2357ce87338
+
+% 0 1 0 1d813bd53f13f3d308064c2d493b6b86
+
+% 0 1 0 0c8caa14dfa91dfb1ad3ca2bd89b8599
+
+@ 0 14 0 0678009e746a07e804e795f88c2bae3b
++   entry .Runtime   bir isteğin çalışma zamanında belirlenen parçası için işaretçi tür
++       Yalnızca tür olarak kullanılan sealed bir trait: `Weights = Face.Runtime` ağırlığın adıyla seçilmek
++       yerine hesaplandığını söyler; bu yüzden derleme zamanı denetimi onu çalışma zamanı denetimine bırakır.
++   entry .Shape   `Face.Shape[family, weights, slanting, enabled]`: isteğinin tamamı türünde bulunan bir yüz
++       Her akıcı metodun döndürdüğü `Face { type Topic = family; type Weights = weights; type Slanting =
++       slanting; type Enabled = enabled }` inceltmesi.
++   entry .apply   çalışma zamanı değerlerinden bir yüz: `Face(typeface, weight, slant, stretch, variations, features)`
++       Yazı tipinden sonraki her parametrenin bir varsayılanı vardır — normal, dik, normal, yok,
++       yok — ve sonuç `Face.Shape[family, Runtime, Runtime, Runtime]`'dır; bu yüzden ondan oluşturulan
++       bir font yalnızca çalışma zamanında denetlenir.
++   entry .showable   bir yüzü yazı tipi, ağırlığı ve eğimiyle gösterir: `Inter 700 italic`
++       Eğim dik olduğunda atlanır: `Inter 400`.
++   entry .inspectable   bir yüzü `Face("Inter", Weight(700), Slant.Italic)` olarak inceler
++   entry .Feature   dört karakterlik etiketiyle belirtilen, etiketi aynı zamanda türü olan bir OpenType yerleşim özelliği
+
+% 1 1 0 1d47b1870b7424bf15c82c46d7213a4f
+
+@ 0 5 0 07689c5ef1a1d5751aee5512b31599d2
++         `Face.Feature.OldstyleNumerals` bir `Feature of "onum"`'dur: etiket özelliğin
++         `Topic`'idir; böylece onu etkinleştiren bir yüz `Enabled` türüne `"onum"` kaydeder. Yaygın
++         kayıtlı özelliklerin adları vardır; stilistik kümeler ve karakter varyantları numaralandırılır
++         (`.stylisticSet(3)` `ss03`'tür); `Face.Feature(t"…")` ise başka herhangi bir etiketi kabul eder; bu etiket
++         yalnızca çalışma zamanında, bir `Feature of Runtime` olarak bilinir.
+
+@ 0 3 0 1c22c6c81c286f7c1af81b9bf9082b2b
++         Bir özellik `#enabled`, `#disabled` ya da `#set(value)` ile bir `Setting` olur ve bir yüz
++         ayarları `Face#enabling`, `Face#disabling` ve `Face#featuring` ile alır. İki
++         özellik etiketleri eşit olduğunda eşittir; bir özellik etiketi olarak gösterilir.
+
+% 2 1 0 0889b0e1d22969a71d0e9aefaa7b6c96
+
+% 3 1 0 08d077412ca15afc1a461d852a13b098
+
+% 0 1 0 1769430724898de31be42a7827eae01f
+
+% 0 1 0 10b86447a4f855c910404542c7ca3e48
+
+% 0 1 0 065936e7b4611481136f34010d2ff993
+
+% 0 1 0 119715f7bd03c72a0612a8019b4c38ec
+
+% 1 1 0 02f032f2bd8bcc581c50b694c13481d9
+
+@ 0 25 0 013630e430d8277c0bcd6e5b1b59aa92
++     entry .apply   `Face.Feature(tag)`: yalnızca çalışma zamanında bilinen, herhangi bir etiketle belirtilen bir özellik
++         Sonuç bir `Feature of Runtime`'dır; bu yüzden onu etkinleştirmek bir yüzün `Enabled` türüne
++         etiket yerine `Face.Runtime` ekler ve derleme zamanı denetimi onu atlar.
++     entry .Ligatures   standart bitişik harfler, `liga`
++     entry .DiscretionaryLigatures   isteğe bağlı bitişik harfler, `dlig`
++     entry .HistoricalLigatures   tarihsel bitişik harfler, `hlig`
++     entry .ContextualAlternates   bağlamsal alternatifler, `calt`
++     entry .Kerning   harf aralığı ayarı, `kern`
++     entry .OldstyleNumerals   eski stil rakamlar, `onum`
++     entry .LiningNumerals   hizalı rakamlar, `lnum`
++     entry .TabularNumerals   tablo rakamları, `tnum`
++     entry .ProportionalNumerals   orantılı rakamlar, `pnum`
++     entry .SlashedZero   eğik çizgili sıfır, `zero`
++     entry .Fractions   kesirler, `frac`
++     entry .Ordinals   sıra göstergeleri, `ordn`
++     entry .SmallCapitals   küçük harflerden küçük büyük harfler, `smcp`
++     entry .CapitalSmallCapitals   büyük harflerden küçük büyük harfler, `c2sc`
++     entry .Swashes   süslü biçimler, `swsh`
++     entry .Superscript   üst simge biçimleri, `sups`
++     entry .Subscript   alt simge biçimleri, `subs`
++     entry .stylisticSet   _n_ numaralı stilistik küme, `ss01` ile `ss20` arası, çalışma zamanı özelliği olarak
++         Numara iki basamağa sıfırla doldurulur. Etiket çalışma zamanında oluşturulduğundan
++         sonuç bir `Feature of Runtime`'dır.
++     entry .characterVariant   _n_ numaralı karakter varyantı, `cv01` ile `cv99` arası, çalışma zamanı özelliği olarak
++     entry .Setting   ayarlandığı değerle birlikte bir özellik: 0 devre dışı bırakır, 1 etkinleştirir, daha büyüğü bir alternatif seçer
+
+% 1 1 0 023ef310e079b2031585c9aa0cdb1ac0
+
+@ 0 58 0 0021f1bbcce04e6b187ed3366d466d0c
++           Bir yüzün `features` listesinde tuttuğu şey. Çoğu özellik açık ya da kapalıdır; karakter
++           varyantları ve diğer bazıları daha büyük değerlerle alternatifler arasından seçim yapar.
++       entry #feature   özellik
++       entry #value   değer: 0 kapalı, 1 açık ya da bir alternatifin numarası
++     entry .showable   bir özelliği etiketi olarak gösterir
++     entry .inspectable   bir özelliği `Face.Feature("onum")` olarak inceler
++     entry #tag   dört karakterlik etiket
++     entry #enabled   özelliği açan ayar, değer 1
++     entry #disabled   özelliği kapatan ayar, değer 0
++     entry #set   alternatifler arasından seçim yapan özellikler için, seçilen bir değerle ayar
++   entry #typeface   yüzün ait olduğu yazı tipi
++   entry #weight   1–1000 ölçeğinde ağırlık
++   entry #slant   dik, italik ya da bir açıyla eğik
++   entry #stretch   normalin yüzdesi olarak genişlik
++   entry #variations   değişken bir fontun diğer eksenlerindeki konumlar
++   entry #features   eklendikleri sırayla yerleşim özelliği ayarları
++   entry #Topic   değişmez bir tür olarak aile adı
++   entry #Weights   değişmez bir tür olarak istenen ağırlık (`700`) ya da `Face.Runtime`
++   entry #Slanting   `"upright"` ya da `"italic"` olarak istenen eğim ya da `Face.Runtime`
++   entry #Enabled   bir birleşim türü olarak etkinleştirilen özelliklerin etiketleri; hiçbiri yoksa `Nothing`, ya da `Face.Runtime` ile
++   entry #weighing   çalışma zamanında belirlenen herhangi bir ağırlıktaki yüz
++       `Weights` `Face.Runtime` olur; bu yüzden ağırlık yalnızca font oluşturulurken denetlenir.
++       Adlandırılmış ağırlıklar (`#bold`, `#light`, …) ise değişmezlerini kaydeder.
++   entry #thin   100 ağırlığındaki yüz
++   entry #light   300 ağırlığındaki yüz
++   entry #regular   400 ağırlığındaki yüz
++   entry #medium   500 ağırlığındaki yüz
++   entry #semibold   600 ağırlığındaki yüz
++   entry #bold   700 ağırlığındaki yüz
++   entry #black   900 ağırlığındaki yüz
++   entry #slanted   çalışma zamanında belirlenen herhangi bir eğimdeki yüz
++       `Slanting` `Face.Runtime` olur. `#italic`, `#upright` ve `#oblique` ise eğimi
++       kaydeder.
++   entry #italic   italik yüz; `Slanting` `"italic"` olur
++   entry #upright   dik yüz; `Slanting` `"upright"` olur
++   entry #oblique   derece cinsinden bir açıyla eğilmiş yüz; pozitifken sağa yaslanır
++       Eğik yüz, ayrıca çizilmiş bir italik değil, eğilmiş bir dik yüzdür; ancak
++       kapsama denetimi için `"italic"` olarak kaydedilir, çünkü onu dizen, italik bir yüz sunan
++       tedariktir.
++   entry #stretched   herhangi bir genişlikteki yüz
++       Genişlik türde kaydedilmez; bu yüzden yalnızca font oluşturulurken denetlenir.
++   entry #condensed   normal genişliğin %75'indeki yüz
++   entry #expanded   normal genişliğin %125'indeki yüz
++   entry #varying   değişken bir fontun başka bir ekseninde bir konuma sahip yüz
++       `varying(Variation.Axis.OpticalSize, 24.0)` bir `Variation` ekler. Kayıtlı ağırlık,
++       genişlik, italik ve eğim eksenleri bunun yerine ağırlık, genişlik ve eğim üzerinden ayarlanır; böylece
++       statik ve değişken bir font aynı biçimde istenir; `varying` optik boyut ve bir
++       fontun kendi eksenleri içindir. Fontta bulunmayan bir eksen ya da aralığı dışındaki bir değer,
++       font oluşturulurken reddedilir.
++   entry #featuring   çalışma zamanında yapılan bir özellik ayarıyla yüz
++       Bir `Face.Feature.Setting` ekler. Ayar her şeyi etkinleştirebileceğinden `Enabled`
++       `Face.Runtime` kazanır ve derleme zamanı denetimi göremediğini atlar.
++   entry #enabling   bir özelliği etkinleştirilmiş, etiketi türde kaydedilmiş yüz
++       `enabling(Face.Feature.OldstyleNumerals)` `Enabled`'a `"onum"` ekler; böylece dosyasında
++       bu özellik bulunmayan bir tedarik, kod derlenirken fontu reddeder.
++   entry #disabling   bir özelliği devre dışı bırakılmış yüz
++       Fontta bulunmayan bir özelliği devre dışı bırakmak hiçbir şeyi değiştirmez; bu yüzden gereksinim
++       eklemez ve tür değişmez.
+
+@ 0 1 0 0d049b2356a65e1b1ccc5e0e48ecf6f3
++ entry .Weight   CSS ve OpenType'ın paylaştığı 1–1000 ölçeğinde, alışılmış adlarıyla bir ağırlık
+
+% 1 1 0 09eff044f2ccc99f0e9efc84d3c2f83d
+
+@ 0 6 0 1d9f6627f944869015753bd166fddcbd
++       Opak bir `Int` (`phoenicia.internal.Weight`, buradan dışa aktarılır). `Weight(value)` ölçeğin
++       dışındaki bir değeri reddetmek yerine yakın ucuna çeker. Dokuz adlandırılmış
++       ağırlık `.Thin` (100), `.ExtraLight` (200), `.Light` (300), `.Regular` (400),
++       `.Medium` (500), `.Semibold` (600), `.Bold` (700), `.ExtraBold` (800) ve `.Black`
++       (900)'dür. Bir `.Range`, değişken bir fontun `wght` ekseninin ya da bir
++       `@font-face` bildiriminin sunduğu gibi kapalı bir aralıktır; `lower to upper` ya da `weight.range` ile oluşturulur.
+
+% 2 1 0 1ecd1e6b0efe3c8f11f6db5270a8fb8b
+
+% 3 1 0 132e69f2d79997410c2fcf7ca434e4e7
+
+% 0 1 0 042644f2a8dfa05b0810f3ab0e6b7700
+
+% 0 1 0 0eb743b5eedaf65a09612bc077dd7dd1
+
+% 1 1 0 043e0da8ea1c9ec11dc0fdb1ba05b93b
+
+@ 0 2 0 08188797f03da00117d84e37e501b492
++       Companion nesnesinin üyeleri, türün dışa aktarıldığı `internal.Weight` içinde bildirilir
++       ve orada belgelenir.
+
+% 2 1 0 1bec525c99cc39040bd1063941c247cc
+
+% 2 1 0 067d5b52c2dc79e0025d4cb595104d4e
+
+@ 0 1 0 1c9672acf789b333099c1f2a3a5b6499
++ entry .Slant   bir yüzün yaslanıp yaslanmadığı: dik, gerçek bir italik ya da bir açıyla eğik
+
+% 1 1 0 1c8d022b8beb5c8617eb7646050514a3
+
+@ 0 6 0 094430f8c55a14c504f606c7b5255625
++       `Upright` ve `Italic` çizilmiş iki yüzdür; `Oblique(angle)`, derece cinsinden bir açıyla eğilmiş,
++       pozitifken sağa yaslanan bir dik yüzdür. Kapsama açısından eğik yüz
++       italik sayılır. Bir eğim `upright`, `italic` ya da `oblique 11.5°` olarak gösterilir.
++   entry .showable   bir eğimi `upright`, `italic` ya da `oblique 11.5°` olarak gösterir
++   entry .inspectable   bir eğimi `Slant.Upright`, `Slant.Italic` ya da `Slant.Oblique(11.5)` olarak inceler
++   entry #upright   eğimin `Upright` olup olmadığı
+
+@ 0 1 0 1d6f08e8fab9fee5172a95132721e8b0
++ entry .Stretch   bir yüzün genişliği, normal genişliğinin yüzdesi olarak, %50 ile %200 arası
+
+% 1 1 0 1b67957a969d3982049c622769fb225a
+
+@ 0 5 0 16e4978ed37437800d16a707a051e10e
++       Opak bir `Double` (`phoenicia.internal.Stretch`, buradan dışa aktarılır); CSS `font-stretch`'in
++       ölçtüğü gibi. `Stretch(percentage)` değeri 50–200 aralığına sıkıştırır. `.UltraCondensed` (%50)'den
++       `.Normal` (%100) üzerinden `.UltraExpanded` (%200)'e kadar dokuz adlandırılmış genişlik,
++       OS/2 tablosunun `usWidthClass`'ının 1'den 9'a numaralandırdıklarıdır; `.widthClass` bunları eşler. Bir
++       `.Range`, değişken bir fontun `wdth` ekseninin sunduğu gibi kapalı bir aralıktır.
+
+@ 0 2 0 05b6503d0bee3df803580d5fba17aa62
++       Companion nesnesinin üyeleri, türün dışa aktarıldığı `internal.Stretch` içinde bildirilir
++       ve orada belgelenir.
+
+% 2 1 0 08e77ae33884235d0b9f361cfeed72b0
+
+@ 0 1 0 0ff5cf9aad030ea61eff1bfb01e2cdc0
++ entry .Variation   değişken bir fontun bir eksenindeki konum
+
+% 1 1 0 0c18be9fb183f9ea03ab208313f9e44f
+
+@ 0 5 0 0cb7e82dcfbd31091b26cbc372a23707
++       `Variation(axis, value)`, `Face#varying`'in bir yüze eklediği şeydir. Kayıtlı ağırlık,
++       genişlik, italik ve eğim eksenleri bir yüzün `Weight`, `Stretch` ve `Slant`'ı üzerinden ayarlanır;
++       bu yüzden bir `Variation` optik boyut ve bir fontun kendi eksenleri içindir. Bir tedarik her
++       varyasyonu fontun `fvar` aralıklarına karşı denetler: fontta bulunmayan bir eksen
++       `Font.Error.Reason.UnknownAxis` ile, aralık dışındaki bir değer `AxisOutOfRange` ile reddedilir.
+
+% 2 1 0 0f3c1498ec3ec97c070d06e66ac5f1dd
+
+% 3 1 0 1125ea5ffc3d4f091ac851150b05e94f
+
+% 0 1 0 18d424417af5566f138a0ee981ac6578
+
+% 1 1 0 09545358c386809e14b15dac95bc09ee
+
+% 1 1 0 1b1a18c5db142b161c1b4d29ad292f67
+
+% 2 1 0 017f05980cf9c1380185dd5d7a5482ec
+
+@ 0 1 0 067ae38ffb01d2d40f8525953387402a
++   entry .Axis   dört karakterlik etiketiyle belirtilen bir varyasyon ekseni
+
+% 1 1 0 145f4148020c60a70e49df43c0c48061
+
+@ 0 19 0 04f3aeea0a009413154872e0e0e354eb
++         Opak bir `Text`. Kayıtlı beş eksenin adları vardır — `.Weight` (`wght`), `.Width`
++         (`wdth`), `.Italic` (`ital`), `.Slant` (`slnt`) ve `.OpticalSize` (`opsz`) — ve bir
++         fontun kendi eksenleri etiketlerinden `Variation.Axis(tag)` ile oluşturulur.
++     entry .apply   etiketinden bir eksen
++     entry .Weight   `wght` ekseni
++     entry .Width   `wdth` ekseni
++     entry .Italic   `ital` ekseni
++     entry .Slant   `slnt` ekseni
++     entry .OpticalSize   `opsz` ekseni
++     entry .showable   bir ekseni etiketi olarak gösterir
++     entry .inspectable   bir ekseni `Variation.Axis("opsz")` olarak inceler
++     entry .tag   dört karakterlik etiket
++   entry .Range   bir fontun bir eksende kabul ettiği değerler, `fvar` tablosundan
++     entry #axis   eksen
++     entry #lower   kabul edilen en küçük değer
++     entry #upper   kabul edilen en büyük değer
++     entry #contains   bir değerin aralık içinde olup olmadığı
++   entry #axis   eksen
++   entry #value   eksen üzerindeki konum
+
+@ 0 1 0 17d8a4db9386a541179f33b124c20c1a
++ entry .Medium   metnin dizildiği bir ortam: web, baskı ya da bir işleyicinin tanımladığı herhangi bir ortam
+
+% 1 1 0 164f3733010e4fa016b730f0fcf058a4
+
+@ 0 5 0 061927d782f5affe0023df31f3f4caab
++       Açık bir trait. Bir `Typesettable` tedariki hizmet ettiği ortamı `Form`'u olarak adlandırır
++       ve bir `Font in Web` bir tarayıcı için, bir `Font in Print` ise bir PDF için bir fonttur.
++       `in Medium` olan bir tedarik — gömülü bir font dosyası — her ortama hizmet eder, çünkü bir
++       dosya her yere taşınabilir; bu yüzden bir isteyen `in medium` yerine `in (? >:
++       medium)` olan bir tedarik ister.
+
+@ 0 4 0 1236a77117f0bec41a71e19796f1eb59
++       Her işleyici kendi ortamını companion nesnesi olan bir trait olarak bildirir ve companion nesnesi,
++       o ortamın her zaman karşılayabildiği tedariklerin örtük kapsamda bulunduğu yerdir: cataclysm'in
++       `object Web`'i CSS genel ailelerini, facsimile'in `object Print`'i ise PDF'in
++       standart on dört fontunu barındırır. Bir test ya da kendine ait bir işleyici bir ortamı tek satırda bildirir:
+
+% 2 1 0 0fd58c4c51e6fcda11c18ba0aaf2cddf
+
+% 3 1 0 136953f30898647d05e0420401af0f1e
+
+% 2 1 0 0c1bd193120172b21ae02cb9f3afbb62
+
+% 1 1 0 12b201685371fa2914380c76084cfdbc
+
+% 2 1 0 1d2357269924b1ac19facc48518da793
+
+% 3 1 0 1df29d565a498ccd057f13efef4f36f5
+
+@ 0 1 0 1afdf3ca45c6c1801cf558ff1403188c
++ entry .Typesettable   bir yazı tipinin bir ortamdaki tedariki: fontun nereden geldiği ve hangi yüzleri dizdiği
+
+% 1 1 0 16d61dd86bf58055027cfc83fa9ec0d5
+
+@ 0 8 0 0677e2c93a40a4ed01c605619d4df30b
++       Bir `Typeface of "Inter" is Typesettable in Web`, webin Inter'i nasıl edindiğini — `#sources`'ı
++       olarak: font dosyasının kendisi, bir URL, okuyucunun kurmuş olduğu bir font, bir stil sayfası
++       ya da genel bir aile için hiçbir şey — ve ardından hangi yüzleri dizebileceğini `#coverage`'ı olarak söyler.
++       Hizmet edilen ortam onun `Form`'udur; `Formal`'dan miras alınan bir tür üyesidir: her ortam için
++       `Medium` ya da `Web` gibi tek bir ortam.
++       Bir kez, bir given olarak bildirilir ve bir `Font` yalnızca, ortamdaki yazı tipi için böyle bir given'ın
++       kapsamda bulunduğu yerde oluşturulabilir: bir belgenin, adlandırdığı her yazı tipi için
++       ortamının ihtiyaç duyduğunu taşımasını güvence altına alan budur.
+
+% 2 1 0 0e69cfb0089c1e8f0a228523858934ad
+
+% 3 1 0 0694d98170217235132d82443eb6c934
+
+% 4 1 0 09b0dc000b8165860246e3300eceb64d
+
+% 0 1 0 0ec3b16c63b240e905072027e08983c3
+
+% 0 1 0 1d71b97489d920e306751232a49a3683
+
+% 0 1 0 1d66122d61624ee41d9b9d5338d43fdd
+
+% 0 1 0 187acf8f10fb57de0db00dd08059b2a8
+
+% 1 1 0 1fb8b47aa69b73b9092133b6ce155499
+
+@ 0 7 0 04590d238ceedadb161bfee666e5abdd
++       `.embedded`, her ortamın taşıyabildiği font dosyalarından bir tedarik oluşturur; bu yüzden
++       `in Medium`'dur; kapsaması dosyalardan okunur ve birkaç dosya — normal, kalın,
++       italik — kapsaması bunların birleşimi olan tek bir tedarik oluşturur. Tek bir ortama ait
++       tedarikler o ortam üzerinden bildirilir: bir URL'deki dosya için `Web.linked`,
++       bir stil sayfası için `Web.imported`, kurulu bir font için `Web.local`; her biri
++       sahip olduğu bildirilen kapsamayla, çünkü okunacak bir dosya yoktur; `Print`'in standart
++       on dört fontu ve webdeki genel aileler bildirim gerektirmez.
+
+@ 0 4 0 17b876113cfb0ebe01ddce3f02b2a577
++       Bir isteyen `in (? >: medium)` olan bir tedarik ister: `in Medium` olan bir örnek her
++       ortama hizmet ederken `in Web` olan bir örnek yalnızca webe hizmet eder; kapsamda yalnızca bir `Web`
++       tedariki varken `Font.of[Print](face)` bir derleme hatasıdır. `@missingContext` iletisi bunu
++       söyler ve bir tedarik bildirmenin iki yolunu adlandırır.
+
+@ 0 5 0 0825728665a9f59503055d809b0fd5c6
++       Bir tedarik `Locative`'dir: bir sınıf yolu kaynağından (`Typesettable.embedded
++       (cp"/fonts/Inter.ttf")`) oluşturulduğunda yolu `Locus`'u olarak tutar ve ondan oluşturulan bir `Font`,
++       kod derlenirken dosyaya karşı denetlenir. Bu durumda türün tamamı adlandırılmış bir
++       given'da parantez içine alınır, çünkü değişmez bir tür içeren bir infix zinciri given'ın
++       türünde başka türlü kabul edilmez:
+
+% 2 1 0 1c6a5435bb0d273f0f3029ff3131fcb7
+
+% 0 1 0 0ff09fd85a6fbb540f3b2a2530c17d7e
+
+% 1 1 0 10f090fe19e7ee750458b0e6da583f6b
+
+% 0 1 0 18d07e8a352d11ed1ecd461c9345d31b
+
+% 0 1 0 088e390e17f4c8ae01c149c44fd1bbad
+
+% 1 1 0 17cf565af6301afc1f1e0ae3951de9b6
+
+@ 0 3 0 0fc6ab032dd5443917bc0b01cf86eed3
++       Tedarikler saf veridir ve ortamın bulunduğu yerde bulunur: bir ortamın her zaman sahip olduğu
++       tedarikler için `Web` ya da `Print`'in companion nesnesinde, bir projenin kendi tedarikleri için
++       ise projenin adıyla içe aktardığı bir object içinde — `import fonts.inter`, çünkü `import fonts.*` given'ları içe aktarmaz.
+
+% 1 1 0 1616cca3f7c6e3c30048ed2e32dd91ba
+
+% 2 1 0 14afe8ec5325a26e037ce8b0dee74556
+
+% 1 1 0 1c15c96efd7af7af0f0d4109eed1e62e
+
+% 1 1 0 020f1537fe2ce5260d5314a53ad64b86
+
+@ 0 1 0 0a8830c6adfc80e306051fc6c45d10d1
++   entry .Source   bir ortamın bir yazı tipini nasıl edindiği: gömülü, bağlantılı, yerel, içe aktarılmış ya da genel
+
+% 1 1 0 1901000c13a44ec3033defaa75ef7923
+
+@ 0 10 0 1fd60cdfa8c2e8fb029380c0deb87318
++         `Embedded(sfnt)` font dosyasının kendisini belgenin içinde taşır; `Linked(url,
++         format)` biliniyorsa `Format`'ıyla birlikte getirilecek bir dosyayı adlandırır; `Local(name)` okuyucunun
++         zaten kurmuş olduğu bir fontu adlandırır; `Imported(url)` yazı tipini bildiren bir stil sayfasını
++         adlandırır; `Generic` ise her ortamın dizebildiği bir ailedir. Bir belge fontlarının
++         kaynaklarını toplar ve ortamının ihtiyaç duyduğu her şeyi üretir — `@font-face` kuralları,
++         gömülü bir program.
++     entry .Format   bağlantılı bir font dosyasının biçimi: `Ttf`, `Otf`, `Woff` ya da `Woff2`
++         Bir `@font-face` `src`'nin `format(…)` ile bildirdiği şey; böylece bir tarayıcı okuyamadığı
++         bir dosyayı atlayabilir.
++   entry .Embedding   `.embedded`'in döndürdüğü tedarik: belgenin içinde taşınan dosyalar
+
+% 1 1 0 181b1776bf92744e1720a756da1949e9
+
+@ 0 15 0 074ef594c183338e0acb30d11a181a46
++         Adlandırılmış bir sınıftır; böylece tedarikin kararlı bir türü olur. `in Medium`'dur, kaynakları
++         dosya başına bir `Source.Embedded`'dir ve kapsaması dosyaların `Coverage.of`'u üzerinden
++         `Coverage.combine`'dır.
++     entry #Self   tedarik edilen yazı tipi
++     entry #Form   `Medium`: gömülü bir dosya her ortama hizmet eder
++     entry #sources   font dosyası başına bir `Typesettable.Source.Embedded`
++     entry #coverage   tablolarından okunan, dosyaların kapsamalarının birleşimi
++   entry .embedded   font dosyalarından, kapsaması dosyalardan okunan, `in Medium` bir tedarik
++       İki aşırı yükleme vardır. `Typesettable.embedded[family](sfnts*)` elde bulunan herhangi sayıda `Sfnt`
++       alır ve bir `Typeface of family is Typesettable in Medium` oluşturur; aile
++       açıkça verilir ya da given'ın bildirilen türünden çıkarsanır. `Typesettable.embedded
++       (source)` tek bir `Locative` akışlanabilir kaynak — bir `cp"…"` kaynağı — alır, onu okur ve
++       yolunu tedarikin `Locus`'u olarak tutar; böylece tedarikten oluşturulan bir `Font`, kod derlenirken
++       derleyicinin sınıf yolunda o yoldaki dosyaya karşı denetlenir. Dosya derleyicinin
++       sınıf yolunda değilse denetim çalışma zamanına bırakılır.
+
+% 2 1 0 0ed84d5ccb4d89541ac59b9d374e518d
+
+% 3 1 0 1fca932335e3697a10a2d869321f9a3c
+
+% 4 1 0 1c7a7410d73bf6090737e55738130c5e
+
+% 2 1 0 03264539c79d32080a9a95ea147082e5
+
+% 0 1 0 0f44654b5b4588f20d270017fe412b5f
+
+% 1 1 0 0224dd887c2f602d1dea1aeb2dbc4396
+
+@ 0 3 0 0b351250db6feb9e0f4bff0eb75ee79a
++   entry #Self   tedarik edilen yazı tipi, bir `Typeface of family`
++   entry #sources   ortamın yazı tipini nasıl edindiği; parça başına bir `Typesettable.Source`
++   entry #coverage   tedarikin dizebildiği yüzler
+
+@ 0 1 0 0741e81772fb52580e0e4c00487490cf
++ entry .Coverage   bir tedarikin hangi yüzleri dizebildiği: ağırlıklar, eğimler, genişlikler, eksenler ve özellikler
+
+% 1 1 0 1dc12cc4f9f755c5191d516aa4454bba
+
+@ 0 5 0 17d692121e37018d0d2447b7c54e5053
++       Bir `Coverage` ya `Unknown`'dur — bir kaynağın sunduğu yüzler hakkında hiçbir şey bilinmez, bu yüzden
++       her yüz kabul edilir — ya da `Entries(entries)`'dir; her biri bir tedarikin sunduğu bir yüz ya da
++       değişken bir fontun sunduğu yüz aralığı olan `Coverage.Entry`'lerden oluşan bir liste. Bir `Font` yalnızca
++       kapsamanın kabul ettiği bir yüz için oluşturulur; `#complaint` kabul edilmeme nedenini `Font.Error.Reason`
++       olarak verir, kabul ediliyorsa `Unset` verir.
+
+@ 0 5 0 00e0279350c4ccb00988c4cac78247ed
++       Kapsama, bir tarayıcının bir `@font-face` bildirimini eşlediği gibi eşlenir: önce ağırlığı
++       kapsayan girdiler bulunur, sonra bunlar arasından eğime sahip olanlar, sonra
++       genişliğe sahip olanlar; yüzün varyasyonları ve özellikleri kalanlara karşı denetlenir.
++       Başarısız olan ilk adım reddi adlandırır: `UncoveredWeight`, `UncoveredSlant`,
++       `UncoveredStretch`, `UnknownAxis`, `AxisOutOfRange` ya da `MissingFeature`.
+
+@ 0 7 0 1d1206267dd7c32a1e979523926d98c2
++       `.of(sfnt)` bir font dosyasının kapsamasını tablolarından okur — değişken bir fontun
++       `fvar` eksenleri, aksi hâlde `OS/2` tablosunun kaydettiği tek ağırlık ve genişlik, `OS/2` ve `post`'un
++       italik bitleri, `GSUB` ve `GPOS`'un özellikleri — `.combine` ise birkaç dosyanınkini
++       birleştirir. `Coverage(weights = …, italic = …)` dosyası elde olmayan bir kaynağın — bir URL ya da
++       kurulu bir font — kapsamasını bildirir; yalnızca bildirilen kabul edilir;
++       böylece tek bir ağırlıkta bildirilmiş bağlantılı bir font, tarayıcının onu sentezlemesine izin vermek
++       yerine başka bir ağırlık isteğini reddeder.
+
+% 2 1 0 16c1a2cb7e038d260c2fbcb205da06a5
+
+% 3 1 0 197e3704e71f89490385220e29001fd9
+
+% 4 1 0 19caa94135d6b4d31be3128fcca52010
+
+% 0 1 0 041f7ba406b014f41225266f45670872
+
+% 0 1 0 08f91640e7fe16f40c5fec30f9807291
+
+% 0 1 0 18e643efdc9e3b621ee9ab0dc2340cc6
+
+% 0 1 0 0d339d4c183b840704c68660060df84c
+
+% 1 1 0 140583bcad764f6d1a3d3c13f772dde3
+
+% 2 1 0 188700662bb987f0195d0088bf2f59b2
+
+% 3 1 0 1db9a2eef0be519f09285df32996ebaf
+
+% 1 1 0 13c1c9b3c3007e6917b22ce0f7264ca5
+
+@ 0 1 0 0d272a16e1e60a9000c19a3fe7cd534c
++   entry .Entry   bir tedarikin sunduğu bir yüz ya da değişken bir fontun sunduğu aralık
+
+% 1 1 0 1f9051b251db0cb107afda4d1ac13807
+
+@ 0 3 0 044eb7edef18a5b212155c15f5e8b920
++         Kapsanan ağırlıklar ve genişlikler, girdinin dik mi, italik mi yoksa ikisi birden mi olduğu,
++         aralıklarıyla diğer eksenler ve uygulanan yerleşim özellikleri — ya da dosyasız bildirilmiş bir yüzün
++         özellikleri için `Unset`; bu durumda her özelliği kabul eder.
+
+% 2 1 0 18ecba61dae7a5fd17bc504d0149b329
+
+% 3 1 0 159383fb6c6da50318a93ba85fa293e3
+
+% 0 1 0 07fae3b532d799d9037ccf21f667ddde
+
+% 1 1 0 0e1cb3e9d8454f7c0ccb8da1d26aec57
+
+@ 0 29 0 0b3adea0af96d1871ca133ea626f3092
++     entry #weights   ağırlık aralığı
++     entry #upright   dik bir yüzün sunulup sunulmadığı
++     entry #italic   italik bir yüzün sunulup sunulmadığı
++     entry #stretches   genişlik aralığı
++     entry #axes   her biri aralığıyla diğer varyasyon eksenleri
++     entry #features   uygulanan özellikler ya da bilinmiyorsa `Unset`
++     entry #sets   girdinin ağırlığının, eğiminin ve genişliğinin bir yüzü kabul edip etmediği
++     entry #complaint   girdinin veremediği ilk varyasyon ya da özellik ayarı ya da `Unset`
++         `complaint(name, variations, settings)` her varyasyonun eksenini ve değerini `axes`'e
++         (`UnknownAxis`, `AxisOutOfRange`), her ayarın özelliğini ise `features`'a karşı denetler
++         (`MissingFeature`); nedende yazı tipini adlandırır. Bilinmeyen özellikler her şeyi kabul eder.
++   entry .apply   dosyası elde olmayan bir kaynak için bildirilmiş bir kapsama
++       `Coverage(weights, upright, italic, stretches, axes)`; her birinin bir varsayılanı vardır — normal,
++       yalnızca dik, normal genişlik, eksen yok — ve özellikleri bilinmeyen tek bir `Entry` oluşturur. Yüzleri
++       bildirimin söylediğinden ibaret olan bir URL ya da kurulu bir font içindir.
++   entry .of   tablolarından okunan bir font dosyasının kapsaması
++       Değişken bir fontun `fvar`'ından: ağırlık aralığı olarak `wght` ekseni, genişlik aralığı olarak
++       `wdth`, iki duruşu da sunan olarak bir `ital` ya da `slnt` ekseni ve her eksen bir
++       `Variation.Range` olarak. Statik bir fonttan: tek ağırlık ve genişlik olarak `OS/2`
++       ağırlık ve genişlik sınıfları. `OS/2`'nin italik bitleri ve sıfırdan farklı bir `post` italik açısı girdiyi
++       italik yapar. Özellikler `Sfnt#features`'tır. Tabloları okunamayan bir dosyanın
++       kapsaması `Unknown`'dur; bu, pekâlâ sahip olabileceği yüzleri reddetmek yerine her şeyi
++       kabul eder.
++   entry .combine   birkaç kapsamanın birleşimi; herhangi bir `Unknown` tümünü `Unknown` yapar
++   entry #complaint   bir yüzün bu kapsamadan neden dizilemeyeceği ya da dizilebiliyorsa `Unset`
++       İki aşırı yükleme vardır. `complaint(face)` bütün bir yüzü denetler. `complaint(name, weight, slant,
++       stretch, variations, features)` yalnızca verileni denetler: `Unset` olarak geçirilen bir parça
++       denetlenmez; bu, bir yüzün ağırlığı ya da eğimi çalışma zamanında belirlendiğinde derleme zamanı
++       denetiminin kullandığı biçimdir. `Unknown` kapsama asla itiraz etmez.
+
+@ 0 1 0 0c2244085e8284e712a00e43ffb4b3fe
++ entry .Font   bir ortamda yazı tipinin tedarikiyle eşleştirilmiş bir yüz: bir işleyicinin kabul ettiği şey
+
+% 1 1 0 14a85fce5520f1a102b1beb993b35da8
+
+@ 0 6 0 05e009981d69a23c0e13cf49b47f7482
++       Bir `Font in Web`, yazı tipini webde kullanılabilir kılan `Typesettable` tedarikiyle birlikte
++       bir yüzdür; bir `Font in Print` ise bir PDF için aynısıdır. Ortam, fontun
++       `Form`'udur; `Formal`'dan miras aldığı bir tür üyesidir: `Web`, `Print` ya da fontun
++       oluşturulduğu herhangi bir ortam. Bir işleyici fontları yalnızca bu biçimde kabul eder; böylece bir belge
++       tedarikini taşımadığı bir yazı tipini adlandıramaz; belge ardından fontlarının tedariklerini
++       toplar ve ortamının ihtiyaç duyduğu her şeyi üretir.
+
+@ 0 6 0 1f7fe236ec8c62b5160fd2efcc19b6eb
++       Bir font iki yoldan biriyle oluşturulur. `Font(face)` ortamı beklenen türden çıkarsar;
++       bu, `Font in Web` için olduğu kadar `Optional[Font in Web]` için de çalışır; böylece
++       `Lettering(…, font = Font(inter.bold))` gibi bir alan tür belirtimi gerektirmez. `Font.of[Web](face)`
++       ise çıkarsanacak bir beklenen tür olmadığı durumlar için ortamı adlandırır. İkisi de kapsamda bir
++       `Typeface of family is Typesettable in (? >: medium)` — yazı tipi için o ortamda ya da
++       her ortamda bir tedarik — ve bir `Tactic[Font.Error]` gerektirir.
+
+% 2 1 0 125b0bfe28a0eede002b202ace4c0f87
+
+% 3 1 0 1c42b24180ede9de1085b38050d7843d
+
+% 4 1 0 006abfe38fd8410709484402f4cdebf4
+
+% 2 1 0 125872f2f7be30ac107700393afdc178
+
+% 2 1 0 1e3a5fdd1f8219d51307ddf394a88d12
+
+% 2 1 0 101eac0fbc3bb91801c2f7ac6ba22696
+
+% 0 1 0 17dd2c034102d2ee03de10456ee197f4
+
+% 0 1 0 0f155b072f013bfc0a04ba245c6cf25e
+
+% 1 1 0 10f3136a5247606614fcf2298db18f20
+
+@ 0 8 0 0e1f9edb6d01993d0012d3c2e1a7df29
++       Tedarikin dizemediği bir yüz — sahip olmadığı bir ağırlık, bulunmayan bir italik,
++       dosyasının uygulamadığı bir özellik, aralığı dışındaki bir eksen değeri — sentezlenmek ya da
++       sessizce yok sayılmak yerine reddedilir. Ret, font oluşturulurken yazı tipini ve sorunu
++       adlandıran bir `Font.Error`'dur. Tedarikin dosyası sınıf yolundaysa
++       (`Typesettable.embedded(cp"…")`'den gelen `Locus`'u) ve yüzün isteği türündeyse,
++       ret aynı iletiyle bir derleme hatasıdır: _phoenicia: the font
++       at /fonts/Inter.ttf cannot set this face: Inter is not provided at weight 300_. Yalnızca
++       statik olarak bilinen statik olarak denetlenir; çalışma zamanı denetimi her zaman çalışır.
+
+@ 0 1 0 004b61c62a504e291c549425b71844d4
++       Bir font yüzü olarak gösterilir: `Inter 700 italic`.
+
+% 1 1 0 16037dbbbd1d1b5b0f3d596d4cee9c6f
+
+% 2 1 0 0709d8ac5eba537702ba4141abd86bbc
+
+% 1 1 0 022c7470f76563fe1d1b1998f8a8a4ab
+
+% 1 1 0 00c6d790ce27ec4507d47e05e616c43a
+
+@ 0 1 0 1aa7a474aec88e3b11877786d7fa877c
++   entry .Error   bir font okunamadığında ya da bir yüz dizilemediğinde bildirilir
+
+% 1 1 0 070c11b9b382a52f10ac0012a60c942e
+
+@ 0 4 0 019da1316175b04302682a8c61d77367
++         `↯/s.89.1` hatası, _the font could not be used because …_; numarası hatanın alt kodu olan bir
++         `Reason` ile. Tablo okuma nedenleri `Sfnt`'in erişimcileri tarafından;
++         kapsama nedenleri ise tedarikin `Coverage`'ı yüzü reddettiğinde `Font(…)`, `Font.of[…](…)` ve `Font.paired`
++         tarafından bildirilir.
+
+% 2 1 0 1e93e1320fd6713e034c6a69dc493bab
+
+% 3 1 0 0dc8c28f47c5da4f07a3b401b1624d6a
+
+% 0 1 0 0d375dffa5cb104510e1e4be880d77cc
+
+% 0 1 0 107914071670bd261df9fbb8862d6e87
+
+% 0 1 0 0e179f043036efa40dfa965b9dec8eda
+
+% 0 1 0 035922082b4c447c1dcc12eb85a072db
+
+% 1 1 0 03e7fc7e0387bcef0889a2a6c9912504
+
+@ 0 1 0 07b4985405fcfd22113ad33f4438b4cc
++     entry .Reason   neden: eksik ya da okunamayan bir tablo veya tedarikin dizemediği bir yüz
+
+% 1 1 0 0638f6b27c63fd7616ecf253b017f3ec
+
+@ 0 2 0 0e564163af85634f02392d43a498ec5f
++           1'den 4'e kadarki durumlar fonttaki hatalardır; 5'ten 10'a kadarkiler, her biri yazı tipini adlandıran
++           kapsama nedenleridir:
+
+% 0 1 0 01eaeca5798d1a3b02d48ba44beec41c
+
+@ 0 1 0 01d268914a0d3e2d01fb4fa702406f38
++           column  Durum
+
+% 0 1 0 0004db7c0e557bc41b39d50a3f7070d0
+
+@ 0 2 0 059f634aa32c64bb0f1e9ca1c0718973
++           column  İleti
++           column  Not
+
+% 0 1 0 1c4ad983f4b5fa30181d9ad19cc706a5
+
+@ 0 2 0 0054814f03f3d5fb1a93dd1bb214f017
++           row  `UnknownFormat(format)`  2  _the table contains data in unknown format `format`_  kütüphanenin okumadığı bir `cmap` alt tablo biçimi
++           row  `MagicNumber`  3  _the font did not contain expected check data_  yanlış sabite sahip bir `head` tablosu
+
+% 0 1 0 1ddf15d6fbb89b70090a67d9323b6f17
+
+% 0 1 0 13f42d1e7aee81791c845d0381cda9a9
+
+% 0 1 0 1a5ab34546c5197f1220c337f331eb81
+
+% 0 1 0 00ab2183a62de84f0a289632e92f0b2d
+
+% 0 1 0 18b39f7e79dfe7e41b5ae69629822f24
+
+% 0 1 0 0c065683cdd6b3ef11b4bc4dbed67f87
+
+% 0 1 0 1e923beff40363a4089e955ee33b00c7
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
+
+@ 0 14 0 1fff80839d9997da13f14f30e649ef04
++       entry #number   nedenin 1'den 10'a numarası; hatanın alt kodudur
++     entry .communicable   her nedeni iletisi olarak işler
++     entry #reason   neden
++   entry .apply   `Font(face)`: bir yüzü, beklenen türün adlandırdığı ortamda kapsamdaki tedarikle eşleştirir
++       Ortamı beklenen türden çıkarsanan inline bir metot: `Font in Web` ya da
++       `Optional[Font in Web]`; çünkü `Form` bir tür üyesidir ve beklenen tür onu sabitler.
++       Bir `Typeface of family is Typesettable in (? >: medium)` ve bir `Tactic[Font.Error]` gerektirir.
++       Tedarik bir `Locus` taşıyorsa yüzün kaydedilmiş isteği derleme zamanında
++       denetlenir; çalışma zamanı denetimi ardından her durumda çalışır. Beklenen tür yoksa `.of` kullanılır.
++   entry .of   `Font.of[Web](face)`: ortamı adlandırılmış aynı eşleştirme
++       `apply`'ı yüzü alan bir `.Of[medium]` döndürür; böylece yalnızca ortamın yazılması
++       gerekir ve aile yüzden çıkarsanır. Cataclysm'in `Web.font(face)`'i
++       `Font.of[Web](face)`'tir.
++   entry .Of   `.of`'un döndürdüğü, `apply`'ı yüzü alan yardımcı
+
+% 1 1 0 0af5c9210c2d09dd1d95629e46ab13fb
+
+@ 0 14 0 16a55c120b9a73f40a6110c65d862239
++         `Font.of[medium]` bir `Of[medium]`'dur; `Font.of[medium](face)` onun `apply`'ıdır. İki
++         parametre listesi ayrıdır, böylece ortam aile olmadan adlandırılabilir.
++     entry #apply   bir yüzü, adlandırılmış ortamda yazı tipi için kapsamdaki tedarikle eşleştirir
++   entry .paired   inline biçimlerin açıldığı çalışma zamanı eşleştirmesi: önce kapsama denetimi, sonra font
++       `Font.paired[family, medium](face)` `provision.coverage.complaint(face)`'i denetler, bir neden varsa
++       onunla `Font.Error` bildirir, yoksa `Font in medium`'u oluşturur.
++       Inline `.apply` ve `.of` bunun önüne derleme zamanı denetimini ekler; statik denetim gerektirmeyen
++       ya da isteği türünde bulunmayan bir yüze sahip kod bunu doğrudan
++       çağırabilir.
++   entry .showable   bir fontu yüzü olarak gösterir: `Inter 700 italic`
++   entry .inspectable   bir fontu `Font(Face("Inter", Weight(700), Slant.Italic))` olarak inceler
++   entry #face   yüz
++   entry #provision   yazı tipini ortamda kullanılabilir kılan tedarik
++   entry #typeface   yüzün yazı tipi
+
+@ 0 1 0 0cf5baab85f731440b64b372aa49e5a7
++ entry .internal   `Glyph`, `Weight` ve `Stretch` opak türleri ve `Font(…)`'in ardındaki makro
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 4 0 086e18a9ada832a01cf705c32199716d
++       Doğrudan kullanım için değildir. `Glyph`, `Weight` ve `Stretch` burada companion nesneleriyle
++       birlikte opak türler olarak bildirilir ve sayfalarının bulunduğu `phoenicia` paketine dışa aktarılır;
++       nesne, opak türlerin ve `Font` makrosunun kararlı bir yuvası olsun diye vardır.
++   entry .Glyph   bir fontun bir glifi; bkz. `phoenicia.Glyph`
+
+% 1 1 0 1d627a11a94314041be65e496f9e5129
+
+@ 0 3 0 14da46e639e336d4174ab61b53f0904b
++         `Glyph` opak türünün companion nesnesi; onunla birlikte `phoenicia` paketine dışa aktarılır.
++     entry .apply   `Glyph(font, id)`: bir glif kimliğini o fontun bir glifi olarak sarar
++   entry .Weight   1–1000 ölçeğinde bir ağırlık; bkz. `phoenicia.Weight`
+
+% 1 1 0 0ef8f8b9044d280e0bf5f1b0c09c9cc4
+
+@ 0 22 0 0b5ebd34e20d2eb2165fc00ac6091f2b
++         `Weight` opak türünün companion nesnesi; onunla birlikte `phoenicia`
++         paketine dışa aktarılır.
++     entry .apply   bir tamsayıdan, 1–1000 aralığına sıkıştırılmış bir ağırlık
++     entry .Thin   100 ağırlığı
++     entry .ExtraLight   200 ağırlığı
++     entry .Light   300 ağırlığı
++     entry .Regular   400 ağırlığı
++     entry .Medium   500 ağırlığı
++     entry .Semibold   600 ağırlığı
++     entry .Bold   700 ağırlığı
++     entry .ExtraBold   800 ağırlığı
++     entry .Black   900 ağırlığı
++     entry .Range   kapalı bir ağırlık aralığı
++       entry #lower   aralıktaki en hafif ağırlık
++       entry #upper   aralıktaki en ağır ağırlık
++       entry #contains   bir ağırlığın aralık içinde olup olmadığı
++     entry .showable   bir ağırlığı numarası olarak gösterir: `700`
++     entry .inspectable   bir ağırlığı `Weight(700)` olarak inceler
++     entry .value   tamsayı olarak ağırlık
++     entry .to   `lower to upper`: iki ağırlık arasındaki kapalı aralık
++     entry .range   yalnızca bu ağırlıktan oluşan aralık
++   entry .Stretch   yüzde olarak bir genişlik; bkz. `phoenicia.Stretch`
+
+% 1 1 0 0428f2bee5250dd801e6371b89b5e1a5
+
+@ 0 3 0 1710d841929ea8b410f97e4d2dbec662
++         `Stretch` opak türünün companion nesnesi; onunla birlikte `phoenicia`
++         paketine dışa aktarılır.
++     entry .apply   bir yüzdeden, 50–200 aralığına sıkıştırılmış bir genişlik
+
+% 0 1 0 1dc6dc90d21fdf010aa6f9dc5f69d397
+
+% 0 1 0 08d469758f6dd4f91daffd39af248e4f
+
+% 0 1 0 0699a8c2c79ef89f0c27fd14b400230c
+
+% 0 1 0 080b3c0ef8d044b20869433ee9bca0cd
+
+% 0 1 0 147375e30489178d02b8d2e2cd24749d
+
+% 0 1 0 1f20daa655ed25b60a1ec7cecf62ff6f
+
+% 0 1 0 13b3369dc384fd1c1229c72b91260d22
+
+% 0 1 0 167d2d2478be0668074a24f23cee198b
+
+% 0 1 0 08cf05b3dc43292807e370548b988b71
+
+@ 0 17 0 1cd9f63e8eb7f66103b9ab3bcc973586
++     entry .widthClass   1'den 9'a bir OS/2 genişlik sınıfının adlandırdığı genişlik; 5 ya da bilinmeyen bir değer için `Normal`
++     entry .Range   kapalı bir genişlik aralığı
++       entry #lower   aralıktaki en dar genişlik
++       entry #upper   aralıktaki en geniş genişlik
++       entry #contains   bir genişliğin aralık içinde olup olmadığı
++     entry .showable   bir genişliği yüzde olarak gösterir: `100.0%`
++     entry .inspectable   bir genişliği `Stretch(100.0)` olarak inceler
++     entry .percentage   normal genişliğin yüzdesi olarak genişlik
++     entry .to   `lower to upper`: iki genişlik arasındaki kapalı aralık
++     entry .range   yalnızca bu genişlikten oluşan aralık
++   entry .id   glifin fontu içindeki kimliği; 0 eksik gliftir
++   entry .font   `Font(face)` ve `Font.of[medium](face)`'in ardındaki makro
++       Tedarikin `Locus`'unu türünden okur; bu, derleyicinin sınıf yolundaki bir kaynağı adlandıran bir dize
++       değişmeziyse fontu okur (yol başına bir kez), `Coverage`'ını türetir ve yüzün
++       `Weights`, `Slanting` ve `Enabled` tür üyelerini ona karşı denetler; ret durumunda
++       _phoenicia: the font at `path` cannot set this face: …_ ile durur. Ardından
++       `Font.paired`'a açılır.

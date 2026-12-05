@@ -1,0 +1,79 @@
+jiku 2 language
+
+@ 0 1 0 156914880018765e15b73637402051e7
++ info   tersine çevrilebilir yeniden düzenlemeler olarak permütasyonlar, faktöriyel tabanlı ters çevrim tabloları olarak sıkı biçimde saklanır
+
+@ 0 7 0 0b0b3fa346652b010b400ba0e2dc5136
++     İçeride bir permütasyon, kendi
++     [ters çevrim tablosudur](https://en.wikipedia.org/wiki/Inversion_(discrete_mathematics))
++     faktöriyel sayı sisteminde yazılmış hâlidir, bir `Factoradic`: onu benzersiz biçimde
++     tanımlayan tek bir tamsayı; böylece permütasyonlar saklanması ve numaralandırılması bakımından sıkıştırılmıştır ve
++     `Permutation.bySize(n)` hepsini, `n!` tanesini sırayla listeler. *n* öğeli bir permütasyon
++     O(*n* log *n*) bit kaplar; bu, bilgi kuramsal alt sınırdır. `Factorial`, kodlamanın üzerine kurulduğu
++     faktöriyelleri sağlar.
+
+@ 0 1 0 1d26461196f23b53060f7a77f7f68e42
++ entry .Permutation   bir dizinin tersine çevrilebilir yeniden düzenlemesi, faktoradik ters çevrim tablosu olarak saklanır
+
+% 0 1 0 12f1691e82eb607a119924e35c1f9b25
+
+@ 0 3 0 191ec179f21eac24041f768279364dba
++       shuffle.inversions   // List(0, 1, 0, 2, 4)
++       shuffle.expansion    // List(3, 1, 4, 2, 0)
++       shuffle.extent       // 5: altıncı indis yerinde kalır
+
+@ 0 7 0 15bf6ad78c4a6277137f8ef993e37197
++       Bir listeye uygulandığında öğeleri yeniden düzenler (`#apply`); `#inverse` bunu geri alır. Bir
++       permütasyon, oluşturulduğu uzunluğu kaydetmez; yalnızca yeniden düzenlediği baştaki konumları,
++       yani `#extent` değerini kaydeder: her boyuttaki birim permütasyon `Permutation(Factoradic(0))` olur ve
++       `Permutation(Sequence(0, 2, 1))`, `Permutation(Sequence(0, 2, 1, 3, 4))` değerine eşittir. Doğal
++       sayıların sonlu sayıdakini yer değiştiren bir permütasyondur. Daha
++       uzun bir listeye uygulandığında ilk `#extent` öğeyi yeniden düzenler ve geri kalanları oldukları yerde
++       bırakır.
+
+@ 0 6 0 1d35ab5ff297bf2a08f8e670fc50f98c
++         column  İleti
++         column  Not
++         row  `BaseRange(value, base)`  1  _the value `value` is too large for its positional base `base`_  `Factoradic(List(…))`'e verilen bir basamak, konumunun tabanının altında değildir
++         row  `DuplicateIndex(index, element)`  2  _the index `index` was duplicated at `element`_  `Permutation(Sequence(…))` bir indeksle ikinci kez karşılaştı; `element`, onun yeniden göründüğü konumdur
++         row  `InvalidIndex(last, max)`  3  _the index `last` appears, but every index should be in the range 0-`max`_  `Permutation(Sequence(…))`'e verilen bir indeks negatiftir ya da dizinin uzunluğunun altında değildir
++         row  `TooShort(length, min)`  4  _the input, of size `length`, is too short for the permutation of size `min`_  `Permutation#apply` metoduna permütasyonun kapsamından kısa bir liste verildi
+
+@ 0 23 0 0231e4924be1658c1bc45d381f39ea72
++           `BaseRange`, `DuplicateIndex`, `InvalidIndex` ve `TooShort`'tan oluşan bir numaralandırma; her biri
++           iletinin adlandırdığı değerlerle birlikte; her birinin ne zaman bildirildiği için `Permutation.Error`'a bakınız.
++           Her durumun hatanın ikincil kodu olan, 1 ile 4 arasında bir `#number`'ı vardır.
++       entry #number   nedenin ikincil hata kodu, 1 ile 4 arası
++     entry .communicable   her `Permutation.Error.Reason`'ı bir ileti olarak görüntüler
++     entry #reason   permütasyonun neden oluşturulamadığı ya da uygulanamadığı
++   entry #factoradic   permütasyonun faktöriyel sayı sistemindeki sayısı
++   entry #extent   permütasyonun yeniden düzenlediği baştaki konum sayısı: yer değiştirdiği son konumdan bir fazlası
++       Birim permütasyon için sıfır. `#extent` değerinden itibaren her konum sabittir.
++   entry #inversions   ters çevrim tablosu: her konum için, daha önceki kaç konumun daha büyük bir indis tuttuğu
++       İlk `#extent` konumun her biri için sırayla bir girdi. *i* konumunun girdisi
++       en fazla *i* olur; bu nedenle *i* + 1 tabanında bir basamaktır: bunlar
++       `#factoradic` değerinin basamaklarıdır, en anlamsız olan önce. Yer değiştiren her konumdan sonra
++       yerinde kalan bir konumun önünde daha büyük bir indis yoktur; sondaki sabit konumların
++       sayıya hiçbir şey katmamasının nedeni budur.
++   entry #expansion   yeniden sıralanmış indisler: `0` ile `extent - 1` arasına uygulanan permütasyon
++       `.apply` metoduna verilen indisler, yer değiştiren sonuncusuna kadar:
++       `Permutation(Sequence(3, 1, 4, 2, 0, 5))` için `List(3, 1, 4, 2, 0)`. Uzunluğu
++       `#extent` kadardır; bu nedenle permütasyonun yerinde bıraktığı sondaki indisleri içermez.
++   entry #apply   bir listeyi yeniden düzenler ya da bir konumun öğesini aldığı indeksi verir
++       `permutation(list)`, en az `#extent` uzunluğundaki bir listeyi yeniden düzenler; aksi halde
++       `TooShort` ile `Permutation.Error` bildirir; daha uzun bir listenin ilk `#extent`
++       öğesi yeniden düzenlenir, geri kalanı yerinde kalır.
+
+@ 0 1 0 01cf5a1c79149f4814f8f1324782e4d9
++ entry .Factoradic   faktöriyel sayı sisteminde, bir ters çevrim tablosunun yazıldığı biçimde negatif olmayan bir tamsayı
+
+@ 0 9 0 09b0fffac4d2358314803651c90f4b7a
++   entry .apply   en anlamlısı önce gelen, her biri tabanının altında olduğu denetlenen basamaklarından bir faktoradik
++       Son basamağın tabanı 1'dir, bu yüzden 0 olmalıdır; ondan önceki 2 tabanındadır ve böyle sürer.
++       Tabanının altında olmayan bir basamak `BaseRange` ile `Permutation.Error` bildirir, bu yüzden bir
++       `Tactic[Permutation.Error]` gerektirir. Case class yapıcısı `Factoradic(number)`,
++       `BigInt`'i doğrudan alır.
++   entry #number   tamsayı, bir `BigInt` olarak
++   entry #expand   sayının basamakları, en anlamlısı önce, baştaki sıfırlar olmadan
++       `Factoradic(0).expand` `Nil`'dir; aksi halde liste her zaman sıfır olan birler basamağıyla biter.
++       Ters çevrildiğinde bu, bir permütasyonun `#inversions` değeridir.

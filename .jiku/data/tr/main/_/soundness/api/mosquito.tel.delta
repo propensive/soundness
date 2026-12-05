@@ -1,0 +1,88 @@
+jiku 2 language
+
+@ 0 12 0 10414adda7f6030c1052878bb4b577d8
++       Aritmetik, her biri `inline` olan ve boyuta göre anahtarlanan tür sınıfı örnekleriyle yapılır; bu yüzden
++       bir uyumsuzluk derlenmez: aynı boyuttaki iki vektör arasında `+` ve `-` (`.addable`,
++       `.subtractable`), tekli `-` (`.negatable`), bir skalerle `*` ve `/`
++       (`.scalarMultiplicable`, `.scalarDivisible`) ya da aynı boyuttaki başka bir vektörle
++       eleman eleman (`.vectorMultiplicable`, `.vectorDivisible`). İki vektörün skaler
++       çarpımı `*` değil `dot`'tur; skaler sağa yazılır (`2*v` değil `v*2`) ve
++       sonucu elemanlar belirler: bir fit vektörüne bir metre vektörü eklemek
++       metre verir, iki metre vektörünün eleman eleman çarpımı ise bir metrekare vektörüdür.
++       Örnek olmayan işlemler — `element`, `apply`, `list`, `iarray`,
++       `size`, `norm`, `map`, `unitary`, `dot` ve `cross` — `mosquito.internal` içinde bildirilmiş
++       genişletme metotlarıdır, `import soundness.*` ile kullanılabilir ve her birinin orada
++       kendi sayfası vardır.
+
+@ 0 4 0 01a205c0423c852910a63db85979ad4e
++   entry .andThen   `first.andThen(next)`: önce `first`'ü, sonra `next`'i uygulayan dönüşüm
++       Sütun vektörü çarpımı `next*first`; bu, PDF'in satır vektörü çarpımı `first*next`'tir ve
++       altı canlı girdiye özelleştirilmiştir. Elemanın `Multiplicable`, `Addable`,
++       `Zeroic`, `Unital` örneklerini ve bir `ClassTag` gerektirir. Adıyla içe aktarılır: `import mosquito.Affine.andThen`.
+
+@ 0 65 0 1b809a1fa94c090107ca8fa22b1778b5
++     entry .addable   aynı boyuttaki iki vektör arasında `v + w`: elemanlar çiftler hâlinde toplanır
++         İki eleman türü için `value is Addable by value2 to result` ve bir `ClassTag[result]`
++         gerektiren inline bir örnek; sonuç bir `Vector[result, size]`'dır. Eleman
++         toplaması genişletme noktasında çözülür; böylece iki `Vector[Double, n]` bir `dadd`
++         döngüsüyle, iki nicelik vektörü ise quantitative'in birimi denetlenen toplamıyla toplanır:
++         `Vector(1.0*Foot, 1.0*Foot) + Vector(3.0*Metre, 4.0*Metre)` metre cinsindendir.
++         Farklı boyutlar derlenmez.
++     entry .subtractable   aynı boyuttaki iki vektör arasında `v - w`: elemanlar çiftler hâlinde çıkarılır
++         `.addable` gibidir; `value is Subtractable by value2 to result` gerektirir.
++     entry .negatable   `-v`: her elemanın işareti değiştirilir
++         `value is Negatable to result` gerektirir; `-Vector(1, -2, 3)`, `Vector(-1, 2, -3)`'tür.
++     entry .scalarMultiplicable   `v*scalar`: her eleman skalerle çarpılır
++         `value is Multiplicable by scalar to result` gerektirir: `Vector(1, 2, 3)*2`, `Vector(2, 4,
++         6)`'dır ve `Vector(1.0*Metre, 2.0*Metre)*2.0` bir metre vektörüdür. Skaler yalnızca
++         sağda olabilir; `2*v` tanımlı değildir. Bir `Vector` işleneni bunun yerine `.vectorMultiplicable`'a
++         ulaşır, çünkü hiçbir eleman bir vektörle çarpılmaz.
++     entry .scalarDivisible   `v/scalar`: her eleman skalere bölünür
++         `value is Divisible by scalar to result` gerektirir: `Vector(2.0, 4.0)/2.0`, `Vector(1.0,
++         2.0)`'dır ve `Vector(7, 8, 9)/2`, `Vector(3, 4, 4)`'tür; elemanlar nasıl bölünüyorsa öyle,
++         yani tamsayı bölmesiyle.
++     entry .vectorMultiplicable   aynı boyuttaki iki vektör arasında `v*w`: elemanlar çiftler hâlinde çarpılır
++         Hadamard çarpımı; `value is Multiplicable by value2 to result` gerektirir:
++         `Vector(1, 2, 3)*Vector(4, 5, 6)`, `Vector(4, 10, 18)`'dir ve iki metre vektörü
++         çarpılınca bir metrekare vektörü verir. Skaler çarpım `dot`'tur. Farklı boyutlar
++         derlenmez.
++     entry .vectorDivisible   aynı boyuttaki iki vektör arasında `v/w`: elemanlar çiftler hâlinde bölünür
++         `Vector(8, 9)/Vector(2, 3)`, `Vector(4, 3)`'tür.
++     entry .inspectable   tek satırda hata ayıklama gösterimi: `⟨1 ∣ 2 ∣ 3⟩`
++         Elemanı `Inspectable` olan her vektör için kullanılabilir; `∣` ayırıcısı,
++         `Matrix`'in bir satırdaki elemanlar arasında kullandığı ayırıcıdır.
++     entry .showable   bir vektörü uzun parantezler arasında bir sütun olarak gösterir
++         `Vector(1, 3, 6).show` üç satırdır, `⎛ 1 ⎞`, `⎜ 3 ⎟`, `⎝ 6 ⎠`; elemanlar
++         en genişine göre sağa hizalanır. İki bileşenli vektörün orta satırı yoktur, tek bileşenli vektör ise
++         `( 42 )` olur. Elemanın `Showable` olmasını, boyutun bir `ValueOf` olarak bulunmasını ve elemanların
++         genişliklerini ölçmek için kapsamda bir `Text is
++         Measurable` (`import textMetrics.uniformMetric`) bulunmasını gerektirir.
++     entry #data   elemanın kendi sınıfından dondurulmuş bir `Array[element]^{}` olarak bileşenler
++   entry .element   `v.element(i)`: sıfırdan başlayan indisle tek bir bileşen
++       Inline'dır; bu yüzden bir `Vector[Double, n]`'den okuma bir `daload`'dur. Sınır kanıtı
++       gerekmez ve aralık dışındaki bir indis istisna fırlatır.
++   entry .apply   `v(i)`: sıfırdan başlayan indisle tek bir bileşen; `element` ile aynıdır
++   entry .list   bir `List[element]` olarak bileşenler
++   entry .iarray   saklandıkları dondurulmuş `Array[element]^{}` olarak bileşenler
++   entry .size   türdeki boyuttan, bir değer olarak bileşen sayısı
++   entry .norm   Öklid uzunluğu: bileşenlerin karelerinin toplamının karekökü
++       Inline'dır; elemanın, yine elemana dönen `Multiplicable`, `Addable` ve `Rootable[2]` örneklerini
++       gerektirir: `Vector(3.0, 4.0).norm` 5,0'dır ve bir metre vektörünün normu metre cinsindendir.
++   entry .map   `v.map(f)`: her bileşene `f` uygulanmış, aynı boyutta bir vektör
++       Fonksiyon inline'dır, bir `Function1` üzerinden değil döngü gövdesinde uygulanır; bu yüzden
++       ilkel bir eleman yol boyunca kutulanmaz. Sonuç için bir `ClassTag` verildiğinde eleman türünü
++       değiştirebilir (`Vector(1, 2, 3).map(_.toString)`).
++       `Vector(1.0*Metre, 2.0*Metre).map(_*Metre)` bir metrekare vektörüdür.
++   entry .unitary   aynı yöndeki birim vektör, bir `Vector[Double, size]`
++       Her bileşen `norm`'a bölünür: `Vector(3.0, 4.0).unitary`, `Vector(0.6, 0.8)`'dir.
++   entry .dot   `v.dot(w)`: aynı boyuttaki iki vektörün skaler çarpımı
++       Çiftler hâlindeki çarpımların toplamı, elemanın `Multiplicable` örneğinin verdiği türde:
++       `Vector(1, 2, 3).dot(Vector(4, 3, 7))` 31'dir ve `Vector(5*Inch, 2*Inch,
++       Inch).dot(Vector(2*Inch, 3*Inch, 6*Inch))` 22 inç karedir. Inline'dır; eleman
++       aritmetiği çağrı noktasında çözülür. Farklı boyutlar derlenmez.
++   entry .cross   `v.cross(w)`: üç ya da yedi boyutta vektör çarpımı
++       `Vector[left, 3]` ve `Vector[left, 7]` üzerinde iki aşırı yükleme — vektör çarpımının var olduğu
++       yalnızca bu iki boyut — her biri elemanın `Multiplicable`, `Addable`
++       ve `Subtractable` örneklerini gerektirir: `Vector(1, 2, 3).cross(Vector(4, 3, 7))`, `Vector(5, 5, -5)`'tir;
++       ters değişmeli ve her iki işlenene diktir. Yedi boyutlu çarpım
++       Fano düzleminin indis üçlülerini izler. Başka hiçbir boyut derlenmez.

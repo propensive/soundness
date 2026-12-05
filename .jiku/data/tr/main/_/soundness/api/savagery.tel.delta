@@ -1,0 +1,117 @@
+jiku 2 language
+
+@ 0 8 0 0d6b7c2c25c20f1809e27255fa79724d
++     _Savagery_, SVG'yi dizelerden değil değerlerden kurar. Bir SVG belgesi küçük dillerle dolu
++     bir XML'dir — bir yolun `d` özniteliği bir koordinat programıdır, `transform` bir
++     fonksiyon hattı, renklerin ve uzunlukların kendi sözdizimleri vardır — ve bunları birleştiren
++     bir program hepsini aynı anda doğru yapmak zorundadır. Burada bir `Point` bir konum, bir
++     `Delta` ise bir yer değiştirmedir; aralarında vektör aritmetiği bulunan ayrı türlerdir; bir yol,
++     adlandırılmış adımlarla büyütülen bir `Svg.Outline`'dır; bir dönüşüm, koordinatlarına uygulanmayıp
++     şekil üzerinde kaydedilen bir `Transform` değeridir; ve her küçük dil, onu anlayan tür tarafından
++     `in[Xml]` ya da `encode` olarak işlenir.
+
+@ 0 7 0 1e25638d20165bda1bc4a8cd19fdb8ff
++     Ayrıştırma ters yönde çalışır: `text.read[Svg]` ve `text.load[Svg]` (ya da `data.load[Svg]`)
++     SVG metnini türlendirilmiş şekillere geri okur; kökü `<svg>` olmayan bir belge, bozuk yol
++     verisi, bozuk bir renk, uzunluk ya da viewBox veya farklı birimlerde bir genişlik ve yükseklik
++     için `Svg.Error` bildirir. `XmlSchema` gerekmez: alttaki XML serbest biçimli şemaya göre
++     ayrıştırılır, çünkü SVG'nin sözcük dağarcığını şekil türleri doğrular. `construables`
++     paketindeki `svgConstruable`, bir `Svg`'nin bir `image/svg+xml` medya türünden
++     oluşturulmasını sağlayan, adıyla içe aktarılan given'dır.
+
+@ 0 6 0 169a0065353705f3150c9bdb7943c934
++         column  İleti
++         column  Not
++         row  `NotAnSvg(label)`  1  _the root element was `<label>` instead of `<svg>`_  bir parçanın düğümleri arasında hiç `<svg>` olmadığında da
++         row  `MalformedPathData(data)`  2  _the path data `data` could not be parsed_  bilinmeyen bir komut içeren ya da sayı beklenen yerde sayı olmayan bir `d` özniteliği
++         row  `MalformedColor(color)`  3  _the color `color` could not be parsed_  `#rgb`, `#rrggbb`, `rgb(r, g, b)` ya da red, green, blue, black, white, yellow, cyan ve magenta adlı renklerden biri olmayan bir `stop-color`
++         row  `MalformedLength(length)`  4  _the length `length` is not a number with a unit_  kökteki bir `width` ya da `height`; birim isteğe bağlıdır
+
+@ 0 18 0 18422450dceae443168b90fe82eeca40
++         Genellikle doğrudan çağrılmaz; `read[Svg]` ve `load[Svg]` onun üzerinden geçer. Genel
++         metotları önceden ayrıştırılmış bir `Xml` değeri alır; bu, SVG daha büyük bir belgenin bir
++         öğesi olduğunda işe yarar. Yol verisi `M`, `L`, `H`, `V`, `C`, `Q` ve
++         `Z` komutlarını her iki harf büyüklüğünde destekler, bir hareketten sonra örtük bir çizgiyle; `H` ve `V` her iki
++         büyüklükte de göreli `Stroke.Draw`'lara dönüşür, çünkü yalnızca yatay ya da yalnızca dikey
++         mutlak bir çizgi yoktur; bu, mutlak biçimler için kayıplıdır. Dönüşüm listeleri
++         `translate`, `scale`, `rotate`, `skewX`, `skewY` ve `matrix`'i tanır, bilinmeyen
++         fonksiyonları atlar; satır içi bir `style`, `name: value` bildirimlerine bölünür; bir `points`
++         özniteliği boşluk ya da virgülle ayrılmış çiftler alır.
++     entry .labelOf   bir öğenin etiketi, başka her düğüm için `<unknown>`
++     entry .findSvg   bir düğüm listesi içindeki `<svg>` öğesi, hiç yoksa `Svg.Error(NotAnSvg)`
++         Bir `Tactic[Svg.Error]` gerektirir.
++     entry .rootElement   bir `Xml` değerinin `<svg>` öğesi: kendisi ya da bir parçanın düğümleri arasındaki
++         Başka herhangi bir etiketteki öğe için `Svg.Error(NotAnSvg(label))` bildirir.
++     entry .decodeSvg   tanımlarının ve şekillerinin kodu çözülmüş olarak bir `<svg>` öğesi, bir `Svg` olarak
++         Bozuk bir uzunluk, uyumsuz birimler, bozuk bir viewBox, bozuk yol verisi ya da
++         bozuk bir gradyan rengi için `Svg.Error` bildirir.
++   entry .Id   metinden ayrı bir tür olarak bir öğe tanımlayıcısı
+
+@ 0 2 0 0e85a796eff4118b0da08c3e1793579e
++         `Svg.LinearGradient(id, stops*)`; burada her `Stop`, `[0, 1]` aralığında bir konum ve
++         herhangi bir `Chromatic` türünde bir renktir. Ayrıştırılan gradyanların durakları `Color in Srgb`'dir.
+
+@ 0 12 0 02873bfa371bfb9d17dcf4069cd79ad8
++     entry #id   bir şeklin `fill`'inin başvurduğu gradyan tanımlayıcısı
++     entry #stops   renk durakları, sırasıyla
++   entry #width   görüntü alanının genişliği, `#unit` ya da kullanıcı birimleri cinsinden
++   entry #height   görüntü alanının yüksekliği
++   entry #defs   tanımlar; `<defs>` içinde, varsa `@font-face` stilinden sonra yazılır
++   entry #figures   şekiller, çizim sırasıyla
++   entry #transforms   tüm çizime uygulanan dönüşümler: şekiller bunları taşıyan bir `<g>` içine sarılır
++       Her `Transformable`'da olduğu gibi `translate`, `rotate`, `scale`, `skew` ve `transform`
++       genişletmeleriyle eklenir.
++   entry #unit   `#width` ve `#height`'in birimi ya da kullanıcı birimleri için `Unset`
++   entry #viewBox   gösterilen kullanıcı uzayı dikdörtgeni ya da başlangıç noktasından görüntü alanının boyutu için `Unset`
++   entry #Metadata   bir `Document[Svg]`'nin çizim dışında taşıdığı şey: `Encoding`'i
+
+@ 0 5 0 1d2ddda6f36a2e90055fba6ab12e2b4a
++         Her şekil, companion nesnesinin `.encodable`'ı aracılığıyla `figure.in[Xml]` olarak kendi SVG öğesine
++         işlenir, durum adı ve etiketli alanlarıyla incelenir ve bir `id`, satır içi bir
++         `style` ve bir `transforms` listesi taşıyabilir; bunlar yalnızca mevcut olduklarında, bu sırayla `id`, `style` ve
++         `transform` öznitelikleri olarak yazılır. `Figure.fonts`, bir şekil listesinin metin dizdiği
++         yazı tiplerini toplar, böylece bir `Svg` onların `@font-face` kurallarını taşıyabilir.
+
+@ 0 9 0 0ad80893fe54c9d617c772e6b076da8f
++     entry .encodable   bir şeklin SVG öğesi, `figure.in[Xml]` olarak, her alt tür için
++         `Figure` ile sınırlandırılmıştır, bu yüzden bir `Figure`'a olduğu kadar bir `Rectangle`'a ya da bir `Outline`'a da
++         uygulanır.
++     entry .inspectable   bir şekli durum adı ve etiketli her alanıyla işler; çizgiler ve dönüşümler okunaklıdır
++         `Rectangle(position:Point(x:0.0F ╱ y:0.0F) ╱ width:10.0F ╱ …)`: XML'den farklı olarak
++         yol işlemleri tek bir `d` özniteliğine sıkıştırılmaz.
++     entry .fonts   bir şekil listesinin, gruplar dahil, metin dizdiği yazı tipleri
++     entry #fonts   bu şeklin metin dizdiği yazı tipleri: bir `Lettering`'in yazı tipi, bir `Group`'un yazılarının yazı tipleri, aksi hâlde hiçbiri
++   entry .Rectangle   bir `<rect>`: bir konum, bir genişlik ve bir yükseklik
+
+@ 0 9 0 12564c5556cc261a1a75af54c68bd4ad
++     entry #center   merkez
++     entry #xRadius   yatay yarıçap
++     entry #yRadius   dikey yarıçap
++     entry #angle   eksenlerin dönüşü, bir `Angle`; öğeye yazılmaz
++     entry #transforms   `transform` özniteliği olarak yazılan dönüşümler
++     entry #style   satır içi CSS ya da `Unset`
++     entry #id   tanımlayıcı ya da `Unset`
++     entry #circle   iki yarıçapın eşit olup olmadığı, yani öğenin bir `<circle>` olup olmadığı
++   entry .Group   bir `<g>`: birlikte hareket eden, stillenen ve tanımlanan şekiller
+
+@ 0 3 0 1619dc2d969ca1e80a3ac0545df6dfd1
++   entry .apply   iki `Float`'tan `Delta(dx, dy)`
++   entry .showable   yol verisinin göreli bir adımı yazdığı gibi, bir boşlukla ayrılmış iki bileşen
++   entry .inspectable   `Delta(dx:1.0F ╱ dy:-2.0F)`; bir `Point`'ten ayırt etmek için etiketlenmiştir
+
+@ 0 1 0 067c3f297fc288141218a9dd4d0948c8
++ entry .Stop   bir gradyanın renk durağı: `[0, 1]` aralığında bir konum ve herhangi bir `Chromatic` türünde bir renk
+
+@ 0 4 0 13d0e7151ba90b9b15d4aa106442a8e3
++       `Stop(offset, color)`; burada konum bir cardinality `0.0 ~ 1.0`'dır — sınırlı bir sayı,
++       bu yüzden aralık dışındaki bir konum derlenmez — ve renk, `WebColors` değeri ya da bir `Srgb` gibi
++       `Chromatic` örneği olan herhangi bir türdür. `stop.in[Xml]` olarak işlendiğinde
++       renk altı onaltılık basamaktır.
+
+@ 0 6 0 1d62040803a4178d098bd21b0bfef745
++   entry .encodable   rengi `#rrggbb` olan bir `<stop>` öğesi, `stop.in[Xml]` olarak
++       Çıplak bir parametre üzerinden değil `stop <: Stop[color]` olarak sınırlandırılmıştır, bu yüzden
++       xylophone'un her şeyi yakalayan XML kodlayıcısından daha özgüldür.
++   entry #offset   durağın gradyan boyunca bulunduğu yer, `0.0`'dan `1.0`'a
++   entry #color   renk
++   entry #chromatic   oluşturma sırasında yakalanan, renk türünün `Chromatic` örneği

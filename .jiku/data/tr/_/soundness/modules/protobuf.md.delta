@@ -1,0 +1,452 @@
+jiku 2 language
+
+% 0 1 0 1630e7091312466c0f737431da6aa76f
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Hakkında
+
+@ 0 2 0 1ec2d88ba0b2b414141a6c6cc07c9eda
++ [Protocol Buffers](https://protobuf.dev/), gRPC'nin ve hizmetler dünyasının büyük bölümünün aktarım biçimidir.
++ Yoğundur, bir şemaya dayanır ve Google'ın proto3 belirtimiyle tanımlanır.
+
+@ 0 3 0 1a8cc37ba2a7714609282ee3bb3a82c8
++ Burada doğrudan Scala türlerinden kodlanır ve çözülür. Numaralı alanları olan bir case class
++ bir iletinin tanımının *ta kendisidir*. Yazılacak bir `*.proto` dosyası ya da çalıştırılacak bir kod üreteci
++ yoktur ve üretilen baytlar, eşdeğer şema için `protoc` aracının üreteceklerle aynıdır.
+
+@ 0 1 0 1d56f680be8752971b612723ca30f540
++ ### Protocol Buffers üzerine
+
+@ 0 5 0 1d459428aff297530553ad4220cfccf3
++ Geleneksel iş akışı şemayı dilin dışına koyar. İletiler
++ `*.proto` dosyalarında tanımlanır, bir üreteç kaynak kod çıkarır ve derleme ikisini uyumlu tutar. Bu
++ dolaylılık, diller arasında paylaşılan şemalar kazandırır. Bir Scala programıyla konuşan bir
++ Scala programı ya da yalnızca var olan bir proto3 protokolünü konuşması gereken bir program için ise
++ yararı olmayan bir düzenektir.
+
+@ 0 6 0 176c0611bce450690cad74019e56e0b5
++ Burada aktarım biçimi case class'ın kendisinden [türetilir][derivation]. Alan numaraları, proto3'ün ihtiyaç duyup
++ Scala'nın sahip olmadığı tek şeydir ve bir ek açıklamadan gelir. Geri kalan her şey
++ alanların türlerinden çıkar: varint'ler, zig-zag kodlaması, uzunlukla sınırlandırılmış iletiler
++ ve paketlenmiş tekrarlı alanlar. Bu yüzden aktarım biçimi ile kod birbiriyle çelişemez; bu da
++ tek bir tanımla [doğruluktur](../../philosophy/correctness.md). Kodlama, `protoc` aracının kendi çıktısına
++ karşı doğrulanmıştır.
+
+@ 0 2 0 15acddcd363eaa3f0f4197312adb9f3a
++ Her şey `soundness` paketinden gelir. Örnekler her hatayı bir istisna olarak fırlatır;
++ son iki içe aktarma ise baytları onaltılık olarak yazarak sonuçlarını yazdırmalarını sağlar:
+
+% 2 1 0 1d8fb0479565ac840034588c0ef79ff8
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 0b21de5890a84d8d05926f25583daec4
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 1 0 0fea20cf03941bff0686881cc407e498
++ ### İletiler
+
+@ 0 1 0 138f5203fac4ebff0731e13241b0718e
++ Bir ileti, alanları proto3 alan numaralarını taşıyan bir case class'tır:
+
+% 2 1 0 102a04dff5cd3a850bfd1f0255984095
+
+% 0 1 0 09c425e64775366b03effcce4077ce26
+
+% 1 1 0 1544ee30e73ab20d0a1862b76e50816d
+
+@ 0 2 0 15cc21d570dbcba9120e0782ff1a3e78
++ `in[Protobuf]` bir değeri ileti olarak kodlar, `encode` ise iletinin baytlarını verir.
++ `read[Person in Protobuf]` baytları yeniden türe okur:
+
+% 2 1 0 0fb887a54f5479da133c0a8a6316d689
+
+% 0 1 0 1097122d5306045c01e925367c6b76d4
+
+% 1 1 0 197647e241e1126f02a7433d1ced1ce9
+
+% 3 1 0 087d1d64a6135c620d340dc267803220
+
+% 4 1 0 14589ce55d7ba3bb036e0d88184b5b80
+
+% 5 1 0 0bc0d086a53ea84c1f08d64ecf3f806c
+
+% 0 1 0 13423416dcdf23d6180ec02a126fafb0
+
+% 0 1 0 155fbde3fab96d13112e9c7e7318e530
+
+% 1 1 0 1c730d309b9ec5c119aaa74ade107ada
+
+@ 0 2 0 11aef426bd88cc6602e9fe1f4b81d028
++ Çözme, daha sonra incelenmek ya da dönüştürülmek üzere genel iletide de durabilir.
++ `read[Protobuf]` bir `Protobuf` değeri verir, `as[Person]` ise onu dönüştürür.
+
+@ 0 3 0 12df9020243084500162ba60747637d7
++ Ek açıklama yapılmamış alanlar bildirildikleri sırayla numaralandırılır. Numaralar,
++ bir protokolün evrimi gerektirdiği üzere seyrek olabilir: `@field(3)` ve `@field(7)` olup arada hiçbir şey olmayabilir.
++ [Ek açıklamalar](annotations.md), `@field` ek açıklamasının nasıl okunduğunu açıklar.
+
+@ 0 1 0 1cfdcc13b266d99f0e35b97b06065c70
++ ### Alan türleri
+
+@ 0 3 0 149c55d46779ce7d0c21027f3b35eaf6
++ Scala türü proto3 kodlamasına karar verir. Boyutlu [sayısal türler](numbers.md#numeric-types)
++ proto3'ün tamsayı çeşitlerine tam olarak karşılık gelir; bu yüzden türün seçimi aktarım
++ kodlamasının seçimidir:
+
+% 2 1 0 1c30a055bfa2ed7d1987c8d8cbcfb5ac
+
+@ 0 3 0 0d2edc6975a147e5181483bff9dc958a
++ column  Scala türü
++ column  Proto3 türü
++ column  Aktarım kodlaması
+
+% 0 1 0 01d32ff0eebd70221a4b3c2ae201bfce
+
+% 0 1 0 012b2e753a6ede14076364ebc3eaa477
+
+% 0 1 0 138f2e6ffb380e8e0ebd94012f9478f0
+
+% 0 1 0 01f00c38b9ac6c4901fce6ee765e3375
+
+% 0 1 0 1a7ca44e3ec6889816cee3eab31117d1
+
+% 0 1 0 1e785bbec8eea4390caab135db0a1038
+
+% 0 1 0 011bc928594be9671079f0463be7aa63
+
+@ 0 11 0 04668866833ede4e0c6d8ba007dabd45
++ row  `B32`  `fixed32`  dört bayt
++ row  `B64`  `fixed64`  sekiz bayt
++ row  `Float`  `float`  dört bayt
++ row  `Double`  `double`  sekiz bayt
++ row  `Text`  `string`  uzunlukla sınırlandırılmış UTF-8
++ row  `Data`  `bytes`  uzunlukla sınırlandırılmış
++ row  bir case class  iç içe bir ileti  uzunlukla sınırlandırılmış
++ row  bir numaralandırma ya da mühürlü hiyerarşi  `oneof`  alan numarasıyla seçilen varyant
++ row  `Optional[T]`  açık varlık bilgisiyle `T`  `Unset` olduğunda hiçbir şey
++ row  `List[T]`  `repeated T`  bir sayı ya da `Boolean` için paketlenmiş
++ row  `Map[K, V]`  `map<K, V>`  tekrarlı anahtar–değer girdileri
+
+% 1 1 0 01041c275d7f28c01d701e2bccba607d
+
+@ 0 1 0 0729f9881babb30f0b893674c394e8a2
++ Bir ileti bunları serbestçe karıştırabilir:
+
+% 2 1 0 17f611aeaa4ad3e206a48400967936ec
+
+% 0 1 0 05dc8976bbc480cd191aa89d12d46ba7
+
+% 0 1 0 001b9e38b03d63d701056fda17b7b8e6
+
+% 0 1 0 17a116b892de11b41d3265145b33d763
+
+% 0 1 0 0fefdaa78beee7f202bac112679ed3a4
+
+% 1 1 0 1fe727fbc8a236b217214c8e3036ca89
+
+@ 0 5 0 1c89f1b4ac6db3bd0ceed7d0da135e39
++ Tekrarlı bir alan, `List` biçimiyle aynı baytlara sahip, dondurulmuş bir dizi de olabilir: `Array[Long]^{}`, `Array[Double]^{}` ya da
++ `Array[Message]^{}`. [Doğrudan okunan ya da yazılan](#parsing-directly) veriler için seçilmesi gereken
++ gösterim budur. Ayrıştırıcı onu her öğe için bir hücre ayırmadan ve bir sayıyı kutulamadan
++ doldurur, yazıcı ise onu dizinle
++ dolaşır.
+
+@ 0 1 0 0e2a7c415c6010de06d6fe012b106b94
++ ### Varlık, tekrar ve eşlemler
+
+@ 0 2 0 0fd885dfa3ef6d5a0bd7c86e30357267
++ Proto3'ün yokluğu ele alışı bilinen bir kafa karışıklığı kaynağıdır. Burada hangi davranışın
++ geçerli olduğunu tür söyler:
+
+% 2 1 0 1b406e3e0b6aa5c10e3665d0a6427ccc
+
+% 0 1 0 1a2d56dabd7a6e461bb4e7231c7806c6
+
+% 0 1 0 1ffc3e5bd292ae1c12a97ba61250be55
+
+% 0 1 0 06d36fe798bbd3e91885939b5044ef24
+
+% 1 1 0 0a94a5070c775bd11dbbc4c8b5d05490
+
+@ 0 2 0 0422b8efd2e33ab001e480a720b5da26
++ Bir `Optional` alanın açık varlık bilgisi vardır. Atanmamışsa hiçbir şey yazmaz ve
++ `Unset` olarak geri okunur; bu, var olan ama boş olan bir alandan farklıdır:
+
+% 2 1 0 07941b7d1d2666c806ab096833358a8d
+
+% 3 1 0 0a340f3c56f93406108503758f05eb61
+
+% 4 1 0 18838239412d83b01ceee68c22697d96
+
+% 0 1 0 0efb0cde629c5a891bc84c15b5ecf912
+
+% 0 1 0 1b8f5253fa07ac8d009cecb7e25db0ca
+
+% 1 1 0 0a510acf99e5bad50abbabf0c3764882
+
+@ 0 4 0 09a268fae9cbd769177fc31cd2ee41cd
++ Bir `List` alanı tekrarlıdır. Sırasını korur ve varsayılan değere sahip öğeleri de
++ korur: `0, 1, 2` listesi sıfırı kaybetmeden üç öğe olarak geri okunur. Tekrarlı
++ sayılar, proto3'ün bir yazıcıdan istediği gibi, uzunlukla sınırlandırılmış tek bir alana paketlenir. Bir
++ okuyucu, proto3'ün bir okuyucudan istediği gibi, hem paketlenmiş hem de paketlenmemiş biçimleri kabul eder.
+
+@ 0 2 0 15f6af7ab23222b2137039080488ad4e
++ Bir `Map`, bir anahtar ve bir değerden oluşan standart tekrarlı iletilere dönüşür; bu yüzden aktarımdaki bir
++ `Map[Text, Int]`, tam olarak `map<string, int32>` neyse odur.
+
+@ 0 1 0 0e55b9e10d81bff31990227db99a2950
++ ### Bir iletide gezinmek
+
+@ 0 3 0 12388a9cd0b33ca103370ba381d2ed05
++ Bir iletinin alanları adla değil numarayla anahtarlanır; bu yüzden bir optik bir alanı
++ numarasıyla seçer: `Prim` 1. alan, `Sec` 2. alandır ve bu böyle sürer. Bir [mercek](optics.md) iç içe
++ iletilerin içine uzanır ve bir alanı geri kalanını bozmadan değiştirir:
+
+% 2 1 0 041c8ea85c6165d006e52b32dada43c8
+
+% 0 1 0 0c6cc914be2147521db841611263ae02
+
+% 0 1 0 1480eea5d63c739e10bf3e419318e0d1
+
+% 0 1 0 01ce9b1f20a249dd0a94a3be6168c190
+
+% 0 1 0 095a9c715a9fe5ba045c1f8ae2152f70
+
+% 1 1 0 1a66dc59c6d30b520ef090dc18d5ac65
+
+% 3 1 0 1050d4a66e55c55301f568d81a36ee7c
+
+% 4 1 0 069b7deb2f92afa218cb60253e742ab0
+
+% 5 1 0 177a7334879920061a8a2e8e0d08715d
+
+% 0 1 0 1c61c07464a3b3db009087ab80fd038b
+
+% 1 1 0 17be8062455485f70202053395a09c55
+
+@ 0 2 0 00b5d89b9cf0f57f1025e49c39a03530
++ Bir iletinin tek bir alanı değiştirilerek aktarılması, geri kalan her şeyin ise, bu programın bilmediği
++ alanlar da dahil olmak üzere, el değmeden geçirilmesi gereken yerde kullanılacak olan budur.
+
+@ 0 1 0 0cc2c6ad40b665a60a8186deeb082e3f
++ ### Hatalar
+
+@ 0 2 0 11d8432f63c4283b1455fa17bee71b9f
++ Hatalı biçimlendirilmiş bir ileti bir `Protobuf.Error` hatası bildirir. Hata sorunu ve, baytlardaki bir kusur için,
++ konumunu belirtir; böylece aktarımdaki bir kusur onaltılık bir döküm yerine hatadan ayıklanır:
+
+% 2 1 0 07c00ab9bb896713155a8899bb56a830
+
+@ 0 7 0 1cf2225535256ae705dd52b63e3bd0ec
++ column  Gerekçe
++ column  Bildirildiği durum
++ row  `Truncated`  veri bir alanın ortasında bitiyor
++ row  `MalformedVarint`  bir varint hatalı biçimlendirilmiş
++ row  `UnexpectedWireType`  bir alanın aktarım türü, Scala türünün okuyamadığı bir tür
++ row  `Overflow`  bir sayı türü için fazla büyük
++ row  `MissingField`  zorunlu bir alan yok; hata bir konumu değil, alan numarasını belirtir
+
+% 1 1 0 0268b7a98f54f84107ccf05f9d409bd1
+
+@ 0 2 0 1be3132d2e0caf7210bb6d7f0c4ecef1
++ Konum, ayrıştırılmakta olan ileti ya da iç içe ileti içindeki bir konumdur.
++ Burada kodlanmış bir `Person` değerinin son baytı kaybolur:
+
+% 2 1 0 14bae7783c3f1caa11829835e6d049b4
+
+% 3 1 0 07645d32310a672a08b3fc4eb793351a
+
+% 0 1 0 036507956a3da5f908cf31ec98bf4ed3
+
+% 1 1 0 07f2b8311cc534e60b2b7413314b03b3
+
+% 0 1 0 0b47b20191ec5a610ced22e2ac8e4b97
+
+% 1 1 0 115fca36959c88bc0bf55ca5ae69bc68
+
+@ 0 1 0 0e3bb68f6ccb7bb70a610920dd1efe90
++ ### Uyumluluk
+
+@ 0 2 0 0a0bef5f7ad3cbfd1d88c1d2564a5df4
++ `protoc` ile uyumluluk hem yapı gereği hem de testle sağlanır. Protocol Buffers belgelerindeki
++ standart örnek ileti, belgelenmiş baytlarına, `08 96 01` değerine kodlanır:
+
+% 2 1 0 135d43ac53a0dd361f979a70c5ed7799
+
+% 0 1 0 00a20308385bd42d02944c5664f97c39
+
+% 1 1 0 0c542529c6c8c3640ec60cafc78f6ddc
+
+% 3 1 0 1ffd655bcae95e9a1a8b11734819bcac
+
+% 4 1 0 0d96e4c3517d82f00087f20b6aa49f31
+
+% 5 1 0 06219e2a1d7bfaa510642bab15b55514
+
+% 0 1 0 0776f562a70603cd130d258a4f9323dd
+
+% 1 1 0 18224491e314102f01cb68317853eb24
+
+@ 0 3 0 17103336169b872710e8fc9b7bfd6d03
++ Boyutlu sayısal türlerin kodlamaları yalnızca yazılıp geri okunmakla kalmaz, kaydedilmiş aktarım
++ verilerine karşı denetlenir; çünkü yazma ve okuma, ikisi de yanlış olsa bile
++ birbiriyle uyuşur.
+
+@ 0 3 0 0cea8b00a7fb91a10be24797488df0d6
++ Bir iletinin birlikte çalışabilirliğe ihtiyacı olmadığında alan numaraları tamamen atlanabilir.
++ Hiç ek açıklaması olmayan bir ileti, alanlarını bildirildikleri sırayla birden başlayarak numaralandırır; bu,
++ `protoc` aracının aynı bildirimler için üreteceği numaralandırmadır:
+
+% 2 1 0 14a90a76bbbe3b1119b5a42086bd145c
+
+% 0 1 0 0ca22e7e25807c4b1bae144ef355b864
+
+% 1 1 0 1c388e93c408d8981692577bd062d418
+
+@ 0 1 0 0d7d72dd795d6afd0ab45189385226ce
++ ### Doğrudan ayrıştırma
+
+@ 0 3 0 1099374a9151d56100ddc9604d227842
++ `Protobuf.Parsable` örneği olan bir tür, aktarım baytlarından alan alan doğrudan okunur
++ ve ara bir `Protobuf` değeri kurulmaz. Örnek
++ [derleme zamanında][compiletime] türetilir ve iletinin tam o biçimi için bir ayrıştırıcı oluşturur:
+
+% 2 1 0 1538f11f825f70570c757fb4fbd9d7a4
+
+% 3 1 0 10720197723e35c81e8b39f41af10c50
+
+% 4 1 0 1458100a672abb7f1917ef9619a88a89
+
+% 0 1 0 19956a4741695f110530020d8e4ca10e
+
+% 0 1 0 062ed8701236046300587e7836ed585a
+
+% 0 1 0 0f34afb80a8d9f2f0fb88b175ad15b27
+
+% 1 1 0 1c59905b481005c60d1416f828f69a37
+
+@ 0 3 0 134ecdc33ac2f09919a51d03d12a90eb
++ Türetme adıyla içe aktarılır. Alan türlerinin elle yazılmış `Inlinable`
++ örnekleri olan bir ileti, bu örnekleri kod derlenirken değerlendiren `locomotion.staged` modülüne
++ de ihtiyaç duyar. Bu modül olmadan böyle bir alan kendi `Decodable in Protobuf` örneği üzerinden çözülür.
+
+@ 0 6 0 185475710071c24a0eaf7e600f432189
++ Bir [akıştan](streams.md) okumak da aynı şekilde çalışır ve girdi hiçbir zaman önceden
++ bir araya getirilmez. Ayrıştırıcı her öbeği geldikçe okur; böylece iki öbeğe bölünmüş bir alan,
++ bütün olarak gelen bir alanla tamamen aynı biçimde okunur. Tutulan bellek, okunmakta olan tek bir alanla
++ sınırlıdır; tek istisna, varyantı seçilirken iletisi tutulan bir oneof'tur.
++ Buna karşılık `read[Protobuf]` iletinin tamamını belleğe okur, çünkü bir `Protobuf` değeri
++ kendi baytlarından ibarettir.
+
+@ 0 1 0 1abd37e896cbdb3e12c3207c12bff33f
++ ### Doğrudan yazdırma
+
+@ 0 5 0 076bbac385dc49d205b83332248e0705
++ Aynı türetme yazma tarafını da üretir. Bir `Protobuf.Printable` örneği bir değerin
++ alanlarını doğrudan çıktı dizisine yazar. İki geçiş yapar: biri iç içe her uzunluğu ölçmek, diğeri
++ yazmak için. Hiçbir alan ara bir `Protobuf` değerine kodlanmaz ve hiçbir iç içe
++ ileti kodlanıp sonra üst iletisine kopyalanmaz. Kapsamda bir örnek varsa
++ `in[Protobuf]` onu kullanır:
+
+% 2 1 0 0e6d976f67ff78601177597e807238d8
+
+% 3 1 0 02ed5603b9b83af51812f9f7bd667946
+
+% 4 1 0 0a9f5ed0edd4dc13074c58d61e6849c0
+
+% 0 1 0 15d88510bf3ee27a1b82d34b7f764fa9
+
+% 0 1 0 11efaf3a47554a351b4ed306b2f06dd1
+
+% 1 1 0 084d02545e5bbfb20f32bb9884be09fd
+
+@ 0 3 0 183c6d9b8af63a080cbccd962a867647
++ Baytlar, türetilmiş kodlamanın yazdıklarıyla tam olarak aynıdır. Bu yüzden bir ileti bir bağlantının
++ bir tarafında doğrudan yazdırılıp diğer tarafında `Protobuf` değeri üzerinden
++ çözülebilir.
+
+@ 0 3 0 1697a8ae416d8ac716523f36597e503b
++ `in[Data over Protobuf]`, `read[Person in Protobuf]` işleminin aynası olarak baytları
++ tek adımda yazar. Bir `Printable` varsa doğrudan yazdırır, yoksa
++ `Protobuf` değeri üzerinden kodlar:
+
+% 2 1 0 18c7083c41802e441d63de73b2475831
+
+% 0 1 0 03c801bf8d5fea8208606aadd6c5fa70
+
+% 1 1 0 1e3fddd8869469010d668f36f791c031
+
+% 3 1 0 1b20d6811d74dbbb0b7efd5cee74bcd9
+
+% 4 1 0 06e37187686ce73c119548a6a32a9aff
+
+% 5 1 0 104bb116f25ddb06074cca367b8ef1d5
+
+% 0 1 0 14fe786655b59ef71698ce47aeadf86d
+
+% 1 1 0 1806acb76d44d4f40e63440023137f55
+
+@ 0 1 0 1c555ed5399ee61c077ba377bf165e62
++ ### Her tür için yolu seçmek
+
+@ 0 2 0 091846eaf15f4bc80b41b28f66c8ea4d
++ Her tür için bir örnek bildirmek, bu davranışı seçmenin bir yoludur. Bir ileti iki örneğini de
++ aynı anda kendi companion nesnesine üretebilir:
+
+% 2 1 0 08cfa78ef3157635113e4a04aee8eea5
+
+% 0 1 0 17fa726b107642630e155ba9c6bdc4a4
+
+% 1 1 0 0af73fd2e2f580250c45cf18bec729e1
+
+@ 0 2 0 09b3e91d07f424e51a0cd457fb445698
++ Bu durumda tek bir içe aktarma, kapsamdaki her ileti ve oneof için yolu, hiçbir bildirim gerekmeden
++ seçer. Genel bir case class ya da bir koleksiyon ne bir ileti ne de bir oneof'tur:
+
+% 2 1 0 11563f180ef238bd0801b45a5aee7ae9
+
+% 0 1 0 045ed05bf2334f7915bbdf3e5346fef9
+
+@ 0 5 0 17ee1737a05bef740d9d4e0ee9b4deff
++ column  Bir ileti ya da oneof için
++ column  Başka herhangi bir tür için
++ row  `codecs.direct`  üretilmiş bir ayrıştırıcı ve yazıcı  türetilmiş kodekler
++ row  `codecs.derived`  kapsamda doğrudan bir örnek olsa bile türetilmiş kodekler  türetilmiş kodekler
++ row  `codecs.strict`  üretilmiş bir ayrıştırıcı ve yazıcı  bir derleme hatası
+
+% 1 1 0 1c4a5ca0c3b60b3f0303bde3b2d28ecc
+
+@ 0 1 0 0611235d2f5642a31571e7cd0e240bd3
++ Kipler birbirinin alternatifidir; bu yüzden her seferinde yalnızca biri içe aktarılmalıdır.
+
+@ 0 3 0 18693999764dea6a1fbae92c198bcfbf
++ `codecs.direct` altında `Protobuf.Direct` türeten bir tür, her kullanımda yeniden üretmek yerine
++ bir kez ürettiği örnekleri kullanır; yeniden üretmek derleme zamanına mal olurdu. Sonuçlar
++ her iki yoldan da aynıdır. Yalnızca hız ve hatalarda bildirilen konumlar farklıdır.
+
+@ 0 4 0 0bd395e700bf1597112c46355e87be7d
++ `codecs.strict`, geri düşmemesi gereken kod için `codecs.direct` demektir. Doğrudan kodeki olmayan bir türde
++ `read[Play in Protobuf]` ya da `in[Data over Protobuf]`, türü belirten bir
++ derleme hatasıdır. `in[Protobuf]` aktarım değerinin kendisini adlandırır ve
++ kısıtlanmaz.
+
+@ 0 1 0 1aafd36eb32adf7712df97508aec736e
++ ### HTTP üzerinden Protocol Buffers
+
+@ 0 4 0 1aea70cc2abd54a600d2310312575a6c
++ Bir `Protobuf` değeri, `application/protobuf` medya türüyle bir istek gövdesi ya da yanıt gövdesidir
++ ve bir gövde geldiğinde yeniden ayrıştırılır. Böylece ikili bir API,
++ bir [JSON API'si](json.md#json-over-http) ile aynı kodla tüketilir ve sunulur. Yalnızca
++ biçimin türü farklıdır. [RPC](rpc.md), bu tür iletiler üzerine türlendirilmiş uzak çağrılar kurar.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### İlgili konular
+
+@ 0 1 0 1c00c681a61d589f0f5a2d6d0279de30
++ - [İkili veri](binary-data.md), aktarım biçiminin altındaki baytları açıklar.

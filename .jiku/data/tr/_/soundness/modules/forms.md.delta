@@ -1,0 +1,166 @@
+jiku 2 language
+
+@ 0 1 0 168196334f18aeaf07cb0c1a1f564eb7
++ ## Formlar
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Hakkında
+
+@ 0 5 0 08588ae0d9ef15990daa04173dee371d
++ Bir HTML formu bir veri türüne yönelik bir kullanıcı arayüzüdür ve burada form türün kendisinden
++ üretilir. Bir case class, her alan için etiketli bir giriş ve alanın türüne göre seçilen bir
++ bileşenle bir form üretir. Bir gönderim yeniden case class'a çözülür ve doğrulama
++ başarısızlıkları onlara neden olan alanlara iliştirilir. İç içe case class'lar
++ iç içe alan kümelerine dönüşür; böylece form verinin yapısını yansıtır.
+
+@ 0 1 0 15f16e187bbdbbea0f18b2a2bd3d617f
++ ### Formlar üzerine
+
+@ 0 4 0 082e8dfc91e0c5ff13f596c998cd5fcd
++ Formlar çoğu web uygulamasında iki kez yazılır: bir kez HTML girişleri olarak, bir kez de
++ geri gelenin ayrıştırılması ve doğrulanması olarak. İki yarı elle tutarlı tutulur. Veride yapılan
++ her değişiklik, örneğin yeni bir alan, yeniden adlandırılmış bir alan ya da daha katı bir tür, her
++ ikisinde de yapılmalıdır; yoksa form, toplamayı iddia ettiği veriden uzaklaşır.
+
+@ 0 5 0 0db0c9b7b69fe4100dfd3821c7be49b0
++ Her iki yarıyı tek bir türden [türetmek][derivation] tekrarı ortadan kaldırır. Tür hangi
++ alanların var olduğunu ve her birinin neyi kabul ettiğini söyler. Bileşenler alanların türlerinden çıkar.
++ Bir gönderimi çözmek, programın geri kalanını yöneten aynı doğrulanmış türleri uygular;
++ dolayısıyla hatalı biçimlendirilmiş bir e-posta adresi, e-posta alanını gösteren bir iletiyle
++ formda başarısız olur. Bu, tek bir doğruluk kaynağı aracılığıyla [doğruluktur](../../philosophy/correctness.md).
+
+@ 0 2 0 08f142c6dc6fdbb31f394564d8004d95
++ Her şey `soundness` paketinden gelir. Son içe aktarma, örneklerin sonuçlarını yazdırmasını
++ sağlar:
+
+% 2 1 0 0f745224983699021dac04bbe844e68e
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 1e6efd6ba2ee26271b8f1afe03e46881
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 1 0 11705d700f7701241eee627da978f20c
++ ### Bir formu çizmek
+
+@ 0 2 0 0e4939c0d018e7e81b9d6e44ecfff070
++ `elicit`, bir türün formunu sunulmaya hazır [HTML](html.md) olarak çizer. `edit` ise onu
++ var olan bir değerden doldurulmuş olarak çizer:
+
+% 2 1 0 06d9a77898a98e6a0a35b6a4b819f492
+
+% 0 1 0 12c5781411ce8df600e42adec8d9409a
+
+% 0 1 0 031ae47311cf570d05242c937cd26044
+
+% 0 1 0 056f45d0b43bf51c18c4106f79ba8dce
+
+% 1 1 0 13394f7d3bb5ce75081757cd69aedbb6
+
+% 3 1 0 196e46597aed5264050269039a58f407
+
+% 4 1 0 0a3fff44615041250391fc1c43867b53
+
+% 5 1 0 06557776e30687911c0bd6de7d03a269
+
+% 0 1 0 0f763904aac3ceb60224537300dba089
+
+% 1 1 0 128014851ed987600c44f207ebd5a698
+
+@ 0 3 0 172b600f6b9547b70c1dfd1f238f3525
++ Her alan adından türetilen bir etiketle görünür; böylece `leader`, "Leader" olur. İç içe bir
++ case class, açıklama başlığı olan bir `<fieldset>` olur; böylece formun yapısı kendini
++ açıklar.
+
+@ 0 1 0 10e8abd500d5355b0925b24afd5fd462
++ Her alanın bileşeni türüne göre seçilir:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 1 0 0ecc7117ed09dd040d364770f02a7295
++ column  Alan türü
+
+% 0 1 0 07e5c7d8a05f0c7c150fe24a94d90cbb
+
+@ 0 6 0 001aa5d9a509581a152fc862ff42560c
++ column  Çizildiği biçim
++ row  `Boolean`  `Checkbox`  bir onay kutusu
++ row  bir numaralandırma  `Combobox`  durumlardan oluşan bir `<datalist>` ile bir metin girişi
++ row  `Reference[entity]`  `Dropdown`  listelenen varlıklardan oluşan bir `<select>`
++ row  `Text` olarak kodlanabilen diğer her tür  `Field`  bir metin girişi
++ row  bir case class  yok  alanlarından oluşan bir `<fieldset>`
+
+% 1 1 0 17ea37663dc0fb811160659a806c506f
+
+@ 0 1 0 0c0fdb72612479f50276d42f14943021
++ ### Gönderimler
+
+@ 0 2 0 093fc17af4a0d9df0ee2617e63fb5666
++ Bir gönderim bir `Query` olarak gelir: bir form gönderisinin anahtar ve değer çiftleri; bunlarda
++ iç içe alanlar `leader.name` örneğinde olduğu gibi noktalıdır. `as` onu türe çözer:
+
+% 2 1 0 1e70a100b748aa0b17f03d2c62926625
+
+% 0 1 0 05b3aa41a0ab130d187cb0a15f3e4431
+
+% 1 1 0 00d57f922281f0f0184c31a573d1c23b
+
+% 3 1 0 0ddf4497666b8bd61acc490efcc640d0
+
+% 4 1 0 08c642ac7577858b00e6c5feecc7908b
+
+% 5 1 0 12c5b75ff2dca513076da2ab2543b5b5
+
+% 0 1 0 0389b82f3f45bad10a681078ab116323
+
+% 1 1 0 0742dd1918a8d4be16a5ea6fc9d7d0cb
+
+@ 0 5 0 01d7a5377e924a8617f2480d829c29b2
++ Alanlar her yerde kullanılan aynı türler aracılığıyla çözülür. Bir
++ [`EmailAddress`](network-addresses.md#email-addresses) ayrıştırılabilmeli ve bir
++ [`Name`](names.md) kurallarını karşılamalıdır. Bu nedenle bir formun doğrulanması ayrı bir
++ kurallar kümesi değildir. Tür sisteminin sınırda olağan işini yapmasıdır ve bir
++ başarısızlık, hatalı alana bir işaretçi taşır:
+
+% 2 1 0 0e48b76268981a0b1241289de9854127
+
+% 3 1 0 19cca74033a2c71419bec283d8e506dd
+
+% 0 1 0 036507956a3da5f908cf31ec98bf4ed3
+
+% 1 1 0 07f2b8311cc534e60b2b7413314b03b3
+
+% 0 1 0 013f911a420f94a7158aa0945de503f7
+
+% 1 1 0 1da2f77fbd8f251c13e3d03b864f6422
+
+@ 0 2 0 12d7d5af045f553e0a7032812eedc801
++ [Çözme](decoding.md#requiring-a-value), bir alanın türünün alanın zorunlu olup olmadığına nasıl
++ karar verdiğini açıklar.
+
+@ 0 1 0 06721b11e346cde9170c88e0b8a8fb07
++ ### Form döngüsü
+
+@ 0 3 0 14628e26c9c075c11e295da695ca7bb7
++ Bir form bir döngüdür: değer tamamlanana kadar çiz, gönder ve hatalarla yeniden çiz.
++ `elicit`, gönderilen `Query` değerini ve doğrulamanın durumunu alır; böylece yeniden çizilen
++ form, girilenleri, hatalar alanlarına iliştirilmiş olarak gösterir.
+
+@ 0 3 0 167ec85cb404b0960fafe02742978202
++ Bir [sunucu](http-server.md#responses) işleyicisi döngüyü, başarıda çözerek ve başarısızlıkta
++ yeniden çizerek çalıştırır. Bu nedenle isteklerle değil, değerlerle ilgilenir.
++ [HTTP istemcisi](http-client.md#posting-a-body), bir `Query` değerini form gönderimi olarak gönderir.
+
+@ 0 1 0 10469fddfe7d0c78174a62c9cf8fb5f3
++ ### Görünümü özelleştirmek
+
+@ 0 4 0 1b560c673a3b18ad1deeafbfb47931d7
++ Bir formun ve satırlarının nasıl çizildiği bir `Formulation` ile belirlenir: bileşenlerin etrafındaki çerçeve ve
++ etiketlerin ve hata iletilerinin yerleşimi. `postFormulation`, sade, stilsiz bir
++ çizim verir. Bir uygulama, alanların nasıl türetildiğine dokunmadan, kendi tasarımına uyacak şekilde
++ kendininkini sağlar. Sonucu [CSS](css.md) biçimlendirir.

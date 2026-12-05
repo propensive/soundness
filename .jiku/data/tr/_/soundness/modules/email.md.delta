@@ -1,0 +1,184 @@
+jiku 2 language
+
+@ 0 1 0 011c6101039b634310095b5f484ec04c
++ ## E-posta
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Hakkında
+
+@ 0 2 0 1a7bc833e267278b0edbdba7bd282716
++ Bir e-posta türlü parçalardan oluşturulur: metin ya da HTML ya da her ikisinden oluşan bir gövde, satır içi içerik
++ ve ekler. Takılıp çıkarılabilir bir *kurye* aracılığıyla gönderilir.
+
+@ 0 5 0 08ab75863187e2321f4b8390098f4bd4
++ Alıcıların adresleri, başka her yerde kullanılan doğrulanmış
++ [e-posta adresleridir](network-addresses.md#email-addresses); böylece bozuk biçimli bir
++ adres gönderme adımına ulaşamaz. MIME yapısı iletinin içerdiklerinden
++ çıkar. Aktarım bir [bağlamsal değerdir][contextual value]; böylece aynı kod, kapsamda hangi teslim
++ hizmeti olursa olsun bir ileti oluşturur.
+
+@ 0 1 0 008c38e63040707e175701e7e635d314
++ ### E-posta üzerine
+
+@ 0 5 0 104bc2268eeda51c0d620ed5ae77ec23
++ Bir e-postayı doğru oluşturmak MIME oluşturmak demektir. Alternatif gövdeler, satır içi görseller ve
++ eklerin her biri farklı bir multipart türü gerektirir ve bunlar iç içe geçer. Bu yapıyı doğrudan açığa çıkaran
++ bir API, biraz metin, belki bir ekle birlikte göndermek gibi yaygın durumun
++ bütün bu yükü taşımasına yol açar. Onu tamamen gizleyen bir API ise yapılandırılmış
++ durumları imkânsız kılar.
+
+@ 0 5 0 10a0cbd96703f63806b2810fd8eadf8d
++ Burada yapı içerikten türetilir. Bir ileti ne *olduğunu* belirtir: metin, HTML ya da
++ ikisi, ekli ya da eksiz. İçerik türü bundan çıkar. Onu göndermek, argümanları alıcıları ve
++ konuyu adlandıran tek bir metottur. Adresleri kod derlenirken doğrulanmış, türlü
++ parçalardan oluşturulan bir ileti, posta için
++ [yapım yoluyla güvenliktir](../../philosophy/safety-by-construction.md).
+
+@ 0 1 0 08688e26cf73ba0d137e00ee06fca155
++ Her şey `soundness` paketinden gelir. Kapsamda bir kurye ve bir gönderici vardır:
+
+% 2 1 0 0a53411b793e3496037c96c01cb75503
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 0d72380027637f36161a75b41303b8f1
+
+% 0 1 0 0fda265cdec309801b24510e090255cd
+
+% 0 1 0 08a1699a28eaa36e15c02fc5fa78fa3d
+
+% 0 1 0 0ef43ebb468b6866066a6976c6eee4e9
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 1d751342b8760f371c23175323805004
+
+% 0 1 0 0c0e88252487d14007ce9ac6d8ef8eb2
+
+% 1 1 0 191430717887dd680875080031ea8567
+
+@ 0 1 0 0cfc49f9de6acaa3110c477fcb41c4a6
++ Bu sayfadaki örnekler gerçek posta gönderirdi, bu yüzden derlenir ama çalıştırılmaz.
+
+@ 0 1 0 034f157b0a8085f203df7fa9f9646444
++ ### Gönderme
+
+@ 0 2 0 16449e20c16442b0015f34950f8f2b26
++ *Gönderilebilir* olan her şey `send` ile gönderilir: metin, bir [HTML](html.md) belgesi ya da tamamen
++ oluşturulmuş bir `Email`. `send`, zarfın alanlarını parametre olarak alır:
+
+% 2 1 0 0c94b05a5411b6910af887aa2571a9cf
+
+% 0 1 0 0e135d4b9e9b8a7407f82db8f076a4f9
+
+@ 0 7 0 0beaa3d0576b63ab179d03887a9042f6
++ column  Aldığı
++ column  Verilmezse
++ row  `subject`  `Text`  zorunlu
++ row  `to`  bir `EmailAddress` ya da bir liste  zorunlu
++ row  `cc`  bir `EmailAddress` ya da bir liste  yok
++ row  `bcc`  bir `EmailAddress` ya da bir liste  yok
++ row  `replyTo`  bir `EmailAddress` ya da bir liste  yok
+
+% 1 1 0 0180582b18e94672118a15e705120d7d
+
+@ 0 1 0 01c052f11590bb851510f2145a07d00f
++ Tek bir alıcıya bir ileti:
+
+% 2 1 0 06a672c6797a75370a9edc85fe86ef28
+
+% 0 1 0 1632c468f47ebf2d091cbfa2a53c0989
+
+% 0 1 0 033bb96b9ed7c34113523b27ac39652f
+
+% 0 1 0 0f62ff7440a7163d13a29c3984d939bb
+
+% 0 1 0 06e01736b754bb8d064264b055d5f258
+
+% 1 1 0 0ead749374465bf30f6cfc1272b26045
+
+@ 0 2 0 00aaff53f305850a0dd25e9d1a7cf7aa
++ Bir HTML belgesi aynı şekilde bir HTML iletisi olarak gönderilir. Teslim edememe bir
++ `Courier.Error` bildirir; bu hata kusurlu göndericiyi, alıcıyı ve konuyu adlandırır.
+
+@ 0 1 0 12932b36addf7e140734b12b2800584f
++ Geçerli olmayan bir adres oraya kadar hiç ulaşmaz, çünkü derlenmez:
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 0 1 0 036507956a3da5f908cf31ec98bf4ed3
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 1eed3c4482b46dc71b2aca9a82d13ca7
+
+% 1 1 0 175bc5e9d28f6f0e0cebbea092f6b91d
+
+@ 0 1 0 0d9e6726a3070ab21e1586fc0e7d84fe
++ ### Oluşturma
+
+@ 0 4 0 19fb854081f64a740a322fd26657a286
++ Daha zengin bir ileti bir `Email` olarak kurulur. Gövdesi metin, HTML ya da ikisidir. İkisini içeren biçim
++ `multipart/alternative` olarak teslim edilir; böylece yetenekli istemciler HTML'i, diğerleri
++ metni gösterir. Ekler `attach` ile eklenir. Bir `Asset`, dosya adını ve [medya türünü](media-types.md)
++ taşıyan, adlandırılmış ve türlü bir bayt kaynağıdır:
+
+% 2 1 0 093091541cc7ea9d1afc961fb7192d92
+
+% 0 1 0 13d16c635559ceda094765877253c5af
+
+% 0 1 0 10096adfb190ed650bfb36fd24a20a15
+
+% 0 1 0 1be925014a346b0e0d14f2b3dd814e18
+
+% 0 1 0 0719e3af691a6a400fc7728c7a6f5734
+
+% 0 1 0 18b195f72bf214ed056ce76f59a6f723
+
+% 0 1 0 19d3afde02e5b33601af6c03b8b02d05
+
+% 0 1 0 0ab6b68fd70721fa1387962a2e06fbd8
+
+% 1 1 0 0a679fc112720333198a5cf04c573cf2
+
+@ 0 2 0 0935cff28e7a5c26109111f71548c1a6
++ İletinin içerik türü tuttuklarından çıkar; her katman içindekini
++ sarar:
+
+% 2 1 0 1406b91926118fd7015636f825bafb67
+
+@ 0 7 0 0474df8284cfea741e9bfd78a6140ac5
++ column  İletide şu varsa
++ column  İçerik türü
++ row  yalnızca bir metin gövdesi  `text/plain`
++ row  yalnızca bir HTML gövdesi  `text/html`
++ row  hem bir metin hem bir HTML gövdesi  `multipart/alternative`
++ row  satır içi içerik  gövdenin çevresinde `multipart/related`
++ row  ekler  geri kalanın çevresinde `multipart/mixed`
+
+% 1 1 0 0bf9c0692ff020e21309ab01862ac4cb
+
+@ 0 3 0 13785c2c2dee2229155588565e531c7e
++ Düz metin kendisi gönderilebilirdir, bu yüzden `Email(t"hello")` tek satırlık biçimdir. Bir e-posta
++ `text`, `html`, `attachments` ve `inlines` değerlerini geri bildirir; böylece oluşturulmuş bir ileti
++ gönderilmeden önce incelenebilir.
+
+@ 0 1 0 094c7ce5e5dc26541020e14f3dbf3e87
++ ### Kuryeler
+
+@ 0 5 0 14120a60d10c92860a642da18c058e1b
++ Kurye teslim mekanizmasıdır ve bir [given][given] olarak sağlanır. Sağlanan
++ kurye [Resend](https://resend.com/)'in HTTP API'si üzerinden teslim eder ve iletinin sağlayıcıdaki
++ kimliğini içeren bir alındı döndürür. Başka bir teslim hizmeti, tek metotlu `Courier` trait'ini
++ gerçekleştirerek, ileti oluşturan hiçbir koda dokunmadan
++ takılır.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### İlgili konular
+
+@ 0 3 0 0e213cd4ce9273f51dbea40a4be19f60
++ - [Ağ adresleri](network-addresses.md#email-addresses), adresleri doğrular.
++ - [HTML](html.md), bir HTML iletisinin gövdesini yazar.
++ - [HTTP istemcisi](http-client.md), isteği teslim hizmetine taşır.

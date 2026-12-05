@@ -1,0 +1,47 @@
+jiku 2 language
+
+% 0 1 0 004a189db3b8fc040486759a485ec99f
+
+@ 0 1 0 0b1e50fb8169bb1f1f7db2befe00827b
++ Ses bir çıkış aygıtında çalınamadığında bildirilir.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Neden
+
+@ 0 3 0 0dd58583515e43331e9883628a891426
++ Bir çıkış (outlet), fiziksel ya da sanal bir ses çıkışıdır. Bu hata, kullanılamayan bir aygıtı,
++ kullanımda olan bir aygıtı ve sesin örnekleme hızını, bit derinliğini ya da kanal
++ yerleşimini kabul edemeyen bir aygıtı kapsar.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Varyantlar
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+% 0 1 0 133607202c453f4d07e389cb8783100f
+
+@ 0 2 0 1db5f3bb22f47958123f6ac253b017e2
++ column  Gerekçe
++ column  İleti
+
+% 0 1 0 131917d41888c93508d3b2f020d1ab2a
+
+% 0 1 0 04373e3de0a557441ec7591974ea4594
+
+% 0 1 0 19a7267ec8af97de03b031d0bfa97411
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Çözüm
+
+@ 0 3 0 0cd1f40d9e8ce3c41b797ad9abb153a1
++ Aygıtın mevcut olduğunu ve başka bir süreç tarafından özel olarak tutulmadığını denetleyin.
++ Sorun yapılandırmadaysa, sesi aygıtın kabul ettiği bir biçime dönüştürün ya da çalmadan önce
++ çıkışı sorgulayın.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Ayrıca bakınız
+
+@ 0 1 0 1cb78eb31e7ff2be1891b6495803e5dd
++ - Kaynak: `lib/cacophony/src/core/cacophony.Outlet.scala`

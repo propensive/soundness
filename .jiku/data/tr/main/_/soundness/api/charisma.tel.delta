@@ -1,0 +1,137 @@
+jiku 2 language
+
+@ 0 3 0 090c5b85e5af6fa50f2324cb0809ce49
++       `-->` `-` ile başlar, dolayısıyla tam olarak `+` kadar sıkı bağlanır ve
++       soldan ilişkilendirilir: sağındaki bir toplam parantez içine alınmalıdır, aksi halde `+` denkleme uygulanır
++       ve satır derlenmez. Diğer oklar `+`'dan daha gevşek bağlanır.
+
+@ 0 129 0 0aaf725290a798f418dd2394c65c5f24
++   entry .apply   bir atom numarasına ya da simgeye sahip element veya yoksa `Unset`
++       `PeriodicTable(26)` ve `PeriodicTable(t"Fe")` ikisi de demirdir; 1 ile 118 dışındaki bir numara
++       ya da bilinmeyen bir simge `Unset`'tir. Simge araması büyük/küçük harfe duyarlıdır.
++   entry .elements   atom numarası sırasıyla her element
++   entry .symbols   simgesine göre anahtarlanmış her element
++   entry .element   bir atom numarasına sahip element, IUPAC sistematik adı ve simgesiyle
++       Yer tutucu adı, numaranın rakamlarından — `nil`, `un`, `bi`, `tri`,
++       `quad`, `pent`, `hex`, `sept`, `oct`, `enn` — ve `ium`'dan, çift `i` düşürülerek kurar:
++       119 `Ununennium` (`Uue`), 120 `Unbinilium` (`Ubn`) ve 122 `Unbibium` (`Ubb`) olur.
++       Tabloda gerçek bir adı olanlar dahil her numara için sistematik bir
++       element verir.
++   entry .H   hidrojen, 1 numaralı element
++   entry .He   helyum, 2 numaralı element
++   entry .Li   lityum, 3 numaralı element
++   entry .Be   berilyum, 4 numaralı element
++   entry .B   bor, 5 numaralı element
++   entry .C   karbon, 6 numaralı element
++   entry .N   azot, 7 numaralı element
++   entry .O   oksijen, 8 numaralı element
++   entry .F   flor, 9 numaralı element
++   entry .Ne   neon, 10 numaralı element
++   entry .Na   sodyum, 11 numaralı element
++   entry .Mg   magnezyum, 12 numaralı element
++   entry .Al   alüminyum, 13 numaralı element
++   entry .Si   silisyum, 14 numaralı element
++   entry .P   fosfor, 15 numaralı element
++   entry .S   kükürt, 16 numaralı element
++   entry .Cl   klor, 17 numaralı element
++   entry .Ar   argon, 18 numaralı element
++   entry .K   potasyum, 19 numaralı element
++   entry .Ca   kalsiyum, 20 numaralı element
++   entry .Sc   skandiyum, 21 numaralı element
++   entry .Ti   titanyum, 22 numaralı element
++   entry .V   vanadyum, 23 numaralı element
++   entry .Cr   krom, 24 numaralı element
++   entry .Mn   mangan, 25 numaralı element
++   entry .Fe   demir, 26 numaralı element
++   entry .Co   kobalt, 27 numaralı element
++   entry .Ni   nikel, 28 numaralı element
++   entry .Cu   bakır, 29 numaralı element
++   entry .Zn   çinko, 30 numaralı element
++   entry .Ga   galyum, 31 numaralı element
++   entry .Ge   germanyum, 32 numaralı element
++   entry .As   arsenik, 33 numaralı element
++   entry .Se   selenyum, 34 numaralı element
++   entry .Br   brom, 35 numaralı element
++   entry .Kr   kripton, 36 numaralı element
++   entry .Rb   rubidyum, 37 numaralı element
++   entry .Sr   stronsiyum, 38 numaralı element
++   entry .Y   itriyum, 39 numaralı element
++   entry .Zr   zirkonyum, 40 numaralı element
++   entry .Nb   niyobyum, 41 numaralı element
++   entry .Mo   molibden, 42 numaralı element
++   entry .Tc   teknesyum, 43 numaralı element
++   entry .Ru   rutenyum, 44 numaralı element
++   entry .Rh   rodyum, 45 numaralı element
++   entry .Pd   paladyum, 46 numaralı element
++   entry .Ag   gümüş, 47 numaralı element
++   entry .Cd   kadmiyum, 48 numaralı element
++   entry .In   indiyum, 49 numaralı element
++   entry .Sn   kalay, 50 numaralı element
++   entry .Sb   antimon, 51 numaralı element
++   entry .Te   tellür, 52 numaralı element
++   entry .I   iyot, 53 numaralı element
++   entry .Xe   ksenon, 54 numaralı element
++   entry .Cs   sezyum, 55 numaralı element
++   entry .Ba   baryum, 56 numaralı element
++   entry .La   lantan, 57 numaralı element
++   entry .Ce   seryum, 58 numaralı element
++   entry .Pr   praseodim, 59 numaralı element
++   entry .Nd   neodimyum, 60 numaralı element
++   entry .Pm   prometyum, 61 numaralı element
++   entry .Sm   samaryum, 62 numaralı element
++   entry .Eu   evropiyum, 63 numaralı element
++   entry .Gd   gadolinyum, 64 numaralı element
++   entry .Tb   terbiyum, 65 numaralı element
++   entry .Dy   disprozyum, 66 numaralı element
++   entry .Ho   holmiyum, 67 numaralı element
++   entry .Er   erbiyum, 68 numaralı element
++   entry .Tm   tulyum, 69 numaralı element
++   entry .Yb   iterbiyum, 70 numaralı element
++   entry .Lu   lutesyum, 71 numaralı element
++   entry .Hf   hafniyum, 72 numaralı element
++   entry .Ta   tantal, 73 numaralı element
++   entry .W   tungsten, 74 numaralı element
++   entry .Re   renyum, 75 numaralı element
++   entry .Os   osmiyum, 76 numaralı element
++   entry .Ir   iridyum, 77 numaralı element
++   entry .Pt   platin, 78 numaralı element
++   entry .Au   altın, 79 numaralı element
++   entry .Hg   cıva, 80 numaralı element
++   entry .Tl   talyum, 81 numaralı element
++   entry .Pb   kurşun, 82 numaralı element
++   entry .Bi   bizmut, 83 numaralı element
++   entry .Po   polonyum, 84 numaralı element
++   entry .At   astatin, 85 numaralı element
++   entry .Rn   radon, 86 numaralı element
++   entry .Fr   fransiyum, 87 numaralı element
++   entry .Ra   radyum, 88 numaralı element
++   entry .Ac   aktinyum, 89 numaralı element
++   entry .Th   toryum, 90 numaralı element
++   entry .Pa   protaktinyum, 91 numaralı element
++   entry .U   uranyum, 92 numaralı element
++   entry .Np   neptünyum, 93 numaralı element
++   entry .Pu   plütonyum, 94 numaralı element
++   entry .Am   amerikyum, 95 numaralı element
++   entry .Cm   küriyum, 96 numaralı element
++   entry .Bk   berkelyum, 97 numaralı element
++   entry .Cf   kaliforniyum, 98 numaralı element
++   entry .Es   aynştaynyum, 99 numaralı element
++   entry .Fm   fermiyum, 100 numaralı element
++   entry .Md   mendelevyum, 101 numaralı element
++   entry .No   nobelyum, 102 numaralı element
++   entry .Lr   lavrensiyum, 103 numaralı element
++   entry .Rf   rutherfordiyum, 104 numaralı element
++   entry .Db   dubniyum, 105 numaralı element
++   entry .Sg   seaborgiyum, 106 numaralı element
++   entry .Bh   bohriyum, 107 numaralı element
++   entry .Hs   hassiyum, 108 numaralı element
++   entry .Mt   meitneriyum, 109 numaralı element
++   entry .Ds   darmstadtiyum, 110 numaralı element
++   entry .Rg   röntgenyum, 111 numaralı element
++   entry .Cn   kopernikyum, 112 numaralı element
++   entry .Nh   nihonyum, 113 numaralı element
++   entry .Fl   flerovyum, 114 numaralı element
++   entry .Mc   moskovyum, 115 numaralı element
++   entry .Lv   livermoryum, 116 numaralı element
++   entry .Ts   tennessin, 117 numaralı element
++   entry .Og   oganesson, 118 numaralı element

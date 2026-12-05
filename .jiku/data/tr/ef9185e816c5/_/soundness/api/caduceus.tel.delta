@@ -1,0 +1,59 @@
+jiku 2 language
+
+% 8 1 0 0ec4c424115585bf0e021278f8888d98
+
+% 9 1 0 0a029f56a17c4bc811326f626ce4ede2
+
+% 11 1 0 13c23b6ffd1c8f5b0cd76703a9ff9b7c
+
+% 12 1 0 107207afa0c8bf34043e49ce37ca7a86
+
+% 14 1 0 09e99ceb466810141dc055d90dff4fcc
+
+% 0 1 0 0d3521f7ce74ec2d0812d9d92f42d70a
+
+@ 0 2 0 063de80885638ad60115bc802435e0d0
++     `send`'in sonucu kuryenin kendi `Result` türüdür: bu kurye `Text` döndürür,
++     başka bir kurye ise teslim hizmetinden bir makbuz ya da `Unit` döndürebilir.
+
+@ 0 4 0 0d32317e41836fc6163c2c0de72d58b2
++     Kütüphanenin tek bir kaynak kümesi vardır, `caduceus.core`: `Email`, `Envelope`, `Sender`,
++     `Courier`, `Sendable` ve `Attachable` tür sınıfları ve `send` genişletmesi; hepsi
++     `soundness` şemsiye modülüne dışa aktarılır. Hiçbir kurye sağlamaz: bir program, kullandığı
++     teslim hizmeti için bir kuryeyi given olarak sağlar.
+
+% 8 1 0 1b3ffe6b745e9afc0a6248284affc56d
+
+% 9 1 0 1e0ec447156d0b19056e0c9a8b6f6365
+
+% 11 1 0 0bad61e08ada69a20a404015f440f173
+
+% 12 1 0 0ae8d555d6e52d480b6bb06ec5e7a5cc
+
+% 14 1 0 133b9e628ffe12db17fc4f8d99a98800
+
+@ 0 2 0 14fdd37241415eae06a96ccf896233db
++     Sonuç türü kuryenin `Result`'ıdır ve hataları bildirmek kuryenin işidir: teslim
++     edemeyen bir kurye `Courier.Error` bildirebilir.
+
+@ 0 6 0 1348ca02caf0ae2311be1d15d0d52a83
++         Satır içi bir parçanın HTML'nin `cid:…` olarak başvurduğu bir içerik kimliği (`cid`), bir medya
++         türü ve bir gövdesi vardır. Varlığı içeriği `multipart/related` yapar.
++     entry #cid   HTML'nin başvurduğu içerik kimliği
++     entry #contentType   satır içi içeriğin medya türü
++     entry #body   satır içi içerik
++   entry .Content   başvurduğu satır içi içerikle birlikte bir gövde
+
+@ 0 3 0 07b4baf79f3bddd21c4bc0fa40db7055
++       Bir `Courier` bir `Document[Email]` gönderir — e-posta ve onun `Envelope`'u — ve
++       kendi seçtiği bir `Result` döndürür. Hiçbir kurye sağlanmaz; bir teslim hizmeti
++       tek metodu uygulayarak eklenir:
+
+@ 0 7 0 14ec814b33b8694b0d3e507e91125d33
++         Hata `↯/s.107.1`: _unable to send email from `from` to `to` with subject `subject`_. Bunu
++         bildirmek bir kuryenin işidir; hizmetine bağlanamadığında ya da okuyamadığı bir yanıt
++         aldığında. Zarfın `to` alıcılarının ilki gibi tek bir alıcıyı adlandırır.
++     entry #from   gönderenin adresi
++     entry #to   ilk birincil alıcının adresi
++     entry #subject   e-postanın konusu
++   entry #send   bir e-postayı zarfıyla birlikte teslim eder ve kuryenin `Result`'ını döndürür

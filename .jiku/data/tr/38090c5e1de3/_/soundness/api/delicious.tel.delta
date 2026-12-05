@@ -1,0 +1,37 @@
+jiku 2 language
+
+@ 0 1 0 1a26dee1d32c457f154f39a6cd8b8097
++   entry #trees   iletideki her `Markup.Tree`, nerede iç içe geçmiş olursa olsun
+
+@ 0 2 0 06d9964a216b63ce0ea8450093d7ce20
++       row  `Tree(omitted, children)`  başarısız bir bağlamsal çözümlemeyi açıklayan ağaç; `omitted`, uzunluk nedeniyle dışarıda bırakılan düğümleri sayar
++       row  `Node(role, name, note, repeated, children)`  böyle bir ağacın tek bir düğümü: `Role` değeri, aranan, bulunan ya da önerilen şeyin `name` değeri, onun üzerine bir `note` ve alt ağacının daha önce gösterilip burada dışarıda bırakılıp bırakılmadığı
+
+@ 0 3 0 19bd5f1a17ead8801f0d056cc9832871
++       Bir `Tree` ya da `Node` öğesinin çocukları, aynı ağacı düz metin olarak çizen
++       `Textual` satır sonları ve kutu çizim karakterleriyle iç içe geçmiş alt `Node`'larıdır; `#nodes`
++       yalnızca `Node`'ları verir.
+
+@ 0 22 0 09ad25e05157d4df1203324533264fb8
++   entry .marked   bir metnin `parse`'ın okuduğu işaretçilerden herhangi birini içerip içermediği
++       `U+E000` ile `U+E003` arasındaki özel kullanım aralığındaki bir karakter.
++   entry .parse   işaretlenmiş metni, derleyicinin kendi ayrıştırıcısının yapacağı gibi bir düğüm listesine ayrıştırır
++       Derleyicinin `DiagnosticMarkup.parse`'ını tam olarak izler: bir işaretçi bir başlangıç
++       karakteri, türü, bir öznitelik ayırıcısı, `key=value` öznitelikleri (bir değer ayrılmış bir karakter içerdiğinde
++       yüzde kodlanmış, burada çözülür) ve bir metin ayırıcısıyla açılır ve
++       bir bitiş karakteriyle kapanır. Tam bir işaretçi oluşturmayan her şey
++       atılır ve çevreleyen içerik metin olarak korunur — başıboş bir başlangıç ya da bitiş karakteri
++       kaybolur, kesik bir başlık düz metin olarak okunur — ve hiç kapanmayan bir işaretçinin çocukları
++       ebeveynine eklenir; böylece kısa kesilmiş bir ileti de ayrıştırılır. İşaretçinin türü
++       düğümü belirler: `type`, `sym`, `name`, `code` ve `tree` türlerinin kendi durumları vardır;
++       `role` değeri `.Role` değerlerinden biri olan bir `node` için de öyledir; diğer her tür `Spanned` olur.
++   entry .plain   her işaretçisi kaldırılmış, yalnızca görünür içeriği kalan metin
++       İşaretçisi olmayan metin ayrıştırılmadan olduğu gibi döndürülür.
++   entry .wrap   metni, derleyicinin kendi yazıcısının yaptığı gibi, belirli türde ve özniteliklere sahip bir işaretleyiciyle sarar
++       İletisinin yapısını koruması gereken bir makro içindir: `-Zsemantic-diagnostics` altında
++       işaretleyici `.parse` metoduna bozulmadan ulaşır ve diğer her okuyucu yalnızca içindeki metni görür.
++   entry .Role   bir `Node`'un ağaçta oynadığı rol: `Resolving`, `Candidate`, `Requires`, `Propose`, `Prohibits` ya da `Found`
++     entry #glyph   rolün çizildiği simge
++     entry #word   rolün küçük harfli adı, bir işaretleyicinin `role` özniteliğinde yazıldığı gibi
++   entry #plain   bu düğümün görünür metni: kendi metni ya da çocuklarının birleşimi
++   entry #nodes   bir `Tree` ya da `Node` öğesinin alt `Node`'ları, onları çizen metin olmadan

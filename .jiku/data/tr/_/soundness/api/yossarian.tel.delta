@@ -1,0 +1,620 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1044e12e2eb9decb08cd3fcf95b33c50
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1bb4543327382652151d3b89d68af7c5
++ info   başsız bir terminal öykünücüsü: girdi olarak ANSI ve xterm çıktısı, çıktı olarak biçemli hücrelerden oluşan incelenebilir bir ekran
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 02bf193bae568f891ea13af0b8ce5248
++     _Yossarian_ penceresi olmayan bir terminaldir. Bir `Pty`, bir programın terminaline yazdığı
++     metni — ANSI ve xterm kaçış dizileriyle iç içe geçmiş karakterleri — tüketir ve gerçek bir
++     terminalin ne göstereceğini hesaplar: her biri `Style`'ı ve varsa köprüsüyle birlikte tek bir grafem
++     tutan hücrelerden oluşan bir ızgara; ayrıca imleç, pencere başlığı, kaydırma bölgesi ve
++     programın ayarladığı kipler. Durum değişmez bir değerdir, böylece bir test ara durumları saklayabilir,
++     karşılaştırabilir ve onu üreten bayt akışı yerine ekranın *gösterdiği* şey üzerinde
++     doğrulama yapabilir.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 10c21ad4388cfb8b111cdf3bf32636d3
+
+% 0 1 0 1dcfc42e1c6428f8049bf84be374705e
+
+% 0 1 0 01b431052e46e24a125ea9d29c1502b2
+
+% 0 1 0 1fbe3f2d3b19a34819d74ca0cbf45441
+
+% 0 1 0 14adb7ebb05b90e51e3c099925544d34
+
+% 0 1 0 0399105a6b43ab81118bc9c3dbc31511
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 9 0 1a345da8105ba76400de1bcd18b2cc1e
++     Öykünücü, gerçek programların ve kabukların kullandığı sözcük dağarcığını gerçekler: imleç adresleme ve
++     hareketi, silme, karakter ve satır ekleme ve silme, kaydırma bölgeleri, on altı renkli palet,
++     256 renkli küp ve 24 bit renkle `SGR` biçemlemesi,
++     alternatif ekran, imleç görünürlüğü, odak ve köşeli yapıştırma (bracketed paste) kipleri, pencere başlıkları ve
++     `OSC 8` köprüleri ile bir programın isteyebileceği aygıt raporları. Unicode
++     grafem kümesi olarak ele alınır: geniş bir karakter iki hücre kaplar ve bir birleştirici işaret
++     solundaki hücreye katılır. Ekranın gösterdiği hiçbir şeyi etkilemeyen diziler — tuş takımı kipleri, karakter kümesi
++     atamaları, klavye protokolü pazarlığı, kabuk bildirimleri — kabul edilir ve
++     yok sayılır; öykünücünün anlamlandıramadığı bir dizi bir `Pty.Error` bildirir.
+
+@ 0 3 0 02c7d711869263550361b4452aac29d1
++     Bir terminalden okunan çıktı, bir kaçış dizisinin ortasında bitebilen öbekler hâlinde gelir;
++     bu yüzden bir `Pty` tamamlanmamış bir diziyi saklar ve bir sonraki `consume`'da sürdürür:
++     girdi nasıl bölünürse bölünsün ekran aynıdır.
+
+@ 0 3 0 173e7c497c536c001b306591a795cad6
++     Geri kaydırma yoktur: ekranın (ya da kaydırma bölgesinin) üstünden kayan bir satır
++     yok olur; bu yüzden uzun bir çıktının tamamını görmesi gereken bir test, `Pty`'yi onu tutacak kadar
++     uzun yapmalıdır.
+
+@ 0 4 0 1b57dc92f3b3333b1cdd4ef534b1cf27
++     Kütüphane platformdan bağımsız tek bir kaynak kümesidir, `yossarian.core`. `Pty`, `Screen` ve
++     `Style`, `soundness` şemsiye modülüne dışa aktarılır; `Screen` ve `Style`,
++     `yossarian.internal` içinde bildirilir; orada `Style`, bir `Long` üzerinde opak bir türdür. Aynı `Screen`
++     arabelleği, farklı bir hücre biçemiyle, ultimatum'un metin kullanıcı arayüzlerinin de altında yatar.
+
+% 0 1 0 140984f76c87478615fca0342abdea8a
+
+% 0 1 0 1378e08a59eda7ec03b30888512a70c0
+
+% 0 1 0 0ae3217db960d1780e0752ad98e566cf
+
+@ 0 1 0 0ef3682fd7050c400f6f64459661266d
++ entry .Pty   değişmez bir değer olarak bir terminalin durumu: ekranı, imleci, kipleri ve bekleyen yanıtları
+
+% 1 1 0 02bf74caa7ad9f481697d1a5c13f5d19
+
+@ 0 4 0 12e970ea6e87832b02d176456eebd644
++       Bir `Pty` bir boyutta — hücre cinsinden önce genişlik, sonra yükseklik — oluşturulur ve
++       metni ve kaçış dizilerini yorumlayıp yeni terminali döndüren `#consume` ile dönüştürülür.
++       Asıl değer dokunulmadan kalır: `#consume` yazmadan önce ekranı kopyalar, bu yüzden önceki durumlar
++       saklanıp karşılaştırılabilir.
+
+% 2 1 0 040b195f27a783ad17826de750978c52
+
+% 3 1 0 14a14899ff0a20251a2d8306d7e9f39f
+
+@ 0 1 0 077ba4401cff9f151f4bb67a3472c878
++         label Boş bir terminal
+
+% 1 1 0 0b1ee9aa6f236c7f0f3990fcac86657f
+
+% 2 1 0 08d6612447080f5411280115e745897a
+
+% 3 1 0 10c52040836240ec040c49badc83fa6b
+
+% 5 1 0 063c60bbacc94d3106220e7851fac21b
+
+% 0 1 0 1a7aa7c6e3396f23145c08fa6bd5dd8a
+
+% 0 1 0 05820fda149c49fc0e006f04cf8b8f46
+
+% 1 1 0 099d5cf3a1c7536d0547c244833faebf
+
+@ 0 1 0 1e3321e6d39d1a67029027d674d33a9b
++         label Biraz metin, ardından bir satır başı ve bir satır besleme
+
+% 1 1 0 11b05ab037bcb99c1fcc8d9e46366bf2
+
+% 2 1 0 0d701e3530ed13891107b0827d37959b
+
+% 3 1 0 019d9fa8bb5f92801b88f70997df68d7
+
+% 5 1 0 0078f1abb839e437000165c8ac54b3b2
+
+% 0 1 0 1013711093c130e411806b0d8d9c8f9a
+
+% 0 1 0 050d2de724e2d3fb1ce57090707eeb78
+
+% 1 1 0 1a950d8af5666a1808ba90f1ea68ef2a
+
+@ 0 1 0 0688763eae542dd80c56b3a4f9291172
++         label İmleç başa gönderilmiş ve h'nin üzerine kalın bir X yazılmış
+
+% 1 1 0 095002c9e6eb7fa514db75bf6dc4851f
+
+% 2 1 0 0c22b9cadd76434016bf81efe7a92eef
+
+% 3 1 0 130922d7c2a4a4791676c6b5725a93b8
+
+% 5 1 0 024856d1336a1dfd136f158a1de2bdd4
+
+% 0 1 0 0012197edcef19c2054905081e0d1115
+
+% 0 1 0 0dd4a91ece0ee63b16aae76597816309
+
+% 0 1 0 16f4462a3e84423014eb2d78965facf5
+
+% 1 1 0 0070a85a5beed8b105f8033b7cc39542
+
+@ 0 1 0 0d123cf1990adeae0e18525aa4e95bd9
++         label İkinci satır silinmiş
+
+% 1 1 0 1c4c245a0464433003e76185b31e2e65
+
+% 2 1 0 0bbd96b896e07ba01cb9128b8f27b294
+
+% 3 1 0 07420bb6920d746110b6f43cbdcd28c4
+
+% 5 1 0 1ce954fc7fb96e4c0169181f5d2eac3a
+
+% 0 1 0 00fd699ca4b0c6061beccf85be3b670c
+
+% 0 1 0 0edf4be63af912f90c4068dccf49085c
+
+% 0 1 0 0877af648357c3e703641d369f91589a
+
+% 1 1 0 1c2c9e88e3e6371a19a9ccd6855b53c7
+
+% 2 1 0 065a5ecac8ff4b680dc3f4085060dab0
+
+@ 0 4 0 01709c34e38ead24111d360ab12f9e14
++       Bir satır besleme, olağan yeni satır kipindeki bir terminalde olduğu gibi, aşağı inmenin yanı sıra imleci
++       ilk sütuna da döndürür. Sağ kenarın ötesine yazmak tembel biçimde sarar: imleç
++       son sütunda bekler ve bir sonraki yazdırılabilir karakter bir sonraki satırın başına
++       gider.
+
+@ 0 4 0 188961e399f0a0271f1deccf4f78f318
++       Bazı diziler bir terminali yanıt vermeye zorlar — bir imleç konumu raporu (`CSI 6 n`), birincil
++       ve ikincil aygıt öznitelikleri — ve yanıtlar `#output`'a konur, `#stream` olarak
++       geri okunur; böylece terminalini sorgulayan bir program, gerçekte alacağı yanıtlara
++       karşı test edilebilir.
+
+@ 0 1 0 10d4266b16da94a317b6c40d6e13b63d
++       Bir programın ekranın kendisi dışında ayarladığı her şey bir `Pty.State` olan `#state` içindedir.
+
+% 1 1 0 06bce6adadecd04807ae6b67aa8375e0
+
+% 1 1 0 1cbcc75204aea3111bc4f36b96485776
+
+@ 0 10 0 1887c4e6dfb285b700c54751eb4d03d2
++   entry .apply   verilen genişlik ve yükseklikte, varsayılan biçemle boş bir terminal
++       `Pty(width, height)`, her hücresi varsayılan `Style` içinde bir boşluk olan bir terminal oluşturur
++       (siyah üzerine beyaz, ikisi de terminalin varsayılanları olarak işaretli); imleç sol üstte
++       ve kaydırma bölgesi tüm ekranı kaplar.
++   entry .stream   bir terminalin tembel bir öbek akışını tüketirken geçtiği her durum
++       `Pty.stream(pty, chunks)`, `Chain`'in her `Text`'ini sırayla tembel biçimde tüketir ve
++       her birinden sonraki terminali verir: akış olarak okunan bir programın çıktısı bir ekranlar akışına
++       dönüşür. İki öbeğe bölünmüş bir kaçış dizisi, `Pty#consume`'da olduğu gibi sürdürülür.
++       Her öbek tüketilirken `Pty.Error` bildirir.
++   entry .Error   bir kaçış dizisi yorumlanamadığında bildirilir
+
+% 1 1 0 029f32e989a172561fedd3a0cc8c37e1
+
+@ 0 8 0 1c35111ade6d0e540886ffa134fe8116
++         Hata `↯/s.132.1`: _an ANSI escape code could not be handled because `reason`_; burada
++         neden bir `Pty.Error.Reason`'dır. Tanımadığı ya da parametreleri geçersiz olan bir kaçış dizisi için
++         `Pty#consume` (ve `Pty.stream`) tarafından bildirilir; böylece bir test,
++         gerçek bir terminalin onları sessizce bozması yerine, bir programın bozuk diziler ürettiğini
++         keşfeder. Hataların çoğu bildirilir ve yürüyüş devam eder, bu yüzden biriktiren bir
++         strateji altında girdinin geri kalanı yine yorumlanır; geçersiz bir `SGR` parametresi,
++         sayısal olmayan bir parametre ya da aralık dışındaki bir renk numarası ise işlemi iptal eder.
++     entry .Reason   bir `Pty`'nin yorumlayamadığı, bir kaçış dizisindeki hata
+
+% 1 1 0 19e149f83631454b048381349ca3bcd7
+
+@ 0 1 0 1b3fa9829eb6bccd111c77eb8c1db958
++           Her neden, hatanın ikinci kodu olan numarasını taşır:
+
+% 0 1 0 01eaeca5798d1a3b02d48ba44beec41c
+
+@ 0 1 0 01d268914a0d3e2d01fb4fa702406f38
++           column  Durum
+
+% 0 1 0 0004db7c0e557bc41b39d50a3f7070d0
+
+@ 0 4 0 0854f61234e2f0e50de875989cbe675e
++           column  İleti
++           column  Not
++           row  `BadSgrParameters(n)`  1  _`n` is not a valid SGR parameter sequence_  öykünücünün bilmediği bir parametre; `n`, `;` ile ayrılmış dizinin tamamıdır
++           row  `BadCsiParameter(n, command)`  2  _`n` is not a valid CSI parameter for the `command` command_  `ED` ya da `EL` gibi bir komut için aralık dışında
+
+% 0 1 0 00367a5c48c59fd51c00cf56323fc318
+
+@ 0 5 0 1ef1f2dc4508fa3b19cbddc29f1fa7fe
++           row  `BadColor(n)`  4  _`n` is not a valid color number_  0 ile 255 aralığı dışında bir 256 renk indeksi
++           row  `BadOscParameter(parameter)`  5  _`parameter` is not a recognized OSC parameter_  bir başlık, bir köprü ya da yok sayılan kabuk bildirimlerinden biri değil
++           row  `BadCsiCommand(param, char)`  6  _`char` (with parameter `param`) is not a valid CSI command_  öykünücünün gerçeklemediği bir son karakter
++           row  `BadCsiEscape(char)`  7  _`char` is not valid in a CSI escape sequence_  bir denetim dizisi içinde bulunamayacak bir bayt
++           row  `BadFeEscape(char)`  8  _`char` is not a valid Fe escape_  ardından bilinen hiçbir diziyi başlatmayan bir karakter gelen bir `ESC`
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
+
+@ 0 4 0 0aaf898f66ea89ed05e1d6e496810f48
++       entry .communicable   her nedeni bir ileti olarak işler, örneğin _x is not a valid Fe escape_
++       entry #number   nedenin numarası, hata kodunun ikinci kısmı
++     entry #reason   hatayı adlandıran `Pty.Error.Reason`
++   entry .State   bir terminalin ekranı dışında tuttuğu her şey: imleç, kaydedilmiş durum, kipler, başlık
+
+% 1 1 0 03df3ebe1c673ecb0303a03f255428f1
+
+@ 0 4 0 15f72d68e071b7291f6f558b16e7101c
++         Terminalin ayarlarından oluşan bir case class; `Pty#consume` tarafından ekranla birlikte
++         güncellenir. Konumlar, satır satır okunan ekrana `Ordinal` hücre indeksleridir; bu yüzden
++         `w` hücre genişliğindeki bir terminalin `x` sütunu ve `y` satırı için `cursor`, `y*w + x`'tir;
++         kaydırma bölgesinin sınırları satır sıralarıdır.
+
+% 2 1 0 108a881af57622391ba2503149479f13
+
+% 3 1 0 048a58373f6657220cd1501c09f03fed
+
+% 4 1 0 16ab275da436986f01d82eb6a5b6c103
+
+% 6 1 0 1a37dc04878a96a60333371358465e13
+
+% 0 1 0 104008882517ee4511364a4ea72c03d6
+
+% 0 1 0 0658854e4fa3d264173e3945ceb8b8d8
+
+% 0 1 0 0a52aab63b8213b603367772bf4920fb
+
+% 0 1 0 09a050c4effdfb38136e579e9b042d64
+
+% 1 1 0 1d68d20075ee2aa118fc4c7626182f1b
+
+@ 0 42 0 07ce7c179458221d0a319096ccd74ba6
++         Yeni bir terminalin durumunda imleç `Prim`'dedir, biçem varsayılan `Style`'dır, odak açıktır ve
++         her kip kapalıdır; `Pty.apply`, `scrollBottom`'u son satıra ayarlar.
++     entry #cursor               imlecin konumu, satır satır okunan ekrana bir hücre indeksi olarak
++     entry #savedCursor          `CSI s` ya da `ESC 7` ile kaydedilen, `CSI u` ya da `ESC 8` ile geri yüklenen konum
++     entry #savedStyle           `ESC 7` (`DECSC`) ile imleçle birlikte kaydedilen, `ESC 8` ile geri yüklenen biçem
++     entry #savedLink            `ESC 7` (`DECSC`) ile imleçle birlikte kaydedilen, `ESC 8` ile geri yüklenen köprü
++     entry #style                yazılacak bir sonraki karakterin alacağı biçem; `SGR` dizilerinin bıraktığı biçimde
++     entry #focusDetectionMode   programın `CSI ? 1004 h` ile odak değişikliklerinden haberdar edilmeyi isteyip istemediği
++     entry #focus                terminalin odakta olup olmadığı; en son `CSI I` ve `CSI O` ile ayarlandığı biçimde
++     entry #bracketedPasteMode   köşeli yapıştırmanın `CSI ? 2004 h` ile açık olup olmadığı
++     entry #hideCursor           programın imleci `CSI ? 25 l` (`DECTCEM`) ile gizleyip gizlemediği
++     entry #title                pencere başlığı; en son `OSC 0` ya da `OSC 2` ile ayarlandığı biçimde
++     entry #link                 yazılacak bir sonraki karakterin taşıyacağı köprü; `OSC 8` ile ayarlandığı biçimde
++         Açık bir bağlantı yokken boştur: `OSC 8 ; ; url` bir tane açar, URL'siz bir `OSC 8` onu
++         kapatır. Açıkken yazılan her hücre URL'yi taşır; `Screen#link` ile okunur.
++     entry #scrollTop            kaydırma bölgesinin ilk satırı; `CSI r` (`DECSTBM`) ile ayarlandığı biçimde
++     entry #scrollBottom         kaydırma bölgesinin son satırı; `CSI r` (`DECSTBM`) ile ayarlandığı biçimde
++     entry #pendingWrap          imlecin bir sonraki karakterde sarmak için son sütunda bekleyip beklemediği
++     entry #mainScreen           alternatif ekran gösterilirken kenara ayrılan ana ekran ya da `Unset`
++         Alternatif ekrana girmek (`CSI ? 1049 h`, `? 1047 h` ya da `? 47 h`) ana
++         ekranı burada saklar ve görüntüyü boşaltır; ondan çıkmak ana ekranı olduğu gibi geri getirir. 1049
++         kipi ayrıca imleci `#mainCursor` içinde kaydeder ve geri yükler.
++     entry #mainCursor           ana ekranın imleci; 1049 kipiyle alternatif ekrana girilirken kaydedilir
++     entry #pending              son girdinin sonundaki tamamlanmamış bir kaçış dizisi; bir sonraki sefer sürdürülür
++         Bir terminalden okunan çıktı, bir kaçış dizisinin ortasında bitebilen öbekler hâlinde
++         gelir; `Pty#consume` bitmemiş kısmı burada tutar ve bir sonraki girdinin önüne
++         ekler; böylece çıktı nasıl bölünürse bölünsün ekran aynıdır.
++   entry #buffer   ekran: hücre hücre grafemler, biçemler ve köprülerden oluşan bir `Screen[Style]`
++       Bir hücre, her biri `Ordinal` olarak önce sütunu sonra satırı alan `char`, `grapheme`, `style` ve
++       `link` ile, ekranın tamamı ise `render` ile okunur. Arabellek, bu `Pty` ile paylaşılan değişebilir bir
++       `Screen`'dir: okunabilir, ancak `set` ya da `scroll` uygulanmamalıdır; yoksa onu tutan
++       `Pty` de değişir.
++   entry #state    terminalin ekran dışındaki ayarları: bir `Pty.State`
++   entry #output   terminalin aygıt sorgularına verdiği yanıtları koyduğu aktarıcı
++       Bir imleç konumu raporu (`CSI 6 n`) `ESC [ row ; column R`'yi, birincil aygıt
++       öznitelikleri sorgusu (`CSI c`) `ESC [ ? 1 ; 2 c`'yi, ikincil sorgu (`CSI > c`) ise
++       `ESC [ > 0 ; 0 ; 0 c`'yi koyar. Aktarıcı, tek bir `Pty.apply`'dan türeyen her durumca paylaşılır, bu yüzden
++       o ana kadar verilen tüm yanıtları tutar. Tamamı bir kerede isteniyorsa `stop()` ile
++       durdurulduktan sonra `#stream` olarak okunur.
++   entry #stream   terminalin aygıt sorgularına verdiği yanıtlar, tembel bir metin akışı olarak
++       `#output`'un, zorlandıkça yanıtları çeken bir `Chain[Text]` olarak görünümü. O ana kadarki
++       her yanıtı okumak için önce aktarıcı durdurulmalıdır, yoksa zincir daha fazlasını bekler:
+
+% 2 1 0 0a9627c4d71f10231c44f3485535d971
+
+% 3 1 0 116c8861eda148371400e17e4a207a83
+
+% 4 1 0 042a47e5fcb3e29d1816bac04b9b7307
+
+% 6 1 0 0ed02eb77d868fc01c89fc84a12c87f6
+
+% 0 1 0 133f80053d32c87e16180e71218a534a
+
+% 0 1 0 12b37fe324dcb3b81c7c8e5b5bb9a1e5
+
+% 0 1 0 02547fcfdca56a430e97c95eb635b256
+
+% 1 1 0 1b8f698042a6a7291b0ec8aea648244c
+
+@ 0 11 0 0c01770181cdc93f04975d76a2a72c85
++   entry #title    programın `OSC 0` ya da `OSC 2` ile ayarladığı pencere başlığı ya da boş
++       İki sonlandırıcı da — zil karakteri ve dize sonlandırıcısı `ESC \` — kabul edilir,
++       çünkü programlar ikisini de kullanır.
++   entry #cursor   imlecin konumu, satır satır okunan ekrana bir hücre indeksi olarak
++       `w` hücre genişliğindeki bir terminal için `x` sütunu ve `y` satırındaki imleç, bir
++       `Ordinal` olarak `y*w + x`'tir.
++   entry #cursorVisible   imlecin gösterilip gösterilmediği: `CSI ? 25 l`'den sonra false, `CSI ? 25 h`'den sonra yeniden true
++   entry #consume   metni ve kaçış dizilerini yorumlar, terminalin bir sonraki durumunu verir
++       `pty.consume(text)` her grafemi imlecin olduğu yere yazar ve her kaçış dizisini uygular;
++       yeni bir `Pty` döndürür; alıcı değişmez. Yorumlanamayan bir dizi için bildirilen
++       bir `Tactic[Pty.Error]` gerektirir.
+
+% 2 1 0 1d253e2c4eb2217f052abaa5cc281c47
+
+% 3 1 0 014a064733028a4010ddc6697da74144
+
+% 4 1 0 0860e65de1c6704602098370d2e14791
+
+% 6 1 0 180983073619fb1a01ca99ccee4e5956
+
+% 0 1 0 10262ef16adbefb518e1ed61abb81404
+
+% 0 1 0 1b1fdff82f5ac32e07ab654ae55cb5c7
+
+% 0 1 0 11580f37eed22f610064131fb9f70731
+
+% 0 1 0 02f57f974541d0180f8445af5e46a3b1
+
+% 1 1 0 1f8cd8a2d629458a05ead0b3fe327f38
+
+@ 0 5 0 0037a330176605e11a694aadce5e0546
++       Denetim karakterleri bir terminaldeki gibi davranır: geri alma (backspace) silmeden sola gider, sekme
++       bir sonraki sekiz sütunluk durağa ilerler, satır başı ilk sütuna gider,
++       satır besleme ve sayfa besleme bir satır aşağı iner ve bölgenin altındaysa onu kaydırır. Diğer C0
++       denetimleri yok sayılır. `ESC c` (`RIS`) terminali ilk durumuna sıfırlar; böylece tek bir
++       `Pty` değeri yeni bir senaryoya başlayabilir.
+
+@ 0 1 0 0b7503f64657e29f11c4ec959193c727
++ entry .Screen   hücre hücre okunabilen, her biri biçem ve köprü taşıyan bir grafem olan hücrelerden oluşan bir ızgara
+
+% 1 1 0 0fbddc860584195b18da99c44e0c75b2
+
+@ 0 6 0 1394f8fe65c1a66406a5b315af804a5d
++       Bir `Screen[styling]`, bir `Pty`'nin (`Screen[Style]` olarak) ve
++       ultimatum'un metin kullanıcı arayüzlerinin (escapade'in biçem sözcükleriyle) arkasındaki arabellektir. `Screen`,
++       `yossarian.internal` içinde bildirilir ve buraya dışa aktarılır. Her hücre tek bir grafem kümesi tutar: bir ASCII
++       karakteri, bir birleştirici dizi, bir emoji ya da geniş bir karakterin ön yarısı;
++       bu karakterin arka hücresi boş grafemi tutar (`isWideTrailing`). Hücreler önce
++       sütun, sonra satırla adreslenir; ikisi de `Ordinal`'dır.
+
+% 2 1 0 1f6901124fe8bbe61715aaca911aeb9b
+
+% 3 1 0 18a2101a98c18c0609fbd23d6923fbe6
+
+% 4 1 0 060b68c1198e96200f6e67b08087b9b4
+
+% 6 1 0 125badaa61e159870b19fb6318cb3c6f
+
+% 0 1 0 0f142b19a8ec70cf0823634085b5d1ba
+
+% 0 1 0 0e75efbcc67b578703f7905ab2963663
+
+% 0 1 0 0237bb7147ee0aa50cabece1c0d030ac
+
+% 0 1 0 1f7ced5efdbaa5d50291db4ea6da2dc2
+
+% 0 1 0 1c3d217be06730cf15e9995281f4ab66
+
+% 1 1 0 175099cfe0b1ccee010ac24fe81c8a57
+
+@ 0 2 0 05fcba9999ca0f391a0e885f5d3e98da
++       Bir `Pty`'den farklı olarak bir `Screen` değişebilirdir: `set` ve `scroll` onu yerinde değiştirir, `copy` ise
++       bağımsız bir kopya oluşturur.
+
+% 1 1 0 10b1619b8f862f991e82103b3c7ccc65
+
+% 1 1 0 028a6347af47f6b50726212a5e10673f
+
+@ 0 1 0 109e5eb2d3eb3d0718073f37bf283a59
++ entry .Style   bir hücrenin görünüşü: sekiz öznitelik bayrağı, iki renk ve her rengin varsayılan olup olmadığı
+
+% 1 1 0 11259ea9084ebc7709dcf9e9e7add467
+
+@ 0 5 0 0c46cdfe19ce10cd14a9f7dfaa407fe2
++       `Style`, `yossarian.internal` içinde bildirilen ve buraya dışa aktarılan, bir `Long` üzerinde opak bir türdür;
++       genişletme metotlarıyla okunur: `bold`, `faint`, `italic`, `underline`, `blink`,
++       `reverse`, `conceal` ve `strike` bayraklardır, `foreground` ve `background`
++       `Chroma` olarak renklerdir; `defaultForeground` ve `defaultBackground` ise her rengin
++       çıktının seçtiği bir renk değil, terminalin kendi varsayılanı olup olmadığını söyler.
+
+@ 0 5 0 1118e44e001040c60b671a2485f66f19
++       Bu ayrım bir işleyici için önemlidir. Yeni bir hücre ve `SGR 0`,
++       `SGR 39` ya da `SGR 49`'dan sonra yazılan bir hücre varsayılan renklere sahiptir: `Chroma` yalnızca bu öykünücünün
++       onlar için gösterdiği renktir (siyah üzerine beyaz) ve ekranı kendi temasıyla çizen bir işleyici
++       kendi renklerini kullanabilir. Çıktının açıkça ayarladığı her renk, varsayılan renk değerine eşit olsa bile,
++       bayrağı temizler.
+
+% 2 1 0 053b9a6b81059775030faa6728bdab85
+
+% 3 1 0 1ab9dac2ec0b294a0789714ebd5a1188
+
+@ 0 1 0 1318e27c0cbbfe8109db60be28c36281
++         label Yeni bir hücre: iki renk de varsayılandır
+
+% 1 1 0 0c9151406871db7e0e49c98554709f5b
+
+% 2 1 0 1e89e4bc4370448011fce080b348bda0
+
+% 3 1 0 0463f923f01aa62c1cb487ef37108aed
+
+% 5 1 0 0c1f213a7e4bd17311eb14041744d803
+
+% 0 1 0 11eba432a40924ad02a28c9e93f3f642
+
+% 1 1 0 06cf806996ebd7ad0646275b2ec70ee7
+
+% 1 1 0 1d16dbde6b8075481a17f2c292553b35
+
+@ 0 1 0 117c7cca5be37dd309a1519ec609aefc
++         label SGR 31 kırmızı bir ön plan ayarlar: yalnızca arka plan hâlâ varsayılandır
+
+% 1 1 0 181f00514385caf604bbdc039767532a
+
+% 2 1 0 106db708a80f6d1e0fdd45efe83e5beb
+
+% 3 1 0 141bd16c021eeb1c08a481621be5c389
+
+% 5 1 0 08e84f9e80e58d8808550298e07659e3
+
+% 0 1 0 0bfec68f6e1db62b1b7996d464893edb
+
+% 0 1 0 10380c502a94fec40f2b56713a5c3abd
+
+% 0 1 0 0b31bbd480869f171bb821b4e00b9d49
+
+% 1 1 0 167d63b684299de616970d53f9aed742
+
+@ 0 1 0 030ec1c5a2c88c0301073cd3db07adb7
++         label SGR 39 varsayılan ön planı geri getirir
+
+% 1 1 0 17fb5f69960dbbe7000063797f79b816
+
+% 2 1 0 0638e43e43d9c9260b39c00624ee8504
+
+% 3 1 0 0717692cd763bb311d653c6bd713df3d
+
+% 5 1 0 1d631178ea4dd9d20b4bf41c5f9e2b59
+
+% 0 1 0 1cbc0b3209ca5eaa09ee4e4d27e01810
+
+% 1 1 0 1b616dc1ed71598f092e1a10f1f830bb
+
+% 1 1 0 14a009634a3588bb1b451fee212e7e2f
+
+% 2 1 0 05b68d1eda152d7501ad753915abcce1
+
+@ 0 5 0 150194ef63fc7e19069ece57de37f2c6
++       `SGR 30`–`37` ve `40`–`47` on altı renkli paletten seçer, `90`–`97` ve
++       `100`–`107` onun parlak yarısından, `38;5;n` ve `48;5;n` 256 renkli paletten (on altı renk,
++       6×6×6'lık bir küp ve 24 adımlı bir gri rampası), `38;2;r;g;b` ve `48;2;r;g;b` ise herhangi bir 24 bit
++       renkten. Bir biçem değişikliği, bir terminalde olduğu gibi, ekranda zaten bulunan hücreleri değil,
++       ondan sonra yazılan hücreleri etkiler.
+
+@ 0 2 0 01f8c27b291a52a01bf99b04cf1e0fe7
++       Bir biçem, bayrakları (kapalı olduğunda her adın önüne `!` konur) ve iki
++       rengiyle sıkışık biçimde incelenir: `[Bo !F !I … DF DB … …]`.
+
+% 1 1 0 07df072df7e0d8090904a31398fa2067
+
+% 1 1 0 062afa7bcf7a9d77073fe2da263417e4
+
+@ 0 1 0 15acb4d4bc40c88b19a9252aa443208a
++ entry .internal   `Screen` ve `Style` bildirimleri ile bir biçemi okuyan genişletmeler
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 4 0 04358a69dc939fee09b0771df7921cda
++       Önek olarak doğrudan kullanım için değildir: `Screen` ve `Style` buradan
++       `yossarian` paketine dışa aktarılır ve biçem genişletmeleri (`bold`, `foreground`, …) herhangi bir
++       `Style`'a içe aktarma olmadan uygulanır.
++   entry .Style   opak bir `Long` olarak bir hücrenin görünüşü; bkz. `yossarian.Style`
+
+% 1 1 0 0f69ab3fb02d166a04bd825f1bb7e322
+
+@ 0 4 0 1c31a34935e14faa095036e94ca28108
++         `Style = Long` opak türü. `yossarian` paketi altındaki sayfasında ayrıntılı
++         açıklama vardır; bitleri kodlayan ve çözen üyeleri buradadır.
++     entry .apply   varsayılan biçem: siyah üzerine beyaz, iki renk de varsayılan olarak işaretli
++     entry .Bits   bir biçemin 24 bitlik tek bir renk alanını okur ve yazar
+
+% 1 1 0 10cf5e8dd54e68b7035cd4693badcc1e
+
+@ 0 9 0 1ad9bcfe77725dc5188faaca2da9a064
++           Bir renk, `Long`'un bir konumundaki 24 biti kaplar; `Foreground` ve `Background`
++           iki örnektir.
++       entry #apply    bir biçemin alanında saklanan renk, bir `Chroma` olarak
++       entry #update   alanı bir renge ayarlanmış bir biçem kopyası: `Style.Foreground(style) = chroma`
++     entry .Foreground   bir biçemin ön plan rengi alanı
++     entry .Background   bir biçemin arka plan rengi alanı
++     entry .chromaInspectable   bir biçemin incelenmesi için bir `Chroma`'yı paketlenmiş tamsayısıyla işler
++     entry .inspectable   bir biçemi bayrakları ve renkleriyle işler: `[Bo !F … DF DB fg bg]`
++     entry .Bit   bir biçemin tek bir bayrağı: bir öznitelik ya da bir rengin terminalin varsayılanı olup olmadığı
+
+% 1 1 0 0cd55a5cd81eda5a0e84592f0a4c1c2b
+
+@ 0 9 0 10a19b0981c95ee51facf2f5dad861b3
++           `Bold`, `Faint`, `Italic`, `Strike`, `Blink`, `Underline`,
++           `Conceal` ve `Reverse` öznitelik bayrakları ile bir renk terminalin varsayılanıyken (bir sıfırlamada
++           ve `SGR 39` ya da `49`'dan sonra) ayarlanan ve çıktının ayarladığı her renkle temizlenen
++           `DefaultForeground` ve `DefaultBackground`. Bir bayrak bir biçemi `Bit.Bold(style)` ile okur ve
++           `Bit.Bold(style) = true` ile yazar.
++       entry #bit      bayrağın biçemin `Long` değerindeki bit konumu
++       entry #apply    bayrağın bir biçemde ayarlı olup olmadığı
++       entry #update   bayrağı ayarlanmış ya da temizlenmiş bir biçem kopyası
++   entry .Screen   biçemli hücrelerden oluşan bir ızgara; bkz. `yossarian.Screen`
+
+% 1 1 0 0bfc62a1819f13660a01fea67a78d9f7
+
+@ 0 26 0 14379de4f99b7def18e4d0c8d9abbe85
++         Her hücrenin tuttuğu biçemde genel olan `Screen[styling]` sınıfı. `yossarian` paketi altındaki
++         sayfasında ayrıntılı açıklama vardır; üyeleri buradadır.
++     entry .apply   bir genişlik ve yükseklikte, verilen boş biçemle ya da varsayılan `Style` ile boş bir ekran
++         `Screen(width, height, blank)`, her hücreyi `blank` biçeminde bir boşlukla doldurur; bu
++         aynı zamanda kaydırmayla boşalan bir hücrenin aldığı biçemdir; biçem türü için bir `ClassTag`
++         gerektirir. `Screen(width, height)`, varsayılan `Style` ile boşaltılmış bir `Screen[Style]` olan
++         terminal öykünücüsünün ekranıdır.
++     entry #width     sütun sayısı
++     entry #capacity  hücre sayısı, genişlik çarpı yükseklik
++     entry #height    satır sayısı
++     entry #offset    satır satır okunan ekranda, sütun ve satıra göre bir hücrenin indeksi
++     entry #style     bir sütun ve satırdaki hücrenin biçemi
++     entry #link      bir sütun ve satırdaki hücrenin köprüsü ya da yoksa boş metin
++     entry #grapheme  bir sütun ve satırdaki hücredeki grafem; geniş bir grafemin arka yarısı için boş
++     entry #char      bir sütun ve satırdaki hücrenin ilk karakteri ya da geniş bir grafemin arka yarısı için bir boşluk
++         Dar metin üzerinde doğrulama için bir kolaylık: birleştirici bir dizi ya da bir emoji tutan
++         hücre yalnızca ilk `Char`'ını verir; bunlar için `#grapheme` kullanılmalıdır.
++     entry #isWideTrailing   hücrenin, solundaki hücrede tutulan geniş bir grafemin arka yarısı olup olmadığı
++     entry #line      bu ekranın hücrelerini paylaşan, tek bir satır olarak tüm ekran
++     entry #render    ekranın metni; satırlar yeni satırlarla birleştirilmiş, geniş grafemler bir kez görünür
++         Her satır, sondaki boşluklar dahil tam olarak işlenir; bu yüzden `hi` tutan on sütunluk bir satır
++         `hi` ve ardından sekiz boşluk olarak işlenir.
++     entry #find      bir metnin ekranda ilk göründüğü hücreler, tek satırlık bir ekran olarak, ya da `Unset`
++         Tek bir satır olarak okunan ekranda arar, bu yüzden bir eşleşme bir satırın sonundan bir sonrakine
++         taşabilir. Sonuç eşleşen hücrelerin biçemlerinin ve köprülerinin kopyalarını tutar; böylece bir test
++         bir sözcüğü bulup nasıl çizildiğini denetleyebilir:
+
+% 2 1 0 180441d868421ec10add35d492733d58
+
+% 3 1 0 181a25e21cad5f3109fd0e45590edca2
+
+% 4 1 0 10a0bc6a2ca739df070349b96a0a06dd
+
+% 6 1 0 051696624edea30b08946a11dc5f49e5
+
+% 0 1 0 198e05741935908b15bb04a3bb4841d7
+
+% 0 1 0 1fa95221e0ca385f126e1d84ea63d9f6
+
+% 1 1 0 06ee1cc9b6a7d3581602446faa1e578e
+
+@ 0 28 0 14e87e15fe25692a19eb1a94a6be9f00
++     entry #styles    her hücrenin biçeminin dondurulmuş bir kopyası, satır satır okunmuş
++     entry #scroll    ekranın ya da bir bölgenin satırlarını belirli sayıda satır yukarı, negatifse aşağı taşır
++         `scroll(n)` tüm ekranı, `scroll(n, top, bottom)` ise `top`'tan `bottom`'a kadar
++         (dahil) satırları kaydırır; açığa çıkan satırlar boş hücrelerle doldurulur. Ekranı
++         yerinde değiştirir. Dışarı kayan satırlar atılır: geri kaydırma yoktur.
++     entry #set       bir hücreye yerinde bir grafem, biçem ve köprü yazar
++         Sütun ve satırla ya da bir hücre indeksiyle adreslenir; ekran yerinde değiştirilir.
++     entry #copy      ekranın bağımsız bir kopyası; sonradan herhangi birine yapılan yazmalar diğerini etkilemez
++   entry .bold                bir biçemin kalın olup olmadığı; `SGR 1` ile ayarlanır, `SGR 21` ya da `22` ile temizlenir
++   entry .italic              bir biçemin italik olup olmadığı; `SGR 3` ile ayarlanır, `SGR 23` ile temizlenir
++   entry .blink               bir biçemin yanıp sönüp sönmediği; `SGR 5` ile ayarlanır, `SGR 25` ile temizlenir
++   entry .faint               bir biçemin soluk olup olmadığı; `SGR 2` ile ayarlanır, `SGR 22` ile temizlenir
++   entry .conceal             bir biçemin gizli olup olmadığı; `SGR 8` ile ayarlanır, `SGR 28` ile temizlenir
++   entry .strike              bir biçemin üstü çizili olup olmadığı; `SGR 9` ile ayarlanır, `SGR 29` ile temizlenir
++   entry .underline           bir biçemin altı çizili olup olmadığı; `SGR 4` ile ayarlanır, `SGR 24` ile temizlenir
++   entry .reverse             bir biçemin renklerini yer değiştirip değiştirmediği; `SGR 7` ile ayarlanır, `SGR 27` ile temizlenir
++   entry .foreground          bir biçemin ön plan rengi, bir `Chroma` olarak
++       `defaultForeground` true olduğunda bu yalnızca bu öykünücünün terminalin
++       varsayılanı için gösterdiği renktir (beyaz) ve bir işleyici kendininkini kullanabilir.
++   entry .background          bir biçemin arka plan rengi, bir `Chroma` olarak
++       `defaultBackground` true olduğunda bu yalnızca bu öykünücünün terminalin
++       varsayılanı için gösterdiği renktir (siyah) ve bir işleyici kendininkini kullanabilir.
++   entry .defaultForeground   bir biçemin ön planının, çıktının ayarladığı bir renk değil terminalin varsayılanı olup olmadığı
++       Yeni bir hücre için ve `SGR 0` ya da `SGR 39`'dan sonra true; herhangi bir ön plan rengi
++       ayarlandıktan sonra, varsayılanın renk değerine eşit olsa bile, false.
++   entry .defaultBackground   bir biçemin arka planının, çıktının ayarladığı bir renk değil terminalin varsayılanı olup olmadığı
++       Yeni bir hücre için ve `SGR 0` ya da `SGR 49`'dan sonra true; herhangi bir arka plan rengi
++       ayarlandıktan sonra, varsayılanın renk değerine eşit olsa bile, false.

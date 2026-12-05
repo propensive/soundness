@@ -1,0 +1,72 @@
+jiku 2 language
+
+@ 0 9 0 1200b802b80928491c1c4517f501d8e4
++     Bir stil bir given'dır ve adıyla içe aktarılarak seçilir — `import soundness.*` hiçbirini getirmez,
++     çünkü `import pkg.*` given'ları içe aktarmaz — üç seçim paketinden birinden:
++     bir `TreeDiagram` için `treeStyles` (`squareTreeStyle`, `roundedTreeStyle`, `asciiTreeStyle`),
++     bir `DagDiagram` için `dagStyles` (`boxDrawingDagStyle`, `asciiDagStyle`), bir `LaneDagDiagram` ve bir
++     `LayeredDagDiagram` için ise `laneDagStyles` (`boxDrawingLaneDagStyle`, `asciiLaneDagStyle`).
++     Şerit stilleri glifleri görüntü hücreleriyle ölçer, bu yüzden kapsamda bir `Text
++     is Measurable` da gerekir, örneğin `textMetrics.uniformMetric`. Her stil, işlediği satır türüyle
++     parametrelenmiştir; böylece bir diyagram doğrudan stillendirilmiş terminal metnine işlenebilir,
++     çizim öğeleri bir renkte, etiketler başka bir renkte olur.
+
+@ 0 3 0 0e06b9e001906fa7192b3cd538cb2f21
++       Satırlar açığa çıkarılmıştır — `nodes`, `tiles` ve `map` — böylece bir kullanıcı satırları
++       kendisi işleyebilir: bir tür düğüm için renkli bir etiket, başka biri için bir ek açıklama;
++       kutu çizme karakterleri ise yine stilin işidir.
+
+@ 0 7 0 12921d871e1f9b7b040bc553b663c15c
++         `Style[line]` bir `List[Tile]`'ı ve `line` türündeki bir düğüm etiketini tek bir
++         işlenmiş satıra dönüştürür ve `TreeDiagram#render` ile `#flow`'un kapsamdan aldığı şeydir.
++         Satır türüyle parametrelenmiştir, böylece bir diyagram `Text`'e de stillendirilmiş
++         terminal çıktısına da aynı biçimde işlenebilir. `TextualStyle` onu her `Textual` satır türü için
++         dört kısa metin parçasından gerçekleştirir; yeni bir stilin gereksindiği de yalnızca budur. `treeStyles` paketinde
++         üç hazır stil vardır. Bir stil `Findable`'dır, böylece bir diyagramın `Printable` örneği onu
++         kapsamda bulur.
+
+@ 0 4 0 0630751ce40a2c4c08076240b496cdfb
++       Çizim başarısız olamaz: bir `Digraph`, `acyclic` onu dönüştürene dek çizilemez.
++       Kapsamdaki, `laneDagStyles` paketinden gelen `Style` aracılığıyla işlenir; bu paket
++       ayrıca bir `Text is Measurable` gerektirir. Bir diyagram, kapsamda bir `Style[Text]` ve
++       `Showable` bir düğümle `Printable`'dır; her düğüm ` node` olarak etiketlenir.
+
+@ 0 19 0 125d5a4b4759da8b11257a308d64ad42
++   entry .apply   herhangi bir `Nodal` ve `Topological` çizgenin şerit yerleşimi
++       Çizgenin `Nodal` ve `Topological` örneklerini kapsamdan alır; bir `Dag`, dondurulmuş bir
++       `Topology` ve bir `Hasse` bunları içe aktarma olmadan sağlar. Boş bir çizgenin satırı yoktur.
++   entry .printable   bir diyagramı terminale yazar; her düğüm ` node` olarak etiketlenir
++       Bir `Style[Text]` (`laneDagStyles`'tan biri, bir `Text is Measurable` ile birlikte) ve
++       `Showable` bir düğüm türü gerektirir.
++   entry #lines   her satırın karoları ve, düğüm satırıysa, düğümü; bağlantı satırı için `Unset`
++   entry #size   düğüm ve bağlantı satırları birlikte, kaç satır olduğu
++   entry #render   işlenmiş metin olarak satırlar; her düğümden sonra bir etiketle, ya da ek olarak düğüm başına bir glifle
++       `render(label)` her düğümü stilin `node` glifiyle (kutu çizme stilinde `● `)
++       çizer ve satırına `label(node)` ekler. `render(glyph, label)` ise her düğümü
++       `glyph(node)` ile çizer ve düğümün sütununu içindeki en geniş glife göre genişletir; bu genişlik
++       stilin `width`'i ile görüntü hücreleri cinsinden ölçülür, böylece bağlantı satırları hizalı kalır.
++   entry #compact   salt geçiş bağlantı satırları çıkarılmış diyagram
++       Yalnızca `Vertical` şeritlerden (birden fazla) ve boşluklardan oluşan bir bağlantı satırı, çevreleyen
++       satırların söylemediği hiçbir şey söylemez, bu yüzden `compact` onu kaldırır; tam olarak bir şeridi olan bir
++       satır — sonraki düğüme doğrudan bir kenar — kalır, bükülen her satır da öyle.
++   entry #nodes   her düğüm satırının düğümü, çizim sırasıyla
++   entry #tiles   bağlantı satırları dahil her satırın karoları
+
+@ 0 7 0 1f0a04274060272a0daf4afae9bb24c2
++       `LayeredDagDiagram(graph)`, topolojik sıraya izin veren her çizgeyi — bir `Dag`,
++       dondurulmuş bir `Topology[node]^{}` ya da bir `Hasse` — çizgenin `layered` düzenine göre yerleştirir: her
++       düğüm bir düzeydedir, bağımlılıklar bağımlılarının üstündedir, bir düzeyin içindeki düğümler kesişmeleri
++       en aza indirecek biçimde sıralanır ve birkaç düzeye yayılan bir kenar aradaki düzeylerden
++       dümdüz geçer. Her düzey, sütunlarındaki `Node` karolarından oluşan bir satırdır; düzeyler arasında ise
++       bir bağlantı satırı her kenarı üst sütunundan alt sütununa doğru büker. Bir düğüm,
++       üst düzeydeki komşularının medyan sütununu alır, böylece düz bir kenar düz kalır.
+
+@ 0 8 0 1c4cddb2f134529f17a6ced55937d9f3
++       Düzeylere kapsamdaki `Ranking` karar verir: varsayılan olarak bir düğüm, en derin bağımlılığının
++       bir düzey altında yer alır, böylece hiçbir şeye bağlı olmayan her düğüm ilk satırı paylaşır;
++       `import rankings.balancedRanking`, bağımlıları olan her düğümü en sığ bağımlısının bir üst
++       düzeyine çeker; bu, yalnızca derindeki bir şeyi besleyen bir kaynaktan gelen uzun bir kenarı kısaltır. Bu nedenle
++       belirli bir çizgenin işlenmiş satırları sıralamaya ve kesişme en aza indirgemesine bağlıdır; dolayısıyla
++       bunlardan biri değiştiğinde saklanmış bir beklenti yeniden üretilmelidir. `LaneDagDiagram` gibi kapsamdaki
++       `LaneDagDiagram.Style` aracılığıyla işlenir ve
++       bir `LaneDagDiagram.Style[Text]` ve `Showable` bir düğümle `Printable`'dır; her düğüm `● node` olarak gösterilir.

@@ -1,0 +1,226 @@
+jiku 2 language
+
+@ 0 1 0 07a548547464ca600d35aef5aeaaa6a0
++ # Bağlamsal Değer Adlandırma Standartları
+
+@ 0 8 0 1ef4fa18394e7f2716140265dc3a2349
++ Bu standart, içe aktarılabilir `given` değerlerinin nasıl adlandırıldığını ve gruplandığını tanımlar.
++ *Sahipsiz* bağlamsal değerleri kapsar: bir kullanıcının ya bir seçim paketinden
++ (`import strategies.throwUnsafely`) ya da, bir companion nesnesine bağlanamayan birkaç değer için,
++ bir kütüphanenin üst düzeyinden (`import bitumen.tarPathOpenable`) adıyla kapsama aldığı değerler.
++ Bir given'ın *nerede bulunduğuna* `.claude/CLAUDE.md` içindeki yerleştirme kuralları karar verir; bu
++ belge ise *ne adla anıldığına* karar verir. Adın neden önemli olduğu için
++ [bildirimsel bağlam](../philosophy/declarative-context.md) ve
++ [adlandırma](../philosophy/naming.md) belgelerine bakın.
+
+@ 0 2 0 15645943122e4b9a1b1327518ee67571
++ Companion nesnelerindeki given'lar (`Tui.Block.Anchoring.default`, `Buffering.standard`) bu
++ standardın dışındadır: türe göre çözümlenirler ve bir içe aktarma noktasında hiçbir zaman yazılmazlar.
+
+@ 0 1 0 0fbdab94d49e82a80a6eb1224785e7ff
++ ## Sınama
+
+@ 0 5 0 1e60420e02642bd11e88f7fcc8cef509
++ Soundness'ın yapabildiği her şeyi bilen ama nesnelere ne ad verdiği hakkında hiçbir şey bilmeyen bir okur,
++ paket çıkarıldığında, bir given'ın ne yaptığını yalnızca adından söyleyebilmelidir.
++ `throwUnsafely` geçer: bir stratejidir ve fırlatır. `enabled` ve `native` kalır:
++ *ne* etkin, *neye göre* yerel? Ad, içe aktarma satırında görünen tek şeydir
++ ve çoğu zaman herhangi bir yerde görünen tek şeydir; bu yüzden anlamın tamamını taşır.
+
+@ 0 1 0 0de87de1a87905fa110cb8b248d3e561
++ ## Kurallar
+
+@ 0 1 0 0f4b042a6d42ee7c16ab1e4978c5d7eb
++ ### 1. Aile, paket olarak roldür
+
+@ 0 6 0 1bee6eff7d22e55e07145a3d0832c899
++ Bir seçim paketi, üyelerinin doldurduğu role göre adlandırılır: çoğul bir sayılabilir ad
++ (`strategies`, `stdios`, `filesystemBackends`, `probates`) ya da bir topluluk adı
++ (`formatting`, `threading`, `logging`). Asla tekil sayılabilir bir ad değil: `blockCipherMode` değil,
++ `blockCipherModes`. Aile adları geneldir — farklı kütüphanelerden gelen aynı adlı bloklar
++ `soundness` şemsiye modülünde birleşir — bu yüzden bir aile her yerde tek bir
++ rol anlamına gelmelidir.
+
+@ 0 5 0 0a8137c7a4bd2d811f4682875640e690
++ Aileler hiçbir zaman iç içe olmaz. Bir kütüphane her aileyi tek bir üst düzey `package
++ <family>:` bloğu olarak bildirir ve şemsiye modül onu aynı adla yansıtır; böylece
++ `import aviation.monthFormats.englishMonths` ile `import soundness.monthFormats.englishMonths`
++ aynı yoldur. Doğal olarak başka bir ailenin içinde yer alacak bir aile, bunun yerine üst ailesinin sözcüğünü
++ önek olarak alır (`dateSeparators`, `timeSeparators`, `randomSizes`, `pathInterfaces`).
+
+@ 0 1 0 1c37b1ac4b8889eb075a6efc3ba53810
++ ### 2. Ad, önce seçim, sonra roldür
+
+@ 0 2 0 19cc64c0ba168d90067e1d0c96c34ee8
++ Seçim sözcüğü önce gelir ve seçim rolü zaten ima etmiyorsa rolün tekil biçimi
++ sona eklenir:
+
+% 2 1 0 1506cd82fa98740a12deb7c4bd6dbbb6
+
+% 0 1 0 1bf570676b9440b3071af989a2ca102c
+
+% 0 1 0 0764277469c043000d5aa018959677d6
+
+% 0 1 0 1856c23de59d15e217bdb8ad6263667c
+
+% 0 1 0 0e63de87faf4ee840460673274f85e76
+
+% 0 1 0 051c46980e4aa3a91dd122afe5b378a5
+
+% 1 1 0 1939f1afc1b4857b1001bcba900d726f
+
+@ 0 2 0 193bf0ff34c9b1311db3300eb079efb5
++ Sonek, rolün eşanlamlısı değil, kendi sözcüğüdür (`…Probate`, `…Stdio`, `…Formatting`);
++ böylece bir ailenin her üyesi aynı biçimde biter.
+
+@ 0 1 0 063ee01d01bee40f1e950864a7ce7ce7
++ ### 3. Paket çıkarıldığında benzersiz
+
+@ 0 3 0 1abed31c3438c84400e2dda97ceb76a3
++ Her sahipsiz given, paket orada değilmiş gibi değerlendirildiğinde, Soundness'ın tamamında
++ benzersizdir. Hepsi `soundness` içine dışa aktarılır ve herhangi ikisinin tek bir kapsamda
++ bir arada bulunması gerekebilir; bu yüzden `import x.enabled` ve `import y.enabled` birlikte var olamaz.
+
+@ 0 2 0 112593cb81ec4fcc08b0487fd4fd2a53
++ Bunun sonucu, açma/kapama üyelerinin olmamasıdır. Bir anahtar, her iki tarafta da seçtiği
++ davranışa göre adlandırılır:
+
+% 2 1 0 066a624f25953eee0518f70d156f1bdc
+
+% 0 1 0 1d973ea894f06ea405a4df0983f6e8e7
+
+% 0 1 0 0f49116ac9427e4b02d11d8883b1fd89
+
+% 0 1 0 06ebb99e9fd46a2014724d2a241d7890
+
+% 0 1 0 08313dddbc1df0070d67bb38330b71b0
+
+% 1 1 0 112b34bc27b8b8d919ffb350879d5a10
+
+@ 0 1 0 07b3925c8c4876211456174832465e14
++ ### 4. Yalnızca mevcut sözcük dağarcığı
+
+@ 0 4 0 148463d6936ddb4809333963efda160a
++ Bir ad, seçtiği türü ya da terimi yeniden kullanır; böylece içe aktarma ve onun etkinleştirdiği
++ bildirim aynı sözcüklerle okunur: `cancelProbate` bir `Probate` seçer; `taiChronometry`
++ `Tai` zaman çizelgesini seçer; `offHeapCloak` `OffHeapCloak` türüdür. Bir ad, Soundness'ta başka
++ hiçbir yerde görünmeyen bir terim uydurmaz.
+
+@ 0 6 0 1d01aa31e48507ce03a8405d7839ef3b
++ `default`, `standard`, `basic` ve `simple` seçim sözcükleri değildir: bir seçimin ne olduğunu
++ değil, yaygın olduğunu söylerler. `indentedCssFormatting`, `thickTableStyle` ve
++ `timestampedLogFormat` her biri ne yaptığını söyler; `standardCssFormatting` ise yalnızca birinin
++ onu tercih ettiğini söylüyordu. İstisna, böyle bir sözcüğün türün kendi adı *olduğu* durumdur
++ (`standardKeyboard`, `Keyboard.Standard` türünü seçer; RFC 4648 alfabelerine belirtimleri
++ "standard" der).
+
+@ 0 2 0 17d57bd88271cf7113e589021c0b09e0
++ Rakamlar bir ada yalnızca seçimin parçası olduklarında girer (`sha256Signature`,
++ `xterm256Termcap`, `iso8601DateFormat`); iki given'ı birbirinden ayırmak için asla
+
+% 0 1 0 1b5fc591e555a98f0fae4e5fc13752aa
+
+@ 0 1 0 1222d32e4eafb4390a22acdc9405b0f5
++ ### 5. Arka uçlar için köken sözcükleri
+
+@ 0 2 0 01cf2ca4b294bd9f0bb9fafbcc4d9b6b
++ Seçim *hangi gerçekleştirim* olduğunda, seçim sözcüğü gerçekleştirimin nereden geldiğini
++ adlandırır. Her kaynak için tek sözcük, her yerde aynı biçimde kullanılır:
+
+% 2 1 0 0e78d680688a73f21d8eb2294144d910
+
+@ 0 6 0 09aaa2d07b69dbc00e1f44fcc9a6c2fc
++ column  Kaynak
++ column  Sözcük
++ column  Örnekler
++ row  Bir Java modülü  modülün adı  `javaBaseFilesystem`, `javaBaseSockets`, `javaNetHttp`, `jdkHttpserver`
++ row  Bir WASI arayüzü  `wasi` + arayüz  `wasiFilesystem` (`wasi:filesystem`), `wasiHttp`, `wasiSockets`
++ row  libc/POSIX üzerinde Scala Native  `scalaNative`  `scalaNativeFilesystem`, `scalaNativeSockets`
+
+% 0 1 0 11ff93a2626c5475196a1ec38fb9a402
+
+@ 0 2 0 147eb58ae6b3d21f16ec165eb76e051d
++ row  Soundness'ın kendi saf Scala kodu  `soundness`  `soundnessHttp`, `soundnessHttpd`, `soundnessProvider`
++ row  Bir üçüncü taraf  kendi adı  `opensslProvider`, `re2`, `resendCourier`
+
+% 1 1 0 18e70806ffec447e0648d309f51e03fa
+
+@ 0 7 0 012bc4a5855a31ed1bdfdf174c45ec9e
++ Java modülleri adlandırılır, çünkü bir `requires` yan tümcesinin adlandırdığı odur: Soundness
++ her modül için hangi Java modüllerine bağımlı olduğunu bildirmeyi amaçlar ve Java destekli bir
++ gerçekleştirimi seçen given, hangi modülden yararlandığını söylemelidir.
++ Çoğunu `java.base` sağlar; bu yüzden yaygın durum `javaBase…` biçimidir; iki
++ `java.base` seçimi farklı olduğunda ad nasıl farklı olduklarını söyler (`fileDescriptorStdio` sürecin
++ dosya tanımlayıcılarını sarar; `javaLangSystemStdio` ise `java.lang.System` sınıfının yönlendirilebilir
++ akışlarını sarar).
+
+@ 0 6 0 0da981de98dd37100aea8eb67ae8735e
++ İki şey köken gibi görünür ama değildir. Temsilci olarak benimsenen bir Java *türü*, Soundness'ın
++ başka yerlerinde zaten sahip olduğu tür yolu adını korur (`javaNioPath`,
++ `javaUtilDate`, `javaNetUrl`): oradaki seçim modül değil, türdür. Ayrıca Java'nın kendi kavram
++ sözcükleri, kaynağı değil kavramı adlandırdıkları yerde Java'nın olarak kalır:
++ `platformThreads` ve `virtualThreads` platform ve sanal iş parçacıklarıdır;
++ `systemClassloader` ve `platformClassloader`, JDK'nın bu yükleyiciler için kullandığı adlardır.
+
+@ 0 2 0 0284a2480e82b21705b86d0184c54b07
++ `native` asla tek başına görünmez. Farklı zamanlarda Scala Native, JDK'nın `WatchService`
++ arayüzü ve Soundness'ın kendi HTTP yığını anlamına geldi; bu, üç anlam fazladır.
+
+@ 0 1 0 16ed697ccf8f543712f5321b4b87ea0d
++ ### 6. Üst düzey sahipsizler kütüphanelerine göre adlandırılır
+
+@ 0 5 0 1ec5581f3b49bc84166c7364961f1863
++ Bir companion nesnesinde bulunamayan bir given (konusu başka bir yere aittir ya da bir birleşim
++ veya takma addır, ya da kütüphane platformdan bağımsız bir türün platform bileşenidir), kütüphanenin
++ üst düzeyinde, ne için olduğuyla nitelendirilmiş bir adla kalır: `tarPathOpenable`,
++ `terminalStdio`, `collationComparable`. Asla anonim değildir, çünkü adlandırılamayan bir
++ given seçerek içe aktarılamaz ya da belirsizliği giderilemez; asla da çıplak genel bir sözcük değildir.
+
+@ 0 1 0 0e16d20ec40e4f520f7723d987bab54f
++ ## Soneksiz onaylananlar
+
+@ 0 2 0 0531d653b29a96ff00cf534943d010d5
++ Bunlar, seçim rolü zaten adlandırdığı için 2. kuralı geçer ve kimse yeniden tartışmasın
++ diye listelenmiştir:
+
+% 2 1 0 07774e4b6ccf388e0403c5af7d9bbb95
+
+@ 0 4 0 093e8fede7284d1311fe26aa6dc5546a
++ column  Aile
++ column  Onaylanan üyeler
++ row  `sortingAlgorithms`  tümü
++ row  `alphabets`  tümü
+
+% 0 1 0 0df41455002774cb0dbef724a949e8fe
+
+% 0 1 0 0befcb494045d6a505622c4e02a4fb09
+
+% 0 1 0 13b7dac1ada084b515f4a2ac1ca9933c
+
+% 0 1 0 089be0668036df01187f0f05e02fa8b9
+
+@ 0 1 0 09fcc98a30b78b9314ea16d43c6a0119
++ row  `endianness`  tümü
+
+% 0 1 0 155393a15a33208a15d5762e6b004d05
+
+@ 0 6 0 1b664aad9e5215701279428942ad0070
++ row  `currencies`  `Usd`… (terim olarak kullanılan ISO kodları)
++ row  `strategies`  tümü
++ row  `calendars`  tümü
++ row  `highlighting`  tümü
++ row  `caseSensitivity`  tümü
++ row  `dysasymptotics`  tümü
+
+% 0 1 0 0eb34f125b24256b1b953c1f063028a8
+
+% 1 1 0 09221ec3b58b232b106041b1a37e86ee
+
+@ 0 1 0 1c16794117f821210e2672db11bd501e
++ ## Denetim
+
+@ 0 4 0 057e2082369756c409f09ad69e2ce33a
++ `make build`, kütüphanelerdeki her seçim paketini ve bunların `soundness_*` dışa aktarma
++ yansımalarını okuyan ve yinelenen bir adda ya da yansıtılmamış bir ailede başarısız olan `etc/check-given-uniqueness.py`
++ betiğini çalıştırır. Yeni bir sahipsiz given, bir kullanıcı çakışmayla karşılaştığında değil,
++ eklendiğinde tüm ad alanına karşı denetlenir.

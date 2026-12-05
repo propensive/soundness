@@ -1,0 +1,462 @@
+jiku 2 language
+
+@ 0 1 0 099a27b3435c5ba9184896cf9f837c54
++ ## Dil Modelleri
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Hakkında
+
+@ 0 5 0 0a4221457f5a9c9f1a80a786376fcc0f
++ Büyük bir dil modeliyle yapılan bir konuşma her adımda türlüdür. Sağlayıcı ve model
++ birer değerdir. Bir konuşma, geçmişini ve belirteç kullanımını biriktiren bir [oturumdur][session].
++ Bir yanıt, modelin neden durduğunu söyleyen bir değerdir. Akışla gelen çıktı canlı bağlantıdan
++ çekilir. Araçlar, modelin çağırabileceği sıradan Scala metotlarıdır. Yapılandırılmış bir yanıt,
++ ondan türetilen bir şemaya göre bir case class'a çözülür.
+
+@ 0 2 0 0c556fbabbc11e510382172760e057c1
++ Tek bir söz dağarcığı Anthropic'in Messages API'sine, OpenAI'ın Chat Completions ve Responses API'lerine,
++ vLLM, Ollama veya Groq gibi birincisiyle uyumlu her sunucuya ve Google'ın Gemini'sine hizmet eder.
+
+@ 0 1 0 066815b296d6c4430e5100949029c0ac
++ ### Dil modelleri üzerine
+
+@ 0 5 0 0c98d4ad2ce65a54124315db63d58178
++ Her sağlayıcının API'si bir JSON lehçesidir: model, o ana kadarki iletiler ve bir avuç
++ ayar düğmesi içeren bir istek; içerik blokları, bir durma nedeni ve belirteç sayıları içeren bir yanıt; farkları
++ gönderen bir akış varyantı; ve argümanları, programın üzerinde işlem yapıp sonucu bildirmesi için JSON olarak
++ döndüren bir araç çağrısı protokolü. Lehçeler her ayrıntıda farklılaşır, her kavramda
++ uzlaşır ve bir programın önemsediği şey kavramlardır.
+
+@ 0 4 0 0496f347f5bdea6f04e2dac4078b4533
++ Kavramlar burada bir kez; iletiler, yanıtlar, kullanım, araçlar ve durma nedenleri olarak modellenir ve
++ her sağlayıcı için bir *lehçe* aracılığıyla her aktarım hattına çevrilir. Bir konuşma, bir blok içinde yaşayan
++ bir oturumdur. Ürettiği saf değerler serbestçe dışarı çıkar; oturumun kendisi ve sürmekte olan her
++ akış ise bloğa aittir, böylece bir bağlantı kazara açık tutulmaz.
+
+@ 0 2 0 1e0912a3180b9bef035d618b13008fa8
++ Her şey, bir istemcinin ihtiyaç duyduğu HTTP arka ucu, ağ erişimi ve günlükleme ile birlikte
++ `soundness` paketinden gelir:
+
+% 2 1 0 06b8a357c051570a02586d4d42f435a3
+
+% 0 1 0 05379442125b483c0fa7601737add2cc
+
+% 1 1 0 061f46f1715a4dd90ed41003438e268c
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 126ea9b3e0450b920c7880db223bf337
+
+% 0 1 0 033fe44ed6e01bfd0c3efead550afbdf
+
+% 0 1 0 057e78b5bd6b542d17e4fa1cb19ac86f
+
+% 0 1 0 08a1699a28eaa36e15c02fc5fa78fa3d
+
+% 0 1 0 0ef43ebb468b6866066a6976c6eee4e9
+
+% 0 1 0 0189ca70729c68090dc6a72473b09ed5
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 0d72380027637f36161a75b41303b8f1
+
+% 1 1 0 0045ba5e0e884f5015701daeaf81f134
+
+@ 0 1 0 06f59d068edc64e818cec45727f90a65
++ Bu sayfadaki örnekler ağ üzerinden bir sağlayıcıyı çağırdığından derlenir ama çalıştırılmaz.
+
+@ 0 1 0 08e723d0e72c8bbe13470c8bb31ca652
++ ### Sağlayıcılar ve modeller
+
+@ 0 3 0 1d5d2b0fe186e81512462aa302a0f735
++ Bir sağlayıcı değeri modeli adlandırır ve API anahtarını taşır. Ayarları, her biri yeni bir değer döndüren
++ metotlarla uygulanır; böylece yapılandırılmış bir model, paylaşılabilen ve yeniden kullanılabilen sade, [değişmez][immutable]
++ bir değerdir:
+
+% 2 1 0 0eecf5d7249e6df3166f8d311a7a7be5
+
+% 0 1 0 1ef74efacb78b1c013799128df22164f
+
+% 0 1 0 0a39e5268a8609bb0b0dccdd0a46437e
+
+% 0 1 0 1777593eda1ff38c1b20a10703d7307b
+
+% 0 1 0 052f5b4a54d86e79038370c6e673441e
+
+% 0 1 0 135d552a2200f309079dbbcd7618d84a
+
+% 1 1 0 1f81f6f6c45c1a7d14c81406ada2ec87
+
+@ 0 1 0 06e6a804239a394e0f17efd43383d4ce
++ Her metot bir düğmeyi ayarlar:
+
+% 2 1 0 1111f47760bf8a0813a486a754d2aebf
+
+@ 0 10 0 19decda93a85a81b0e0a21ed7a7e4700
++ column  Metot
++ column  Ayarladığı
++ row  `prompted`  sistem istemi
++ row  `limit`  en fazla çıktı belirteci
++ row  `warmth`  sıcaklık
++ row  `sampling`  çekirdek (nucleus) eşiği
++ row  `stopping`  durma dizileri
++ row  `iterating`  araç döngüsü sınırı
++ row  `primed`  başlanacak bir geçmiş
++ row  `on`  alternatif bir temel URL
+
+% 1 1 0 191b56f17de257be0ef9a01f08e1900e
+
+@ 0 3 0 19f6b55e844a49af1a605513115a0355
++ Ayarlanmamış bir düğme istekten çıkarılır ve varsayılan olarak gönderilmez; böylece sağlayıcının
++ kendi varsayılanları geçerli olur. OpenAI uyumlu bir sunucu isteğe bağlı bir anahtar alır. OpenAI'ın Responses API'sine
++ bir `OpenAI` değerinden `responses` ile ulaşılır.
+
+@ 0 1 0 1876c9e669faffa10a7c296b38fc1fed
++ ### Bir konuşma
+
+@ 0 3 0 1c8b40bfa4c6c4dc1e004b30d7ce3d44
++ Bir sağlayıcı üzerinde `session` ile bir oturum açılır ve blok içinde `llm` erişimcisi ona
++ ulaşır. `ask` bir ileti gönderir ve modelin `Reply` değerini döndürür. Oturum ikisini de kaydeder; böylece ikinci bir
++ `ask` konuşmayı sürdürür:
+
+% 2 1 0 192dafd00f81b12d0fd3dd7dae67e33f
+
+% 3 1 0 17c5570a7b35a0e6169c4c788da6d0e0
+
+% 4 1 0 07900500726945b719df31fe01fafe9a
+
+% 0 1 0 017d7c8d54ded9e20491e8b0322c94cb
+
+% 0 1 0 14866ad13c694e0a123cf213b27699bd
+
+% 0 1 0 0c4232df745f59b509d2189dc068d23e
+
+% 0 1 0 0548e8ba215badfa1230ca6aef182106
+
+% 0 1 0 13c821883addd369144fd887f860affc
+
+% 0 1 0 085d15367d71d9b81621308f5d927393
+
+% 1 1 0 139af6745a5a7d1d0789a8d023d58068
+
+@ 0 2 0 0135c79afca492421a228a9168448423
++ `text`, asistanın yanıtıdır. `stop`, `Llm.Stop.Ended` ya da modelin erken durma
++ nedenidir. `usage`, son turun harcadığı belirteçleri tutar.
+
+@ 0 4 0 0e80e18c3cfc9ee2194844849d0cfa09
++ Bir `Reply` saf veridir: iletisi, durma nedeni, kullanımı ve sağlayıcının bildirdiği model ve
++ tanımlayıcı. Bu yüzden, tıpkı `llm.history` anlık görüntüsü ya da toplanmış `llm.usage` gibi,
++ bloğun dışına çıkabilir. Oturumun kendisi bloğa aittir. Bağlantı
++ blok bittiğinde kapanır, bu yüzden oturum onun ötesinde tutulmamalıdır.
+
+% 0 1 0 149fa53478ac7054186e42a6d5f98f07
+
+@ 0 6 0 1ae29c2c28414a0003e63f6830b43d3e
++ `stream` bir ileti gönderir ve bir `Response` döndürür. Onun `text` değeri, bağlantıdan geldikçe
++ eşzamanlı olarak çekilen parçaların bir [yineleyicisidir](collections.md) ve `events` değerleri
++ daha ince taneli farklardır. Akış tüketildiğinde `reply()` yanıtın tamamını bir araya getirir
++ ve turu geçmişe işler. Bunu kısmi tüketimden sonra bile yapar, çünkü
++ kalan kısım istendiğinde okunur. Terk edilen bir akış hiçbir şey işlemez; böylece başarısız bir tur
++ basitçe yeniden denenir:
+
+% 2 1 0 16e771f277258a8e133e50d273b045b6
+
+% 3 1 0 0642ecd125f79c131a52ec275240f0c9
+
+% 4 1 0 1216b81d9108d7c909f3f5b47db35554
+
+% 5 1 0 1ce6dd883f6169951bec57d5fa8638b0
+
+% 0 1 0 1155e6856e83824e1c862d7a330cd4ed
+
+% 0 1 0 1e18cea81026a07e18a56db14b703c39
+
+% 0 1 0 10e6b865b7e024bf0b3d9e426ca75ca3
+
+% 1 1 0 09beb48b702ddce40e98e7be500ad40b
+
+@ 0 1 0 1994a59f3249f5200e38ee721deded51
++ Yanıt da, oturum gibi, blokla sınırlıdır.
+
+% 0 1 0 1d60d32eb8a509ff0dd39f32fda2b8c2
+
+@ 0 5 0 1a2428a7fe58eb46001fc166c0b68b52
++ Bir araç, `@ability` ek açıklamasıyla işaretlenmiş ve `@about` ile betimlenmiş, bir `Toolkit` oluşturulan
++ bir object üzerindeki metottur. Her aracın parametreleri için JSON şeması metodun
++ parametre türlerinden türetilir; böylece modele metodun tam olarak neyi kabul ettiği söylenir. Metodun
++ ihtiyaç duyduğu bağlamsal bir parametre, araç takımının oluşturulduğu yerde celbedilir ve
++ modele açılmaz:
+
+% 2 1 0 1ba5450e93b9de920d15ddbeb5031374
+
+% 0 1 0 14ed6756e2d166a31eee3151fd3254e0
+
+% 0 1 0 1c73cc5e4d3db1071f4899d10b3528b9
+
+% 0 1 0 09c9ae11a47b29f90b402f5cd7ebdf84
+
+% 0 1 0 14d59c7f651f332a006549a1f374df47
+
+% 0 1 0 07b05b19825d7cef02a0ade9af23c5ff
+
+% 0 1 0 171990829ddc30ab189257554e965b6e
+
+% 1 1 0 135d6307bbfc155f09a95adb30ad7961
+
+% 3 1 0 03f1fb7561cd955e0c4ba86ca0078aed
+
+% 0 1 0 08a86cbdc9b8cb0109ed8ce5b435ce67
+
+% 1 1 0 0cd6459499a6bd5203d659b3bcc1b6aa
+
+% 0 1 0 15db96793be35ca90dce8ebc20c1dc8b
+
+% 1 1 0 19fb09063a131d9a17b6c1286ef8f5eb
+
+@ 0 5 0 0c23f855d5561e5203c170d918fb6eb6
++ Kapsamda bir `Toolkit` given olarak bulunduğunda `ask` tüm döngüyü yürütür. Araçları modele sunar,
++ modelin çağırdığı aracı çalıştırır, sonucu bildirir ve model metinle yanıt verene ya da
++ yineleme sınırına ulaşılana kadar sürdürür. Başarısız olan bir araç ya da hatalı biçimlendirilmiş
++ argümanlarla yapılan bir çağrı, modele kurtarabileceği bir hata sonucu olarak bildirilir ve
++ konuşmayı yarıda kesmez:
+
+% 2 1 0 0e9c389eab823c1d10a1dd2947237595
+
+% 3 1 0 10a4bee286065dff1bbb8531ecaf19d8
+
+% 4 1 0 1af0592b33ac05d811a62f807f45d03e
+
+% 5 1 0 1375a152eed8b0ff1b50347909a9354d
+
+% 0 1 0 108cb206a52201b001477a3663d5773e
+
+% 0 1 0 00ab1c97d0f6606c0db28725f1e995c5
+
+% 1 1 0 0eaa7cada53c4c39056f22461239d161
+
+@ 0 5 0 0b9b9eb1c37bc56e0a18aa3cce8087fb
++ Burada model `price` metodunu iki kez çağırır ve sonra yanıt verir. Döngünün yaptığı her tur
++ geçmişe işlenir; böylece kayıt, modelin yaptığı çağrıları ve ona ne söylendiğini gösterir.
++ Yakınsamayan bir döngü, `iterating` ile belirlenen sınırda `ToolLoopExceeded` nedeniyle `Llm.Error`
++ bildirir. `@about` ek açıklaması [MCP](mcp.md) ile paylaşılır; böylece tek bir betimleme,
++ hem MCP aracı hem de model yeteneği olarak açılan bir metoda hizmet eder.
+
+@ 0 1 0 118993ca0e0775a01f8a37104e5444dd
++ ### Yapılandırılmış yanıtlar
+
+@ 0 6 0 14f2bb9eaf20f2721393a3e4460dc930
++ `solicit`, belirli bir türde yanıt ister. Türün JSON şeması türetilir ve modelin sağladığı
++ belge o türe çözülür. Sonuç, ayrıştırılacak bir metin değil, bir değerdir. Şemanın modele
++ nasıl ulaştığı lehçenin işidir. Anthropic'in aktarım hattı yanıtı doğal olarak ona
++ kısıtlar; başka yerlerde ise modelin çağırması gereken tek araç olarak sunulur.
++ Çağıran bir tür adlandırır ve her sağlayıcıda, yapılandırılmış çıktı kipi olmayan yerel sunucular
++ dahil, bir değer alır:
+
+% 2 1 0 00be67cc8423cd47185afdd92efb7e5a
+
+% 0 1 0 074fab00ad99951d1777964044fcd264
+
+% 1 1 0 125aa42873a1257f1c8f3e1e32513831
+
+% 3 1 0 198eee25d4fcbbe213a1f56e8b0a2ebc
+
+% 3 1 0 1ba4ca4d3f4f3c581e95b14aed4cf220
+
+% 4 1 0 1ef3f9c56b399d0f1fcb7e5a6eea1603
+
+% 0 1 0 167593c1b24693a017842c773d348fa4
+
+% 0 1 0 0190b1db6ca33909169625b157215d76
+
+% 1 1 0 11ab251b0e6e421f1c1f6c344c666456
+
+@ 0 3 0 156f40621575559b1452194dce65dd7a
++ Zorunlu aracı yok sayan bir yanıt ya da çözülemeyen bir belge, `Malformed` nedeniyle `Llm.Error`
++ bildirir. Hatalı biçimlendirilmiş bir yanıt, ele alınması gereken bir hatadır; doğru görünen
++ bir değer değildir.
+
+% 0 1 0 0958288bac76be5e0adeebcc8b38f416
+
+@ 0 5 0 0e1893764f0e2b7b07dab4bc61d3a157
++ Bugün yanıt gerektirmeyen pek çok soru, onları eşzamansız olarak yarı fiyatına çalıştıran
++ Anthropic'in Message Batches API'sinden geçer. `elicitAll`, her biri çağıranın seçtiği bir tanımlayıcıyla
++ birlikte bir istem olan ve herhangi bir şey gönderilmeden önce `Llm.Id.request` ile denetlenen isteklerin bir listesini alır.
++ Bir toplu iş döndürür: tanımlayıcısının, durumunun ve sayılarının saf bir kaydı; yanıtları, toplu iş
++ sona erdiğinde adlandırılan türe çözülür:
+
+% 2 1 0 1fbb5805225c85d3145bc2fe74f80a59
+
+% 3 1 0 134a13272f7e88dd000d11c4f5edb8f2
+
+% 4 1 0 01a9250d8276b6780e1098def5aee738
+
+% 0 1 0 0ef428d507d09a6c0cf03961fb3c8dca
+
+% 0 1 0 126c3f1fc00dc6e51e7382fb98ec3cb6
+
+% 0 1 0 11126ee8163ddf840eb1e74a27008b45
+
+% 0 1 0 0df4ec850d3a6125065dae6b43b9c43c
+
+% 0 1 0 023385ffb3b933a401ed975be2290777
+
+% 0 1 0 0ee24ac220f08b2c153efe65ec1160c7
+
+% 0 1 0 1c8b37b27276b2c31b55f8c5b3e734af
+
+% 0 1 0 12640eef8644abc008b77419dc3a36e4
+
+% 1 1 0 18e5ede3e16d776d04e06c7a6dcf56fa
+
+@ 0 6 0 1ba4d381b0c4979a1238107225317e27
++ Sonuçlar gönderim sırasına göre değil, sağlayıcının sırasına göre gelir; bu yüzden her biri
++ isteğinin tanımlayıcısını taşır. Bir toplu iş, onu gönderen süreçten daha uzun yaşar.
++ `claude.batch[Verdict](id)` onu tanımlayıcısıyla, güncel durumuyla birlikte yeniden bulur.
++ Tanımlayıcılar adlandırdıkları şeye göre türlenir; `Llm.Id[Llm.Request]`, `Llm.Id[Llm.Reply]` ya da
++ `Llm.Id[Anthropic.Batch[?]]` olarak; böylece bir yanıtın tanımlayıcısı, bir toplu işinkini bekleyen bir metoda
++ asla verilemez.
+
+@ 0 3 0 130fc839c17482ca1a36af528d27be51
++ Bir toplu işteki her isteğin ya da uzun bir oturumun her turunun paylaştığı bir istem,
++ sağlayıcıda önbelleğe alınmaya değer. `claude.caching`, sistem istemini bir önbellek kesme noktası olarak işaretler ve
++ `Llm.Usage.cacheRead`, her isteğin ne kadarının önbellekten okunduğunu bildirir.
+
+@ 0 1 0 18b9a55a6426664c06f2870154c69e98
++ ### İletiler ve içerik
+
+@ 0 2 0 06027878af62b8ca101cc2cab0e782ac
++ Lehçelerin paylaştığı söz dağarcığı küçüktür. Bir `Llm.Message`, kullanıcı ya da asistan olan bir `Role`
++ ve bir `Llm.Content` listesi içerir; böylece çeviride hiçbir şey kaybolmaz:
+
+% 2 1 0 0a57a419e15a6a40198c2bfab0419368
+
+@ 0 10 0 010ab6d0b366cf2108b3896972cc0f85
++ column  İçerik
++ column  Tuttuğu
++ row  `Textual`  metin
++ row  `Graphic`  satır içi baytlardan ya da bir URL'den bir görüntü
++ row  `Document`  satır içi baytlardan ya da bir URL'den bir belge
++ row  `ToolUse`  argümanlarıyla birlikte bir araç çağrısı
++ row  `ToolResult`  bir araç sonucu
++ row  `Thinking`  sağlayıcının açtığı yerde modelin düşünmesi
++ row  `Redacted`  sağlayıcının yalnızca şifrelenmiş biçimde döndürdüğü düşünme
++ row  `Opaque`  bir sağlayıcının gönderdiği, başka türlü modellenmemiş herhangi bir içerik, olduğu gibi
+
+% 1 1 0 0c04653beb9ccf4202f12d9467db0e90
+
+@ 0 2 0 17f46b763907d50c1dadb4e621ecc61d
++ Bir görüntü ya da belge bir `Llm.Content.Source` değerinden gelir: bir medya türüyle `Inline` baytlar ya da
++ `Remote` bir URL:
+
+% 2 1 0 0fbdb876f0a9751414e20169fc409912
+
+% 0 1 0 056baf6426ec501817dd578bd3a97705
+
+% 0 1 0 119e2a9cb4891e20073ee1c3f97beb63
+
+% 0 1 0 160f341210add5fd1a12b1c93025cd7f
+
+% 0 1 0 17b684d5ee5d60b50aa752a74dbfd91c
+
+% 0 1 0 0194d3ec276a89f7162951a63e2e43d3
+
+% 0 1 0 0c68f88e3c197497096f6d51b11dadb7
+
+% 1 1 0 0f4cbb9e46ef0b5306ee8fb0f9a25fd4
+
+@ 0 2 0 165d72e97db5dde601fa0a691d23b456
++ `ask` ve `stream`, metni kabul ettikleri kadar kolayca bir iletiyi de kabul eder; görüntüler ve belgeler
++ bu şekilde gönderilir.
+
+@ 0 1 0 0604efb01e6ee4900840ccca20c73e5a
++ ### Hatalar ve yeniden denemeler
+
+@ 0 4 0 0dd3096b4efd999f01714adeae4addc5
++ Her başarısızlık, nedeni sabit bir kümeden biri ya da hiçbirine karşılık gelmeyen, sağlayıcının bildirdiği bir kodu
++ taşıyan `Provider` olan bir `Llm.Error` hatasıdır; böylece aktarım hattının kendi hatası asla kaybolmaz. Bir
++ hız sınırı ya da aşırı yük, bildirilmeden önce otomatik olarak, en fazla üç kez ve sağlayıcının istediği
++ gecikmeye uyularak yeniden denenir:
+
+% 2 1 0 07cbd34fc230d1631fb3fb16fb61f707
+
+@ 0 13 0 17e176d7e4b9340510d8d63346f17865
++ column  Gerekçe
++ column  Anlam
++ row  `Unreachable`  sağlayıcıya ulaşılamadı
++ row  `Unauthorized`  API anahtarı eksik, geçersiz ya da süresi dolmuş
++ row  `Invalid`  sağlayıcı isteği geçersiz olarak reddetti
++ row  `NotFound`  model ya da uç nokta mevcut değil
++ row  `TooLarge`  konuşma modelin bağlam penceresini aşıyor
++ row  `RateLimited`  sağlayıcı bir hız sınırı uyguladı; önce yeniden denenir
++ row  `Overloaded`  sağlayıcı geçici olarak aşırı yüklü; önce yeniden denenir
++ row  `Malformed`  sağlayıcının yanıtı yorumlanamadı
++ row  `Interrupted`  akış, ileti tamamlanmadan sona erdi
++ row  `ToolLoopExceeded`  araç kullanım döngüsü yineleme sınırını aştı
++ row  `Provider`  sağlayıcının bildirdiği, diğerlerinin hiçbirine karşılık gelmeyen bir kod
+
+% 1 1 0 1db6531cdacf0c720f5136515b90966f
+
+@ 0 1 0 0a3f6361c7a56a541a05683daa584b4a
++ Bir işleyici neden üzerinde eşleme yapar:
+
+% 2 1 0 129fd54e7b6d53690807c42ede1c734d
+
+% 3 1 0 0a8fd202bf6574630a153ac4302f3fb1
+
+% 4 1 0 171366183be306570a93aa2a58602f0a
+
+% 0 1 0 1286ab9e4062e2c717549c709e5e7a14
+
+% 0 1 0 177c04a0d1be821d1db015a17cf18db6
+
+% 0 1 0 0b6f709027c5729610b4920df578e08b
+
+% 0 1 0 08ad69ec89033da10a54091e8756fa21
+
+% 0 1 0 13012e3cade9d99c1916c5c60568f865
+
+% 0 1 0 04608a27162d88501f0382027e5c5d83
+
+% 0 1 0 03a659303f86a8630a3ab72d79c9c27b
+
+% 1 1 0 00bd87194b330b8b02b74fd414d0bfeb
+
+@ 0 1 0 03488de5d16c46131f92ca245c1a263a
++ ### Belirteçleri saymak
+
+@ 0 2 0 05216442a73f89a41cb6bd75070fc591
++ Anthropic, olası bir konuşmanın belirteç sayısını onu çalıştırmadan bildirir; bir program,
++ bir belgenin göndermeden önce sığıp sığmadığına bu şekilde karar verir:
+
+% 2 1 0 11d6cd442b4eca691a9bdf2eaacadeff
+
+% 3 1 0 04531c7785c2b91c0cd4d343d5b44cdd
+
+% 4 1 0 066f98bd350b5fba0f65f02dbc2f5a99
+
+% 0 1 0 1234eb3151e6c35606ec7834516ed1c2
+
+% 1 1 0 102beaa682e3b9cc0afe5be351ea4cde
+
+@ 0 1 0 0ab2c900aacd599618997f2240f730cf
++ ### Sağlayıcı olmadan test etmek
+
+@ 0 6 0 1bcb9a6a18003fd21a302f633b7c5826
++ Her sağlayıcı bir HTTP arka ucu üzerinde bir lehçedir; bu yüzden bir modelle konuşan bir program,
++ betiklenmiş yanıtlar döndüren bir arka uç yerine konarak test edilir. Kütüphanedeki lehçe testleri
++ tam olarak bunu yapar. Yetmiş küsur çevrimdışı test, kaydedilmiş yanıtları, akışla gelen farkları ve hata
++ zarflarını her lehçeden geçirerek yeniden oynatır ve derleme zamanı denetimleriyle bir oturumun ya da canlı bir
++ akışın bloğundan kaçamayacağını kanıtlar. Aynı söz dağarcığı üzerine kurulan bir program bu
++ test edilebilirliği devralır. Model bir değerdir ve bir değer taklit edilebilir.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### İlgili konular
+
+@ 0 6 0 09078e3f3dc13bca1e058480abb06729
++ - [MCP](mcp.md), aynı ek açıklamalı metotları herhangi bir asistan için araç olarak açar.
++ - [ACP](acp.md), bir modeli doğrudan değil, bir kodlama ajanını yönetir.
++ - [HTTP istemcisi](http-client.md), her lehçenin üzerinden konuştuğu arka ucu açıklar.
++ - [JSON](json.md#schemas), araçlar ve yapılandırılmış yanıtlar için türetilen şemaları açıklar.
++ - [Hatalar](errors.md), `recover` ile bir `Llm.Error` hatasını karşılayan diğer stratejileri açıklar.
++ - [Farklar](diffing.md), bir modelin düzenlemelerinin uygulandığı yeniden taslakları açıklar.

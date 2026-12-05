@@ -1,0 +1,75 @@
+jiku 2 language
+
+@ 0 35 0 03261e84c62179100fb9660ef066d070
++   entry .int   ondalık metinden bir `Int` çözer; ayrıştırılamayanı aralık dışındakinden ayırır
++       Bir `Tactic[Number.Error]` gerektirir. `Numerals.int` ile ayrıştırır; bu yüzden metin, çevresinde
++       boşluk olmadan, isteğe bağlı işaretli ve ASCII ondalık rakamlardan oluşan bir tamsayı olmalıdır.
++       Tamsayı olmayan metin `Reason.Unparseable` ile `Number.Error` bildirir; bir `Int`
++       aralığının dışındaki tamsayı ise onu `Reason.OutOfRange` ile bildirir.
++   entry .byte   ondalık metinden bir `Byte`'ın kodunu çözer; ayrıştırılamayanı aralık dışında olandan ayırt eder
++       Bir `Tactic[Number.Error]` gerektirir. Tamsayı olmayan metinde `Number.Error`,
++       `Reason.Unparseable` ile bildirilir; −128 ile 127 aralığı dışındaki bir tamsayıda ise `Reason.OutOfRange` ile.
++   entry .short   ondalık metinden bir `Short`'un kodunu çözer; ayrıştırılamayanı aralık dışında olandan ayırt eder
++       Bir `Tactic[Number.Error]` gerektirir. Tamsayı olmayan metinde `Number.Error`,
++       `Reason.Unparseable` ile bildirilir; bir `Short`'un aralığı dışındaki bir tamsayıda ise
++       `Reason.OutOfRange` ile.
++   entry .long   ondalık metinden bir `Long` çözer; ayrıştırılamayanı aralık dışındakinden ayırır
++       Bir `Tactic[Number.Error]` gerektirir; `Numerals.long` ile ayrıştırır. Tamsayı
++       olmayan metin `Reason.Unparseable` ile `Number.Error` bildirir; bir `Long` aralığının
++       dışındaki tamsayı ise `Reason.OutOfRange` ile bildirir.
++   entry .memory   bir HTTP `Content-Length`'in yazıldığı gibi, düz ondalık bir bayt sayısından bir `Memory`'nin kodunu çözer
++       Bir `Tactic[Number.Error]` gerektirir ve sayıyı `.long` gibi okur; bu yüzden bir `Memory`'nin gösterildiği
++       metin olan `1024 bytes` ayrıştırılamaz. `Memory`'nin companion nesnesi yerine buradadır; o nesne
++       distillate'in altındaki rudiments'tedir.
++   entry .double   metinden bir `Double`'ın kodunu çözer; ayrıştırılamıyorsa `Number.Error` bildirir
++       Bir `Tactic[Number.Error]` gerektirir; `Numerals.double` ile ayrıştırır, bu yüzden üsler,
++       `NaN` ve `Infinity`, Java'nın kabul ettiği gibi kabul edilir.
++   entry .float   metinden bir `Float`'ın kodunu çözer; ayrıştırılamıyorsa `Number.Error` bildirir
++       Bir `Tactic[Number.Error]` gerektirir; `Numerals.float` ile ayrıştırır.
++   entry .char   tam olarak tek karakterlik metinden bir `Char`'ın kodunu çözer, `Character.Error` bildirir
++       Bir `Tactic[Character.Error]` gerektirir. Boş metin ve birden fazla karakterden oluşan metin
++       `Character.Error` bildirir; Temel Çok Dilli Düzlem'in ötesindeki bir karakter iki `Char`'dır, bu yüzden
++       o da reddedilir.
++   entry .boolean   kapsamdaki herhangi bir `Truth` yazımından, büyük/küçük harf fark etmeksizin bir `Boolean`'ın kodunu çözer, `Truth.Error` bildirir
++       Bir `Tactic[Truth.Error]` gerektirir ve kapsamdaki her `Truth`'u toplar (`Every[Truth]`).
++       Metin kırpılır ve küçük harfe çevrilir, ardından sırayla her yazıma sunulur; hiçbirinin
++       tanımadığı metin `Truth.Error` bildirir. `Truth` companion nesnesindeki `Truth.trueFalse` her zaman
++       kapsamdadır ve içe aktarılan her `truths` given'ı onun yerini almak yerine yanına bir
++       yazım ekler.
+
+@ 0 1 0 03c90180411201a10743b73badbef784
++ entry .Character   metin tek bir karakter olmadığında bildirilen `Character.Error`'ın evi
+
+% 1 1 0 1af8a64f4a04c0cf14ad562b439b86b1
+
+@ 0 4 0 01d28ce6f514016f0fe05fcdc05bf1ae
++       Hata türünden başka üyesi olmayan bir nesne. Adını `java.lang.Character`'dan alır ve
++       `distillate` ya da `soundness` içe aktarıldığı her yerde onu gölgeler: o nesnenin
++       `Char` alan üyeleri, _Hieroglyph_'te `Char` üzerinde genişletme metotlarıdır; `char.letter`,
++       `char.majuscule` ve `char.highSurrogate` gibi.
+
+% 0 1 0 1e66bd18ff8f4cd00d4f4620b0662892
+
+@ 0 1 0 0314aa9ea8cf3be003d3c1a61e009dbd
++   entry .Error   kodu `Char` olarak çözülemeyen metin
+
+% 1 1 0 019f76a401ace2e41e5f74354b3b8d05
+
+@ 0 2 0 008fb76b81dba337006b8e19a0d80dc4
++         Hata `↯/s.25.4`: _`text` is not a single character_. Boş metin ve birden fazla
++         karakterden oluşan metin için `Char` çözücüsü tarafından bildirilir.
+
+% 2 1 0 18bd6afd7f9aacd010d8d225e33599ea
+
+% 3 1 0 11a6dcb8ad29c32b106106b9b240c0eb
+
+% 4 1 0 1fb9b7fe1e9f72b21250b67ad8f0c1ea
+
+% 0 1 0 093dd729e9dc48ba1ee67a06b8370f09
+
+% 0 1 0 0ffe6f19cf9454fc1ff12505c53b25dd
+
+% 1 1 0 0a820dfab13051451a380b7cec7798f2
+
+@ 1 1 0 1f5a1d0965674a161ee6780b1157fc7a
++     entry #text   verildiği haliyle metin

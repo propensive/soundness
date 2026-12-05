@@ -1,0 +1,59 @@
+jiku 2 language
+
+@ 0 8 0 0c88efe0f13986081d0719d89fd20481
++         Hata `↯/s.137.2`: _`tool` yerel aracı PATH üzerinde mevcut değil_. Yoklayan
++         kurucular tarafından bildirilir — `wasm-tools` ve `wit-bindgen` için `WasiToolchain()`,
++         `clang` ve `clang++` için `nativeEdges()` — böylece araçları eksik olan bir kenar
++         kurulamaz ve eksik bir araç, bir bağlama başarısız olduğunda değil, araç zinciri birleştirilirken
++         bulunur. `nativeEdges()`, kendi üçlüsünü adlandıramayan tanınmayan bir derleme
++         ana makinesini de `clang`'ın yokluğu olarak bildirir.
++     entry #tool   eksik aracın adı
++   entry .Setting   üretimini yapılandırdığı biçimlere yöneltilen bir araç ayarı
+
+@ 0 5 0 092a9d05ed0837600c72d815acc62b03
++     entry .host   derleme ana makinesinin kendi üçlüsü, `os.name` ve `os.arch`'tan; tanınmıyorsa `Unset`
++         ARM64 ya da x86-64 üzerindeki macOS, Linux ve Windows tanınır; diğer her platform
++         `Unset`'tir ve açık üçlüler verilmeden çağrılan `nativeEdges()` bunu
++         `clang`'ın yokluğu olarak bildirir, çünkü böyle bir ana makinenin Scala Native çalışma zamanı da yoktur.
++     entry #text   LLVM hedef üçlüsü
+
+@ 0 9 0 00368ec22347176001fcdd20e798c845
++       `EntryPoint(Fqcn(t"com.example.Main"))`. Giriş noktaları `Toolchain#produce`'a verilir
++       ve tüm yol boyunca ortamdadır; her araç bunları biçiminin gerektirdiği gibi uygular ya da
++       yok sayar: çalıştırılabilir bir `Artifact.Jar` en fazla birini `Main-Class`'ı olarak alır
++       (hiç yoksa ana sınıfı olmayan bir JAR demektir; iki tane `ManyEntryPoints` nedenli `Link.Error` bildirir);
++       yerel bir `Artifact.Binary` tam olarak bir tane gerektirir (aksi hâlde `NoEntryPoint`); bir `Apk`
++       başlatıcı etkinliği olan tam olarak bir tane gerektirir; JavaScript ve Wasm bağlamaları
++       her birini bir modül başlatıcısı olarak başlatır; bir `Library` ya da `Dex` ise bunları
++       tamamen yok sayar, çünkü ikisi de bir giriş noktası kaydetmez.
++   entry #mainClass   tam nitelikli sınıf adı
+
+@ 0 7 0 0dce1e6269a1721d0d1e72f917fc0ac3
++           Oturum derlemeleri eşzamanlı çalıştığından sonucu döndürüldüğünde zaten tamamlanmış olan
++           bir `Compiler.Process`; `complete()` yine de çalışır ve onu döndürür.
++           `#classfiles` derlemenin ürettiğini tutar, `#save` ise onu somutlaştırır.
++       entry #classfiles   derlemenin ürettiği her yapıt, sınıf yolundaki yoluyla anahtarlanmış olarak
++           Sınıf dosyaları, TASTy, `.sjsir` ya da `.nir`; her birinin çıktıda köklenen bir sınıf yolunda
++           sahip olacağı konumla anahtarlanmış bir `Map[Path on Classpath, Data]` olarak (`/Alpha.class`,
++           `/pkg/Name.tasty`). Derleme arka uç çalışmadan önce başarısız olduysa boştur.
+
+@ 0 6 0 19afd6943b79cf17043ff1338fdfdbdb
++       `kotlincEdges(kotlinc)`, yönettiği `Kotlinc`'yi taşıyan tek kenarlı bir listedir. Yalnızca
++       JVM arka ucu modellenmiştir: Kotlin'in diğer arka uçları, anthology'nin bildiği bir evren yerine klib
++       üretir. `kotlinc` adlı araç, `scalacEdges`'in yaptığı gibi bir başarısızlığı `Link.Error` nedeni
++       `CompilationFailed(notices)`'a, bir çökmeyi `CompilerCrash`'e, yapılandırılamayan bir derleyiciyi ise
++       `CompilerUnusable(t"kotlinc")`'ye eşler.
++   entry .apply   bir `Kotlinc` için kenar listesi
+
+@ 0 6 0 0a36664d3541e5fc13cdf7cafdf31c13
++         `debug` varsayılandır ve bağlanması en hızlı olandır; sürüm kipleri optimize eder, `releaseFull`
++         en agresif biçimde.
++     entry .debug   hata ayıklama derlemesi (varsayılan)
++     entry .releaseFast   bağlama süresini gözeten optimize edilmiş derleme
++     entry .releaseFull   tamamen optimize edilmiş derleme
++   entry .lto   bağlama zamanı optimizasyonu: `none`, `thin` ya da `full`
+
+@ 0 3 0 066598e5ae5ede6a14c574e05c848780
++   entry .apply   `clang` ve `clang++` için yoklama yapar, ardından üçlü başına (ya da makinenin üçlüsü için) bir kenar
++       Eksik bir derleyici için `Toolchain.Error(t"clang")` bildirir; hiç üçlü adlandırılmadığında, üçlüsü
++       tanınmayan bir derleme makinesi için de aynısını bildirir.

@@ -1,0 +1,15 @@
+jiku 2 language
+
+% 4 1 0 15e6a895458bd2d6147acefbbfe52eef
+
+% 4 1 0 01433c0f4787890615aaec8a85cd9611
+
+% 4 1 0 0122d02c7f95aad1136f263bc9575658
+
+@ 0 6 0 1c74390e481d23371a212d68849cc0ca
++     Düzlem için `CreateParents` ve `OverwritePreexisting` politikalarını gerektirir
++     (`filesystemOptions`'tan adıyla içe aktarılır), bir `Tactic[Io.Error]` ve bir
++     `Tactic[Tar.Error]` gerektirir. Kipler `unix:mode` özniteliği aracılığıyla ayarlanır ve bunun
++     desteklenmediği yerde sessizce dosya sisteminin varsayılanında bırakılır. Bir `Tarfile` olarak tutulamayacak
++     kadar büyük bir arşivi açmak için `Tarfile.read` ya da bir `open[Tar]` bloğu üzerinde yineleyin ve
++     her seferinde tek girdilik bir `Tarfile` oluşturun.

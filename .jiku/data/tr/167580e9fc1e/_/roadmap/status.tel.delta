@@ -1,0 +1,61 @@
+jiku 2 language
+
+@ 0 3 0 148a30337b22668a138439c53376660b
++ # Yol haritası maddelerinin (her biri bir `item` kaydı) makine tarafından okunabilir dizini. Dokuz kol
++ # dosyasındaki (doc/work/roadmap/) her madde için bir kayıt. Bu dosya durumun tek kaynağıdır:
++ # düzyazı dosyaları hiçbir zaman tamamlandığını iddia etmez; buraya bağlantı verir.
+
+@ 0 2 0 1150a678e12de40b1108079fd587f3ad
++   baseline  lib çekirdeğinde 1669 while döngüsü, 993 readUnchecked, 514 charAt (2026-10-21, #2274 dondurulmuş Array'i tek değişmez dizi yaptıktan sonra; 2026-09-25'te 1606, 476, 507)
++   criterion  hiçbir koleksiyon kısmi bir dizinli apply sunmaz (issue #1666); kalan her while, doc/work/standards/loops.md'nin onayladığı bir biçimdir ve değişmezini adlandıran bir yorum taşır
+
+@ 0 1 0 00b880a91082413204e9196c41d2f096
++   criterion  doc/work/standards/capabilities.md vardır, sayımın tanıdığı her etiketi tanımlar ve rep/DECISIONS.md'nin tarif bölümleri ona bağlantı verir
+
+@ 0 2 0 0dc0dcbd00f7c47016ed4ce89be1e923
++   baseline  145 satırın 104'ü JavaScript için, 108'i Native için derlenir, gerekçeli 34 JavaScript dışlaması; etc/check-compatibility.py dosyayı make build içinde yeniden üretir ve denetler (2026-10-21; 2026-09-25'te 144'te 101; 2026-08-01'de 132'de 94)
++   criterion  CI etc/compatibility.tsv'yi yeniden üretir, sapmada başarısız olur ve hiçbir dışlamanın gerekçesi eksik değildir
+
+@ 0 1 0 1d5dac460d0144ed0e9ce85ab7f751a9
++   criterion  etc/compatibility.tsv içindeki her dışlama gerekçesi doğaldır; CI'deki bir gerekçe sözcük dağarcığı denetimi bunu zorunlu kılar
+
+@ 0 2 0 173a4b08b8f1520e09515e59d4878c6f
++   baseline  4 yeniden adlandırılmış ad hâlâ üst düzeyde; 210 adlı 61 önek ailesi ile 216 tekil ad listelenmiş (2026-09-25)
++   criterion  etc/api-nesting-proposal.md içindeki yeniden adlandırma tablosu tümüyle uygulanmıştır ve etc/api-reduction-candidates.md'nin 'Remaining names by prefix family' bölümü 'Reviewed items which should not be moved' dışında hiçbir ad listelemez
+
+@ 0 2 0 0675b33ae36d6a561117a05e02987c2d
++   baseline  listelenmiş 3 C2 kısaltması (2026-09-25)
++   criterion  etc/api-reduction-candidates.md'nin C2 bölümü boştur (C3 ve C3b, etc/api-nesting-proposal.md tarafından geçersiz kılındı ve onunla birlikte kapatıldı)
+
+@ 0 1 0 06c6c31327182c871e92b37f5e2c26af
++   criterion  etc/api-reduction-candidates.md artık mevcut değildir
+
+@ 0 2 0 0051b6e0c43f7f740580661bc8f6c07d
++   baseline  iki kütüphane tarafından dışa aktarılan 0 ad; yüksek güvenli 22 R8 satırının 19'u tamamlandı; Tag/Renderable hâlâ @unexported (2026-11-12, daha sonra; aynı gün daha önce 6 ad, 2 @unexported eş sesli, ~110 R8 adayı)
++   criterion  hiçbir ad birden fazla kütüphane tarafından dışa aktarılmaz, hiçbir @unexported bir çakışmadan kaçmaz ve etc/api-nesting-proposal.md içindeki R8 tablolarının her satırı uygulanmış ya da incelenip korunmuştur
+
+% 0 1 0 131794d631e522870773aff16ae8aac7
+
+@ 0 2 0 07a6b381d30a92cb023b924906e9d974
++   baseline  doc/work/soundness/modules/ içinde 101 konu; 145 kütüphanenin 145'i kapsanıyor (2026-10-21; 2026-09-25'te 144'ün 1'i kapsanmıyordu; 2026-08-01'de 91 konu ve 35 kapsanmayan)
++   criterion  python3 etc/check-doc-coverage.py her kütüphanenin kapsandığını bildirir ve 0 ile çıkar
+
+@ 0 2 0 1154d170629482bb139ba48e21c12602
++   baseline  betiklenmiş DAP paketi kesme noktasında durur, adım atar ve değerleri Inspectable örnekleri üzerinden inceler; konu doc/work/soundness/modules/debugging.md (2026-10-21; 2026-09-25'te nesneler JVM sınıf adları olarak inceleniyordu ve konu yoktu)
++   criterion  betiklenmiş DAP oturumu (kesme noktası, adım, Soundness ile işlenmiş değerlerle inceleme) CI'de çalışan bir uygulamaya karşı geçer
+
+@ 0 2 0 07448ba163d12a581789fe21f1724c6c
++   baseline  doc/work/migration.md ve 0.65.0.md–0.73.0.md mevcut; etc/release içindeki migration yönergesi sürümü kapılar; çekme isteği denetimi yok (2026-10-21; 2026-09-25'te 0.68.0'a kadar notlar)
++   criterion  doc/work/migration.md vardır; sürüm süreci (etc/release içindeki migration yönergesi) doc/work/migration/<version>.md olmadan etiketlemeyi reddeder; bir CI denetimi, yayımlanmamış doc/work/migration/<version>.md'ye dokunmadan lib/**/src'yi değiştiren her çekme isteğini başarısız kılar
+
+@ 0 2 0 196b66a1e2f12f001fec8234a42c1ee3
++   baseline  lib/reliquary (7387 satır) ile birlikte anthology.lira, degustation.lira, mandible.lira, xenophile.lira ve testleri (2026-09-25)
++   criterion  lib/reliquary yoktur, hiçbir lib/*/src/lira dizini kalmaz ve build.mill, etc/ ve doc/work/soundness/modules reliquary'den söz etmez
+
+@ 0 3 0 1022043b4940d100089e5ec885e64e12
++   status done
++   done  #2530 (2026-11-20)
++   baseline  lib/sigillate: `http` ve `server` bileşenleriyle Jws, Jwe, Jwk ve Jwt; vektörlerini RFC 7515 §A.1–A.7, RFC 7516 §A.1–A.5, RFC 7517, RFC 7638 ve RFC 8037'den alan 95 test; `↯/s.147.1`; doc/work/soundness/modules/jose.md (2026-11-20)
+
+@ 0 1 0 0b21a7d8349a92fd16fa9db438708eef
++   baseline  lib/chatelaine: WebAuthn.registration/register ve authentication/authenticate, `none` ve `packed` onayı, bir `server` bileşeniyle; W3C belirtiminin test vektörlerindeki (§16.2–16.11) kayıt ve kimlik doğrulama törenleri, test kaynaklarındaki bir yazılım kimlik doğrulayıcısına karşı betiklenmiş törenler gibi geçer; hiçbir tarayıcının sanal kimlik doğrulayıcısı sürülmedi; `↯/s.148.1`; doc/work/soundness/modules/webauthn.md (2026-11-20)

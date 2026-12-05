@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 4 0 08ceaae5c57e43db1316cf8896802202
++ `doc/soundness/modules/` içindeki belgeler, her biri Soundness'ın bir özelliğini tanıtan eğitimlerdir;
++ birkaç iç modüle yayılabilen bir yeteneği — onunla ilk kez karşılaşan bir okura
++ tanıtır. Bu kılavuz, bunların nasıl yazılacağını ortaya koyar: kime hitap ettiklerini,
++ kullandıkları üslubu ve izledikleri kuralları.
+
+@ 0 4 0 1315c709ae1d99bc05662163048cc767
++ Soundness'ta kesin bir anlamı olan bir sözcük — *taktik*, *strateji*, *yetenek*, *seçim
++ paketi* — `doc/soundness/glossary.tel` içinde tanımlanır ve okuyucunun henüz bilmiyor olabileceği yerlerde
++ köşeli ayraç içinde yazılır: `[tactic]` ya da çekimli bir biçim için `[strategies][strategy]`. Fuel, terimin üzerine
++ gelindiğinde tanımı gösterir ve onu, girdisinde adı geçen sayfaya bağlar.

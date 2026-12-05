@@ -1,0 +1,473 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 09f9b3580b93958b12c3b3f6816f2dd0
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 164b271f5c6c84e113b0375784e19f44
++ info   ince uygulama JAR'ları: bağımlılıklar içerik karmasıyla adlandırılır, başlatılırken indirilir, doğrulanır ve önbelleğe alınır
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 5 0 0d22614a4426a84705af0707c7336625
++     _Burdock_, bir uygulama JAR'ını kırılganlaştırmadan küçültür. İhtiyaç duyduğu her bağımlılığı
++     taşıyan bir JAR, onlarca megabaytlık kütüphane kodu barındırır; bunun çoğu zaten herkese açık
++     bir yerde yayımlanmıştır. Burdock, yayımlanmış her bağımlılığın yerine, derleyicinin okuduğu
++     baytların tam SHA-256 değeriyle adlandırılan bir başvuru koyar; küçük bir önyükleme yükleyicisi de
++     uygulama başlarken bunları indirir, doğrular ve önbelleğe alır.
+
+@ 0 1 0 139226c9051e22730df2cf8677630385
++     İş üç aşamada yapılır:
+
+@ 0 11 0 131f44ef7edf332015a82411ee735ea4
++     - **derleme zamanında**, `externalize` uygulamanın giriş noktasını sarar; makrosu derlemenin
++       sınıf yolundaki her bağımlılık JAR'ının karmasını alır, her birini Burdock önbelleğine sabit
++       bağlantıyla bağlar ve karmaların listesini derlenmiş çıktıya
++       META-INF/burdock.deps kaynağı olarak gömer;
++     - **derlemeden sonra**, `soundness.repackage` giriş noktası (buradaki `repackage` metodu)
++       JAR'ı yerinde yeniden yazar: herkese açık bir URL'ye çözümlenen her karma — ipucu verilen GitHub
++       depolarının sürüm varlıkları (`GitHub`) ya da deps.dev (`DepsDev`) aracılığıyla —
++       bir `Burdock-Require` başvurusuna dönüşür, geri kalan her şey ise önbellekten gömülür;
++     - **başlatma sırasında**, yeniden paketlenmiş JAR'ın eklediği tek sınıf olan `Bootstrap`,
++       önbellekte bulunmayan her gereksinimi indirir, her birini karmasıyla denetler ve
++       uygulamayı manifest sırasındaki bir sınıf yolu üzerinde başlatır.
+
+% 2 1 0 0b2da459aa70eb6b0973908a153dce34
+
+% 3 1 0 06c0ff0a23330d70059e2d9cec06abf0
+
+% 4 1 0 0a83c018dfabd88b1220ace28c621fd0
+
+% 5 1 0 0166f0d4ee644fac1807ae5402293925
+
+% 7 1 0 1e49be2a5d47ef1a1ef7bdf9a38b136a
+
+% 8 1 0 11837241d1e97b8105d88523e0b43e90
+
+% 9 1 0 0f8e1858a617a1711ff47f04adca2465
+
+% 10 1 0 0f5d07125506a414159da9fc56eb961e
+
+% 0 1 0 04b53e90373db9ee0dcbb0c2bab35fe3
+
+% 0 1 0 14a5bda1ec07d949162b52ecd9e9b0a0
+
+% 0 1 0 068d187c050d033b11ee166b57afb891
+
+% 1 1 0 0eb3a4d2a3dd1c65154b2914098fa517
+
+@ 0 6 0 1d7611d41d71ca2603bac864b3baf66b
++     **Önbellek.** Bağımlılık JAR'ları, karmalarına göre `~/.cache/soundness/jars/<sha256>.jar` olarak saklanır.
++     `externalize` makrosu ve yeniden paketleyici, kullanıcının ev dizini altındaki bu dizini kullanır;
++     önyükleyici ise `XDG_CACHE_HOME` değişkenine uyar ve bu değişken tanımlı ve boş değilse
++     `$XDG_CACHE_HOME/soundness/jars` dizinini kullanır. Önceki sürümler `~/.cache/burdock` dizinini kullanıyordu; bu dizin taşınmaz,
++     dolayısıyla yükseltmeden sonraki ilk başlatma her gereksinimi yeniden indirir ve eski dizin
++     silinebilir.
+
+@ 0 3 0 0db1b1d06f2e38551f35c8aa3dc05df9
++     Bir başvuru tam baytları adlandırdığı için bütünlük değişmezi korunur: her bağımlılık
++     ya başvurulur ya da mevcuttur; ikisi de olmayan bir karma yeniden paketlemeyi bir
++     `Repackager.RepackageError` ile durdurur, sağlama toplamı uyuşmayan bir indirme de başlatmayı durdurur.
+
+@ 0 5 0 19228348add8886c161275291d3054aa
++     Kütüphanenin yalnızca JVM'e özgü iki kaynak kümesi vardır: `externalize`, `Repackager` ve
++     onun çözümleyicilerini içeren `burdock.core`; bu küme, `soundness.repackage` komut satırı giriş
++     noktasıyla birlikte `soundness` şemsiye modülüne aktarılır; ve tek bir Java sınıfından,
++     `Bootstrap`'ten oluşan `burdock.boot`; bu sınıf, herhangi bir bağımlılık indirilmeden önce
++     çalışabilmek için JDK'dan başka hiçbir şeye bağlı değildir.
+
+% 0 1 0 0931b7e60dd25bf3150928dd9f610638
+
+% 0 1 0 08d48c5e1e07dc071b37cab7daf96619
+
+% 0 1 0 0e945906d49b33771688ae210349e6cb
+
+% 0 1 0 11e972ab47fd639e11d49653b8ae1b22
+
+@ 0 7 0 16486a260e83ba770327f3b30a9eb78e
++ entry .externalize   Burdock'un bağımlılıklarını dışsallaştırabilmesi için bir uygulamanın giriş noktasını sarar
++     `externalize(block)`, çalışma zamanında `block`'u değiştirmeden döndürür. Makrosu, kod
++     derlenirken derleyicinin sınıf yolunu okur, oradaki her bağımlılık JAR'ının SHA-256 değerini
++     hesaplar, her birini `~/.cache/soundness/jars/<sha256>.jar` konumundaki önbelleğe sabit bağlantıyla bağlar (önbellek
++     başka bir dosya sistemindeyse kopyalar) ve karmaları, satır başına bir tane olmak üzere, derleme
++     çıktısındaki META-INF/burdock.deps kaynağına yazar; böylece bu kaynak, diğer her kaynak gibi
++     JAR'a paketlenir.
+
+% 2 1 0 0e99dbb96856deed1bfe34487250c571
+
+% 3 1 0 1cf760a014630032131a351affb02874
+
+% 4 1 0 183a17f8ee5a4f341299c037e83c6902
+
+% 5 1 0 11afc1d17b0751970ddb8203f166e35a
+
+% 7 1 0 0eb60e62c7ebec2b089703a773e8545b
+
+% 8 1 0 11c34d50498e175a0ae47790ad0b317e
+
+% 9 1 0 0020bdcc58fd239e1c109a8146c402cd
+
+% 10 1 0 1f497d8dd48e6f14067cd3eceb07978f
+
+@ 0 5 0 0bd499fda97382a51126a28c9e2f2725
++     Uygulamada başka hiçbir şey değişmez: sıradan bir JAR olarak derlenir, test edilir ve
++     çalıştırılır; kaynak ise `repackage` onu okuyana kadar etkisizdir. Her bağımlılığın yayımlanıp
++     yayımlanmadığına daha sonra yeniden paketleyici karar verir; önbellek, çözümlenemeyen her şeyi
++     karşılar. Sabit bağlantılar derleme makinesinde bulunduğundan, yayımlanmamış bağımlılıkları olan bir JAR
++     derlendiği yerde yeniden paketlenmelidir.
+
+@ 0 1 0 1cbada924fd2db7f021fb2ded0eba203
++ entry .repackage   çalışan uygulamanın JAR'ını yerinde yeniden yazar ve yayımlanmış bağımlılıklarını dışsallaştırır
+
+% 1 1 0 09d270df3b7fb84c0d386c61854fa3ca
+
+@ 0 2 0 1b4b49ab38566914077fe73aca394571
++       `soundness.repackage`'in ardındaki komut satırı mantığı; uygulama JAR'ı ve Burdock
++       sınıf yolundayken başlatılır:
+
+% 0 1 0 0ea4573b9a94b84305f895477a981119
+
+% 0 1 0 1f73723a902ae2b60b45da869918b11d
+
+% 1 1 0 0deb161ba903856c05416f7294440c5c
+
+@ 0 6 0 1210980a5882d1a8167043c059c3b4d2
++       Uygulama JAR'ını, META-INF/burdock.deps kaynağını barındıran sınıf yolu girdisi olarak bulur
++       (böyle bir girdi yoksa ya da bu girdi bir dizinse `Repackager.UserError` bildirir), `Bootstrap`
++       sınıfını Burdock'un kendi JAR'ından okur, deps.dev'den önce ipucu verilen GitHub depolarına
++       başvuran bir çözümleyici kurar ve `Repackager.repackage`'i geçici bir kardeş dosyaya
++       çağırır; bu dosya ardından özgün dosyanın yerini atomik olarak alır. Tanımlıysa `GITHUB_TOKEN`
++       ortam değişkeni, GitHub'ın kimlik doğrulamasız istek sınırını kaldırır.
+
+@ 0 6 0 0d6e3521b62ba700041e60902c480ed2
++       Yalnızca `--github owner/repo`, `--github=owner/repo` biçimindeki argümanlar ya da bunların
++       virgülle ayrılmış bir listesi kabul edilir (bkz. `parseArguments`). Çözümleme sırasında standart
++       çıktı bir terminalse yerinde bir ilerleme çubuğu çizilir, çıktı yönlendirilmişse çizilmez;
++       sonunda bir özet yazdırılır: okunan ve yazılan girdiler, korunan, gömülen ve ayıklanan
++       sınıflar, dizinlenen GitHub varlıkları ve dışsallaştırılan her gereksinim. Herhangi bir
++       hata yazdırılır ve süreç 1 durum koduyla çıkar.
+
+@ 0 3 0 043f76f9a1fdedab16e284d8ce3204bd
++       Bu metot `soundness` şemsiye modülüne aktarılmaz: başlatılacak giriş noktası, şemsiyenin
++       argümanları `Text*` olarak alan bir `@main` metodu olan kendi `soundness.repackage`'idir;
++       o da `burdock.repackage`'i çağırır.
+
+% 1 1 0 1f48e5804c979b4d11c0beb9ab7884e8
+
+% 0 1 0 0cae827af171905f05384bd36fc64a12
+
+@ 0 6 0 0e92cb8c46f91d70033296e7458121fb
++ entry .parseArguments   `--github` ipuçlarını GitHub depolarına ayrıştırır
++     `--github owner/repo`, `--github=owner/repo` ve her iki biçimde virgülle ayrılmış listeleri,
++     istenen sayıda kabul eder. Tanınmayan bir argüman, işleneni olmayan bir `--github` ya da
++     owner/repo biçiminde olmayan bir depo, bir kullanım satırıyla birlikte `Repackager.UserError` bildirir:
++     _usage: soundness.repackage [--github owner/repo]..._. `soundness` şemsiye modülüne
++     aktarılmaz; bu nedenle ona `burdock.parseArguments` olarak erişilir.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 1 1 0 1ce24c5daafd9a3201fb893f381ddb2a
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 09533f74603f57ba0eacded4b81f0b69
+
+% 1 1 0 0c001e31ec66b99703edeb8f5962d164
+
+@ 0 1 0 1df4c03f584521611a01eea0b7ce0efb
++ entry .Repackager   bir JAR'ı yeniden yazar: yayımlanmış bağımlılıklar başvurulara dönüşür, diğerleri önbellekten gömülür
+
+% 1 1 0 163607676bda89480bf3cc6f644ecb38
+
+@ 0 6 0 1a44ada56dd335181a71c52953b2efed
++       Yeniden paketleyicinin çekirdeği; girdi JAR'ını okumak ve çıktıyı yazmak dışında G/Ç içermez.
++       `.repackage` uygulamanın kendi sınıflarını korur, bir URL'ye çözümleyebildiği her bağımlılığın
++       paketlenmiş sınıflarını çıkarır (bunun yerine onları `Burdock-Require` manifest özniteliğinde
++       listeler), geri kalanların sınıflarını önbellekten gömer,
++       `Bootstrap` sınıfını ekler ve manifest'i, `Main-Class` `burdock.Bootstrap` ve
++       `Burdock-Main` özgün giriş noktası olacak biçimde yeniden yazar.
+
+@ 0 2 0 1336e017d37f61d80a6bcd49ef6957a2
++       Çözümleyici, önbellek araması ve ilerleme geri çağrısı dışarıdan verilir; böylece mantık
++       ağ ya da dosya sistemi olmadan test edilebilir:
+
+% 2 1 0 0abc498caa38428c1ef8691940e4480f
+
+% 3 1 0 0edfd905c3610aa213587d3de558b097
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 139ea05eb8cdf49d09fa72d435c9020e
+
+% 0 1 0 1cc1242f9ac8b87412cbe382eb11e3f0
+
+% 0 1 0 190d1b8975778ff21be5ad9f287382c9
+
+% 0 1 0 057eefc8822dbc30041c7fca98195e4d
+
+% 1 1 0 0f2c90f5e812666d15f7bc909ca1683f
+
+@ 0 5 0 03bf209784f976f009bdeddb1c8b3e76
++       Girdiler sıkıştırılmış hâlleriyle olduğu gibi kopyalanır; böylece Stored bir girdi Stored kalır,
++       Deflated bir girdi de CRC'sini ve sıkıştırılmış boyutunu korur; yalnızca yeni manifest ile önyükleme
++       sınıfı baştan sıkıştırılır. Dizin girdileri çıkarılır ve iki girdi aynı adı paylaştığında
++       ilki korunur: zorla eklenen önyükleyici, paketlenmiş herhangi bir kopyaya; bir uygulama
++       sınıfı da önbellekteki bir sınıfa tercih edilir.
+
+% 0 1 0 0f95ff38b7c458c0135a8c2b9bdfdb18
+
+% 0 1 0 04f876c8ceebf2f60af4923eff4509bb
+
+% 0 1 0 19073802cd2eecf011a26563eff4be06
+
+@ 0 36 0 14bcbb8670b1636302daa60f33a3bbf9
++   entry .partition   bağımlılık karmalarını, başvurulacak gereksinimler ve gömülecek önbellek girdileri olarak ayırır
++       `partition(hashes, resolve, cached, progress)` her karmayı sınıflandırır: `resolve`'un bir URL'ye
++       eşlediği karma bir `Requirement` olur, `cached`'in bulduğu karma girdilerini katar,
++       ikisi de olmayan karma ise `Repackager.RepackageError` bildirir: _dependency `hash` is
++       neither published nor cached_. Aramalar sanal iş parçacıklarında, aynı anda on altı tane
++       olmak üzere eşzamanlı çalışır ve `progress` her gruptan sonra çağıran iş parçacığında
++       `(completed, total)` ile çağrılır. Sonuçlar, sınıf yolu sırası olan `hashes` sırasındadır.
++   entry .repackage   `inputJar`'ı `outputJar`'a yeniden yazar ve bir `Repackager.Summary` döndürür
++       Girdi ve çıktı yollarını, bir `Resolver`'ı, bir `CacheReader`'ı,
++       `Bootstrap` sınıfının baytlarını ve isteğe bağlı bir `Progress` geri çağrısını alır;
++       JAR'da manifest, META-INF/burdock.deps kaynağı ya da `Main-Class` olmadığında, bir bağımlılık
++       ne yayımlanmış ne de önbellekte olduğunda ve her türlü dosya sistemi, akış ya da arşiv hatasında
++       `Repackager.RepackageError` bildirir. Önbellekte bulunan yayımlanmış bağımlılıkların
++       paketlenmiş girdileri ayıklanır; önbellekte olmayan biri tanımlanamaz, bu yüzden girdileri
++       paketli kalır: sonuç yine doğrudur, yalnızca inceltilmemiştir.
++   entry .Resolver   bir bağımlılık karmasını herkese açık indirme URL'sine ya da `Unset` değerine çözümler
++       `Text => Optional[HttpUrl]`. Komut satırı, `GitHub.index` ile
++       `DepsDev.mavenUrl`'yi birleştirir.
++   entry .Progress   her bağımlılık grubu sınıflandırıldıktan sonra `(completed, total)` alan bir geri çağrı
++   entry .CacheReader   bir bağımlılık karmasını yerel önbellekte arar; girdilerini ya da `Unset` değerini verir
++       `Text => Optional[List[Zip.Entry]]`. Dizinler ve manifest hariç tutulur, yükler de
++       tembel kalır; böylece yayımlanmış bir bağımlılığın girdilerini adlarına göre ayıklamak
++       önbellekteki JAR'ın içeriğini okumaz.
++   entry .Requirement   dışsallaştırılmış bir bağımlılık: URL'si ve eşleşmesi gereken SHA-256 değeri
++     entry #url   önyükleyicinin bağımlılığı indirdiği adres
++     entry #digest   bağımlılığın küçük harfli onaltılık SHA-256 değeri
++     entry #text   gereksinimin `Burdock-Require` içinde göründüğü biçim: `<sha256>:<url>`
++   entry .Summary   bir yeniden paketlemenin yaptıkları; çağıranın raporlaması için
++     entry #inputEntries   girdi JAR'ının kaç girdisi olduğu
++     entry #directoriesSkipped   kaç dizin girdisinin çıkarıldığı
++     entry #ownKept   uygulamanın kendi girdilerinden kaçının korunduğu
++     entry #externalized   `Burdock-Require`'a sınıf yolu sırasıyla yazılan gereksinimler
++     entry #inlined   önbellekteki bağımlılıklardan kaç girdinin gömüldüğü
++     entry #stripped   yayımlanmış bağımlılıkların kaç paketlenmiş girdisinin kaldırıldığı
++     entry #outputEntries   çıktı JAR'ının manifest dahil kaç girdisi olduğu
++   entry .UserError   yeniden paketleyicinin çağrılma biçimindeki bir yanlışlık
+
+% 1 1 0 028a4557d562a6470e673d9403605f9d
+
+@ 0 5 0 077be3f129bfcc5211f6354e94c2296b
++         Burdock ile derlenmemiş bir JAR için (_this JAR was not built with Burdock
++         (no META-INF/burdock.deps)_), dosya yerine dizin olan bir JAR için, bozuk biçimli bir
++         argüman ya da depo ipucu için ve ipucu verilen bir deponun sürümlerinin listelenememesi durumunda bildirilir.
++     entry #detail   neyin yanlış olduğu
++   entry .RepackageError   yeniden paketlenemeyen bir JAR
+
+% 1 1 0 1715383ca4c1cb8d0e9fa2561e886ad6
+
+@ 0 12 0 157f2f3b67450e2315685c592df4269a
++         `Repackager.repackage` ve `Repackager.partition` tarafından bildirilir: manifest yok,
++         `Main-Class` yok, META-INF/burdock.deps kaynağı yok, bir bağımlılık ne yayımlanmış ne de
++         önbellekte, ya da bir dosya sistemi, akış, arşiv veya eşzamanlılık hatası.
++     entry #detail   neyin ters gittiği
++   entry .BurdockMain   `Burdock-Main` manifest özniteliği: uygulamanın kendi giriş noktası
++   entry .BurdockRequire   `Burdock-Require` manifest özniteliği: dışsallaştırılmış bağımlılıklar
++   entry .BurdockVerbosity   `Burdock-Verbosity` manifest özniteliği: önyükleyicinin ne kadar çıktı verdiği
++       `silent`, `error` (varsayılan), `info` ya da `debug` değerlerinden biri; yeniden paketleyici
++       `silent` yazar. Başka herhangi bir değer başlatmayı 2 durum koduyla durdurur.
++   entry .burdockMain   `Burdock-Main`'i tam nitelikli bir sınıf adı olarak yazar
++   entry .burdockRequire   `Burdock-Require`'ı boşlukla ayrılmış `<sha256>:<url>` öğeleri olarak yazar
++   entry .burdockVerbosity   `Burdock-Verbosity`'yi metin olarak yazar
+
+@ 0 1 0 017efeb28fc711ee18dd3b77cc5e33cf
++ entry .Bootstrap   yeniden paketlenmiş bir JAR'ın çalışma zamanı giriş noktası: bağımlılıklarını indirir, doğrular ve yükler
+
+% 1 1 0 1b2efb5ce38b59a01b91d974e97160ba
+
+@ 0 3 0 10b8d8d9e9437cfd015bb1d44b8a8af3
++       `burdock.boot` içindeki bir Java sınıfı ve yeniden paketlenmiş bir JAR'ın eklediği tek sınıf:
++       herhangi bir bağımlılık mevcut olmadan önce çalışması gerektiğinden yalnızca JDK'yı kullanır ve tek bir
++       sınıf dosyasına derlenir. `java -jar app.jar` onu manifest'in `Main-Class`'ı olarak başlatır.
+
+@ 0 7 0 0d8eff739504d6c1003ade7398abfe85
++       `Burdock-Require`'ı okur, önbellekte henüz bulunmayan her gereksinimi indirir —
++       önbellek, `$XDG_CACHE_HOME/soundness/jars` (bu değişken tanımlı ve boş değilse), aksi hâlde
++       `~/.cache/soundness/jars` dizinidir — bağlantı ve okuma zaman aşımlarıyla aynı anda en çok sekiz tane indirir ve
++       her indirmenin SHA-256 değerini manifest'teki karmayla (önbellekteki bir dosyanınkini de) denetler.
++       Ardından JAR ve gereksinimler üzerinde, manifest sırasıyla bir sınıf yükleyici kurar, bunu
++       iş parçacığının bağlam sınıf yükleyicisi olarak ayarlar ve `Burdock-Main`'in adlandırdığı sınıfta
++       `main`'i çağırır.
+
+@ 0 6 0 15e52b37128aac2f1c01490edb7c4575
++       Sağlama toplamı uyuşmazlığı 1 durum koduyla çıkar; bozuk biçimli bir `Burdock-Require` öğesi,
++       geçersiz bir `Burdock-Verbosity`, eksik bir manifest ya da giriş noktası veya herhangi bir başlatma hatası
++       2 durum koduyla çıkar. Başlangıcı denetleyen bir başlatıcı,
++       `burdock.progress` sistem özelliğini bir dosya yoluna ayarlayabilir: indirme sırasında önyükleyici bu dosyada
++       atomik olarak yazılan tek bir satır, `<completed> <total> <bytes>`, tutar ve iş bitince dosyayı siler.
++   entry .main   gereksinimlerini indirdikten sonra `Burdock-Main`'in adlandırdığı uygulamayı başlatır
+
+@ 0 1 0 0a1dd24d114dcf4f049b632f34ddc683
++ entry .DepsDev   bir bağımlılığın SHA-256 değerini Google'ın deps.dev hizmeti aracılığıyla Maven Central URL'sine çözümler
+
+% 1 1 0 094237d50d6ea78c037a9c5204273668
+
+@ 0 10 0 0606d3b6dc8cc72d004e43c862373cfb
++       deps.dev ("Open Source Insights"), yayımlanmış yapıtları içerik karmasına göre dizinler. `.mavenUrl`,
++       sorgu API'sine hangi Maven yapıtının belirli bir karmaya sahip olduğunu sorar ve yapıtın
++       repo1.maven.org üzerindeki URL'sini oluşturur; deps.dev'in Maven yapıtı olarak tanımadığı her şey `Unset` olur ve
++       yeniden paketleyici bu durumda bağımlılığı önbellekten gömer. case class'lar, API'nin JSON
++       yanıtının önemli olan kısmını modeller.
++   entry .mavenUrl   belirli bir SHA-256 değerine sahip JAR'ın Maven Central URL'si ya da `Unset`
++       Karmayı onaltılık olarak alır, API'nin beklediği gibi base64 ile kodlanmış olarak gönderir ve
++       sistemi `MAVEN` olan ilk sonucu seçer. `DepsEvent.Querying`'i `fine` düzeyinde ve
++       `DepsEvent.Resolved`'ı `info` düzeyinde günlüğe yazar; bu yüzden kapsamda bir `DepsEvent is Loggable` gerekir. Her
++       hata — ağ, beklenmedik bir yanıt, bilinmeyen bir yapıt — `Unset` verir.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 0 1 0 0ff09fd85a6fbb540f3b2a2530c17d7e
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 05e58c57513ff4fb1664b4fb5914cddd
+
+% 0 1 0 0b1a7e211e92884b152d013f713fb2b2
+
+% 0 1 0 07da053f9c0b2b5d15bbdce39289346e
+
+% 1 1 0 0d03016d6659f3b713f59404cbd2bc34
+
+@ 0 12 0 14b089f0af61a84e0a6aa897dd9cd1d5
++   entry .Unresolved   bilinen bir Maven yapıtı olmayan bir karma
++       _not a known Maven artifact_. `.mavenUrl` içinde bildirilir ve yakalanır; metot `Unset` döndürür.
++   entry .VersionKey   bir deps.dev yanıtında bir yapıtın kimliği
++     entry #system   paket sistemi, örneğin `MAVEN`
++     entry #name   yapıtın adı; Maven için `group:artifact`
++     entry #version   yapıtın sürümü
++   entry .Version   bir deps.dev yanıtındaki bir sürüm
++     entry #versionKey   sürümün kimliği
++   entry .Result   bir deps.dev yanıtındaki bir eşleşme
++     entry #version   eşleşen sürüm
++   entry .QueryResult   bir deps.dev karma sorgusunun yanıtı
++     entry #results   bu karmaya sahip her yapıt sürümü
+
+@ 0 1 0 19be9a02a8c15fbe0f88da33ea825730
++ entry .GitHub   bağımlılık karmalarını ipucu verilen GitHub depolarının sürüm varlıklarına karşı çözümler
+
+% 1 1 0 17f9e09ca091045a1e889963e5a216d1
+
+@ 0 5 0 02ad2c4537e855e1066affc77c88fe10
++       GitHub karmaya göre genel bir dizin tutmaz, ancak REST API'si bir deponun sürümlerini listeler
++       ve her varlık bir `digest` (`sha256:<hex>`) taşır. Bu yüzden `--github` ile adlandırılan
++       depolar baştan dizinlenir — bağımlılık başına bir istek yerine her biri için birkaç istek —
++       ve dizine deps.dev'den önce başvurulur, çünkü kullanıcının adlandırdığı bir deponun
++       öncelikli olması gerekir.
+
+% 2 1 0 12cc9fc3fd5a47a30e05c0e877e99d06
+
+% 3 1 0 0bc8a46706f4aefb0293b15d762a9e70
+
+% 0 1 0 04929fe2ec184346089b9ceb60c2cddd
+
+% 0 1 0 1370d09ab79aaed3047b32fdced57f66
+
+% 0 1 0 17a7dadad77c147101f325e4b938634e
+
+% 1 1 0 0dbfe35bd647f2d61156c655c9c7bb60
+
+% 1 1 0 09b5503bf82ce0101b4475ce543429d7
+
+@ 0 4 0 152685af41bfc9ef10dfa641266f174d
++   entry .Repository   sahibi ve adıyla bir GitHub deposu
++     entry .parse   `owner/repo` biçimini okur, başka her şey için `Repackager.UserError` bildirir
++         Tam olarak bir eğik çizgi olmalı ve iki parça da boş olmamalıdır: `t"owner"`, `t"owner/"`, `t"/repo"` ve
++         `t"a/b/c"` değerlerinin tümü reddedilir; ileti şudur: _`text` is not a GitHub repository of the form
+
+% 0 1 0 106a93ed89427fef1ee9771279f095fc
+
+@ 0 22 0 151eb43609b6cf791f3ac8480190a59b
++     entry .showable   bir depoyu `owner/repo` olarak gösterir
++     entry #owner   depoya sahip olan kullanıcı ya da kuruluş
++     entry #name   deponun adı
++     entry #text   `owner/repo` biçiminde depo
++   entry .Asset   sürümler API'sinin tanımladığı biçimiyle bir sürüm varlığı
++     entry #name   varlığın dosya adı
++     entry #url   varlığın JSON alanı `browser_download_url`'den okunan indirme URL'si
++     entry #digest   varlığın özeti, `sha256:<hex>`; GitHub özetleri hesaplamaya başlamadan önce yüklenmiş bir varlık için `Unset`
++   entry .Release   bir deponun varlıklarıyla birlikte bir sürümü
++     entry #assets   sürümün varlıkları
++   entry .indexReleases   bir sürüm listesinin `.jar` varlıklarını SHA-256 değerlerine göre dizinler
++       Saftır, bu yüzden ağa ihtiyaç duymaz. Adı .jar ile biten ve özeti bir SHA-256 olan her
++       varlık küçük harfli onaltılık değerle anahtarlanır; diğer varlıklar atlanır. API en yeni
++       sürümü önce listeler; bu yüzden bir karma birden çok sürümde göründüğünde ilk, en yeni URL kazanır.
++   entry .releases   bir deponun her sürümünü GitHub API'si aracılığıyla listeler
++       Boş bir sayfa dönene kadar API'de her seferinde yüz sürüm olacak biçimde sayfa sayfa ilerler.
++       İsteğe bağlı bir belirteç, taşıyıcı belirteç olarak gönderilir. `DepsEvent.Indexing`'i günlüğe yazar ve
++       bir HTTP hatası, bağlantı hatası ya da beklenen JSON olmayan bir yanıt için
++       `Repackager.UserError` bildirir.
++   entry .index   ipucu verilen tüm depolar genelinde SHA-256'dan indirme URL'sine tek bir dizin
++       Her depoyu sırayla listeler ve dizinler, bulunan varlık sayısıyla birlikte `DepsEvent.Indexed`'i
++       günlüğe yazar ve birden çok depoda bulunan bir karma için ilk URL'yi korur.
+
+@ 0 1 0 04842bb705db60c01f87b5ada4e0042d
++ entry .DepsEvent   Burdock'un bağımlılıkları çözümlerken günlüğe yazdıkları
+
+% 1 1 0 0763ed18cdc8a14b0d8386e188c00069
+
+@ 0 15 0 18cbd6384e3439bf16decde4337da731
++       Her olay `Log.Dependency` ile etiketlenir; istek yapan ikisi ayrıca `Log.Network` ile
++       etiketlenir. `DepsDev.mavenUrl`, `Querying`'i `fine` ve `Resolved`'ı `info` düzeyinde;
++       `GitHub.releases`, `Indexing`'i `fine` düzeyinde, `GitHub.index` de `Indexed`'i `info` düzeyinde günlüğe yazar.
++       Kapsamda bir `DepsEvent is Loggable` bulunmalıdır; `logging.silentLogging` olayları yok sayar.
++   entry .communicable   her olayı bir ileti olarak işler
++   entry .Querying   bir deps.dev araması başladı: _querying deps.dev for the artifact with hash `hash`_
++     entry #hash   bağımlılığın SHA-256 değeri
++   entry .Resolved   bir karma çözümlendi: _resolved hash `hash` to `url`_
++     entry #hash   bağımlılığın SHA-256 değeri
++     entry #url   çözümlendiği URL
++   entry .Indexing   bir deponun sürümleri listeleniyor: _listing the GitHub releases of `repository`_
++     entry #repository   `owner/repo` biçiminde depo
++   entry .Indexed   bir depo dizinlendi: _indexed `assets` release assets of `repository`_
++     entry #repository   `owner/repo` biçiminde depo
++     entry #assets   kaç varlığın dizinlendiği
+
+@ 0 1 0 09753f9634f20c980accdb31157b1222
++ entry .ProgressBar   yeniden paketleyicinin ilerleme çubuğu: kor renklerinde kırk hücrelik bir gösterge
+
+% 1 1 0 080c4cb16041d332079db3be3fccaddf
+
+@ 0 7 0 0a708a6472d2d7ad1e857d6be97faaef
++       Çizim, ultimatum'un göstergesidir; pürüzsüz sekizlik blok çubuğu, Unicode glifleri ve
++       kor paleti sabittir; yerinde yeniden çizmek çağırana bırakılmıştır.
++   entry .width   çubuğun hücre cinsinden genişliği: 40
++   entry .render   bir tamamlanma oranını `Teletype` çubuğu olarak işler
++       Oran 0 ile 1 aralığına sıkıştırılır. Boş bir çubuk tamamen boşluktan, dolu bir çubuk
++       tamamen dolu bloklardan oluşur; hücreler arasına düşen bir oran tek bir kısmi blokla biter; çubuk
++       her zaman kırk hücre genişliğindedir.
+
+% 2 1 0 12cb43780e486d7c0d6709debba2bb98
+
+% 3 1 0 1c1918cfca42c7ed05bb103b3c17ac4a
+
+% 0 1 0 013da7fb3e51e78f0bd6f66a48e0df8d
+
+% 1 1 0 0b20bd6c3600f261049392c2e2b1b9c9
+
+@ 0 1 0 04485c9a00a1b20217d526b8244d9b98
++ entry .internal   `externalize`'ın ardındaki makro uygulaması
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 4 0 0df719edce35862903cfa6461d90de0a
++       Doğrudan kullanım için değildir: Burdock'un derleme zamanı yarısıdır; derleyicinin JVM'inde
++       çalıştığı için yalnızca JDK'ya karşı yazılmıştır.
++   entry .ResourcePath   bağımlılık karmalarını tutan kaynak: `META-INF/burdock.deps`
++   entry .externalize   makro: sınıf yolundaki JAR'ların karmasını alıp önbelleğe alır, kaynağı yazar, bloğu döndürür

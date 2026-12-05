@@ -1,0 +1,50 @@
+jiku 2 language
+
+% 0 1 0 001f90608b7dd22610ab692a46e148e2
+
+@ 0 1 0 0e6a3581b82c83fb0193d29a278f43cb
++ Bir sınıf yolu, giriş noktalarının eriştiği kapalı dünyaya küçültülemediğinde bildirilir.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Neden
+
+@ 0 4 0 146fc008d5517a990b24a43854e6709c
++ Küçültme, bir sınıf yolunun sınıflarını, hiçbir şeyin erişmediği üyeler olmadan TASTy'lerinden
++ yeniden derler ve ardından, hangi diğer sınıfların onlarla birlikte gideceğine karar vermek için ortaya çıkan
++ bayt kodunun başvurularını izler. Bu hata, sağlam olmayacak bir kapalı dünyayı ve
++ küçültücünün olağandışı biçimde sonlanmasını kapsar.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Varyantlar
+
+% 0 1 0 0445185a914a06611a6ed8aa9e7b31b8
+
+@ 0 1 0 1ea7e942cbda33c20db5d8f6cad70bd9
++ **Örnek.** `[↯/s.146.1.1] the classpath could not be shrunk because a problem was found: example.Main refers to render()Ljava/lang/String; of example.Page, which was removed`
+
+@ 0 5 0 0a6beb09f5addefd16e83673c5aa63bf
++ Tutulan bir şey, tutulmayan bir şeye başvuruyor. Neden, bu türden her
++ başvuruyu `problems` olarak taşır: her biri ya derleyicinin ağaçlarında, herhangi bir bayt kodu
++ üretilmeden önce, ya da sonrasında bayt kodunda bulunmuştur. Bu varyant, yeniden derlenemeyen
++ ve yerine sabitlenemeyen bir birimi de kapsar; bu durumda sorunlar derleyicinin kendi
++ hatalarıdır.
+
+@ 0 4 0 054f9ecd59a5c94216c88c08bbb08648
++ **Çözüm.** Yalnızca yansımanın yaptığı bir başvuru, analizin bulabileceği bir başvuru değildir:
++ eriştiği sınıfı `Shrink`'in `keep` seçeneğiyle ya da `shrinkOptions.keep` ile tutun. Analizin
++ bulması gereken bir başvuru, analizdeki bir kusurdur; başvuruyu yapan birimi `pin` ya da
++ `shrinkOptions.pin` ile sabitlemek o birimi olduğu gibi kopyalar ve başvurduğu her şeyi tutar.
+
+% 0 1 0 1b762c079bc654b5142014f9af7b1a17
+
+@ 0 1 0 03df6e2c0d24a7d11d98571df5e1a5ff
++ **Örnek.** `[↯/s.146.1.2] the classpath could not be shrunk because the shrinker terminated abnormally`
+
+@ 0 1 0 184f587cfad810a00a1733b948aecece
++ Neden, yığın izini taşır.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Ayrıca bakınız
+
+@ 0 1 0 02e06909ce28d85e05bef9ddc48783d3
++ - Kaynak: `lib/abscission/src/core/abscission.Shrink.scala`

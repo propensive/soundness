@@ -1,0 +1,42 @@
+jiku 2 language
+
+@ 0 39 0 136f115cd774eb38038f6c08e069f0ca
++       Buradaki her para biriminin modülü 100'dür; yen ve won gibi pratikte alt birimi
++       olmayanlar da dahil. Burada bulunmayan bir para birimi
++       `Currency()` ile bildirilir.
++   entry .Usd   ABD Doları, `USD`, `$` simgesiyle gösterilir
++   entry .Eur   Avro, `EUR`, `€` simgesiyle gösterilir
++   entry .Jpy   Japon Yeni, `JPY`, `¥` simgesiyle gösterilir
++   entry .Gbp   İngiliz Sterlini, `GBP`, `£` simgesiyle gösterilir
++   entry .Cny   Renminbi, `CNY`, `¥` simgesiyle gösterilir
++   entry .Aud   Avustralya Doları, `AUD`, `A$` simgesiyle gösterilir
++   entry .Cad   Kanada Doları, `CAD`, `C$` simgesiyle gösterilir
++   entry .Chf   İsviçre Frangı, `CHF`, `CHF` simgesiyle gösterilir
++   entry .Hkd   Hong Kong Doları, `HKD`, `HK$` simgesiyle gösterilir
++   entry .Sgd   Singapur Doları, `SGD`, `S$` simgesiyle gösterilir
++   entry .Sek   İsveç Kronu, `SEK`, `kr` simgesiyle gösterilir
++   entry .Krw   Güney Kore Wonu, `KRW`, `₩` simgesiyle gösterilir
++   entry .Nok   Norveç Kronu, `NOK`, `kr` simgesiyle gösterilir
++   entry .Nzd   Yeni Zelanda Doları, `NZD`, `NZ$` simgesiyle gösterilir
++   entry .Inr   Hindistan Rupisi, `INR`, `₹` simgesiyle gösterilir
++   entry .Mxn   Meksika Pesosu, `MXN`, `$` simgesiyle gösterilir
++   entry .Twd   Yeni Tayvan Doları, `TWD`, `NT$` simgesiyle gösterilir
++   entry .Zar   Güney Afrika Randı, `ZAR`, `R` simgesiyle gösterilir
++   entry .Brl   Brezilya Reali, `BRL`, `R$` simgesiyle gösterilir
++   entry .Dkk   Danimarka Kronu, `DKK`, `kr` simgesiyle gösterilir
++   entry .Pln   Polonya Zlotisi, `PLN`, `zł` simgesiyle gösterilir
++   entry .Thb   Tayland Bahtı, `THB`, `฿` simgesiyle gösterilir
++   entry .Ils   İsrail Yeni Şekeli, `ILS`, `₪` simgesiyle gösterilir
++   entry .Idr   Endonezya Rupisi, `IDR`, `Rp` simgesiyle gösterilir
++   entry .Czk   Çek Korunası, `CZK`, `Kč` simgesiyle gösterilir
++   entry .Aed   Birleşik Arap Emirlikleri Dirhemi, `AED`, `AED` simgesiyle gösterilir
++   entry .Try   Türk Lirası, `TRY`, `₺` simgesiyle gösterilir
++   entry .Huf   Macar Forinti, `HUF`, `Ft` simgesiyle gösterilir
++   entry .Clp   Şili Pesosu, `CLP`, `$` simgesiyle gösterilir
++   entry .Sar   Suudi Riyali, `SAR`, `SR` simgesiyle gösterilir
++   entry .Php   Filipin Pesosu, `PHP`, `₱` simgesiyle gösterilir
++   entry .Myr   Malezya Ringgiti, `MYR`, `RM` simgesiyle gösterilir
++   entry .Cop   Kolombiya pesosu, `COP`, `$` simgesiyle gösterilir
++   entry .Rub   Rus Rublesi, `RUB`, `₽` simgesiyle gösterilir
++   entry .Ron   Romen Leyi, `RON`, `lei` simgesiyle gösterilir
++   entry .Pen   Peru Solü, `PEN`, `S/` simgesiyle gösterilir

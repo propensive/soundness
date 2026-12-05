@@ -1,0 +1,1442 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0cfdb3519356eea91b1c45598f44d38f
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 03bc31ea70f9b62311eb2862b4e634bf
++ info   kod derlenirken bir OpenAPI belirtiminden türetilen türlendirilmiş HTTP istemcileri
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 9 0 07a064638f9600ef11042836d20e29e9
++     _Apoplexy_, bir [OpenAPI](https://www.openapis.org/) belgesini — bir REST API'sinin yollarını, parametrelerini,
++     istek ve yanıt şemalarını ve güvenlik şemalarını — hiç kod üretmeden **türlendirilmiş bir istemciye**
++     dönüştürür. `Api(cp"/spec.json")` belirtimi kod derlenirken sınıf yolundan
++     okur ve döndürdüğü değer yol üzerinden gezinir: her
++     segment, her yol parametresi, her sorgu ya da başlık parametresi, her istek gövdesi ve her
++     yanıt türü belgeye karşı denetlenir; bu yüzden API'nin sunmadığı bir çağrı ya da yanlış türde bir
++     parametre, çağrının yazıldığı yerde bir derleme hatasıdır. İstemci, derleyicinin yorumladığı
++     belirtimin *ta kendisidir* ve kod ile sözleşme arasındaki sapma bir isteği değil,
++     derlemeyi başarısız kılar.
+
+% 2 1 0 14d1f9abe89e11b1162b5ef7ea856557
+
+% 3 1 0 110adced9c7bca2f084eec061dae2492
+
+% 4 1 0 0c5d5995bfc9612f0324ee3f76731a04
+
+% 0 1 0 11638efeb008c55609d015e26792ca37
+
+% 0 1 0 03f91ab3dc19c4f9112c539014548423
+
+% 0 1 0 14f9c325451410601fe228db57704df4
+
+% 0 1 0 0ce8cde1ff9b0e2a18dad81c1fac9bf2
+
+% 0 1 0 14367c786e279a390474d703d55ee5c0
+
+% 0 1 0 1ce543c070756ca7033d2356903af397
+
+% 0 1 0 0b1e22680a708fa418dc46e682b2353f
+
+% 0 1 0 098392ca96d9bb94167323c7f9c2a04c
+
+% 0 1 0 1e13bb2d27b6fcca0581e75784422724
+
+% 0 1 0 153b22363fcd680c07868dd2050167ea
+
+% 0 1 0 13fd51fc254d98431a3500ba8aa90e10
+
+% 0 1 0 1d3ab3e0abafb2641a7c0ddba7d34126
+
+% 0 1 0 0bbb97ed6571082e120791fcb7c7541b
+
+% 0 1 0 143eebcb0657f2680e2270c9a5c4a4a4
+
+% 0 1 0 1e9af5d44ec24f5a1f3a1618b016c82b
+
+% 0 1 0 10d90a2642483a7911db2314f90c77c5
+
+% 0 1 0 0a7e182ad29e6cc811de67d604b59465
+
+% 1 1 0 16cceecc5a47ceb6097d65ce6ac23d64
+
+@ 0 11 0 12e881cb725c469605e2b655e7b43fd5
++     Kütüphane üç tür grubundan oluşur. `Api` gezinilebilir istemcidir: API'deki konumuyla
++     (`Api at "/pets/{petId}"`) ve belirtimin bildirdiği aktarım biçimiyle (`Api over Json`)
++     inceltilmiş bir değerdir; `Dynamic` üyelerini derleyici belgeye karşı
++     çözümler; üzerinde bir fiil çağırmak bir `Api.Response` verir ve onun `call`,
++     `attempt`, `record` ve `tuple` metotları isteği gerçekleştirir. `Api.Error`, başarı aralığı dışındaki bir
++     yanıtın bildirdiği hatalar ailesidir, her durum kodu için bir sınıf; `Api.Violation` ise
++     belirtimin hiç bildirmediği bir durum kodudur. `OpenApi` bir değer olarak belgenin kendisidir — bilgi,
++     sunucular, yollar, işlemler, parametreler, gövdeler, yanıtlar, bileşenler ve güvenlik
++     şemaları — ve bir API'yi çağırmak yerine inceleyen araçlar için JSON'dan ya da YAML'dan `read[OpenApi]` ile
++     çözülür; `OpenApi.Error`, yüklenmeyen bir belgede neyin yanlış olduğunu
++     adlandırır.
+
+@ 0 13 0 1da70653bf38f94613b78f4e81235a8e
++     Bir yanıt gövdesinin nasıl bir değere dönüştüğüne **medya türü** karar verir. Belirtim
++     her gövdenin medya türünü adlandırır ve bir `gesticulate.Construable` given'ı — `("application/json"
++     is Construable to Json)`, `("image/png" is Construable to (Raster in Png))` — onu taşıyan
++     Soundness türünü adlandırır. Bu tür her eşleme `construables` ailesinde bir given'dır;
++     formatın kendi kütüphanesi tarafından bildirilir (JSON için `jacinta.http`, XML için `xylophone.http`,
++     raster formatları için `hallucination`, düz metin ve sekizli akışları için `gesticulate`,
++     …) ve `import soundness.*` given'ları içe aktarmadığından **adıyla içe aktarılır**:
++     bilinçli bir seçim olmadan hiçbir şey yorumlanmaz ve medya türünü kapsamdaki hiçbir şeyin
++     yorumlamadığı bir yanıt, derleme zamanı uyarısıyla ham `Http.Response` olarak okunur. Bir
++     istek gövdesi, taşıyıcının `telekinesis.Postable`'ı tarafından yazılır; o da `postables`'dan
++     adıyla içe aktarılır. `Conformant` tür sınıfı ikisini birleştirir: `call[T]()` taşıyıcıyı okur
++     ve ondan `T`'yi çözer; bu yüzden `Decodable in Json` olan her `T` bir JSON
++     yanıtından istenebilir.
+
+@ 0 1 0 174617a6016ee01912beeea91eea1346
++     Kimlik bilgileri `orthodoxy`'den gelir: güvenlik şemasının adını taşıyan bir `Credential` given'ı
+
+% 0 1 0 1dfae64cc511aee4016d81782ad1eaca
+
+@ 0 4 0 15b6c17c096fcdce1e249df54e6a3f57
++     `("petstore_auth" is Credential to Authorization)`) çağrının yazıldığı yerde celbedilir
++     ve şemanın gerektirdiği biçimde sunulur — bir başlık, bir sorgu parametresi, bir çerez ya da bir `Bearer`
++     yetkilendirmesi olarak —; ve gereksinimlerini kapsamdaki hiçbir kimlik bilgisinin karşılamadığı bir işlem
++     derlenmez ve hata, karşılayacak given'ları adlandırır.
+
+@ 0 6 0 0b63db0ba6be65370ca8e9d55447a0e5
++     Kütüphanenin yalnızca JVM üzerinde tek bir kaynak kümesi vardır, `apoplexy.core`; makroları
++     belirtimi derleyicinin sınıf yükleyicisi aracılığıyla okur, bu yüzden belge yalnızca literal kabul eden
++     `cp"…"` interpolatörüyle adlandırılan bir sınıf yolu kaynağı olmalıdır. `Api`, `Conformant` ve `OpenApi`
++     `soundness` şemsiye modülüne dışa aktarılır; üst düzey given `yamlEncodableInJson`
++     aktarılmaz ve bir YAML belgesinin elle JSON olarak okunacağı yerde `apoplexy.yamlEncodableInJson` olarak
++     içe aktarılır.
+
+% 0 1 0 1ded61d524e211450c4dd671553c9282
+
+% 0 1 0 0c1d449a434652e307697961dac7f82c
+
+% 0 1 0 01d0b09fceaf81b11b9008c8cb92ec2e
+
+% 0 1 0 15c1b1c4b6e2ac240abc9557159c21b6
+
+% 0 1 0 195ed1605aa4dad0163115ae591e4c48
+
+@ 0 1 0 061a9b059d10a6420d6512f2c2ef98ba
++ entry .Api   yol üzerinden gezinilen, her adımı belirtime karşı denetlenen bir istemci
+
+% 1 1 0 0b00c862eece9d43041dbc7889d2387e
+
+@ 0 8 0 09ebb654f63a7ebf0f8fec5baa771613
++       Bir `Api`, bir API içindeki bir konumdur: o ana kadarki istek (`#request`, yöntemi, temel URL'yi,
++       yol şablonunu, yerine koymaları, sorguyu, başlıkları, gövdeyi ve `accept` medya türünü tutan bir
++       `Api.Request`) ile birlikte, konumu literal `Locus` olarak (`Api at "/pets/{petId}"`),
++       belirtim kaynağını `Source` olarak ve belgenin yanıtlarının paylaştığı aktarım biçimini
++       `Transport` olarak (`Api over Json` ya da `over Xml`) kaydeden inceltilmiş bir tür. Her üye
++       erişimi `Dynamic`'tir: `#selectDynamic`, `#applyDynamic` ve
++       `#applyDynamicNamed`, belirtimi yeniden okuyan ve yol, parametre ya da fiil orada
++       yoksa derlemeyi durduran makrolardır.
+
+% 2 1 0 0ceeecdd17ab7b7d017815db83025c50
+
+% 3 1 0 1c449c85a857b43c0477e13771d91031
+
+% 0 1 0 0c82f0938af751140b554df1f10c14f3
+
+% 0 1 0 1954188ad5f14e5e1e9c96522a8da2d9
+
+% 0 1 0 16b234eb69c6171715611513af5ed9f0
+
+% 0 1 0 08a402c6ed0ceb9401fb94ac02e87bb8
+
+% 0 1 0 0f179ec955908fff057617933675be82
+
+% 0 1 0 0c62bb0574b802311903a0ff62f66bca
+
+% 1 1 0 10701fafd98eb40e1cfeeba64cf53815
+
+@ 0 15 0 04b7b33b6a8de108059afc58b569eee3
++       Gezinme dört kurala uyar. Bir **segment** bir üye erişimidir, `api.pets`; belirtimin
++       Scala'nın tanımlayıcılarda izin vermediği karakterlerle yazdığı bir segment ters
++       tırnak içine alınır, `` api.`museum-hours` `` ya da `` api.users.`@me` ``. Bir **yol parametresi**, kendinden
++       önceki segment üzerinde konumsal bir argümandır, `api.pets(42)`, ve parametrenin şemasıyla
++       türlendirilir: `type: integer` bir `Int`, `format: int64` bir `Long` (bir `Int` de kabul
++       edilir), `number` bir `Double`, `boolean` bir `Boolean` ve diğer her şey `Text` olur. Tamamlanmış bir yol
++       üzerinde bir **fiil** — `get`, `put`, `post`, `delete`, `patch`, `head`, `options`, `trace` —
++       işlemi çağırır; sorgu ve başlık parametreleri adlandırılmış argümanlar, istek gövdesi ise tek
++       konumsal argüman olarak verilir ve bir `Api.Response` elde edilir. `DELETE` dışında tam olarak
++       bir işlemi olan bir uç nokta, fiil olmadan, argümanlar doğrudan segmente uygulanarak çağrılabilir:
++       `api.pets(42).photos(width = 10)` ya da
++       `api.login(credentials)`; birden çok işlemi olan bir uç nokta fiil gerektirir ve
++       `DELETE` her zaman açıkça yazılır. Atlanan zorunlu bir parametre, yanlış türde bir parametre,
++       böyle bir fiili olmayan bir yol öğesi ve çok işlemli bir uç noktaya fiilsiz uygulama
++       her biri derleme hatasıdır.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 0dbda40102bd8bc21591dc12f30aa694
++         label Belirtimin kökü
+
+% 1 1 0 162b12b86101316b167caddc00596a22
+
+% 0 1 0 05cb51ced590344e15c26b2438d9deaf
+
+% 1 1 0 154001026953d89c1800c98cc18e10d2
+
+@ 0 1 0 039c4367cef149f40c95314374dfb0e0
++         label Bir yolun başlangıcı olduğu denetlenen bir segment
+
+% 1 1 0 16117c55ca414b911595a8d43c0e0c43
+
+% 0 1 0 0f43ebfab4b39cd402750df091a23849
+
+% 1 1 0 0c34ecb2e0d1d3221f95c7c68548957e
+
+@ 0 1 0 1870ef30e6618ad11a37a02e936c3418
++         label Şemasıyla türlendirilen bir yol parametresi
+
+% 1 1 0 07e3a17edd4e77b9073a4692dc1607b4
+
+% 0 1 0 1b8c90dd368632e0031a096e919ca081
+
+% 1 1 0 0506c797b5bca20d1b071ee68da5d6e4
+
+@ 0 1 0 0fc45af9f0f7986a0dbf165224b86d90
++         label Parametreleriyle bir fiil: bir `Api.Response`
+
+% 1 1 0 100c7f484eb29c2a0f18e8f55272d41c
+
+% 0 1 0 03a1ae6d26f0ccae065dbfeaf6abb1eb
+
+% 1 1 0 07c5fb70b25457dc1c2684360bd9f0fc
+
+@ 0 1 0 00097a78f13bcb141b03eebd320dbd58
++         label İstenen tür olarak çözülen çağrı
+
+% 1 1 0 0c4b825b2d3ef088090bf92542affa49
+
+% 0 1 0 0641cb9fce68cae305a6cce06c25e46b
+
+% 0 1 0 03bdd43102ca49c504fb0a38882b3975
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 5 0 1f40225b8492f4a20b0e3d9512cbef14
++       Yol öğesi üzerinde bildirilen parametreler oradaki her işleme uygulanır; belgenin bileşenlerine
++       `$ref` olarak yazılmış bir parametre, yanıt ya da istek gövdesi
++       izlenir ve bir sorgu ya da başlık parametresi argümanının `Showable`'ı ile oluşturulur.
++       Bir işlem birden çok başarı yanıtı bildirdiğinde önce `200`, sonra `201`,
++       sonra en küçüğü tercih edilir.
+
+@ 0 7 0 12360fde90677287156662b29f2ce986
++       Temel URL, belirtimin ilk sunucusundan, `{variables}` değerleri varsayılanlarında olacak biçimde
++       alınır ve kod derlenirken URL olarak ayrıştırılır; göreli bir sunucu (`/api/v3`) ya da
++       hiç sunucu olmaması `Api(resource, base)` gerektirir. Belirtim, derleyicinin bağlam sınıf yükleyicisi
++       aracılığıyla sınıf yolundan okunur; bu yüzden kaynak, derleyicinin sınıf yolunda bir
++       `cp"…"` literali olmalıdır; JSON ya da YAML, OpenAPI 3.0 ya da 3.1 olarak.
++       Çerez parametreleri, `callbacks`, `links`, `webhooks` ve başka belgelere yapılan başvurular
++       işleme alınmaz ve bir `multipart/form-data` gövdesi yorumlanmaz.
+
+% 1 1 0 1e4e0d24b73b9cf61ada2c8a544e54b5
+
+% 0 1 0 1a4776226d3646ef1251a869afd4b5ad
+
+% 0 1 0 19b6567619ee68a10303f618d656ba4c
+
+% 0 1 0 13159d27577b006f199c48f4da5f612d
+
+% 1 1 0 0e78a905f03861fb1f5607c88d59a520
+
+@ 0 8 0 0951acb9537c2238086ae6ec8cdf0d9c
++   entry .apply   `Api(cp"/spec.json")` ya da `Api(resource, base)`: bir belirtimin istemcisinin kökü
++       `Resource`'un `Locus`'unu okuyan bir makro — bu yüzden argüman, varlığını `cp`
++       interpolatörünün zaten denetlediği bir `cp"…"` literali olmalıdır — ve belgeyi kod derlenirken yükler
++       ve doğrular ve gezinme makrolarının yeniden okuması için kaynağın yolunu `Source` türünde
++       taşıyan bir `Api at "/"` döndürür. `Transport`'u, her işlemin başarı yanıtının paylaştığı taşıyıcı
++       türdür; çağrı noktasında kapsamdaki `Construable` given'ları aracılığıyla belirlenir,
++       belge formatları karıştırıyorsa `Json` olur; her işlem
++       kendisininkini yeniden hesaplar.
+
+@ 0 6 0 17212cd848649d070623ba291a890a8a
++       Tek argümanlı biçim, temel URL'yi belirtimin ilk sunucusundan, her `{variable}`
++       varsayılanında olacak biçimde (`OpenApi.Server#resolved`) alır ve bu mutlak bir `http` ya da
++       `https` URL'si değilse derlemeyi durdurur: _apoplexy: the server URL `/api/v3` is
++       relative; supply a base URL_. İki argümanlı biçim temeli çağırandan alır; göreli bir
++       sunucu URL'si ona `Api.extend` ile eklenir, mutlak bir URL ise tamamen onunla
++       değiştirilir.
+
+% 2 1 0 0e73088e66e6913b0ef0d4d1bc906ffe
+
+% 3 1 0 08321f710916ed3f1f0408d25b737908
+
+% 0 1 0 0b2bd616e6a5f10f04ce2b7c933f8a1a
+
+% 0 1 0 045b85fd37e70cf701c4a8fe4364d1fc
+
+% 0 1 0 0f31e28dda02ebe602ab5dc68f15802b
+
+% 1 1 0 080b990651892ce804d506087ba845d8
+
+@ 0 14 0 0eca3131b95c143f06b2f5727ae106d8
++       Ayrıştırılamayan, 3.x dışında bir sürüm bildiren ya da `path`, `query`, `header` veya `cookie`
++       dışında bir parametre konumu adlandıran bir belge, `OpenApi.Error` iletisini taşıyan bir
++       derleme hatasıdır.
++   entry .extend   çağıranın temeline eklenen göreli bir sunucu URL'si
++       `Api.extend(base, server)`, kaynağı, sorgusu ve parçası `base`'inkiler olan ve konumu
++       `base`'inkinin ardından `server` gelen `HttpUrl`'dir: `Api(resource, base)`'in sunucusu `/api/v3` olan bir
++       belirtimle yaptığı budur. Sunucu metni olduğu gibi eklenir; bu yüzden `/` ile biten bir temel ve
++       bununla başlayan bir sunucu çift eğik çizgi verir.
++   entry .make   verilen bir `Api.Request` üzerinde bir `Api`
++       Gezinme makrolarının ürettiği yapıcı: `#request`'i verilen istek olan sade bir `Api`;
++       ardından inceltilmiş türüne dönüştürülür. Kendisi hiçbir inceltme taşımaz; bu yüzden elle yapılmış bir `Api`
++       üzerinde gezinilemez — makrolar _apoplexy: the receiver has no
++       spec `Source`_ ile durur — ancak `Api.send` ile gönderilebilir.
++   entry .Records   `record()` ve `tuple()`'ın değerlerini üzerine kurduğu JSON okuma ilkelleri
+
+% 0 1 0 1d67946842fbefea114a1c07674d3027
+
+% 1 1 0 02a2f799681a6c9808fd96975d2255e2
+
+@ 0 29 0 1142c2fc2d0fa4f619bbc8ee7079a9ea
++         Kendine ait alanı olmayan bir `Json.Provider.Primitives`: `record()` ve `tuple()`
++         makroları her yanıtın şemasının alanlarını sağlar ve her üyeyi yanıtın JSON'undan bu
++         ilkeller aracılığıyla okur. Doğrudan kullanım için değildir.
++     entry .fields   kendine ait alanı yoktur: makrolar her yanıtınkini şemasından sağlar
++     entry .list   bir dizi yanıtının kayıtları, her öğe için bir tane
++         `Api.Records.list(json, transform)` bir JSON dizisini öğe başına bir kayda böler;
++         her biri aynı ilkeller üzerine kurulur; `record()` nesne dizisi olan bir yanıtı bu yolla
++         kayıtlardan oluşan bir `List` olarak okur. Dizi olmayan bir değer için `Json.Provider.Error` bildirir.
++   entry .apiKey   şemanın adlandırdığı başlık olarak bir API anahtarı
++       `Api.apiKey(credential, name)`, `Http.Header(name, credential.value)`'dur: çağıran
++       makronun, `in` değeri `header` olan bir `apiKey` şeması için bir `Credential to Text`'i
++       sunma biçimi. `in` değeri `query` olan bir şema için olanı bunun yerine bir sorgu parametresi olur ve
++       `cookie`'yi `.cookieKey` ele alır.
++   entry .cookieKey   bir `cookie` başlığı olarak bir API anahtarı, `name=value`
++       `Api.cookieKey(credential, name)`, `Http.Header(t"cookie", t"$name=${credential.value}")`'dur;
++       `in` değeri `cookie` olan bir `apiKey` şeması için bir `Credential to Text`'in
++       sunumu. `Api.send`, RFC 6265'in istediği gibi her `cookie` başlığını `; ` ile tek bir başlıkta birleştirir.
++   entry .httpAuth   bir `authorization` başlığı olarak HTTP kimlik doğrulaması
++       `Api.httpAuth(credential)`, bir `Credential to Auth`'u — `Auth.Basic(user, password)`,
++       `Auth.Bearer(token)` — bir `http` şeması için `authorization` başlığı olarak oluşturur. Başka yerden
++       elde edilmiş bir belirteç, kimlik bilgisi bir `Authorization` değil de bir `Auth` olduğunda,
++       bir `oauth2` ya da `openIdConnect` şeması için de bu yolla sunulabilir.
++   entry .tokenAuth   gerekli kapsamlara karşı denetlenen, `Bearer` başlığı olarak bir OAuth 2 `Authorization`
++       `Api.tokenAuth(credential, scopes)` bir `Credential to Authorization` ve güvenlik gereksiniminin
++       adlandırdığı kapsamları alır ve istek gönderilmeden önce, belirtecin vermediği ilk kapsam için
++       `Reason.InsufficientPrivileges(scope)` ile `OAuth.Error` bildirir; aksi hâlde belirtecin `bearer`
++       gösterimiyle `Http.Header(t"authorization", …)` olur. Kapsamda bir `Tactic[OAuth.Error]` ve
++       `Diagnostics` gerektirir; bunları çağıran makro, çağrının yazıldığı yerde
++       celbeder.
+
+% 2 1 0 1f4fd8103feb3a5200fed53e7ff9a34a
+
+% 3 1 0 14450f21f8dad8650c9e5ef58d9801fe
+
+% 4 1 0 181ecfc4e7a104d51953064fc542cf47
+
+% 0 1 0 08f4de0df4c722d41424191245bca85a
+
+% 0 1 0 16a6c08b1bb39aae017c05a509d88cf0
+
+% 0 1 0 0b2f61399237056703a8b86383d33e46
+
+% 0 1 0 0e1e8e8edae435d617af39b87b472cfe
+
+% 0 1 0 1a517df994be55dd04c424d4ecbcf218
+
+% 1 1 0 0a72c04da62dfd4a1e94decbc4e85650
+
+@ 0 18 0 102c01cecb9e39d104a475cbd5920e97
++   entry .jsonOf   `Json` olarak okunan bir yanıt gövdesi
++       `Api.jsonOf(response)` gövdenin akışını belleğe alır ve onu `Json` olarak toplar; bozuk JSON için
++       `Parse.Error`, kesik bir gövde için `Truncation.Error` bildirir. `record()`
++       ve `tuple()` yanıtlarını bunun aracılığıyla okur; kayıt olan hata yükleri de öyle.
++   entry .dataOf   bir yanıt gövdesinin baytları, belleğe alınmış olarak
++       `Api.dataOf(response)`, gövdenin tamamını `Data` olarak verir ve bir `Tactic[Truncation.Error]` gerektirir.
++       Çağıran kod onu, gövdesini hiçbir şemanın tanımlamadığı bir `Api.Violation`'ın yükü için
++       kullanır.
++   entry .send   bir `Api.Request`'i kapsamdaki `Http.Client` aracılığıyla gerçekleştirir ve ham yanıtı verir
++       `Api.Response#call`, `#attempt`, `#record` ve `#tuple`'ın ürettiği çalışma zamanı gönderimi.
++       URL, isteğin temelidir; yol şablonunun `{name}` yer tutucuları yerine koymalarıyla
++       değiştirilir — her biri bir yol segmenti olarak yüzde kodlanır, boşluk `%20` olarak — ve
++       sorgu eklenir; istekte sorgu yoksa temelin kendi sorgusu kullanılır. Başlıklar,
++       belirtimin yanıt için bildirdiği `accept` medya türü, gövdenin `content-type`'ı,
++       isteğin kendi başlıkları ve `; ` ile tek bir başlıkta birleştirilen her `cookie` başlığıdır.
++       İstek daha sonra HTTP/1.1 olarak kapsamdaki `Http.Client onto Origin["http" |
++       "https"]` aracılığıyla gider; o da kapsamdaki `Http.Backend` hangisiyse onu kullanır, böylece bir test
++       ağın yerine kayıt yapan bir arka uç koyabilir.
+
+@ 0 4 0 1cfb5ee9ce67b31a0aa51141d1b9f092
++       `Online` (`internetAccess.online`'ı içe aktarın), bir `Http.Event is Loggable` (örneğin
++       `logging.silentLogging`), başarısız bir bağlantı için bir `Tactic[Connect.Error]` ve
++       istemciyi gerektirir. Burada belirtime karşı hiçbir şey denetlenmez: elle oluşturulmuş bir istek
++       olduğu gibi gönderilir.
+
+% 2 1 0 0e36688e17b6d8830f00d33699008374
+
+% 3 1 0 1c31cee7faf7fdba099d1706799305c5
+
+% 4 1 0 1887efe275a8e43c05b5d1af03e176b4
+
+% 0 1 0 1884f26bf28188a80dd0c391c47df8c6
+
+% 0 1 0 0b1a7e211e92884b152d013f713fb2b2
+
+% 0 1 0 0d95e158a2e74a4308f5a7dadf486a7f
+
+% 0 1 0 0a9ee7c57fdf311716b4c39b2c6207f4
+
+% 0 1 0 177cfec3e554680516c2881a8a6a9105
+
+% 0 1 0 1f08e53d8dd54a4307bc4b2ef43d52a1
+
+% 1 1 0 0b081aeb16ee223c07c7832626a19455
+
+@ 0 1 0 08a41000af4b8dce00e54755654d7852
++   entry .Body   bir istek gövdesi: hiçbir şey ya da her gönderimde baytları yeniden üretilen bir medya türü
+
+% 1 1 0 0bf6023ab89406061365e221b4c1802e
+
+@ 0 4 0 0ed215c7f03722790b9447b70bb87d86
++         `Api.Body` iki durumlu bir enum'dur. `Empty`, gövdesi olmayan bir istektir ve
++         `Api.Request`'in varsayılanıdır. `Content(mediaType, spring)`, belirtimin onun için bildirdiği
++         `MediaType`'ta bir gövde ve bir `Spring[Data]`'dır; bu, istek her gönderildiğinde baytları
++         yeniden verir, böylece yeniden denenen bir istek tükenmiş bir akıştan gönderilmez.
+
+@ 0 8 0 11e7d830f6be0c0c0ea7b045a961efc6
++         Çağıran makro, bir çağrının konumsal argümanından bir `Content` oluşturur: argüman
++         medya türünün taşıyıcısına `Encodable in Carrier`'ı aracılığıyla kodlanır
++         (`NewPet`, `jsonEncodable` ile `Json`'a) ya da zaten taşıyıcının kendisiyse olduğu gibi
++         gönderilir — `application/x-www-form-urlencoded` için bir `Query`,
++         `application/octet-stream` için `Data` — ve baytları, `postables`'dan adıyla içe aktarılan
++         taşıyıcının `Postable`'ı yazar. `Postable`'ın kendi medya parametreleri belirtimin medya
++         türüne kopyalanır; böylece `jsonPostable` ile gönderilen bir JSON gövdesi, kapsamdaki
++         `Codepage`'in verdiği karakter kümesini taşır.
+
+% 2 1 0 17b2cb15c31096340ecce4dc74bec0a7
+
+% 3 1 0 07629c706287034d08626d0d0fd5f119
+
+% 0 1 0 1308235da0d482ac17f72c3f15b9b366
+
+% 0 1 0 1e4719757030870f193f738649285767
+
+% 0 1 0 1377a07c80d9ad57123e02d286c5430e
+
+% 0 1 0 057704536a8ea39d063bda377c94c7b5
+
+% 0 1 0 1913dcc316693d9b00be63e512e36554
+
+% 1 1 0 04499e5a2368af58037d109e18abe2e5
+
+@ 0 11 0 053a921fb6863d8413b70629bf07c751
++     entry .content   bir taşıyıcı değerden ve onun `Postable`'ından bir gövde
++         `Api.Body.content[Carrier](mediaType, value)`, kaynağı her çekildiğinde kapsamdaki
++         `Carrier is Postable`'ı `value` üzerinde çalıştıran bir `Content` oluşturur. Akışın çağrı noktasının
++         yakalama denetimi dışında oluşturulması için çağıran makronun çağırdığı
++         yardımcıdır.
++     entry .data   `application/octet-stream` gövdeleri gibi, dondurulmuş `Data`'dan oluşan bir gövde
++         `Api.Body.data(mediaType, value)`, imzası sıradan kodda `Data` adını anan bir metot aracılığıyla
++         `content[Data](mediaType, value)`'dur: makro `content[Data]`'yı kendisi
++         yazamaz, çünkü bir quote içine eklenen dondurulmuş bir tür taze bir okuma
++         yeteneğiyle yeniden basılır.
++   entry .Request   gezinilmiş bir `Api`'nin ya da bir `Api.Response`'un göndereceği istek, bir değer olarak
+
+% 1 1 0 0fc4ae28a15e282714aca943586add96
+
+@ 0 7 0 1f10ef49478d8fdf1803c02665bc41f2
++         Herhangi bir `Api`'de ya da `Api.Response`'ta `request`'in tuttuğu şey: HTTP yöntemi, belirtimin
++         sunucusundan (ya da çağırandan) gelen temel `HttpUrl`, hâlâ şablon hâlindeki
++         yol, her `{name}`'i oluşturulmuş argümanına bağlayan yerine koymalar,
++         `Query`, gövde, başlıklar (`in: header` olarak bildirilen parametreler ve başlık ya da çerez olarak
++         sunulan kimlik bilgileri) ve belirtimin yanıt için bildirdiği `accept` medya türü.
++         Gezinme onu her seferinde bir alan olmak üzere kopyalar ve inceltir; böylece
++         gönderilmek üzere olan şey gönderilmeden önce incelenebilir ya da test edilebilir.
+
+% 2 1 0 1a9bfc5df0993a0001f7ba16ffcb9be7
+
+% 3 1 0 14ecffd80463f6ad0c400077292c057e
+
+% 2 1 0 0256659f6ead2ff50670b507f8854b22
+
+% 0 1 0 0f068c3f0e57f63c1a245bfa64fc8477
+
+% 0 1 0 014ebdffa0eef1310f4fb8fbae6f6479
+
+% 0 1 0 057ff7747cddcfe61dd7576bc467f2ff
+
+% 0 1 0 021707c6977389130d83e9d0d16291c1
+
+% 0 1 0 0e22debfda555c660c21ae05020b03fb
+
+% 0 1 0 1a9cc4b7450aa5ed112680189bcdaa2e
+
+% 1 1 0 1761fab6d4553f4816b9777055d2ad5f
+
+@ 0 12 0 16a826076fc35f930bcccdf88bc01aaf
++     entry #method   HTTP yöntemi: bir fiil çağrılana kadar `Http.Get`
++     entry #base   temel URL: belirtimin varsayılanlarındaki ilk sunucusu ya da çağıranınki
++     entry #path   belirtimin yazdığı biçimiyle yol şablonu, `/pets/{petId}`
++     entry #substitutions   yolun `{name}` şablonlarına bağlanan değerler, her biri metin olarak oluşturulmuş
++     entry #query   adlandırılmış argümanlardan ve sorguda gönderilen `apiKey` şemalarından gelen sorgu parametreleri
++     entry #body   istek gövdesi; bir işlem gövde almadıysa `Api.Body.Empty`
++     entry #headers   başlık parametreleri ve başlık ya da çerez olarak sunulan kimlik bilgileri
++     entry #accept   yanıtın beklendiği medya türü ya da hiçbiri bildirilmemişse `Unset`
++         Belirtimin başarı yanıtı için bildirdiği medya türü; kapsamdaki `Construable` given'larının
++         yorumladığı ilk tür olarak seçilir (önce `application/json`, sonra ada göre)
++         ve `accept` başlığı olarak gönderilir.
++   entry .Response   göndermeye hazır bir işlem: `call`, `attempt`, `record` ya da `tuple` onu gerçekleştirir
+
+% 1 1 0 01f0882c9be7ba0c03379e2914b675c0
+
+@ 0 10 0 12bd78f8e812c30c1ff73b1a299a5707
++         Bir `Api` üzerinde bir fiil çağırmak bir `Api.Response` verir; bu, `#request`'i ve işlemi
++         kaydeden inceltilmiş bir türü tutar: `#Result`, başarı yanıtının belge içindeki şemasına bir JSON
++         işaretçisi; `#Form`, belirtim kaynağı; `#Locus`
++         ve `#Verb`, yol ve yöntem; `Transport`, başarı yanıtının medya türünün yorumlandığı taşıyıcı
++         tür; ve `#Failure`, işlemin bildirilen hata yanıtlarının bildirdiği `Api.Error` türlerinin
++         birleşimi. Henüz hiçbir şey gönderilmemiştir: `#call`,
++         `#attempt`, `#record` ve `#tuple` isteği gerçekleştirir ve her biri `Online`
++         (`internetAccess.online`), bir `Http.Event is Loggable`, bir `Tactic[Connect.Error]`, bir
++         `Tactic[Api.Violation]` ve `Failure`'ın her üyesi için bir `Tactic` ile kapsamdaki
++         `Http.Client`'ı gerektirir.
+
+% 2 1 0 0e0521c550ccabce0fd705445b924074
+
+% 3 1 0 0282dbf3b5d115b51c690acf616965d9
+
+% 4 1 0 1598da4d8979509f0772e67bcd94cad7
+
+% 5 1 0 1964fd0a05fc2dd1112bf2c5ec9fcd80
+
+% 6 1 0 10800d7c6bf80b6904efcc95cffca1a0
+
+% 7 1 0 126b2c55acff00441ccab917d530c16d
+
+% 8 1 0 0e8ca1418441c785196a57fc0ac670cc
+
+% 1 1 0 0fdd28033ca0dd77040f95d7bae36ce2
+
+% 1 1 0 090d8e8c23c3adbe1876f917f2e5d77a
+
+% 0 1 0 099ab4c6d7ada0c909d49b27c850f244
+
+% 0 1 0 17572f6560a33b500cbb1351ed52d0b4
+
+% 0 1 0 1427bcd5d0d78dde1842ff54613acc14
+
+% 0 1 0 0fe4fba37a20ab681d0029daa9dff586
+
+% 0 1 0 06987ac8794dc83a0522a7edb080b8c8
+
+% 1 1 0 1e67828d42aa6c8e0ea682ff72691452
+
+% 0 1 0 05dae990ae7193f30e31ef73f94111c8
+
+% 0 1 0 07f01aa36824dea30adee63c2f34fe82
+
+@ 0 33 0 1683882b6a651fb40a567f5f3e296255
++     entry .make   verilen bir `Api.Request` üzerinde bir `Api.Response`
++         Çağıran makronun ürettiği, ardından inceltilmiş türüne dönüştürülen yapıcı. Elle yapılmış bir
++         yanıt hiçbir inceltme taşımaz; bu yüzden üzerinde `call`, `record` ve `tuple` derlemeyi
++         durdurur; `Api.send(response.request)` onu denetlemeden gönderir.
++     entry #Result   başarı yanıtının belirtim içindeki şemasına bir JSON işaretçisi
++         `#/paths/~1pets~1{petId}/get/responses/200/content/application~1json/schema` ya da yanıt bir
++         `$ref` olduğunda bileşenlerin içine bir işaretçi; `call[T]()` `T`'yi
++         adlandırdığı şemaya karşı denetler ve `record()` alanlarını ondan oluşturur.
++     entry #Form   belirtim kaynağının sınıf yolu, literal bir tür olarak
++     entry #Locus   belirtimin anahtar olarak kullandığı biçimiyle işlemin yolu, `/pets/{petId}`
++     entry #Verb   işlemin yöntemi, küçük harfle: `get`, `post`, …
++     entry #Failure   işlemin bildirilen hata yanıtlarının bildirdiği `Api.Error` türlerinin birleşimi
++         Bir `Hazard` alt türü: örneğin `Api.NotFound[Unit] | Api.BadRequest[Problem]`; burada her
++         yük, belirtimin o yanıt için bildirdiği türdür. `#attempt` tam olarak bu birleşim üzerinde bir
++         `Attempt` verir ve `#call` her üye için bir `Tactic` ister.
++     entry #request   bu yanıtın göndereceği istek, bir `Api.Request` olarak
++     entry #ensure   başarı aralığı dışındaki bir yanıt için bildirilen hatayı bildirir
++         `Http.Response`'un durum kodunu inceleyen bir makro: `2xx` durum kodu geçer; belirtimin
++         bildirdiği bir durum kodu o durumun `Api.Error`'ını bildirir (önce tam durum kodu,
++         sonra `4XX` biçiminde bir aralık, sonra `Api.OtherError` olarak `default`); gövde,
++         belirtimin ona verdiği yük türü olarak yorumlanır; başka herhangi bir durum kodu ise
++         gövdenin baytlarıyla `Api.Violation` bildirir. Bildirilen her hata ve
++         `Violation` için `Tactic`, çağrının yazıldığı yerde celbedilir; işlemeyi kapsamlı kılan da
++         budur: birini eksik bırakan bir işleyici, onu adlandıran bir derleme hatasıdır. `#call`, `#record`
++         ve `#tuple` bunu her yanıtı okumadan önce üzerinde çalıştırır.
++     entry #call   isteği gerçekleştirir ve yanıtı istenen tür olarak okur
++         `call[T]()` önce, kod derlenirken, `T`'nin yanıt şemasına uyduğunu denetler
++         — alanları şemanın özellikleriyle eşleşen bir case class, bir dizi için bir `List[T]`,
++         hiçbir denetim olmadan `Json` ya da ham `Http.Response` —, ardından isteği gönderir,
++         yanıt üzerinde `#ensure`'ü çalıştırır ve `T`'yi kapsamdaki `(T is Conformant) over
++         Transport` aracılığıyla okur: taşıyıcının kendi `Aggregable`'ı ve `T`'nin taşıyıcıdaki `Decodable in`
++         örneği; böylece `List[Pet]` kod çözücüsünü diğer her `Decodable` gibi çözümler. Şemanın
++         desteklemediği bir `T` derleme hatasıdır.
+
+@ 0 4 0 0802b207aa0e52391f3742d670fb4eef
++         Yalın bir `call()` türü `Defaulting to Transport`'a bırakır; bu da onu
++         yanıtın kendi taşıyıcısı yapar — `Json`, `Raster in Png`, bir `text/plain` yanıtının `Text`'i —;
++         `204` gibi gövde bildirmeyen bir yanıt için `Unit` ya da kapsamdaki hiçbir şey
++         medya türünü yorumlamadığında ham `Http.Response` olur.
+
+% 2 1 0 15a03b8bb032b0300bc964e8acedf4f2
+
+% 3 1 0 14dcf5a7c1ec15cf0ad9bbcb7f1da0bf
+
+% 4 1 0 19534ae4c550490609fd266fa41b7fbc
+
+% 5 1 0 07ebe966632821db1ca1eb27e405da61
+
+% 6 1 0 01061ceb317ca7a1124e335f8fbee457
+
+% 0 1 0 1b29067dfd7f6b0904c0880b0c2c025a
+
+% 1 1 0 11eeb07156a7023503153b4a851111bb
+
+% 3 1 0 119b251c2e05338c17b53658e188385a
+
+% 4 1 0 18302b0276fa868c1190152358a95285
+
+% 5 1 0 05f2c7c230a607480e6cd2180d684251
+
+% 0 1 0 1e23f5816342329c134f65134d587993
+
+% 0 1 0 198db9708289360d1b9fc18b58d02d77
+
+% 0 1 0 10e42ae77a34026c19e06bd3c2aaf7bb
+
+% 1 1 0 0360113b10c5e37b17387628f7e4413c
+
+@ 0 13 0 1c3cf3d850ffb2bb1f0082daa5b0aa9d
++         Boş parantezler yan etkiyi işaret eder. `#request`'in gönderiminin given'larının
++         (`Online`, `Http.Event is Loggable`, `Tactic[Connect.Error]`, `Http.Client`) yanı sıra
++         `Api.Violation` için ve `#Failure` içindeki her hata için bir `Tactic` kapsamda olmalıdır;
++         `Conformant` ayrıca bir `Charset` ve bir `Tactic[Truncation.Error]` gerektirebilir.
++     entry #attempt   kapsamlı bir `match` için, bildirilen hatalar üzerinde bir `Attempt` olarak çağrı
++         `attempt[T]()`, `call[T]()`'yi `contingency.attempt[Failure]` içinde gerçekleştirir; bu yüzden
++         sonuç bir `Attempt[T, Failure]`'dır: `Attempt.Success(value)` ya da
++         `Attempt.Failure(error)`; burada `error` işlemin bildirilen `Api.Error`'larından biridir.
++         Üzerindeki bir `match`, derleyici tarafından kapsamlılık açısından denetlenir ve belirtimin
++         bildirmediği bir durum kodu için bir durum derlenmez; `recover` kısmi bir fonksiyon
++         alır ve denetlenmez. `Api.Violation` birleşimde değildir: sözleşmenin durumlarından biri olarak
++         değil, ihlali olarak kendi `Tactic`'i aracılığıyla bildirilir. Aktarım kayıt taşıyan bir yanıt
++         olduğunda tür argümanı açıkça verilmelidir.
+
+% 2 1 0 15a264398e56f5bc050b37ae24ab57d4
+
+% 3 1 0 0eec3468c4d1b2cc1471e18b515b2a1b
+
+% 4 1 0 090c2f5635ff34d7104296127fc9f039
+
+% 5 1 0 067cb24ef944731b128489e42f3c3fd4
+
+% 6 1 0 12381d0bb6888a250db3fe7d130afd30
+
+% 7 1 0 17a027c4f812a965052d9195a41caf63
+
+% 8 1 0 074bce3283dcc926095d6336a36f53b8
+
+% 10 1 0 01851f0abb7dd7350c6dd7461da8056e
+
+% 11 1 0 0fb067539d1f7e0a1fd4d1640348ae67
+
+% 12 1 0 1099f20599a7b32f0e3b21bce4822ec4
+
+% 0 1 0 13f579f838d4b3970e95e05123972fb8
+
+% 0 1 0 0e452f8318cb0423054e0a1ae5f13698
+
+% 0 1 0 1386b4d668996e3a020bc40709950424
+
+% 0 1 0 0f4e1eadb6a7d1b315f7e6eb13d0394f
+
+% 1 1 0 0af204e9861127621f61d77911b72fde
+
+@ 0 10 0 1fdf24e43563912e1c91d21e6cbcf1bf
++     entry #record   isteği gerçekleştirir ve bir JSON yanıtını şemasıyla türlendirilmiş bir kayıt olarak okur
++         `record()` hiçbir yansıtma sınıfı gerektirmez: sonuç, yanıt şemasının her özelliği için
++         şemanın bildirdiği türde bir üyesi olan bir polyvinyl kaydıdır — `Text`, `Int`,
++         `int64` için `Long`, `Double`, `Boolean`; iç içe nesneler ve bileşen şemalarına `$ref`'ler
++         iç içe kayıtlar, diziler ise `List`'ler olarak — ve nesne dizisi olan bir yanıt bu tür kayıtlardan
++         oluşan bir `List`'tir. Yalnızca şeması bir nesneyi ya da nesne dizisini tanımlayan bir JSON yanıtı
++         içindir: başka bir şey olarak yorumlanan bir yanıt ya da başka biçimdeki bir şema,
++         `call[T]()`'yi öneren bir derleme hatasıdır. Gönderimin given'larının yanı sıra bir `Tactic[Parse.Error]` ve
++         bir `Tactic[Truncation.Error]` gerektirir ve bir üye okuması şemasına uymadığında
++         `Json.Provider.Error` bildirir.
+
+% 2 1 0 176a834fa2ef7e5e1cec4b421b69f7a3
+
+% 3 1 0 178d05b91fa784dc0d410d93f6a5ca62
+
+% 4 1 0 0d3b481c873735400877b1965ab4e750
+
+% 5 1 0 086c507665d442550b7c350a222d0139
+
+% 6 1 0 1ec456a03f9b31bd0a219da2811f42f6
+
+% 7 1 0 1cda24f3e5b302d61ab4b4835fb4ef82
+
+% 8 1 0 10921edc0fd5649b12e29f10a6cd0a06
+
+% 10 1 0 172c0accccdb71ab12317b2b4fa4b11e
+
+% 0 1 0 0039cc087d0fd6a5193ccab3c6ea5767
+
+% 0 1 0 1e3beeb01e9c458d0358df1d2bb50297
+
+% 0 1 0 0315182cf586ecaf1583b8f4afd9cd89
+
+% 1 1 0 1251ee66a9ccc8c60b569c64c1957eb9
+
+@ 0 6 0 1fce78b03f1c61d519252caf17a0c52c
++     entry #tuple   isteği gerçekleştirir ve bir JSON yanıtını hevesli biçimde adlandırılmış bir demet olarak okur
++         `#record` gibidir, ancak şemanın özellikleri, şemadaki sırayla adlandırılmış bir demetin
++         alanları olur ve her biri erişildiğinde değil, yanıt geldiğinde okunur:
++         `api.pets(42).get.tuple().name`. Aynı kısıtlama geçerlidir: şeması bir nesne ya da nesne dizisi
++         olan bir JSON yanıtı.
++   entry .Error   başarı aralığı dışındaki bir yanıt; durum kodunun hata sınıfı olarak bildirilir
+
+% 1 1 0 015e8ddf2c948b87117e8dd37a98791e
+
+@ 0 10 0 1b26c33be2e7257100095df4736d88d5
++         Hata `↯/s.135.2.1`: _sunucu başarısız bir durum koduyla yanıt verdi: `status`_. Telekinesis'in
++         adlandırdığı her durum kodu için bir case class'ın mühürlü üst türüdür — `Api.NotFound`,
++         `Api.BadRequest`, `Api.TooManyRequests`, … —; `1XX`–`5XX` aralık anahtarları için (ve
++         telekinesis'in adlandırmadığı numaralı bir durum kodu için) `Api.Informational`,
++         `Api.Redirection`, `Api.ClientError` ve `Api.ServerError`, bir `default` yanıtı için de
++         `Api.OtherError` vardır. Her biri `#status` ve `#payload` taşır: belirtimin o yanıt için bildirdiği
++         türe yorumlanmış hata gövdesi — bir JSON nesnesi için hata şemasıyla türlendirilmiş bir kayıt,
++         yoksa medya türünün taşıyıcısı, yoksa `Text`, gövde bildirilmemişse
++         `Unit` —; böylece `Api.NotFound(())` gövdesiz bir `404` ile, `Api.NotFound(problem)` ise
++         şemalı olanla eşleşir ve `problem.message` türlendirilmiştir.
+
+@ 0 7 0 18baeef6a78acd570cf924ccda9ac3ea
++         Bir işlemin bildirilen hata yanıtları bu sınıfların bir birleşimini, yani `Api.Response`'unun
++         `Failure`'ını oluşturur; `attempt` tam olarak bu birleşim üzerinde bir `Attempt` verir ve
++         `call` her üye için bir `Tactic` ister; böylece bildirilen her hata işlenir ya da
++         kod derlenmez. Contingency sınıfları yük türüne göre değil, sınıfa göre ayırt eder;
++         her durum kodunun kendine ait bir sınıfı olmasının nedeni budur. Yük kovaryanttır. Bir hata
++         yükünün kaydındaki kısıtlı bir üye — `string!`, `enum`, `pattern` — sade türüne
++         gevşetilir, çünkü bildiren bir üye hatayı bir yetenek yapardı.
+
+% 2 1 0 0e95db2e5025ece90f069853c4deae24
+
+% 3 1 0 0ad04c752afd1bd700977c29ae909ff2
+
+% 4 1 0 14a73129a08ddfd8142b01f5cd8a63a6
+
+% 5 1 0 030253cad24da41f03ec18c8050dd940
+
+% 6 1 0 130761f8efe28af912e2fa54e542150c
+
+% 7 1 0 1f703a02e2d142eb17fc99444676ca2f
+
+% 8 1 0 107dc3b4e04136cc1f693443c50b6616
+
+% 10 1 0 1e38e55a808d6ff70f0a421f331def3f
+
+% 11 1 0 1cbf2879a6fb8ac7011cb0328224c825
+
+% 12 1 0 08112ad3bfdf28021ba9bdd13acfd669
+
+% 0 1 0 09e28b7d30dc3ae5043f2b24cfe59730
+
+% 0 1 0 1fe71464b30193680aa1b1a22de7fbf5
+
+% 0 1 0 0579e3cc8c66b5c11f8e4d9d81b59b68
+
+% 1 1 0 0e1d66880395b08308cf5b72a5f70c20
+
+@ 0 2 0 154657b809f5593915d76d476cbb6d32
++         Belirtimin bildirmediği bir durum kodu hiç `Api.Error` değil, bir
++         `Api.Violation`'dır.
+
+% 0 1 0 0688eb8e97ab94e10bd292f7e69c24e6
+
+% 0 1 0 15a5912f0c3bb6930c782770b2b5fbbc
+
+@ 0 3 0 133a2c43157680e21999c04ee6e1fdc4
++     entry #status   sunucunun yanıt verdiği HTTP durum kodu
++     entry #payload   belirtimin o yanıt için bildirdiği türe yorumlanmış hata gövdesi
++   entry .Violation   belirtimin bildirmediği bir durum koduna sahip bir yanıt
+
+% 1 1 0 12fa91b968d139070078f5220aed3e1f
+
+@ 0 5 0 0b040fd0acd37a8d0097c76214b45df3
++         Hata `↯/s.135.2.2`: _sunucu bildirilmemiş bir durum koduyla yanıt verdi: `status`_. Sunucu
++         sözleşmesini bozmuştur; bu, her çağrının karşılaşabileceği ve bildirilen hatalardan ayrı olarak
++         işlemesi gereken bir durumdur: kendi `Tactic[Api.Violation]`'ı aracılığıyla bildirilir, hiçbir zaman
++         bir yanıtın `Failure`'ının üyesi değildir ve durum kodunu ve gövdenin ham baytlarını taşır,
++         çünkü onları hiçbir şema tanımlamaz.
+
+% 2 1 0 1a4876477d19d9b51b3b80ab7b62a0d7
+
+% 3 1 0 114be42cf14f9196128c220e94735e84
+
+% 4 1 0 0c41c1fa1e7398d9154eada9f5ffa951
+
+% 5 1 0 18ec9293771743fb1b525fdfffaeb0b6
+
+% 6 1 0 07a063c2013c12701210dda35d585530
+
+% 7 1 0 1607240f89fb41820a28f4919af5a5d5
+
+% 8 1 0 03ede6168109992f1d3cb24e80593935
+
+% 10 1 0 09ae3d3d86b9728b0b5324f017b7222a
+
+% 1 1 0 00595ed0339064fc16204767daff7f9f
+
+% 0 1 0 131404d991b5371a05ec9cd6e98f75bd
+
+% 1 1 0 0b2c72c31d062c8b0f3709c08dac0298
+
+@ 0 89 0 0903caf1b7b3ca061bb4a7129453418c
++     entry #status   bildirilmemiş durum kodu
++     entry #body   yanıt gövdesinin baytları
++   entry .Continue   bildirilmiş bir `100 Continue` yanıtı; yükü yorumlanmış olarak
++   entry .SwitchingProtocols   bildirilmiş bir `101 Switching Protocols` yanıtı; yükü yorumlanmış olarak
++   entry .EarlyHints   bildirilmiş bir `103 Early Hints` yanıtı; yükü yorumlanmış olarak
++   entry .MultipleChoices   bildirilmiş bir `300 Multiple Choices` yanıtı; yükü yorumlanmış olarak
++   entry .MovedPermanently   bildirilmiş bir `301 Moved Permanently` yanıtı; yükü yorumlanmış olarak
++   entry .Found   bildirilmiş bir `302 Found` yanıtı; yükü yorumlanmış olarak
++   entry .SeeOther   bildirilmiş bir `303 See Other` yanıtı; yükü yorumlanmış olarak
++   entry .NotModified   bildirilmiş bir `304 Not Modified` yanıtı; yükü yorumlanmış olarak
++   entry .TemporaryRedirect   bildirilmiş bir `307 Temporary Redirect` yanıtı; yükü yorumlanmış olarak
++   entry .PermanentRedirect   bildirilmiş bir `308 Permanent Redirect` yanıtı; yükü yorumlanmış olarak
++   entry .BadRequest   bildirilmiş bir `400 Bad Request` yanıtı; yükü yorumlanmış olarak
++   entry .Unauthorized   bildirilmiş bir `401 Unauthorized` yanıtı; yükü yorumlanmış olarak
++   entry .PaymentRequired   bildirilmiş bir `402 Payment Required` yanıtı; yükü yorumlanmış olarak
++   entry .Forbidden   bildirilmiş bir `403 Forbidden` yanıtı; yükü yorumlanmış olarak
++   entry .NotFound   bildirilmiş bir `404 Not Found` yanıtı; yükü yorumlanmış olarak
++       Bir işlemin `Failure`'ının en yaygın üyesi. `Api.NotFound(())`, belirtimin gövdesiz bildirdiği
++       bir `404`'tür; `Api.NotFound(problem)` ise gövdesini bildirilen şemanın türlendirdiği
++       yanıttır.
++   entry .MethodNotAllowed   bildirilmiş bir `405 Method Not Allowed` yanıtı; yükü yorumlanmış olarak
++   entry .NotAcceptable   bildirilmiş bir `406 Not Acceptable` yanıtı; yükü yorumlanmış olarak
++   entry .ProxyAuthenticationRequired   bildirilmiş bir `407 Proxy Authentication Required` yanıtı
++   entry .RequestTimeout   bildirilmiş bir `408 Request Timeout` yanıtı; yükü yorumlanmış olarak
++   entry .Conflict   bildirilmiş bir `409 Conflict` yanıtı; yükü yorumlanmış olarak
++   entry .Gone   bildirilmiş bir `410 Gone` yanıtı; yükü yorumlanmış olarak
++   entry .LengthRequired   bildirilmiş bir `411 Length Required` yanıtı; yükü yorumlanmış olarak
++   entry .PreconditionFailed   bildirilmiş bir `412 Precondition Failed` yanıtı; yükü yorumlanmış olarak
++   entry .PayloadTooLarge   bildirilmiş bir `413 Payload Too Large` yanıtı; yükü yorumlanmış olarak
++   entry .UriTooLong   bildirilmiş bir `414 URI Too Long` yanıtı; yükü yorumlanmış olarak
++   entry .UnsupportedMediaType   bildirilmiş bir `415 Unsupported Media Type` yanıtı; yükü yorumlanmış olarak
++   entry .RangeNotSatisfiable   bildirilmiş bir `416 Range Not Satisfiable` yanıtı; yükü yorumlanmış olarak
++   entry .ExpectationFailed   bildirilmiş bir `417 Expectation Failed` yanıtı; yükü yorumlanmış olarak
++   entry .UnprocessableEntity   bildirilmiş bir `422 Unprocessable Entity` yanıtı; yükü yorumlanmış olarak
++   entry .TooEarly   bildirilmiş bir `425 Too Early` yanıtı; yükü yorumlanmış olarak
++   entry .UpgradeRequired   bildirilmiş bir `426 Upgrade Required` yanıtı; yükü yorumlanmış olarak
++   entry .PreconditionRequired   bildirilmiş bir `428 Precondition Required` yanıtı; yükü yorumlanmış olarak
++   entry .TooManyRequests   bildirilmiş bir `429 Too Many Requests` yanıtı; yükü yorumlanmış olarak
++   entry .RequestHeaderFieldsTooLarge   bildirilmiş bir `431 Request Header Fields Too Large` yanıtı
++   entry .UnavailableForLegalReasons   bildirilmiş bir `451 Unavailable For Legal Reasons` yanıtı
++   entry .InternalServerError   bildirilmiş bir `500 Internal Server Error` yanıtı; yükü yorumlanmış olarak
++   entry .NotImplemented   bildirilmiş bir `501 Not Implemented` yanıtı; yükü yorumlanmış olarak
++   entry .BadGateway   bildirilmiş bir `502 Bad Gateway` yanıtı; yükü yorumlanmış olarak
++   entry .ServiceUnavailable   bildirilmiş bir `503 Service Unavailable` yanıtı; yükü yorumlanmış olarak
++   entry .GatewayTimeout   bildirilmiş bir `504 Gateway Timeout` yanıtı; yükü yorumlanmış olarak
++   entry .HttpVersionNotSupported   bildirilmiş bir `505 HTTP Version Not Supported` yanıtı
++   entry .VariantAlsoNegotiates   bildirilmiş bir `506 Variant Also Negotiates` yanıtı; yükü yorumlanmış olarak
++   entry .InsufficientStorage   bildirilmiş bir `507 Insufficient Storage` yanıtı; yükü yorumlanmış olarak
++   entry .LoopDetected   bildirilmiş bir `508 Loop Detected` yanıtı; yükü yorumlanmış olarak
++   entry .NotExtended   bildirilmiş bir `510 Not Extended` yanıtı; yükü yorumlanmış olarak
++   entry .NetworkAuthenticationRequired   bildirilmiş bir `511 Network Authentication Required` yanıtı
++   entry .Informational   bildirilmiş bir `1XX` aralığı yanıtı ya da telekinesis'in adlandırmadığı bir `1xx` durum kodu
++       Durum kodu başına sınıfların aksine, aralık sınıfları gerçek durum kodunu ilk alanları
++       olarak alır: `Api.Informational(status, payload)`.
++   entry .Redirection   bildirilmiş bir `3XX` aralığı yanıtı ya da telekinesis'in adlandırmadığı bir `3xx` durum kodu
++       `Api.Redirection(status, payload)`; gerçek durum kodu ilk alanıdır.
++   entry .ClientError   bildirilmiş bir `4XX` aralığı yanıtı ya da telekinesis'in adlandırmadığı bir `4xx` durum kodu
++       `Api.ClientError(status, payload)`; gerçek durum kodu ilk alanıdır. Tam olarak bildirilmiş bir `404`,
++       `4XX` de bildirilmiş olsa bile bu değil, `Api.NotFound`'dur: tam bir
++       durum kodu aralığından önce eşlenir.
++   entry .ServerError   bildirilmiş bir `5XX` aralığı yanıtı ya da telekinesis'in adlandırmadığı bir `5xx` durum kodu
++       `Api.ServerError(status, payload)`; gerçek durum kodu ilk alanıdır.
++   entry .OtherError   bildirilmiş bir `default` yanıtı: bildirilen başka hiçbir yanıtın kapsamadığı her durum kodu
++       `Api.OtherError(status, payload)`; gerçek durum kodu ilk alanıdır. Örneğin Stripe'ın
++       belirtimi her hatayı `default` olarak bildirir; bu yüzden ondan gelen her hata,
++       yükü `error` şemasının bir kaydı olan bir `OtherError`'dır.
++   entry #request   o ana kadarki istek, bir `Api.Request` olarak
++       Gezinmenin biriktirdiği yöntem, temel URL, yol şablonu, yerine koymalar, sorgu, başlıklar, gövde ve `accept`
++       medya türü: hiçbir şey gönderilmeden önce incelenebilir.
++   entry #selectDynamic   `api.segment`: belirtimin bir yolunun başladığı denetlenen bir yol segmenti
++       Bir makro: `api.pets`, `pets`'i geçerli `Locus`'a ekler ve belirtimin bir yolu sonuçla
++       başlamıyorsa derlemeyi durdurur (_apoplexy: no path begins with
++       /unicorns_); sonuç, yeni konuma inceltilmiş bir `Api`'dir. Geçerli yol öğesinin tanımladığı bir fiil adı (`get`, `put`,
++       `post`, `delete`, `patch`, `head`, `options`, `trace`) ise bunun yerine
++       o işlemi argümansız çağırır ve bir `Api.Response` verir.
++   entry #applyDynamic   `api.segment(x)`: bir yol parametresi ya da konumsal argümanlarla bir çağrı
++       Bir makro. `segment` yol öğesinin tanımladığı bir fiil olduğunda konumsal argüman
++       istek gövdesidir ve sonuç bir `Api.Response`'tur. Aksi hâlde `segment` üzerinde
++       `#selectDynamic` gibi gezinilir ve daha derin bir yolun sonraki segmenti bir `{template}` ise
++       argüman onu doldurur — parametrenin şemasıyla türlendirilir, `Showable`'ı ile oluşturulur —
++       ve bir `Api at "/pets/{petId}"` verir; bu da olmazsa argümanlar uç noktanın
++       `DELETE` olmayan tek işlemini çağırır; `api.login(credentials)`'ın yaptığı gibi.
++   entry #applyDynamicNamed   `api.segment(name = x)`: sorgu ve başlık parametreleriyle bir çağrı
++       Bir makro. Her adlandırılmış argüman, işlem ya da yol öğesi üzerinde bildirilmiş o adlı sorgu
++       ya da başlık parametresini doldurur; parametrenin şemasına karşı tür denetiminden geçirilir ve
++       `Showable`'ı ile oluşturulur; aralarındaki konumsal bir argüman istek gövdesidir. Bir
++       fiil o işlemi çağırır; `DELETE` olmayan tek işlemi olan bir segment o işlemi
++       çağırır. Bilinmeyen bir ad, yanlış bir tür ya da eksik zorunlu bir parametre
++       derlemeyi durdurur.
+
+@ 0 1 0 0b26d21d82dc67f81a298efad8230df2
++ entry .OpenApi   bir değer olarak bir OpenAPI 3.x belgesi: bilgi, sunucular, yollar, bileşenler ve güvenlik
+
+% 1 1 0 0696ffb659e10f5505f3922b4c5f93bb
+
+@ 0 6 0 17c9234bed5b95900bf81a0d869e2023
++       Belirtimin kendisi; bir API'yi çağırmak yerine inceleyen araçlar için JSON'dan ya da YAML'dan
++       `read[OpenApi]` ile türlendirilmiş parçalara çözülür: `#info`, `#servers`
++       (değişkenleriyle), `OpenApi.Operation`'ları tutan `OpenApi.PathItem`'lardan oluşan `#paths`,
++       `#components` (şemalar, parametreler, yanıtlar, istek gövdeleri ve güvenlik şemaları) ve
++       belge genelindeki `#security` gereksinimleri. `Api` makroları her çağrıyı denetlemek için aynı
++       modeli okur.
+
+% 2 1 0 1a2c12a5fcc181a90e7d1953e75a6b26
+
+% 3 1 0 1e237a40c4323e26155b709491a778c7
+
+% 4 1 0 1eed692db3ae864305aaf24ee6c3b045
+
+% 5 1 0 01acd58361e8d946068d6571320b94c4
+
+% 6 1 0 1fe3c077466c2ba514b1ad2b98832450
+
+% 0 1 0 011187671dc999341046f5d27424a486
+
+% 0 1 0 13149c062a299ae8009c8a5bfe9d33b7
+
+% 0 1 0 0db457fc9b0cd59a0d84b6618099bbc8
+
+% 0 1 0 1aa4808b6bb4031f07cca53b42d26692
+
+% 1 1 0 0f48874812f37b0e1a05a44deb3bc826
+
+@ 0 10 0 0f94d04b5dc17424153506f26deccb4f
++       Bir YAML belgesi JSON'a çevrilir (`yamlEncodableInJson`) ve tek
++       kod çözücü tarafından okunur; böylece iki biçim birbirinden sapamaz; metnin hangi biçimde olduğu
++       ilk karakterinden anlaşılır: JSON için `{`. `$ref` olarak yazılmış bir parametre, yanıt ya da istek gövdesi,
++       bir `OpenApi.Referable` konumunda bir `OpenApi.Ref` olarak tutulur ve belge verildiğinde
++       `apply()` ile istek üzerine çözümlenir; bir `JsonSchema.Ref` de aynı biçimde, her seferinde
++       bir adım çözümlenir; böylece döngüsel şemalar sonlu kalır. Bir işlemin `responses` eşlemi,
++       durum kodu metniyle (`200`, `4XX`, `default`) anahtarlanır; `response` bunu somut bir
++       durum kodu için yorumlar. Ayrıştırılamayan, 3.x dışında bir sürüm bildiren ya da
++       `path`, `query`, `header` veya `cookie` dışında bir parametre konumu kullanan bir belge
++       `OpenApi.Error` bildirir.
+
+@ 0 5 0 1b3fe0aed7d3cd0b17c99698f1cb1bd6
++       Model, yayımlanmış tanımlardan oluşan bir derlem üzerinde sınanır — OpenAPI
++       Initiative'in örnekleri, Swagger'ın Petstore'u, Redocly'nin Museum'u, Twilio, Kubernetes,
++       Discord, Box ve Stripe (1.538 şema) — ve GitHub'ın, OpenAI'ın ve
++       Cloudflare'in tanımlarını yükler. `callbacks`, `links`, `webhooks` ve başka belgelere yapılan başvurular
++       modellenmez.
+
+% 0 1 0 0955f50f0014c6b7107a87a7d8ba17f6
+
+% 0 1 0 1cc7dd3d8c19d0901c068539a1f14cf8
+
+% 0 1 0 0099cccddc5d72c4036095e2719208d4
+
+@ 0 11 0 1fc941042c6e912d1fd7da59a8cfb7a0
++   entry .decodable   `Json`'dan bir `OpenApi` okur; iç içe her parça kendi sabitlenmiş kod çözücüsüyle okunur
++       Eşlik eden nesnedeki `OpenApi is Json.Decodable` given'ı; `as[OpenApi]`'nin tüm belge
++       grafiğini her çağrı noktasında inline etmemesi için burada bir kez türetilir.
++       `Tactic[Json.Error]`, `Tactic[JsonPointer.Error]` ve `Tactic[OpenApi.Error]` gerektirir.
++   entry .aggregable   metinden, JSON ya da YAML olarak bir `OpenApi` okur ve sürümün 3.x olduğunu denetler
++       `text.read[OpenApi]` ve `url.fetch().receive[Text].read[OpenApi]` arkasındaki
++       `OpenApi is Aggregable by Text` given'ı: `{` ile başlayan metin JSON olarak,
++       diğer her şey YAML olarak ayrıştırılıp çevrilir; bir ayrıştırma, JSON, YAML ya da işaretçi hatası
++       `OpenApi.Error(Reason.Malformed)` olur ve `openapi` değeri `3.` ile başlamayan bir
++       belge `OpenApi.Error(Reason.UnsupportedVersion(version))` bildirir. Bir
++       `Tactic[OpenApi.Error]` gerektirir.
+
+% 2 1 0 031ec4d120ccc5c408a73454c2c2ab36
+
+% 3 1 0 176f55c971785df913a6d480544d2765
+
+% 4 1 0 1311ba15e3f68c9c024b3edc3cf25816
+
+% 0 1 0 093b92bb1a20e9820734fa95037e82a7
+
+% 0 1 0 0cdda8f257d2f18f1e2b23583a2fc44d
+
+% 1 1 0 02aa01556b42a97312f38696497bcd47
+
+@ 0 10 0 01748f881ac2e440119ab4c21e0ec60e
++   entry .Info   belgenin başlığı, sürümü ve açıklaması
++     entry #title   API'nin başlığı
++     entry #version   OpenAPI'nin değil, belgenin tanımladığı API'nin sürümü
++     entry #description   bir açıklama ya da `Unset`
++   entry .ServerVariable   bir sunucu URL'sinin bir `{variable}`'ı: varsayılanı, izin verilen değerleri ve bir açıklama
++     entry .decodable   JSON'dan bir sunucu değişkeni okur
++     entry #default   `OpenApi.Server#resolved`'ın yerine koyduğu değer
++     entry #enum   değişkenin alabileceği değerler ya da kısıtlanmamışsa `Unset`
++     entry #description   bir açıklama ya da `Unset`
++   entry .Server   API'nin bir sunucusu: değişkenleriyle birlikte, şablonlu olabilen bir URL
+
+% 1 1 0 09294f5c2d3b736805b42b80dc8e19c9
+
+@ 0 12 0 028489f8a270013110eb76cfea945815
++         Bir sunucu URL'si mutlak (`https://api.example.com/v1`), belgenin sunulduğu yere göre
++         göreli (`/api/v3`) ya da her `{name}` için bir
++         `OpenApi.ServerVariable` ile şablonlu (`/v{version}`) olabilir. `Api` temel URL'sini ilk
++         sunucunun `#resolved` biçiminden alır ve bu mutlak değilse çağıranın temelini gerektirir.
++     entry .decodable   JSON'dan bir sunucu okur
++     entry #url   şablonlarıyla birlikte, yazıldığı biçimiyle URL
++     entry #description   bir açıklama ya da `Unset`
++     entry #variables   URL'nin şablonlarının başvurduğu değişkenler, ada göre
++     entry #resolved   her `{variable}` yerine varsayılanının konduğu URL
++         `version` değişkeninin varsayılanı `2` olan `/v{version}`, `/v2` olur. O adda değişkeni
++         olmayan bir şablon olduğu gibi bırakılır.
++   entry .Ref   modelde çözümlenmeden bırakılan, JSON işaretçisiyle bir bileşene yapılan `$ref`
+
+% 1 1 0 16bb0625c461546119d865f3d2b34d7e
+
+@ 0 12 0 14371486110c885f0c922c08e239329b
++         `OpenApi.Ref(pointer)`, belgenin bileşenin kendisi yerine `{"$ref": "#/components/parameters/limit"}`
++         yazdığı yerde bir `Referable[value]` konumunun tuttuğu şeydir.
++         Referable üzerinde `apply()` onu kapsamdaki belgeye karşı çözümler; yalnızca belgenin
++         kendi `components`'ının içine işaret eden işaretçiler çözümlenir.
++     entry #pointer   başvurunun adlandırdığı JSON işaretçisi
++   entry .Referable   yerinde yazılmış ya da bir `$ref` ile başvurulan bir bileşen: `value | OpenApi.Ref`
++       OpenAPI'nin `$ref`'e izin verdiği her konumun türü: bir işlemin parametreleri,
++       istek gövdesi, yanıtları, bir yol öğesinin parametreleri ve bileşen eşlemleri. Bir
++       eşleme ikisini de ele almalıdır: `case OpenApi.Ref(pointer) => …` ve `case parameter:
++       OpenApi.Parameter => …`; ya da `referable()`, bir `OpenApi` verildiğinde ikisini de
++       bileşene çözümler.
++   entry .Componental   `OpenApi.Components`'ın hangi eşleminin bir bileşen türünü hangi ad altında tuttuğu
+
+% 1 1 0 0b6e7ba86eb880530c39637db6030c3f
+
+@ 0 20 0 099cec54d02035860b95054bb322a86b
++         `referable()`'ın arkasındaki tür sınıfı: `Parameter`, `Response` ve `RequestBody` için
++         bileşen eşlemini (`parameters`, `responses`, `requestBodies`) adlandırır ve bir
++         bileşeni orada arar. Üç given eşlik eden nesnededir; bu yüzden bir başvuruyu çözümlemek
++         içe aktarma gerektirmez.
++     entry .parameter   parametreler `components.parameters` içinde bulunur
++     entry .response   yanıtlar `components.responses` içinde bulunur
++     entry .requestBody   istek gövdeleri `components.requestBodies` içinde bulunur
++     entry .apply   bir eşlemin adından ve `OpenApi.Components` üzerinde bir seçiciden bir `Componental` oluşturur
++     entry #kind   bileşen eşleminin bir işaretçide göründüğü biçimiyle adı: `parameters`, `responses`, …
++     entry #lookup   bileşenler içinde o addaki bileşen ya da yoksa veya kendisi bir `Ref` ise `Unset`
++   entry .apply   bir `Referable` bileşeni ya da bir `JsonSchema`'yı kapsamdaki belgeye karşı çözümler
++       Her biri bir `given OpenApi` gerektiren ve `OpenApi.Error` bildiren iki genişletme.
++       Bir `Referable[Parameter | Response | RequestBody]` üzerinde `referable()`, yerinde yazılmışsa
++       bileşenin kendisi, aksi hâlde işaretçisinin `#/components/parameters/`, `responses/` ya da
++       `requestBodies/` altında adlandırdığı bileşendir. Bir `JsonSchema` üzerinde `schema()`,
++       bir `JsonSchema.Ref`'i `#/components/schemas/`'a karşı bir adım çözümler
++       ve diğer her şemayı değiştirmeden verir; hiçbir zaman inline etmeden her seferinde bir adım çözümlemek,
++       gezintiyi tüketicinin yönettiği döngüsel bir şema grafiğini sonlu tutar. Başka bir şeyin içine
++       işaret eden bir işaretçi `Reason.UnsupportedRef(pointer)`, belgenin sahip olmadığı bir bileşeni
++       adlandıran ise `Reason.UnresolvableRef(pointer)` bildirir.
+
+% 2 1 0 013d407f8c901b3518e617c18e3bff66
+
+% 3 1 0 15d5c2e07aa07d501502b71f6114209b
+
+% 4 1 0 06fc6baf81dfc03609df9d2d9bd09d88
+
+% 5 1 0 1fbb7f1ce2668a13181384d0760692a4
+
+% 6 1 0 048caf70026b0d8f08157f3934b55acc
+
+% 0 1 0 16e6c578e1bea3061ca8013a199e39d2
+
+% 0 1 0 0b207c7bb2020465002b7fcfa69e358e
+
+% 0 1 0 0fc5ae6b61a27d9d1b09b9d719c909c1
+
+% 0 1 0 025df99b30ab57261f957210acc06363
+
+% 1 1 0 1de7bc8270bd80241b684afdece5775e
+
+@ 0 1 0 1b2580b6c2f7e2980691235246f6bfa2
++   entry .Parameter   bir işlemin ya da yol öğesinin parametresi: adı, konumu, zorunluluğu ve şeması
+
+% 1 1 0 1ad0375470ccf379023bdcf0919b0fe1
+
+@ 0 8 0 024321ac575d42350220ac28b9efd454
++         `in`, `OpenApi.Parameter.In`'in `Path`, `Query`, `Header` ve `Cookie` değerlerinden biridir
++         ve belgenin metninden çözülür; Swagger 2'nin `body` konumu
++         `OpenApi.Error(Reason.BadParameterLocation(t"body"))` bildirir. Bir yol parametresi her zaman
++         zorunludur; belge `required`'ı atladığında bu değer `Unset`'tir. `Api` makroları bir
++         yol parametresinin argümanını `#schema` ile türlendirir (`integer` → `Int`, `int64` → `Long`,
++         `number` → `Double`, `boolean` → `Boolean`, diğerleri `Text`); bir sorgu ya da başlık
++         parametresininkini de aynı biçimde türlendirir, şema yoksa `Text` kullanılır.
++     entry .In   bir parametrenin nereye gönderildiği: yol, sorgu, bir başlık ya da bir çerez
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 12 0 1d732ed84f019372176ef7d1bf809c0f
++           `Path`, `Query`, `Header` ve `Cookie`'den oluşan bir enum; belgenin küçük harfli
++           metninden, eşlik eden nesnesindeki `.decodable` ile çözülür. `Api` istemcisi yol, sorgu
++           ve başlık parametrelerini gönderir; bir çerez parametresi modele okunur ama gönderilmez.
++       entry .decodable   metinden `path`, `query`, `header` ya da `cookie` okur; başka her şey için `OpenApi.Error` bildirir
++     entry .decodableJson   JSON'dan bir parametre okur; yol öğeleri ve işlemler paylaşsın diye sabitlenmiştir
++     entry .referable   bir parametre-ya-da-`$ref` konumunu okur: bir `$ref` anahtarı bir `OpenApi.Ref`'i işaret eder
++     entry #name   API'nin beklediği biçimiyle parametrenin adı
++     entry #in   nereye gönderildiği, bir `OpenApi.Parameter.In`
++     entry #required   sağlanmasının zorunlu olup olmadığı ya da belge bu konuda sessizse `Unset`
++     entry #description   bir açıklama ya da `Unset`
++     entry #schema   değerinin `JsonSchema`'sı ya da `Unset`
++   entry .MediaTypeObject   bir `content` girdisinin değeri: bir medya türündeki bir gövdenin şeması
+
+% 1 1 0 149f8c234f2f36c901cf6ce58d88fdc9
+
+@ 0 16 0 13391d094eaee9b20251fae284347696
++         Bir `content` eşlemi medya türü metniyle (`application/json`, `image/png`) anahtarlanır ve
++         her değer, bildirilmişse gövdenin şemasını tutan bir `MediaTypeObject`'tir.
++         Kod çözücüsü eşlik eden nesnedeki anonim bir given'dır.
++     entry #schema   gövdenin `JsonSchema`'sı ya da `Unset`
++   entry .RequestBody   bir işlemin istek gövdesi: medya türüne göre içeriği ve zorunlu olup olmadığı
++     entry .decodable   JSON'dan bir istek gövdesi okur
++     entry .referable   bir istek-gövdesi-ya-da-`$ref` konumunu okur: bir `$ref` anahtarı bir `OpenApi.Ref`'i işaret eder
++     entry #description   bir açıklama ya da `Unset`
++     entry #required   gövdenin gönderilmesinin zorunlu olup olmadığı ya da belge bu konuda sessizse `Unset`
++     entry #content   gövdenin gönderilebileceği her medya türündeki şeması
++   entry .Response   bildirilmiş bir yanıt: bir açıklama ve medya türüne göre içeriği
++     entry .decodable   JSON'dan bir yanıt okur
++     entry .referable   bir yanıt-ya-da-`$ref` konumunu okur: bir `$ref` anahtarı bir `OpenApi.Ref`'i işaret eder
++     entry #description   yanıtın açıklaması ya da `Unset`
++     entry #content   gövdenin gelebileceği her medya türündeki şeması; gövdesiz bir yanıt için boş
++   entry .Operation   bir yol üzerindeki bir HTTP yöntemi: parametreleri, istek gövdesi, yanıtları ve güvenliği
+
+% 1 1 0 1b3cf4cbe965eeed100f8e0ba8fe5d97
+
+@ 0 18 0 1ec21d74518834bd04ac33534b725589
++         `responses` eşlemi, belgenin yazdığı biçimiyle durum kodu metniyle anahtarlanır — `200`,
++         `201`, `4XX`, `default` — ve bir işlem üzerinde `response(status)`, somut bir
++         `Http.Status`'u bu anahtarlara karşı yorumlar. `Api` istemcisi başarı yanıtı olarak önce `200`'ü,
++         sonra `201`'i, sonra en küçük `2xx` anahtarını tercih eder ve diğer her anahtar için ayrı bir
++         `Api.Error` bildirir. `security`, varsa, belgenin kendi gereksinimlerini
++         geçersiz kılar; boş bir liste, işlemin kimlik bilgisi gerektirmediği anlamına gelir.
++     entry .decodableJson   JSON'dan bir işlem okur; bir yol öğesinin sekiz fiili paylaşsın diye bir kez sabitlenmiştir
++     entry #operationId   işlemin tanımlayıcısı ya da `Unset`
++     entry #summary   kısa bir özet ya da `Unset`
++     entry #description   bir açıklama ya da `Unset`
++     entry #parameters   işlemin kendi parametreleri; her biri yerinde ya da bir `OpenApi.Ref` olarak
++     entry #requestBody   yerinde ya da bir `OpenApi.Ref` olarak istek gövdesi ya da `Unset`
++     entry #responses   durum kodu metnine göre bildirilmiş yanıtlar; her biri yerinde ya da bir `OpenApi.Ref` olarak
++     entry #security   işlemin kendi güvenlik gereksinimleri ya da belgeninkileri devralmak için `Unset`
++   entry .response   somut bir durum kodu için bildirilmiş yanıt: önce tam, sonra aralık, sonra `default`
++       `OpenApi.Operation` üzerinde bir genişletme: `operation.response(Http.NotFound)`, `404` anahtarlı
++       girdi, yoksa `4XX`, yoksa `default`, yoksa `Unset`'tir; bir `Referable[Response]` olarak.
++   entry .PathItem   API'nin bir yolu: fiile göre işlemleri ve paylaştıkları parametreler
+
+% 1 1 0 1c5156510b9dd8e7110a02a4859832d6
+
+@ 0 18 0 1b692d01c62931bc10517a969a43af0a
++         Bir yol öğesi HTTP yöntemi anahtarlarını `summary`, `description` ve `parameters` ile karıştırır;
++         bu yüzden her fiil kendi `Optional[Operation]` alanıdır; `#operations` eşlemi
++         `Http.Method`'a göre yeniden kurar. Burada bildirilen parametreler yoldaki her işleme uygulanır;
++         bir işlemin aynı ad ve konumdaki kendi parametresi bunu geçersiz kılar. Kod çözücüsü
++         eşlik eden nesnedeki anonim bir given'dır.
++     entry #summary   kısa bir özet ya da `Unset`
++     entry #description   bir açıklama ya da `Unset`
++     entry #get   `GET` işlemi ya da `Unset`
++     entry #put   `PUT` işlemi ya da `Unset`
++     entry #post   `POST` işlemi ya da `Unset`
++     entry #delete   `DELETE` işlemi ya da `Unset`
++     entry #options   `OPTIONS` işlemi ya da `Unset`
++     entry #head   `HEAD` işlemi ya da `Unset`
++     entry #patch   `PATCH` işlemi ya da `Unset`
++     entry #trace   `TRACE` işlemi ya da `Unset`
++     entry #parameters   yoldaki her işlemin paylaştığı parametreler; her biri yerinde ya da bir `OpenApi.Ref` olarak
++     entry #operations   mevcut işlemler, bir `Map[Http.Method, OpenApi.Operation]` olarak
++   entry .Components   belgenin yeniden kullanılabilir parçaları: şemalar, parametreler, yanıtlar, istek gövdeleri ve güvenlik şemaları
+
+% 1 1 0 0f66ebe2bdf7492d179e9b7e25031443
+
+@ 0 11 0 06577e99a5b00d4e07bc989c0d5eb84e
++         `#/components/…` işaretçilerinin çözümlendiği yer. `schemas`, bir `JsonSchema.Ref`'in
++         `schema()` ile karşısında çözümlendiği `JsonSchema`'ları tutar; `parameters`, `responses` ve
++         `requestBodies` kendileri de başvuru olabilen ve `referable()` ile çözümlenen
++         bileşenleri tutar; `securitySchemes` bir `OpenApi.Requirement`'ın başvurduğu şemaları
++         adlandırır. Kod çözücüsü eşlik eden nesnedeki anonim bir given'dır.
++     entry #schemas   ada göre bileşen şemaları; `#/components/schemas/…`'in hedefleri
++     entry #parameters   ada göre bileşen parametreleri; her biri yerinde ya da bir `OpenApi.Ref` olarak
++     entry #responses   ada göre bileşen yanıtları; her biri yerinde ya da bir `OpenApi.Ref` olarak
++     entry #requestBodies   ada göre bileşen istek gövdeleri; her biri yerinde ya da bir `OpenApi.Ref` olarak
++     entry #securitySchemes   gereksinimlerin kullandığı adlara göre güvenlik şemaları
++   entry .SecurityScheme   bir API'nin kimlik doğrulama biçimi: API anahtarı, HTTP kimlik doğrulaması, OAuth 2, OpenID Connect ya da karşılıklı TLS
+
+% 1 1 0 1be12f7740e60119089351e217198f03
+
+@ 0 4 0 133a502cd2c2fe301e0b03c955877e0c
++         Alanlar OpenAPI 3 §4.8.27'nin tanımladıklarıdır ve yalnızca şemanın `type`'ına ait olanlar
++         bulunur: bir `apiKey` için `name` ve `in`, `http` için `scheme` ve
++         `bearerFormat`, `oauth2` için `flows`, `openIdConnect` için
++         `openIdConnectUrl`. `#kind`, `type`'ı bir `OpenApi.SecurityScheme.Kind` olarak okur.
+
+@ 0 39 0 1ce55626281d6701066c63de62f9a2ee
++         `Api` istemcisi bir şemayı, onun adını taşıyan bir `orthodoxy.Credential` given'ıyla
++         karşılar: bir API anahtarı için `("api_key" is Credential to Text)`, `in`'in adlandırdığı başlıkta, sorgu
++         parametresinde ya da çerezde gönderilir; HTTP kimlik doğrulaması için `("basicAuth" is Credential to Auth)`,
++         `authorization` başlığı olarak gönderilir; OAuth 2 ya da OpenID Connect için `("petstore_auth" is Credential
++         to Authorization)`, bir `Bearer` belirteci olarak gönderilir ve gereksinimin kapsamlarına karşı
++         denetlenir (başka yerden elde edilmiş bir belirteç için bir `Auth` da iş görür). Şema için
++         yanlış türde bir kimlik bilgisi derleme hatasıdır. Karşılıklı TLS
++         desteklenmez ve OpenID Connect keşfi yapılmaz.
++     entry .decodable   JSON'dan bir güvenlik şeması okur
++     entry .Kind   bir enum olarak şemanın türü: `ApiKey`, `Http`, `OAuth2`, `OpenIdConnect`, `MutualTls` ya da `Unknown`
++         `Unknown`, belirtimin tanımlamadığı herhangi bir `type` metnidir; `Api` istemcisi
++         böyle bir şemayı karşılayamaz.
++     entry .Flow   bir OAuth 2 akışı: uç noktaları ve verebileceği kapsamlar
++       entry .decodable   JSON'dan bir akış okur
++       entry #authorizationUrl   implicit ve authorization-code akışları için yetkilendirme uç noktası
++       entry #tokenUrl   implicit dışındaki her akış için belirteç uç noktası
++       entry #refreshUrl   yenileme uç noktası ya da `Unset`
++       entry #scopes   akışın verdiği kapsamlar, her biri açıklamasıyla
++     entry .Flows   bir şemanın sunduğu OAuth 2 akışları: implicit, password, client-credentials ve authorization-code
++       entry .decodable   JSON'dan akışları okur
++       entry #implicit   implicit akışı ya da `Unset`
++       entry #password   kaynak sahibi parola akışı ya da `Unset`
++       entry #clientCredentials   client-credentials akışı ya da `Unset`
++       entry #authorizationCode   authorization-code akışı ya da `Unset`
++     entry #type   yazıldığı biçimiyle şemanın türü: `apiKey`, `http`, `oauth2`, `openIdConnect` ya da `mutualTLS`
++     entry #description   bir açıklama ya da `Unset`
++     entry #name   bir `apiKey` için başlığın, sorgu parametresinin ya da çerezin adı
++     entry #in   bir `apiKey` için nereye gittiği: `header`, `query` ya da `cookie`
++     entry #scheme   `http` için kimlik doğrulama şeması: `basic`, `bearer`, …
++     entry #bearerFormat   bir `http` bearer şeması için belirtecin biçimine dair bir ipucu
++     entry #flows   `oauth2` için şemanın sunduğu akışlar
++     entry #openIdConnectUrl   `openIdConnect` için keşif URL'si
++     entry #kind   bir `OpenApi.SecurityScheme.Kind` olarak `type` metni; tanımsız her şey için `Unknown`
++   entry .Requirement   bir güvenlik gereksinimi: hepsinin karşılanması gereken şemalar, her biri kapsamlarıyla
++       `Map[Text, List[Text]]`: şema adından gereken kapsamlara. Bir işlemin (ya da
++       belgenin) `security`'si bir gereksinimler listesidir; bunlar herhangi biri yeterli olan *seçeneklerdir*
++       ve boş bir gereksinim kimlik bilgisi gerekmediği anlamına gelir. `Api` istemcisi,
++       her şeması için kapsamda bir `Credential` bulunan ilk seçeneği kullanır.
++   entry .Error   bir belge geçerli OpenAPI 3 olmadığında ya da bir başvuru izlenemediğinde bildirilir
+
+% 1 1 0 1cfcf1d86bdbdde9186df140ef327920
+
+@ 0 2 0 034e7af6b3c8d1e9100c965e4f9c467a
++         Hata `↯/s.135.1`: _OpenAPI belgesi geçerli değildi, çünkü `reason`_; beş
++         nedenden biriyle, `846.1` ile `846.5` arasında numaralanmış olarak:
+
+% 0 1 0 1682596b9e5a64c91ea7da6dc8713ea7
+
+@ 0 1 0 0c1c263a0de533d10a1161cb385ec376
++         column  Durum
+
+% 0 1 0 0a4e9924d22d7168034fe72e758ec50f
+
+@ 0 6 0 1f7bbbac8ea2fb1e0309d23228ab2d2c
++         column  İleti
++         column  Not
++         row  `Malformed`  1  _OpenAPI belgesi ayrıştırılamadı_  metin JSON ya da YAML değildi veya modele uymadı
++         row  `UnsupportedVersion(version)`  2  _OpenAPI sürümü `version` desteklenmiyor; yalnızca 3.x desteklenir_  örneğin bir Swagger 2 belgesi
++         row  `UnresolvableRef(pointer)`  3  _`pointer` başvurusu çözümlenemedi_  belgede bulunmayan bir bileşene `$ref`
++         row  `UnsupportedRef(pointer)`  4  _`pointer` başvurusu desteklenmiyor; yalnızca #/components/schemas başvuruları çalışır_  belgenin bileşenleri dışına, örneğin `#/paths` içine ya da başka bir dosyaya bir `$ref`
+
+% 0 1 0 00c24ec212d4a56e08d0d58719ce0750
+
+% 1 1 0 1df7c4db5113b89915e35fd2f8f8e293
+
+@ 0 12 0 11e875e69b96b7170dc0eff775e4cb18
++         `read[OpenApi]` ilk ikisini ve sonuncuyu bildirir; `referable()` ve `schema()`
++         başvuruyla ilgili olanları bildirir. `Api(…)` noktasında bunların her biri derleme hatasıdır.
++     entry .Reason   belgenin neden reddedildiği: `Malformed`, `UnsupportedVersion`, `UnresolvableRef`, `UnsupportedRef` ya da `BadParameterLocation`
++         Her durumu kendi hatasını numaralayan ve eşlik eden nesnesindeki anonim `Communicable`
++         given'ı tarafından oluşturulan bir enum.
++     entry #reason   `OpenApi.Error.Reason`
++   entry #openapi   belgenin bildirdiği OpenAPI sürümü, `3.0.3` ya da `3.1.0`
++   entry #info   belgenin `OpenApi.Info`'su: başlık, sürüm ve açıklama
++   entry #servers   belgedeki sırayla sunucular; `Api` ilkini kullanır
++   entry #paths   yol şablonuna göre yol öğeleri, `/pets/{petId}`
++   entry #components   yeniden kullanılabilir bileşenler ya da belge hiç bildirmiyorsa `Unset`
++   entry #security   belge genelindeki güvenlik gereksinimleri; bir işlemin kendi gereksinimleri bunları geçersiz kılar
+
+@ 0 1 0 0feaf46f48be49dc0eea0f71ffeeaacf
++ entry .Conformant   bir `Http.Response`'un, medya türünün yorumlandığı taşıyıcı aracılığıyla bir değer olarak nasıl okunduğu
+
+% 1 1 0 0d07619860a3b3750112fd57a60b1d4e
+
+@ 0 13 0 1438ee40b144bff9113ebef3ca919260
++       `(T is Conformant) over Carrier`, gövdesi bir `Carrier` olan bir `Http.Response`'u
++       — yanıtın medya türünün yorumlandığı tür; `application/json` için `Json`, `Xml`,
++       `Text`, bir `Raster in Png` — bir `T` olarak okur. Yalnızca okur: `#read` çalışmadan önce `Api.Response#call`
++       durum kodunu ve `T`'yi şemaya karşı denetlemiştir. Given'lar
++       sonuç hiçbir zaman belirsiz olmayacak biçimde önceliğe göre katmanlanır: önce ham `Http.Response` ve `Unit`
++       (`.response`, `.unit`, her taşıyıcı için); sonra baytlardan okunan taşıyıcının kendisi
++       (`.carrier`); sonra `Xml` gibi `Aggregable by Text` olan taşıyıcılar için metinden okunan
++       taşıyıcı (`Conformant2#carrierText`); sonra taşıyıcıda `Decodable in` olan her değer,
++       baytlarla (`Conformant2#decodable`) ve metinle (`Conformant3#decodableText`).
++       Sıralama, hem `Aggregable by Data` hem de `by Text` olan bir taşıyıcının (`Text`'in olduğu
++       gibi) belirsiz olmasını ve bir taşıyıcının kendi özdeşlik `Decodable`'ı üzerinden
++       çözülmesini engeller. Eşlik eden nesne bu daha düşük öncelikli given'ları, genişlettiği `Conformant2` ve
++       `Conformant3`'ten devralır.
+
+% 2 1 0 106785101361ca9f0eb867d5d418b7ef
+
+% 3 1 0 158496939687cd4e0833e0cb03d72823
+
+% 4 1 0 1d6008d75a8fea31096b7a9958b5c61c
+
+% 5 1 0 186dfe5f57bd60830078331fc7d46544
+
+% 0 1 0 0c0218cda5b1b1850bbb411d7f7460a2
+
+% 0 1 0 152a2833f798356c1aebd16c36204c17
+
+% 0 1 0 1f1b7a04c57a8be31f537d543a5fe73e
+
+% 0 1 0 146572b66e8cea1b05f6fb0d38e61347
+
+% 0 1 0 1a0f5b67fa326dfa1b963d8c8fbd2c1a
+
+% 1 1 0 0d979adcfcc39f0e0ca3dd797d6c0dbc
+
+@ 0 5 0 1833c9f52f28159715a50f03e0fff4c1
++       `call[T]()`, `Conformant`'ı çağrının yazıldığı yerde, `T` somutken celbettiği için,
++       bir `List[Pet]` kendi `Decodable in Json`'ını diğer her kod çözme gibi çözümler ve
++       istenen given'lar yalnızca taşıyıcının kendi `Aggregable`'ı ile `T`'nin `Decodable`'ıdır; metin
++       yolları ayrıca baytlar için bir `Charset`, her yol da kesik bir gövde için bir `Tactic[Truncation.Error]`
++       gerektirir.
+
+% 1 1 0 19346da35c5486e11683bdd64d8e6629
+
+% 1 1 0 17ae992c3b733d8f0a79225f5a867ae8
+
+% 0 1 0 0513750615724a521c1bb2f74e2d8412
+
+@ 0 3 0 0baeeacd691189d80d2197ca16f82467
++   entry .response   her taşıyıcı için ham `Http.Response`: hiçbir şey okumayan kaçış yolu
++   entry .unit   her taşıyıcı için `Unit`: gövde atılır; bir `204` için ya da bir `DELETE` üzerinde yalın bir `call()` için olduğu gibi
++   entry .carrier   gövdenin baytlarından `Aggregable by Data`'sı aracılığıyla okunan taşıyıcının kendisi
+
+% 0 1 0 0832480e820dcd891dcc19ec95e32a7e
+
+@ 0 1 0 121ed97ccf928f6a0463c51364494432
++       gövde belleğe alınır ve taşıyıcının kendi okuyucusuyla toplanır. Şunu gerektirir:
+
+% 1 1 0 0e6fcd3ba036d251080351855b48a19d
+
+@ 0 1 0 1f2a1ac59d1b5e6d16bc8f34b2d578eb
++   entry #read   yanıtı `Self` olarak okur
+
+@ 0 1 0 123404ffa1a0a44f0ff1454fb0474ae1
++ entry .Conformant2   `Conformant` given'larının orta önceliği: metinden okunan bir taşıyıcı ve bayttan okunan bir taşıyıcıdan çözülen bir değer
+
+% 1 1 0 07537572f022627a19c3917f21bb4dbf
+
+% 2 1 0 1edc52259666290e00057fd5530e5b2e
+
+@ 0 9 0 198ab72cc3de0b8b01df7ea9079221a0
++       `Conformant` eşlik eden nesnesinin bir üst türü; yalnızca given'larını
++       `Conformant.response`, `.unit` ve `.carrier`'ın altında sıralamak için vardır; üyeleri eşlik eden
++       nesne aracılığıyla bulunur ve içe aktarma gerektirmez.
++   entry #decodable   `Aggregable by Data` olan bir taşıyıcıdan, `Decodable in Carrier` olan her `T`
++       `call[Pet]()` bir JSON yanıtını bu yolla okur: baytlar `Json` olarak toplanır, ardından
++       `Pet` olarak çözülür. Bir `Tactic[Truncation.Error]` gerektirir.
++   entry #carrierText   gövdeden `Aggregable by Text`'i aracılığıyla metin olarak okunan taşıyıcının kendisi
++       Okuyucusu metin alan `Xml` gibi taşıyıcılar için: baytlar ayrıştırıcı onları görmeden önce
++       kapsamdaki `Charset` ile çözülür. Bir `Charset` ve şunu gerektirir:
+
+% 1 1 0 0d88bb0b6531f5830425805355f3e369
+
+@ 0 1 0 0d2987bd1ce675250bff7b5badd9dc8f
++ entry .Conformant3   `Conformant` given'larının en düşük önceliği: metinden okunan bir taşıyıcıdan çözülen bir değer
+
+% 1 1 0 0d197bc7288a68b00f221c3552e35cd3
+
+% 2 1 0 121c54c2d95ef6310c5903625064fd12
+
+@ 0 6 0 02e9cd46d18cc78f00dad1d7ca12edc3
++       `Conformant` eşlik eden nesnesinin öncelik zincirinin kökü; tek given'ı eşlik eden nesne
++       aracılığıyla bulunur ve içe aktarma gerektirmez.
++   entry #decodableText   `Aggregable by Text` olan bir taşıyıcıdan, `Decodable in Carrier` olan her `T`
++       `call[Note]()` bir XML yanıtını bu yolla okur: baytlar kapsamdaki `Charset` ile çözülür,
++       `Xml` olarak toplanır, ardından `Note` olarak çözülür. Bir `Charset` ve bir
++       `Tactic[Truncation.Error]` gerektirir.
+
+@ 0 1 0 041836b7bca37ad0172c0270def12183
++ entry .Executor   taşıma dikiş yeri: bir `Api.Request`'i ham bir `Http.Response`'a dönüştürür
+
+% 1 1 0 0f48eb842c57cf7c05f6a517da0dca9a
+
+@ 0 7 0 1e960c093177acf306dc1c4d06890872
++       Bir `Api.Request`'i ağ olmadan yanıtlayan bir gerçekleştirim için, örneğin bir testin kayıt yapan
++       arka ucu için, tek metodu `#execute` olan bir trait. Adı superlunary'nin `Executor`'ıyla
++       çakışacağı için `soundness` şemsiye modülüne
++       dışa aktarılmaz; `apoplexy.Executor` olarak erişilir. İstemcinin kendisi
++       `Api.send` ve kapsamdaki `Http.Client` aracılığıyla gönderir; bu yüzden bir isteği yakalamanın olağan yolu
++       bir `Http.Backend` given'ını değiştirmektir.
++   entry #execute   bir isteğe verilen yanıt
+
+@ 0 8 0 1b2842f975b6567f14c5d3c12026802f
++ entry .yamlEncodableInJson   JSON olarak bir YAML belgesi, `yaml.in[Json]` gibi
++     Üst düzey given `Yaml is Encodable in Json`; YAML olarak yazılmış bir OpenAPI belgesinin
++     modelin tek kod çözücüsüne giderken geçtiği çeviri. İki ağaç da
++     düğüm düğüm dolaşılır; YAML'ın sayı ya da boolean olarak yazdığı bir eşlem anahtarı (`200:`), JSON'un
++     gerektirdiği dizeye dönüşür. Paketin üst düzeyinde, kütüphane adıyla nitelenmiş bir adla bulunur,
++     çünkü ne `jacinta` ne de `ypsiloid` diğerine bağımlıdır; bu yüzden ne `Yaml` ne de
++     `Json` onu sabitleyebilir; `soundness` şemsiye modülüne dışa aktarılmaz, bu yüzden
++     `import apoplexy.yamlEncodableInJson` ile içe aktarılır.
+
+% 2 1 0 14ea6737f474c2b115c595aa678354cc
+
+% 3 1 0 0bfb00676c7404171810141b18f86956
+
+% 4 1 0 056269b7668cb6df16f8eaf219e1d595
+
+% 0 1 0 1f58f2001601d2ff1433745f3bada8b5
+
+% 0 1 0 1dfc155e0824c96c006ded0f7fa8dc6f
+
+% 0 1 0 09e7b0122c1b94d20ecdbba5a0f76243
+
+% 0 1 0 009fff120ccf112e0018ec00f6f9d543
+
+% 0 1 0 16c6dc36a08108881934264001614a83
+
+% 0 1 0 120c70449f5bfb34100cdc65e7d2e52f
+
+% 0 1 0 09518f93c7c9d3d118441ee4119eef5c
+
+% 1 1 0 076603ffd025469118bd637711342108
+
+@ 0 6 0 0b637fee940a50bc09474ee9557ab968
++ entry .unsafeHttpUrl   `Api` makrosunun zaten URL olarak doğruladığı metni ayrıştırır; `Unsafe` ile korunur
++     `unsafeHttpUrl(text)(using Unsafe)`, `Url.Error`'ı giderilmiş `text.as[HttpUrl]`'dir:
++     `Api(resource)`'un ürettiği kod, makronun açılım sırasında zaten ayrıştırdığı sunucu URL'si üzerinde
++     onu çağırır; quote'a eklenmiş bir `unsafely` ile değil, makronun sağladığı bir `Unsafe` ile korunur, çünkü
++     onun bağlam fonksiyonunu bir quote yakalama denetimi altında eşleyemez. Doğrudan kullanım için değildir:
++     denetlenmemiş bir URL'yi `text.as[HttpUrl]` ile ayrıştırın ve hatayı işleyin.
+
+@ 0 1 0 0c805f15fd2afed612644bc4cc25638a
++ entry .Apoplexy   `Api`'nin, gezinmesinin ve `Api.Response` çağrılarının arkasındaki makro gerçekleştirimleri
+
+% 1 1 0 015b673a4dd01f44045cb2d0f3b347e8
+
+% 2 1 0 0024780503ba8b5f05f2dc91ba88b98d
+
+@ 0 24 0 1cf02df1fbc4b8481013d448a8d20024
++       Doğrudan kullanım için değildir: nesne, makroların sabit bir yuvası olsun diye vardır. Yüklediği her
++       belirtimi, kaynak ve içeriğe göre anahtarlanmış olarak, derleme süresince
++       önbellekte tutar.
++   entry .root   `Api(resource)`'un arkasındaki makro: belgeyi yükler ve kökü türlendirir
++   entry .rootAt   `Api(resource, base)`'in arkasındaki makro: `.root` gibi, çağıranın temel URL'siyle
++   entry .select   `Api#selectDynamic`'in arkasındaki makro: bir segment ya da argümansız bir fiil
++   entry .applied   `Api#applyDynamic`'in arkasındaki makro: bir yol parametresi, bir gövde ya da fiilsiz bir çağrı
++   entry .appliedNamed   `Api#applyDynamicNamed`'in arkasındaki makro: sorgu ve başlık parametreleri, bir gövdeyle birlikte
++   entry .ensure   `Api.Response#ensure`'ün inline giriş noktası
++   entry .ensureMacro   başarı aralığı dışındaki bir durum kodu için bildirilmiş hatayı ya da `Api.Violation` bildirir
++       Yanıtın `Failure`'ının her üyesi için ve `Api.Violation` için birer `Tactic`'i
++       çağrının yazıldığı yerde celbeder; önce tam durum koduna, sonra bildirilmiş
++       aralıklara, sonra `default`'a göre dağıtır ve her yükü belirtimin bildirdiği biçimde
++       yorumlar.
++   entry .record   `Api.Response#record`'un inline giriş noktası; gövde zaten JSON olarak okunmuş olarak
++   entry .tuple   `Api.Response#tuple`'ın inline giriş noktası; gövde zaten JSON olarak okunmuş olarak
++   entry .recordMacro   yanıtın JSON'undan `Api.Records` üzerinde şemayla türlendirilmiş kaydı oluşturur
++   entry .tupleMacro   yanıtın JSON'undan `Api.Records` üzerinde şemayla türlendirilmiş adlandırılmış demeti oluşturur
++   entry .check   `call[T]()`'nin `T`'sini yanıt şemasına karşı denetleyen inline giriş noktası
++   entry .conform   `T` yanıt şemasına uymadıkça derlemeyi durdurur
++       `Json` ve `Http.Response` denetimsiz geçer; bir case class alan alan bir nesne şemasının
++       özelliklerine, bir `List[T]` bir dizinin öğelerine ve bir ilkel tür kendi türüne karşı
++       eşlenir; `int64` için `Int`, `number` için ise tamsayı türleri de
++       kabul edilir.

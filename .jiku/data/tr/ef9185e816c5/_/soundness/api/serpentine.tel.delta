@@ -1,0 +1,191 @@
+jiku 2 language
+
+@ 0 5 0 1ee7f595bf8faef81676a8d7584a7735
++     `/` ile oluşturulan bir yol, `on` onu bağlayıp her adı denetleyene dek platformdan bağımsızdır;
++     zaten bir düzlemi olan bir değer üzerine kurulan bir yol (`Drive('C') / "Windows"`) o düzlemde kalır ve
++     eklenen her ad eklendiği anda denetlenir. Adlar değişmez değer olduğunda denetim ve `+`,
++     `toward` ve `conjunction` aritmetiği kod derlenirken gerçekleşir; adlar
++     çalışma zamanı metniyse kapsamda bir `Tactic[Path.Error]` bulunmalıdır.
+
+@ 0 7 0 09e7569883f3661109a539c0f0e60853
++       `Topic` değeri bilinen bir `Path of …`, adlarını denetleyerek bir düzlemdeki aynı yola örtük olarak
++       dönüşür (`.convert`); böylece bir `Path on
++       Linux` beklenen yere değişmez bir yol geçirilebilir. Metin yalnızca düzlem adlandırıldığında (`as[Path on
++       Linux]`) bir yola çözülür, çünkü ayırıcıyı ve kuralları düzlem belirler; kök, düzlemin
++       `Eradicable` örneğiyle okunur; bu örnek `InvalidRoot` nedenli `Path.Error` bildirir,
++       kapsamdaki `Tactic[Path.Error]` aracılığıyla. Sondaki bir ayırıcı yok sayılır. Her ad,
++       `/` nasıl denetliyorsa öyle, düzlemin kurallarına göre denetlenir.
+
+% 0 1 0 074111dad224241e1a33719958f6fba5
+
+@ 0 4 0 1601c1dcc41da618173f5338122d16ed
++       Bir tuzak: türü çağrı noktasında inceltilen bir ad — `dir / t"$name.txt"` ya da bir lambda
++       parametresinden kurulan bir yol — bir `Topic` verir; yalın `Path on
++       Linux` için tanımlı bazı given'lar bununla eşleşmez. Yolu `Path on Linux` olarak belirtilmiş bir `val`'a bağlayın ya da
++       kararlı bir değerden oluşturduktan hemen sonra `on[Linux]` çağırın.
+
+@ 0 40 0 0f6882833da21021115ede2192a9f5c9
++   entry .unplatformed   konusu ve kökü bilinen ama düzlemi olmayan, denetlenmemiş bir yol
++       `Path.unplatformed[root, topic](root, descent*)`: çocuk üst yolun düzleminde
++       kabul edilebilir olmadığında `/` işlecinin oluşturduğu şey; sonuç, `on` bir düzlem bağlayana dek `Plane` içermez.
++   entry .decodable   düzlemin ayırıcısı ve köküyle metinden bir `Path on filesystem` okur
++       Düzlemin `Filesystem` örneğini ve kök türü için bir `Radical` ile bir `Eradicable` gerektirir.
++       Kök `Eradicable` ile okunur, geri kalanı ayırıcıdan bölünür, sondaki boş
++       adı atılır ve her adın kaçışları çözülür. Ardından her ad, düzlemin `Text` için
++       `Admissible` örneğiyle denetlenir; böylece düzlemin yasakladığı, `..` ya da iki ayırıcı
++       arasındaki boş ad gibi bir ad, `/` onu nasıl reddediyorsa öyle reddedilir; örnek
++       `Eradicable` ve `Admissible` örneklerini, onlarla birlikte de aldıkları taktikleri saklar;
++       böylece kökü hatalı biçimlenemeyen ve her adı kabul eden bir düzlem (web), hiçbir
++       taktik gerektirmeyen bir çözücü verir.
++   entry .decodable2   kök türünü koruyarak metinden bir `Path on filesystem under root` okur
++       `.decodable` gibidir; `/:` ile bir örüntü eşlemenin gerektirdiği `Path on Linux
++       under %.type` gibi kökü de adlandıran bir hedef tür içindir.
++   entry .instantiable   herhangi bir yol türü alan API'ler için metinden bir `Path on filesystem` oluşturur
++       `Instantiable across Paths from Text` given değeri: çağıranın seçtiği türde yollar döndüren
++       bir kütüphane (`entry[Path on Linux]()`) bunları bununla çözer; gereksinimleri
++       `.decodable` ile aynıdır.
++   entry .trustedInstantiable   geçerli olduğu zaten bilinen yol metninden bir `Path on filesystem` oluşturur
++       `Instantiable across Paths from Paths.Trusted` given değeri: dosya sisteminin kendisinden gelen
++       yol verisi bozuk olamaz; bu nedenle kod çözme kendi `unsafely` bloğu altında çalışır ve
++       çağıranın bir `Tactic[Path.Error]` değerine ihtiyacı olmaz. Düzlemin `Filesystem` örneğini, kökünün
++       `Radical` örneğini ve taktik alan bir `Eradicable` gerektirir.
++   entry .encodable   bir yolu düzleminin gösteriminde metin olarak çizer: kök, ardından ayırıcısıyla birleştirilmiş adlar
++       Düzlemin `Filesystem` örneğini gerektirir; her adın kaçışı `Filesystem#escape` ile yapılır. Bir Windows
++       yolu `Drive('D') / "Globe"`, `D:\Globe` olarak kodlanır.
++   entry .showable   `Filesystem` örneği olan bir düzlemdeki herhangi bir yolu kodlanmış metni olarak gösterir
++   entry .communicable   bir yolu kodlanmış metni olan bir ileti olarak çizer
++   entry .inspectable   düzlemli ya da düzlemsiz herhangi bir yolun hata ayıklama gösterimi: `/verona/capulet`
++       `Filesystem` gerektirmediğinden her zaman kullanılabilir: kök, zaten düzlemin gösterimini
++       taşıyan saklanmış hâliyle gösterilir ve adlar kaçışsız olarak `/` ile birleştirilir.
++       `(% / "verona" / "capulet").inspect` değeri `t"/verona/capulet"` olur.
++   entry .nominable   şeyleri adlandıran API'ler için bir yolun adı: yaprağı, yoksa kök metni
++   entry .generic   `Filesystem` örneği olan bir düzlemdeki herhangi bir yolu `Abstractable across Paths to Text` olarak sunar
++       Bir serpentine yolunun herhangi türde bir yol alan herhangi bir API'ye (örneğin
++       `Classpath.Directory(path)`) geçirilebilmesini sağlayan budur: yol kodlanmış metnine soyutlanır.
++   entry .convert   adları bilinen bir yolun bir düzlemdeki aynı yola örtük dönüşümü
++       `#on` aracılığıyla `Conversion[Path of topic under root, Path of topic on filesystem under root]`;
++       böylece adlar kod derlenirken hedef düzleme karşı denetlenir:
+
+@ 0 13 0 0a4d2495e4f0a50719b68e22501f48be
++   entry .quotient   bir yol için `/:` çıkarıcısı: kökü, ardından geri kalanı bir ad ya da bir `Relative` olarak
++       Adı olmayan bir yol eşleşmez. Tek adlı bir yol `root /: name` olarak eşleşir;
++       daha fazla adlı bir yol ise `root /: relative` olarak; burada `Relative` yine `/:` ile eşleşir,
++       her seferinde en üstteki adı soyarak. Kök, düzlemin `Eradicable` örneğiyle çözülür. Yolun
++       `Limit` değeri bilindiğinde (`Path on Linux under %.type`) kök bu türe sahiptir ve hatalı
++       biçimlenebilen bir kök bir `Tactic[Path.Error]` gerektirir; türü yalnızca düzlemini adlandıran
++       bir yol (`Path on Linux`) ise kökün türünü düzlemden alan ve taktik gerektirmeyen `.quotient2`
++       üzerinden eşleşir.
++   entry .conjunction   iki yolun en derin ortak atası; mümkün olduğunda kod derlenirken hesaplanır
++       Herhangi bir `Path` üzerinde bir genişletme. Her iki yolun adları biliniyor ve kökleri ortaksa,
++       sonucun adları türündedir: `(% / "home" / "work" / "data").conjunction(% / "home"
++       / "more")` bir `Path of Mono["home"]` değeridir. Aksi hâlde çalışma zamanında hesaplanır. Kökleri
++       farklı iki yol için sonuç `Optional` olur.
+
+@ 0 4 0 012abb066c6812390b7074a2bf0f6b27
++         Metin bir yol olarak çözüldüğünde bir düzlemin `Eradicable` örneği bildirir;
++         `Path#resolve` de bildirir. Bir düzlemin kurallarını çiğneyen bir ad, ister bir yola eklensin
++         ister bir yolun parçası olarak okunsun, aynı hatayı doğurur; nedeni `InvalidName`, yolu ise
++         addır.
+
+@ 0 14 0 0cc9dd5d09c7dc09112d8194dc587262
++   entry #name  yolun yaprak adı ya da adı yoksa kök metni
++   entry #nil   yolun adı olup olmadığı: yalnızca kök
++   entry #knownElementTypes   bazı adları çalışma zamanı değerleri olsa bile `Topic` değerinin bilinen bir demet olup olmadığı
++   entry #knownElements   `Topic` içindeki her adın derleyicinin bildiği bir değişmez değer olup olmadığı
++       `(% / "verona" / "capulet").knownElements` değeri `true` olur; adı bir değişkenden gelen ya da
++       `Path on Linux` olarak belirtilmiş bir yol için `false` olur.
++   entry #depth   yolun kaç adı olduğu; bilindiğinde `Topic` değerinden hesaplanır
++   entry #on   her adı kurallarına karşı denetleyerek bir düzleme bağlanmış bu yol
++       `path.on[Linux]` her adı `Admissible on Linux` örneğiyle denetler — bir değişmez değer için derleme
++       zamanında, çalışma zamanı metni için ise bir `Tactic[Path.Error]` aracılığıyla — ve kökü de
++       denetler: türünün düzlemde `Submissible` olup olmadığını, düzlemin `Eradicable` örneğiyle çözülüp çözülmediğini
++       ya da düzlemin tek bir kökü olup olmadığını. Zaten düzlemde olan bir yol
++       olduğu gibi döndürülür. Başka bir düzlemin kökü bir derleme hatasıdır; bu nedenle `(Drive('C') /
++       "verona").on[Linux]` derlenmez ve Linux üzerindeki bir yol serbestçe `MacOs` düzlemine dönüşür.
+
+@ 0 6 0 007608d85b29ea5502ee46fa693929b4
++   entry #/   bu yolun bir çocuğu: bir ad daha; yolun bir düzlemi varsa ona karşı denetlenir
++       Çocuk bir değişmez dize, `Text`, bir `Name` ya da `Navigable` örneği olan herhangi bir değer
++       (bir `Uuid`, bir JSON işaretçisinde bir `Ordinal`) olabilir. Çocuk yolun düzleminde `Admissible` ise
++       sonuç düzlemde kalır ve ad denetlenir —
++       literalde derleme zamanında, çalışma zamanı metninde bir `Tactic[Path.Error]` ile. Aksi hâlde sonuç
++       platformdan bağımsızdır ve çocuğun tekil türü `Topic` değerine eklenir.
+
+@ 0 14 0 19cb7ba2d595acf816bdaed57c0839a3
++   entry #peer   bu yolun bir kardeşi: yaprağı başka bir adla değiştirilmiş
++       `% / "verona" / "capulet"` üzerinde `path.peer("montague")`, `% / "verona" / "montague"` olur.
++       Ad, yolun düzleminde `Admissible` olmalıdır. `Topic` değerini okur; bu nedenle
++       `Topic` değeri soyut olan bir yolda bozulur; orada kardeşi `#parent` üzerinden oluşturun.
++   entry #parent   bir düzey yukarıdaki yol ya da bir kök için `Unset`
++       Bilindiğinde türü `Topic` değerinden belirlenir; böylece bir `Path of ("capulet", "verona")` değerinin üst yolu
++       bir `Path of Mono["verona"]` olur ve bir kökün üst yolu statik olarak `Unset` olur.
++   entry #ancestors   bu yolun en yakından başlayarak köke dek her atası
++   entry #+   göreli bir yol uygulanmış bu yol: önce çıkışı kadar yukarı çıkılır, sonra adları boyunca inilir
++       `(% / "home" / "work" / "data") + (? / ^ / "more")`, `% / "home" / "work" / "more"` olur;
++       sonucun `Topic` değeri ikisinden hesaplanır. Bu yolun derinliğinden daha yukarı çıkan
++       göreli bir yol, ikisi de türlerinden biliniyorsa kod derlenirken bir hatadır ve hiçbir
++       taktik gerekmez; bilinmiyorsa `Path.Error` hatasını, nedeni
++       `RootParent` olarak, o durumda kapsamda bulunması gereken `Tactic[Path.Error]` aracılığıyla bildirir.
+
+@ 0 43 0 1e7d62af47900c7414b789fc94bcf06a
++   entry .^   `?` ya da başka bir adımdan sonra yazılan bir adım yukarı: `? / ^ / ^`
++       Pakete `^` olarak dışa aktarılır. Kendine ait bir değer taşımaz: `Ascent#/` onu alır ve
++       çıkışa bir ekler.
++   entry .?   geçerli konum, göreli yolların oluşturulduğu boş `Relative`
++       Pakete `?` olarak dışa aktarılır. Sıfır değerli bir `Ascent`; bu nedenle `?` düzlemin öz adı
++       `.` olarak kodlanır ve `? / ^` bir düzey yukarı çıkar.
++   entry .apply   çıkışından ve yapraktan başlayan adlarından, düzlemi ve türleri seçilmiş göreli bir yol
++       `Relative(1, List(t"verona"))` case class oluşturucusudur ve `? / ^ / "verona"` ile eşittir.
++       Aşırı yükleme `Relative[filesystem, topic, limit](ascent, descent*)` üç tür
++       üyesini hiçbir şeyi denetlemeden belirler.
++   entry .decodable   düzlemin öz, üst dizin ve ayırıcı adlarıyla metinden bir `Relative on filesystem` okur
++       Öz ada eşit metin `?` olur; aksi hâlde ayırıcıdan bölünür, sondaki boş ad ve
++       baştaki öz ad atılır, baştaki üst dizin adları
++       çıkış sayılır, geri kalanı da iniş olarak alınır. İnişin her adı düzlemin
++       `Admissible` örneğiyle (`Text` için) denetlenir; böylece ilk addan sonra gelen bir üst ad reddedilir.
++   entry .encodable   göreli bir yolu düzleminin gösteriminde çizer: Linux'ta `../verona`, Windows'ta `..\verona`
++       Kendine göreli yol öz addır (`.`); çıkışı olan ve adı olmayan bir yol ise
++       tekrarlanan üst dizin adıdır (`../..`).
++   entry .showable   `Filesystem` örneği olan bir düzlemdeki göreli bir yolu kodlanmış metni olarak gösterir
++   entry .inspectable   herhangi bir göreli yolun POSIX gösteriminde hata ayıklama gösterimi: `../../verona` ya da `.`
++       Düzlemli ya da düzlemsiz her zaman kullanılabilir: her yukarı adım `..` olur, adlar
++       `/` ile birleştirilir ve kendine göreli yol `.` olur.
++   entry .conversion   adları bilinen göreli bir yolun bir düzlemdeki aynı yola örtük dönüşümü
++       `#on` aracılığıyla; böylece adlar hedef düzleme karşı denetlenir.
++   entry .quotient   göreli bir yol için `/:` çıkarıcısı: tepedeki adı, ardından geri kalanı
++       İki adlı göreli bir yol `name /: name` olarak, daha fazla adlı olanı `name /:
++       relative` olarak eşleşir; böylece `/:` ile eşlenen bir yol ad ad ayrıştırılabilir. İkiden
++       az adı olan göreli bir yol eşleşmez.
++   entry #ascent   yolun inmeden önce kaç adım yukarı çıktığı
++   entry #descent   yolun adları, yapraktan başlayarak
++   entry #Topic   derleyici bildiğinde, en içteki başta olmak üzere yolun adlarından oluşan demet
++   entry #Limit   bilindiğinde değişmez bir tür olarak yolun çıkışı
++   entry #delta   yolun derinlikteki değişimi: adlarının sayısı eksi çıkışı
++   entry #name   yaprak adı ya da yolun adı yoksa `Unset`
++   entry #self   bunun çıkışı ve adı olmayan kendine göreli yol olup olmadığı
++   entry #rename   yaprağı eski adının `prior` olarak okunan bir fonksiyonuyla yeniden adlandırılmış bu yol
++   entry #on   her adı kurallarına karşı denetleyerek bir düzleme bağlanmış bu göreli yol
++       Zaten hedefte `Compliant` olan bir düzlemdeki göreli bir yol (tar arşivi içindeki bir Linux
++       yolu) denetimsiz dönüşür; aksi hâlde her ad, hedef düzlemdeki
++       `Admissible` örneğiyle denetlenir.
++   entry #unqualified   düzlemi unutulmuş bu göreli yol
++   entry #parent   bir düzey yukarıdaki yol: yaprağı atılmış ya da adı yoksa bir adım daha yukarı çıkılmış
++   entry #/   bu göreli yolun bir çocuğu: bir ad daha; bir düzlemi varsa ona karşı denetlenir
+
+@ 0 5 0 1a0e3fb0cdc22aae0744a436310ec52f
++       `value is Admissible on plane`, `plane` üzerindeki bir yolda ad olmak üzere olan metni,
++       `Path#/`, `Path#peer` ve `on` onu eklerken denetler. Değişmez bir dize derleme zamanında
++       düzlemin `Nominative` kurallarına karşı denetlenir (`.admissible`); bu nedenle Linux'ta `% / "fo/o"`
++       derlenmez; çalışma zamanı `Text` değeri eklendiğinde denetlenir ve `Path.Error` hatasını
++       kapsamdaki `Tactic[Path.Error]` aracılığıyla bildirir (`.text`); zaten düzlemin bir `Name` değeriyse denetlenmez.
+
+% 0 1 0 0198b387a1201e38018a3b036cfa24a5
+
+@ 0 7 0 1c7891465d02e90a079ee5d19b4d973f
++   entry .unchecked   her değeri kabul eden, geçersiz olamayan bir ad türü için bir örnek
++   entry .apply   metin geçerli bir ad değilse hata bildiren bir denetleme fonksiyonundan bir örnek
++   entry .text   çalışma zamanı `Text` değerini düzlemin kurallarına göre bir `Tactic[Path.Error]` aracılığıyla denetler
++       Düzlemin bir `Name` değeri ne denetim ne de taktik gerektirir; diğer her metin
++       `Name` olarak, bir yola eklendiğinde denetlenir; bir kuralı çiğnerse `Path.Error` hatasını bildirir.
++   entry .admissible   değişmez bir dizeyi kod derlenirken düzlemin `Nominative` kurallarına karşı denetler
++   entry #check   bir adın metnini denetler; kabul edilebilir değilse hata bildirir

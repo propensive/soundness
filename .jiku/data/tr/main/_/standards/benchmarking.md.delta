@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 12b8ce3d3f765bac00ba36e1ea7464b5
++ Bu belge, Soundness kütüphanelerinde kıyaslamaların nasıl yazıldığını ve düzenlendiğini
++ tanımlar. Kıyaslamalar [Probably](https://github.com/propensive/probably/) üzerine,
++ aşamalı derleme zamanı işleri içinse [Sedentary](https://github.com/propensive/sedentary/) üzerine kurulur.
++ `testing.md` belgesini tamamlar. Örnekler `lib/*/src/bench/*.scala` dosyalarından alınmıştır.

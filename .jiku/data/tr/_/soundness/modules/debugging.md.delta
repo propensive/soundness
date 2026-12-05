@@ -1,0 +1,321 @@
+jiku 2 language
+
+% 0 1 0 157898be62f31c91079f6ba6eafb1764
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Hakkında
+
+@ 0 6 0 1790a3af1399be6a19f8ff7bc4c693d4
++ Bir JVM, başka bir JVM'den
++ [Java Debug Wire Protocol](https://docs.oracle.com/en/java/javase/21/docs/specs/jdwp/jdwp-spec.html)
++ üzerinden hata ayıklanabilir ve bu türler bu protokolü doğrudan bir soket üzerinden konuşur. Hata ayıklanan program
++ hata ayıklama ajanı altında başlatılır ya da zaten çalıştığı yere bağlanılır. Ortaya çıkan [oturum][session] kesme noktaları koyar,
++ iş parçacıklarını adım adım ilerletir, çerçeveleri ve değişkenleri okur, durdurulmuş programda ifadeleri değerlendirir ve
++ VM'nin olaylarını türlü değerler olarak alır. Hiçbir şey `com.sun.jdi`'ye bağlı değildir.
+
+@ 0 1 0 0ed301e3b475215c07aa31a659b07b8f
++ Aynı oturum bir düzenleyiciye de şu protokol üzerinden hizmet verir:
+
+% 0 1 0 07cbdfc863907ff1179d58bb1d0ce5ba
+
+@ 0 1 0 0be81a2dcfc17b521c3befeef36fb533
++ ### Dışarıdan hata ayıklama üzerine
+
+@ 0 4 0 03f3c9161f41075307949907bee59b86
++ JVM'nin kendi hata ayıklama arayüzü, bir aktarım protokolünü saran bir Java API'sidir ve bu belli olur.
++ Türler değişebilirdir, hatalar denetimsizdir ve bağlanma, askıya alma, istekte bulunma, sürdürme ve bağlantıyı kesme
++ adımlarından oluşan oturum biçimini doğru kurmak çağırana bırakılmıştır. Bunun üzerine kurulan her şey
++ bunların hepsini devralır; hata ayıklayıcıların küçük değil büyük programlar olmasının nedeni budur.
+
+@ 0 5 0 078789de6ecfabd503ab0e766240ce78
++ Alttaki protokol basittir: uzunluk önekli, big-endian paketler; tanımlayıcıların genişlikleri bağlantının
++ başında bir kez kararlaştırılır. Onu doğrudan modellemek, birbirine karıştırılamayan türlü tanımlayıcılar,
++ [yakalama denetimi](../../philosophy/capture-checking.md) ile bir kapsama hapsedilmiş bir oturum ve
++ kaydedilecek geri çağırmalar yerine tüketilecek bir akış olarak
++ olaylar sağlar.
+
+@ 0 2 0 1129589e8aff8e110c1cc9a7785eeb2c
++ Her şey `soundness` paketinden gelir. Bir oturum okuyucusunu bir görev olarak çalıştırır, bu yüzden
++ kapsamda bir [iş parçacığı modeline](concurrency.md) ihtiyaç duyar ve `supervise` içinde yaşar:
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 05379442125b483c0fa7601737add2cc
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 18ae396b9904f6e1093e5037604e75ac
+
+% 0 1 0 126ea9b3e0450b920c7880db223bf337
+
+% 0 1 0 0ef43ebb468b6866066a6976c6eee4e9
+
+% 0 1 0 0189ca70729c68090dc6a72473b09ed5
+
+% 0 1 0 07e2cd564ae26ae60d2bca9b2ff8480e
+
+% 0 1 0 10b23da8489c5a5010fd6d3e77471a89
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 033fe44ed6e01bfd0c3efead550afbdf
+
+% 0 1 0 057e78b5bd6b542d17e4fa1cb19ac86f
+
+% 0 1 0 0cac328595c4173e1ea47b6f00edbe51
+
+% 0 1 0 1346275f0ca3e4a003aa4260910f7dac
+
+% 1 1 0 0e23e86ae81b750f047cfaa2192660e5
+
+@ 0 2 0 0e11f8939b4ddea40467964571f70f12
++ Bu sayfadaki örnekler başka süreçleri başlatıp onlara bağlandığından derlenir ama
++ çalıştırılmaz.
+
+@ 0 1 0 0ec2b64902f37b46093ea8a8967a89df
++ ### Oturum açmak
+
+@ 0 4 0 0f4b0d5b15869b6301fdaeabf4048ece
++ Bir `Debuggee`, hata ayıklama ajanı altında çalıştırılacak bir programı tanımlar: bir komut, dinlenecek port
++ ve VM'nin `main` çalışmadan önce askıya alınıp alınmayacağı; başlatma sırasındaki bir kesme noktası bunu
++ gerektirir. `session` metodu bir bloğa bir `Debug` [yeteneği][capability] ödünç verir; bu yeteneğe
++ `debug` üzerinden ulaşılır:
+
+% 2 1 0 05968f4f57f77a28096e1a3f8d88824e
+
+% 0 1 0 0571ca7ed22c077715312c7cc14010ef
+
+% 0 1 0 1004fc1cd39c91140f40e1d56b094b7a
+
+% 0 1 0 023064638668549b0f52e2c30b2bf873
+
+% 0 1 0 033e9bf3177d35620cb69ca34440fced
+
+% 1 1 0 0b561bc885c3f31b13590e17bd75f8e3
+
+@ 0 3 0 09d51ffc1ef28ddb10e194769327df5d
++ Komut, ajan seçeneği eklenmiş olarak başlatılır ve bağlantı VM'nin dinlemeye başlamasını
++ bekler. Blok sona erdiğinde, ister değer döndürsün ister başarısız olsun, her şey kapatılır:
++ soket kapatılır ve süreç durdurulur.
+
+@ 0 2 0 0d35f4426372f87f0992043325ff2128
++ Bir `Debugger`, askıya alınmış bir VM'nin zaten dinlemekte olduğu bir uç noktaya karşı aynı türden bir oturum açar;
++ bu, zaten çalışmakta olan bir şeye bağlanmak içindir.
+
+@ 0 2 0 068a610c5e307a2b1182f27d85647151
++ Oturum tanıtıcısı, bloğuna hapsedilmiş bir yetenektir. Dışarı kaçamaz ve bu yüzden hata ayıklanan program
++ gittikten sonra kullanılamaz.
+
+@ 0 1 0 151ebb23ca2ac6e21112920895a07b75
++ ### İş parçacıkları ve çerçeveler
+
+@ 0 2 0 0b373768e5a6c5ff0390837050d95f93
++ VM'nin iş parçacıkları tek tek ya da hep birlikte listelenir, adlandırılır, askıya alınır ve sürdürülür.
++ Askıya alınmış bir iş parçacığının çağrı yığını, konumlarıyla eşleştirilmiş çerçeveler olarak okunur:
+
+% 2 1 0 08cb2a599c4a6f671a559d16ea3dacf6
+
+% 0 1 0 0ea206d6336af5fe19d06697f3c0beb3
+
+% 0 1 0 1ecdf15dcd7e09c00dde3e4058338491
+
+% 0 1 0 107d49d5f9493f16085b943fa2eca6e4
+
+% 0 1 0 03e6c4723f839690169b8371caaa6f6c
+
+% 0 1 0 021634f44197c43a1bba713dfdd71ccd
+
+% 0 1 0 1f13839c3911715800e43868f813023d
+
+% 1 1 0 1b0cb5a1690e16a404b88d121cef6bc3
+
+% 0 1 0 0e673cd6c58747591ea6586558568d90
+
+@ 0 2 0 012c2c7e8a59f98302907ca80e8a1393
++ Bir kesme noktası bir kaynak dosyası ve satırına ya da bir sınıf ve metoda konur. Bir *işleyici* alır;
++ bir iş parçacığı orada her durduğunda bu işleyici çalışır.
+
+@ 0 5 0 05aafb4da850b02e1ca3c46c2ed899d0
++ İşleyiciye bir `Halt` ödünç verilir: durdurulmuş iş parçacığının `frames()`, `variables()` ve
++ durmasının nedeni buysa uçuştaki istisnayla birlikte bir görünümü. Bir `Halt` duruştan daha uzun
++ yaşayamaz; çünkü iş parçacığı sürdürüldüğünde dağıttığı her tanımlayıcı bayatlamış olabilir. İş parçacığının
++ askıda kalmasını isteyen bir işleyici bunu `remain()` ile belirtir. Aksi takdirde iş parçacığı,
++ işleyici döndüğünde sürdürülür:
+
+% 2 1 0 1a773831fe68e7e00d6327b4891f6418
+
+% 0 1 0 07abe88d4c16eef50438e6286123bb8c
+
+% 0 1 0 0bf43b3a6244d02909d2de72eead928a
+
+% 0 1 0 0882d847e1d432c90c8cd855b2a843ce
+
+% 0 1 0 14ad7420f730eb430d871cc1471bd5eb
+
+% 0 1 0 080de214a79dfd2a16c04fee038c1672
+
+% 0 1 0 19e6da23edf27b5e12c034090def4d77
+
+% 1 1 0 0637f1dd4090d7b015c802dcd572acfd
+
+@ 0 2 0 027dce16e3742f550fddbfdc28a031a1
++ Inline edilmiş kod üzerindeki kesme noktaları konuma göre çalışır. Dosya ve satır, kodun derleyicinin yerleştirdiği yer
++ değil, yazıldığı yerdir; bu bilgi derleyicinin kaydettiği kaynak eşlemlerinden elde edilir.
+
+@ 0 1 0 172d13da1eddb0fe109e2fa1904c36ba
++ Her istek türü işleyicisini farklı bir olayda çalıştırır:
+
+% 2 1 0 0f5a9f0396b818fd00dd8d22848fc956
+
+@ 0 8 0 18a407217dd93ca00af4ef3125ae75f0
++ column  İstek
++ column  Ne zaman çalışır
++ column  Olay türü
++ row  `breakpoint`  bir iş parçacığı bir kaynak satırına, bir metodun girişine ya da bir konuma ulaştığında  `Breakpoint`
++ row  `logpoint`  bir iş parçacığı bir konuma ulaştığında; bir ileti yazdırır ve hemen sürdürür  `Breakpoint`
++ row  `watch`  bir alana yazıldığında ya da `access = true` ile okunduğunda  `FieldModified`, `FieldAccess`
++ row  `exceptions`  bir istisna fırlatıldığında  `Exception`
++ row  `step`  adım adım ilerleyen bir iş parçacığı bir yere vardığında  `SingleStep`
+
+% 1 1 0 0ae723cadf4c6d1a0a5f6d54fe3d4f9e
+
+@ 0 2 0 035998538a1e5ae604c2a7ebeefa0f10
++ Bir kesme noktası, isteğinin tanımlayıcısını döndürür; daha sonra onu temizleyen de budur. *Askıya alma
++ politikası*, kesme noktasına gelindiğinde VM'nin ne kadarının duracağına karar verir:
+
+% 2 1 0 1557cb833cebc1e916df55e9a0ff0bdd
+
+@ 0 5 0 125644865294ba0804f27229a4db88f2
++ column  Askıya alma politikası
++ column  Durdurur
++ row  `Jdwp.SuspendPolicy.All`  tüm VM'yi
++ row  `Jdwp.SuspendPolicy.EventThread`  yalnızca ona ulaşan iş parçacığını
++ row  `Jdwp.SuspendPolicy.None`  hiçbir şeyi
+
+% 1 1 0 0bca717f90bf6b52072a4e88012aede2
+
+% 2 1 0 08a7f2ed1d747c8615a9dad5db38053c
+
+% 0 1 0 058f0264436dda6615a615512e130515
+
+% 0 1 0 1279df74f6343b901709ac7a185279c5
+
+% 0 1 0 0e3536dedcc2bf791d318ca4915e3164
+
+% 1 1 0 0405206bdf576e390e0cc1068e52a5e6
+
+@ 0 1 0 0f8e7da9303a8abc04196170e78218c5
++ ### Adım adım ilerleme
+
+@ 0 4 0 0f5ec12b0180d33512fd531d5918ea98
++ Adım adım ilerleme, askıya alınmış bir iş parçacığına karşı yapılan, varılan yer için bir işleyicisi olan bir istektir. *Derinlik*,
++ bir çağrının içine mi (`Jdwp.StepDepth.Into`), üzerinden mi (`Over`), yoksa geçerli
++ çerçevenin dışına mı (`Out`) adım atılacağını söyler. Inline edilmiş bir çağrı, bytecode'un yerleşimine göre değil,
++ kaynağın okunduğu gibi, inline edilmiş gövdenin içine satır satır adım atar:
+
+% 2 1 0 07929dae8f49899f137ba49cb3129f60
+
+% 0 1 0 0e029580e49fa8bf0d1f1b49d8872eb5
+
+% 0 1 0 1bb8c8695f27c85715340e1249ac7f83
+
+% 0 1 0 159daf4d5ecf3f310d66036d45cff1ce
+
+% 0 1 0 0243c90657fc59a305aa80357ff801fc
+
+% 1 1 0 1c6f3c8c48f6387a05faba2bac946c51
+
+@ 0 1 0 04e58de82e57b5dd1c1a8a40b6794a92
++ ### İfadeleri değerlendirmek
+
+@ 0 4 0 1511d3352c2db6c81462dd0e7788c384
++ `Evaluator` kapsamdayken bir ifade, durdurulmuş çerçevenin yerel değişkenlerine karşı derlenir
++ ve çalışan programa enjekte edilir. Böylece bir işleyicideki `total + 1`, kaynağın o satırında
++ ne anlama geliyorsa onu ifade eder. Bir hata ayıklayıcının konsolu ve üzerine gelme özelliği bunu kullanır; bir düzenleyicinin
++ derleyicinin bir ad için çıkardığı türü göstermesi de bu yolla olur.
+
+@ 0 1 0 1371d9ff712f24e21f0779e0ef739e63
++ ### Olaylar
+
+@ 0 2 0 00ecdcfba0f6a3da023b865fc9cf9e2f
++ İşleyicilerin altında VM, olanları bileşik olaylar olarak bildirir. `events` bunların
++ [akışıdır](streams.md); böylece bir hata ayıklayıcının ana döngüsü sıradan bir gezinme olabilir:
+
+% 2 1 0 1e0dc951c01aefda0760f3734e66b785
+
+% 0 1 0 18d66383bca38c610338862626568739
+
+% 0 1 0 1371a3a84c53c0cb0d355f3edef04382
+
+% 0 1 0 170ed5d0c1722d0f1e750a0934613841
+
+% 0 1 0 05f711d5bd8a6f600834f6818aac67a0
+
+% 0 1 0 0fdccbba6e5fb05f1d990b0444c01f5c
+
+% 0 1 0 169c4e6d4d895c3805f71503caf3dead
+
+% 1 1 0 11434a3f463114100ca9e51dac34f717
+
+@ 0 2 0 1a80b2aa5b7e56d10ae5c2b585b2c7bf
++ İstekler ve yanıtlar eşzamansız olarak ilişkilendirilir. Aynı anda pek çok komut uçuşta olabilir ve
++ birinin sırasında gelen bir olay onu bozmaz.
+
+@ 0 1 0 004bdc9321e719691f249ea08c309678
++ ### Bir düzenleyiciye hizmet vermek
+
+@ 0 4 0 03ab9e0bcef7742105740692ea7b460f
++ `Dap.listen`, oturumu bir TCP portu üzerinde Debug Adapter Protocol ile sunar. Bu protokolü
++ konuşan her düzenleyici, yani VS Code ve diğerlerinin çoğu, bu gerçekleştirim üzerinden başlatabilir, durdurabilir, adım atabilir, değişkenleri inceleyebilir ve
++ ifade değerlendirebilir. Tamamlamalar, üzerine gelince gösterilen türler ve inline'ı gözeten adım adım ilerleme
++ olduğu gibi düzenleyiciye aktarılır.
+
+@ 0 1 0 145138a4d134b4b10538ce09f6babc7e
++ ### Protokol sözcük dağarcığı
+
+@ 0 3 0 07ad9f76f655921b00071515e9ef8938
++ `Jdwp`, oturumun sunduğu düzeyin altındaki işler için protokolün kendi modelini
++ barındırır. Tanımlayıcı türleri tek bir [opak türün][opaque type] etiketli görünümleridir. [Çalışma zamanında][runtime]
++ hiçbir maliyetleri yoktur ve [derleme zamanında][compiletime] birbirinin yerine kullanılamazlar:
+
+% 2 1 0 18f8a8107b348df802a9277c7b7bafec
+
+@ 0 11 0 14d1edce076f5a5f0a1f82000a803301
++ column  Tür
++ column  Tanımladığı
++ row  `ObjectId`  bir nesne
++ row  `ThreadId`  bir iş parçacığı
++ row  `ThreadGroupId`  bir iş parçacığı grubu
++ row  `StringId`  bir dize nesnesi
++ row  `ClassLoaderId`  bir sınıf yükleyici
++ row  `ReferenceTypeId`  bir sınıf, arayüz ya da dizi türü
++ row  `MethodId`  bir metot
++ row  `FieldId`  bir alan
++ row  `FrameId`  bir yığın çerçevesi
+
+% 1 1 0 1e2a05dab28216de1871ff59f463b23c
+
+@ 0 2 0 1d35b4954b53123415ebbbffc074a7b7
++ Bunların yanında `Jdwp.Location`, etiketli `Jdwp.Value`'lar, bir olay isteğini kısıtlayan `Jdwp.Modifier`'lar
++ ve askıya alınmış bir VM'nin geri gönderdiği `Jdwp.Event`'ler yer alır.
+
+@ 0 3 0 1e9cd40b8a5a012e1ba7c5476f6466a9
++ `Jdwp.Reader` ve `Jdwp.Writer`, elle yazılmış big-endian kodeklerdir. Oturum açıldığında VM ile kararlaştırılan
++ tanımlayıcı boyutlarını bilirler; bu yüzden bu boyutları varsaymak yerine onlarla
++ oluşturulurlar.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### İlgili konular
+
+@ 0 9 0 07aab45479f415f518aa01f0366a5a30
++ - [Süreçler](processes.md), hata ayıklanan programın başlatıldığı `sh"…"` komutlarını açıklar.
++ - [Eşzamanlılık](concurrency.md), `supervise`'ı ve bir oturumun altında çalıştığı iş parçacığı modellerini
++   açıklar.
++ - [Soketler](sockets.md), protokollerin üzerinden aktığı TCP bağlantılarını açıklar.
++ - [LSP](lsp.md), kardeş Language Server Protocol üzerinden bir düzenleyiciye hizmet verir.
++ - [Yığın izleri](stack-traces.md), durdurulmuş bir programın çerçevelerini değerler olarak açıklar.
++ - [Yakalama denetimi](../../philosophy/capture-checking.md), bir oturum tanıtıcısının bloğuna nasıl
++   hapsedildiğini açıklar.
++ - [Dosya sistemi](filesystem.md), bir hata ayıklama oturumunun biçimini paylaştığı tanıtıcıları açıklar.

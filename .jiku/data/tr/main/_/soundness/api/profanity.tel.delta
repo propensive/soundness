@@ -1,0 +1,112 @@
+jiku 2 language
+
+@ 0 6 0 02680990e0651574109a7cd166522913
++     _Profanity_, etkileşimli bir terminal programının girdi tarafıdır. Bir terminal her şeyi —
++     bir tuş basımını, yeniden boyutlandırmayı, odak değişikliğini, bir yapıştırmayı, arka plan rengini —
++     standart girdide kaçış dizileri olarak bildirir, ve bunu yalnızca ham kipte yapar; bu kip de program
++     nasıl sonlanırsa sonlansın yeniden kapatılmalıdır. Profanity ham kip oturumunu bir bloğa sınırlar,
++     girdiyi türlü `Terminal.Event`'lere çözer ve olay akışı üzerine satır düzenleme ile menüler
++     kurar.
+
+@ 0 4 0 0061aaa4b8e080a302c5e38e09834aad
++     Oturum `interactive`'dir. Bu oturum içinde bir `Terminal` bağlamsal bir yetenektir:
++     `Terminal#eventIterator`'ı olayları verir, `Terminal#stdio`'su ekrana terminalin gerçek
++     genişliği ve renk derinliğiyle yazar; yakalama denetimi onu bloğa hapseder,
++     çünkü ham kip ve standart girdi blok bittiğinde sökülür.
+
+@ 0 6 0 1e02801de0c65a02089598cf125394d8
++     Bir `Terminal.Event`, dört sözcük dağarcığının birleşimidir: bir clavichord `Keypress`'i (bir karakter,
++     adlandırılmış bir düzenleme tuşu, bir işlev tuşu ya da bunlardan biri `Shift`, `Alt`, `Ctrl` veya
++     `Meta` ile basılı tutulmuş), terminalden gelen bir `Terminal.Info` raporu, bir `Interrupt` (`WINCH`
++     gibi bir POSIX sinyali) ve bir `WindowsSignal`. Çözmeyi `Keyboard.Standard` yapar; eski ve
++     VT tuş dizilerini, değiştirici parametrelerini, kitty klavye protokolünün CSI-u biçimini, köşeli
++     yapıştırmayı, odak raporlarını, imleç konumu ve boyut raporlarını ve arka plan rengi yanıtını kapsar.
+
+@ 0 7 0 1c59f44ae6dadd231247605d3ceffa9a
++ entry .terminalStdio   kapsamdaki bir `Terminal`'in sağladığı standart akışlar, bir `Stdio` olarak
++     Bir `Terminal` bağlamda bulunduğu her yerde `Terminal#stdio`'yu `Stdio` yapan üst düzey bir given;
++     böylece bir `interactive` bloğu içindeki `Out.println`, oturumun
++     akışları üzerinden, ANSI desteği, gerçek renk ve terminalin canlı genişliğini bildiren bir termcap ile yazar.
++     Bir seçim değil tek kanonik örnek olduğundan paketin üst düzeyinde
++     adlandırılmış bir given'dır. Şemsiye tarafından dışa aktarılır ve `import soundness.*`
++     given'ları içe aktarmadığından, gerektiği yerde adıyla içe aktarılır: `import soundness.terminalStdio`.
+
+@ 0 7 0 1b91b4a1ce2b29a8186fccdfccf97f3b
++         Bir `Feature`, bir `#enable` dizisi ve bir `#disable` dizisidir: köşeli yapıştırma, odak
++         bildirimi, fare izleme, alternatif ekran, kitty klavye protokolü. Standart
++         olanlar `terminalFeatures` paketindeki given'lardır ve `interactive` kapsamdaki
++         her birini bir `Every[Terminal.Feature]` olarak celbeder, her birini oturum için açıp
++         sonunda kapatır; iç içe biçimde, son açılan ilk kapatılır. Arka plan rengi ya da boyut
++         sorgusu gibi tek seferlik bir sorgunun
++         `#disable`'ı boştur.
+
+@ 0 9 0 1d7354ed3cec169a07681f849a25572d
++         column  Durum
++         column  Rapor
++         column  Gönderilme
++         row  `WindowSize(rows, columns)`  terminalin boyutu; `Terminal` onu iletmeden önce kaydeder  `Terminal.reportSize`'a yanıt olarak: oturum başında, yeniden boyutlandırmadan sonra ya da `terminalFeatures.terminalSizeFeature` için
++         row  `CursorPosition(row, column)`  imlecin konumu, birden başlayan ekran koordinatlarında  `Terminal.anchorQuery`'ye yanıt olarak ya da `?` önekli bir DECXCPR raporu olarak
++         row  `BgColor(red, green, blue)`  on altı bitlik bileşenlerle arka plan rengi; `Terminal` `#mode`'unu buna göre günceller  `terminalFeatures.backgroundColorFeature`'ın sorgusuna yanıt olarak
++         row  `LoseFocus`, `GainFocus`  bir odak değişikliği  `terminalFeatures.focusReportingFeature` ile
++         row  `Paste(text)`  karakter başına bir tuş basımı yerine köşeli bir yapıştırmanın tamamı  `terminalFeatures.bracketedPasteFeature` ile
++         row  `Redraw`  yeniden çizme isteği  terminal tarafından asla: bir uygulama, arka plan görevi gösterileni değiştirdikten sonra olay döngüsünü uyandırmak için onu olay akışına koyar
+
+@ 0 23 0 1f21e230a13e07fa0a14941b475cd3bb
++   entry #knownColumns   terminalin genişliği ya da bilinmediği sürece 80
++       Temkinli geri dönüş bilinçlidir: gerçek terminalden daha dar bir terminal için çizmek
++       zararsızdır, oysa daha geniş bir terminal varsaymak mutlak adreslenmiş çıktıyı dağıtır.
++   entry #knownRows   terminalin yüksekliği ya da bilinmediği sürece 24
++   entry #cap   oturumun termcap'i: ANSI, gerçek renk ve terminalin canlı genişliği
++   entry #stdio   oturumun standart akışları, termcap olarak `#cap`'i taşır
++       Terminale yazmak için kullanılan `Stdio`; `Console`'un akışlarını ve genişliği terminalinkini
++       izleyen bir termcap'i içerir. `terminalStdio`, `Terminal`'in bulunduğu her yerde onu kapsamdaki
++       `Stdio` yapar.
++   entry #events   girdi pompasının ve sinyal işleyicisinin olayları koyduğu aktarıcı
++       Bir `Relay[Terminal.Event]`. Bir uygulama ona kendi olaylarını koyabilir — örneğin bir olay
++       döngüsünü uyandırmak için `Terminal.Info.Redraw` — ve `interactive` oturum bittiğinde
++       onu durdurur; bu da üzerindeki her yineleyiciyi sonlandırır.
++   entry #eventIterator   oturumun olayları üzerinde, geliş sırasına göre bir yineleyici
++       Her çağrı paylaşılan olay kuyruğunu yeniden boşaltır; bu yüzden iki yineleyici olayları,
++       her biri hepsini görmek yerine aralarında paylaşır. Yineleyici, oturumun girdisi
++       bittiğinde tükenir.
++   entry #pumpInput   standart girdiyi okuyup olaylara çözen daemon görevi
++       Oturumla birlikte başlatılır; `Console`'un girdisinden karakterleri okur, onları
++       `#keyboard` ile çözer, her boyut ya da arka plan rengi raporunu kaydeder ve her olayı
++       `#events`'e koyar. Nasıl biterse bitsin — oturumun standart girdiyi kapatması, girdinin sonu ya da bir
++       çözme hatası — olay akışını durdurur; böylece olaylar üzerindeki bir döngü sonsuza dek
++       beklemek yerine sonu görür. `interactive` söküm sırasında onu bekler.
+
+@ 0 8 0 00a4a2b0cf97e9771812368e6079fc4f
++         - kitty klavye protokolü dizileri, `\e[…u`, `Keyboard.csiu` aracılığıyla;
++         - köşeli bir yapıştırma, `\e[200~…\e[201~`, tek bir `Terminal.Info.Paste` olarak;
++         - imleç konumu raporları, `Terminal.Info.WindowSize` olarak (düz biçim; bir
++           `Terminal` `Terminal.anchorQuery`'yi yanıtlarken bunu yeniden sınıflandırır) ya da
++           `Terminal.Info.CursorPosition` olarak (`?` önekli biçim);
++         - odak raporları, `Terminal.Info.LoseFocus` ve `Terminal.Info.GainFocus` olarak;
++         - OSC 11 arka plan rengi sorgusunun yanıtı, `Terminal.Info.BgColor` olarak;
++         - diğer her CSI dizisi bir `EscapeSeq` olarak ve diğer her karakter bir `CharKey` olarak.
+
+@ 0 23 0 1e4fa3a7d97d49aa1dfd1b6ad917a85c
++   entry .bracketedPasteFeature   köşeli yapıştırma: bir yapıştırma tek bir `Terminal.Info.Paste` olarak gelir
++       `\e[?2004h` açar, `\e[?2004l` kapatır. Bu olmadan yapıştırılan metin yazmadan
++       ayırt edilemez ve yapıştırılan bir yeni satır bir `Enter` olur.
++   entry .focusReportingFeature   odak bildirimi: `Terminal.Info.GainFocus` ve `LoseFocus` olayları
++       `\e[?1004h` açar, `\e[?1004l` kapatır.
++   entry .mouseTrackingFeature   SGR biçiminde fare izleme: düğme basımları kaçış dizileri olarak
++       `\e[?1000h\e[?1006h` açar, `\e[?1006l\e[?1000l` kapatır. Raporlar fare olaylarına
++       çözülmez: `Keypress.EscapeSeq`'ler olarak gelir.
++   entry .alternateScreenFeature   geri kaydırma arabelleğine dokunmayan alternatif ekran arabelleği
++       `\e[?1049h` açar, `\e[?1049l` kapatır: tam ekran bir arayüz ayrı bir ekrana çizer ve
++       terminalin önceki içeriği oturum bittiğinde geri gelir.
++   entry .kittyKeyboardFeature   kitty klavye protokolü: CSI-u olarak belirsizliksiz tuşlar ve değiştiriciler
++       `\e[>1u` protokolün belirsizlik giderme bayrağını iter, `\e[<u` ise onu çıkarır. Onunla
++       `Shift`+`Enter`, `Ctrl`+`I` ile `Tab` ya da `Escape` ile `Alt` bileşimleri ayrı ayrı
++       bildirilir ve `Keyboard.csiu` tarafından çözülür. Protokolü gerçeklemeyen bir terminal
++       her iki diziyi de yok sayar.
++   entry .backgroundColorFeature   arka plan rengi için tek seferlik bir sorgu, `Terminal.Info.BgColor` olarak yanıtlanır
++       Oturum başladığında `\e]11;?\e\` gönderir, sonunda hiçbir şey göndermez. Yanıt
++       `Terminal#mode`'u günceller; böylece bir program açık ya da koyu renkler seçebilir.
++   entry .terminalSizeFeature   boyut için tek seferlik bir sorgu, `Terminal.Info.WindowSize` olarak yanıtlanır
++       Oturum başladığında `Terminal.reportSize` gönderir, sonunda hiçbir şey göndermez.
++       `interactive` onu gerçek bir terminalde zaten bir kez gönderir; bu yüzden bu, esas olarak
++       yönlendirilmiş akışlar üzerindeki bir oturum için önemlidir.

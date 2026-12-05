@@ -1,0 +1,41 @@
+jiku 2 language
+
+% 0 1 0 03509a883e5a8112049d036dd5d8a5b0
+
+@ 0 1 0 18aac1dcdbb85c3e043ff5e7430ec1ce
++ 22 Kasım 2026'da, 0.77.0'dan bu yana 8 çekme isteğiyle yayımlandı. Kodun güncellenmesini gerektiren değişiklikler [geçiş notlarında](https://github.com/propensive/soundness/blob/main/etc/migration/0.78.0.md) listelenmiştir.
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## Genel
+
+@ 0 4 0 1e9037e25fdfa0d21ddb25356a57328d
++ - Belgeler, her belgeyi her sürümde her dilde tutan bir Jiku deposunda saklanır. ([#2540](https://github.com/propensive/soundness/pull/2540))
++ - Belgeler Almanca, Japonca, Rusça, İspanyolca, Brezilya Portekizcesi ve İtalyancaya çevrildi ve Fransızca çeviri tamamlandı. ([#2544](https://github.com/propensive/soundness/pull/2544))
++ - Bir sürüm, geçiş notlarını Jiku deposundan okur. ([#2545](https://github.com/propensive/soundness/pull/2545))
++ - Derleme, Flare, Fume ve Flame'in en son sürümlerini çalıştırır. ([#2533](https://github.com/propensive/soundness/pull/2533))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## Çekirdek
+
+@ 0 3 0 134612840ae06706095314c3aacf605e
++ - `Map.build` bir bloğa bir oluşturucu ödünç verir ve düz bir karma tablosunda doldurulmuş sıradan bir `Map` döndürür; bu tablo oluşturmada ve okumada birkaç kat daha hızlıdır ve denetimli `at` bir anahtarı tek bir yoklamada bulur. ([#2531](https://github.com/propensive/soundness/pull/2531))
++ - Map sabit değerleri, dönüşümler, yeniden biçimlendirilmiş map'ler ve JSON, CBOR, YAML, TEL ve XML'den çözülen map'lerin tümü `Map.build` ile yerinde doldurulur; kullanıldıkları yerde hiçbir değişiklik gerekmez. ([#2532](https://github.com/propensive/soundness/pull/2532))
++ - `PerfectHash` bir anahtar kümesi için mükemmel bir karma bulur: `Map.fixed`, karması kod derlenirken bulunan bir map oluşturur, `optimize` ise karmayı çalışma zamanında bulur. ([#2541](https://github.com/propensive/soundness/pull/2541))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## Veri
+
+@ 0 2 0 15a2f1ca5a3b93850df3306fe2d60b42
++ - Üretilen [JSON](../soundness/modules/json.md) ayrıştırıcıları alanları ve numaralandırma case'lerini mükemmel bir karma aracılığıyla arar ve bir koleksiyonun doğrudan ayrıştırıcısı, öğe ayrıştırıcısını her öğe için değil, bir kez değerlendirir. ([#2541](https://github.com/propensive/soundness/pull/2541))
++ - Bir [fark](../soundness/modules/diffing.md) satırlarını bir kez sayar; bu, geri izlemesinin işini yarıya indirir. ([#2542](https://github.com/propensive/soundness/pull/2542))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## Araçlar
+
+@ 0 1 0 0bf6fffeea05bf8c1c7b44702c70c919
++ - Yerel [git](../soundness/modules/git.md) arka ucu her paket dizinini her nesne için değil, bir kez okur; böylece bir deponun geçmişinde gezinmek, gezinilen geçmişle orantılıdır. ([#2542](https://github.com/propensive/soundness/pull/2542))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 1 0 0de079eb69af030f0d4b37da831a739c
++ - Bir `Dag`'ı eş merkezli bantlar olarak çizen [grafik](../soundness/modules/charts.md) çeşidinin adı `Doughnut`'tan `Annulus`'a değiştirildi. ([#2541](https://github.com/propensive/soundness/pull/2541))

@@ -1,0 +1,264 @@
+jiku 2 language
+
+@ 0 25 0 1707195530a0ec0b07fd85f77f79f280
++       `Interoperable`, `Materializer` ve `call`. Platformdan bağımsızdır: JVM, Scala.js ve Scala
++       Native için derlenir ve hiçbir ekosisteme ya da arka uca bağlı değildir (ikisine de derleme
++       zamanında, bir `Ecosystem`'in kaydettiği adlar üzerinden yansıma yoluyla ulaşılır).
++     - `xenophile.cffi` — C ön ucu: `Interoperable` işaretleyicileriyle birlikte `Native` ekosistemi,
++       `CHeader` ayrıştırıcısı ve lehçesi ile opak ham işaretçi `Address`.
++       Platformdan bağımsızdır.
++     - `xenophile.native` — C için JVM arka ucu: `PanamaInvoke` ile Panama destekli
++       `ForeignLibrary` (kütüphane yükleme ve sembol çözümleme) ve `ForeignBuffer` (elle
++       yönetilen yabancı bellek).
++     - `xenophile.scalanative` — C için Scala Native arka ucu `NativeInvoke` ve aynı yüzeyi
++       `dlopen`/`dlsym` ve `malloc` üzerinden sunan, `ForeignLibrary` ile `ForeignBuffer`'ın Scala
++       Native ikizleri. Bir derleme `xenophile.native`'e *ya da*
++       `xenophile.scalanative`'e bağlıdır, asla ikisine birden değil; C ekosistemi ikisini de adlandırır
++       ve `call` hangisini bulursa onu kullanır.
++     - `xenophile.wit` ve `xenophile.wasm` — `Wit` ekosistemi ve `WitDialect` ile Wasm arka ucu:
++       `WasmInvoke`, kodekleriyle birlikte `Wasm` aktarma biçimi ve WIT kaynakları, varyantları ve
++       sonuçları için `Wasm.Handle`, `Wasm.Case`, `Wasm.Variant` ve `Wasm.Error`.
++     - `xenophile.typescript`, `xenophile.webidl` ve `xenophile.js` — lehçeleriyle birlikte `Typescript`
++       ve `WebIdl` ekosistemleri ile `JsInvoke` ve `Js` biçimi; yani ikisinin paylaştığı Scala.js
++       arka ucu.
++     - `xenophile.kotlin` — `Kotlin` ekosistemi (`KotlinDialect`'i bildirimleri bir dosyadan değil,
++       derleme sınıf yolundaki sınıf dosyalarından okur), `KotlinInvoke` ve canlı bir Kotlin ya da Java
++       değerini saran `Facade`; bu sayede `make[kotlin.text.Regex](t"[0-9]+")` üzerinde
++       doğrudan, statik türlü JVM çağrılarıyla gezinilir. `companion`, `singleton` ve
++       `enumEntry` diğer Kotlin bildirim çeşitlerine ulaşır.
+
+@ 0 6 0 18ec9f22656f5d5700ebaed98cd686dd
++       `Int is Interoperable in Native of "int"`, bir `Int`'in, C bildirimlerinin bir `int` beklediği
++       yerde geçirilebileceğini söyler. Saf bir tür düzeyi işaretleyicidir: gezinme makrosu onu
++       argümanların türünü denetlemek için, `Foreign.converter` ise dönüştürülmüş bir Scala
++       değerine `Foreign of Topic from Form` türünü vermek için kullanır. Hiçbir çalışma zamanı temsili
++       taşımaz — değeri sınırın öte yanına aktarmak arka ucun işidir: JVM'de `ForeignLibrary`
++       aracılığıyla, Scala Native çağrısıyla ya da `Encodable in Wasm`/`Decodable in Js` kodekleriyle.
+
+@ 0 4 0 0f57841c765470000f7d5145e5965c1e
++       Bir programın argüman olarak ifade edebileceği C türleri; skalerler `int`, `long`, `short`,
++       `char` (bir `Byte`), `double`, `float` ve `bool`, C dizesi ve işaretçilerdir. Değer olarak
++       geçirilen struct'lar aktarma dağarcığının dışındadır: bir struct'ın *alanlarında* gezinilir ve bunlar türlenir, ama
++       bir struct'ı değer olarak alan ya da döndüren bir fonksiyon `call` edilemez; Scala Native'de ise şu hatayı verir:
+
+@ 0 18 0 146e3c42ff66818916333869890d16d4
++   entry .int   `Int`, bir C `int`'ini temsil eder
++       `unsigned int`, `int32_t`, `uint32_t` ve her `enum` de buna kanonikleştirilir.
++   entry .long   `Long`, bir C `long`'unu temsil eder
++       Ayrıca `long long`, işaretsiz long'lar, `int64_t`, `uint64_t`, `intptr_t`, `uintptr_t`,
++       `size_t` ve `ssize_t`; `CHeader.Dialect` bunları `long`'a indirger, böylece yerleşim
++       sekiz bayt genişliğinde kalır.
++   entry .short   `Short`, işaretli ya da işaretsiz bir C `short`'unu temsil eder
++   entry .char   `Byte`, skaler olarak bir C `char`'ını temsil eder — `string` olan `char*`'ı değil
++   entry .double   `Double`, bir C `double`'ını temsil eder
++   entry .float   `Float`, bir C `float`'ını temsil eder
++   entry .boolean   `Boolean`, bir C `bool`'unu temsil eder
++   entry .string   `Text`, bir C dizesini temsil eder: düz bir `char*` ya da `const char*`
++       Yalnızca *düz* bir `char*` dize türüdür; `unsigned char*` ve `signed char*` geleneksel
++       olarak bir bayt tamponu anlamına gelir ve işaretçi olarak kalır. Bir `Text` argümanı çağrı
++       başına yerel belleğe kopyalanır ve bir `char*` sonucu NUL ile sonlanan metin olarak geri okunur.
++   entry .pointer   `Address`, diğer her C işaretçisini temsil eder: `T*`, `void*`, opak bir tanıtıcı, bir çıkış parametresi
++       Gezinme makrosu her `ptr<T>` parametresi için `pointer` konusunu kabul eder; böylece tek bir
++       `Address` türü işaret edilen her türe hizmet eder.
+
+@ 0 8 0 13b73ec815a03add07680e30df5c0551
++         `CHeader.Parser.parse(source)` başlığı belirteçlere ayırır (yorumları ve
++         önişlemci satırlarını atlayarak) ve her bildirimi okur: `extern` ve `static` atılır, bir
++         parametrenin adı yok sayılır (C çağrıları konumsaldır), `(void)` boş bir parametre
++         listesidir, değer olarak geçirilen bir türdeki `const` düşer, bir işaretçi üzerinden gelen `const` ise korunur
++         ve `volatile` yok sayılır. Sözdizimi hatası ya da desteklenmeyen bir yapı için
++         `CHeader.Error` bildirir.
++     entry .parse   bir başlığın bildirimleri, sırasıyla; `CHeader.Error` bildirir
++   entry .Dialect   C için `Dialect`: bir başlığın, bir downcall'un aktarabileceği şeye izdüşümü
+
+@ 0 9 0 184c8925dd71cdc81b043abe0c2464be
++   entry .apply   `ForeignBuffer(size)`: başlatılmamış bir blok; `ForeignBuffer(data)`: baytların bir kopyasını tutan bir blok
++       JVM'de blok yeni bir paylaşılan `Arena`'dan, Scala Native'de `malloc`'tan gelir.
++   entry #size   bloğun bayt cinsinden uzunluğu
++   entry #pointer   bir C parametresinin işaretçi olduğu yerde geçirilecek blok adresi
++   entry #data   bloğun ilk `length` baytı, `Data` olarak dışarı kopyalanır
++       Bir çıkış tamponu için: içine yazan bir çağrıdan sonra `output.data(outputLength.int)`.
++   entry #int   bir `int*` çıkış parametresi için bloğun başındaki 32 bitlik tamsayı
++       `ForeignBuffer(4)` ayrılır, `#pointer`'ı geçirilir, ardından çağrılanın yazdığı değer okunur.
++   entry #free   belleği serbest bırakır: arenayı kapatır ya da ayrılan alanı `free` eder
+
+@ 0 25 0 101cf6db7dd0877404105f3aea7b0fb4
++   entry .apply   `paths`'in ilkini bir `ForeignLibrary`'ye yükler; prototipler `header`'dan ayrıştırılır
++       Yalnızca JVM. Arama, kapsamdaki `Arena`'ya bağlıdır; başlığın üst düzey fonksiyonları,
++       `#handle`'ın tanımlayıcılarını oluşturduğu imzalar olur. Hiçbir yol yüklenmezse
++       `IllegalArgumentException` fırlatır.
++   entry .system   libc sembolleri için, süreç genelindeki varsayılan arama üzerinde bir `ForeignLibrary`
++       Yalnızca JVM: bir başlığın prototipleriyle eşleştirilmiş `Linker.nativeLinker.defaultLookup`; bir
++       kütüphane dosyası adlandırmadan C standart kütüphanesini çağırmak için.
++   entry .layout   `CHeader.Dialect`'in kanonikleştirdiği biçimiyle bir C türünün Panama `MemoryLayout`'u
++       Yalnızca JVM. `int`, `long`, `short`, `char`, `double`, `float` ve `bool`,
++       aynı genişlikteki `ValueLayout`'a eşlenir; diğer her şey — `string`, her işaretçi, her opak ad —
++       `ADDRESS`'tir.
++   entry .descriptor   bir prototipin `FunctionDescriptor`'ı: sonuç ve parametre yerleşimleri
++       Yalnızca JVM. Bir `void` sonuç `FunctionDescriptor.ofVoid`'dir.
++   entry .segment   baytları kapsamdaki `Arena` içinde yeni ayrılmış yerel belleğe kopyalar
++       Yalnızca JVM.
++   entry .bytes   `length` baytı bir `MemorySegment`'ten `Data` olarak geri okur
++       Yalnızca JVM.
++   entry .text   bir downcall'un `ADDRESS` sonucundan NUL ile sonlanan bir C dizesini `Text` olarak okur
++       Yalnızca JVM. Bir downcall'un adres sonucu sıfır uzunluklu bir segmenttir; bu yüzden dize
++       okunmadan önce sınırsız bir segment olarak yeniden yorumlanır.
++   entry #handle   bu kütüphanenin adlandırılmış bir fonksiyonu için, ayrıştırılmış prototipinden bağlanmış bir `MethodHandle`
++       Yalnızca JVM. `invokeWithArguments` ile çağrılır; işaretçi ve dize parametreleri için
++       `MemorySegment`'ler, geri kalanlar için kutulanmış ilkeller geçirilir. Başlığın bildirmediği bir fonksiyon
++       _no such foreign function: name_ ile panik yapar; kütüphanenin dışa aktarmadığı bir fonksiyon ise
++       sembol aramasından bir istisna fırlatır.
+
+@ 0 7 0 01bd7e5431f8deed0ccc032987cc7771
++       Bir `Js`, bir JavaScript çağrısını geçerken kullandığı taşıyıcı türe aktarılmış bir değeri sarar —
++       `Text` için bir `String`, bir `Boolean` ya da boyutlu tamsayılar için bir `Byte`/`Short`/`Int`;
++       Scala.js bunların hepsini JavaScript değerleri olarak temsil eder. Tek bir biçim, `JsInvoke`'un
++       herhangi bir Scala türü için JavaScript taşıyıcısını önceden bilmeden bir kodek celbetmesini sağlar:
++       companion nesnesi, `Carrier` tür üyesi bu taşıyıcıyı adlandıran `Encodable in Js` ve `Decodable in Js`
++       given'larını tutar; kodeği olmayan bir değer sınırı geçemez ve bu, kod derlenirken
++       bildirilir: _xenophile: no way to read a T from a JavaScript boundary_.
+
+@ 0 4 0 1c1aacf4f65de2ce1b085137635c3dfc
++       Kodekler `Text`, `Boolean` ve 32 bite kadar olan `hypotenuse` tamsayılarını — `S8`,
++       `S16`, `S32`, `U8`, `U16`, `U32` — kapsar; bunlar `Byte`, `Short` ve `Int`'e kanonikleştirilir.
++       JavaScript'in tek sayı türü bir IEEE-754 double olduğundan `S64` ve `U64`'ün `BigInt` olmadan
++       sadık bir taşıyıcısı yoktur ve sağlanmazlar; kayan noktalı türler de henüz sağlanmamaktadır.
+
+@ 0 3 0 1f29b6bcf5df5cad06c1747520370f4e
++       Bu arka uç parametresiz çağrıları, `receiver.method()`, somutlaştırır; argümanları
++       `Encodable in Js` üzerinden aktarmak henüz sağlanmamaktadır. Doğrudan kullanım için değildir: `call`
++       ona adıyla ulaşır.
+
+@ 0 7 0 181c227d68a0b7c91fdc2dd4220a9aaf
++       Bir `Wasm`, bir WIT fonksiyonunu geçerken kullandığı taşıyıcı türe aktarılmış bir değeri sarar:
++       `Text` için bir `String`, `U64` için bir `Long`, `Data` için bir `Array[Byte]` ve benzeri. Tek
++       bir biçim, `WasmInvoke`'un herhangi bir Scala türü için taşıyıcısını önceden bilmeden bir kodek
++       celbetmesini sağlar: companion nesnesi, `Carrier` tür üyesi scala-wasm derleyicisinin bir WIT
++       imzasında kabul ettiği türü adlandıran `Encodable in Wasm` ve `Decodable in Wasm`
++       given'larını tutar; kodeği olmayan bir değer sınırı geçemez ve bu, kod derlenirken bildirilir:
++       _xenophile: no way to pass a T across a WIT boundary_ ya da _no way to read a T from a WIT
+
+@ 0 57 0 1a64e559fc63bef5079ed8d90a8bd15f
++   entry .apply   bir JVM değerini bir `Facade over T` olarak sarar
++       `Facade[T](value)` tek kurucudur: `T`'yi cephenin `Transport`'u olarak kaydeder
++       ve değeri olduğu gibi tutar. Kullanıcı kodunun buna nadiren ihtiyacı olur, çünkü `make`, `companion`,
++       `singleton` ve `enumEntry` cephe oluşturur ve gezinilen her sonuç sarılmış olarak gelir; bir
++       lambda'nın cephe parametreleri bununla oluşturulur ve düz Java birlikte çalışmasından
++       elde edilen bir değer cephe gezinmesine bununla katılır.
++   entry .completions   cephenin üyeleri, Kotlin sözdiziminde gösterilen sekme tamamlamaları olarak
++       Bir tamamlama motorunun yansıma yoluyla çağırdığı `Completable` kancası: alttaki sınıfın
++       üyeleri, her biri Kotlin'in kendi yazımıyla `fun name(Type): Result` ya da `val name: Type` olarak,
++       null olabilirlik `?` ile. Doğrudan kullanım için değildir.
++   entry #raw   silinmiş çalışma zamanı türündeki alttaki değer, `Any`
++       Üretilen kodun okuduğu erişimci; kullanıcı kodu, kesin statik türü geri veren `#k`'yi
++       tercih eder.
++   entry #k   kaydedilmiş tam Scala türündeki alttaki değer
++       Düz Java düzeyindeki birlikte çalışmaya geri dönen kaçış kapısı (`k`, Kotlin için): `pair.k`,
++       dönüştürme gerekmeden bir `kotlin.Pair[Text, Text]`'tir; böyle bir değer alan bir Java API'si için ya da
++       cephe sarmalayıcısının yakalayamadığı `toString`, `equals` ve `hashCode` için.
++   entry #selectDynamic   bir özelliği, bir `const`/`@JvmField` alanını ya da bir Java bean getter'ını okur
++       `facade.name`, bir Kotlin özelliğini getter'ı üzerinden, bir `const` ya da `@JvmField`
++       özelliğini alanı olarak ya da — Kotlin metadatası olmayan bir sınıf için — bean getter'ı
++       `getName()` ya da `isName()` üzerinden okur. Bir `String` sonucu `Text` olarak, null olabilen bir sonuç
++       `Optional` olarak, Kotlin türlü bir sonuç ise başka bir cephe olarak okunur. Bilinmeyen bir üye,
++       yakın eşleşmeleri Kotlin sözdiziminde adlandıran bir derleme hatasıdır.
++   entry #applyDynamic   bir fonksiyonu ya da metodu, bildirilen parametrelerine uyarlanmış argümanlarla çağırır
++       `facade.name(arguments)`, üyeyi Kotlin metadatasına ve sınıfın Scala görünümüne karşı
++       çözümler, her argümanın karşıladığı aşırı yüklemeyi seçer (tam uyum uyarlamaya
++       üstün gelir, bu yüzden `Text` hiçbir zaman `String` tadındaki iki aşırı yüklemeyi belirsiz kılmaz),
++       argümanları uyarlar — `String` için `Text`, cepheler açılır, lambda'lar fonksiyon türlerine
++       ve işlevsel arayüzlere, koleksiyonlar ve diziler köprülenir, sayısal türler genişletilir — ve
++       doğrudan çağrıyı üretir. Kotlin varsayılanları olan sondaki parametreler atlanabilir; ardından bir argüman listesi
++       gelen bir özellik, özelliğin değeri üzerindeki Kotlin `operator fun get`'ine ulaşır.
++       Eksik bir üye, karşılanamayan bir argüman listesi ya da belirsiz bir aşırı yükleme, üyeyi Kotlin'in
++       bildirdiği biçimde aktaran bir derleme hatasıdır.
++   entry #applyDynamicNamed   bir fonksiyonu adlandırılmış (ya da karışık) argümanlarla çağırır
++       `regex.find(startIndex = 2, input = t"1a2b")`: her adlandırılmış değer, bildirilen parametresinin
++       konumuna atanır ve konumsal değerler atanmamış en erken konumları doldurur;
++       doldurulmadan bırakılan bir konum bir Kotlin varsayılanı bildirmelidir. Bilinmeyen bir parametre adı,
++       bildirilen adları listeleyen bir derleme hatasıdır; varsayılanı olmayan eksik bir parametre ise adıyla belirtilir.
++   entry #updateDynamic   bir `var` özelliğine ya da bir Java bean setter'ına atama yapar
++       `facade.name = value`, Kotlin setter'ını ya da metadatası olmayan bir sınıf için `setName(value)`'yu
++       üretir. Setter aşırı yüklenmişse (`setColor(int)` ve `setColor(long)`), değerin tam
++       uyduğu aşırı yükleme, bir dönüşümle ulaşılana üstün gelir. Bir `val`'a ya da
++       setter'ı olmayan bir ada atama yapmak bir derleme hatasıdır.
++   entry #tuple   bir veri sınıfının bileşenleri, bir Scala demeti olarak
++       `make[kotlin.Pair[Text, Text]](t"a", t"b").tuple`, `(t"a", t"b")`'dir: `componentN`
++       fonksiyonları sırasıyla, her biri cepheyle inceltilmiş türüyle. Hiç bileşen bildirmeyen bir sınıf
++       bir derleme hatasıdır.
++   entry #scala   bir Kotlin ya da Java koleksiyonunun Soundness karşılığına açık bir kopyası
++       Bir `java.util.List` bir `List`'e, bir `java.util.Set` bir `Set`'e ve bir `java.util.Map`
++       bir `Map`'e kopyalanır; `String` öğeler `Text` olarak okunur (`regex.split(t"a1b2").scala` bir
++       `List[Text]`'tir). Kopya açıktır, çünkü bir cephe aksi hâlde sıfır maliyetli bir görünümdür;
++       başka herhangi bir tür üzerindeki bir cephede kullanmak bir derleme hatasıdır.
++   entry #apply   `facade(key)`: Kotlin'in `operator fun get`'i
++       Kotlin'in indeks sözdiziminin yaptığı gibi, verilen argümanlarla sınıfın `get` metoduna ulaşır;
++       böylece bir `MatchResult` cephesindeki `groups(0)`, `groups.get(0)`'dır.
++   entry #update   `facade(key) = value`: Kotlin'in `operator fun set`'i
++       Sınıfın `set` metoduna ulaşır ve sonucunu atar.
+
+@ 0 11 0 023fdd0598c3d1bf1bfd93b51acfbb8e
++       `KotlinDialect`, `Kotlin` ekosistemine tanımlarını veren `Dialect`'tir. Kendi
++       kendini çözümler (`#resolves` true'dur): bir metin kaynağını ayrıştırmak yerine `#resolve`,
++       adlandırılmış sınıfı makro sınıf yükleyicisi üzerinden — statik başlatıcılarını
++       çalıştırmadan — yükler, `kotlin.Metadata` ek açıklamasını kotlin-metadata-jvm ile okur ve
++       üyeleri ekosistemden bağımsız `Prototype`'lar olarak döndürür: fonksiyonlar, `val` ve `var`
++       özellikleri (getter'ları üzerinden ya da `const` ve `@JvmField` için yalın alanlar olarak) ve
++       kurucular (`<init>` adı altında). Çok dosyalı bir cephenin üyeleri
++       parça sınıflarından toplanır; iç içe bir sınıf noktalarla adlandırılabilir (`Regex.Companion`) ve
++       `$` ile ayrılmış ikili ad türetilir. Askıya alınan fonksiyonlar dışarıda bırakılır, çünkü JVM
++       biçimleri gizli bir devamlılık parametresi alır; bu yüzden bunlardan biri için tanılama `no member`'dır.
++       Çözümlemeler bir derlemenin ömrü boyunca tür adı başına önbelleğe alınır.
+
+@ 0 17 0 0760e6a470911e2d16414782a8fb2179
++         Materializer'ların çağrı ürettiği yan tablo girdisi. Bildiren sınıfı
++         (`#owner`; çok dosyalı bir cephe için parça sınıf), JVM `#jvmName`'ini ve
++         `#descriptor`'ını, üyenin `#static` olup olmadığını, bir `#property` olup olmadığını, doğrudan bir
++         `#field` olarak ulaşılıp ulaşılmadığını, `#arity`'sini, hangi parametrelerin `#defaults` bildirdiğini, parametre adlarını
++         (`#parameters`, adlandırılmış argümanlar için) ve `#vararg` olup olmadığını kaydeder. Bir değer sınıfının
++         üyeleri `-` içeren, ad karıştırmaya uğramış adlar taşır; cephe onları bu şekilde tanır ve
++         reddeder.
++     entry #owner   bildiren sınıfın adı
++     entry #jvmName   üyenin sınıf dosyasındaki adı
++     entry #descriptor   üyenin JVM tanımlayıcısı, `(Ljava/lang/String;)Z`
++     entry #static   üyenin statik olup olmadığı (üst düzey ya da `@JvmStatic` bir fonksiyon)
++     entry #property   üyenin bir fonksiyon değil de bir özellik olup olmadığı
++     entry #field   özelliğin doğrudan bir alan olarak okunup okunmadığı (`const`, `@JvmField`)
++     entry #arity   bildirilen parametre sayısı
++     entry #defaults   her parametre için varsayılan bir değer bildirip bildirmediği
++     entry #parameters   bildirilen parametre adları, sırasıyla
++     entry #vararg   son parametrenin bir `vararg` olup olmadığı
+
+@ 0 9 0 0d4ea33f8f0661301345720c244f0f63
++         `#name`'i, `#typed` yabancı türü ve `#optional`, `#variadic`
++         (`T... args`) olup olmadığı ya da bir `#default` değer taşıyıp taşımadığı; değerin kendisi sözleşme değil
++         davranıştır, bu yüzden yalnızca varlığı tutulur.
++     entry #name   argümanın adı
++     entry #typed   argümanın türü, lehçenin kanonikleştirdiği biçimde kanonikleştirilmiş
++     entry #optional   argümanın `optional` olup olmadığı
++     entry #variadic   argümanın değişken sayılı olup olmadığı
++     entry #default   argümanın bir varsayılan değer bildirip bildirmediği
++   entry .Member   bir arayüzün, mixin'in ya da ad alanının tek bir üyesi: bir öznitelik, işlem, sabit ya da kurucu
+
+@ 0 11 0 05bf470daadf4039169dbe40805fdc9f
++         Belirtimlerin ve webref'in yayımladığı biçimdeki bir parçayı
++         `WebIdl.Definition`'lara okur: arayüzler, mixin'ler, kısmi bildirimler, geri çağrım arayüzleri, sözlükler,
++         ad alanları, enum'lar, typedef'ler, geri çağrım fonksiyonları ve `includes` deyimleri; bunların
++         öznitelikleri, sabitleri, işlemleri (özel `getter`/`setter`/`deleter`
++         işlemleri ve `static` üyeler dahil), kurucuları, içsel bildirimleri ve `[Exposed]`
++         kapsamlarıyla birlikte. Diğer her genişletilmiş öznitelik tanınan yapıdır ve atılır. Türler
++         tam olarak `WebIdlDialect`'in kanonikleştirdiği gibi kanonikleştirilir — sayısallar
++         genişliği açık adlara, dize türleri `string`'e, `T?` `null` ile bir birleşime,
++         `void` `undefined`'a — böylece aynı dosyanın iki okuyucusu bir türün adı konusunda
++         uzlaşır. Dağarcığın dışındaki bir yapı atlanmak yerine `WebIdl.Error` bildirir;
++         bir tanım `};` ile bitmelidir.
+
+@ 0 5 0 16ace14a2fa38353000449cf0a0995be
++         Ayrıştırıcı kapsamda bir `Tactic[Wit.Error]` gerektirir: `strategies.throwUnsafely` ya da
++         okunamayan bir kaynağı `Unset` olarak okumak için `safely`.
++     entry .parse   bir WIT kaynağının belgeleri, her `package` bölümü için bir tane; okunamazsa `Wit.Error` bildirir
++   entry #Grammar   bildirimleri dönüştürme dağarcığına yansıtan dilbilgisi, `WitDialect`
++   entry #Emission   somutlaştırıcının adı, `xenophile.WasmInvoke`
+
+@ 0 1 0 1e05ff122415dfad1e675c7a84eee591
++ entry .WitDialect   yabancı gezinme için WIT dilbilgisi: dönüştürme dağarcığına yansıtılan bildirimler ve dünyalar

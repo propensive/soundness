@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 2 0 1f011a6c6952518915a1cab441a5db9d
++ İçerik çoğu zaman güvenilir bir etiket olmadan gelir ve baytlarından tanınması gerekir. Bir
++ `Media["…"]` örüntüsü bunu bir akış (bir Zephyrine `Cursor`) için yapar ve bir `Detection` bağlar:
+
+@ 0 4 0 18b7e3304103f2631e32fd845763a6a2
++ Sınır, gövdenin ilk satırından okunur. Bir `Content-Type` başlığı sınırı bildirmişse
++ onu ikinci argüman olarak verin, `Multipart.parse(body, t"xyz")`: ilk sınırlayıcıdan önceki
++ her giriş metni atlanır ve o sınırın sınırlamadığı bir gövde
++ `Multipart.Error` hatasını bildirir.

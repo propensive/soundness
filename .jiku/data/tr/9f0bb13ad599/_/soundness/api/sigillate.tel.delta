@@ -1,0 +1,122 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0c8aebbcc5fa8d0f1f490e0d394ed554
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 18d9b8eb055272b705a4c8a7570112e5
++ info   JOSE: imzalı ve şifreli belirteçler, JSON olarak anahtarlar ve bearer kimlik doğrulaması
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 5 0 1568b6bc0a765c590a9f4dadff0fe8ec
++     _Sigillate_, web API'lerinin kimlik doğrulamada kullandığı belirteçlerin ardındaki standartları
++     (RFC 7515–7519), yani [JOSE](https://www.rfc-editor.org/rfc/rfc7515) ailesini uygular: `Jws`, üzerinde bir
++     imza ya da MAC bulunan içerik; `Jwe`, şifrelenmiş içerik; `Jwk` ve `Jwks`, JSON olarak anahtarlar; ve
++     `Jwt`, ikisinden birinde taşınan bir talepler kümesi. Hepsi enigmatic'in anahtarları ve şifreleri
++     ile jacinta'nın JSON'u üzerine kuruludur.
+
+@ 0 3 0 08f49886b7ea3fbf0324bdd42871d1d4
++     Algoritmayı anahtarın türü seçer. Bir başlığın `alg` değeri, anahtarın şifresinin temsil ettiği
++     algoritmayla karşılaştırılır ve anahtarla ne yapılacağına karar vermek için asla kullanılmaz; bu nedenle bir
++     belirteç başka bir yolla denetlenmek üzere yeniden etiketlenemez:
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 0 1 0 1a8ec18672c39e03185024ae675e9c25
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 0ad93198262cba4102f10ea1980b5899
+
+% 0 1 0 15fecec1136068c01035a37d89ba0cd2
+
+% 0 1 0 1166258a5e9c00d8005e2019d58fd80e
+
+% 0 1 0 15d9e9539b91fada08baa01cab1bcfc5
+
+% 0 1 0 09583daf6313cc2613f1f3df627c02f3
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 098392ca96d9bb94167323c7f9c2a04c
+
+% 0 1 0 08c6a1e2df2e49520d917eb41b8ac957
+
+% 0 1 0 0f919ae58b75716307fb565236e72019
+
+% 0 1 0 19f482543f932e1713b0c4a3d38efd16
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 1 0 1c948d45ba03373419b271c209842386
++     Kütüphanenin üç kaynak kümesi vardır:
+
+@ 0 6 0 1bf58aa7ae48949108e0638f93cf1516
++     - `sigillate.core` — `Jws`, `Jwe`, `Jwk`, `Jwks`, `Jwt` ve başlığı, hatayı ve bir şifreyi
++       algoritma adına eşleyen tür sınıflarını barındıran `Jose`.
++     - `sigillate.http` — `Jwks.retrieve`, sahibinin yayımladığı URL'den alınan bir anahtar
++       kümesi.
++     - `sigillate.server` — `bearerAuth`, scintillate ara katmanı olarak bearer belirteci kimlik doğrulaması;
++       doğrulanmış belirteç `jwt` olarak kapsamdadır.
+
+@ 0 4 0 07c5232cdb1a6ff403991cfa173a8acf
++     Her şey `soundness` şemsiye modülüne aktarılır. Kendine ait seçim paketleri
++     yoktur; imzalama ve şifreleme bir `Crypto` sağlayıcısı (`providers.javaBaseProvider`),
++     özel anahtar okumak bir `Cloak` (`cloaks.heapCloak`), belirteç doğrulamak ise bir
++     `Clock` gerektirir; her başarısızlık bir `Jose.Error` olur.
+
+% 0 1 0 0afd0252650f07bc02371d49ca8ea624
+
+% 0 1 0 0afd0252650f07ae02371d49ca8ea616
+
+% 0 1 0 0afd0252650f07b402371d49ca8ea61c
+
+% 0 1 0 0afd0252650f07bd02371d49ca8ea625
+
+% 0 1 0 0d279ef8f3faed7101fb8a9080e2ef7c
+
+@ 0 1 0 17d9f76318a7b6c906ba68f88f0e1817
++ entry .Jws   bir JSON Web Signature: üzerinde imza ya da MAC bulunan içerik ve başlığı
+
+% 1 1 0 16ae6fe5a457bae7048183941dbd92f9
+
+@ 0 4 0 08f45c7d675d50760eed1cc0c38cc92b
++       `Jws(payload, key)`, anahtarın şifresinin temsil ettiği algoritmayla imzalar.
++       `#verify` imzayı açık ya da simetrik bir anahtara karşı denetler ve yükü verir;
++       yüke ulaşmanın tek yolu budur. Kompakt serileştirme `Text` kodekidir;
++       JSON serileştirmeleri `#flattened`, `Jws.general` ve `Jws.read` olur.
+
+@ 0 1 0 1ea449b11cb1e7810e477ec7c7cab379
++ entry .Jwe   JSON Web Encryption: alıcısına iletilen bir anahtarla şifrelenmiş içerik
+
+% 1 1 0 0d4259bad081eca11eeb15b434744e4b
+
+@ 0 3 0 10243a5f08f9f5b300c0b7e37628aedc
++       `Jwe[content](payload, key)`, tür argümanının adlandırdığı içerik şifresiyle şifreler ve
++       anahtarını, alıcının anahtarının temsil ettiği anahtar yönetimi ailesiyle
++       iletir; `#decrypt` bunu tersine çevirir. Şifre çözmedeki her başarısızlık aynı hatadır.
+
+@ 0 1 0 1882e86fd62e8c350607debc7a10aeaa
++ entry .Jwk   bir JSON Web Key: JSON nesnesi olarak açık, özel ya da simetrik bir anahtar
+
+% 1 1 0 12d35099084b1dc307cd7ac775a63298
+
+@ 0 3 0 047245c45fa3fc91051bd5681784f8a4
++       `Jwk(key)` açık bir anahtar yazar, `Jwk(key, Divulgence)` ise özel ya da simetrik bir anahtar.
++       `#publicKey`, `#privateKey` ve `#symmetricKey` onu adı belirtilmiş bir şifrenin anahtarı olarak geri okur;
++       `#thumbprint` ise RFC 7638 parmak izidir.
+
+@ 0 1 0 12c390603090b3b804fc2cb473c089b3
++ entry .Jwt   bir JSON Web Token: kayıtlı talepler ve bir uygulamanın kendi talepleri
+
+% 1 1 0 1cd1f4f810fb48c604d6652902a5f17d
+
+@ 0 3 0 18c182f6f854eeda030f5ca22f1152c1
++       `Jwt.verify` imzalı bir belirteci bir anahtara, geçerlilik süresini ise kapsamdaki
++       `Clock` değerine karşı denetler. `#validate` vereni ve hedef kitleyi denetler, `#sign` ise ondan
++       bir `Jws` oluşturur.

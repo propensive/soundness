@@ -1,0 +1,722 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0706085bebe1c98807dce18244ccff80
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1d43a64c1a2f730d11073077cd535c3e
++ info   sarmalayıcı olmadan bulunmayan değerler: `Optional`, `Unset` ve onları tüketen birleştiriciler
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 127fada871b6951209725c9cd98dedfb
++     _Vacuous_, bulunmayabilecek bir değeri `Optional[value]` olarak temsil eder; bu tür
++     tam olarak `Unset | value` birleşim türüdür: mevcut bir değer, ayırılacak ya da açılacak bir
++     `Some` olmaksızın değerin kendisidir ve yokluk tek bir nöbetçi değer olan `Unset`'tir.
++     `null`'ın aksine yokluk türde görünür ve yanlışlıkla başvurusu çözülemez; `Option`'ın aksine
++     isteğe bağlılık *düzdür* — bir birleşim tekrarlanan bir üyeyi soğurur, dolayısıyla
++     `Optional[Optional[Int]]`, `Optional[Int]` ile aynı türdür ve `Some(None)` gibi bir
++     "mevcut yokluk" hiç yazılamaz.
+
+% 2 1 0 1696b11c151b1d07095889b92fd3e36c
+
+% 3 1 0 0f1d73d8431aa6e70685a680754c6b93
+
+% 5 1 0 09e723e51317da1a12c313158255c4bb
+
+% 1 1 0 0fc73d1592aeb98a0816c106166da67f
+
+% 0 1 0 02ae34b08665da771eb933bb7e7d0cfc
+
+% 0 1 0 1d779d3648026b2804962c0f82507f95
+
+% 0 1 0 18047cf2012f34a9165b98bd44f2be2e
+
+% 0 1 0 0a57ed76b535b82405c90cfdbfea28d5
+
+% 0 1 0 17c665027c78dcf303f8e59f1604342d
+
+% 1 1 0 13234b1eff6504dd170db26a8b744bc7
+
+@ 0 9 0 062d7f3a38cac862146cedfe67b77943
++     Birleştiriciler, yanıtladıkları sorular gibi okunur. `or` bir yedek değer sağlar; `let`
++     mevcut bir değeri dönüştürür ve `Unset`'i olduğu gibi geçirir, böylece `Option`'ın
++     hem `map` hem de `flatMap` gerektireceği yerde iş görür; `lay` bir yedek değeri ve bir dönüşümü
++     birlikte alır ve bu yüzden düz bir değer döndürür; `present` ve `absent` doğrudan sorar; `mask`
++     bir yüklemi sağlamayan mevcut bir değeri atar; `assume` ve `presume` bir değer şart koşar;
++     biri `Optional.Error` fırlatarak, diğeri türün `Default` değerine dönerek. Öteki yönde ise
++     `unless`, `puncture` ve `only` herhangi bir değeri bir koşula bağlı olarak isteğe bağlı yapar;
++     `optional`/`option`/`javaOptional` da sınırda, `Option` ya da `java.util.Optional`
++     konuşan kodla dönüşüm yapar.
+
+@ 0 4 0 1b45ec2358d3616210f5bda93271c2f2
++     `Optional` bilinçli olarak bir monad değildir: `flatMap` yoktur ve üzerinde bir `for`
++     kavrayışı da yoktur. Yokluk, ortaya çıktığı yerde — değerin elde edildiği yere yakın bir
++     noktada — ele alınır; sonraki her adımın hesaba katmak zorunda olduğu bir sarmalayıcı içinde
++     program boyunca taşınmaz.
+
+@ 0 9 0 1ded330ed6df580e068587d180fbbef2
++     Düz temsilin, derleyicinin dayattığı tek bir bedeli vardır. Soğurma, birleşimin
++     iki üyesi de bilindiği için işler; *soyut* bir tür için ise bilinmezler:
++     sonradan zaten isteğe bağlı bir şeyle somutlaştırılan bir `value`, ayrı kalması amaçlanan
++     iki yokluğu birleştirirdi. Bu yüzden birleştiriciler, alıcılarının türünün gerçekten bir
++     `Optional` olduğuna dair bir `Optionality` kanıtı ister (düz bir `Text` üzerinde `let` çağırmak
++     bir derleme hatasıdır, _the type Text is not an `Optional`_) ve soyut bir `value` için
++     `Optional[value]` alan genel bir metot, imzasında `value: Concrete` ister.
++     `Distinct` ve `Mandatable` diğer iki tür düzeyindeki olgudur: bir türün bir birleşimin
++     üyesi olmadığı ve mevcut bir değerin sahip olduğu isteğe bağlı olmayan tür.
+
+@ 0 3 0 0685b4409bf0c80601f0d88d860b391b
++     `Option` ile her adım sarmalar ve sonuç bir `Some(None)` olabilir; `Optional` ile
++     mevcut bir değer kendisidir, `let` asla iç içe geçmez ve bir yedek değer soruyu sorulduğu
++     yerde kapatır:
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 0 1 0 08fe819a6e2aebe30624e78931dfb6f9
+
+% 1 1 0 0f8f6f5776eb461a078e69d3290a8cc8
+
+% 0 1 0 0f8299b11ead136f154f73be68e00d99
+
+% 0 1 0 1a28dd72cee4dd9e1352a4892c7e0381
+
+% 0 1 0 0959ba81820bd8641e5ff330437e6d43
+
+% 0 1 0 0f9d9e3ac544c2a1116c8d1aae36a5de
+
+% 1 1 0 18c67fe897c5a8f20ca55e8b4b769272
+
+% 0 1 0 181741a316dd330109027e39c9be6112
+
+% 0 1 0 12babffaf6418d861ddb7d45170ed243
+
+% 0 1 0 07e4d399d6af781a040973cdfdd6e5e4
+
+% 0 1 0 00ccfc13e068262b0671209eaad560d8
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 3 0 09ce040e31379aa806bcfe8ff09b3e26
++     Hiçbir şey bulamayabilecek her koleksiyon erişimcisi — `Populated` olduğu kanıtlanmamış
++     bir liste üzerinde `head`, bir `Map` üzerinde `at`, bir `Sequence` üzerinde indeks — bir `Optional`
++     döndürür; bu yüzden buradaki birleştiriciler koleksiyonların sonuçlarını tüketmenin olağan yoludur.
+
+@ 0 6 0 0bbbe87ad454015307898ff8bd0d731b
++     Kütüphane tek bir kaynak kümesinden, `vacuous.core`'dan oluşur; JVM, Scala.js
++     ve Scala Native için derlenir ve her şey `soundness` şemsiye modülüne aktarılır. Tek
++     given'ları companion nesnelerindedir (`Default`'un, bariz bir sıfırı olan türler için örnekleri;
++     makro destekli `Concrete`, `Distinct`, `Mandatable` ve `Optionality` kanıtları) ve bu yüzden
++     içe aktarma gerektirmeden çözümlenir. `Unsafe` yetenek belirteci de burada, onu sağlayan
++     contingency'nin `unsafely`'sinin altında yer alır.
+
+% 0 1 0 175aa1e37ddd2f8e0f205fbc28fe837e
+
+% 0 1 0 17b184332d68ddbd0ea0c7793d372402
+
+% 0 1 0 04b7fe4eeb61a72b0069899a791d11dd
+
+% 0 1 0 1bd9060f4226978912e72179cbe1526f
+
+% 0 1 0 0adb5bed2b9a74420680f8c1be1f8562
+
+% 0 1 0 0994a53cda02c88c1d64c8b550b69882
+
+@ 0 1 0 008824c8be783c4e0fd27a19676a176f
++ entry .Optional   bulunmayabilecek bir değer, düz birleşim `Unset | value` olarak
+
+% 1 1 0 1a370a89e56ba4c91b322f33f41a1b4c
+
+@ 0 6 0 1a2dd6ccd9cf379e0f016bafd4a21c75
++       `Optional[value]`, `Unset | value` tür takma adıdır. Mevcut bir değer kendisi olarak
++       saklanır, aktarılır ve okunur; yokluk `Unset`'tir. Bir birleşim tekrarlanan bir üyeyi
++       soğurduğundan `Optional[Optional[Int]]`, `Optional[Int]`'tir; dolayısıyla isteğe bağlılık asla iç içe geçmez ve
++       belirsiz bir "mevcut yokluk" yoktur. Bu nedenle bir `Optional[Text]` tutmanın, bir `Text`
++       tutmanın maliyetinden fazla bir maliyeti yoktur; tasarımın bütün gerekçesi de budur: `Option`
++       her mevcut değer için bir `Some` ayırır.
+
+% 2 1 0 0aa9b5d506726a8a1da8e784d1b126d3
+
+% 3 1 0 019ccde94295e0f71576611a97d53df8
+
+% 0 1 0 0fd0c2aa4bf08bc112ea7bddb8a6cbfe
+
+% 0 1 0 0770ebee5149d3901254a32e3f09a2f5
+
+% 0 1 0 1a646051fd1ea16912c834c28bd2c5ea
+
+% 0 1 0 055a83a8a11c5c6d10d35412564d020e
+
+% 0 1 0 132d55f8ee76ac8913e4cc2c57b01fc5
+
+% 1 1 0 16f7ee77fab21e040cd481dbcd9904b6
+
+@ 0 6 0 01451626afe62e090f5ec27386799eb2
++       Birleştiriciler — `or`, `let`, `lay`, `present`, `absent`, `mask`, `assume`,
++       `presume`, `option`, `javaOptional`, `letGiven`, `layGiven` — paket düzeyindeki
++       genişletmelerdir; her biri, alıcının türünün bir `Optional` olduğuna dair bir `Optionality`
++       kanıtıyla korunur; `Optional.check[value]` aynı denetimi açıkça yapar. Nesnede,
++       boş olabilen bir Java sonucunu bir `Optional`'a çeviren `.apply` ile, katı eşitlik altında
++       herhangi bir değerin `Unset` ile karşılaştırılmasına izin veren iki `CanEqual` given'ı bulunur.
+
+@ 0 11 0 102ade784d06dce319ce660f07b60b87
++       Yakalama denetimine ilişkin iki olgu kullanıcı için önemlidir. Birleşimin içindeki bir
++       *dondurulmuş dizi* — örneğin `Optional[Data]` döndüren bir metot — metot aynı zamanda bir
++       yetenek parametresi de aldığı anda (bir `Loggable` ya da `logs Event` sözdizimi kolaylığı)
++       her çağrı noktasında salt okunur bir yakalamaya tazelenir ve bu sonuç artık `safely`'ye ya da bir tür
++       değişkenine giremez; işe yarayan biçim, `Optional[Data]` döndüren yeteneksiz bir metodun,
++       günlüğe yazmayı yapan bir `inline` kabuktan çağrılmasıdır; kabuk da baytlar üzerinde
++       `let` yerine `present` sınamalıdır, çünkü onlar üzerindeki bir lambda onları
++       yeniden tazeler. Ayrıca bir *yeteneğin* `Optional`'ı (`Optional[Handle^]`),
++       bir `| Null` nöbetçi değeri ve akış tiplemesi yerine, ilk durumu `case Unset =>` olan bir
++       `match` ile dallandırılmalıdır; aksi hâlde ayrılık denetleyicisinin tüketilmiş bir değeri
++       izlemesi kaybolur.
+
+% 0 1 0 0e987195d2e6f41b1acfb781d9d7a59c
+
+% 0 1 0 154dbda59e8f4ebc1dd25f29402e5a96
+
+% 0 1 0 049564bfa1ff3328011c14af770fd337
+
+% 0 1 0 1a13a359d9eb562a1d0546da0a4c4a93
+
+% 0 1 0 0915f937c35f32e3109f1e21fc8a7d86
+
+@ 0 16 0 0fa6169b25776ccd1647fc2f5f6b2ba5
++   entry .Unset   tek yok değer; türü opak `Unset`'tir
++       `Unset` hem opak tür `Unset <: Matchable & caps.Pure` hem de onun tek değeridir.
++       Altta yatan temsil `null`'dır; böylece mevcut bir değer asla kutulanmaz ve
++       bir yokluğun maliyeti yoktur, ancak tür opaktır: `Unset`, `Null`'ın bir alt türü değildir,
++       bu yüzden `nn` onu ayıklamaz ve `Unset | value` given çözümlemesinde öngörülebilir
++       biçimde normalleşir. Saftır; dolayısıyla `value` saf olduğunda `Optional[value]` da saftır. Ad
++       paket düzeyinde de dışa aktarılır, böylece `Unset`'e yalnızca `import soundness.*` ile
++       ulaşılır.
++   entry .unsetEquality   `CanEqual[value, Unset]`: herhangi bir değer `Unset` ile karşılaştırılabilir
++       Katı eşitlik altında `optional == Unset`, kendine ait `CanEqual`'ı olmayan bir `value`
++       için aksi hâlde reddedilirdi; bu given ve `.equalityUnset` karşılaştırmaya iki sırada da
++       izin verir; `absent` ve `present` de buna derlenir.
++   entry .equalityUnset   `CanEqual[Unset, value]`: `Unset` herhangi bir değerle karşılaştırılabilir
++   entry .apply   boş olabilen bir değeri bir `Optional`'a çevirir: `Optional(javaResult)`
++       `Optional(value)`, `value` `null` olduğunda `Unset`, aksi hâlde `value`'dur. Bir
++       Java API'sinin boş olabilen sonucu için giriş noktasıdır:
+
+% 2 1 0 11035a1fed60cb4700fb59230d9db1ee
+
+% 3 1 0 08aa7682181e7c2b05c7babda83ffb9e
+
+% 0 1 0 08d2cf01bd8261fc1185d3d1d0f7df81
+
+% 1 1 0 0a32625e39e1c5451e78b7a4c87915c1
+
+@ 0 9 0 11e6f5e4079e99eb053a83d8d2f13a46
++   entry .check   bir türün bir `Optional` olduğuna dair derleme zamanı denetimi
++       `Optional.check[value]`, `Unset` `value`'nun bir alt türüyse hiçbir şeye açılmaz,
++       aksi hâlde `↯/s.20.3` hatasıyla, _the type `value` is not an `Optional`_, derlenemez.
++       `Optionality` given'ının yaptığı şey budur; özelliği doğrudan doğrulamak isteyen kod
++       için açığa çıkarılmıştır.
++   entry .Error   değer bulunmadığında `assume` tarafından bildirilir
++       Hata `↯/s.20.4`: _the value was not set_. `assume` tarafından fırlatılır; bu metot kapsamda bir
++       `CanThrow[Optional.Error]` gerektirir (`import unsafeExceptions.canThrowAny` ya da onu
++       çevreleyen bir `unsafely`), tam da varlığın denetlenmemiş bir iddiası olduğu için.
+
+@ 0 6 0 03cf1029fb28ed7609c39196defdc2f1
++ entry .Unset   tek yok değer, `Optional.Unset`'ten dışa aktarılır
++     Her `Optional`'ın bulunmadığında tuttuğu değer ve o değerin türü. Bu,
++     `Unset`'in bir anahtar sözcük gibi okunması için paket düzeyinde dışa aktarılan `Optional.Unset`'tir.
++     `== Unset` ile karşılaştırın (`Optional` içindeki `CanEqual` given'ları buna izin verir),
++     `case Unset =>` ile eşleyin ve bulunmayan bir `Optional[Text]`'i tür argümanı olmadan `Unset`
++     olarak oluşturun, çünkü `Unset` her `Optional`'a uyar.
+
+@ 0 7 0 1194b804a4d1c4631be3884c014a992f
++ entry .or   mevcutsa değer, değilse bir yedek değer
++     `optional.or(fallback)`, değer mevcut olduğunda değerin kendisi, aksi hâlde `fallback`'tir;
++     yedek değer adla geçirilir ve yalnızca gerektiğinde değerlendirilir. Sonucu düz bir `value`'dur, bu yüzden
++     `or`, bir `let` zincirinin olağan son adımıdır. Bir makrodur: `optimizable` bir blok olan
++     alıcı, yedek değer bloğa doğrudan, ara bir `Optional` olmadan sağlanacak biçimde
++     yeniden yazılır; türü bir `Optional` olmayan bir alıcı ise
++     bir derleme hatasıdır (465, _the type `T` is not an `Optional`_).
+
+% 2 1 0 154890cbcddceb5d196141977e50fdc3
+
+% 3 1 0 05eab28529bd897c1c9565b417580f5d
+
+% 5 1 0 06b28d25c8cbf90f002480cd4a39b3b8
+
+% 0 1 0 11b8ab6c837786d40ff8bb792f475633
+
+% 1 1 0 1d9140308c08930708285f5e46f104c9
+
+@ 0 4 0 1c2a4e61c4b6f5550fc7e05945355a70
++ entry .let   mevcut bir değeri dönüştürür; `Unset`'i olduğu gibi geçirir
++     `optional.let(lambda)`, `lambda`'yı mevcut bir değere uygular ve bulunmayan bir değer için
++     `Unset` verir. İsteğe bağlılık düz olduğundan, kendisi bir `Optional` döndüren bir `lambda`
++     ek bir katman eklemez — `let`, `Option`'ın hem `map` hem de `flatMap` gerektirdiği yerde iş görür:
+
+% 2 1 0 00063737a05f887d0acd5bb349cb7c59
+
+% 3 1 0 19b4aace648a99451a134943dfa2e5ad
+
+% 0 1 0 1f75af68868fa268023b184b82e9513e
+
+% 1 1 0 1db41a627153b12d0d9332747339e72d
+
+% 0 1 0 098208b9b5ab3c2f1c227c37cc2d87db
+
+% 0 1 0 1cc370ff7219bf7107782233fbb35873
+
+% 1 1 0 05747d045de6cddf1bb236cbfdc42888
+
+@ 0 2 0 0bbb0a396d3b5d2216822ad0f528619b
++     Alıcının türü için bir `Optionality` kanıtı gerektirir; bu kanıt her `Optional` için
++     örtük kapsamdadır.
+
+@ 0 4 0 04ddc1c208ff19a20479c1368cec815f
++ entry .lay   yokluk için bir yedek değer ve varlık için bir fonksiyon; düz bir değer verir
++     `optional.lay(alternative)(lambda)`, değer mevcut olduğunda `lambda(value)`, aksi hâlde
++     `alternative`'dir (adla geçirilir); bu yüzden bir `Optional` yerine düz bir `value2`
++     döndürür. Tek adımda `let` ve `or`'dur ve satır içine alınır.
+
+% 2 1 0 0229422133a20cd500369026d490e3fa
+
+% 3 1 0 1e122defefc895530144e0560223dcd7
+
+% 5 1 0 077e6267c6fb42d00aaa28e83d8a72ee
+
+% 0 1 0 0a218052f5cc87070f9aebd566abe03e
+
+% 1 1 0 1b1a10b10a00522c19e76ee0753fb13d
+
+@ 0 4 0 00776338fed22a190d1b23873d82db51
++ entry .letGiven   mevcut değerin bağlamsal değer olarak sağlandığı `let`
++     `optional.letGiven(block)`, `block`'u mevcut değer bir `given` olarak varken değerlendirir;
++     bulunmayan bir değer için `Unset` verir. Gövdesi değeri adıyla anmak yerine celbeden bir blok
++     (bir `Tactic`, bir `Classloader`, bir oturum) içindir.
+
+@ 0 3 0 0a93b2cf6652a9741ceaed751fe44f93
++ entry .layGiven   mevcut değerin bağlamsal değer olarak sağlandığı `lay`
++     `optional.layGiven(alternative)(block)`, `block`'u mevcut değer bir `given` olarak varken,
++     değer bulunmadığında ise `alternative`'i (adla geçirilir) değerlendirir ve düz bir değer döndürür.
+
+@ 0 3 0 148e42899a89f8a305e2c3b226436242
++ entry .present   değerin mevcut olup olmadığı
++     `optional.present`, satır içine alınmış `optional != Unset`'tir. Bir `Optionality` kanıtı gerektirir,
++     bu yüzden yalnızca bir `Optional` olan bir tür için sorulabilir.
+
+@ 0 2 0 01600db13bc49ede0acb84589cc9eb5b
++ entry .absent   değerin `Unset` olup olmadığı
++     `optional.absent`, satır içine alınmış `optional == Unset`'tir.
+
+@ 0 4 0 121c748e6bef61ce0be47d43371c9c1b
++ entry .mask   bir yüklemi sağlayan mevcut bir değeri atar
++     `optional.mask(predicate)`, değer mevcut olduğunda ve `predicate` onun için geçerli olduğunda
++     `Unset`, aksi hâlde değişmemiş alıcıdır. Anlam "maskeleyip çıkarmak"tır: yüklem
++     neyin *kaldırılacağını* adlandırır.
+
+% 2 1 0 1736acea32562a280f0dba98eb6630c3
+
+% 3 1 0 1ef33fa2fa2b91a107adc64658df0e5e
+
+% 5 1 0 02c2e904bba882e309fed38ef1bf2e05
+
+% 0 1 0 1b015851dd7a433d10f3eefc8049ed00
+
+% 1 1 0 0203b8ec6e26c7f30ae76202bb52ea19
+
+@ 0 6 0 157d717b1bb0d3e7158bfa3efb12b1ca
++ entry .assume   değer ya da bulunmuyorsa fırlatılan bir `Optional.Error`
++     `optional.assume` varlığı iddia eder. Denetlenmemiş bir iddiadır, bu yüzden kapsamda bir
++     `CanThrow[Optional.Error]` gerektirir — `import unsafeExceptions.canThrowAny` ya da onu
++     çevreleyen bir `unsafely` — ve iddia yanlış olduğunda `↯/s.20.4` hatasını, _the value was not set_,
++     fırlatır. Kodun yokluğun ne anlama geldiğini söyleyebildiği yerlerde `or`, `lay` ya da bir eşleme
++     tercih edilmelidir.
+
+% 2 1 0 0bc6ff54b90c1eaf11bec9b00b60b177
+
+% 3 1 0 18af29e89a27b9e114c7b25ce71b36a5
+
+% 0 1 0 0e561fef8d61f71209e71e56fc02c68d
+
+% 2 1 0 0cfdfa664d0e752a0795ff937076fea0
+
+% 0 1 0 182ede9beda3f112152c8e76a8c04214
+
+% 1 1 0 05fd47d94d23204e05061422fe667204
+
+@ 0 4 0 1073a1592680d8381125e9545c6b75b6
++ entry .presume   değer ya da bulunmuyorsa türün `Default` değeri
++     `optional.presume`, bir `Default` örneği olan bir `value` için `optional.or(default)`'tur:
++     boş bir metin, sıfır, boş bir liste. `Default`'u olmayan bir tür varsayılamaz; bu
++     da çalışma zamanında bir sürpriz değil, bir derleme hatasıdır.
+
+% 2 1 0 01d6f47bb02c0f0f0d9215cff7e65386
+
+% 3 1 0 154c77a74fa292b301f9ba544823c30d
+
+% 5 1 0 1f190016da824a440c81166f24f599e6
+
+% 0 1 0 1699d8db09c995cc0b631868c525cee1
+
+% 1 1 0 0ae2ad924494b6a11e7b5f630e3a75de
+
+@ 0 4 0 0ba7ef6999aff7621b8d5130c0afa8c6
++ entry .option   `Option` konuşan kodla sınır için, değer bir `Option` olarak
++     `optional.option`, `Some(value)` ya da `None`'dır. Dönüşüm bir programın kıyısı için
++     tasarlanmıştır — `Option` döndüren ya da alan bir kütüphane — ve `optional` geri dönüştürür;
++     bir Soundness programının içi yalnızca `Optional` konuşur.
+
+@ 0 3 0 1f4545426cec296c1349dbbd76479d36
++ entry .javaOptional   Java API'leri için, değer bir `java.util.Optional` olarak
++     `optional.javaOptional`, `java.util.Optional.of(value)` ya da `java.util.Optional.empty`'dir;
++     bir `java.util.Optional` üzerindeki `optional` geri dönüştürür.
+
+@ 0 5 0 0bf0ed8a9b2534a21bbef101d3d4fa15
++ entry .optional   bir `Option` ya da bir `java.util.Optional`, bir `Optional` olarak
++     İki genişletme aynı adı paylaşır: `option.optional`, bir `Some`'ın değeri ya da `None` için
++     `Unset`'tir; `javaOptional.optional` ise bir `java.util.Optional` için aynısıdır. İkisi de
++     içeri doğru sınır dönüşümleridir; `option` ve `javaOptional` ise dışarı doğru
++     dönüşümlerdir.
+
+% 2 1 0 05a1b8613ed372f712ae1ef7ebb1afe6
+
+% 3 1 0 1caf706b2470b8b304465848c900e576
+
+% 0 1 0 0918ac854f2391ed1e4a76fb228686dc
+
+% 0 1 0 0bf25de79db43ae50b418d3edcb99c5d
+
+% 1 1 0 049707706f6a5c821f762df5bcee71a9
+
+@ 0 4 0 1e7aba6988ce53ed1486824b526081f0
++ entry .unless   bir değeri isteğe bağlı yapar: bir yüklem geçerli olduğunda `Unset`
++     `value.unless(predicate)`, `predicate(value)` geçerliyse (ya da bir `Boolean` alan aşırı
++     yüklemede koşul doğruysa) `Unset`, aksi hâlde `value`'dur. Koşul
++     *atılacak* durumu adlandırır.
+
+% 2 1 0 01d5c7ba1a66cdca05a842925f138f27
+
+% 3 1 0 03a786a26e45b308071163558961beef
+
+% 0 1 0 1c0cff94d43c0b190a4aaf040c3e9411
+
+% 0 1 0 1341a6fe1f5d5fc3045f14fa06d38179
+
+% 0 1 0 0592a38b0a91d56e189db32a1f2224d3
+
+% 1 1 0 1253b03de9931645109f3b27cfc94311
+
+@ 0 3 0 0c32b022741488c81ce4b20a7a4ea465
++ entry .puncture   bir değeri isteğe bağlı yapar: belirli bir değere eşit olduğunda `Unset`
++     `value.puncture(point)`, `value == point` olduğunda `Unset`, aksi hâlde `value`'dur; bir API'nin
++     yokluk için kullandığı nöbetçi değerler içindir — boş metin, `-1`, `0`:
+
+% 2 1 0 11c15f8f013817721c638f0403f299a6
+
+% 3 1 0 1a28160f4838bba8197b8b1d5732b16c
+
+% 0 1 0 0ba500c57ef7f1290b4a4e487c162a92
+
+% 1 1 0 1b01e82e5989ff581cc9db37b537e073
+
+@ 0 5 0 1e95a246740642da08b5a2d3ae60ac10
++ entry .only   bir değeri yalnızca kısmi bir fonksiyonun tanımlı olduğu yerde tutar ve onu uygular
++     `value.only { case pattern => result }`, kısmi fonksiyon `value` için tanımlı olduğunda
++     `result`, aksi hâlde `Unset`'tir: tek bir eşlemede bir süzgeç ve bir dönüşüm.
++     Kısmi fonksiyon bir yeteneği yakalayabilir (hata bildiren bir çıkarıcı kendi `Tactic`'ini
++     yakalar), bu yüzden yakalayan bir değer olarak alınır.
+
+% 2 1 0 140a74f5448aba1d1aa1a61ef5aa7451
+
+% 3 1 0 06c9e65c5af499c00e7c2ee928902616
+
+% 0 1 0 1c52ea8c8e3416080e601a2b16a65de6
+
+% 1 1 0 1e21451aa471fcd70ca0144919301faa
+
+@ 0 4 0 0b0a05015b8447331c6c1b019ac197e0
++ entry .per   bir fonksiyonu bir değere yalnızca isteğe bağlı ikinci bir argüman mevcutsa uygular
++     `value.per(optional)(lambda)`, `optional` mevcut olduğunda `lambda(value, present)`,
++     bulunmadığında ise değişmemiş `value`'dur: isteğe bağlı bir ayarı bir oluşturucuya uygulamanın
++     biçimi, `element.per(start)(_.start = _)`.
+
+@ 0 7 0 07858f8200bad89d09a2dee715e48971
++ entry .compact   bir koleksiyonun ya da `Optional`'lardan oluşan bir yineleyicinin mevcut öğeleri
++     `collection.compact` her `Unset`'i atar ve mevcut değerleri, koleksiyonun kendi biçiminde
++     yeniden kurulmuş olarak verir: bir `List[Optional[Text]]` bir `List[Text]`'e, bir `Set` bir
++     `Set`'e sıkışır. Herhangi bir `Traversable` koleksiyonda çalışır; bir `murmuration`
++     `Iterator[Optional[value]]^` üzerindeki aşırı yükleme
++     yineleyiciyi tüketir ve ilerledikçe bulunmayan öğeleri atan bir `Iterator[value]^`
++     verir. Sonuç, isteğe bağlılığı kaldırılmış öğe türüyle tiplenir.
+
+% 2 1 0 185a04424ea9be0b070cae84281630b4
+
+% 3 1 0 16381a3ed6938788075798393d530006
+
+% 0 1 0 02e3dec0b60b162617c4b60051f091aa
+
+% 1 1 0 01d93752c2b9d65f0d10fc41cd7f6193
+
+@ 0 4 0 17c73ca90c208f651caa579a7d44a06c
++ entry .entire   her öğe mevcutsa koleksiyonun tamamı, değilse `Unset`
++     `collection.entire` ya hep ya hiçtir: hiçbiri `Unset` değilse, her öğeden oluşan,
++     kendi biçimindeki koleksiyonun bir `Optional`'ı; herhangi biri bulunmuyorsa `Unset`. Tek bir varlık taraması yapılır ve
++     yanıt sonucun türüne kaydedilir; `compact` ise boşlukları sessizce atardı.
+
+@ 0 3 0 0cb8dbc1a27ef7751cc182c7a861d41f
++ entry .default   bir türün celbedilmiş `Default` değeri: `default[Text]`, `t""`'dir
++     `default[value]`, `summon[Default[value]]()`'dir; bir türün geri döndüğü değerdir.
++     `presume`, bulunmayan bir `Optional` için aynı örneği kullanır.
+
+@ 0 7 0 1209bf6be3af628f1fb4b9170b9954dd
++ entry .optimizable   yedek değerini `or`'un doğrudan sağlayabileceği bir bloğu işaretler
++     `optimizable[value] { default => body }`, yedek değeri alan bir lambdadan bir `Optional[value]`
++     oluşturur ve başlangıçta `Unset`'e uygulanır. Sonuç
++     hemen `or(fallback)` tarafından tüketildiğinde, `or` makrosu uygulamayı, lambdaya
++     bunun yerine `fallback` geçirilecek ve ara bir `Optional` oluşturulmayacak biçimde
++     yeniden yazar: concordance'ın indeksli `apply`'ı bunu kullanır; böylece `xs(index).or(fallback)`
++     yuvayı yedek değer elde hazırken okur. Kütüphane kodudur; bir programın buna pek ihtiyacı olmaz.
+
+@ 0 5 0 0a5273359fc9400013b4813c173aa269
++ entry .invite   kapsamda varsa bir türün örneği, yoksa `Unset`
++     `invite[entity]`, bir `transparent inline` celbetmedir; `entity` türünden bir given
++     mevcut olduğunda onu, aksi hâlde `Unset` verir; `summon` ise bu durumda
++     derlenemezdi. Bir metodun mevcutsa kullandığı, değilse onsuz idare ettiği isteğe bağlı
++     bir yetenek — bir günlükçü, bir tanılama bağlamı — içindir.
+
+@ 0 1 0 0ebad75d57717f1b19a47e91868c68d7
++ entry .Default   bir türün geri döndüğü değer; `presume` ve `default` tarafından kullanılır
+
+% 1 1 0 1518a7c7e5d1b73412d931cbeaf981a3
+
+@ 0 5 0 1c6052c6b9f801b80e595c54cbae0b0f
++       Bir `Default[value]` adla geçirilen bir thunk'tır, `() => value`; böylece hesaplaması
++       pahalı olan bir varsayılan yalnızca kullanıldığı yerde hesaplanır. Örnekler,
++       companion nesnesinde bariz bir sıfırı olan türler — `Int`, `Long`, `Text`, `String`,
++       `List`, `Set`, `Sequence` — ve `ValueOf`'u olan her tekil tür için bulunur; bir tür
++       kendi varsayılanını bir tane tanımlayarak bildirir:
+
+% 2 1 0 0f05661f94fee13c0a2cbc956b3f2ffd
+
+% 3 1 0 056ac322345efad8105cf09d74a45d04
+
+% 0 1 0 1bbc976b14be7b890cead1b7da3c29cd
+
+% 0 1 0 160a122ff13371911c494fcd5593b217
+
+% 0 1 0 1c52fbca1fc1cfc3181dfa9f787e8f20
+
+% 0 1 0 186a3210d268bb5b184ded45f18c051f
+
+% 0 1 0 1fbb9c2dbb616d711da7ef2d1c0ad58e
+
+% 1 1 0 10bbb8eb1b45fbc818455a6180b759af
+
+@ 0 3 0 0ad25d6b8193b2df14f07a69b2e34a7d
++       `Default` kovaryant ve saftır (doğrudan `scala.caps.Pure`; çünkü bir `Self` üyesi
++       aracılığıyla seçilmek yerine parametrelenmiştir) ve `Findable`'dır;
++       bu, beneficence'ın değerleri bağlamsal olarak sağlanan bir tür için işaretidir.
+
+% 0 1 0 1ea1a6e4fb34bf8218bbad81936b4555
+
+% 0 1 0 14dbd22273c2a9b01e4e9abb10f7d318
+
+@ 0 2 0 0ce2e101ea4198021302bd4e7033282a
++   entry .apply   adla geçirilen bir değerden bir `Default` oluşturur: `Default(Volume(0))`
++       Argüman, her kullanımda değerlendirilen saf, adla geçirilen bir thunk'tır (`-> value`).
+
+% 0 1 0 0647daa2550cb75204ab3fbb34cde00c
+
+% 0 1 0 050309b61ae35b6c015849b5207337b3
+
+@ 0 4 0 1079248b113a25810e9f6279292c87f9
++       `Long` için given; `long` yerine `default` olarak adlandırılmıştır.
++   entry .singleton   `ValueOf`'u olan her tekil tür için `Default[value]`: değeri
++   entry .text   `Default[Text]`: boş metin
++   entry .string   `Default[String]`: boş dize
+
+% 0 1 0 102c1a09c4551c2d17849fc6f3e27fe8
+
+@ 0 3 0 1d2940aed3f1e2c0014fd0b5f27bac7f
++   entry .set   `Default[Set[element]]`: boş küme
++   entry .sequence   `Default[Sequence[element]]`: boş dizi
++   entry #apply   varsayılan değer, her çağrıda hesaplanır
+
+@ 0 1 0 1eab32917668c48816287297f81c8081
++ entry .Optionality   bir türün bir `Optional` olduğunun kanıtı; her birleştirici tarafından gerekir
+
+% 1 1 0 030b4530c4f5f87f1f62e1360a033bfb
+
+@ 0 3 0 160afe817a15fb9d1c477570842041bb
++       `Optionality[value]`, tek given'ı `.default` olan mühürlü bir işarettir; bu given,
++       `Unset` `value`'nun bir alt türü olduğunda başarılı olan, aksi hâlde `↯/s.20.3` hatasıyla, _the
++       type `value` is not an `Optional`_, başarısız olan bir makrodur. `or`, `let`, `lay`,
+
+% 0 1 0 15a46e1dac4142571fc0125c2d7c7b34
+
+@ 0 3 0 14e5e4283f150874018e6d894747bc27
++       `letGiven` ve `layGiven` genişletmeleri bir `Optionality[optional.type]` alır, bu yüzden yalnızca
++       statik türü `Unset`'i kabul eden bir alıcı üzerinde çözümlenir; düz bir `Text`'in `let`'i yoktur.
++       Denetimin çalışma zamanında maliyeti yoktur: given, işarete dönüştürülmüş bir `null`'dır.
+
+% 2 1 0 19ac4ceff8741bad115428bcb938fc6e
+
+% 3 1 0 083b2524432479001a0c89f381080d8e
+
+% 0 1 0 0384f0978648ccf918ed6f4f3607eb74
+
+% 0 1 0 1c6ab6eac2e6e08a1752d9639c41c0dc
+
+% 1 1 0 05185c5b4ae4262b0324b24234697f34
+
+@ 0 1 0 18459422c3530d770ca70bb54ffeac9c
++   entry .default   makro given: `Unset <: value` olduğunda bir `Optionality[value]`
+
+@ 0 1 0 14b5154eec352ac10c9fcde3b3f66beb
++ entry .Concrete   bir türün soyut değil, belirli olduğunun kanıtı
+
+% 1 1 0 11451237575b31a515ebf41608ddab0c
+
+@ 0 6 0 1bf9fd7f9dd3018f1034dc30c9b08bd7
++       `self is Concrete`, inline given `.concrete` tarafından üretilir; bu,
++       `self` soyut bir tür olmadığında başarılı olan, aksi hâlde `↯/s.20.5` hatasıyla,
++       _type `self` is abstract_, başarısız olan bir makrodur. Bir `Optional[value]` alan genel bir metot
++       `value: Concrete` ister, çünkü düz birleşim yalnızca iki üye de bilindiğinde belirsizlikten
++       arınıktır — soyut bir `value` sonradan zaten isteğe bağlı bir türle somutlaştırılabilir
++       ve ayrı kalması amaçlanan iki yokluğu birleştirebilir:
+
+% 2 1 0 066dab495e5b784703a90341fe220c85
+
+% 3 1 0 1f37dfaf14e979d00282b768d9aa205e
+
+% 0 1 0 08fd9ead4cf8754b167c88b6c1f8ac99
+
+% 0 1 0 14c5e020376d66d20570efe0e9b12620
+
+% 0 1 0 160dc59c15a49fd10c1b1065f6140182
+
+% 1 1 0 098380b7ddab547219f26657ef8e8f00
+
+@ 0 6 0 1a330372f6bd74df02527fb5a0dfafe4
++       Bir `inline` metodun içinde denetim, tür parametresinin somut olduğu açılım noktasına
++       ertelenir; bu yüzden `inline def f[value: Concrete]` derlenir ve ona yapılan her
++       çağrı denetlenir. `Concrete.apply[self]()`, olguyu kendisi saptamış bir makro için
++       elle bir örnek oluşturur.
++   entry .concrete   makro given: tür soyut değilse `typeRef is Concrete`
++   entry .apply   iddia yoluyla bir örnek: `Concrete[self]()`
+
+@ 0 1 0 0818cde795ab805b026c92e517cb0b78
++ entry .Distinct   bir türün bir birleşimin üyesi olmadığının kanıtı: `self is Distinct from union`
+
+% 1 1 0 0fd95e598f3fffe30cdb0b4351510303
+
+@ 0 8 0 07587628a9e86c970ed74de238f24d2d
++       `typeRef is Distinct from otherType`, inline given `.distinct` tarafından üretilir; bu,
++       önce `typeRef`'in `Concrete` olmasını şart koşan (aksi hâlde `↯/s.20.5` hatası) ve ardından
++       `typeRef` `otherType`'ın bir alt türü olduğunda `↯/s.20.2` hatasıyla, _type `typeRef` cannot be proven distinct from `otherType`_,
++       başarısız olan bir makrodur. `Unset`'i bir değer türünün dışında tutan denetim budur
++       ve bir API'nin "bir ya da birkaç" kabul etmesine belirsizlik olmadan izin verir:
++       caduceus'un `many[entity: Distinct from List[Any]](value: entity | List[entity])`'si
++       tek bir öğeyi onlardan oluşan bir listeden ancak `entity`'nin kendisinin bir liste olmadığı
++       kanıtlandığı için ayırt edebilir.
+
+% 2 1 0 1f5a0faad1e35dd01ada893c97157c65
+
+% 3 1 0 1dbfca172c73bcbe13ddc3aaf9147de4
+
+% 0 1 0 0d2c76436f2d93311fd8b53ae68b92d9
+
+% 0 1 0 17e1c637d7a9092511d3de023989900f
+
+% 0 1 0 0f68ebce9226a3d61613366643f92336
+
+% 1 1 0 16aa7662aefe7d9a0f884b697f5c3311
+
+@ 0 4 0 023b7678e77bd8680e7a6569c92e6af9
++       `Distinct`, `Original`'ı genişletir; bu yüzden diğer tür onun `Origin`'idir ve
++       `from` ile adlandırılır. `Distinct.apply[self, origin]()` iddia yoluyla bir örnek oluşturur.
++   entry .distinct   makro given: `typeRef <: otherType` olmadıkça `typeRef is Distinct from otherType`
++   entry .apply   iddia yoluyla bir örnek: `Distinct[self, origin]()`
+
+@ 0 1 0 144310bd7fcb6e97119074f91e4f6d53
++ entry .Mandatable   mevcut bir değerin sahip olduğu isteğe bağlı olmayan tür: `self is Mandatable to result`
+
+% 1 1 0 1455b280f42ceaf419eeabf90b124c27
+
+@ 0 6 0 1c43260ae2bcf534136cdce9130ad9ba
++       `typeRef is Mandatable`, transparent inline given `.mandatable` tarafından üretilir; bu,
++       bir birleşim türünden her `Unset`'i ayıklayan ve geriye kalanı kendi `#Result`'ı olarak
++       kaydeden bir makrodur: `Optional[Text] is Mandatable to Text`. İçinde `Unset` olmayan bir tür
++       `↯/s.20.1` hatasıyla, _the value is not an `Optional`_, başarısız olur. Türetme kodu bunu,
++       isteğe bağlı bir alan için kodlanacak ya da işlenecek türü bulmak için kullanır — breviloquence'ın CBOR kodlayıcısı ve
++       türetilmiş `Inspectable` ikisi de `[inner <: value, value >: Unset.type: Mandatable to
+
+% 0 1 0 174ee418ae32ef9b1fe592d09fac8b22
+
+@ 0 3 0 0694a5c273fd6629144490756bbc58b2
++   entry .mandatable   makro given: `Unset` kaldırılmış olarak `typeRef is Mandatable to result`
++   entry .apply   iddia yoluyla bir örnek: `Mandatable[self, result]()`
++   entry #Result   isteğe bağlılığı kaldırılmış tür; `Self`'in bir alt türü
+
+@ 0 1 0 0c19e489ea590a080b3feb85cbcb19c2
++ entry .Extractor   bir `Optional` ile yanıt veren bir örüntü çıkarıcısı
+
+% 1 1 0 1533a26ba143ecc507cab56923676c94
+
+@ 0 4 0 0bec58486b20617a1a510b66e5d17665
++       `case Name(value) =>` örüntülerinde kullanılmak üzere tasarlanmış bir nesne için bir trait:
++       bir `Optional[extraction]` döndüren `#extract` gerçekleştirilir ve `#unapply` bundan,
++       örüntü eşleyicinin gerektirdiği `Option` olarak türetilir. `Uuid` ve phoenicia'nın `Otf`'si
++       `Extractor[Text, …]`'dir; bu yüzden `case Uuid(uuid) =>` bir UUID olarak ayrıştırılan metinle eşleşir.
+
+% 2 1 0 11539e8998e5fa4c1a3a74685ee00e37
+
+% 3 1 0 164498c934028bf80f2f6cffc123edd1
+
+% 0 1 0 017de0490f44109109293f73b9b3aed9
+
+% 0 1 0 16f618a05cc8c0ee0c43a8a089b5d211
+
+% 0 1 0 1debc5e66369178d1357370fc9604759
+
+% 0 1 0 0e64903546a6e847148126ef33687292
+
+% 0 1 0 0d8078fa6934c44f0d12cb4d1071bb21
+
+% 1 1 0 0e7c902307a4aecd01d431a42f4ff77c
+
+@ 0 2 0 0537c8408a5f56d505e55f566d7170c1
++   entry #extract   çıkarım ya da incelenen değer eşleşmiyorsa `Unset`
++   entry #unapply   örüntü eşleyici için `extract(value).option`
+
+@ 0 10 0 02309896c3e7571c1331a4fd2bf89762
++ entry .Unsafe   bir güvenlik güvencesini atlayan işlemleri kapı altında tutan yetenek belirteci
++     Denetlenmemiş bir işlem gerçekleştiren bir metot — derleyicinin önceden doğruladığı
++     bir sabiti ayrıştırmak, parçalarını bir makronun denetlediği bir interpolasyon — bir
++     `(using Unsafe)` parametresi alır ve `unsafe…` olarak adlandırılır; çağıran, belirteci
++     contingency'nin `unsafely` bloğuyla sağlar ya da `Unsafe`'i açıkça geçirir. `Unsafe`
++     hem mühürlü trait hem de onun tek nesne değeridir. `erased` bir değer yerine gerçek
++     bir değerdir, çünkü Scala.js arka ucu silinmiş bir parametre üzerindeki bir kapanışı
++     derleyemez; ancak bir `using erased Unsafe` parametresi onu yine de çağrı noktalarında siler.
++     Belirteç, grep ile aranabilen bir iddiadır ve ona ihtiyaç duyan işlemlerle sınırlıdır; bir metot
++     onu yalnızca kendi gövdesinin gerçekten kanıtlanmamış bir özelliğe dayandığı yerde almalıdır.
+
+@ 0 1 0 13b90761e2e31ff818eab13349c483a5
++ entry .internal   kanıtların ve eniyilenmiş `or`'un arkasındaki makro gerçekleştirimleri
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 9 0 19db3199a65be2b40583cbc14a2e1f3a
++       Doğrudan kullanım için değildir. `check[value]`, `Optionality` ve `Optional.check` makrosudur;
++       `concrete`, `distinct` ve `mandatable`, `Concrete`, `Distinct` ve
++       `Mandatable` kanıtlarını üretir; `optimizeOr` ise `or`'un arkasındaki makrodur ve
++       `optimizable` bir alıcıyı, yedek değer ona doğrudan sağlanacak biçimde yeniden yazar.
++   entry .check   `Optionality[value]` makrosu: `Unset <: value` olduğunda başarılı olur, aksi hâlde `↯/s.20.3` hatası
++   entry .concrete   `typeRef is Concrete` makrosu: soyut bir türde `↯/s.20.5` hatasıyla başarısız olur
++   entry .distinct   `typeRef is Distinct from union` makrosu: bir alt türde `↯/s.20.2` hatasıyla başarısız olur
++   entry .mandatable   `typeRef is Mandatable` makrosu: `Unset`'i ayıklar, hiç yoksa `↯/s.20.1` hatası
++   entry .optimizeOr   `or`'un arkasındaki makro: yedek değeri `optimizable` bir alıcının içine satır içi yerleştirir

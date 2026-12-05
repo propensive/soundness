@@ -1,0 +1,522 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1909987006a8a2591f638ca4e1537639
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 09cad6f900faa2e70f5a57cba0852b26
++ info   karma tabanlı nicelikler: saat, dakika ve saniye gibi bir kademedeki her birimden tam sayılar
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 0be74d58ea8e05060e8af37d01b4064b
++     _Abacist_, tam ama ondalık olmayan katlarla bir birimler *kademesinde* sayılan bir değeri —
++     saat, dakika ve saniye; stone, pound ve ons; fit ve inç — bir
++     `Quanta` olarak temsil eder: her birimden bir tam sayı; aralarındaki eldeleri
++     aritmetik taşır. Tür, kademeyi belirtir: en küçük birim tür parametresi olarak,
++     daha büyükleri `in`'den sonra; birimler quantitative'in gerçek birimleridir, bu nedenle aralarındaki
++     oranlar bilinir ve bir `Quanta` sıradan bir `Quantity`'ye ve ondan dönüştürülebilir.
+
+% 1 1 0 0ba0fee1a16234d00c1a6816a5a94599
+
+% 2 1 0 18dd3941b525cf58188c7256b9e49b4c
+
+% 0 1 0 1059d9a7456919e10ce0f3320013e0d8
+
+% 0 1 0 0a3bc52ac0771df40ed6a91bd6c97a09
+
+% 0 1 0 0d96d4be8e92564b1ea487b4b81979ac
+
+% 0 1 0 0fe43f528118fca403b5a0ca993ea478
+
+% 0 1 0 0df82270baebe27805e37cf8220ce52b
+
+% 0 1 0 01df819941f809d403f00daa8f475f8e
+
+% 1 1 0 1f246bb32a606f2d0a2a0eca97a7159c
+
+@ 0 7 0 1ac03345c2cb1a381b78997f324d9d6b
++     Bir değer, söylendiği gibi en büyük birimden başlayarak yazılır ve bileşenleri bir birim
++     adlandırılarak geri okunur. Çalışma zamanında bir `Quanta` tek bir `Long`'dur: değerin tamamı en
++     küçük biriminde sayılır; bu nedenle üzerindeki aritmetik tam sayı aritmetiğidir. Kademe yalnızca
++     türde yaşar ve değerleri okuyan ve oluşturan makrolar bölme ve çarpmayı kod derlenirken
++     hesaplanan sabitlerle yapar. Bir kademe kullanıldığında denetlenir: her birim
++     aynı boyutta olmalıdır ve bir sabit bileşen negatif olmamalı ve bir sonrakini oluşturan
++     birim sayısından küçük olmalıdır.
+
+@ 0 2 0 06d32b37eeec5c651b9f5830036aae1a
++     `TimeSeconds` ve `TimeMinutes`, herkesin ihtiyaç duyduğu iki zaman kademesini adlandırır. Bir `UnitsNames`
++     given'ı bir kademenin nasıl gösterildiğini değiştirir; böylece bir boy `5' 9"` olarak okunabilir.
+
+@ 0 5 0 198c0b88876de52606322ab084813f8f
++     Kütüphanenin her platform için tek bir kaynak kümesi vardır, `abacist.core`, ve birimleri için
++     quantitative'e bağımlıdır. Her şey `soundness` şemsiyesine dışa aktarılır. `Quanta`
++     türü, genişletme metotları her `Quanta`'ya içe aktarma olmadan uygulanan
++     `abacist.protointernal` içinde, makrolar ise `abacist.internal` içinde bildirilir; hiçbiri
++     doğrudan kullanım için değildir.
+
+% 0 1 0 0aa62984af7aa65a06581db16bf55d5c
+
+% 0 1 0 0e543c29d030b7821bc25f0a633aa6fe
+
+% 0 1 0 02a4231196def5ab1962803fb6fdf1c5
+
+% 0 1 0 0e5ec0329a63b48c0314a6b56e4072d7
+
+@ 0 1 0 087498908f0a5d2f0ecb32cf3d447d78
++ entry .Quanta   bir birimler kademesindeki bir değer, her birinden bir tam sayı olarak: fit ve inç, saat ve dakika
+
+% 1 1 0 0d82ba97939c6aa9037248581f804907
+
+@ 0 5 0 083864935414631e00fbb99d569b9ffd
++       `Quanta[Base] in (Unit1, Unit2, …)`, tek bir boyuttaki birimler kademesinde sayılan bir
++       değerdir: `Base` en küçüğü, sonraki her birim bir öncekinden büyük. `in`'den sonraki
++       kademe onun `Form`'udur, birimlerden oluşan bir demet ya da tek bir birim; `in` olmayan bir `Quanta[Base]`
++       ise yalnızca taban birimin bir sayımıdır. Her birim, `Inches[1]` ya da `Hours[1]` gibi
++       1. kuvvetten bir quantitative birimidir.
+
+% 2 1 0 114a10184386708b0edc79bc6b0af210
+
+% 3 1 0 02901fc5171f9e340105ff49f77a9984
+
+% 5 1 0 1cd644b56823a6d01f3098fc48e5df54
+
+% 0 1 0 1e60b11df2246a1d0677338c90f11dc7
+
+% 0 1 0 0130f961094702eb09d37b0c21a0b51d
+
+% 0 1 0 1c4a121a6eee4ec2046f569b5a006543
+
+% 0 1 0 0a9cfd30c71533f81d351943a3a4da09
+
+% 0 1 0 19d2e4bf5de621df1b429846352a80d2
+
+% 0 1 0 05b427a949acf75a15ef1ba5ed6d355c
+
+% 1 1 0 0f03082bfd9d7a0613f81eef6e0e3944
+
+@ 0 6 0 1632aca0ec2e40191d8a7098d07ce03d
++       `Quanta(…)` bileşenleri en büyükten başlayarak alır ve kademesini beklenen türden
++       alır; bu nedenle bir değerin bildirilmiş bir türe ya da `(Quanta(5, 6): Weight)` gibi bir tür belirtimine ihtiyacı vardır;
++       birim sayısından az bileşen, büyük birimleri sıfırla doldurur. Negatif olan ya da
++       bir üst birimdeki kendi birim sayısı kadar büyük olan sabit bir bileşen (`Height` olarak `Quanta(5, 12)`)
++       bir derleme hatasıdır; en büyük birim sınırsızdır. Kademede başka bir
++       boyuttan bir birim, birim olmayan bir taban gibi, derleme hatasıdır.
+
+@ 0 2 0 0d551c5fcab06c271363ee2a2218f71d
++       Çalışma zamanında bir `Quanta` tek bir `Long`'dur: `long`'un ortaya koyduğu, taban birimindeki
++       değerin tamamı. Bu nedenle aritmetik eldeyi kendiliğinden taşır:
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 0f3893c0d7b6d3831eadc5b059c6ee36
++         label On iki pound dokuz ons
+
+% 1 1 0 0df95470bcd4cf2914d50fe3599a6482
+
+% 2 1 0 1bd32b77f4bf4ed713a0d9ad1fc38866
+
+% 4 1 0 0fd99e3dddc154390e33c8a4bf45ae75
+
+% 0 1 0 1fb2f66c2535336d18e4e2ba5e4901bc
+
+% 0 1 0 012ed6338855b9310b1c16e16281c904
+
+% 1 1 0 0852ee9a6a54b0fb0691e97278830142
+
+@ 0 1 0 1780c7dd58ad499c1e3439bdb626b89f
++         label Yedi ons eklemek eldeyi pound'lara taşır
+
+% 1 1 0 1f7642f1770896f10542e4b4fa5ace25
+
+% 2 1 0 1192790bbd9f811014f7099dc1da77ad
+
+% 4 1 0 102bdd0ef36e7223181df96604683155
+
+% 0 1 0 0dcfcfde8eda7ea30071e5c1b8984a2a
+
+% 0 1 0 1679f8ed9bd6a4f90cc83f26e0535a3a
+
+% 1 1 0 0d211dbea87fe0050638c2237971b410
+
+@ 0 1 0 0c441e3ab8cde2290f7972bc613ff7d9
++         label İki pound daha eklemek eldeyi stone'lara taşır
+
+% 1 1 0 0f5583a2f1a32dec021119ffef611dc6
+
+% 2 1 0 1f9021d4c5b4288c102505c1502280f3
+
+% 4 1 0 1fa028b11a65eebc1069cdacbe4744bc
+
+% 6 1 0 1cb72c33e41f97400863887642be8053
+
+% 0 1 0 0833e37bbd83d290065236b38eeffce8
+
+% 1 1 0 0b3bc3288458142310ceb4b6fc68f177
+
+@ 0 1 0 1069bfeb2f4e73ab18529e217d55ab02
++         label Daraltılınca stone'lar pound olur
+
+% 1 1 0 146f842fd878235e04c43d66155a71c8
+
+% 2 1 0 0ee7478b8139cd421a340f8b1a582a2e
+
+% 4 1 0 1df155aa87d8dc191ad8ace220e83eab
+
+% 6 1 0 198855a4b7ef69ec043f11d1ecb45746
+
+% 0 1 0 1562e761b3ff6a7505b24d3b55538399
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 6 0 0a074b8bbcc9f4191bcd73aa2d4261e1
++       Aynı taban birimdeki değerler toplanır ve çıkarılır (`+`, `-`), işareti değiştirilir, bir
++       `Double` ile çarpılır ve bölünür (en yakın taban birime yuvarlanarak), karşılaştırılır (`<`, `>=`, …) — tabanı aynı
++       ama kademeleri farklı iki değer de dahil, ortak üst türleri
++       `Quanta[Base]` üzerinden — ve `total` ve `mean` ile toplulaştırılır. `quantity` ile bir `Quantity`'ye
++       ve `Quantity#quanta` ile ondan dönüştürülürler. Bir çıkarma sonucu
++       negatif olabilir; bu durumda her bileşen negatif ya da sıfırdır.
+
+@ 0 5 0 088dcadf40a4effd17628c187b677d5a
++       Eşlik eden nesnenin given'ları örtük kapsamdadır: `show`, sıfır olmayan bileşenleri
++       birimlerinin sembolleriyle (`1st 3lb 2oz` ya da bir `UnitsNames` given'ının adlarıyla) işler,
++       `inspect` ise sıfırlar dahil her bileşeni (`Quanta(0st 3lb 2oz)`). Eşlik eden nesnenin üyelerinin
++       tam listesi, opak türün bildirildiği ve buraya dışa aktarıldığı
++       `abacist.protointernal.Quanta` altındadır.
+
+% 0 1 0 10033ed11151338c0bfc944bd7e7e43d
+
+% 0 1 0 040a7e810c58c1de13ac4ce62d1c52c0
+
+% 0 1 0 095eed01f5c5e66b1d8f3af9a2070c95
+
+% 0 1 0 108131ca247af01d0ad4893049851711
+
+@ 0 3 0 05076c96e7608fe4027b87ed90d0803b
++ entry .AnyUnit   bir `Quanta`'nın taban birimi üzerindeki sınır: herhangi bir kuvvette tek bir quantitative birimi
++     `Units[?, ?]`. Bir `Quanta[String]` bu sınır tarafından reddedilir. Bir kademe,
++     `Inches[1]` gibi 1. kuvvetten birimlerden kurulur.
+
+@ 0 3 0 0825403284f4926b0d215ae310f8aa4b
++ entry .Divisions   bir `Quanta`'nın `Form`'u üzerindeki sınır: birimlerden oluşan bir demet ya da tek bir birim
++     `Tuple | AnyUnit`; bu nedenle `Quanta[Inches[1]] in (Feet[1])` ve `Quanta[Inches[1]] in Feet[1]`
++     ikisi de iyi biçimlidir ve bir demetteki birkaç birimden oluşan bir kademe de öyledir.
+
+@ 0 1 0 046b8401f80b044614c6004142014b70
++ entry .TimeMinutes   saat ve dakika cinsinden bir süre: `Quanta[Minutes[1]] in (Hours[1])`
+
+% 1 1 0 1a94d324389077e80e989011aa34e153
+
+% 2 1 0 1ab9af4d9915125212a120fdb4f2581e
+
+% 0 1 0 15c508f02878a88809bdd12c14ff5725
+
+% 0 1 0 0fa68d9b8bbb928d1cfe94a603faa12a
+
+% 0 1 0 0636d85d8e14f6910b8a8260cab088ef
+
+% 1 1 0 08a459c444963120059383e92260a8cf
+
+@ 0 1 0 1d8a4fed417148c00b56d9366df4ddb4
++     Saatler sınırsızdır; bu nedenle bir günden uzun bir süre de saat cinsindendir.
+
+@ 0 1 0 1e22c989bf7bb587039f810c71455e12
++ entry .TimeSeconds   saat, dakika ve saniye cinsinden bir süre: `Quanta[Seconds[1]] in (Minutes[1], Hours[1])`
+
+% 1 1 0 08574dff0b65589b0025d366eb715cc6
+
+% 2 1 0 1d597b7ca508b7821b2f786770a41cfd
+
+% 0 1 0 08855aadcb13e2e306904a1ee92c3cc1
+
+% 0 1 0 18a0fe0373b9f12619f0e6752d59c65d
+
+% 1 1 0 003231c3ac1e73600dae62ed28ea2371
+
+@ 0 2 0 001534500e1cd9321b74cecced2e3773
++     Saatler sınırsızdır; bu nedenle `Quanta(27, 18, 9)` bir gün üç saat değil,
++     yirmi yedi saattir.
+
+@ 0 1 0 07b0f5a417a354f102b9e55728a1153a
++ entry .quanta   bir `Quantity`'yi seçilen bir kademenin `Quanta`'sına dönüştürür, en küçük birimine yuvarlayarak
+
+% 1 1 0 049e19553b68021310d7c0eefee188d4
+
+@ 0 4 0 07041389961c1f400af9ccd87c440720
++       `Quantity` üzerinde bir genişletme: `quantity.quanta[Result]` niceliği `Result`
++       `Quanta` türüne, onun taban biriminde dönüştürür ve en yakın tam birime yuvarlar.
++       Niceliğin boyutu kademeninkiyle aynı olmalıdır; dönüştürme oranı kod derlenirken
++       hesaplanır.
+
+% 2 1 0 02f759c5068a6fd91a9b93fae71a7ba2
+
+% 3 1 0 0e4f5204a511b6930394ce91e4aa069b
+
+% 5 1 0 107a0abf88e34d5c140eeaed3ed1d619
+
+% 1 1 0 0e0f3ecb5fbdc4ba1f2b4816c5604516
+
+% 0 1 0 16435fc2501dda1d15935531e668bac5
+
+% 0 1 0 07b974de3d09dcf41f201fe0b3cb3e40
+
+% 0 1 0 1d0b16cfae8953dc16b341ba7f98c52e
+
+% 0 1 0 11f17f78fa6b15d00bae712e1b0073ce
+
+% 1 1 0 07916814e07a87820939284adb6d30da
+
+@ 0 1 0 12844feb44574b8905e32e3a0dfcfb2d
++       Geri dönüşüm `Quanta#quantity`'dir.
+
+% 1 1 0 0a7fb04a3658b13b1e02461b6294ce56
+
+@ 0 1 0 160a5e94a2cfca650fabc5bc163aa3cf
++ entry .UnitsNames   bir `Quanta` türünün bileşenlerinin gösterilirken, birimlerin sembolleri yerine nasıl etiketlendiği
+
+% 1 1 0 06863fadb769bbb0053d030d0dad92ff
+
+@ 0 3 0 1833baecbe030d6f13f11531ae51fc81
++       Bir `Quanta` türü `Q` için bir `UnitsNames[Q]` given'ı, `show`'un kullandığı birim sembollerinin yerini alır.
++       Tek soyut metotlu bir trait'tir; bu nedenle adları en büyük birimden başlayarak döndüren bir lambda
++       yeterlidir:
+
+% 2 1 0 06c853029a7b2f6b0e476e192fdce1c8
+
+% 3 1 0 063da896de0152cc1db95073ca65c3e7
+
+% 5 1 0 1ff2974df63b37ad10248aa710f48eb7
+
+% 0 1 0 0e4aec8990b8730100d4f2111adc0f0b
+
+% 0 1 0 064730a742a743741c54646d236fbc02
+
+% 1 1 0 14b103c3d2f4d99c19d1a9aab99142e9
+
+@ 0 5 0 1b059634380db56c04a91406f24d4d62
++       Gösterilen her bileşen, sayısı ve ardından adıdır; bileşenler
++       `#separator` ile birleştirilir. Sıfır bileşenler, varsayılan işlemede olduğu gibi atlanır ve
++       adlar kalan bileşenlerle en küçük birimden yukarı doğru eşleştirilir. Bu nedenle sıfır olmayan
++       bir bileşenin *altında* sıfır bir bileşen bulunan bir değer yanlış etiketlenir: `Height` olarak `Quanta(5, 0)`,
++       `5'` olarak değil, `5"` olarak gösterilir.
+
+% 1 1 0 1b4272a4af41df170c6e8fa534c9489a
+
+@ 0 3 0 1cc2bd8f7b99fbd1056d7bd781abfcd7
++   entry #prefix   işlemenin önüne gelmesi amaçlanan metin; varsayılan olarak boştur ve şu anda `show` tarafından kullanılmaz
++   entry #separator   gösterilen bileşenler arasındaki metin: varsayılan olarak bir boşluk
++   entry #units   kademenin birimlerinin adları, en büyükten başlayarak
+
+@ 0 1 0 1fe0ee0047157c510d4ca38b504352ff
++ entry .protointernal   opak `Quanta` türünün ve her `Quanta`'nın sahip olduğu genişletme metotlarının evi
+
+% 1 1 0 18e10dd205c7af2b0b5a512fc08e13f0
+
+% 2 1 0 1ac2e6aa10b122f4009b5a255d34ebfa
+
+@ 0 5 0 106d9783b347d70608beed506521d1e0
++       Doğrudan kullanım için değildir: nesne, `Quanta`'nın `Long`'un opak bir takma adı olabilmesi için vardır
++       ve o türün önekidir; bu nedenle genişletme metotları her `Quanta`'ya içe aktarma
++       olmadan uygulanır. `Quanta` buradan, tam açıklamasının bulunduğu `abacist` paketine dışa
++       aktarılır.
++   entry .Quanta   bir birimler kademesindeki, tek bir `Long` olarak tutulan bir değer; bkz. `abacist.Quanta`
+
+% 1 1 0 19598743794380d103eb2e9dd2aee97e
+
+@ 0 8 0 0462c09a23aaf57f12ee8d476c3f433c
++         Opak tür `Quanta[Base <: AnyUnit] = Long` ve onun oluşturucular ve given'lardan oluşan
++         eşlik eden nesnesi. `abacist` paketi altındaki sayfası tam açıklamayı içerir. Eşlik eden nesne
++         `commensurable` given'ını `anteprotointernal.Quanta2`'den miras alır.
++     entry .apply   bileşenlerinden, en büyük birimden başlayarak, beklenen türün kademesinde bir değer oluşturur
++         `Quanta(…)`, taban birimi ve `Form`'u beklenen türden alan ve bileşenleri
++         taban birim sayımına kodlayan bir makrodur. Negatif ya da birimi için fazla büyük olan
++         sabit bir bileşen, ya da birimlerden fazla bileşen, bir derleme
++         hatasıdır; sabit olmayan bir bileşen denetlenmez.
+
+% 2 1 0 1a26fd45c4839f07019df9b9291c4540
+
+% 3 1 0 166275dceee4c63503bbed5c19901eca
+
+% 0 1 0 11295024e8edd8860281374ad8ebbeac
+
+% 0 1 0 03f18b5f8b2aecc8092624a6fa2a07a1
+
+% 1 1 0 02a8b4402178e424050a71f966c59717
+
+@ 0 15 0 0f1d4fdcbb4123c5147f9fef20571e63
++     entry .fromLong   taban birimlerin bir sayımını, denetimsiz olarak bir `Quanta` türü şeklinde yeniden yorumlar
++         `Quanta.fromLong[Q](long)`, `long`'un tersidir: `Long`, `Q`'nun taban birimindeki
++         değer olarak alınır. Tür argümanı bir `Quanta` türü olmalıdır; bunu hiçbir şey denetlemez.
++     entry .underlying   `Form`'u olan bir `Quanta`'nın çalışma zamanında bir `Long` olduğunun `Underlying` tanığı
++     entry .underlyingBare   yalın bir `Quanta[Base]`'in çalışma zamanında bir `Long` olduğunun `Underlying` tanığı
++     entry .zeroic   yalın bir `Quanta[Base]`'in sıfırı, `total` ve diğer toplulaştırmalar için
++     entry .zeroic2   `Form`'u olan bir `Quanta`'nın sıfırı, `total` ve diğer toplulaştırmalar için
++         `.zeroic`'ten ayrı bir given; böylece bilinmeyen bir alt türün sıfırı için yapılan bir arama
++         `Nothing` üzerinde karar kılamaz.
++     entry .typeable   bir `Quanta` türünün bir örüntüde `Any`'ye karşı eşleştirilmesini sağlar
++         Kademe çalışma zamanında var olmadığından her `Long` eşleşir: bir
++         `case q: Weight` örüntüsü bir `Long` ile ya da başka bir kademenin `Quanta`'sıyla da eşleşir.
++     entry .integral   herhangi bir `Quanta` türü için `Long`'un `Integral` örneği
++         Standart sayısal işlemlerin ve `mean` gibi Soundness toplulaştırmalarının bir
++         `Quanta`'yı çalışma zamanında olduğu tam sayı olarak ele almasını sağlar.
+
+% 2 1 0 044d998471cd583c1051c61d2767323f
+
+% 3 1 0 06c19082617bd2070a95518fd410e758
+
+% 4 1 0 1cbf98d17d6f52fb1d463c0e116ecd20
+
+% 0 1 0 1129b879a8802a391ac14e2afba79fe7
+
+% 0 1 0 13093353d874a1b61f5f3c9728470b40
+
+% 1 1 0 17c72206cfddc5e91066b3a2b360c9fe
+
+@ 0 3 0 106f02cf6acbcfb70f52d3431ce9767e
++     entry .addable   bir `Quanta` türünün iki değeri arasında `+`, birimler arasında elde taşıyarak
++     entry .subtractable   bir `Quanta` türünün iki değeri arasında `-`; sonuç negatif olabilir
++     entry .multiplicable   bir `Double` ile `*`, en yakın taban birime yarımı yukarı yuvarlayarak
+
+% 1 1 0 1707f6aa4d5443c80f32035528a8aff9
+
+% 2 1 0 1a680c50599cc60e0d6f2a3467c12b8d
+
+% 4 1 0 0b8de7c27896fefb18406397c8b9dbd2
+
+% 0 1 0 1763786c1b1f314208dcc4a111d5a589
+
+% 0 1 0 039daf2288d5c06701a43c72546368ba
+
+% 1 1 0 1da14da729221e8c1d27ec1dca546465
+
+@ 0 26 0 0201af4e33e9cca60fb024fa4a534c9d
++     entry .divisible   bir `Double` ile `/`, en yakın taban birime yarımı yukarı yuvarlayarak
++     entry .negatable   bir `Quanta` üzerinde tekli `-`, her bileşenin işaretini değiştirerek
++     entry .showQuanta   bir `Quanta` türü için `Showable` oluşturur: bir `UnitsNames` given'ının adları ya da birimlerin sembolleri
++         `.showable` ve `.showableBare`'in arkasındaki gerçekleştirim. Bir `UnitsNames` olmadan her
++         sıfır olmayan bileşen, sayısı ve biriminin sembolüdür ve boşluklarla birleştirilir
++         (`1st 3lb 2oz`); bileşenlerinin hepsi sıfır olan bir değer boş metin olarak gösterilir.
++     entry .inspectQuanta   bir `Quanta` türü için `Inspectable` oluşturur: sıfırlar dahil her bileşen
++         `.inspectable` ve `.inspectableBare`'in arkasındaki gerçekleştirim; `Quanta(0st 3lb 2oz)`
++         biçiminde işler; böylece paketlenmiş bir `Long` hiçbir zaman yalın bir sayı olarak incelenmez.
++     entry .inspectable   `Form`'u olan bir `Quanta`'yı `Quanta(0st 3lb 2oz)` olarak inceler
++     entry .inspectableBare   yalın bir `Quanta[Base]`'i `Quanta(9s)` olarak inceler
++     entry .showable   `Form`'u olan bir `Quanta`'yı sıfır olmayan bileşenleriyle, `3lb 2oz` olarak gösterir
++     entry .showableBare   yalın bir `Quanta[Base]`'i sayımı ve birimiyle, `9s` olarak gösterir
++     entry .distributiveQuanta   bir `Quanta` türü için, bileşenlerine göre `Distributive` oluşturur
++         `.distributive2` ve `.distributive2Bare`'in arkasındaki gerçekleştirim: bir değerin parçaları
++         en büyük birimden başlayarak `Long` olarak bileşenleridir ve biçimlendirilmiş parçalar
++         `2 st, 3 lb, 4 oz` olarak yerleştirilir.
++     entry .distributive2   `Form`'u olan bir `Quanta`'yı bileşen bileşen, `Distributive by Long` olarak biçimlendirir
++     entry .distributive2Bare   yalın bir `Quanta[Base]`'i tek bileşeni olarak, `Distributive by Long` şeklinde biçimlendirir
++     entry .distributive   bir parçalar fonksiyonu ve bir yerleştirme fonksiyonundan bir `Distributive by Long` oluşturur
++   entry .long   tek bir `Long` olarak değer: tamamı en küçük biriminde sayılmış hali
++       Her `Quanta` üzerinde bir genişletme. `Quanta(1, 30, 0)` değerindeki bir `TimeSeconds` `5400`'dür.
++   entry .apply   bir `Quanta`'nın birimlerinden birindeki bileşeni, `value[Minutes]` biçiminde
++       Her `Quanta` üzerinde bir genişletme; birimin tür oluşturucusunu alır (`Feet`,
++       `Feet[1]` değil). Kademede olmayan bir birim bir derleme hatasıdır: _Quanta bu birimi
++       içermiyor_ (557).
+
+% 2 1 0 0dffc867a6f206d414cf17420e5d8292
+
+% 3 1 0 1808bf43c0bd53d71e9eb0fcc72855e8
+
+% 0 1 0 1a25864463cfa0ba14bf3b29d162b4b1
+
+% 0 1 0 04fde87f8d79804009761b2abb3d635c
+
+% 1 1 0 15e419586a7e2c44048c43eefd9b07f7
+
+@ 0 4 0 1a45d5e98f8056a21e07c94a4f089281
++   entry .quantity   değeri, boyutunun temel birimindeki bir `Quantity` olarak verir
++       Her `Quanta` üzerinde bir genişletme: bir uzunluk `Quantity[Metres[1]]`, bir kütle
++       `Quantity[Kilograms[1]]`, bir süre `Quantity[Seconds[1]]` olur; oran kod derlenirken
++       hesaplanır. Ardından `convert` başka herhangi bir birimi verir.
+
+% 2 1 0 1626fa81101f8e8c11a5037d7d0a0877
+
+% 3 1 0 1c547515403591ce186deb3e492d2acb
+
+% 5 1 0 1be00b0ff90edeb21f66357a32d7b84c
+
+% 0 1 0 02244f7ab1d7850b14838d9dd530bf52
+
+% 0 1 0 0ca5192fb15f089c1e8fe0e241643cb3
+
+% 0 1 0 1b67d45c1fec68a11d5fc342da5724be
+
+% 1 1 0 0be118a6765feb79065eca1e086eed1a
+
+@ 0 13 0 067c78c2110de78d02059c17b9a4ac11
++   entry .components   bileşenleri, her birimin sembolünden sayısına bir `Ledger` olarak, en büyükten başlayarak verir
++       Her `Quanta` üzerinde bir genişletme, sıfır bileşenler dahil: bir ağırlık olarak `Quanta(3, 2)`,
++       `st → 0`, `lb → 3`, `oz → 2`'dir. 1'den farklı bir kuvvetteki bir birimin kuvveti
++       üst simge olarak eklenir.
++   entry .multiply   bir `Double` ile çarpar, en yakın taban birime yarımı yukarı yuvarlayarak
++       Her `Quanta` üzerinde, alıcının türünü koruyan bir genişletme; `*` ile aynıdır.
++   entry .divide   bir `Double` ile böler, en yakın taban birime yarımı yukarı yuvarlayarak
++       Her `Quanta` üzerinde, alıcının türünü koruyan bir genişletme; `/` ile aynıdır.
++   entry .collapse   bir kademenin en büyük birimlerini bir sonrakine birleştirir; daha az birimli bir `Quanta` olarak
++       Her `Quanta` üzerinde bir genişletme: `value.collapse(n)`, `n` en büyük birimi türden
++       düşürür; böylece sayımları kalanların en büyüğüne aktarılır. Değer değişmez;
++       yalnızca kademesi değişir. `n`, taban biriminin üzerindeki birim sayısından büyük olmayan bir sabit
++       olmalıdır, yoksa derleme hatasıdır.
+
+% 2 1 0 1a0a9356e7836d961618c7b2e4d4f0e3
+
+% 3 1 0 15b6b812a9aa54c9011c1427ea16f341
+
+% 5 1 0 08bb4d245d5804c31661aa9b1bf56fe8
+
+% 0 1 0 163d71421a0864611bea522d492b420c
+
+% 0 1 0 0550bb623ba191bf0fc5bbfb4065ffa5
+
+% 0 1 0 132689c6d0d885e8187fb22cbea3a372
+
+% 1 1 0 035f7fcd3f695060113a3c0a1d27a6ed
+
+@ 0 1 0 10ac3e0d8e115571051b905ba6ecd4f7
++ entry .anteprotointernal   `Quanta` eşlik eden nesnesine karşılaştırma given'ını veren trait
+
+% 1 1 0 0628ee279ec7ce940266ac75d352b792
+
+% 2 1 0 06fc55f851d2eb5a16c00ffe0beb299f
+
+@ 0 3 0 1aa0f3fd312aeec11872470c45cfa7d0
++       `protointernal`'a karıştırılır; doğrudan kullanım için değildir. Karşılaştırma given'ının
++       eşlik eden nesnenin kendi given'larından daha düşük önceliğe sahip olması için vardır.
++   entry #Quanta2   `Quanta` eşlik eden nesnesinin üst türü; `commensurable`'ı tutar
+
+% 1 1 0 100d2f81b35ffe631953fa8cec3de5cf
+
+@ 0 4 0 0b61880cda31ae7d181f9495e23daa0a
++         Doğrudan kullanım için değildir.
++     entry #commensurable   tek bir taban birimdeki iki değeri, taban birim sayımları üzerinde `<`, `<=`, `>` ve `>=` olarak karşılaştırır
++         Taban birimi aynı ama kademeleri farklı olan değerler, ortak üst türleri
++         `Quanta[Base]` üzerinden karşılaştırılır.
+
+@ 0 1 0 068c27cd59fbb0d21dfe72905759e20e
++ entry .internal   `Quanta`'nın oluşturulması, bileşenleri, dönüştürmeleri ve `collapse`'ın arkasındaki makrolar
+
+% 1 1 0 1fdc2c873429c8a801f9bb9f3cc3ab38
+
+% 2 1 0 07832e13934d3fef1363d11568767609
+
+@ 0 10 0 181bdaf12980173313cbf4049a4f44b4
++       Doğrudan kullanım için değildir: nesne, makroların kararlı bir evi olması için vardır. Derleme
++       hataları, `Quanta` kullanıcılarının gördükleridir: aralık dışı bir bileşen, boyutları karıştıran
++       bir kademe, bulunmayan bir birim, fazla derin bir daraltma.
++   entry .assembleParts   `Quanta(…)`'nın arkasındaki makro: bileşenleri beklenen türün kademesine göre kodlar
++   entry .describeQuanta   `components`'ın arkasındaki makro: her birimin sayımı, sembolüne göre
++   entry .multiplyQuanta   `multiply` ve `divide`'ın arkasındaki makro
++   entry .toQuantity   `quantity`'nin arkasındaki makro: değer, boyutunun temel biriminde
++   entry .fromQuantity   `Quantity#quanta`'nın arkasındaki makro: bir kademenin taban birimine yuvarlanmış bir nicelik
++   entry .get   `value[Unit]`'in arkasındaki makro: bir bileşen ya da birim yoksa `↯/s.54.1` hatası
++   entry .collapse   `collapse`'ın arkasındaki makro: aynı değer, daha az birimli bir kademede

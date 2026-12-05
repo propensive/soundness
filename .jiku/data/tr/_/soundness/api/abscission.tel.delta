@@ -1,0 +1,244 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 16954a4860263f300e6e6559e2691004
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0bafb754252ef4e70ab371bc1f4033d4
++ info   Bir sınıf yolunu, giriş noktalarının ulaştığı kapalı dünyaya, TASTy'sinden yeniden derleyerek küçültmek
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 8 0 115492e9a197291b073b277b65d3462b
++     _Abscission_ bir sınıf yolu ve bir giriş noktaları kümesi alır ve onların ulaştığı kapalı
++     dünyayı yazar: çalışabilecek sınıflar ve başkası değil. Bu, bir bayt kodu küçültücüsünün yaptığı iştir,
++     ama daha erken yapılır. Bu derleyicinin derlediği sınıflar, sınıf yolunun onlar için tuttuğu
++     TASTy'den yeniden derlenir ve hiçbir şeyin ulaşmadığı üyeler inline'lamadan sonra ve
++     bir trait'in yönlendiricilerini, bir köprüyü ya da tembel bir değerin arkasındaki alanları üreten
++     aşamalardan önce çıkarılır; bu nedenle bunların hiçbiri tutulmayan bir üye için üretilmez ve hiçbiri onu
++     tutmak için bir kurala ihtiyaç duymaz. Birimler, çözümleme onlara ihtiyaç duyduğunu buldukça okunur; bu nedenle hiçbir şeyin ulaşmadığı
++     bir birim hiç okunmaz ve makroları hiç çalışmaz.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 07aa8161624367551679f30020d6e318
+
+% 0 1 0 1868d81936ed3e540c9c483296e512f5
+
+% 0 1 0 110355b92c839bd20f4c65138c78d5de
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 5 0 0de571fb819b125a0271aadd5cd9b185
++     Kapalı dünyayı üç tür sınıf oluşturur. Bu derleyicinin derlediği ve
++     ulaşılan bir sınıf, yalnızca ulaşılan üyeleriyle yeniden derlenir. Bu derleyicinin
++     derlediği ve yalnızca bir tür olarak — bir imzada, bir dönüştürmede ya da bir sınamada — adı geçen bir sınıf, bir
++     kabuk olarak yazılır: adı, bayrakları ve üst türleri. Java, Kotlin ya da
++     standart kütüphaneye ait diğer her sınıf, tutulan bayt kodu ona başvuruyorsa olduğu gibi kopyalanır.
+
+@ 0 6 0 19799460c4167aba102057a9101f11f1
++     Kütüphanenin üç kaynak kümesi vardır. `abscission.engine`, `Shaker` ve `Shrinker`'dır;
++     `probably.Instrumenter` gibi yalnızca derleyici ve JDK'ya karşı yazılmıştır ve
++     düz türler alır. `abscission.core`, Soundness'ın türleriyle aynısı olan `Shrink`'tir.
++     `abscission.linker`, küçültmeyi bir Anthology `Toolchain`'inin bir adımı yapar: `shrinkEdges`,
++     `shrinkOptions` ve `Shrunk` ile `Shrunk.Jar` düğümleri. Üçü de yalnızca JVM içindir ve
++     onları çalıştıran her şeyin sınıf yolunda derleyiciye ihtiyaç duyar.
+
+@ 0 3 0 1d4942fab39ebfb90931ce9bdf440119
++     Yalnızca yansıtmanın ulaştığı şey `keep` ve `pin` ile belirtilmelidir. Kapalı dünya
++     yazılmadan önce, derleyicinin ağaçları üzerinde ve ardından bayt kodu üzerinde yeniden denetlenir ve
++     tutulan herhangi bir şeyden kaldırılmış bir şeye yapılan başvuru `Shrink.Error` bildirir.
+
+% 0 1 0 0bf4eed086bff865137b3e252ba58944
+
+% 0 1 0 045547d95553f1bc11c97d237fd1c6a5
+
+% 0 1 0 1c7418be2e529ea50c66ea378c4fe6f0
+
+% 0 1 0 075df1600ec4126a16ccc6da28352bb4
+
+@ 0 1 0 0fcfda2a88d51cf3108a538b72ab1bf2
++ entry .Shrink   bir sınıf yolunun nasıl küçültüldüğü: seçenekler ve tutulacak ve sabitlenecek sınıfların kalıpları
+
+% 1 1 0 1c8bfcf315a50492052ca80063d8b3db
+
+@ 0 3 0 079a3074bb324ac804e818fb41b1296d
++       Bir `Shrink` bir yapılandırmadır ve onu uygulamak işi yapar:
++       `Shrink(…)(classpath, entryPoints, out)`, `classpath`'in `entryPoints`'in ulaştığı
++       kapalı dünyasını `out` dizinine yazar ve bir `Shrink.Report` verir.
+
+% 2 1 0 1b56bd8e2dde6aec06bb8491582decb9
+
+% 3 1 0 09f738eed1546a531d48d10845d99ee9
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 1e3425bf937593811dbeaa98961aed7f
+
+% 0 1 0 15a3af31ebf4db211a505d510f76a415
+
+% 0 1 0 1773fd3274818d2116820a9e7d6f3d89
+
+% 1 1 0 1e08f30d3d22e4501154ff09a6bf268e
+
+@ 0 5 0 166f2315d996afad015a8f6ea8784600
++       Bir kalıpta `*` bir adın bir parçasını, `**` ise herhangi sayıda paketi temsil eder; bu nedenle
++       `com.example.plugins.**` o paketin altındaki her sınıfla, `com.example.*Codec` ise
++       `com.example`'ın adı `Codec` ile biten her sınıfıyla eşleşir. Bir kalıp,
++       bir sınıfın noktalarla yazılmış ikili adıyla eşleştirilir: iç içe bir sınıf
++       `com.example.Outer$Inner`'dır ve bir nesnenin sınıfı `$` ile biter.
+
+@ 0 2 0 0120dc9f5353396104be0f4f7266aa78
++       Giriş noktaları bir `main` metodu olan sınıflardır. Bir `META-INF/services` dosyasının
++       adlandırdığı her gerçekleştirim de, `services` `false` olmadıkça bir giriş noktasıdır.
+
+% 0 1 0 098062f798db4dfb1e8ca9550379cfee
+
+% 0 1 0 059d8591280efa8202edbd6d42d2cb2d
+
+@ 0 27 0 1433c7470786eb42037a527f4d61cfb3
++   entry #options   sınıfların Soundness'ın kendi seçeneklerinin ötesinde derlendiği derleyici seçenekleri
++       Yeniden derleme tüm sınıf yolu için tek bir seçenek kümesiyle çalışır: Soundness'ın
++       kendisinin derlendiği, yerleşik olan seçenekler ve ardından bunlar. Bir birimin
++       yakalama denetiminden geçip geçmediği TASTy'sinden okunur ve belirtilmesi gerekmez.
++   entry #keep   yansıtmanın ulaştığı, bütün olarak tutulacak sınıfların kalıpları
++       Eşleşen bir sınıf örneklenmiş kabul edilir ve onun her üyesi, bu üyelerin
++       ulaştığı her şeyle birlikte tutulur. Çalışma zamanında adıyla bulunan bir sınıfın ihtiyacı budur: argümanı
++       sabit olmayan bir `Class.forName` ile yüklenen ya da bir kaynak olarak okunan bir sınıf.
++   entry #pin   birimleri olduğu gibi kopyalanan üst düzey sınıfların kalıpları
++       Eşleşen bir birim yeniden derlenmez. Sınıfları bütün olarak kopyalanır ve
++       bayt kodlarının yeniden derlenen sınıflarda adlandırdığı her şey tutulur. Çözümlemenin yanlış anladığı
++       bir birimi aşmanın yolu budur ve küçültücünün yeniden derlenemeyen bir birimle
++       kendiliğinden yaptığı da budur.
++   entry #services   bir `META-INF/services` dosyasının adlandırdığı her gerçekleştirimin bir giriş noktası olup olmadığı
++       Değiştirilmedikçe `true`'dur. Dosyalar sınıf yolu boyunca birleştirilir ve
++       tutulan gerçekleştirimlerle yazılır; `false` ile bir gerçekleştirim yalnızca
++       başka bir şey ona ulaşıyorsa tutulur.
++   entry #fine   TASTy'si olmayan bir kütüphanenin sınıf sınıf alınıp alınmadığı
++       Scala'dan bir kütüphane her zaman sınıf sınıf alınır. Java ya da Kotlin'den, TASTy'si olmayan bir kütüphane
++       ise bir sınıfına ulaşılır ulaşılmaz bütün olarak alınır, çünkü böyle bir kütüphane
++       kendi sınıflarını adıyla yükleyebilir; `fine` ile o da sınıf sınıf alınır.
++   entry #apply   bir sınıf yolunun kapalı dünyasını bir dizine yazar ve yapılanları bildirir
++       Tutulan herhangi bir şey kaldırılmış bir şeye başvuruyorsa ya da bir birim ne yeniden
++       derlenebiliyor ne de sabitlenebiliyorsa `Unsound` nedeniyle, küçültücünün kendisi başarısız olursa
++       `Failed` nedeniyle `Shrink.Error` bildirir. Sınıf yolunun bir sınıfı olmayan bir giriş noktası
++       boş bir sonuç değil, bir sorundur.
++   entry .Report   bir sınıf yolunu küçültmenin yaptıkları, sayılarla
+
+% 0 1 0 0eb601d2d8703d0a0cbc3f0c257d69cf
+
+@ 0 14 0 09f14e3468cdb68b15d984a021d47bfd
++         `units` TASTy'lerinden yeniden derlenebilen birimlerdir, `read` ise bir şey onlara ulaştığı için
++         yeniden derlenenlerdir. `classes` ve `size` sınıf yoluna,
++         `kept` ve `written` kapalı dünyaya aittir. Tutulan sınıflardan `recompiled` olanlar
++         TASTy'den geldi, `shells` yalnızca bir ad ve üst türleridir ve `copied` olanlar oldukları gibidir.
++         `members` ve `removed` yeniden derlenen sınıfların metotlarını ve alanlarını sayar.
++         `pinned`, istek üzerine ya da yeniden derlenemedikleri için yeniden derlenmeyen
++         birimlerdir ve `notes` ikincilerin nedenini söyler. `packages`, sınıf yolunun
++         paketleridir, adlarının sırasıyla.
++     entry #why   bir sınıfın tutulmasına yol açan sınıflar zinciri
++         Zincirin her sınıfı bir öncekine başvurur; sonuncusu yeniden derlenmiş ya da
++         bir giriş noktası olmuş bir sınıftır. Tutulmayan bir sınıf yalnızca kendisinden oluşan bir zincirdir.
++   entry .Package   sınıf yolunun bir paketi, oradaki ve kapalı dünyadaki sınıflarıyla
++   entry .Error   bir sınıf yolu küçültülemediğinde bildirilir: `↯/s.146.1` hatası, _sınıf yolu `reason` nedeniyle küçültülemedi_
++     entry .Reason   neden: kapalı dünya sağlam olmayacaktı ya da küçültücü başarısız oldu
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+% 0 1 0 01eaeca5798d1a3b02d48ba44beec41c
+
+@ 0 1 0 01d268914a0d3e2d01fb4fa702406f38
++           column  Durum
+
+% 0 1 0 0004db7c0e557bc41b39d50a3f7070d0
+
+@ 0 2 0 06a24c293e9ebe5b16405b265a099251
++           column  İleti
++           row  `Unsound(problems)`  1  _bir sorun bulundu: `problem`_ ya da _`n` sorun bulundu, ilki şuydu: `problem`_
+
+% 0 1 0 0ba0d4e3f4952521084c0fa46177e460
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
+
+@ 0 1 0 0a0a0db4eda0689e1ce5b118c20be442
++ entry .Shrunk   sınıf dosyalarından oluşan kapalı bir dünya: `Classfile`'dan `shrinkEdges` üzerinden ulaşılan araç zinciri düğümü
+
+% 1 1 0 0ca29577c28fcad11a62c942229c69cb
+
+@ 0 7 0 1084a99545384b160f05b7ddf7d8f520
++       Kimliği `shrunk` olan bir `Artifact.Ir`: kendi başına bir sınıf yolu olan ve
++       giriş noktalarının ulaştığı sınıfları, onları veren kütüphanelerin kaynaklarını tutan,
++       TASTy içermeyen bir dizin.
++   entry .Jar   kapalı bir dünyanın çalıştırılabilir JAR'ı: `Shrunk`'tan ulaşılan uygulama düğümü
++       Kimliği `shrunk-jar` olan bir `Artifact.Application`. Kendi başına bir düğümdür ve
++       `Artifact.Jar` değildir; böylece hem `jarEdges` hem `shrinkEdges` içeren bir araç zincirinde her birine
++       tek bir yol vardır.
+
+@ 0 1 0 190239d0a9aa43451d96053f60dd26f0
++ entry .shrinkEdges   küçültmeyi bir araç zincirinin bir adımı yapan kenarlar
+
+% 1 1 0 1bf500e221ca5f100d3c055f9d0aab5a
+
+@ 0 5 0 0a7ece72cb3c039e1e12408ffca2de11
++       `shrinkEdges(scalac)` iki kenar kaydeder: `Toolchain.Universe.Classfile`'dan
++       `Shrunk`'a ve `Shrunk`'tan `Shrunk.Jar`'a. İlki, sınıfları derleyen
++       `Scalac`'ın seçeneklerini taşır, çünkü onları yeniden derler ve
++       araç zincirinin giriş noktalarını tutulanların kökleri olarak alır. İkincisi kapalı
++       dünyayı `jarEdges`'in bir sınıf yolunu paketlediği gibi paketler; en fazla bir giriş noktası
+
+% 0 1 0 0a809510f5a2d5d9153471b307e9598a
+
+% 2 1 0 182eb3f3f131cd320aa97ff7478d68e8
+
+% 3 1 0 1fb804d44ff3e6b918d936c5b4842222
+
+% 0 1 0 08237b858ecdc9e2021d1c63886da4bb
+
+% 1 1 0 18e5d99a85d96f7a1095701a38765585
+
+@ 0 3 0 176d348327c6eda11bf58e26c5b1d423
++       Burada `steps`, `List(t"shrunk", t"shrunk-jar")`'dır. Bir `Shrink.Error` araç
++       zincirine bir `Link.Error` olarak bildirilir; sağlam olmayacak kapalı bir dünya için `Packaging`,
++       başarısız olan bir küçültücü için `Failed` nedeniyle.
+
+@ 0 7 0 1a4dee26f9667da918d7c56c06a32f3d
++ entry .shrinkOptions   küçültme kenarları için ayarlar
++   entry .keep   `Shrunk` düğümü için, bütün olarak tutulacak sınıfların kalıbı
++   entry .pin   `Shrunk` düğümü için, birimleri olduğu gibi kopyalanan üst düzey sınıfların kalıbı
++   entry .services   bir `META-INF/services` dosyasının adlandırdığı her gerçekleştirimin bir giriş noktası olup olmadığı
++   entry .fine   TASTy'si olmayan bir kütüphanenin sınıf sınıf alınıp alınmadığı
++   entry .name   `Shrunk.Jar` düğümü için, JAR'ın çıktı dizini içindeki dosya adı
++       Varsayılan `main.jar`'dır.
+
+@ 0 1 0 18ee3c7d4271e38f175944f9b7fbf546
++ entry .Shrinker   motor: düz türler alıp döndürerek bir sınıf yolunu küçültür
+
+% 1 1 0 0610076c249b941a1a58d54526ab79be
+
+@ 0 8 0 06c5816676ec37c61f24a5bdaa78ea0c
++       Yolları ve adları olan, sayıları geri isteyen ve kendi sınıf yolunda
++       Soundness'ın türleri bulunmayan bir barındırıcı için `Shrink`'in çağırdığı şey. Bir `Shrinker.Request`,
++       sınıf yolunun girdileri, çıktı dizini, seçenekler, giriş noktaları ve
++       kalıplardır; `Shrinker.shrink` bir `Shrinker.Report` verir; kapalı dünya yazıldıysa bunun `problems`'ı
++       boştur.
++   entry .shrink   bir sınıf yolunu küçültür, yapılan her işi başlarken `progress`'e bildirerek
++   entry .classpath   bir sınıf yükleyicinin yüklediği girdiler, mutlak yollar olarak
++       Bir `URLClassLoader`'ın kendi URL'leri, ya da başka herhangi bir yükleyici için JVM'nin `java.class.path`'i.
+
+@ 0 1 0 12ce4ed98d2f75bf02464894c238ebb3
++ entry .Shaker   derleyicinin payı: birimleri TASTy'den, hiçbir şeyin ulaşmadığı kısımlar olmadan yeniden derler
+
+% 1 1 0 06ff8dd0ecf7e6e51e6d9099d2420093
+
+@ 0 5 0 0ad77c7f6c2911c60b94beb10bd992d5
++       `Shaker.shake`, okuyabileceği söylenen birimlerden, bir `Shaker.Root` kümesinin ulaştığını
++       bir dizine yeniden derler; `Shaker.recompile` kendisine verilen her birimi yeniden derler ve
++       hiçbir şey kaldırmaz. İkisi de yazdıklarının TASTy'sini dışarıda bırakır. Kökleri ve sonuca ne olacağını
++       `Shrinker` belirler.
++   entry .compiler   bunun hangi derleyici olduğu; bir TASTy dosyası onu yazan derleyiciyi kaydettiği gibi

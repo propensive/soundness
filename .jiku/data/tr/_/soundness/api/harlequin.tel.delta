@@ -1,0 +1,1188 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 077abfe3620ebdd316b20af5894b01d7
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 12b8f2eb07f1c73311f74a9b8c2bff2e
++ info   türleri, tanılamaları ve tamamlamalarıyla, bizzat Scala derleyicisi tarafından vurgulanan Scala ve Java kaynağı
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 8 0 06f91b45cd1400ac1f7ab86cfdd853ab
++     _Harlequin_, Scala (ve Java) kaynağını dili düzenli ifadelerle yaklaşık olarak taklit etmek yerine
++     üzerinde gerçek derleyiciyi çalıştırarak vurgular. Belirteçleyici ve
++     ayrıştırıcı her belirteci tam olarak derleyicinin okuduğu gibi sınıflandırır — yumuşak anahtar sözcükler
++     yalnızca konumlarında anahtar sözcüktür, interpolasyonlu dizeler dizedir, bir `val`'ın adı bir
++     bağlamadır ve sonradan kullanımı bir kullanımdır — ve kapsamda bir derleyici ile sınıf yolu
++     bulunduğunda tüm ön uç da çalışır; böylece her tanımlayıcı derleyicinin ona verdiği *türü*
++     taşır, derleyicinin tanılamaları kaynakta konumlandırılmış olarak geri gelir ve bir imleç
++     konumu vurgulamayı tamamlamaya dönüştürür.
+
+@ 0 4 0 16fca05f2d9be75a120f708765029e1d
++     `Scala.highlight` metodunun sonucu bir `SourceCode`'dur: her biri bir `SourceCode.Token` `List`'i olan
++     satırlardan oluşan bir ızgara; bir belirtecin metni, bir `Accent` değeri (bir paletin bir renge eşlediği
++     renk kategorisi), isteğe bağlı bir `Token.Role` değeri (bağlama ya da kullanım), bir `Span` olarak konumu ve
++     daha derin düzeylerde türünü tutan bir `SourceCode.Token.Meta` değeri vardır.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 1c7e83a7f58ea1b318fdee3f9de39764
+
+% 0 1 0 0d0258a7ca2f9f2218ca173ce8f16f98
+
+% 0 1 0 1b4ce3cce227e09e1ec14998b96575e7
+
+% 1 1 0 102df4e3de81f9b0115a09652b4acf5a
+
+@ 0 7 0 06fc183c3a88d73118e7e44fb9c231b2
++     Vurgulamanın ne kadar derine indiğine, kapsamdaki `Highlight` given'ı karar verir;
++     `highlighting` paketindeki üç given'dan biri: varsayılan olan `tokenizedScala` (aynı zamanda
++     `Highlight.default`'tur, bu nedenle `Scala.highlight` hiçbir içe aktarma olmadan çalışır) metinden
++     başka hiçbir şey gerektirmez; `typecheckedScala` ve `compiledScala` given olarak bir anthology `Scalac`
++     ve bir hellenism `LocalClasspath` gerektirir, `sessionScala` ise sıcak bir derleyici oturumunun
++     `Scalac.Session.Frontend` değerini. Bunlar adlarıyla içe aktarılır, çünkü `import highlighting.*`
++     given'ları içe aktarmaz.
+
+% 2 1 0 03daed8d7f5bb21d00f570ce496547a4
+
+% 0 1 0 1a8ec18672c39e03185024ae675e9c25
+
+% 1 1 0 0c5ceab6fcbd3b691fba3cf9ed81c8a0
+
+% 0 1 0 0da7686689dbeb930de62b97601ee87d
+
+% 0 1 0 19a7dbcfbf9b3c810df80cb2a6798b8a
+
+% 0 1 0 121a5301b989bd911288c1f35ffa54d6
+
+% 0 1 0 17d80058e21e961415e559b18473cda4
+
+% 0 1 0 05aa7805e95aca161a5d2b6ce6dd5bed
+
+% 0 1 0 1d8f6f12bd0272d80f7ffdc3ff3d3ef7
+
+% 1 1 0 00ae7f80667b7c62146f34555fe56e69
+
+@ 0 1 0 0817a1e27c20e18418d14aff8e72a5fa
++     Kütüphane, her birinin neye ihtiyaç duyduğuna göre kaynak kümelerine bölünmüştür:
+
+% 0 1 0 0d1094685f6ac8ba04d2d9cc8d4d377b
+
+@ 0 12 0 029cde2491bb5abd1b441cff4f1a5823
++       `Scala` ve `Java`, `Highlight` ve `Depth`, `Diagnostic`, `Fragment`, `Lexis`,
++       `Completion`/`Completions` (prophesy'den yeniden aktarılır) ve `highlighting.tokenizedScala` ile birlikte.
++       Scala derleyicisini gömer, bu nedenle yalnızca JVM içindir.
++     - `harlequin.typed` — bir hellenism `LocalClasspath` üzerinde bir anthology `Scalac` çalıştıran
++       `highlighting.typecheckedScala`, `highlighting.compiledScala` ve
++       `highlighting.sessionScala`.
++     - `harlequin.ansi` — `ScalaSyntaxPalette` ve bir `SourceCode` değerini satır numaralı ya da numarasız
++       escapade `Teletype` olarak işleyen `syntaxHighlighting` given'ları.
++     - `harlequin.md` — `CommonFormattable`, çitli kod bloklarının HTML işlemesi;
++       punctuation'ın `formattables.scalaFormattable` ve `formattables.javaFormattable` given'larının ardındaki yapı.
++     - `harlequin.compiler` — Scala 3.9 ve 3.10 hatları arasında farklılık gösteren derleyici içi API üzerindeki
++       `Shim`; doğrudan kullanım için değildir.
+
+@ 0 6 0 1524393ba277b22d05dde8a18f9154c6
++     Orada çakışan adlar dışında her şey `soundness` şemsiye modülüne aktarılır:
++     şemsiyede `Fragment` honeycomb'a, `Completion`/`Completions` ise exoskeleton'a aittir;
++     bu nedenle harlequin'inkilere `harlequin.Fragment`, `harlequin.Completion` ve
++     `harlequin.Completions` olarak erişilir; benzer şekilde `syntaxHighlighting.tokenTeletypeable` yalnızca
++     `harlequin.syntaxHighlighting.tokenTeletypeable` olarak bulunur. `highlighting`,
++     `syntaxHighlighting` ve `formattables` seçim paketleri şemsiyenin kendi paketleriyle birleşir.
+
+% 0 1 0 10013c8522abd368023745223d075b55
+
+% 0 1 0 09ebe97501406f4e0f02e4adcdc15d54
+
+% 0 1 0 1dd4000558e0cf540daa5d4190bce7f1
+
+% 0 1 0 102fe4b88ed6fbf404ef8121feaaf51c
+
+% 0 1 0 0c85dc324096592e0f01e4c83be988d0
+
+% 0 1 0 04d35f5dcee8ff2100174f449779c83f
+
+@ 0 1 0 12ad258386c503c01fce6d7e3571ebce
++ entry .SourceCode   vurgulanmış kaynak: tanılamaları ve tamamlamalarıyla vurgulu belirteçlerden oluşan bir ızgara
+
+% 1 1 0 1ea15dbc258bc3f4098f47d7a18fee4c
+
+@ 0 6 0 1a302b835d27370205c0121d966e83da
++       Bir `SourceCode`, `Scala.highlight` ve `Java.highlight` (ve doğrudan `SourceCode.apply`)
++       tarafından üretilen değerdir: `#lines`, her biri bir `List[Token]` olan satırlardan oluşan,
++       `#offset` değerinden numaralandırılan bir dizi (yeni vurgulanmış bir metin için `1`, bir `#fragment` için ise
++       ilk satırın numarası); tür denetimli ya da derlenmiş bir çalıştırmanın topladığı `#diagnostics`; ve bir
++       imleç verildiyse oradaki `#completions`. `#extract` ile belirlenen bir `#focus` aralığı,
++       numaralı terminal işleyicisinin altını çizdiği yerdir.
+
+@ 0 3 0 07dfe876f69bf5bc0d986484d412d280
++       Her satırın belirteçleri satırın metnini sırayla ve tam olarak kapsar; boşluklar ve yorumlar
++       `Accent.Unparsed` belirteçleridir; bu nedenle bir satırın belirteç metinlerini birleştirmek satırı geri verir.
++       Satır sonu yeni satır karakterleri belirteç değildir. Sekmeler iki boşluk olarak işlenir.
+
+% 2 1 0 0125b783449378111defa1bda8f1db7e
+
+% 3 1 0 05c17d6531f891ff03479a858e28960b
+
+% 0 1 0 16477e7438b9b0800668d72058ada090
+
+% 0 1 0 1a095682c45ce5570153d00dd623fa31
+
+% 0 1 0 00dc0ad1f6e5f61e17604f8d7133350b
+
+% 0 1 0 01329dbfb6ffda6b1076413e9f50ee9a
+
+% 0 1 0 1d1bdf8fbf9a9cf91998462502903605
+
+% 1 1 0 05d75a73a62f6066045d47f278194522
+
+@ 0 5 0 1f6d910fb164294703619a7202090bfe
++       Onu hangi vurgulama derinliğinin ürettiğine, çağrıdaki `Highlight` given'ı
++       karar verir: `Depth.Tokenized` düzeyinde hiçbir belirtecin `Token.Meta` değeri yoktur ve `#diagnostics` boştur;
++       `Depth.Typechecked` ve `Depth.Compiled` düzeylerinde tür denetleyicinin çözdüğü her tanımlayıcı türünü
++       taşır ve tanılamalar derleyicinindir. Bir derleme hatası vurgulamayı hiçbir zaman
++       başarısız kılmaz: kaynak hatalarıyla *birlikte* vurgulanır.
+
+% 0 1 0 110d4ce243b932a01303925d2aac8be3
+
+% 1 1 0 191a4cdddaef270c16875fcc7a6ace4b
+
+% 1 1 0 008a92bfa4c4553f1a1653ff32f4e461
+
+% 0 1 0 0a9179d13ca2f44a0e35cdb8b2a26984
+
+@ 0 8 0 055d0c87e096e3b50ee0fed8dcd97cfb
++   entry .apply   bir dildeki metni, kapsamdaki `Highlight` değerinin derinliğinde vurgular
++       `SourceCode(language, text, caret)(using Highlight)`, onu çağırmanın olağan yolu olan
++       `ProgrammingLanguage#highlight` metodunun ardındaki motordur. Metni derleyicinin tarayıcısıyla
++       (`Java` için Java tarayıcısıyla) belirteçlere ayırır, hangi tanımlayıcıların terim, hangilerinin tür
++       olduğuna ve her birinden hangilerinin bağlama olduğuna karar vermek için ayrıştırma ağacını
++       üst üste bindirir; `Depth.Typechecked` ya da `Depth.Compiled` düzeyinde ayrıca türleri, ayrıntılandırmaları ve tanılamaları
++       toplamak için `Highlight.Compilation` değerinin ön ucunu ve bir
++       `caret` verildiyse tamamlamaları da çalıştırır.
+
+@ 0 6 0 1acb14edc01cd34d018d7a2253a98ef6
++       Yumuşak değiştiriciler (`inline`, `opaque`, `open`, `transparent`, `infix`, `erased`,
++       `tracked`, `using`, …), ayrıştırıcının ele aldığı gibi, yalnızca değiştirici oldukları yerde — bir sert anahtar sözcükten
++       önce — `Modifier`, başka yerlerde `Term` olarak vurgulanır. Girdinin sonunda kapanmamış bir
++       dize ya da karakter sabiti, tarayıcının bir hata belirteci ve taşan son bir karaktere böldüğü,
++       yeniden tek bir `Error` belirtecine katlanır; böylece
++       yazılmakta olan bir sabit bir bütün olarak vurgulanır.
+
+@ 0 38 0 09d8e092a7c0dd5115630694262c13c7
++       Belirteçlere ayırma işlem hattı derleyicinin `-source future` ayarıyla ve sınıf yolu olmadan çalışır; bu nedenle
++       metinden başka hiçbir şey gerektirmez; bir `Highlight` bağlamsal bir parametredir ve
++       hiçbiri içe aktarılmadığında `Highlight.default` (belirteç düzeyi) kullanılır.
++   entry #language   kaynağın vurgulandığı dil: `Scala` ya da `Java`
++   entry #offset   ilk satırın numarası: bütün bir metin için `1` ya da bir parçanın ilk satırı
++       Satır numaraları, numaralı terminal işleyicisinin yazdırdığı ve `#apply`,
++       `#extract` ile `#fragment` metotlarının aldığı değerlerdir.
++   entry #lines   her biri satırın metnini tam olarak kapsayan bir `List[Token]` olan satırlar
++       Sıfırdan dizinlenen bir `Array[List[Token]]`; `#apply` ise onu satır numarasıyla
++       dizinler. Yeni satırlar belirteç değildir; bu nedenle bir satırın belirteç metinleri birleştirildiğinde satırın kendisidir.
++   entry #focus   varsa, numaralı işleyicinin işaretlediği ilgi çekici bir aralık
++       `#extract` ya da `#fragment` tarafından belirlenmedikçe `Unset`'tir. `syntaxHighlighting.numberedTeletypeable`
++       tek satırlık bir odağın altına bir imleç (`╱╲`) ya da alt çizgi (`‾‾‾`), çok satırlı bir odağın kapsadığı
++       satırların kenar boşluğuna ise bir `║` çizer.
++   entry #diagnostics   derleyicinin tanılamaları; `Depth.Tokenized` düzeyinde boştur
++       Her `Diagnostic`, metin içine ofset kipinde bir `Span`, iletisi ve
++       `Diagnostic.Importance` değerine sahiptir. `Depth.Typechecked` düzeyinde ön ucunkilerdir;
++       `Depth.Compiled` düzeyinde sonraki aşamalarınkiler de eklenir.
++   entry #completions   imleçteki tamamlamalar ya da imleç verilmediyse `Unset`
++       Bir `Completions`, seçilen bir tamamlamanın yerini aldığı metin aralığı ve `Completion`
++       öğeleridir. Bir imleç varken anahtar sözcük tamamlamaları, her derinlikte, prophesy'nin
++       imleçten önceki belirteçler üzerindeki örüntü ağacından her zaman sunulur; kapsamda bir derleyici varken
++       derleyicinin kendi tamamlamaları — üyeler, kapsamdaki adlar, bir tür konumundaki türler
++       ve `Dynamic` bir alıcının `Completable` companion nesnesinden gelen üyeleri — bunlarla birleştirilir.
++       Örnekler için `Scala` maddesine bakınız.
++   entry #lastLine   son satırın numarası: `offset + lines.length - 1`
++   entry #apply   bir satırın belirteçleri, numarasıyla
++       `code(n)`, `#offset` değerinden sayılarak `n` numaralı satırdır; bu nedenle `code(code.offset)`
++       ilk satır, `code(code.lastLine)` ise sondur. Bu aralığın dışındaki bir numara
++       hatadır.
++   entry #extract   bir aralığın çevresindeki satırlar, ona odaklanmış bir parça olarak
++       Satır kipinde bir `Span` (örneğin bir `Token#span`) alır ve ilk satırından son satırının
++       bir sonrasına (çok satırlı bir aralık için iki sonrasına) kadar olan `#fragment` değerini, aralığı
++       `#focus` olarak vererek döndürür; böylece bir tanılama ya da bir belirteç bağlamı içinde gösterilebilir.
++   entry #fragment   bir numaradan diğerine kadar olan satırlar, kendi başına bir `SourceCode` olarak
++       `code.fragment(startLine, endLine, focus)`, `startLine` ile `endLine` arasındaki (her ikisi dahil)
++       satırları tutar; numaraları korunsun diye `#offset` değeri `startLine` olarak ayarlanır
++       ve `focus` yeni `#focus` olur. Tanılamalar ve tamamlamalar aktarılmaz.
+
+@ 0 1 0 06e2b0d58dec6dde17f4af343ca5092f
++   entry .Token   vurgulanmış kaynağın bir belirteci: metni, vurgusu, konumu, rolü ve türü
+
+% 1 1 0 1a380c5db186c69113f25b6158312b35
+
+@ 0 5 0 07597212c0af97a61de898e2095afda1
++         Belirteç, bir `SourceCode` değerinin oluştuğu birimdir: hiçbir zaman yeni satır içermeyen bir
++         `#text` parçası, onu sınıflandıran `#accent`, onu konumlandıran bir `#span` ve
++         bir terim ya da tür tanımlayıcısı için bağlama ya da kullanım olarak `#role` değeri. Tür denetimli ya da
++         derlenmiş derinlikte, tür denetleyicinin çözdüğü bir tanımlayıcı ayrıca türünü bir stenography
++         `Syntax` olarak ve bir çağrılanda tür denetleyicinin çağrıda neyi ayrıntılandırdığını tutan bir `#meta` değerine sahiptir.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 1c49e0a70aeae8f718fcee017a719300
+
+% 0 1 0 09e2e4440c22ed3f0ff06645ed10edc9
+
+% 0 1 0 07eeec7b907cc0eb1440342ec6595d9f
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 3 0 005f3eebe477eae710c3c04f7036ed80
++         Beş alanın tümü eşit olduğunda iki belirteç eşittir; `Token.Newline` bir akışta
++         böyle bulunur. Bir belirteç, işlenmiş bir listelemenin ihtiyaç duyduğu gibi yalnızca metni olarak `Showable`'dır
++         ve her alanıyla `Inspectable`'dır.
+
+% 0 1 0 12bbafd9c9f0c569014e32ffaafe1549
+
+% 0 1 0 05f2b164e2c172fe0cf96d55ebf609db
+
+% 0 1 0 1d6e0d5789ea077f1e897ec722f2b758
+
+@ 0 9 0 14c378b6b357a4e41ed232771164609a
++     entry .Newline   bir kaynak birleştirilirken satırları ayıran belirteç
++         `Token("\n", Accent.Unparsed)`. Tamamlanmış bir `SourceCode` değerinin satırlarında hiçbir zaman görünmez;
++         satırlar onun üzerinden bölünür.
++     entry .showable   bir belirteç metni olarak gösterilir
++     entry .inspectable   bir belirteç, çarpım biçiminde, her alanıyla incelenir
++         `Token(text:t"val" ╱ accent:Keyword ╱ meta:○ ╱ span:⟪∅⟫ ╱ role:○)`. Mevcut bir `#meta`,
++         türü olmadan `｢Meta｣` olarak gösterilir, çünkü bir `Syntax` işlemek incelemenin sağlayamayacağı bir `Imports`
++         bağlamı gerektirir; mevcut bir rol ise `｢Binding｣` ya da `｢Usage｣` olarak.
++     entry .Meta   tür denetleyicinin bir belirteç hakkında bildikleri: türü ve çağrısının varsa ayrıntılandırması
+
+% 1 1 0 1a6cf28f029677e3029a26de3caaab37
+
+@ 0 5 0 1ce1eb27e1ba455107a8f9ceb90b18d2
++           Bir belirtece yalnızca `Depth.Typechecked` ya da `Depth.Compiled` düzeyinde ve yalnızca
++           tür denetleyicinin tür verdiği tanımlayıcılara eklenir: bir `val`/`def` adı bildirilmiş ya da
++           çıkarsanmış türünü, bir seçim ya da tanımlayıcı türünü, bir tür ağacı türünü taşır. Derleyicinin
++           tür veremediği belirteçlerin (yakındaki bir hata ya da stenography'nin işleyemediği bir tür
++           nedeniyle) basitçe `Meta` değeri yoktur; vurgulama bu yüzden hiçbir zaman başarısız olmaz.
+
+% 0 1 0 16e5dd92da138cdb1a8049c3ab21a689
+
+% 0 1 0 1c2fd15b30390e3506e0f272e8cd0f7d
+
+% 0 1 0 06d7630252786fc7146a6e450199213b
+
+% 0 1 0 049d98ed308ed6091e647657d39fb749
+
+% 0 1 0 109e0c56664e26f71e76577319fa5a56
+
+% 0 1 0 166aac36e6c2d883090dd4637c225bf3
+
+% 0 1 0 1b695ea2965638710ea8fa0d5201a360
+
+% 0 1 0 060753e95147af6e12a6bea9b3041b07
+
+% 0 1 0 0880fd5ed8bb365403c1d8bb8dca7f54
+
+% 0 1 0 1d7b83c6765623720d5a423e86f3fbbb
+
+% 0 1 0 123a0907bc5281d81252c9897a10e235
+
+% 1 1 0 193f11c6cceb75ad09460a0fc68d45ea
+
+@ 0 24 0 03156fab1f9feb430bb8f98a229bc058
++       entry #tpe   belirtecin türü, bir stenography `Syntax` olarak
++           `Syntax#text` (kapsamdaki bir `Imports` değerine göre kısaltılmış) ya da
++           `Syntax#qualified` ile işlenir.
++       entry #elaboration   tür denetleyicinin bu çağrı noktasında eklediği şey, varsa
++           Tür denetleyicinin çağrısını kaynak metninin ötesinde ayrıntılandırdığı bir çağrılan belirtecinde bulunur:
++           çıkarsanan tür argümanlarını ve her biri çözülen given'ı adlandıran sentezlenmiş `using`
++           argümanlarını listeleyen bir `prophesy.Elaboration`. Açıkça yazılmış argümanlar hiçbir zaman
++           kaydedilmez.
++     entry #text   belirtecin hiçbir zaman yeni satır içermeyen metni
++     entry #accent   renk kategorisi: anahtar sözcük, terim, tür, sayı, dize, sembol, …
++     entry #meta   tür denetleyicinin belirteç hakkındaki bilgisi ya da belirteç düzeyinde `Unset`
++     entry #span   belirtecin konumu: 0 tabanlı satır, sütun ve uzunluktan oluşan satır kipinde bir `Span`
++         Elle oluşturulmuş bir belirteç için `Span.empty`; bir `SourceCode` içindeki bir belirtecin satırı ve
++         sütunu vardır; bunlar her biri bir `Ordinal` olan `span.startLine`, `span.startColumn` ve `span.endColumn`
++         ile okunur.
++     entry #role   bir terim ya da tür tanımlayıcısı için `Role.Binding` ya da `Role.Usage`, aksi halde `Unset`
++         Ayrıştırma ağacından belirlenir; bu nedenle her derinlikte bulunur: bir `val`, `def`,
++         parametre, örüntü ya da tür tanımının adı bir bağlamadır; bunlardan birine başvuran bir
++         tanımlayıcı ise bir kullanımdır. Anahtar sözcüklerin, sabitlerin ve noktalama işaretlerinin rolü yoktur.
++     entry #length   belirtecin metninin uzunluğu
++     entry #snip   bir karakter ofsetinde ikiye bölünmüş belirteç
++         `token.snip(point)`, metnin `point` öncesini ve sonrasını içeren belirteç çiftidir; her biri
++         özgün belirtecin vurgusunu, meta değerini, aralığını ve rolünü korur.
++     entry .Role   bir terim ya da tür belirtecinin bir ad bağlayıp bağlamadığı ya da bir ada mı başvurduğu
+
+% 1 1 0 0d654f0686d897aa060a9be8ced2e118
+
+@ 0 6 0 15b91e785f54d0e907a7eccc0d90ba72
++           `Binding`, tanımlanmakta olan addır — bir `val`, `var`, `def` ya da parametre adı, bir
++           örüntü değişkeni (bir demet örüntüsündeki her ad, bir `case` bağlayıcısı ya da bir
++           `for` kavrayışı üreteci dahil) ya da bir class, trait, object, tür ya da tür parametresi
++           adı — `Usage` ise başka bir yerde bağlanmış bir ada başvuran bir tanımlayıcıdır. Yalnızca
++           ayrıştırma ağacından belirlenir; bu nedenle belirteç düzeyinde de bulunur ve ne terim ne de
++           tür olan bir belirteçte `Unset`'tir.
+
+% 0 1 0 1347c58a42787fa91b2b19aa23e9089b
+
+% 0 1 0 16c0b404a7d26af80d6112a507e67420
+
+% 0 1 0 0ce2808ea372ea2203d5e7fe777b4476
+
+% 0 1 0 1ea4c5d636767740058ac591d3499d05
+
+% 0 1 0 1849258b284566cb1e3dc74a4fd3f760
+
+% 1 1 0 1d8b89767a4f80a41a2cf77e5d49ea46
+
+@ 0 2 0 18c2ba8efcd0127818a0b6f50f988fad
++           Bir rol, küçük harfli adı olarak gösterilir.
++       entry .showable   bir rol küçük harfli adı olarak gösterilir
+
+@ 0 1 0 0b2fc68361e8427919fdff2bc941b8af
++ entry .Accent   bir belirtecin, bir paletin tek bir renge eşlediği renk kategorisi
+
+% 1 1 0 0a8cdecb653e180b0e06cd23e65a8a84
+
+@ 0 8 0 0a5b71b0f3f368f519813e1732c83511
++       Bir vurgu bir renk kategorisidir, başka bir şey değil. `Error`, tarayıcının okuyamadığı
++       bir belirteçtir (örneğin kapanmamış bir sabit); `Number` sayısal bir sabit; `String` bir dize,
++       karakter ya da interpolasyonlu dize sabiti; `Term`, Scala'nın tanımlayıcı olarak ele aldığı `+` ve `::` gibi
++       sembolik işleçler dahil bir terim tanımlayıcısı; `Typal` bir tür
++       tanımlayıcısı; `Keyword` sert bir anahtar sözcük; `Modifier` bir değiştirici anahtar sözcük (`private`,
++       `lazy`, `override` ve değiştirici olduğu yerde `inline` gibi yumuşak bir değiştirici); `Symbol`
++       `=`, `=>`, `:` ya da `,` gibi bir noktalama belirteci; `Parens` bir parantez; `Unparsed` ise
++       boşluklar, yorumlar ve tarayıcının atladığı diğer her şeydir.
+
+@ 0 5 0 00fbd49ab0924cc919b206d329531af7
++       Bir `Term` ya da `Typal` belirtecinin bir ad tanımlayıp tanımlamadığı ya da kullanıp kullanmadığı ayrı bir ek açıklamadır,
++       `Token.Role`; böylece bir `val`'ın adı ve onun bir kullanımı tek bir vurguyu paylaşır ve bir biçemleme politikası
++       bağlamalara rengin üzerine italik ya da kalın ekleyebilir. Terminalde `ScalaSyntaxPalette`
++       her vurguya rengini verir; HTML'de `CommonFormattable` her vurguyu aynı adın küçük harfli halinde
++       bir CSS sınıfı yapar.
+
+@ 0 2 0 0b365f27704de7ae0683a3b57803985d
++       Bir vurgu, küçük harfli adı olarak gösterilir: `Accent.Keyword.show == t"keyword"`.
++   entry .showable   bir vurgu küçük harfli adı olarak gösterilir
+
+@ 0 1 0 080a95a4174730cf0e06c67ac21aec2f
++ entry .ProgrammingLanguage   harlequin'in vurgulayabildiği bir dil: `Scala` ya da `Java`
+
+% 1 1 0 13b62f8da22518411d7909c80b7c3913
+
+@ 0 4 0 13bdd63ba7169cdc1a6e7fa3e8acfd97
++       İki örneği olan sealed bir trait: `Scala` ve `Java` object'leri. `#highlight`
++       metodu kütüphanenin giriş noktasıdır ve `#Context` türü bir dilin bir parçayı neyin çevrelediğini
++       — bütün bir dosya yerine bir Scala terimi ya da türü — söylemesini sağlar; böylece
++       tam bir derleme birimi olmayan bir parça yine de ayrıştırılır.
+
+% 1 1 0 0ca680b18fb975f90969d3a3fe576bd4
+
+% 0 1 0 1e1214df94810b4705822d446986141e
+
+% 1 1 0 1f606b890395d9f20d55f569b3b75fd6
+
+@ 0 9 0 185285ec74494a72112f084b2978ab31
++   entry #Context   bu dildeki bir parçanın gömülebileceği yapı
++       `Scala.Context`, `Top`, `Term` ya da `Type`'tır; `Java.Context` yalnızca `Top`'tır.
++   entry #highlight   bu dildeki metni, kapsamdaki `Highlight` değerinin derinliğinde vurgular
++       `language.highlight(text, context, caret)(using Highlight)`: metni `context` değerinin
++       gerektirdiği gibi sarar (`#preprocess`), `SourceCode.apply` ile vurgular ve
++       sarmalamayı sonuçtan çıkarır (`#postprocess`). `context` değerinin varsayılanı tam bir derleme birimi olan
++       `Unset`'tir; metin içindeki bir `Ordinal` ofseti olan `caret` değerinin varsayılanı da `Unset`'tir,
++       yani hiçbir tamamlama hesaplanmaz. Derinliğe `Highlight` given'ı karar verir;
++       `Highlight.default` belirteç düzeyindedir, bu nedenle düz vurgulama için içe aktarma gerekmez.
+
+% 2 1 0 04ea994001a1e4b00a8e31b50bbeeef7
+
+% 3 1 0 052ca99b2414608d06e516066018caf1
+
+% 0 1 0 05345434cb59ff010d71fc826bfbc860
+
+% 0 1 0 0ef41b787639101b16ec807e5bbbc221
+
+% 0 1 0 06f6d881cfd4c9491e0fcd468d107556
+
+% 1 1 0 01c9b9f2233d096610ea4f73736adc1d
+
+@ 0 5 0 17c41aad3170cc3e04f8a9501b15fb28
++   entry #preprocess   bir dilin vurgulamadan önce bir parçanın çevresine sardığı metin
++       Tam bir derleme birimi (`Unset` ya da `Top`) için birim dönüşümdür; `Scala` bir `Term` değerini bir
++       `val` içine, bir `Type` değerini ise bir `type` takma adı içine sarar.
++   entry #postprocess   sarmalamanın vurgulanmış sonuçtan çıkarılması
++       `#preprocess` metodunun eklediği satırları atar; böylece sonucun satırları parçanın kendi satırlarıdır.
+
+@ 0 1 0 0f0ec912dbdf36f11f52c1fafc7c9eaa
++ entry .Scala   Scala dili: `Scala.highlight` ve bir Scala parçasının bulunabileceği bağlamlar
+
+% 1 1 0 01dd6d04df47a8d404f50eec22f625d8
+
+@ 0 6 0 0ccab36ab0f3226704ecd9b551ca4794
++       Scala 3 için `ProgrammingLanguage`. `Scala.highlight(text)` metni derleyicinin kendi
++       tarayıcısı ve ayrıştırıcısıyla belirteçlere ayırır; kapsamda bir derleyici varken (`highlighting.
++       typecheckedScala` ya da `compiledScala`, bir `Scalac` ve bir `LocalClasspath` gerektirir; ya da
++       bir `Scalac.Session.Frontend` gerektiren `sessionScala`) ön ucu da çalıştırır; böylece her
++       tanımlayıcı türünü bilir; `compiledScala` ise yalnızca sonraki aşamaların ürettiği tanılamalar için
++       o aşamaları da çalıştırır.
+
+% 2 1 0 1b424960b98c5d68110b3d9a389b5923
+
+% 0 1 0 0ec8f40a121e51bc0100e2649c5e26af
+
+% 1 1 0 16d9950ef3b5e76d0cd212af5ce30add
+
+% 2 1 0 19145a8ee7d353f300a36f03b7b6a183
+
+% 0 1 0 1c5b9c2a56f89c19161f534704c48407
+
+% 1 1 0 18d5eadf9bea9b4a0eb1a138408959af
+
+% 0 1 0 037dda275c2f6fb900eac78d00b3dbde
+
+% 0 1 0 036da6185fde40810850cef65b465413
+
+% 0 1 0 0cb8a951767ed38119ae7b3efd6df2e0
+
+% 1 1 0 0699089f532fbf78101fdba9d6965c93
+
+% 2 1 0 077e0ba7fc0fefaf1a60985c2f1b29ac
+
+% 3 1 0 0c3f24745b7615ae1c5221a60290ea07
+
+% 4 1 0 038ace529601bcff049cec75b90445ae
+
+% 0 1 0 19d5ebd6a20fc7cb054ff3a505023881
+
+% 1 1 0 05134832ff9b864118bdd79775c3b966
+
+% 0 1 0 080210cfb3a0a21d19dc4954ea1cdc61
+
+% 0 1 0 1df856f3f7d749a10df12c9436635be2
+
+% 0 1 0 05e6dfc8503dd2a6027c7a8ae8e4e148
+
+% 1 1 0 0fe1a81cf6606443187574b20334333d
+
+% 2 1 0 1002df2f504a389e1c65260d5c88d420
+
+% 3 1 0 0f5e95e5793133d311543bd3a70e8dca
+
+% 4 1 0 09f5fd619c505f1c12142ecc5ad28960
+
+% 0 1 0 129c6596fff31bd90949582a5912e5da
+
+% 0 1 0 1270e020ba556e470bd9c4c46f7ec4e3
+
+% 1 1 0 1c44ac3e48123e161c33f03929858c70
+
+% 2 1 0 037894ec05d42aab136e63d3e890b95d
+
+@ 0 3 0 18a1100bdea0fdca1a29984460942f5e
++       Tam bir derleme birimi olmayan bir parça — yalın bir ifade ya da bir tür —
++       bir `Scala.Context` içinde vurgulanır; bu, ayrıştırılabilmesi için onu sarar ve
++       sonucun sarmalamasını açar:
+
+% 2 1 0 033229daf82e02421aa5c0dd3dbec9d6
+
+% 3 1 0 0ab9b30a78862a921c13ff7021bc0c20
+
+% 0 1 0 13285a0364320aad0ce902959ddee97d
+
+% 0 1 0 056658ae190fd80d1ce43e1b3a86091e
+
+% 1 1 0 00ea9ba88b214a1e1eae1baebfa76f75
+
+@ 0 6 0 1225f2ea584145a706b58dddbe43af40
++       Bir `caret` ofseti vurgulamayı tamamlamaya dönüştürür. Anahtar sözcük tamamlamaları
++       imleçten önceki belirteçlerden gelir ve derleyici gerektirmez: bir deyimin başındaki `va`,
++       `val` ve `var` önerir, `xs match ` `case` önerir; yeni bir ad olması gereken bir konum
++       (`val ` sonrası) ya da bir tür ise hiçbir anahtar sözcük önermez. Kapsamda bir derleyici varken
++       derleyicinin etkileşimli motoru bir `.` sonrasında üyeleri, yalın bir tanımlayıcı için
++       kapsamdaki adları ve bir tür konumunda yalnızca türleri, modülleri ve paketleri ekler.
+
+% 2 1 0 0c2e19744f5afca81367e6fe0901b0bc
+
+% 3 1 0 00f3b877cd09afa80e1f7474b496f8bb
+
+% 0 1 0 09f4411141aaec02158c7b6c10b84f23
+
+% 0 1 0 1a6aafe99b7c17330736b9c3f3955978
+
+% 0 1 0 0459a0677f9309f518b3a566e69ab91c
+
+% 1 1 0 063e89c110f79d330aaa0e4a11627d17
+
+% 2 1 0 02534176a96c8b0c186dfffa6f1daf35
+
+% 3 1 0 1f7f4ea47e4aacba07532d821e374bcf
+
+% 4 1 0 054ab02e63fb37dd1dcca5710d0252c5
+
+% 5 1 0 07ba3af21457813e14064b97bed59250
+
+% 6 1 0 03bacf0da4f7117918b8dfc2fe2f0418
+
+% 7 1 0 16c64429410d3fd01aa4e4864c95bdf3
+
+% 0 1 0 1660bd84cced823d1fa728679741c8b8
+
+% 0 1 0 17976cfac8aef4c010e72249fe27c752
+
+% 0 1 0 092b493386f27a5f1b64548f30275861
+
+% 1 1 0 0d6750d125983d6b0d4ee75bf3b01886
+
+@ 0 4 0 035af921fde245470d3052b63192bdd7
++       Bir `scala.Dynamic` alıcısının bir üyesinin tamamlanacak sembolü yoktur; bu nedenle imleç
++       `Dynamic` bir türden yapılan bir seçimin üzerindeyken türün companion nesnesi bu JVM'e yüklenir
++       ve `prophesy.Completable` arayüzünü gerçekleştiriyorsa, alıcının
++       inceltilmiş türünün hangi üyelere izin verdiği sorulur.
+
+% 1 1 0 0c1ec9494bfe76ca0d99e1ee5a352e78
+
+% 1 1 0 0d9870b369bec2fb10ca5f847f8c03fc
+
+% 1 1 0 09d1cd43521aba4d0d74c7499e9f9582
+
+@ 0 5 0 07f32a27de1db2b90dbfe234ee46f99c
++   entry .Context   bir Scala parçasının ne olduğu: bütün bir birim, bir terim ya da bir tür
++       `Top`, hiçbir bağlam vermemekle aynı olan tam bir derleme birimidir. `Term`, yalın bir ifade ayrıştırılabilsin diye
++       parçayı bir `val` gövdesi olarak sarar; `Type` ise `Map[Text, Int]` bir tür olarak vurgulansın diye
++       bir `type` takma adının sağ tarafı olarak;
++       her iki durumda da sarmalama satırları sonuçtan çıkarılır.
+
+@ 0 1 0 0280be9cba5760741d4cfde4f0c4e785
++ entry .Java   Java dili: derleyicinin Java tarayıcısıyla belirteçlere ayrılan `Java.highlight`
+
+% 1 1 0 08c68804b53fc25800879a405a3da1db
+
+@ 0 4 0 0101f9fd5d8338970be27218c87dcd07
++       Java için `ProgrammingLanguage`. `Java.highlight(text)`, Scala
++       derleyicisinin Java tarayıcısıyla belirteçlere ayırır; böylece Java anahtar sözcükleri, sabitleri ve tanımlayıcıları vurgularını alır;
++       Scala ön ucu Java'ya tür vermediğinden yalnızca belirteç derinliği geçerlidir. Tek
++       `Java.Context` değeri olan `Top`, bütün bir derleme birimidir.
+
+% 2 1 0 1161f9eb5f444d1218d5e28076b7fc26
+
+% 3 1 0 0785fce4a90227420349510a5b9b6767
+
+% 0 1 0 163d7da5c8570e6f1e2c7d99303063ba
+
+% 1 1 0 0da0ba13e606970c01f9358fd4bd16c2
+
+% 1 1 0 0619a925ed1fc51706d74dd574c2cf92
+
+@ 0 1 0 1ce581e6dcb54dbf1505934fa4b8dfa6
++   entry .Context   bir Java parçasının bulunabileceği tek bağlam: bütün bir birim olan `Top`
+
+@ 0 1 0 0cecea8adc326d6804637dbbbb2ac7d5
++ entry .Highlight   vurgulamanın ne kadar derine indiği ve çalıştırdığı derleyici: her `highlight` çağrısındaki given
+
+% 1 1 0 113788b5d0d3be121114941feec701d7
+
+@ 0 4 0 16a9c70af95e9e3e04f02c87dad633d9
++       Bir `Highlight`, `Scala.highlight` ve `SourceCode.apply` metotlarının aldığı bağlamsal değerdir:
++       `#depth` değeri yalnızca belirteçlere mi ayrılacağını, tür denetleyicinin mi çalıştırılacağını, yoksa sonraki
++       aşamaların da mı çalıştırılacağını söyler; `#compilation` ise derinlik bir derleyici gerektirdiğinde çalıştırılacak
++       derleyiciyi tanımlar. Örnekler, `highlighting` paketinin adıyla içe aktarılan given'larıdır:
+
+% 2 1 0 0330409942b35f3712d7c2e8e4bfcd4e
+
+% 3 1 0 104ef177596fe7fd08c41e29dbb0483f
+
+% 0 1 0 1ad604366fe28bbe0a03fa3ada5e4852
+
+% 1 1 0 024876a7f6907d750da7b5e5c55f78b0
+
+@ 0 4 0 0590a9fca0dcfca91a3abaa4b5fc1914
++       `Highlight.default` belirteç düzeyindeki örnektir ve companion nesnesinde bulunur; bu nedenle
++       içe aktarma olmadan bulunur; `typecheckedScala`, `compiledScala` ya da
++       `sessionScala` için adıyla yapılan bir içe aktarma onu geride bırakır. Özel bir `Highlight`, bir `Depth` ve bir
++       `Highlight.Compilation` içeren, yerel bir given olarak bağlanan bir değerdir.
+
+% 1 1 0 025d0ffff01518300197bc3d5c29c9eb
+
+% 1 1 0 1c1f4b132967ba2a09999782426c1933
+
+@ 0 4 0 1cd389fad219f95d04353c84803e76c8
++   entry .default   örtük kapsamdaki varsayılan vurgulama, `highlighting.tokenizedScala`
++       Sözcüksel kapsamda başka bir `Highlight` olmadığında companion üzerinden bulunur; bu nedenle
++       `Scala.highlight(text)` belirteç düzeyinde vurgulama için içe aktarma gerektirmez.
++   entry .Compilation   tür denetimli ya da derlenmiş vurgulamanın bir derleyiciden ihtiyaç duyduğu şeyler
+
+% 1 1 0 13f258f463c0513405b7273aa35a04aa
+
+@ 0 15 0 106bd6a1045e45361150ee24cb99c63e
++         Bir ön uç çalıştırmasının ihtiyaç duyduğu argümanlar, sınıf yolu ve derleyici örneği; soyutlanmıştır, böylece
++         `harlequin.core` anthology ya da hellenism hakkında hiçbir şey bilmez: `harlequin.typed`
++         bir tane bir `Scalac` ve bir `LocalClasspath` değerinden ya da sıcak bir oturumun
++         `Scalac.Session.Frontend` değerinden oluşturur. Kendi derleyicisi olan bir araç bunu
++         doğrudan gerçekleştirebilir.
++     entry #arguments   derleyicinin komut satırı argümanları
++     entry #classpath   platformun `-classpath` biçiminde tek bir metin olarak sınıf yolu
++     entry #compiler   çalıştırılacak yeni bir `dotty.tools.dotc.Compiler`
++     entry #context   bir derleyiciyi sıcak tutan bir derleme için, içinde tür denetimi yapılacak bir bağlam
++         Varsayılanı `Unset`'tir; bu durumda her çalıştırmada `#classpath` ve `#arguments` değerlerinden
++         yeni bir bağlam oluşturulur ve sınıf yolunun sembol tablosu her seferinde yüklenir. Sıcak bir
++         oturum ise kendi temel bağlamını verir: her çalıştırmaya onun yeni bir alt bağlamı verilir; böylece
++         oturumun zaten yüklediği ve derlediği her şey kapsamdadır.
++   entry #depth   `Tokenized`, `Typechecked` ya da `Compiled`
++   entry #compilation   çalıştırılacak derleyici ya da `Tokenized` derinliğinde `Unset`
+
+@ 0 8 0 00a6382ba1d8d3241ac0769d7a1913de
++ entry .Depth   vurgulamanın üç derinliği: belirteç düzeyi, tür denetimli, derlenmiş
++     `Tokenized`, belirteçleri yalnızca tarayıcı ve ayrıştırıcıyla sınıflandırır ve sınıf yolu gerektirmez.
++     `Typechecked`, derleyici ön ucunu tür denetleyiciye kadar çalıştırır; böylece tanımlayıcılar türlerini
++     taşır (`SourceCode.Token.Meta`), tanılamalar toplanır ve bir imleç derleyicinin
++     tamamlamalarını verir. `Compiled` ayrıca tür denetleyiciden sonraki aşamaları da çalıştırır (bayt kodu
++     üretiminden önce durur, bu nedenle hiçbir şey yazılmaz); amacı yalnızca bu aşamaların üretebildiği
++     tanılamaları ortaya çıkarmaktır; türler yine tür denetleyicide durdurulan çalıştırmadan okunur, bu nedenle
++     kaynak düzeyinde kalır. Derinliği kapsamdaki `Highlight` given'ı taşır.
+
+@ 0 1 0 14b52b1983a4a0600b78f06d6a6f8d91
++ entry .highlighting   derinlik başına bir tane olmak üzere, her biri adıyla içe aktarılan `Highlight` given'ları
+
+% 1 1 0 0db6dfbcd651847e0b2f7b0002c1c735
+
+@ 0 4 0 0a0ac40d844e9eda0c903636ab1a3f0b
++       `Scala.highlight` metodunun hangi derinlikte çalışacağına kapsamdaki `Highlight` given'ı karar verir
++       ve `import highlighting.*` bir given'ı içe aktarmaz; bu nedenle bir tanesi adıyla içe aktarılır.
++       `tokenizedScala` aynı zamanda `Highlight.default`'tur; bu nedenle hiçbir içe aktarma olmadan geçerlidir;
++       diğer üçü `harlequin.typed` içinde bulunur ve bir derleyici gerektirir.
+
+% 2 1 0 15660f78add619cf073924280361999e
+
+% 3 1 0 1ead2ef2a4ead2a30d93cbe58c8814aa
+
+% 4 1 0 19e0090e8d1748a51a41e67382bc0347
+
+% 5 1 0 03eaf3d8a7bef3d41c8e0b1fe4ef9b97
+
+% 6 1 0 171f51446cc6b4c51e3cba294f0ab394
+
+% 7 1 0 00cd5eb0007d18ad018f710e0488cb7b
+
+% 0 1 0 1ade2f57974836c009e7c7cc5666afb9
+
+% 1 1 0 160fc8ad9197131e0068681e36457bc3
+
+@ 0 3 0 0635e4587d0820150a7bbc40a4d6ebbd
++       `LocalClasspath`, vurgulanacak kodun karşısında yazıldığı sınıf yolu olmalıdır:
++       çalışan bir programın kendi sınıflarının geldiği sınıf yolu için
++       `LocalClasspath.of(Classloader[SomeClass])`.
+
+% 1 1 0 15765921bb99994d0599825392448e0f
+
+% 1 1 0 059a6993953ccb780933e8b828078f57
+
+@ 0 19 0 14d4599610bf9f9113d5a5bd5a39dec4
++   entry .tokenizedScala   belirteç düzeyinde vurgulama: vurgular ve roller; sınıf yolu yok, derleyici çalıştırması yok
++       `Highlight.Compilation` olmadan `Depth.Tokenized`. `harlequin.core` içindedir ve aynı zamanda
++       companion nesnesinin `Highlight.default` değeridir.
++   entry .typecheckedScala   bir `Scalac` ve bir `LocalClasspath` aracılığıyla tür denetimli vurgulama
++       `Depth.Typechecked`: verilen anthology `Scalac` değerinin ön ucunu, kendi
++       komut satırı argümanlarıyla, verilen `LocalClasspath` üzerinde (dizin ve JAR girdileri
++       platform ayırıcısıyla birleştirilerek) çalıştırır. Her ikisini de kapsamda given olarak gerektirir. Her çağrı
++       yeni bir derleyici bağlamı oluşturur ve sınıf yolunun sembol tablosunu yükler; bu nedenle tek bir sınıf yoluna karşı
++       çok sayıda kod parçasını vurgulamak bir oturum ve `sessionScala` ile daha hızlıdır.
++       `harlequin.typed` içindedir.
++   entry .compiledScala   bir `Scalac` ve bir `LocalClasspath` aracılığıyla derlenmiş vurgulama
++       `Depth.Compiled` düzeyinde `typecheckedScala` gibidir: yalnızca onların ürettiği tanılamalar için
++       tür denetleyici sonrası aşamalar da çalışır. `harlequin.typed` içindedir.
++   entry .sessionScala   sıcak bir derleyici oturumu içinde tür denetimli vurgulama
++       `Depth.Typechecked`; oturumun kendi derleyicisinde ve temel bağlamının bir alt bağlamında,
++       kapsamdaki `Scalac.Session.Frontend` given'ından çalıştırılır — bu,
++       `scalac.on(classpath).session:` içinde `compilation.frontend` değerinin verdiği değerdir. Bir kod parçası,
++       sınıf yolunun sembol tablosu yeniden yüklenmeden, oturumun derlediği her şeye karşı
++       tür denetiminden geçer; böylece bir REPL her satırı önceki tanımlarına karşı vurgulayabilir.
+
+% 2 1 0 1bd3527b67c2dd9f1fc9b738849ce9af
+
+% 3 1 0 0f26902b36ae8dba0fe5dd303555a361
+
+% 4 1 0 045b508f9641bb7704baf3f08446fb39
+
+% 0 1 0 0f690ce8861de30a192d0bdc055b7ccb
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 0b9a872872b0d33c160f9349282eead7
+
+% 0 1 0 1a594ea3c86bc7cd1405f34514ac5ebf
+
+% 0 1 0 03f5dd233c5c27da01f1bdd626442203
+
+% 0 1 0 0aa392d8591e65a216df27dd163f4cbe
+
+% 0 1 0 106b4623b584404a1dc6e5e47605a25a
+
+% 1 1 0 1645d9a8544e7716115617efe5fe0be2
+
+@ 0 5 0 13856199a3b3435809d015a21cb51313
++       İki uyarı: oturumun kendi derlemeleri gibi oturumun iş parçacığında çalışmalıdır
++       (derleyici bağlam tabanını ilk çalıştırmasının iş parçacığına sabitler); ve
++       kod parçası oturumun bir kaynağı olarak tür denetiminden geçtiğinden, tanımladığı üst düzey adlar
++       bir sonraki kod parçası onların yerini alana kadar orada kapsamda kalır. Ön uç her kullanımda
++       yeniden alınır, çünkü bir oturum çöktüğünde derleyicisini değiştirir. `harlequin.typed` içindedir.
+
+@ 0 1 0 149ee827f9f9b5ac0cfc9bf25ee20c85
++ entry .Diagnostic   vurgulama sırasında yakalanan bir derleyici tanılaması: aralığı, iletisi ve önemi
+
+% 1 1 0 195e04b498ab82c31f0f311674c6e06d
+
+@ 0 6 0 08f9d723056121df05fce9c8d57dbabe
++       `Depth.Typechecked` ya da `Depth.Compiled` düzeyinde `SourceCode#diagnostics` değerinin tuttuğu şey.
++       `#span`, ofset kipinde bir `Span`'dir (metin içine bir karakter ofseti ve bir uzunluk);
++       belirteç akışından ayrı tutulur, çünkü bir tanılama bir belirtecin bir kısmını ya da
++       birkaç belirteci kapsayabilir; bir işleyici onu örtüştüğü belirteçlere yeniden uygular. Konumu olmayan
++       tanılamalar atılır ve derleyicinin bir konumdaki yinelenen iletileri tekilleştirmesi
++       geçerlidir.
+
+% 2 1 0 0ea2bfe2d0959ca40594d2b8a6742112
+
+% 3 1 0 1dedb247c675e58c026438105bc5d898
+
+% 4 1 0 1a61793f29f6853e17705e989dc591a8
+
+% 5 1 0 1b39705cab8d215a04c3c8e9c1515c18
+
+% 6 1 0 175205ec7873040b02dc80668374f3d4
+
+% 7 1 0 1c8866a9ad24b49d1bfeac602699215a
+
+% 0 1 0 0df5fdcad8106f33165e3d110d83b46e
+
+% 0 1 0 1c5d1f8a1bef0ae21aaff8cd8cf9a9e0
+
+% 1 1 0 19bda19216cfcccd1bc090c9896acade
+
+% 1 1 0 164bc98d326d120209452ed9ee235bbf
+
+@ 0 6 0 1986cf347978e52a1b6ab96be89be6a4
++   entry .Importance   bir tanılamanın önem derecesi: `Info`, `Warning` ya da `Error`
++       Harlequin'in kendi enum'ı; anthology'nin ve larceny'nin `Importance` türleri gibi adlandırılmıştır, böylece
++       `harlequin.core` anthology'ye bağımlı olmaz.
++   entry #span   tanılamanın konumu: vurgulanan metin içine ofset kipinde bir `Span`
++   entry #message   derleyicinin iletisi, metin olarak
++   entry #importance   `Info`, `Warning` ya da `Error`
+
+@ 0 8 0 1e428518294770f20d50b94bf13f78cf
++ entry .Completion   bir tamamlama adayı: bir ad, türü ve imzası
++     harlequin'in tamamlamaları prophesy'nin türleriyle ifade edildiğinden prophesy'den (`prophesy.Completion`) yeniden
++     aktarılır. Bir `Completion`, eklenecek `name` değerine, `kind` değerine
++     (`Term`, `Method`, `Given`, `Extension`, `Type`, `Module`, `Package` ya da `Keyword`),
++     bir stenography `Syntax` olarak `signature` değerine (bir metodun tam parametre ve sonuç
++     imzası, bir değerin türü ya da anahtar sözcüğün kendisi) ve isteğe bağlı bir `documentation` değerine sahiptir.
++     `soundness` şemsiyesinde `Completion` adı exoskeleton'a aittir; bu nedenle buna
++     `harlequin.Completion` olarak erişilir.
+
+@ 0 6 0 0c9078b0ea686d2d108c51374510a695
++ entry .Completions   bir tamamlama isteğinin sonucu: yerine konacak aralık ve adaylar
++     prophesy'den yeniden aktarılır (`prophesy.Completions`): `replace`, seçilen bir tamamlamanın yerini aldığı
++     kısmi adın ofset kipindeki `Span` değeridir (henüz hiçbir şey yazılmadığında imleçte
++     boştur), `items` ise anahtar sözcükler başta olmak üzere sıralanmış `Completion`'lardır. Bir imleç verildiğinde
++     `SourceCode#completions` değerinin tuttuğu budur. `soundness` şemsiyesinde bu
++     ad exoskeleton'a aittir; bu nedenle buna `harlequin.Completions` olarak erişilir.
+
+@ 0 1 0 1a314707e5385d210cd51ffd3b0b259d
++ entry .Fragment   herhangi bir derleyici çalışmadan önce, bir imlecin çevresindeki kod parçasının çözümlenmesi
+
+% 1 1 0 18f8d7bd3d79e07b1d15a4bab436a842
+
+@ 0 7 0 1c4f003446c87da80a32d374d43149be
++       Bir tamamlama barındırıcısının — bir REPL, bir hata ayıklayıcı konsolu — derleyiciyi hiç çağırıp çağırmayacağına
++       karar vermeden önce yaptığı saf metin ve belirteç düzeyindeki bölme: imleçteki kısmi
++       tanımlayıcının nerede başladığı, bir üye seçip seçmediği, ondan önceki belirtecin
++       bir infix metodu bekleyen bir değer olup olmadığı, hangi parantezlerin açık kaldığı ve bir
++       satırın sıfır derinlikteki `:` ya da `=` karakterinin nerede olduğu. Hiçbiri sınıf yolu gerektirmez; `infixBase`
++       tarayıcıyla belirteçlere ayırır, geri kalanı yalnızca metindir. Ofsetler metin içine karakter
++       ofsetleridir; imleç `offset - 1` konumundaki karakterin hemen sonrasındadır.
+
+% 2 1 0 04aa4225d2d299b81e97b6b4927c0520
+
+% 3 1 0 02c9494183f0ddf60a916bd8fe5d42a8
+
+% 0 1 0 007968fca71aa9ce09f368212b302b1a
+
+% 0 1 0 1ae93907747142ea02a04f67d5828454
+
+% 0 1 0 16ccf6396543468c196badf60f2f1fd4
+
+% 0 1 0 13d20117e359dd8d1cd2c37052de4e0c
+
+% 0 1 0 00fa7280df3018cf14cbe9d5603b19bf
+
+% 1 1 0 1a8b6e210d10d7a70c3114dd70e97093
+
+@ 0 2 0 174f67c55f1201c806ade274d2a01159
++       `soundness` şemsiyesinde `Fragment` adı honeycomb'a aittir; bu nedenle bu
++       `harlequin.Fragment` olarak adıyla içe aktarılır.
+
+% 0 1 0 15a39807b75f835b0c86af505da8e2a0
+
+% 1 1 0 0448ba3478cf9f3a01d7f36d9d07e679
+
+@ 0 13 0 00f14dc760acf3cc06526cb4dd560179
++   entry .identifierChar   bir karakterin alfasayısal bir tanımlayıcının parçası olup olamayacağı
++       Bir harf, bir rakam ya da `_`.
++   entry .identifierStart   bir ofsette biten kısmi tanımlayıcının başladığı ofset
++       `offset` değerinden geriye doğru `identifierChar` karakterleri üzerinde tarar; imleç bir tanımlayıcı karakterini
++       izlemiyorsa `offset` değerine eşittir.
++   entry .memberBase   imleçteki üye seçimi tabanı ve kısmi ad
++       `memberBase(code, offset)`, metni imleçte tabana — kısmi üye adından hemen önceki `.` dahil
++       ona kadar olan her şey — ve kısmi
++       ada böler. İmleç bir üye seçmiyorsa (ilk belirteç olan bir
++       tanımlayıcı, bir içe aktarmanın ilk bölümü) taban `Unset`'tir; bu durumda karşısında listeleme yapılacak sabit bir tür
++       yoktur. `memberBase(t"text.length", 7)`, `(t"text.", t"le")`'dir: kısmi ad
++       girdinin sonunda değil, imleçte biter.
++   entry .introducers   ardından gelen bir tanımlayıcının değer değil, ad olduğu anahtar sözcükler
+
+% 0 1 0 176fe969df7071c415e6e53995202934
+
+@ 0 37 0 00ca332baba4b5ba0af9991865daf94d
++       `import`, `export`, `case`, `extension` ve `new`: bunlardan birini izleyen bir ad
++       tanımlanmakta, içe aktarılmakta ya da oluşturulmaktadır; bu nedenle infix alıcı değildir.
++   entry .infixBase   bir boşluk ve kısmi addan önceki değer alıcısı, sentetik bir `.` ile
++       İmleç `<value> <space> <partial>` konumunda — boşlukla izlenen bir değer,
++       yani yazılmakta olan bir infix metot — olduğunda, `infixBase(code, offset)`, üye tamamlama
++       yolunun ona hizmet edebilmesi için sonuna bir `.` eklenmiş değer ifadesi
++       ve kısmi addır: `infixBase(t"xs ma", 5)`, `(t"xs.", t"ma")`'dır. Değer alıcısı yoksa
++       taban `Unset`'tir: boşluktan önceki belirteç bir anahtar sözcüktür
++       (sert ya da yumuşak: her Scala 3 anahtar sözcüğü reddedilir, bu nedenle `erased ab` ve `inline de`
++       alıcı vermez), bir işleç, bir virgül ya da açık bir parantez ya da bir tanım veya
++       içe aktarma konumundaki bir addır (`val xs ma`). Parantezli bir alıcı dengeli bir grup olarak taranır;
++       böylece `hal(nym, sly) ma`, `hal(nym, sly).` verir.
++   entry .expressionStart   bir metnin sonunda biten değer ifadesinin başladığı yer
++       Tanımlayıcı karakterleri, `.` ve dengeli parantez grupları üzerinde geriye doğru tarar;
++       sıfır derinlikteki bir işleçte, boşlukta ya da açık parantezde durur: `expressionStart(t"a + hal.nym")`
++       `4`'tür; `hal(nym).sly` için ise `0`'dır.
++   entry .unclosed   açık bırakılanlar için kapanış parantezleri, en içteki başta
++       `unclosed(t"hal(nym, List[Int")`, `List(']', ')')`'dir; bu nedenle bunları sırayla eklemek
++       parçayı tamamlar. Dize ve karakter sabitleri (düz, kaçışlı
++       ve üç tırnaklı) ile satır ve blok yorumları içindeki parantezler sayılmaz; açık hiçbir şey olmayan bir kapatıcı
++       yok sayılır; böylece bir grubun içinden kesilmiş bir parça da taranabilir.
++       Tarayıcı bir interpolasyonun `${…}` kısmının içini görmez; bu kısım dize olarak geçer.
++   entry .outermost   bir sınamayı karşılayan ilk sıfır derinlikli karakterin ofseti
++       `outermost(code, ':')`, her parantez grubunun, dizenin ve yorumun dışındaki ilk `:`
++       karakterinin ofsetidir — `def f(a: Int): String` içinde bir parametreninki değil, dönüş türünün
++       iki noktası — ya da yoksa `Unset`; `outermost(code)(predicate)` ise bunun yerine her
++       sıfır derinlikli karakterin ofsetini sınar; "ardından `>` gelmeyen bir `=`" gibi bir sınama için.
++   entry .split   bir metnin, bir ayırıcının sıfır derinlikteki geçişleri arasındaki parçaları
++       `split(t"a.*, b.{c, d}, e.given", ',')`, `a.*`, ` b.{c, d}` ve ` e.given`'dır:
++       parantez içindeki bir ayırıcı bölmez. Parçalar kırpılmaz ve boş olduklarında
++       atılmaz; böylece ayırıcıların konumları geri elde edilebilir; üst düzeyde
++       ayırıcısı olmayan bir metin kendi tek parçasıdır.
++   entry .groups   sıfır derinlikte açılan her parantez grubunun içeriği, sırayla
++       `groups(code)`, bir tanım başlığının parametre bölümlerini parantezleri olmadan
++       verir — `def f[T](a: T, b: (Int, Int))(using c: C): T`, `a: T, b: (Int, Int)`
++       ve `using c: C` verir — `groups(code, '[')` ise tür parametresi bölümlerini. Açılıp
++       hiç kapanmayan bir grup, tamamlanmamış olduğundan atlanır.
+
+@ 0 1 0 0e0a7b88532e54920462e406ea276c07
++ entry .Lexis   anahtar sözcük tamamlaması için prophesy'nin `Lexeme` alfabesine eşlenen harlequin belirteçleri
+
+% 1 1 0 181d00e0669699e119796ce7ec9b81f8
+
+@ 0 9 0 11fec2e5334320270bb772b2d4f1d93c
++       Anahtar sözcük tamamlaması dilbilgiseldir: bir imleçten sonra ne gelebileceği, herhangi bir sembol tablosuna değil,
++       ondan önceki belirteçlere bağlıdır. `Lexis`, bir belirteç akışını prophesy'nin
++       `Lexeme`'lerine eşler — tanımlayıcı metninin önemsiz olduğu (bir terim tanımlayıcısı
++       yalnızca `Term`'dir) ama her anahtar sözcük ve sembolün anlamlı olduğu, her deyim sınırında
++       `Break` bulunan soyutlama — ve bir imleçteki ters çevrilmiş bağlamı çıkarır; prophesy'nin
++       `ScalaKeywords.pattern` yapısı bunu arar. Aynı eşleme hem çalışma zamanında tamamlamaya hem de
++       örüntü ağacını türeten derlem çözümlemesine hizmet eder; böylece ikisi bir bağlamın neye benzediği
++       konusunda her zaman uyuşur. İmleçli `Scala.highlight` bunu kullanır; bağlamın kendisini isteyen
++       bir barındırıcı `context` metodunu çağırır.
+
+% 2 1 0 0548a510b62e6e1408a53be6f65c9f45
+
+% 3 1 0 12abd6e178049b360259435116055e59
+
+% 0 1 0 154f59fe455a909d04684671b33268f7
+
+% 0 1 0 130ab1d339c5351b0801b2ee68a894db
+
+% 0 1 0 0cab33ce56e500ba1126ae7a393f6144
+
+% 1 1 0 13f04f1478701d600f5d9def60a14462
+
+% 0 1 0 1c47372dcad07f410677dec019254fe9
+
+@ 0 18 0 1d233569dd3b0e531b18591ca6cd7cd1
++   entry .lexeme   tek bir belirtecin sözcükbirimi ya da boşluk için `Unset`
++       Noktalama işaretleri hiçbir zaman vurgusuna göre değil, yalnızca metnine göre sınıflandırılır (bir `(`
++       `Open(Round)`, bir `=` bir `Symbol`'dür); bir anahtar sözcük ya da değiştirici metnine göre; bir terim tanımlayıcısı
++       `Term`'dür, meğer ki `inline` ya da `using` gibi yumuşak bir değiştirici olsun; bu durumda
++       göründüğü her yerde `Keyword`'dür, çünkü bir imleçten önce bir
++       tanımlayıcıdan ayırt edilemez; bir tür `Typal`'dır; sayılar ve dizeler `Literal`'dır; bir `Unparsed` belirteci
++       hiçbir katkıda bulunmaz.
++   entry .lexemes   bir `SourceCode` değerinin tüm sözcükbirimi dizisi, `Start` başta
++       Yeni bir deyim başlatan her satır sınırına `Break` eklenerek: önceki boş olmayan satırla aynı ya da
++       daha az girintili, boş olmayan bir satır. Daha derin girintili bir satır
++       kapsayan ifadesini sürdürür; bu nedenle hiçbir sınır katmaz.
++   entry .context   bir imleçteki kısmi tanımlayıcı ve ondan önceki ters çevrilmiş sözcükbirimi bağlamı
++       `context(text, caret, limit)`, imlece değen tanımlayıcı parçası (imleç bir tanımlayıcı karakterini izlemiyorsa `Unset`)
++       ve ondan önce gelen sözcükbirimleridir;
++       en yakını başta, en çok `limit` (varsayılan 8) tane. Parçadan önceki metin
++       belirteç derinliğinde yeniden belirteçlere ayrılır, bu nedenle hiçbir derleyici çalışmaz. Son anlamlı satırla
++       aynı ya da daha az girintili boş bir satırdaki imleç, deyim yazıldığında sahip olacağı
++       `Break` değerini üretir.
+
+@ 0 3 0 09b565e86e9773781980cbfd773ce844
++ entry .ScalaSyntaxPalette   kaynağı terminalde işlemek için vurgu başına bir renk içeren bir palet
++     `syntaxHighlighting` işleyicilerinin given olarak aldığı tür: her `Accent` için bir renkle
++     inceltilmiş, `Form = Srgb` olan bir iridescence `Palette` — `scalaError`,
+
+% 0 1 0 012f31fcd7b357f80c1e910906a394d4
+
+@ 0 4 0 1357f1401a85bbaa12bb4912af706cfc
++     `scalaParenthesis`, `scalaModifier` ve `scalaComment` (`Unparsed` belirteçleri için, italik
++     işlenir) — ve numaralı işleyicinin kenar boşluğu için üç renk: arka planı olarak `margin`,
++     satır numaraları için `accented`, ayırıcı ve hata işaretçisi için `subdued`.
++     `Palette`'in kendisi `background` ve `foreground` gerektirir.
+
+@ 0 2 0 1ae7f8f519dfe3c91b7c90888155a6b0
++     Hiçbir kütüphane bir varsayılan sunmaz, çünkü bir palet bir renk seçimidir; bir program
++     alanları iridescence renkleriyle doldurarak bir tanesini given olarak tanımlar:
+
+% 2 1 0 15b054493bc6e83310f7245c80120b93
+
+% 1 1 0 0a47f914ed53260906bd03717b3d64ff
+
+@ 0 1 0 048e6dcaed9f474e0dc661747b5de4d6
++       label Her paletin sahip olduğu iki renkle bir iridescence paleti
+
+% 1 1 0 1ae4ad7ad37691970d37420c82b4674f
+
+% 2 1 0 105b58b0bff9912b1e1aff0a63e89455
+
+% 3 1 0 085ef1c599d5ad6f0c1290a4f9162696
+
+% 0 1 0 1c5105bf2ded1a6c183d4b520816a133
+
+% 0 1 0 12be1f334bff8e0e029d03aba2aa7e05
+
+% 1 1 0 121369581c344c8e03fe5814df6ad70c
+
+@ 0 1 0 108e2b37694051d31a749ceb23d54205
++       label Vurgu başına bir renk
+
+% 1 1 0 0dfed74f1fb6f0f60a8fe86dacb49e5b
+
+% 2 1 0 1cd0a39ccb000de7066cb0f12668379f
+
+% 3 1 0 07b5d3d98573dbe008f1ed0360338ff4
+
+% 4 1 0 046af0df7b880bb01916ca87eef751c7
+
+% 5 1 0 0de06815052ab2240844ea0542eeb852
+
+% 6 1 0 159304fdddb5bf221db5fbbe59cbecdf
+
+% 7 1 0 0732ec1bf5b875d41565a71e2c928712
+
+% 8 1 0 14a97170fadc8375145f5ba74698f8f7
+
+% 9 1 0 1e02b96f93d5e00d1df50155789619c0
+
+% 10 1 0 060af502a1be25b809427c4bfa8a159f
+
+% 11 1 0 0baec0da803afef61a6f84d5420c810b
+
+% 12 1 0 09df46bbb18ed18e0799749a79fa438d
+
+% 13 1 0 056a2353b08972581e304d1e076f97f4
+
+% 14 1 0 1c4d202dadc05db307e0031b358d4f13
+
+% 15 1 0 0d6410dc0858ebaa138e92f3f5ab5088
+
+% 1 1 0 154ae048216c3eba1e3041795da1bdcd
+
+@ 0 1 0 0ef6ac7810bc7c37097ad21efd52f3b7
++       label Ve numaralı işleyicinin kenar boşluğunun kullandığı üç renk
+
+% 1 1 0 1ab440d7ef199a9c116e5c0324d9d714
+
+% 2 1 0 0f405c77f41a88691906908e39e3cce1
+
+% 3 1 0 03be81da507ec1e71f33937f0052e8dd
+
+% 4 1 0 134c592785ef68411cbc246336d38b42
+
+% 5 1 0 1d576a6ba7d4351c0ca65c83bf0a132e
+
+% 6 1 0 0d68a79acce413c90abc3b85405b05d0
+
+% 7 1 0 06312efffb43c6931d91b9d73e7a2f3a
+
+% 8 1 0 075130b416dd866511ca63a2412e599c
+
+% 9 1 0 159c89f9473d65ca1f23b29234adb1c3
+
+% 10 1 0 16c7aba49e7038c21d389cf211b99a0d
+
+% 11 1 0 1d53be140ecd49991b50d1aa2ffec3d1
+
+% 12 1 0 10b04b41fa58fdd20dabdbd6ef9e599d
+
+% 13 1 0 05f3f35d073db10301dc67bffd8998fb
+
+% 14 1 0 1381c5c45c0e8ff60ae46ed99cc0c148
+
+% 15 1 0 06fd9c3eb88fb6921be688bbfd104fb1
+
+% 0 1 0 0d90f83bc3f6cf2f0af1fd58929d39cd
+
+% 0 1 0 05524847f758719e001046b28d2e84ef
+
+% 0 1 0 1d8ed67aeda2162c07754abb715e4439
+
+% 1 1 0 059d7ba465bd36050d11b3cf6ad4baea
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 4 0 05a28952c44505c608823da5b9844dc7
++     Bir palet her vurguyu bir renge eşler, başka bir şey yapmaz: bir belirtecin bağlama
++     mı kullanım mı olduğu onun `Token.Role` değeridir ve bağlamaların her türlü ek biçemlemesi üstüne uygulanan
++     bir politikadır. Aynı palet punctuation'ın `scalaTeletypeFormattable` given'ına ve delicious'ın
++     derleyici iletilerini `teletype` olarak işlemesine hizmet eder. `harlequin.ansi` içindedir.
+
+@ 0 1 0 1ee590af26df71fe13cdbbebeac545a7
++ entry .syntaxHighlighting   vurgulanmış kaynağın terminal işleyicileri; her biri adıyla içe aktarılan bir given
+
+% 1 1 0 0b113dd5104cd4be140416bba505276f
+
+@ 0 4 0 0c08b3267c5445bb123f56ac3f41810c
++       `harlequin.ansi` içinde, her biri kapsamda bir `ScalaSyntaxPalette` given'ı gerektiren
++       üç escapade `Teletypeable` given'ı. `numberedTeletypeable` ve `unnumberedTeletypeable`
++       ikisi de bir `SourceCode` işler; bu nedenle tam olarak biri adıyla içe aktarılır; `tokenTeletypeable`
++       tek bir `SourceCode.Token` işler ve diğer ikisinin her belirteç için kullandığı budur.
+
+% 2 1 0 07463a9a7e93f2ad0fa3198d1ca3fb4c
+
+% 0 1 0 098cedece490c6d1187f4b64f2ba4f23
+
+% 1 1 0 0e62336eeefa0b5f128f127e98f40e04
+
+% 2 1 0 0c9aba39c514347e1cdf601477946b00
+
+% 0 1 0 163face8aa7685061f9dcb3af3a9c903
+
+% 1 1 0 063b17405d48ecfb0f74c8544acac5d7
+
+% 2 1 0 198efb978632431d01ad5794fdc20441
+
+% 0 1 0 1d9b6b00bfb2c2810612825c51089ae9
+
+% 0 1 0 0415394804b2e16d1d89fda257973ac7
+
+% 0 1 0 0864d805beb13bff02855545ed68159e
+
+% 1 1 0 1a681e5f152d919c0d170fa686d03561
+
+% 2 1 0 1a85ef6219e86978125c4953898ba1fa
+
+% 0 1 0 1b1e3515306f437106327e63297d5c2a
+
+% 1 1 0 1b47376bb9a3d6310e526250fa84bfae
+
+% 2 1 0 06eeb4d69d88b9a210f860c02f9d9b32
+
+% 0 1 0 002f8514c84cc1c016073d8c9b3e9e1b
+
+% 0 1 0 04482772b3ea7f800b9389a811248f97
+
+% 1 1 0 1b80c9285a4498591ab89a9c41cfbfd4
+
+% 2 1 0 1ed52e6502364ca202ba582a21502ccf
+
+@ 0 3 0 1c6c184d59b85deb176ae972cc421448
++       Yalnızca `numberedTeletypeable` ve `unnumberedTeletypeable`,
++       `soundness` şemsiyesinin `syntaxHighlighting` paketinde yansıtılır; `tokenTeletypeable` ise
++       `harlequin.syntaxHighlighting.tokenTeletypeable` olarak içe aktarılır.
+
+% 0 1 0 173eead191544d4b16bbfa86edb81f5f
+
+% 1 1 0 1752b63d1c2e0eb112c92d4c7f128236
+
+@ 0 15 0 1ae756e66c0ef71e0034b4c1c194c879
++   entry .tokenTeletypeable   bir `Token` değerini vurgusunun palet renginde işler
++       Her vurgu, aynı adlı palet renginde işlenir (`Error`,
++       `scalaError` renginde, `Parens`, `scalaParenthesis` renginde vb.); bir `Unparsed` belirteci —
++       boşluklar ve yorumlar — ise `scalaComment` renginde ve italik. Belirtecin rolü
++       biçemlenmez. Bir `ScalaSyntaxPalette` gerektirir.
++   entry .numberedTeletypeable   bir `SourceCode` değerini satır numarası kenar boşluğuyla işler, odağını işaretler
++       Her satırın önüne, son satırın numarasının genişliğine sağa hizalanmış numarası (`SourceCode#offset` değerinden)
++       getirilir; paletin `margin` arka planı üzerinde `accented`
++       renginde, ardından `subdued` renginde bir `┋` ayırıcı. Bir `SourceCode#focus` işaretlenir:
++       sıfır genişlikli tek satırlık bir odak sütununun altında bir `╱╲` imleci, belirli bir
++       genişliği olan ise `‾` alt çizgisi alır; ikisi de `scalaError` renginde; birkaç satıra yayılan bir odak
++       kapsadığı satırları kenar boşluğunda `║` ile işaretler. Bir `ScalaSyntaxPalette` gerektirir.
++   entry .unnumberedTeletypeable   bir `SourceCode` değerini yalnızca satırları olarak, vurguya göre renklendirerek işler
++       Satırlar yeni satırlarla birleştirilir, her belirteç vurgusunun renginde; kenar boşluğu ve
++       odak işaretlemesi yoktur. Bir `ScalaSyntaxPalette` gerektirir.
+
+@ 0 1 0 01fcb0d30ecd6d6b194a80a2439b9f26
++ entry .CommonFormattable   çitli bir kod bloğunu, belirteç başına bir `<code>` öğesiyle HTML olarak işler
+
+% 1 1 0 153f30c2cec9bfc6111f5e854c808094
+
+@ 0 7 0 05e2f5552b155fa6112606c2ed446908
++       `harlequin.md` içinde, `formattables.scalaFormattable` ve
++       `formattables.javaFormattable` ardındaki punctuation `Formattable`'ı: bir Markdown belgesinde `scala` ya da
++       `java` etiketli çitli bir blok `Scala.highlight` ya da
++       `Java.highlight` ile vurgulanır ve `<div class="amok"><pre>…</pre></div>` olarak işlenir; her
++       satır bir `<span class="line">`, her belirteç ise sınıfları vurgusu ve rolü olan bir `<code>`
++       olur. Bu ön uç için biçemleme politikası bir stil sayfasıdır: `.keyword` anahtar sözcükleri
++       renklendirir, `.binding` ise bağlamaları vurgularının renginin üzerine italik yapabilir.
+
+% 2 1 0 1b3ec30ec96a63b61397e4c61196e09a
+
+% 3 1 0 116d8a966cc82f8714fe4b6c1ff77f6c
+
+% 0 1 0 1e0628804613fc050acf27853468e6a3
+
+% 0 1 0 06ef0ad5c547523e0be5c0168cb74eb2
+
+% 1 1 0 1d5146cbbfb7cf311b1e6e766770e870
+
+@ 0 3 0 150ae4d805c3433500d9e8ed51b0ac34
++       Başka bir dil için özel bir ön uç, trait'i bir `Self` türüyle (çit
++       etiketi) ve içeriği vurgulayıp `SourceCode` değerini trait'in `postprocess` metoduna
++       geçiren bir `format` ile genişletir.
+
+% 0 1 0 0c00e5e96b09d4a91d217845bff4fa78
+
+% 0 1 0 0fd5d0ca9465838a047f7bbfdfa290cc
+
+@ 0 7 0 13c0fb89c04599ad15f25527982cf14d
++   entry #lineClass   öğelerde `class="line"` ve `class="amok"` kullanımına izin veren given
++   entry #classes   bir belirtecin CSS sınıfları: vurgusu ve varsa rolü
++       `classes(accent, role)`, vurgunun küçük harfli adından (`keyword`,
++       `term`, `typal`, …) ve bir terim ya da tür tanımlayıcısı için `binding` ya da `usage` değerinden oluşan bir `ClassList`'tir.
++   entry #element   `<code class="…">text</code>` olarak bir belirteç
++       `element(accent, role, text)`, sınıf özniteliği için `#classes` ve içeriği olarak belirtecin metnini
++       içeren `code` öğesidir.
+
+@ 0 1 0 0a76c069f46b9f3c1ef25d40f27c97ac
++ entry .Shim   harlequin'in sardığı derleyici içi API'nin derleyici hattı başına yazımı
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 7 0 19318569f70d92601f59180d6417fdc4
++       Doğrudan kullanım için değildir. `harlequin.compiler`, Scala 3.9 hattı için bir `Shim` ve
++       3.10 için bir tane tutar; her biri aynı adları kendi hattının biçimlerine karşı tanımlar; böylece harlequin'deki
++       başka hiçbir şey hangisinin kullanımda olduğunu bilmez.
++   entry .interactiveDriver   tamamlamalar için derleyici ayarları üzerinde bir `InteractiveDriver`
++       3.10, sürücünün `Option[LogicalPackage]` parametresini varsayılanı olmayan bir
++       `CachedLogicalPackage` ile değiştirdi; 3.9 ara katmanı bunu atlar, 3.10 ara katmanı ise
++       aynı boş durum olan `CachedLogicalPackage.none` değerini geçirir.

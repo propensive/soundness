@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 12 0 0b5a86d95a9f015d0e8c6908e87bedad
++ column  Gerekçe
++ column  Anlam
++ column  İleti
++ column  Çözüm
++ row  `↯/s.73.6.1`  `CouldNotParseTime`  Satırdaki bir zaman değeri ayrıştırılamadı.  `↯/s.73.6.1 the timezone could not be parsed at line 42: could not parse time 25:00`  Kaynak TZDB dosyasını onarın ya da farklı bir kopya kullanın.
++ row  `↯/s.73.6.2`  `UnexpectedRule`  Ayrıştırıcının beklemediği bir yerde bir `Rule` satırı göründü.  `↯/s.73.6.2 the timezone could not be parsed at line 42: unexpected rule`  Dosyanın belgelenen TZDB yapısına uyduğunu doğrulayın.
++ row  `↯/s.73.6.3`  `UnexpectedLink`  Beklenmedik bir konumda bir `Link` satırı göründü.  `↯/s.73.6.3 the timezone could not be parsed at line 42: unexpected link`  Dosyanın belgelenen TZDB yapısına uyduğunu doğrulayın.
++ row  `↯/s.73.6.4`  `UnexpectedZoneInfo`  Bir bölge bilgisi satırı, olmaması gereken bir yerde göründü.  `↯/s.73.6.4 the timezone could not be parsed at line 42: unexpected zone info`  Dosyanın belgelenen TZDB yapısına uyduğunu doğrulayın.
++ row  `↯/s.73.6.5`  `UnparsableDate`  Satırdaki bir tarih alanı ayrıştırılamadı.  `↯/s.73.6.5 the timezone could not be parsed at line 42: the date could not be parsed`  Sorunlu satırı onarın.
++ row  `↯/s.73.6.6`  `BadZoneInfo`  Bir bölge bilgisi satırının içeriği yapısal olarak geçersizdi.  `↯/s.73.6.6 the timezone could not be parsed at line 42: bad zone information: [ Elsinore Hamlet Yorick ]`  Satırdaki sütunların sayısının ve sırasının doğru olduğunu doğrulayın.
++ row  `↯/s.73.6.7`  `BadName`  Bir ad (bölge ya da kural) sözdizimsel olarak geçersizdi.  `↯/s.73.6.7 the timezone could not be parsed at line 42: the name verona/Juliet! is not valid`  Yalnızca TZDB sözdiziminin izin verdiği karakterleri kullanın.
++ row  `↯/s.73.6.8`  `NoTzdbFile`  Adlandırılan TZDB dosyası sınıf yolunda bulunamadı.  `↯/s.73.6.8 the timezone could not be parsed at line 0: the zonefile europe could not be found on the classpath`  TZDB kaynaklarının sınıf yolunda paketlendiğinden emin olun; Aviation dağıtımı bunları sağlar.

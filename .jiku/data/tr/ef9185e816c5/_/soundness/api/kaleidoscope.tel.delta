@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 8 0 1cfc71e8e36d20c312913e2240343b45
++     `r"…"` içinde ters eğik çizgi bir ters eğik çizgidir — yalnızca düzenli ifadenin kendi kaçış kuralları
++     geçerlidir; bu yüzden değişmez bir parantez `r"\("` olarak yazılır — ve `$` kendisini ifade etmek için `$$` olarak yazılır.
++     Ayrıştırılamayan bir örüntü, nedeni adlandıran ve sorunlu karakteri gösteren bir derleme
++     hatasıdır: _↯/s.34.1.1 the regular expression could not be parsed because a
++     capturing group was not closed_; ardından grup gelmeyen bir `$name` ise
++     _↯/s.34.1.2 … a capturing group was expected immediately following an extractor_ verir.
++     `regexBackends.re2` altında örüntü ayrıca RE2 alt kümesine karşı denetlenir; böylece bir
++     geri başvuru ya da çevreye bakma ilk kullanımında değil, derleme zamanında reddedilir.

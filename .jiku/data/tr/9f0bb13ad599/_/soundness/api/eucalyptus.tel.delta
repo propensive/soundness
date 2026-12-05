@@ -1,0 +1,51 @@
+jiku 2 language
+
+@ 0 9 0 1a241fe6c66dbd9507172f836d70279f
++       Kuyruk ve yazıcı daemon'u **çağrı noktasına** ve hedefe aittir: aynı kaynak konumunda
++       eşit bir hedef için oluşturulan her `Logger` tek bir kuyruğu paylaşır; böylece her
++       celbedilişte yeniden değerlendirilen bir given her seferinde yeni bir iş parçacığı başlatmaz ve tek
++       satırdan farklı yollar için `Logger(path)` oluşturan bir yardımcı, her biri için bir kuyruk alır.
++   entry #accepts   günlükçünün bir düzeydeki olayları kaydedip kaydetmediği: eşiğinde ya da üzerinde
++   entry #submit   dönüştürülmüş bir olayı bir düzey ve zaman damgasıyla biçimlendirilmek ve yazılmak üzere kuyruğa alır
++       `#accepts` ve `admits` geçildikten sonra `Loggable.fanOut` tarafından çağrılır; olay
++       çağıran iş parçacığında biçimlendirilir ve kaydı yazıcı daemon için kuyruğa alınır. Genellikle
++       doğrudan çağrılmaz.
+
+@ 0 4 0 1f408433dcd1404302e9905c86c98c22
++ entry .dateFormat   zaman damgalı biçimlerin tarih ve saat deseni: `2026-Nov-04 09:30:00.250`
++     JVM'in varsayılan saat dilimindeki `yyyy-MMM-dd HH:mm:ss.SSS` için bir
++     `java.time.format.DateTimeFormatter`; `timestampedLogFormat` ve `ansiTimestampedLogFormat` tarafından kullanılır.
++     Değişmezdir; bu nedenle birden çok iş parçacığından güvenle kullanılabilir.
+
+@ 0 18 0 04ccd8bc38e978cb08d9b89461024798
++       `timestampedLogFormat` ve `untimestampedLogFormat` herhangi bir `Communicable` değeri biçimlendirir;
++       `ansiTimestampedLogFormat` ve `googleCloudPlatformLogFormat` ise yalnızca bir `Message`'ı; bir
++       `Logger[…, Message]` her olayı buna dönüştürür. `textLevelLogFormat` ve
++       `teletypeableLogFormat` ise bir `Log.Level` çizer; ikisi de diğerleri tarafından kullanılır.
++   entry .timestampedLogFormat   bir metin satırı: tarih ve saat, köşeli parantez içinde düzey ve ileti
++       `2026-Nov-04 09:30:00.250 [INFO] server listening on 8080`, bir yeni satırla biter;
++       herhangi bir `Communicable` olay için; zaman damgası `dateFormat` ile biçimlendirilir.
++   entry .untimestampedLogFormat   bir metin satırı: köşeli parantez içinde düzey ve ileti
++       `[INFO] server listening on 8080`, bir yeni satırla biter; herhangi bir `Communicable`
++       olay için. `Syslog` gibi kendi zaman damgasını ekleyen bir hedefe uygundur.
++   entry .textLevelLogFormat   bir `Log.Level` değerini `FINE`, `INFO`, `WARN` ya da `FAIL` olarak gösterir
++       Metin biçimlerinin interpolasyonda kullandığı, `Log.Level` için `Showable`.
++   entry .ansiTimestampedLogFormat   bir teletype: soluk tarih ve saat, renkli bir zemin üzerinde düzey, `>` ve ileti
++       Terminaller için `eucalyptus.ansi` içinde bir `Message is Inscribable in Teletype`. Renkleri için
++       kapsamda bir `LogPalette` gerektirir. İletiler en fazla 76 karakterlik satırlara
++       bölünür ve her devam satırı ilk satırın iletisinin altına hizalanacak biçimde
++       girintilenir. Hedef olarak `Out` ile ayrıca `writables.outTeletypeWritable`
++       ve bir `Stdio` gerektirir.
+
+@ 0 11 0 190478ab175d462714e45d0774375a5a
++       Her kayıt bir satır sonuyla biter.
++   entry .teletypeableLogFormat   bir `Log.Level` değerini, düzeyine ait `LogPalette` rengi üzerinde kalın bir etiket olarak gösterir
++       `ansiTimestampedLogFormat`'ın kullandığı, `Log.Level` için `Teletypeable`;
++       `eucalyptus.ansi` içinde. Bir `LogPalette` gerektirir.
++   entry .googleCloudPlatformLogFormat   olay başına `severity` ve `message` içeren tek bir sıkıştırılmış JSON nesnesi
++       `eucalyptus.gcp` içinde bir `Message is Inscribable in Text`; yazdığı
++       `{"severity":"WARNING","message":"…"}`, Google Cloud'un günlük
++       aracısının bir konteynerin standart çıktısından okuduğu yapılandırılmış biçimdir. Düzeyler `DEBUG`, `INFO`,
++       `WARNING` ve `ERROR`'a eşlenir; ileti biçemsiz düz metnidir. Hiçbir zaman damgası
++       yazılmaz, çünkü aracı kendi zaman damgasını kaydeder. Her kayıt bir satır sonuyla biter: her satırda
++       bir nesne.

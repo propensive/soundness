@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 1191138837568001057d607525cba869
++ Taşınma sırasında kurallarla ilgili hiçbir şey değişmedi; belge, özellikle
++ Soundness'ı değil, onu benimseyen herhangi bir projeyi yönetecek biçimde
++ genelleştirildi. Bir proje iki parametreyi sabitler — lisans başlığının
++ tam metni (ve dolayısıyla satır cinsinden uzunluğu) ve isteğe bağlı olarak
++ şemsiye yeniden dışa aktarma paketinin adı — ve diğer her kural
++ değişmeden uygulanır. Her ikisi de denetleyiciye seçenek olarak verilir; bkz.

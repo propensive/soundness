@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 2 0 0f3d1198b0e978311a11bfe6394f1f89
++   baseline  doc/soundness/modules/ içinde 101 konu; 145 kütüphanenin 145'i kapsanıyor (2026-10-21; 2026-09-25'te 144 kütüphaneden 1'i kapsanmıyordu; 2026-08-01'de 91 konu ve kapsanmayan 35 kütüphane)
++   criterion  python3 etc/check-doc-coverage.py her kütüphanenin kapsandığını bildirir ve 0 ile çıkar
+
+@ 0 2 0 05558c8a0afe616c19ef03f4c9b525c6
++   baseline  betikli DAP paketi duraklar, adım atar ve değerleri Inspectable örnekleri aracılığıyla inceler; konu doc/soundness/modules/debugging.md (2026-10-21; 2026-09-25'te nesneler JVM sınıf adlarıyla inceleniyordu ve konu yoktu)
++   criterion  betiklenmiş DAP oturumu (kesme noktası, adım, Soundness ile işlenmiş değerlerle inceleme) CI'de çalışan bir uygulamaya karşı geçer
+
+@ 0 2 0 1ecc3855de818f6814bc9b756c382eb7
++   baseline  etc/migration.md ve 0.65.0.md–0.73.0.md mevcut; etc/release içindeki migration yönergesi sürümü denetler; çekme isteği denetimi yok (2026-10-21; 2026-09-25'te notlar 0.68.0'a kadardı)
++   criterion  etc/migration.md mevcut; sürüm çıkarma (etc/release içindeki migration yönergesi) etc/migration/<version>.md olmadan etiket atmayı reddeder; bir CI denetimi, yayımlanmamış etc/migration/<version>.md dosyasına dokunmadan lib/**/src altını değiştiren her çekme isteğini başarısız kılar
+
+@ 0 2 0 174e5970ec87b6671ec8b4594cff11a1
++   baseline  lib/reliquary (7387 satır) ile birlikte anthology.lira, degustation.lira, mandible.lira, xenophile.lira ve testleri (2026-09-25)
++   criterion  lib/reliquary yok, hiçbir lib/*/src/lira dizini kalmamış ve build.mill, etc/ ile doc/soundness/modules reliquary'den söz etmiyor
+
+@ 0 3 0 1ab90a58f440346102cbf922b597507a
++   status done
++   done  #2530 (2026-11-20)
++   baseline  lib/sigillate: `http` ve `server` bileşenleriyle Jws, Jwe, Jwk ve Jwt; vektörlerini RFC 7515 §A.1–A.7, RFC 7516 §A.1–A.5, RFC 7517, RFC 7638 ve RFC 8037'den alan 95 test; `↯/s.147.1`; doc/soundness/modules/jose.md (2026-11-20)
+
+@ 0 1 0 04b2a086c09d9a4a0bf490e3f6a25ee5
++   baseline  lib/chatelaine: `server` bileşeniyle birlikte WebAuthn.registration/register ve authentication/authenticate, `none` ve `packed` onaylaması; W3C belirtiminin test vektörlerindeki kayıt ve kimlik doğrulama törenleri (§16.2–16.11) geçiyor, test kaynaklarındaki bir yazılım doğrulayıcısına karşı betikli törenler de öyle; hiçbir tarayıcının sanal doğrulayıcısı henüz sürülmedi; `↯/s.148.1`; doc/soundness/modules/webauthn.md (2026-11-20)

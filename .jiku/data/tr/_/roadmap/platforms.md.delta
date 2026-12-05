@@ -1,0 +1,295 @@
+jiku 2 language
+
+@ 0 1 0 00760b9ac28ed0bc18ff7eed1db7c234
++ # Platform Eşitliği
+
+@ 0 5 0 02e0e1edbcf8665814961578b89e88fc
++ Pilleri dahil bir platform bu adı ancak piller uygulamaların gerçekten çalıştığı yerde çalışıyorsa
++ hak eder: JVM'de, tarayıcılarda, yerel ikili dosyalar olarak, WASM çalışma ortamlarında ve Android
++ cihazlarda. Vaat, her modülün her yerde çalışması değildir — bir tarayıcının dosya sistemi yoktur —
++ vaat, her dışlamanın doğal, açıkça belirtilmiş ve denetlenmiş olması ve herhangi bir hedef için
++ derlemenin JVM için derlemekten daha zor olmamasıdır.
+
+@ 0 1 0 01b7abbd40ce8f4c05a1e98866bb5983
++ Her hedefin bugünkü durumu:
+
+% 2 1 0 0883e0b79cb06b510b571ab7dbc9b5d5
+
+@ 0 8 0 15bbb0b62a406b101425e4d89c67392c
++ column  Hedef
++ column  Bugün
++ column  Kapatan
++ row  JVM  tam
++ row  JavaScript  modüllerin çoğu  plat-3
++ row  Native  modüllerin çoğu  plat-3
++ row  WASI  WASM bileşen modeli üzerine kurulu, dar ama gerçek bir dilim  plat-4
++ row  Android  uçtan uca — Android SDK olmadan D8 ile dex üretimi ve APK imzalama — ama olağan derlemenin dışında  plat-2
+
+% 1 1 0 0a3afe9e3c46ec421ee33a70c32b2104
+
+@ 0 3 0 12c576a84f39ace80384922fd3d5edd8
++ Eşitlik, bu kısıtlamaların her birini kapatmak demektir ve bunun aracı bir manifestodur: platform matrisi,
++ depoya işlenmiş veri olarak; her "hayır" bir gerekçe taşır ve gerçeklik manifestodan geriye
++ düştüğünde CI başarısız olur. Geriye yalnızca doğal gerekçeler kaldığında eşitlik beyanı geçerli olur.
+
+@ 0 1 0 0c0d9dd5db7d32ca0190c6fa32c2b6a2
++ Bu kolun maddeleri, ufukları ve kesin bağımlılıklarıyla; her birinin durumunu [`status.tel`](status.tel) kaydeder:
+
+% 2 1 0 1a49486c3b4d2d2d15f5c2c51b85eebd
+
+@ 0 11 0 19d6a961d72c3c7e035166ea0bf4ff9d
++ column  Madde
++ column  Başlık
++ column  Ufuk
++ column  Gereksinim
++ row  plat-1  platform manifestosu zorunlu kılınır  yakın
++ row  plat-2  Android olağan derlemede  yakın → orta
++ row  plat-3  dışlanmayan her yerde tam JavaScript ve Native kapsamı  orta  plat-1
++ row  plat-4  ilk yedi arka ucun ötesinde WASI  orta → uzak
++ row  plat-5  eşitlik beyanı geçerlidir  uzak  plat-4
++ row  plat-6  tarayıcı birinci sınıf bir uygulama hedefidir  orta
++ row  plat-7  degustation, TASTy'yi derleyici olmadan atomlara ayırır  orta  plat-3
+
+% 1 1 0 170d3f3709b3deef1cd2ff673b424c42
+
+@ 0 1 0 046e448e2e19632a01bcd6f0bb7f0299
++ ## plat-1: platform manifestosu zorunlu kılınır
+
+@ 0 2 0 101f07bd9906972015586fe41eb3f43b
++ Ufuk: yakın
++ Başlangıç ölçümü: 145 satırın 104'ü JavaScript için, 108'i Native için derlenir; 34 JavaScript dışlaması var ve her birinin bir gerekçesi bulunur (2026-10-21'de ölçüldü; 2026-09-25'te 144'te 101; 2026-08-01'de 132'de 94)
+
+@ 0 6 0 0955585b3bd56b54186f37d0a4c93f52
++ `doc/compatibility.tsv` matrisi kaydeder ve `etc/check-compatibility.py` (`make
++ build` tarafından çalıştırılır) platform sütunlarını `build.mill` içinden yeniden üretir — her bileşenin `scalaJs`/
++ `scalaNative` bayrakları ile `sources`/`jsSources`/`nativeSources` kaynak kümelerinden — ve işlenmiş kopyadan
++ herhangi bir sapmada ya da `notes` içinde gerekçesi olmayan bir dışlamada başarısız olur. Bu nedenle matris
++ bir sözleşmedir: satırı olmadan eklenen bir modül ya da dosya güncellenmeden değiştirilen bir bayrak derlemeyi
++ başarısız kılar ve elle yazılan tek içerik, her `no` veya `core` hücresinin gerekçesidir.
+
+@ 0 2 0 155a8ca79eb6b193158be804bdda4d43
++ Tamamlanma koşulu: olağan derleme manifestoyu yeniden üretir, işlenmiş kopyadan sapmada başarısız olur
++ ve hiçbir dışlama satırının gerekçesi boş değildir — `etc/check-compatibility.py` ile karşılandı. Ara gösterge:
+
+% 0 1 0 131c76c742857dfc08f4e5d29215867d
+
+@ 0 1 0 193f187e802cd4da03fde08c28230438
++ ## plat-2: Android olağan derlemede
+
+@ 0 1 0 1ab880ee5d02c1ea1d60c0cf49f6c644
++ Ufuk: yakın → orta
+
+@ 0 3 0 0d9b885c84dd405e1e692c1bbe35853c
++ Dex üretimi ve APK imzalama yolu çalışır, ancak `ANDROID_HOME`'a bağlıdır ve CI'nin dışındadır. Bir
++ Android uygulaması her onaylı çalıştırmada derlenip imzalanmalıdır; böylece gerilemeler bir sonraki
++ elle denemede değil, hemen ortaya çıkar.
+
+@ 0 2 0 1e32707143aaedca1cb799318a771c46
++ Tamamlanma koşulu: `make attest` Android aşamasını içerir ve CI her sürüm için imzalı bir APK
++ kaydeder.
+
+@ 0 1 0 134e5670da1189d31ee1387d2bff0082
++ ## plat-3: dışlanmayan her yerde tam JavaScript ve Native kapsamı
+
+@ 0 2 0 1a40572e16b707af0053a8ba6efb463d
++ Ufuk: orta
++ Gereksinim: plat-1
+
+@ 0 2 0 02e1d0dd4b7a16dc110414ffd42a8393
++ Dışlama gerekçesi doğal olmadıkça her modül JavaScript ve Native için derlenir ve
++ Native kapsamı yalnızca derlemeyle değil, baştan sona gerçek ikili bağlama denetimiyle doğrulanır.
+
+@ 0 2 0 041a025fe2e13f960ed32836dac38a64
++ Tamamlanma koşulu: manifesto, gerekçesi doğal olmayan hiçbir JavaScript veya Native dışlaması göstermez
++ ve Native bağlama denetimi Native'i destekleyen her modülü kapsar.
+
+@ 0 8 0 1de2b5b5d0d17643106252bfe802ccde
++ Bilinen, doğal olmayan bir Native açığı kalmadı. 2026-10-22'de kapatıldı: guillotine'in sözde terminali,
++ Scala Native'in C birlikte çalışabilirliği üzerine (`posix_openpt`, `posix_spawn`, `poll`; JVM'deki
++ Panama'dır) yeniden yazıldı; böylece `Command#pty` Native'de gerçek terminaller çalıştırır.
++ 2026-10-21'de kapatıldı: coaxial'ın yerel arka ucu çok noktaya yayın gruplarına katılır (syndesis'i Native'e getirerek);
++ telekinesis'in `soundnessHttp` istemcisi çapraz derlenen `telekinesis.sockets` içine taşındı ve
++ Native'e bir `Http.Backend` kazandırdı (HTTP/1.1, `https` için coaxial'ın OpenSSL bağlantısı üzerinden); ve
++ hellenism'in sınıf yükleyici oluşturma kodu bir `core-jvm` kaynak kümesine taşındı; böylece `cp"…"` kaynakları,
++ cataclysm'in HTML stil sayfaları ve yedi WASI arka ucu Native için de derlenir.
+
+@ 0 8 0 084e5ab8dc7699011608878f3e56df6d
++ Kriptografi artık bir JavaScript dışlaması değildir: enigmatic'in saf Scala ile yazılmış `SoundnessCrypto`'su
++ (her kipte AES, HMAC, AES-GCM, ChaCha20-Poly1305, X25519, Ed25519) Scala.js ve
++ Scala Native derlemelerinin arkasındadır ve `import providers.soundnessProvider` onu her yerde seçer. Kapsamadığı
++ şeyler — RSA, DSA, ECDSA, ML-DSA — JDK ve OpenSSL'de kalır. Tarayıcının Web Crypto API'si üzerine
++ bir sağlayıcı JSPI'ye bağlıdır: `crypto.subtle` yalnızca Promise döndürür ve `Crypto`
++ sözleşmesi eşzamanlıdır; bu nedenle önce çatallanmış derleyicinin `js.async`/`js.await` özelliğinin Wasm
++ arka ucunda kanıtlanması gerekir (plat-6); bununla Web Crypto, sahip olduğu temel işlemler için
++ API değişikliği olmadan alternatif bir sağlayıcı olarak yerine oturur.
+
+@ 0 9 0 12a5fc1273536a500f0c21bcafa80635
++ Bağlama denetimi yeniden bağlıyor (2026-10-22): Proscala 1.0.4 ek kütüphanesini
++ `proscala-library_native0.5_3` olarak yayımlar; böylece `scala.caps.SharedUnscoped` (o zamanlar her Native bağlamanın
++ `contingency.ThrowTactic` üzerinden ulaştığı; #2328'den beri yalnızca `scala.Spreadable`'a ulaşılır)
++ NIR'ini doğrudan araç zincirinden,
++ `nativeToolchain.runtimeDeps` üzerinden alır; açığı kapatan tek trait'lik `nativelink.shim` kaldırıldı. Aynı
++ sürüm Scala.js ve Scala Native için `tasty-core` da taşır; bu da
++ `hyperbole.tasty`'nin TASTy'yi her ikisinde de derleyici olmadan okumasını sağlar. `nativelink.binary` her
++ onaylamada çalışır ve FFI'yi, dosya sistemini, soketleri, denetleyicileri, sözde terminali ve OpenSSL'i sınar;
++ onu Native'i destekleyen her modüle genişletmek (ve `nativelink.testSuites`'i canlandırmak) yapılacaktır.
+
+@ 0 1 0 0fa7e2f0fee933fe1a48b937c471cbaf
++ ## plat-4: ilk yedi arka ucun ötesinde WASI
+
+@ 0 2 0 17c1d8017e0250cd1c575622676e221f
++ Ufuk: orta → uzak
++ Başlangıç ölçümü: 7 WASI arka ucu; HTTP gövdeli her yöntemi gönderir, soketler yalnızca TCP'dir (2026-09-25'te ölçüldü; 2026-08-01'de HTTP yalnızca GET idi)
+
+@ 0 6 0 1416fb93ea44981a19f11aea36bd6765
++ WASI dilimi — ortam, saat, rastgelelik, soketler, dosya sistemi, HTTP, stdio — WIT
++ bileşen modeli yaklaşımını kanıtlar; eşitlik ise tam HTTP yöntem kümesini, UDP'yi ve alanını WASI'nin
++ ifade edebildiği her modül için arka uçları gerektirir. Bunun derleyici tarafı erişilebilir durumdadır: Soundness
++ Proscala ile derlenir; bu nedenle Wasm arka ucu ve bağlama üretimi (bugün ağaç dışındaki bir
++ `wit-bindgen` çatalı, depoya alınacak) düzeltmesi bize düşen şeylerdir. Gerçekten dış kaynaklı engel WASI'nin
++ kendisidir: arayüzleri, arka uçların ihtiyaç duyduğunu ifade edecek kadar olgunlaşmalıdır.
+
+@ 0 2 0 1f97f24449afbeb7112fabfd020f055c
++ Tamamlanma koşulu: manifestonun WASI sütunu, dışlama gerekçesinin eksik bir WASI yeteneğini adlandırdığı
++ yerler dışında JavaScript sütunuyla eşleşir. Ara gösterge:
+
+% 0 1 0 0f3c66635b03a3d8184117850749fa05
+
+@ 0 6 0 0b24b16a2cc6cc9b0b2aca4f3c467fc2
++ Bir bileşen artık çalıştırılabildiği gibi dağıtılabilir de: `Image.wasm` (embarcadero) bir bileşeni
++ Wasm OCI Artifact olarak paketler, anthology'nin `OciImage` biçimi buna bir derlemeden tek bir yolla ulaşır ve
++ `make wasm-e2e` paketlenmiş HTTP bileşenini `wasmtime serve` altında sunar. Buradan bir kümede çalışan bir Wasm
++ iş yüküne kadar hâlâ eksik olan dağıtımdır — ağaçtaki hiçbir şey OCI kayıt protokolünü konuşmaz,
++ bu nedenle bir yapıt bir kayıt deposuna yalnızca `skopeo` veya `ctr` ile ulaşır — ve
++ containerd istemcisi bir kapsayıcı oluştururken henüz bir Wasm çalışma ortamı adlandıramaz.
+
+@ 0 1 0 02f1e2e8561cbdb510ef20b1aac51275
++ ## plat-5: eşitlik beyanı geçerlidir
+
+@ 0 2 0 0466901bc3fdba5500ca8101a96a2228
++ Ufuk: uzak
++ Gereksinim: plat-4
+
+@ 0 3 0 1fea897334dc6c930413010bdeb03d43
++ Son durum, manifesto hakkında bir olgu olarak ifade edilir: içindeki hiçbir dışlama gerekçesi
++ "henüz değil" anlamına gelmez. Her gerekçe doğaldır — platform o yeteneği destekleyemez — ve
++ manifestonun gerekçeleri tamamlanmanın kendisinin işaretidir.
+
+@ 0 2 0 19c6e43d758f5543098910d9595bfb3a
++ Tamamlanma koşulu: `doc/compatibility.tsv` içindeki her dışlama gerekçesi doğal bir platform
++ sınırlamasını tanımlar ve CI'deki bir gerekçe sözcük dağarcığı denetimi bu ayrımı zorunlu kılar.
+
+@ 0 1 0 0da7504b41531da817583bd42934a04f
++ ## plat-7: degustation, TASTy'yi derleyici olmadan atomlara ayırır
+
+@ 0 3 0 1c6f1f2429f9712b011b3967768bf151
++ Ufuk: orta
++ Gereksinim: plat-3
++ Başlangıç ölçümü: `degustation.core` (1.179 satır) `scala3-tasty-inspector`'ı derleyicinin yansıtması üzerinden çalıştırır; yalnızca JVM, sınıf yolunda `scala3-compiler_3` ile (2026-10-23'te ölçüldü)
+
+@ 0 7 0 131a8d07937bbf450ba91a9290b2fef2
++ degustation — LIRA'nın Scala disiplininin arkasındaki `tasty/1` atomlayıcısı — derleyici yüzünden
++ JavaScript ve Native'in dışında tutulan ve gerekçesi doğal olmayan son modüldür: disiplin
++ derleyicinin anlamsal modeli üzerinden *tanımlanmıştır* (`tasty.md` §4); bu nedenle atomlayıcı
++ `quotes.reflect` türleri üzerinde örüntü eşleme yapar ve sembollerden `fullName`, `signature`,
++ `children` ve bayraklarını ister. Proscala 1.0.4 `tasty-core`'u üç platformun hepsi için yayımlar ve
++ `hyperbole.tasty` TASTy'yi zaten onun üzerinden okur; dolayısıyla soru, degustation'ın baytların
++ ötesinde neye ihtiyaç duyduğudur. 2026-10-23'te kapsamı belirlendi:
+
+@ 0 19 0 007cbbfcfdf377a80c6a638053cf64d5
++ - **Yapısal olan ve ham TASTy'den doğrudan elde edilen**: değiştiriciler (`tasty/1`'in tüm bayrak kümesi,
++   görünürlük kuralı için `PRIVATEqualified`, `ARTIFACT`/`SYNTHETIC`), açıklamalar (sealed/enum
++   alt öğe listesini oluşturan `@Child` açıklamaları dahil, bildirim sırasıyla), bir
++   şablonun üst türleri, öz türü, tür parametreleri ve bildirimleri, her üyenin bildirilen
++   türü (parametre ve sonuç `tpt`'leri, sınırlar, takma adlar), yerel sembolleri alfa normalleştirmesi için
++   adreslenebilir ağaçlar olarak inline ve makro gövdeleri, paket nitelikli başvurular
++   (`TERMREFpkg`/`TYPEREFpkg`) ve — *başvuran* tarafta — aşırı yüklenmiş bir üyeye yapılan her
++   `TERMREF`'in `SIGNED` adında taşıdığı silinmiş imzanın kendisi. Derleyicinin
++   §7'nin özel olarak ele almak zorunda olduğu `LazyRef` yer tutucuları dosyada bulunmaz.
++ - **Anlamsal olan ve bağımlılık sınıf yolunun bir modelini gerektiren**: yalnızca iki şey. (1) Bir
++   *bildirimin* anahtarının silinmiş imza ayırt edicisi (§6): bildirilen bir parametre
++   türünü silmek; onun takma adını açmak, opak bir türü ve bir değer sınıfını alttaki
++   türlerine, bir tür parametresi başvurusunu sınırına ve bir kesişim türünü parçalarının class/trait
++   ayrımına göre silmek demektir — bunların her biri, başvurulan bir türün bir bağımlılığın
++   TASTy'sinde ya da bir Java sınıf dosyasında *ne olduğunu* sorar. (2) Seçilen bir üyenin bildiren sahibi (§6 "anahtarlama
++   bildirime göredir", `TastyDiscipline`): `play.title`, `title`'ın imzalı adı olarak
++   `play`'in türüne karşı serileştirilir ve `title`'ın `Base` içinde bildirildiğini bulmak, `Play`'in
++   üst türleri boyunca bir üye aramasıdır. Hiçbiri alt tür ilişkisi, tür çıkarımı, as-seen-from yerine koyması ya da tamamlama
++   sırası gerektirmez; ikisi de sınıf yolunun tembel yüklenmesini gerektirir; `tasty-query` tam da bunun için vardır.
+
+@ 0 1 0 1d98056fdb067ade032b7191b71ee9ae
++ Bunu kapatmanın üç yolu:
+
+@ 0 10 0 080cce816217458b162958cf03a981f9
++ 1. **`tasty-core` üzerine kendi anlamsal katmanımız** (önerilen): aşağıda listelenen beş bileşen,
++    `tasty-query`'nin 19.000 satırına karşı kabaca 6.000 satır; çünkü degustation onun
++    alt tür ilişkisine, tür eşlemelerine ya da Scala 2 serileştirme okuyucusuna hiç ihtiyaç duymaz.
++ 2. **`tasty-query`'ye bağımlı olmak**: ~1.000 satır değişiklik, ama yalnızca JVM ve Scala.js için
++    yayımlanan 19.000 satırlık bir bağımlılık — Native için, Proscala'nın şimdi `tasty-core` için
++    yaptığı gibi bizim yayımlayacağımız bir çapraz derleme gerekir — ve silme ile üye çözümlemesi derleyicininkinin
++    kendi yeniden gerçekleştirimidir; her Scala sürümüne aynı bağımlılıkla bağlıdır.
++ 3. **Derleyiciye bağlı bırakmak** ve dışlamayı doğal olarak sınıflandırmak: atomlara ayırma,
++    bir JVM'nin hazır bulunduğu derleme ve yayımlama zamanında çalışır. Bugün için dürüst, ama
++    bir Native veya Wasm derleme aracından atomlara ayırmayı dışlar; oysa onu istemenin nedeni budur.
+
+@ 0 1 0 15db87563e3ccecc1d0a15650e714cc2
++ İlk seçeneğin bileşenleri ve tahmini boyutları:
+
+% 2 1 0 154dee85a73f7db51eeda1313f888bdd
+
+@ 0 8 0 1553f8c8c8c7cc080c8cf62d5f0bca91
++ column  Bileşen
++ column  Satır
++ column  Notlar
++ row  düz veriye bir ağaç serileştirme çözücüsü  ~2,000  başlığı ve ad tablosunu `hyperbole.tasty` sağlar
++ row  dizinler ve jar'lar üzerinde, sınıf türü, tür parametreleri ve üye tanımlayıcıları için bir Java sınıf dosyası okuyucusuyla tembel bir sınıf yolu yükleyicisi  ~1,200
++ row  Scala 3 silmesi ve imza yazımı  ~900  dotc'nin `TypeErasure` ve `Signature`'ına göre
++ row  üst türler boyunca üye arama  ~300
++ row  veri modeli üzerinden yeniden ifade edilmiş atomlayıcı  ~1,200  kodlama kuralları değişmeden
+
+% 1 1 0 157de62fd75c206a1cc90286752da647
+
+@ 0 9 0 093346393e7d9e5c1c86492523a436df
++ İlk ikisinden her biri yeni bir disiplindir, `tasty/2` (`tasty.md` §1: kanonikleştirmedeki her
++ değişiklik yeni bir disiplindir): §4, derleyicinin modeli yerine ham TASTy üzerinden çıkarım;
++ §6, §11 ve §12, silmeyi "derleyicinin hesapladığı gibi" değil, disiplinin tanımladığı gibi
++ yazar; §7 `LazyRef` maddesini kaybeder; §14'ün vaadi gerçekten denetlenebilir hale gelir,
++ çünkü iki araç zinciri artık yalnızca birinin kurduğu bir model hakkında anlaşmazlığa düşemez.
++ Doğrulama farksaldır: yeni atomlayıcıyı ve derleyici güdümlü olanı, Soundness'ın yayımladığı her
++ `*.tasty` üzerinde çalıştırıp özdeş (anahtar, sınıf, değer) listeleri istemek — mevcut
++ "gerçek bir modülün TASTy'si atomlara ayrılır" testleri o derlemin çekirdeğidir — ve ancak ondan sonra derleyici güdümlü
++ olanı emekliye ayırmak.
+
+@ 0 8 0 1020e0c3605055370442f216b8d5df23
++ İlerleme (2026-10-23, `degustation-tasty` dalı): 1. seçenek kuruldu. `degustation.tasty`
++ veri modelini, okuyucuyu, sınıf yolu `Universe`'ünü, `Erasure`'ı ve `Degustation.atomize`'ı tutar ve
++ üç platformun hepsine geçer; `degustation.core`, `Inspection.atomize`'ı dosya sistemi
++ yüzü olarak korur (dizinler ve jar'lar `java.util.zip` üzerinden, JDK'nın sınıfları platform
++ sınıf yükleyicisi üzerinden) ve bu nedenle yalnızca JVM'dedir, derleyici bağımlılığı yoktur. 147 derleme
++ modülü üzerinde atomlar, derleyici güdümlü atomlayıcınınkilerle bayt bayt aynıdır; yalnızca
++ derleyicinin çıktısının çalıştırmanın bir yan ürünü olduğu yerler hariç (`tasty.md` §16); derleyici güdümlü atomlayıcı
++ test paketinin kâhinidir. `tasty.md`, `tasty/2`'yi tanımlar.
+
+@ 0 4 0 131c830233371c8f0a3f343802904c3b
++ Tamamlanma koşulu: `degustation.core` derleyiciye değil `tasty-core`'a bağımlıdır,
++ JavaScript ve Native için derlenir (ya da dosya sistemi yüzünün tek JVM kalıntısı olduğu gösterilir ve bir
++ Native derleme aracı JDK'nın sınıflarını bir jar olarak sağlayabilir) ve Soundness derlemini, yerini aldığı
++ derleyici güdümlü atomlayıcıyla özdeş biçimde atomlara ayırır; `tasty.md`, `tasty/2`'yi tanımlar.
+
+@ 0 1 0 1fb046d6f3ec99ee170722975e2b27ce
++ ## plat-6: tarayıcı birinci sınıf bir uygulama hedefidir
+
+@ 2 1 0 13ea3a3481ee418b0a4388cf054a0697
++ Ufuk: orta
+
+@ 0 6 0 09494f8572db532814bc66c3047a566c
++ JavaScript için derlemek gereklidir ama yeterli değildir: Soundness ile kurulan bir web sitesi
++ uçtan uca Soundness ile yazılmalıdır; ön yüz Scala.js'te olmalı ve her web API'sine —
++ DOM, fetch, depolama, medya — xenophile'ın WebIDL'den ürettiği türlü cepheler aracılığıyla,
++ querencia'nın türlü DOM'u üzerinden ulaşılmalıdır. Elle yazılmış JavaScript yok, türsüz `js.Dynamic`
++ dikiş yerleri yok. Kanıt kendi ürününü kullanmaktır: ağaç içindeki web sitesinin sunduğu soundness.dev'in kendi ön yüzü
++ bu şekilde kurulur.
+
+@ 0 2 0 135645698bafe5f61df9262090290d39
++ Tamamlanma koşulu: soundness.dev ön yüzü Soundness ile derlenmiş Scala.js olarak yayınlanır, tüm web API
++ erişimi üretilmiş türlü cepheler üzerinden olur ve olağan derlemede derlenir.

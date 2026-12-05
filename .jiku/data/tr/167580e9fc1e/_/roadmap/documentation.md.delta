@@ -1,0 +1,42 @@
+jiku 2 language
+
+@ 0 9 0 18fec6f0745a2e3303c6d7ede277ff88
++ Düzyazı bugün üç paralel sistemde bulunur: `doc/work/soundness/modules/` altındaki konu kılavuzları — gidilen
++ yön ve asıl yazımın yapıldığı yer — her modülün kendi deposu olduğu dönemden kalma, `lib/*/doc/` altındaki
++ eski modül başına şablonlar ve felsefe malzemesinin `web/res/content/` altındaki
++ ayrı bir kopyası. Üç sistem ayrışma demektir ve ayrışma, birinin yalan söylediği anlamına gelir.
++ Bu izlek onları teke indirir,
++ kapsamı tamamlar ve düzyazının sağlayamadığı katmanı ekler: üretilen, aranabilir API
++ belgeleri — fluence'ın ve LIRA'nın API'den türetilen sürümlemesinin de bağlı olduğu altyapı.
++ İzlek, var olan en güçlü öğrenilebilirlik sınavıyla sona erer: yalnızca belgeler verilen bir ajan,
++ çalışan bir uygulamayı derler ve konuşlandırır.
+
+@ 0 3 0 0159d8134df7ee6d11f763fb21913385
++ `doc/work/standards/messages.md`, ileti kuralı her modülde yük taşıyan bir role sahip olmasına rağmen,
++ kendini taslak ilan eden bir belgeydi. Standart artık yazıldı: üslup, yapı, sözcük dağarcığı,
++ bir iletinin içermemesi gerekenler, `Communicable` aracılığıyla bileşim ve günlük olayları.
+
+% 0 1 0 0d058f6728c5dcb01b3e933f5d633bc3
+
+@ 0 5 0 013b0edf65e4af1e17f85f3aa7922f99
++ Tamamlandı: #1791 (2026-08-14)
++ Başlangıç ölçümü, modül başına 92 dosyalık hazır readme metni ve 98 `lib/*/doc/` diziniydi
++ (ölçüm 2026-08-01). Hazır metin tek depo düzeninden önceye aitti; `lib/*/doc/` içinde
++ saklanmaya değer olan her şey `doc/work/soundness/modules/` konularına taşındı, geri kalanı ise yanıltmaya bırakılmak yerine
++ silindi. Hiçbir `lib/*/doc/` dizini kalmadı ve hazır metin ifadesi hiçbir şeyle eşleşmiyor.
+
+@ 0 2 0 0f2e79aa2fb742540e781b793bb298a3
++ Tamamlandı: #2306 (2026-10-21)
++ Başlangıç ölçümü `doc/work/soundness/modules/` içinde 99 konu ve 144 kütüphaneden 1'inin kapsanmamasıydı (ölçüm 2026-09-25; 2026-08-01'de 91 konu ve 35 kapsanmayan); 2026-10-21'de 101 konu 145 kütüphanenin 145'ini kapsıyor
+
+@ 0 5 0 1a3d346f8d8345721a5f85b3f99b3f85
++ Yayımlanan her modül en az bir `doc/work/soundness/modules/` konusu tarafından kapsanır ve bir kapsam betiği
++ yetimlerin görünür olması için modülleri konulara eşler: `make
++ build` tarafından çalıştırılan `etc/check-doc-coverage.py`, bir yetim bulduğunda sıfır olmayan kodla çıkar. Sonuncusu olan burdock, `packaging.md` ile kapsanır; o
++ konuyu ziggurat (#1973 ile kaldırılan bir kütüphane) için adlandıran `COVERED_BY` kaydı artık
++ burdock'u adlandırır.
+
+@ 0 3 0 0864272c52cb10310fe2fbb6e33b102e
++ `web/res/content/` altındaki düzyazı, felsefe malzemesini elle çoğaltır: en son #801'de
++ dokunulmuş on sayfa, her biri bir `doc/work/philosophy/` sayfasının daha eski ve daha kısa bir kopyası. Web sitesi
++ `doc/` dizininden oluşturulur — tek kaynak, paralel kopya yok.

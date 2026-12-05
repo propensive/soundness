@@ -1,0 +1,254 @@
+jiku 2 language
+
+@ 0 1 0 19de227b7f07aa5d086c7bd906014f5a
++ ## Sıkıştırma
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Hakkında
+
+@ 0 2 0 19ac36b27db7f8b208acfd02360e1b5b
++ Dünyadaki sıkıştırılmış baytların çoğunu bir avuç biçim taşır:
++ [DEFLATE](https://en.wikipedia.org/wiki/Deflate) ve onun sarmalayıcıları `gzip` ile `zlib`,
+
+% 0 1 0 0e3ded34b74d6f02180aa258cf1f6805
+
+@ 0 4 0 151cfe7c681253f208574c62d7d5e0c9
++ ve ham LZMA2 ile [LZW](https://en.wikipedia.org/wiki/Lempel–Ziv–Welch). Hepsi verileri tek bir metot
++ çiftiyle sıkıştırır ve açar. Biçim bir türdür; `compress` ve
++ `decompress` ise her biçime, bütün bir değer üzerinde ya da bir
++ [akışın](streams.md) bir aşaması olarak hizmet eder.
+
+@ 0 3 0 18de4c758be2f83e006dba5a076111d2
++ Her biçim saf Scala ile gerçeklenmiştir, bu yüzden her platformda çalışır. JVM üzerinde DEFLATE
++ ve sarmalayıcılarına ayrıca platformun yerel zlib'i hizmet eder. Bu seçim her kullanımda değil, kod
++ derlenirken yapılır; böylece JVM taşınabilirlik için hiçbir bedel ödemez.
+
+@ 0 1 0 1563a753ee7b471f0568c2119cd2298c
++ ### Sıkıştırma üzerine
+
+@ 0 4 0 085981c466c6c1470d7dee3a9bfcb77c
++ Bir sıkıştırma kütüphanesi genellikle oluşturulması, beslenmesi ve bitirilmesi gereken bir kodek sunar: bir
++ tamponu, bir `setInput`'u, bir `deflate`'i ve bir `finish`'i olan bir nesne ve bunların etrafında, hata
++ yapması kolay bir döngü. Biçim bir dize ya da bir tamsayıdır, çerçeveleme bir bayraktır ve belirli bir
++ çağrının üreteceği her şeyi üretip üretmediği, çağıranın yanıtlaması gereken bir sorudur.
+
+@ 0 5 0 1de48da3a49b95370a144710fd3a7355
++ Burada biçim `Gzip`, `Brotli` ya da `Xz` gibi bir türdür ve işlem, veri üzerinde bir
++ metottur. Aynı örnek hem bütün değer biçimini hem de akış biçimini tanımlar; bu yüzden
++ ikisi bayt bayt uyuşur ve bir yoldan sıkıştırılan bir değer diğer yoldan açılır. Bir
++ sıkıştırma şeması bir akışın etrafındaki bir sarmalayıcı değil, bir boru hattının bir aşamasıdır; bu da
++ [birleştirilebilirliğin](../../philosophy/composability.md) en harfiyen biçimidir.
+
+@ 0 2 0 08f142c6dc6fdbb31f394564d8004d95
++ Her şey `soundness` paketinden gelir. Son içe aktarım, örneklerin sonuçlarını
++ yazdırmasını sağlar:
+
+% 2 1 0 0f745224983699021dac04bbe844e68e
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 043dfcd8bd81c19b0632f778285bd52b
+
+% 0 1 0 1002601e5c5dc4540f182d5a2321f2b1
+
+% 0 1 0 0d72380027637f36161a75b41303b8f1
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 1 0 16890713b8323e3b0973e66d1f3222b2
++ ### Bir değeri sıkıştırmak
+
+@ 0 1 0 0b672af546cc98291a704ba7e70ee19b
++ Bir bayt bloğu, biçim adlandırılarak sıkıştırılır ve açılır:
+
+% 2 1 0 1660b8ca48acbfd00bcbf091e4643bdf
+
+% 0 1 0 1a4504bd7f6df758079ba66a71070bbe
+
+% 0 1 0 1247b372d87d7d7700817404422a587b
+
+% 0 1 0 1a3098c6eb0a964506bc64b52108f06f
+
+% 1 1 0 12a27ec58f97cfba082c76e7f40b5ccc
+
+% 3 1 0 1352e3463f6f40590d9f96e95902150e
+
+% 4 1 0 0eb6b0cd3a539a6c1ef2dd81b4cfab1b
+
+% 5 1 0 1b89bd67302681b30c61571101b077cc
+
+% 0 1 0 0fe98423cb2f5794196311ad0660d50b
+
+% 0 1 0 0e8f9fd8a44497fc1869f8d5f7890e8a
+
+% 0 1 0 0d52d5bf7cd962770acdd59e29d31901
+
+% 1 1 0 0820ec1bd83bc9850b2c3e2a2a035848
+
+@ 0 1 0 19a03ea96cbef7b91c16287ec7c9454d
++ ### Bir akışı sıkıştırmak
+
+@ 0 2 0 1b56fcbaf0e7f26610e7b13f059b5e41
++ Aynı adlar bir akışa da eklenir ve orada bir boru hattının aşamaları olur. Veri
++ akarken dönüştürülür ve boru hattının tamponlarından büyük hiçbir şey tutulmaz.
+
+@ 0 3 0 0540c12b3e4b78651b78ac4e19dc039a
++ Sıkıştırılmış bir [dosya](filesystem.md) yazmak ve onu geri okumak, sıkıştırıcıyı ve açıcıyı
++ diskin iki yanına yerleştirmekten ibarettir. `pump`, sıkıştırılmış
++ akışı dosyanın girişine iletir:
+
+% 2 1 0 02014a0c71a18574151fd444390d4959
+
+% 0 1 0 1f8ced20858dc90d10be2e346d15aee1
+
+% 1 1 0 1ba4c7cb7544bfd613c33004095a9d73
+
+% 0 1 0 1d8ee663c59c4fa2062bbef5eaf41704
+
+% 0 1 0 192f76a6c5156586131e417dd782493b
+
+% 0 1 0 0739bdcf01f910dc0d486b3e5f3b91e1
+
+% 0 1 0 145ca9036ac1a43609990c2bf5c3072f
+
+% 0 1 0 13a2f81b0658bac80352dd964173bef9
+
+% 0 1 0 01b5504ec94587e508889ab2a808484a
+
+% 0 1 0 145d57756963287c19f15dc5e3b82724
+
+% 1 1 0 0f0bd8aa513b0ead1412591f721568ea
+
+@ 0 2 0 029898b61fbf36fc139400d817c68cce
++ Bütün değer ve akış biçimleri serbestçe birlikte çalışır. Bütün olarak sıkıştırılmış
++ bir değer bir akış üzerinden açılır ve bir akışın çıktısı bir değer olarak açılır.
+
+@ 0 1 0 16111c0ac1876f6509202b458643a3bf
++ ### Biçimler
+
+@ 0 1 0 1dff2d64fa35601a05f4f9bda04a58f6
++ Dört ailede yedi biçim sağlanır:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+% 0 1 0 1f44cd52edfe79f606866f1b941ba69c
+
+@ 0 10 0 08ce360871ab359f168c97544be64278
++ column  Algoritma
++ column  Çerçeveleme
++ column  Taşıyan
++ row  `Deflate`  DEFLATE  yok  ZIP girdileri
++ row  `Zlib`  DEFLATE  iki baytlık bir başlık ve bir sağlama toplamı  PNG öbekleri, HTTP `deflate` kodlaması
++ row  `Gzip`  DEFLATE  bir başlık, zaman damgası ve CRC  `*.gz` dosyaları, HTTP içerik kodlaması
++ row  `Brotli`  Brotli  Brotli akış biçimi  HTTP içerik kodlaması
++ row  `Xz`  LZMA2  CRC-64 denetimli `*.xz` kapsayıcısı  `*.xz` dosyaları
++ row  `Lzma2`  LZMA2  yok
++ row  `Lzw`  LZW  yok  TIFF ve PDF akışları
+
+% 1 1 0 161d17b1aa5416500607ddf9d9f2bd05
+
+% 0 1 0 1e565ffb9f3c318500965a1da2d880f7
+
+@ 0 3 0 084a6b73c9e604111943a53a912d8c0f
++ `Deflate` ham algoritmadır. `Zlib` iki baytlık bir başlık ve bir sağlama toplamı ekler. `Gzip`, `*.gz`
++ dosyalarının taşıdığı başlığı, zaman damgasını ve CRC'yi ekler. Bunlar HTTP içerik
++ kodlamasının, ZIP girdilerinin ve PNG öbeklerinin biçimleridir ve kümenin en hızlılarıdır.
+
+% 0 1 0 16193c4295c427191b505a1574cc9e5e
+
+@ 0 5 0 1c697806f61cb3511308b91857a9cb0f
++ `Brotli`, DEFLATE'ten daha küçük bir boyuta, benzer bir hızla sıkıştırır ve modern web'in içerik
++ kodlamasıdır. Her iki yön de herhangi bir çıktı üretmeden önce bütün değere ihtiyaç duyar.
++ Çözücü buna ihtiyaç duyar, çünkü geriye dönük başvurular tüm pencereye uzanabilir;
++ kodlayıcı ise çerçevelemesini toplam uzunluğa göre seçtiği için. Bu nedenle bir Brotli aşaması
++ tamponlar; bir DEFLATE aşaması ise tamponlamaz.
+
+@ 0 5 0 03c1b8b5c048656c1b7237832e26d931
++ Brotli ayrıca bir değeri, alıcının zaten tuttuğu başka bir değere *göre* kodlayabilir. Bir
++ `continuation`, penceresi önceden bir tabanla yüklenmiş bir Brotli akışının
++ kuyruğudur. Yalnızca yeni değerin bloklarını taşır, akış başlığı taşımaz ve geriye dönük
++ başvuruları tabana uzanır. Bu yüzden öncülünden birkaç düzenlemeyle ayrılan bir ardıl
++ yalnızca birkaç bayta mal olur:
+
+% 2 1 0 0b3359bc4f28079e13480ee47c0270c0
+
+% 0 1 0 0a673c2e4fbcf08a1645d6c96583a61f
+
+% 0 1 0 04d5e069b01b429e1b8033570cba56b9
+
+% 0 1 0 109278265456b8c91a3001a5d6a35aa3
+
+% 1 1 0 0b1fc35f066c1be109b9fbec8aa61e82
+
+@ 0 3 0 175594fc752f5dcc0a43ddeeabc159f8
++ Alıcı pencereyi kendi taban kopyasından `prefix` ile yeniden kurar ve
++ öneki ve devamı tek bir akış olarak çözer. Çıkan şey taban ve ardından gelen
++ ardıldır:
+
+% 2 1 0 1836599219ca0e851489015fe7809a3a
+
+% 0 1 0 1de798bb9044bd68114a9a49df2b0b78
+
+% 1 1 0 1cb5052fa2b91480187326dc49d6b1f0
+
+% 3 1 0 0c58f57f64c327a91eacbebaa82fd617
+
+% 4 1 0 164806e88a7748a11035818f52a23350
+
+% 5 1 0 15917ef2de0d57151baab37f115c34da
+
+% 0 1 0 1970669b1b42641f0232eefcad6d4140
+
+% 0 1 0 191bfac8225dc5e807aa8463d712da90
+
+% 0 1 0 00373caad3e2c1d00fce5b7fc1f26aa4
+
+% 1 1 0 0f170e00e72e921500cb690bc491cf96
+
+@ 0 4 0 158d130cbf1a79de0027c074bf2087ef
++ Bir `prefix`'in baytları, pencere ve blok parametreleriyle birlikte RFC 7932 tarafından sabitlenmiştir.
++ Her iki metot da pencere boyutunu 10 ile 24 arasında WBITS olarak alır; `prefix` ayrıca sıkıştırılmamış
++ bir bloğun en büyük uzunluğunu alır. Varsayılanları, biçimin izin verdiği en büyük değerler olan
++ `Brotli.Window` ve `Brotli.Block`'tur. Her iki taraf da aynı değerleri kullanmalıdır.
+
+@ 0 1 0 097ec8db0789a6ea03e09e73e71f43d5
++ #### XZ ve LZMA2
+
+@ 0 3 0 0cdad6cdefacff6308884546a26c4d4d
++ `Xz`, oranı en yüksek kodektir. `*.xz` kapsayıcısı içinde, CRC-64 denetimli LZMA2'dir
++ ve `xz` komut satırı aracının ürettiğiyle eşleşir. `Lzma2`, kapsayıcının çerçevelemesi
++ olmadan aynı kodektir ve `Xz`'e göre konumu, `Deflate`'in `Gzip`'e göre konumu gibidir.
+
+@ 0 2 0 185198bcb7d2395b1a6ac31f8820d2b1
++ İkisi de varsayılan olarak 6 numaralı ön ayarı kullanır. 0 ile 3 arası ön ayarlar hızı, 4 ile 9 arası oranı öne çıkarır. Açık bir
++ ön ayar `Xz.compress(stream, preset)` ya da `Xz.compressor(preset)` ile seçilir.
+
+% 0 1 0 1efd613d9971cf001db9e157f03766a4
+
+@ 0 5 0 0f1acac01931f94a01ea4543f5ec22a1
++ `Lzw`, TIFF ve PDF akışlarının sıkıştırmasıdır. JDK bunun hiçbir gerçeklemesini
++ sunmaz, bu yüzden bu gerçekleme belirtimden yazılmıştır. `earlyChange` parametresi her iki
++ tarafın kodlarını bir tablo girdisi daha erken genişletmesini sağlar. Varsayılan olarak açıktır; TIFF, PDF
++ ve bilinen her kodlayıcı bunu üretir. Parametrelendirilmiş `Lzw.compressor` ve `Lzw.decompressor`,
++ bunu açıkça belirten biçimlere hizmet eder.
+
+@ 0 1 0 1f2c2bee72c28670092908578d50e503
++ ### Sıkıştırmanın göründüğü yerler
+
+@ 0 1 0 18bc3c2a7bb001221b556541c48a321d
++ Sıkıştırma nadiren tek başına kullanılır:
+
+@ 0 5 0 0d069861d0b43aaf1fbb6129729a5fad
++ - [Arşivler](archives.md) girdilerini sıkıştırılmış olarak saklar ve tar arşivleri sıkıştırılmış olarak taşınır.
++ - [HTTP](http-client.md) gövdeleri aktarımda onunla kodlanır.
++ - [Kapsayıcı](docker.md) imaj katmanları sıkıştırılır ve
++   [özetleriyle](hashing.md#hashing-a-stream) adreslenir.
++ - [PDF](pdf.md) içerik akışları sıkıştırılmış olarak saklanır.
+
+@ 0 2 0 183088f9737a68c514993cbe99e2b6a3
++ Her durumda biçim burada adı geçen türlerden biridir; bu yüzden bir katman, bir girdi ya da bir gövde
++ yukarıda anlatılan işlemle açılır.

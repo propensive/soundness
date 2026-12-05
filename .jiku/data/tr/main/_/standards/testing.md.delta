@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 4 0 1114ef713182a9fc0e5d1d8dee7c4528
++ Bu belge, Soundness kütüphanelerinde testlerin nasıl yazılıp düzenlendiğini
++ tanımlar. Testler [Probably](https://github.com/propensive/probably/) kullanır. Belge,
++ `syntax.md` (boşluk ve biçimlendirme) ve `benchmarking.md`
++ (performans ölçümü) belgelerini tamamlar. Örnekler `lib/*/src/test/*.scala` içinden alınmıştır.
+
+@ 0 4 0 04e272d9f4edb4871f9c3d06f10068c9
++ Kullanıcının dayandığı davranış test edilir: her genel işlemin sonucu,
++ sınır durumları (boş, yok, en büyük) ve bildirilmesi gereken başarısızlıklar.
++ Geçersiz yapıların derlenmediği test edilir. Özel iç kısımlar doğrudan test edilmez;
++ onlara genel yüzey üzerinden ulaşılır.

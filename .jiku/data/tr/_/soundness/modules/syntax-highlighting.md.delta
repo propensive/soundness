@@ -1,0 +1,199 @@
+jiku 2 language
+
+@ 0 1 0 02b5c4e68591d68a045bed8cc52a1334
++ ## Sözdizimi Vurgulama
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Hakkında
+
+@ 0 4 0 104804ad023954de09f99a905afeae02
++ Scala kaynak kodu, Scala derleyicisinin kendisi tarafından vurgulanır. Dil, düzenli ifadelerle
++ yaklaşık olarak taklit edilmez. Gerçek belirteçleyici ve istendiğinde derleyicinin tüm ön ucu
++ kaynak üzerinde çalıştırılır; böylece vurgulama, tam olarak derleyicinin okuduğu gibi
++ olur.
+
+@ 0 3 0 0b3fcc52cd8e8b8f0e19d32c082bac7c
++ Sonuç, vurgulanmış belirteçlerden oluşan bir `SourceCode` değeridir; biçemli
++ [terminal](terminal.md#styled-text) çıktısı ya da [HTML](html.md) olarak görüntülenir. Daha derin
++ düzeylerde ifadelerinin *türlerini*, derleyicinin tanılamalarını ve hatta tamamlamaları içerir.
+
+@ 0 1 0 06b65ff84c0bb4f6083b5428de27fdcc
++ ### Vurgulama üzerine
+
+@ 0 5 0 11ed38018675f7e61f1d251f240000d1
++ Scala gelişigüzel vurgulamaya direnir. Yumuşak anahtar sözcükleri yalnızca belirli konumlarda anahtar sözcüktür.
++ Given sözdizimi ve anlamlı boşlukları, desenlere dayalı dilbilgilerini alt eder.
++ Editörlerin vurgulama dosyaları dili sürüm sürüm kovalar. Scala'yı her zaman doğru belirteçlere
++ ayıran tek program derleyicidir; bu yüzden güvenilir vurgulayıcı, kibarca sorulan
++ derleyicidir.
+
+@ 0 2 0 042a8e7f6e47e21903c743d0c86e4156
++ Üç derinlikte çalıştırılır; her biri `highlighting` paketindeki bir given ile
++ seçilir:
+
+% 2 1 0 171a3ad92a0e6f5c0e912a0e23743fe9
+
+@ 0 1 0 08e226ae6e3c4913114e5dbdc8f6f98b
++ column  Derinlik
+
+% 0 1 0 1ca77613e7a1c24100f8bf0c68a101b5
+
+@ 0 6 0 1e71b1a7447a0c7c158dea4b7117315e
++ column  Gerektirdiği
++ column  Verdiği
++ row  belirteçlenmiş  `tokenizedScala`, varsayılan  yalnızca metin  sınıflandırılmış belirteçler
++ row  tür denetlenmiş  `typecheckedScala`  bir derleyici ve bir sınıf yolu  ön uçtan türler ve tanılamalar
++ row  tür denetlenmiş  `sessionScala`  sıcak bir derleyici oturumu  aynısı, oturum içinde
++ row  derlenmiş  `compiledScala`  bir derleyici ve bir sınıf yolu  yalnızca sonraki evrelerin ürettiği tanılamalar
+
+% 1 1 0 1c5e3d1e4d3a93ab0b47e0a8f0ce9f1e
+
+@ 0 3 0 02bcc09e97520a5a1db04276f6e7cc5e
++ Türünü bilen vurgulanmış bir belirteç, derleyici ile kodu görüntüleyen her şey
++ arasındaki [birleştirilebilirliktir](../../philosophy/composability.md): derleyici ve
++ kodu gösteren araç birlikte çalışır.
+
+@ 0 1 0 19c6640c8bea873815109d890d75ca79
++ Her şey `soundness` paketinden gelir:
+
+% 2 1 0 128d8a54c105d7d2054418bec79c5bc7
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 1 1 0 09a8f67b183dcdd50adab2731fead1e5
+
+@ 0 1 0 114e2dd9ed60151f1bd0af305ab50b7e
++ ### Vurgulama
+
+@ 0 2 0 012bd69f11a905690e8ca1cfd7c7524e
++ `Scala.highlight`, kaynağı anahtar sözcükler, tanımlayıcılar, sayılar, dizeler ve değiştiriciler gibi
++ vurgulanmış belirteçlerden oluşan, görüntülenmeye hazır satırlara ayırır:
+
+% 2 1 0 1ed338af11b10cc91f87a202c2e33649
+
+% 0 1 0 0ee9faaf14ddabb5116b898574ab190c
+
+% 1 1 0 1d21896b22ed8da602e4ee62999c61aa
+
+@ 0 1 0 19ff25aa2684c8091cb812827eca9a5c
++ Vurgular, bir paletin renk atadığı kategorilerdir:
+
+% 2 1 0 0479038c5e0ecce70e4e8601a52affbc
+
+@ 0 9 0 0b6f22caf04995e51131297fe8b27722
++ column  Vurgu
++ column  İşaretlediği
++ row  `Keyword`  değiştiriciler dışındaki anahtar sözcükler
++ row  `Modifier`  değiştirici anahtar sözcükler
++ row  `Term`, `Typal`  tanımlar
++ row  `Symbol`  operatörler
++ row  `Parens`  parantezler
++ row  `Number`, `String`  interpolasyonlu olanlar dahil sabitler
++ row  `Error`, `Unparsed`  temiz biçimde çıkmamış belirteçler
+
+% 1 1 0 011927ac33a7e05d0ab44dad23d328a2
+
+@ 0 2 0 1545d73b7037a8a30ad4ea6891b5f412
++ Varsayılan derinlik, metinden başka hiçbir şey gerektirmeyen belirteçlenmiş derinliktir. `Java.highlight`
++ aynısını Java kaynağı için yapar.
+
+@ 0 3 0 0674d25c297fcab114205f7aa16d6131
++ Given olarak bir palet, vurguları [renklere](colors.md) eşler ve numaralı ya da düz ANSI
++ işleyicileri bir `SourceCode` değerini terminal çıktısına dönüştürür. Bir [Markdown](markdown.md)
++ belgesindeki çitle çevrili `scala` ve `java` kod blokları da aynı mekanizmayla görüntülenir.
+
+@ 0 1 0 0911216a77e5b2e20bbf39af20c40a72
++ ### Türler ve tanılamalar
+
+@ 0 3 0 11fc70ae788b3a2e14a10210c316aba0
++ Kapsamda bir [derleyici](compiler.md) ve bir [sınıf yolu](classpath.md) varken `typecheckedScala`
++ ön ucu çalıştırır ve her tanımlayıcı, derleyicinin ona verdiği türe sahip olur. Bu, `xs` değerini
++ bir tanımlayıcı olarak renklendirmek ile onun bir `List[Int]` olduğunu bilmek arasındaki farktır:
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1f8ced20858dc90d10be2e346d15aee1
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 0749446bb3e8240819004b617c4e26b0
+
+% 0 1 0 1e804ef02d58fd58093e38ba542f1190
+
+% 0 1 0 044555dea3bc12de0e1d4878c46292e3
+
+% 0 1 0 1b9581162a71724f01d0cd507c8b5897
+
+% 1 1 0 0fc8b19d5946eea41efedf1cb1033119
+
+@ 0 2 0 102faf44a03408ba08799c135fa2b8f2
++ `typecheckedScala`, vurgulayıcının derleyiciye bağımlı olan tek parçası olan
++ `harlequin.typed` modülünden gelir.
+
+@ 0 3 0 1e3028571ff7fe6b038d6ba70b5c75ee
++ Türü hatalı kaynak, vurgulanamamakla sonuçlanmaz. *Hatalarıyla birlikte* vurgulanır.
++ Her `Diagnostic` kendi aralığına ve iletisine sahiptir; belgelendirme araçlarının ve editörlerin
++ ihtiyaç duyduğu da budur:
+
+% 2 1 0 0c6d8894d004321a000b1dc422a88993
+
+% 0 1 0 1ea951da86610c4d06bf32700bb2cf27
+
+% 1 1 0 1959c108744d9de7152c28cf1aff2e6d
+
+@ 0 1 0 12fb9d6403ad24ff1fc8a11ed4f80083
++ ### Tamamlamalar
+
+@ 0 2 0 08843279c52d270b1bcd4a43159e0fb2
++ Bir imleç konumu, vurgulamayı tamamlamaya dönüştürür. Derleyicinin kendi etkileşimli motoru, neyin
++ gelebileceğini türleri ve imzalarıyla birlikte önerir:
+
+% 2 1 0 089aec4ce3a538c610d827305ef2aa23
+
+% 0 1 0 1af12c2883e0ff1f061b68ae1c7dac73
+
+% 0 1 0 0c03c02c9aefe9bc08261aed1f60bc45
+
+% 1 1 0 0a2d5f1c72405fca18278c7a0e735ed6
+
+@ 0 3 0 19d72e24c4b6539b15b19d9ad85077c1
++ Tür denetlenmiş bir derinlikte buradaki öneriler `map`, `max`, `mkString` ve `List[Int]` türünün
++ `m` ile başlayan diğer üyeleridir. Kodu sonunda derleyecek olan aynı derleyiciden gelirler; bu yüzden
++ asla tahmin değildirler.
+
+@ 0 6 0 05c8b4224fe6ae510840fbd2f5af3b3a
++ Bir `.` sonrasındaki üyeler kolay durumdur. Yazılmakta olan çıplak bir tanımlayıcı daha zordur,
++ çünkü onu içeren ifade tür denetiminden geçmez. Yazılırken durumu tam olarak budur ve toplu
++ bir derleme kodu atar. Bu nedenle tamamlamalar, hatalı kodu tutan derleyicinin etkileşimli
++ sürücüsünden gelir. Kapsamdaki terimler ve türler imleç nerede olursa olsun
++ tamamlanır; bir tür konumunda ise öneriler türlere, modüllere ve paketlere
++ daraltılır.
+
+@ 0 1 0 15b083b39f1b849a043c9c43ed99a7ec
++ ### Anahtar sözcükleri ve dinamik üyeleri tamamlamak
+
+@ 0 1 0 17c727c18c8c58bf0e77959ccfc6397e
++ Derleyicinin yapamadığı iki tür öneri, onun kendi önerilerinin yanında sağlanır.
+
+@ 0 5 0 09c2257f91b1ff80110139b1c233383c
++ *Anahtar sözcükler* anlamsal değil, dilbilgiseldir. Neyin gelebileceği herhangi bir simge tablosuna
++ değil, imleçten önceki belirteçlere bağlıdır. Gerçek Scala kodundan oluşan bir derlemden türetilmiş ve
++ yalnızca ilgili kaldığı kadar geriye bakan, ters çevrilmiş belirteç bağlamları üzerindeki bir trie,
++ sırada hangi anahtar sözcüklerin gelebileceğini ve dilbilgisinin orada ne beklediğini yanıtlar. Bu nedenle `case `,
++ bir case'in neyle başlayabileceğini önerir; tür olması gereken bir konum ise hiç anahtar sözcük önermez.
+
+@ 0 5 0 07595c7debf3a28f19287fba358381d4
++ *Dinamik* üyelerin önerilecek hiçbir simgesi yoktur. İmleç, niteleyicisi `scala.Dynamic`
++ türünden türeyen bir seçimin üzerindeyse, türün companion nesnesine, bunu söylemek için gereken arayüzü
++ gerçekleştiriyorsa, inceltmesinin hangi üyelere izin verdiği sorulur. Bir
++ [yabancı](foreign-interop.md) değerin yabancı bildirimlerinin adlandırdığı üyelerle tamamlanmasının
++ ve herhangi bir `Dynamic` türün hiç öneri sunmamak yerine dürüst tamamlamalar sunabilmesinin yolu budur.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### İlgili konular
+
+@ 0 4 0 154962b908d4ff2709cb81e953c43f20
++ - [Derleyici](compiler.md), Scala derleyicisini bir programdan çalıştırmayı açıklar.
++ - [LSP](lsp.md), tamamlamaları ve tanılamaları bir editöre sunar.
++ - [Markdown](markdown.md), vurgulanmış kod bloklarını görüntüler.
++ - [Terminal](terminal.md) ve [HTML](html.md), iki çıktı biçimidir.

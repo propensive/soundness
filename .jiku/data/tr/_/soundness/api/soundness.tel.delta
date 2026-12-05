@@ -1,0 +1,664 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1db213c190fed19215fd6243300d601f
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1ac7afa3d9bd82550a707a3898a19b3f
++ info   şemsiye paket: tek bir `import soundness.*` her Soundness kütüphanesine erişir
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 5 0 008b538b5ff63612125fabab9b2b446c
++     _Soundness_, her biri kendi paketinde bulunan yüzü aşkın kütüphaneden oluşan bir ailedir
++     (metin için `gossamer`, dosya sistemi için `galilei`, JSON için `jacinta`, …) ve
++     `soundness` bunları bir araya toplayan pakettir. Bir program tek bir joker içe aktarma yazar ve
++     ardından, hangi kütüphaneden geldiğini bilmeden, herhangi bir kütüphaneden gereksindiği her şeyi
++     adıyla anar:
+
+% 2 1 0 1f27894bfa5ee96700974cf2315ab044
+
+% 3 1 0 07d03e053d6dbfa412e64f480fa525ea
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 1411f34d13fb367d1e0236b786102c0b
+
+% 0 1 0 0d23fdfe469a9fb009d07926302e05d2
+
+% 0 1 0 1ea7b92cf800b6e9050c075d7a5aa5a4
+
+% 0 1 0 160d215c046410ab0b4670a71dceb6ad
+
+% 1 1 0 1ad70419275fbe121262246c7ad0e029
+
+@ 0 10 0 109e7b7d381ebf8d195aca70c8bdb572
++     Paketin kendine ait neredeyse hiçbir şeyi yoktur. Her kütüphanenin, her bileşeninde,
++     o bileşenin herkese açık adlarını `package soundness` içine `export` eden
++     `soundness_<library>_<component>.scala` adlı bir dosyası vardır; böylece şemsiye modül sınıf yolundaki
++     bileşenlerle birlikte büyür: `galilei.jvm`'e bağımlı bir program galilei'nin
++     dosya sistemi arka uçlarını onda görür, bağımlı olmayan görmez. Bu yönlendiriciler
++     tanımlandıkları yerde, her kütüphanenin kendi sayfasında belgelenir — `Classloader`
++     hellenism'inkinde, `Json` jacinta'nınkinde — burada değil. Bu sayfa yalnızca
++     şemsiye modülün kendisinin *bildirdiklerini* belgeler: bir `export`'un ifade edemediği
++     birkaç elle yazılmış yönlendirici, koleksiyon takma adları, iki ek açıklama türü, her şeyi yakalayan
++     `explainMissingContext` ve `repackage` giriş noktası.
+
+@ 0 10 0 0503dd47d3c1b0171be895e5f5e242e2
++     **Seçim paketleri.** Bir gerçekleştirim seçen bir given — bir hata işleme
++     stratejisi, bir sınıf yükleyici, bir kod sayfası, bir günlük biçimi, bir dosya sistemi arka ucu — rolüne göre
++     adlandırılmış küçük bir pakette yaşar: `strategies`, `classloaders`, `codepages`,
++     `logFormats`, `filesystemBackends`. Şemsiye modül her birini aynı adlı bir `package` olarak
++     yansıtır ve farklı kütüphanelerden gelen aynı adlı bloklar birleşir; böylece
++     `soundness.construables`, jacinta, xylophone, honeycomb, caesura ve bir düzine başka kütüphanenin
++     `Construable` given'larını, `soundness.wasiApis` ise WASI arka ucu olan her kütüphanenin
++     given'larını tutar. Şemsiye modül üzerinden giden yol ile kütüphane üzerinden giden yol
++     aynı given'a çıkar: `import soundness.monthFormats.englishMonths` ve `import
++     aviation.monthFormats.englishMonths` birbirinin yerine kullanılabilir.
+
+@ 0 7 0 1eaa53881dd3ea8014c4656499ec1423
++     Bir seçim paketi given'ı her zaman **adıyla içe aktarılır**, çünkü `import strategies.*`
++     given'ları içe aktarmaz: Scala'nın joker karakteri yalnızca sıradan üyeleri seçer ve bir given
++     kendi adını ya da bir `given` seçicisini gerektirir. Ayrıca sözcüksel kapsama içe aktarılan bir given,
++     bir companion nesnesindeki her given'dan önceliklidir; bir seçim paketinin bir kütüphanenin varsayılanını
++     geçersiz kılmasını sağlayan da budur. Dolayısıyla `import soundness.*` kendi başına kapsama hiçbir seçim getirmez —
++     tek bir bilinçli istisnayla: `explainMissingContext`; bu, joker karakter onu tam da içersin diye
++     eski tarz bir `implicit def`'tir.
+
+@ 0 5 0 15d4e9f0dccd02c11e5356472f4f7c41
++     **Dışarıda bırakılan adlar.** Türler ve terimler ayrı ad alanlarında yaşar, bu yüzden bir `via` türü ve bir
++     `via` metodu bir arada var olabilir; ama aynı *terimi* (ya da aynı *türü*) `package soundness` içine
++     dışa aktaran iki kütüphane aşırı yükleme oluşturmaz — derleyici birini tutar ve diğerini
++     sessizce atar. Bu tür her çakışma karara bağlanmıştır ve kaybeden, adını koruduğu kendi paketi
++     üzerinden erişilir:
+
+% 0 1 0 1b6bea430224b167173b77cbfa415e01
+
+% 0 1 0 109a5974f6e4bbb2121e509a07aca075
+
+@ 0 14 0 1ad4f69b7714611c0a4efd0f1836ae81
++     column  Şemsiye modülde
++     column  Diğerine erişim
++     row  `Channel`  perihelion'ın WebSocket'i  `anticipation.Channel` (piksel kanalları)
++     row  `Completion`, `Completions`  exoskeleton'ınki  `harlequin.Completion`, `prophesy.Completion`
++     row  `Fragment`  honeycomb'unki  `harlequin.Fragment`
++     row  `Descriptor`  embarcadero'nun OCI'si  `hallucination.Descriptor`
++     row  `Diagnostic`  harlequin'inki  `frontier.Diagnostic`
++     row  `Message`  fulminate'inki  `perihelion.Websocket.Message` (bir WebSocket çerçevesi)
++     row  `Tag`  honeycomb'un HTML etiketi  `probably.Tag`, `xylophone.Tag`
++     row  `Attributive`, `Renderable`  honeycomb'unki  `xylophone.Attributive`, `xylophone.Renderable`
++     row  `Universe`, `Classfile`  anthology'ninki, mandible'ınki  `degustation.Universe`, `degustation.Classfile`
++     row  `as`  distillate'in çözmesi  `scintillate.as` (bir istek gövdesi)
++     row  `teletype`  escapade'in işlemesi  `delicious.teletype`
++     row  bir `apply` olarak `Kelvin(…)`  rudiments'in dizinden arındıran `apply`'ı  `import quantitative.*`
+
+% 1 1 0 1fe05398f31a392a1e01412394c85d10
+
+@ 0 8 0 155650acff16a34118650e7be0c1ea5f
++     Birkaç ad farklı bir nedenle yoktur: bir `export` onları sadakatle
++     yönlendiremez. rudiments'in `Scribe`/`scribe` ve `Surveyor`/`survey`'i ile zephyrine'in
++     `Region` ve `Slate`'i doğrudan `rudiments` ve `zephyrine`'den erişilir; perihelion'ın
++     `wsClient` ve `wsSessional`'ı `perihelion`'dan adıyla içe aktarılır. Şemsiye modülün
++     bilerek dışında tutulan bir tanım, kaynağında `unexported` ek açıklamasını taşır
++     ve her kütüphanenin sayfası, adlarından hangilerinin dışa aktarılmadığını söyler. MathML öğe
++     türleri en üst düzeyde değil `Mathml` içinde durur, bu yüzden `import soundness.Mathml.*`,
++     MathML'in elle yazıldığı yerlerde çıplak öğe adlarını verir.
+
+@ 0 3 0 052eca2412609c460d0a286f753eaa7d
++     Bilinmeye değer bir gölgeleme vardır: ambience'ın `System`'i dışa aktarılır, bu yüzden `import
++     soundness.*` altında çıplak bir `System` Soundness'ınkidir ve JDK'nınki
++     `java.lang.System` olarak yazılmalıdır (`System.nanoTime`, `System.arraycopy`, … için).
+
+@ 0 3 0 1834630768f344ab010764d96f42bec5
++     **Bazı yönlendiriciler neden elle yazılır.** Sentezlenmiş bir `export` yönlendiricisi düz bir
++     metottur ve bazı tanımlar bu yolculuktan sağ çıkmaz; bu yüzden şemsiye modül onları yeniden bildirir,
++     her biri kendi kütüphanesindeki özgün tanıma devreder:
+
+@ 0 15 0 1d44b880508c497410578124839d3134
++     - *aşırı yüklenmiş* bir genişletmenin `export`'u yalnızca tek bir aşırı yüklemeyi yönlendirir, bu yüzden `thru`, `till`,
++       `tabulate` ve aralık `each`'i burada, her aşırı yükleme tek bir derleme biriminde olacak
++       şekilde bildirilir;
++     - tür sınıfı kanıtı bağımlı, öndeki bir `using` yan tümcesi olan bir genişletme — dizinden arındırma
++       grubu `apply`, `at`, `defines`, `confine`, `pick`, `unsafeAttested`, ayrıca
++       `define`, `omit`, `keep` ve `skip` — başarısız bir celbetmenin adayı elemesi için bu yan tümceye
++       gereksinim duyar ve bir yönlendirici onu taşıyamaz;
++     - bir yönlendirici yakalama ek açıklamalı bir inceltmeyi yitirir, bu yüzden zephyrine'in `via` ve `accepting`'i,
++       contingency'nin `throwUnsafely`'si ve scintillate'in dört `httpServers` given'ı
++       yakalama kümeleriyle birlikte açıkça yazılır;
++     - bir nesnenin `export`'u bir `def`'tir, yani bir opak türün içinden görülebildiği kararsız bir önektir;
++       bu yüzden koleksiyon companion nesneleri, parametreli tür takma adlarının
++       (`List`, `Sequence`, `Set`, `Map`, `Chain`) yanında kararlı `val`'lar olarak yönlendirilir;
++     - bir case class'ın `export`'u, bir terim olan kurucu vekilini de getirir, bu yüzden `assign` ve
++       `attribute` yalnızca tür takma adlarıdır ve terim adları anamnesis ile galilei'ye bırakılır.
+
+@ 0 6 0 053af8d316cfaf4c12acf92ee06ec896
++     **Belgelerin nasıl düzenlendiği.** Her paketin, adını taşıyan kendi sayfası vardır;
++     `soundness` üzerinden erişilen bir ad, onu tanımlayan paketin sayfasında belgelenir
++     ve her kütüphanenin sayfası, bileşenlerinden hangisinin neye katkıda bulunduğunu,
++     şemsiye modüle hangi seçim paketlerini yansıttığını ve hangi given'ların adıyla
++     içe aktarıldığını söyler. Bu sayfada şemsiye modülün kendine ait her bildirimi için ve given'ları
++     dışa aktarılmak yerine burada bildirilen iki seçim paketi için birer girdi vardır.
+
+% 0 1 0 1fc842fa91f423f6194eba67aa7a2420
+
+% 0 1 0 13c80a33ef99f3ba0c85db502606332c
+
+% 0 1 0 07e938e88f794de21ee4aef72c4e5da2
+
+% 0 1 0 1dc77c0a102f9b9615298ea68f15e5ec
+
+@ 0 8 0 0d748645130d011b08255a6e39cf8254
++ entry .List   opak bağlı liste `proscenium.List`, companion nesnesi kararlı bir değer olarak
++     `type List[+element] = proscenium.List[element]` ve `val List = proscenium.List`: proscenium'un
++     sayfasında belgelenen Soundness listesi, şemsiye modülün adlandırdığı biçimiyle. Tür
++     parametreli bir takma addır, çünkü opak bir kurucunun çıplak bir takma adının içi görülmez
++     (`::`, `CanEqual` ve genişletme metotları onu farklı bir `List` olarak ele alırdı); ve
++     companion nesnesi `export` edilmiş bir `def` yerine bir `val`'dır, çünkü bir `def` öneki üzerinden
++     seçilen bir companion üyesi opak türün sağ tarafını görür ve standart kütüphanenin bütün
++     API'sini açığa çıkarır. `Nil`, `::` ve `#::` onun yanında yönlendirilir.
+
+% 2 1 0 1d5458575237339e0b6192668054763e
+
+% 3 1 0 1ba0ccdc08437c4b0602f78537064c92
+
+% 0 1 0 01ed19fed8a88b98057ae194a159bfd5
+
+% 0 1 0 1a2f01312c8454d91137e5ff1bb475d1
+
+% 1 1 0 1c5c4fcaef4011461409f42f2de5e821
+
+@ 0 2 0 0f712a82afe1aaf30255142b969231b3
++     Standart kütüphane koleksiyonundan kurulan bir liste `xs.to[List]` değil `List.from(xs)`'tir;
++     çünkü ilki stdlib alıcısında Scala'nın kendi `to`'suna ulaşır ve bir fabrika olmadığı için başarısız olur.
+
+@ 0 5 0 078e1935f7885ee811241073ea0350f6
++ entry .Sequence   opak dizinli dizi `proscenium.Sequence`, companion nesnesi kararlı bir değer olarak
++     `type Sequence[+element] = proscenium.Sequence[element]` ve `val Sequence =
++     proscenium.Sequence`: proscenium'un sayfasının anlattığı gibi, opak bir türün ardındaki değişmez bir `Vector`.
++     `List` ile aynı nedenlerle parametreli bir takma ad ve kararlı bir `val` olarak
++     yönlendirilir.
+
+% 2 1 0 00b717e417ffaf26110da6700f447778
+
+% 3 1 0 1a7495fb577f9dd91bcf3e6c76edba7a
+
+% 5 1 0 1a6908132ae54f4b04243fac558fdc41
+
+% 0 1 0 1ee0190c84e7cd800c449cbed5d20051
+
+% 1 1 0 1e458d3b85a3cc8e1575b92ebed5826c
+
+@ 0 4 0 0dde3ee6e89b5ca205ca1edc6487460c
++ entry .Set   opak karma kümesi `proscenium.Set`, companion nesnesi kararlı bir değer olarak
++     `type Set[element] = proscenium.Set[element]` ve `val Set = proscenium.Set`; `List` ile aynı
++     nedenlerle bir takma ad ve kararlı bir `val` olarak yönlendirilir. Bir `Set` `Reshapable`'dır ama
++     kararlı bir sırası yoktur, bu yüzden `sort` yapmaz.
+
+@ 0 5 0 0a5ebff2da2aaa770652fd051598ffcd
++ entry .Map   opak karma eşlemi `proscenium.Map`, companion nesnesi kararlı bir değer olarak
++     `type Map[key, +value] = proscenium.Map[key, value]` ve `val Map = proscenium.Map`;
++     `List` ile aynı nedenlerle bir takma ad ve kararlı bir `val` olarak yönlendirilir. `map.confine(key)`,
++     `map(key)`, `map.define(key, value)` ve `map.omit(key)` şemsiye modülün dizinden arındırma
++     genişletmeleridir.
+
+% 2 1 0 1dd28fc07ae889150132fb540e89861f
+
+% 3 1 0 1c1bed034ffe626203a924908af8295b
+
+% 5 1 0 1f21e0fb0c508d94064fdff9c530322e
+
+% 6 1 0 15529da984c51c1011b8100801ae3ba3
+
+% 7 1 0 0fa034f4c263ac3f006dd7c9d12a0513
+
+@ 0 5 0 1b7dc9a57d807a2e1de50f1a4cb07b2a
++ entry .Chain   opak tembel dizi `proscenium.Chain`, companion nesnesi kararlı bir değer olarak
++     `type Chain[+element] = proscenium.Chain[element]` ve `val Chain = proscenium.Chain`: opak bir
++     türün ardındaki bir `LazyList`; `List` ile aynı nedenlerle bir takma ad ve kararlı bir `val` olarak
++     yönlendirilir. Tembel `keep` ve `skip`'i companion nesnesinde yaşar ve şemsiye modülün
++     kendi `keep` ve `skip`'i, bir `Chain` alıcısı yine onlara ulaşacak şekilde biçimlendirilmiştir.
+
+@ 0 5 0 1facdda4504812290b96edeb704db533
++ entry .infer   `infer[context]`: inline açılım yerinde bir bağlamsal değeri celbeder
++     `transparent inline def infer[context]: context = summonInline[context]`; `import soundness.*`'a karşı
++     yazılan kodun proscenium'unkiyle aynı yazımı olsun diye şemsiye modülde
++     bildirilir. Bir inline metodun içinde arama, metodun tanımlandığı yerde değil
++     açıldığı yerde gerçekleşir; `summon` inline olmayan biçimdir.
+
+@ 0 7 0 082797ce229aa68a1a18215ef8aeae99
++ entry .explainMissingContext   başarısız her örtük aramayı açıklar; `import soundness.*` ile gelir
++     frontier'in her şeyi yakalayan `frontier.context.explainMissingContext`'inin şemsiye modüldeki biçimi.
++     Her örtük aramada bir adaydır; bir arama başarısız olduğunda derleyici, kendi kısa iletisi yerine,
++     denenen adayların, her birinin neyi gerektirdiğinin ve sınıf yolundaki hangi örneklerin
++     bunu karşılayacağının işlenmiş bir ağacını bildirir. Arama onsuz başarılı olacaksa
++     kenara çekilir ve hiçbir katkıda bulunmaz, bu yüzden bir programın hangi örneği kullandığını
++     asla değiştirmez.
+
+% 2 1 0 0d68f2da6f39c8281aea57d204f30184
+
+% 3 1 0 1eb3c5d85c95e3591b3497e278632098
+
+% 0 1 0 12921236bce385d40855562298c83f0e
+
+% 1 1 0 1ce8b8e2cc9e49dd052da87a9b8e52e8
+
+@ 0 5 0 1c568bb050982a781591a1f3f59cdab9
++     Bir `given` değil, eski tarz bir `transparent inline implicit def`'tir, çünkü bir
++     joker içe aktarma given'ları dışlar ve bu tanım `import soundness.*` yazan herkes için
++     kapsamda olmalıdır. `@scala.annotation.internal.diagnostic` ile işaretlenmiştir;
++     Proscala derleyicisi buna uyar; frontier'in sayfası sınırlarını ve ağacın biçimlerini
++     açıklar.
+
+@ 0 3 0 11e92bcc2ac0b75c1d150d4d557f3cec
++ entry .repackage   burdock'un yeniden paketleyicisinin `@main` giriş noktası: `java -cp app.jar soundness.repackage`
++     Bir komut satırı giriş noktası; her Soundness uygulamasının taşıdığı tam nitelikli bir adla
++     başlatılabilsin diye `soundness` paketindedir:
+
+% 0 1 0 04b53e90373db9ee0dcbb0c2bab35fe3
+
+% 0 1 0 131a1acda8fe5890080ba4c51a9b9971
+
+% 1 1 0 08f7cc58abbb6dca1d9632309e2fd5cd
+
+@ 0 3 0 1b370e4a62f24f2c1aaf9295df56de63
++     Argümanlarını bir `List[Text]` olarak `burdock.repackage`'a iletir; bu da çalışan
++     uygulamanın JAR'ını yerinde yeniden yazarak yayımlanmış bağımlılıklarını dışarı alır; burdock'un
++     sayfası argümanları ve çıktıyı anlatır.
+
+@ 0 6 0 0d82d376197d09ee04a32dd17d0918d6
++ entry .assign   stratiform'un `@assign(layer)` ek açıklaması, yalnızca tür olarak yönlendirilir
++     `type assign = stratiform.assign`: stratiform'un sayfasının anlattığı gibi, bir case class alanını
++     bir TEL şema katmanına yerleştiren bir alan ek açıklaması. Bir `export` değil bir tür takma adıdır,
++     çünkü sınıfı dışa aktarmak, anamnesis'in `assign` metodunu gizleyecek bir terim olan
++     `assign` kurucu vekilini de dışa aktarırdı; `@assign(…)` ek açıklaması
++     her iki durumda da aynı okunur.
+
+% 2 1 0 014572436a4986eb154e88c593d9552c
+
+% 3 1 0 11cce612f15effe81e9ff5e6ace44106
+
+% 0 1 0 19bfc4712dbfb1a2148c364ad3079f76
+
+% 0 1 0 1f9ac28a530652d90ffc8d9231c55124
+
+% 1 1 0 1cf7f8ffbe45ff4519ec94c093e0a0b0
+
+@ 0 6 0 1ccbfd64dc4c8501039edc772535c03e
++ entry .attribute   xylophone'un `@attribute` ek açıklaması, bir tür olarak; terim galilei'nindir
++     `type attribute = xylophone.Xml.attribute`: bir case class alanını alt öğe yerine
++     bir XML özniteliği olarak işaretleyen ek açıklama. Bir `export` değil bir tür takma adıdır,
++     çünkü galilei ve tarantula şemsiye modüle zaten `attribute` adlı bir *terim* dışa aktarır
++     (bir yolun genişletilmiş bir özniteliğini ya da bir öğenin özniteliğini okumak için) ve
++     case class'ın companion nesnesi bununla çakışırdı; bir ek açıklama yalnızca türe gereksinim duyar.
+
+% 2 1 0 16da3c51bf20479d1f2c8b988d1173c4
+
+% 3 1 0 0f823ecd35b01a7d12b0bc9d96343149
+
+% 0 1 0 045ceb6de96059cf17c04afedd43b60d
+
+% 1 1 0 19acb75380c33efa083d5bad022668bc
+
+@ 0 7 0 0d7bf49eee93caa50570c13229d582c9
++ entry .thru   `start thru end`: iki sıra sayısı arasındaki aralık, son dahil; iki uç da sınırlandırılmışsa sınırlandırılmış
++     `Ter thru Sen`, `Ter`, `Quat`, `Quin` ve `Sen`'den oluşan aralıktır. İkisi de şemsiye modülde bildirilen
++     iki aşırı yükleme: düz `Ordinal`'lar üzerinde sonuç düz bir `Interval`'dır, aynı değere
++     sınırlandırılmış iki sıra sayısı (`Ordinal in form`) üzerinde ise bir `Interval in form`'dur;
++     bunun her sıra sayısı o değeri bütünüyle okur. denominative'den dışa aktarılmak yerine
++     burada bildirilirler, çünkü bir `export` yalnızca tek bir aşırı yüklemeyi yönlendirir ve bu durumda düz bir
++     `Ordinal` alıcısına sınırlandırılmış olan önerilir ve başarısız olurdu.
+
+% 2 1 0 09adc7dc5bfc1a1a0d062f6a5f03f247
+
+% 3 1 0 1b48bb1f32a3fc5c0b2c407213f78f92
+
+% 0 1 0 0fd6950ebf8822c90139575f9997b12f
+
+% 1 1 0 12ab99a5f4e041c91dca18df18ddee2d
+
+@ 0 4 0 1f9bdf784bbf10ee087ed62d821eb97c
++ entry .till   `start till end`: iki sıra sayısı arasındaki aralık, son hariç; iki uç da sınırlandırılmışsa sınırlandırılmış
++     `Ter till Sen`, `Ter`, `Quat` ve `Quin`'dir; `Sec till Sec` boştur. `thru`'da olduğu gibi,
++     iki aşırı yükleme — düz ve sınırlandırılmış — şemsiye modülde birlikte bildirilir, çünkü bir
++     `export` yalnızca birini yönlendirirdi.
+
+@ 0 6 0 1694799cd12ffffd11363a2c547e845a
++ entry .tabulate   `xs.tabulate { i => … }`: bir değerin ya da aralığın her sıra sayısı için bir öğe içeren bir `Sequence`
++     `each`'in toplayan karşılığı: her konum için bir öğe içeren bir `Sequence`'ı sırasıyla
++     kurar. Üç aşırı yükleme, `thru` ile aynı nedenle şemsiye modülde birlikte bildirilir:
++     `Countable` bir değer üzerinde lambda `Ordinal in value.type` alır, bu yüzden değeri
++     okumaları çıplaktır; düz bir `Interval` üzerinde düz bir `Ordinal` alır; bir
++     `Interval in form` üzerinde bir `Ordinal in form`. Her biri `denominative.tabulate`'e devreder.
+
+% 2 1 0 1880c967d758dd5c1b4f264f577117b0
+
+% 3 1 0 0aa22d41fc34640f03054059b855fa9a
+
+% 5 1 0 136b082868d7a2aa097853d9bf2f0997
+
+% 0 1 0 16ef06ec0a46527c08432d64a386e767
+
+% 1 1 0 0f9ef1d86bc0edfe03e0faa3de45675c
+
+@ 0 9 0 033400a6c2a7cff111e67a5d163477f6
++ entry .each   `interval.each { i => … }`: bir aralığın her sıra sayısını sırasıyla ziyaret eder
++     Şemsiye modül, `each`'in iki aralık aşırı yüklemesini rudiments'ten dışa aktardığı koleksiyon `each`'inin
++     yanında bildirir: düz bir `Interval` üzerinde lambda bir `Ordinal` alır,
++     sınırlandırılmış bir `Interval in form` üzerinde ise `Ordinal in form` alır, bu yüzden içerideki bir okuma
++     bütündür. Hepsi tek bir kapsamı paylaşmalıdır — `package soundness` içinde aynı adlı iki en üst düzey
++     tanım aşırı yükleme oluşturmaz ve biri sessizce atılır — ve sınırlandırılmış
++     aşırı yükleme düz olanın yanında durmalıdır; yoksa sınırlandırılmış bir alıcı için düz olan kazanır
++     ve hata vermeden damgasını siler. Koleksiyon biçimi, `xs.each { x => … }`,
++     rudiments'in sayfasında belgelenmiştir.
+
+% 2 1 0 153b3d3649416408196da30b52bc4f27
+
+% 3 1 0 19bba5ce688cc672029f37f307b43b45
+
+% 0 1 0 161651618b79a789158fce49c3020b76
+
+% 0 1 0 0552678106cff1b81283dcaf10ddd11d
+
+% 1 1 0 0ad4724f5a7c13b40d1558b0f8946e14
+
+@ 0 9 0 1d45363e228532f700af66460a323ed0
++ entry .apply   `xs(index)`: bir dizindeki öğe; sınırlandırılmış bir dizin için çıplak, aksi halde `Optional`
++     `Applicable` örneği olan her değer için evrensel dizinden arındıran okuma — koleksiyonlar
++     `Ordinal` ile, bir `Map` anahtarla, bir `Text` `Ordinal` ile — dışa aktarılmak yerine burada
++     yeniden bildirilir, çünkü kanıtı, bir yönlendiricinin taşıyamayacağı bağımlı, öndeki bir `using` yan tümcesidir.
++     `rudiments.apply`'a inline olarak devreder, bu yüzden
++     `Operand in xs.type` olarak türlendirilmiş bir dizin (`confine`, `pick`, `each`, … kaynaklı) öğeyi çıplak okur ve diğer her
++     dizin denetlenerek bir `Optional` verir. İkinci bir aşırı yükleme, `& Sized[n]` olarak türlendirilmiş dondurulmuş
++     bir diziyi değişmez bir sıra sayısıyla okur ve kod derlenirken `n`'ye karşı denetler. Rudiments'in
++     sayfasında tam anlatım bulunur.
+
+% 2 1 0 112d22a355f79f5c033fb41a8ff74223
+
+% 3 1 0 0393554810a2c50a123a191180104efc
+
+% 5 1 0 14f679673800de550134491034f80566
+
+% 0 1 0 148f7bab0c2baa491d476cf8cc91a95d
+
+% 0 1 0 123c90370b7f934f053a53c5a0039953
+
+% 1 1 0 0149e2b7178398530a10c24f23e59ace
+
+@ 0 4 0 1178d2323c6133bf140fd133c730e7fc
++ entry .at   `xs.at(index)`: `xs(index)` ile aynı okuma; sınırlandırılmış bir dizin için çıplak, aksi halde `Optional`
++     `apply` ile özdeştir, onunla birlikte şemsiye modülde yeniden bildirilir ve
++     `rudiments.at`'e devreder; konumsal erişimi `xs.at(Sec)`, anahtarlı erişimi
++     `map.at(key)` olarak yazan kod için tutulur.
+
+@ 0 4 0 152b5822d57a6b740c71fa1adae7f186
++ entry .defines   `xs.defines(index)`: bir dizinin ya da anahtarın bir değer için tanımlı olup olmadığı
++     Değerin `Applicable` örneği dizini içerdiğinde doğrudur: bir koleksiyonun kapsamı içindeki
++     bir sıra sayısı ya da bir `Map`'te bulunan bir anahtar. Dizinden arındırma grubunun geri kalanıyla
++     birlikte şemsiye modülde yeniden bildirilir; tek satırlık gövdesi devredilmek yerine çoğaltılmıştır.
+
+@ 0 5 0 173813604391eafe13ccab6fb6caeaa3
++ entry .confine   `xs.confine(index)`: bir dizini bir değere karşı denetler ve o değere damgalanmış olarak döndürür
++     Dizin değer için tanımlı değilse `Unset`, aksi halde dizinin kendisi,
++     `Operand in xs.type` olarak türlendirilmiş biçimde; böylece ardından gelen bir `xs(i)` çıplaktır ve hiçbir şeyi yeniden denetlemez.
++     Sıra sayıları kadar anahtarlar için de çalışır. Dizinden arındırma grubunun geri kalanıyla birlikte
++     şemsiye modülde yeniden bildirilir.
+
+% 2 1 0 0a69ac665b168dac0f60c7859eb0aabb
+
+% 3 1 0 19467f19d12a97791cf4ae1fa3af3587
+
+% 5 1 0 0a63bf4f20e90a390ec170ebe81048b6
+
+% 6 1 0 0e9e786f724e62d31b38f7bbed843f38
+
+% 7 1 0 11d3f7a712ac1de5042ab5324ddb80b2
+
+@ 0 4 0 0f9b2944b23b47330eb03233f88a82d6
++ entry .pick   `xs.pick(index) { i => … }`: bir dizini denetler ve bir lambdayı onunla sınırlandırılmış olarak çalıştırır ya da `Unset` verir
++     `confine` ile `let`'in kaynaşmış biçimi: lambda dizini `Operand in
++     xs.type` olarak türlendirilmiş biçimde alır, bu yüzden `xs`'i okumaları çıplaktır ve sonuç `Optional`'dır;
++     dizin tanımlı değilse `Unset`. Dizinden arındırma grubunun geri kalanıyla birlikte şemsiye modülde yeniden bildirilir.
+
+% 2 1 0 1882bca90340f1271d5d8411fdfcde9b
+
+% 3 1 0 089403dade3bbb32091b5b789207fc3a
+
+% 5 1 0 13c41bfc069f06ca1311ab8bba544ce8
+
+% 0 1 0 071c6ed34526443800e7693becbb5d88
+
+% 1 1 0 12ae67c410a162c302a71da2584a3f2d
+
+@ 0 7 0 166762606bb1a6260b0c1a19ab194671
++ entry .unsafeAttested   bir dizini ya da bir aralığı, çağıranın sözüne dayanarak bir değer için geçerli diye damgalar
++     `xs.unsafeAttested(index)`, denetimsiz `confine`'dır ve `Operand in xs.type`'ı
++     doğrudan üretir; `xs.unsafeAttested(index) { i => … }` tasdiki bir lambdayla sınırlar;
++     `interval.unsafeAttested(xs)` ise bir `Interval`'ı `Interval in xs.type` olarak damgalar. Her biçim
++     silinmiş bir `Unsafe` belirteci alır, bu yüzden çağrı `unsafely` içinde durur ve her çağrı
++     sınırı kanıtlayan yapıyı adlandıran bir yorum taşır. Dizinden arındırma grubunun geri kalanıyla
++     birlikte şemsiye modülde yeniden bildirilir.
+
+% 2 1 0 0e5a676a895e3c8b1169f4cb608a62b6
+
+% 3 1 0 09c8b47f128664fe0b7cbfa99e5856c8
+
+% 0 1 0 11ffb27e0432af721657799d6bedaaa1
+
+% 0 1 0 1ee937620fd36ed00be4b497beef38db
+
+% 0 1 0 04533c7bf32cb0ae13438b2019f825fc
+
+% 0 1 0 1f4851f735ca7cdf1d5f6948c7c02ac4
+
+% 1 1 0 10cd1a69ef614cbe000df8a84294e013
+
+@ 0 5 0 02d835c8cb8d3612059e2466926bff48
++ entry .define   `xs.define(index, value)`: bir konumu ya da anahtarı ayarlanmış bir kap kopyası
++     Alıcının `Definable` örneği aracılığıyla: bir `Sequence` üzerinde `xs.define(Sec, 9)`,
++     bir `Map` üzerinde `map.define(key, value)`. Aralık dışındaki sıra sayıları kabı
++     değiştirmeden bırakır, olmayan bir anahtar ise bir girdi ekler. Şemsiye modülde yeniden bildirilir, çünkü
++     kanıtı bağımlı, öndeki bir `using` yan tümcesidir.
+
+% 2 1 0 0cd3d68fce8db45b002f1e228b3f1e1f
+
+% 3 1 0 1395deafe5e342661f281454d25ab356
+
+% 0 1 0 0b6ee581a3070a66071a154659e36e50
+
+% 1 1 0 15197378eb781c3511dad2148f8e13a4
+
+@ 0 4 0 16051de06086b83c0f553d7fd5345114
++ entry .omit   `xs.omit(index)`: bir anahtarı ya da konumu olmayan bir kap kopyası
++     Alıcının `Omissible` örneği aracılığıyla: `map.omit(key)` bir girdiyi kaldırır,
++     olmayan bir anahtar ise eşlemi olduğu gibi bırakır. Şemsiye modülde yeniden bildirilir, çünkü kanıtı
++     bağımlı, öndeki bir `using` yan tümcesidir.
+
+@ 0 7 0 03ac612c6442982f00fe9c2cdc933261
++ entry .keep   ilk (ya da `Bidi.Rtl` ile son) `count` öğe ya da bir yüklemle eşleşen baştaki dizi
++     `xs.keep(3)` üç öğe alır, `xs.keep(3, Bidi.Rtl)` son üçünü, ve
++     `xs.keep(_ < 4)` eşleşen baştaki diziyi — bir süzgeç değil, bir önek. `Segmentable` aracılığıyla
++     biçimi korur, bu yüzden bir `Text` `Text` olarak kalır. Dışa aktarılmak yerine şemsiye modülde
++     yeniden bildirilir; böylece `Segmentable` örneği olmayan bir `Chain` alıcısı bu adayı eler
++     ve `Chain`'in companion nesnesindeki tembel `keep`'e ulaşır; bir yönlendirici çağrıyı
++     üstlenir ve başarısız olurdu.
+
+% 2 1 0 17b4f6f0f71d13971f720d4fd284c764
+
+% 3 1 0 17e4fa1be447729b076fa0b1fd5558b8
+
+% 0 1 0 1c5b47f448c8732b01e88325ac9eb147
+
+% 0 1 0 09e4677c6ad2b13c1ec42e243423942a
+
+% 1 1 0 0214fbb2069a22511571fccf1abbe021
+
+@ 0 4 0 144b7daa5c4f40601509e367a39e657a
++ entry .skip   ilk (ya da `Bidi.Rtl` ile son) `count` öğe dışındakilerin tümü ya da eşleşen baştaki diziden sonrakilerin tümü
++     `keep`'in tümleyeni: `xs.skip(2)` iki öğe atar, `xs.skip(2, Bidi.Rtl)`
++     son ikisini, `xs.skip(_ == ' ')` ise baştaki boşluk dizisini. `keep` ile aynı nedenle
++     şemsiye modülde yeniden bildirilir; böylece bir `Chain` companion nesnesinin tembel `skip`'ine ulaşır.
+
+@ 0 7 0 0556083e6b9a8bcb03fbc875faf6d68e
++ entry .via   `stream.via(stage)`: `Ductile` örneği olan bir aşamadan çekilen bir akış
++     zephyrine'in çekme bileşiminin şemsiye modüldeki elle yazılmış yönlendiricisi: akışı ve
++     aşamayı tüketir ve aşamanın `Transport`'u üzerinde `Result` türünden bir akış verir;
++     bir `Buffering` gerektirir. Sentezlenmiş bir yönlendirici, yakalama denetimi altında bağımlı
++     `ductile.Result` inceltmesini yitirirdi; bu yüzden bu açıkça yazılmıştır ve
++     `zephyrine.via`'ya devreder; aynı biçimde davranır. `via` *türü* (bir yerel ayarda hesaplanan
++     bir değer) cosmopolite'indir, tür ad alanındadır ve çakışmaz.
+
+% 2 1 0 0583191f97c4728c024a71a148c11579
+
+% 3 1 0 11edfdc66cfa1bff01c176d2a9e8673e
+
+% 0 1 0 1ce543c070756ca7033d2356903af397
+
+% 0 1 0 0b1e22680a708fa418dc46e682b2353f
+
+% 0 1 0 0fa7d1ff594903310b01de83c23aa37e
+
+% 0 1 0 1fe95cbfb72bd37419a1f42d10c935b2
+
+% 1 1 0 0f2697f1eaf1876e0eff40de9d842df4
+
+@ 0 5 0 14b048d2340666bb055d68765460f79c
++ entry .accepting   `intake.accepting(stage)`: `Ductile` örneği olan bir aşamadan iten bir alım
++     zephyrine'in itme bileşiminin şemsiye modüldeki elle yazılmış yönlendiricisi: alımı ve
++     aşamayı tüketir ve aşamanın `Upstream`'i üzerinde `Operand` türünden bir alım verir;
++     bir `Buffering` gerektirir. `via` ile aynı nedenle dışa aktarılmak yerine açıkça yazılmıştır
++     ve `zephyrine.accepting`'e devreder.
+
+@ 0 6 0 0e705eff31b104850a9a5dc4229c23c1
++ entry .dispose   `handle.dispose()`: Wasm'a derlenmiş kodda bir WIT kaynak tanıtıcısını serbest bırakır
++     `xenophile.Wasm.Handle` üzerinde, yalnızca xenophile'ın `wasm` bileşeninde bulunan inline bir genişletme.
++     Kaynağın `[resource-drop]` Component Model içe aktarmasını yayan `WasmInvoke.dispose`'a
++     açılır; `invoke` gibi düz `inline`'dır, böylece içe aktarma aşağı akışta Wasm'a bağlanan
++     çağrı yerinde somutlaşır. Bir program edindiği her tanıtıcıyı işi bittiğinde, genellikle
++     bir `finally` içinde, serbest bırakmalıdır.
+
+@ 0 5 0 110cfbfd7ba1761d0023aeafdea35d19
++ entry .threads   parasite'in iş parçacığı modelleri, her biri adıyla içe aktarılacak bir `Threading` given'ı
++     `parasite.threads`'e yönlendiricilerden oluşan bir nesne: `platformThreads`, `virtualThreads`,
++     `adaptiveThreads`, `pooledThreads` ve `javascriptThreads`; parasite'in sayfasında
++     belgelenir. parasite'in kendisininki gibi bir paket değil bir nesnedir: given'ları
++     bir nesnede yaşaması gereken yeteneklerdir.
+
+% 2 1 0 040e53f4eb6fc992064f626e9cfd3198
+
+% 3 1 0 1d07e33a8606e3ee03f423aa8a04e042
+
+% 0 1 0 1c1f3e45ded604af0bc729117e24f8f7
+
+% 1 1 0 1fbd7da930f7d31d0fab2066905f33c7
+
+@ 0 4 0 08fc25de57db6c121570dfee4ddd34de
++ entry .supervisors   parasite'in genel gözetmeni, adıyla içe aktarılacak bir given olarak
++     `parasite.supervisors.globalSupervisor`'ı, yani `PlatformSupervisor`'ı bir `Supervisor` given'ı
++     olarak yönlendiren bir nesne; bir `Threading` yerine doğrudan bir gözetmene gereksinim duyan
++     kod içindir.
+
+@ 0 5 0 0ee708c3c0504ce603a16ee9fe99f8b3
++ entry .unsupervised   parasite'in süreç ömrü boyunca yaşayan izleyicisi, herhangi bir `supervise` kapsamı dışında engellemek için
++     `parasite.unsupervised.orphanMonitor`'ı yönlendiren bir nesne; çağıran platform iş parçacığını park eden
++     ve hiçbir şeyi gözetmeyen bir `Monitor`: daemon yaşam döngüleri ve süreç ömrü boyunca beklemeler için
++     bilinçli bir kaçış kapısı. Engelleyen bölgenin zaten kapsamlı olduğu her yerde
++     `supervise` tercih edilmelidir.
+
+@ 0 1 0 1ad2761431b3688b08d662095e7e8bf6
++ entry .strategies   her kütüphaneden birleştirilen hata işleme stratejileri; `throwUnsafely` burada bildirilir
+
+% 1 1 0 0878aa0482e67db11b706d924e0bd498
+
+@ 0 3 0 10445cc01dda1631063d081391a393a2
++       Şemsiye modülün `strategies` seçim paketi. Given'ları, bir hata bildirildiğinde ne olacağına
++       karar veren `Tactic`'lerdir ve her biri adıyla içe aktarılır, çünkü `import
++       strategies.*` given'ları içe aktarmaz. Çoğu, contingency'nin sayfasında belgelenen
+
+% 0 1 0 066b94b7dd9bc73c10a37d9c3acfff34
+
+@ 0 2 0 1619f30045411d481fdb0b40dcb6a05f
++       `uncheckedErrors`) öğelerine yönlendiricilerdir; yalnızca `throwUnsafely`
++       burada bildirilir.
+
+% 0 1 0 18315661a642cc4713beb70855b927f5
+
+% 1 1 0 06e1f9e27e2e381a09e64b718299b319
+
+% 1 1 0 08179c3df5912f8c1f58536a294a48ae
+
+% 0 1 0 19afb8e95c25a4f5044a33e4074e9c21
+
+% 1 1 0 0ef047122ef6aa300ace3e4f0699c88f
+
+% 0 1 0 0e3ef618e488455508792ae085ee09a9
+
+@ 0 7 0 00f18026316b86631c7962cf211dea2e
++   entry .throwUnsafely   hiçbir yetenek gerektirmeden her hatayı sıradan bir istisna olarak fırlatır
++       `contingency.strategies.throwUnsafely`'ye devreden saf bir `ThrowTactic[Hazard]^{}`;
++       kontravaryans sayesinde her `Tactic[error]`'ı aynı anda karşılar. Bir dışa aktarma yönlendiricisi
++       değil, devreden bir given'dır: bir yönlendirici bir metottur ve bir değer given'ının şemsiye modüldeki adı,
++       onun üzerinden celbedilen her `^{tactic}` örneğinin yakalama kümesine düşerdi; oysa bir metot
++       geçerli bir yakalama başvurusu değildir. Betiklere ve bir programın en dış katmanına
++       uygundur; bir kütüphane bunun yerine neyi bildirdiğini belirtmelidir.
+
+@ 0 1 0 008339a2089dfa9c058050e907dde547
++ entry .httpServers   scintillate'in HTTP sunucuları, her biri adıyla içe aktarılacak bir `Protocolic` given'ı
+
+% 1 1 0 086c62bf7392c7701cfad8130309328a
+
+@ 0 7 0 1b76d5e422e43862142131dc1af0c40e
++       Şemsiye modülün `httpServers` seçim paketi: `tcp"8080".serve[Http]`'ye hangi sunucunun yanıt vereceği,
++       bunlardan biri adıyla içe aktarılarak seçilir. Dördü de burada
++       `scintillate.httpServers`'a elle yazılmış yönlendiriciler olarak bildirilir, çünkü sentezlenmiş bir dışa aktarma
++       yönlendiricisi given'ların yakalama ek açıklamalı inceltilmiş türlerini yitirir. Her biri 80, 443, 8080 ya da 8000 portu için
++       `scintillate.httpServers.HttpdFor[port]` olarak türlendirilir, kendisine verilen
++       `Tactic[Httpd.Error]` ve `Monitor`'ı yakalar ve kapsamda bir `Probate`, bir
++       `Httpd.Event is Loggable` ve bir `WebserverErrorPage` gerektirir.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 0 1 0 0ff09fd85a6fbb540f3b2a2530c17d7e
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 05e58c57513ff4fb1664b4fb5914cddd
+
+% 0 1 0 0b1a7e211e92884b152d013f713fb2b2
+
+% 1 1 0 041863eca0f6d4e71b29eb621b1a83f0
+
+% 0 1 0 0501b13bd2211d43198087765cafdd33
+
+% 0 1 0 11738106f6d88b28149224b62d875beb
+
+% 0 1 0 07aee3a963c81e41082d67adafd250ef
+
+% 0 1 0 1e5e0a61e64bc2840669a827caf48567
+
+% 0 1 0 116b1bd0a8b68ab10d6b03f914f29df8
+
+% 0 1 0 0a2c389b0309ea7915422e5e13a19957
+
+% 1 1 0 04cf7290391dc935025305928ede3a56
+
+% 0 1 0 1f3234416814a8c9156c65143687a776
+
+% 0 1 0 0a31d44dd24d71231cf170324d917bac
+
+% 0 1 0 0db19d4bf145a35613d9ff6dc6aba3c6
+
+@ 0 12 0 0247a1e7202fb7f61cdd06cde7c1af74
++   entry .jdkHttpserver   `localhost` üzerinde JDK'nın `Httpd`'si tarafından sunulan `Http`
++       `scintillate.httpServers.jdkHttpserver`'ı yönlendirir: JDK'nın
++       `com.sun.net.httpserver`'ı üzerine kurulu, yalnızca geri döngü arayüzüne bağlanan sunucu.
++   entry .jdkHttpserverPublic   her arayüzde JDK'nın `Httpd`'si tarafından sunulan `Http`
++       `scintillate.httpServers.jdkHttpserverPublic`'i yönlendirir: `jdkHttpserver` gibi, ama
++       her ağ arayüzüne bağlanır, dolayısıyla başka makinelerden erişilebilir.
++   entry .soundnessHttpd   `localhost` üzerinde scintillate'in kendi `SocketServer`'ı tarafından sunulan `Http`
++       `scintillate.httpServers.soundnessHttpd`'yi yönlendirir: Soundness'ın kendi sunucusu; TLS üzerinden
++       HTTP/2 de konuşur ve yalnızca geri döngü arayüzüne bağlanır.
++   entry .soundnessHttpdPublic   her arayüzde scintillate'in kendi `SocketServer`'ı tarafından sunulan `Http`
++       `scintillate.httpServers.soundnessHttpdPublic`'i yönlendirir: `soundnessHttpd` gibi, ama
++       her ağ arayüzüne bağlanır.

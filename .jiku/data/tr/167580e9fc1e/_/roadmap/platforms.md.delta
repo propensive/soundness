@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 6 0 1c04979355be49381f1bb8e3f8ecc451
++ `etc/compatibility.tsv` matrisi kaydeder ve `etc/check-compatibility.py` (`make
++ build` tarafından çalıştırılır) platform sütunlarını `build.mill` içinden yeniden üretir — her bileşenin `scalaJs`/
++ `scalaNative` bayrakları ile `sources`/`jsSources`/`nativeSources` kaynak kümelerinden — ve işlenmiş kopyadan
++ herhangi bir sapmada ya da `notes` içinde gerekçesi olmayan bir dışlamada başarısız olur. Bu nedenle matris
++ bir sözleşmedir: satırı olmadan eklenen bir modül ya da dosya güncellenmeden değiştirilen bir bayrak derlemeyi
++ başarısız kılar ve elle yazılan tek içerik, her `no` veya `core` hücresinin gerekçesidir.
+
+% 0 1 0 103e46e31a37bd190a644b6f5d3e1159
+
+@ 0 2 0 10706f14d6551a4916ff249ce6c79e6d
++ Tamamlanma koşulu: `etc/compatibility.tsv` içindeki her dışlama gerekçesi doğal bir platform
++ sınırlamasını tanımlar ve CI'deki bir gerekçe sözcük dağarcığı denetimi bu ayrımı zorunlu kılar.

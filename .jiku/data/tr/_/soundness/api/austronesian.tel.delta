@@ -1,0 +1,288 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0b8b49a2a021ff5308fb7ad72870f54a
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0777a2b74520db161c5f6349cba9564f
++ info   herhangi bir Scala değerini JDK kutularından, dizelerden ve nesne dizilerinden oluşan, sınıf yükleyiciden bağımsız bir `Pojo`'ya dönüştürür ve geri çevirir
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 141bf02df385acdb167edce4b922978f
++     _Austronesian_, yapılandırılmış bir değeri sınıfının geçemediği bir sınırdan — başka bir
++     sınıf yükleyiciye, başka bir sürece ya da aşamalı bir hesaplamaya — onu bir
++     `Pojo` olarak kodlayarak taşır: yalnızca her JVM bağlamının paylaştığı türlerden, `String`, kutulanmış
++     ilkel türler ve `Array[Object]`'ten kurulan bir ağaç. Bir product alanlarından oluşan bir diziye, bir varyant
++     etiketiyle yükünden oluşan bir çifte, bir koleksiyon öğelerinden oluşan bir diziye, bir ilkel değer ise
++     kendi kutulanmış hâline dönüşür. Alıcı taraf, beklediği türe göre çözer ve aynı
++     kodlayıcı-çözücüyü aynı tanımdan türetir, bu yüzden verilerle birlikte hiçbir şema taşınmaz.
+
+% 2 1 0 188018541f603ff71814814a19c1e096
+
+% 3 1 0 16775ca7822ece2d1b36e60ee9d0d64f
+
+% 5 1 0 1a0100dae1099ef11d5c5f7084e373ef
+
+% 6 1 0 15d8024e78fdc98d046e3d3f4c83f7ee
+
+% 0 1 0 0a9d721800c0303a1124f1a6a61fafe4
+
+% 0 1 0 19e511027bb6bcd114b5d3c96485b2e1
+
+% 0 1 0 1274fd6ab6d6f571092aa9021a5a8b01
+
+% 1 1 0 0fdd80e794b4ca2a0cc29985677f6929
+
+@ 0 1 0 1508dc7eb8394cc2130421bb041918ec
++     Dönüşüm, değerin yapısıyla birlikte, türün her seferinde bir katmanı olmak üzere büyür:
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 1 1 0 0a47f914ed53260906bd03717b3d64ff
+
+@ 0 1 0 06c421a1d9dd28ff0bc45a2dee320aec
++       label Bir ilkel değer kendi kutulanmış hâlidir
+
+% 1 1 0 095c9ddeec80fe7e0004ce16cefe8c23
+
+% 0 1 0 06bef61e13d27143083d080dcf34003d
+
+% 1 1 0 0cc745d0e45c385601c2b5c5e12144f6
+
+@ 0 1 0 0b554eff0938c97d0fed9157561912b9
++       label Bir product alanlarından oluşan bir dizidir
+
+% 1 1 0 14bebd8224a2492a1670ac01c454fcb5
+
+% 0 1 0 06abab8ecfa0276c147810ce479657ab
+
+% 1 1 0 078796ddd7f094361b54fa443008b2b5
+
+@ 0 1 0 042919cc89c1a4de053395f59e24ffd5
++       label Bir koleksiyon öğelerinden oluşan bir dizidir
+
+% 1 1 0 05895d6f448923311a6cbfc16045d829
+
+% 0 1 0 09ef87b5a43b6db4076ed5d3e8262699
+
+% 1 1 0 0ce951b38061b8d115241fce742965f9
+
+@ 0 1 0 0353167e8921610f141570c3f600638a
++       label Bir varyant etiketiyle yükünden oluşan bir çifttir
+
+% 1 1 0 12f869f9b87fd5911d6d2f63ea9b3d87
+
+% 0 1 0 03fd9757e0fb00b30a13f4333b10d00d
+
+% 0 1 0 093c7f35ae5bf57906d60a81463d334b
+
+% 0 1 0 1508fe5f66fc060200f1c3832efdfd5f
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 6 0 0a6f94ca3a7778ee0b0a36a910a4c50b
++     Kodlama `pojo`'dur ve `Encodable in Pojo` olan her tür için kullanılabilir: ilkel türler,
++     `Text` ve `String`, kodlanabilir öğelerin koleksiyonları ve — wisteria aracılığıyla türetilen —
++     parçaları kodlanabilir olan her product ya da sum. Çözme, bir `Pojo` üzerinde `as[T]`'dir ve
++     şekil uyuşmadığında `Pojo.Error` bildirir, bu yüzden bir `Tactic[Pojo.Error]` gerektirir
++     (örneğin `safely` ya da `unsafely` altında). Bir koleksiyon üzerinden özyinelemeli olan bir tür,
++     örneğin `case class Tree(value: Text, children: List[Tree])`, de türetilebilir.
+
+@ 0 3 0 11fb6c16f529f34506e9ec8fc5e190ee
++     Kütüphanenin tek bir kaynak kümesi vardır, `austronesian.core`, ve aşamalamanın uzaktan yürütmesinin
++     altındaki taşıma katmanıdır. `Pojo` ve `pojo` `soundness` şemsiyesine aktarılır;
++     her kodlayıcı-çözücü `Pojo`'nun companion'ında, örtük kapsamda bulunur, bu yüzden başka bir şey içe aktarılmaz.
+
+% 0 1 0 1adca7ac254a1e4d197463810dfe6bfd
+
+% 0 1 0 18b010adecf2d36b00c9efaaef182475
+
+% 0 1 0 1004f83506a2be8513a8e6193b2524a3
+
+@ 0 3 0 1725379a9a7ebc8512e82dd393bf5d69
++ entry .Pojo   yalnızca JDK türlerinden oluşan bir ağaç olarak bir değer: dizeler, kutulanmış ilkel türler ve nesne dizileri
++     `Pojo`, burada dışa aktarılan `austronesian.internal.Pojo` opak türüdür. `Object`'in bir alt türüdür
++     ve temel türü `Array[Object]`, `String`,
+
+% 0 1 0 0352891fd068b5481440f24f23a771af
+
+@ 0 3 0 03551364b8c2ee7f059fd37d430db4cd
++     `java.lang.Integer`, `java.lang.Long`, `java.lang.Float` ve `java.lang.Double`'ın birleşimidir; bu yüzden bir
++     `Pojo` rastgele bir nesneyle karıştırılamaz ve her sınıf yükleyici için anlamlıdır,
++     çünkü bu sınıfların hepsi JDK'dan gelir.
+
+% 2 1 0 0f9d54d275152d5b1f6cf3bd7bbe69a9
+
+% 3 1 0 02586693b75929261e6a5303a27390ee
+
+% 5 1 0 1db9f8795e532fa50a64853de3e79a8d
+
+% 0 1 0 198e3f863f2dc39113e463a46e16bca9
+
+% 0 1 0 1c59eed13d307024020a292d4dad51c7
+
+% 1 1 0 0e8bf5d7aa452d681bef27d4f83af1d3
+
+@ 0 2 0 1efaddaeb6b8770e1fe54ef7a9abbe09
++     Bir değer `pojo` genişletmesiyle bir `Pojo`'ya dönüşür ve uyuşmayan bir şekilde
++     `Pojo.Error` bildiren `as[T]` ile geri okunur. Her tür değerin kodlaması:
+
+@ 0 8 0 1c925d699d3e72980eef76b20b9934f0
++     - `Text` ve `String`, `String`'dir; `Int`, `Long`, `Float`, `Double`, `Char`,
++       `Boolean` ve `Byte` ise kutulanmış biçimleridir.
++     - Bir koleksiyon (herhangi bir `Iterable` ya da bir `List`, `Set` veya `Sequence`), öğelerinin kodlamalarından
++       oluşan bir `Array[Object]`'tir.
++     - Bir product (bir case class), alanlarının kodlamalarından bildirim sırasıyla oluşan
++       bir `Array[Object]`'tir.
++     - Bir sum (bir sealed trait ya da enum), varyantın etiketi ile varyantın kendi kodlamasından
++       oluşan iki öğeli bir dizidir: parametresiz bir enum case'i için `Array("Green", Array())`.
+
+@ 0 3 0 067dc01b19b6f01007b3cbe1d8dbd4e2
++     İki `Pojo`, `Pojo`'nun `Checkable` örneği aracılığıyla probably'nin `===`'i ile yapısal olarak
++     karşılaştırılır; bu örnek, `==`'in kimliklerini karşılaştıracağı dizileri öğe öğe
++     karşılaştırır. `Pojo(value)`, izin verilen JDK türlerinden birinin değerini doğrudan sarar.
+
+@ 0 4 0 11c6237fc5d1e16602911bb170191ce8
++ entry .pojo   bir değeri sınıf yükleyiciden bağımsız bir `Pojo` olarak kodlar
++     `Encodable in Pojo` olan her değer üzerinde bir inline genişletme: ilkel türler, `Text`,
++     `String`, kodlanabilir öğelerin koleksiyonları ve parçaları kodlanabilir olan, kodlayıcı-çözücüsü
++     türetilen her case class, enum ya da sealed trait. Kodlama başarısız olamaz.
+
+% 2 1 0 0488f251d41cad9c190cbb03dbb61c7c
+
+% 3 1 0 1b327b9b259d79fe0ce40f5657984223
+
+% 5 1 0 0f1b74118896b3681416a627100cbc20
+
+% 6 1 0 0b30a8374550b0d7074d38b49cf9b5ee
+
+% 0 1 0 09158d9ff4ad2d600fc2032c3130fff5
+
+% 0 1 0 1b0b194ad7ed583e048bdab05e61f9c7
+
+% 1 1 0 138b640fa8be4b591b87ee6175bbca5f
+
+@ 0 1 0 1f826888a0b0848b050fc873b3cc43ea
++ entry .internal   `Pojo` opak türü, kodlayıcı-çözücülerin bulunduğu companion'ı ve hatası
+
+% 1 1 0 07f40d269969e960059ee8212f77502a
+
+% 2 1 0 14400b5444cccf540f0dec9bbc9b5799
+
+@ 0 4 0 0d356b7ed72d2eff0f666c27f6caa2f4
++       Doğrudan kullanım için değildir: object, `austronesian` paketine ve `soundness` şemsiyesine
++       dışa aktarılan `Pojo`'nun opak tanımını tutar. Companion'ı tüm
++       kodlayıcı-çözücüleri tutar, bu yüzden bunlar `Pojo`'nun bulunduğu her yerde örtük kapsamdadır.
++   entry .Pojo   yalnızca JDK türlerinden oluşan bir ağaç olarak bir değer; bkz. `austronesian.Pojo`
+
+% 1 1 0 0df7ec30377845d812fcfbed36b0223c
+
+@ 0 49 0 0c740d05b3d5e95a08b4817cc9428ab5
++         `Pojo <: Object` opak türü ve onun oluşturulmasını, ilkel türler ile koleksiyonlar için
++         `Encodable` ve `Decodable` örneklerini, `as` çözme
++         genişletmesini ve `Pojo.Error`'u tutan companion. Product'lar ve sum'lar için türetilmiş örnekler ile
++         `Checkable` örneği `Pojo2`'den miras alınır.
++     entry .apply   bir dizeyi, kutulanmış bir ilkel değeri ya da bir nesne dizisini `Pojo` olarak sarar
++         `Pojo`'nun izin verdiği JDK türlerinden birinin değerini alır ve onu değiştirmeden bir
++         `Pojo` olarak döndürür. Bir dizinin öğelerini denetlemez; bunların kendileri de `Pojo` olmalıdır.
++     entry .text      `Text`'i `String`'i olarak kodlar
++     entry .string    bir `String`'i kendisi olarak kodlar
++     entry .int       bir `Int`'i `java.lang.Integer` olarak kodlar
++     entry .long      bir `Long`'u `java.lang.Long` olarak kodlar
++     entry .float     bir `Float`'u `java.lang.Float` olarak kodlar
++     entry .double    bir `Double`'ı `java.lang.Double` olarak kodlar
++     entry .char      bir `Char`'ı `java.lang.Character` olarak kodlar
++     entry .boolean   bir `Boolean`'ı `java.lang.Boolean` olarak kodlar
++     entry .byte      bir `Byte`'ı `java.lang.Byte` olarak kodlar
++     entry .list   kodlanabilir öğelerden oluşan herhangi bir `Iterable` koleksiyonunu bir nesne dizisi olarak kodlar
++         `collection`'ı standart kütüphanenin `Iterable`'ının bir alt türü olan ve öğeleri
++         `Encodable in Pojo` olan herhangi bir `collection[element]` için.
++     entry .listEncodable     kodlanabilir öğelerden oluşan bir Soundness `List`'ini nesne dizisi olarak kodlar
++     entry .setEncodable      kodlanabilir öğelerden oluşan bir Soundness `Set`'ini nesne dizisi olarak kodlar
++     entry .seriesEncodable   kodlanabilir öğelerden oluşan bir Soundness `Sequence`'ını nesne dizisi olarak kodlar
++         Soundness'ın kendi koleksiyonları opaktır ve `Iterable`'a uymaz, bu yüzden her birinin
++         `.list`'in uygulamasını paylaşan kendi örneği vardır.
++     entry .text2      `String` tutan bir `Pojo`'dan `Text` çözer
++     entry .string2    bir `Pojo`'dan `String` çözer
++     entry .int2       `java.lang.Integer` tutan bir `Pojo`'dan `Int` çözer
++     entry .long2      `java.lang.Long` tutan bir `Pojo`'dan `Long` çözer
++     entry .float2     `java.lang.Float` tutan bir `Pojo`'dan `Float` çözer
++     entry .double2    `java.lang.Double` tutan bir `Pojo`'dan `Double` çözer
++     entry .char2      `java.lang.Character` tutan bir `Pojo`'dan `Char` çözer
++     entry .boolean2   `java.lang.Boolean` tutan bir `Pojo`'dan `Boolean` çözer
++         Bu çözücü, diğer ilkel tür çözücüleri gibi denetlemeden dönüştürür, bu yüzden başka türden bir `Pojo`
++         `Pojo.Error` ile değil bir `ClassCastException` ile başarısız olur; yalnızca dizilerin şekli
++         denetlenir.
++     entry .collection   bir nesne dizisinden, öğe öğe bir `Iterable` koleksiyonu çözer
++         `Factory`'si olan herhangi bir standart `collection[element]` için; örnek çözülürken
++         bir `Tactic[Pojo.Error]` gerektirir; dizi olmayan bir `Pojo` `Pojo.Error` bildirir.
++         Öğenin çözücüsü by-name alınır, bu yüzden bir koleksiyon üzerinden özyinelemeli bir tür, örneğin
++         `case class Tree(value: Text, children: List[Tree])`, türetilebilir.
++     entry .listDecodable     bir nesne dizisinden Soundness `List`'i çözer, aksi hâlde `Pojo.Error` bildirir
++     entry .setDecodable      bir nesne dizisinden Soundness `Set`'i çözer, aksi hâlde `Pojo.Error` bildirir
++     entry .seriesDecodable   bir nesne dizisinden Soundness `Sequence`'ı çözer, aksi hâlde `Pojo.Error` bildirir
++         Çözülürken kapsamda bir `Tactic[Pojo.Error]` gerektirir ve öğenin
++         çözücüsünü `.collection` gibi by-name alır, böylece özyinelemeli bir tür türetilebilir.
++     entry .as   bir `Pojo`'yu çağıranın seçtiği bir türe çözer
++         `Pojo` üzerinde, `Decodable in Pojo` olan her tür için bir inline genişletme. Bir product ya da
++         sum çözücüsü uyuşmayan bir şekilde `Pojo.Error` bildirir, bilinmeyen bir varyant etiketi ise
++         distillate'in `Variant.Error`'unu bildirir; kapsamda bir `Tactic[Pojo.Error]` gerekir.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 1731d71fd50a08aa19421f43a32417dc
+
+% 0 1 0 1c788b8f2be2eb850fdb78d13387d9b9
+
+% 0 1 0 160554dd3e526e051ae3577c4a1522b4
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 1 0 14f76c861c5c3a5007c5ee4f911c310c
++     entry .Error   bir `Pojo` çözüldüğü türün şekline sahip olmadığında bildirilir
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 5 0 05e576a53bccfaa7127008e04b449840
++           Hata `↯/s.120.1`: _Java POJO türlerinden serileştirme geri alınamadı_. Bir product ya da
++           koleksiyon beklenirken `Pojo` bir dizi olmadığında ya da bir sum beklenirken
++           etiket ve yükten oluşan iki öğeli bir dizi olmadığında `as` tarafından bildirilir. Genellikle bir sınırın iki
++           tarafının türün tanımı üzerinde anlaşamadığı anlamına gelir.
++   entry .Pojo2   `Pojo`'nun companion'ının düşük öncelikli örnekleri: türetilmiş kodlayıcı-çözücüler ve `Checkable`
+
+% 1 1 0 06dfbb37706613b414492d5ad3c6fe6b
+
+@ 0 10 0 1466c37f3f9f7890135c303b255b94e1
++         `Pojo`'nun companion'ının genişlettiği bir trait; bu yüzden given'ları `Pojo`'nun bulunduğu her yerde,
++         companion'ın kendi given'larından daha düşük bir öncelikle örtük kapsamdadır.
++     entry #checkable   probably'nin `===`'i için iki `Pojo`'yu yapısal olarak karşılaştırır
++         Diziler, uzunlukları aynı ve öğeleri özyinelemeli olarak karşılaştırıldığında eşitse
++         eşittir; diğer her şey `==` ile karşılaştırılır.
++     entry #encodable   herhangi bir product ya da sum için wisteria aracılığıyla `Encodable in Pojo` türetir
++         Bir product alanlarının dizisi olarak, bir sum ise varyantının etiketi ile
++         kodlamasının çifti olarak kodlanır.
++     entry #decodable   herhangi bir product ya da sum için wisteria aracılığıyla `Decodable in Pojo` türetir
++         `#encodable`'ın tersi; uyuşmayan bir şekilde `Pojo.Error` bildirir.
+
+@ 0 1 0 1cf67f7da9dc511813a5ccc48b8f664e
++ entry .protointernal   `Pojo`'nun türetilmiş kodlayıcı-çözücülerinin arkasındaki wisteria türetmeleri
+
+% 1 1 0 00871abd95ff6d7f1267f1e7c4080d65
+
+% 2 1 0 117961863f3af50d0cd5a1b1c23114f5
+
+@ 0 7 0 06590ea98e02722f04c9360a56eb91e8
++       Doğrudan kullanım için değildir: `Pojo2.encodable` ve `Pojo2.decodable`'ın çağırdığı türetmeler.
++   entry .EncodableDerivation   product'lar ve sum'lar için `Encodable in Pojo` türetir
++     entry .conjunction   bir product'ı alanlarının kodlamalarından oluşan dizi olarak
++     entry .disjunction   bir sum'ı varyantının etiketi ve kodlamasından oluşan iki öğeli bir dizi olarak
++   entry .DecodableDerivation   product'lar ve sum'lar için `Decodable in Pojo` türetir
++     entry .conjunction   bir product'ı alanlarının dizisinden; başka herhangi bir şekil için `Pojo.Error` bildirir
++     entry .disjunction   bir sum'ı etiket ve yük çiftinden; başka herhangi bir şekil için `Pojo.Error` bildirir

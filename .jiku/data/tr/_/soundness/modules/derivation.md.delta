@@ -1,0 +1,773 @@
+jiku 2 language
+
+@ 0 1 0 078d39ffe598271e087f34120d0fcd54
++ ## Türetme
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Hakkında
+
+@ 0 7 0 129e13b7f0bf874a1a39c104df77e6f7
++ Bu kütüphanelerin her yerinde görülen türetilmiş kodekler, örneğin case class'lardan [JSON](json.md) kodlayıcıları,
++ alanlardan [CSV](csv.md) satırları ve yapılardan özetler, hepsi tek bir türetme motoru tarafından
++ üretilir. Bu motor, örneği alanlarınınkileri birleştiren her *çarpım* (yani bir case class) ya da
++ örneği varyanta göre dağıtım yapan her *eş çarpım* (yani bir [numaralandırma][enumeration] ya da sealed trait) için bir [tür sınıfı][typeclass] örneği
++ üretir. Bir tür sınıfı yazarı
++ iki birleştirme kuralını bir kez yazar ve kullanıcı tanımlı her tür bir örneği
++ bedavaya kazanır.
+
+@ 0 3 0 02872111f72cbbad1ae4208445651f12
++ Bir tür sınıfının kullanıcısı için [türetme][derivation] görünmezdir. Bir case class tanımlamak yeterlidir. Bir
++ tür sınıfının yazarı içinse iki metottur: biri alanların nasıl birleştiğini, diğeri
++ varyantların birbirinden nasıl ayırt edildiğini söyler.
+
+@ 0 1 0 13da955ebeb416e9156cce727676ff67
++ ### Türetme üzerine
+
+@ 0 5 0 04e22dc122332dbf04ca44842896f1f0
++ Çoğu veri türü üzerinde çoğu tür sınıfının örnekleri mekaniktir. Bir case class için bir `Show`
++ her alanı gösterir. Bir `Eq` her alanı karşılaştırır. Bir JSON kodlayıcısı her alanı kendi adı altında kodlar.
++ Bunları elle yazmak, zamanla kayan bir basmakalıp koddur. Her tür sınıfı için bir makro yazmak ise
++ çoğu kütüphanede bulunmayan bir uzmanlık gerektirir. İstenen, her somut örneğin ondan çıktığı iki genel
++ kuralın, yani çarpımların birleştiği ve eş çarpımların seçtiği kuralının ifadesidir.
+
+@ 0 3 0 0c763521cf1daacb16ffff82de3f218f
++ Buradaki motor, Magnolia'nın ardılı olarak tam da bunu, makro yazımı olarak değil sıradan kalıtım
++ olarak sağlar. [Küçük API'leri](../../philosophy/small-apis.md) mümkün kılan türetmedir:
++ bir tür sınıfı her tür için bir örneğe değil, iki kurala ihtiyaç duyar.
+
+@ 0 3 0 13ace7eeb6e5bc951b470519303cc725
++ Her şey `soundness` paketinden gelir. İkinci içe aktarma bir alanın `label`'ını getirir;
++ şemsiye modül bu adı bir tarayıcı öğesininkiyle paylaşır. Üçüncüsü bir türetmenin ürettiği alan dizilerini
++ indekslemeye izin verir, dördüncüsü de hatalar için bir [strateji][strategy] seçer:
+
+% 2 1 0 1fae809b3ff69e6310c7614153ed674f
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 0f222d90cb9ae22d0bb3b3b92f61fc75
+
+% 0 1 0 065602687d307d73103e811667609571
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 1 1 0 136db627b754cbf6014cc8648b37c4d8
+
+@ 0 2 0 1f317c8fe50bb8781174a0a35767610c
++ Bu sayfadaki örnekler kütüphanedeki derlenmiş bir test olan `wisteria_doccheck.scala` tarafından denetlenir.
++ Burada çalıştırılmazlar.
+
+@ 0 1 0 19951c500d2f74f60b5f8bd5022f72ca
++ ### Çarpımlar, toplamlar ve tür sınıfları
+
+@ 0 1 0 1c21e16922f0a2a10d580237361b33b7
++ Yükün çoğunu iki sözcük taşır: *çarpım* ve *toplam*:
+
+% 2 1 0 0ff134c08f7da7ef0ba339cd117b5234
+
+@ 0 6 0 0976b55c9694ed86176fc1e692992c39
++ column  Çeşit
++ column  Şöyle bir tür
++ column  Örneğin
++ column  Oluştuğu şey
++ row  çarpım  başka türlerden değerlerin sabit bir dizisi  bir case class, bir numaralandırma durumu, bir tuple, bir tekil nesne  *alanlar*
++ row  toplam  sabit bir ayrık türler kümesinden tek bir seçim  bir numaralandırma, bir sealed trait  *varyantlar*
+
+% 1 1 0 00e84d41ff740c4810f536f0c8de0e6c
+
+@ 0 2 0 185bae055e7355931ae0057f6cebad5a
++ Bir çarpımın alanlarının sabit türleri, kanonik bir sırası ve etiketleri vardır. Çarpımlar ve toplamlar
++ kategori kuramsal olarak birbirinin dualidir; buna karşılık olarak alanlar ve varyantlar da öyledir.
+
+% 2 1 0 0fbdce7147dce29b08a1a35236110f83
+
+% 0 1 0 00cddb461ef03cfe0b4951203772e1c8
+
+% 0 1 0 1891d01767329f8c028043f3d88b26b0
+
+% 0 1 0 0a2ee9eaac26da48036e4d94794100b1
+
+% 0 1 0 084a27c170ddc53f1de429c2bc8efca4
+
+% 0 1 0 0f1372a54aa025e11b4f976597c7f47c
+
+% 0 1 0 0a3a1ed0cc27ec640502781a811553d4
+
+% 1 1 0 14079e73180231960d6aee1d6ac3086a
+
+@ 0 3 0 1f72dd0e3ce142a311857691e9020a04
++ Burada `Temporal`, varyantları `Date` ve `DateTime` olan bir toplamdır. `Date`, `Time` ve `DateTime`
++ çarpımlardır; `day`, `month` ve `year` ise `Date`'in alanlarıdır. `Month`, on iki varyantı
++ kendileri de çarpım olan bir toplamdır: tekil nesneler, yani alanı olmayan çarpımlar.
+
+@ 0 5 0 0da86cfe5000674111ddc8c9f3afb20c
++ Tür sınıfları da ilişkili bir çizgi boyunca ayrılır. Tür parametresi soyut metodun *dönüş* türünde
++ göründüğünde tür sınıfı bir *üreticidir*. O türün yeni örneklerini yapar ve
++ kovaryant olabilir. Parametre metodun *parametrelerinde* göründüğünde tür sınıfı bir
++ *tüketicidir*. Var olan örnekler ona verilir ve kontravaryant olabilir. Hiçbir şey tükenip
++ bitmez. Sözcük yalnızca değerin hangi yöne gittiğini söyler:
+
+% 2 1 0 1d1e5b246fad8fbf154f73ad4ddb4635
+
+% 0 1 0 1947713d711de50e1d0ce906682bf8ad
+
+% 1 1 0 170786eb51f77d7e04b5abd8e2a8ce73
+
+% 0 1 0 1d8f97a86842d4ff0765129e6e98a73c
+
+% 0 1 0 11ef007aa88b074a0a2b611342f486f4
+
+% 1 1 0 1116f3a723f98fbc06a2ca9fc319c5c7
+
+@ 0 2 0 1afd5e3e9c467398097357192f2ba933
++ Bu ayrım önemlidir, çünkü ikisi farklı biçimde türetilir. Bir tüketici, kendisine verilen bir değerin
++ alanları üzerinde katlama yapar. Bir üreticinin üzerinde katlama yapacağı bir değer yoktur ve bir değer kurmak zorundadır.
+
+@ 0 1 0 07690399cba00d300da069ef15bb9393
++ ### Bir tür sınıfının örneklerini türetmek
+
+@ 0 4 0 053f67396c5588221e5fdfc4db5344d6
++ Bir tür sınıfı, `Derivation`'ı ya da yalnızca case class'ların anlamlı olduğu yerde
++ `ProductDerivation`'ı genişleterek ve çarpımlar için `conjunction`, eş çarpımlar için `disjunction`
++ gerçekleştirerek türetme kazanır. İşte Show benzeri bir tür sınıfının tamamı, onu çağırmayı
++ kolaylaştıran genişletme metoduyla birlikte:
+
+% 2 1 0 00605460fcbe600218a26ec9bf12f339
+
+% 0 1 0 05a7a9f9eba8976a07a373a02a35bb8d
+
+% 1 1 0 0cf4362be643988008597cfd2da751d9
+
+% 0 1 0 0bd2bfb3b203cee21f1ee633876c9a9c
+
+% 0 1 0 1432a907607f5822186d1f169b72997f
+
+% 0 1 0 156a6647c3ae68de0c832c1eac00ec29
+
+% 0 1 0 031c5847b77b26051df1cb5c97c0d195
+
+% 1 1 0 1c8888c8504467e001246cd45b233c99
+
+% 0 1 0 15e7cbac4fdfd12b0b84b2193320fe9c
+
+% 0 1 0 0c944b30404a0b1a1c37acd3eeed07cf
+
+% 0 1 0 1445d07492b5a8681287c34d7a3f28ca
+
+% 0 1 0 053c054ae420d55905b149bc80219921
+
+% 1 1 0 0416364f6847bc840cab01b43189b710
+
+% 1 1 0 13ac8b59f287ad0a0d3a438331b2efd5
+
+% 0 1 0 0b82098b329f29a31e26274be1a90d31
+
+% 2 1 0 14fd4019417d651f0a5382a277ac585f
+
+% 0 1 0 0b7f81916698dab901f74a5413f0e99e
+
+% 1 1 0 1ef3043076d7dd611239d676374be041
+
+@ 0 3 0 09bc2814fe93408e173077d5ddb0b075
++ `fields`, bir çarpımın alanları üzerinde katlama yapar ve her birine kendi `label`'ını, konumunu ve
++ türü için tür sınıfının `contextual` örneğini verir. `variant`, bir eş çarpımın gerçek durumuna
++ göre dağıtım yapar. Bir tür sınıfı için türetmenin bütün maliyeti budur.
+
+@ 0 2 0 1d6f72d53b08cec11a41c4a352dc7b8f
++ `fields` ve `variant`, aşağıdaki bölümlerin sırayla tanıttığı küçük bir ilkel kümesinin
++ ikisidir:
+
+% 2 1 0 09f2bf8563707d7514056cd23c3d595d
+
+@ 0 15 0 08c85d1389daa4d2014554aab22f680f
++ column  İlkel
++ column  Kullanıldığı yer
++ column  Yaptığı
++ row  `fields(value)`  `conjunction`  bir çarpımın alanları üzerinde, değerleriyle birlikte katlama yapar
++ row  `contexts[derivation]()`  `conjunction`  bir çarpımın alanları üzerinde, elde bir değer olmadan katlama yapar
++ row  `build[derivation]`  `conjunction`  her alan için bir değerden bir çarpım kurar
++ row  `construct`  `conjunction`  `pure` ve `bind` verildiğinde bir tür kurucusu içinde bir çarpım kurar
++ row  `dereference`  bir `contexts` lambdası  geçerli alanı bir çarpımdan çıkarır
++ row  `variant(value)`  `disjunction`  bir değerin varyantına göre dağıtım yapar
++ row  `delegate[derivation](label)`  `disjunction`  bir etiketin adlandırdığı varyanta dağıtım yapar
++ row  `complement(other)`  bir `variant` lambdası  başka bir değeri aynı varyanta, bir `Optional` olarak daraltır
++ row  `choice[derivation]`  `disjunction`  kod derlenirken her varyantın tekil olup olmadığını söyler
++ row  `choices[derivation]`  `disjunction`  her varyant üzerinde, elde bir değer olmadan katlama yapar
++ row  `singleton[derivation](label)`  `disjunction`  bir etiketin adlandırdığı tekil nesneyi verir
++ row  `variantLabels[derivation]`  `disjunction`  varyantların etiketlerini listeler
+
+% 1 1 0 01b3e12ab88ee0f701bfeaf2a10a1bda
+
+@ 0 4 0 01aa9a29cfbf29bb0b42d238d2b6bd0a
++ `[field] => field => …` sözdizimi bir *çok biçimli lambda*dır ve üzerinde bir an durmaya değer, çünkü
++ tanıdık olmayan tek parça odur. Çok biçimli bir metotla ilişkisi, sıradan bir lambdanın sıradan bir metotla
++ ilişkisinin tam aynısıdır. `def transform(field: Field): Text` için lambda
++ `Field => Text` iken, `def transform[field](field: field): Text` için lambda şudur:
+
+% 0 1 0 09ae401f70e24fd41c9d76ea5f752bd7
+
+@ 0 6 0 0a27705dc9cf7a0b021af1c9442f122f
++ Buna gerek vardır, çünkü her alanın türü farklıdır ve gövde bu türler hakkında, önemli olan tek
++ şey dışında hiçbir şey bilmez: `field`'ın iki geçişinin *aynı* türü adlandırdığı.
++ Bu yeterlidir, çünkü alanın yanında sağlanan `contextual` örneğinin tam olarak bu alanın türü için
++ bir `Presentation[field]` olduğu ve dolayısıyla ona uygulanabileceği anlamına gelir.
++ Bir türetmenin gövdesinin, türünü göremediği bir değerle bir şey yapmanın başka hiçbir yolu yoktur.
++ Parametriklik sayesinde bu gövdelerin neredeyse kendi kendilerini yazmasının nedeni de budur.
+
+@ 0 3 0 051e4ac83ca8a3510651448cd22fe5e7
++ `contexts`, üzerinde katlama yapılacak bir değer olmadan aynı katlamadır ve yalnızca her alanın
++ tür sınıfı örneğini verir. `typeName`, `tuple` ve `singleton`, türetilmekte olan çarpımı tanımlar;
++ böylece bir türetme bir tuple için tür adını ya da bir tekil nesne için parantezleri atlayabilir.
+
+@ 0 1 0 10a122cb0ffecd8d1a70b45c925ae828
++ ### Türetilmiş bir örneği kullanmak
+
+@ 0 2 0 064257bc5a5a80d10c3f4ddf8f15091e
++ Yukarıdaki nesne kapsamdayken her case class ya da numaralandırmanın bir `Presentation`'ı vardır. Bu örnek
++ otomatik olarak çözülür ya da bir `derives` cümleciğiyle açıkça istenir:
+
+% 2 1 0 0ef82e36d14deadc14ff67f7c1ff50d3
+
+% 3 1 0 05c90970037e27fb0fc52935d3581e2c
+
+% 4 1 0 184079d7748eee6014722571e53dba57
+
+% 0 1 0 0f1038dcf87704011ae3a2fea0beb612
+
+% 0 1 0 1bab9f09487bda041dccb37986adab09
+
+% 1 1 0 04bd0b1fc227a1e104476c4a9db8c685
+
+@ 0 2 0 0bdc701749d8ef1617c2165685491efd
++ Burada `presented`, `t"Person(name=Hamlet, age=30)"` değeridir. İç içe yapılar özyinelemeli olarak türetilir.
++ Case class'lardan oluşan bir case class başka hiçbir şeye ihtiyaç duymaz.
+
+@ 0 1 0 0cbf8985499bd96304d11ba3310dc8f2
++ ### Bir türetmenin görebildikleri
+
+@ 0 2 0 05e1736083815be505d32154d2bbbcca
++ `conjunction` içinde her alan değerinden fazlasını taşır ve türetilmekte olan tür de
++ tanımlanabilir:
+
+% 2 1 0 1123dbde5dd67b7f18fd349b830b1bc7
+
+@ 0 10 0 170e4de23917ac0609aa1e46739d7607
++ column  Değer
++ column  Bulunduğu yer
++ column  Verdiği
++ row  `label`  alanları ya da varyantları ziyaret eden herhangi bir ilkelin lambdası  alanın ya da varyantın yazıldığı şekliyle adı
++ row  `index`  alanları ya da varyantları ziyaret eden herhangi bir ilkelin lambdası  konumu
++ row  `contextual`  alanları ya da varyantları ziyaret eden herhangi bir ilkelin lambdası  türü için tür sınıfının örneği
++ row  `default`  `fields`, `contexts`, `build` ve `construct` lambdaları  alanın bildirilmiş varsayılanı ya da `Unset`
++ row  `typeName[derivation]`  bir türetme  türetilmekte olan türün adı
++ row  `tuple[derivation]`  bir türetme  o türün bir tuple olup olmadığı
++ row  `singleton[derivation]`  bir türetme  o türün tekil olup olmadığı
+
+% 1 1 0 19b0664d1adeab0b16d8c47a93b7f8e0
+
+@ 0 5 0 034e97a92f72fd9f1e35a26f75a24358
++ Dolayısıyla bir türetme, yalnızca yapı üzerinde katlama yapan bir şey değil, yapıdan söz eden bir şey de
++ üretebilir. Burada, elde bir değer olmadan, `contexts` aracılığıyla bir çarpımın alanlarının etiketlerini
++ üretir. Türetme bir çarpımın alanlarının örneklerini birleştirdiğinden,
++ her alan türünün bir örneğe ihtiyacı vardır; örnek önemsiz olduğunda bile, tıpkı hiç etiketi olmayan
++ bir `Text` ya da `Int`'in etiketleri için olduğu gibi:
+
+% 2 1 0 14090825326366a00bd12389b6641e88
+
+% 3 1 0 084059c4416cbac21dd35bba75f49664
+
+% 4 1 0 00e9312e07146e0019a32de30bf9e28e
+
+% 0 1 0 1128c1bb43fb92f6116926a230161844
+
+% 0 1 0 0c2778e19afdae7705ea53bb13ed141e
+
+% 0 1 0 0264a5b24b1b33e117bb044dfc92976c
+
+% 0 1 0 00a0c32aa7b174de0d63f43baec3b72a
+
+% 0 1 0 1fe86e8c122a8a02080643cc196b01bb
+
+% 0 1 0 0e4dc1c716e9764101b9e2f9adb76014
+
+% 0 1 0 0a133700ca1b63bf1f58014378a8dedc
+
+% 0 1 0 1d641ad51e1829090d8b406ab3c2775b
+
+% 0 1 0 1b646e1851b1a04e07e9037c4977bb6b
+
+% 0 1 0 16f3a4c806c68aff1cf518168136804e
+
+% 0 1 0 0168110163e3ff4f009c33f665016d07
+
+% 0 1 0 1b3466dfbba8dc9a011aa5ccfc235520
+
+% 1 1 0 1c8552557689031717b262ba2d4e5e65
+
+@ 0 4 0 0b123b0ba73b6430143ee33167406fa5
++ `Labels.derived[Person].labels`, `List(t"name", t"age")` değeridir; `Labels.derived[Empty].labels` ise
++ boş listedir. Boş bir çarpım, alanı olmayan bir çarpımdır ve tek alanlı bir çarpım
++ özel bir durum değildir. İkisi de aynı kuraldan türetilir; elle yazılmış örnekler genellikle
++ tam da burada yanlış gider.
+
+@ 0 2 0 09240facfea25c7d0bff713e1969e915
++ `disjunction` içinde `variant`, değeri gerçek durumuna daraltır; böylece gövde toplamda değil o durumda
++ türlenir ve durumun kendi etiketi bir ayırt edici için kullanılabilir.
+
+@ 0 1 0 0bbeee57432607f212d23a7f482be1c9
++ ### Bir değeri tüketmek yerine üretmek
+
+@ 0 4 0 0b78d71e33419b6c00d8323d306bc016
++ Bir üreticinin üzerinde katlama yapacağı bir örneği yoktur; bu yüzden `fields` yerine çarpımın
++ yeni bir örneğini kuran `build`'i kullanır. Lambdası her alan için tür sınıfı örneğini alır;
++ bu, gövdenin göremediği bir türün değerini yapabilen tek şeydir ve lambda o alanın değerini
++ döndürür. İşte virgülle ayrılmış alanlar için bir ayrıştırıcının tamamı:
+
+% 2 1 0 1b78d63700cb29ad0ab61ef656199b7c
+
+% 3 1 0 1d7edf66d4091325021bccf5b8f74570
+
+% 4 1 0 1b00514bd37d40b40b9cbd9285e6ca43
+
+% 0 1 0 0a908368cad7135a0232db50cb41375f
+
+% 0 1 0 02c3a84a2c58f8401699b5fabe751559
+
+% 0 1 0 16b176e6c4bf9f4e024194f937a20ede
+
+% 0 1 0 052a0f183375453e1190562388ca9191
+
+% 0 1 0 124c597ee9dbcf2917d60aab8c8896d4
+
+% 1 1 0 00ead7af0f3cf6e919ba3682ddc7093e
+
+% 1 1 0 1898a724b20b95e91fb78006674f8e0a
+
+% 0 1 0 13efe12eb3006853194e86f611fd98c9
+
+% 0 1 0 0aebc90b9474becb14efbe3c3f7b89e4
+
+% 0 1 0 059e4f9eb36325ef0485ed1e0cc0b975
+
+% 0 1 0 19de638f40ca6efa01218be3aa34d0ce
+
+% 1 1 0 090597856788be991e455c9b3e829c03
+
+@ 0 3 0 084f7b943600993419ea09c7493bb346
++ `Parsing.derived[Person].parse(t"Hamlet,30")`, `Person(t"Hamlet", 30)` değeridir. `Parsing` kendi başına bir
++ tür sınıfıdır, `read`'in aradığı `Readable` değildir; bu yüzden
++ `t"Hamlet,30".read[Person]` derlenmez. Örneklerine `derived` üzerinden ulaşılır.
+
+@ 0 4 0 060ece4aa4073c140b678eb1996a8c7d
++ Toplamlar için karşılığı `delegate`'tir; kurulacak varyantın etiketini alır ve
++ o varyantın örneğine dağıtım yapar. `variant`, yanıtı kendisine verilen bir değerden okuyabilir.
++ `delegate`'e hangi varyantı üreteceği söylenir, bu yüzden etiket genellikle girdiden gelir;
++ burada bir `Date:` ya da `DateTime:` önekinden. Hiçbir varyantı adlandırmayan bir etiket `Variant.Error` bildirir:
+
+% 2 1 0 04837da082bf28090b2d41a10b07fc66
+
+% 3 1 0 00ec81263d74598805a4c71fd7819d95
+
+% 4 1 0 175381fa5b009a77023721815dbc4478
+
+% 0 1 0 1430ba7b863ae10118bae5f44a91adae
+
+% 1 1 0 180197c6db0b1238017272bc966f5df8
+
+% 0 1 0 0cca3f709f8849db17555619152063f8
+
+% 0 1 0 0375c71c173bcc831a7aca760fb27b0d
+
+% 1 1 0 0197ea8e285fc7741e336a980b66fd1f
+
+% 0 1 0 1d6e03ed1cc391b1060bc9d2d7e186ae
+
+% 0 1 0 01b3d00947807eac06fe7e399146f8b8
+
+% 0 1 0 103a182768afd3690793ec87d0524373
+
+% 0 1 0 0741241eb125a36f15ddf9556ea21498
+
+% 1 1 0 0b8d6f59806d4c5007b391b148f7ece3
+
+@ 0 3 0 03f98c56f274d2340173c9afc47bfa93
++ Üretilen değer bir tür kurucusuna sarılı olduğunda, örneğin `Optional` döndüren bir ayrıştırıcıda ya da
++ `Attempt` döndüren bir kod çözücüde olduğu gibi, `construct` o kurucu için çok biçimli `pure`
++ ve `bind` işlemlerini alır ve alanları onun içinden geçirir.
+
+@ 0 1 0 0e7c45ae36d22aff1e6dab93969b8d26
++ ### İki değer üzerinde tür sınıfları
+
+@ 0 5 0 11f78fb857a1f67303a00198f9e089dc
++ Bazı tür sınıfları aynı türden iki değer alır. Bir denklik bunun bariz örneğidir. Sol değerin
++ alanları üzerinde katlama yapmak kolaydır. Sorun, sağ değerin karşılık gelen alanıdır.
++ Bunu elle yapmak, sol alanlardan, sağ alanlardan ve örneklerden paralel diziler kurmak demek olurdu;
++ bu değerler onları türleyen lambdadan ayrıldığı anda türleri
++ silinir ve onları ancak tür dönüştürmeler yeniden bir araya getirir.
+
+@ 0 6 0 056870ba7fd827e4147a708e007990e8
++ `dereference` ve `complement` bundan kaçınır. `contexts` içinde `dereference`, çarpımdan
++ geçerli alana giden ve o alanın türüyle türlenmiş bir fonksiyondur; böylece aynı alan *iki* değerden de
++ çıkarılıp tek `contextual` örneğine verilebilir. Toplamlar için `complement`, `variant` içinde
++ karşılık gelen işi yapar. Diğer değeri, aynı duruma daraltılmış olarak getirir.
++ Bir [`Optional`](optional-values.md) döndürür, çünkü iki değerin aynı
++ varyant olması gerekmez ve değilse döndürülecek anlamlı biçimde türlenmiş bir değer yoktur:
+
+% 2 1 0 1891740d8018e56d014630dddace9814
+
+% 3 1 0 1d18dd74af370f2f0aace9c53f33c1ca
+
+% 4 1 0 13ffae21194ad797001df2a7a9a8ba2c
+
+% 0 1 0 1d7d609f112ab4ec069d87a38a9a2239
+
+% 0 1 0 0b87a6e35561e8110710d6f6c5a43f19
+
+% 0 1 0 0e2fa0afe27e69f310320942a7e7c84f
+
+% 0 1 0 016d43139bfa741a18219f2adc4f5317
+
+% 0 1 0 1376b369cbd3b0d41348797e29764cdb
+
+% 0 1 0 09ec8a96b14f09c21850a828263eb794
+
+% 1 1 0 1d98724717e4421818010738edddd818
+
+% 0 1 0 0f6543aa0e7613ba0afe444df9033b31
+
+% 0 1 0 08e1a0de6ce03d8d0a81d9b01ce6edfb
+
+% 0 1 0 10e7ed485659c224067cd7946e217708
+
+% 0 1 0 13de8ad1dd6a37180cdaff5ffa6459a9
+
+% 0 1 0 1d2b07bc3514219b15749164b3a07184
+
+% 0 1 0 0e034489cce1667c13430e9d32cb27d4
+
+% 1 1 0 0fd6a658b6c7b8100964dbeb3dce7fa4
+
+% 0 1 0 1fc546e73cc33c361132750f14ccde60
+
+% 0 1 0 167ded4573a4e03f1e0c39da9f60ae72
+
+% 0 1 0 0c5c33f12a814fb71b1661a4955ec384
+
+% 0 1 0 0159bc42ad913a540af8899dd8402431
+
+% 1 1 0 070973e29b53f06903008b4f412c6dda
+
+@ 0 3 0 110bb90d8b88ab6e0cc7b0f924e2c705
++ `Equivalence.derived[Person].equal(Person(t"Hamlet", 30), Person(t"HAMLET", 30))`, `true` değeridir,
++ çünkü `Text` için örnek büyük-küçük harfi yok sayar. Farklı varyantlar eşit değil olarak karşılaştırılır. Aynı
++ varyant, ikisinin de paylaştığı örnek üzerinden karşılaştırılır.
+
+@ 0 1 0 0435ef359a541fe40f86291d15815a38
++ ### Tekil nesnelerden oluşan numaralandırmalar
+
+@ 0 4 0 05b5d63091ed01661d861680e253c2fc
++ Bütün durumları tekil olan bir numaralandırma, veri taşımayan, adlar arasında düz bir seçimdir
++ ve genel bir toplamın desteklemediği şeyleri destekler. `choice`, bunun böyle olup olmadığını [derleme zamanında][compiletime]
++ bildirir; böylece bir türetme kendini bu tür numaralandırmalarla sınırlayabilir ve
++ geri kalanını kendi iletisiyle reddedebilir:
+
+% 2 1 0 0017346e3796d9cc19ff3ca9b41ec5d8
+
+% 0 1 0 067316cc8cea139712bc03ca4ff03ac6
+
+% 0 1 0 19ee1d525fd825f201fd60426eb58323
+
+% 0 1 0 1a4e400ff13db9df18e9f67ce37d045e
+
+% 0 1 0 19a8c4fa3d8b48101fc4f3e4a950333e
+
+% 0 1 0 185dcf79e29f13dc03730982932703ce
+
+% 0 1 0 11eed12a18b9aa0f057a9cb30be0ca8f
+
+% 0 1 0 0a1e4e894b9b24a40de869610fb6729f
+
+% 1 1 0 13c9616c235fc44b0939724b96bf6d97
+
+% 0 1 0 1ac2eabfa14b4cd80ee2d37e1f827fe0
+
+% 0 1 0 1095b21144d5594d0f0bbb99c61cf1cd
+
+% 0 1 0 104ee0147cf138be1a9a28db47457ee8
+
+% 1 1 0 199bd127ba62fc6105635e7de854b8b0
+
+@ 0 3 0 043742d3e52be35e0cece53dd30cd011
++ `Naming.derived[Month].name(Month.Mar)`, `t"Month.Mar"` değeridir. `inline if` önemlidir.
++ `choice`'un kod derlenirken değerlendirilmesini zorlar; böylece `scala.compiletime.error` dalı ya
++ elenir ya da ona ulaşılır ve ona ulaşmak derlemeyi başarısız kılar.
+
+@ 0 4 0 131b3d0e317a59c319b721a957edc6b6
++ Böyle bir numaralandırma için `singleton` bir etiketi adlandırdığı değere geri çevirir,
++ `variantLabels` etiketleri listeler ve `choices`, dağıtım yapacak bir değere ihtiyaç duymadan
++ her varyant üzerinde katlama yapar. Bir örnek yerine bir *şema* üreten türetmenin
++ ihtiyaç duyduğu budur.
+
+@ 0 1 0 062e0f77a85b372f021198926dae0ef4
++ ### Varsayılan alan değerleri
+
+@ 0 5 0 1cc3bc51cd7ab8d10aac67867efff3f8
++ Bir case class alanlarına varsayılan değerler verebilir ve bir kod çözücü genellikle bunları ister. Girdide
++ bulunmayan bir alan başarısız olmamalı, yazarın yazdığı varsayılanı almalıdır.
++ `fields`, `contexts` ve `build` lambdalarının içinde bağlamsal bir `Default[Optional[field]]`
++ bulunur ve `default` çağrısı bir `Optional[field]` verir: bildirilmiş varsayılan ya da alanın varsayılanı yoksa
++ `Unset`. İşte sondaki eksik sütunları hoş gören bir ayrıştırıcı:
+
+% 2 1 0 1465f703cf8aa8da09c549b39f547f73
+
+% 3 1 0 12b3240be882ff20182b1b06ac50d277
+
+% 1 1 0 11fbab526cc88d1908b66312e2428bc1
+
+@ 0 1 0 0d589d77ccf3fcc90dc3983d982d3558
++   label Her sütun bulunmalıdır
+
+% 1 1 0 1bc16c3c28c9c1cc1ddd0084e8d0f9c8
+
+% 0 1 0 0eb23f017f3667730d0ae6db60a28948
+
+% 1 1 0 039120970543f2cd0fc88a2552995cc8
+
+% 2 1 0 1627edef7985fc010f2914046a4a4ea0
+
+% 4 1 0 0f350bc64db2fbf5117f8b21c12e3c97
+
+% 5 1 0 08c0ea4b7c013a8411c8886e026725b7
+
+% 6 1 0 157860b7844ca0840a4255edc6872fba
+
+% 7 1 0 1e33f7ad12cd527a1b91bb699732582b
+
+% 0 1 0 1cc4f93273b759961610bef56f39dc95
+
+% 1 1 0 1f1fb43e54e0ba7f012801bd7cf99ca9
+
+@ 0 1 0 0b353a7f269d6fae15695d4b2731dc3e
++   label Eksik bir sütun alanın varsayılanını alır
+
+% 1 1 0 05678e5a5a6211a313b76a6591654c48
+
+% 0 1 0 1ce773d30838b8e411527c6cb31ea08e
+
+% 1 1 0 11e0e50aca6c3b001f96c65979cd2432
+
+% 2 1 0 00ca732ffb1c9f281287a84e0adf2cf1
+
+% 4 1 0 1c65a588078c3ebc0fcba6e38a6c5b7a
+
+% 5 1 0 1fe16c5c027e46bd0a30453a65832f5b
+
+% 6 1 0 12c8980cab55bd9c02a74ec56acf07d4
+
+% 7 1 0 1e304b9b2a13e4401627f076bf52cea9
+
+% 0 1 0 000063c7414ce2ba0cf79a677d87b774
+
+% 0 1 0 1511963bf68eb96905febe9cd157ca5f
+
+% 0 1 0 0f8180e7e2a3367d1650ff2e372b7ce0
+
+% 0 1 0 09218bac97ece4f0059f433571942c76
+
+% 0 1 0 1294acccdf035114113d954a59a4bf98
+
+% 1 1 0 0df9b80d699822271a77c903299355f6
+
+% 1 1 0 136d267ff733a60e0f6246170d49df5f
+
+@ 0 1 0 1c9fffa602f48ffa0eb9d5d6dbe810b3
++ `LenientParsing.derived[Settings].parse(t"primary")`, `Settings(t"primary", 3)` değeridir.
+
+@ 0 1 0 182e98668116a9490f563bd794b5b67f
++ ### Kodeklerin ötesinde türetme
+
+@ 0 3 0 01b134780964f7741904f0aa88cd5179
++ Motorda kodlamaya özgü hiçbir şey yoktur. Örnekleri yapısal olarak birleşen her tür sınıfı
++ aynı şekilde türetilir; bir çarpımın iki değerini alan alan birleştiren aritmetik
++ tür sınıfları da buna dahildir:
+
+% 2 1 0 0d3511bdb1c5aea41509d7cafe956194
+
+% 0 1 0 077c50034f1d0a3409e40e87dc9b5bda
+
+% 0 1 0 1b8d3012606ff7951fab82ee87a98c1f
+
+% 0 1 0 048d1df099ce34b71fe81d2e378f9b7a
+
+% 1 1 0 0d17dad0236d4bf105767689620ff59d
+
+@ 0 3 0 10f67e29b15e633512081cd7e6439318
++ Burada `sum`, `Pair(t"Rosencrantz", 25)` değeridir. `Pair` üzerinde toplama her alan üzerinde toplamadır; bu yüzden
++ `Text` birleştirilirken `Int` toplanır ve `Pair` için hiç örnek yazılmaz.
++ `Subtractable`, `Multiplicable` ve kardeşleri aynı kuralı izler.
+
+@ 0 1 0 1e8f7bd676b06afc043047efad45f3f1
++ ### Türetme başarısız olduğunda
+
+@ 0 5 0 0872badad6651b671664ac3e20ad241a
++ Bir tür sınıfı çarpımlar için anlamlı biçimde türetilebilir ama eş çarpımlar için türetilemeyebilir ya da tersi.
++ `Derivation` yerine `ProductDerivation`'ı genişletmek bunu söyler ve onu bir toplam türüne uygulamak,
++ [çalışma zamanında][runtime] bir sürpriz değil, uyumsuzluğu adlandıran bir derleme hatası olur. Hiç `Mirror`'ı
++ olmayan bir tür, örneğin sıradan bir trait ya da case class olmayan bir sınıf, aynı şekilde türetme
++ noktasında başarısız olur; ileti orada neyin eksik olduğunu söyleyebilir.
+
+@ 0 1 0 1126a41ad3edb2a60d339386c12d5209
++ Üç başarısızlık adlandırılmaya değecek kadar yaygındır:
+
+% 2 1 0 010c74de0f039c1f02a18a3f1ae2fcc2
+
+% 0 1 0 1915b483a6e027a3027a5bc40a3b36f7
+
+@ 0 5 0 03d049198c63259609e5b555b9926e7d
++ column  Olağan neden
++ column  Düzeltme
++ row  "given instance derived in trait Derivation does not match type…" ile biten uzun bir ileti  çok biçimli bir lambdanın tür değişkeninin üst sınırı yoktur  `[variant]` değil, `[variant <: derivation]` yazın
++ row  `Product`'a karşı bir tür uyumsuzluğu  `conjunction`'ın tür parametresinin sınırı eksiktir  `<: Product` ekleyin
++ row  alanları sorunsuz görünen bir tür için örnek bulunamadı  *o* alanlardan birinin örneği eksiktir  `derived`'a açık bir çağrı derleyin; hangisi olduğunu söyler
+
+% 1 1 0 15dcd635dd10d80d100e3e25f1ae4710
+
+@ 0 3 0 05abf72563ce9523178758ae37827467
++ Özyinelemeli bir tür özel bir durumdur. Yerinde türetilemez, çünkü türetme yolun bir kısmında
++ kendisini celbetmek zorunda kalır. Örneği türün companion nesnesinde, bir `derives` cümleciğiyle
++ tanımlamak döngüyü kırar:
+
+% 2 1 0 10cf936a504727da0575f827cc779f37
+
+% 3 1 0 191704584123f9c50251b8718fd9ebe7
+
+% 4 1 0 1d33fee99afa12fd003742b448cfdb3d
+
+% 0 1 0 0d4c8f2d5bae9f3b18d95ad3918894d7
+
+% 0 1 0 1b24d5f92ed99f3d15a5baad3db29001
+
+% 0 1 0 16883fcd32e349bc1b3856c7f77af7aa
+
+% 0 1 0 0c2e211188e873200c10bf3453e55937
+
+% 1 1 0 1f0dfda2ec88d6c514a1ae8dd3becb82
+
+@ 0 1 0 1b492aa0f8c9a8f30a66626144dcd146
++ Burada `tree`, `t"Branch(left=Leaf, value=1, right=Leaf)"` değeridir.
+
+@ 0 1 0 165acc2c54a12b4f166e4f76a6753af9
++ ### Aday örnekler arasında seçim yapmak
+
+@ 0 4 0 1df2a4f2aeafa55010cb61590857bd91
++ Türetilmiş bir örnek, `Derivation`'dan devralınan bir `given`'dan gelir; bu yüzden companion nesnesinin
++ gövdesinde yazılmış herhangi bir `given`'dan daha düşük önceliktedir. Genellikle istenen budur,
++ ara sıra değildir. Türetilmiş bir örnek ile elle yazılmış bir örnek gerçekten belirsiz olduğunda,
++ öncelikleri ayarlamak bir belirsizliği başka bir yerde yenisini yaratarak çözme eğilimindedir.
+
+@ 0 3 0 1e37ffa77a2288c216a974e041b35d31
++ Güvenilir düzeltme, seçimi sıralamak değil açık hâle getirmektir. Rekabet eden `given`'ları
++ sıradan metotlara çevirin ve aralarından sırayla seçim yapan tek bir `derived` yazın;
++ bunu `scala.compiletime.summonFrom` ile yapın:
+
+% 2 1 0 01084b1a8c0897f61a7600d8a263782e
+
+% 0 1 0 181376be612138a01f68592fb8f79467
+
+% 0 1 0 05af1413c44d3e8a141f88a5eb2ba004
+
+% 0 1 0 10aa1605b58286d61d9a789edeec0543
+
+% 0 1 0 14b14ce0c8b4166b0051c00c74d39fc2
+
+% 0 1 0 0ef66dc579f4b42e190393ff8b590ac4
+
+% 0 1 0 1472af835932af910c1059170161e812
+
+% 0 1 0 0c60621a95f85f651b39a612fce34c3f
+
+% 0 1 0 1c9fa785f04ec1531d496bfa89872e2a
+
+% 2 1 0 1ba10a1ac64969a4149e532aa4cb7d6e
+
+% 0 1 0 043dcaf2edd921321bd3a4513a610115
+
+% 1 1 0 1b21208ee433b41a0925095da7a1912f
+
+% 2 1 0 1525a46c87e9e0571e7d21b8e7c42b7a
+
+% 3 1 0 1078baf283ba951004ee4fb58e66e04b
+
+% 4 1 0 198b208e6f86732f10342477ea0cf641
+
+% 0 1 0 05dfb73c142fecf6123fe55fe1083e01
+
+% 0 1 0 1afcf955a509b7be127acb2b3f7ad772
+
+% 1 1 0 002b572e320090940d1e57b1e461f964
+
+@ 0 7 0 0d608623556292e808a0bd6bdac974bb
++ Birincisi, `Person`'ın türettiği `Presentation` üzerinden geçer. İkincisi,
++ `Double`'ın sahip olduğu `Showable` üzerinden geçer. Düz okunuşuyla: varsa bir `Presentation` kullan; yoksa
++ sağ taraf için kapsama getirilmiş bir `Showable`; o da yoksa geri dön. Kaynaktaki
++ sıra önceliğin *kendisidir*; bu yüzden üzerine akıl yürütmek, örtük kapsamlardan oluşan bir kafesten
++ daha kolaydır. Tür parametresinin burada büyük harfle yazılmasının bir nedeni vardır. Bir `summonFrom` örüntüsünde
++ küçük harfli bir tür adı, given'ın kendi parametresi olarak değil, yeni bir örüntü değişkeni olarak
++ okunurdu.
+
+@ 0 4 0 052345f62648f6dd05c651fa4ea565ac
++ Aynı teknik, türetmeyi dışa açmadan sağlar. `conjunction` ve `disjunction`'ı companion nesnesi yerine
++ sıradan bir nesnede tanımlayın ve yukarıda `ParsingSums` ile `LenientParsing`'in yaptığı gibi, bir örnek
++ istenen her yerde onun üzerinde `derived`'ı açıkça çağırın. Böylece istenmedikçe hiçbir şey
++ örtük aramaya ulaşmaz.
+
+@ 0 1 0 11b930712c05d9c6150f4f708985be1f
++ ### Alan başına örnekler
+
+@ 0 3 0 0f199a512736ac2e0852cf8c5f4a7573
++ Ara sıra bir türün bir alanı varsayılandan farklı bir örneğe ihtiyaç duyar: bir sütun için özel bir kodek
++ ya da bir yol için bir geçersiz kılma. `specifically`, yolları adlandırarak böyle bir geçersiz kılma eşlemi
++ kurar; yollar türün gerçek yapısına karşı denetlenir:
+
+% 2 1 0 0173f6aa1886f22213ea5be35cd90c24
+
+% 3 1 0 18a731c680bfb1c2016e76fd3a9ff92c
+
+% 4 1 0 097921e949ef1ab60fb1e90b07811f18
+
+% 0 1 0 13c5dbe80c7a43400a12fa801e4bb4cb
+
+% 0 1 0 17d909b654b1e5ea18f5278ba0d8c9ae
+
+% 0 1 0 0fabceb583b79ec91ae5642b20237d8e
+
+% 0 1 0 14e134f289e218050506a5ca40ad1525
+
+% 0 1 0 1f3277de94e53b0e01ca0d29cbd7b77a
+
+% 0 1 0 026901931200bf591262a034768d6b95
+
+% 0 1 0 00d466240c5589fd07f18248d224d225
+
+% 1 1 0 08bea616c737ab860256118039828499
+
+@ 0 4 0 0f8394ca0756d32c02e4138986686140
++ Burada `encoded`, `{"hero":{"name":"Othello","age":40},"villain":{"name":"IAGO","age":28}}` değeridir.
++ Yanlış yazılmış bir yol ya da alanı için yanlış türde bir örnek bir derleme hatasıdır. Geçersiz kılmaları
++ destekleyen bir türetme, [JSON](json.md) ve [kataloglar](catalogs.md) gibi,
++ ziyaret ettiği her alanda eşleme başvurur.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### İlgili konular
+
+@ 0 11 0 036af1802448937c1f186d4693cb9bf0
++ - [JSON](json.md), [CSV](csv.md), [XML](xml.md) ve diğer biçimler kodeklerini bu şekilde
++   türetir.
++ - [Ek açıklamalar](annotations.md), bir türetmenin bir alanı yeniden adlandırmak için okuduğu `@name`
++   ek açıklamasını açıklar.
++ - [Kataloglar](catalogs.md) ve [optikler](optics.md), `Specific`'i ve onun anahtarı olan alan
++   yollarını açıklar.
++ - [Metaprogramlama](metaprogramming.md), motorun altındaki derleme zamanı araçlarını açıklar.
++ - [Genel veri](generic-data.md), her biçimdeki yapılar üzerinde türetilmiş bir kodeği açıklar.
++ - [Küçük API'ler](../../philosophy/small-apis.md), iki kuralın neden her tür için bir örnekten
++   daha iyi olduğunu açıklar.
++ - [Görüntüleme](display.md) ve [sayılar](numbers.md) örneklerini case class'lar için türetir; [hatalar](errors.md) ise bir türetme başarısız olduğundaki tanıyı açıklar.

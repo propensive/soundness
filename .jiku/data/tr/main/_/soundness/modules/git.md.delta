@@ -1,0 +1,24 @@
+jiku 2 language
+
+% 0 1 0 134c8e6b7ea1cc491094a86b877f8dc6
+
+@ 0 5 0 0a5cef6d2ccaf4cc07de6687d5a01a88
++ column  Çalışma biçimi
++ column  Uzak depolara ulaşma
++ column  Tercih edildiği durum
++ row  `gitBackends.commandlineGit`  `git` komutunu çalıştırarak  `git` gibi  git'in kendi davranışının tamamı: kancalar, filtreler, kimlik bilgisi yardımcıları, alt modüller
++ row  `gitBackends.soundnessGit`  git'in biçimlerini doğrudan okuyup yazarak  bir taşıma aracılığıyla: `SmartHttp`, `SshCommand`  `git` bağımlılığı olmaması
+
+@ 0 8 0 11a4a3e1cff18b870dcb7fc794afb25e
++ `gitBackends.soundnessGit` yerel arka uçtur. Gevşek ve paketlenmiş nesneler, ref'ler, dizin,
++ yapılandırma, notlar, bağlı çalışma ağaçları, birleştirme, yeniden temellendirme ve stash, hepsi Git'in kendi
++ biçimlerinde doğrudan okunur ve yazılır. Bu nedenle bir depo her zaman `git`'in kendisinin
++ anladığı bir depodur ve bir tarafın bir çakışmada durdurduğu bir işlemi diğer taraf sürdürebilir.
++ Aynı dosya sistemindeki bir depoya yol ile ulaşır. Uzak bir depo bir taşıma gerektirir; bunu
++ `http` ve `ssh` bileşenleri `gitTransports` içinde given olarak sağlar. Arka uç, yanında içe aktarılan
++ taşımalar hangileriyse onları alır ve Git'in aktarım protokolünü bunlar üzerinden konuşur: burada, kapsamdaki
++ `Http.Backend` hangisiyse onun üzerinden ve başlatılan bir `ssh` üzerinden.
+
+% 0 1 0 0cd9132ba64d3d380592875927fec596
+
+% 0 1 0 1f476a035d62a352130e150fb51ebe16

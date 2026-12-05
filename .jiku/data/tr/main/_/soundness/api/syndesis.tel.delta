@@ -1,0 +1,45 @@
+jiku 2 language
+
+@ 0 7 0 179c73aa4c75ee580953a5360c572b82
++         `advertise`, `browse` ve `resolve` işlemlerinin arkasındaki dikiş yeri: her ödünç bir başlatma çağırır ve bir
++         `finally` içinde karşılık gelen durdurmayı. Her başlatma, arka ucun arka plan görevlerini altında çalıştırdığı `Monitor^` değerini
++         (böylece monitörün iptali onları sonlandırır), bir `Probate.Shared`, bir
++         `Tactic[Discovery.Error]` ve ödüncün `Activity` kayıtlarının gittiği `Loggable` değerini alır. Bir arka uç
++         kendine ait hiçbir yetenek tutmaz; ödünçlerin iç içe geçebilmesini — bir duyurunun içinde bir tarama — sağlayan budur.
++         Sağlanan gerçekleme `Mdns.Responder`'dır; given olan
++         `discoveryBackends.mdnsSockets`, kapsamdaki `Socket.Backend` üzerinde bir tane oluşturur.
+
+@ 0 5 0 00ac9d045603938e06d755f343a294f7
++       `Discovery.Service` üzerinde bir genişletme. Örnek için yoklama yapılır, örnek sahiplenilir —
++       ad başka bir ana bilgisayarda ise ya da bu yanıtlayıcı onu zaten duyuruyorsa `Elsinore (2)` olarak yeniden adlandırılır —
++       ve duyurulur; blok boyunca duyurulmuş kalır ve blok normal biçimde ya da bir istisnayla
++       sona erdiğinde ya da `Monitor` iptal edildiğinde bir veda gönderilir. Blok
++       bir `Discovery.Advertisement` alır; gerçekte sahiplenilen ad bundan okunur.
+
+@ 0 8 0 170c32c8b6629c5b057916e86f86611f
++       entry #join   bir ana bilgisayar adı ve adreslerle, `Transport & Transport.Inlet` olarak bir üye ekler
++     entry #host   bu ana bilgisayarın, adres kayıtlarının yayımladığı biçimiyle adı
++     entry #addresses   bu ana bilgisayarın A ve AAAA kayıtlarının taşıdığı adresleri
++     entry #send   gruba çok noktaya yayınla bir ileti gönderir; `Socket.Error` bildirir
++     entry #reply   bir adres ve porta tek noktaya bir yanıt gönderir; `Socket.Error` bildirir
++     entry #inlets   alım yapılacak girişler, katılınan her soket için bir tane
++     entry #close   taşımayı kapatır ve bekleyen her alımın başarısız olmasına yol açar
++   entry .Cache   bağlantıda duyulan kayıtlar; ada, türe ve veriye göre, TTL değerlerine uyularak
+
+@ 0 6 0 07b84c8cf0feb98318a3f32333ea557d
++         `Mdns.Responder(open)` bir `Mdns.Transport` açan bir fonksiyon alır; taşıma
++         ilk ödünçte açılır ve sonuncusu bittiğinde kapatılır; alım döngüleri ve
++         önbellek süpürücüsü, ödüncün sağladığı `Monitor` altında görevler olarak çalışır; böylece o
++         monitörün iptali onları da sonlandırır. Bir `Discovery.Backend` olduğundan `advertise`,
++         `browse` ve `resolve` onu çağırır; `discoveryBackends.mdnsSockets` soketler üzerinde bir tanedir,
++         bir `Mdns.Transport.Bus` üzerindeki bir tanesi ise bir programın nasıl test edildiğidir.
+
+@ 0 8 0 10271a009ad444f81163e15acd3ca9a4
++         RFC 6762'den şunları yapar: 250 ms arayla üç kez yoklama, çakışmada yeniden adlandırma ve
++         eşzamanlı yoklamalar arasında eşitlik bozma; bir saniye arayla iki kez duyurma; kurulmuş
++         bir adı savunma ve daha sonraki bir yanıt onunla çakıştığında yeniden yoklama (yoklama yanıtlanırsa yeniden adlandırarak);
++         sorguları yanıtlama — bilinen yanıt bastırma, paylaşılan kayıtlar için
++         rastgele 20–120 ms gecikme, aynı anda vadesi gelen yanıtların tek bir iletide toplanması
++         ve 5353 portunda olmayan bir sorgulayıcı için eski tip tek noktaya yanıtlar ile; vedalar;
++         üstel yeniden sorgulamalı, TTL'ye uyan tarama; ve çözümleme. Kendi yankılarını
++         ileti kimliğinden tanır.

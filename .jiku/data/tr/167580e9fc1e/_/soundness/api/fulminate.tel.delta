@@ -1,0 +1,55 @@
+jiku 2 language
+
+@ 0 6 0 180f15359b93ca3d06aed49479fd5a4b
++     Bir hata türünün bir bolt kodu vardır — `Error(25, 1, 0)`, yirmi beşinci modülün ilk hatası,
++     `↯/s.25.1`'dir — bu kod sürümler boyunca sabittir, asla yeniden kullanılmaz ve
++     `doc/work/errors/25.1.md` adresinde belgelenir; hatanın ayrı nedenleri, şunu genişleten bir `Reason` enum'unun case'leridir:
++     `Clarification`; her biri hata içinde numaralandırılır (`↯/s.25.1.1`) ve her biri
++     kendi `Communicable`'ı aracılığıyla işlenir. Adım adım büyütülmüş eksiksiz bir hata (900, hatanın
++     bulunduğu modülün numarası yerine geçer):
+
+@ 0 11 0 00754b8c838935451e83a02692b7a2af
++       Bir hata, bolt kodunu oluşturan üç numarayla tanımlanır. `module`, `bolt` kayıt
++       defterinin `s.tel` dosyasında kaydedildiği biçimiyle hatanın bulunduğu kütüphanenin numarasıdır;
++       `number`, hatanın o kütüphane içindeki kendi numarasıdır; hata türü yazıldığında boştaki
++       bir sonraki numaradır ve asla yeniden kullanılmaz (emekliye ayrılan bir numara, işaretlenmiş olarak kayıtta kalır);
++       `variant` ise hatanın nedeninin numarasıdır — `Reason` case'inin `number`'ı; bu enum
++       `Clarification`'ı genişletir — ya da hatanın nedeni yoksa 0'dır. Hata,
++       nedeni ve olağan çareleriyle birlikte `doc/work/errors/<module>.<number>.md` adresinde belgelenir;
++       böylece bir kullanıcının raporundaki `↯/s.25.1` tahmin edilmek yerine aranıp bulunabilir. `Error(message)`
++       olarak yazılan bir hatanın `module = 0`'ı vardır: kodu yoktur ve `getMessage` bunun yerine
++       bileşenini önek olarak ekler. Kod, `[↯/s.25.1.2]` önekinde görünür: `#labelled`'ın,
++       `getMessage`'ın ve derleme zamanı `halt`'ının önekinde.
+
+@ 0 4 0 09841ddff78e3e0f1470142376faa577
++       İletinin kurum üslubu `doc/work/standards/messages.md`'dir: küçük harf, sonda nokta
++       yok, geniş zaman, kusurlu belirli kaynak tipli bir değer olarak interpolasyona sokulur
++       ve yüklemin tamamı asla *invalid* ya da *bad* olmaz. Hatalar üzerinde eşleme yapılması amaçlanır:
++       bir işleyici case class'ı ve onun `Reason`'ını ayrıştırır, asla metnini değil.
+
+@ 0 1 0 1b00085c23cb817210b7e86018390e25
++     Bir iletinin ne söylediğine ilişkin kurum üslubu `doc/work/standards/messages.md`'dir.
+
+@ 0 8 0 0a1b5cee94d0e9b919081a6989fc0ce7
++ entry .Clarification   bir `Reason` enum'unun genişlettiği trait: bir hatanın her ayrı nedeni için bir numara
++     `trait Clarification { def number: Int }`. Bir hatanın ayrı nedenleri,
++     `Clarification`'ı genişleten bir `Reason` enum'unun case'leridir; her birinin hata içinde benzersiz bir numarası vardır, böylece
++     `Error(25, 1, reason.number)`, `↯/s.25.1.1`, `↯/s.25.1.2`… olarak işlenir ve her birinin
++     `doc/work/errors` içindeki hata sayfasında bir alt bölümü vardır. Bir `Reason`, tanının gerektirdiği yerde
++     kendi verisini taşır (`Ipv4ByteOutOfRange(byte: Int)`) ve her case'i ifade eden kendi
++     `Communicable` örneğini verir; hatanın iletisi bunu interpolasyona sokar. Bir
++     `Clarification` verilen `halt` ya da `warn`, onun numarasını tanılamanın önekine koyar.
+
+@ 0 12 0 1dbf1624ea54f120159469e4d76409eb
++ entry .halt   bir makrodan derleme hatası bildirir ve genişletmeyi durdurur
++     `Quotes` kapsamdayken makro gerçekleştirimleri için. `halt(message)`,
++     `Message`'ın metnini (derleyicinin `-color` ayarı açıkken `Message#colorText` aracılığıyla renkli olarak)
++     `report.errorAndAbort` ile bildirir; `halt(message, position)` bir konum
++     ekler. Numaralı aşırı yüklemeler tanılamanın önüne hatanın kodunu
++     `[↯/s.25.1] ` olarak ekler — `halt(module, number, message)`, `halt(module, number, message,
++     position)` — ya da nedeninin numarasıyla `[↯/s.25.1.2] ` olarak: `halt(module, number,
++     reason, message)` ve `halt(module, number, reason, message, position)`; burada `reason`
++     bir `Clarification`'dır. Numaralı biçimlerin konum parametresi
++     `Matchable`'dır ve `quotes.reflect.Position` olmayan bir değer (ya da `null`)
++     konumsuz bildirir. Makroların bildirdiği her kodun, bir çalışma zamanı hatasınınki gibi `doc/work/errors` içinde
++     bir sayfası vardır.

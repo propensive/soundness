@@ -1,0 +1,55 @@
+jiku 2 language
+
+@ 0 8 0 176fa41a55701d131b561e4999826db4
++   entry .militaryTimeFormat   `1430`: yirmi dört saat, iki rakam, ayırıcı yok
++   entry .civilianTimeFormat   `02:30 PM`: on iki saat, iki rakam, iki nokta üst üste ve büyük harfli öğle öncesi/sonrası işareti
++   entry .associatedPressTimeFormat   `2:30 p.m.`: on iki saat, doldurma yok, iki nokta üst üste ve noktalı öğle öncesi/sonrası işareti
++   entry .frenchTimeFormat   `14h30`: arada bir `h` ile yirmi dört saat
++   entry .iso8601TimeFormat   `14:30:59`: yirmi dört saat, iki nokta üst üste ve saniyeler
++   entry .iso8601MillisecondsTimeFormat   `14:30:59.250`: yirmi dört saat, iki nokta üst üste, saniyeler ve milisaniyeler
++   entry .ledgerTimeFormat   `14.30`: arada bir nokta ile yirmi dört saat
++   entry .railwayTimeFormat   `14:30`: arada iki nokta üst üste ile yirmi dört saat
+
+@ 0 1 0 06f1e1ec1a8315261790ec3871bc09d1
++   entry .millisecondsSpecificity   milisaniyeye kadar; saniyelerin yazıldığı yerde
+
+@ 0 8 0 1aa28fb067d779510d17f6cac7024116
++   entry .showable   kapsamdaki `Format`, `Numerics`, `Separation` ve `Specificity`'den bir clockface görüntüler
++       `Format` `halfDay` olduğunda saat 1 ile 12 arasına indirgenir,
++       `Numerics.FixedWidth` altında iki rakama doldurulur, ardından `Separation`'ın ayırıcısı ve iki rakamlı
++       dakikalar gelir; sonra — `Format` `seconds` dediğinde — ikinci ayırıcı ve iki rakamlı
++       saniyeler, en sonunda da öğle öncesi/sonrası için `Format`'ın son eki (` PM` ya da hiçbir şey).
++       `Specificity.Milliseconds` altında, yazılan saniyeleri bir nokta ve üç basamaklı
++       milisaniye izler.
++   entry .Format   saatin on iki saatlik olup olmadığı, saniyeleri gösterip göstermediği ve zamandan sonra ne geldiği
+
+@ 0 13 0 1f595ec0312383ff086af90d951d9df8
++         Bir `Format`, `#halfDay` (on iki saat, 1 ile 12 arası, ya da yirmi dört, 0 ile 23 arası),
++         `#seconds` (gösterilip gösterilmedikleri) ve `#postfix(meridiem)` (zamandan sonra ne geldiği:
++         on iki saatlik bir saat için bir boşluk ve öğle öncesi/sonrası işareti, yirmi dört saatlik için hiçbir şey) sorularını yanıtlar.
++         `hourFormats` paketi dört standart biçimi içerir.
++     entry #halfDay   saatlerin 0 ile 23 yerine öğle öncesi/sonrası işaretiyle 1 ile 12 arasında olup olmadığı
++     entry #seconds   saniyelerin gösterilip gösterilmediği
++     entry #postfix   öğle öncesi/sonrası işareti verildiğinde zamandan sonra gelen metin: ` PM` ya da hiçbir şey
++   entry .Numerics   saatin iki rakama doldurulup doldurulmadığı: `FixedWidth` ya da `VariableWidth`
++       `timeNumerics.fixedWidthTimeNumerics` `02:30`, `variableWidthTimeNumerics` ise
++       `2:30` verir; dakikalar ve saniyeler her zaman iki rakamdır.
++   entry .Specificity   bir zamanın dakikaya, saniyeye mi yoksa milisaniyeye kadar mı verildiği
++       `Clockface.showable`'ın gerektirdiği dört given'dan biri; `timeSpecificities`'ten gelir.
++   entry .Separation   saatler ile dakikalar ve dakikalar ile saniyeler arasındaki metin
+
+@ 0 14 0 0420fec1e61595d1120875cc1c8f1537
++   entry .apply   `Timezone(name)`: adıyla bir bölge ya da yoksa `Timezone.Error`
++       Bir `Tactic[Timezone.Error]` gerektirir; `name.as[Timezone]` ile aynıdır.
++   entry .system   platformun ayarlı olduğu bölge
++       Bir program platformun bölgesini değiştirebileceğinden her çağrıldığında okunur. Adı
++       platformun kendi adıdır, örneğin `Europe/London`.
++   entry .unsafeFrom   bir adı denetlemeden sarar; `tz"…"` ve `ts"…"` makroları için
++       `Unsafe` yeteneğini alır. Makrolar adı açılım sırasında zaten doğrulamıştır;
++       bu yüzden üretilen kod hiçbir şeyi yeniden denetlemez; sıradan kod `.apply`'ı kullanır.
++   entry .decodable   `text.as[Timezone]`; bilinmeyen bir ad için `Timezone.Error` bildirir
++       Adı `ZoneId.of` ile denetler; bir `Tactic[Timezone.Error]` gerektirir.
++   entry .interpolable   kod derlenirken bölge veritabanına karşı denetlenen `tz"Europe/London"` değişmezi
++       `StringContext` üzerindeki `tz` genişletmesiyle ulaşılır; ad yer değiştirme içermeyen bir değişmez
++       olmalıdır ve bilinmeyen bir ad bir derleme hatasıdır.
++   entry .Error   veritabanında bir bölge olmayan bir ad için bildirilir

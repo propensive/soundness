@@ -1,0 +1,57 @@
+jiku 2 language
+
+@ 0 7 0 0679431a120a39331ecf6274ce202c38
++     Bir **çarpım**, bir case class, bir demet, bir numaralandırma durumu ya da bir tekildir (bir case object
++     ya da parametresiz bir numaralandırma durumu; bu, alanı olmayan bir çarpımdır); değerleri
++     sabit türlere, kanonik bir sıraya ve etiketlere sahip **alanlardır**. Bir **toplam**, bir numaralandırma
++     ya da bir sealed trait'tir; seçenekleri **varyantlardır**. Motor her birini, burada `Reflection`,
++     `ProductReflection` ve `SumReflection` olarak takma adlandırılan `scala.deriving.Mirror`
++     aracılığıyla tanır; bu yüzden aynası olmayan bir tür (düz bir trait, case class olmayan bir
++     sınıf) türetme noktasında başarısız olur.
+
+@ 0 30 0 146f6bcf7e0484880d4113c0e1a86816
++         Kural `inline` olduğundan, içindeki kapılı bir koleksiyon işlemi (`.all`,
++         `.to[List]`, bir `List` değerini bir sıra sayısıyla indekslemek) türetmenin açıldığı
++         yerde, orada içe aktarılan her şeye karşı çözülür. Böyle bir işlem açılımda çözülemiyor ama
++         aynı satır düz bir `def` içinde derleniyorsa, onu kuralın çağırdığı sıradan bir
++         yardımcı metoda taşıyın.
++     entry #conjunction   çarpım kuralı: alanların örneklerinden bir çarpım için bir örnek
++         Soyuttur, türeten nesne tarafından gerçeklenir. `conjunction[derivation <: Product:
++         ProductReflection]: typeclass[derivation]^` türetilmiş bir çizgedeki her çarpım türü için bir kez,
++         ayna kapsamdayken çağrılır ve örneği döndürür; genellikle `fields`, `contexts`, `build` ya da
++         `construct` üzerinde bir lambda olarak. `<: Product` sınırı ve
++         bağlam sınırı ikisi de gereklidir. Sonuç yakalama denetimi altında tazedir (`^`); bu yüzden
++         örnek, kurulumunun gerektirdiğini yakalayabilir; `Derivation#derivedOne` yakalamayı
++         siler.
++     entry #typeName   türetilen türün adı, `Text` olarak
++         `typeName[derivation]` aynanın etiketidir: `case class Person` için `Person`, bir çift için
++         `Tuple2`. Her iki kuralda ve lambdalarda, türü ya da bir varyantı adlandıran bir
++         görüntüleme için kullanılabilir.
++     entry #tuple   çarpımın bir demet olup olmadığı, kod derlenirken belirlenir
++         `inline if tuple[derivation] then … else …` bir görüntülemenin, alanları `_1`, `_2`, … olarak
++         etiketlenen bir demet için tür adını atlamasını sağlar.
++     entry #singleton   çarpımın bir tekil (bir case object ya da parametresiz bir durum) olup olmadığı
++         `inline if singleton[derivation] then typeName[derivation] else …`: bir tekilin
++         alanı yoktur; bu yüzden bir görüntüleme yalnızca adını gösterir, bir ayrıştırıcının da ayrıştıracak bir şeyi yoktur.
++   entry #derivedOne   tek bir çarpım türü için bir örnek, bir düzey derinliğinde
++       Türe, aynası celbedilmiş olarak uygulanan `conjunction`; taze sonuç
++       `typeclass[derivation]` türüne daraltılır. Bir toplam türü burada derleme hatasıdır.
++   entry #derived   her çarpım türü için bir örnek türeten given
++       `Derivation#derived` gibi: erişilebilen türlerin çizgesini kurar ve kökün
++       örneğini döndürür; her tür `derivedOne` ile türetilir. Erişilebilen türler arasındaki bir toplam
++       derleme hatasıdır, çünkü bu türetmenin `disjunction` kuralı yoktur.
+
+@ 0 4 0 1f2f5df220c354761948cbc73e9abcc0
++       Tek bir alan yolu için geçersiz kılmalar vicarious üzerinden gelir: kapsamda bir `Duel is Specific over
++       Display` varken ve bu given `specifically { case root.opponent.name() => shout }` olarak kurulmuşsa,
++       türetilmiş örnek tam o yolda `shout`, başka yerlerde varsayılanları kullanır;
++       o given ister yerel ister bir nesnenin ya da bir paketin üyesi olsun.
+
+@ 0 7 0 0b4052e540668f6710a661d178c5dd74
++ entry .index   bir birleştiricinin lambdası içinde, geçerli alanın ya da varyantın konumu
++     Bir alan için bir `Int & FieldIndex[field]`; bir varyant için bir `Int & Variant.Index[variant]`.
++     Damga, sayıyı öğenin türüne bağlar; böylece `complement(product)` başka bir değerden aynı
++     alanı okuyup onu doğru türlendirebilir. Bir `Int` gibi karşılaştırılır ve aritmetikte kullanılır,
++     ancak yerel bir `List` değerini onunla indekslemek `columns(Ordinal.zerary(index))` olarak yazılır;
++     bu, içe aktarılmış bir karmaşıklık kapısı (örneğin
++     `dysasymptotics.linearAccess`) altında bir `Optional` verir.

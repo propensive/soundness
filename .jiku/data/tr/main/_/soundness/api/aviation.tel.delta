@@ -1,0 +1,354 @@
+jiku 2 language
+
+@ 0 7 0 1980c75c4472e8130401042ef2460363
++     Her takvimdeki her tarih, altta aynı şeydir: bir Jülyen gün sayısı. Bir
++     `Calendar` yalnızca onu bir yıl, bir ay ve bir günle etiketlemenin bir yoludur; bu nedenle
++     `calendars` paketi Gregoryen, Jülyen, Kıpti, Etiyopya, İslami, İran,
++     Hindistan ulusal, İbrani ve Fransız Cumhuriyet takvimlerini, Budist ve Minguo yıl
++     uzaklıklarını, sıra (yılın günü) takvimini ve Papalık ile Britanya'nın Jülyen'den Gregoryen'e
++     geçişlerini tek bir `Date` üzerinde sunar. Her takvimin ay türü ayrı bir `MonthRadix`'tir; bu nedenle
++     `3*IslamicMonth` yalnızca İslami takvimde okunan bir tarihe eklenebilir.
+
+@ 0 9 0 044f46af0182219f034f2eda1478dce4
++   entry .pushBackwardGapPolicy   boşluktaki bir zaman, boşluğun hemen öncesine bağlanır
++       `backward` adayını alır: geçişten sonraki uzaklık altındaki an;
++       bu an, boşluk açılmadan hemen önceye düşer.
++   entry .rejectGapPolicy   boşluktaki bir zaman `Moment.Error` bildirir
++       Altında bir `Moment`'ın bağlandığı yerde bir `Tactic[Moment.Error]` gerektirir; onun aracılığıyla
++       `Moment.Error(_.Gap)` bildirir: _duvar saati zamanı kendi saat diliminde yok_. Taktiği
++       kullanıldığı yerde isteyen bir `inline given`'dır; bu yüzden bu politika içe aktarılmışken
++       kapsamda taktik yoksa bağlama derlenmez; `GapPolicy.pushForward`'a
++       geri düşmez.
+
+@ 0 6 0 19efa790c216d9e2019f249b2004fef6
++       Bir `Weekdays` her `Weekday`'i adıyla eşler; `weekday.show` ve bir `Rrule`'un
++       yerelleştirilmiş açıklaması bunu gerektirir. Biri adıyla içe aktarılır;
++       `weekdays.englishWeekdays.name(Mon)` bir adı doğrudan okur.
++   entry .englishWeekdays   `Monday`'den `Sunday`'e
++   entry .englishShortWeekdays   `Mon`'dan `Sun`'a
++   entry .oneLetterAmbiguousWeekdays   `M`, `T`, `W`, `T`, `F`, `S`, `S`: bir takvimin sütun başlıkları
+
+@ 0 7 0 06a6d8bde44501840707740eab23fa68
++       Bir `Months` her `Month`'u adıyla eşler; `month.show`, `Anniversary.showable`,
++       `Timestamp.monthShowable` ve bir `Rrule`'un yerelleştirilmiş açıklaması bunu gerektirir. Biri
++       adıyla içe aktarılır; `monthFormats.englishMonths.name(Jan)` bir adı doğrudan okur.
++   entry .englishMonths   `January`'den `December`'a
++   entry .englishShortMonths   `Jan`'dan `Dec`'e
++   entry .numericMonths   ayın numarası, `1`'den `12`'ye
++   entry .twoDigitMonths   iki rakama doldurulmuş ay numarası, `01`'den `12`'ye
+
+@ 0 8 0 1620d30fe34a89e614bf5a6dcd1b7d68
++       `HebrewMonth` üzerinde `Hebrew` adlı bir `Calendar`; Jülyen gün 347998'deki 1 Tishrei AM 1'den
++       başlar. Yıl, ortalama ay kavuşumu
++       (*molad*) ile belirlenen ve dört erteleme kuralıyla ayarlanan Roş Aşana'da başlar; bu nedenle bir yıl 353, 354 ya da 355
++       gün sürer — artık yılda 383, 384 ya da 385 — ve farkı Heşvan ile Kislev
++       karşılar. Adar II'den önce Adar I ekleyen artık yıllar, on dokuz yıllık
++       Meton döngüsünü izler. `Enumerated` değildir: bir ayın yıl içindeki konumu
++       yılın artık olup olmamasına bağlıdır; bu nedenle `#monthOrdinal` ve `#monthOfOrdinal` yılı
++       ciddiye alır. Given, `calendars.hebrewCalendar`'dır.
+
+@ 0 3 0 18e1cc48d0294e66099035ea3ec034fc
++   entry #milliseconds   saatin milisaniye cinsinden okuması; bir `Clock`'u bir `Timekeeper` yapan budur
++       Bu yüzden kapsamdaki bir saat, yalnızca bir `Timekeeper` isteyen bir kütüphaneye de zamanı söyler;
++       bir arşivin bir girdiyi damgalamak, bir önbelleğin de bir değerin süresini doldurmak için yaptığı gibi.
+
+@ 0 17 0 17a6674b102326b70beed5493317259d
++         `Instant(millis)` ve an çözücüleri kapsamda bir `Chronometry.Ambient` gerektirir; bunun
++         `#Transport`'u anın `over` olduğu işaretçi türü, `#chronometry`'si ise o
++         zaman çizelgesinin `Chronometry`'sidir. Varsayılan yoktur; `chronometries.unixChronometry` ya da
++         `chronometries.taiChronometry` adıyla içe aktarılır.
++     entry .unchosen   hiç bulunmaz: bir zaman çizelgesinin nasıl seçildiğini söyleyerek durdurur
++         `@scala.annotation.internal.diagnostic` ile işaretlenmiş bir `transparent inline given`. Kapsamda
++         hiçbir `Ambient` olmadığında derleyicinin bildirdiği şey onun açıklamasıdır (
++         `-Zdiagnostic-givens` altında): `chronometries.unixChronometry` ya da
++         `chronometries.taiChronometry`'yi içe aktarmak ya da zaman çizelgesini `Instant.of[Unix](…)` gibi adlandırmak.
++     entry #Transport   seçilen zaman çizelgesinin işaretçi türü: `Unix` ya da `Tai`
++     entry #chronometry   seçilen zaman çizelgesinin `Chronometry`'si
++   entry .tai   TAI'nin kronometrisi: özdeşlik
++   entry .unix   POSIX zamanının kronometrisi: TAI'ye ulaşmak için artık saniyeler eklenir, geri dönmek için çıkarılır
++       `toTai`, `LeapSeconds.tai`, `fromTai` ise `LeapSeconds.untai`'dir; eklenmiş bir artık saniyenin içindeki,
++       Unix karşılığı olmayan bir TAI değeri sonraki saniyeye eşlenir.
++   entry #toTai   bir zaman çizelgesinin çentik sayısı, TAI milisaniyeleri olarak
++   entry #fromTai   TAI milisaniyeleri, zaman çizelgesinin çentik sayısı olarak
+
+@ 0 16 0 0adcaebc7169f7d00b7b0b336ec0e5d0
++   entry .addLeapSecond   yeni duyurulan bir artık saniyeyi, bir yılın Haziran ya da Aralık sonunda kaydeder
++       Yıl için biti ayarlar (Haziran için `midYear`, aksi halde Aralık). Yalnızca eklemeler
++       kaydedilebilir: negatif bir artık saniye hiç yaşanmamıştır ve bir kodlaması yoktur.
++   entry .during   bir yılın ilk ya da ikinci yarısında geçerli olan, saniye cinsinden TAI−UTC farkı
++       `during(year, false)` yılın başındaki fark, `during(year, true)` ise
++       Haziran'ın olası artık saniyesinden sonraki farktır.
++   entry .tai   POSIX milisaniyeleri TAI milisaniyeleri olarak: o ana kadarki artık saniyeler eklenir
++   entry .untai   TAI milisaniyeleri POSIX milisaniyeleri olarak: `.tai`'nin tersi
++       Eklenmiş bir artık saniyenin içindeki bir TAI değerinin POSIX karşılığı yoktur ve
++       geleneksel olarak sonraki saniyeye eşlenir; aksi halde `untai(tai(t)) == t`.
++   entry .smearTai   POSIX milisaniyeleri yayılmış TAI olarak: her artık saniye çevresindeki güne yayılır
++       Google'ın "yayma" yöntemi: ayrık bir adım yerine fark, artık anı merkez alan
++       yirmi dört saat boyunca doğrusal olarak büyür; böylece `23:59:60` olmaz ve saat
++       en fazla 86400'de bir oranında yavaş çalışır. Yayma penceresinin dışında `.tai` ile aynıdır.
++   entry .unsmearTai   yayılmış TAI milisaniyeleri POSIX milisaniyeleri olarak: `.smearTai`'nin tersi
++       Kesindir: `unsmearTai(smearTai(t)) == t`.
+
+@ 0 3 0 052a645c79acf522002ffc8592ba9c66
++   entry .unchosen   hiç bulunmaz: `monthEnds` politikalarını adlandırarak durdurur
++       `@scala.annotation.internal.diagnostic` ile işaretlenmiş bir `transparent inline given`; varsayılan
++       değildir: kapsamda hiçbir politika olmadığında derleyicinin bildirdiği şey onun açıklamasıdır.
+
+@ 0 1 0 01e209d68c9ba7dd0c742d70fee98c38
++ entry .diagnosis   tanılayıcı given'ların ardındaki makrolar
+
+% 1 1 0 14cf424c30e9efe91d46beb6d3bc4aa1
+
+% 2 1 0 0402f679da4f06d4006a24b9ebfb191c
+
+@ 0 5 0 1d36faad7c18b712163de400e00503be
++       Doğrudan kullanım için değildir. Her makro eksik olanın bir açıklamasıyla durdurur; `internal`'dan
++       ayrıdırlar ve kütüphanenin hiçbir türünü adlandırmazlar; böylece aramalarında genişletildikleri
++       kaynaklardan önce derlenebilirler.
++   entry .refuse   kendisine verilen açıklamayla durdurur
++   entry .unsubtracted   bir anın bir başkasından neden çıkarılmadığını söyleyerek durdurur
+
+@ 0 40 0 0d670dc1422611130617e2777d7b19ed
++           Tek metotlu bir politika: `#round(year)`, `(Feb - 29)(year)` var olmadığında
++           kullanılacak tarih. Üç standart politika `nonexistentLeapDays` içindedir ve
++           varsayılan yoktur.
++       entry #round   29 Şubat'ı olmayan bir yılda onun yerini tutan tarih
++     entry .apply   `Anniversary(month, day)`: parçalarından bir yıldönümü
++     entry .inspectable   ISO 8601'in yılsız tarihi, `--03-14`; bağlam gerektirmez
++     entry .showable   kapsamdaki `Endianness`, `Months` ve `Date.Separation`'dan `14 March` ya da `March 14`
++   entry .day   bir `Anniversary`'nin günü
++   entry .month   bir `Anniversary`'nin ayı
++   entry .apply   `year()`, `day()` ve `days()` sayıyı okur; `anniversary(year)` o yılın tarihidir
++       Aynı adlı dört genişletme: `Year` ve `Day` üzerinde (hedef adları `yearValue`
++       ve `dayValue` ile) alttaki `Int`; `WorkingDays` üzerinde sayı; `Anniversary` üzerinde ise
++       kapsamdaki `RomanCalendar` ve
++       `Anniversary.NonexistentLeapDay` aracılığıyla verilen yıldaki tarih.
++   entry .tzInterpolator   `tz"…"` arkasındaki makro: adını `java.time`'ın bildiği bir `Timezone`
++       Yerine koyma içeren bir sabiti ve `ZoneId.of`'un reddettiği bir adı _`name` geçerli bir
++       saat dilimi tanımlayıcısı değil_ iletisiyle reddeder.
++   entry .tsInterpolator   `ts"…"` arkasındaki makro: sabitin hassasiyetine göre bir yıl, ay, tarih, zaman damgası ya da moment
++       Kanonik ISO 8601'i (dört rakamlı bir yıl, ardından isteğe bağlı ay, gün, saat, kesir
++       ve dilim) ya da RFC 1123'ü ayrıştırır, tarihi Gregoryen takvime, zamanı
++       saate göre doğrular ve türü hassasiyetle eşleşen değeri yerleştirir; `:60` artık saniyesi
++       `leap = Leap.Inserted` ile `:59`'da bir `Moment` olarak yerleştirilir.
++   entry .durInterpolator   `dur"…"` arkasındaki makro: `Timespan` olarak bir ISO 8601 süresi
++   entry .recInterpolator   `rec"…"` arkasındaki makro: `Recurrence` olarak bir ISO 8601 yinelenen aralığı
++       Sabiti `/` işaretinden yineleme sayısı, başlangıç (`ts"…"` olarak ayrıştırılır) ve
++       dönem (`dur"…"` olarak ayrıştırılır) olarak böler, başarısız bölümün altını çizer ve başlangıç türü
++       sabitin hassasiyetini izleyen bir `Recurrence` yerleştirir.
++   entry .parseDuration   `dur"…"` ve `Timespan`'in çözücüsü tarafından paylaşılan ISO 8601 süre ayrıştırıcısı
++       `P[nY][nM][nW][nD][T[nH][nM][nS]]`, en az bir bileşenle; yıllar, aylar, haftalar, günler, saatler, dakikalar ve
++       (kesirli) saniyelerden oluşan bir demet ya da bir ileti olarak.
++   entry .monthstampMinus   `2024-Jan-15` arkasındaki makro: kod derlenirken doğrulanan bir tarih
++       Inline edilmiş işlenenleri sabitlerine kadar izler, kapsamdaki `RomanCalendar`'ı
++       standart olanlardan biri olarak tanımlar (gerekirse yerel bir takma ad aracılığıyla), tarihi doğrular ve
++       `Date.julianDay(n)` yerleştirir. Sabit olmayan bir yıl, ay ya da gün veya tanınmayan bir
++       takvim, bunu belirten ve takvimin `jdn`'ine işaret eden bir iletiyle durdurur.
++   entry .validTime   `7.25.am` ve `7.25.pm` arkasındaki makro: bir sabitten bir `Clockface`
++       Tam olarak iki rakamlı dakika, 60'ın altında dakika ve en fazla 12 olan bir saat gerektirir; her biri
++       kendi hatasıyla; `pm` için (ve `12.xx.am` için) on iki saat ekler, `12.xx.pm` için eklemez;
++       böylece öğle ve gece yarısı doğru çıkar.
++   entry .englishOrdinal   `1st`, `2nd`, `3rd`, `4th`, `11th`, `21st`: İngilizce `Vernacular`'ın kullandığı son ek
+
+@ 0 7 0 124944fc123852370138e5bcf499da0e
++     entry .unsubtracted   hiç bulunmaz: iki zaman çizelgesindeki anların birbirinden çıkarılmadığını söyleyerek durdurur
++         `@scala.annotation.internal.diagnostic` ile işaretlenmiş bir `transparent inline given`; açıklaması
++         iki zaman çizelgesini ve onları uzlaştıran dönüşümü, `over[Tai]`'yi adlandırır.
++     entry .transferable   herhangi bir değerin `over`'ı için `instant.over[Tai]`'nin yaptığı şey
++         perihelion'ın `over`'ının (`import soundness.*` altında kapsamda olanın) bir anı başka bir
++         zaman çizelgesine dönüştürdüğü `Transferable` örneği. İkisi için de bir `Chronometry`
++         gerektirir.
+
+@ 0 7 0 047251d122e2960317a7baffc2c8955e
++         `Duration = Quantity[Seconds[1]]` takma adı; milisaniyeden bir süre oluşturmak için
++         `Duration(millis)` ve süre olarak okunamayan metin için `Duration.Error` vardır.
++     entry .apply   `Duration(1000L)`: milisaniyeden bir süre
++     entry .generic   zamanın herhangi bir niceliğini `Durations` alanı üzerinden nanosaniye olarak verir
++         Saniyeye normalleştirilebilen her `Quantity[units]` için, bir sürenin diğer
++         kütüphanelerin süre türlerine geçip onlardan dönmesini sağlayan `Abstractable` ve `Instantiable`.
++     entry .Error   `durationDecodables.compactDurationDecodable` tarafından süre olmayan metin için bildirilir
+
+@ 0 36 0 06567b621d0a00e401cae3a20804653f
++           `#separatorChar()` ayırıcıdır, `#separator` ise değer olarak aynısıdır;
++           `dateSeparators` paketinde `/`, `-`, `.` ve boşluk vardır.
++       entry #separatorChar   metin olarak ayırıcı
++       entry #separator   metin olarak ayırıcı: `#separatorChar()`
++   entry .Difference   `timestamp - timestamp` türü: gün, saat, dakika ve saniyelerden oluşan bir `Timespan`
++   entry .Monthstamp   `Timestamp in Month` takma adı: ay hassasiyetinde bir zaman damgası; bkz. `aviation.Monthstamp`
++       Yalnızca tür burada, `Date`'in yanında yaşar; böylece given'ları (`Timestamp.monthShowable`,
++       `monthstampSubtractable`, `monthstampSubtraction`, `monthstampAddable` ve
++       `monthstampTimespanSubtractable`) temeldeki `Timestamp`'ın örtük kapsamında
++       bulunur; `aviation` paketindeki `Monthstamp` nesnesi fabrikayı ve
++       derleme zamanı `-` işlecini barındırır.
++   entry .date   bir zaman damgasının tarihi, günün saati atılmış olarak
++   entry .time   bir zaman damgasının günün saati, bir `Clockface` olarak
++   entry .jdn   bir zaman damgasının tarihinin Jülyen gün sayısı
++   entry .year   kapsamdaki `Calendar`'da bir zaman damgasının yılı; bir `Monthstamp`'te, takvim olmadan Gregoryen takvimde
++       Bu addan iki genişletme vardır: `Timestamp` (dolayısıyla `Date`) üzerinde, kapsamdaki
++       `Calendar` için `calendar.annual(date)`; `Monthstamp` üzerinde ise takvim gerektirmeyen
++       Gregoryen yıl, çünkü bir ay damgası Gregoryen `Month` ile etiketlenmiştir.
++   entry .month   kapsamdaki `Calendar`'da bir zaman damgasının ayı; bir `Monthstamp`'te Gregoryen `Month`
++       `.year` gibi: bir `Timestamp` üzerinde `calendar.mensual(date)`, bir `Monthstamp`
++       üzerinde ise takvim gerektirmeyen Gregoryen ay.
++   entry .day   kapsamdaki `Calendar`'da bir zaman damgasının ayın kaçıncı günü olduğu
++   entry .weekday   Jülyen gün sayısından, bir zaman damgasının tarihinin haftanın günü
++   entry .weekend   kapsamdaki `Hebdomad`'a göre bir zaman damgasının tarihinin hafta sonu günü olup olmadığı
++   entry .anniversary   bir zaman damgasının Gregoryen ayı ve günü, bir `Anniversary` olarak
++   entry .monthstamp   kapsamdaki `RomanCalendar`'da bir zaman damgasının ayı, bir `Monthstamp` olarak
++   entry .yearDay   kapsamdaki `Calendar`'da yılın 1'den başlayarak kaçıncı günü olduğu
++   entry .hour   bir zaman damgasının saatinin saat bileşeni
++   entry .minute   bir zaman damgasının saatinin dakikası
++   entry .second   bir zaman damgasının saatinin saniyesi
++   entry .in   `timestamp.in(timezone)`: bir bölgedeki `Moment` olarak zaman damgası
++   entry .stdlib   kapsamdaki `RomanCalendar`'da bir `java.time.LocalDateTime` olarak zaman damgası
++   entry .instant   `timestamp.instant`: kapsamdaki `Timezone`'a, bir `Moment` üzerinden bağlanmış
++       Bir `Timezone`, bir `RomanCalendar` ve bir `GapPolicy` gerektirir; böylece yalın bir zaman damgası
++       bir momentle aynı boşluk politikasına uyar; çakışma seçicisi olmadan daha erken
++       uzaklığa, `Occurrence.First`'e bağlanır.
+
+@ 0 20 0 10dbd27e9234ca8c1ffda49ac8fd916f
++   entry .generic   `Instants` üzerinden, bir momenti, anının epoch milisaniyeleri olarak verir
++       Bir momentin genel bir an alan herhangi bir API'ye verilmesini sağlayan `Abstractable across Instants to Long`
++       given'ı. Momenti `#instant` ile bağlar; bu yüzden kapsamda bir `RomanCalendar`
++       gerektirir (ve varsayılan `GapPolicy`'yi kullanır).
++   entry .orderable   momentler bağlandıkları ana göre sıralanır
++       Karşılaştırma iki tarafı da bağladığından kapsamda bir `RomanCalendar` ve bir `GapPolicy`
++       gerektirir. Tekrarlanan bir saatin `Second` gerçekleşmesi `First`'ten sonradır ve farklı
++       bölgelerdeki iki moment duvar saati alanlarına göre değil, mutlak zamana göre karşılaştırılır.
++   entry .comparable   momentler için bağlandıkları ana göre çalışma zamanı `Comparable`'ı
++       `.orderable`'ın çalışma zamanı karşılığı; sıralamada ve `Period[Moment]` tarafından kullanılır;
++       kapsamda bir `RomanCalendar` ve bir `GapPolicy` gerektirir.
++   entry .subtractable   `later - earlier`: iki moment arasındaki fiziksel `Duration`
++       Bağlanan iki anın saniye cinsinden farkı; böylece yaz saatini (saatlerin atladığı bir saat
++       sayılmaz) ve `Unix` zaman çizelgesinin sayma yorumu altında artık saniyeleri
++       hesaba katar. Bir `RomanCalendar` ve bir `GapPolicy` gerektirir.
++   entry .showable   bir momenti bölgeli bir ISO 8601 tarih-saati olarak işler, `2024-01-01T01:00:00Z`
++       Biçim `yyyy-MM-ddTHH:mm:ss` ve ardından bölgenin o andaki uzaklığıdır
++       (`Z`, `+01:00`, …); eklenen bir artık saniye altmış birinci saniye, `:60`, olarak işlenir.
++       Uzaklığı bulmak için kapsamda bir `RomanCalendar` ve bir `GapPolicy` gerektirir.
++   entry .Error   bir tarih, saat ya da moment geçerli olmadığında bildirilir
+
+@ 0 31 0 169764b2c9e6712717aadafc0caa0698
++   entry .all   sıralı on iki ay, bir `Array` olarak
++   entry .apply   birden başlayan bir dizindeki ay ya da üç harfli adıyla ay
++       `Month(3)` `Mar`'dır; `Month(t"Mar")` da enum'un durum adıyla aynıdır. 1–12 dışındaki
++       bir dizin ya da durum olmayan bir ad `Unknown` nedeniyle `Moment.Error`
++       bildirir.
++   entry .unapply   birden başlayan dizin ve büyük/küçük harfe duyarsız ad için çıkarıcılar
++       `case Month(month)`, 1'den 12'ye bir `Int` ile ya da `t"mar"` veya `t"MAR"` gibi bir `Text`
++       ile eşleşir (ad, aramadan önce küçük harfe çevrilip baş harfi büyütülür).
++   entry .multiplicable   `n*Month`: `n` takvim ayından oluşan bir zaman aralığı
++       Örtük kapsamdaki `Int is Multiplicable by Month.type` given'ı; `3*Month`'u bir
++       `Timespan of Month.type` yapar.
++   entry .monthOfYear   `year - month`: `2024 - Jan` gibi bir `Monthstamp`
++       Bir yıl ile bir ay arasındaki `-` işlecini türleyen `Int is Subtractable by Month to Monthstamp`
++       given'ı. İşlecin kendisi `.monthOfYearOp` üzerinden açılır; böylece
++       `2024 - Jan - 15` değişmez yılı ve ayı hâlâ görebilir.
++   entry .MonthOfYear   `year - month`'un, değişmezleri `Monthstamp - day` için görünür tutan inline biçimi
++       Genellikle adıyla anılmaz: `.monthOfYearOp` onu sağlar. Inline açılımdan sonra `2024 - Jan`,
++       değişmez `Monthstamp(Year(2024), Jan)` kurulumudur; `Monthstamp - day` işlecinin
++       kod derlenirken `2024-Feb-30`'u denetlemesini sağlayan budur.
++   entry .monthOfYearOp   `.MonthOfYear`'ın inline given'ı
++   entry .showable   bir ayı kapsamdaki `Months`'a göre işler
++       `monthFormats`'tan adıyla içe aktarılan bir `Months` gerektirir; varsayılan yoktur, bu yüzden bir
++       `Month` biri seçilmeden gösterilemez.
++   entry .subtractable   `month - day`: `Mar - 14` gibi bir `Anniversary`
++       `Operand = Int` ve `Result = Anniversary` ile `Month is Subtractable` given'ı;
++       `2024-Mar-14`'ün günü ayına bu şekilde bağlanır. Gün burada denetlenmez:
++       `Anniversary`, bir tarih var olmadan önce bir yıla uygulanır.
++   entry #numerical   ayın birden başlayan numarası; `Jan` 1'dir
++   entry #offset   normal ya da artık bir yılda, bu ay başlamadan önceki yıl günleri
++       `Feb.offset(false)` 31'dir; `Mar.offset(true)` 60'tır. Takvimler bunu bir yıl, ay ve
++       günden Jülyen gün sayısı hesaplamak için kullanır.
+
+@ 0 11 0 1c3611d653f4084d15ae3b6df2dd73cb
++   entry .apply   `Monthstamp(year, month)`: ayın ilk günü, ay hassasiyetinde bir damga olarak
++       Ayın birinci gününün Gregoryen Jülyen gün sayısını hesaplar; `2024 - Jan`
++       işleci buraya `Month.monthOfYear` üzerinden ulaşır.
++   entry .MonthstampSubtraction   `monthstamp - day`'i derleme zamanında denetlenen bir `Date`'e dönüştüren inline `-`
++       Genellikle adıyla anılmaz: `monthstampSubtraction` given'ı onu sağlar. `op`'u bir makrodur;
++       yıl, ay ve gün değişmez olduğunda ve kapsamdaki `RomanCalendar` bilinen bir takvim
++       olduğunda tarihi kod derlenirken doğrular ve `2012-Feb-30` gibi geçersiz bir tarihte
++       durur; değişmez olmayan bir işlenen ya da tanınmayan bir takvim, onu adlandıran bir derleme hatasıdır.
++       Düz `Subtractable` tanığı olan `Monthstamp.monthstampSubtractable`, `subtract`ı ayın
++       sahip olmadığı bir günle doğrudan çağrılırsa hata bildirmek yerine
++       panikler.
+
+@ 0 6 0 0b4c1154e7328b8c0e8d70423d72d22f
++       Bir `Recurrence`, bir başlangıçtan sabit bir ritimle yinelenen bir olaydır: `start`,
++       `start + period`, `start + 2·period`, … `repetitions` kadar gerçekleşme için ya da
++       `repetitions` `Unset` olduğunda sonsuza dek (ISO'nun yalın `R/`'si). Dönem türünü korur; böylece gerçekleşmeler
++       doğru eklenir — `1*Month` takvim aylarına uyar (ve bu yüzden üretilmesi için kapsamda bir `Calendar` ve bir
++       `Disambiguation` gerektirir), `8*Hour` sabit bir fiziksel aralıktır — bu yüzden
++       bir yineleme ikisiyle de türlenir: `Recurrence of Date by (Timespan of Month.type)`.
+
+@ 0 7 0 1566397194345b3d157466b1634a7a8f
++       `Recurrent`'tir (`.recurrent`); bu yüzden `occurrences`, `until`, `within` ve `following`
++       ona uygulanır. Ay sonu davranışına dikkat: ayın 31'inden başlayan aylık bir yineleme
++       `monthEnds.clampMonthEnd` altında kayar (31 Ocak, 29 Şubat, 29 Mart, …), çünkü her gerçekleşme
++       bir öncekine eklenir; oysa bir `Rrule` başlangıcın gününe yeniden demirlenir ve o günü içermeyen
++       ayları atlar. Metin biçimleri: `#encode` ve `.decodable` ISO aktarım biçimidir,
++       `rec"…"` interpolatörü bir değişmezi kod derlenirken denetler, `show` ise yinelemeyi
++       kapsamdaki `Locale`'in seçtiği bir dilde betimler.
+
+@ 0 5 0 1c766dccb2623d1a0ef57d9bc0cd494c
++       Bir `Moment`'e eklendiğinde aralık gün sınırında bölünür: yılları, ayları, haftaları ve günleri
++       duvar saatini ilerletir; bu yüzden `+ 1*Day`, saatler gece ne yapmış olursa olsun yarın aynı
++       yerel saattir; saatleri, dakikaları ve saniyeleri ise bölge üzerinden fiziksel olarak
++       uygulanır; bu yüzden yaz saatine geçişi aşan bir `+ 24*Hour` duvar saatinde bir saat sonrasını gösterir.
++       Kapsamdaki `LeapMode`, bu fiziksel saniyelerin artık saniyeleri sayıp saymadığını söyler.
+
+@ 0 29 0 11ad1e15bf98dc6d03ab98f0c32f1a3b
++         Hata `↯/s.73.4`: _`text` tanınan bir süre değil_; `.decodable` tarafından bildirilir. Bir süre
++         bir moment değildir; bu yüzden bir `Moment.Error` nedeni yerine kendine ait bir hatası vardır.
++     entry #text   ayrıştırılamayan metin
++   entry .addable   `span + span`: her bileşeni toplar; taban kümeleri türde kesiştirilir
++   entry .subtractable   `span - span`: her bileşeni çıkarır; taban kümeleri türde kesiştirilir
++   entry .multiplicable   `span*n`: her bileşen bir `Int` ile ölçeklenir
++   entry .quantityAddable   `span + quantity`: fiziksel bir saniye niceliğini aralığa katar
++       Saniyeye normalleştirilebilen herhangi bir `Quantity`'yi (`3*Second`, `500*Milli(Second)`) alır ve
++       aralığın taban kümesine `Seconds[1]` ekler.
++   entry .quantitySubtractable   `span - quantity`: fiziksel bir saniye niceliğini aralıktan çıkarır
++   entry .generic   düzenli bir aralığı `Durations` üzerinden, iki yönde de nanosaniye olarak verir
++       Ay ya da yıl tabanı olmayan aralıklar için `Abstractable & Instantiable across Durations` given'ı;
++       haftalar ve günler 86 400 saniyelik 7 ve 1 gün olarak sayılır. Nanosaniyelerden kurulan bir aralık
++       yalnızca saniyeler olarak geri döner.
++   entry .dateRegular   ay ya da yıl içermeyen bir aralık için `date + span`: sabit sayıda tam gün
++       Haftalar yedi gün sayılır; saatler, dakikalar ve saniyeler bir tarihi oynatmaz. Hiçbir
++       takvim ya da politika gerektirmez.
++   entry .dateYear   yıllı ama aysız bir aralık için `date + span`; herhangi bir `Calendar` ve bir `Disambiguation` altında
++       Ayı koruyarak tam yıllar ilerler ve hedef yılın içermediği bir günü (29
++       Şubat) kapsamdaki `Disambiguation` ile çözer; ardından günleri ve haftaları ekler.
++   entry .dateMonths   aylı bir aralık için `date + span`; `MonthUnit`'i o taban olan `Calendar` altında
++       Kapsamda `MonthUnit`'i aralığın ay tabanı olan bir `Calendar` gerektirir — böylece Gregoryen
++       aylar yalnızca Gregoryen bir tarihe, İran ayları İran tarihine eklenir — ve bir
++       `Disambiguation`. Önce yıllar, sonra aylar teker teker eklenir; her yılın kendi ay sayısında
++       başa sarılır (böylece İbrani takviminin değişken yılı çalışır), ardından ayın günü
++       denetlenir: hedef ayın içermediği bir gün ya da bir rejimin geçiş boşluğundaki bir gün
++       politika ile çözülür — `monthEnds.clampMonthEnd` altında ay sonuna sabitlenir,
++       `overflowMonthEnd` altında sonraki aya taşınır ya da `raiseMonthEnd` altında `Moment.Error` olarak
++       bildirilir. Son olarak günler ve haftalar eklenir.
+
+@ 0 6 0 1271d6dd565c75d310d1c69f21baaf39
++       ISO 8601 bir tarihi ayla değil `(week-year, week, weekday)` ile etiketler: haftalar
++       pazartesiden pazara sürer, 1. hafta 4 Ocak'ı (yılın ilk perşembesini) içeren haftadır
++       ve yıl sınırına yakın bir tarih önceki ya da sonraki hafta-yılına ait olabilir
++       — bir cumartesi olan 1 Ocak 2000, 1999'un 52. haftasıdır. Bu bir `Calendar` değildir
++       (ayları yoktur), Gregoryen bir tarihin bir etiketlenmesidir; bu yüzden `RomanCalendar`
++       bağlamsaldır.
+
+@ 0 4 0 1c0e971cb3e515d61e176c6e7cfa9678
++ entry .WasiClockApi   WASI saatler arayüzünün türü: `Interface in Wit at "/aviation/clocks.wit"`
++     Wasm saat given'larının tür denetiminde karşılaştırıldığı ve `call`
++     somutlaştırıcısının her fonksiyonun modül kimliği için başvurduğu WIT tanımları. `wasiApis.wasiClockApi` onun tek
++     değeridir. `aviation.wasi`'nin parçasıdır.
+
+@ 0 8 0 1107625ceef45c1f00a80327de407592
++       `aviation.wasi` içinde. JVM'de varsayılan `Clock.current` ve
++       `MonotonicClock.current` örtük kapsamdadır ve hiçbir şeyin içe aktarılması gerekmez; bir Wasm
++       bileşeninde `System.currentTimeMillis` yoktur, bu yüzden bu given'lardan birini
++       `wasiApis.wasiClockApi` ile birlikte adıyla içe aktarır; ardından `now()`, `today()` ve `monotonic()`
++       WASI ana makinesinin saatlerini okur. İki given da `inline`'dır; bu yüzden Wasm bileşeni içe aktarımı
++       içe aktaran noktada somutlaşır ve bu nokta da bir Wasm hedefi için derlenmelidir; derleyicinin
++       anonim sınıfın her inline noktasında çoğaltıldığına dair notu beklenen bir durumdur ve
++       WASI'ye bağlanmış bir uygulama her birini bir kez celbeder.

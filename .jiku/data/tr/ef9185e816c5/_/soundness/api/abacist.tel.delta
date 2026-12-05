@@ -1,0 +1,41 @@
+jiku 2 language
+
+@ 0 4 0 16f37026cb55f1f20dc093849446ab6f
++       Gösterilen her bileşen, sayısı ve ardından adıdır; bileşenler `#prefix`'ten sonra
++       `#separator` ile birleştirilir. Sıfır bileşenler, varsayılan işlemede olduğu gibi atlanır ve
++       her ad kendi birimiyle kalır: `Height` olarak `Quanta(5, 0)`,
++       `5'` olarak gösterilir. Bütün bileşenleri sıfır olan bir değer, en küçük biriminin sıfırı olarak gösterilir: `0"`.
+
+@ 0 3 0 19e74022b2a2f4d10373b7f097bfa2af
++   entry #prefix   gösterilen bileşenlerden önce gelen metin: varsayılan olarak boş
++   entry #separator   gösterilen bileşenler arasındaki metin: varsayılan olarak bir boşluk
++   entry #units   kademenin birimlerinin adları, en büyükten başlayarak
+
+@ 0 27 0 1e16b1758e2bb0a112516b9e5eb9c7b5
++     entry .divisible   bir `Double` ile `/`; en yakın temel birime yarım yukarı yuvarlanır
++     entry .negatable   bir `Quanta` üzerinde tekli `-`; her bileşenin işaretini değiştirir
++     entry .showQuanta   bir `Quanta` türü için `Showable` kurar: bir `UnitsNames` given'ının adları ya da birimlerin simgeleri
++         `.showable` ve `.showableBare`'in arkasındaki gerçekleştirim. Bir `UnitsNames` olmadan, sıfır
++         olmayan her bileşen sayısı ve biriminin simgesidir; bileşenler boşluklarla birleştirilir
++         (`1st 3lb 2oz`); bütün bileşenleri sıfır olan bir değer, en küçük biriminin sıfırı olarak gösterilir
++         (`0oz`).
++     entry .inspectQuanta   bir `Quanta` türü için `Inspectable` kurar: sıfırlar dahil her bileşen
++         `.inspectable` ve `.inspectableBare`'in arkasındaki gerçekleştirim; `Quanta(0st 3lb 2oz)`
++         biçiminde işler; böylece paketlenmiş bir `Long` hiçbir zaman çıplak bir sayı olarak incelenmez.
++     entry .inspectable   bir `Form` taşıyan bir `Quanta`'yı `Quanta(0st 3lb 2oz)` olarak inceler
++     entry .inspectableBare   çıplak bir `Quanta[Base]`'i `Quanta(9s)` olarak inceler
++     entry .showable   bir `Form` taşıyan bir `Quanta`'yı sıfır olmayan bileşenleriyle, `3lb 2oz` olarak gösterir
++     entry .showableBare   çıplak bir `Quanta[Base]`'i sayısı ve birimiyle, `9s` olarak gösterir
++     entry .distributiveQuanta   bir `Quanta` türü için bileşenlerine göre `Distributive` kurar
++         `.distributive2` ve `.distributive2Bare`'in arkasındaki gerçekleştirim: bir değerin parçaları
++         en büyük birimden başlayarak `Long` olarak bileşenleridir ve biçimlendirilmiş parçalar
++         `2 st, 3 lb, 4 oz` biçiminde yerleştirilir.
++     entry .distributive2   bir `Form` taşıyan bir `Quanta`'yı bileşen bileşen, `Distributive by Long` olarak biçimlendirir
++     entry .distributive2Bare   çıplak bir `Quanta[Base]`'i tek bileşeni olarak, `Distributive by Long` biçiminde biçimlendirir
++     entry .distributive   bir parça fonksiyonundan ve bir yerleştirme fonksiyonundan bir `Distributive by Long` yapar
++   entry .long   değerin tek bir `Long` olarak tamamı: en küçük biriminde sayılmış hâli
++       Her `Quanta` üzerinde bir genişletme. `Quanta(1, 30, 0)` değerindeki bir `TimeSeconds` `5400`'dür.
++   entry .apply   bir `Quanta`'nın birimlerinden birindeki bileşeni, `value[Minutes]` biçiminde
++       Her `Quanta` üzerinde bir genişletme; birimin tür kurucusunu alır (`Feet`,
++       `Feet[1]` değil). Kademede olmayan bir birim bir derleme hatasıdır: _the Quanta does not
++       include this unit_ (557).

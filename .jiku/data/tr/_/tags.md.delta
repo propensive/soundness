@@ -1,0 +1,157 @@
+jiku 2 language
+
+@ 0 46 0 0aeb5453d151dbe51e3561b04ebfcd6f
++ abacist: bileşik-birimler karma-tabanlı zaman-ayrıştırma nicelikler
++ acyclicity: çizge dag yönlü-çizge kısmi-sıralı-küme graphviz dot alt-çizge
++ adversaria: ek-açıklamalar üst-veri yansıma derleme-zamanı-yansıma
++ ambience: ortam-değişkeni sistem-özellikleri yapılandırma xdg dizinler ortam
++ anamnesis: veritabanı varlık kalıcılık depolama veri-erişimi
++ anthology: scala-derleyicisi derleme programatik-derleyici tanılamalar
++ anticipation: entegrasyon tür-sınıfı-köprüleri soyut-tür-sınıfları modüller-arası
++ aperture: açma oluşturma kapsamlı-kaynak tanıtıcı yetenek yetki kip
++ apoplexy: openapi swagger api-belirtimi rest şema
++ archimedes: mathml denklemler matematiksel-gösterim işleme
++ austronesian: pojo java-birlikte-çalışabilirliği serileştirme sınıf-yükleyici-yalıtımı
++ aviation: zaman tarih takvim saat-dilimi iso8601 rfc1123 tatiller artık-saniyeler tzdb
++ baroque: karmaşık-sayılar matematik sanal cebir
++ beneficence: derleme-eklentisi yayımlama yapıtlar dağıtım
++ bitumen: tar arşiv pax tarball unix-izinleri
++ breviloquence: cbor ikili-json kısa-ikili-biçim serileştirme
++ burdock: önyükleme kurulum-aracı kendi-kendini-kuran
++ cacophony: ses akustik aiff wav çalma kayıt stereo dalga-biçimi
++ caduceus: e-posta smtp mime gönderen ek zarf
++ caesura: csv tsv dsv hesap-tablosu sayfa ayraçlı-değerler
++ camouflage: önbellek lru-önbelleği bellekleme
++ capricious: rastgele rastgele-sayı-üreteci olasılık gauss gama dağılım örnekleme tohum
++ cardinality: inceltme-türleri sayısal-aralık sınırlı-sayılar aralıklar
++ cartouche: etiket-yerleşimi açıklamalar engeller düzenleyici çakışma-önleme grafik-etiketleri
++ cataclysm: css stil-sayfası seçiciler anahtar-kareler medya-sorguları yazı-tipleri tür-güvenli-css
++ charisma: kimya periyodik-tablo kimyasal-denklem molekül kimyasal-formül
++ chiaroscuro: fark karşılaştırma kontrast benzerlik test-doğrulamaları ayrıştırma
++ clavichord: klavye tuş-basımı tuşlar değiştirici-tuşlar girdi
++ coaxial: soket tcp udp çoklu-yayın dns ağ alan-soketi bağlanabilir bağlantı
++ concordance: koleksiyonlar birleştirme sona-eklenebilir başa-eklenebilir birleştirme
++ contextual: dize-interpolasyonu interpolatör tür-güvenli-interpolasyon özel-interpolatörler
++ contingency: hata-işleme istisnalar taktikler kurtarma doğrulama etkiler
++ corpuscular: sağlama-toplamı crc32 crc64 adler32 kriptografik-olmayan-karma bütünlük
++ cosmopolite: i18n uluslararasılaştırma yerel-ayar dil çok-dillilik l10n
++ degustation: tasty api-yüzeyi api-atomları inceleme kütüphane-kimliği
++ delicious: anlamsal-tanılamalar derleyici-hataları açıklamalar tanılamalar
++ dendrology: ağaç-diyagramı dag-diyagramı ascii-ağacı görselleştirme ağaç-çizimi
++ denominative: sıra-sayısı indeksleme sıfır-tabanlı bir-tabanlı aralık
++ digression: yığın-izi kod-noktası tam-nitelikli-sınıf-adı iç-gözlem hata-ayıklama
++ dissonance: fark myers-farkı metin-farkı düzenleme-uzaklığı değişiklik-algılama
++ distillate: kod-çözücü kodlayıcı tür-sınıfı dönüştürme çıkarma
++ diuretic: java-birlikte-çalışabilirliği bağdaştırıcılar eski-java uyumluluk java-türleri
++ embarcadero: docker kapsayıcı kapsayıcı-çalışma-ortamı
++ enigmatic: kriptografi aes rsa hmac şifreleme imzalama pem açık-anahtar
++ escapade: ansi-kaçış terminal-biçemleme renkler metin-biçemi köprü şerit teletype
++ escritoire: tablo tablolama ızgara kutu-çizimi terminal-tabloları sütun-hizalama
+
+% 0 1 0 056d3b700f316392101d3ebc1f225f7b
+
+@ 0 2 0 114e1d49447364ce1edeea8e8c6b3535
++ ethereal: daemon süreçler-arası-iletişim arka-plan-süreci servis-kurulumu istemci-sunucu
++ eucalyptus: günlükleme günlükler alan günlükçü yapılandırılmış-günlükleme
+
+% 0 1 0 172999ad224e6e2601374af60d755ee3
+
+@ 0 60 0 0fc1e96dbabf989a193b52d147e23082
++ exoskeleton: cli komut-satırı uygulama-çatısı giriş-noktası kabuk-tamamlama
++ facsimile: pdf cos belge sayfa-ağacı metin-çıkarma ek-açıklamalar yer-imleri
++ frontier: örtük-değerler given-araması derleme-zamanı-yansıma numaralandırma
++ fulminate: hata-iletileri tanılamalar hızlı-başarısızlık yapılandırılmış-iletiler uluslararasılaştırılmış-iletiler
++ galilei: dosya-sistemi g/ç dosyalar dizinler sembolik-bağlar birimler posix
++ gastronomy: karma-hesaplama özet sha256 md5 crc32 feistel sağlama-toplamı
++ geodesy: konum-belirleme pusula koordinatlar yönler coğrafya ana-yön
++ gesticulate: mime medya-türleri multipart içerik-türü varlıklar
++ gigantism: makrolar üst-programlama derleme-zamanı scala-derleyicisi-iç-yapısı
++ gnossienne: başvuru yabancı-anahtar varlık-başvurusu çözümlenebilir
++ gossamer: metin dizeler metin-araçları ondalık-biçimlendirme çift-yönlü-metin unicode birleştirme
++ graffiti: sayfa arketip html-sayfası tanıtım-alanı başlık-şeridi içerik-haritası künye favicon gösterge-paneli
++ guillotine: kabuk süreç alt-süreç komut-çalıştırma posix sh
++ hallucination: görüntü png jpeg gif bmp raster görüntü-g/ç
++ harlequin: sözdizimi-vurgulama kaynak-kod belirteçleme scala-ayrıştırıcısı
++ hellenism: sınıf-yolu sınıf-yükleyici jvm kaynaklar jar
++ hieroglyph: unicode kodlama karakter-kodlaması utf8 grafem metin-kodlaması
++ honeycomb: html html5 dom tür-güvenli-html etiketler öznitelikler
++ hyperbole: tasty scala-derleyicisi iç-gözlem ast makro-hata-ayıklama
++ hypotenuse: sayısal taşma bölme tamsayı-aritmetiği sıralı
++ imperial: dizin-yerleşimi ev-dizini temel-dizin dosya-sistemi-yerleşimi xdg
++ inimitable: uuid tanımlayıcı guid
++ iridescence: renk renk-uzayları rgb cielab hsl srgb palet tema renk-ölçümü
++ jacinta: json ayrıştırıcı serileştirme json-pointer json-schema şema-doğrulama dinamik-erişim
++ kaleidoscope: düzenli-ifade glob örüntü-eşleme tarayıcı düzenli-ifadeler
++ larceny: derleyici-eklentisi derleme-hatası test derleme-zamanı-testi
++ legerdemain: formlar bileşenler html-formları girdi alanlar
++ locomotion: protobuf protocol-buffers aktarım-biçimi ikili-serileştirme
++ mandible: bayt-kodu jvm sınıf-dosyası sınıf-dosyası-biçimi
++ mercator: funktor monad aplikatif tür-sınıfı fonksiyonel-programlama
++ metamorphose: permütasyonlar kombinatorik faktöriyel-taban lehmer
++ monotonous: base64 base32 onaltılık ikili-kodlama taban-kodlama serileştirme
++ mosquito: matris doğrusal-cebir matematik vektör
++ murmuration: koleksiyonlar tür-sınıfları gezilebilir katlanabilir eşlenebilir süzülebilir
++ nomenclature: ad-doğrulama tür-düzeyi kısıtlar inceltme-türleri dize-sabiti-türleri
++ obligatory: rpc json-rpc sse sunucu-gönderimli-olaylar çerçeveleme uzunluk-öneki protokol
++ octogenarian: git sürüm-denetimi git-deposu commit ssh-url
++ orthodoxy: oauth kimlik-doğrulama yetkilendirme oauth2 kapsam
++ panopticon: mercek optikler birleştirilebilir case-class erişimci
++ parasite: eşzamansız iş-parçacıkları eşzamanlılık görevler söz daemon denetim
++ perihelion: websocket çerçeve ws-protokolü
++ phoenicia: yazı-tipleri tipografi ttf truetype yazı-tipi-ölçüleri opentype
++ plutocrat: para-birimi para fiyat finans luhn isin sabit-noktalı
++ pneumatic: sıkıştırma deflate gzip zlib brotli xz lzma2 lzw
++ polaris: ikili-serileştirme arabellek paketleme paket-açma bayt-arabelleği
++ polysyllabic: heceleme liang-algoritması satır-bölme dizgi
++ polyvinyl: yapısal-türler kayıtlar anonim-kayıtlar tür-sağlayıcılar
++ praxinoscope: düzenli-ifade re2 otomat doğrusal-zaman düzenli-ifade-motoru redos
++ prepositional: tür-sınıfı tür-altyapısı inceltme-türleri soyut-türler
++ prescience: aşamalama makro-tür-sınıfı kod-üretimi genişletme-zamanı
++ probably: test test-çalıştırıcısı özellik-tabanlı-test kıyaslama doğrulamalar
++ profanity: terminal tui klavye satır-düzenleyici etkileşimli konsol
++ prophesy: tamamlamalar dinamik-türler sekme-tamamlama ide-önerileri
++ proscenium: yeniden-dışa-aktarmalar standart-kütüphane yardımcı-araçlar kalıp-kod-azaltma
++ punctuation: markdown commonmark düzyazı metin-biçimlendirme
++ quantitative: birimler nicelikler boyut-analizi si-birimleri ölçümler fizik
++ querencia: dom tarayıcı türlü-dom web-arayüzü istemci-tarafı
++ revolution: jar-manifestosu semver sürümleme
++ rudiments: yardımcı-araçlar çekirdek-kütüphane eşleme döngüler indekslenebilir
++ savagery: svg vektör-grafikleri 2b-grafikler yol şekiller
+
+% 0 1 0 07211b34caeae461026af2395b7f3a7c
+
+@ 0 34 0 0fd672f59660f5350f9fc02b836407c2
++ sedentary: kıyaslama performans-testi mikro-kıyaslama
++ serpentine: yol dosya-sistemi-yolları posix windows linux göreli-yol mutlak-yol
++ sibylline: llm anthropic openai gemini sohbet-tamamlamaları araç-kullanımı yapılandırılmış-çıktı akış
++ spectacular: show güzel-yazdırma görüntüleme inspect
++ stenography: tür-adı nitelikli-adlar içe-aktarmalar sembol-gösterimi scala-türleri
++ stratiform: tel yapılandırma-dili kayıtlar şema ikili-tel
++ superlunary: aşamalama uzaktan-çalıştırma çok-aşamalı-programlama dağıtık-hesaplama
++ surveillance: dosya-izleyici dosya-sistemi dosya-olayları dizin-izleme nio
++ susurration: ssh ssh-istemcisi bilinen-makineler kimlik taşıma oturum uzak-komutlar
++ symbolism: işleçler aritmetik tür-sınıfı işleç-aşırı-yükleme cebir
++ syndesis: mdns dns-sd zeroconf bonjour servis-keşfi çoklu-yayın
++ synesthesia: mcp model-context-protocol llm yapay-zekâ-protokolü
++ tarantula: webdriver tarayıcı-otomasyonu chrome firefox safari edge selenium başsız
++ tasseomancy: grafikler çizimler çizim veri-görselleştirme svg kıyaslamalar çubuk-grafik çizgi-grafik pasta-grafik histogram
++ telekinesis: http http-istemcisi çerezler kimlik-doğrulama rest-istemcisi web-istekleri
++ tessellate: yerleşim kutu-çizimi yeniden-akış hizalama flex metin-yerleşimi
++ turbulence: akışlar g/ç stdio akış reaktif satır-ayırma
++ typonym: tür-düzeyi tür-listesi tür-eşlemesi heterojen yansıma
++ ultimatum: terminal-yerleşimi bölmeler ilerleme-çubuğu döner-gösterge gösterge mini-grafik tui
++ ulysses: bloom-filtresi olasılıksal-veri-yapıları palimpsest
++ umbrageous: derleyici-eklentisi gölgeleme ad-alanı-yalıtımı
++ urticose: makine-adı e-posta-adresi ip-adresi mac-adresi port ağ-tanımlayıcıları uç-nokta dns
++ vacuous: isteğe-bağlı null-güvenliği option maybe null-olabilir
++ vexillology: bit-bayrakları bayraklar numaralandırma bit-alanı
++ vicarious: katalog vekil tür-indeksli kayıtlar
++ virility: roff man-sayfası kılavuz-sayfası troff belgelendirme cli-yardımı
++ vivisection: hata-ayıklama jdi kesme-noktaları adım-adım-yürütme dap hata-ayıklama-bağdaştırıcısı değişkenler
++ wisteria: türetme çarpım-türleri toplam-türleri case-class tür-sınıfı-türetme magnolia
++ xenophile: ffi yabancı-dil-birlikte-çalışabilirliği wit webidl typescript kotlin wasm yerel
++ xylophone: xml xml-şeması tür-güvenli-xml dinamik-xml
++ yossarian: pty terminal-öykünücüsü ansi-kaçış ekran-arabelleği vt100 imleç
++ ypsiloid: yaml ayrıştırıcı serileştirme yaml-ast çapalar
++ zephyrine: ayrıştırıcı ayrıştırma imleç yayıcı seyrek-biçim
++ zeppelin: zip arşiv zip-dosyası sıkıştırma

@@ -1,0 +1,80 @@
+jiku 2 language
+
+@ 0 6 0 12df1e7adb91d4d51cf36e0ab15a5757
++     _Embarcadero_, yazılımı konteynerlerde çalıştırmanın iki yarısını kapsar. Birincisi
++     **imaj**dır: her parçası baytlarının özetiyle adreslenen, bir dosya sistemi katmanları
++     yığını ve bir yapılandırma; Open Container Initiative'in (OCI) standartlaştırdığı ve
++     Docker, containerd, podman ile her kayıt deposunun anladığı biçimde. İkincisi **daemon**dur:
++     Docker ve Kubernetes'in altındaki çalışma zamanı olan containerd, yerel bir soket üzerinden gRPC ile
++     sürülerek konteynerleri kaydetmek, içlerinde görevler çalıştırmak, imajları ve ad alanlarını yönetmek için kullanılır.
+
+@ 0 12 0 128525bae6cf3c511489cbdaa82a060c
++     Bir `Containerd` istemcisi, bir daemon'a bir `Http2.Endpoint` (normalde şifresiz HTTP/2 taşıyan
++     bir Unix soketi) üzerinden, bir `supervise` kapsamı içinde bağlanır ve tek bir containerd
++     ad alanına bağlıdır; metotlarının her biri türlendirilmiş kayıtlar alışverişi yapan tek bir gRPC çağrısıdır: bir
++     `Containerd.Container` `createContainer` ile kaydedilir, ona `Containerd.Mount`'lardan bir kök dosya sistemi ve
++     `createTask` ile bir görev verilir; görev `…Task` metotlarıyla başlatılır, sinyal gönderilir, beklenir
++     ve silinir, ve `state`'i bir `Containerd.ProcessStatus` olan bir `Workload` olarak incelenir.
++     `Workload` açılabiliri bu yaşam döngüsünün tamamını bir kapsama bağlar,
++     `container.open[Workload](Read & Launch & Signalling)`; böylece bir görev oluşturulur, isteğe bağlı olarak
++     başlatılır ve blok sona erdiğinde her zaman öldürülür, toplanır ve silinir. Hat üzerindeki
++     iletiler — her `…Request` ve `…Response`, `Containerd.AnyMessage`, `Containerd.Timestamp`, `Containerd.Empty` —
++     protobuf alan numaralarına sahip sıradan case class'lardır; bu yüzden daemon ile gidiş-dönüş yapar ve
++     doğrudan locomotion'ın `Protobuf`'u aracılığıyla kodlanıp çözülebilirler.
+
+@ 0 8 0 19d6ee71e3f7db131950f62177b15f22
++         Her OCI belgesinin bir blob'u adlandırmak için kullandığı türlendirilmiş, özetle adreslenen
++         işaretçi: bir manifestin `config`'i ve `layers`'ı, bir indeksin `manifests`'i. `#digest`, blob'un
++         saklandığı hâliyle (bir katman için sıkıştırılmış) `sha256:<lowercase hex>` özeti, `#size` ise
++         bayt uzunluğudur; böylece bir okuyucu blob'u getirip ikisini de denetleyebilir. `Layer#descriptor`
++         bir katman için, `Image#configDescriptor` ve `Image#manifestDescriptor` ise belgeler için
++         bir tane yapar. Spesifikasyonun çok mimarili indeksler için `platform` üyesi henüz
++         modellenmemiştir. Bu, OCI JSON tanımlayıcısıdır; containerd'nin protobuf tanımlayıcısı
++         `Containerd.ContentDescriptor`'dır.
+
+@ 0 4 0 0967634de00c919b01c4c068738e144d
++         Bir `Image.Config`'in `config` üyesi: bir çalışma zamanının imajın dosya sistemiyle
++         ne yaptığı. Üye adları, Docker imaj spesifikasyonundan miras kalan aktarım biçimine uymak için
++         büyük harfle başlar (`Cmd`, `Env`, `WorkingDir`) ve her alan isteğe bağlıdır ve
++         ayarlanmamışsa JSON'dan çıkarılır.
+
+@ 0 10 0 196bc80af71dcf961c42227431706c55
++         Bir Wasm OCI Artifact'in yapılandırma blob'u (medya türü
++         `application/vnd.wasm.config.v0+json`). Bir `Image.Config`'in duracağı yerde durur, ama
++         bir dosya sistemi yerine bir bileşeni tanımlar: `rootfs` yoktur, çünkü
++         üst üste yığılacak katman yoktur; `#layerDigests` tek `application/wasm` blob'unu
++         doğrudan adlandırır, `#component` ise ihtiyaç duyduğu arayüzleri belirtir. `#architecture` `wasm`'dır
++         ve `#os` WASI kuşağını adlandırır (`wasip1`, `wasip2` ya da `wasip3`): bir çalışma zamanı
++         bir Wasm iş yükünü tanıyabilmek için bu iki alana göre dallanır. `Image.wasm` bir tane
++         kurar, `Image#wasmConfig` ve `Image.Handle#wasmConfig` onu geri verir ve o, `Oci.Config`'in
++         bir koludur. JSON, spesifikasyonun camelCase `layerDigests` anahtarını kullanır ve
++         ayarlanmamışsa `created` ile `author`'ı çıkarır.
+
+@ 0 4 0 1dcc5ae8720bc15812e7f40dc395b88e
++       Bir konteyner bir tanımdır; bir *görev* onun çalışan bir örneğidir: konteynerden
++       kök dosya sisteminin `Mount`'larıyla oluşturulur, başlatılır, sinyal gönderilir, beklenir ve
++       bu sırayla silinir (containerd, toplamadığı bir görevi silmeyi reddeder).
++       `Workload` açılabiliri bu diziyi bir kapsam için, her çıkış yolunda söküm ile birlikte gerçekleştirir.
+
+@ 0 4 0 11c5909806559372023ffca823af598a
++         `containerd.types.Descriptor` iletisi; bir `ImageRecord#target` manifestini bununla
++         gösterir. Kütüphanenin diğer tarafında aynı anlamı taşıyan OCI JSON `Oci.Descriptor`'dan uzak durmak için
++         `ContentDescriptor` olarak adlandırılmıştır. `platform` üyesi
++         modellenmemiştir.
+
+@ 0 5 0 129f734cb4a4932d158a72e07e03c236
++   entry .openable   `container.open[Workload](…)`'in arkasındaki given: kapsamdaki `Containerd^` üzerinde bir `Workload.Openable`
++       Companion nesnesindeki bir given; bu yüzden içe aktarma gerekmeden çözülür. Bir `Containerd^` given'ı,
++       bir `Monitor^` ve `Grpc.Error`, `Http2.Error`, `Async.Error` ve
++       `Protobuf.Error` için taktikler gerektirir; bunların hepsini yakalar.
++   entry .Grant   iş yüklerine özgü yetkiler: `Launch` (görev başlatılır) ve `Signal` (ona sinyal gönderilebilir)
+
+@ 0 8 0 1cf98d992da8920711689c76b2413d58
++         aperture'ın açık `Grant` hiyerarşisindeki iki trait; `Launch` ve `Signalling` kipleriyle
++         seçilir ve bir bloğun aldığı `Workload.Handle`'ı inceltir; böylece `await` yalnızca
++         başlatılmış bir görevde, `kill` ise yalnızca sinyal gönderme istendiğinde kullanılabilir.
++     entry .Launch   görevin açılışta başlatıldığı yetki; `await` sağlar
++     entry .Signal   `kill` sağlayan yetki
++         Yetki `Signal` adını korur; kipi ise `Signalling`'dir, çünkü `soundness` şemsiyesinde
++         `Signal` adını profanity'nin kesmesi tutar.
++   entry .Handle   çalışan ya da oluşturulmuş bir görevin kapsamlı tanıtıcısı: pid'i, durumu, çıkışı ve sinyalleri

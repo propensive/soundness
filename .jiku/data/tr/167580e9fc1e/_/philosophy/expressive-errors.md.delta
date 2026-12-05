@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 037cfceaa03558c210fcc809b1438d8d
++ Numaralar hatanın kimliğidir. Bir hata türünün bir bolt kodu vardır (modülünün numarası
++ ve modül içindeki kendi numarası) ve her nedenin bunun içinde bir numarası vardır; her kodun `doc/work/errors` içinde
++ nedeni ve olağan çözümleri açıklayan bir sayfası bulunur; böylece bir kullanıcının raporundaki `↯/s.100.2` tahmin
++ edilmek yerine aranıp bulunabilir.

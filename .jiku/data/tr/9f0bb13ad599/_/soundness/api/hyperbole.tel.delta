@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 13f0b291bf0a35e4032ec23791b92307
++ entry .tastySymbolTeletypeable   bir `Tasty.Symbol`'ü özelliklerinin iki sütunlu bir tablosu olarak işler
++     `Tasty.Symbol` için, bir `TastyPalette` gerektiren `Teletypeable` given'ı. Tabloda
++     ad için bir satır (önek soluk, ad kalın), ayarlanmış olanları vurgulanan bir bayraklar satırı
++     paletin `flagOn` rengi üzerinde, ayarlananları şu renk üzerinde gösteren bir özellikler satırı:
++     `propertyOn` üzerinde gösterilen bir özellikler satırı ve her ayrıntı için bir satır bulunur. Üst düzey bir given'dır, bu yüzden
++     `hyperbole` içinde içe aktarma olmadan, başka yerlerde ise adıyla çözümlenir:

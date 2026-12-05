@@ -1,0 +1,27 @@
+jiku 2 language
+
+@ 0 11 0 0d8437f96b7f51390097d96c0bd1f4ef
++ flare eklentisi (`etc/tools` içinde sabitlenmiş, `.pyrocosm/flare/config.tel` ile yapılandırılmış ve
++ `flareToolchain` içindeki `-P:flare:` seçenekleriyle denetlenen her bileşende etkin) sayımı
++ sağlar: yapılandırmadaki her kural kaynaklar üzerinde sayılır — bildirilmiş kaçışlar
++ (`unsafely`, `caps.unsafe` ailesi, `unsafe` önekli her ad, belirteçle
++ kapılanan her metot), derleyiciye güveni atlatanlar (`asInstanceOf`, `.nn`, `@unchecked`, `???`, her şeyi yakalayan
++ catch kolları), kısmi okumalar ve akış çekirdeğinin sınırlamayı amaçladığı buyurgan
++ yapılar. `make unsafety`, `flare metrics --dry-run`'ı çalıştırır ve sonucu yazdırır; `flare metrics` onu
++ git notlarına, commit commit kaydeder; böylece eğilim bir yol haritası paragrafında değil git'te
++ yaşar. Bir kural zaten kapı görevi görür: `S1.1`, yani `(using Unsafe)` alan bir metodun
++ `unsafe…` olarak adlandırılması gerektiği kuralı, derlemeyi başarısız kılar; tersi olan `S1.2` ise tavsiye niteliğindedir ve onu
++ ihlal eden sekiz tanım `doc/work/standards/naming.md` içinde listelenir.
+
+@ 0 7 0 0d173ddf177ff3580a0262c16790a340
++ Yakalama ve ayrılık denetimini uygulanabilir kılan tarifler — bir türün ne zaman Exclusive,
++ Shared, Unscoped, Mutable ya da Pure olduğu ve aralarındaki kafes tuzakları; dürüst given oyun kitabı
++ (`(tactic: Tactic[E]) => ((X is TC)^{tactic})`, bağlam sınırları yerine açık, yakalayan
++ kanıt); taze bir sonucun nerede üretilip nerede üretilemeyeceği; `consume` ve ödünç dikiş yerleri; bir
++ testin ne yapıp ne yapamayacağı — yalnızca 2400 satırlık bir günlük olan `rep/DECISIONS.md` içinde girdiler olarak bulunur. Bunların
++ yeri, `safety-2`'nin dayandığı etiket sözcük dağarcığıyla ve her etiket için onaylanmış tek
++ kaçış kapısı biçimiyle birlikte `doc/work/standards/capabilities.md`'dir; `doc/work/philosophy/capture-checking.md`'den de bir gösterici olmalıdır.
+
+@ 0 2 0 184abde0f441241915e910e4b48261e0
++ Tamamlanma koşulu: `doc/work/standards/capabilities.md` vardır, sayımın tanıdığı her etiketi tanımlar ve
++ `rep/DECISIONS.md`'nin tarif bölümleri yeniden anlatmak yerine ona bağlantı verir.

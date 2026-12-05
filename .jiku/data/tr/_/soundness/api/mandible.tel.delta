@@ -1,0 +1,852 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1920c2d1eb1b711e11f86530cc5798cd
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 03c7e18b61ef542106b726a70abea6aa
++ info   değer olarak JVM sınıf dosyaları: metotlar, simüle edilmiş yığınlarla bayt kodu, bildirim yüzeyleri ve üst tür kapanışları
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 4 0 1db668b972be760e13c28d0f76c9e058
++     _Mandible_, JVM sınıf dosyalarını — `scalac` ya da `javac` tarafından üretilen `.class` çıktısını —
++     değişmez, türlendirilmiş değerlere okur; böylece bir program, derleyicinin ve eniyileyicinin
++     gerçekte ne ürettiğini varsaymak yerine inceleyebilir. Dosyaları JDK'nın kendi
++     `java.lang.classfile` API'si üzerinden okur ve bir sınıfın her biri bir değer olan üç görünümünü sunar:
+
+@ 0 10 0 135a1714c18750f41cd4d3fe5c9dc139
++     - `Classfile`, **bayt kodu** görünümüdür: bir sınıfın metotları, her biri kendi `Bytecode`'u ile;
++       bu, türlendirilmiş bir `Bytecode.Opcode`'a çözülmüş `Bytecode.Instruction`'ların bir listesidir ve
++       her talimat geldiği kaynak satırını ve çalıştıktan sonraki işlenen yığınının bir simülasyonunu taşır.
++       Bir terminalde renkli bir tablo olarak görüntülenir; `disassemble` ise alıntılanmış bir bloğu derler
++       ve bayt kodunu doğrudan geri okur.
++     - `ClassSurface`, **bildirim** görünümüdür: derlenmiş bir tüketicinin bağlandığı adlar, tanımlayıcılar,
++       erişim bayrakları, üst türler ve jenerik imzalar; aynı kaynağın iki derlemesi arasında meşru
++       olarak farklılık gösterebilecek hiçbir şey yer almaz.
++     - `ClasspathIndex`, JVM iç sınıf adlarını, bellekte tutulan bir sınıf kümesi ile bir sınıf yolu
++       üzerinden `ClassSurface`'lerine çözümler ve bir sınıfın üst tür kapanışını dolaşır.
+
+% 2 1 0 1d43f5285e1b8aee0306338a1a2e3411
+
+% 3 1 0 054d364bee67c2c01a357a9787bcb359
+
+% 0 1 0 14f9c325451410601fe228db57704df4
+
+% 0 1 0 1f983654f665ce53141df93c51bdaf88
+
+% 0 1 0 0241d3a9a95acaa908c9acf176572b87
+
+% 0 1 0 1291bede785a4b991d64c5560f01fcb1
+
+% 0 1 0 17542073aa1c969e02d761693a2945c4
+
+% 1 1 0 161779758abc7fe0134845eb51e2e93d
+
+@ 0 6 0 0ca39a28b286bc7d1cb12bae2628788c
++     Bir sınıf dosyası, `classloaders` paketinden adıyla seçilen ve kapsamda given olarak bulunan
++     `Classloader` aracılığıyla bulunur (`import soundness.*` hiçbir given içe aktarmaz) ya da herhangi bir
++     bayt akışından `read[Classfile]` ile okunur. Kütüphanenin tek bir kaynak kümesi vardır, `mandible.core`;
++     bu küme yalnızca JVM içindir: `java.lang.classfile`'a, `disassemble` için aşamalama derleyicisine
++     ve JVM sınıf yoluna bağımlıdır. Her şey `soundness` şemsiyesine
++     dışa aktarılır.
+
+@ 0 3 0 039ac435d8a0dd2713fe2374eb40b8a8
++     `Bytecode`'u bir terminalde görüntülemek için kapsamda bir `BytecodePalette` gerekir; bu, kaynak
++     başvuruları, kaynak satırları ve yığın çerçevesi için renkleri adlandıran bir `Palette`'tir; varsayılan
++     bir palet sağlanmaz, bu yüzden bir program kendi paletini tanımlar.
+
+% 0 1 0 13f6a90709bec59811f8f95538a20c67
+
+% 0 1 0 06fda04bfab89fe80f587a08b948b92f
+
+% 0 1 0 0cdd25c63e91a0931965c8f415d89465
+
+% 0 1 0 14fe61781865c78004a55228c07a7857
+
+@ 0 1 0 0059f7443a7ac1540a03af0e5c3c5f88
++ entry .Classfile   ayrıştırılmış bir JVM sınıf dosyası: metotları, bunların bayt kodu ve kaynak öznitelikleri
+
+% 1 1 0 0a29464758eebd2c08784f72bc91abfe
+
+@ 0 4 0 0e376ef40b3cd6730f32dd97eaa83baa
++       Bir `Classfile`, tek bir `.class` dosyasının baytlarını sarar; bunlar ilk kullanımda JDK'nın
++       `java.lang.classfile` API'si ile ayrıştırılır. Sınıf yolunda adıyla ya da türüyle, kapsamdaki
++       given `Classloader` aracılığıyla bulunur ya da `Aggregable by Data` olduğundan herhangi bir bayt
++       kaynağından — bir dosya, bir kaynak, bir akış — `read[Classfile]` ile okunur.
+
+% 2 1 0 1c809734db7b63ef0aa5e93c89dc2adc
+
+% 3 1 0 11873b6197d81c9301941987fc3e7e00
+
+% 4 1 0 1eb184e992b475c20e1ba886d5cd6079
+
+% 0 1 0 0aa67ed5acff682c175168de660c91fc
+
+% 0 1 0 183a0324b0ac44ba06edfe66574ff368
+
+% 1 1 0 11772f6f277968021ad02f925eb33306
+
+@ 0 6 0 19eb552dad69a5ab0bab9e135f83b9dc
++       Üyeleri, bir disassembler'ın ve bir yığın izi çözümleyicisinin ihtiyaç duyduğu parçalardır: `#methods`,
++       her biri `bytecode`'u istek üzerine çözülen bir `Classfile.Method`; `#sourceFile`,
++       `SourceFile` özniteliği; ve `#sourceDebugExtension`, inline edilmiş kodun sentetik satır numaralarını
++       yazıldığı yere geri eşleyen JSR-45 SMAP'i. Bir sınıfın bildirim yüzeyi —
++       alanlar, bayraklar, üst türler, imzalar — ayrı bir görünüm olan
++       `ClassSurface`'tir.
+
+@ 0 2 0 01bd82d2e693b76007d085202a970f31
++       Bir `Classfile` hiçbir yetenek tutmaz: baytları oluşturma sırasında içine kopyalanır, bu yüzden
++       değer serbestçe saklanabilir, paylaşılabilir ve aktarılabilir.
+
+% 1 1 0 185c8fe5dc4d9b481f7b12bd66d341fb
+
+% 1 1 0 0c5192e1f2ae001b0728d25ceea5eabc
+
+% 1 1 0 11d62d6ce8c98b4702fc105ec6175cd0
+
+@ 0 9 0 19e641142038b19b19a0af0566c05f3c
++   entry .Error   bir sınıf dosyası okunamadığında bildirilir
++       Hata `↯/s.88.2`: _there was an error reading the classfile_. Sınıf dosyası okuyucularının
++       bildirmesi için tanımlanmıştır; `Classfile` yapıcısının kendisi ayrıştırmayı bir üye ilk kez
++       kullanılana dek erteler, `Classfile.apply` ise sınıf yükleyicinin sahip olmadığı bir sınıf için
++       hata bildirmek yerine `Unset` verir.
++   entry .aggregable   herhangi bir bayt akışından `read[Classfile]` olarak bir `Classfile` okur
++       Bir dosyanın, bir sınıf yolu kaynağının ya da başka herhangi bir `Readable` kaynağın sınıf dosyası
++       olarak okunmasını sağlayan `Aggregable by Data` given'ı: akışın tamamı tek bir `Data`'da toplanır
++       ve sarılır. Baytlar, sonucun bir üyesi kullanılana dek ayrıştırılmaz.
+
+% 2 1 0 040aa88d4a78ab3d0d8e4aeb7bf2d722
+
+% 3 1 0 0a9f7ea877b540760aa5dacfa8d39623
+
+% 4 1 0 137cabb64dafeaf31fcaa00485ec9fca
+
+% 5 1 0 1b3d7d88f1e7123b1ad7f27d20eeca6e
+
+% 0 1 0 0fe6d59753759fcd04b7d21dbd7f4761
+
+% 1 1 0 1cb7ed36a2fa38860780db3d8ce26ba2
+
+@ 0 6 0 0a96ebace5d6a15412960394d4084581
++   entry .apply   bir kaynak adının ya da bir türün sınıf dosyası, kapsamdaki `Classloader` aracılığıyla
++       `Classfile(name)`, `name` konumundaki sınıf yolu kaynağını — uzantısıyla birlikte bir JVM iç adı,
++       `scala/Option.class` — kapsamdaki given `Classloader` aracılığıyla okur;
++       `Classfile[T]` ise `T`'nin sınıfını `ClassTag`'i ile bulur ve ikili adının gösterdiği kaynağı
++       okur, böylece iç içe bir sınıf `Outer$Nested.class` olarak çözümlenir. Sınıf yükleyicide böyle bir
++       kaynak yoksa her ikisi de `Unset` verir.
+
+% 2 1 0 1c8279000b2e18321d357c63df38677a
+
+% 3 1 0 06a2a920726a14d31644e9eb72e1fa2f
+
+% 4 1 0 0e189c0fa199af110e66364e1f55b106
+
+% 0 1 0 0c480d90f6383902082ef5016d54974c
+
+% 0 1 0 17f21b87f593c6d70cd3aa06d63d6455
+
+% 1 1 0 11986e170af019891864e06aad61cef5
+
+@ 0 19 0 0c76b21bd3c43c900f85a708be5eb40b
++       Tür biçimi bir `ClassTag` alır; bu yüzden bir sınıf ya da bir object'in türü için çalışır, ancak
++       uygulanmamış bir tür yapıcısı için çalışmaz; hellenism'deki `Classloader[T]`, sınıf yükleyicinin
++       kendisini bulmaya yarayan karşılık işlemdir.
++   entry #sourceFile   `SourceFile` özniteliği: sınıfın derlendiği kaynağın adı
++       Derleyicinin kaydettiği şekliyle, dizin olmadan yalnızca dosya adı, `Option.scala`; ya da sınıf
++       dosyası böyle bir öznitelik taşımıyorsa, bazı üretilmiş sınıflarda olduğu gibi, `Unset`.
++       Bir yığın izinin bildirdiği dosya adı budur ve `Bytecode#sourceFile` onu görüntülenen
++       listeye taşır.
++   entry #sourceDebugExtension   varsa, metin olarak JSR-45 `SourceDebugExtension` özniteliği
++       Özniteliğin gövdesi bir SMAP'tir; derleyicinin inline edilmiş koda ayırdığı sentetik satır
++       numaralarını, yazıldıkları dosyaya ve satıra düzey düzey geri çeviren bir kaynak eşlemidir.
++       Inline içermeyen bir sınıf için `Unset`'tir. Bir yığın izi
++       çözümleyicisi, inline edilmiş bir çerçeveye gerçek çağrı yeri satırını vermek için onu okur;
++       metni digression'daki `Smap.parse` çözer.
++   entry #methods   sınıfın metotları, sınıf dosyasındaki sırayla, her biri bir `Classfile.Method`
++       Yapıcılar `<init>`, statik bir başlatıcı `<clinit>` olarak görünür; derleyicinin sentetik
++       metotları — lambda gövdeleri, köprüler, varsayılan getter'lar — ise derlenmiş adlarıyla
++       yer alır. Liste ilk kullanımda bir kez hesaplanır ve ayrıştırma o sırada gerçekleşir.
++   entry #Method   bir sınıf dosyasının tek bir metodu, adı ve çözülmüş bayt koduyla
+
+% 1 1 0 08e1778932544c491db390c8d21c5ca3
+
+@ 0 4 0 17cdbfb757929f900309bbcdccfda5f0
++         Bir `Classfile.Method`, `Classfile#methods` tarafından oluşturulur ve doğrudan oluşturulmaz.
++         `#name`'i metodun derlenmiş adıdır; `#bytecode` ise `Code` özniteliğini bir
++         `Bytecode` değerine çözer: her talimat ofsetiyle, ait olduğu kaynak satırıyla
++         ve metodun yığın eşlem çerçevelerinden simüle edilen işlenen yığınıyla birlikte.
+
+% 2 1 0 03389adfa4f5b8e70d7e96d582bec0fc
+
+% 3 1 0 062dac09fcb44991069db7b81e36844f
+
+% 0 1 0 066c7de4214f31cd1db1c856202b68b2
+
+% 0 1 0 06d9d2933d6fdd8f021b8f31f35ad741
+
+% 1 1 0 0adc9883aa2c8f190a148f07ac671cc9
+
+@ 0 12 0 1329127a4f67b4e009d1c50bd4b74172
++     entry #name   sınıf dosyasının yazdığı şekliyle metodun adı
++         Kaynaktaki ad değil, derlenmiş ad: bir yapıcı `<init>`, `+` gibi bir operatör
++         `$plus`, bir lambda gövdesi ise `$anonfun$…` olur. digression'daki `StackTrace.rewrite`
++         böyle bir adı kaynaktaki yazımına doğru geri çevirir.
++     entry #bytecode   metodun `Code` özniteliğinin bir `Bytecode`'a çözülmüş hali ya da soyut bir metot için `Unset`
++         Metodun her talimatını bir `Bytecode.Opcode`'a çözer, dallanma hedeflerini bayt
++         ofsetlerine çözümler ve bunlar boyunca işlenen yığınının bir simülasyonunu yürütür:
++         her talimattan sonraki yığın `Bytecode.Opcode#transform` ile hesaplanır ve her etikette
++         metodun `StackMapTable` çerçevelerinden sıfırlanır; böylece bir dallanma hedefindeki yığın,
++         düz akış yolunun bıraktığı değil, doğrulayıcının kaydettiği olur. `LineNumberTable`'daki satır
++         numaraları her satırın ilk talimatına eklenir.
++         Kodu olmayan bir metot — soyut ya da native — `Unset` verir.
+
+@ 0 2 0 1c7d035f7e41001c13d668953ab0c2aa
++         Sonuç, sınıfın `sourceFile`'ını ve metodun bildirilen `maxStack` ve
++         `maxLocals` değerlerini taşır.
+
+@ 0 1 0 13b0f6677f9a2d9502c0fc9ab10e55bd
++ entry .Bytecode   bir metodun talimatları; her biri çözülmüş, kaynak satırına yerleştirilmiş ve simüle edilmiş işlenen yığınıyla
+
+% 1 1 0 073c54f03a31fd0f0c3606655f4c37ad
+
+@ 0 7 0 194935b86ba7ad96131b9431a10945a1
++       Bir `Bytecode`, tek bir metodun çözülmüş `Code` özniteliğidir: `#instructions`'ı, her biri
++       türlendirilmiş bir `Bytecode.Opcode`'u bayt `offset`'iyle, başlattığı kaynak `line`'ıyla ve
++       talimat çalıştıktan sonraki haliyle işlenen `stack`'iyle — bir `Bytecode.Frame` listesi —
++       eşleştiren bir `Bytecode.Instruction`; ayrıca metodun bildirilen `#maxStack` ve
++       `#maxLocals` değerleri ve sınıfın `#sourceFile`'ı. Sınıf yolundaki bir sınıftan
++       `Classfile.Method#bytecode` ile ya da yerinde derlenen alıntılanmış bir bloktan `disassemble` ile
++       üretilir; çözümleme için `Instruction`'lardan elle de oluşturulabilir.
+
+% 2 1 0 0a59f980ac2275cd1a8eba398baa07bc
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 1ed208c6190d0771065e9572b432d914
++         label Kapsamdaki sınıf yükleyici aracılığıyla bulunan bir sınıf dosyası
+
+% 1 1 0 15ed6fd5776675e613ca09fde5875982
+
+% 2 1 0 0650345239b0591e0d02277badf290a6
+
+% 3 1 0 12aa4bc1a48157c800d3608ac1610637
+
+% 5 1 0 113b93825f6be35306028addbac218fd
+
+% 1 1 0 1668aed0eb07e20209e2f836f53c23aa
+
+@ 0 1 0 0d6d6ad44d9c18cf0fe8b4005798ad57
++         label Metotlarından biri, adıyla
+
+% 1 1 0 1818aa0219fbd45f099bcc19b6a63c7d
+
+% 2 1 0 125cf5e9dfb7c2e413e8569c3d9f9c4f
+
+% 3 1 0 12775983f52b2bd21c8746192aa01c7e
+
+% 5 1 0 018c8d2302fe042304aac8422a127b27
+
+% 6 1 0 0c94fb37988a701d051dc92fc7b3d01b
+
+% 7 1 0 1ec000f9e0ab1ad808c797769886a0b4
+
+% 1 1 0 1cf058140e7c1b45199a73397c809e3d
+
+@ 0 1 0 1a1646c18f26db8a1f6b53cbd997dbe2
++         label Bayt kodu, işlem kodları olarak listelenmiş
+
+% 1 1 0 007138b856d0d1f819aed33976a3bf16
+
+% 2 1 0 17b81819b84529f0196c0f176c62056f
+
+% 3 1 0 04dfad0fb1623cfc09bd218c252f4b1d
+
+% 5 1 0 111b8fe615b76b8a0013f254ec1134bf
+
+% 6 1 0 114a828d0e2b8e3f135355c6916e8ac3
+
+% 7 1 0 04d7ab91e608ace701a22f612037a384
+
+% 8 1 0 18d3c1801b87d4cb0f06c0b6bd5b4680
+
+% 0 1 0 1f3939f165a06de408c8c330fe7d3093
+
+% 1 1 0 0ec0d46c738358301839e3e9e1f3049e
+
+@ 0 1 0 1b41bc8c7636d36d1e2f64908ffb12dd
++         label Çözülmüş tek bir talimat: ofseti, satırı ve bıraktığı yığın
+
+% 1 1 0 1ecd2e923f0265820324c9c236fa7875
+
+% 2 1 0 1f8fbc31543f5d7f025c79d574899dc7
+
+% 3 1 0 1ca8cfaa15f99cf2110c0d21c246c698
+
+% 5 1 0 15b5a02e0bcdbf530bf62ccbe0e726e7
+
+% 6 1 0 16a19c8a9a5b9ff30dbf7bc87d940efe
+
+% 7 1 0 19c63d1ef51570011268d9ae614e9d1a
+
+% 8 1 0 1378dba0875d7491175a7732f5002fca
+
+% 0 1 0 0c0bc6cee4fd6562120fca717d2baf70
+
+% 0 1 0 0691ac112bf824661ffda58d5374d919
+
+% 1 1 0 1b87ae96f783dee9164b9110ce3d80db
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 4 0 18cdc2947e7d4d4306bd79a7b666d269
++       İşlenen yığını bir ölçüm değil, bir simülasyondur: `Bytecode.Opcode#transform`, her işlem kodunun
++       tanımına göre itip çektiğini uygular ve metodun `StackMapTable`'ı onu her dallanma
++       hedefinde sıfırlar. Yığındaki bir başvuru, onu iten talimat bir sınıfı adlandırıyorsa
++       `Frame.L(className)`, adlandırmıyorsa `Frame.L(t"?")` olur.
+
+@ 0 5 0 1f89ddb201b172ea146083554b46acee
++       Görüntüleme için kapsamda bir `BytecodePalette` gerekir: `bytecode.teletype`, kaynak konumu,
++       ofset, işlem kodu (`Opcode#cost`'a göre renklendirilmiş) ve yığından oluşan dört sütunlu bir tablodur;
++       `bytecode.printable` ise onu yazdırır. `#linearize`, bir metodun yaptığı statik ve fiilen statik
++       çağrıları sınırlı bir derinliğe kadar çağrılanların bayt koduna izler; sıcak bir yolun
++       tam talimat dizisi bu sayede tek bir listede görülür.
+
+% 1 1 0 0c3d64caef1b8ebf03167e4686319095
+
+% 1 1 0 0219988a0f395c471eeca045d951f59f
+
+% 0 1 0 135e3219365786e40fc64f2ec5bed0f0
+
+@ 0 13 0 14925e53763e03fe1f4123cb90860efc
++   entry .teletypeable   bayt kodunu renkli bir tablo olarak görüntüler: kaynak satırı, ofset, işlem kodu ve yığın
++       Bir `BytecodePalette` gerektiren `Teletypeable` given'ı. Talimat başına bir satır: talimatın bir
++       satırı başlattığı yerde kaynak dosya ve satır (paletin `bytecode` ve `sourceCode` renklerinde),
++       alt simgeler olarak bayt ofseti, `Opcode#cost`'una göre renklendirilmiş işlem kodu
++       ve paletin `outline` renginde çerçevelenmiş simüle edilmiş yığın. Tablo
++       160 sütun için düzenlenir.
++   entry .printable   bir bayt kodu listesini `Printable` olarak yazdırır
++       `.teletypeable`'ın tablosunu yazdırıldığı terminal için görüntüler; bir
++       `BytecodePalette` gerektirir.
++   entry .stack   simüle edilmiş bir işlenen yığınını, bir `List[Bytecode.Frame]`'i, tek satırda görüntüler
++       Bir yığın için `BytecodePalette` gerektiren `Teletypeable` given'ı: çerçeveler en alttan başlayarak
++       gösterilir, `┊` ile ayrılır ve paletin `outline` renginde `┃` ile çerçevelenir.
++   entry .Frame   işlenen yığınının bir yuvası ya da bir doğrulama türü: bir ilkel, bir başvuru ya da bir dizi
+
+% 1 1 0 044e26d387b207eb00f8d4b1748cb5b2
+
+@ 0 1 0 19e22eea0c81884d054a701d51633500
++         Durumlar, ilkeller için JVM'nin tanımlayıcı harfleridir — `Z` (boolean), `B`
+
+% 0 1 0 1a80d7f6c0e4aa14145ad6f7967b49ea
+
+@ 0 4 0 17390f2fc92de7140cdcdcc7b6c11d03
++         bunlara ikili adıyla (`java.lang.String`) bir sınıfa başvuru için `L(name)`
++         ve başka bir çerçevenin dizisi için `Array(frame)` eklenir. Sınıfı bilinmeyen bir başvuru
++         `L(t"?")`'dir; doğrulayıcının özel türleri `L(t"null")`, `L(t"this")`,
++         `L(t"top")` ve `L(t"uninit")` olarak görünür.
+
+% 2 1 0 07b2249edebc56031ca2e5706f7ecc05
+
+% 3 1 0 0f9c5bf51f8e5b721bf4f6f53aa72804
+
+% 0 1 0 10733d2ec5a073f119f92e0544e55759
+
+% 0 1 0 1889a2308e8f03ed02630a3127988365
+
+% 1 1 0 1f367f4307b9933d03677630ab6bce60
+
+@ 0 16 0 018ae1aa61dbb49718a2bafd7146623e
++         Bir `Frame`, harfi olarak; bir başvuru için `*name`, bir dizi için `[frame]` olarak gösterilir.
++     entry .showable   bir çerçeveyi görüntüler: bir ilkelin harfi, bir başvuru için `*name`, bir dizi için `[frame]`
++     entry .parseOne   bir tanımlayıcıdan belirli bir konumdaki tek bir türü okur; çerçeveyi ve ondan sonraki konumu verir
++         `Frame.parseOne(descriptor, cursor)`, tanımlayıcısı `cursor`'da başlayan türü çözer —
++         bir harf, `[` önekli bir dizi ya da bir `L…;` sınıfı — ve onu hemen ardındaki
++         indeksle birlikte döndürür; bu, bir metot tanımlayıcısının parametre listesini dolaşan çağıran içindir.
++         Beklenmeyen bir karakter bir paniktir, çünkü bir sınıf dosyasından gelen tanımlayıcı iyi biçimlidir.
++     entry .fromFieldDescriptor   bir alan tanımlayıcısının çerçevesi, `I` ya da `Ljava/lang/String;`
++         Bütün bir alan tanımlayıcısını tek bir `Frame`'e çözer; sınıf adındaki `/` karakterleri
++         `.` olarak yeniden yazılır.
++     entry .fromVerificationType   bir `StackMapTable` doğrulama türünün çerçevesi
++         JDK'nın `VerificationTypeInfo`'sunu bir `Frame`'e eşler: basit türleri ilkellerine,
++         bir nesne türünü `L(name)`'e (ya da sınıf bir dizi sınıfıysa bir dizi çerçevesine),
++         `null`, `uninitializedThis` ve `top`'u `L(t"null")`, `L(t"this")` ve
++         `L(t"top")`'a, başlatılmamış bir nesneyi ise `L(t"uninit")`'e.
++   entry .Descriptor   parametre çerçevelerine ve sonucuna ayrıştırılmış bir metot tanımlayıcısı
+
+% 1 1 0 132d98d04b54df4d13383a47dc2b801c
+
+@ 0 4 0 0f11e8534c75f4a413866507cab74eca
++         `Bytecode.Descriptor.parse(t"(Ljava/lang/String;I)V")`, `#args`'ı `L(java.lang.String)` ve `I`
++         çerçeveleri olan ve `#result`'ı `Unset` olan bir `Descriptor` verir,
++         çünkü `V` void'dir. Talimat çözücü, bir çağrının kaç işleneni çektiğini ve bir sonuç itip
++         itmediğini bilmek için onu kullanır.
+
+% 2 1 0 172990762da62a3a165c3c855d2016b7
+
+% 3 1 0 080240b85a770de91969ca25af8dc868
+
+% 0 1 0 1ebbb4a65eb9b04a07d7f11dfbe01931
+
+% 0 1 0 0538383d0f1b484d1c1294c70665cb84
+
+% 0 1 0 0b0861542f68fc2901216fb20435459e
+
+% 1 1 0 085379f3d453e151036c9d1c2f1c14d2
+
+@ 0 6 0 0fe0f13431bb7df303b013c64935eb3b
++     entry .parse   bir `(…)R` metot tanımlayıcısını bir `Descriptor`'a okur
++         Metin `(` ile başlamalıdır; `)`'ye kadarki parametre türleri `#args`, dönüş türü ise
++         `#result` olur; `V` `Unset` olarak alınır. Hatalı biçimlendirilmiş bir tanımlayıcı panikler.
++     entry #args   parametre türleri, sırayla
++     entry #result   dönüş türü ya da `void` için `Unset`
++   entry .Instruction   çözülmüş tek bir talimat: işlem kodu, kaynak satırı, ortaya çıkan yığın ve ofset
+
+% 1 1 0 0acca7af543fe03505a3e764276d75f9
+
+@ 0 5 0 0a39c4f2aad7b39d0cc6f70a49ae8e7e
++         `Bytecode#instructions`'ın öğesi. `#line` her kaynak satırının ilk talimatında ayarlanır,
++         geri kalanlarda `Unset`'tir; `#stack`, talimattan sonraki simüle edilmiş işlenen yığınıdır
++         ya da simülasyon kaybedildiğinde `Unset`'tir; `#offset`, talimatın metodun kodundaki bayt
++         cinsinden konumudur; dallanma hedeflerinin ve
++         `Bytecode#effectivelyStaticCalls`'ın başvurduğu budur.
+
+% 2 1 0 0acd5c45ba53ecf3117ef4b253d67aee
+
+% 3 1 0 172905d2326718e508a162c3e4611c87
+
+% 0 1 0 0eb794703f4b2887195115965d5f746f
+
+% 0 1 0 0d9c7ce7306c99f106052751fcc6a2cc
+
+% 1 1 0 1ec2304a72213dc6197777a0b0a9665e
+
+@ 0 5 0 13f83908bb87a2a3102c826c95072873
++     entry #opcode   talimat, bir `Bytecode.Opcode` olarak
++     entry #line   bu talimatın başlattığı kaynak satırı ya da bir satırı sürdürüyorsa `Unset`
++     entry #stack   biliniyorsa, talimattan sonraki simüle edilmiş işlenen yığını, en üstteki önce
++     entry #offset   talimatın metodun kodu içindeki bayt ofseti
++   entry .Linearized   doğrusallaştırılmış bir listenin tek bir talimatı, inline derinliği ve geldiği metotla birlikte
+
+% 1 1 0 0c8b498c524ae3e9179e85eef2889833
+
+@ 0 13 0 0b83712bc0c07c151f6a6fceccf58540
++         `Bytecode#linearize`'ın döndürdüğü listenin öğesi. `#depth`, metodun kendi talimatları için
++         `0`'dır ve bir çağrılana izlenen her çağrı için bir artar;
++         `#source` çağrılanı `owner.method` olarak adlandırır ve `0` derinliğinde boştur;
++         `#instruction` talimatın kendisidir. Bir `List[Linearized]`, bir
++         `BytecodePalette` ile girintili bir liste olarak görüntülenir.
++     entry .teletypeable   doğrusallaştırılmış bir listeyi, her derinlik düzeyi için iki boşluk girintiyle görüntüler
++         `List[Bytecode.Linearized]` için bir `BytecodePalette` gerektiren `Teletypeable` given'ı:
++         her satır derinliğine göre girintilenir, önüne paletin `bytecode` renginde kaynak metodu
++         eklenir ve ardından işlem kodu gelir.
++     entry #depth   talimatın kaç çağrı derinlikte olduğu: listelenen metodun kendisinde `0`
++     entry #source   talimatın inline edildiği `owner.method` ya da `0` derinliğinde boş
++     entry #instruction   talimat
++   entry .Opcode   her JVM talimatı bir enum durumu olarak, işlenenleri çözülmüş
+
+% 1 1 0 12b00d07330c81810f0179c59f37e81d
+
+@ 0 11 0 1af2a1fedc5e1cb5019c4f0a34d3c62b
++         JVM talimat kümesinin her işlem kodu için, işlem kodu sırasıyla bir durum; böylece bir durumun
++         `ordinal`'ı işlem kodu numarasıdır: `Nop` (0)'dan `Jsr`, `GotoW` (200) ve `JsrW`
++         (201)'e kadar; aralıkları ayrılmış `Breakpoint`, `Impdep1`, `Impdep2` ve atanmamış
++         `OpCb` … `OpFd` doldurur. İşlenenler alanlara çözülür: bir yükleme ya da saklama
++         `slot`'unu taşır; `Bipush`, `Sipush`, `Ldc`, `LdcW` ve `Ldc2W` `value`'sunu;
++         her dallanma bayt ofseti olarak `target`'ını; `Tableswitch` ve `Lookupswitch`
++         tablolarını; bir alan talimatı `owner`, `field` ve `descriptor`'ını; bir çağrı
++         `owner`, `method` ve `descriptor`'ını (`Invokeinterface` ayrıca `count`'unu,
++         `Invokedynamic` ise yalnızca `method` ve `descriptor`'ını); `New`, `Checkcast`, `Instanceof` ve
++         `Anewarray` sınıfını; `Newarray` öğe `Frame`'ini; `Multianewarray` sınıfını
++         ve `dimensions`'ını; `Iinc` ise `slot` ve `const`'unu.
+
+@ 0 3 0 0f6e06e27992daa60334be792de4af7d
++         Sınıf adları `.` içeren ikili adlardır, `java.lang.String` gibi; bir `Invokedynamic`
++         metot adının `StackTrace.rewrite` ile adı çözümlenir, böylece bir lambda çağrı yeri
++         `$anonfun$1` yerine `λ₁` olarak okunur.
+
+% 2 1 0 0578f2e46626a7d908e6e51b97693696
+
+% 3 1 0 04c249bad750aef2136a2945deee0c6e
+
+% 0 1 0 1ea1e5ad81a87c221ea210d0b1e8c9e2
+
+% 0 1 0 0b0504f0023cbf1717545514c5c37609
+
+% 0 1 0 06bb7a36435eaa7f0b3485f0ba9528fe
+
+% 0 1 0 13c21367a0473733000d0ddf7ba4d4b8
+
+% 1 1 0 185254f42342d7ea14965af8164bcc26
+
+@ 0 29 0 0a7849a705766a4c0754a877e44f2f0f
++         Bir işlem kodu, bileşik bir adın parçaları arasında `·` ve sabitler ile yuvalar için alt simgelerle
++         yazılan anımsatıcısı (`a·load₀`, `i·const₋₁`, `dup²∕₁`) ve ardından işlenenleri olarak
++         `Showable`'dır; ayrıca anımsatıcıyı `#cost`'a göre renklendiren ve işlenenleri italik yapan
++         `Teletypeable`'dır. Her iki given da companion nesnesinde anonimdir, bu yüzden
++         her zaman kapsamdadır. Bir `Opcode`, JDK'nın talimat modelinden
++         `.apply` ile okunur.
++     entry .apply   bir `java.lang.classfile.Instruction`'ı bir `Opcode`'a çözer
++         `Opcode(instruction, labels)`, JDK'nın talimat nesnesini işlem kodunun enum durumuna eşler
++         ve işlenenlerini çözer. `labels`, kodun `Label`'larını bayt ofsetlerine eşler;
++         böylece bir dallanmanın `target`'ı bir ofset olur; etiketi eşlemde bulunmayan bir talimat
++         `0` alır. Çözücünün tanımadığı bir işlem kodu bir paniktir.
++     entry #cost   talimatın kabaca göreli maliyeti, `0` ile `3` arasında
++         Bir listeyi renklendirmek için kullanılan kaba bir sıralama: sabitler, yüklemeler, saklamalar, yığın
++         karıştırmaları ve genişletici dönüşümler için `0`; aritmetik, karşılaştırmalar, koşullu
++         dallanmalar ve statik ya da özel çağrılar için `1`; dizi erişimleri, alan erişimleri, dönüştürmeler,
++         koşulsuz atlamalar, dönüşler ve sanal çağrılar için `2`; switch'ler, bellek ayırmaları,
++         monitörler, `athrow`, arayüz ve dinamik çağrılar için `3`.
++     entry #describe   bildiği işlem kodları için, talimatın ne yaptığının tek satırlık bir açıklaması
++         Sabit ve itme talimatlarını ve ayrılmış işlem kodlarını sözcüklerle açıklar —
++         `push the int constant 1` — geri kalanlar için `unrecognized` verir.
++     entry #highlight   talimatın `#cost`'u için renk; deniz mavisinden (`0`) kızıla (`3`)
++     entry #transform   önceki yığın verildiğinde, bu talimattan sonraki işlenen yığını
++         Yığın simülasyonu: talimatın tükettiğini çeker ve ürettiğini iter;
++         bir `int` sonucu için `Frame.I`, bir `new` nesnesi ya da sınıf türünde yüklenmiş bir alan için
++         `Frame.L(name)`, talimatın adlandıramadığı bir başvuru için `Frame.L(t"?")` ve bir çağrı için
++         metodun dönüş çerçevesi (tanımlayıcısından ayrıştırılır) kullanılır. Yığında en üstteki
++         öncedir. Boş bir yığında `Dup` başarısız olur; gerektiğinden kısa bir yığındaki karıştırma
++         yığını olduğu gibi bırakır.
++   entry .Error   derlenmiş sınıf dosyası açılamadığında ya da okunamadığında `disassemble` tarafından bildirilir
+
+% 1 1 0 0b0df258ef9aae231687055ee5199136
+
+@ 0 27 0 03babe12e28e7cb018b6eb51597f592d
++         Hata `↯/s.88.3`, _the bytecode could not be extracted because …_, bir `#reason` ile:
++         aşamalama derleyicisi okunacak bir sınıf dosyası bırakmadığında `ClassfileMissing` (295.1, _the generated classfile could not be opened_),
++         dosya kesik olduğunda ya da üretilen metot içinde bulunamadığında `ClassfileUnreadable` (295.2, _the
++         generated classfile could not be read_).
++         `disassemble`, kapsamda bir `Tactic[Bytecode.Error]` gerektirir.
++     entry .Reason   çıkarmanın neden başarısız olduğu: `ClassfileMissing` ya da `ClassfileUnreadable`
++         `number`'ı hatanın alt numarası olan bir `Clarification`: `ClassfileMissing` `1`,
++         `ClassfileUnreadable` ise `2`'dir.
++     entry .communicable   bir `Reason`'ı hatanın içerdiği ileti olarak görüntüler
++     entry #reason   neden
++   entry #sourceFile   kaydedilmişse, metodun sınıfının derlendiği kaynak dosyanın adı
++   entry #instructions   metodun talimatları, kod sırasıyla
++   entry #maxStack   metodun bildirdiği azami işlenen yığını derinliği
++   entry #maxLocals   metodun bildirdiği yerel değişken yuvası sayısı
++   entry #embed   listenin satır numaralarını, kod oraya yazılmış gibi bir `Codepoint`'e kaydırır
++       `bytecode.embed(codepoint)`, kod noktasının satırını (bir eksiğiyle) her talimatın `line`'ına
++       ekler ve `sourceFile`'ı kod noktasının kaynak yolunun son parçasıyla değiştirir.
++       `disassemble` bunu kullanır; böylece geçici bir dosyada derlenen bir bloğun bayt kodu,
++       bloğun yazıldığı dosya ve satıra göre bildirilir.
++   entry #linearize   çağrıları, sınırlı bir derinlik ve uzunluğa kadar çağrılanların bayt koduna izler
++       `bytecode.linearize(resolver, maxDepth, maxInstructions)` talimatları dolaşır ve
++       her `Invokestatic`'te ve `#effectivelyStaticCalls`'ın bilinen bir sınıfa yönlendiğini gösterdiği
++       her `Invokevirtual` ya da `Invokeinterface`'te, çağrılanın `Bytecode`'u için `resolver(owner,
++       method, descriptor)`'a başvurur ve onun talimatlarını yerinde,
++       bir düzey daha derinde, çağrı talimatından sonra listeler. Çözümleyici bulamadığı bir metot için
++       `Unset` döndürür ve bu durumda çağrı tek başına listelenir. `maxDepth` (varsayılan `3`)
++       iç içeliği, `maxInstructions` (varsayılan `1000`) ise listenin toplam uzunluğunu sınırlar.
+
+% 2 1 0 05d36e433eaabfa61aa08aae7d3b6b8c
+
+% 3 1 0 1abef0dd8fda79c21154ef1e5990afa9
+
+% 0 1 0 04a2c75556fe475c1aaf0964ca749a91
+
+% 0 1 0 1a215e8d89df14ed160fd68af00264ea
+
+% 0 1 0 0b55426606d4529d0fef93dc799f45ce
+
+% 1 1 0 0acd3436adafb1001f88bd212115181a
+
+@ 0 9 0 1c97cdcff354dbec1ac31e53b6cf209a
++       Sınıf yolu üzerinde bir çözümleyici `Classfile` ile yazılır: sahibin sınıf dosyasını bulun,
++       metodu adıyla arayın ve `bytecode`'unu alın.
++   entry #effectivelyStaticCalls   alıcısı bilinen bir tekil olan sanal ve arayüz çağrılarının ofsetleri
++       `invokevirtual` ya da `invokeinterface` aracılığıyla yapılan ve alıcısı, çağrıdan önceki simüle edilmiş
++       yığında tam olarak çağrının kendi sahip sınıfının `Frame.L(owner)`'ı olan bir çağrı —
++       bir Scala `object`'inin `MODULE$`'ı üzerindeki bir çağrı gibi — yalnızca o sınıfa yönlenebilir, bu yüzden
++       statik bir çağrı gibi izlenebilir. Sonuç, bu tür çağrıların bayt ofsetlerinin kümesidir;
++       sınıfı bilinmeyen (`L(t"?")`) ya da farklı bir sınıftan olan bir alıcı hariç tutulur; simüle edilmiş
++       yığını alıcısını tutamayacak kadar sığ olan bir çağrı da öyle.
+
+% 2 1 0 1c6ee6b38af9053318ecc87035a642eb
+
+% 3 1 0 0f813fa170d15ee1199d9acd052cb961
+
+% 0 1 0 0c3a76c92cd0350e199ea3d9252c8273
+
+% 0 1 0 126daffedd8154771896783ff889dbc9
+
+% 0 1 0 10865d9d3ad1149c1ed173aabd458e95
+
+% 0 1 0 02e7846a02a361b0198af25947f86c1a
+
+% 0 1 0 1d23daa4520abfe91f6a45ef54789a6d
+
+% 0 1 0 02226bc55860518c018088cccaccbd6b
+
+% 1 1 0 124744871c17df7f15d33de69c0104e4
+
+@ 0 1 0 002d1756b6843d201b8f45220e46169f
++ entry .ClassSurface   bir sınıfın bildirim yüzeyi: derlenmiş bir tüketicinin bağlandığı şey, başka hiçbir şey değil
+
+% 1 1 0 06acd5ee1df57f9e06ccf6131fe9e615
+
+@ 0 9 0 0cf0e61aad9d897c02dd4280957f2930
++       Bir `ClassSurface`, **bağlanma yüzeyine** indirgenmiş bir sınıf dosyasıdır: iç
++       `#name`'i, erişim `#flags`'i, `#superclass`'ı, `#interfaces`'i, jenerik `#signature`'ı ve
++       `#members`'ı — her biri ad, tanımlayıcı, bayraklar, jenerik imza, bildirilen istisnalar ve
++       inline edilebilir sabitle birlikte `ClassSurface.Member` olarak alanlar ve metotlar. `Code`,
++       `SourceFile`, `LineNumberTable` ve ek açıklamalar bilerek atılır: aynı kaynağın iki derlemesi,
++       bir tüketicinin bağlandığı şeyi değiştirmeden bunların hepsinde farklılık gösterebilir.
++       Bu, sürümleri ikili uyumluluk açısından karşılaştırmaya yönelik görünümdür; üyelerin seçiciye,
++       arayüzlerin ve istisnaların ada göre sıralanmasının, derlemenin bir yan ürünü olan dosya
++       sırasında tutulmamasının nedeni budur.
+
+% 2 1 0 00218b28cefb5fdb01272fc2857b1d72
+
+% 3 1 0 0755e65faeb4a5451b19759e5ac2e6a0
+
+% 4 1 0 06fa97dc687e039307576ac074b01608
+
+% 5 1 0 1284b7d1484bb5711e80b8c30e38f195
+
+% 0 1 0 176a69fb4fea21211c019b20a7f96886
+
+% 0 1 0 07e486c19e15f39e0ff0126bbe581a6f
+
+% 0 1 0 110cef3df8ce92f40e7a0250e6f8dce0
+
+% 0 1 0 0112ae64943fee8e0c32c7f051254b94
+
+% 1 1 0 1eb5e4b35bd39d1a14094cbf4971e265
+
+@ 0 4 0 177236afcfc6c714092001875a42e7ee
++       Adlar, bir sınıf dosyası içindeki her başvurunun yazdığı gibi JVM iç adlarıdır,
++       `java/lang/String`. İç içe bir sınıfın erişilebilirliği, sınıfın kendi bayraklarının `protected`
++       bir üye sınıfı paket-özel olarak yanlış bildireceği yerde `InnerClasses`
++       özniteliğinden (`#innerFlags`) okunur.
+
+% 0 1 0 1d224511c203446e118366df225969c4
+
+% 1 1 0 12cdd1818224a5b50c978cd7165f0eb1
+
+@ 0 2 0 0948083dd278dbca072a04d1ece9fa40
++   entry .Kind   bir üyenin `Method` mu yoksa `Field` mı olduğu
++   entry .Member   bir sınıfın, JVM'nin çözümlediği şekliyle tek bir alanı ya da metodu
+
+% 1 1 0 11be09e0a303b6fd058ac3c0be42f468
+
+@ 0 6 0 1c5b5df7dd1135321dd6aab27aa5d1d6
++         Bir üyenin bir `#kind`'ı, `#name`'i, `#descriptor`'ı (`(I)V` ya da `Ljava/lang/String;` gibi),
++         erişim `#flags`'i, isteğe bağlı bir jenerik `#signature`'ı, bildirilen `#exceptions`'ının
++         sıralı iç adları (yalnızca metotlar) ve `static final` bir alan için `ConstantValue`
++         özniteliğinin taşıdığı `#constant` vardır. Yüklemler bayrak bitlerini okur;
++         `#visible`, üyenin `public` ya da `protected` olup olmadığıdır; paket dışındaki bir tüketicinin
++         bağlanabileceği yegâne erişilebilirlikler bunlardır.
+
+% 2 1 0 14b37f02fe43256a1f7f99f54ff5e6bd
+
+% 3 1 0 05c821760b65fe4f043ebfbe04a4ce2f
+
+% 0 1 0 1490eb792f48dd291bb32b26f895ab12
+
+% 0 1 0 15bbcb3205fd987e0b7b1bbce6ae4351
+
+% 0 1 0 002a53229493bb3615547b7770ae379c
+
+% 1 1 0 042375988f7ceeae06cbe4c7bfd3290f
+
+@ 0 52 0 1fc5e6642d4a0a771965c0b5e94e51fb
++     entry #kind   `Kind.Method` ya da `Kind.Field`
++     entry #name   üyenin derlenmiş adı
++     entry #descriptor   JVM tanımlayıcısı: bir metodun `(params)result`'ı ya da bir alanın türü
++     entry #flags   `access_flags` bit maskesi
++     entry #signature   jenerik `Signature` özniteliği; silme, yeniden derleyen bir tüketicinin ihtiyaç duyduğunu kaybettiği için tutulur
++     entry #exceptions   `Exceptions` özniteliğinin iç adları, sıralı; bir alan için `Nil`
++     entry #constant   `static final` bir alanın `ConstantValue`'su, `class:value` olarak, örneğin `java.lang.Integer:1`
++         Sabitin sınıfı değeriyle birleştirilir, çünkü `Integer` olarak `1` ile `String` olarak `"1"`
++         `toString`'leri çakışan farklı sözleşmelerdir.
++     entry #selector   üyenin sınıfı içindeki anahtarı: ad ve tanımlayıcı, bir metot için `#`, bir alan için `.` önekli
++         İşaret, aynı adlı bir metodu ve bir alanı ayrı tutar, tanımlayıcı ise aşırı yüklemeleri
++         ayrı tutar; böylece bir seçici bir sınıfın tek bir üyesini tanımlar.
++     entry #public   `ACC_PUBLIC`'in ayarlı olup olmadığı
++     entry #protect   `ACC_PROTECTED`'in ayarlı olup olmadığı
++     entry #priv   `ACC_PRIVATE`'in ayarlı olup olmadığı
++     entry #static   `ACC_STATIC`'in ayarlı olup olmadığı
++     entry #finl   `ACC_FINAL`'ın ayarlı olup olmadığı
++     entry #abstrakt   `ACC_ABSTRACT`'ın ayarlı olup olmadığı
++     entry #bridge   `ACC_BRIDGE`'in ayarlı olup olmadığı: derleyicinin ürettiği bir köprü metot
++     entry #synthetic   `ACC_SYNTHETIC`'in ayarlı olup olmadığı
++     entry #visible   üyenin `public` ya da `protected` olup olmadığı: paketinin dışından bağlanabilir
++     entry #inlinable   bir tüketicinin derleyicisinin bu alanın değerini kendi sabit havuzuna zaten kopyalamış olup olamayacağı
++         İlkel ya da `String` türünde, `#constant`'ı olan `static final` bir alan için doğrudur:
++         JLS'nin kurallarına göre bir derleyici böyle bir sabiti her kullanımda inline eder; bu yüzden
++         değerini değiştirmek bağlanmayı bozmaz, ancak tüketiciler yeniden derlenene dek
++         davranışlarını değiştirir. Başka herhangi bir alandaki `ConstantValue` inline edilmez, bu yüzden
++         özniteliğin tek başına varlığı ölçüt değildir.
++   entry .apply   bir sınıf dosyasının baytlarını `ClassSurface`'ine ayrıştırır
++       `ClassSurface(data)`, sınıf dosyasını `java.lang.classfile` aracılığıyla okur ve yalnızca
++       bağlanma yüzeyini tutar. Alanlar imzaları ve sabitleriyle, metotlar imzaları ve
++       istisnalarıyla okunur; üyeler `Member#selector`'a, arayüzler ada göre
++       sıralanır. Baytlar saklanmaz.
++   entry #name   sınıfın iç adı, `scala/Option`
++   entry #flags   sınıf dosyasının kaydettiği şekliyle sınıfın `access_flags` bit maskesi
++   entry #superclass   üst sınıfın iç adı ya da `java/lang/Object`'in kendisi için `Unset`
++   entry #interfaces   doğrudan gerçeklenen arayüzlerin iç adları, sıralı
++   entry #signature   varsa, sınıfın jenerik `Signature` özniteliği
++   entry #members   `Member#selector`'a göre sıralı alanlar ve metotlar
++   entry #innerFlags   iç içeyse, `InnerClasses` özniteliğinin bu sınıf için kaydettiği bayraklar
++       İç içe bir sınıfın kendi `access_flags`'i dış görünümü gösterir; burada `protected` bir üye
++       sınıf ne public ne de protected'dır; gerçek erişilebilirliği, kapsayan sınıfın onun için
++       tuttuğu `InnerClasses` girdisindedir ve bu onu geri okur. Üst düzey bir sınıf için
++       `Unset`.
++   entry #interface   sınıfın bir arayüz olup olmadığı (`ACC_INTERFACE`)
++   entry #isFinal   sınıfın final olup olmadığı (`ACC_FINAL`)
++   entry #synthetic   sınıfın derleyici tarafından üretilip üretilmediği (`ACC_SYNTHETIC`)
++   entry #access   erişilebilirliği belirleyen bayraklar: varsa `#innerFlags`, yoksa `#flags`
++   entry #visible   `#access` bayraklarına göre sınıfın `public` ya da `protected` olup olmadığı
++   entry #supertypes   doğrudan adlandırılan üst türler, önce üst sınıf, sonra arayüzler
++       JVM'nin kendi çözümlemesinin izlediği sıra ve kalıtılan üyelerin
++       `ClasspathIndex#closure` tarafından anahtarlandığı sıra.
++   entry #member   verilen bir `Member#selector`'a sahip üye ya da `Unset`
+
+@ 0 1 0 1fdeaf7b27a752361bd5211c699607b6
++ entry .ClasspathIndex   iç sınıf adlarını, bellekteki sınıflar ve bir sınıf yolu üzerinden yüzeylerine çözümler
+
+% 1 1 0 06e341d858b8af650a8e4b66438d8eb2
+
+@ 0 7 0 182ed94836703afd017f81134ee9ad8f
++       Bir `ClasspathIndex`, bir sınıf kümesinin başvurabileceği her sınıf için "`name` sınıfı neyi bildirir?"
++       sorusunu yanıtlar. Kendisine verilen sınıfların yüzeylerini hemen tutar — bir
++       sürümün kendi sınıfları, yani incelenenler — ve geri kalan her şeyi, sınıf yolu girdileri üzerindeki
++       bir `URLClassLoader`'dan `name.class` okuyarak tembel biçimde çözümler; bunun ebeveyni
++       platform sınıf yükleyicisidir, böylece JDK'nın kendi sınıfları da çözümlenir. Başarısız olanlar dahil
++       her çözümleme önbelleğe alınır; bu, birçok sınıfın üst türleri üzerindeki bir dolaşmayı
++       doğrusal tutar.
+
+% 2 1 0 054002a09b76f2dc023dd4b436fe2e3f
+
+% 3 1 0 085cb7c24c3851c3006e094d637cb326
+
+% 4 1 0 03da222b262deeb914968577b7996868
+
+% 5 1 0 1da5bcbecf2dfbdb0faeb2386b8987f7
+
+% 0 1 0 00ae0d8b35952d2a10f43d261365bdd1
+
+% 0 1 0 1c2652707cb4aa581fe38c93c1e045a7
+
+% 0 1 0 0e4836812a8b6f0912c47d36b467c705
+
+% 0 1 0 0e9f12b5a3c4717a066f0bb311992c58
+
+% 1 1 0 020e3deff035cef709aca679b32329bd
+
+@ 0 2 0 1dc0bec72e67f01413a938a8ead90901
++       Bellekteki eşlemde bulunan bir sınıf, sınıf yolunda daha önce gelen aynı adlı bir sınıf tarafından
++       asla gölgelenmez.
+
+% 1 1 0 1f21c156bb72660015530e2764fe6f57
+
+@ 0 13 0 033b9b12569a696018a4d617534b3ebd
++   entry .apply   iç ada göre yüzeylerin bir eşlemi ile metin olarak sınıf yolu girdileri üzerinde bir dizin
++       Her sınıf yolu girdisi, metin olarak bir dizin ya da JAR yoludur; yükleyicinin bir dizini dizin olarak
++       ele alması için o dizinin diskte var olması gerekir. Var olmayan bir girdi hiçbir şey çözümlemez.
++   entry #own   bellekte tutulan sınıfların iç adları, sıralı
++   entry #apply   iç adına göre bir sınıfın yüzeyi ya da hiçbir şey sağlayamıyorsa `Unset`
++       Önce bellekteki eşleme bakar, sonra sınıf dosyasını sınıf yolundan okur;
++       her iki durumda da yanıtı önbelleğe alır.
++   entry #closure   bir sınıfın geçişli üst türleri, en yakın önce, ve çözümlenemeyen adlar
++       `index.closure(name)`, `ClassSurface#supertypes`'ı `name`'den başlayarak genişlik öncelikli dolaşır,
++       `name`'in kendisini dışarıda bırakır ve bir çift döndürür: bulunma sırasıyla bulunan üst türler
++       ve hiçbir kaynağın çözümleyemediği üst türlerin adları. Çözümlenemeyen bir
++       üst tür atlanmak yerine bildirilir, çünkü o olmadan sınıfın kalıtılan
++       üye kümesi bilinemez.
+
+@ 0 1 0 1f5d17bc75a5e71917755f495ad598d7
++ entry .disassemble   alıntılanmış bir bloğu aşamalama derleyicisiyle derler ve bayt kodunu geri okur
+
+% 1 1 0 19e5c3a46e445bcb19eaab9e6f5e598b
+
+@ 0 5 0 1626dbf68b358ceb07d6e0297294a858
++       `disassemble(code)`, bir `Quotes ?=> Expr[Any]` alır — `'{…}` ile alıntılanmış bir kod bloğu —,
++       onu bir metoda sarar, aşamalama derleyicisiyle geçici bir dizine derler,
++       ortaya çıkan sınıf dosyasını okur ve metodun `Bytecode`'unu döndürür; satır
++       numaraları `Bytecode#embed` ile çağrı yerinin `Codepoint`'ine kaydırılmıştır, böylece liste
++       bloğun yazıldığı dosyaya göre okunur.
+
+% 2 1 0 1ebea1f49f4186dc035f62b2df1f0f73
+
+% 0 1 0 0ff09fd85a6fbb540f3b2a2530c17d7e
+
+% 1 1 0 10f090fe19e7ee750458b0e6da583f6b
+
+% 1 1 0 05e58c57513ff4fb1664b4fb5914cddd
+
+% 2 1 0 0d740c43472456511a55524f839d8892
+
+% 3 1 0 0fb781dee5363c921de992195a62ea9a
+
+% 0 1 0 1f3918a79623b6a81645e18b9fd2c5e4
+
+% 0 1 0 18e4b8ddb94fc31a1dd1aaf921a535cb
+
+% 0 1 0 0a3d17916c429428124db4561ad17fd8
+
+% 1 1 0 10e5244114f9e317002c14f041ef2039
+
+@ 0 7 0 06d85db9398e524d02163ffdf721bf4b
++       Derleyicinin çıktısı için bir `TemporaryDirectory`, derleyicinin yükleme yapacağı bir `Classloader`
++       (bunun `java` örneği aşamalama derleyicisine verilir) ve hiçbir sınıf dosyası oluşmadığında
++       `ClassfileMissing`, okunamadığında ya da üretilen metot içinde bulunmadığında `ClassfileUnreadable`
++       olarak bildirilen bir `Tactic[Bytecode.Error]` gerektirir. Blok,
++       deneysel dil bayrağı etkinleştirilmiş olarak, Scala 3.6'nın ayarlarıyla derlenir.
++       Derleme biraz zaman aldığından bu, derleyicinin ve eniyileyicisinin ne ürettiğini incelemeye
++       yönelik bir araçtır, sıcak bir yol için değil.
+
+% 1 1 0 164889fa4a4cd77802baa0335fdc34bf
+
+% 1 1 0 1628e7a70d63f47f1c59c27f741b0f74
+
+@ 0 7 0 12d4776dd6b12f2608a12ee3b7212695
++ entry .BytecodePalette   bir bayt kodu listesinin görüntülendiği renkler
++     sRGB'de, her paletin sahip olduğu `background` ve `foreground` renklerine ek olarak üç renk içeren bir `Palette`: kaynak dosya başvurusu ve
++     doğrusallaştırılmış bir talimatın geldiği metot için `bytecode`; satır numaraları için `sourceCode`; ve
++     yığın sütununun çerçevesi için `outline`. Bir `Bytecode`'u, bir `List[Bytecode.Frame]`'i ya da bir
++     `List[Bytecode.Linearized]`'ı `Teletype` olarak görüntülemek için kapsamda bir `BytecodePalette` bulunmalıdır;
++     kütüphane varsayılan bir palet sağlamaz, bu yüzden bir program kendisininkini tanımlar. İşlem kodu renkleri
++     palette yer almaz: maliyete göre `Bytecode.Opcode#highlight`'tan gelir.
+
+% 2 1 0 194d1b953f289ea403a034cbfdc9db20
+
+% 3 1 0 03b493b5e067e8d10778039f0c7d85c1
+
+% 0 1 0 15262b3c0efc50150dacc737d2489177
+
+% 0 1 0 045552636ab390d117494ddfc8a2cba6
+
+% 0 1 0 0a6456c0b2fcca4b02f1660cd5dd6ab5
+
+% 0 1 0 00d17034d10f3ded0d511e6670714786
+
+% 0 1 0 0a4e691ca0c0a1530e8bee20cc5d9987
+
+% 0 1 0 026b6231218d1fc405d618add8e05ef8
+
+% 0 1 0 0350c669f51e6ca4022fe3109f2ef3ce
+
+% 1 1 0 0ddde4d6f5685bcd1f708fbf94c6aa56
+
+@ 0 1 0 120832797b14c9750094e556927f9531
++ entry .internal   lambda ile seçilen bir metodun bayt kodunu çözen bir makronun yeri
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 7 0 007ce0d31b3a1bf6042bcb045972ea21
++       Doğrudan kullanım için değildir. Bir tür üzerinde `_.method` biçiminde bir lambda ve bir
++       `Classloader` ifadesi verildiğinde, o metodun `Bytecode`'unu `Classfile` aracılığıyla arayan bir kodu
++       yerleştiren bir makro gerçekleştirimi olan `disassemble`'ı barındırır; şu anda hiçbir genel inline giriş noktası
++       onu çağırmaz.
++   entry .disassemble   makro: bir metodu seçen bir `target => Any`'den o metodun bayt koduna
++       Düz bir üye seçimi olmayan bir lambda için _this type of lambda is not supported_ (kod 91)
++       ile durur.

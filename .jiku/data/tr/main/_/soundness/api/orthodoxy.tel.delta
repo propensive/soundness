@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 6 0 18dcd33a139a27fa1e35472568a46903
++         RFC 6749 §4.1.1. URL, `client_id`, `redirect_uri`, `response_type=code`,
++         `state` (geri yönlendirmenin yankılaması gereken ve uygulamanın denetlemesi gereken),
++         boşlukla ayrılmış kapsamlar ve bir `Pkce` verildiğinde onun `S256` sınamasıyla birlikte
++         `#init`'tir. Hiç istek yapmaz, bu yüzden yalnızca bir `Tactic[OAuth.Error]`
++         gerektirir; yayımcının `#init`'i ya da `#redirect`'i yoksa `Misconfigured` olarak
++         bildirilir.
+
+@ 0 4 0 132deba24d3de8281f93318b87b6a306
++       Bu given'lara ad verin: tek bir kapsamdaki farklı kimlik bilgisi türlerinden iki anonim given
++       aynı adla sentezlenir ve çakışır. Bir kimlik bilgisi yalnızca şemanın adıyla
++       anahtarlanır, bu yüzden farklı şemalar için aynı adı kullanan iki belirtime
++       kimlik bilgileri ayrı kapsamlarda verilmelidir.

@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 5 0 1f52db954f55f5811eeec5c28a446ede
++ Değişmezliğe yöneltilen itiraz hep aynıdır: bir yapının derinliklerindeki tek bir alanı
++ değiştirmek, onun üzerindeki her katmanı yeniden oluşturmak demektir. Bu doğrudur ve anlambilimin değil
++ sözdiziminin bir sorunudur; bu yüzden Soundness onu sözdizimiyle çözer. Bir
++ [mercek](/doc/soundness/modules/optics.md), sıradan bir yol ataması olarak yazılan güncellemeyi alır ve
++ yeniden oluşturmayı yapar:
+
+@ 0 5 0 13b944085c973784002ec33f12ef5462
++ Bir [raster](/doc/soundness/modules/images.md) yazma için açılarak elde edilen bir **`Canvas`**,
++ pikselleri yerinde değiştirir; çünkü büyük bir görüntüyü her seferinde bir piksel fonksiyonu çağrısıyla üretmek
++ bir çizim algoritması için yanlış biçimdir. Değişiklik `open` bloğuyla sınırlıdır ve
++ `Write` yetkisine bağlıdır; `snapshot` ise ondan uzun yaşaması gereken her şey için
++ bağımsız bir kopya alır.

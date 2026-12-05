@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 4 0 052a5dab684d82bd18505c746890d4a4
++ Cataclysm özellik adlarını bilinen kümeye, `@font-face` gibi bir at-kuralının tanımlayıcılarını
++ o kuralın kendi kümesine göre denetler ve seçicileri tam modern dilbilgisine göre ayrıştırır;
++ böylece yanlış yazılmış bir özellik ya da bozuk bir seçici, onu sessizce yok sayacak bir
++ tarayıcıya iletilmek yerine bildirilir.
+
+% 0 1 0 1e3578333b618c721dbd04a39bb3c6e3

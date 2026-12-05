@@ -1,0 +1,86 @@
+jiku 2 language
+
+@ 0 6 0 01ed15579da58da005844d1dfb17009c
++   entry .parse   Markdown'ı metinden ya da öbeklerden bir `Markdown of Layout`'a ayrıştırır
++       Dört aşırı yükleme vardır: `parse(text: Text)`, `parse(chain: Chain[Text])`,
++       `parse(iterator: Iterator[Text])` ve `parse(stream: Stream[Text] over Credit)(using
++       Buffering)`; sonuncusu akışını tüketir. Metin biçimi, JVM'in vektörleştirilmiş satır
++       aramasıyla tarar ve bellekte hazır bulunan metin için en hızlısıdır; diğerleri artımlı
++       okur. Dördü de aynı girdi için aynı ağacı üretir.
+
+@ 0 13 0 0f0e0fdc71930066127342f835cb96c2
++       `punctuation.ansi` içindeki, `terminal` genişletmesinin ve `markdownPrintable`
++       given'ının yönettiği terminal oluşturucusu. Bir `Markdown of Layout`'u belirli bir sütun genişliğinde bir escapade
++       `Teletype`'ına dönüştürür: başlıklar kalın ve renklidir; 1. düzey başlığın altında bir `━` çizgisi,
++       2. düzey başlığın altında bir `─` çizgisi bulunur, diğerlerinin önünde ise soluk bir `###` öneki
++       yer alır; paragraflar genişlikte kaydırılır, geniş karakterler iki hücre olarak ölçülür
++       ve uzun sözcükler satır sonlarında kapsamdaki `Hyphenation` ile hecelenir;
++       vurgu italik, güçlü vurgu kalındır; bir kod aralığı bir arka plan üzerinde renklendirilir; bir bağlantı
++       altı çizili ve renkli gösterilir ve hedefine giden bir OSC 8 köprüsüne sarılır; köşeli ayraçlar içinde
++       alternatif metniyle gösterilen bir görsel de öyle; bir blok alıntı bir `▎` çubuğunun
++       arkasında girintilenir; liste öğeleri bir `•` ya da numaralarından sarkar; tematik ayraç
++       tam genişlikte bir `─` çizgisidir; bir kod bloğu ise iki sütun girintilenir ve dilini kabul eden
++       kapsamdaki ilk `TeletypeFormattable` ile sözdizimi vurgulanır, hiçbiri kabul etmezse
++       soluk gösterilir. Bloklar boş bir satırla ayrılır; sıkı bir listenin öğeleri ayrılmaz.
+
+@ 0 6 0 16b2b61ffe58249905fe592c7fbd17f7
++       Renkler, kapsamdaki `MarkdownPalette`'ten gelir; bunun companion nesnesindeki varsayılan,
++       açık ya da koyu arka planlı gerçek renkli bir terminale uyar; bir `Hyphenation` gereklidir ve
++       companion nesnesindeki yedek hiçbir şeyi hecelemez, bu yüzden İngilizce metin için
++       `hyphenations.englishHyphenation` içe aktarılır; `TeletypeFormattable`'lar ise çağrı noktasında
++       görünenlerdir; `teletypeFormattables.scalaTeletypeFormattable` ve
++       `teletypeFormattables.javaTeletypeFormattable` standart iki örnektir.
+
+@ 0 1 0 0b819d42123e3be802041a47c79e137c
++ entry .MarkdownPalette   terminal oluşturucusunun kullandığı renkler, varsayılanı olan bir case class olarak
+
+@ 0 2 0 144f7a0f11914073137bd247cca938b9
++       Yedi adet 24 bitlik `Chroma` rengi; her biri, gerçek renkli bir terminalde hem açık hem de
++       koyu arka planlarda okunabilecek biçimde seçilmiş varsayılanı olan bir alandır:
+
+@ 0 6 0 01ea089611d22af71d58c574ab7f12e4
++       `Formattable`'ın terminaldeki karşılığı. `Renderer` bir `Layout.CodeBlock` ile karşılaştığında,
++       çağrı noktasında görünen her `TeletypeFormattable` given'ı bir
++       `Every[TeletypeFormattable]` içinde toplanır ve her birine bloğun bilgi dizesi ve içeriği
++       sırayla sunulur; `#format` gösterilecek `Teletype`'ı ya da reddetmek için `Unset` döndürür;
++       hiçbir biçimlendiricinin kabul etmediği bir blok, paletin soluk renginde gösterilir. `Self`
++       dilin etiket türüdür, bu yüzden bir given `"scala" is TeletypeFormattable` biçiminde okunur.
+
+@ 0 6 0 18b23fb3ba0e0e0a190e47aa99a69d70
++       `Renderer` ve `terminal` için `TeletypeFormattable` given'larından oluşan seçim paketi. Her biri
++       bir çitin bilgi dizesinin ilk sözcüğüne göre bir dili üstlenir, bloğu
++       harlequin'in belirteçleyicisinden geçirir ve belirteçleri kapsamdaki `ScalaSyntaxPalette` given'ına
++       göre renklendirir — bu, her vurgu türü (`scalaKeyword`,
++       `scalaString`, `scalaType`, …) için bir renk içeren bir iridescence `Palette`'idir — bu yüzden içe aktarmayla birlikte bir palet de sağlanmalıdır.
++       Hiçbir içe aktarma olmadan kod blokları vurgulanmadan, soluk renkte gösterilir.
+
+@ 0 6 0 0bed904994b66acb1d9df59cd0e20a71
++   entry .scalaTeletypeFormattable   bir `scala` kod bloğunu harlequin ile vurgular, kapsamdaki `ScalaSyntaxPalette` ile renklendirir
++       Bilgi dizesi `scala` ile başlayan bir bloğu kabul eder, diğerlerini reddeder. Bir
++       `ScalaSyntaxPalette` given'ı gerektirir.
++   entry .javaTeletypeFormattable   bir `java` kod bloğunu harlequin ile vurgular, kapsamdaki `ScalaSyntaxPalette` ile renklendirir
++       Bilgi dizesi `java` ile başlayan bir bloğu kabul eder, diğerlerini reddeder. Bir
++       `ScalaSyntaxPalette` given'ı gerektirir.
+
+@ 0 9 0 0a39b605648097250303923c70f26801
++       Bir `Markdown of Layout` üzerindeki `html` için `Formattable` given'larından oluşan seçim paketi;
++       bu pakete harlequin kütüphanesinin `harlequin.md` bileşeni tarafından katılır. Her biri
++       bir çitin bilgi dizesinin ilk sözcüğüne göre bir dili üstlenir, bloğu harlequin ile
++       belirteçlere ayırır ve satır başına bir `span.line` içeren bir `pre`'yi tutan, `amok` sınıflı bir `div`
++       üretir; her belirteç, sınıfları vurgu türünü (`keyword`,
++       `string`, `type`, …) ve bir terim ya da tür için rolünü (`binding` ya da `usage`) adlandıran bir `code` öğesidir;
++       böylece renklere bir stil sayfası karar verir. İkisi de `CommonFormattable`'dır; bu, harlequin'in
++       bu tür HTML biçimlendiricileri için temel türüdür. İçe aktarma olmadan bir kod bloğu, `language-scala`
++       sınıflı düz bir `pre` ve `code` olarak işlenir.
+
+@ 0 1 0 1cda2cd74cce39871ffb785fda303965
++ entry .BulletMarker   ayrıştırıcıya özgü: bir satırda tanınmış bir madde imli liste işareti
+
+@ 0 1 0 01ee825915e7136607f4236e2f103d3d
++ entry .OrderedMarker   ayrıştırıcıya özgü: bir satırda tanınmış bir numaralı liste işareti
+
+@ 0 1 0 03642a14c0cf2ddf0dad78b94bbc80aa
++ entry .CodeSpanMatch   ayrıştırıcıya özgü: tanınmış bir ters tırnaklı kod aralığı
+
+@ 0 1 0 0f6baebfaad58c550259ae2a443c0ed7
++ entry .AutolinkMatch   ayrıştırıcıya özgü: tanınmış bir `<…>` otomatik bağlantısı

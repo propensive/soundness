@@ -1,0 +1,127 @@
+jiku 2 language
+
+@ 0 10 0 0536b01d63ecac73111bcaebbd816e35
++         Hata `↯/s.112.2`: _could not deframe the message because `reason`_. Çerçevelenmiş yineleyici okunurken,
++         çerçeveleyicinin given'ının yakaladığı `Tactic[Framing.Error]` aracılığıyla bildirilir.
++         `reason` neyin yanlış olduğunu söyler: girdi bir çerçevenin içinde bittiğinde `ShortRead`
++         (başlığının vaat ettiğinden daha az bayt içeren `LengthPrefix`, kesik bir başlık ya da gövdeye sahip
++         `ContentLength`); `CrLf` ardından satır besleme gelmeyen bir satır başıyla karşılaştığında
++         `MissingLineFeed`; bir `Content-Length` başlığının değeri
++         yoksa ya da sayı değilse `MalformedLength`; ve protokolün reddettiği bir başlık için ayrılmış
++         `UnknownHeader` (`ContentLength` şu anda tanınmayan başlıkları bu hatayı bildirmek yerine atlar).
++     entry .Reason   bir çerçevenin neden okunamadığı
++         Numara, hatanın ayrıntı numarasıdır:
+
+@ 0 46 0 1e47f49d1a9d55960abab3330b1223e1
++   entry .notification   bir `JsonRpc` kanalına ya da POST ile bir HTTP URL'sine bir bildirim gönderir
++       Her biri kimliksiz bir `Request` gönderen ve zaten sunulmuş bir `Promise[Unit]` döndüren
++       iki aşırı yükleme; çünkü bir bildirim yanıt beklemez.
++       `JsonRpc.notification(target: JsonRpc, method, payload)` belgeyi hedefin
++       giden kanalına koyar. `JsonRpc.notification(url: HttpUrl, method, payload)` onu URL'ye POST eder
++       ve yanıtı atar; kapsamda bir `Monitor`, bir `Probate` ve bir
++       `Online` gerektirir; bir bildirimin teslimi onaylanmadığından bağlantı, HTTP, medya türü ya da kesilme başarısızlığı
++       yok sayılır. `@rpc` istemci koçanları bir
++       `Unit` metodu için bunları çağırır.
++   entry .call   bir `JsonRpc` kanalında bir istek gönderir ve beklenecek `Pending` çağrısını döndürür
++       `JsonRpc.call(target, method, payload)` bir UUID kimliği üretir, bu kimlik altında bir söz kaydeder,
++       `Request`'i hedefin giden kanalına koyar ve kimlik ile sözden oluşan `.Pending` çiftini
++       döndürür. `.outcome` onu bekler; `.answer` yanıt geldiğinde onu yerine getirir ya da iptal eder.
++       Kimlik tutulur, çünkü bir hata yanıtı sözü yerine getiremez ve
++       kimlik aracılığıyla çağırana geri eşlenmelidir.
++   entry .request   bir `JsonRpc` kanalında ya da POST ile bir HTTP URL'sine, sonucun sözü olarak bir istek gönderir
++       İki aşırı yükleme. `JsonRpc.request(target: JsonRpc, method, payload)` kimliksiz `.call`'dur:
++       sonucun `Promise[Json]`'u; yanıt bağlantının okuyucusuna ulaştığında `.answer` onu
++       yerine getirir ya da eş bir hatayla yanıt verdiyse iptal eder (bu durumda
++       hata yalnızca `.Pending` üzerindeki `.outcome` aracılığıyla kurtarılabilir).
++       `JsonRpc.request(url: HttpUrl, method, payload)`, `Request`'i bir görev içinde URL'ye POST eder
++       ve sözü yanıt belgesiyle yerine getirir; kapsamda bir `Monitor`, bir `Probate` ve
++       bir `Online` gerektirir; bağlantı, HTTP, medya türü ya da ayrıştırma başarısızlığı
++       sözü iptal eder; böylece bekleyen çağıran bir `Async.Error` görür.
++   entry .outcome   bir `Pending` çağrının yanıtını bekler; eşin hatasını bir `JsonRpc.Error` olarak bildirir
++       `JsonRpc.outcome(pending)` sözü bekler; bir `Monitor` ve bir
++       `Tactic[JsonRpc.Error]` gerektirir. `result` içeren bir yanıt `Json` olarak döndürülür;
++       `error` içeren bir yanıt, çağıranın kendi sözcük dağarcığına eşlemesi için eşin kodu ve
++       iletisiyle birlikte `JsonRpc.Error(Failed, code, message)` olarak gelir; hiçbir hata kaydedilmeden
++       iptal edilen bir söz — bağlantı önce sona ermiştir — `JsonRpc.Error(Abandoned)`'dır.
++       Üretilen `#proxy` metotları bunu çağırır.
++   entry .answer   gelen bir yanıtı, kimliğe göre onu bekleyen `.call`'a yönlendirir
++       `JsonRpc.answer(json)` yanıtın `id`'sini ve `result` ile
++       `error`'dan tam olarak birini okur: bir `result` bekleyen sözü `.receive` ile yerine getirir, bir `error` ise
++       `.Failure`'ı kaydeder ve sözü `.receiveFailure` ile iptal eder. Okunabilir bir `id`'si olmayan bir belge
++       ya da hiçbir şeyin beklemediği bir kimlik yok sayılır. Bir `.serve` dağıtıcısı bunu `method` üyesi olmayan
++       her belge için çağırır; böylece bir bağlantının okuyucusu gelen her belgeyi
++       tek bir dağıtıcıya besleyebilir.
++   entry .receive   verilen kimliğe sahip bekleyen çağrıyı sonucuyla yerine getirir
++       `JsonRpc.receive(id, result)` `id` altında kaydedilmiş sözü tamamlar ve unutur;
++       bilinmeyen bir kimlik yok sayılır. Olağan çağıran `.answer`'dır.
++   entry .receiveFailure   verilen kimliğe sahip bekleyen çağrı için bir hata kaydeder ve onu iptal eder
++       `JsonRpc.receiveFailure(id, failure)` `.Failure`'ı `.outcome`'un bulması için saklar ve
++       `id` altında kaydedilmiş sözü iptal eder, çünkü bir hata yanıtı onu yerine getirecek bir sonuç
++       taşımaz. Olağan çağıran `.answer`'dır.
++   entry .Pending   yoldaki bir istek: ilişkilendirme kimliği ve yanıtının sözü
+
+@ 0 5 0 0de9b56a4adeaa5a0efcf64fcd2fbfd8
++         `JsonRpc.call` tarafından döndürülür ve `JsonRpc.outcome` tarafından tüketilir. Kimlik sözün yanında tutulur,
++         çünkü bir hata yanıtı sözü yerine getiremez ve kimlik aracılığıyla geri eşlenir.
++     entry #id   isteğin gönderildiği UUID
++     entry #promise   `JsonRpc.answer`'ın sonuçla yerine getirdiği ya da bir hatada iptal ettiği söz
++   entry .Error   bir JSON-RPC işlemi başarısız olduğunda bildirilir: `↯/s.112.7` hatası
+
+@ 0 8 0 006f037cf547abf80c7a7f10a8933020
++         Hata `↯/s.112.7`: _the JSON-RPC operation failed because `reason`_. Arayüzün bildirmediği bir metot için
++         bir `JsonRpc.serve` dağıtıcısı tarafından fırlatılır (`UnknownMethod`); eş bir hatayla yanıt verdiğinde
++         (`#code` ve `#detail` eşin `error.code` ve `error.message` değerlerini taşıyan `Failed`)
++         ya da sözü iptal edildiği için istek hiç yanıtlanmadığında (`Abandoned`)
++         `JsonRpc.outcome` tarafından — dolayısıyla üretilen her `#proxy` metodu tarafından —
++         bildirilir. Bir protokol istemcisi kendi hata sözcük dağarcığını koddan
++         kurtarır: bir LSP istemcisi `code`'u bir `Lsp.Error.Reason`'a eşler.
++     entry .Reason   işlemin neden başarısız olduğu
+
+@ 0 1 0 0654696a2bacc7d60899b72f5f7097a5
++         `UnknownMethod` (1), _the method name was not recognised by the dispatcher_; `Failed`
+
+@ 0 5 0 097aa670524adbe5116bbd43d79818fe
++         `Sse.Source(capacity)` son `capacity` olayı bir halkada tutar ve bunların canlı bir
++         akışını besler. `#put` her olayı sıra numarasıyla `id`'si olarak damgalar;
++         `#stream(start)` ise `start` kimliğinden sonraki olayların zinciridir — önce halkadan yeniden oynatılır,
++         ardından konuldukça canlı olarak gelir; protokolün gerektirdiği yeniden bağlanma
++         davranışı budur: bir istemci gördüğü `Last-Event-ID`'yi gönderir ve kaynak oradan devam eder.
+
+@ 0 17 0 08d7daf69accaa780bbe9136aed3d186
++         Kaynak eşzamanlanmıştır; bu yüzden olaylar herhangi bir iş parçacığından konulabilir; ancak başlangıçlı her
++         `#stream(start)` çağrısı canlı makarayı değiştirir ve önceki tüketicinin akışını
++         sonlandırır; bu yüzden bir kaynak bir seferde tek bir tüketiciyi besler.
++     entry #put   bir olayı saklar ve yayımlar; onu sıra numarasıyla kimliği olarak damgalar
++         `put(value)`, `Encodable in Sse` olan herhangi bir şeyi — bir `Text`, bir `Json` ya da bir `Sse` — alır,
++         `id`'sini sonraki sıra numarasına ayarlar, onu halkada tutar (`capacity` aşıldığında en eskisini
++         çıkararak) ve canlı akışa gönderir.
++     entry #stream   son görülen bir kimlikten sonraki olaylar; önce arabellekten yeniden oynatılır, ardından canlı
++         Bir başlangıç kimliğiyle `stream(start)`, kimliği `start`'tan büyük olan her arabelleğe alınmış olayı
++         yeniden oynatır, ardından sonradan konulan her olayla, bir `Chain[Sse]` olarak devam eder;
++         `start`'tan bu yana `capacity`'den fazla olay konulmuşsa `Sse.Error(CapacityExceeded)` bildirir,
++         çünkü yeniden oynatmada bir boşluk olurdu. Başlangıç olmadan yalnızca canlı
++         olaylardır. Bir yeniden oynatma başlatmak, önceki her tüketicinin akışını sonlandırır.
++   entry #event   olay adı; akış bir ad vermedikçe `message`
++   entry #data   veri satırları, sırayla; bir tüketici bunları yeni satırlarla birleştirir
++   entry #id   akış bir tane ayarladıysa olay kimliği; istemci bunu `Last-Event-ID` olarak geri gönderir
++   entry #retry   akış bir tane ayarladıysa milisaniye cinsinden yeniden bağlanma aralığı
+
+@ 0 10 0 10da84aba0dff5030f37e309788a1ccc
++         `Unimplemented` (12), `Internal` (13), `Unavailable` (14), `DataLoss` (15) ve
++         `Unauthenticated` (16). Bir `Grpc.Error` sunucunun döndürdüğü durumu taşır; böylece
++         çağıran onun üzerinde eşleme yapar: `case Grpc.Error(Grpc.Status.NotFound, _) => …`.
++         Kanalın kendisinin saptadığı aktarım düzeyindeki bir başarısızlık `Internal` olarak bildirilir.
++     entry .of   sayısal bir kodun durumu ya da tanınmayan bir kod için `Unset`
++         `Grpc.Status.of(5)`, `Grpc.Status.NotFound`'dur. Bir kanal `grpc-status`
++         kuyruk başlığını bununla okur; eksik ya da tanınmayan bir kodu `Unknown` olarak ele alır.
++     entry .communicable   `Grpc.Error`'ın iletisi için bir durumu adı olarak görüntüler
++     entry #code   sayısal kod, `0` ile `16` arası
++   entry .Method   tam nitelikli bir gRPC metodu: bir hizmet adı ve bir rpc adı
+
+@ 0 6 0 003a74f3cedad63b1352fef1d1378cbb
++         `Grpc.Metadata(entries)`, gRPC sözde başlıklarının yanında gönderilen başlık adı ve değer çiftlerinden
++         oluşan bir listedir — containerd'nin `containerd-namespace`'i, bir yetkilendirme belirteci. Bir
++         kanalın `defaults`'u her çağrıyla gönderilir ve bir çağrının kendi üst verisi
++         bunların ardına eklenir.
++     entry #entries   başlık adı ve değer çiftleri, sırayla
++   entry .Endpoint   bir gRPC uç noktası: kapsamlı bir kanalın hedefi, `Grpc.Endpoint(…).session`

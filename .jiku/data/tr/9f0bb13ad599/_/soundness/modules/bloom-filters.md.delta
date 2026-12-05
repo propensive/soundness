@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 0d12584f3176092d189938948043cdd6
++ [Özetlenebilir](hashing.md#hashing-your-own-types) her değer eklenebilir ve karma algoritması
++ bir tür olarak seçilir. Bir filtre yeniyken yerinde doldurulabilir, ardından dondurulur.
++ Dondurulmuş bir filtre [değişmezdir][immutable]: `+` ve `++` yeni bir filtre verir ve eskisini değiştirmeden bırakır; bu nedenle
++ dondurulmuş filtreler diğer her değer kadar güvenle paylaşılır ve biriktirilir.

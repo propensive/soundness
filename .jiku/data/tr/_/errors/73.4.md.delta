@@ -1,0 +1,35 @@
+jiku 2 language
+
+% 0 1 0 10845fed894833bb0b53594a21d2dd5a
+
+@ 0 1 0 0d59322883cb12ad1de53e66420d2464
++ Bir metin değeri ISO-8601 süresi olarak ayrıştırılamadığında bildirilir.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Neden
+
+@ 0 4 0 1567acc00a4f000c1f2bdefe8d184361
++ `Timespan`'in `Decodable` örneği ve `dur"…"` interpolatörü tek bir
++ ayrıştırıcıyı paylaşır. Bu ayrıştırıcı girdiyi reddettiğinde — tek başına bir `P`, eksik bir belirteç ya da
++ sırası bozuk bileşenler — bu hata sorunlu metni taşır.
++ İleti `$text is not a recognized duration` biçimindedir.
+
+@ 0 3 0 142ffd6f5ba293110eb256932824db97
++ Bu, süreler anlardan ayrılana kadar `↯/s.73.3`'ün bir varyantıydı:
++ bir sürenin tarihi, saati ve saat dilimi yoktur; bu nedenle bir süreyi okuyamamak
++ bir anı belirleyememek değildir.
+
+@ 0 1 0 1262b2985f54c3b214f87a1be9286940
++ **Örnek.** `[↯/s.73.4] P is not a recognized duration`
+
+@ 0 3 0 1818c7d9be5c5a4a04ab11516b196e84
++ **Çözüm.** Eksiksiz bir ISO-8601 süresi verin; örneğin bir yıl, iki ay, üç gün,
++ dört saat, beş dakika ve altı saniye için `P1Y2M3DT4H5M6S`. Bir `dur"…"` değişmezi
++ derleme zamanında denetlenir ve bu hatayı bildiremez.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Ayrıca bakınız
+
+@ 0 2 0 1ab10b974bc931010f83b0218eb959ec
++ - Kaynak: `lib/aviation/src/core/aviation.Timespan.scala`
++ - İlgili: `↯/s.73.3` (`Moment.Error`)

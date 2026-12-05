@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 14 0 173489d60195193b12abcdeb1fa85faa
++   entry #Return   giriş noktasının gövdesinin döndürdüğü tür: `Exit` ya da `Execution`
++   entry #Interface   bu executive'in gövdeye verdiği `Cli` çeşidi
++   entry #Permit   gövdenin aldığı silinmiş yetenek: `Effectful` ya da `Speculative`
++       `Effectful` ile `Flag#apply` değere çözülür ve `Effectful` gerektiren metotlar
++       gövdenin her yerinde çağrılabilir; `Speculative` ile bunlar yalnızca
++       `execute` içinde kullanılabilir.
++   entry #invocation   argümanlardan, ortamdan, dizinden, akışlardan, giriş noktasından ve kullanıcıdan bir çalıştırma için `Cli`'ı kurar
++       Bir `Interpreter` gerektirir. Tamamlama executive'i bir `{completions}` ya da `{admin}`
++       isteğini tanımak için argümanları burada inceler.
++   entry #process   gövdeyi bir `Cli` üzerinde çalıştırır ve sonucunu bir `Exit`'e dönüştürür
++       Gövdeden kaçan istisnaların `Backstop` ile karşılaştığı yerdir.
++   entry #help   başlangıç bölümünü yeniden çalıştırarak gövdeden bir `Help` ağacı kurar; bu executive bunu yapamıyorsa `Unset`
++       Yalnızca tamamlama executive'i bunu yapabilir, çünkü onun `Interface`'i `Cli`'dır ve bir `Completion`
++       geçerli bir arayüzdür; varsayılan gerçekleştirim `Unset` döndürür.
+
+@ 0 3 0 12bb08bed67057fa0685adad3309be4e
++     entry #invocation   `{completions}` ve `{admin}` isteklerini tanır, aksi hâlde bir `Invocation` kurar
++     entry #process   bir `Completion`'ın önerilerini yazdırır ya da bir `Invocation`'ı çalıştırıp çıkış durumunu alır
++     entry #help   bir gövdenin `helpTree` ile kurulan `Help` ağacı

@@ -1,0 +1,585 @@
+jiku 2 language
+
+@ 0 10 0 140c961d61fa8a7e022c53b9734b1540
++       `Sequence[Double]`, `Sequence[Tui.Step]`, ve bunların herhangi birinin `Tui.Captioned` ya da `Optional` hâli),
++       bir `Tui.Reading` hücresinde tutulur ve bir yerleşimde `gauge` ile, bir bloğun süresi boyunca
++       imleçte `whilst` ile ya da tek bir metin çerçevesi olarak `gaugeLine`/`gaugeRows` ile gösterilir. Tasarım,
++       kapsamdaki `Gaugeable` given'ı ile, renkler bir `GaugePalette` ile ve
++       karakter dağarcığı `Gauging` ile seçilir; her biri bağımsız bir içe aktarmadır. Süreler ve bayt
++       miktarları için `aviation` ve `quantitative` modüllerine bağımlıdır; bu yüzden
++       ayrı bir bileşendir.
++     - `ultimatum.tables` — `TableFixture` ve `tabular`: bir escritoire `Tabulation`'ını, sütunlarını
++       her genişlikte yeniden yerleştiren canlı bir bölme olarak sunar; `escritoire`'ın çekirdeğin
++       her kullanıcısına dayatılmaması için ayrıdır.
+
+@ 0 4 0 0daa6f9a97af4ca70a17bc94bb465953
++     `gaugeGlyphs`, `informationPrefixes` ve `palettes` bir göstergenin tasarımını, başlık
++     yerleşimini, glifleri, bayt öneklerini ve renklerini seçer. Bir gösterge ayrıca kapsamda bir `Text is Measurable`
++     (`textMetrics.uniformMetric` ya da `textMetrics.eastAsianScriptsMetric`) gerektirir, çünkü bir
++     tasarım, çizdiği şeyin genişliğine göre yerleştirilir.
+
+@ 0 7 0 193ef380e37ec51d119de22661558552
++ entry .panel   içeriği çözülmüş dikdörtgenine çizilen bir yaprak bölme
++     `panel(fraction, minWidth, maxWidth, minHeight, maxHeight)(content)` temel
++     yapı taşıdır: `content`'i, yerleşim çözülüp bölmenin dikdörtgeni bilindiğinde, o dikdörtgenin
++     `Extent`'i bağlamdayken bir kez çalışan bir `Tui.Pane.Leaf`. `Extent`
++     bir `Board` — `move`, `put`, `clear` — ve bir `Stdio`'dur, dolayısıyla gövde içindeki `Out.print`
++     panele yazar; metin panelin genişliğinde kaydırılır ve yüksekliği aştığında
++     küçük bir terminal gibi kayar, asla bir komşuya taşmaz.
+
+@ 0 35 0 127b979e88d46dc719ba895ce1672c06
++     entry .apply   canlı okunan bir terminal üzerinde bir kök ya da bir `Stdio` üzerinde sabit boyutlu bir kök
++         `Block(terminal)` üç satır içi politikayı bağlamdan, terminalin
++         `Stdio`, `knownColumns` ve `knownRows` değerlerini ise her çerçevede yeniden okuyarak alır; sonucu
++         terminali yakalar. `Block(width, height)` bağlamdan bir `Stdio` ve politikaları
++         alır ve sabit boyutlu yeni bir köktür.
++     entry #anchor   terminalin yeniden boyutlandırma imleç sorgusuna verdiği yanıtı, yeniden boyutlanmış bir sonraki sunum için saklar
++         `anchor(row, column)`, bir yeniden boyutlandırmada ekranı yeniden akıttıktan sonra terminalin
++         park edilmiş imleci nerede bıraktığını kaydeder (bir tabanlı ekran koordinatları). `invalidate`'ten sonraki
++         sunum, eski bloğun kalıntısının şimdi nerede başladığını hesaplamak için bunu kullanır —
++         hem her satırı yeniden kaydıran, yeniden akıtan bir terminali hem de yerinde kırpan
++         kesen bir terminali modelleyip yanıtın sütununu hangi model öngörüyorsa ona güvenerek —
++         oradan itibaren temizler ve yeniden yaslanır; böylece bloğun üstündeki kaydırma geçmişi korunur. Hiçbir
++         modelle eşleşmeyen bir yanıt ya da yanıtın olmaması, politikanın tam temizliğine geri döner.
++         Çapa, kullanılsın ya da kullanılmasın o sunum tarafından tüketilir. `Form` bu tesisatı kendisi yapar.
++     entry #width   terminalden her çerçevede yeniden okunan canlı genişlik
++     entry #reframe   ızgarayı, terminalin satırlarına kırpılmış ölçülen blok yüksekliğine yeniden boyutlandırır
++         `reframe(width, height)`, her çerçeve birleştirilmeden önce ızgarayı yeniden ayırır ve
++         boşaltır; sürücü onu içeriğin ölçtüğü yükseklikle çağırır.
++     entry #cursor   donanım imlecinin görünür olup olmayacağını kaydeder; `flush` tarafından uygulanır
++     entry #reset   ekranda olanlar hakkında kaydedilen her şeyi unutur, böylece bir sonraki çerçeve ilk çerçeve olur
++         Çağıran ekranı kendisi temizledikten sonra bu, bir sonraki sunumun, hiçbir şey çizilmemiş gibi
++         mevcut imleçte çizilmesini sağlar; önceki bir bloğa göre ya da ona yaslanarak
++         değil.
++     entry #showCaret   düzeltme imlecinin blok içi hücresini kaydeder; `flush` donanım imlecini oraya koyar
++     entry #flush   ızgarayı tek bir yazma olarak sunar: geometri değişmemişse bir fark, değilse tam bir yeniden çizim
++         `Anchoring.Flow` altında blok imlece göre çizilir; diğer her
++         çapalamada mutlak olarak adreslenir. Tam yeniden çizim, politikaların söylediği gibi yaslanır, büyür, küçülür ve
++         temizler; her satırı içeriğine kırpar (terminalin silmesi geri kalanını
++         temizlemiştir), böylece bir yeniden boyutlandırmanın yeniden akışı öngörülebilir olur; renk yayan her satırdan
++         sonra stili sıfırlar, böylece hiçbir şey taşmaz; ve imleci düzeltme imleci hücresine park eder —
++         gizli olsun ya da olmasın — böylece sonraki bir yeniden boyutlandırma bloğun nereye gittiğini sorabilir.
++     entry #finish   imleci bloğun altında yeni bir satıra bırakır ve yeniden gösterir
++         Form bittiğinde çağrılır, böylece sonraki çıktı, gönderilmiş bir istem gibi çizilmiş
++         bloğun ardından devam eder. `Anchoring.Fullscreen` altında ayrıca
++         alternatif ekran arabelleğinden çıkar ve önceden orada olanı geri yükler.
+
+@ 0 1 0 0fba1b198742c70b09c24fca545ae3e6
++   entry .Bar   bir oranın nasıl çizildiği: dolan bir çubuk, gezinen bir işaretçi, bir dizi nokta ya da yalın bir sayı
+
+@ 0 7 0 1c2b29d24ba0120b1643590f6fd7ac11
++         `Bar`, `bars` içindeki her tasarımın arkasındaki motordur ve `Fraction` üzerine kurulur. Dört durumu
++         kataloğu kapsar: `Filled(glyphs, columns, gradient)`, bir `Bar.Glyphs` kümesi kullanarak soldan
++         dolan bir çubuktur; `Marker(track, marker, columns)` arkasında hiçbir şey doldurulmadan bir ray boyunca
++         gezinen bir uçtur; `Segmented(pip, hollow, gap, pips)` ayrık noktalardan oluşan bir dizidir
++         ve `Numeric` yalnızca yüzdedir. Her biri `#gaugeable` aracılığıyla bir `Fraction is
++         Gaugeable` olur; `bars` given'ları bu şekilde bildirilir, dolayısıyla kendi
++         çubuğunuz tek bir ifadedir:
+
+@ 0 33 0 060e9058bfd1ae2c04559ea5d04783cf
++           `Bar.Glyphs(full, partials, empty, leftCap, rightCap, tip)`. `partials`, sınır hücresinin
++           ara genişlikleridir; artan sırada ve `full` hariç:
++           bunları sağlamak, bir çubuğun tam bir hücre yerine bir hücrenin kesri kadar ilerlemesini
++           sağlar (`bars.smoothBar` yedi sekizde-bir genişlikli bloğu `▏▎▍▌▋▊▉` kullanır), boş bir
++           `partials` ise hücre hücre ilerleyen bir çubuk verir. Boşluk olan bir `empty`, izi
++           arka plan rengi olarak gösterir; başka herhangi bir glif iz renginde çizilir. Bir
++           `tip` kısmi hücreden farklı bir fikirdir: her ara değerde son dolu hücrenin yerini alır,
++           klasik `[===>    ]`, ve kısmi hücre dolgunun rengini alırken o paletin
++           `leadingEdge` renginde çizilir.
++       entry #full   dolu bir hücrenin glifi
++       entry #partials   sınır hücresinin ara genişlikleri, artan sırada; hücre hücre ilerleyen bir çubuk için boş
++       entry #empty   dolmamış bir hücrenin glifi; boşluk izi arka plan olarak gösterir
++       entry #leftCap   varsa çubuktan önceki glif; sekiz hücrenin altında bırakılır
++       entry #rightCap   varsa çubuktan sonraki glif; sekiz hücrenin altında bırakılır
++       entry #tip   dolgunun nereye ulaştığını işaretleyen, her ara değerde bulunan bir glif
++     entry .defaultColumns   her çubuğun tercih ettiği genişlik: 40 hücre
++         Bir `Filled` ya da `Marker` çubuğun `columns` olarak bildirdiği değer; yerleşim
++         esnek bir çubuğa daha fazlasını verebilir.
++     entry #columnCount   bu çubuğun tercih ettiği genişlik
++         Bir `Filled` ya da `Marker` için `columns`; bir `Segmented` için `pips` artı aralarındaki
++         boşluklar; `Numeric` için dört hücre.
++     entry #gaugeable   bu çubuğu, kapsamdaki `Gauging` altında bir `Fraction is Gaugeable` olarak verir
++         Tasarım esnektir, tek satırdır, en küçük genişliği bir hücre ve tercih edilen genişliği
++         `columnCount`'tur; yokluk çizimi `#sweep`'tir. `bars` içindeki her given bunlardan
++         biridir.
++     entry #sweep   belirsiz çizim: iz boyunca ileri geri gezinen aydınlık bir pencere
++         Pencere genişliğin beşte biridir ve konumu çentik indisi üzerinde bir üçgen dalgadır;
++         böylece başa atlamak yerine geri döner. `Gaugeable.optional`, `Unset` olan bir
++         `Optional[Fraction]` için onu çizer.
++     entry #draw   bu çubuğun bir oran için, tam olarak bir genişlikte bir satırı
++         Yüzdeye ve gölgeye bozulma uygulanmış saf çizim:
++         `Fraction(0.42)` için `bars.smoothBar` üç hücrede `42%`, bir hücrede `█` çizer.
++   entry .CaptionLayout   bir başlığın etiketlediği göstergeye göre nerede durduğu ve ikisi sığmadığında neyin geri adım attığı
+
+@ 0 12 0 1e28ef58366ab4700d16b2e7f47ec36c
++     entry .default   içe aktarmasız yerleşim: etiket göstergeyi bir boşluk ara ile izler, uzunsa kısaltılır
++         Örtük kapsamda bir companion given'ı; herhangi bir `import captions.…` ondan önce gelir.
++     entry #gap   gösterge ile etiketi arasındaki boşluklar
++     entry #trailing   etiketin göstergeyi mi izlediği (`true`), yoksa ondan önce mi geldiği
++     entry #elide   uzun bir etiketin göstergeyi sıkıştırmak yerine kısaltılıp kısaltılmadığı
++     entry #gaugeWidth   bir satır genişliği içinde, bir başlığın yanında göstergeye kaç hücre düştüğü
++         Başlığın payı ölçülen genişliğidir; kısaltma yapılırken satırın yarısıyla sınırlanır;
++         gösterge, boşluk düşüldükten sonra kalanı, tercih ettiği genişliğe kadar alır.
++     entry #compose   çizilmiş bir gösterge ile başlığından, satır genişliğine doldurulmuş tek bir satır
++         Başlık kalan yere sığacak şekilde üç noktayla kısaltılır, paletin
++         `caption` rolüyle renklendirilir ve `trailing`'in söylediği gibi göstergenin önüne ya da arkasına konur.
++   entry .Captioned   yanında bir etiket bulunan herhangi bir durum: `⠹ resolving dependencies`, `████░░ copying`
+
+@ 0 7 0 1a4e94d97176abe91774904e9d79f8c2
++     entry .gaugeable   kapsamdaki `T is Gaugeable` ve `CaptionLayout`'tan `Captioned[T] is Gaugeable` türetir
++         Örtük kapsamdadır: gösterge, `CaptionLayout#gaugeWidth`'in ona bıraktığı genişlikte
++         çizilir; böylece dar, başlıklı bir çubuk hem etiketini kısaltır hem de çubuğunu bozar
++         (sekiz hücrede `Captioned(Fraction(0.5), t"copying")`, `50% cop…` olur).
++     entry #status   etiketlenen durum
++     entry #caption   etiket
++   entry .Checklist   bir adımlar dizisinin nasıl çizildiği: `Rows`, `Breadcrumb`, `Beads`, `Numbered` ya da `Ribbon`
+
+@ 0 9 0 016c490ee862b85c1e6e910e3380ff7c
++         `Sequence[Step]` üzerine kurulu, `processions` given'larının arkasındaki motor. `Rows` adım başına
++         bir satırdır; her biri kendi durumuyla işaretlenir, çalışan adımın işaretçisi canlandırılır
++         (`✓ resolve` / `⠋ compile` / `· publish`); diğerleri tek satıra sığar: `Breadcrumb` adım
++         adlarını `›` ile birleştirir, `Beads` adım başına bir boncuktan oluşan, bir çizgiyle birleştirilmiş bir zincirdir
++         (`●━◐━○`, `2n - 1` hücrede sabit), `Numbered` çalışan adımın adını bir
++         `[2/3]` konumuyla verir ve `Ribbon` renkli parçalardan oluşan bir powerline'dır; yamalı bir yazı tipi
++         gerektirdiği için asla varsayılan değildir. Tasarımlar yükseklik bakımından farklı olduğundan,
++         `Sequence[Step]`'in varsayılan bir tasarımı yoktur: seçim, göstergenin yerleşimin ne kadarını
++         alacağına karar verir.
+
+@ 0 2 0 1320ffb17c7799a01fc7d9995699ff68
++         Her çizimin `gaugeGlyphs.asciiGlyphs` altında bir ASCII biçimi vardır (`+`, `x`, `!`, `-`, `.` ve işaretçi için `-\|/`)
++         ve her adımın rengi şuradan gelir:
+
+@ 0 9 0 08d2159103dcc57a152d7c4bb049048b
++         `Meter` üzerine kurulu, `meters` given'larının arkasındaki motor. Bir ölçer ilerleme değildir —
++         yükselebildiği gibi düşebilir de — bu yüzden bu tasarımlar ölçeği işaretler ve okumayı
++         ölçekteki yerine göre, `GaugePalette#severity` aracılığıyla renklendirir. `Battery` başlıklı hücrelerden ve bir
++         uç çıkıntısından oluşur, *boşaldıkça* kızarır; `Thermometer` alttan okunan, altında bir hazne bulunan
++         beş satırlık bir sütundur; `Needle` işaretli bir ölçek boyunca gezinen bir çentiktir,
++         arkasında hiçbir şey doldurulmaz; `Bullet` gölgeli bantları neyin düşük, orta ve yüksek
++         sayıldığını söyleyen nitel bir iz üzerindeki bir ölçümdür; `Column` blok yüksekliği
++         okumanın kendisi olan tek bir hücredir; `Ascii` ise `[####----]` biçimidir. Genişlik kadar
++         yükseklik bakımından da farklıdırlar; `Meter`'ın varsayılan bir tasarımının olmamasının nedeni budur.
+
+@ 0 20 0 116e46bc90176c4d13c1468926397bca
++         Bu, bir tablonun sütun pazarlığı fikridir — bildirilmiş bir minimum, bırakılabilir bir parça,
++         esnek bir kalan — ama arama olmadan: bir göstergenin parçalarının genişlikleri kesindir ve asla
++         yeniden akmaz, bu yüzden tek bir açgözlü geçiş kesindir ve her minimumun altında sonuç boşluklardır.
++     entry .fixed   genişliği kendi içeriğiyle sabitlenen, bir bırakma önceliğine sahip bir parça
++         `Facet.fixed(shed, content)` içeriği kapsamdaki `Gauging` altında ölçer.
++         En yüksek `shed` önce bırakılır.
++     entry .flexible   kalan genişliği emen ve asla bırakılmayan tek parça
++         `Facet.flexible(minWidth)(render)`: `render`'a minimum artı fazlalık verilir. Bir satırda
++         en fazla bir parça esnek olmalıdır; asla bırakılmaz, çünkü göstergesini
++         bırakmış bir satır çizilmeye değmez.
++     entry .solve   parçaları tam olarak bir genişliğe yerleştirir, geri kalanı sığana dek parçaları bırakma sırasıyla atar
++         `Facet.solve(facets, width, gap = 1)` korunan parçaları `gap` boşlukla birleştirir.
++         `shed` eşitlikleri kaynak sırasını korur, böylece bir satır bir sınırda iki düzenleme arasında
++         titremek yerine her seferinde aynı şekilde bozulur. Yapısı gereği totaldir: her
++         minimumun altında sonuç `width` boşluktur.
++     entry #shed   bu parçadan ne kadar kolay vazgeçildiği; en yüksek değer önce gider
++     entry #minWidth   parçanın ihtiyaç duyduğu hücreler
++     entry #flexible   bu parçanın fazlalığı alıp almadığı ve asla bırakılmayıp bırakılmadığı
++     entry #render   parçanın içeriği, gerçekte aldığı genişliğin saf bir fonksiyonu olarak
++   entry .Gradient   sRGB üzerinde, `[0, 1]` içindeki bir konumda örneklenen N duraklı bir renk geçişi
+
+@ 0 5 0 195a5482f2e7c22f0be679f8ab4ed191
++         `Gradient(stop1, stop2, …)` eşit aralıklı duraklardan bir geçiş kurar ve `gradient(0.3)`
++         o konumun iki yanındaki iki durak arasında, sRGB'de kanal kanal ara değer
++         hesaplar. Tekrarlanan bir durak geçişin o kısmını düzleştirir; `GaugePalette#severity`
++         tırmanmaya başlamadan önce tüm alt yarı boyunca tek bir rengi bu şekilde tutar. Tek duraklı
++         bir geçiş her yerde durağını, boş bir geçiş ise siyahı döndürür.
+
+@ 0 4 0 0f1e40f46c24b3b2164338d400c83927
++     entry .apply   duraklarından, değişken sayıda argüman listesi olarak bir geçiş
++     entry #stops   duraklar, 0 konumundan 1 konumuna doğru sırayla
++     entry #apply   `[0, 1]` aralığına kırpılmış bir konumdaki renk
++   entry .Inlay   form ve yerleşim olmadan, imleçte canlı çizilen bir gösterge
+
+@ 0 3 0 089661e8747eb59503a74c1f7767f24d
++         Çerçeveler bir mutex altında sıralanır, çünkü hem animasyon görevi hem de okumayı
++         güncelleyen görev boyar; bir iş parçacığındaki `#finish` görevi güvenilir biçimde durdurur ve
++         hâlâ yolda olan her çerçeveyi bastırır, böylece silmeden sonra hiçbir şey yazılmaz.
+
+@ 0 5 0 166c6a032204395100b06e256a085a9f
++         `#scaled` tabanı ve tavanı sabitlemedikçe örnekler kendi aralıklarına göre ölçeklenir
++         ve serisinden dar bir kıvılcım çizgisi `.decimate` ile *seyreltilir* — her hücre
++         kapsadığı örneklerin maksimumunu gösterir — asla kesilmez, çünkü kesilmiş bir
++         kıvılcım çizgisi tüm seri gibi görünürken yalnızca en eski örnekleri gösterirdi.
++         Her hücre yüksekliğine göre `GaugePalette#lengthwise` aracılığıyla renklendirilir.
+
+@ 0 7 0 19ef5d055e68f89b195adf58b99e09ac
++         Tek bir sözcük dağarcığı, tek hücrelik bir durum işaretine, bir kontrol listesindeki bir `Step`'e ve bir paletteki
++         renk aramasına (`GaugePalette#colorOf`) hizmet eder. Kendi başına bir durum olarak bir
++         `Standing`, bir `Standing.Marks` tasarımı aracılığıyla tek bir glif olarak çizilir: companion nesnesinin
++         varsayılanı `standings.tickStanding`'dir (`✓ ✗ ! ‑ ⠋ ·`) ve `standings` paketinde
++         adıyla içe aktarılan daha kalın, kare, ASCII ve sözcük biçimleri vardır. Her tasarım
++         durumu yalnızca renginde değil *glifinde* de taşır, böylece tek renkli bir terminalde,
++         yönlendirilmiş bir akışta ve kırmızıyı yeşilden ayıramayan bir okuyucuda da anlamını korur.
+
+@ 0 22 0 18375e4fa888933e1d552f8e7da45540
++       entry #succeeded   `Standing.Succeeded` için glif
++       entry #failed   `Standing.Failed` için glif
++       entry #warned   `Standing.Warned` için glif
++       entry #skipped   `Standing.Skipped` için glif
++       entry #running   `Standing.Running` için glif
++       entry #pending   `Standing.Pending` için glif
++       entry #columns   bu kümedeki her glifin genişliği
++       entry #repertoire   bu işaretleri çizebilecek en az iddialı `Gaugeable.Glyphs`
++       entry #narrower   bunlar sığmadığında ya da izin verilmediğinde geri dönülecek işaretler
++       entry #apply   bir durum için glif
++       entry #fit   varsa, geri dönüş zincirinde bir genişliğe sığan ve izin verilen ilk işaretler
++       entry #leastColumns   zincirdeki en dar genişlik
++       entry #draw   bir durumu, bir genişliğe doldurulmuş renkli bir glif olarak verir
++           Renk, durum için `GaugePalette#colorOf`'tur; zincirdeki hiçbir işaretin sığmadığı bir genişlik
++           boş bir satır verir.
++       entry #gaugeable   bu işaretleri esnek olmayan, tek satırlık bir `Standing is Gaugeable` olarak verir
++     entry .gaugeable   varsayılan tasarım, `standings.tickStanding`: neredeyse evrensel onay ve çarpı işaretleri
++   entry .Step   çok aşamalı bir sürecin, durumu ve isteğe bağlı bir notu olan adlandırılmış bir aşaması
++       `Step(name, standing, detail = Unset)`. Bir adımlar dizisi düz bir `Sequence[Step]`'tir;
++       `processions` given'ları onu bir kontrol listesi, bir içerik izi, bir boncuk zinciri, numaralı bir
++       konum ya da bir şerit olarak çizer. `detail` (bir hata, bir yapıt, bir süre), onu adımın yanında
++       gösterecek yeri olan bir tasarım için taşınır.
+
+@ 0 9 0 0d5f86cc4bfed0ca02e1a3b05b3196ca
++     entry #write   saniye cinsinden bir süreyi bu stilde metin olarak verir
++     entry #columns   yazılan sürenin kapladığı hücreler
++     entry #elapsed   bu stili, paletin `muted` rolüyle çizilen bir `Duration is Gaugeable` olarak verir
++         Geçen süre bir uyarı değil, başvuru bilgisidir. Esnek değildir ve tek satırdır.
++     entry #countdown   bu stili, isteğe bağlı olarak süre tükendikçe kızaran bir `Countdown is Gaugeable` olarak verir
++         `countdown(urgent)`: `urgent` ile sayı, son dakika boyunca geriye doğru okunan
++         `GaugePalette#severity` ile renklendirilir, böylece uyarı renginden geçer ve
++         sıfıra yaklaştıkça kızarır; olmadan `caption` rolüyle çizilir.
++   entry .Transfer   taşınacak baytlara karşı taşınan baytlar ve bunun için geçen süre
+
+@ 0 5 0 12893ac17458ffb704044baae08f9708
++       Köklerle paylaştığı ızgara destekli üyeler — `width`, `height`, `move`, `put`
++       (`Text` ya da `Teletype` için, böylece renk korunur), `clear`, `clearLine`, `invalidate`
++       ve ızgarayı satırları yeni satır karakterleriyle birleştirilmiş düz metin olarak geri okuyan `render` —
++       ortak yüzeyden devralınır. Bir `TerminalBoard` üzerindeki bir `FlowExtent`, testlerin
++       içine boyadığı ve `render` ile geri okuduğu köktür.
+
+@ 0 9 0 0db9d8bd2b61b63d032516ee3ba8580b
++   entry #region   bu extent'in üst yüzeyi içinde kapladığı dikdörtgen
++   entry #cursor   donanım imlecini üst yüzey aracılığıyla gösterir ya da gizler
++   entry #showCaret   düzeltme imlecini extent'e yerel bir hücrede bırakır; üst yüzeyin koordinatlarına çevrilir
++   entry #flush   ızgarayı dikdörtgenin konumunda, satır satır üst yüzeye birleştirir
++   entry #termcap   extent'in bir `Stdio` olarak bildirdiği `Termcap`: ANSI, gerçek renk, dikdörtgenin genişliği
++   entry #out   extent'in bir `Stdio` olarak standart çıktı akışı: susturulmuştur, çünkü çizim `flush` üzerinden yapılır
++   entry #err   extent'in bir `Stdio` olarak standart hata akışı: susturulmuştur
++   entry #in   extent'in bir `Stdio` olarak standart girdi akışı: susturulmuştur
++   entry #print   `Stdio` yazması: metni `put` ile aynı imleç modeli üzerinden yerleştirir
+
+@ 0 9 0 179bc385f9b8ff730d2b4072599754a5
++   entry #refresh   içerik değiştikten sonra çalışan formu yeniden çizim için uyandırır
++   entry #atBottom   görüntü alanının büyümeyi izleyerek alta yaslı olup olmadığı
++   entry #toBottom   görüntü alanını yeniden alta yaslar ve formu uyandırır
++   entry #scroll   görüntü alanını bir satır sayısı kadar taşır, yukarı için negatif; en alta ulaşmak yeniden yaslar
++       Yaslı durumdan yukarı kaydırmak önce mevcut alt uzaklığı somutlaştırır;
++       istek, en son çizilen içerik uzunluğuna ve görüntü alanı yüksekliğine kırpılır.
++   entry #handle   `Keypress.Up` bir satır yukarı, `Keypress.Down` bir satır aşağı kaydırır; diğer olaylar yok sayılır
++   entry #measure   `(0, 1)`: kendine özgü boyut yok; boyutlandırmanın verdiği dikdörtgen ne ise görüntü alanı olur
++   entry #render   satırların görünür penceresini ve taştıklarında son sütundaki kaydırma çubuğunu çizer
+
+@ 0 8 0 1982330117bafd020635ea5d59340461
++         Kapsamda bir `Gaugeable.Glyphs` given'ı olarak tutulan ve `Gauging#permits` aracılığıyla
++         danışılan bir repertuvar. Repertuvarlar iç içedir: `Unicode`, BMP kutu çizim ve
++         blok gliflerine izin verir; `Braille` ek olarak braille desenlerine, `Emoji` ise ek olarak
++         iki hücrelik emojiye; `Ascii` yalnızca yedi bitlik çıktıya izin verir. Companion nesnesinin `.default`
++         değeri, her modern terminalde bulunan `Unicode` repertuvarıdır; farklı bir repertuvar `gaugeGlyphs`
++         paketinden adıyla içe aktarılır ve tüm kataloğu bir anda düşürür ya da yükseltir, çünkü
++         her tasarım bir ASCII çizimi taşır ve her egzotik tasarım daha dar bir
++         yedek tasarım adlandırır.
+
+@ 0 5 0 088d25b3bcf5eae6185bb571faadd7b0
++       Her tasarım given'ı bir `Gauging` alır; bu, `.assembled` tarafından ayrı ayrı
++       içe aktarılabilen üç given'dan derlenir (bir `GaugePalette`, bir `Gaugeable.Glyphs` ve bir `Text is Measurable`);
++       böylece çağıran, herhangi bir ekseni (renkleri, karakterleri, genişlik ölçüsünü) diğer
++       ikisini adlandırmadan geçersiz kılar. Tasarım, onu given'ının celbedildiği yerde yakalar; böylece
++       göstergeyi kuran satırdaki kullanıcı içe aktarmaları onun görünümünü belirler.
+
+@ 0 3 0 13cbc9c8d60b97770b338c0cde8a9495
++       Bir tasarım hiçbir zaman doğrudan bir kaçış dizisi yazmaz: her renk `#tint`
++       ya da `#wash` üzerinden, her genişlik de `#cells` üzerinden geçer; bir tasarımı
++       her palet, repertuvar ve ölçü altında doğru kılan budur.
+
+@ 0 19 0 04b07d9fc2cb7fc11980532dc9f54177
++   entry .assembled   kapsamdaki palet, glifler ve ölçüden bir `Gauging` kuran given
++       İçe aktarma olmadan örtük kapsamdadır. Bir `GaugePalette` (`palettes` paketinden biri içe aktarılmadıkça,
++       kapsamdaki `Termcap` değerinden companion nesnesinin `adaptive` given'ı), bir
++       `Gaugeable.Glyphs` (varsayılan olarak `Unicode`) ve bir `Text is Measurable` (adıyla içe aktarılır,
++       örneğin `textMetrics.uniformMetric` ya da `textMetrics.eastAsianScripts`) gerektirir.
++   entry #palette   çizimde kullanılacak renkler
++   entry #glyphs   tasarımların kullanabileceği repertuvar
++   entry #metric   bir metnin hücre cinsinden genişliğinin nasıl ölçüldüğü
++   entry #tint   bir parçanın ön planını paletten renklendirir
++       `tint(color)(text)`, `Teletype` değerini `Fg(color)` içine sarar. Her rengi buradan
++       geçirmek, bir tasarımın kendisinin hiç kaçış dizisi yazmaması demektir.
++   entry #wash   bir parçanın arka planını renklendirir
++       `wash(color)(text)`, `Teletype` değerini `Bg(color)` içine sarar; izi boşluklarla çizilen bir çubuk,
++       izi bu yolla bir arka plan olarak gösterir.
++   entry #permits   gerekli bir repertuvarın, kapsamdaki repertuvar altında kullanılabilir olup olmadığı
++       Repertuvarlar iç içedir: `Ascii` her zaman izinlidir, `Unicode` kapsam
++       `Ascii` olmadığı sürece, `Braille`, `Braille` ya da `Emoji` altında, `Emoji` ise yalnızca `Emoji` altında. Bir tasarım
++       en iyi kullanılabilir çizimini seçmek ya da yedek zincirini izlemek için bunu sorar.
++   entry #cells   bir metnin kapsamdaki ölçüye göre hücre cinsinden görüntü genişliği
+
+@ 0 1 0 042dd9e01699b1831f3084341df5b7b8
++ entry .GaugePalette   bir göstergenin çizimde kullandığı renkler, tona göre değil role göre adlandırılır
+
+@ 0 5 0 12fd97aeb838ec9402baf88b66b4e9a1
++       Bir `GaugePalette`, renklerini her birinin oynadığı role göre adlandırır (`#track`, `#fill`,
++       `#leadingEdge`, `#caption`, `#muted`, `#success`, `#warning` ve `#danger`, ayrıca
++       `Palette` türünden `background` ve `foreground`); böylece bir tasarım her palet altında çizilir
++       ve bir palet her tasarıma hizmet eder. `palettes` paketinde adıyla içe aktarılan on palet
++       gelir; içe aktarma yoksa `.adaptive`, terminalin bildirdiğine göre birini seçer.
+
+@ 0 4 0 00d997a7e67d9bf7069745ff97cffb44
++       Rollerden iki rampa türetilir: `#lengthwise`, bir çubuğun uzunluğu boyunca enterpole edilen dolgu
++       rengi, ve `#severity`, bir okumanın değerinin fonksiyonu olarak dolgu rengi; bir
++       pil ya da yük ölçeri bunu kullanır. Kendi paletiniz sekiz rol rengini
++       (ve `Palette` türünden gelen ikisini) gerçekler ve iki rampadan birini geçersiz kılabilir.
+
+@ 0 30 0 0e9ba81f0a41b15e05b13d0364a03980
++   entry .adaptive   içe aktarma gerektirmeyen palet, terminalin renk derinliğinden seçilir
++       Kapsamda bir `Termcap` gerektiren bir companion given'ı: renk bildirmeyen ya da sekiz
++       indeksli renk bildiren bir terminal `palettes.monochromeGaugePalette`, on altı renk ya da
++       4 düzeyli küp `palettes.ansiSixteenGaugePalette`, 6 düzeyli küp ya da gerçek renk ise
++       `palettes.slateGaugePalette` alır. Herhangi bir `import palettes.…` ondan önceliklidir, çünkü
++       sözcüksel kapsamlı bir given companion given'ını yener; bir palet adlandıran çağıran,
++       terminalinin ne yaptığını bildiğini öne sürmüş olur.
++   entry #Form   her rolün verildiği renk biçimi: `Srgb`
++   entry #track   bir çubuğun dolmamış kısmı, içi boş benekler, bir ibrenin üzerinde gezdiği ray
++   entry #fill   bir çubuğun dolu kısmı ve bir döner simgenin glifi
++   entry #leadingEdge   ok uçlu bir çubuğun ucu, bir işaretçinin başı ve çalışan adım
++       `#fill` renginden daha parlaktır; böylece bir çubuk, durağan bir ekran görüntüsünde bile hareket ediyormuş gibi okunur. Pürüzsüz bir
++       çubuğun kısmi sınır hücresi `#fill` ile (ya da bir gradyan tasarımda konumundaki `#lengthwise` ile)
++       çizilir; böylece solundaki dolu hücrelerle uyuşur; bu rengi yalnızca bir `Tui.Bar.Glyphs#tip`
++       alır.
++   entry #caption   etiketler, açıklamalar ve rakamlar
++   entry #muted   mevcut ama rekabet etmeyen: tamamlanmış adımlar, geçen süreler, birimler, bir hız
++   entry #success   başarılı bir adım ve önem derecesi rampasının sakin ucu
++   entry #warning   uyarı almış bir adım ve önem derecesi rampasının ortası
++   entry #danger   başarısız bir adım ve önem derecesi rampasının uzak ucu
++   entry #lengthwise   bir çubuğun uzunluğu boyunca enterpole edilen dolgu, bir `Gradient` olarak
++       0 konumu sol kenar, 1 ise sağ kenardır. Ona yalnızca bir gradyan tasarım (`bars.gradientBar`,
++       bir sparkline'ın hücreleri, tek hücrelik bir gölge tonu) danışır; varsayılanı `#fill` renginden
++       `#leadingEdge` rengine giden iki duraklı rampadır.
++   entry #severity   bir okumanın değerinin fonksiyonu olarak dolgu, `success` renginden `warning` üzerinden `danger` rengine
++       Alt yarı boyunca `#success` renginde tutulur, ardından `#warning` üzerinden `#danger` rengine tırmanır:
++       `Tui.Gradient(success, success, warning, danger)`. Bir pil bunu tersten okur, çünkü bir
++       pil boşaldıkça kızarır; acil bir geri sayım ise bunu son dakikası boyunca okur.
++   entry #steps   bir şeridin her adımı için bir arka plan, uzunlamasına rampa boyunca dağıtılır
++       `steps(count)`, `#lengthwise` rampasını `count` eşit aralıklı konumda örnekler; kullanan:
+
+@ 0 3 0 0ed268c0319943aa1056e0418cc41fed
++   entry #colorOf   bir `Standing` değerinin çizildiği renk
++       `Succeeded` için `#success`, `Failed` için `#danger`, `Warned` için `#warning`, `Skipped` için `#muted`,
++       `Pending` için `#track` ve `Running` için `#leadingEdge`.
+
+@ 0 36 0 18c921554235abba1dd8dcf3e60733f5
++   entry .smoothBar   varsayılan: sekizlik genişlikte bir sınır hücresiyle dolu bloklar, `█████▌    `
++       Sınır hücresi `▏▎▍▌▋▊▉` karakterlerinden biridir; böylece çubuğun kenarı her seferinde bir hücrenin
++       sekizde biri kadar ilerler; iz bir boşluktur ve paletin `track` renginde arka plan olarak gösterilir.
++   entry .blockBar   bir `░` izi üzerinde, hücre hücre ilerleyen dolu bloklar: `████░░░░`
++   entry .shadedBar   boşluk izi üzerinde, `░▒▓` sınır hücreli dolu bloklar
++   entry .risingBar   sınır hücresi genişlemek yerine yükselir: `▁▂▃▄▅▆▇`, ardından `█`
++       Aynı kesrin farklı bir okuması; çubuk kısa olduğunda kullanılacak olan budur.
++   entry .fineBar   `╸` sınırlı kalın bir `━` çizgisi, iz renginde aynı kalınlıkta bir çizginin üzerinde
++   entry .dotBar   `·` izi üzerinde `●`, hücre hücre ilerler
++   entry .railBar   `╸` sınırlı kalın bir `━` çizgisi, ince bir `─` çizgisinin üzerinde
++   entry .squareBar   `□` izi üzerinde `■`, hücre hücre ilerler
++   entry .brailleBar   noktası noktasına dolan braille hücreleri, `⣀` izi üzerinde `⣿`
++       Sınır hücresinin, pürüzsüz çubuğunki gibi yedi adımı vardır (`⡀⡄⡆⡇⣇⣧⣷`), braille
++       repertuvarında.
++   entry .capsuleBar   `▕` ve `▏` uç başlıkları arasında, `░` izi üzerinde pürüzsüz çubuk
++       Uç başlıkları kapsamı işaretler; böylece geniş bir sütunda kısmen dolu bir çubuk hâlâ bir şeyin
++       oranı olarak okunur; sütun daraldığında ilk feda edilen hücreler bunlardır.
++   entry .asciiBar   `[####----]`: yedi bitlik, uç başlıklı
++       Sekiz hücrenin altında uç başlıkları gider ve yine de dolar: altı hücrede `###---`.
++   entry .equalsBar   `[====    ]`: yedi bitlik, uç başlıklı ve boşluk izli
++   entry .arrowheadBar   klasik `[===>    ]`, uç dolgunun başında
++       Ok ucu, kısmi bir hücre değil bir `Tui.Bar.Glyphs#tip` değeridir: her ara değerde dolgunun nereye
++       ulaştığını işaretler, paletin `leadingEdge` renginde çizilir ve
++       yalnızca çubuk boş ya da dolu olduğunda bulunmaz.
++   entry .gradientBar   her hücresi çubuk boyunca konumuna göre renklendirilen pürüzsüz çubuk
++       Dolgu rengi her hücre için `GaugePalette#lengthwise` değerinden alınır; böylece çubuk tek bir düz renk yerine
++       uzunluğu boyunca bir gradyan taşır.
++   entry .segmentedBar   aralarında boşluk olmayan yirmi benek, yanan `▰` ve içi boş `▱`
++       Pürüzsüz bir çubuktan daha kaba, ama bir bakışta okunur ve sayılabilir. Daha dar bir
++       sütunda benekler kırpılmak yerine daha az sayıda çizilir.
++   entry .pipBar   boşluklarla ayrılmış on benek, yanan `●` ve içi boş `○`
++   entry .markerBar   bir `─` rayı boyunca ilerleyen, arkası doldurulmayan bir `◆` başı
++       Bir miktar değil bir konum; ileri geri kaydırılan bir şey için.
++   entry .percentageBar   yalnızca sağa hizalı rakam: `  7%`, `100%`
++       Başka hiçbir şeye yer olmayan bir sütun için; ayrıca diğer her çubuğun dört hücrenin altında
++       dönüştüğü tasarım. Tercih ettiği genişlik dört hücredir.
+
+@ 0 6 0 061d21321fcdf9c81c9da841d6e53629
++       Her tasarım, kendisini çizebilen en az cüretkâr `Gaugeable.Glyphs` repertuvarını ve,
++       geniş ya da egzotik olduğu yerde, neye geri düşeceğini adlandırır; böylece katalog bir bütün olarak
++       `gaugeGlyphs.asciiGlyphs` altında ve dar bir sütunda, çağıranın farklı bir tasarım seçmesine gerek
++       kalmadan sadeleşir: bir emoji tasarımı, terminalin emoji çizdiğini söylemediği yerde BMP kardeşine
++       dönüşür, çok hücreli bir kayan yazı bir sütunda tek bir dönen hücreye dönüşür
++       ve ASCII altında her döner simge yedi bitlik çıktı üretir.
+
+@ 0 56 0 0788c4b2969bc28a0fd857b604a748f9
++   entry .lineSpinner   130 ms'de ASCII `-\|/` çizgisi: çoğu yedek zincirinin sonu
++   entry .crossStarSpinner   `+x*`, ASCII, 120 ms'de
++   entry .dqpbSpinner   `dqpb`, dönen bir harf, ASCII, 100 ms'de
++   entry .bounceSpinner   `.oO°Oo.`, şişip küçülen bir top, ASCII, 120 ms'de
++   entry .balloonSpinner   ` .oO@* `, şişip patlayan bir balon, ASCII, 140 ms'de
++   entry .brailleDotsSpinner   `⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏`, standart braille noktaları, 80 ms'de
++       Var olan en yoğun tek hücrelik animasyon ve çoğu terminalin en iyi gösterdiği.
++       ASCII altında `lineSpinner` tasarımına geri düşer.
++   entry .brailleSnakeSpinner   `⣾⣽⣻⢿⡿⣟⣯⣷`, dolu bir braille hücresinin çevresinde dolaşan bir boşluk, 80 ms'de
++   entry .brailleWaveSpinner   `⠁⠂⠄⡀⢀⠠⠐⠈`, hücrenin çevresinde dönen tek bir nokta, 90 ms'de
++   entry .brailleGrowSpinner   `⠋⠙⠚⠞⠖⠦⠴⠲⠳⠓`, büyüyüp küçülen braille noktaları, 80 ms'de
++   entry .brailleRingSpinner   `⣸⢹⠻⠟⡏⣇⣦⣴`, çevresinde iki noktalık bir boşluğun dolaştığı altı noktalı bir halka, 80 ms'de
++   entry .arcSpinner   `◜◠◝◞◡◟`, dönen bir yay, 100 ms'de
++   entry .circleQuadrantSpinner   `◴◷◶◵`, dönen bir çeyrek daire, 120 ms'de
++       Emojiye izin verilmeyen yerde `clockSpinner` tasarımının yedeği de budur.
++   entry .circleHalfSpinner   `◐◓◑◒`, dönen bir yarım daire, 120 ms'de
++       `earthSpinner` tasarımının yedeği de budur.
++   entry .circlePulseSpinner   `◌○◎◉●◉◎○`, dolup boşalan bir daire, 120 ms'de
++       `moonPhaseSpinner` tasarımının yedeği de budur.
++   entry .squareCornerSpinner   `◰◳◲◱`, dönen bir kare çeyreği, 120 ms'de
++   entry .triangleSpinner   `◢◣◤◥`, dönen bir üçgen, 120 ms'de
++   entry .pipeSpinner   `┤┘┴└├┌┬┐`, dönen bir kutu çizim köşesi, 100 ms'de
++   entry .boxSpinner   `▖▘▝▗`, dönen bir çeyrek blok, 120 ms'de
++   entry .arrowSpinner   `←↖↑↗→↘↓↙`, pusula yönlerinde dönen bir ok, 100 ms'de
++   entry .arrowDoubleSpinner   `⇐⇖⇑⇗⇒⇘⇓⇙`, dönen bir çift ok, 100 ms'de
++   entry .starSpinner   `✶✸✹✺✹✷`, parıldayan bir yıldız, 70 ms'de
++   entry .hamburgerSpinner   `☱☲☴`, kayan trigram çizgileri, 100 ms'de
++   entry .noiseSpinner   `▓▒░`, döngüsel gölgelendirme, 100 ms'de
++       Bir şekil değil bir mürekkep miktarı; bu yüzden çaba olarak okunur.
++   entry .pulseSpinner   `█▓▒░▒▓`, dolu ile açık arasında nabız gibi atan bir hücre, 100 ms'de
++   entry .growingBarSpinner   `▏▎▍▌▋▊▉█▉▊▋▌▍▎`, genişleyip daralan bir hücre, 90 ms'de
++   entry .growingBlockSpinner   `▁▃▄▅▆▇█▇▆▅▄▃`, yükselip alçalan bir hücre, 90 ms'de
++   entry .layerSpinner   `-=≡`, üst üste binen çizgiler, ASCII, 150 ms'de
++   entry .toggleSpinner   `⊶⊷`, iki durum, 250 ms'de
++       Bir geçiş yavaştır ve iki durumu vardır; çalışan değil canlı olan bir şey için.
++   entry .toggleSquareSpinner   `▫▪`, durum değiştiren bir kare, 250 ms'de
++   entry .toggleRoundSpinner   `⦾⦿`, durum değiştiren bir daire, 250 ms'de
++   entry .hourglassThinSpinner   `⧖⧗`, dönen bir BMP kum saati, 500 ms'de
++       "Çalışıyor" yerine "bekliyor" diyen iki tek hücrelik tasarımdan biri; ayrıca
++       `hourglassSpinner` tasarımının yedeği.
++   entry .pointsSpinner   boyunca tek bir `●` ilerleyen `∙∙∙`, üç hücre, 125 ms'de
++       Üç hücreden dar bir sütunda `lineSpinner` tasarımına geri düşer.
++   entry .dotsScrollSpinner   `.  `, `.. `, `...`: biriken noktalar, üç hücre, ASCII, 200 ms'de
++   entry .binarySpinner   değişen ikili rakamlardan altı hücre, ASCII, 80 ms'de
++   entry .bouncingBarSpinner   `[=   ]` ile `[====]` arasında gidip gelen, altı hücre, ASCII, 80 ms'de
++   entry .bouncingBallSpinner   `( ●    )`, parantezler arasında seken bir top, sekiz hücre, 80 ms'de
++   entry .aestheticSpinner   `▰▰▰▱▱▱▱`, dolan sonra boşalan yedi benek, 120 ms'de
++   entry .shuttleSpinner   `▸▹▹▹▹`, içi boş beş ok ucu boyunca ilerleyen dolu bir ok ucu, 120 ms'de
++   entry .clockSpinner   emoji saat kadranları `🕛🕐🕑…`, iki hücre, 100 ms'de
++       Yalnızca `gaugeGlyphs.emojiGlyphs` altında; aksi hâlde `circleQuadrantSpinner`.
++   entry .moonPhaseSpinner   emoji ay evreleri `🌑🌒🌓🌔🌕🌖🌗🌘`, iki hücre, 80 ms'de
++       Yalnızca `gaugeGlyphs.emojiGlyphs` altında; aksi hâlde `circlePulseSpinner`.
++   entry .earthSpinner   dönen emoji dünya `🌍🌎🌏`, iki hücre, 180 ms'de
++       Yalnızca `gaugeGlyphs.emojiGlyphs` altında; aksi hâlde `circleHalfSpinner`.
++   entry .hourglassSpinner   emoji kum saati `⏳⌛`, iki hücre, 500 ms'de
++       Yalnızca `gaugeGlyphs.emojiGlyphs` altında; aksi hâlde `hourglassThinSpinner`.
+
+@ 0 5 0 13323acf130dee4613bb62a7236180f8
++       Bir ölçer, sınırlı bir ölçek üzerinde hem düşebilen hem yükselebilen bir okumadır; bu yüzden bu
++       tasarımlar ölçeği işaretler ve okumayı ölçek üzerinde durduğu yere göre
++       `GaugePalette#severity` aracılığıyla renklendirir. `Tui.Meter` türünün varsayılan tasarımı yoktur: bir pil, bir termometre ve
++       bir mermi grafiği birbirinin yerine geçemez ve ikisi aynı yükseklikte bile değildir;
++       bu yüzden her zaman biri adıyla içe aktarılır.
+
+@ 0 14 0 02212ed0e9fa8a460dcfacf38f0a3be6
++   entry .batteryMeter   uç çıkıntılı, başlıklı hücreler, `▐███░░░░▌╸`, boşaldıkça kızarır
++       Tercih edilen sekiz hücre; ASCII altında `[####----]`. Önem derecesi rampası tersten okunur,
++       çünkü bir pil azaldığında tehlikededir.
++   entry .thermometerMeter   aşağıdan yukarı okunan beş satırlık bir sütun, altında bir `◍` hazne
++       Bir hücre genişliğinde ve elastik değil; en üstteki dolu hücre kısmi bir bloktur, böylece okuma
++       beşte birer sıçramak yerine pürüzsüzce hareket eder.
++   entry .needleMeter   uçları işaretli bir `─` ölçeği boyunca ilerleyen bir `┃` çentiği
++       Tercih edilen on iki hücre. Bir aralık üzerinde bir konum; arkasındaki alanın doldurulduğu
++       izlenimini vermez.
++   entry .bulletMeter   `░▒▓` bantları düşük, orta ve yüksek düzeyi işaretleyen nitel bir iz üzerinde bir ölçüm
++       Tercih edilen yirmi hücre; bantlar, okumayı bir açıklama olmadan yorumlanabilir kılar.
++   entry .columnMeter   blok yüksekliği `▁`…`█` okumanın kendisi olan tek bir hücre
++       Bir hücre genişliğinde ve elastik değil: `Tui.Meter(0.5)`, `▅` olur.
++   entry .asciiMeter   `[####----]`, yedi bitlik, dolgusu önem derecesine göre renklendirilir
+
+@ 0 4 0 17408aae1d98132b18b276272d704bdc
++       İçe aktarma yoksa `Tui.Standing` türünün companion nesnesi `tickStanding` sağlar. Her tasarım
++       sonuç durumunu yalnızca renginde değil *glifinde* taşır; böylece tek renkli bir
++       terminalde, yönlendirilmiş bir akışta ve kırmızıyı yeşilden ayırt edemeyen bir okuyucuda da korunur; ve
++       her Unicode tasarımı `gaugeGlyphs.asciiGlyphs` altında `asciiStanding` tasarımına geri düşer.
+
+@ 0 5 0 06bbd9defdbdba99186b19f29b3f01b4
++       Bir adım dizisinin varsayılan tasarımı yoktur, çünkü bunlar yükseklikte farklılaşır (bir kontrol listesi
++       adım başına bir satırdır, diğerleri ise tek satır) ve birini seçmek göstergenin yerleşimin ne kadarını
++       kaplayacağına karar verir; bu, bir kütüphanenin sessizce vermesi gereken bir karar
++       değildir. Her adımın işareti ve rengi, tek hücrelik bir durum glifinin kullandığı aynı `Tui.Standing`
++       söz dağarcığından gelir.
+
+@ 0 12 0 1b3b7bd6e91318cb03a8e16d071b136d
++   entry .checklistProcession   adım başına bir satır, sonuç durumuna göre `✓ ✗ ! ‑ ·` ile işaretli, çalışan adımın işareti döner
++       En az üç hücre, dizi kadar uzun; 80 ms'lik periyodu çalışan adımın
++       braille işaretini canlandırır (ASCII altında `-\|/`). Başarılı ve atlanmış adımlar
++       paletin `muted` rengine soldurulur.
++   entry .breadcrumbProcession   tek satırda `›` ile birleştirilmiş adım adları, bekleyen adımlar iz rengine soldurulur
++   entry .beadProcession   adım başına bir boncuktan oluşan, `━` ile birleştirilmiş bir zincir (`○` bekleyen, `◐` çalışan, `●` biten)
++       `n` adım için `2n - 1` hücreye sabittir; 80 ms'de animasyon yapar.
++   entry .numberedProcession   `[2/3] compile`: kaç adımın başladığı ve çalışan adımın adı
++   entry .ribbonProcession   adım başına bir tane olmak üzere renkli bölümlerden oluşan bir powerline şeridi
++       Arka planlar `GaugePalette#steps` değerinden gelir. Yamalı bir yazı tipi olmadan tofu olarak
++       çizilir ve hiçbir `Termcap` böyle bir yazı tipinin kurulu olup olmadığını söyleyemez; bu yüzden isteğe bağlıdır ve hiçbir zaman
++       varsayılan değildir.
+
+@ 0 1 0 05d5ab7c6141cdde0a8d9d07c25269f1
++ entry .palettes   göstergeler için on renk paleti, her biri adıyla içe aktarılacak bir given
+
+@ 0 7 0 1c6252165d1569d91dfc967bebb5433b
++       Bir göstergenin hangi renklerle çizildiği, hangi tasarımı kullandığından tamamen ayrı bir eksendir;
++       bu yüzden ikisinden birini değiştirmek tek bir içe aktarmadır ve hiçbiri diğerini bozmaz. İçe aktarma yoksa
++       `GaugePalette.adaptive`, terminalin bildirdiği renk derinliğine göre `monochromeGaugePalette`, `ansiSixteenGaugePalette` ya da
++       `slateGaugePalette` seçer; birini adlandırmak, terminalinizin ne yaptığını bildiğinizi
++       öne sürmektir. Üyelere `GaugePalette` soneki eklenir, çünkü bu
++       blok şemsiye modülün `iridescence` kaynaklı `palettes` bloğuyla birleşir; bu yüzden her ad
++       `soundness` genelinde benzersiz olmalıdır.
+
+@ 0 18 0 117cdad52955fad50ce466e7614e9f8d
++   entry .monochromeGaugePalette   tonsuz: terminalin iki rengi ve aralarındaki yarım tonlar
++       Tek renkli bir terminalde dürüstçe doğru olan tek palet ve bir göstergenin çıktısının metin olarak
++       okunabileceği durumda başvurulacak palet; renk bildirmeyen ya da sekiz renk bildiren bir
++       terminal için uyarlanabilir varsayılan.
++   entry .ansiSixteenGaugePalette   yalnızca on altı renkli bir terminalin gerçekten sahip olduğu renkler
++       Her biri o terminalin kanonik değeridir; böylece 256 küplük yaklaşım bile iki ton arasına değil
++       gösterebileceği bir tona denk gelir; on altı renk için uyarlanabilir
++       varsayılan.
++   entry .solarizedDarkGaugePalette   mavi dolgusu ve camgöbeği öncü kenarıyla Solarized dark
++   entry .solarizedLightGaugePalette   krem arka planı üzerinde Solarized light
++   entry .emberGaugePalette   ev paleti: koyu kahverengi üzerinde turuncu dolgu, bir Soundness ilerleme çubuğunun hep göründüğü biçim
++   entry .oceanicGaugePalette   serin deniz mavisi ve düşük kontrast; ekranda saatlerce duracak bir gösterge için
++   entry .verdantGaugePalette   koyu yeşil zemin üzerinde yeşiller
++   entry .plumGaugePalette   koyu erik rengi zemin üzerinde morlar
++   entry .slateGaugePalette   tek bir mavi vurguyla serin griler: dolgu, ekrandaki tek doygun renktir
++       Göz ilerlemeye gider, başka hiçbir şeye değil; gerçek renkli ya da
++       256 renkli bir terminal için uyarlanabilir varsayılan.
++   entry .signalGaugePalette   başarı, uyarı ve tehlike renkleri arasında azami ayrım; bir bakışta okunan CI günlükleri için
+
+@ 0 8 0 03ba6841c89ed72910be8562473be4dd
++   entry .compactElapsed   en büyük iki kullanışlı birimiyle geçen süre: `41s`, `2m41s`, `1h04m`
++   entry .digitalElapsed   saat kadranı olarak geçen süre: `00:41`, `02:41`, `1:01:01`
++       Kompakt biçimden daha geniştir, ama bir dakikayı geçerken şekil değiştirmez.
++   entry .compactCountdown   açıklama renginde `2m41s` olarak kalan süre: varsayılan
++   entry .digitalCountdown   saat kadranı olarak kalan süre, `02:41`
++   entry .urgentCountdown   `2m41s` olarak kalan süre, son dakika boyunca önem derecesi rampasıyla kızarır
++       Bir geri sayımın önem kazanmaya başladığı yer bir dakikanın altıdır; daha uzun her şey
++       rampanın sakin ucunda durur.
+
+@ 0 3 0 1ae771932299e248179fae3374b20725
++       `Tui.Captioned` durumları için bir `Tui.CaptionLayout`; hangi tasarımın kullanıldığından ve
++       onu hangi paletin renklendirdiğinden bağımsızdır. İçe aktarma yoksa `Tui.CaptionLayout` türünün companion nesnesi
++       sondaki yerleşimi sağlar.
+
+@ 0 5 0 17a7b4d3a4a3ad6803798a2cc4f9bc7c
++       Bir `Gaugeable.Glyphs` repertuvarı. Birini içe aktarmak, her gösterge için farklı bir
++       tasarım seçmeyi gerektirmek yerine tüm kataloğu bir anda düşürür ya da yükseltir:
++       her tasarımın bir ASCII çizimi vardır ve egzotik glifleri tercih eden her tasarım
++       neye geri düşeceğini bildirir. İçe aktarma yoksa companion nesnesinin varsayılanı
++       `Unicode` olur.

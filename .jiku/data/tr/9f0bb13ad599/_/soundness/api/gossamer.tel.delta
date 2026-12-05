@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 7 0 17cb03ca646778bc137c5d87fdb5cfe7
++ entry .justify   bir metni, fazladan boşlukları sözcük aralarına dağıtarak bir genişliğe yayar
++     Tam yaslama: sözcükler sayıldıktan sonra `width` içinde kalan boşluk, aralarındaki
++     boşluklara bölünebildiği kadar eşit dağıtılır, daha geniş boşluklar da satır boyunca
++     yayılır; böylece `t"a b c d".justify(12)` sonucu `t"a  b   c   d"` olur. Bir boşluk asla bir
++     boşluk karakterinden dar olmaz; bu nedenle zaten `width` değerinden geniş bir metin tek boşluklarla döner,
++     tek bir sözcük ise tek başına döner. Görüntü genişliği değil, yalnızca düz karakter sayısı
++     dikkate alınır.

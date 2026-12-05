@@ -1,0 +1,289 @@
+jiku 2 language
+
+@ 0 1 0 16e78ae7910b1ec00f62327c0d355aa1
++     Kütüphane beş kaynak kümesine ayrılır:
+
+@ 0 14 0 1d25cdecc19bc25702080d47daa25a64
++     - `jacinta.core` — `Json` ve yukarıdaki her şey; `JsonPointer`, `NumberMode`, `Inlinable`,
++       `j"…"` ve `jp"…"` interpolatörleri ve `formatting`,
++       `numberModes`, `optionalityOptions`, `discriminables`, `dynamicAccess` ve `conversions` seçim paketleri.
++       JVM, Scala.js ve Scala Native için derlenir.
++     - `jacinta.schema` — bir Scala türünden türetilen ya da JSON'dan okunan bir JSON Schema belgesi
++       olan `JsonSchema`; bir `Json`'u bir türün şemasına karşı denetleyip alanları derleme zamanı
++       denetimiyle gezilebilsin diye türlü olarak döndüren `verify`; ve `@memo` ek açıklaması.
++     - `jacinta.http` — yalnızca JVM: bir `Json`'u `application/json` istek gövdesi olarak gönderen,
++       yanıt olarak sunan ve bir API'nin JSON gövdesini `Json` olarak okuyan `postables`, `servables`
++       ve `construables` paketleri.
++     - `jacinta.time` — aviation'ın `Instant` ve `Duration` değerlerini milisaniye cinsinden tam
++       sayılar olarak taşıyan `encodables`, `decodables` ve `parsables` paketleri.
++     - `jacinta.staged` — `InlinableStager`: kullanıcının yazdığı bir `Inlinable`'ın, üretilmiş bir
++       ayrıştırıcı yerleştirilirken değerlendirilmesini sağlayan derleme zamanı düzeneği; içindeki hiçbir şey elle çağrılmaz.
+
+@ 0 5 0 13fc2091129a95031b42fcdb1b64729e
++   entry .lens   bir `Json`'dan adı verilen bir alana bir mercek, `json.lens(_.name = …)` için
++       `json.lens(…)`'i çalıştıran given'lardan biri; companion nesnesindedir, bu yüzden içe aktarma
++       olmadan bulunur. Dinamik erişimin etkin olmasını (`dynamicAccess.dynamicJson`) ve bir
++       `Tactic[Json.Error]` gerektirir; eksik bir alanı okumak yok olan bir `Json` verir, yazmak ise
++       onu ekler.
+
+% 2 1 0 0c6d950a4dfd282b139f2ad214056ab6
+
+% 3 1 0 01d268e79a8e5f4809e1b2b09bca9c4d
+
+% 4 1 0 18ccb02a67638d3907fe4e4399b0b2a6
+
+% 5 1 0 1c4f9162d85f6a011e6e26d79b6bc6a1
+
+% 0 1 0 071d4bb8a658af7c078621eb7705fb38
+
+% 0 1 0 0d89a0ba07f883ae12b446da80290287
+
+% 0 1 0 0d6cc5788728285306cb5e43d54bcd0f
+
+% 0 1 0 15eb5b188c739ba1002637a4c21e4eae
+
+% 0 1 0 05c83ab71a65c1771f3e898cec83f153
+
+% 0 1 0 0c02f1068e31ad750b7a17b81ee625f3
+
+% 0 1 0 1cc80aad814a28a90ff435cd310a3e9f
+
+% 0 1 0 0e111993eb52492f1eb6939073caba4f
+
+% 1 1 0 10d9dcdfdc1331c803e662eea019d711
+
+@ 0 6 0 1761d57aefee1ff2051cb051b62a041b
++   entry .ordinalOptical   `Ordinal`'ına göre tek bir dizi öğesine bir optik: `scenes(Prim)`
++       Diziyi değişmez biçimde yeniden kurar; sonun ötesindeki bir dizin ya da dizi olmayan bir değer
++       belgeyi değiştirmeden bırakır.
++   entry .eachOptical   `Each` optiği: bir dizinin her öğesine bir dönüşüm uygular
++   entry .filterOptical   `Filter[Json](predicate)` optiği: ona uyan öğelere bir dönüşüm uygular
++   entry .coercible   herhangi bir `Encodable in Json` değerinin bir mercek aracılığıyla atanmasını sağlar: `json.lens(_.age = 30)`
+
+@ 0 4 0 11ef373b7ab88c171ae6a7bc7058c568
++         `case class Play(…) derives Json.Direct`, `Play`'in `Json.Parsable` ve
++         `Json.Printable` örneklerini bir kez, companion nesnesine üretir; `Json.Parsable.declared` ve
++         `Json.Printable.declared` onları içe aktarma olmadan orada bulur. `Self` türlü bir tür sınıfı
++         bir `derives` yan tümcesinde yer alamaz; bu parametreli taşıyıcının var olmasının nedeni budur.
+
+@ 0 38 0 1482b459a7937fd711d57b18e156b75c
++     entry .Reader   bir sağlayıcının başarısız olabilen okuyucularının türü: `Json.Provider.Error` bildiren bir `Intensional.Reading`
++         `Json.Provider.Reader[label, result]`, şemanın tür ya da biçim adıyla etiketlenmiş, alanı okuyan kodun
++         `Tactic[Json.Provider.Error]`'ı aracılığıyla bir `Json`'un okunmasıdır.
++         Aşağıdaki her okuyucu böyledir.
++     entry .boolean   bir `boolean` özelliğini `Boolean` olarak okur
++     entry .string   bir `string` özelliğini `Text` olarak okur
++     entry .integer   bir `integer` özelliğini `Int` olarak okur
++     entry .long   `int64` biçimindeki bir `integer`'ı `Long` olarak okur
++     entry .number   bir `number` özelliğini `Double` olarak okur
++     entry .json   şemanın tek bir türle kısıtlamadığı bir özelliği ham `Json` olarak okur
++     entry .dateTime   bir `date-time` dizesini kapsamdaki `Instantiable across Instants` aracılığıyla okur
++     entry .date   bir `date` dizesini kapsamdaki `Instantiable across Dates` aracılığıyla okur
++     entry .time   bir `time` dizesini kapsamdaki `Instantiable across Times` aracılığıyla okur
++     entry .duration   bir `duration` dizesini kapsamdaki `Instantiable across Durations` aracılığıyla okur
++     entry .uriReference   bir `uri-reference` dizesini `Text` olarak okur
++     entry .email   bir `email` dizesini kapsamdaki `Instantiable across EmailAddresses` aracılığıyla okur
++     entry .idnEmail   bir `idn-email` dizesini kapsamdaki `Instantiable across EmailAddresses` aracılığıyla okur
++     entry .hostname   bir `hostname` dizesini kapsamdaki `Instantiable across Hostnames` aracılığıyla okur
++     entry .ipv4   bir `ipv4` dizesini kapsamdaki `Instantiable across IpAddresses` aracılığıyla okur
++     entry .ipv6   bir `ipv6` dizesini kapsamdaki `Instantiable across IpAddresses` aracılığıyla okur
++     entry .uri   bir `uri` dizesini kapsamdaki `Instantiable across Urls` aracılığıyla okur
++     entry .iri   bir `iri` dizesini kapsamdaki `Instantiable across Urls` aracılığıyla okur
++     entry .iriReference   bir `iri-reference` dizesini `Text` olarak okur
++     entry .uuid   bir `uuid` dizesini kapsamdaki `Instantiable across Uuids` aracılığıyla okur
++     entry .uriTemplate   bir `uri-template` dizesini `Text` olarak okur
++     entry .jsonPointer   bir `json-pointer` dizesini `JsonPointer` olarak okur; ayrıştırılamazsa `Unparsable` bildirir
++     entry .regex   bir `regex` dizesini `Regex` olarak okur; derlenemezse `Unparsable` bildirir
++     entry .BoundedInteger   `minimum`/`maximum` sınırlı bir `integer`'ın okuyucusu; `IntOutOfRange` bildirir
++     entry .boundedInteger   `BoundedInteger` given'ı
++     entry .BoundedNumber   dışlayıcı ya da kapsayıcı sınırlı bir `number`'ın okuyucusu; `NumberOutOfRange` bildirir
++     entry .boundedNumber   `BoundedNumber` given'ı
++     entry .BoundedString   `minLength`/`maxLength` içeren bir `string`'in okuyucusu; `LengthOutOfRange` bildirir
++     entry .boundedString   `BoundedString` given'ı
++     entry .Pattern   `pattern` içeren bir `string`'in okuyucusu; `PatternMismatch` bildirir
++     entry .pattern   `Pattern` given'ı
++     entry .Enumeration   `enum` ya da `const` içeren bir `string`'in okuyucusu; `NotPermitted` bildirir
++     entry .enumeration   `Enumeration` given'ı
++     entry .Primitives   biçimin şemasız okuma ilkelleri: bir sağlayıcının alanlarını eklediği şey
+
+@ 0 11 0 1832bddf37083e121e68cebba8a40fa1
++       Bir `Optional` (ya da `Option`) alanı, her biri varsayılanı olan ayrı bir given ile yanıtlanan üç soruya
++       yanıt verir: eksik bir anahtar `Unset` olarak okunur (`lenientJsonAbsence`, varsayılan; `strictJsonAbsence`
++       `Json.Error(Absent)` bildirir); açık bir `null` `Unset` olarak okunur (`lenientJsonNulls`,
++       varsayılan; `strictJsonNulls` onu iç çözücüye iletir, o da başka herhangi bir alan için yapacağı gibi
++       onu reddeder); iç çözücünün reddettiği bir değer ise bir hatadır (`strictJsonFaults`,
++       varsayılan; `lenientJsonFaults` onu, kapsamdaki taktiğin `tolerate` metodu altında
++       `Unset` olarak okur, böylece hiçbir şey birikmez). Her biri tek başına değiştirilebilir. Doğrudan ve aşamalı ayrıştırıcılar
++       aynı politikalara uyar, tek bir sınırla: hoşgörülü bir kusur yalnızca aktarımdaki
++       değer yanlış türden olduğunda, yani ayrıştırıcının onu bütünüyle atlayabildiği durumda tolere edilir; doğru
++       türden olup kendi içinde başarısız olan bir değer yine de hata bildirir. `Unset` olarak bildirilen bir varsayılan
++       hiç varsayılan olmamasından ayırt edilemez; bu yüzden katı bir eksiklik politikasını karşılamaz.
+
+@ 0 4 0 151b0524a17b604911187d0b7f21b154
++       `conversions.encodableToJson` içe aktarıldığında, kodlayıcısı olan bir değer bir `Json`
++       beklenen her yerde, `Json.make(a = 1)` gibi, `.in[Json]` yazmadan verilebilir. Bir
++       mercek ataması, `json.lens(_.name = t"x")`, buna gerek duymaz.
++   entry .encodableToJson   `Encodable in Json` olan her `T` için `Conversion[T, Json]`
+
+@ 0 12 0 0204f45810cc0fb6121bfc37c441711f
++         `Self` türlü bir tür sınıfının tür parametresi yoktur; bu yüzden `Inlinable` bir
++         `derives` yan tümcesinde görünemez. `case class Play(…) derives Inlinable.ForJson`, bir
++         `ForJson[Play]` sentezler — bu, her metodunu `Inlinable.derived[Play]` örneğine devreden
++         bir `Play is Inlinable` *değeridir* — ve onu, genişletme zamanındaki celbetmenin bulduğu `Play`'in
++         companion nesnesine yerleştirir. Çözümleme merdiveni temsilciyi açar; böylece yapısal bir örnek
++         üretici kimliğini korur.
++     entry .derived   `ForJson.derived[T]`: `derives` yan tümcesi için `Inlinable.derived[T]` değerini sarar
++     entry #parse   temsilcinin üretilmiş ayrıştırması
++     entry #absent   temsilcinin eksik bir anahtar için kodu
++     entry #prints   temsilcinin yazıp yazmadığı
++     entry #write   temsilcinin üretilmiş yazması
++   entry .Generates   bir türün kodeğinin bir kayıt olarak yapısal biçimde üretildiğinin kanıtı
+
+@ 0 12 0 1b5a2c595941a57b0fc21ef182d8a836
++       Doğrudan kullanım için değildir: nesne, `Inlinable.parsable`,
++       `Inlinable.printable` ve `Inlinable.Generates` çağrılarının genişlediği makro gerçeklemelerini, çözümleme merdivenini
++       (yerleşik, aşamalı celbetme, yapısal çarpım ya da koleksiyon, çalışma zamanı dikiş yeri),
++       aşamalama celplerini belleğe alan ve özyinelemeyi saptayan genişletme başına önbelleği ve
++       çarpım ve koleksiyon üreticilerini barındırır.
++   entry .fieldSeam   çalışma zamanı dikiş yeri: bir alanı nominal `Json.Parsable` ya da `Json.Field` örneğiyle ayrıştırır
++       Üretilen bir ayrıştırıcının, `Inlinable` örneği olmayan bir alan türü için yerleştirdiği inline bir metot
++       (bir `summonFrom` yalnızca böyle bir metodun içinde bulunabilir): nominal bir `Json.Parsable` doğrudan
++       çağrılır, aksi hâlde alanın `Json.Field` örneği kullanılır.
++   entry .generates   `Inlinable.Generates.generates` ardındaki makro
++   entry .inlinablePrintable   `Inlinable.printable[T]` ardındaki makro
++   entry .inlinableParsable   `Inlinable.parsable[T]` ardındaki makro
+
+@ 0 39 0 0110e114bba8838c1ec8664cd0fdea1b
++   entry .byteSchematic   `Byte`, `Integer()` olarak türetilir
++   entry .shortSchematic   `Short`, `Integer()` olarak türetilir
++   entry .intSchematic   `Int`, `Integer()` olarak türetilir
++   entry .longSchematic   `Long`, `Integer()` olarak türetilir
++   entry .floatSchematic   `Float`, `Number()` olarak türetilir
++   entry .doubleSchematic   `Double`, `Number()` olarak türetilir
++   entry .textSchematic   `Text`, `String()` olarak türetilir
++   entry .emailSchematic   `EmailAddress`, `String()` olarak türetilir
++       Şema hiçbir `format` kaydetmez: `format: "email"`, kaynaştırılmış `jsonSchematics` örneklerinde ve `Json.Provider`
++       içinde yorumlanır.
++   entry .booleanSchematic   `Boolean`, `Boolean()` olarak türetilir
++   entry .optionalSchematic   bir `Optional[T]` (ya da herhangi bir `Mandatable` sarmalayıcı), isteğe bağlı olarak işaretlenmiş `T` şeması olarak türetilir
++       İç türün şemasını alır ve `optional` bayrağını `.optional` ile ayarlar; böylece
++       türetilmiş bir `Object` alanı `required` listesine almaz.
++   entry .listSchematic   bir `List[T]`, `Array(items = T's schema)` olarak türetilir
++   entry .setSchematic   bir `Set[T]`, `Array(items = T's schema)` olarak türetilir
++   entry .mapSchematic   metin olarak kodlanabilen anahtarlı bir `Map[K, V]`, `Object(additionalProperties = true)` olarak türetilir
++       Değer şeması kaydedilmez: JSON Schema'nın `additionalProperties` anahtar sözcüğü onu
++       taşıyabilir ve bir şema bir belgeden okunduğunda (`additionalSchema`) taşır da, ancak
++       türetme henüz onu yazmaz.
++   entry .schematic   yansıtılabilir her tür için bir şema türeten inline given
++       `[value: Reflection] => value is Schematic over JsonSchema`, `derived` olarak genişler:
++       bir case class, her alan için bir özelliği olan ve isteğe bağlı olmayan alanları `required`
++       olan bir `Object` olur; mühürlü bir hiyerarşi, her varyant için bir `oneOf` içeren bir `Object` olur. Her
++       alanın ve varyantın `@memo` ek açıklamaları, birden fazlaysa satır sonlarıyla birleştirilerek
++       `description` değeri olur.
++   entry .jsonSchemaSchematic   `JsonSchema`'nın kendisi geniş kapsamlı bir `Object()` olarak türetilir
++       `.schematic` yerine tercih edilen elle yazılmış bir örnek; böylece `JsonSchema` alanı olan bir
++       tür için şema türetmek, şemaların şeması üzerinden sonsuza dek özyinelemek yerine
++       sonlanır.
++   entry .pointerEncodable   `JsonPointer` metni olarak kodlanır; böylece bir `Ref` bir dize olarak serileşir
++       Açıkça bir `Json.Encodable` olarak sağlanır; böylece genel türetme bir işaretçiyi, yol yapısını
++       türetmek yerine bir yaprak olarak ele alır.
++   entry .encodable   bir `JsonSchema` değerini bir JSON Schema belgesi olarak yazar
++       `JsonSchema` için `Json.Encodable`: her durum, `type` ile ayırt edilen türetme aracılığıyla
++       `type` değeri (`"object"`, `"array"`, `"string"`, …) ve anahtar sözcükleriyle bir nesne olur;
++       bir `Ref` yalın bir `{"$ref": "…"}` olur. Düz bir kodek yerine bir `Json.Encodable`
++       olması, koleksiyon ve eşlem kodeklerinin iç içe bir `JsonSchema` değerini, ıraksayan bir şemalar şeması
++       türetmek yerine bu örneğe çözümlemesini sağlar.
+
+@ 0 6 0 1098bb3ad4b2df76164032ca624e7bf4
++       Kabul ettikleri: bir boolean şema (`true`, `Object(additionalProperties = true)` demektir,
++       `false` hiçbir şeyi kabul etmez); `type` değerleri arasında bir `"null"` ya da OpenAPI 3.0'ın `nullable: true` anahtarı,
++       `optional` olarak kaydedilir; draft 4'ün `minimum` değerini niteleyen `exclusiveMinimum: true` biçimi ile
++       sonraki sayısal biçim, ikisi de aynı modele okunur; bir boolean ya da şema olarak
++       `additionalProperties`; herhangi bir adla bir `format`, bilinmeyenler
++       `JsonSchema.Format.Other` olarak tutulur; ve tanınan bir `type` değeri olmayan bir düğüm, `Object` olarak okunur.
+
+@ 0 6 0 190b142590bec6a41f138f8a5cb21dab
++   entry .discriminatedUnion   bir `JsonSchema` belgesinin hangi durum olduğunu nasıl söylediği: `type` alanıyla
++       Türetilmiş kodlayıcının kullandığı `Discriminable` örneği: ayırt edici, küçük harfe çevrilmiş
++       `type` anahtar sözcüğüdür (`"object"`, `"integer"`, …) ve geri okunurken büyük harfle başlatılarak
++       durum adına dönüştürülür. `{"type": "integer"}` değerinin bir `kind` sarmalayıcısı olmadan kodlanmasını sağlayan budur.
++   entry .reify   biçimden bağımsız bir `Morphology` değerini bir `JsonSchema` olarak verir
++       Bir kodeğin bildirdiği biçimden bir şemaya köprü:
+
+@ 0 10 0 1cac90a044ec1dcf04774c4f52a711ff
++       Bir `Long` ya da `Double` türüne tam olarak sığan sayılar hızlı bir yolda çözülür; daha uzun ya da
++       daha hassas olanlar hiçbir şey kaybolmasın diye `Bcd` basamakları olarak tutulur; meğerki
++       bu hassasiyeti verimle takas etmek için `numberModes.doubleNumberMode` ya da `numberModes.bcdNumberMode`
++       içe aktarılmış olsun. Baştaki bir UTF-8 bayt sırası işareti atlanır. Dizeler, her kaçış dikkate alınarak
++       UTF-8'den çözülür; geçerli JSON olmayan bir girdi ise kusuru adlandıran bir `Json.Ast.Issue` içeren
++       bir `Parse.Error` ile durdurulur — `EmptyInput`,
++       değerden sonra `SpuriousContent`, `ExpectedColon`, `NumberHasLeadingZero`,
++       `IncorrectEscape`, `PrematureEnd` vb. — ve bu, bayt konumuyla birlikte bildirilir.
++       `parsing.trackPositions` altında aynı ayrıştırma bir `Json.PositionIndex` da kurar; böylece
++       `locate` bir düğümü satırına ve sütununa geri eşleyebilir.
+
+@ 0 64 0 1bf5cf053348c0381153eed932b32c4e
++   entry #Region   girdide işaretlenmiş bir konum, `Cursor.Mark`, ayrıştırıcının kendi takma adıyla
++       Bir `Region`, girdide mutlak bir konumdur; bir belirteç başladığında alınır ve belirteç
++       bittiğinde baytlarını dilimlemek ya da bir hatanın aralığını bildirmek için kullanılır. zephyrine'in
++       `Cursor.Mark` türüdür ve yalnızca onu üreten tutuşun içinde anlamlıdır.
++   entry #resetData   ayrıştırıcıyı bellekte tutulan bütün bir belgeye yöneltir
++       İmleci `input: Data` üzerinde yeniden kurar ve ayrıştırma başına tüm durumu temizler:
++       dize arabelleği, geçici diziler ve konum dizini. Havuzun giriş noktaları bunu
++       her `#parse` öncesinde çağırır; elle tutulan bir ayrıştırıcı da aynısını yapmalıdır.
++   entry #resetIterator   ayrıştırıcıyı bayt blokları olarak gelen bir belgeye yöneltir
++       `#resetData` gibi, ama ayrıştırıcının tükettiği bir `Iterator[Data]` üzerinde (parametre
++       `consume` edilir, yani çağıran yineleyiciden vazgeçer). Ayrıştırma ilerledikçe bloklar yeniden doldurulur
++       ve iki bloğa yayılan bir belirteç — bir sayı, bir dize, bir anahtar sözcük — imleç tarafından
++       bitişik hâle getirilir; böylece sonuç, birleştirilmiş baytları ayrıştırmakla aynıdır.
++   entry #resetStream   ayrıştırıcıyı bir `Stream[Data] over Credit` akışına yöneltir
++       `#resetIterator` gibi, ama kredi ölçümlü bir `Stream[Data]` üzerinde: bir soketten ya da bir dosyadan
++       `read[Json]` bu yolla, bütün girdiyi birleştirdikten sonra değil, baytlar geldikçe
++       sınırlı bellekte ayrıştırır.
++   entry #parse   tam bir JSON belgesini ayrıştırır ve `Json.Ast` değerini döndürür
++       Bir bayt sırası işaretini ve baştaki boşlukları atlar, tam olarak bir değer ayrıştırır ve ardından
++       girdinin sonuna kadar yalnızca boşluk bekler: başka herhangi bir şey
++       `Json.Ast.Issue.SpuriousContent` ile, boş bir girdi ise `Json.Ast.Issue.EmptyInput` ile durdurulur.
++       Hatalı biçimli girdiden kaynaklanan her kusurun bayt konumuyla bildirildiği bir `Tactic[Parse.Error]`
++       gerektirir. Ayrıştırıcı konumları izlerken kök
++       `Json.PositionIndex` ağaçla birlikte kurulur.
++   entry #directSkipValue   hiçbir şey kurmadan bütün bir değeri tüketir
++       Doğrudan kenarın atlaması: bir değer üzerinde — skaler, dizi ya da nesne, her derinlikte — doğrulamalı bir tarama;
++       `#parse` ile aynı dilbilgisini uygular ve aynı `Json.Ast.Issue` değerlerini bildirir,
++       ama hiçbir düğüm, arabellek ya da anahtar dizesi ayırmaz. Üretilmiş bir ayrıştırıcı bunu
++       tanımadığı her anahtar için kullanır; böylece bilinmeyen bir alan yalnızca kapladığı baytlar
++       kadar maliyet getirir.
++   entry #directString   bir JSON dize belirtecini tüketir ve bir `String` olarak döndürür
++       Boşlukları atlar, ardından bir `"` bekler; başka herhangi bir şey
++       `Json.Ast.Issue.ExpectedString` ile durdurulur. Geçerli arabelleğin içinde kapanan düz ASCII bir dize
++       doğrudan kopyalanır; kaçış ya da ASCII olmayan bayt içeren ya da bir blok sınırını
++       aşan bir dize, genel yolla, aynı sonuçla çözülür.
++   entry #directBoolean   `true` ya da `false` tüketir
++       Boşlukları atlar, ardından anahtar sözcüğü okur; baytlar tam olarak anahtar sözcük değilse
++       `Json.Ast.Issue.ExpectedTrue` ya da `ExpectedFalse` ile durdurur.
++   entry #directLong   bir tamsayı belirtecini bir `Long` olarak tüketir
++       Boşlukları atlar, ardından isteğe bağlı bir eksi işaretiyle en fazla on sekiz basamağı, arabelleği hiç
++       yeniden doldurmayan hızlı bir yolda okur. Bir kesir, bir üs, on dokuzuncu bir basamak,
++       baştaki bir sıfır (`NumberHasLeadingZero` olarak reddedilmesi gerekir) ya da pencerenin sonuna
++       değen bir sayı genel sayı ayrıştırıcısına geri düşer; böylece hangi yol çalışırsa çalışsın
++       değer aynıdır. `Json.Reader#long` ve `Json.Reader#int` bu çağrıdır.
++   entry #directDouble   bir sayı belirtecini bir `Double` olarak tüketir
++       Boşlukları atlar, ardından en fazla on beş anlamlı basamaklı ve üssü, mantisin ve onun kuvvetinin
++       ikisinin de tam olduğu aralıkta kalan bir sayıyı okur; böylece hızlı yol
++       genel yolla bit düzeyinde aynıdır; başka her şey — on altıncı bir basamak, bir basamaktan önce baştaki
++       bir sıfır, büyük bir üs, pencerenin sonu — genel yola gider.
++       `Json.Reader#double` bu çağrıdır.
++   entry #directOpenObject   `{` tüketir ve bir nesneye girer
++       Boşlukları atlar, ardından `{` bekler (aksi hâlde `Json.Ast.Issue.ExpectedObject`) ve
++       bir iç içelik düzeyi ekler; anahtar adımlayan metotlar bu düzeyin ayırıcı durumunu korur, böylece
++       eksik ya da yinelenen bir virgül tam olarak `#parse` gibi reddedilir.
++   entry #directKeyWordFirst   bir nesnenin ilk anahtarı, bir `Long` içine paketlenmiş olarak, ya da bir gözcü değer
++       Bir nesnenin ilk anahtarını okuduklarını statik olarak bilen üretilmiş ayrıştırıcılar için:
++       ayırıcı virgül beklemez. Kaçış içermeyen, bir ile on altı arasında yazdırılabilir ASCII bayttan oluşan bir anahtar
++       paketlenmiş olarak döndürülür; ilk sekiz baytı sonuçta, gerisi
++       `#directKeyWordHigh` içindedir; böylece üretilmiş bir ayrıştırıcı, anahtarı somutlaştırmadan değişmez
++       sabitlerle karşılaştırarak dağıtım yapabilir. İki değer paketlenmiş anahtar olarak imkânsızdır ve
++       gözcü olarak hizmet eder: kapanış `}` tüketildikten sonra `-1` (`Json.Reader.KeyEnd`) ve
++       hızlı yol burada karar veremediğinde `-2` (`Json.Reader.KeyOpaque`) — anahtar
++       kaçışlıdır, on altı bayttan uzundur, boştur, pencerenin kenarındadır ya da hatalı biçimlidir — bu
++       durumda çağıran onu genel, tekilleştirilmiş adlı adımla çözümler

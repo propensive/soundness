@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 15 0 1aa7e4b3be27b4f0027484a958e38add
++ column  Gerekçe
++ column  Anlam
++ column  İleti
++ column  Çözüm
++ row  `↯/s.34.1.1`  `UnclosedGroup`  Bir yakalama grubu `(` ile açıldı, ancak hiç `)` ile kapatılmadı.  `↯/s.34.1.1 the regular expression could not be parsed because a capturing group was not closed at 11`  Eksik `)` işaretini ekleyin ya da düz bir parantez kastediliyorsa `(` işaretini kaçışlayın.
++ row  `↯/s.34.1.2`  `ExpectedGroup`  Ardından bir yakalama grubu gelmesini gerektiren bir bağlamda bir çıkarıcı örüntü kullanıldı, ancak grup bulunamadı.  `↯/s.34.1.2 the regular expression could not be parsed because a capturing group was expected immediately following an extractor at 0`  Örüntünün çıkarılan kısmını `(…)` içine alın.
++ row  `↯/s.34.1.3`  `BadRepetition`  Bir `{n,m}` tekrar aralığında `m < n`.  `↯/s.34.1.3 the regular expression could not be parsed because the maximum number of repetitions is less than the minimum at 5`  Sınırları yer değiştirin ya da üst sınır gerekmiyorsa `{n,}` kullanın.
++ row  `↯/s.34.1.4`  `Uncapturable`  Bir yakalama grubu, tekrarlanan bir grubun içine yerleştirilmiş; bu da onun belirsizlik olmadan çıkarılamayacağı anlamına gelir.  `↯/s.34.1.4 the regular expression could not be parsed because a capturing group inside a repeating group can not be extracted at 7`  Ya yakalamayı yakalamayan bir `(?:…)` grubuna geçerek kaldırın ya da örüntüyü, tekrar yakalamanın dışında değil içinde kalacak biçimde yeniden düzenleyin.
++ row  `↯/s.34.1.5`  `UnexpectedChar`  Bir tekrar aralığına ait olmayan bir karakterle karşılaşıldı.  `↯/s.34.1.5 the regular expression could not be parsed because the repetition range contained an unexpected character at 9`  `{` ile `}` arasında yalnızca rakamlar ve tek bir virgül kullanın.
++ row  `↯/s.34.1.6`  `NotInGroup`  Karşılığı olan bir `(` bulunmayan bir `)` ile karşılaşıldı.  `↯/s.34.1.6 the regular expression could not be parsed because a closing parenthesis was found without a corresponding opening parenthesis at 4`  Eksik `(` işaretini ekleyin, düz olması gerekiyorsa `)` işaretini kaçışlayın ya da başıboş kapanış parantezini kaldırın.
++ row  `↯/s.34.1.7`  `IncompleteRepetition`  Bir tekrar aralığı `{` ile açıldı, ancak hiç `}` ile kapatılmadı.  `↯/s.34.1.7 the regular expression could not be parsed because the repetition range was not closed at 8`  Eksik `}` işaretini ekleyin.
++ row  `↯/s.34.1.8`  `InvalidPattern`  Örüntü, alttaki ayrıştırıcı tarafından daha belirli varyantların hiçbirine uymayan bir nedenle reddedildi.  `↯/s.34.1.8 the regular expression could not be parsed because the pattern was invalid at 3`  Bildirilen dizinin çevresindeki örüntüyü gözden geçirin; kullanılan yapı için düzenli ifade sözdizimine bakın.
++ row  `↯/s.34.1.9`  `UnclosedEscape`  Örüntü, kaçışlayacak bir şeyi olmayan bir `\` ile bitiyor.  `` ↯/s.34.1.9 the regular expression could not be parsed because nothing followed the escape character `\` at 12 ``  Ya sondaki ters eğik çizgiyi kaldırın ya da onu izlemesi gereken karakteri kaçışlayın.
++ row  `↯/s.34.1.10`  `EmptyCharClass`  Bir `[…]` karakter sınıfı hiç karakter içermiyordu.  `↯/s.34.1.10 the regular expression could not be parsed because the character class is empty at 2`  Sınıfa en az bir karakter ekleyin ya da boş `[]` ifadesini kaldırın.
++ row  `↯/s.34.1.11`  `ZeroMaximum`  Bir tekrar aralığının üst sınırı sıfırdı; örneğin `{0,0}` ya da `{0}`.  `↯/s.34.1.11 the regular expression could not be parsed because the maximum number of repetitions must be greater than zero at 6`  Sıfırdan büyük bir üst sınır kullanın ya da hiç eşleşmemesi gerekiyorsa tekrarlanan alt örüntüyü tamamen kaldırın.

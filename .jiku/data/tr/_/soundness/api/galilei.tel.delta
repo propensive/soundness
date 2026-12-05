@@ -1,0 +1,3661 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1895e7063e1c10471bdab7b34bcabffd
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 08298710bff8ab3716f1426c3bc393a1
++ info   türlendirilmiş yollar ve açık politikalar aracılığıyla işlenen, diskteki dosyalar, dizinler ve bağlantılar
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 8 0 09037eb5265f0a1d0d6d8679df082c20
++     _Galilei_ dosya sistemidir: bir `Path on Linux`, `Path on MacOs`, `Path on Windows` ya da
++     `Path on Local` (serpentine'in soyut yolları, galilei'nin platform türlerinden birine bağlanmış)
++     diske dokunan her işlemi kazanır — okuma ve yazma, bir kapsam için açma,
++     oluşturma, listeleme, kopyalama, taşıma, bağlama, silme, sağlama toplamı alma — ve her işlem
++     neyi bildirebileceğini ve hangi politikaya başvurduğunu türünde belirtir. Zorlu durumlar
++     (üzerine yazılsın mı, reddedilsin mi? dizinin içine inilsin mi, reddedilsin mi? sembolik bağlantı izlensin mi?)
++     hiçbir zaman varsayılan değildir: bunlar `filesystemOptions` paketinden adıyla içe aktarılan
++     bağlamsal değerlerdir ve politikası eksik bir işlem derlenmez.
+
+% 2 1 0 09f1ac8720cf0922159d2777ce6527ec
+
+% 3 1 0 1e110f24cf968d5815d223a80081f5d3
+
+% 4 1 0 001d684971b671c60a483f02226ce2d1
+
+% 5 1 0 19afc33468f556b503cafa25c905d6a5
+
+% 6 1 0 1ac985a689ddaa76081f033326ae7460
+
+% 7 1 0 12ffb7f51da12cc002189e1f9a33bb76
+
+% 8 1 0 1ab63160e59fdb60114c68b6dd5bf6eb
+
+% 9 1 0 0ae0f9d86fbcc4ab01be155f76345818
+
+% 10 1 0 0de017c01e291e8511de2d156a61f76b
+
+% 11 1 0 166b81b52c26d13e17326458d6f69b3f
+
+% 12 1 0 12d8e6c9288aa88003769c8cbcb1f33c
+
+% 0 1 0 19cb2771e4e82d7e17bb586e8e6bd4fd
+
+% 0 1 0 05ab092ebcc097c4116efcf00fa9846f
+
+% 0 1 0 0fc1ed4f4c9daf131c306fee7a9d2bef
+
+% 0 1 0 1addd7c40d4ebf85199a4f49fa8da1a9
+
+% 0 1 0 1c7bf77bca472f31177b80f371b9fad5
+
+% 0 1 0 04b3c57953be90d7014e12eb2e4e04e1
+
+% 0 1 0 0126fdbd958600551031a927076c3f35
+
+% 0 1 0 0d12e1f23b04a88d1806831c9d07eb6d
+
+% 1 1 0 15c9a2a13ad50c680348a59a2c99b1ef
+
+@ 0 9 0 1e997b4d1db5a85f0df2e80e9fbc5f51
++     **Platformlar.** Bir yolun platformu, `Platform`'u genişleten hayalet bir türdür: `Posix`,
++     onun inceltmeleri `Linux` ve `MacOs`, `Windows` ve çalışan makine hangisini kullanıyorsa
++     o olan `Local` (onun `Filesystem` örneği ayırıcıyı kapsamdaki `System`'den
++     okur). Her platformun companion nesnesi, adlandırma `Rules`'unu (bir segmentin ne olabileceği),
++     `Filesystem` örneğini (ad, ayırıcı, `.` ve `..`) ve kökünü — POSIX için `%`, Windows için bir `Drive` —
++     metinden okuyup metne geri yazan `Radical`/`Eradicable` çiftini barındırır. Bir
++     yol `on[Linux]` ile bir platforma bağlanır, metinden
++     `t"/tmp/x".as[Path on Linux]` ile çözülür ya da `p"/tmp/x"` ile bir literal olarak yazılır;
++     derleyici bu literali denetler ve `Path on Posix` (ya da biçimine göre `Path on Windows`) olarak türlendirir.
+
+@ 0 8 0 1aa587bf2a5cc99a0b22c003cf5130bc
++     **Arka uç.** Genel API'deki hiçbir şey bir platform API'sini adlandırmaz. Temel işlemler
++     — `stat`, `open`, `children`, `createFile`, `copy`, `move`, `delete`, `realPath` ve
++     diğerleri — tek bir `FilesystemBackend on <platform>` içinde toplanır; bu, `filesystemBackends`
++     paketinden bir given adıyla içe aktarılarak seçilir: `javaBaseFilesystem` (`java.nio`,
++     `galilei.jvm` içinde), `scalaNativeFilesystem` (`galilei.native`) ya da `wasiFilesystem`
++     (`wasi:filesystem`, `galilei.wasi` içinde; ayrıca `wasiApis.wasiFilesystemApi` gerektirir).
++     Bir arka ucun destekleyemediği işlem, yaklaşık bir karşılık sunmak yerine
++     `Reason.Unsupported` ile `Io.Error` bildirir.
+
+@ 0 1 0 0a461322d8d027eb0cd8e48d6912288c
++     **Hatalar.** Her disk işlemi `Io.Error` bildirir; bu hata yolu,
+
+% 0 1 0 1d1518ee102088911680b4921b7d21ba
+
+@ 0 1 0 01e3e452307e610f05b6b7f58ec1ef35
++     `Open`, `Access`) ve POSIX errno sözcük dağarcığından alınmış bir `Io.Error.Reason` değerini
+
+% 0 1 0 06ca4c703f146f911583dd04773b5147
+
+@ 0 5 0 106b40b96a59d3fb074d26f9ba336adb
++     `Unsupported`, …) adlandırır; böylece bir hata, istisna sınıfına göre değil, neyin ters gittiğine
++     göre eşlenir. Metni bir yola çözmek serpentine'in `Path.Error` hatasını bildirir (hatalı bir kök,
++     platformun kurallarını çiğneyen bir ad); bu farklı bir hatadır ve diske dokunulmadan önce
++     bildirilir. Kapsamda bir `Tactic[Io.Error]` gerekir — `strategies.throwUnsafely`,
++     `safely`, `unsafely` ya da sizin yazdığınız bir `mitigate`.
+
+@ 0 9 0 1869755cd8d24227023c8d605cddb72c
++     **Kapsamlar.** `path.open[File](Read & Write)` bir bloğu yalnızca o blok için var olan bir `Handle` ile
++     çalıştırır; `path.open[Directory](…)` ise yolları yeni bir düzlemde yaşayan bir
++     `Directory.Handle` ile; böylece `..` derlenmez ve tanıtıcıdan türetilen hiçbir şey dışarı kaçamaz.
++     `Mode`, tanıtıcının türünde `Grant`'ler olarak taşınır, dolayısıyla salt okunur bir tanıtıcı
++     üzerinden yazmak bir derleme hatasıdır; `Exclusive` ve `Shared` ayrıca işletim sisteminin tavsiye
++     niteliğindeki kilitlerini alır ve süreç içi `AccessRegister`'a kaydolur. `create[File]()` ve `create[Directory]()`,
++     henüz var olmayan bir şey için karşılıklarıdır. `Scratch` ve `Scratch.File`, girdisi
++     yeni oluşturulan ve kapsam nasıl biterse bitsin sona erdiğinde kaldırılan biçimlerdir. `Ram`
++     (JVM) bir dosyayı belleğe eşler, `Slice` ise onun tek bir bayt aralığına pencere açar.
+
+@ 0 8 0 0cacbb00f8bf6e01094040b925ae2d11
++     **Listeleme ve inceleme.** `children` bir dizinin doğrudan girdilerini,
++     `descendants` tüm alt ağacını `filesystemTraversal`'dan seçilen `TraversalOrder` sırasıyla listeler,
++     `glob` ise altında bir `Glob` örüntüsünü genişletir. `entry()` bir yolun `File`,
++     `Directory`, `Symlink`, `Fifo`, `Sock`, `BlockDevice` ya da `CharDevice` olduğunu söyler; `filesize()`,
++     `modified()`, `accessed()`, `hidden()`, `volume()`, `entryIdentity`, `hardLinks()` ise
++     üst verisini okur. `canonical()`, yolun dosya sisteminin kendisinin bildiği, her sembolik
++     bağlantısı çözülmüş hâlidir. `checksum[Sha2[256]]` bir dosyanın baytlarının ya da bir dizinin
++     dosyalarının göreli adlarıyla birlikte özetini alır.
+
+@ 0 4 0 19b8851c398653951315906abb0fab27
++     **Depolama dosya sistemi ekseni.** Bir girdinin hangi dosya sisteminde saklandığı — `Btrfs`, `Ext4`,
++     `Apfs`, `Ntfs` — eşleme ile (`case Apfs(path) => …`) belirlenir ve yolun türüne
++     `Path on Linux over Apfs` olarak kaydedilir; bu da genişletilmiş öznitelikleri
++     (`attribute`, `attributes`), toplam bir `creation()` zamanını ve btrfs `subvolume()`'unu açar.
+
+@ 0 5 0 114894f24125fcc10fda36a37cb02c1b
++     Tekil yolların ötesinde: `Cas`, bir dizin altındaki blob'ların içerik adresli deposudur;
++     `Searchpaths.Stems` bir XDG arama yolu düzlemini (`Xdg.Data`, `Xdg.Config`) gerçek
++     dizinlere `search`, `locations`, `listing` ve `destination` ile çözer; `Umask` ve `Fdtable`
++     ise bir daemon'un bir istemci adına sağladığı bağlamsal değerlerdir (oluşturduklarının uyduğu
++     maske ve `/dev/fd/N` yollarının üzerinden açıldığı tanımlayıcı tablosu).
+
+@ 0 1 0 18b5259a85e28e15163e759bc4f3e220
++     Kütüphane, her platformun neler yapabildiğine göre bölünmüştür:
+
+@ 0 12 0 11f21f8a8f0754c10e19c8575f0d8976
++     - `galilei.core` — platformlar, `FilesystemBackend`, her yol işlemi, `Io`,
++       politikalar, `Handle`, `Directory.Handle`, `Scratch`, `Slice`, `Cas`, `Searchpaths`,
++       `Umask`, `Fdtable`. Platformdan bağımsız.
++     - `galilei.jvm` — `filesystemBackends.javaBaseFilesystem`, belleğe eşlenen `Ram` dosyaları,
++       Unix etki alanı `Sock` oluşturma (`socketCreatable`), aygıt düğümleri (`Device`) ve
++       `javaPath`/`javaFile` kaçış kapıları (şemsiyeye dışa aktarılmaz).
++     - `galilei.native` — `filesystemBackends.scalaNativeFilesystem`, aynı `java.nio`
++       gerçekleştiriminin Scala Native için derlenmiş hâli.
++     - `galilei.wasi` — `wasi:filesystem` bileşen arayüzü üzerinde `filesystemBackends.wasiFilesystem`
++       ve onun WIT tanımı olan `wasiApis.wasiFilesystemApi`. WASI'de
++       dosya kilitleme, `realpath`, genişletilmiş öznitelikler, birimler ve FIFO'lar yoktur; bu yüzden
++       bunlar `Unsupported` bildirir.
+
+@ 0 8 0 1073ca4dbeafbd431e90c09c370e92e0
++     Her şey `soundness` şemsiyesine dışa aktarılır ve `filesystemOptions`,
++     `filesystemTraversal`, `filesystemBackends` ve `wasiApis` seçim paketleri şemsiyenin kendi
++     paketleriyle birleşir; böylece kullanıcı `import soundness.*` yazar, ardından her politikayı ve
++     arka ucu adıyla içe aktarır — `import pkg.*` given'ları içe aktarmaz. Bir yol türünün beklendiği
++     her yerde (`pathOnLinux`, `pathOnWindows`, `pathOnMacOs`, `pathOnLocal`, `pathOnPosix`)
++     bir `Path on Linux` istenebilmesini sağlayan `pathInterfaces` given'ları
++     (`temporaryDirectory[Path on Linux]`, `Home[Path on Linux]()`)
++     `anticipation` paketinde tanımlanır ve orada belgelenir.
+
+% 0 1 0 1fde5e150c1e4e071a678f41d4766274
+
+% 0 1 0 15198dbb2ee7af7702ac40a54ad0ebae
+
+% 0 1 0 1209dd7ee558311d057dfc21b3bdaf25
+
+% 0 1 0 062b0627a57e97341fd840bf912a81b6
+
+% 0 1 0 0bf765632ba2533e05c780925fcfd24c
+
+% 0 1 0 07458429275b114004eb77e7a58d66be
+
+% 0 1 0 019573978201dc300c7a3313ca3d9035
+
+% 0 1 0 01c1a10808ceb2751002a47ed164258f
+
+@ 0 1 0 1f9b4c9c9ece1d420115bad49c4334bb
++ entry .Platform   işletim sistemi platform türlerinin ortak tabanı ve her yolun disk given'larının yuvası
+
+% 1 1 0 0109a446c8e72f990ca9d96aa876fdd7
+
+@ 0 5 0 04810f3ccdd53fa0099c8fe17498ba1d
++       `Platform`, her işletim sistemi düzleminin genişlettiği hayalet türdür: `Posix` (ve onun
++       inceltmeleri `Linux` ile `MacOs`), `Windows` ve `Local`. Bir `Path on <platform>`, adları o
++       platformun kurallarına uyan bir serpentine yoludur; `Platform`'un kendisi hiçbir üye
++       taşımaz ve saftır (hiçbir zaman yakalama yapmaz), böylece bir yolun düzlemi `soundness`
++       dışa aktarma takma adları üzerinden tam olarak birleşir.
+
+@ 0 7 0 115517eb0f27e7e906e1e2b58fb19a06
++       Bir yolun bir şeyler *yapmasını* sağlayan given'lar companion nesnesinde yaşar; böylece
++       hiçbir içe aktarma olmadan her `Path on <platform>`'un örtük kapsamındadırlar: `.pathReadable`
++       (`path.read[Text]`), `.pathWritable` (`path.write`'ın tür sınıfı biçimi),
++       `.pathChecksummable` (`path.checksum[Sha2[256]]`), `.openable` ve `.directoryOpenable`
++       (`path.open[File]`, `path.open[Directory]`), `.fileCreatable`, `.directoryCreatable` ve
++       `.fifoCreatable` (`path.create[File]()` ve diğerleri) ve `.eof` (`Eof(path).open(Write)`
++       sona ekler). Hepsi bir `FilesystemBackend on <platform>` ve bir `Tactic[Io.Error]` gerektirir.
+
+% 2 1 0 003cdf304e9d784b0d9b43e07eb55b7a
+
+% 3 1 0 0d9b519baef7784815953d7b943d1ad0
+
+% 4 1 0 0827c2fcd5d2b23c1221158b3bbe9499
+
+% 5 1 0 0be5d391cee63c1b08b810188eab1ff2
+
+% 6 1 0 086a28e57672d7670debd6ad778dc036
+
+% 7 1 0 0b460a03b2f1f57b14126b68bed6fda1
+
+% 0 1 0 1c76bc217e4841c80518badb7168087b
+
+% 0 1 0 1a0489832c0a5cfd08be846c0300a012
+
+% 0 1 0 105ca851654b82b51bf67eda432df35c
+
+% 0 1 0 0b67abe8685cad650ce5d4f951592af6
+
+% 0 1 0 1d496ef548ca7aff144004cd9b6b348e
+
+% 1 1 0 0d7fb7581396cad412b2e851b1d492c3
+
+% 2 1 0 01781b5cb83326ba12d69479e11d980d
+
+% 1 1 0 0ee1e89f47037c1c04f5c488fcbf18d8
+
+% 2 1 0 15bc03b4dfc586a61cbb7a3d9ecb73cf
+
+% 1 1 0 00e2f4d253ad5fd108b150f9bcaddfde
+
+% 1 1 0 1bc9e1afc61bcf4411480fde6a0afe49
+
+% 1 1 0 1f63cfee1b6103d207ab7eed8c912808
+
+@ 0 15 0 1f5542face134cf202a363a393b11927
++   entry .uuid   bir `Uuid`'nin herhangi bir platformun yolunda ad olarak yer almasını sağlar
++       Bir `Uuid`'yi yol segmenti olarak kabul eden `Admissible` given'ı (`directory / Uuid()`);
++       denetimsizdir, çünkü bir UUID'nin metni — onaltılık rakamlar ve tireler — hiçbir platformun
++       kuralını çiğnemez. `.uuidNavigable` onu metne dönüştürür.
++   entry .uuidNavigable   bir `Uuid` segmentini metni olarak görüntüler
++   entry .pathChecksummable   `path.checksum[Algorithm]`: bir dosyanın baytları ya da bir dizinin dosyaları, adlarıyla birlikte
++       Herhangi bir `Path on <platform>` için `Checksummable` given'ı. Bir dosya baytlarını katar, böylece
++       sağlama toplamı içeriğinin özetidir. Bir dizin, normal dosyalarını kendisine göre göreli
++       yollarının sırasıyla, her birini göreli yolu ve içeriğiyle katar; her
++       parçanın önünde uzunluğu bulunur — böylece bir yeniden adlandırma, taşıma ya da içerik değişikliği
++       özeti değiştirir, aynı dosyaları içeren iki dizin nerede olurlarsa olsunlar aynı özeti verir ve
++       boş bir dizinin özeti hiçliğin özetidir. Sembolik bağlantılar, kapsamdaki
++       `DereferenceSymlinks` neye karar verirse ona göre izlenir ya da izlenmez. Bir `FilesystemBackend`, bir
++       `DereferenceSymlinks`, bir `Tactic[Io.Error]` ve bir `Every[Fdtable]` (varsayılanla
++       karşılanır) ile algoritma için olağan gastronomy `Hash`'ini gerektirir.
+
+% 2 1 0 05b33cb251c38c5f1effad9df84a4152
+
+% 3 1 0 10c5a4edb9a2f5d60ede1da893f4f05a
+
+% 4 1 0 08ca320a30b1675d0aeb5686abd104cb
+
+% 5 1 0 0f6b7b34e3e1c0c61bf37b3183b2f2ee
+
+% 6 1 0 1ba0a450a0d9fb051c4701b6cc9f31d1
+
+% 0 1 0 159d376a444fae2a12c7db6b8d893f68
+
+% 1 1 0 195b6bdc2c8b11360ee994c55c07e95f
+
+% 2 1 0 19c9a5104ff916711c50d422393cacbb
+
+% 0 1 0 0a2f6a9849bac1950304d65c4c2ed7f6
+
+% 0 1 0 02eb0f061d3a94c30d2b1902d922ba7a
+
+% 1 1 0 1e05caac592b6d961e7d87de959db06e
+
+@ 0 36 0 0f385556a52079e80db31daaecf694a1
++   entry .pathReadable   `path.read[Text]`, `path.read[Data]`: tüm dosya, tek bir okumada
++       Herhangi bir `Path on <platform>` için `path.read[result]` ifadesini hiçbir içe aktarma olmadan
++       çözen `Readable` given'ı. Tüm dosya bir kerede belleğe okunur; hiçbir
++       tanıtıcı tutulmaz ve kapsam gerekmez — yolu açmaktan farklı olarak; o, bir kapsam içinde akış yapar —
++       ve bir `Data is Readable to result`'a (`Text`, `Data` ya da baytlardan çözülebilen herhangi bir şey)
++       teslim edilir. `Io.Error` (`Nonexistent`, `PermissionDenied`, `IsDirectory`, …) bildirir ve
++       dosyanın yarıda kestiği bir okuma `Reason.Physical` olarak bildirilir. Kapsamdaki `Fdtable`'ın
++       yönettiği bir yol, bu sürecin dosya sisteminden değil, tanımlayıcısı üzerinden
++       okunur. Konu `path <: Path on plane` olarak sınırlanmıştır; böylece türleri `Path on Linux`'tan
++       daha zengin olan bir `p"…"` literali ya da bir `on[Linux]` yolu da eşleşir.
++   entry .pathWritable   `path.write`'ın `Writable` biçimi: dosyanın tüm içeriğini bir akıştan değiştirir
++       Hemen çalışan `write` genişletmesinin tür sınıfı karşılığı; böylece genel yazıcılar
++       (örneğin `open[Tel]`'in geri yazması) herhangi bir `Path on <platform>` için içe aktarma olmadan çözülür.
++       Akışı biriktirir ve bütün olarak yazar; yönetilen bir `Fdtable` yolu kendi tanımlayıcısı
++       üzerinden yazılır.
++   entry .openable   `path.open[File](mode, flags*)`: her platform yolu için `FileOpenable` örneği
++       `File`'ın companion nesnesinde değil, yol türüne göre burada sabitlenmiştir; böylece
++       `path.open[File](…)` içe aktarma olmadan çözülür. Bir arka uç, bir `Tactic[Io.Error]`,
++       bir `Umask` (varsayılan, sürecin kendisininkidir) ve bir `Every[Fdtable]` gerektirir. Kipin ve
++       `OpenFlag`'lerin ne yaptığı için `FileOpenable`'a bakınız.
++   entry .directoryOpenable   `path.open[Directory](mode)`: her platform yolu için `Directory.Openable` örneği
++       Hem bu hem de `.openable` kapsamdayken yalın bir `path.open(…)` belirsizdir, bu yüzden biçim
++       her zaman belirtilir: `open[File]` ya da `open[Directory]`.
++   entry .directoryCreatable   `path.create[Directory](flags*)`: bir dizin oluşturur ya da bir kapsam içinde yazar
++       Bir arka uç, bir `Tactic[Io.Error]`, bir `Io.Event is Loggable` ve bir `Umask` gerektirir.
++       `Creation.DirectoryCreatable`'a bakınız.
++   entry .fileCreatable   `path.create[File](flags*)`: boş bir dosya oluşturur ya da bir kapsam içinde yazar
++       `Creation.FileCreatable`'a bakınız: kapsamlı biçim geçici bir kardeş dosyaya yazar ve
++       blok tamamlandığında onu yerine taşır.
++   entry .fifoCreatable   `path.create[Fifo](flags*)`: adlandırılmış bir boru oluşturur
++       `Creation.FifoCreatable`'a bakınız. Yalnızca örnekleyen biçim desteklenir; bir FIFO'nun kapsamlı
++       yazımı, bir eş diğer ucu açana dek bloke olurdu.
++   entry .eof   `Eof(path).open(Write)`: bir dosyayı sonuna eklemek için açar
++       Kendisi `File` olarak açılabilen herhangi bir yol için `Eof[path]`'in `Openable` örneği:
++       `OpenFlag.Append`'i başa ekler ve işi devreder; böylece tanıtıcının yazdıkları
++       mevcut içeriğin ardına gider.
+
+% 2 1 0 0808e52cc040962b1be07d114abde35c
+
+% 3 1 0 0a91ec1f44f04c870dbd1a498722f9b4
+
+% 4 1 0 1a2668db72f8c9c012668032217e3daa
+
+% 5 1 0 0f17ec65d9d42a5c0f89f942330b0c2d
+
+% 6 1 0 1db9dba3d794380a02d610c95e7ffd13
+
+% 7 1 0 0707f9496caf60d5077b35533e079a05
+
+% 0 1 0 0e0693ca472aedc01d943f55114031f7
+
+% 0 1 0 1be8f6f21cad718001e88b84b46392af
+
+% 0 1 0 1f253794fcf00d5e0dcf2521ed721dae
+
+% 1 1 0 17196d21c199c0d00d1c2373fc348fea
+
+@ 0 1 0 0ad2d607b35ec7c911e4bd1900618bc5
++ entry .Posix   POSIX platformu: adları `/` ya da `:` içeremeyen, `/` köklü yollar
+
+% 1 1 0 17e7dda5c1139bb608a54372b6f040ea
+
+@ 0 6 0 1e9fe4740d0b882b1f9d6f6f6c7037ec
++       Herhangi bir POSIX sistemindeki yolun düzlemi ve `Linux` ile `MacOs`'un üst türü. Kökü
++       `/` olarak kodlanan `%`'dir; `.Rules`'u bir adda `/` ve `:` karakterlerini, ayrıca
++       `.`, `..`, boş ad ve `Icon\r` (macOS klasör simgesi dosyası) adlarını yasaklar; böylece
++       `Posix` üzerinde geçerli bir yol her iki inceltmede de geçerlidir. `p"/home/user"` bir `Path on Posix`'tir.
++       Yalnızca POSIX'e özgü işlemler — `executable`, `hardLinks()` — herhangi bir
++       `Path on <plane <: Posix>` üzerinde kullanılabilir.
+
+% 2 1 0 18240df4a968956b0cba247b27ef2d29
+
+% 3 1 0 12513084ae8e2ff40c1a948918ae1aca
+
+% 4 1 0 0c874550052b18450e6eed93f8538dff
+
+% 0 1 0 0db2846be9fbad861fdd742bb98a0e17
+
+% 0 1 0 1ae00d191f3cd9e31ee3495b28b8a6b7
+
+% 1 1 0 07682eeb9ecfdcb61bf10401dd621e7e
+
+% 1 1 0 01306aff3d36014511d4cecec42f0f65
+
+% 2 1 0 050fd64e494c0c71076c22d3e998f87c
+
+@ 0 8 0 03761a0f847170a7182bc227592fd281
++   entry .Rules   bir POSIX adının ne olabileceği: `/` yok, `:` yok; `.`, `..`, boş ya da `Icon\r` değil
++   entry .filesystem   `Filesystem` örneği: adı `POSIX`, `/` ile ayrılmış, `.` ve `..`, tek bir kök
++   entry .radical   kök `%`'yi `/` olarak kodlar
++   entry .eradicable   `/` ile başlayan metinden bir kök çözer ya da `Path.Error(InvalidRoot)` bildirir
++       Bir `Tactic[Path.Error]` gerektirir ve onu saklar; böylece metni bir `Path on Posix`'e çözmek
++       yalnızca kökü ya da `.Rules`'u çiğneyen bir ad yüzünden başarısız olabilir.
++   entry .submissible   `%`'nin `/` ile kurulan bir `Path on Posix`'in kökü olmasını sağlar
++   entry #UniqueRoot   `true`: her POSIX yolunun tek bir kökü, `%` vardır
+
+@ 0 1 0 0bd8267b492bf097138a8493685828b8
++ entry .Linux   Linux platformu: yalın POSIX adlandırma kurallarına sahip POSIX yolları
+
+% 1 1 0 18f2b1e489859bec157009009a28572b
+
+@ 0 6 0 169b38bbf333016615aacb524719d3d7
++       `.Rules`'u en az POSIX kuralları olan (`/` yok; `.`,
++       `..` ya da boş değil) ve `MacOs`'un `:` ile `Icon\r` kısıtlamalarını gevşeten bir `Posix` inceltmesi. `Path on
++       Linux` çoğu kodun çalıştığı türdür: `Xdg`, `Home` ve
++       `temporaryDirectory[Path on Linux]`'un ürettiği ve XDG arama yollarının
++       hedef platformu (`Searchpaths.Stems on Xdg.Data onto Linux`) budur. `Linux` tarzı göreli bir yol
++       `searchpathCompliant` aracılığıyla bir arama yolu düzleminde de yeniden yorumlanabilir.
+
+% 2 1 0 004811fdf3abc0470746dfd2558e7f11
+
+% 3 1 0 100992dc952a65c415f2c3b112bbb626
+
+% 4 1 0 163c4949e92b3b810e90591a7124282d
+
+% 0 1 0 048bf4e47002d44604e1ca24e6122d8d
+
+% 0 1 0 0c18c639d35e734b06740b6eedc3c467
+
+% 1 1 0 01e71363fccd5bd91eed523a618d4fae
+
+% 2 1 0 067fb1b165b7bb7e15337c5143e051a0
+
+@ 0 11 0 07f948387431d5ba0b21c39c7e2518d7
++   entry .Rules   `/` yok; `.`, `..` ya da boş ad değil
++   entry .nominative   Linux yollarını `.Rules`'a bağlı tutan given
++   entry .pathOnLinux   `Path on Linux`'u `Paths` alanının bir temsilcisi olarak işaretler
++       `Representative of Paths` given'ı; böylece bir `Path on Linux` alana göre istenebilir
++       (bir URL'den ya da bir sınıf yolu girdisinden `as[Path on Linux]`). Aynı given
++       `anticipation.pathInterfaces`'ten de `pathOnLinux` olarak dışa aktarılır ve orada adıyla
++       içe aktarılır.
++   entry .filesystem   `Filesystem` örneği: adı `Linux`, `/` ile ayrılmış, tek bir kök
++   entry .radical   kök `%`'yi `/` olarak kodlar
++   entry .eradicable   `/` ile başlayan metinden bir kök çözer ya da `Path.Error(InvalidRoot)` bildirir
++   entry .submissible   `%`'nin `/` ile kurulan bir `Path on Linux`'un kökü olmasını sağlar
+
+@ 0 1 0 1aca2a3a647467670f35e74e25c63c7c
++ entry .MacOs   macOS platformu: adları ayrıca `:` ve `Icon\r` dışlayan POSIX yolları
+
+% 1 1 0 082db4cd1a9f8987121b7a1ffd58a85e
+
+@ 0 5 0 095282e5171ebba70bb7b606aca592d1
++       `.Rules`'u macOS'un kendi kısıtlamalarını ekleyen bir `Posix` inceltmesi: bir ad
++       `:` (Finder'ın hâlâ reddettiği klasik Mac OS ayırıcısı) içeremez ve
++       bir klasörün özel simgesini taşıyan gizli dosya olan `Icon\r` olamaz. `MacOs` üzerinde
++       geçerli olan bir yol `Linux` üzerinde de geçerlidir; tersi doğru değildir. `Local`'in kuralları `MacOs.Rules &
++       Windows.Rules`'dur; bu yüzden bir `Path on Local` macOS'u da karşılar.
+
+% 1 1 0 01e40af82f42739a11280db692c41c67
+
+% 1 1 0 13bb5335fcc5552118d45027b98ebed3
+
+@ 0 6 0 08aa7002b72cd85b1a16c618e9798e4f
++   entry .Rules   `/` ya da `:` yok; `.`, `..`, boş ya da `Icon\r` değil
++   entry .pathOnMacOs   `Path on MacOs`'u `Paths` alanının bir temsilcisi olarak işaretler
++   entry .filesystem   `Filesystem` örneği: adı `Mac OS`, `/` ile ayrılmış, tek bir kök
++   entry .radical   kök `%`'yi `/` olarak kodlar
++   entry .eradicable   `/` ile başlayan metinden bir kök çözer ya da `Path.Error(InvalidRoot)` bildirir
++   entry .submissible   `%`'nin `/` ile kurulan bir `Path on MacOs`'un kökü olmasını sağlar
+
+@ 0 1 0 07d3117fb9993979050079cb21238db1
++ entry .Windows   Windows platformu: Windows adlandırma kurallarına sahip, sürücü köklü, `\` ile ayrılmış yollar
+
+% 1 1 0 1776267abb96547708bed7b11c77551f
+
+@ 0 5 0 15302c135667f5400c3b2eb1c150aa37
++       Bir Windows yolunun düzlemi. Kökü `C:\` olarak kodlanan bir `Drive`'dır; `.Rules`'u
++       Windows'unkilerdir: bir adda `\`, `/`, `:`, `*`, `?`, `"`, `<`, `>` ya da `|` yok, sonda `.`
++       ya da boşluk yok ve ayrılmış aygıt adlarından hiçbiri yok (`CON`, `PRN`, `AUX`, `NUL`, `COM0`–`COM9`,
++       `LPT0`–`LPT9`, uzantılı ya da uzantısız, büyük/küçük harf fark etmeksizin). Bir `Path on Windows`'un
++       kendine ait bir işlemi vardır, `created()`; çünkü NTFS oluşturma zamanlarını kaydeder.
+
+% 2 1 0 00027b6ddf4034d3198f0fe67cb0eedb
+
+% 3 1 0 1b05157bca3213eb15ab316e4f22a0b6
+
+% 4 1 0 1cd651f762795a3a1ddfc84ff97c2281
+
+% 0 1 0 0b52f386c292fb5e0a9d2d6542a83d0e
+
+% 0 1 0 0bd240d05e92fe35148fe5dd3013ceb8
+
+% 0 1 0 145c37ae3067f2cd06d63fe7672628c7
+
+% 0 1 0 0630ff9483f12f5811b00a64abff1f00
+
+% 1 1 0 1a815979f918f23307ebd06738c891ac
+
+% 0 1 0 131c36d9beb91a5d05a469d3465fbb24
+
+% 0 1 0 1add31b8713624be14fcf1039f9f96e0
+
+@ 0 7 0 001c7772982a2e8c0cb272cb206d59a2
++   entry .Rules   `\ / : * ? " < > |` yok, sonda `.` ya da boşluk yok, ayrılmış aygıt adı yok
++   entry .pathOnWindows   `Path on Windows`'u `Paths` alanının bir temsilcisi olarak işaretler
++   entry .filesystem   `Filesystem` örneği: adı `Windows`, `\` ile ayrılmış, birçok kök
++   entry .radical   bir `Drive` kökünü `C:\` olarak kodlar
++   entry .eradicable   `C:\…` biçimindeki metinden bir `Drive` çözer ya da `Path.Error(InvalidRoot)` bildirir
++       Kök üç karakter uzunluğundadır: bir harf, `:` ve `\`. Bunları içermeyen metin, kapsamdaki
++       `Tactic[Path.Error]` aracılığıyla `Path.Error(InvalidRoot)` ile başarısız olur.
+
+@ 0 1 0 0c16bcd86a84655f176b59d929404faf
++ entry .Local   çalışan makinenin platformu, hangisi olursa olsun
+
+% 1 1 0 171eb8f9d8475b380516a2e96960614c
+
+@ 0 6 0 041791fbec35b19e07aa3b3fa3929d71
++       `Local`, adını vermeden herhangi bir işletim sisteminde çalışması gereken kod içindir: kökü
++       `%` ya da bir `Drive` olabilir, dolayısıyla bir `Path on Local` biçim olarak POSIX ya da Windows olabilir;
++       `.Rules`'u ise `Windows.Rules` ile `MacOs.Rules`'un kesişimidir, böylece `Local` üzerinde
++       geçerli bir ad her yerde geçerlidir. `.filesystem` örneği kapsamda bir `System`
++       (`systems.javaBaseSystem`) gerektirir; `os.name` ve `file.separator` özelliklerini ondan
++       okur, bu yüzden `Local`, ayırıcısı çalışma zamanına dek bilinmeyen tek platformdur.
+
+% 2 1 0 118fc15b7a105ca818e6907e407b7c05
+
+% 3 1 0 199e78629ab933c017fb28d087662c93
+
+% 4 1 0 0d5e9ac628dc171d0bd24540e2d4d129
+
+% 0 1 0 1cf4664307464f100bbb951c649b1048
+
+% 0 1 0 17f89baf73da5d651707b5070da5db1a
+
+% 0 1 0 0ea066eb844889e3058d39af4a4e1a68
+
+% 1 1 0 093ff47e5e6de22215e8f670621d62b0
+
+@ 0 9 0 147d0effc4e6e2bb1dace4418809b159
++   entry .Rules   `Windows.Rules & MacOs.Rules`: her platformda geçerli bir ad
++   entry .nominative   yerel yolları `.Rules`'a bağlı tutan given
++   entry .pathOnLocal   `Path on Local`'ı `Paths` alanının bir temsilcisi olarak işaretler
++   entry .filesystem   kapsamdaki `System`'den okunan `Filesystem` örneği
++       `os.name` özelliğiyle adlandırılır ve `file.separator` ile ayrılır; öz ve üst adlar `.` ve `..`'dır,
++       birçok kökü vardır. Bir `System` gerektirir.
++   entry .radical   bir kökü `%` için `/`, bir `Drive` için `C:\` olarak kodlar
++   entry .eradicable   baştaki `/`'dan `%`, `C:\`'den bir `Drive` olarak bir kök çözer
++       Kökün uzunluğu buna göre 1 ya da 3'tür; başka herhangi bir metin `Path.Error(InvalidRoot)` bildirir.
+
+@ 0 1 0 0f89430a061342830c4cc9a8f8e40018
++ entry .Dos   adlandırıcı bir düzlem olarak DOS 8.3 adlandırma kuralları
+
+% 1 1 0 1aa14d04bc71cf920d20a081e7457694
+
+@ 0 6 0 0553728b55d64d921dd19b4906a84c33
++       `.Rules`'u MS-DOS'unkiler olan bir işaretçi: bir ile sekiz arası yazdırılabilir, boşluk olmayan ASCII
++       karakterinden oluşan ve isteğe bağlı olarak `.` ile bir ila üç karakter daha izleyen bir ad. `Filesystem`
++       örneği ve kökü yoktur — bir adın 8.3 biçimine göre denetlenebilmesi için vardır
++       (bir FAT birimi, bir önyükleme ortamı ya da DOS tarafından okunabilir kalması gereken bir arşiv için),
++       dosyaların onun üzerinden işlenmesi için değil.
++   entry .Rules   `[^.]{1,8}(\.[^.]{1,3})?`, boşluk yok, yalnızca yazdırılabilir ASCII
+
+@ 0 1 0 01b2f37b26f22133187373cc4a902035
++ entry .Drive   bir Windows sürücü harfi, bir `Path on Windows`'un kökü
+
+% 1 1 0 1c8eb9328c758e7b09870867488c559d
+
+@ 0 4 0 076ee1b76294c82b0f3503f4d79788bf
++       `Drive('C')`, `C:\` köküdür. Düzlemi `Windows` olan bir serpentine `Root`'udur, bu yüzden
++       `Drive('C') / "Windows"` bir Windows yoludur ve `Windows.eradicable`'ın `C:\…` metninin başından
++       çözdüğü şey budur. İki sürücü, harfleri eşitse eşittir. Paket,
++       en yaygın iki sürücü olarak `C` ve `D`'yi tanımlar.
+
+% 2 1 0 11f7482811a4939206b72da967855ab1
+
+% 3 1 0 1fdb933bcde7aece19a21a8c9a532060
+
+% 0 1 0 10ab979578bdb70302a7e147a7d5b5d3
+
+% 0 1 0 0dde39f73905e6ed1614848ebadb974f
+
+% 1 1 0 0fda4ee10e390e4a1b74db8bc3e1679a
+
+% 1 1 0 1377359b71f307a50e32d053f1274798
+
+% 0 1 0 0aa62458a394e1dc030eb101b357fb2d
+
+@ 0 5 0 067918c0b4870a501012798e8d008d4c
++   entry .apply   `Drive(letter)`: o harfe sahip sürücü
++   entry .unapply   bir sürücüyü eşler ve harfini çıkarır
++   entry .submissible   bir `Drive`'ın `/` ile kurulan bir `Path on Windows`'un kökü olmasını sağlar
++   entry #letter   sürücünün harfi
++   entry #Plane   bir sürücünün köklediği düzlem: `Windows`
+
+@ 0 3 0 0d15f32eff9243c6044b6b4a24521fb6
++ entry .C   `Drive('C')` olarak `C:\` sürücüsü
++     Olağan sistem sürücüsü için üst düzey bir değer; böylece `C / "Windows"` bir Windows
++     yolu gibi okunur.
+
+@ 0 1 0 05be485f0e9747860d4ad5d279f05427
++ entry .D   `Drive('D')` olarak `D:\` sürücüsü
+
+@ 0 7 0 00dccf0c678a22f718a2ac7f9134af54
++ entry .p   `p"…"` interpolatörü: kod derlenirken denetlenen ve türlendirilen bir yol literali
++     `p"/home/user/data.csv"` literalini bir POSIX yolu olarak, bu başarısız olursa bir
++     Windows yolu olarak çözer ve platformu buna göre `Posix` ya da `Windows` olan, `Topic`'i ise
++     adlarının literal türlerinden oluşan, yapraktan başlayan demet olan bir `Path` yerleştirir:
++     `p"/verona/capulet/juliet"` bir `Path of ("juliet", "capulet", "verona") on Posix`'tir. Ne geçerli
++     bir POSIX ne de geçerli bir Windows yolu olan metin bir derleme hatasıdır: _The path `…`
++     is not a valid Windows or POSIX path_. İnterpolatör hiçbir `$`-yerleştirmesi kabul etmez.
+
+% 2 1 0 06ba4049d010fc3c08f5cea0b6b7c041
+
+% 3 1 0 031a265ba176473b0cc63d112c57581c
+
+% 0 1 0 16be09fa3b04d37f014e50b9523745db
+
+% 0 1 0 130f2f632bbc560d005e1ef8629a7bba
+
+% 0 1 0 0aaca8dcf40ec1b71260c158dbead66c
+
+% 1 1 0 083ec98bb2750af010c28a9ccc5c269b
+
+@ 0 2 0 078555903fe6f9ed0553095c887d4b4a
++     Bir `Path on Posix` her platform yolu gibi okur ve yazar (`Posix`'in bir `Filesystem`'i vardır),
++     bu yüzden `p"/tmp/x".write(t"…")` bir `on[Linux]` gerektirmez.
+
+@ 0 1 0 02bceca4f4b7003f1503cda2f86a040d
++ entry .internal   `p"…"`'nin arkasındaki makro
+
+% 1 1 0 0b74de7f2792194916b8a45a2e1ea16d
+
+% 2 1 0 0934429ca7cb378a0478c02eb973065e
+
+@ 0 3 0 0c9af911ea496a250a368572ce116a12
++       Doğrudan kullanım için değildir: nesne, yol literali makrosunun genişletme zamanında ihtiyaç duyduğu
++       `Radical` given'larına sahip platform türlerinin yanında bir yuvası olsun diye vardır.
++   entry .path   interpolatörün literalini önce bir POSIX, sonra bir Windows yolu olarak çözer ve yerleştirir
+
+@ 0 1 0 139181206e2e07310ed639d44cbb66c1
++ entry .FilesystemBackend   bir düzlem için, geri kalan her şeyin üzerine kurulduğu temel dosya sistemi işlemleri
+
+% 1 1 0 0d015b8975e157d51fa82127a77a31ff
+
+@ 0 8 0 1df6c111102d167d0f0ee37e07b8dc3f
++       Bir `FilesystemBackend on <plane>`, temel işlemlerin eksiksiz kümesidir — stat,
++       açma, listeleme, oluşturma, bağlama, kopyalama, taşıma, silme, öznitelikler, konumsal erişim —
++       hiçbir platform API'sine başvurmadan ifade edilir ve bir `Path on
++       <plane>` üzerindeki kullanıcıya dönük her işlem bunlar cinsinden tanımlanır. Biri,
++       `filesystemBackends` paketinden bir given adıyla içe aktarılarak seçilir: JVM'de `javaBaseFilesystem`,
++       Scala Native'de `scalaNativeFilesystem`, bir Wasm bileşeninde `wasiFilesystem`.
++       Birkaç temel işlemi birleştiren işlemler (özyinelemeli silme, bir dizinin içine
++       kopyalama, eksik üst dizinleri oluşturma) burada değil, yol API'sinde yaşar.
+
+% 2 1 0 0ddfb66e577ca7040ee8670a9cf2f191
+
+% 3 1 0 0a1701226e1a8b5615cecad9658eab99
+
+% 4 1 0 1b8a2d3e82f957241391479fc1af1280
+
+% 2 1 0 035a3c5d969940501136fd94e4fc2ad7
+
+% 1 1 0 045805ec3ef11eb216f82218ad68897b
+
+@ 0 8 0 0757cdbb3403d7161dd614542be79ff7
++       Her arka uç kendi yerel hatalarını (istisnalar, WASI hata kodları) ortak
++       `Io.Error.Reason` sözcük dağarcığına olabildiğince bilgilendirici biçimde eşler ve bir arka ucun
++       destekleyemediği bir işlem, yaklaşık bir karşılık sunmak yerine `Reason.Unsupported` ile
++       `Io.Error` bildirir: WASI'de kilitler, `realpath`, genişletilmiş öznitelikler, birimler ve FIFO'lar yoktur.
++       Birçok temel işlemin aldığı `dereference` argümanı, son bileşendeki bir sembolik
++       bağlantının izlenip izlenmeyeceğini söyler. Kendi arka ucunu gerçekleştiren bir program — uzak bir
++       dosya sistemi, bir arşiv ya da bir test ikizi üzerinde — bu trait'i gerçekleştirir; `realPath`
++       en son eklenendir.
+
+% 0 1 0 1eef00db99cdb9920cd218fa2def1153
+
+% 0 1 0 11e743ef9bf5bd1a06308736b1b0707f
+
+% 0 1 0 001c498ad5f293171408518f3d17b633
+
+@ 0 79 0 00bf1217538c868a10492767cf25dfe4
++   entry .Attribute   bir arka ucun okuduğu ve ayarladığı kaba izin bayrakları: `Readable`, `Writable`, `Executable`
++       `Files.isReadable` ve `File#setReadable`'ın gördüğü gibi, geçerli kullanıcının
++       bakış açısından. `FilesystemAttribute` türlendirilmiş, yol düzeyindeki görünümdür.
++   entry #stat   girdinin türü, boyutu, zaman damgaları ve inode alanları, tek bir okumada
++       Bir `Stat` döndürür. Oluşturma zamanlarını kaydetmeyen dosya sistemlerinde `created`, platformun
++       Unix inode'u olmadığı yerlerde ise inode alanları (`mode`, `user`, `group`, `device`)
++       `Unset`'tir. `Operation.Metadata` ile `Io.Error` bildirir: eksik bir girdi için
++       `Nonexistent`.
++   entry #linkTarget   bir sembolik bağlantının işaret ettiği metin, tam olarak saklandığı gibi
++       Göreli bir bağlantı göreli kalır. Girdi bir bağlantı değilse `Io.Error` bildirir.
++   entry #realPath   yolun dosya sisteminin bildiği hâli: mutlak, normalleştirilmiş, her sembolik bağlantı çözülmüş
++       `realpath(3)`. Girdi var olmalıdır (aksi hâlde `Nonexistent`). `Path#canonical()` bunun
++       üzerine kuruludur; WASI `Unsupported` bildirir.
++   entry #exists   girdinin var olup olmadığı; `dereference` true ise son sembolik bağlantıyı izleyerek
++       Toplamdır: okunamayan ya da bulunmayan bir girdi basitçe `false`'tur.
++   entry #children   bir dizinin doğrudan çocuklarının adları (yolları değil)
++       Katıdır — liste, dönmeden önce somutlaştırılır, böylece dizinin tanımlayıcısı
++       serbest bırakılır — ve çağıranın `Tactic[Io.Error]`'ı üzerinden bildirilir. JVM'de dizin olmayan bir şey
++       boş olarak listelenir.
++   entry #createDirectory   varsa verilen izin bitleriyle tek bir dizin oluşturur
++       `mode`, yeni girdinin sahip olması gereken tam izin bitleridir — bir çağrının
++       `Umask`'i `Umask.directoryBits`'e zaten uygulanmıştır — ve platformunda izin bitleri bulunan
++       bir arka uç bunları oluşturma sırasında ayarlar; `Unset`, sürecin kendi maskesinin uygulanmasına bırakır,
++       POSIX izinleri olmayan bir platform ise isteği yok sayar. `AlreadyExists` ya da
++       `Nonexistent` (üst dizin yok) bildirir.
++   entry #createFile   varsa verilen izin bitleriyle tek bir boş dosya oluşturur
++   entry #createFifo   varsa verilen izin bitleriyle adlandırılmış bir boru oluşturur
++       JVM'de, başarısızlığı `Unsupported` olarak bildirilen `mkfifo` komutu aracılığıyla;
++       WASI doğrudan `Unsupported` bildirir.
++   entry #delete   tek bir girdiyi siler; yoksa `Nonexistent`, dolu bir dizinse `DirectoryNotEmpty` bildirir
++   entry #deleteIfExists   tek bir girdiyi varsa siler, yoksa hiçbir şey yapmaz
++   entry #symlink   `link` konumunda `target`'a işaret eden bir sembolik bağlantı oluşturur
++   entry #hardLink   `link` konumunda `target`'taki girdiye bir sabit bağlantı oluşturur
++   entry #copy   tek bir girdiyi bir hedefe kopyalar; `dereference` ise son sembolik bağlantıyı izler
++       Hedef varsa `AlreadyExists` bildirir: yol API'sindeki `OverwritePreexisting` politikası,
++       istendiğinde önce onu temizler.
++   entry #move   tek bir girdiyi taşır; istenirse atomik olarak, `dereference` ise son sembolik bağlantıyı izleyerek
++       Platformun yapamadığı atomik bir taşıma (örneğin birimler arası) `Unsupported`'tır;
++       `NotSameVolume`, birimler arası başarısız olan sade bir taşımanın nedenidir.
++   entry #touch   girdinin değişiklik zamanını şu ana ayarlar
++   entry #hidden   girdinin platformun geleneğine göre gizli olup olmadığı
++       POSIX'te baştaki bir `.`; Windows'ta gizli özniteliği.
++   entry #volume   girdinin saklandığı `Volume`: adı ve dosya sistemi türü
++       `Btrfs`, `Ext4`, `Apfs` ve `Ntfs`'in yokladığı şey budur. WASI `Unsupported` bildirir.
++   entry #hardLinkCount   girdiye kaç sabit bağlantının işaret ettiği
++   entry #attribute   kaba bir izin bayrağını okur ya da genişletilmiş bir özniteliği okur veya yazar
++       Üç aşırı yükleme. `attribute(path, Attribute.Readable)` geçerli kullanıcının
++       iznidir, toplamdır. `attribute(path, name)` o addaki genişletilmiş özniteliktir,
++       `Data` ya da `Unset` olarak; `attribute(path, name, value)` onu ayarlar. Genişletilmiş öznitelikler
++       depolama dosya sistemine bağlıdır, bu yüzden türlendirilmiş yol erişimcileri `Attributed`
++       eksenine bağlanmıştır; bu dikiş yerinde, bunlara sahip olmayan bir dosya sistemi `Unsupported` bildirir.
++   entry #update   kaba bir izin bayrağını açar ya da kapatır
++       Platform değişikliği reddederse `PermissionDenied` bildirir.
++   entry #attributes   girdinin genişletilmiş özniteliklerinin adları
++   entry #identity   girdinin aygıt ve inode numaraları ya da platformda bunlar yoksa `Unset`
++       Toplamdır ve `stat`'ten ayrıdır, çünkü bunu yanıtlayamayan iki platform (WASI
++       ve POSIX dışındaki JVM), diğer her `Stat` alanının ucuz olduğu platformların ta kendisidir.
++       `Path#entryIdentity` yol düzeyindeki erişimcidir.
++   entry #expanse   girdiyi kapsamlı konumsal okuma için açar ve görünüme bir lambda uygular
++       Bir `zephyrine.Expanse` — `size` artı `pread` tarzı `read(offset, length)`, her okuma
++       herhangi bir sıralı konumdan bağımsız — çağrının kapsamı boyunca geçerlidir ve ardından
++       kapatılır. Dosyanın tamamı eşlenmez, bu yüzden `Ram`'in `Int` ile adreslenen tek eşlemesinden
++       farklı olarak 2 GiB'ı aşan dosyalar adreslenebilir. Dosyanın sonuyla örtüşen bir okuma
++       var olan baytları döndürür.
++   entry #slice   girdinin bir bayt aralığını pencereli bir görünüm olarak açar; bayraklar isterse onu kilitler
++       `#expanse` gibidir, ancak görünüm `[offset, offset +
++       extent)` aralığıyla sınırlı bir `Slice.Window`'dur: `size`'ı pencereninkidir, okumalar pencerenin başına göre görelidir ve
++       ona kırpılır, yazmalar sığabildiği kadarını saklar ve sayısını döndürür. `OpenFlag.Lock`
++       ya da `OpenFlag.LockShared`, kapsam boyunca tam olarak o aralık üzerinde işletim sisteminin tavsiye
++       niteliğindeki bir kilidini alır; bir yazma yalnızca `OpenFlag.Write` ile anlamlıdır. WASI pencereyi sunar, ancak
++       kilitleyen bir açmayı `Unsupported` olarak reddeder.
++   entry #open   girdinin içeriğini akış için açar, `Handle`'a bir lambda uygular ve kapatır
++       `flags`, `OpenFlag`'lerdir (`Read`, `Write`, `Append`, `Create`, `Truncate`, …),
++       `mode` ise açmanın oluşturduğu bir dosyanın (`Create` ya da `Exclusive`) izin bitleridir;
++       `#createFile`'daki gibi. Tanıtıcı, sonuç ne olursa olsun kapatılır. JVM'de `Lock` ve
++       `LockShared` açtıktan sonra tavsiye niteliğinde bir kilit alır; salt okunur bir kanal
++       özel kilit alamaz, bu yüzden onun yerine paylaşımlı bir kilit alınır (süreç içi dışlayıcılık zaten
++       `AccessRegister` tarafından düzenlenir) ve `Await`, `Busy` ile başarısız olmak yerine
++       kilit için bloke olur.
+
+@ 0 1 0 1c427cb0574f3d38013800e6d3abcb3d
++ entry .filesystemBackends   dosya sistemi arka uçları; her biri adıyla içe aktarılacak bir given
+
+% 1 1 0 053ebec3a6c06cb91dab6a2dd1cc6d8f
+
+@ 0 4 0 0865e52fd0acb49b1a7bf96b8ce6c180
++       Bir `Path on <platform>` üzerindeki her işlem kapsamda bir `FilesystemBackend on <platform>`
++       gerektirir ve bu seçim bilinçli olarak hiçbir zaman örtük değildir: `import soundness.*` bunların
++       hiçbirini getirmez, biri adıyla içe aktarılır. Her biri düzlem üzerinde geneldir, bu yüzden tek bir içe aktarma
++       `Path on Linux`, `Path on Windows` ve `Path on Local`'a eşit biçimde hizmet eder.
+
+% 2 1 0 029755fb4ca2bac3143c95c7afe3c727
+
+% 3 1 0 004d158f8b6030b8008987cb1724be83
+
+% 4 1 0 017c55da9ce7a7d50ac00515dc297e1e
+
+% 1 1 0 08a576db11af276c01abf1976300cdce
+
+@ 0 3 0 09a39d1a379164b513329a349fe934fe
++   entry .javaBaseFilesystem   `java.nio.file` arka ucu, `galilei.jvm` içinde
++       Sıradan bir JVM programının arka ucu. `java.nio`'nun istisnaları türlerine göre
++       `Io.Error.Reason`'a eşlenir:
+
+% 2 1 0 1c5541f2d6b91e2c1784ce76088f2342
+
+@ 0 2 0 1afde471d49abe6e0ee9e60f89bdfd65
++       column  İstisna
++       column  Gerekçe
+
+% 0 1 0 0628ab96a64aa8f60b5d6c036f7df447
+
+% 0 1 0 18c0eddd5e089d110c6c0c2f66c04352
+
+% 0 1 0 119f4ebad13de1630b9fab3182aaf743
+
+% 0 1 0 1998e7ed0bc61b1d0e505de6a8406ac1
+
+% 0 1 0 018835ef7e9efad604fd1c4ae359aef8
+
+% 0 1 0 0291e9a9379f7c381d88581759511ade
+
+% 0 1 0 1844f3de23b9066e153625dbae0f7f3c
+
+@ 0 4 0 161f6c2e6305853d0540d820aede20c0
++       row  bir `InterruptedIOException`  `Interrupted`
++       row  yalın bir `FileSystemException`  neden metnine göre, aşağıda
++       row  başka herhangi bir `IOException`  `Physical`
++       row  başka herhangi bir şey  `Unsupported`
+
+% 2 1 0 0f8fcfeebd99390411cc5863239624c7
+
+@ 0 2 0 0c0c619482dafd700e74d78380caa91a
++       Yalın bir `FileSystemException`, küçük harfe çevrilmiş neden metnine göre eşlenir; ilk eşleşme
++       kazanır:
+
+% 2 1 0 10b30afeb4fa84da02be3ed57d78fb9d
+
+@ 0 2 0 0f17efe86eafe81d173794ef079c5062
++       column  Gerekçe metni şunu içerir
++       column  Gerekçe
+
+% 0 1 0 034ec54a0fc8d8ef1160d15d6765df41
+
+% 0 1 0 0b7ac90ead2715a807ccd0b401f0bbde
+
+@ 0 1 0 0944b64cbe36104f1931cd90d6ded4bc
++       row  `cross-device` ya da `different disk`  `NotSameVolume`
+
+% 0 1 0 05e862716abe3b18034babb897e610fc
+
+% 0 1 0 11a2a46a82e1866005f5e20388b5be8b
+
+% 0 1 0 060e8b9d76b6c344158f56c6fada8bf6
+
+% 0 1 0 05ed45a273e177120170ff6b11d65a87
+
+% 0 1 0 17fd2bf4a7a7d1130d00ea1187089b9b
+
+% 0 1 0 10a77c49b70d1b061338509d62cd7866
+
+% 0 1 0 0758cf07cae2c99615e8f9fdfbb7187e
+
+@ 1 1 0 07df8aa0b16c3dc40350cbe55981dfc5
++       row  başka herhangi bir şey  `Unsupported`
+
+% 2 1 0 184a74949c008eed1b5afce522a7bc32
+
+@ 0 17 0 18aaf84531ceeb6f0fd7e0cadb40bfd3
++       İzin bitleri oluşturma sırasında istenir ve ardından tam olarak ayarlanır, böylece bir girdi hiçbir zaman
++       istenenden daha serbest var olmaz; POSIX görünümü olmayan bir dosya sisteminde (Windows) istenen
++       kip yok sayılır. FIFO'lar `mkfifo` aracılığıyla, kilitler
++       `FileChannel.lock` aracılığıyla, genişletilmiş öznitelikler ise
++       `UserDefinedFileAttributeView` aracılığıyla yapılır; birimde bu görünüm yoksa `Unsupported`'tır.
++   entry .wasiFilesystem   Wasm bileşenleri için `wasi:filesystem` arka ucu, `galilei.wasi` içinde
++       WASI preview-2 dosya sistemi arayüzü üzerinde bir `inline` given: yaptığı `call`'lar
++       onu celbeden noktada genişler, böylece bileşenin içe aktarımları yalnızca bir Wasm hedefi
++       için derlenen kodda somutlaşır ve `wasiApis.wasiFilesystemApi` orada görünür olmalıdır.
++       WASI dosya sistemleri yetenek tabanlıdır: ana makine erişimi önceden açılmış dizin
++       tanımlayıcıları olarak verir (`wasmtime run --dir …`), her işlem yolunu en uzun eşleşen
++       öneke sahip önceden açılmış dizine göre çözer ve hiçbir önceden açılmış dizinin içinde olmayan bir yol
++       `PermissionDenied` bildirir. WASI hata kodları `Io.Error.Reason`'a eşlenir (`no-entry`
++       `Nonexistent`'e, `quota` `QuotaExceeded`'e, `insufficient-space` `StorageFull`'a, …).
++       Burada desteklenmeyenler: `realPath` (dolayısıyla `canonical()`), FIFO'lar, birimler (dolayısıyla depolama ekseni
++       çıkarıcıları hiçbir zaman eşleşmez), genişletilmiş öznitelikler, izin güncellemeleri, girdi kimliği ve
++       kilitleyen her türlü açma (`Exclusive`, `Shared`, `OpenFlag.Lock`).
+
+@ 0 1 0 069d5990b9452b311780f49a6398ab22
++ entry .wasiApis   WASI arka ucunun türce denetlendiği WIT arayüzü; adıyla içe aktarılacak bir given olarak
+
+% 1 1 0 002494f3120bd1910b0d54d8bee603a2
+
+@ 0 4 0 15440495497193bc1cc95611741705a1
++       `wasiFilesystem`, `wasi:filesystem` dünyasında xenophile'ın `Interface in
++       Wit`'i aracılığıyla gezinir ve WIT tanımı bir bağlamsal değerdir; böylece `call` somutlaştırıcısı
++       aşağı akıştaki genişletme noktasında ona başvurabilir. `galilei.wasi` içindedir; paket
++       şemsiyenin kendi `wasiApis`'iyle birleşir.
+
+% 2 1 0 1699a71fd990f02c142ef172fe9c31b6
+
+% 3 1 0 0e85ce9370bdc8ca05ea47e61544641e
+
+% 0 1 0 1e0d1fe56ae9c73e192581b54ceb0bfe
+
+% 0 1 0 01dd4be42700774f029cfab10b7e9d72
+
+% 1 1 0 1a97329ef576244b0536c5494d390b06
+
+@ 0 1 0 1be973017e4dcc48129ce4c14be8ba47
++   entry .wasiFilesystemApi   `galilei.wasi` ile birlikte gelen `filesystem.wit` kaynağı, bir `WasiFilesystemApi` olarak
+
+@ 0 3 0 1571898b48d40a481dd3a313b41eca2c
++ entry .WasiFilesystemApi   WASI dosya sistemi WIT arayüzünün türü: `Interface in Wit at "/galilei/filesystem.wit"`
++     `wasiFilesystem`'in türce denetlendiği, sınıf yolunda o kaynak yolunda bulunan
++     WIT tanımları; `wasiApis.wasiFilesystemApi` onun tek değeridir. `galilei.wasi` içindedir.
+
+@ 0 1 0 0ac4ad39c5a4c5701bcfe5022bd6405d
++ entry .Io   galilei'nin G/Ç sözcük dağarcığı: her disk işleminin bildirdiği `Io.Error` ve günlüğe kaydettiği `Io.Event`'ler
+
+% 1 1 0 074349ec3b0f684004efd58b92fa7767
+
+@ 0 4 0 1d83383fb519bd6d07ee57148d63b151
++       `Io` iki şeyi gruplar. `Io.Error`, dosya sisteminin tek hata türüdür:
++       yolu, denenen `Operation`'ı ve başarısızlığın `Reason`'ını adlandırır; böylece bir program
++       neyin ters gittiğine göre eşleme yapar. `Io.Event`, değiştiren işlemlerin günlüğe kaydettiği şeydir — oluşturmalar,
++       silmeler, taşımalar, kopyalar, bağlantılar ve dokunmalar — her biri `Log.Filesystem` ile etiketlenir.
+
+% 2 1 0 02c9606f9f4359e1070b93174b08457a
+
+% 3 1 0 14b82db5f6c2b71d0f3ad2dad50f5ac7
+
+% 4 1 0 08ad5cc67ebd535a1d990a2a9c360c8e
+
+% 5 1 0 1fb6adfaa798cc2807a40bf170ac15da
+
+% 6 1 0 0bebaa1070a65a3c0502d7925748c100
+
+% 0 1 0 0b9de35a077968f1054349f310e38d12
+
+% 0 1 0 026d44ea02c10e6711d9ff15f78ffac2
+
+% 0 1 0 0c91e2ca20ad77ec16fc83330feb4271
+
+% 1 1 0 0801af191b6af62e0a49f6594d5f19c5
+
+@ 0 2 0 13eea6cf025130c10692099310ca82bd
++       `safely` her `Io.Error`'ı `Unset`'e dönüştürür; `capture` ise hatayı saklar, böylece `reason`'ı
++       incelenebilir.
+
+% 1 1 0 1b590c30ea51c22a0cbdba984e3c17bd
+
+@ 0 1 0 1b48b1c1997f3cf41281339727cff94b
++   entry .Error   bir dosya sistemi işlemi başarısız olduğunda bildirilir: hangi yol, hangi işlem ve neden
+
+% 1 1 0 1ce09f396378146f0b8b34fd0e74db6d
+
+@ 0 7 0 1299808d64ea159f16da2c6b0073d348
++         İleti şöyledir: _the `operation` operation at `path` on `filesystem` failed
++         because `reason`_ — örneğin, _the read operation at /tmp/x on Linux failed
++         because the entry does not exist_. Nedenleri, okunabilir adlar altındaki POSIX errno tablosudur
++         (`Nonexistent` `ENOENT`'dir, `NotSameVolume` `EXDEV`'dir, `Physical`
++         `EIO`'dur); böylece bir dosya sisteminin bildirebileceği hatalar bir kez adlandırılır ve her arka uç
++         bunlara eşlenir. `Io.Error(path, operation, reason)` kurucusu, yolun
++         düzleminin bir `Filesystem`'e (onu görüntülemek için) sahip olmasını ve kapsamda bir `Diagnostics` bulunmasını gerektirir.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 0239237dea428b3e0219c106c0a5bd9f
+
+% 0 1 0 19b42f1b979ba1df0dc7d24f97a826d7
+
+% 0 1 0 170f6114495007a61e39c3825fab5f20
+
+% 0 1 0 14c3edc41fb5b533127c4eb1db47a9c5
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 12 0 0550d27c95e61fed1eabe28969f273a8
++         Hem `Operation` hem de `Reason` anonim given'lar aracılığıyla `Communicable`'dır, bu yüzden her biri
++         bir iletinin içinde görüntülenir.
++     entry .Operation   denenen şey: `Read`, `Write`, `Create`, `Copy`, `Move`, `Delete`, `Metadata`, `Open` ya da `Access`
++         `Metadata`; `stat`, `realPath`, `touch`, `volume`, öznitelikleri ve izinleri kapsar;
++         `Open`, aldığı kilit dahil bir `open` çağrısını; `Access` ise bir varlık ya da
++         izin denetimini.
++     entry .Reason   neden başarısız olduğu, POSIX errno sözcük dağarcığıyla
++         `PermissionDenied` (kullanıcının yeterli izni yoktu), `Nonexistent` (girdi
++         yok), `AlreadyExists`, `IsNotDirectory`, `IsDirectory`,
++         `DirectoryNotEmpty`, `NotSameVolume` (kaynak ve hedef farklı birimlerde),
++         `Unsupported` (dosya sistemi ya da arka uç tarafından desteklenmiyor), `Cycle` (bir sembolik bağlantı döngüsü),
++         `Busy` (girdi kullanımda — `AccessRegister`'ın reddettiği bir açma dahil),
+
+% 0 1 0 0621ff538ca374400ce6098bf5cf0658
+
+@ 0 8 0 195043362170580c04939fa7b1ae0e15
++         `InvalidData`, `Interrupted` ve `Physical` (dosyanın yarıda kestiği bir okuma
++         ya da yazma dahil, bir girdi/çıktı hatası).
++     entry .apply   `Io.Error(path, operation, reason)`: `Filesystem`'i olan herhangi bir düzlemdeki bir yol için bir hata
++     entry #path   işlemin denendiği yol
++     entry #operation   başarısız olan `Io.Error.Operation`
++     entry #reason   başarısızlığın `Io.Error.Reason`'ı
++     entry #filesystem   yolun düzleminin `Filesystem` örneği; iletiyi görüntülemek için kullanılır
++   entry .Event   değiştiren yol işlemlerinin günlüğe kaydettiği şey
+
+% 1 1 0 1251796b3d9e7a2913f2e4cfa8f123a2
+
+@ 0 23 0 1b4c3c43e2da09dd014579af258e0389
++         Her `Event`, `Log.Filesystem` ile etiketlenir; böylece bir günlükleme yapılandırması onları
++         etikete göre seçebilir ya da susturabilir. `create`, `delete`, `wipe`, `copyTo`, `moveTo`, `hardLinkTo` ve
++         `symlinkTo` `info` düzeyinde, `touch` ise `fine` düzeyinde günlük tutar. Bu işlemlerin her biri
++         kapsamda bir `Io.Event is Loggable` alır.
++     entry .communicable   her olayı bir ileti olarak görüntüler: _created `path`_, _moved `from` to `to`_, …
++     entry .Create   bir girdi oluşturuldu: _created `path`_
++       entry #path   oluşturulan yol, metin olarak
++     entry .Delete   bir girdi silindi: _deleted `path`_
++       entry #path   silinen yol, metin olarak
++     entry .Move   bir girdi taşındı: _moved `from` to `to`_
++       entry #from   kaynak yol, metin olarak
++       entry #to   hedef yol, metin olarak
++     entry .Copy   bir girdi kopyalandı: _copied `from` to `to`_
++       entry #from   kaynak yol, metin olarak
++       entry #to   hedef yol, metin olarak
++     entry .HardLink   bir sabit bağlantı yapıldı: _hard-linked `from` to `to`_
++       entry #from   mevcut girdi, metin olarak
++       entry #to   yeni bağlantı, metin olarak
++     entry .Symlink   bir sembolik bağlantı yapıldı: _symlinked `link` to `target`_
++       entry #link   yeni bağlantı, metin olarak
++       entry #target   işaret ettiği şey, metin olarak
++     entry .Touch   bir girdinin değişiklik zamanı ayarlandı: _touched `path`_
++       entry #path   dokunulan yol, metin olarak
+
+@ 0 1 0 1c8da259e422f1b709b3e5f37c7338a2
++ entry .filesystemOptions   zorlu durumlar için politikalar; her biri adıyla içe aktarılacak bir given
+
+% 1 1 0 08796719a59cedb50b9c9e899c70755d
+
+@ 0 4 0 14574b5fcd93b4700d41a781d8a399c6
++       Bir dosyayı zaten bir şeyin bulunduğu bir yola taşımak ya o şeyi yok eder ya da
++       reddeder; bir dizini silmek ya onu boşaltır ya da reddeder; bir sembolik bağlantıyı kopyalamak ya
++       onu izler ya da bağlantıyı kopyalar. Genel olarak hiçbir yanıt doğru değildir, bu yüzden galilei hiçbir zaman
++       sessizce seçmez: her soru bir politika trait'idir — `OverwritePreexisting`,
+
+% 0 1 0 162e5c6b11280e831459e16ebaaed5b8
+
+@ 0 5 0 07ea3dff7a55ffd506c4762cdfa71a0e
++       `CopyAttributes` — ve onu yanıtlaması gereken işlem politikayı bir
++       bağlamsal parametre olarak alır. Kapsamda ne `overwritePreexisting` ne de
++       `failOnPreexisting` varken `moveTo` çağırmak, eksik politikayı adlandıran bir derleme hatasıdır.
++       Politikalar biri serbest, biri katı olmak üzere çiftler hâlinde gelir ve adıyla içe aktarılır
++       (`import soundness.*` given'ları içe aktarmaz); bütün bir dosya için ya da tek bir bloğa daraltılarak.
+
+@ 0 1 0 0b0009c1426c20df1d8418e2258f3ed1
++       Bir işlemin hangi politikaları gerektirdiği:
+
+@ 0 5 0 0ae82fe8d0d764db15735871bb545eb5
++       - `copyTo`, `moveTo`, `hardLinkTo`, `symlinkTo`: `OverwritePreexisting` ve
++         `CreateNonexistentParents` (kopyalama ve taşıma için `DereferenceSymlinks`,
++         taşıma için `MoveAtomically`).
++       - `copyInto`, `moveInto`, `symlinkInto`: `OverwritePreexisting` ve `DereferenceSymlinks`
++         (ve `MoveAtomically`); hedef dizin adlandırıldığından üst dizinler oluşturulur.
+
+% 0 1 0 06e4bf1fc9cdcfb81fa0604174735a2f
+
+% 0 1 0 1879fbcf5b6304dc025e19d1f3b05d52
+
+@ 0 2 0 0b448dc405f7a35b15d2a4c3167aaaa3
++       - `create[…]`: hiçbiri — bunun yerine `CreateFlag.Parents` ve `CreateFlag.Replace` amacı
++         çağrı noktasında belirtir.
+
+@ 0 1 0 07789554d9be9cd81c8a4ffa05ab9336
++       Aynı dosya, içe aktarmalar biriktikçe yazılır, okunur, taşınır ve silinir:
+
+% 2 1 0 090969ea73e1f8021f38410f62892033
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 0c39d7eaefc54e141e2e81e4b72d0803
++         label Okuma ve yazma yalnızca bir arka uç ve bir taktik gerektirir
+
+% 1 1 0 008052bfdab2892812b56c244161bef6
+
+% 2 1 0 1b8179f54acff293160ff62544f5a0c7
+
+% 3 1 0 03ba2fa433d051951ba76c7e26b399c6
+
+% 4 1 0 1b7e8d0e107ee22a0d64b3305c0b866c
+
+% 2 1 0 04eb18108a5c45291fbd9bfa3f7b3f03
+
+% 3 1 0 19c8dc890b11456617c34130dd3c88c2
+
+% 0 1 0 1fc48c5f3395b5211e9ceeab3e22858b
+
+% 0 1 0 1e372205cedd9cb104944ce33094e759
+
+% 0 1 0 00ce93ecf438042610cee1a75d4a02a0
+
+% 1 1 0 00e33afbdc98fc1416f08e448a4ca631
+
+@ 0 1 0 0668c410dc6ea3ef1ed69bacbe4a6c39
++         label Taşıma; bir çakışma, eksik bir üst dizin, bir sembolik bağlantı ve atomiklik için yanıt gerektirir
+
+% 1 1 0 09850f620388658f183c17d244e742fd
+
+% 2 1 0 0a176311085117fb02b46a16fa0260ae
+
+% 3 1 0 0285b838908eb89e08a894f83899ab8c
+
+% 4 1 0 07ffc3822787bd450876b923eb65bd21
+
+% 0 1 0 05b229e73b543df315bb461a8bb9dedd
+
+% 0 1 0 1ddb31a451cfcaeb0138ada5b1dcd0f6
+
+% 0 1 0 0e837cd47d9de812195e19e1405d30ef
+
+% 1 1 0 14ffe09fc561d4361b408633e864dc11
+
+% 3 1 0 1365b973f1db9381173500cdac732041
+
+% 3 1 0 0c965951a04e797517698e4682beaf2a
+
+% 0 1 0 10e9ebd3ee6777270a82d2a4eb1edeb3
+
+% 1 1 0 15fb667e72d9ae680503e66952bec45c
+
+@ 0 1 0 0d8f7aa52ccba38a11149b3c2ae80434
++         label Serbest politikalar çakışmayı ve eksik üst dizini imkânsız kılar
+
+% 1 1 0 16865acef5feb03d00a165d36a9ef3e4
+
+% 2 1 0 13e1f323e8073557143dc51991b466da
+
+% 3 1 0 044fab8ff9a5382008506ef1517ca177
+
+% 4 1 0 0b7536a88c6cc1f209233c6adc2b80c9
+
+% 0 1 0 150c8c42ea9e06c00ab62e5ca8df3452
+
+% 0 1 0 0d4691dbaae0d8f80a9909bcc7770e33
+
+% 1 1 0 1914f034f1e778091e359c2385d23997
+
+% 1 1 0 0c78017972c52f011681291eb4dec629
+
+% 1 1 0 0be55f4637825ee60f04840ad8342b9f
+
+% 3 1 0 0d009cc943bb55221efa97c137156bd6
+
+% 0 1 0 0b61ea10c4972f941e173018657d6a18
+
+% 0 1 0 0aacb7af93ead0660035d7ba082bc202
+
+% 1 1 0 0d9919339cdabf170e5f014b5834d724
+
+@ 0 1 0 05f47f1191ab83921148a331fbf698d6
++         label Bir dizini silmek, özyineleme hakkında bir karar gerektirir
+
+% 1 1 0 17fd24cca704952a1c6c42996ff37bcf
+
+% 2 1 0 045b092cf8ea27d41c72b85cae7f024b
+
+% 3 1 0 12de5b206ac575b80cc469541831f5b9
+
+% 4 1 0 1bc2645be85b4a39170f9f683273afd2
+
+% 1 1 0 19cfe7b0f59fe4080ebe7134ef7846f4
+
+% 2 1 0 1a23425db64f73cb12828587768631db
+
+% 0 1 0 0b35794d2f3581380d615ae693c15d5c
+
+% 1 1 0 161dd6b3751619e61780f6e798be8769
+
+% 2 1 0 042a26903bd8875f149d824401bb43d9
+
+@ 0 3 0 02ecf796bcf878a302a4342d74a8d626
++       `deleteRecursively` yerine `deleteOnlyEmpty` ile son adım
++       `DirectoryNotEmpty` ile `Io.Error` bildirirdi. `overwritePreexisting`'in kendisinin de kapsamda bir
++       `DeleteRecursively` gerektirdiğine dikkat edin, çünkü bir dizini değiştirmek onu boşaltmak demektir.
+
+% 0 1 0 12dabe1177df3a9205dcc575a11b78d4
+
+% 0 1 0 1f3fd56ce16820e9154cc0338e925bb8
+
+% 0 1 0 0d89ee07b80f00390695714cccab6c0a
+
+% 0 1 0 18f343058f77a5bd1503cc588e2f3b1e
+
+% 0 1 0 1e43949f958bbb1313823885eb0f66ad
+
+% 0 1 0 05f8fc365244f99a17daa11c2d96fe10
+
+@ 0 47 0 05cd27fd0c762f9b1b0d848fac96a8f7
++   entry .dereferenceSymlinks   son bileşendeki bir sembolik bağlantıyı izler: işaret ettiği şey üzerinde işlem yapar
++       Serbest `DereferenceSymlinks`: `entry()` hedefin türünü bildirir, `copyTo`
++       hedefin içeriğini kopyalar, `descendants` ve `checksum` bağlı dizinlerin içinden
++       geçer, `hardLinks()` hedefin bağlantılarını sayar.
++   entry .preserveSymlinks   bir sembolik bağlantıyı izlemez: bağlantının kendisi üzerinde işlem yapar
++       Katı `DereferenceSymlinks`: `entry()` `Symlink` bildirir, `copyTo`
++       bağlantıyı kopyalar, bir gezinme bağlı bir dizinin içine inmez. `filesize()` her zaman
++       bunu kullanır, böylece bir bağlantının boyutu bağlantınınkidir.
++   entry .moveAtomically   `moveTo` atomik olmalıdır ve olamadığı yerde `Unsupported`'tır
++       Arka uçtan atomik bir yeniden adlandırma isteyen `MoveAtomically` (JVM'de `ATOMIC_MOVE`).
++       Bir okuyucu hiçbir zaman yarı taşınmış bir girdi görmez; atomik olamayan birimler arası
++       bir taşıma, bir kopyaya geri düşmek yerine `Unsupported` ile `Io.Error` bildirir.
++   entry .moveNonAtomically   `moveTo` bir kopyalama ve ardından bir silme olabilir
++       Atomik olmayan bir taşımaya izin veren `MoveAtomically`; böylece birimler arası bir taşıma
++       başarılı olur, ancak bunun bedeli, yarıda kalan bir hatanın hem kaynağı hem de kısmi bir
++       hedefi bırakabilmesidir.
++   entry .copyAttributes   bir kopya, kaynağın özniteliklerini (zaman damgaları, izinler) beraberinde taşır
++       Serbest `CopyAttributes`. Şu anda hiçbir işlem buna başvurmaz: politika,
++       arka uçlar ona uyduğunda bir kopyanın özniteliklere nasıl davrandığı belirtilmiş olsun diye vardır.
++   entry .discardAttributes   bir kopya yalnızca içeriği alır; kopyanın öznitelikleri yenidir
++       Katı `CopyAttributes`; mevcut durumu için `.copyAttributes`'a bakınız.
++   entry .deleteRecursively   bir dizin üzerinde `delete` ve `wipe`, önce altındaki her şeyi siler
++       `Explorable`'ı ve arka ucu olan herhangi bir düzlem için serbest `DeleteRecursively on <plane>`.
++       Koruduğu işlemden önce çocukları derinlik öncelikli olarak siler, böylece `wipe()`
++       bütün bir ağacı kaldırır. `overwritePreexisting`'in gerektirdiği de budur; böylece bir
++       dizini değiştirmek onu boşaltabilir.
++   entry .deleteOnlyEmpty   `delete` ve `wipe` çocukları olan bir dizini reddeder
++       Katı `DeleteRecursively`: herhangi bir çocuğu olan bir dizin, hiçbir şeye dokunulmadan önce
++       `Operation.Delete` ve `Reason.DirectoryNotEmpty` ile `Io.Error` bildirir. Hiçbir zaman
++       bir seferde birden fazla girdi kaldırmaması gereken bir program bunu içe aktarır.
++   entry .overwritePreexisting   zaten var olan bir hedef önce kaldırılır
++       Serbest `OverwritePreexisting on <plane>`; kapsamda bir `DeleteRecursively on
++       <plane>` gerektirir (değiştirilen bir dizini boşaltmak için). Böylece `copyTo`, `moveTo`,
++       `hardLinkTo`, `symlinkTo` ve `Device.create` `AlreadyExists` bildiremez.
++   entry .failOnPreexisting   zaten var olan bir hedef bir `Io.Error`'dır
++       Katı `OverwritePreexisting`: işlem dokunulmadan ilerler ve arka uç, mevcut bir girdiyle
++       çakıştığında `Reason.AlreadyExists` ile `Io.Error` bildirir;
++       bunu da çağıranın ele alması gerekir.
++   entry .createNonexistentParents   bir hedefin eksik ata dizinleri oluşturulur
++       Serbest `CreateNonexistentParents on <plane>`; bir arka uç gerektirir. İşlemden önce,
++       hedefin bulunmayan her atası en yakından başlayarak yukarı doğru
++       oluşturulur. Dizinler sürecin kendi maskesiyle oluşturulur. `copyInto`,
++       `moveInto` ve `symlinkInto` bunu örtük olarak kullanır, çünkü hedef dizinleri
++       adlandırılmıştır.
++   entry .requireParents   üst dizini eksik olan bir hedef bir `Io.Error`'dır
++       Katı `CreateNonexistentParents`: hiçbir şey oluşturulmaz ve arka uç eksik üst dizin için
++       `Reason.Nonexistent` ile `Io.Error` bildirir.
+
+@ 0 1 0 10d37892f1d3dbe21b6a4ca440c95125
++ entry .DereferenceSymlinks   son bileşendeki bir sembolik bağlantı için politika: izlemek ya da bağlantı üzerinde işlem yapmak
+
+% 1 1 0 1a9a1305097afa7803876d28b36dfce7
+
+@ 0 7 0 1d23fdb903fa0917170854cdf074927e
++       Tek bir olgu içeren bir bağlamsal değer, `#dereference`; bir girdiyi okuyan ya da
++       kopyalayan işlemler bunu arka uca iletir. `filesystemOptions.dereferenceSymlinks` bağlantıları
++       izler, `filesystemOptions.preserveSymlinks` ise korur. Bir fonksiyon değil, bir `Findable`'dır;
++       bu yüzden özel bir örnek `given DereferenceSymlinks: def
++       dereference = …` biçiminde yazılır. `entry()`, `copyTo`, `copyInto`, `moveTo`, `moveInto`,
++       `symlinkInto`, `descendants`, `glob`, `hardLinks()` ve `checksum` tarafından gerekir.
++   entry #dereference   son sembolik bağlantıyı izlemek için `true`, bağlantının kendisi üzerinde işlem yapmak için `false`
+
+@ 0 1 0 1c42aec4cd534d7712e886a1568107e4
++ entry .MoveAtomically   `moveTo`'nun tek bir atomik yeniden adlandırma olması gerekip gerekmediğine ilişkin politika
+
+% 1 1 0 0ee843c97ba5a77d0b5d4df0b5114134
+
+@ 0 4 0 13d322ca982a19661ebbee86f290cdb8
++       `filesystemOptions.moveAtomically` atomikliği şart koşar (ve birimler arası
++       `Unsupported` ile başarısız olur); `filesystemOptions.moveNonAtomically` kopyalayıp silmeye izin verir.
++       `moveTo`, `moveInto` ve `symlinkInto` tarafından gerekir.
++   entry #atomic   atomik bir taşımayı şart koşmak için `true`
+
+@ 0 1 0 0d689155a4c291cf17994443286571ea
++ entry .CopyAttributes   bir kopyanın kaynağın özniteliklerini taşıyıp taşımadığına ilişkin politika
+
+% 1 1 0 01777b5ea1e16124002f75307b9b46f2
+
+@ 0 4 0 0e6bf43c671c6ce114e5c1fc290246f0
++       `filesystemOptions.copyAttributes` ve `filesystemOptions.discardAttributes` onun
++       iki örneğidir. Şu anki hiçbir işlem buna başvurmaz; ikisini birbirinden ayıran arka uçlar için
++       ayrılmıştır.
++   entry #attributes   öznitelikleri içerikle birlikte kopyalamak için `true`
+
+@ 0 1 0 0126fd2e62b1f83a0b5da25b4166b8bf
++ entry .DeleteRecursively   çocukları olan bir dizini silme politikası: önce boşaltmak ya da reddetmek
+
+% 1 1 0 0d472eab1a444f24056ff8cb4a7bbf64
+
+@ 0 5 0 081d16030d0785360333b7616dd1459c
++       `#conditionally`'si bir silme işlemini saran düzlemsel bir politika (`DeleteRecursively on Linux`):
++       `filesystemOptions.deleteRecursively` önce her alt öğeyi siler;
++       `filesystemOptions.deleteOnlyEmpty` bunun yerine `Io.Error(DirectoryNotEmpty)` bildirir.
++       `delete()` ve `wipe()` tarafından ve `overwritePreexisting` tarafından gerekir.
++   entry #conditionally   bir `Tactic[Io.Error]` altında, `path`'i boşalttıktan ya da reddettikten sonra onun silinmesini çalıştırır
+
+@ 0 1 0 0dbb52defd668d2f19b5962311ffb154
++ entry .OverwritePreexisting   zaten var olan bir hedef için politika: önce kaldırmak ya da başarısız olmak
+
+% 1 1 0 0a6f28d24f9a0d661c8e74ab9e3a8cdf
+
+@ 0 7 0 149feee61a6152470fc25aad7dc0d37a
++       `#apply`'ı çakışacak işlemi saran düzlemsel bir politika
++       (`OverwritePreexisting on Linux`). `filesystemOptions.overwritePreexisting`, işlemden önce mevcut
++       girdiyi siler (kapsamdaki `DeleteRecursively` aracılığıyla, özyinelemeli olarak);
++       `filesystemOptions.failOnPreexisting` işlemi değiştirmeden çalıştırır ve arka ucun
++       `AlreadyExists` bildirmesine izin verir. `copyTo`, `copyInto`, `moveTo`, `moveInto`, `hardLinkTo`,
++       `symlinkTo`, `symlinkInto` ve `Device.create` tarafından gerekir.
++   entry #apply   `path` konumunda, oradaki mevcut bir girdiyi kaldırarak ya da kaldırmadan bir işlem çalıştırır
+
+@ 0 1 0 1bdc2bfe6fc05d090cb30cad36eacfe5
++ entry .CreateNonexistentParents   üst dizini eksik olan bir hedef için politika: oluşturmak ya da başarısız olmak
+
+% 1 1 0 005e7771fc2324b0168330307ee8a6a0
+
+@ 0 6 0 0cdc2e180a770bd615b17baeca9c2ba1
++       `#apply`'ı işlemi saran düzlemsel bir politika
++       (`CreateNonexistentParents on Linux`). `filesystemOptions.createNonexistentParents` her eksik atayı oluşturur;
++       `filesystemOptions.requireParents` `Nonexistent` bildirmeyi arka uca bırakır. `copyTo`, `moveTo`,
++       `hardLinkTo`, `symlinkTo` ve `Device.create` tarafından gerekir. `create[…]`
++       işlemleri buna başvurmaz: bunun yerine çağrıda `CreateFlag.Parents` alırlar.
++   entry #apply   `path` konumunda, eksik atalarını oluşturarak ya da oluşturmadan bir işlem çalıştırır
+
+@ 0 1 0 01728ebf1541ae8210c5be394e2cce59
++ entry .filesystemTraversal   bir dizin ağacının gezilme sırası; her biri adıyla içe aktarılacak bir given
+
+% 1 1 0 06898f6506128d84011a3eaf0112591c
+
+@ 0 5 0 183c1712bdabe22c1ef981c399f9d6f1
++       `descendants` bir dizinin tüm alt ağacını verir ve kapsamdaki `TraversalOrder`,
++       her dizinin içerdiklerinden önce mi sonra mı geleceğini söyler. Hiçbiri
++       varsayılan değildir: bir ağaçta gezinen program birini adıyla içe aktarır. Ön sıra her
++       dizini içeriğinden önce koyar, bir ağacı yazdırmanın ya da kopyalamanın gerektirdiği gibi; son sıra onu
++       içeriğinden sonra koyar, bir ağacı silmenin ya da toplamanın gerektirdiği gibi. Aynı ağaç, iki biçimde gezilmiş hâliyle:
+
+% 2 1 0 058cbff1a7e197890786fb73ead22ec0
+
+% 0 1 0 186c81a8d53a044b1c225db852b32ee6
+
+% 1 1 0 19addeccc4657ff516b11ef8756a39db
+
+% 2 1 0 09e81e9222dbd2f60f0b3b38cb403c9b
+
+% 3 1 0 10924276f9422aa81dc9645d17f6b06e
+
+% 4 1 0 1152d6778f27c19f037ca2239dd7da20
+
+% 0 1 0 111c8ae308e9c4cd1f82fb1c8c32c841
+
+% 1 1 0 1844d92389e8d75c01e148e238da9616
+
+% 3 1 0 155675aebbd5032b023a88db2bbffd3b
+
+% 0 1 0 05acf7d3ea26ae04081b8b9bf21f3d9e
+
+% 0 1 0 0611781664ff14ac1171ca3adee7b6c2
+
+% 1 1 0 05cda53d19530c121baa1571e4a54d1f
+
+% 2 1 0 12c9d7cd84150d041f2e19b63ff4a4ff
+
+% 3 1 0 1cca393d3cf4a15507474d6d5f8743a4
+
+% 4 1 0 044c0a5c4ec14a9c06ace2dcc0bc187d
+
+% 0 1 0 12ee47242eb45ca81d0b806db392376a
+
+% 1 1 0 0c4802407b4de5c50b296414ee9ce4b3
+
+% 3 1 0 119a5b59658b4e6613e13bb30d9ac9eb
+
+% 0 1 0 02db0ba2f6a947431182b705270de28c
+
+% 1 1 0 0fe792dd2616dc820081f155f6ed841b
+
+% 2 1 0 13b478099600d67f1d0473f2a73d6132
+
+@ 0 1 0 028b46612d73ca850134f81f5bdf2ed9
++       Kardeşler arka ucun listelediği sırayla gelir; bu sıra sıralanmış değildir.
+
+% 0 1 0 145c1c1c5e949b4e0fc69972d5538282
+
+% 0 1 0 0a2e015dad1d34f90ccf431c18ea72c6
+
+@ 0 2 0 18d219968351219c1f5aa6e36235d7b2
++   entry .preOrderTraversal   `TraversalOrder.PreOrder`: bir dizin, ardından alt öğeleri
++   entry .postOrderTraversal   `TraversalOrder.PostOrder`: bir dizinin alt öğeleri, ardından dizinin kendisi
+
+@ 0 1 0 044fae6ba87b2ddc180fa98d40264dea
++ entry .TraversalOrder   `descendants`'ın bir dizini içeriğinden önce mi sonra mı verdiği
+
+% 1 1 0 010c0b06aa1a117c1638da92e431a5dc
+
+@ 0 5 0 1027fc51feb4cc9403399ca68cfe3cd5
++       `PreOrder` her dizini alt öğelerinden önce koyar; bir ağacı kopyalamak ya da
++       yazdırmak için uygun sıradır. `PostOrder` onu sonra koyar; bir ağacı silmek için uygun sıradır, çünkü bir
++       dizin ancak boş olduğunda kaldırılabilir. Değer, `filesystemTraversal`'dan içe aktarılan, `descendants`'ın
++       bir bağlamsal parametresidir; `filesize()` ve `checksum` `PreOrder`'ı
++       kendileri sabitler.
+
+% 0 1 0 078a1ea46d66e0ae10c6d1f5fd208f1e
+
+@ 0 1 0 0da2586349570e830d04aed16a033af8
++ entry .CreateFlag   `create[…]`'in girdiyi oluşturmanın ötesinde yapabilecekleri: `Parents` ya da `Replace`
+
+% 1 1 0 19b30c9618a085b81d4b50edb19754a6
+
+@ 0 8 0 09b3684e4252cf711a9879cac37d6d45
++       Bayrakların yokluğu katılık demektir: üst dizini eksik olan bir girdiyi oluşturmak
++       `Nonexistent` ile `Io.Error` bildirir, zaten var olan bir girdiyi oluşturmak ise
++       `AlreadyExists` bildirir; çağıran çağrı noktasında aksini söylemedikçe. `Parents`,
++       eksik her ata dizini (kapsamdaki `Umask` altında) oluşturur; `Replace` yoldaki mevcut
++       bir girdiyi önce siler — bir dizinse özyinelemeli olarak. Bayraklar biçimden sonraki
++       argümanlardır: `path.create[Directory](CreateFlag.Parents)`,
++       `path.create[File](CreateFlag.Replace)`. Bilinçli olarak `filesystemOptions`'tan gelen politikalar
++       değildirler: oluşturma sırasındaki yıkıcı amaç, gerçekleştiği yerde belirtilir.
+
+% 2 1 0 0d78e5d852e70cbb0dfe8917800694b5
+
+% 3 1 0 1a8add386e27c3ef12b2c00e075d63c4
+
+% 4 1 0 10f2edbf06e9da57024752ecb3690c00
+
+% 5 1 0 0889190c970b02c40b5d691872cd4ef4
+
+% 6 1 0 1e8b1ac6988fa4a317788775796a0f54
+
+% 7 1 0 1c405582748daaef138088535a2300d0
+
+% 0 1 0 0a7b5aa07b46feb80a6a0276bbc265be
+
+% 0 1 0 0a5a8aff5a3c97c3119a5e5b3e0caabe
+
+% 0 1 0 0a12390cdd31de271ff1686c50d98639
+
+% 0 1 0 07b21108e7d5aea8084034bd9d5cd5b8
+
+% 1 1 0 1d336c37b0aa6fde19464bff87377a64
+
+% 1 1 0 07330d6048a8a8720d4ffe380d8e5d79
+
+@ 0 1 0 075c69560d36a2ff0efe5dc4655127b8
++ entry .Explorable   bir düzlemin dizinlerini listeleyen tür sınıfı: `path.children`
+
+% 1 1 0 1a040be226adf91809e63f1a842851a3
+
+@ 0 10 0 0b8c88685c2d41270be94cd68718d7ef
++       `plane is Explorable`, bir `Path on plane`'in listelenebileceğini söyler. Bir
++       `FilesystemBackend`'i olan her düzlem aynı biçimde keşfeder — `.explorable` arka uçtan
++       çocuk adlarını ister ve her birini üst öğeye ekler — bu yüzden tür sınıfı bir dikiş yeridir,
++       kullanıcının gerçekleştirdiği bir şey değildir: `children`, `descendants`, `glob`,
++       `filesize()` ve `deleteRecursively` politikasını sınırlar.
++   entry .explorable   `FilesystemBackend`'i olan herhangi bir düzlem için `Explorable`
++       Örtük kapsamdadır: arka uç dışında hiçbir şey gerektirmez.
++   entry #children   bir dizinin doğrudan çocukları, yollar olarak; çağıranın taktiği aracılığıyla `Io.Error` bildirir
++       Katıdır: bir listeleme hatası (`Nonexistent`, `PermissionDenied`) zincire ertelenmez,
++       burada bildirilir.
+
+@ 0 1 0 06b9e3cb7f69d3c6011e3a0088f38cde
++ entry .Substantiable   `existent()`'in arkasındaki tür sınıfı: bir değerin var olan bir şeyi adlandırıp adlandırmadığı
+
+% 1 1 0 0906a9afef4f774c1183cdce2b213896
+
+@ 0 5 0 1a83428a146bc80f170f22e5825e1043
++       `path.existent()` herhangi bir `Substantiable` değer için tanımlıdır. Galilei'nin örneği
++       `.substantiable` her `Path on <platform>`'a hizmet eder: toplamdır (hiçbir zaman bildirmez) ve
++       son sembolik bağlantıyı izler, böylece sarkan bir bağlantı var sayılmaz. Kapsamdaki `Fdtable`'ın
++       yönettiği bir yol, dosya sistemine sorulmadan, bu süreç açısından var
++       sayılır. Hellenism, bir `Path on Classpath` için başka bir örnek sağlar.
+
+% 2 1 0 1eb61cc4da5f76311d4d6aff2ba3852e
+
+% 3 1 0 16c7a0007d80aa9c1baf7c87f9374da5
+
+% 4 1 0 14303e34987702c601ab2e9e9d582e5f
+
+% 5 1 0 11fd3b4ed7d699201ed204a517a54e6d
+
+% 6 1 0 0957ce48934542e103c4054eefd316bf
+
+% 0 1 0 0963b48edaed15a010ed8d45c453a7a2
+
+% 0 1 0 1124dfa8d20129fc016b9f16eaaf3830
+
+% 1 1 0 19c125936de2815d09c1df0b08bed2e6
+
+% 0 1 0 0687814ef7ba7a310fea411b445e7ce2
+
+@ 0 2 0 0607b8b9204b22010c5f75444d7f6d46
++   entry .substantiable   arka ucun `exists`'i aracılığıyla herhangi bir platform yolu için `Substantiable`
++   entry #existence   değerin var olup olmadığı
+
+@ 0 6 0 0bf2ec2b781a4c6a195008c85650b610
++ entry .existent   `value.existent()`: bir yolun (ya da herhangi bir `Substantiable`'ın) var olan bir girdiyi adlandırıp adlandırmadığı
++     Herhangi bir `Substantiable` değer üzerinde bir genişletme. Bir `Path on <platform>` için yalnızca bir
++     `FilesystemBackend` gerektirir ve hiçbir zaman bildirmez: eksik, okunamayan ya da sarkan bir girdi
++     `false`'tur. Bir `open[Directory]` bloğunun içinde, bir tanıtıcının yolu üzerindeki karşılık gelen işlem
++     `extant()`'tır; farklı adlandırılmıştır, çünkü sözcüksel olarak içe aktarılan bir genişletme onu
++     gölgelerdi.
+
+@ 0 7 0 1d0ae573d6807d42085822dde7fceadd
++ entry .children   `path.children`: bir dizinin doğrudan girdileri, yollar olarak
++     Herhangi bir `Path on <plane: Filesystem>` üzerinde, düzlemin `Explorable`'ını ve bir
++     `Tactic[Io.Error]` gerektiren bir genişletme. Sonuç, girdilerin tam yollarından oluşan bir `Chain[Path on plane]`'dir;
++     arka ucun listelediği sırayla (sıralanmamış); her ad yapısı gereği düzgündür,
++     çünkü gerçek bir dizin girdisinden gelmiştir. Eksik ya da okunamayan bir dizin
++     `Io.Error` (`Nonexistent`, `PermissionDenied`) bildirir ve dizin olmayan bir şey JVM'de
++     boş olarak listelenir.
+
+% 2 1 0 0f31cba710478cc90bbb3c63229f392d
+
+% 3 1 0 02a60a2d86c5220c04928a667159b751
+
+% 4 1 0 188c1f44851b84be1bef90a4ab194828
+
+% 5 1 0 1e165f89b269824e15c3ae92434124ed
+
+% 6 1 0 0bb77294ef20460f1f4299292d7efdba
+
+% 7 1 0 0f8a220188fe28510efb579120f4d1ba
+
+% 0 1 0 1b28f018832f288c0c5a7ab1978ed34f
+
+% 0 1 0 05aa4c1ffdf2ade81062b09c66ebe48c
+
+% 1 1 0 02d343c2b80f6f8f151e99bcdb33dc1b
+
+@ 0 6 0 0cc188e9920f6fdd1fc98858677c8cb5
++ entry .descendants   `path.descendants`: bir dizinin altındaki her girdi, kapsamdaki `TraversalOrder` sırasıyla
++     Herhangi bir `Path on <plane: Filesystem>` üzerinde, bir `DereferenceSymlinks`, bir
++     `TraversalOrder` (`filesystemTraversal`'dan) ve düzlemin `Explorable`'ını gerektiren ve
++     `Io.Error` bildiren bir genişletme. Sonuç tembel bir `Chain[Path on plane]`'dir: `preOrderTraversal` ile her
++     dizin içeriğinden önce, `postOrderTraversal` ile sonra gelir.
++     `preserveSymlinks` ile bağlı bir dizinin içine inilmez.
+
+% 2 1 0 13ed81320c7cc02a080314e1cb9b9a82
+
+% 3 1 0 01f02e520cfd30ee01f448d7c2dc4dee
+
+% 4 1 0 06714bf976056747136ad924356a487f
+
+% 5 1 0 05f6e7b0c4157e60139394764e4138b5
+
+% 6 1 0 17e09a2401f1b38916de130ab9c33cbc
+
+% 7 1 0 0c46078df385e7570e5e0e0df5a2556a
+
+% 0 1 0 10ad931588c9903503db50a754b3c0b0
+
+% 1 1 0 00e30ff6298dabee059d494a011ec60c
+
+% 3 1 0 09b9c45005deff570ffbaef6a0bfa83b
+
+% 0 1 0 08828d229e2f6b4808b2450fd94bbad0
+
+% 1 1 0 1d7ed74ea04a3bc011592e2ab325b679
+
+@ 0 9 0 056254b7a00d6e711bc102ee4c9e20a3
++ entry .glob   `path.glob(pattern)`: bir dizinin altında bir `Glob`'un eşleştiği girdiler
++     Herhangi bir `Path on <plane: Filesystem>` üzerinde, düzlemin `Explorable`'ını, bir
++     `DereferenceSymlinks` ve bir arka uç gerektiren ve `Io.Error` bildiren bir genişletme. Örüntü
++     bir dizini adlandırması gereken yola görelidir ve segment segment genişletilir: her
++     sıradan segment, geçerli dizinlerin çocuklarını eşleşmeye göre süzer (bir ad içinde `*` ve `?`,
++     `[bd]` bir karakter sınıfı) ve tam olarak `**` olan bir segment, herhangi bir
++     sayıda ara dizinle eşleşir. Yalnızca örüntünün omurgasındaki dizinler
++     listelenir, bu yüzden `sub1/*.jar` hiçbir zaman `sub2`'de gezinmez. Bir segmentin içine karışmış `**` (`a**b`),
++     `*` gibi tek bir ad içinde eşleşir. Sonuç, yinelenmeyen bir `List[Path on plane]`'dir.
+
+% 2 1 0 1ecd8c385d1f72e304a10a8738649b8e
+
+% 3 1 0 107fd498eaa1c06e0077d79585f56b67
+
+% 4 1 0 16142fe539e1942206c542d40fcdf7a5
+
+% 5 1 0 0876db7d4da4b5d30e47e7746e348186
+
+% 6 1 0 0414729bc3eab5420d065a5ba0769add
+
+% 7 1 0 0fbba9665c27e7bc0b2bbb589327d3d4
+
+% 1 1 0 19219577798c00fb17bf8db3786ef3eb
+
+% 3 1 0 1d8bdcc604c76d6410b750f1a632e570
+
+% 0 1 0 03c542731517754905ef30372d641ee3
+
+% 0 1 0 088ffc939708ec221e0e781d314d2404
+
+% 0 1 0 0658618ae3b0e62907040b30f82964bf
+
+% 1 1 0 0c7eee34e6dd3b021d5234efc18319ca
+
+@ 0 7 0 13c1ef2d1a4fbc0c0fd3319aa4cec074
++ entry .write   `path.write(content)`: dosyanın tüm içeriğini tek bir doğrudan işlemle değiştirir
++     Herhangi bir `Path on <plane: Filesystem>` üzerinde, `Streamable by Data` olan herhangi bir şeyi
++     (`Text`, `Data`, bir `Chain[Data]`, bir akış) alan ve bir `Tactic[Io.Error]` gerektiren bir genişletme. İçerik
++     biriktirilir ve bir kerede yazılır; hiçbir tanıtıcı tutulmaz ve kapsam gerekmez; var olan bir
++     dosya değiştirilir, olmayan oluşturulur, ancak eksik bir üst dizin
++     `Nonexistent` ile `Io.Error` bildirir. Kapsamdaki `Fdtable`'ın yönettiği bir yol bunun yerine
++     kendi tanımlayıcısı üzerinden yazılır. Karşılığı, `Platform.pathReadable` aracılığıyla `read[Text]`'tir.
+
+% 2 1 0 0b1af4478e55a1370445eb7097e49953
+
+% 3 1 0 026d0ed018d86b401cdb81209f8d4747
+
+% 4 1 0 0de0bb165c58c06510015d011708860e
+
+% 5 1 0 162a968dd2ee3cbb11f0c554c1540cb8
+
+% 6 1 0 0aaf3d98ea078426038f32f7b6196012
+
+% 7 1 0 145bab2508be7fd714278a4f3fd4b4aa
+
+% 3 1 0 15ade5724a5332bc18cf31398d7b7049
+
+% 0 1 0 0fa60b46d892408818a9f1fd9888f11f
+
+% 0 1 0 05e092a7136a84aa164c399133a82af3
+
+% 1 1 0 0880c1ab7c12013418c390c9130c371d
+
+@ 0 8 0 1efd8d25fe014cef1f806f4a9bbac4a9
++ entry .expanse   `path.expanse(lambda)`: bir kapsam içinde, dosyayı eşlemeden konumsal okumalar
++     Herhangi bir `Path on <plane: Filesystem>` üzerinde, bir arka uç ve bir
++     `Tactic[Io.Error]` gerektiren bir genişletme. Lambda bir `zephyrine.Expanse` alır — `size` ve
++     `read(offset, length)`, her okuma herhangi bir sıralı konumdan bağımsız — bu,
++     çağrının kapsamı boyunca geçerlidir; ardından dosya kapatılır. Her arka uç bunu gerçekleştirir, bu yüzden
++     konum atlamaya dayalı bir biçim okuyucusu ne `java.nio`'ya ne de dosyanın tamamının eşlenmesine ihtiyaç duyar ve
++     2 GiB'ı aşan dosyalar adreslenebilir. Dosyanın sonuyla örtüşen bir okuma var olan
++     baytları döndürür.
+
+% 2 1 0 013b7d767da87bf0013f89c11234d70b
+
+% 3 1 0 0bb527cbbad8abf30cb6b71bbf0a111f
+
+% 4 1 0 1c1f49857287a08b0a85b63606678d01
+
+% 5 1 0 1231de80bfca7b2716abd8e6512f0e88
+
+% 6 1 0 11634384b06a30701d49b9510e14134f
+
+% 7 1 0 123621854d51ad7309697247953655f7
+
+% 0 1 0 19984a552dfb484a07a36680b9439bf0
+
+% 0 1 0 11752f6fd8deacf51b315ed65156c0aa
+
+% 0 1 0 10b078b29068ba581c3a2ef275da9d96
+
+% 1 1 0 069781b768598a4d19ff0770698cf67a
+
+@ 0 6 0 17a366e9fd573a3f1ddec4e99e280d9c
++ entry .filesize   `path.filesize()`: bir dosyanın ya da bir dizinin altındaki her şeyin boyutu, `Bytes` cinsinden
++     Herhangi bir `Path on <plane: Filesystem>` üzerinde, düzlemin `Explorable`'ını ve bir
++     arka uç gerektiren ve `Io.Error` bildiren bir genişletme. Bir dosyanın boyutu kendisininkidir; bir dizininki kendisininki
++     artı sembolik bağlantılar izlenmeden gezilen tüm alt öğelerinin boyutlarıdır. `soundness`
++     şemsiyesinde koleksiyonların `size`'ıyla çakışmasın diye `size` yerine
++     `filesize` olarak adlandırılmıştır.
+
+@ 0 6 0 1d07104e646f50ce1ea068acc3c84aa6
++ entry .delete   `path.delete()`: bir girdiyi siler; `DeleteRecursively` politikasının izin verdiği ölçüde bir dizinin içine iner
++     Herhangi bir `Path on <plane: Filesystem>` üzerinde, bir `DeleteRecursively on
++     plane` (`filesystemOptions.deleteRecursively` ya da `deleteOnlyEmpty`), bir arka uç, bir
++     `Tactic[Io.Error]` ve bir `Io.Event is Loggable` gerektiren bir genişletme. Eksik bir girdi
++     `Nonexistent` ile `Io.Error` bildirir; `deleteOnlyEmpty` altında boş olmayan bir dizin
++     `DirectoryNotEmpty` bildirir. `Io.Event.Delete`'i günlüğe kaydeder ve yolu döndürür.
+
+@ 0 4 0 17ad3c754bce5e081363893ed7acc87d
++ entry .wipe   `path.wipe()`: bir girdiyi varsa siler; `DeleteRecursively` politikasının izin verdiği ölçüde içine iner
++     `delete()` gibidir, ancak eksik bir girdi hata değildir; bu yüzden `wipe()` eşgüçlü
++     biçimdir: sonrasında yol var olmaz. `deleteRecursively` ile bütün bir
++     ağacı kaldırır.
+
+% 2 1 0 0f90f185a24448d4004b8d61f09da6f1
+
+% 3 1 0 05f4f0a772a32a65181090e51a24905c
+
+% 4 1 0 04212b56c4a0385700aca37d9225026c
+
+% 5 1 0 02b872a377a352330a17bacc796b417a
+
+% 6 1 0 0967bbda0d0e9f13084d8c8196d23ffb
+
+% 1 1 0 1acd973708b0277a11cb56489f28c4ad
+
+% 1 1 0 122c676701082bc813428043c5358f5b
+
+% 0 1 0 1bae8b589f39e2a20b0a5628373afe88
+
+% 0 1 0 07e4608cbb114ea40ea9acf62e4b3b58
+
+% 0 1 0 10e82323f54988cf00743cec94803d1d
+
+% 1 1 0 1242d3ff73a37b591cb4585b31b04993
+
+@ 0 4 0 02332befee2cbfc712242659d4f48b7b
++ entry .volume   `path.volume()`: girdinin bulunduğu depolama birimi, adı ve dosya sistemi türüyle
++     Herhangi bir `Path on <plane: Filesystem>` üzerinde, bir arka uç gerektiren ve
++     `Io.Error` bildiren bir genişletme. `Volume`'un `volumeType`'ı (`ext4`, `apfs`, `btrfs`, `ntfs`, …),
++     depolama ekseni çıkarıcıları `Ext4`, `Apfs`, `Btrfs` ve `Ntfs`'in sınadığı şeydir. WASI `Unsupported` bildirir.
+
+@ 0 6 0 0ce33e8049ccb24919ab43a84a0abb09
++ entry .entryIdentity   `path.entryIdentity`: girdinin aygıt ve inode numaraları ya da `Unset`
++     Herhangi bir `Path on <plane: Filesystem>` üzerinde, bir arka uç gerektiren bir genişletme. Bir `Stat.Identity`,
++     bir dosyayı kendi aygıtında benzersiz biçimde adlandırır: kimlikleri eşit olan iki yol, tek bir dosyaya
++     sabit bağlantıdır. Toplamdır — platformun bunu kaydetmediği yerde (WASI ve POSIX dışındaki JVM)
++     bildirmek yerine `Unset`'tir. Düz `identity` yerine `entry()`'ye göre adlandırılmıştır;
++     çünkü o ad, şemsiyenin içe aktarıldığı her yerde proscenium'un fonksiyonuyla çakışırdı.
+
+% 2 1 0 084658adfac14b031dbdd420384693f9
+
+% 3 1 0 02229abae201cee70ad89c3f145d938f
+
+% 4 1 0 14564c3d7652218c015dc7b102b8fc38
+
+% 5 1 0 087a127698f288e514415b6c7196c3c7
+
+% 6 1 0 104070e715e4693d1d619b7d1c31b988
+
+% 0 1 0 07b46ffdb1eacfb817ae8bedbb4b6306
+
+% 0 1 0 0cda49e73f967315078ebab5109b9b6f
+
+% 0 1 0 1f28c63a05dd5272005c744a545e6aa0
+
+% 1 1 0 059e2565817142511ca7acd4025309c1
+
+@ 0 6 0 017bd50721cf0c7d17c069568ec68354
++ entry .entry   `path.entry()`: yolun ne tür bir girdiyi adlandırdığı
++     Herhangi bir `Path on <plane: Filesystem>` üzerinde, bir `DereferenceSymlinks` ve bir
++     arka uç gerektiren ve `Io.Error` (bulunmayan bir yol için `Nonexistent`) bildiren bir genişletme. Sonuç,
++     `Entry` nesnelerinden biridir — `File`, `Directory`, `Symlink`, `Fifo`, `Sock`, `BlockDevice`,
++     `CharDevice` — ve yalnızca `preserveSymlinks` altında `Symlink`'tir;
++     `dereferenceSymlinks` altında bir bağlantı hedefinin türünü bildirir.
+
+% 2 1 0 0e89106a0ecf422a0118bc1c3c192475
+
+% 3 1 0 1f9e148839da73ff07bfe90e16aa5ef9
+
+% 4 1 0 1507edc02b4749ff033e48bfbbf56a35
+
+% 5 1 0 196ae7ae72f755821c540a29ec681d06
+
+% 6 1 0 15660db7dd7ac1cc1ce481ee85abd8ab
+
+% 0 1 0 04164f01682606db1cb435c1e15b1246
+
+% 1 1 0 16b4f7b2cc8438b5026bd2bc35b8e3cd
+
+% 3 1 0 1d605e1bc2b2ca6513813b91140b71a3
+
+% 0 1 0 0569ca8d725cf9b7173a0bf6f0fd4679
+
+% 0 1 0 0d2e4293168ba8071b5df318e964472f
+
+% 0 1 0 138b4c9a56a944e8146f7456ecb906f2
+
+% 0 1 0 118c711cd618e8c30bf7d3a0baeec593
+
+% 0 1 0 1eb28004e3cf2d3a0be2f3530af23fb5
+
+% 1 1 0 179467ac2eb689c91cc6d0d0fc51fb59
+
+@ 0 8 0 18eb92c81b9a5cbc1c6ab72fcc0a6126
++ entry .copyTo   `path.copyTo(destination)`: kapsamdaki politikalara başvurarak bir girdiyi bir yola kopyalar
++     Herhangi bir `Path on <plane: Filesystem>` üzerinde, bir `OverwritePreexisting on
++     plane`, bir `DereferenceSymlinks`, bir `CreateNonexistentParents on plane`, bir arka uç, bir
++     `Tactic[Io.Error]` ve bir `Io.Event is Loggable` gerektiren bir genişletme. `failOnPreexisting` altında mevcut bir
++     hedef `AlreadyExists` bildirir; `overwritePreexisting` altında önce kaldırılır.
++     `requireParents` altında eksik bir üst dizin `Nonexistent` bildirir. Bir dizin özyinelemeli olarak değil,
++     boş bir dizin olarak kopyalanır (JVM'in `Files.copy`'si). `Io.Event.Copy`'yi günlüğe kaydeder
++     ve hedefi döndürür.
+
+% 2 1 0 04e8ad39345490ac09dbd37a0bd829ba
+
+% 3 1 0 1a37d542d95e11af015088d521dddb03
+
+% 4 1 0 1bc88026edc0e9a607dec26a0684ca99
+
+% 5 1 0 1dac8afddfde9ecd1491af0128a31042
+
+% 6 1 0 10af32c96c07fcec03dc416753e6c5e3
+
+% 7 1 0 1b2be1454b0cacff13afff6db95c069a
+
+% 8 1 0 1e2638cfc4b8c59501288548bfd64aab
+
+% 9 1 0 0bc17c1f184ea0c1029d409fd15f816b
+
+% 2 1 0 18897d3006dc6ca1021e352b89fafab3
+
+% 3 1 0 0f8851e0cceb36310640cb26d72de13b
+
+% 3 1 0 19be0b2a3868a5ba1718063a49504dda
+
+% 0 1 0 0b8915f6db4637e10ed3c79a28aa5ca6
+
+% 1 1 0 1c248ff0e1a901f313ea4393033920bf
+
+@ 0 5 0 101738394c261de708dc8c1c0776119c
++ entry .copyInto   `path.copyInto(directory)`: bir girdiyi adını koruyarak bir dizinin içine kopyalar
++     `copyTo(directory / path.name)` gibidir: hedef dizini adlandırır ve
++     girdinin kendi adı onun altında kullanılır. Bir `OverwritePreexisting on plane`, bir
++     `DereferenceSymlinks`, bir arka uç ve bir `Tactic[Io.Error]` gerektirir; hedef dizin
++     açıkça adlandırıldığından üst dizinler oluşturulur.
+
+@ 0 8 0 004bfca49603dff30dbce52bc28d14c6
++ entry .moveTo   `path.moveTo(destination)`: kapsamdaki politikalara başvurarak bir girdiyi bir yola taşır
++     Herhangi bir `Path on <plane: Filesystem>` üzerinde, bir `OverwritePreexisting on
++     plane`, bir `MoveAtomically`, bir `DereferenceSymlinks`, bir `CreateNonexistentParents on
++     plane`, bir arka uç, bir `Tactic[Io.Error]` ve bir `Io.Event is Loggable` gerektiren bir genişletme.
++     `moveAtomically` ile taşıma tek bir yeniden adlandırmadır ve birimler arası bir taşıma `Unsupported`'tır;
++     `moveNonAtomically` ile bir kopyalama ve bir silme olabilir. `AlreadyExists` ve
++     `Nonexistent`, katı politikalar altında `copyTo`'daki gibi ortaya çıkar. `Io.Event.Move`'u günlüğe kaydeder ve
++     hedefi döndürür.
+
+% 2 1 0 1f81faf2083afb5c0d00f45b795ee793
+
+% 3 1 0 1dde5e0e36479cbe12e85ad03314ff69
+
+% 4 1 0 08e34cd31e54dafe1e2f227768367ef4
+
+% 5 1 0 0180df65777fd80719f1201e3d2e1447
+
+% 6 1 0 046650d580c2414504317d36fd2dd91a
+
+% 7 1 0 0ecc3537cae7ed9716caa1153aaf7ce0
+
+% 8 1 0 0f9bace75dfb25270f4bd783e2316553
+
+% 9 1 0 1aa14496af0b6af917d322e522c388be
+
+% 10 1 0 1c45e057855be3761ca61007e21ed343
+
+% 11 1 0 1c3070837d2b73920690fd94b02b94fc
+
+% 12 1 0 1d7cb250e45bcccc1940f7db76ff2573
+
+% 0 1 0 058b94bb1c0d8eb10fc1cd853f316027
+
+% 0 1 0 129462d9447645f20134d700c9cb2e45
+
+% 1 1 0 01746c89397fb64d017227d4853f98b1
+
+@ 0 4 0 034098b5a87e9bc70b82c18508831171
++ entry .moveInto   `path.moveInto(directory)`: bir girdiyi adını koruyarak bir dizinin içine taşır
++     `moveTo(directory / path.name)` gibidir. Bir `OverwritePreexisting on plane`, bir
++     `MoveAtomically`, bir `DereferenceSymlinks`, bir arka uç ve bir `Tactic[Io.Error]` gerektirir; üst dizinler
++     oluşturulur.
+
+@ 0 6 0 0108ba8dbe0f043d171e5b134c2f4569
++ entry .hardLinkTo   `path.hardLinkTo(link)`: `link` konumunda bu girdiye bir sabit bağlantı oluşturur
++     Herhangi bir `Path on <plane: Filesystem>` üzerinde, bir `OverwritePreexisting on
++     plane`, bir `CreateNonexistentParents on plane`, bir arka uç, bir `Tactic[Io.Error]` ve bir
++     `Io.Event is Loggable` gerektiren bir genişletme. Alıcı mevcut girdidir, argüman ise yeni
++     ad; sonrasında ikisinin de `entryIdentity`'si aynıdır. `Io.Event.HardLink`'i günlüğe kaydeder ve
++     bağlantının yolunu döndürür.
+
+@ 0 6 0 01b889997b9fb60b185a1a94ee8a8dc8
++ entry .symlinkTo   `path.symlinkTo(link)`: `link` konumunda bu yola işaret eden bir sembolik bağlantı oluşturur
++     Herhangi bir `Path on <plane: Filesystem>` üzerinde, bir `OverwritePreexisting on
++     plane`, bir `CreateNonexistentParents on plane`, bir arka uç, bir `Tactic[Io.Error]` ve bir
++     `Io.Event is Loggable` gerektiren bir genişletme. Alıcı hedeftir, argüman ise oluşturulan
++     bağlantıdır; bağlantı alıcının tam metnini saklar. `Io.Event.Symlink`'i günlüğe kaydeder ve
++     bağlantının yolunu döndürür.
+
+% 2 1 0 1c868c03d29cf0100a613aed48efa1a2
+
+% 3 1 0 1d4c9d5f0aa6561f0ea1a26d5d59686d
+
+% 4 1 0 0744be79b580c22d18330230ded238b4
+
+% 5 1 0 06f5b8fe65adc3480b13c3b9a3b07103
+
+% 6 1 0 0ca75024f74c40981a8b81bf074ef7e9
+
+% 7 1 0 15f426c4b034858c1453d321709c22f0
+
+% 1 1 0 035bc91b151b184e00cdee7d8fb3a4f1
+
+% 2 1 0 166eb961f2f9bb1a10e6469d4691c3e7
+
+% 3 1 0 072d10c7749fc2a906548a98cd01712b
+
+% 0 1 0 1f1014a3c56bab9414a0e4186fe5155b
+
+% 0 1 0 02fa03ec3c4e23d702e70405d3d869f3
+
+% 1 1 0 1ea034c2467972bf1f6e06cb26db1d4a
+
+@ 0 4 0 054e380fa99797471ac1b48fb5cae232
++ entry .symlinkInto   `path.symlinkInto(directory)`: bir dizinin içinde bu yola bir sembolik bağlantı oluşturur
++     `symlinkTo(directory / path.name)` gibidir. Bir `OverwritePreexisting on plane`, bir
++     `MoveAtomically`, bir `DereferenceSymlinks`, bir arka uç ve bir `Tactic[Io.Error]` gerektirir; üst dizinler
++     oluşturulur.
+
+@ 0 7 0 143cfcbe7fd29179062e0833a486258a
++ entry .canonical   `path.canonical()`: yolun dosya sisteminin bildiği hâli, her sembolik bağlantı çözülmüş
++     Herhangi bir `Path on <plane: Filesystem>` üzerinde, bir arka uç gerektiren ve
++     `Io.Error` bildiren bir genişletme. Arka ucun `realPath`'i — `realpath(3)` — aynı düzlemde bir yol
++     olarak yeniden kurulur; böylece tek bir girdiye giden iki yol (bir sembolik bağlantı üzerinden ya da macOS'ta `/tmp` ve
++     `/private/tmp` üzerinden) aynı yola kanonikleşir; yola göre anahtarlanan bir kayıt defterinin
++     saklaması gereken de budur. Girdi var olmalıdır (aksi hâlde `Nonexistent`); farklı bir kök altındaki
++     gerçek bir yol (başka bir sürücüye uzanan bir Windows bağlantı noktası) `Unsupported`'tır, WASI de öyle.
+
+% 2 1 0 1fc7b4f8f210a46018d7a0d6e88ccb91
+
+% 3 1 0 0165681335df9eff1039612c32164faf
+
+% 4 1 0 0cf0af800ef9c7ee0967984abdd6cae1
+
+% 5 1 0 16e6d56f46cf63260ec955c84ea80c6b
+
+% 6 1 0 1f6ac4413dad259914d3e2c013d1370a
+
+% 7 1 0 1c69c9dd9c4ef8d80394856d000143b3
+
+% 0 1 0 088d42a8ada860a11f42d9a5223c2ac8
+
+% 0 1 0 1510e35d91c978cd0c5e75653a166a44
+
+% 1 1 0 0bf4752dda2610090b994d6f0087d922
+
+@ 0 5 0 012747f982a30c3817725ad38e9de910
++ entry .modified   `path.modified[Instant]()`: girdinin en son ne zaman değiştirildiği
++     Herhangi bir `Path on <plane: Filesystem>` üzerinde, bir arka uç gerektiren ve
++     `Io.Error` bildiren bir genişletme. Sonuç türünü çağıran seçer: herhangi bir `Instantiable across Instants
++     from Long` — aviation'ın `Instant`'ı ya da `instantiables.epochMillisecondsInstantiable`
++     aracılığıyla epoch milisaniyesi cinsinden düz bir `Long`. Son sembolik bağlantıyı izler.
+
+@ 0 2 0 0e3eab9d2d025f0301fbb82428f12eb3
++ entry .accessed   `path.accessed[Instant]()`: girdiye en son ne zaman erişildiği
++     Erişim zamanı için `modified()` gibidir; `noatime` bağlamaları onu güncellemez.
+
+@ 0 5 0 081e4c57c08094fc0b914cf48ce38c9c
++ entry .created   `path.created[Instant]()`: bir Windows girdisinin ne zaman oluşturulduğu
++     Yalnızca `Path on Windows` üzerinde bir genişletme, çünkü NTFS oluşturma zamanlarını kaydeder, çoğu
++     POSIX dosya sistemi ise kaydetmez. Bunu kaydetmeyen bir dosya sisteminde `Unsupported` ile
++     `Io.Error` bildirir. Diğer platformlarda `creation()` aynı erişimcidir ve
++     depolama dosya sisteminin `CreationTimed` olmasına bağlıdır.
+
+@ 0 6 0 1d0cf0b500d35db61b2c69612f17ef3d
++ entry .creation   `path.creation[Instant]()`: `CreationTimed` bir dosya sistemindeki bir girdinin oluşturma zamanı
++     `Path on plane over <transport <: CreationTimed>` üzerinde bir genişletme — depolama
++     dosya sistemi `Btrfs(path)`, `Apfs(path)` ya da `Ntfs(path)` ile eşlenerek,
++     oluşturma zamanlarını kaydeden bir dosya sistemi olarak belirlenmiş bir yol. Bu yüzden
++     `Stat.created`'in isteğe bağlı olduğu yerde toplamdır: burada bulunmayan bir değer, bir arka uç hatasıdır ve
++     `Unsupported` ile `Io.Error` olarak bildirilir.
+
+% 2 1 0 03bef631c9471b2c065c8b0d43eecd5a
+
+% 3 1 0 0366e6ea2ad6a067054b4a8ea32c0e52
+
+% 4 1 0 0a324b4933c6703912445354960789e6
+
+% 5 1 0 0222b60bbad3591f10c4e2a284344b2b
+
+% 6 1 0 134789fe41cfa3011f467b09c1d1ae94
+
+% 0 1 0 191f14928d005ae617a4f7f5f0245f57
+
+% 1 1 0 1a1eda4401ad10b9053aea5321203f44
+
+% 3 1 0 1cc243259caf2fd01780547a6e635748
+
+% 0 1 0 18b05cc5e92d484c160b9975b14490db
+
+% 0 1 0 0e05f24aa62f601103bd5e91a51a0a02
+
+% 0 1 0 0b3de82be92b142712f25a6dd161396c
+
+% 0 1 0 09ca18fcb2d751ee03525d1d5f64b9dc
+
+% 1 1 0 0fe730918d4c7936019af1e5c969b4db
+
+@ 0 4 0 034e20127f2b9c070666935a04515cce
++ entry .readable   `path.readable()` ve `path.readable = false`: girdinin geçerli kullanıcı için okuma izni
++     Herhangi bir `Path on <plane: Filesystem>` üzerinde, bir arka uç gerektiren bir genişletme. Bir
++     `FilesystemAttribute.Readable` döndürür; bunun `apply()`'ı geçerli bayraktır (toplam),
++     `update`'i ise onu ayarlar ve platform reddederse `PermissionDenied` ile `Io.Error` bildirir.
+
+@ 0 2 0 1e45b227c87f9be018d5c05430467d52
++ entry .writable   `path.writable()` ve `path.writable = false`: girdinin geçerli kullanıcı için yazma izni
++     `readable` gibidir; bir `FilesystemAttribute.Writable` döndürür.
+
+@ 0 3 0 00d89acdb44800d91f56e9cdaf4f70ea
++ entry .executable   `path.executable()` ve `path.executable = true`: bir POSIX girdisinin çalıştırma izni
++     Yalnızca `Path on <plane <: Posix>` üzerinde bir genişletme; bir
++     `FilesystemAttribute.Executable` döndürür; Windows'ta çalıştırma biti yoktur.
+
+% 2 1 0 00f0021b0175ade7026a793122a6aaf8
+
+% 3 1 0 18e249c725d3eb7b166fcc82d7f2e6cf
+
+% 4 1 0 1c4b549dbbf13c4d170330e0e95e1a98
+
+% 5 1 0 07e2b8aad658978d13dc44432fdc2be9
+
+% 6 1 0 13f691514b9ba73b1141f1d005d8d17f
+
+% 7 1 0 1abd27d9254826bc1c464d42106727b2
+
+% 0 1 0 0a5a6c4a53bc19f519bdac724dbd8d4f
+
+% 0 1 0 19bb4f4c3f5fa1051dc79140310b8acf
+
+% 0 1 0 0838eb153d43fc3b0dea19aca47e1d9f
+
+% 1 1 0 03c3d4ad5897765411f4e76b92d2026e
+
+@ 0 3 0 03731c3a180e14ad1cf657afdd5451f6
++ entry .hidden   `path.hidden()`: girdinin platformun geleneğine göre gizli olup olmadığı
++     POSIX'te addaki baştaki bir `.`, Windows'ta gizli özniteliği. Bir arka uç gerektirir ve
++     `Io.Error` bildirir.
+
+@ 0 4 0 14fe7fe38cbba5970860ba7e75906a52
++ entry .touch   `path.touch()`: girdinin değişiklik zamanını şimdiye ayarlar
++     Herhangi bir `Path on <plane: Filesystem>` üzerinde, bir arka uç, bir
++     `Tactic[Io.Error]` ve bir `Io.Event is Loggable` gerektiren bir genişletme. Kabuğun `touch`'ından farklı olarak
++     eksik bir dosyayı oluşturmaz: bu `Nonexistent` bildirir. `Io.Event.Touch`'ı `fine` düzeyinde günlüğe kaydeder.
+
+@ 0 3 0 05d0a1905d429e011ddc4532f1ffb3a0
++ entry .hardLinks   `path.hardLinks()`: bir POSIX girdisine kaç sabit bağlantının işaret ettiği
++     `Path on <plane <: Posix>` üzerinde, bir `DereferenceSymlinks` ve bir
++     arka uç gerektiren ve `Io.Error` bildiren bir genişletme. Yeni oluşturulmuş bir dosyanın bir tane bağlantısı vardır.
+
+@ 0 6 0 05feb91120e5f2ed0c0eb8b406d2b6f8
++ entry .attributes   `path.attributes()`: bir girdinin genişletilmiş özniteliklerinin adları
++     `Path on plane over <transport <: Attributed>` üzerinde bir genişletme — depolama
++     dosya sistemi `Ext4(path)`, `Btrfs(path)`, `Apfs(path)`
++     ya da `Ntfs(path)` ile eşlenerek, kullanıcı tanımlı öznitelikleri destekleyen bir dosya sistemi olarak belirlenmiş bir yol. Bir arka uç gerektirir ve
++     `Io.Error` bildirir. Eşleme olmadan genişletme kullanılamaz: tür,
++     dosya sisteminin bilinmediğini söyler.
+
+@ 0 6 0 0d8a07972057519101130d8dc6bbb46d
++ entry .attribute   `path.attribute[Data](name)` genişletilmiş bir özniteliği okur; `path.attribute(name, data)` birini ayarlar
++     İki aşırı yükleme; ikisi de `Path on plane over <transport <: Attributed>` üzerinde, bir arka uç gerektirir
++     ve `Io.Error` bildirir. Okuyucu sonucunda geneldir, sonuç
++     `Aggregable by Data` (`Data`, `Text`) aracılığıyla çözülür ve öznitelik yoksa `Unset` verir;
++     ayarlayıcı değeri `Data` olarak alır. Linux'ta adlar, `java.nio`'nun `UserDefinedFileAttributeView`'ının
++     sunduğu biçimiyle, öneki olmadan `user.` ad alanıdır.
+
+% 2 1 0 0fb5f72a870a40521ee107d2a8791ca2
+
+% 3 1 0 000cfc1e417d2c590e69fa3b4099efdc
+
+% 4 1 0 01fe8d6bb3e075570e2629e82214e641
+
+% 5 1 0 044b30e36263132a0ca411f627db302f
+
+% 6 1 0 11e78355df6b82df046f6e850e7f01c0
+
+% 7 1 0 1b815652ceb02d83118eeda70b8d1c06
+
+% 0 1 0 15c07107ecc102db14fce71c817e4d80
+
+% 0 1 0 030447e8c2bd0f4f16e7efd5d81af261
+
+% 0 1 0 00cbe7ee029f58ba10345e3a28e05fc8
+
+% 1 1 0 1c0e67a80144dde5146659dd491d7940
+
+% 0 1 0 0b56416edf80703005a33e19fdb6a333
+
+% 0 1 0 1619a2a445d8a2b1090721eea7d2703a
+
+% 1 1 0 0213a16a271738d814364f50329be42d
+
+% 0 1 0 058516a99e13f27906df66ac58e42dd1
+
+% 0 1 0 116639bba0d13b561940d61d7a33b05b
+
+% 1 1 0 0796a103ca28020f000ce6c577b987ef
+
+@ 0 6 0 0e09edd2b368d9400cc9ef4a21b2a331
++ entry .subvolume   `path.subvolume()`: bir girdinin saklandığı btrfs alt birimi
++     `Path on plane over Btrfs` üzerinde, bir arka uç gerektiren ve `Io.Error` bildiren bir genişletme.
++     Btrfs her alt birime kendi anonim aygıt numarasını verir, bu yüzden alt birimin kökü
++     yalnızca `stat` kullanılarak, aygıt numarası aynı kaldığı sürece yukarı çıkılarak bulunur. Sonuç, o kökü
++     adlandıran bir `Btrfs.Subvolume`'dür; girdi kimliğini bildiremeyen bir platform
++     `Unsupported` bildirir.
+
+@ 0 4 0 12e41d71598130b302992165252212e8
++ entry .subvolumeRoot   `path.subvolumeRoot`: bir btrfs girdisinin kendisinin bir alt birimin kökü olup olmadığı
++     `Path on plane over Btrfs` üzerinde, bir arka uç gerektiren bir genişletme. Her btrfs alt birim
++     kökü inode 256'dır, bu yüzden bu, `existent()` gibi toplamdır: inode'u okunamayan bir girdi,
++     buna bağlı herhangi bir şeyin anlayabildiği kadarıyla bir alt birim kökü değildir.
+
+@ 0 5 0 12a9a91f9d81c17614958aa2fce589b0
++ entry .file   bir `open[File]` bloğunun içindeki bağlamsal `Handle`, bir değer olarak
++     `path.open[File](mode): handle ?=> …` içinde tanıtıcı bir bağlamsal parametredir; `file`
++     bir bağlayıcı bildirmeden onu adlandırır, böylece `path.open[File]()(file.stream.read[Data])`
++     açık dosyayı okur. Transparent inline'dır, bu yüzden tanıtıcının yetkilerle inceltilmiş kesin
++     türü korunur: `file.write(…)` yalnızca kip `Write` yetkisi verdiğinde derlenir.
+
+% 2 1 0 17d4e313d31698c21c4bb126611a41aa
+
+% 3 1 0 115afa5d9164576116436556fbd67e26
+
+% 4 1 0 1fba18c24302458d1ff5af157238ab7d
+
+% 5 1 0 0fb6c2741244cbb213c09473ad59e7c5
+
+% 6 1 0 1fc3dcd9d62ba8350458c438d9aa4436
+
+% 7 1 0 1e9ca9fe1d20b740136e533eb42cadc2
+
+% 0 1 0 0976fcd7c81a6091146925894e2d1048
+
+% 0 1 0 0216b81b3d0cb8160283b57a003abd6c
+
+% 1 1 0 1097639b5bcd0c6917008003cf70632d
+
+@ 0 3 0 032e1b2d4683d2a417b92de43895a4ba
++ entry .dir   bir `open[Directory]` bloğunun içindeki bağlamsal `Directory.Handle`, bir değer olarak
++     Bir dizin kapsamı için `file` gibidir: `path.open[Directory]()(dir.base.entries)` açılan
++     dizini bir bağlayıcı adlandırmadan listeler.
+
+@ 0 1 0 06cf8571f9550d581c8fcc64908b7f43
++ entry .Entry   bir dosya sistemi girdisinin ne olabileceği: `File`, `Directory`, `Symlink` ve diğerlerinin ortak türü
+
+% 1 1 0 0271936e602c1a3e1ea0f9092bf923ab
+
+@ 0 7 0 074652a33667d0ef0917a18e4fb2461f
++       `path.entry()` ve `Stat#entry` girdi nesnelerinden biriyle yanıt verir: `File`,
++       `Directory`, `Symlink`, `Fifo`, `Sock`, `BlockDevice`, `CharDevice`. `UnixEntry` ve
++       `WindowsEntry` iki alt kümedir — `File`, `Directory` ve `Symlink` ikisinde de vardır,
++       diğerleri yalnızca Unix'te — bu yüzden bir Windows yolunun girdileri üzerindeki bir eşleme
++       bir FIFO'yu ele almak zorunda değildir. Her nesne aynı zamanda `open` ve `create`'e geçirilen aynı adlı *biçimdir*
++       (`open[File]`, `create[Directory]`): bir şeyin türü ile onun açılma biçimi
++       aynı adı paylaşır.
+
+% 0 1 0 1aca02636b6b524e1a78ad913fb32631
+
+% 1 1 0 04d9eaf551585e160caa16301e3296d5
+
+% 2 1 0 1167a54a4a2d1566037806974f3cbb1e
+
+@ 0 1 0 04932879856f56691c0fd7567a2a441e
++ entry .UnixEntry   Unix'te var olan bir girdi türü: `File`, `Directory`, `Symlink`, `Fifo`, `Sock`, `BlockDevice`, `CharDevice`
+
+@ 0 1 0 1890e296d035a55111dc98177be96fd6
++ entry .WindowsEntry   Windows'ta var olan bir girdi türü: `File`, `Directory` ya da `Symlink`
+
+@ 0 1 0 0ca63a7078847c531bf0c5d8db90743b
++ entry .File   normal bir dosya; bir girdi türü olarak ve içeriği için açılan ya da oluşturulan biçim olarak
+
+% 1 1 0 1e1c1a609bc8d52e0feded68fb5d0d3b
+
+@ 0 5 0 14fb549d03a47fb41051c43cacb0cfc2
++       `File` nesnesi olarak, `entry()`'nin normal bir dosya için döndürdüğü şeydir. `File`
++       trait'i olarak, blok boyunca dosyanın içeriği üzerinde bir `Handle` veren `path.open[File](mode, flags*)`'in
++       (bkz. `FileOpenable`), boş bir dosya oluşturan ya da bir kapsam içinde
++       yazan `path.create[File](flags*)`'in (bkz.
++       `Creation.FileCreatable`) ve `Slice(path, offset, extent).open[File](…)`'in biçimidir.
+
+% 2 1 0 0a4d8adc9a87ab9b16481992bfe48a42
+
+% 3 1 0 0397bd3c9cf173f0067d31707a3a9a0c
+
+% 4 1 0 16ceb20dadfa14780781b1014020b15b
+
+% 5 1 0 0e0c1c53b68382f1077bea3edc2414cb
+
+% 6 1 0 1a270edc03fe8a8111754badf698c4ac
+
+% 7 1 0 1f748f52da20ccca00448c589f29968d
+
+% 9 1 0 021664f40996542e1e5a991b72b1a0ec
+
+% 0 1 0 185e699e9fa4be020e0477511a7b098c
+
+% 1 1 0 1c88175f98d5af0a054cda04f2f3c459
+
+% 0 1 0 0c070c2141b282c80f023d31274d01c8
+
+% 0 1 0 118f38cfae6267d917d7b96429ceaf97
+
+% 2 1 0 15db19be5d1c88c808d1dbb97726ed2a
+
+% 0 1 0 00d9f1481f1ad5b809eba240dba2b231
+
+% 0 1 0 14f5a5d08f1772511e5c55c3fab9d6ff
+
+% 1 1 0 158728f2fdff110815266d4d0d8ace26
+
+% 1 1 0 094cba00d55dc3ee1f665b3194fb51ff
+
+% 1 1 0 13f13c13438cc0280dd730d3c97c6d3b
+
+% 1 1 0 0ea037a6d404dcf410647199721378c9
+
+@ 0 1 0 1445df68533f0d9915a2ca91c3af15db
++ entry .Directory   bir dizin; bir girdi türü olarak ve kapsamlı, sınırlandırılmış erişim için açılan biçim olarak
+
+% 1 1 0 175911f55eef994615ace3548672d366
+
+@ 0 9 0 10a3e65c6e4b5f811ab4c4fde15780e6
++       `Directory` nesnesi olarak, `entry()`'nin bir dizin için döndürdüğü şeydir. `Directory`
++       trait'i olarak, bir bloğu bir `Directory.Handle` ile çalıştıran `path.open[Directory](mode)`'un biçimidir:
++       tanıtıcıdan türetilen yollar (`dir / "src" / "main.scala"`), tanıtıcının kendine ait yeni bir
++       düzlemde yaşar; bu yüzden `..` derlenmez, açık bir dizinden gelen bir yol
++       başka bir dizin altında kullanılamaz ve tanıtıcıdan türetilen hiçbir şey bloktan
++       sağ çıkmaz. Kapsam içinde alt ağaç işlemleri `contents`, `overwrite`,
++       `extant`, `entries` ve `remove`'dur (bkz. `Subtree`); her biri kipin seçtiği yetkilerle
++       sınırlanır. `path.create[Directory](flags*)` bir dizin oluşturur ya da aynı türden
++       bir kapsam içinde bir dizin yazar.
+
+% 2 1 0 1d585103e660d9a7081fca854a7c11c7
+
+% 3 1 0 0f91b9be282f7c1215d29d32e6b4b976
+
+% 4 1 0 01bc492fa7f6fa291b140cbc407d0a6c
+
+% 5 1 0 128e07e648358e890aaff26763988ca0
+
+% 6 1 0 0043d95ac3def69d103c44dc200b8fa8
+
+% 7 1 0 183c1673e17914d513806401c38b7ccf
+
+% 9 1 0 1a14517d204c769917f5b2af31506d57
+
+% 11 1 0 16a9d7dc85ab275e1ec432abcc5d11b7
+
+% 0 1 0 0b8917a87469bcb5186576c656c72dca
+
+% 0 1 0 07dab1d5e7d49e890adaa4fc49fa0e4c
+
+% 0 1 0 1e9ab1201adce0f5174c9cfeb1660aa0
+
+% 1 1 0 1bfcfc3593fd02530ddd4e5a1c41c8d2
+
+@ 0 5 0 1133c1eee4dcb7b307bc35e147675c3f
++       Açma, girdinin var olduğunu ve bir dizin olduğunu doğrular (aksi hâlde
++       `IsNotDirectory` ile `Io.Error`) ve kapsamı `AccessRegister`'a kaydeder: herhangi bir sayıda
++       örtüşen `Read` ve `Write` kapsamı bir arada bulunabilir, ancak bir `Exclusive` kapsam
++       örtüşen bir alt ağacın başka herhangi bir açılışıyla, her iki yönde de çakışır ve ikinci
++       açma `Busy` ile `Io.Error` bildirir.
+
+% 0 1 0 0b512145c5c33079162c46c3754c56f5
+
+% 1 1 0 1e9c7bf7cbe9ce491e7958695cd84ef8
+
+% 0 1 0 0d82f3fd1690b96e143ef6d1b9f65282
+
+@ 0 1 0 0198748d2068120f1cb1e2741238c027
++   entry .Handle   bir `open[Directory]` bloğunun tuttuğu yetenek: dizinde köklenen yeni bir düzlem
+
+% 1 1 0 173bb575a288fbbd17520b79bc3bc301
+
+@ 0 19 0 05f8e230e0787f0608d88cd5fb069ca0
++         Her tanıtıcının `#Plane`'i `Subtree`'nin yeni, soyut bir alt türüdür; bu yüzden kapsam içinde
++         oluşturulan yollar yalnızca o tanıtıcıya göre türlendirilir; `#Under` onun altındaki gerçek
++         platform, `#stem` ise gerçek dizindir. `dir / "name"` yeni düzlemde bir yol
++         kurar ve `#base` düzlemin köküdür (dizinin kendisi). Tanıtıcı
++         dışlayıcı bir yetenektir, bu yüzden saklanamaz ya da döndürülemez.
++     entry #Plane   tanıtıcının kendine ait yeni düzlemi, `Subtree`'nin bir alt türü
++     entry #Under   dizinin bulunduğu gerçek platform
++     entry #stem   açılan dizinin gerçek yolu
++     entry #atoms   tanıtıcının açıldığı `Mode` atomları; çalışma zamanında zayıflatma ve kayıt denetimleri için
++     entry #base   tanıtıcının düzleminin kökü: açılan dizin, bir `Path on Plane` olarak
++         `dir.base.entries` dizinin kendisini listeler.
++     entry #/   `dir / "name"`: dizinin altında, tanıtıcının düzleminde bir yol
++         Genişletme değil bir metottur; böylece sözcüksel kapsamdaki genel `/` genişletmeleri
++         onu gölgelemez. Ad, kod derlenirken `Subtree.Rules`'a göre denetlenir:
++         `dir / ".."` derlenmez.
++     entry #resolve   tanıtıcı düzlemindeki bir yolun `#stem` altında belirttiği gerçek yol
++         Alt ağaç işlemlerinin diske ulaşmak için çağırdığı şey; transparent inline oldukları için
++         geneldir.
++   entry .Openable   `path.open[Directory](mode)`'un arkasındaki `Openable` örneği
+
+% 1 1 0 119db955b83aa26902e62f42621de0ae
+
+@ 0 4 0 0542f3b0464937ce06fa674d63cc290f
++         Herhangi bir platform yolu için `Platform.directoryOpenable` tarafından örneklenen adlandırılmış bir sınıf.
++         Bir arka uç ve bir `Tactic[Io.Error]` gerektirir, bayrak almaz ve sonucu, kipin yetkileriyle
++         inceltilmiş bir `Directory.Handle { type Under = filesystem }`'dir.
++     entry #open   girdinin bir dizin olduğunu denetler, kaydı edinir ve bloğu bir tanıtıcıyla çalıştırır
+
+@ 0 6 0 1185404abfd288281e332f090b78f8ca
++ entry .Fifo   adlandırılmış bir boru; bir girdi türü olarak ve `create[Fifo]()`'nun oluşturduğu biçim olarak
++     `Fifo` nesnesi olarak, `entry()`'nin bir FIFO için döndürdüğü şeydir. `Fifo` trait'i olarak,
++     boruyu oluşturan `path.create[Fifo](flags*)`'in biçimidir (JVM'de `mkfifo` aracılığıyla;
++     WASI'de `Unsupported`). Yalnızca örnekleyen biçim vardır: bir FIFO'yu oluşturma kapsamı
++     içinde yazmak `Unsupported` olarak reddedilir, çünkü uçlardan birini açmak bir eş
++     ortaya çıkana dek bloke olur.
+
+@ 0 3 0 0138c8894dcedd730af454e391de8b18
++ entry .BlockDevice   bir blok aygıt düğümü, bir girdi türü olarak
++     `entry()`'nin bir blok aygıtı için döndürdüğü şey. Nesne girdi türüdür, trait ise bir
++     işaretçi; `Device.create` (JVM) bir tane oluşturur.
+
+@ 0 2 0 192e8a1c4bf9f9270ceba7bbfd53c140
++ entry .CharDevice   bir karakter aygıt düğümü, bir girdi türü olarak
++     `entry()`'nin bir terminal gibi bir karakter aygıtı için döndürdüğü şey.
+
+@ 0 1 0 12d6fbbe0cd4cd280fdfab5820ac867f
++ entry .Symlink   bir sembolik bağlantı; bir girdi türü olarak ve birini yoluyla adlandıran bir değer olarak
+
+% 1 1 0 074732a6cc4c71791bb8a1bb7ea292ea
+
+@ 0 5 0 007648e71f3d604008eed8eb93db3dc4
++       `Symlink` nesnesi, `preserveSymlinks` altında `entry()`'nin bir bağlantı için döndürdüğü şeydir;
++       `dereferenceSymlinks` altında ise bir bağlantı bunun yerine hedefinin türünü bildirir. `Symlink[plane](path)`
++       case class'ı bir bağlantının yolunu bir değer olarak taşır ve
++       `symlink:<path>` olarak incelenir. Bağlantılar `symlinkTo` ve `symlinkInto` ile oluşturulur, saklanan
++       metinleri ise `FilesystemBackend#linkTarget` ile okunur.
+
+% 0 1 0 0d395ddd1c4c0a881fcbe6ff4a2c67a2
+
+@ 0 1 0 0ce66c934ee429801c2266409bec62e9
++   entry #path   bağlantının yolu
+
+@ 0 1 0 13a3b76f3d7efb030d1435ae53fbeec9
++ entry .Sock   bir Unix etki alanı soketi; bir girdi türü olarak ve bağlanmış bir soketin kanalı olarak
+
+% 1 1 0 0ad3e9818a50606d14571601f91963df
+
+@ 0 4 0 07314b8b41c716cf06ba3b430a1cd19c
++       `Sock` nesnesi, `entry()`'nin bir soket dosyası için döndürdüğü şeydir. `Sock(channel)`
++       case class'ı, JVM'de bir `create[Sock]` kapsamının tuttuğu değerdir: canlı, bağlanmış
++       `ServerSocketChannel`; kapsam sona erdiğinde kapatılır (bkz. `socketCreatable`).
++   entry #channel   bağlanmış `java.nio.channels.ServerSocketChannel`
+
+@ 0 1 0 195ceb84d3f37ded08fc293b3f751e8a
++ entry .Stat   bir girdinin üst verisi tek bir değerde: türü, boyutu, zaman damgaları ve inode alanları
+
+% 1 1 0 0dd6d7e46f9f4bca0074258f799e90fd
+
+@ 0 6 0 07dfd5fa169318d804dc0c6c0e6c4e89
++       `FilesystemBackend#stat`'in döndürdüğü ve `entry()`, `filesize()`, `modified()`
++       ile `accessed()`'in her birinin bir alanını okuduğu şey. Zaman damgaları epoch milisaniyesidir. `created`,
++       oluşturma zamanlarını kaydetmeyen dosya sistemlerinde (çoğu POSIX dosya sistemi
++       ve WASI) `Unset`'tir. `mode`, `st_mode`'un tamamıdır — `ar`'ın sakladığı gibi izinlerin yanı sıra
++       tür bitleri de — `device` ise yalnızca bir aygıt düğümü için anlamlı olan `st_rdev`'dir; dört
++       inode alanının tümü, platformun Unix inode'u olmadığı yerlerde (Windows, WASI) `Unset`'tir.
+
+% 2 1 0 1faa42b3fc4b9bd40ee0f50b546a66b3
+
+% 3 1 0 1cd08e379257d9cf1fb4c15a39c7e939
+
+% 4 1 0 040c05ce2752d79c1084d1ffe2390c7d
+
+% 5 1 0 1742a2e92bf83d3b10f729d797b98130
+
+% 6 1 0 04df0f42229beecc01db644b50cee533
+
+% 7 1 0 16283f6750daf140009141fce3c81e6a
+
+% 2 1 0 1e22956a6c8810d91edfc0817f08a010
+
+% 0 1 0 039c5683266b9fb419317fd694636965
+
+% 0 1 0 119f118a2f143d2b0683f6a1e0f6ff36
+
+% 0 1 0 1b602f81bea864b81b9c982671576e57
+
+% 1 1 0 1ed198f9996b060d1c5ebd432f4b93e5
+
+@ 0 1 0 0d5d48eac88c78870ee80fa7321a06f6
++   entry .Identity   bir girdinin aygıtındaki kimliği: aygıt numarası ve inode numarası
+
+% 1 1 0 00db4c3e87b1527512ecaf4e5ad5ffdc
+
+@ 0 14 0 1bf0b80eef7c11d80b57edde62a7cfdd
++         Kimlikleri eşit olan iki yol, tek bir dosyaya sabit bağlantıdır. Btrfs'in alt birim
++         sınırları aygıt numarasından okunur (her alt birimin kendi aygıt numarası vardır) ve her
++         btrfs alt birim kökü inode 256'dır. `Path#entryIdentity` bir tane okur.
++     entry #device   aygıt numarası (`st_dev`)
++     entry #inode   inode numarası (`st_ino`)
++   entry #entry   girdinin türü: `File`, `Directory`, `Symlink`, `Fifo`, `Sock`, `BlockDevice` ya da `CharDevice`
++   entry #size   bayt cinsinden boyut
++   entry #modified   son değişiklik zamanı, epoch milisaniyesi cinsinden
++   entry #accessed   son erişim zamanı, epoch milisaniyesi cinsinden
++   entry #created   oluşturma zamanı, epoch milisaniyesi cinsinden ya da kaydedilmediği yerde `Unset`
++   entry #mode   tür bitleri dahil `st_mode`'un tamamı ya da Unix inode'u yoksa `Unset`
++   entry #user   sahibin sayısal kullanıcı kimliği ya da `Unset`
++   entry #group   sahip grubun sayısal kimliği ya da `Unset`
++   entry #device   `st_rdev`, bir aygıt düğümünün başvurduğu aygıt ya da `Unset`
+
+@ 0 1 0 1e6df376f4e189a80142a2c1de8c7a67
++ entry .Volume   bir depolama birimi: adı ve dosya sistemi türü
+
+% 1 1 0 0d404628b43ad4b9086e9ff035a24afd
+
+@ 0 5 0 1cb2940ad71097830a0390cfc228308a
++       `path.volume()`'un döndürdüğü şey: JVM'de `FileStore`'un adı (örneğin `/dev/sda1`) ve
++       türü (`ext4`, `apfs`, `btrfs`, `ntfs`). `volume[name:type]` olarak incelenir. Depolama
++       ekseni çıkarıcıları türü, küçük harfe çevrilmiş olarak, kendi dosya sistemlerinin adıyla karşılaştırır.
++   entry #name   birimin adı, platformun bildirdiği gibi
++   entry #volumeType   dosya sistemi türü, platformun bildirdiği gibi
+
+@ 0 4 0 17a1f8cca7693e00096d2590e4486270
++ entry .CreationTimed   oluşturma zamanlarını kaydeden depolama dosya sistemleri: `Btrfs`, `Apfs`, `Ntfs`
++     Bir yolun türünün depolama dosya sistemi eksenindeki mühürlü bir işaretçi. `Path on plane over <transport <: CreationTimed>`
++     olarak eşlenen bir yol, toplam `creation()` erişimcisini kazanır;
++     `Stat#created` ise isteğe bağlıdır, çünkü çoğu POSIX dosya sistemi hiçbirini kaydetmez.
+
+@ 0 3 0 1971ea8338a772330bd5e877d258e521
++ entry .Attributed   genişletilmiş öznitelikleri destekleyen depolama dosya sistemleri: `Btrfs`, `Ext4`, `Apfs`, `Ntfs`
++     Depolama dosya sistemi eksenindeki mühürlü bir işaretçi. `Path on plane over
++     <transport <: Attributed>` olarak eşlenen bir yol, `attributes()`'ı ve iki `attribute` erişimcisini kazanır.
+
+@ 0 1 0 0c38a9f292fbfdc9030a22a62fbc038b
++ entry .Btrfs   btrfs depolama dosya sistemi: bir yolu btrfs üzerinde saklanan olarak türlendiren bir çıkarıcı
+
+% 1 1 0 11c35f27b905a3351da20458b3515828
+
+@ 0 8 0 174bc50fcf23791710faedae0d4bac3c
++       Bir girdinin hangi dosya sisteminde saklandığı, platformundan bağımsız olarak, hangi üst veriyi
++       taşıyabileceğini belirler ve bir yol bunu sözdiziminden bilemez. Bu yüzden eksen,
++       her dosya sisteminin çıkarıcısı aracılığıyla çalışma zamanında yoklanarak belirlenir: `case
++       Btrfs(path) =>`, `path`'i `Path on plane over Btrfs` olarak bağlar; bu inceltme
++       `subvolume()`, `subvolumeRoot`, `attributes()`, `attribute` ve `creation()` genişletmelerinin
++       kilidini açar. Yoklama, küçük harfe çevrilmiş `path.volume().volumeType`'tır; başarısız olan bir yoklama
++       (okunamayan bir birim ya da WASI) basitçe eşleşmez. `Btrfs` hem `CreationTimed`
++       hem de `Attributed`'dır.
+
+% 2 1 0 0e050e6fb70ca059026c9d5a8d20c70c
+
+% 3 1 0 0329e2d02ed62cb70c0d68353985f9ee
+
+% 4 1 0 1380ef01f20036550581a11c2766a0f8
+
+% 5 1 0 1bb6ca59a631629c175e55e7b4bcceb3
+
+% 6 1 0 11f7aed04e941b5b1825ccde9e32f1cb
+
+% 7 1 0 1e6f3471d6bdeef90b726b7a78162b3f
+
+% 0 1 0 0dd43eb501ae29a51137f6f590cdea19
+
+% 0 1 0 13e9657dcec56fb11cc571028181b027
+
+% 0 1 0 062325ba0c97fa2f058eac07f67719bc
+
+% 0 1 0 0e5f47e238cd79d81c285c5c8bd5a545
+
+% 0 1 0 16249109449a58ec05e8033ed91b0d84
+
+% 1 1 0 19649243316daddb1322bf5ec181329a
+
+% 0 1 0 0611151568774f16195c76f840634105
+
+% 0 1 0 0899c1b5dc38a2b0175c09ad4c2dcd3a
+
+% 0 1 0 1fbd652a8f4ca1e913c401979f72b4e2
+
+% 0 1 0 1fb055cd2aef62e81f62a68ec31df1b6
+
+@ 0 3 0 01bf7b9eb808adb1144686603fb93071
++   entry .unapply   btrfs üzerinde saklanan bir yolu eşler ve onu `Path on plane over Btrfs` olarak türlendirir
++       Bir `FilesystemBackend on plane` gerektirir. Bir Scala çıkarıcısının gerektirdiği gibi bir `Option` döndürür.
++   entry .Subvolume   köklendiği dizinle adlandırılan bir btrfs alt birimi
+
+% 1 1 0 0a5649114fb839f5112113348e77a782
+
+@ 0 6 0 048237337b85c35101a25b02d88d1926
++         `subvolume()`'un döndürdüğü şey. Btrfs tek bir dosya sistemini
++         bağımsız olarak anlık görüntüsü alınabilen alt ağaçlara böler, bu yüzden bir girdinin alt birimi, nerede
++         saklandığının bir parçasıdır. Alt birimin sayısal kimliği, UUID'si ve kuşağı taşınmaz: btrfs
++         bunları yalnızca hiçbir arka ucun gönderemeyeceği bir `ioctl` aracılığıyla sunar, oysa kök
++         yalnızca `stat` ile elde edilebilir.
++     entry #root   alt birimin kök dizini, bir `Path on plane over Btrfs` olarak
+
+@ 0 1 0 137c3f7a43d9cf940ad3bb1659890f7d
++ entry .Ext4   ext4 depolama dosya sistemi: bir yolu ext4 üzerinde saklanan olarak türlendiren bir çıkarıcı
+
+% 1 1 0 134e0607bdb17c25146cee11a88463c9
+
+@ 0 5 0 1a785a6230a61f8317209698f6777b8d
++       `case Ext4(path) =>`, `path`'i `Path on plane over Ext4` olarak bağlar; bu `Attributed`'dır
++       (bu yüzden `attribute` ve `attributes()` uygulanır), ancak `CreationTimed` değildir. Yoklama
++       `path.volume().volumeType`'tır; bir `FilesystemBackend on plane` gerektirir. Eksen için
++       `Btrfs`'e bakınız.
++   entry .unapply   ext4 üzerinde saklanan bir yolu eşler ve onu `Path on plane over Ext4` olarak türlendirir
+
+@ 0 1 0 180ae5e5ae84217406e069ed27775ba8
++ entry .Apfs   APFS depolama dosya sistemi: bir yolu APFS üzerinde saklanan olarak türlendiren bir çıkarıcı
+
+% 1 1 0 13d7584978256a301eda21427b8b6480
+
+@ 0 4 0 0da60e4aa48caaa61beb3f12f3593c2a
++       `case Apfs(path) =>`, `path`'i `Path on plane over Apfs` olarak bağlar; bu hem
++       `CreationTimed` hem de `Attributed`'dır: macOS oluşturma zamanlarını kaydeder ve genişletilmiş
++       öznitelikleri destekler. Bir `FilesystemBackend on plane` gerektirir. Eksen için `Btrfs`'e bakınız.
++   entry .unapply   APFS üzerinde saklanan bir yolu eşler ve onu `Path on plane over Apfs` olarak türlendirir
+
+@ 0 1 0 007312b2689ac8ac022268fb8f473608
++ entry .Ntfs   NTFS depolama dosya sistemi: bir yolu NTFS üzerinde saklanan olarak türlendiren bir çıkarıcı
+
+% 1 1 0 1f98d20c2394246e0591e4e7f0e81c8a
+
+@ 0 4 0 117ce2a58ef0651d0993613cab07db12
++       `case Ntfs(path) =>`, `path`'i `Path on plane over Ntfs` olarak bağlar; hem `CreationTimed`
++       hem de `Attributed`. `Windows` altında ve bağlanmış bir NTFS birimi için `Linux` altında
++       anlamlıdır. Bir `FilesystemBackend on plane` gerektirir. Eksen için `Btrfs`'e bakınız.
++   entry .unapply   NTFS üzerinde saklanan bir yolu eşler ve onu `Path on plane over Ntfs` olarak türlendirir
+
+@ 0 1 0 0b492fbdb3ebfb5f169fe12a67873ba5
++ entry .FilesystemAttribute   bir girdinin kaba izin bayraklarının türlendirilmiş görünümleri; `()` ile okunur, `=` ile ayarlanır
+
+% 1 1 0 1bbc23d2e170cbce13fdfbf9befe9ca3
+
+@ 0 5 0 12a84cad3b3708c519a5be2f9c68797a
++       `path.readable`, `path.writable` ve `path.executable` her biri bunlardan birini döndürür:
++       yol üzerinde, `apply()`'ı bayrağı okuyan (toplam, geçerli
++       kullanıcının bakış açısından) ve `update`'i onu ayarlayan küçük bir nesne; bu yüzden sözdizimi `path.readable()` ve
++       `path.readable = false` şeklindedir. Ayarlama, platform reddederse `PermissionDenied` ile
++       `Io.Error` bildirir (ya da WASI'de `Unsupported`).
+
+% 0 1 0 1dbca219a062250d144a59315bb25e99
+
+% 0 1 0 07255d82193924800ab330ff672a3a07
+
+% 0 1 0 18e5f1cbe12106d1018aaf3733d5baa7
+
+@ 0 9 0 0c1bcc821540908a1dc191584533d6c8
++   entry .Readable   herhangi bir platformdaki bir yolun okuma bayrağı
++     entry #apply   geçerli kullanıcının girdiyi okuyup okuyamayacağı
++     entry #update   okuma bayrağını ayarlar; reddedilirse `Io.Error` bildirir
++   entry .Writable   herhangi bir platformdaki bir yolun yazma bayrağı
++     entry #apply   geçerli kullanıcının girdiye yazıp yazamayacağı
++     entry #update   yazma bayrağını ayarlar; reddedilirse `Io.Error` bildirir
++   entry .Executable   bir POSIX platformundaki bir yolun çalıştırma bayrağı
++     entry #apply   geçerli kullanıcının girdiyi çalıştırıp çalıştıramayacağı
++     entry #update   çalıştırma bayrağını ayarlar; reddedilirse `Io.Error` bildirir
+
+@ 0 1 0 159c064bb61409c20b559355f90bf27d
++ entry .Handle   açık bir dosyanın uç noktaları; bir `open[File]` ya da `create[File]` bloğunun kapsamı boyunca tutulur
+
+% 1 1 0 15e74c2d2c5a05891d19bf3e009cf920
+
+@ 0 7 0 145f62830a2ea7251d22de97be2d269c
++       Bir `Handle`, bir `open[File]` bloğunun tuttuğu yetenektir: bir zincir olarak tüm içerik
++       (`#reader`, `#writer`) ve arka ucun kendi arabelleklerinden sunduğu akış biçimleri (`#source`, `#intake`).
++       Dışlayıcı bir yetenektir, bu yüzden saklanamaz, döndürülemez
++       ya da yakalanamaz ve dosya blok sona erdiğinde kapatılır. Onunla ne yapılabileceği
++       türündedir: kipin `Grant`'leri onu inceltir, bu yüzden yalnızca `Read` ile açılmış bir tanıtıcıda
++       `handle.write(…)` derlenmez ve companion nesnesindeki `Streamable`, `Writable` ve `Sink` given'larının
++       her biri gerektirdiği yetkiyle sınırlanmıştır.
+
+% 2 1 0 1e3978037becc2d60c017d85d1e0f311
+
+% 3 1 0 0d044541abe10d151c4c098e0d14cb20
+
+% 4 1 0 0c5e8b5598d70dc90f6a1c8886df8ebd
+
+% 5 1 0 02367bf4592c5b6207d0e6d400246595
+
+% 6 1 0 1ff4ec29844803d50f979d1b1d39922e
+
+% 7 1 0 0bbe8ad0589d1f301ee6fec41f762dbd
+
+% 9 1 0 17749f07b94e29040da0ed2a2b75d3ad
+
+% 0 1 0 1edce88f0f3dbd0012e0a79640790477
+
+% 0 1 0 0753a465d7b48c5f0858390920db01c9
+
+% 0 1 0 1d31938daa9d208d00483716221d1a4f
+
+% 0 1 0 0c819834acfc3a3c0b18952c37b8373a
+
+% 1 1 0 0be97d2b71e17bc21950f4a88c9f203b
+
+@ 0 6 0 1181a76db7143243022c8f4749184e86
++       Dosyanın yarıda kestiği bir okuma ya da yazma `Truncation.Error` bildirir; bu, tanıtıcı oluşturulurken değil,
++       çağrıda bir taktik olarak alınır; `path.read` ve `path.write` onu
++       `Reason.Physical` ile `Io.Error`'a eşler. `#read` ve `#write` hem genişletme hem de
++       tür sınıfı given'larıdır, çünkü kapsamlı bir yeteneğin inceltilmiş türü üzerinde bir tür sınıfı celbetmek
++       yakalama denetimi altında başarısız olabilir; genişletmeler bunun yerine tür sınıfını kaynak
++       ya da sonuç türü üzerinde çözer.
+
+% 1 1 0 0710ed12144e7bf4003d57992644aa71
+
+% 1 1 0 0231a8a987a8b4af0ec98fed26a8fb21
+
+% 0 1 0 0dc17d52738f073e05f959b167f7c46b
+
+@ 0 20 0 14d7edb8c7e204550f0b47379a5c856d
++   entry .whole   yalnızca bütün-öbek uç noktaları üzerinde bir tanıtıcı; bu sürecin dosyası olmayan bir kaynak için
++       `Handle.whole(reader, writer)`, tüm içeriği veren bir fonksiyondan ve onu kabul eden bir fonksiyondan
++       bir tanıtıcı kurar; akış biçimleri bunlardan türetilir. Bir istemcinin bir daemon'a taşınan
++       tanımlayıcısı için bir `Fdtable.Descriptor`'ın sağladığı şey budur.
++   entry .streamable   `Read` yetkisi veren bir tanıtıcı `Streamable by Data`'dır, bu yüzden `read[T]` ve `stream` onun üzerinde çalışır
++       Celbedildiği `Tactic[Truncation.Error]`'ı saklar.
++   entry .writable   `Write` yetkisi veren bir tanıtıcı `Writable by Data`'dır, bu yüzden ona bir akış yazılabilir
++       Celbedildiği `Emit[Truncation.Error]`'ı saklar.
++   entry .sink   `Write` yetkisi veren bir tanıtıcı bir `Sink by Data over Credit`'tir
++   entry .stream   `handle.stream`: `Read` yetkisi veren bir tanıtıcıda, tüm içerik bir `Chain[Data]` olarak
++   entry .read   `handle.read[T]`: `Read` yetkisi veren bir tanıtıcıda, `T` olarak çözülmüş içerik
++       Herhangi bir `Chain[Data] is Readable to T` aracılığıyla — `Data`, `Text` ya da bir biçimin okuyucusu —
++       bir `Tactic[Truncation.Error]` altında.
++   entry .write   `handle.write(source)`: `Write` yetkisi veren bir tanıtıcıda, `Streamable by Data` olan herhangi bir şeyi yazar
++       Bir `Chain[Data]`, bir `Text`, bir `Data` ya da bir akış; bir `Emit[Truncation.Error]` altında
++       tanıtıcının girişine pompalanır.
++   entry #reader   tüm içerik, bir `Chain[Data]` olarak
++   entry #writer   bir `Chain[Data]`'yı içerik olarak yazar
++   entry #source   arka ucun arabelleklerinden sunulan, bir `Stream[Data] over Credit` olarak içerik
++   entry #intake   dosyaya yazan bir `Intake[Data] over Credit`
+
+@ 0 1 0 182f9d88853f325203728681ed571937
++ entry .FileOpenable   `path.open[File](mode, flags*)`'in arkasındaki `Openable` örneği
+
+% 1 1 0 1bb57a992f733a060ba06e81bd25c2e9
+
+@ 0 9 0 068ee15e4623bf2b12f94fbdd11b8cf9
++       Herhangi bir platform yolu için `Platform.openable` tarafından örneklenen adlandırılmış bir sınıf; bir
++       arka uç, bir `Tactic[Io.Error]`, bir `Umask` ve bir `Every[Fdtable]` gerektirir. Kipin atomları
++       `OpenFlag`'lere — `Read`, `Write` — dönüşür ve blok, kipin yetkileriyle inceltilmiş bir `Handle`
++       alır. `Exclusive`, `OpenFlag.Exclusive`'e çevrilmez (POSIX
++       `O_EXCL` dışlayıcı *oluşturmayı* yönetir): bunun yerine açmayı
++       `AccessRegister`'a kaydeder, böylece dosya açmaları dizin kapsamlarıyla aynı süreç içi
++       düzenlemeye katılır, ve arka ucun süreçler arası durum için işletim sisteminin tavsiye niteliğindeki bir kilidini alması için
++       `OpenFlag.Lock` ekler. `Shared` aynısını `OpenFlag.LockShared` ile yapar.
++       Çakışan bir açma, `OpenFlag.Await` beklemesini istemedikçe `Busy` ile `Io.Error` bildirir.
+
+% 2 1 0 0bde7bd27a07b207179378c306d8a386
+
+% 3 1 0 0b62f24ed214003512424c87be9c2e69
+
+% 4 1 0 1292348fc56ee6ee0817434fd8a1f965
+
+% 5 1 0 169a4f5255220b4f08d8ce8b77ace859
+
+% 6 1 0 1c440c43242e47d616e8d299d93b02fe
+
+% 7 1 0 1ebacc127efb49d91e21da417616fb66
+
+% 9 1 0 11a9c6009532c372193baa2bb2c2877a
+
+% 0 1 0 0c19d5f0844195ee15d7f2cd0bfba716
+
+% 1 1 0 1a9d710990b2e80108d3f5836102c996
+
+% 2 1 0 01b6d1de4ba810c20703deabd4df2b68
+
+@ 0 2 0 08cda79599e272631c817b7d7ec42ef9
++       Kapsamdaki `Fdtable` tarafından yönetilen bir yol (örneğin `/dev/fd/3`), dosya sistemine,
++       kayda ya da arka uca başvurulmadan önce tablo üzerinden açılır.
+
+% 1 1 0 017c16ed0b0b7027053054ba9db62487
+
+% 0 1 0 0a4bdff3d3ea0f4219cb9498ec60b34b
+
+% 0 1 0 0387525ffb7246e30f9d95d203c60a72
+
+@ 0 1 0 0e9e5f2865ba0c941c8450f037e82f57
++   entry #open   dosyayı kipin bayraklarıyla, kipin istediği kayıt ve kilit altında açar
+
+@ 0 1 0 028295d36b169e51006208fd1be8b9ae
++ entry .OpenFlag   bir dosyanın içeriğini açmak için platformdan bağımsız seçenekler
+
+% 1 1 0 01710ec154ccb4be0d1487f2942d34b1
+
+@ 0 3 0 1552e4e97001c3d81e8b273ac74e1095
++       `Read` ve `Write`, `open` çağrısının `Mode` değerinden, `Append` ise bir `Eof(path)`
++       açılmasından gelir; geri kalanlar kipten sonra verilebilir: `path.open[File](Write,
++       OpenFlag.Create, OpenFlag.Truncate)`. Hepsi `FilesystemBackend` tarafından yorumlanır.
+
+% 2 1 0 1c1111712cbf52dc1b9217a5d4fe0c93
+
+% 0 1 0 07d3cdae26e4c8ea0d4bb18d3cafb7af
+
+@ 0 8 0 13f63e4f7110e2801a5931bded4b0149
++       column  Etki
++       row  `Create`  dosya yoksa onu kapsamdaki `Umask` altında oluşturur; bu bayrak olmadan eksik bir dosyayı açmak `Nonexistent` bildirir
++       row  `Exclusive`  `Create` ile birlikte, dosya varsa `AlreadyExists` ile başarısız olur (`O_EXCL`)
++       row  `Truncate`  açılışta dosyayı boşaltır
++       row  `Sync`, `Dsync`  eşzamanlı yazma: veri ve üst veri için ya da yalnızca veri için
++       row  `NoFollow`  sembolik bağlantı üzerinden açmayı reddeder
++       row  `Lock`, `LockShared`  açık kaldığı süre boyunca özel ya da paylaşımlı bir işletim sistemi tavsiye kilidi tutar
++       row  `Await`  `Busy` ile hemen başarısız olmak yerine kilit ve süreç içi kayıt elde edilebilene dek bekler
+
+% 1 1 0 18a8caaa5ba4e0f41b514fe33f4bd2ea
+
+@ 0 3 0 0abf1b708544b58a1c2a1a94423b21c5
++       `FileOpenable`, kip `Exclusive` ya da `Shared` yetkisi verdiğinde `Lock` veya `LockShared`
++       ekler; kilitleyemeyen arka uçlar (WASI) sessizce kilitsiz bırakmak yerine açılışı
++       `Unsupported` olarak reddeder.
+
+@ 0 1 0 101f12d4468bed3b075481e7683e8827
++       `Read` ve `Append` bir JVM `FileChannel` üzerinde birleştirilemez.
+
+% 1 1 0 0bbad929aa5291350621c8bb76b2945a
+
+@ 0 1 0 10b5247e249292761f9cfc1015ac1125
++ entry .Shared   paylaşımlı kilit kipi: `path.open[File](Read & Shared)`
+
+% 1 1 0 1687a2ee6c46934616f9875af43d39bd
+
+@ 0 7 0 1c36fe133fa72b2205c1cb27fa476cc9
++       aperture'ın `Read`, `Write` ve `Exclusive` kiplerinin yanında üçüncü bir `Mode`; dosya
++       sistemini ilgilendirdiği için burada tanımlanır. Bir dosyanın herhangi sayıda `Shared` açılışı
++       bir arada bulunabilir, paylaşımlı bir işletim sistemi tavsiye kilidi sayesinde süreçler arasında
++       da; ancak bir `Shared` açılış bir `Exclusive` açılışla iki yönde de çakışır: özel bir açılış
++       paylaşımlı sahipleri bekler (`OpenFlag.Await` ile) ya da `Busy` ile hemen başarısız olur. `Read`
++       bilerek bunu içermez: paylaşımlı bir kilit almak bile her sıradan okumayı özel kilit
++       sahipleriyle çekişmeye sokardı.
+
+% 2 1 0 183637bb156f49fb009b7d5728052a56
+
+% 3 1 0 0a2155f201d659971ec9d9f19928bfa0
+
+% 4 1 0 0afcee213f34230e1460fcd8addf4c3f
+
+% 5 1 0 16354a1e8a2eb035187ae1d3474c3577
+
+% 6 1 0 014e5a63c5fb39770f581b4ae83871c0
+
+% 7 1 0 0192ab4c59c0c0ab1dae94be0074bd0d
+
+% 9 1 0 06a6d72fe5da29911f2234cb7b59f784
+
+% 0 1 0 1529a953ca6eae98072df4a6846df980
+
+% 1 1 0 06560e6ffdde8bc4079734b6c6ad78c6
+
+% 2 1 0 1edbbf3dca40be38064896da0716a57b
+
+@ 0 1 0 00248271986c800d1e892856313953da
++   entry .Grant   bir `Shared` kipinin, bir tanıtıcının türü için verdiği yetki
+
+@ 0 1 0 1a39aaedeff3a5240d55ee1995ddd75e
++ entry .Creation   `path.create[Directory]`, `create[File]` ve `create[Fifo]` arkasındaki `Creatable` örnekleri
+
+% 1 1 0 173dfadb951c048710d4c580580227d5
+
+@ 0 7 0 0f6be9a35c3049cb174a8545df576076
++       `path.create[Directory]()` ve `path.create[File]()` boş bir girdi oluşturur; blok
++       biçimleri — `path.create[Directory](): dir ?=> …`, `path.create[File](): handle ?=>
++       …` — yeni girdinin içeriğini, dizin için taze düzlemli bir `Directory.Handle`, dosya için
++       bir yazma `Handle`'ı üzerinden oluşturur; kapsamdan kaçan bir istisnanın geride hiçbir şey
++       bırakmayacağı güvencesiyle. İkisi de kapsamdaki `Umask`'a ve verilen `CreateFlag`'lere başvurur:
++       `Parents` olmadan eksik bir üst dizin `Nonexistent`, `Replace` olmadan var olan bir
++       girdi `AlreadyExists` olur. Her biri `Io.Event.Create` olayını günlüğe kaydeder.
+
+% 2 1 0 133692678ed0e6df1a4f12906c027a9a
+
+% 3 1 0 09015c039e058fbb168dcc8da23e10d5
+
+% 4 1 0 025b8ae652f18b870de2f0d96296dba0
+
+% 5 1 0 1ad3aa882ec4b352098ddb1bb35f8d8e
+
+% 6 1 0 1c9f0af233c38e8703306c1c4d4bba52
+
+% 7 1 0 053167e31dc1f5c116f6a4e056479b66
+
+% 0 1 0 14052444c88833000f4e2eea4087423b
+
+% 0 1 0 1fbdf93b4a250a1406daabca75a3dbd7
+
+% 1 1 0 19845151e4a2cc640854ad322f22bf30
+
+% 0 1 0 0aea98f9edd41a630ed80c17fe6f1319
+
+% 0 1 0 1d3f9e874ebfc5bb0bd6e769ede3abdb
+
+% 1 1 0 16cf1d88cf8b279c136bb6db6a69674e
+
+@ 0 3 0 0a52b8ee30150a1d10cd9b4208fe0501
++       Örnekler `Platform.fileCreatable`, `directoryCreatable` ve `fifoCreatable` tarafından
++       oluşturulur, dolayısıyla içe aktarma gerekmez; nesneye doğrudan yalnızca
++       `.wipe` için erişilir.
+
+% 0 1 0 1801bbb8ab726c9d13e303ff7bf7468d
+
+% 1 1 0 0098d2dcec48932d0b22dd1011988376
+
+% 1 1 0 04fdef44567522ff1fadc54fc3a4d6ad
+
+% 2 1 0 117eb7bcd5cf6a0512578238ed0b41c8
+
+@ 0 6 0 1d281b82ec4216041045f60aef4ac4d6
++   entry .wipe   `Creation.wipe(path)`: bir girdiyi ve özyinelemeli olarak altındaki her şeyi siler
++       Başarısız bir oluşturma kapsamının ve `CreateFlag.Replace`'in yaptığı özyinelemeli silme;
++       kapsamlı diğer temizlik işlemleri de paylaşabilsin diye herkese açıktır. `DeleteRecursively`
++       ilkesi almaz — özyineleme zaten amacıdır — ve `Io.Error` hatasını bildirir. İlkeyle yönetilen
++       yol işlemi `wipe()`'tır.
++   entry .DirectoryCreatable   bir dizin oluşturur ya da içeriğini taze düzlemli bir tanıtıcı üzerinden bir kapsam içinde oluşturur
+
+% 1 1 0 12630d0c67d29a6f0a6f5cf3cb8849d2
+
+@ 0 8 0 1a76cf487a9221ff0c0f246f6da8f93f
++         `create[Directory]` için örnek. Yetkileri `Read & Write`, sonucu ise bir
++         `Directory.Handle { type Under = filesystem }`'dir. Yeni dizinin çağıranın seçtiği, görünür
++         bir adı vardır; bu yüzden bir `Scratch` kapsamının aksine, açık her dizin gibi
++         `AccessRegister`'a katılır ve çakışan bir açılış `Busy` bildirir. Bloktan kaçan
++         fırlatılabilir bir nesne, yayılmadan önce dizini siler.
++     entry #make   `Parents`, `Replace` ve `Umask`'a uyarak dizini oluşturur
++     entry #create   dizini oluşturur ve bloğu onun üzerindeki bir tanıtıcıyla çalıştırır; başarısızlıkta dizini siler
++   entry .FileCreatable   boş bir dosya oluşturur ya da içeriği, başarıda yerine taşınan geçici bir kardeş dosyaya yazar
+
+% 1 1 0 01ffda05a5244ce7125f8fbd82eaf4c5
+
+@ 0 10 0 178eea849952b85f08a26599fef4cd63
++         `create[File]` için örnek. Kapsamlı biçim içeriği geçici bir kardeş dosyaya (hedefin
++         adı, başında `.` ve sonunda `part` ekiyle) yazar ve blok tamamlandığında onu atomik olarak
++         hedefin üzerine taşır: oluşturma, atomik değiştirmenin bedava olduğu tek andır, çünkü
++         yolu henüz hiçbir şey tutamaz. Bloktan kaçan fırlatılabilir bir nesne kardeş dosyayı
++         siler, böylece hedef hiçbir zaman yarı yazılmış hâlde bulunmaz. `Replace` olmadan,
++         var olan bir hedef herhangi bir yazmadan önce
++         `AlreadyExists` olur.
++     entry #make   `Parents`, `Replace` ve `Umask`'a uyarak boş bir dosya oluşturur
++     entry #create   bloğun yazmalarını bir kardeş dosyada biriktirir ve başarıda onu hedefin üzerine taşır
++   entry .FifoCreatable   adlandırılmış bir boru oluşturur; kapsamlı biçim reddedilir
+
+% 1 1 0 0ccfca7bc56fd47017f09a3512f49ce4
+
+@ 0 5 0 115987bb9b24fcb41f3d39eb18906055
++         `create[Fifo]` için örnek. Yalnızca `#make` bir şey yapar: `#create`, `Unsupported` ile
++         `Io.Error` hatasını bildirir, çünkü bir FIFO'nun herhangi bir ucunu açmak bir eş ortaya çıkana dek
++         bloklar; bu yüzden kapsamlı bir tanıtıcı hiçbir zaman güvenle sağlanamaz.
++     entry #make   `Parents`, `Replace` ve `Umask`'a uyarak FIFO'yu oluşturur
++     entry #create   `Unsupported` ile `Io.Error` hatasını bildirir
+
+@ 0 1 0 123a1a2440aea5511261114f81669731
++ entry .Scratch   geçici çalışma dizinleri ve dosyaları için biçimler: taze oluşturulur, kapsam bitince kaldırılır
+
+% 1 1 0 07fe71959313d5e51bef54d141079872
+
+@ 0 6 0 14bcd28627440be512f9e60634ecf2e7
++       `parent.open[Scratch](Read & Write)`, `parent` altında taze, benzersiz adlı bir dizin
++       oluşturur, blok için onun üzerinde bir `Directory.Handle` sağlar ve blok nasıl biterse bitsin,
++       bittiğinde dizini — ve içinde oluşturulan her şeyi — siler. Dizinin ömrü kapsamın *ta
++       kendisidir*; taze düzlem mekanizması dizine giden hiçbir yolun kapsamdan sonra yaşamamasını
++       güvenceye alır, bu yüzden silme her zaman sağlamdır. Tanıtıcının `stem` değeri dizinin
++       gerçek yoludur; bunun söylenmesi gereken nadir araçlar için.
+
+@ 0 6 0 0380c6b480ffabfd043f9b854134c009
++       `parent.open[Scratch.File](Read & Write)` dosya biçimidir: `parent` altında taze, benzersiz
++       adlı bir dosya; tanıtıcısı kendi `path` değerini de bilen bir `Handle`'dır
++       (`Scratch.Located`), dosyanın nerede olduğunun söylenmesi gereken bir araç için — atılacak
++       bir indeks, bir fikstür. İkisi de bir arka uç ve bir `Tactic[Io.Error]` gerektirir; dosya biçimi
++       ayrıca kapsamdaki `Umask`'ı ve olası `OpenFlag`'leri alır. Üst öğe bir dizin olmalıdır
++       (aksi hâlde `IsNotDirectory`).
+
+% 2 1 0 0f391cdd38db358601d31491741d1dad
+
+% 3 1 0 14d3c95d2e55f98d0f0cc4c6da7acac7
+
+% 4 1 0 0ab3beaa2582b3c6050a7e9d108495bf
+
+% 5 1 0 0718cad37018097d07b51ba6ce6cd8a0
+
+% 6 1 0 051c69bc084e031714b666023e590258
+
+% 7 1 0 16941d35f3d6e6701925eaec8f85f826
+
+% 0 1 0 0cbcef15874d7ac1103b3bdb1de26794
+
+% 0 1 0 17ff28022ca9782f16f7102f2c9cb5d3
+
+% 0 1 0 0181b2909c67b4680951f732d6bdbe64
+
+% 0 1 0 008288aea101b5e805af53c4992df28a
+
+% 0 1 0 19b39529e32c3bba11f4f4fd6773c5b1
+
+% 0 1 0 1cf58ea4d1d5060102c7b51c42312f44
+
+% 0 1 0 09adef45986c308c1af4080027c10ab6
+
+% 1 1 0 110691fd24ac007f1028e4f6bf965cab
+
+@ 0 2 0 0488faf225c76f350997958fb80b9a81
++       Geçici bir dizin `AccessRegister` hakemliğine ihtiyaç duymaz: başka hiçbir kapsam onun taze
++       adını gösteremez.
+
+% 1 1 0 07db5d5c83758c6c0b99ad0689575622
+
+% 1 1 0 1f2fb196bd2a11ce0db0d5cbd1c765e4
+
+@ 0 1 0 013e862af9fe666b19871fcb44fb884a
++   entry .ScratchOpenable   `path.open[Scratch](mode)` arkasındaki `Openable` örneği
+
+% 1 1 0 000870c042611afd17415c401854c7f2
+
+@ 0 9 0 0ecad14c99bafa940c1fcb7184622ef1
++         Herhangi bir platform yolu için `.openable` tarafından örneklenen adlandırılmış bir sınıf.
++         Sonucu, yeni dizin üzerinde bir `Directory.Handle { type Under = filesystem }`'dir; dizin
++         sürecin kendi maskesiyle oluşturulur.
++     entry #open   yolun altında benzersiz adlı bir dizin oluşturur, bloğu çalıştırır ve dizini siler
++   entry .openable   herhangi bir platform yolu için `path.open[Scratch](mode)`; bir arka uç ve bir `Tactic[Io.Error]` gerektirir
++   entry .File   geçici dosya biçimi: `parent.open[Scratch.File](mode, flags*)`
++       Tanıtıcı bir `Handle & Scratch.Located[filesystem]`'dir, dolayısıyla `file.path` blok
++       süresince dosyanın gerçek yoludur; blok bitince dosya silinir.
++   entry .Located   üzerinde olduğu dosyanın yolunu bilen bir tanıtıcı
+
+% 1 1 0 18e11714933ddde21db4d5a946fc3499
+
+@ 0 4 0 1c31b12d745c659d07239a4574523e41
++         Geçici bir dosyanın tanıtıcısına karıştırılır, böylece `file.path` olağan `Handle` uç
++         noktalarının yanında kullanılabilir.
++     entry #path   geçici dosyanın gerçek yolu
++   entry .ScratchFileOpenable   `path.open[Scratch.File](mode, flags*)` arkasındaki `Openable` örneği
+
+% 1 1 0 02d2a33094686e7e0c6e04949f7d501f
+
+@ 0 5 0 03f8267876012f4f07b76dbc5d15d089
++         `.fileOpenable` tarafından örneklenen adlandırılmış bir sınıf. Dosyayı kapsamdaki `Umask`
++         altında `OpenFlag.Create` ve kipin bayraklarıyla oluşturur ve blok bittiğinde
++         siler.
++     entry #open   yolun altında benzersiz adlı bir dosya oluşturur, bloğu onun tanıtıcısıyla çalıştırır ve dosyayı siler
++   entry .fileOpenable   herhangi bir platform yolu için `path.open[Scratch.File](…)`; bir arka uç, bir taktik ve bir `Umask` gerektirir
+
+@ 0 1 0 0a0d05b5743b3a3c014300c66746dd90
++ entry .Slice   bir dosyanın bir bayt aralığı; pencereli bir görünüm olarak açılır ve isteğe bağlı olarak aralık kilitlenir
+
+% 1 1 0 135f5c3a47c0d793109758a32eac84a8
+
+@ 0 10 0 03def996e47155ba07233283ed14dac2
++       `Slice(path, offset, extent)`, `open` için bir öznedir: `Slice(path, 0L,
++       1024L).open[File](Read & Write & Exclusive): window ?=> …` dosyayı açar ve bloğa
++       `[offset, offset + extent)` ile sınırlı bir `Slice.Window` verir. Pencerenin `size` değeri
++       pencereye aittir; okumalar pencerenin başına görelidir ve ona kırpılır; yazmalar ise
++       `pwrite` gibi sığdığı kadarını saklayıp sayıyı döndürür, böylece bir yazma aralığının
++       dışına taşamaz. Bir `Exclusive` ya da `Shared` kip tam olarak o aralık üzerinde bir işletim
++       sistemi tavsiye kilidi alır ve aralığı `AccessRegister`'a kaydeder; orada aralık yalnızca
++       örtüşen aralıklarla çakışır — dosyanın tamamını açmak her aralıkla örtüşür. Kilitleyen bir
++       kip olmadan açılan bir dilim yalnızca pencereli bir görünümdür; bunu kilitsiz arka uçlar
++       (WASI) bile destekler.
+
+% 2 1 0 19d7ba48d6d5a9a605e48f252f884cbf
+
+% 3 1 0 0f1ad45c5dc5d5a81fc97945701a0f99
+
+% 4 1 0 1dda45b65647d802187697983d32ea5d
+
+% 5 1 0 1d43fc97492cc6c90050d796bbd860af
+
+% 6 1 0 0bc508f5dba03f3508d62da27086e208
+
+% 7 1 0 11c98456bdf0beec0db61c19b5b98d95
+
+% 0 1 0 1a573db94cbe239d10ea6d8f4189858c
+
+% 0 1 0 0e4f6101bdd82ee01323c41bdb08e121
+
+% 0 1 0 0a4b82314722f12a0cd2bc2fb59f96b6
+
+% 0 1 0 138d38a845fb063e1bfbbcb167289cd1
+
+% 1 1 0 0dcbd440ff23396d1542b929f6645eaf
+
+@ 0 1 0 1ee9d30350c95c8a17a717b881d9cfcd
++       `read` ve `write` genişletmeleri, `Ram`'inkiler gibi, kipin yetkileriyle denetlenir.
+
+% 1 1 0 1941ded0111a902a0f04625b5fd7e027
+
+% 1 1 0 048896f7ada500fd01deccace37feb9a
+
+% 1 1 0 1adcdf43eabfb41705b20e7b8b35980a
+
+@ 0 1 0 1ec9114a53f177b11dfc4e3b40293ecc
++   entry .Window   açık bir dilimin tanıtıcısı: aralığına pencerelenmiş konumsal bir görünüm
+
+% 1 1 0 085ab5a5d7ce5fbb0f1a4879c87d5c53
+
+@ 0 12 0 03e3853ecf2bce780c3d7044cd46c103
++         `#size` pencerenin dosyaya kırpılmış uzunluğudur; `#readFrom` ve `#writeTo`, yetkiyle
++         denetlenen `.read` ve `.write` genişletmelerinin çağırdığı, zaten pencerelenmiş işlevsel
++         metotlardır.
++     entry #size   pencerede kullanılabilen bayt sayısı, `min(extent, fileSize - offset)`
++     entry #readFrom   pencere içindeki bir konumdan en çok `length` bayt okur, pencereye kırparak
++     entry #writeTo   `data`'nın sığdığı kadarını pencere içindeki bir konumda saklar; kaç bayt yazıldığını döndürür
++   entry .read   `window.read(offset, length)`: `Read` yetkisi veren bir pencerede konumsal okuma
++   entry .write   `window.write(offset, data)`: `Write` yetkisi veren bir pencerede, saklanan sayıyı döndüren konumsal yazma
++       Pencerenin uzunluğuna kırpılır; böylece sınıra yakın yazan bir çağıran veriyi sessizce
++       kaybetmek yerine kırpılmayı görür; sonda ya da sonun ötesinde yapılan bir yazma hiçbir
++       şey saklamaz ve `0` döndürür.
++   entry .SliceOpenable   `slice.open[File](mode, flags*)` arkasındaki `Openable` örneği
+
+% 1 1 0 0e681909ead9a23a0478a5730fa3816f
+
+@ 0 9 0 1938f811d237f3201ce8daf9b5f751d7
++         `.openable` tarafından örneklenen adlandırılmış bir sınıf. Kipi `OpenFlag`'lere çevirir,
++         aralığı kayıtta edinir (ya da `OpenFlag.Await` ile bekler), arka uçtan pencereli
++         görünümü ister ve yetkileri bloğa verdiği pencereye karıştırır. Bir çakışma `Busy` ile
++         `Io.Error` hatasını bildirir.
++     entry #open   dilimi kipin istediği kayıt ve kilit altında açar ve bloğu çalıştırır
++   entry .openable   herhangi bir düzlemdeki bir dilim için `slice.open[File](…)`; bir arka uç ve bir `Tactic[Io.Error]` gerektirir
++   entry #path   dilimin ait olduğu dosya
++   entry #offset   pencerenin başladığı yer, dosyanın başından bayt cinsinden
++   entry #extent   pencerenin bayt cinsinden uzunluğu
+
+@ 0 1 0 1d858edef0bbd11208c7af1dd201348e
++ entry .Subtree   her `Directory.Handle`'ın taze düzleminin ortak üst sınırı ve onun yolları üzerindeki işlemler
+
+% 1 1 0 1f5230697ead15631053bb6b8aa03feb
+
+@ 0 9 0 05f248a9c1d6d3ad1b27de78ba15210c
++       Açılan her dizinin tanıtıcısının, `Subtree`'nin taze bir alt türü olan bir `Plane`'i vardır.
++       `plane <: Subtree` üzerinde genel olarak tanımlanan Serpentine given'ları, herhangi bir tanıtıcının
++       düzlemindeki yollar için adlandırma kurallarını sağlar; böylece `dir / "name"` adlarını kod
++       derlenirken doğrular: `.` ve `..` kabul edilemez, bu da açılmış bir dizinden kaçışı denetlenen
++       değil, ifade edilemez bir şey yapar. Bir alt ağaç düzleminin bilerek hiçbir `Filesystem`
++       örneği yoktur; böylece galilei'nin mutlak yol işlemleri (`read`, `write`, `delete`, `children`)
++       bir alt ağaç yoluna uygulanamaz; uygulansaydı yolu tanıtıcıya göre değil çalışma dizinine
++       göre çözerdi. Buradaki alt ağaç işlemleri bunların yerine geçer; her biri tanıtıcıyı
++       düzleme göre seçer ve ihtiyaç duyduğu yetkiyle denetlenir.
+
+% 2 1 0 1e6b12ce114f929317c05b36698f356a
+
+% 3 1 0 1fee9cd520cde32c15db4ded198487b2
+
+% 4 1 0 0353aefff078582d136f7fd1e98f04e2
+
+% 5 1 0 1c1e1e0b4d8bd74a1127592252487bb7
+
+% 6 1 0 11c9b565ee22cda61e33c93a43f21eec
+
+% 7 1 0 12646f4672dbe741112d4880de5bf9fe
+
+% 9 1 0 093c86c6366f82ce18948868693a8d63
+
+% 11 1 0 034a16906c537b1402f987b9b78d4b40
+
+% 0 1 0 0e8722b0a2484f64173781752c9330c3
+
+% 0 1 0 0e374f4c0e6813f41851f5dd2a8bb63f
+
+% 0 1 0 1db8679ae45fb6b01ff9c4fe4b02105b
+
+% 0 1 0 1cfe31829800411618a9f861a0c55401
+
+% 0 1 0 05e1f362f185a90c0c02f7852512d007
+
+% 0 1 0 0cfe29bcc0a0c2a01511fe6a65897cd8
+
+% 1 1 0 0ce807e3142c5175128e04f73e87bf41
+
+@ 0 5 0 13038d6ff736afa303698f9372f1de43
++       Adlar mutlak yol işlemlerininkinden farklıdır (`read` yerine `contents`, `existent` yerine
++       `extant`, `delete` yerine `remove`), çünkü sözcüksel olarak içe aktarılmış aynı adlı bir
++       genişletme önce denenir ve geriye düşmeden başarısız olur. `…Resolved` yardımcıları yalnızca
++       işlemler transparent inline olduğu için herkese açıktır; işlemleri
++       çağırın.
+
+% 1 1 0 1f0754fa9ec60fbd16c60fff9aeccbcd
+
+@ 0 21 0 00ab98b987bb85af016520ffc2a769d1
++   entry .Rules   bir tanıtıcının düzlemindeki bir adın ne olabileceği: `/` içermez; `.`, `..` ya da boş olamaz
++   entry .nominative   her alt ağaç düzleminin yollarını `.Rules`'a bağlayan given
++   entry .contents   `path.contents[T]`: açık dizinin altındaki bir dosyayı `T` olarak okur
++       Herhangi bir `Data is Readable to T` üzerinden; tanıtıcının `Read` yetkisi vermesini gerektirir ve
++       `Io.Error` hatasını bildirir.
++   entry .overwrite   `path.overwrite(content)`: açık dizinin altındaki bir dosyayı yazar, varsa yerine koyar
++       `Streamable by Data` olan her şeyi alır; tanıtıcının `Write` yetkisi vermesini gerektirir ve
++       `Io.Error` hatasını bildirir.
++   entry .extant   `path.extant()`: açık dizinin altında bir girdinin var olup olmadığı
++       Tanıtıcının `Read` yetkisi vermesini gerektirir; hiç başarısız olmaz.
++   entry .entries   `path.entries`: açık dizinin altındaki bir dizinin çocukları, tanıtıcının düzleminde
++       `dir.base.entries` açılan dizinin kendisini listeler. `Read` gerektirir ve
++       `Io.Error` hatasını bildirir.
++   entry .remove   `path.remove()`: açık dizinin altındaki bir girdiyi, bir dosya ya da boş bir dizinse siler
++       `Write` gerektirir ve `Io.Error` hatasını bildirir: boş olmayan bir dizin `DirectoryNotEmpty` olur,
++       çünkü burada `deleteOnlyEmpty` ilkesi sabittir.
++   entry .readResolved   `.contents` arkasındaki gerçek yol okuması
++   entry .writeResolved   `.overwrite` arkasındaki gerçek yol yazması
++   entry .existsResolved   `.extant` arkasındaki gerçek yol varlık denetimi
++   entry .entriesResolved   `.entries` arkasındaki gerçek yol listelemesi
++   entry .removeResolved   `.remove` arkasındaki gerçek yol silmesi
+
+@ 0 1 0 1e89d4bbc3d90ff41177597762dcfe82
++ entry .AccessRegister   açık kapsamların süreç genelindeki kaydı; çakışan `Exclusive` açılışları reddeder
+
+% 1 1 0 13d7a435b075ab801cd14b9c6c2b290d
+
+@ 0 9 0 17f8d63c8ae7ccd1004b30d24ca475e3
++       Her `open[Directory]` ve `create[Directory]` kapsamı ile her kilitleyen `open[File]` ya da
++       `Slice` açılışı, süresi boyunca gerçek (sembolik bağlantıları çözülmüş) yolunu ve kip atomlarını
++       buraya kaydeder. Çakışmalar alt ağaç örtüşmesi üzerinden — bir dizin ve altındaki her şey
++       örtüşür; iki kardeş örtüşmez — dilimler için de bayt aralıkları üzerinden algılanır: örtüşen
++       herhangi sayıda `Read`, `Write` ve `Shared` açılışı bir arada bulunabilir, ancak bir `Exclusive`
++       açılış örtüşen bir alt ağacın ya da aralığın başka her açılışıyla iki yönde de çakışır.
++       Hiçbir tür sistemi, bağımsız olarak açılmış iki tanıtıcının örtüşen ağaçları gösterdiğini
++       göremez; bu yüzden bu, çalışma zamanında `open` çağrısında denetlenir; orada çakışma
++       `Busy` ile bir `Io.Error` olur — ya da `OpenFlag.Await` ile bir bekleme.
+
+@ 0 4 0 15eabe748e604d2e0f125f9351db75ab
++       Kayıt yalnızca tek bir süreç içindeki kapsamlar arasında hakemlik yapar; `Exclusive` ve
++       `Shared` dosya açılışları için alınan işletim sistemi tavsiye kilitleri diğer süreçleri kapsar.
++       `soundness` şemsiye modülüne dışa aktarılmaz: `open` biçimleri onu kullanır ve bir programın onu
++       doğrudan çağırması için bir neden yoktur.
+
+% 1 1 0 0808c0f194dbabd9169cafdf7b82db9b
+
+% 1 1 0 0ca8c9efaf7f64da1385d232aedf90e8
+
+@ 0 4 0 1554e04cca0b40c614429b02f0cf1917
++   entry .acquire   bir gerçek yolu ve kip atomlarını (ve bir bayt aralığını) kaydeder ya da çakışmada `false` döndürür
++   entry .acquireAwait   `.acquire` gibi kaydeder; çakışan hiçbir kayıt kalmayana dek bekleyerek
++       Bekleyenler `.release` tarafından uyandırılır; adalet, monitörün adaletidir.
++   entry .release   `.acquire` ile yapılmış bir kaydı kaldırır ve bekleyenleri uyandırır
+
+@ 0 1 0 1a343a339f8dd63414ffb54e95e5ce48
++ entry .Umask   POSIX `umask(2)` tanımındaki gibi bir dosya oluşturma maskesi; kapsamdayken oluşturulan her girdiye uygulanır
+
+% 1 1 0 146bd12e452fb4e014c4e7bc4b453d35
+
+@ 0 10 0 15291b4520a1bdd90a0b320f89131d89
++       Maske geçerliyken oluşturulan her dosya ve dizinden esirgenen izin bitleri:
++       `Umask(0x3f)` (sekizlik `077`) yalnızca sahibinin okuyup yazabildiği girdiler üretir. Sıradan
++       bir süreç için işletim sistemi sürecin kendi maskesini kendiliğinden uygular ve varsayılan given
++       olan `Umask.process` tam olarak bunu ister. Her biri kendi maskesine sahip birkaç çağrıya hizmet
++       eden bir daemon sürecinkine güvenemez; bu yüzden maske galilei'ye bağlamsal bir değer olarak
++       ulaşır: kapsamdaki bir `Umask`, her `create[…]`'e, `Create` ile her `open[File]`'a, her
++       `Scratch.File`'a ve her `CreateFlag.Parents` dizinine uygulanır; oluşturma anında istenir,
++       böylece girdi hiçbir zaman istenenden daha serbest izinlerle var olmaz. Bir `Umask.Provider`
++       (bir daemon'un hizmet tanıtıcısı), çağrının maskesini hiçbir tanım yapmadan
++       celbedilebilir kılar.
+
+% 2 1 0 1b8274b17c566e771163466a3ae7498b
+
+% 3 1 0 16b7699042c79fd70c4d951f4b6a24c9
+
+% 4 1 0 079eda7c723893e90f59ee6c95d6a300
+
+% 5 1 0 02605914a7b9a4d4058018a6355afe2a
+
+% 6 1 0 1ccd28cdec8232c00e1300fa48fd8360
+
+% 7 1 0 01b4181198dd4fa603e437dae133719d
+
+% 0 1 0 1274e6020264fd350e553d3726db9596
+
+% 2 1 0 0fac70b5cae8c6280b47ce7e50803e4f
+
+% 0 1 0 0b3fddc1e4689ae21a1d925b8cb35111
+
+% 0 1 0 0b12c6608451c325112e7228ff34e215
+
+% 0 1 0 0c23e24b416564eb0f010da7b4f5c29e
+
+% 0 1 0 17026f7769a131121e48f7abde8d05c5
+
+% 1 1 0 0b36797b71af824012652d94e4405554
+
+@ 0 3 0 052e93234e50fc88177faacbc45e3a87
++       `Umask` opak bir `Int`'tir; `umask`'ın yazdırdığı sekizlik biçimde (`022`, `077`) gösterilir,
++       kodlanır ve çözülür; `Umask.process` boş metin olarak görüntülenir. POSIX izin bitleri
++       olmayan bir dosya sisteminde (Windows) istek yok sayılır.
+
+% 1 1 0 10f8e51a698db89415538c1c4d6857d9
+
+@ 0 1 0 1433332cf013a9ec0c2597e7be225296
++   entry .Provider   bir çağrının maskesini bilen ve onu bir `Umask` olarak celbedilebilir kılan bir şey
+
+% 1 1 0 1c17dc4a2e658eda07eaa112de17d967
+
+@ 0 22 0 061b7cf675137cda0f0980caa1570934
++         Bir daemon'un hizmet tanıtıcısı bunu gerçekler; `.provided`, kapsamdaki herhangi bir `Provider`'ı
++         `Umask` given'ına dönüştürür; sağlayıcının maskesi yoksa `.process`'e geri düşer.
++     entry #umask   çağrının maskesi ya da sürecinkinin kullanılması için `Unset`
++   entry .process   sürecin kendi maskesi, ne olursa olsun; işletim sistemi tarafından uygulanır
++       Hiçbiri tanımlanmadığında varsayılan `Umask`. `mode(bits)` değeri `Unset`'tir, böylece bir arka
++       uç hiçbir izin biti istemez ve işletim sistemi süreç maskesini her zamanki gibi uygular.
++   entry .fileBits   `0o666`: herhangi bir maske uygulanmadan önce bir dosyanın ya da FIFO'nun oluşturulduğu geleneksel bitler
++   entry .directoryBits   `0o777`: herhangi bir maske uygulanmadan önce bir dizinin oluşturulduğu geleneksel bitler
++   entry .apply   `Umask(bits)`: o bitleri esirgeyen maske (düşük dokuz bite maskelenir)
++       Scala'da sekizlik değişmezler yoktur, bu yüzden `Umask(0x3f)` `077`, `Umask(0x12)` ise `022`'dir;
++       `.parse` sekizlik biçimi okur.
++   entry .parse   `Umask.parse(text)`: `umask`'ın yazdırdığı sekizlik biçimden bir maske ya da ayrıştırılamıyorsa `Unset`
++   entry .provided   kapsamdaki herhangi bir `Umask.Provider`'ın `Umask`'ı ya da onun maskesi yoksa `.process`
++       Miras alınan varsayılandan önceliklidir; böylece bir sağlayıcı kazanır, sağlayıcı yoksa da hiçbir şey değişmez.
++   entry .showable   bir maskeyi sekizlik olarak görüntüler: `022`
++   entry .encodable   bir maskeyi sekizlik metni olarak kodlar
++   entry .decodable   bir maskeyi sekizlik metinden çözer; başarısızlıkta `.process`'e geri düşer
++   entry .octal   `umask.octal`: üç basamaklı sekizlik gösterim ya da `.process` için boş metin
++   entry .bits   `umask.bits`: esirgenen bitler, bir `Int` olarak
++   entry .mode   `umask.mode(bits)`: bir oluşturmanın istemesi gereken izin bitleri ya da süreç maskesi için `Unset`
++       `bits & ~umask`: maske uygulanmış `Umask.fileBits` ya da `Umask.directoryBits`; bunu
++       bir arka uç oluşturma anında ayarlar.
+
+@ 0 1 0 11641cbd7dd481ca000be78e6b5d0ecc
++ entry .Fdtable   bir sürecin, yolların adlandırdığı biçimiyle dosya tanımlayıcı tablosu; dosya sisteminden önce başvurulur
+
+% 1 1 0 17ffb05d5407a80111e73426886f1b91
+
+@ 0 8 0 1508e2e6c3611241070d74ffbd6f505e
++       `/dev/fd/63`, `/dev/stdin`, `/proc/self/fd/3` tek bir sürecin tanımlayıcı tablosunun
++       yuvalarıdır ve bunları başka herhangi bir süreçten açmak o sürecin aynı numaralı yuvasına
++       ulaşır ya da hiçbir şeye. Bir daemon tarafından bir istemci adına çalıştırılan bir uygulama bu tür
++       yolları argüman olarak alır ve *istemcinin* tanımlayıcılarını açmalıdır; bunlara yalnızca
++       başlatıcı ulaşabilir. Bir `Fdtable`, istemcinin tablosunun galilei'nin gördüğü biçimidir:
++       her `open`, `read`, `write` ve `existent()` öncesinde başvurulur; yönettiği yollar için doğru
++       şeyi açan bir `Descriptor` ile yanıt verir ve diğer her yolu geri çevirir; o yol da
++       her zamanki gibi dosya sistemine gider.
+
+@ 0 5 0 0f2c2051f88322ae145156f551546880
++       galilei'ye `Umask` gibi bağlamsal bir değer olarak ulaşır: bir `Fdtable.Provider` (bir
++       daemon'un hizmet tanıtıcısı) çağrının tablosunu celbedilebilir kılar; kapsamda hiçbiri
++       yoksa boş `.none` geçerlidir. Başvuru noktaları `Every[Fdtable]` alır, böylece tablolar
++       katmanlanabilir ve bir yol için ilk yanıt veren kazanır. Kendi tablosunu yazan bir program
++       — örneğin bir test dublörü — kodlanmış yoldan bir `Optional[Descriptor]`'a giden bir fonksiyon verir:
+
+% 2 1 0 0ae8720e7f1fb24e19f372956b0a4f5c
+
+% 3 1 0 03540b53427de3db17d89004d587d8da
+
+% 4 1 0 1bb185c242e8a8f21553b5938ee5716f
+
+% 5 1 0 12f2908c6bcd18201b85d5f0efed3931
+
+% 6 1 0 1d930968e1c14e25012021d721141059
+
+% 7 1 0 1f035cfec7a8f5e306c3bd8fab92ba2b
+
+% 0 1 0 14788f875f401f641db67234e26a634b
+
+% 0 1 0 1fe483f8e06675a810eeb0466faec146
+
+% 0 1 0 02c7db68ea2a70e511eeb70c12d9b532
+
+% 0 1 0 02c65ca9e39475ec1c0c8d14b9a245ac
+
+% 0 1 0 194e398d0b62ca491c77ab44af3ff928
+
+% 0 1 0 04f46b82ab1d56621ba8734fcd70b3b1
+
+% 0 1 0 16ffb210366aa2b212db33efe3adbf5d
+
+% 1 1 0 1aab07ed9cacd3880e98453d997b7a6a
+
+% 1 1 0 03bf378d0e4e8d650e929e3b4511f984
+
+% 1 1 0 16bd82ae12592e781ebb6636667848c7
+
+@ 0 3 0 18067638819a5d6b1d898057345c3b3d
++   entry .Provider   bir çağrının tanımlayıcı tablosunu bilen ve onu bir `Fdtable` olarak celbedilebilir kılan bir şey
++     entry #fdtable   çağrının tablosu ya da tablo yoksa `Unset`
++   entry .Descriptor   yönetilen bir yolun adlandırdığı şey: bir kapsam içinde, istenen bayraklar için açılabilen bir şey
+
+% 1 1 0 0c7bd1ffbaf797bd0babc75aba6e8307
+
+@ 0 8 0 0e565ec48cff931d190430d405201f79
++         `open(flags)(lambda)` tanımlayıcıyı `OpenFlag`'lerinin istediği işlemler için açar —
++         bunlar tanımlayıcının kabul ettikleri olmalıdır — ve lambda'yı bir `Handle` ile çalıştırır;
++         tanıtıcı lambda döndüğünde kapatılır. Böyle açılamayan bir tanımlayıcı (istemcinin tutmadığı
++         bir tanımlayıcı ya da yalnızca okumaya izin verirken yazma için açılan bir tanımlayıcı) bir
++         `Fdtable.Refusal` fırlatır; başvuru noktası bunu açmakta olduğu yolun `Io.Error`'ı olarak
++         bildirir.
++     entry #open   tanımlayıcıyı bayraklar için açar ve lambda'yı onun `Handle`'ı ile çalıştırır
++   entry .Refusal   istendiği gibi açılamayan bir `Descriptor` tarafından fırlatılır; yolun `Io.Error`'ı olur
+
+% 1 1 0 0731d3774ecf850205b811ec9b4ac429
+
+@ 0 10 0 0504b246db2393e80c5f118ae125d25c
++         Yalnızca `Io.Error.Reason`'ı (`Nonexistent`, `PermissionDenied`,
++         …) taşıyan bir istisna: bir tablonun adlandıracağı kendi yolu yoktur, bu yüzden ona başvuran
++         nokta yolu ve işlemi sağlar.
++     entry #reason   tanımlayıcının neden reddettiği
++   entry .none   hiçbir yol için yanıt vermeyen boş tablo
++   entry .provided   kapsamdaki herhangi bir `Fdtable.Provider`'ın `Fdtable`'ı ya da onun tablosu yoksa `.none`
++       Miras alınan varsayılandan önceliklidir; böylece bir sağlayıcı kazanır, sağlayıcı yoksa da hiçbir şey değişmez.
++   entry .resolve   `Fdtable.resolve(tables, path)`: kapsamdaki tüm tablolar arasında, yanıt veren varsa ilk tanımlayıcı
++   entry #descriptor   bir yolun bu tabloda adlandırdığı `Descriptor` ya da yönetmediği bir yol için `Unset`
++       Yol, platformun adlandıracağı biçimde, kodlanmış hâldedir.
+
+@ 0 1 0 18168a39ad65c7030620cbd08605d76c
++ entry .Cas   içerik adresli bir depo: tek bir kök altında, baytlarının her özeti için bir blob
+
+% 1 1 0 1ff61ede9e79ed48168a7cdf8f402333
+
+@ 0 7 0 0f356ef8ffb2eafc1739e5ff748c50d0
++       Her biri kendi baytlarının özetiyle adlandırılmış blob'lardan oluşan bir dizin, bir blob'un bir
++       kez yazıldığı, yazılırken doğrulandığı ve özetini bilen herkes tarafından bulunabildiği
++       bir depodur. `Cas` bu depodur; karma algoritması türünde ve kabul ettiği her özetin türünde
++       yer alır — bir `Cas in Sha2[256]`'dan BLAKE3 özeti istenemez — depolama ise kökünün
++       türünde: `Cas in Sha2[256] on (Path on Linux)`. Bir depo, `Cas.Storage` örneği olan herhangi
++       bir kök için `Cas[Sha2[256]](root, suffix)` ile oluşturulur; arka ucu olan herhangi bir
++       platformdaki bir dizin böyle bir köktür.
+
+% 2 1 0 0ef6c28d0c287ba10d00c2dcbbf020ca
+
+% 3 1 0 17308611b4499fc501933686a9ee02cc
+
+% 4 1 0 02bb702e466d970b093bafacc9b204c3
+
+% 5 1 0 01fe524dbf0890471d69938e6299702a
+
+% 6 1 0 0807c28fe59523eb10d83e0ca2636099
+
+% 1 1 0 07b1e46236bb5a5e1e17875d51793924
+
+% 2 1 0 1a977957cbd7a27e0346859a83f62fec
+
+% 0 1 0 1f1e94abd07591921b205eb03ed46627
+
+% 0 1 0 0376688093ec482a06eef258ddb4ce23
+
+% 0 1 0 050a7c33d6c4310f0318319357849cb4
+
+% 0 1 0 0d3e3cacfdc0ef9210ae992d4cee8e1b
+
+% 0 1 0 1913a47a6504238819b1b622e8f9c121
+
+% 0 1 0 055ef86113580df807b609ef87a568fd
+
+% 0 1 0 198724dcc92700df10ee7d0e8c54de20
+
+% 1 1 0 1bc5c72a2eade0060a6579c9be2fc7aa
+
+@ 0 7 0 0ae52ce52582468c0f1b28da13ab8715
++       `store() = data` veriyi kendi özeti altında saklar ve bu özeti döndürür; blob zaten oradaysa
++       hiçbir şey yapmaz; `store(digest) = data` da aynısını, verinin gerçekten o özete sahip
++       olduğunu denetledikten sonra yapar ve değilse `Cas.Error` bildirir. Bir blob benzersiz adlı
++       bir kardeş dosyaya yazılır ve atomik olarak yerine taşınır, böylece bir okuyucu hiçbir zaman
++       yarım bir blob görmez. Bir koleksiyon olarak depo, özetlerinden oluşur: `size`, `has`, `at` ve
++       dolaşma, okunamayan bir depoyu boş sayan saf görünümler aracılığıyla onun üzerinde çalışır;
++       `Io.Error`'ın bildirildiği yer metotlardır.
+
+% 0 1 0 0ea4e38e126607e01eb7d8d57f6d1932
+
+@ 0 1 0 0e4e26e74980dbb511ab4d068a090979
++   entry .Storage   blob'ların belirli türde bir kökte nasıl tutulduğu: sınanır, okunur, atomik olarak değiştirilir, listelenir, silinir
+
+% 1 1 0 1a6bd70291918f9c0e062afb5904d1ec
+
+@ 0 14 0 126303c2c916e20d14548cef59c81d7b
++         Bir `Cas`'ın üzerinden sakladığı tür sınıfı. `Cas.Storage.path`, herhangi bir platformdaki bir
++         dizin için örnektir; başka bir depolama (bir veritabanı, bir nesne deposu) başka bir örnek
++         sağlar ve aynı arayüze sahip bir depo elde eder. `replace`, bir okuyucunun bakış açısından
++         atomik olmalıdır.
++     entry .path   bir `Path on <platform>` dizini için `Storage`; bir arka uç gerektirir
++         Blob adları onaltılık rakamlar artı sonektir, dolayısıyla her düzlemde geçerlidir.
++         Bir blob, başında `.`, bir UUID ve sonunda `part` eki bulunan adlı bir kardeş dosyaya
++         yazılır, sonra atomik olarak yerine taşınır; bir başarısızlık geride hiçbir şey bırakmaz.
++     entry #has   kökün altında o adda bir blob'un var olup olmadığı
++     entry #read   blob'un baytları; `Io.Error` hatasını bildirir
++     entry #replace   blob'u atomik olarak yazar; `Io.Error` hatasını bildirir
++     entry #names   kökün altındaki her ad; `Io.Error` hatasını bildirir
++     entry #delete   varsa blob'u siler; `Io.Error` hatasını bildirir
++   entry .Error   verinin özeti verilen özet olmadığında `store(digest) = data` tarafından bildirilir
+
+% 1 1 0 00156812b6684ab81f80bd4d195ef37c
+
+@ 0 29 0 066f52a909925a781461e7776c8c0305
++         İleti _the data's digest, `actual`, is not `expected`_ şeklindedir; ikisi de küçük harfli
++         onaltılık biçimdedir. Bildirildiğinde hiçbir şey yazılmaz.
++     entry #expected   çağıranın iddia ettiği özet, onaltılık olarak
++     entry #actual   verinin gerçekte sahip olduğu özet, onaltılık olarak
++   entry .apply   `Cas[Algorithm](root, suffix)`: blob'ları `<digest><suffix>` olarak adlandırılan, `root`'taki depo
++       Algoritmanın `Hash`'i ve zayıflık izni burada, bir kez denetlenir; böylece zayıf bir algoritma
++       üzerindeki bir depo, o algoritmanın her başka kullanımı gibi aynı `Permit`'i gerektirir. Kök,
++       `Cas.Storage`'ı olan herhangi bir değer olabilir; sonek varsayılan olarak boştur.
++   entry .countable   bir deponun `size` değeri tuttuğu özetlerin sayısıdır
++   entry .traversable   bir depo, özetleri olarak dolaşılır
++   entry .inclusive   koleksiyon sözcük dağarcığı üzerinden `store.has(digest)`
++   entry .applicable   `store.at(digest)`: `defines(digest)` blob'un orada olduğunu söyledikten sonra blob'un baytları
++       `at` yalnızca `contains` sonrasında okur, dolayısıyla oradaki bir başarısızlık arada kaybolmuş
++       bir blob demektir; bu da `Unset` döndürmek yerine paniğe yol açar.
++   entry #Form   karma algoritması, bir tür olarak
++   entry #Plane   kökün türü
++   entry #root   blob'ların altında tutulduğu kök
++   entry #suffix   her blob'un onaltılık adına eklenen sonek
++   entry #name   `store.name(digest)`: blob'un adı; küçük harfli onaltılık rakamlar, ardından sonek
++   entry #digest   `store.digest(data)`: verinin, deponun algoritmasındaki özeti
++   entry #has   `store.has(digest)`: blob'un saklanıp saklanmadığı
++   entry #missing   `store.missing(digests)`: özetlerden hangilerinin saklanmadığı
++   entry #apply   `store(digest)`: blob'un baytları ya da saklanmamışsa `Unset`; `Io.Error` hatasını bildirir
++   entry #update   `store() = data` verinin kendi özeti altında saklar; `store(digest) = data` önce onu denetler
++       İlki özeti döndürür ve bir `Tactic[Io.Error]` gerektirir; ikincisi ayrıca bir
++       `Tactic[Cas.Error]` gerektirir. Hiçbiri zaten var olan bir blob'u yeniden yazmaz.
++   entry #digests   saklanan her özet: sonekli ve geri kalanı onaltılık olan adlar
++       Kökün altındaki diğer dosyalar yok sayılır. `Io.Error` hatasını bildirir.
++   entry #prune   `store.prune(keep)`: özeti kümede olmayan her blob'u siler; kaç tanesinin silindiğini döndürür
+
+@ 0 1 0 19bbe140887fcf4d13200248f506d2b0
++ entry .Searchpaths   bir arama yolu düzlemini gerçek dizinlerin sıralı bir listesine çözümleyen mekanizma
+
+% 1 1 0 0062d2f80e9a32141ca0a6bafe28c5fa
+
+@ 0 8 0 1f341a6db99e63b70d77f98af3e811ca
++       Birçok dosya tek bir konumda değil, bir konum listesi boyunca aranır — bir simge, onu
++       barındıran XDG veri dizininde; bir yapılandırma dosyası, birkaç yerden ilkinde. Bir ambience
++       `Searchpath` düzlemi (`Xdg.Data`, `Xdg.Config`), tek bir gezinilebilir ağaç olarak sunulan
++       böyle bir listedir ve gerçek platforma çözümleme bağlamsal bir `Searchpaths.Stems`
++       üzerinden yapılır: denenecek sıralı dizinler; baştaki gövde yazılabilir olandır. Düzlemdeki
++       göreli bir yol bu durumda `search()` ile onu barındıran ilk gövdeye, `locations()` ile onu
++       barındıran her gövdeye, `listing()` ile birleştirilmiş dizin listesine ve `destination()` ile
++       baştaki gövdenin altındaki yerine çözümlenir.
+
+% 2 1 0 05bb1e1cae0a7ffe1ceadbf513d9c4c7
+
+% 3 1 0 1677f5a893020af11f4d69a494bf2629
+
+% 4 1 0 11e66db7a1a04eea1a0e0487e5e79f4c
+
+% 5 1 0 111452515f10ed501c324226d67a2be1
+
+% 6 1 0 17789f14cfd21aef087f074e770335a4
+
+% 7 1 0 1f78c1e3d000c4a40cb575f4580ed73a
+
+% 0 1 0 12554ec23b43b85205279b5c170ba687
+
+% 0 1 0 0de70e7ada2f85171b902d76485683c4
+
+% 0 1 0 03b213d2f2ceeac303d09c0275c81042
+
+% 0 1 0 142e1ae4fd58ec120e6712a599773c7d
+
+% 0 1 0 1e3fd558a15b71931b6055760b49af6a
+
+% 0 1 0 12933b051cb72df60cc39300a48fac6c
+
+% 0 1 0 14ff65f2c9146c90189fe0cb1c603126
+
+% 0 1 0 05dff1dbde904d3703d5b09e24373d1f
+
+% 0 1 0 0bb68620defba08017d040c9d1e83f00
+
+% 0 1 0 12235134683afd96061210590bf4d24a
+
+% 1 1 0 0f7c91805d6641b4131c022b05140433
+
+@ 0 3 0 18159c9b9dcb7048159bb99b739f5a39
++       `dataSearch()` ve `configSearch()`, XDG veri ve yapılandırma arama yolları için `Stems`'i
++       ortamdan oluşturur. Nesnedeki yardımcılar yalnızca işlemler transparent inline olduğu için
++       herkese açıktır; işlemleri çağırın.
+
+% 0 1 0 0b3404a5cfadb2a50a0bd05c8d620a4c
+
+% 0 1 0 17cfb7247bdd77100dbc2bf0c9019796
+
+@ 0 1 0 00d7d355eff5e5ea006a8fb3b87f2b72
++   entry .Stems   bir arama yolu düzleminin çözümlendiği sıralı gerçek dizinler
+
+% 1 1 0 199c87ccedfcb6c50bc0cae9dcfe537f
+
+@ 0 11 0 118df5e0350e82d90400056baadc1566
++         `Searchpaths.Stems on Xdg.Data onto Linux`: `#Plane` sanal düzlem, `#Target` onun
++         altındaki platform, `#stems` ise öncelik sırasındaki dizinlerdir, en az
++         bir tane — yazmalar baştakine gider; XDG Base Directory belirtimi de uygulamalara yalnızca
++         kullanıcıya özgü temel dizine yazmalarını söyler.
++     entry #Plane   `Xdg.Data` gibi arama yolu düzlemi
++     entry #Target   gövdelerin üzerinde bulunduğu `Linux` gibi platform
++     entry #stems   denenecek dizinler, öncelik sırasıyla; boş değildir
++   entry .resolve   `Searchpaths.resolve(stem, path)`: yolun adları bir gövdenin altına eklenmiş hâli
++   entry .locateResolved   altında yolun var olduğu ilk gövde ya da `Unset`
++   entry .locationsResolved   altında yolun var olduğu her gövde, öncelik sırasıyla
++   entry .entryNames   tüm gövdelerdeki birleştirilmiş, tekrarları ayıklanmış çocuk adları; önceki gövdeler önce
+
+@ 0 5 0 0a5263e90104d11d089de05d371b1e77
++ entry .search   `path.search()`: bir arama yolunun, yolun var olduğu ilk gerçek dizini ya da `Unset`
++     `Path on <plane <: Searchpath>` üzerinde bir genişletme; düzlem için bir `Searchpaths.Stems` ve
++     hedefi için bir `FilesystemBackend` gerektirir. XDG belirtimine göre ilk eşleşen kazanır;
++     sonuç bir `Path on stems.Target`'tır. Adı `locate` değil `search`'tür, çünkü zephyrine
++     şemsiye modülde bu adı dışa aktarır.
+
+@ 0 3 0 02bb07ddac4d4ab5113f327c4e4078b9
++ entry .locations   `path.locations()`: bir arama yolunun, yolun var olduğu her gerçek yolu, öncelik sırasıyla
++     `Path on <plane <: Searchpath>` üzerinde bir genişletme; bir yapılandırma dosyasının her
++     kopyasını okuyan, kademeli birleştirme yapan tüketiciler için.
+
+@ 0 4 0 17aa1e83022da5e30a5b866db58667db
++ entry .listing   `path.listing()`: bir arama yolu dizininin tüm gövdeler genelinde birleştirilmiş listesi
++     `Path on <plane <: Searchpath>` üzerinde bir genişletme; hedefin `Explorable`'ını ve bir
++     `Tactic[Io.Error]` gerektirir. Çocukların tekrarları ada göre ayıklanır, önceki gövdeler
++     sonrakileri gölgeler ve sonuç arama yolu düzleminde döndürülür; böylece sanal ağaç gezinilebilir olur.
+
+@ 0 4 0 0f89585387175a8c1bbb9b7753f6ab54
++ entry .destination   `path.destination()`: yolun baştaki gövdenin altındaki yeri; XDG belirtiminin yazmaları yönlendirdiği yer
++     `Path on <plane <: Searchpath>` üzerinde bir genişletme. Her zaman sonuç verir: diskte hiçbir şey denetlenmez.
++     Eksik ara dizinleri oluşturmak çağıranın işidir; bu, yazmanın kendisinde
++     `filesystemOptions.createNonexistentParents` ile yapılır.
+
+@ 0 5 0 17e5a499e5bcc370164c1e8ce1865945
++ entry .searchpathCompliant   `Linux` tarzı göreli ya da değişmez bir yolun bir arama yolu düzleminde yeniden yorumlanmasını sağlar
++     `(% / "icons" / "app.png").on[Xdg.Data]` ifadesinin tür denetiminden geçmesini sağlayan `Compliant` given'ı:
++     `Linux` kurallarına göre geçerli bir ad her `Searchpath` düzleminde geçerlidir. Hiçbir öznenin
++     companion nesnesi onu barındıramadığı için adı kütüphaneyle nitelenmiş, üst düzey bir given'dır;
++     inline'dır ve şemsiye modülün dışa aktarımı kapsamdayken `soundness.*` dışında içe aktarma gerektirmez.
+
+@ 0 5 0 03d6cb4f353e036d08c581bdc35640f2
++ entry .dataSearch   `Xdg.dataSearch()`: `Searchpaths.Stems on Xdg.Data onto Linux` olarak XDG veri arama yolu
++     `Xdg` nesnesi üzerinde bir genişletme; bir `Environment` ve bir `System` gerektirir. Gövdeler
++     `XDG_DATA_HOME` (ya da varsayılanı) ve ardından `XDG_DATA_DIRS`'in her girdisidir; belirtimdeki
++     öncelik sırasıyla, oluşturma anında bir kez okunur; ayrıştırılamayan bir dizin kümesi belirtimin
++     varsayılanlarına geri düşer.
+
+% 2 1 0 16b68530a916763617edfb9a2e976082
+
+% 3 1 0 0441c64e668de17e0459768644c2589f
+
+% 4 1 0 1819b46f34aadfa9113392fe66774df8
+
+% 5 1 0 016fca507717066d125a616e8e5e4e95
+
+% 0 1 0 1fc8caa31dddf31c0d4ed3cae383aa63
+
+% 0 1 0 1411f34d13fb367d1e0236b786102c0b
+
+% 0 1 0 127a57eab7ef682d0fe56853b185edb6
+
+% 1 1 0 072c2b805d867ca41807649f1501b0a1
+
+@ 0 2 0 1dc01522fc26c1b61d04b83817b02611
++ entry .configSearch   `Xdg.configSearch()`: `Searchpaths.Stems on Xdg.Config onto Linux` olarak XDG yapılandırma arama yolu
++     `dataSearch()` gibi; `XDG_CONFIG_HOME` ve ardından `XDG_CONFIG_DIRS` için.
+
+@ 0 1 0 19d625158e16330d1c78a6b26b97ee7a
++ entry .Ram   bellek eşleme yoluyla bir dosyanın baytlarına rastgele erişim biçimi: `path.open[Ram](mode)`
+
+% 1 1 0 0177d40bdd7e62881fd8acad3cde1c2d
+
+@ 0 8 0 0ada8248b50d87a6111f6eb5b28ffc63
++       `galilei.jvm` içindedir. Tanıtıcı `ram(offset, length)` ile konumsal okumalara ve `Write`
++       yetkisi seçildiğinde `ram(offset) = data` ile konumsal yazmalara ve `ram.grow(size)` ile
++       büyütmeye hizmet eder; her ikisi de bir `MappedByteBuffer` üzerinden geçer, böylece işletim sistemi
++       veriyi istek üzerine belleğe alır ve çıkarır. Bir `Exclusive` kip ayrıca kapsam için bir işletim sistemi
++       dosya kilidi edinir, böylece özel erişim diğer süreçlere karşı da geçerli olur. Eşleme `Int` ile
++       adresler, dolayısıyla 2 GiB'ı aşan bir dosya `Unsupported` ile `Io.Error` hatasını bildirir; okumalar
++       için platformdan bağımsız, sınırsız alternatif `path.expanse`'tir. Yazmalar kapsam
++       bittiğinde diske aktarılır.
+
+% 2 1 0 17550b1b155003510f796b20f0b800f4
+
+% 3 1 0 028a652642d0283e005648a5a174906a
+
+% 4 1 0 116a929682a0f4bd1d283d48afff88f4
+
+% 5 1 0 16af59620f7d864d0f937d329b8a4f2c
+
+% 6 1 0 06e52e47d69841b613fd7d6cc0859deb
+
+% 7 1 0 01914ab6229a1d0e0d2bce8632c15f44
+
+% 0 1 0 0008f1ce75f9399a0ed90c0baa3a039b
+
+% 0 1 0 12d14e9868583f4c1a2959370273385e
+
+% 0 1 0 1ac0d88ebedb38bb00a794e0df566f2e
+
+% 0 1 0 055d4b63ba3bb6fa14d1a13132ee8d4f
+
+% 0 1 0 00cc012415489fcb0c045c5233762561
+
+% 0 1 0 1bfedab170b1e51a06a1e54d56b4d8f8
+
+% 0 1 0 09249efcdf863e5213e277feee8ae6fd
+
+% 0 1 0 11860e5a2070c733053ee0681f5ce8cc
+
+% 0 1 0 1ec1216c1278b07901daa9ffef95dcbf
+
+% 1 1 0 144ccafa1e29407910c0e271754035d8
+
+@ 0 3 0 11fdfe4e6bbfb56b0dc522a3db8795bf
++       `path.create[Ram](RamFlag.Size(n))` tam o boyutta yeni bir dosya oluşturur; dosya kapsam
++       boyunca okuma-yazma için eşlenir ve kapsam başarısız olursa kaldırılır; boyut zorunludur,
++       çünkü boş bir eşleme işe yaramaz.
+
+% 1 1 0 174f21c89d0f748500aa3c8be36995a4
+
+% 0 1 0 1075b64e06e600a80ecfe0dfa36f9169
+
+@ 0 1 0 03acbc20fee2b5ad1b622249f5cba33f
++   entry .RamHandle   eşlenmiş bir dosya üzerindeki tanıtıcı: konumsal okumalar, yazmalar, büyütme ve bir `Expanse` görünümü
+
+% 1 1 0 05c76ad81f8a37381e7f9a59b988209c
+
+@ 0 14 0 027a7a261cdb2d831f8a03e4799853ff
++         Özel bir yetenek. Yetkiyle denetlenen işlemler `.apply`, `.update` ve `.grow`
++         genişletmeleridir; `#readFrom`, `#writeTo` ve `#growTo` bunların denetlenmeyen
++         işlevsel biçimleridir.
++     entry #size   bayt cinsinden eşlenmiş boyut
++     entry #readFrom   bir konumdan `length` bayt okur
++     entry #writeTo   mevcut boyut içinde bir konuma veri yazar
++     entry #growTo   dosyayı genişletir ve daha büyük bir boyuta yeniden eşler; daha küçük bir boyut etkisizdir
++         Yeni boyut bir `Int`'e sığmalıdır.
++     entry #flush   eşlemenin değişikliklerini dosyaya yazmaya zorlar
++     entry #expanse   zephyrine'in `Expanse`'ine göre yazılmış tüketiciler için paylaşımlı konumsal bir görünüm
++   entry .apply   `ram(offset, length)`: `Read` yetkisi veren bir tanıtıcıda konumsal okuma
++   entry .update   `ram(offset) = data`: `Write` yetkisi veren bir tanıtıcıda konumsal yazma
++   entry .grow   `ram.grow(size)`: eski sonun ötesindeki yazmaların adreslenebilmesi için eşlemeyi genişletir; `Write` yetkisi veren bir tanıtıcıda
++   entry .RamOpenable   `path.open[Ram](mode)` arkasındaki `Openable` örneği
+
+% 1 1 0 0fe4451ba2c8f7b5069004aa1fe60170
+
+@ 0 6 0 0608a039af664f1708eec052b9e83d01
++         `.openable` tarafından örneklenen adlandırılmış bir sınıf. Bir `Exclusive` kip yazılabilir bir
++         kanal (işletim sisteminin özel kilitleri bunu gerektirir) ve kapsam boyunca tutulan bir kilit
++         anlamına gelir; bir çakışma `Busy` ile `Io.Error` hatasını bildirir.
++     entry #open   dosyayı kapsam için eşler ve bloğu bir `RamHandle` ile çalıştırır
++   entry .openable   herhangi bir platform yolu için `path.open[Ram](…)`; bir `Tactic[Io.Error]` gerektirir
++   entry .RamCreatable   `path.create[Ram](RamFlag.Size(n), flags*)` arkasındaki `Creatable` örneği
+
+% 1 1 0 0aa25b74ffe268200600d97b4c13e26e
+
+@ 0 6 0 057369680ebed7321c0f913399c64bcd
++         Adlandırılan dosyayı oluşturur, boyuta genişletir, kapsam boyunca okuma-yazma için eşler
++         ve kapsam başarısız olursa siler. `CreateFlag.Parents` ve `CreateFlag.Replace` dikkate
++         alınır; eksik bir `Size`, pozitif olmayan ya da `Int.MaxValue`'yu aşan bir boyut
++         `Unsupported`, `Replace` olmadan var olan bir dosya ise `AlreadyExists` olur.
++     entry #create   dosyayı oluşturur, boyutlandırır ve eşler, ardından bloğu bir `RamHandle` ile çalıştırır
++   entry .creatable   herhangi bir platform yolu için `path.create[Ram](…)`; bir arka uç ve bir `Tactic[Io.Error]` gerektirir
+
+@ 0 1 0 12adcbffbcf0b4d516bd8d4b7c2f4959
++ entry .RamFlag   `create[Ram]` bayrakları: eşlenen dosyanın zorunlu boyutu olan `Size(bytes)`
+
+% 1 1 0 19203f4f5cbb77c21125c7b2e2d4c3a7
+
+@ 0 4 0 16cc65721595515d03f443959066b290
++       Eşlenmiş bir dosya oluşturmak boyutunun baştan bilinmesini gerektirir, bu yüzden `RamFlag.Size(n)`
++       herhangi bir `CreateFlag`'in yanında bayraklar arasında olmalıdır. `galilei.jvm` içindedir.
++   entry .Size   `RamFlag.Size(bytes)`: oluşturulup eşlenecek dosyanın boyutu
++     entry #bytes   bayt cinsinden boyut
+
+@ 0 1 0 12ae2280490539c1016b3b8c0dd08d1f
++ entry .Device   bir POSIX dosya sisteminde `mknod` aracılığıyla bir blok ya da karakter aygıt düğümü oluşturur
+
+% 1 1 0 0e54beda72d3e8211798071fa72801f3
+
+@ 0 4 0 135a8d0b60548ab10e509e8f2a4c8b59
++       `galilei.jvm` içindedir. `Device.create(path, Device.Kind.Block, major, minor)`,
++       kapsamdaki `CreateNonexistentParents` ve `OverwritePreexisting` ilkelerine başvurarak `mknod`
++       komutunu çalıştırır ve komut başarısız olursa `PermissionDenied` ile `Io.Error` hatasını bildirir
++       — bir aygıt düğümü oluşturmak genellikle root yetkisi gerektirir.
+
+% 2 1 0 0b7b9b168185dc4415e5c696a4f2c90c
+
+% 3 1 0 0693b6a9e8c88916072ec0391b8e6b57
+
+% 4 1 0 00364daca4b3b98d1c6d15cfbfe308d8
+
+% 5 1 0 03eae9326f92218a0751a424a1134717
+
+% 6 1 0 0b18e38bba1a120209927f8244cf8d1c
+
+% 0 1 0 045e18a59784ef971d75c27066a4a63f
+
+% 0 1 0 13aeba78036930c805185a12877d23d6
+
+% 0 1 0 1d48f299bf65425f02655e6afc60eb71
+
+% 1 1 0 087fe192f3143da40fd1e7785c552ab3
+
+% 0 1 0 14be69f83b1231551e7f4b283971243a
+
+% 0 1 0 18d58a7e9d368da407a4063be0c2783a
+
+% 1 1 0 0f17eb24b4e2b8c704ec680d756cc53b
+
+@ 0 3 0 1a8e8f0737374e2d1004fee25d9db1c9
++   entry .Kind   `Block` ya da `Char`: oluşturulacak aygıt düğümünün türü
++     entry #flag   `mknod` tür bayrağı: `b` ya da `c`
++   entry .create   bir yolda verilen tür ve büyük ve küçük numaralarla aygıt düğümünü oluşturur
+
+@ 0 1 0 0cf17da69e839f311e1d4fcff42e3de8
++ entry .SocketCreation   JVM'de `path.create[Sock]()` arkasındaki `Creatable` örneği
+
+% 1 1 0 09e3cbd8a321ff1c16c7d8445c3b25d9
+
+% 2 1 0 01bc1e4a848c2f52100aa62591e142fe
+
+@ 0 8 0 1b1048e17e23f9b80074e094d475a7e0
++       Buradan dışa aktarılan `socketCreatable`'ın yuvası; örneğe bu ad üzerinden
++       erişilir. Bir Unix alan soketini bağlamak doğası gereği kapsamlıdır: blok biçimi canlı, bağlı
++       `Sock`'u sağlar ve kapsam bittiğinde kanalını kapatır (soket dosyası kalır; kapsamdan kaçan
++       bir istisna onu kaldırır); bloksuz biçim ise bağlar ve hemen kapatır, geride yalnızca soket
++       dosyasını bırakır.
++   entry .SocketCreatable   bir bloğun kapsamı için bir POSIX yolunda bir Unix alan soketi bağlar
++     entry #create   yola bir `ServerSocketChannel` bağlar ve bloğu `Sock` ile çalıştırır
++   entry .socket   arka ucu ve bir `Tactic[Io.Error]`'ı olan herhangi bir POSIX platform yolu için given
+
+@ 0 6 0 1c4af14df13a9d340d93625efa0950ba
++ entry .socketCreatable   `path.create[Sock]()`: bir bloğun kapsamı için bir POSIX yolunda bir Unix alan soketi bağlar
++     `galilei.jvm` içindeki, `Sock` biçimi için `Creatable` given'ı; bir arka uç ve bir
++     `Tactic[Io.Error]` gerektirir. Blok, bağlı `ServerSocketChannel`'ı tutan bir `Sock`
++     alır; kanal blok bittiğinde kapatılır; `CreateFlag.Parents` ve `CreateFlag.Replace`
++     dikkate alınır. Kapsamdan bir istisna kaçmadıkça soket dosyası daha sonra da
++     kalır.
+
+% 2 1 0 10b31e893d4584820edfd5994bc260e7
+
+% 3 1 0 11e242e9b01545ea161d510996c0dec6
+
+% 4 1 0 0108f8d063244dff0c7b51876e0ce1ca
+
+% 5 1 0 0b1bfe103e4feb650291364d73207026
+
+% 6 1 0 1c9a04c6a2c4e2f41d0d2acd570ccb0c
+
+% 7 1 0 009d7c2bfaf82bd807074f6dc1885291
+
+% 0 1 0 16af877f790c5edf1779f0e78b069018
+
+% 0 1 0 169e030b215da973105baa59d436e0e7
+
+% 0 1 0 0041f765f0e276ae1d60a52e77926b99
+
+% 1 1 0 183c7b0df92c930f0a7a23d55a52c9e4
+
+@ 0 5 0 04a06f921a7ec17e016913eceb8605fb
++ entry .javaPath   `path.javaPath`: bir platform yolu için, onu alan Java API'leri için `java.nio.file.Path`
++     `galilei.jvm` içinde herhangi bir `Path on <plane: Filesystem>` üzerinde bir genişletme; bilerek
++     `soundness` şemsiye modülüne dışa *aktarılmaz*: türlendirilmiş API'den bir kaçış kapısıdır ve ona
++     `galilei.javaPath` olarak (ya da `import galilei.javaPath` ile) ulaşmak bunu bilinçli
++     kılar.
+
+% 2 1 0 0c976b96b236e78e0dbd0ec4ae5fccf5
+
+% 3 1 0 14321b2504879cec0f7b447615eaf1c3
+
+% 0 1 0 05adf28557c472101625b9f684beff7c
+
+% 0 1 0 1e3e5983ea73ff180f1763ca2f81f50f
+
+% 0 1 0 00e70c1e3d9f79210cea0cc7742a7074
+
+% 1 1 0 05d9d3b1e2900adf0e552895fff93206
+
+@ 0 2 0 01b8163724b009240a787270cb339100
++ entry .javaFile   `path.javaFile`: bir platform yolu için `java.io.File`
++     `javaPath` gibi, eski API için; `galilei.jvm` içindedir ve şemsiye modüle dışa aktarılmaz.

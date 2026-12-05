@@ -1,0 +1,308 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 17ce6dd5de3773731bddabb274f25ef1
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 01a13deee3ab393f0b4a3b3fb331e59c
++ info   given'ları, test takımlarını ve testleri derlenirken dizinleyen, araçların sonradan bulması için bir derleyici eklentisi
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 4 0 164616ab90af759711b6212bfea12955
++     _Beneficence_, küçük bir çalışma zamanı yarısı olan bir Scala 3 derleyici eklentisidir. Her modül
++     derlenirken eklenti, türlendirilmiş ağaçları dolaşır ve modülün çıktı dizinine üç dizin yazar;
++     böylece bir araç, bir sınıf yolunun ne sunduğunu daha sonra hiçbirini yüklemeden
++     ya da çalıştırmadan öğrenebilir:
+
+@ 0 11 0 1e0d7e0fe1d394880e4a114440339458
++     - `META-INF/givens/<typeclass>` — `Findable` türündeki her adlandırılmış given, bir programcının
++       onu içe aktaracağı tam nitelikli adla. `frontier` kütüphanesinin eksik bir bağlamsal değere
++       ilişkin açıklaması, onu sağlayacak given'ları önermek için bu dizini (`givens` aracılığıyla) okur;
++       örneğin eksik bir `System` için `systems.javaBaseSystem`.
++     - `META-INF/services/probably.Suite` — standart `ServiceLoader` düzeninde her
++       `probably.Suite` nesnesi. Bir test takımının main sınıfı yoktur: fume test çalıştırıcısı
++       takımları yalnızca bu dizinden keşfeder; dolayısıyla eklenti olmadan derlenen bir test modülünün
++       çalıştırılabilir testi olmaz.
++     - `META-INF/probably/tests/<source>-<hash>` — kaynak başına bir dosya; her testi, grubu
++       ve takımı, hiyerarşideki yerini, türünü, takma adını, etiketlerini ve satırını listeler; böylece bir çalıştırıcı
++       bir takımı çalıştırmadan testleri listeleyip seçebilir.
+
+@ 0 1 0 13d32ba7caccf15701bca3230e2de867
++     Bir tür, `Findable`'ı genişleterek given dizinine katılır:
+
+% 2 1 0 1ba2836ac564cfd61c93a4ec9eb07d58
+
+% 1 1 0 1ce24c5daafd9a3201fb893f381ddb2a
+
+% 0 1 0 1e02286af3c0250a00297434acd2e40d
+
+% 0 1 0 055395efa336d90506acb78519d15f05
+
+% 0 1 0 055ea710e1e1b1b7082beeed05137e76
+
+% 0 1 0 0efc6cea83328dfe012c6ecbb9f67b1f
+
+% 1 1 0 00682fd81fe6065f082577d6ccbc25f5
+
+@ 0 2 0 077d8eea7032b6331f0655fda3b73844
++     Eklentiyle derlendiğinde bu, `renderers.plainRenderer`'ı, geldiği dosyayı adlandıran bir
++     `# source:` satırının altında `META-INF/givens/Renderer`'a yazar.
+
+@ 0 7 0 19537c386c656be614b927d611f257ce
++     Eklenti, `beneficence.plugin` jar'ını gösteren `-Xplugin:` ile etkinleştirilir ve
++     `beneficence.Findable` derlemenin sınıf yolunda olmadıkça hiçbir şey yapmaz. Yalnızca
++     bir dizin çıktısına yazar; doğrudan bir JAR'a derlemek hiçbir dizin yazmaz. Derleme
++     artımlı derlemeye karşı güvenlidir: yeniden derlenen kaynakların katkıda bulunduğu girdiler değiştirilir,
++     diğer tüm kaynaklarınkiler korunur ve her dosya yanındaki benzersiz bir geçici
++     dosyaya yazılıp atomik olarak yerine taşınır; böylece aynı dizine yapılan eşzamanlı derlemeler
++     birbirini bozmaz.
+
+@ 0 3 0 04f40904be8db8611da633857564511f
++     Her modül her dizinin kendi parçasını yazdığından, modülleri tek bir JAR'da birleştiren
++     bir derleme (bir assembly, bir fat jar), `META-INF/givens/`, `META-INF/services/` ve
++     `META-INF/probably/` altındaki dosyalardan yalnızca birini tutmak yerine onları birleştirmelidir.
+
+@ 0 1 0 1f464efe1917bf091a914ec7f5969566
++     Kütüphanenin iki bileşeni vardır:
+
+@ 0 5 0 0d8d409e1878683b12346a3a5cd41282
++     - `beneficence.core` — `Findable` ve `givens` araması; hemen her Soundness
++       kütüphanesinin bağımlılığı. `soundness` şemsiye modülüne dışa aktarılır.
++     - `beneficence.plugin` — `BeneficencePlugin` ve fazı; derleyiciye karşı derlenir
++       ve bağımsız bir yapıt olarak yayımlanır, çünkü bir `-Xplugin:` jar'ı tam olarak bir
++       eklenti bildirir.
+
+% 0 1 0 0d1e1293c0f484560e6c09d2a0704e43
+
+% 0 1 0 1f163f1f18d047531b0c3e039aed5092
+
+% 0 1 0 152e77a6c4f4f6450203edc7b547674c
+
+@ 0 1 0 1b82343d5dc2225502afd3c304e54213
++ entry .Findable   adlandırılmış given'ları `META-INF/givens` dizinine kaydedilen bir türü işaretler
+
+% 1 1 0 1112cd08c86005f61337c75d31119105
+
+@ 0 6 0 1941cb9fbc53472b0b1bc963acf5ac48
++       `Findable` boş bir işaretleyici trait'tir. Türünün temel sınıfları arasında `Findable` bulunan bir `given`,
++       beneficence eklentisi tarafından `META-INF/givens/<typeclass>` altına kaydedilir; burada
++       tür sınıfı, given'ın ilk asıl temel sınıfıdır: `given javaBaseSystem: System` için
++       dosya `META-INF/givens/ambience.System`, satır ise
++       `ambience.systems.javaBaseSystem`'dır. Derleyicinin kendi sınıfı olarak gerçeklediği, daraltan gövdeyle bildirilmiş bir given (`given puck: T:
++       …`), `T` altına kaydedilir.
+
+@ 0 1 0 017b61ef16ff3b1a013538d5094f8fcb
++       Bildirim değiştikçe eklentinin kaydettikleri:
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 0b22bee2fda1bd370dd8e3fdbd920c93
++         label Düz bir trait: hiçbir şey kaydedilmez
+
+% 1 1 0 03e897c4528b77c30bed803fc3e66695
+
+% 0 1 0 02c215b05dd756770a79fbf36090cb53
+
+% 1 1 0 126933c6f538104d15dab1270095001d
+
+% 3 1 0 1009a52b5439023608d71b134808f736
+
+% 4 1 0 0f03d28f0eac691415b55f372bf6e2ff
+
+% 5 1 0 1ce1cad46ea882351f2d779dbe0e6b8f
+
+% 6 1 0 16f8b90f8bdd7c651acfbe6a45d5c638
+
+@ 0 1 0 0b247098c05502a20677b2f3c3e2f428
++         label Findable'ı genişletmek: `dialects.ansiDialect`, META-INF/givens/Dialect dosyasına yazılır
+
+% 1 1 0 04214016c1349ec31a166f6ba242c1e1
+
+% 2 1 0 0057b2b1bed2e2111bf11fc3095d0c5c
+
+% 3 1 0 1377c9f8d90f979a17790504417136ab
+
+% 3 1 0 1d11306c0c1ab2f6080eae67cab3f62b
+
+% 4 1 0 1479e0b48df865631325b3c4230d474b
+
+% 5 1 0 12efd14edb82022112f034422a200221
+
+% 6 1 0 09fd5c97eafd046115ebe6192b037af7
+
+@ 0 1 0 144db3b3a1101b5617168bbbd3f5c4bb
++         label Bir sınıfın içindeki given içe aktarılamaz, bu yüzden kaydedilmez
+
+% 1 1 0 0cebea128d9683d11fd899414b9521ef
+
+% 2 1 0 0c5ff96a61810b460064e1298c565d56
+
+% 3 1 0 0afc1735bdd775210ff93a3300a7544e
+
+% 0 1 0 07e4e070a805fd440f40f740f1a194fd
+
+% 1 1 0 14929716d901f05e0b99bac072363ecb
+
+% 2 1 0 037f6ef91a56357f0eec26c2bcec0c0a
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 0 1 0 18233de54dc657b118d1cd7c26747087
+
+@ 0 3 0 03347ed60c8f91aa09fb3ae4eb4fdfff
++       Yalnızca düz bir `import`'un ulaşabileceği given'lar kaydedilir: kuşatan her kapsam bir
++       paket ya da bir object olmalıdır. Bir class, trait ya da metot gövdesindeki given atlanır; içe aktarılacak adı olmayan
++       anonim bir given da öyle. Birçok Soundness bağlamı `Findable`'dır
+
+% 0 1 0 0832774129fdb236002c706a5698349e
+
+@ 0 2 0 159aec92ad55fa321c35795a8168d094
++       `Deserializable`, …); eksik olanlardan biri için bir derleme hatasının onu sağlayacak
++       içe aktarmayı önerebilmesini sağlayan budur.
+
+% 0 1 0 05d1090f77b738141f38f8bd85f66b62
+
+@ 0 7 0 07998e1c3a5dc1a814943ec9157d671a
++ entry .givens   bir makroda kullanılmak üzere, derleyicinin sınıf yolunda bir tür sınıfı için kaydedilmiş given'lar
++     `givens(typeRepr)` bir makro zamanı aramasıdır: bir `Quotes` bağlamında bir `TypeRepr` verildiğinde,
++     makronun kendi sınıf yükleyicisinin sınıf yolundaki her `META-INF/givens/<typeclass>` kaynağını
++     okur (dosyayı, takma adları çözülmüş türün sınıfı adlandırır), boş satırları ve `#`
++     yorumlarını atlar, yinelenenleri kaldırır ve her tam nitelikli adı, sahibi olan object ya da class'ın
++     bir metodu ya da alanı olarak given'ın `Symbol`'üne çözümler. Artık çözümlenemeyen
++     bir ad sessizce atılır; sınıf sembolü olmayan bir tür `Nil` verir.
+
+% 2 1 0 0a0362e75b01ff1f11cb73c82479e5c0
+
+% 0 1 0 17aa25563b6ef5f20ef33c4527c8861e
+
+% 1 1 0 03683557f751aba6066aa7200860680a
+
+% 0 1 0 0722b7ad7eeb5eb608ce2a35db51be12
+
+% 0 1 0 0d1371cb9127a4db0b4b8071b6c7c3d9
+
+% 0 1 0 1ac5afcf3b11c11b04c7a84dec0656a0
+
+% 1 1 0 0791f32dd3968cf50e2c732b3a08e7eb
+
+@ 0 3 0 0eae0ca7c9a0d605111ed4daed8924c6
++     Sonuç, `quotes.reflect.Symbol`'den oluşan stdlib `List`'idir, çünkü yalnızca
++     makro kodunda kullanılır. `frontier`, eksik bir bağlamsal parametreyi karşılayacak
++     given'ları önermek için onu kullanır.
+
+@ 0 1 0 0ce38bb8dbf72cc81e5db8c379fd4d7a
++ entry .internal   `givens`'ın arkasındaki sınıf yolu okuyucusu
+
+% 1 1 0 030b78ab957466920386b1f7d058de82
+
+% 2 1 0 19bd283e6ee7d9681329c3ca1f511f52
+
+@ 0 2 0 02a176c8d67faa3006026c595a154328
++       Doğrudan kullanım için değildir: `givens` işi ona devreder.
++   entry .givens   bir tür için `META-INF/givens` girdilerini okur ve çözümler; bkz. `beneficence.givens`
+
+@ 0 1 0 1d60c13ce82abe4a06d650bf901da23c
++ entry .BeneficencePlugin   given, takım ve test dizinlerini yazan derleyici eklentisi
+
+% 1 1 0 029fa8236c33160815a4727de70f40f3
+
+@ 0 5 0 08fc07d985656e8d0ec4b8b6377ba1ba
++       Tek bir faz, `GivensPhase`, kuran `beneficence` adlı `StandardPlugin`. `beneficence.plugin`
++       jar'ı derleyiciye `-Xplugin:<path to the jar>` olarak verilerek
++       etkinleştirilir ve hiçbir seçenek almaz. Eklenti dizinleri yalnızca bir dizin çıktısına yazar ve
++       given'ları yalnızca `beneficence.Findable` sınıf yolundayken kaydeder; takımlar ve testler
++       yalnızca `probably.Suite` (ve `probably.Testable`) oradayken dizinlenir.
+
+% 0 1 0 1fc086a56d77b8e1066428b52cc00c5e
+
+@ 0 1 0 1898b7dc8aa31aea035e2e77082bbf0e
++   entry #name   eklentinin adı: `beneficence`
+
+@ 0 1 0 1d7cd6ffb4748af8030a2ad5c0dcf901
++ entry .GivensPhase   given'ları, takımları ve testleri toplayıp dizinlerini yazan eklenti fazı
+
+% 1 1 0 01051d0d42cbebd31fde0d82c03a1542
+
+@ 0 2 0 1a76feb8273541580a0f82a30880b3ec
++       `typer`'dan sonra ve `pickler`'dan önce, bir çalıştırmanın tüm derleme birimleri üzerinde birden çalışır.
++       Şunları kaydeder:
+
+@ 0 4 0 11807bc52c6be9f71376e96651105dcc
++       - `Findable` türündeki, kararlı biçimde erişilebilen her adlandırılmış given'ı, tür sınıfının altına;
++       - `probably.Suite`'i genişleten her üst düzey ya da object içine yerleştirilmiş `object`'i
++         `META-INF/services/probably.Suite` içine;
++       - her kaynağın testlerini, `TestsIndex` aracılığıyla, `META-INF/probably/tests` içine.
+
+@ 0 7 0 16e48c92a07c7c5610ab98347130ce75
++       Ardından bulduklarını `GivensWriter` ile çıktı dizinine birleştirir. Faz,
++       testleri dizinlerken iki derleme hatası da bildirebilir: _"…" takım kimliği bir
++       harf ya da `_` ve ardından harfler, rakamlar, `_` veya `-`'den oluşmalıdır ki komut satırında
++       yazılabilsin_ (`Topic`'i böyle bir tanımlayıcı olmayan bir takım için) ve _bu Testable'ın
++       konusu yok, dolayısıyla bu metotta bildirilen bir test onun için bildirilmiş olmaz_
++       (`Topic`'i sabit olmayan bir `Testable` alan bir metot için; `Testable of "<suite>"` ya da bir tür parametresi
++       `topic <: Label` için `Testable of topic` yazın).
+
+% 0 1 0 1a96ad76e95a860f01f60bf3f59d7a99
+
+% 0 1 0 17bed36861bb978a0cd69d58a2cf0b1f
+
+@ 0 1 0 1110d9c12a487a850beb620616068f84
++   entry #phaseName   fazın adı: `beneficenceGivens`
+
+@ 0 1 0 02d5d4d6bd360b911a512a74b0b2514a
++ entry .Entry   kaydedilmiş bir ad ve onu bildiren kaynak dosya
+
+% 1 1 0 0d698321c1e27c3a1ebd25b7a94d8d49
+
+% 2 1 0 123bdedc5056d7b20745fd22f68a8c2a
+
+@ 0 4 0 0321f6897eb8451e0352e3475caa850d
++       Eklentinin çalışma kaydı; bir dizin birleştirilirken kaynağa göre gruplanır. Doğrudan
++       kullanım için değildir.
++   entry #fqn          given'ın ya da takımın tam nitelikli adı
++   entry #sourceFile   onu bildiren kaynak dosyanın yolu
+
+@ 0 1 0 0fae77d68ab3274a0794f40541d5b943
++ entry .GivensWriter   eklentinin topladığı girdileri çıktı dizinindeki dizin dosyalarına birleştirir
+
+% 1 1 0 113881db28822ad7136834e971719b3e
+
+% 2 1 0 172a23dffaa3d8601910037ced86fa3d
+
+@ 0 12 0 1cba37f38b95b6161a03df2888455df5
++       Doğrudan kullanım için değildir. Her dizin dosyası, kaynak dosya başına bir tane olmak üzere bir blok dizisidir; her biri
++       `# source: <path>` başlığını taşır ve ardından satır başına bir tam nitelikli ad gelir. Bir birleştirme,
++       yeniden derlenen kaynakların bloklarını atar, diğerlerini sıralarıyla korur ve
++       yenilerini ekler; ardından hedefin yanına benzersiz bir geçici dosya yazıp onu
++       atomik olarak yerine taşır. JAR çıktısında hiçbir şey yazılmaz.
++   entry .merge         toplanan given'ları `META-INF/givens/<typeclass>` içine, tür sınıfı başına bir dosya olarak birleştirir
++   entry .mergeSuites   toplanan takımları `META-INF/services/probably.Suite` içine birleştirir
++       Derleme hiç takım bulmadığında tamamen atlanır ve önceki dosya olduğu gibi kalır.
++   entry .writeTests    her kaynağın test dizinini `META-INF/probably/tests` içine yazar
++       Kaynak başına bir dosya; adı kaynağın dosya adından ve yolunun SHA-256 özetinin ilk altı
++       baytından türetilir, böylece bir assembly'nin hiçbir iki modülü aynı dosyayı yazmaz. Artık
++       hiç test bildirmeyen bir kaynağın dosyası silinir.
+
+@ 0 1 0 1d6caede2b3985a31118cf4f7e09e8c3
++ entry .TestsIndex   eklentinin her kaynak dosya için yazdığı Probably testlerinin statik dizini
+
+% 1 1 0 1818a2a62282b3ca0c68779b89f5f788
+
+% 2 1 0 0317566158046d9b0b6d2eb93698dd74
+
+@ 0 10 0 0e7053813c4f56091311d23dc6c1c786
++       Doğrudan kullanım için değildir; biçim fume gibi test çalıştırıcıları tarafından okunur. Her dosya
++       `# probably tests <version>` ve `# source: <path>` ile başlar; ardından altı türde sekmeyle ayrılmış
++       satırlar gelir — `suite`, `group`, `test`, `nest`, `call` ve `open` — bunlar her test
++       bildirimini, kaynaktaki konumuna göre değil, derleyicinin onun için seçtiği `probably.Testable`'a göre
++       takımının hiyerarşisine yerleştirir. Bir `impromptu`
++       bloğu içinde bildirilen test dışarıda bırakılır ve bir `open` satırı, o yerin listelenenden daha
++       fazla teste sahip olduğunu belirtir. Bir alandaki ters eğik çizgiler, sekmeler ve satır sonları ters eğik çizgiyle kaçışlanır; `\*`
++       ise bir adın yalnızca çalışma zamanında bilinen bir kısmını temsil eder.
++   entry .version   her dosyanın ilk satırına yazılan dizin biçiminin sürümü
++   entry .index     bir derleme birimi için dizin satırları

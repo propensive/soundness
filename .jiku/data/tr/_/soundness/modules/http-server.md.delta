@@ -1,0 +1,372 @@
+jiku 2 language
+
+@ 0 1 0 14f7a4b0968f752d1374b9050643bbef
++ ## HTTP Sunucusu
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Hakkında
+
+@ 0 4 0 1717cb4fe121a05b1342ee527d6e1d13
++ Bir HTTP sunucusu bir işleyicidir: bir istekten bir yanıta giden, bir port üzerinde sunulan bir fonksiyon. Bir sunucu
++ tek bir ifadeyle çalıştırılır. İşleyici kapsamdaki isteği okur, onun metodu ve yolu üzerinde
++ eşleme yapar ve `Content-Type` başlığı taşıdığı değerden çıkan türlü bir yanıt
++ döndürür.
+
+@ 0 3 0 03a230637c800a8d0f7ed167f18ab653
++ Sunucu; keep-alive, pipelining, parçalı (chunked) gövdeler, TLS, `100-continue` ve protokol yükseltmeleri ile
++ modern HTTP/1.1'i, her bağlantı için bir sanal iş parçacığı üzerinde konuşur. TLS el sıkışması HTTP/2 üzerinde anlaşan
++ her bağlantıda da HTTP/2 konuşur.
+
+@ 0 4 0 1820331f53d4d8ac06db3e97fe12512b
++ HTTP/1.1'in üzerinde iki komşu protokol yer alır.
++ [WebSocket](https://en.wikipedia.org/wiki/WebSocket)'ler bir isteği bir ileti akışına yükseltir;
++ bu akış bir durum makinesi olarak işlenir. HTTP/2 tek bir bağlantı üzerinden birçok istek taşır;
++ bu, tarayıcılar ve onu gerektiren gRPC tarzı protokoller içindir.
+
+@ 0 1 0 184d8a81202afda80bbc70d25fd52f3b
++ ### HTTP sunmak üzerine
+
+@ 0 5 0 04a2fb9f54ba16cd012eacc955545b2c
++ Sunucu çatıları genellikle denetimin tersine çevrilmesi olarak gelir: yönlendirme için DSL'ler, denetleyici
++ sınıfları, ek açıklama işlemcileri ve uygulamanın onu değil, onun uygulamayı çağırdığı bir
++ çalışma zamanı. Alttaki protokol, çatıların düşündürdüğünden daha basittir. Bir istek gelir
++ ve bir yanıt hesaplanır. Türlü bir dil bunu doğrudan ifade edebilir: yönlendirme
++ sıradan örüntü eşleme, içerik anlaşması ise [tür sınıfları][typeclass] olarak.
+
+@ 0 4 0 0e9a7292010422211759160c57bd2138
++ Burada bir işleyici bir kod bloğudur ve geri kalan her şey değerdir. Neye ihtiyaç duyduğunu
++ ve neyle başarısız olabileceğini belirten bir işleyicinin bir
++ [dürüst imzası](../../philosophy/honest-signatures.md) vardır ve bir sunucunun soket olmadan
++ sınanabilmesinin nedeni budur.
+
+@ 0 2 0 1389fd265fd7fdf9122e0ac2e854dcf3
++ Her şey `soundness` paketinden gelir. Bir sunucunun altında çalıştığı [eşzamanlılık](concurrency.md)
++ bağlamı kapsamdadır:
+
+% 2 1 0 195f42fac2b49d891b636c5e9a854c2e
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 043dfcd8bd81c19b0632f778285bd52b
+
+% 0 1 0 0d72380027637f36161a75b41303b8f1
+
+% 0 1 0 126ea9b3e0450b920c7880db223bf337
+
+% 0 1 0 026901931200bf591262a034768d6b95
+
+% 0 1 0 0189ca70729c68090dc6a72473b09ed5
+
+% 0 1 0 07e2cd564ae26ae60d2bca9b2ff8480e
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 1002601e5c5dc4540f182d5a2321f2b1
+
+% 0 1 0 0cac328595c4173e1ea47b6f00edbe51
+
+% 0 1 0 1a5f0810171768050438e8ec953a7a2e
+
+% 1 1 0 19860bffbad0a9f915356f72c7757ae8
+
+% 2 1 0 0d319a2b6604f7aa00c8337e177f9257
+
+% 0 1 0 045ed05bf2334f7915bbdf3e5346fef9
+
+@ 0 7 0 1c4e4bd53c2fc0b907772ac6510fb6ae
++ column  Belirlediği
++ row  `threads.virtualThreads`, `probates.awaitProbate`  sunucunun görevlerinin nasıl çalıştığı ve kapsamları bittiğinde onlara ne olduğu
++ row  `webserverErrorPages.minimalErrorPage`  bir işleyici başarısız olduğunda istemciye ne gönderildiği
++ row  `logging.silentLogging`  isteklerin günlüğe kaydedilmemesi; seçenekler [Günlükleme](logging.md) bölümündedir
++ row  `formatting.compactJsonFormatting`  bir JSON gövdesinin nasıl yazıldığı
++ row  `charsets`, `codepages`, `textSanitizers`  baytların nasıl metne, metnin nasıl bayta dönüştüğü
++ row  `strategies.throwUnsafely`  bir hatanın istisna olarak fırlatılması
+
+% 1 1 0 00d220a17931d83c1076bb5625270c62
+
+@ 0 1 0 04167019274a50a00e83c769460d6a6e
++ Bu sayfadaki örnekler bir porta bağlandığından derlenir ama çalıştırılmaz.
+
+@ 0 1 0 1cdad8bb6b5449a80fc9901b4aec3ec2
++ ### Bir sunucu
+
+@ 0 4 0 1e889bdc876034311b3f40977ec45146
++ `SocketServer` bir portu dinler ve her istek için işleyiciyi çalıştırır. Port,
++ `handle` çağrıldığında bağlanır ve `handle`'ın döndürdüğü hizmet iptal edildiğinde
++ sunucuyu durdurur. Hizmet, çevreleyen `supervise`'ın görevleri üzerinde çalışır; böylece blok
++ sunucu sürdüğü sürece sürer.
+
+@ 0 2 0 131e13cbbc77fba911132c9921e204e7
++ İşleyicinin içinde `request`; metodu, hedefi, başlıkları, çerezleri ve gövdesiyle
++ geçerli istektir. Bu nedenle yönlendirme bir `match`'tir:
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 1 1 0 0d625f7e41cde2400b295dd6c23b3d7b
+
+@ 0 1 0 049eb9e542367fe1100ef7c9cf0df22f
++   label Her isteğe tek bir yanıt
+
+% 1 1 0 1a2ddd127c29551918e47c210cf89608
+
+% 0 1 0 05ed98063c4897ff0a93b9f6f6b9a784
+
+% 0 1 0 05db821c52f6f83a0a1923d471246c79
+
+% 0 1 0 189e4987f95bff151c6c460029b5ef35
+
+% 1 1 0 009972d2b60c78ab0c86863f0cbe07c3
+
+@ 0 1 0 0d1ca09b261aaff30fccd459cc73172e
++   label İsteğin hedefine göre yönlendirilmiş
+
+% 1 1 0 0ea0b9701425725e17f4ca75cad0b14d
+
+% 0 1 0 008f68c508fcdda61e77a5f26460212b
+
+% 0 1 0 00a718fa45aed9860374b8b3eb93ad5f
+
+% 0 1 0 0e423d575fca47920401920097bdb49e
+
+% 0 1 0 0d932cfd06edad330f1f7777e2e1c685
+
+% 0 1 0 06d1c0ece2192af2083df7281d2197a3
+
+% 0 1 0 11240013a30c41e307ff93afe3a66b01
+
+% 0 1 0 00cf5d679d3c93b71aa0caa28d796236
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 1 1 0 136d267ff733a60e0f6246170d49df5f
+
+% 0 1 0 0bb40ce3a12105b00388708edd706b55
+
+@ 0 3 0 12d1c36ea3f078a1152acf04586526e0
++ `Http.Response` bir durum kodu, adlandırılmış argümanlar olarak başlıklar ve bir gövde alır. Gövde,
++ metin, baytlar, [HTML](html.md) ya da [JSON](json.md) gibi `Servable` örneği olan her türden olabilir.
++ Örnek medya türünü sağlar; böylece sunulan şey ile nasıl etiketlendiği çelişemez:
+
+% 2 1 0 036404a69675ac3e1722b354c3164475
+
+% 0 1 0 0d81ff7b5bbd096f1990571f08454930
+
+% 0 1 0 159c4580549f96b5148d048430bd0977
+
+% 1 1 0 107e75f55f5d17a41a274413b97cf36b
+
+@ 0 2 0 1169e89d408c6f6316e97ccddb06a78f
++ Başlıklar bir [istekte](http-client.md#headers) olduğu gibi denetlenir: bir başlığın değeri
++ o başlığın aldığı türde olmalıdır.
+
+@ 0 1 0 0cb4171ec9d3b1c91da3b3faf2dc80e2
++ Her gövde çeşidinin sunulduğu `Content-Type` şudur:
+
+% 2 1 0 02dd469dd79e2e6304ccf02818b772b3
+
+% 0 1 0 15476bd81e07f9b810a8dd6a387a425f
+
+% 0 1 0 105af2c6b13e1ae509d4d944a1546280
+
+% 0 1 0 0f458091bb6b11391962f9dd167fd79d
+
+% 0 1 0 1fdd5a659a9a2bc51077acaba8d31660
+
+% 0 1 0 013eea4f5d271689178f4e8177fa15bf
+
+% 0 1 0 11c352c121752010167e76c519c5b726
+
+% 0 1 0 0f57f548ca52eb660d0f4bfb6ff40a55
+
+% 0 1 0 1df60738087858931dd320b4d1b708ae
+
+% 0 1 0 1505d33848a2f2b300636453fc6f14ed
+
+% 0 1 0 14e9b44cafd919c10e2dc84a332cad1f
+
+% 0 1 0 19803a916dd8cade16ecfd2b641b150a
+
+% 0 1 0 0b64bf21897055751230f81109f096c3
+
+@ 0 1 0 1cb5e6096521495f14d201c58a09d028
++ row  `Media` örneği olan diğer her tür  bildirdiği medya türü
+
+% 1 1 0 06ff51f5838a3d2b1da4d1f945d67913
+
+@ 0 3 0 1964fcf613c51fc10483fbf9a435a598
++ Biçim türleri için örnekler `servables` paketindedir.
++ Kişinin kendi türünün bir medya türünü nasıl bildirdiği
++ [Medya türleri](media-types.md#types-that-know-their-media-type) bölümünde açıklanır.
+
+@ 0 5 0 1fe3a5699dfd48e90abc0353ebe4d350
++ `Redirect`, `NotFound` ve `NoCache`, içeriği yaygın yanıt biçimlerine sarar. Bir isteğin
++ gövdesi, ister bir [multipart](media-types.md#multipart) yükleme ister bir
++ [form gönderimi](forms.md#submissions) olsun, `as` ile türlü bir değer olarak okunur.
++ `basicAuth` bir yanıtı kimlik bilgilerinin arkasında, [OAuth](oauth.md#in-a-web-application) ise
++ bir belirtecin arkasında korur.
+
+@ 0 1 0 184e4e38a8923a1e03a88491eb60916a
++ ### İstek ve yanıt gövdeleri
+
+@ 0 3 0 0a0105dd164ccd6a172fdbeb6a4f0f5d
++ Bir isteğin gövdesi, işleyici çalışmadan önce gelmesi gereken bir bayt bloğu değil, bir
++ [akıştır](streams.md). Büyük bir yükleme alındıkça tüketilir ve bir yanıtın gövdesi
++ akışından her seferinde bir blok olarak çerçevelenir; böylece ikisi de bellekte tutulmaz.
+
+@ 0 3 0 145eec82bd3942e0032b205762de4772
++ Gövde işleyicinin kapsamına aittir. Bağlantıya aittir ve bağlantı sona erer. Bu nedenle
++ bir gövdeyi yanıtından sonra da tutmak isteyen bir işleyici onu `memoize` ile açıkça
++ belleğe okur.
+
+% 0 1 0 11b702a92a07c8941d391a6571d0a215
+
+@ 0 4 0 08d1715ef62d17e81893237536dccd01
++ Bir istek, bağlantıyı bir durum makinesi olarak ele alan bir `webSocket` işleyicisi döndürülerek
++ bir WebSocket'e yükseltilir. Gelen her ileti bir yanıt, bir durum değişikliği ya da
++ konuşmanın sonunu üretir. İletiler türlüdür: ham çerçeveler, metin ya da JSON üzerinden taşınan
++ herhangi bir tür.
+
+% 2 1 0 1acf9449bc301b360156870b56bdc9b6
+
+% 0 1 0 010b5d7f53d462de03a95bbdce7075c0
+
+% 0 1 0 0ac1e8c71a692db810c1b3a76f2a44e4
+
+% 1 1 0 177cb01156ffd05a112e6bbe962f1a79
+
+% 0 1 0 07f9d8e79e2cc5ed14638af9b2260e82
+
+% 0 1 0 13f167f743d0e6300a6a4ce5830310d7
+
+% 1 1 0 1a7d4f64fbfc2fe91b0c40d1c1826c25
+
+@ 0 1 0 1e919b398d70ad1d073366adf9efbbe0
++ Bir işleyici her iletiye bir `Control` ile yanıt verir:
+
+% 2 1 0 0f35e073ced9e1321369c3b61fe4be81
+
+@ 0 7 0 0a6bb327088c2d9b0a7d54cc8cdc0ea6
++ column  Yanıt
++ column  İleti gönderir mi
++ column  Ardından
++ row  `Control.Reply(message, state)`  evet  devam eder
++ row  `Control.Continue(state)`  hayır  devam eder
++ row  `Control.Conclude(message, state)`  evet  kapatır
++ row  `Control.Terminate`  hayır  hemen kapatır
+
+% 1 1 0 10964ec1206eb3c61fa47cfdcb39ba22
+
+@ 0 2 0 1f4a6227c767a78e010ba064769c5664
++ İşleyicinin burada `()` olan durumu bir iletiden sonrakine aktarılır. Bir durumun
++ isteğe bağlı olduğu ve atlandığı yerde önceki durum aynen geçer.
+
+@ 0 3 0 003008adfc616df40b4a43fb1f79e318
++ Gerçekleştirim, protokolün keskin kenarlarını ele alır: maskeleme, parçalara bölme, ping ve pong,
++ UTF-8 doğrulaması ve kapanış kodları.
++ [Autobahn](https://github.com/crossbario/autobahn-testsuite) test takımına uyar.
+
+% 0 1 0 037f66e0ef500ad31c647fe59b3467b6
+
+@ 0 2 0 1ca59c731b5df50106ae9fc3f9fb574f
++ TLS'li bir dinleme soketi ALPN ile önce `h2`'yi, sonra `http/1.1`'i sunar. Bir bağlantının
++ konuştuğu protokol, nasıl geldiğinden çıkar:
+
+% 2 1 0 02c685511a472b5c1a56be3e3100e1cc
+
+@ 0 6 0 0d35f20d56a7e14009056f35fd935fb5
++ column  Bağlantı
++ column  Protokol
++ row  açık metin, bir `SocketServer`'a  HTTP/1.1
++ row  TLS, `h2` üzerinde anlaşarak  HTTP/2
++ row  TLS, `http/1.1` üzerinde ya da hiçbir şey üzerinde anlaşarak  HTTP/1.1
++ row  ön bilgiyle açık metin h2c, bir `Http2.Endpoint` üzerinden  HTTP/2
+
+% 1 1 0 0ce8f591b55f6b920e4194466cc6b61d
+
+@ 0 2 0 062f166fd0fc245e04c1358018576208
++ İşleyicinin sözleşmesi değişmez; böylece var olan bir uygulama HTTP/2'yi hiçbir
++ değişiklik yapılmadan sunar:
+
+% 2 1 0 1920c4649d69ecd3199d8c7a2ac943b9
+
+% 0 1 0 015d6da35936d6511d5becfe4dcb697f
+
+% 0 1 0 0c590f8110bc40f30701b0ae64390238
+
+% 0 1 0 011cd343e1779fc11a84f6c90e839f2b
+
+% 1 1 0 179923f119b1ee021775079cd1bf7ab9
+
+@ 0 7 0 08a177da851ad9d509b86ccbf98ab5f7
++ Bir istemcinin başlattığı her akış kendi sanal iş parçacığı üzerinde işlenir; böylece tek bir bağlantıyı
++ paylaşan istekler eşzamanlı çalışır. Motor akış denetimini, kuyruk başlıklarını
++ ve başlıkların tam [HPACK](https://datatracker.ietf.org/doc/html/rfc7541) sıkıştırmasını gerçekleştirir.
++ `PRIORITY`, `PUSH_PROMISE` ve uzantılar gibi üzerinde işlem yapmadığı çerçeve türlerini hoş görür
++ ve bağlantıyı başarısız kılmaz.
++ Akış denetiminin nasıl geri basınç uyguladığı [Akışlar](streams.md#tuning-backpressure)
++ bölümünde açıklanır.
+
+@ 0 3 0 066e3a20059edbd70099f0f12eb45edd
++ Ön bilgiyle açık metin h2c, servisler arasında kullanılan çeşittir. Bir
++ `Http2.Endpoint` üzerinden konuşulur; bu aynı zamanda [HTTP istemcisi](http-client.md) için bir aktarımdır ve
++ onun üzerine kurulu [gRPC](rpc.md) desteğini taşır.
+
+@ 0 1 0 0494b666dd79d8be1ac0fd4b2327e12e
++ ### Ön uçlar
+
+@ 0 2 0 18f975cd7a965f3a0e4ed6db02cdf982
++ Açık metin HTTP/1.1 bağlantıları iki ön uçtan biri tarafından sunulur. Seçim,
++ `handle` çağrıldığında kapsamda olan bir `Frontend` given örneğiyle yapılır:
+
+% 2 1 0 037d6d3a9cd37681038ab691bd946774
+
+@ 0 5 0 1bc219304e7e21a903f6c02e1514e2d9
++ column  Ön uç
++ column  İşleyiciyi çalıştırdığı yer
++ column  Engelleyen bir işleyicinin durdurduğu
++ row  `frontends.threadPerConnectionFrontend`, varsayılan  bağlantısının sanal iş parçacığında  yalnızca kendi bağlantısı
++ row  `frontends.reactiveFrontend`  sabit bir seçici iş parçacığı filosundan birinde satır içi  o döngüdeki her bağlantı
+
+% 1 1 0 0944fce97e8373c2103c90a229d6dfd1
+
+@ 0 3 0 08600e34fdc581e716cb610dd91185fc
++ Varsayılan ön uçta bir işleyici engelleyebilir: bir [veritabanında](database.md), bir dosyada ya da
++ başka bir serviste. Reaktif ön uç bir olay döngüsüdür; içinde her seçici iş parçacığı
++ her uyandığında hazır bağlantılardan oluşan bir grubu sunar:
+
+% 2 1 0 028938bb7b8001610a5647bc03208622
+
+% 0 1 0 1c5fa89f3bd3476205a02f1c1fc315bf
+
+% 0 1 0 0238cfddcc431ab11af03ce3bc4ecb8a
+
+% 1 1 0 165d80476a5367860b151e51e87858aa
+
+% 0 1 0 19dd4242bda50d0f137c7dc8eb4d78ad
+
+% 1 1 0 0b8ee5a75411e6d21c31396178a40533
+
+@ 0 3 0 1b68691cc01517b00379552849917a70
++ Reaktif ön uç küçük istekleri varsayılanın yaklaşık bir buçuk katı hızla sunar
++ ve her istek için daha az bellek ayırır, çünkü her istek için hiçbir şey zamanlanmaz.
++ Bir geri döngü kıyaslamasında Netty ve Undertow ile aynı düzeydedir.
+
+@ 0 6 0 1db08eebb6271abe1831ce6fd3944249
++ Bedeli sözleşmesidir. Engelleyen bir işleyici o döngüdeki her bağlantıyı durdurur. Bu nedenle
++ reaktif ön uç, yanıtını zaten elinde olandan hesaplayan ya da işi başka görevlere devredip
++ bellekten yanıt veren işleyicilere uygundur. Döngünün satır içi sunamadığı istekler
++ bir sanal iş parçacığına devredilir ve varsayılan yoldan sunulur: parçalı
++ ya da aşırı büyük gövdeler, `Expect: 100-continue` ve protokol yükseltmeleri. Bu nedenle bir WebSocket işleyicisi
++ iki ön uç altında da çalışır.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### İlgili konular
+
+@ 0 7 0 1f108b6a2619ed081933c0b95227a35c
++ - [HTTP istemcisi](http-client.md) aynı metot, durum kodu ve başlık dağarcığıyla
++   istek yapar.
++ - [HTML](html.md) ve [JSON](json.md#json-over-http) en sık sunulan gövdeleri açıklar.
++ - [Formlar](forms.md) bir HTML formu görüntüler ve gönderimini okur.
++ - [Soketler](sockets.md) alttaki katmandır.
++ - [Daemon'lar](daemons.md) bir sunucuyu hizmet olarak çalışır durumda tutar.
++ - [MCP](mcp.md), [web sayfaları](pages.md), [örüntüler](patterns.md) ve [kriptografi](cryptography.md) bir sunucunun barındırdığını, eşlediğini ve güvenceye aldığını açıklar.

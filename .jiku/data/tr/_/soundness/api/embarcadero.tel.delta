@@ -1,0 +1,1721 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 043e9aa0ea1971851bf1f7bcafcc6cb5
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 085c9b7e29e3409f18a6b51c5002fc6d
++ info   değerler olarak OCI konteyner imajları ve Wasm yapıtları, ve containerd için türlendirilmiş bir gRPC istemcisi
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 170186acba47c0d9069269da3b3d2c75
++     _Embarcadero_, yazılımı konteynerlerde çalıştırmanın iki yarısını kapsar. Birincisi
++     **imaj**dır: her parçası baytlarının özetiyle adreslenen, bir dosya sistemi katmanları
++     yığını ve bir yapılandırma; Open Container Initiative'in (OCI) standartlaştırdığı ve
++     Docker, containerd, podman ile her kayıt deposunun anladığı biçimde. İkincisi **daemon**dur:
++     Docker ve Kubernetes'in altındaki çalışma zamanı olan containerd, yerel bir soket üzerinden gRPC ile
++     sürülerek konteynerleri kaydetmek, içlerinde görevler çalıştırmak, imajları ve ad alanlarını yönetmek için kullanılır.
+
+@ 0 13 0 09fd60e5ff9b7361025533ef44712f2a
++     Bir `Oci.Image`, bellekte `Oci.Layer`'lardan (her biri gzip ile sıkıştırılmış ve iki kez karması alınmış bir `Tarfile`:
++     bir kez `diffId`'si için sıkıştırılmamış hâliyle, bir kez de `digest`'i için saklandığı hâliyle) ve
++     neyin çalıştırılacağını `Oci.ContainerConfig`'i ile söyleyen bir `Oci.Image.Config`'ten oluşturulur. Kütüphane
++     yapılandırma blob'unu, yapılandırmayı ve katmanları özetle birbirine bağlayan `Oci.Manifest`'i ve
++     tek girdili `Oci.Index`'i hesaplar; `Oci.Image#archive` bütünü bir OCI image-layout tar'ı
++     (bir "oci-archive") olarak üretir; bunu `docker load`, `ctr images import`, `podman load` ya da `skopeo`
++     kabul eder. `Oci.Image.wasm` aynı yerleşimi bir Wasm OCI Artifact olarak kurar; bunun tek katmanı bir
++     `application/wasm` bileşenidir ve yapılandırması, WASI kuşağını ve bileşenin içe aktardığı
++     ve dışa aktardığı Component Model arayüzlerini adlandıran bir `Oci.WasmConfig`'tir. Var olan
++     bir arşiv açılarak okunur, `data.open[Oci.Image]()` ya da `path.open[Oci.Image]()`;
++     bu, bir blok kapsamı boyunca bir `Oci.Image.Handle` verir: `index`'i, `manifest`'i, `config`'i
++     ve her `layer`'ı, manifestin bildirdiği özetlere göre doğrulanmış olarak; eksik, bozuk ya da
++     desteklenmeyen her şey için bir `Oci.Error` ile.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 1 1 0 1ce24c5daafd9a3201fb893f381ddb2a
+
+% 0 1 0 1ce543c070756ca7033d2356903af397
+
+% 1 1 0 16cc6d8804722b8a0f7317e8512d864e
+
+% 0 1 0 14588f17e082136b0f9cdeee8cf947c0
+
+% 0 1 0 1cc238c51b278d900931eba201d3f83d
+
+% 0 1 0 13a41fc02ca648a80f8fd38063f8679f
+
+% 0 1 0 02d960bebaba9df10cf233804e381968
+
+% 0 1 0 1230139693e0b3d00f0e2bad9e77aacc
+
+% 0 1 0 17f5f33cc1decdd0055061a90d905530
+
+% 0 1 0 0986221147163c6f112d0432d13030fe
+
+% 0 1 0 1182c1110991ab5e020ba8135303bbea
+
+% 0 1 0 1bd781d71c6e902a1b991c615c434737
+
+% 0 1 0 1fbaafac42a2acec1c4a422381b74e69
+
+% 0 1 0 139c014edaeb99471781785470ff863e
+
+% 0 1 0 1829919f1742aead08ef086c932d8121
+
+% 0 1 0 0dc0c456024a1a2d0a790c7ca242245e
+
+% 0 1 0 025a03fb0a35e26c05906a70d50154be
+
+% 1 1 0 166fd05b5cfa8dfa0bb4f5f4d9369c0d
+
+@ 0 12 0 1308f48e4fa9cb0e125de86f2ac1a300
++     Bir `Containerd` istemcisi, bir daemon'a bir `Http2.Endpoint` (normalde şifresiz HTTP/2 taşıyan
++     bir Unix soketi) üzerinden, bir `supervise` kapsamı içinde bağlanır ve tek bir containerd
++     ad alanına bağlıdır; metotlarının her biri türlendirilmiş kayıtlar alışverişi yapan tek bir gRPC çağrısıdır: bir
++     `Containerd.Container` `createContainer` ile kaydedilir, ona `Containerd.Mount`'lardan bir kök dosya sistemi ve
++     `createTask` ile bir görev verilir; görev `…Task` metotlarıyla başlatılır, sinyal gönderilir, beklenir
++     ve silinir, ve `state`'i bir `Containerd.ProcessStatus` olan bir `Workload` olarak incelenir.
++     `Workload` açılabiliri bu yaşam döngüsünün tamamını bir kapsama bağlar,
++     `container.open[Workload](Read & Launch & Signalling)`; böylece bir görev oluşturulur, isteğe bağlı olarak
++     başlatılır ve blok sona erdiğinde her zaman öldürülür, toplanır ve silinir. Hat üzerindeki
++     iletiler — her `…Request` ve `…Response`, `Containerd.AnyMessage`, `Containerd.Timestamp`, `Containerd.Empty` —
++     protobuf alan numaralarına sahip sıradan case class'lardır; bu yüzden daemon ile gidiş-dönüş yapar ve
++     doğrudan locomotion'ın `Protobuf`'u aracılığıyla kodlanıp çözülebilirler.
+
+% 2 1 0 0ffab6790af95b8918f4e9455cb9ce2f
+
+% 3 1 0 0a19010e24e2e41c16e7f854dd0cd5d2
+
+% 4 1 0 0bf276fb6e2e30de05f847d2bfcc6f5e
+
+% 5 1 0 13a16cd2dad51a94019490109bd30275
+
+% 0 1 0 03f91ab3dc19c4f9112c539014548423
+
+% 0 1 0 0a521d99b45fc7d610917706d09c2d5c
+
+% 1 1 0 062360b94dd462cb18e2d0c3dddc770e
+
+% 0 1 0 1c1f3e45ded604af0bc729117e24f8f7
+
+% 0 1 0 1cafa3eb26255ce818f922681a0eba16
+
+% 0 1 0 02ad3b79beeee9251139290757a93b36
+
+% 0 1 0 052e0e03775ac6510a5dd8f18896626c
+
+% 0 1 0 0006ec91f9ffa945004b84531182b7f4
+
+% 1 1 0 0b39c08175e88e6c0587a6aa23242f26
+
+@ 0 1 0 1c948d45ba03373419b271c209842386
++     Kütüphanenin üç kaynak kümesi vardır:
+
+% 0 1 0 09ccebcdfa5fcf271ffc21eb15ae9120
+
+@ 0 11 0 1d347c3b55584c881452c343019c26a9
++       `Oci.History`, `Oci.ContainerConfig`, `Oci.WasmConfig` ve `Oci.WasmComponent`, ayrıca
++       bellek içi `Data`'yı bir imaj olarak açmak için `Oci.Image.dataOpenable`. JVM, Scala.js ve
++       Scala Native için derlenir; böylece bir imaj bir tarayıcıda ya da bir Wasm
++       konuğunda oluşturulabilir; tar katmanları için bitumen'e, gzip için pneumatic'e,
++       SHA-256 için gastronomy'ye ve JSON belgeleri için jacinta'ya dayanır.
++     - JVM'de `embarcadero.oci` ayrıca `ImageOpenable`'a ve bir dosya sistemi *yolunu* bitumen'in
++       diske dayalı tar okuyucusu aracılığıyla imaj olarak açan `imagePathOpenable`
++       given'ına sahiptir.
++     - `embarcadero.containerd` — yalnızca JVM: `Containerd`, `Workload`, `Launch` ve
++       `Signalling` kipleri, `Containerd.ProcessStatus`, `Containerd.Event` ve protobuf ileti türleri;
++       obligatory'nin gRPC'si ve telekinesis'in HTTP/2'si üzerinde.
+
+@ 0 12 0 19892a76141cc3a01296aabab0d80257
++     containerd protobuf kayıtları — `Containerd.Container`, `Containerd.Mount`,
++     `Containerd.Timestamp` ve servis istekleri ile yanıtları — `Containerd` içinde iç içe yer alır; böylece
++     `soundness` şemsiyesinde diğer kütüphanelerin adlarıyla çakışmazlar. Kütüphanenin
++     kendisinin ihtiyaç duyduğu given'lar (`providers.javaBaseProvider`, `alphabets.hexLowerCase`,
++     `formatting.compactJsonFormatting`, `codepages.utf8Codepage`) onun içinde içe aktarılır; böylece
++     bir program yalnızca kendi kodunun kullandıklarını içe aktarır; açılabilirler (`Oci.Image.dataOpenable`,
++     `Workload.openable`) companion nesnelerinde durur ve içe aktarma gerekmeden çözülür;
++     `imagePathOpenable` ise `import soundness.*` ile erişilen üst düzey bir given'dır. Bir
++     containerd çağrısı bir `Monitor`'a (`supervise`'dan) ve `Grpc.Error`,
++     `Http2.Error`, `Async.Error` ve `Protobuf.Error` için taktiklere ihtiyaç duyar ve yaptığı her
++     değişiklik için bir `Containerd.Event` günlüğe yazar; bu yüzden `logging.silentLogging` gibi bir `Containerd.Event is Loggable`
++     kapsamda olmalıdır.
+
+% 0 1 0 0490cf8d2727c7050094a7ba6c30936b
+
+% 0 1 0 09639245015c51c50a41c965d903265d
+
+% 0 1 0 00d8eac03c61b681139a65d99dd3477f
+
+% 0 1 0 0a4da9bc24c8f3fc0f176dbac56f7945
+
+% 0 1 0 0192febf0ce3d3af1fac730802ea7421
+
+@ 0 1 0 0176759bc7b54e431673be2bbd679610
++ entry .Oci   genel adlara sahip OCI belge türleri için ad alanı: `Oci.Manifest`, `Oci.Config`, `Oci.Error`
+
+% 1 1 0 04a3a8e1a40485cd1bdfb39deddff402
+
+@ 0 4 0 11b64da70bae70e103fb5450af913579
++       Doğal adları `soundness` şemsiyesi için fazla genel olan OCI türlerini tutan bir
++       nesne: `Manifest`, revolution'ın JAR `Manifest`'iyle çakışırdı; `Config` ve
++       `Error` ise herkesindir. `.Manifest` imaj manifest belgesi, `.Config` iki yapılandırma blob'u
++       biçiminin birleşimi, `.Error` ise bir arşivi okurken bildirilen hatadır.
+
+% 0 1 0 088dc7f93685e8660823a2b2f48e0184
+
+@ 0 7 0 1f54745335149b531693c3a623c10525
++   entry .Config   bir imajın yapılandırma blob'unun alabileceği iki biçim: `Image.Config | WasmConfig`
++       Bir tür takma adı. İkisi hat üzerinde yapılandırma tanımlayıcısının medya
++       türüyle ayırt edilir (`application/vnd.oci.image.config.v1+json` ya da
++       `application/vnd.wasm.config.v0+json`); yapılandırma blob'unun üstündeki her şey — manifest,
++       indeks, imaj yerleşimi — ortaktır. `Image#config` ve `Image.Handle#config` bu
++       türdendir ve `Image.Config` ile `WasmConfig` üzerinde bir `match` onları ayırır.
++   entry .Manifest   bir OCI imaj manifesti: yapılandırma blob'u için bir tanımlayıcı ve sıralı katman tanımlayıcıları
+
+% 1 1 0 12d904391ab1f60a04f2748cb820af99
+
+@ 0 12 0 192112be67f1afcc0a0e35682e06897b
++         Bir imajı bir arada tutan belge (medya türü `application/vnd.oci.image.manifest.v1+json`):
++         `#config` yapılandırma blob'unun `Descriptor`'ı, `#layers` ise her katmanın
++         `Descriptor`'ıdır, en alttaki önce gelir; böylece bir okuyucu her blob'u özetiyle
++         getirip doğrulayabilir. `#schemaVersion` her zaman `2`'dir. `Image.apply` ve `Image.wasm` bir tane
++         kurar; `Image.Handle#manifest` özeti doğrulanmış olarak bir tane geri okur. jacinta
++         aracılığıyla JSON olarak kodlanır ve çözülür.
++     entry #schemaVersion   manifest şema sürümü: her zaman `2`
++     entry #mediaType   manifestin kendi medya türü, `application/vnd.oci.image.manifest.v1+json`
++     entry #config   yapılandırma blob'unun tanımlayıcısı; medya türü onun hangi `Oci.Config` biçiminde olduğunu söyler
++     entry #layers   katmanların tanımlayıcıları, sırayla
++     entry #annotations   serbest biçimli `Map[Text, Text]` ek açıklamaları ya da `Unset`
++   entry .Error   bir OCI arşivi okunamadığında bildirilir: eksik bir belge, hatalı bir özet, desteklenmeyen bir biçim
+
+% 1 1 0 0e3071b59db0943a1acdedaf46e2a3a4
+
+@ 0 9 0 1ac3b0f750d6705109ad297740ac2eaf
++         Hata `↯/s.113.1`: _the OCI image archive could not be read because `reason`_. `Image.Handle`'ın
++         metotları ve açılabilirler tarafından, neyin ters gittiğini söyleyen bir `.Reason` ile
++         bildirilir. Nedenler: `MissingLayout` (`oci-layout` işaretçisi yok), `UnsupportedLayout
++         (version)` (`1.` ile başlamayan bir yerleşim sürümü), `MissingIndex` (`index.json` yok),
++         `MissingBlob(digest)`, `DigestMismatch(expected, actual)` (baytları, adreslendiği özete
++         uymayan bir blob), `InvalidBlob(digest, detail)` (ayrıştırılamayan
++         bir belge ya da boyutu tanımlayıcısıyla uyuşmayan bir blob),
++         `UnsupportedDigest(algorithm)` (`sha256:` önekiyle başlamayan bir özet), `NoManifest` (hiç
++         manifest listelemeyen bir indeks) ve `WriteUnsupported` (`Write` ile açılmış bir arşiv).
+
+% 2 1 0 0866dd9c3d2ccb04111558883c0090f9
+
+% 3 1 0 190060cdedad3e111fd169c5b05b49ba
+
+% 4 1 0 1f6d828dbc18198e00ada24e2cb6a09f
+
+% 0 1 0 1dd298955d4e2ceb027bdd5a9b966933
+
+% 0 1 0 061b55ca23689ab11295341426055949
+
+% 1 1 0 06a4eaf4a90b3b940a3d77225c65675a
+
+@ 0 4 0 15044d01e9cc6457099bf68a76f43269
++         `safely` altında her başarısızlık `Unset` olur; `capture[Oci.Error]` hatayı tutar, böylece
++         `#reason`'ı eşlenebilir.
++     entry .Reason   bir arşivin neden okunamadığı, her durum için bir numara içeren bir enum olarak
++         Numara, hatanın alt kodudur:
+
+% 0 1 0 1682596b9e5a64c91ea7da6dc8713ea7
+
+@ 0 1 0 0c1c263a0de533d10a1161cb385ec376
++         column  Durum
+
+% 0 1 0 0a4e9924d22d7168034fe72e758ec50f
+
+@ 0 2 0 181473b62bc80c971eb19bd166535b1f
++         column  İleti
++         column  Not
+
+% 0 1 0 1951932a4ad9c01611caa66f10a277ba
+
+% 0 1 0 0f4326aad06ccdc80288d30c44d140ce
+
+% 0 1 0 1226833b2e74aded18f1c49d4c3b5b73
+
+% 0 1 0 10e79b0e7e81b082010b1750443abfcc
+
+% 0 1 0 1479512aeb01fa560c2db1d0563e851f
+
+% 0 1 0 17b46c472367a40c12d3e184fe89bcac
+
+% 0 1 0 073d37805d92cd180e1a7125d0883703
+
+% 0 1 0 01c311ecd944a61a09932cdc2d70b8a1
+
+% 0 1 0 184271708448b9a816c5e66845d3a5bb
+
+% 1 1 0 0e138df173eee27b1d2f4dfca51b642e
+
+@ 0 2 0 07c121e1acbb5a2c1fdd1539f1a20b4f
++     entry .communicable   her nedeni bir ileti olarak üretir, örneğin _the blob `digest` is not present in the archive_
++     entry #reason   başarısızlığa yol açan `Oci.Error.Reason`
+
+@ 0 1 0 05cfe3e86c3eba9d066e11e9edecab94
++   entry .Image   bellekte oluşturulan bir OCI imajı ya da Wasm yapıtı: katmanlar, yapılandırma, manifest ve indeks
+
+% 1 1 0 1657bc3d03d15cf504208ed3eaa50b4a
+
+@ 0 10 0 1dd6a66d2c80b07a12585e11be102820
++         Bir `Image`, bir OCI imajının eksiksiz ve özetleri tutarlı içeriğidir: `#layers`'ı,
++         `#config` belgesi ve onun üretilmiş `#configBytes`'ı, yapılandırmayı ve her katmanı
++         `Descriptor` ile adlandıran `#manifest` ve manifesti adlandıran tek girdili `#index`.
++         Bunların tümü imaj kurulurken hesaplanır; böylece özetler ve boyutlar yapı gereği
++         doğrudur ve `#archive` onu bir çalışma zamanının içe aktardığı OCI image-layout tar'ı
++         olarak üretir. Companion nesnesi bir imajı iki yoldan kurar: dosya sistemi katmanlarından
++         ve bir `ContainerConfig`'ten `.apply` ile, derlenmiş bir Wasm bileşeninden `.wasm` ile. Bir
++         imajı geri okumak kapsamlı bir *açma* işlemidir: `.Handle`, `data.open[Image]()`
++         (`.dataOpenable` aracılığıyla) ya da `path.open[Image]()` (`imagePathOpenable` aracılığıyla, yalnızca JVM)
++         tarafından bir blok süresince sağlanan şeydir.
+
+@ 0 2 0 04c8603c07611a4a123c9ea5751e4611
++         Parçalar sabit bir sırayla bir araya gelir; her biri bir öncekinin özetiyle
++         adreslenir:
+
+% 0 1 0 0af85d2d4584af9d12bb8605bb68e43c
+
+% 1 1 0 158e85274d8cd94c0c04d4c98d8066a7
+
+@ 0 1 0 16cede69352400150dd4304837c21f23
++           label Bir katman: sıkıştırılmış ve iki kez karması alınmış bir tar
+
+% 1 1 0 06d91dfff17af1f4194c069feadc91c4
+
+% 2 1 0 01acacccda5361690f7ec0bbd8134f44
+
+% 3 1 0 031765814b1749130b6623f4f0377f0e
+
+% 4 1 0 05de4216a57643ea0b4223fa8d1f0cc1
+
+% 6 1 0 0549678df5e4f3e61b729b02222dbc61
+
+% 7 1 0 1d1f898118f930da0d4191a1e570415e
+
+% 8 1 0 0dae90998ee66bf109ccb2fba7f64a22
+
+% 9 1 0 1ab7ce1050f59a32115e6446ae9e4518
+
+% 10 1 0 0852fb6a3c9aa7e311afa485f0b096ef
+
+% 11 1 0 066677b32b2b24d8051bcce807186efc
+
+% 12 1 0 11c245eb141af90701d1ebdea00301b8
+
+% 13 1 0 1ab7d2428d8db61f16849144097da383
+
+% 15 1 0 1bbf075266a96f1418ebb6a5618bc783
+
+% 0 1 0 1572256d505c08381a328428965906bd
+
+% 0 1 0 1e2d51b2d7cccea41fe2d63579dd5a2e
+
+% 1 1 0 00cef885ff728260132fc627d5e49096
+
+@ 0 1 0 1bedba59b3d35799012225d2c8eda2b4
++           label Yapılandırma: platform, rootfs diff_id'leri ve neyin çalıştırılacağı
+
+% 1 1 0 09657241527f6dc818c7cdb1b7296bf9
+
+% 2 1 0 056bb7bb90b7d2d308986525196d8f63
+
+% 3 1 0 1c3a8caa5e2b598617cf44cd1cf6db92
+
+% 4 1 0 02f7fa5c1fda190d095a4d08fc520699
+
+% 6 1 0 0ad57ffb4051234f1bc7991f696087d4
+
+% 7 1 0 188e3a77280491e9081744f4a1d01b7d
+
+% 8 1 0 1a6b4d3f017987d812d9f3ff40a56398
+
+% 9 1 0 1ca6f7f18462415b0d1698b0f614c7ba
+
+% 10 1 0 137313d3bc0703ef019716a5e3147ed2
+
+% 11 1 0 126f0f09a12ca3ba1fbee6701a2dd9b2
+
+% 12 1 0 14b925767fa9aca10d5e862466372e39
+
+% 13 1 0 08f00c8cf68ac1e016658ede75befe38
+
+% 15 1 0 1fcd8e897d9c253e1225e4caa45890f9
+
+% 16 1 0 0013b5d1010e74c711aa0d54d3ee1227
+
+% 0 1 0 0bbdd87d1a959aa50b62d925631570a6
+
+% 0 1 0 0b5265514ea735e40df67e467c18cfd2
+
+% 1 1 0 069bf483d40a3d140cebfe0de85a0514
+
+@ 0 1 0 0733bd22e94e351f11c8a5506e3449e0
++           label Manifest: yapılandırma ve her katman, tanımlayıcılarıyla
+
+% 1 1 0 0738a13daa8821731baed3077bae9c78
+
+% 2 1 0 1b064df4be23a9f90dc7edcd24be2df3
+
+% 3 1 0 00d177739d91e6120b7254d8d5fa1e11
+
+% 4 1 0 0681528403206202190c54a88d870cd6
+
+% 6 1 0 014035661c18efd51e8cdd8ed8477d56
+
+% 7 1 0 1353a3e159a5fc6e03acb7a3b0a2c61e
+
+% 8 1 0 17a75d887f1d6f1e0cba51ee8d0257ab
+
+% 9 1 0 02cf4aeac0658033167d5aa2620dd4ae
+
+% 10 1 0 00042ef735e2207b1344aeeb7de90da0
+
+% 11 1 0 03e4a18dfc387321010731c808738d88
+
+% 12 1 0 09ce8c8906f295cd04e58902afbd5fc4
+
+% 13 1 0 0b172ab9cfc7d9201f3c7461a2e092ac
+
+% 15 1 0 026c207416de29f805a345794aa0c06a
+
+% 16 1 0 08bb9a8661e1d7a31f592e33441fe61f
+
+% 0 1 0 00f92eb709314ebd11e508cabc02fd95
+
+% 0 1 0 1d2695ba78cc68a1108b8d917aad2c9e
+
+% 0 1 0 0cd06872569d72f80867158f6afc9de6
+
+% 1 1 0 1956deb3b0cfb7b31c206441d58538d6
+
+@ 0 1 0 1e0ecb2a8fb804830f2b30205a8124e8
++           label İndeks ve arşiv: oci-layout tar'ı olarak yazılmış tek bir manifest
+
+% 1 1 0 141c2efa9a4977b7177855f45cda31c9
+
+% 2 1 0 0959fe9c7aa9470610c7a9ffcc782d11
+
+% 3 1 0 1a54aa4e3b1641a3157d1889e936fcbb
+
+% 4 1 0 15c5256de301023013c16453c051bbe8
+
+% 6 1 0 03ffdbb5df882404054c62fbc07efabf
+
+% 7 1 0 09e630466e4ac3cd158ac8aafd7a0f20
+
+% 8 1 0 0554dbbb5e4eef7706dd70be2b20fbef
+
+% 9 1 0 19bd0a85720507541ea2f7de38b064a1
+
+% 10 1 0 0e2fd4cc0a4f1bc008ac782f96918053
+
+% 11 1 0 0ff580184f243f880d70bb82ccb77b9f
+
+% 12 1 0 16795e6443f6542b1577e3f2a210b2d0
+
+% 13 1 0 1307fb544726a96c1564f0fd23acc529
+
+% 15 1 0 11d7a44a20d54dc21a50887fca1715ee
+
+% 16 1 0 1c8e4829cf7163bb129c11758945c6ae
+
+% 0 1 0 1b8130be71fce41508cec7f6d6c087cb
+
+% 0 1 0 13a3f82e06b9a23e1f9e6cd5c5bf73f6
+
+% 0 1 0 06815e163f7fc80707491a0170cb6846
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+@ 0 3 0 1c7fb4e15e2668a51adbb2f4fbab2f23
++         Bir `Image`, kendine ait hiçbir yeteneği olmayan sade bir case class'tır; bu yüzden
++         her yerde — JVM'de, Scala.js'te ya da Scala Native'de — kurulabilir ve arşivi bir dosyaya
++         yazan, bir kayıt deposuna gönderen ya da bir daemon'a içe aktaran koda verilebilir.
+
+% 1 1 0 0ce7db8819895a5017db61f8fcc6f803
+
+% 0 1 0 0dc81157b419b908183107a22621fe19
+
+% 0 1 0 1be3d6d953a591401f0057c746d80200
+
+% 1 1 0 05b7e3b8dac598f80b3de452e76d7515
+
+@ 0 9 0 173caf5f5bf3d6ab0da0239b6fc184b9
++     entry .apply   dosya sistemi katmanlarından ve isteğe bağlı bir çalışma zamanı yapılandırmasından bir imaj oluşturur
++         `Image(layers, config, architecture, os, annotations)`, `Image.Config`'i kurar
++         (`architecture` varsayılan olarak `amd64`, `os` ise `linux` olur; `rootfs` katmanların
++         sırayla `diffId`'leridir; `config`, varsa, `ContainerConfig`'tir), onu yapılandırma blob'u için
++         kompakt JSON olarak üretir, `application/vnd.oci.image.config.v1+json` medya türüyle
++         tanımlayıcısını çıkarır, onu ve katmanların tanımlayıcılarını
++         (varsa `annotations`'ı taşıyan) bir `Oci.Manifest` içine sarar ve bu manifesti
++         tek girdili bir `Index`'ten adlandırır. Hiçbir şey bildirilmez: her özet zaten
++         bellekte bulunan baytlardan hesaplanır.
+
+% 2 1 0 192ac50c6545a40f0f738925e946637c
+
+% 3 1 0 1ed552b2abc4a97c04ab2f2524962c16
+
+% 4 1 0 105d9e1c0663684804530e712ded28e7
+
+% 5 1 0 0cdb42351a1a8ba8121f834efa712552
+
+% 7 1 0 1be820c8aab9f77d15286dfd2cff1bab
+
+% 0 1 0 19309df07c9a48760ecc65633f4a7810
+
+% 0 1 0 0a5d541a119db55113eab837060e8d70
+
+% 0 1 0 12c1d3db893d9cb4066508ccc67eb6b4
+
+% 0 1 0 0fa6f6f6412d42a40be2fe473479b004
+
+% 0 1 0 12c95f5fd6602a42160189f4887568d6
+
+% 0 1 0 1d157ecce996767204ad3ee210c98f62
+
+% 0 1 0 132cbf8741492b0f180bbbd053f62f85
+
+% 1 1 0 14a23a7370fb9eb80602f5d36cba0e7b
+
+@ 0 12 0 15936c70d28ecde9134f54f7e8172f5d
++     entry .wasm   bir Wasm OCI Artifact oluşturur: bir Wasm yapılandırması altında tek bir sıkıştırılmamış `application/wasm` katmanı
++         `Image.wasm(component, exports, imports, target, architecture, os, annotations)`, Wasm
++         OCI Artifact yerleşiminin bir WebAssembly iş yükü için öngördüğü biçimdir. Tek katman
++         `Layer.blob(component, media"application/wasm")`'dir: olduğu gibi saklanır, bu yüzden `diffId`'si ve
++         `digest`'i çakışır. Yapılandırma blob'u bir `WasmConfig`'tir (medya türü
++         `application/vnd.wasm.config.v0+json`); `architecture`'ı `wasm`'dır ve `os`'u
++         WASI kuşağını adlandırır (varsayılan olarak `wasip2`); `layerDigests` bileşen blob'unu
++         adlandırır, `component` ise `exports`, `imports` ve isteğe bağlı `target`
++         dünyasını bir `WasmComponent` olarak kaydeder. Manifest, indeks ve arşiv sıradan OCI olanlarıdır; bu yüzden
++         aynı kayıt depoları ve araçlar onu taşır; bir çalışma zamanı, bileşeni bir Wasm motoruna
++         (`io.containerd.wasmtime.v1` gibi bir shim aracılığıyla) vermek için iki medya türüne göre dallanır;
++         `runc`'ye bir rootfs vermek yerine.
+
+% 2 1 0 041d187d468ff0b61b01e5fbac042d44
+
+% 3 1 0 04bc7cca778c7f0a184f04a49b042306
+
+% 0 1 0 1103fc419464cd6b076dbb435b43b567
+
+% 0 1 0 0ac92672543b8caf09d740404614594a
+
+% 0 1 0 0b87afa74cd6ae9b1313c54e402189fa
+
+% 0 1 0 0fb9fd561c633b97132d583ab89bec1e
+
+% 0 1 0 1adfe4776f2a19801f1623c5e6004c0b
+
+% 0 1 0 10f9b70d8a2bb66c1bedff40bfa8dade
+
+% 0 1 0 12202a87c27879ce1e2ee4b0210de2d0
+
+% 0 1 0 1c7c6f307fb801ff07f1ca4aec16dd1f
+
+% 0 1 0 07ac5aa7e88381de1d22ca5ec33770f0
+
+% 1 1 0 1da22cb94abf57671a9c775a0e3de176
+
+@ 0 12 0 1d65146496d753901c0b46d9c8421c9d
++         Arayüzler genellikle elle yazılmaz, bileşenin bağlandığı WIT dünyasından
++         okunur: xenophile'ın `WitDialect.worlds(wit)(name)`'i, `exports` ve `imports`'u
++         doğrudan aktarılan bir dünya verir; anthology'nin OCI ucu ve deponun kendi
++         Wasm uçtan uca paketleyicisi (`tests/wasm/packager`), wasmtime ve `wasmtime serve` altında çalıştırdıkları
++         yapıtları bu şekilde kurar. Baytlar asla ayrıştırılmaz: gerçek bir bileşen nasıl paketleniyorsa
++         rastgele bir yük de öyle paketlenir.
++     entry .dataOpenable   `data.open[Image]()`'in arkasındaki given: bellek içi baytları bir OCI arşivi olarak açar
++         Companion nesnesindeki bir given; bu yüzden içe aktarma gerekmeden çözülür. Bir
++         `Image.DataOpenable` sağlar ve kapsamda bir `Tactic[Oci.Error]`, bir `Tactic[Tar.Error]` ve bir
++         `Tactic[Truncation.Error]` gerektirir; bunları yakalar. Bir dosya sistemi *yolunu* açmak
++         JVM kaynak kümesindeki `imagePathOpenable`'ın işidir.
++     entry .Config   bir OCI imaj yapılandırma belgesi: platform, rootfs diff_id zinciri, çalıştırma yapılandırması ve geçmiş
+
+% 1 1 0 07101a94b1a4b36e0ce140fccc67529c
+
+@ 0 18 0 00365b2cb4f65f7a12bc06c0e4583e43
++           Bir dosya sistemi imajının yapılandırma blob'u (medya türü
++           `application/vnd.oci.image.config.v1+json`); `Image.apply` onu bu şekilde yazar ve
++           `Image.Handle#imageConfig` geri okur. Hedef `#architecture` ve
++           `#os`'u, `diff_ids`'i sırayla sıkıştırılmamış katmanların özetleri olan `#rootfs`'u,
++           isteğe bağlı `#config`'i (neyin çalıştırılacağını belirten bir `ContainerConfig`), derleme `#history`'sini
++           ve `#created` zamanını ile `#author`'ı kaydeder. JSON kodlaması ve çözümü jacinta
++           aracılığıyla türetilir ve üye adları aktarım adlarıdır; bu yüzden `created`,
++           `created` olarak üretilir. `WasmConfig` ile birlikte `Oci.Config`'i oluşturur; bu, hangi tür yapıtı
++           açtığını bilmeyen bir okuyucunun `Image.Handle#config`'ten aldığı
++           birleşimdir.
++       entry #architecture   imajın hedeflediği CPU mimarisi, örneğin `amd64` ya da `arm64`
++       entry #os   imajın hedeflediği işletim sistemi, örneğin `linux`
++       entry #rootfs   `RootFs`: sıkıştırılmamış katmanların sıralı `diff_id`'leri
++       entry #config   imajın nasıl çalıştırılacağını söyleyen `ContainerConfig` ya da `Unset`
++       entry #history   her katmanın nasıl oluştuğu, katman ya da boş değişiklik başına bir `History`, ya da `Unset`
++       entry #created   imajın ne zaman derlendiği, RFC 3339 metni olarak, ya da `Unset`
++       entry #author   imajı kimin derlediği ya da `Unset`
++     entry .Handle   açılmış bir OCI arşivinin kapsamlı görünümü: indeksi, manifesti, yapılandırması ve blob'ları
+
+% 1 1 0 1d18e09e8c3f098a19a6bf9653bc9cb2
+
+@ 0 7 0 19b162c34785ab2314b477fdf5bbbc86
++           `data.open[Image]()` ya da `path.open[Image]()`'in bloğu süresince, ve yalnızca o süre boyunca,
++           sağladığı yetenek: dışlayıcı bir yetenektir, bu yüzden saklanamaz
++           ya da döndürülemez. Arşivin girdileri bir kez okunur ve tanıtıcının ömrü boyunca
++           ada göre dizinlenmiş olarak tutulur; böylece ilkinden sonraki her arama bir eşlem erişimidir;
++           `Image#archive`'in yazdığı arşivler `index.json`'u blob'lardan önce koyar, bu yüzden üst veri yolu
++           ucuzdur. Her metot bir `Tactic[Oci.Error]` alır ve eksik ya da okunamayan bir belge
++           veya blob için `Oci.Error` bildirir.
+
+% 2 1 0 1b5dd8e537de2c9203e097b2f27a4be5
+
+% 3 1 0 17ac8efbbde007c4037ee80a9597482f
+
+% 0 1 0 03214a9eeeaf913115b5b1a17c3cf419
+
+% 1 1 0 0811e1d0a2536a3f09623ed6f34491d1
+
+% 0 1 0 114bf96af995acef184dba6d57783a0c
+
+% 0 1 0 0600cc5e1978ad7110528ed2bfec5b8e
+
+% 2 1 0 09ded996cfb39ee4099c258583d78fef
+
+% 0 1 0 0bfa1edbae4e14310220ed2d7793cc6e
+
+% 0 1 0 1ef464b856c54c240fb7beeaa56fb57d
+
+% 0 1 0 0fca7052a4b9f10301093f21ed9727d2
+
+% 0 1 0 0ae155623cb882270df1c96d7f8b00eb
+
+% 1 1 0 0d07a17d353e001a07ecb7397885ae55
+
+@ 0 5 0 149cc10445d965c70a81b5b3bd68ab49
++           Bir katmana üç yoldan ulaşılır; bu da maliyeti açık kılar: `#compressed` saklanan
++           baytları dokunmadan akıtır, `#layer` onları bir akış olarak açar, `#verified` ise
++           onları toplar ve özeti ile boyutu tanımlayıcıya göre denetler. Elinde bir dosya sistemi imajı mı
++           yoksa bir Wasm yapıtı mı olduğunu bilmeyen bir okuyucu `#config`'i ister;
++           bu, yapılandırma tanımlayıcısının medya türüne göre dallanır.
+
+@ 0 2 0 0943256377c91763054b4eaed3ca010e
++           Yazmak için açma reddedilir: `archive.open[Image](Write)`, `WriteUnsupported` ile
++           `Oci.Error` bildirir.
+
+% 0 1 0 0fea82ef3e30f4991ff0ea1d0166a253
+
+@ 0 30 0 1a623f36bd6bc8dd0bd4153caee3e0e2
++       entry #blob   `sha256:…` özetiyle bir blob, saklanan öbeklerinin bir akışı olarak, doğrulanmadan
++           `blobs/sha256/<hex>` altındaki ham saklanan baytlar (bir katman için gzip ile sıkıştırılmış tar),
++           bir `Stream[Data] over Credit` olarak. Algoritması `sha256` olmayan bir özet için `UnsupportedDigest`,
++           arşivde böyle bir blob yoksa `MissingBlob` ile `Oci.Error`
++           bildirir. Hiçbir şey denetlenmez: denetimli okuma
++           `#verified`'dır.
++       entry #index   `oci-layout` işaretçisi denetlendikten sonra çözülmüş üst düzey `index.json`
++           `oci-layout` belgesini okur ve `imageLayoutVersion`'ının `1.` ile başlamasını
++           şart koşar, ardından `index.json`'u bir `Index` olarak çözer. `MissingLayout`,
++           `UnsupportedLayout`, `MissingIndex` ya da ayrıştırılamayan bir belge için
++           `InvalidBlob` ile `Oci.Error` bildirir.
++       entry #manifest   indeksin ilk manifesti ya da bir tanımlayıcının seçtiği manifest, özeti doğrulanmış olarak
++           `handle.manifest`, `#index`'in ilk tanımlayıcısını alır (hiç yoksa `NoManifest` ile
++           `Oci.Error` bildirir); `handle.manifest(descriptor)` seçilmiş birini alır. Manifest
++           blob'u `#verified` aracılığıyla okunur; bu yüzden bozulmuş bir manifest çözülmek yerine
++           `DigestMismatch` olarak bildirilir; ardından bir `Oci.Manifest` olarak çözülür.
++       entry #imageConfig   bir manifestin çözülmüş `Image.Config`'i, varsayılan olarak ilkinin
++           `handle.imageConfig` ya da `handle.imageConfig(manifest)`: manifestin yapılandırma blob'u,
++           doğrulanmış ve bir `Image.Config` olarak çözülmüş. Bir Wasm yapıtı için blob bir
++           `WasmConfig`'tir ve onu burada çözmek `InvalidBlob` ile başarısız olur; tür bilinmiyorsa
++           `#config` kullanılmalıdır.
++       entry #wasmConfig   bir manifestin çözülmüş `WasmConfig`'i, varsayılan olarak ilkinin
++           `handle.wasmConfig` ya da `handle.wasmConfig(manifest)`: manifestin yapılandırma blob'u,
++           doğrulanmış ve bir `WasmConfig` olarak çözülmüş.
++       entry #config   medya türünün söylediği biçimdeki yapılandırma blob'u: `Image.Config` ya da `WasmConfig`
++           `handle.config` ya da `handle.config(manifest)` bir `Oci.Config` döndürür; yapılandırma
++           tanımlayıcısının medya türü `application/vnd.wasm.config.v0+json` ise blob'u bir `WasmConfig`,
++           aksi hâlde bir `Image.Config` olarak çözer. Bu, bir rootfs'u açıp açmayacağına ya da
++           bir bileşeni örnekleyip örneklemeyeceğine karar veren bir çalışma zamanı için
++           giriş noktasıdır:
+
+% 2 1 0 1700ce0c8b0208ac1c342f93cb505f9a
+
+% 3 1 0 1403afa5683a14c601ce8859aa4d9123
+
+% 1 1 0 1a5597492304bdb01fa6efdb17963222
+
+% 0 1 0 093f435666a93d4c0f09869f5c3fc014
+
+% 2 1 0 15e9901cce3340611b3d687d26c1bec1
+
+% 0 1 0 13c5224ee9a2385e05655f06f0de8f21
+
+% 0 1 0 181909ec6ed6069219ccba7040b3d62e
+
+% 0 1 0 14096428eb9b445f11ccb6f74207614b
+
+% 1 1 0 118a4af32b82530715c33c0595c904ed
+
+@ 0 15 0 0e73c0f25951cdd90d7547c0072cf2bc
++       entry #compressed   bir katmanın saklanan blob'u, olduğu gibi: bir OCI katmanı için gzip ile sıkıştırılmış tar
++           Tanımlayıcının özetiyle `#blob`, bir `Stream[Data] over Credit` olarak; bir katmanı bir
++           arşivden diğerine kopyalamanın en ucuz yolu.
++       entry #layer   bir katmanın içeriği, sıkıştırılmamış tar bayt akışı olarak
++           Tanımlayıcının medya türü `+gzip` sonekini taşıyorsa `#compressed`'i bir gzip çözücüsünden geçirerek,
++           aksi hâlde olduğu gibi akıtır — böylece bir Wasm yapıtının
++           `application/wasm` katmanı bileşenin kendi baytları olarak geri gelir. Akış
++           özete göre denetlenmez, çünkü denetlemek önce onu tüketmek anlamına gelirdi.
++       entry #verified   hevesle toplanan ve tanımlayıcısının özetine ve boyutuna göre denetlenen bir blob
++           Blob'un tamamını bir `Data` içine okur, SHA-256'sını hesaplar ve tanımlayıcının
++           `digest`'iyle karşılaştırır; farklıysa `DigestMismatch(expected, actual)` ile `Oci.Error`
++           bildirir; uzunluğunu da tanımlayıcının `size`'ıyla karşılaştırır, farklıysa
++           `InvalidBlob` bildirir. İsteğe bağlı denetimli yoldur; `#manifest`,
++           `#imageConfig` ve `#wasmConfig` tarafından çözdükleri belgeler için kullanılır.
++     entry .DataOpenable   bellek içi `Data`'yı salt okunur bir OCI arşivi olarak açan `Openable`
+
+% 1 1 0 1c7148b96974b49708ac5cbfadd287d1
+
+@ 0 34 0 18aef5794671efc617c5be4411bd1cdd
++           `Image.dataOpenable`'ın sağladığı sınıf; sonuç türü tam olarak belirtilsin diye
++           anonim değil, adlandırılmıştır. Bir `Data`'yı (`Self`) bir `Image` (`Form`) olarak,
++           hiçbir bayrak olmadan (`Operand = Nothing`) açar ve blok için bir `Image.Handle` (`Result`)
++           verir. Bir `Tactic[Oci.Error]`, bir `Tactic[Tar.Error]` ve bir
++           `Tactic[Truncation.Error]` gerektirir. `Write` içeren bir kip `Oci.Error` ile reddedilir
++           (`WriteUnsupported`): arşivler okunur, yalnızca `Image#archive` tarafından yazılır.
++       entry #Self   `Data`: açılan şey
++       entry #Form   `Image`: açıldığı biçim
++       entry #Operand   `Nothing`: açma bayrağı yoktur
++       entry #Result   `Image.Handle`: bloğun aldığı şey
++       entry #open   baytları bir tar olarak okur, girdileri üzerinde bir `Image.Handle` kurar ve bloğu çalıştırır
++     entry #layers   imajın katmanları, sırayla, en alttaki önce
++     entry #config   yapılandırma belgesi: bir dosya sistemi imajı için `Image.Config`, bir Wasm yapıtı için `WasmConfig`
++         `Oci.Config` birleşimi; `#imageConfig` ve `#wasmConfig` onu bir eşleme olmadan daraltır.
++     entry #configBytes   üretildiği hâliyle yapılandırma blob'u: kompakt JSON, yapılandırma özetinin üzerinden alındığı baytlar
++     entry #configDescriptor   manifestin başvurduğu şekliyle yapılandırma blob'unun tanımlayıcısı
++     entry #manifest   yapılandırmayı ve her katmanı tanımlayıcıyla adlandıran `Oci.Manifest`
++     entry #manifestBytes   üretildiği hâliyle manifest blob'u: kompakt JSON
++     entry #manifestDescriptor   indeksin başvurduğu şekliyle manifest blob'unun tanımlayıcısı
++     entry #index   manifesti adlandıran tek girdili `Index`
++     entry #indexBytes   üretildiği hâliyle `index.json` belgesi: kompakt JSON
++     entry #imageConfig   `Image.Config` olarak yapılandırma, ya da bir Wasm yapıtı için `Unset`
++     entry #wasmConfig   `WasmConfig` olarak yapılandırma, ya da bir dosya sistemi imajı için `Unset`
++     entry #blobs   her blob, bir `(digest, bytes)` çifti olarak: yapılandırma, her katman, ardından manifest
++         `#archive`'in `blobs/sha256/` altına yazdığı içerik; her birinin kanonik
++         `sha256:<hex>` özetiyle anahtarlanmış.
++     entry #archive   OCI image-layout tar'ı olarak imaj: `oci-layout`, `index.json` ve `blobs/sha256/…`
++         `oci-layout` işaretçisini (`{"imageLayoutVersion":"1.0.0"}`), `index.json`'u ve
++         `#blobs`'un her girdisi için onaltılık özetiyle adlandırılmış bir dosyayı tutan bir `Tarfile`; her birinin kipi
++         `UnixMode()`, sahibi ve grubu `0`, mtime'ı `0`'dır; böylece arşiv yeniden üretilebilir. Onu
++         `image.archive.source[Data]` ile bayt olarak okuyup bir dosyaya yazın: sonuç
++         `docker load`, `ctr images import`, `podman load` ve `skopeo copy oci-archive:…`'in
++         kabul ettiği ve `data.open[Image]()`'in geri okuduğu şeydir.
++   entry .Index   bir OCI imaj indeksi: bir ya da daha fazla manifest tanımlayıcısını listeleyen üst düzey `index.json`
+
+% 1 1 0 1775d19ddef7465b009711761b65f5ee
+
+@ 0 10 0 0f59134fa7a5feab142120be38cde198
++         Bir imaj yerleşiminin kökündeki belge (medya türü `application/vnd.oci.image.index.v1+json`);
++         `#manifests`'i, arşivin tuttuğu manifestlerin `Descriptor`'larıdır. `Image.apply` ve
++         `Image.wasm` tek girdili bir indeks yazar; `Image.Handle#index` bir tane geri okur ve
++         `Image.Handle#manifest` varsayılan olarak onun ilk girdisini alır. jacinta aracılığıyla
++         JSON olarak kodlanır ve çözülür.
++     entry #schemaVersion   indeks şema sürümü: her zaman `2`
++     entry #mediaType   indeksin kendi medya türü, `application/vnd.oci.image.index.v1+json`
++     entry #manifests   manifestlerin tanımlayıcıları, sırayla
++     entry #annotations   serbest biçimli `Map[Text, Text]` ek açıklamaları ya da `Unset`
++   entry .Layer   iki özetiyle tek bir imaj katmanı: ham içeriğin `diffId`'si ve saklanan blob'un `digest`'i
+
+% 1 1 0 1e1deea0dcf1e3d707631408e5b60ec0
+
+@ 0 6 0 015a48a75dd0eeec075fb67e11973245
++         Bir katman iki ayrı özet taşır ve OCI biçimi ikisinin de doğru olmasına dayanır.
++         `#diffId`, *sıkıştırılmamış* içeriğin SHA-256'sıdır ve imaj yapılandırmasının
++         `rootfs.diff_ids`'inde kaydedilir; `#digest` ise blob'un *saklandığı hâliyle* SHA-256'sıdır ve
++         manifestin katman tanımlayıcısında `size`'ıyla birlikte kaydedilir. Bir dosya sistemi
++         katmanı için ikisi farklıdır, çünkü saklama tar'ı gzip ile sıkıştırır; bir blob katmanı için ise
++         çakışırlar. İkisi de içerikten tembel olarak, bir kez hesaplanır.
+
+% 2 1 0 1630598e3efd3a7908a0ab6914efeaf7
+
+% 3 1 0 11f277f9b03cb4620e504519be165e34
+
+% 4 1 0 05cb30c4d8d5ac1409e26e80deb5b5df
+
+% 5 1 0 125c052e8ebc35900adb2e41781f5e03
+
+% 7 1 0 17677bb426e838ed17dd4dc5aa4aa23e
+
+% 0 1 0 0bad94727ac0f0de0cbe0a1e2391a3dd
+
+% 0 1 0 15aa8e0b5107e26b1bf6200a3afce4a5
+
+% 0 1 0 047328e2ab763d5c1e849e57d3ba753e
+
+% 0 1 0 1b3587c8824887d803bc3cba97070693
+
+% 1 1 0 045465aa5fc4de400e6468149ace1fba
+
+@ 0 3 0 00408627fe85cfc30eb9567cd85904df
++         Bir `Layer`'ın herkese açık bir kurucusu yoktur: `.apply` bir `Tarfile`'dan bir dosya sistemi
++         katmanı yapar, `.blob` ise herhangi bir medya türünde tek blob'lu bir katman yapar. İçerik
++         ilk kullanıma kadar adla tutulur ve o anda önbelleğe alınır.
+
+% 1 1 0 03af95f5f003c25804451759318b8d9b
+
+% 1 1 0 07db32f81c7a6d5b1fbd9cd20d3ecfd4
+
+@ 0 14 0 11357ca5acbcbdd31fbc11954da18803
++     entry .apply   bir `Tarfile`'dan, gzip ile sıkıştırılmış olarak saklanan bir dosya sistemi katmanı
++         `Layer(tar)`, tar'ın baytlarını ham içerik olarak okur, saklanan blob için onları gzip ile
++         sıkıştırır ve tanımlayıcıyı `application/vnd.oci.image.layer.v1.tar+gzip` olarak türlendirir.
++         Bir özet ya da blob ilk kez istenene kadar hiçbir şey okunmaz.
++     entry .blob   içeriği tek bir opak blob olan, kendi medya türü altında olduğu gibi saklanan bir katman
++         `Layer.blob(data, mediaType)`, bir Wasm OCI Artifact'in `application/wasm` bileşeni için
++         kullandığı biçimdir: sıkıştırma yoktur, bu yüzden `#diffId` ve `#digest` aynı
++         değerdir ve tanımlayıcının `size`'ı verinin uzunluğudur.
++     entry #raw   sıkıştırılmamış içerik: tar baytları ya da blob'un kendisi
++     entry #blob   saklandığı hâliyle içerik: gzip'lenmiş tar ya da blob'un kendisi
++     entry #diffId   imaj yapılandırmasının `rootfs.diff_ids`'inin kaydettiği şekliyle `#raw`'ın `sha256:<hex>` özeti
++     entry #digest   manifestin katman tanımlayıcısının kaydettiği şekliyle `#blob`'un `sha256:<hex>` özeti
++     entry #descriptor   katmanın `Descriptor`'ı: medya türü, `#digest` ve saklanan blob'un boyutu
++   entry .Descriptor   bir OCI içerik tanımlayıcısı: bir blob'u gösteren bir medya türü, bir `sha256:…` özeti ve bir boyut
+
+% 1 1 0 08b9638e0ce9988f0efba4b99d10ddf0
+
+@ 0 8 0 0e1ea9734ca4edfa0a744143696afee2
++         Her OCI belgesinin bir blob'u adlandırmak için kullandığı türlendirilmiş, özetle adreslenen
++         işaretçi: bir manifestin `config`'i ve `layers`'ı, bir indeksin `manifests`'i. `#digest`, blob'un
++         saklandığı hâliyle (bir katman için sıkıştırılmış) `sha256:<lowercase hex>` özeti, `#size` ise
++         bayt uzunluğudur; böylece bir okuyucu blob'u getirip ikisini de denetleyebilir. `Layer#descriptor`
++         bir katman için, `Image#configDescriptor` ve `Image#manifestDescriptor` ise belgeler için
++         bir tane yapar. Spesifikasyonun çok mimarili indeksler için `platform` üyesi henüz
++         modellenmemiştir. Bu, OCI JSON tanımlayıcısıdır; containerd'nin protobuf tanımlayıcısı
++         `Containerd.ContentDescriptor`'dır.
+
+% 1 1 0 01b180c71cddf2ac19ddbb5d8e1159e3
+
+% 0 1 0 0c119ea8191f5d1b09cd8daba1917dea
+
+@ 0 6 0 04a4f03bb55aad95116e7fdd7a649c9c
++     entry #mediaType   blob'un medya türü, örneğin `application/vnd.oci.image.layer.v1.tar+gzip`
++     entry #digest   saklanan blob'un `sha256:<hex>` özeti
++     entry #size   saklanan blob'un bayt cinsinden uzunluğu
++     entry #annotations   serbest biçimli `Map[Text, Text]` ek açıklamaları ya da `Unset`
++     entry #urls   blob'un getirilebileceği URL'ler ya da `Unset`
++   entry .History   bir imaj yapılandırmasının `history`'sindeki tek bir girdi: bir katmanın ya da boş bir değişikliğin nasıl üretildiği
+
+% 1 1 0 0fa84a2f3b8403481321ed7d649c07fc
+
+@ 0 9 0 0c4b46e711c0425b017fb5e27814d109
++         `Image.Config#history` içinde, katman ya da boş değişiklik başına bir tane olmak üzere, sırayla bir kayıt. Her
++         alan isteğe bağlıdır ve ayarlanmamışsa JSON'dan çıkarılır; üye adları aktarım
++         adlarıdır, bu yüzden `created_by` ve `empty_layer` alt çizgilerini korur.
++     entry #created   değişikliğin ne zaman yapıldığı, RFC 3339 metni olarak, ya da `Unset`
++     entry #created_by   katmanı üreten komut ya da `Unset`
++     entry #author   değişikliği kimin yaptığı ya da `Unset`
++     entry #comment   serbest biçimli bir not ya da `Unset`
++     entry #empty_layer   girdi hiçbir dosya sistemi katmanı üretmediğinde `true`, ya da `Unset`
++   entry .RootFs   bir imaj yapılandırmasının `rootfs`'u: sıkıştırılmamış katmanların sıralı `diff_id`'leri
+
+% 1 1 0 1b5f8ea2c44a5d670ceef8132a393b5a
+
+@ 0 7 0 10ee05788d83164a1f923dedf2160745
++         `RootFs(type, diff_ids)`; burada `type` her zaman `layers`'dır ve `diff_ids` her
++         katmanın `Layer#diffId`'sini en alttaki önce olmak üzere listeler. `Image.apply` onu katmanlardan kurar; bir
++         okuyucu açılmış bir katmanın sıkıştırılmamış tar'ını eşleşen girdiye göre denetler.
++         Üye adları aktarım adlarıdır.
++     entry #type   rootfs türü: her zaman `layers`
++     entry #diff_ids   katmanların `diffId`'leri, sırayla
++   entry .ContainerConfig   bir imajın yürütme parametreleri: kullanıcı, ortam, giriş noktası, komut, çalışma dizini, etiketler
+
+% 1 1 0 15eefe80451dec5216c9f49e3cd7e2fa
+
+@ 0 4 0 0834c8a5dad85cda00a3439dbb971dbb
++         Bir `Image.Config`'in `config` üyesi: bir çalışma zamanının imajın dosya sistemiyle
++         ne yaptığı. Üye adları, Docker imaj spesifikasyonundan miras kalan aktarım biçimine uymak için
++         büyük harfle başlar (`Cmd`, `Env`, `WorkingDir`) ve her alan isteğe bağlıdır ve
++         ayarlanmamışsa JSON'dan çıkarılır.
+
+% 2 1 0 1716216ef57683b21c17f2abf72d5923
+
+% 3 1 0 04efd04b264e14430d19f776e899df1d
+
+% 0 1 0 0b0d179b32f442f415e4ec4742325adb
+
+% 0 1 0 0829d7b3d875e5821ce60cfe09db7ed4
+
+% 0 1 0 0d844c8e50e015c51944074f5c8891b6
+
+% 0 1 0 1e9d5134b21dda901276bdb20262ceaa
+
+% 0 1 0 0b94fd899ee332a00c1d1e0305d3615b
+
+% 0 1 0 0f94875a6fd9a1711bc1aeecf39b9749
+
+% 0 1 0 0e1c4cce7a92d59b1dfc80fcf3d15b5a
+
+% 1 1 0 0018ca18e1ccc9d71abd01b926786783
+
+% 1 1 0 005d891d433d49b01b712f034ae1b94f
+
+@ 0 8 0 16a89684e151248a0244c24d8a078eb1
++     entry #User   çalıştırılacak kullanıcı (ve isteğe bağlı olarak grup) ya da `Unset`
++     entry #Env   `NAME=value` girdileri olarak ortam değişkenleri ya da `Unset`
++     entry #Entrypoint   yürütülebilir dosya ve sabit argümanları ya da `Unset`
++     entry #Cmd   `Entrypoint`'e eklenen ya da tek başına çalıştırılan varsayılan argümanlar ya da `Unset`
++     entry #WorkingDir   sürecin başladığı çalışma dizini ya da `Unset`
++     entry #Labels   serbest biçimli `Map[Text, Text]` etiketleri ya da `Unset`
++     entry #StopSignal   konteyneri durduran sinyal, örneğin `SIGTERM`, ya da `Unset`
++   entry .WasmConfig   bir Wasm yapıtı yapılandırma belgesi: WASI kuşağı, bileşen blob'unun özeti ve arayüzleri
+
+% 1 1 0 1ec35df3b9b6930b0b5cb936b422e366
+
+@ 0 10 0 03a9f2ac488cf7ad1d65e24810eb04ea
++         Bir Wasm OCI Artifact'in yapılandırma blob'u (medya türü
++         `application/vnd.wasm.config.v0+json`). Bir `Image.Config`'in duracağı yerde durur, ama
++         bir dosya sistemi yerine bir bileşeni tanımlar: `rootfs` yoktur, çünkü
++         üst üste yığılacak katman yoktur; `#layerDigests` tek `application/wasm` blob'unu
++         doğrudan adlandırır, `#component` ise ihtiyaç duyduğu arayüzleri belirtir. `#architecture` `wasm`'dır
++         ve `#os` WASI kuşağını adlandırır (`wasip1`, `wasip2` ya da `wasip3`): bir çalışma zamanı
++         bir Wasm iş yükünü tanıyabilmek için bu iki alana göre dallanır. `Image.wasm` bir tane
++         kurar, `Image#wasmConfig` ve `Image.Handle#wasmConfig` onu geri verir ve o, `Oci.Config`'in
++         bir koludur. JSON, spesifikasyonun camelCase `layerDigests` anahtarını kullanır ve
++         ayarlanmamışsa `created` ile `author`'ı çıkarır.
+
+% 1 1 0 1647ad586a77d11000e2affe75c5f112
+
+% 0 1 0 03b40c42b2e7d85504ceae990c01c960
+
+@ 0 7 0 11160a31d384e4f7037844025d57ec14
++     entry #created   yapıtın ne zaman derlendiği, RFC 3339 metni olarak, ya da `Unset`
++     entry #author   yapıtı kimin derlediği ya da `Unset`
++     entry #architecture   her zaman `wasm`
++     entry #os   WASI kuşağı: `wasip1`, `wasip2` (varsayılan) ya da `wasip3`
++     entry #layerDigests   yapıtın katmanlarının özetleri: tek `application/wasm` blob'u
++     entry #component   dışa aktarımları, içe aktarımları ve hedef dünyayı adlandıran `WasmComponent` ya da `Unset`
++   entry .WasmComponent   bir Wasm yapıtı yapılandırmasının `component` üyesi: dışa ve içe aktardığı arayüzler ve hedef dünyası
+
+% 1 1 0 1a15447eb7c326de0274dbe120f61b64
+
+@ 0 8 0 1ac6245b156068481d4d2bc976e38fa8
++         Bir Wasm OCI Artifact'in, bileşeninin göre derlendiği Component Model sözleşmesi hakkında
++         söyledikleri: `#exports`, sunduğu arayüzler (`wasi:http/incoming-handler@0.2.0`),
++         `#imports`, ihtiyaç duyduğu yetenekler (`wasi:io/streams@0.2.0`) ve `#target`, varsa uyduğu
++         standart dünya (`wasi:http/proxy@0.2.0`). Wasm OCI Artifact yerleşimi
++         `wasip2` yapıtları için bu üyeyi şart koşar ve bir ana makinenin, bileşeni getirmeden önce,
++         iş yükünü karşılayıp karşılayamayacağına karar vermesini sağlayan budur. `Image.wasm` onu
++         `exports`, `imports` ve `target` parametrelerinden kurar; bunlar genellikle bileşenin bağlandığı
++         WIT dünyasından okunur.
+
+% 1 1 0 1d845ace6791ff4710a7ca81e1a9975a
+
+@ 0 3 0 0fdfff5744ba63e8034ace70d7047ade
++     entry #exports   bileşenin dışa aktardığı arayüzler, `namespace:package/interface@version` adları olarak
++     entry #imports   bileşenin içe aktardığı arayüzler
++     entry #target   bileşenin hedeflediği standart dünya ya da `Unset`
+
+@ 0 1 0 080d19a92cacc1f90e73c2d681343003
++ entry .ImageOpenable   bir dosya sistemi yolunu salt okunur bir OCI arşivi olarak açan `Openable`
+
+% 1 1 0 1254c3ea865d3b9a1dd37cb1434043cc
+
+@ 0 7 0 012c3d83e779c8921906f6297218ae7d
++       JVM kaynak kümesindedir, çünkü tar'ı diskten bitumen'in `TarOpenable`'ı aracılığıyla
++       okur. `ImageOpenable[path]`, `Abstractable across
++       Paths to Text` olan herhangi bir `path`'i (`Self`) bir `Image` (`Form`) olarak, bayrak olmadan (`Operand = Nothing`) açar
++       ve blok için bir `Oci.Image.Handle` (`Result`) verir. Bir `Tactic[Oci.Error]`, bir
++       `Tactic[Tar.Error]` ve bir `Tactic[Truncation.Error]` gerektirir ve `Write` içeren bir kipi
++       `Oci.Error` (`WriteUnsupported`) ile reddeder. `imagePathOpenable` given'ı onu
++       sağlar; böylece bir program sınıfı adlandırmak yerine `path.open[Oci.Image]()` yazar.
+
+% 0 1 0 02a89a74042fd71e1543c2c219686117
+
+@ 0 5 0 11f51cb6a693524303820b44b8795636
++   entry #Self   açılan yol türü
++   entry #Form   `Image`: açıldığı biçim
++   entry #Operand   `Nothing`: açma bayrağı yoktur
++   entry #Result   `Image.Handle`: bloğun aldığı şey
++   entry #open   yolu bir tar olarak açar, girdileri üzerinde bir `Image.Handle` kurar ve bloğu çalıştırır
+
+@ 0 6 0 1e2b55fd8ef4b85214ebc066ed7828e1
++ entry .imagePathOpenable   JVM'de `path.open[Image]()`'in arkasındaki given: bir arşiv dosyasını imaj olarak açar
++     JVM kaynak kümesinde, `soundness.*` aracılığıyla dışa aktarılan üst düzey bir given; böylece
++     şemsiye içe aktarmayla kapsamdadır. `Abstractable across Paths to Text` olan herhangi bir yol türü
++     için bir `ImageOpenable[path]` sağlar ve ihtiyaç duyduğu `Tactic[Oci.Error]`,
++     `Tactic[Tar.Error]` ve `Tactic[Truncation.Error]`'ı yakalar. Tanıtıcı yalnızca blok
++     boyunca yaşar.
+
+% 2 1 0 0d4461fea2846f7c1e2bff67488f91ac
+
+% 3 1 0 091090db2b0e8ae314179d1aa1ced2a6
+
+% 4 1 0 1516b2c974f19c0615149a5e6d29b93d
+
+% 5 1 0 1f84181074cd251000676290e2fd624e
+
+% 1 1 0 0e3bcc542e4df8490371466e2b036867
+
+% 0 1 0 0808cee7fdc1c9c400d9b60d971a1c63
+
+% 0 1 0 1e70cc9ee6135a6816289077923f9521
+
+% 0 1 0 1f646a2facc3ea2a13b24279e9f9f73a
+
+% 1 1 0 1f12e59163ac2f7d0d41c82a8bcb891c
+
+@ 0 1 0 1e9fdf3c14c23f601758a7f04cd4b728
++ entry .Containerd   bağlı bir containerd istemcisi: metot başına bir gRPC çağrısı, bir ad alanına bağlı
+
+% 1 1 0 0c910962783027cc04c3a8d4c536b23a
+
+@ 0 7 0 040ae7ce9a0efe131c2da53f0c6a4ebf
++       `Containerd(endpoint, namespace)`, bir containerd daemon'ına bir `Http2.Endpoint` üzerinden
++       bağlanır — normalde şifresiz HTTP/2 taşıyan `/run/containerd/containerd.sock` gibi bir Unix soketi —
++       ve her çağrıyı, zorunlu `containerd-namespace` başlığı olarak gönderilen tek bir containerd
++       ad alanına bağlar. Bağlantı arka planda daemon'lar çalıştırır; bu yüzden
++       istemci bir `supervise` kapsamı içinde oluşturulmalıdır ve ortamdaki `Monitor`'ı tutan
++       `#channel`'ını saklar: bir `Containerd` kendisi bir yetenektir ve türü belirtildiği yerde
++       `Containerd^` olarak yazılır.
+
+@ 0 10 0 05d63d8e2dd535f20ac65abb5c12b26b
++       Her metot, paylaşılan kanal üzerinde tek bir tekli gRPC çağrısıdır ve `containerd` bileşeninin
++       türlendirilmiş ileti kayıtlarını alışveriş eder: `#version`; containers servisinde `#containers`, `#container`,
++       `#createContainer` ve `#deleteContainer`; `#namespaces`,
++       `#createNamespace` ve `#deleteNamespace`; `#images`, `#image` ve `#deleteImage`;
++       ve konteynerlerin içinde çalışan görevler için `#createTask`, `#startTask`,
++       `#killTask`, `#waitTask`, `#deleteTask`, `#task` ve `#tasks`. Her çağrı bir
++       `Monitor` ve `Grpc.Error` (daemon'dan sıfır olmayan bir gRPC durumu),
++       `Http2.Error`, `Async.Error` ve `Protobuf.Error` için taktikler gerektirir; daemon'ı değiştiren her
++       çağrı `info` düzeyinde bir `Containerd.Event` günlüğe yazar; bu yüzden bir `Containerd.Event is Loggable`
++       kapsamda olmalıdır.
+
+% 2 1 0 0339880d2191775f1f455a4392dbb8cd
+
+% 3 1 0 026f94dddac7d13e03297270ac26b25d
+
+% 4 1 0 10fa98f8afb6144600d3236cf8a12914
+
+% 5 1 0 1896beaee7a7a2d305fa8a719a2ee636
+
+% 6 1 0 0a375629e4fc79110b4e113fff948eba
+
+% 7 1 0 1a7fd89b78fcb69a1da3b2204de01f41
+
+% 8 1 0 052e2943fd5964fe189623fefecda702
+
+% 9 1 0 1c678c10074b838a0a10cc1e725047c4
+
+% 10 1 0 024ef867edddbd0902ce70fa52c95498
+
+% 12 1 0 03f656f1810b9acb14d934ca7278d9f7
+
+% 13 1 0 079bb36d3d0652171e453c26df587910
+
+% 0 1 0 0a9baafc5ea05ff2050c3fa85f509ff1
+
+% 0 1 0 0655208f0e1d1a7b1c9f451366394332
+
+% 0 1 0 1332df82a8308784196ea35b0ef6aadf
+
+% 0 1 0 1da1aef7ce6e7d540cd0a4f15c97a93a
+
+% 0 1 0 1029b8c568f79cf60166729a8529298a
+
+% 0 1 0 0e5fedcbb84bf2fd1f8eb895030b3377
+
+% 0 1 0 0d35e0450e9cccc805e5a7055fdfa48e
+
+% 0 1 0 1564062b72cfc73d033567d138137b71
+
+% 0 1 0 1bbdde5f787cdc950bb27133df043e15
+
+% 0 1 0 10969cabe1c296441f5ee39dc66fb5d3
+
+% 0 1 0 05ae4a686152df6b0dc98799c27c3c62
+
+% 1 1 0 15c3e61530a3604508e234181662267b
+
+@ 0 4 0 186e57c458f297f812e64422e7549380
++       Bir konteyner bir tanımdır; bir *görev* onun çalışan bir örneğidir: konteynerden
++       kök dosya sisteminin `Mount`'larıyla oluşturulur, başlatılır, sinyal gönderilir, beklenir ve
++       bu sırayla silinir (containerd, toplamadığı bir görevi silmeyi reddeder).
++       `Workload` açılabiliri bu diziyi bir kapsam için, her çıkış yolunda söküm ile birlikte gerçekleştirir.
+
+% 0 1 0 0db791d9a166ff000ada6c6325d4cb9e
+
+% 0 1 0 1c03c192532fd14002374cd82b8e7bb9
+
+% 0 1 0 0a8e15508c22531c14beaf52327a4588
+
+@ 0 20 0 18cd46d119c569a31e3c0ba7de1c6e4f
++   entry .apply   bir containerd uç noktasına bağlanır, her çağrıyı bir ad alanına bağlar
++       `Containerd(endpoint, namespace)`, herhangi bir `Connectable` ve `Showable` uç nokta türü
++       üzerinde bir `Http2.Endpoint` ve ad alanı adını alır, varsayılan üst verisi
++       `containerd-namespace: <namespace>` taşıyan bir `Grpc.Channel` açar ve istemciyi döndürür.
++       Bir `Monitor` ve bir `Probate` (`supervise`'dan, bir `probates` given'ı ile) ve
++       `Async.Error` ile `Socket.Error` için taktikler gerektirir; ikincisi soket bağlanamazsa
++       bildirilir. Sonuç monitörü yakalar.
++   entry #channel   her çağrının üzerinde yapıldığı, ad alanını varsayılan üst verisinde taşıyan `Grpc.Channel`
++   entry #version   daemon'ın sürümü ve derleme revizyonu, bir `VersionResponse` olarak
++       Bir `Empty` istekle `containerd.services.version.v1.Version` çağrısı.
++   entry #containers   bağlı ad alanındaki konteynerler, isteğe bağlı olarak containerd filtreleriyle daraltılmış
++       `client.containers()` ya da `client.containers(filters)`, containers servisinin `List`
++       çağrısı. Filtreler, `labels."tier"==db` gibi containerd filtre ifadeleridir; boş
++       bir liste her şeyi döndürür.
++   entry #createContainer   bir konteyneri kaydeder ve onu daemon'ın sakladığı hâliyle döndürür
++       containers servisinin `Create` çağrısı. `Container`'ın `spec`'i OCI çalışma zamanı
++       spesifikasyonunu bir `AnyMessage` olarak, olduğu gibi aktarılarak taşır; `runtime`'ı ise
++       çalışma zamanı eklentisini (`io.containerd.runc.v2`) adlandırır. `Containerd.Event.ContainerCreated` günlüğe yazar.
++   entry #container   id'ye göre tek bir konteyner, bir `Container` olarak
++       containers servisinin `Get` çağrısı; daemon'da bulunmayan bir konteyner için sonuç bir
+
+% 0 1 0 1d41cb433c7129f80c72a98c87f73adf
+
+@ 0 17 0 1fdc06c4f0e723190e82db4a9be88192
++   entry #deleteContainer   bir konteyneri id'ye göre kaldırır
++       containers servisinin `Delete` çağrısı. `Containerd.Event.ContainerDeleted` günlüğe yazar. Canlı
++       bir görevi olan bir konteyner silinemez: önce görev silinmelidir.
++   entry #namespaces   daemon'daki ad alanları, isteğe bağlı olarak filtrelenmiş
++       `client.namespaces()` ya da `client.namespaces(filter)`, namespaces servisinin `List`
++       çağrısı; bu çağrının kendisi bağlı ad alanıyla sınırlı değildir.
++   entry #createNamespace   bir ad alanı oluşturur ve onu saklandığı hâliyle döndürür
++       Bir ad ve etiketlerden oluşan bir `Namespace` ile namespaces servisinin `Create` çağrısı.
++   entry #deleteNamespace   bir ad alanını adına göre kaldırır
++       namespaces servisinin `Delete` çağrısı.
++   entry #images   bağlı ad alanındaki imajlar, isteğe bağlı olarak filtrelenmiş, `ImageRecord`'lar olarak
++       `client.images()` ya da `client.images(filters)`, images servisinin `List` çağrısı. Bir
++       `ImageRecord` daemon'ın üst verisidir — ad, etiketler ve manifestin bir `ContentDescriptor`'ı —
++       imaj içeriği değil; bir imaj bir `Oci.Image#archive`'den
++       `ctr images import` ile yüklenir, çünkü içerik deposu bu istemcinin parçası değildir.
++   entry #image   referansa göre tek bir imaj, bir `ImageRecord` olarak
++       images servisinin `Get` çağrısı; referans olarak örneğin
+
+% 0 1 0 1b08e17fa04e566112d5d2790adaf765
+
+@ 0 24 0 1fc9e4e0612ca5751d7265391a20f83d
++   entry #deleteImage   bir imajı referansına göre kaldırır, isteğe bağlı olarak içeriğinin toplanmasını bekler
++       `client.deleteImage(name)` ya da `client.deleteImage(name, sync = true)`, images
++       servisinin `Delete` çağrısı; `sync`, çağrının yalnızca çöp toplamadan sonra dönmesini sağlar.
++       `Containerd.Event.ImageDeleted` günlüğe yazar.
++   entry #createTask   bir konteyner için kök dosya sistemi bağlamalarıyla bir görev oluşturur ve görevin pid'ini döndürür
++       `client.createTask(containerId, rootfs, options)`, tasks servisinin `Create` çağrısı.
++       `rootfs`, kök dosya sisteminin `Mount`'larıdır (tipik olarak açılmış bir anlık görüntünün
++       bir overlay'i), `options` ise çalışma zamanı seçeneklerinin bir `AnyMessage`'ıdır, varsayılan olarak
++       boştur. Sonuç, konteyner id'sinden ve yeni, henüz başlatılmamış görevin ana makine pid'inden oluşan
++       bir `CreateTaskResponse`'tur. `Containerd.Event.TaskCreated` günlüğe yazar.
++   entry #startTask   oluşturulmuş bir görevi başlatır ve ana makine pid'ini döndürür
++       `client.startTask(containerId)` ya da bir exec süreci için `client.startTask(containerId, execId)`;
++       tasks servisinin `Start` çağrısı. `Containerd.Event.TaskStarted` günlüğe yazar.
++   entry #killTask   bir göreve ya da konteynerindeki her sürece bir sinyal gönderir
++       `client.killTask(containerId, signal, execId, all)`, tasks servisinin `Kill` çağrısı;
++       sinyal bir sayı olarak verilir (`SIGTERM` için `15`, `SIGKILL` için `9`); `all`, konteynerdeki
++       her süreci hedefler. `Containerd.Event.TaskKilled` günlüğe yazar.
++   entry #waitTask   bir görevin çıkmasını bekler ve çıkış durumunu ve zamanını döndürür
++       `client.waitTask(containerId)` ya da `client.waitTask(containerId, execId)`, tasks
++       servisinin `Wait` çağrısı; süreç çıkana kadar bloklar ve bir
++       `WaitResponse` döndürür. Başlatılmış bir görev silinebilmeden önce beklenmelidir.
++   entry #deleteTask   bir görevi siler ve son çıkış durumunu döndürür
++       `client.deleteTask(containerId)` ya da `client.deleteTask(containerId, execId)`,
++       tasks servisinin `Delete` çağrısı; bir `DeleteTaskResponse` döndürür. Günlüğe yazılan:
+
+% 0 1 0 1be835e702866df703e0b75098149a60
+
+@ 0 5 0 00532012cac2ea871d2fa0d00883a7db
++   entry #task   tek bir görevin durumu, bir `Workload` olarak
++       `client.task(containerId)` ya da `client.task(containerId, execId)`, tasks servisinin
++       `Get` çağrısı; `Workload#state`, `ProcessStatus`'tur.
++   entry #tasks   daemon'ın bildiği her görev, isteğe bağlı olarak filtrelenmiş
++       `client.tasks()` ya da `client.tasks(filter)`, tasks servisinin `List` çağrısı.
+
+@ 0 1 0 1c4ff770151d60da038c87513fafe988
++   entry .ProcessStatus   bir görevin sürecinin durumu: `Unknown`, `Created`, `Running`, `Stopped`, `Paused` ya da `Pausing`
+
+% 1 1 0 0e5d06ba76369f020f5853a9a430e6e0
+
+@ 0 5 0 1627534bbc370a6a18a496adfcb309ab
++         containerd'nin süreç durumu; bir `Workload` içinde sayısal `#code`'u olarak taşınan bir protobuf
++         enum'u: `Unknown` (0), `Created` (1), `Running` (2), `Stopped` (3), `Paused` (4) ve
++         `Pausing` (5). `Workload#state` ve `Workload.Handle`'ın `state()`'i bir kodu bunlardan
++         birine çözer; `Workload(…, status = ProcessStatus.Running.code)` ise diğer yöne
++         gider.
+
+% 1 1 0 0c8ad4471fe4e6980a3177b6e5e19594
+
+@ 0 2 0 066a735af92df5890cf56eb52a629ea5
++     entry .of   bir kod için durum ya da enum'un bilmediği bir sayı için `Unset`
++     entry #code   containerd'nin hat üzerinde gönderdiği sayısal değer
+
+@ 0 1 0 01a50289fecf2542143e396308227ed3
++   entry .Event   containerd istemcisinin daemon'ı değiştirirken günlüğe yazdıkları
+
+% 1 1 0 06f967b7b96f7dd31557a58153856788
+
+@ 0 1 0 0c59a220391a9cf211982d70a7e451ba
++         `Containerd`'nin daemon'da yaptığı her değişiklik `info` düzeyinde günlüğe yazılır: `ContainerCreated(id)`,
+
+% 0 1 0 1a238e8c93ab92dd109259080b61f6ab
+
+@ 0 6 0 09d25d258b19f8a70ca340f94b6cade1
++         `TaskStarted(container, pid)`, `TaskKilled(container, signal)` ve
++         `TaskDeleted(container)`. `ImageDeleted` dışındaki hepsi `Log.Process` ile etiketlenir;
++         `ImageDeleted` ise `Log.Resource` ile etiketlenir. Okumalar (`containers`, `version`, `task`, …) hiçbir şey
++         günlüğe yazmaz. Her istemci metodu için kapsamda bir `Containerd.Event is Loggable` bulunmalıdır;
++         `logging.silentLogging` onları atar.
++     entry .communicable   her olayı bir ileti olarak üretir, örneğin _started the task for container `web` as PID `4321`_
+
+@ 0 1 0 0c1b1b2d4ed36eef1bd8ff82aa1f1796
++   entry .AnyMessage   protobuf `google.protobuf.Any`: tür URL'siyle birlikte serileştirilmiş bir ileti, olduğu gibi aktarılır
+
+% 1 1 0 13fa78cf349ad5fe01de39ea1cb3bd2e
+
+@ 0 5 0 14fd5f7cf6612cc90f06e4fe25702a1c
++         containerd opak yükleri — bir konteynerin OCI çalışma zamanı spesifikasyonu, bir çalışma zamanının
++         seçenekleri, bir görevin seçenekleri — `Any` iletileri olarak taşır; bu istemci onları ne kurar ne de
++         yorumlar: `#typeUrl` ileti türünü adlandırır, `#value` ise serileştirilmiş baytlarını
++         bir `AnyMessage.Payload` olarak tutar. `scala.Any`'den uzak durmak için `AnyMessage` olarak adlandırılmıştır. Boş bir
++         `AnyMessage()`, bir iletinin bir tane aldığı her yerde varsayılandır.
+
+% 2 1 0 1a11343bec7a0a2411aa9b832ccd6725
+
+% 3 1 0 16a85729c0c63afb053aa180b33eb046
+
+% 4 1 0 02777697cae4dddf1aa8be82c6b5223b
+
+% 0 1 0 11511f39fac0521310279696b1356e4b
+
+% 0 1 0 1ac43f34df33d78312e1dc9d867319d6
+
+% 0 1 0 18a0dac7e1966489196c2f09cf40502c
+
+% 1 1 0 1fce13a474dd5a401aab61adae00d45b
+
+@ 0 1 0 08b4eff539a493a509b785fec508f90d
++     entry .Payload   bir `AnyMessage`'ın serileştirilmiş baytları, opak, değişmez bir bayt dizisi olarak
+
+% 1 1 0 0194eaf5758a760e163cc93b54f18be3
+
+@ 0 11 0 0adb4bd0885e98a2071e5a2e25fc9855
++           Çıplak bir `Data` alanı yerine dondurulmuş bir bayt dizisi üzerinde bir opak tür; böylece
++           protobuf türetmesi onu sade, yakalamasız bir değer olarak görebilir. `Payload(data)` bir
++           `Data`'yı sarar, `.empty` sıfır uzunluklu yüktür ve `AnyMessage` üzerindeki `data`
++           genişletmesi onu geri okur. Hat üzerinde uzunlukla sınırlandırılmış bir alan olarak kodlanır.
++       entry .empty   sıfır uzunluklu yük, bir `AnyMessage`'ın varsayılan `value`'su
++       entry .apply   bir `Data`'yı yük olarak sarar
++       entry .encodable   bir yükü uzunlukla sınırlandırılmış bir protobuf alanı olarak kodlar
++       entry .decodable   uzunlukla sınırlandırılmış bir protobuf alanını yük olarak çözer
++     entry .data   `payload.data`: yükün baytları, `Data` olarak
++     entry #typeUrl   serileştirilmiş iletinin türünü adlandıran tür URL'si
++     entry #value   serileştirilmiş ileti, bir `AnyMessage.Payload` olarak
+
+@ 0 1 0 1d6cf7d3f508bdf11d1aa3ea490e3599
++   entry .Timestamp   protobuf `google.protobuf.Timestamp`: Unix döneminden bu yana saniyeler ve nanosaniyeler
+
+% 1 1 0 1b77920a7b92f2d61b96ca06066bf6a3
+
+@ 0 8 0 134d41614d8ec27f058e6ab54037eb2f
++         containerd'nin kayıtlarının taşıdığı zaman damgası (`Container#createdAt`, `Workload#exitedAt`,
++         …): tam `#seconds` ve bir `#nanos` kesri. `soundness` şemsiyesine **dışa aktarılmaz**,
++         çünkü bu adı aviation'ın `Timestamp`'i tutar:
++         `embarcadero.Timestamp` yazılmalıdır. anticipation'ın genel zaman soyutlaması aracılığıyla
++         herhangi bir an türüne ve ondan dönüşür; böylece bir aviation `Instant`'ı iki kütüphane arasında
++         bağımlılık olmadan, milisaniye hassasiyetinde çalışır: genel
++         gösterim dönem milisaniyeleridir, bu yüzden protobuf'un milisaniye altı nanosaniyeleri
++         taşınmaz.
+
+% 2 1 0 1dd1374dc63b6afb10bc718d3dcf4e03
+
+% 3 1 0 041d717b6477a7080b0e5326b30e6913
+
+% 0 1 0 19940f9abf69810d1d45cc6b4014a99b
+
+% 0 1 0 1d3a81f1652a644b15f644acf7c4aa98
+
+% 0 1 0 0715040fc65625100180849da4cd6710
+
+% 0 1 0 0a34c47ac2bb4fee164d9ee14787ec59
+
+% 0 1 0 0d2ececd57f471aa01e3d03ff7930bf5
+
+% 0 1 0 0b6b79c1106a89db125b6a1205c3b53a
+
+% 1 1 0 08af6a62c48cefd013c448e61e029a69
+
+@ 0 4 0 0bf491ec3a894f180eed9e6ef0c1ac96
++     entry .of   `Abstractable across Instants to Long` olan herhangi bir an türünden, milisaniye hassasiyetinde bir zaman damgası
++     entry #seconds   Unix döneminden bu yana tam saniyeler
++     entry #nanos   nanosaniye kesri, `0` ile `999999999` arası; `.of` ile yapıldığında bir milyonun katı
++     entry #instant   `Instantiable across Instants from Long` olan herhangi bir an türü olarak zaman damgası, milisaniye hassasiyetinde
+
+@ 0 1 0 0807f16dbee0f1e01153d2bcb1e098de
++   entry .Container   bir containerd konteyner kaydı: id, etiketler, imaj, çalışma zamanı, OCI spesifikasyonu, anlık görüntü ve zaman damgaları
+
+% 1 1 0 11c82f3a2fbd247b17eed51d1b0890ee
+
+@ 0 6 0 1b457b93a69856981dffc29ee8d9739a
++         containers servisinin üst veri kaydı; daemon ile gidiş-dönüş yapabilmesi için protobuf alan numaraları
++         korunmuştur; istemcinin modellemediği alanlar
++         (`extensions` eşlemi) çözülürken atlanır. Yalnızca `#id` zorunludur: `Container(t"web",
++         image = t"docker.io/library/alpine:latest")`, `Containerd#createContainer` ile kaydedilecek
++         ya da bir `Workload` olarak açılacak eksiksiz bir tanımdır. Bir konteyner bir süreç değil,
++         bir tanımdır; çalışan, onun için yapılan görevdir.
+
+% 0 1 0 0cbcf9ff8e4650ec127d1a2666135e93
+
+% 1 1 0 18d9242921d8190a06c6f3d0f1ab28aa
+
+@ 0 10 0 160ad81f9ff72c8a0952993e76712b96
++     entry #id   konteynerin ad alanında benzersiz olan id'si
++     entry #labels   serbest biçimli `Map[Text, Text]` etiketleri; containerd filtreleri bunlara göre seçebilir
++     entry #image   konteynerin yapıldığı imajın referansı
++     entry #runtime   `Runtime` bağlaması: çalışma zamanı eklentisinin adı ve seçenekleri
++     entry #spec   opak bir `AnyMessage` olarak OCI çalışma zamanı spesifikasyonu
++     entry #snapshotter   konteynerin kök dosya sistemini tutan anlık görüntüleyici
++     entry #snapshotKey   konteynerin anlık görüntüsünün anahtarı
++     entry #createdAt   daemon'ın kaydı ne zaman sakladığı, bir `Timestamp` olarak
++     entry #updatedAt   kaydın en son ne zaman değiştiği, bir `Timestamp` olarak
++     entry #sandbox   varsa konteynerin ait olduğu korumalı alan
+
+@ 0 1 0 0af3390bd59d641f1daa045ff7e1f5d0
++   entry .ContentDescriptor   containerd'nin bir blob için protobuf tanımlayıcısı: medya türü, özet, boyut ve ek açıklamalar
+
+% 1 1 0 051623fa8943b30f1f8009bc133ba41e
+
+@ 0 4 0 066f3a1ec3531a70153213510d4730ce
++         `containerd.types.Descriptor` iletisi; bir `ImageRecord#target` manifestini bununla
++         gösterir. Kütüphanenin diğer tarafında aynı anlamı taşıyan OCI JSON `Oci.Descriptor`'dan uzak durmak için
++         `ContentDescriptor` olarak adlandırılmıştır. `platform` üyesi
++         modellenmemiştir.
+
+% 1 1 0 00f5e17205f5403611c0b5609f83c3dd
+
+@ 0 4 0 110129439c3b3a110bde1a424f27d493
++     entry #mediaType   blob'un medya türü, metin olarak
++     entry #digest   blob'un `sha256:<hex>` özeti
++     entry #size   blob'un bayt cinsinden uzunluğu
++     entry #annotations   serbest biçimli `Map[Text, Text]` ek açıklamaları
+
+@ 0 1 0 1d9df66d310f2f14031693558edade22
++   entry .ImageRecord   bir containerd imaj kaydı: etiketler ve zaman damgalarıyla, içeriği gösteren bir referans adı
+
+% 1 1 0 17a6efbe10a7a8070783c139447b06b5
+
+@ 0 5 0 15bda0f95b910cc210bcb0c9e6669d0c
++         images servisinin üst veri kaydı; `Containerd#images` ve
++         `Containerd#image` bunu döndürür: `#name` referanstır (`docker.io/library/alpine:latest`),
++         `#target` ise içerik deposundaki manifestin `ContentDescriptor`'ıdır. Bu kütüphanenin kurduğu
++         OCI `Oci.Image`'dan uzak durmak için `ImageRecord` olarak adlandırılmıştır; kayıt içerik değil,
++         daemon'ın indeks girdisidir.
+
+% 1 1 0 1abd2390c85b7bb104e5034141dea95d
+
+@ 0 5 0 0c46a9b72e2df0431d8af7a68b5c389c
++     entry #name   imaj referansı
++     entry #labels   serbest biçimli `Map[Text, Text]` etiketleri
++     entry #target   imajın manifestinin `ContentDescriptor`'ı
++     entry #createdAt   daemon'ın kaydı ne zaman sakladığı, bir `Timestamp` olarak
++     entry #updatedAt   kaydın en son ne zaman değiştiği, bir `Timestamp` olarak
+
+@ 0 1 0 18ed60be08dc821c13bb2711875ec7d7
++   entry .Mount   bir görevin kök dosya sistemindeki bir bağlama: bir türle ve seçeneklerle bir hedefe bağlanan bir kaynak
+
+% 1 1 0 146c10048862ddb7159e8a9da1f87a27
+
+@ 0 3 0 1c97f62ee0c6ffac0b51e4fd9c535ed0
++         `containerd.types.Mount` iletisi; `Containerd#createTask`'a görevin
++         `rootfs`'u olarak, `container.open[Workload](…)`'a ise bayrakları olarak verilir; `#mountType`, proto'nun
++         `type`'ıdır. Açılmış bir anlık görüntünün overlay'i yaygın durumdur:
+
+% 2 1 0 15e8e983a98bbde804ec0d34c37cd78a
+
+% 3 1 0 117f247dce220a5e0d0e0ed7eb41ca2d
+
+% 0 1 0 1b58183dfed5ab2e0fda5096d8b274f0
+
+% 0 1 0 05b5616e5cd8c35d02014891ea63d7c2
+
+% 1 1 0 00059d7b8fae86ac10305f2c721e636d
+
+@ 0 4 0 12bb7e8d12ea09f603ff666adc1ab27f
++     entry #mountType   dosya sistemi türü, örneğin `overlay` ya da `bind`
++     entry #source   bağlanan şey
++     entry #target   görevin kökü içinde bağlandığı yer
++     entry #options   `key=value` girdileri olarak bağlama seçenekleri
+
+@ 0 1 0 073cba3c365693020cf279967c17c58a
++   entry .Namespace   bir containerd ad alanı: konteynerler, imajlar ve görevler için etiketli bir yalıtım kapsamı
+
+% 1 1 0 1b7019c818bc3a13032c34909a35dc27
+
+@ 0 5 0 1f7790085e287a40019e7b2880a558c0
++         namespaces servisinin kaydı: bir `#name` (`default`, `k8s.io`, `moby`) ve
++         serbest biçimli `#labels`. Bir `Containerd` istemcisi bağlantı sırasında tek bir ad alanına bağlanır;
++         `Containerd#namespaces`, `#createNamespace` ve `#deleteNamespace` onları yönetir.
++     entry #name   ad alanının adı
++     entry #labels   serbest biçimli `Map[Text, Text]` etiketleri
+
+@ 0 1 0 09262ca65113399a1b124a8c15169443
++   entry .Runtime   bir konteynerin çalışma zamanı bağlaması: çalışma zamanı eklentisinin adı ve opak seçenekleri
+
+% 1 1 0 13474c75c23da47e1040412e595eb785
+
+@ 0 6 0 1648d678adb9f01505712d649b469885
++         `Container.Runtime` iletisi: `#name` eklentidir (bir dosya sistemi imajı için `io.containerd.runc.v2`,
++         wasmtime shim'i altındaki bir Wasm yapıtı için `io.containerd.wasmtime.v1`),
++         `#options` ise seçeneklerinin bir `AnyMessage`'ıdır. Ad, `soundness` şemsiyesine
++         `Runtime` olarak dışa aktarılır; bu yüzden başka hiçbir kütüphane bu adla dışa aktarım yapamaz.
++     entry #name   çalışma zamanı eklentisinin adı
++     entry #options   eklentinin seçenekleri, opak bir `AnyMessage` olarak
+
+@ 0 3 0 0894b19fd6f540e510b144fceeef2209
++   entry .Empty   protobuf `google.protobuf.Empty`: alanı olmayan bir ileti
++       `Containerd#version` gibi parametresiz çağrıların isteği ve silme çağrılarının
++       yanıtı. `Empty()` onun tek değeridir.
+
+@ 0 1 0 0093fed7e167eae619086c20469649be
++   entry .VersionResponse   containerd'nin `Version` çağrısının yanıtı: daemon'ın sürümü ve git revizyonu
+
+% 1 1 0 1b433492e08c8f1b168df7dbe08f4a99
+
+@ 0 4 0 10866b64b8c595210a413e87d4659e64
++         `Containerd#version`'ın döndürdüğü şey: `#version` anlamsal sürümdür (`1.7.0`),
++         `#revision` ise daemon'ın derlendiği git revizyonudur.
++     entry #version   daemon'ın anlamsal sürümü
++     entry #revision   derlendiği git revizyonu
+
+@ 0 1 0 11508425372bf5301839741cba432d40
++   entry .CreateContainerRequest   containers servisinin `Create` isteği: kaydedilecek konteyner
+
+% 1 1 0 04b7ec1a43957b7916b37a81aacf3b1a
+
+@ 0 9 0 025de93870c9d07a172a55f94b304ea7
++         `…Request` ve `…Response` türleri, alan alan yansıtılmış containerd gRPC protokolüdür; her biri
++         `Containerd`'nin metotlarının kurduğu ve çözdüğü, protobuf alan numaralarına sahip bir
++         case class'tır; bir programın daemon ile doğrudan bir `Grpc.Channel` üzerinden konuşabilmesi
++         ya da onları `in[Protobuf]` ile kodlayabilmesi için dışa aktarılır. containers servisi için:
++         `CreateContainerRequest(container)` ve `CreateContainerResponse(container)`,
++         `GetContainerRequest(id)` ve `GetContainerResponse(container)`,
++         `ListContainersRequest(filters)` ve `ListContainersResponse(containers)`, ve
++         yanıtı `Empty` olan `DeleteContainerRequest(id)`.
++     entry #container   kaydedilecek `Container`
+
+@ 0 2 0 017e30fe19b80b5f0467a72326d88a75
++   entry .CreateContainerResponse   containers servisinin `Create` yanıtı: saklandığı hâliyle konteyner
++     entry #container   saklanan `Container`
+
+@ 0 2 0 075cb87f57529efd1301abdf6b484852
++   entry .GetContainerRequest   containers servisinin `Get` isteği: bir konteyner id'si
++     entry #id   getirilecek konteynerin id'si
+
+@ 0 2 0 1e56163af049569b139b90442fe452cb
++   entry .GetContainerResponse   containers servisinin `Get` yanıtı: konteyner
++     entry #container   istenen `Container`
+
+@ 0 2 0 130b17fe944856a709246819403aa22e
++   entry .ListContainersRequest   containers servisinin `List` isteği: isteğe bağlı filtre ifadeleri
++     entry #filters   `labels."tier"==db` gibi containerd filtre ifadeleri; her şey için boş
+
+@ 0 2 0 1d84963f7e45e54b055c08c96468a1f0
++   entry .ListContainersResponse   containers servisinin `List` yanıtı: eşleşen konteynerler
++     entry #containers   eşleşen `Container`'lar, containerd'nin sırasıyla
+
+@ 0 2 0 1925a0e05a09fe6909165dfc491988c4
++   entry .DeleteContainerRequest   containers servisinin `Delete` isteği: bir konteyner id'si; yanıt `Empty`'dir
++     entry #id   kaldırılacak konteynerin id'si
+
+@ 0 1 0 076276cf4ba4a4c2173d9839d5ca4ddd
++   entry .CreateNamespaceRequest   namespaces servisinin `Create` isteği: oluşturulacak ad alanı
+
+% 1 1 0 08fa52a3be22fd281770516deafc57f0
+
+@ 0 5 0 033a7c47926342e41148f7d0339e2a15
++         namespaces servisinin iletileri: `CreateNamespaceRequest(namespace)` ve
++         `CreateNamespaceResponse(namespace)`, `ListNamespacesRequest(filter)` ve
++         `ListNamespacesResponse(namespaces)`, ve yanıtı `Empty` olan
++         `DeleteNamespaceRequest(name)`.
++     entry #namespace   oluşturulacak `Namespace`
+
+@ 0 2 0 136b74838a0f0dfe1f4fd797c14a61ab
++   entry .CreateNamespaceResponse   namespaces servisinin `Create` yanıtı: saklandığı hâliyle ad alanı
++     entry #namespace   saklanan `Namespace`
+
+@ 0 2 0 08c3e64323d8a383106d765796467feb
++   entry .ListNamespacesRequest   namespaces servisinin `List` isteği: isteğe bağlı bir filtre ifadesi
++     entry #filter   bir containerd filtre ifadesi; her şey için boş
+
+@ 0 2 0 087194d7ffd96a440f0870c10f2a3f73
++   entry .ListNamespacesResponse   namespaces servisinin `List` yanıtı: eşleşen ad alanları
++     entry #namespaces   eşleşen `Namespace`'ler
+
+@ 0 2 0 10a492efe99ae70c09cf06119f289f20
++   entry .DeleteNamespaceRequest   namespaces servisinin `Delete` isteği: bir ad alanı adı; yanıt `Empty`'dir
++     entry #name   kaldırılacak ad alanının adı
+
+@ 0 1 0 18645feaa6e72ad01572b4685ed74072
++   entry .GetImageRequest   images servisinin `Get` isteği: bir imaj referansı
+
+% 1 1 0 1e8d4c7d9bbb2d67092be98c7f03fbe7
+
+@ 0 4 0 15bdb89286498e0c11cad98a3c83406c
++         images servisinin iletileri: `GetImageRequest(name)` ve `GetImageResponse(image)`,
++         `ListImagesRequest(filters)` ve `ListImagesResponse(images)`, ve yanıtı `Empty` olan
++         `DeleteImageRequest(name, sync)`.
++     entry #name   getirilecek imajın referansı
+
+@ 0 2 0 004e81fcb89222cd15eb3d52f72c5b15
++   entry .GetImageResponse   images servisinin `Get` yanıtı: imaj kaydı
++     entry #image   istenen `ImageRecord`
+
+@ 0 2 0 17bc01d1545030d213e8112022641238
++   entry .ListImagesRequest   images servisinin `List` isteği: isteğe bağlı filtre ifadeleri
++     entry #filters   containerd filtre ifadeleri; her şey için boş
+
+@ 0 2 0 023fac4fe484c4ce113eac3a0e66bf11
++   entry .ListImagesResponse   images servisinin `List` yanıtı: eşleşen imaj kayıtları
++     entry #images   eşleşen `ImageRecord`'lar
+
+@ 0 3 0 0b472528df06f4ea05ac323c0eec08ce
++   entry .DeleteImageRequest   images servisinin `Delete` isteği: bir imaj referansı ve beklenip beklenmeyeceği; yanıt `Empty`'dir
++     entry #name   kaldırılacak imajın referansı
++     entry #sync   yalnızca içerik çöp olarak toplandıktan sonra mı dönüleceği
+
+@ 0 1 0 01c1511e6c7032aa1d6db77f0efea639
++   entry .CreateTaskRequest   tasks servisinin `Create` isteği: konteyner, rootfs bağlamaları, stdio ve seçenekler
+
+% 1 1 0 1fc0a543eaa2505a03b15d1721b12b23
+
+@ 0 15 0 10691c2959807a86050cfbc04f35e96e
++         tasks servisinin iletileri: `CreateTaskRequest` ve `CreateTaskResponse(containerId,
++         pid)`, `StartRequest(containerId, execId)` ve `StartResponse(pid)`,
++         `Empty` yanıtlı `KillRequest(containerId, execId, signal, all)`,
++         `WaitRequest(containerId, execId)` ve `WaitResponse(exitStatus, exitedAt)`,
++         `DeleteTaskRequest(containerId, execId)` ve `DeleteTaskResponse(id, pid, exitStatus,
++         exitedAt)`, `GetTaskRequest(containerId, execId)` ve `GetTaskResponse(process)`, ve
++         `ListTasksRequest(filter)` ve `ListTasksResponse(tasks)`. Boş bir `execId` konteynerin
++         ana görevi anlamına gelir; boş olmayan bir tanesi onun içindeki bir exec sürecini adlandırır.
++     entry #containerId   görevin oluşturulacağı konteyner
++     entry #rootfs   görevin kök dosya sisteminin `Mount`'ları
++     entry #stdin   görevin standart girdisinin okunduğu yol; yoksa boş
++     entry #stdout   görevin standart çıktısının yazıldığı yol; yoksa boş
++     entry #stderr   görevin standart hatasının yazıldığı yol; yoksa boş
++     entry #terminal   görevin bir sözde terminal alıp almadığı
++     entry #options   opak bir `AnyMessage` olarak çalışma zamanı seçenekleri
+
+@ 0 3 0 0141ed1342d8aa95130055b5a7a8dad5
++   entry .CreateTaskResponse   tasks servisinin `Create` yanıtı: konteyner id'si ve yeni görevin ana makine pid'i
++     entry #containerId   görevin oluşturulduğu konteyner
++     entry #pid   oluşturulan görevin ana makine pid'i
+
+@ 0 3 0 1e7b31a0bea5e3380c799f64de6ca6c0
++   entry .StartRequest   tasks servisinin `Start` isteği: başlatılacak görev ya da exec süreci
++     entry #containerId   görevi başlatılacak konteyner
++     entry #execId   başlatılacak exec süreci; ana görev için boş
+
+@ 0 2 0 1f356f55e4f769930b9291cec52d7f02
++   entry .StartResponse   tasks servisinin `Start` yanıtı: başlatılan sürecin ana makine pid'i
++     entry #pid   başlatılan sürecin ana makine pid'i
+
+@ 0 5 0 0c72f52eb0aa0c6c065ad2900760b9b0
++   entry .KillRequest   tasks servisinin `Kill` isteği: bir görev, bir exec süreci ya da her süreç için bir sinyal; yanıt `Empty`'dir
++     entry #containerId   görevine sinyal gönderilecek konteyner
++     entry #execId   sinyal gönderilecek exec süreci; ana görev için boş
++     entry #signal   sinyal numarası, örneğin `SIGTERM` için `15`
++     entry #all   konteynerdeki her sürece sinyal gönderilip gönderilmeyeceği
+
+@ 0 3 0 131b223b66c6180809fd44f1fcd0ff0c
++   entry .WaitRequest   tasks servisinin `Wait` isteği: beklenecek görev ya da exec süreci
++     entry #containerId   görevi beklenecek konteyner
++     entry #execId   beklenecek exec süreci; ana görev için boş
+
+@ 0 3 0 07b567ecbf81699e1851431d8a7ec004
++   entry .WaitResponse   tasks servisinin `Wait` yanıtı: çıkış durumu ve çıkış zamanı
++     entry #exitStatus   sürecin çıkış durumu
++     entry #exitedAt   ne zaman çıktığı, bir `Timestamp` olarak
+
+@ 0 3 0 1da37a4ab1487efc133e67852483bfe0
++   entry .DeleteTaskRequest   tasks servisinin `Delete` isteği: kaldırılacak görev ya da exec süreci
++     entry #containerId   görevi silinecek konteyner
++     entry #execId   silinecek exec süreci; ana görev için boş
+
+@ 0 5 0 14a7f09453cffb691e5b90b8e2c275df
++   entry .DeleteTaskResponse   tasks servisinin `Delete` yanıtı: kaldırılan sürecin id'si, pid'i, çıkış durumu ve zamanı
++     entry #id   kaldırılan sürecin exec id'si
++     entry #pid   ana makine pid'i
++     entry #exitStatus   durduğu çıkış durumu
++     entry #exitedAt   ne zaman çıktığı, bir `Timestamp` olarak
+
+@ 0 3 0 04f216e5b44a5a100f345bfd8a4c2eb7
++   entry .GetTaskRequest   tasks servisinin `Get` isteği: aranacak görev ya da exec süreci
++     entry #containerId   görevi getirilecek konteyner
++     entry #execId   getirilecek exec süreci; ana görev için boş
+
+@ 0 2 0 043c0c67decebb891c5fc9485d3a9000
++   entry .GetTaskResponse   tasks servisinin `Get` yanıtı: süreç durumu
++     entry #process   istenen `Workload`
+
+@ 0 2 0 1388df52469d139300f2243957576be5
++   entry .ListTasksRequest   tasks servisinin `List` isteği: isteğe bağlı bir filtre ifadesi
++     entry #filter   bir containerd filtre ifadesi; her şey için boş
+
+@ 0 2 0 0b6a4029496377600764d5ac1067beaa
++   entry .ListTasksResponse   tasks servisinin `List` yanıtı: eşleşen görev süreçleri
++     entry #tasks   eşleşen `Workload`'lar
+
+@ 0 1 0 1c34d5192115518403a5a712d1a34918
++ entry .Workload   bir görevin süreç durumu ve bir konteynerin tüm yaşam döngüsünü bir bloğa bağlayan açılabilir
+
+% 1 1 0 15e247034b9c86810dcf02817cc7bd18
+
+@ 0 5 0 02080cf4d0d844c90f4b9526778fc687
++       `Workload` iki şeydir. Bir **kayıt** olarak, containerd'nin bildirdiği şekliyle bir görevin süreç durumudur
++       (kısmen `containerd.v1.types.Process`): ait olduğu `#containerId` ve exec `#id`,
++       ana makine `#pid`'i, ham `#status` kodu (`#state` tarafından bir
++       `Containerd.ProcessStatus`'a çözülür) ve durduğunda `#exitStatus` ile `#exitedAt`. `Containerd#task`
++       ve `Containerd#tasks`'ın döndürdüğü şeydir.
+
+@ 0 8 0 07a10e8378321d120af0bd14372f9176
++       Bir **biçim** olarak, bir `Containerd.Container`'ın açıldığı şeydir: `container.open[Workload]()`
++       konteyneri kaydeder, bayrak olarak verilen `Containerd.Mount`'larla onun için bir görev oluşturur,
++       bloğu bir `Workload.Handle` ile çalıştırır ve her çıkış yolunda — normal, istisna ya da
++       hata — başlatılmışsa görevi öldürür, toplar, siler ve
++       konteyneri siler. İş yükünün ömrü kapsamın *ta kendisidir*. Kip bloğun ne yapabileceğini
++       söyler: varsayılan `Read`, konteyneri ve görevi başlatmadan oluşturur, bir
++       inceleme kapsamı; `Launch` görevi başlatır ve `await` sağlar; `Signalling`
++       `kill` sağlar.
+
+% 2 1 0 0cf1eb0392ade8810ffcdfcb90255ecd
+
+% 3 1 0 045147549ad9a2e50e925a0d8b7bc0c8
+
+% 4 1 0 0b5e9b212102997e0a15c163a932aeb0
+
+% 5 1 0 1716b116016252b1187d05db739eff45
+
+% 6 1 0 089b621caf9fe07b1e5bae29d4dfb7ae
+
+% 7 1 0 132c0499ac1d341b195590c7ff6ca038
+
+% 8 1 0 00f0d111fc2a3ba1082098a24eb02e17
+
+% 9 1 0 01514d39850cf8f00bc07287ce03931b
+
+% 10 1 0 16a944110d6dc9f104be411713491cbc
+
+% 12 1 0 00e2ff7fbb81c8b40c47133e9ea83c16
+
+% 13 1 0 0a65e01c3e4757e01b60dab13217f4a5
+
+% 0 1 0 128476e8b8f5ac5b05da569eff45fb83
+
+% 0 1 0 0dc6bb230f7d907f17fcb2d271135c50
+
+% 0 1 0 0a3c8c550e2a4f4f1f30f24c281565e9
+
+% 0 1 0 1a1b798d0eda559916a5d0f15467c0ed
+
+% 0 1 0 0b519b821511ccb91328b58eeaf93879
+
+% 0 1 0 06819374b9a6c79f0e3b2d77894acc7b
+
+% 0 1 0 12db663a6abd5e14028dc32d3c447230
+
+% 1 1 0 1d27d5b10b60104c15cba950eb05ca7f
+
+@ 0 5 0 150cc336fc5aba1e0e7a6e103fa6f48b
++       `.openable` onun aracılığıyla çözüldüğü için `Containerd^` kapsamda bir given olmalıdır;
++       `Monitor` ise `supervise`'dan gelir. Söküm en iyi çaba esaslıdır ve bloğun kendi sonucunu ya da
++       hatasını asla maskelemez: istisna fırlatan bir blok yine de görevinin öldürüldüğünü ve
++       silindiğini görür ve istisna dışarı kaçar. Başarısız bir `createContainer` başka
++       çağrı yapmaz.
+
+% 0 1 0 0b95e773f783fcc2003bae0488707dcd
+
+% 0 1 0 136f42661dc67873161721b463b1d499
+
+% 0 1 0 0065a64dfe8edbf4179d94af4b8ea03e
+
+% 0 1 0 0ba604e63918950e18d5b8c3fb10cd72
+
+@ 0 5 0 0e0b7bfe39f043051bfea4689d5a98f9
++   entry .openable   `container.open[Workload](…)`'in arkasındaki given: kapsamdaki `Containerd^` üzerinde bir `Workload.Openable`
++       Companion nesnesindeki bir given; bu yüzden içe aktarma gerekmeden çözülür. Bir `Containerd^` given'ı,
++       bir `Monitor^` ve `Grpc.Error`, `Http2.Error`, `Async.Error` ve
++       `Protobuf.Error` için taktikler gerektirir; bunların hepsini yakalar.
++   entry .Grant   iş yüklerine özgü yetkiler: `Launch` (görev başlatılır) ve `Signal` (ona sinyal gönderilebilir)
+
+% 1 1 0 11f16643ef8fd1ae0078d93ed8d59d1e
+
+@ 0 8 0 1725744552a31bf719f5df556b7342c4
++         aperture'ın açık `Grant` hiyerarşisindeki iki trait; `Launch` ve `Signalling` kipleriyle
++         seçilir ve bir bloğun aldığı `Workload.Handle`'ı inceltir; böylece `await` yalnızca
++         başlatılmış bir görevde, `kill` ise yalnızca sinyal gönderme istendiğinde kullanılabilir.
++     entry .Launch   görevin açılışta başlatıldığı yetki; `await` sağlar
++     entry .Signal   `kill` sağlayan yetki
++         Yetki `Signal` adını korur; kipi ise `Signalling`'dir, çünkü `soundness` şemsiyesinde
++         `Signal` adını profanity'nin kesmesi tutar.
++   entry .Handle   çalışan ya da oluşturulmuş bir görevin kapsamlı tanıtıcısı: pid'i, durumu, çıkışı ve sinyalleri
+
+% 1 1 0 1c099bb0ebb8b076050378e2ad4513a9
+
+@ 0 9 0 0b82b168061206641b774ee4d0452650
++         `container.open[Workload](…)`'in bloğunun aldığı şey: kapsam için yapılan görevin
++         `#containerId`'sini ve `#pid`'ini tutan dışlayıcı bir yetenek. İşlemleri metotlar değil,
++         companion nesnesindeki, kipin sağladığı yetkilerle geçitlenen genişletmelerdir:
++         her tanıtıcıda `.state`, `Launch` edilmiş birinde `.await`,
++         `Signalling` olanında `.kill`. Her biri daemon'a yapılan bir çağrıdır ve `Containerd`'nin metotlarıyla aynı `Monitor`'a ve
++         taktiklere ihtiyaç duyar. Tanıtıcı bloğundan kaçamaz.
++     entry .state   görevin mevcut `ProcessStatus`'ı, daemon'a sorularak
++         `workload.state()`, her tanıtıcıda kullanılabilir: tanıtıcının konteyneri için `Containerd#task`,
++         `Created`, `Running`, `Stopped`, `Paused`, `Pausing` ya da şuna çözülür:
+
+% 0 1 0 1748d5301c489a8d09156f9b469dd1d1
+
+@ 0 9 0 08746a30dff33b970d236105cdd9713f
++     entry .await   başlatılmış bir görevin çıkmasını bekler ve `WaitResponse`'unu döndürür
++         `workload.await()`, kip `Launch` içerdiğinde kullanılabilir. `Object#wait` tuttuğu için
++         `wait` yerine `await` olarak adlandırılmıştır.
++     entry .kill   göreve ya da konteynerindeki her sürece bir sinyal gönderir
++         `workload.kill(signal)` ya da `workload.kill(signal, all = true)`, kip `Signalling`
++         içerdiğinde kullanılabilir.
++     entry #containerId   kapsamın kaydettiği konteynerin id'si
++     entry #pid   görevin ana makine pid'i: `Launch` altında başlatılan sürecinki, aksi hâlde oluşturulan görevinki
++   entry .Openable   bir `Container`'ı, bayrakları `Mount`'lar olan bir `Workload` olarak açan `Openable`
+
+% 1 1 0 0ef3fbab04c977de1b2dcf5561e21daf
+
+@ 0 22 0 01eac96ca233969309545dc42cadb26d
++         `Workload.openable`'ın sağladığı sınıf; sonuç türü tam olarak belirtilsin diye
++         adlandırılmıştır. Bir `Containerd.Container`'ı (`Self`) bir `Workload` (`Form`) olarak açar,
++         kök dosya sisteminin `Containerd.Mount`'larını bayrak olarak alır (`Operand`) ve bir `Workload.Handle`
++         (`Result`) verir. Bir `Containerd^`, bir `Monitor^` ve bir containerd çağrısının ihtiyaç duyduğu
++         dört taktik üzerinde kurulur.
++     entry #Self   `Container`: açılan şey
++     entry #Form   `Workload`: açıldığı biçim
++     entry #Operand   `Mount`: bayraklar kök dosya sisteminin bağlamalarıdır
++     entry #Result   `Workload.Handle`: bloğun aldığı şey
++     entry #open   konteyneri ve görevini oluşturur, `Launch` altında başlatır, bloğu çalıştırır ve her şeyi söker
++         Sıra şöyledir: `createContainer`, bayrakları `rootfs` olarak alan `createTask`,
++         kip `Launch` içeriyorsa `startTask`, blok, ardından — bir `finally` içinde —
++         başlatılmışsa `killTask(9, all = true)` ve `waitTask`, `deleteTask` ve
++         `deleteContainer`. Her söküm adımı `safely` içine sarılır; böylece oradaki bir başarısızlık
++         bloğun sonucunu maskeleyemez.
++   entry #containerId   görevin ait olduğu konteyner
++   entry #id   konteyner içindeki exec id'si; konteynerin ana görevi için boş
++   entry #pid   görevin ana makine pid'i
++   entry #status   ham containerd durum kodu; `#state` onu çözer
++   entry #exitStatus   görev durduğunda çıkış durumu
++   entry #exitedAt   görevin ne zaman çıktığı, bir `Timestamp` olarak
++   entry #state   `ProcessStatus` olarak `#status` kodu; enum'un bilmediği bir kod için `Unknown`
+
+@ 0 6 0 05c7e0b586c427521edb94a0acd5d61f
++ entry .Launch   görevi başlatan açma kipi: `container.open[Workload](Read & Launch)`
++     Bir `Mode granting Workload.Grant.Launch`; aperture'ın `Read`'i ve
++     `Signalling` ile `&` aracılığıyla birleştirilir. Onunla, `Workload.Openable` görevi oluşturduktan sonra `startTask` çağırır,
++     tanıtıcının `pid`'i başlatılan sürecinki olur, `await` kullanılabilir hâle gelir ve
++     söküm, görevi silmeden önce onu öldürür ve toplar. Onsuz görev oluşturulur ama
++     hiç başlatılmaz.
+
+@ 0 5 0 04e47693da6cbe8f14a83830881fe8aa
++ entry .Signalling   bloğun göreve sinyal göndermesine izin veren açma kipi: `container.open[Workload](Read & Launch & Signalling)`
++     Bir `Mode granting Workload.Grant.Signal`; `Read` ve `Launch` ile `&` aracılığıyla birleştirilir. Onunla
++     `Workload.Handle` üzerinde `kill` kullanılabilir. Ad `Signal` değil `Signalling`'dir,
++     çünkü `soundness` şemsiyesinde `Signal` adını profanity'nin kesmesi tutar; yetkinin
++     kendisi yine `Workload.Grant.Signal`'dır.

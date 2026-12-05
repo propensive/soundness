@@ -1,0 +1,328 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 010905da1477091f0db56699e618fd88
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0329b2c55c70e46b0a0b10c74d123fbc
++ info   `apply`, `map` ve `flatMap` metotlarına sahip her tür için türetilen `Identity`, `Functor` ve `Monad` tür sınıfları
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 5 0 0787ca7d4ad789d507f85a30c36d75ed
++     _Mercator_, `map` ve `flatMap` adlarını paylaşan ama ortak bir türü olmayan kapsayıcılar —
++     `Option`, `Try`, standart koleksiyonlar, `Either`, bir `parasite` `Task`'ı — üzerinde soyutlama yapar; böylece bir
++     işlem hepsi için bir kez yazılabilir. Üç tür sınıfı bir merdiven oluşturur:
++     `Identity` bir değeri kapsayıcıya yükseltir (`point`), `Functor` eşlemeyi ekler, `Monad` ise
++     `bind`'ı ekler; bu, kapsayıcının henüz sahip olmadığı bir ad altındaki `flatMap`'tir.
+
+@ 0 5 0 08377c7b58530562029d62df329caa37
++     Örneklerin yazılması gerekmez. Her companion nesnesi, örneği türün zaten sahip olduğu metotlardan
++     oluşturan bir `inline given` makrosu barındırır: `Identity`'yi companion nesnesinin tek bir öğe alan
++     tek `apply`'ından, `Functor`'ı türün tek `map`'inden, `Monad`'ı ise tek
++     `flatMap`'inden. Bunların hiçbiri düşünülmeden yazılmış bir kapsayıcı da yine katılır; metotları
++     belirsiz ya da eksik olan bir kapsayıcı ise sorunu adlandıran bir derleme hatasıdır.
+
+% 2 1 0 1cdffce75cf5874a0b0d0f8509d1f164
+
+% 3 1 0 0f574b73e25dc7de1521fe65f49b0de7
+
+% 0 1 0 0c3addb2e68ed914050f5a7b26961781
+
+% 0 1 0 101cd9d02075e4dd12ac6cb12b44b3e4
+
+% 0 1 0 039ca6d38ca819471ac2a41ae52e233d
+
+% 0 1 0 155a4e2337cbd55f121fb1cd91eb41e3
+
+% 1 1 0 071f04b996090774173dae4e27191ef0
+
+@ 0 5 0 0958b1db91530b9e12d300d7ad0b70b0
++     İki işlem hemen ardından gelir ve tür sınıflarına sahip olmanın nedeni bunlardır: `sequence`
++     bir kapsayıcılar koleksiyonunu tersyüz eder, `traverse` ise başarısız olabilen bir fonksiyonu bir
++     koleksiyon üzerinde eşler ve sonuçları tek bir kapsayıcıda toplar — "bunların hepsini ayrıştır,
++     biri başarısız olursa başarısız ol". Her ikisi de standart kütüphanenin `Iterable` koleksiyonları üzerinde çalışır; Soundness'ın
++     kendi opak `List`, `Set` ve `Vector` türleri `Iterable` değildir ve katılmaz.
+
+@ 0 6 0 0c05ac3c51093bd70a02da7430053a01
++     Kütüphanenin tek bir kaynak kümesi vardır, `mercator.core`. `Cofunctor`, `Functor`, `Identity`,
++     `Monad`, `sequence` ve `traverse`, `soundness` şemsiyesine dışa aktarılır. `map` ve `bind`
++     genişletme metotları ise **aktarılmaz**: bu adlar `import soundness.*` altında `murmuration` ve
++     `rudiments`'in koleksiyon metotlarına aittir; bu yüzden mercator'ınkilere
++     `import mercator.bind` ya da `import mercator.map` (veya `import mercator.*`) ile ulaşılır ve hem
++     `mercator.*`'ı hem de `rudiments.*`'i içe aktaran kod, `Text` üzerinde `bind`'ı belirsiz bulabilir.
+
+% 0 1 0 1333a5488dbeb95f0f9e021360aadb7e
+
+% 0 1 0 0a546e2b412981ae16dbbb9374cea0f0
+
+% 0 1 0 166e11564a4f840203565ec83faf3a46
+
+% 0 1 0 10bdd5bcc5ab17021210916d7bd357a5
+
+% 0 1 0 05ad3b82e73aa0951c88d6a925c5000a
+
+@ 0 1 0 16b17bd1d1f7e9300f0023f7ded5efc8
++ entry .Identity   tek bir değeri bir kapsayıcıya yükselten tür sınıfı: `point`
+
+% 1 1 0 0bbd01075daa631e07435475f2cab70a
+
+@ 0 3 0 03914bd95cf7e54817a4e2fa0cc627c9
++       `Identity[F]`'nin tek bir metodu vardır, `#point`; yalnızca `value`'yu tutan bir `F[value]` oluşturur:
++       `Some(value)`, `List(value)`, `Success(value)`, `Right(value)`. Türetmeleri bir tane arayan
++       `Functor` ve `Monad`'ın temelidir.
+
+% 2 1 0 1566c89a73b118fc030869f8b07433d2
+
+% 3 1 0 16ca9199ec991c3116c9494b8bd9c55c
+
+% 0 1 0 0a177b037469942b062ea48feac4acfb
+
+% 0 1 0 10d91935265140c009786b7fa94855fc
+
+% 1 1 0 07554c8398de676605309b4b40d1793a
+
+@ 0 2 0 00e50fe79020ecc81be4ff15eef256fe
++       `Either` dışındaki her tür yapıcısı için örnek, companion nesnesinin `apply`'ından
++       `.ident` tarafından türetilir.
+
+% 1 1 0 145b135857b4435e1e0555d82534f9c1
+
+@ 0 9 0 15c2f8c320ff482c1db9ec532f81c40f
++   entry .either   `Either[?, value]` için, `point`'i `Right(value)` olan `Identity`
++       Örtük kapsamdadır. `Either`'ın companion nesnesinin `apply`'ı yoktur, bu yüzden türetilen `.ident`
++       ona hizmet edemez; bu örnek sağa eğilimli point'i verir.
++   entry .ident   companion nesnesinde uygun tek bir `apply` bulunan her tür yapıcısı için `Identity[F]` türetir
++       Örtük kapsamda bir `inline given` makrosu. `F`'nin companion nesnesinde, tek bir tür parametresi olan ve
++       o türden tek bir değer alan `apply` metotlarını arar — doğrudan, by-name ya da
++       `List.apply(elements*)`'ın yaptığı gibi değişken sayılı bir parametre olarak — ve `#point`'i ona
++       bir çağrı olarak oluşturur. Hiç aday olmaması bir derleme hatasıdır, _the companion object `Play` has no candidate
++       apply methods_ (↯/s.17.4); birden fazla aday olması da bir başkası, _the companion object `Play` has
+
+% 0 1 0 13ae855ac82ef42f1b9f4df94235e9cb
+
+@ 1 1 0 16a3917e5ec534eb1f54016804bfc875
++   entry #point   tek bir değeri kapsayıcıya yükseltir
+
+@ 0 1 0 176ece65009c41920e080569489fcad9
++ entry .Functor   bir kapsayıcının içeriği üzerinde bir fonksiyonu eşleyen tür sınıfı; `point` `Identity`'den gelir
+
+% 1 1 0 06f39ca708d42baa08425c6e80714bd2
+
+@ 0 3 0 09cf8fd51a6fa5790fae258c5b59141a
++       `Functor[F]`, bir `F[value]` üzerinde bir fonksiyonu eşleyerek bir `F[value2]` veren `#apply`'ı,
++       onu çağıran `#map` genişletmesini ve bir değeri yükselten `#point`'i sağlar. Tek bir `map` metodu
++       ve bir `Identity`'si olan her tür için `.general` tarafından türetilir.
+
+% 2 1 0 044defb5776903b407c835a41c9747fd
+
+% 3 1 0 068bab6e0a19020010bbc647baf4b897
+
+% 0 1 0 0d37872680ccebb5073762dcc540eb6a
+
+% 0 1 0 1ee3e590ebd0c07108bd9bb26ba9b81e
+
+% 1 1 0 02b6103df5b2f08201c98294a00f1348
+
+@ 0 1 0 075291e509fe74bf16418512ca669fed
++       Bir `Functor`, `Findable`'dır.
+
+% 0 1 0 176fb7882d78a94b00283cd2d8452e93
+
+% 0 1 0 08e9e79fc9e6c3bb0787efef2a8c8740
+
+@ 0 5 0 19b78f95e67135440edd05c595a4c102
++   entry .general   tek bir `map` metodu ve bir `Identity[F]`'si olan her tür için `Functor[F]` türetir
++       Örtük kapsamda bir `inline given` makrosu. `#apply` türün kendi `map`'ini, `#point` ise
++       bulduğu `Identity`'yi çağırır. Eksik bir `Identity` bir derleme hatasıdır, _could not find
++       Identity value for `Play`_ (↯/s.17.8); `map`'i olmayan bir tür bir başkası, _the type `Play` has
++       no map methods_ (↯/s.17.7); birkaç `map` aşırı yüklemesi olan bir tür ise üçüncüsü, _the type
+
+% 0 1 0 0e58d62194de30b10a92538dd72373ae
+
+@ 0 6 0 0dd32ca9cde979631f5d267f48b6f66a
++   entry #point   tek bir değeri kapsayıcıya yükseltir
++   entry #apply   bir fonksiyonu bir kapsayıcının içeriği üzerinde eşler: `functor(value)(lambda)`
++   entry #map   `#apply`'ın kapsayıcı türünün herhangi bir değeri üzerindeki genişletme biçimi
++       Bu `Functor[F]`'nin sözcüksel kapsamda bir değer olarak bulunduğu her yerde bir `F[value]` üzerinde kullanılabilir,
++       `functor.map(Some(1))(_ + 1)`'de olduğu gibi; paket düzeyindeki `map` genişletmesi ise `Functor`'ı
++       bağlamsal aramayla bulur.
+
+@ 0 1 0 1961c52c529dc9011aa8d71b42dd3cb1
++ entry .Monad   bir kapsayıcıdaki hesaplamaları sıralayan tür sınıfı: `bind`, `map` ve `point` ile birlikte
+
+% 1 1 0 0880a64770cab7f20767d4a9d4f4eaed
+
+@ 0 4 0 17b6b27e56ef4d880647bc9f39f49519
++       `Monad[F]`, `Functor[F]`'yi `#bind` ile genişletir; bu, kapsayıcı döndüren bir fonksiyonu bir
++       kapsayıcının içeriğine uygular ve sonucu düzleştirir: kapsayıcının kendi metoduyla çakışmayan
++       bir ad altındaki `flatMap`. Tek bir `flatMap` metodu ve bir `Functor`'ı olan her tür için
++       `.monad` tarafından türetilir.
+
+% 2 1 0 1c64416317827d9e12fd95f04cee7700
+
+% 3 1 0 121be44fa44b1e390dc831b582993026
+
+% 0 1 0 0ac8bd034c6b3311187c8f6fd1b665bc
+
+% 0 1 0 12213dc5001d5daf1c1dd1f190c7b508
+
+% 1 1 0 142d0356c1acd2e50e6950dcef0b0910
+
+@ 0 4 0 05fa4df9010b08f304e62272dd309a7a
++       Türetilemeyen örnekler elle yazılır: `parasite`'in `Task`'ının companion nesnesinde, kapsamda bir
++       `Monitor` ve bir veraset gerektiren bir `Monad[Task]` vardır. Bir `Monad`
++       `Findable`'dır. `sequence` ve `traverse`, her `Monad`'ın bir koleksiyon üzerinde
++       kullanılabilir kıldığı işlemlerdir.
+
+% 1 1 0 09481d65fd132de815e2d8227dc93e89
+
+% 0 1 0 11bf7beea8d43c4b0ee26f7814694bf2
+
+% 0 1 0 06aee1b4ca63c5de195ab4b3be5af457
+
+% 0 1 0 083a41283f6948fc08759b995d532a33
+
+@ 0 10 0 1082459dafd028a01a83673c3f619e13
++   entry .monad   tek bir `flatMap` metodu ve bir `Functor[F]`'si olan her tür için `Monad[F]` türetir
++       Örtük kapsamda bir `inline given` makrosu. `#bind` türün kendi `flatMap`'ini çağırır;
++       `point` ve eşleme bulduğu `Functor`'dan gelir. Eksik bir `Functor` bir derleme
++       hatasıdır, _could not find Functor value for `Play`_ (↯/s.17.5); `flatMap`'i olmayan bir tür
++       bir başkası, _the type `Play` has no flatMap methods_ (↯/s.17.1); birkaç `flatMap` aşırı yüklemesi
++       olan bir tür ise üçüncüsü, _the type `Play` has more than one possible flatMap method_ (↯/s.17.3).
++   entry #bind   kapsayıcı döndüren bir fonksiyonu bir kapsayıcının içeriğine uygular ve düzleştirir
++       `monad.bind(value)(lambda)`: başka bir adla `flatMap`.
++   entry #flatMap   `#bind`'ın genişletme biçimi; böylece `for` kavramaları bir `Monad` aracılığıyla çalışır
++       Bu `Monad[F]`'nin sözcüksel kapsamda bir değer olarak bulunduğu her yerde bir `F[value]` üzerinde kullanılabilir.
+
+@ 0 1 0 1ce3e5b226ca5faf02c5b2d2a057258c
++ entry .Cofunctor   bir fonksiyonu kontravaryant bir kapsayıcıya geriye doğru eşleyen tür sınıfı: `contramap`
+
+% 1 1 0 1ffff66129d4a1e41e9be86a1c544094
+
+@ 0 4 0 05ed846778e056ba13bfb841ff71deb6
++       `Cofunctor[F]`, bir tüketici, bir kodlayıcı ya da bir sıralama gibi kontravaryant bir `F[-value]`
++       için `Functor`'ın düalidir: bir `value2 => value` fonksiyonu verildiğinde, bir
++       `F[value]`'yu girdisini uyarlayarak bir `F[value2]`'ye dönüştürür. Diğer üç tür sınıfının aksine
++       türetmesi yoktur: örnek elle yazılır.
+
+% 2 1 0 129e782b2498b8270c6fdacd4b5c2d00
+
+% 3 1 0 019495cfae8e9fca1e11f2ad0dc10af8
+
+% 0 1 0 13ba4045ecdc2f9c1a0d292b08a1191e
+
+% 0 1 0 1eddedf25eb0de030e9754fba25d2ad0
+
+% 0 1 0 0b9d855f19becac0016e7de8fb5d6432
+
+% 0 1 0 16843c72f957b63c0dfc474ca7f912fa
+
+% 0 1 0 05416f1c4396d3bc11b08a2422037c1a
+
+% 1 1 0 079200dd9bd0b94f0b65baeaf77660f2
+
+% 1 1 0 0b72c0a5d09c428304ee7b830297b2e0
+
+@ 0 2 0 124ea8035cd546110ab265744dfb03ee
++   entry #apply   kontravaryant bir kapsayıcıyı başka bir türü kabul edecek şekilde uyarlar: `cofunctor(value)(lambda)`
++   entry #contramap   `#apply`'ın kontravaryant türün herhangi bir değeri üzerindeki genişletme biçimi
+
+@ 0 5 0 03130f414d2c0c0c0d3cac61f17e95d9
++ entry .map   bir `Functor`'ı olan herhangi bir kapsayıcı üzerinde bir fonksiyonu genişletme metodu olarak eşler
++     Kapsamda bir `Functor[F]` bulunan herhangi bir `F[value]` için `value.map(lambda)`. `map`'in
++     `murmuration`'ın koleksiyon metodu olduğu `soundness` şemsiyesine dışa aktarılmaz; onu
++     `import mercator.map` olarak içe aktarın. Çoğu kapsayıcının kendi `map` metodu olduğundan ve bir
++     metot her zaman bir genişletmeye üstün geldiğinden, bu yalnızca soyut bir `F` üzerindeki jenerik kod için önemlidir:
+
+% 2 1 0 0bd4909af16ab63601f69eebb8a63105
+
+% 3 1 0 139e2ac4ad5f3eff03d80b73f00701bd
+
+% 0 1 0 184afd2639e61e6000d1be90dc055f42
+
+% 0 1 0 1cc275c18822f32f00b11c0046cf64c8
+
+% 1 1 0 18dcf97a79e8fd4b104b72790775c4c3
+
+@ 0 4 0 02962a52b0b6360d1cfb7123c6e7fa6c
++ entry .bind   bir `Monad`'ı olan herhangi bir kapsayıcı üzerinde monadik bind ve `Text` üzerinde karakter bazında bind
++     İki genişletme metodu bu adı paylaşır. Kapsamda bir `Monad[F]` bulunan herhangi bir `F[value]` için
++     `value.bind(lambda)` `flatMap`'tir. `Text` üzerinde `text.bind(lambda)`, bir `Char => Text`
++     fonksiyonunu her karaktere uygular ve sonuçları birleştirir.
+
+@ 0 3 0 118a7803b1ed3c670de73dcd09d052e2
++     İkisi de `bind`'ın `rudiments`'in koleksiyon metodu olduğu `soundness` şemsiyesine dışa
++     aktarılmaz; onu `import mercator.bind` olarak içe aktarın. Hem `mercator.*`'ı hem de
++     `rudiments.*`'i içe aktaran bir dosya, `Text` üzerinde `bind`'ı belirsiz bulacaktır.
+
+% 2 1 0 111ba48d7ea8358f0d26faeb89e45ad1
+
+% 3 1 0 09462907812825591b9ed05d6b3567e1
+
+% 0 1 0 107bdb06ed74138b06fba784b60f9b40
+
+% 0 1 0 00ffbab96d536a63195d7b5df14e21ba
+
+% 0 1 0 1cf826147fb8f1090a2e0248e0ba8b6f
+
+% 0 1 0 0b33f1ef93e84ea30baf24b4649c8470
+
+% 1 1 0 0f67406abb4b0fa905f8c64cbef9a581
+
+@ 0 4 0 04e33664d6bdd74b1a5db0b37191af5e
++ entry .sequence   bir kapsayıcılar koleksiyonunu tersyüz eder: `List[Try[Int]]`'den `Try[List[Int]]`'e
++     Kapsamda bir `Monad[F]` varken herhangi bir `F[element]` koleksiyonu üzerinde bir genişletme; kapsayıcıları
++     sırayla birleştirir ve aynı türden bir koleksiyonu tek bir kapsayıcı içinde yeniden kurar: hepsi başarılıysa her değerin `Success`'i, aksi halde
++     ilk `Failure`; `Option` için herhangi biri `None` ise `None`; koleksiyonlar için her kombinasyon.
+
+% 2 1 0 13fd94d8dc5decac15da97e625f503ae
+
+% 3 1 0 073bdde1461892f916ee37de45c90702
+
+% 0 1 0 032e6924f2bc0ecc1087bdd394507218
+
+% 0 1 0 1631d151f148e899139aaf01a3bff156
+
+% 1 1 0 000635253f5604a013d80d35d19083e5
+
+@ 0 2 0 1b240ac34eca10701b8d1aeef2f6fd9d
++     Koleksiyon `Reshapable` örneği aracılığıyla yeniden kurulur; böylece bir `List` bir
++     `List`'e, bir `Set` bir `Set`'e sıralanır.
+
+@ 0 4 0 0f1a8c09acdb1e170a65be7c63f3b1b6
++ entry .traverse   kapsayıcı döndüren bir fonksiyonu bir koleksiyon üzerinde eşler ve sonuçları tek bir kapsayıcıda toplar
++     `elements.traverse(lambda)`, tek geçişte `elements.map(lambda).sequence`'tir: kapsamda bir
++     `Monad[F]` varken bir `element => F[element2]` fonksiyonu için herhangi bir koleksiyon üzerinde
++     bir genişletme. "Bunların hepsini ayrıştır, biri başarısız olursa başarısız ol" kalıbıdır.
+
+% 2 1 0 1aa713afb75a9c3e1bfe63ba0ab00c13
+
+% 3 1 0 03aee40741366b300c7761f339bf54c7
+
+% 0 1 0 173789601aa630c81bdff4173885e6a8
+
+% 0 1 0 0b560fe3eadfa6fe063ed64dafac82d2
+
+% 0 1 0 17dd7eaffc1f9924018d0e9050245659
+
+% 1 1 0 1d11fa97caabffa50f6f73b445828adf
+
+@ 0 1 0 10e595172ca92af30e88c622e0e3723f
++     `sequence`'te olduğu gibi sonuç, koleksiyonun kendi biçimindedir.
+
+@ 0 1 0 001895162809ff311ea63f4f9edba40b
++ entry .internal   `Identity`, `Functor` ve `Monad` örneklerini türeten makrolar
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 5 0 1848382e17be8abb07c2d2b0642adfc7
++       Doğrudan kullanım için değildir: `Identity.ident`, `Functor.general` ve `Monad.monad` given'ları
++       bunları yerleştirir.
++   entry .point   bir companion nesnesinin `apply`'ından bir `Identity` türetir
++   entry .functor   bir türün `map`'inden bir `Functor` türetir
++   entry .monad   bir türün `flatMap`'inden bir `Monad` türetir

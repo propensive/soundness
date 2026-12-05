@@ -1,0 +1,245 @@
+jiku 2 language
+
+@ 0 7 0 156d20e75e8e7cc6089f97432367616b
++     _Hallucination_, raster görüntüleri — PNG, JPEG, WebP, GIF ve BMP — okur ve yazar; bunları
++     `Raster` değerleri olarak ele alır: genişliğini ve yüksekliğini bilen, her pikseli türlendirilmiş
++     bir renk olarak okuyan ve **biçimini** türünde taşıyan değişmez bir piksel ızgarası; böylece `Raster in Png`
++     ile `Raster in Jpeg` farklı türlerdir ve aralarında dönüştürme tek bir metottur:
++     `to[Jpeg]`. JVM'in `BufferedImage` türü değişebilirdir, geldiği biçimi unutur ve
++     her kodlama kararını bayraklarla yönlendirilen çağrılara bırakır; `Raster` ise bir değerdir ve adı
++     verilen biçimde olmayan baytları okumak null değil, türlendirilmiş bir `Raster.Error` üretir.
+
+@ 0 4 0 1ec6401426790b801efc32b59a09082d
++     Okuma, diğer her kaynağın sunduğu aynı `read[…]` ile yapılır; biçim, rasterin
++     biçimi olarak adlandırılır; yazma ise rasteri `Data` olarak okumaktır ve bu,
++     `Raster` companion nesnesindeki `Streamable` given'ı aracılığıyla gerçekleşir. Biçimi bilinmeyen bir raster,
++     kapsamdaki bir `Raster.Formats` değerinin adlandırdığı biçimler arasından, ilk baytlarına bakılarak `Raster(data)` ile tanınır.
+
+@ 0 11 0 1b738cce9662d71b1144204b36a7f28f
++       her biri bir kodek; her platformda derlenen saf Scala bir gerçekleştirmeyle. JVM'de
++       kodlama ve kod çözme, yerel kodekleri daha hızlı olan `javax.imageio` üzerinden yapılır;
++       Scala.js ve WASI'de saf kodek kullanılır. Her biri, biçimin medya türünü `Raster in Png`'ye bağlayan
++       bir `construables` given'ı (`pngConstruable`, …) ekler.
++     - `hallucination.webp` — WebP kodeği, kayıplı VP8 ve kayıpsız VP8L; hiçbir standart JRE'de
++       WebP okuyucusu bulunmadığından her platformda saf Scala.
++     - `hallucination.formats` — `allRasterFormats` given'ı, beşini de içeren bir `Raster.Formats`;
++       `Raster(data)` kütüphanenin gerçekleştirdiği her biçimi tanıyabilsin diye; her
++       kodeği bağlar.
++     - `hallucination.canvas` — aperture'ın `Openable` yapısı üzerinde `CanvasHandle`, `RasterOpenable` ve `canvasOpenable`
++       given'ı.
+
+@ 0 4 0 1121d9001c9cd5c80082088fbd009d46
++       Bir raster, bir piksel fonksiyonundan `.apply` ile oluşturulur, baytlardan
++       `data.read[Raster in Png]` ile (`.aggregable` aracılığıyla) çözülür ya da ilk baytlarından
++       `Raster(data)` ile tanınır ve `raster.to[Png].read[Data]` ile
++       (`.streamable` aracılığıyla) yazılır.
+
+@ 0 9 0 10aaece98cd5fcb70b32734c86e1a4b6
++       `Raster(input)`, `Streamable by Data` olan herhangi bir `input` için (baytlar, bir dosya, bir
++       yanıt gövdesi), girdinin tamamını okur ve onu, kapsamdaki `Raster.Formats` değerinin adlandırdığı
++       biçimlerden ilk baytlarını tanıyan hangisiyse, adlandırıldıkları sırayla,
++       o biçimde çözer. Bir `Tactic[Raster.Error]` gerektirir; hiçbir aday veriyi tanımadığında biçimsiz
++       (`rasterizable` değeri `Unset`) bir `Raster.Error`, tanınan
++       biçimin kodeği veriyi reddettiğinde ise o biçimin kendi hatasını bildirir. Yalnızca bağlanmış ve
++       adlandırılmış bir biçim tanınabilir: `import soundness.allRasterFormats` (
++       `hallucination.formats` modülünden) beşini de adlandırır; bir `Raster.Formats(Png(), Jpeg())` given'ı ise
++       adayları programın derlediklerine daraltır.
+
+@ 0 11 0 038f7991c877e27d1e03f243888a406a
++       Tanıyan aşırı yüklemenin sonucu, biçim hayalet türü olmayan düz bir `Raster`'dır:
++       biçim çalışma zamanına ait bir olgudur; bu nedenle raster yazılmadan önce ona `to[Png]` ile
++       bir biçim verilmelidir.
++   entry .streamable   bir `Raster in <format>` değerini biçimin baytları olarak, `raster.read[Data]` şeklinde yazar
++       Biçim hayalet türü olan bir rasteri `Streamable by Data` yapan given: bir
++       `Raster in Png` değerini `Data` olarak okumak onu `Png` kodeğiyle kodlar; aynı raster
++       `to[Jpeg]` üzerinden okunduğunda JPEG olarak kodlanır. Kapsamda bir `<format> is Rasterizable` gerektirir;
++       bunu her biçimin companion nesnesi sağladığından içe aktarma gerekmez; biçim hayalet türü
++       olmayan bir raster, `to[Format]` ona bir tane verene kadar yazılamaz. Kodlanmış biçim 8 bit
++       gerçek renktir; hem rasterin yerleşimi hem de biçim (`Rasterizable#alpha`) alfa taşıyorsa
++       alfa içerir; JPEG ve BMP alfayı atar, GIF ise 256 renklik bir palete nicemler.
+
+@ 0 8 0 043917d5003344d70f5775541ba3309a
++       Aynı given bir dosyayı, bir sınıf yolu kaynağını ya da bir HTTP yanıt gövdesini raster olarak okur,
++       çünkü bunların her biri `Streamable by Data`'dır.
++   entry .aggregable2   baytları, biçimi ilk baytlarından tanıyarak düz bir `Raster` olarak çözer
++       `Raster` türünün kendisini `Aggregable by Data` yapan given; böylece `data.read[Raster]`
++       bir biçim adlandırmadan çalışır. Bu, given olarak `Raster(data)`'dır: kapsamda bir `Raster.Formats`
++       (örneğin `allRasterFormats`) ve bir `Tactic[Raster.Error]` gerektirir; adaylardan hiçbiri
++       baytları tanımadığında biçimsiz bir `Raster.Error` bildirir.
++   entry .Error   baytlar bir raster görüntü olarak okunamadığında bildirilir
+
+@ 0 6 0 159f310335aa987e0b8637920b4f6b6a
++         _unable to read the raster image in `format` format_; burada biçim, başarısız olan kodeğin
++         `Rasterizable#name` değeridir (`PNG`, `JPEG`, `WEBP`, `GIF`, `BMP`) ya da
++         `Raster(data)` baytları tanıyan bir biçim bulamadığında `unspecified` olur.
++         `Aggregable` given'ları, `Rasterizable#read` ve `Rasterizable#decode`
++         ile `Raster(data)` tarafından bildirilir. Bir case class'tır; bu nedenle aynı biçim ve
++         neden için iki hata eşittir; bir test, girdisini hangi kodeğin reddettiğini bu şekilde denetler:
+
+@ 0 3 0 18068310f7f415861eb7e42a3cddeead
++     entry #rasterizable   kodeği başarısız olan biçim ya da hiçbir biçim tanınmadığında `Unset`
++     entry #reason   saf bir kodekten gelen `Raster.Error.Reason` ya da bir `javax.imageio` arka ucundan gelen `Unset`
++   entry .Formats   biçim adlandırılmadığında `Raster(data)`'nın sırayla deneyeceği biçimler
+
+@ 0 5 0 0c1808e2d9e615ea1ebad1e4368e3bff
++         Adlandırılmış bir biçim olmadan çözülen bir `Raster`, verinin ilk baytlarından bir biçim
++         tanımalıdır ve yalnızca kodeği bağlanmış bir biçimi tanıyabilir: her kodek
++         kendi bileşenidir. Bu nedenle adaylar bir bağlamsal değerdir: `Raster.Formats`;
++         denenecek `Rasterizable`'ları sırayla listeler; `#recognise`, `sniff` metodu veriyi kabul eden
++         ilkini döndürür.
+
+@ 0 32 0 058435afb4537a44060f7893e30c28c3
++         `hallucination.formats`, her kodeği bağlamaktan memnun olan bir program için
++         beşini de içeren bir given olan `allRasterFormats` değerini sağlar; daha azını bağlayan bir program
++         kendisininkini verir.
++     entry .apply   verilen kodeklerden, denenecekleri sırayla oluşan bir `Raster.Formats`
++         `Raster.Formats(Png(), Jpeg(), Gif())`: her argüman, her biçimin companion `apply`
++         metodunun döndürdüğü bir `Rasterizable`'dır.
++     entry #candidates   sırayla denenecek kodekler
++     entry #recognise   `sniff` metodu veriyi kabul eden ilk aday ya da `Unset`
++         Yalnızca ilk baytları okur: bir PNG'yi sekiz baytlık imzasından, bir JPEG'i SOI
++         işaretçisinden, bir GIF'i `GIF` ile, bir BMP'yi `BM` ile, bir WebP'yi `RIFF`/`WEBP` başlığından. Boş veri
++         ve adlandırılmış hiçbir biçimde olmayan veri `Unset` verir. Tanıma, verinin geri kalanının
++         çözülüp çözülmediği hakkında hiçbir şey söylemez.
++   entry #width   görüntünün piksel cinsinden genişliği
++   entry #height   görüntünün piksel cinsinden yüksekliği
++   entry #descriptor   piksel yerleşiminin çalışma zamanındaki tanımı: her kanalın etiketi ve derinliği
++       Bir `Descriptor` — şemsiye modüle aktarılmadığından `hallucination.Descriptor` olarak erişilir —
++       raster statik yerleşiminden oluşturulduğunda sabitlenir. Yerleşimden bağımsız
++       işlemlerin kullandığı budur: `descriptor.hasAlpha`, `descriptor.alpha(word)`,
++       `descriptor.chroma(word)`. Çözülmüş bir görüntünün tanımlayıcısında sekiz bitlik kanallar vardır: `Rgb`
++       ya da `Rgba`.
++   entry #Operand   rasterin türü belirttiğinde piksel yerleşimi: kanal türlerinden oluşan bir demet
++       `Raster by Rgba` ardındaki tür üyesi: `Channel.Red[8]` gibi iridescence kanal türlerinden oluşan
++       bir `Tuple`. Bir hayalet türdür: yerleşim raster oluşturulduğunda sabitlenir ve
++       inceltme onu `pixel` ve tuval için kaydeder. Baytlardan okunan bir rasterin türünde
++       yerleşim yoktur; `repack[Rgba]` ona bir tane verir.
++   entry #apply   yerleşim ne olursa olsun `(x, y)` konumundaki piksel, bir `Chroma` olarak
++       `raster(x, y)` piksel sözcüğünü okur ve kanallarını tanımlayıcı aracılığıyla 24 bit RGB'ye
++       yeniden ölçekler: bir RGB yerleşiminin kanalları sekiz bite ölçeklenir, bir CMYK ya da gri tonlamalı
++       yerleşim renk modeli üzerinden dönüştürülür ve alfa yok sayılır. Koordinatlar
++       sol üstten başlar; `x` yatay, `y` aşağı doğru ilerler. Sonuç, `red`, `green` ve `blue`
++       değerleri bayt olan bir iridescence `Chroma`'sıdır. Yerleşimi türünde belirtilmiş bir raster için `pixel` genişletmesi
++       türlendirilmiş `Pixel` değerini hiçbir dönüştürme yapmadan okur.
+
+@ 0 8 0 01720ea67753f6cc0e77f4c5a4b09f0d
++       Bir `Descriptor`, en anlamlısı başta olmak üzere kanal başına bir tane olan `Descriptor.Entry`'lerden oluşan bir listedir;
++       örneğin `Rgba` için `red` 8, `green` 8, `blue` 8, `alpha` 8. Her `Raster`,
++       statik yerleşiminden oluşturulduğunda sabitlenen bir tanesini `descriptor` olarak tutar; bu da
++       yerleşim açısından genel oldukları için `Pixel`'in inline erişimcilerini kullanamayan işlemleri
++       güçlendirir: `Raster#apply`, `repack`, `Graphical` given'ı ve kodekler. Herhangi bir
++       piksel sözcüğünü renk olarak okur (`#chroma`, `#srgb`, `#alpha`) ve bir rengi bir piksel sözcüğüne paketler
++       (`#pack`); yerleşimde hangi kanal gruplarının eksiksiz bulunduğuna göre önce RGB'yi, sonra CMYK'yi,
++       sonra griyi dener.
+
+@ 0 36 0 023f69c6d6882f5b0e21df8536877622
++         `Descriptor.Entry(label, depth)`: etiket, kanalın iridescence'ın
++         `Channel.Label` türünün verdiği adıdır (`red`, `green`, `blue`, `alpha`, `cyan`, `magenta`,
++         `yellow`, `key`, `grey`); derinlik ise kapladığı bit sayısıdır.
++     entry #label   kanalın adı, örneğin `red` ya da `alpha`
++     entry #depth   kanalın bit cinsinden genişliği
++   entry .rgb   sekiz bitlik `Rgb` yerleşiminin tanımlayıcısı
++   entry .rgba   sekiz bitlik `Rgba` yerleşiminin tanımlayıcısı
++   entry .of   statik bir yerleşimin tanımlayıcısı: `Descriptor.of[(Channel.Red[5], Channel.Green[6], Channel.Blue[5])]`
++       Kod derlenirken yerleşim demetini dolaşan, her kanalın etiketini ve derinliğini
++       iridescence'ın `Channel` tür fonksiyonlarından okuyan ve girdileri değer olarak
++       oluşturan bir inline metot.
++   entry #entries   en anlamlısı başta olmak üzere kanallar
++   entry #totalBits   bir pikselin kapladığı bit sayısı: kanal derinliklerinin toplamı
++   entry #storageBits   bir pikselin saklandığı ilkel türün genişliği: 8, 16, 32 ya da 64
++       Byte, short, int ve long arasından `#totalBits` değerini tutabilen en küçüğü; bu yerleşimdeki
++       bir raster o ilkel türden düz bir dizidir.
++   entry #locate   etiketli bir kanalın kaydırması ve derinliği ya da yerleşimde yoksa `Unset`
++       `Rgba` üzerinde `locate(t"green")`, `(16, 8)`'dir: kanal en az anlamlı bitten on altı bit
++       yukarıda başlar ve sekiz bit genişliğindedir; bu nedenle değeri `(word >>> 16) & 0xff`'dir.
++   entry #has   yerleşimde verilen etikete sahip bir kanal olup olmadığı
++   entry #hasAlpha   yerleşimde bir `alpha` kanalı olup olmadığı
++       Kodlayıcıların alfa yazıp yazmayacağına karar vermek için başvurduğu değer.
++   entry #alpha   bir piksel sözcüğünün birim aralıktaki opaklığı; alfa kanalı yoksa `1.0`
++   entry #srgb   bir piksel sözcüğünün rengi, yerleşimin sahip olduğu model üzerinden `Srgb` olarak
++       Önce RGB kanallarını, sonra CMYK'yi, sonra griyi dener; eksik bir gruba sahip bir yerleşim
++       (`red` var ama `green` yok) bir sonrakine geçer, hiçbiri olmayan ise siyah verir.
++       Sonuç her kanal derinliğinde kesindir.
++   entry #chroma   bir piksel sözcüğünün 24 bit RGB'ye yeniden ölçeklenmiş rengi, bir `Chroma` olarak
++       `Raster#apply` metodunun döndürdüğü değer: RGB kanalları yuvarlamayla sekiz bite yeniden ölçeklenir,
++       diğer her model ise `#srgb` üzerinden dönüştürülür.
++   entry #pack   bu yerleşimde bir rengi ve bir opaklığı tutan bir piksel sözcüğü
++       `pack(srgb, alpha)` her bileşeni kendi kanalının derinliğine ölçekler ve yerine
++       kaydırır: RGB kanallarına (yerleşimde varsa alfayla birlikte), CMYK
++       kanallarına (renkten dönüştürülerek) ya da Rec. 601 parlaklığıyla gri kanala. Opaklığın
++       varsayılanı `1.0`'dır. `Pixel[layout](color)` ifadesinin çalışma zamanındaki karşılığıdır ve
++       `repack` yerleşimler arasında dönüştürmek için bunu kullanır.
+
+@ 0 7 0 08647fe410caac5310a8060287dacb0b
++ entry .repack   bir rasterin başka bir piksel yerleşimindeki kopyası: `raster.repack[Rgba]`
++     Herhangi bir `Raster` üzerinde, bir `Raster by layout` veren inline bir genişletme. Her piksel,
++     rasterin tanımlayıcısı aracılığıyla bir renk ve bir opaklık olarak okunur ve yeni yerleşime paketlenir:
++     derinlikler farklıysa kanallar yeniden ölçeklenir, modeller farklıysa (RGB, CMYK ya da gri)
++     renk dönüştürülür; her iki yerleşimde de varsa alfa aktarılır, yalnızca hedefte varsa tamamen
++     opak yapılır. Rasterin zaten sahip olduğu yerleşime yeniden paketlemek
++     aynı rasteri döndürür; böylece görüntüde zaten alfa varsa `decoded.repack[Rgba]` maliyetsizdir.
+
+@ 0 9 0 12a35dea78b1654111fea1b99a10b9b0
++       JVM'de `hallucination.png`, `javax.imageio` üzerinden kod çözer ve kodlar.
++       Scala.js ve WASI'de pneumatic'in `Zlib` yapısı üzerinde saf Scala kodeğini kullanır: kod çözme
++       her kritik öbeği ve renk türünü (gri tonlama, gerçek renk, palet; alfalı ve
++       alfasız), 1 ile 16 arasındaki bit derinliklerini (on altı bitlik örnekler yüksek
++       baytlarına indirgenir), beş filtrenin tümünü, `tRNS` saydamlığını ve Adam7 iç içe geçirmesini kapsar ve her
++       öbeğin CRC değerini doğrular; uyuşmazlıkta `BadCrc` nedeniyle `Raster.Error` bildirir; kodlama
++       sekiz bitlik gerçek renk yazar (rasterin yerleşiminde varsa alfayla), her
++       tarama satırının filtresini mutlak farkların en küçük toplamına göre seçer. İki gerçekleştirme
++       piksel piksel uyuşur.
+
+@ 0 1 0 144777b1bb121ae805ca32e4f0e5d059
++ entry .Gif   GIF biçimi: bir saydam girdili, 256 renklik bir palet; `Raster in Gif`
+
+@ 0 7 0 039d35c46b49b9001ab1142d014daa8f
++       Bir GIF görüntüsü için biçim hayalet türü ve kodeğini tutan companion nesnesi. Bir GIF
++       `data.read[Raster in Gif]` ile okunur, `raster.to[Gif].read[Data]` ile yazılır ve
++       tanıma için `Gif()` ile adlandırılır. Medya türü `image/gif`'tir. Çözülmüş bir GIF
++       her zaman `Rgba` yerleşimine sahiptir, çünkü her GIF bir saydam renk bildirebilir; kodlanmış
++       bir GIF en çok 256 renk tutar; bu nedenle daha fazlasına sahip bir raster medyan kesimle nicemlenir ve
++       alfalı bir rasterde saydamlık için bir palet girdisi ayrılır; yarıdan az opak olan
++       pikseller saydam yapılır.
+
+@ 0 6 0 1d2244968e3b4f6e152addbaea34f72f
++       JVM'de `hallucination.gif`, `javax.imageio` üzerinden kod çözer ve kodlar.
++       Scala.js ve WASI'de saf Scala kodeğini kullanır: kod çözme GIF87a ve GIF89a'yı,
++       genel ve yerel renk tablolarıyla, iç içe geçirme ve saydamlıkla okur; ilk
++       çerçeveyi mantıksal ekran üzerine bindirir — bir animasyonun sonraki çerçeveleri yok sayılır — ve tanımadığı bir blok için
++       `UnsupportedVariant` nedeniyle `Raster.Error` bildirir; kodlama
++       LZW'nin GIF varyantıyla tek bir GIF89a çerçevesi yazar.
+
+@ 0 7 0 1e0cea007f89c752060aa2ac1e45aaaf
++ entry .allRasterFormats   kütüphanenin gerçekleştirdiği her biçimden oluşan, given olarak bir `Raster.Formats`
++     `hallucination.formats` içinde üst düzey bir given; adıyla `import
++     soundness.allRasterFormats` olarak içe aktarılır: bu sırayla `Raster.Formats(Bmp(), Gif(), Jpeg(), Png(), Webp())`;
++     böylece `Raster(data)` ve `data.read[Raster]` beş biçimden herhangi birini
++     verinin ilk baytlarından tanır. `hallucination.formats` modülüne bağımlı olmak beş kodeğin
++     tümünü bağlar; daha azına ihtiyaç duyan bir program o biçimlerin bileşenlerine bağımlı olmalı ve
++     kendi `Raster.Formats` değerini vermelidir.
+
+@ 0 9 0 1bc34ecb8ef6cffe01aa7891826dd07f
++       Saf kod çözücü, örnek başına sekiz bitte, bir, üç ya da dört bileşenli temel ve aşamalı
++       Huffman kodlamalı görüntüleri okur: gri tonlama, YCbCr, RGB (Adobe işaretçisine göre),
++       CMYK ve YCCK; her türlü renklilik alt örneklemesi, yeniden başlatma aralıkları ve JFIF ile Adobe
++       uygulama bölümleriyle birlikte. Aritmetik kodlama, kayıpsız ve hiyerarşik kipler, on iki bitlik
++       örnekler ve DNL ile tanımlanan bir yükseklik `UnsupportedVariant` olur. Saf kodlayıcı,
++       görüntü başına eniyilenmiş Huffman tabloları ve tam 4:4:4 renklilikle, 90 kalitesinde
++       temel sıralı bir JPEG yazar; kalite genel API'nin bir parametresi değildir; bu nedenle
++       başka bir kaliteye ihtiyaç duyan bir program kendi `Jpeg is Rasterizable` değerini sağlamalıdır. JVM arka ucu
++       `javax.imageio`'nun varsayılanlarıyla yazar.
+
+@ 0 12 0 19d3a15d4cc83a7a083084bb7bc363ec
++       Kod çözücü üç kapsayıcı türünü RIFF başlığından sonraki ilk öbeğe göre okur:
++       öngörücü, renk, yeşil çıkarma ve renk dizinleme dönüşümleri, meta-Huffman grupları, geriye
++       başvurular ve renk önbelleğiyle bir RGBA raster veren kayıpsız bir `VP8L` görüntü;
++       iç öngörü, nicemleme geri dönüşümü ve döngü filtresiyle opak bir RGB raster veren
++       kayıplı bir `VP8` anahtar çerçevesi; ve kayıplı bir görüntünün bir `ALPH` öbeği (ham ya da VP8L ile sıkıştırılmış,
++       dört filtreden herhangi biriyle) taşıyabildiği ve böylece RGBA'ya çözüldüğü,
++       bir animasyonun ise tuval üzerine bindirilmiş yalnızca ilk çerçevesine çözüldüğü genişletilmiş bir `VP8X` kapsayıcısı.
++       Kodlayıcı, yeşil çıkarma ve öngörücü dönüşümleri ile çalışma uzunluğu kodlamasıyla kayıpsız VP8L yazar;
++       böylece bir raster `to[Webp]` üzerinden piksel piksel,
++       alfa dahil gidiş-dönüş yapar: WebP için `alpha` `true`'dur. Bileşende kayıplı bir VP8 kodlayıcı
++       bulunur ama genel API üzerinden erişilemez; bu nedenle bir programın yazdığı her WebP
++       kayıpsızdır; kayıplı çıktıya ihtiyaç duyan bir program kendi `Webp is Rasterizable` değerini sağlar.

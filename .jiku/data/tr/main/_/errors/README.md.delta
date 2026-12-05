@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1f474342442d2e791197b69f37f09a62
++ Oluşturulan önek, derleme çıktısında `↯/s.m.n.v` olarak görünür; şu koşulda renklendirilir:
++ derleyicinin `-color` ayarı açıksa. Kaynakta numaralar,
++ `fulminate.Error`'ın ve `halt`'ın ilk argümanlarıdır: `Error(118, 1,

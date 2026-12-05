@@ -1,0 +1,658 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 14e21a8867c6e7a21db4bf55b994e582
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1447a95b76b921dd031f266e0fadad65
++ info   Scala türlerinin, kapsamdaki içe aktarmalara göre kısaltılarak, bir kullanıcının yazacağı kaynak metin olarak gösterilmesi
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 9 0 1300579f39ef6b100ce93d78d6e63735
++     _Stenography_, bir Scala türünü, bir programcının kodunun belirli bir noktasında onun için yazmış
++     olacağı metne dönüştürür: `Int | String & Double`, `Addable by Int to Double`,
++     `(e: Enumeration) => e.Value`, `Text^{alpha}`. Bir derleyicinin bir türü kendi gösterimi
++     tam nitelenmiş, takma adlarından arındırılmış ve kodlamalarla doludur — `scala.collection.immutable.List`,
++     `Addable { type Operand = Int; type Result = Double }`, `ImpureFunction1` — ve bu, bir hata
++     iletisine, üretilmiş bir kaynak dosyasına, bir tamamlama önerisine ya da bir tanılamaya konacak şey değildir.
++     Stenography türü kaynak biçimiyle geri yazar; her adı yalnızca kapsamdaki içe aktarmaların
++     gerektirdiği ölçüde niteler ve dilin sunduğu infix ve ok gösterimlerini
++     tercih eder.
+
+@ 0 2 0 0b95176a0979e6ba007ba998f33ed679
++     En basit kullanım, bir türü çağrıldığı noktadaki içe aktarmalara göre gösteren
++     `Syntax.name` makrosudur:
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 1148cd3617ded5031ba322678eba732a
+
+% 0 1 0 1687b3d9b19bc18e0f12bc63f6982c15
+
+% 0 1 0 0bb0505edb40618d0f88611f6df648d0
+
+% 0 1 0 082c09bc7b2014fd0bd8e91364bd8736
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 9 0 1c81e8f679911e3a06155026f38b6c1a
++     Gösterim iki adımda gerçekleşir, böylece ikinci adım farklı kapsamlara göre tekrarlanabilir.
++     Önce `Syntax(repr)`, bir derleyici `TypeRepr`'ını yalnızca türe bağlı olan bir `Syntax`
++     ağacına dönüştürür: içindeki her adlandırılmış varlık, `scala.collection.immutable.List` gibi
++     terim ve tür seçimlerinden oluşan bir yol olan bir `Designator`'dır. Ardından `Syntax#text`,
++     ağacı bir `Imports`'a göre metin olarak yazar; bu nesne, hangi kapsamların içe aktarıldığını (böylece üyeleri
++     nitelenmeden yazılır), hangi türlerin bir `export` aracılığıyla yaprak adlarıyla erişilebilir olduğunu,
++     hangi infix tür takma adlarının kullanılabileceğini ve saf fonksiyonların etkin olup olmadığını (dolayısıyla
++     açıklamasız bir fonksiyon türünün hangi okla, `->` ya da `=>`, yazılacağını) belirtir. Aynı ağaç
++     `Imports.empty` altında yazıldığında tam nitelenmiş olur; `Syntax#qualified` bunun kısaltmasıdır.
+
+@ 0 7 0 02899eb9619e783a0c928094e88e9d8b
++     Kütüphane, Scala 3'ün tüm tür dilbilgisini kapsar: en az parantezle birleşim ve kesişim türleri;
++     uygulanmış, izdüşümlü, inceltilmiş ve yapısal türler; adlandırılmış ve adsız
++     demetler; fonksiyon, bağlam fonksiyonu, bağımlı ve çok biçimli fonksiyon türleri; tür
++     lambdaları, eşleme türleri, by-name türler, tekil ve sabit türler, sınırlı joker karakterler,
++     `into` türleri, özyinelemeli türler (bağlayıcılarına `Bindings` bir ad verir), skolem'ler ve
++     bir yeteneğin her inceltmesiyle (`*`, `.rd`, `.only[…]`,
++     `.except[…]`) yakalama kümeleri.
+
+@ 0 6 0 16ecec08337f58c507902df1286cde62
++     Bir `TypeRepr` yalnızca bir `Quotes`'un bulunduğu yerde var olduğundan, bir `Syntax` ağacı bir makro içinde
++     oluşturulur; ardından makronun dışına taşınabilir, birkaç kapsamda yazılabilir ya da sıradan bir
++     enum olarak incelenebilir. Hataları türler cinsinden açıklayan kütüphaneler (frontier'ın
++     eksik given tanılamaları, spectacular'ın `Showable` geri düşmesi, hyperbole'ün ağaç görüntüleyicisi)
++     kendi makrolarından `stenography.internal.name`'i çağırır; türleri herhangi bir makronun
++     dışında gösteren bir REPL ise `Imports`'unu `Imports.resolve` ile oluşturur.
+
+@ 0 4 0 0f466604e65acc7f11821cc059e9dcd2
++     Kütüphanenin tek bir kaynak kümesi vardır, `stenography.core`; bu küme Scala derleyicisinin
++     kendisine (`dotty.tools.dotc`) bağlıdır ve bu yüzden yalnızca makrolarda ve bir derleyiciyle birlikte
++     çalışan araçlarda kullanılmak içindir. `Bindings`, `Designator`, `Imports` ve `Syntax`,
++     `soundness` şemsiyesine dışa aktarılır.
+
+% 0 1 0 1cfa1a2310d59d131831e179d184934b
+
+% 0 1 0 0c88889fc7d11e111f531a8adece9aee
+
+% 0 1 0 120a19e4b9a9f0a21f91ffa2cca36d1e
+
+% 0 1 0 0baef3a6c8c706b9171aa3cf9ebba10c
+
+@ 0 1 0 1400eb3874d362891c9948d508f5b6f0
++ entry .Syntax   kaynak biçimindeki bir ağaç olarak bir Scala türü; bir `Imports`'a göre metin olarak yazılır
+
+% 1 1 0 1cea33b59e91a09d00030d78284f61d3
+
+@ 0 6 0 1dd07cc2965744b413728e633ff51b6c
++       Bir `Syntax`, bir türün kaynak biçimidir; durumları Scala'nın tür dilbilgisinin biçimleri olan
++       bir enum'dır. Bir makro içinde bir derleyici `TypeRepr`'ından `Syntax(repr)` ile oluşturulur
++       ve yalnızca türe bağlıdır; `#text` onu bir `Imports`'a göre yazar; bu da her adın ne ölçüde
++       nitelendirileceğine, hangi infix takma adların kullanılacağına ve hangi fonksiyon okunun
++       yazılacağına karar verir. `Syntax.name[T]` makrosu her iki adımı birden, çağrıldığı yerdeki
++       içe aktarmalara göre yapar.
+
+% 2 1 0 1412ac0252058b001636e61c5106cfd4
+
+% 3 1 0 1b39f33a83629c3f029531d9e46169c8
+
+% 0 1 0 089c8ba99d3b004e183c06aed6229d95
+
+% 0 1 0 0ecb0695eabe1c6a1958cbd63f6a00a8
+
+% 0 1 0 19b0d86582df3a801208d9f1230a8076
+
+% 0 1 0 0d4a828c1194bfdb1b444f12709ba13a
+
+% 1 1 0 179364db19e11836006927d6e7a93a13
+
+@ 0 2 0 000c0c9d0f7f6e9e09281bba568ea979
++       Bir ağaç elle de oluşturulabilir; makro dışındaki kod, yalnızca adıyla bilinen bir türü
++       bu şekilde yazar:
+
+% 2 1 0 0f0cd60e399d70e91d3ea857d8c7da70
+
+% 3 1 0 030ae3249bab2d0403c57af8546b71fc
+
+% 5 1 0 098782f3f390dd310fcfdd24672b3871
+
+% 0 1 0 127d84e02523cad916fe396f8a3b095e
+
+% 0 1 0 161acb50fcc5324e1f7e9b753a8b7090
+
+% 0 1 0 1a02613fcef71a1a036280a10b8de8c9
+
+% 1 1 0 0e2f88e9650d0e7a0d1705fc5108cdbd
+
+@ 0 1 0 18de972073b0b30d0648b9e64ed1368e
++       Aynı ağaç, kapsamlarından daha fazlası içe aktarıldıkça daha da kısaltılır:
+
+% 2 1 0 0507785a76d733af0d6af8323587d18c
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 0819cf0e426907b71a480e20527d3bd4
++         label Hiçbir şey içe aktarılmamış: her ad tam nitelenmiş
+
+% 1 1 0 08838cfb32d91b0c11a9671a1b7999d5
+
+% 2 1 0 0e399d7cde3529dc12858604d9543844
+
+% 0 1 0 139075daa21cb9c203cac9a96fc719f5
+
+% 0 1 0 0bd79b32e6a0be4b0dfaf1667643735f
+
+% 1 1 0 0633fbcac5f22dc107377e8bb1ec97ee
+
+@ 0 1 0 1473fe2345915cee14f4f8c58f17a803
++         label `scala` paketi içe aktarılmış, kaynak kodda her zaman olduğu gibi
+
+% 1 1 0 0ad86d9418ac983c0dd30d510df4bc49
+
+% 2 1 0 1e676385d3ceb1c40bd4913fb6c27faf
+
+% 3 1 0 1ad827e55ee0c7cc18a45858c4162244
+
+% 0 1 0 00fd9abfd657f31207c485e8028c9921
+
+% 0 1 0 012909aac739213118fee808e10d9d8f
+
+% 1 1 0 188c222fd7471fc804feff1ffbb61881
+
+@ 0 1 0 186777d1d5ac3643068e5ba114ad5a81
++         label `anticipation` da içe aktarılmış: `Text` önekini kaybeder
+
+% 1 1 0 1f0d8a6242c3b67e0ccc808dbc4861ff
+
+% 2 1 0 1d6b040b34be9ca611120bf1514d1858
+
+% 3 1 0 13f28ad23f3fd7c505f787fb5f5c8193
+
+% 4 1 0 00b18298e9d23a4e022421e9ec69e098
+
+% 0 1 0 112d48f4f19f7f3a07fe164977d24576
+
+% 1 1 0 1f32b7480fb8a0a80af16c3190eb868a
+
+% 0 1 0 05b6a15d1e793f36154a31e300191648
+
+% 1 1 0 0d3312db0e1f5dcb1c854c3ff0ae4865
+
+@ 0 1 0 18eff3eaa478e5131e5d221054318ee4
++         label `scala.collection.immutable` içe aktarılmış: tür bir kullanıcının yazacağı gibi
+
+% 1 1 0 1d0845b4c56c192804274987fe5b8afd
+
+% 2 1 0 15d52d71b927bb780b715d3ad207192d
+
+% 3 1 0 0f22fe4ddec1232f006bcdcd583fe2b5
+
+% 4 1 0 0a47a6a7a92affeb05cb5475b84dcc44
+
+% 0 1 0 028ac6950383d03109fde4d64e1ff819
+
+% 0 1 0 099edc09fb47b2ec0ac036cd98188a38
+
+% 0 1 0 178c776c95dc90111c169b65293a9bca
+
+% 0 1 0 09b2733af996417615859ba144e2a9ba
+
+% 1 1 0 0daf58a8b515e39e11d818978090b24d
+
+% 0 1 0 15bbc002e0d3830915c52c7b82d0fde4
+
+% 1 1 0 181a77936f06c76c07bb998cd8942752
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 1 0 06482bc69e0a141315c42611719a975e
++       Enum'ın durumları; her biri ağacın bir düğümüdür:
+
+@ 0 19 0 03e1a514763dd0ad0818453b4ed33cc8
++       - `Simple(designator)`, `designator.text` olarak yazılan adlandırılmış bir tür ve
++         `Value(designator)`, `.type` ile yazılan, kararlı bir yolun tekil türü.
++       - `Symbolic(text)` ve `Primitive(text)`, olduğu gibi yazılan metin: bir tür parametresi, bir
++         yakalama kökü, `?`, `42L` ya da `"hello"` gibi sabit bir tür.
++       - `Application(left, elements, infix)`, uygulanmış bir tür, `List[Int]`; `infix`
++         ayarlandığında (tür kurucusu `infix` olarak bildirilmişse) ve adına nitelenmeden erişilebiliyorsa,
++         bunun yerine `A op B` olarak yazılır.
++       - `Infix(left, middle, right)`, ikili bir işleç türü: `|`, `&`, `is`, `<:`, `>:`, tür parametreleriyle
++         bir gövde arasındaki `=>` ve `=>>` ve herhangi bir infix takma ad.
++       - `Prefix(middle, right)` ve `Suffix(left, suffix)`: `into T`, by-name türler
++         `=> T` ve `-> T`, `case P => R`, yinelenen bir `T *`, esnek bir `T?`, bir erişim (reach)
++         yeteneği `c*` ve salt okunur bir `c.rd`.
++       - `Projection(base, text)`, inceltilmiş ya da infix bir tabanı parantez içine alan bir tür izdüşümü
++         `A#B`; ve `Selection(left, right)`, bir yol seçimi `a.B`.
++       - `Structural(syntax, types, terms)`, bir inceltme `Play { type A = X; def f: Y }`; takma ad
++         üyeleri bunun yerine bir infix takma adla yazılabilir: `Play { type Form = Json }`,
++         `Play in Json` olarak. Türünü yalnızca sınırlayan bir üye, `type A <: X`, bir
++         `Declaration` olarak kalır ve hiçbir zaman bir takma adla yazılmaz.
++       - `Named(isUsing, name, syntax)`, adlandırılmış bir parametre ya da adlandırılmış demet öğesi, `x: Int` ya da
+
+% 0 1 0 09458ce67af5d93d08d6bcd52e0bb623
+
+@ 0 6 0 170fcf0d0bdf1b7d15cb0f78f6c2e48d
++       - `Sequence(style, syntaxes)`, `(`, `[` ya da `{` ayraçları içinde virgülle ayrılmış bir liste: bir
++         demet, tür parametreleri, bir yakalama kümesi.
++       - `Declaration(method, syntaxes, result)`, `Syntax.signature`'ın oluşturduğu biçimde bir üyenin
++         imzası, `(x: Int): String`.
++       - `Compound(syntaxes)`, art arda yazılan birkaç ağaç.
++       - `Match(scrutinee, cases)`, tek satırda şu biçimde yazılan bir eşleme türü:
+
+% 0 1 0 1746b4c0a9ef44f7040eb6423f26d26a
+
+@ 0 5 0 160a0fc39296f0090acdac3b8d8de659
++       - `Capturing(base, refs)`, yakalama kümesi olan bir tür: `T^{a, b}`; `T^{}` boş bir
++         `refs` için, `T^` ise evrensel küme olan `Unset` için.
++       - `Function(parameters, contextual, impure, refs, result)`, oku şunları kaydeden bir
++         fonksiyon türü: bir bağlam fonksiyonu (`?=>`) olup olmadığı, saf olmayıp olmadığı (`->` yerine
++         `=>`) ve yakalama kümesi (`->{a}`).
+
+@ 0 2 0 005a18451eb6610511caeac328057993
++       Durumlar sıradan enum durumlarıdır, bu yüzden bir ağaç eşlenebilir, yeniden yazılabilir ve yeniden
++       oluşturulabilir; delicious, gösterilmiş bir tanılamadaki yer tutucuları değiştirmek için bunu yapar.
+
+% 1 1 0 15a086eb44eed6280326b9b636d07031
+
+% 1 1 0 06572ad00e7222ae13e1d3ba157fec9f
+
+% 0 1 0 17d386c15d4a320a02489d2ac1a5f889
+
+@ 0 11 0 1575b55dcdd8937d14bfeb1d32881f24
++   entry .name   `Syntax.name[T]`: çağrıldığı yerdeki içe aktarmalara göre kaynak metin olarak gösterilen bir tür
++       `T` türünü (herhangi bir türden; dolayısıyla bir tür kurucusu ya da tür lambdası da
++       verilebilir) bir kullanıcının çağrı noktasında yazacağı metin olarak gösteren bir makro. Gösterimin
++       dayandığı içe aktarmalar şunlardır: `scala` ve `scala.Predef`, çağrı noktasında kapsamdaki her içe aktarma (bir
++       REPL'in önceki satırlarda biriktirdikleri dahil), çevreleyen derleme biriminin
++       paketi ve onun en üst düzeydeki içe aktarmaları. Bu kapsamlar içinde ayrıca
++       `export` takma adlarının hedeflerini toplar; böylece `soundness` aracılığıyla yeniden dışa aktarılan bir tür,
++       `import soundness.*` altında yaprak adıyla yazılır; tek bir tür üyesini incelten infix tür
++       takma adlarını da toplar; böylece `Addable { type Operand = Int }`, `by` kapsamdaysa
++       `Addable by Int` olarak yazılır. Açıklamasız bir fonksiyon türü, çağrı noktasında saf fonksiyonlar
++       etkinse `->` ile, değilse `=>` ile yazılır.
+
+% 2 1 0 154014bc00f9524f1c52e8534443356d
+
+% 3 1 0 176a0d5526cf9a011f9d0f707a706f7f
+
+% 0 1 0 0bb37d658f84dca915554b803dc6a7cb
+
+% 0 1 0 08321e15dd62435909c5b13ad6d8da46
+
+% 0 1 0 12f8c6032d99171116ee6c29617584b6
+
+% 0 1 0 1f9fc7e17e14c9101327ccd0c51ddada
+
+% 0 1 0 1a4056dfa3d3038f061c1595d012b195
+
+% 1 1 0 0d528995eba1c2d705461fecf14d2616
+
+@ 0 12 0 05e3d8c59beebb1f193af59635909adf
++       Sonuç, kod derlenirken hesaplanan bir literal `Text`'tir. Tek bir
++       derleme çalıştırması içinde, daha önce gösterilmiş türlerin ağaçları ve aranan kapsamların
++       özetleri önbelleğe alınır; böylece büyük bir kapsama göre birçok türü göstermenin maliyeti
++       bir kez ödenir.
++   entry .apply   `Syntax(repr)`: bir makro içinde, bir `Syntax` ağacına dönüştürülmüş bir derleyici türü
++       Kapsamda bir `Quotes` ve bir `Bindings` bulunan (taze bir `Bindings()` varsayılandır) bir
++       `quotes.reflect.TypeRepr` alır ve onun ağacını döndürür. Ağaç yalnızca türe bağlıdır,
++       nerede yazılacağına değil: `#text`'e kadar hiçbir ad kısaltılmaz, hiçbir infix takma ad yerine konmaz
++       ve hiçbir ok seçilmez. Sonuçlar, türe göre anahtarlanarak `Bindings` içinde önbelleğe alınır;
++       böylece tek bir `Bindings` ile iki kez dönüştürülen bir ağaç bir kez oluşturulur. Metodun tanımadığı
++       biçimde bir tür, tür sembolünün referansı olarak yeniden denenir; bu da olmazsa
++       `Primitive("<unknown>")` olur; böylece dönüştürme hiçbir zaman başarısız olmaz.
+
+% 2 1 0 15c8cc62ebf3272905eb67e4e26ed4a8
+
+% 3 1 0 097ca85afea2127017b35b72c229a830
+
+% 4 1 0 06b1dea1a06c850e16d7caf875d49ed5
+
+% 5 1 0 1af2142bf08d5f5b16ee84be6aab1048
+
+% 6 1 0 0e6607b5a624f4670ef7f72c0928cad4
+
+% 0 1 0 0f74df59b7862a02004c96137f1a6096
+
+% 0 1 0 103c7298589449d91259ffe356e1da39
+
+% 1 1 0 0084c92faaf9e946167101b17569e7ac
+
+@ 0 53 0 17eb79cd2798320a15b8b0a98f49d6a1
++       Bağımlı bir metodun kararsız argümanı için derleyicinin `?1` dediği bir skolem, temsil ettiği
++       tür olarak yazılır; ondan seçilen bir tür üyesi ise, o tür onu takma ad olarak tanımlıyorsa üyenin
++       takma adı olarak, yalnızca sınırlıyorsa tür üzerinde bir izdüşüm olarak
++       yazılır.
++   entry .term   bir makro içinde, bir terim referansının `Designator`'ı
++       Bir `quotes.reflect.TermRef`'i `Syntax(…)` ile dönüştürür ve dönüştüğü `Value`'nun
++       designator'ını döndürür; örneğin bir içe aktarmada adı geçen bir paketin ya da object'in designator'ı.
++       Referans bir `Value`'ya dönüşmezse panikler.
++   entry .signature   bir üyenin imzasını yazmak için, bildirilen türü bir `Syntax.Declaration` olarak
++       Kapsamda bir `Quotes` ve `Bindings` bulunurken, bir üyenin adını ve bilgisini bir `TypeRepr` olarak alır.
++       Bir metot türü parametre listesine ve sonucuna dönüşür, `(x: Int): String`;
++       parametresiz ya da by-name bir üye yalnızca sonucuna, `: Int`; sınırlı bir tür üyesi
++       sınırlarına, `? <: Int`; bir tür lambdası ise tür parametrelerine ve gövdesine. Sonucun
++       `method` bayrağı, bunun bir terim üyesi (`def`) mi yoksa bir tür üyesi (`type`) mi olduğunu söyler.
++   entry .clause   kaynak metin olarak bir parametre bölümü: `(x: Int, y: Text)`, `(using Play)` ya da `[T <: U: Bound]`
++       Bir `quotes.reflect.ParamClause` gösterir. Bir terim bölümünde her parametre adı ve
++       türüyle yazılır; öyle bildirildiyse `inline` ile ve `showUsing` ayarlıysa bağlamsal bir
++       parametrenin önünde `using` ile; adsız bağlamsal bir parametre
++       yalnızca türüyle, tek bir adsız parametre ise parantezsiz yazılır. Bağlam sınırlarının açılımı olan,
++       `evidence$…` adlı parametreler atlanır, çünkü bunlar onun yerine tür parametreleri üzerinde
++       sınırlar olarak yazılır. Bir tür bölümünde her parametre, sınırlarıyla ve
++       `context` içinde adı için verilen bağlam sınırıyla yazılır; bu,
++       `.contextBounds`'ın oluşturduğu eşlemdir.
++   entry .contextBounds   bir metodun `evidence$` parametrelerinden geri kazanılan bağlam sınırları
++       Bir metodun parametre bölümlerini alır ve her tür parametresinin adından, onunla bildirildiği
++       sınıra giden bir eşlem döndürür: `T is Showable` ya da `Showable[T]`, `T` üzerinde
++       `Showable` sınırı olur ve tek bir parametre üzerindeki birkaç sınır bir `{A, B}` dizisi olur. Bu,
++       `.clause`'un bir `evidence$1` parametresi yerine `[T: Showable]` yazması için gereken şeydir.
++   entry .typeBounds   sınırlarıyla bir tür, `T <: U`, `T >: L` ya da her ikisi; önemsiz olanlar atlanır
++       Sınırlanan adın `Syntax`'ini ve alt ve üst sınırlarını alır. `Nothing` alt sınırı ve
++       `Any` üst sınırı dışarıda bırakılır, eşit sınırlar sabitledikleri tür olarak
++       yazılır; derleyicinin `>: CapSet <: CapSet^` sınırları olarak kodladığı bir yakalama kümesi parametresi ise
++       bildirildiği gibi, `cap^` olarak, yalnızca önemsiz olmayan
++       sınırlarıyla yazılır: `cap^ >: {alpha}`.
++   entry .symbolic   derleyicinin sentezlediği bir adın `_$` öneki olmadan, bir `Syntax.Symbolic` olarak bir ad
++       Derleyiciden okunan bir tür parametresi ya da başka bir yalın ad için; `_$1` gibi sentezlenmiş
++       biçimi kullanıcıya olduğu gibi ulaşmamalıdır.
++   entry .Space   belirteç dizileri oluşturmak için, tek bir boşluğa karşılık gelen `Syntax.Symbolic`
++   entry .Colon   bir adla türü arasında yer alan `: ` için `Syntax.Symbolic`
++   entry .Comma   bir listenin öğeleri arasında yer alan `, ` için `Syntax.Symbolic`
++   entry .Open   bir parametre listesini ya da demeti açan `(` için `Syntax.Symbolic`
++   entry .Close   bir parametre listesini ya da demeti kapatan `)` için `Syntax.Symbolic`
++   entry .OpenType   bir tür parametresi ya da argüman listesini açan `[` için `Syntax.Symbolic`
++   entry .CloseType   bir tür parametresi ya da argüman listesini kapatan `]` için `Syntax.Symbolic`
++   entry .Plus   bir kovaryans işareti olan `+` için `Syntax.Symbolic`
++   entry .Minus   bir kontravaryans işareti olan `-` için `Syntax.Symbolic`
++   entry #text   bir `Imports`'un yönlendirdiği gibi nitelenip kısaltılarak kaynak metin olarak yazılan ağaç
++       Kapsamda bir `Imports` gerektirir. Her `Designator`, `Designator#text`'in yazdığı gibi yazılır;
++       kendisi ya da sahibi içe aktarılmışsa nitelenmeden; infix bir tür kurucusu, adına nitelenmeden
++       erişilebiliyorsa `A op B` olarak; `Imports#aliases` içindeki infix bir takma adın incelttiği
++       bir inceltme üyesi o takma adla; yakalama kümesi olmayan bir fonksiyon türü ise
++       `Imports#pureFuns` ayarlıysa `->`, değilse `=>` olarak yazılır;
++       saf bir by-name tür de öyle.
+
+@ 0 6 0 1baf1837426a41ed1d9b79f1f9bc3aef
++       Parantezler yalnızca öncelik gerektirdiğinde, `#precedence`'e göre eklenir: `|` en gevşek
++       bağlanır, ardından `&`, ardından oklar gelir; bir okun solundaki fonksiyon türü parantez içine alınır,
++       sağındaki ise alınmaz, çünkü fonksiyon türleri sağa doğru
++       birleşir. `is` ve `by` gibi alfabetik infix işleçler en düşük puanı alır; bu yüzden parametresi
++       böyle bir işleç olan bir fonksiyon türü, Scala'nın kesin olarak gerektirmeyeceği parantezlerle
++       `(Addable by Int) => String` olarak yazılır.
+
+% 2 1 0 0ea813c0acf48f0f10b1e9562e353e3c
+
+% 3 1 0 15be5ee0b7d50f6607f84b381fb90188
+
+% 0 1 0 0a65363eb26896221944a57fca260c03
+
+% 0 1 0 0418f429eaba032b08538656e06753c3
+
+% 0 1 0 08004fd0c2f24c060faa2d96fb58832c
+
+% 0 1 0 079f451888d40a8f0e2fad9a47197195
+
+% 1 1 0 0cc6c905b6ce412e1b6bb0e6bf450674
+
+% 0 1 0 1ecb8b5aec035adc013c1c12903b6259
+
+% 0 1 0 11aac173b07289ea1f2e09f36000d83c
+
+% 1 1 0 10da702b471cccc70fbc194be8f04554
+
+@ 0 10 0 1acbbe2118c3e4721ef9ac0a8e62a8ba
++   entry #qualified   tam nitelenmiş olarak yazılan ağaç: `Imports.empty`'ye göre `#text`
++       Her ad tam yoluyla, infix takma adlar olmadan ve saf fonksiyonlar varsayılarak yazılır; böylece
++       `->` ve `=>` ayrı kalır. Okuyucunun içe aktarmalarının bilinmediği bir günlük, bir önbellek anahtarı
++       ya da bir karşılaştırma için uygun biçim.
++   entry #precedence   düğümün ne kadar sıkı bağlandığı, 0'dan (en gevşek) 10'a; `#text`'in parantezleri nereye koyacağına karar verir
++       Adlandırılmış türler, uygulamalar, diziler ve diğer atomlar 10'dur; bir izdüşüm ya da yakalayan
++       tür 9; infix bir işleç türü, Scala'nın işleçlerinde olduğu gibi işlecinin ilk karakterine göre puan alır
++       (`|` 1, `^` 2, `&` 3, `=` ve `!` 4, `<` ve `>` 5, `:` 6, `+` ve `-` 7,
++       `*`, `/` ve `%` 8, bir harf 0); bir fonksiyon türü 4; bir inceltme, önek, sonek ya da
++       adlandırılmış düğüm ise 0'dır; bu yüzden içine alındığı her yerde parantez içine alınır.
+
+@ 0 1 0 0de7ef02bb5713900d89d8e9df9dc7df
++ entry .Designator   `scala.collection.immutable.List` gibi, adlandırılmış bir türe ya da terime giden, seçimlerden oluşan bir ağaç olarak bir yol
+
+% 1 1 0 00f50c614ea8c2021d30c5cb2cee496e
+
+@ 0 5 0 159f1c1ccf1a6fab185c37425f6097e2
++       Bir `Designator`, bir türü ya da terimi, en üst düzeydeki bir addan ona ulaşan seçimler yoluyla
++       adlandırır: ilk bölüm için `Top(name)`, üst öğesinden seçilen bir terim için `Term(parent, name)`
++       ve ondan seçilen bir tür için `Type(parent, name)`. Bir
++       `Syntax.Simple` ya da `Syntax.Value` bir tane tutar ve `#text` onu bir `Imports`'a göre yazar;
++       yolun, içe aktarmaların gereksiz kıldığı kısmını olabildiğince dışarıda bırakır.
+
+% 2 1 0 19876269adb392221d912a2689e123c6
+
+% 3 1 0 00674bb27b1ad0150d180b3fcbe58498
+
+% 5 1 0 1b79724abdae8fe210b22eaf3b6b110d
+
+% 0 1 0 14926348caf5dfeb1ec2511ee6fc9ff2
+
+% 0 1 0 1d09e66e4f5ef5f812e81595f083cce9
+
+% 0 1 0 1ce44134b65051d911b73b6661f74cce
+
+% 0 1 0 158263d2e3f160d30392834c6d637b73
+
+% 0 1 0 0e2d6d92cb52198b1e736193be9e0d81
+
+% 1 1 0 09ec5bf824dd31e00478ade30352ec48
+
+@ 0 4 0 02d860a12df47c421be2ed20cae358f8
++       `Designator(text)`'in okuduğu metin biçiminde, ardından `.` gelen bir bölüm bir terimdir,
++       ardından `#` gelen ise bir tür; Scala'nın bir izdüşümü `List#Value` olarak yazması gibi. Son bölüm
++       her zaman bir terimdir; bu yüzden bir tür, üst öğesinden `.member` ile oluşturulur. `#text` de
++       aynı ayırıcıları yazar.
+
+@ 0 6 0 0ca5f75b1d9267ec0789e9683cb8773a
++       `.top`, `.term`, `.member`, `.apply`, `#child`,
++       `#companionObject` ve `#companionType` ile oluşturulan her designator tekilleştirilir; bu yüzden bu yolla oluşturulan eşit designator'lar
++       aynı örnektir ve önce referansla karşılaştırılır. Eşitlik yine de yapısaldır ve
++       case kurucularıyla oluşturulan bir designator tekilleştirilmiş olana eşittir; karma değeri
++       bir kez hesaplanır. Tekilleştirme tablosu girdilerini zayıf biçimde tutar, bu yüzden hiçbir designator'ı
++       canlı tutmaz.
+
+% 1 1 0 0c52b8390278fddd195826f380d32644
+
+% 1 1 0 1ec21088465b883101b06845762386a3
+
+@ 0 28 0 0b11e774a20880b209e4879133aad8b2
++   entry .apply   `Designator(text)`: noktalı, `#` ile ayrılmış metin biçiminden ayrıştırılan bir designator
++       İlk bölüm bir `Top` olur, ardından `.` gelen her bölüm bir `Term`, ardından
++       `#` gelen her bölüm bir `Type`; son bölüm bir `Term`'dür. `Designator(t"scala")`, bir `Imports`'un
++       içe aktarılmış bir kapsamı adlandırdığı gibi, `scala` paketinin designator'ıdır.
++   entry .top   en üst düzeyde bir designator, `Top(name)`, tekilleştirilmiş
++   entry .term   bir üst designator'dan seçilen bir terim, `Term(parent, name)`, tekilleştirilmiş
++   entry .member   bir üst designator'dan seçilen bir tür, `Type(parent, name)`, tekilleştirilmiş
++       `scala.collection.immutable` paketindeki `List` gibi bir türün designator'ını oluşturmanın
++       yolu, çünkü `Designator(text)` son bölümünü bir terim yapar.
++   entry #name   yolun son bölümü: `scala.collection.immutable.List` için `List`
++   entry #parent   bu designator'ın seçildiği designator, ya da bir `Top` için `Unset`
++   entry #child   bundan seçilen bir designator: `isType` ise bir tür, değilse bir terim
++   entry #companionObject   bir tür designator'ı ile aynı adı taşıyan terim, ya da tür değilse designator'ın kendisi
++   entry #companionType   bir terim designator'ı ile aynı adı taşıyan tür, ya da terim değilse designator'ın kendisi
++   entry #qualified   metin olarak tam yol, `scala.collection.immutable.List`: `Imports.empty`'ye göre `#text`
++   entry #text   bir `Imports`'un izin verdiği en kısa yol biçimi
++       Kapsamda bir `Imports` gerektirir. Designator,
++       `Imports#direct` onu içeriyorsa (bir `export` aracılığıyla erişilebiliyorsa) ya da üst öğesi
++       içe aktarılmışsa yalnızca adıyla yazılır; aksi halde üst öğesi özyinelemeli olarak yazılır, ardından üst öğe
++       bir türse `#`, bir terimse `.` ve sonra ad gelir. Böylece `scala` içe aktarılmışken,
++       `scala.collection.immutable.List`, `collection.immutable.List` olarak yazılır.
++   entry #symbol   bu designator'ın üst öğesiyle adı arasındaki ayırıcı
++       Üst öğe bir türse `typeSymbol` (varsayılan `#`), bir terim ya da `Top` ise `termSymbol` (varsayılan `.`);
++       üst öğesi olmayan bir `Top` için ise boş metin.
++   entry #render   `#`'in yanlış okunacağı yerlerde görüntüleme için, bir türden sonra `⌗` bulunan tam yol
++       `#qualified` gibidir, ancak bir türden üye seçimi `#` yerine `⌗` ile
++       yazılır; bir Scala izdüşümüyle ya da bir URL parçasıyla karıştırılmaması gereken
++       bir gösterim içindir.
+
+@ 0 1 0 131d5c2ea608339b021f591c0d6af00b
++ entry .Imports   bir türün yazıldığı yerde kapsamdaki adlar: içe aktarılmış kapsamlar, dışa aktarmalar, infix takma adlar, oklar
+
+% 1 1 0 04b42165cfd1429604d211314904053e
+
+@ 0 2 0 128dcbff2c68ed6e12650134d1d98680
++       Bir `Imports`, `Syntax#text` ve `Designator#text`'in kaynak kodun belirli bir noktasında bir
++       türün nasıl yazılacağına karar vermek için başvurduğu şeydir. Dört alanlı bir case class'tır:
+
+@ 0 11 0 11148fbcef48778608cb9803f3746812
++       - `#designators`, üyelerine nitelenmeden erişilebilen kapsamlar: joker karakterle içe aktarılan
++         paketlerin ve object'lerin ve çevreleyen paketin designator'ları.
++       - `#direct`, sahipleri içe aktarılmamış olsa da yaprak adlarıyla erişilebilen designator'lar;
++         bir `export` takma adının hedefi böyledir: `soundness` onu dışa aktardığından `jacinta.Json`,
++         `import soundness.*` altında `Json` olarak yazılır.
++       - `#aliases`, inceltilmiş bir tür üyesinin adından, onu incelten ve kapsamda bulunan
++         infix tür takma adına giden bir eşlem, `"Form" -> t"in"`; böylece `Play { type Form = Json }`,
++         `Play in Json` olarak yazılabilir.
++       - `#pureFuns`, yazılan kodda saf fonksiyonların etkin olup olmadığı; yakalama denetimi
++         bunu gerektirir. Açıklamasız bir fonksiyon türünün `->` mi yoksa `=>` mı
++         yazılacağına karar verir.
+
+% 2 1 0 1079131f4b0cdbd40fd289413aa13308
+
+% 3 1 0 0ab1fd7463515e91068dc8fb51cc5093
+
+% 0 1 0 11faadc27e365dfb1b309a2be90583a6
+
+% 0 1 0 1a39e656c46c15e11d5849f2b7dbdad2
+
+% 0 1 0 14e441ece2a8d085144554448e1e2cd4
+
+% 0 1 0 18e1598559df8d82015055ed06820bb5
+
+% 1 1 0 00916fd94c3f2d910bdeddfa8497f059
+
+% 0 1 0 187de40e5817f10f1a697d8b17b4dad6
+
+% 0 1 0 048189146b6724221c07432fa82c45ef
+
+% 1 1 0 16df7ae0cd2912c5174ccd88a363370b
+
+@ 0 7 0 00ac6ddc02cfee1c18fe231fb6fa7430
++       Bir makro içinde `Syntax.name` ve `stenography.internal.name`, çağrı noktasının `Imports`'unu
++       kendileri oluşturur. Türleri herhangi bir makronun dışında gösteren kod — bir tanılamayı oturumunun
++       içe aktarmalarına göre kısaltan bir REPL, bir belgelendirme aracı — bir tanesini elle
++       oluşturmalıdır ve bunu kurucu yerine `.resolve` ile yapmalıdır, çünkü yalnızca o zaman
++       içe aktarılan her kapsamın dışa aktarmaları ve infix takma adları dahil edilir. Alanlar standart
++       kütüphanenin `Set` ve `Map`'leridir ve derleyici koduyla paylaşıldıkları için
++       `scala.collection.immutable.Set` olarak yazılır.
+
+% 1 1 0 13cb9f88fd3b7cbe16e38c3078ad84c1
+
+% 1 1 0 18664b639d2682d50ad5e0fc700b14c0
+
+@ 0 37 0 117df9373a1783b41507bddaed0adb6b
++   entry .empty   kapsam, dışa aktarma ya da takma ad yok, saf fonksiyonlar var: her şey tam nitelenmiş
++       `Syntax#qualified` ve `Designator#qualified`'ın göre yazdığı `Imports`.
++   entry .resolve   her kapsamın dışa aktarmaları ve infix takma adlarıyla genişletilmiş, içe aktarılmış kapsamlardan oluşan bir `Imports`
++       `Imports.resolve(designators, direct)`, `direct`'in `designators`'ın her birinin `.exports`'u ile
++       genişletildiği ve `aliases`'ın her birinin `.infixAliases`'ı ile doldurulduğu
++       `Imports(designators, direct)`'tir; böylece `soundness` gibi joker karakterle içe aktarılan bir prelude
++       aracılığıyla ulaşılan bir tür, kullanıcının yazacağı gibi gösterilir. Derleyicinin
++       `dotty.tools.dotc.core.Contexts.Context`'ini gerektirir ve bu bağlamda quote önbelleğinin
++       kurulu olması gerekir; bir makronun bağlamında olduğu ve `delicious.Reifier`'ın bağımsız bir bağlama
++       kurduğu gibi. İki kapsam aynı üye için bir infix takma ad sunduğunda,
++       ada göre ilk gelen takma ad seçilir; böylece sonuç kapsamların sırasına bağlı olmaz.
++   entry .exports   bir kapsamın `export` takma adları aracılığıyla yaprak adlarıyla erişilebilen designator'lar
++       `Designator(t"soundness")` gibi bir paketin ya da object'in designator'ını ve
++       bir derleyici `Context`'ini alır ve orada bildirilen her dışa aktarılmış tür takma adının hedefini,
++       o hedefin companion nesnesiyle birlikte döndürür: `import soundness.*` altında hem `Textual` hem de
++       `Textual.text` nitelenmeden yazılır. Yalnızca hedefini yeniden adlandıran ya da onu tam olarak
++       kendi tür parametrelerine sırasıyla uygulayan bir takma ad sayılır; parametrelerini yeniden biçimlendiren
++       bir takma ad (bir demet türü, `Some`, `<:<`) hedefini adıyla erişilebilir kılmaz.
++       Çözümlenmeyen ya da bildirimleri okunamayan bir kapsam hiçbir şey katmaz,
++       çünkü gösterim hiçbir zaman istisna fırlatmamalıdır.
++   entry .infixAliases   bir kapsamda bildirilen ve her biri tek bir tür üyesini incelten infix tür takma adları
++       Bir kapsamın designator'ını ve bir derleyici `Context`'ini alır ve inceltilen
++       üyenin adından takma ada giden bir eşlem döndürür: `infix type in[refined, form] = refined { type Form =
++       form }` için `"Form" -> t"in"` çifti. Takma ad tam olarak iki tür parametresi almalıdır;
++       ilki inceltmenin üst türü, ikincisi üyenin takma adı olarak; başka herhangi bir
++       infix takma adın iki işlenenli bir biçimi yoktur ve atlanır. Kapsamdaki iki takma ad
++       aynı üyeyi incelttiğinde ada göre ilk gelen kazanır. Hiçbir zaman istisna fırlatmaz.
++   entry #designators   üyeleri nitelenmeden yazılan kapsamlar
++   entry #direct   `export` takma adlarının hedefleri gibi, yaprak adlarıyla yazılan designator'lar
++   entry #aliases   her inceltilmiş üye adı için yazılacak infix tür takma adı, `"Form" -> t"in"` gibi
++   entry #pureFuns   türün yazıldığı yerde saf fonksiyonların etkin olup olmadığı; böylece `->`, `=>`'dan ayrı olur
++       Ayarlı olduğunda (varsayılan; yakalama denetiminin açık olduğu her yerde de durum budur), yakalama kümesi olmayan
++       bir fonksiyon türü `A -> B`, saf olmayan biri ise `A => B` olarak yazılır. Ayarlı değilse
++       her fonksiyon oku `=>` olarak yazılır, çünkü bu durumda `A => B` açıklamasız
++       `FunctionN` anlamına gelir.
++   entry #has   bir designator'ın `#designators` içindeki içe aktarılmış kapsamlardan biri olup olmadığı
++   entry #hasDirect   bir designator'ın yaprak adıyla erişilebilir biçimde `#direct` içinde olup olmadığı
+
+@ 0 1 0 19405b1566cdd57b0ed4690247f74fcc
++ entry .Bindings   türler dönüştürülürken paylaşılan, özyinelemeli türlerin bağlayıcılarına verilen adlar ve ağaç önbelleği
+
+% 1 1 0 016d6dad02bd98f6035533809f0699f2
+
+@ 0 7 0 1a038558e02c45b210bc0a8a3b208f5d
++       `Syntax(repr)`, bağlamsal bir parametre olarak bir `Bindings` alır. Bu, yalnızca dönüştürülen türlere
++       bağlı iki şey tutar: her özyinelemeli türün bağlayıcısına verilen ad (böylece bir inceltmedeki
++       öz referans tutarlı biçimde yazılır) ve daha önce oluşturulmuş ağaçların
++       önbelleği. İçindeki hiçbir şey bir ağacın nerede yazılacağına bağlı değildir;
++       bu yüzden tek bir `Bindings`, bir derleme çalıştırmasındaki her dönüştürme tarafından paylaşılabilir,
++       `stenography.internal.name`'in birini paylaşması gibi; `Bindings()` taze bir tane oluşturur ve
++       hiçbiri verilmediğinde varsayılandır.
+
+@ 0 2 0 01151e270ecc28c205703cedb2dadc26
++       Adlar paylaşıldığından, aynı `Bindings` ile daha önce dönüştürülen bir tür aynı aday adı kullanmışsa,
++       özyinelemeli bir türün bağlayıcısı numaralandırılabilir, `self2`.
+
+% 1 1 0 0d764bf990e449d101eed75ecdfda28e
+
+@ 0 5 0 012064abb0e4c6b008dd6c5509dbcb14
++   entry #nameFor   bir bağlayıcı için ad, aday ya da numaralı bir varyantı; her sorulduğunda aynı
++       Referansla karşılaştırılan bağlayıcıyı ve özyinelemeli türün temel türünden ilk harfi küçültülerek
++       türetilen by-name bir adayı alır. Bir adayı isteyen ilk bağlayıcıya aday olduğu gibi verilir,
++       sonrakilere ise adayın ardından `2`, `3`, … eklenmiş hali.
++       Aynı bağlayıcı için yeniden sormak, ona ilk verilen adı döndürür.
+
+@ 0 1 0 1cfb93edc6f80c3d1142fbf203397885
++ entry .internal   makro tarafındaki giriş noktaları: bir makronun açılım noktasındaki içe aktarmalara göre gösterilen bir tür
+
+% 1 1 0 0c17b4f2f6250a640115131155887558
+
+@ 0 5 0 1ef7d71237f8ba6c1c0f196787086250
++       `internal.name`, bir kütüphanenin kendi makrosunun, kullanıcıları için bir türü göstermek üzere çağırdığı şeydir:
++       frontier eksik given tanılamasındaki türleri, spectacular'ın
++       `Showable`'ı gösteremediği bir türü ve hyperbole bir ağacı etiketlerken bununla adlandırır.
++       `Syntax.name`'in yaptığı her şeyi yapar, ancak türü çağrı noktasında bir tür argümanı olarak değil, var olan
++       bir makro içinde bir `TypeRepr` ya da bir `Type` olarak alır.
+
+% 2 1 0 083f6d6cf7a996741352e0bd41121ccf
+
+% 3 1 0 0a51089a434a49770c1224827722f1d7
+
+% 4 1 0 18b1639d6d841f270efc692dc22840db
+
+% 5 1 0 073d8bbc0ed3dd0914d3b489b9389d15
+
+% 6 1 0 06725d3956a69aea0efcbdaeab26629a
+
+% 0 1 0 09dfdaaa771a79d20e9bc403c61159ba
+
+% 1 1 0 019db1a78837e85b13b2f0d2b8561c9b
+
+@ 0 7 0 1a7473f3ecd59ec10e8dfb5dfc19503a
++       İçe aktarmalar, makronun açılım noktasındakilerdir; `Syntax.name`'in topladığı gibi toplanır,
++       joker karakterle içe aktarılan her kapsamın ve birimin kendi paketinin dışa aktarmaları ve infix
++       takma adlarıyla birlikte. Tek bir derleme çalıştırması içinde dönüştürülmüş ağaçlar, her kapsamın
++       özeti ve her kapsam listesi için özetlerin birleşimi önbelleğe alınır; derleyici başına bir önbellek
++       bulunur, yalnızca en son çalıştırmayı tutar ve atılan bir derleyicinin canlı tutulmaması için
++       yumuşak referansla tutulur. Derleyici destekli bir `Quotes` dışında `name`, yalnızca
++       içe aktarmalara geri düşer.
+
+% 1 1 0 072bb948a500b3f1018bbe5643439df8
+
+@ 0 4 0 005f789f7c602d2a0d8d1f880bc38d7c
++   entry .name   geçerli makro açılımındaki içe aktarmalara göre kaynak metin olarak gösterilen bir tür
++       Bir `quotes.reflect.TypeRepr` ya da kapsamda bir `Quotes` bulunurken bir tür argümanı alır ve
++       `Syntax.name`'in açılım noktasında üreteceği metni döndürür.
++   entry .designator   `Syntax.name`'in arkasındaki makro: bir `Text` literali olarak gösterilen tür

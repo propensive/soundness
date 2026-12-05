@@ -1,0 +1,1239 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0891d2e1337ca82f081ff30029930b5d
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1707d965dc0205e5096e83fedd21dd99
++ info   koleksiyon tür sınıfları, bunlar üzerine kurulan işlemler ve tek seferlik `Iterator`
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 10 0 07471364d7c8990d0d23b9d5ec4f334f
++     _Murmuration_, Soundness koleksiyonlarının söz dağarcığıdır: bir koleksiyonun *neler yapabildiğini*
++     söyleyen tür sınıfları — dolaşılmak, kendi şeklinde yeniden kurulmak, eşlenmek, ters çevrilmek,
++     başka bir şekle dönüştürülmek, üyelik için sınanmak — ve bu tür sınıfları üzerinde bir kez
++     yazılan işlemler; böylece `map`, `filter`, `bind`, `fold`, `group`, `sweep` ve
++     diğerleri, alıcı ister bir `List`, bir `Set`, bir `Map`, bir `Chain`, dondurulmuş bir
++     `Array`, bir `Text` (karakterleri olarak dolaşılır) ister bir Java koleksiyonu olsun aynı biçimde okunur. Koleksiyon
++     *türlerinin* kendileri — `List`, `Sequence`, `Set`, `Map`, `Ledger`, tembel `Chain` ve
++     dondurulmuş `Array[element]^{}` (`Array[Byte]^{}` olarak `Data` ile birlikte) — proscenium'un standart
++     kütüphane yapıları üzerindeki opak sarmalayıcılarıdır; murmuration ise her birine bu söz dağarcığını
++     kazandıran örnekleri ve söz dağarcığının kendisini sağlar.
+
+@ 0 11 0 1b02f0491494335e1c0b0f1d09ff017c
++     Tasarımın üç katmanı vardır. `Traversable`, bir değerin elemanları üzerinde taze, tek seferlik bir `Iterator`
++     üretir ve bir işlemin bir koleksiyonu *okumak* için ihtiyaç duyduğu tek şeydir.
++     `Reshapable` yeniden kurma ilişkisidir: bir kaynak şekilden ve yeni bir eleman türünden
++     doğal sonuç şeklini seçip onu kurar; böylece bir `Set` üzerinde `filter` bir `Set` verir, bir
++     `Map` üzerinde `remap` sonuçlar çift olduğunda bir `Map`, olmadığında bir `List` verir ve
++     `Text` üzerinde `filter` `Text` verir. Alt trait'i `Reshapable.Stable`, sırayı koruyan şekilleri
++     işaretler ve sıraya duyarlı işlemler (`sort`, `order`, `distinct`, `zip`, `excerpt`,
++     `span`, `batched`, `trace`) bunu talep eder; bu yüzden bu işlemler `Set` ve `Map` üzerinde
++     keyfî bir şey yapacak biçimde tanımlanmak yerine dürüstçe *yoktur*. Üçüncüsü `Mappable`'dır: `map`
++     `Traversable` yerine onunla yürütülür; böylece bir `Map` *değerlerini* eşler ve anahtarlarını korur,
++     `remap` ise çiftler hâlindeki biçimdir.
+
+% 2 1 0 192638d7db14765119e6de67f849760e
+
+% 3 1 0 1f9e4c20b5acab5700d15337dcb7c9de
+
+% 0 1 0 1be519899da4252c095f41fc1efce63f
+
+% 0 1 0 0088be0e17ed730304eb277b1216f6bc
+
+% 0 1 0 1f41e4b7f38ec3c80be56d3090332f6f
+
+% 0 1 0 087b331951ae1551061929a4aa74a6ab
+
+% 0 1 0 034e345c2e53cf401f223cdae09b4462
+
+% 0 1 0 0472e440aa8b064207deeb48f847df61
+
+% 0 1 0 0b1e8e6199587cee1740bc485c411bb8
+
+% 0 1 0 014cbb0209f74ae40d58f53608f54d0d
+
+% 0 1 0 1388e03c75def0b7100390a5efc42703
+
+% 0 1 0 0b098e941c0f51b002f089ca74b1ebad
+
+% 0 1 0 10b9d2d10750ef77168f00c92fab9aea
+
+% 0 1 0 1ef85ef4642802ff1f98923cf82fa517
+
+% 1 1 0 14d99f67fe4c02dd181aab9a1a251c86
+
+@ 0 1 0 1c213780242f712a10fda9b18eac3e34
++     İlk sürprizden önce söz dağarcığının birkaç kuralını bilmek yararlıdır:
+
+@ 0 37 0 04e8b566d9caae5301013189c8c49419
++     - **Adlar.** `bind` monadik bind işlemidir; `flatMap` aynı işlemdir ve yalnızca
++       `for` kavramalarının ona dönüştürülmesi nedeniyle vardır. `each` (rudiments'ta) döngüdür, `foreach`
++       aynı dönüştürme nedeniyle vardır. `fold` standart kütüphanenin `foldLeft`'i, `trace` onun
++       `scanLeft`'i, `sweep` onun `collect`'i, `group` onun `groupBy`'ı, `batched` onun `grouped`'ı,
++       `excerpt` onun `slice`'ı, `deduplicate` onun `distinctBy`'ı, `has` onun `contains`'i, `flat` onun
++       `flatten`'ı, `keep`/`skip` (rudiments) onun `take`/`drop`'u, `order` onun `sortBy`'ı ve
++       `except` onun `diff`'idir. `filterNot` yoktur: `filter(!predicate(_))` olarak yazılır.
++     - **Değere ve yükleme göre aşırı yüklemeler.** Bir metot karşılaştırılacak bir değer ya da
++       uygulanacak bir yüklem alabiliyorsa, eleman türü izin verdiği her yerde ikisi de tek bir ad
++       altında sunulur. `count` ve `where` istisnadır: yola bağımlı bir eleman
++       türüyle değer alan bir aşırı yükleme her lambda ile belirsiz olurdu; bu yüzden tek bir elemanı saymanın
++       deyimi `count(_ == value)`'dur.
++     - **Maliyet gizlenmez, kabul edilir.** Maliyeti adının düşündürdüğünden kötü olan
++       işlemler — bir `List` üzerinde `size` ve `last`, bir `Chain` üzerinde `size`, bir `List` üzerinde
++       konuma göre `at` — denominative'in `dysasymptotics` paketinden adlandırılmış bir given'ın ardına
++       kapatılmıştır (`import dysasymptotics.linearSize`, `linearAccess`, `unboundedSize`); bu given, maliyeti kabul eden
++       dosyada ya da blokta *adıyla* içe aktarılır. `nil` (boşluk) her yerde O(1)'dir
++       ve asla kapatılmaz. Bir kapıdan `.stdlib` ile kaçmayın: maliyetin doğru olduğu yerde onu açın.
++     - **Dönüşüm** `xs.to[List]`, `xs.to[Set]`, `pairs.to[Map]`, `chars.to[Text]`,
++       `xs.to[Array]` biçimindedir (rudiments'ın `Convertible` üzerindeki `to`'su): şekli bir tür olarak
++       adlandıran *köşeli parantez* biçimi. Standart kütüphanenin parantezli `xs.to(List)` biçimi yalnızca
++       kendilerine ait bir `to` üyesi olan stdlib alıcılarında yaşar. (Daha önceki `transmute[T]`
++       geçici bir ad altında bu işlemdi; artık `to[T]`'dir.)
++     - **Sıralama algoritmasını adlandırır.** `sort` ve `order` (rudiments), kapsamda
++       `sortingAlgorithms`'den biri adıyla içe aktarılarak seçilen bir `SortAlgorithm` given'ı gerektirir — varsayılan
++       yoktur ve iki içe aktarma bir belirsizliktir — ayrıca eleman ya da anahtar için bir `Comparable` gerekir.
++     - **Standart kütüphane bir sınırdır.** Her opak koleksiyon üzerinde `xs.stdlib`, alttaki yapıyı
++       kopyalamadan açığa çıkarır; `List.from(…)`, `Set.from(…)`, … ise geri döndürür.
++       Bu tür her geçiş grep ile bulunabilir; programın geri kalanının toplam söz dağarcığının
++       içinde kalmasını sağlayan da budur. `java.lang.Iterable`,
++       `java.util.Iterator`, `java.util.Map` ve `java.util.Enumeration` için de bir `Traversable` örneği vardır; bu yüzden
++       `javaList.to[List]` hiçbir dönüşüm gerektirmez.
++     - **Diziler koleksiyon değildir.** Dondurulmuş `Array[e]^{}`, `Traversable`, `Reshapable`
++       ve `Convertible`'dır; bu yüzden okunabilir, eşlenebilir ve dönüştürülebilir, ancak `List` benzeri bir yüzey
++       üzerinden değil, kopyalanarak düzenlenir (`define`, `omit`, `Array.concat`, `Array.thaw`/`Array.freeze`, proscenium ve
++       denominative'te); değişebilir `Array[e]^` ise
++       `sort()` ile yerinde sıralanır.
+
+@ 0 6 0 0be15dda3f703cf3017485c41a3440ac
++     Kütüphanenin tek somut türü `Iterator[element]`'tir: bir kaynak üzerinde ayrılık denetimli, tek seferlik,
++     bellek ayırmayan bir çekme; Soundness'ın her yerinde `scala.Iterator`'ın yerini alır.
++     `Traversable.traverse` bir tane üretir ve her işlem bir tane tüketir; bu yüzden çoğunlukla
++     iç bir para birimidir, ancak dış dünyadan tam olarak bir kez okunan her şeyin de dürüst türüdür
++     — bir soketin çerçeveleri, bir sürecin satırları, bir terminalin tuş basımları — ve
++     Soundness'taki `Iterator` adı artık bu türü ifade eder.
+
+@ 0 8 0 0b6681cd297da5f41f9b9b1164dafc04
++     `murmuration.core`, JVM, Scala.js ve Scala Native için derlenen tek bir kaynak kümesidir.
++     Denominative ve vacuous'un *altında* yer alır; bu yüzden buradaki hiçbir şey `Ordinal`'ı ya da
++     `Optional`'ı bilmez: bir `Optional` döndüren (`head`, `last`, `find`, `where`,
++     `reap`) ya da bir `Ordinal` alan (`each`, `at`, `indexed`) işlemler rudiments'ta bu
++     aynı tür sınıfları üzerinde tanımlanır. Her şey `soundness` şemsiyesine dışa aktarılır, rudiments
++     da hepsini yeniden dışa aktarır; bu yüzden kullanıcının yazdığı tek şey `import soundness.*` (ya da `import rudiments.*`, asla ikisi birden değil —
++     yeniden dışa aktarmalar her işlemi belirsiz kılardı) olur;
++     `sortingAlgorithms` seçim paketi şemsiyenin kendi paketiyle birleşir.
+
+% 0 1 0 1a285f1b9a4e3b5202fb08c6f0de9c2d
+
+% 0 1 0 04635bc9908a882d0a77f6aee5a58e98
+
+% 0 1 0 035c1ee2fff408c606c92bda1485d739
+
+% 0 1 0 1f3e71f7021938cd19b3669605c54189
+
+% 0 1 0 1a5a16a134e12dd803ff7dd0e5e0e554
+
+% 0 1 0 1937552efbee812107700684c6af4a56
+
+@ 0 1 0 09547eaeb1fd9a5b19819a7873df94df
++ entry .Traversable   elemanları sırayla ziyaret edilebilen bir tür, `Self is Traversable by Operand` biçiminde
+
+% 1 1 0 0f221ec0d0dc3c5916e090ef680863c2
+
+@ 0 2 0 05d1c7d1727ae27004a6cfb4561746d8
++       `Traversable`, bir işlemin bir koleksiyonu *okumak* için ihtiyaç duyduğu tek şeydir. Bir
++       örnek, elemanların ne olduğunu (`by` ile bağlanan `Operand`'ı: `List[Int] is
+
+% 0 1 0 0e96c23deebde888166235ad7132d129
+
+@ 0 5 0 079ce2a170e4493914f46bf878102119
++       Char`) ve bunlar üzerinde taze, tek seferlik bir `Iterator`'ın nasıl üretileceğini (`#traverse`) söyler. Murmuration'da
++       ve rudiments'ta yalnızca okuyan her işlem — `exists`, `fold`, `count`,
++       `Inclusive` yoluyla `has`, `head`, `find`, `each` ve `map`, `filter`,
++       `bind`, `group` ile `sort`'un girdi tarafı — onu kanıt olarak alır; yeni bir şekil
++       tek bir örnek sağlayarak söz dağarcığının tamamını kazanır.
+
+% 2 1 0 1d0f6b9051d8f0f000221592202f2d82
+
+% 3 1 0 0f5cbcdd1d17514705678c49458307bf
+
+% 5 1 0 1ffe28fe05f5cb77110c0f94b24d7c88
+
+% 7 1 0 14d69e59fc5738631d20b4bbb8cd483b
+
+% 0 1 0 091947093952925610fe32c2b041640b
+
+% 0 1 0 156fa35b54dd806e1a8d9e46fcfbf0c4
+
+% 0 1 0 19fae3e75e893c3f1078993a867c5a3e
+
+% 1 1 0 055905dab405d65503209117054a2594
+
+@ 0 7 0 00d963c90e27957701c8c40fa0e9c1dd
++       Opak `List`, `Chain`, `Sequence`, `Set`, `Map` (çiftler olarak) ve
++       `Ledger` (çiftler olarak) için, dondurulmuş dizi `Array[e]^{refs}` ve onun `Sized` biçimi için,
++       her `scala.Iterable` için (`.iterable`, daha düşük öncelikle) ve Java `Iterable`,
++       `Iterator`, `Map` ve `Enumeration` için örnekler vardır. Hepsi bu companion nesnesinde bulunur; bu yüzden
++       içe aktarma olmadan çözülürler. Koleksiyon örnekleri *alt tür parametrelidir* (`list <: List[element]`); bu yüzden
++       `List[e] & Populated` türündeki bir alıcı — bir `List(a, b)` literali, bir `occupied` sonucu —
++       düz bir alıcı gibi onlarla eşleşir.
+
+@ 0 4 0 1cc36b2cd399c0cb0f054deb96a1e6bd
++       `Text` `Traversable` olduğu için her genel işlem metne uygulanır ve aynı adlı,
++       yalnızca metne özgü bir genişletme şemsiyede belirsiz olurdu: bu yüzden
++       gossamer, rakip genişletmeler yerine *örnekler* (`traversableTextual`, `reversibleTextual` aracılığıyla)
++       katkıda bulunur.
+
+@ 0 4 0 13958ceb5766f45b07271b49247453ad
++       `traverse`'ün döndürdüğü yineleyici münhasırdır (`Iterator[Operand]^`): bir dolaşım
++       ödünç alır ve tam olarak bir işlem tarafından tüketilir. Bu yüzden bir `Iterator`
++       bilerek kendisi `Traversable` *değildir* — iki kez dolaşılamaz — ve
++       kendi `to[List]` üyesiyle boşaltılır.
+
+% 1 1 0 10ab2975acb3b6441182c41eb7887ac7
+
+% 0 1 0 0b630511969c641f04e15ff128af9906
+
+% 0 1 0 00ca6c0b3b952d2f12aa01b08c98bdfd
+
+@ 0 31 0 1a18e2aa2c9cda001eb99f239771db71
++   entry #traverse   değerin elemanları üzerinde, sırayla, taze ve tek seferlik bir `Iterator`
++       Yineleyici münhasırdır (`Iterator[Operand]^`) ve onu isteyen işlem tarafından tüketilir;
++       iç bir para birimidir ve çağıran elle çekmek istediğinde rudiments'ın `xs.iterator`'ı onu
++       açığa çıkarır.
++   entry .list   opak `List`, eleman eleman; `List[e] & Populated` ile de eşleşir
++   entry .chain   tembel `Chain`; yineleyici ilerledikçe elemanları istek üzerine çeker
++   entry .sequence   indisli `Sequence`, eleman eleman
++   entry .set   opak `Set`, kendi (sırasız) yineleme sırasıyla
++   entry .map   opak `Map`, `(key, value)` çiftleri olarak dolaşılır
++       `Operand` çifttir; bu yüzden `map.fold`, `map.filter`, `map.remap` ve `map.count`
++       girdileri görür; `map.map` ise `Mappable` aracılığıyla değerleri görür.
++   entry .ledger   ekleme sıralı `Ledger`, ekleme sırasına göre `(key, value)` çiftleri olarak
++   entry .frozenArray   herhangi bir salt okunur başvuru üzerinden okunan dondurulmuş dizi
++       `(Array[element]^{refs}) is Traversable by element`; `refs` üzerinde yakalama çok biçimlidir, böylece
++       statik olarak dondurulmuş bir `Array[e]^{}`, kutulanmış bir yakalama değişkeni ve bir `any.rd` başvurusunun tümü
++       eşleşir. Paylaşılan bir başvuru üzerinden okumak ayrılık denetimi altında sağlamdır; ayrılık denetimi,
++       bir okuyucunun takma ad oluşturduğu her yerde canlı bir yazıcıyı dışlar.
++   entry .sizedFrozenArray   kendi örneğiyle, `Sized[length]` türünde dondurulmuş bir dizi
++       `(Array[element]^{refs} & Sized[length]) is Traversable by element`. `.frozenArray`'in genişletilmesi
++       yerine ayrı bir örnektir, çünkü yakalayan bir türle sınırlanmış bir tür değişkeni
++       `array^{any.rd}` olarak işlenir ve bu durumda saf dizi için bildirilen
++       kanıtı karşılamazdı; damgayı `Self` içinde açıkça yazmak şekli tam olarak korur.
++   entry .javaIterable   herhangi bir `java.lang.Iterable` — `java.util.List`, `Set`, `Collection`, …
++       Alt tür parametrelidir; bu yüzden bir `java.util.ArrayList[Int]` ya da bir `jar.Attributes` çözülür.
++       `javaList.to[List]` ve `javaList.each(…)` için `asScala` gerekmez.
++   entry .javaIterator   kalan elemanları için devralınan bir `java.util.Iterator`
++   entry .javaMap   `(key, value)` çiftleri olarak dolaşılan bir `java.util.Map`
++       Her iki parametrede değişmezdir (`.javaIterable`'ın aksine): iki parametreli, alt tür parametreli bir
++       örnek, derleyicinin ilgisiz opak türleri spekülatif olarak Java eşlemeleri gibi ele almasına yol açıyordu.
++       `jar.Attributes` gibi bir alt tür önce `java.util.Map[Object, Object]` türüne atanır.
++   entry .javaEnumeration   kalan elemanları için devralınan bir `java.util.Enumeration`
+
+@ 0 1 0 13126ddf3ba59c621c0bc91b6011db22
++ entry .Traversable2   daha düşük öncelikli `Iterable` örneğini tutan üst trait
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 7 0 0f5ae8cb78bfbb0916f71cbdc8505649
++       Doğrudan kullanım için değildir: `object Traversable` onu genişletir; böylece kapsayıcı `scala.Iterable`
++       örneği, companion nesnesindeki takma ad başına örneklerin altında sıralanır; aksi hâlde derleyici
++       bir takma ad alıcısı için belirsizlik bildirirdi.
++   entry #iterable   her `scala.Iterable[element]`, `Traversable by element`'tir
++       Ham standart kütüphane koleksiyonları (`Vector`, `Range`, `IndexedSeq`, …) için yedek yol;
++       kendi `iterator`'ları üzerinden. `Traversable`'ın companion nesnesindeki her örnekten
++       daha düşük önceliklidir.
+
+@ 0 1 0 1aa2138d9e41b40e18c66dc3209f53d7
++ entry .Reshapable   bir kaynak şeklin yeni elemanlardan kendini nasıl yeniden kurduğu, `Self is Reshapable by Operand to Result` biçiminde
+
+% 1 1 0 1e19a6116bfa1ca116924088298b4db8
+
+@ 0 9 0 0c8ceba3f91aaa4a19562ad0eb8e894c
++       `Reshapable`, dönüştüren her işlemin ardındaki yeniden kurma ilişkisidir: `remap`,
++       `bind`, `filter`, `sweep`, `group`, `partition`, `flat` ve diğerleri kaynaklarını
++       `Traversable` üzerinden okur ve ortaya çıkan yineleyiciyi, sonucu kuran `#reshape`'e
++       verir. Örnek *(kaynak şekil, yeni eleman türü)* başına seçilir; bu da
++       sonuçların bir sınıf hiyerarşisinin izin verdiğinden daha kesin olmasını sağlar: herhangi bir şeyin `List`'i bir `List`'tir;
++       herhangi bir şeyin `Set`'i bir `Set`'tir; çiftlerden yeniden kurulan bir `Map` bir `Map`'tir (`.map`),
++       başka bir şeyden kurulan bir `List`'tir (`.mapToList`) ve — sıraya duyarlı bir işlem
++       `Stable` bir sonuç istediğinde — bir `Ledger`'dır (`.mapToLedger`); `Text` kendi karakterlerinden
++       yeniden kurulur, başka hiçbir şeyden kurulmaz.
+
+% 2 1 0 0c91ccd0d51be41b102f93e6501bc4db
+
+% 3 1 0 0484998a788fa574062018b3aaac3d9f
+
+% 0 1 0 121e215f69f8c9c004d253050505088a
+
+% 0 1 0 03d3762e3d8e731c0c524998940e9e26
+
+% 0 1 0 15b4a0f15a22e5b1086071cc6bb0abb9
+
+% 0 1 0 0e1dc7b3cc72b16511d1c52a8ddf8fbd
+
+% 1 1 0 0857b5468d40dbd21ea41c567851a659
+
+@ 0 6 0 197b89ee19f47fcd185935affa20e1a3
++       `.Stable`, şekli sırayı koruyan örnekleri işaretler. Anlamı sıraya bağlı
++       işlemler — `sort` ve `order`, `distinct`, `deduplicate`, `zip`, `excerpt`,
++       `span`, `trace`, `batched`, rudiments'ın `indexed`'i — `Reshapable.Stable` talep eder; bu yüzden
++       `Set` ya da `Map` üzerinde bulunmazlar: sıralanmış bir küme dışarı çıkarken sırasını yine kaybederdi
++       ve derleyici bunun yerine bunu söyler. `partition` ve `sweep` bilerek `Stable` *değildir*,
++       çünkü sırasız bir şekilden toplamak anlamlıdır.
+
+@ 0 4 0 095260220e2cc21a1beccb2a04f0afb2
++       `reshape`, *yakalayan* bir yineleyici (`Iterator[Operand]^`) alır, çünkü işlemlerin ürettiği
++       yineleyiciler çağıranın lambdasını yakalar. `.chain` dışındaki her örnek onu
++       hemen boşaltır, böylece hiçbir şey kaçmaz; zincir bilinçli bir istisnadır ve kaynağın
++       tembelliğini korur. Kendinize ait katı bir örnek `.build` aracılığıyla tek satırdır:
+
+% 2 1 0 1421f6a0872817ec095c6543113b3e77
+
+% 3 1 0 056caa0c350d94171376dc74d5188940
+
+% 5 1 0 060c521468933d9a120802f99a90349c
+
+% 7 1 0 18ae2c7776f6e70609b262c4f23f3b64
+
+% 0 1 0 15a3bdb578956ba217983677ad54c0c1
+
+% 0 1 0 1534c12fe50da5591ab15e5c407956f6
+
+% 1 1 0 1331f49d409a03e61f171ed914913705
+
+% 1 1 0 1731862c531cfb4309f54d9951093716
+
+% 0 1 0 0f80b1fd9477341711f7253537702eb5
+
+@ 0 28 0 1980d38bdbdd4082108df2ead8c3a65e
++   entry #reshape   yeni elemanlardan oluşan bir yineleyiciden `Result`'ı kurar
++       Yineleyici münhasırdır ve elemanlarını üreten lambdayı yakalayabilir; katı bir
++       örnek onu çağrının içinde tamamen tüketir.
++   entry .Stable   şekli eleman sırasını koruyan örneklerin alt trait'i
++       `List`, `Sequence`, `IndexedSeq`, `Chain`, dondurulmuş dizi, `Ledger` ve
++       (bir `Ledger`'a ya da bir `List`'e) `Map` örnekleri tarafından genişletilir; `.set` ya da `.map` tarafından genişletilmez.
++       `self is Reshapable.Stable by e to r` talep eden bir işlem böylece
++       sırasız bir alıcıda kullanılamaz; `Set(3, 1, 2).sort`'un belirli bir sırası olmayan bir küme
++       döndürmek yerine derlenmemesi bu yolla olur. Ad, bir *şeklin* sırayı korumasıyla ilgilidir,
++       bir sıralama algoritmasının kararlı olmasıyla değil; ikincisi için `SortAlgorithm`'e bakınız.
++   entry .list   bir `List`, yeni eleman türünden bir `List` olarak yeniden kurulur (kararlı)
++       Kaynakta alt tür parametrelidir (`list <: List[element]`); bu yüzden `List[e] & Populated`
++       alıcısı da yeniden şekillenir. Sonuç düz bir `List[element2]`'dir, çünkü bir dönüşüm onu
++       boşaltabilir.
++   entry .set   bir `Set`, bir `Set` olarak yeniden kurulur (sırasız, kararlı değil)
++   entry .sequence   bir `Sequence`, bir `Sequence` olarak yeniden kurulur (kararlı)
++   entry .indexedSeq   bir stdlib `IndexedSeq`, bir `IndexedSeq` olarak yeniden kurulur (kararlı)
++   entry .chain   bir `Chain`, zorlandıkça yineleyiciden çekerek tembel biçimde bir `Chain` olarak yeniden kurulur
++       Katı olmayan tek örnek: yineleyici zincirin içine kaçar ve zincir çektiklerini
++       ezberler. Bu yüzden sonsuz bir zincirde `naturals.filter(_%2 == 0)` sorunsuzdur.
++   entry .frozenArray   dondurulmuş bir `Array[e]^{}`, taze ve dondurulmuş bir `Array[e2]^{}` olarak yeniden kurulur
++       Yeni eleman türü için bir `ClassTag` gerektirir. Yeniden kurulan dizi tazedir; bu yüzden onu dondurma
++       yükümlülüğü yapım gereği yerine getirilmiş olur.
++   entry .map   `(key2, value2)` çiftlerinden yeniden kurulan bir `Map`, bir `Map[key2, value2]`'dir
++       En yüksek öncelikli `Map` örneği: çift sonuçlu `remap` ve çiftler hâlindeki `bind` bir
++       `Map` olarak kalır. `Stable` değildir; kararlı bir çift yeniden kurulumu `.Fallback`'in `mapToLedger`'ına düşer.
++   entry .ledger   çiftlerden yeniden kurulan bir `Ledger` bir `Ledger`'dır ve haklı olarak kararlıdır
++       Ekleme sırası bir `Ledger`'ın kimliğidir; bu yüzden sıraya duyarlı yüzeyin tamamını taşır:
+
+% 0 1 0 1245809bd73be7530cc8482995934b3b
+
+@ 0 1 0 1c2f70dbf45683200306f93b1578bb16
++   entry .Fallback   `Map`/`Ledger` öncelik merdiveninin orta basamağı
+
+% 1 1 0 1c74e22dd7ad454019852514d7a026a4
+
+@ 0 11 0 1ab86cf37532b49f1468ffb423299696
++         `Reshapable`'ın companion nesnesinin bir üst trait'i; bu yüzden örnekleri companion nesnesinin kendisinde
++         bildirilenlerin altında, `.Fallback2`'ninkilerin üstünde sıralanır. Merdiven, lambdanın sonucu bir çift
++         olmadığında ya da kararlı bir sonuç talep edildiğinde bir `Map` ya da
++         `Ledger`'ın neye yeniden şekilleneceğini belirsizlik olmadan belirler.
++     entry #mapToLedger   bir `Map`'in kararlı bir çift yeniden kurulumu bir `Ledger` verir
++         `Map[k, v] is Reshapable.Stable by (k2, v2) to Ledger[k2, v2]`: sırasız bir `Map`,
++         sıraya duyarlı bir sonucu dürüstçe alamaz, ama ekleme sıralı `Ledger`
++         alabilir; bu yüzden `ages.order(_(1))` sıralı düzende yinelenen bir `Ledger`'dır.
++         `.map`'ten daha düşük önceliklidir; böylece düz bir `filter` ya da `remap` yine daha ucuz olan `Map`'i kurar.
++     entry #ledgerToList   çift olmayan elemanlardan yeniden kurulan bir `Ledger` bir `List`'tir; sıra korunur
++   entry .Fallback2   en alt basamak: çift olmayanlardan yeniden kurulan bir `Map` bir `List`'tir
+
+% 1 1 0 1fe4966112bc98f71131490e53edef12
+
+@ 0 9 0 15a6b9f428f5a69e1b5957f552becc55
++         `.Fallback`'in üst trait'i; diğer her `Map` örneğine kaybetmesi gereken
++         örneği tutar.
++     entry #mapToList   çift olmayan elemanlardan yeniden kurulan bir `Map` bir `List`'tir (kararlı)
++         `ages.remap { (name, age) => name }` bir `List[Text]`'tir — standart kütüphanenin
++         `Iterable`'ından daha kesin bir sonuç.
++   entry .build   bir yineleyiciyi bir stdlib `Builder`'ına boşaltır ve kurduğunu döndürür
++       Katı yeniden kurma; bir standart kütüphane builder'ı üzerinde kendinize ait bir örnek
++       yazmak için: `Reshapable.build(elements, sci.Vector.newBuilder[e])`. Yalnızca companion nesnesindeki
++       örnekler lambda olduğu için açıktır; katmanın bir builder ile buluştuğu tek yerdir.
+
+@ 0 1 0 1e5b029f0227e9d018db5f1fe8b3bb4c
++ entry .Mappable   şekli koruyan `map`: bir kap, lambdasının gördüğü şey ve eşlenmiş kap
+
+% 1 1 0 1b8ae71a21e2b40302835fbd62e0b9bd
+
+@ 0 7 0 13f414dfa45acd96177bbee953db9922
++       `map`, tek bir nedenle `Traversable` artı `Reshapable` yerine `Mappable` ile yürütülür:
++       bir `Map` *değerlerini* eşlemeli ve anahtarlarını korumalıdır; oysa bir dolaşım lambdaya
++       `(key, value)` çiftleri verirdi. Bir örnek, yalnızca kaptan yola çıkarak lambdanın
++       ne aldığını (`Operand`: eleman ya da bir `Map` için değer) ve eşlenmiş
++       kabın oluşturucusunu (`* -> *` türünden `Result[_]`; bu yüzden bu bir
++       `Resultant` tür sınıfı değildir) belirler. İkisi de lambda işlenmeden önce belirlenir; bu yüzden
++       `xs.map(_.field)` eleman türünü çıkarır.
+
+% 2 1 0 0a4318a35f6d8b260dd4db208e6df901
+
+% 3 1 0 0a7b944d7147457d18c87dcd8db2d4e2
+
+% 0 1 0 0c7f051a6bc3a71919dd5fbade694774
+
+% 0 1 0 19d74ea84c7637c003d6e1ba8c56e7f1
+
+% 0 1 0 1ced897bb1fc7daa157579b3b2585dd0
+
+% 0 1 0 0a03ceedc35f551c1532fea910e1d203
+
+% 1 1 0 0c544889e9675e0f0ec03a4240605288
+
+@ 0 7 0 0cc3b2e03aed85d00ca3e4edfddc0c52
++       Örnekler alt tür parametrelidir (`container <: List[element]`); bir `List[e] & Populated`
++       alıcısıyla ve şemsiyenin yeniden dışa aktarma takma adlarıyla eşleşen de budur; ham bir
++       stdlib koleksiyonu `.Fallback`'in `iterable`'ına düşer ve bir `List`'e eşlenir. Bundan bir tuzak
++       doğar: yedek yoldan ulaşılan bir stdlib `scala.collection.immutable.Map`
++       değerlerini değil *girdilerini* eşler; bu yüzden Soundness'ın `Map`'ini kasteden bir dosya,
++       adın `proscenium.Map`'e çözüldüğünden emin olmalıdır (bir stdlib `Map` içe aktarması onu gölgelemedikçe `import
++       soundness.*` altında öyle çözülür).
+
+@ 0 2 0 177abcd663b6598f050d21d1e700be44
++       `map` genişletmesi `inline` değil düz bir `def`'tir: inline bir genişletme, yakalama denetimi altında
++       sonucu her çağrı noktasında yeniden çıkarır ve taze yetenekler sızdırır.
+
+% 0 1 0 08f0c9a68a026667118de2d07994ea57
+
+% 0 1 0 11614d68039f3171099550c133e4dcb7
+
+% 1 1 0 11d99a0a366baf45040de3fea49d6063
+
+@ 0 9 0 0c5845e0054824960c12ad9f7dff0d70
++   entry #Result   yeni eleman türüne uygulanan, eşlenmiş kabın oluşturucusu
++   entry #map   her `Operand`'ı lambdadan geçirerek `Result[element2]`'ye eşler
++   entry .list   bir `List`, lambdanın sonuçlarından oluşan bir `List`'e eşlenir
++   entry .set   bir `Set` bir `Set`'e eşlenir (sonucu saf olan `Set.map` temel işlemi aracılığıyla)
++   entry .sequence   bir `Sequence` bir `Sequence`'e eşlenir
++   entry .chain   bir `Chain` tembel biçimde bir `Chain`'e eşlenir
++   entry .map   bir `Map` değerlerini eşler ve anahtarlarını korur: `Operand` değerdir, `Result[v2] = Map[key, v2]`
++   entry .ledger   bir `Ledger` değerlerini ekleme sırasıyla eşler ve anahtarlarını korur
++   entry .Fallback   ham standart kütüphane koleksiyonları için daha düşük öncelikli örnek
+
+% 1 1 0 168900d215f9820e19113f5751af2ee9
+
+@ 0 5 0 192e86ab2ef5f3431668a27399b238ca
++         `Mappable`'ın companion nesnesinin bir üst trait'i; bu yüzden tek örneği, companion nesnesinde bildirilen
++         her takma ad örneğine kaybeder.
++     entry #iterable   her `scala.Iterable[element]` bir `List[element2]`'ye eşlenir
++         Eski genel `map`'in yaptığı gibi, `.map`'in aralıklarda, vektörlerde ve diğer ham koleksiyonlarda
++         çalışmasını sağlar. Bu yoldan ulaşılan bir stdlib `Map`'in işleneni `(key, value)`'dur.
+
+@ 0 1 0 06341c7aa52f30c119e718810af67172
++ entry .Convertible   istenen bir şekle dönüşüm, `Self is Convertible in Form to Result`
+
+% 1 1 0 0452b19383b814a913c2395ec0e299da
+
+@ 0 5 0 01ee5a4a8134c22b1e960fe3593173c4
++       `Convertible`, rudiments'ın `xs.to[Form]`'unun çözdüğü şeydir: `Form` hedefi adlandırır — `List`, `Set`, `Map`, `Sequence`, `Chain`, `Array`,
++       `java.util.List` gibi uygulanmamış bir oluşturucu
++       ya da `Text` gibi tam bir tür — `Result` ise örtük aramanın bunun için türettiği, tamamen uygulanmış
++       sonuçtur. `Form`, `<: AnyKind` olarak bildirilir; böylece standart kütüphanenin `Factory` alan `to(List)`'inin aksine, tek bir `to`
++       her iki türe de hizmet eder.
+
+% 2 1 0 1a96fbf38667cca71958484d212bc9d4
+
+% 3 1 0 015602978ad9ecba0e8638922ca54992
+
+% 0 1 0 171fd8391c198d24091110fc3e6d0e4e
+
+% 0 1 0 0ab17e324dc05b401056b402f6407e02
+
+% 0 1 0 134bc0cbfd154e37148e046e3143e85c
+
+% 0 1 0 12bdc99007053e6c1f3500ae40fffcfb
+
+% 0 1 0 084b7d0def00ae42027152b359671d3b
+
+% 0 1 0 197af6e21c1f81cc0d3759234f8648a8
+
+% 1 1 0 063433958fde02f3075dddebe6afefc6
+
+@ 0 4 0 040f220342af675c1539185a70c7612e
++       Buradaki her örnek `Traversable`'dan türer; bu yüzden dolaşılabilen her şey — bir Soundness
++       koleksiyonu, bir `Text`, bir Java koleksiyonu, kendi `Traversable` örneği olan bir değer —
++       başka bir örnek gerekmeden bu şekillerin herhangi birine dönüşür. `Text` gibi bir türe
++       *doğru* dönüşüm, o tür (gossamer) tarafından kendi companion nesnesinde sağlanır.
+
+@ 0 7 0 17fa132c64feccef006cf17289b05f2a
++       Yazım: `xs.to[List]` (köşeli parantez) normal biçimdir. Parantezli `xs.to(List)`
++       yalnızca bir stdlib alıcısının kendi `to` üyesinin kazandığı yerde yaşar; bir `Set`, `Array` ya da
++       `Data` alıcısında parantezli biçim belirsiz bile olabilir ve köşeli parantez biçimi
++       çözümdür. Bir `Iterator` `Traversable` değildir, dolayısıyla `Convertible` da değildir: kendi
++       `iterator.to[List]` üyesiyle boşaltılır. `to` genişletmesi `transparent inline`'dır; bu yüzden hiçbir şeyin
++       beklenen türü sabitlemediği yerde (bir doğrulamada `xs.to[List] == List(1, 2)`) karşılaştırma,
++       alıcının önce türlendirilmiş bir `val`'e bağlanmasını gerektirebilir.
+
+% 1 1 0 130acd2536eab34609632c133810a017
+
+@ 0 16 0 19999a8c3c682cfe10e45f8c8c1e6e26
++   entry #Form   istenen şekil: bir tür oluşturucu (`List`, `Map`) ya da tam bir tür (`Text`)
++   entry #convert   değerden `Result`'ı kurar
++   entry .list   herhangi bir `Traversable`'dan, elemanlarının bir `List`'ine
++   entry .set   herhangi bir `Traversable`'dan, elemanlarının bir `Set`'ine
++   entry .sequence   herhangi bir `Traversable`'dan bir `Sequence`'e
++   entry .indexedSeq   herhangi bir `Traversable`'dan bir stdlib `IndexedSeq`'e
++   entry .chain   herhangi bir `Traversable`'dan, dolaşımdan tembel biçimde çekilen bir `Chain`'e
++   entry .map   `(key, value)` çiftlerinden oluşan herhangi bir `Traversable`'dan bir `Map`'e
++   entry .ledger   `(key, value)` çiftlerinden oluşan herhangi bir `Traversable`'dan ekleme sıralı bir `Ledger`'a
++   entry .javaList   herhangi bir `Traversable`'dan taze, değişebilir bir `java.util.ArrayList`'e
++       Java sınırı: `xs.to[java.util.List]`, platform koleksiyonunu doğrudan dolaşımdan
++       kurar; çağrı noktasında stdlib köprüsü yoktur ve sonuç tamamen alıcı API'ye
++       aittir.
++   entry .frozenArray   herhangi bir `Traversable`'dan dondurulmuş bir `Array[element]^{}`'e
++       Eleman için bir `ClassTag` gerektirir. Kurulan dizi tazedir; bu yüzden yapımından sonra hiçbir yazıcı
++       hayatta kalmaz ve sonuç saftır.
+
+@ 0 1 0 0a055b3eec914279176bde8cb0a2215a
++ entry .Inclusive   değerlerinin bir değeri içerip içermediği sınanabilen bir tür, `Self is Inclusive by Operand` biçiminde
+
+% 1 1 0 058a294b33544b791a6a6ea95a678537
+
+@ 0 7 0 1f816abbd046a4e41234ae7e763ca89d
++       `collection.has(value)`'nun arkasındadır. Sorgulanan tür örneğin `Operand`'ıdır ve
++       koleksiyonun *tam* eleman türüne sabitlenir; bu yüzden `list.has(wrongType)` bir derleme hatasıdır,
++       `map.has(key)` de öyle: bir `Map`'in elemanı bir `(key, value)` çiftidir ve bir *anahtarın* var olup olmadığı
++       üyelik değil, `Applicable`'ın `defines`'ıdır (rudiments). `List` (tek
++       doğrusal geçiş, bu yüzden kapıya bağlı değildir), `Set`, `Sequence`, dondurulmuş dizi, çıplak JVM dizisi,
++       her `scala.Iterable` (`.Fallback`) ve — gossamer'da — `Char` ile `Text` için örnekler vardır; alt dize
++       içerme ise bunun yerine `subsumes`'dur.
+
+% 2 1 0 0e0bfab39f2a6ca7116bd49c8d287ae0
+
+% 3 1 0 0db292a94c898f1718fdc316fae734f6
+
+% 0 1 0 0ccfc7ec384f76081a6699fed8829efc
+
+% 0 1 0 018739793ebe523f012aef02aac16261
+
+% 0 1 0 14c8dd3af96b41f8132d056fa206c14b
+
+% 1 1 0 12467a4778f2fc9910bdd19bd55f1aa8
+
+% 0 1 0 1766782e2edaa124148105c8d14dedfd
+
+@ 0 6 0 06c592deac17c2ef198334d0ff226bc3
++   entry #has   `value`'nun elemanlar arasında bulunup bulunmadığı
++   entry .Element   bir `scala.Iterable`'ın tam eleman türü, bir eşleme türü olarak
++       `Element[collection]`, `Iterable[element]`'i `element`'e indirger; `.Fallback`'in
++       örneği sorgulanan türü kovaryans yoluyla `Matchable`'a genişletmek yerine bu yolla tam olarak
++       sabitler.
++   entry .Fallback   `scala.Iterable` örneğini tutan daha düşük öncelikli üst trait
+
+% 1 1 0 1a9189a503caa34002de5658b054849f
+
+@ 0 8 0 0830e21a54a359350630239c69f2121f
++         `Inclusive`'in companion nesnesinin bir üst trait'i; bu yüzden opak bir koleksiyon üzerinde inceltilmemiş bir `X is Inclusive`
++         sorgusu, takma ad başına örneklere karşı belirsiz olarak bildirilmez.
++     entry #iterable   her `scala.Iterable`, `exists` aracılığıyla, tam elemanıyla `Inclusive by`'dır
++   entry .frozenArray   dondurulmuş bir `Array[element]^{}`, doğrusal taramayla `Inclusive by element`'tir
++   entry .sequence   bir `Sequence`, elemanıyla `Inclusive by`'dır
++   entry .set   bir `Set`, karma yoluyla, elemanıyla `Inclusive by`'dır
++   entry .list   bir `List`, tek doğrusal geçişle, elemanıyla `Inclusive by`'dır (kapıya bağlı değil)
++   entry .array   çıplak bir `scala.Array[element]`, `Inclusive by element`'tir
+
+@ 0 1 0 1120171a024521df1797a5f0330e800a
++ entry .Intersectable   soyut bir alıcı üzerinde küme cebiri: `intersect` ve `except`
+
+% 1 1 0 1b0162f5f04f82330eff0cdd4e8ed23e
+
+@ 0 4 0 07acda36a63cee5406c8e6927480205d
++       `left.intersect(right)` her ikisinde de bulunan elemanları tutar, `left.except(right)` ise
++       `right`'ın elemanlarını çıkarır (standart kütüphanenin `diff`'i). Birleşim burada değildir:
++       sırasız, tekil elemanlı bir şekil için düz birleştirmedir ve symbolism'in `Concatenable`'ı bunu
++       zaten `left + right` olarak sağlar; tek bir eleman ise `:+` ile eklenir.
+
+% 2 1 0 0fc2ec50ff2731dc098084332023c15f
+
+% 3 1 0 097e412e404593530e591b4004912bce
+
+% 0 1 0 0edade6d66df18b11d9120d6f4b4e61b
+
+% 0 1 0 1fbcc088a2d8aa16170e5d7ff49b261d
+
+% 0 1 0 13453fe2f09839171c05094c9333420a
+
+% 0 1 0 1d2751bfaeb84df60f0114d1d3aee03c
+
+% 1 1 0 069fde203ebdaa1001b034f6610ead9b
+
+@ 0 2 0 03d534063c4d8f050eb29e0b7bc96d16
++       Tek örnek olan `.set` bilerek alt tür parametreli değildir: bir kesişim boş olmayan bir alıcıyı
++       boşaltabilir; bu yüzden bir `& Populated` damgası ondan sağ çıkmamalıdır.
+
+% 0 1 0 1ddbbfbe492ef9250cf8d12186d3cde4
+
+% 0 1 0 1637b10357a1f34114f405893b9f7c89
+
+@ 0 3 0 1e37ad30dafffcd21844dbca1d71a12f
++   entry #intersect   hem `left`'te hem `right`'ta bulunan elemanlar
++   entry #except   `right`'ın elemanları olmadan `left`
++   entry .set   `Operand`'ı başka bir `Set[element]` olan `Set[element] is Intersectable`
+
+@ 0 3 0 1d5dae510fbcce350f35d6360b0c151d
++ entry .intersect   `left.intersect(right)`: her ikisinde de bulunan elemanlar; her `Intersectable` için
++     `self is Intersectable by operand` üzerinde bir genişletme; bir `Set` üzerinde `right`, aynı eleman türünden
++     başka bir `Set`'tir ve sonuç bir `Set`'tir.
+
+@ 0 3 0 005d4144f37ded2c17b7d055ec9f361d
++ entry .except   `left.except(right)`: `right`'ın elemanları olmadan `left`; her `Intersectable` için
++     Standart kütüphanenin `diff`'i, bir cümle gibi okunan bir ad altında. Bir `Set` üzerinde `right`,
++     aynı eleman türünden başka bir `Set`'tir.
+
+@ 0 1 0 16e2dc045f5c11970a1d85dfdda3b3d8
++ entry .Keyed   anahtarlı kap yüzeyi: kaba göre türlendirilmiş `keys` ve `values`
+
+% 1 1 0 1718d2c5feb31d0f182422818c135a25
+
+@ 0 5 0 1363e2b5aedf6d1419fd241e3d7a3f51
++       Standart kütüphanenin `Iterable` sonuçlarından daha iyi türlendirilmiştir: bir `Map`'in anahtarları bir `Set`'tir
++       (tekil ve sırasız), bir `Ledger`'ınkiler bir `List`'tir (ekleme sırası onun kimliğidir) ve
++       her iki kabın değerleri bir `List`'tir. Sonuç türleri örnekler üzerinde inceltme olarak
++       bildirilir (`type Keys = Set[key]`); böylece genişletmeler bunları tür parametresi olarak bağlayabilir
++       ve şemsiyenin dışa aktarma yönlendiricisi bunları yeniden üretir.
+
+% 2 1 0 1f5c4f85fba4421e049b1d3c165c32d1
+
+% 3 1 0 0ce91d829c5453d80d63fc89e1931e56
+
+% 0 1 0 0e8a216ad2d662781cbead46d96c033b
+
+% 0 1 0 10b3eee46c536de2157744e5399d00a8
+
+% 0 1 0 160a2a226c66382714a95d11688ca684
+
+% 1 1 0 1b365f0f893b5f380187eb2ce38075bf
+
+% 0 1 0 10a990ba0ead939b1c3ef58b749999a6
+
+% 0 1 0 1496c32569592f0b18813a5d8d596cc9
+
+@ 0 6 0 05306075db6ea60e0a74fecb36324d4a
++   entry #Keys   `keys`'in döndürdüğü tür: bir `Map` için `Set[key]`, bir `Ledger` için `List[key]`
++   entry #Values   `values`'un döndürdüğü tür: her ikisi için `List[value]`
++   entry #keys   `Keys` olarak kabın anahtarları
++   entry #values   `Values` olarak kabın değerleri
++   entry .map   `Keys = Set[key]` ve `Values = List[value]` ile `Map[key, value] is Keyed`
++   entry .ledger   `Keys = List[key]` ve `Values = List[value]` ile, ikisi de ekleme sırasıyla, `Ledger[key, value] is Keyed`
+
+@ 0 2 0 18655f1f5f24fa1b0d0f7238bc127c77
++ entry .keys   `container.keys`: herhangi bir `Keyed` kabın anahtarları, onun `Keys` türü olarak
++     Bir `Map` için bir `Set[key]`, bir `Ledger` için ekleme sırasıyla bir `List[key]`.
+
+@ 0 1 0 0de325d3bad9cd02026bdb873ea74545
++ entry .values   `container.values`: herhangi bir `Keyed` kabın değerleri, bir `List` olarak
+
+@ 0 1 0 01a2a7a033269f681a52df5a141c8a23
++ entry .Reversible   sıranın ters çevrilmesi, `Self is Reversible to Result`; koleksiyonlar ve metin üzerinde birleşik
+
+% 1 1 0 0132785018fc478c0a882ec789712a8b
+
+@ 0 5 0 10cba66ac6dde6b01391fa390db4a537
++       Tek bir `reverse` genişletmesi `List`, `Sequence` ve her metinsel türe hizmet eder, çünkü
++       gossamer, burada şemsiyede çakışacak olan, yalnızca metne özgü rakip bir genişletme yerine
++       bir `Reversible` *örneği* (`reversibleTextual`, her metinsel türün companion nesnesinde yayımlanır)
++       katkıda bulunur. `Set` ve `Map`'in örneği yoktur: sırasız bir şekli
++       ters çevirmek hiçbir anlam taşımaz; bu yüzden `set.reverse` derlenmez.
+
+% 2 1 0 0c0a9750ac15119f149c09a514ba36c4
+
+% 3 1 0 0cdfe47ffe9183511d8a585caba22588
+
+% 0 1 0 1a24080da4443ef31548595df69afc57
+
+% 0 1 0 035b86af272009890495558b55e7517e
+
+% 1 1 0 19ea45c89e2ee9560d3647a81348fd41
+
+@ 0 3 0 14fa3f8e9c91a1af1c186f762350ad28
++       Örnekler alt tür parametrelidir; bu yüzden bir `List[e] & Populated` de ters çevrilir ve
++       `Result`, şemsiye yönlendiricisinin onu yeniden üretebilmesi için genişletmede sıradan bir
++       tür parametresi olarak bağlanır.
+
+% 0 1 0 13d3f41e9879d785037a12fac7db19b2
+
+@ 0 3 0 190e13673dd7da821b2a022b0b53b069
++   entry #reverse   elemanları ters sırada olan değer
++   entry .list   bir `List` bir `List` olarak ters çevrilir
++   entry .sequence   bir `Sequence` bir `Sequence` olarak ters çevrilir
+
+@ 0 3 0 1f0f11ba36921b81151a50ea74f9aadf
++ entry .reverse   `value.reverse`: herhangi bir `Reversible` değer için, ters sıradaki elemanlar
++     Listeler ve diziler kendi şekillerine ters çevrilir; bir `Text` (ya da gossamer'ın örneği aracılığıyla
++     her metinsel tür) karakterleri olarak ters çevrilir. `Set` ve `Map` üzerinde yoktur.
+
+@ 0 1 0 1312eaacd86ca11d1b12050625f804ff
++ entry .SortAlgorithm   bir sıralama algoritması: geçici bir diziyi bir karşılaştırıcıya göre sıraya koyar
+
+% 1 1 0 1dcd1b8f581f810713a06232025a0b9f
+
+@ 0 7 0 1278890f9f48db220e7c9c0d66ea29ea
++       Bir algoritma, bir eleman dizisini bir `java.util.Comparator`'a göre sıralamanın bir yolundan
++       başka bir şey değildir ve trait'in tamamı da budur. Sıralayan her işlem —
++       rudiments'ın bir koleksiyon üzerindeki `sort` ve `order`'ı ve değişebilir bir dizi üzerindeki `sort()` —
++       bunun yanı sıra elemanları bir diziye sokup geri çıkarmaya yönelik düzenlemelerden ibarettir; bu yüzden
++       algoritma hizmet ettiği koleksiyona göre parametrelenmez. (Eskiden öyleydi; her
++       gerçekleştirim alıcısını zaten bir diziye boşaltıyordu ve bunu yapmayan tek gerçekleştirim
++       beş ila yedi kat daha yavaştı.)
+
+@ 0 3 0 0552cdbdaa5af2791a7718b93955fad7
++       Hangi algoritmanın sıralayacağı, kapsamdaki `SortAlgorithm` given'ıdır ve
++       `sortingAlgorithms`'den biri adıyla içe aktarılarak seçilir. Bilerek bir varsayılan yoktur: kapsamda hiçbiri yokken
++       bir `sort` derlenmez, iki tane varken de belirsizdir. Altısı şunlardır:
+
+% 0 1 0 16a4f2fae7bcd8cc1df54f58ca7e7d4d
+
+@ 0 11 0 0f62a81cc6f4f6e30e6af1432f65d2f8
++       column  Algoritma
++       column  Kararlı
++       column  Yerinde
++       column  Uyarlanır
++       column  Notlar
++       row  `timsort`  evet  hayır  evet  JDK'nın nesneler için kendi `Arrays.sort`'u; standart kütüphanenin `sorted`'ı da bunu kullanır
++       row  `powersort`  evet  hayır  evet  Timsort'un birleştirme politikası, neredeyse optimal bir ikili birleştirme ağacıyla değiştirilmiş (Munro ve Wild, 2018), dörtnala birleştirmelerle; kısmen sıralı veriler için uygun olanı
++       row  `quicksort`  hayır  evet  hayır  üçün medyanı pivotlar ve Hoare bölümlemesi, on iki elemanın altında eklemeli sıralama, log₂(n) çerçeveyle sınırlı özyineleme
++       row  `heapsort`  hayır  evet  hayır  ikinci dereceden en kötü durum yok
++       row  `insertionSort`  evet  evet  evet  yalnızca çok küçük girdi için değer
++       row  `bubbleSort`  evet  evet  evet  yalnızca çok küçük girdi için değer; takassız bir geçişten sonra durur
+
+% 1 1 0 10d385cc7010deb509ec03d48cf72f47
+
+@ 0 4 0 1dbe0b33841e7c880ba3f39e852a9a0a
++       Kararlılık — eşit elemanların kaynak sıralarını koruyup korumadığı — türlerin değil,
++       algoritmanın bir özelliğidir: `timsort` altında `pairs.order(_(0))` eşit çiftleri
++       özgün sıralarında bırakır, `quicksort` altında bırakmayabilir. Bir *şeklin* sırayı korumasıyla ilgili olan
++       `Reshapable.Stable` ile karıştırılmamalıdır.
+
+@ 0 4 0 18a37f322bd3d39e10643a1b868f451a
++       Algoritmalar sıradan metotlardır, bilerek `inline` değildir: paylaşılan tek, kompakt bir döngü,
++       JIT tarafından çağrı noktası başına bir kopyadan daha iyi satır içine alınır; kopya yaklaşımının daha yavaş olduğu
++       ölçülmüştür (yüz bin eleman için 5,59 ms'ye karşı 6,68 ms). Özel bir algoritma, bu türden,
++       yerel bir given olarak bağlanmış herhangi bir değerdir.
+
+% 0 1 0 09dc3cccb0117b5107733e5440e728af
+
+@ 0 1 0 050b7b719b4472fc1712417adb2202e3
++   entry #sort   `array`'i `comparator`'ın söylediği gibi yerinde sıralar
+
+@ 0 1 0 0c328a13d444c85d0c56efaf523131c6
++ entry .sortingAlgorithms   her biri adıyla içe aktarılacak bir given olan altı sıralama algoritması
+
+% 1 1 0 0ffa8e3bac106388107c0a9d86934936
+
+@ 0 5 0 055efd024c4acd9105126835a1dfbaa7
++       Soundness'taki her sıralama — `sort`, `order` ve yerinde `sort()` — bir
++       `SortAlgorithm` alır ve seçim asla örtük değildir: `import soundness.*` bunların hiçbirini
++       getirmez ve sıralama yapan dosyada ya da blokta tam olarak biri adıyla içe aktarılır. Kapsamdaki iki tanesi
++       her sıralamayı belirsiz kılar; bu, bir programın çağrı noktasında aksini söylemedikçe tek bir algoritmayla
++       sıraladığını ifade etmenin amaçlanan yoludur.
+
+% 2 1 0 1d950552daf21c31020acfaf20a48fd7
+
+% 3 1 0 000fac4c4473ff8006aa1349c353f8a5
+
+@ 0 1 0 1ab60bd163dc97ce197400bb39afd0ec
++         label Seçilmiş algoritma yok
+
+% 1 1 0 14a99d0470363c3d189863fb94372535
+
+% 2 1 0 1cabd36d423cd2cc1ac7edeb81237746
+
+% 1 1 0 1df7488ae340999510cac7bf3d905c73
+
+% 1 1 0 1c6df09a68dadf9b16cc1ab4f0fd1555
+
+@ 0 1 0 1876dc4be7e5cbaf0219ab712b0b4acf
++         label Timsort, JDK'nın kendisininki
+
+% 1 1 0 07aa7f16b61b8406175e8e224ac7d316
+
+% 2 1 0 07c901f53fa4981d0a88876d374d2c0b
+
+% 0 1 0 0e0a6fe1e0aaead2044fcde6d6bcaf4f
+
+% 0 1 0 162a0f8b732c42e818a567b8066baa94
+
+% 1 1 0 11555639494f8500182507c5aafe4cd5
+
+@ 0 1 0 0e03382901a7ab6f1da5149c93d3c3b1
++         label Powersort, kısmen sıralı verilerin kararlı sıralaması için
+
+% 1 1 0 0fddc1096968e95a01e6a7adedc2f41c
+
+% 2 1 0 14f167f8794d5e6417e240574a70d165
+
+% 0 1 0 19a17354efe9b465082a15b7c81a8a73
+
+% 0 1 0 17ccf2e82fa2503a032e6d50dc3d22db
+
+% 1 1 0 1ea95117c06d8009169d3fe6b9b1e4e6
+
+@ 0 1 0 0390263352d8d68616664b60602e880f
++         label İki içe aktarma bir belirsizliktir
+
+% 1 1 0 13cacc83f2a8dc4505258fdd9a7b26d2
+
+% 2 1 0 14371aa04e6331b20cad638c524e4ecd
+
+% 0 1 0 1022ce49e5cc631c007407ba48b3dcf6
+
+% 1 1 0 1f53216e80140db00a287ce4c6af1ae5
+
+% 1 1 0 13f71e1f478ff30e17f947e07fd6584f
+
+% 2 1 0 19df307d5af04ff109a1a03c3ed2e522
+
+@ 0 5 0 078ed96dc810f7e8056278ef099b0d92
++       Blok kapsamlı içe aktarma, programın bir bölümünün geri kalanından farklı bir
++       algoritmaya ihtiyaç duyduğu durumdaki deyimdir. Sıralamanın kendisi ayrıca eleman için (ya da
++       `order` altında anahtar için) bir `Comparable` gerektirir: sayıların ve karakterlerin bir tane vardır, bir `Text` için
++       bir harmanlama seçilmesi gerekir ve sıralaması hâlâ bir stdlib `Ordering` olan bir tür,
++       `Comparable`'ın companion nesnesindeki köprü aracılığıyla sıralanır.
+
+% 0 1 0 00bf30526ba7bede10e5660e4f742dd8
+
+@ 0 10 0 08e60d913d5b6c0a1e0b275046668e0c
++   entry .timsort   JDK'nın nesneler için `Arrays.sort`'u: uyarlanır, kararlı, stdlib'in `sorted`'ı
++   entry .powersort   Powersort: Timsort'un koşuları neredeyse optimal sırayla, dörtnala birleştirmeyle birleştirilir; kararlı
++       Munro ve Wild'ın 2018 algoritması. Zaten sıralı olan girdi tek bir koşudur ve bunu
++       keşfeden taramayla sıralanmış olur; hiç birleştirme arabelleği ayrılmaz.
++   entry .quicksort   üçün medyanıyla hızlı sıralama, yerinde; kararlı değil
++       Hoare bölümlemesi, on iki elemanın altında eklemeli sıralama, daha küçük tarafa
++       özyineleme; böylece derinlik log₂(n) ile sınırlıdır.
++   entry .heapsort   yığın sıralaması, yerinde, ikinci dereceden en kötü durum olmadan; kararlı değil
++   entry .bubbleSort   kabarcık sıralaması, kararlı; zaten sıralı girdide tek bir geçiş
++   entry .insertionSort   eklemeli sıralama, kararlı; yalnızca çok küçük girdi için doğru seçim
+
+@ 0 3 0 0257a6c2b0100d411af28d9bd11dac29
++ entry .has   `collection.has(value)`: bir değerin elemanlar arasında olup olmadığı
++     Herhangi bir `Inclusive` alıcı üzerinde bir genişletme. Sorgulanan tür tam eleman türüdür;
++     bu yüzden bir `Map`'e `has(key)` sorulamaz — anahtar bir eleman değildir; o `defines`'tır
+
+% 0 1 0 0fbdd19014e5080b0837b34431942400
+
+@ 0 6 0 151ff11e90e930b504a34ed5becc75e5
++ entry .map   `xs.map(lambda)`: şekli koruyan eşleme; bir `Map` üzerinde değerleri eşler
++     Genişletmede celbedilen `Mappable` ile yürütülür; böylece lambdanın parametresi lambda işlenmeden önce
++     somut eleman türüdür (`xs.map(_.field)` tür çıkarımı yapar). Bir `List` bir
++     `List`'e, bir `Set` bir `Set`'e, bir `Chain` tembel biçimde bir `Chain`'e, bir `Map` aynı
++     anahtarlar ve eşlenmiş değerlerle bir `Map`'e, bir `Ledger` aynı biçimde sırasıyla, ham her `scala.Iterable` ise
++     bir `List`'e eşlenir. Bir `Map`'in girdilerini çiftler olarak eşlemek için `remap` kullanılır.
+
+% 2 1 0 154e7abbaae8d8c4032db567cca25a4f
+
+% 3 1 0 0f04b0c624a3d00a1db04f71559980de
+
+% 0 1 0 0d22450aed04275c06e9b84a3f2c47b0
+
+% 0 1 0 1aee958ce2b24ae91577dbffe3481763
+
+% 1 1 0 1f2442ff6559596007089423eaa97f5d
+
+@ 0 5 0 1bace0d32c10ca370fff3e41e12d18b3
++ entry .remap   `xs.remap(lambda)`: `Reshapable` aracılığıyla yeniden kurulan, çiftler hâlindeki eşleme
++     Lambda dolaşılan her elemanı — bir `Map`'in `(key, value)` çiftini — alır ve sonuç,
++     `Reshapable`'ın kaynak ve yeni eleman için türettiği şekli alır: sonuçları çift olan bir `Map`
++     `Map` olarak kalır, sonuçları çift olmayan ise `List` olur ve
++     bir `List` üzerinde `remap` düpedüz `map`'tir.
+
+% 2 1 0 0c823e7191e848651f6e35a69ba114ca
+
+% 3 1 0 1f67e248d0a10d6d16f3c6f6c30737d4
+
+% 0 1 0 1ee540adf156cfc415b80041f2bd6fb9
+
+% 0 1 0 0176b61a84618b2c179b4226cc6391e7
+
+% 1 1 0 1d502dbcd82cec031c0ca82a9e7b3b04
+
+@ 0 6 0 0a793260a1620577061fd9fb6b30f855
++ entry .subsumes   `xs.subsumes(ys)`: `ys`'nin `xs` içinde bitişik bir dizi olarak geçip geçmediği
++     `Text` için bir alt dize testi (burada gossamer'ın aşırı yüklemesi `indexOf` ile kestirmeden gider) ve
++     her `Traversable` için aynı soru: `List(1, 2, 3, 4).subsumes(List(2, 3))` true,
++     `List(1, 2, 3, 4).subsumes(List(2, 4))` false'tur ve boş alt dizi her zaman
++     bulunur. İki taraf aynı türde olmalıdır; `& Populated` türündeki literal bir alıcıya, önce düz bir `List`'e
++     bağlanmadan `List.empty` sorulamaz.
+
+@ 0 5 0 0a7444b2852be8aa1069a3e56b6d658b
++ entry .bind   `xs.bind(lambda)`: koleksiyon değerli bir lambdayı düzleştiren monadik bind
++     Standart kütüphanenin `flatMap` dediği şey için tercih edilen ad. Lambda herhangi bir
++     `Traversable` döndürebilir — farklı bir şekil sorun değildir, `List(1, 2).bind(n => Set(n))` bir `List`'tir — ve
++     sonuç alıcının şeklinde yeniden kurulur. `flatMap`, `for` kavramalarının dönüştürüldüğü
++     ad altında aynı işlemdir.
+
+% 2 1 0 07b7f4ff665362ca038cb46a9adc5dfd
+
+% 3 1 0 010b5fdd6e2f1dab007aae8ae90c8f4b
+
+% 0 1 0 0d54c5109887e7df03910ab398cab456
+
+% 1 1 0 17d3bd1f0a8c0c8b12349b563dcd3d28
+
+@ 0 3 0 0fe9078b2bda8bc51467ac475455a398
++ entry .flatMap   `bind` ile aynı işlem, `for` kavramalarının gerektirdiği ad altında
++     Yalnızca `for a <- xs; b <- f(a) yield …` dönüştürülebilsin diye tutulur; açık bir çağrı noktasında
++     `bind` yazılır.
+
+@ 0 3 0 13cc18a23e4206ed106182a13ca05ebe
++ entry .filter   `xs.filter(predicate)`: yüklemi sağlayan elemanlar, kaynağın şeklinde
++     `filterNot` yoktur: `filter(!predicate(_))` yazılır. Bir `Set` bir `Set`'e, bir
++     `Chain` tembel biçimde bir `Chain`'e, bir `Map` (çiftleriyle) bir `Map`'e, `Text` de `Text`'e süzülür.
+
+@ 0 4 0 0750aeaa53ccf32d070e06f8d31513d5
++ entry .withFilter   `for` kavrama korumalarının dönüştürüldüğü `filter`; katı
++     Standart kütüphanenin tembel `WithFilter` taşıyıcısının aksine bilerek katıdır: aksi hâlde yakalanan bir
++     yüklemin, yakalama denetimi altında dönüştürülmüş her aşamadan geçirilmesi
++     gerekirdi. `for n <- xs if n > 1 yield n` beklendiği gibi çalışır; başka hiçbir şey onu çağırmamalıdır.
+
+@ 0 3 0 1f5c3a47db33b2270da2ae39c121b998
++ entry .foreach   `xs.foreach(lambda)`: her elemanı ziyaret eder; `for` döngüleri için vardır
++     Bir `for (x <- xs) do …` döngüsünün dönüştürüldüğü ad. Açık bir çağrı noktasında döngü,
++     elemanın sıra numarasını bağlamsal bir değer olarak da sunan rudiments'ın `each`'idir.
+
+@ 0 1 0 069d824f1191c36001a6ebf9bec47c9f
++ entry .exists   `xs.exists(predicate)`: bir elemanın yüklemi sağlayıp sağlamadığı; ilkinde durur
+
+@ 0 5 0 0ffccb966480d24a136ebda55306047e
++ entry .fold   `xs.fold(initial)(lambda)`: elemanlar üzerinde soldan sağa bir durum biriktirir
++     Standart kütüphanenin `foldLeft`'i; durumun türü `initial` ile sabitlenir (stdlib
++     `fold`'unun bir üst türe genişletmesi sunulmaz). `List(1, 2, 3).fold(0)(_ + _)`, `6`'dır;
++     boş bir alıcıda `initial`'dır. Bir `Map`, `(key, value)` çiftleri üzerinde katlanır; bu yüzden
++     lambda `{ case (acc, (k, v)) => … }` biçiminde ya da iki parametreli bir örüntüyle yazılır.
+
+@ 0 4 0 19247e50fc8041701428f062626c71d9
++ entry .count   `xs.count(predicate)`: kaç elemanın yüklemi sağladığı
++     Yalnızca yüklem biçimi vardır: değer alan bir aşırı yükleme, eleman türü yola bağımlı olduğu için
++     her lambda argümanıyla belirsiz olurdu; bu yüzden tek bir elemanı saymak
++     `xs.count(_ == value)` ile yapılır.
+
+@ 0 4 0 015c148456ebde1611cc3c1f6f39e596
++ entry .flat   `xss.flat`: bir iç içelik düzeyi kaldırılmış, dış kaynağın şeklinde
++     İç değerler herhangi bir `Traversable` olabilir; bu yüzden bir `List[Set[e]]` bir `List[e]`'ye düzleşir
++     ve `List(List(1, 2), List(3)).flat`, `List(1, 2, 3)`'tür. Standart kütüphanenin
++     `flatten`'ı.
+
+@ 0 4 0 0fc4350d79b17a2211986029eb136f06
++ entry .trace   `xs.trace(initial)(lambda)`: bir katlamanın tüm ara durumları, ilk durum başta
++     Standart kütüphanenin `scanLeft`'i, kaynağın kendi şeklinde: `List(1, 2, 3).trace(0)(_ +
++     _)`, `List(0, 1, 3, 6)`'dır. Sıraya duyarlıdır; bu yüzden `Reshapable.Stable` talep eder ve
++     `Set` ile `Map` üzerinde yoktur.
+
+@ 0 6 0 03620b53d3f663a60b1eff930cbb47bb
++ entry .excerpt   `xs.excerpt(from, until)`: konuma göre elemanların bir dilimi; son hariç ve toplam
++     Standart kütüphanenin `slice`'ı, `Int` konumlarıyla: `List(1, 2, 3, 4, 5).excerpt(1, 3)`,
++     `List(2, 3)`'tür. Kaynağın dışındaki sınırlar başarısız olmak yerine kırpılır — `List(1, 2).excerpt(5,
++     9)` boştur, `List(1, 2, 3).excerpt(2, 99)`, `List(3)`'tür. `Reshapable.Stable` talep eder.
++     Sıra numarasına göre konumsal kesitler (`before`, `upto`, `from`, `after`, `keep`, `skip`)
++     rudiments'ın `Segmentable` söz dağarcığıdır.
+
+@ 0 4 0 1f391054285c37bf1dda9a285fd474ba
++ entry .zip   `xs.zip(ys)`: konumsal olarak eşlenen elemanlar; kısa tarafta durur
++     `ys` herhangi bir `Traversable` olabilir; çiftler, `Reshapable.Stable` olması gereken `xs`'in şeklinde
++     yeniden kurulur. `List(1, 2, 3).zip(List(t"a"))`, `List((1, t"a"))`'dır. Konumlarla
++     eşleme rudiments'ın `indexed`'idir.
+
+@ 0 4 0 12bde49ab2a95789106826ced557cc2e
++ entry .group   `xs.group(lambda)`: bir fonksiyonla anahtarlanan elemanlar; kaynağın şeklindeki grupların bir `Map`'i olarak
++     Standart kütüphanenin `groupBy`'ı: `List(1, 2, 3, 4).group(_%2)`, `Map(1 -> List(1, 3),
++     0 -> List(2, 4))`'tür. Her grup alıcının kendi şeklinde yeniden kurulur; bu yüzden bir `Set`'i gruplamak
++     `Set`'lerden oluşan bir `Map` verir.
+
+@ 0 3 0 0ed3bb634b9f3bf40e81f7c5c9717165
++ entry .distinct   `xs.distinct`: her birinin ilk geçişi tutularak yinelenen elemanlar atılır
++     Hangi geçişin kalacağı konuma bağlıdır; bu yüzden `Reshapable.Stable` talep eder ve
++     bir `Set` (yinelenen elemanı yoktur) ya da bir `Map` üzerinde dürüstçe kullanılamaz.
+
+@ 0 3 0 0021219d71f2fb221037d25f4b3bd0d4
++ entry .deduplicate   `xs.deduplicate(key)`: `key`'in her değeri için ilk eleman, ilk geçiş sırasıyla
++     Standart kütüphanenin `distinctBy`'ı: `List(10, 43, 22, 71, 52).deduplicate(_%10)`,
++     `List(10, 43, 22, 71)`'dir. `distinct` gibi konumsaldır ve bu yüzden `Stable` kapısına bağlıdır.
+
+@ 0 4 0 0d350fc7bf36acf0193c7ecdaaaf3949
++ entry .span   `xs.span(predicate)`: yüklemi sağlayan en uzun baştaki dizi ve geri kalanı
++     `List(1, 2, 3, 1).span(_ < 3)`, `(List(1, 2), List(3, 1))`'dir. Bir yineleyici iki kez tüketilemeyeceği için
++     iki taraf bağımsız olarak dolaşılır. Sıraya duyarlıdır; bu yüzden
++     `Stable` kapısına bağlıdır. Konumu dikkate almayan bir bölme için `partition`'a bakınız.
+
+@ 0 4 0 191bbcbfe81d4a0f0d7451ee979276cb
++ entry .partition   `xs.partition(predicate)`: yüklemi sağlayan elemanlar ve sağlamayanlar
++     `span`'in aksine üyelik konumu dikkate almaz; bu yüzden bir `Set` ya da `Map` anlamlı biçimde bölünür:
++     `Set(1, 2, 3, 4).partition(_%2 == 0)`, `(Set(2, 4), Set(1, 3))`'tür; bir `List` üzerinde iki taraf da
++     sırasını korur.
+
+@ 0 6 0 17ef383ec07742c51df9b1b999f39db2
++ entry .sweep   `xs.sweep { case … }`: kısmi bir fonksiyon aracılığıyla tek geçişte süzme ve eşleme
++     Standart kütüphanenin `collect`'i: `List(1, 2, 3, 4).sweep { case n if n%2 == 0 => n*10 }`
++     `List(20, 40)`'tır. `Stable` kapısına bağlı değildir — bir `Set`'ten toplamak anlamlıdır. Kısmi
++     fonksiyon yetenek ek açıklamalıdır; bu yüzden bir `Tactic` aracılığıyla hata bildiren bir case gövdesi
++     kabul edilir; hemen uygulanır ve hiçbir şey tutmaz. Tek sonuçlu kardeşi
++     rudiments'ın `reap`'idir.
+
+@ 0 5 0 1e09b53c89f65eaa02c9f46b3e9b870d
++ entry .batched   `xs.batched(size)`: en fazla `size` elemanlı ardışık gruplar, kaynağın şeklindekilerden oluşan bir `List` olarak
++     Standart kütüphanenin `grouped`'ı: `List(1, 2, 3, 4, 5).batched(2)`, `List(List(1, 2),
++     List(3, 4), List(5))`'tir ve son grup daha kısa olabilir. Grup sınırları sıraya
++     bağlıdır; bu yüzden `Stable` kapısına bağlıdır. Adı, turbulence'ın bayt akışı işlemi olan `chunked` yerine
++     `batched`'dir.
+
+@ 0 1 0 01b62bd34b0b38541597fa76ac81d9c8
++ entry .Iterator   bir eleman kaynağı üzerinde tek seferlik, ayrılık denetimli bir çekme; Soundness'ın `Iterator`'ı
+
+% 1 1 0 1609825cd81c41460b8656b59ddf0a29
+
+@ 0 6 0 1ae0c4ffe7ccc5e61429ef456d43ff40
++       `Iterator[element]`, koleksiyon katmanının iç para birimidir — `Traversable.traverse`
++       bir tane üretir ve her işlem bir tane tüketir — ve dış dünyadan tam olarak bir kez okunan
++       her şeyin dürüst türüdür: bir soketin çerçeveleri, bir sürecin çıktı satırları, bir terminalin
++       tuş basımları, her yük açıldıkça bir arşivin girdileri. Soundness'ın her yerinde
++       `scala.Iterator`'ın yerini alır: `import soundness.*` (ya da `import rudiments.*`) altında çıplak
++       `Iterator` adı bu türdür ve bir stdlib yineleyicisi `scala.collection.Iterator` olarak yazılır.
+
+@ 0 5 0 141e9e0beadae4dc023fb3a350d7e3d7
++       Standart kütüphanedekinin aksine yakalama ve ayrılık denetimine tabidir ve orada olmayan bir
++       elemanı istemenin hiçbir yolu yoktur. `caps.Stateful`'u genişletir; bu yüzden
++       `Iterator[e]^` türündeki bir değer münhasırdır: onu ilerleten bir metot bir `update def`, onu devralan bir
++       birleştirici bir `consume def`'tir ve tüketilmiş bir yineleyicinin ikinci kullanımı
++       derlenmez. `hasNext`/`next()` çifti yoktur. Birini okumanın üç dürüst yolu şunlardır:
+
+@ 0 10 0 1fddbad34ca44d2f1b2fb58c7df94d49
++       - bir **uç işlem** — `#each`, `#fold`, `#exists`, `#all`, `#count`, `#size`,
++         `#seek`, `#chain`, `#to` — yineleyiciyi bulunduğu yerde boşaltır; `each` döngüdür;
++       - **`#next`**, yineleyiciyi bir alanda tutan durumlu bir tüketici (bir `Stream`
++         kaynağı, bir olay pompası) için: tek bir çağrı ilerler ve `element | Iterator.Exhausted` verir;
++         çağıran, bir elemana sahip olmadan önce `.Exhausted` ile eşleştirir;
++       - **hareketli stil**, `#pull`, elemana ve elemanlar arasında durma hakkına ihtiyaç duyan
++         elle yazılmış bir döngü için: yineleyiciyi tüketir ve `.Exhausted` ya da onun sahibi olan
++         bir `.Cursor` verir; `cursor.value` elemanı okur, `cursor.pull` ise ilerlemek için
++         imleci tüketir. Hiçbir şey bellek ayırmaz: imleç yineleyici başvurusunun kendisidir ve
++         gözcü değer bir `null`'dır.
+
+% 2 1 0 0ae402df9f893ccf0f78ec63e65e1583
+
+% 3 1 0 114f8a43ec6912a40aa39794b5ed826f
+
+% 0 1 0 1709ea217859561f070ccd0be4079829
+
+% 0 1 0 1195191c56d033171f3b44b002c51a41
+
+% 0 1 0 05becf99cdad422a0419ddec6a8a892c
+
+% 0 1 0 1edbd9ab68dcb67906cabdf96b309f02
+
+% 0 1 0 194c9226093233d100c57e17576fc8f5
+
+% 0 1 0 055b6cd883364d4f1969058438b5bab8
+
+% 1 1 0 1c51d53e5da44d8c0ab875429461eedf
+
+@ 0 3 0 1ea8d12f765ad03d12446f9ccd1230a2
++       `value`'yu aynı ifadede `pull`'dan önce okuyun, türlendirilmiş bir örüntüyle dallanın ve
++       tanıtıcıyı her adımda yeniden bağlayın; çekilmiş bir imleci yeniden kullanmak ya da imleç olmadan `value` okumak
++       derleyici tarafından reddedilir.
+
+@ 0 6 0 09f52fbf69a805371b3e692274e736ac
++       Tembel birleştiriciler — `#map`, `#filter`, `#sweep`, `#keep`, `#skip`, `#zip`,
++       `#indexed`, `#trace`, `#excerpt`, `#batched`, `#deduplicate`, `#distinct`, `#concat` ve
++       `#flatMap` — dönüştürdükleri yineleyiciyi tüketir ve kendilerine verilen lambdayı *paylaşır*;
++       bu yüzden sonucun yakalama kümesi lambdayı adlandırır (`Iterator[e2]^{lambda, caps.any}`): bir
++       lambda sonrasında da kullanılabilir kalır ve münhasır bir değeri yakalayan bir lambda
++       sonucu da münhasır kılar. Bir işlem hattı her seferinde bir tüketen aşamayla büyütülür:
+
+% 2 1 0 085c42ac5caea65a1e0425dbcc4cdbf2
+
+% 3 1 0 0b1589019964adca1190721d6004a77b
+
+@ 0 1 0 145cbc791c6eb15c062a16c20e621fd3
++         label Bir kaynak
+
+% 1 1 0 1ed3bf238f3e8bcc04fde1cb5cdac1df
+
+% 0 1 0 15046cef68c11b6e0eed6d5865ec295d
+
+% 1 1 0 13bec071edaeffa613b48f17523156c6
+
+@ 0 1 0 02bc193ff75532be02b6165d881ce0fd
++         label Tembel biçimde dönüştürülmüş
+
+% 1 1 0 16c587019b34de0c1d86275f68705641
+
+% 0 1 0 1f895b7ddf66a69c1dcb9bc590d4787f
+
+% 1 1 0 03463ec896b16083102240f59dc635d9
+
+@ 0 1 0 0bfd837f81d1117c14ed6ed72cede13b
++         label Süzülmüş, hâlâ tembel biçimde
+
+% 1 1 0 16ecdae5ca2696880599fb0d0bf83691
+
+% 0 1 0 068180f8b38ca72d196d34b9a3c6b418
+
+% 1 1 0 0271a8b53c7d31e20c5ff17ba508e050
+
+@ 0 1 0 0b15aa5f981c206400a5cb329ace2fc8
++         label Kısmi bir fonksiyonla taranmış
+
+% 1 1 0 0a02b01ded68a784096ae41a6b80b487
+
+% 0 1 0 0db20e410275b9d30dddb1d5c4f8ca53
+
+% 1 1 0 11428f488bea1303119f04c6274d3611
+
+@ 0 1 0 1e778057112990f318d41083e66994d4
++         label Bir şekle boşaltılmış
+
+% 1 1 0 026d48fcaf0665c6032d5b564d9b4371
+
+% 0 1 0 180b8df27f2cf2fb08f8b8b363f19fb6
+
+% 1 1 0 17b6c66f7ecca8e213e7252a13b284a6
+
+% 2 1 0 0a3de3bd82442bad12a0e3fa543321e8
+
+@ 0 7 0 1324e48e7a667955067d173b915fa632
++       Bir gerçekleştirim iki üyeyle `new Iterator[e]:` yazar ve gerisini devralır:
++       bir sonraki elemana geçip onu bir `var` içine somutlaştıran `update def advance(): Boolean`
++       ve düz, kutulanmamış bir okuma olan `def current: e`. İkisi de bu paket ve
++       gerçekleştirenlerle sınırlıdır; bu yüzden çağıran, ilerlemeden `current`'ı okuyamaz. Bir sınıf
++       taze bir yineleyiciyi bir `val` içinde tutamaz ("hides enclosing instance"): onu bir
++       fabrikada üretip yereli yakalayın, paylaşılan durum üzerinde her erişimde yeniden oluşturun ya da
++       bir oluşturucu parametresi olarak alın.
+
+@ 0 5 0 1ff87c8384d484c0101e8965b1179685
++       Bir `Iterator` bilerek `Traversable` *değildir*: bir dolaşım ödünç alır ve münhasır bir
++       yineleyiciyi çağrıdan uzun yaşayan bir sonuca ödünç vermek, ayrılık denetiminin
++       yasakladığı şeydir. Bu yüzden genel `to` yerine kendi `#to` üyesiyle boşaltılır ve
++       `#flatMap`'in lambdası asla bir yineleyici değil, bir *koleksiyon* (`Traversable` olan herhangi bir şey) döndürür —
++       bir lambda, taze üretilmiş bir yeteneği bir fonksiyon türü üzerinden geri veremez.
+
+@ 0 3 0 0b418698304f9d0407f78d17fab67638
++       Standart kütüphaneye ve Java'ya yalnızca bir sınırda ulaşılır: `.from`, içeri girerken bir
++       `scala.collection.Iterator`'ı, bir `java.util.Iterator`'ı ya da bir `java.util.Enumeration`'ı sarar;
++       `#stdlib` ise ısrarla bunu isteyen bir API'ye bir tane verir.
+
+% 1 1 0 1ae3f8f6254437bd0ee01f0f14ae70fe
+
+% 1 1 0 024da96a1531c097141c4f797c1e2637
+
+@ 0 10 0 171095cc2b11484e16a4d327a0c3cf17
++   entry .Exhausted   "başka eleman yok" için gözcü değer; hem bir tür hem de değer olarak
++       Hiçbir maliyeti olmasın diye `null` ile desteklenen, `<: Matchable & caps.Pure` olan opak bir tür ve
++       o türün değeri. Vacuous'un `Unset`'i yazdığı gibi yazılır (vacuous'un
++       altındaki bu modül onu adlandıramaz): bir `element | Iterator.Exhausted` birleşimi,
++       `element` saf olduğunda saftır ve `.nn` onu ayıklamaz. Bir `#next` döngüsünde ya da bir `#pull` eşlemesinde
++       ilk olarak eşleştirilir — `case Iterator.Exhausted =>` —; `CanEqual` örnekleri onun `==` ile
++       her değerle karşılaştırılmasına izin verir.
++   entry .exhaustedEquality   `CanEqual[value, Exhausted]`; böylece `next() == Iterator.Exhausted` tür denetiminden geçer
++   entry .equalityExhausted   `CanEqual[Exhausted, value]`, aynı karşılaştırmanın öteki yönü
++   entry .Cursor   mevcut bir eleman üzerindeki doğrusal belirteç; geldiği yineleyicinin sahibidir
+
+% 1 1 0 1ef25d731ffdd798187651677835e89d
+
+@ 0 17 0 05d9d5c8fd57e27f00886ff5c3e0f86a
++         `Cursor[element]^` yineleyici başvurusunun kendisidir; sahtesi üretilemesin diye opaktır ve
++         bir `match` onu `.Exhausted`'a karşı sınayabilsin diye `Stateful` ile sınırlanmıştır (`case cursor:
++         Iterator.Cursor[Int]`; örüntüde bir sınıf tür parametresi ters tırnak içine alınır). `.value`
++         elemanı okur, `.pull` ise ilerlemek için imleci tüketir ve sonraki `.Pull`'u verir.
++         Ayrılık denetimi, çekildikten sonra kullanılan bir imleci reddeder.
++     entry .apply   tüketilmiş bir yineleyiciyi imleç olarak sarar; `Iterator#pull`'un başarı durumunda döndürdüğü şey
++     entry .value   imlecin altındaki eleman, ilerlemeden okunur
++     entry .pull   imleci tüketir ve ilerler: sonraki imleç ya da `Exhausted`
++   entry .Pull   `Exhausted | Cursor[element]^`: `pull`'un verdiği şey
++   entry .array   çalışırken hiçbir yazıcının erişmediği bir JVM dizisi üzerinde bir yineleyici
++       Dondurulmuş dizinin `Traversable` örneklerinin kullandığı, bir `scala.Array[e]^{caps.any.rd}` üzerinde `Iterator.array(array)`.
++       İlkel bir eleman, standart kütüphanenin dizi yineleyicisinin kutuladığı gibi
++       kutulanır.
++   entry .empty   elemanı olmayan bir yineleyici
++   entry .apply   `Iterator(a, b, c)`: verilen elemanlar üzerinde bir yineleyici
++   entry .range   `Iterator.range(start, end)` ya da `(start, end, step)`: `start`'tan `end`'e kadar, son değer hariç tamsayılar
++       Negatif bir `step` ile aralık geriye doğru sayar: `Iterator.range(10, 0, -3)` şunları verir: `10, 7,
+
+% 0 1 0 1c5439d066500f6e1fff16f71202cdbb
+
+@ 0 66 0 0f90c48cc3e0ae8018bb85ca3da0b2ff
++   entry .fill   `Iterator.fill(n)(element)`: `n` kez her seferinde yeniden değerlendirilen `element`
++   entry .tabulate   `Iterator.tabulate(n)(lambda)`: `lambda(0)`'dan `lambda(n - 1)`'e
++   entry .continually   `Iterator.continually(element)`: sonsuza dek her seferinde yeniden değerlendirilen `element`
++   entry .iterate   `Iterator.iterate(initial)(lambda)`: `initial`, ardından tekrar tekrar uygulanan `lambda`
++   entry .from   bir stdlib `Iterator`'ını, bir `java.util.Iterator`'ı ya da bir `java.util.Enumeration`'ı sarar
++       Standart kütüphaneden ve Java'dan içeri giriş sınırı: tek seferlik kaynağın kalan
++       elemanları bu yineleyici tarafından devralınır. Stdlib aşırı yüklemesi argümanını tüketir.
++   entry #pull   yineleyiciyi tüketir: ilk elemanı üzerinde bir `Cursor` ya da `Exhausted`
++       Hareketli stil. Bir `consume def`'tir; bu yüzden çağrıdan sonra yineleyici yok olur ve yalnızca
++       imleç (varsa) kalır; `cursor.value` okur, `cursor.pull` ilerler.
++   entry #next   ilerler ve sonraki elemanı verir ya da kaynak tükendiğinde `Exhausted`
++       Yineleyiciyi doğrusal bir belirtecin yaşayamayacağı bir alanda tutan durumlu bir
++       tüketici için. `hasNext` olmadan `next` yoktur, çünkü ikisi aynı çağrıdır:
++       `case Iterator.Exhausted => … case value: Int => …` ile eşleştirin. Tükenmeden sonra her çağrı yine
++       `Exhausted` verir. `Text` gibi opak bir eleman türü eşlemede tür testine
++       tabi tutulamaz; orada `#option` ya da `#seek` kullanın.
++   entry #each   kalan her elemanı ziyaret eder ve yineleyiciyi boşaltır
++   entry #fold   kalan elemanlar üzerinde bir durum biriktirir ve yineleyiciyi boşaltır
++   entry #exists   kalan bir elemanın yüklemi sağlayıp sağlamadığı; orada durur
++       İlk eşleşmede durur; bu yüzden ondan sonraki elemanlar kalır.
++   entry #all   kalan her elemanın yüklemi sağlayıp sağlamadığı; sağlamayan ilk elemanda durur
++   entry #count   kalan elemanlardan kaçının yüklemi sağladığı; yineleyiciyi boşaltır
++   entry #seek   bir yüklemi sağlayan ilk eleman, bir devama verilir; gerisi tüketilmeden bırakılır
++       `iterator.seek(predicate)(absent)(present)`: bir `Optional` sonuç yerine iki devam;
++       böylece eleman çağırana test ya da dönüştürme olmadan kendi türünde ulaşır
++       (bu modül `Optional`'ı adlandıramaz; rudiments'ın `find`'ı `seek(p)(Unset)(identity(_))`'dir).
++       Eşleşmeden sonraki elemanlar kalır: `Iterator(1, 2, 3, 4).seek(_ > 1)(-1)(identity(_))`
++       `2`'dir ve geriye `3, 4` kalır.
++   entry #option   bir kapanış üzerinden çeken tembel stdlib şekilleri için, bir stdlib `Option` olarak sonraki eleman
++   entry #chain   kalan elemanlar, zorlandıkça her seferinde bir hücre çekilen tembel bir `Chain` olarak
++       Bir yineleyicinin sahibinden uzun yaşamasına izin veren tek şekil: zincir çektiğini
++       ezberler ve hiçbir şey çektiği yineleyiciyi kaydetmez, çünkü bir `Chain` saftır.
++   entry #to   `iterator.to[List]`, `to[Set]`, …: verilen şekildeki bir koleksiyona boşaltır
++       `Reshapable` aracılığıyla; şekil bir tür oluşturucu olarak adlandırılır. Genel `to` yerine bir üye olmasının
++       nedeni, bir yineleyicinin `Traversable` olmamasıdır (bir dolaşım ödünç alır ve
++       münhasır bir yineleyici buna izin veremez); companion nesnesinde bir genişletme yerine üye olmasının nedeni ise
++       rudiments'ın sözcüksel kapsamlı genel `to`'sunun bir genişletmeden önce gelecek olmasıdır.
++   entry #size   kaç eleman kaldığı; onları boşaltarak
++   entry #map   kalan her eleman lambdadan geçirilir, tembel biçimde; alıcıyı tüketir
++   entry #filter   yüklemi sağlayan kalan elemanlar, tembel biçimde; alıcıyı tüketir
++   entry #sweep   kısmi bir fonksiyonla tek geçişte süzme ve eşleme, tembel biçimde
++   entry #flatMap   her eleman bir *koleksiyona* eşlenir ve onun elemanları sırayla verilir
++       Lambda `Traversable` olan herhangi bir şey döndürür — bir `List`, bir `Set`, bir `Text` — ama asla bir
++       yineleyici döndürmez, çünkü bir lambda taze üretilmiş bir yeteneği bir fonksiyon
++       türü üzerinden geri veremez; iç dolaşım, sonuç ilerledikçe burada açılır.
++       `Iterator(1, 2, 3).flatMap(n => List.fill(n)(n)).to[List]`, `List(1, 2, 2, 3, 3, 3)`'tür.
++   entry #zip   bu yineleyicinin elemanları bir başkasınınkilerle eşlenir; kısa olanda durur; ikisini de tüketir
++   entry #indexed   her eleman sıfırdan başlayan konumuyla, bir `Int` olarak eşlenir
++       Bir `Ordinal` değil bir `Int`'tir, çünkü denominative bu modülün üstünde yer alır; rudiments'ın bir koleksiyon
++       üzerindeki `indexed`'i sıra numaralarına dönüştürür.
++   entry #keep   ilk `n` eleman ya da bir yüklemi sağlayan en uzun baştaki dizi; tembel biçimde
++       `keep(3)` standart kütüphanenin `take`'i, `keep(_ < 7)` onun `takeWhile`'ıdır.
++   entry #skip   ilk `n` elemandan ya da bir yüklemi sağlayan baştaki diziden sonraki her şey
++       `skip(2)` standart kütüphanenin `drop`'u, `skip(_ < 2)` onun `dropWhile`'ıdır.
++   entry #trace   bir katlamanın her ara durumu, ilki başta; stdlib'in `scanLeft`'i
++   entry #excerpt   `from` konumundan (dahil) `until` konumuna (hariç) kadar olan elemanlar
++   entry #deduplicate   her anahtarın ilk geçişi, ilk geçiş sırasıyla
++   entry #distinct   her elemanın ilk geçişi, ilk geçiş sırasıyla
++   entry #batched   en fazla `n` elemanlı ardışık gruplar, her biri bir `List`; sonuncusu daha kısa olabilir
++   entry #concat   bu yineleyicinin elemanları, ardından bir başkasınınkiler; ikisini de tüketir
++       Standart kütüphanenin `++`'ı.
++   entry #stdlib   bunu boşaltan bir `scala.collection.Iterator`; stdlib'e ve Java'ya açılan sınır
++       Bu yineleyiciyi tüketir: bundan sonra stdlib görünümü onun sahibidir. Görünüm, her stdlib
++       yineleyicisi gibi saf olarak türlendirilir; böylece `IterableOnce` fabrikalarına ve JDK API'lerine verilebilir.
++       Her `.stdlib` gibi etiketli bir köprüdür; bir yerel biçimin (`#to`, `#each`, `#chain`) bulunduğu
++       her yerde onu tercih edin.

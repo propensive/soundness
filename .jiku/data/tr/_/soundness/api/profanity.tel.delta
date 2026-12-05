@@ -1,0 +1,1352 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1e011ea158cf197909bd07fd93e181a5
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 075285b0bbf2513f083b127035e7f4f0
++ info   ham kipte terminal oturumları: türlü olaylar olarak tuş basımları ve terminal raporları, satır düzenleme ve menüler
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 17a11c26eec487471037eccbbdbe8f9d
++     _Profanity_, etkileşimli bir terminal programının girdi tarafıdır. Bir terminal her şeyi —
++     bir tuş basımını, yeniden boyutlandırmayı, odak değişikliğini, bir yapıştırmayı, arka plan rengini —
++     standart girdide kaçış dizileri olarak bildirir, ve bunu yalnızca ham kipte yapar; bu kip de program
++     nasıl sonlanırsa sonlansın yeniden kapatılmalıdır. Profanity ham kip oturumunu bir bloğa sınırlar,
++     girdiyi türlü `Terminal.Event`'lere çözer ve olay akışı üzerine satır düzenleme ile menüler
++     kurar.
+
+@ 0 4 0 13c10f0f39147cd409678dd164cd957c
++     Oturum `interactive`'dir. Bu oturum içinde bir `Terminal` bağlamsal bir yetenektir:
++     `Terminal#eventIterator`'ı olayları verir, `Terminal#stdio`'su ekrana terminalin gerçek
++     genişliği ve renk derinliğiyle yazar; yakalama denetimi onu bloğa hapseder,
++     çünkü ham kip ve standart girdi blok bittiğinde sökülür.
+
+% 2 1 0 13959f646b55088d012f6e4d7bedcfa2
+
+% 3 1 0 1ac916edf41b973b1876ef86cebea8f6
+
+% 4 1 0 144e400af5b690c1026fc33bd4081058
+
+% 5 1 0 16b5fe680128a0721f2c6d78efd6998b
+
+% 0 1 0 0f78d076a2e1731e0b86593735a0f7a8
+
+% 0 1 0 19cd01961f0ca871033869efd334646a
+
+% 0 1 0 07c68d15da07179906837500c206b2b4
+
+% 0 1 0 044b0703a247bc140f10eeec8560f8cc
+
+% 0 1 0 0ac9a58fd2fa62eb05ce2a7347cfbd2e
+
+% 1 1 0 065cf98ea66657bf1d123006a33f8ec4
+
+@ 0 6 0 1ab1fac5768018051dbf7875cbe71d3a
++     Bir `Terminal.Event`, dört sözcük dağarcığının birleşimidir: bir clavichord `Keypress`'i (bir karakter,
++     adlandırılmış bir düzenleme tuşu, bir işlev tuşu ya da bunlardan biri `Shift`, `Alt`, `Ctrl` veya
++     `Meta` ile basılı tutulmuş), terminalden gelen bir `Terminal.Info` raporu, bir `Interrupt` (`WINCH`
++     gibi bir POSIX sinyali) ve bir `WindowsSignal`. Çözmeyi `Keyboard.Standard` yapar; eski ve
++     VT tuş dizilerini, değiştirici parametrelerini, kitty klavye protokolünün CSI-u biçimini, köşeli
++     yapıştırmayı, odak raporlarını, imleç konumu ve boyut raporlarını ve arka plan rengi yanıtını kapsar.
+
+@ 0 6 0 0a1e61fbc02331161b72f8e7549d16c7
++     İsteğe bağlı terminal kipleri — köşeli yapıştırma, odak bildirimi, fare izleme, alternatif
++     ekran, kitty klavye protokolü — `terminalFeatures` paketindeki `Terminal.Feature`'lardır.
++     `interactive`, kapsamdaki her birini oturum için açar ve sonunda yeniden kapatır;
++     dolayısıyla bir program kiplerini given'larını **adıyla** içe aktararak seçer: `import pkg.*`
++     given'ları içe aktarmaz. `keyboards` paketi de benzer biçimde bir programın aralarından
++     seçebileceği çözücüleri barındırır.
+
+@ 0 5 0 0d8a5cea46392c860fee414453520f79
++     Olay akışının üzerinde, her biri saf bir durum makinesi olan (bir olay girer, yeni bir durum
++     çıkar) ve onu çizen bir `Interaction` tarafından sürülen iki bileşen bulunur: bir ya da birkaç satır
++     metin için `LineEditor` ve seçenekler arasından seçim için `SelectMenu`. İkisi de bir `Board` üzerinden çizer; böylece aynı
++     bileşen imlecin bulunduğu yerde satır içi (`InlineBoard`), tüm terminal boyunca
++     (`TerminalBoard`) ya da daha büyük bir yerleşimin bir paneli içinde çizilir.
+
+% 2 1 0 0635333a64a7584d10291e8b766a0b8b
+
+% 3 1 0 0901e1cbdeb5fd810434c40e6ab5a8ba
+
+% 4 1 0 08c7ddf91030909e063fea62c33ee343
+
+% 5 1 0 1f5e13c3e2667b501e3397c56b4acfb2
+
+% 0 1 0 145b8ff511bb47c1052048e226809213
+
+% 0 1 0 14a8e5cea526d0a70fde2d89956d4de2
+
+% 0 1 0 1e11ac88b364ed100165a0f926810ee3
+
+% 1 1 0 18d6b8e2cf3e400805af134574ba2bf8
+
+@ 0 4 0 0ef6eb59310bb480053fb2fe50179498
++     Sinyaller bir oturuma, üzerinde çalıştığı `Console` aracılığıyla ulaşır: yeniden boyutlandırma ya da
++     devam ettirme bir olaya dönüştürülür; başlatıcının ölçtüğü boyut, varsa,
++     doğrudan kaydedilir. Bir `Signal`, `Interrupt` ya da `WindowsSignal`'ı göndericisinin
++     eklediği her şeyle birlikte taşır.
+
+@ 0 6 0 1f3c99b6cf79a09515240c3638d2d9f5
++     `interactive`, bir `Console`'a — bunu exoskeleton'un `cli` bloğu, program kendi başına ya da
++     bir ethereal daemon'u altında çalışsın, sağlar — ve bir `Monitor`, bir `Probate`, bir
++     `Environment` ve bir `Tactic[Terminal.Error]`'a gereksinim duyar. Kütüphane JVM için tek bir kaynak kümesidir,
++     `profanity.core`: oturum ham kipi `stty` çalıştırarak ayarlar. Her şey
++     `soundness` şemsiye modülüne dışa aktarılır; `keyboards` ve `terminalFeatures` seçim
++     paketleri de şemsiyenin kendi paketleriyle birleşir.
+
+% 0 1 0 1e9daf8658f616a205c5a8814277d05f
+
+% 0 1 0 164a924f19667e0d1aeb87c70c2e0f46
+
+% 0 1 0 1992f2fed2cbfca508a83aabf3c8c62e
+
+% 0 1 0 0c217fa01a5dd684076bdf79351898fb
+
+% 0 1 0 1fb5f0ff4464cc3808339230f20795f9
+
+% 0 1 0 1a7f9eee164def8c05f4b12ebb2fba4f
+
+% 0 1 0 1797ecdbacccb8871a70287d860932f0
+
+@ 0 1 0 0309ae6e8c7cb468021728a23e63ec89
++ entry .interactive   bir bloğu, bağlamda bir `Terminal` ile ham kipte bir terminal oturumu olarak çalıştırır
+
+% 1 1 0 12e1d72fb4598cc805100ff75a769424
+
+@ 0 4 0 0e2079088f8b6cbd144d3c8ed9ae0e8d
++       `interactive(block)` bir `Terminal` oluşturur, terminali ham kipe alır, kapsamdaki her
++       `Terminal.Feature`'ı uygular ve bloğu terminal bağlamsal bir değer olarak bulunurken
++       değerlendirir; blok bittiğinde, nasıl biterse bitsin, özellikleri ters sırayla kapatır,
++       standart girdiyi kapatır, olay akışını durdurur ve girdi pompasının bitmesini bekler.
+
+% 2 1 0 1c95ecbc2ab2279d19c5296f5568e13c
+
+% 3 1 0 08399ea6e14d5e590b7b7790f51c2b58
+
+% 4 1 0 0e3108e323ac46d70319b22dcf3ee7cf
+
+% 0 1 0 1738c4feca27eb6517464ff992a96ccc
+
+% 2 1 0 18927299611a0e0003109cff53fce4d9
+
+% 3 1 0 084f34c8b617cf3e066def97a3204148
+
+% 0 1 0 0e3c7987cac67a1a159cdc68c5e4ca42
+
+% 0 1 0 0efb4d4e49657e700d6ec92362948b6b
+
+% 0 1 0 0afc87a990fda19b1b592a2ace02e9fa
+
+% 1 1 0 1eb1b2abdbe0e3bd146c6335fed94fde
+
+@ 0 8 0 0c54b43613e33b1e04017093322d8a6b
++       Ham kip, `Console`'un standart akışları sürecin kendi akışları olduğunda
++       `stty intr undef -echo icanon raw opost` ile ayarlanır; akışları bir başlatıcıdan yönlendirilen
++       bir daemon altında ise başlatıcı istemcinin terminalini zaten ayarlamıştır ve hiçbir şey çalıştırılmaz. Ham
++       kip, terminal sürücüsünün `Ctrl`+`C` işlemesini kapatır; bu yüzden bu tuş bir sinyal olarak değil,
++       `Keypress.Ctrl('C')` tuş basımı olarak gelir. Ham kip açılır açılmaz
++       oturum terminalden boyutunu ister (`Terminal.reportSize`), çünkü kabuklar varsayılan olarak
++       `LINES` ve `COLUMNS`'u dışa aktarmaz; yanıt gelene kadar terminalin
++       80×24 olduğu varsayılır.
+
+@ 0 4 0 16296aad8732697f012eba0e90e578e1
++       Bir `Console`'a, bir `Monitor`'a ve bir `Probate`'e (girdi pompası bir daemon görevidir), bir
++       `Environment`'a (`TERMINAL_BG`, `LINES` ve `COLUMNS` için), bir `Every[Terminal.Feature]`'a
++       (hiçbir özellik içe aktarılmadığında boştur) ve standart girdi bir terminal olmadığı için `stty`
++       başarısız olduğunda bildirilen hata için bir `Tactic[Terminal.Error]`'a gereksinim duyar.
+
+@ 0 3 0 1e04850df658c5d70c0643427b6a17b7
++       `Terminal` dışlayıcı bir yetenektir ve yakalama denetimi onu bloğa hapseder:
++       döndürülemez, döndürülen bir kapanış tarafından yakalanamaz ya da dıştaki bir değişkende saklanamaz,
++       çünkü temsil ettiği oturum blok bittiğinde sona ermiştir.
+
+% 2 1 0 16db94b19a9b51270671efdf02f36f1a
+
+% 3 1 0 057463f463e273d212387068931f4771
+
+% 0 1 0 0b0f9e790a5ed17315d4a13383744d99
+
+% 0 1 0 09f4a7c7864fa0aa1d3617bc1372ac5d
+
+% 0 1 0 195ddc35616aa424028011286c89fc8a
+
+% 1 1 0 19d6ada385792aa518f4b6a9daf54307
+
+% 1 1 0 172b562cf38b82161af832dd8568d304
+
+% 0 1 0 06d7546c86dd8f8b0c343fe04ef2c488
+
+% 0 1 0 1a3f84fbf06c3fc31f8e5121189dd32c
+
+@ 0 7 0 0bed0163028dd0430c6536ada9d49057
++ entry .terminalStdio   kapsamdaki bir `Terminal`'in sağladığı standart akışlar, bir `Stdio` olarak
++     Bir `Terminal` bağlamda bulunduğu her yerde `Terminal#stdio`'yu `Stdio` yapan üst düzey bir given;
++     böylece bir `interactive` bloğu içindeki `Out.println`, oturumun
++     akışları üzerinden, ANSI desteği, gerçek renk ve terminalin canlı genişliğini bildiren bir termcap ile yazar.
++     Bir seçim değil tek kanonik örnek olduğundan paketin üst düzeyinde
++     adlandırılmış bir given'dır. Şemsiye tarafından dışa aktarılır ve `import soundness.*`
++     given'ları içe aktarmadığından, gerektiği yerde adıyla içe aktarılır: `import soundness.terminalStdio`.
+
+@ 0 1 0 0852c7454f8244550dcbbb7b027195cf
++ entry .Terminal   canlı bir ham kip terminal oturumu: olay akışı, boyutu ve çıktı akışları
+
+% 1 1 0 10dec3ecf76792a0066b9e6818885cb5
+
+@ 0 5 0 1e0d81053e94f06802dfdc0d996f9d7e
++       `Terminal`, `interactive`'in bloğuna ödünç verdiği yetenektir. Oturumun durumunu tutar:
++       bir girdi pompası daemon'unun standart girdiden çözdüğü `Terminal.Event` akışı,
++       terminalin en son bildirilen boyutu, arka planının açık mı koyu mu olduğu ve ona
++       yazmak için kullanılan `Stdio`. Bir `Interactivity[Terminal.Event]`'tir; bu yüzden
++       `LineEditor` ve `SelectMenu` bileşenleri olaylarını doğrudan ondan alır.
+
+% 2 1 0 07ab49492d70810b1bf4a7bc599bdd9d
+
+% 3 1 0 0c6394ca69db1139063e7d4e54a42cec
+
+% 4 1 0 15af882cbaf8ca1e0134ae5a6769b5b5
+
+% 5 1 0 14cce234f0d0b67b03e4d5191d1b7e7a
+
+% 0 1 0 04d77058a8531fb107e950ed8ad069e3
+
+% 1 1 0 15fc3aab607b025713da021e32502f3b
+
+% 0 1 0 1572f797828cdc0e0932c7affab5a461
+
+% 0 1 0 0e20f430687bde8d132708f2b68d92ef
+
+% 0 1 0 0a0f9bf770ee14ee19daf999875ec813
+
+% 1 1 0 0b4749ec995d363b0790d20389f92a0d
+
+@ 0 5 0 05d3f96179acefd009fca24773980abd
++       Boyut önce `Console`'un termcap'inden — bir daemon altında, istemcinin terminalini başlatıcı
++       ölçmüştür — sonra `LINES` ve `COLUMNS`'tan gelir ve her boyut raporu ile her yeniden
++       boyutlandırma sinyaliyle güncellenir; boyut bilinmediği sürece `#knownColumns` ve `#knownRows`
++       80×24'e geri düşer. `#mode`, `TERMINAL_BG` ortam değişkeninden okunur ve
++       `terminalFeatures.backgroundColorFeature`'ın istediği yanıtla güncellenir.
+
+@ 0 5 0 14bed44cbe2faa8e02c2e452495c8d3a
++       Yeniden boyutlandırma eksiksiz işlenir: `WINCH` (ya da `CONT`) üzerine oturum imlecin
++       konumunu ve, sinyal yeni boyutu taşımıyorsa, boyutu da sorgular. Olay akışı
++       `Interrupt`'ı hemen, bir `Terminal.Info.WindowSize`'ı (sinyal boyutu taşıyorsa hemen,
++       aksi hâlde terminal yanıt verdiğinde) ve satır içi bir çiziciye yeniden akışın bloğunu nereye
++       taşıdığını bildiren bir `Terminal.Info.CursorPosition`'ı alır.
+
+@ 0 2 0 144afd5c111de12d05b78cb59fedf890
++       Bir `Terminal` yalnızca onu söken `interactive` tarafından oluşturulur; dışlayıcı bir
++       yetenek olduğundan o bloktan uzun yaşayamaz.
+
+% 1 1 0 0cb4c9904eece3411239e8ddf77282ff
+
+% 0 1 0 09b462d82f78e8031aef48ee58c4df88
+
+% 1 1 0 04b9c35e9cb62b9001eb70d93f69e5ed
+
+% 0 1 0 10b1715f22a1535905ff3793a0bde2e1
+
+@ 0 12 0 1a77d356721ff24a04a282273b9e3b93
++   entry .reportSize   terminalden boyutunu isteyen kaçış dizisi
++       İmleci kaydeder, terminalin izin verdiği kadar sağa ve aşağı taşır, konumunu
++       sorar ve geri yükler: `\e7\e[4095C\e[4095B\e[6n\e8`. Terminalin yanıtı, sağ alt köşeden
++       gelen bir imleç konumu raporu, bir
++       `Terminal.Info.WindowSize` olarak çözülür. `interactive` onu bir oturum başladığında gönderir;
++       `terminalFeatures.terminalSizeFeature` da onun bir özellik olarak hâlidir.
++   entry .anchorQuery   imlecin nerede olduğunu soran kaçış dizisi: `\e[6n`
++       Yeniden boyutlandırma onu boyut yoklamasından önce gönderir; böylece satır içi bir çizici
++       terminalin yeniden akışının imlecinin bulunduğu hücreyi nereye taşıdığını öğrenir. Yanıtı
++       boyut yoklamasınınkiyle aynı biçimdedir; oturum ikisini gönderme sırasına göre ayırt eder ve
++       bunu bir `Terminal.Info.CursorPosition` olarak bildirir.
++   entry .Error   standart girdi bir terminale bağlı olmadığında bildirilir
+
+% 1 1 0 119d8e695a3e36221161efa635866739
+
+@ 0 4 0 0444f5b599fbf2a50d88d641f0149ee9
++         Hata `↯/s.95.2`: _STDIN is not attached to a TTY_. `stty` terminali ham kipe almakta
++         başarısız olduğunda `interactive` tarafından bildirilir; programın girdisi bir boru ya da bir
++         dosya olduğunda olduğu gibi.
++   entry .Feature   bir çift kaçış dizisiyle açılıp kapatılan bir terminal kipi
+
+% 1 1 0 0ddb5b68a4c923ed0f525b7f8295cab3
+
+@ 0 7 0 05598ed316945ded0b59c8249f258b5f
++         Bir `Feature`, bir `#enable` dizisi ve bir `#disable` dizisidir: köşeli yapıştırma, odak
++         bildirimi, fare izleme, alternatif ekran, kitty klavye protokolü. Standart
++         olanlar `terminalFeatures` paketindeki given'lardır ve `interactive` kapsamdaki
++         her birini bir `Every[Terminal.Feature]` olarak celbeder, her birini oturum için açıp
++         sonunda kapatır; iç içe biçimde, son açılan ilk kapatılır. Arka plan rengi ya da boyut
++         sorgusu gibi tek seferlik bir sorgunun
++         `#disable`'ı boştur.
+
+% 2 1 0 1662851680272ceb1401e3a06399365c
+
+% 3 1 0 13be9312c8bd094805a121dce373b8e1
+
+% 0 1 0 1dfc23811e46fff304eaf60957f87a63
+
+% 0 1 0 0bef6af9d3208dd60481bd78503e77dd
+
+% 1 1 0 1b6e6ef5de64f8f213ffed2806794a09
+
+@ 0 1 0 06468e20a8989d99003156463c355f62
++         Bir özellik, bir oturum içinde bir bloğun çevresine `#apply` ile de uygulanabilir.
+
+% 0 1 0 188087308212848c139ffefd2492f848
+
+@ 0 5 0 0544507f22b49e4618b8d148144f4e07
++     entry #enable   kipi açan kaçış dizisi
++     entry #disable   kipi kapatan kaçış dizisi; tek seferlik bir sorgu için boştur
++     entry #apply   bir bloğu kip açıkken çalıştırır ve blok nasıl biterse bitsin ardından kipi kapatır
++         Dizilerin `Stdio`'su üzerinden yazıldığı bir `Terminal`'in bağlamda bulunmasını gerektirir; bu yüzden
++         bir özellik yalnızca bir `interactive` oturumu içinde uygulanabilir.
+
+% 2 1 0 1c29d21e3e243642166f16e649ab935a
+
+% 3 1 0 1a7117e86a4ce5e71da1ea0bec7cdf28
+
+% 4 1 0 1f4e6fb60a80dfc51c2718fe889e7d6f
+
+% 5 1 0 1db464497bdaa9321ff6a8eb205ebb49
+
+% 0 1 0 1a01abec6ff4315917ce134873ae30c3
+
+% 0 1 0 166c0eb9a13a78090f3230ee01a4475d
+
+% 1 1 0 1bf8368c424abbd9175b488323233a98
+
+@ 0 1 0 0d94f30fd94a83711ebb183ac315559f
++   entry .Info   terminalden gelen bir rapor: boyutu, imleç, arka planı, odak ya da bir yapıştırma
+
+% 1 1 0 083c20bae5397cff078a1c4c44a46226
+
+@ 0 1 0 0fa6f2bb267798831773239be93defb2
++         Bir terminalin gönderdiği, tuş basımı olmayan ve `Keyboard.Standard` tarafından çözülen olaylar:
+
+% 0 1 0 1682596b9e5a64c91ea7da6dc8713ea7
+
+@ 0 9 0 150d1427efb3e0c60c391e76a697ca2a
++         column  Durum
++         column  Rapor
++         column  Gönderilme
++         row  `WindowSize(rows, columns)`  terminalin boyutu; `Terminal` onu iletmeden önce kaydeder  `Terminal.reportSize`'a yanıt olarak: oturum başında, yeniden boyutlandırmadan sonra ya da `terminalFeatures.terminalSizeFeature` için
++         row  `CursorPosition(row, column)`  imlecin konumu, birden başlayan ekran koordinatlarında  `Terminal.anchorQuery`'ye yanıt olarak ya da `?` önekli bir DECXCPR raporu olarak
++         row  `BgColor(red, green, blue)`  on altı bitlik bileşenlerle arka plan rengi; `Terminal` `#mode`'unu buna göre günceller  `terminalFeatures.backgroundColorFeature`'ın sorgusuna yanıt olarak
++         row  `LoseFocus`, `GainFocus`  bir odak değişikliği  `terminalFeatures.focusReportingFeature` ile
++         row  `Paste(text)`  karakter başına bir tuş basımı yerine köşeli bir yapıştırmanın tamamı  `terminalFeatures.bracketedPasteFeature` ile
++         row  `Redraw`  yeniden çizme isteği  terminal tarafından asla: bir uygulama, arka plan görevi gösterileni değiştirdikten sonra olay döngüsünü uyandırmak için onu olay akışına koyar
+
+% 1 1 0 1ee5272832958f0b15f90eb4e1d94475
+
+% 2 1 0 002fa8b633dd6fc7190701b80c862d93
+
+% 3 1 0 195338b73e3796210ed8fc86336f1a02
+
+% 4 1 0 1554ecc07fd3136915c463dc51c77a77
+
+% 5 1 0 06eab14e0fbc215e02fc5dcaf079a1ad
+
+% 0 1 0 1d4dcd99b8af1dd10ff1d2b1d138b99b
+
+% 0 1 0 030e8a728ce283b309e53cbfb3c7203f
+
+% 0 1 0 0ade5055e51a1f271358653557b2e6c7
+
+% 0 1 0 087fc6764020dba6197d3ec666a27263
+
+% 0 1 0 0979a79bfb7ac53313e997f0ac2285bb
+
+% 1 1 0 109583d4d07d756f1ee876f768dd2f59
+
+@ 0 19 0 0a094f4a9c458a0102b75a65c75551e6
++   entry .Event   bir terminal oturumunun verdiği her olay: bir tuş basımı, bir rapor ya da bir sinyal
++       `Keypress | Terminal.Info | Interrupt | WindowsSignal` birleşimi. `Keypress`
++       clavichord'undur; böylece bir tarayıcı sürücüsü bir tuş basımını bir terminal kütüphanesine
++       bağımlı olmadan adlandırabilir; mühürlü bir trait yerine birleşimdir, çünkü başka bir modüldeki bir tür
++       buradaki mühürlü bir trait'i genişletemez. Üzerindeki bir eşleme yine de kapsayıcılık açısından denetlenir.
++   entry #in   oturumun standart girdi akışı
++   entry #out   oturumun standart çıktı akışı
++   entry #err   oturumun standart hata akışı
++   entry #keyboard   girdiyi olaylara dönüştüren `Keyboard.Standard` çözücüsü
++       `Keyboard.Lookahead`'i canlı girdiye başvurur: hemen ardından daha fazla girdi gelen tek bir
++       kaçış karakteri bir dizi başlatır, ardından on milisaniye boyunca sessiz bir hat gelen ise
++       `Escape` tuşudur.
++   entry #mode   biliniyorsa, terminalin arka planının açık mı koyu mu olduğu
++       Oturum başladığında `TERMINAL_BG` ortam değişkeninden (`rrrr/gggg/bbbb` onaltılık
++       bileşenleri olarak) okunan ve terminal `terminalFeatures.backgroundColorFeature`'ın gönderdiği
++       sorguya yanıt verdiğinde güncellenen bir `Optional[Brightness]`. Ayrıca
++       atanabilir.
++   entry #rows   biliniyorsa, terminalin satır cinsinden yüksekliği
++       Her boyut raporu ve yeniden boyutlandırma sinyaliyle güncellenir ve oturum içinde atanabilir:
+
+% 0 1 0 1c3949662762b8be127db55e1d3166ca
+
+@ 0 2 0 1332a730a2e152611c71e01e85ed5517
++   entry #columns   biliniyorsa, terminalin sütun cinsinden genişliği
++       Her boyut raporu ve yeniden boyutlandırma sinyaliyle güncellenir ve oturum içinde atanabilir:
+
+% 0 1 0 0a902d400270fc8f03cc12f176ea7cde
+
+@ 0 23 0 09c840b797102f251169acfb4221e244
++   entry #knownColumns   terminalin genişliği ya da bilinmediği sürece 80
++       Temkinli geri dönüş bilinçlidir: gerçek terminalden daha dar bir terminal için çizmek
++       zararsızdır, oysa daha geniş bir terminal varsaymak mutlak adreslenmiş çıktıyı dağıtır.
++   entry #knownRows   terminalin yüksekliği ya da bilinmediği sürece 24
++   entry #cap   oturumun termcap'i: ANSI, gerçek renk ve terminalin canlı genişliği
++   entry #stdio   oturumun standart akışları, termcap olarak `#cap`'i taşır
++       Terminale yazmak için kullanılan `Stdio`; `Console`'un akışlarını ve genişliği terminalinkini
++       izleyen bir termcap'i içerir. `terminalStdio`, `Terminal`'in bulunduğu her yerde onu kapsamdaki
++       `Stdio` yapar.
++   entry #events   girdi pompasının ve sinyal işleyicisinin olayları koyduğu aktarıcı
++       Bir `Relay[Terminal.Event]`. Bir uygulama ona kendi olaylarını koyabilir — örneğin bir olay
++       döngüsünü uyandırmak için `Terminal.Info.Redraw` — ve `interactive` oturum bittiğinde
++       onu durdurur; bu da üzerindeki her yineleyiciyi sonlandırır.
++   entry #eventIterator   oturumun olayları üzerinde, geliş sırasına göre bir yineleyici
++       Her çağrı paylaşılan olay kuyruğunu yeniden boşaltır; bu yüzden iki yineleyici olayları,
++       her biri hepsini görmek yerine aralarında paylaşır. Yineleyici, oturumun girdisi
++       bittiğinde tükenir.
++   entry #pumpInput   standart girdiyi okuyup olaylara çözen daemon görevi
++       Oturumla birlikte başlatılır; `Console`'un girdisinden karakterleri okur, onları
++       `#keyboard` ile çözer, her boyut ya da arka plan rengi raporunu kaydeder ve her olayı
++       `#events`'e koyar. Nasıl biterse bitsin — oturumun standart girdiyi kapatması, girdinin sonu ya da bir
++       çözme hatası — olay akışını durdurur; böylece olaylar üzerindeki bir döngü sonsuza dek
++       beklemek yerine sonu görür. `interactive` söküm sırasında onu bekler.
+
+@ 0 1 0 0996e5a991f1c1951a52116e23ec4338
++ entry .Console   bir terminal oturumunun üzerinde çalıştığı konsol: standart akışları ve bir sinyal tuzağı
+
+% 1 1 0 0e8f4815f76c87cd1bc4f3e8164565d4
+
+@ 0 4 0 0a78aa30119ca0ab1b7568681a26f79c
++       `interactive` bir `Console`'a gereksinim duyar: oturumun okuduğu ve yazdığı standart akışlar ve
++       sinyallerden haberdar olmanın bir yolu. Exoskeleton'un `cli` bloğunun sağladığı `Cli`
++       bunlardan biridir; program doğrudan ya da akışlarını ve sinyallerini başlatıcının yönlendirdiği
++       bir ethereal daemon'unun istemcisi olarak çalışsın.
+
+@ 0 2 0 0ccaadd819b4a6dd0afdcd34560856aa
++       `Console(stdio)` herhangi bir `Stdio` üzerinde, `#trap`'i her işleyiciyi yok sayan bir konsol oluşturur;
++       sinyallere ihtiyaç duymayan bir oturum içindir.
+
+% 1 1 0 061178b17e7e1fa002e3d993a27c4867
+
+% 1 1 0 1ebc344845fda1ea1f1895cf1332adf5
+
+@ 0 6 0 04b4d460d2cc5f711eecc4c3fafe89ca
++   entry .apply   verilen standart akışlar üzerinde, hiçbir sinyal almayan bir konsol
++   entry #stdio   konsolun standart akışları
++   entry #trap   konsolun aldığı sinyaller için bir işleyici kaydeder
++       Bir `PartialFunction[Signal, SignalResponse]`. Bir `Terminal`, yeniden boyutlandırmaları izlemek için
++       `WINCH` ve `CONT` için bir işleyici kaydeder ve diğer her sinyali bir olaya dönüştürür.
++       `Console(stdio)` ile oluşturulan konsol işleyiciyi atar.
+
+@ 0 1 0 0f157c5f7872c2060db70a2857fe4739
++ entry .Keyboard   bir terminalin gönderdiği karakterlerden anlamına geldikleri tuş basımlarına bir çözücü
+
+% 1 1 0 1b0c8f47d5de743d06092de8644d4242
+
+@ 0 3 0 0f1e93b51f9be53203426e3cdbe553ae
++       Bir `Keyboard`, tembel bir `Chain[Char]` girdisini kendi `#Keypress` türünden bir `Chain`'e
++       dönüştürür. `Keyboard.Standard` bir `Terminal`'in kullandığı çözücüdür; `keyboards` paketi
++       onu iki önemsiz çözücüyle birlikte adıyla içe aktarılacak given'lar olarak barındırır.
+
+% 2 1 0 18b7d3dec8be11f50b52fd61ee074863
+
+% 3 1 0 0437536c1a6f7e01194d8d71f234f187
+
+% 0 1 0 1dc91c1c82b76a521835669693a19273
+
+% 0 1 0 012d9074d8d6d1411ee6485dc9779315
+
+% 1 1 0 1ed91ad83572d9030d327c43ce7706b2
+
+@ 0 2 0 0230ac03bac617d708c57e7d07deafb7
++       Companion nesnesindeki yardımcılar `Keyboard.Standard`'ın kurulduğu parçalardır ve
++       ilişkili kodlamaların çözücüleri için açıktır.
+
+% 0 1 0 176793f42160888c057b771c2ae61f78
+
+% 0 1 0 19ba5e7336e3f41802300af8614dd72b
+
+@ 0 13 0 1e0b3c110db068b51d8840ab5afaf94d
++   entry .modified   bir tuşu, eski bir değiştirici rakamının adlandırdığı değiştiricilerle sarar
++       `Keyboard.modified(digit, key)`, `\e[1;5A` gibi bir dizinin rakamını bir artı bir bit maskesi olarak
++       okur ve tuşu `applyModifiers`'ın yaptığı gibi sarar: `'5'` `Ctrl`'dür, bu yüzden
++       `\e[1;5A` `Ctrl(Up)`'tır.
++   entry .applyModifiers   bir tuşu, bir bit maskesinin adlandırdığı değiştiricilerle sarar: shift 1, alt 2, ctrl 4, meta 8
++       Değiştiriciler bu sırayla dışa doğru iç içe geçer; böylece 5 bit maskesi `Ctrl(Shift(key))` üretir.
++       Bit maskesi, kitty protokolünün değiştirici değerinin bir eksiğidir.
++   entry .csiu   kitty protokolü CSI-u dizisinin parametrelerini bir tuş basımına çözer
++       `\e[` ile son `u` arasındaki karakterleri alır; biçimleri
++       `codepoint[:shifted[:base]][;modifiers[:event]][;text]` şeklindedir. 13, 9, 27 ve 8
++       ya da 127 kod noktaları `Enter`, `Tab`, `Escape` ve `Backspace`'tir ve herhangi bir değiştirici taşıyabilir;
++       diğer her kod noktası bir karakterdir; kontrol değiştiricisiyle bir `Ctrl` tuş basımı yapılır,
++       shift değiştiricisiyle büyük harfe çevrilir.
+
+% 2 1 0 0607d080365045d31aed9609bafeba74
+
+% 3 1 0 1895057223eaa74602e07cf332911aca
+
+% 0 1 0 034c7970fc5bfaba16bbc206534b1414
+
+% 1 1 0 0b2081761869486b1375a9b4f1a896a6
+
+@ 0 3 0 037370087472460e15600cb151c99622
++   entry .ctrlChar   bir karakter için `Ctrl` tuş basımı ya da kontrol biçimi yoksa düz karakterin kendisi
++       Harflerin (her iki büyüklükte) ve `@`, `[`, `\`, `]`, `^` ve `_`'nin kontrol biçimleri vardır.
++   entry .navigation   bir imleç dizisinin son harfinin adlandırdığı düzenleme tuşu: `A` `Up`, `H` `Home`'dur
+
+% 1 1 0 02d41d1392980dbc04159da76bcb8fe2
+
+@ 0 2 0 115b5a4e9e1d5b220d622cedeb1273ac
++       column  Harf
++       column  Tuş
+
+% 0 1 0 052d72c9eb6079c11f45aa6d9bf7d101
+
+% 0 1 0 049c2d81143aaac812afb8179d15539d
+
+% 0 1 0 0f73ce9940dae9e3140f3640ac9c4060
+
+% 0 1 0 0f5bdfc032edb2580d586cb9686111eb
+
+% 0 1 0 04a24469606fc47b0d2b03a26cd633bd
+
+% 0 1 0 15181381a27bdbef15175cce0232ad82
+
+@ 1 1 0 16f04aab4469b5290b20fceeac7bbc5f
++       row  diğer her şey  `Escape`
+
+% 2 1 0 02ffc9699d56e167033fad8bca35d517
+
+@ 0 1 0 135351a5b475b1910a9ad64ed935ed33
++   entry .vt   bir VT dizisi `\e[n~`'nin rakamının adlandırdığı düzenleme tuşu: `2` `Insert`, `5` `PageUp`'tır
+
+% 1 1 0 17cc387dae1df775150813c331ad8bcf
+
+@ 0 2 0 1f5c8ef75d7c565e0c181cf5385caf70
++       column  Rakam
++       column  Tuş
+
+% 0 1 0 1bf7b813c81d980d0d2c302d09fb1ddc
+
+% 0 1 0 12d9d8bdd9c2ceee17d133c20b945db6
+
+% 0 1 0 1c4089c700b9a1d6109f6060f7bda07f
+
+% 0 1 0 0f226e59c961569410ec8231edabbd65
+
+% 0 1 0 121f32173d2c620b0afb9d8743070237
+
+% 0 1 0 157f1e84a8442c180a24b20d5be62f90
+
+@ 1 1 0 023419fde3d35de50a874d522aa76a31
++       row  diğer her şey  `Escape`
+
+% 2 1 0 09900549704e9a010ece5cba2f0ef73c
+
+@ 0 1 0 00361b5f5b1626a21d0d539a6f3ba5ef
++   entry .Lookahead   bir kaçış karakterinin bir dizi mi başlattığına yoksa `Escape` tuşu mu olduğuna karar verir
+
+% 1 1 0 10d7033490515aaf0b91ec3d7607f81b
+
+@ 0 3 0 0aafed3ce62ce5bd030131811dffc26d
++         Escape tuşu ile bir kaçış dizisinin başlangıcı aynı karakterdir; ardından yakın
++         zamanda daha fazla girdi gelip gelmediğine bakılarak ayırt edilirler. `#sequenceFollows`'a
++         bir kaçıştan sonraki girdinin geri kalanı verilir ve o da bunun bir diziye ait olup olmadığını yanıtlar.
+
+@ 0 9 0 0106194fffa8e2bc14a2725ad933d21c
++         Bir terminal bütün bir diziyi tek seferde yazar; bu yüzden canlı bir terminalde zaten arabelleğe alınmış
++         girdi hemen karar verir; yalnızca sessiz bir hat, kaçış tuş olarak bildirilmeden önce
++         paketlere bölünmüş bir dizinin (bir SSH bağlantısının bölebileceği gibi) geri kalanı için kısa bir süre
++         bekler. `.tty` bu politikadır; companion nesnesinde, dolayısıyla örtük kapsamda bulunan `.immediate` ise
++         zaten tamamlanmış girdi içindir.
++     entry .immediate   bir test ya da yeniden oynatma gibi tamamlanmış girdi için: bir şey gelirse bir dizi gelir
++         Başka bir tane verilmediğinde `Keyboard.Standard()`'ın kullandığı `Keyboard.Lookahead`. Girdinin
++         geri kalanının boş olup olmadığını sınar; bu, canlı bir terminalde bir sonraki tuş basımına kadar
++         bloklanırdı; orada `.tty` kullanılır.
+
+% 2 1 0 110746a89674e3cf00c954caec2a25ee
+
+% 3 1 0 15a25404323507ce084a53684d5faec1
+
+% 0 1 0 0c7c60507c046b7904a42667bb21e473
+
+% 1 1 0 08569ea59181e7651c3b1195b4d32ee7
+
+@ 0 6 0 124d241463d6041d02c8b33bb5ff7bfb
++     entry .tty   canlı bir terminal için: arabellekteki girdi hemen karar verir, sessiz bir hat bir süre sınırına kadar bekler
++         `Keyboard.Lookahead.tty(stdio, deadline)`, `Stdio`'ya girdinin hazır olup olmadığını sorar;
++         `deadline` milisaniyeye (varsayılan olarak on) kadar her milisaniyede yoklar.
++         `Terminal`'in kendi klavyesi onu kullanır.
++     entry #sequenceFollows   bir kaçış karakterinden sonraki girdinin bir kaçış dizisini sürdürüp sürdürmediği
++   entry .Standard   terminallerin gönderdikleri için çözücü: tuşlar, değiştiriciler, CSI-u, yapıştırmalar ve raporlar
+
+% 1 1 0 06c2e47a6a7454c90113ff77d7309d13
+
+@ 0 3 0 08e04b17d5ae18570877b93f0fce98b7
++         `Keyboard.Standard()`, `Escape` tuşunu bir dizinin başlangıcından ayırmak için bağlamdan bir
++         `Keyboard.Lookahead` ile (`Keyboard.Lookahead.immediate`, kapsamda başka biri yoksa)
++         `clavichord.Keypress | Terminal.Info`'ya çözer. Şunları okur:
+
+@ 0 4 0 11769739b1e3b30518fcd2ab12d5546b
++         - kontrol karakterleri: geri silme (`\b` ya da DEL), sekme, `Enter` olarak satır besleme ya da
++           satır başı ve diğer C0 kodları harflerinin `Ctrl`'ü olarak;
++         - ardından bir harf gelen `\eO` bir `FunctionKey` olarak;
++         - eski değiştirici rakamlarıyla birlikte imleç ve VT düzenleme dizileri (`\e[A`, `\e[3~`)
+
+% 0 1 0 0a6fdc827bfb0a9307b7fae06e301fce
+
+@ 0 8 0 1c0d3a7721b4ebe71d709a7219f76a6f
++         - kitty klavye protokolü dizileri, `\e[…u`, `Keyboard.csiu` aracılığıyla;
++         - köşeli bir yapıştırma, `\e[200~…\e[201~`, tek bir `Terminal.Info.Paste` olarak;
++         - imleç konumu raporları, `Terminal.Info.WindowSize` olarak (düz biçim; bir
++           `Terminal` `Terminal.anchorQuery`'yi yanıtlarken bunu yeniden sınıflandırır) ya da
++           `Terminal.Info.CursorPosition` olarak (`?` önekli biçim);
++         - odak raporları, `Terminal.Info.LoseFocus` ve `Terminal.Info.GainFocus` olarak;
++         - OSC 11 arka plan rengi sorgusunun yanıtı, `Terminal.Info.BgColor` olarak;
++         - diğer her CSI dizisi bir `EscapeSeq` olarak ve diğer her karakter bir `CharKey` olarak.
+
+@ 0 1 0 087f3001cdd27f8512e7a8089276d2eb
++         Bozuk bir rapor atılır ve çözme onun ardından sürer.
+
+% 2 1 0 0c70687d4acc7bb61e0b2625deee3796
+
+% 3 1 0 1ded1784043a624a07ac6754e4a41432
+
+% 0 1 0 18d71a0ed0d668360785cd3b9721819e
+
+% 0 1 0 1430913a6c87b4ab04c1a4e04329737a
+
+% 0 1 0 17eae69e948e45881f09a0559e28ffdd
+
+% 0 1 0 00793140f5ffde9213eace31bb6ba9b9
+
+% 1 1 0 15935775b9e2eff90c93c1da5093cbf7
+
+% 0 1 0 0e79edfce2aebceb154e2927a83fc41b
+
+@ 0 5 0 06bacf42b9b8f7b50039d91ca2e1f6bb
++     entry #process   tembel bir girdi karakteri akışını tuş basımlarına ve raporlara çözer
++         Her iki yönde de tembeldir: her olay, gereksindiği karakterler geldikçe çözülür; böylece
++         canlı bir terminalin girdisi yazıldıkça işlenebilir.
++   entry #Keypress   klavyenin çözdüğü olay türü
++   entry #process   tembel bir girdi karakteri akışını tembel bir olay akışına çözer
+
+@ 0 1 0 0e8abec7b038b7241615ca2df541155b
++ entry .keyboards   klavye çözücüleri, her biri adıyla içe aktarılacak bir given
+
+% 1 1 0 17976d276aa3442301a761958dcdf0cb
+
+@ 0 2 0 0071e1cd25993eaa012be82c510f0f3d
++       Bir `Keyboard` given'ı, girdi karakterlerinin nasıl çözüleceğini seçer. `import soundness.*`
++       bunların hiçbirini getirmez, çünkü `import pkg.*` given'ları içe aktarmaz; biri adıyla içe aktarılır.
+
+% 2 1 0 0c53e23c2528284c14a015ee97abb674
+
+% 3 1 0 100530f0e2957fc31fb72fc0861ce682
+
+% 0 1 0 114dc1f47291e7e5064f13f081def73d
+
+% 1 1 0 05f3be14ad8e9ecd10f5742003d940ba
+
+@ 0 2 0 1b108cd3dc1c32fc0fdfe0a1b68da507
++       Bir `Terminal` her zaman kendi `Keyboard.Standard`'ıyla çözer; bu given'lar girdiyi
++       kendisi işleyen kod içindir.
+
+% 1 1 0 0bbcdc83277672a203554c50289d8522
+
+@ 0 6 0 135f34b6eca76fcf0543219716a2b593
++   entry .rawKeyboard   her karakteri çözmeden, bir `Char` olarak geçirir
++   entry .numericKeyboard   her karakteri çözmeden, `Int` kodu olarak geçirir
++   entry .standardKeyboard   tam çözücü, `Keyboard.Standard`, bir given olarak
++       Kapsamda bir `Monitor` ve bir `Probate` gerektirir ve tamamlanmış girdiye uygun olan,
++       örtük kapsamdaki `Keyboard.Lookahead.immediate`'i kullanır; canlı bir terminal, `Terminal`'in kendi
++       klavyesinin sahip olduğu gibi `Keyboard.Lookahead.tty` gerektirir.
+
+@ 0 1 0 071160c77c955d25001a4c6d870db64a
++ entry .terminalFeatures   standart terminal kipleri, her biri adıyla içe aktarılacak bir given
+
+% 1 1 0 014db85f9f9f7b1012c6c69f9182551b
+
+@ 0 3 0 1ede905708c60b591c1e2d7aea1112fb
++       Her given, `interactive`'in oturum için açıp sonunda kapattığı bir `Terminal.Feature`'dır.
++       Bir oturum yalnızca given'ları kapsamda olan kiplere sahiptir ve `import
++       pkg.*` given'ları içe aktarmadığından her biri adıyla içe aktarılır:
+
+% 2 1 0 0907aa7040a16537125dcdfc93e296c7
+
+% 3 1 0 03829d7a73e91ff41bdb2d112fc7e298
+
+% 4 1 0 1f0df74bf7c106ff02a55efd6c742490
+
+% 0 1 0 17aa6d6e6b9836bd0f85df4722138035
+
+% 2 1 0 086a1f60a82d9c040c081831242253e2
+
+% 3 1 0 0d890ca2bc14a9b712798ef1ca9887a1
+
+% 0 1 0 166215a91eb5446018f23a5c8da1e7bd
+
+% 0 1 0 01a2363d77382f5e19a49a3da210e73f
+
+% 1 1 0 02ebb8e3f37587c31ae6ee912d98e7f8
+
+@ 0 1 0 1408318ab0a7e8ef15b3e8b5cfe5ff07
++       Etki en iyi, kipler birer birer eklenerek görülür:
+
+% 2 1 0 184f77d80f294aef198fc6590626ba75
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 0a7ced9514274eac1e33f8ef804a3bf7
++         label Özellik yok: yalnızca tuşlar ve boyut raporu
+
+% 1 1 0 0cecffa1ca2cab1e1e776735962ff545
+
+% 1 1 0 12b571dbd8abd8df02ddb11c616f449f
+
+% 2 1 0 05d0e701db1305d6195ecaef11b1110c
+
+% 1 1 0 0f2f95fafee7064c1028b0ca9c73de3f
+
+@ 0 1 0 055f53a7619877341d3fe6ce64500fd4
++         label Köşeli yapıştırma: bir yapıştırma tek bir olaydır
+
+% 1 1 0 04369d9f0eb0a9370625c724a96bac2f
+
+% 0 1 0 196d526d45b002dc0175b7415df8690c
+
+% 2 1 0 0e781546a4c75ad5094e6877106f9d14
+
+% 3 1 0 18747a2679e85c3d1d4339b74b5de10b
+
+% 0 1 0 09b8747e9ab0804604f21dde2cdbd12d
+
+% 1 1 0 066c8ca290fb553d1fd64a88e64d849a
+
+@ 0 1 0 081b40456d77c0dc1b106b2520264287
++         label Ve kitty protokolü: değiştirilmiş tuşlar ayırt edilebilir
+
+% 1 1 0 1e4610532fcb47970273b6cc86d48ede
+
+% 2 1 0 1629071840454b0b012cb59b918cece6
+
+% 2 1 0 1b057c3d58e446ac1b7ba15d4347cb6e
+
+% 3 1 0 19b28004eabc26ea0eebf9f84d368bbc
+
+% 0 1 0 1decbe48982e543605c09a65623ab4c9
+
+% 1 1 0 0824c39cc24ee2250220010b7efc3809
+
+@ 0 1 0 0a0646cd26afed360d723f0866faed20
++         label Ve alternatif ekran: geri kaydırma arabelleğine dokunulmaz
+
+% 1 1 0 0f02e44788c8c7891b9ecb2cc9238ef8
+
+% 2 1 0 066804919c941a5c18656cd0926a384f
+
+% 0 1 0 01c25d61576e3e0b05bb3e278ef61455
+
+% 2 1 0 150b9a8cb5d4a8021e33a893c51fd1dd
+
+% 3 1 0 042252a070cc157707f1c235ebbb7195
+
+% 1 1 0 06b8c37fdd9c19bf1155ddf62b4d2139
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+% 0 1 0 11982b576565c8031005ba1d875343de
+
+% 1 1 0 0aa730172cd70865085dbc59e87dcf54
+
+@ 0 23 0 0d90e2adf22724310b34f7bccc96d35c
++   entry .bracketedPasteFeature   köşeli yapıştırma: bir yapıştırma tek bir `Terminal.Info.Paste` olarak gelir
++       `\e[?2004h` açar, `\e[?2004l` kapatır. Bu olmadan yapıştırılan metin yazmadan
++       ayırt edilemez ve yapıştırılan bir yeni satır bir `Enter` olur.
++   entry .focusReportingFeature   odak bildirimi: `Terminal.Info.GainFocus` ve `LoseFocus` olayları
++       `\e[?1004h` açar, `\e[?1004l` kapatır.
++   entry .mouseTrackingFeature   SGR biçiminde fare izleme: düğme basımları kaçış dizileri olarak
++       `\e[?1000h\e[?1006h` açar, `\e[?1006l\e[?1000l` kapatır. Raporlar fare olaylarına
++       çözülmez: `Keypress.EscapeSeq`'ler olarak gelir.
++   entry .alternateScreenFeature   geri kaydırma arabelleğine dokunmayan alternatif ekran arabelleği
++       `\e[?1049h` açar, `\e[?1049l` kapatır: tam ekran bir arayüz ayrı bir ekrana çizer ve
++       terminalin önceki içeriği oturum bittiğinde geri gelir.
++   entry .kittyKeyboardFeature   kitty klavye protokolü: CSI-u olarak belirsizliksiz tuşlar ve değiştiriciler
++       `\e[>1u` protokolün belirsizlik giderme bayrağını iter, `\e[<u` ise onu çıkarır. Onunla
++       `Shift`+`Enter`, `Ctrl`+`I` ile `Tab` ya da `Escape` ile `Alt` bileşimleri ayrı ayrı
++       bildirilir ve `Keyboard.csiu` tarafından çözülür. Protokolü gerçeklemeyen bir terminal
++       her iki diziyi de yok sayar.
++   entry .backgroundColorFeature   arka plan rengi için tek seferlik bir sorgu, `Terminal.Info.BgColor` olarak yanıtlanır
++       Oturum başladığında `\e]11;?\e\` gönderir, sonunda hiçbir şey göndermez. Yanıt
++       `Terminal#mode`'u günceller; böylece bir program açık ya da koyu renkler seçebilir.
++   entry .terminalSizeFeature   boyut için tek seferlik bir sorgu, `Terminal.Info.WindowSize` olarak yanıtlanır
++       Oturum başladığında `Terminal.reportSize` gönderir, sonunda hiçbir şey göndermez.
++       `interactive` onu gerçek bir terminalde zaten bir kez gönderir; bu yüzden bu, esas olarak
++       yönlendirilmiş akışlar üzerindeki bir oturum için önemlidir.
+
+@ 0 1 0 1fd0b663cde207c5051b8cce42340188
++ entry .Board   bir bileşenin üzerine çizdiği yüzey: taşınacak bir imleç, konacak metin ve bir boyut
+
+% 1 1 0 0582ae0fd35ff7380c3e3e4661545b89
+
+@ 0 5 0 197287e6542dfb5918d3896664a5ca50
++       Her çizici bir `Board` üzerinden çizer; konumlandırmayı yalnızca `#move` ile yapar, asla
++       kaçış kodları yazdırarak yapmaz; böylece aynı bileşen kodu imlecin bulunduğu yerde satır içi
++       (`InlineBoard`), tüm terminal boyunca (`TerminalBoard`) ya da daha büyük bir yerleşimin kırpılmış bir
++       bölgesine çizer. Koordinatlar yüzeye yereldir, sıfırdan başlayan `Ordinal`'lardır; sütun
++       satırdan önce gelir.
+
+% 2 1 0 1867c204d5d7d08a011d26cb1e89f52f
+
+% 3 1 0 17c82bd92ffe3d47171cb4712aec4bed
+
+% 0 1 0 18218bad2333e1351e44660cae822966
+
+% 1 1 0 1cc3c59f74370ac40e555eca740cc2ef
+
+% 1 1 0 1a522806f89ce98d1f8f5a8976df4550
+
+% 0 1 0 1ed53f4994ecb4d01a275670378cc368
+
+% 0 1 0 0b27c8f9843c5d9b075b1642760da878
+
+% 1 1 0 0b6e9de382337661191c19ae6d56179e
+
+@ 0 3 0 1e0e5bdcd1eaf43017fc9ffdb71406e6
++       Bir pano durum taşıyan, dışlayıcı bir yetenektir: çizim onu değiştirir; bu yüzden her çizim
++       işlemi yalnızca dışlayıcı bir referans (`Board^`) üzerinden çağrılabilen bir `update`
++       metodudur.
+
+@ 0 3 0 12d7401210b80e3d15a48e8287804e5d
++       Bağlamda bir `Terminal` bulunduğunda, companion nesnesindeki `.inlineBoard` onun üzerinde bir
++       `InlineBoard` sağlar; bir panel daha yakın bir kapsamda kendi panosunu sağlar ve bu
++       öncelik kazanır; bir panel içinde istenen bir `LineEditor` bu sayede onun içinde çizer.
+
+% 0 1 0 1fa5cfe46a4dfdb409b087fc8bca3c96
+
+% 0 1 0 0ecbfac8155d43b517dc51498fb914ee
+
+% 1 1 0 1f58a98c4d79926e0f1cf0138cc889ab
+
+@ 0 14 0 13ce4f86b1fe980d058114dcdd627456
++   entry .inlineBoard   bağlamda bir `Terminal` bulunduğunda, imlecinin bulunduğu yerde bir `InlineBoard`
++       Örtük kapsamdadır; böylece bir `interactive` bloğunda istenen bir bileşen, hiçbir şey içe aktarılmadan
++       istemde yerinde çizer.
++   entry #width   yüzeyin hücre cinsinden genişliği
++   entry #height   yüzeyin hücre cinsinden yüksekliği
++   entry #move   imleci önce sütun, sonra satır olarak bir hücreye taşır
++   entry #put   imlecin bulunduğu yere metin ya da biçemli `Teletype` metni yazar ve imleci ilerletir
++   entry #clear   tüm yüzeyi siler
++   entry #clearLine   geçerli satırı imleçten itibaren siler
++   entry #cursor   donanım imlecini gösterir ya da gizler
++   entry #showCaret   bir çerçeve çizildikten sonra görünür imleci bir hücrede bırakır
++       Arabellekli bir yüzey bir çerçeveyi yazarken imleci taşıyabilir; bu yüzden bir düzeltme imi gösteren
++       bir bileşen onu `#flush`'tan sonra yerleştirir.
++   entry #flush   bir çerçeveyi işler; arabellekli olmayan bir yüzeyde hiçbir şey yapmaz
+
+@ 0 1 0 16ed0a10f57cc9bf0a98ec63587b627f
++ entry .InlineBoard   terminalin imleci konumunda, istemde kalması için göreli hareketle çizilen bir `Board`
+
+% 1 1 0 02159f8d6722e786057c115d0c6029ec
+
+@ 0 6 0 003614f39f5870340ee49c584b7ee936
++       Bir `InlineBoard` bir bileşeni yerinde, başladığında imlecin bulunduğu yerde çizer: 0. satır
++       o satırdır, 0. sütun onun sol kenarıdır ve her `#move` göreli dikey harekete ve mutlak bir
++       sütuna dönüşür; böylece bileşen ekranın tepesinde değil kendi üzerine yeniden çizer ve
++       üstündeki geri kaydırma arabelleğine dokunulmaz. Kendi imlecini izler; bir yeni satırı
++       ya da `#width`'te bir kaydırmayı bir sonraki satıra geçiş sayar. Bir `Teletype`'ın `put`'u
++       onun düz metnini yazar.
+
+@ 0 2 0 139391b6245c91dd090329a344f99c8e
++       Bağlamda bir `Terminal` bulunduğunda `Board.inlineBoard` onun üzerinde bir tane sağlar; dolayısıyla bu,
++       bir `interactive` bloğunda `LineEditor` ve `SelectMenu`'nün kullandığı panodur.
+
+% 1 1 0 0b55dcaa6d404c8f0e888e95698e406e
+
+@ 0 3 0 11a238e9fd5284f014cc0c0c9b7f35a6
++   entry .apply   bir terminal üzerinde, onun bilinen genişlik ve yüksekliğinde satır içi bir pano
++   entry #width   metnin kaydırıldığı genişlik
++   entry #height   panonun oluşturulduğu yükseklik
+
+@ 0 1 0 1ea0d64cfff98f5301f8d508b849155d
++ entry .TerminalBoard   mutlak konumlandırma ve canlı boyutla tüm terminal üzerinde bir `Board`
+
+% 1 1 0 1832dcbf09ea10be0928782517a6ed6a
+
+@ 0 4 0 1fd711507009d68913e0e6760b5ec40b
++       Her `#move` mutlak bir imleç konumudur; bu yüzden pano, alternatif ekrandaki tam ekran bir arayüzün
++       istediği gibi tüm ekrandır. Kendine ait bir imleç tutmaz; metin yazıldıkça
++       imleci terminalin ilerletmesine izin verir ve boyutunu sorulduğunda okur; böylece
++       yeniden boyutlandırmayı izler.
+
+% 2 1 0 1d053290f1d6064d1940bc831afbaf38
+
+% 3 1 0 01c49fc1791dc4e1004b951a045e9b58
+
+% 4 1 0 163f9260d6c60cbd1ab953664a91e4b8
+
+% 0 1 0 0652cc050e61baed0c2f7e6e1431f80f
+
+% 2 1 0 05465710a51529e30a24bde743994057
+
+% 0 1 0 0837ef0d6355ba37132cf4f0cb7e6125
+
+% 1 1 0 14fbde570416c9f70cef36866eea9377
+
+% 1 1 0 0983d2351bf49d1706cdabbb70c52d57
+
+% 0 1 0 1250e54b7e07460611ee8b05ada48733
+
+% 1 1 0 1ba16f6d97d73e5f196737ea4542f83e
+
+@ 0 2 0 182d448ee9fdb01011ba00a6ab020ef7
++       Pano terminalini yalnızca boyutunu okumak için yakalar; bu yüzden yakalama kümesi
++       `{terminal.rd, caps.any}`'dir: yapıcıya verilen boyut thunk'ları yalnızca okuyabilir.
+
+% 1 1 0 1b940104a0ee32ec0e94f8f10b095a19
+
+@ 0 5 0 043e0e69884a226a1e9513727b5c6138
++   entry .apply   bir terminal üzerinde canlı boyutlu bir pano ya da kapsamdaki `Stdio` üzerinde sabit boyutlu bir pano
++       `TerminalBoard(terminal)`, boyutu her sorulduğunda `Terminal#knownColumns` ve `Terminal#knownRows`'u
++       okur ve terminalin `Stdio`'su üzerinden yazar.
++       `TerminalBoard(width, height)` sabit bir boyuta sahiptir ve bağlamdaki `Stdio` üzerinden
++       yazar.
+
+@ 0 1 0 0724d0c32def007418c8695093dafba5
++ entry .Interaction   bir bileşenin nasıl çizildiği ve yanıtlandığı: her durumu çizer ve neyin onu gönderdiğine karar verir
+
+% 1 1 0 09accfbd037519d61d64f6d386e62adf
+
+@ 0 6 0 0f8d42be70515a2211a3b1950d94e2d5
++       Bir `Interaction[answer, question]` bir bileşeni — `LineEditor` ya da `SelectMenu` gibi bir `question`'ı —
++       bir olay akışı üzerinde sürer: her durumu `#render` ile çizer,
++       sonraki durumu oluşturmak için her olayı bileşene iletir ve bir olay gönderdiğinde
++       (`#submits`, varsayılan olarak `Enter`) ya da vazgeçtiğinde (`Escape`, `Ctrl`+`C`, `Ctrl`+`D` ya da
++       olayların sonu) durur. Yanıt, son durumun `#result`'ıdır ya da bileşenden
++       vazgeçildiyse `Unset`'tir.
+
+@ 0 3 0 158873453b87673a055504d0d2f52497
++       Companion nesnesindeki `.selectMenu` ve `.lineEditor` kapsamdaki `Board` üzerinden çizer; bu yüzden
++       iki bileşenden birindeki `ask` hiçbir şeyin içe aktarılmasını gerektirmez. Kişinin kendi etkileşimi
++       farklı çizebilir ya da hiç çizmeyebilir; bir bileşenin mantığı terminal olmadan bu sayede sınanır:
+
+% 2 1 0 0da29299c3974aee15952f7b61ce3920
+
+% 3 1 0 126ddbe3bf35a4b11026e4b0f9efd3df
+
+% 0 1 0 01be35fb0ea4c8180c34d3c75423a06f
+
+% 0 1 0 1ae53966b870af3c186e913c6e1d0601
+
+% 0 1 0 0eae9e837c4b71ad01f5b1527869a5ff
+
+% 0 1 0 08b7918f11201fe917ee2715957c66a1
+
+% 0 1 0 1fb321f3747b28a60ff7c8cab0d4223a
+
+% 1 1 0 0a20bb47a7baa1b617c98e9d9b3e464b
+
+@ 0 2 0 0217429ebe9c011b0e819a2f7d2c6b85
++       `#react`, bir etkileşimin bir olaya yanıt olarak durumu bileşen onu görmeden önce değiştirmesini sağlar;
++       bir tamamlayıcının `Tab` üzerine yaptığı gibi.
+
+% 1 1 0 0d1e4cc4b89a3bc814abe124ff9c9f3e
+
+% 2 1 0 1a94b6f590dbf8960569a00b6001abd2
+
+% 1 1 0 180e3a43a36feca102ca7a2ff6b4d012
+
+@ 0 17 0 0bbcdff2196ed77d103c551ca9345b7f
++   entry .selectMenu   kapsamdaki `Board` üzerine bir `SelectMenu` çizer: satır başına bir seçenek, geçerli olanda `>`
++       Menü gösterilirken imleci gizler, her değişiklikte menünün tamamını yeniden çizer —
++       panodan geniş bir seçeneği kaydırıldığı satırlar kadar sayarak — ve menü yanıtlandığında onu temizleyip
++       imleci geri getirir. Seçenekler için bir `Showable` gerektirir.
++   entry .lineEditor   kapsamdaki `Board` üzerine düzeltme imiyle birlikte bir `LineEditor` çizer, geniş metni kaydırır
++       Düzenleyicinin metnini her çerçevede yeniden çizer ve düzeltme imini, gömülü yeni satırları,
++       kaydırmayı ve geniş karakterleri sayarak `LineEditor.cursorPosition`'ın söylediği yere yerleştirir;
++       düzenleyicinin `LineEditor.Mode`'unun karar verdiği gibi gönderir ve yanıtlandığında metnin altında
++       yeni bir satıra geçer.
++   entry #before   ilk durum çizilmeden önce bir kez çağrılır; varsayılan olarak hiçbir şey yapmaz
++   entry #render   bir durumu, varsa ondan önce çizilen durum verilerek çizer
++   entry #after   bileşen yanıtlandığında ya da ondan vazgeçildiğinde bir kez çağrılır; varsayılan olarak hiçbir şey yapmaz
++   entry #result   son bir durumun verdiği yanıt
++   entry #submits   bir olayın bileşeni mevcut durumunda gönderip göndermediği; varsayılan olarak `Enter`
++   entry #react   bileşen görmeden önce bir olaya yanıt olarak durumu değiştirir; varsayılan olarak hiçbir şey yapmaz
++       Ne gönderen ne de vazgeçen her olay için çağrılır. `Tab` üzerine bir sözcüğü tamamlayan
++       bir etkileşim onu geçersiz kılar:
+
+% 2 1 0 151bfda1a71d32b102d9b1b9edeeca5f
+
+% 3 1 0 152fdbabf72c475f16b516da9b665d90
+
+% 0 1 0 01b427046b5026bf01e90f5055197d74
+
+% 0 1 0 055f56b446b51c5516e2d4e67fd9db3b
+
+% 0 1 0 0f1f59121454a4490feb8f26aafd83a3
+
+% 0 1 0 106e020933e2fc9e11e96ed6e2d05d93
+
+% 0 1 0 13bc67b33db2c35d0b6bc44c6d4b096a
+
+% 0 1 0 026c9eb78e66effe0b712b01a03d6416
+
+% 0 1 0 05c271110039865617d20bd62709fbd2
+
+% 1 1 0 1f2255570d66def50021a8e0f2b82b83
+
+@ 0 6 0 0945d9ab80a6a00f055bb70a0a05576c
++   entry #recur   olay döngüsü: çizer, bir olay okur ve gönderir, vazgeçer ya da sürdürür
++       Genellikle doğrudan çağrılmaz: `#apply` onu `#before`'dan sonra çağırır.
++   entry #apply   bileşeni bir ilk durumdan başlayarak bir olay yineleyicisi üzerinde bir yanıta ya da `Unset`'e kadar çalıştırır
++       `interaction(events, state)(step)`; burada `step` bir durum ve bir olaydan sonraki durumu
++       oluşturur — `apply`'ı tam da bu adım olan bir `Question` için `_(_)`. `#before`'u çağırır, döngüyü
++       çalıştırır, ardından `#after`'ı çağırır.
+
+@ 0 1 0 1f5e9ffdf829ba71196bf3cba100785c
++ entry .Interactivity   bileşenlerin okuyacağı bir olay kaynağı, örneğin bir `Terminal`
+
+% 1 1 0 1ea5b2bc434e82fe000b21fc9fec2f2b
+
+@ 0 5 0 0d9bed7685d9ea3506665aa38b7bab96
++       `LineEditor#ask` ve `SelectMenu#ask` olaylarını bağlamdaki
++       `Interactivity[Terminal.Event]`'ten alır; bu, bir `interactive` bloğunda
++       `Terminal`'in kendisidir. Devam fonksiyonlarına okudukları yineleyici üzerinde bir `Interactivity`
++       verirler; böylece devam fonksiyonunda istenen bir bileşen, önceden okunmuş olayları kaçırmak yerine
++       ilkinin durduğu yerden sürer.
+
+% 1 1 0 119682e38a2e91201401d9c350cf1154
+
+@ 0 2 0 00d7b1abb3fbacbd029b1d87a27bab4e
++   entry .apply   zaten okunmakta olan bir yineleyiciyi veren bir `Interactivity`
++   entry #eventIterator   okunacak olayların yineleyicisi
+
+@ 0 1 0 08e10609f9ef8dbb1664b146db2d63a4
++ entry .Question   bir durum makinesi olarak bir bileşen: bir olay girer, sonraki durum çıkar
+
+% 1 1 0 1120c35809eb32af14df6807c4511d5f
+
+@ 0 3 0 050d0f40c25ea90d0388a66dc882b7e8
++       `LineEditor` ve `SelectMenu` birer `Question`'dır. Bir sorunun `#apply`'ı bir
++       `Terminal.Event` alır ve sonraki durumu verir; bir `Interaction` durumları çizer ve
++       hangisinin yanıt olduğuna karar verir.
+
+% 1 1 0 1e0e4f863f5ce74417249308511dcd64
+
+% 2 1 0 17c2a764c101a56d0cacf4dedda1ee68
+
+% 1 1 0 10cd3e864d2963c01629ef382e9626c5
+
+@ 0 1 0 1f4710808e9695f11c83addbad5ffdef
++   entry .Error   kullanıcı bir bileşeni yanıtlamak yerine ondan vazgeçtiğinde bildirilir
+
+% 1 1 0 17823a08b638480008873c0df93f6e07
+
+@ 0 4 0 07ec2885cf2d7e72029faac8b59dc849
++         Hata `↯/s.95.1`: _the user dismissed an interaction_. Kullanıcı göndermeden önce `Escape`,
++         `Ctrl`+`C` ya da `Ctrl`+`D`'ye bastığında ya da girdi bittiğinde `LineEditor#ask` ve
++         `SelectMenu#ask` tarafından bildirilir.
++   entry #apply   bir olaydan sonraki durum
+
+@ 0 1 0 0cb4a8858e2e8cd910c0fad765eaeae0
++ entry .LineEditor   imleçli, düzenlenebilir bir ya da birkaç satırlık metin: metni sorulan bir bileşen
+
+% 1 1 0 0d6399a46509e3190b2c6dd86afc1595
+
+@ 0 6 0 17d4d44a411a84521e08fcf9a5d8b3d4
++       Bir `LineEditor` bir metin alanının durumudur: `#value`'su ve imlecin onun içindeki
++       `#position`'ı. Her tuş basımı, olağan düzenleme tuşlarıyla yeni bir düzenleyici oluşturur:
++       karakterler imlecin bulunduğu yere eklenir; `Backspace` ve `Delete` imlecin iki yanından birini siler;
++       `Left`, `Right`, `Home` ve `End` onu taşır; `Left` ya da `Right` ile `Ctrl` sözcük sözcük
++       taşır; `Ctrl`+`W` imleçten önceki sözcüğü, `Ctrl`+`U` ise imleçten önceki her şeyi
++       siler.
+
+% 2 1 0 084dae7347c0f523066d09c6dd14a563
+
+% 3 1 0 06113737b9e3d6270d4f41e235a4b1f9
+
+% 4 1 0 0260a3f452ded9cc00f98f86df31fe86
+
+% 5 1 0 05fa9160169ce7f500bf722c64334b3a
+
+% 0 1 0 12c31b1adb2569eb17427d5ae8fe9a27
+
+% 0 1 0 010fb786143f22a21822068e05bca3ed
+
+% 1 1 0 0c5803354ece202e0d3396c350685312
+
+@ 0 3 0 0c84fd206c3496650380b2fe3aa7b18b
++       `#ask` düzenleyiciyi terminalde çalıştırır, onu imlecin bulunduğu yerde satır içi (ya da kapsamdaki
++       `Board`'da) çizer ve gönderilen metni devam fonksiyonuna iletir; ondan vazgeçmek
++       `Question.Error` bildirir.
+
+@ 0 4 0 1e7cccd48c1f9f790c39e717123980e6
++       `LineEditor.Mode.Multiline` kipinde ok tuşları ile `Home` ve `End` satırlar arasında ve
++       satırlar içinde hareket eder ve metin üzerindeki bir yüklem `Enter`'ın gönderip göndermeyeceğine ya da bir
++       yeni satır ekleyip eklemeyeceğine karar verir; terminalin bildirebilmesi için `terminalFeatures.kittyKeyboardFeature`
++       gerektiren `Shift`+`Enter` her zaman gönderir.
+
+% 2 1 0 00b324318bd8641f0c987ed26a4c14ee
+
+% 3 1 0 13596aaf83a523680ed6ff5b37383b74
+
+% 0 1 0 0d3979cd3b3fd79503dafe6cfbbd1990
+
+% 1 1 0 1ba6bb8b0900aaa105bb2d4b7b4d8075
+
+% 1 1 0 1c546554db94d10915e30cd985fba155
+
+% 2 1 0 17b64895f535d7d31b5b29fcec423444
+
+% 1 1 0 10a2f3c06b4f9bef0f4a15711247245e
+
+@ 0 1 0 127a1bb31252a56a197c4e7f9a8570f1
++   entry .Mode   `Enter`'ın düzenleyiciyi gönderip göndermediği ya da yeni bir satır ekleyip eklemediği
+
+% 1 1 0 119925f1dafc9664180d164a65f70084
+
+@ 0 10 0 1785a5e150db799e1037d732c86a6596
++         `SingleLine` (varsayılan): `Enter` gönderir. `Multiline(submit)`: `Enter`, şimdiye kadarki metin için
++         `submit` sağlanıyorsa gönderir, aksi hâlde yeni bir satır ekler; `Shift`+`Enter`
++         her zaman gönderir; `Up` ve `Down` satırlar arasında hareket eder, `Home` ve `End` ise
++         geçerli satırın uçlarına gider.
++   entry .cursorPosition   belirli bir genişlikte yerleştirilmiş metindeki bir karakter konumunun satırı ve sütunu
++       `LineEditor.cursorPosition(text, position, columns)`, metni bir hücre ızgarasının yaptığı gibi
++       yerleştirir: grafem kümesine göre; `中` gibi geniş bir karakter iki hücre, birleşen bir işaret ise
++       hiç hücre kaplamaz; genişliği aşacak bir küme kaydırılır ve her yeni satırda
++       bir sonraki satıra geçilir. Yeni satır içermeyen düz metin için `position/columns`
++       ve `position%columns`'tur.
+
+% 2 1 0 0b64c66dd6814e8111ffb6a0033eb342
+
+% 3 1 0 13a20c6d37771fae1b68a34ded60afb6
+
+% 0 1 0 0c5d83779c04c3890ab59e009856dd01
+
+% 0 1 0 0fc7e931cd458cef156b75de0395e53a
+
+% 1 1 0 0a776937b66396da02c1dfeb738a93c9
+
+@ 0 14 0 07c331ad99619d9a1e1aea3229610080
++   entry #value   düzenlenen metin
++   entry #position0   yapıcıya verilen imleç konumu ya da metnin sonu için `Unset`
++   entry #mode   `Enter`'ın gönderip göndermediği ya da yeni bir satır ekleyip eklemediği, bir `LineEditor.Mode` olarak
++   entry #position   imlecin metin içindeki konumu
++   entry #submitsOn   `LineEditor.Mode`'una göre bir olayın bu düzenleyiciyi gönderip göndermediği
++   entry #apply   bir tuş basımından sonraki düzenleyici
++       Düzenleyicinin işlemediği ya da imleci aralığın dışına taşıyacak bir tuş basımı onu
++       olduğu gibi bırakır.
++   entry #ask   düzenleyiciyi terminalde çalıştırır ve gönderilen metni bir devam fonksiyonuna iletir
++       Bir `Interactivity[Terminal.Event]` (bir `interactive` bloğunda `Terminal`), bir
++       `Interaction[Text, LineEditor]` (companion nesnesinin `Interaction.lineEditor`'ü; kapsamdaki
++       `Board` üzerine çizer) ve düzenleyiciden vazgeçilirse bildirilen hata için bir `Tactic[Question.Error]`
++       gerektirir. Devam fonksiyonunun sonucu `ask`'ın sonucudur; onun içinde başka bir bileşen aynı
++       olayları okur.
+
+@ 0 1 0 0577df0118dec185177767207f1338ad
++ entry .SelectMenu   ok tuşlarıyla gezilen seçenekler arasından bir seçim: seçimi sorulan bir bileşen
+
+% 1 1 0 096dcf4dba8ad5760a67e32bc443b377
+
+@ 0 3 0 09e1aee0ba2aceb209fc7b257804a385
++       Bir `SelectMenu` bir menünün durumudur: `#options`'ı ve `#current` olanı. `Up` ve
++       `Down` birer birer hareket eder ve uçlarda durur; `Home` ve `End` ilkine ve
++       sonuncusuna gider.
+
+% 2 1 0 1b3a520b214aec641879689f3ffe502a
+
+% 3 1 0 08e27f5b2cea7e9206f22d088a2c2481
+
+% 4 1 0 0a824ae9c497324d190c657385a560da
+
+% 5 1 0 0356e0f79c360642006950cc6b595a5e
+
+% 0 1 0 1cf6703c08df86830e3cc0450de2a097
+
+% 0 1 0 059c96c042d06bb416a0a03680a5eeb9
+
+% 1 1 0 1d9c463aa871532908407b8d3c928989
+
+@ 0 3 0 03fdf38e1a5c321a0d08dc0bf7a2ba95
++       `#ask` menüyü imlecin bulunduğu yerde satır içi (ya da kapsamdaki `Board`'da), satır başına bir seçenek
++       ve geçerli olanın önünde `>` olacak biçimde çizer ve `Enter` ile seçilen seçeneği devam
++       fonksiyonuna iletir; ondan vazgeçmek `Question.Error` bildirir.
+
+% 1 1 0 056900c4ccb6df440a79d48e4f70b2fa
+
+% 2 1 0 052bfdfafcf934e9009229f15204288c
+
+% 1 1 0 1e14671f23bdc210108670a3d0f75191
+
+@ 0 8 0 1dbbe05ad228c93f0046c9e57d3c2c18
++   entry #options   seçenekler, gösterildikleri sırayla
++   entry #current   menünün üzerinde bulunduğu seçenek
++   entry #apply   bir tuş basımından sonraki menü
++   entry #ask   menüyü terminalde çalıştırır ve seçilen seçeneği bir devam fonksiyonuna iletir
++       Bir `Interactivity[Terminal.Event]` (bir `interactive` bloğunda `Terminal`), bir
++       `Interaction[item, SelectMenu[item]]` (companion nesnesinin, seçeneklerin `Showable` olmasını
++       gerektiren `Interaction.selectMenu`'sü) ve menüden vazgeçilirse bildirilen hata için bir `Tactic[Question.Error]`
++       gerektirir.
+
+@ 0 1 0 01d1dda4495a666f10dcd5aed8eebf87
++ entry .Signal   bir programa teslim edildiği hâliyle, göndericisinin eklediği terminal boyutu ya da süre sınırıyla bir sinyal
+
+% 1 1 0 06ac24334d59fef21c0e7ba1e9e805c8
+
+@ 0 5 0 0bbbb4b2c6a73bfc11370d832b662000
++       Bir POSIX sinyali kendine ait hiçbir şey taşımaz, ama onu ileten bir başlatıcı taşıyabilir: bir
++       ethereal istemcisi `WINCH` ve `CONT`'u, bir soketin öbür ucundaki daemon'un ölçemediği
++       terminal boyutuyla gönderir; bir Windows kapatma, oturum kapatma ya da sistem kapatma olayını ise
++       sistemin süreci her hâlükârda sonlandırmadan önce tanıdığı süreyle gönderir. Sürecin kendisinde
++       bildirilen bir sinyal hiçbir şey taşımaz.
+
+@ 0 1 0 15361c8345cfe7a21f5905ce2974da69
++       `Console#trap` işleyicileri `Signal`'lar alır:
+
+% 2 1 0 09a48295363ab02a15e761e8532f16eb
+
+% 3 1 0 1bec0156b47eaeb811cba29d27e6fcc8
+
+% 0 1 0 12f594ab8ad330df0de41f485e959753
+
+% 0 1 0 034f380523efd52812255bf23af255f7
+
+% 0 1 0 0794bb28e3bfb1d302c6274434b31e5e
+
+% 0 1 0 1e15d4b74e7ec4a70a266f5518e8eab3
+
+% 1 1 0 028842c54b157298038042b75c8393d3
+
+@ 0 1 0 182a64a91ef194281c03ec2dde5fe29d
++       Bir sinyal kısa adıyla gösterilir: `WINCH`, `CTRL_LOGOFF`.
+
+% 1 1 0 1a359dd4a3ce0c4f1cd3164aba499f98
+
+% 1 1 0 0bb33998f4b8c8d31adb874fa6d50f04
+
+% 0 1 0 006c10eff367ede31dfbc661ab814e13
+
+@ 0 6 0 0988537e27b0fad90b6a644471f5e42f
++   entry .showable   bir sinyali `WINCH` ya da `CTRL_CLOSE` gibi kısa adıyla gösterir
++   entry #interrupt   sinyal: bir `Interrupt` (bir POSIX sinyali) ya da bir `WindowsSignal`
++   entry #columns   gönderici eklediyse terminalin genişliği
++   entry #rows   gönderici eklediyse terminalin yüksekliği
++   entry #deadline   gönderici eklediyse sistemin süreci sonlandırmasından önceki süre
++   entry #size   gönderici ikisini de eklediyse `(columns, rows)` olarak terminalin boyutu
+
+@ 0 4 0 185ed17237b17e9b02a993bdfe784151
++ entry .SignalResponse   bir sinyal işleyicisinin nasıl yanıt verdiği: `Accept`, `Reject` ya da `Defer`
++     `Accept`, işleyicinin sinyalle ilgilendiğini söyler; `Reject` ilgilenmediğini, dolayısıyla
++     sinyalin varsayılan eyleminin uygulanacağını (hiçbir işleyiciye yönlendirmeyen bir başlatıcı `Reject` yanıtını verir);
++     `Defer` ise sinyalle daha sonra ilgilenileceğini söyler.
+
+@ 0 1 0 0f9b23b4b64bdc8b10f0e9acce3132ff
++ entry .Interrupt   bir POSIX sinyali, `HUP`'tan `SYS`'e, adı ve numarasıyla
+
+% 1 1 0 08e57d8d952bcbc81883306d7842e46e
+
+@ 0 1 0 05b86421bce8a5f20f688166d4904a5f
++       Bir enum olarak otuz POSIX sinyali: `Hup`, `Int`, `Quit`, `Ill`, `Trap`, `Abrt`, `Bus`,
+
+% 0 1 0 06e156c275a1ee080c6b69579dd786cc
+
+% 0 1 0 1e22c263fc4ab5b01adef889d803fbdc
+
+@ 0 2 0 1dccb38d3cb2442811cf8c519ab6627a
++       ve `Sys`. Aynı zamanda bir `Terminal.Event`'tir: bir `Terminal`, konsolunun aldığı her sinyali
++       olay akışına koyar. `UnixSignal` onun başka bir adıdır.
+
+% 2 1 0 1804ff33f44202d208d726f1663cb5e6
+
+% 3 1 0 15f8c5b8d74fb64b04aa8be03552d9a8
+
+% 0 1 0 002c8860b98773e1109d4b739a37849d
+
+% 0 1 0 13baac11c7a5de701bfe7745cf50bbc8
+
+% 0 1 0 1fefab2981e900401573ede8d9f637c0
+
+% 1 1 0 1e7e7390b384e89108bad3971434ecf3
+
+% 2 1 0 02b63df9647a452c1fc5c25d1a3e0b9c
+
+% 1 1 0 03563d8bb0f8107800c8b841155ee565
+
+@ 0 10 0 08c203520ccfd1c60afca2174bf7125d
++   entry .decoder   bir sinyali, harf büyüklüğünden bağımsız olarak kısa adından çözer: `WINCH` ya da `winch`
++       `SIG` öneki olmayan ad. Bir sinyale ait olmayan bir ad, bir taktik aracılığıyla hata bildirmek yerine
++       `IllegalArgumentException` fırlatır.
++   entry .encodable   bir sinyali kısa adı `WINCH` olarak kodlar
++   entry .showable   bir sinyali kısa adı `WINCH` olarak gösterir
++   entry #shortName   öneki olmadan, büyük harflerle ad: `WINCH`
++   entry #name   tam ad: `SIGWINCH`
++   entry #id   Linux numaralandırmasında sinyalin numarası: `HUP` 1, `TERM` 15, `CHLD` 17
++       Enum'un sırasıyla 1'den başlayarak, 16 atlanarak numaralanır. Numaralar Linux'unkilerdir; macOS ve
++       BSD'ler `URG`'den itibaren sinyalleri farklı numaralandırır.
+
+@ 0 4 0 07b99606a919ba11046d8dd6c7bdeb98
++ entry .UnixSignal   POSIX sinyalleri olan `Interrupt`'ın başka bir adı
++     Hem tür takma adı hem de companion nesnesidir; böylece `UnixSignal.Winch` ve `case _: UnixSignal`
++     `Interrupt` ile olduğu gibi çalışır. Enum'un adı `Interrupt`'tır, çünkü `Signal`
++     yüküyle birlikte teslim edilen sinyaldir.
+
+@ 0 1 0 115d3fa70edcdc4b0ce662a82afba73e
++ entry .WindowsSignal   bir Windows konsol denetim olayı: `Ctrl`+`C`, `Ctrl`+`Break`, kapatma, oturum kapatma, sistem kapatma
+
+% 1 1 0 02d68d199cd9a00a1c0fddd03ab29202
+
+@ 0 4 0 170400dc570458951bf0b06c8b30a22f
++       Bir Windows konsolunun POSIX sinyalleri yerine teslim ettiği beş olay: `CtrlC`,
++       `CtrlBreak`, `Close`, `Logoff` ve `Shutdown`. Bir başlatıcı onları iletir; bir `Close`,
++       `Logoff` ya da `Shutdown` `Signal`'ı, sistemin süreci sonlandırmasından önceki süre sınırını taşır.
++       Aynı zamanda bir `Terminal.Event`'tir.
+
+% 2 1 0 075c2f26394227af143d464efd0f6bd3
+
+% 3 1 0 01435168c86222611760bf218596eba0
+
+% 0 1 0 1148c66a9d42d9cc0f470b2365acdbb7
+
+% 1 1 0 1d85deb4c2288eae090b62bf08016e7b
+
+% 2 1 0 1ef48cf20355f91318a45c2056895769
+
+% 1 1 0 15e0ccc792956eb50d6ce129340f5c23
+
+@ 0 6 0 05d0a6a3134f2c4314776d78583c2f01
++   entry .decoder   bir olayı `CTRL_C` ya da `CTRL_LOGOFF` gibi kısa adından çözer
++       Harf büyüklüğünden bağımsızdır. Bir olaya ait olmayan bir ad, bir taktik aracılığıyla hata bildirmek
++       yerine `IllegalArgumentException` fırlatır.
++   entry .encodable   bir olayı `CTRL_BREAK` gibi kısa adı olarak kodlar
++   entry .showable   bir olayı `CTRL_BREAK` gibi kısa adıyla gösterir
++   entry #shortName   bir başlatıcının kullandığı ad: `CTRL_C`, `CTRL_BREAK`, `CTRL_CLOSE`, `CTRL_LOGOFF`, `CTRL_SHUTDOWN`
+
+@ 0 1 0 1be0788a1a2439961bec2f4d21c38c26
++ entry .CtrlChar   bir C0 denetim karakterini, `Ctrl`'ün onu oluşturduğu harf ya da sembol olarak eşler
+
+% 1 1 0 0e03e46aa23011f108056d06c30718a3
+
+@ 0 4 0 12bbacd16e9f813217aef56ef8af875e
++       Bir çıkarıcı: `case CtrlChar(letter)`, kodunun 64 fazlası `@`, bir büyük harf
++       ya da `[`, `\`, `]`, `^` ve `_`'den biri olan bir karakteri eşler ve o karakteri
++       tekil birleşim türüyle bağlar. `Keyboard.Standard` onu `\u0003`'ü
++       `Keypress.Ctrl('C')` olarak çözmek için kullanır.
+
+% 2 1 0 0a4cc21e842310c408396a9654f2f1cc
+
+% 3 1 0 0808407a509a3bea12f8e47e55a3ad59
+
+% 0 1 0 0c7b2bac9ecfdb5a1ff036c3369ba934
+
+% 0 1 0 16748a97ee3d96941a90e706c8f7d688
+
+% 0 1 0 12b2a32cd0515b4e109999417f4b9924
+
+% 1 1 0 0796b821681ee9500c21c7ef02f39a52
+
+@ 0 1 0 1643f46ea1c7eed41331a27fbe1bf53b
++   entry .unapply   denetim karakterinin harfi ya da sembolü ya da başka herhangi bir karakter için `None`

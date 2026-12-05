@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 9 0 0bc6de79c6defbd700aa7414f4a8d871
++ - API ya da protokolün kendisi olan adlar: `Newton` ve `Henry` gibi birimler; harlequin, sibylline,
++   synesthesia ve bitumen'deki `Role`; `Bar` ve grafik çubukları; parasite'in `Worker` türü;
++   X.509'un `Organization` alanı; bir reaktörün boss iş parçacığı;
++ - dışarıdan alınmış ve yakalanmış veriler: IANA kaydı, CommonMark belirtimi, üçüncü taraf
++   OpenAPI belgeleri ve şemaları, W3C örnekleri, Unicode verileri, *War and Peace*;
++ - baytları sabit olan, bir standardın yayımladığı test vektörleri (değişken adları sabit değildir);
++ - yazılmış olanın kaydı olan, yayımlanmış geçiş notları;
++ - hiçbir kişinin ya da şirketin ima edilmediği genel, tarafsız veriler: şekiller, renkler, meyveler, "Hello
++   world", bir pangram ve konu coğrafya ya da zaman olduğunda gerçek şehirler.

@@ -1,0 +1,600 @@
+jiku 2 language
+
+% 0 1 0 022378a86b5b29cf01b32295fd1639c6
+
+@ 0 10 0 08e4de721dec94481ac491fb14561c9d
++     - `gitBackends.commandlineGit`, `git` komutunu, onu bulan
++       `gitCommands.searchpathGitCommand` aracılığıyla, kapsamdaki `WorkingDirectory` ve `Environment` içinde çalıştırır
++       ve her çağrıyı bir `Commandline.Event` olarak günlüğe kaydeder. git'in kendi
++       davranışının tümüyle istendiği durumda seçilen budur: kancalar, filtreler, kimlik bilgisi yardımcıları, alt modüller.
++     - `gitBackends.soundnessGit`, `Native`'dir: deponun dosyalarını git'in kendi biçimlerinde
++       kendisi okuyup yazan arka uç; bu yüzden bir depo her zaman `git`'in kendisinin
++       anladığı bir depodur ve bir tarafın bir çakışmada durdurduğu işlemi diğeri sürdürebilir.
++       Hiçbir `git` ikili dosyası gerektirmez; bu yüzden JVM'in ya da Scala Native'in çalıştığı her yerde çalışır.
++       Nesneler (gevşek ve paketlenmiş), ref'ler, indeks, yapılandırma, notlar, bağlı çalışma ağaçları,
++       birleştirme, rebase ve stash'in hepsi kendisine aittir.
+
+@ 0 8 0 11a9314004bca58806235e62f60b7a26
++     Yerel arka uç, aynı dosya sistemindeki bir depoya yoluyla ulaşır. Uzak bir depo ise
++     bir **taşıma** gerektirir ve `gitTransports` paketi, git'in bir sunucuya ulaştığı yolların her biri için
++     bir given içerir: `smartHttp` (kapsamdaki `Http.Backend` hangisiyse onun üzerinden git'in akıllı
++     protokolü), `sshCommand` (başlatılan bir `ssh`) ve `soundnessSsh` (hiçbir
++     `ssh` ikili dosyası gerektirmeyen yerel SSH istemcisi). `gitBackends.soundnessGit`, bunlardan yanında içe aktarılanları alır ve
++     her biri üzerinden aktarım protokolünün 2. sürümünü konuşur; bir `Native(List(SmartHttp(), SshCommand()))`
++     ise bunları kendisi adlandırır. Komut satırı arka ucu bunların hiçbirine ihtiyaç duymaz: `git` kendi
++     taşımalarını getirir.
+
+@ 0 10 0 1b0bad11ac971e7e01458ab6063519c8
++   entry .Ref   tam nitelikli bir referans yolu, `refs/heads/main`, bir `Path on Git.Refs` olarak
++       `Git.Ref`, `Path on Git.Refs` takma adıdır: `refs/heads/main`,
++       `refs/tags/v1` ya da `refs/notes/commits` gibi bir referans, `Git.Refs` düzlemi üzerinde bir yol
++       olarak modellenir; bu yüzden `Git.Refs`'ten `/` ile ya da her biri segmentlerini
++       `git check-ref-format`'ın yapacağı gibi denetleyen `Git.Refs.heads`, `Git.Refs.tags`,
++       `Git.Refs.notes` ve `Git.Refs.remotes` ile kurulur veya `Git.Refs.parse` ile metinden ayrıştırılır. Bir `Git.Branch`
++       ve bir `Git.Tag` kendi ref'lerini bilir (`branch.ref`, `tag.ref`). Bir `Git.Ref`, bir `Git.Revision`
++       beklenen yerde ona dönüşür; çünkü doğrulanmış bir ref yolu zaten bir
++       revizyondur.
++   entry .Error   bir Git işlemi tamamlanamadığında, numaralı bir nedenle bildirilir
+
+@ 0 36 0 07d37e328ab869bb13c1aadc1b1f652e
++         column  İleti
++         column  Not
++         row  `CannotExecuteGit`  1  _`git` komutu çalıştırılamadı_
++         row  `NoRepository(path)`  2  _`path` bir Git deposu değil_  açılırken bildirilir
++         row  `NoWorktree`  3  _deponun çalışma ağacı yok_  bu yüzden bir `Git.Worktree` olarak açılamaz
++         row  `Moved(ref, expected, actual)`  4  _`ref` okunduğunda `expected` idi, ama şimdi `actual`_  bir karşılaştır-ve-değiştir başarısız oldu; karma değerlerinden biri `Unset` olabilir ve _hiçbir şey_ olarak gösterilir; `ref`, git'in yaptığı gibi çağıranın kullandığı adla (`HEAD`) anılır
++         row  `NoSuchRef(ref)`  5  _`ref` başvurusu mevcut değil_
++         row  `NoSuchObject(hash)`  6  _`hash` nesnesi mevcut değil_
++         row  `RefExists(ref)`  7  _`ref` başvurusu zaten mevcut_
++         row  `Unmerged(branch, tip)`  8  _`tip` noktasındaki `branch` dalı tümüyle birleştirilmemiş_  `deleteBranch`, `force` olmadan reddetti
++         row  `Conflict(paths)`  9  _`paths` içinde çakışmalar var_
++         row  `NothingToCommit`  10  _commit edilecek bir şey yok_  ağaç değişmemiş ve `allowEmpty` verilmemiş
++         row  `Detached`  11  _HEAD ayrık durumda_  bir dalın gerektiği yerde (`pull`)
++         row  `Dirty(paths)`  12  _yerel değişikliklerin `paths` içinde üzerine yazılacak_
++         row  `NotFastForward`  13  _güncelleme bir ileri sarma değil_
++         row  `OutsideWorktree(path)`  14  _`path` çalışma ağacının dışında_
++         row  `Untracked(path)`  15  _`path` izlenmiyor_
++         row  `NoOperationInProgress`  16  _sürmekte olan bir merge, rebase, cherry-pick ya da revert yok_
++         row  `OperationInProgress(operation)`  17  _zaten sürmekte olan bir işlem var_
++         row  `NoSuchRemote(name)`  18  _`name` uzak deposu mevcut değil_
++         row  `RemoteExists(name)`  19  _`name` uzak deposu zaten mevcut_
++         row  `Unauthorized(remote)`  20  _`remote` ile kimlik doğrulama başarısız oldu_
++         row  `Unreachable(remote)`  21  _`remote` uzak deposuna ulaşılamadı_
++         row  `RemoteRejected(ref, reason)`  22  _uzak depo `ref`'i reddetti: `reason`_
++         row  `LeaseFailed(ref, expected, actual)`  23  _uzak deponun `ref`'inin `expected` olması bekleniyordu ama `actual`_  bir `Push.Force.Lease` beklentisi yanlıştı
++         row  `NoteNotFound`  24  _verilen nesneye bağlı bir not yok_
++         row  `NoSuchConfig(key)`  25  _`key` yapılandırma anahtarı ayarlanmamış_  bir commit yapılırken commit edenin `user.name` ya da `user.email` değeri
++         row  `InvalidConfig(key, value)`  26  _`value`, `key` için geçerli bir değer değil_
++         row  `BadSignature(detail)`  27  _imza doğrulanamadı: `detail`_
++         row  `SigningFailed(detail)`  28  _nesne imzalanamadı: `detail`_
++         row  `Unsupported(operation)`  29  _`operation` bu arka uç tarafından desteklenmiyor_
++         row  `Unexpected`  30  _git beklenmedik bir başarısızlık bildirdi_  neden tablosunun bilmediği bir başarısızlık; git'in iletisi hatanın `detail` alanında tutulur
++         row  `NoteExists(target)`  31  _`target`'a zaten bir not bağlı_
++         row  `NoSuchWorktree(path)`  32  _`path` bağlı bir çalışma ağacı değil_
++         row  `NoSuchStash`  33  _stash girdisi mevcut değil_
++         row  `Locked(ref)`  34  _`ref` için kilit dosyasını başka bir süreç tutuyor_
+
+@ 0 1 0 1e7f281355fae4260ecbb943361cb4c6
++         row  `Busy(path)`  35  _`path` konumundaki depo bu programın başka bir yerinde zaten dışlayıcı olarak açık_  bu JVM'de, `Git.OpenFlag.Await` olmadan ikinci bir `Exclusive` açılış
+
+@ 0 12 0 1dfdf6839445fef302e84cd084376479
++           `annotationAt(hash)`'in geri okuduğu şey: etiketlenen nesne, türü, etiketin adı, onu kimin
++           ne zaman etiketlediği (tagger satırı olmadan yazılmış bir etikette yoktur), ileti ve
++           etiket imzalanmışsa ASCII zırhlı imza bloğu.
++       entry #target   etiketlenen nesnenin karması
++       entry #kind   etiketlenen nesnenin türü, genellikle `Commit`
++       entry #name   etiketin adı
++       entry #tagger   kaydedilmişse etiketi kimin ne zaman yaptığı
++       entry #message   git'in sondaki yeni satırı olmadan etiketin iletisi
++       entry #signature   etiket imzalıysa zırhlı imza bloğu
++     entry #text   etiketin adı
++     entry #ref   etiketin tam referansı, `refs/tags/<name>`
++   entry .Branch   adıyla bir dal; türce bir etiketten ya da bir karmadan ayrı
+
+@ 0 8 0 1dc9df9f4ed7bacf0e50b1c49033c0e2
++         Bir `Git.Signer`, bir commit'in ya da etiketin yükü üzerinde ASCII zırhlı bir imza üretir;
++         tanıtıcı bunu bir commit'in `gpgsig` başlığı ya da bir etiketin sondaki bloğu olarak
++         ekler. Birini `commit(…, signer = …)`, `amend(…, signer = …)` ya da `annotatedTag(…,
++         signer = …)` olarak geçirin. `SshKeygen.Signer(key)`, `ssh-keygen -Y sign` aracılığıyla,
++         `Gpg.Signer()` ise `gpg` aracılığıyla imzalar; nesne `git commit` tarafından değil burada
++         birleştirildiği için imzalama süreçten hiç çıkmaz.
++     entry #sign   bir yük üzerindeki zırhlı imza; üretilemezse `Git.Error(SigningFailed)` bildirir
++   entry .Verifier   bir commit'in ya da etiketin taşıdığı imzayı denetler
+
+@ 0 90 0 18a345fae644908e1a348e6385279c9a
++           `Unconditional`, ref ne tutuyorsa onun üzerine yazar; `Absent`, ref'in mevcut olmamasını
++           gerektirir (bir dal ya da etiket böyle oluşturulur); `Exactly(hash)` ise o karma değerini tutmasını
++           gerektirir. `.apply`, bir `Optional[Git.Hash]`'i — bir `Stale` okumanın değerini — `Absent`'e
++           ya da `Exactly`'ye yükseltir; her karşılaştır-ve-değiştir böyle yazılır. Çökecek olan bir
++           `Optional[Optional[Git.Hash]]` yerine bir enum'dur.
++       entry .apply   `Unset` için `Absent`, aksi hâlde `Exactly(hash)`
++       entry #expected   gereken karma değeri ya da `Unset`
++     entry .Target   bir ref'in içeriği: `Direct(hash)` ya da `Symbolic(ref)`
++     entry .StatusLine   yolları, bir tanıtıcının düzlemine göre türlendirilmeden önce metin olarak tutan tek bir durum satırı
++       entry #index   değiştiyse indeksin HEAD'e göre durumu
++       entry #worktree   değiştiyse çalışma dosyasının indekse göre durumu
++       entry #path   çalışma ağacına göreli yol
++       entry #origin   yeniden adlandırılmış ya da kopyalanmış bir yolun geldiği yer
++     entry .NoteEdit   bir notlar ağacında tek bir düzenleme: `Add`, `Append`, `Remove` ya da `Copy`
++         `#editNotes`'un uyguladığı şey: `Add(target, body, force)`, `Append(target, body)`,
++         `Remove(target, ignoreMissing)` ya da `Copy(source, target, force)`.
++     entry .WorktreeEntry   bir arka ucun listelediği biçimde bağlı tek bir çalışma ağacı; `Git.Worktree.Entry` ise tanıtıcının biçimidir
++       entry #path   çalışma ağacının kökü
++       entry #head   varsa, çıkış yapılmış commit
++       entry #branch   bağlıysa, çıkış yapılmış dal
++       entry #bare   girdinin çıplak deponun kendisi olup olmadığı
++       entry #locked   çalışma ağacı kilitliyse kilidin nedeni
++       entry #prunable   budanabiliyorsa, çalışma ağacının neden budanabileceği
++     entry #locate   bir yolu içeren deponun nerede olduğu ya da hiç yoksa `Unset`
++     entry #init   bir yolda, bir başlangıç dalıyla, çıplak ya da değil, bir depo oluşturur
++     entry #clone   bir kaynağı (bir yol ya da bir URL) bir yola klonlar ve bir etkinlik aracılığıyla raporlar
++     entry #head   bir git dizininde HEAD'in nerede olduğu
++     entry #readRef   bir ref'in doğrudan ya da sembolik içeriği ya da mevcut değilse `Unset`
++     entry #listRefs   bir önek altındaki her ref, karma değeriyle birlikte
++     entry #peel   bir etiket nesnesinin nihayetinde adlandırdığı commit
++     entry #updateRef   bir `Expectation`'a bağlı olarak bir ref'i bir reflog iletisiyle taşır ya da siler
++         Ref taşıyan her işlemin dayandığı karşılaştır-ve-değiştir: ref beklenen değeri tutmadığında
++         `Moved`, kilidini başka bir süreç tuttuğunda `Locked` bildirir.
++     entry #updateSymbolicRef   `HEAD` gibi sembolik bir ref'i başka bir ref'e yönlendirir
++     entry #resolve   bir revizyon ifadesinin adlandırdığı karma değeri ya da `Unset`
++     entry #revList   bir revizyondan ulaşılabilen commit'ler, en yenisi önce; isteğe bağlı olarak sınırlanmış, kısıtlanmış ya da yola göre süzülmüş
++     entry #reflog   bir ref'in ya da `HEAD`'in reflog'u
++     entry #mergeBase   varsa, iki commit'in en iyi ortak atası
++     entry #isAncestor   bir commit'e başka birinden ulaşılıp ulaşılamadığı
++     entry #readObject   bir nesnenin türü ve ham içeriği ya da `Unset`
++     entry #readObjects   birkaç nesnenin karma değerleri, türleri ve içerikleri bir arada
++     entry #writeObject   ham içeriği bir türden nesne olarak saklar ve karma değerini döndürür
++     entry #diffTree   iki ağaç arasındaki dosya farkları
++     entry #status   indeksin ve çalışma dosyalarının durumu, durum satırları olarak
++     entry #add   yolları ya da `all` ile her şeyi hazırlama alanına ekler
++     entry #remove   yolları indeksten ve `cached` değilse çalışma ağacından kaldırır
++     entry #move   bir yolu indekste ve çalışma ağacında yeniden adlandırır
++     entry #restore   yolları bir kaynaktan indekste ya da çalışma ağacında geri yükler
++     entry #clean   izlenmeyen dosyaları siler ve kaldırılan yolları döndürür
++     entry #writeTree   indeksi bir ağaç nesnesi olarak yazar ve karma değerini döndürür
++     entry #readTree   indeksi (ve `Hard` için çalışma dosyalarını) bir `ResetMode`'un dediği gibi HEAD ile uyumlu hâle getirir
++     entry #diffWorktree   çalışma dosyaları ya da indeks, HEAD'e ya da bir revizyona karşı
++     entry #tracked   indeksin izlediği her yol
++     entry #conflicts   çakışmadaki her yol
++     entry #checkout   bir revizyonu çıkış yapar ve HEAD'i ayırır
++     entry #switch   bir dala geçer; istenirse önce onu oluşturur
++     entry #merge   bir revizyonu bir ileri sarma politikası altında HEAD'e birleştirir
++     entry #cherryPick   commit'leri HEAD üzerine uygular
++     entry #revert   commit'lerin tersini HEAD üzerine uygular
++     entry #rebase   HEAD'i seçeneklerle bir revizyonun üzerine yeniden temellendirir
++     entry #sequence   sürmekte olan işlemi sürdürür, atlar, iptal eder ya da bırakır
++     entry #operation   varsa, sürmekte olan işlem
++     entry #stash   commit edilmemiş durumu bir stash girdisi olarak saklar ve commit'ini ya da hiçbir şey yoksa `Unset` döndürür
++     entry #stashes   stash'in girdileri, en yenisi önce
++     entry #applyStash   bir stash girdisini uygular; istenirse indeksi de geri yükler ve istenirse girdiyi atar
++     entry #dropStash   bir stash girdisini siler
++     entry #readNote   varsa, bir notlar ref'inde bir hedefe ait not
++     entry #listNotes   bir notlar ref'indeki her not, not blob'u ve hedef çiftleri olarak
++     entry #editNotes   bir taban commit'ten ve bir düzenlemeden, hiçbir ref üzerinde olmayan yeni bir notlar commit'i yapar
++         Ardından tanıtıcı, notlar ref'ini karşılaştır-ve-değiştir ile ona taşır; iki yazarın
++         birbirinin notlarını ezmesini önleyen budur.
++     entry #configRead   bir yapılandırma kaynağının her anahtarı ve değeri
++     entry #configWrite   bir anahtarı ayarlar ya da ona bir değer ekler
++     entry #configUnset   bir anahtarın değerini ya da tüm değerlerini kaldırır
++     entry #remoteRefs   bir uzak deponun duyurduğu her ref, karma değeriyle birlikte
++     entry #fetch   bir uzak depodan refspec'leri getirir ve güncellenen ref'leri döndürür
++     entry #push   refspec'leri bir zorlama politikası altında bir uzak depoya gönderir ve her ref'in sonucunu döndürür
++     entry #worktrees   bağlı her çalışma ağacı
++     entry #addWorktree   bir yolda, bir revizyonda çıkış yapılmış bağlı bir çalışma ağacı ekler
++     entry #removeWorktree   bağlı bir çalışma ağacını kaldırır
++     entry #lockWorktree   bağlı bir çalışma ağacını bir nedenle kilitler
++     entry #unlockWorktree   bağlı bir çalışma ağacının kilidini açar
++     entry #moveWorktree   bağlı bir çalışma ağacını başka bir yola taşır
++     entry #pruneWorktrees   dizinleri artık olmayan çalışma ağaçlarının kayıtlarını kaldırır ve yollarını döndürür
++   entry .OpenFlag   bir açılışın alabileceği bayraklar: `Await`
++       `Await`, bu JVM'deki çakışan dışlayıcı bir tanıtıcının kapanmasını bekler; hemen
++       `Busy` ile başarısız olmaz. `path.open[Git.Repo](Exclusive & Write, Git.OpenFlag.Await)` olarak verilir.
++       Dışlayıcılık yalnızca bu JVM'deki tanıtıcılar arasında, galilei'nin dizin tanıtıcılarıyla aynı
++       kayıt üzerinden hakemlikle belirlenir; başka bir süreç asla beklenmez.
++   entry .Repo   bir yolun depo olarak açıldığı biçim: nesne veritabanı ve ref'leri; bir `Handle` ödünç verir
+
+@ 0 6 0 0b3c5ed619f51f30064eb31a6d8ab4a2
++           Bir ref'i hareket ettiren her yazma, koşullu olduğu `Stale` okumayı alır ve
++           ref artık onu tutmuyorsa `Git.Error(Moved(ref, expected, actual))` bildirir: bu,
++           aynı depoya yazan başka bir sürece karşı tek savunma olan bir karşılaştır-ve-değiştir
++           işlemidir. Bir dal ya da etiket oluşturmak ise bunun yerine onun yokluğuna koşulludur; bu yüzden
++           `.makeBranch` ve `.makeTag` hiçbir okuma almaz ve ad mevcutsa `Moved(ref, Unset, actual)`
++           bildirir.
+
+@ 0 68 0 05924d591e9577f21ea671dee2eb7d87
++       entry .revList   bir revizyondan ulaşılabilen karmalar, en yenisi önce, isteğe bağlı olarak `until`'de durarak, `Stale` bir liste olarak
++       entry .reflog   bir ref'in nereyi gösterdiğinin yerel geçmişi, en yenisi önce, `Stale[List[ReflogEntry]]` olarak
++           `ref` verilmedikçe `HEAD`'inki: yanlışlıkla yapılmış bir reset'i kurtarılabilir kılan kayıt.
++       entry .mergeBase   iki commit'in en iyi ortak atası ya da ortak ataları yoksa `Unset`
++       entry .isAncestor   bir commit'in bir başkasından ulaşılabilir olup olmadığı
++       entry .exists   bir karmaya sahip bir nesnenin veritabanında olup olmadığı
++       entry .show   karmasıyla herhangi bir nesne, bir `Git.Object` olarak; yoksa `NoSuchObject` bildirir
++       entry .commitAt   bir karmaya sahip commit, bir `Commit` olarak; başka her nesne için `NoSuchObject` bildirir
++           `commit` değil `commitAt` olarak adlandırılmıştır; çünkü `commit` çalışma ağacının yazma fiilidir ve
++           yetkiyle kapılanmış bir tanıtıcı aşırı yükleme yapamaz.
++       entry .treeAt   bir karmaya sahip ağacın girdileri; başka her nesne için `NoSuchObject` bildirir
++       entry .blobAt   bir karmaya sahip blob'un içeriği, `Data` olarak; başka her nesne için `NoSuchObject` bildirir
++       entry .annotationAt   bir karmaya sahip açıklamalı etiket nesnesi; başka her nesne için `NoSuchObject` bildirir
++       entry .verifyCommit   bir commit'in imzasını kapsamdaki `Git.Verifier` ile denetler
++           İmzasız bir commit için `Unknown("the commit is not signed")`; aksi hâlde `Good(signer)` ya da
++           `Bad(detail)`. `SshKeygen.Verifier(allowedSigners)` ya da `Gpg.Verifier()` gibi bir
++           `Git.Verifier` given'ı gerektirir.
++       entry .verifyTag   bir etiketin imzasını kapsamdaki `Git.Verifier` ile denetler, `Stale[Git.Verification]` olarak
++           Bir etiket adı bir ref olduğu için `Stale`'dir. Hafif bir etiket ya da imzasız bir
++           açıklama için `Unknown`.
++       entry .config   deponun kendi yapılandırmasını bir blok için salt okunur olarak ödünç verir
++           `repo.config { config ?=> config.get[Text](key).value }`. Global ve sistem
++           yapılandırması ise kendi dosyaları üzerinde açılır: `gitconfig: Path on Linux`
++           kullanıcının kendi dosyası olmak üzere, `gitconfig.open[Git.Config](Read) { config ?=> … }`.
++       entry .effectiveConfig   git'in bu depo için başvuracağı her kapsamı salt okunur olarak ödünç verir
++           Sistem, global, yerel ve çalışma ağacı yapılandırması bir arada, son ayar kazanarak,
++           git'in okuduğu gibi. Yazılamaz.
++       entry .note   bir not ref'inde bir commit'e iliştirilmiş not, `Stale[Optional[Text]]` olarak
++           `ref` verilmedikçe `Git.Refs.defaultNotes` (`refs/notes/commits`) içinde; not olmayan
++           yerde `Unset`.
++       entry .notes   bir not ref'indeki her not, açıklanan commit'ten not blob'una `Stale` bir eşlem olarak
++       entry .remotes   deponun yapılandırmasından okunan her uzak depo, `Stale[List[Remote]]` olarak
++       entry .remote   adıyla tek bir uzak depo, `Stale[Optional[Remote]]` olarak
++       entry .remoteRefs   bir uzak deponun duyurduğu her ref ve karması, `Stale` bir eşlem olarak
++           Bir `Internet` gerektirir. Okumalar, bir `Git.Push.Force.Lease`'in taşıdığı şeydir.
++       entry .upstream   yapılandırılmışsa bir dalın izlediği uzak depo ve dal, `Stale` bir çift olarak
++       entry .worktrees   her bağlı çalışma ağacı, `Stale[List[Git.Worktree.Entry]]` olarak
++           Her girdi, çalışma ağacı yazmalarının (`.removeWorktree`, `.lockWorktree`,
++           `.unlockWorktree`, `.moveWorktree`) aldığı okumadır.
++       entry .operation   varsa devam eden merge, rebase, cherry-pick, revert ya da bisect, `Stale` olarak
++       entry .updateRef   bir ref'i, onun `Stale` bir okumasına koşullu olarak hareket ettirir ya da siler
++           `updateRef(ref, to, from, message)`: `ref` hâlâ `from.value`'yu tutuyorsa onu `to`'ya ayarlar
++           (ya da `Unset` için siler), aksi hâlde `Moved` bildirir; `message` reflog
++           satırıdır. `Grant.Write` gerektirir.
++       entry .forceRef   bir ref'i koşulsuz olarak hareket ettirir ya da siler, tuttuğu her şeyin üzerine yazar
++       entry .updateSymbolicRef   `HEAD` gibi sembolik bir ref'i bir `Git.Ref`'e yönlendirir
++       entry .writeObject   ham içeriği bir türün nesnesi olarak saklar ve karmasını döndürür
++       entry .makeBranch   bir commit'te, onu çekmeden bir dal oluşturur; mevcutsa `Moved` bildirir
++           Oluşturma dalın yokluğuna koşulludur; bu yüzden hiçbir okuma alınmaz. Tek adımda oluşturup
++           çekmek için bir çalışma ağacında `switch(branch, head, create = true)` kullanılır.
++       entry .deleteBranch   bir dalı, ucunun bir okumasına koşullu olarak siler; zorlanmadıkça birleştirilmemiş birini reddeder
++           Uç HEAD'in bir atası değilse ve `force` false ise `Unmerged(branch, tip)`,
++           dal artık `at.value`'yu tutmuyorsa `Moved` bildirir.
++       entry .renameBranch   bir dalı, ucunun bir okumasına koşullu olarak yeniden adlandırır; bağlıysa HEAD de izler
++       entry .makeTag   bir commit'te hafif bir etiket oluşturur; mevcutsa `Moved` bildirir
++       entry .annotatedTag   isteğe bağlı olarak imzalı, iletili açıklamalı bir etiket nesnesi yazar ve karmasını döndürür
++           `annotatedTag(tag, at, message, tagger, signer)`: verilmedikçe etiketleyen, yapılandırılmış
++           kimliktir ve şimdiki zamanla damgalanır; bir `Git.Signer`, `git tag -v`'nin kabul ettiği
++           zırhlı bir imza ekler. Etiket ref'i, yokluğuna koşullu olarak oluşturulur.
++       entry .deleteTag   bir etiketi, nesnesinin (`tags()`'in bildirdiği gibi açıklamalı ya da değil) bir okumasına koşullu olarak siler
++       entry .configure   deponun kendi yapılandırmasını bir blok için okuma ve yazma amacıyla ödünç verir
++           `repo.configure { config ?=> config.set(key, value) }`. `Grant.Write` gerektirir.
++       entry .addNote   bir commit'e, not ref'inin bir okumasına koşullu olarak bir not iliştirir; not commit'ini döndürür
++           `addNote(target, body, from, ref, force)`: `from`, `repo.ref(ref)`'tir, yani not ref'inin
++           okuması (`ref` verilmedikçe `Git.Refs.defaultNotes`). Zaten bir not iliştirilmişse ve
++           `force` false ise `NoteExists`, not ref'i `from` okunduğundan beri hareket ettiyse `Moved`
++           bildirir — derleme onayları ve diğer bant dışı meta veriler, bir yazarın ötekini ezmesine
++           yol açmadan bir depoyla birlikte böyle taşınır.
+
+@ 0 5 0 14e00d4b407b39b6064407d7c0e1ee83
++   entry .cloneCommit   tam olarak bir commit'i klonlar: onun yeni bir depoya sığ bir fetch'i, çekilmiş olarak
++       `Git.cloneCommit(source, target, commit, activity)`, `target`'ta bir depo başlatır,
++       tek commit'i 1 derinlikte getirir ve onu ayrık olarak çeker. Sunucu karmayla getirmeye
++       izin vermelidir (`uploadpack.allowReachableSHA1InWant` ya da protokol sürümü 2). Bir
++       `Internet`, bir `Git.Backend^` ve bir `Tactic[Git.Error]` gerektirir.
+
+@ 0 4 0 0aff700106d6d3dc0a9639a83fbbeb85
++       `log()`'un listelediği ve `commitAt(hash)`'in okuduğu: commit'in kendi karması, anlık görüntüsünü
++       aldığı ağaç, üst commit'leri (kök commit için hiç, bir birleştirme için iki), onu kimin yazdığı ve kimin
++       commit ettiği (her biri zaman damgalı bir `Git.Signature`), bir `gpgsig` başlığı taşıyorsa zırhlı
++       imza bloğu ve git'in eklediği sondaki yeni satır olmadan iletisi.
+
+@ 0 7 0 1b56f0b6f9e7a26d0e63b02cd17f34a0
++   entry #commit   commit'in kendi karması
++   entry #tree   anlık görüntüsünü aldığı ağacın karması
++   entry #parents   üst commit'leri, en eski geçmiş önce: kök commit için hiç, bir birleştirme için iki
++   entry #author   onu kimin ne zaman yazdığı
++   entry #committer   onu kimin ne zaman commit ettiği
++   entry #signature   imzalıysa `gpgsig` başlığından gelen zırhlı imza
++   entry #message   git'in sakladığı sondaki yeni satır olmadan ileti
+
+@ 0 3 0 199d41dc8dc2e7520ef530ab7a998f89
++       Git'in kendi davranışı tümüyle istendiğinde tercih edilen budur — hook'lar (ancak nesneyi
++       kendisi birleştiren `commit`'te değil), filtreler, kimlik bilgisi yardımcıları, alt modüller —
++       ve git'in kendi taşımalarını getirir, bu yüzden bir uzak URL başka bir şey gerektirmez.
+
+@ 0 3 0 1225231739b61f7c0f179eff2d660e94
++       `.reason`, git'in standart hatasını bir `Git.Error.Reason` olarak okuyan tablodur;
++       tanınmayan her şey `Unexpected` olur ve ileti hatanın `detail`'i olarak saklanır,
++       böylece hiçbir şey atılmaz. `git`'in hiç çalıştırılamaması `CannotExecuteGit`'tir.
+
+@ 0 6 0 1382415b3d4e653219dde9df5d99d372
++       `Gpg.Signer()`, bir commit'in ya da etiketin yükü üzerinde varsayılan anahtarla ya da `key` ile
++       (bir anahtar kimliği, parmak izi ya da kullanıcı kimliği) ayrık, zırhlı bir imza oluşturur;
++       `Gpg.Verifier()` bunu anahtarlığa karşı denetler ve `GOODSIG`, `BADSIG` ile
++       diğerlerini gpg'nin makinece okunabilir durum satırlarından okur. İkisi de `gpg`'yi kapsamdaki `WorkingDirectory`
++       ve `Environment` içinde çalıştırır, `Exec.Event` olarak günlüğe yazar ve onu çalıştıramamayı
++       `Git.Error(SigningFailed)` olarak bildirir.
+
+@ 0 4 0 18be6678475f564f05f458ddfced1eb1
++   entry .Signer   `gpg -bsa` aracılığıyla varsayılan OpenPGP anahtarıyla ya da `key` ile imzalar
++     entry #sign   bir yük üzerindeki zırhlı imza; gpg başarısız olursa `Git.Error(SigningFailed)` bildirir
++   entry .Verifier   `gpg --verify` aracılığıyla anahtarlığa karşı doğrular
++     entry #verify   bir `GOODSIG` satırı için `Good(userId)`, `BADSIG` için `Bad`, aksi halde `Unknown`
+
+@ 0 6 0 08614cc8834e12ae1867dbe789774c39
++       Yerel arka uç için, bir sunucuya git'in kendisi gibi ulaşan bir `Transport`: servis başına
++       bir `ssh` süreci; sunucuda `git-upload-pack` ya da `git-receive-pack` çalıştırır ve
++       protokol sürümü 2'yi `GIT_PROTOCOL` değişkeniyle ister (`SendEnv` ile gönderilir;
++       sunucu, `AcceptEnv` izin verdiği yerde buna uyar). Hem `ssh://[user@]host[:port]/path`
++       hem de `scp` benzeri `[user@]host:path` biçimleri `SshAddress.parse` aracılığıyla anlaşılır.
++       Kullanıcının kendi `ssh` yapılandırması, anahtarları ve ajanı, bir kabukta olduğu gibi geçerlidir.
+
+@ 0 4 0 1ba7c10479ee346f19ebc91a0bb8c86e
++   entry .Signer   `ssh-keygen -Y sign -n git` aracılığıyla bir yoldaki özel anahtarla imzalar
++     entry #sign   bir yük üzerindeki zırhlı imza; ssh-keygen başarısız olursa `Git.Error(SigningFailed)` bildirir
++   entry .Verifier   bir allowed-signers dosyasındaki asıl kişilere ve anahtarlara karşı doğrular
++     entry #verify   anahtara izin verilmişse ve imza geçerliyse `Good(principal)`; hiçbir asıl kişi eşleşmezse `Unknown`; aksi halde `Bad`
+
+@ 0 6 0 0c86f802f4207d611ac05f594768fdeb
++       `commandlineGit`, `git` komutunu çalıştırır ve böylece git'in her davranışına, taşımasına ve
++       kimlik bilgisi yardımcısına sahiptir. `soundnessGit` ise `Native`'dir: deponun dosyalarını
++       kendisi okuyup yazar ve `git` gerektirmez; uzak bir depo bu durumda bir `Transport` gerektirir ve
++       `soundnessGit`, celbedildiği yerde verilen her taşımayı alır. Bu yüzden yerel arka uç altında ağ
++       üzerinden klonlayan, fetch ya da push yapan bir program, istediği taşımaları
++       `gitTransports`'tan onun yanında içe aktarır.
+
+@ 0 8 0 0d46821adf49cbde16f26b4217e87954
++   entry .soundnessGit   yerel arka uç: deponun dosyalarını hiçbir `git` ikili dosyası olmadan kendisi okur ve yazar
++       Celbedildiği yerde kapsamda verilen her `Transport` ile `Native`. Hiçbiri yoksa
++       aynı dosya sistemindeki depolara yol ile ulaşır ve başka her URL için
++       `Git.Error(Unsupported(the transport for <url>))` bildirir; uzak bir depodan HTTP ya da SSH üzerinden
++       fetch ya da ona push yapan bir program, yanında `gitTransports.smartHttp`'yi,
++       `sshCommand`'ı ya da `soundnessSsh`'ı içe aktarır. `import soundness.*`
++       given'ları içe aktarmadığından adıyla içe aktarılır; `gitBackends.commandlineGit`,
++       `git` komutunu çalıştıran alternatiftir.
+
+% 10 1 0 0fd6e307eb9be4030b5fcb944212f975
+
+@ 0 4 0 093c649d74a7a6ff07aacfe1a8cae48c
++       Bir `Transport`, `Native`'in bir URL'ye nasıl ulaştığıdır: HTTP(S) üzerinden `SmartHttp`, başlatılan bir
++       `ssh` aracılığıyla `SshCommand` ve yerel SSH istemcisi aracılığıyla `SshNative`. Buradaki given'lar
++       her birini ihtiyaç duyduğu bağlamdan oluşturur ve `gitBackends.soundnessGit` bunlardan yanında
++       içe aktarılanları alır. Komut satırı arka ucu bunların hiçbirine ihtiyaç duymaz.
+
+% 2 1 0 0411d32720ea301f0c8f503cbe59c880
+
+% 0 1 0 0def6380f37aba280673fb268c180d6d
+
+@ 0 6 0 0c92e64df93a3dff0289dc3fe1598755
++       `Native`, `Git.Backend`'in saf Scala gerçeklemesidir: bir `Git.Repo` ya da `Git.Worktree`
++       tanıtıcısının gerçekleştirdiği her işlem, deponun kendi dosyalarını git'in kendi biçimlerinde
++       okuyup yazarak yapılır; bu yüzden dokunduğu bir depo her zaman `git`'in kendisinin
++       anladığı bir depodur ve bir tarafın bir çakışmada durdurduğu işlemi diğeri sürdürebilir.
++       `gitBackends.soundnessGit`, `Native`'den kurulan ve adıyla içe aktarılarak seçilen
++       given'dır; `gitBackends.commandlineGit`, `git` komutunu çalıştıran alternatiftir.
+
+% 10 1 0 0dfb9fca4ed1b277067c46c3af81b730
+
+@ 0 29 0 1dabfe7f8d6366441f5ce99e9f773a7a
++       - **Nesneler**: `objects/` altındaki gevşek nesneler, `objects/pack/` altındaki paket dosyaları ve bunların
++         `.idx` indeksleri (göreli konum ve başvuru deltaları çözülerek) ve
++         `objects/info/alternates` içinde adlandırılan depolar. Yazdığı nesneler her zaman gevşektir; geçici bir
++         ada yazılıp yerine taşınır, böylece eşzamanlı bir okuyucu hiçbir zaman yarım bir nesne görmez; bir fetch ya da
++         clone ile alınan bir paket bellekte bütün olarak tutulur ve gevşek nesnelere açılır.
++       - **Ref'ler**: gevşek ref'ler, `packed-refs`, sembolik ref'ler ve reflog'lar. Ref taşıyan her yazma,
++         dışlayıcı bir oluşturmayla alınan bir `<ref>.lock` dosyası altında bir karşılaştır-ve-değiştirdir: zaten
++         tutulan bir kilit `Git.Error(Locked)`'dır; çağıranın `Stale` okumasının söylediğini artık tutmayan bir ref ise
++         `Git.Error(Moved)`'dır ve git'in bildirdiği gibi çağıranın kullandığı adla
++         (`HEAD`) bildirilir.
++       - **Yapılandırma**: sistem dosyası (`/etc/gitconfig` ya da Windows'ta
++         `%PROGRAMDATA%\Git\config` ve `PATH` üzerindeki git kurulumunun `etc\gitconfig` dosyası),
++         XDG ve `~/.gitconfig` dosyaları, deponun `config` dosyası ve
++         `extensions.worktreeconfig` ayarlandığında `config.worktree`; git'in sırasıyla ve
++         `include.path` dosyaları araya eklenerek. Commit eden kimliği `user.name` ve
++         `user.email`'den gelir; reflog'ların yazılıp yazılmayacağına `core.logallrefupdates` karar verir.
++         `core.fileMode`'un false olduğu yerde bir çalışma dosyasının çalıştırılabilirlik biti yok sayılır;
++         `core.symlinks`'in false olduğu yerde ise bir bağlantı, git'in Windows'ta yaptığı gibi,
++         hedefini tutan bir dosya olarak çıkış yapılır. git'in `C:/…` olarak yazdığı bir yol, adlandırdığı sürücü köklü yoldur.
++       - **İndeks ve çalışma ağacı**: indeks dosyası (sürüm 2; bilinmeyen uzantılar
++         korunarak), `.gitignore` dosyaları ve `info/exclude`, status, add, remove, move, restore,
++         clean, checkout ve switch.
++       - **Sıralama**: merge (diff3 üç yönlü birleştirme ve çakışma işaretleriyle), cherry-pick,
++         revert, rebase ve stash; git'in kullandığı aynı durum dosyalarıyla (`MERGE_HEAD`,
++         `CHERRY_PICK_HEAD`, `sequencer/`, `rebase-merge/`, `refs/stash`), böylece `git`, `Native`'in durdurduğu bir işlemi
++         sürdürebilir ya da iptal edebilir; tersi de geçerlidir.
++       - Herhangi bir not ref'i altındaki **notlar**, **bağlı çalışma ağaçları** (`worktrees/` kaydı) ve
++         **aktarımlar**: aynı dosya sistemindeki bir depoya yol ile ya da bir `Transport` aracılığıyla
++         kablo protokolü üzerinden fetch, push, clone ve `remoteRefs`.
+
+@ 0 8 0 099fa0cbfd8dc18e11ab1d13f0ff7b66
++       Aynı dosya sistemindeki bir depoya, yolu ya da bir `file://`, `./` veya `../`
++       URL'si ile, hiçbir taşıma olmadan bir `Peer.Local` olarak ulaşılır. Başka her URL, arka ucun
++       kurulduğu `transports` listesinden onu kabul eden bir `Transport` gerektirir: `http://` ve `https://` için
++       `SmartHttp()` (`http` bileşeni); `ssh://` URL'leri ve `scp` tarzı `host:path` adresleri için ise `SshCommand()` (`ssh`
++       bileşeni) ya da `SshNative()` (`sshNative` bileşeni).
++       `gitBackends.soundnessGit`, kapsamda verilen taşımalarla `Native`'dir
++       ve hiçbiri yoksa yalnızca yerel depolara ulaşır; hiçbir taşımanın kabul etmediği bir URL
++       `Git.Error(Unsupported(the transport for <url>))` olur.
+
+@ 0 99 0 02fbc7ce7b8e4f6215d9a5bff3e58bd6
++   entry #locate   bir yolun ait olduğu depoyu bulur: git dizini, ortak dizini ve çalışma ağacı
++       `.git` dizini olan bir dizin bir çalışma ağacıdır; `.git`'i bir `gitdir:` adlandıran bir dosya olan
++       dizin bağlı bir çalışma ağacıdır ve onun kendi git dizini paylaşılan dizini
++       `commondir` içinde adlandırır; `HEAD`, `objects` ve `refs` içeren bir dizin ise kendisi bir git dizinidir (bir
++       çıplak depo ya da üst dizini çalışma ağacı olan bir `.git`). Başka her şey ya da mevcut olmayan
++       bir yol `Unset`'tir. `path.open[Git.Repo]` ve
++       `open[Git.Worktree]`'nin başvurduğu budur.
++   entry #init   `HEAD` başlangıç dalında olacak biçimde bir depo oluşturur
++       `objects/`, `refs/heads/`, `refs/tags/`, `info/` ve geri kalanını oluşturur; `HEAD`'i dala (adlandırılan yoksa `main`)
++       sembolik bir ref olarak yazar; `core.repositoryformatversion`, `core.filemode`, `core.bare` ve çıplak olmayan
++       bir depo için `core.logallrefupdates` içeren bir `config` ve
++       `description` dosyasını yazar. git'in yaptığı gibi dosya sistemini dener:
++       bir çalıştırılabilirlik bitinin ayarlandığı gibi kalmadığı yerde `core.filemode` false olur ve
++       sembolik bir bağlantının yapılamadığı yerde `core.symlinks = false` eklenir. Çıplak bir depo
++       hedefin kendisinde, aksi hâlde onun `.git`'inde oluşturulur. Zaten mevcut olan dosyalar korunur, bu yüzden
++       yeniden başlatmak zararsızdır. Ön kapı `Git.init`'tir.
++   entry #clone   bir depoyu yeni bir depoya getirir ve varsayılan dalını çıkış yapar
++       Kaynağa (yerel bir yol ya da bir taşımanın kabul ettiği bir URL) bağlanır, hiçbir dal adlandırılmamışsa dalı seçmek için
++       onun sembolik `HEAD`'ini sorar, hedefi başlatır, olağan fetch refspec'iyle
++       `origin` uzak deposunu yazar (`+refs/heads/*:refs/remotes/origin/*`,
++       çıplak bir klon için `+refs/heads/*:refs/heads/*`), getirir ve çıplak olmayan bir klon için
++       yukarı akışı yapılandırılmış yerel dalı oluşturur, ağacı çıkış yapar ve
++       indeksi yazar. Bir `depth`, git'in `shallow` dosyasına uyduğu sığ bir klon yapar.
++       `Internet` kanıtı gerektirir; alt modülleri özyinelemeli olarak klonlamak ise
++       `Git.Error(Unsupported(cloning submodules recursively))`'dir. Verilen `Git.Activity`
++       `Receiving` ve `Checkout` aşamalarını raporlar.
++   entry #head   `HEAD`'in ne olduğu: bir dala bağlı, belki doğmamış, ya da bir karma değerinde ayrık
++       Sembolik bir `HEAD`, dalın ucuyla `Git.Head.Attached`'dır ya da doğmamış bir dal için `Unset`;
++       doğrudan olan ise `Git.Head.Detached`'dır. Okunabilir `HEAD`'i olmayan bir depo
++       `Git.Error(NoSuchRef(HEAD))`'dir.
++   entry #readRef   bir ref'in doğrudan ya da sembolik içeriği, gevşek dosyadan ya da `packed-refs`'ten
++   entry #listRefs   bir önek altındaki her ref, karma değeriyle, ad sırasına göre
++       Gevşek ref'ler, git'te olduğu gibi aynı adlı paketlenmiş ref'leri gölgeler.
++   entry #peel   açıklamalı etiketleri sonunda adlandırdıkları nesneye kadar izler
++   entry #updateRef   bir ref'in karşılaştır-ve-değiştir işlemi: beklenen değeri tutuyorsa onu taşır ya da siler
++       `<ref>.lock`'u dışlayıcı bir oluşturmayla alır (başka bir süreç tutuyorsa `Git.Error(Locked)`),
++       ref'in geçerli değerini `Git.Backend.Expectation` ile karşılaştırır
++       (farklıysa `Git.Error(Moved)`), yazar ya da siler ve `core.logallrefupdates` öyle söylediğinde
++       iletiyle bir reflog satırı ekler. Güncellenen paketlenmiş bir ref gevşek olarak
++       yazılır. Bir tanıtıcı üzerinde ref taşıyan her fiilin dayandığı ilkel işlem budur.
++   entry #updateSymbolicRef   sembolik bir ref'i (`HEAD` gibi) başka bir ref'e yönlendirir
++   entry #resolve   bir revizyon ifadesini bir karma değerine çevirir ya da hiçbir şey eşleşmezse `Unset`
++       Tam ve belirsiz olmayan kısaltılmış karma değerlerini, `HEAD` ve `@`'i, git'in sırasıyla denenen
++       ref adlarını (`refs/<name>`, `refs/tags/<name>`, `refs/heads/<name>`,
++       `refs/remotes/<name>`, …), `<ref>@{n}` biçimindeki reflog girdilerini ve sağdan bağlanan `~n`, `^n`, `^{}`,
++       `^{commit}`, `^{tree}` ve `^{tag}` soneklerini anlar.
++   entry #revList   bir revizyondan ulaşılabilen ama bir başkasından ulaşılamayan commit'ler, en yenisi önce
++       `from`'dan başlayarak ebeveynleri dolaşır; `until`'de ve `shallow` sınırında durur ve
++       commit tarihine göre azalan sırada ilerler; `limit` sayıyı sınırlar, `paths` ise yalnızca
++       bunlardan birini değiştiren commit'leri tutar. Çözümlenemeyen bir revizyon `Git.Error(NoSuchRef)`'tir.
++   entry #reflog   bir ref'in (varsayılan olarak `HEAD`) reflog'u, en yenisi önce
++   entry #mergeBase   iki commit'in en yakın ortak atası ya da hiç yoksa `Unset`
++   entry #isAncestor   bir commit'e başka birinden ulaşılıp ulaşılamadığı
++   entry #readObject   bir nesnenin türü ve baytları; gevşek depodan, bir paketten ya da bir alternatiften
++       Hiçbir depoda yoksa `Unset`. Bir karma değeri bulunamadığında paketler yeniden listelenir, çünkü başka bir
++       süreç yeniden paketlemiş olabilir.
++   entry #readObjects   birkaç nesneyi bir arada; eksik olanları atlar
++   entry #writeObject   bir nesneyi gevşek olarak saklar ve karma değerini döndürür
++       git'in yaptığı gibi `<kind> <size>\0` başlığı ve baytlar üzerinden karma değeri hesaplanır; zaten
++       mevcut olan bir nesne yeniden yazılmaz.
++   entry #diffTree   iki ağaç arasındaki dosya farkları, hunk'larıyla `Delta`'lar olarak
++   entry #status   her yolun indeks ve çalışma ağacı durumu, `git status --porcelain`'in bildirdiği gibi
++       `HEAD`'in ağacını, indeksi ve çalışma dosyalarını `.gitignore` ve
++       `info/exclude`'a uyarak karşılaştırır; `ignored` ve `untracked`, o dosyaların listelenip listelenmeyeceğini söyler. Stat
++       verileri dosyayla hâlâ eşleşen indeks girdilerine, git'in racy-git kurallarının izin verdiği gibi,
++       dosyanın karma değeri hesaplanmadan güvenilir.
++   entry #add   yolları ya da `all` ile çalışma ağacı altındaki her değişikliği hazırlama alanına ekler
++       Dosyalar için blob'lar yazar ve indeksi günceller; henüz hazırlanmamış dosyalar için `.gitignore`'a
++       uyar; hiçbir dosyayla eşleşmeyen ve hazırlanmamış bir yol
++       `Git.Error(Untracked(path))`'tir.
++   entry #remove   yolları indeksten ve `cached` değilse çalışma ağacından kaldırır
++       İndeksin izlemediği bir yol `Git.Error(Untracked(path))`'tir; hazırlanmış ya da çalışma içeriği
++       `HEAD`'den farklı olan bir dosya ise `force` olmadan `Git.Error(Dirty)`'dir.
++   entry #move   izlenen bir yolu indekste ve diskte yeniden adlandırır
++   entry #restore   yolları indeksten ya da bir kaynak revizyondan indekse, çalışma dosyalarına ya da her ikisine geri yükler
++   entry #clean   izlenmeyen dosyaları ve `directories` ile izlenmeyen dizinleri siler; gidenleri döndürür
++       Yok sayılan dosyalar yalnızca `ignored` ayarlandığında silinir.
++   entry #writeTree   indeksi bir ağaç nesnesi olarak yazar ve karma değerini döndürür
++       Birleştirilmemiş girdileri olan bir indeks `Git.Error(Conflict(paths))`'tir.
++   entry #readTree   indeksi ve `ResetMode.Hard` için çalışma dosyalarını `HEAD`'e sıfırlar
++       `Soft` hiçbir şeyi değiştirmez; `Mixed`, indeksi stat verileri doğrulanmamış bırakarak `HEAD`'den
++       yeniden yazar, böylece bir sonraki status her dosyanın karma değerini hesaplar; `Hard` çalışma dosyalarını da yeniden yazar
++       ve değiştirilmiş bir dosya yerine konsun diye indekse değil diskte olana karşı karşılaştırır.
++       Başka her kip `Git.Error(Unsupported)`'tir.
++   entry #diffWorktree   çalışma dosyaları (ya da `staged` ile indeks) ile `HEAD` ya da bir revizyon arasındaki farklar
++   entry #tracked   indeksteki her yol
++   entry #conflicts   birleştirilmemiş indeks girdileri olan yollar
++   entry #checkout   `HEAD`'i bir revizyona taşır, onu ayırır ve indeksi ve dosyaları günceller
++       Bir dal adı bağlı olarak, başka her şey ayrık olarak çıkış yapılır. İndekste ya da çalışma ağacında
++       değiştirilmiş olup çıkışın üzerine yazacağı yollar onu `Git.Error(Dirty)` yapar.
++   entry #switch   `HEAD`'i bir dala taşır; `create` ile dalı geçerli commit'ten oluşturur
++       `create` olmadan mevcut olmayan bir dal `Git.Error(NoSuchRef)`'tir ve
++       geçiş, dalın bağlı olarak çıkış yapılmasıdır. Onunla dal,
++       yokluğunu bekleyen bir karşılaştır-ve-değiştir ile geçerli commit'te oluşturulur, böylece zaten
++       mevcut olan bir dal `Git.Error(Moved)`'dır ve `HEAD` dosyalara dokunmadan ona yönlendirilir.
++   entry #merge   bir revizyonu `HEAD`'e birleştirir: ileri sarma, bir merge commit'i ya da çakışmalarda durma
++       `FastForward` ilkesine uyar, iki tarafın birleştirme tabanına karşı diff3 birleştirmesinden
++       çakışma işaretleri yazar ve çakışmalarda, `sequence`'in sürdürmesi ya da iptal etmesi için
++       `MERGE_HEAD` ve `MERGE_MSG`'yi bırakır. Bir merge commit'ini yerel olarak imzalamak
+
+@ 0 75 0 0fa8b94e91e7ae0817f74cb187f8e306
++   entry #cherryPick   commit'leri `HEAD` üzerine tek tek uygular, ilk çakışmada durur
++       `CHERRY_PICK_HEAD`'i ve geçerli öğeyi tutan bir `sequencer/` yapılacaklar listesini
++       tam git'in yaptığı gibi yazar, böylece iki taraftan biri sürdürebilir. `noCommit` ile değişiklikler hazırlanır
++       ve commit yapılmaz; aksi halde hiçbir şeyi değiştirmeyen bir seçim `Git.Error(NothingToCommit)`
++       olur.
++   entry #revert   commit'lerin tersini `HEAD` üzerine uygular, `cherryPick`'in tersten yaptığı gibi
++   entry #rebase   `upstream`'den bu yana olan commit'leri `onto` üzerine yeniden oynatır, bir çakışmada durur
++       Durumunu `rebase-merge/` içinde tutar; git'in düzenlediği gibi, durdurulmuş bir seçim zaten `done`
++       içindedir. Sign-off ve benzerleri için `Git.Rebase.Option`'lara uyulur;
++       `--autosquash` `Git.Error(Unsupported)`'tir.
++   entry #sequence   süren merge, cherry-pick, revert ya da rebase'i sürdürür, atlar ya da iptal eder
++       Hangi işlem olduğunu anlamak için mevcut durum dosyalarını okur;
++       hiçbiri yoksa `Git.Error(NoOperationInProgress)`. `am` tarzı bir rebase'i sürdürmek ve
++       bir merge'ü atlamak `Git.Error(Unsupported)`'tir.
++   entry #operation   varsa süren işlem, çakışan yollarıyla birlikte
++   entry #stash   index'i ve çalışma değişikliklerini bir stash girdisi olarak kaydeder ve ağacı sıfırlar
++       Git'in yazdığı üç commit'i (index, istenirse izlenmeyen dosyalar ve
++       stash'in kendisi) bir reflog girdisiyle `refs/stash` altına yazar; `keepIndex` hazırlanmış
++       değişiklikleri yerinde bırakır. Temiz bir ağaç girdi oluşturmaz ve `Unset` verir; birleştirilmemiş
++       girdileri olan bir index `Git.Error(Unmerged)`'dır.
++   entry #stashes   `refs/stash` reflog'undan stash girdileri, en yeniden başlayarak
++   entry #applyStash   bir stash girdisini ağaca uygular, `index` ile index'i de geri yükler, `drop` ile girdiyi bırakır
++       Eksik bir girdi `Git.Error(NoSuchStash)`'tir; çakışmalar onu bir merge'ün durduğu gibi durdurur.
++   entry #dropStash   bir stash girdisini reflog'dan kaldırır
++   entry #readNote   varsa, bir not ref'i altında bir nesne üzerindeki not
++   entry #listNotes   bir not ref'i altındaki her not, her biri açıklanan nesne ve not blob'u olarak
++       Düz ve dağıtılmış not ağaçlarını aynı biçimde okur.
++   entry #editNotes   bir not ekler, ona ekleme yapar, kaldırır ya da kopyalar ve yeni bir not commit'i yazar
++       Not ref'inin geçerli ucunu `base` olarak alır (ilk not için `Unset`) ve
++       yeni commit'i döndürür; ref'i çağıran taşır. Zaten var olan bir not, düzenleme onu
++       zorlamadıkça `Git.Error(NoteExists)`'tir; notu olmayan bir nesneden kopyalamak ise
++       `Git.Error(NoteNotFound)`'dur.
++   entry #configRead   bir yapılandırma dosyasının girdileri ya da yürürlükteki her girdi
++       `Git.Config.Source.Effective`, sistem, XDG, genel, yerel ve çalışma ağacı dosyalarını
++       git'in sırasıyla, `include.path` dosyaları araya eklenerek (on derinliğe kadar) verir; başka her kaynak
++       tek bir dosya olarak okunur.
++   entry #configWrite   bir yapılandırma dosyasında bir anahtarı ayarlar ya da `add` ile ek bir değer ekler
++       Yorumlar ve dosyanın geri kalanı korunarak bir `config.lock` altında yazılır;
++       yeni bir bölümdeki anahtar bölüm başlığını alır.
++   entry #configUnset   bir yapılandırma dosyasından bir anahtarı ya da `all` ile onun her değerini kaldırır
++   entry #remoteRefs   bir uzak deponun ref'lerini `ls-remote`'un yaptığı gibi listeler, önce `HEAD`, etiketler soyulmuş hedefleriyle
++       `Internet` kanıtı gerektirir. Uzak depo, URL'si
++       `remote.<name>.url` (push için, ayarlıysa `remote.<name>.pushurl`) olan yapılandırılmış bir ad ya da olduğu gibi kullanılan
++       bir URL veya yoldur.
++   entry #fetch   bir uzak depodan fetch yapar, refspec'lerin adlandırdığı yerel ref'leri taşır ve `FETCH_HEAD`'i yazar
++       Hiçbiri verilmemişse uzak deponun yapılandırılmış refspec'lerini kullanır, eşin
++       `download`'ı ile müzakere eder, geleni gevşek olarak saklar, geçmişi `depth`'e kadar keser ve sınırı
++       `shallow`'a kaydeder, `tags` ile refspec'lere `refs/tags/*:refs/tags/*` ekler ve
++       `prune` ile, uzak karşılığı gitmiş bir desen hedefiyle eşleşen yerel ref'leri
++       siler. Değiştirdiği ref'leri döndürür. `Internet` kanıtı gerektirir.
++   entry #push   bir uzak deponun eksik nesnelerini gönderir ve ondan ref'lerini taşımasını ister
++       Her refspec, beklentisi `Git.Push.Force` ilkesince belirlenen bir `RefUpdate` olur:
++       düz bir push uzak deponun geçerli değerini bekler ve fast-forward olmayan bir taşımayı
++       yerel olarak reddeder, `Always` hiçbir şey beklemez, `Lease` ise taşıdığı okumaları bekler.
++       Sonuçlar her ref'i `Created`, `Updated`, `Deleted`, `UpToDate` ya da eşin gerekçesiyle `Rejected`
++       olarak adlandırır; `setUpstream` dalın remote ve merge anahtarlarını yapılandırır.
++       `Internet` kanıtı gerektirir.
++   entry #worktrees   ana çalışma ağacı ve her bağlı çalışma ağacı, head'i, dalı ve kilit durumuyla
++       `gitdir`'i artık var olmayan bir dizini gösteren bağlı bir çalışma ağacı budanabilir
++       olarak işaretlenir.
++   entry #addWorktree   bir revizyonu yeni bir bağlı çalışma ağacına, istenirse yeni bir dalda checkout eder
++       Onu `gitdir`, `commondir` ve kendi `HEAD`'iyle `worktrees/<name>` altına kaydeder,
++       yeni ağaçta `.git` dosyasını yazar, dosyaları checkout eder ve index'i yazar.
++       Var olan bir dalın adı olan bir revizyon, `detach` ayarlı değilse `HEAD`'i ona bağlar;
++       `newBranch` önce orada bir dal oluşturur (varsa `Git.Error(Moved)`). Var olan ve boş
++       olmayan bir hedef `Git.Error(Unexpected)`'tir.
++   entry #removeWorktree   bağlı bir çalışma ağacını ve kayıt girdisini siler
++       Kilitli bir çalışma ağacı `Git.Error(Locked)`, değişiklikleri olan bir çalışma ağacı ise `force` olmadan
++       `Git.Error(Dirty)`'dir.
++   entry #lockWorktree   çalışma ağacı asla budanmasın diye, isteğe bağlı bir gerekçeyle bir `locked` dosyası yazar
++       Zaten kilitli bir çalışma ağacını kilitlemek `Git.Error(Locked)`'tır.
++   entry #unlockWorktree   bir çalışma ağacının `locked` dosyasını kaldırır
++       Kilitli olmayan bir çalışma ağacı `Git.Error(Unexpected)`'tir.
++   entry #moveWorktree   bağlı bir çalışma ağacının dizinini taşır ve kayıt girdisini yeniden yazar
++       Kilitli bir çalışma ağacı `Git.Error(Locked)`'tır; var olan bir hedef ise
+
+@ 0 7 0 1c72e541ffa342ae0b46e6cd4c18109a
++       Bir taşımaya liste sırasıyla sorulur ve URL'yi kabul eden ilki ona bağlanır: geri verdiği
++       `Peer`, aktarım protokolüyle yürütülen fetch ya da push işleminin öteki ucudur
++       (`ls-refs` ve `fetch` için sürüm 2, push için sürüm 0 `receive-pack` alışverişi).
++       Kendine ait bir taşıma bu iki metodu gerçekler; aktarım protokolü üzerinden bağlanan bir taşıma
++       `Peer`'ını, servis duyurusunu ve her isteği ve yanıtı taşıyan bir `Channel`'dan
++       kurar. `gitBackends.soundnessGit`, celbedildiği yerde verilen her
++       `Transport`'u alır.

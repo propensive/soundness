@@ -1,0 +1,150 @@
+jiku 2 language
+
+@ 0 1 0 00ad22d7271203d206f2ed84ead7da78
++ # Örnek Veriler
+
+@ 0 4 0 0dfb2caf35152be70cba6baa32843441
++ Soundness örneklerini Shakespeare'den alır. Bir ada, bir yere, bir kayda ya da rastgele bir dizeye
++ ihtiyaç duyan her eğitim, API katmanı, test, kıyaslama ve kaynak yorumu bunu oyunlardan,
++ tercihen iyi bilinenlerden alır. Böylece örnekler tek bir eser gibi okunur: bir eğitimde
++ `Person(t"Hamlet", 30)` ile karşılaşan okur bir sonrakinde de aynı kadroyla karşılaşır.
+
+@ 0 2 0 16e7fda2ca3598810b79d58e66e50a48
++ `make build` tarafından çalıştırılan `etc/check-example-data.py` sınırı korur: hiçbir dosya,
++ emekliye ayrılmış sözcük dağarcığından `etc/example-data-baseline.tsv` dosyasının kaydettiğinden fazla örnek edinemez.
+
+@ 0 1 0 00fc3e5b335d65ac1d02aa34fde5cdf1
++ ## Emekliye ayrılanlar
+
+@ 0 6 0 197a9c8fa2e8b8cb1bbb4edf84b59082
++ - **Gerçek ya da uydurma kişiler.** Alice ve Bob yok, Ada Lovelace yok, Jon yok. Buna evcil
++   hayvanlar (Rex), başka kurgular (Gondor, *Dune*) ve markalar (Acme, the Beatles) da dahildir.
++ - **Şirket yapısı.** `Company(ceo, cto)`, `Org`, `Firm`, `Employee`, `Department`,
++   `salary` ya da `boss` yok; bunların yerini tutan `Role`, `Worker`, `Team` ya da `Crew` de yok.
++ - **Metasözdizimsel yer tutucular.** Değer ya da tür olarak `foo`, `bar`, `baz`, `qux`, `quux` ya da `bippy` yok;
++   "lorem ipsum" da yok.
+
+@ 0 1 0 0bbd24c296df1f73154999451a5b135f
++ ## İlkeler
+
+@ 0 8 0 0b47c8c0d45d5079156d2a6dbf29cb3c
++ - **Eski örneği değil, özelliği örnekleyin.** Bir yenisinin, yerini aldığı şeye benzemesi
++   gerekmez. Bir `Employee` bir saray mensubuna dönüşmez: eski örnek atılır ve örneğin ya da testin
++   göstermesi gereken şey için yenisi seçilir — iç içe bir kayıt, aynı türden iki alan, güncellenecek
++   bir liste, `Text` beklenen yerde bir `Int`. Bir örneğin koruması gereken tek şey bu yapısal
++   özelliktir.
++ - **Her örnek için tek oyun.** Hamlet, Tybalt ile değil Laertes ile düello yapar. Tek bir oyundan
++   alınan veriler bir liste gibi değil, bir sahne gibi okunur.
++ - **İyi bilinen oyunları tercih edin:** *Hamlet*, *Romeo and Juliet*, *Macbeth*, *Othello*, *King
+
+% 0 1 0 03a510d8f9f189841ff62228febd9bd6
+
+@ 0 8 0 0afffd00619bc49317d81aa974894ba7
++   *The Merchant of Venice*, *Julius Caesar* ve *Henry IV* ile *Henry V* oyunları.
++ - **Paleti yeniden kullanın.** Aşağıdaki yapılar her yerde yinelenir. Başka birini icat etmeden
++   önce bunlardan birine başvurun; hiçbiri özelliği göstermiyorsa da yenisini icat edin.
++ - **Emekliye ayrılmış bir adı paylaşan karakterlerden kaçının.** Peter Quince, John of Gaunt ve Paulina,
++   yerlerini aldıkları rastgele kişiler gibi okunur ve denetim onları sayar.
++ - **Dışa aktarımlara dikkat edin.** `soundness.*` içe aktaran bir örnek onun ad alanını paylaşır: `History`,
++   `Hero` ve `Setting` orada zaten türdür; bu yüzden bunları yalnızca alan adı olarak kullanın.
++ - **Shakespeare tek gerçek kişidir.** Örnek bir kitap onu yazarı olarak adlandırabilir.
+
+@ 0 1 0 1b6bb2c7d460631708ec9493d135b961
++ ## Palet
+
+% 2 1 0 19400e55f541b63d1c784f9270a7bcb4
+
+@ 0 22 0 1cdd7adae55599570fa20beed70483a0
++ column  Gösterilecek
++ column  Yapı
++ column  Veri
++ row  `Text` ve `Int` içeren düz bir kayıt  `Person(name: Text, age: Int)`  Hamlet 30, Juliet 13, Lear 80; metin yaş vermiyorsa makul bir yaş
++ row  kayıt içinde kayıt; aynı türden iki alan; alan yolları  `Play(title: Text, hero: Person, villain: Person)`, `Duel(challenger: Person, opponent: Person)`  Othello ve Iago; Hamlet ve Laertes; `hero.name`, `villain.age`
++ row  bir liste alanı; derin optikler; bir koleksiyon içinde güncelleme  `Play(title: Text, acts: List[Act])`, `Act(number: Int, scenes: List[Scene])`, `Scene(number: Int, place: Text)`  *Macbeth*: "A heath", "Dunsinane"
++ row  kayıtlardan oluşan bir liste  `Troupe(name: Text, players: List[Person])`  Quince, Bottom, Flute, Snug, Snout, Starveling
++ row  bir toplam türü  `enum Genre { case Comedy, Tragedy, Romance }`; `Sonnet(number: Int)` ve `Song(title: Text)` ile `Verse`
++ row  birkaç skaler tür  `Speech(speaker: Text, act: Int, scene: Int, aside: Boolean)`, `Sonnet(number: Int, firstLine: Text)`  Sonnet 18, "Shall I compare thee to a summer's day?"
++ row  isteğe bağlı ya da varsayılan değerli bir alan  `Person(name: Text, age: Optional[Int])`, `aside: Boolean = false`  Soytarı, Kapıcı
++ row  bir eşleme alanı  `Play(title: Text, cast: Map[Text, Person])`
++ row  özyinelemeli bir tür  `Lineage(name: Text, heirs: List[Lineage])`  Lear; Goneril, Regan, Cordelia
++ row  bir öğenin yanında bir nitelik; anahtarlı bir kayıt  `Play(title: Text, @attribute year: Int)`  *Hamlet* 1603, *Macbeth* 1606
++ row  parçalardan oluşan bir ad  `FullName(first: Text, last: Text)`  Nick Bottom, Francis Flute, Toby Belch; Caius Martius Coriolanus
++ row  bilinçli olarak ASCII olmayan metin    Cæsar, Æmilia (Folio'daki yazımlar)
++ row  iki taraf ve bir kulak misafiri    Romeo, Juliet ve Tybalt
++ row  ana makineler, kullanıcılar, yollar, adresler    `elsinore.local`, `hamlet` kullanıcısı, `/home/hamlet`, `juliet@example.com`, "Hamlet's Printer"
++ row  yerler ve kurumlar    Elsinore, Verona, Venedik, Dunsinane, Globe
++ row  hayvanlar    Crab, Tray, Blanch, Sweetheart, Graymalkin
++ row  rastgele dizeler, anahtarlar, yol parçaları, tanımlayıcılar    tek bir oyundan adlar ya da yerler: `/verona/capulet/juliet`
++ row  türlerle ilgili bir kuraldaki rastgele tür adları  `Play`, `Act`, `Scene`, `Sonnet`  `PlayScene` değil, `Play.Scene`; `read[Play in Json]`
++ row  dolgu metni    bir monolog
+
+% 1 1 0 0d60d75bdac0c7a70a9416ff94da4605
+
+@ 0 2 0 16ed00497350bcc51236ed4da459fce9
++ Adresler, `juliet@example.com` ve `elsinore.local` örneklerinde olduğu gibi ayrılmış örnek alan adlarını korur:
++ yalnızca yerel kısım ve ana makine etiketi Shakespeare'e aittir.
+
+@ 0 1 0 1ec809304fa7b2230fd50dd47c32fdd5
++ ## Dizenin uzunluğu önemli olduğunda
+
+@ 0 5 0 18b1d5b5fd12bc160598ac14849bbb97
++ Bazı sonuçlar örnek bir dizenin uzunluğuna bağlıdır: işlenmiş bir tablonun sütun genişlikleri, dolgulu
++ ya da hizalanmış metin, bir bayt konumu, kodlanmış bir uzunluk, bir kıyaslamanın yük boyutu. Böyle bir
++ sonuç bozulduğunda bir test bunu söyler; `doc/api/*.tel` içindeki bir `// result` yorumu ise söylemez,
++ çünkü onu hiçbir şey denetlemez. Bu yüzden bir uzunluğun yük taşıdığı yerde gereken uzunlukta bir ad seçin;
++ gösterilen bir sonuç değiştiğinde de sonucu elle düzenlemek yerine örneği yeniden değerlendirin.
+
+% 2 1 0 0d5b0364aff67ccd047b6a53b6f6af30
+
+@ 0 2 0 0450793c3d276d650b87381f98d0f7db
++ column  Uzunluk
++ column  Adlar
+
+% 0 1 0 05838b547c185a0b1d71533d94b5b7cc
+
+% 0 1 0 106f9094cb45f4b5054a72b41969bacf
+
+% 0 1 0 146bc6a46d115e0f0a559e6c01800de5
+
+% 0 1 0 044c8bab42fcffce0d75b6c9be50c5f9
+
+% 0 1 0 13ebe2d7f8a079e61e16184884e482ad
+
+% 0 1 0 18518201f294800c082b74f848c2de74
+
+% 0 1 0 1e64ea931e2adf070f1d86705728f8c0
+
+% 1 1 0 145ed1411e44af450f292420d0cd7e53
+
+@ 0 2 0 075e53839c4735311ebc169d51603f52
++ Bir kusuru göstermek için var olan bir örnek kusuru korur: `verona..capulet` hâlâ boş bir parçaya
++ sahip bir yoldur ve uydurma bir Unicode adı hâlâ var olmamalıdır.
+
+@ 0 1 0 09a4c025eb1262a2140c07e1c4a75d40
++ ## Örnek sayılmayanlar
+
+@ 0 1 0 10f221a6a9657ba610b506bf1728a0b9
++ Denetim sözcük dağarcığını değil örnekleri sayar. Şunlar olduğu gibi kalır:
+
+@ 0 9 0 14f3412636e7f3a00c7e9435d140dcf6
++ - API ya da protokolün kendisi olan adlar: `Newton` ve `Henry` gibi birimler; harlequin, sibylline,
++   synesthesia ve bitumen'deki `Role`; `Bar` ve grafik çubukları; parasite'in `Worker` türü;
++   X.509'un `Organization` alanı; bir reaktörün boss iş parçacığı;
++ - dışarıdan alınmış ve yakalanmış veriler: IANA kaydı, CommonMark belirtimi, üçüncü taraf
++   OpenAPI belgeleri ve şemaları, W3C örnekleri, Unicode verileri, *War and Peace*;
++ - baytları sabit olan, bir standardın yayımladığı test vektörleri (değişken adları sabit değildir);
++ - yazılmış olanın kaydı olan, yayımlanmış geçiş notları;
++ - hiçbir kişinin ya da şirketin ima edilmediği genel, tarafsız veriler: şekiller, renkler, meyveler, "Hello
++   world", bir pangram ve konu coğrafya ya da zaman olduğunda gerçek şehirler.
+
+@ 0 2 0 17ef14cf36f08a6519bcc4709273fc00
++ Denetim bunlardan birini saydığında, onu yeniden yazmak yerine dosyayı betiğin `GENUINE`
++ tablosunda adlandırın.
+
+@ 0 1 0 016d3e30a66cc40012b74d6986c89b92
++ ## Kalıntıyı eritmek
+
+@ 0 3 0 098dfa450c90f2f50f88eb639191aaec
++ `python3 etc/check-example-data.py --list '<glob>'` bir yolun altındaki her sayılan satırı bir
++ kuyruk olarak yazdırır; `--totals` göstergeyi yazdırır. Bir değişiklik bir dosyanın örneklerini
++ kaldırdığında o dosyanın satırını `--update` ile düşürün.

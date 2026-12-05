@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 1 0 13dbfbcad5228fdc18c72755039015eb
++ # `SN-520` — Bir doctype bildirimiyle eşleme yapılamaz (kullanımdan kaldırıldı)
+
+@ 0 2 0 1a537637d484d5a0090a985cc99411f5
++ Bu hata artık mevcut değil. Sayfa, kodun yeniden kullanılmaması ve eski bir
++ sürümden ona yapılan bir başvurunun hâlâ çözümlenebilmesi için korunmaktadır.
+
+@ 0 1 0 1a08cb6777f7bfef175fcbc06499ad14
++ ## Ne oldu
+
+@ 0 2 0 120530ebcba650a7040f736124472bc2
++ Honeycomb'un HTML örüntü eşlemesi artık bu hatayı bildirmiyor: Soundness bolt kodlarını benimsediğinde
++ kaynakta bu hatayı bildiren hiçbir şey yoktu; bu nedenle ona bir kod verilmedi.

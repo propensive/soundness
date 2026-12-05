@@ -1,0 +1,774 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1e8bbf48ecb8ae4b17d80e9572aae0cc
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0d1a657f9da0f8ab1bb0692d104ddbe3
++ info   Değişmez değerler olarak ZIP arşivleri ve JAR'lar: türlü girdi yolları, akış olarak içerik, kapsamlı okuma
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 8 0 0b0a295f7248a9ca1543ebb169ddfae1
++     _Zeppelin_, ZIP arşivlerini ve bir manifest taşıyan ZIP arşivleri olan JAR dosyalarını,
++     `java.util.zip`'in değişebilir rastgele erişimli nesneleri olmadan okur ve yazar. Bir `Zipfile`,
++     her biri doğrulanmış, arşive göreli bir yola — mutlak olamayan ve arşivin kökünün üstüne çıkamayan bir `Path on
++     Zip`'e; böylece `../../etc/passwd` gibi bir girdi adı çıkarılmak yerine reddedilir — ve okunduğunda
++     akış olarak üretilen içeriğe sahip `Zip.Entry`'lerden oluşan değişmez bir listedir. Bir arşiv bir bayt
++     akışı olarak serileştirilir, bu yüzden onu yazmak başka herhangi bir değeri yazmaktan farksızdır;
++     okumak ise her girdiyi yalnızca o girdi okunduğunda, sınırlı öbekler halinde,
++     artımlı olarak açar.
+
+% 2 1 0 1a448366d47d40d70434e60dc1e4bb1a
+
+% 3 1 0 0c514026b44fe92912664c42ba7f454e
+
+% 0 1 0 0b1e22680a708fa418dc46e682b2353f
+
+% 0 1 0 1ce543c070756ca7033d2356903af397
+
+% 1 1 0 09c267d03fbd154c133e88f6b7f1fda4
+
+% 0 1 0 1d2af722c8e4b261066c45ab5c60c654
+
+% 0 1 0 03f91ab3dc19c4f9112c539014548423
+
+% 1 1 0 1f5fcfc0ea8e3f9f0728c798d9ffcd49
+
+% 0 1 0 12c5c459f0fc46b61a922ccc93d29672
+
+% 0 1 0 0d5bf406e74cd04a13d75d4030990ef7
+
+% 0 1 0 1bea4071f15eeb820f218f7a33ce6017
+
+% 0 1 0 07d57cd5146c8b3616aa98ff287388ae
+
+% 0 1 0 02bacfd70fe85ef60f817389619d9d23
+
+% 0 1 0 1d9f9d44d85c577f051a097907178a9d
+
+% 1 1 0 1001f2843aa2f9b811ddbf46a0cc52c3
+
+@ 0 6 0 0656958534e0338108c6f61897b02023
++     Bir arşiv iki yoldan biriyle kullanılır. `Zipfile.read`, girdileri her okumada dosyayı yeniden açan
++     ve dolayısıyla her yerde kullanılabilir kalan bağımsız bir `Zipfile` verir. `path.open[Zip]()` (ya da
++     `data.open[Zip]()`) ise `zipfile`'ın, blok boyunca açık tutulan dosyanın tek bir görünümü üzerinden
++     okuyan bir `Zip.Handle` olduğu bir kapsam açar; bu yüzden girdiler bu kapsam içinde tüketilmelidir;
++     `path.open[Jar]()` ise ayrıştırılmış manifestle aynı tanıtıcı olan bir `Jar.JarHandle` verir.
++     `directory.archive[Zip]()` bütün bir dizin ağacını belirlenimci biçimde arşivler.
+
+@ 0 6 0 1e8df00c17681147197e6078ec97cad7
++     Bir arşivden okunan girdi, içeriğinin çevresindeki her başlık alanını korur; böylece onu geri
++     yazmak, yeniden oluşturulan ZIP64 kayıtları dışında, özgün arşivi bayt bayt yeniden üretir;
++     girdiler, Android'in `zipalign` aracının yaptığı gibi bellek eşleme için hizalanabilir; bir arşiv
++     başta bir `prefix` bayt dizisi taşıyabilir, kendiliğinden açılan ya da doğrudan çalıştırılabilen bir arşiv
++     böyle yapılır; ve özgün biçimin 4 GiB ve 65.535 girdi sınırlarını aşan arşivler
++     ZIP64 kayıtlarıyla yazılır ve okunur.
+
+@ 0 4 0 1d860c69c21c0dcf17bed53b4c0d90c1
++     Sıkıştırma bağlamsal bir `Zip.Compression` politikasıdır: varsayılan olarak, pneumatic'in
++     saf Scala deflater'ı aracılığıyla deflate uygulanır; deflate bir girdiyi küçültmeyecekse
++     her zaman saklamaya geri dönülür. Her başarısızlık, `Zip.Error.Reason` değeri neyin yanlış olduğunu
++     söyleyen bir `Zip.Error`'dur.
+
+@ 0 4 0 0d810cea298ed0b3016139afafeb01cf
++     Kütüphanenin tek bir kaynak kümesi vardır, `zeppelin.core`; galilei'nin `FilesystemBackend`'i
++     nerede derleniyorsa o da orada derlenir, çünkü her dosya kapsamdaki arka uç aracılığıyla okunur. Arşivler
++     şimdilik salt okunur açılır: bir `Write` kipi reddedilir. Her şey `soundness`
++     şemsiye modülüne dışa aktarılır.
+
+% 0 1 0 18aabcbb4496be941e25c71009534a0e
+
+% 0 1 0 012a33d9804eb76f1c243a7d444b58d5
+
+% 0 1 0 13daa7adc91d932c0cc858f4a7e49723
+
+% 0 1 0 1804693b49c7c27a174ad557d9dbc257
+
+@ 0 1 0 09a4cee687f134831e159c172205cb22
++ entry .Zip   ZIP biçimi ve düzlemi: girdiler, sıkıştırma, hatalar ve kapsamlı arşiv tanıtıcısı
+
+% 1 1 0 13353c89dab52cb2128c08c932ebbc9f
+
+@ 0 6 0 0a96c1a227dd97121b50d34c6d25af3e
++       `Zip`, aynı adı paylaşan iki şeydir. Bir **tür** olarak, arşivin `path.open[Zip]()` ve
++       `directory.archive[Zip]()` içinde adı geçen _biçimidir_ ve bir arşiv içindeki yolların **düzlemidir**:
++       bir girdinin yolu, `/` ile ayrılmış, arşivin köküne göreli ve her bölümü `.Rules`'a tabi
++       bir `Path on Zip`'tir. Bir **object** olarak, her arşivin kullandığı türleri — `Entry`, `Compression`, `Method`, `Error`, `Event` ve `Handle` —
++       ve biçimle düzlemin hiçbir içe aktarma olmadan
++       çalışmasını sağlayan given'ları barındırır.
+
+% 2 1 0 1ac6c56b08ffcf431d0b13f203c703a8
+
+% 3 1 0 13228830c744fdef0bf066c875f0616b
+
+% 4 1 0 008aa55b73960d2c09d9b27515fdf029
+
+% 5 1 0 035977da03a6b64e1909beebaae088b4
+
+% 1 1 0 032851a103b17b3b10f22217df890ee2
+
+% 0 1 0 07669de67c0de995108800a72ecdeaba
+
+% 0 1 0 1962f3b4d9401952177858ac5562ac2a
+
+% 0 1 0 00c483949672a8770beaf3bf2c44f07a
+
+% 0 1 0 03cf93040e3573620320233fd4821b27
+
+% 0 1 0 001a3686c3052a84139808bc642561cc
+
+% 1 1 0 1b721ea274c782721df4fd666ed3b79a
+
+@ 0 3 0 050b64c25121dd580618e430aa51797b
++       `Zip` düzlemindeki bir yol başında `/` olmadan kodlanır, çünkü ZIP girdi adları
++       görelidir ve `java -jar` mutlak bir adı reddeder; mutlak bir yolu adlandıran, `..` ile
++       yukarı çıkan ya da Windows'un veya biçimin yasakladığı bir karakter içeren bir metin çözülmez.
+
+% 1 1 0 10b43204e6a55c57093a6b12f542bf0a
+
+% 1 1 0 11706be789f004c60c219e20a1fb6d7b
+
+% 2 1 0 19a16cf2a8500ccc04e10250a65e7aa9
+
+@ 0 33 0 14c78ca3aea3b356174b9d1e2247dba5
++   entry .Rules   bir ZIP arşivi içindeki yolun bir bölümünün ne olabileceği
++       Bir bölüm `\`, `"`, `/`, `:`, `*`, `?`, `<`, `>` ya da `|` içermemeli ve
++       `.` ya da `..` olmamalıdır. Kurallar bir arşivin okunduğu her girdi adına uygulanır, bu yüzden
++       dizin aşan (Zip Slip) bir ad, arşivin dışına kaçan bir yol üretmek yerine `InvalidName`
++       nedenli bir `Zip.Error` bildirir.
++   entry .compliant   bir Linux yol bölümünün geçerli bir ZIP girdi bölümü olduğunu söyler
++       Linux dosya sistemindeki bir yolun bir arşiv içindeki yol olarak yeniden yorumlanmasını sağlayan
++       `Linux is Compliant on Zip` given'ı.
++   entry .compliant2   bir macOS yol bölümünün geçerli bir ZIP girdi bölümü olduğunu söyler
++       `MacOs is Compliant on Zip` given'ı; `.compliant`'ın Linux için olduğu gibi.
++   entry .nominative   ZIP yol bölümlerini `.Rules`'a tabi tutan given
++   entry .submissible   `path.on[Zip]` ile ZIP düzlemine taşınan herhangi bir yolun `%` kökünü kabul eder
++       Bir yolun kökü, yol başka bir düzleme taşındığında denetlenir; bir arşivin kökü
++       örtüktür, bu yüzden denetim her zaman geçer.
++   entry .filesystem   bir `Filesystem` olarak ZIP düzlemi: `/` ile ayrılmış, benzersiz bir kökü olmayan
++       Adı `ZIP`'tir; ayırıcısı `/`, kendisi ve üst bölümleri ise `.` ve `..`'dır.
++   entry .radical   arşiv kökünü boş metin olarak yazar, böylece bir yol `a/b.txt` olarak kodlanır
++   entry .eradicable   arşiv kökünü metinden okur; başarısız olamaz
++       Bir arşivin kökü her girdinin adında örtüktür, bu yüzden hiçbir karakter kaplamaz ve her
++       metin `%` köküne çözülür.
++   entry .openable   bir yoldaki arşivi `Zip` olarak açar: `path.open[Zip]()`
++       Kapsamda bir `FilesystemBackend` bulunan bir düzlemdeki herhangi bir yol türü için `Openable` given'ı.
++       O arka ucu, bir `Tactic[Zip.Error]` ve bir `Tactic[Io.Error]` gerektirir ve `Zip`'in
++       companion nesnesindedir, bu yüzden içe aktarma gerektirmez. Sonucu, blok içinde
++       `zipfile` olarak erişilen bir `Zip.Handle`'dır.
++   entry .dataOpenable   bellekteki bir arşivi `Zip` olarak açar: `data.open[Zip]()`
++       `Data` için `Openable` given'ı; bir `Tactic[Zip.Error]` gerektirir. Hiçbir kanal söz konusu değildir,
++       ancak bir yoldan açılan arşivle tutarlılık için erişim yine de kapsamlıdır.
++   entry .archivable   bir dizin ağacını bir `Zipfile` olarak arşivler: `directory.archive[Zip]()`
++       `Zip`'in companion nesnesindedir, bu yüzden içe aktarma gerektirmez. Bir `FilesystemBackend`,
++       bir `Tactic[Io.Error]`, bir `Tactic[Zip.Error]` ve bir `Zip.Compression` gerektirir (varsayılan deflate
++       örtük kapsamdadır). Neyin arşivlendiği için bkz. `Zip.Archivable`.
++   entry .Archivable   `directory.archive[Zip]()`'nin arkasındaki arşivleyici: sabit bir sırayla her alt öğe
+
+% 1 1 0 07bce91f7192965f0ecfb47021733a90
+
+@ 0 5 0 1746e3ad45796ff0140a51da7ffa8529
++         Dizinin her alt öğesi bir girdi olur — bir dizin dizin girdisi olarak, bir dosya
++         içeriği ve değiştirilme zamanıyla — ön sıralı dolaşımla, her dizinin çocukları kod noktası
++         sırasına göre sıralanmış olarak; böylece aynı ağaç her zaman bayt bayt aynı arşivi
++         verir. zeppelin'in yazdığı haliyle ZIP'te sembolik bağlantı yoktur, bu yüzden bağlantılar izlenir.
++         Bayrak olarak bir tane verilmedikçe bağlamsal `Zip.Compression` uygulanır.
+
+% 2 1 0 1a2e5668e97a9b1f13a2aea256138ddc
+
+% 3 1 0 0ef5c8b703113b7a1971dd1ea7462194
+
+% 4 1 0 024d0cb38cfcf8210c8b7a66eb624cc7
+
+% 5 1 0 10f2c2cffd437c2a0c54e5faec466292
+
+% 0 1 0 1fc240acafda73dd16e0bbcd13b68942
+
+% 0 1 0 134eb99f061417b01184bb4cedcc9aba
+
+% 0 1 0 034a7bf5dcaa67e2007122258741e1f3
+
+% 0 1 0 0bac0e053e933caa0a2f8aca728e1848
+
+% 1 1 0 091a4b29c6c3c14105e6d7e825932934
+
+@ 0 4 0 0ac60586bb6559740a0fac6da36eaf5b
++         `Path on Zip` olamayan bir ad `InvalidName` nedenli bir `Zip.Error` bildirir,
++         okunamayan bir dosya ise `Io.Error` bildirir.
++     entry #archive   bir yolun altındaki ağacı, isteğe bağlı bir `Zip.Compression` bayrağıyla arşivler
++   entry .Method   bir girdide kaydedilen sıkıştırma yöntemi: `Stored` ya da `Deflate`
+
+% 1 1 0 1abce7a9b40c70f807b0bec7b123c5db
+
+@ 0 6 0 03ff912a447de2130bf0cc3c101cc531
++         İstenen `Zip.Compression` politikasının aksine, bir girdinin baytlarının arşivde
++         gerçekte ne olduğu: deflate edilmiş biçimi içeriğinden küçük olmayacak bir girdi, politika ne olursa olsun
++         `Stored` olur. Başka bir yöntem kullanan bir arşiv, okunduğunda `UnsupportedMethod`
++         nedenli bir `Zip.Error` bildirir.
++     entry #id   yöntemin bir ZIP başlığındaki numarası: `Stored` için `0`, `Deflate` için `8`
++   entry .Compression   yeni girdileri sıkıştırma politikası: saklamak ya da deflate etmek
+
+% 1 1 0 0020eec6def441a6081909b1f388391f
+
+@ 0 5 0 1be7479db49a124b1d83bcc51c5b0ac5
++         Ham içerikten bir `Zip.Entry` yapıldığında bağlamsal bir değer olarak başvurulur ve
++         `directory.archive[Zip]`'ye bir bayrak olarak geçirilir. `Stored` her girdinin baytlarını
++         olduğu gibi tutar; `Deflate(level)` deflate eder, deflate'in küçültmeyeceği her girdi için
++         saklamaya geri döner. Deflate pneumatic'inkidir ve tek bir sıkıştırma düzeyi vardır, bu yüzden
++         `Deflate(0)`, zlib'in 0 düzeyinin yapacağı gibi saklar; diğer tüm düzeyler aynı biçimde deflate eder.
+
+% 0 1 0 0af85d2d4584af9d12bb8605bb68e43c
+
+% 0 1 0 1a6fba7ec3b71bd81f5deb1485204af9
+
+% 1 1 0 0cd1aba26319078c140ac2cb1c113554
+
+% 2 1 0 147a87a87b21c5c4040d47e3c180225c
+
+% 0 1 0 1c78a6f7f43d5ba11f3f8d0ead58c5dd
+
+% 0 1 0 03277e74cabbf3650feacd7afde9a504
+
+% 0 1 0 0f00e7dc253c4a000ef8be9a86d23b3a
+
+% 1 1 0 01d3090a793502d41149cf9101647381
+
+% 2 1 0 1a7baf6b5554e22c1f69cc3447bcd5cc
+
+% 4 1 0 04383e9f3746d6410a35fc2250c3fca4
+
+% 0 1 0 0802c79896e2e59107d65f54d69c8e34
+
+% 1 1 0 0ed9573c86708cb1118a9e13e9ff9c2d
+
+% 2 1 0 0dde70f3a15f360316e4a275ff04d616
+
+% 0 1 0 1f4d6e8610fe8c731e1e0379d9d4d31d
+
+% 1 1 0 1281c1be559e2d791a62fb1771bd5123
+
+% 2 1 0 1d02534c76211bbb116a687110487a27
+
+% 4 1 0 0fdf24510c43849f13fd6bd0aca2eb95
+
+% 0 1 0 050869e88ce8b8311dedc5aad66b4347
+
+% 1 1 0 0fa8148b4d43057a1fe3836eb1289b70
+
+% 2 1 0 0f649d006a58f34d19d06d22de61a7a9
+
+% 0 1 0 06815e163f7fc80707491a0170cb6846
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+@ 0 4 0 0a6eba7c67b3e4751189320a82837c66
++     entry .default   varsayılan politika, `Deflate(-1)`; içe aktarma olmadan örtük kapsamda bulunur
++     entry .Deflate   her girdiyi, deflate onu küçültmeyecek olmadıkça deflate eder
++       entry #level   istenen düzey; `0` saklar, diğer tüm düzeyler aynı biçimde deflate eder
++   entry .Entry   bir ZIP arşivinin bir girdisi: yolu, sıkıştırılmış içeriği ve başlık alanları
+
+% 1 1 0 060056013e5b2b6e170b588431b19a92
+
+@ 0 5 0 1ea0fd054bc474e30a9e771752efbf70
++         Değişmez bir değer: arşive göreli bir `#ref`, baytlarının saklandığı `#method`,
++         CRC-32'leri ve boyutları, saklanan baytların bir üreticisi, bir DOS zaman damgası ve bir arşivin
++         taşıyabileceği diğer her başlık alanı. Bir girdi `Streamable by Data` olan herhangi bir
++         içerikten yapılır, bağlamsal `Zip.Compression` altında bir kez sıkıştırılır ve
++         `.streamable` given'ı aracılığıyla, artımlı olarak açılarak, herhangi bir tür olarak okunur.
+
+% 2 1 0 1b8b0377d0b08924065604fb7bfe2b4e
+
+% 3 1 0 1a3f2b71ffbbd23f1a1aa45feada48ba
+
+% 4 1 0 196da67c7a875d5904ad04af9abd89ca
+
+% 0 1 0 15c01b294fb63eeb12f214421a322d6b
+
+% 0 1 0 09a207a70e7ba39814ab584185d9547d
+
+% 0 1 0 0cdde7fb0901bfc502360e39466648ea
+
+% 0 1 0 051aed030c7067db0c583232446896a7
+
+% 0 1 0 03c84cd7fcd484cb0bc3348cce4bfdc9
+
+% 1 1 0 060d5a3ef4d9d5dc1fcb2cb3f9f06ac6
+
+@ 0 8 0 0c2cac832d51aeb4199cd625f07fdf71
++         `#alignment` sonrasındaki başlık alanları, ayrıştırılan bir arşivin bayt bayt geri
++         yazılabilmesi için vardır: `Unset`, zeppelin'in kendisinin türettiği değer anlamına gelir (UTF-8 bayrağı
++         tam olarak ad gerektirdiğinde; sürüm 20, bir ZIP64 girdisi için 45; dış öznitelik
++         bir dizin için `0x10`, aksi halde 0; ek alan yok), bir değer ise aynen yazılır.
++         `#withHeaders` ile değiştirilirler; hizalama `#aligned` ile, dizin
++         bayrağı `#asDirectory` ile değiştirilir: case class'ın kendi `copy` metodu yakalama denetimli
++         koddan çağrılamaz, çünkü `#storedBytes` üreticisini saf bir
++         parametre üzerinden geçirirdi.
+
+% 0 1 0 171463546db9ece10cc4ddf84f6d2fb6
+
+% 0 1 0 065ddf38b7b25ce11485515cf3f3cde0
+
+@ 0 10 0 0ec81c24b319b3f30ac42b8b2ec58c76
++     entry .apply   akış olarak okunabilen herhangi bir içerikten yapılan, kapsamdaki politika altında sıkıştırılmış bir girdi
++         `Zip.Entry(ref, content)` içeriği bir kez okur, CRC-32'sini hesaplar ve onu bağlamsal
++         `Zip.Compression`'ın dediği gibi saklar ya da deflate eder; zaman damgası olarak DOS dönemini (1 Ocak
++         1980) kullanır. Her alanı açıkça alan, case class'ın tam kurucusu
++         aynı adı taşır.
++     entry .at   herhangi bir an türü olarak verilen bir değiştirilme zamanıyla, içerikten yapılan bir girdi
++         `.apply` gibidir; zaman, bir ZIP zaman damgası hiçbir saat dilimi kaydetmediğinden, girdinin DOS tarih ve saat
++         alanlarına UTC olarak kaydedilir. An, `Abstractable
++         across Instants to Long` olan herhangi bir tür olabilir; DOS'un temsil edemediği 1980 öncesi bir an
++         1980'in ilk saniyesi olarak kaydedilir ve DOS zamanları iki saniyelik hassasiyetle saklanır.
+
+% 2 1 0 0830a6e334adf5a40076ce1e8c68dd77
+
+% 3 1 0 0d45bbae3a69ca710185d596c5ddf0c8
+
+% 0 1 0 0c67f2a717400322177809ffaa236967
+
+% 1 1 0 116c96e182f70ef809aa058f34cf18aa
+
+@ 0 43 0 1af734adab5eeb4717fe597d53d200dc
++     entry .streamable   bir girdinin açılmış içeriğini bayt olarak ya da çözülebilir herhangi bir tür olarak okur
++         `Streamable by Data over Credit` given'ı; böylece bir girdi `read[Text]`, `read[Data]`
++         olarak ya da bir akıştan çözülebilen herhangi bir şey olarak okunabilir; her okuma yeni bir `#contents` akışıdır.
++     entry #ref   girdinin arşiv içindeki yolu
++     entry #method   baytlarının saklandığı sıkıştırma yöntemi, bir `Zip.Method` olarak
++     entry #crc32   sıkıştırılmamış içeriğin CRC-32'si
++     entry #uncompressedSize   içeriğin bayt cinsinden boyutu
++     entry #compressedSize   arşivde saklanan baytların boyutu
++     entry #storedBytes   saklanan (muhtemelen sıkıştırılmış) baytların okuma başına bir kez çağrılan üreticisi
++         Her okuma için yeniden çağrılır, böylece bağımsız bir `Zipfile`'dan okunan bir girdi her seferinde
++         kaynağını yeniden açar ve yeniden kullanılabilir kalır. `#contents` açılmış biçimdir.
++     entry #dosTime   paketlenmiş DOS saat biçiminde değiştirilme zamanı
++     entry #dosDate   paketlenmiş DOS tarih biçiminde değiştirilme tarihi
++     entry #directory   girdinin, adının sonunda `/` ile yazılan bir dizin olup olmadığı
++     entry #comment   girdinin yorumu ya da `Unset`
++     entry #alignment   girdinin verisinin başlaması gereken bayt katı; hizalama yoksa `1`
++     entry #flags   genel amaçlı bit bayrakları ya da zeppelin'in türettikleri için `Unset`
++         Bit 3 girdiyi akışlı olarak işaretler (`#streamed`): CRC'si ve boyutları yükten sonra bir veri
++         tanımlayıcısında yazılır; konum değiştiremeyen bir hedefe arşiv böyle yazılır.
++         Adın UTF-8 olduğunu belirten bit 11, varsayılan olarak tam da ad gerektirdiğinde ayarlanır.
++     entry #versionMadeBy   merkezi başlığın "version made by" alanı ya da zeppelin'in kendi değeri için `Unset`
++     entry #localVersion   yerel başlığın "version needed to extract" alanı ya da zeppelin'in kendi değeri için `Unset`
++     entry #centralVersion   merkezi başlığın "version needed to extract" alanı ya da zeppelin'in kendi değeri için `Unset`
++     entry #internalAttributes   iç dosya öznitelikleri ya da hiçbiri için `Unset`
++     entry #externalAttributes   bir Unix kipinin bulunduğu dış dosya öznitelikleri ya da varsayılan için `Unset`
++         Varsayılan, bir dizin için DOS dizin özniteliği olan `0x10`, aksi halde 0'dır. Bir
++         Unix kipi üst on altı bitte tutulur.
++     entry #localExtra   yerel başlığın ek alanı, ZIP64 kaydı olmadan, ya da `Unset`
++     entry #centralExtra   merkezi başlığın ek alanı, ZIP64 kaydı olmadan, ya da `Unset`
++         ZIP64 kaydı her iki ek alanın dışında bırakılır, çünkü yazıcı onu girdinin boyutlarından
++         ve konumundan yeniden oluşturur.
++     entry #localSizes   akışlı bir girdinin yerel başlığının CRC'sini ve boyutlarını yineleyip yinelemediği
++         Yazıcılar farklıdır: kimi yineler, kimi bunları yalnızca veri tanımlayıcısına bırakıp sıfır geçer.
++         Akışlı olmayan bir girdi için yok sayılır.
++     entry #streamed   `#flags`'in 3. bitine göre, girdinin yükünü bir veri tanımlayıcısının izleyip izlemediği
++     entry #contents   girdinin açılmış içeriği, her çağrıda yeni bir akış olarak
++         Bir `Deflate` girdisi artımlı olarak açılır, bu yüzden 2 GiB'ı aşanlar dahil her boyuttaki
++         yük sınırlı öbekler halinde okunur, açılır ve tüketilir.
++     entry #aligned   aynı girdi; verisinin bir bayt konumunun katında başlaması gerekir
++         `zipalign`'ın yaptığı gibi yerel başlığın ek alanı sıfır baytlarla doldurularak sağlanır.
++         Yalnızca, baytlarını bir okuyucunun doğrudan belleğe eşleyebileceği saklanmış bir girdi için anlamlıdır:
++         hizalanmış bir `classes.dex` ya da `resources.arsc` veya sayfaya hizalı (`4096`) yerel bir kütüphane
++         kopya gerektirmez.
+
+% 2 1 0 1b910724c891c639093b71f62918262e
+
+% 3 1 0 0cfbc21604f5c37e1839b97802068a81
+
+% 4 1 0 14358a597b70e2d106b3bbe05ecc19c7
+
+% 0 1 0 0bcd14ac3af2545219185a5b360c9820
+
+% 0 1 0 1ff27b9257ecc4e217ec9f07a585be08
+
+% 1 1 0 013461966d21e51b012dacdda0f16c01
+
+@ 0 7 0 1365bc334ebe1b420c19c5a60d07a42e
++     entry #asDirectory   aynı girdi, dizin olarak kaydedilmiş
++         Adı sonunda `/` ile serileştirilir ve DOS dizin özniteliği ayarlanır.
++     entry #withHeaders   başlık alanlarından bazıları değiştirilmiş aynı girdi
++         Her parametre — `flags`, `versionMadeBy`, `localVersion`, `centralVersion`,
++         `internalAttributes`, `externalAttributes`, `localExtra`, `centralExtra` ve
++         `localSizes` — varsayılan olarak girdinin mevcut değerini alır, böylece bir çağrı yalnızca ayarladığı
++         alanları adlandırır.
+
+% 2 1 0 14ecc634ccbd903f1202918070364eed
+
+% 3 1 0 06185d486e293e941c0ccb7eca2ada6e
+
+% 4 1 0 12fb9f6a70d9a07b0e02fb46819a4403
+
+% 0 1 0 1414bc1c113341ec1d7137992d78882d
+
+% 0 1 0 1401e9bea5172c7a078d35a08d979aee
+
+% 1 1 0 10d597a2b4981ed50fa5d485c205dde6
+
+@ 0 1 0 086dcc165fe69fb000d5727ffdcec60f
++   entry .Error   bir ZIP arşivini okuma, yazma ya da açma başarısızlığı, nedeniyle birlikte
+
+% 1 1 0 110d78b99dc114a01b574d1883464cf6
+
+@ 0 4 0 1859a4047b9eaf381569c1b9b9332fd9
++         Hata `↯/s.136.1`: _the ZIP operation failed because `reason`_; alt kodu
++         `Zip.Error.Reason`'ın numarasıdır. `Zipfile.read`, `Zipfile#entry`,
++         bir `Zipfile`'ın serileştirilmesi, bir arşivin `Zip` ya da `Jar` olarak açılması ve
++         `Zipfile.rebase` tarafından bildirilir.
+
+% 2 1 0 1fd4dfd08a6b8e341db528bf0ac6b558
+
+% 3 1 0 0c5622044e6cf7c50df77b4a7a2c5e31
+
+% 1 1 0 10c75085845bdbdf08b47c1db265ea53
+
+% 0 1 0 0192ef8f5c8f67f2163d849f2e5ab4c4
+
+% 0 1 0 19f616cedf5fd96c1eb49b733b60b39d
+
+% 1 1 0 1b024bb482f12f020ff5eeedee48e2bb
+
+@ 0 1 0 19aa2ea90119289003f3c5f9ccca9d39
++     entry .Reason   bir ZIP arşivinde ya da işleminde neyin yanlış olduğu, her biri kararlı bir numarayla
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 1 0 1dc99bc41c9997701b7c6ca7547e3b49
++           Her durumun kararlı bir numarası vardır:
+
+% 0 1 0 01eaeca5798d1a3b02d48ba44beec41c
+
+@ 0 1 0 01d268914a0d3e2d01fb4fa702406f38
++           column  Durum
+
+% 0 1 0 0004db7c0e557bc41b39d50a3f7070d0
+
+@ 0 3 0 1ebeb56cc16c7fc90354083da42a6588
++           column  İleti
++           column  Not
++           row  `DuplicateEntry(path)`  1  _the path `path` is a duplicate entry_  herhangi bir bayt serileştirilmeden önce reddedilir
+
+% 0 1 0 133d54a35e467a211464d3a9124c88c5
+
+@ 0 3 0 0e3a229cb87bcbe102ecf874290a3aba
++           row  `InvalidName(name)`  3  _the name `name` is not valid for a ZIP entry_  geçerli bir `Path on Zip` değil
++           row  `UnsupportedMethod(method)`  4  _the compression method `method` is not supported_  stored ya da deflate dışında herhangi biri
++           row  `MissingEocd`  5  _no end-of-central-directory record could be found_  yani baytlar bir ZIP arşivi değil
+
+% 0 1 0 10cc00bda4dbac7a1e1d21b6ec1f7fe1
+
+% 0 1 0 1910ab939c0cc6181c26bfec0309caae
+
+% 0 1 0 17ab75001486a54a110a31afb0a967d2
+
+@ 0 1 0 1b29a216d3ec3e580b8b8a97deda3bf5
++           row  `WriteUnsupported`  9  _ZIP archives cannot yet be opened for writing_  `Write` içeren bir kipte açılan arşiv
+
+% 0 1 0 1e1142f93520fd4f15bfab13e688393a
+
+% 0 1 0 06eefce5ebc9bdf9143d81cdaad67e8c
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
+
+@ 0 16 0 1d4a16a2c3cf626b1a534384cd0e5ee3
++       entry .DuplicateEntry   bir arşivdeki iki girdi aynı yolu paylaşıyor
++         entry #path   yinelenen yol
++       entry .NotFound   arşivde istenen yolda bir girdi yok
++         entry #path   istenen yol
++       entry .InvalidName   bir girdi adı bir arşiv içinde geçerli bir yol değil
++         entry #name   arşivin yazdığı haliyle ad
++       entry .UnsupportedMethod   bir girdi stored ya da deflate dışında bir sıkıştırma yöntemi kullanıyor
++         entry #method   girdinin başlığındaki yöntem numarası
++       entry .BadSignature   bir kaydın imzası o konumda beklenen imza değil
++         entry #expected   beklenen imza
++       entry .CannotWrite   bir arşiv yazılamadı
++         entry #detail   neyin yanlış gittiği
++       entry #number   nedenin 1 ile 11 arasındaki alt kodu
++     entry .communicable   her `Zip.Error.Reason`'ı _the ZIP archive ended unexpectedly_ gibi bir cümle olarak işler
++     entry #reason   neyin yanlış olduğu, bir `Zip.Error.Reason` olarak
++   entry .Event   bir ZIP arşivini okumanın günlüğe yazdıkları
+
+% 1 1 0 078b72eed5bccc321c02bc337c0d88ca
+
+@ 0 8 0 0d370e517fb84fbd15ef8174de2aa148
++         Bir yoldan `Zipfile.read`, `Log.Serialization` etiketiyle `info` düzeyinde `Read` kaydeder. Bu
++         okuma için kapsamda bir `Zip.Event is Loggable` bulunmalıdır; `logging.silentLogging`
++         onu atar.
++     entry .communicable   her olayı bir ileti olarak işler
++     entry .Read   bir arşiv okundu: _read `entries` entries from the zip archive `path`_
++       entry #path   arşivin yolu, metin olarak
++       entry #entries   içerdiği girdi sayısı
++   entry .Handle   bir blok süresince açılan, `zipfile` olarak erişilen bir arşiv
+
+% 1 1 0 12c958ba9ea3ee8000258b12e0172abd
+
+@ 0 5 0 15ea76fa7f4921ad01b7a5787c0e9c46
++         `path.open[Zip]()` ve `data.open[Zip]()`'nin sağladığı, blok içinde `zipfile`'ın
++         adlandırdığı kapsamlı tanıtıcı. Girdileri her okumada dosyayı yeniden açan bağımsız bir
++         `Zipfile`'ın aksine, bir `Zip.Handle`, dosya sistemi arka ucunun blok süresince açık tuttuğu
++         dosyanın tek bir görünümü üzerinden okur; böylece girdiler okuma başına açma ve kapama
++         olmadan okunur — ve buna karşılık blok içinde tüketilmelidir.
+
+% 2 1 0 0c08b6e60940bc8d0448fa40f0be5578
+
+% 3 1 0 075f5224f7690df801afb4aa4864e425
+
+% 4 1 0 09f61b59ca1fb8991de5e3a86e5b7307
+
+% 5 1 0 1d0e2bbf007d91cf080bbea4ba128071
+
+% 1 1 0 1df72dbc1dce8f6407bf7b8e5628418d
+
+% 0 1 0 0ce457194c18199d0a664f021fe2a429
+
+% 0 1 0 0ff4261ea2b89eb30e4e1c9af76c72a3
+
+% 0 1 0 167de41d58746bc719076025ec9d0fa8
+
+% 0 1 0 12d9f97331248bd71fb79675402ce514
+
+% 1 1 0 1bb7b8c50a4e2fe010aca076dd6a0642
+
+@ 0 2 0 0d3fc781ab6f5a2319f185aa126d4680
++         Bir yetenektir, bu yüzden yakalama denetimiyle derlenen çağıranlar için tanıtıcı ve
++         verdiği girdiler blokla sınırlıdır.
+
+% 0 1 0 05b78bb8bce360c70daa5fa4c47c4629
+
+% 0 1 0 02598879ef218ece01db3985c3f0735a
+
+@ 0 4 0 13ba76083714c01e07326f507f0dfe40
++     entry #entries   arşivin girdileri, merkezi dizinindeki sırayla
++     entry #entry   bir yoldaki girdi; yoksa `NotFound` nedenli bir `Zip.Error` bildirir
++     entry #comment   arşivin yorumu ya da `Unset`
++   entry .Openable   dosya sistemi arka ucu olan herhangi bir düzlemdeki yol için `path.open[Zip]()`'nin arkasındaki açıcı
+
+% 1 1 0 1986abdca09a669d083309930d9fdfa8
+
+@ 0 4 0 1c8158d0d386abc10188cfe4a8135c07
++         `Zip.openable` given'ı tarafından oluşturulur; bir çağıran sınıfı asla adlandırmaz. `Write` içeren bir kip,
++         arşivler şimdilik salt okunur açıldığından, `WriteUnsupported` nedenli bir `Zip.Error` bildirir.
++     entry #open   arşivi arka ucun dosya görünümü üzerinden ayrıştırır ve bloğu çalıştırır
++   entry .DataOpenable   zaten bellekte olan bir arşiv için `data.open[Zip]()`'nin arkasındaki açıcı
+
+% 1 1 0 0c6d618b6bee5be5054451f1a3f1e335
+
+@ 0 3 0 0957840be91c536b07c05fba15506441
++         `Zip.dataOpenable` given'ı tarafından oluşturulur. `Write` içeren bir kip `WriteUnsupported`
++         nedenli bir `Zip.Error` bildirir.
++     entry #open   arşivi baytlardan ayrıştırır ve bloğu tanıtıcısıyla çalıştırır
+
+@ 0 1 0 05f315dc490d349f078e29dc482b0793
++ entry .Zipfile   değişmez bir değer olarak ZIP arşivi: girdileri, yorumu ve baştaki baytları
+
+% 1 1 0 133736b562abd07f12c853da278e6731
+
+@ 0 5 0 0cb81c70b78e75890be3a4dc88b55dff
++       Bir `Zipfile`, eldeki arşivin tamamıdır: `Zip.Entry`'lerden oluşan bir `List`, isteğe bağlı bir arşiv
++       yorumu ve asıl arşivin önüne yerleştirilecek isteğe bağlı bir ham bayt `prefix`'i. Doğrudan
++       girdilerden yapılır, `.read` ile bir yoldan ya da baytlardan okunur veya
++       `directory.archive[Zip]()` ile üretilir; bir akış olarak serileştirilir, bu yüzden herhangi bir
++       hedefe `write` ile yazılır.
+
+% 2 1 0 128d018e3eced88b14642f855795377c
+
+% 3 1 0 15381a93ddc6e8a0095551b1cf498501
+
+% 4 1 0 0a5085fb407d2284176445729e8cbc87
+
+% 5 1 0 13df7869f2c0e00c061047eceb55aa46
+
+% 6 1 0 1ce3d14f3ef38ae10bc1cfe5b845204c
+
+% 0 1 0 0b1a7e211e92884b152d013f713fb2b2
+
+% 1 1 0 041863eca0f6d4e71b29eb621b1a83f0
+
+% 2 1 0 0be81e5794b1ee14108c0284f63e7871
+
+% 0 1 0 1c0776b8e34a019e0658cd09129183c4
+
+% 0 1 0 0e4e84be3dad8958021eba426c1ae340
+
+% 0 1 0 0493806620a27ab903a45370e2590736
+
+% 0 1 0 1c19913b0acf881b1050932e304f238b
+
+% 0 1 0 0f9802a621b9fcd915b974e515a98840
+
+% 0 1 0 10d7d3e3e15d6777141a49f0ce1f29c9
+
+% 1 1 0 0f078e4e5eac7d311809ad5f92ac5810
+
+@ 0 3 0 0c67c64b9f93d06317107c3fbf942d68
++       Bir yoldan okunan bir `Zipfile`'ın girdileri bağımsızdır: her okuma dosyayı arka uç
++       aracılığıyla yeniden açar, böylece değer her yerde kullanılabilir; bedeli okuma başına bir açmadır.
++       `path.open[Zip]()` ise bir blok süresince tek bir açık görünüm üzerinden okur.
+
+@ 0 5 0 13e3dd5612e983250edc1bfd71ac2287
++       Bir ZIP okuyucusu arşivin dizinini dosyanın başından değil sonundan
++       bulur ve kaydettiği her konum görelidir, bu yüzden rastgele baştaki baytlara eklenmiş bir arşiv
++       yine okunur. `prefix` bunun içindir: kendiliğinden açılan ya da doğrudan
++       çalıştırılabilen bir arşiv, ardından bir ZIP gelen bir başlatıcıdır. Baştaki baytları olan bir arşivi okumak
++       onları `prefix` olarak geri verir.
+
+% 1 1 0 166c77553d0abd5619d549a5acfe5d78
+
+% 2 1 0 0f092eb3504f211f022695f81be2f8a2
+
+@ 0 7 0 17a6f13b79e8aee711e0018884dabd5a
++   entry .read   bir arşivi bir yoldan ya da bellekteki baytlardan okur
++       `Zipfile.read(path)` merkezi dizini kapsamdaki `FilesystemBackend` aracılığıyla okur;
++       bir `Tactic[Io.Error]` ve bir `Tactic[Zip.Error]` gerektirir ve `Zip.Event.Read` kaydeder, bu yüzden
++       kapsamda bir `Zip.Event is Loggable` da bulunmalıdır. `Zipfile.read(data)` baytlardan okur ve
++       hiçbir şey kaydetmez. Burada yalnızca dizin ve her girdinin yerel başlığı okunur; yükler
++       girdiler okundukça okunur. ZIP arşivi olmayan baytlar için `MissingEocd`, arşivden
++       kaçacak bir girdi adı için `InvalidName` nedenli bir `Zip.Error` bildirir.
+
+% 2 1 0 1dd3b76c34af240a14d497ce3a078a6d
+
+% 3 1 0 05e8e2a67a921b5d10bd9bb7142c84f3
+
+% 1 1 0 08179c3df5912f8c1f58536a294a48ae
+
+% 0 1 0 1196fba2dd8f4bfd10ac74e8e9957175
+
+% 1 1 0 1061ce2d980c10d10d8cc7f9e9ce55aa
+
+@ 0 10 0 1902e1fc5787a7260878ba30a130cf07
++   entry .rebase   başına bayt eklendikten sonra bir ZIP64 arşivinin tek fiziksel konumunu kaydırır
++       Bir ZIP arşivinin kaydettiği her konum, tek bir istisnayla, merkezi dizinine göredir:
++       ZIP64 bulucusunun ZIP64 merkezi dizin sonu kaydına işaretçisi dosyadaki fiziksel bir
++       konumdur. Bir arşive birleştirme yoluyla bir önek eklemek ya da ondan bayt
++       kesmek tam olarak bu alanı geçersiz kılar. Zeppelin'in okuyucusu buna tahammül eder,
++       ancak JDK'nınki işaretçiyi izler ve ardından arşivi hiçbir tanılama vermeden
++       açmayı reddeder. `Zipfile.rebase(path, delta)` işaretçiyi kapsamdaki `FilesystemBackend` aracılığıyla
++       yerinde `delta` bayt kaydırır; ZIP64 bulucusu olmayan bir arşiv — 65.535 girdiden ve 4 GiB'tan
++       küçük her şey, yani neredeyse her şey — dokunulmadan bırakılır. Dosyanın dışına
++       çıkacak bir işaretçi `Zip64Error` nedenli bir `Zip.Error` bildirir.
+
+@ 0 17 0 00c985ea42edd9960a44e96a0076ab34
++       Bir `prefix` ile yazılan bir `Zipfile` yeniden tabanlama gerektirmez, çünkü konumları
++       önek yerindeyken hesaplanır.
++   entry .streamable   bir `Zipfile`'ı bir bayt akışı olarak serileştirir, böylece her yere yazılabilir
++       `Streamable by Data over Credit` given'ı; serileştirme yinelenen girdi adlarını reddettiğinden
++       bir `Tactic[Zip.Error]` gerektirir. `Zipfile`'ın companion nesnesindedir, bu yüzden
++       `path.write(zipfile)` içe aktarma gerektirmez.
++   entry #entries   arşivin girdileri, yazıldıkları sırayla
++   entry #comment   arşivin yorumu ya da `Unset`
++   entry #prefix   asıl arşivin önüne yerleştirilen ham baytlar ya da `Unset`
++   entry #entry   bir yoldaki girdi; yoksa `NotFound` nedenli bir `Zip.Error` bildirir
++   entry #serialize   girdilerinin yükleri sırayla açılan, tembel bir bayt akışı olarak arşiv
++       İki girdi aynı yolu paylaşıyorsa, hiçbir okuyucu onları çözemeyeceğinden, herhangi bir bayt üretilmeden önce
++       `DuplicateEntry` nedenli bir `Zip.Error` bildirir. Önce önek gelir, ardından her
++       girdinin yerel başlığı, yükü ve veri tanımlayıcısı — her yük ancak akış ona ulaştığında açılır
++       ve sınırlı öbekler halinde boşaltılır — ardından merkezi dizin ve son
++       kayıtları; bir girdi, bir konum ya da girdi sayısı özgün biçimi aştığı her yerde
++       ZIP64 kayıtlarıyla.
+
+@ 0 1 0 181845abf83ae2b51af592b209e1c946
++ entry .Jar   Java arşivleri için biçim: `path.open[Jar]()` ayrıştırılmış manifestle bir ZIP tanıtıcısı verir
+
+% 1 1 0 1fd6bd6bf6dc9c7b1ddb4350b5d3dee3
+
+@ 0 4 0 11a64dcfc709cf1d015adb33ec7fc9d4
++       Bir JAR bir ZIP'tir, bu yüzden onu `Jar` olarak açmak, `META-INF/MANIFEST.MF`'nin ana öznitelikleriyle
++       inceltilmiş bir `Zip.Handle` olan bir `Jar.JarHandle` verir; girdiler ve içerikleri `Zip`
++       biçimindekiyle tam olarak aynı davranır. Bir JAR, `Jar.manifest`'in ürettiği girdi başta olmak üzere,
++       herhangi bir `Zipfile` gibi yazılır.
+
+% 2 1 0 1aacd1083e7d329d0a9df3137e2281da
+
+% 3 1 0 1903f8e0bf945b251680fbd494de3546
+
+% 4 1 0 10e9e30f6c5ca83810768e9fbbbd79e2
+
+% 5 1 0 12f235b16154c3a414cfff25e78f7476
+
+% 6 1 0 1c13324f10efa80317b18932d3152765
+
+% 1 1 0 09b61aaf44ce2be11b600e13eb868346
+
+% 2 1 0 1048afc7b48242b60b74171c696ebe01
+
+% 0 1 0 1d9dba871db33e261045fd93bd8a9c54
+
+% 0 1 0 01f4842cf4f321aa12bb2c4e1f60ef5f
+
+% 0 1 0 009b058abbc575c6004ef491e6a7d1b2
+
+% 0 1 0 0ca07f862bff4ebc0efa056d5cdc19e2
+
+% 0 1 0 07a36df3657642d80750581d3bbd0857
+
+% 1 1 0 0d46e106fdf179c81fda7e1239a320f5
+
+% 1 1 0 11cd4683cd52e9b6136115739f4d3e32
+
+% 1 1 0 18397302048da7ed0147a291589430b2
+
+@ 0 6 0 17bf4c589d7529ea15b9fcdcbac270a8
++   entry .manifest   bir ana öznitelikler listesi için `META-INF/MANIFEST.MF` girdisi
++       Her öznitelik `Key: value` olarak yazılır; satırlar JAR belirtiminin 72 baytında, bir boşlukla
++       başlayan devam satırlarıyla kaydırılır, satır sonları `\r\n`'dir ve ana bölümü boş bir satır
++       bitirir. Girdi kapsamdaki `Zip.Compression` altında sıkıştırılır ve
++       gelenek onun `Zipfile` içinde ilk sırada olmasını tercih eder.
++   entry .JarHandle   açılmış bir JAR: manifestinin ana öznitelikleriyle bir `Zip.Handle`
+
+% 1 1 0 05e94faea536d34c07514d505fc36c61
+
+@ 0 7 0 104e6021f622271406e605171275f9cf
++         Bir `path.open[Jar]()` ya da `data.open[Jar]()` bloğu içinde `zipfile`'ın adlandırdığı şey. Girdileri
++         ve onları okumak bir `Zip.Handle`'ınkilerle aynıdır.
++     entry #manifest   manifestin ana öznitelikleri ya da arşivde manifest yoksa boş bir eşlem
++         `META-INF/MANIFEST.MF`'den okunur: belirtimin gerektirdiği gibi devam satırları (bir boşlukla başlayan)
++         önlerindeki özniteliğe yeniden katılır ve ayrıştırma ana bölümü bitiren ilk
++         boş satırda durur, bu yüzden girdi başına bölümler dahil edilmez.
++   entry .JarOpenable   dosya sistemi arka ucu olan herhangi bir düzlemdeki yol için `path.open[Jar]()`'ın arkasındaki açıcı
+
+% 1 1 0 1d010e583ae55e9a0073bc5e84050080
+
+@ 0 4 0 1ac2c74acd579ddf1a17d368f5d530e1
++         `Jar.openable` given'ı tarafından oluşturulur. `Write` içeren bir kip `WriteUnsupported`
++         nedenli bir `Zip.Error` bildirir.
++     entry #open   arşivi arka ucun dosya görünümü üzerinden ayrıştırır ve bloğu çalıştırır
++   entry .JarDataOpenable   zaten bellekte olan bir JAR için `data.open[Jar]()`'ın arkasındaki açıcı
+
+% 1 1 0 05deddc83025555b03c3f80f6064b941
+
+@ 0 7 0 0939113282c865220d799a87cab2222c
++         `Jar.dataOpenable` given'ı tarafından oluşturulur.
++     entry #open   arşivi baytlardan ayrıştırır ve bloğu tanıtıcısıyla çalıştırır
++   entry .openable   bir yoldaki JAR'ı `Jar` olarak açar: `path.open[Jar]()`
++       Yolun düzlemi için bir `FilesystemBackend`, bir `Tactic[Zip.Error]` ve bir
++       `Tactic[Io.Error]` gerektirir. `Jar`'ın companion nesnesindedir, bu yüzden içe aktarma gerektirmez.
++   entry .dataOpenable   bellekteki bir JAR'ı `Jar` olarak açar: `data.open[Jar]()`
++       Bir `Tactic[Zip.Error]` gerektirir. `Jar`'ın companion nesnesindedir, bu yüzden içe aktarma gerektirmez.
+
+@ 0 4 0 0457a0ae1821056f0440a90e4e93a454
++ entry .zipfile   bir `path.open[Zip]()` ya da `open[Jar]` bloğu içinde kapsamdaki arşiv tanıtıcısı
++     galilei'nin `file`'ının açık bir dosyayı adlandırması gibi, bağlamsal `Zip.Handle`'ı adlandırır.
++     Transparent'tır, bu yüzden türü tanıtıcının kendi kesin türüdür: bir `open[Jar]` bloğu içinde
++     `manifest` içeren bir `Jar.JarHandle`.
+
+% 2 1 0 05d096a49379936c1bd44a6010244f15
+
+% 3 1 0 1cfbe987c1d0012707a3ab56d49eadcc
+
+% 1 1 0 0131c69c6998e20b073cb77c91c7dfbd
+
+% 1 1 0 07780dfd83bc4a2306ed804b6de043b1
+
+% 0 1 0 0bf6db96624e2cda0e2f2ce05bb912a3
+
+% 0 1 0 105a46f3f55eb1f617c3717ba8e2564f
+
+% 0 1 0 1d14c913af4e82a11ef36885e9790056
+
+% 0 1 0 134a594970cb4c031733a19a40b45e13
+
+% 1 1 0 078bc06d88eacf88186e10b746cc98dd

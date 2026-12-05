@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 11 0 0a1534eb6244a3580c54a640f26c9114
++         `#name`, given'ın baş sembolünün nitelikli adıdır — türetilmiş bir örnek için
++         türetme metodununki — ve `#tpe`, argümanın genişletilmiş türüdür; bir stenography
++         `Syntax`'ı olarak.
++     entry #name   sağlanan given'ın ya da onu türeten metodun nitelikli adı
++     entry #tpe   sentezlenen argümanın genişletilmiş türü, bir `Syntax` olarak
++   entry .scan   türü denetlenmiş bir ağaçtaki ayrıntılandırılmış her çağrı noktası, konuma göre sıralı
++       Bir `Quotes` ve türü denetlenmiş bir `Tree` alır ve `#start`'a göre sıralanmış bir
++       `List[Elaboration]` döndürür; tek bir çağrının birkaç bölümünün tür ve given argümanlarını birleştirir.
++       Tarama canlı bir tür denetleyici çalıştırmasında da TASTy'den açılan ağaçlarda da aynı biçimde çalışır:
++       çıkarsanan bir tür argümanı, sarıldığı fonksiyon ağacının tamamını kaplamasından,
++       sentezlenen bir `using` argümanı ise bölümünün sonunda sıfır genişlikte olmasından tanınır.
+
+@ 0 22 0 148b12f20bffac88145bc12f6cefaeb4
++         Bir `KeywordPattern` dalının, ters çevrilmiş bağlamın tek bir sözcük birimine karşı eşleştirdiği
++         öğe. `Exact(lexeme)` tek bir sözcük birimini eşler; sınıf öğeleri joker
++         mekanizmasıdır ve özenle derlenmiş bir ağacın her somut bağlamı tek tek saymadan
++         genelleşmesini sağlar: `AnyKeyword` herhangi bir `Lexeme.Keyword`'ü; `AnySymbol` herhangi bir
++         `Lexeme.Symbol`'ü, yani `+`, `::` ve `++` gibi işleçlerin açık sınıfını; `ValueEnd`
++         bir ifadeyi bitiren herhangi bir belirteci (kapanış parantezi, bir terim tanımlayıcısı ya da bir
++         değişmez); `TypeEnd` bir türü bitiren herhangi bir belirteci (bir tür tanımlayıcısı ya da kapanış `]`);
++         `AnyOf(lexemes)` bir kümenin herhangi bir öğesini; `Any` ise her sözcük birimini eşler.
++     entry #matches   bu öğenin bir sözcük birimini kabul edip etmediği
++   entry .Expectation   dilbilgisinin düzeltme iminde beklediği, anahtar sözcük olmayan içerik
++       Bir enum: taze bir terim adının yazıldığı yerde (`val`, `def` sonrasında
++       ya da bir parametrenin başında) `TermBinding`, bu yüzden üye tamamlamaları bastırılmalıdır;
++       taze bir tür adının yazıldığı yerde (`class`, `trait`, `type` sonrasında) `TypeBinding`;
++       yalnızca bir türün gelebileceği yerde (`new`, `extends`, bir tür belirtiminin
++       `:`'ünden sonra) `TypeIdentifier`, bu yüzden öneriler türlerle daraltılır; ve hiçbir anahtar sözcüğün mümkün olmadığı ama
++       üye tamamlamalarının geçerli kaldığı yerde, `.` sonrasında olduğu gibi, `Nothing`.
++   entry #result   şimdiye kadar eşleşen bağlamın belirlediği anahtar sözcükler ya da çevreleyen düğümünkini devralmak için `Unset`
++   entry #branches   bu düğümün incelmeleri; her biri bir `Element` ve eşleştiğinde inilecek alt ağaç
++   entry #apply   düzeltme iminden dışa doğru okunan, ters çevrilmiş bir sözcük birimi bağlamı için anahtar sözcükleri arar
++       İlk eşleşen yol boyunca bulunan en derin `Keywords`'ü ya da o yoldaki hiçbir düğümün sonucu yoksa
++       `Keywords.empty`'yi döndürür. Bağlam yalnızca ağacın derinliği kadar tüketilir;
++       bu yüzden uzun bir satırın tamamını vermek, yalnızca son belirteçlerini vermekten daha pahalı değildir.

@@ -1,0 +1,531 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 015587dc09e5240f1c3b9da7d11009cd
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1c84feaa32907a2a1fe8e8afd1e6cbb4
++ info   iki değerin yapısal karşılaştırması: alanlara ve öğelere ayrıştırma ve farkların yan yana konması
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 06a482676938ebbc142192fd321d7ff0
++     _Chiaroscuro_, başarısız bir doğrulamanın ardındaki karşıtlıktır. Bir test çerçevesinin
++     "X bekleniyordu ama Y bulundu" iletisini iki `toString` olarak yazdırıp okuyucuyu farkı gözle bulmaya
++     bıraktığı yerde, her iki değeri de **ayrıştırır** — case class'ları alanlara, koleksiyonları hizalanmış
++     öğelere, isteğe bağlı değerleri var olma ya da yokluğa, metni karakterlere — ve iki ayrıştırmayı
++     **yan yana koyar**; böylece rapor, farklı yaprakları işaretlenmiş bir ağaçtır: iki fark eden bir
++     yaş, bir öğesi değiştirilmiş bir liste, değişen karakterleri şeritlenmiş bir
++     metin.
+
+% 2 1 0 12b5f1b9e578ecca18217aca2a9fced0
+
+% 3 1 0 1789a3743ce0b10d0cd595cde64af9e1
+
+% 0 1 0 18ee8e1ba585b2ee198a70721d374a1a
+
+% 0 1 0 1793b50cb06822170a8fc5a992ff2606
+
+% 0 1 0 1d03397bdfa2a6701f08105fec460a3b
+
+% 0 1 0 1d88fb3a5acb32d7199216a6c07d94f2
+
+% 1 1 0 1ec392da29f79cb719b3da357f191860
+
+@ 0 12 0 02e802d2770cb3430bc951e6ad989278
++     İşi üç tür sınıfı yapar. `Decomposable` bir değeri bir `Decomposition`'a dönüştürür — bir
++     `Primitive` yaprak, adlandırılmış alanlardan oluşan bir `Product`, öğelerden oluşan bir `Sequence` ya da varyantını saran
++     bir `Sum` — ve herhangi bir case class, enum, koleksiyon ya da isteğe bağlı değer için türetilir;
++     kalan her yaprak `Inspectable` üzerinden işlenir, böylece bir başarısızlık tam olarak
++     `.inspect`'in gösterdiğini gösterir. `Contrastable` iki değeri bir `Juxtaposition`'a dönüştürür — `Same`,
++     `Different` (`+2` gibi isteğe bağlı bir farkla) ya da etiketli çocuklardan oluşan bir `Collation` —
++     ve benzer şekilde türetilir; sayılar (işaretli farkı bildirir), kümeler (her tarafın yalnızca kendisinde
++     olanı bildirir), istisnalar ve metin için elle yazılmış temeller vardır. Diziler dissonance'ın diff'i
++     üzerinden hizalanır; böylece bir ekleme, sonraki her öğenin farklı olması olarak değil bir ekleme olarak,
++     değişen bir öğe ise değişen alana kadar ayrıştırılmış tek bir
++     değiştirme olarak gösterilir. `Similarity`, bu iyileştirme için "eşleştirilecek kadar benzer"
++     kavramının takılabilir biçimidir.
+
+@ 0 3 0 12dd21e70cfaf98401556c7039f669e6
++     probably test çerçevesinin tanı motoru, bir ana bilgisayar istediğinde başarısız bir eşitliğin
++     iki tarafı üzerinde `contrast`'ı çağırır, `Juxtaposition`'ı bir `Verdict.Detail.Compare` olarak kaydeder ve bir ana bilgisayar için
++     `TestEvent.CompareRow`'lara düzleştirir; `Harness#capture` ise `decompose` edilmiş bir değeri kaydeder.
+
+@ 0 8 0 00ec618bc72d58741aadfefc3cfe6c2c
++     Kütüphanenin iki bileşeni vardır. `chiaroscuro.core` (JVM, Scala.js ve Scala Native)
++     tür sınıflarını ve iki ağacı içerir; `chiaroscuro.render` ise `JuxtapositionPalette`'i ve
++     bir `Juxtaposition`'ı terminal için biçemli bir farklar tablosu olarak işleyen
++     `teletypeables.juxtapositionTeletype` given'ını ekler. Her şey `soundness` şemsiye
++     modülüne dışa aktarılır; `teletypeables` seçim paketi şemsiyenin kendi paketiyle birleşir ve
++     given'ı adıyla içe aktarılır, çünkü `import soundness.*` given'ları içe aktarmaz — ayrıca
++     escapade herhangi bir `Showable` değeri biçemsiz işler; dolayısıyla içe aktarmayı unutan bir çağrı noktası
++     derlenemez olmak yerine enum'un metnini yazdırır.
+
+% 0 1 0 126d4430e82066a01dde3a794048ac94
+
+% 0 1 0 1f42fa97c9d7c76d1df0f2012427b25b
+
+% 0 1 0 179c3dfbc1570928005eea298ec5f5b9
+
+% 0 1 0 16a2f7c83ee0afd21ee464348f8cf9b8
+
+% 0 1 0 190bcb346d1952440bc4c807d0b1fbe7
+
+@ 0 4 0 18f0580a3fd4a0311ab259cd569e01b9
++ entry .decompose   `value.decompose`: `Decomposable`'ı üzerinden bir `Decomposition` olarak değer
++     Neredeyse her şey için türetilen bir `Decomposable`'a sahip herhangi bir değer üzerinde bir genişletme:
++     `24.decompose`, `Decomposition.Primitive(t"Int", t"24", 24)`'tür ve bir case class, alanlarından oluşan bir
++     `Decomposition.Product`'tır.
+
+% 2 1 0 1bfd96e88f98567f0bc1ae4881a64a0f
+
+% 3 1 0 0d6cbc7cb1b42088065f8462e1310302
+
+% 0 1 0 13620d89823384a20318b636c938c1ca
+
+% 0 1 0 13ab68abd3ec972d046f93df4d3756a1
+
+% 0 1 0 11d713e744499b761dbeaef323566385
+
+% 1 1 0 07850df4413837521a290d6eb00f417b
+
+@ 0 5 0 0efc1195c04da1801da03158c8d80f54
++ entry .contrast   `left.contrast(right)`: `Contrastable`'ları üzerinden yan yana konmuş iki değer
++     case class'lar, enum'lar, koleksiyonlar ve `Decomposable` ya da `Showable` olan her şey için türetilen
++     bir `Contrastable`'a sahip herhangi bir değer üzerinde bir genişletme. Soldaki değer beklenen,
++     sağdaki gözlenen değerdir; başarısız bir doğrulamanın işlenişi de onları böyle
++     etiketler. Eşit değerler `Juxtaposition.Same` verir.
+
+% 2 1 0 1895662e49632ca318ac0aed7c628892
+
+% 3 1 0 011fae6348486b630bf33a6b6270422e
+
+% 0 1 0 100106d4c74317970ea37c930a2a4d09
+
+% 0 1 0 096451e2e98252af02b846c1db830f6e
+
+% 0 1 0 1664ec68d1b3e7a40e5b7ac08256aa2c
+
+% 1 1 0 084bd78f5c5f2086036f9aa1de3955aa
+
+@ 0 1 0 08c99927e68572ef1236e92ed3470cbb
++ entry .Contrastable   bir türün iki değerinin farklarından oluşan bir `Juxtaposition` içinde nasıl yan yana konduğu
+
+% 1 1 0 0197d54baa4fdd8500c7b6a1ce514c85
+
+@ 0 8 0 0356eab8aae182831252446f418fcd2f
++       `contrast`'ın arkasındaki tür sınıfı. `.derived` given'ı şu sırayla çözülür: tür için bir
++       `Contrastable.Foundation` (sayılar, kümeler,
++       istisnalar, metin ve `Decomposition`'ın kendisi için elle yazılmış örnekler); alan alan
++       yan yana koyarak alan adıyla etiketlenmiş bir `Collation` üreten bir case class türetmesi; iki
++       varyantın ayrıştırmalarını yan yana koyan bir enum türetmesi; aksi halde ise iki değerin
++       `Decomposition`'larının yan yana konması; koleksiyonlar,
++       isteğe bağlı değerler ve iç içe yapılar bunu kullanır. Yalnızca bir `Showable`'a sahip bir tür
++       `Foundation.showable`'a düşer: eşitse `Same`, değilse gösterilen iki metnin `Different`'ı.
+
+% 2 1 0 17dda7fe8e3da6bd0c5240af887505ca
+
+% 3 1 0 0554d95459b75cc81b31d9e5b40d27c9
+
+% 5 1 0 0e1822c9d2f3759c1a3a5a450a36a6a3
+
+% 0 1 0 14de558d96c494be1d01889e976c936b
+
+% 0 1 0 025192f232bc27981161de3f06a3913f
+
+% 0 1 0 148b6d6ef1bf1b0a05f46389bbb040d8
+
+% 0 1 0 15ef5f70f7dbf9c91e5db456ce6caafa
+
+% 1 1 0 1371f82e68cbe4b119f8abc7258995b1
+
+@ 0 2 0 01ddb704aee77eef14ddb6c3e8b8c8e8
++       Bir `Contrastable` saf bir tür sınıfıdır; `#contramap`, başka bir türden buna giden bir
++       fonksiyonla o tür için bir tane oluşturur.
+
+% 1 1 0 0f6a28305b1ad1e312df2dbc54b0858e
+
+% 1 1 0 052c5336ee96b4f91e68f12363bad9ed
+
+% 1 1 0 185fe01db0b7376f11786f70b351231b
+
+@ 0 3 0 0ee0e3d0aba61ce1037ec8c1c041419f
++   entry .derived   örtük kapsamda, herhangi bir tür için bir `Contrastable` türeten inline given
++       Önce temel, sonra çarpım, sonra toplam, sonra ayrıştırmayla.
++   entry .Derivation   çarpımlar ve toplamlar için `Contrastable`'ın wisteria türetmesi
+
+% 1 1 0 19ef5cc12073914c103a6371450433cf
+
+@ 0 7 0 1c96475c9a7e80b90d1f705d04dc2fdd
++         Bir `Derivable[Contrastable]`: `conjunction` bir case class'ı alan alan
++         bir `Collation` içinde yan yana koyar (ya da ikisi eşit olduğunda gösterilen değerin `Same`'i) ve
++         `disjunction` bir enum'u varyantlarının ayrıştırmalarıyla. Doğrudan çağrılmak yerine
++         `.derived` üzerinden erişilir.
++     entry .conjunction   bir case class, alan alan
++     entry .disjunction   bir enum, varyantlarıyla
++   entry .Foundation   elle yazılmış örnekler ve çağıranın kendi örneğinin genişlettiği trait
+
+% 1 1 0 1bd6284d6fa330d11fe510d6007dc942
+
+@ 0 6 0 17d3369d292927ee143b2a1d446fdf67
++         **Trait** olarak `Contrastable.Foundation`, tek soyut metodu `#juxtaposition` olan bir
++         `Contrastable`'dır; `.derived` herhangi bir türetmeden önce bir `Foundation` dener; dolayısıyla
++         karşıtlığı yapısal olmaması gereken bir tür (kimliği olan bir tür ya da anlamlı bir farkı olan
++         bir sayı) eşlik eden nesnesinde bir tane sağlar. **Nesne** olarak, her biri örtük kapsamda olan
++         standart temelleri barındırır ve en düşük öncelikli `showable`'ı
++         `Contrastable.Protofoundation`'dan miras alır.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 04a1a934086c0b401f08a9325263c73d
+
+% 0 1 0 07b1eb30182ba34702c408ecac6e6446
+
+% 0 1 0 14782ddf9a35854914e427c1fb97b4fd
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 21 0 10368be9c9509f0a0a2d521e1d5de3ea
++     entry .decomposition   yapısal olarak yan yana konmuş iki `Decomposition`
++     entry .int   iki `Int`: `Same` ya da işaretli farkla `Different`
++     entry .short   iki `Short`, `.int` gibi
++     entry .byte   iki `Byte`, `.int` gibi
++     entry .long   iki `Long`: `Same` ya da işaretli farkla, `+2` veya `-3`, `Different`
++     entry .float   iki `Float`, `.double` gibi
++     entry .double   iki `Double`: dört anlamlı basamağa kadar işaretli farkla `Different`
++         Her iki taraf da birbirinden ayırt edilecek kadar ondalık basamakla gösterilir; fark
++         pozitif olduğunda artı işaretiyle gösterilir.
++     entry .set   `Showable` öğeli iki `Set`: her tarafın yalnızca kendisinde olan
++         Fark, yalnızca sağda olan öğeler için `+{4}`, yalnızca solda olanlar için
++         `-{1}`, her ikisi için `-{1}╱+{4}` olarak okunur; beşten fazla öğeli kümeler kısaltılır.
++     entry .exception   iki `Exception`: sınıfları ve iletileri aynıysa aynı
++     entry .string   iki `String`, `.text` gibi
++     entry .text   iki `Text`, karakter karakter
++         Karakterler dissonance'ın diff'iyle hizalanır; böylece bir ekleme ya da silme,
++         sonraki her karakterin farklı olması olarak değil tek bir işlem olarak gösterilir; sonuç, çocukları
++         tek karakterler olan ve `Text` adlı bir `Collation`'dır; terminal
++         işleyicisi bunu iki şeritli satır olarak gösterir.
++     entry #juxtaposition   iki değerin yan yana konması
++   entry .Protofoundation   en düşük öncelikli `showable` given'ını barındıran, `Foundation`'ın eşlik eden nesnesinin tabanı
+
+% 1 1 0 0f2f7d70dfef86731aba7837c69a3d70
+
+@ 0 11 0 0c992c6d4dfaaa3a065d5898d0828e3a
++         `Contrastable.Foundation`, `showable`'ı buradan miras alır; böylece her temel onu geçer.
++     entry #showable   herhangi bir `Showable` tür: eşitse `Same`, değilse gösterilen iki metnin `Different`'ı
++   entry .nothing   her çifti `Same` olarak bildiren ve soldaki değerin ayrıştırmasını gösteren bir `Contrastable`
++       Inline; tür için bir `Decomposable` gerektirir. Bir `Contrastable` gerektiren ancak
++       karşılaştıracak hiçbir şeyi olmayan bir konum için.
++   entry .juxtaposition   herhangi bir biçimdeki iki `Decomposition`'ı, sonuç için bir tür adıyla yan yana koyar
++       Eşit başvurular `Same`'dir; iki `Primitive` metinleriyle `Different`'tır; iki
++       `Sequence` `.comparison` ile hizalanır; iki `Product`, alan adlarının birleşimi üzerinde bir
++       `Collation`'dır; bir tarafta bulunmayan bir alan bir boşlukla karşılaştırılır; iki
++       `Sum` varyantlarını karşılaştırır (farklı olduklarında her iki türü de adlandırarak, `Circle/Square`);
++       farklı biçimlerdeki iki ayrıştırma ise türleriyle `Different`'tır,
+
+% 0 1 0 10b863306453ebe406b2954d1d5b4043
+
+@ 0 8 0 0df29dc7fae5bcc41470454ec44e8d4c
++   entry .comparison   iki ayrıştırma dizisini bir diff ile, etiketli satırlardan oluşan bir `Collation` olarak hizalar
++       Her satır indisleriyle etiketlenir: her iki tarafta aynı indisteki bir öğe için `3`,
++       indisler farklı olduğunda `³╱₂` (üst simge sol, alt simge sağ), bir ekleme için
++       ` ╱₂`, bir silme için `³╱ `. Değiştirilmiş bir öğe özyinelemeli olarak yan yana konur; böylece
++       tek bir alanı değişmiş bir kayıt, o alanın farkı olarak gösterilir. Diff,
++       dissonance'ın on genişlikli pencereli `rdiff`'idir.
++   entry #juxtaposition   türün iki değerinin yan yana konması
++   entry #contramap   başka bir tür için, onu bu türe eşleyerek bir `Contrastable`
+
+@ 0 1 0 0667fdee091d968a1e40d5b793f692f2
++ entry .Decomposable   bir değerin görüntülenmek üzere bir `Decomposition`'a nasıl ayrıştırıldığı
+
+% 1 1 0 02523ca6969c1d2f0f6d10a5d658ce37
+
+@ 0 12 0 0ece32430decb2821742795c5f1cad47
++       `decompose`'un arkasındaki tür sınıfı; `Harness#capture` ve doğrulama makrolarının
++       bir başarısızlığın her iki tarafını işlemek için kullandığı da budur. `derived` given'ı şu sırayla çözülür:
++       tür için bir `Decomposable.Base` (`Text`, `Int`, `String`, `Decomposition`); adlandırılmış alanlardan
++       oluşan bir `Product`'a case class türetmesi; bir `Sum`'a enum türetmesi;
++       bir `Any` yaprağı olarak `Any`, `AnyRef` ve `Matchable`; değerin ya da `∅` olarak gösterilen bir `Unset`
++       yaprağının `Optional` adlı bir `Sum`'ı olarak bir `Optional`; ve kalan her
++       yaprak, kendi türetmesi her zaman başarılı olan `Inspectable` üzerinden; böylece bir `Char`
++       `'a'` olarak işlenir, bir `Double` kapsamdaki bir `Decimalizer` tarafından yuvarlanmaz ve hiçbirine sahip olmayan
++       bir tür `Inspectable`'ın işaretli `toString`'ine düşer. Eşlik eden nesnenin `.list`, `.sequence` ve
++       `.frozenArray`'i koleksiyonları öğe öğe ayrıştırır. Eşlik eden nesne
++       `derived`, `primitive`, `any` ve `Derivation`'ı `Decomposable2`'den, `fallback`'i ise
++       `Decomposable3`'ten miras alır.
+
+% 2 1 0 081017c8f0ea86ca0bdd21ad2c2b7663
+
+% 3 1 0 0ca5be12fc0f35ed154ba53c46604823
+
+% 5 1 0 1a3896417d5f22c9073a30173677e671
+
+% 0 1 0 0542b8184bdc1bec15d462b0eb41b8bc
+
+% 0 1 0 07824561bd64858108d74732513ecd0c
+
+% 0 1 0 020f4d6c2fe8d4e01ff3b6eb6a309b0a
+
+% 0 1 0 1d603c94b960b7651d85805b8fdc3e39
+
+% 1 1 0 0534803debaafcd6194250ac05739831
+
+@ 0 3 0 0f003d5b90e58f241b8865e57fd9f6dd
++       Ayrıştırma yaprakları `Showable` üzerinden değil `Inspectable` üzerinden işler: bir test başarısızlığını
++       bir programcı okur, dolayısıyla `.inspect`'in gösterdiğini göstermelidir; `Showable` ve
++       `Inspectable`'ı uyuşmayan bir tür ikincisine göre ayrıştırılır.
+
+% 0 1 0 1e5655353a7565ec1c5e7e4df538da8b
+
+% 0 1 0 0332d6654a61f09c00ecbd613acb4263
+
+% 0 1 0 03ec24798555039b13e1fae02f0e6f64
+
+@ 0 1 0 0efb013b712c58ee1bbe6cead4c29521
++   entry .Base   elle yazılmış yaprak örnekleri ve çağıranın kendi örneğinin genişlettiği trait
+
+% 1 1 0 04885834aa82e14b1b78eb1183a9fca0
+
+@ 0 11 0 0f258563d09c1b6d0437c730d2538aa8
++         **Trait** olarak `Decomposable.Base`, `derived`'ın herhangi bir türetmeden önce denediği bir
++         `Decomposable`'dır; **nesne** olarak standart yaprakları barındırır.
++     entry .text   `Text` adlı bir `Primitive` olarak `Text`
++     entry .int   `Int` adlı bir `Primitive` olarak `Int`
++     entry .string   `String` adlı bir `Primitive` olarak `String`
++     entry .decomposition   kendisi olarak bir `Decomposition`
++     entry #decomposition   bir değerin ayrıştırması
++   entry .list   ayrıştırılabilir öğeli herhangi bir `List`, `List` adlı bir `Sequence` olarak
++   entry .sequence   ayrıştırılabilir öğeli herhangi bir `Sequence`, `Sequence` adlı bir `Sequence` olarak
++   entry .frozenArray   ayrıştırılabilir öğeli dondurulmuş bir `Array[element]^{}`, `Array` adlı bir `Sequence` olarak
++   entry #decomposition   bir değerin ayrıştırması
+
+@ 0 1 0 082952b9d271d97711fa8b6137d37d63
++ entry .Decomposable2   `Decomposable`'ın eşlik eden nesnesinin `derived`, `primitive`, `any` ve `Derivation`'ı barındıran taban trait'i
+
+% 1 1 0 0786a7edc332de870508415256423bfa
+
+% 2 1 0 0f045a3bb88908001ecae41f6d48f1ae
+
+@ 0 13 0 090ac6401e70020b1ea274ade003bb70
++       Bir öncelik katmanı: üyelerine, eşlik eden nesnenin buradan miras aldığı
++       `Decomposable.derived`, `Decomposable.primitive`, `Decomposable.any` ve `Decomposable.Derivation`
++       olarak erişilir.
++   entry #derived   örtük kapsamda, herhangi bir tür için bir `Decomposable` türeten inline given
++       `Decomposable.derived` olarak erişilir. Base, sonra çarpım, sonra toplam, sonra `Any`, sonra
++       `Optional`, sonra `Inspectable`.
++   entry #primitive   her değeri `toString` ile verilen tür adının bir `Primitive`'i olarak işleyen bir `Decomposable`
++   entry #any   her değeri `toString` ile `Any` adlı bir `Primitive` olarak işleyen bir `Decomposable`
++       Bir testin sonuç türü için daha iyi bir örnek türetilemediğinde doğrulama makrolarının
++       kullandığı.
++   entry #Derivation   çarpımlar ve toplamlar için `Decomposable`'ın wisteria türetmesi
++     entry .conjunction   etiketlere göre, alanlarından oluşan bir `Product` olarak bir case class
++     entry .disjunction   varyantının ayrıştırmasından oluşan bir `Sum` olarak bir enum
+
+@ 0 1 0 1083006c00e5b9731b9c2791c072eb1c
++ entry .Decomposable3   `Decomposable`'ın eşlik eden nesnesinin `fallback`'i barındıran en düşük öncelik katmanı
+
+% 1 1 0 1b0ac97c22c4739c00aa4549f328ccfb
+
+% 2 1 0 17ad12e17de2720f03d300093fa3a237
+
+@ 0 2 0 072273ae073726910a828ffa99c5cb5c
++       Eşlik eden nesnenin buradan miras aldığı `Decomposable.fallback` olarak erişilir.
++   entry #fallback   en düşük öncelikli given: herhangi bir tür için `toString` ile `Any` adlı bir `Primitive`
+
+@ 0 1 0 0aff1b7d1fb326a913abd4f9296ca260
++ entry .Decomposition   görüntülenmek üzere ayrıştırılmış bir değer: bir yaprak, alanlardan oluşan bir çarpım, bir dizi ya da bir toplam
+
+% 1 1 0 154ec192984b74e0015d820f6879d845
+
+@ 0 8 0 1eb0d3243d4a38c21485d9a6edc12851
++       Dört durum: `Primitive(typeName, value, ref)`, işlenmiş metniyle bir yapraktır;
++       `Product(name, values, ref)`, etiketlere göre alanlarıyla bir case class; `Sequence(name,
++       values, ref)`, bir koleksiyonun öğeleri; ve `Sum(name, value, ref)`, varyantını saran bir enum ya da
++       `Optional`. Her biri özgün değeri `#ref` olarak tutar;
++       `Contrastable.juxtaposition` önce bunu karşılaştırır, böylece eşit başvurular dolaşma olmadan `Same` olur.
++       `#text` ağacı birkaç satır üzerinde girintili olarak işler; `#short` tek satırlık bir
++       özettir (bir dizi için `[..3..]`, bir çarpım için tür adı); `.inspectable` ise
++       `inspect`'i `#text` ile aynı yapar.
+
+% 1 1 0 01148bc8b605070e1cae945243793930
+
+% 1 1 0 1d3287596afb0b4c099aa326caec57cf
+
+@ 0 11 0 05da326df0defc3701c3709f14953c52
++   entry .apply   isteğe bağlı bir ayrıştırmadan bir `Decomposition`; yokluk için bir `Unset` yaprağıyla
++   entry .inspectable   bir ayrıştırmayı `#text`'i olarak işler
++       Türetilmek yerine elle yazılmıştır: türetilmiş örneğin anonim sınıfı
++       Scala.js hattı tarafından reddedilir.
++   entry #ref   özgün değer
++   entry #text   birkaç satır üzerinde işlenen ağaç; her düzey iki boşlukla girintili
++       Bir çarpımın alanları, değerleri altında olacak şekilde `name:` olarak görünür; bir dizinin öğeleri
++       sıfırdan numaralandırılır; bir toplam, varyantından önce `Name.` olarak gösterilir.
++   entry #text2   tek satırlık bir işleniş: `Name(field: value, …)`, `[a, b]`, `Name:value`
++   entry #short   tek satırlık bir özet: bir yaprağın metni, bir dizi için `[..n..]`, bir çarpımın adı
++   entry #multiline   çok satırlı işlenişi kapsamdaki `TextBuilder`'a bir girintiyle ekler
+
+@ 0 1 0 15aec9304fa4aab91269bdd15f01c813
++ entry .Juxtaposition   iki değeri karşılaştırmanın sonucu: aynı, farklı ya da etiketli farklardan oluşan bir harmanlama
+
+% 1 1 0 1223b87c75a9e0b00bb6f833edcf7e5c
+
+@ 0 7 0 047c6b281ce257df1e81946ecb1bb0c4
++       `Same(value)`, her iki taraf için tek bir metindir; `Different(left, right, difference)`
++       beklenen metni, gözlenen metni ve farkın isteğe bağlı bir özetini (`+2`,
++       `-{1}╱+{4}`) içerir; `Collation(typeName, comparison, left, right)`, çocuk yan yana koymalardan oluşan
++       etiketli bir listedir — bir çarpım için alan adları, bir dizi için indis etiketleri, metin için
++       karakter başına bir tane — ve iki tarafın tüm metinlerini içerir. Çocuklarının hepsi tek karakter olan
++       bir harmanlama bir metin karşılaştırmasıdır; terminal işleyicisi bunu bir tablo olarak değil
++       iki şeritli satır olarak gösterir.
+
+% 2 1 0 0268004a0807d4bb0ba58c5998a385bd
+
+% 3 1 0 1827d6f0b59844371179fe81c943b4a6
+
+% 0 1 0 08bde9157142745b024b85e8e9462dfc
+
+% 0 1 0 1e9930e3a81ad59f06672c69df255d30
+
+% 0 1 0 14f36b342393adfd0a7f39ac49abf293
+
+% 0 1 0 1c829767ddb8bd0904240fd1fac28125
+
+% 1 1 0 160b0c9a335ee5351f4079279e4df84c
+
+@ 0 3 0 0063aebf1fc9f3090845b25eefe700a2
++       probably çerçevesi bir yan yana koymayı, bir ana bilgisayar için derinlikle birlikte önce-kök sırasıyla
++       `TestEvent.CompareRow`'lara düzleştirir; `teletypeables.juxtapositionTeletype` ise terminal için
++       birini işler.
+
+% 1 1 0 1c500a0372e0b0f9151a3c4aee3e47b0
+
+% 1 1 0 14948d5aa0a125d10c21546847a228e6
+
+% 0 1 0 01c2cfadf2b8540c1dcbf66165383509
+
+@ 0 3 0 05ef101b9e5ff4b6089094e3b755f694
++   entry #singleChar   her iki tarafın en fazla bir karakter olup olmadığı: bir metin karşılaştırmasının çocuklarının biçimi
++   entry #leftWidth   beklenen tarafın karakter cinsinden genişliği, bir harmanlamanın çocukları üzerinden toplanmış
++   entry #rightWidth   gözlenen tarafın karakter cinsinden genişliği, bir harmanlamanın çocukları üzerinden toplanmış
+
+@ 0 1 0 1b7dfaaa4a7857741d768fe595b62651
++ entry .Similarity   iki değerin, bir silme ve bir ekleme yerine tek bir değiştirme olarak gösterilecek kadar benzer olup olmadığı
+
+% 1 1 0 14176038f4cc6b3a03e2cc3b2d753dd6
+
+@ 0 6 0 1eb47fa2d5173fb70b3f140b48f415e4
++       Yalnızca karşılaştırma *aynı* ya da *farklı* diyebilir; dolayısıyla iki dizinin ham bir diff'i
++       değişmiş bir öğeyi ilgisiz bir eklemenin yanında bir silme olarak bildirir. `Similarity`,
++       kaldırılmış bir öğeyi eklenmiş bir öğeyle eşleştiren iyileştirme için tür sınıfıdır —
++       aynı tanımlayıcıya ve değişmiş bir alana sahip bir kayıt — böylece ikisi, değişen alana kadar
++       ayrıştırılmış tek bir değiştirme olarak gösterilir. Kontravaryanttır; dolayısıyla bir
++       üst tür için bir örnek alt türlerine de hizmet eder; `.generic` eşitliktir.
+
+% 1 1 0 13098005430c736d06ef43c37255897b
+
+@ 0 2 0 1ef102bde4b77d8710708fd0ee52da20
++   entry .generic   herhangi bir tür için given: eşitse benzer
++   entry #similar   iki değerin benzer olup olmadığı
+
+@ 0 1 0 028ce282952db318064fedba60332a75
++ entry .JuxtapositionPalette   işlenmiş bir yan yana koymanın kullandığı renkler, sRGB olarak
+
+% 1 1 0 0ba251c740d8cfc71e1eb2705a2c71db
+
+@ 0 7 0 14cda3fc1092097e14a25076576e4f7d
++       Bir fark tablosunun ihtiyaç duyduğu rollere sahip bir `Palette` (iridescence): çizgiler ve kenar boşlukları için
++       `#unaccented`, değişmemiş değerler için `#informative`, vurgu azaltma için `#subdued`,
++       beklenen taraf için `#positive` ve gözlenen taraf için `#negative`; bunların yanında
++       miras alınan `foreground` ve `background`. Yapısal bir inceltme değil gerçek bir trait'tir,
++       çünkü yapısal seçim, Scala Native'de bulunmayan çalışma zamanı yansıması
++       gerektirir. `teletypeables.juxtapositionTeletype` given'ı bir tanesini bağlamsal
++       parametre olarak alır; probably çerçevesi artık işleme yapmaz, dolayısıyla bir ana bilgisayar kendininkini sağlar.
+
+% 2 1 0 02d67dbe14e1ea6803341fb1b56ba080
+
+% 3 1 0 19eb8d1aac21f6061824d3e4e2ecc24a
+
+% 2 1 0 12cbfa40ef44b7f40009bdbceccab15f
+
+% 3 1 0 01fa08153fac0e8a1e00d9d70da8091e
+
+% 4 1 0 1677048267bd74b201eb7accc38df207
+
+% 5 1 0 1156b60285bb9c8f1b19b8671c421975
+
+% 6 1 0 0cd88d540a9854920b3c72e04041c19a
+
+% 7 1 0 114e52f568addeb31f5d93f0787bfc8f
+
+% 8 1 0 15807b95465068f201a0a48c350a50ba
+
+% 9 1 0 09e5414c6e2d755010a0a279f8f6cfcb
+
+% 1 1 0 1610c22efc75b187171d332ec16e20d6
+
+% 0 1 0 06dc077bc012490f10547a2c3d729c96
+
+@ 0 6 0 026d5bcd00d66d5d13c77e84a14ee8c7
++   entry #Form   renk biçimi: `Srgb`
++   entry #unaccented   bir tablonun çizgileri, kenar boşlukları ve kenarlığı
++   entry #informative   her iki tarafta aynı olan değerler
++   entry #subdued   vurgusu azaltılmış metin
++   entry #positive   beklenen taraf
++   entry #negative   gözlenen taraf
+
+@ 0 1 0 05c623e377e40ce81e96194f073fad3c
++ entry .teletypeables   bir `Juxtaposition`'ın terminal işlenişi; adıyla içe aktarılacak bir given
+
+% 1 1 0 07bc8316976990400c7453da5828fefb
+
+@ 0 4 0 1bdc977aa4e63fa3133b4a0c9e3f3158
++       `chiaroscuro.render` içinde. Given, `Juxtaposition`'ın örtük kapsamında değildir ve
++       escapade herhangi bir `Showable` değeri biçemsiz işler; dolayısıyla onu içe aktarmayan bir çağrı noktası
++       derlenemez olmak yerine sessizce kalitesini yitirir — `Collation(Text,List(…))`
++       yazdırır.
+
+% 2 1 0 1b3290796740ca260cbf87dd79a4a2b4
+
+% 3 1 0 1125c907f85303a30fb5558ef8ad73f0
+
+% 0 1 0 11ad1264a616272912da5271c03e7538
+
+% 0 1 0 1c58b5179ed796c41c6345855147b3ee
+
+% 0 1 0 1e9dd25e19f6f6dd08c050b2345e61b9
+
+% 2 1 0 0ebe17494b92cb9b088c5065b5775be9
+
+% 3 1 0 10414af9b94339f20636059841b03e0e
+
+% 4 1 0 17935d861245f6b00b46fdff58d76f4f
+
+% 5 1 0 11a23503e9f8b68900c4d1b7742db2e9
+
+% 6 1 0 1809b695ae43b1541ddd6229bcee58a8
+
+% 7 1 0 1a68a249a91130d40f08ac109b146033
+
+% 8 1 0 172affde7f97b3b10b214015e60419f4
+
+% 9 1 0 1c283fca2ba23a4518d8600c01931aaa
+
+% 0 1 0 02c03398e24afec00d296dc701242c02
+
+% 0 1 0 0de34cdf4cdfe81800941312d992a7f2
+
+% 1 1 0 1fa3895dc089e47915255db672a72aba
+
+@ 0 8 0 1c4799bef1f7929c184b07cf9f8cdf79
++   entry .juxtapositionTeletype   bir `Juxtaposition`'ı biçemli terminal metni olarak işler
++       Bir `Text is Measurable` (sütun genişlikleri için) ve bir `JuxtapositionPalette` gerektirir. Bir
++       `Same`, _The value `v` was expected_ olarak; bir `Different`, _The result `right`
++       did not equal `left`_ olarak; tek karakterlerden oluşan bir `Collation`, beklenen üstte,
++       gözlenen altta, farklı karakterler vurgulanmış ve kenar boşluklarında karakter
++       konumlarıyla, 110 sütunda kaydırılan iki şeritli satır olarak; diğer her `Collation` ise
++       etiket ağacı, bir `Expected` sütunu, bir `Observed` sütunu ve her farkı (ya da farklı iki metnin
++       Levenshtein uzaklığını) tutan bir `Details` sütunuyla bir tablo olarak işlenir.

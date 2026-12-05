@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 6 0 1c1adabd3cdeaea802a09a80d2ad9b65
++       `jacinta.optics`. `json.lens(…)` çağrısını çalıştıran bunlardır: adlandırılmış bir alan için panopticon
++       merceği ve dizilerin içine uzanan optikler. Bir pakette bulunurlar,
++       `Json`'un companion nesnesinde değil; böylece eksik bir içe aktarma bir derleme hatası olur, sessiz bir
++       bir davranış değişikliği olsun diye; `import optics.given` hepsini getirir (ya da her kütüphanenin optiklerinin birleştiği
++       `import soundness.optics.given`); joker karakterli içe aktarma given'ları içe aktarmaz. Bir mercek ataması ayrıca dinamik erişimin etkinleştirilmesini
++       ve düz bir değer atamak için `conversions.encodableToJson` given'ını gerektirir.
+
+% 0 1 0 03cc38314ff6e76d1e4c3887cbc40ab7

@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 6 0 1e2562fe67b772c81d127a1fe56eb1c5
++     Varsayılan olarak kapsamda hiçbir alfabe yoktur: `alphabets` paketinin given'ları adıyla
++     içe aktarılmalıdır, çünkü `import alphabets.*` given'ları içe aktarmaz; `import alphabets.given`
++     ise her kodlamanın her alfabesini aynı anda getirir ve bu belirsizdir. *Katı* bir alfabe
++     yalnızca kendi karakterlerini geri okurken, *toleranslı* bir alfabe tanınan eşdeğerleri de kabul eder
++     (örneğin onaltılığın diğer harf büyüklüğü); böylece bir çözmenin katılığı içe aktarmayla
++     seçilir.
+
+@ 0 6 0 14683eb9a22e729601979b620f45b84c
++       Bir `Serializable in Base64`, `#encode` ile `Data`'yı `Text`'e dönüştürür. `Self`
++       türü yoktur ve yalnızca `#Form`'u ile seçilir. Companion nesnesinde her kodlama için,
++       her biri kapsamdaki o kodlamanın `Alphabet`'inden oluşturulan bir given vardır; böylece bir örnek
++       tam olarak bir alfabe içe aktarıldığında var olur. Base64, Base32 ve onaltılık için
++       çekirdekler özelleştirilmiştir ve hepsi ASCII baytlarını doğrudan yazar; böylece serileştirilmiş bir `Text`
++       karakter karakter kopyalama olmadan oluşturulur.

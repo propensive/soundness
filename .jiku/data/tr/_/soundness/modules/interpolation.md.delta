@@ -1,0 +1,274 @@
+jiku 2 language
+
+% 0 1 0 05ffa5b44640df661648d474d8225046
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Hakkında
+
+@ 0 4 0 15f57e6266222ac01c9cd2a001adebdf
++ Denetlenen değişmezler Soundness'ın her yerinde kullanılır: bir URL olması gereken bir `url"…"`, tırnaklaması
++ dengeli olması gereken bir `sh"…"`, JSON olması gereken bir `j"…"`. Hepsi, özel
++ [dize interpolatörleri](https://docs.scala-lang.org/scala3/book/string-interpolation.html)
++ tanımlamaya yarayan tek bir mekanizma üzerine kuruludur.
+
+@ 0 4 0 060c53ca5c27392f0bde9ecc6c3e9960
++ Bununla tanımlanan bir [interpolatör][interpolator] [derleme zamanında][compiletime] iki şey yapar. Değişmezin
++ içeriğini doğrular ve bir hatayı tam olarak kusurlu karakterde bildirir. Ve yalnızca bildirdiği türlerdeki
++ yerine koymaları kabul eder; her biri kapladığı konum için denetlenir. Bu,
++ [yapı gereği güvenliğin](../../philosophy/safety-by-construction.md) başlıca aracıdır.
+
+@ 0 4 0 12402fb34147e9650649c65b13bf4428
++ Bir interpolatör tanımlamak elle bir makro yazmak demek değildir. Değişmezin parçalarını ve
++ kaynak dosyadaki konumlarını yakalama işi bir kez yapılır. Bir interpolatörün
++ yazarı, parçaların nasıl ayrıştırıldığını ve nereye neyin konabileceğini söyleyen sıradan
++ [tür sınıfı][typeclass] örnekleri sağlar.
+
+@ 0 1 0 102273bcd693d99319a07101f586b9e0
++ ### İnterpolatörler üzerine
+
+@ 0 5 0 0cf8110ae17439bd116111eb5f41b7bb
++ Scala'nın yerleşik `s"…"` interpolasyonu dizeleri türsüz biçimde birbirine yapıştırır. Her değer
++ `toString` ile dönüştürülür ve değişmez parçalar derleyici için hiçbir şey ifade etmez. Oysa bir dize
++ değişmezi çoğu zaman bir şey*dir*: bir URL, bir yol, bir düzenli ifade, bir SQL parçası. Yazıldığı
++ anda denetlenebilecek bir sözdizimi ve yalnızca belirli değerlerin anlamlı olduğu
++ konumları vardır.
+
+@ 0 1 0 107e0e1871cc4a320b65f707d5f94a5b
++ Burada interpolasyonlu bir dize derlenecek küçük bir program olarak ele alınır:
+
+@ 0 6 0 0f6fd926b9d3dd4102c231ef1d473da8
++ - Değişmez parçalar derleme zamanında interpolatörün kendi mantığıyla ayrıştırılır; böylece bozuk bir
++   değişmez asla çalışan bir programa ulaşmaz.
++ - Yerine koymalar tür sınıfları aracılığıyla çözümlenir. Neyin yerine konabileceğine ve konumu için nasıl
++   güvenli kılınacağına `toString` değil, kapsamdaki örnekler karar verir.
++ - Parçaların kaynak konumları yakalanır; böylece bir hata iletisi bütün ifadeyi değil,
++   sorunlu karakteri gösterir.
+
+@ 0 1 0 19c6640c8bea873815109d890d75ca79
++ Her şey `soundness` paketinden gelir:
+
+% 2 1 0 128d8a54c105d7d2054418bec79c5bc7
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 1 1 0 09a8f67b183dcdd50adab2731fead1e5
+
+@ 0 2 0 0aeeb4f72740d89b1b02f0f5a1c9d258
++ Bir [medya türü](media-types.md) değişmezi sonucu gösterir. Düzgün biçimli olanı bir `MediaType`'tır
++ ve yanlış yazılmış olanı derlenmez:
+
+% 2 1 0 1972d6cbb1af67f50a73fb50ee55c508
+
+% 0 1 0 1b437e24820afca1137081b39263d87d
+
+% 1 1 0 100402720eb62483112ccc79b5d2271d
+
+% 2 1 0 1525a46c87e9e0571e7d21b8e7c42b7a
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 0 1 0 036507956a3da5f908cf31ec98bf4ed3
+
+% 1 1 0 07f2b8311cc534e60b2b7413314b03b3
+
+% 0 1 0 149ac8054accce89012f8fb50b093d4c
+
+% 1 1 0 0ed1696c52255ded1d2c1d967a578575
+
+@ 0 1 0 03d7c066e29e2d0a0ae38ca8061d6503
++ ### Bir interpolatörün anatomisi
+
+@ 0 2 0 02f46c01930db2c0150e6550efc76d95
++ Bir interpolatör üç parçadan oluşur. Birincisi `StringContext` üzerinde bir önek metodudur;
++ interpolatörü adlandırır ve içeriğini mekanizmaya iletir:
+
+% 2 1 0 0378f3d2151a123511de714ff43ca225
+
+% 0 1 0 1c7b5bfb1da9d5a90f6e774586e02d35
+
+% 0 1 0 0674c602ac0a01f80a7482190944415b
+
+% 1 1 0 14fec22340c598b01c3bc947df20fb9b
+
+@ 0 3 0 101086e1f9aaccc00dbb4a4cfa165cd9
++ İkincisi, hedef tür için ayrıştırmayı ve kuruluşu yapan bir `Interpolable` örneğidir.
++ Değişmez parçaları kaynak konumlarıyla birlikte alır ve değeri üretir; her kusuru
++ ona neden olan karaktere karşı bildirir.
+
+@ 0 2 0 02f32a5706031d96147017ac1022c8cc
++ Üçüncüsü, yerine konabilecek türleri ve her birinin sonucun parçası nasıl olacağını bildiren
++ bir `Insertion` örnekleri kümesidir.
+
+@ 0 1 0 01e29e691339de410087946e6c774e79
++ ### Yerine koymalar
+
+@ 0 4 0 04bfe7fafa66e9ae111877473577e6c9
++ Bir `Insertion`, yerine konan bir değeri interpolatörün kendi girdi türüne eşler; böylece
++ yabancı değerlerin nasıl gireceğini interpolatör denetler.
++ [Kabuk interpolatörünün](processes.md) eklemeleri fikri gösterir. Metin tek bir argüman, bir liste ise
++ birkaç argüman olur:
+
+% 2 1 0 0d4ede0a16f6c8511f4aed4908cdb190
+
+% 0 1 0 0616599e30f8c3de0bfbde6bf92b735f
+
+% 0 1 0 058f4f0ceb0055741b4eaa4842b41fd0
+
+% 1 1 0 0e74e45d9281bc4210457708e65ef2f7
+
+@ 0 3 0 1427fdfca806e1040bd94e2e4c521606
++ Ekleme bir tür sınıfıdır; böylece yeni bir tür, interpolatöre dokunmadan tek bir örnek bildirilerek
++ yerine konabilir hâle gelir. Örneği olmayan bir tür hiç yerine konamaz; bir interpolatör
++ güvenli kılamadığı şeyi böyle yasaklar.
+
+@ 0 3 0 1f03faf635282e000f002c6bde2e7a99
++ Bazen farklı konumlar farklı şeyler kabul eder. Bir URL'nin portu bir sayı, yolu ise
++ metin alır. Bir `Substitution`, konumları birbirinden ayıran tekil bir `Label` olan bir tür parametresi
++ daha taşıyan bir `Insertion`'dır.
+
+@ 0 4 0 1251a73c307869db096387a9314d5143
++ [Çalışma zamanında][runtime] ikisi aynı biçimde davranır. Fark derleme zamanındadır. Bir ekleme
++ interpolatörün ayrıştırıcısına yalnızca *bir şeyin* yerine konduğunu söyler. Bir yerine koyma ise
++ ayrıştırıcıya etiketini iletir ve ayrıştırıcı, konumda yerine konan türün temsilî bir belirteci
++ varmış gibi ilerler: bir sayı için `"0"`, bir dize için `""""`.
+
+% 2 1 0 167f69f1e218e9180eec9f4e7501ffb0
+
+% 0 1 0 01de60ebdec37c7a0a0dd4780869c931
+
+% 0 1 0 04a022693af9df7504d8f862a614e1d4
+
+% 0 1 0 0306977878bd994c16aa65c3d620645b
+
+% 0 1 0 11f1d9400c1ee45406bd48514371485e
+
+% 0 1 0 11e0949d7d239e8f13d78a91b6723d47
+
+% 1 1 0 1b2ed32bcdfa21ba0059f9492b9933e0
+
+@ 0 3 0 199cd73d9dece1ee103a37d21f2c8164
++ İnterpolatörün değişmezi derleme zamanında okuması böylece neyin yerine konduğuna bağlı olabilir.
++ Yerine koymalar içeren bir değişmezin *biçimini*, birinin göründüğü her yerde vazgeçmek yerine,
++ denetleyebilir.
+
+% 0 1 0 09949b83746473dc15b29fe465b57287
+
+@ 0 4 0 01e8ee878f9d2b38084e437b1d237b33
++ Aynı mekanizma tersine de çalışır. Bir `Extrapolable` örneği, interpolasyonlu bir değişmezin bir
++ `match` içinde örüntü olarak hizmet etmesini, bir değeri parçalarına ayırıp yerine koymalarını bağlamasını sağlar.
++ [`j"…"`](json.md#matching-json) ve [`html"…"`](html.md) örüntüleri böyle çalışır. Tek bir
++ tanım hem kuruluşu hem de eşlemeyi verir.
+
+@ 0 1 0 163c98e3bc76932808af796ded15cb06
++ Dört tür sınıfı yan yana:
+
+% 2 1 0 03a64fb43aba2e7e14916d15aa5c17d3
+
+@ 0 7 0 1a5b97d45104dc6e074d4c5997661ae8
++ column  Tür sınıfı
++ column  Verildiği tür
++ column  Söylediği
++ row  `Interpolable`  sonuç türü  değişmez parçaların bir değere nasıl ayrıştırıldığı
++ row  `Insertion[input, value]`  yerine konabilen bir tür  bir değerin interpolatörün girdisine nasıl girdiği
++ row  `Substitution[input, value, label]`  yerine konabilen bir tür  aynısı ve ayrıştırıcının onun yerinde hangi belirteci gördüğü
++ row  `Extrapolable`  eşlenen tür  bir değerin bir değişmez örüntüyle nasıl parçalarına ayrıldığı
+
+% 1 1 0 038263976a4823d110e317c1d53e7440
+
+@ 0 1 0 1767331c49cf415415717ad31be1d705
++ ### Derleme zamanı ve çalışma zamanı
+
+@ 0 3 0 0e37f062892e331a1680031eb0188edc
++ Bir interpolatörün ayrıştırma mantığı sıradan koddur ve iki dünyada da çalışır. Derleme zamanında
++ değişmezleri denetler ve derleme hataları verir. Çalışma zamanında dinamik olarak kurulan
++ girdiyi ayrıştırır ve türlü [hatalar](errors.md) verir.
+
+@ 0 2 0 0c01bc42963c689d19b4e63e89b34cb5
++ İkisi birbirinden uzaklaşamaz, çünkü aynı koddur. Ayrı bir çalışma zamanı ayrıştırıcısı olan
++ elle yazılmış bir makro böyle bir güvence veremez.
+
+@ 0 1 0 1c2cc71aae13029608986bef15375a7a
++ ### Parçalar ve kökenler
+
+@ 0 2 0 06eb3d40d38dab40049e2a41a4a5675f
++ `interpolate`, derleyicinin değişmez hakkında bildiklerini taşıyan iki tür parametresi
++ alır:
+
+% 2 1 0 06f7d21d6132e1bb011cecde70bc43f5
+
+@ 0 4 0 1727d8943528c7a60403bbc0b4ab304b
++ column  Tür parametresi
++ column  Taşıdığı
++ row  `parts`  değişmezin parçalarından oluşan, tekil dize türleri olarak bir demet; böylece interpolatör her birinin metnini görür
++ row  `origins`  her parçanın kaynak dosyada nerede başladığı; böylece bir karaktere karşı verilen hata o karakterin konumuna çözümlenir
+
+% 1 1 0 1ec4c850cb0e3e121c5d50c5e331b660
+
+@ 0 1 0 190427715669225d1e4e8ccc06c96d7b
++ Medya türü interpolatörünün örneği, ana hatlarıyla, ikisini de bir makroya iletir:
+
+% 2 1 0 1c555fe2fcd0fd8912b8430c39fbd380
+
+% 0 1 0 1460ddc5c9f921c51716cc9f0e2f9d0b
+
+% 1 1 0 163bee94799195f6042bd621847d7db1
+
+% 0 1 0 1601b88ff3a665dc114ed6171c04ef47
+
+% 0 1 0 1ebab5d6ccdb9204076bbaf20125809a
+
+% 0 1 0 0fc7013665a3cf860aa8ff4bb87fcaf6
+
+% 0 1 0 1328306da22a418601db5da8f0308ee2
+
+% 0 1 0 09f1969ad2a8b4c41ffc8fef3c4b19cb
+
+% 1 1 0 0cd1bebe9073c7881b3eec348540724b
+
+@ 0 3 0 18d4be9f421502421aef2ca8eff7d3ee
++ `media"text/plian"` için derleme hatasının bütün değişmezi değil de yanlış yazılmış alt türü
++ göstermesini sağlayan budur. Makroların kendisi [Metaprogramlama](metaprogramming.md)
++ bölümünde açıklanır.
+
+@ 0 1 0 04c60761f9dfe8f41642c0a08cb9e35b
++ ### Kesin bir tür döndürmek
+
+@ 0 3 0 02985491c8dcaf9c1bf639219f17d9d6
++ Önek metodu `transparent inline` olduğundan bir interpolatör, bildirilen türünden daha özgül bir şey
++ döndürebilir. Bir değişmez böylece, yalnızca geçerli olmanın ötesinde, ne *olduğunu*
++ tür sistemine taşıyabilir:
+
+@ 0 3 0 0a8c847e7409f5f00e2b396eaa8e24fc
++ - Bir [yol](paths.md) değişmezi belirli bir platformdaki bir yolu döndürür.
++ - Bir ad değişmezi, çeşidi için geçerli olduğu kanıtlanmış bir ad döndürür.
++ - Bir şemaya karşı denetlenen bir belge değişmezi, o şemayla türlendirilmiş bir belge döndürür.
+
+@ 0 3 0 193df51c58bc6234100933e9b30b388e
++ Bu kesinliğin bedeli, sonuç türünün değişmezin içeriğine bağlı olmasıdır; bu yüzden
++ değişmez derleme zamanında bilinmelidir. Bilinmediği yerde, aynı kod olan karşılık gelen çalışma zamanı
++ ayrıştırıcısı genel türü ve türlü bir hata döndürür.
+
+@ 0 1 0 13e1346ccf47bf161f48323d3b9aa941
++ ### Derleme zamanı ile çalışma zamanı arasında seçim
+
+@ 0 4 0 038a85235fbc2b861125c61f3442aa2f
++ Bir interpolatör, bir değişmezin bir sözdizimi olduğu ve bu sözdiziminin denetlenebildiği yerde doğru araçtır.
++ İçeriğin gerçekten dinamik olduğu yerde yanlış araçtır. O zaman kod derlenirken denetlenecek
++ hiçbir şey yoktur ve interpolatörün mekanizması, işi devrettiği çalışma zamanı ayrıştırıcısına göre
++ hiçbir kazanç sağlamaz.
+
+@ 0 3 0 0295570e25af00f219d1763d2a421806
++ Bu nedenle her yerdeki gelenek ikisini birden sunmaktır: bir değişmez için `url"…"`, çalışma zamanında
++ elde edilen metin için [`as[Url]`](decoding.md#decoding-a-value). Her ikisinin arkasında aynı kod vardır;
++ böylece bir program bir değeri davranışta hiçbir değişiklik olmadan birinden ötekine taşıyabilir.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### İlgili konular
+
+@ 0 6 0 1c480c3f859b755d198cd364989e86b1
++ Bu şekilde tanımlanan interpolatörler arasında [metin](text.md#writing-text),
++ [JSON](json.md#building-json), [XML](xml.md) ve [HTML](html.md),
++ [URL'ler ve diğer ağ adresleri](network-addresses.md), [yollar](paths.md),
++ [düzenli ifadeler](patterns.md), [kabuk komutları](processes.md),
++ [medya türleri](media-types.md) ve [hata iletileri](errors.md#defining-an-error) için olanlar vardır.
++ - [Adlar](names.md) bir tanımlayıcıyı bir interpolatörle denetler.

@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 1 0 1828591975a8bf7c000a8c398e9a8a3d
++ # `↯/s.24.9` — Durumlar yalnızca bazı değerlerle eşleşiyor
+
+@ 0 3 0 03a967b7a64caf261715ea6797a43b0f
++ Bir işleyicinin bir hata türü için sahip olduğu durumlar, hep birlikte
++ o türün her değeriyle eşleşmediğinde Contingency'nin örüntü analizi
++ makrosu tarafından bildirilir.
+
+@ 0 5 0 190ca69cdf613abe13af7aa3862e924e
++ Bir `recover`, `mitigate` ya da `accrue` işleyicisine, durumlarının adını
++ verdiği her türün her hatası verilir. Bir durum, örüntüsünde bir sabit ya da kararlı bir
++ tanımlayıcı adlandırarak bir türün yalnızca bazı değerleriyle eşleşebilir; ancak
++ bu durumda geri kalanla başka bir durumun eşleşmesi gerekir. Hiçbiri eşleşmediğinde
++ bu durdurma tetiklenir.
+
+% 0 1 0 0783921e002065b50fef1c03c2ca4389
+
+@ 0 2 0 10abaa6b174f370e1fafd2d47b673cb1
++ Belirli değerlerle eşleşen durumlardan sonra, türün her değeriyle
++ eşleşen bir durum ekleyin.

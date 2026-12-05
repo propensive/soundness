@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 4 0 1677c4ffdacbc78416a4b4e6ad854330
++ Bu, aşamalı kodun kendisinin değil, *sıralamanın* (marshalling) bir başarısızlığıdır: değer
++ rig'in `Transport` katmanına (`Json` ya da `Pojo`) yazılamadı ya da
++ oradan geri okunamadı. Aşamalı ağacın derlenememesi ise
++ `Rig.dispatch` tarafından bu hatayla birlikte bildirilen `Compiler.Error` hatasıdır.
+
+@ 0 3 0 024ebf3890a41b710be8bc8181b79574
++ Superlunary bir çağrıyı uzak bir sürece sıralar ve sonucu geri
++ okur. Çağrının seri hâle getirilmesindeki, sonucun seri durumdan çıkarılmasındaki
++ ya da başka bir şekilde aktarılmasındaki her başarısızlık bu hatayı üretir. İleti şudur:
+
+@ 0 2 0 1686a628a7a95d78171d5f77ec88fe55
++ Çıktı (çağrı ya da argümanları) aktarım için seri hâle
++ getirilemedi.
+
+@ 0 1 0 1a252f8ef1fe326617c3b977abde9da5
++ Uzak taraftan gelen yanıt seri durumdan çıkarılamadı.

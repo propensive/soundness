@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 0068f4b38849f8e11858f8f37c6d0547
++ Bir dinleyici bir *kimlik* sunar: bir özel anahtar ile onu sertifikalandıran sertifika
++ zinciri. `Tls.keyed(identity)`, istemci hangi adı isterse istesin tek bir kimlik sunar.
++ `Tls.keyed(identities)` ise bir `Tls.Identities` içinde tutulan ve her el sıkışma için
++ istemcisinin istediği ada göre seçilen birkaç kimlikten birini sunar. Depo, dinleyici
++ çalışırken değiştirilebilir. Seçimin nasıl yapıldığını [HTTP sunucusu](http-server.md#certificates-by-name)
++ anlatır.

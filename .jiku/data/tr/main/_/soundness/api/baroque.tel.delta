@@ -1,0 +1,34 @@
+jiku 2 language
+
+@ 0 7 0 0e6934e5897be4871ae798a1d6a160c9
++     Aritmetik `Complex`'in kendisi üzerinde değil, symbolism'in tür sınıfları aracılığıyla tanımlanır:
++     `Complex`'in eşlik eden nesnesi, `Addable`, `Subtractable`, `Multiplicable`, `Divisible` ve
++     `Negatable` given'larını barındırır; bunlar tam olarak bileşenler karşılık gelen işlemlere
++     sahip olduğunda var olur ve sonuçları bileşenlerin sonuç türlerinden karmaşık sayılardır. İki
++     karmaşık uzunluğun çarpımı karmaşık bir alandır; inç ile fitin toplamı metre cinsinden karmaşık bir
++     uzunluktur. Her given örtük kapsamdadır, dolayısıyla `soundness.*` dışında hiçbir şeyin
++     içe aktarılması gerekmez.
+
+@ 0 15 0 1de19b2f3e77998601228b76f62ece1e
++   entry .inspectable   bir karmaşık sayıyı, her kısım kendi incelendiği gibi, `1+3i` olarak inceler
++       `Inspectable` olan her bileşen için. Kısımlar `+` ile ya da sanal kısmın incelemesi
++       `-` ile başlıyorsa onunla birleştirilir ve ardından `i` gelir: `1.0-3.0i`.
++   entry .addable   bileşenleri toplanabildiğinde iki karmaşık sayıyı kısım kısım toplar
++       Inline bir given: `a is Addable by b to r` olduğunda `Complex[a] + Complex[b]` bir
++       `Complex[r]`'dır; böylece farklı birimlerdeki karmaşık uzunluklar karmaşık bir uzunluğa toplanır. Bir bileşenin
++       makroyla üretilen `AddOp`'u (niceliklerde olduğu gibi) `Addable`'ına tercih edilir.
++   entry .subtractable   bileşenleri çıkarılabildiğinde iki karmaşık sayıyı kısım kısım çıkarır
++       Inline bir given: `a is Subtractable by b to r` olduğunda `Complex[a] - Complex[b]` bir
++       `Complex[r]`'dır.
++   entry .multiplicable   iki karmaşık sayıyı çarpar, (a + bℐ)(c + dℐ) = (ac − bd) + (ad + bc)ℐ
++       Inline bir given. Bileşenlerin bir çarpım türüne `Multiplicable` olmasını ve
++       bu çarpımın kendisiyle `Addable` ve `Subtractable` olmasını gerektirir; sonuç, çarpımın
++       toplam ve fark türlerinden bir karmaşık sayıdır; böylece karmaşık metre çarpı karmaşık saniye,
++       metre-saniye cinsinden bir karmaşık sayıdır.
+
+@ 0 5 0 00921ddaeac233d20776236218a28553
++   entry .divisible   iki karmaşık sayıyı, bölenin eşleniğiyle genişleterek böler
++       Inline bir given. Bölüm `(ac + bd)/(c² + d²) + (bc − ad)/(c² + d²)ℐ`'dır; dolayısıyla
++       her iki bileşen türünün çarpılabilmesini, bölünenin bileşeninin `Negatable` olmasını,
++       çarpımların toplanabilmesini ve bölünenin toplamının bölenin toplamına bölünebilmesini gerektirir. Karmaşık
++       metreyi karmaşık fite bölmek boyutsuz bir karmaşık sayı verir.

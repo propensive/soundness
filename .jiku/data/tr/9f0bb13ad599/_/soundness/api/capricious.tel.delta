@@ -1,0 +1,43 @@
+jiku 2 language
+
+@ 0 3 0 057cb6a0b5366b3706bfd474a63e20a4
++ entry .toss   adil bir yazı tura: eşit olasılıkla `true` ya da `false`
++     `toss()`, kapsamdaki `Random` değerinden, `arbitrary[Boolean]()` ile aynı kurala göre çeker
++     (bir `Long` değerinin işareti); bu nedenle bir atış bir `Seed` ile yeniden üretilebilir.
+
+@ 0 9 0 0c63b6d6a010510f0f4d8dc6bca26ab7
++   entry .global   kapsam gerektirmeden kullanım için, tek bir paylaşılan, tohumsuz üreteç üzerinde bir `Random`
++       Her çağrı, `randomization.unseededRandomization` tarafından tembel olarak oluşturulan
++       aynı süreç genelindeki üreteci sarar; bu yüzden ondan yapılan çekimler asla yeniden üretilemez. `random`
++       bunu kullanır.
++   entry .apply   kapsamdaki `Randomization` ile, verilen `Seed` tohumuyla başlatılan yeni bir `Random`
++       `Random(seed)`, bağlamsal `Randomization` değerinden bir üreteç başlatır; bu değer
++       `seed` kapsamdayken çözümlenir: `seededRandomization` altında üreteç
++       `Seed#stochastic` metodunda olduğu gibi `seed` ile başlar; tohumsuz bir rastgeleleştirme ise onu yok sayar.
++   entry .Size   bağlamsal bir değer olarak, rastgele bir koleksiyonun kaç öğesi olduğu
+
+@ 0 24 0 04a55a33bab0309b039431791e6f182e
++   entry #randomize   bir `Random`'dan bir değer çeker
++   entry #apply   bağlamsal `Random`'dan bir değer çeker: `summon[Int is Randomizable]()`
++   entry #map   başka bir tür için, çekilen her değeri dönüştüren bir örnek
++       `randomizable.map(lambda)` bu örnek aracılığıyla çeker ve lambdayı uygular;
++       sonuç ikisini de yakalar.
++   entry .long   düzgün dağılımlı rastgele bir `Long` çeker
++   entry .byte   rastgele bir `Long`'un düşük sekiz biti olan bir `Byte` çeker
++   entry .short   rastgele bir `Long`'un düşük on altı biti olan bir `Short` çeker
++   entry .int   rastgele bir `Long`'un düşük otuz iki biti olan bir `Int` çeker
++   entry .char   rastgele bir `Long`'un düşük on altı biti olan bir `Char` çeker
++       Eşlenmemiş vekiller ve denetim karakterleri dahil herhangi bir UTF-16 kod birimi.
++   entry .seed   rastgele bir `Long`'dan altmış dört bitlik bir `Seed` çeker
++   entry .boolean   bir `Boolean` çeker: rastgele bir `Long` negatif olduğunda `true`
++   entry .list   boyutu kapsamdaki `Random.Size`'dan gelen bir `List` çeker
++   entry .set   kapsamdaki `Random.Size`'a kadar bir `Set` çeker; yinelenenler birleşir
++   entry .frozenArray   kapsamdaki `Random.Size` ile boyutlanan dondurulmuş bir `Array[element]^{}` çeker
++       Bir `Random.Size`'ın yanı sıra öğe türü için bir `ClassTag` gerektirir.
++   entry .double   kapsamdaki `Distribution` aracılığıyla bir `Double` çeker
++       Varsayılan dağılım yoktur: kod ne tür bir `Double` kastettiğini söyleyene kadar bir `Double`
++       çekilemez; bu, düzgün bir çekimin normalmiş gibi ele alınmasını önler.
++       `randomDistributions`'dan bir tane içe aktarın ya da bir `Gaussian`, `PolarGaussian`,
++       `UniformDistribution` veya `Gamma`'yı given olarak bildirin.
++   entry .conjunction   bir çarpım türünün türetilmiş örneği: her alan sırayla aynı `Random` değerinden çekilir
++   entry .disjunction   bir toplam türünün türetilmiş örneği: bir varyant eşit olasılıkla seçilir, ardından aynı `Random` değerinden çekilir

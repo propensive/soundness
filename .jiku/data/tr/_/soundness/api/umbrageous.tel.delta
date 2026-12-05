@@ -1,0 +1,95 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0b32e05725835bca1f985912aa004d7f
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 191066454a39ac3c195efbed2f3029ba
++ info   paketleri gölgeleyen, bildirimlerini derlenirken yeni bir önekin altına taşıyan bir derleyici eklentisi
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 0551362ea18d00150c8814c990d689f8
++     _Umbrageous_, paketleri derleme zamanında yeniden konumlandırır ("gölgeler"). Bir paketten
++     yeni bir öneke bir eşleme verildiğinde, o paketin ve alt paketlerinin her bildirimi, sanki
++     önekin altında yazılmış gibi derlenir; böylece bir kütüphanenin iki sürümü ya da bir kütüphane
++     ile başka birine gömülmüş bir kopyası, sınıfları çakışmadan tek bir sınıf yolunda
++     yaşayabilir. Bir bytecode gölgeleme aracından farklı olarak kaynak üzerinde, ayrıştırılırken çalışır; böylece
++     gölgelenmiş adlar, tür denetleyicinin, TASTy'nin ve sonraki her aşamanın gördüğü adlardır.
+
+@ 0 3 0 0b306703bd5128f8051ee7e7f374d665
++     Eklenti, jar dosyası derleyiciye `-Xplugin:<path to the
++     umbrageous plugin jar>` olarak geçirilerek etkinleştirilir (jar'ın `plugin.properties` dosyası `umbrageous.ShaderPlugin` adını verir)
++     ve her eşleme `<package>:<new-prefix>` biçiminde bir eklenti seçeneği olarak geçirilir:
+
+% 0 1 0 121f5d49fa83450310393c10f05ce4fa
+
+% 0 1 0 158741edf7b88012099d8f5dd584058f
+
+% 0 1 0 0e36e04daf9f65340e86dc80875c0fe3
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 2 0 16b13ae65161bc370eb5dc8c384580fb
++     Bu eşlemeyle, `package testing.globe` bildiren bir kaynak
++     `shaded.v1.testing.globe` olarak derlenir. Her kaynak için üç şeyi yeniden yazar:
+
+@ 0 7 0 0cba03d85b0c4b7410c3d88ae5c5f149
++     - adı eşlenmiş bir paket olan ya da böyle bir paketin içinde kalan bir `package` cümlesi
++       önekin altına taşınır; birkaç eşleme uyuştuğunda en uzun paket kazanır;
++     - her `package` cümlesi, her eşlemenin önekinin joker karakterli bir içe aktarmasını kazanır (o cümleyi
++       taşıyan eşlemeninki hariç); böylece başka bir paketteki `import testing.globe.*`
++       hâlâ çözümlenir, artık gölgelenmiş pakete;
++     - eşlenmiş bir pakete yönelik tam nitelikli bir `_root_.testing.…` referansı
++       `_root_.shaded.v1.testing.…` adresine yönlendirilir.
+
+@ 0 2 0 0303cc69276c0e611760105d3a526cdb
++     `<package>:<new-prefix>` biçiminde olmayan bir seçenek bir uyarı olarak bildirilir ve
++     yok sayılır. Önek nokta içerebilir.
+
+@ 0 4 0 141a643a31119ef60b78c9cf4d1e5624
++     Kütüphane, Scala derleyicisine bağımlı olan ve Soundness'tan hiçbir şeye bağımlı olmayan, yalnızca JVM'e özgü
++     tek kaynak kümesi `umbrageous.plugin` değeridir. Bir Soundness paketi içinde değil, bağımsız bir yapıt
++     olarak yayımlanır, çünkü bir `-Xplugin` jar'ı tam olarak bir eklenti bildirmelidir. İki
++     sınıfı `soundness` şemsiye modülüne dışa aktarılır, ancak hiçbir programın çalışma zamanında onlara ihtiyacı yoktur.
+
+% 0 1 0 0d68011425c7c64e1e7684730e0547a5
+
+% 0 1 0 1aa1b4d5641af56c029971e938ffc7d8
+
+@ 0 1 0 197de56ff3c2265f0de899e612533e27
++ entry .ShaderPlugin   umbrageous'ın `plugin.properties` dosyasında adı verilen derleyici eklentisi sınıfı
+
+% 1 1 0 1bea3a3b3d3ea755072ff495c799e9f9
+
+@ 0 4 0 1edce66b60f01cb30e3c3d7f47817878
++       umbrageous'ın jar'ı `-Xplugin:` ile geçirildiğinde derleyicinin örneklediği `StandardPlugin`.
++       Tek bir aşama, `Shader`, kurar ve ona eklentinin seçeneklerini verir; seçeneklerin her biri
++       `-P:umbrageous:<package>:<new-prefix>` olarak verilen bir `<package>:<new-prefix>` eşlemesidir.
++       Doğrudan kullanılmaz.
+
+% 0 1 0 1ba35b0747441ab51f6b4ff3d195bc24
+
+@ 0 1 0 0ccd8843369b212b0582c852b8b72235
++   entry #name   seçeneklerine hitap edilirken kullanılan eklentinin adı, `umbrageous`
+
+@ 0 1 0 026291eff2343af81039b0f18b3f7cd2
++ entry .Shader   eşlenmiş paketleri ayrıştırmadan sonra öneklerinin altına taşıyan eklenti aşaması
+
+% 1 1 0 181951bf227ecdd91010a27e799d496d
+
+@ 0 7 0 11dacdf90c70d8b3044ecf394092b093
++       `parser` sonrasında ve `typer` öncesinde, her derleme biriminin türlenmemiş ağacı üzerinde
++       çalışan, `shade` adlı bir aşama. `ShaderPlugin` tarafından eklentinin seçenekleriyle kurulur
++       ve her birini bir `<package>:<new-prefix>` eşlemesi olarak ayrıştırır; diğer her seçenek için
++       uyarır ve onu atlar. Ardından eşlenmiş bir paketin her `package` cümlesini öneki altına yeniden yazar,
++       her `package` cümlesine diğer her eşlemenin önekinin joker karakterli bir içe aktarmasını ekler ve
++       eşlenmiş bir pakete yönelik `_root_` nitelikli her referansı yeniden yönlendirir. Doğrudan
++       kullanılmaz.
+
+% 0 1 0 104b2e37635872f60990d8e8dffe39a1
+
+@ 0 1 0 128c6c0a5c8bedc50f53676df1495c4e
++   entry #phaseName   aşamanın adı, `shade`

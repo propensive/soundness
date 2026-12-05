@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1fe142b3e5a4ac0c053bddbf76b40ad0
++ Kilit öğe: `etc/migration.md`, ajanların yürütebileceği
++ geçiş talimatı biçimini tanımlar — ne değişti, etkilenen kod nasıl bulunur, tam yeniden yazım ne
++ ve nasıl doğrulanır — ve CI, geriye uyumsuz olarak etiketlenmiş pull request'lerin bu biçimde
++ talimat taşımasını zorunlu kılar. Birkaç izlek burada sonlanır: `api-6` bundan geçer ve
++ `tool-5` ajanlara bunu sunar.

@@ -1,0 +1,238 @@
+jiku 2 language
+
+@ 0 1 0 10cf67f4d230c4bc1339dab9ab441180
++ # Yol Haritası
+
+@ 0 4 0 009bd357b87e6b8c032ad38534e6c8ae
++ Soundness tek bir varış noktasına doğru inşa ediliyor: ciddi bir ekibin onu gerçek uygulamalar için
++ benimseyebileceği nokta. Bir sürüm numarası değil, bir tören de değil — bu sayfanın en altında [kapı](#the-gate)
++ olarak listelenen ölçülebilir koşullar kümesi. Bu yol haritası
++ güzergâhı anlatır: her birinin kendi son durumu olan, üç ufka yayılmış dokuz paralel izlek.
+
+@ 0 1 0 1ef0a8d2eac0b4c91cab2edec5e3a52e
++ ## Vizyon
+
+@ 0 2 0 0c1e202dadd18c50090facdfb2d6e91a
++ Bu yol haritasındaki her şey, [felsefe](../philosophy/composability.md)
++ sayfalarında ayrıntılandırılan tek bir felsefeye hizmet eder:
+
+@ 0 34 0 03001ca590145a7e170561687101ee49
++ - **Güvenlik.** Çalışma zamanında şaşırtıcı biçimde başarısız olan Soundness kodu yazmak zor ya da
++   imkânsızdır. Her API toplamdır ya da [bildirdiği hataları beyan eder](../philosophy/error-handling.md).
++   Değişebilirliğe yalnızca ayrım denetiminin güvenli olduğunu kanıtladığı yerde izin verilir; yakalama denetimi
++   imzaların vaat ettiğini zorunlu kılar. Herhangi bir yerdeki kısmilik — altımızdaki Java ve Scala
++   standart kütüphaneleri dahil — her şeyi baltalar; bu yüzden kısmi API'ler hoş görülmez,
++   değiştirilir.
++ - **Tutarlılık.** API'ler öngörülebilir, açık ve genelleştirilmiştir. Benzer şeyler tek bir API'yi paylaşır;
++   çeşitlilik bir ad değil, bir parametredir. İki şey aynı adı taşıyorsa aynı şeydir;
++   farklı adları varsa değildir.
++ - **Her şey dahil.** CLI uygulamaları, web uygulamaları (sunucu ve
++   ön yüz), test, bilimsel çalışma ve geliştirme araçları için tek platform — özel icatlar yerine
++   [açık standartlar](../tags.md) üzerine kurulu ve kullanılmayan
++   pillerin hiçbir maliyeti olmayacak kadar modüler.
++ - **Hedeflerin eşitliği.** JVM, Android, JavaScript ve WASM/WASI'nin hepsi uygulanabilir hedeflerdir ve bunlar için derlemek
++   JVM için derlemekten daha zor değildir.
++ - **Yerel hissettiren bir dünya.** Soundness kodunu geliştirmek, hata ayıklamak ve çalıştırmak hiçbir zaman, gelişmiş bir sistemi
++   onun için tasarlanmamış bir ortamda işletmek gibi hissettirmez. Değerlerin Java
++   kodlamaları hiçbir zaman görünmez.
++ - **Öğrenilebilir, belgelenmiş, belirtilmiş.** Her API belgelenmiştir; her hata iletisi
++   bilgilendiricidir ve belgelenmiş bir sayfası vardır; her özgün fikrin bir belirtimi vardır. Belgeler,
++   hem insanların hem de yapay zekâ ajanlarının ona güvenilir biçimde göre davranabileceği şekilde yazılır.
++ - **Geçiş öncelikli kararlılık.** API'ler daha iyi ya da daha güvenli bir tasarım bulunduğunda değişir. Kararlılık
++   API'leri dondurmaktan değil, geçişi ucuzlatmaktan gelir: her geriye uyumsuz değişiklik, bir
++   ajanın yürütebileceği kadar kesin talimatlarla birlikte gelir.
++ - **Güvenilir bir araç zinciri.** Soundness kodunu derlemek, test etmek, hata ayıklamak, keşfetmek ve dağıtmak
++   kendi araçlarıyla yapılır — `fury`, `fume`, `flame`, `fluence`, `exegesis` LSP
++   sunucusu, `vivisection` hata ayıklayıcısı ve `synesthesia` MCP sunucusu — ve sürümler
++   onaylı, öngörülebilir ve doğrulanabilirdir; kütüphaneler, güvenle birleşeceği
++   garanti edilen LIRA dosyaları olarak dağıtılır. Yapılandırma gereken her yerde yapılandırma dili
++   TEL'dir. Bu deponun modülü olmayan araçlar — fury, fume, flame, fluence —
++   kendi depolarında geliştirilir; bu yol haritası yalnızca Soundness'ın onlar için sağlaması gerekenleri
++   izler. Soundness, güvenlik gerektirdiğinde değiştirilebilen Proscala derleyicisiyle derlenir;
++   tek bir kısıtla: yayımlanan yapıtlar ana hat Scala derleyicisi tarafından
++   okunabilir kalır.
+
+@ 0 1 0 1881c67de85d7e7d0c3140dca8e253ee
++ ## Bu yol haritası nasıl okunur
+
+@ 0 2 0 06805fc179d63314039ec462bd9c82e0
++ Her izlek kendi dosyasında yaşar ve aynı biçimi izler: son durumunun neden önemli olduğunu söyleyen
++ kısa bir giriş, ardından numaralı öğeler dizisi. Her öğe tek bir biçim kullanır:
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 1df8de5c62c23f7213e387103ebb7ef0
+
+% 0 1 0 1ab880ee5d02c1ea1d60c0cf49f6c644
+
+% 0 1 0 156fbf0f21034042150f6f936d20baa3
+
+% 0 1 0 06c01cf28255b8ef160fc4067e81be1a
+
+% 0 1 0 1ca5b665a6fbadab11eb95e1745e62dc
+
+% 0 1 0 157f55259fa9405e02329e0c993f9b8e
+
+% 0 1 0 0ee067afb466e7061f9713b96c868fdd
+
+% 1 1 0 1c32acd1c7bdba5a1c57fd5d3bb2995d
+
+@ 0 1 0 1298b6497c85551e1663b4fbfeebac51
++ Bu belgeyi güvenilir tutan kurallar:
+
+@ 0 17 0 0d620841368a409d019723a11f78435f
++ - **Öğe tanımlayıcıları kalıcıdır.** İzlek önekli ve ardışıktırlar ve asla
++   yeniden kullanılmazlar — bolt kodlarıyla aynı disiplin. Tamamlanan bir öğe başlığını korur ve
++   kapanış commit'ini ya da pull request'ini adlandıran bir `Done:` satırı kazanır. Tek istisna, ölçütü
++   bir yapıtın silinmesi *olan* öğedir.
++ - **Her ölçüt bir komut ya da gözlemlenebilir bir olgudur.** Bir `Done when:` bloğu, beklenen çıktısı
++   sondaki bir yorum olarak verilmiş çalıştırılabilir bir komut içerir ya da bir dosyanın varlığı, boşluğu veya
++   bir CI denetiminin durumu hakkında bir olgu belirtir. Başka hiçbir şey kabul edilmez. "Büyük ölçüde
++   tamamlandı" ve "esasen bitti" ölçüt değildir; sayılamıyor, grep ile aranamıyor ya da
++   gözlemlenemiyorsa buraya ait değildir.
++ - **Başlangıç ölçümleri tarihlidir.** Sayılar iş ilerledikçe kayar; bir başlangıç ölçümünü yeniden ölçen ajan
++   kayma beklemeli ve bunu bildirmeli, eskimiş bir rakama sessizce güvenmemelidir.
++ - **Ufuklar tarih değildir.** *Yakın* mevcut çalışma kümesidir; *orta*, yakın ufkun
++   önünü açtığı şeydir; *uzak*, izleğin son durumuna yaklaşır. İlerleme takvimle değil,
++   her zaman ölçütlerle ölçülür.
++ - **Durum [`status.tel`](status.tel) dosyasında yaşar.** Düzyazı dosyaları ne ve neden sorularını yanıtlar;
++   `status.tel` — öğe başına bir kayıt, makinece okunabilir, TEL ile yazılmış — her öğenin nerede
++   durduğunu söyler. Düzyazı asla tamamlandığını iddia etmez; bağlantı verir.
+
+@ 0 1 0 15393f6971aeb2b90ab344879e1306b9
++ ## İzlekler
+
+@ 0 1 0 02cbe41f07ebec010cc47ef522c99fdc
++ Her izleğin bir dosyası, bir öğe öneki ve bir son durumu vardır:
+
+% 2 1 0 097b7a03d28727ea0b448e0404aab8e2
+
+@ 0 12 0 1490b1c9838515651ef448faef92bf68
++ column  İzlek
++ column  Önek
++ column  Son durum
++ row  [Standart kütüphaneden arınma](core.md)  `core`  hiçbir modül Java ya da Scala standart kütüphanelerine proscenium'un opak sınırı dışında erişmez; geliştirme ya da hata ayıklama sırasında Java biçimli hiçbir şey görünmez
++ row  [Yetenekler ve etkiler](safety.md)  `safety`  `caps.unsafe` kaçış kapıları sıfıra iner; yakalama denetimi, ayrım denetimi ve bildirilen hatalar istisnasız geçerlidir; derleyici çatalı sürdürülebilirdir
++ row  [Platform eşitliği](platforms.md)  `plat`  JavaScript, Native, WASI ve Android için derlemek JVM'den daha zor değildir, yalnızca doğal dışlamalar vardır ve bu CI'da doğrulanır; tarayıcı birinci sınıf bir uygulama hedefidir
++ row  [API tutarlılığı](api.md)  `api`  bir ad tek bir şey anlamına gelir; çeşitlemeler parametredir; dışa aktarılan yüzey bilinçlidir
++ row  [Belgelendirme ve öğrenilebilirlik](documentation.md)  `doc`  tek belgelendirme sistemi, tam kapsam, yayımlanmış API belgeleri ve bir ajanın izleyebileceği, sıfırdan çalışan bir uygulamaya giden yol
++ row  [Araç zinciri](tooling.md)  `tool`  flame, fury, fume, fluence, LSP sunucusu, hata ayıklayıcı ve MCP sunucusu Maven dönemine ait her aracın yerini alır; kapsam ve kıyaslamalar commit başına git notlarında izlenir
++ row  [Dağıtım ve sürüm](distribution.md)  `dist`  onaylı, değişiklik günlüklü sürümler; geçiş talimatı kuralı; Maven Central'ı emekliye ayırarak tek kanal olarak LIRA
++ row  [Standartların genişliği](breadth.md)  `brd`  bir üretim ekibinin beklediği kalan standartlar: JOSE, TOML, WebAuthn, QUIC, IMAP
++ row  [Modül sınırları](modularity.md)  `mod`  her modül yalnızca belirtilen amacına hizmet eder; her algoritmanın tek gerçeklemesi vardır; kesin bağımlılıklar tür sınıfı arayüzlerine dönüşür; derleme daha sığ ve daha geniştir
+
+% 1 1 0 044dd158d718b6690bc4c67707af3ec3
+
+@ 0 2 0 0334c3e968d6ae5c1cb51c5dbc436627
++ Tarayıcı hedefine, türlendirilmiş cepheler arkasındaki web API'leri aracılığıyla ulaşılır. Başka yerde
++ geliştirilen araçlar, araç zinciri izleğinde yalnızca Soundness'ın onlara borçlu olduğu şeyler olarak görünür.
+
+@ 0 1 0 13ef4faaea9e0e7a10925f7b92c79af0
++ ## Bağımlılıklar
+
+@ 0 5 0 0fc1d0ff26bb7f7b00f125cefe222858
++ Bir `a ← b` kenarı, *a'nın b'den önce tamamlanamayacağı* anlamına gelir (başlanabilir). Bir öğenin `Needs:`
++ satırı, kendi izleği içindekiler dahil kesin bağımlılıklarını kaydeder; aşağıdaki liste
++ yalnızca izlekler arası kenarları yineler, çünkü eşgüdüm gerektirenler bunlardır. Bu liste
++ bir düzine kenarın çok ötesine geçerse, izlekler yanlış ayrıştırılmış demektir ve
++ çözüm onları yeniden düzenlemektir.
+
+% 2 1 0 01669367fdc058371091ce3dd449ae7e
+
+@ 0 8 0 1f133a7d27877b200a089baf2e8c76eb
++ column  Öğe
++ column  Gerektirir
++ column  Çünkü
++ row  `api-6`  `dist-2`  yüzey değişiklikleri, var olduğunda geçiş kuralından geçer
++ row  `doc-8`  `tool-2`, `tool-4`  anlatım fume ve fury kullanır
++ row  `tool-7`  `doc-5`  fluence API çıkarma hattını tüketir
++ row  `dist-4`  `doc-5`  API'den türetilen sürümleme aynı çıkarmaya ihtiyaç duyar
++ row  `dist-5`  `tool-4`  fury yayımlayabilmeden önce derleyebilmelidir
+
+% 1 1 0 1e233e36204b98890dffe3d7d3e9f70a
+
+@ 0 3 0 1c767239d2ff283e1cebbaaaf34b9c72
++ **Dış kapılar** — öğeleri kapılayan ama bu projenin denetiminde olmayan koşullar. Burada
++ listelenirler ve asla öğe olarak görünmezler, çünkü bizim hiçbir `Done when:` komutumuz onları
++ kapatamaz.
+
+% 2 1 0 11a5d62c4605358e0cb772bf29be0652
+
+@ 0 5 0 0bba8f2d802a85da138ce71ad6ba2332
++ column  Koşul
++ column  Kapıladığı öğeler
++ row  WASI'nin standart arayüzleri tam HTTP ve UDP'yi ifade edecek kadar olgunlaşır  `plat-4`
++ row  kendi deposunda geliştirilen fury, bu depoyu derleyebilecek hâle gelir  `tool-4` ve onun aracılığıyla `dist-5` ile `doc-8`
++ row  artık `lira` deposunda bulunan LIRA gerçeklemesi (`dist-10`) bir Soundness sürümünü gidiş-dönüşle korur ve yayımlar  `dist-3`, `dist-6`, `dist-7`
+
+% 1 1 0 12b5056f38d42aee1c11694fa17a7f88
+
+@ 0 2 0 1f6a71dd30101e8619a72f7c662e0d73
++ fury'nin ve LIRA'nın ilerlemesi burada izlenmez; yalnızca Soundness'ın onlara borçlu olduğu izlenir,
++ fury'nin önyüklemesinin Soundness tarafı da dahil.
+
+@ 0 4 0 161ffaede27d8bce162ac93e3c170d3a
++ Derleyici bilerek bu listede *değildir*: Soundness Proscala ile derlenir ve onu
++ değiştirme özgürlüğü — yakalama denetimi düzeltmeleri için, Wasm arka ucu için, güvenliğin gerektirdiği her şey
++ için — bu yol haritası boyunca varsayılır; tek sınırı, yayımlanan yapıtların ana hat Scala tarafından
++ okunabilir kalması gerekliliğidir (`safety-5`).
+
+@ 0 1 0 140a257abe9eca6d11e99659274b1e60
++ ## Kapı
+
+@ 0 2 0 199b61880e87df0106fffadd30eb6344
++ Üretime hazırlık, aşağıdaki ölçütlerin birleşimidir. Kapı yeni hiçbir şey
++ tanımlamaz: her kayıt bir izlek öğesine atıf yapar ve yetkili olan, öğenin `Done when:` komutudur.
+
+% 2 1 0 02750984dfd1129604391de72904b3fc
+
+@ 0 17 0 0bfcf8d9a31200231ef62bc9f222d03e
++ column  Ölçüt
++ column  Öğeler
++ row  `proscenium.compat` boştur  `core-2`
++ row  proscenium dışındaki hiçbir dosya `scala.collection` içe aktarmaz  `core-3`
++ row  `lib/` içinde hiçbir `caps.unsafe` kaçış kapısı kalmaz  `safety-4`
++ row  Platform manifestosu CI'da zorunlu kılınır, dışlamaları gerekçe taşır ve CI'da bir Android APK derlenip imzalanır  `plat-1`, `plat-2`, `plat-3`
++ row  `doc/api-reduction-candidates.md` artık yoktur  `api-5`
++ row  Her hata türünün bir bolt kodu ve bir belge sayfası vardır, CI'da denetlenir  `doc-1`
++ row  Yayımlanan her modül bir `doc/en/modules/` konusu tarafından kapsanır  `doc-4`
++ row  API belgeleri her bileşen için üretilir ve yayımlanır  `doc-5`
++ row  `fury build` Soundness'ın kendisini derler, Mill derlemesiyle onay açısından eşdeğer biçimde  `tool-4`
++ row  fume tüm test takımını çalıştırır ve hiçbir takım devre dışı değildir  `tool-2`
++ row  Betikli bir LSP düzenleyici oturumu CI'da başarılı olur  `tool-3`
++ row  Ardışık son on sürümdeki her geriye uyumsuz değişiklik, ajanların yürütebileceği geçiş talimatlarıyla gelmiştir  `dist-2`
++ row  Her sürüm onaylı LIRA dosyaları olarak yayımlanır  `dist-7`
++ row  JOSE, TOML ve WebAuthn yayımlanmıştır  `brd-1`, `brd-2`, `brd-3`
++ row  Yalnızca `doc/` içindeki belgeleri izleyen bir ajan, yeni bir projeyi sıfırdan, yalnızca ekosistem araçlarını kullanarak test edilmiş ve konuşlandırılmış bir JVM ve JavaScript web uygulamasına taşır ve bu anlatım CI'da yürütülüp kaydedilir  `doc-8`
+
+% 1 1 0 12df550ae6d44d6c1452b7aeb87c09ea
+
+@ 0 1 0 0e2b5a0cfd50a00418c73af3b5ff0461
++ Son ölçüt bütünleştirici olandır ve bu çalışmanın asıl amacıdır.
+
+@ 0 1 0 11646f90cb61475b0519efacf5607b03
++ ### Kapının ötesi
+
+@ 0 4 0 0f2943ebd8240c3b183cb4784284134c
++ Kapı ufuk değildir. Onun ötesinde şunlar vardır: Maven Central'a yayımlamanın emekliye ayrılması ve LIRA'nın
++ tek kanal olarak kalması (`dist-8`); QUIC/HTTP-3 ve IMAP (`brd-4`, `brd-5`); dış kapısı kalktığında
++ tam eşitliğe ulaşan WASI (`plat-4`, `plat-5`); ve çatalın ana hatta okunabilirlik güvencesinin
++ CI'da zorunlu kılınması (`safety-5`).
+
+@ 0 1 0 1345d18b9264e6c5076e60af88fbb1f0
++ ## Yapay zekâ ajanları için
+
+@ 0 1 0 102b30156d6ae529074bfb8d8e481036
++ Bu belge, insanlar tarafından okunduğu kadar ajanlar tarafından üzerine harekete geçilmek için yazılmıştır:
+
+@ 0 10 0 160a63964a7c56b712a93f806fccb15e
++ - Öğe tanımlayıcıları kararlı çapalardır; işi düzyazıyla anlatmak yerine
++   onlara atıf yapın (`core-3`, `dist-2`).
++ - Herhangi bir ilerleme iddiasını öğenin `Done when:` komutunu çalıştırarak doğrulayın; düzyazıya ya da
++   belleğe asla komutun çıktısından fazla güvenmeyin. Başlangıç ölçümlerine dayanmadan önce onları yeniden ölçün ve
++   kaymayı bildirin.
++ - Güncel durum için [`status.tel`](status.tel) dosyasını okuyun; onu, anlattığı işle aynı commit'te
++   güncelleyin.
++ - Bir yol haritası öğesi genel bir API'yi değiştirdiğinde, `dist-2` tarafından `doc/standards/migration.md` içinde
++   tanımlanan geçiş talimatı kuralını izleyin — "API'ler serbestçe değişir" ile "kod çalışmaya devam eder"
++   ifadelerini bağdaştıran bu kuraldır.

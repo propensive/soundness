@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 7 0 02187b91a1b9468800b6a8c71f687e7e
++ Soundness davranışı bildirimsel olarak, elle aktarılan argümanlar ya da çalışma zamanında
++ başvurulan bayraklar yerine kapsamdaki bağlamsal değerler aracılığıyla yapılandırır. Bir
++ çıktı biçimi, bir hata stratejisi, bir karakter kodlaması ya da belirli bir gerçekleme seçmek,
++ doğru `given`'ı kapsama getirmekten ibarettir; ardından seçim, o kapsamdaki her şeye
++ otomatik olarak uygulanır. Yapılandırma bildirimsel olduğu için
++ denetim akışından bağımsızdır ve üzerinde akıl yürütmesi kolaydır: etkilenen kod nerede çalışırsa çalışsın,
++ ne olacağını kapsamda ne olduğu belirler.
+
+@ 0 4 0 1bd3fad75da0c917098d8bf383270c31
++ **Yeniden düzenleme davranışı sessizce değiştirebilir.** Bir fonksiyonu başka bir dosyaya taşımak, onu
++ bir içe aktarma kümesinden çıkarıp başka birine sokar. Türler yine denetlenir; davranış
++ farklı olabilir. Bu yaklaşımın en keskin kenarıdır ve bir projenin kurallarının
++ dosya başına geçici olarak bir araya getirilmek yerine tek bir paylaşılan object'te toplanmasının daha iyi olmasının nedenidir.
+
+@ 0 5 0 029f4833fd5f32da0336e3b3edac6dca
++ **Çalışma zamanında geçersiz kılma yoktur.** Yapılandırma kod derlenirken çözümlendiği için,
++ karar açıkça aktarılmadan bir komut satırı bayrağı ya da bir yapılandırma dosyasıyla
++ değiştirilemez. Çalışma zamanında yapılandırılabilirliğin gerçekten istendiği yerde
++ değer sıradan bir parametre olmalıdır — ve belirli bir seçimin bu ikisinden hangisine ihtiyaç duyduğunu
++ tanımak otomatik değil, bir tasarım kararıdır.

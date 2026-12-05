@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 09fccef6a8330d3712e19f8b0ac2f77c
++ Tablonun tamamı
++ [kural başvurusunda](https://github.com/propensive/consequent/blob/main/doc/rules/README.md#migrating-from-the-sn--identifiers) yer alır.
++ [`doc/errors/`](../errors/sn.md) altındaki her emekli `SN-nnn` sayfası da yerine geçeni
++ yerine geçeni adlandırır; böylece eski bir atıf hâlâ çözümlenir.

@@ -1,0 +1,148 @@
+jiku 2 language
+
+@ 0 1 0 112e00a0bd848b011c4e0e445a493659
++ info   Türlendirilmiş verilerden SVG grafikleri: çubuk, çizgi, serpme, pasta, histogram, kutu ve halka grafikleri
+
+@ 0 16 0 067dd5b85b1b7504178320a4b398acdc
++     - Biçim türlerdedir. Bir `Series[x, y]` adlandırılmış bir nokta dizisidir; apsis türü
++       ekseni belirler: bir `Text`, bir enum ya da bir `Chart.Category` `Categorical`, bir sayı, bir
++       `Duration`, bir `Instant` ya da herhangi bir `Quantity` ise `Continuous` olur. `Samples[y]` ham
++       ölçümlerdir, `Chart.Estimate` aralığıyla birlikte bir değer, `Noted` notlu bir değerdir ve
++       `Weighted`, `Progressive` düğümlerden oluşan bir `Dag` bir bağımlılık çizgesidir.
++     - Çeşit bir değerdir — `Bars()`, `StackedBars()`, `Lines()`, `Scatter()`, `Pie()`,
++       `Histogram()`, `Boxes()` ya da `Annulus()` — ve `data.chart(kind)` yalnızca bir Plottable
++       `Plottable` örneği bu çeşidin verinin biçimini çizebildiğini söylediğinde derlenir: üç serinin pastası ya da
++       kategori etiketlerinden geçen bir çizgi bir derleme hatasıdır.
++     - Uyum — her eksenin aralığı, dönüşümü ve kademeleri — eksenin değer türüne göre seçilen bir
++       `Calibration` tarafından belirlenir; kapsamdaki bir given, `calibrations` paketinden bir
++       içe aktarma ya da çeşide verilen bir argüman bunu geçersiz kılar. Sonuç bir `Scale` ya da `Bands` olur: düz
++       veri; bir grafiğin yeni verinin eksenlerine hâlâ sığıp sığmadığını anlayabilmesi de bu sayededir.
++     - Stil bir `Chart.Style` değeridir — varsayılan olarak `Chart.Standard` —; çizilen her bileşen
++       için bir metodu, rollerine göre adlandırılmış renklerden oluşan bir `ChartPalette` ve yerleşim için
++       metni ölçen bir `FontMetric` vardır.
+
+@ 0 3 0 0a7750f3b1455772047955d94e1ba081
++     Uyumsuz bir eşleme derlenmez: kategorik bir seri `Lines()` olamaz, bir seri
++     koleksiyonu `Pie()` olamaz, `Samples` `Bars()` olamaz ve (`Dag` söz konusu olduğunda)
++     düğümlerinde `Weighted` ya da `Progressive` bulunmayan bir Dag `Annulus()` olamaz.
+
+@ 0 6 0 1917a3de2b6d1ec40d240e530bbf9c42
++       Bir `Chart[data, form, fit, style]`, `#data` değerini, çeşidini (`#form`), `#fit` değerini, yani
++       çeşidin veriden hesapladığı uyumu, ve bunları eşleyen `Plottable` örneğini tutar. Doğrudan değil,
++       `chart` genişletmesiyle oluşturulur. Uyumun türü çeşidin kendisine aittir (`Bars.Fit` gibi) —
++       `bands` ve `ordinate` ile Bars.Fit, iki ölçekle `Lines.Fit`, bantlarıyla `Annulus.Fit[node]` —
++       ve stil türü çeşidin stil trait'idir; böylece bir çubuk grafik bir
++       `Bars.Style`'a, bir pasta grafik bir `Pie.Style`'a göre çizilir; `Chart.Standard` bunların hepsini uygular.
+
+@ 0 9 0 072fce925d770d9e02e5a9a1c5d675b3
++   entry .Legend   göstergenin yeri: `Hidden`, `Right` ya da `Bottom`
++       `Chart.Style#legend` birini seçer. `Right`, her seri için bir renk örneği ve adı çizimin
++       yanında üst üste dizer, `Bottom` bunları altta tek satırda akıtır, `Hidden` ise gösterge çizmez ve
++       ona yer ayırmaz. Ayar ne olursa olsun halka grafiğin göstergesi yoktur.
++   entry .Axis   kartezyen bir stil kancasının hangi ekseni çizdiği: `Abscissa` ya da `Ordinate`
++       `Chart.Cartesian`'ın `axisLine`, `tick`, `tickLabel`, `gridLine`, `axisTitle`,
++       `arrowhead`, `axisBreak` ve `labelRoom` metotlarına verilir; böylece tek bir geçersiz kılma yatay
++       ekseni dikeyden farklı ele alabilir.
++   entry .Anchoring   bir metin parçasının düzenlemenin kararlaştırdığı biçimde yerleştirildiği yer: nokta ve hizalama
+
+@ 0 5 0 1831b6ac69f488340d399a735a559cbd
++         `Chart.Style`'ı eksen bileşenleri ve onların yerleşim parametreleriyle genişletir.
++         Konumlar çizimin koordinatlarında verilir; stil şekli, çizgiyi
++         ve bir etiketin çentiğine göre nerede duracağını belirler. `Bars.Style`, `Lines.Style`,
++         `Scatter.Style`, `Boxes.Style` ve (`Bars.Style` aracılığıyla) `StackedBars.Style` ile
++         `Histogram.Style` onu genişletir; eksenleri olmayan `Pie.Style` ve `Annulus.Style` genişletmez.
+
+@ 0 3 0 132ced8beb1dc6c7144294d70edb7253
++         `Bars.Style`, `StackedBars.Style`, `Histogram.Style`, `Lines.Style`,
++         `Scatter.Style`, `Boxes.Style`, `Pie.Style` ve `Annulus.Style`'ı aynı anda uygular; böylece kapsamdaki
++         tek bir değer her grafiği biçimlendirir. Her parametrenin bir varsayılanı vardır: `width = 640.0`, `height =
+
+@ 0 15 0 1a99d3afece48c15170f5b17c966e665
++         `Chart#drawing`'in sonucu: tuval boyutu, varsa SVG tanımları ve bir `Ledger`;
++         bu, `Svg.Id`'den `Figure`'a eşler ve `backdrop`, ardından (kartezyen bir grafik için) `grid`,
++         `abscissa`, `ordinate`, `series-0`, `series-1`, … ve `legend` içerir; bir pasta grafiğinde `wedges` ve
++         `legend`; bir halka grafikte `rank-0`, `rank-1`, …. Tanımlayıcılar bir
++         `Chart.Revision.Replace`'in adlandırdığı şeylerdir ve her biri SVG'de bir `<g>` öğesinin `id`'si olur.
++     entry .encodable   tüm çizim tek bir `Svg` olarak, `drawing.in[Svg]` biçiminde
++     entry #width   tuvalin genişliği, stilden
++     entry #height   tuvalin yüksekliği, stilden
++     entry #defs   çizimin gerektirdiği SVG tanımları; standart çeşitler için hiç yoktur
++     entry #parts   tanımlayıcılarına göre parçalar, çizim sırasıyla
++   entry .encodable   bir grafik `Svg` olarak, `chart.in[Svg]` biçiminde, istediği bileşenlerle
++       Kapsamda grafiğin kendi stil türünü (bir çubuk grafik için `Bars.Style`; `Chart.Standard`
++       her çeşidi karşılar), bir `ChartPalette`, bir `FontMetric` ve bir `Arranger` gerektirir; bunların
++       hepsinin companion varsayılanı vardır. `chart.in[Svg].in[Xml].show` SVG metnidir.
++   entry .Revision   bir grafiğin bir çizimi ile bir sonraki arasında değişen şey
+
+@ 0 5 0 11bac6cc5245cfa219777e7fffb99ab0
++       `data is Plottable in form to fit by style` yalnızca çeşit veriyi çizebildiğinde
++       vardır: bir pasta tek bir kategorik seri, bir çizgi sayısal eksenler, bir halka grafik ağırlıklı, ilerleyen düğümlerden bir `Dag`
++       ister. Çeşit `Form`, uyum `Result` (böylece bir
++       grafiğin uyumu çeşidin kendisine aittir ve eksenleri görünür) ve stil `Operand`'dır;
++       `Chart.Style` ile sınırlanır. Standart örnekler her çeşidin companion nesnesindedir —
+
+% 0 1 0 0075a64cadde3810028f000fa3b17ae1
+
+@ 0 8 0 10d090d5a3debda7022c250b95d296cc
++   entry #fit   eksenleri veriden seçer: `Lines.Fit` gibi `Result`
++   entry #accommodates   bir uyumun yeni veriyi hâlâ karşılayıp karşılamadığı; böylece bir revizyon tek bir parçayı değiştirebilir
++       Kartezyen bir çeşit için her konum ve aralık ölçeklerin içinde kalır ve her
++       kategori bilinen bir banttır; bir pasta için kategoriler değişmemiştir; bir halka grafik için
++       çizgenin biçimi ve ağırlıkları değişmemiştir.
++   entry #draw   veriyi bir uyuma göre bir `Chart.Drawing` olarak çizer
++       Stili (`Operand`), bir `ChartPalette`, bir `FontMetric` ve bir `Arranger`'ı
++       bağlamsal değerler olarak alır.
+
+@ 0 4 0 1bdbb9d5ce2db9910b3f17d117999156
++ entry .Weighted   bir halka grafik düğümünün kapsamı: sırasının açısındaki ve bandın kalınlığındaki payı
++     `node is Weighted`, `weight(node): Double` verir. Bir `Annulus`'ta bir düğümün sektörü,
++     ağırlığının sıranın toplamına oranı kadar bandının turunu tarar ve bir bant,
++     sırasının tüm çizgenin ağırlığındaki payı kadar kalındır. Negatif bir ağırlık sıfır sayılır.
+
+@ 0 5 0 124bcb22acae8dcd16f6400eea87d86d
++ entry .Progressive   bir halka grafik düğümünün ne kadar ilerlediği, 0'dan (başlamadı) 1'e (bitti)
++     `node is Progressive`, `completion(node): Double` verir; çizilirken `[0, 1]` aralığına kırpılır.
++     Bir düğüm kendi ilerlemesini taşır; böylece bir halka grafik her grafik gibi, düğümleri
++     daha da ilerlemiş aynı biçimde yeni bir `Dag` ile revize edilir ve yalnızca sektörleri
++     daha da dolan bantlar değiştirilir.
+
+% 0 1 0 054d3f904bd128ce022edacb2a896287
+
+@ 0 1 0 12f074268f4e474211e04fa1a4fdb787
++ entry .Annulus   eş merkezli bantlar olarak bir bağımlılık çizgesi: sıra başına bir bant, her düğüm tamamlandığı oranda dolan bir sektör
+
+@ 0 10 0 1d16274da5ae74870b75e0bde129fae8
++       Bir acyclicity `Dag[node]` için, düğümleri `Weighted` ve
++       `Progressive` olan bir grafik çeşidi; kapsamda bir `Ranking` gerekir (acyclicity'nin companion varsayılanı; `import
++       rankings.balancedRanking` her düğümü bağımlılarına olabildiğince yakın çizer).
++       Hiçbir şeye bağımlı olmayan düğümler en içteki bandı oluşturur, sonraki her bant bir
++       sıra daha dıştaki düğümleri; böylece bir derleme merkezden dışarıya doğru dolar. Bir düğümün sektörü,
++       sırası içindeki ağırlığıyla orantılı bir açı tarar ve çekildiği bağımlılıkların
++       üzerine oturacak şekilde sıralanır; bir bant, sırasının toplam ağırlıktaki payı
++       kadar kalındır. Sektör, düğüm ne kadar tamamlandıysa o kadar saat yönünde dolar; kalanı
++       soluk bir tonla gösterilir; renk, paletin ilk renginin sektörün bulunduğu yere göre
++       gölgelendirilmiş hâlidir. Bir halka grafiğin etiketi, ekseni ve göstergesi yoktur.
+
+@ 0 2 0 14e9c2ce8abadbba09354805377d870d
++       val annulus = Dag(typecheck -> parse, emit -> typecheck).chart(Annulus())
++       annulus.fit.bands.size   // 3: sıra başına bir bant
+
+% 0 1 0 192dfaa53893ba201815a4fa9a1268c7
+
+@ 0 3 0 0c218c9188a3bb0711c8d394d44717cf
++         Tamamlanma burada değildir; her çizimde düğümlerden okunur.
++     entry #bands   bantlar, en içteki önce
++   entry .Style   bir halka grafiğin bileşenleri: her sektörün tamamlanmış kısmı ve kalanı, ve derz
+
+@ 0 11 0 0c3ca24d87538fed06175a0f6738d39a
++         `Chart.Style`'ı genişletir. `hole`, `sectorGap` ve `bandGap` değerlerini `Chart.Standard` sağlar.
++     entry #hole   yarıçapın merkezden oyulan oranı, `Pie.Style` ile paylaşılır
++     entry #sectorGap   komşu sektörler arasındaki derzin piksel cinsinden genişliği
++     entry #bandGap   komşu bantlar arasındaki derzin piksel cinsinden genişliği
++     entry #shade   bir sektörün konumundan, paletin ilk renginden türetilen rengi
++         `x` ve `y`, halkanın solunda ya da altında -1'den sağında ya da üstünde 1'e
++         uzanır: renk tonu soldan sağa otuz derece döner ve aşağıdan yukarıya
++         renk beşte bir daha koyudan saf tona, oradan beşte bir daha açığa geçer.
++     entry #sector   bir düğümün sektörünün tamamlanmış kısmı, yol işlemlerinden: `sector-N`
++     entry #remainder   bitmemiş kısım, soluk bir tonla: `sector-N-rest`
++   entry .dag   ağırlıklı, ilerleyen düğümlerden oluşan bir `Dag`, bir `Ranking` verildiğinde halka grafik olarak çizilebilir

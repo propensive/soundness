@@ -1,0 +1,41 @@
+jiku 2 language
+
+% 0 1 0 1cd264e58d1e637101c36854b3b3702b
+
+@ 0 1 0 0ff2fc062be2430c00dbf785cc67083f
++ Uzak bir sağlayıcıya karşı yürütülen bir OAuth akışı başarısız olduğunda bildirilir.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Neden
+
+@ 0 3 0 1227c6afc583442917f248f4428e04a5
++ Orthodoxy OAuth 2.0 alışverişlerine aracılık eder. Her başarısızlık (ağ,
++ ayrıştırma, durum ya da kapsam) aşağıdaki varyantlardan biri olarak ortaya çıkar.
++ İleti şudur: `OAuth failed because $reason`.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Varyantlar
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+% 0 1 0 133607202c453f4d07e389cb8783100f
+
+@ 0 10 0 1f367d80615da26415f7fec09d6ac29a
++ column  Gerekçe
++ column  Anlam
++ column  İleti
++ column  Çözüm
++ row  `↯/s.117.1.1`  `Connection`  OAuth sağlayıcısına bir TCP/TLS bağlantısı başarısız oldu.  `[↯/s.117.1.1] OAuth failed because could not connect to the OAuth provider at https://example.com because the connection was refused`  Ağ bağlantısını, sağlayıcı URL'sini ve TLS yapılandırmasını doğrulayın. Ayrıntılar için içteki `ConnectError.Reason` değerini inceleyin.
++ row  `↯/s.117.1.2`  `InvalidJsonResponse`  Sağlayıcı JSON olarak ayrıştırılamayan bir gövde döndürdü.  `[↯/s.117.1.2] OAuth failed because Invalid JSON response`  Beklenen yanıt biçimi için sağlayıcının belgelerine bakın; ipuçları için ham yanıtı inceleyin.
++ row  `↯/s.117.1.3`  `UnexpectedHttpStatus`  Sağlayıcı beklenen kümenin dışında bir durumla yanıt verdi.  `[↯/s.117.1.3] OAuth failed because the provider returne an unexpected HTTP status: 500`  Sağlayıcının durum belgelerine başvurun; birçok sağlayıcı istemci hataları için gövdede tanı amaçlı JSON ile 4xx döndürür.
++ row  `↯/s.117.1.4`  `InsufficientPrivileges`  Kullanıcı, uygulamanın istediği bir kapsamı vermedi.  `[↯/s.117.1.4] OAuth failed because the user has not granted access to read:user`  Kullanıcıdan gerekli kapsamı da içerecek biçimde yeniden izin isteyin ya da bu kapsamı gerektiren işlevselliği zarif biçimde devre dışı bırakın.
++ row  `↯/s.117.1.5`  `Unauthorized`  Kullanıcı yetkilendirmeyi açıkça reddetti ya da sağlayıcı kimlik bilgilerini reddetti.  `[↯/s.117.1.5] OAuth failed because authorization was not granted`  Kullanıcıya açık bir ileti gösterin ve uygunsa OAuth akışını yeniden başlatın.
++ row  `↯/s.117.1.6`  `Other`  Yukarıdaki kategorilere uymayan çeşitli bir hata.  `[↯/s.117.1.6] OAuth failed because an unexpected error occurred`  Günlükleri ve hataya eklenmiş olası nedenleri inceleyin. Bu varyant kasıtlı olarak geneldir; gelecekte daha belirli bir neden eklenebilir.
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Ayrıca bakınız
+
+@ 0 1 0 03287911e639c5a7105007e6dd07c192
++ - Kaynak: `lib/orthodoxy/src/core/orthodoxy.OAuth.scala`

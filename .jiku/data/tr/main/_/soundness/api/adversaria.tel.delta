@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 5 0 0d606f679e64564304757007715b3883
++     Kütüphane ayrıca, Soundness'ın her serileştirme biçiminin aktarımda bir alanı ya da varyantı yeniden
++     adlandırmak için dikkate aldığı ek açıklama olan `@name`'i, biçim türetmelerinin okuduğu `relabelling` ve
++     `variantRelabelling` ile birlikte tanımlar; bir de, kod derlenirken üretilen
++     ve her biri bir panopticon `Lens`'i olan erişimciler tablosu aracılığıyla bir kaydın alanlarına çalışma zamanında
++     adıyla erişen `Dereferenceable`'ı tanımlar.
+
+@ 0 4 0 0d46e359b484592e07ad2f97b3c3efdf
++         Yanıt tek bir alan olmadığında `summon[T is Annotated]` ya da `summon[T is Annotated by A]`
++         tarafından verilen şey. `#fields`, istenen türde ek açıklama taşıyan her alanı
++         bu ek açıklamalara eşler; bu yüzden yalnızca başka ek açıklamaları olan bir alan
++         onda yer almaz.
+
+@ 0 14 0 1d560a6ea922b006046c0bbfeaba3407
++   entry #names   türü örneğin `Result`'ına uyan alanların adları, bildirim sırasıyla
++   entry #select   adı verilen alanın değeri
++       `select(entity, name)`, alanı üretilmiş erişimcisi aracılığıyla okur. Ad
++       `#names`'ten biri olmalıdır; başkası çalışma zamanında eksik bir anahtarla başarısız olur; bu yüzden program dışından
++       gelen bir ad için `#names`'i denetleyin (ya da `#members`'ı kullanın).
++   entry #values   bu türden her alanın değerleri, bildirim sırasıyla
++   entry #lens   adı verilen alana bir panopticon `Lens`'i ya da yazılamıyorsa `Unset`
++       Ad bir alan değilse, birincil kurucunun bir parametresi değilse
++       ya da türü `Result`'tan daha darsa `Unset`. Mercek kaydı birincil
++       kurucuyla, tek bir alanı değiştirerek yeniden kurar. Bir optik olduğundan başka herhangi bir optikle birleşebilir.
++   entry #update   adı verilen alanı değiştirilmiş kaydın bir kopyası ya da yazılamıyorsa `Unset`
++       `update(entity, name, value)`, uygulanmış `lens(name)`'dir; bu yüzden `#lens` ile aynı
++       durumlarda `Unset`'tir.
++   entry #modify   adı verilen alana bir fonksiyon uygulanmış kaydın bir kopyası ya da `Unset`

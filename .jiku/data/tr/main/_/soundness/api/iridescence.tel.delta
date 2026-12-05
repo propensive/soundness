@@ -1,0 +1,683 @@
+jiku 2 language
+
+@ 0 1 0 1a36bab86e4429c305e66f2f23460bbd
++ info   her modelde renkler — sRGB, HSL, HSV, CIELAB, XYZ, CMY, CMYK — dönüştürülür, karıştırılır, ayarlanır ve paketlenir
+
+@ 0 6 0 14996bf8010acdd104eab89b2ad61e90
++     _Iridescence_, bir rengi göreve en uygun modelde temsil eder — ekran için `Srgb`,
++     algısal uzaklık için `Cielab`, sezgisel ayar için `Hsl` ya da `Hsv`, baskı için `Cmy`
++     ve `Cmyk`, aygıttan bağımsız merkez olarak `Xyz` — ve bunlar arasında tek bir metotla,
++     `to[Model]` ile, dönüştürür. Her model kendi türüdür; böylece derleyici bir değerin hangi
++     modelde olduğunu bilir ve görüntüleme koşullarına bağlı bir dönüşüm, aydınlatıcının ne
++     olduğunu söyleyen bir `Colorimetry` kapsamda olmadan yazılamaz.
+
+@ 0 7 0 1149cd0e913493ba174e1dafa9e3328e
++     Çevresinde: 141 adlandırılmış `WebColors`; kod derlenirken denetlenen onaltılık bir sabit olan
++     `rgb"#abcdef"`, bir terminalin beklediği tam sayılı `Chroma` değerini verir ve `color` ile
++     bir `Color in Srgb` değerine dönüşür; karıştırma, `mix` ile ikili olarak ya da `Daub`
++     aritmetiğiyle ölçülere göre (`5*Red + 3*Yellow`), `mixing` içinden içe aktarılan bir karışım kipi altında yapılır; `Theme` ve
++     `Palette`, eşgüdümlü renk kümeleri için; Solarized yerleşik olarak gelir ve
++     `luminosity` ile seçilir; ve `Pixel[layout]`, herhangi bir kanal yerleşiminde bir tam sayıya paketlenmiş bir renktir;
++     iki sabit paketleme için `Rgb12` ve `Rgb32` bulunur.
+
+@ 0 1 0 0b0d4dc9c30d45bf017052a16342fbee
++ entry .Color   bir modeldeki bir renk; `to[Model]` ile başka bir modele dönüştürülür
+
+@ 0 5 0 0657368ab4c6e5fb1271eafc2c329d90
++       Her renk modelinin genişlettiği trait. Bir `Color`'ın `Form` tür üyesi kendi modelidir
++       ve `to[Model]`, onu `Form`'dan `Model`'e giden `Perceptual` örneği aracılığıyla dönüştürür;
++       bu örnek iki modelin companion nesnelerinde bulunur. Edatlı yazım `Color in Srgb`,
++       `Form`'u `Srgb` olan bir rengi adlandırır ve `WebColors` girdilerinin ve `Palette`
++       rollerinin türüdür; somut bir `Srgb` de böyle bir renktir.
+
+@ 0 3 0 07cff04bc9efdd1103195184bd98191b
++       Bir renk `Pure`'dur: hiçbir yetenek tutmaz; bu yüzden serbestçe saklanabilir ve paylaşılabilir.
++       Her renk `Chromatic`'tir (`.chromatic`); bu yüzden bir terminalin ya da bir görüntünün
++       `Chroma` istediği her yerde kabul edilir ve `n*color`, onu karıştırma için `n` ölçülük bir `Daub`'a yükseltir.
+
+@ 0 18 0 095e78863339f17d022d9ebe5c5b0d2d
++   entry .chromatic   `Srgb`'ye dönüşümü olan her renk `Chromatic`'tir: terminaller ve görüntüler için 24 bitlik bir `Chroma`
++       `Srgb`'ye dönüştürür ve her kanalı `0`–`255` aralığına ölçekleyip keser (`0.5`, `127` olur).
++       `e"${WebColors.Red}(text)"` ifadesinin terminal metnini renklendirmesini ve
++       `Fg(WebColors.Red)` ifadesinin bir rengi doğrudan almasını sağlayan budur. `Pixel#chroma` ise yuvarlar; bu yüzden
++       paketlenip açılan bir renk, bundan bir kanalda bir birim farklı olabilir.
++   entry .multiplicable   bir `Double` için `parts*color`: rengin o kadar ölçüsünden oluşan bir `Daub`
++       `Multiplicable` örneği `Daub`'ın companion nesnesinde değil burada yer alır, çünkü
++       `Daub` yalnızca sonuçta görünür: `0.5*WebColors.Red` ifadesinin örtük kapsamı `Double`
++       ve rengin türünden kurulur. Bir `Color in Srgb` ve düz bir `Srgb` aynı `Daub[Srgb]`'ye
++       yükseltilir; böylece ikisi birbirine eklenebilir.
++   entry .wholeMultiplicable   bir `Int` için `parts*color`: rengin o kadar ölçüsünden oluşan bir `Daub`
++       `5*WebColors.Red`, beş ölçü kırmızıdır. Ölçüler yalnızca boya lekeleri toplandığında önem taşır.
++   entry #Form   rengin kendi modeli: bir `Srgb` için `Srgb` ve benzeri
++   entry #to   başka bir modele dönüştürülmüş renk: `color.to[Cielab]`
++       Bir `Form is Perceptual in Model` örneği gerektirir; companion nesneleri bunu her çift için
++       sağlar. Kaynak ya da hedef olarak `Srgb`, `Xyz` veya `Cielab` için (`Xyz`'den
++       `Srgb`'ye dışında) kapsamda bir `Colorimetry` de gerekir. Bir rengi kendi modeline dönüştürmek
++       özdeşliktir. Sonuç hedefin somut türüdür; böylece `to[Hsl].rotate(…)` zincirlenebilir.
+
+@ 0 1 0 16299ac6114d4b0e0e36b0abd3a0900e
++ entry .Srgb   tam yoğunluğun kesirleri olarak kırmızı, yeşil ve mavi biçiminde bir renk; ekranın modeli
+
+@ 0 4 0 15be838fce13c0811aa7ca0d4bedd58f
++       `Srgb(red, green, blue)`, her biri `0`–`1` aralığında. Diğer her şeyin üzerinden dönüştüğü model:
++       `Chromatic` örneği bir rengi buraya dönüştürerek oluşturur, `Palette` ve `Spectrum`
++       renkleri burada karşılaştırır ve `WebColors` burada tanımlanır. `Xyz`'ye giderken
++       D65 ana renkleriyle standart sRGB gamması uygulanır.
+
+% 0 1 0 19ee7d09db08dd6b0f30b2fe11a164fd
+
+@ 0 14 0 1285e6e2de2996c90f1a32852574e74d
++   entry .xyz   `Srgb`'den `Xyz`'ye: her kanalı doğrusallaştırır ve sRGB matrisini uygular; bir `Colorimetry` gerektirir
++   entry .cielab   `Srgb`'den `Cielab`'e, `Xyz` üzerinden; bir `Colorimetry` gerektirir
++   entry .cmy   `Srgb`'den `Cmy`'ye: her kanalın tümleyeni
++   entry .cmyk   `Srgb`'den `Cmyk`'ye, `Cmy` üzerinden
++   entry .hsl   `Srgb`'den `Hsl`'ye: renk çemberi üzerinde bir `Angle` olarak ton, doygunluk ve açıklık
++       Bir gri (tüm kanalları eşit) `0` tonuna ve `0` doygunluğa sahiptir.
++   entry .hsv   `Srgb`'den `Hsv`'ye: bir `Angle` olarak ton, doygunluk ve değer (en parlak kanal)
++   entry #red   kırmızı kanal, `0`–`1`
++   entry #green   yeşil kanal, `0`–`1`
++   entry #blue   mavi kanal, `0`–`1`
++   entry #mix   bu renk ile bir başkası, kanal kanal belirli bir oranda harmanlanmış
++       `mix(that, ratio)` her kanalda bu rengin `(1 - ratio)` kadarı ve `that` renginin `ratio` kadarıdır; böylece
++       `mix(that)` (oran `0.5`) ortalamadır, `mix(that, 0)` bu renktir ve `mix(that, 1)`
++       diğeridir. Ekran değerlerinin bir harmanıdır; `Cielab#mix` ise gözün algıladığını harmanlar.
+
+@ 0 1 0 1efe20d12e9df92f03bca4134cb3ad98
++ entry .Hsl   ton, doygunluk ve açıklık olarak bir renk: bir rengi ayarlamak için model
+
+@ 0 5 0 1ece9779724b739c0cf4f70d7da9b432
++       `Hsl(hue, saturation, lightness)`; ton bir `Angle`'dır — renk çemberi üzerinde bir nokta,
++       bu yüzden birim varsayılmak yerine yazılır (`208.8.deg`, `π.rad`) — diğer
++       ikisi `0`–`1` aralığındadır. Metotları, insanın başvurduğu ayarlardır: tonu `rotate`
++       ile döndürmek, `saturate` ya da `desaturate`, `lighten` ya da `darken`, `complement` almak.
++       `Hsl`'ye dönüştürün, ayarlayın, geri dönüştürün.
+
+@ 0 15 0 0bf73bbc5ad20f271e9faeba0f2f3344
++   entry .perceptual   `Hsl`'den `Srgb`'ye
++   entry #hue   renk çemberi üzerinde bir `Angle` olarak ton
++   entry #saturation   doygunluk, `0` (gri) ile `1` (saf) arası
++   entry #lightness   açıklık, `0` (siyah) ile `1` (beyaz) arası
++   entry #saturate   aynı ton ve açıklık, tam doygunlukta
++   entry #desaturate   doygunluk olmadan aynı açıklık: bir gri
++   entry #rotate   bir açı kadar döndürülmüş ve asıl değerine sarılmış ton
++       `rotate(360.deg)` tonu değiştirmez ve sıfırı geçen geriye doğru bir dönüş çemberin
++       tepesine sarılır; tam sıfıra düşen bir dönüş tam tur değil, `0` olur.
++   entry #complement   yarım çember döndürülmüş ton: `rotate(180.deg)`
++   entry #pure   tam doygunlukta ve orta açıklıkta ton: o tonun en saf rengi
++   entry #lighten   açıklık, `1`'e doğru bir kesir kadar kaydırılmış
++       `0.4` açıklık üzerinde `lighten(0.5)`, `0.7` verir; `lighten(1)` beyazdır.
++   entry #darken   açıklık, `0`'a doğru bir kesir kadar kaydırılmış
++       `0.4` açıklık üzerinde `darken(0.5)`, `0.2` verir; `darken(1)` siyahtır.
+
+@ 0 1 0 02f86f0f270cccf717a4eda46ff81b5a
++ entry .Hsv   ton, doygunluk ve değer olarak bir renk; açık tonlar, koyu tonlar ve ara tonlarla
+
+@ 0 14 0 18dd052dd283bc0604ffa4c7070af825
++   entry .perceptual   `Hsv`'den `Srgb`'ye
++   entry #hue   bir `Angle` olarak ton
++   entry #saturation   doygunluk, `0`–`1`
++   entry #value   değer: en güçlü kanalın yoğunluğu, `0`–`1`
++   entry #saturate   aynı ton ve değer, tam doygunlukta
++   entry #desaturate   doygunluk olmadan aynı değer
++   entry #rotate   bir açı kadar döndürülmüş ve asıl değerine sarılmış ton
++   entry #complement   yarım çember döndürülmüş ton
++   entry #pure   tam doygunlukta ve tam değerde ton
++   entry #shade   koyulaştırılmış renk: değer `1 - black` ile ölçeklenir
++       `shade(0)` rengi değiştirmez; `shade(1)` değeri `0` yapar.
++   entry #tint   beyazlatılmış renk: doygunluk `1 - white` ile ölçeklenir
++       `tint(0)` rengi değiştirmez; `tint(1)` doygunluğu `0` yapar.
++   entry #tone   önce `shade(black)`, sonra `tint(white)`
+
+@ 0 1 0 12ee962371cecf7915cf81a05b263200
++ entry .Cielab   CIE L*a*b*: renkler arasındaki uzaklığın ne kadar farklı göründükleriyle örtüştüğü model
+
+@ 0 7 0 1d326111cff3ef550eb3ac3314774b88
++       `Cielab(lightness, greenRed, blueYellow)`: `0` (siyah) ile `100` (beyaz) arasında L* ve
++       iki karşıt eksen, a* (`greenRed`, yeşile doğru negatif) ve b* (`blueYellow`, maviye doğru
++       negatif), her biri kabaca `-128`–`127`. Uzay, eşit uzaklıkların eşit algılanan farklara
++       karşılık gelmesi için kurulmuştur; `#delta` bunu ölçer: küçük bir delta, iki rengin
++       ayırt edilmesinin zor olduğu anlamına gelir. Ham RGB uzaklıklarının yanılttığı yerde, bir arka plana karşı
++       okunabilir bir ön plan seçmek için doğru modeldir ve buradaki `#mix`, ekran değerlerini
++       karıştırmaktan daha doğal bir orta nokta verir.
+
+@ 0 8 0 0097a1f38d14aa291b72ac14c3f31283
++   entry .xyz   `Cielab`'den `Xyz`'ye, `Colorimetry`'nin 2° referans beyazına göre
++   entry .srgb   `Cielab`'den `Srgb`'ye, `Xyz` üzerinden; bir `Colorimetry` gerektirir
++   entry #lightness   L*: `0` siyah ile `100` beyaz arası
++   entry #greenRed   a*: yeşile doğru negatif, kırmızıya doğru pozitif
++   entry #blueYellow   b*: maviye doğru negatif, sarıya doğru pozitif
++   entry #delta   başka bir renge üç eksenin tümünde Öklid uzaklığı: ΔE*ab
++   entry #mix   bu renk ile bir başkası, üç eksenin tümünde belirli bir oranda harmanlanmış
++       `mix(that)` orta noktadır; `mix(that, ratio)`, `that` rengine doğru yolun `ratio` kadarıdır.
+
+@ 0 1 0 104acb10326818a909e5f1dd719bf4b4
++ entry .Cmy   camgöbeği, eflatun ve sarı olarak bir renk: sRGB'nin çıkarımsal tümleyeni
+
+@ 0 1 0 1db4be1f535ca35b0c8831e5a36cb3d2
++ entry .Cmyk   camgöbeği, eflatun, sarı ve anahtar (siyah) olarak bir renk: yazıcının modeli
+
+@ 0 1 0 030693afa02fc5b70008fc2dd47ea127
++ entry .Perceptual   renk modelleri arasındaki dönüşümlerin tür sınıfı: `Form is Perceptual in Model`
+
+@ 0 7 0 056b2d93667e88eb0fd209d04154ed9e
++       `color.to[Model]` bir `color.Form is Perceptual in Model` celbeder ve onun
++       `#convert` metodunu çağırır. Örnekler, dönüştürdükleri kaynak modellerin companion nesnelerinde bildirilir
++       (`Srgb.hsl`, `Cielab.xyz`, …); böylece içe aktarma olmadan çözümlenirler. Yeni bir model kütüphaneye,
++       `Color`'ı `type Form = NewModel` ile genişleterek ve companion nesnesinde `Srgb` ile iki
++       yönlü bir `Perceptual` bildirerek katılır. Companion'daki `identity` örneği, bir rengin
++       kendi modeline dönüşümünü maliyetsiz kılar ve `Daub.perceptual`, bir boya lekesinin tuttuğu
++       renk gibi dönüşmesini sağlar.
+
+@ 0 10 0 0549d96cc1dd06d512af7293d0210f96
++   entry .identity   her renk kendi modeline değişmeden dönüşür
++   entry .unconverted   hiç bulunmaz: bir modelin bir başkasına neden dönüştürülmediğini söyleyerek durdurur
++       `@scala.annotation.internal.diagnostic` ile işaretlenmiş bir `transparent inline given`; aranan her
++       dönüşüm için bir adaydır. Makrosu her zaman durdurur: dönüşüm `Cielab`'e ya da `Xyz`'ye veya onlardan
++       yapılıyorsa ve kapsamda hiçbiri yoksa bir `Colorimetry` içe aktarma tavsiyesiyle,
++       aksi halde _there is no conversion from a `Hsl` to a `Cmyk`_ iletisiyle. `-Zdiagnostic-givens`
++       derleyici seçeneği altında derleyicinin bildirdiği şey budur.
++   entry #Self   dönüştürülen kaynak model
++   entry #Form   dönüştürülen hedef model
++   entry #convert   `Self` türündeki bir renkten `Form` türündeki bir renge dönüşüm
+
+@ 0 1 0 1ec709b35293c9240ff83fd3bef1f12b
++ entry .Blendable   renkleri koordinat koordinat birleşen modellerin tür sınıfı
+
+@ 0 7 0 12581a1d68fd61310d225e485a05561b
++       Harmanlama her seferinde bir koordinat üzerinde çalışır; bu yüzden bir modelin yalnızca,
++       koordinatları üzerindeki noktasal bir işlemin bir rengi nasıl yeniden kurduğunu söylemesi gerekir: `#zip(left, right, operation)`.
++       `Daub` toplaması, bir `Mixing` kipiyle birlikte buna ihtiyaç duyar. `Srgb`, `Cmy`, `Cmyk`,
++       `Cielab` ve `Xyz` için companion'da örnekler vardır; `Hsl` ve `Hsv` için ise bilerek
++       hiç yoktur, çünkü tonları bir çember üzerinde bir açıdır ve iki tonu koordinat koordinat ortalamak,
++       çift sıfırın iki yanına düştüğünde uzun yolu izlerdi — iki kırmızı camgöbeği
++       verirdi.
+
+@ 0 7 0 1a8ecc60ecb3d5f31a8760ccd0309b0d
++   entry .srgb   `Srgb` kırmızı, yeşil ve mavi üzerinde harmanlanır
++   entry .cmy   `Cmy` camgöbeği, eflatun ve sarı üzerinde harmanlanır
++   entry .cmyk   `Cmyk` camgöbeği, eflatun, sarı ve anahtar üzerinde harmanlanır
++   entry .cielab   `Cielab` L*, a* ve b* üzerinde harmanlanır
++   entry .xyz   `Xyz` X, Y ve Z üzerinde harmanlanır
++   entry #Self   renkleri harmanlanan model
++   entry #zip   her koordinat çiftine uygulanan bir fonksiyonla birleştirilen iki renk
+
+@ 0 1 0 1f556b1173e185e812ecdfdd884c9964
++       Companion nesnesinin tek given'ı olan `unmixed` bir örnek değildir: hiç bulunmaz.
+
+@ 0 5 0 1e7eafb0048151d50c556f60f54ba73d
++   entry .unmixed   hiç bulunmaz: bir modele neden hiçbir karışım kipinin uygulanmadığını söyleyerek durdurur
++       `@scala.annotation.internal.diagnostic` ile işaretlenmiş bir `transparent inline given`. `Cielab` gibi
++       `Tonal` olmayan bir model için tek karışım kipinin `mixing.proportionalMixing` olduğunu
++       söyler; öyle olan bir model için ise bir kipin
++       `mixing` içinden içe aktarılması gerektiğini.
+
+@ 0 1 0 18d8e9c5fa29444709769d9fe3933b5f
++ entry .Daub   bir miktar boya: bir karışıma giren ölçü sayısıyla birlikte bir renk
+
+@ 0 5 0 147f3a5b8496e19c0ae7401e9fce043d
++       `5*WebColors.Red`, beş ölçü kırmızıdan oluşan bir `Daub[Srgb]`'dir (`Color.wholeMultiplicable` aracılığıyla,
++       ya da bir `Double` için `Color.multiplicable`). Bir boya lekesi kendisi de bir `Color`'dır — beş ölçü kırmızı
++       yine kırmızıdır — bu yüzden `5*Red + 3*Yellow` gibi bir ifade her renk gibi dönüştürülür,
++       oluşturulur ve ölçülür; `#parts` ise yalnızca ona başka bir boya lekesi eklendiğinde önem taşır. Ekleme,
++       modelin `Blendable` olmasını ve `mixing` içinden içe aktarılmış bir `Mixing` kipini gerektirir.
+
+@ 0 6 0 073133f870bd6cc81d9c24603df32e20
++       Ölçüler oranlardır; bu yüzden `5*Red + 3*Yellow` ile `50*Red + 30*Yellow` aynı
++       renktir ve üçüncü bir boya lekesi komşusuna karşı değil, o ana kadarki toplama karşı
++       ağırlıklandırılır: `1*Red + 1*Lime + 1*Blue` her birinin eşit üçte biridir. Sıfır ölçülük bir boya lekesi
++       hiç katılmaz — `multiply` altında `0*Red + 1*Blue` mavidir, kırmızıyla koyulaşmaz.
++       Bir `Color in Srgb` ve düz bir `Srgb` aynı `Daub[Srgb]`'ye yükseltilir; böylece `WebColors`
++       girdileri ve sabitler birlikte karışır.
+
+@ 0 8 0 0b558878745352e018e2718b52ceacee
++   entry .addable   `left + right`: sağdaki boya lekesi, kapsamdaki `Mixing` altında, soldakinin üzerine ölçülerdeki payı kadar bindirilir
++       `topic is Blendable` ve `topic is Mixing` gerektirir. Sonuç ölçülerin toplamına sahiptir
++       ve koordinat koordinat `backdrop + (mode(backdrop, layer) - backdrop)*share` değerini taşır;
++       burada `share`, sağdaki lekenin yeni toplamdaki kesridir. Herhangi bir tarafta ölçüsüz bir boya lekesi
++       diğerini değiştirmeden döndürür.
++   entry .perceptual   bir boya lekesi, renginin dönüşebildiği her modele dönüşür
++   entry #parts   rengin kaç ölçü olduğu: başka bir boya lekesi eklendiğinde taşıdığı ağırlık
++   entry #color   rengin kendisi, kendi modelinde
+
+@ 0 7 0 1a5607ff895df7311bb626a8fbae957e
++       `Colorimetry(x2, y2, z2, x10, y10, z10)`, CIE 1931 2° gözlemcisi ve CIE 1964 10° gözlemcisi için
++       referans beyazın XYZ üç uyaran değerlerini tutar. `Xyz` ile `Cielab` arasındaki
++       (ve dolayısıyla `Srgb` ile `Cielab` arasındaki) dönüşümler buna böler; böylece
++       aynı koordinatlar gün ışığında ve bir tungsten ampul altında farklı bir renk anlamına gelir;
++       dönüşümler 2° değerlerini kullanır. Biri, `colorimetry` paketinden bir given içe aktarılarak
++       ya da yerel olarak bağlanarak seçilir; varsayılan yoktur, çünkü aydınlatıcıyı varsaymak
++       görüntüleme koşullarını varsaymak olurdu.
+
+@ 0 6 0 1e40f3ee755313ea0e7d44e2a5f85d5b
++       `proportionalMixing` renkleri ölçülerine göre ortalar; ikili `mix` metodunun yaptığı budur ve
++       koordinatları `0`–`1` aralığıyla sınırlı olmayan bir modelde anlam taşıyan
++       tek kiptir. Geri kalanlar Photoshop ve GIMP'in karışım kipleridir; W3C birleştirme belirtiminin
++       tanımladığı gibi tanımlanırlar ve yalnızca `Tonal` modeller için sunulur
++       (`Srgb`, `Cmy`, `Cmyk`): `Cielab` içinde birini istemek derlenmez. Boya lekelerinin toplandığı yerde
++       tam olarak biri içe aktarılır; varsayılan olarak hiçbiri kapsamda değildir.
+
+@ 0 3 0 1abdbd42ecdad1af1fd28273ad548c5f
++       Bir boya lekesinin toplam ölçüler içindeki payı opaklığı gibi davranır: kip tam güçle
++       uygulanır ve sonuç o oranda geri karıştırılır; böylece `multiply` altında `3*White + 1*Black`
++       `Srgb(0.75, 0.75, 0.75)`, `9*White + 1*Black` ise `0.9` gri olur.
+
+@ 0 1 0 044c0fe98c640eb112da5b5260b0be38
++ entry .Theme   eşgüdümlü bir renk kümesi: bir arka plan, bir ön plan, vurgu renkleri ve koyu mu açık mı olduğu
+
+@ 0 6 0 18c859e368a585cc09478275324ed072
++       Bir `Theme`'in bir modeli (`#Form`, `Srgb`'ye dönüştürülebilir), bu modelde bir `#background` ve
++       `#foreground` değeri, vurgu renklerinden oluşan bir `#colors` listesi ve `#luminosity` değeri vardır. Onun
++       `#spectrum` değeri, vurgu renklerini en yakın renge göre sekiz ana role — kırmızı, sarı, yeşil, mavi,
++       camgöbeği, eflatun, siyah, beyaz — atar; böylece "temanın kırmızısını" isteyen bir program
++       spektruma sorar. `Solarized` yerleşik temadır ve `themes.solarizedTheme` da onu
++       kapsamdaki `Brightness` ile seçen given'dır.
+
+@ 0 7 0 0fdfa2cd2801c73c1aa955f86b6622f4
++   entry #Form   temanın renklerinin bulunduğu model
++   entry #luminosity   temanın koyu mu açık mı olduğu
++   entry #background   arka plan rengi
++   entry #foreground   ön plan rengi
++   entry #colors   spektrumun atandığı, temanın vurgu renkleri
++   entry #spectrum   en yakın renge göre sekiz ana role bir kez atanmış vurgu renkleri
++       İlk kullanımda `#colors` değerinden `Spectrum.apply` ile hesaplanan bir `lazy val`.
+
+@ 0 1 0 0a703a5a4cfccca10f977b9c69b384aa
++ entry .Solarized   Solarized temasının on altı rengi, `Srgb` içinde bir `Theme` olarak
+
+@ 0 3 0 17935f6bdbcfc811115ec848382af271
++   entry .solarizedTheme   kapsamdaki `Brightness` değerinin seçtiği koyu ya da açık varyantta Solarized
++       Bir `Brightness` given'ı gerektirir — `luminosity.darkBrightness` ya da `luminosity.lightBrightness`
++       — ve bir `Solarized`'dır; bu yüzden on altı rengine adlarıyla ulaşılabilir.
+
+@ 0 1 0 15c3513de882f21300dd02678f7e5aa9
++ entry .Spectrum   bir temanın sekiz ana renk rolüne atanmış vurgu renkleri
+
+@ 0 6 0 1bd82e0191b1b38818595921382ea5a7
++       `Spectrum(colors)`, `Srgb`'ye dönüştürülebilen herhangi bir modelde bir renk listesi alır ve
++       `black`, `white`, `red`, `green`, `blue`, `yellow`, `cyan` ve
++       `magenta` rollerinin her birine, bu sırayla, henüz atanmamış olanlar arasından saf ana renge (sRGB
++       uzaklığına göre) en yakın rengi atar; liste tükendiğinde yeniden doldurulur; böylece
++       kısa bir liste her role yeter. `Theme#spectrum` bunlardan biridir ve temanın vurgu renklerinden
++       hesaplanır.
+
+@ 0 11 0 036cde28a102833d1e3f2b782d56751d
++   entry .apply   `Spectrum(colors)`: liste tükenene dek tekrar olmadan, en yakın renge göre atanmış roller
++       Yalnızca liste boşsa panik yapar.
++   entry #Form   renklerin bulunduğu model
++   entry #red   saf kırmızıya en yakın renk
++   entry #yellow   saf sarıya en yakın renk
++   entry #green   saf yeşile en yakın renk
++   entry #blue   saf maviye en yakın renk
++   entry #cyan   saf camgöbeğine en yakın renk
++   entry #magenta   saf eflatuna en yakın renk
++   entry #black   siyaha en yakın renk
++   entry #white   beyaza en yakın renk
+
+@ 0 1 0 11c0ddc360a47f80129410a949f2c48a
++ entry .Palette   rollere göre bir renk kümesi; bir rengi arka plana doğru ya da ondan uzağa itmek için `subdue` ve `accent` ile
+
+@ 0 7 0 0064c05ed02a8e4417125f6157e5459e
++       Bir `Palette`'in bir modeli (`#Form`), bir `#background` ve bir `#foreground` değeri ile onu genişleten
++       trait'in bildirdiği roller vardır (`palettes.Reporting`, `success`, `error`,
++       `warning` ekler; bir kütüphanenin kendi palet trait'i kendi rollerini ekler). `#subdue(color)` bir rengi
++       arka plana doğru yarı yola kadar, `#accent(color)` ise ön plana doğru karıştırır ve `#mix`
++       herhangi iki rolü harmanlar; böylece birkaç rollü bir palet birçok renk verir. Trait `into`'dur; böylece
++       bir `Palette` beklenen yerde bir değer ona uyarlanır ve `Selectable`'dır; böylece JVM üzerinde bir rol
++       `selectDynamic` ile adıyla okunabilir.
+
+@ 0 11 0 0bebd43196016f261a2024057f52e26a
++   entry #Form   rollerin bulunduğu, `Srgb`'ye dönüştürülebilen model
++   entry #background   arka plan rengi
++   entry #foreground   ön plan rengi
++   entry #black   saf siyah, `Srgb(0, 0, 0)`
++   entry #white   saf beyaz, `Srgb(1, 1, 1)`
++   entry #subdue   arka plana doğru karıştırılmış bir renk, varsayılan olarak yarı yola kadar
++   entry #accent   ön plana doğru karıştırılmış bir renk, varsayılan olarak yarı yola kadar
++   entry #mix   sRGB'de kanal kanal harmanlanmış iki renk, varsayılan olarak yarı yarıya
++   entry #selectDynamic   yansıma aracılığıyla adıyla okunan bir rol: `palette.selectDynamic("error")`
++       Yalnızca JVM: o adlı metodu yansımayla çağırır; bu yüzden Scala Native'de kullanılamaz,
++       orada adlandırılmış roller sıradan çağrılar olarak kalır.
+
+@ 0 1 0 10da0686342e214c0b30bf7a30101ca8
++ entry .palettes   bir `Palette`'in bildirebileceği rol kümeleri: raporlama sonuçları, terminalin on altı rengi, sözdizimi
+
+@ 0 5 0 102cb9806640defb1cb063daae69326e
++         `Palette` için öz türlü bir karışım.
++     entry #success   bir başarının rengi
++     entry #error   bir hatanın rengi
++     entry #warning   bir uyarının rengi
++   entry .Terminal   roller olarak on altı ANSI rengi: `black`'ten `white`'a ve `brightBlack`'ten `brightWhite`'a
+
+@ 0 19 0 009954f5cc8010eb1e917d8147bfeca1
++         `Palette` için öz türlü bir karışım; terminalin kendi on altı renkli paletini yeniden üreten
++         ya da onun yerini alan bir palet için.
++     entry #black   ANSI rengi 0
++     entry #red   ANSI rengi 1
++     entry #green   ANSI rengi 2
++     entry #yellow   ANSI rengi 3
++     entry #blue   ANSI rengi 4
++     entry #magenta   ANSI rengi 5
++     entry #cyan   ANSI rengi 6
++     entry #white   ANSI rengi 7
++     entry #brightBlack   ANSI rengi 8
++     entry #brightRed   ANSI rengi 9
++     entry #brightGreen   ANSI rengi 10
++     entry #brightYellow   ANSI rengi 11
++     entry #brightBlue   ANSI rengi 12
++     entry #brightMagenta   ANSI rengi 13
++     entry #brightCyan   ANSI rengi 14
++     entry #brightWhite   ANSI rengi 15
++   entry .Syntax   bir sözdizimi vurgulama paletinin rolleri
+
+@ 0 1 0 0da58443870dfb170733c446193ca6eb
++ entry .WebColors   CSS'in 141 adlandırılmış rengi; her biri bir `Color in Srgb`
+
+@ 0 4 0 17aa76cd4187bff901ebee871e807c98
++       Bir web sayfasının adıyla anabileceği renkler, `AliceBlue`'dan `YellowGreen`'e kadar,
++       `Color in Srgb` türünde değerler olarak; böylece her biri diğer her renk gibi dönüşür, karışır ve oluşturulur ve her biri
++       `Chromatic`'tir; bu yüzden terminal metnini doğrudan biçemler. `.colors` hepsini
++       kabaca alfabetik sırayla listeler.
+
+@ 0 4 0 053327a5d4ce9cf807052d86f047f01c
++       Değerler, üç ondalık basamağa yuvarlanmış CSS tanımlarıdır; böylece `WebColors.Tomato`
++       `Srgb(1, 0.388, 0.278)` olur ve `Chroma` değeri `Chroma(255, 98, 70)`'tir; bu, bir kanalda
++       CSS `rgb(255, 99, 71)` değerinden en fazla bir farklıdır, çünkü `Chromatic` dönüşümü keser.
++       `Gray` ve diğer gri adları yalnızca Amerikan yazımını kullanır.
+
+@ 0 142 0 04814cd85904a1e5030cf0aed631b4b2
++   entry .colors   adlandırılmış her renk, kabaca alfabetik sırada bir liste olarak
++   entry .AliceBlue   CSS rengi `aliceblue`: `Srgb(0.941, 0.973, 1)`
++   entry .AntiqueWhite   CSS rengi `antiquewhite`: `Srgb(0.98, 0.922, 0.843)`
++   entry .Aquamarine   CSS rengi `aquamarine`: `Srgb(0.498, 1, 0.831)`
++   entry .Aqua   CSS rengi `aqua`: `Srgb(0, 1, 1)`
++   entry .Azure   CSS rengi `azure`: `Srgb(0.941, 1, 1)`
++   entry .Beige   CSS rengi `beige`: `Srgb(0.961, 0.961, 0.863)`
++   entry .Bisque   CSS rengi `bisque`: `Srgb(1, 0.894, 0.769)`
++   entry .Black   CSS rengi `black`: `Srgb(0, 0, 0)`
++   entry .BlanchedAlmond   CSS rengi `blanchedalmond`: `Srgb(1, 0.922, 0.804)`
++   entry .Blue   CSS rengi `blue`: `Srgb(0, 0, 1)`
++   entry .BlueViolet   CSS rengi `blueviolet`: `Srgb(0.541, 0.169, 0.886)`
++   entry .Brown   CSS rengi `brown`: `Srgb(0.647, 0.165, 0.165)`
++   entry .BurlyWood   CSS rengi `burlywood`: `Srgb(0.871, 0.722, 0.529)`
++   entry .CadetBlue   CSS rengi `cadetblue`: `Srgb(0.373, 0.62, 0.627)`
++   entry .Chartreuse   CSS rengi `chartreuse`: `Srgb(0.498, 1, 0)`
++   entry .Chocolate   CSS rengi `chocolate`: `Srgb(0.824, 0.412, 0.118)`
++   entry .Coral   CSS rengi `coral`: `Srgb(1, 0.498, 0.314)`
++   entry .CornflowerBlue   CSS rengi `cornflowerblue`: `Srgb(0.392, 0.584, 0.929)`
++   entry .Cornsilk   CSS rengi `cornsilk`: `Srgb(1, 0.973, 0.863)`
++   entry .Crimson   CSS rengi `crimson`: `Srgb(0.863, 0.078, 0.235)`
++   entry .Cyan   CSS rengi `cyan`: `Srgb(0, 1, 1)`
++   entry .DarkBlue   CSS rengi `darkblue`: `Srgb(0, 0, 0.545)`
++   entry .DarkCyan   CSS rengi `darkcyan`: `Srgb(0, 0.545, 0.545)`
++   entry .DarkGoldenrod   CSS rengi `darkgoldenrod`: `Srgb(0.722, 0.525, 0.043)`
++   entry .DarkGray   CSS rengi `darkgray`: `Srgb(0.663, 0.663, 0.663)`
++   entry .DarkGreen   CSS rengi `darkgreen`: `Srgb(0, 0.392, 0)`
++   entry .DarkKhaki   CSS rengi `darkkhaki`: `Srgb(0.741, 0.718, 0.42)`
++   entry .DarkMagenta   CSS rengi `darkmagenta`: `Srgb(0.545, 0, 0.545)`
++   entry .DarkOliveGreen   CSS rengi `darkolivegreen`: `Srgb(0.333, 0.42, 0.184)`
++   entry .DarkOrange   CSS rengi `darkorange`: `Srgb(1, 0.549, 0)`
++   entry .DarkOrchid   CSS rengi `darkorchid`: `Srgb(0.6, 0.196, 0.8)`
++   entry .DarkRed   CSS rengi `darkred`: `Srgb(0.545, 0, 0)`
++   entry .DarkSalmon   CSS rengi `darksalmon`: `Srgb(0.914, 0.588, 0.478)`
++   entry .DarkSeaGreen   CSS rengi `darkseagreen`: `Srgb(0.561, 0.737, 0.545)`
++   entry .DarkSlateBlue   CSS rengi `darkslateblue`: `Srgb(0.282, 0.239, 0.545)`
++   entry .DarkSlateGray   CSS rengi `darkslategray`: `Srgb(0.184, 0.31, 0.31)`
++   entry .DarkTurquoise   CSS rengi `darkturquoise`: `Srgb(0, 0.808, 0.82)`
++   entry .DarkViolet   CSS rengi `darkviolet`: `Srgb(0.58, 0, 0.827)`
++   entry .DeepPink   CSS rengi `deeppink`: `Srgb(1, 0.078, 0.576)`
++   entry .DeepSkyBlue   CSS rengi `deepskyblue`: `Srgb(0, 0.749, 1)`
++   entry .DimGray   CSS rengi `dimgray`: `Srgb(0.412, 0.412, 0.412)`
++   entry .DodgerBlue   CSS rengi `dodgerblue`: `Srgb(0.118, 0.565, 1)`
++   entry .FireBrick   CSS rengi `firebrick`: `Srgb(0.698, 0.133, 0.133)`
++   entry .FloralWhite   CSS rengi `floralwhite`: `Srgb(1, 0.98, 0.941)`
++   entry .ForestGreen   CSS rengi `forestgreen`: `Srgb(0.133, 0.545, 0.133)`
++   entry .Fuchsia   CSS rengi `fuchsia`: `Srgb(1, 0, 1)`
++   entry .Gainsboro   CSS rengi `gainsboro`: `Srgb(0.863, 0.863, 0.863)`
++   entry .GhostWhite   CSS rengi `ghostwhite`: `Srgb(0.973, 0.973, 1)`
++   entry .Goldenrod   CSS rengi `goldenrod`: `Srgb(0.855, 0.647, 0.125)`
++   entry .Gold   CSS rengi `gold`: `Srgb(1, 0.843, 0)`
++   entry .Gray   CSS rengi `gray`: `Srgb(0.502, 0.502, 0.502)`
++   entry .Green   CSS rengi `green`: `Srgb(0, 0.502, 0)`
++   entry .GreenYellow   CSS rengi `greenyellow`: `Srgb(0.678, 1, 0.184)`
++   entry .HoneyDew   CSS rengi `honeydew`: `Srgb(0.941, 1, 0.941)`
++   entry .HotPink   CSS rengi `hotpink`: `Srgb(1, 0.412, 0.706)`
++   entry .IndianRed   CSS rengi `indianred`: `Srgb(0.804, 0.361, 0.361)`
++   entry .Indigo   CSS rengi `indigo`: `Srgb(0.294, 0, 0.51)`
++   entry .Ivory   CSS rengi `ivory`: `Srgb(1, 1, 0.941)`
++   entry .Khaki   CSS rengi `khaki`: `Srgb(0.941, 0.902, 0.549)`
++   entry .LavenderBlush   CSS rengi `lavenderblush`: `Srgb(1, 0.941, 0.961)`
++   entry .Lavender   CSS rengi `lavender`: `Srgb(0.902, 0.902, 0.98)`
++   entry .LawnGreen   CSS rengi `lawngreen`: `Srgb(0.486, 0.988, 0)`
++   entry .LemonChiffon   CSS rengi `lemonchiffon`: `Srgb(1, 0.98, 0.804)`
++   entry .LightBlue   CSS rengi `lightblue`: `Srgb(0.678, 0.847, 0.902)`
++   entry .LightCoral   CSS rengi `lightcoral`: `Srgb(0.941, 0.502, 0.502)`
++   entry .LightCyan   CSS rengi `lightcyan`: `Srgb(0.878, 1, 1)`
++   entry .LightGoldenrodYellow   CSS rengi `lightgoldenrodyellow`: `Srgb(0.98, 0.98, 0.824)`
++   entry .LightGray   CSS rengi `lightgray`: `Srgb(0.827, 0.827, 0.827)`
++   entry .LightGreen   CSS rengi `lightgreen`: `Srgb(0.565, 0.933, 0.565)`
++   entry .LightPink   CSS rengi `lightpink`: `Srgb(1, 0.714, 0.757)`
++   entry .LightSalmon   CSS rengi `lightsalmon`: `Srgb(1, 0.627, 0.478)`
++   entry .LightSeaGreen   CSS rengi `lightseagreen`: `Srgb(0.125, 0.698, 0.667)`
++   entry .LightSkyBlue   CSS rengi `lightskyblue`: `Srgb(0.529, 0.808, 0.98)`
++   entry .LightSlateGray   CSS rengi `lightslategray`: `Srgb(0.467, 0.533, 0.6)`
++   entry .LightSteelBlue   CSS rengi `lightsteelblue`: `Srgb(0.69, 0.769, 0.871)`
++   entry .LightYellow   CSS rengi `lightyellow`: `Srgb(1, 1, 0.878)`
++   entry .LimeGreen   CSS rengi `limegreen`: `Srgb(0.196, 0.804, 0.196)`
++   entry .Lime   CSS rengi `lime`: `Srgb(0, 1, 0)`
++   entry .Linen   CSS rengi `linen`: `Srgb(0.98, 0.941, 0.902)`
++   entry .Magenta   CSS rengi `magenta`: `Srgb(1, 0, 1)`
++   entry .Maroon   CSS rengi `maroon`: `Srgb(0.502, 0, 0)`
++   entry .MediumAquamarine   CSS rengi `mediumaquamarine`: `Srgb(0.4, 0.804, 0.667)`
++   entry .MediumBlue   CSS rengi `mediumblue`: `Srgb(0, 0, 0.804)`
++   entry .MediumOrchid   CSS rengi `mediumorchid`: `Srgb(0.729, 0.333, 0.827)`
++   entry .MediumPurple   CSS rengi `mediumpurple`: `Srgb(0.576, 0.439, 0.859)`
++   entry .MediumSeaGreen   CSS rengi `mediumseagreen`: `Srgb(0.235, 0.702, 0.443)`
++   entry .MediumSlateBlue   CSS rengi `mediumslateblue`: `Srgb(0.482, 0.408, 0.933)`
++   entry .MediumSpringGreen   CSS rengi `mediumspringgreen`: `Srgb(0, 0.98, 0.604)`
++   entry .MediumTurquoise   CSS rengi `mediumturquoise`: `Srgb(0.282, 0.82, 0.8)`
++   entry .MediumVioletRed   CSS rengi `mediumvioletred`: `Srgb(0.78, 0.082, 0.522)`
++   entry .MidnightBlue   CSS rengi `midnightblue`: `Srgb(0.098, 0.098, 0.439)`
++   entry .MintCream   CSS rengi `mintcream`: `Srgb(0.961, 1, 0.98)`
++   entry .MistyRose   CSS rengi `mistyrose`: `Srgb(1, 0.894, 0.882)`
++   entry .Moccasin   CSS rengi `moccasin`: `Srgb(1, 0.894, 0.71)`
++   entry .NavajoWhite   CSS rengi `navajowhite`: `Srgb(1, 0.871, 0.678)`
++   entry .Navy   CSS rengi `navy`: `Srgb(0, 0, 0.502)`
++   entry .OldLace   CSS rengi `oldlace`: `Srgb(0.992, 0.961, 0.902)`
++   entry .OliveDrab   CSS rengi `olivedrab`: `Srgb(0.42, 0.557, 0.137)`
++   entry .Olive   CSS rengi `olive`: `Srgb(0.502, 0.502, 0)`
++   entry .OrangeRed   CSS rengi `orangered`: `Srgb(1, 0.271, 0)`
++   entry .Orange   CSS rengi `orange`: `Srgb(1, 0.647, 0)`
++   entry .Orchid   CSS rengi `orchid`: `Srgb(0.855, 0.439, 0.839)`
++   entry .PaleGoldenrod   CSS rengi `palegoldenrod`: `Srgb(0.933, 0.91, 0.667)`
++   entry .PaleGreen   CSS rengi `palegreen`: `Srgb(0.596, 0.984, 0.596)`
++   entry .PaleTurquoise   CSS rengi `paleturquoise`: `Srgb(0.686, 0.933, 0.933)`
++   entry .PaleVioletRed   CSS rengi `palevioletred`: `Srgb(0.859, 0.439, 0.576)`
++   entry .PapayaWhip   CSS rengi `papayawhip`: `Srgb(1, 0.937, 0.835)`
++   entry .PeachPuff   CSS rengi `peachpuff`: `Srgb(1, 0.855, 0.725)`
++   entry .Peru   CSS rengi `peru`: `Srgb(0.804, 0.522, 0.247)`
++   entry .Pink   CSS rengi `pink`: `Srgb(1, 0.753, 0.796)`
++   entry .Plum   CSS rengi `plum`: `Srgb(0.867, 0.627, 0.867)`
++   entry .PowderBlue   CSS rengi `powderblue`: `Srgb(0.69, 0.878, 0.902)`
++   entry .Purple   CSS rengi `purple`: `Srgb(0.502, 0, 0.502)`
++   entry .RebeccaPurple   CSS rengi `rebeccapurple`: `Srgb(0.4, 0.2, 0.6)`
++   entry .Red   CSS rengi `red`: `Srgb(1, 0, 0)`
++   entry .RosyBrown   CSS rengi `rosybrown`: `Srgb(0.737, 0.561, 0.561)`
++   entry .RoyalBlue   CSS rengi `royalblue`: `Srgb(0.255, 0.412, 0.882)`
++   entry .SaddleBrown   CSS rengi `saddlebrown`: `Srgb(0.545, 0.271, 0.075)`
++   entry .Salmon   CSS rengi `salmon`: `Srgb(0.98, 0.502, 0.447)`
++   entry .SandyBrown   CSS rengi `sandybrown`: `Srgb(0.957, 0.643, 0.376)`
++   entry .SeaGreen   CSS rengi `seagreen`: `Srgb(0.18, 0.545, 0.341)`
++   entry .SeaShell   CSS rengi `seashell`: `Srgb(1, 0.961, 0.933)`
++   entry .Sienna   CSS rengi `sienna`: `Srgb(0.627, 0.322, 0.176)`
++   entry .Silver   CSS rengi `silver`: `Srgb(0.753, 0.753, 0.753)`
++   entry .SkyBlue   CSS rengi `skyblue`: `Srgb(0.529, 0.808, 0.922)`
++   entry .SlateBlue   CSS rengi `slateblue`: `Srgb(0.416, 0.353, 0.804)`
++   entry .SlateGray   CSS rengi `slategray`: `Srgb(0.439, 0.502, 0.565)`
++   entry .Snow   CSS rengi `snow`: `Srgb(1, 0.98, 0.98)`
++   entry .SpringGreen   CSS rengi `springgreen`: `Srgb(0, 1, 0.498)`
++   entry .SteelBlue   CSS rengi `steelblue`: `Srgb(0.275, 0.51, 0.706)`
++   entry .Tan   CSS rengi `tan`: `Srgb(0.824, 0.706, 0.549)`
++   entry .Teal   CSS rengi `teal`: `Srgb(0, 0.502, 0.502)`
++   entry .Thistle   CSS rengi `thistle`: `Srgb(0.847, 0.749, 0.847)`
++   entry .Tomato   CSS rengi `tomato`: `Srgb(1, 0.388, 0.278)`
++   entry .Turquoise   CSS rengi `turquoise`: `Srgb(0.251, 0.878, 0.816)`
++   entry .Violet   CSS rengi `violet`: `Srgb(0.933, 0.51, 0.933)`
++   entry .Wheat   CSS rengi `wheat`: `Srgb(0.961, 0.871, 0.702)`
++   entry .WhiteSmoke   CSS rengi `whitesmoke`: `Srgb(0.961, 0.961, 0.961)`
++   entry .White   CSS rengi `white`: `Srgb(1, 1, 1)`
++   entry .YellowGreen   CSS rengi `yellowgreen`: `Srgb(0.604, 0.804, 0.196)`
++   entry .Yellow   CSS rengi `yellow`: `Srgb(1, 1, 0)`
+
+@ 0 5 0 060d53e7c50c04c90fdbeea32d4b8819
++ entry .rgb   `rgb"…"` interpolatörü: kod derlenirken denetlenen, bir `Chroma` olarak onaltılık bir renk
++     `rgb"#rrggbb"` ya da `rgb"rrggbb"`, büyük ya da küçük harfli altı onaltılık basamağı,
++     terminallerin ve görüntülerin aldığı tam sayılı 24 bitlik renk olan bir `Chroma`'nın
++     kırmızı, yeşil ve mavi kanalları olarak okur. Makro, kod derlenirken sabiti ayrıştırır ve
++     `Chroma(r, g, b)` yerleştirir; böylece bozuk bir sabit bir derleme hatasıdır: _the color must be
+
+% 0 1 0 10b9b7257a8131270b42ecd47e412943
+
+@ 0 5 0 036562bc0fdf26560737456b58d272b8
++ entry .color   `chroma.color`: `Srgb` olarak bir `Chroma`; her kanal `255`'e bölünür
++     anticipation'ın `Chroma` türü üzerinde bir genişletme. Bir `Chroma` zaten sRGB'dir, yalnızca
++     kanalları tam sayıdır; bu yüzden dönüşüm kanal başına tek bir bölmedir ve hiçbir şey kaybetmez;
++     bir `rgb"…"` sabitinden ya da başka herhangi bir `Chroma`'dan kütüphanenin geri kalanına
++     geçişin tek adımıdır.
+
+@ 0 2 0 05c7b3944f5d58470f5b1e98684daafb
++     Geri dönüş yolu `Color.chromatic` given'ıdır; bu her kanalı keser; böylece kanalları
++     `1/255`'in katı olmayan bir renk bir birim düşük geri gelebilir.
+
+@ 0 3 0 04e2d89a57daf6d713fcf5f28fa1cb93
++ entry .Rgb   24 bitlik rengin piksel yerleşimi: kırmızı, yeşil ve mavinin her biri için sekiz bit
++     `(Red[8], Green[8], Blue[8])`; bir `Chroma`'nın ve `chroma.packed` değerinin yerleşimi.
++     Depolaması, `anticipation.Channel.Storage[Rgb]`, `Int`'tir.
+
+@ 0 3 0 14b4d360bc6cca6409c47d036d673395
++ entry .Rgba   alfa ile 32 bitlik rengin piksel yerleşimi: kırmızı, yeşil, mavi ve alfanın her biri için sekiz bit
++     `(Red[8], Green[8], Blue[8], Alpha[8])`. `Pixel[Rgba](color)` alfa kanalını
++     tamamen opak yapar, çünkü bir `Color` saydamlığa sahip değildir.
+
+@ 0 4 0 10e5ed7c159249970d4568e6d14fa23f
++ entry .Cmyk8   32 bitlik CMYK'nin piksel yerleşimi: camgöbeği, eflatun, sarı ve anahtarın her biri için sekiz bit
++     `(Cyan[8], Magenta[8], Yellow[8], Key[8])`. `Cmyk8` olarak adlandırılmıştır, çünkü `Cmyk`
++     `Double` tabanlı renk modelidir. `Pixel[Cmyk8](color)` rengi `to[Cmyk]` gibi
++     mürekkeplere ayırır ve pikselin `color` değeri bir `Cmyk`'dir.
+
+@ 0 8 0 106d51d37ff8ab76160747e07ececff4
++ entry .Pixel   bir kanal yerleşiminde bir tam sayıya paketlenmiş tek bir renk: `Pixel[Rgb]`, `Pixel[Rgba]`, `Pixel[Cmyk8]`, …
++     `Pixel[layout]`, burada dışa aktarılan `iridescence.PixelOpaque.Pixel` opak türüdür: alt bitlerinde
++     `layout` kanallarını — anticipation'ın kanal türlerinden oluşan, en anlamlısı önce gelen
++     `(Red[5], Green[6], Blue[5])` gibi bir demet — tutan bir `Long`. Her kanalın kaydırma
++     ve maske değerleri kod derlenirken demetten çıkar; böylece bir kanalı okumak,
++     sabit işlenenlerle tek bir kaydırma ve maskelemedir ve çalışma zamanında yönlendirme yoktur;
++     yerleşimin sahip olmadığı bir kanal ise okunacak biçimde orada değildir: `Pixel[Rgb]`'nin `alpha` değeri yoktur ve
++     onu istemek _this pixel's layout has no alpha channel_ derleme hatasıdır.
+
+@ 0 5 0 1006941a94fc663615843760cf36f335
++     `Pixel[layout](color)`, herhangi bir `Color in Srgb` değerini yerleşimin sahip olduğu kanallara
++     paketler: kırmızı, yeşil ve mavi (varsa alfa kanalı tamamen opak), camgöbeği, eflatun, sarı
++     ve anahtar ya da Rec. 601 luma ile tek bir gri kanal. Her oran kanalın
++     derinliğine ölçeklenir ve yuvarlanır. `Pixel.make` zaten yerleşimde olan ham bir `Long` değerini sarar,
++     `Pixel.value` ise birini açar.
+
+@ 0 6 0 0dbaffeaf6f454da05d5f215a191ae0a
++     Kanal erişimcileri — `red`, `green`, `blue`, `alpha`, `cyan`, `magenta`, `yellow`,
++     `key`, `grey` ve herhangi bir etiket için `channel["label"]` ile `proportion["label"]` —
++     ham kanal değerini ya da tam derinliğin kesri olarak değerini döndürür. `color`, yerleşiminin doğal
++     modelindeki pikseldir (RGB ve gri yerleşimler için bir `Srgb`, CMYK yerleşimler için bir `Cmyk`), `srgb`
++     her zaman bir `Srgb`'dir ve `chroma` 24 bitlik `Chroma`'dır; bir `Rgb32`'nin `chroma` değerinin
++     yaptığı gibi yuvarlar. Bir piksel `Chromatic`'tir; bu yüzden terminal metnini doğrudan biçemler.
+
+@ 0 1 0 115e565c139ee0d00c2fb3a1934d911e
++   entry .Pixel   bir kanal yerleşiminde bir `Long`'a paketlenmiş bir renk; bkz. `iridescence.Pixel`
+
+@ 0 30 0 1516d9491c337e671cdf46fd4cb2f920
++         `1023` olur. Hiçbir bit denetlenmez ya da maskelenmez.
++     entry .value   bir `Pixel`'in ham `Long` değeri
++     entry .apply   `Pixel[layout](color)`: yerleşimin kanallarına ölçeklenip paketlenmiş bir `Color in Srgb`
++         Rengi `Srgb`'ye dönüştürür ve bir RGB yerleşimine (varsa alfa kanalı tam opaklığa
++         ayarlanır), bir CMYK yerleşimine (anahtar en parlak kanalın tümleyeni,
++         mürekkepler geri kalan) ya da tek bir gri kanala (Rec. 601 luma, `0.299·red +
++         0.587·green + 0.114·blue`) paketler; her oran kanalın derinliğine ölçeklenir ve yuvarlanır.
++   entry .channel   `pixel.channel["label"]`: somut bir yerleşim için, etiketli bir kanalın ham değeri
++       Sabit işlenenlerle tek bir kaydırma ve tek bir maskeye derlenir. Yerleşimin içermediği bir
++       etiket derlenmez, çünkü kaydırma hesaplanamaz.
++   entry .red   kırmızı kanalın ham değeri, bu kanala sahip bir yerleşimde
++   entry .green   yeşil kanalın ham değeri, bu kanala sahip bir yerleşimde
++   entry .blue   mavi kanalın ham değeri, bu kanala sahip bir yerleşimde
++   entry .alpha   alfa kanalının ham değeri, bu kanala sahip bir yerleşimde
++   entry .cyan   camgöbeği kanalın ham değeri, bu kanala sahip bir yerleşimde
++   entry .magenta   eflatun kanalın ham değeri, bu kanala sahip bir yerleşimde
++   entry .yellow   sarı kanalın ham değeri, bu kanala sahip bir yerleşimde
++   entry .key   anahtar (siyah) kanalın ham değeri, bu kanala sahip bir yerleşimde
++   entry .grey   gri kanalın ham değeri, bu kanala sahip bir yerleşimde
++   entry .proportion   `pixel.proportion["label"]`: tam derinliğinin kesri olarak bir kanal, `0`–`1`
++       `Pixel.make[(Red[16], Green[16], Blue[16])](65535L << 32).proportion["red"]`, `1.0` olur.
++   entry .color   yerleşiminin doğal modelinde piksel: RGB ve gri için `Srgb`, CMYK için `Cmyk`
++       transparent inline bir metot; böylece sonucun statik türü modelin kendisidir. Her kanal
++       derinliğinde kesindir.
++   entry .srgb   yerleşiminin modeli ne olursa olsun bir `Srgb` olarak piksel
++       Bir CMYK piksel `Cmyk` üzerinden dönüştürülür; gri bir pikselin kanalları eşittir.
++   entry .chroma   24 bitlik bir `Chroma`'ya yeniden ölçeklenmiş piksel, en yakın adıma yuvarlanarak
++       Bir RGB yerleşimi, bir `Rgb32`'nin `chroma` değerinin yaptığı gibi yuvarlanarak kanal kanal yeniden ölçeklenir; diğer her
++       yerleşim `srgb` üzerinden geçer. `Color.chromatic` dönüşümü keserken bu
++       yuvarlar; bu yüzden ikisi bir kanalda bir birim farklı olabilir.
+
+@ 0 6 0 1639b49f56abc738134ce2292455a799
++ entry .Rgb12   on iki bitte bir renk, kanal başına dört bit: CSS kısaltmasındaki `#rgb`
++     `Rgb12`, burada dışa aktarılan `iridescence.Rgb12Opaque.Rgb12` opak türüdür: kırmızı, yeşil
++     ve maviyi dörder bit olarak tutan bir `Int`. `Rgb12(red, green, blue)` her
++     kanalı `0`–`15` aralığında alır ve yalnızca alt dört bitini tutar; `red`, `green`
++     ve `blue` genişletmeleri bunları geri okur. `color`, `Srgb` değerini verir (her kanal `15`'e bölünür),
++     `chroma` ise 24 bitlik `Chroma`'yı; her kanal `17` ile çarpılır, böylece `f`, `ff` olur.
+
+@ 0 1 0 06c95456a681c97a1e615fa93558b772
++   entry .Rgb12   bir `Int` içinde on iki bitlik bir renk; bkz. `iridescence.Rgb12`
+
+@ 0 10 0 1c87d83a6c05895715b87583a6c9e7e2
++         `Rgb12 = Int` opak türü ve companion nesnesi.
++     entry .underlying   bir `Rgb12`'nin altta bir `Int` olduğunu gösteren `Underlying` given'ı
++     entry .inspectable   bir `Rgb12`, üç basamaklı onaltılık biçimiyle incelenir: `#f0f`
++     entry .chromatic   bir `Rgb12`, `chroma` değeri aracılığıyla `Chromatic`'tir
++     entry .apply   `Rgb12(red, green, blue)`: her biri `0`–`15` aralığına maskelenen üç dört bitlik kanal
++   entry .red   kırmızı kanal, `0`–`15`
++   entry .green   yeşil kanal, `0`–`15`
++   entry .blue   mavi kanal, `0`–`15`
++   entry .color   `Srgb` olarak renk; her kanal `15`'e bölünür
++   entry .chroma   24 bitlik bir `Chroma` olarak renk; her kanal `17` ile çarpılır
+
+@ 0 7 0 0e3a6897afe0c1991bb0a0bc159d0b7e
++ entry .Rgb32   otuz iki bitte bir renk: on bit kırmızı, on iki bit yeşil, on bit mavi
++     `Rgb32`, burada dışa aktarılan `iridescence.Rgb32Opaque.Rgb32` opak türüdür: kırmızıyı
++     `0`–`1023`, yeşili `0`–`4095` ve maviyi `0`–`1023` aralığında tutan bir `Int`; yeşilin fazladan
++     bitleri, gözün ona daha duyarlı olmasına karşılık gelir. `Rgb32(red, green, blue)` her
++     kanalı kendi genişliğine maskeler, `red`, `green` ve `blue` genişletmeleri bunları geri okur,
++     `color` `Srgb` değerini, `chroma` ise en yakın adıma yuvarlanarak 24 bitlik
++     `Chroma`'yı verir.
+
+@ 0 1 0 01b7b70043f0d8b419ba01d44688bd90
++   entry .Rgb32   bir `Int` içinde 10/12/10 bitlik bir renk; bkz. `iridescence.Rgb32`
+
+@ 0 10 0 1bef92de82caf1b6192b9af4f20cfb61
++         `Rgb32 = Int` opak türü ve companion nesnesi.
++     entry .underlying   bir `Rgb32`'nin altta bir `Int` olduğunu gösteren `Underlying` given'ı
++     entry .chromatic   bir `Rgb32`, `chroma` değeri aracılığıyla `Chromatic`'tir
++     entry .inspectable   bir `Rgb32`, üç kanalıyla incelenir: `rgb32(1023, 4095, 0)`
++     entry .apply   `Rgb32(red, green, blue)`: her biri kendi genişliğine maskelenen on, on iki ve on bitlik kanallar
++   entry .red   kırmızı kanal, `0`–`1023`
++   entry .green   yeşil kanal, `0`–`4095`
++   entry .blue   mavi kanal, `0`–`1023`
++   entry .color   `Srgb` olarak renk; her kanal kendi en büyük değerine bölünür
++   entry .chroma   24 bitlik bir `Chroma` olarak renk; her kanal `0`–`255` aralığına yeniden ölçeklenir ve yuvarlanır
+
+@ 0 1 0 1c9ca38233d2d6970d38e2a6c3db28d7
++ entry .internal   `rgb"…"` ve tanılayıcı given'ların ardındaki makrolar
+
+@ 0 6 0 0c6fdcc39501a2290cd8453cf8bfdec0
++       Doğrudan kullanım için değildir: nesne, makroların kararlı bir yuvası olsun diye vardır.
++   entry .unconverted   `Perceptual.unconverted`'ın ardındaki makro: bir modelin bir başkasına neden dönüştürülmediği
++   entry .unmixed   `Mixing.unmixed`'in ardındaki makro: bir modele neden hiçbir karışım kipinin uygulanmadığı
++   entry .rgbMacro   kod derlenirken bir `rgb"…"` sabitini ayrıştırır ve `Chroma` değerini yerleştirir
++       Başında `#` olsun ya da olmasın altı onaltılık basamak kabul eder; aksi durumda ya da sabitte
++       yerine koymalar varsa derlemeyi bir iletiyle durdurur.

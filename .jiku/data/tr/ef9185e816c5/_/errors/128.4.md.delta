@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 11 0 1c773ffbe398a3b2165ae4affdb55ed7
++ column  Gerekçe
++ column  Anlam
++ column  İleti
++ column  Çözüm
++ row  `↯/s.128.4.1`  `OutOfRange`  Bir sayı türünün sınırlarının dışına düşüyor: bir `minInclusive`, `maxInclusive`, `minExclusive` ya da `maxExclusive` kısıtlaması veya `xs:positiveInteger` gibi yerleşik bir türün gerektirdiği sınırlar. Bulunmayan bir sınır `Unset` olur.  `↯/s.128.4.1 the XML did not conform to its schema because the value 200 is outside the range 0 to 150`  Aralık içinde bir değer verin ya da kısıtlamayı gevşetin.
++ row  `↯/s.128.4.2`  `LengthOutOfRange`  Bir değerin uzunluğu bir `length`, `minLength` ya da `maxLength` kısıtlamasını ihlal ediyor.  `↯/s.128.4.2 the XML did not conform to its schema because the length of abcd is outside the range 3 to 3`  İzin verilen uzunlukta bir değer verin.
++ row  `↯/s.128.4.3`  `PatternMismatch`  Bir değer bir `pattern` kısıtlamasıyla eşleşmiyor.  `↯/s.128.4.3 the XML did not conform to its schema because the value nope does not match the pattern \d{3}-[A-Z]{2}`  Örüntüyle eşleşen bir değer verin.
++ row  `↯/s.128.4.4`  `NotPermitted`  Bir değer, bir `enumeration` kısıtlamasının değerleri arasında değil.  `↯/s.128.4.4 the XML did not conform to its schema because the value urgent is not one of low, normal, high`  İzin verilen değerlerden birini verin.
++ row  `↯/s.128.4.5`  `TooManyDigits`  Bir ondalık sayının basamakları, bir `totalDigits` ya da `fractionDigits` kısıtlamasının izin verdiğinden fazla.  `↯/s.128.4.5 the XML did not conform to its schema because the value 1.234 has more digits than the 5 total or 2 fraction digits permitted`  Değeri izin verilen basamaklara yuvarlayın ya da kırpın.
++ row  `↯/s.128.4.6`  `Absent`  Gerekli bir öğe ya da öznitelik (`minOccurs` değeri en az bir olan ya da `use="required"` taşıyan) eksik veya adlandırdığı öğe yanlış ad alanında.  `↯/s.128.4.6 the XML did not conform to its schema because the element or attribute city is required`  Öğeyi ya da özniteliği, şemanın beklediği ad alanında ekleyin.
++ row  `↯/s.128.4.7`  `Malformed`  Bir değerin metni kendi türü olarak okunamıyor (örneğin sayı olmayan bir `xs:int` metni) ya da öğenin okunacak metni yok.  `↯/s.128.4.7 the XML did not conform to its schema because the text none is not a valid Double`  Öğeye ya da özniteliğe, şemanın bildirdiği türde bir metin verin.

@@ -1,0 +1,512 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0415716c36e534a3103ab7ac353ef7ea
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0fae7dc84d36d5b11ce796d3316f5f71
++ info   kod tamamlamanın sözcük dağarcığı: adaylar, anahtar sözcük bağlamları ve ayrıntılandırılmış çağrı noktaları
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 10ea3891c45958ec09972cbea5c738f0
++     _Prophesy_, bir kod tamamlama motorunun ve hizmet ettiği kütüphanelerin paylaştığı türleri,
++     hiçbiri derleyiciye bağımlı olmadan barındırır. Harlequin'in
++     `Scala.highlight(…).completions`'ı gibi bir tamamlama motoru `Completions` üretir; bir `Dynamic` türü,
++     companion nesnesine `Completable` arayüzünü vererek `selectDynamic`'inin kabul edeceği
++     üyeleri sunar; anahtar sözcük tamamlaması ise düzeltme iminden geriye uzanan ve `Lexeme`'ler olarak
++     soyutlanan belirteçler üzerindeki özenle derlenmiş bir trie olan `ScalaKeywords.pattern` ile yanıtlanır.
+
+@ 0 1 0 17193901196928e11f704105c7f38c94
++     Geçerli üye adları sembol olmayan bir `Dynamic` türü de dürüstçe tamamlanabilir:
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 14babb71825dd42a0812a9a86a24c9b5
+
+% 0 1 0 16953be36d5f617703367cc5c9865e98
+
+% 0 1 0 19626e92bec512d6058179250bd6b92b
+
+% 0 1 0 00360cb9bb1c62350c1c47362034343c
+
+% 0 1 0 07615dbbfc72883101bee1a242d343c2
+
+% 0 1 0 1eee95d370c70178054b0e765716ad71
+
+% 0 1 0 03560cc121abb7aa17cfd7bd965a2fa9
+
+% 1 1 0 13ffd710f85783531e94cf80750f225d
+
+% 0 1 0 15c859bd7281394b0f41bc31c675e71e
+
+% 0 1 0 050065f179c94c7915da9bf12b1b4175
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 1 0 1dc3101f671622521e35a71c93477b89
++     Parçalar şöyle bir araya gelir:
+
+@ 0 6 0 0617bb82ead8d77904bc691b685affa9
++     - `Completion` ve `Completions`, bir tamamlama isteğine bir aday ve bir yanıttır.
++     - `Completable`, bir `Dynamic` türünün companion nesnesinin üye sunmak için gerçeklediği arayüzdür.
++     - `Lexeme`, `KeywordPattern`, `Keywords` ve `ScalaKeywords`, bir düzeltme iminde sırada hangi anahtar
++       sözcüklerin gelebileceğini ve dilbilgisinin orada hangi anahtar sözcük olmayan içeriği beklediğini yanıtlar.
++     - `Elaboration`, tür denetleyicinin bir çağrıya kaynak metninin ötesinde eklediklerini — çıkarsanan
++       tür argümanlarını ve sentezlenen `using` argümanlarını — üzerine gelme ve satır içi ipuçları için kaydeder.
+
+@ 0 5 0 05c1d4b95063124217bf2f4ecbade183
++     Kütüphanenin tek bir kaynak kümesi vardır, `prophesy.core`. `soundness` şemsiyesine yalnızca
++     `Completable` dışa aktarılır: `Completion` ve `Completions` orada exoskeleton'un aynı
++     adlı komut satırı tamamlamalarıyla çakışırdı; bu yüzden onlara
++     `prophesy.Completion` ve `prophesy.Completions` olarak erişilir (Harlequin de onları kendi
++     paketinde yeniden dışa aktarır). Anahtar sözcük ve ayrıntılandırma türlerine `import prophesy.*` ile erişilir.
+
+% 0 1 0 10676ce6e3b47f230a1a40670d7c658f
+
+% 0 1 0 1bffaf2b57508a7100f912a083500e9e
+
+% 0 1 0 1906fc465e7c9aad1815c88974ce22a0
+
+@ 0 1 0 0dee3b849e05eeee0392fd97900849d4
++ entry .Completable   bir `Dynamic` türünün companion nesnesinin sekme tamamlamaları sunduğu arayüz
+
+% 1 1 0 16365be60f94610a10bcb12cef959968
+
+@ 0 7 0 05a08f9bc86bbb390f04fd1f058d680e
++       Derleyicinin etkileşimli tamamlama motoru, bir `selectDynamic` ya da `applyDynamic`
++       gerçeklemesinin kabul edeceği üyeleri sıralayamaz; ama inceltilmiş bir alıcı
++       türü çoğu zaman onları tümüyle belirler. Bir `Dynamic` türü onları, companion nesnesinin
++       `Completable`'ı genişletmesiyle sunar. Bir tamamlama motoru (Harlequin'inki gibi)
++       companion nesnesini düzeltme imindeki alıcının türünden bulur, kendi JVM'inde yansıtma yoluyla yükler
++       ve `#completions`'ı canlı bir `Quotes` ve alıcının tam, inceltilmiş
++       `TypeRepr`'ı ile çağırır.
+
+% 2 1 0 177953cd4993ad870a5a9dd8ac6dedea
+
+% 3 1 0 09109412c37cd0730863c2d3551599f9
+
+% 4 1 0 08cb10c160e8274004538692d43474d2
+
+% 0 1 0 0617620ee88faef006aa3d49248ca1f3
+
+% 0 1 0 18966ac29f61face1dcd8299c78acbca
+
+% 0 1 0 1c36e7eede3f7afb12993b8cefe8df25
+
+% 0 1 0 13d4b209a199f8231d7296614ed37333
+
+% 0 1 0 125fb5746506d78c083f01ea0f5038d6
+
+% 0 1 0 049e4a78f466c07008f41807595b3431
+
+% 0 1 0 1c867d8bda39924c186e2e1433fefe7e
+
+% 0 1 0 12fd987c2c5e2eb404d802cdd4b41bb7
+
+% 0 1 0 02d68d34a8c0dc1718ef5888b4b3c3a3
+
+% 1 1 0 0d25a60a808d55cb07f26a3f0f3e7016
+
+@ 0 4 0 0a6e714681744e9c11f5affc5c3ba2e6
++       Companion nesnesi motorun sınıf yolundaki sınıflardan yansıtma yoluyla yüklendiğinden,
++       yalnızca düzenlenen kaynakta bulunması yetmez; derlenmiş ve o sınıf yolunda
++       olmalıdır. Bir xenophile `Foreign` değeri, yabancı bildirimlerinin adlandırdığı üyelerle
++       bu şekilde tamamlanır. `Completable`, `soundness` şemsiyesine dışa aktarılır.
+
+% 1 1 0 19c4fc63c496711e028306f89f330249
+
+@ 0 5 0 1981ef8c598ea1d90cefbb7894615ab0
++   entry #completions   bir alıcı türü ve şimdiye kadar yazılmış kısmi üye adı için tamamlamalar
++       Alıcının `TypeRepr`'ını ve düzeltme iminde zaten yazılmış (boş olabilen) `prefix`'i
++       alır ve bir `List[Completion]` döndürür. Bir gerçekleme önekle süzebilir,
++       ama gerekmez, çünkü motor her durumda onunla süzer. Saf ve toplam olmalıdır: fırlattığı
++       her istisna motor tarafından yakalanır ve hiç tamamlama yokmuş gibi ele alınır.
+
+@ 0 1 0 106b7a7e12b2cfed1d005c6269ff700d
++ entry .Completion   tek bir tamamlama adayı: eklenecek metin, türü, imzası ve belgelemesi
+
+% 1 1 0 1b1b76a743bfbc1405d1481cfc462d12
+
+@ 0 3 0 0a1743c9643319bd1e3a01b376c6d1ae
++       `#name`, `#kind`, `#signature` ve isteğe bağlı bir `#documentation`'dan oluşan bir case class. Bir
++       tamamlama motoru bunların bir listesini `Completions` içinde döndürür ve bir `Completable`
++       companion nesnesi onları bir `Dynamic` türünün üyeleri için kurar.
+
+% 2 1 0 10cd04bad279f2591b8fa26f6fcb40b9
+
+% 3 1 0 109052273bf7ea891d9c35b808593973
+
+% 4 1 0 1bc05fd9218597881e2f8cb319dba5eb
+
+% 0 1 0 18da7f5ac4c4564904c3ab3f66101fa6
+
+% 1 1 0 1b6906c59c9308220849fef01471e352
+
+% 0 1 0 1494b31b250aa17a1cf57e766abc12fb
+
+% 1 1 0 14a652053a8e5a060ebc9d037e6e4193
+
+@ 0 3 0 066071b1e6a11fe702aeab13de13246a
++       `Completion`, exoskeleton'un komut satırı tamamlamalarının bu adı zaten kullandığı
++       `soundness` şemsiyesine dışa aktarılmaz; `prophesy.Completion` yazılır ya da
++       `prophesy`'den içe aktarılır. Harlequin onu `harlequin.Completion` olarak yeniden dışa aktarır.
+
+% 0 1 0 1bb41cbf159c1d8b0da5563c9846a1e5
+
+% 0 1 0 1c8c00017837aa74154839c23066bd0b
+
+@ 0 8 0 04dc157260256f221516d36c5c28adfb
++   entry .Kind   bir tamamlama adayının ne tür bir üye olduğu
++       `Term`, `Method`, `Given`, `Extension`, `Type`, `Module`,
++       `Package` ve `Keyword` durumlarını içeren bir enum; bir düzenleyici bunu bir simge seçmek ve
++       örneğin bir `Method`'dan sonra parantez eklenip eklenmeyeceğine karar vermek için kullanır.
++   entry #name   eklenecek metin
++   entry #kind   adayın `Completion.Kind`'ı: terim, metot, given, genişletme, tür, modül, paket ya da anahtar sözcük
++   entry #signature   üyenin stenography `Syntax`'ı olarak türü: bir metodun tam imzası ya da bir değerin türü
++   entry #documentation   üyenin belgelemesi ya da hiç yoksa `Unset`
+
+@ 0 1 0 0cb2b66fc5be7b9c07e0959b4fddff94
++ entry .Completions   bir tamamlama isteğinin yanıtı: değiştirilecek bölge ve adaylar
+
+% 1 1 0 020a6b4a63e3f51a045d38055b703729
+
+@ 0 4 0 161a9d01a69bbdc4194af5ad95cbaddd
++       `#replace`, seçilen tamamlamanın yerini aldığı kaynak bölgesidir; `Offset` kipinde bir
++       `Span` olarak — düzeltme imindeki kısmi tanımlayıcı —; `#items` ise adaylardır.
++       Harlequin'in `Scala.highlight(source, caret = …).completions`'ı bir tane döndürür ya da
++       hiçbir düzeltme imi verilmediğinde `Unset` döndürür.
+
+% 2 1 0 05712911534650d60629f0bb4c910852
+
+% 0 1 0 0ff09fd85a6fbb540f3b2a2530c17d7e
+
+% 1 1 0 10f090fe19e7ee750458b0e6da583f6b
+
+% 1 1 0 05e58c57513ff4fb1664b4fb5914cddd
+
+% 0 1 0 1979b2e32ceb36a31e1d66d3f59a2b40
+
+% 0 1 0 0e1b2e36dcacd6581905b64a2faeffbf
+
+% 0 1 0 1660bd84cced823d1fa728679741c8b8
+
+% 0 1 0 04bded23c00d96c50f9418faf72357c8
+
+% 1 1 0 0c1d71d4bd0cb86a0c8a41a08c8c9c38
+
+@ 0 2 0 0b926566119501a90dec4a3411023c8e
++       `Completion` gibi ona da `soundness` şemsiyesi üzerinden değil, `prophesy.Completions` (ya da
++       `harlequin.Completions`) olarak erişilir.
+
+% 1 1 0 0b641f63573d40f70b7c53af271e0dd5
+
+@ 0 2 0 01eb3db238dd573b010b9aba8111e53d
++   entry #replace   seçilen bir tamamlamanın yerini aldığı, kaynağın `Offset` kipindeki `Span`'i
++   entry #items   `Completion`'lar olarak tamamlama adayları
+
+@ 0 1 0 150994eb6ba9e7a30c298852812e1c6a
++ entry .Elaboration   tür denetleyicinin kaynak metninin ötesinde ayrıntılandırdığı tek bir çağrı noktası, üzerine gelme ve satır içi ipuçları için
+
+% 1 1 0 17c5bfd56e33b8e80e59e803b2b56dd9
+
+@ 0 5 0 0818c9ce66246fdb1bb5a6966ec2d377
++       Tek bir çağrı için, derleyicinin eklediği ama programcının yazmadığı şeyleri kaydeder:
++       `#method` olarak çağrılanın yalın adı, `#start` ve `#end` olarak belirtecinin kaynak konumları,
++       `#typeArguments` olarak *çıkarsanan* tür argümanları ve `#givenArguments` olarak *sentezlenen* `using`
++       argümanları. Kaynakta yazılmış hiçbir şey kaydedilmez; böylece bir
++       düzenleyici, başka türlü görünmez olan ayrıntılandırmayı tam olarak gösterebilir.
+
+@ 0 2 0 03680f9f2390defa1383773665b59679
++       `.scan`, türü denetlenmiş bir ağaçtaki bu tür her çağrıyı bulur. Harlequin onu, ayrıntılandırmaları
++       vurgulanmış kaynağın belirteçlerine konumlarıyla anahtarlanmış olarak iliştirmek için kullanır.
+
+% 0 1 0 177dbea43b08f8530001e1715dd11669
+
+@ 0 1 0 002b812ec7d9f24f0374fd46b4ecee70
++   entry .Instance   derleyicinin sentezlenen tek bir `using` argümanı için sağladığı given
+
+% 1 1 0 1898e76e959e653302106f4715d24e15
+
+@ 0 11 0 17934101793afcd80bf1608a2ce84e48
++         `#name`, given'ın baş sembolünün nitelikli adıdır — türetilmiş bir örnek için
++         türetme metodununki — ve `#tpe`, argümanın genişletilmiş türüdür; bir stenography
++         `Syntax`'ı olarak.
++     entry #name   sağlanan given'ın ya da onu türeten metodun nitelikli adı
++     entry #tpe   sentezlenen argümanın genişletilmiş türü, bir `Syntax` olarak
++   entry .scan   türü denetlenmiş bir ağaçtaki ayrıntılandırılmış her çağrı noktası, konuma göre sıralı
++       Bir `Quotes` ve türü denetlenmiş bir `Tree` alır ve `#start`'a göre sıralanmış bir
++       `List[Elaboration]` döndürür; tek bir çağrının birkaç bölümünün tür ve given argümanlarını birleştirir.
++       Tarama canlı bir tür denetleyici çalıştırmasında da TASTy'den açılan ağaçlarda da aynı biçimde çalışır:
++       çıkarsanan bir tür argümanı, sarıldığı fonksiyon ağacının tamamını kaplamasından,
++       sentezlenen bir `using` argümanı ise bölümünün sonunda sıfır genişlikte olmasından tanınır.
+
+@ 0 10 0 0e451aec76c3f88c18f41866ff2dfaf9
++       Bir `Inlined` düğümü özgün çağrısını katar ve içine inilmez, çünkü
++       açılımın ağaçları inline tanımın kendi konumlarını taşır. Tarama asla başarısız olmaz:
++       okunamayan bir düğüm atlanır. Bir seçimin belirteci, sondaki `name.length` karakteri
++       olarak yaklaşık hesaplanır; bu, ters tırnaklı adları yanlış yere koyar; yanlış yerleştirilmiş bir anahtar
++       hiçbir belirtece iliştirilmez, dolayısıyla bedeli yalnızca eksik bir ipucudur.
++   entry #method   çağrılanın yalın adı
++   entry #start   çağrılanın belirtecinin başladığı kaynak konumu
++   entry #end   çağrılanın belirtecinin bittiği kaynak konumu
++   entry #typeArguments   tür denetleyicinin çıkarsadığı tür argümanları, `Syntax` olarak; açıkça yazılanlar hariç
++   entry #givenArguments   tür denetleyicinin sentezlediği `using` argümanları, `Elaboration.Instance`'lar olarak
+
+@ 0 1 0 020c92c3062ef5ef0ce2dcc42f7c2e81
++ entry .Lexeme   anahtar sözcük tamamlaması için soyutlanmış bir belirteç: anahtar sözcükler ve semboller korunur, tanımlayıcılar silinir
+
+% 1 1 0 1c85f8dfcde85be51cd1bbb2c980b79e
+
+@ 0 5 0 1d7e9616ea4a0db81de1701d54761dc5
++       Bir `KeywordPattern`'in eşleştirme yaptığı alfabe: tanımlayıcı metninin önemsiz olduğu
++       (her terim tanımlayıcısı yalnızca `Term`, her tür tanımlayıcısı `Typal`'dır), ama her
++       anahtar sözcüğün ve her sembolik belirtecin tek tek anlam taşıdığı bir belirteç akışının soyutlaması.
++       Harlequin'inki gibi bir belirteçleyici belirteçlerini sözcük birimlerine eşler ve
++       örüntüye dizi *ters çevrilmiş* olarak, düzeltme iminden dışa doğru okunarak başvurulur.
+
+@ 0 8 0 0fa349c600cf2c0002c8776262b12065
++       Durumlar şunlardır: katı anahtar sözcükleri ve yumuşak değiştiricileri birlikte kapsayan,
++       tam metinleriyle tanımlanan `Keyword(word)` — bir düzeltme iminin yakınında yumuşak bir değiştirici sözcüksel olarak
++       bir tanımlayıcıdan ayırt edilemez, bu yüzden eşleme metne göredir; `=>` ya da `:` gibi
++       sembolik bir belirteç için `Symbol(glyph)`; bir `Lexeme.Bracket` ile `Open(bracket)` ve
++       `Close(bracket)`; `Term`, `Typal` ve `Literal`; bir deyim sınırı olan `Break` (devamı daha derin
++       girintili olmayan bir satır sonu; bir ifadeyi yalnızca sürdüren bir satır sonu
++       hiçbir şey katmaz); girdinin başlangıcı olan `Start`; ve belirteçleyicinin sınıflandıramadığı
++       bir belirteç olan `Error`.
+
+% 2 1 0 1a02f6fbd03f89321fca614dfd97fbb1
+
+% 3 1 0 1ecdc0d82f67283315e447eb0e29df5a
+
+% 4 1 0 05c759dab2fe6de814c5b5d5d3361373
+
+% 0 1 0 068d39d9ac661e9202c681c600e729d6
+
+% 0 1 0 13cd0381a64e93de06039891bf2967d0
+
+% 0 1 0 07a8bc5225247e9619ba69ecfb1a93df
+
+% 1 1 0 1306d00acf5f0d8c1ccb6bff3271ac4c
+
+% 2 1 0 13bcd108a11ee466062d083ad25022ac
+
+@ 0 1 0 08fce13d6a40fc2319d89e145e138f2b
++   entry .Bracket   bir parantez sözcük biriminin biçimi: `Round`, `Square` ya da `Brace`
+
+@ 0 1 0 08a6c5bd8cab9a7c19804c4d8967ab5f
++ entry .KeywordPattern   ters çevrilmiş sözcük birimi bağlamları üzerinde, sırada hangi anahtar sözcüklerin gelebileceğini yanıtlayan bir trie
+
+% 1 1 0 050bb5fc4428726401bfabcce11f3031
+
+@ 0 7 0 1e6411ecdab864940c1a2491b03fe941
++       Örüntü ağacının bir düğümü. `#result`, varsa, şimdiye kadar tüketilen bağlamın belirlediği
++       `Keywords`'tür; `#branches` ise düzeltme iminden bir `Lexeme` daha geriye bakarak onu inceltir.
++       `#apply` ile yapılan arama, öğesi sıradaki sözcük birimiyle eşleşen ilk dala iner
++       ve karşılaşılan en derin sonucu döndürür; böylece iç bir sonuç, daha derin bir örüntü eşleşmediğinde
++       varsayılandır ve ağaç tam olarak ilgili kaldığı kadar geriye bakar.
++       Dal sırası önem sırasıdır: `Exact` dalları joker
++       sınıf dallarından önce gelmelidir.
+
+% 2 1 0 146cbed6618458091119ec1e255d9878
+
+% 3 1 0 0f425495f7ef6682108b6affbcaf8060
+
+% 4 1 0 174ebc83c051bc1d1881f967fe53cdae
+
+% 0 1 0 1a278f89a42dd0d01b6442c1fd1125c5
+
+% 0 1 0 0a86194f76620c2d107414cddc592264
+
+% 0 1 0 13339b9bb83cd8d00723366d14367a9f
+
+% 0 1 0 05383a18d8f120e4059f3d2f952cc363
+
+% 0 1 0 09f52cc11c8467c10f3d885a12ab3805
+
+% 0 1 0 05eb8dff3b7d2c0109c814f9a62bb8ba
+
+% 0 1 0 028a827f0a0139d2107666c7f9fd7dac
+
+% 0 1 0 0f0cef932626b2aa1034901f95c767ab
+
+% 0 1 0 0821ea535368090004520a145ec86be5
+
+% 0 1 0 161ae6b1d9a609d00e7205155b02f594
+
+% 0 1 0 10885315505c8764184f000e695d1ab4
+
+% 0 1 0 06d96a5a713e414e04fa19f9bd0603e2
+
+% 1 1 0 1d9d27ff49ece03809370a77d9183f2b
+
+@ 0 1 0 13d038166506643f18df4f8aa8e6b5ca
++       `ScalaKeywords.pattern`, Scala'nın kendisi için özenle derlenmiş ağaçtır.
+
+% 0 1 0 1a4f39fe3137a373093a08d337cf2728
+
+% 1 1 0 18ef08292988378b10ea034f2d3f583c
+
+% 0 1 0 12ca5ea4dc613f3d0786f8a39d2dbe39
+
+@ 0 1 0 056d80f5d69cbc7206ee9711296ea1fc
++   entry .Element   bir anahtar sözcük örüntüsünün bir adımı: tam bir sözcük birimi ya da bir sözcük birimi sınıfı
+
+% 1 1 0 182874c0f1b7a9da04810a66388bdd9a
+
+@ 0 22 0 1071dea4a2916f4e09749f6ecb52fbe3
++         Bir `KeywordPattern` dalının, ters çevrilmiş bağlamın tek bir sözcük birimine karşı eşleştirdiği
++         öğe. `Exact(lexeme)` tek bir sözcük birimini eşler; sınıf öğeleri joker
++         mekanizmasıdır ve özenle derlenmiş bir ağacın her somut bağlamı tek tek saymadan
++         genelleşmesini sağlar: `AnyKeyword` herhangi bir `Lexeme.Keyword`'ü; `AnySymbol` herhangi bir
++         `Lexeme.Symbol`'ü, yani `+`, `::` ve `++` gibi işleçlerin açık sınıfını; `ValueEnd`
++         bir ifadeyi bitiren herhangi bir belirteci (kapanış parantezi, bir terim tanımlayıcısı ya da bir
++         değişmez); `TypeEnd` bir türü bitiren herhangi bir belirteci (bir tür tanımlayıcısı ya da kapanış `]`);
++         `AnyOf(lexemes)` bir kümenin herhangi bir öğesini; `Any` ise her sözcük birimini eşler.
++     entry #matches   bu öğenin bir sözcük birimini kabul edip etmediği
++   entry .Expectation   dilbilgisinin düzeltme iminde beklediği, anahtar sözcük olmayan içerik
++       Bir enum: taze bir terim adının yazıldığı yerde (`val`, `def` sonrasında
++       ya da bir parametrenin başında) `TermBinding`, bu yüzden üye tamamlamaları bastırılmalıdır;
++       taze bir tür adının yazıldığı yerde (`class`, `trait`, `type` sonrasında) `TypeBinding`;
++       yalnızca bir türün gelebileceği yerde (`new`, `extends`, bir tür belirtiminin
++       `:`'ünden sonra) `TypeIdentifier`, bu yüzden öneriler türlerle daraltılır; ve hiçbir anahtar sözcüğün mümkün olmadığı ama
++       üye tamamlamalarının geçerli kaldığı yerde, `.` sonrasında olduğu gibi, `Nothing`.
++   entry #result   şimdiye kadar eşleşen bağlamın belirlediği anahtar sözcükler ya da çevreleyen düğümünkini devralmak için `Unset`
++   entry #branches   bu düğümün incelmeleri; her biri bir `Element` ve eşleştiğinde inilecek alt ağaç
++   entry #apply   düzeltme iminden dışa doğru okunan, ters çevrilmiş bir sözcük birimi bağlamı için anahtar sözcükleri arar
++       İlk eşleşen yol boyunca bulunan en derin `Keywords`'ü ya da o yoldaki hiçbir düğümün sonucu yoksa
++       `Keywords.empty`'yi döndürür. Bağlam yalnızca ağacın derinliği kadar tüketilir;
++       bu yüzden uzun bir satırın tamamını vermek, yalnızca son belirteçlerini vermekten daha pahalı değildir.
+
+@ 0 1 0 092e88c38f410e1b1f0477c1f24c9609
++ entry .Keywords   bir düzeltme iminde akla yatkın anahtar sözcükler ve dilbilgisinin orada beklediği diğer içerik
+
+% 1 1 0 1ca01e4fffb68b3c1705846c5004a2af
+
+@ 0 4 0 18f09e0e5531f01a0e6fb6733ccd5658
++       Bir `KeywordPattern`'e başvurmanın sonucu: sırada gelebilecek `#keywords` kümesi
++       ve isteğe bağlı olarak bir `#expectation`; bu, taze bir ad, bir tür ya da yalnızca üyelerin
++       beklenip beklenmediğini söyleyen bir `KeywordPattern.Expectation`'dır. `case class` gibi
++       çok sözcüklü bir anahtar sözcük kümenin tek bir öğesi olarak görünür.
+
+% 2 1 0 06b8a4d0ed2bfde307d6531ebb0b6968
+
+% 3 1 0 1e67fc94a47efe9008fc8f8fe970c681
+
+% 4 1 0 029b7b0646b0376206e83b2baf1adafd
+
+% 0 1 0 0270486cabe6c8aa0837355c749d801b
+
+% 0 1 0 0b949122167d382012bfbac861f85039
+
+% 1 1 0 05e51225f66dddac0868d0a46880fdb4
+
+@ 0 3 0 14340e1ae0f064160a7b4e43c75613ae
++   entry .empty   anahtar sözcük yok, beklenti yok: hiçbir şeyle eşleşmeyen bir aramanın sonucu
++   entry #keywords   sırada gelebilecek anahtar sözcükler, metin olarak; çok sözcüklü bir anahtar sözcük tek bir öğedir
++   entry #expectation   beklenen, anahtar sözcük olmayan içerik ya da örüntü bunu belirtmiyorsa `Unset`
+
+@ 0 1 0 008a96f9dc6fef620afc4a1ea9a6419c
++ entry .ScalaKeywords   Scala 3'ün katı ve yumuşak anahtar sözcükleri ve Scala için özenle derlenmiş anahtar sözcük tamamlama ağacı
+
+% 1 1 0 0423f957a161d43212c0b62001f99c84
+
+@ 0 4 0 049f8ea1aa17c9d20274a6b5cd019c84
++       `.hard` ve `.soft` Scala 3'ün alfanümerik anahtar sözcükleridir; `.all` ise bunların birleşimidir;
++       Harlequin'in vurgulaması ile bir anahtar sözcüğü taze bir ad olarak reddetmesi gereken her barındırıcı programın
++       paylaştığı tek kopyadır. `.pattern`, Scala kaynağında anahtar sözcük tamamlaması için
++       `KeywordPattern`'dir.
+
+@ 0 10 0 19b1209c452b14ee1bc2562c9ab691c8
++       Örüntü elle yazılmıştır; gerçek Scala kodundaki yaklaşık 445.000 anahtar sözcük geçişinin
++       derlem çözümlemesinden türetilmiş ve ona karşı denetlenmiştir; bu çözümleme, ters çevrilmiş her düzeltme imi
++       bağlamından sonra gözlemlenen anahtar sözcükleri ve bağlamın oturması için ne kadar geriye
++       okunması gerektiğini bildirir. Yumuşak değiştirici gürültüsü derlemin kümelerinden ayıklanır — `def` sonrasındaki `open`
++       bir metot adıdır, anahtar sözcük değil — ve derlemin yeterince tanıklamadığı dilbilgisi geri eklenir;
++       `case` sonrasındaki `class` ve `object` gibi. `implicit` ve `:` sonrasındaki Scala 2 tarzı `with`
++       asla önerilmez. Tek bir sözcük birimi bağlamı iki dilbilgisel konumu kapsadığında, örneğin
++       `:` sonrasındaki girintili bir şablon gövdesi ile aynı satırdaki bir tür belirtimi gibi, birleşim önerilir;
++       çünkü kesin olarak geçerli olmadığı yerde önerilen bir anahtar sözcük zararsızdır, ama eksik bir anahtar sözcük
++       bir başarısızlıktır.
+
+@ 0 1 0 01ecef948077c5ec0e20051ac0069902
++       Düzeltme iminden önceki bağlam daha fazla okundukça önerinin nasıl daraldığı aşağıda görülebilir:
+
+% 2 1 0 0c74a114700ea4a80934b207ba20893e
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 146336a8882fd3470358d002e75bdc9d
++         label `inline` sonrasında, bir tanım ya da inline bir koşul
+
+% 1 1 0 0985af076f28c40605279e84a79499e4
+
+% 2 1 0 1d47f2be93a1dc55154eac176f163637
+
+% 3 1 0 1c17e8333b6885b31eaf50ad118ff7ef
+
+% 0 1 0 04ff69fec2a89e3c05ca6708d6f9a304
+
+% 0 1 0 053b440d85374ce617836313c2cd0efb
+
+% 1 1 0 0b7c084000eeede902b075cb319a9b88
+
+@ 0 1 0 0527132fe3e8503b0fe4d951933922be
++         label `transparent inline` sonrasında yalnızca bir tanım
+
+% 1 1 0 081f597e64443222136f6faccf3bc614
+
+% 2 1 0 0d7066c6153e43a60574c4d6e913c1cf
+
+% 3 1 0 10d019a5124f69371e6fd19e4c721fd3
+
+% 0 1 0 179bfce1d0c241d61a2b91998c29f0af
+
+% 0 1 0 00c7010e78890dbf05322ffb27612bfb
+
+% 1 1 0 14de4330f12a2ab1007af2f9d4b90cb2
+
+@ 0 1 0 0b95ccc10cdf0a0900fe0efbe831b359
++         label `def` sonrasında taze bir ad ve hiç anahtar sözcük yok
+
+% 1 1 0 1eca4c4143f103fa1da3b3b58f8bde17
+
+% 2 1 0 13f790bdd1b26031063c8906c6c65853
+
+% 3 1 0 17173bdcae3981eb0c038ca13854baa6
+
+% 0 1 0 1b5da5e9e8bb8a2f1efc77ff65ad97b5
+
+% 0 1 0 1508986bdb2479cd055775cb66c96630
+
+% 1 1 0 06c9e20eb00befe51b3f986631ccd12d
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+% 2 1 0 1384ae0dc968651f071faf9c27000fc6
+
+% 1 1 0 0694625da3300d1900f2f60f37b57d32
+
+@ 0 3 0 0e85bb0f88c06866173c4f4d9fd6dba7
++   entry .hard   Scala 3'ün her yerde ayrılmış ve bu yüzden asla tanımlayıcı olamayan alfanümerik katı anahtar sözcükleri
++       `abstract`'tan `yield`'a, `implicit` ve `macro` dahil, `Set[Text]` olarak.
++   entry .soft   Scala 3'ün yalnızca belirli konumlarda anahtar sözcük olan alfanümerik yumuşak anahtar sözcükleri
+
+% 0 1 0 1ab890c87c621be204d6f59eba8d711b
+
+@ 0 11 0 174f684908fb0a4915edce1b155263bd
++       `throws`, `tracked`, `transparent` ve `using`: ayrıştırıcının ileri bakışı öyle dediğinde anahtar sözcük
++       olarak okuduğu tanımlayıcılar; bu ileri bakışa sahip olmayan bir sözcüksel çözümleyici ise onları
++       düz tanımlayıcı olarak etiketler. Bir sözcüğün ad olup olmadığına karar veren bir barındırıcı program bunlara
++       `.hard` ile birlikte ihtiyaç duyar.
++   entry .all   katı ve yumuşak, her Scala 3 anahtar sözcüğü, tek bir küme olarak
++   entry .pattern   Scala anahtar sözcük tamamlaması için özenle derlenmiş `KeywordPattern`
++       Düzeltme iminden önceki ters çevrilmiş `Lexeme`'lerle başvurulur. Deyim sınırları bir deyimi
++       başlatabilecek her şeyi önerir; bir üye seçimi yalnızca sonek `match`'i,
++       tekil `.type`'ı ve içe aktarma `.given`'ını `Expectation.Nothing` ile önerir; bir tanım başı
++       taze bir bağlama bekler ve hiçbir anahtar sözcük önermez; her değiştirici de ardından
++       gelebilecekleri önerir.

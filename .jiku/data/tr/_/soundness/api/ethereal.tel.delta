@@ -1,0 +1,1598 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 056c57bc4ef7bf5506a0d19322e2ba39
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1cd070e7e6856e821e25c6f6561fc98c
++ info   daemon hâline getirilmiş komut satırı uygulamaları: her çağrıya yerel bir başlatıcı üzerinden hizmet veren tek bir ısınmış JVM
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 094b1663d30bbd2106dc2822098a8983
++     _Ethereal_, bir komut satırı uygulamasını bir **daemon** hâline getirir: ilk çağrıda
++     başlayan ve bellekte kalan bir JVM; böylece sonraki her çağrı küçük bir yerel **başlatıcı**
++     tarafından ona iletilir ve yerel bir araç hızında döner; JVM'in başlangıç maliyeti
++     ve tam zamanında derleyicisinin ısınma süresi her çalıştırmada değil, bir kez ödenir.
++     Uygulamanın kodu düz bir CLI'ninkiyle aynıdır: bir `application` bloğunun gövdesi,
++     bu kez `cli` ile sarmalanır.
+
+% 2 1 0 1dd141755db302680a80b90fcbf43d75
+
+% 3 1 0 09ba168a1aa797dc0ad97e45fd22a0dc
+
+% 4 1 0 0370b28a3281ffcc0db58d694d6d9575
+
+% 5 1 0 1466603a795504f006a7c95689d1905c
+
+% 7 1 0 1187a29642ba00cf00485f2af9d470ca
+
+% 8 1 0 138f34899bd26cbb1394297dd19133ce
+
+% 9 1 0 192f59ba094d137916b61d42409da0de
+
+% 10 1 0 17bb1afae4ea1b7d0fb8f3e22abd56ce
+
+% 12 1 0 066bbd17daaa269e0a955b019af44fcc
+
+% 13 1 0 0f8e0627f0ee786c0ec5ff12a74cd3ab
+
+% 14 1 0 0a29c91b98467a37109c6b43db6de4c8
+
+% 0 1 0 1135438ce87c7c5f098050a294733649
+
+% 1 1 0 1186081b12d6a74a1622b23bd12c83d9
+
+% 2 1 0 1e66fc695cf9d6eb1952e4953757c3d6
+
+@ 0 11 0 0447c687c3b9ba981688a3c0dae838a4
++     Farklı olan süreç modelidir. Düz bir `application` her çağrı için bir süreçtir;
++     argümanları, ortamı, çalışma dizini, standart akışları ve sinyalleri sürecin
++     kendisine aittir. `cli` altında ise tek bir süreç — daemon — aynı anda birçok çağrıya hizmet verir
++     ve bunların *hiçbiri* global değildir: her çağrı kendi bağlantısı üzerinden gelir; kendi
++     argümanları, kendi `Environment` değeri, kendi çalışma dizini, kendi stdin, stdout
++     ve stderr akışları, kendi çıkış durumu ve kendi sinyalleriyle; bunların hepsi başlatıcı tarafından iletilir ve
++     hepsi düz bir uygulamanın kullandığı aynı `arguments`, `Out`, `Err`, `Exit`, `trap` ve `Environment` üzerinden
++     okunur. Scala'nın kendi `println` fonksiyonu daemon'ın `System.out` akışına yazar; bu akış
++     hiçbir kullanıcıya ulaşmaz: çıktı, çağrının `Stdio` değerini çözümleyen `Out` ve `Err` üzerinden
++     gider; `System.out`'a yazan bir kütüphane ise `Stdio.divert` ile yönlendirilir; bu yönlendirme
++     JVM'i değil, iş parçacığını ve onun altında başlatılan görevleri izler.
+
+@ 0 13 0 1b04aee981e01c531655ac7a21b4ed85
++     Başlatıcı, `propensive/xek` tarafından yayımlanan Rust çalıştırıcısıdır
++     (`curl -fsSL https://propensive.dev/xek | sh` onu kurar) ve `xek build mytool.jar`
++     platformun taslağını, bir yapılandırma kaydını ve uygulama JAR'ını tek bir
++     çalıştırılabilir dosyada birleştirir. Bu çalıştırılabilir dosyanın bir çağrısı, daemon'a
++     bir Unix domain soketi üzerinden açılan ve `ethereal-launcher` TEL şemasının BinTEL belgelerini taşıyan
++     tek bir bağlantıdır (`Launcher.schemaText`, `ethereal/ethereal-launcher.tel` kaynağı): çağrının argümanlarını,
++     ortamını, çalışma dizinini, kullanıcısını, terminal
++     bayraklarını ve tanımlayıcılarını içeren bir `init` belgesi, ardından akış başına krediyle her akışın `data` öbekleri,
++     `signal`/`signal-ack`, `mode`, `run`/`exited` ve `closed`; ta ki daemon'ın
++     `exit-status` belgesi oturumu bitirene dek. Her belge şemanın 33 baytlık imzasını taşır; böylece
++     farklı sözleşmelere göre derlenmiş bir başlatıcı ile bir daemon birbirini yanlış okumak yerine ilk
++     belgede birbirini reddeder; `Launcher.Message` şemayı yansıtan enum,
++     `Launcher.encode`/`Launcher.decode` ise onun kodeğidir.
+
+@ 0 16 0 1417c38defe346dc06c6fae205e131b7
++     **Daemon**, başlatıcı tarafından kendine ait arındırılmış bir ortamla, `/` dizininde,
++     `077` umask değeriyle başlatılır; böylece daemon'ın durumuna dair hiçbir şey onu kimin
++     başlattığına bağlı olmaz: `environments.javaBaseEnvironment` ya da
++     `workingDirectories.javaBaseWorkingDirectory` okuyan kod çağrının değil, bu durumu görür.
++     Çağrının kendi ortamı ve çalışma dizini
++     `environments.daemonClientEnvironment` ve `workingDirectories.daemonClientWorkingDirectory`
++     given'larıdır (adlarıyla içe aktarılır — `import soundness.*` hiçbir given içe aktarmaz); daemon'ın
++     kendisinin başlatıldığı ortam ise `DaemonEnvironment`, yani
++     `environments.daemonEnvironment` given'ıdır. Daemon durumunu
++     `$XDG_RUNTIME_DIR/<name>/` (ya da durum ana dizini) altında tutar: bir `socket`, bir `pid` dosyası,
++     başlatıldığı başlatıcıyı kaydeden bir `build` dosyası ve konuştuğu şemayı adlandıran
++     bir `acceptance` dosyası; `DaemonLogEvent` olaylarını `ethereal` altında syslog'a kaydeder; altı
++     saat boşta kaldığında, bir durum dosyası silindiğinde, başlatıcısı yeniden derlendiğinde ya da istendiğinde kendini emekliye ayırır;
++     yerleşik `'{admin}'` alt komutu pid'ini bildirir (`pid`), onu sonlandırır (`kill`) ya da boşaltır
++     (`shutdown`: başka çağrıya hizmet verilmez, sürmekte olanlar tamamlanır, ardından çıkar).
++     Başlatıcının yaptıklarını stderr'e izlemesi için kabukta `ETHEREAL_DEBUG=1` ayarlanır.
+
+@ 0 8 0 058b0cdab6938a88148db22f10be6d9a
++     Blok içinde `resident`, çağrının daemon üzerindeki tanıtıcısıdır, bir `Resident`: hangi
++     akışların terminal olduğu (`cliInput`, `cliOutput`, `cliError`), çalıştırılabilir dosyanın
++     çağrıldığı ad, umask, terminalin canlı boyutu, eşzamanlı çağrılar arasında türlendirilmiş bir ileti
++     `bus` hattı, başlatıcıdan kanonik terminal kipini isteyen `cooked` ve `concealed` blokları,
++     istemcinin terminalinde bir düzenleyici ya da `sudo` çalıştırmak için `terminal` ve daemon'ı
++     boşaltmak için `retire()`. `Installer.install` çalıştırılabilir dosyayı `PATH` üzerine kopyalar; `Upgrade` ise
++     imzalı bir yedeği hazırlar; başlatıcı bu yedeği doğrular ve bir sonraki çağrının başında
++     yerine koyar; çalışan daemon'ın istemcileri bundan etkilenmez.
+
+@ 0 7 0 19b1a5d1c0b794a01f7a3870089a9403
++     Kütüphane, JVM için tek bir kaynak kümesidir, `ethereal.core`; `exoskeleton`
++     (CLI mekanizması: `Cli`, `Executive`, `arguments`, `execute`, `Help`), `coaxial`
++     (domain soketi), `stratiform` (BinTEL protokolü), `surveillance` (durum dosyalarının
++     izlenmesi), `galilei`, `guillotine`, `profanity` ve `turbulence` üzerine kuruludur. İkinci bir kaynak kümesi,
++     `ethereal.example`, testlerin ve eğitimin kullandığı `run` ve `fixture` giriş noktalarını
++     barındırır. Her şey `soundness` şemsiyesine dışa aktarılır; `environments` ve
++     `workingDirectories` seçim paketleri şemsiyenin kendi paketleriyle birleşir.
+
+% 0 1 0 0e061a3fa7b2d06d12605d986a235875
+
+% 0 1 0 0a62337f801f53a70065f038ab643aa2
+
+% 0 1 0 0cbbe490b6f76ec9138d91f21a26c8b6
+
+% 0 1 0 0617736c3b31639710ab6ae532f58561
+
+% 0 1 0 19d85e7a1e11b43604e88c751eb60ee6
+
+@ 0 1 0 0b4be2c42650d47e01e5828838903a6f
++ entry .cli   gövdeyi bir daemon olarak çalıştırır: her başlatıcı çağrısına kendi bağlantısında hizmet veren tek bir yerleşik JVM
+
+% 1 1 0 1a7ffda3d67aed571cc66d0a9b511394
+
+@ 0 9 0 1ed23e248120447e1705aadf77f8e035
++       `cli`, `application`'ın daemon hâline getirilmiş karşılığıdır: aynı gövde, aynı
++       tamamlama yapısı ve aynı `execute`, `arguments`, `Out` ve `Exit`; ancak bunları
++       bellekte kalan ve emekliye ayrılana dek çalıştırılabilir dosyanın her çağrısına hizmet veren bir süreç
++       çalıştırır. Kendine ait argüman almaz — başlatıcı çağrının
++       argümanlarını, ortamını, çalışma dizinini, standart akışlarını, terminal boyutunu ve sinyallerini iletir —
++       ve blok her istemci bağlantısı için bir kez çalışır; çağrının `Resident over bus` değeri,
++       yürütücünün `Interface` değeri (`Cli`), `Environment` değeri ve bir `Monitor` bağlamsal
++       değerler olarak sağlanır; böylece `resident`, `arguments`, `execute`, `Environment[Text](t"HOME")` ve `task`
++       blok içinde çözümlenir.
+
+% 2 1 0 113a1387f163c5b91f60067f2c94c579
+
+% 3 1 0 10235eb385f2eab201268197cb12fb3c
+
+% 1 1 0 196763793b32db02032b83bb4b7efc71
+
+@ 0 1 0 0bc35960eb1a6b281828c532651f8200
++         label Düz bir komut satırı uygulaması
+
+% 1 1 0 14d81defea7e368c1113f8119bedec4e
+
+% 2 1 0 082bef5c54688db81863e54023fc7d6f
+
+% 4 1 0 0dc6f67ee07c27c21512b9d8a8872e01
+
+% 5 1 0 06ebe32c52b9dda7007d5f68eb9ba191
+
+% 6 1 0 0bef36cbefe69c59098bed7bfacee5e5
+
+% 7 1 0 19de36845bec704702ba56534f625a38
+
+% 9 1 0 061b41740448234306fc4a82d62078c7
+
+% 0 1 0 14b9227aa498132317b3b55d44cd55bd
+
+% 1 1 0 136a1a9266ba28f20d03424d2ef88689
+
+% 2 1 0 16f9ded4702b3b7512bc117caaded41d
+
+% 3 1 0 07bb325edd1c28f41dabab0fb41c8cae
+
+% 4 1 0 0cfb7a90e1cba44b15869fecc46389ef
+
+@ 0 1 0 141cffdc7d8cecd80fbe63aa20c84852
++         label Aynı gövde, bellekte kalıcı: `application` yerine `cli`
+
+% 1 1 0 0792ab4ea12f514c06f1ef0aab818e0e
+
+% 2 1 0 1e56ceeced7f829e042322ab01a16aac
+
+% 4 1 0 17092bc4c5951c8d14a62a237454a151
+
+% 5 1 0 0c2eb30042d9fa08014c588380887921
+
+% 6 1 0 10a2c753d3d244950401b60d99079e6e
+
+% 7 1 0 1f2239a5a467004a1bb145d1ddb7f27f
+
+% 9 1 0 0a1169af22ccdc2311d65b178f856ead
+
+% 10 1 0 13022d9f3a67e66703a95d156504974a
+
+% 11 1 0 0a9a0fd8b626dca40f110e883b11f4d6
+
+% 2 1 0 020c52e3298a905e1f508018ec71e9df
+
+% 3 1 0 168f3c8e3655688c067c4df22137bd1e
+
+% 4 1 0 15a3dff6dbc2c7ff131be1a28f9be02b
+
+@ 0 1 0 192b25e0b0c43fd21dd5ecaf0a40b9fc
++         label Çağrının, `resident` üzerinden istemcisi hakkında bildikleri
+
+% 1 1 0 1c14f6f9c802ed5204bc94072e752696
+
+% 2 1 0 0a3d48b66e8bae970c4f37e29ab61579
+
+% 4 1 0 170db18c8b6d10f20ef1bc4a5f7aacea
+
+% 5 1 0 12ec38e4d7af24c51ffb842aeec86448
+
+% 6 1 0 11368cbe75ed4f801f43c597ee43de97
+
+% 7 1 0 117d8b5203e964421c1820f7872bb628
+
+% 9 1 0 1862a5de0200678e093407f0a68d29be
+
+% 10 1 0 044d227767c427b411350221f7a6a62b
+
+% 11 1 0 1449f90b78e446a204151ee322256cc8
+
+% 0 1 0 16a3fb1b0d8ed65b080f95ed50589537
+
+% 0 1 0 0d95e6b69489f05e17c83923d9ef94bc
+
+% 0 1 0 0680d2fcf2b97e811fee575a94d6203e
+
+% 1 1 0 1b16da8b0cefb45804d54fb997330962
+
+% 2 1 0 134a955fb5bcae2212831bda88afea82
+
+@ 0 1 0 0e0db99c8b4b10141954340f4f578fd3
++         label Daemon'ın eşzamanlı çağrıları arasında türlendirilmiş bir hat
+
+% 1 1 0 06817cfabb5dccb316515f84d53ab8e3
+
+% 2 1 0 1840479683d14c181d5325b82c51ac13
+
+% 4 1 0 06869070e8589a7e0511f80eacede402
+
+% 5 1 0 0bb7b500632b5fa201a7d6fd86aa2ae6
+
+% 6 1 0 1ffbb5dd479822961a4222ffb05bd23e
+
+% 7 1 0 04c62ed1e94e258c1b0f1a3e345482fa
+
+% 0 1 0 179a94d0634727f80468eeb81fa8e565
+
+% 0 1 0 0f64eee0d043e81a14dc61009cccb155
+
+% 2 1 0 0dff69b1286239941680e2f33dd8a7d7
+
+% 0 1 0 1f1920d750b6da0611198783873a6dfe
+
+% 1 1 0 171a66ec35fd809802815031a5ae8c8b
+
+% 0 1 0 0744bf5df021563a0f6fb35083300322
+
+% 1 1 0 0d322f2feeb557f91bd4d387397e80ad
+
+% 2 1 0 00f298891c0e70d00a013f732fcaa511
+
+% 1 1 0 1d0872aa195bc1e90f7bf2c14e2bf418
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 9 0 059e22eb0633b1a20fd1b4c9e3cfda43
++       `bus` tür argümanı, daemon'ın çağrılarının `resident.bus` ve `resident.broadcast`
++       üzerinden alıp verdiği iletilerin türüdür; `Matchable` türündendir ve hiç ileti alıp vermeyen
++       bir daemon için uygulanmadan bırakılır. `cli`'nin gerektirdiği bağlamsal değerler
++       `application`'ınkilerle aynıdır — bir `Executive` (sekme tamamlamaları için `executives.completionsExecutive`;
++       `resident.help()` ağacını üretebilen tek yürütücü budur), bir `Interpreter`, bir
++       `Threading` ve bir `Backstop` — artı durum dosyalarını izlemekte kullandığı bir `Watcher`
++       (varsayılanı `Watcher`'ın companion nesnesinden gelir). Blok bağlantının görevi üzerinde çalışır;
++       bu yüzden yalnızca *kalıcı* yetenekleri yakalayabilir — daemon'ın izleyicisi, günlükçüsü ve standart
++       akışları; dışlayıcı bir kaynak ise blok içinde açılır ve sahiplenilir.
+
+@ 0 11 0 0db5f04d04ae9af2113b893e80b30ff3
++       İlk çağrı daemon'ı başlatır: başlatıcı JVM'i şu özelliklerle başlatır:
++       `ethereal.name` (çalıştırılabilir dosyanın adı), `ethereal.script` (yolu),
++       `ethereal.user.id`/`ethereal.user.name`, `ethereal.startTime`, `build.id` ve
++       `ethereal.environment=stdin`; `cli` ise `DaemonEnvironment` değerini standart
++       girdisinden okur, `acceptance` dosyasını yazar, soketi bağlar, `build` ve `pid`
++       dosyalarını yazar (başlatıcı bağlanmadan önce bunları bekler) ve bunları ve başlatıcının kendisini
++       izleyen bir görev başlatır; böylece silinmiş bir durum dosyası ya da yeniden yazılmış bir çalıştırılabilir dosya
++       daemon'ı, onu bozuk ve işlevsiz çağrılara hizmet ederken bırakmak yerine derhâl sonlandırır. Başlatıcı olmadan
++       çalıştırılan bir JVM — `java -jar mytool.jar` — `ethereal.name` değerine sahip değildir; _This
++       application must be invoked through its XEK launcher_ iletisini çalıştırılacak `xek build` satırıyla birlikte yazdırır
++       ve 1 durumuyla çıkar.
+
+@ 0 7 0 1f86507955f52d8c17c218df09db895d
++       Ardından her bağlantı tek bir `Launcher.Message` ile açılır: bir `Init` bir `Session` başlatır
++       ve bloğu onun için oluşturulmuş bir `Resident` ile çalıştırır; `Shutdown` daemon'ı boşaltır;
++       `Verify`, başlatıcı dosyasının daemon'ın başlatıldığı içeriğe hâlâ sahip olup olmadığını
++       yanıtlar, değilse daemon'ı boşaltır; başka bir şemaya ait bir belge
++       `DaemonLogEvent.ProtocolMismatch` olarak günlüğe kaydedilir ve bağlantı kapatılır; soketin sahibi olmayan
++       bir eş ya da başka bir kullanıcıdan gelen bir `Init` reddedilir (`PeerRefused`). Daemon
++       boşaltılırken gelen bir çağrı 2 çıkış durumuyla reddedilir.
+
+@ 0 11 0 0a9fedaab3db1b000636f2d73719e4cc
++       Blok ne yaparsa yapsın, oturum bir çıkış durumuyla sona erer: bir `Egress.Error` (okuyucusu
++       gitmiş bir akışa yazma; `head` çıktıktan sonra `mytool | head -1`)
++       çağrıyı, `SIGPIPE`'ın bir süreci sonlandıracağı gibi 141 durumuyla sonlandırır; diğer her
++       throwable — bir `java.lang.Error` dahil — `DaemonLogEvent.Failure` olarak günlüğe kaydedilir ve
++       `Backstop`'a verilir; o da bunu çağrının stderr akışında bildirir ve
++       durumu seçer. Daemon altı saat boşta kaldıktan sonra emekliye ayrılır (`DaemonLogEvent.IdleTimeout`); bir
++       boşaltma ise — `'{admin}' shutdown`, bayat bir karar ya da `resident.retire()` kaynaklı — sürmekte olan
++       çağrıları en fazla otuz saniye bekler, ardından çıkar. Geçerli UTF-8 olmayan argümanlar ve ortam
++       girdileri, JVM'in kendisinin ileteceği gibi, sorunlu baytların yerine U+FFFD ile gelir;
++       özgün baytları `resident.rawArgument`
++       ve `resident.rawEnvironment` üzerinden okunur.
+
+% 1 1 0 16de7a40dc1091ed1ca1b1e7d9ab30ed
+
+% 1 1 0 0125474b7720626e1bc8d67de743cd7e
+
+% 1 1 0 1590f76bfd6415920e07ae1041e4f4a6
+
+% 0 1 0 1cbb8b9d5ba260de1002e0eaf0af00e1
+
+% 0 1 0 0fbbebc6556549f00bd2c4fc280257ef
+
+@ 0 5 0 08935edc7d73836e052222c701e7c44e
++ entry .resident   çağrının `Resident` değeri, bir `cli` bloğu içinde ona hizmet veren daemon üzerindeki tanıtıcı
++     `resident`, `cli`'nin geçerli çağrı için sağladığı `Resident over bus` değerini
++     celbeder; böylece `resident.cliInput`, `resident.invokedAs`, `resident.cooked`,
++     `resident.broadcast` ve diğerleri blok içinde doğal biçimde okunur. Bu bir yetenektir; bu yüzden
++     sonuç onu tutar: çağrının ötesinde saklanamaz ya da başka bir çağrıya aktarılamaz.
+
+% 2 1 0 19d1fd7b2f5bf9451dd8ee6173f7c126
+
+% 3 1 0 143651ed23ea923808c2670a504852e1
+
+% 4 1 0 0ef54f73748fbfcd0c9cc4bfd99aec3d
+
+% 5 1 0 0ff35aeed836a3f11aa873f9d197c27b
+
+% 7 1 0 124f72a6669fc9d909c5a30836e20b51
+
+% 8 1 0 0673885743aab533099acabf9cbce21e
+
+% 9 1 0 087f5485e47570920f9efa6ba7ef1371
+
+% 10 1 0 19ee806eadf3e4ab1e5abadae15e87a9
+
+% 12 1 0 00d25f3b303935b21f24fd58f288b351
+
+% 13 1 0 03ec2b7a0e9d3f0c1bed44c3a80e5c3c
+
+% 14 1 0 17600cdc40b0cae31c59d9264b905bb5
+
+% 0 1 0 193d8d4eefb4ddbc1ce55eaf523b30af
+
+% 1 1 0 1d1c3cbd2cd922db0c88ca1ba0aa7169
+
+% 2 1 0 0c4892d63c514f6f1bb0814d81fdbacd
+
+@ 0 1 0 0ee2c3d0b9ddfe6d00ca1bd34874452c
++ entry .Resident   bir çağrının daemon üzerindeki tanıtıcısı: başlatıcının ona istemci hakkında söyledikleri ve daemon'ın denetimleri
+
+% 1 1 0 00623f18cd702eaa14ddaac7959e2de7
+
+@ 0 6 0 01c9296b594530b00edc5b9bc605b283
++       `Resident`, `cli`'nin her çağrı için oluşturduğu ve `resident`'ın blok içinde celbettiği
++       yetenektir. Daemon'ın istemci hakkında bildiği her şeyi tutar — bunu
++       yalnızca başlatıcının `init` belgesinden bilebilir, çünkü daemon istemcinin sürecini değil
++       bir soketi tutar — ve bunun yanında daemon'ın kendi denetimlerini: eşzamanlı çağrılar arasında
++       türlendirilmiş bir ileti hattı, oturum üzerinden geri giden terminal kipi ve terminalde çalıştırma
++       istekleri ve daemon'ı boşaltan `retire()`.
+
+% 2 1 0 16337afc43092d48129d0ba9504d3030
+
+% 3 1 0 012d88f32567d757061588819f013db7
+
+% 4 1 0 0e84a0f82013872d1c498136e840f725
+
+% 5 1 0 08463a5c8e639e7610851e03fec52329
+
+% 7 1 0 0418033a46c7f8330884745830c44060
+
+% 8 1 0 1ba67e9fc7fc4de7089bb0a700796073
+
+% 9 1 0 10858e52f991d002115584fdcd4ba906
+
+% 10 1 0 164a16e5c7a6a87b0e751e41c2b199eb
+
+% 12 1 0 196cbbc986aea47a1e7c3e31ce5692cc
+
+% 13 1 0 0c29253214d6cf7c1733344363d956d8
+
+% 14 1 0 0272f7dd9c4f29b216a8c62c679fd588
+
+% 0 1 0 111060f4a0fe5ea91c0bfb0fb441e5fe
+
+% 0 1 0 1bbfd5271465aba31abc1e9907c21813
+
+% 0 1 0 08cf5df4c74e4fe60c49b739ca5790ef
+
+% 0 1 0 0620f51defe09c881f52abf435b6b5bf
+
+% 0 1 0 15dcf910ff8972d31c3ebef3a9cc775c
+
+% 0 1 0 11b4fbb3cbac28de1a806ae03dd7b834
+
+% 2 1 0 15f87bc34c9b870a1997aa843275a295
+
+% 3 1 0 039b2eb04fe0e76f15a72cc7099b4036
+
+@ 0 7 0 199902a238edcbdd0fa6223920fc193e
++       Bir `Entrypoint` (`#script`, `#executable`, `#retire`), bir `Umask.Provider` (
++       `#umask` değeri, dosya sistemi kütüphanesinin çağrının oluşturduğu her şeye uyguladığı değerdir) ve
++       bir `Fdtable.Provider`'dır (`#fdtable` değeri, `mytool <(…)` kaynaklı `/dev/stdin` ya da `/dev/fd/63`
++       yolunun daemon'ın kendi tanımlayıcısını değil, oturum üzerinden taşınan *istemcinin* tanımlayıcısını nasıl açtığını belirler).
++       `#Transport` tür üyesi hattın ileti türüdür ve
++       `Resident over Message` biçiminde yazılır; bu, `cli[Message]`'ın sağladığı türdür. Dışlayıcı bir yetenek olarak
++       çağrının ötesinde saklanamaz.
+
+@ 0 4 0 01d62b568191a569171b3ee6e413a0f8
++       Yapıcı parametrelerinin çoğu, daemon'ın `init` belgesinden doldurduğu public `val`'lardır;
++       aralarındaki thunk'lar (`#shutdown`, `#helpThunk`, `#setMode`, `#run`,
++       `#sizeThunk`), çağrılması gereken metotlar olan `#retire`, `#help`, `#cooked`, `#terminal` ve
++       `#windowSize` metotlarının ardındaki ham kancalardır.
+
+% 1 1 0 1d0b26d6244456a2008fa24576efa349
+
+% 1 1 0 1869cb6cdb87dcf20e71c8116e0be18e
+
+% 0 1 0 048901eb78408994046451246fbe4a6e
+
+% 0 1 0 06cb0d549e867cb71832c928104f8307
+
+@ 0 7 0 06ce493e0628ea0b02ac7b2dce655f1a
++   entry #Transport   bu daemon'ın çağrılarının hat üzerinden alıp verdiği iletilerin türü
++       Soyuttur, `Matchable` ile sınırlıdır ve `cli`'ye verilen tür argümanıyla sabitlenir:
++       `cli[Message]` içinde resident bir `Resident over Message` olur; böylece `#broadcast` bir
++       `Message` alır ve `#bus` bunları üretir. Tür argümanı olmayan bir daemon hiçbir şey alıp vermez.
++   entry #bus   daemon'ın diğer çağrılarının yayınladığı iletiler, geldikleri sırayla
++       Diğer çağrılar `#broadcast` çağırdıkça büyüyen bir `Chain[Transport]`: onu okumak
++       bir sonraki ileti gelene dek bekler. Bir çağrının kendi yayınları kendisine iletilmez.
+
+% 2 1 0 1b76ba48a25eaada0161b9864c53af7c
+
+% 3 1 0 024105e7fe0b8f1d0fc641cb774be860
+
+% 4 1 0 001442c655f8b4f20dc353a6ba7d4c43
+
+% 5 1 0 09354f5a6a6f4da019fe8d3354d8a97d
+
+% 7 1 0 15f9370095ce9ce505f70c6e8488d0fc
+
+% 8 1 0 0fc8c7319a40c9201c6e5687e7e5db72
+
+% 9 1 0 0911b1c98d7bb9be1a5381570ff9f283
+
+% 10 1 0 1624780318500f391b8435d5e6584650
+
+% 0 1 0 13c480d646110f1313a35ce6fab9ad30
+
+% 0 1 0 00d10b82d2435fd90648bb39d93e748b
+
+% 2 1 0 0029d6d2a696fcc9176f502de28b6fc4
+
+% 0 1 0 162188eb6b41edaa11e6d65aaec04127
+
+% 1 1 0 18024a47fb045499101570c204cbab72
+
+% 0 1 0 1a275177d219fa5d1cfaabca4d5782ff
+
+% 0 1 0 14aee964dc17e2cf1ca13474cf7a8c6c
+
+% 2 1 0 02ec42a43d28b8b11935c50391332c1e
+
+% 3 1 0 0d0ef454b26f0c6e09f519b230c33e0a
+
+@ 0 74 0 1be0a5ef0f7766300b755f97b5499dc0
++   entry #broadcast   daemon'ın diğer her çağrısına bir ileti gönderir
++       İletiyi, gönderen dışında o anda bağlı olan her çağrının `#bus` hattına
++       iletir. Çalışan bir `watch`, başka bir çağrının yapılandırmayı az önce değiştirdiğini
++       böyle öğrenir.
++   entry #retire   daemon'dan bu çağrı bittiğinde çekilmesini ister
++       Daemon çağrı kabul etmeyi bırakır, sürmekte olanların bitmesine izin verir (en fazla otuz
++       saniye) ve çıkar; bir sonraki çağrı yeni bir daemon başlatır. `'{admin}' shutdown`
++       alt komutu kabuktan aynı şeyi yapar. Düz bir uygulama için hiçbir şey yapmayan
++       `Entrypoint#retire` metodunu geçersiz kılar; böylece `Entrypoint`'e göre yazılmış bir araç
++       her ikisinde de çalışır.
++   entry #shutdown   `#retire`'ın çağırdığı thunk: daemon'ın boşaltılması
++   entry #pid   başlatıcının bildirdiği biçimiyle istemci sürecinin pid'i
++       Daemon'ın değil, kullanıcının kabuğuna hizmet veren *başlatıcı* sürecinin pid'idir; daemon'ın
++       bağlı istemciler tablosunun anahtarıdır ve `DaemonLogEvent.Init` ile `CloseConnection`
++       onu taşır.
++   entry #cliInput   istemcinin stdin akışının bir terminal mi yoksa bir boru mu olduğu
++       Bir `Terminus`: başlatıcı stdin'in bir terminale bağlı olduğunu bildirdiyse `Terminal`, aksi hâlde
++       `Pipe`. Daemon bunu kendi başına anlayamaz — akışları başlatıcının soketidir —
++       bu yüzden bu yalnızca başlatıcının bildirimidir. Bu değer `Terminal` olmadıkça
++       `#cooked` ve `#concealed` hiçbir şey yapmaz.
++   entry #cliOutput   istemcinin stdout akışının bir terminal mi yoksa bir boru mu olduğu
++       stdin'den ayrı bildirilir, çünkü ikisi gerçekten farklı olabilir: bir terminalden çalıştırılan
++       `mytool > file` komutunun stdin'i terminalde, stdout'u bir dosyadadır. stdout bir terminal değilken
++       çağrının `Termcap` değerinin genişliği yoktur; bu yüzden hiçbir şey kaydırılmaz.
++   entry #cliError   istemcinin stderr akışının bir terminal mi yoksa bir boru mu olduğu
++   entry #executable   çağrının çalıştırdığı başlatıcı çalıştırılabilir dosyasının yolu
++       `init` belgesinin `script` alanı, bir `Path on Local` olarak: çalıştırılabilir dosyanın kanonik
++       yolu. `Installer.install` bu dosyayı `PATH` üzerine kopyalar.
++   entry #script   daemon'a verildiği biçimiyle çalıştırılabilir dosyanın adı
++       Başlatıcının daemon'ı başlatırken verdiği `ethereal.name` özelliği: komutun adı;
++       bu ad daemon'ın durum dizinini ve veri dizinini de adlandırır.
++   entry #startTime   daemon'ın başladığı an, epoch milisaniyesi olarak
++       `ethereal.startTime` özelliğinden ya da başlatıcı yoksa JVM'in saatinden alınır.
++       `#started` ve `#uptime` onu türlendirilmiş değerler olarak okur.
++   entry #helpThunk   `#help`'in ardındaki thunk: yürütücünün yardım ağacı ya da `Unset`
++   entry #setMode   `#cooked` ve `#concealed`'ın ardındaki kanca: başlatıcıdan bir `Tty` kipi ister
++       Oturum üzerinden bir `Launcher.Message.Mode` gönderir. İstemcinin terminalini yalnızca başlatıcı
++       değiştirebilir; stdin'i sahip olduğu bir terminal olmayan bir başlatıcı bu isteği
++       yok sayar. Ardından ham kipi geri yükleyen `#cooked` ve `#concealed` tercih edilmelidir.
++   entry #run   `#terminal`'in ardındaki kanca: bir komut, argümanları ve bir dizinden, bitişteki duruma
++   entry #invokedAs   çalıştırılabilir dosyanın çağrıldığı ad: çağıranın sağladığı biçimiyle `argv[0]`
++       Bunu bildirmeyen bir başlatıcı altında `Unset`. Sembolik bağlantılarla birkaç ad altında kurulmuş
++       tek bir çalıştırılabilir dosya bu değere göre yönlendirme yapabilir; bu sırada her takma ad tek bir ısınmış
++       daemon'ı paylaşır; yol çağıranın yazdığı gibidir, bu yüzden yalın ad için son kesimi alınmalıdır.
++   entry #sizeThunk   `#windowSize`'ın ardındaki thunk: terminalin en son ölçülen boyutu
++   entry #umask   başlatıcı bildirdiyse çağrının dosya oluşturma maskesi
++       `init` belgesinin sekizlik `umask` alanından ayrıştırılan bir galilei `Umask` değeri.
++       Dosya sistemi kütüphanesi `Umask.Provider` aracılığıyla onu çağrının oluşturduğu her şeye uygular;
++       böylece daemon'ın oluşturduğu bir dosya, daemon'ın kendi `077` değerini değil, istemcinin kabuğunun
++       vereceği kipi alır.
++   entry #fdtable   bir tanımlayıcıyı adlandıran yollar için istemcinin tanımlayıcı tablosu
++       Dosya sistemi kütüphanesinin herhangi bir şeyi açmadan önce başvurduğu bir `Fdtable`: `/dev/stdin`,
++       `/dev/stdout`, `/dev/stderr`, `/dev/fd/N` ve `/proc/self/fd/N` *istemcinin*
++       tanımlayıcılarını adlandırır — 0, 1 ve 2 için oturumun kendi akışlarını; bir tanımlayıcının
++       ardındaki normal dosyayı gerçek yoluyla; `mytool <(…)` gibi bir boruyu, başlatıcıdan istendiğinde
++       bir akış olarak taşınmış biçimde — ve istemcinin duyurmadığı bir tanımlayıcı, daemon'ın kendi tablosunda
++       o numarada ne olursa olsun, hiçbir şeyi adlandırmaz. Başlatıcı olmadan `Unset`.
++   entry #raws   metin biçimi bir şey yitiren her argümanın, ortam girdisinin ya da çalışma dizininin yerel baytları
++       `init` belgesinin `Launcher.Raw` kayıtları: her değerin geçerli UTF-8 olduğu olağan durumda
++       boştur. `#rawArgument`, `#rawEnvironment` ve
++       `#rawWorkingDirectory` bunlara bakar.
++   entry #windowSize   başlatıcının en son ölçtüğü biçimiyle istemci terminalinin (sütun, satır) boyutu
++       Bağlantı sırasında ve her `WINCH` ile `CONT` geldiğinde yeniden ölçülür; bu yüzden canlıdır;
++       çağrının `Termcap` değeri aynı ölçümü okur; böylece tablolar ve kaydırılmış metin terminale
++       şu anki hâliyle sığar. İstemcinin stdout'u bir terminal değilse ya da hiçbir boyut
++       bildirilmediyse `Unset`.
++   entry #cooked   bir bloğu, istemcinin terminali yankılı kanonik kipteyken çalıştırır
++       Başlatıcı bağlanmadan önce terminali ham kipe alır; böylece tuş basımları
++       etkileşimli bir oturuma iletilebilir; bu, yalnızca bir satır girdi isteyen bir komut için yanlıştır,
++       çünkü yankı yoktur ve Backspace satırın içinde bir bayt olarak gelir.
++       `cooked`, bloğun süresi boyunca başlatıcıdan kanonik kip ister — bu durumda
++       yankıyı ve satır düzenlemeyi terminal sürücüsü sağlar — ve ardından ham kipi bir `finally` içinde
++       geri yükler. `#cliInput` bir terminal değilse hiçbir şey yapmaz ve denetim kanalını sunamayacak kadar
++       eski bir başlatıcı altında sessizce etkisiz kalır.
+
+% 2 1 0 15e324fb2d682549032fa0d4d813d76a
+
+% 3 1 0 0b2a3fdeb2608e0205a0286646c9ebbe
+
+% 4 1 0 1affdc3ce9ce74751183cec0a915815b
+
+% 5 1 0 1e9d0b7d64daa0fb1348f927a8a84c5f
+
+% 7 1 0 162d789a7dc434ef195131f5f67cca98
+
+% 8 1 0 07cae91c76fb2ccd156cb1ad3dc9bcd1
+
+% 9 1 0 0c2632634853399d18202bb6709f6710
+
+% 10 1 0 11a427ddd6d161c00ae86ecb1b3bd8c0
+
+% 12 1 0 1f78bdb23125e3fe0cf6cdfe0b62e4a6
+
+% 0 1 0 0c88ac1c1f2fef7e0fa77c260c1d4924
+
+% 1 1 0 06dcd2230c4ac5410014d8af6376b9a5
+
+% 0 1 0 14ff90ba9d3e658b0402cba3ef272a61
+
+% 0 1 0 1aec06132a346e4e057c751053ff8852
+
+% 0 1 0 138bff2b59c8e5cd1dd5a46f79562c32
+
+% 0 1 0 1002a9c25a85f1a11ebca16707cc4429
+
+% 1 1 0 1f869170c6ceba800150eb133b1b6710
+
+% 2 1 0 0eed422ce40344f10ac5f7f7af8001c0
+
+@ 0 13 0 0ba6d801fe3ac0270423ba231f7d4bc8
++   entry #concealed   bir bloğu hiçbir şeyin yankılanmadığı kanonik kipte çalıştırır: parola böyle okunur
++       `#cooked` gibidir; bloğun süresi boyunca terminal sürücüsünün satır düzenlemesi vardır ama yankı
++       yoktur; ardından ham kip geri yüklenir. stdin bir terminal değilse hiçbir şey yapmaz.
++   entry #terminal   bir komutu istemcinin terminalinde çalıştırır ve bitişteki durumunu verir
++       Bir düzenleyici, bir sayfalayıcı, `ssh` ya da `sudo` için: terminale ihtiyaç duyan ve
++       herhangi bir terminalden ayrılmış daemon sürecinin erişemediği programlar. Başlatıcı terminalin
++       girdisini iletmeyi durdurur ve çağrının çıktısını bekletir, terminalin kaydedilmiş durumunu
++       geri yükler, komutu istemcinin ortamı ve standart akışlarıyla — verildiyse
++       `pwd` içinde — çalıştırır ve komut bittiğinde terminali eski hâline getirip
++       durumu bildirir: çıkış kodu, öldüren sinyalin 128 fazlası ya da çalıştırılamadıysa
++       127; istemcinin stdin'i bir terminal değilse yanıt yine budur. Aynı anda tek bir komut
++       çalışır. Çıktısı çağrıya değil, terminale gider; bir programın çıktısını yakalamak için
++       program bu süreçte `sh"…".exec` ile çalıştırılmalıdır.
+
+% 2 1 0 0d1abdd88af359c613a81c8491e6beb7
+
+% 3 1 0 1d52f3708c472f9e00485c24defb5520
+
+% 4 1 0 0eaedc0acf634125003a4f3bfba193ff
+
+% 5 1 0 1195bae3826cda0e093f824d805a789a
+
+% 7 1 0 0a8d4ee15eb9f3e507411dbe13a3aa68
+
+% 8 1 0 0d5175fdb6bc11490c8a7e1e369f63b0
+
+% 9 1 0 0034259de9ce65b90ec046dca30c9424
+
+% 10 1 0 1d4b4f11e556dfe61435a5baedaa5ebe
+
+% 12 1 0 0eee76151e3b31620243d77aa81cd984
+
+% 0 1 0 173649a6212830dc00cc31d3d26c52c4
+
+% 1 1 0 19083e0a9b00ecd21c6a0024b1fa1dfa
+
+% 0 1 0 1f3e4cbf24c0c8cc06dd2b892f716046
+
+% 0 1 0 1489c10d10263cb20ad75173a5645514
+
+% 1 1 0 13eae29cdf9fb2950523dbce53e2297d
+
+@ 0 28 0 136b5667a06a4f241688adf53c5e7bae
++   entry #rawArgument   bir dizindeki argümanın, metni bir şey yitirdiğinde işletim sisteminin kendi baytları
++       Geçerli UTF-8 olmayan bir argüman, JVM'in ileteceği gibi, sorunlu baytların yerine U+FFFD ile
++       `arguments`'a ulaşır; bu metot baytları verildikleri gibi verir — Unix'te
++       baytların kendisini, Windows'ta little-endian UTF-16 kod birimlerini — 0'dan sayılan
++       `index` konumundaki argüman için. Metninin tam olarak taşıdığı bir argüman için `Unset` döner;
++       olağan durum budur; bu yüzden çağıran metne geri döner.
++   entry #rawEnvironment   bir dizindeki ortam girdisinin (`NAME=value`) işletim sisteminin kendi baytları
++       `#rawArgument` gibidir; başlatıcının ilettiği ortamın `index` konumundaki girdisi için;
++       metni tam olan bir girdi için `Unset`.
++   entry #rawWorkingDirectory   metni taşıyamadığında çalışma dizininin baytları
++   entry #help   tamamlama yürütücüsünden gelen, bu komutun yapılandırılmış yardım ağacı
++       Daemon tarafından tembel biçimde üretilir ve belleğe alınır: uygulamanın saf kısmı, alt komut ve bayrak
++       ağacını keşfetmek için sekme tamamlama kipinde yeniden çalıştırılır. Ağacı yalnızca
++       `executives.completionsExecutive` üretebilir; başka bir yürütücü altında bu,
++       komutun adını taşıyan ve altında hiçbir şey olmayan bir kök `Help` değeridir.
++   entry #localHelp   bu çağrının şimdiye dek eşleştiği alt komutlara daraltılmış yardım ağacı
++       Çağrının `Cli` değerine ihtiyaç duyar: `help().local(cli.matches)`; böylece uygulamanın bir
++       bölümü yalnızca kendini belgeler; hiçbir şey eşleşmediyse ya da eşleşen yol ağaçta yoksa
++       tam ağaca geri dönülür.
++   entry #buildId   daemon'ın başlatıldığı çalıştırılabilir dosyanın derleme kimliği; başlatıcı yoksa sıfır
++       Başlatıcının ilettiği 64 bitlik `build.id` özelliği (xek'in `--build-id` değeri), ya da
++       başlatıcı yoksa bir `build.id` sınıf yolu kaynağı, ya da sıfır. Bir `Upgrade` hazırlamadan önce
++       sunulan bir sürümün derleme kimliğiyle karşılaştırılır.
++   entry #started   daemon'ın başladığı an, epoch milisaniyelerinden oluşturulan herhangi bir an türü olarak
++       `resident.started[Instant]`; herhangi bir `Instantiable across Instants from Long` için.
++   entry #uptime   daemon'ın ne kadar süredir çalıştığı, nanosaniyelerden oluşturulan herhangi bir süre türü olarak
++       `resident.uptime[Duration]`; herhangi bir `Instantiable across Durations from Long` için; hiçbir zaman
++       negatif değildir.
+
+@ 0 1 0 131e47acbb0a92ef03cf720d02d88522
++ entry .Launcher   başlatıcıdan daemon'a protokol: `ethereal-launcher` TEL şeması, iletileri ve onların BinTEL kodeği
+
+% 1 1 0 00522e759a580c73117a5ac368148636
+
+@ 0 14 0 1fcb7480f7308aee058b0a7d69184ed8
++       `Launcher`, bir Ethereal başlatıcısı — `propensive/xek` tarafından yayımlanan Rust çalıştırıcısı —
++       ile onun daemon'ı arasındaki sözleşmedir. Bir çağrı tek bir bağlantıdır: bir
++       `init` belgesiyle açılır, ardından her iki yönde bir oturumun belgelerini taşır —
++       her akışın `data` öbekleri, `end`, `credit`, `open`, `signal`/`signal-ack`, `mode`,
++       `run`/`exited` ve `closed` — ta ki daemon'ın `exit-status` belgesi onu bitirene dek; `verify` ve
++       `shutdown` kendilerine ait kısa bağlantılarda sorulur. TEL şeması
++       belirtimdir: metni, ethereal'ın kendi jar'ındaki `ethereal/ethereal-launcher.tel` kaynağıdır,
++       bayt bayt xek'in `spec/ethereal-launcher.tel` dosyasıyla aynıdır ve `.Message` onu
++       varyant varyant yansıtır. Hattaki her belge çerçevelenmiş tek bir BinTEL belgesidir — sihirli sayı,
++       uzunluk, şemanın 33 baytlık `.signature` değeri, gövde — ve her iki taraf da bir alanı okumadan önce
++       imzayı karşılaştırır; böylece farklı şemalara göre derlenmiş bir başlatıcı ile bir daemon alanları yanlış okumak yerine
++       ilk belgede birbirini reddeder (`DaemonLogEvent.ProtocolMismatch`).
++       Daemon güvenilmeyen bir eşten okur; bu yüzden `.maximumLength` değerini aşan bildirilmiş bir uzunluk
++       işleme konmadan önce reddedilir.
+
+% 2 1 0 094dd935b9eb1b48187b02752fcd74c2
+
+% 3 1 0 12c0048936a7c4f81bcb90047bf2cd44
+
+% 0 1 0 15197dcf0196e01b079447687171f2d6
+
+% 0 1 0 0abad2860619fc471fbd13fc658fa1ea
+
+% 0 1 0 169ec0141778a3f41243c7207b6f24db
+
+% 1 1 0 18718fa4de8a1ce404caa60f6143050d
+
+@ 0 3 0 0d1dd33cfb6e674b172d9ced1f4dabe8
++       Bir uygulama protokolü hiçbir zaman kendisi konuşmaz: `cli` ve `Session` konuşur. Nesne,
++       bir daemon'ı doğrudan süren bir aracın ya da hattaki baytları çalıştırıcınınkilerle
++       sabitleyen bir testin aynı belgeleri oluşturup okuyabilmesi için public'tir.
+
+% 1 1 0 1c5f318544675c6412d5bb8bbf74c4dd
+
+% 0 1 0 1832d31b21f1cfa70bae914e70f57824
+
+@ 0 25 0 18ccefedc3055e040a87536cae7520de
++   entry .schemaText   ethereal'ın kendi jar'ından okunan `ethereal-launcher` TEL şemasının metni
++       `ethereal/ethereal-launcher.tel` kaynağı, ethereal'ın kendi sınıf yükleyicisi
++       (`Classloader[Launcher.type]`) üzerinden bir kez okunur; böylece ona ilk ihtiyaç duyan iş parçacığı
++       herhangi bir bağlam sınıf yükleyicisi taşıyabilir. Yokluğu bir paketleme hatasıdır ve istisna fırlatır.
++   entry .schema   kodeğin kodlarken esas aldığı, ayrıştırılmış ve doğrulanmış `Tels` şeması
++       `.schemaText`'ten bir kez ayrıştırılır; bozuk bir şema bir çalışma zamanı durumu değil,
++       bir programlama hatasıdır.
++   entry .signature   şemanın her belgenin taşıdığı 33 baytlık palimpsest imzası
++       Alındığında bayt bayt karşılaştırılır: `.decode`, başka bir imza taşıyan belge için
++       `Unset` verir. Daemon onu ayrıca `acceptance` durum dosyasına da yazar; böylece bir
++       başlatıcı bağlanmadan önce ona başvurabilir.
++   entry .maximumLength   daemon'ın okuyacağı en uzun belge: bir mebibayt
++       Bunu aşan bildirilmiş bir uzunluk, `.readDocument`'ın gövdeyi okumadan `Unset` vermesine yol açar.
++       Bir öbek en fazla `.maximumChunk` kadardır ve bir çağrının ortamı ile argümanları
++       rahatlıkla sığar.
++   entry .maximumChunk   tek bir `data` belgesinin taşıdığı en fazla bayt: 65536
++       Aynı zamanda her akışın her yönde başladığı kredidir (`Session.window`).
++   entry .encode   bir ileti, çerçevelenmiş tek bir BinTEL belgesi olarak
++       Sihirli sayı, uzunluk varint'i, `.signature`, gövde. Bir `Data` iletisi elle çerçevelenir; baytları
++       arada BASE-256 metni olmadan doğrudan çerçeveye girer, çünkü her akışın her öbeği
++       bu yoldan geçer. Başarısız olamaz: öğeler kütüphanenin kendi şemasına göre
++       oluşturulur.
++   entry .decode   çerçevelenmiş bir belgenin taşıdığı ileti ya da `Unset`
++       Belge bozuksa, başka bir şemanın imzasını taşıyorsa ya da
++       `.Message`'a uymuyorsa `Unset`; bir `Data` belgesi, `.encode`'un yazdığı gibi elle okunur.
+
+% 2 1 0 1407a8db742030040a6e87d65ebdf2b0
+
+% 3 1 0 00c4cd1e6429af2f153664e53cbc88c4
+
+% 0 1 0 05273ff249c4eab8071c612c7cc57733
+
+% 1 1 0 112ebe47a4a7816b0f36be0a11955485
+
+@ 0 6 0 0c4e80291795c88706809d60722baa91
++   entry .readDocument   bir `java.io.InputStream`'den tam olarak bir çerçevelenmiş belge okur
++       Dört baytlık sihirli sayıyı, uzunluk varint'ini ve ardından bildirilen sayıda baytı okur,
++       ardından geleni okunmamış bırakır ve `.decode` için çerçevenin tamamını verir. Girdinin sonunda,
++       bozuk bir başlıkta, `.maximumLength`'i aşan bir uzunlukta ya da
++       akış bildirilen uzunluktan önce bittiğinde `Unset`.
++   entry .Descriptor   istemcinin tuttuğu, `init` belgesinin duyurduğu biçimiyle bir dosya tanımlayıcısı
+
+% 1 1 0 191554fd0930a4990a2b463178c1488b
+
+@ 0 10 0 0d34264539d0a28b14624dab6dc1a260
++         İstemcinin tanımlayıcıları istemcinin gördüğü biçimde numaralanır (aralarında 0, 1 ve 2
++         de vardır); her birinin yönü, türü ve normal bir dosya için daemon'ın doğrudan açabileceği
++         gerçek yolu bulunur; diğer her şeye, tanımlayıcı numarasıyla adlandırılmış bir akış olarak
++         bir `Launcher.Message.Open` ile açılarak erişilir. `Resident#fdtable`
++         bunlara başvurur.
++     entry #fd   istemcinin tuttuğu biçimiyle tanımlayıcının numarası
++     entry #direction   tanımlayıcının açıldığı biçime göre `r`, `w` ya da `rw`
++     entry #kind   `file`, `pipe`, `tty`, `socket` ya da `other`
++     entry #path   normal bir dosya için gerçek yol; aksi hâlde `Unset`
++   entry .Raw   `init` belgesindeki, metni bir şey yitirmiş bir değerin işletim sisteminin verdiği biçimi
+
+% 1 1 0 1d7297d5ea0f8c570c93d63e041c613e
+
+@ 0 9 0 08d5f861866b854e02de0a6b49637b29
++         Geçerli UTF-8 olmayan (ya da Windows'ta eşlenmemiş bir vekil karakter içeren) bir argüman
++         ya da ortam girdisi, ya da çalışma dizini, taşınamayan kısmın yerine U+FFFD konmuş
++         metin olarak, bir de `Raw` olarak gönderilir: platformun kendi baytları — Unix'te
++         baytlar, Windows'ta little-endian UTF-16 kod birimleri. `Resident#rawArgument`,
++         `Resident#rawEnvironment` ve `Resident#rawWorkingDirectory` bunlara bakar.
++     entry #kind   `argument`, `environment` ya da `pwd`
++     entry #index   argümanlar ya da ortam girdileri arasındaki 0'dan başlayan konum; `pwd` için `Unset`
++     entry #bytes   değerin platforma özgü baytları
++   entry .Message   protokolün belgeleri, şemanın her varyantı için bir case
+
+% 1 1 0 18c5b78d5c48089215dacab4c6b67594
+
+@ 0 3 0 0a951a324e23ff97054d51f62c516949
++         Şemanın kök `select`'inin on beş varyantı, onun sırasıyla; böylece her case'in
++         dizini, hattaki varyant dizinidir. Başlatıcı `Init`, `Data`, `End`,
++         `Credit`, `Signal`, `Closed`, `Exited`, `Verify` ve `Shutdown` gönderir; daemon ise
+
+% 0 1 0 0c6f5aa9130687861990d05eeae0b43d
+
+@ 0 1 0 115433792b861fcc1a4f99d2edac2f22
++         ve `Verdict` gönderir. `Verify` ve `Shutdown` alan taşımaz.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 1ea55570eda2a0d91aad24856340d0d2
+
+% 0 1 0 09f52cc11c8467c10f3d885a12ab3805
+
+% 0 1 0 1422f0b7fb29dd3f0aab36f019e9b412
+
+% 0 1 0 0ccb4f5ad6e7bf6610ed93fe129fb64e
+
+% 0 1 0 03833d4a5c8a68261da19d95a13e2276
+
+% 0 1 0 14bd6dfebf2c4e9d1b07527e9dd6cc24
+
+% 0 1 0 1140b2a5cf4b69680b8e2f6e7bf0e937
+
+% 0 1 0 05f6a2c155c6ee4d0192f811ed5d989d
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 7 0 16377d3c38c810e5178ce1a14644b7f2
++         `Verify`, kendine ait bir bağlantıda, daemon'ın başlatıldığı başlatıcı dosyasının
++         hatırladığı içeriğe hâlâ sahip olup olmadığını sorar (dosyanın mtime değeri
++         daemon'ın `build` dosyasıyla uyuşmadığında gönderilir); daemon bir `Verdict` ile yanıt verir ve bayatsa
++         kendini boşaltır; böylece başlatıcının yeni daemon'ı onun yerini alabilir. `Shutdown`,
++         daemon'dan başka çağrı kabul etmemesini, sürmekte olanların bitmesine izin vermesini ve sonlanmasını ister;
++         yanıtlanmaz.
++     entry .Init   yeni bir çağrı; onu taşıyan oturumu açar
+
+% 1 1 0 0e78c49ef3e12ebd1ee4d27be946e710
+
+@ 0 24 0 01214a4ca54881ef075a5c314ae92a44
++           Her çağrının bağlantısının ilk belgesi. Üç tty bayrağı, istemcinin akışlarından hangilerinin
++           bir terminale bağlı olduğunu söyler; daemon bunu kendi başına
++           belirleyemez; kullanıcı, platformun tanımlayıcısıdır (Unix'te sayısal, Windows'ta bir
++           SID) ve daemon'ın kendi kullanıcısından başka bir kullanıcıdan gelen bir `Init`
++           2 çıkış durumuyla reddedilir. Boşaltılmakta olan bir daemon da onu aynı biçimde reddeder.
++       entry #pid   istemci sürecinin pid'i
++       entry #uid   platformun kullanıcı tanımlayıcısı: Unix'te sayısal, Windows'ta bir SID
++       entry #username   kullanıcının oturum açma adı
++       entry #script   çalıştırılabilir dosyanın kanonik yolu
++       entry #pwd   çağrının çalışma dizini
++       entry #stdinTty   istemcinin stdin'inin bir terminal olup olmadığı
++       entry #stdoutTty   istemcinin stdout'unun bir terminal olup olmadığı
++       entry #stderrTty   istemcinin stderr'inin bir terminal olup olmadığı
++       entry #arguments   metin olarak çağrının argümanları
++       entry #environment   çağrının ortamı; her girdi `NAME=value` biçiminde
++       entry #invokedAs   çağıranın sağladığı biçimiyle `argv[0]`; çok çağrılı bir ikilinin yönlendirme yapması için
++       entry #umask   bildirildiyse çağrının sekizlik umask değeri
++       entry #columns   stdout bir terminal olduğunda terminalin genişliği
++       entry #rows   stdout bir terminal olduğunda terminalin yüksekliği
++       entry #inputCodepage   varsa Windows konsolunun girdi kod sayfası
++       entry #outputCodepage   varsa Windows konsolunun çıktı kod sayfası
++       entry #descriptors   istemcinin tuttuğu ve daemon'ın akış olarak açabileceği tanımlayıcılar
++       entry #raws   metin biçimi bir şey yitiren değerler, işletim sisteminin verdiği biçimde
++     entry .Data   bir akışın en fazla `Launcher.maximumChunk` baytlık bir öbeği
+
+% 1 1 0 0def5007e78c5ace04c30da62b29f12d
+
+@ 0 6 0 1131e25ae2c859aa1affde4d3e0773a4
++           Her iki yönde de gönderilir. Akış `stdin`, `stdout`, `stderr` ya da açık bir tanımlayıcının
++           numarasıdır ve bir gönderici bir akışta hiçbir zaman o akış için elindeki krediden
++           fazla bekleyen bayta sahip olmaz.
++       entry #stream   `stdin`, `stdout`, `stderr` ya da bir tanımlayıcının numarası
++       entry #bytes   öbeğin baytları
++     entry .End   adlandırılan akış, kendinden önce gönderilen her öbekten sonra sona ermiştir
+
+% 1 1 0 1bb398c87792bfe70161c82f7cb01a76
+
+@ 0 5 0 12be1476df2506d713ffdf0623a6223a
++           Daemon'ın stdin okuyucusu ya da okumak için açılmış bir tanımlayıcı için dosya sonu,
++           ya da daemon'ın yazmak için açılmış bir tanımlayıcıyı kapatması. Akışta artık hiçbir şey
++           gönderilmez.
++       entry #stream   sona eren akış
++     entry .Credit   bir akışın alıcısı ondan bu kadar bayt daha alabilir
+
+% 1 1 0 08fc86de210c1958077bbc9b44b7fed6
+
+@ 0 7 0 1bb733cb4a7b600706ceaa509430b0e4
++           Akış denetimi: her akış her yönde 65536 baytlık krediyle açılır ve bir
++           alıcı tükettikçe, öbek başına değil pencerenin yarıları hâlinde daha fazlasını verir.
++           İstemcisi yavaş boşaltan bir üretici yalnızca kendi akışını durdurur; böylece
++           duraklatılmış `mytool | less` yine de bir sinyal alır.
++       entry #stream   kredinin ait olduğu akış
++       entry #bytes   daha önce verilmiş krediye ek olarak kaç bayt daha gönderilebileceği
++     entry .Open   başlatıcıdan istemcinin duyurduğu bir tanımlayıcıyı taşımaya başlamasını ister
+
+% 1 1 0 179b26300910df7c06f2fd8d73228bd9
+
+@ 0 6 0 0384960b49afb9ea1782ecb33d425efe
++           Çağrı `/dev/fd/N` açtığında daemon tarafından gönderilir: tanımlayıcı okumak için açıldıysa
++           istemciden gelen `Data` belgeleri olarak, yazmak için açıldıysa daemon'ın gönderdiği `Data`
++           belgelerini yazarak. Yanıtlanmaz; akış basitçe başlar. Daemon'ın duyurmadığı
++           ya da açıkken yeniden açtığı bir tanımlayıcı yok sayılır.
++       entry #stream   tanımlayıcının numarası
++     entry .Signal   istemcinin aldığı bir sinyal ya da bir Windows konsol denetim olayı
+
+% 1 1 0 12b25603ba2f63651323b931db442265
+
+@ 0 10 0 1bb793b497fa582b024175b174990b10
++           `SIG` öneki olmadan adlandırılır. `WINCH` ve `CONT` terminalin o anki boyutunu
++           taşır; bir Windows kapatma, oturum kapatma ya da sistem kapatma olayı, sistemin istemciyi ne olursa olsun
++           sonlandırmadan önce tanıdığı milisaniyeleri taşır. Daemon onu bir profanity `Signal` olarak çağrının
++           tuzaklarına dağıtır ve `SignalAck` ile yanıtlar; başlatıcı yanıtı alana dek
++           başka sinyal göndermez.
++       entry #name   `SIG` öneki olmadan sinyalin adı ya da Windows olayı
++       entry #columns   `WINCH` ve `CONT` ile birlikte terminalin genişliği
++       entry #rows   `WINCH` ve `CONT` ile birlikte terminalin yüksekliği
++       entry #deadline   bir Windows kapatma, oturum kapatma ya da sistem kapatma olayının tanıdığı milisaniyeler
++     entry .SignalAck   çağrının en son gönderilen sinyali kabul edip etmediği
+
+% 1 1 0 06e3b463ac7f9814137a2005141b407d
+
+@ 0 5 0 0125cd8670c905dc18cc33b13ef22808
++           Bir tuzak `SignalResponse.Accept` ile yanıt verdiğinde `accept` true olur; false — onu reddeden
++           ya da erteleyen bir tuzak, tuzağın olmaması ya da yanıt veremeyecek kadar yavaş bir tuzak — başlatıcının
++           sinyal için işletim sisteminin varsayılanına geri dönmesini sağlar.
++       entry #accept   çağrının sinyali kabul edip etmediği
++     entry .Mode   başlatıcıdan istemcinin terminalini kanonik ya da ham kipe almasını ister
+
+% 1 1 0 165ad5937bb059930d315cd890ce88da
+
+@ 0 7 0 00a8b2fe995ec39e18080a86f7599ed4
++           `canonical` işlenmiş kip ister; `echo` da ayarlanmışsa yankıyla; yankısız kanonik kip
++           parolanın okunma biçimidir; hiçbir bayrağın olmaması ham kiptir. Başlatıcı
++           hiçbir şey yanıtlamaz ve sahibi olmadığı bir terminali olduğu gibi bırakır.
++           `Resident#cooked` ve `Resident#concealed` onu gönderir.
++       entry #canonical   işlenmiş kip; false olduğunda ham kip
++       entry #echo   terminalin yazılanı yankılayıp yankılamadığı
++     entry .Closed   adlandırılan akış okuyucusunu yitirmiştir
+
+% 1 1 0 156161a9d5e727fe09ad954d7631df0e
+
+@ 0 7 0 187aa1e611852ea0005d2dc60e663ab3
++           Başlatıcıdan: istemcinin stdout ya da stderr akışına ya da yazmak için açılmış bir tanımlayıcıya
++           yazılamadı; çağrının bu akışa sonraki yazmaları, kopuk bir borunun yapacağı gibi
++           `Egress.Error` bildirir. Daemon'dan: çağrı okumak için açtığı bir tanımlayıcıyı sonuna kadar
++           okumadan kapattı ve başlatıcı onu taşımayı
++           bırakır.
++       entry #stream   okuyucusu gitmiş akış
++     entry .ExitStatus   çağrının çıkış durumu; oturumu bitirir
+
+% 1 1 0 12190c840639a7cf1002e590935a758a
+
+@ 0 4 0 15d1f5eb7815e0ea0db9a7149d927692
++           Daemon'ın her akışın her öbeğinden sonra yazdığı son belge;
++           başlatıcı onu aldığında bağlantı kapanır.
++       entry #code   çıkış durumu
++     entry .Verdict   daemon'ın `Verify`'a yanıtı: başlatıcı dosyasının değişmemiş olup olmadığı
+
+% 1 1 0 16b2d7d2729673ff0ff30ceb78cceadf
+
+@ 0 6 0 017cca875e3c57b80e308cf20002794d
++           Başlatıcı dosyasının içeriği daemon'ın başlatıldığı içerikse `fresh` (daemon'ın karmanın
++           yinelenmemesi için hatırladığı, `touch` gibi yalnızca üst veriyi değiştiren bir değişiklik);
++           aksi hâlde daemon kendini boşaltır ve onun ölümünü bekleyen başlatıcı
++           yeni bir tane başlatır.
++       entry #fresh   başlatıcı dosyasının daemon'ın hatırladığı içeriğe hâlâ sahip olup olmadığı
++     entry .Run   başlatıcıdan istemcinin terminalinde bir komut çalıştırmasını ister
+
+% 1 1 0 0222fc517ae0b4e60f8ef39fc55db1da
+
+@ 0 9 0 067cac8609d5f89a0785c4155cccccc0
++           Bir düzenleyici, bir sayfalayıcı, `ssh` ya da `sudo` için. Başlatıcı terminalin girdisini
++           taşımayı durdurur, çağrının çıktısını bekletir, terminalin kaydedilmiş durumunu geri yükler,
++           komutu istemcinin ortamı ve akışlarıyla — verildiyse `pwd` içinde — çalıştırır ve
++           komut bittiğinde `Exited` ile yanıtlar. stdin'i sahip olduğu bir terminal olmayan bir istemci
++           hemen `Exited(127)` yanıtını verir. `Resident#terminal` onu gönderir.
++       entry #command   çalıştırılacak komut
++       entry #arguments   argümanları
++       entry #pwd   çağrınınki değilse, komutun çalıştırılacağı dizin
++     entry .Exited   daemon'ın çalıştırılmasını istediği komutun bitişteki durumu
+
+% 1 1 0 06c9800360d7d73a0bcb4d71ce441479
+
+@ 0 3 0 01467809d8f46f1b073567784c91bc68
++           Çıkış kodu, öldüren sinyalin 128 fazlası ya da komut çalıştırılamadıysa
++           127.
++       entry #code   durum
+
+@ 0 1 0 10d1a488772dfc7c1df0431dde18943e
++ entry .Session   bir çağrının oturumunun daemon tarafındaki yarısı: tek bir bağlantı, bir okuyucu iş parçacığı ve bir yazıcı iş parçacığı
+
+% 1 1 0 0896673bcfd7675b018df2636d4631d6
+
+% 2 1 0 0c4cc088ac8235b0128da9acca2a7081
+
+@ 0 10 0 00826d135bb4ac9e03e6c21c477f1bc1
++       Doğrudan kullanım için değildir: `cli` her `Init` için bir tane oluşturur ve çağrının `Stdio` değeri
++       onun akışları üzerine kurulur. Çağrının her akışını akış başına kredi altında `Launcher.Message.Data`
++       belgeleri olarak, aralarında denetim trafiğiyle taşır: okuyucu
++       soketten başka hiçbir şeyi beklemez — her öbeği kendi akışına bırakır, her denetim belgesine
++       hemen göre davranır ve bir sinyali kendine ait bir iş parçacığına devreder, çünkü bir
++       tuzak uyuyabilir — ve bağlantıya yazan tek iş parçacığı yazıcıdır; denetim
++       belgeleri verilerden önce gelir. Bir akışın üreticisi krediyi her türlü kilidin dışında bekler; böylece
++       istemcinin yavaş boşalttığı bir akış yalnızca kendi üreticisini durdurur. Companion nesnesi
++       protokolün rakamlarını, `.window` ve `.chunk` değerlerini, ve bir sürecin kendi tanımlayıcı yollarından
++       hangilerinin bir tanımlayıcıyı adlandırdığını söyleyen `.governed` metodunu tutar.
+
+% 1 1 0 08d458f20bc48dd61a6041f78ec623d8
+
+@ 0 18 0 06c212de1abd4a350e8891a7ffc20367
++   entry .window   her akışın her yönde başladığı kredi: 65536 bayt
++   entry .chunk   tek bir `data` belgesinin taşıdığı en fazla bayt: `Launcher.maximumChunk`
++   entry .governed   `/dev/stdin` ya da `/dev/fd/63` gibi bir yolun, bir tanımlayıcıyı adlandırıyorsa, adlandırdığı tanımlayıcı numarası
++       `/dev/stdin`, `/dev/stdout` ve `/dev/stderr` 0, 1 ve 2'dir; `/dev/fd/N` ve
++       `/proc/self/fd/N`, sekizden az basamaklı bir onluk sayı için `N`'dir; diğer her yol
++       `Unset`'tir. Bu tür her yolu, istemci tanımlayıcıyı tutsun ya da tutmasın, istemcinin tablosu
++       yanıtlar; böylece daemon'ın kendi tablosuna bunun üzerinden hiçbir zaman erişilmez.
++   entry #send   yazıcı için, her türlü veriden önce bir denetim belgesini kuyruğa alır
++   entry #finish   oturumu bu taraftan bitirir: kendinden önce kuyruğa alınan her şeyin ardından `exit-status`
++   entry #awaitWritten   `#finish`'ten sonra yazıcının kuyruğunun boşalmasını bekler; böylece durum başlatıcıya ulaşır
++   entry #stdin   çağrının stdin'i; başlatıcının `data` belgeleriyle beslenen bir `SessionInput`
++   entry #stdout   çağrının stdout'u; kredi altında gönderilen bir `SessionOutput`
++   entry #stderr   çağrının stderr'i; kredi altında gönderilen bir `SessionOutput`
++   entry #windowSize   başlatıcının en son ölçtüğü biçimiyle istemci terminalinin boyutu, bir `Atomic.Ref` olarak
++   entry #terminal   istemcinin terminalinde bir `Run` belgesiyle bir komut çalıştırır ve `Exited`'ı bekler
++       Aynı anda bir tane; başlatıcı gitmişse ya da hiç yanıt vermezse 127.
++   entry #start   yazıcı ve okuyucu iş parçacıklarını başlatır
++   entry #fdtable   `/dev/stdin` tarzı yollar için başvurulan, istemcinin tanımlayıcılarını içeren bir `Fdtable`
+
+@ 0 1 0 00e4f62b3c104d1404f61fc5c841844c
++ entry .SessionInput   başlatıcının gönderdiği tek bir akışın öbekleri, bir `java.io.InputStream` olarak
+
+% 1 1 0 0b8f32879c9ec1de12abf51ca9e96011
+
+% 2 1 0 067d2fa0a0108ab4041ddfa00aa4691c
+
+@ 0 10 0 183bcb19dd5a12391bb3aa78fa8f896a
++       Doğrudan kullanım için değildir: bir çağrının stdin'inin ya da okumak için açılmış bir tanımlayıcının
++       ardındaki akış. Öbekler oturumun okuyucusu tarafından `#push` ile bırakılır ve çağrının stdin'ini
++       okuyan her neyse onun tarafından alınır; akış tükettikçe başlatıcıya pencerenin yarıları hâlinde
++       daha fazla kredi verir; böylece istemcinin girdisinden çağrının istediğinden
++       fazlası alınmaz.
++   entry #push   bir öbek bırakır; akış sona erdikten sonra yok sayılır
++   entry #end   akışı sona ermiş olarak işaretler: bırakılan öbeklerin ötesine bir okuma dosya sonu verir
++   entry #isEnded   başlatıcının akış için `end` gönderip göndermediği
++   entry #read   bir öbek mevcut olana ya da akış sona erene dek bekler
++   entry #available   bırakılmış ve henüz okunmamış baytlar
+
+@ 0 1 0 0674b31ba9e20a0719dca2105b6d0e85
++ entry .SessionOutput   daemon'ın gönderdiği, bir öbeğe kadar tamponlanan ve kredi altında gönderilen bir akış
+
+% 1 1 0 16dc597fee12397c1dd02b3f1f0b8f5d
+
+% 2 1 0 1463cf3a95cd59c114ce4b76331169d2
+
+@ 0 9 0 13a411787ef4b00c0e7f30d9e1caf45c
++       Doğrudan kullanım için değildir: bir çağrının stdout ya da stderr akışının ya da yazmak için açılmış bir
++       tanımlayıcının ardındaki akış. Baytlar `Session.chunk` kadarına dek tamponlanır ve `flush` üzerine
++       — çağrının `PrintStream`'leri bunu her yazmadan sonra yapar — ya da tampon dolduğunda gönderilir; her öbek,
++       başlatıcı onun için kredi verdiğinde. Başlatıcı akışın kapandığını bildirdiğinde ya da
++       gittiğinde, bir yazma `Egress.Error` bildirir.
++   entry #severed   istemcideki akış okuyucusu gittiğinde ayarlanır: sonraki her yazma `Egress.Error` bildirir
++   entry #write   baytları tamponlar; dolan her öbeği boşaltır
++   entry #flush   tamponlanmış baytları öbekler hâlinde gönderir; her biri için krediyi bekler
++   entry #close   boşaltır; bağlantıyı akış değil, oturum kapatır
+
+@ 0 1 0 1fbedda9791939ce1873e11aa4b79d7c
++ entry .Client   daemon'ın bir çağrıdan oturumunun dışında tuttukları: hattı ve `Cli` değeri
+
+% 1 1 0 1e7f0a47e29a875e17f425fb21240eb8
+
+% 2 1 0 0fd0bde47fc8e2971ad2e460dee9e2fa
+
+@ 0 10 0 09df864e6e072cc3141bc876e1fc1122
++       Doğrudan kullanım için değildir: daemon'ın bağlı bir istemciye ilişkin, istemcinin pid'ine göre
++       anahtarlanmış kaydı; istemcinin ileti hattındaki yerini ve oturumun sinyal dağıtımının, çağrı onu
++       oluşturmadan önce ihtiyaç duyabileceği `Cli` değerinin sözünü tutar.
++       `Client[bus](pid)`, `Topic` değeri hattın ileti türü olan bir kayıt oluşturur.
++   entry .apply   bir pid için, daemon'ın hattına göre türlendirilmiş bir istemci kaydı
++   entry #pid   istemci sürecinin pid'i
++   entry #Topic   hattın ileti türü
++   entry #invocation   çağrının `Cli` değerinin sözü; çağrı onu oluşturduğunda tamamlanır
++   entry #bus   diğer çağrılardan istemciye gelen yayınların ulaştığı aktarıcı
++   entry #receive   başka bir çağrının yayınladığı bir iletiyi teslim eder
+
+@ 0 1 0 18977be9a59f7a7f0e4fed805e4c38da
++ entry .DaemonEnvironment   başlatıcının gönderdiği biçimiyle daemon'ın başlatıldığı ortam
+
+% 1 1 0 1862cfc4d7dbf93211b98c0ecbdea097
+
+@ 0 9 0 0663fbd71dc982431fa4f69c540c9b2b
++       Başlatıcı bir daemon'ı kendine ait arındırılmış bir ortamla başlatır — yalnızca `PATH`,
++       `HOME`, `USER`, `LOGNAME`, `SHELL`, `LANG`, `LC_*`, `TZ`, `TMPDIR`, `XDG_*` temel
++       dizinleri, JVM'in seçenek değişkenleri ve `ETHEREAL_DEBUG` — böylece daemon'ın
++       durumu onu kimin başlattığına bağlı olmaz; kendisinin başlatıldığı ortamı ise
++       daemon'ın standart girdisine gönderir; her girdi `NAME=value` biçimindedir ve bir
++       NUL baytıyla biter; `ethereal.environment=stdin` özelliği de bunu duyurur. `DaemonEnvironment`
++       bu ortamdır; bellekte tutulur ve hiçbir yere yazılmaz; özellik yoksa
++       (daha eski bir başlatıcı ya da doğrudan çalıştırılan bir JVM) JVM'in kendi ortamıdır;
++       bu durumda başlatan ortam odur.
+
+@ 0 4 0 0b01f9824816aa6c05475e5182c25ad2
++       Pek az şey bunu, her çağrıyla birlikte gelen ve bir `cli` bloğu içindeki `Environment` given'ı olan
++       *çağrının* ortamına tercih eder (seçim
++       `environments.daemonClientEnvironment`'tır); bu ortam açıkça, adıyla içe aktarılan
++       `environments.daemonEnvironment` given'ı olarak seçilir.
+
+% 2 1 0 19727fb8699efa7b1fc23571f7e2cb34
+
+% 3 1 0 0f4f92e56247173c0a850f42b90d925b
+
+% 4 1 0 07bd8b5a689eb4cb1440317281e60b3c
+
+% 5 1 0 02349b4058dff59d1b65d4f144ed1701
+
+% 0 1 0 1e3d671d52d999f118e925f5619ad808
+
+% 0 1 0 012e2f36a656344304416be99d61addc
+
+% 1 1 0 0daae3e855d308df0c05c8e95684901c
+
+% 1 1 0 1394a766fe239927126cff2b7bd286d7
+
+% 0 1 0 176091ba11bc41320dc4bf4a486273ec
+
+@ 0 6 0 18c60c2fe2acd84a1c685e39a9c09899
++   entry .capture   henüz okunmadıysa başlatıcının gönderdiği ortamı okur
++       `cli` onu daemon başlarken, soket bağlanmadan önce çağırır: başlatıcı ortamı yalnızca
++       soketin ortaya çıkmasını beklerken gönderir ve daemon'ın standart
++       girdisi sonuna kadar okunur.
++   entry .variable   tek bir değişkenin değeri ya da `Unset`
++   entry .entries   her değişken, bir `Map` olarak
+
+@ 0 1 0 0f67165628a3a51c1bf3a2354ac79e4f
++ entry .LazyEnvironment   ilk kullanımda ayrıştırılan, `NAME=value` girdilerinden oluşan bir liste üzerindeki bir `Environment`
+
+% 1 1 0 0a3c65d931ad43e9188ed68f4fa6a7dc
+
+@ 0 5 0 02788ef1a9c4e6cf04f32e3e4bee43e5
++       Bir `cli` bloğu içindeki bir çağrının `Environment` değeri: başlatıcının `init` belgesinde
++       ilettiği girdiler, ortama ilk başvurulduğunda ilk `=` karakterinden bölünür
++       (`=` içermeyen bir girdi atılır). `environments.daemonClientEnvironment`
++       given'ının çözümlendiği değer ve blok içinde `Environment[Text](name)`'in
++       okuduğu şey budur.
+
+% 2 1 0 0eb016d3d79c38670ba88c546f421475
+
+% 3 1 0 0afca2400dc8ae081def8fd0d0cd981f
+
+% 0 1 0 0cd771d84b3e4491050fa49ddb6ab2fb
+
+% 0 1 0 10af1c9d629871e6043d45dc26a6a331
+
+% 1 1 0 11c9673525b5e22a1dfcbfa871abb4b7
+
+@ 0 2 0 090308664b46a5360d12eb4883fb8cb7
++   entry #variable   tek bir değişkenin değeri ya da `Unset`
++   entry #entries   her değişken, bir `Map` olarak
+
+@ 0 1 0 09e53f357b45af3b0c2b7a2711e303f8
++ entry .DaemonLogEvent   daemon'ın hizmet verirken, boşaltılırken ve emekliye ayrılırken syslog'a kaydettikleri
+
+% 1 1 0 1fa1ef6ce912677906a38406eace3740
+
+@ 0 5 0 1f6b81ebc3b0c2f91bfc9c3a760fc660
++       Daemon'ın `ethereal` syslog kimliği altında kaydettiği her olay; her biri ait olduğu
++       `Log` kategorisiyle etiketlenir (`Log.Process`, `Log.Network`, `Log.Protocol`,
++       `Log.Filesystem`, `Log.Scheduler` ya da `Log.Runtime`). Companion nesnesi, her olayı bir ileti olarak
++       gösteren `Communicable` değerini ve bir günlükçünün onları almasını sağlayan `Message transcribes
++       DaemonLogEvent` değerini sağlar; ikisi de örtük kapsamdadır.
+
+@ 0 9 0 175bd018307ce7ae1fe34db619eebeb9
++       Tekil case'ler: `Shutdown` (kapanma); `Termination` (istemci bağlantısının sonlandırılması:
++       başlatıcı yeniden yazılmış ya da bayat bir karar verilmiştir; daemon çıkmadan önce bir uyarı olarak
++       kaydedilir); `IdleTimeout` (altı saat boşta kaldıktan sonra kapanma);
++       `NewCli` (yeni bir CLI örneklenmesi, `fine` düzeyinde); `UnrecognizedMessage` (başlatıcı iletisi
++       olmayan bir belge ya da bir oturumun içinde olması gerekirken oturum dışında gelen bir
++       belge); `ProtocolMismatch` (başka bir başlatıcı protokolü şemasına ait bir belge: farklı bir
++       sözleşmeye göre derlenmiş bir başlatıcı); ve `Draining` (başka çağrı kabul edilmemesi;
++       sürmekte olanlar bitince çıkılması). `Installer.install`, `WriteExecutable` olayını kaydeder;
++       geri kalanları `cli` kaydeder.
+
+% 1 1 0 089232da6cd7b92e128d9e74d070941f
+
+@ 0 5 0 1844b6fa4c3f5461044686b1ffc52768
++   entry .transcribable   bir `Logger`'ın daemon olaylarını `Message` olarak almasını sağlar
++   entry .communicable   her olayı bir ileti olarak gösterir
++   entry .WriteExecutable   yükleyici çalıştırılabilir dosyayı yazıyor: _writing the executable to `location`_
++     entry #location   yazılan yol
++   entry .Failure   bir çağrı istisna fırlattı: _the invocation failed: `error`_
+
+% 1 1 0 0796f4e6bc7240e31800675085553fe7
+
+@ 0 10 0 1e5d2ef430ab36da17dbff1ddc78ff81
++         Throwable, onu çağrının stderr akışında bildiren ve çıkış durumunu seçen `Backstop`'a
++         verilmeden önce bir başarısızlık olarak kaydedilir.
++     entry #error   metin olarak gösterilen throwable
++   entry .ReceivedSignal   başlatıcı bir sinyal iletti: _received signal `signal`_
++     entry #signal   alınan `UnixSignal` ya da `WindowsSignal`
++   entry .CloseConnection   bir çağrı sona erdi: _closing the connection from `pid`_
++     entry #pid   istemcinin pid'i
++   entry .Init   bir çağrı başladı: _initialising `pid`_
++     entry #pid   istemcinin pid'i
++   entry .PeerRefused   başka bir kullanıcıdan gelen bir bağlantı reddedildi: _refusing a connection from another user: `user`_
+
+% 1 1 0 13912359eeec09620faf45cc92b74b84
+
+@ 0 7 0 15b8ed65afcb49a312d1367a833e9b0d
++         Soket yalnızca sahibini kabul eder: çekirdeğin bildirdiği kullanıcısı daemon'ınki olmayan bir eş
++         ya da başka bir kullanıcı kimliği iddia eden bir `Init`, okunmadan reddedilir.
++     entry #user   eşin kullanıcısı
++   entry .Refused   daemon boşaltılırken bir çağrı geldi: _refusing invocation `pid`: the daemon is shutting down_
++     entry #pid   istemcinin pid'i
++   entry .Closed   istemcideki bir akış okuyucusu gitti: _the invocation's `stream` has no reader_
++     entry #stream   `stdout`, `stderr` ya da bir tanımlayıcının numarası
+
+@ 0 1 0 1f62adacdea5fdbb10b94099feb45979
++ entry .Egress   bir çağrının stdout ya da stderr akışı: başlatıcı okuyucusunun gittiğini bildirdiğinde başarısız olan bir akış
+
+% 1 1 0 1bedfb9ec862975b1fb335b6520f6431
+
+@ 0 6 0 0b0c7d0cb2db47d9101a89cc051abb4b
++       Bir çağrının `Out` ve `Err` değerlerinin ardındaki `java.io.OutputStream`: başlatıcı onun için
++       `closed` gönderene dek oturumun akışına devreder — `mytool | head -1`'de,
++       `head` çıktıktan sonra — bundan sonra her yazma `.Error` bildirir; böylece yazamayana dek
++       yazan bir program, bir boruya yazıyormuş gibi sona erer. `cli` hatayı
++       yakalar ve çağrıyı, `SIGPIPE`'ın bir süreci sonlandıracağı gibi 141 durumuyla (128
++       artı 13) sonlandırır; aynı akışa yazacak olan `Backstop`'a başvurmaz.
+
+% 1 1 0 1d448f571a733b9a0ba05e4782ec04d7
+
+@ 0 1 0 1a430acc810f50871fa70e1934531df7
++   entry .Error   okuyucusu gitmiş bir çağrının stdout ya da stderr akışına yapılan yazmanın bildirdiği hata
+
+% 1 1 0 01a4b54c3c149f131e1739c1fe942100
+
+@ 0 7 0 16d3155091f585260d346754a28a52a5
++         _the invocation's `stream` has no reader_: daemon'ın, bir boruya yazan bir sürecin alacağı
++         `EPIPE`'a karşılığı. Kasıtlı olarak bir `IOException` değildir; o, `java.io.PrintStream`
++         tarafından yutulurdu: çağrıya ulaşmalıdır; `cli` de çağrıyı 141 çıkış durumuyla
++         sonlandırır. Çıktısını yitirmeye rağmen ayakta kalmak isteyen bir çağrı onu
++         `case error: Egress.Error` olarak yakalar.
++     entry #stream   `stdout` ya da `stderr`
++   entry #write   alttaki akışa yazar ya da okuyucu gittiğinde `Egress.Error` bildirir
+
+@ 0 1 0 07b1e5db1caddcd30e01b3d64499adcf
++ entry .Installer   çalışan çalıştırılabilir dosyayı daemon'ın içinden `PATH` üzerine kopyalar
+
+% 1 1 0 1d68399e04d2235e142b32d134098690
+
+@ 0 6 0 13e51abe33cd6da01217d94499cd63a6
++       `xek build` ile derlenmiş bir uygulama tek bir dosyadır — yerel başlatıcı taslağı, bir
++       yapılandırma kaydı ve JAR — ve `Installer.install` onun bir kopyasını kabuğun bulacağı
++       yere koyar: `PATH` üzerindeki ilk yazılabilir dizin; XDG `bin` dizini, `/usr/local/bin` ve
++       `/usr/bin` tercih edilir; ya da çağıranın seçtiği bir `target`.
++       Yerleşik `'{admin}' install` alt komutunun çalıştırdığı budur ve bir
++       uygulama onu kendine ait bir ad altında sunabilir.
+
+% 2 1 0 0e44827552716d79110504f2906715d0
+
+% 3 1 0 17b6219ae6a7e2ec00447da0a7768638
+
+% 4 1 0 1cfbc0b575ccb2811636b2ca1abd7ee3
+
+% 5 1 0 1b4f578d8432ce7817d974c72de98593
+
+% 6 1 0 108606e2ee731e001a6d4bd91c677c28
+
+% 0 1 0 0b1a7e211e92884b152d013f713fb2b2
+
+% 2 1 0 1ff9c31895a143dc01e69d28a1f55dd7
+
+% 3 1 0 105dfb4013424fe70cd7c43b02a35f57
+
+% 4 1 0 18626929ebb33fcd10bd0bad41a99e44
+
+% 5 1 0 0bece7c829df61e80caf7497fa374ea1
+
+% 7 1 0 1a41178c8717f6cb1342a81431ecd57e
+
+% 8 1 0 186495b85eaa7022084ccb2bc2c2409b
+
+% 0 1 0 0fdc8129bb44091518883861c5fd576f
+
+% 0 1 0 15ab98637993c0dc03ff720448c6c0c0
+
+% 0 1 0 0deb762eb28b035101e67765529e6b7f
+
+% 0 1 0 00fa9843221a5d021f6dd3d77ed8ead9
+
+% 0 1 0 1b697ea6f3a606bb1634db7cdf91f26a
+
+% 0 1 0 10475d1d38be3b820246e1a78a983146
+
+% 0 1 0 0f35258e106b05761ce8ff1ae77a1d74
+
+% 0 1 0 187dbbfc1f6b1a1211adf117c6aee03c
+
+% 0 1 0 14090552b70065da168291e95a15a78f
+
+% 0 1 0 15663324a500adc3018351365ee97a19
+
+% 0 1 0 0ec7fb98364197ce0613d9bdaf88b485
+
+% 0 1 0 07310c69e5abba8103b3401453d54b16
+
+% 1 1 0 03f7f08584cec25e172027ab6d8af63e
+
+@ 0 8 0 098e4a724e141bca0ec7bce5520fe0bb
++       Kopya, başlatıcının gömülü yükünü (başlatıcının boyutlarını `ethereal.payloadSize` ve
++       `ethereal.jarSize` olarak ilettiği, diğer platformlara ait çalıştırıcı taslaklarını) dışarıda bırakır ve
++       JAR'ın ZIP64 konumlayıcısını yeni ofsetine göre yeniden temellendirir; böylece kurulan dosya, üzerinde çalıştığı
++       platform için düz bir başlatıcı olur. Gizli bir kardeş dosyaya yazılır ve hedefin
++       üzerine yeniden adlandırılır; bu da hedefe yeni bir inode verir: macOS'ta kod imzalama
++       önbelleği vnode başınadır ve daha önce çalıştırılmış bir ikilinin içeriğinin yerinde üzerine yazılması
++       onu zehirler; böylece sonraki her exec `SIGKILL` ile öldürülür — kurulu bir başlatıcının üzerine elle yapılan
++       bir `cp new old` da aynı tuzağa düşer; `mv` kullanılmalı ya da önce dosya silinmelidir.
+
+% 1 1 0 189fe3347ac481a9024bada5a372a092
+
+@ 0 1 0 0f1b79d549c805f50153984cac3374bf
++   entry .Result   `Installer.install`'ın yaptığı şey
+
+% 1 1 0 0507da6d2786c9fa0e0db0112e74102a
+
+% 0 1 0 03795321c6d9e6691ad86278e297ea72
+
+% 0 1 0 1cb11e77c7ca1ae501a0c588dc9481ac
+
+@ 0 18 0 0c798e66aee8a0071826fc270cfc0051
++         `path`._, `command -v` adı zaten çalışan çalıştırılabilir dosyaya çözümlediğinde ve
++         `force` verilmediğinde; ve `PathNotWritable` — _No directory on the PATH environment
++         variable was writable_, geçici dosya oluşturulamadığında.
++         Companion nesnesinin `Communicable` değeri her birini bir ileti olarak gösterir.
++     entry .communicable   bir sonucu bir ileti olarak gösterir
++     entry .AlreadyOnPath   komut zaten çalışan çalıştırılabilir dosyaya çözümleniyor
++       entry #script   komutun adı
++       entry #path   kurulu olduğu yol
++     entry .Installed   çalıştırılabilir dosya `PATH` üzerindeki bir dizine kopyalandı
++       entry #script   komutun adı
++       entry #path   kurulduğu yol
++   entry .candidateTargets   `PATH` üzerindeki yazılabilir dizinler, en iyisi önce
++       `PATH` değişkeninin var olan, yazılabilir her dizini (kapsamdaki `Environment`'tan okunur —
++       bir `cli` bloğu içinde çağrınınki), önce XDG `bin`
++       dizini, ardından `/usr/local/bin`, `/usr/bin`, `/usr/local/sbin`, `/opt/bin` ve
++       `/bin`, onlardan sonra da diğerleri `PATH` sırasıyla dizilir. Bir `Resident`, bir `System`, bir
++       `Tactic[Install.Error]` (okunamayan bir `PATH` ya da içindeki geçersiz bir yol için `Environment` nedeniyle,
++       bir dosya sistemi hatası için `Io` nedeniyle bildirilir) ve bir `DaemonLogEvent is
+
+% 0 1 0 00f9ad8546111c7d06faba929a71faa6
+
+@ 0 10 0 17d6c40768f322bc09458f4aa9214e55
++   entry .install   çalışan çalıştırılabilir dosyayı `PATH` üzerine ya da seçilen bir dizine kurar
++       `install(force, target)`: `target` kurulacak dizindir; varsayılan olarak
++       `.candidateTargets`'ın ilkidir; `force`, komut zaten çalışan çalıştırılabilir dosyaya çözümlense bile
++       kurar. Bir `Resident` (`executable` ve `script` için),
++       `PATH`'in okunacağı `Environment`, bir `Effectful` (dosya sistemi üzerinde bir yan
++       etkidir), `Diagnostics`, bir `Tactic[Install.Error]` ve bir `DaemonLogEvent is
++       Loggable` gerektirir ve yazarken `DaemonLogEvent.WriteExecutable` kaydeder. `Install.Error`,
++       ad, yol, `PATH` ya da başlatıcının boyut özellikleri okunamadığında `Environment` nedeniyle;
++       kopyalama, ZIP yeniden temellendirmesi ya da yeniden adlandırma başarısız olduğunda `Io` nedeniyle
++       bildirilir.
+
+@ 0 1 0 01a1fb6f8fbc103f1e5e46b7d38f5cbb
++ entry .Upgrade   başlatıcının doğrulayıp uygulayacağı imzalı bir yedek çalıştırılabilir dosya hazırlar
+
+% 1 1 0 1366a03dc161e3bf157a80002b41506d
+
+@ 0 12 0 0034488e204c5cba1deafac674ced45f
++       Daemon tarafından kendini yükseltme. Bir uygulama, eksiksiz imzalı bir çalıştırılabilir dosyanın
++       baytlarını — `xek build --build-id … --public-key …
++       --app-id …` ile derlenip `xek sign` ile imzalanmış bir sürüm — veri dizininde `.pending` olarak
++       hazırlar (`$XDG_DATA_HOME/<name>/` ya da `~/.local/share/<name>/`; Windows'ta
++       `%LOCALAPPDATA%\<name>\`); geri kalanını başlatıcı, komutun **bir sonraki**
++       çağrısının başında yapar: adayı *çalışan* çalıştırılabilir dosyanın kaydındaki anahtarlara ve uygulama
++       tanımlayıcısına göre doğrular, derleme kimliğinin daha yeni olmasını şart koşar, onu yerine
++       koyar, değiştirilen çalıştırılabilir dosyayı yanında tutar, yeniden exec eder ve yaptığını
++       `.upgrade-result` dosyasına kaydeder. Ardından bayatlık denetimi çalışan daemon'ı kendiliğinden yerinden eder; böylece
++       burada hiçbir şey çıkmaz ya da yeniden başlatılmaz ve daemon'ın hizmet verdiği istemciler
++       etkilenmeden devam eder. Scala tarafı hiçbir şeyi doğrulamaz: doğrulama başlatıcıda,
++       JVM başlamadan önce yapılır; böylece güven sınırında hiçbir uygulama kodu bulunmaz.
+
+% 2 1 0 1edd9eb2a10a13281dbbbdad37495a0f
+
+% 3 1 0 03f247c12dd739390a43eb96c5947f83
+
+% 4 1 0 0db5ffe5f73ac0640454faa6e251bd45
+
+% 5 1 0 074b5cf42fb05f3d1f9a96737ce5e3c6
+
+% 6 1 0 1d4dbee9ca0a1da91749212af1e380b8
+
+% 7 1 0 10b2707fddf6366c1fbc7623ae5e9d8d
+
+% 0 1 0 0116a331765d22681fde66f1f935428d
+
+% 0 1 0 1884f26bf28188a80dd0c391c47df8c6
+
+% 0 1 0 0d95e158a2e74a4308f5a7dadf486a7f
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 1c32320d2604466d0639d7a7b6f55d2f
+
+% 0 1 0 1501b6df3804c4840ff4d33b251f778e
+
+% 0 1 0 01fc928ffa17d5480ce3ed1836b2fe6a
+
+% 0 1 0 09c891a3bbe5157a025fff54c6539899
+
+% 0 1 0 10e5e04cfa4e120f0aac1b871a151223
+
+% 0 1 0 07c40df96ae514d2190cffa088d8f11b
+
+% 1 1 0 017add060fb14f900b35914c1f4b79ab
+
+@ 0 7 0 072fa0d37c3673c804299fc04446d1b9
++       Her metot, veri dizinini ve `ethereal.name` özelliğini bulmak için bir `Environment` ve bir `System`
++       (bir `cli` bloğu içinde çağrının ortamı, `environments.daemonClientEnvironment`) gerektirir.
++       `.outcome` başlatıcının son adayla ne yaptığını okur,
++       `.acknowledge` ise her sonucun bir kez bildirilmesi için onu temizler;
++       `.enabled` çalışan çalıştırılabilir dosyanın başlatıcısının imzalı bir adayı kabul edip etmeyeceğini
++       söyler; `Resident#buildId` ise sunulan bir sürümle karşılaştırmak için çalışan derlemenin
++       tanımlayıcısıdır.
+
+% 1 1 0 04c2afc3706a350b0fdf10c5943cfa5f
+
+% 1 1 0 01421a22e629075f14354ce27cc9158c
+
+@ 0 16 0 15d13f747b16ca920dfc9c6e19ef4223
++   entry .stage   başlatıcının bir dahaki sefere uygulaması için bir aday çalıştırılabilir dosyayı `.pending` olarak yazar
++       `Readable to Data` olan herhangi bir kaynağı alır — bir dosya, bir HTTP yanıtı, bir akış —
++       onu tümüyle okur, `.pending`'in yanındaki geçici bir dosyaya yazar ve yerine yeniden
++       adlandırır; böylece eşzamanlı başlayan bir başlatıcı hiçbir zaman yarım bir aday okumaz. Olağan biçimde
++       döner: yükseltme, komutun bir sonraki çalıştırılışında etkili olur; uygulama bunu
++       kullanıcıya söylemelidir. Daemon'a adı bir başlatıcı tarafından verilmediğinde
++       `CannotResolveName`, veri dizini ya da dosya yazılamadığında
++       `CannotWritePending`, kaynak okunamadığında `CannotReadSource`
++       nedeniyle `Upgrade.Error` bildirir.
++   entry .pending   başlatıcıyı bekleyen hazırlanmış bir aday olup olmadığı
++       Veri dizininde `.pending` dosyasının var olup olmadığı; dizin çözümlenemediğinde
++       false.
++   entry .outcome   başlatıcının hazırlanmış bir adayla en son ne yaptığı, onaylanana dek
++       Veri dizininden `.upgrade-result` dosyasını okur: sonuç sözcüğü, adayın ve
++       önceki çalıştırılabilir dosyanın derleme kimlikleri ve olayın zamanı. Kayıt yoksa,
++       okunamıyorsa ya da bu sürümün bilmediği bir sonucu adlandırıyorsa `Unset`.
+
+% 2 1 0 0869379b5f06112b1d572a098d4cb7fd
+
+% 3 1 0 0eeccbcc70fb07a115f9a5a777b00772
+
+% 4 1 0 0039843ae483513f1364f9c8e70e6768
+
+% 5 1 0 0e8dd59a80b76e3403d7277feed43887
+
+% 6 1 0 007d7ba6a028bfe113919c24533a7c31
+
+% 7 1 0 161349d4e4179a53082376a93f43c13c
+
+% 0 1 0 0df44814831ba12603ea0f5db931fbd6
+
+% 0 1 0 091e4a60da0e612718de5f2fded4e2be
+
+% 0 1 0 073218ebef3804371da5d8973e63e9ee
+
+% 0 1 0 0029f2db5afd66f00b108564ad94586c
+
+% 1 1 0 1c261bba6a47a6f9064ba62cff7d0d90
+
+@ 0 8 0 12602106ddc831d30f3073ad7616979c
++   entry .acknowledge   son sonucu unutur; böylece bir uygulama her sonucu bir kez bildirir
++       `.upgrade-result` dosyasını siler; bunun başarısız olması yok sayılır.
++   entry .enabled   çalışan çalıştırılabilir dosyanın başlatıcısının imzalı bir yükseltmeyi kabul edip etmeyeceği
++       Başlatıcının ayarladığı `ethereal.upgradable` özelliği: bir sürüm anahtarı ve uygulama tanımlayıcısı
++       olmadan derlenmiş bir çalıştırılabilir dosya — başlatıcısı her adayı reddeden bir geliştirme derlemesi — için
++       false; özellik yoksa da (daha eski bir başlatıcı ya da başlatıcının olmaması)
++       false. Bir `System` gerektirir.
++   entry .Outcome   başlatıcının hazırlanmış bir adayla yaptığı: sonuç, derleme kimlikleri ve zamanı
+
+% 1 1 0 0bdce2fa8884300119844dca284eee9b
+
+@ 0 4 0 12bd85d4b15d39361d924821f7995ba4
++         Başlatıcının yazdığı kayıttan `Upgrade.outcome` ile geri okunur. `candidate`,
++         hazırlanmış çalıştırılabilir dosyanın derleme kimliği (kaydı yoksa sıfır), `previous` ise onu
++         denetleyen çalıştırılabilir dosyanınkidir; böylece bir rapor hangi derlemenin hangisinin yerini aldığını söyleyebilir.
++     entry .Result   başlatıcının bir aday hakkındaki kararı
+
+% 1 1 0 14248996274bd89d1f273be1b9ac9f92
+
+% 0 1 0 153978e317e497e918913b2752abbc49
+
+@ 0 1 0 039a54bd6ea67884145f6f66a2cff405
++           not accept upgrades_ (yerleşik anahtar ya da uygulama kimliği yok); `NoRecord` — _the
+
+% 0 1 0 0bb1339c0e8726ec037c067e828f1ee0
+
+@ 0 8 0 0c33029defc076ee1e48708198d5314b
++           for another application_, aynı anahtarla imzalanmış olsa bile; `BadSignature` — _the
++           candidate's signature does not verify_; imzasız ya da kurcalanmış bir dosya bunu verir;
++           `NotNewer` — _the candidate is not newer than the running executable_; sürüm
++           `--allow-downgrade` ile imzalanmadıkça; `SwapFailed` — _the candidate could
++           not be swapped into place_. Kurtarma anahtarıyla imzalanmış bir sürüm, sürüm anahtarıyla
++           imzalanmış bir sürüm gibi uygulanır.
++       entry .communicable   her sonucu bir ileti olarak gösterir
++       entry .parse   başlatıcının sözcüğünün adlandırdığı sonuç ya da bu sürümün bilmediği bir sözcük için `Unset`
+
+% 0 1 0 19f4f121ea702b3a070f29e26898e519
+
+@ 0 8 0 0960eb52be4b5d50087f4732d5ca5d53
++           `not-newer` ve `swap-failed`.
++     entry #result   başlatıcının kararı
++     entry #candidate   hazırlanmış çalıştırılabilir dosyanın derleme kimliği ya da kaydı yoksa sıfır
++     entry #previous   adayı denetleyen çalıştırılabilir dosyanın derleme kimliği
++     entry #time   olayın zamanı, epoch milisaniyesi olarak
++     entry #when   olayın zamanı, epoch milisaniyelerinden oluşturulan herhangi bir an türü olarak
++         `outcome.when[Instant]`; herhangi bir `Instantiable across Instants from Long` için.
++   entry .Error   bir aday hazırlanamadığında bildirilir
+
+% 1 1 0 114447d4942a7522146a13d672c59ae8
+
+@ 0 2 0 11ad9ec760c767a01dc83d15278b5e69
++         `↯/s.140.1` hatası: _could not stage the upgrade because `reason`_; `Upgrade.stage` tarafından bildirilir.
++         Neden bir `Clarification` olduğundan tam kod `↯/s.140.1.1` ile `↯/s.140.1.3` arasındadır:
+
+% 0 1 0 13f555a791e032841cff8d49a0339b27
+
+% 0 1 0 1da4ddc958539edc184bb386890ae2ca
+
+@ 0 3 0 1d667134c1bf2c1e05b185c286e345db
++         running application's name is not available_; başlatıcı olmadan çalıştırılan bir JVM için
++         durum budur.
++     entry .Reason   adayın neden hazırlanamadığı
+
+% 1 1 0 1690d163d4862fce1792f6660bc47fe7
+
+@ 0 5 0 0d9309b46db27f24135d9fd222220549
++           `CannotReadSource`, `CannotWritePending` ya da `CannotResolveName`; 1'den 3'e numaralanır;
++           companion nesnesinin `Communicable` değeri her birini gösterir.
++       entry .communicable   her nedeni bir ileti olarak gösterir
++       entry #number   nedenin `↯/s.140.1` hatası içindeki numarası
++     entry #reason   adayın neden hazırlanamadığı
+
+@ 0 1 0 1dc02c91de0e7a361cba8fca521c012a
++ entry .Terminus   istemcinin standart akışlarından birinin neye bağlı olduğu: bir terminal ya da bir boru
+
+% 1 1 0 1d8af006801c661c139a50b8770f61eb
+
+@ 0 7 0 0e6ca6ca72d48f94026ca3b307f51b42
++       `Terminal` ya da `Pipe`. Daemon bunu kendi başına anlayamaz — akışları istemcinin terminali değil,
++       başlatıcının soketidir — bu yüzden `Resident#cliInput`,
++       `Resident#cliOutput` ve `Resident#cliError` değerlerinin her biri başlatıcının
++       `init` belgesinde bildirdiği şeydir ve üçü gerçekten farklı olabilir: bir terminalden çalıştırılan `mytool > file`
++       komutunun stdin'i terminalde, stdout'u bir dosyadadır. Bir dosya, bir soket ya da null aygıtı
++       `Pipe` sayılır. Küçük harfli `terminal` ve `pipe` metnine kodlanır ve bu metinden
++       çözülür.
+
+% 2 1 0 0d57ac00aba9908d1c875f33faf5ca05
+
+% 3 1 0 0dc92000c69b468a0272a6be1ff78262
+
+% 4 1 0 14ab552f1bddd2d00f463ccf1402f261
+
+% 5 1 0 139c45d6cbe844161597b58b1b813801
+
+% 7 1 0 04654627ee76ff011f8f2201e572c86f
+
+% 8 1 0 09b64098cdd9cd6d03f2196b3695d401
+
+% 9 1 0 09d1fdc7e8ce3edf10811e39529eb003
+
+% 10 1 0 10defd038c9286f717d94bcc4d25da47
+
+% 12 1 0 0a75bf29d839c8490a42c7900582bdeb
+
+% 13 1 0 03b71b6a259d192312b3cfeeb43d0bb1
+
+% 14 1 0 05ae8da65bd611fa0c1d9b477f98ee46
+
+% 0 1 0 1dc100b8dea0d1b5055bc4f1d3b04b65
+
+% 0 1 0 059792989eed65001336b077420e3136
+
+% 0 1 0 082d58cb682c34d1127d2f2059e657a0
+
+% 2 1 0 0978c4cfc33050bf1795fe6d63692bb8
+
+% 3 1 0 1d39378daa00fede18a21f7d4ab2ca5c
+
+% 1 1 0 0589d39ede868c391917be9fd22bd7dc
+
+@ 0 2 0 1019260ea467f316052696fcc71d8f18
++   entry .decoder   `terminal` ya da `pipe` metnini (büyük/küçük harf fark etmeksizin) bir `Terminus` olarak okur
++   entry .encodable   bir `Terminus` değerini `terminal` ya da `pipe` olarak yazar
+
+@ 0 1 0 054397a2c6f411d91a0e5b542f8d215e
++ entry .Tty   istemcinin terminalinden istenen kip: ham, yankılı kanonik ya da yankısız kanonik
+
+% 1 1 0 19ebc14406eeeaa818bd165c60017992
+
+@ 0 7 0 1b4614e676d4f91014377652ad86d0a9
++       Başlatıcı, tek tek tuş basımlarının etkileşimli bir oturuma iletilebilmesi için bağlanmadan önce
++       terminal stdin'ini ham kipe alır. Sıradan satır girdisi isteyen bir komut,
++       oturum üzerinden `Canonical` ister — bu durumda yankıyı ve satır düzenlemeyi terminal sürücüsü
++       kendisi sağlar — ya da hiçbir şeyin yankılanmadığı kanonik kip olan `Concealed`'ı ister;
++       parola böyle okunur; `Raw` onu eski hâline getirir. `Resident#cooked` ve
++       `Resident#concealed` bu istekleri yapar ve ardından `Raw`'ı geri yükler; `#canonical` ve
++       `#echo`, her birinin dönüştüğü `Launcher.Message.Mode` belgesinin iki bayrağıdır.
+
+% 1 1 0 1c4535dc6f7145991438f2d0a4dc13e0
+
+@ 0 2 0 1f0976c8097bf409056f22a9636d61b3
++   entry #canonical   kipin işlenmiş kip olup olmadığı: `Canonical` ve `Concealed` için true
++   entry #echo   terminalin yazılanı yankılayıp yankılamadığı: yalnızca `Canonical` için true
+
+@ 0 8 0 1da828f6fc5584f10ec95eb386f2fafd
++ entry .Transcoder   bir Windows konsolunun girdisini kod sayfasından UTF-8'e, her seferinde bir karakter olarak yeniden kodlar
++     Başka bir akış üzerindeki bir `java.io.InputStream`; konsolun girdi kod sayfasındaki baytları
++     (`init` belgesi bunu, 65001 yani UTF-8 olmadığında, `inputCodepage` olarak bildirir) çözer ve
++     UTF-8 kodlamalarını iletir; böylece daemon'ın geri kalanı çağrının
++     girdisini UTF-8 olarak okur. Her seferinde bir karakter okur — bir vekil çifti tek karakter olarak —; böylece
++     bağlantıdan istemcinin girdisinden çağrının istediğinden fazlası alınmaz.
++     Kod sayfası gerektirdiğinde `cli`, oturumun stdin'ini bununla sarmalar; `available()`
++     son karakterin bekleyen baytlarıdır ve `close()` alttaki okuyucuyu kapatır.

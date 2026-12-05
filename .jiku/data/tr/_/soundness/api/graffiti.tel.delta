@@ -1,0 +1,755 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 12ff138622b10d2514ae4f86fde1adfa
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 11ed0bedf0416f3d1215aa522bbf8c43
++ info   arketip trait'lerinden oluşturulan web sayfaları: her biri bir özellik, onun CSS'ini ve üst verisini ekler
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 9 0 04d3679139f0b53d05346397d185b9fe
++     _Graffiti_ bir web sayfasını yeniden kullanılabilir parçalardan bir araya getirir. Bir sayfa,
++     istediği özellikleri — bir `Masthead`, bir `Hero` afişi, `Breadcrumbs`, içeriğin yanında bir
++     `VersoPanel`, altta bir `Colophon`, başlıkta `Keywords` ve bir `Favicon` — karıştıran ve tek
++     yükümlülüğü olan `content`'i, yani ana içeriği sağlayan, `Archetype`'ı genişleten bir sınıftır.
++     Her özellik trait'i kendi biçimlendirmesini, kendi CSS kurallarını ve kendi `<head>` üst verisini,
++     kendisinden önce listelenen trait'lerin ürettiğini sararak katar; böylece onları karıştırmak, listelendikleri
++     sırayla iç içe yerleştirir ve bağımsız özellikler asla çakışmaz. Sonuç, honeycomb'un öğe
++     sözcük dağarcığıyla türlendirilmiş, `html` ile metne dönüştürülen, akış olarak gönderilen ve doğrudan bir HTTP
++     yanıtı olarak sunulan eksiksiz bir HTML belgesidir.
+
+% 2 1 0 0df657fae2d549bb0cfeb317ae680233
+
+% 3 1 0 1cd90e939b89677f1a1246e82f12f4ec
+
+% 4 1 0 00d76cad0b37630306ab11c3bcf93598
+
+% 0 1 0 0b014b2c52185b23001af5573e592715
+
+% 0 1 0 04641424f02bec2c14c8f48e697aef93
+
+% 0 1 0 16e7671f7cc082811ae10a03345a3687
+
+% 0 1 0 0bbbcda68bcd72ec0751cb9439f5c996
+
+% 0 1 0 172e66ef90439765046f3335e52cae2d
+
+% 0 1 0 17b97877b6bcb42200595438376fc140
+
+% 0 1 0 012b9647dc0318d81113e3cd89415498
+
+% 1 1 0 03d6449a71329df00ea682e907d02aca
+
+@ 0 8 0 010c92dcc217e2aa199f15bbbea14872
++     Sayfa bir sınıf olduğu için derleyici yapısını görür: `content` içermeyen bir sayfa
++     derlenmez, bir yuvaya oraya ait olmayan bir öğe vermek bir tür hatasıdır ve her biri aynı
++     adda bir yuva tanımlayan iki özellik, birleştirildikleri yerde bildirilir. Her özellik, bir sayfanın
++     doğrudan geçersiz kıldığı kancalar sunar — bir yuva (`masthead`,
++     `verso`, `hero`), bir ayar (`versoWidth`, `menuGap`) ve bir kural kümesi (`mastheadStyles`,
++     `menuStyles`) — böylece bir sayfa bir özelliği biçimlendirmesine dokunmadan ya da
++     `super` çağırmadan ayarlar. Her yerleşim yalnızca mantıksal CSS özelliklerini kullanır, bu yüzden `direction`'ı
++     `HDir.Rtl` yapmak, stil sayfası değişmeden sayfayı aynalar.
+
+@ 0 7 0 038eb03f38ee851619d54528cdd47a49
++     Tek bir kaynak kümesi vardır: honeycomb (HTML), cataclysm (CSS) ve parasite üzerine kurulan
++     ve honeycomb'un derlendiği her platform için derlenen `graffiti.core`; içindeki hiçbir şey
++     yalnızca Scala.js'te bulunmaz. `urlText` given'ı dahil her şey `soundness` şemsiye modülüne
++     dışa aktarılır. Bir sayfa, kapsamda honeycomb'un öğe oluşturucularını
++     (`import htmlDoms.whatwg.*`) ve stil sayfasını metne dönüştürmek için `formatting.indentedCssFormatting`
++     gibi bir CSS biçimlendirme seçimini gerektirir; kütüphane içindeki `cataclysm.formatting.indentedCssFormatting`
++     içe aktarması, satır içi `<style>` öğesini metne dönüştürür.
+
+% 0 1 0 0447419e3d1e867e0a6f4d977eee7cf4
+
+% 0 1 0 14635efb6e6ac74d0d6838d267ff49d0
+
+% 0 1 0 1ae9f53f6b35845b14a57023ba6bd887
+
+% 0 1 0 07ce35ed5adcf912137e4969eb82aa49
+
+@ 0 1 0 095006b48c905a301a6d5ffebea5774b
++ entry .Archetype   her sayfanın temeli: içeriği, başlığı, yönü, stil sayfası ve özelliklerin onlar aracılığıyla birleştiği dikiş yerleri
+
+% 1 1 0 101e8637e757a46f1c7b560355f98d3b
+
+@ 0 7 0 00abe424a50efd0314f1a83532f7151b
++       Somut bir sayfa `Archetype`'ı ve istediği özellik trait'lerini genişletir ve
++       `#content`'i tanımlar. Trait'ler üç korumalı dikiş yeri aracılığıyla birleşir: bir yerleşim trait'inin
++       `super.frame`'in bir süslemesi olarak geçersiz kıldığı sarma hattı `#frame`;
++       `super.styles + ownRules` olarak geçersiz kılınan stil sayfası biriktiricisi `#styles`; ve
++       yeni bir öğe ile `super.head`'den oluşan bir parça olarak geçersiz kılınan `<head>` biriktiricisi
++       `#head`. Bir sayfa yazarı bunlara nadiren dokunur: bunun yerine her özellik kendi kancalarını
++       sunar.
+
+@ 0 7 0 0d7567081b08a0ca1823dec635a7aca9
++       Sayfanın tamamı `#document`'tır, doctype içeren bir `Document[Html]`; ya da `html`'dir (honeycomb'un
++       `.renderable` aracılığıyla genişletmesi): `#pageTitle`'ı, stil sayfasını —
++       bir `<style>` içinde satır içi, ya da verildiğinde `#stylesheetUrl`'e bir `<link>` olarak — ve
++       biriktirilen üst veriyi içeren bir `<head>` ile, `dir` değeri `#direction` olan ve çerçevelenmiş
++       içeriği tutan bir `<body>` içeren `<html>`. Bir araya getirme final'dır, bu yüzden bir sayfa onu geçersiz kılıp
++       sessizce stil sayfasını ya da yönünü yitiremez; `#css`, `#stylesheetUrl` adresinde sunulmak
++       üzere yalnızca stil sayfasıdır.
+
+% 2 1 0 0dbaed9ae821635f1fd8115459c904d1
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+% 0 1 0 107b9a46c6f200c306b840db281a7c84
+
+% 1 1 0 1859146f032af9c6021f0a076c55fbd6
+
+% 2 1 0 1b2847d9a0f2cc1e1b7a7bc4f5927f30
+
+% 3 1 0 1b241039ec9ad6f11025459a6ecf4597
+
+% 0 1 0 09ad024aa2f61ecb0161f022e6708388
+
+% 1 1 0 136f758467d37db20303a0eb9ece9e65
+
+% 0 1 0 05e4e16206c5bcb2075f620eaa30f881
+
+% 1 1 0 08462eb4fc21b7970413308eb3c2f7c0
+
+% 0 1 0 04ad492b3f7c47f308fa348432661e15
+
+% 1 1 0 1b88afec68c6c2d30685f1514c424454
+
+% 2 1 0 0f49174813e230681de9c09fa268e036
+
+% 3 1 0 1258a7df291f65bd1a7086190847ce80
+
+% 0 1 0 09f3a1287373be060860b2daa1ada8b7
+
+% 1 1 0 140191367bdf53471af0b2badc761a03
+
+% 0 1 0 1f0d072d2271a9fa1ece0c8b8181d432
+
+% 1 1 0 0c2704856a0ebf661d1a99aafe91aa59
+
+% 0 1 0 18599b022ca8a1321167905cde79b5ba
+
+% 1 1 0 08ca925b91034fc01df8e0c2ccb67bc1
+
+% 2 1 0 1e7a6de8b66e39700526907e58396eba
+
+% 3 1 0 0f96aa56ede06fad1b89c1c0acd05e27
+
+% 0 1 0 1624fd22842c70d212e43da6ef778de9
+
+% 1 1 0 160f2ecdaa8cac5c173939801b647364
+
+% 0 1 0 0c0f2517e8e9d3f31517d6130086dec4
+
+% 1 1 0 14b39cb5cf1e39cf070f012188f5f984
+
+% 0 1 0 1e5a799fbaf602a70d0569f82eb6791c
+
+% 1 1 0 0938c16b809dd1151de90e88244f56ba
+
+% 2 1 0 1622f24f69ef7bce18330c8e34d41cf7
+
+% 3 1 0 025320d9de35cfee0396c36b2ed71b86
+
+% 0 1 0 12a9488aea0ba2821e4f926b9b0415f2
+
+% 1 1 0 1b66159b42cf4613125189990fbb7828
+
+% 2 1 0 07d1379c4f4537b10b262443eb640317
+
+% 0 1 0 025a30db0152fc76086ecafd1b0356aa
+
+% 1 1 0 123822a5934b00bd1ebe99b03852eaac
+
+% 0 1 0 16e52435c5bfc7ad1ed7af2ec00fd7d9
+
+% 1 1 0 159fc14da7b2af95075b57f7c4958c31
+
+% 2 1 0 1c07c0d894d5ad1a0c9e6a4525c75dfa
+
+% 3 1 0 10992cfa8308381411f220e13b312906
+
+% 0 1 0 1df09f558a2622ab188a85a89b77af62
+
+% 1 1 0 1ee23a0334b0ea8e0c9ce4f8f3f5f4eb
+
+% 2 1 0 12a955c416189d4907c8ebf84b50b373
+
+% 0 1 0 1fbd0df9b05064aa00deb2020076ebc7
+
+% 0 1 0 095dfa26b427c2880016af5a69587f12
+
+% 0 1 0 1e7c3dcd88781f7509e44c92909c84e7
+
+% 1 1 0 1946ee2b83c8bcf41fdcc3b549ca5bc5
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 4 0 074aa07a73152d9f046d1562bcf18056
++       Bir sayfa kendi başına bir yanıt gövdesidir de: `text/html` medya türünü bildirir
++       (`.media`) ve metne dönüştürülmüş belgesini akış olarak gönderir (`.streamable`); böylece bir HTTP
++       işleyicisi onu doğrudan döndürür ve `Content-Type` üst bilgisi değerden çıkar. Bir
++       `Css` değeri de aynı biçimde, `text/css` olarak sunulur; bağlantılı bir stil sayfasının gereksindiği de yalnızca budur.
+
+% 2 1 0 1a50480a9f55a1cd0e140e7a03846c81
+
+% 0 1 0 0ff09fd85a6fbb540f3b2a2530c17d7e
+
+% 1 1 0 10f090fe19e7ee750458b0e6da583f6b
+
+% 0 1 0 1492e2c6d04528120817b348f1092da4
+
+% 0 1 0 0e423d575fca47920401920097bdb49e
+
+% 0 1 0 0d932cfd06edad330f1f7777e2e1c685
+
+% 0 1 0 11ce5b7e67b06152117ba6cc7f0d7eb2
+
+% 0 1 0 14ede6b2350321d61cb36a728b09721d
+
+% 0 1 0 0a9497f4e82afbcc1b4d99d145b48583
+
+% 1 1 0 048b5ac8ea10b5010659bf92387b474a
+
+% 0 1 0 056ea3aeafa2ef7e188d031c5e90fa2a
+
+% 1 1 0 0d40c141884727bb12a79d608c93d337
+
+% 2 1 0 1e12ef94d7723f770d3c3ea22fcc1c5d
+
+% 1 1 0 0d790efc9722ad5d05278f91f43fde82
+
+% 0 1 0 19aceaf6479dd4ce1c2f3d076557dfc7
+
+@ 0 36 0 03fc1ab164bb2b530cc8bf05ecdac3fc
++   entry .media   her sayfanın medya türü: `text/html; charset=UTF-8`
++       Örtük kapsamda, her `page <: Archetype` için `Media` given'ı; bir HTTP işleyicisinin bir sayfa
++       döndürdüğü her yerde bundan bir `Servable` sentezlenir.
++   entry .renderable   her sayfayı eksiksiz `<html>` öğesi olarak metne dönüştürür
++       Örtük kapsamda, her `page <: Archetype` için `Renderable in "html"` given'ı: honeycomb'un
++       `page.html` genişletmesinin çağırdığı budur ve `<head>` (başlık, stil sayfası, üst veri) ile
++       `<body dir="…">` içeren `<html>` öğesini verir. Kendi `html` üyesini tanımlayan bir sayfa
++       derlenememek yerine genişletmeyi gölgeler.
++   entry .streamable   her sayfanın metne dönüştürülmüş belgesini metin olarak akış hâlinde gönderir
++       Her `page <: Archetype` için, kapsamda bir `Monitor` ve bir `Probate` gerektiren `Streamable by Text`
++       given'ı: sayfanın `document`'ı, bir sunucunun altında çalıştığı denetleyen kapsam içinde,
++       hiçbir şey arabelleğe alınmadan, akış hâlinde gönderilirken metne dönüştürülür. `supervise` altında
++       `page.read[Text]`, doctype ile başlayan belgenin tamamıdır.
++   entry #content   sayfanın ana içeriği; somut bir sayfanın tanımlaması gereken tek üye
++       Akış içeriği: bir `P`, bir `Div`, birkaç öğeden oluşan bir parça. Her özelliğin `frame`'i bunu sarar
++       ya da yanına bir şey ekler.
++   entry #pageTitle   belgenin `<title>`'ı; geçersiz kılınmadıkça ya da `Headline` veya `Dashboard` tarafından ayarlanmadıkça boş
++   entry #direction   yazı yönü, varsayılan olarak `HDir.Ltr`
++       `<body>` üzerinde `dir` olarak ayarlanır, çünkü burada `<html>` genel öznitelik kabul etmez. Her
++       yerleşim yalnızca mantıksal özellikleri (`inline-size`, `inline-start`) kullanır; bu yüzden `HDir.Rtl`
++       tarayıcıda verso ile recto'nun yerini değiştirir ve üretilen CSS bayt bayt aynıdır.
++   entry #frame   sarma hattı: o ana kadarki her özellik tarafından çerçevelenmiş içerik; korumalı
++       Tabanda `content`'tir. Bir yerleşim trait'i onu `super.frame`'in bir süslemesi olarak geçersiz kılar,
++       böylece özellikler doğrusallaştırma sırasıyla iç içe geçer; bir sayfa yazarı bunun yerine özelliklerin
++       kancalarını kullanır.
++   entry #styles   stil sayfası biriktiricisi: o ana kadarki her özelliğin kuralları; korumalı
++       Tabanda boştur; her özellik onu `super.styles + ownRules` olarak geçersiz kılar. `css` onun
++       son değeridir.
++   entry #head   `<head>` üst veri biriktiricisi: o ana kadarki her özelliğin öğeleri; korumalı
++       Tabanda boş bir parçadır; bir üst veri trait'i onu kendi `<meta>` ya da `<link>` öğesi ile
++       `super.head`'den oluşan bir parça olarak geçersiz kılar.
++   entry #stylesheetUrl   sayfa stil sayfasını gömmek yerine ona bağlantı veriyorsa, stil sayfasının sunulduğu yer
++       Varsayılan olarak `Unset`'tir; böylece stil sayfası bir `<style>` öğesine gömülür ve sayfa
++       kendi kendine yeterlidir. Ayarlandığında, başlık bunun yerine `<link rel="stylesheet">` ile ona
++       başvurur ve uygulama `css`'i o adreste sunar; böylece birçok sayfası olan bir site
++       tek bir stil sayfası sunar.
+
+% 2 1 0 06ab11defee815e30873926c32a00540
+
+% 3 1 0 0f0de6cb9471d4a609153c5800cb741b
+
+% 4 1 0 0373893a315a66ad1d31094f58ef508e
+
+% 0 1 0 15f6ad9a58df3b31161d24aecedae8bf
+
+% 1 1 0 1b12f4266608d4dd104a0eae873dd087
+
+% 0 1 0 09ba1429276df4dc1326bb52ff121ba7
+
+% 0 1 0 12eac6d13189cf21136277529574043f
+
+% 1 1 0 0bf82f8ffbe65bd8091a1b9485accbb8
+
+@ 0 8 0 0d257c47106d29f017eddc22b18a99f4
++   entry #css   sayfanın tüm stil sayfası, yapılandırılmış `Css` olarak; final
++       Her özelliğin biriktirilmiş kuralları; `stylesheetUrl` adresinde sunmak ya da `show` ile
++       metne dönüştürmek için (bu, `formatting.indentedCssFormatting` gibi bir CSS biçimlendirme
++       seçimi gerektirir). Final'dır: bir sayfa bir özelliğin biçemini bunu geçersiz kılarak değil,
++       o özelliğin `mastheadStyles` gibi kural kancası aracılığıyla değiştirir.
++   entry #document   başta bir doctype bulunan bir `Document[Html]` olarak sayfa; final
++       HTTP üzerinden sunulan ve `.streamable` ile akış hâlinde gönderilen biçim: doctype, ardından
++       `html`'in metne dönüştürdüğü `<html>` öğesi.
+
+@ 0 1 0 13f726b8d094a4ad189bf8512e4bfcc8
++ entry .Headline   belge başlığını ayarlar ve başa bir üst düzey başlık ekler
+
+% 1 1 0 132e7b97a6e15d1500f3781226d29880
+
+@ 0 3 0 0e2d6065f5ee850a088866d69a9b35c0
++       `Headline(title)`, `pageTitle`'ı başlık yapar ve çerçevenin başına bir `<h1 class="graffiti-headline">`
++       koyar; böylece kendisinden önce listelenen özelliklerin oluşturduğu her şeyin üstünde
++       görünür. Kendine ait hiçbir yuvayı doldurmaz.
+
+% 2 1 0 0f1b66ab1712ed690b111994386e9a89
+
+% 3 1 0 06cc252aafe0e996042ecfd68608fb8e
+
+% 4 1 0 1d27edcaba6654ed1bb39763f1d3e2d0
+
+% 0 1 0 14d8ce3bd70569d60871fc1d6192ff3d
+
+% 1 1 0 1799ef9656a8c90403c08facc8938460
+
+% 0 1 0 1f302f38d8b06a221afdf2583922e119
+
+% 1 1 0 1d1cdece8004a046167074cc72b1b098
+
+@ 0 3 0 1b9783e33d10255e141bb1929c3e548c
++   entry .headlineClass   başlığın CSS sınıfı: `graffiti-headline`
++   entry #heading   metne dönüştürülmüş başlık, bir `<h1>`; korumalı, yapısını değiştirmek için geçersiz kılınır
++   entry #headlineStyles   bu özelliğin kuralları, başlığın altında bir kenar boşluğu; korumalı, biçemini değiştirmek için geçersiz kılınır
+
+@ 0 1 0 049d9f78d8a475b5116f193dd7b8f445
++ entry .TopMenu   sayfanın üstü boyunca yatay bir gezinme çubuğu; `menu` olarak yeniden kullanılabilir
+
+% 1 1 0 1748c9833df342461123454f14495dcb
+
+@ 0 3 0 0ca52d50d9399cb11c8dcddcb46dfd7a
++       Başa, öğeler arasında `#menuGap` bulunan bir esnek satır olarak yerleştirilmiş, `#menuItems`'tan oluşan bir
++       `<nav class="graffiti-top-menu">` ekler. Metne dönüştürülmüş çubuk aynı zamanda `#menu`'dür; bir sayfanın
++       üstte yerine ya da ona ek olarak başka bir yere — örneğin bir yan panele — koyabileceği bir yardımcı.
+
+% 2 1 0 1ed6a3b574ad739e03f4ecfd29c9055f
+
+% 3 1 0 01c4f6e615dfe5be166b0c97b632d72b
+
+% 4 1 0 1dfd4904e6ffff7a1f066a1b67e52792
+
+% 0 1 0 065253a3358955141838451cd69bda11
+
+% 0 1 0 1ea226f4a5d863891e4468233e6bcf22
+
+% 0 1 0 00267f9fe7331007055f210d61760d78
+
+% 0 1 0 0e7306bc1dcda74d01f2017ed8a4b065
+
+% 1 1 0 12efc5bc4124b8b21104ac043fdbb1fb
+
+@ 0 5 0 02fd8767cbe35b9a05e18f2f8d05c870
++   entry .menuClass   çubuğun CSS sınıfı: `graffiti-top-menu`
++   entry #menuItems   çubuğun bağlantıları, sözcük öbeği öğeleri; geçersiz kılınana kadar boş
++   entry #menuGap   öğeler arasındaki boşluk, varsayılan olarak `1rem`
++   entry #menu   metne dönüştürülmüş `<nav>`; korumalı, bir sayfanın başka bir yuvayı doldurmak için yeniden kullanabileceği bir yardımcı
++   entry #menuStyles   bu özelliğin kuralları, `menuGap` ile bir esnek satır; korumalı, biçemini değiştirmek için geçersiz kılınır
+
+@ 0 1 0 0608c258b68ac347193a5b95a01ca402
++ entry .VersoPanel   içeriğin yanında, satır başlangıcı kenarında bir yan panel
+
+% 1 1 0 1f74b7b5f90192c61324ef3bacfc32d7
+
+@ 0 6 0 11a1d0315975226c1af637e469b4dd2b
++       Açık iki sayfanın verso sayfası: soldan sağa metinde sol, sağdan sola metinde sağ taraf.
++       İçerik ve `#verso` yuvasından oluşan bir `<aside class="graffiti-verso">`, kaynak sırası
++       önce panel sonra içerik olan iki sütunlu bir ızgaraya yerleştirilir; böylece ızgara yazı
++       yönünü izler ve `direction = HDir.Rtl` onu CSS'te hiçbir değişiklik olmadan aynalar.
++       Panel `#versoWidth` genişliğindedir ve içerikten önce `#versoGap` vardır. `RectoPanel`'den
++       bağımsızdır: bir sayfa ikisini de, herhangi bir sırayla karıştırabilir.
+
+% 2 1 0 18c5c4c13888f33500aa6ee2f6ef1085
+
+% 3 1 0 00aafc826d3ae56f18f45d2b74262384
+
+% 4 1 0 0926b634ef7c5d3a0a49540faac6535b
+
+% 0 1 0 0bf7fea121e942210f02a223e614ba41
+
+% 1 1 0 08174352adce2161139643b6970f64c2
+
+% 0 1 0 1db075e2e40ae70f0a17164a480318f9
+
+% 0 1 0 1bfc6b0d36ca7534181cc0734374ff85
+
+% 0 1 0 06b80d3594ff01e70ba577cfe53b65e5
+
+% 1 1 0 119a568506e8ede7027bd3779e2b1bc3
+
+% 1 1 0 14396c24484825d80c5980e28ad84ece
+
+@ 0 8 0 1049edbfd2b9a8460a409354b1286dd8
++   entry .layoutClass   ızgara kapsayıcısının CSS sınıfı: `graffiti-verso-layout`
++   entry .versoClass   panelin CSS sınıfı: `graffiti-verso`
++   entry .contentClass   içerik sütununun CSS sınıfı: `graffiti-verso-content`
++   entry #verso   panelin içeriği; geçersiz kılınana kadar boş
++   entry #versoWidth   panelin satır boyutu, varsayılan olarak `16rem`
++   entry #versoGap   panel ile içerik arasındaki boşluk, varsayılan olarak `1rem`
++   entry #versoArrangement   panelin ve içeriğin nasıl düzenlendiği, bir ızgara `<div>`'i; korumalı, kapsayıcıyı değiştirmek için geçersiz kılınır
++   entry #versoStyles   bu özelliğin kuralları, ızgara ve panelin genişliği; korumalı, biçemini değiştirmek için geçersiz kılınır
+
+@ 0 1 0 1d8b980b606cbe5d11962ff8f3a85f90
++ entry .RectoPanel   içeriğin yanında, satır sonu kenarında bir yan panel
+
+% 1 1 0 098389a23963213412db8aaf6dddda5e
+
+@ 0 5 0 1e04be0cb8ba85cd12c5504caafb1646
++       Açık iki sayfanın recto sayfası: soldan sağa metinde sağ, sağdan sola metinde sol taraf.
++       İçerik ve `#recto` yuvasından oluşan bir `<aside class="graffiti-recto">`, kaynak sırası
++       önce içerik sonra panel olan iki sütunlu bir ızgaraya, yalnızca mantıksal özellikler
++       kullanılarak yerleştirilir; böylece `direction = HDir.Rtl` onu bedavaya aynalar. Panel `#rectoWidth`
++       genişliğindedir ve içerikten sonra `#rectoGap` vardır. `FoldableRectoPanel` onu bir katlamayla iyileştirir.
+
+% 1 1 0 0e1f055180b06f1d0f535c3e8e867c44
+
+% 0 1 0 119b845ed9011ca20baedcd2296d8598
+
+@ 0 8 0 0157264a5748fffa1807baf6861a8802
++   entry .layoutClass   ızgara kapsayıcısının CSS sınıfı: `graffiti-recto-layout`
++   entry .rectoClass   panelin CSS sınıfı: `graffiti-recto`
++   entry .contentClass   içerik sütununun CSS sınıfı: `graffiti-recto-content`
++   entry #recto   panelin içeriği; geçersiz kılınana kadar boş
++   entry #rectoWidth   panelin satır boyutu, varsayılan olarak `16rem`
++   entry #rectoGap   içerik ile panel arasındaki boşluk, varsayılan olarak `1rem`
++   entry #rectoArrangement   içeriğin ve panelin nasıl düzenlendiği, bir ızgara `<div>`'i; korumalı, kapsayıcıyı değiştirmek için geçersiz kılınır
++   entry #rectoStyles   bu özelliğin kuralları, ızgara ve panelin genişliği; korumalı, biçemini değiştirmek için geçersiz kılınır
+
+@ 0 1 0 0a64e9ca0393da360bb0cba8ba5faad2
++ entry .FoldableRectoPanel   yalnızca CSS ile katlanıp kaldırılabilen bir recto paneli
+
+% 1 1 0 15c3db120153b3cb1033aaff5152ff71
+
+@ 0 4 0 164e8eddca0ce62219760aaaf870295a
++       `RectoPanel`'e yapısal hiçbir şey eklemez: stil sayfasına ek kurallar katmanlar; panelin taşmasını
++       kırpar ve satır boyutunu bir geçişle `#maxRectoWidth` ile sınırlar; böylece bu boyutu düşüren bir betik
++       ya da bir üzerine gelme kuralı paneli katlayıp kapatır. Bir özelliğin başka bir özelliği
++       yalnızca kuralları aracılığıyla nasıl iyileştirdiğini gösterir.
+
+% 1 1 0 10556451f57a7a9f13190d30a441ea32
+
+@ 0 2 0 09318f0a18569e5515a843bf3edf4604
++   entry #maxRectoWidth   panelin katlanmaya başladığı satır boyutu, varsayılan olarak `16rem`
++   entry #foldedStyles   `RectoPanel`'inkilerin üzerine katlamanın kuralları; korumalı, katlamayı değiştirmek için geçersiz kılınır
+
+@ 0 1 0 1009c7d93d20268e059cc7a889998d0a
++ entry .Breadcrumbs   içerikten önce, yol bölümlerinden oluşan bir içerik haritası izi
+
+% 1 1 0 1b090789072e31aa0e930660f81e0a50
+
+@ 0 2 0 13711ca9ef63091b1485b1027e0c9ef9
++       `Breadcrumbs(segments*)`, başa, her bölüm için bir `<li>` içeren bir `<ol>` tutan bir
++       `<nav class="graffiti-breadcrumbs">`'ı esnek bir satır olarak ekler.
+
+% 2 1 0 1dc98e169df1406b1f391aa527b834c8
+
+% 3 1 0 1ed596a6aaddaf110699fc7f540d473f
+
+% 4 1 0 0be07987fe1bbc571e2492fd7ffd8bc4
+
+% 0 1 0 0fe42199b53a8f111121c21c7260355f
+
+% 1 1 0 121d71a900a4e6781c52105bfe33d03b
+
+% 0 1 0 1ebc8684299124b6165f90c9d0a6ddc5
+
+% 1 1 0 0963012fe4d381130ba7a08c7febef9f
+
+@ 0 3 0 1871b2dce030e557165973471ae35c60
++   entry .crumbsClass   izin CSS sınıfı: `graffiti-breadcrumbs`
++   entry #breadcrumbs   metne dönüştürülmüş iz, bir `<nav>`; korumalı, yapısını değiştirmek için geçersiz kılınır
++   entry #breadcrumbStyles   bu özelliğin kuralları, esnek bir satır; korumalı, biçemini değiştirmek için geçersiz kılınır
+
+@ 0 1 0 0b6731ce906c04a61e1b2a9772c9fac3
++ entry .Logo   bir sayfanın ya da başka bir özelliğin herhangi bir yere koyabileceği, sözcük öbeği düzeyinde bir işaret, `logo`
+
+% 1 1 0 08d80d12014cad63051fd2968f8cacc2
+
+@ 0 2 0 1d4fcdfd3da2793a1649543c2d310fca
++       Kendine ait hiçbir yapı katmaz: `#logo`, `#logoText`'ten oluşan, kalın gösterilen bir
++       `<span class="graffiti-logo">`'dur; bir sayfa onu bir mastheade, bir menüye ya da bir panele bırakır.
+
+% 2 1 0 0250708d8e3956d91ca62724bf885376
+
+% 3 1 0 1f03204e856e75fc0a333d8ea25f7a90
+
+% 4 1 0 0681f4100cd0239c09dda86b3eb3ff46
+
+% 0 1 0 16376051d296baac0ffd2ab8e9426ed4
+
+% 1 1 0 09e94338fb903e2317c22a6caacc0c33
+
+% 0 1 0 01d095a6da5a232a06b2bebad46ea845
+
+% 0 1 0 10bb4a126ab8c78d16a9a9037c56f11c
+
+% 1 1 0 10476805a894b60b1682f1cf3efc969e
+
+@ 0 4 0 0d4b91d7443d5015172f0a41cd372117
++   entry .logoClass   işaretin CSS sınıfı: `graffiti-logo`
++   entry #logoText   logonun metni; geçersiz kılınana kadar boş
++   entry #logo   metne dönüştürülmüş işaret, bir `<span>`; korumalı, sayfanın istediği yere koymak için
++   entry #logoStyles   bu özelliğin kuralları, kalın metin; korumalı, biçemini değiştirmek için geçersiz kılınır
+
+@ 0 1 0 00ca847a8e4ff2b50e2a272038e76ef7
++ entry .Masthead   sayfanın üstünde, `masthead` yuvası aracılığıyla doldurulan bir `<header>` masthead'i
+
+% 1 1 0 1e6397bf69e328661a3a4e2c76b57e53
+
+@ 0 3 0 0eb61f309180b6fc106dc124d3d826bd
++       Daha önce listelenen özelliklerin oluşturduğu her şeyden önce, esnek bir satır olarak yerleştirilmiş, `#masthead`
++       yuvasından — çoğunlukla bir logo, bir manşet ve bir menü — oluşan bir `<header class="graffiti-masthead">`
++       ekler. `Mainstay`'den sonra listelenirse `<main>` işaret bölgesinin dışında kalır.
+
+% 2 1 0 177ee368232d70bc18b74d81631cfcae
+
+% 3 1 0 1615e4e539b2c925172a6a219190c6ed
+
+% 4 1 0 0c70386840fd0a5c1817d096ddb598d3
+
+% 0 1 0 077ef9bf583e993b13152236a60a2432
+
+% 1 1 0 0c2531721c66f8941f86e946532b85a2
+
+% 1 1 0 01b553f4388de3ba0269ac902b444610
+
+% 1 1 0 0bfe149e22703c620e4b3f482b644597
+
+% 0 1 0 1499313ed6c3088e0a99ad16185d4e2e
+
+% 1 1 0 02f1533616333ef2050761ef821636f3
+
+@ 0 3 0 0d2e408cef20b3300e27ae508defac1f
++   entry .mastheadClass   başlığın CSS sınıfı: `graffiti-masthead`
++   entry #masthead   masthead'in içeriği; geçersiz kılınana kadar boş
++   entry #mastheadStyles   bu özelliğin kuralları, boşluklu esnek bir satır; korumalı, biçemini değiştirmek için geçersiz kılınır
+
+% 1 1 0 1cd3c554cd6b66890f532fb0f9fa0690
+
+% 2 1 0 066e0d5043bed9c400b006f9e92f55fe
+
+% 3 1 0 1bbf37f4d31fa4c71e9ed6dfe4046af1
+
+% 0 1 0 120d62b86dc4e88518bc39fb9d2c063a
+
+% 1 1 0 093699958d27cf3d078c59caf4267133
+
+% 0 1 0 0910e15fcf91eb1b0dd172226e67ea40
+
+% 0 1 0 0e6daa53ff39041e1f6fc44ae191b656
+
+% 0 1 0 0b922d203ab110bc0e931da945e3e1c9
+
+% 1 1 0 1934d6fd4457c36e13b5fc82badc89f7
+
+@ 0 1 0 06424c50b3d13feb13b94af923aec019
++ entry .Colophon   sayfanın altında, `colophon` yuvası aracılığıyla doldurulan bir `<footer>` kolofonu
+
+% 1 1 0 1a9f9106aa45b12b0c969a46dd7fcd05
+
+@ 0 3 0 033438e3875a5a201b83f283436af1f8
++       Daha önce listelenen özelliklerin oluşturduğu her şeyden sonra, üstünde bir kenar boşluğuyla, `#colophon`
++       yuvasından — bir site haritası, bir telif hakkı satırı, iletişim bilgileri — oluşan bir
++       `<footer class="graffiti-colophon">` ekler.
+
+% 2 1 0 121766cca11e14cb1ac8334577de2192
+
+% 3 1 0 146e39378de5716c0a384af6c794c80f
+
+% 4 1 0 14ca57bd1064f97f106992b535837cdf
+
+% 0 1 0 04b137395fee0f200026e94576726c8f
+
+% 1 1 0 1c8b993c4f5bfadd051cc2e5e7071d21
+
+% 0 1 0 17003e02fd93918714948d57344d4de3
+
+% 1 1 0 04c0d7eb619c0b7904beb566a41a0eb9
+
+% 1 1 0 0ab4372b566c1cbb1d50b63b15a5ca32
+
+@ 0 3 0 1d7b6d7712b780d402b03f755ab86cda
++   entry .colophonClass   alt bilginin CSS sınıfı: `graffiti-colophon`
++   entry #colophon   kolofonun içeriği; geçersiz kılınana kadar boş
++   entry #colophonStyles   bu özelliğin kuralları, kenar boşluğu ve iç boşluk; korumalı, biçemini değiştirmek için geçersiz kılınır
+
+@ 0 1 0 0fd2d2c7306d7d5e05378589a94b613b
++ entry .Mainstay   o ana kadarki içeriği bir `<main>` işaret bölgesine sarar
+
+% 1 1 0 17c70d89289d2e7807cf26ee09ce3e5e
+
+@ 0 4 0 019acd5ab3afc51d139b9c6579832d9f
++       Kendisinden önce listelenen özelliklerin oluşturduğu çerçeveyi bir
++       `<main class="graffiti-mainstay">` içine sarar. İşaret bölgesinin içeriği kapsaması ama sayfa
++       çerçevesini kapsamaması için sayfa çerçevesinden (`Masthead`, `Colophon`) önce listelenir; onlardan sonra
++       listelenirse masthead'i de kapsar. Hiçbir kural eklemez.
+
+% 2 1 0 0693c37c13052cc8026cb2f5055dfc75
+
+% 3 1 0 09ce9fe81753d8790b48acc595498d6d
+
+% 4 1 0 0dc02098410a5b1811532055b7a953a5
+
+% 0 1 0 0d688b433b3e59461798c5acd4474597
+
+% 1 1 0 1cf6deebac24bcf50a82492257b01b66
+
+% 1 1 0 096728f9b46866b511bbee93b73c5d1d
+
+% 0 1 0 1dfbda0eee966c130cda685bc11b0204
+
+% 1 1 0 110f2da40fb25cca07b6ab38dfcd5613
+
+@ 0 1 0 1b2e2b9acc8aba831b2a5fcd025c674d
++   entry .mainstayClass   işaret bölgesinin CSS sınıfı: `graffiti-mainstay`
+
+@ 0 1 0 0f9ee36f463d9dd505aa58650135b21b
++ entry .Hero   sayfayı tanıtan, trait parametresiyle başlıklandırılmış belirgin bir afiş
+
+% 1 1 0 0d8f6eab888bc87d188f75a339e6187b
+
+@ 0 3 0 0183d61aaabfb47b1f2c28f72d978300
++       `Hero(headline)`, başa, manşetin bir `<h1>`'ini ve altında `#hero` yuvasının sağladığı
++       her şeyi tutan, ortalanmış ve geniş dikey iç boşluklu bir `<section class="graffiti-hero">`
++       ekler.
+
+% 2 1 0 1b7406396b176dea087858ad7ac90442
+
+% 3 1 0 18ffd9ed393ac6fa096d3d0f287dba88
+
+% 4 1 0 1ac3b7c31eb983081749e568b99cc7d4
+
+% 0 1 0 1305a4f310dacef516b212ecdd8c817d
+
+% 0 1 0 16916b9e9518e99e0027314d85310d3d
+
+% 0 1 0 1525d391a5c6474f01561ce198aa77af
+
+% 1 1 0 03c14f355f38285c01718c459e7e67de
+
+@ 0 4 0 11566cb15a9f8c011db342cc730f01a2
++   entry .heroClass   afişin CSS sınıfı: `graffiti-hero`
++   entry #hero   manşetin altındaki ek afiş malzemesi; geçersiz kılınana kadar boş
++   entry #heroBanner   metne dönüştürülmüş afiş, bir `<section>`; korumalı, yapısını değiştirmek için geçersiz kılınır
++   entry #heroStyles   bu özelliğin kuralları, iç boşluk ve ortalanmış metin; korumalı, biçemini değiştirmek için geçersiz kılınır
+
+@ 0 3 0 1348413def51ac2c17cd0cc1d3c09326
++ entry .Description   başlığa bir `<meta name="description">` ekler
++     `Description(text)` açıklama öğesini katar, gövdeye ise hiçbir şey katmaz.
++     `StandardMetadata` aynısını bir viewport ile birlikte sağlar.
+
+@ 0 1 0 0f5b97b72e5ef06b05bd305ea2ad7c7a
++ entry .Viewport   başlığa duyarlı bir `<meta name="viewport">` ekler
+
+% 1 1 0 0ff57a847a7ae6e31483bb78d9e4ce53
+
+@ 0 3 0 03085e8b300a17c80229f1a85c40ae73
++       Yönerge `#viewport`'tur; geçersiz kılınmadıkça `width=device-width, initial-scale=1`.
++       `StandardMetadata` bu trait'i genişletir.
++   entry #viewport   viewport yönergesi, varsayılan olarak `width=device-width, initial-scale=1`
+
+@ 0 2 0 0bcded46fb448f971857754102250120
++ entry .Keywords   trait parametrelerinden başlığa bir `<meta name="keywords">` ekler
++     `Keywords(words*)` sözcükleri öğenin içeriği olarak `, ` ile birleştirir.
+
+@ 0 2 0 1e24cfb1d4e8bc4d0be93482b18f0334
++ entry .Author   başlığa bir `<meta name="author">` ekler
++     `Author(name)` yazar öğesini katar, gövdeye ise hiçbir şey katmaz.
+
+@ 0 2 0 032ef4add5542f250fee28a09b81dc56
++ entry .ThemeColor   başlığa bir `<meta name="theme-color">` ekler
++     `ThemeColor(color)` rengi `t"#336699"` gibi CSS renk metni olarak alır.
+
+@ 0 3 0 0093dac87e92aeb51822dd42581b2eb8
++ entry .Favicon   başlığa bir `<link rel="icon">` ekler
++     `Favicon(href)` simgenin adresini `Text` olarak — bir URL kadar kolayca `t"/icon.png"` gibi bir yolu da —
++     `urlText` given'ı aracılığıyla alır.
+
+@ 0 2 0 0d8c3179451a70f2172367fa0e0002fb
++ entry .Canonical   başlığa bir `<link rel="canonical">` ekler
++     `Canonical(href)` kanonik adresi `urlText` given'ı aracılığıyla `Text` olarak alır.
+
+@ 0 4 0 05ca458cf35b043d03cf4f4803265c35
++ entry .StandardMetadata   hemen her sayfanın istediği üst veri: bir açıklama ve duyarlı bir viewport
++     `StandardMetadata(description)`, `Viewport`'u genişletir ve parametresinden bir `<meta name="description">`
++     ekler; böylece bir sayfa her öğeyi tek tek bağlamak yerine tek bir trait karıştırır. Gerektiğinde
++     yanına `Keywords`, `Author`, `Favicon`, `Canonical` ve `ThemeColor` eklenir.
+
+% 2 1 0 1999668fbeb379c50fff64a7be3b20ed
+
+% 3 1 0 14a0d7b9b2b8c4091061fdab9469c6f4
+
+% 4 1 0 1163378ab552e4ae1901725100a12a59
+
+% 0 1 0 0bbd76582fa4dcc5097c18cd83b0e617
+
+% 0 1 0 1f916f4bde6507020b3d4f4a8058dfab
+
+% 0 1 0 1e55a38aa832b0c002eb2ff765fe0dd6
+
+% 0 1 0 13885bd3cfe2c0670a1feeec8a249e9e
+
+% 0 1 0 192501feb3587e650b1d35250deddc33
+
+% 0 1 0 17275ffa0a8c3959061892f6606d4f95
+
+% 0 1 0 155a08124e7907330792fed5c5d8608c
+
+% 1 1 0 15f8a231c322b9390b365cd845c839eb
+
+@ 0 1 0 09e060a0f60525db1dff9cfe628f48e7
++ entry .Dashboard   bir pano görünümü: mastheadde bir marka ve duyarlı bir ızgarada kartlar
+
+% 1 1 0 007cb42fe29321c10cf1ec818614cf88
+
+@ 0 4 0 13eb21f160eb2f300be6669f7f0e9224
++       `Mainstay` ve `Masthead`'den oluşturulmuş bir arketip. Belgeyi `#brand`'e göre
++       başlıklandırır, markayı mastheadde gösterir ve `#cards`'ı içerik olarak, her biri `#card` ile
++       metne dönüştürülen `<article class="graffiti-card">` kutucuklarından oluşan bir ızgaraya yerleştirir. Somut bir
++       pano yalnızca markayı ve kartları sağlar.
+
+% 2 1 0 1c9f9022cd600d6e10038730c5a5ec03
+
+% 3 1 0 06cb171598cded6a1ba4ed3b0aefa0af
+
+% 4 1 0 0393d4273acaea3d1d97173760a06650
+
+% 0 1 0 02d08c57617e79ef10c2117f1d0209c2
+
+% 0 1 0 12c6c914e61998a015cc2e31059b2e3c
+
+% 0 1 0 07989679cce8f85614048a56c6efb48c
+
+% 0 1 0 15f1cd6c2b891c6b0e4e4840d2af2aba
+
+% 0 1 0 0a3a3e0ab88c93f309e57467678ad433
+
+% 1 1 0 116adf499914b9510607f125e3bc4fe0
+
+% 1 1 0 10685b3ce7e35dff0fb99c2fd905293d
+
+% 2 1 0 1f9180c96b49b6ce069ff7d85a374d07
+
+@ 0 9 0 1e07f1f363fe33d508d5dab9938a4922
++   entry .gridClass   ızgaranın CSS sınıfı: `graffiti-dashboard`
++   entry .cardClass   bir kutucuğun CSS sınıfı: `graffiti-card`
++   entry .Card   bir panonun tek bir kutucuğu: bir başlık ve kendi akış içeriği
++     entry #heading   kutucuğun başlığı, bir `<h2>` olarak metne dönüştürülür
++     entry #body   kutucuğun içeriği
++   entry #brand   mastheadde gösterilen ve başlık olarak kullanılan ad; soyut
++   entry #cards   kutucuklar, `Dashboard.Card`'lar olarak; soyut
++   entry #card   bir kutucuğu bir `<article>` olarak metne dönüştürür; korumalı, yapısını değiştirmek için geçersiz kılınır
++   entry #dashboardStyles   bu görünümün kuralları, ızgara ve kutucukların kenarlıkları; korumalı, biçemini değiştirmek için geçersiz kılınır
+
+@ 0 7 0 1620520a481b334304201cce9723ef0e
++ entry .urlText   honeycomb'un `href` gibi bir URL özniteliği istediği yerde bir `Text` verilmesini sağlar
++     Paketin üst düzeyinde bulunan ve `soundness` şemsiye modülüne dışa aktarılan `Text is Attributive to Whatwg.Url`
++     given'ı. honeycomb `href`'i bir URL özniteliği olarak türlendirir ve bir
++     `HttpUrl`'i ya da ona soyutlanabilen her şeyi kabul eder; ancak bir favicon ya da kanonik adres
++     doğal olarak `/icon.png` gibi rastgele bir yoldur; bu yüzden `Favicon` ve `Canonical`
++     `Text` alır ve bu given onu değiştirmeden geçirir. `import soundness.*` ile kapsamdadır;
++     şemsiye modülün dışında adıyla içe aktarılmalıdır.

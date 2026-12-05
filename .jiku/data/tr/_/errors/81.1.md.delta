@@ -1,0 +1,87 @@
+jiku 2 language
+
+% 0 1 0 158bc47a51d98c161b01fc87c9a3691e
+
+@ 0 2 0 0bdb0f6ec50389c814ddd1987e79b302
++ Bir değer geçerli bir medya türü (diğer adıyla MIME türü) olarak
++ ayrıştırılamadığında bildirilir.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Neden
+
+@ 0 3 0 1ecddf4f0fa64223002695b83cf96bf1
++ Gesticulate, `type/subtype[+suffix]
++ [; parameter=value]*` biçimindeki medya türlerini ayrıştırır. Varyantlar belirli sözdizimsel sorunları işaretler.
++ İleti `the value $value is not a valid media type;
+
+% 0 1 0 13416a2f494028f811ed14b6d6edd96b
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Varyantlar
+
+% 0 1 0 01769d80039ffd051a4de49a981b1966
+
+@ 0 1 0 0b2c692d5e4823db0621ff3035351a54
++ Değer, tür ile alt tür arasında tam olarak bir `/` içermiyordu.
+
+@ 0 1 0 073982c0f4f528c70652dcb3d88b28e6
++ **Örnek.** `[↯/s.81.1.1] the value text/html/extra is not a valid media type; a media type should always contain exactly one '/' character`
+
+@ 0 1 0 1c67ddbe40e48c3710c478a15db786a2
++ **Çözüm.** Üst düzey tür ile alt tür arasına tek bir `/` koyun.
+
+% 0 1 0 026a9a4fa165e705108b66493b9d2566
+
+@ 0 2 0 0d513fdff41e38991812f5a7bbc43690
++ Değer `;` ile bitiyor; bu, yazılmamış bir parametreye
++ işaret ediyor.
+
+@ 0 1 0 1858e09bb88cc0450537e49a5cbdaa14
++ **Örnek.** `[↯/s.81.1.2] the value text/html; is not a valid media type; a terminal ';' suggests that a parameter is missing`
+
+@ 0 1 0 1e5a2058954179fa197aec61decb6760
++ **Çözüm.** Ya parametreyi ekleyin ya da sondaki `;`'yi kaldırın.
+
+% 0 1 0 1fff04f937ef07ff1f8335f00ae2cc61
+
+@ 0 1 0 146f03e3f405fdc418d18bc07d4609d1
++ Üst düzey tür, kayıtlı gruplardan biri değil (örn.
+
+% 0 1 0 0ea0a4aed083eee702b6218d7ceb19e2
+
+@ 0 1 0 05e50b11e957b4fc03fd397ea228649a
++ **Örnek.** `[↯/s.81.1.3] the value play/scene is not a valid media type; the type must be one of: ...`
+
+@ 0 1 0 00d6d65a46ef0f0111292aaf1e00580c
++ **Çözüm.** Kayıtlı bir üst düzey tür seçin.
+
+% 0 1 0 1f3857cef5739d1118173eaafbbb5512
+
+@ 0 1 0 15b8cac6c0012016126d86af9ebaf84c
++ Medya türü belirteçlerinde izin verilmeyen bir karakter görünüyor.
+
+@ 0 1 0 0c9aca850f1697bb0c569bfac66831e2
++ **Örnek.** `[↯/s.81.1.4] the value text/ht ml is not a valid media type; the character ' ' is not allowed`
+
+@ 0 2 0 0d4783ad30e91e5b1267a28f66f5c476
++ **Çözüm.** Sorunlu karakteri kaldırın; belirteçler boşluk ya da
++ özel karakter içeremez.
+
+% 0 1 0 120b87a82129a2531ad59e92e39b2403
+
+@ 0 1 0 01e4ba7d303f8fe6186ba071fbc5e86a
++ Yapılandırılmış sözdizimi soneki (`+` sonrası) tanınmıyor.
+
+@ 0 1 0 0a0ae5ef524d867c144f6b6a1bcfa079
++ **Örnek.** `[↯/s.81.1.5] the value application/sonnet+xyz is not a valid media type; the suffix '+xyz' is not recognized`
+
+@ 0 2 0 1d7bd7d174759ad90cddb4e68b39aa71
++ **Çözüm.** `+xml`, `+json` gibi belgelenmiş bir sonek kullanın ya da
++ soneki atlayın.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Ayrıca bakınız
+
+@ 0 2 0 18e98a815769672000ebbc4520510980
++ - Kaynak: `lib/gesticulate/src/core/gesticulate.MediaType.scala`
++ - `↯/s.81.2` — çok parçalı MIME ayrıştırma

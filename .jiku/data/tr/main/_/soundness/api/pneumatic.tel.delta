@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1fff36ed579ffd2f10ab20c81c2c5944
++ entry .Compressor   her sıkıştırma biçiminin genişlettiği işaretçi tür
++     `Deflate`, `Gzip`, `Zlib`, `Brotli`, `Xz`, `Lzma2` ve `Lzw`'nin her biri, örneği olmayan bir `sealed trait
++     extends Compressor`'dır: bir biçim yalnızca bir tür argümanı olarak adlandırılır,
++     `compress[Gzip]`'teki gibi; fiillerdeki `format <: Compressor` sınırı da ilgisiz bir türü
++     bu konumun dışında tutar. Biçimin davranışı tümüyle `Compression` given'ında yaşar.

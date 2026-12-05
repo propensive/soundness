@@ -1,0 +1,77 @@
+jiku 2 language
+
+% 0 1 0 1f5647fd9b5488071810097c07764555
+
+@ 0 1 0 11eebab3d1875f1f1e942d04b9fd03db
++ Bir değer geçerli bir anlamsal sürüm olmadığında bildirilir.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Neden
+
+@ 0 4 0 10945e8067736c931a207ce35a802e1f
++ Revolution girdi dizelerini SemVer 2.0 dilbilgisine göre doğrular:
++ `MAJOR.MINOR.PATCH[-prerelease][+build]`. Kurucu
++ sorunlu `version`'ı ve bir `reason: Reason` kaydeder; oluşturulan
++ ileti `$version is not a valid semantic version
+
+% 0 1 0 0ec2149d5205921b19b89c2f0c0315c4
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Varyantlar
+
+% 0 1 0 109b6cc2125405e7115edc859968154b
+
+@ 0 2 0 1c882979f94e977014e330aa6730a83f
++ Dize SemVer dilbilgisiyle hiç eşleşmedi (örn. üçten az
++ sayısal bileşen ya da tanınmayan ayırıcılar).
+
+@ 0 1 0 0fe497957a1055441c38402d11f0ae8b
++ **Örnek.** `[↯/s.97.1.1] 1.2 is not a valid semantic version because the string did not match the SemVer 2.0 grammar`
+
+@ 0 2 0 0a79d2ad06af8fe000734e8a47d522eb
++ **Çözüm.** İsteğe bağlı olarak ardından `-prerelease` ve `+build` gelen,
++ eksiksiz biçimlendirilmiş bir `MAJOR.MINOR.PATCH` dizesi verin.
+
+% 0 1 0 07e12691febfa23b1fc8c2f9b91434e2
+
+@ 0 2 0 0137e4d2539996e81b45fcde3beddf7e
++ Dize, ardında hiçbir şey olmayan bir `-` ya da `+` ayırıcısı içeriyordu
++ — boş bir ön sürüm ya da derleme tanımlayıcısı.
+
+@ 0 1 0 11870c646f0929db0c1b8e307a771933
++ **Örnek.** `[↯/s.97.1.2] 1.2.3- is not a valid semantic version because a prerelease or build identifier was empty`
+
+@ 0 2 0 030e31e682e84d511370bbc498092793
++ **Çözüm.** Ya sondaki ayırıcıyı kaldırın ya da ardından boş olmayan
++ bir tanımlayıcı verin.
+
+% 0 1 0 1c6ee96c68397a2009a3dc70640fabb2
+
+@ 0 3 0 04077104e29a6ee71f72a12cc149280f
++ Sayısal bir tanımlayıcının (`MAJOR`, `MINOR`, `PATCH` ya da sayısal bir
++ ön sürüm bölümü) başında, SemVer'in yasakladığı bir sıfır
++ vardı.
+
+@ 0 1 0 092a43c672586193075d4f943902ae4d
++ **Örnek.** `[↯/s.97.1.3] 01.2.3 is not a valid semantic version because a numeric identifier had a leading zero`
+
+@ 0 1 0 058256d6b189789e092d5f781dc2c284
++ **Çözüm.** Sayısal tanımlayıcıların başındaki sıfırları kaldırın.
+
+% 0 1 0 1e401e50408b6df01df2574b90345169
+
+@ 0 2 0 001d0195d410381008c191144410e6f1
++ Bir ön sürüm ya da derleme tanımlayıcısı, izin verilen `[0-9A-Za-z-]`
++ kümesinin dışında bir karakter içeriyordu.
+
+@ 0 1 0 05667393eebffb6d10f93b17a95ab73d
++ **Örnek.** `[↯/s.97.1.4] 1.2.3-alpha! is not a valid semantic version because an identifier contained a character outside [0-9A-Za-z-]`
+
+@ 0 1 0 02a6b38b42db2cb00b71dbdb8b394ec5
++ **Çözüm.** Geçersiz karakteri kaldırın ya da kaçışlayın.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Ayrıca bakınız
+
+@ 0 1 0 1e2a6502152c747a1ae41f1e0168daa7
++ - Kaynak: `lib/revolution/src/core/revolution.Semver.scala`

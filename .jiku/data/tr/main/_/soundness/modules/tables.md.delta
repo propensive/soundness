@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 7 0 1db0f5742c716a8b198958f9ec045fb4
++ column  Varsayılan
++ column  Etki
++ row  `width`  yok  doldurulacak genişlik
++ row  `gap`  `2`  komşu sütunlar arasındaki hücreler
++ row  `uniform`  `false`  `true` olduğunda yalnızca eşit genişlikli yerleşimleri dikkate alır
++ row  `downward`  `false`  `true` olduğunda öğeleri her satır boyunca değil, her sütunda aşağı doğru okur
++ row  `align`  `TextAlignment.Left`  her hücrenin sütunu içinde nasıl doldurulacağı
